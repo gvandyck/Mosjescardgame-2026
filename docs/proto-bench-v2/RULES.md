@@ -1,0 +1,89 @@
+# MOSJES Bench v2: prototype rules (28 Nov 2026)
+
+> **Exploration, not FINAL.** This is the ruleset for one playtest prototype. It does not replace `Rules (current, 15 Nov)`. Every number is a placeholder. The cards are in `deck.json`, and how they look is in the MOSJES Design System (`card-sheet.html`, `board-phone.html`).
+
+Sources merged here: the Bench Variant Proposal (27 Nov, Energy section from 28 Nov evening), the Bench prototype playtest (Design Brainstorm Handover, 28 Nov) and Gandalf's picks on 28 Nov: one mixed 30-card deck, **Piecie costs paid by discarding attached Energy**, Midnight Glass UI.
+
+## 1. Goal
+Knock Out **3** of your opponent's Mosjes. You also win if your opponent's Active is Knocked Out and they have no Mosje on their Bench to move up.
+
+## 2. The board (per player)
+- **Active:** 1 Mosje. Only the Active attacks and gets attacked (unless a card says Bench).
+- **Bench:** up to **3** Mosjes.
+- **Deck**, **discard pile**, **hand**, and a **Knock Out row** with 3 slots. Knocked Out Mosjes go into the **attacker's** Knock Out row.
+- **Place:** one shared Place in the middle. It affects both players.
+
+## 3. Setup
+1. Both players shuffle their 30-card deck (a copy of the same deck, a mirror match) and draw **7**.
+2. No Mosje in hand: show it, shuffle it back, draw 7 again. The opponent may draw 1 extra card each time this happens.
+3. Each player puts 1 Mosje face-down as Active and up to 3 on the Bench. Both flip at the same time.
+4. A coin flip decides who goes first.
+
+## 4. A turn
+1. **Draw 1.** An empty deck means no draw (no deck-out loss in this prototype; log it).
+2. **Main**, in any order:
+   - **Attach 1 Energy** from your hand to one of your Mosjes (Active or Bench). Once per turn.
+   - **Bench Mosjes** from your hand (free), as long as there's room.
+   - **Play Piecies**: pay the cost (section 6), do the effect, discard the card. Tools stay attached.
+   - **Play 1 Place** (free). It replaces the current Place, which goes to its owner's discard pile. You can't play a Place with the same name as the current one.
+   - **Retreat** once: discard Energy from your Active equal to its Retreat cost, then swap it with a benched Mosje. Damage and tools stay on both.
+   - Use **Abilities**.
+3. **Attack** with your Active (optional). **Attacking ends your turn.**
+4. End of turn: "this turn" effects end. Place effects that say "at the end of each turn" happen now.
+
+The **first player can't attack on their first turn** (they can still attach Energy and play cards).
+
+## 5. Energy
+- **Basic Energy:** Physical, Digital, Creative. No limit per deck.
+- **Special Energy** (the friends' favourites) **counts as 1 Energy, but only pays the "any" part of a cost.** The typed part needs Basic Energy of that type. Some do something extra when attached, and their friends get more. Deck limit is printed on the card (Kannetje Melk max 4, other Specials max 2).
+- **Attack costs** are printed as pips: `P` `D` `C` = 1 Basic Energy of that type; a white pip = any Energy. Example: Deadlift `P * *` needs 1 Physical + any 2. **Nothing is spent when you attack.**
+- Energy stays attached until it's paid away (Piecie or Snelle costs, retreat) or the Mosje leaves play.
+- Energy doesn't count toward the tool limit.
+
+## 6. Paying costs (new in this prototype)
+- A **Piecie or Snelle cost N** is paid by discarding **N attached Energy from any of your Mosjes** (Active or Bench, any kind). Cost 0 is free.
+- The player picks which Energy to discard when more than one choice exists. If there's only one way to pay, pay it automatically.
+- You can't play a card you can't pay for: don't offer it.
+
+## 7. Damage
+- Damage goes on as counters in steps of 10. A Mosje is **Knocked Out** when its damage ≥ its HP.
+- **Order of maths for an attack:** printed damage → + attacker boosts (Te Hard Gaan, Gym, Alyssa) → + Weakness → − defender reductions (Michelle, Bowie & Stormey, The Protector) → minimum 0.
+- **Weakness:** Physical beats Digital, Digital beats Creative, Creative beats Physical. If the attacker's type beats the defender's type: **+20**.
+- Damage that a card **puts on** a Mosje (Kleine Taks, Binti Brandt's bench damage, Te Hard Gaan's self-damage) is not an attack: no Weakness, no reductions.
+- **Knock Out:** the Mosje goes to the attacker's Knock Out row; its Energy and tools go to its owner's discard pile. The owner moves a benched Mosje up to Active right away (their choice). No Mosje to move up = they lose.
+
+## 8. Tools
+- Tool Piecies (Bowie & Stormey) attach face-up to a Mosje. Max **2** tools per Mosje (**Jeffrey 3**).
+- Tools stay through retreat and go to the discard pile when the Mosje is Knocked Out.
+
+## 9. Snelle (reactions)
+- Played from the hand **on the opponent's turn**, at the moment the card says. Pay the cost the same way (section 6).
+- In hot-seat: when a Snelle is legal, show the pass cover, then a **"Respond?"** box with the playable Snelle plus **Pass**. Vs the bot: the bot uses The Protector when the attack would Knock Out its Mosje.
+- One Snelle per trigger. No chains in this prototype.
+
+## 10. Abilities
+- **Jeffrey:** can hold 3 tools (always on).
+- **Michelle:** takes 10 less damage from attacks (always on).
+- **Alyssa:** while she has 50+ damage, Charge! does +20 (always on).
+- **Youri:** once during your turn, while he's on your Bench: draw 1 (a button on his tile).
+
+## 11. Places in this deck
+- **Gym:** attacks by Physical Mosjes do +10.
+- **Arcade:** once during each player's turn, they may retreat a Digital Mosje for free.
+- **Bank Chilling:** at the end of each turn, remove 10 damage from every Benched Mosje (both players).
+
+## 12. Why these rules (fixes from the first Bench playtest)
+| Problem seen | Fix in v2 |
+|---|---|
+| Free, stackable heals undid every attack | Most heals are now Special Energy, so you get at most **1 heal per turn** (1 attach). Kan het?! is a gamble. |
+| A 20-damage attack hit for 70–90 with stacked boosts | Only **Te Hard Gaan** (+20, costs 10 self-damage) and **Gym** (+10) boost. No other stacking. |
+| Draw emptied a 16-card deck by turn 4 | **30 cards**. Youri draws only from the Bench. |
+| The Bench was a waiting room (0 retreats) | Bench damage (Kleine Taks, Binti), Bench Energy (Rebouleh, Coert), Bench healing (Bank Chilling), free Digital retreat (Arcade) and Youri's +30 after moving up all make the Bench and retreating matter. |
+| Players lost track of whose turn it was | Turn banner, a recap of the opponent's last turn, and an attack preview with the maths (see `board-phone.html`). |
+
+## 13. Watch in the playtest
+- Michelle + Bowie & Stormey takes 30 less: too tanky?
+- Is Hocus Pocus (3 dice, 20 per 4+) fun or too swingy?
+- Does paying Piecies with Energy feel too slow, or is it a good choice?
+- Is 12 Energy in 30 cards right (dead hands vs flooding)?
+- Is the Bench used now? Count retreats per game.
