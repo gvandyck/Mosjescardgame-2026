@@ -1,0 +1,82 @@
+/* Bench v2 game screen: the big 1.5 s pop-ups (every play, attach, ability, attack, Snelle and Knock Out).
+   Built from the log lines an action added. They queue, never stack; tap to skip. */
+(function (UI, E) {
+  'use strict';
+  const esc = UI.esc;
+  const SKIP = [/^Turn \d+:/, /ends the turn\.$/, /passes\.$/, /starts with .* as Active\.$/];
+  const KO = / is Knocked Out!/;
+
+  UI.popQueue = [];
+  UI.popOn = false;
+  UI.popGen = 0;
+
+  /* Which card to show for an action, read from the state before it. */
+  function cardFor(prev, action, actor) {
+    const pl = prev.players[actor];
+    switch (action.type) {
+      case 'attach': case 'bench': case 'place': case 'play': { const c = E.handCard(pl, action.uid); return c && c.id; }
+      case 'ability': return 'youri-speedrunner';
+      case 'attack': case 'retreat': return pl.active && pl.active.id;
+      case 'promote': { const m = pl.bench.find((b) => b.uid === action.uid); return m && m.id; }
+      case 'respond': {
+        if (action.use) { const r = E.reactInfo(prev); return r && r.card.id; }
+        const att = prev.players[prev.current].active;
+        return att && att.id;
+      }
+      default: return null;
+    }
+  }
+
+  UI.queuePopups = function (prev, next, action, actor) {
+    if (action.type === 'chooseActive' || action.type === 'endTurn') return;
+    const lines = next.log.slice(prev.log.length).map((l) => l.text).filter((t) => !SKIP.some((r) => r.test(t)));
+    const main = lines.filter((t) => !KO.test(t) && !/ wins! /.test(t));
+    const id = cardFor(prev, action, actor);
+    if (id && main.length) UI.popQueue.push({ id, lines: main, who: actor });
+    // Knock Outs: one pop-up each, with the Mosje that went down
+    const newKo = [];
+    next.players.forEach((pl, p) => pl.ko.slice(prev.players[p].ko.length).forEach((k) => newKo.push({ k, by: p })));
+    lines.filter((t) => KO.test(t)).forEach((t) => {
+      const hit = newKo.find((x) => t.indexOf(E.nm(x.k) + ' is Knocked Out') === 0) || newKo[0];
+      if (hit) UI.popQueue.push({ id: hit.k.id, lines: [t], who: hit.by, ko: true });
+    });
+    const win = lines.find((t) => / wins! /.test(t));
+    if (win) UI.popQueue.push({ id: null, lines: [win], who: next.winner, win: true });
+  };
+
+  UI.popupsBusy = () => UI.popOn || UI.popQueue.length > 0;
+
+  UI.showPopups = function () {
+    if (UI.popOn) return;
+    const p = UI.popQueue.shift();
+    if (!p) return;
+    UI.popOn = true;
+    const ms = p.lines.length > 2 ? 2300 : 1500;
+    const mine = p.who === UI.st.viewer;
+    const el = document.getElementById('popup');
+    el.innerHTML = '<div class="popup ' + (mine ? 'you' : 'them') + (p.ko ? ' isko' : '') + '" data-do="skip" role="status" aria-live="assertive">' +
+      (p.id ? '<div class="pcard">' + UI.card(p.id) + (p.ko ? '<span class="kostamp">Knocked Out</span>' : '') + '</div>' : '') +
+      '<div class="pcap"><b>' + esc(p.lines[0]) + '</b>' + p.lines.slice(1).map((t) => '<span>' + esc(t) + '</span>').join('') +
+      '<i class="timer"><span style="animation-duration:' + ms + 'ms"></span></i><small>Tap to skip</small></div></div>';
+    let done = false;
+    const gen = UI.popGen;
+    const finish = () => {
+      if (done || gen !== UI.popGen) return;
+      done = true;
+      clearTimeout(timer);
+      el.innerHTML = '';
+      UI.popOn = false;
+      if (UI.popQueue.length) UI.showPopups(); else UI.tick();
+    };
+    const timer = setTimeout(finish, ms);
+    el.firstChild.addEventListener('click', finish);
+  };
+
+  /* Drop everything queued (new game / restart). */
+  UI.clearPopups = function () {
+    UI.popGen++;
+    UI.popQueue = [];
+    UI.popOn = false;
+    document.getElementById('popup').innerHTML = '';
+  };
+})(window.UI, window.MosjesEngine);

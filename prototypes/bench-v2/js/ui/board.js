@@ -1,0 +1,139 @@
+/* Bench v2 game screen: the board (docs/proto-bench-v2/board-phone.html, mockups/01-board-final.jpg).
+   Bottom = the player holding the phone (UI.st.viewer), top = the opponent. */
+(function (UI, E, R) {
+  'use strict';
+  const esc = UI.esc;
+  const MENU_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+
+  function koTrack(n, label) {
+    let h = '';
+    for (let i = 0; i < 3; i++) h += '<span' + (i < n ? ' class="on"' : '') + '></span>';
+    return h + (label ? '<small>KO ' + n + '/3</small>' : '');
+  }
+
+  function tileFor(s, m, side, big) {
+    const pick = UI.st.pick;
+    const target = !!(pick && pick.targets.indexOf(m.uid) >= 0);
+    const isActive = s.players[side].active === m;
+    return UI.tile(s, m, {
+      width: big ? '132px' : '96px', active: isActive, them: side !== UI.st.viewer, target,
+      dim: !!(pick && !target)
+    });
+  }
+
+  function benchRow(s, side) {
+    const pl = s.players[side];
+    let h = pl.bench.map((m) => tileFor(s, m, side, false)).join('');
+    for (let i = pl.bench.length; i < 3; i++) h += '<div class="tile empty" style="--tw:96px">Bench</div>';
+    return h;
+  }
+
+  function activeRow(s, side) {
+    const m = s.players[side].active;
+    return m ? tileFor(s, m, side, true) : '<div class="tile empty" style="--tw:132px">Active</div>';
+  }
+
+  function placeStrip(s) {
+    if (!s.place) return '<div class="place glass none">No Place in play</div>';
+    const d = E.def(s.place);
+    return '<button class="place glass" data-do="inspectPlace" aria-label="Place: ' + esc(d.name) + '">' +
+      '<img src="' + esc(UI.art(d)) + '" alt=""><div><b>' + esc(d.name) + '</b><small>' + esc(d.text) + '</small></div><span class="tag">PLACE</span></button>';
+  }
+
+  function banner(s) {
+    const st = UI.st, v = st.viewer;
+    if (st.pick) {
+      return '<div class="banner pick" role="status"><span class="bmain">' + esc(st.pick.prompt) + '</span>' +
+        '<button class="cancel" data-do="cancelPick">Cancel</button></div>';
+    }
+    if (s.phase === 'setup') return '<div class="banner them">Setup <small>Choosing Actives</small></div>';
+    if (s.phase === 'over') return '<div class="banner you">Game over</div>';
+    const actor = E.actor(s);
+    if (s.current === v && actor === v) {
+      const pl = s.players[v];
+      const bits = ['Turn ' + s.turn, pl.attached ? 'Energy attached ✓' : 'Attach 1 Energy'];
+      if (pl.retreated) bits.push('Retreated ✓');
+      return '<div class="banner you">Your turn <small>' + esc(bits.join(' · ')) + '</small></div>';
+    }
+    if (actor === v) return '<div class="banner pick">Your answer <small>' + esc(s.players[s.current].name) + '’s turn</small></div>';
+    return '<div class="banner them">' + esc(s.players[actor].name) + '’s turn <small>Turn ' + s.turn + '</small></div>';
+  }
+
+  /* "Their last turn": every log line from the opponent's most recent turn. */
+  UI.recapLines = function (s, opp) {
+    let t = -1;
+    s.log.forEach((l) => { if (l.big && l.p === opp && /^Turn \d+:/.test(l.text)) t = l.t; });
+    if (t < 0) return [];
+    return s.log.filter((l) => l.t === t && !/^Turn \d+:/.test(l.text) && !/ends the turn\.$/.test(l.text)).map((l) => l.text);
+  };
+
+  function actionPanel(s) {
+    const v = UI.st.viewer, opp = E.other(v), pl = s.players[v];
+    let h = '';
+    const recap = UI.recapLines(s, opp);
+    if (recap.length) {
+      h += '<div class="recap"><b>Their last turn:</b> ' + esc(recap.slice(-6).join(' ')) + '</div>';
+    }
+    if (s.phase !== 'main' || !pl.active) return h ? '<section class="sheet glass" aria-label="Actions">' + h + '</section>' : '';
+    const mine = E.inMain(s, v);
+    const atks = E.attackInfo(s, v);
+    const dmg = (c) => (c ? (c.total === null ? c.range[0] + '–' + c.range[1] : c.total) : '');
+    const score = (x) => (x.calc ? (x.calc.total === null ? x.calc.range[1] / 2 : x.calc.total) : 0);
+    const best = atks.filter((x) => x.ok).sort((a, b) => score(b) - score(a))[0];
+    const why = [];
+    const note = (label, reason) => { if (mine && reason && why.indexOf(label + ': ' + reason) < 0) why.push(label + ': ' + reason); };
+    h += '<div class="acts">';
+    atks.forEach((x) => {
+      if (!x.ok) note(x.atk.name, x.reason);
+      const ko = x.calc && (x.calc.ko ? '<em>KO</em>' : x.calc.canKo ? '<em>KO?</em>' : '');
+      h += '<button class="btn act' + (x === best ? ' primary' : '') + '" data-do="attack" data-i="' + x.index + '"' + (x.ok ? '' : ' disabled') + '>' +
+        '<span class="pips">' + UI.pips(x.atk.cost) + '</span><span>' + esc(x.atk.name) + '</span><b>' + dmg(x.calc) + '</b>' + (ko || '') + '</button>';
+    });
+    const ri = E.retreatInfo(s, v);
+    const rc = ri.ok ? ri.cost : E.def(pl.active).retreat;
+    if (!ri.ok) note('Retreat', ri.reason);
+    h += '<button class="btn ghost act" data-do="retreat"' + (ri.ok ? '' : ' disabled') + '>Retreat · ' + (ri.arcade ? 'free (Arcade)' : rc) + '</button>';
+    const ab = E.abilityInfo(s, v);
+    if (ab) h += '<button class="btn ghost act" data-do="ability"' + (ab.ok ? '' : ' disabled') + '>Youri: draw 1</button>';
+    if (ab && !ab.ok) note('Youri', ab.reason);
+    h += '</div>';
+    if (why.length) h += '<p class="hint">' + esc(why.join(' · ')) + '</p>';
+    const shown = best || atks[atks.length - 1];
+    if (shown && shown.calc && s.players[opp].active) {
+      h += '<p class="math">' + esc(E.mathLine(shown.calc)).replace(/= (\S+)$/, '= <b>$1</b>') + ' vs ' +
+        esc(E.nm(s.players[opp].active)) + ' ' + shown.calc.hpLeft + ' HP left</p>';
+    }
+    return '<section class="sheet glass" aria-label="Actions">' + h + '</section>';
+  }
+
+  function hand(s) {
+    const v = UI.st.viewer, pl = s.players[v];
+    if (!pl.hand.length) return '<section class="hand" aria-label="Your hand"><p class="empty">No cards in hand</p></section>';
+    const myTurn = E.inMain(s, v);
+    return '<section class="hand" aria-label="Your hand">' + pl.hand.map((c) => {
+      const ok = myTurn && E.playInfo(s, v, c).ok;
+      return '<button class="handbtn' + (myTurn && !ok ? ' dim' : '') + '" data-do="inspectHand" data-uid="' + c.uid + '">' + UI.card(c, '88px') + '</button>';
+    }).join('') + '</section>';
+  }
+
+  UI.renderBoard = function () {
+    const s = UI.st.g, v = UI.st.viewer, opp = E.other(v), them = s.players[opp], me = s.players[v];
+    const myTurn = E.inMain(s, v) && !UI.st.pick;
+    const html =
+      '<header class="bar glass top"><div class="who"><span class="avatar">' + (opp ? 'S2' : 'S1') + '</span><div><b>' + esc(them.name) + '</b>' +
+      '<small>Hand ' + them.hand.length + ' · Deck ' + them.deck.length + ' · Discard ' + them.discard.length + '</small></div></div>' +
+      '<div class="ko" aria-label="Their Knock Outs: ' + them.ko.length + ' of 3">' + koTrack(them.ko.length) +
+      '<button class="iconbtn" data-do="menu" aria-label="Menu">' + MENU_ICON + '</button></div></header>' +
+      '<section class="zone them" aria-label="Opponent"><div class="bench">' + benchRow(s, opp) + '</div><div class="activeRow">' + activeRow(s, opp) + '</div></section>' +
+      '<section class="mid" aria-label="Place and turn">' + placeStrip(s) + banner(s) + '</section>' +
+      '<section class="zone you" aria-label="You"><div class="activeRow">' + activeRow(s, v) + '</div><div class="bench">' + benchRow(s, v) + '</div></section>' +
+      actionPanel(s) + hand(s) +
+      '<footer class="bar glass bottom"><div class="ko mine" aria-label="Your Knock Outs: ' + me.ko.length + ' of 3">' + koTrack(me.ko.length, true) + '</div>' +
+      '<button class="btn" data-do="log">Log</button>' +
+      '<button class="btn primary" data-do="endTurn"' + (myTurn ? '' : ' disabled') + '>End turn</button></footer>';
+    const app = document.getElementById('app');
+    const scroll = app.querySelector('.hand') ? app.querySelector('.hand').scrollLeft : 0;
+    app.innerHTML = html;
+    if (app.querySelector('.hand')) app.querySelector('.hand').scrollLeft = scroll;
+  };
+})(window.UI, window.MosjesEngine, window.MosjesCards);

@@ -5,5 +5,9 @@ Exploration, not FINAL. Plain HTML/CSS/JS, no build step. See `docs/proto-bench-
 - `data/deck.json`: the 30 cards (after editing, run `node tools/make-deck-js.cjs`)
 - `css/mosjes-ui.css`, `js/mosjes-cards.js`: the design system (copy, don't restyle)
 - `js/engine/`: rules engine (pure reducer, seeded RNG), `js/bot.js`: the bot
-- `css/game.css`: game screen layout (draft)
-- `index.html`, `js/ui/`: the game screen (to build)
+- `css/game.css`: game screen layout
+- `index.html`, `js/ui/`: the game screen (util, popups, board, sheets, flows, screens, app). Art path prefix: `UI.ART_BASE` in `js/ui/util.js`
+
+Play locally: `npx http-server . -p 5510` from the repo root, then open `http://localhost:5510/prototypes/bench-v2/`.
+
+Tests: `npx vitest run tests/proto-bench-v2` (engine) and `npx playwright test -c tests/proto-bench-v2/playwright.config.cjs` (full games by taps at 390×844, vs Bot and hot-seat).
