@@ -118,7 +118,7 @@ label.fld { display: flex; flex-direction: column; gap: 6px; font: 700 12px/1 va
 .summary { width: 100%; font: 12.5px/1.4 ui-monospace, monospace; color: var(--ui-text); background: rgba(255,255,255,.06); border: 1px solid var(--ui-line); border-radius: 12px; padding: 10px; }
 h1.title { color: var(--ui-text); }
 
-/* Pop-ups: big, over the board, ~1.5 s, tap to skip. No blur on top of cards. */
+/* Pop-ups: big, over the board, ~2.5 s, tap to skip, no countdown. No blur on top of cards. */
 #popup .popup { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; background: rgba(8,6,14,.55); cursor: pointer; animation: popin .18s ease-out; }
 @keyframes popin { from { opacity: 0; transform: scale(.96); } }
 #popup .pcard { position: relative; border-radius: calc(min(62vw, 250px) / 27.5 * 1.5); box-shadow: 0 0 0 3px var(--pc-ring), 0 20px 50px rgba(0,0,0,.6); }
@@ -132,7 +132,4 @@ h1.title { color: var(--ui-text); }
 #popup .popup.them .pcap b { color: var(--ui-them); }
 #popup .pcap span { font-size: 14px; line-height: 1.4; color: var(--ui-text); }
 #popup .pcap small { font-size: 11px; color: var(--ui-faint); }
-#popup .timer { display: block; width: 100%; height: 4px; margin-top: 6px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; }
-#popup .timer span { display: block; height: 100%; background: var(--pc-ring); animation: drain linear forwards; transform-origin: left; }
-@keyframes drain { to { transform: scaleX(0); } }
 .panel > * { flex-shrink: 0; }

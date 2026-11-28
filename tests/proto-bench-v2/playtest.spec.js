@@ -139,7 +139,7 @@ test('Hot-seat: pass cover, Snelle reactions and Knock Outs + promote, by taps',
   expect(s.log.some((t) => / plays (The Protector|Ff Haaltje Nemen)!/.test(t))).toBe(true);
 });
 
-test('Pop-ups: a bot move shows for about 1.5 s, then goes by itself', async ({ page }) => {
+test('Pop-ups: a bot move shows for about 2.5 s, then goes by itself', async ({ page }) => {
   await page.goto(URL);
   await page.evaluate(() => window.__bench.start('pop-3', 'bot'));
   for (let n = 0; n < 200; n++) {
@@ -148,8 +148,8 @@ test('Pop-ups: a bot move shows for about 1.5 s, then goes by itself', async ({ 
       const t0 = Date.now();
       await pop.waitFor({ state: 'detached', timeout: 5000 });
       const ms = Date.now() - t0;
-      expect(ms).toBeGreaterThan(700);
-      expect(ms).toBeLessThan(2800);
+      expect(ms).toBeGreaterThan(2000);
+      expect(ms).toBeLessThan(4000);
       return;
     }
     const i = await info(page);

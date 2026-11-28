@@ -51,13 +51,13 @@
     const p = UI.popQueue.shift();
     if (!p) return;
     UI.popOn = true;
-    const ms = p.lines.length > 2 ? 2300 : 1500;
+    const ms = p.lines.length > 2 ? 3500 : 2500;
     const mine = p.who === UI.st.viewer;
     const el = document.getElementById('popup');
     el.innerHTML = '<div class="popup ' + (mine ? 'you' : 'them') + (p.ko ? ' isko' : '') + '" data-do="skip" role="status" aria-live="assertive">' +
       (p.id ? '<div class="pcard">' + UI.card(p.id) + (p.ko ? '<span class="kostamp">Knocked Out</span>' : '') + '</div>' : '') +
       '<div class="pcap"><b>' + esc(p.lines[0]) + '</b>' + p.lines.slice(1).map((t) => '<span>' + esc(t) + '</span>').join('') +
-      '<i class="timer"><span style="animation-duration:' + ms + 'ms"></span></i><small>Tap to skip</small></div></div>';
+      '<small>Tap to skip</small></div></div>';
     let done = false;
     const gen = UI.popGen;
     const finish = () => {
