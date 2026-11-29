@@ -60,12 +60,15 @@
     return list.slice().sort((a, b) => ((b.id === show) - (a.id === show)) || (b.grade - a.grade) || ((b.at || 0) - (a.at || 0)));
   }
 
+  /* The showcase slab ('big') tilts as one object with the holo effect (js/holo.js): glare on the case, foil only on Holo Rares. */
   function slabHtml(s, cls) {
-    const c = card(s.cardId), ten = +s.grade === 10;
-    return '<button class="slab ' + cls + (ten ? ' ten' : '') + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
+    const c = card(s.cardId), ten = +s.grade === 10, H = cls === 'big' && global.MosjesHolo;
+    const html = '<button class="slab ' + cls + (ten ? ' ten' : '') + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
       '<span class="slab-label"><span class="slab-txt"><i>MOSJES GRADING</i><b>' + esc(cardLabel(c)) + '</b>' + (rarity(c) ? '<small>' + esc(rarity(c)) + '</small>' : '') + '</span>' +
       '<span class="slab-grade"><b>' + esc(s.grade) + '</b><i>' + (ten ? 'GEM MINT' : 'GRADE') + '</i></span></span>' +
-      '<span class="slab-card">' + MosjesCards.renderCard(c, { art: art(c) }) + '</span></button>';
+      '<span class="slab-card">' + (H ? H.layers(MosjesCards.renderCard(c, { art: art(c) }), c.id, { glare: false }) : MosjesCards.renderCard(c, { art: art(c) })) + '</span>' +
+      (H ? H.caseGlare() : '') + '</button>';
+    return H ? H.wrap(html) : html;
   }
 
   function vault(slabs) {

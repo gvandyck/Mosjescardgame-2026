@@ -116,3 +116,56 @@ test('Phone: tap a card → it pops into the viewer; tap it again → back into 
   await expect(btn).not.toHaveClass(/hl-away/);
   expect(errors).toEqual([]);
 });
+
+test.describe('slabs at 1920×1080', () => {
+  test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, hasTouch: false, isMobile: false });
+  const report = (c, co, s, p) => ({ centering: c, corners: co, surface: s, print: p });
+
+  test('The whole slab tilts as one object (result, detail, Collection showcase); glare on the case, foil only on Holo Rares', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(URL);
+    await page.evaluate((r) => {
+      const S = window.MosjesSave;
+      S.reset(); S.create('Gandalf');
+      S.changeMe((p) => Object.assign(p, { coins: 1000, collection: { 'binti-sharp-tongue': 1 },
+        slabVault: { hidden: { 'binti-sharp-tongue': [r] } } }));
+    }, report(9, 9, 10, 9));
+    // Graded result: seal Binti (a Rare: no foil).
+    await page.goto(URL + '#slabs-grade');
+    await page.locator('#screen [data-card="binti-sharp-tongue"], #screen [data-pick="binti-sharp-tongue"]').first().click().catch(() => {});
+    await page.locator('#screen [data-do=seal]').click();
+    await expect(page.locator('#screen [data-do=view]')).toBeVisible({ timeout: 8000 });
+    const host = page.locator('#screen .reveal-stage .holo-host');
+    await expect(host).toHaveCount(1);
+    await expect(host.locator('.mslab > .hl-glare.hl-case')).toHaveCount(1);
+    await expect(host.locator('.mc .hl-glare')).toHaveCount(0);   // the glare is on the case, not the card
+    await expect(host.locator('.mc.hl-foil')).toHaveCount(0);     // Binti is not a Holo Rare
+    const b = await host.boundingBox();
+    await page.mouse.move(b.x + b.width * 0.85, b.y + b.height * 0.2);
+    await page.waitForTimeout(600);
+    expect(await transformOf(host.locator('.holo-3d'))).toMatch(/rotateY\(-\d/);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/holo-slab-graded.png' });
+
+    // Detail of a Holo Rare slab: foil on the card.
+    await page.evaluate(() => {
+      window.MosjesSave.changeMe((p) => { p.slabs.push({ id: 'hx', cardId: 'alyssa-bulldozer', grade: 10, at: Date.now() + 1, cert: 99 }); });
+      window.MosjesSlabs.open('hx');
+    });
+    const dh = page.locator('#screen .detail-stage .holo-host');
+    await expect(dh).toHaveCount(1);
+    await expect(dh.locator('.mc.hl-foil .hl-holo')).toHaveCount(1);
+    const d = await dh.boundingBox();
+    await page.mouse.move(d.x + d.width * 0.15, d.y + d.height * 0.8);
+    await page.waitForTimeout(600);
+    expect(await transformOf(dh.locator('.holo-3d'))).toMatch(/rotateY\(\d/);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/holo-slab-detail.png' });
+
+    // Collection: only the showcase slab tilts.
+    await page.goto(URL + '#collection');
+    await expect(page.locator('.vault .featured .holo-host .slab.big .hl-case')).toHaveCount(1);
+    await expect(page.locator('.vault .slab.small')).not.toHaveCount(0);
+    await expect(page.locator('.vault .slab-row .holo-host')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+});

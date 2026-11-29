@@ -20,15 +20,19 @@
   const FOIL = '<i class="hl-holo" aria-hidden="true"></i><i class="hl-sweep" aria-hidden="true"></i>' +
     '<i class="hl-glint" aria-hidden="true"></i><i class="hl-glint g2" aria-hidden="true"></i><i class="hl-glint g3" aria-hidden="true"></i>';
 
-  /* Light layers into renderCard's HTML: foil inside the art window (right after the art, under the fades), glare on top. */
-  function layers(html, id) {
+  /* Light layers into renderCard's HTML: foil inside the art window (right after the art, under the fades), glare on top.
+     opts.glare = false: no glare on the card (a slab has its glare on the case). */
+  function layers(html, id, opts) {
     let h = html;
     if (isFoil(id)) {
       h = h.replace('class="mc ', 'class="mc hl-foil ')
         .replace(/(<div class="art">(?:<img[^>]*>|<div class="waves"><\/div>))/, '$1' + FOIL);
     }
-    return h.replace(/<\/article>$/, GLARE + '</article>');
+    return opts && opts.glare === false ? h : h.replace(/<\/article>$/, GLARE + '</article>');
   }
+  /* Any object that tilts as one piece (a slab: case + label + card). Put caseGlare() inside its case. */
+  const wrap = (inner, opts) => '<span class="holo-host' + (opts && opts.cls ? ' ' + opts.cls : '') + '" data-holo="' + ((opts && opts.range) || 1) + '"><span class="holo-3d">' + inner + '</span></span>';
+  const caseGlare = () => '<i class="hl-glare hl-case" aria-hidden="true"></i>';
 
   /* A card wrapped for the effect. opts: { range: tilt scale (1 = ±10°/±12.5°), back: add the card back (pop-out) } */
   function card(html, id, opts) {
@@ -140,5 +144,5 @@
   /* True when the last press was a drag (a finger tilting the card), so the click after it isn't a tap. */
   const wasDrag = () => dragged;
 
-  global.MosjesHolo = { HOLO_STRENGTH, BACK_SRC, isFoil, layers, card, pop, unpop, wasDrag, _items: items };
+  global.MosjesHolo = { HOLO_STRENGTH, BACK_SRC, isFoil, layers, card, wrap, caseGlare, pop, unpop, wasDrag, _items: items };
 })(window);

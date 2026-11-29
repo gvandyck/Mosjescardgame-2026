@@ -114,16 +114,22 @@
     return '<header class="glass topbar slab-bar"><button class="btn ghost icon" data-do="' + back + '" aria-label="' + esc(backLabel) + '">' + backIcon + '</button>' +
       '<h1>' + esc(heading) + '</h1>' + coins(p) + '</header>';
   }
-  /* The slab: clear case, white grade label, the card (foil) inside. grade null = still rolling ("?"). */
+  /* The slab: clear case, white grade label, the card (foil) inside. grade null = still rolling ("?").
+     opts.holo: the whole slab tilts toward the pointer as one object (js/holo.js; Gandalf 29 Nov): glare on the case,
+     holo/sweep/glints on the card only when it's a foil card (Holo Rare). */
   function slab(s, opts) {
     opts = opts || {};
+    const H = opts.holo && global.MosjesHolo;
     const d = card(s.cardId), g = s.grade;
     const num = g == null ? '?' : g;
-    return '<div class="mslab ' + (g == null ? 'rolling' : tier(g)) + (opts.cls ? ' ' + opts.cls : '') + '" style="--sw:' + (opts.width || '240px') + '">' +
+    const cardHtml = R.renderCard(d, { art: global.UI.art(d), width: 'calc(var(--sw) - 2 * var(--slab-pad))' });
+    const html = '<div class="mslab ' + (g == null ? 'rolling' : tier(g)) + (opts.cls ? ' ' + opts.cls : '') + '" style="--sw:' + (opts.width || '240px') + '">' +
       '<div class="mslab-label"><div class="sl-text"><b>MOSJES GRADING</b><span class="sl-name">' + esc(title(d)) + '</span>' +
       '<small>' + esc(s.cert ? certText(s.cert) : 'Sealing…') + '</small></div>' +
       '<div class="sl-grade"><span class="num' + (g === 10 ? ' slab-rainbow' : '') + '">' + num + '</span><small>' + (g == null ? '&nbsp;' : LABEL[g]) + '</small></div></div>' +
-      '<div class="mslab-well"><div class="foil">' + R.renderCard(d, { art: global.UI.art(d), width: 'calc(var(--sw) - 2 * var(--slab-pad))' }) + '<i class="shine" aria-hidden="true"></i></div></div></div>';
+      '<div class="mslab-well"><div class="foil">' + (H ? H.layers(cardHtml, d.id, { glare: false }) : cardHtml) + '<i class="shine" aria-hidden="true"></i></div></div>' +
+      (H ? H.caseGlare() : '') + '</div>';
+    return H ? H.wrap(html, { cls: 'slab-hl' }) : html;
   }
   function slabTile(s, featured) {
     const d = card(s.cardId);
@@ -262,7 +268,7 @@
       : 'The ' + lowPart[1].toLowerCase() + ' set the grade. ' + (left > 0 ? 'You have ' + left + ' more loose cop' + (left === 1 ? 'y' : 'ies') + ' of ' + esc(d.name) + ' to try.' : 'Pull another ' + esc(d.name) + ' to chase a 10.');
     el.innerHTML = '<div class="shell-page slabs-page reveal-page">' + bar(p, done ? 'Graded' : 'Sealing', 'vault', 'Back to the Slab Vault') +
       '<div class="reveal-stage' + (done && g === 10 ? ' ten' : '') + '"><i class="burst" aria-hidden="true"></i>' +
-      slab(done ? s : Object.assign({}, s, { grade: null }), { width: 'var(--reveal-w)', cls: done ? '' : 'drop' }) + '</div>' +
+      slab(done ? s : Object.assign({}, s, { grade: null }), { width: 'var(--reveal-w)', cls: done ? '' : 'drop', holo: true }) + '</div>' +
       (done ? '<div class="reveal-text" role="status"><h2>' + head + '</h2><p>' + sub + '</p></div>' +
         '<div class="reveal-actions"><button class="btn primary big" data-do="view">Put in vault</button><button class="btn big" data-do="again">Slab another</button></div>'
         : '<div class="reveal-text" role="status"><h2>Grading…</h2><p>Checking centering, corners, surface and print.</p></div>') + '</div>';
@@ -284,7 +290,7 @@
     const scores = s.scores || { centering: s.grade, corners: s.grade, surface: s.grade, print: s.grade };
     const report = PARTS.map(([k, name, what]) => '<div class="part' + (scores[k] === s.grade ? ' low' : '') + '"><b>' + scores[k] + '</b><span>' + name + '</span><small>' + what + '</small></div>').join('');
     el.innerHTML = '<div class="shell-page slabs-page detail-page">' + bar(p, 'Slab Vault', 'vault', 'Back to the Slab Vault') +
-      '<div class="detail-cols"><div class="detail-stage ' + tier(s.grade) + '">' + slab(s, { width: 'var(--detail-w)' }) + '</div>' +
+      '<div class="detail-cols"><div class="detail-stage ' + tier(s.grade) + '">' + slab(s, { width: 'var(--detail-w)', holo: true }) + '</div>' +
       '<div class="detail-side"><div class="detail-head"><p class="eyebrow">' + esc(certText(s.cert)) + '</p><h2>' + esc(d.name) + (d.epithet ? ' <span>' + esc(d.epithet) + '</span>' : '') + '</h2>' +
       '<p class="sh-grade"><span class="num' + (s.grade === 10 ? ' slab-rainbow' : '') + '">' + s.grade + '</span>' + LABEL[s.grade] + '</p></div>' +
       '<section class="glass report"><div class="rp-head"><h3>Grade report</h3><small>set when it became yours, final</small></div>' +
