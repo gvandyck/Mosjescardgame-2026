@@ -30,7 +30,7 @@ Branch `claude/bench-v2-store-packs-65a656` (worktree, cut from `proto/bench-v2`
 - **Style guide** (https://claude.ai/artifact/YHFGVgMC6osn6Zmdp6xjYH, version 14): new components **Store** and **PackOpening** (README + preview), rarity tokens `--rar-common`, `--rar-uncommon`, `--rar-rare`, `--rar-holo`, `--rar-holo-sheen` (defined in `css/screens/store.css`), components table + lastChange updated.
 
 ## Needs a change elsewhere (asked the screen-1 chat by message)
-- **`save.js`: DEFAULTS `coins` → 500** (Gandalf's start coins; `MOSJES_PACKS.startCoins`). Until then new players start with 0 and need a won game (or a test seed) to buy.
+- **`save.js`: DEFAULTS `coins` → 500**: DONE by screen 1 on `proto/bench-v2` (1ebe61e). This branch doesn't have it; my tests seed coins themselves, so they pass either way.
 - **`index.html`: I added one line** (unavoidable: the data must load before the screens): `<script src="js/packs-data.js"></script>` right before `js/app/save.js`. Keep it when merging.
 - `shell.spec.js` "placeholder routes load" clicks `#screen [data-do=home]` on `#store` and `#packs`: still works (the Store back button and the empty Packs screen both have it), but it is a placeholder test; screen 1 may want to drop store/packs from that loop.
 
@@ -49,7 +49,6 @@ Branch `claude/bench-v2-store-packs-65a656` (worktree, cut from `proto/bench-v2`
 - [x] Committed and pushed to this screen's own branch (per "Working in parallel"), handoff written. PLAN.md's status table NOT edited (not mine to edit): screen-1 chat, please mark 5 and 6 done.
 
 ## Left / open
-- Start coins depend on the `save.js` change above.
 - More boosters (the sketch had Kroegavond / Festival / Gouden): Gandalf wants to decide that once all cards exist. Adding one = a new entry in `data/packs.json` `packs` + a booster panel per pack in `store.js` (it shows the first non-free pack now).
 - The rarity split is my Pokémon-style pick; Gandalf may want to swap cards between tiers (edit `data/packs.json` only).
 - Pity counter, holo-per-card foil chance and selling duplicates were in the sketch but not asked; not built.
