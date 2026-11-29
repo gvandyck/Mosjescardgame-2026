@@ -165,3 +165,26 @@ test('Without a player, #collection goes to Login', async ({ page }) => {
   await page.reload();
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('login');
 });
+
+// Regression (29 Nov walkthrough): the store's icon-only `.btn.back` rule (44 px wide, 26 px text) also hit
+// Collection's "‹ Dashboard" button, so on the phone its text spilled over the "Collection" title.
+for (const [label, vp] of [['phone 412', { width: 412, height: 915 }], ['phone 390', { width: 390, height: 844 }], ['desktop', { width: 1920, height: 1080 }]]) {
+  test('Header (' + label + '): the back button fits its text and does not overlap the title or Shop', async ({ page }) => {
+    await page.setViewportSize(vp);
+    await login(page);
+    await page.goto(URL + '#collection');
+    await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('collection');
+    const r = await page.evaluate(() => {
+      const box = (sel) => { const b = document.querySelector(sel).getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
+      const back = document.querySelector('.coll-top .back');
+      const h2 = document.querySelector('.coll-top h2'), range = document.createRange();
+      range.selectNodeContents(h2);
+      const tb = range.getBoundingClientRect();
+      return { fits: back.scrollWidth <= back.clientWidth + 1, back: box('.coll-top .back'), title: { l: tb.left, r: tb.right, t: tb.top, b: tb.bottom }, shop: box('.coll-top [data-do=store]') };
+    });
+    const apart = (a, b) => a.r <= b.l + 0.5 || b.r <= a.l + 0.5 || a.b <= b.t + 0.5 || b.b <= a.t + 0.5;
+    expect(r.fits).toBe(true);
+    expect(apart(r.back, r.title)).toBe(true);
+    expect(apart(r.title, r.shop)).toBe(true);
+  });
+}
