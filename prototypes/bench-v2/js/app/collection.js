@@ -106,11 +106,15 @@
     }).join('') + '</div>';
   }
 
+  /* The grade guess per copy is the Slabs screen's block (MosjesSlabs.mountCondition, Gandalf 29 Nov); shown when that code is there. */
+  const hasCondition = () => !!(global.MosjesSlabs && global.MosjesSlabs.mountCondition);
   function viewer(c, n) {
+    const cond = hasCondition() && n > 0;
     return '<div class="coll-view" role="dialog" aria-modal="true" aria-label="' + esc(cardLabel(c)) + '" data-do="close">' +
-      '<div class="coll-view-in">' + MosjesCards.renderCard(c, { art: art(c) }) +
+      '<div class="coll-view-in' + (cond ? ' has-cond' : '') + '"><div class="coll-view-card">' + MosjesCards.renderCard(c, { art: art(c) }) +
       (rarity(c) ? '<p class="rarity">' + esc(rarity(c)) + '</p>' : '') + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + ' · #' + no(c) + '</p>' +
-      '<button class="btn primary" data-do="close">Close</button></div></div>';
+      '<button class="btn primary" data-do="close">Close</button></div>' +
+      (cond ? '<div class="coll-cond"></div>' : '') + '</div></div>';
   }
 
   function draw(el) {
@@ -153,6 +157,8 @@
   function openViewer(el, id) {
     closeViewer();
     el.insertAdjacentHTML('beforeend', viewer(card(id), Save.me().collection[id] || 0));
+    const box = el.querySelector('.coll-view .coll-cond');
+    if (box) global.MosjesSlabs.mountCondition(box, id);
     el.querySelector('.coll-view .btn').focus();
     global.addEventListener('keydown', onKey);
   }

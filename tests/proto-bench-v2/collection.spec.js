@@ -82,6 +82,13 @@ test('Phone: a new player gets the starter deck once; counts, chips, Missing, ne
   await page.locator('[data-card=jeffrey-strongman]').click();
   await expect(page.locator('.coll-view .mc')).toBeVisible();
   await expect(page.locator('.coll-view')).toContainText('You own 1 copy');
+  // The grade guess per copy (the Slabs screen's block) shows when that code is loaded (after the merge).
+  if (await page.evaluate(() => !!(window.MosjesSlabs && window.MosjesSlabs.mountCondition))) {
+    await expect(page.locator('.coll-view .coll-cond')).not.toBeEmpty();
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/collection-viewer-phone.png' });
+  } else {
+    await expect(page.locator('.coll-view .coll-cond')).toHaveCount(0);
+  }
   await page.locator('.coll-view .btn').click();
   await expect(page.locator('.coll-view')).toHaveCount(0);
 
@@ -138,6 +145,7 @@ test('Desktop 1920×1080: vault on the left, a wide grid on the right, no sidewa
   await page.locator('[data-card=gandoe-cloude-wizard]').click();
   const v = await page.locator('.coll-view .mc').boundingBox();
   expect(v.height).toBeLessThanOrEqual(1080);
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/collection-viewer-desktop.png' });
   await expect(page.locator('.coll-view .rarity')).toHaveCount(0); // no rarity data → no rarity line
   await page.keyboard.press('Escape');
   await expect(page.locator('.coll-view')).toHaveCount(0);
