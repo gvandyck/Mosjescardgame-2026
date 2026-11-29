@@ -36,6 +36,7 @@
 .slab-txt { flex: 1; min-width: 0; }
 .slab-txt i { display: block; font-style: normal; font-size: 7px; font-weight: 700; letter-spacing: .12em; }
 .slab-txt b { display: block; font-size: 10px; font-weight: 700; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slab-txt small { display: block; font-size: 8px; font-weight: 700; margin-top: 1px; }
 .slab-grade { text-align: center; border-left: 1px solid rgba(13,11,20,.2); padding-left: 6px; }
 .slab-grade b { display: block; font: 800 20px/1 var(--font-head); }
 .slab-grade i { display: block; font-style: normal; font-size: 6px; font-weight: 700; letter-spacing: .06em; }
@@ -79,6 +80,7 @@
 .coll-view-in .mc { --cw: min(86vw, 360px, calc((100vh - 150px) * 5 / 7)); box-shadow: 0 24px 60px rgba(0,0,0,.6); }
 .coll-view-in p { color: var(--ui-muted); font-size: 14px; }
 .coll-view-in p b { color: var(--ui-text); }
+.coll-view-in p.rarity { color: var(--ui-text); font: 800 13px/1 var(--font-head); letter-spacing: .12em; text-transform: uppercase; }
 .coll-view-in .btn { min-width: 160px; }
 
 /* ===== Desktop (1100px and wider): vault on the left, the grid on the right ===== */

@@ -132,8 +132,17 @@ test('Desktop 1920×1080: vault on the left, a wide grid on the right, no sidewa
   await page.locator('[data-card=gandoe-cloude-wizard]').click();
   const v = await page.locator('.coll-view .mc').boundingBox();
   expect(v.height).toBeLessThanOrEqual(1080);
+  await expect(page.locator('.coll-view .rarity')).toHaveCount(0); // no rarity data → no rarity line
   await page.keyboard.press('Escape');
   await expect(page.locator('.coll-view')).toHaveCount(0);
+  // Rarity (test data until js/packs-data.js lands from the Store + Packs branch): shown as text.
+  await page.evaluate(() => { window.MOSJES_PACKS = { rarity: { 'gandoe-cloude-wizard': 'Rare', 'kannetje-melk': 'Common' } }; });
+  await page.locator('[data-card=gandoe-cloude-wizard]').click();
+  await expect(page.locator('.coll-view .rarity')).toHaveText('Rare');
+  await page.keyboard.press('Escape');
+  await page.goto(URL + '#dashboard');
+  await page.goto(URL + '#collection');
+  await expect(page.locator('.featured .slab-txt small')).toHaveText('Common');
   await page.locator('[data-do=home]').click();
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
   expect(errors).toEqual([]);

@@ -23,6 +23,8 @@
   const card = (id) => CARDS.find((c) => c.id === id);
   const no = (c) => String(CARDS.indexOf(c) + 1).padStart(2, '0');
   const cardLabel = (c) => (c.epithet ? c.name + ' · ' + c.epithet : c.name);
+  /* Rarity per card comes from the Store + Packs screen (js/packs-data.js → MOSJES_PACKS.rarity); text only, shown once it exists. */
+  const rarity = (c) => (global.MOSJES_PACKS && global.MOSJES_PACKS.rarity && global.MOSJES_PACKS.rarity[c.id]) || '';
 
   /* The starter deck: every card of deck.json with its copies. Given once per player (flag: starterDeck). */
   function giveStarter() {
@@ -46,7 +48,7 @@
   function slabHtml(s, cls) {
     const c = card(s.cardId), ten = +s.grade === 10;
     return '<button class="slab ' + cls + (ten ? ' ten' : '') + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
-      '<span class="slab-label"><span class="slab-txt"><i>MOSJES GRADING</i><b>' + esc(cardLabel(c)) + '</b></span>' +
+      '<span class="slab-label"><span class="slab-txt"><i>MOSJES GRADING</i><b>' + esc(cardLabel(c)) + '</b>' + (rarity(c) ? '<small>' + esc(rarity(c)) + '</small>' : '') + '</span>' +
       '<span class="slab-grade"><b>' + esc(s.grade) + '</b><i>' + (ten ? 'GEM MINT' : 'GRADE') + '</i></span></span>' +
       '<span class="slab-card">' + MosjesCards.renderCard(c, { art: art(c) }) + '</span></button>';
   }
@@ -98,7 +100,7 @@
   function viewer(c, n) {
     return '<div class="coll-view" role="dialog" aria-modal="true" aria-label="' + esc(cardLabel(c)) + '" data-do="close">' +
       '<div class="coll-view-in">' + MosjesCards.renderCard(c, { art: art(c) }) +
-      '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + ' · #' + no(c) + '</p>' +
+      (rarity(c) ? '<p class="rarity">' + esc(rarity(c)) + '</p>' : '') + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + ' · #' + no(c) + '</p>' +
       '<button class="btn primary" data-do="close">Close</button></div></div>';
   }
 

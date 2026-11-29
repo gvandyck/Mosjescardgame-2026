@@ -20,7 +20,7 @@ Branch `claude/bench-v2-collection-f25c6a` (worktree, cut from `proto/bench-v2`)
 - **"No 10-graded cards drop in the start deck, ever."** → for the **Slabs** chat (grade odds). Collection doesn't track which copy came from where; Slabs can use `starterDeck` or its own field.
 - **Decks / Change deck / deck builder:** not now, later (its own screen). PLAN open question 4 is answered.
 - **Energy filter chip:** yes, added.
-- Rarity: not shown until the Store + Packs chat decides it (not asked here, as agreed).
+- Rarity: decided by the Store + Packs chat (Common / Uncommon / Rare / Holo Rare). Collection shows it **as text only** (in the card viewer, and on the slab label) from `window.MOSJES_PACKS.rarity[cardId]` (`js/packs-data.js`, comes with the Store branch); without that file nothing is shown. The test uses test data. The value is printed as it is stored, so it should be the display name ("Holo Rare"); if packs-data stores keys like `holo`, map them in `rarity()` in collection.js.
 
 ## How to run and test
 - Play: `npx http-server . -p 5510 -c-1` from the repo root → `http://localhost:5510/prototypes/bench-v2/#collection`.
@@ -42,5 +42,5 @@ Branch `claude/bench-v2-collection-f25c6a` (worktree, cut from `proto/bench-v2`)
 - **Which starter deck** is "decided later" by Gandalf; when there are several, `giveStarter` should take a deck id (today it uses all of `deck.json`).
 - **Login could give the starter deck** right when a player is made (call `MosjesCollection.giveStarter()` after `MosjesSave.create`), so the Store/Packs and Dashboard see it before Collection is ever opened. That's `login.js` (screen-1 chat); until then Collection gives it on first open.
 - **Opening a specific slab:** a slab tap goes to `#slabs` without saying which slab. If the Slabs chat wants that, agree on a way (e.g. `sessionStorage` key or a route like `#slabs/<id>`; the router today matches the whole hash).
-- **Rarity** on cards/filters once the Store + Packs chat lands it.
+- **Rarity look:** only text now. A rarity colour/glow on grid cards or a rarity filter is a design call for Gandalf (reuse whatever Pack opening uses for its rarity glow).
 - Card numbers (#01–#25) are just the `deck.json` order, not a real set number.
