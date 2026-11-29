@@ -1,5 +1,167 @@
-/* Bench v2 app shell: #collection, screen 3 (Collection). PLACEHOLDER until screen 3 is built; that chat replaces this file. */
-(function (Shell) {
+/* Bench v2 app shell: #collection, screen 3 (Collection + the Slab Vault row, read-only).
+   Design: canvas board "Collection" (phone 390); desktop made from it. Cards: only data/deck.json.
+   Gandalf, 29 Nov: a new player is GIVEN one starter deck (for now the 30-card deck) and that is their
+   collection; no deck builder yet; an extra Energy filter. Rarity is not shown until the Store chat lands it. */
+(function (global, Shell, Save) {
   'use strict';
-  Shell.placeholder('collection', 'Collection', 3);
-})(window.Shell);
+  const esc = Shell.esc;
+  const DECK = global.MOSJES_DECK;
+  const CARDS = DECK.cards;
+  const FILTERS = [
+    ['all', 'All', () => true],
+    ['mosje', 'Mosjes', (c) => c.kind === 'mosje'],
+    ['piecie', 'Piecies', (c) => c.kind === 'piecie'],
+    ['place', 'Places', (c) => c.kind === 'place'],
+    ['snelle', 'Snelle', (c) => c.kind === 'snelle'],
+    ['energy', 'Energy', (c) => c.kind === 'energy'],
+    ['missing', 'Missing', null]
+  ];
+  let filter = 'all';
+  let newIds = {};   // the cards that were new when this visit started (they keep their outline until you leave)
+
+  const art = (c) => (global.UI && UI.art ? UI.art(c) : (c.art ? '../../' + c.art : null));
+  const card = (id) => CARDS.find((c) => c.id === id);
+  const no = (c) => String(CARDS.indexOf(c) + 1).padStart(2, '0');
+  const cardLabel = (c) => (c.epithet ? c.name + ' · ' + c.epithet : c.name);
+  /* Rarity per card comes from the Store + Packs screen (js/packs-data.js → MOSJES_PACKS.rarity); text only, shown once it exists. */
+  const rarity = (c) => (global.MOSJES_PACKS && global.MOSJES_PACKS.rarity && global.MOSJES_PACKS.rarity[c.id]) || '';
+
+  /* The starter deck: every card of deck.json with its copies. Given once per player (flag: starterDeck). */
+  function giveStarter() {
+    const p = Save.me();
+    if (!p || p.starterDeck) return p;
+    return Save.changeMe((me) => {
+      CARDS.forEach((c) => {
+        me.collection[c.id] = (me.collection[c.id] || 0) + (c.copies || 1);
+        me.seen[c.id] = true;   // your own starter cards aren't "new"
+      });
+      me.starterDeck = { name: DECK.meta.name, at: Date.now() };
+    });
+  }
+
+  /* Slabs: the showcase first (the one the player picked on the Slabs screen; MosjesSlabs.featured(),
+     else slabVault.featured, else the first slab made), then the rest best first (grade, then newest).
+     Unknown cards (not in deck.json) are skipped. */
+  function showcaseId(p, list) {
+    const api = global.MosjesSlabs && global.MosjesSlabs.featured && global.MosjesSlabs.featured();
+    const id = (api && api.id) || (p.slabVault && p.slabVault.featured);
+    if (id && list.some((s) => s.id === id)) return id;
+    return list.length ? list.slice().sort((a, b) => (a.at || 0) - (b.at || 0))[0].id : null;
+  }
+  function slabList(p) {
+    const list = (p.slabs || []).filter((s) => card(s.cardId));
+    const show = showcaseId(p, list);
+    return list.slice().sort((a, b) => ((b.id === show) - (a.id === show)) || (b.grade - a.grade) || ((b.at || 0) - (a.at || 0)));
+  }
+
+  function slabHtml(s, cls) {
+    const c = card(s.cardId), ten = +s.grade === 10;
+    return '<button class="slab ' + cls + (ten ? ' ten' : '') + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
+      '<span class="slab-label"><span class="slab-txt"><i>MOSJES GRADING</i><b>' + esc(cardLabel(c)) + '</b>' + (rarity(c) ? '<small>' + esc(rarity(c)) + '</small>' : '') + '</span>' +
+      '<span class="slab-grade"><b>' + esc(s.grade) + '</b><i>' + (ten ? 'GEM MINT' : 'GRADE') + '</i></span></span>' +
+      '<span class="slab-card">' + MosjesCards.renderCard(c, { art: art(c) }) + '</span></button>';
+  }
+
+  function vault(slabs) {
+    const head = '<div class="sec-head"><h3>Slab Vault</h3>' + (slabs.length ? '<span>Showcase</span>' : '') + '</div>';
+    const add = '<button class="slab-add" data-do="slabs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Slab a raw card</button>';
+    if (!slabs.length) {
+      return '<section class="vault empty">' + head + '<p class="hint">No slabs yet. A slab is one of your cards sealed in a case with a grade.</p>' +
+        '<div class="slab-row">' + add + '</div></section>';
+    }
+    return '<section class="vault">' + head + '<div class="featured">' + slabHtml(slabs[0], 'big') + '</div>' +
+      '<div class="slab-row">' + slabs.slice(1).map((s) => slabHtml(s, 'small')).join('') + add + '</div></section>';
+  }
+
+  function counts(p, slabs) {
+    const owned = CARDS.filter((c) => (p.collection[c.id] || 0) > 0).length;
+    const pct = Math.round(owned / CARDS.length * 100);
+    const tens = slabs.filter((s) => +s.grade === 10).length;
+    return '<div class="coll-counts">' +
+      '<div class="glass count"><small>Cards collected</small><b data-n="owned">' + owned + ' <i>/ ' + CARDS.length + '</i></b>' +
+      '<span class="meter" aria-hidden="true"><span style="width:' + pct + '%"></span></span></div>' +
+      '<div class="glass count"><small>Gem Mint 10s</small><b class="' + (tens ? 'rainbow' : '') + '" data-n="tens">' + tens + '</b>' +
+      '<small>' + slabs.length + ' slab' + (slabs.length === 1 ? '' : 's') + ' in your vault</small></div></div>';
+  }
+
+  function chips() {
+    return '<div class="coll-chips" role="group" aria-label="Show">' + FILTERS.map(([k, label]) =>
+      '<button class="chip' + (k === filter ? ' on' : '') + '" data-filter="' + k + '" aria-pressed="' + (k === filter) + '">' + label + '</button>').join('') + '</div>';
+  }
+
+  function grid(p) {
+    const f = FILTERS.find((x) => x[0] === filter);
+    const list = CARDS.filter((c) => (filter === 'missing' ? !(p.collection[c.id] > 0) : f[2](c)));
+    if (!list.length) {
+      return '<p class="coll-empty">' + (filter === 'missing' ? 'Nothing missing: you have every card.' : 'No cards here yet.') + '</p>';
+    }
+    return '<div class="coll-grid">' + list.map((c) => {
+      const n = p.collection[c.id] || 0;
+      if (!n) {
+        return '<div class="cell missing" aria-label="Missing card #' + no(c) + '"><span class="miss"><b>?</b><small>#' + no(c) + '</small></span></div>';
+      }
+      return '<div class="cell' + (newIds[c.id] ? ' new' : '') + '"><button class="cell-btn" data-card="' + esc(c.id) + '" aria-label="' +
+        esc(cardLabel(c)) + ', ' + n + ' cop' + (n === 1 ? 'y' : 'ies') + (newIds[c.id] ? ', new' : '') + '">' +
+        MosjesCards.renderCard(c, { art: art(c) }) + '</button><span class="count-badge">×' + n + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  function viewer(c, n) {
+    return '<div class="coll-view" role="dialog" aria-modal="true" aria-label="' + esc(cardLabel(c)) + '" data-do="close">' +
+      '<div class="coll-view-in">' + MosjesCards.renderCard(c, { art: art(c) }) +
+      (rarity(c) ? '<p class="rarity">' + esc(rarity(c)) + '</p>' : '') + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + ' · #' + no(c) + '</p>' +
+      '<button class="btn primary" data-do="close">Close</button></div></div>';
+  }
+
+  function draw(el) {
+    const p = Save.me(), slabs = slabList(p);
+    el.innerHTML = '<div class="shell-page coll">' +
+      '<header class="coll-top"><button class="btn ghost back" data-do="home" aria-label="Back to the dashboard">‹ Dashboard</button>' +
+      '<h2>Collection</h2><button class="btn" data-do="store">Shop</button></header>' +
+      '<div class="coll-side">' + counts(p, slabs) + vault(slabs) + '</div>' +
+      '<section class="coll-main">' + chips() + grid(p) +
+      '<p class="coll-note">Dashed outline = new since you last looked. Tap a card to see it big.</p></section></div>';
+  }
+
+  function render(el) {
+    giveStarter();
+    const p = Save.me();
+    newIds = {};
+    CARDS.forEach((c) => { if (p.collection[c.id] > 0 && !p.seen[c.id]) newIds[c.id] = true; });
+    // Looking counts as seeing: next visit they're no longer new.
+    if (Object.keys(newIds).length) Save.changeMe((me) => { Object.keys(newIds).forEach((id) => { me.seen[id] = true; }); });
+    draw(el);
+    el.onclick = (ev) => {
+      const t = ev.target;
+      const close = t.closest('[data-do=close]');
+      if (close && (close.tagName === 'BUTTON' || t === close)) { closeViewer(); return; }
+      if (t.closest('.coll-view')) return;
+      const f = t.closest('[data-filter]');
+      if (f) { filter = f.dataset.filter; draw(el); return; }
+      const c = t.closest('[data-card]');
+      if (c) { openViewer(el, c.dataset.card); return; }
+      const sl = t.closest('[data-slab]');
+      if (sl) { if (global.MosjesSlabs && global.MosjesSlabs.open) global.MosjesSlabs.open(sl.dataset.slab); else Shell.go('slabs'); return; }
+      if (t.closest('[data-do=slabs]')) { Shell.go(global.MosjesSlabs ? 'slabs-grade' : 'slabs'); return; }
+      const d = t.closest('[data-do]');
+      if (d && d.dataset.do === 'home') Shell.go('dashboard');
+      if (d && d.dataset.do === 'store') Shell.go('store');
+    };
+  }
+
+  function onKey(ev) { if (ev.key === 'Escape') closeViewer(); }
+  function openViewer(el, id) {
+    closeViewer();
+    el.insertAdjacentHTML('beforeend', viewer(card(id), Save.me().collection[id] || 0));
+    el.querySelector('.coll-view .btn').focus();
+    global.addEventListener('keydown', onKey);
+  }
+  function closeViewer() {
+    const v = document.querySelector('#screen .coll-view');
+    if (v) v.remove();
+    global.removeEventListener('keydown', onKey);
+  }
+
+  global.MosjesCollection = { giveStarter, FILTERS: FILTERS.map((f) => f[0]) };
+  Shell.route('collection', { render, needsPlayer: true, leave: closeViewer });
+})(window, window.Shell, window.MosjesSave);
