@@ -40,6 +40,9 @@
       '<img src="' + esc(UI.art(d)) + '" alt=""><div><b>' + esc(d.name) + '</b><small>' + esc(d.text) + '</small></div><span class="tag">PLACE</span></button>';
   }
 
+  /* "Gandalf" → GA, "Bot 2" → B2 (the shell's helper when it is there). */
+  function initials(name) { return window.Shell ? window.Shell.initials(name) : String(name).slice(0, 2).toUpperCase(); }
+
   function banner(s) {
     const st = UI.st, v = st.viewer;
     if (st.pick) {
@@ -49,6 +52,7 @@
     if (s.phase === 'setup') return '<div class="banner them">Setup <small>Choosing Actives</small></div>';
     if (s.phase === 'over') return '<div class="banner you">Game over</div>';
     const actor = E.actor(s);
+    if (UI.watching()) return '<div class="banner them">' + esc(s.players[actor].name) + '’s turn <small>Turn ' + s.turn + ' · Bot vs Bot</small></div>';
     if (s.current === v && actor === v) {
       const pl = s.players[v];
       const bits = ['Turn ' + s.turn, pl.attached ? 'Energy attached ✓' : 'Attach 1 Energy'];
@@ -74,7 +78,7 @@
     if (recap.length) {
       h += '<div class="recap"><b>Their last turn:</b> ' + esc(recap.slice(-6).join(' ')) + '</div>';
     }
-    if (s.phase !== 'main' || !pl.active) return h ? '<section class="sheet glass" aria-label="Actions">' + h + '</section>' : '';
+    if (s.phase !== 'main' || !pl.active || UI.watching()) return h ? '<section class="sheet glass" aria-label="Actions">' + h + '</section>' : '';
     const mine = E.inMain(s, v);
     const atks = E.attackInfo(s, v);
     const dmg = (c) => (c ? (c.total === null ? c.range[0] + '–' + c.range[1] : c.total) : '');
@@ -117,7 +121,7 @@
   function hand(s) {
     const v = UI.st.viewer, pl = s.players[v];
     if (!pl.hand.length) return '<section class="hand" aria-label="Your hand"><p class="empty">No cards in hand</p></section>';
-    const myTurn = E.inMain(s, v);
+    const myTurn = E.inMain(s, v) && !UI.watching();
     return '<section class="hand" aria-label="Your hand">' + pl.hand.map((c) => {
       const ok = myTurn && E.playInfo(s, v, c).ok;
       return '<button class="handbtn' + (myTurn && !ok ? ' dim' : '') + '" data-do="inspectHand" data-uid="' + c.uid + '">' + UI.card(c, 'var(--hw)') + '</button>';
@@ -126,9 +130,9 @@
 
   UI.renderBoard = function () {
     const s = UI.st.g, v = UI.st.viewer, opp = E.other(v), them = s.players[opp], me = s.players[v];
-    const myTurn = E.inMain(s, v) && !UI.st.pick;
+    const myTurn = E.inMain(s, v) && !UI.st.pick && !UI.watching();
     const html =
-      '<header class="bar glass top"><div class="who"><span class="avatar">' + (opp ? 'S2' : 'S1') + '</span><div><b>' + esc(them.name) + '</b>' +
+      '<header class="bar glass top"><div class="who"><span class="avatar">' + esc(initials(them.name)) + '</span><div><b>' + esc(them.name) + '</b>' +
       '<small>Hand ' + them.hand.length + ' · Deck ' + them.deck.length + ' · Discard ' + them.discard.length + '</small></div></div>' +
       '<div class="ko" aria-label="Their Knock Outs: ' + them.ko.length + ' of 3">' + koTrack(them.ko.length) +
       '<button class="iconbtn" data-do="menu" aria-label="Menu">' + MENU_ICON + '</button></div></header>' +

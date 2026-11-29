@@ -8,6 +8,13 @@
   UI.esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   UI.art = (d) => (d.art ? UI.ART_BASE + d.art : null);
 
+  /* A row of toggle buttons: options [[value, label], ...], the current value gets .on. */
+  UI.seg = (name, options, current) => '<div class="seg" role="group">' + options.map(([val, label]) =>
+    '<button data-do="' + name + '" data-v="' + val + '" class="' + (String(val) === String(current) ? 'on' : '') + '" aria-pressed="' + (String(val) === String(current)) + '">' + UI.esc(label) + '</button>').join('') + '</div>';
+
+  UI.modeName = (mode) => ({ bot: 'Player vs Bot', watch: 'Bot vs Bot', hot: 'Hot-seat', pvp: 'PVP' }[mode] || mode);
+  UI.PVP_SOON = 'Coming soon: play a friend on their own phone.';
+
   /* A full card (renderCard) at a given width. */
   UI.card = (instOrId, width) => {
     const d = E.def(instOrId);

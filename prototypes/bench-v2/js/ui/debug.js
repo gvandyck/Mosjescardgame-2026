@@ -63,7 +63,7 @@
     const lines = ['MOSJES Bench v2 · debug report · ' + new Date().toISOString(),
       'Screen ' + window.innerWidth + 'x' + window.innerHeight + ' · ' + navigator.userAgent];
     if (note) lines.push('Note: ' + note);
-    lines.push('Mode: ' + (st.mode === 'bot' ? 'vs Bot' : 'Hot-seat') + ' · Seed: ' + s.seed + ' · Turn limit: ' + (s.turnLimit || 'off') +
+    lines.push('Mode: ' + UI.modeName(st.mode) + ' · Seed: ' + s.seed + ' · Turn limit: ' + (s.turnLimit || 'off') +
       ' · Turn ' + s.turn + ' · Phase: ' + s.phase + ' · Current: P' + s.current + ' · Actor: P' + E.actor(s) + ' · Viewer: P' + v +
       (s.winner !== null && s.winner !== undefined ? ' · Winner: P' + s.winner + ' (' + s.reason + ')' : ''));
     lines.push('Place: ' + (s.place ? E.def(s.place).name + ' (owner P' + s.place.owner + ')' : '-'));

@@ -51,7 +51,7 @@
     const p = UI.popQueue.shift();
     if (!p) return;
     UI.popOn = true;
-    const ms = p.lines.length > 2 ? 3500 : 2500;
+    const ms = (p.lines.length > 2 ? 3500 : 2500) * UI.pace(); // Bot vs Bot: slower or faster
     const mine = p.who === UI.st.viewer;
     const el = document.getElementById('popup');
     el.innerHTML = '<div class="popup ' + (mine ? 'you' : 'them') + (p.ko ? ' isko' : '') + '" data-do="skip" role="status" aria-live="assertive">' +
