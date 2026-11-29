@@ -65,7 +65,7 @@
     }
     h += '<p class="label">What’s active</p><div class="facts">' + whatsActive(s, m, f.p) + '</div>';
     let btns = '', why = '';
-    if (mine && E.inMain(s, v)) {
+    if (mine && E.inMain(s, v) && !UI.watching()) {
       if (f.where === 'active') {
         /* Your Active's attacks, so the card you're reading also offers them (same as the action panel). */
         E.attackInfo(s, v).forEach((x) => {
@@ -105,11 +105,11 @@
     if (!c) return;
     const info = E.playInfo(s, v, c);
     let h = '<div class="cardwrap">' + UI.card(c) + '</div>', btns = '';
-    if (info.ok) {
+    if (info.ok && !UI.watching()) {
       let label = PLAY_LABEL[info.kind];
       if (info.kind === 'piecie' && info.cost) label += ' · pay ' + info.cost + ' Energy';
       btns = '<button class="btn primary" data-do="play">' + esc(label) + '</button>';
-    } else if (s.phase === 'main') h += '<p class="why">' + esc(info.reason) + '</p>';
+    } else if (s.phase === 'main' && !UI.watching()) h += '<p class="why">' + esc(info.reason) + '</p>';
     h += '<div class="row">' + btns + '<button class="btn ghost" data-do="close">Close</button></div>';
     UI.openSheet(h, { play: () => { UI.closeSheet(); UI.flow.playHand(uid); } });
   };
@@ -201,8 +201,9 @@
 
   UI.menuSheet = function () {
     const s = UI.st.g;
-    const h = '<h2>Menu</h2><p>Seed <b class="seed">' + esc(s.seed) + '</b> · ' + (UI.st.mode === 'bot' ? 'vs Bot' : 'Hot-seat') + ' · turn ' + s.turn +
-      (s.turnLimit ? ' of ' + s.turnLimit * 2 : '') + '</p><div class="row col">' +
+    const h = '<h2>Menu</h2><p>Seed <b class="seed">' + esc(s.seed) + '</b> · ' + UI.modeName(UI.st.mode) + ' · turn ' + s.turn +
+      (s.turnLimit ? ' of ' + s.turnLimit * 2 : '') + '</p>' +
+      (UI.watching() ? '<label class="fld">Speed</label>' + UI.seg('speed', UI.SPEED_NAMES, UI.st.speed) : '') + '<div class="row col">' +
       '<button class="btn primary" data-do="copyDebug">Copy for Claude (board + log)</button>' +
       '<button class="btn" data-do="log">Log</button>' +
       '<button class="btn" data-do="restart">Restart same seed</button>' +
@@ -216,6 +217,7 @@
       restart: () => { UI.closeSheet(); UI.startGame(s.seed); },
       newGame: () => { UI.closeSheet(); UI.showStart(); },
       stop: () => { UI.closeSheet(); UI.showEnd(true); },
+      speed: (el) => { UI.st.speed = el.dataset.v; UI.menuSheet(); },
       home: () => UI.toDashboard()
     });
   };

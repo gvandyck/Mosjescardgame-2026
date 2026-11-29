@@ -1,12 +1,73 @@
-/* Bench v2 app shell: the game as a route, then start the router. Loaded last. */
-(function (global, Shell, UI) {
+/* Bench v2 app shell: the game as a route, then start the router. Loaded last.
+   Screen 4 (game link-up): the links that start a game straight away, the "Leave this game?" question on the
+   phone's Back button, and coins + wins/losses for a finished Player vs Bot game (docs/proto-bench-v2/screens/HANDOFF-04-game-link.md). */
+(function (global, Shell, UI, Save) {
   'use strict';
-  /* #game shows the game's own #app. Entering opens the start screen unless a game is already running;
-     leaving stops the game (bot, pop-ups, sheets). No player needed yet: screen 4 links the game to the profile. */
+  /* Coins for a finished Player vs Bot game (Gandalf, 29 Nov). Bot vs Bot, stopped or left games give nothing. */
+  const REWARD = { win: 50, loss: 10 };
+  let autoStart = null; // 'bot' | 'watch' when the game was opened by #game/bot or #game/watch
+
+  /* #game shows the game's own #app. Entering opens the start screen unless a game is already running
+     (or a #game/<mode> link asked for a game straight away); leaving stops the game (bot, pop-ups, sheets). */
   Shell.route('game', {
     game: true,
-    enter: () => { if (!UI.st.g && UI.st.sheetOpen !== 'start') UI.showStart(); },
-    leave: () => UI.leaveGame()
+    enter: () => {
+      if (autoStart) { UI.st.mode = autoStart; autoStart = null; UI.startGame(''); return; }
+      if (!UI.st.g && UI.st.sheetOpen !== 'start') UI.showStart();
+    },
+    leave: () => { guard = false; UI.leaveGame(); }
   });
+  /* #game/bot and #game/watch start that game at once; #game/pvp opens the start screen with "coming soon".
+     They hand over to #game (the address bar then says #game), so Back and Play again work as usual. */
+  ['bot', 'watch', 'pvp'].forEach((mode) => Shell.route('game/' + mode, {
+    game: true,
+    enter: () => {
+      if (mode !== 'pvp') autoStart = mode;
+      Shell.showNow('game');
+      if (mode === 'pvp') UI.toast(UI.PVP_SOON);
+    }
+  }));
+
+  /* ---------- Back button: ask before dropping a running game ----------
+     While a game runs there is one extra history entry with the same address (#game). Back removes it: the address
+     doesn't change, so the router does nothing and we ask. Stay puts the entry back; Leave goes home. */
+  let guard = false;
+  function arm() {
+    if (guard || Shell.current() !== 'game') return;
+    history.pushState({ benchGuard: true }, '', location.hash);
+    guard = true;
+  }
+  UI.onGameStart = arm;
+  global.addEventListener('popstate', () => {
+    if (!guard || Shell.current() !== 'game' || location.hash !== '#game') return; // the router handles real route changes
+    guard = false;
+    if (UI.inGame()) askLeave();
+    else Shell.showNow(Shell.home());
+  });
+  function askLeave() {
+    const counts = UI.st.mode === 'bot';
+    const h = '<p class="eyebrow">' + UI.esc(UI.modeName(UI.st.mode)) + '</p><h2>Leave this game?</h2>' +
+      '<p>' + (counts ? 'It won’t count: no coins, no win and no loss.' : 'The bots stop playing.') + '</p>' +
+      '<div class="row"><button class="btn primary" data-do="stay">Stay</button><button class="btn" data-do="leave">Leave</button></div>';
+    UI.openSheet(h, {
+      stay: () => { UI.closeSheet(); arm(); UI.render(); UI.tick(); },
+      leave: () => { UI.closeSheet(); Shell.showNow(Shell.home()); }
+    }, { dismiss: false, center: true, cls: 'leave' }); // kind 'sheet': the bot waits while this is open
+  }
+
+  /* ---------- A finished game → the save ---------- */
+  UI.onGameOver = function (s) {
+    if (UI.st.mode !== 'bot' || !Save.current()) return;
+    const result = s.winner === 0 ? 'win' : s.winner === 1 ? 'loss' : 'draw';
+    const coins = REWARD[result] || 0;
+    const me = Save.changeMe((p) => {
+      p.stats.games += 1;
+      if (result === 'win') p.stats.wins += 1;
+      if (result === 'loss') p.stats.losses += 1;
+      p.coins += coins;
+    });
+    UI.st.reward = { result, coins, total: me.coins, wins: me.stats.wins, losses: me.stats.losses };
+  };
+
   Shell.boot();
-})(window, window.Shell, window.UI);
+})(window, window.Shell, window.UI, window.MosjesSave);

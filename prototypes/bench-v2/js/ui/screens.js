@@ -3,10 +3,7 @@
   'use strict';
   const esc = UI.esc;
 
-  function seg(name, options, current) {
-    return '<div class="seg" role="group">' + options.map(([val, label]) =>
-      '<button data-do="' + name + '" data-v="' + val + '" class="' + (String(val) === String(current) ? 'on' : '') + '" aria-pressed="' + (String(val) === String(current)) + '">' + esc(label) + '</button>').join('') + '</div>';
-  }
+  const seg = UI.seg;
 
   UI.showStart = function () {
     UI.clearPopups();
@@ -15,7 +12,8 @@
     const st = UI.st;
     const draw = () => {
       const h = '<p class="eyebrow">Bench v2 · playtest prototype</p><h1 class="title">MOSJES</h1>' +
-        '<label class="fld">Mode</label>' + seg('mode', [['bot', 'vs Bot'], ['hot', 'Hot-seat']], st.mode) +
+        '<label class="fld">Mode</label>' + seg('mode', [['bot', 'Player vs Bot'], ['watch', 'Bot vs Bot'], ['pvp', 'PVP · soon']], st.mode) +
+        (st.mode === 'watch' ? '<label class="fld">Speed</label>' + seg('speed', UI.SPEED_NAMES, st.speed) : '') +
         '<label class="fld">Seed<input id="seed" inputmode="text" autocomplete="off" placeholder="Empty = random" value="' + esc(st.seedText || '') + '"></label>' +
         '<label class="fld">Turn limit (each)</label>' + seg('limit', [[0, 'Off'], [5, '5'], [10, '10']], st.limit) +
         '<button class="btn primary" data-do="start">Start</button>' +
@@ -27,10 +25,15 @@
         '<li>Piecies and Snelle cost Energy: discard that many attached Energy from your Mosjes.</li>' +
         '<li>Physical beats Digital beats Creative beats Physical: +20. Tap any card to read it.</li></ul>';
       UI.openSheet(h, {
-        mode: (el) => { st.seedText = document.getElementById('seed').value; st.mode = el.dataset.v; draw(); },
+        mode: (el) => {
+          st.seedText = document.getElementById('seed').value;
+          if (el.dataset.v === 'pvp') { UI.toast(UI.PVP_SOON); return; }
+          st.mode = el.dataset.v; draw();
+        },
+        speed: (el) => { st.seedText = document.getElementById('seed').value; st.speed = el.dataset.v; draw(); },
         limit: (el) => { st.seedText = document.getElementById('seed').value; st.limit = +el.dataset.v; draw(); },
         home: () => UI.toDashboard(),
-        start: () => { st.seedText = document.getElementById('seed').value.trim(); UI.closeSheet(); UI.startGame(st.seedText); }
+        start: () => { if (st.mode !== 'bot' && st.mode !== 'watch') st.mode = 'bot'; st.seedText = document.getElementById('seed').value.trim(); UI.closeSheet(); UI.startGame(st.seedText); }
       }, { dismiss: false, center: true, cls: 'start', kind: 'start' });
     };
     draw();
@@ -49,7 +52,7 @@
     const mins = Math.max(1, Math.round((Date.now() - s.startedAt) / 60000));
     const result = s.winner === null || s.winner === undefined ? (s.reason || 'Stopped before the end') : s.players[s.winner].name + ' won: ' + s.reason;
     return ['MOSJES Bench v2 playtest · ' + new Date().toISOString().slice(0, 10),
-      'Mode: ' + (st.mode === 'bot' ? 'vs Bot' : 'Hot-seat') + ' · Seed: ' + s.seed + ' · Turn limit: ' + (s.turnLimit ? s.turnLimit + ' each' : 'off'),
+      'Mode: ' + UI.modeName(st.mode) + ' · Seed: ' + s.seed + ' · Turn limit: ' + (s.turnLimit ? s.turnLimit + ' each' : 'off'),
       'Result: ' + result,
       'Turns: ' + s.turn + ' · Minutes: ' + mins + ' · KOs: ' + s.players.map((p) => p.name + ' ' + p.ko.length + '/3').join(', '),
       'Retreats: ' + x.retreats + ' · The Protector: ' + x.protector + ' · Ff Haaltje Nemen: ' + x.haaltje + ' · Hocus Pocus rolls: ' + x.hocus + ' · Energy paid for cards: ' + x.paid,
@@ -84,21 +87,30 @@
     } else head = (stopped ? 'Stopped' : 'Time’s up') + '</h2><p>' + esc(s.reason || 'Stopped before the end.');
     const rate = (key, label) => '<label class="fld">' + label + '</label>' + seg('rate', [1, 2, 3, 4, 5].map((n) => [key + ':' + n, String(n)]), key + ':' + (r[key] || 0));
     const draw = () => {
-      const h = '<p class="eyebrow">Game over</p><h2>' + head + '</p><p>' + s.turn + ' turns · ' + mins + ' min · KOs ' + s.players.map((p) => esc(p.name) + ' ' + p.ko.length + '/3').join(' · ') + '</p>' +
+      const h = '<p class="eyebrow">Game over</p><h2>' + head + '</p>' + reward() + '<p>' + s.turn + ' turns · ' + mins + ' min · KOs ' + s.players.map((p) => esc(p.name) + ' ' + p.ko.length + '/3').join(' · ') + '</p>' +
         rate('fun', 'Fun') + rate('choices', 'Meaningful choices') + rate('wait', 'Waiting time (5 = no waiting)') +
         '<label class="fld">Best moment<input id="best" value="' + esc(r.best || '') + '"></label>' +
         '<label class="fld">Biggest annoyance<input id="annoy" value="' + esc(r.annoy || '') + '"></label>' +
         '<textarea id="summary" class="summary" rows="8" readonly hidden></textarea>' +
         '<div class="row"><button class="btn primary" data-do="copy">Copy summary</button><button class="btn" data-do="again">Play again</button></div>' +
+        (window.Shell ? '<div class="row"><button class="btn" data-do="home">Back to the dashboard</button></div>' : '') +
         '<div class="row"><button class="btn ghost" data-do="board">Back to the board</button><button class="btn ghost" data-do="newGame">New game</button></div>';
       UI.openSheet(h, {
         rate: (el) => { keep(); const [k, n] = el.dataset.v.split(':'); r[k] = +n; draw(); },
         copy: () => { keep(); copy(UI.summaryText()).then((ok) => UI.toast(ok ? 'Summary copied. Paste it into the chat.' : 'Select the text above and copy it.')); },
         again: () => { keep(); UI.closeSheet(); UI.startGame(''); },
         board: () => { keep(); UI.closeSheet(); },
+        home: () => { keep(); UI.closeSheet(); UI.toDashboard(); },
         newGame: () => { keep(); UI.closeSheet(); UI.showStart(); }
       }, { dismiss: false, center: true, cls: 'end', kind: 'end' });
     };
+    /* What this game added to the save (js/app/boot.js fills st.reward when a Player vs Bot game ends). */
+    const n = (k, one, many) => k + ' ' + (k === 1 ? one : many || one + 's');
+    function reward() {
+      const w = st.reward;
+      if (!w) return st.mode === 'watch' ? '<p class="reward none">Bot vs Bot games don’t count for coins or wins.</p>' : '';
+      return '<p class="reward"><b>+' + w.coins + ' coins</b> · ' + w.total + ' coins now · ' + n(w.wins, 'win') + ', ' + n(w.losses, 'loss', 'losses') + '</p>';
+    }
     const keep = () => { const b = document.getElementById('best'), a = document.getElementById('annoy'); if (b) r.best = b.value.trim(); if (a) r.annoy = a.value.trim(); };
     draw();
   };

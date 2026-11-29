@@ -4,23 +4,42 @@
   E.setDeck(window.MOSJES_DECK);
 
   /* One UI state. The game itself is st.g (E.apply returns the next one). */
-  UI.st = { mode: 'bot', limit: 0, seedText: '', g: null, viewer: 0, pick: null, sheetOpen: null, ended: false, rating: {}, botTimer: null, actions: [], errors: [] };
+  /* mode: 'bot' (Player vs Bot), 'watch' (Bot vs Bot), 'hot' (one phone, two players: test hook only, not on the start screen).
+     speed: Bot vs Bot pace (UI.SPEEDS). reward: what this game added to the save (set by js/app/boot.js). */
+  UI.st = { mode: 'bot', limit: 0, speed: 'regular', seedText: '', g: null, viewer: 0, pick: null, sheetOpen: null, ended: false, rating: {}, botTimer: null, actions: [], errors: [], reward: null };
   const BOT = 1, BOT_DELAY = 650;
+  /* Bot vs Bot speeds (Gandalf, 29 Nov): how long each bot move and its pop-up stay, times the normal pace. */
+  UI.SPEEDS = { vslow: 2.5, slow: 1.6, regular: 1, fast: 0.3 };
+  UI.SPEED_NAMES = [['vslow', 'Very slow'], ['slow', 'Slow'], ['regular', 'Regular'], ['fast', 'Fast']];
+  UI.watching = () => UI.st.mode === 'watch';
+  UI.pace = () => (UI.watching() ? UI.SPEEDS[UI.st.speed] || 1 : 1);
+  /* Does a bot make this player's moves? */
+  UI.isBot = (p) => UI.st.mode === 'watch' || (UI.st.mode === 'bot' && p === BOT);
+
+  /* The names in the game: the logged-in player vs "Bot" (no player logged in: the old Speler 1 / 2). */
+  UI.names = function (mode) {
+    const me = window.MosjesSave && window.MosjesSave.current();
+    if (mode === 'watch') return ['Bot 1', 'Bot 2'];
+    const you = me ? me.name : 'Speler 1';
+    return mode === 'bot' ? [you, 'Bot'] : [you, 'Speler 2'];
+  };
 
   UI.startGame = function (seed) {
     const st = UI.st;
     UI.clearPopups();
     clearTimeout(st.botTimer); st.botTimer = null;
-    st.g = E.newGame({ seed: seed || undefined, names: ['Speler 1', 'Speler 2'], turnLimit: st.limit });
-    st.viewer = 0; st.pick = null; st.ended = false; st.rating = {}; st.actions = []; st.errors = [];
+    st.g = E.newGame({ seed: seed || undefined, names: UI.names(st.mode), turnLimit: st.limit });
+    st.viewer = 0; st.pick = null; st.ended = false; st.rating = {}; st.actions = []; st.errors = []; st.reward = null; st.recorded = false;
     gameView();
     UI.closeSheet();
     UI.render();
+    if (UI.onGameStart) UI.onGameStart();
     UI.tick();
   };
 
   /* The app shell (js/app/) shows the game as the #game route. */
   function gameView() { if (window.Shell && window.Shell.current() !== 'game') window.Shell.showNow('game'); }
+  UI.inGame = () => !!(UI.st.g && UI.st.g.phase !== 'over' && !UI.st.ended);
 
   /* Leaving the #game route: stop the bot, pop-ups and sheets, and drop the game. */
   UI.leaveGame = function () {
@@ -57,12 +76,16 @@
     const st = UI.st, s = st.g;
     if (!s) return;
     if (UI.popupsBusy()) { UI.showPopups(); return; }
-    if (s.phase === 'over') { if (!st.ended && !st.sheetOpen) UI.showEnd(false); return; }
+    if (s.phase === 'over') {
+      if (!st.recorded) { st.recorded = true; if (UI.onGameOver) UI.onGameOver(s); }
+      if (!st.ended && !st.sheetOpen) UI.showEnd(false);
+      return;
+    }
     if (st.ended) return;
     const actor = E.actor(s);
-    if (st.mode === 'bot' && actor === BOT) {
+    if (UI.isBot(actor)) {
       if (st.sheetOpen && st.sheetOpen !== 'sheet') UI.closeSheet();
-      if (!st.botTimer) st.botTimer = setTimeout(botStep, BOT_DELAY);
+      if (!st.botTimer) st.botTimer = setTimeout(botStep, BOT_DELAY * UI.pace());
       return;
     }
     if (st.mode === 'hot' && actor !== st.viewer) {
@@ -83,9 +106,9 @@
     const st = UI.st;
     st.botTimer = null;
     const s = st.g;
-    if (!s || s.phase === 'over' || st.mode !== 'bot' || E.actor(s) !== BOT || UI.popupsBusy() || st.ended) { UI.tick(); return; }
+    if (!s || s.phase === 'over' || !UI.isBot(E.actor(s)) || UI.popupsBusy() || st.ended) { UI.tick(); return; }
     if (st.sheetOpen === 'sheet') { st.botTimer = setTimeout(botStep, 400); return; } // let the player finish reading
-    let a = B.next(s, BOT);
+    let a = B.next(s, E.actor(s));
     if (!a) a = { type: 'endTurn' };
     if (!UI.dispatch(a) && a.type !== 'endTurn') UI.dispatch({ type: 'endTurn' });
   }
@@ -109,7 +132,7 @@
     attack: (el) => UI.flow.attack(+el.dataset.i),
     retreat: () => UI.flow.retreat(),
     ability: () => UI.flow.ability(),
-    endTurn: () => { UI.st.pick = null; UI.dispatch({ type: 'endTurn' }); },
+    endTurn: () => { if (UI.watching()) return; UI.st.pick = null; UI.dispatch({ type: 'endTurn' }); },
     log: () => UI.logSheet(),
     copyDebug: () => UI.copyDebug(),
     menu: () => UI.menuSheet()
@@ -119,14 +142,17 @@
   window.__bench = {
     st: UI.st, E,
     start: (seed, mode, limit) => { UI.st.mode = mode || 'bot'; UI.st.limit = limit || 0; UI.startGame(seed); },
+    /* Bot vs Bot pace: 'vslow' | 'slow' | 'regular' | 'fast'. */
+    speed: (v) => { UI.st.speed = v; },
     /* Rebuild a game from the Replay line of a debug report: { seed, mode, limit, actions }. */
     replay: (r) => {
       const st = UI.st;
       UI.clearPopups(); clearTimeout(st.botTimer); st.botTimer = null;
       st.mode = r.mode || 'hot'; st.limit = r.limit || 0;
-      let g = E.newGame({ seed: r.seed, names: ['Speler 1', 'Speler 2'], turnLimit: st.limit });
+      let g = E.newGame({ seed: r.seed, names: UI.names(st.mode), turnLimit: st.limit });
       r.actions.forEach((a) => { g = E.apply(g, a); });
       st.g = g; st.actions = r.actions.slice(); st.errors = []; st.pick = null; st.ended = false;
+      st.recorded = true; st.reward = null; // a rebuilt game never counts for coins or stats
       st.viewer = st.mode === 'bot' ? 0 : E.actor(g);
       gameView();
       UI.closeSheet(); UI.render(); UI.tick();
