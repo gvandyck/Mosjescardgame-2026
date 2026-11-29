@@ -16,7 +16,7 @@ async function seeded(page, seed) {
   await page.evaluate((seed) => {
     const S = window.MosjesSave;
     S.reset(); S.create('Gandalf');
-    S.changeMe((p) => Object.assign(p, seed));
+    S.changeMe((p) => Object.assign(p, { starterDeck: { name: 'test', at: 0 } }, seed)); // exact cards: no starter deck on top
   }, seed);
   return errors;
 }
