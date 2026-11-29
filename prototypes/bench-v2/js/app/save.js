@@ -6,9 +6,9 @@
   const NAME_MAX = 20;
 
   /* The shared player fields every screen uses (docs/proto-bench-v2/screens/PLAN.md, "Shared save").
-     Starting values are 0/empty on purpose: the real starting amounts are Gandalf's call, per screen. */
+     Starting values are Gandalf's call, per screen; the rest stay 0/empty until he decides. */
   const DEFAULTS = {
-    coins: 0,            // Store spends them, a won game adds them (screen 4)
+    coins: 500,          // start coins (Gandalf, 29 Nov, via Store). Store spends them, a won game adds them (screen 4)
     collection: {},      // cardId → how many copies you own (Collection, Pack opening)
     seen: {},            // cardId → true once you have looked at it (the "new" outline in Collection)
     packs: {},           // packId → unopened packs you own (Store adds, Pack opening removes)
