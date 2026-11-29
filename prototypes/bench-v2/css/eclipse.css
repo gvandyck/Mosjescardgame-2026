@@ -1,0 +1,29 @@
+/* Bench v2: the Eclipse booster pack face (js/eclipse/face.js). Ratio 300×520; sized by the width of its box.
+   Text sizes are in cqw of the pack (1cqw = 3px at 300px wide), so the face scales as one picture. */
+.ep { position: relative; display: block; width: 100%; aspect-ratio: 300 / 520; container-type: inline-size; isolation: isolate; overflow: hidden;
+  color: #fff; font-family: var(--font-head); user-select: none; -webkit-user-select: none; }
+.ep-l { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.ep-crinkle { mix-blend-mode: soft-light; opacity: .35; }
+.ep-text { position: absolute; inset: 0; pointer-events: none; }
+.ep-text > * { position: absolute; left: 0; right: 0; text-align: center; font-style: normal; line-height: 1; white-space: nowrap; }
+.ep-tear { top: 10.4%; left: 4.2%; right: 3%; text-align: left; padding-left: 1.5cqw;
+  font: 700 2.4cqw/1 var(--font-head); letter-spacing: .2em; color: rgba(233,234,246,.7); transform: translateY(-3.4cqw); padding-bottom: .9cqw;
+  border-bottom: 1px dashed rgba(233,234,246,.5); }
+.ep-game { top: 14.6%; font-weight: 700; font-size: 3cqw; letter-spacing: .42em; padding-left: .42em; color: rgba(233,234,246,.82); }
+.ep-name { top: 60.5%; font-weight: 800; font-size: 17.5cqw; letter-spacing: .03em; color: #fff; text-shadow: 0 0 6cqw rgba(107,116,255,.55); }
+.ep-kind { top: 72%; font-weight: 700; font-size: 4cqw; letter-spacing: .34em; padding-left: .34em; color: #c9ccff; }
+.ep-flav { top: 77%; font: italic 500 3.7cqw/1 var(--font-body); color: rgba(233,234,246,.75); }
+.ep-tiers { top: 81.6%; display: flex; justify-content: center; gap: 2.6cqw; font-size: 3.6cqw; color: rgba(233,234,246,.8); }
+.ep-tiers .t-holo { background: var(--rar-holo-sheen, conic-gradient(#ff5fc4, #ffd36e, #7cffb0, #86c9ff, #c58bff, #ff5fc4)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ep-pill { top: 85.6%; left: 50%; right: auto; transform: translateX(-50%); padding: 1.3cqw 3.4cqw; border-radius: 99px;
+  border: 1px solid rgba(107,116,255,.75); background: rgba(107,116,255,.16); font-weight: 800; font-size: 2.8cqw; letter-spacing: .16em; color: #e9eaf6; }
+/* Sheen: a light indigo band that slides with the pointer (--mx from the holo springs or rip.js). */
+.ep-sheen { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(105deg, transparent 38%, rgba(140,150,255,.22) 47%, rgba(225,228,255,.26) 50%, rgba(140,150,255,.22) 53%, transparent 62%);
+  background-size: 260% 100%; background-position: calc(100% - var(--mx, 50%)) 0; }
+
+/* A soft shadow under the pack (not a filter, so nothing is re-blurred while it tilts or tears). */
+.pack { --pw: 76px; position: relative; display: block; width: var(--pw); flex: none; }
+.pack::after { content: ""; position: absolute; z-index: -1; left: 10%; right: 10%; bottom: -3%; height: 8%; border-radius: 50%;
+  background: rgba(0,0,0,.6); filter: blur(10px); }
+.pack .holo-host { width: 100%; }

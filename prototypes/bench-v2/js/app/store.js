@@ -83,11 +83,10 @@
     coins: (n) => '<span class="coins" aria-label="' + n + ' coins"><i class="coin" aria-hidden="true"></i><b>' + n + '</b><small>coins</small></span>',
     rarityTag: (id) => { const r = RAR[id]; return '<span class="rtag r-' + r.id + '">' + r.symbol + ' ' + esc(r.name) + '</span>'; },
     packFace(pk, extra) {
-      const art = Store.art(pk.art);
+      // The Eclipse booster (js/eclipse/face.js). The Store tile tilts with the holo springs (MosjesHolo.wrap: k .035, d .38, ±10°/±12.5°).
+      const face = global.MosjesEclipse.face(pk);
       return '<span class="pack' + (pk.free ? ' free' : '') + (extra ? ' ' + extra : '') + '" aria-hidden="true">' +
-        (art ? '<img src="' + esc(art) + '" alt="" style="object-position:' + esc(pk.artPos || '50% 30%') + '">' : '') +
-        '<span class="foil"></span><span class="tear">TEAR HERE</span>' +
-        '<span class="pname"><b>MOSJES</b><small>' + esc(pk.name) + '</small><i>' + pk.slots.length + ' cards</i></span></span>';
+        (extra === 'big' ? face : global.MosjesHolo.wrap(face)) + '</span>';
     }
   };
 

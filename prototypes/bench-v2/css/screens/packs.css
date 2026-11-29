@@ -1,85 +1,89 @@
-/* Bench v2: styles for screen 6 (Pack opening). In the style guide as component "PackOpening".
-   Uses the pack face, coins and rarity tags from store.css. */
+/* Bench v2: styles for screen 6 (Pack opening), the Eclipse booster rip (Gandalf's brief, 29 Nov 2026). In the style guide as component "PackOpening".
+   Uses the pack face (css/eclipse.css), coins and rarity tags (store.css) and the holo effect (css/holo.css). */
 .packs-page { gap: 14px; min-height: 100vh; min-height: 100dvh; }
 .open-hd { display: flex; align-items: center; gap: 10px; }
 .open-hd h2 { flex: 1; min-width: 0; text-align: center; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .open-hd .count { min-width: 44px; text-align: right; color: var(--ui-muted); font-size: 13px; font-weight: 600; }
 
-.stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; position: relative; text-align: center; }
+.stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; position: relative; text-align: center; }
 .stage .hint b { display: block; font: 700 16px/1.3 var(--font-head); }
-.stage .hint small, .stage .hint.small { display: block; margin-top: 4px; color: var(--ui-muted); font-size: 13px; }
+.stage .hint small { display: block; margin-top: 4px; color: var(--ui-muted); font-size: 13px; }
 .pick { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .pick .chip { min-height: 44px; cursor: pointer; }
 .pick .chip.on { border-color: var(--ui-accent); color: var(--ui-accent); }
+.rip-status { margin: 0; min-height: 1.4em; font: 700 14px/1.4 var(--font-head); color: var(--ui-text); }
+.ripgo { min-width: 200px; min-height: 48px; }
 
-/* Sealed: the big pack pulses; ripping slides the top strip off */
-/* The pulse is a glow, not a scale: the pack keeps its size (steady tap target, and tests can click it). */
-@keyframes packpulse { 50% { box-shadow: 0 0 0 .15em var(--ring), 0 0 4.5em rgba(255,95,196,.7); } }
-@keyframes packpulsefree { 50% { box-shadow: 0 0 0 .15em var(--ring), 0 0 4.5em rgba(124,255,176,.6); } }
-@keyframes ripaway { to { transform: translate(40%, -160%) rotate(14deg); opacity: 0; } }
-@keyframes packout { to { transform: scale(1.12); opacity: 0; } }
-.ripbtn { all: unset; cursor: pointer; border-radius: 18px; }
-.ripbtn .pack { animation: packpulse 1.6s ease-in-out infinite; }
-.ripbtn .pack.free { animation-name: packpulsefree; }
-.ripbtn:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 6px; }
-.pack.big { --pw: min(62vw, 240px); }
-.ripbtn.ripping { animation: packout .25s ease-in .3s forwards; }
-.ripbtn.ripping .tear { animation: ripaway .3s ease-in forwards; }
+/* Sealed: two copies of the pack (body + flap), the face-down stack inside. Dragging must not scroll the page. */
+.rip-stage { touch-action: none; }
+.rip-pack.big { --pw: min(62vw, 240px, 47vh * 300 / 520); aspect-ratio: 300 / 520; cursor: grab; }
+.rip-pack.dragging { cursor: grabbing; }
+.rip-piece { position: absolute; inset: 0; will-change: clip-path, transform; }
+.rip-body { z-index: 2; }
+.rip-flap { z-index: 3; }
+.rip-piece .ep { position: absolute; inset: 0; height: 100%; }
+.rip-edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.rip-edge path { fill: none; stroke: #e9eaf6; stroke-width: 1.5; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: var(--rip-dash, 100); }
+.rip-edge path.glow { stroke: #6B74FF; stroke-opacity: .45; stroke-width: 4.5; }
+.rip-stack { position: absolute; z-index: 1; left: 8%; width: 84%; top: 14%; aspect-ratio: 5 / 7; transition: transform .8s ease-out; }
+.rip-stack.up { transform: translateY(-46%); }
+.rip-stack.now { transition: none; }
+.rip-sc { position: absolute; inset: 0; transform: translate(calc(var(--i) * .5%), calc(var(--i) * -.6%)); border-radius: 5.45% / 3.9%; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.55); }
+.rip-sc img { display: block; width: 100%; height: 100%; }
+.rip-flap.fly { transition: transform .8s cubic-bezier(.2,.7,.3,1), opacity .65s linear .15s; opacity: 0; }
+.rip-pack.drop { transition: transform .65s cubic-bezier(.5,0,.75,0), opacity .65s ease-in; transform: translateY(80%) rotate(-4deg); opacity: 0; pointer-events: none; }
 
-/* Reveal: card back → flip → card front, glow by rarity */
-@keyframes flipin { from { transform: rotateY(90deg); } }
-@keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
-@keyframes holoshine { 0% { transform: translateX(-140%) skewX(-16deg); } 70%, 100% { transform: translateX(340%) skewX(-16deg); } }
-.cardslot { all: unset; --cw: min(72vw, 300px); cursor: pointer; position: relative; z-index: 1; border-radius: calc(var(--cw) / 18.3); }
-.cardslot:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 6px; }
-.cardslot .mc { --cw: inherit; }
-.cardslot.front { animation: flipin .35s ease-out; }
-.cardback { display: flex; align-items: center; justify-content: center; width: var(--cw); aspect-ratio: 5 / 7; border-radius: calc(var(--cw) / 18.3);
-  background: var(--card-black); box-shadow: inset 0 0 0 2px #2a2440; }
-.cardback b { width: 56%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #2a2440; display: flex; align-items: center; justify-content: center;
-  font: 800 calc(var(--cw) / 14)/1 var(--font-head); letter-spacing: .1em; color: var(--ui-muted); }
-.cardslot.g-uncommon { box-shadow: 0 0 24px rgba(134,201,255,.45); }
-.cardslot.g-rare { box-shadow: 0 0 44px rgba(255,211,110,.7); }
-.cardslot.g-holo { box-shadow: 0 0 70px rgba(255,95,196,.85); }
-.burst { --bs: min(110vw, 520px); position: absolute; left: 50%; top: 44%; width: var(--bs); aspect-ratio: 1; margin-left: calc(var(--bs) / -2);
-  transform: translateY(-50%); border-radius: 50%; background: var(--rar-holo-sheen); opacity: .3;
-  -webkit-mask-image: radial-gradient(closest-side, #000 15%, transparent); mask-image: radial-gradient(closest-side, #000 15%, transparent); animation: spin 6s linear infinite; pointer-events: none; }
-.mc.holo::before { content: ""; position: absolute; z-index: 4; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), rgba(255,95,196,.25), transparent); animation: holoshine 2.8s ease-in-out infinite; }
-.cardinfo { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; font-size: 13px; }
+/* Reveal row: lowest rarity first, face down; tap to flip. Glows while face down: gold (Rare), holo light (Holo Rare); rainbow is ready for a 5th tier. */
+.stage.reveal { justify-content: flex-start; }
+.haul-wrap { display: flex; flex-direction: column; gap: 14px; flex: 1; width: 100%; }
+.haul-wrap .sub { color: var(--ui-muted); font-size: 13px; text-align: center; min-height: 1.2em; margin: 0; }
+.rrow { list-style: none; margin: 0 auto; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; }
+.rslot { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; container-type: inline-size; }
+.rcard { all: unset; position: relative; z-index: 3; isolation: isolate; display: block; width: 100%; aspect-ratio: 5 / 7; cursor: pointer; perspective: 1100px; border-radius: 5.45% / 3.9%; }
+.rcard:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 5px; }
+.rcard .flip { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(180deg); transition: transform .7s cubic-bezier(.34,1.42,.55,1); }
+.rcard.up .flip { transform: rotateY(0deg); }
+.rcard .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.rcard .face.back { transform: rotateY(180deg); border-radius: 5.45% / 3.9%; overflow: hidden; box-shadow: 0 6px 16px rgba(0,0,0,.45); }
+.rcard .face.back img { display: block; width: 100%; height: 100%; }
+.rcard .face.front .holo-host { width: 100%; }
+.rcard .mc { --cw: 100cqi; }
+@keyframes glowpulse { 50% { transform: scale(1.06); } }
+@keyframes glowhue { from { filter: blur(14px) hue-rotate(0deg); } to { filter: blur(14px) hue-rotate(360deg); } }
+.rglow { position: absolute; z-index: -1; inset: -8%; border-radius: 14%; filter: blur(14px); pointer-events: none; transition: opacity .5s ease-out; }
+.gl-rainbow .rglow { background: conic-gradient(#ff5fc4, #ffd36e, #7cffb0, #86c9ff, #c58bff, #ff5fc4); opacity: .55; animation: glowpulse 2.4s ease-in-out infinite; }
+.gl-gold .rglow { background: linear-gradient(160deg, #ffe9a8, #f5b301 50%, #d97706); opacity: .75; animation: glowpulse 2.4s ease-in-out infinite; }
+.gl-holo .rglow { background: conic-gradient(#ffffff, #ffd6f0, #d6ecff, #e2ffe0, #f0dcff, #fff4cf, #ffffff); opacity: .9; animation: glowhue 6s linear infinite, glowpulse 2.4s ease-in-out infinite; }
+.rcard.up .rglow { opacity: 0; animation: none; }
+.rinfo { margin: 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: 12.5px; }
 .newtag { font: 800 12px/1 var(--font-head); letter-spacing: .08em; color: var(--ui-accent); }
 .dupe { font: 800 12px/1 var(--font-head); color: var(--ui-muted); }
-.linkbtn { background: none; border: 0; color: var(--ui-muted); font: 600 13px var(--font-body); text-decoration: underline; min-height: 44px; padding: 0 12px; cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .ripbtn .pack, .burst, .mc.holo::before, .cardslot.front { animation: none; } }
-
-/* Summary: the pack haul */
-.haul-wrap { display: flex; flex-direction: column; gap: 14px; flex: 1; }
-.haul-wrap .sub { color: var(--ui-muted); font-size: 13px; text-align: center; }
-.haul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
-.haul li { display: flex; flex-direction: column; gap: 6px; align-items: center; min-width: 0; }
-.haul .cw { width: 100%; container-type: inline-size; border-radius: 7%; }
-.haul .cw .mc { --cw: 100cqi; }
-.haul li.isnew .cw { outline: 2px dashed var(--ui-text); outline-offset: 3px; }
-.haul li p { margin: 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.reveal-act { display: flex; flex-direction: column; gap: 12px; margin-top: auto; }
 .slabcta { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; border-color: var(--rar-rare); }
-.slabcta p { flex: 1; font-size: 13px; line-height: 1.4; }
+.slabcta p { flex: 1; font-size: 13px; line-height: 1.4; text-align: left; }
 .slabcta p b { color: var(--rar-rare); }
 .btn.slab { background: var(--rar-rare); color: #0d0b14; border-color: transparent; }
-.haul-act { display: flex; gap: 10px; margin-top: auto; }
+.haul-act { display: flex; gap: 10px; }
 .haul-act .btn { flex: 1; min-height: 54px; font-size: 16px; flex-direction: column; gap: 4px; }
 .haul-act .btn small { font: 600 12px/1 var(--font-body); opacity: .75; }
 .empty-packs { padding: 24px 18px; display: flex; flex-direction: column; gap: 12px; text-align: center; margin: auto 0; }
 .empty-packs p { color: var(--ui-muted); }
 
+/* Reduced motion: no hint animation; the finish, deal and flips are instant; glows are static. */
+@media (prefers-reduced-motion: reduce) {
+  .rglow, .gl-holo .rglow, .gl-gold .rglow, .gl-rainbow .rglow { animation: none; }
+  .rcard .flip, .rip-stack, .rip-flap.fly, .rip-pack.drop, .rglow { transition: none; }
+}
+
 @media (min-width: 1100px) {
-  .packs-page { max-width: 1160px; }
+  .packs-page { max-width: 1240px; }
   .open-hd h2 { font-size: 26px; }
-  .pack.big { --pw: 320px; }
-  .cardslot { --cw: min(380px, 52vh); }
+  .rip-pack.big { --pw: min(320px, 58vh * 300 / 520); }
   .stage .hint b { font-size: 20px; }
+  .rip-status { font-size: 16px; }
+  .rrow { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; max-width: 1180px; }
+  .rinfo { font-size: 13px; }
   .haul-wrap { justify-content: center; }
-  .haul { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; max-width: 1160px; width: 100%; margin: 0 auto; }
-  .slabcta, .haul-act { width: 100%; max-width: 640px; margin-left: auto; margin-right: auto; }
-  .haul-act { margin-top: 8px; }
   .haul-wrap .sub { font-size: 16px; }
+  .reveal-act { width: 100%; max-width: 640px; margin: 8px auto 0; }
 }

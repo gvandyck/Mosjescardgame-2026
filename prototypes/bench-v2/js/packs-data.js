@@ -2,6 +2,12 @@
 globalThis.MOSJES_PACKS = {
   "status": "Decided by Gandalf 29 Nov 2026 (Store + Pack opening chat). Rarity per card picked Pokémon style on his request. Edit here, then run: node tools/make-packs-js.cjs",
   "startCoins": 500,
+  "booster": {
+    "note": "Eclipse booster (Gandalf 29 Nov 2026). Placeholders: pack size, set name and price-on-the-pack. cards must match the slots of the obby-crew pack (checked by make-packs-js).",
+    "cards": 5, "set": "Set 1", "showPrice": false,
+    "flavour": "Voor de echte Mosjes",
+    "hintGlow": { "rare": "gold", "holo": "holo" }
+  },
   "rarities": [
     { "id": "common",   "name": "Common",    "symbol": "●", "rank": 1 },
     { "id": "uncommon", "name": "Uncommon",  "symbol": "◆", "rank": 2 },

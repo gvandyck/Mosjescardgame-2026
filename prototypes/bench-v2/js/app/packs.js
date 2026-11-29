@@ -1,15 +1,17 @@
-/* Bench v2 app shell: #packs, screen 6 (Pack opening).
-   Sealed pack → tap to rip (the pack is opened and saved right then) → flip the cards lowest rarity first,
-   glow by rarity → Pack haul. Pack logic and numbers: window.MosjesStore (store.js). */
-(function (global, Shell, Save, Store, Cards) {
+/* Bench v2 app shell: #packs, screen 6 (Pack opening), the Eclipse booster (Gandalf's brief, 29 Nov 2026).
+   Sealed pack → drag along the top to rip (js/app/rip.js; the pack is opened and saved when the rip finishes)
+   → the cards slide up and deal into a row (js/app/reveal.js) → tap to flip, lowest rarity first → Pack haul.
+   Pack logic and numbers: window.MosjesStore (store.js). */
+(function (global, Shell, Save, Store, Cards, Rip, Reveal) {
   'use strict';
   const esc = Shell.esc;
-  // st.step: 'sealed' | 'reveal' | 'summary'. st.res = { packId, cards: [{ id, rarity, isNew, count }] }
-  let st = { step: 'sealed', packId: null, res: null, idx: 0, flipped: false };
-  let wanted = null;
+  // st.step: 'sealed' | 'opening' (ripped, cards coming out) | 'reveal' (row, face down) | 'summary' (all face up).
+  // st.res = { packId, cards: [{ id, rarity, isNew, count }] } lowest rarity first; st.flipped = { index: true }
+  let st = { step: 'sealed', packId: null, res: null, flipped: {} };
+  let wanted = null, ctl = null;
 
-  /* The pack to show first next time #packs opens (Store calls this before going there). */
-  global.MosjesPacks = { want: (id) => { wanted = id; }, state: () => st };
+  /* The pack to show first next time #packs opens (Store calls this before going there). tearRng: tests may fix the tear. */
+  global.MosjesPacks = { want: (id) => { wanted = id; }, state: () => st, rip: () => ctl, tearRng: null };
 
   function owned(me) { return Store.data.packs.filter((p) => me.packs[p.id] > 0); }
   function pickPack(me) {
@@ -19,14 +21,11 @@
     if (st.packId && me.packs[st.packId] > 0) return st.packId;
     return have[0].id;
   }
+  function cardHtml(c) { const card = Store.card(c.id); return Cards.renderCard(card, { art: Store.art(card.art) }); }
+  function info(c) { return (c.isNew ? '<b class="newtag">NEW</b>' : '<b class="dupe">×' + c.count + '</b>') + Store.rarityTag(c.rarity); }
 
-  function cardHtml(id, cls) {
-    const c = Store.card(id);
-    return Cards.renderCard(c, { art: Store.art(c.art) }).replace('class="mc', 'class="mc ' + (cls || ''));
-  }
-
-  function header(title, right, back) {
-    return '<header class="open-hd"><button class="btn ghost back" data-do="' + (back || 'shop') + '" aria-label="Back to the shop">‹</button>' +
+  function header(title, right) {
+    return '<header class="open-hd"><button class="btn ghost back" data-do="shop" aria-label="Back to the shop">‹</button>' +
       '<h2>' + esc(title) + '</h2><span class="count">' + (right || '') + '</span></header>';
   }
 
@@ -40,88 +39,105 @@
     const pk = Store.pack(id), have = owned(me);
     const picker = have.length > 1 ? '<div class="pick" role="group" aria-label="Which pack">' + have.map((p) =>
       '<button class="chip' + (p.id === id ? ' on' : '') + '" data-pick="' + p.id + '" aria-pressed="' + (p.id === id) + '">' + esc(p.name) + ' ×' + me.packs[p.id] + '</button>').join('') + '</div>' : '';
-    const left = me.packs[id];
-    return header(pk.name, left + ' left') + '<div class="stage sealed">' + picker +
-      '<button class="ripbtn" data-do="rip" aria-label="Rip the pack open">' + Store.packFace(pk, 'big') + '</button>' +
-      '<div class="hint"><b>Tap the pack to rip it open</b><small>Cards come out lowest first. The best card is always last.</small></div></div>';
+    return header(pk.name, me.packs[id] + ' left') + '<div class="stage sealed rip-stage">' + picker +
+      '<div class="rip-area">' + Rip.markup(pk) + '</div>' +
+      '<div class="hint"><b>Drag along the top to rip it open</b><small>Cards come out lowest first. The best card is always last.</small></div>' +
+      '<button class="btn primary ripgo" data-do="rip">Rip it open</button>' +
+      '<p class="rip-status" role="status" aria-live="polite"></p></div>';
   }
 
-  function reveal() {
-    const cards = st.res.cards, c = cards[st.idx], pk = Store.pack(st.res.packId), r = Store.rarity(c.rarity);
-    let body;
-    if (!st.flipped) {
-      body = '<button class="cardslot back-side g-' + r.id + '" data-do="tap" aria-label="Flip card ' + (st.idx + 1) + '">' +
-        '<span class="cardback"><b>MOSJES</b></span></button>' +
-        '<p class="hint small">' + (c.rarity === 'holo' ? 'It’s shimmering… tap to flip' : c.rarity === 'rare' ? 'A golden glow… tap to flip' : 'Tap to flip') + '</p>';
-    } else {
-      const name = Store.card(c.id).name;
-      body = (c.rarity === 'holo' ? '<span class="burst" aria-hidden="true"></span>' : '') +
-        '<button class="cardslot front g-' + r.id + '" data-do="tap" aria-label="' + esc(name) + ', next card">' +
-        cardHtml(c.id, c.rarity === 'holo' ? 'holo' : '') + '</button>' +
-        '<p class="cardinfo">' + (c.isNew ? '<b class="newtag">NEW</b>' : '<b class="dupe">×' + c.count + '</b>') + Store.rarityTag(c.rarity) + '</p>';
-    }
-    return header(pk.name, (st.idx + 1) + ' / ' + cards.length) + '<div class="stage reveal">' + body +
-      '<button class="linkbtn" data-do="all">Reveal all</button></div>';
-  }
-
-  function summary(me) {
-    const cards = st.res.cards, pk = Store.pack(st.res.packId);
-    const fresh = cards.filter((c) => c.isNew).length, holos = cards.filter((c) => c.rarity === 'holo');
+  /* The buttons under the row: Reveal all + Open another while cards are face down; the haul buttons once all are up. */
+  function actions(me) {
     const left = me.packs[st.res.packId] || 0, more = Store.unopened(me);
-    const grid = cards.map((c) => '<li class="' + (c.isNew ? 'isnew' : '') + '"><div class="cw">' + cardHtml(c.id, c.rarity === 'holo' ? 'holo' : '') + '</div>' +
-      '<p>' + (c.isNew ? '<b class="newtag">NEW</b>' : '<b class="dupe">×' + c.count + '</b>') + Store.rarityTag(c.rarity) + '</p></li>').join('');
-    const slab = holos.length ? '<section class="glass slabcta"><p><b>Holo ' + esc(Store.card(holos[0].id).name) + ' pulled!</b> Every copy has a hidden grade. Slab it to find out.</p>' +
-      '<button class="btn slab" data-do="slabs">Slab it</button></section>' : '';
     const again = left ? '<button class="btn primary" data-do="again">Open another <small>' + left + ' left</small></button>'
       : more ? '<button class="btn primary" data-do="again">Open your next pack</button>'
       : '<button class="btn primary" data-do="shop">Back to the shop</button>';
-    return header('Pack haul', Store.coins(me.coins)) + '<div class="haul-wrap"><p class="sub">' + cards.length + ' cards · ' + fresh + ' new' +
-      (holos.length ? ' · ' + holos.length + ' Holo Rare' : '') + ' · from the ' + esc(pk.name) + '</p>' +
-      '<ul class="haul">' + grid + '</ul>' + slab +
-      '<div class="haul-act"><button class="btn" data-do="collection">To collection</button>' + again + '</div></div>';
+    if (st.step !== 'summary') return '<div class="haul-act"><button class="btn" data-do="all">Reveal all</button>' + again + '</div>';
+    const holos = st.res.cards.filter((c) => c.rarity === 'holo');
+    const slab = holos.length ? '<section class="glass slabcta"><p><b>Holo ' + esc(Store.card(holos[0].id).name) + ' pulled!</b> Every copy has a hidden grade. Slab it to find out.</p>' +
+      '<button class="btn slab" data-do="slabs">Slab it</button></section>' : '';
+    return slab + '<div class="haul-act"><button class="btn" data-do="collection">To collection</button>' + again + '</div>';
+  }
+  function sub() {
+    const cards = st.res.cards, fresh = cards.filter((c) => c.isNew).length, holos = cards.filter((c) => c.rarity === 'holo').length;
+    return cards.length + ' cards · ' + fresh + ' new' + (holos ? ' · ' + holos + ' Holo Rare' : '') + ' · from the ' + esc(Store.pack(st.res.packId).name);
+  }
+  function refresh(el) {
+    el.dataset.step = st.step;
+    const bar = el.querySelector('.reveal-act');
+    if (bar) bar.innerHTML = actions(Save.me());
+    if (st.step === 'summary') {
+      el.querySelector('.haul-wrap .sub').innerHTML = sub();
+      el.querySelector('.open-hd h2').textContent = 'Pack haul';
+      el.querySelector('.open-hd .count').innerHTML = Store.coins(Save.me().coins);
+    }
+  }
+  const say = (el, text) => { const s = el.querySelector('.rip-status'); if (s) s.textContent = text; };
+
+  function hooksFor(el) {
+    return {
+      rng: global.MosjesPacks.tearRng || undefined,
+      open: () => Store.open(st.packId),
+      opened(res) {
+        res.cards = Reveal.order(res.cards);
+        st = Object.assign(st, { step: 'opening', res, flipped: {} });
+        el.dataset.step = st.step;
+        say(el, 'Ripped! Here come your cards.');
+        el.querySelectorAll('.ripgo, .pick .chip').forEach((b) => { b.disabled = true; });
+      },
+      deal(wrap, stackEls) {
+        const stage = el.querySelector('.stage');
+        Reveal.deal(stage, wrap, stackEls, () => {
+          st.step = 'reveal';
+          stage.className = 'stage reveal';
+          stage.innerHTML = '<div class="haul-wrap"><p class="sub"></p>' + Reveal.row(st.res.cards, { cardHtml, info }) +
+            '<p class="rip-status" role="status" aria-live="polite">Tap a card to flip it.</p><div class="reveal-act"></div></div>';
+          el.querySelector('.open-hd .count').textContent = st.res.cards.length + ' cards';
+          refresh(el);
+        });
+      }
+    };
   }
 
+  /* After card i flipped: the status line; the summary once all are up. */
+  function flipped(el, i) {
+    st.flipped[i] = true;
+    const n = st.res.cards.length - Object.keys(st.flipped).length, c = st.res.cards[i];
+    say(el, c.rarity === 'holo' ? 'Holo Rare! Worth slabbing.' : n ? n + ' to go.' : 'That’s all ' + st.res.cards.length + '!');
+    if (!n) { st.step = 'summary'; refresh(el); }
+  }
+
+  const dropOld = () => document.querySelectorAll('body > .rip-pack').forEach((w) => w.remove());
   function draw(el) {
-    const me = Save.me();
+    dropOld();
     el.dataset.step = st.step;
-    el.firstElementChild.innerHTML = st.step === 'sealed' ? sealed(me) : st.step === 'reveal' ? reveal() : summary(me);
+    el.firstElementChild.innerHTML = sealed(Save.me());
+    const stage = el.querySelector('.rip-stage');
+    ctl = stage ? Rip.start(stage, hooksFor(el)) : null;
   }
 
   function render(el) {
-    st = { step: 'sealed', packId: null, res: null, idx: 0, flipped: false };
+    st = { step: 'sealed', packId: null, res: null, flipped: {} };
     el.innerHTML = '<div class="shell-page packs-page"></div>';
     draw(el);
     wanted = null;
-    let busy = false;
     el.onclick = (ev) => {
       const pick = ev.target.closest('[data-pick]');
-      if (pick) { wanted = pick.dataset.pick; draw(el); wanted = null; return; }
+      if (pick) { if (st.step === 'sealed') { wanted = pick.dataset.pick; draw(el); wanted = null; } return; }
+      const f = ev.target.closest('[data-flip]');
+      if (f) { if (Reveal.flip(el, +f.dataset.flip)) flipped(el, +f.dataset.flip); return; }
       const b = ev.target.closest('[data-do]');
-      if (!b || busy) return;
+      if (!b || b.disabled) return;
       const act = b.dataset.do;
       if (act === 'shop') return Shell.go('store');
       if (act === 'home') return Shell.go('dashboard');
       if (act === 'collection') return Shell.go('collection');
       if (act === 'slabs') return Shell.go('slabs');
-      if (act === 'rip') {
-        const res = Store.open(st.packId);
-        if (!res) return draw(el);
-        busy = true;
-        b.classList.add('ripping');
-        global.setTimeout(() => { busy = false; st = Object.assign(st, { step: 'reveal', res, idx: 0, flipped: false }); draw(el); }, global.MosjesPacks.ripMs);
-        return;
-      }
-      if (act === 'tap') {
-        if (!st.flipped) st.flipped = true;
-        else if (st.idx >= st.res.cards.length - 1) st.step = 'summary';
-        else { st.idx += 1; st.flipped = false; }
-        return draw(el);
-      }
-      if (act === 'all') { st.step = 'summary'; return draw(el); }
-      if (act === 'again') { st = { step: 'sealed', packId: st.res.packId, res: null, idx: 0, flipped: false }; return draw(el); }
+      if (act === 'rip') { if (ctl) ctl.auto(); return; }
+      if (act === 'all') { Reveal.all(el, (i) => flipped(el, i)); return; }
+      if (act === 'again') { st = { step: 'sealed', packId: st.res.packId, res: null, flipped: {} }; draw(el); }
     };
   }
 
-  global.MosjesPacks.ripMs = 550;
-  Shell.route('packs', { render, needsPlayer: true });
-})(window, window.Shell, window.MosjesSave, window.MosjesStore, window.MosjesCards);
+  Shell.route('packs', { render, needsPlayer: true, leave: dropOld });
+})(window, window.Shell, window.MosjesSave, window.MosjesStore, window.MosjesCards, window.MosjesRip, window.MosjesReveal);
