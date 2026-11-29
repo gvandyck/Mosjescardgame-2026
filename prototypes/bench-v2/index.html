@@ -7,9 +7,11 @@
 <title>MOSJES · Bench v2</title>
 <link rel="stylesheet" href="css/mosjes-ui.css">
 <link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/shell.css">
 </head>
 <body>
-<main id="app" class="phone" aria-live="polite"></main>
+<main id="screen" class="shell" hidden></main>
+<main id="app" class="phone" aria-live="polite" hidden></main>
 <div id="layer"></div>
 <div id="popup"></div>
 <div id="toast" class="toast" role="alert" hidden></div>
@@ -32,5 +34,11 @@
 <script src="js/ui/screens.js"></script>
 <script src="js/ui/debug.js"></script>
 <script src="js/ui/app.js"></script>
+<!-- App shell: local save, hash router, screens around the game. boot.js last. -->
+<script src="js/app/save.js"></script>
+<script src="js/app/router.js"></script>
+<script src="js/app/login.js"></script>
+<script src="js/app/dashboard.js"></script>
+<script src="js/app/boot.js"></script>
 </body>
 </html>

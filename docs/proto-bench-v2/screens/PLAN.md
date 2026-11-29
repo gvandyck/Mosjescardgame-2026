@@ -25,7 +25,7 @@ Started 29 Nov 2026. Branch `proto/bench-v2`, code in `prototypes/bench-v2/`. Ea
 There's also a third canvas page (`#page-c71058556eba`) that isn't in the saved canvas yet.
 
 ## Open questions for Gandalf (ask with AskUserQuestion when you reach the screen; don't guess)
-1. **Login:** no design. Build it from the style guide, or wait for a design? What does it ask for locally (name + avatar Mosje, no password)?
+1. ~~**Login:**~~ answered 29 Nov: built from the style guide; name only, saved profiles per device, remembers the last player (see HANDOFF-01).
 2. **Card pool:** the sketches show old 2.0 cards (Gandoe The Destroyer, Lucky Cóin, De Box, MP/Power). Bench v2 has only the 25 cards in `deck.json`. Collection and packs use **only `deck.json` cards** unless he says otherwise.
 3. **Numbers that aren't in RULES.md:** coin prices, rewards per win, booster contents, drop rates, rarity per card, slab costs and grade odds. The sketch values are placeholders; ask him before using them as real numbers.
 4. **Decks:** does "Change deck" / a deck builder belong in this track, and where in the order?
@@ -43,7 +43,7 @@ There's also a third canvas page (`#page-c71058556eba`) that isn't in the saved 
 ## Build order and status
 | # | Screen | Status | Handoff |
 | --- | --- | --- | --- |
-| 1 | Login (+ the app shell: router, local save, nav) | not started | — |
+| 1 | Login (+ the app shell: router, local save, nav) | done 29 Nov | [HANDOFF-01-login.md](HANDOFF-01-login.md) |
 | 2 | Dashboard | not started | — |
 | 3 | Collection (+ Slab Vault row, read-only at first) | not started | — |
 | 4 | Game: link it into the shell (Play / Vs bot from the dashboard, back after the end screen; coins for a win) | not started | — |

@@ -208,13 +208,15 @@
       '<button class="btn" data-do="restart">Restart same seed</button>' +
       '<button class="btn" data-do="newGame">New game</button>' +
       '<button class="btn primary" data-do="stop">Stop and rate</button>' +
+      (window.Shell ? '<button class="btn" data-do="home">Leave to the dashboard</button>' : '') +
       '<button class="btn ghost" data-do="close">Close</button></div>';
     UI.openSheet(h, {
       log: () => UI.logSheet(),
       copyDebug: () => { UI.closeSheet(); UI.copyDebug(); },
       restart: () => { UI.closeSheet(); UI.startGame(s.seed); },
       newGame: () => { UI.closeSheet(); UI.showStart(); },
-      stop: () => { UI.closeSheet(); UI.showEnd(true); }
+      stop: () => { UI.closeSheet(); UI.showEnd(true); },
+      home: () => UI.toDashboard()
     });
   };
 })(window.UI, window.MosjesEngine, window.MosjesCards);

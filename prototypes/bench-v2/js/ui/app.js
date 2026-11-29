@@ -13,10 +13,24 @@
     clearTimeout(st.botTimer); st.botTimer = null;
     st.g = E.newGame({ seed: seed || undefined, names: ['Speler 1', 'Speler 2'], turnLimit: st.limit });
     st.viewer = 0; st.pick = null; st.ended = false; st.rating = {}; st.actions = []; st.errors = [];
+    gameView();
     UI.closeSheet();
     UI.render();
     UI.tick();
   };
+
+  /* The app shell (js/app/) shows the game as the #game route. */
+  function gameView() { if (window.Shell && window.Shell.current() !== 'game') window.Shell.showNow('game'); }
+
+  /* Leaving the #game route: stop the bot, pop-ups and sheets, and drop the game. */
+  UI.leaveGame = function () {
+    const st = UI.st;
+    UI.clearPopups(); clearTimeout(st.botTimer); st.botTimer = null;
+    UI.closeSheet();
+    st.g = null; st.pick = null; st.ended = false;
+    document.getElementById('app').innerHTML = '';
+  };
+  UI.toDashboard = function () { if (window.Shell) window.Shell.go(window.Shell.home()); };
 
   UI.dispatch = function (action) {
     const st = UI.st, prev = st.g, actor = E.actor(prev);
@@ -114,9 +128,10 @@
       r.actions.forEach((a) => { g = E.apply(g, a); });
       st.g = g; st.actions = r.actions.slice(); st.errors = []; st.pick = null; st.ended = false;
       st.viewer = st.mode === 'bot' ? 0 : E.actor(g);
+      gameView();
       UI.closeSheet(); UI.render(); UI.tick();
     }
   };
 
-  UI.showStart();
+  /* The app shell (js/app/boot.js) opens the start screen when the #game route is entered. */
 })(window.UI, window.MosjesEngine, window.MosjesBot);

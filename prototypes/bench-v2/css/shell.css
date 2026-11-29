@@ -1,0 +1,65 @@
+/* Bench v2 app shell: the screens around the game (Login, Dashboard…). Built on mosjes-ui.css + game.css.
+   New components here are also in the style guide (components/Login). */
+.shell { width: 100%; min-height: 100vh; min-height: 100dvh; display: flex; justify-content: center; }
+.shell-page { width: 100%; max-width: 430px; display: flex; flex-direction: column; gap: 16px;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); }
+.shell h2 { margin: 0; font: 800 22px/1.2 var(--font-head); color: var(--ui-text); }
+.shell p { margin: 0; }
+
+/* Avatar: initials in a circle. .you = your own profile (mint ring); the game's .avatar is the opponent (orange). */
+.avatar.you { box-shadow: 0 0 0 2px var(--ui-accent); }
+
+/* Login */
+.login { justify-content: center; min-height: 100vh; min-height: 100dvh; }
+.login-hero { display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
+.login-hero .title { font-size: clamp(40px, 12vw, 52px); }
+.tagline { color: var(--ui-muted); font-size: 15px; line-height: 1.45; }
+.fan { --cw: 104px; display: flex; justify-content: center; margin: 14px 0 4px; height: calc(var(--cw) * 1.4 + 12px); }
+.fan .mc { --cw: inherit; box-shadow: 0 14px 30px rgba(0,0,0,.5); }
+.fan .mc:nth-child(1) { transform: rotate(-9deg) translate(18%, 6%); }
+.fan .mc:nth-child(2) { z-index: 1; }
+.fan .mc:nth-child(3) { transform: rotate(9deg) translate(-18%, 6%); }
+.login-panel { padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; }
+.login-panel .sub { color: var(--ui-muted); font-size: 14px; line-height: 1.45; margin-top: -4px; }
+.profiles { display: flex; flex-direction: column; gap: 8px; }
+.profile { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px 10px 12px;
+  border-radius: var(--r-btn); border: 1px solid var(--ui-line); background: var(--ui-panel-strong); color: var(--ui-text);
+  text-align: left; cursor: pointer; font: inherit; }
+.profile:hover { border-color: var(--ui-accent); }
+.profile:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; }
+.profile .avatar { width: 40px; height: 40px; font-size: 14px; }
+.profile .pname { flex: 1; min-width: 0; }
+.profile .pname b { display: block; font: 800 16px/1.15 var(--font-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile .pname small { display: block; margin-top: 3px; font-size: 12.5px; color: var(--ui-muted); }
+.profile .go { font: 800 22px/1 var(--font-head); color: var(--ui-accent); }
+.or { display: flex; align-items: center; gap: 10px; color: var(--ui-muted); font: 700 12px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--ui-line); }
+.newplayer { display: flex; flex-direction: column; gap: 10px; }
+.newplayer .btn { min-height: 52px; font-size: 17px; }
+.err { color: var(--ui-danger); font-size: 14px; line-height: 1.4; }
+.newplayer .fld input { min-height: 48px; font-size: 16px; }
+.fld input:focus { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
+.note { color: var(--ui-muted); font-size: 12.5px; line-height: 1.4; text-align: center; }
+
+/* Placeholder dashboard (screen 2 replaces it) */
+.dash { justify-content: flex-start; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 20px; }
+.topbar .who b { display: block; font: 800 16px/1.1 var(--font-head); }
+.topbar .who small { display: block; color: var(--ui-muted); font-size: 12.5px; margin-top: 3px; }
+.dash-hero { padding: 22px 18px; display: flex; flex-direction: column; gap: 12px; }
+.dash-hero p { color: var(--ui-muted); line-height: 1.5; font-size: 15px; }
+.btn.big { min-height: 56px; font-size: 18px; }
+
+/* ===== Desktop (1100px and wider) ===== */
+@media (min-width: 1100px) {
+  .shell-page { max-width: 1160px; padding: 32px; }
+  .login { display: grid; grid-template-columns: minmax(0, 1fr) 440px; align-items: center; gap: 64px; }
+  .login-hero { align-items: flex-start; text-align: left; }
+  .login-hero .title { font-size: 72px; }
+  .tagline { font-size: 18px; }
+  .fan { --cw: 210px; justify-content: flex-start; margin: 28px 0 0 24px; }
+  .login-panel { padding: 28px; gap: 14px; }
+  .dash { max-width: 960px; }
+  .dash-hero { padding: 36px; max-width: 640px; }
+  .dash-hero .btn.big { align-self: flex-start; min-width: 220px; }
+}

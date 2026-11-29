@@ -1,0 +1,58 @@
+/* Bench v2 app shell: a tiny hash router. #login, #dashboard, #game (later: #collection, #store…).
+   Shell screens render into #screen; the game keeps its own #app (and #layer, #popup, #toast). */
+(function (global, Save) {
+  'use strict';
+  const routes = {};
+  let currentName = null;
+
+  const Shell = global.Shell = {
+    /* name → { render(el) for #screen, or game: true; needsPlayer: true → no player = go to Login;
+       guestOnly: true → a logged-in player goes to the dashboard instead; leave() when going away } */
+    route(name, def) { routes[name] = def; },
+    current: () => currentName,
+    /* Go to a route (adds a history entry). */
+    go(name) {
+      if (location.hash === '#' + name) show(name);
+      else location.hash = name;
+    },
+    /* Show a route without a hashchange (used by test hooks that start a game directly). */
+    showNow(name) {
+      if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+      show(name);
+    },
+    home: () => (Save.current() ? 'dashboard' : 'login'),
+    esc: (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
+    initials: (name) => {
+      const w = String(name).trim().split(/\s+/);
+      return ((w[0] || '?')[0] + (w.length > 1 ? w[w.length - 1][0] : (w[0][1] || ''))).toUpperCase();
+    }
+  };
+
+  function resolve(name) {
+    const r = routes[name];
+    if (!r) return Shell.home();
+    if (r.needsPlayer && !Save.current()) return 'login';
+    if (r.guestOnly && Save.current()) return 'dashboard';
+    return name;
+  }
+
+  function show(wanted) {
+    const name = resolve(wanted);
+    if (name !== wanted) { history.replaceState(null, '', '#' + name); }
+    const prev = currentName && routes[currentName];
+    if (prev && prev.leave && currentName !== name) prev.leave();
+    currentName = name;
+    const r = routes[name], screen = document.getElementById('screen'), app = document.getElementById('app');
+    screen.hidden = !!r.game;
+    app.hidden = !r.game;
+    document.body.dataset.route = name;
+    if (r.game) { screen.innerHTML = ''; r.enter && r.enter(); return; }
+    screen.innerHTML = '';
+    screen.onclick = null; screen.onsubmit = null;
+    r.render(screen);
+    global.scrollTo(0, 0);
+  }
+
+  global.addEventListener('hashchange', () => show(location.hash.slice(1)));
+  Shell.boot = () => show(location.hash.slice(1));
+})(window, window.MosjesSave);
