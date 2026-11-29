@@ -4,7 +4,7 @@
   E.setDeck(window.MOSJES_DECK);
 
   /* One UI state. The game itself is st.g (E.apply returns the next one). */
-  UI.st = { mode: 'bot', limit: 0, seedText: '', g: null, viewer: 0, pick: null, sheetOpen: null, ended: false, rating: {}, botTimer: null };
+  UI.st = { mode: 'bot', limit: 0, seedText: '', g: null, viewer: 0, pick: null, sheetOpen: null, ended: false, rating: {}, botTimer: null, actions: [], errors: [] };
   const BOT = 1, BOT_DELAY = 650;
 
   UI.startGame = function (seed) {
@@ -12,7 +12,7 @@
     UI.clearPopups();
     clearTimeout(st.botTimer); st.botTimer = null;
     st.g = E.newGame({ seed: seed || undefined, names: ['Speler 1', 'Speler 2'], turnLimit: st.limit });
-    st.viewer = 0; st.pick = null; st.ended = false; st.rating = {};
+    st.viewer = 0; st.pick = null; st.ended = false; st.rating = {}; st.actions = []; st.errors = [];
     UI.closeSheet();
     UI.render();
     UI.tick();
@@ -21,7 +21,11 @@
   UI.dispatch = function (action) {
     const st = UI.st, prev = st.g, actor = E.actor(prev);
     let next;
-    try { next = E.apply(prev, action); } catch (e) { UI.toast(e.message); return false; }
+    try { next = E.apply(prev, action); } catch (e) {
+      st.errors.push('Turn ' + prev.turn + ' P' + actor + ' ' + JSON.stringify(action) + ' refused: ' + e.message);
+      UI.toast(e.message); return false;
+    }
+    st.actions.push(action); // with the seed, this replays the game exactly (UI.debugReport)
     st.g = next;
     st.pick = null;
     UI.queuePopups(prev, next, action, actor);
@@ -93,11 +97,26 @@
     ability: () => UI.flow.ability(),
     endTurn: () => { UI.st.pick = null; UI.dispatch({ type: 'endTurn' }); },
     log: () => UI.logSheet(),
+    copyDebug: () => UI.copyDebug(),
     menu: () => UI.menuSheet()
   });
 
   /* Playwright hooks (read-only peeks plus a seeded start); harmless in normal play. */
-  window.__bench = { st: UI.st, E, start: (seed, mode, limit) => { UI.st.mode = mode || 'bot'; UI.st.limit = limit || 0; UI.startGame(seed); } };
+  window.__bench = {
+    st: UI.st, E,
+    start: (seed, mode, limit) => { UI.st.mode = mode || 'bot'; UI.st.limit = limit || 0; UI.startGame(seed); },
+    /* Rebuild a game from the Replay line of a debug report: { seed, mode, limit, actions }. */
+    replay: (r) => {
+      const st = UI.st;
+      UI.clearPopups(); clearTimeout(st.botTimer); st.botTimer = null;
+      st.mode = r.mode || 'hot'; st.limit = r.limit || 0;
+      let g = E.newGame({ seed: r.seed, names: ['Speler 1', 'Speler 2'], turnLimit: st.limit });
+      r.actions.forEach((a) => { g = E.apply(g, a); });
+      st.g = g; st.actions = r.actions.slice(); st.errors = []; st.pick = null; st.ended = false;
+      st.viewer = st.mode === 'bot' ? 0 : E.actor(g);
+      UI.closeSheet(); UI.render(); UI.tick();
+    }
+  };
 
   UI.showStart();
 })(window.UI, window.MosjesEngine, window.MosjesBot);

@@ -67,6 +67,13 @@
     let btns = '', why = '';
     if (mine && E.inMain(s, v)) {
       if (f.where === 'active') {
+        /* Your Active's attacks, so the card you're reading also offers them (same as the action panel). */
+        E.attackInfo(s, v).forEach((x) => {
+          const c = x.calc, dmg = c ? (c.total === null ? c.range[0] + '–' + c.range[1] : c.total) : '';
+          btns += '<button class="btn primary act" data-do="attack" data-i="' + x.index + '"' + (x.ok ? '' : ' disabled') + '>' +
+            '<span class="pips">' + UI.pips(x.atk.cost) + '</span><span>' + esc(x.atk.name) + '</span><b>' + dmg + '</b></button>';
+          if (!x.ok) why += x.atk.name + ': ' + x.reason + '. ';
+        });
         const ri = E.retreatInfo(s, v);
         if (ri.ok) btns += '<button class="btn" data-do="retreat">Retreat · ' + (ri.arcade ? 'free' : ri.cost) + '</button>';
         else why += ri.reason;
@@ -80,6 +87,7 @@
     h += (why ? '<p class="why">' + esc(why) + '</p>' : '') + '<div class="row">' + btns + '<button class="btn ghost" data-do="close">Close</button></div>';
     UI.openSheet(h, {
       readCard: (el) => UI.readCard(el.dataset.id, () => UI.inspectMos(uid)),
+      attack: (el) => { UI.closeSheet(); UI.flow.attack(+el.dataset.i); },
       retreat: () => { UI.closeSheet(); UI.flow.retreat(); },
       ability: () => { UI.closeSheet(); UI.flow.ability(); }
     });
@@ -187,14 +195,15 @@
     const s = UI.st.g, v = UI.st.viewer;
     const h = '<h2>Log</h2><div class="log">' + s.log.slice().reverse().map((l) =>
       '<div class="' + (l.p === v ? 'me' : 'them') + (l.big ? ' big' : '') + '">' + esc(l.text) + '</div>').join('') + '</div>' +
-      '<div class="row"><button class="btn ghost" data-do="close">Close</button></div>';
-    UI.openSheet(h, {});
+      '<div class="row"><button class="btn primary" data-do="copyDebug">Copy for Claude</button><button class="btn ghost" data-do="close">Close</button></div>';
+    UI.openSheet(h, { copyDebug: () => UI.copyDebug() });
   };
 
   UI.menuSheet = function () {
     const s = UI.st.g;
     const h = '<h2>Menu</h2><p>Seed <b class="seed">' + esc(s.seed) + '</b> · ' + (UI.st.mode === 'bot' ? 'vs Bot' : 'Hot-seat') + ' · turn ' + s.turn +
       (s.turnLimit ? ' of ' + s.turnLimit * 2 : '') + '</p><div class="row col">' +
+      '<button class="btn primary" data-do="copyDebug">Copy for Claude (board + log)</button>' +
       '<button class="btn" data-do="log">Log</button>' +
       '<button class="btn" data-do="restart">Restart same seed</button>' +
       '<button class="btn" data-do="newGame">New game</button>' +
@@ -202,6 +211,7 @@
       '<button class="btn ghost" data-do="close">Close</button></div>';
     UI.openSheet(h, {
       log: () => UI.logSheet(),
+      copyDebug: () => { UI.closeSheet(); UI.copyDebug(); },
       restart: () => { UI.closeSheet(); UI.startGame(s.seed); },
       newGame: () => { UI.closeSheet(); UI.showStart(); },
       stop: () => { UI.closeSheet(); UI.showEnd(true); }

@@ -214,3 +214,61 @@ test.describe('Desktop 1920x1080', () => {
     expect(size).toEqual([1920, 1080]);
   });
 });
+
+test('Inspect your own Active: its attacks are there to tap (Alyssa with P, Kannetje Melk, D can Charge!)', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => {
+    const B = window.__bench, E = B.E;
+    B.start('repro-charge', 'hot');
+    const s = B.st.g; s.queue = []; s.phase = 'main'; s.turn = 11; s.current = 0;
+    const mk = (id, n) => ({ uid: 'r' + n, id });
+    const a = E.toPlay(mk('alyssa-bulldozer', 1)); a.damage = 10;
+    a.energy = [mk('energy-physical', 2), mk('kannetje-melk', 3), mk('energy-digital', 4)];
+    s.players[0].active = a; s.players[0].bench = [E.toPlay(mk('michelle-iron-tuk', 5))]; s.players[0].attached = true;
+    s.players[1].active = E.toPlay(mk('alyssa-bulldozer', 6)); s.players[1].active.damage = 30;
+    s.players[1].bench = [E.toPlay(mk('youri-speedrunner', 7))];
+    window.UI.clearPopups(); window.UI.closeSheet(); B.st.viewer = 0; window.UI.render();
+  });
+  await page.locator('#app [data-mos=r1]').click();
+  const atk = page.locator('#layer .panel [data-do=attack]');
+  await expect(atk).toHaveCount(1);
+  await expect(atk).toContainText('Charge!');
+  await expect(atk).toBeEnabled();
+  await atk.click();
+  await expect(page.locator('#layer .panel [data-do=attack]')).toHaveCount(0);
+  const log = await page.evaluate(() => window.__bench.st.g.log.map((l) => l.text));
+  expect(log.some((t) => /^Alyssa attacks with Charge!/.test(t))).toBe(true);
+});
+
+test('Copy for Claude: the debug report has the board, the log and a replay line that rebuilds the same game', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => window.__bench.start('dbg-2', 'hot'));
+  for (let i = 0; i < 120; i++) {
+    const done = await page.evaluate(() => {
+      const B = window.__bench, s = B.st.g; window.UI.clearPopups();
+      if (s.turn >= 6 || s.phase === 'over') return true;
+      B.st.viewer = B.E.actor(s); window.UI.closeSheet();
+      window.UI.dispatch(window.MosjesBot.next(s, B.E.actor(s)) || { type: 'endTurn' });
+      return false;
+    });
+    if (done) break;
+  }
+  await page.evaluate(() => { window.UI.clearPopups(); window.UI.closeSheet(); window.UI.render(); });
+  await page.locator('#app [data-do=menu]').click();
+  await expect(page.locator('#layer [data-do=copyDebug]')).toBeVisible();
+  await page.locator('#layer [data-do=log]').click();
+  await expect(page.locator('#layer [data-do=copyDebug]')).toBeVisible();
+  const r = await page.evaluate(() => {
+    const rep = window.UI.debugReport(), before = window.__bench.st.g;
+    const replay = JSON.parse(rep.split('\n').pop());
+    window.__bench.replay(replay);
+    const after = window.__bench.st.g;
+    return { rep, same: JSON.stringify(after.log) === JSON.stringify(before.log) && after.turn === before.turn, n: replay.actions.length };
+  });
+  expect(r.rep).toContain('== Board ==');
+  expect(r.rep).toContain('== What P');
+  expect(r.rep).toContain('Seed: dbg-2');
+  expect(r.rep).toMatch(/Active: .+ HP/);
+  expect(r.n).toBeGreaterThan(5);
+  expect(r.same).toBe(true);
+});

@@ -172,3 +172,6 @@ h1.title { color: var(--ui-text); }
   #popup .pcard .mc { --cw: 320px; }
   #popup .pcap { max-width: 440px; }
 }
+.panel .row .btn.act { flex: 1 1 100%; }
+.sidelog .loghead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.btn.small { min-height: 34px; padding: 0 12px; font-size: 13px; }

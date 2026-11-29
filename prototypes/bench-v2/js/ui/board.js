@@ -109,7 +109,8 @@
   /* Desktop only (hidden on the phone by CSS): the log stays open in the side column, newest first. */
   function sideLog(s) {
     const v = UI.st.viewer;
-    return '<section class="sidelog glass" aria-label="Log"><p class="label">Log</p><div class="log">' + s.log.slice().reverse().map((l) =>
+    return '<section class="sidelog glass" aria-label="Log"><div class="loghead"><p class="label">Log</p>' +
+      '<button class="btn ghost small" data-do="copyDebug">Copy for Claude</button></div><div class="log">' + s.log.slice().reverse().map((l) =>
       '<div class="' + (l.p === v ? 'me' : 'them') + (l.big ? ' big' : '') + '">' + esc(l.text) + '</div>').join('') + '</div></section>';
   }
 
