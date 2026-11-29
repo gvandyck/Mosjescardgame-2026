@@ -1,0 +1,254 @@
+// Bench v2 screen 7: the Slab Vault (#slabs, #slabs-grade, #slab). Phone (Pixel 8 Pro, 412 px) and desktop 1920x1080.
+// Run: BENCH_PORT=5525 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs slabs
+import { test, expect } from '@playwright/test';
+
+const URL = '/prototypes/bench-v2/index.html';
+const SHOTS = process.env.SHOT_DIR;
+const GANDOE = 'gandoe-cloude-wizard';
+const report = (c, co, s, p) => ({ centering: c, corners: co, surface: s, print: p });
+
+/* A fresh save with one player, coins and loose cards (other screens give these in real play). */
+async function seeded(page, seed) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(URL);
+  await page.evaluate((seed) => {
+    const S = window.MosjesSave;
+    S.reset(); S.create('Gandalf');
+    S.changeMe((p) => Object.assign(p, seed));
+  }, seed);
+  return errors;
+}
+const me = (page) => page.evaluate(() => window.MosjesSave.me());
+const route = (page) => page.evaluate(() => window.Shell.current());
+async function noSideScroll(page) {
+  const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+  expect(sw).toBeLessThanOrEqual(cw);
+}
+async function bigTargets(page) {
+  for (const b of await page.locator('#screen button:visible').all()) {
+    const box = await b.boundingBox();
+    expect(box.height, await b.getAttribute('aria-label') || await b.textContent()).toBeGreaterThanOrEqual(44);
+  }
+}
+
+test.describe('Phone 412', () => {
+  test.use({ viewport: { width: 412, height: 915 } });
+
+  test('Empty vault → slab a card → secret grade revealed → vault → detail → showcase; reload keeps it', async ({ page }) => {
+    const errors = await seeded(page, {
+      coins: 1000,
+      collection: { [GANDOE]: 2, 'kannetje-melk': 3, 'jeffrey-strongman': 1 },
+      // Both Gandoe copies already have their secret report; copy 2: corners 8 sets the grade.
+      slabVault: { hidden: { [GANDOE]: [report(5, 9, 9, 9), report(9, 8, 10, 9)] } }
+    });
+    await page.goto(URL + '#slabs');
+    await expect.poll(() => route(page)).toBe('slabs');
+    await expect(page.locator('#screen .slab-hero h2')).toHaveText('No slabs yet');
+    await expect(page.locator('#screen .slab-bar .coins')).toContainText('1000');
+    // Every loose copy now has its secret report (2 Gandoe, 3 Kannetje, 1 Jeffrey), the seeded one unchanged.
+    let p = await me(page);
+    expect(p.slabVault.hidden[GANDOE][1]).toEqual(report(9, 8, 10, 9));
+    expect(p.slabVault.hidden[GANDOE]).toHaveLength(2);
+    expect(p.slabVault.hidden['kannetje-melk']).toHaveLength(3);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-empty.png' });
+
+    await page.locator('#screen [data-do=grade]').click();
+    await expect.poll(() => route(page)).toBe('slabs-grade');
+    await expect(page.locator('#screen .pick')).toHaveCount(3);
+    await expect(page.locator('#screen [data-do=seal]')).toBeDisabled();
+    await page.locator('#screen [data-pick="' + GANDOE + '"]').click();
+    await expect(page.locator('#screen [data-pick="' + GANDOE + '"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#screen .seal-panel h2')).toHaveText('Gandoe · The Cloude Wizard');
+    await expect(page.locator('#screen [data-do=seal]')).toBeEnabled();
+    // Look before you send: each copy has its own clues and a range that holds the real grade.
+    await expect(page.locator('#screen .cond-copies .chip')).toHaveCount(2);
+    await expect(page.locator('#screen .cond-range b')).toHaveText(/^(3–5|4–6|5–7)$/); // copy 1 is a 5
+    await expect(page.locator('#screen .cond-parts li').first()).toContainText('Picture is clearly off-centre');
+    await page.locator('#screen .cond-copies [data-copy="1"]').click();
+    await expect(page.locator('#screen .cond-copies [data-copy="1"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#screen .cond-range b')).toHaveText(/^(6–8|7–9|8–10)$/); // copy 2 is an 8
+    await expect(page.locator('#screen .cond-parts li').nth(1)).toContainText('A corner looks a bit soft');
+    await noSideScroll(page);
+    await bigTargets(page);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-pick.png' });
+
+    await page.locator('#screen [data-do=seal]').click();
+    // Saved straight away (before the animation), so a reload can't re-roll it.
+    p = await me(page);
+    expect(p.coins).toBe(600);
+    expect(p.collection[GANDOE]).toBe(1);
+    expect(p.slabs).toHaveLength(1);
+    expect(p.slabs[0]).toMatchObject({ cardId: GANDOE, grade: 8, scores: report(9, 8, 10, 9), cert: 1 });
+    expect(p.slabVault.hidden[GANDOE]).toEqual([report(5, 9, 9, 9)]); // copy 1 stays loose
+    await expect(page.locator('#screen .reveal-text h2')).toHaveText('Grading…');
+    await expect(page.locator('#screen .mslab.rolling')).toBeVisible();
+    await expect(page.locator('#screen .reveal-text h2')).toHaveText('Solid 8.', { timeout: 5000 });
+    await expect(page.locator('#screen .mslab .num')).toHaveText('8');
+    await expect(page.locator('#screen .mslab .sl-grade small')).toHaveText('NM-MT');
+    await expect(page.locator('#screen .reveal-text p')).toContainText('The corners set the grade. You have 1 more loose copy of Gandoe');
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-result.png' });
+
+    await page.locator('#screen [data-do=view]').click();
+    await expect.poll(() => route(page)).toBe('slabs');
+    await expect(page.locator('#screen .slab-tile')).toHaveCount(1);
+    await expect(page.locator('#screen .slab-hero .eyebrow')).toHaveText('Your showcase'); // the first slab becomes the showcase
+    await page.locator('#screen .slab-tile').click();
+    await expect.poll(() => route(page)).toBe('slab');
+    await expect(page.locator('#screen .part')).toHaveCount(4);
+    await expect(page.locator('#screen .part.low')).toHaveCount(1);
+    await expect(page.locator('#screen .part.low span')).toHaveText('Corners');
+    await expect(page.locator('#screen [data-do=feature]')).toHaveText('Your showcase slab');
+    await page.locator('#screen [data-do=how]').click();
+    await expect(page.locator('#screen .how')).toBeVisible();
+    await page.reload();
+    await expect.poll(() => route(page)).toBe('slab');
+    await expect(page.locator('#screen .detail-head .eyebrow')).toHaveText('Cert 00001');
+    await noSideScroll(page);
+    await bigTargets(page);
+    if (SHOTS) { await page.evaluate(() => window.scrollTo(0, 0)); await page.screenshot({ path: SHOTS + '/slabs-phone-detail.png' }); }
+    await page.locator('#screen [data-do=vault]').click();
+    await expect.poll(() => route(page)).toBe('slabs');
+    await page.locator('#screen [data-do=home]').click();
+    await expect.poll(() => route(page)).toBe('dashboard');
+    expect(errors).toEqual([]);
+  });
+
+  test('Rules: not enough coins blocks sealing; the last copy leaves the collection; a 10 gets the rainbow; showcase swaps', async ({ page }) => {
+    const errors = await seeded(page, { coins: 100, collection: { 'kannetje-melk': 1 },
+      slabVault: { hidden: { 'kannetje-melk': [report(10, 10, 10, 10)] } } });
+    await page.goto(URL + '#slabs-grade');
+    await page.locator('#screen [data-pick=kannetje-melk]').click();
+    await expect(page.locator('#screen [data-do=seal]')).toBeDisabled();
+    await expect(page.locator('#screen [data-why]')).toHaveText('You need 400 coins; you have 100.');
+    expect(await page.evaluate(() => window.MosjesSlabs.seal('kannetje-melk'))).toEqual({ error: 'You need 400 coins.' });
+
+    await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.coins = 800; }));
+    await page.goto(URL + '#slabs');
+    await page.goto(URL + '#slabs-grade');
+    await page.locator('#screen [data-pick=kannetje-melk]').click();
+    await page.locator('#screen [data-do=seal]').click();
+    await expect(page.locator('#screen .reveal-text h2')).toHaveText('GEM MINT 10!', { timeout: 5000 });
+    await expect(page.locator('#screen .reveal-stage.ten')).toBeVisible();
+    await expect(page.locator('#screen .mslab.g10 .num.slab-rainbow')).toHaveText('10');
+    let p = await me(page);
+    expect(p.collection['kannetje-melk']).toBeUndefined();
+    expect(p.slabVault.hidden['kannetje-melk']).toBeUndefined();
+    expect(p.coins).toBe(400);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-ten.png' });
+
+    // No loose cards left: the pick screen says so.
+    await page.locator('#screen [data-do=again]').click();
+    await expect(page.locator('#screen .slab-empty h2')).toHaveText('No loose cards');
+
+    // A second slab, made the quick way; make it the showcase from its detail page.
+    await page.evaluate(() => { window.MosjesSave.changeMe((p) => { p.coins = 400; p.collection['jeffrey-strongman'] = 1; }); });
+    const second = await page.evaluate(() => window.MosjesSlabs.seal('jeffrey-strongman').slab.id);
+    await page.evaluate((id) => window.MosjesSlabs.open(id), second);
+    await expect.poll(() => route(page)).toBe('slab');
+    await page.locator('#screen [data-do=feature]').click();
+    await expect(page.locator('#screen [data-do=feature]')).toHaveText('Your showcase slab');
+    p = await me(page);
+    expect(p.slabVault.featured).toBe(second);
+    expect(await page.evaluate(() => window.MosjesSlabs.featured().id)).toBe(second);
+    await page.goto(URL + '#slabs');
+    await expect(page.locator('#screen .slab-tile')).toHaveCount(2);
+    await expect(page.locator('#screen .slab-tile .pin')).toHaveCount(1);
+    await expect(page.locator('#screen .slab-hero h2')).toContainText('Jeffrey');
+    // #slab without a known slab goes back to the vault.
+    await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.slabVault.open = 'gone'; }));
+    await page.goto(URL + '#slab');
+    await expect.poll(() => route(page)).toBe('slabs');
+    expect(errors).toEqual([]);
+  });
+
+  test('Collection hook: mountCondition shows the copies of a card in any box; Send this copy opens Slab a card with that copy picked', async ({ page }) => {
+    const errors = await seeded(page, { coins: 1000, collection: { 'youri-speedrunner': 3 },
+      slabVault: { hidden: { 'youri-speedrunner': [report(7, 8, 7, 9), report(10, 10, 10, 10), report(6, 9, 9, 9)] } } });
+    await page.goto(URL + '#dashboard');
+    await page.evaluate(() => {
+      const box = document.createElement('div'); box.id = 'viewer'; document.body.appendChild(box);
+      window.MosjesSlabs.mountCondition(box, 'youri-speedrunner');
+    });
+    await expect(page.locator('#viewer .cond-copies .chip')).toHaveCount(3);
+    await page.locator('#viewer [data-copy="1"]').click();
+    await expect(page.locator('#viewer .cond-range b')).toHaveText('8–10');
+    await expect(page.locator('#viewer .cond-look')).toHaveClass(/c0 s0 k0/);
+    if (SHOTS) await page.locator('#viewer').screenshot({ path: SHOTS + '/slabs-condition-box.png' });
+    await page.locator('#viewer [data-send]').click();
+    await expect.poll(() => route(page)).toBe('slabs-grade');
+    await expect(page.locator('#screen [data-pick=youri-speedrunner]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#screen .cond-copies [data-copy="1"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#screen [data-do=seal]').click();
+    await expect(page.locator('#screen .reveal-text h2')).toHaveText('GEM MINT 10!', { timeout: 5000 });
+    expect(errors).toEqual([]);
+  });
+
+  test('Odds: about 4 in 100 copies are a 10, most are 7 or 8; the grade is the lowest of the four scores', async ({ page }) => {
+    await seeded(page, {});
+    const r = await page.evaluate(() => {
+      let seed = 12345;
+      const rng = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+      const S = window.MosjesSlabs, n = 20000, count = {};
+      let minOk = true, noLow = true, rangeOk = true;
+      for (let i = 0; i < n; i++) {
+        const s = S.rollScores(rng), g = S.gradeOf(s);
+        count[g] = (count[g] || 0) + 1;
+        if (!Object.values(s).includes(g)) minOk = false;
+        if (g < 3) noLow = false;
+        const [lo, hi] = S.guessRange(s);
+        if (!(lo <= g && g <= hi && hi - lo === 2)) rangeOk = false;
+      }
+      return { pct: Object.fromEntries(Object.entries(count).map(([g, c]) => [g, c / n * 100])), minOk, noLow, rangeOk };
+    });
+    expect(r.minOk).toBe(true);
+    expect(r.noLow).toBe(true);
+    expect(r.rangeOk).toBe(true); // the guess always holds the real grade
+    expect(r.pct[10]).toBeGreaterThan(3); expect(r.pct[10]).toBeLessThan(5);
+    expect(r.pct[9]).toBeGreaterThan(14); expect(r.pct[9]).toBeLessThan(18);
+    expect(r.pct[8] + r.pct[7]).toBeGreaterThan(55);
+  });
+});
+
+test.describe('Desktop 1920x1080', () => {
+  test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
+
+  test('Vault hero side by side, pick grid + seal panel, detail in two columns that fit the screen', async ({ page }) => {
+    const errors = await seeded(page, {
+      coins: 2000,
+      collection: { 'gandoe-cloude-wizard': 2, 'michelle-iron-tuk': 1, 'binti-sharp-tongue': 2, 'kannetje-melk': 3, 'gym': 1, 'energy-digital': 4, 'bowie-stormey': 1 },
+      slabVault: { hidden: { 'michelle-iron-tuk': [report(10, 10, 10, 10)], 'binti-sharp-tongue': [report(9, 10, 9, 10)], 'gym': [report(7, 8, 8, 7)] } }
+    });
+    // Three slabs already in the vault.
+    await page.evaluate(() => ['binti-sharp-tongue', 'gym', 'michelle-iron-tuk'].forEach((id) => window.MosjesSlabs.seal(id)));
+    await page.goto(URL + '#slabs');
+    await expect(page.locator('#screen .slab-tile')).toHaveCount(3);
+    const text = await page.locator('#screen .slab-hero .sh-text').boundingBox(), hero = await page.locator('#screen .slab-hero .sh-slab').boundingBox();
+    expect(hero.x).toBeGreaterThan(text.x + text.width);
+    await noSideScroll(page);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-desktop-vault.png' });
+
+    await page.locator('#screen [data-do=grade]').click();
+    await page.locator('#screen [data-pick=gandoe-cloude-wizard]').click();
+    const grid = await page.locator('#screen .pick-grid').boundingBox(), panel = await page.locator('#screen .seal-panel').boundingBox();
+    expect(panel.x).toBeGreaterThan(grid.x + grid.width);
+    await noSideScroll(page);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-desktop-pick.png' });
+
+    await page.locator('#screen [data-do=seal]').click();
+    await expect(page.locator('#screen .reveal-actions')).toBeVisible({ timeout: 5000 });
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-desktop-result.png' });
+
+    const ten = (await me(page)).slabs.find((s) => s.cardId === 'michelle-iron-tuk').id;
+    await page.evaluate((id) => window.MosjesSlabs.open(id), ten);
+    await expect.poll(() => route(page)).toBe('slab');
+    const stage = await page.locator('#screen .detail-stage').boundingBox(), side = await page.locator('#screen .detail-side').boundingBox();
+    expect(side.x).toBeGreaterThan(stage.x + stage.width);
+    const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
+    expect(size).toEqual([1920, 1080]);
+    await expect(page.locator('#screen .part.low')).toHaveCount(4); // all four are 10
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-desktop-detail.png' });
+    expect(errors).toEqual([]);
+  });
+});
