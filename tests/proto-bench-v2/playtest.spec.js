@@ -139,8 +139,9 @@ test('Hot-seat: pass cover, Snelle reactions and Knock Outs + promote, by taps',
   expect(s.log.some((t) => / plays (The Protector|Ff Haaltje Nemen)!/.test(t))).toBe(true);
 });
 
-test('Pop-ups: a bot move shows for about 2.5 s, then goes by itself', async ({ page }) => {
+test('Pop-ups set to "Close by themselves": a bot move shows for about 2.5 s, then goes by itself', async ({ page }) => {
   await page.goto(URL);
+  await page.evaluate(() => window.UI.popWait('auto'));
   await page.evaluate(() => window.__bench.start('pop-3', 'bot'));
   for (let n = 0; n < 200; n++) {
     const pop = page.locator('#popup .popup.them');
@@ -271,4 +272,34 @@ test('Copy for Claude: the debug report has the board, the log and a replay line
   expect(r.rep).toMatch(/Active: .+ HP/);
   expect(r.n).toBeGreaterThan(5);
   expect(r.same).toBe(true);
+});
+
+// Gandalf, 29 Nov playtest: "Sometimes the cards stayed too short for me to read them fully. I think 'tap to skip'
+// should be the default action (or a setting you can change in menu)." So by default a pop-up waits for a tap.
+test('Pop-ups wait for a tap by default; the menu switch "Close by themselves" is saved', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => { localStorage.removeItem('mosjes.bench.popups'); window.__bench.start('pop-wait', 'bot'); });
+  const them = page.locator('#popup .popup.them');
+  for (let n = 0; n < 200 && !(await them.count()); n++) {
+    const i = await info(page);
+    if (await page.locator('#popup .popup').count()) await page.locator('#popup .popup').click();
+    else if (i.actor === i.viewer && i.sheet === 'queue') await page.locator('#layer [data-do=pick]').first().click();
+    else if (i.actor === i.viewer && i.phase === 'main') await page.locator('#app [data-do=endTurn]').click();
+    await page.waitForTimeout(50);
+  }
+  await expect(them).toHaveCount(1);
+  await expect(them).toContainText('Tap to continue');
+  await page.waitForTimeout(5000); // far past the old 2.5-3.5 s
+  await expect(them).toHaveCount(1);
+  await them.click();
+  await expect(them).toHaveCount(0);
+
+  // Menu: switch to "Close by themselves"; it sticks after a reload.
+  for (let n = 0; n < 40 && (await page.locator('#popup .popup').count()); n++) await page.locator('#popup .popup').click();
+  await page.evaluate(() => window.UI.menuSheet());
+  await expect(page.locator('#layer [data-do=popups][data-v=tap]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#layer [data-do=popups][data-v=auto]').click();
+  await expect(page.locator('#layer [data-do=popups][data-v=auto]')).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  expect(await page.evaluate(() => window.UI.popWait())).toBe('auto');
 });

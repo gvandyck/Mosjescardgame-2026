@@ -1,10 +1,20 @@
-/* Bench v2 game screen: the big 1.5 s pop-ups (every play, attach, ability, attack, Snelle and Knock Out).
-   Built from the log lines an action added. They queue, never stack; tap to skip. */
+/* Bench v2 game screen: the big pop-ups (every play, attach, ability, attack, Snelle and Knock Out).
+   Built from the log lines an action added. They queue, never stack.
+   Gandalf, 29 Nov: by default a pop-up WAITS for a tap ("Tap to continue"), so there's time to read it.
+   Menu setting "Pop-ups": Wait for a tap / Close by themselves (the old 2.5 s, 3.5 s for long ones). Saved per device. */
 (function (UI, E) {
   'use strict';
   const esc = UI.esc;
   const SKIP = [/^Turn \d+:/, /ends the turn\.$/, /passes\.$/, /starts with .* as Active\.$/];
   const KO = / is Knocked Out!/;
+
+  const KEY = 'mosjes.bench.popups';
+  UI.popWait = function (v) {
+    if (v === 'tap' || v === 'auto') { try { localStorage.setItem(KEY, v); } catch (e) { /* private mode */ } }
+    let s = null; try { s = localStorage.getItem(KEY); } catch (e) { s = null; }
+    return s === 'auto' ? 'auto' : 'tap';
+  };
+  UI.POPUP_NAMES = [['tap', 'Wait for a tap'], ['auto', 'Close by themselves']];
 
   UI.popQueue = [];
   UI.popOn = false;
@@ -51,13 +61,14 @@
     const p = UI.popQueue.shift();
     if (!p) return;
     UI.popOn = true;
+    const auto = UI.popWait() === 'auto';
     const ms = (p.lines.length > 2 ? 3500 : 2500) * UI.pace(); // Bot vs Bot: slower or faster
     const mine = p.who === UI.st.viewer;
     const el = document.getElementById('popup');
     el.innerHTML = '<div class="popup ' + (mine ? 'you' : 'them') + (p.ko ? ' isko' : '') + '" data-do="skip" role="status" aria-live="assertive">' +
       (p.id ? '<div class="pcard">' + UI.card(p.id) + (p.ko ? '<span class="kostamp">Knocked Out</span>' : '') + '</div>' : '') +
       '<div class="pcap"><b>' + esc(p.lines[0]) + '</b>' + p.lines.slice(1).map((t) => '<span>' + esc(t) + '</span>').join('') +
-      '<small>Tap to skip</small></div></div>';
+      '<small>' + (auto ? 'Tap to skip' : 'Tap to continue') + '</small></div></div>';
     let done = false;
     const gen = UI.popGen;
     const finish = () => {
@@ -68,7 +79,7 @@
       UI.popOn = false;
       if (UI.popQueue.length) UI.showPopups(); else UI.tick();
     };
-    const timer = setTimeout(finish, ms);
+    const timer = auto ? setTimeout(finish, ms) : null;
     el.firstChild.addEventListener('click', finish);
   };
 
