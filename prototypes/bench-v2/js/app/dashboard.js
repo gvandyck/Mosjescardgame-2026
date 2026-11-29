@@ -1,25 +1,117 @@
-/* Bench v2 app shell: PLACEHOLDER dashboard. Screen 2 replaces this file with the real Lobby design.
-   It shows who is logged in, a way into the game, and Switch player. */
+/* Bench v2 app shell: #dashboard, screen 2. Design: the Lobby board, theme E · Midnight Glass (canvas UW11RnyEi3uB8tsBtGzC4A).
+   Desktop (≥1100px): top nav + Battle hero + three tiles on the left, Shop / packs and Daily goals on the right.
+   Phone: a top bar, the same blocks stacked, the nav as a row of buttons along the bottom (Gandalf, 29 Nov).
+   Every number comes from MosjesSave.me(); nothing here is invented (Daily goals = "coming soon", Gandalf 29 Nov). */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
+  const ART = (p) => (global.UI ? global.UI.ART_BASE : '../../') + p;
+  const HERO_ART = 'assets/mosje-art/gandoe-the-destroyer.jpg';   // the design's hero; Gandalf: "keep Gandoe for now"
+  const cards = () => (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [];
+  const cardById = (id) => cards().find((c) => c.id === id) || null;
 
-  function topbar(p) {
-    return '<header class="glass topbar"><div class="who"><span class="avatar you">' + esc(Shell.initials(p.name)) + '</span>' +
-      '<span><b>' + esc(p.name) + '</b><small>Bench v2 · playtest</small></span></div>' +
+  const COIN = '<svg class="coin-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+    '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v10M9 9.5h4.5a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3H15"></path></svg>';
+
+  /* Dutch thousands dot, like the design (1.250). */
+  const num = (n) => String(Math.max(0, Math.floor(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+
+  /* What the dashboard shows, worked out from the save (pure: player in, numbers out). */
+  function summary(me) {
+    const all = cards();
+    const owned = all.filter((c) => (me.collection[c.id] || 0) > 0).length;
+    const packs = Object.keys(me.packs).reduce((s, k) => s + Math.max(0, +me.packs[k] || 0), 0);
+    const slabs = me.slabs.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+    return { coins: me.coins, owned, total: all.length, packs, slabs: slabs.length, latest: slabs[0] || null,
+      deckName: ((global.MOSJES_DECK && global.MOSJES_DECK.meta && global.MOSJES_DECK.meta.name) || 'Test deck').replace(/\s*\(.*\)$/, ''),
+      deckSize: (global.MOSJES_DECK && global.MOSJES_DECK.meta && global.MOSJES_DECK.meta.size) || 0,
+      stats: me.stats };
+  }
+
+  const NAV = [
+    { label: 'Play', href: '#dashboard', here: true },
+    { label: 'Decks', soon: true },
+    { label: 'Collection', href: '#collection' },
+    { label: 'Shop', href: '#store' },
+    { label: 'Vault', href: '#slabs' }
+  ];
+  function nav() {
+    return '<nav class="dnav" aria-label="Main">' + NAV.map((n) => n.soon
+      ? '<span class="dnav-i soon" aria-disabled="true" title="Coming soon">' + n.label + '<small>soon</small></span>'
+      : '<a class="dnav-i' + (n.here ? ' here' : '') + '" href="' + n.href + '"' + (n.here ? ' aria-current="page"' : '') + '>' + n.label + '</a>').join('') + '</nav>';
+  }
+
+  function topbar(p, s) {
+    return '<header class="glass topbar dash-top">' +
+      '<span class="dash-logo">MOSJES</span>' + nav() +
+      '<span class="coins" data-k="coins" aria-label="' + num(s.coins) + ' coins">' + COIN + num(s.coins) + '</span>' +
+      '<div class="who"><span class="avatar you">' + esc(Shell.initials(p.name)) + '</span>' +
+      '<span class="who-name"><b>' + esc(p.name) + '</b><small>Bench v2 · playtest</small></span></div>' +
       '<button class="btn ghost" data-do="switch">Switch player</button></header>';
   }
 
+  function hero(p, s) {
+    const st = s.stats.games ? plural(s.stats.wins, 'win', 'wins') + ' in ' + plural(s.stats.games, 'game', 'games') : 'No games played yet';
+    return '<section class="dash-hero hero-battle">' +
+      '<img class="hero-art" src="' + ART(HERO_ART) + '" alt="Gandoe, The Destroyer">' +
+      '<div class="hero-copy"><p class="eyebrow">Battle</p><h2>Hi, ' + esc(p.name) + '</h2>' +
+      '<p class="hero-big">Klaar voor de strijd?</p>' +
+      '<p class="hero-sub">Your deck: <b>' + esc(s.deckName) + '</b><br><span data-k="record">' + st + '</span></p>' +
+      '<div class="hero-btns"><button class="btn primary big" data-do="play" aria-label="Play with a friend on this phone">Play</button>' +
+      '<button class="btn hero-ghost" data-do="bot">Vs bot</button>' +
+      '<button class="btn hero-ghost" disabled title="Coming soon">Change deck <small>soon</small></button></div>' +
+      '<p class="hero-hint">Play = with a friend on this phone, passing it after each turn.</p></div></section>';
+  }
+
+  function tile(href, title, sub, art, key) {
+    const tag = href ? 'a' : 'div';
+    return '<' + tag + ' class="glass dtile' + (href ? '' : ' soon') + '"' + (href ? ' href="' + href + '"' : '') + ' data-tile="' + key + '">' +
+      (art ? '<img src="' + ART(art) + '" alt="">' : '<span class="dtile-blank" aria-hidden="true"></span>') +
+      '<span class="dtile-t"><b>' + title + '</b><small data-k="' + key + '">' + sub + '</small></span></' + tag + '>';
+  }
+  function tiles(s) {
+    const latestCard = s.latest && cardById(s.latest.cardId);
+    return '<div class="dtiles">' +
+      tile(null, 'Decks', esc(s.deckName) + ' · ' + s.deckSize + ' cards', 'assets/mosje-art/Jeffrey-The-Strongman.JPG', 'decks') +
+      tile('#collection', 'Collection', s.owned + ' / ' + s.total + ' cards', 'assets/piecie-art/kannetje-melk.jpeg', 'collection') +
+      tile('#slabs', 'Slab Vault', s.slabs ? plural(s.slabs, 'slab', 'slabs') : 'No slabs yet',
+        latestCard && latestCard.art ? latestCard.art : 'assets/place-art/Place The Gym.jpeg', 'slabs') + '</div>';
+  }
+
+  function shop(s) {
+    const packs = s.packs
+      ? '<div class="dpacks"><span><b data-k="packs">' + plural(s.packs, 'pack', 'packs') + '</b> to open</span>' +
+        '<a class="btn primary" href="#packs">Open</a></div>'
+      : '<div class="dpacks none"><span data-k="packs">No packs to open yet</span></div>';
+    return '<section class="glass dpanel dshop"><div class="dpanel-hd"><h3>Shop</h3><a href="#store">All boosters</a></div>' +
+      '<p class="dmuted">Boosters and the Daily Pack are in the shop.</p>' +
+      '<a class="btn dshop-go" href="#store">' + COIN + 'Go to the shop</a>' + packs + '</section>';
+  }
+
+  function goals(s) {
+    const c = s.latest && cardById(s.latest.cardId);
+    const slab = s.latest
+      ? (c && c.art ? '<img src="' + ART(c.art) + '" alt="">' : '') +
+        '<span>Latest slab: <b data-k="latest">' + esc(c ? c.name : s.latest.cardId) + ' · ' + esc(typeof s.latest.grade === 'number' ? 'Grade ' + s.latest.grade : s.latest.grade) + '</b></span>'
+      : '<span data-k="latest">No slabs yet. Grade a card to see it here.</span>';
+    return '<section class="glass dpanel dgoals"><div class="dpanel-hd"><h3>Daily goals</h3><span class="chip soon-chip">Coming soon</span></div>' +
+      '<p class="dmuted">Small jobs for each day that give coins. Which jobs and how many coins is still to be decided.</p>' +
+      '<div class="dgoal-ghost" aria-hidden="true"><i></i><i></i><i></i></div>' +
+      '<a class="dslab" href="#slabs">' + slab + '</a></section>';
+  }
+
   function render(el) {
-    const p = Save.current();
-    el.innerHTML = '<div class="shell-page dash">' + topbar(p) +
-      '<section class="glass dash-hero"><p class="eyebrow">Dashboard</p><h2>Hi, ' + esc(p.name) + '</h2>' +
-      '<p>The real dashboard (decks, collection, shop) is the next screen. For now you can play a game.</p>' +
-      '<button class="btn primary big" data-do="play">Play</button></section></div>';
+    const p = Save.current(), me = Save.me(), s = summary(me);
+    el.innerHTML = '<div class="shell-page dash dash2">' + topbar(p, s) +
+      '<div class="dash-main"><div class="dash-left">' + hero(p, s) + tiles(s) + '</div>' +
+      '<div class="dash-right">' + shop(s) + goals(s) + '</div></div></div>';
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do]');
-      if (!b) return;
-      if (b.dataset.do === 'play') Shell.go('game');
+      if (!b || b.disabled) return;
+      // Play = hot-seat, Vs bot = the bot (Gandalf, 29 Nov). Passing the mode into the game is screen 4's job;
+      // until then both open the game's start screen.
+      if (b.dataset.do === 'play' || b.dataset.do === 'bot') Shell.go('game');
       if (b.dataset.do === 'switch') { Save.logout(); Shell.go('login'); }
     };
   }
