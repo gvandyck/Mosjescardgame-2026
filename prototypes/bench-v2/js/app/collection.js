@@ -39,22 +39,31 @@
     });
   }
 
-  /* Slabs, best first: highest grade, then newest. Unknown cards (not in deck.json) are skipped. */
+  /* Slabs: the showcase first (the one the player picked on the Slabs screen; MosjesSlabs.featured(),
+     else slabVault.featured, else the first slab made), then the rest best first (grade, then newest).
+     Unknown cards (not in deck.json) are skipped. */
+  function showcaseId(p, list) {
+    const api = global.MosjesSlabs && global.MosjesSlabs.featured && global.MosjesSlabs.featured();
+    const id = (api && api.id) || (p.slabVault && p.slabVault.featured);
+    if (id && list.some((s) => s.id === id)) return id;
+    return list.length ? list.slice().sort((a, b) => (a.at || 0) - (b.at || 0))[0].id : null;
+  }
   function slabList(p) {
-    return (p.slabs || []).filter((s) => card(s.cardId))
-      .slice().sort((a, b) => (b.grade - a.grade) || ((b.at || 0) - (a.at || 0)));
+    const list = (p.slabs || []).filter((s) => card(s.cardId));
+    const show = showcaseId(p, list);
+    return list.slice().sort((a, b) => ((b.id === show) - (a.id === show)) || (b.grade - a.grade) || ((b.at || 0) - (a.at || 0)));
   }
 
   function slabHtml(s, cls) {
     const c = card(s.cardId), ten = +s.grade === 10;
-    return '<button class="slab ' + cls + (ten ? ' ten' : '') + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
+    return '<button class="slab ' + cls + (ten ? ' ten' : '') + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
       '<span class="slab-label"><span class="slab-txt"><i>MOSJES GRADING</i><b>' + esc(cardLabel(c)) + '</b>' + (rarity(c) ? '<small>' + esc(rarity(c)) + '</small>' : '') + '</span>' +
       '<span class="slab-grade"><b>' + esc(s.grade) + '</b><i>' + (ten ? 'GEM MINT' : 'GRADE') + '</i></span></span>' +
       '<span class="slab-card">' + MosjesCards.renderCard(c, { art: art(c) }) + '</span></button>';
   }
 
   function vault(slabs) {
-    const head = '<div class="sec-head"><h3>Slab Vault</h3>' + (slabs.length ? '<span>Featured</span>' : '') + '</div>';
+    const head = '<div class="sec-head"><h3>Slab Vault</h3>' + (slabs.length ? '<span>Showcase</span>' : '') + '</div>';
     const add = '<button class="slab-add" data-do="slabs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Slab a raw card</button>';
     if (!slabs.length) {
       return '<section class="vault empty">' + head + '<p class="hint">No slabs yet. A slab is one of your cards sealed in a case with a grade.</p>' +
@@ -131,7 +140,9 @@
       if (f) { filter = f.dataset.filter; draw(el); return; }
       const c = t.closest('[data-card]');
       if (c) { openViewer(el, c.dataset.card); return; }
-      if (t.closest('[data-slab], [data-do=slabs]')) { Shell.go('slabs'); return; }
+      const sl = t.closest('[data-slab]');
+      if (sl) { if (global.MosjesSlabs && global.MosjesSlabs.open) global.MosjesSlabs.open(sl.dataset.slab); else Shell.go('slabs'); return; }
+      if (t.closest('[data-do=slabs]')) { Shell.go(global.MosjesSlabs ? 'slabs-grade' : 'slabs'); return; }
       const d = t.closest('[data-do]');
       if (d && d.dataset.do === 'home') Shell.go('dashboard');
       if (d && d.dataset.do === 'store') Shell.go('store');

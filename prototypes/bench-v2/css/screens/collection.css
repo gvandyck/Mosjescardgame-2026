@@ -23,14 +23,15 @@
 .sec-head h3 { margin: 0; font: 800 18px/1.2 var(--font-head); }
 .sec-head span { font-size: 12.5px; color: var(--ui-muted); }
 .vault .hint { color: var(--ui-muted); font-size: 14px; line-height: 1.45; }
-.featured { display: flex; justify-content: center; padding: 8px 0 4px; background: radial-gradient(circle at 50% 50%, rgba(255,95,196,.16), transparent 62%); }
+.featured { display: flex; justify-content: center; padding: 8px 0 4px;  }
 .slab-row { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 6px; scrollbar-width: thin; }
 
-/* A slab: the card in a case with a light grading label on top */
-.slab { --sw: 146px; flex: none; width: var(--sw); padding: 5px; border-radius: 12px; border: 2px solid var(--ui-line); background: var(--ui-bg-base);
-  display: flex; flex-direction: column; gap: 5px; cursor: pointer; color: var(--ui-text); box-shadow: 0 10px 26px rgba(0,0,0,.45); text-align: left; }
+/* A slab: the card in a CLEAR plastic case (Gandalf, 29 Nov) with a light grading label on top.
+   Only the card is shiny; a glow around the case grows with the grade (--g = grade / 10); a 10 glows rainbow. */
+.slab { --sw: 146px; flex: none; width: var(--sw); padding: 5px; border-radius: 12px; border: 2px solid rgba(255,255,255,.42); background: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,.04) 45%, rgba(255,255,255,.1));
+  display: flex; flex-direction: column; gap: 5px; cursor: pointer; color: var(--ui-text); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 calc(var(--g, .5) * 34px) rgba(200,220,255,calc(var(--g, .5) * .35)), 0 10px 26px rgba(0,0,0,.45); text-align: left; }
 .slab.big { --sw: 222px; padding: 7px; gap: 7px; border-radius: 14px; }
-.slab.ten { border-color: var(--ui-accent-2); box-shadow: 0 18px 50px rgba(255,95,196,.35); }
+.slab.ten { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), -14px -6px 34px rgba(255,95,196,.4), 14px -6px 34px rgba(98,160,255,.4), -10px 14px 34px rgba(255,211,110,.35), 10px 14px 34px rgba(109,255,201,.35), 0 0 60px rgba(197,139,255,.3); }
 .slab:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; }
 .slab-label { display: flex; align-items: center; gap: 6px; background: var(--ui-text); color: var(--ui-accent-text); border-radius: 6px; padding: 5px 7px; }
 .slab-txt { flex: 1; min-width: 0; }

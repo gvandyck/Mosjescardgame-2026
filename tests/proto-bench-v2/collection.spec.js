@@ -94,9 +94,15 @@ test('Phone: a new player gets the starter deck once; counts, chips, Missing, ne
   expect(errors).toEqual([]);
 });
 
-test('Phone: Slab Vault shows the best slab featured, the rest in a row; tapping goes to #slabs', async ({ page }) => {
+test('Phone: Slab Vault shows the showcase slab big, the rest in a row (best first); tapping goes to the slab screen', async ({ page }) => {
   const errors = await login(page);
   await page.evaluate((slabs) => window.MosjesSave.changeMe((m) => { m.slabs = slabs; }), SLABS);
+  await page.goto(URL + '#collection');
+  // No showcase picked yet: the first slab made (s3, at: 1) is the showcase.
+  await expect(page.locator('.featured .slab')).toHaveAttribute('data-slab', 's3');
+  // The player picked s1 as showcase on the Slabs screen (save field slabVault.featured).
+  await page.evaluate(() => window.MosjesSave.changeMe((m) => { m.slabVault = { featured: 's1' }; }));
+  await page.goto(URL + '#dashboard');
   await page.goto(URL + '#collection');
   await expect(page.locator('.featured .slab')).toHaveAttribute('data-slab', 's1');
   await expect(page.locator('.featured .slab')).toHaveClass(/ten/);
@@ -142,7 +148,7 @@ test('Desktop 1920×1080: vault on the left, a wide grid on the right, no sidewa
   await page.keyboard.press('Escape');
   await page.goto(URL + '#dashboard');
   await page.goto(URL + '#collection');
-  await expect(page.locator('.featured .slab-txt small')).toHaveText('Common');
+  await expect(page.locator('[data-slab=s1] .slab-txt small')).toHaveText('Common');
   await page.locator('[data-do=home]').click();
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
   expect(errors).toEqual([]);
