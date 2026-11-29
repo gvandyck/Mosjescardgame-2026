@@ -58,7 +58,7 @@
     if (!f) return;
     const m = f.mos, v = UI.st.viewer, mine = f.p === v;
     const attached = m.energy.concat(m.tools);
-    let h = '<div class="cardwrap">' + UI.card(m) + '</div>';
+    let h = '<div class="cardwrap">' + UI.holoCard(m) + '</div>';
     if (attached.length) {
       h += '<p class="label">Attached to ' + esc(E.nm(m)) + ' · tap to read</p><div class="picks small">' +
         attached.map((c) => '<button class="pickbtn" data-do="readCard" data-id="' + c.id + '">' + UI.card(c, '72px') + '</button>').join('') + '</div>';
@@ -95,7 +95,7 @@
 
   /* Just a card, full size, with Back (or Close). */
   UI.readCard = function (id, back) {
-    UI.openSheet('<div class="cardwrap">' + UI.card(id) + '</div><div class="row"><button class="btn ghost" data-do="back">' + (back ? 'Back' : 'Close') + '</button></div>',
+    UI.openSheet('<div class="cardwrap">' + UI.holoCard(id) + '</div><div class="row"><button class="btn ghost" data-do="back">' + (back ? 'Back' : 'Close') + '</button></div>',
       { back: () => (back ? back() : UI.closeSheet()) });
   };
 
@@ -104,7 +104,7 @@
     const s = UI.st.g, v = UI.st.viewer, c = E.handCard(s.players[v], uid);
     if (!c) return;
     const info = E.playInfo(s, v, c);
-    let h = '<div class="cardwrap">' + UI.card(c) + '</div>', btns = '';
+    let h = '<div class="cardwrap">' + UI.holoCard(c) + '</div>', btns = '';
     if (info.ok && !UI.watching()) {
       let label = PLAY_LABEL[info.kind];
       if (info.kind === 'piecie' && info.cost) label += ' · pay ' + info.cost + ' Energy';
@@ -173,7 +173,7 @@
       what = E.nm(att.active) + ' attacks with ' + atk.name + ' for ' + show(c) + ' to ' + E.nm(me.active) + (c.ko ? ', KO' : c.canKo ? ', maybe KO' : '') +
         '. With The Protector: ' + show(cp) + (cp.ko ? ' (still KO)' : '') + '.';
     } else what = 'Your Active was Knocked Out. Ff Haaltje Nemen lets you draw 2.';
-    const h = '<h2>Respond?</h2><p>' + esc(what) + '</p><div class="cardwrap">' + UI.card(r.card) + '</div>' +
+    const h = '<h2>Respond?</h2><p>' + esc(what) + '</p><div class="cardwrap">' + UI.holoCard(r.card) + '</div>' +
       '<div class="row"><button class="btn primary" data-do="use">Play it' + (r.cost ? ' · pay ' + r.cost : '') + '</button><button class="btn ghost" data-do="pass">Pass</button></div>';
     UI.openSheet(h, {
       use: () => { UI.closeSheet(); UI.flow.pay('Pay for ' + E.nm(r.card), r.cost, 'all', (pay) => UI.dispatch({ type: 'respond', use: true, pay }), () => UI.reactSheet()); },

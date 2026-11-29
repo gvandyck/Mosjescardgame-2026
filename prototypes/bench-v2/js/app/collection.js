@@ -60,12 +60,15 @@
     return list.slice().sort((a, b) => ((b.id === show) - (a.id === show)) || (b.grade - a.grade) || ((b.at || 0) - (a.at || 0)));
   }
 
+  /* The showcase slab ('big') tilts as one object with the holo effect (js/holo.js): glare on the case, foil only on Holo Rares. */
   function slabHtml(s, cls) {
-    const c = card(s.cardId), ten = +s.grade === 10;
-    return '<button class="slab ' + cls + (ten ? ' ten' : '') + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
+    const c = card(s.cardId), ten = +s.grade === 10, H = cls === 'big' && global.MosjesHolo;
+    const html = '<button class="slab ' + cls + (ten ? ' ten' : '') + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
       '<span class="slab-label"><span class="slab-txt"><i>MOSJES GRADING</i><b>' + esc(cardLabel(c)) + '</b>' + (rarity(c) ? '<small>' + esc(rarity(c)) + '</small>' : '') + '</span>' +
       '<span class="slab-grade"><b>' + esc(s.grade) + '</b><i>' + (ten ? 'GEM MINT' : 'GRADE') + '</i></span></span>' +
-      '<span class="slab-card">' + MosjesCards.renderCard(c, { art: art(c) }) + '</span></button>';
+      '<span class="slab-card">' + (H ? H.layers(MosjesCards.renderCard(c, { art: art(c) }), c.id, { glare: false }) : MosjesCards.renderCard(c, { art: art(c) })) + '</span>' +
+      (H ? H.caseGlare() : '') + '</button>';
+    return H ? H.wrap(html) : html;
   }
 
   function vault(slabs) {
@@ -106,18 +109,29 @@
       if (!n) {
         return '<div class="cell missing" aria-label="Missing card #' + no(c) + '"><span class="miss"><b>?</b><small>#' + no(c) + '</small></span></div>';
       }
-      return '<div class="cell' + (newIds[c.id] ? ' new' : '') + '"><button class="cell-btn" data-card="' + esc(c.id) + '" aria-label="' +
+      return '<div class="cell' + (newIds[c.id] ? ' new' : '') + '"><button class="cell-btn" data-card="' + esc(c.id) + '"' + (Holo ? ' data-holo="1"' : '') + ' aria-label="' +
         esc(cardLabel(c)) + ', ' + n + ' cop' + (n === 1 ? 'y' : 'ies') + (newIds[c.id] ? ', new' : '') + '">' +
-        MosjesCards.renderCard(c, { art: art(c) }) + '</button><span class="count-badge">×' + n + '</span></div>';
+        gridCard(c) + '</button><span class="count-badge">×' + n + '</span></div>';
     }).join('') + '</div>';
   }
+
+  /* Holo inspect (js/holo.js, handoff 29 Nov): grid cards tilt and catch the light; tapping one makes it fly into the viewer, spinning once. */
+  const Holo = global.MosjesHolo;
+  const gridCard = (c) => {
+    const h = MosjesCards.renderCard(c, { art: art(c) });
+    return Holo ? '<span class="holo-3d">' + Holo.layers(h, c.id) + '</span>' : h;
+  };
+  const viewCard = (c) => {
+    const h = MosjesCards.renderCard(c, { art: art(c) });
+    return Holo ? Holo.card(h, c.id, { back: true }) : h;
+  };
 
   /* The grade guess per copy is the Slabs screen's block (MosjesSlabs.mountCondition, Gandalf 29 Nov); shown when that code is there. */
   const hasCondition = () => !!(global.MosjesSlabs && global.MosjesSlabs.mountCondition);
   function viewer(c, n) {
     const cond = hasCondition() && n > 0;
     return '<div class="coll-view" role="dialog" aria-modal="true" aria-label="' + esc(cardLabel(c)) + '" data-do="close">' +
-      '<div class="coll-view-in' + (cond ? ' has-cond' : '') + '"><div class="coll-view-card">' + MosjesCards.renderCard(c, { art: art(c) }) +
+      '<div class="coll-view-in' + (cond ? ' has-cond' : '') + '"><div class="coll-view-card">' + viewCard(c) +
       (rarity(c) ? '<p class="rarity">' + esc(rarity(c)) + '</p>' : '') + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + ' · #' + no(c) + '</p>' +
       '<button class="btn primary" data-do="close">Close</button></div>' +
       (cond ? '<div class="coll-cond"></div>' : '') + '</div></div>';
@@ -145,11 +159,12 @@
       const t = ev.target;
       const close = t.closest('[data-do=close]');
       if (close && (close.tagName === 'BUTTON' || t === close)) { closeViewer(); return; }
+      if (t.closest('.coll-view .holo-host')) { if (!Holo.wasDrag()) closeViewer(); return; }   // tap the card again: back it goes
       if (t.closest('.coll-view')) return;
       const f = t.closest('[data-filter]');
       if (f) { filter = f.dataset.filter; draw(el); return; }
       const c = t.closest('[data-card]');
-      if (c) { openViewer(el, c.dataset.card); return; }
+      if (c) { openViewer(el, c.dataset.card, c); return; }
       const sl = t.closest('[data-slab]');
       if (sl) { if (global.MosjesSlabs && global.MosjesSlabs.open) global.MosjesSlabs.open(sl.dataset.slab); else Shell.go('slabs'); return; }
       if (t.closest('[data-do=slabs]')) { Shell.go(global.MosjesSlabs ? 'slabs-grade' : 'slabs'); return; }
@@ -160,20 +175,36 @@
   }
 
   function onKey(ev) { if (ev.key === 'Escape') closeViewer(); }
-  function openViewer(el, id) {
-    closeViewer();
+  let fromBtn = null;   // the grid card the open viewer's card flew out of
+  function openViewer(el, id, btn) {
+    closeViewer(true);
     el.insertAdjacentHTML('beforeend', viewer(card(id), Save.me().collection[id] || 0));
-    const box = el.querySelector('.coll-view .coll-cond');
+    const v = el.querySelector('.coll-view'), host = v.querySelector('.holo-host');
+    const box = v.querySelector('.coll-cond');
     if (box) global.MosjesSlabs.mountCondition(box, id);
-    el.querySelector('.coll-view .btn').focus();
+    if (Holo && host) {
+      fromBtn = btn || null;
+      v.classList.add('hl-pop');
+      Holo.pop(host, fromBtn);
+      if (fromBtn) fromBtn.classList.add('hl-away');
+    }
+    v.querySelector('.btn').focus({ preventScroll: true });
     global.addEventListener('keydown', onKey);
   }
-  function closeViewer() {
-    const v = document.querySelector('#screen .coll-view');
-    if (v) v.remove();
+  /* Close: the card flies back into the grid, spinning the other way (instant = just remove, e.g. leaving the screen). */
+  function closeViewer(instant) {
     global.removeEventListener('keydown', onKey);
+    document.querySelectorAll('#screen .coll-view').forEach((v) => {
+      const host = v.querySelector('.holo-host'), btn = fromBtn;
+      const done = () => { v.remove(); if (btn) btn.classList.remove('hl-away'); };
+      if (instant === true || !Holo || !host || !v.classList.contains('hl-pop')) { done(); return; }
+      if (v.classList.contains('hl-closing')) return;
+      v.classList.add('hl-closing');
+      Holo.unpop(host, btn, done);
+    });
+    if (instant === true) fromBtn = null;
   }
 
   global.MosjesCollection = { giveStarter, FILTERS: FILTERS.map((f) => f[0]) };
-  Shell.route('collection', { render, needsPlayer: true, leave: closeViewer });
+  Shell.route('collection', { render, needsPlayer: true, leave: () => closeViewer(true) });
 })(window, window.Shell, window.MosjesSave);

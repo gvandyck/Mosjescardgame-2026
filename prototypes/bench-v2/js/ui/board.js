@@ -124,7 +124,7 @@
     const myTurn = E.inMain(s, v) && !UI.watching();
     return '<section class="hand" aria-label="Your hand">' + pl.hand.map((c) => {
       const ok = myTurn && E.playInfo(s, v, c).ok;
-      return '<button class="handbtn' + (myTurn && !ok ? ' dim' : '') + '" data-do="inspectHand" data-uid="' + c.uid + '">' + UI.card(c, 'var(--hw)') + '</button>';
+      return '<button class="handbtn' + (myTurn && !ok ? ' dim' : '') + '" data-do="inspectHand" data-uid="' + c.uid + '" data-holo=".6">' + UI.holoFace(c, 'var(--hw)') + '</button>';
     }).join('') + '</section>';
   }
 
