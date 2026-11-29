@@ -1,0 +1,129 @@
+// Bench v2 end to end: one new player goes through every screen by tapping, at phone and desktop size.
+// Login → Dashboard → Collection → Vs bot (a whole game, coins) → Store (buy a pack) → Pack opening → Slab a card → Slab Vault.
+// SHOT_DIR=<folder> saves one screenshot per screen: <nn>-<screen>-<phone|desktop>.png.
+import { test, expect } from '@playwright/test';
+
+const URL = '/prototypes/bench-v2/index.html';
+const SHOTS = process.env.SHOT_DIR;
+const route = (page) => page.evaluate(() => window.Shell.current());
+const me = (page) => page.evaluate(() => window.MosjesSave.me());
+
+/* Play the running game to the end: our side makes the bot's choices, through the real UI.dispatch. */
+function finish(page) {
+  return page.evaluate(() => {
+    const UI = window.UI, E = window.__bench.E, B = window.MosjesBot;
+    for (let i = 0; i < 4000 && UI.st.g.phase !== 'over'; i++) {
+      UI.closeSheet();
+      const s = UI.st.g, a = B.next(s, E.actor(s)) || { type: 'endTurn' };
+      if (!UI.dispatch(a)) UI.dispatch({ type: 'endTurn' });
+    }
+    UI.clearPopups(); UI.closeSheet(); UI.tick();
+    return UI.st.g.winner;
+  });
+}
+
+for (const size of ['phone', 'desktop']) {
+  test.describe(size, () => {
+    if (size === 'desktop') test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
+    else test.use({ viewport: { width: 412, height: 915 } }); // Pixel 8 Pro
+
+    test('a new player goes through every screen: login, dashboard, collection, vs bot, store, pack, slab', async ({ page }) => {
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+      let n = 0;
+      const shot = async (name) => { n++; if (SHOTS) { await page.waitForTimeout(300); await page.screenshot({ path: SHOTS + '/' + String(n).padStart(2, '0') + '-' + name + '-' + size + '.png' }); } };
+      const noSideScroll = async () => {
+        const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+        expect(sw).toBeLessThanOrEqual(cw);
+      };
+
+      // 1. Login: a new device, a new player.
+      await page.goto(URL);
+      await page.evaluate(() => window.MosjesSave.reset());
+      await page.goto(URL + '#login');
+      await page.reload();
+      await expect.poll(() => route(page)).toBe('login');
+      await page.locator('#screen #name').fill('Gandalf');
+      await shot('login');
+      await page.locator('#screen .newplayer [type=submit]').click();
+
+      // 2. Dashboard: 500 start coins.
+      await expect.poll(() => route(page)).toBe('dashboard');
+      expect((await me(page)).coins).toBe(500);
+      await noSideScroll();
+      await shot('dashboard');
+
+      // 3. Collection: the starter deck is yours.
+      await page.locator('#screen [data-tile=collection]').click();
+      await expect.poll(() => route(page)).toBe('collection');
+      const owned = Object.values((await me(page)).collection).reduce((a, b) => a + b, 0);
+      expect(owned).toBeGreaterThan(0);
+      await noSideScroll();
+      await shot('collection');
+      await page.locator('#screen [data-do=home]').click();
+      await expect.poll(() => route(page)).toBe('dashboard');
+
+      // 4. Vs bot: a whole game, then coins on the end screen.
+      await page.locator('#screen [data-do=bot]').click();
+      await expect.poll(() => route(page)).toBe('game');
+      await expect(page.locator('#app .bar').first()).toBeVisible();
+      const q = page.locator('#layer [data-do=pick]').first();
+      if (await q.count()) await q.click(); // choose your Active
+      await page.evaluate(() => { window.UI.clearPopups(); window.UI.render(); });
+      await shot('game');
+      const winner = await finish(page);
+      const end = page.locator('#layer .panel.end');
+      await expect(end).toBeVisible();
+      const coins = winner === 0 ? 550 : 510;
+      await expect(end.locator('.reward')).toContainText(coins + ' coins now');
+      await shot('game-end');
+      await end.locator('[data-do=home]').click();
+      await expect.poll(() => route(page)).toBe('dashboard');
+      expect(await me(page)).toMatchObject({ coins, stats: { games: 1 } });
+
+      // 5. Store: buy one booster (100 coins).
+      await page.locator('#screen .dshop-go').click();
+      await expect.poll(() => route(page)).toBe('store');
+      await noSideScroll();
+      await shot('store');
+      await page.locator('#screen [data-do=buy1]').click();
+
+      // 6. Pack opening: rip it, show every card, the haul.
+      await expect.poll(() => route(page)).toBe('packs');
+      expect((await me(page)).coins).toBe(coins - 100);
+      await shot('pack-sealed');
+      await page.locator('#screen [data-do=rip]').click();
+      await page.locator('#screen [data-do=all]').click();
+      await expect(page.locator('#screen')).toHaveAttribute('data-step', 'summary');
+      expect(Object.values((await me(page)).collection).reduce((a, b) => a + b, 0)).toBe(owned + 5);
+      await noSideScroll();
+      await shot('pack-haul');
+
+      // 7. Slab a card (400 coins), then the vault.
+      await page.goto(URL + '#slabs');
+      await expect.poll(() => route(page)).toBe('slabs');
+      await page.locator('#screen [data-do=grade]').click();
+      await expect.poll(() => route(page)).toBe('slabs-grade');
+      await page.locator('#screen .pick').first().click();
+      await expect(page.locator('#screen [data-do=seal]')).toBeEnabled();
+      await noSideScroll();
+      await shot('slab-pick');
+      await page.locator('#screen [data-do=seal]').click();
+      await expect(page.locator('#screen .reveal-text h2')).not.toHaveText('Grading…', { timeout: 6000 });
+      await shot('slab-result');
+      await page.locator('#screen [data-do=view]').click();
+      await expect.poll(() => route(page)).toBe('slabs');
+      await expect(page.locator('#screen .slab-tile')).toHaveCount(1);
+      expect((await me(page)).coins).toBe(coins - 500);
+      await shot('slab-vault');
+
+      // Back on the dashboard everything adds up after a reload.
+      await page.goto(URL + '#dashboard');
+      await page.reload();
+      await expect.poll(() => route(page)).toBe('dashboard');
+      await shot('dashboard-after');
+      expect(errors).toEqual([]);
+    });
+  });
+}
