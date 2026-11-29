@@ -1,5 +1,6 @@
 // Bench v2 screen 4: the game linked into the app shell. Player name in the game, #game/bot · #game/watch · #game/pvp,
 // coins + wins/losses in the save, "Leave this game?" on Back, Bot vs Bot speeds. Phone and desktop.
+// Start coins are 500 (save.js DEFAULTS, Gandalf 29 Nov), so a win shows 550, then a loss 560.
 // Run: BENCH_PORT=5523 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs game-link
 import { test, expect } from '@playwright/test';
 
@@ -72,7 +73,7 @@ test('Phone: #game/bot starts at once with your name; a win and a loss add coins
   const end = page.locator('#layer .panel.end');
   await expect(end).toContainText('You win!');
   await expect(end.locator('.reward')).toContainText('+50 coins');
-  expect(await me(page)).toMatchObject({ coins: 50, stats: { games: 1, wins: 1, losses: 0 } });
+  expect(await me(page)).toMatchObject({ coins: 550, stats: { games: 1, wins: 1, losses: 0 } });
   if (SHOTS) await page.screenshot({ path: SHOTS + '/end-phone.png' });
   for (const b of await end.locator('.btn').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
 
@@ -84,13 +85,13 @@ test('Phone: #game/bot starts at once with your name; a win and a loss add coins
   expect(await finish(page)).toBe(1);
   await expect(end).toContainText('The bot wins');
   await expect(end.locator('.reward')).toContainText('+10 coins');
-  await expect(end.locator('.reward')).toContainText('60 coins now');
-  expect(await me(page)).toMatchObject({ coins: 60, stats: { games: 2, wins: 1, losses: 1 } });
+  await expect(end.locator('.reward')).toContainText('560 coins now');
+  expect(await me(page)).toMatchObject({ coins: 560, stats: { games: 2, wins: 1, losses: 1 } });
   await end.locator('[data-do=home]').click();
   await expect.poll(() => route(page)).toBe('dashboard');
   await expect(page.locator('#app')).toBeHidden();
   await page.reload();
-  expect(await me(page)).toMatchObject({ coins: 60, stats: { games: 2, wins: 1, losses: 1 } });
+  expect(await me(page)).toMatchObject({ coins: 560, stats: { games: 2, wins: 1, losses: 1 } });
   expect(errors).toEqual([]);
 });
 
@@ -115,7 +116,7 @@ test('Phone: Back during a game asks first; Stay keeps it, Leave goes home and n
   await ask.locator('[data-do=leave]').click();
   await expect.poll(() => route(page)).toBe('dashboard');
   expect(await page.evaluate(() => window.__bench.st.g)).toBeNull();
-  expect(await me(page)).toMatchObject({ coins: 0, stats: { games: 0, wins: 0, losses: 0 } });
+  expect(await me(page)).toMatchObject({ coins: 500, stats: { games: 0, wins: 0, losses: 0 } });
 
   // After the end screen Back doesn't ask: it just goes home
   await page.goto(URL + '#game/bot');
@@ -151,7 +152,7 @@ test('Phone: #game/watch is Bot vs Bot: look only, 4 speeds, never counts', asyn
 
   await finish(page);
   await expect(page.locator('#layer .panel.end .reward')).toContainText('don’t count');
-  expect(await me(page)).toMatchObject({ coins: 0, stats: { games: 0, wins: 0, losses: 0 } });
+  expect(await me(page)).toMatchObject({ coins: 500, stats: { games: 0, wins: 0, losses: 0 } });
   expect(errors).toEqual([]);
 });
 
