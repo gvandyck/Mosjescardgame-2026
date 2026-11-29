@@ -117,10 +117,10 @@ test('Shared save: me() fills the shared fields, changeMe() keeps them per playe
     S.use(S.findByName('Gandalf').id);
     return { before, after: S.me(), other };
   });
-  expect(r.before).toMatchObject({ coins: 0, collection: {}, packs: {}, slabs: [], stats: { games: 0, wins: 0, losses: 0 } });
-  expect(r.after.coins).toBe(50);
+  expect(r.before).toMatchObject({ coins: 500, collection: {}, packs: {}, slabs: [], stats: { games: 0, wins: 0, losses: 0 } });
+  expect(r.after.coins).toBe(550);
   expect(r.after.collection).toEqual({ 'jeffrey-strongman': 2 });
-  expect(r.other.coins).toBe(0);
+  expect(r.other.coins).toBe(500);
   for (const name of ['collection', 'store', 'packs', 'slabs']) {
     await page.goto(URL + '#' + name);
     await expect.poll(() => route(page)).toBe(name);
