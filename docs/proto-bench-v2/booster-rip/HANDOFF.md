@@ -1,6 +1,6 @@
 # Eclipse booster + drag-to-rip (Bench v2), 29 Nov 2026
 
-Branch `feat/booster-rip`. It starts from `feat/holo-inspect`, with `proto/bench-v2` (46fa18b) merged in, so it needs holo merged first or both together. **Not merged.** Gandalf decides.
+Branch `feat/booster-rip`. It started from `feat/holo-inspect`, which is now merged into `proto/bench-v2` (fcab1b1, pushed). So this branch adds only its own commits, and it merges cleanly into `proto/bench-v2`. **Not merged.** Gandalf decides.
 
 ## Gandalf's calls (29 Nov)
 - Start from `feat/holo-inspect`. That branch has the real card back (`img/card-back.svg`) and the holo effect.
