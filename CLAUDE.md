@@ -54,6 +54,13 @@ If any of the above files do not exist, **do not proceed**. Do not guess, do not
 
 ---
 
+## 📋 "A list for all attacks and effects" = `docs/effect-index/`
+When the user mentions **"a list for all attacks and effects"** (or "the effect list", "the attack list", "the effect index"), he means **`docs/effect-index/`**. Start with its `README.md`, then `effect-index.md`.
+
+It lists every effect ID (e.g. `MP_GAIN`, `DRAW`, `BENCH_DAMAGE`), which cards use it, and whether it is **Shared** (2+ cards) or **Single**. **Before you write code for any card effect or attack, look up its effect ID there and reuse the existing handler with parameters.** Never write a new handler per card when the effect is shared. It's a reference, not a ruling: card texts stay owned by the Wording Pass.
+
+---
+
 ## Git: always work on branches
 
 **Never commit directly to `main`.** Every feature, fix, or experiment gets its own branch.

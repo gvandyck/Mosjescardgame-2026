@@ -1,0 +1,8191 @@
+{
+ "effects": {
+  "MP_GAIN": {
+   "family": "MP",
+   "does": "One of your Mosjes gains X MP.",
+   "count": 40,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Kannetje Melk",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Dancepad",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Rugbybal",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Ronald Kip",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Protein Shake",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Hawaii Pizza",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Keyboard",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Controller",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "MagicPrompt",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Varkenspootjes",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Chef's Special",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Harken maar",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Track Highscore",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Dikke Jonko",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Tikker",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Bijna Welloe",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Obby #1",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Obby #2",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Bank Chilling",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Eendjes Voeren",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Perron",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Knijpkat",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Thuiszorg",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Med Kit",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Metronoom",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Kattenbrokjes",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Bento Box",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Mixer",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "De Switch",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Yoke & Pedals",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Alyssa, The Bulldozer",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "FPS Coert",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Jeffrey, The Silent Gambler",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Coert, KasteLuck",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Parkour West, The Flow Fighter",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Alyssa, Fissa Fissa!",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "AZN Cless, The Wild Card",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Martin, The Precision Driver",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Tuk, The Healing Spirit",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Cless, The Teacher",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "POWER_UP": {
+   "family": "Combat",
+   "does": "… gets +X Power (this turn / Attach / Place).",
+   "count": 18,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Late Night Döner",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Rugbybal",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Koksmes",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Snoeiertje",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Super Saiyan Mos",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Te Hard Gaan",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Ronald's Fles Fireman",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Headset",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Gym",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "De Box",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Harken maar",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Dikke Taks",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Rugby Training",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Boxing Gloves",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Jeffrey's Plates",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "De Belt",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Grip-schoenen",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Alyssa, The Bulldozer",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "DIE_PLUS": {
+   "family": "Dice",
+   "does": "+X die on a Quest.",
+   "count": 25,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Dancepad",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Dumbbells",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Gekke Dobbel",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Controller",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Sleutelpuntje",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Dikke Plaat",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Gym",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Woonkamer (Discord)",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Nieuwe Gimma",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Punto Banco",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Dubbele Dosis",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "De Box",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Touwtjespringen",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Arcade",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Tesla",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "De Cockpit",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Het Podium",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Circuit Zandvoort",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Omafiets",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Night Vision",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Racestuur",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Day-One Game",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Draaitafels",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "ChestPress",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "De Switch",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "DRAW": {
+   "family": "Cards",
+   "does": "Draw X.",
+   "count": 39,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "In De Groove",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Ronald Kip",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Schetsboek",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Hawaii Pizza",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Keyboard",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Zie je die Dingetjes",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Ff Haaltje Nemen",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Kladje",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Ronnie's Kitchen",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Youri's Woonkamer",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Boosterpackkie",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Warm Kannetje Melk",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Pot of Weed",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Bong Hit Demolition",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Track Highscore",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Dikke Jonko",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Stripje Bennies",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Touwtjespringen",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Klaar Met Jou",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Pre-order Market",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Thuiszorg",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Bootstick",
+     "system": "Core",
+     "variant": "mulligan"
+    },
+    {
+     "name": "Loot Backpack",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Day-One Game",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Japans Woordenboek",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Kanji Flashcards",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Bento Box",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Yoke & Pedals",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Coert, The Hawaiian Tech Savant",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Gandoe, The Cloude Wizard",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Youri, The Speedrunner",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Ming, The Natural",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Jeffrey, The Silent Gambler",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Coert, KasteLuck",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "AZN Cless, The Wild Card",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Martin, The Precision Driver",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Cless, The Teacher",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Youri, The Speedrunner",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Ff Haaltje Nemen",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "MP_COST": {
+   "family": "MP",
+   "does": "One of your Mosjes loses X MP; … (a price, paid first)",
+   "count": 10,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Te Hard Gaan",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Ronald's Fles Fireman",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Blikje Monsteros",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Jantje Jantje...",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Warm Kannetje Melk",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Stripje Bennies",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Straffoe",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "ChestPress",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Tesla Laadkabel",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "FPS West",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "SCRY": {
+   "family": "Cards",
+   "does": "Look at the top X cards of a deck; reorder / take 1.",
+   "count": 7,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Schetsboek",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Zie je die Dingetjes",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Minimap",
+     "system": "Core",
+     "variant": "opponent deck"
+    },
+    {
+     "name": "Bladmuziek",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "DJ Koptelefoon",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Gandoe, The Cloude Wizard",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Groepsapp",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "DOT": {
+   "family": "Combat",
+   "does": "It loses X MP at the end of N turns.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "MP_LOSS + duration \"2 ticks\"",
+   "cards": [
+    {
+     "name": "Kleine Taks",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "MP_SHIELD": {
+   "family": "MP",
+   "does": "… loses X less MP (each time / from attacks).",
+   "count": 14,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Bowie & Stormey",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Afblijven!",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Laat me chillen!",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Tony",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Gekke Vogels",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "KatjeGang",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "ViannaPoes",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Ming's Hond",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "The Protector",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Zo is Natuur",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Perron",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Michelle, Iron Tuk",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Parkour West, The Flow Fighter",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Flightsim Coert",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "REROLL": {
+   "family": "Dice",
+   "does": "Reroll X die.",
+   "count": 8,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Chris's Handdoek",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Dikke Plaat",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Lucky Cóin",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Skiffa",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "TweedeKANs",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "De Daken",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Youri's Beta",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "DJ 80/20, The Lucky Mixer",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "THORNS": {
+   "family": "Combat",
+   "does": "When attacked: the attacker loses X MP.",
+   "count": 2,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Aansteker",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Welloe Force",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "CANCEL": {
+   "family": "Protection",
+   "does": "Cancel it.",
+   "count": 4,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Jensen!",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Jammertje Gepakt!",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Frenssen!",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Smoke Grenade",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "TUTOR": {
+   "family": "Cards",
+   "does": "Search your deck for a X and put it in your hand.",
+   "count": 4,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Mouse",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "MagicPrompt",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Huisbaas",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Groepsapp",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "PEEK_DECK": {
+   "family": "Cards",
+   "does": "Look at the top X cards of the opponent's deck.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "SCRY (deck: opponent, no reorder)",
+   "cards": [
+    {
+     "name": "Headset",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "COST_DOWN": {
+   "family": "Energy",
+   "does": "… costs X Energy less (min 0).",
+   "count": 7,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Hawaiishirt",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Coert's Caravan",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Welloe Plekka",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Dierenasiel",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Gandoe's Cloude",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Silverstone (DDR arcade)",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Señor West's Sombrero",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "ENERGY_GAIN": {
+   "family": "Energy",
+   "does": "Gain X Energy this turn.",
+   "count": 3,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Blikje Monsteros",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Mixer",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Tesla Laadkabel",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "EXTRA_USE": {
+   "family": "Tempo",
+   "does": "Use an ability / activate a Piecie one more time.",
+   "count": 6,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Rebouleh",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Dubbele Ding",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Chris, The BigStepper",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Youri, The Speedrunner",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Ming, The Natural",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Jisca, The Maestro",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "SAVE": {
+   "family": "Protection",
+   "does": "… isn't sent to the Welloe pile / can't drop a level.",
+   "count": 2,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Ctrl+S",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Nog Niet Klaar",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "REROLL_OPP": {
+   "family": "Dice",
+   "does": "Your opponent rerolls all those dice.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "REROLL (target: opponent, all dice)",
+   "cards": [
+    {
+     "name": "Je Weet Niet",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "MP_LOSS": {
+   "family": "MP",
+   "does": "Target 1 opponent Mosje. It loses X MP.",
+   "count": 7,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Varkenspootjes",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Straffoe",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Frenssen!",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Roast-boekje",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "FPS Coert",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Binti, The Sharp Tongue",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Jisca, The Maestro",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "LOOT": {
+   "family": "Cards",
+   "does": "Draw X, then discard Y (or discard then draw).",
+   "count": 4,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Bagga of Greed",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Ruilbeurs Jaarbeurs",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Homeschool",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Kabelbak",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "QUEST_EASE": {
+   "family": "Dice",
+   "does": "Your next Quest needs 1 success less.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "own handler (keep)",
+   "cards": [
+    {
+     "name": "Zwoele Ming Power",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "RECYCLE": {
+   "family": "Cards",
+   "does": "Take 1 card from your discard pile into your hand.",
+   "count": 3,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "TemPiecie",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Chillingsvoorbij!",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Reserve-onderdelen",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "SET_POWER": {
+   "family": "Combat",
+   "does": "One of your Mosjes copies a target's Power this turn.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "POWER_UP (amount = target Power)",
+   "cards": [
+    {
+     "name": "Spiegelen",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "DIE_MINUS": {
+   "family": "Dice",
+   "does": "… rolls X die less.",
+   "count": 2,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Oh nee toch niet",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Ronald, Dr. Phill-osoof",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "DISCARD_OPP": {
+   "family": "Cards",
+   "does": "Your opponent discards 1 card.",
+   "count": 5,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Stookerino",
+     "system": "Core",
+     "variant": "their choice"
+    },
+    {
+     "name": "Those Eyelashes Tho...",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Jantje Jantje...",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Telefoon",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Binti, The Sharp Tongue",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "PEEK_HAND": {
+   "family": "Cards",
+   "does": "Look at (part of) your opponent's hand.",
+   "count": 6,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Stookerino",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Jantje Jantje...",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Chef's Special",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Night Vision",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Telefoon",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "FPS West",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "MP_GAIN_BOOST": {
+   "family": "MP",
+   "does": "Aura: other MP gains (e.g. food) give X more.",
+   "count": 2,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Ronnie's Kitchen",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Ronald, The Master Chef",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "GAMBLE": {
+   "family": "Dice",
+   "does": "Roll 1 die: a result table (1–2 / 3–4 / 5–6).",
+   "count": 19,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Punto Banco",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Boosterpackkie",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Larry / Zegeltje",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Kan het?!",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Grammetje Pieter",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Metronoom",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "A Mili",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Chris, The BigStepper",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "FPS Coert",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Jeffrey, The Silent Gambler",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Coert, KasteLuck",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "AZN Cless, The Wild Card",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Cless, The Teacher",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Jisca, The Maestro",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Kan het?!",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Dubbel of Niks",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Saaie Les",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Kattenknuffel",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Over Alle Daken (attack)",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "LOCK": {
+   "family": "Combat",
+   "does": "… can't attack / attempt a Quest / play Snelle / gain MP.",
+   "count": 8,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Those Eyelashes Tho...",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Tikker",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Dooie Boel",
+     "system": "Core",
+     "variant": "MP gain"
+    },
+    {
+     "name": "Welloe Plekka",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Jeffrey's Plates",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Grip-schoenen",
+     "system": "Core",
+     "variant": "attack"
+    },
+    {
+     "name": "Martin, Señor West",
+     "system": "Core",
+     "variant": "attack"
+    },
+    {
+     "name": "Saaie Les",
+     "system": "Bench",
+     "variant": "attack"
+    }
+   ]
+  },
+  "POWER_DOWN": {
+   "family": "Combat",
+   "does": "… gets −X Power.",
+   "count": 12,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Skiffa",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Bank Chilling",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Arcade",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Dierenasiel",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Rugby Training",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Gandoe's Cloude",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "De Cockpit",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Het Podium",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "De Daken",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Circuit Zandvoort",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Smoke Grenade",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Señor West's Sombrero",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "MULTI_ATTACK": {
+   "family": "Combat",
+   "does": "Its attack hits both opponent Mosjes.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "flag on the attack, not an effect",
+   "cards": [
+    {
+     "name": "Dikke Taks",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "MP_DRAIN": {
+   "family": "MP",
+   "does": "An opponent Mosje loses X MP and one of yours gains X MP.",
+   "count": 2,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Affoe",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Jantje Jantje... Jantje?",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "PLACE_DESTROY": {
+   "family": "Protection",
+   "does": "Destroy the Place.",
+   "count": 4,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Slecht Gezet",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Bong Hit Demolition",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Shhh, popo komt!",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Huisbaas",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "REVIVE": {
+   "family": "Cards",
+   "does": "Summon a Mosje from a Welloe pile.",
+   "count": 2,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Mosje Reborn",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Call of the Welloes",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "STEAL": {
+   "family": "Cards",
+   "does": "Take control of an opponent's card.",
+   "count": 2,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Mosje Reborn",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "De Belt",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "MP_SWAP": {
+   "family": "MP",
+   "does": "Swap the MP of two Mosjes.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "own handler (keep)",
+   "cards": [
+    {
+     "name": "Leipe Swap",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "WILDCARD": {
+   "family": "Cards",
+   "does": "This card counts as any card a requirement asks for.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "own handler (keep)",
+   "cards": [
+    {
+     "name": "Dingetje toch?!",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "KO": {
+   "family": "Combat",
+   "does": "Send 1 target opponent Mosje with X MP or less to the Welloe pile.",
+   "count": 2,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Harde Didde",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Klaar Met Jou",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "REDIRECT": {
+   "family": "Protection",
+   "does": "Another target / Mosje takes it instead.",
+   "count": 2,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Counter Strikka",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Bodyguard",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "UNTARGETABLE": {
+   "family": "Protection",
+   "does": "Your opponent's cards can't target this Mosje.",
+   "count": 4,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "The Protector",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Blensen!",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Zonnebril",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Toploader",
+     "system": "Core",
+     "variant": "MP loss only"
+    }
+   ]
+  },
+  "COPY": {
+   "family": "Tempo",
+   "does": "A Piecie effect happens a second time / for you too.",
+   "count": 2,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Dubbele Temminks",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Gevalletje Klakkeloos",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "QUEST_SWING": {
+   "family": "Dice",
+   "does": "Quest wins give X more, losses cost X more.",
+   "count": 2,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Obby #1",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Obby #2",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "MP_CAP": {
+   "family": "MP",
+   "does": "A Mosje can't lose more than X MP at once.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "MP_SHIELD (cap mode)",
+   "cards": [
+    {
+     "name": "Bed Chillings",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "COST_UP": {
+   "family": "Energy",
+   "does": "… pays X Energy more.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "COST_DOWN (negative amount)",
+   "cards": [
+    {
+     "name": "Delluft",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "QUEST_DICE_SET": {
+   "family": "Dice",
+   "does": "On these Quests every Mosje rolls X dice.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "DIE_PLUS (set mode)",
+   "cards": [
+    {
+     "name": "Eendjes Voeren",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "STAKE_BOOST": {
+   "family": "Energy",
+   "does": "Staked Energy counts as 1 more.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "own handler (Jeffrey only)",
+   "cards": [
+    {
+     "name": "Pokerfiches",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "ATTACH_LIMIT": {
+   "family": "Tempo",
+   "does": "This Mosje can hold X attachments.",
+   "count": 2,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Jeffrey, The Strongman",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Jeffrey, The Strongman",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "HAND_SWAP": {
+   "family": "Cards",
+   "does": "Put a card from the opponent's hand on the bottom of their deck; they draw 1.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "DISCARD_OPP (destination: deck bottom) + DRAW",
+   "cards": [
+    {
+     "name": "FPS West",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "LEVEL_DOWN": {
+   "family": "Combat",
+   "does": "A Mosje drops one level.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "own handler (keep)",
+   "cards": [
+    {
+     "name": "Gandoe, The Destroyer",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "ATTACK": {
+   "family": "Bench",
+   "does": "Attack for X damage (cost in Energy pips).",
+   "count": 15,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Jeffrey, The Strongman",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Michelle, Iron Tuk",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Alyssa, The Bulldozer",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Gandoe, The Cloude Wizard",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Youri, The Speedrunner",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Coert, The Hawaiian Tech Savant",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Ronald, Dr. Phill-osoof",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Binti, The Sharp Tongue",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Dubbel of Niks",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Moshpit",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Volle Stang",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Saaie Les",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Vol Gas",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Kattenknuffel",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Over Alle Daken (attack)",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "DAMAGE_REDUCE": {
+   "family": "Bench",
+   "does": "It takes X less damage from attacks.",
+   "count": 4,
+   "status": "Shared",
+   "coreTwin": "MP_SHIELD",
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Michelle, Iron Tuk",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Coert's Bong",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Bowie & Stormey",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "The Protector",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "DAMAGE_BONUS_IF": {
+   "family": "Bench",
+   "does": "This attack does +X if a condition is true.",
+   "count": 4,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Alyssa, The Bulldozer",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Youri, The Speedrunner",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Volle Stang",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Kattenknuffel",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "SELF_DAMAGE": {
+   "family": "Bench",
+   "does": "Put X damage on your own Mosje(s) (a price).",
+   "count": 6,
+   "status": "Shared",
+   "coreTwin": "MP_COST",
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Alyssa, The Bulldozer",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Te Hard Gaan",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Rebouleh",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Kan het?!",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Blikje Monsteros (Bench draft)",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Moshpit",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "DAMAGE_PER_ROLL": {
+   "family": "Bench",
+   "does": "Roll N dice: X damage for each 4+.",
+   "count": 2,
+   "status": "Shared",
+   "coreTwin": "GAMBLE",
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Gandoe, The Cloude Wizard",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Sparren",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "ENERGY_ATTACH": {
+   "family": "Bench",
+   "does": "Attach extra Energy (from hand / discard / deck).",
+   "count": 6,
+   "status": "Shared",
+   "coreTwin": "ENERGY_GAIN",
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Coert, The Hawaiian Tech Savant",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Rebouleh",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Ronnie's Kitchen (Bench draft)",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Blikje Monsteros (Bench draft)",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Tesla Laadkabel (Bench draft)",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Mise en Place",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "RETREAT_LOCK": {
+   "family": "Bench",
+   "does": "The Defending Mosje can't retreat.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": "LOCK",
+   "foldInto": "LOCK (what: retreat)",
+   "cards": [
+    {
+     "name": "Ronald, Dr. Phill-osoof",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "BENCH_DAMAGE": {
+   "family": "Bench",
+   "does": "Put X damage on one of your opponent's Benched Mosjes.",
+   "count": 3,
+   "status": "Shared",
+   "coreTwin": "MP_LOSS",
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Binti, The Sharp Tongue",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Kleine Taks",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Headshot (attack)",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "BASIC_ENERGY": {
+   "family": "Bench",
+   "does": "Basic Energy of one type (no text).",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "no effect (3 cards, one row)",
+   "cards": [
+    {
+     "name": "Physical / Digital / Creative Energy",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "HEAL": {
+   "family": "Bench",
+   "does": "Remove X damage from a Mosje.",
+   "count": 7,
+   "status": "Shared",
+   "coreTwin": "MP_GAIN",
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Kannetje Melk",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Ronald Kip",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Dikke Jonko",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Varkenspootjes",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Kan het?!",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Bank Chilling",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Kattenknuffel",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "ATTACK_BOOST": {
+   "family": "Bench",
+   "does": "Attacks do +X.",
+   "count": 3,
+   "status": "Shared",
+   "coreTwin": "POWER_UP",
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Ronald's Fles Fireman",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Te Hard Gaan",
+     "system": "Bench",
+     "variant": null
+    },
+    {
+     "name": "Gym",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "RETREAT_FREE": {
+   "family": "Bench",
+   "does": "Retreat for free.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": "COST_DOWN",
+   "foldInto": "COST_DOWN (what: retreat)",
+   "cards": [
+    {
+     "name": "Arcade",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "ENERGY_DISCARD_OPP": {
+   "family": "Bench",
+   "does": "Discard X Energy from the opponent's Active.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "ENERGY_DISCARD_SELF (target: opponent)",
+   "cards": [
+    {
+     "name": "Dubbel of Niks",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "ENERGY_DISCARD_SELF": {
+   "family": "Bench",
+   "does": "Discard X Energy from this Mosje (a price).",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "ENERGY_DISCARD_OPP (target: self)",
+   "cards": [
+    {
+     "name": "Vol Gas",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "BENCH_SEARCH": {
+   "family": "Bench",
+   "does": "Put X Mosjes from your deck onto your Bench.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": "TUTOR",
+   "foldInto": "TUTOR (to: Bench)",
+   "cards": [
+    {
+     "name": "Feestje!",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "PREVENT_DAMAGE": {
+   "family": "Bench",
+   "does": "Prevent all damage from attacks to it.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": "MP_SHIELD",
+   "foldInto": "DAMAGE_REDUCE (amount: all)",
+   "cards": [
+    {
+     "name": "Over Alle Daken (attack)",
+     "system": "Bench",
+     "variant": null
+    }
+   ]
+  },
+  "NEEDS_MP": {
+   "family": "Personal Quest",
+   "does": "Needs: an MP check / MP change on this Mosje.",
+   "count": 3,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Charge!",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Knocked Down, Not Out",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Butter Landing",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "PAY_MP": {
+   "family": "Personal Quest",
+   "does": "Pay: this Mosje loses MP.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "MP_COST (same handler)",
+   "cards": [
+    {
+     "name": "Charge!",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "ROLL_THRESHOLD": {
+   "family": "Personal Quest",
+   "does": "Roll: N× X+ on dice per trait star.",
+   "count": 22,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Charge!",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Sterke Jongen",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Knocked Down, Not Out",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Michelinster",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Aloha Tech Support",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "World Record Run",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "High Roller",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Lucky Crescendo",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Binti Brandt",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Fissa Tot De Ochtend",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "All In",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Over Alle Daken",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Lucky Streak",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Obby Shotjes Gauntlet",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Full Combo",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Clutch Round",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Butter Landing",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Grand Prix",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Ongevraagd Advies",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Staande Ovatie",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Cat Sanctuary",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Final Exam",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "NEEDS_PLACE_IN_PLAY": {
+   "family": "Personal Quest",
+   "does": "Needs: a named Place in play.",
+   "count": 5,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Sterke Jongen",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Lucky Crescendo",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Kampioen Van De Box",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Obby Shotjes Gauntlet",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Staande Ovatie",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "PAY_DISCARD": {
+   "family": "Personal Quest",
+   "does": "Pay: discard cards (hand or ready).",
+   "count": 10,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Sterke Jongen",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Knocked Down, Not Out",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Michelinster",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "World Record Run",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Binti Brandt",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "All In",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Obby Shotjes Gauntlet",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Staande Ovatie",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Cat Sanctuary",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Final Exam",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "NEEDS_CARD_READY": {
+   "family": "Personal Quest",
+   "does": "Needs: a (kind of) Piecie ready.",
+   "count": 10,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Michelinster",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Aloha Tech Support",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Vibe Coded",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Headshot",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Kampioen Van De Box",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Fissa Tot De Ochtend",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Over Alle Daken",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Grand Prix",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Cat Sanctuary",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Final Exam",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "NEEDS_FIELD_COUNT": {
+   "family": "Personal Quest",
+   "does": "Needs: a Mosje-count check on the field.",
+   "count": 2,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Michelinster",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Clutch Round",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "NEEDS_HAND_SIZE": {
+   "family": "Personal Quest",
+   "does": "Needs: a hand-size check (yours or the opponent's).",
+   "count": 4,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Aloha Tech Support",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Binti Brandt",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "All In",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Ongevraagd Advies",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "PAY_ENERGY": {
+   "family": "Personal Quest",
+   "does": "Pay: Energy.",
+   "count": 7,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Aloha Tech Support",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Beginner's Luck",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "High Roller",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Lucky Streak",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Clutch Round",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Butter Landing",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Grand Prix",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "ROLL_MATCH": {
+   "family": "Personal Quest",
+   "does": "Roll: any 2 the same.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "own roll check (keep)",
+   "cards": [
+    {
+     "name": "Vibe Coded",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "ROLL_SIXES": {
+   "family": "Personal Quest",
+   "does": "Roll: N× a 6.",
+   "count": 2,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Headshot",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Beginner's Luck",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "ROLL_EXTRA_DICE": {
+   "family": "Personal Quest",
+   "does": "Roll: extra dice (per Energy / per 6).",
+   "count": 2,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "High Roller",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Lucky Streak",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "ROLL_NONE": {
+   "family": "Personal Quest",
+   "does": "Roll: none, it can't fail.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "no roll (keep)",
+   "cards": [
+    {
+     "name": "Kampioen Van De Box",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "ROLL_TWO_TRAITS": {
+   "family": "Personal Quest",
+   "does": "Roll: dice from two traits.",
+   "count": 2,
+   "status": "Shared",
+   "coreTwin": null,
+   "foldInto": null,
+   "cards": [
+    {
+     "name": "Over Alle Daken",
+     "system": "Core",
+     "variant": null
+    },
+    {
+     "name": "Grand Prix",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  },
+  "NEEDS_PIECIES_ACTIVATED": {
+   "family": "Personal Quest",
+   "does": "Needs: N Piecies activated this turn.",
+   "count": 1,
+   "status": "Single",
+   "coreTwin": null,
+   "foldInto": "the Combo counter (Piecies activated this turn)",
+   "cards": [
+    {
+     "name": "Full Combo",
+     "system": "Core",
+     "variant": null
+    }
+   ]
+  }
+ },
+ "cards": [
+  {
+   "name": "Kannetje Melk",
+   "kind": "piecie · food",
+   "system": "Core",
+   "set": "starter",
+   "text": "One of your Mosjes gains 25 MP.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "INSTANT"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Late Night Döner",
+   "kind": "piecie · food",
+   "system": "Core",
+   "set": "starter",
+   "text": "One of your Mosjes gets +10 Power until the end of your next turn.",
+   "effects": [
+    {
+     "id": "POWER_UP",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "UNTIL_NEXT_END"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Dancepad",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "starter",
+   "text": "One of your Mosjes gains 10 MP. A Chris also gets +1 die on one Quest this turn.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Rugbybal",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Attach:** +10 Power. An Alyssa also gains 10 MP each time she attacks.",
+   "effects": [
+    {
+     "id": "POWER_UP",
+     "variant": null
+    },
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Koksmes",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Attach:** +10 Power. A Ronald gets +20 instead.",
+   "effects": [
+    {
+     "id": "POWER_UP",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Snoeiertje",
+   "kind": "piecie · attack",
+   "system": "Core",
+   "set": "starter",
+   "text": "One of your Mosjes gets +10 Power this turn. **Combo:** +20 instead.",
+   "effects": [
+    {
+     "id": "POWER_UP",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [
+    "COMBO"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "Super Saiyan Mos",
+   "kind": "piecie · attack",
+   "system": "Core",
+   "set": "starter",
+   "text": "One of your Mosjes gets +30 Power this turn.",
+   "effects": [
+    {
+     "id": "POWER_UP",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "In De Groove",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "starter",
+   "text": "This turn, each time you activate another Piecie: draw 1 (max 2). A Chris also gains 10 MP each time.",
+   "effects": [
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [
+    "on activate Piecie"
+   ],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Ronald Kip",
+   "kind": "piecie · food",
+   "system": "Core",
+   "set": "starter",
+   "text": "One of your Mosjes gains 40 MP. With a Ronald on your field: draw 1.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Protein Shake",
+   "kind": "piecie · food",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Needs:** a Physical Mosje. One of your Mosjes gains 30 MP.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "needs PHYSICAL"
+   ]
+  },
+  {
+   "name": "Dumbbells",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Attach:** +1 die on Quests that roll Str.",
+   "effects": [
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Te Hard Gaan",
+   "kind": "piecie · attack",
+   "system": "Core",
+   "set": "starter",
+   "text": "One of your Mosjes loses 10 MP; it gets +20 Power this turn.",
+   "effects": [
+    {
+     "id": "MP_COST",
+     "variant": null
+    },
+    {
+     "id": "POWER_UP",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Ronald's Fles Fireman",
+   "kind": "piecie · substance",
+   "system": "Core",
+   "set": "starter",
+   "text": "One of your Mosjes loses 20 MP; it gets +20 Power this turn. A Ronald loses nothing.",
+   "effects": [
+    {
+     "id": "MP_COST",
+     "variant": null
+    },
+    {
+     "id": "POWER_UP",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Gekke Dobbel",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "starter",
+   "text": "+1 die on one Quest this turn. A Jeffrey gets +2 dice instead.",
+   "effects": [
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Schetsboek",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Needs:** a Creative Mosje. Look at the top 2 cards of your deck. Take 1 and put the other on the bottom.",
+   "effects": [
+    {
+     "id": "SCRY",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "needs CREATIVE"
+   ]
+  },
+  {
+   "name": "Hawaii Pizza",
+   "kind": "piecie · food",
+   "system": "Core",
+   "set": "starter",
+   "text": "One of your Mosjes gains 30 MP. With a Coert on your field: draw 1.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Kleine Taks",
+   "kind": "piecie · attack",
+   "system": "Core",
+   "set": "starter",
+   "text": "Target 1 opponent Mosje. It loses 10 MP at the end of this turn and at the end of your next turn.",
+   "effects": [
+    {
+     "id": "DOT",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "DOT: 2 ticks",
+    "target"
+   ]
+  },
+  {
+   "name": "Bowie & Stormey",
+   "kind": "piecie · pet",
+   "system": "Core",
+   "set": "starter",
+   "text": "One of your Mosjes loses 10 less MP each time it loses MP, until the end of your next turn. A Gandoe, Michelle or Tuk loses 20 less instead.",
+   "effects": [
+    {
+     "id": "MP_SHIELD",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "UNTIL_NEXT_END"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Afblijven!",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "starter",
+   "text": "One of your Mosjes loses 20 less MP each time it loses MP, during your opponent's next turn.",
+   "effects": [
+    {
+     "id": "MP_SHIELD",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "OPP_TURN"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Chris's Handdoek",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "starter",
+   "text": "When one of your Mosjes rolls for a Quest: reroll 1 die. A Chris also gains 10 MP.",
+   "effects": [
+    {
+     "id": "REROLL",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Aansteker",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "starter",
+   "text": "When an opponent's Mosje attacks: the attacker loses 15 MP.",
+   "effects": [
+    {
+     "id": "THORNS",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "on opponent attack"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "Jensen!",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "starter",
+   "text": "When an opponent's Piecie or Snelle targets one of your Mosjes: cancel it.",
+   "effects": [
+    {
+     "id": "CANCEL",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "on opponent card"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "Keyboard",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Needs:** a Digital Mosje. One of your Mosjes gains 10 MP. Draw 1.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "needs DIGITAL"
+   ]
+  },
+  {
+   "name": "Mouse",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Needs:** a Digital Mosje. Search your deck for a gear Piecie and put it in your hand.",
+   "effects": [
+    {
+     "id": "TUTOR",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "needs DIGITAL"
+   ]
+  },
+  {
+   "name": "Controller",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Needs:** a Digital Mosje. One of your Mosjes gains 10 MP and gets +1 die on one Quest this turn.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "needs DIGITAL"
+   ]
+  },
+  {
+   "name": "Headset",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Needs:** a Digital Mosje. Look at the top 2 cards of your opponent's deck. With an FPS Mosje on your field: it gets +10 Power this turn.",
+   "effects": [
+    {
+     "id": "PEEK_DECK",
+     "variant": null
+    },
+    {
+     "id": "POWER_UP",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "MagicPrompt",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "starter",
+   "text": "Search your deck for a gear Piecie and put it in your hand. With a Gandoe on your field: it gains 10 MP.",
+   "effects": [
+    {
+     "id": "TUTOR",
+     "variant": null
+    },
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Hawaiishirt",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Attach:** your first Piecie each turn costs 1 Energy less.",
+   "effects": [
+    {
+     "id": "COST_DOWN",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Blikje Monsteros",
+   "kind": "piecie · substance",
+   "system": "Core",
+   "set": "starter",
+   "text": "One of your Mosjes loses 15 MP; gain 2 Energy this turn. A Youri also draws 1.",
+   "effects": [
+    {
+     "id": "MP_COST",
+     "variant": null
+    },
+    {
+     "id": "ENERGY_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Zie je die Dingetjes",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "starter",
+   "text": "Look at the top 3 cards of your deck. Take 1 and put the rest back in any order.",
+   "effects": [
+    {
+     "id": "SCRY",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Rebouleh",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "starter",
+   "text": "One of your Mosjes can use its once-per-turn ability one more time this turn.",
+   "effects": [
+    {
+     "id": "EXTRA_USE",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Ctrl+S",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "starter",
+   "text": "One of your Mosjes can't drop a level until the end of your next turn.",
+   "effects": [
+    {
+     "id": "SAVE",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "UNTIL_NEXT_END"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Sleutelpuntje",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "starter",
+   "text": "When one of your Mosjes starts a Quest: +1 die on that Quest.",
+   "effects": [
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "on Quest start"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "Je Weet Niet",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "starter",
+   "text": "When your opponent rolls for a Quest: they reroll all those dice.",
+   "effects": [
+    {
+     "id": "REROLL_OPP",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "on opponent roll"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "Ff Haaltje Nemen",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "starter",
+   "text": "Draw 1.",
+   "effects": [
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Dikke Plaat",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "starter",
+   "text": "+1 die on one Quest this turn. With DJ 80/20 or Alyssa, Fissa Fissa! on your field: you can also reroll 1 die of that Quest.",
+   "effects": [
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    },
+    {
+     "id": "REROLL",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Varkenspootjes",
+   "kind": "piecie · food",
+   "system": "Core",
+   "set": "starter",
+   "text": "Target 1 Mosje. A Binti gains 40 MP. Any other Mosje loses 15 MP.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "MP_LOSS",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "target"
+   ]
+  },
+  {
+   "name": "Kladje",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "starter",
+   "text": "Draw 1. **Discarded:** draw 2.",
+   "effects": [
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "DISCARDED"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "Bagga of Greed",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "starter",
+   "text": "Draw 2, then discard 1.",
+   "effects": [
+    {
+     "id": "LOOT",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Zwoele Ming Power",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "starter",
+   "text": "Your next Quest this turn (not a Personal Quest) needs 1 success less. A Ming also gains 10 MP.",
+   "effects": [
+    {
+     "id": "QUEST_EASE",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "TemPiecie",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "starter",
+   "text": "Take 1 card from your discard pile into your hand. You can't place or play it this turn.",
+   "effects": [
+    {
+     "id": "RECYCLE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Spiegelen",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "starter",
+   "text": "Target 1 opponent Mosje. One of your Mosjes copies its Power this turn.",
+   "effects": [
+    {
+     "id": "SET_POWER",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [],
+   "conditions": [
+    "target"
+   ]
+  },
+  {
+   "name": "Lucky Cóin",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Needs:** a Creative Mosje. When a player rolls for a Quest: reroll any of those dice.",
+   "effects": [
+    {
+     "id": "REROLL",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "on any Quest roll"
+   ],
+   "conditions": [
+    "needs CREATIVE"
+   ]
+  },
+  {
+   "name": "Oh nee toch niet",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "starter",
+   "text": "When your opponent starts a Quest: they roll 1 die less.",
+   "effects": [
+    {
+     "id": "DIE_MINUS",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "on opponent Quest"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "Stookerino",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "starter",
+   "text": "Your opponent discards 1 card of their choice. With a Binti on your field: look at their hand first.",
+   "effects": [
+    {
+     "id": "DISCARD_OPP",
+     "variant": "their choice"
+    },
+    {
+     "id": "PEEK_HAND",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Gym",
+   "kind": "place",
+   "system": "Core",
+   "set": "starter",
+   "text": "Physical Mosjes get +10 Power. Quests that roll Str get +1 die.",
+   "effects": [
+    {
+     "id": "POWER_UP",
+     "variant": null
+    },
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "PLACE"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Ronnie's Kitchen",
+   "kind": "place",
+   "system": "Core",
+   "set": "starter",
+   "text": "Food Piecies give 10 MP more. With a Ronald on your field: draw 1 the first time you activate a food Piecie each turn.",
+   "effects": [
+    {
+     "id": "MP_GAIN_BOOST",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "PLACE"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Coert's Caravan",
+   "kind": "place",
+   "system": "Core",
+   "set": "starter",
+   "text": "Once per turn, a player with a Coert on their field can activate 1 Piecie for 2 Energy less.",
+   "effects": [
+    {
+     "id": "COST_DOWN",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "PLACE"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Woonkamer (Discord)",
+   "kind": "place",
+   "system": "Core",
+   "set": "starter",
+   "text": "A player with 2 Digital Mosjes on their field gets +1 die on Quests that roll Tech.",
+   "effects": [
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "PLACE"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Youri's Woonkamer",
+   "kind": "place",
+   "system": "Core",
+   "set": "starter",
+   "text": "Once per turn, when a player with a Youri activates a Piecie on the turn they placed it: that player draws 1.",
+   "effects": [
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "PLACE"
+   ],
+   "triggers": [
+    "on activate Piecie"
+   ],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Nieuwe Gimma",
+   "kind": "place",
+   "system": "Core",
+   "set": "starter",
+   "text": "The first time each turn a Mosje rolls for a Quest: +1 die.",
+   "effects": [
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "PLACE"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Punto Banco",
+   "kind": "place",
+   "system": "Core",
+   "set": "starter",
+   "text": "Once per turn, before a Quest roll, a player can pay 1 Energy; they call Punto or Banco and roll 2 dice. If their call is higher: +2 dice on that Quest. On a tie: they take the Energy back.",
+   "effects": [
+    {
+     "id": "GAMBLE",
+     "variant": null
+    },
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "PLACE"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Boosterpackkie",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "starter",
+   "text": "Draw 1. With a Coert on your field: roll 1 die. On a 5 or 6, draw 1 more.",
+   "effects": [
+    {
+     "id": "DRAW",
+     "variant": null
+    },
+    {
+     "id": "GAMBLE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Those Eyelashes Tho...",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Needs:** a Martin or a West. Your opponent discards 1 card of their choice and can't play Snelle this turn.",
+   "effects": [
+    {
+     "id": "DISCARD_OPP",
+     "variant": null
+    },
+    {
+     "id": "LOCK",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [],
+   "conditions": [
+    "needs friend"
+   ]
+  },
+  {
+   "name": "Dubbele Dosis",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "starter",
+   "text": "+2 dice on one Quest this turn.",
+   "effects": [
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Jantje Jantje...",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "starter",
+   "text": "Name a card, then look at your opponent's hand. If it's there: they discard it. If not: one of your Mosjes loses 10 MP.",
+   "effects": [
+    {
+     "id": "PEEK_HAND",
+     "variant": null
+    },
+    {
+     "id": "DISCARD_OPP",
+     "variant": null
+    },
+    {
+     "id": "MP_COST",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Larry / Zegeltje",
+   "kind": "piecie · substance",
+   "system": "Core",
+   "set": "starter",
+   "text": "Roll 1 die for one of your Mosjes. 1–2: it loses 25 MP. 3–4: it gains 20 MP. 5–6: it gains 40 MP and you draw 2.",
+   "effects": [
+    {
+     "id": "GAMBLE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "De Box",
+   "kind": "place",
+   "system": "Core",
+   "set": "starter",
+   "text": "A Gandoe, Michelle or Tuk gets +10 Power and +1 die on Quests that roll Str.",
+   "effects": [
+    {
+     "id": "POWER_UP",
+     "variant": null
+    },
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "PLACE"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Skiffa",
+   "kind": "place",
+   "system": "Core",
+   "set": "starter",
+   "text": "When a Creative Mosje rolls for a Quest: it can reroll 1 die. Digital Mosjes get −10 Power.",
+   "effects": [
+    {
+     "id": "REROLL",
+     "variant": null
+    },
+    {
+     "id": "POWER_DOWN",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "PLACE"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Chef's Special",
+   "kind": "piecie · food",
+   "system": "Core",
+   "set": "booster",
+   "text": "One of your Mosjes gains 15 MP. With Ronald, The Master Chef on your field: look at your opponent's hand; it gains 15 MP per Piecie there instead (max 45).",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "PEEK_HAND",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Warm Kannetje Melk",
+   "kind": "piecie · food",
+   "system": "Core",
+   "set": "booster",
+   "text": "One of your Mosjes loses 10 MP; draw 2.",
+   "effects": [
+    {
+     "id": "MP_COST",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Harken maar",
+   "kind": "piecie · attack",
+   "system": "Core",
+   "set": "booster",
+   "text": "One of your Mosjes gets +10 Power this turn. If its attack makes a Mosje lose MP this turn, it gains 20 MP.",
+   "effects": [
+    {
+     "id": "POWER_UP",
+     "variant": null
+    },
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Dikke Taks",
+   "kind": "piecie · attack",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a Mosje at Level 2 or higher. One of your Mosjes gets +10 Power this turn, and its attack hits both opponent Mosjes.",
+   "effects": [
+    {
+     "id": "POWER_UP",
+     "variant": null
+    },
+    {
+     "id": "MULTI_ATTACK",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Affoe",
+   "kind": "piecie · substance",
+   "system": "Core",
+   "set": "booster",
+   "text": "Target 1 opponent Mosje. It loses 15 MP and one of your Mosjes gains 10 MP.",
+   "effects": [
+    {
+     "id": "MP_DRAIN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "target"
+   ]
+  },
+  {
+   "name": "Pot of Weed",
+   "kind": "piecie · substance",
+   "system": "Core",
+   "set": "booster",
+   "text": "Draw 2.",
+   "effects": [
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Slecht Gezet",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "booster",
+   "text": "Destroy the Place. If it's yours, take it back into your hand instead.",
+   "effects": [
+    {
+     "id": "PLACE_DESTROY",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Bong Hit Demolition",
+   "kind": "piecie · substance",
+   "system": "Core",
+   "set": "booster",
+   "text": "Destroy the Place. Draw 2.",
+   "effects": [
+    {
+     "id": "PLACE_DESTROY",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "TweedeKANs",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "booster",
+   "text": "Reroll any 1 die this turn.",
+   "effects": [
+    {
+     "id": "REROLL",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Dubbele Ding",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "booster",
+   "text": "Activate up to 2 Piecies from your hand as if they were ready.",
+   "effects": [
+    {
+     "id": "EXTRA_USE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Mosje Reborn",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "chase",
+   "text": "Summon a Mosje from any player's Welloe pile onto your field at Level 1 with 50 MP.",
+   "effects": [
+    {
+     "id": "REVIVE",
+     "variant": null
+    },
+    {
+     "id": "STEAL",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Laat me chillen!",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "booster",
+   "text": "The next time one of your Mosjes would lose MP, it loses 20 less, until the end of your next turn.",
+   "effects": [
+    {
+     "id": "MP_SHIELD",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ONCE",
+    "UNTIL_NEXT_END"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Leipe Swap",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "booster",
+   "text": "Swap the MP of one of your Mosjes and 1 target opponent Mosje. Nobody levels up or drops a level from the swap.",
+   "effects": [
+    {
+     "id": "MP_SWAP",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "target"
+   ]
+  },
+  {
+   "name": "Dingetje toch?!",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "booster",
+   "text": "Discard this card; it counts as any 1 card or Piecie type a requirement asks for. It never adds Quest dice.",
+   "effects": [
+    {
+     "id": "WILDCARD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Shhh, popo komt!",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** 3 or more Mosjes on the field. Destroy the Place.",
+   "effects": [
+    {
+     "id": "PLACE_DESTROY",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Huisbaas",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a substance Piecie on top of a discard pile. Destroy the Place. Then you can search your deck for a Place and activate it.",
+   "effects": [
+    {
+     "id": "PLACE_DESTROY",
+     "variant": null
+    },
+    {
+     "id": "TUTOR",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Track Highscore",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "booster",
+   "text": "One of your Mosjes gains 15 MP. Draw 1. With Martin, The Precision Driver on your field: draw 2 instead.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Call of the Welloes",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "booster",
+   "text": "Summon a Mosje from your Welloe pile at Level 1 and attach this card to it. When either leaves the field, the other does too.",
+   "effects": [
+    {
+     "id": "REVIVE",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Welloe Force",
+   "kind": "piecie · trick",
+   "system": "Core",
+   "set": "booster",
+   "text": "Discard 1 card; during your opponent's next turn, each time an opponent Mosje attacks one of yours, the attacker loses 15 MP.",
+   "effects": [
+    {
+     "id": "THORNS",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "OPP_TURN"
+   ],
+   "triggers": [],
+   "conditions": [
+    "discard as cost"
+   ]
+  },
+  {
+   "name": "Kan het?!",
+   "kind": "piecie · substance",
+   "system": "Core",
+   "set": "booster",
+   "text": "Roll 1 die for one of your Mosjes. 1–4: it loses 10 MP. 5–6: it gains 40 MP.",
+   "effects": [
+    {
+     "id": "GAMBLE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Grammetje Pieter",
+   "kind": "piecie · substance",
+   "system": "Core",
+   "set": "booster",
+   "text": "Roll 1 die for one of your Mosjes. 1–3: it loses 15 MP. 4–6: it gains 30 MP.",
+   "effects": [
+    {
+     "id": "GAMBLE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Dikke Jonko",
+   "kind": "piecie · substance",
+   "system": "Core",
+   "set": "booster",
+   "text": "One of your Mosjes gains 25 MP and one opponent Mosje gains 10 MP. Each player draws 1.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "both players"
+   ]
+  },
+  {
+   "name": "Stripje Bennies",
+   "kind": "piecie · substance",
+   "system": "Core",
+   "set": "booster",
+   "text": "One of your Mosjes loses 20 MP; draw 3.",
+   "effects": [
+    {
+     "id": "MP_COST",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Tikker",
+   "kind": "piecie · substance",
+   "system": "Core",
+   "set": "booster",
+   "text": "One of your Mosjes gains 40 MP. It can't attempt a Quest during your next turn.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "LOCK",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Straffoe",
+   "kind": "piecie · substance",
+   "system": "Core",
+   "set": "booster",
+   "text": "One of your Mosjes loses 5 MP; each opponent Mosje loses 10 MP.",
+   "effects": [
+    {
+     "id": "MP_COST",
+     "variant": null
+    },
+    {
+     "id": "MP_LOSS",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Touwtjespringen",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a Physical Mosje. Draw 1. One of your Mosjes gets +1 die on one Quest this turn.",
+   "effects": [
+    {
+     "id": "DRAW",
+     "variant": null
+    },
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "needs PHYSICAL"
+   ]
+  },
+  {
+   "name": "Harde Didde",
+   "kind": "piecie · attack",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a Mosje at Level 2 or higher. Send 1 target opponent Mosje with 40 MP or less to the Welloe pile.",
+   "effects": [
+    {
+     "id": "KO",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "target"
+   ]
+  },
+  {
+   "name": "Klaar Met Jou",
+   "kind": "piecie · attack",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a Mosje at Level 2 or higher. Send 1 target opponent Mosje with 30 MP or less to the Welloe pile. Draw 1.",
+   "effects": [
+    {
+     "id": "KO",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "target"
+   ]
+  },
+  {
+   "name": "Tony",
+   "kind": "piecie · pet",
+   "system": "Core",
+   "set": "booster",
+   "text": "One of your Mosjes loses 10 less MP each time it loses MP, until the end of your next turn. A Coert or Binti loses 20 less instead.",
+   "effects": [
+    {
+     "id": "MP_SHIELD",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "UNTIL_NEXT_END"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Gekke Vogels",
+   "kind": "piecie · pet",
+   "system": "Core",
+   "set": "booster",
+   "text": "One of your Mosjes loses 10 less MP each time it loses MP, until the end of your next turn. A Jisca loses 20 less instead.",
+   "effects": [
+    {
+     "id": "MP_SHIELD",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "UNTIL_NEXT_END"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "KatjeGang",
+   "kind": "piecie · pet",
+   "system": "Core",
+   "set": "booster",
+   "text": "One of your Mosjes loses 10 less MP each time it loses MP, until the end of your next turn. An Alyssa loses 20 less instead.",
+   "effects": [
+    {
+     "id": "MP_SHIELD",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "UNTIL_NEXT_END"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "ViannaPoes",
+   "kind": "piecie · pet",
+   "system": "Core",
+   "set": "booster",
+   "text": "One of your Mosjes loses 10 less MP each time it loses MP, until the end of your next turn. A Cless loses 20 less instead.",
+   "effects": [
+    {
+     "id": "MP_SHIELD",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "UNTIL_NEXT_END"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Ming's Hond",
+   "kind": "piecie · pet",
+   "system": "Core",
+   "set": "booster",
+   "text": "One of your Mosjes loses 10 less MP each time it loses MP, until the end of your next turn. A Ming loses 20 less instead.",
+   "effects": [
+    {
+     "id": "MP_SHIELD",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "UNTIL_NEXT_END"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Counter Strikka",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a Mosje with Tech ★★. When an opponent's Piecie or Snelle targets a Mosje: choose a new target for it.",
+   "effects": [
+    {
+     "id": "REDIRECT",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Jammertje Gepakt!",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a Mosje with Tech ★★. When your opponent activates a Piecie: cancel it and put it on the bottom of their deck.",
+   "effects": [
+    {
+     "id": "CANCEL",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Nog Niet Klaar",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "booster",
+   "text": "When one of your Mosjes would be sent to the Welloe pile: it stays on the field with at least 5 MP.",
+   "effects": [
+    {
+     "id": "SAVE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "The Protector",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "chase",
+   "text": "**Attach:** your opponent's cards and abilities can't target this Mosje, and it loses 10 less MP from each attack. At the start of your turn: pay 1 Energy or discard this card.",
+   "effects": [
+    {
+     "id": "UNTARGETABLE",
+     "variant": null
+    },
+    {
+     "id": "MP_SHIELD",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH",
+    "UPKEEP"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Bijna Welloe",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** one of your Mosjes has 10 MP or less. It gains 20 MP.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Jantje Jantje... Jantje?",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** Bank Chilling in play. 1 target opponent Mosje loses 15 MP and one of your Mosjes gains 15 MP.",
+   "effects": [
+    {
+     "id": "MP_DRAIN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "target"
+   ]
+  },
+  {
+   "name": "Dubbele Temminks",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "booster",
+   "text": "When you activate a Piecie: its effect happens a second time. Not on a ★★★★★ card.",
+   "effects": [
+    {
+     "id": "COPY",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Gevalletje Klakkeloos",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "booster",
+   "text": "When your opponent activates a Piecie: you get the same effect too. Not on a ★★★★★ card.",
+   "effects": [
+    {
+     "id": "COPY",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Frenssen!",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "booster",
+   "text": "When a Jensen! is played: cancel it. One Mosje of the player who played it loses 10 MP.",
+   "effects": [
+    {
+     "id": "CANCEL",
+     "variant": null
+    },
+    {
+     "id": "MP_LOSS",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Blensen!",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "booster",
+   "text": "Costs 0 Energy if a Jensen! or Frenssen! was played this turn. Until the end of this turn, your opponent's cards and abilities can't target your Mosjes.",
+   "effects": [
+    {
+     "id": "UNTARGETABLE",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Chillingsvoorbij!",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "booster",
+   "text": "Take the last Place you lost from your discard pile into your hand.",
+   "effects": [
+    {
+     "id": "RECYCLE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Obby #1",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "Quest wins give 10 MP more and Quest losses cost 10 MP more. With a Martin, West, Ronald or Gandoe on your field: one of your Mosjes gains 10 MP at the start of your turn.",
+   "effects": [
+    {
+     "id": "QUEST_SWING",
+     "variant": null
+    },
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "START_OF_TURN"
+   ],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Obby #2",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "Quest wins give 10 MP more and Quest losses cost 10 MP more. With a Chris or Gandoe on your field: one of your Mosjes gains 15 MP at the start of your turn.",
+   "effects": [
+    {
+     "id": "QUEST_SWING",
+     "variant": null
+    },
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "START_OF_TURN"
+   ],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Bank Chilling",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "At the start of each player's turn, their Mosjes with Soc ★★ gain 10 MP. All Mosjes get −10 Power.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "POWER_DOWN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Arcade",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "Quests that roll Tech get +1 die. Physical Mosjes get −10 Power.",
+   "effects": [
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    },
+    {
+     "id": "POWER_DOWN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Zo is Natuur",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "Mosjes with Res ★★ lose 10 less MP from each attack.",
+   "effects": [
+    {
+     "id": "MP_SHIELD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Dooie Boel",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "Piecies and Snelle can't make a Mosje gain MP.",
+   "effects": [
+    {
+     "id": "LOCK",
+     "variant": "MP gain"
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Welloe Plekka",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "Cards that send a Mosje to the Welloe pile cost 1 Energy less. Mosjes can't leave the Welloe pile.",
+   "effects": [
+    {
+     "id": "COST_DOWN",
+     "variant": null
+    },
+    {
+     "id": "LOCK",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Bed Chillings",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "A Mosje can't lose more than 30 MP at once.",
+   "effects": [
+    {
+     "id": "MP_CAP",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Delluft",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "The first time each player pays Energy on their turn, they pay 1 more. A player with a Coert or Binti on their field pays no fee.",
+   "effects": [
+    {
+     "id": "COST_UP",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Dierenasiel",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "Pet Piecies cost 0 Energy. A player with no pet in play: their Mosjes get −10 Power.",
+   "effects": [
+    {
+     "id": "COST_DOWN",
+     "variant": null
+    },
+    {
+     "id": "POWER_DOWN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Pre-order Market",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "When a player activates a gear Piecie: that player draws 1.",
+   "effects": [
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "on activate gear"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "Tesla",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a Coert on your field. A Coert or Binti gets +1 die on every Quest. If you have no Coert on your field, destroy Tesla.",
+   "effects": [
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Eendjes Voeren",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "On Quests that roll Res, every Mosje rolls 3 dice. A Michelle gains 10 MP at the start of her owner's turn.",
+   "effects": [
+    {
+     "id": "QUEST_DICE_SET",
+     "variant": null
+    },
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Rugby Training",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "Physical Mosjes that were attacked during the last turn get +10 Power. Digital Mosjes get −10 Power.",
+   "effects": [
+    {
+     "id": "POWER_UP",
+     "variant": null
+    },
+    {
+     "id": "POWER_DOWN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Ruilbeurs Jaarbeurs",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "Once per turn, a player can discard 1 card; they draw 1. A player with a Coert on their field draws 2 instead.",
+   "effects": [
+    {
+     "id": "LOOT",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Gandoe's Cloude",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "Gear Piecies cost 1 Energy less. Physical Mosjes get −10 Power.",
+   "effects": [
+    {
+     "id": "COST_DOWN",
+     "variant": null
+    },
+    {
+     "id": "POWER_DOWN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Silverstone (DDR arcade)",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "The 3rd Piecie a player activates in a turn costs 0 Energy. With a Chris on their field: that Chris also gains 10 MP.",
+   "effects": [
+    {
+     "id": "COST_DOWN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Perron",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "Mosjes with a Zonnebril attached lose 5 less MP from each attack. An Alyssa also gains 10 MP at the start of her owner's turn.",
+   "effects": [
+    {
+     "id": "MP_SHIELD",
+     "variant": null
+    },
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Homeschool",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "Once per turn, after a player activates a Piecie: they can discard 1 card; they draw 1. With a Cless on their field: that Cless also gains 10 MP.",
+   "effects": [
+    {
+     "id": "LOOT",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "De Cockpit",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "A player with 2 or more ready gear Piecies gets +1 die on Quest rolls. Physical Mosjes get −10 Power.",
+   "effects": [
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    },
+    {
+     "id": "POWER_DOWN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Het Podium",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "Quests that roll Soc get +1 die. Physical Mosjes get −10 Power.",
+   "effects": [
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    },
+    {
+     "id": "POWER_DOWN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "De Daken",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "When a Mosje rolls Str or Art for a Quest: it can reroll 1 die. Digital Mosjes get −10 Power.",
+   "effects": [
+    {
+     "id": "REROLL",
+     "variant": null
+    },
+    {
+     "id": "POWER_DOWN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Circuit Zandvoort",
+   "kind": "place",
+   "system": "Core",
+   "set": "booster",
+   "text": "When a Mosje with ★★★ in the rolled trait rolls for a Quest: +1 die. Physical Mosjes get −10 Power.",
+   "effects": [
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    },
+    {
+     "id": "POWER_DOWN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Zonnebril",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Attach:** your opponent's Snelle can't target this Mosje.",
+   "effects": [
+    {
+     "id": "UNTARGETABLE",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Knijpkat",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Attach:** when this Mosje fails a Quest, it gains 10 MP. A Michelle or Tuk gains 20 instead.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [
+    "ON_QUEST_FAIL"
+   ],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Omafiets",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Attach:** +1 die on one Quest each turn. If that roll shows a 1, discard this card. A Michelle ignores the first 1.",
+   "effects": [
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Thuiszorg",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "booster",
+   "text": "One of your Mosjes gains 15 MP. A Michelle or Tuk also draws 1.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Reserve-onderdelen",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a Digital Mosje. Take 1 gear Piecie from your discard pile into your hand.",
+   "effects": [
+    {
+     "id": "RECYCLE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "needs DIGITAL"
+   ]
+  },
+  {
+   "name": "Kabelbak",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a Digital Mosje. Draw 2, then discard 1.",
+   "effects": [
+    {
+     "id": "LOOT",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "needs DIGITAL"
+   ]
+  },
+  {
+   "name": "Bootstick",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a Digital Mosje. Shuffle your hand into your deck and draw that many. With a Coert on your field: draw 1 more.",
+   "effects": [
+    {
+     "id": "DRAW",
+     "variant": "mulligan"
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "needs DIGITAL",
+    "friend check"
+   ]
+  },
+  {
+   "name": "Med Kit",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a Digital Mosje. One of your Mosjes gains 20 MP. An FPS Mosje gains 30 instead.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "needs DIGITAL",
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Night Vision",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a Digital Mosje. Look at your opponent's hand. With FPS Coert on your field: one of your Mosjes gets +1 die on one Quest this turn.",
+   "effects": [
+    {
+     "id": "PEEK_HAND",
+     "variant": null
+    },
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "needs DIGITAL",
+    "friend check"
+   ]
+  },
+  {
+   "name": "Loot Backpack",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Attach:** when this Mosje wins a Quest, draw 1.",
+   "effects": [
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [
+    "ON_QUEST_WIN"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "Minimap",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a Digital Mosje. Look at the top 3 cards of your opponent's deck and put them back in any order.",
+   "effects": [
+    {
+     "id": "SCRY",
+     "variant": "opponent deck"
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "needs DIGITAL"
+   ]
+  },
+  {
+   "name": "Smoke Grenade",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "booster",
+   "text": "When an opponent's Mosje attacks: that attack gets −10 Power. If it attacks a West, cancel the attack instead.",
+   "effects": [
+    {
+     "id": "POWER_DOWN",
+     "variant": null
+    },
+    {
+     "id": "CANCEL",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Racestuur",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Attach:** +1 die on Quests that roll Tech. A Martin also gains 10 MP when he wins a Quest.",
+   "effects": [
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Day-One Game",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "Draw 1. With a Ming on your field: it gets +1 die on its next Quest this turn.",
+   "effects": [
+    {
+     "id": "DRAW",
+     "variant": null
+    },
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Pokerfiches",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Attach:** once per turn, when you stake Energy, it counts as 1 Energy more.",
+   "effects": [
+    {
+     "id": "STAKE_BOOST",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Roast-boekje",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Attach:** once per turn, when your opponent discards a card: 1 target opponent Mosje loses 10 MP. On a Binti: 15 MP instead.",
+   "effects": [
+    {
+     "id": "MP_LOSS",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": [
+    "target",
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Telefoon",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "Your opponent reveals 2 random cards from their hand. With a Binti on your field: they discard 1 of them, your choice.",
+   "effects": [
+    {
+     "id": "PEEK_HAND",
+     "variant": null
+    },
+    {
+     "id": "DISCARD_OPP",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Bladmuziek",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a Creative Mosje. Look at the top 3 cards of your deck and put them back in any order.",
+   "effects": [
+    {
+     "id": "SCRY",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "needs CREATIVE"
+   ]
+  },
+  {
+   "name": "Metronoom",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Attach:** once per turn, when you activate a Piecie: roll 1 die. On a 4, 5 or 6, this Mosje gains 10 MP. A Jisca's own ability also succeeds on a 3.",
+   "effects": [
+    {
+     "id": "GAMBLE",
+     "variant": null
+    },
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Kattenbrokjes",
+   "kind": "piecie · food",
+   "system": "Core",
+   "set": "booster",
+   "text": "One of your Mosjes gains 15 MP. With Bowie & Stormey in play: 25 MP instead.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Japans Woordenboek",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Attach:** at the end of your turn, if you have 3 or fewer cards in your hand, draw 1.",
+   "effects": [
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [
+    "END_OF_TURN"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "Kanji Flashcards",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "booster",
+   "text": "Draw 2, then put 1 card from your hand on top of your deck. With a Cless on your field: keep both.",
+   "effects": [
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Bento Box",
+   "kind": "piecie · food",
+   "system": "Core",
+   "set": "booster",
+   "text": "One of your Mosjes gains 20 MP. A Cless also draws 1.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Draaitafels",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Attach:** +1 die on Quests that roll Art. A DJ 80/20 also gains 10 MP each time he rerolls a die.",
+   "effects": [
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "DJ Koptelefoon",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Attach:** once per turn, look at the top card of your deck. You can put it on the bottom.",
+   "effects": [
+    {
+     "id": "SCRY",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Mixer",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Attach:** when this Mosje rolls a pair on a Quest, it gains 10 MP and you gain 1 Energy.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "ENERGY_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Toploader",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Attach:** your opponent's Piecies can't make this Mosje lose MP. A Coert also draws 1 when he wins a Quest.",
+   "effects": [
+    {
+     "id": "UNTARGETABLE",
+     "variant": "MP loss only"
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "ChestPress",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Attach:** once per turn, before a Quest roll, this Mosje can lose 10 MP; +1 die on that Quest. An AZN Cless loses nothing.",
+   "effects": [
+    {
+     "id": "MP_COST",
+     "variant": null
+    },
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Señor West's Sombrero",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Attach:** the first attack on this Mosje each turn gets −10 Power. On a Señor West: his ability costs 0 Energy.",
+   "effects": [
+    {
+     "id": "POWER_DOWN",
+     "variant": null
+    },
+    {
+     "id": "COST_DOWN",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "De Switch",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "One of your Mosjes gains 10 MP. A Chris or Youri also gets +1 die on one Quest this turn.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "DIE_PLUS",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Yoke & Pedals",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a Digital Mosje. One of your Mosjes gains 10 MP. With a Coert on your field: draw 1.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "needs DIGITAL",
+    "friend check"
+   ]
+  },
+  {
+   "name": "A Mili",
+   "kind": "piecie · substance",
+   "system": "Core",
+   "set": "booster",
+   "text": "Roll 1 die for one of your Mosjes. 1–2: it loses 10 MP. 3–4: it gains 20 MP. 5–6: it gains 20 MP and gets +10 Power this turn. A Gandoe never loses MP from it.",
+   "effects": [
+    {
+     "id": "GAMBLE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Bodyguard",
+   "kind": "snelle",
+   "system": "Core",
+   "set": "booster",
+   "text": "When an opponent's Mosje attacks one of yours: your other Mosje takes the attack instead.",
+   "effects": [
+    {
+     "id": "REDIRECT",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Boxing Gloves",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a Physical Mosje. One of your Mosjes gets +10 Power this turn. A Gandoe or Michelle gets +20 instead.",
+   "effects": [
+    {
+     "id": "POWER_UP",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [],
+   "conditions": [
+    "needs PHYSICAL",
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Jeffrey's Plates",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Attach:** +20 Power. This Mosje can't attack on the turn you attach this. A Jeffrey can.",
+   "effects": [
+    {
+     "id": "POWER_UP",
+     "variant": null
+    },
+    {
+     "id": "LOCK",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "De Belt",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a Physical Mosje. **Attach:** +20 Power. If this Mosje drops a level from an attack, the attacker's owner can move De Belt to one of their Physical Mosjes.",
+   "effects": [
+    {
+     "id": "POWER_UP",
+     "variant": null
+    },
+    {
+     "id": "STEAL",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Youri's Beta",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Attach:** the first time this Mosje fails a Quest, roll all the dice again. Then discard this card. On a Youri: once per turn, and keep this card.",
+   "effects": [
+    {
+     "id": "REROLL",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [
+    "ON_QUEST_FAIL"
+   ],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Grip-schoenen",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Attach:** Mosjes with less Power can't attack this Mosje. A West also gets +10 Power.",
+   "effects": [
+    {
+     "id": "LOCK",
+     "variant": "attack"
+    },
+    {
+     "id": "POWER_UP",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Tesla Laadkabel",
+   "kind": "piecie · gear",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** a Digital Mosje. One of your Mosjes loses 10 MP; gain 1 Energy this turn. With Tesla in play: gain 2 instead.",
+   "effects": [
+    {
+     "id": "MP_COST",
+     "variant": null
+    },
+    {
+     "id": "ENERGY_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [],
+   "conditions": [
+    "needs DIGITAL"
+   ]
+  },
+  {
+   "name": "Chris, The BigStepper",
+   "kind": "Mosje ability · Physical",
+   "system": "Core",
+   "set": "starter",
+   "text": "When you activate a Piecie: roll 1 die. On a 5 or 6, you can activate another ready Piecie for 0 Energy (max 2 per turn).",
+   "effects": [
+    {
+     "id": "EXTRA_USE",
+     "variant": null
+    },
+    {
+     "id": "GAMBLE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "on activate Piecie"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "Alyssa, The Bulldozer",
+   "kind": "Mosje ability · Physical",
+   "system": "Core",
+   "set": "starter",
+   "text": "When this Mosje loses 20 or more MP from attacks in one turn: it gains 25 MP and gets +10 Power until the end of your next turn.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "POWER_UP",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "UNTIL_NEXT_END"
+   ],
+   "triggers": [
+    "when attacked"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "Jeffrey, The Strongman",
+   "kind": "Mosje ability · Physical",
+   "system": "Core",
+   "set": "starter",
+   "text": "This Mosje can hold 3 attachments.",
+   "effects": [
+    {
+     "id": "ATTACH_LIMIT",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Michelle, Iron Tuk",
+   "kind": "Mosje ability · Physical",
+   "system": "Core",
+   "set": "starter",
+   "text": "This Mosje loses 10 less MP from each attack. From Level 2: 15 less.",
+   "effects": [
+    {
+     "id": "MP_SHIELD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "level upgrade"
+   ]
+  },
+  {
+   "name": "Ronald, The Master Chef",
+   "kind": "Mosje ability · Physical",
+   "system": "Core",
+   "set": "starter",
+   "text": "The first food Piecie you activate each turn gives 10 MP more.",
+   "effects": [
+    {
+     "id": "MP_GAIN_BOOST",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "once per turn"
+   ]
+  },
+  {
+   "name": "Coert, The Hawaiian Tech Savant",
+   "kind": "Mosje ability · Digital",
+   "system": "Core",
+   "set": "starter",
+   "text": "Up to twice per turn, at the start of your turn: pay 1 Energy; draw 1.",
+   "effects": [
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "START_OF_TURN"
+   ],
+   "conditions": [
+    "pay Energy"
+   ]
+  },
+  {
+   "name": "Gandoe, The Cloude Wizard",
+   "kind": "Mosje ability · Digital",
+   "system": "Core",
+   "set": "starter",
+   "text": "Once per turn: pay 1 Energy; look at the top 3 cards of your deck, take 1 and put the rest on the bottom.",
+   "effects": [
+    {
+     "id": "SCRY",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "pay Energy"
+   ]
+  },
+  {
+   "name": "Youri, The Speedrunner",
+   "kind": "Mosje ability · Digital",
+   "system": "Core",
+   "set": "starter",
+   "text": "Once per turn: pay 1 Energy; activate a Piecie on the turn you placed it. From Level 2: then draw 1.",
+   "effects": [
+    {
+     "id": "EXTRA_USE",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "pay Energy",
+    "level upgrade"
+   ]
+  },
+  {
+   "name": "FPS Coert",
+   "kind": "Mosje ability · Digital",
+   "system": "Core",
+   "set": "starter",
+   "text": "When this Mosje wins a Quest that rolls Str or Tech: roll 1 die. On a 5 or 6, it gains 30 MP and 1 target opponent Mosje loses 15 MP.",
+   "effects": [
+    {
+     "id": "GAMBLE",
+     "variant": null
+    },
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "MP_LOSS",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "ON_QUEST_WIN"
+   ],
+   "conditions": [
+    "target"
+   ]
+  },
+  {
+   "name": "FPS West",
+   "kind": "Mosje ability · Digital",
+   "system": "Core",
+   "set": "starter",
+   "text": "Once per turn: pay 1 Energy; look at your opponent's hand. Then you can have this Mosje lose 20 MP; put 1 card from that hand on the bottom of their deck. They draw 1.",
+   "effects": [
+    {
+     "id": "PEEK_HAND",
+     "variant": null
+    },
+    {
+     "id": "HAND_SWAP",
+     "variant": null
+    },
+    {
+     "id": "MP_COST",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "pay Energy"
+   ]
+  },
+  {
+   "name": "Ming, The Natural",
+   "kind": "Mosje ability · Creative",
+   "system": "Core",
+   "set": "starter",
+   "text": "Once per turn: pay 1 Energy; reveal the top card of your deck and draw it. If it's a Piecie, you can activate it for 0 Energy instead.",
+   "effects": [
+    {
+     "id": "DRAW",
+     "variant": null
+    },
+    {
+     "id": "EXTRA_USE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "pay Energy"
+   ]
+  },
+  {
+   "name": "Jeffrey, The Silent Gambler",
+   "kind": "Mosje ability · Creative",
+   "system": "Core",
+   "set": "starter",
+   "text": "Once per turn: stake 1 or 2 Energy and roll 1 die. 1–2: lose it. 3–4: take it back. 5–6: take it back, draw 1, and this Mosje gains 10 MP per Energy staked.",
+   "effects": [
+    {
+     "id": "GAMBLE",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    },
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "stake Energy"
+   ]
+  },
+  {
+   "name": "DJ 80/20, The Lucky Mixer",
+   "kind": "Mosje ability · Creative",
+   "system": "Core",
+   "set": "starter",
+   "text": "Once per turn: reroll any 1 die. From Level 2: reroll up to 2 dice instead.",
+   "effects": [
+    {
+     "id": "REROLL",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "level upgrade"
+   ]
+  },
+  {
+   "name": "Binti, The Sharp Tongue",
+   "kind": "Mosje ability · Creative",
+   "system": "Core",
+   "set": "starter",
+   "text": "Once per turn: pay 1 Energy and discard 1 Piecie; 1 target opponent Mosje loses 10 MP and your opponent discards 1 card of their choice. From Level 2: 20 MP instead, but not on two turns in a row.",
+   "effects": [
+    {
+     "id": "MP_LOSS",
+     "variant": null
+    },
+    {
+     "id": "DISCARD_OPP",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "pay Energy + discard",
+    "target",
+    "level upgrade"
+   ]
+  },
+  {
+   "name": "Ronald, Dr. Phill-osoof",
+   "kind": "Mosje ability · Creative",
+   "system": "Core",
+   "set": "starter",
+   "text": "Once per turn: pay 1 Energy; target 1 opponent Mosje. It rolls 1 die less on its next Quest.",
+   "effects": [
+    {
+     "id": "DIE_MINUS",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "pay Energy",
+    "target"
+   ]
+  },
+  {
+   "name": "Gandoe, The Destroyer",
+   "kind": "Mosje ability · Physical",
+   "system": "Core",
+   "set": "booster",
+   "text": "Once per game: pay 4 Energy; your opponent's lowest-level Mosje drops one level.",
+   "effects": [
+    {
+     "id": "LEVEL_DOWN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "pay Energy",
+    "once per game"
+   ]
+  },
+  {
+   "name": "Coert, KasteLuck",
+   "kind": "Mosje ability · Physical",
+   "system": "Core",
+   "set": "booster",
+   "text": "At the start of your turn: roll 1 die. On a 4, 5 or 6, draw 1 and this Mosje gains 5 MP.",
+   "effects": [
+    {
+     "id": "GAMBLE",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    },
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "START_OF_TURN"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "Martin, Señor West",
+   "kind": "Mosje ability · Physical",
+   "system": "Core",
+   "set": "booster",
+   "text": "Once per turn: pay 1 Energy; target 1 opponent Mosje. It can't attack until the end of your opponent's next turn.",
+   "effects": [
+    {
+     "id": "LOCK",
+     "variant": "attack"
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "pay Energy",
+    "target"
+   ]
+  },
+  {
+   "name": "Parkour West, The Flow Fighter",
+   "kind": "Mosje ability · Physical",
+   "system": "Core",
+   "set": "booster",
+   "text": "When this Mosje wins a Quest: it gains 20 MP more. Once per turn, when it loses 20 or more MP from an attack: it loses 10 less. From Level 2: 20 less.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "MP_SHIELD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "ON_QUEST_WIN"
+   ],
+   "conditions": [
+    "level upgrade"
+   ]
+  },
+  {
+   "name": "Alyssa, Fissa Fissa!",
+   "kind": "Mosje ability · Physical",
+   "system": "Core",
+   "set": "booster",
+   "text": "Once per turn, when you activate a Place or your card destroys one: this Mosje gains 20 MP.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "ON_PLACE"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "AZN Cless, The Wild Card",
+   "kind": "Mosje ability · Physical",
+   "system": "Core",
+   "set": "booster",
+   "text": "At the end of your turn: roll 1 die. 1–2: discard 1 card. 5–6: draw 1 and this Mosje gains 10 MP. From Level 2: draw 2 instead.",
+   "effects": [
+    {
+     "id": "GAMBLE",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    },
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "END_OF_TURN"
+   ],
+   "conditions": [
+    "level upgrade"
+   ]
+  },
+  {
+   "name": "Martin, The Precision Driver",
+   "kind": "Mosje ability · Digital",
+   "system": "Core",
+   "set": "booster",
+   "text": "When this Mosje wins a Quest: it gains 15 MP more. Once per turn: pay 1 Energy and discard 2 cards; draw 3.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "ON_QUEST_WIN"
+   ],
+   "conditions": [
+    "pay Energy + discard"
+   ]
+  },
+  {
+   "name": "Flightsim Coert",
+   "kind": "Mosje ability · Digital",
+   "system": "Core",
+   "set": "booster",
+   "text": "When this Mosje fails a Quest: it loses 10 less MP for each gear Piecie attached to it.",
+   "effects": [
+    {
+     "id": "MP_SHIELD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "ON_QUEST_FAIL"
+   ],
+   "conditions": [
+    "scales with attachments"
+   ]
+  },
+  {
+   "name": "Tuk, The Healing Spirit",
+   "kind": "Mosje ability · Creative",
+   "system": "Core",
+   "set": "booster",
+   "text": "Once per turn: pay 1 Energy; one of your Mosjes gains 15 MP. From Level 2: 20 MP instead.",
+   "effects": [
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "pay Energy",
+    "level upgrade"
+   ]
+  },
+  {
+   "name": "Cless, The Teacher",
+   "kind": "Mosje ability · Creative",
+   "system": "Core",
+   "set": "booster",
+   "text": "When you activate a Piecie: roll 1 die. On a 5 or 6, draw 1 and one of your Mosjes gains 5 MP. From Level 2: on a 4, 5 or 6.",
+   "effects": [
+    {
+     "id": "GAMBLE",
+     "variant": null
+    },
+    {
+     "id": "DRAW",
+     "variant": null
+    },
+    {
+     "id": "MP_GAIN",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "on activate Piecie"
+   ],
+   "conditions": [
+    "level upgrade"
+   ]
+  },
+  {
+   "name": "Jisca, The Maestro",
+   "kind": "Mosje ability · Creative",
+   "system": "Core",
+   "set": "booster",
+   "text": "Once per turn, when you activate a Piecie: roll 1 die. 4–6: activate another ready Piecie for 0 Energy and 1 target opponent Mosje loses 15 MP. 1–3: this Mosje loses 10 MP.",
+   "effects": [
+    {
+     "id": "GAMBLE",
+     "variant": null
+    },
+    {
+     "id": "EXTRA_USE",
+     "variant": null
+    },
+    {
+     "id": "MP_LOSS",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "target"
+   ]
+  },
+  {
+   "name": "Jeffrey, The Strongman",
+   "kind": "Mosje · Physical",
+   "system": "Bench",
+   "set": "proto",
+   "text": "Ability: can hold 3 tools. Opdrukken [P] 20; Deadlift [P * *] 60",
+   "effects": [
+    {
+     "id": "ATTACH_LIMIT",
+     "variant": null
+    },
+    {
+     "id": "ATTACK",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Michelle, Iron Tuk",
+   "kind": "Mosje · Physical",
+   "system": "Bench",
+   "set": "proto",
+   "text": "Ability: takes 10 less damage from attacks. Ironman [P *] 40",
+   "effects": [
+    {
+     "id": "DAMAGE_REDUCE",
+     "variant": null
+    },
+    {
+     "id": "ATTACK",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Alyssa, The Bulldozer",
+   "kind": "Mosje · Physical",
+   "system": "Bench",
+   "set": "proto",
+   "text": "Ability: with 50+ damage, Charge! does +20. Charge! [P *] 50, put 10 damage on Alyssa",
+   "effects": [
+    {
+     "id": "DAMAGE_BONUS_IF",
+     "variant": null
+    },
+    {
+     "id": "ATTACK",
+     "variant": null
+    },
+    {
+     "id": "SELF_DAMAGE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Gandoe, The Cloude Wizard",
+   "kind": "Mosje · Digital",
+   "system": "Bench",
+   "set": "proto",
+   "text": "Vibe Coded [D *] 40; Hocus Pocus [D * *] roll 3 dice, 20 per 4+",
+   "effects": [
+    {
+     "id": "ATTACK",
+     "variant": null
+    },
+    {
+     "id": "DAMAGE_PER_ROLL",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Youri, The Speedrunner",
+   "kind": "Mosje · Digital",
+   "system": "Bench",
+   "set": "proto",
+   "text": "Ability: once per turn from the Bench, draw 1. World Record Run [D] 20, +30 if he moved up this turn",
+   "effects": [
+    {
+     "id": "DRAW",
+     "variant": null
+    },
+    {
+     "id": "ATTACK",
+     "variant": null
+    },
+    {
+     "id": "DAMAGE_BONUS_IF",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "ON_MOVE_UP"
+   ],
+   "conditions": [
+    "once per turn"
+   ]
+  },
+  {
+   "name": "Coert, The Hawaiian Tech Savant",
+   "kind": "Mosje · Digital",
+   "system": "Bench",
+   "set": "proto",
+   "text": "Aloha Tech Support [D *] 30; attach 1 Basic Energy from your discard pile to a Benched Mosje",
+   "effects": [
+    {
+     "id": "ATTACK",
+     "variant": null
+    },
+    {
+     "id": "ENERGY_ATTACH",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Ronald, Dr. Phill-osoof",
+   "kind": "Mosje · Creative",
+   "system": "Bench",
+   "set": "proto",
+   "text": "Nog Eén Shotje [C] 20; Ongevraagd Advies [C * *] 50, the Defending Mosje can't retreat next turn",
+   "effects": [
+    {
+     "id": "ATTACK",
+     "variant": null
+    },
+    {
+     "id": "RETREAT_LOCK",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "NEXT_OPP_TURN"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Binti, The Sharp Tongue",
+   "kind": "Mosje · Creative",
+   "system": "Bench",
+   "set": "proto",
+   "text": "Binti Brandt [C *] 20; also 20 damage to a Benched Mosje",
+   "effects": [
+    {
+     "id": "ATTACK",
+     "variant": null
+    },
+    {
+     "id": "BENCH_DAMAGE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Physical / Digital / Creative Energy",
+   "kind": "Basic Energy",
+   "system": "Bench",
+   "set": "proto",
+   "text": "Basic Energy",
+   "effects": [
+    {
+     "id": "BASIC_ENERGY",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Kannetje Melk",
+   "kind": "Special Energy",
+   "system": "Bench",
+   "set": "proto",
+   "text": "When you attach this: remove 10 damage from that Mosje.",
+   "effects": [
+    {
+     "id": "HEAL",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "ON_ATTACH"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "Ronald Kip",
+   "kind": "Special Energy",
+   "system": "Bench",
+   "set": "proto",
+   "text": "When you attach this: remove 20 damage from that Mosje.",
+   "effects": [
+    {
+     "id": "HEAL",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "ON_ATTACH"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "Dikke Jonko",
+   "kind": "Special Energy",
+   "system": "Bench",
+   "set": "proto",
+   "text": "When attached to a Gandoe, West, Michelle, Chris or Cless: remove 20 damage.",
+   "effects": [
+    {
+     "id": "HEAL",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "ON_ATTACH"
+   ],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Varkenspootjes",
+   "kind": "Special Energy",
+   "system": "Bench",
+   "set": "proto",
+   "text": "When attached to a Binti: remove 30 damage.",
+   "effects": [
+    {
+     "id": "HEAL",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "ON_ATTACH"
+   ],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Coert's Bong",
+   "kind": "Special Energy",
+   "system": "Bench",
+   "set": "proposal",
+   "text": "A Coert with this attached takes 20 less damage.",
+   "effects": [
+    {
+     "id": "DAMAGE_REDUCE",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Ronald's Fles Fireman",
+   "kind": "Special Energy",
+   "system": "Bench",
+   "set": "proposal",
+   "text": "When attached to a Ronald: its attacks do +20 this turn.",
+   "effects": [
+    {
+     "id": "ATTACK_BOOST",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [
+    "ON_ATTACH"
+   ],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Te Hard Gaan",
+   "kind": "Piecie · attack",
+   "system": "Bench",
+   "set": "proto",
+   "text": "Your Active's attacks do +20 this turn. Put 10 damage on it.",
+   "effects": [
+    {
+     "id": "ATTACK_BOOST",
+     "variant": null
+    },
+    {
+     "id": "SELF_DAMAGE",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "THIS_TURN"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Kleine Taks",
+   "kind": "Piecie · attack",
+   "system": "Bench",
+   "set": "proto",
+   "text": "Cost 1. Put 20 damage on one of your opponent's Benched Mosjes.",
+   "effects": [
+    {
+     "id": "BENCH_DAMAGE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Rebouleh",
+   "kind": "Piecie · substance",
+   "system": "Bench",
+   "set": "proto",
+   "text": "Attach 1 Basic Energy from your hand to a Benched Mosje. Put 10 damage on it.",
+   "effects": [
+    {
+     "id": "ENERGY_ATTACH",
+     "variant": null
+    },
+    {
+     "id": "SELF_DAMAGE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Kan het?!",
+   "kind": "Piecie · substance",
+   "system": "Bench",
+   "set": "proto",
+   "text": "Roll 1 die. 1–4: it takes 10 damage. 5–6: remove 40 damage.",
+   "effects": [
+    {
+     "id": "GAMBLE",
+     "variant": null
+    },
+    {
+     "id": "HEAL",
+     "variant": null
+    },
+    {
+     "id": "SELF_DAMAGE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Bowie & Stormey",
+   "kind": "Piecie · pet (tool)",
+   "system": "Bench",
+   "set": "proto",
+   "text": "Attach: takes 10 less damage. A Gandoe or Michelle: 20 less.",
+   "effects": [
+    {
+     "id": "DAMAGE_REDUCE",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "ATTACH"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "The Protector",
+   "kind": "Snelle",
+   "system": "Bench",
+   "set": "proto",
+   "text": "Opponent turn, when one of your Mosjes would take damage: it takes 30 less.",
+   "effects": [
+    {
+     "id": "DAMAGE_REDUCE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "when attacked"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "Ff Haaltje Nemen",
+   "kind": "Snelle",
+   "system": "Bench",
+   "set": "proto",
+   "text": "Opponent turn, when your Active is Knocked Out: draw 2.",
+   "effects": [
+    {
+     "id": "DRAW",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [
+    "ON_KO"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "Gym",
+   "kind": "Place",
+   "system": "Bench",
+   "set": "proto",
+   "text": "Attacks by Physical Mosjes do +10.",
+   "effects": [
+    {
+     "id": "ATTACK_BOOST",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "PLACE"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Arcade",
+   "kind": "Place",
+   "system": "Bench",
+   "set": "proto",
+   "text": "Once per turn, retreat a Digital Mosje for free.",
+   "effects": [
+    {
+     "id": "RETREAT_FREE",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "PLACE"
+   ],
+   "triggers": [],
+   "conditions": [
+    "once per turn"
+   ]
+  },
+  {
+   "name": "Bank Chilling",
+   "kind": "Place",
+   "system": "Bench",
+   "set": "proto",
+   "text": "At the end of each turn, remove 10 damage from every Benched Mosje.",
+   "effects": [
+    {
+     "id": "HEAL",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "PLACE"
+   ],
+   "triggers": [
+    "END_OF_TURN"
+   ],
+   "conditions": []
+  },
+  {
+   "name": "Ronnie's Kitchen (Bench draft)",
+   "kind": "Place",
+   "system": "Bench",
+   "set": "proposal",
+   "text": "Once during your turn, attach 1 extra Energy to a Ronald.",
+   "effects": [
+    {
+     "id": "ENERGY_ATTACH",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "PLACE"
+   ],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Blikje Monsteros (Bench draft)",
+   "kind": "Piecie · substance",
+   "system": "Bench",
+   "set": "proposal",
+   "text": "Put 10 damage on one of your Mosjes; attach 1 extra Energy from your hand to it. A Youri takes no damage.",
+   "effects": [
+    {
+     "id": "SELF_DAMAGE",
+     "variant": null
+    },
+    {
+     "id": "ENERGY_ATTACH",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend bonus"
+   ]
+  },
+  {
+   "name": "Tesla Laadkabel (Bench draft)",
+   "kind": "Piecie · gear",
+   "system": "Bench",
+   "set": "proposal",
+   "text": "Attach 1 Basic Energy from your discard pile to a Digital Mosje.",
+   "effects": [
+    {
+     "id": "ENERGY_ATTACH",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "needs DIGITAL"
+   ]
+  },
+  {
+   "name": "Dubbel of Niks",
+   "kind": "Attack idea · Jeffrey, The Silent Gambler",
+   "system": "Bench",
+   "set": "idea",
+   "text": "[C *] 20. Roll until 1–3; each 4+ discards 1 Energy from the opponent's Active (max 2).",
+   "effects": [
+    {
+     "id": "ATTACK",
+     "variant": null
+    },
+    {
+     "id": "ENERGY_DISCARD_OPP",
+     "variant": null
+    },
+    {
+     "id": "GAMBLE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Moshpit",
+   "kind": "Attack idea · Alyssa, Fissa Fissa!",
+   "system": "Bench",
+   "set": "idea",
+   "text": "[P * *] 70. Also 10 damage on each of your own Benched Mosjes.",
+   "effects": [
+    {
+     "id": "ATTACK",
+     "variant": null
+    },
+    {
+     "id": "SELF_DAMAGE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Volle Stang",
+   "kind": "Attack idea · Jeffrey, The Strongman",
+   "system": "Bench",
+   "set": "idea",
+   "text": "[P * *] 40+. With a tool attached: +30.",
+   "effects": [
+    {
+     "id": "ATTACK",
+     "variant": null
+    },
+    {
+     "id": "DAMAGE_BONUS_IF",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Mise en Place",
+   "kind": "Attack idea · Ronald, The Master Chef",
+   "system": "Bench",
+   "set": "idea",
+   "text": "[P] Search your deck for Ronald Kip or Kannetje Melk and attach it.",
+   "effects": [
+    {
+     "id": "ENERGY_ATTACH",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Saaie Les",
+   "kind": "Attack idea · Cless, The Teacher",
+   "system": "Bench",
+   "set": "idea",
+   "text": "[C *] 20. Roll 4+: the Defending Mosje can't attack next turn.",
+   "effects": [
+    {
+     "id": "ATTACK",
+     "variant": null
+    },
+    {
+     "id": "GAMBLE",
+     "variant": null
+    },
+    {
+     "id": "LOCK",
+     "variant": "attack"
+    }
+   ],
+   "durations": [
+    "NEXT_OPP_TURN"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Headshot (attack)",
+   "kind": "Attack idea · FPS Coert",
+   "system": "Bench",
+   "set": "idea",
+   "text": "[D *] Put 30 damage on one opponent Benched Mosje.",
+   "effects": [
+    {
+     "id": "BENCH_DAMAGE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Vol Gas",
+   "kind": "Attack idea · Martin, The Precision Driver",
+   "system": "Bench",
+   "set": "idea",
+   "text": "[D * *] 80. Discard 1 Digital Energy from Martin.",
+   "effects": [
+    {
+     "id": "ATTACK",
+     "variant": null
+    },
+    {
+     "id": "ENERGY_DISCARD_SELF",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Kattenknuffel",
+   "kind": "Attack idea · Tuk, The Healing Spirit",
+   "system": "Bench",
+   "set": "idea",
+   "text": "[C *] 20+. Roll 4+: +20 and remove 20 damage from Tuk.",
+   "effects": [
+    {
+     "id": "ATTACK",
+     "variant": null
+    },
+    {
+     "id": "GAMBLE",
+     "variant": null
+    },
+    {
+     "id": "DAMAGE_BONUS_IF",
+     "variant": null
+    },
+    {
+     "id": "HEAL",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Sparren",
+   "kind": "Attack idea · Michelle, Iron Tuk",
+   "system": "Bench",
+   "set": "idea",
+   "text": "[P *] 30×. Roll 2 dice, 30 per 4+. A Gandoe on your Bench: 3 dice.",
+   "effects": [
+    {
+     "id": "DAMAGE_PER_ROLL",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": [
+    "friend check"
+   ]
+  },
+  {
+   "name": "Feestje!",
+   "kind": "Attack idea · Martin, Señor West",
+   "system": "Bench",
+   "set": "idea",
+   "text": "[*] Put up to 2 Mosjes from your deck onto your Bench.",
+   "effects": [
+    {
+     "id": "BENCH_SEARCH",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Over Alle Daken (attack)",
+   "kind": "Attack idea · Parkour West",
+   "system": "Bench",
+   "set": "idea",
+   "text": "[P *] 50. Roll: 1–3 nothing; 4+ prevent all damage to West next turn.",
+   "effects": [
+    {
+     "id": "ATTACK",
+     "variant": null
+    },
+    {
+     "id": "GAMBLE",
+     "variant": null
+    },
+    {
+     "id": "PREVENT_DAMAGE",
+     "variant": null
+    }
+   ],
+   "durations": [
+    "NEXT_OPP_TURN"
+   ],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Groepsapp",
+   "kind": "Piecie idea · trick",
+   "system": "Bench",
+   "set": "idea",
+   "text": "Look at your top 7 cards; take a Snelle or Place into your hand; shuffle the rest back.",
+   "effects": [
+    {
+     "id": "SCRY",
+     "variant": null
+    },
+    {
+     "id": "TUTOR",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Charge!",
+   "kind": "Personal Quest · Physical",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Needs:** this Mosje has 31+ MP. **Pay:** this Mosje loses 30 MP. **Roll:** 1 ▣ per Str★. Need 2× ⚃+.",
+   "effects": [
+    {
+     "id": "NEEDS_MP",
+     "variant": null
+    },
+    {
+     "id": "PAY_MP",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Sterke Jongen",
+   "kind": "Personal Quest · Physical",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Needs:** Gym in play. **Pay:** discard 1 ready gear Piecie. **Roll:** 1 ▣ per Str★. Need 2× ⚃+.",
+   "effects": [
+    {
+     "id": "NEEDS_PLACE_IN_PLAY",
+     "variant": null
+    },
+    {
+     "id": "PAY_DISCARD",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Knocked Down, Not Out",
+   "kind": "Personal Quest · Physical",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Needs:** this Mosje lost MP since the start of your last turn and has 50+ MP. **Pay:** discard 1 ready food Piecie. **Roll:** 1 ▣ per Str★. Need 1× ⚄+.",
+   "effects": [
+    {
+     "id": "NEEDS_MP",
+     "variant": null
+    },
+    {
+     "id": "PAY_DISCARD",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Michelinster",
+   "kind": "Personal Quest · Physical",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Needs:** Ronald Kip ready and 2 Mosjes on your field. **Pay:** discard 1 food Piecie from your hand. **Roll:** 1 ▣ per Str★. Need 2× ⚃+.",
+   "effects": [
+    {
+     "id": "NEEDS_CARD_READY",
+     "variant": null
+    },
+    {
+     "id": "NEEDS_FIELD_COUNT",
+     "variant": null
+    },
+    {
+     "id": "PAY_DISCARD",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Aloha Tech Support",
+   "kind": "Personal Quest · Coert, Tech Savant",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Needs:** 1 ready gear Piecie and 5+ other cards in your hand. **Pay:** 2 Energy. **Roll:** 1 ▣ per Tech★. Need 2× ⚃+.",
+   "effects": [
+    {
+     "id": "NEEDS_CARD_READY",
+     "variant": null
+    },
+    {
+     "id": "NEEDS_HAND_SIZE",
+     "variant": null
+    },
+    {
+     "id": "PAY_ENERGY",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Vibe Coded",
+   "kind": "Personal Quest · Digital",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Needs:** 1 ready gear Piecie. **Roll:** 1 ▣ per Tech★. Need any 2 the same.",
+   "effects": [
+    {
+     "id": "NEEDS_CARD_READY",
+     "variant": null
+    },
+    {
+     "id": "ROLL_MATCH",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "World Record Run",
+   "kind": "Personal Quest · Digital",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Pay:** discard 2 gear Piecies from your hand. **Roll:** 1 ▣ per Tech★. Need 2× ⚃+.",
+   "effects": [
+    {
+     "id": "PAY_DISCARD",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Headshot",
+   "kind": "Personal Quest · Digital",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Needs:** 1 ready gear Piecie. **Roll:** 1 ▣ per Tech★. Need 1× ⚅.",
+   "effects": [
+    {
+     "id": "NEEDS_CARD_READY",
+     "variant": null
+    },
+    {
+     "id": "ROLL_SIXES",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Beginner's Luck",
+   "kind": "Personal Quest · Creative",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Pay:** 1 Energy. **Roll:** 1 ▣ per Art★. Need 1× ⚅.",
+   "effects": [
+    {
+     "id": "PAY_ENERGY",
+     "variant": null
+    },
+    {
+     "id": "ROLL_SIXES",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "High Roller",
+   "kind": "Personal Quest · Creative",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Pay:** any amount of Energy. **Roll:** 1 ▣ per Art★, +1 ▣ per 2 Energy paid. Need 2× ⚄+.",
+   "effects": [
+    {
+     "id": "PAY_ENERGY",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    },
+    {
+     "id": "ROLL_EXTRA_DICE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Lucky Crescendo",
+   "kind": "Personal Quest · DJ 80/20",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Needs:** Skiffa in play. **Roll:** 1 ▣ per Art★. Need 2× ⚄+.",
+   "effects": [
+    {
+     "id": "NEEDS_PLACE_IN_PLAY",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Binti Brandt",
+   "kind": "Personal Quest · Creative",
+   "system": "Core",
+   "set": "starter",
+   "text": "**Needs:** your opponent has 2 or fewer cards in hand. **Pay:** discard 1 Piecie from your hand. **Roll:** 1 ▣ per Art★. Need 2× ⚃+.",
+   "effects": [
+    {
+     "id": "NEEDS_HAND_SIZE",
+     "variant": null
+    },
+    {
+     "id": "PAY_DISCARD",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Kampioen Van De Box",
+   "kind": "Personal Quest · Physical",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** De Box in play and Boxing Gloves ready. **Roll:** none, it can't fail.",
+   "effects": [
+    {
+     "id": "NEEDS_PLACE_IN_PLAY",
+     "variant": null
+    },
+    {
+     "id": "NEEDS_CARD_READY",
+     "variant": null
+    },
+    {
+     "id": "ROLL_NONE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Fissa Tot De Ochtend",
+   "kind": "Personal Quest · Physical",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** 1 ready food Piecie and 1 ready substance Piecie. **Roll:** 1 ▣ per Soc★. Need 2× ⚃+.",
+   "effects": [
+    {
+     "id": "NEEDS_CARD_READY",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "All In",
+   "kind": "Personal Quest · Physical",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** 3+ other cards in your hand. **Pay:** discard your hand. **Roll:** 1 ▣ per Str★. Need 2× ⚃+.",
+   "effects": [
+    {
+     "id": "NEEDS_HAND_SIZE",
+     "variant": null
+    },
+    {
+     "id": "PAY_DISCARD",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Over Alle Daken",
+   "kind": "Personal Quest · Parkour West",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** 1 ready gear Piecie. **Roll:** 1 ▣ per Str★ and 1 ▣ per Art★. Need 3× ⚃+.",
+   "effects": [
+    {
+     "id": "NEEDS_CARD_READY",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    },
+    {
+     "id": "ROLL_TWO_TRAITS",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Lucky Streak",
+   "kind": "Personal Quest · Physical",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Pay:** 2 Energy. **Roll:** 1 ▣ per Str★. Need 2× ⚃+. Each ⚅ lets you roll 1 more ▣.",
+   "effects": [
+    {
+     "id": "PAY_ENERGY",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    },
+    {
+     "id": "ROLL_EXTRA_DICE",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Obby Shotjes Gauntlet",
+   "kind": "Personal Quest · Physical",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** Obby #1 in play. **Pay:** discard 2 substance Piecies, 1 from your hand and 1 ready. **Roll:** 1 ▣ per Str★. Need 2× ⚃+.",
+   "effects": [
+    {
+     "id": "NEEDS_PLACE_IN_PLAY",
+     "variant": null
+    },
+    {
+     "id": "PAY_DISCARD",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Full Combo",
+   "kind": "Personal Quest · Physical",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** you activated 3 Piecies this turn. **Roll:** 1 ▣ per Str★. Need 1× ⚃+.",
+   "effects": [
+    {
+     "id": "NEEDS_PIECIES_ACTIVATED",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Clutch Round",
+   "kind": "Personal Quest · Digital",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** you have 1 Mosje on your field and your opponent has 2. **Pay:** 1 Energy. **Roll:** 1 ▣ per Tech★. Need 2× ⚃+.",
+   "effects": [
+    {
+     "id": "NEEDS_FIELD_COUNT",
+     "variant": null
+    },
+    {
+     "id": "PAY_ENERGY",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Butter Landing",
+   "kind": "Personal Quest · Digital",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** this Mosje lost no MP since the start of your last turn. **Pay:** 2 Energy. **Roll:** 1 ▣ per Tech★. Need 2× ⚃+.",
+   "effects": [
+    {
+     "id": "NEEDS_MP",
+     "variant": null
+    },
+    {
+     "id": "PAY_ENERGY",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Grand Prix",
+   "kind": "Personal Quest · Digital",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** Track Highscore ready. **Pay:** 2 Energy. **Roll:** 1 ▣ per Tech★ and 1 ▣ per Art★. Need 3× ⚃+.",
+   "effects": [
+    {
+     "id": "NEEDS_CARD_READY",
+     "variant": null
+    },
+    {
+     "id": "PAY_ENERGY",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    },
+    {
+     "id": "ROLL_TWO_TRAITS",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Ongevraagd Advies",
+   "kind": "Personal Quest · Creative",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** your opponent has 4+ cards in hand. **Roll:** 1 ▣ per Art★. Need 2× ⚃+.",
+   "effects": [
+    {
+     "id": "NEEDS_HAND_SIZE",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Staande Ovatie",
+   "kind": "Personal Quest · Creative",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** Het Podium in play. **Pay:** discard 1 ready pet Piecie. **Roll:** 1 ▣ per Soc★. Need 2× ⚃+.",
+   "effects": [
+    {
+     "id": "NEEDS_PLACE_IN_PLAY",
+     "variant": null
+    },
+    {
+     "id": "PAY_DISCARD",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Cat Sanctuary",
+   "kind": "Personal Quest · Creative",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** Bowie & Stormey ready. **Pay:** discard 2 food Piecies from your hand. **Roll:** 1 ▣ per Soc★. Need 1× ⚃+.",
+   "effects": [
+    {
+     "id": "NEEDS_CARD_READY",
+     "variant": null
+    },
+    {
+     "id": "PAY_DISCARD",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  },
+  {
+   "name": "Final Exam",
+   "kind": "Personal Quest · Creative",
+   "system": "Core",
+   "set": "booster",
+   "text": "**Needs:** ViannaPoes ready. **Pay:** discard 2 cards from your hand. **Roll:** 1 ▣ per Men★. Need 2× ⚃+.",
+   "effects": [
+    {
+     "id": "NEEDS_CARD_READY",
+     "variant": null
+    },
+    {
+     "id": "PAY_DISCARD",
+     "variant": null
+    },
+    {
+     "id": "ROLL_THRESHOLD",
+     "variant": null
+    }
+   ],
+   "durations": [],
+   "triggers": [],
+   "conditions": []
+  }
+ ]
+}
