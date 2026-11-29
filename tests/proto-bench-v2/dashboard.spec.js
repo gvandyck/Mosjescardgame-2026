@@ -112,10 +112,12 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     await expect(page.locator('#layer .panel.start')).toBeVisible();
     await page.locator('#layer [data-do=home]').click();
     await expect.poll(() => route(page)).toBe('dashboard');
-    // Vs bot → #game/bot (screen 4 starts Player vs Bot from it). Only the link target is checked here,
-    // so this passes before and after screen 4's branch is merged.
+    // Vs bot → #game/bot, which starts Player vs Bot straight away (screen 4, merged 29 Nov). Then home again.
     expect(await botTarget(page)).toBe('#game/bot');
-    await expect.poll(() => route(page)).not.toBe('login');
+    await expect.poll(() => route(page)).toBe('game');
+    await expect.poll(() => page.evaluate(() => window.__bench.st.mode + ':' + !!window.__bench.st.g)).toBe('bot:true');
+    await page.evaluate(() => window.Shell.go('dashboard'));
+    await expect.poll(() => route(page)).toBe('dashboard');
     await page.locator('#screen [data-do=switch]').click();
     await expect.poll(() => route(page)).toBe('login');
     await expect(page.locator('#screen .profile')).toHaveCount(1);

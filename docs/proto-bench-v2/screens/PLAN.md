@@ -44,9 +44,9 @@ There's also a third canvas page (`#page-c71058556eba`) that isn't in the saved 
 | # | Screen | Status | Handoff |
 | --- | --- | --- | --- |
 | 1 | Login (+ the app shell: router, local save, nav) | done 29 Nov | [HANDOFF-01-login.md](HANDOFF-01-login.md) |
-| 2 | Dashboard | not started | — |
-| 3 | Collection (+ Slab Vault row, read-only at first) | not started | — |
-| 4 | Game: link it into the shell (Play / Vs bot from the dashboard, back after the end screen; coins for a win) | not started | — |
+| 2 | Dashboard | done 29 Nov | [HANDOFF-02-dashboard.md](HANDOFF-02-dashboard.md) |
+| 3 | Collection (+ Slab Vault row, read-only at first) | done 29 Nov | [HANDOFF-03-collection.md](HANDOFF-03-collection.md) |
+| 4 | Game: link it into the shell (Play / Vs bot from the dashboard, back after the end screen; coins for a win) | done 29 Nov | [HANDOFF-04-game-link.md](HANDOFF-04-game-link.md) |
 | 5 | Store | not started | — |
 | 6 | Pack opening | not started | — |
 | 7 | Slab reveal + slab detail | not started | — |
