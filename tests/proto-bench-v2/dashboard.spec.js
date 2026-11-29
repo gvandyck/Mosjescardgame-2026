@@ -53,7 +53,7 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     // Start coins come from save.js (500 since 29 Nov); the dashboard only shows what the save holds.
     const start = await page.evaluate(() => window.MosjesSave.me().coins);
     await expect(k(page, 'coins')).toHaveText(String(start).replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
-    await expect(k(page, 'collection')).toHaveText('0 / 25 cards');
+    await expect(k(page, 'collection')).toHaveText('25 / 25 cards'); // the starter deck is given at login (29 Nov)
     await expect(k(page, 'slabs')).toHaveText('No slabs yet');
     await expect(k(page, 'packs')).toHaveText('No packs to open yet');
     await expect(k(page, 'record')).toHaveText('No games played yet');

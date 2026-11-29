@@ -48,9 +48,11 @@ for (const size of ['phone', 'desktop']) {
       await shot('login');
       await page.locator('#screen .newplayer [type=submit]').click();
 
-      // 2. Dashboard: 500 start coins.
+      // 2. Dashboard: 500 start coins, and the starter deck is counted straight away (given at login).
       await expect.poll(() => route(page)).toBe('dashboard');
       expect((await me(page)).coins).toBe(500);
+      const total = await page.evaluate(() => window.MOSJES_DECK.cards.length);
+      await expect(page.locator('#screen [data-k=collection]')).toHaveText(total + ' / ' + total + ' cards');
       await noSideScroll();
       await shot('dashboard');
 
