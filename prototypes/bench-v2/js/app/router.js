@@ -21,6 +21,18 @@
       show(name);
     },
     home: () => (Save.current() ? 'dashboard' : 'login'),
+    /* A "coming soon" screen for a route whose real screen isn't built yet. */
+    placeholder(name, title, screenNo) {
+      Shell.route(name, {
+        needsPlayer: true,
+        render(el) {
+          el.innerHTML = '<div class="shell-page dash"><section class="glass dash-hero"><p class="eyebrow">Screen ' + screenNo + '</p>' +
+            '<h2>' + Shell.esc(title) + '</h2><p>This screen is being built.</p>' +
+            '<button class="btn primary big" data-do="home">Back to the dashboard</button></section></div>';
+          el.onclick = (ev) => { if (ev.target.closest('[data-do=home]')) Shell.go('dashboard'); };
+        }
+      });
+    },
     esc: (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
     initials: (name) => {
       const w = String(name).trim().split(/\s+/);

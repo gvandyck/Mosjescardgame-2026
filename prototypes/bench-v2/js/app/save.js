@@ -5,6 +5,18 @@
   const KEY = 'mosjes.benchv2.save';
   const NAME_MAX = 20;
 
+  /* The shared player fields every screen uses (docs/proto-bench-v2/screens/PLAN.md, "Shared save").
+     Starting values are 0/empty on purpose: the real starting amounts are Gandalf's call, per screen. */
+  const DEFAULTS = {
+    coins: 0,            // Store spends them, a won game adds them (screen 4)
+    collection: {},      // cardId → how many copies you own (Collection, Pack opening)
+    seen: {},            // cardId → true once you have looked at it (the "new" outline in Collection)
+    packs: {},           // packId → unopened packs you own (Store adds, Pack opening removes)
+    slabs: [],           // [{ id, cardId, grade, at }] graded cards (Slabs)
+    stats: { games: 0, wins: 0, losses: 0 },  // finished games (screen 4)
+    daily: {}            // per-day things like the Daily Pack: { packClaimed: 'YYYY-MM-DD' } (Store)
+  };
+
   function blank() { return { v: 1, current: null, profiles: {} }; }
 
   function read() {
@@ -70,6 +82,23 @@
       Object.assign(d.profiles[id], patch, { id });
       write(d);
       return d.profiles[id];
+    },
+    /* The logged-in player with every shared field filled in (see DEFAULTS), or null.
+       Read-only copy: change it with Save.changeMe. */
+    me() {
+      const p = Save.current();
+      return p ? Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), p) : null;
+    },
+    /* Change the logged-in player: fn(player) edits the copy; it is saved when fn returns. */
+    changeMe(fn) {
+      const d = read();
+      if (!d.current) return null;
+      const p = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), d.profiles[d.current]);
+      fn(p);
+      p.id = d.current;
+      d.profiles[d.current] = p;
+      write(d);
+      return p;
     },
     /* Tests only: wipe the save. */
     reset() { try { global.localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }

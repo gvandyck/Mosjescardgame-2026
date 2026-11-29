@@ -51,6 +51,16 @@ There's also a third canvas page (`#page-c71058556eba`) that isn't in the saved 
 | 6 | Pack opening | not started | — |
 | 7 | Slab reveal + slab detail | not started | — |
 
+## Working in parallel (from 29 Nov, Gandalf: "start all screens at once")
+Screens 2–7 are built at the same time, one chat each, each in its **own git worktree on its own branch** (cut from `proto/bench-v2`). The screen-1 chat merges the branches back into `proto/bench-v2` when Gandalf says so. To keep the chats out of each other's way:
+- **Own files only.** Each screen has its own route file and stylesheet, already linked in `index.html`: `js/app/<route>.js` + `css/screens/<route>.css`, with routes `#dashboard` (2), `#collection` (3), `#store` + `#packs` (5 + 6, one chat), `#slabs` (7). Screen 4 (game link-up) owns `js/ui/*.js`, `js/app/boot.js` and `css/game.css`. Don't edit another screen's files, `index.html`, `save.js`, `router.js`, `shell.css` or this PLAN.md; if you need a change there, say so in your handoff (or message the screen-1 chat). New files of your own are fine (add a script tag to `index.html` only if you can't avoid it, and say so in the handoff).
+- **Shared save.** Use `MosjesSave.me()` (read) and `MosjesSave.changeMe(fn)` (write) for the logged-in player. Shared fields (defaults in `save.js`): `coins`, `collection {cardId: count}`, `seen {cardId: true}`, `packs {packId: count}`, `slabs [{id, cardId, grade, at}]`, `stats {games, wins, losses}`, `daily {}`. Need another field? Add it under your own name (for example `store: {...}`) and list it in the handoff.
+- **Who decides which numbers** (ask Gandalf once, only in that chat): starting coins, pack prices, Daily Pack, which boosters exist, cards per pack, card rarity and drop rates → **Store + Pack opening**; coins for a win or loss → **Game link-up**; which cards you start with, decks → **Collection**; slab cost and grade odds → **Slabs**. Other chats read the result from the save or use test data until it lands.
+- **Questions** to Gandalf: only via AskUserQuestion, each question and option explained in plain words (what it means for the player, with an example, no jargon).
+- **Tests:** your own `tests/proto-bench-v2/<route>.spec.js`, and run Playwright with your own port: `BENCH_PORT=<your port> npx playwright test -c tests/proto-bench-v2/playwright.config.cjs` (Dashboard 5521, Collection 5522, Game link-up 5523, Store + Packs 5524, Slabs 5525).
+- **Style guide:** add your own component folder; if the publish is refused because another chat saved first, read again and retry (the README components table and `design-system.json` are shared).
+- **Handoff:** `HANDOFF-<nn>-<screen>.md` as usual, then push your branch (not `proto/bench-v2`).
+
 ## How chats hand over
 - One chat per screen. When a chat finishes (or runs low on context), it writes `docs/proto-bench-v2/screens/HANDOFF-<nn>-<screen>.md`: what was built, the files, how to run and test it, decisions Gandalf made, what's left, and the open questions. Then it updates the status table above, commits and pushes.
 - The next chat starts by reading this PLAN.md, the latest handoff, `docs/proto-bench-v2/HANDOFF.md` (game) and the style guide README.

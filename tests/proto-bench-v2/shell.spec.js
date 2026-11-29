@@ -106,6 +106,30 @@ test('Test hook: __bench.start from the Login screen still shows the game', asyn
   await expect(page.locator('#screen')).toBeHidden();
 });
 
+test('Shared save: me() fills the shared fields, changeMe() keeps them per player; placeholder routes load', async ({ page }) => {
+  const errors = await fresh(page);
+  await addPlayer(page, 'Gandalf');
+  const r = await page.evaluate(() => {
+    const S = window.MosjesSave, before = S.me();
+    S.changeMe((p) => { p.coins += 50; p.collection['jeffrey-strongman'] = 2; });
+    S.logout(); S.create('Jeffrey');
+    const other = S.me();
+    S.use(S.findByName('Gandalf').id);
+    return { before, after: S.me(), other };
+  });
+  expect(r.before).toMatchObject({ coins: 0, collection: {}, packs: {}, slabs: [], stats: { games: 0, wins: 0, losses: 0 } });
+  expect(r.after.coins).toBe(50);
+  expect(r.after.collection).toEqual({ 'jeffrey-strongman': 2 });
+  expect(r.other.coins).toBe(0);
+  for (const name of ['collection', 'store', 'packs', 'slabs']) {
+    await page.goto(URL + '#' + name);
+    await expect.poll(() => route(page)).toBe(name);
+    await page.locator('#screen [data-do=home]').click();
+    await expect.poll(() => route(page)).toBe('dashboard');
+  }
+  expect(errors).toEqual([]);
+});
+
 test.describe('Desktop 1920x1080', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false });
   test('Login: hero left, panel right, fits without scrolling; dashboard and game work', async ({ page }) => {
