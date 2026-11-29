@@ -16,7 +16,7 @@
     const target = !!(pick && pick.targets.indexOf(m.uid) >= 0);
     const isActive = s.players[side].active === m;
     return UI.tile(s, m, {
-      width: big ? '132px' : '96px', active: isActive, them: side !== UI.st.viewer, target,
+      width: big ? 'var(--aw)' : 'var(--bw)', active: isActive, them: side !== UI.st.viewer, target,
       dim: !!(pick && !target)
     });
   }
@@ -24,13 +24,13 @@
   function benchRow(s, side) {
     const pl = s.players[side];
     let h = pl.bench.map((m) => tileFor(s, m, side, false)).join('');
-    for (let i = pl.bench.length; i < 3; i++) h += '<div class="tile empty" style="--tw:96px">Bench</div>';
+    for (let i = pl.bench.length; i < 3; i++) h += '<div class="tile empty" style="--tw:var(--bw)">Bench</div>';
     return h;
   }
 
   function activeRow(s, side) {
     const m = s.players[side].active;
-    return m ? tileFor(s, m, side, true) : '<div class="tile empty" style="--tw:132px">Active</div>';
+    return m ? tileFor(s, m, side, true) : '<div class="tile empty" style="--tw:var(--aw)">Active</div>';
   }
 
   function placeStrip(s) {
@@ -106,13 +106,20 @@
     return '<section class="sheet glass" aria-label="Actions">' + h + '</section>';
   }
 
+  /* Desktop only (hidden on the phone by CSS): the log stays open in the side column, newest first. */
+  function sideLog(s) {
+    const v = UI.st.viewer;
+    return '<section class="sidelog glass" aria-label="Log"><p class="label">Log</p><div class="log">' + s.log.slice().reverse().map((l) =>
+      '<div class="' + (l.p === v ? 'me' : 'them') + (l.big ? ' big' : '') + '">' + esc(l.text) + '</div>').join('') + '</div></section>';
+  }
+
   function hand(s) {
     const v = UI.st.viewer, pl = s.players[v];
     if (!pl.hand.length) return '<section class="hand" aria-label="Your hand"><p class="empty">No cards in hand</p></section>';
     const myTurn = E.inMain(s, v);
     return '<section class="hand" aria-label="Your hand">' + pl.hand.map((c) => {
       const ok = myTurn && E.playInfo(s, v, c).ok;
-      return '<button class="handbtn' + (myTurn && !ok ? ' dim' : '') + '" data-do="inspectHand" data-uid="' + c.uid + '">' + UI.card(c, '88px') + '</button>';
+      return '<button class="handbtn' + (myTurn && !ok ? ' dim' : '') + '" data-do="inspectHand" data-uid="' + c.uid + '">' + UI.card(c, 'var(--hw)') + '</button>';
     }).join('') + '</section>';
   }
 
@@ -127,7 +134,7 @@
       '<section class="zone them" aria-label="Opponent"><div class="bench">' + benchRow(s, opp) + '</div><div class="activeRow">' + activeRow(s, opp) + '</div></section>' +
       '<section class="mid" aria-label="Place and turn">' + placeStrip(s) + banner(s) + '</section>' +
       '<section class="zone you" aria-label="You"><div class="activeRow">' + activeRow(s, v) + '</div><div class="bench">' + benchRow(s, v) + '</div></section>' +
-      actionPanel(s) + hand(s) +
+      '<aside class="side">' + actionPanel(s) + sideLog(s) + '</aside>' + hand(s) +
       '<footer class="bar glass bottom"><div class="ko mine" aria-label="Your Knock Outs: ' + me.ko.length + ' of 3">' + koTrack(me.ko.length, true) + '</div>' +
       '<button class="btn" data-do="log">Log</button>' +
       '<button class="btn primary" data-do="endTurn"' + (myTurn ? '' : ' disabled') + '>End turn</button></footer>';

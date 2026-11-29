@@ -187,3 +187,30 @@ test('Inspect a Mosje: attached cards and What is active', async ({ page }) => {
   await panel.locator('.picks.small .pickbtn').first().click();
   await expect(page.locator('#layer [data-do=back]')).toBeVisible();
 });
+
+test.describe('Desktop 1920x1080', () => {
+  test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false });
+  test('board left, actions + log right, everything fits without scrolling', async ({ page }) => {
+    await page.goto(URL);
+    await page.evaluate(() => {
+      const B = window.__bench, E = B.E;
+      B.start('desk-1', 'hot');
+      for (let i = 0; i < 400 && B.st.g.turn < 8; i++) {
+        const s = B.st.g, a = window.MosjesBot.next(s, E.actor(s)) || { type: 'endTurn' };
+        try { B.st.g = E.apply(s, a); } catch (e) { B.st.g = E.apply(s, { type: 'endTurn' }); }
+      }
+      B.st.viewer = E.actor(B.st.g); window.UI.clearPopups(); window.UI.closeSheet(); window.UI.render();
+    });
+    await expect(page.locator('#app .sidelog')).toBeVisible();
+    await expect(page.locator('#app [data-do=log]')).toBeHidden();
+    const box = (sel) => page.locator(sel).first().boundingBox();
+    const side = await box('#app .side'), board = await box('#app .zone.them');
+    expect(side.x).toBeGreaterThan(board.x + board.width);
+    for (const sel of ['#app .bottom', '#app .hand', '#app [data-do=attack]']) {
+      const b = await box(sel);
+      expect(b.y + b.height).toBeLessThanOrEqual(1080);
+    }
+    const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
+    expect(size).toEqual([1920, 1080]);
+  });
+});
