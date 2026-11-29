@@ -1,0 +1,130 @@
+// Bench v2 screen 5: the Store (#store). Phone and desktop. Numbers from prototypes/bench-v2/data/packs.json.
+// Run: BENCH_PORT=5524 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs store
+import { test, expect } from '@playwright/test';
+
+const URL = '/prototypes/bench-v2/index.html';
+const SHOTS = process.env.SHOT_DIR;
+
+async function player(page, coins) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(URL);
+  await page.evaluate((c) => {
+    const S = window.MosjesSave;
+    S.reset(); S.create('Gandalf');
+    S.changeMe((p) => { p.coins = c; });
+  }, coins);
+  await page.goto(URL + '#store');
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('store');
+  return errors;
+}
+const me = (page) => page.evaluate(() => window.MosjesSave.me());
+const route = (page) => page.evaluate(() => window.Shell.current());
+async function noSideScroll(page) {
+  const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+  expect(sw).toBeLessThanOrEqual(cw);
+}
+
+test('Data: every deck card has a rarity; packs roll 3 Common, 1 Uncommon, 1 Rare+ (lowest first, no doubles); free pack 3 cards', async ({ page }) => {
+  await player(page, 0);
+  const r = await page.evaluate(() => {
+    const St = window.MosjesStore, P = window.MOSJES_PACKS, bad = [];
+    const missing = window.MOSJES_DECK.cards.filter((c) => !St.rarityOf(c.id)).map((c) => c.id);
+    const seen = { rare: 0, holo: 0 }, freeLast = {};
+    for (let i = 0; i < 600; i++) {
+      const ids = St.roll('obby-crew'), rs = ids.map((id) => P.rarity[id]);
+      if (ids.length !== 5 || new Set(ids).size !== 5) bad.push(ids.join());
+      if (rs.slice(0, 3).some((x) => x !== 'common') || rs[3] !== 'uncommon' || !['rare', 'holo'].includes(rs[4])) bad.push(rs.join());
+      seen[rs[4]]++;
+      const f = St.roll('free-weekly'), fr = f.map((id) => P.rarity[id]);
+      if (f.length !== 3 || fr[0] !== 'common' || fr[1] !== 'common' || fr[2] === 'common') bad.push('free ' + fr.join());
+      freeLast[fr[2]] = (freeLast[fr[2]] || 0) + 1;
+    }
+    return { missing, bad, seen, freeLast, start: P.startCoins, price: St.pack('obby-crew').price, bundle: St.pack('obby-crew').bundle };
+  });
+  expect(r.missing).toEqual([]);
+  expect(r.bad).toEqual([]);
+  expect(r.seen.holo).toBeGreaterThan(120);   // about 1 in 3 (33%)
+  expect(r.seen.holo).toBeLessThan(280);
+  expect(r.freeLast.uncommon).toBeGreaterThan(r.freeLast.rare);
+  expect(r).toMatchObject({ start: 500, price: 100, bundle: { count: 5, price: 400 } });
+});
+
+test('Phone: coins, drop rates, Buy 1 and Buy 5 spend coins and add packs; too few coins disables buying', async ({ page }) => {
+  const errors = await player(page, 500);
+  await expect(page.locator('#screen .shop-hd .coins b')).toHaveText('500');
+  await expect(page.locator('#screen .odds li')).toHaveCount(4);
+  await expect(page.locator('#screen .odds')).toContainText('33% last card');
+  await expect(page.locator('#screen .inside .chip')).toHaveCount(25);
+  await noSideScroll(page);
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/store-phone.png', fullPage: true });
+  for (const b of await page.locator('#screen .btn').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+
+  await page.locator('#screen [data-do=buy1]').click();
+  await expect.poll(() => route(page)).toBe('packs');
+  expect((await me(page)).coins).toBe(400);
+  expect((await me(page)).packs).toEqual({ 'obby-crew': 1 });
+
+  await page.goto(URL + '#store');
+  await expect(page.locator('#screen .mypacks')).toContainText('1 unopened pack');
+  await page.locator('#screen [data-do=buy5]').click();
+  await expect.poll(() => route(page)).toBe('packs');
+  expect((await me(page)).coins).toBe(0);
+  expect((await me(page)).packs).toEqual({ 'obby-crew': 6 });
+
+  await page.goto(URL + '#store');
+  await expect(page.locator('#screen [data-do=buy1]')).toBeDisabled();
+  await expect(page.locator('#screen [data-do=buy5]')).toBeDisabled();
+  await page.reload();
+  await expect(page.locator('#screen .mypacks')).toContainText('6 unopened packs');
+  await page.locator('#screen [data-do=open]').click();
+  await expect.poll(() => route(page)).toBe('packs');
+  await page.locator('#screen .back').click();
+  await expect.poll(() => route(page)).toBe('store');
+  await page.locator('#screen [data-do=home]').click();
+  await expect.poll(() => route(page)).toBe('dashboard');
+  expect(errors).toEqual([]);
+});
+
+test('Phone: the free pack can be claimed once a week; a new one is ready on Monday', async ({ page }) => {
+  const errors = await player(page, 0);
+  // Pretend it is Thursday 3 Dec 2026.
+  await page.evaluate(() => { window.MosjesStore.now = () => new Date(2026, 11, 3, 20, 0); window.Shell.go('dashboard'); });
+  await page.evaluate(() => window.Shell.go('store'));
+  await expect(page.locator('#screen .freebox.ready')).toContainText('Free pack ready');
+  await page.locator('#screen [data-do=claim]').click();
+  await expect.poll(() => route(page)).toBe('packs');
+  expect((await me(page)).packs).toEqual({ 'free-weekly': 1 });
+  expect((await me(page)).daily.packClaimed).toBe('2026-12-03');
+  await page.evaluate(() => window.Shell.go('store'));
+  await expect(page.locator('#screen .freebox')).toContainText('Next free pack: Monday 7 Dec');
+  await expect(page.locator('#screen [data-do=claim]')).toHaveCount(0);
+  // Sunday: still claimed. Monday: a new one.
+  const ready = await page.evaluate(() => {
+    const St = window.MosjesStore, p = window.MosjesSave.me();
+    St.now = () => new Date(2026, 11, 6, 23, 59); const sun = St.freeReady(p);
+    St.now = () => new Date(2026, 11, 7, 0, 1); const mon = St.freeReady(p);
+    return { sun, mon, again: St.claimFree().ok, twice: St.claimFree().error };
+  });
+  expect(ready).toEqual({ sun: false, mon: true, again: true, twice: 'You already have this week’s free pack.' });
+  expect((await me(page)).packs).toEqual({ 'free-weekly': 2 });
+  expect(errors).toEqual([]);
+});
+
+test.describe('Desktop 1920x1080', () => {
+  test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
+  test('Store: big booster left, free pack and drop rates right; no sideways scroll', async ({ page }) => {
+    const errors = await player(page, 500);
+    const booster = await page.locator('#screen .booster').boundingBox(), side = await page.locator('#screen .shop-side').boundingBox();
+    expect(side.x).toBeGreaterThan(booster.x + booster.width);
+    expect((await page.locator('#screen .booster .pack').boundingBox()).width).toBeGreaterThanOrEqual(250);
+    await noSideScroll(page);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/store-desktop.png' });
+    await page.locator('#screen [data-do=buy5]').click();
+    await expect.poll(() => route(page)).toBe('packs');
+    expect((await me(page)).coins).toBe(100);
+    expect(errors).toEqual([]);
+  });
+});

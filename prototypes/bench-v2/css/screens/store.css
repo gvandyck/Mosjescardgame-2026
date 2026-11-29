@@ -1,1 +1,101 @@
-/* Bench v2: styles for screen 5 (Store). Owned by that screen's chat. */
+/* Bench v2: styles for screen 5 (Store) + the pieces Pack opening shares (pack face, coins, rarity tags).
+   In the style guide as component "Store" (+ the rarity tokens). */
+:root {
+  /* Rarity colours (Pokémon-style tiers, data/packs.json) */
+  --rar-common: #bdb8d2;
+  --rar-uncommon: #86c9ff;
+  --rar-rare: #ffd36e;
+  --rar-holo: #ff5fc4;
+  --rar-holo-sheen: conic-gradient(#ff5fc4, #ffd36e, #7cffb0, #86c9ff, #c58bff, #ff5fc4);
+}
+
+/* Coins pill */
+.coin { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--ui-coin);
+  box-shadow: inset 0 0 0 2px rgba(0,0,0,.18), 0 0 8px rgba(255,211,110,.45); vertical-align: -2px; flex: none; }
+.coins { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px 0 11px; border-radius: var(--r-chip);
+  background: var(--ui-panel-strong); border: 1px solid var(--ui-line); white-space: nowrap; }
+.coins b { font: 800 16px/1 var(--font-head); color: var(--ui-text); }
+.coins small { font-size: 12px; color: var(--ui-muted); }
+
+/* Rarity tag: ● Common, ◆ Uncommon, ★ Rare, ★ Holo Rare */
+.rtag { display: inline-flex; align-items: center; gap: 5px; font: 800 12px/1 var(--font-head); letter-spacing: .04em; white-space: nowrap; }
+.rtag.r-common { color: var(--rar-common); }
+.rtag.r-uncommon { color: var(--rar-uncommon); }
+.rtag.r-rare { color: var(--rar-rare); }
+.rtag.r-holo { color: var(--rar-holo); }
+
+/* Pack face: a sealed booster, sized by --pw. Pink ring = booster, mint ring = the free pack. */
+@keyframes packsheen { 0% { transform: translateX(-120%) skewX(-18deg); } 55%, 100% { transform: translateX(320%) skewX(-18deg); } }
+.pack { --pw: 76px; --ring: var(--ui-accent-2); position: relative; display: block; width: var(--pw); aspect-ratio: 5 / 7; flex: none;
+  font-size: calc(var(--pw) / 23); border-radius: 1.1em; overflow: hidden; background: var(--card-black); color: #fff;
+  box-shadow: 0 0 0 .15em var(--ring), 0 0 2.4em rgba(255,95,196,.35); }
+.pack.free { --ring: var(--ui-accent); box-shadow: 0 0 0 .15em var(--ring), 0 0 2.4em rgba(124,255,176,.3); }
+.pack img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .6; }
+.pack::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,5,5,.15), rgba(5,5,5,.88)); }
+.pack .foil { position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; width: 35%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.38), transparent); animation: packsheen 3.2s ease-in-out infinite; }
+.pack .tear { position: absolute; z-index: 2; left: 0; right: 0; top: .9em; padding-bottom: .5em; border-bottom: .12em dashed rgba(255,255,255,.55);
+  text-align: center; font: 700 .62em/1 var(--font-body); letter-spacing: .24em; }
+.pack .pname { position: absolute; z-index: 2; left: 0; right: 0; bottom: 1.4em; text-align: center; font-family: var(--font-head); }
+.pack .pname b { display: block; font-weight: 800; font-size: 1.9em; letter-spacing: .04em; }
+.pack .pname small { display: block; margin-top: .25em; font-weight: 700; font-size: .78em; color: #EDE9FE; }
+.pack .pname i { display: block; margin-top: .4em; font: 600 .66em/1 var(--font-body); font-style: normal; color: var(--ui-muted); }
+@media (prefers-reduced-motion: reduce) { .pack .foil { animation: none; opacity: 0; } }
+
+/* The Store page */
+.store { gap: 12px; }
+.shop-hd { display: flex; align-items: center; gap: 10px; }
+.shop-hd h2 { flex: 1; font-size: 28px; }
+.btn.back { width: 44px; padding: 0; font-size: 26px; }
+.earn { color: var(--ui-muted); font-size: 13px; margin-top: -6px !important; }
+.shop-grid { display: flex; flex-direction: column; gap: 12px; }
+.shop-side { display: flex; flex-direction: column; gap: 12px; }
+.store h3 { margin: 0; font: 800 17px/1.2 var(--font-head); }
+.store .eyebrow { margin: 0; font: 700 11px/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ui-muted); }
+
+.freebox, .mypacks { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; }
+.freebox > div, .mypacks > div { flex: 1; min-width: 0; }
+.freebox b, .mypacks b { display: block; font: 800 15px/1.2 var(--font-head); }
+.freebox small, .mypacks small { display: block; margin-top: 3px; font-size: 12.5px; color: var(--ui-muted); }
+.freebox.ready { border: 1px dashed var(--ui-accent); }
+.freebox.ready b { color: var(--ui-accent); }
+
+.booster { display: flex; gap: 14px; padding: 14px; border-radius: 20px; align-items: center; }
+.booster .bshow .pack { --pw: 96px; }
+.booster .binfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.booster .blurb { color: var(--ui-muted); font-size: 13px; line-height: 1.4; }
+.booster .what { font-size: 13px; font-weight: 600; }
+.buy { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.buy .btn { flex: 1 1 120px; min-height: 52px; font-size: 15px; gap: 6px; }
+.buy .buy1 { background: var(--ui-accent-2); color: var(--ui-accent-2-text); border-color: transparent; }
+.buy .btn small { font: 700 11px/1 var(--font-body); padding: 3px 6px; border-radius: 999px; background: var(--ui-coin); color: #0d0b14; }
+.store .err { font-size: 13px; }
+
+.odds, .inside { padding: 14px 16px; border-radius: 20px; display: flex; flex-direction: column; gap: 10px; }
+.odds ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.odds li { display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: 10px; font-size: 13px; }
+.odds .obar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
+.odds .obar i { display: block; height: 100%; border-radius: 4px; }
+.odds .obar i.r-common { background: var(--rar-common); }
+.odds .obar i.r-uncommon { background: var(--rar-uncommon); }
+.odds .obar i.r-rare { background: var(--rar-rare); }
+.odds .obar i.r-holo { background: var(--rar-holo); }
+.odds .val { font-weight: 600; text-align: right; white-space: nowrap; }
+.store .small { color: var(--ui-muted); font-size: 12.5px; line-height: 1.45; }
+.inrow { display: flex; flex-direction: column; gap: 6px; }
+.inrow .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.inrow .chip { font-size: 12px; padding: 5px 10px; }
+
+@media (min-width: 1100px) {
+  .store { max-width: 1160px; gap: 16px; }
+  .shop-hd h2 { font-size: 40px; }
+  .earn { font-size: 15px; }
+  .shop-grid { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 20px; align-items: start; }
+  .booster { flex-direction: column; text-align: center; padding: 36px 32px; gap: 24px; }
+  .booster .bshow .pack { --pw: 260px; }
+  .booster .binfo { align-items: center; gap: 8px; width: 100%; max-width: 480px; }
+  .booster h3 { font-size: 30px; }
+  .booster .blurb, .booster .what { font-size: 16px; }
+  .buy { width: 100%; }
+  .buy .btn { min-height: 60px; font-size: 18px; }
+}
