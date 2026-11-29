@@ -6,7 +6,7 @@ Branch `claude/bench-v2-dashboard-d02cda` (worktree, cut from `proto/bench-v2`);
 - **`prototypes/bench-v2/js/app/dashboard.js`** (replaces the placeholder; route `dashboard`, `needsPlayer: true`). Design: canvas board `Lobby`, theme E · Midnight Glass. Blocks:
   - **Top bar** (`.dash-top`, still `.topbar` so `shell.spec.js` keeps passing): logo (desktop), nav, coin pill, your avatar + name, **Switch player** (`MosjesSave.logout()` → `#login`).
   - **Nav** (`.dnav`): Play (= this page), Decks (greyed "soon", no screen yet), Collection `#collection`, Shop `#store`, Vault `#slabs`. Real `<a href>` links. Phone: a fixed row of buttons along the bottom; desktop: inside the top bar.
-  - **Battle hero**: art of **Gandoe The Destroyer** (`assets/mosje-art/gandoe-the-destroyer.jpg`), "Hi, <name>", "Klaar voor de strijd?", your deck (`deck.json` meta name, "Obby Crew") and your record (`stats`). Buttons: **Play** (`data-do=play`, = with a friend on this phone), **Vs bot** (`data-do=bot`), **Change deck** (disabled, "soon").
+  - **Battle hero**: art of **Gandoe The Destroyer** (`assets/mosje-art/gandoe-the-destroyer.jpg`), "Hi, <name>", "Klaar voor de strijd?", your deck (`deck.json` meta name, "Obby Crew") and your record (`stats`: "2 wins · 1 loss"). Buttons: **Play** (`data-do=play` → `#game`, the start screen where you pick a mode), **Vs bot** (`data-do=bot` → `#game/bot`, Player vs Bot straight away), **Change deck** (disabled, "soon").
   - **Tiles**: Decks ("Obby Crew · 30 cards", not a link), Collection ("3 / 25 cards" = distinct `deck.json` cards with count > 0), Slab Vault ("2 slabs" / "No slabs yet").
   - **Shop panel**: "Go to the shop" → `#store`; **packs to open** (sum of `packs`) with Open → `#packs`, or "No packs to open yet".
   - **Daily goals**: "Coming soon" chip + grey placeholder bars. No jobs, no coin amounts.
@@ -19,15 +19,16 @@ Branch `claude/bench-v2-dashboard-d02cda` (worktree, cut from `proto/bench-v2`);
 - **Daily goals:** a box that says "coming soon"; no made-up jobs or coins.
 - **Hero art:** "keep Gandoe for now, looks cool!" = the design's Gandoe The Destroyer art (not a card in the 25; decoration only).
 - **Phone menu:** a row of buttons along the bottom.
-- **Play = with a friend** on this phone (hot-seat); **Vs bot** = against the computer.
+- ~~Play = with a friend on this phone~~: hot-seat was dropped later the same day. New pick: **Play opens the game's start screen (pick a mode)**; **Vs bot** starts Player vs Bot at once.
+- From the Store session (via screen 1): new players start with **500 coins** (`save.js` DEFAULTS, merged into this branch); there is a **free pack every week**, so the Shop panel says "Boosters, and a free pack every week, are in the shop." No prices on the dashboard.
 
 ## Other choices (mine, small)
 - No "Daily Pack is ready / Claim" and no "Festival Booster · 250" in the Shop panel: those numbers belong to the Store chat. It just points to the shop and shows packs to open. Once Store has the Daily Pack, a "ready / claimed" line can read `daily.packClaimed`.
 - Decks and Change deck are greyed "soon" (PLAN open question 4).
 - The phone top bar has no blur: a blurred parent traps the fixed bottom nav inside it (found by the tests).
 
-## For screen 4 (game link-up)
-Both Play and Vs bot do `Shell.go('game')` and land on the game's start screen. What I'd want: a way to start straight into a mode, e.g. `UI.startFromDashboard('hot' | 'bot')` or `#game/hot` / `#game/bot` (needs `router.js` to pass the part after `/`). When it exists, change the two lines in `render()`'s click handler.
+## Link with screen 4 (game link-up)
+Vs bot goes to `#game/bot` (screen 4's link, branch `claude/bench-v2-game-link-de8201`). On this branch alone that hash is unknown and bounces back to the dashboard; it starts a game once screen 4 is merged. The test checks only the link target, so it passes before and after the merge. Wins and losses come from `stats`, which screen 4 fills.
 
 ## How to run and test
 - Play: `npx http-server . -p 5510 -a 0.0.0.0 -c-1` from the repo root → `http://localhost:5510/prototypes/bench-v2/#dashboard`.

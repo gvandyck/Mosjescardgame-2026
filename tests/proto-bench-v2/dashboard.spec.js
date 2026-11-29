@@ -17,6 +17,13 @@ async function loggedIn(page, name = 'Gandalf') {
   await expect.poll(() => route(page)).toBe('dashboard');
   return errors;
 }
+/* Click Vs bot and return the first hash it asks for. */
+async function botTarget(page) {
+  await page.evaluate(() => { window.__hashes = []; addEventListener('hashchange', (e) => window.__hashes.push(new URL(e.newURL).hash), { once: true }); });
+  await page.locator('#screen [data-do=bot]').click();
+  await expect.poll(() => page.evaluate(() => window.__hashes.length)).toBeGreaterThan(0);
+  return page.evaluate(() => window.__hashes[0]);
+}
 const route = (page) => page.evaluate(() => window.Shell.current());
 const k = (page, key) => page.locator('#screen [data-k=' + key + ']');
 async function noSideScroll(page) {
@@ -43,7 +50,9 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     const errors = await loggedIn(page);
     await expect(page.locator('#screen .dash-hero h2')).toHaveText('Hi, Gandalf');
     await expect(page.locator('#screen .hero-big')).toHaveText('Klaar voor de strijd?');
-    await expect(k(page, 'coins')).toHaveText('0');
+    // Start coins come from save.js (500 since 29 Nov); the dashboard only shows what the save holds.
+    const start = await page.evaluate(() => window.MosjesSave.me().coins);
+    await expect(k(page, 'coins')).toHaveText(String(start).replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
     await expect(k(page, 'collection')).toHaveText('0 / 25 cards');
     await expect(k(page, 'slabs')).toHaveText('No slabs yet');
     await expect(k(page, 'packs')).toHaveText('No packs to open yet');
@@ -77,7 +86,7 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     await expect(k(page, 'slabs')).toHaveText('2 slabs');
     await expect(k(page, 'latest')).toHaveText('Kannetje Melk · Grade 10');
     await expect(k(page, 'packs')).toHaveText('3 packs');
-    await expect(k(page, 'record')).toHaveText('2 wins in 3 games');
+    await expect(k(page, 'record')).toHaveText('2 wins · 1 loss');
     await page.reload();
     await expect(k(page, 'coins')).toHaveText('1.250');
     if (SHOTS) await page.screenshot({ path: SHOTS + '/dash2-phone.png' });
@@ -97,13 +106,16 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     }
     await expect(page.locator('#screen .dnav .soon')).toHaveText(/Decks/);
     await expect(page.locator('#screen .hero-btns [disabled]')).toContainText('Change deck');
-    for (const what of ['play', 'bot']) {
-      await page.locator('#screen [data-do=' + what + ']').click();
-      await expect.poll(() => route(page)).toBe('game');
-      await expect(page.locator('#layer .panel.start')).toBeVisible();
-      await page.locator('#layer [data-do=home]').click();
-      await expect.poll(() => route(page)).toBe('dashboard');
-    }
+    // Play → the game's start screen (pick a mode).
+    await page.locator('#screen [data-do=play]').click();
+    await expect.poll(() => route(page)).toBe('game');
+    await expect(page.locator('#layer .panel.start')).toBeVisible();
+    await page.locator('#layer [data-do=home]').click();
+    await expect.poll(() => route(page)).toBe('dashboard');
+    // Vs bot → #game/bot (screen 4 starts Player vs Bot from it). Only the link target is checked here,
+    // so this passes before and after screen 4's branch is merged.
+    expect(await botTarget(page)).toBe('#game/bot');
+    await expect.poll(() => route(page)).not.toBe('login');
     await page.locator('#screen [data-do=switch]').click();
     await expect.poll(() => route(page)).toBe('login');
     await expect(page.locator('#screen .profile')).toHaveCount(1);
@@ -133,8 +145,7 @@ test.describe('Desktop 1920x1080', () => {
     await page.locator('#screen .dnav a[href="#store"]').click();
     await expect.poll(() => route(page)).toBe('store');
     await page.goBack();
-    await page.locator('#screen [data-do=bot]').click();
-    await expect(page.locator('#layer .panel.start')).toBeVisible();
+    expect(await botTarget(page)).toBe('#game/bot');
     expect(errors).toEqual([]);
   });
 });

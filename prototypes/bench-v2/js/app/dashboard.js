@@ -52,16 +52,16 @@
   }
 
   function hero(p, s) {
-    const st = s.stats.games ? plural(s.stats.wins, 'win', 'wins') + ' in ' + plural(s.stats.games, 'game', 'games') : 'No games played yet';
+    const st = s.stats.games ? plural(s.stats.wins, 'win', 'wins') + ' · ' + plural(s.stats.losses, 'loss', 'losses') : 'No games played yet';
     return '<section class="dash-hero hero-battle">' +
       '<img class="hero-art" src="' + ART(HERO_ART) + '" alt="Gandoe, The Destroyer">' +
       '<div class="hero-copy"><p class="eyebrow">Battle</p><h2>Hi, ' + esc(p.name) + '</h2>' +
       '<p class="hero-big">Klaar voor de strijd?</p>' +
       '<p class="hero-sub">Your deck: <b>' + esc(s.deckName) + '</b><br><span data-k="record">' + st + '</span></p>' +
-      '<div class="hero-btns"><button class="btn primary big" data-do="play" aria-label="Play with a friend on this phone">Play</button>' +
+      '<div class="hero-btns"><button class="btn primary big" data-do="play" aria-label="Play: pick a game mode">Play</button>' +
       '<button class="btn hero-ghost" data-do="bot">Vs bot</button>' +
       '<button class="btn hero-ghost" disabled title="Coming soon">Change deck <small>soon</small></button></div>' +
-      '<p class="hero-hint">Play = with a friend on this phone, passing it after each turn.</p></div></section>';
+      '<p class="hero-hint">Play: pick a mode. Vs bot: a game against the computer, straight away.</p></div></section>';
   }
 
   function tile(href, title, sub, art, key) {
@@ -85,7 +85,7 @@
         '<a class="btn primary" href="#packs">Open</a></div>'
       : '<div class="dpacks none"><span data-k="packs">No packs to open yet</span></div>';
     return '<section class="glass dpanel dshop"><div class="dpanel-hd"><h3>Shop</h3><a href="#store">All boosters</a></div>' +
-      '<p class="dmuted">Boosters and the Daily Pack are in the shop.</p>' +
+      '<p class="dmuted">Boosters, and a free pack every week, are in the shop.</p>' +
       '<a class="btn dshop-go" href="#store">' + COIN + 'Go to the shop</a>' + packs + '</section>';
   }
 
@@ -109,9 +109,10 @@
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do]');
       if (!b || b.disabled) return;
-      // Play = hot-seat, Vs bot = the bot (Gandalf, 29 Nov). Passing the mode into the game is screen 4's job;
-      // until then both open the game's start screen.
-      if (b.dataset.do === 'play' || b.dataset.do === 'bot') Shell.go('game');
+      // Play = the game's start screen, where you pick a mode (Gandalf, 29 Nov; hot-seat was dropped).
+      // Vs bot = #game/bot, which starts Player vs Bot straight away (screen 4's link).
+      if (b.dataset.do === 'play') Shell.go('game');
+      if (b.dataset.do === 'bot') Shell.go('game/bot');
       if (b.dataset.do === 'switch') { Save.logout(); Shell.go('login'); }
     };
   }
