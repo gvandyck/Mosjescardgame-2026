@@ -80,7 +80,7 @@ test('Phone: a new player gets the starter deck once; counts, chips, Missing, ne
 
   // Tap a card → big view → Close.
   await page.locator('[data-card=jeffrey-strongman]').click();
-  await expect(page.locator('.coll-view .mc')).toBeVisible();
+  await expect(page.locator('.coll-view .mc').first()).toBeVisible();
   await expect(page.locator('.coll-view')).toContainText('You own 1 copy');
   // The grade guess per copy (the Slabs screen's block) shows when that code is loaded (after the merge).
   if (await page.evaluate(() => !!(window.MosjesSlabs && window.MosjesSlabs.mountCondition))) {
@@ -89,7 +89,7 @@ test('Phone: a new player gets the starter deck once; counts, chips, Missing, ne
   } else {
     await expect(page.locator('.coll-view .coll-cond')).toHaveCount(0);
   }
-  await page.locator('.coll-view .btn').click();
+  await page.locator('.coll-view [data-do=close]').click();
   await expect(page.locator('.coll-view')).toHaveCount(0);
 
   await noSideScroll(page);
@@ -105,8 +105,8 @@ test('Phone: Slab Vault shows the showcase slab big, the rest in a row (best fir
   const errors = await login(page);
   await page.evaluate((slabs) => window.MosjesSave.changeMe((m) => { m.slabs = slabs; }), SLABS);
   await page.goto(URL + '#collection');
-  // No showcase picked yet: the first slab made (s3, at: 1) is the showcase.
-  await expect(page.locator('.featured .slab')).toHaveAttribute('data-slab', 's3');
+  // No showcase picked yet: the Slabs screen's pick (MosjesSlabs.featured) is used, which is the newest slab (s4, at: 4).
+  await expect(page.locator('.featured .slab')).toHaveAttribute('data-slab', 's4');
   // The player picked s1 as showcase on the Slabs screen (save field slabVault.featured).
   await page.evaluate(() => window.MosjesSave.changeMe((m) => { m.slabVault = { featured: 's1' }; }));
   await page.goto(URL + '#dashboard');
@@ -121,7 +121,7 @@ test('Phone: Slab Vault shows the showcase slab big, the rest in a row (best fir
   if (SHOTS) await page.screenshot({ path: SHOTS + '/collection-phone.png' });
   if (SHOTS) await page.screenshot({ path: SHOTS + '/collection-phone-full.png', fullPage: true });
   await page.locator('.slab-row .slab').first().click();
-  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('slabs');
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('slab'); // that slab's own page (Slabs screen, merged)
   await page.goto(URL + '#collection');
   await page.locator('[data-do=store]').click();
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('store');
@@ -143,15 +143,10 @@ test('Desktop 1920×1080: vault on the left, a wide grid on the right, no sidewa
   await noSideScroll(page);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/collection-desktop.png' });
   await page.locator('[data-card=gandoe-cloude-wizard]').click();
-  const v = await page.locator('.coll-view .mc').boundingBox();
+  const v = await page.locator('.coll-view .mc').first().boundingBox();
   expect(v.height).toBeLessThanOrEqual(1080);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/collection-viewer-desktop.png' });
-  await expect(page.locator('.coll-view .rarity')).toHaveCount(0); // no rarity data → no rarity line
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.coll-view')).toHaveCount(0);
-  // Rarity (test data until js/packs-data.js lands from the Store + Packs branch): shown as text.
-  await page.evaluate(() => { window.MOSJES_PACKS = { rarity: { 'gandoe-cloude-wizard': 'Rare', 'kannetje-melk': 'Common' } }; });
-  await page.locator('[data-card=gandoe-cloude-wizard]').click();
+  // Rarity comes from js/packs-data.js (Store + Packs, merged 29 Nov): Gandoe is a Rare.
   await expect(page.locator('.coll-view .rarity')).toHaveText('Rare');
   await page.keyboard.press('Escape');
   await page.goto(URL + '#dashboard');

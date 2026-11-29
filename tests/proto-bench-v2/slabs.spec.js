@@ -168,7 +168,9 @@ test.describe('Phone 412', () => {
       slabVault: { hidden: { 'youri-speedrunner': [report(7, 8, 7, 9), report(10, 10, 10, 10), report(6, 9, 9, 9)] } } });
     await page.goto(URL + '#dashboard');
     await page.evaluate(() => {
-      const box = document.createElement('div'); box.id = 'viewer'; document.body.appendChild(box);
+      const box = document.createElement('div'); box.id = 'viewer';
+      box.style.cssText = 'position:fixed;inset:0;z-index:100;overflow:auto;background:#0c0b11'; // above the dashboard's phone nav bar
+      document.body.appendChild(box);
       window.MosjesSlabs.mountCondition(box, 'youri-speedrunner');
     });
     await expect(page.locator('#viewer .cond-copies .chip')).toHaveCount(3);
@@ -177,6 +179,7 @@ test.describe('Phone 412', () => {
     await expect(page.locator('#viewer .cond-look')).toHaveClass(/c0 s0 k0/);
     if (SHOTS) await page.locator('#viewer').screenshot({ path: SHOTS + '/slabs-condition-box.png' });
     await page.locator('#viewer [data-send]').click();
+    await page.evaluate(() => document.getElementById('viewer').remove()); // the test box, not part of the app
     await expect.poll(() => route(page)).toBe('slabs-grade');
     await expect(page.locator('#screen [data-pick=youri-speedrunner]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#screen .cond-copies [data-copy="1"]')).toHaveAttribute('aria-pressed', 'true');

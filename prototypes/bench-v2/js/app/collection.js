@@ -24,7 +24,13 @@
   const no = (c) => String(CARDS.indexOf(c) + 1).padStart(2, '0');
   const cardLabel = (c) => (c.epithet ? c.name + ' · ' + c.epithet : c.name);
   /* Rarity per card comes from the Store + Packs screen (js/packs-data.js → MOSJES_PACKS.rarity); text only, shown once it exists. */
-  const rarity = (c) => (global.MOSJES_PACKS && global.MOSJES_PACKS.rarity && global.MOSJES_PACKS.rarity[c.id]) || '';
+  /* packs-data.js stores an id per card ('rare'); show its name from MOSJES_PACKS.rarities ('Rare'). */
+  const rarity = (c) => {
+    const P = global.MOSJES_PACKS, id = P && P.rarity && P.rarity[c.id];
+    if (!id) return '';
+    const r = (P.rarities || []).find((x) => x.id === id);
+    return r ? r.name : id;
+  };
 
   /* The starter deck: every card of deck.json with its copies. Given once per player (flag: starterDeck). */
   function giveStarter() {

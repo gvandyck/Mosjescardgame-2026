@@ -47,9 +47,9 @@ There's also a third canvas page (`#page-c71058556eba`) that isn't in the saved 
 | 2 | Dashboard | done 29 Nov | [HANDOFF-02-dashboard.md](HANDOFF-02-dashboard.md) |
 | 3 | Collection (+ Slab Vault row, read-only at first) | done 29 Nov | [HANDOFF-03-collection.md](HANDOFF-03-collection.md) |
 | 4 | Game: link it into the shell (Play / Vs bot from the dashboard, back after the end screen; coins for a win) | done 29 Nov | [HANDOFF-04-game-link.md](HANDOFF-04-game-link.md) |
-| 5 | Store | not started | — |
-| 6 | Pack opening | not started | — |
-| 7 | Slab reveal + slab detail | not started | — |
+| 5 | Store | done 29 Nov | [HANDOFF-05-06-store-packs.md](HANDOFF-05-06-store-packs.md) |
+| 6 | Pack opening | done 29 Nov | [HANDOFF-05-06-store-packs.md](HANDOFF-05-06-store-packs.md) |
+| 7 | Slab reveal + slab detail | done 29 Nov | [HANDOFF-07-slabs.md](HANDOFF-07-slabs.md) |
 
 ## Working in parallel (from 29 Nov, Gandalf: "start all screens at once")
 Screens 2–7 are built at the same time, one chat each, each in its **own git worktree on its own branch** (cut from `proto/bench-v2`). The screen-1 chat merges the branches back into `proto/bench-v2` when Gandalf says so. To keep the chats out of each other's way:
