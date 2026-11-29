@@ -21,6 +21,17 @@
     return R.renderCard(d, { art: UI.art(d), width });
   };
 
+  /* Holo (js/holo.js): a card that tilts toward the pointer and catches the light (no pop-out in the game).
+     holoCard = card + its own hover host (the sheets); holoFace = just the tilting card, for a button that is the host (the hand). */
+  UI.holoCard = (instOrId, width) => {
+    const d = E.def(instOrId), h = R.renderCard(d, { art: UI.art(d), width });
+    return window.MosjesHolo ? window.MosjesHolo.card(h, d.id) : h;
+  };
+  UI.holoFace = (instOrId, width) => {
+    const d = E.def(instOrId), h = R.renderCard(d, { art: UI.art(d), width });
+    return window.MosjesHolo ? '<span class="holo-3d">' + window.MosjesHolo.layers(h, d.id) + '</span>' : h;
+  };
+
   /* A Mosje in play as a board tile. extra: { width, active, them, target, dim } */
   UI.tile = (s, m, extra) => {
     const d = E.def(m);
