@@ -1,0 +1,39 @@
+{
+  "status": "Decided by Gandalf 29 Nov 2026 (Store + Pack opening chat). Rarity per card picked Pokémon style on his request. Edit here, then run: node tools/make-packs-js.cjs",
+  "startCoins": 500,
+  "rarities": [
+    { "id": "common",   "name": "Common",    "symbol": "●", "rank": 1 },
+    { "id": "uncommon", "name": "Uncommon",  "symbol": "◆", "rank": 2 },
+    { "id": "rare",     "name": "Rare",      "symbol": "★", "rank": 3 },
+    { "id": "holo",     "name": "Holo Rare", "symbol": "★", "rank": 4 }
+  ],
+  "rarity": {
+    "energy-physical": "common", "energy-digital": "common", "energy-creative": "common",
+    "kannetje-melk": "common", "kleine-taks": "common", "rebouleh": "common", "kan-het": "common",
+    "ronald-kip": "uncommon", "dikke-jonko": "uncommon", "varkenspootjes": "uncommon",
+    "te-hard-gaan": "uncommon", "bowie-stormey": "uncommon", "the-protector": "uncommon", "ff-haaltje-nemen": "uncommon",
+    "gym": "uncommon", "arcade": "uncommon", "bank-chilling": "uncommon",
+    "gandoe-cloude-wizard": "rare", "coert-tech-savant": "rare", "binti-sharp-tongue": "rare", "youri-speedrunner": "rare",
+    "jeffrey-strongman": "holo", "michelle-iron-tuk": "holo", "alyssa-bulldozer": "holo", "ronald-dr-phill-osoof": "holo"
+  },
+  "packs": [
+    {
+      "id": "obby-crew", "name": "Obby Crew Booster", "blurb": "Any of the 25 cards of the Obby Crew deck", "price": 100,
+      "bundle": { "count": 5, "price": 400 },
+      "art": "assets/mosje-art/Gandoe The Unpredictable Wizard.jpeg", "artPos": "50% 22%",
+      "slots": [
+        { "odds": { "common": 100 } }, { "odds": { "common": 100 } }, { "odds": { "common": 100 } },
+        { "odds": { "uncommon": 100 } },
+        { "odds": { "rare": 67, "holo": 33 } }
+      ]
+    },
+    {
+      "id": "free-weekly", "name": "Free Weekly Pack", "blurb": "A small free pack, a new one every Monday", "price": 0, "free": "weekly",
+      "art": "assets/mosje-art/Jeffrey-The-Strongman.JPG", "artPos": "50% 22%",
+      "slots": [
+        { "odds": { "common": 100 } }, { "odds": { "common": 100 } },
+        { "odds": { "uncommon": 75, "rare": 20, "holo": 5 } }
+      ]
+    }
+  ]
+}
