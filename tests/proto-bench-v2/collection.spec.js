@@ -1,0 +1,149 @@
+// Bench v2 screen 3: Collection + the Slab Vault row (read-only). Phone and desktop.
+// Run: BENCH_PORT=5522 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs collection
+import { test, expect } from '@playwright/test';
+
+const URL = '/prototypes/bench-v2/index.html';
+const SHOTS = process.env.SHOT_DIR;
+
+async function login(page, name = 'Gandalf') {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(URL);
+  await page.evaluate((n) => { window.MosjesSave.reset(); window.MosjesSave.create(n); }, name);
+  return errors;
+}
+const me = (page) => page.evaluate(() => window.MosjesSave.me());
+const deck = (page) => page.evaluate(() => window.MOSJES_DECK.cards.map((c) => ({ id: c.id, kind: c.kind, copies: c.copies || 1 })));
+async function noSideScroll(page) {
+  const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+  expect(sw).toBeLessThanOrEqual(cw);
+}
+// Test data for slabs (the Slabs screen makes real ones).
+const SLABS = [
+  { id: 's1', cardId: 'kannetje-melk', grade: 10, at: 3 },
+  { id: 's2', cardId: 'gym', grade: 9, at: 2 },
+  { id: 's3', cardId: 'alyssa-bulldozer', grade: 8, at: 1 },
+  { id: 's4', cardId: 'the-protector', grade: 7, at: 4 }
+];
+
+test('Phone: a new player gets the starter deck once; counts, chips, Missing, new outline, viewer, back', async ({ page }) => {
+  const errors = await login(page);
+  const cards = await deck(page);
+  await page.goto(URL + '#collection');
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('collection');
+
+  // Starter deck = the whole 30-card deck, given once, all seen.
+  let p = await me(page);
+  for (const c of cards) expect(p.collection[c.id]).toBe(c.copies);
+  expect(Object.values(p.collection).reduce((a, b) => a + b, 0)).toBe(30);
+  expect(p.starterDeck && p.starterDeck.at).toBeTruthy();
+  await page.reload();
+  p = await me(page);
+  expect(p.collection['energy-physical']).toBe(3); // not given twice
+
+  await expect(page.locator('.coll-counts [data-n=owned]')).toContainText(cards.length + ' / ' + cards.length);
+  await expect(page.locator('.coll-grid .cell')).toHaveCount(cards.length);
+  await expect(page.locator('.cell.new')).toHaveCount(0);
+  await expect(page.locator('.cell', { has: page.locator('[data-card=energy-physical]') }).locator('.count-badge')).toHaveText('×3');
+  await expect(page.locator('.vault.empty')).toBeVisible();
+
+  // Chips filter by kind; Energy is the extra chip Gandalf asked for.
+  const chipIds = ['all', 'mosje', 'piecie', 'place', 'snelle', 'energy', 'missing'];
+  await expect(page.locator('.coll-chips .chip')).toHaveCount(chipIds.length);
+  for (const k of ['mosje', 'piecie', 'place', 'snelle', 'energy']) {
+    await page.locator('[data-filter=' + k + ']').click();
+    await expect(page.locator('[data-filter=' + k + ']')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.coll-grid .cell')).toHaveCount(cards.filter((c) => c.kind === k).length);
+  }
+  await page.locator('[data-filter=missing]').click();
+  await expect(page.locator('.coll-empty')).toContainText('every card');
+
+  // A card you don't own shows as "?", a new card gets the dashed outline once.
+  await page.evaluate(() => window.MosjesSave.changeMe((m) => {
+    delete m.collection['gym'];
+    m.collection['arcade'] = 2; delete m.seen['arcade'];
+  }));
+  await page.locator('[data-do=home]').click();
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
+  await page.goto(URL + '#collection');
+  await page.locator('[data-filter=all]').click();
+  await expect(page.locator('.cell.missing')).toHaveCount(1);
+  await expect(page.locator('.cell.new')).toHaveCount(1);
+  await expect(page.locator('.cell.new .count-badge')).toHaveText('×2');
+  expect((await me(page)).seen['arcade']).toBe(true);
+  await page.locator('[data-filter=missing]').click();
+  await expect(page.locator('.coll-grid .cell.missing')).toHaveCount(1);
+  await page.locator('[data-filter=all]').click();
+  await page.reload();
+  await expect(page.locator('.cell.new')).toHaveCount(0); // seen now
+
+  // Tap a card → big view → Close.
+  await page.locator('[data-card=jeffrey-strongman]').click();
+  await expect(page.locator('.coll-view .mc')).toBeVisible();
+  await expect(page.locator('.coll-view')).toContainText('You own 1 copy');
+  await page.locator('.coll-view .btn').click();
+  await expect(page.locator('.coll-view')).toHaveCount(0);
+
+  await noSideScroll(page);
+  for (const b of await page.locator('#screen .btn, #screen .chip').all()) {
+    expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  }
+  const w = (await page.locator('.coll-grid .cell-btn .mc').first().boundingBox()).width;
+  expect(w).toBeGreaterThan(95);
+  expect(errors).toEqual([]);
+});
+
+test('Phone: Slab Vault shows the best slab featured, the rest in a row; tapping goes to #slabs', async ({ page }) => {
+  const errors = await login(page);
+  await page.evaluate((slabs) => window.MosjesSave.changeMe((m) => { m.slabs = slabs; }), SLABS);
+  await page.goto(URL + '#collection');
+  await expect(page.locator('.featured .slab')).toHaveAttribute('data-slab', 's1');
+  await expect(page.locator('.featured .slab')).toHaveClass(/ten/);
+  await expect(page.locator('.slab-row .slab')).toHaveCount(3);
+  await expect(page.locator('.slab-row .slab').first()).toHaveAttribute('data-slab', 's2');
+  await expect(page.locator('.coll-counts [data-n=tens]')).toHaveText('1');
+  await expect(page.locator('.coll-counts')).toContainText('4 slabs in your vault');
+  await noSideScroll(page);
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/collection-phone.png' });
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/collection-phone-full.png', fullPage: true });
+  await page.locator('.slab-row .slab').first().click();
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('slabs');
+  await page.goto(URL + '#collection');
+  await page.locator('[data-do=store]').click();
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('store');
+  expect(errors).toEqual([]);
+});
+
+test('Desktop 1920×1080: vault on the left, a wide grid on the right, no sideways scrolling', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, hasTouch: false, isMobile: false });
+  const page = await ctx.newPage();
+  const errors = await login(page);
+  await page.evaluate((slabs) => window.MosjesSave.changeMe((m) => { m.slabs = slabs; }), SLABS);
+  await page.goto(URL + '#collection');
+  await expect(page.locator('.coll-grid .cell').first()).toBeVisible();
+  const side = await page.locator('.coll-side').boundingBox();
+  const main = await page.locator('.coll-main').boundingBox();
+  expect(side.x + side.width).toBeLessThan(main.x);
+  const cols = await page.evaluate(() => getComputedStyle(document.querySelector('.coll-grid')).gridTemplateColumns.split(' ').length);
+  expect(cols).toBeGreaterThanOrEqual(5);
+  await noSideScroll(page);
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/collection-desktop.png' });
+  await page.locator('[data-card=gandoe-cloude-wizard]').click();
+  const v = await page.locator('.coll-view .mc').boundingBox();
+  expect(v.height).toBeLessThanOrEqual(1080);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.coll-view')).toHaveCount(0);
+  await page.locator('[data-do=home]').click();
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+test('Without a player, #collection goes to Login', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => window.MosjesSave.reset());
+  await page.goto(URL + '#collection');
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('login');
+});
