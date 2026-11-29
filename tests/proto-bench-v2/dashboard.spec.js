@@ -1,0 +1,151 @@
+// Bench v2 screen 2: the Dashboard (Lobby, Midnight Glass). Phone (Pixel 8 Pro, 412 px) and desktop 1920x1080.
+// Run: BENCH_PORT=5521 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs dashboard
+import { test, expect } from '@playwright/test';
+
+const URL = '/prototypes/bench-v2/index.html';
+const SHOTS = process.env.SHOT_DIR;
+const PIXEL = { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true };
+
+async function loggedIn(page, name = 'Gandalf') {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(URL);
+  await page.evaluate((n) => { window.MosjesSave.reset(); window.MosjesSave.create(n); }, name);
+  await page.goto(URL + '#dashboard');
+  await page.reload();
+  await expect.poll(() => route(page)).toBe('dashboard');
+  return errors;
+}
+/* Click Vs bot and return the first hash it asks for. */
+async function botTarget(page) {
+  await page.evaluate(() => { window.__hashes = []; addEventListener('hashchange', (e) => window.__hashes.push(new URL(e.newURL).hash), { once: true }); });
+  await page.locator('#screen [data-do=bot]').click();
+  await expect.poll(() => page.evaluate(() => window.__hashes.length)).toBeGreaterThan(0);
+  return page.evaluate(() => window.__hashes[0]);
+}
+const route = (page) => page.evaluate(() => window.Shell.current());
+const k = (page, key) => page.locator('#screen [data-k=' + key + ']');
+async function noSideScroll(page) {
+  const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+  expect(sw).toBeLessThanOrEqual(cw);
+}
+/* Some saved progress, as other screens would write it (only deck.json card ids). */
+async function fillSave(page) {
+  await page.evaluate(() => window.MosjesSave.changeMe((p) => {
+    p.coins = 1250;
+    p.collection = { 'jeffrey-strongman': 2, 'kannetje-melk': 1, gym: 1, 'binti-sharp-tongue': 0 };
+    p.packs = { daily: 1, booster: 2 };
+    p.slabs = [{ id: 's1', cardId: 'gym', grade: 8, at: 1 }, { id: 's2', cardId: 'kannetje-melk', grade: 10, at: 2 }];
+    p.stats = { games: 3, wins: 2, losses: 1 };
+  }));
+  await page.reload();
+  await expect.poll(() => route(page)).toBe('dashboard');
+}
+
+test.describe('Phone (Pixel 8 Pro)', () => {
+  test.use(PIXEL);
+
+  test('A new player sees zeros, coming soon, and the bottom nav; nothing is made up', async ({ page }) => {
+    const errors = await loggedIn(page);
+    await expect(page.locator('#screen .dash-hero h2')).toHaveText('Hi, Gandalf');
+    await expect(page.locator('#screen .hero-big')).toHaveText('Klaar voor de strijd?');
+    // Start coins come from save.js (500 since 29 Nov); the dashboard only shows what the save holds.
+    const start = await page.evaluate(() => window.MosjesSave.me().coins);
+    await expect(k(page, 'coins')).toHaveText(String(start).replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
+    await expect(k(page, 'collection')).toHaveText('0 / 25 cards');
+    await expect(k(page, 'slabs')).toHaveText('No slabs yet');
+    await expect(k(page, 'packs')).toHaveText('No packs to open yet');
+    await expect(k(page, 'record')).toHaveText('No games played yet');
+    await expect(page.locator('#screen .dgoals')).toContainText('Coming soon');
+    await expect(page.locator('#screen .dgoals')).not.toContainText(/\+\d/);   // no invented rewards
+    // The nav sits along the bottom of the screen, always visible.
+    const nav = await page.locator('#screen .dnav').boundingBox();
+    expect(nav.y + nav.height).toBeCloseTo(915, 0);
+    await expect(page.locator('#screen .dnav-i')).toHaveCount(5);
+    await expect(page.locator('#screen .dnav-i.here')).toHaveText('Play');
+    for (const b of await page.locator('#screen .btn, #screen .dnav-i, #screen a').all()) {
+      if (!(await b.isVisible())) continue;
+      expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
+    await noSideScroll(page);
+    // The last block isn't hidden behind the bottom nav when scrolled to the end.
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const last = await page.locator('#screen .dslab').boundingBox();
+    expect(last.y + last.height).toBeLessThanOrEqual((await page.locator('#screen .dnav').boundingBox()).y);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/dash2-phone-new.png', fullPage: true });
+    expect(errors).toEqual([]);
+  });
+
+  test('Saved progress shows up and survives a reload', async ({ page }) => {
+    const errors = await loggedIn(page);
+    await fillSave(page);
+    await expect(k(page, 'coins')).toHaveText('1.250');
+    await expect(k(page, 'collection')).toHaveText('3 / 25 cards');
+    await expect(k(page, 'slabs')).toHaveText('2 slabs');
+    await expect(k(page, 'latest')).toHaveText('Kannetje Melk · Grade 10');
+    await expect(k(page, 'packs')).toHaveText('3 packs');
+    await expect(k(page, 'record')).toHaveText('2 wins · 1 loss');
+    await page.reload();
+    await expect(k(page, 'coins')).toHaveText('1.250');
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/dash2-phone.png' });
+    await noSideScroll(page);
+    expect(errors).toEqual([]);
+  });
+
+  test('Every link goes where it says; Play and Vs bot open the game; Switch player goes to Login', async ({ page }) => {
+    const errors = await loggedIn(page);
+    await fillSave(page);
+    for (const [sel, to] of [['.dnav a[href="#collection"]', 'collection'], ['.dnav a[href="#store"]', 'store'], ['.dnav a[href="#slabs"]', 'slabs'],
+      ['[data-tile=collection]', 'collection'], ['[data-tile=slabs]', 'slabs'], ['.dshop-go', 'store'], ['.dpacks a', 'packs'], ['.dslab', 'slabs']]) {
+      await page.locator('#screen ' + sel).click();
+      await expect.poll(() => route(page)).toBe(to);
+      await page.goBack();
+      await expect.poll(() => route(page)).toBe('dashboard');
+    }
+    await expect(page.locator('#screen .dnav .soon')).toHaveText(/Decks/);
+    await expect(page.locator('#screen .hero-btns [disabled]')).toContainText('Change deck');
+    // Play → the game's start screen (pick a mode).
+    await page.locator('#screen [data-do=play]').click();
+    await expect.poll(() => route(page)).toBe('game');
+    await expect(page.locator('#layer .panel.start')).toBeVisible();
+    await page.locator('#layer [data-do=home]').click();
+    await expect.poll(() => route(page)).toBe('dashboard');
+    // Vs bot → #game/bot (screen 4 starts Player vs Bot from it). Only the link target is checked here,
+    // so this passes before and after screen 4's branch is merged.
+    expect(await botTarget(page)).toBe('#game/bot');
+    await expect.poll(() => route(page)).not.toBe('login');
+    await page.locator('#screen [data-do=switch]').click();
+    await expect.poll(() => route(page)).toBe('login');
+    await expect(page.locator('#screen .profile')).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('Desktop 1920x1080', () => {
+  test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
+
+  test('Lobby layout: nav in the top bar, hero + tiles left, shop + goals right, fits the screen', async ({ page }) => {
+    const errors = await loggedIn(page, 'Gandalf van Dyck');
+    await fillSave(page);
+    const top = await page.locator('#screen .dash-top').boundingBox();
+    const nav = await page.locator('#screen .dnav').boundingBox();
+    expect(nav.y).toBeGreaterThanOrEqual(top.y);
+    expect(nav.y + nav.height).toBeLessThanOrEqual(top.y + top.height);
+    await expect(page.locator('#screen .dash-logo')).toBeVisible();
+    const hero = await page.locator('#screen .hero-battle').boundingBox(), shop = await page.locator('#screen .dshop').boundingBox();
+    expect(shop.x).toBeGreaterThan(hero.x + hero.width);
+    const t = await Promise.all(['decks', 'collection', 'slabs'].map((x) => page.locator('#screen [data-tile=' + x + ']').boundingBox()));
+    expect(Math.abs(t[0].y - t[2].y)).toBeLessThan(2);   // one row
+    expect(t[0].y).toBeGreaterThan(hero.y + hero.height);
+    const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
+    expect(size).toEqual([1920, 1080]);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/dash2-desktop.png' });
+    await page.locator('#screen .dnav a[href="#store"]').click();
+    await expect.poll(() => route(page)).toBe('store');
+    await page.goBack();
+    expect(await botTarget(page)).toBe('#game/bot');
+    expect(errors).toEqual([]);
+  });
+});
