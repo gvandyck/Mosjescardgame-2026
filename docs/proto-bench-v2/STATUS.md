@@ -1,0 +1,57 @@
+# Bench v2: where development stands (30 Nov 2026)
+
+**Read this first.** It's the current state of the prototype. `HANDOFF.md` (28 Nov: engine, bot, game screen) and `screens/PLAN.md` (29 Nov: the screens around the game) are history plus detail.
+
+Branch **`proto/bench-v2`**, pushed. Head on 30 Nov: `652699b`. Code in `prototypes/bench-v2/`. Never commit to `main` or `obby-2.0`. Nothing here is deployed: it runs locally (`npx http-server . -p 5510 -c-1` from the repo root → http://localhost:5510/prototypes/bench-v2/; on the phone through `adb reverse tcp:5510 tcp:5510` or Wi-Fi).
+
+## What's built and working
+
+| Part | State | Where |
+| --- | --- | --- |
+| Rules engine + bot | Done; 30-card Obby Crew deck | `js/engine/`, `js/bot.js`, `data/deck.json` |
+| Game screen | Done on phone and desktop. Desktop at ≥ 1100 px: the board plus a side panel (actions + log). Attacks also start from the Mosje's inspect sheet. "Copy for Claude" debug report in the log sheet and the menu. Pop-ups wait for a tap (menu: *Pop-ups → Close by themselves*). | `js/ui/`, `css/game.css` |
+| Login, Dashboard, Collection, Store, Pack opening, Slabs | All 7 screens done, phone + desktop, local save (localStorage `mosjes.benchv2.save`) | `js/app/`, `css/screens/` |
+| Holo inspect | Cards and slabs tilt toward the pointer, with glare; **holo copies** get a rainbow foil that also shines at rest (drift, sweep, glints) | `js/holo.js`, `css/holo.css` |
+| Eclipse booster | Drag-to-rip opening with a tear effect; the card back | `js/app/rip.js`, `js/eclipse/`, `css/eclipse.css`, `img/` |
+| Playtest godmode | `?godmode` in the URL: 9999 coins and the free pack always ready (`?godmode=0` turns it off) | `js/app/godmode.js` |
+
+### Rarity and holo (decided by Gandalf, 30 Nov)
+- **Three rarities:** ● Common (the 3 Basic Energies, Kannetje Melk, Kleine Taks, Rebouleh, Kan het?!), ◆ Uncommon (Ronald Kip, Dikke Jonko, Varkenspootjes, Te Hard Gaan, Bowie & Stormey, The Protector, Ff Haaltje Nemen, Gym, Arcade, Bank Chilling), ★ Rare (the 8 Mosjes).
+- **Holo is a finish, not a rarity:** any card, an Energy too, can come out as a shiny copy. The save counts holo copies apart: `holo {cardId: n}` next to `collection {cardId: n}`. A slab remembers `holo: true`.
+- **Booster (5 cards, lowest first):** C, C, C, then 50% C / 50% U, then 50% U / 50% R, with a 33% holo chance on that last card. **Free weekly pack:** 3 cards, the last one 75% U / 25% R, 5% holo.
+- Source of the numbers: `data/packs.json`. After editing it, run `node prototypes/bench-v2/tools/make-packs-js.cjs` (it writes `js/packs-data.js` and checks the numbers).
+- **Where rarity shows today:** only *around* the card. Face-down Rares glow soft gold and holo copies white/pastel in the pack reveal. Each revealed card gets a tag under it (NEW, and ● / ◆ / ★, or just "✦ Holo" for a holo copy). The Store shows drop rates. The Collection shows the rarity in the viewer and "×n · ✦m" on the grid. **The card face itself shows no rarity yet.**
+
+## In progress: the final card design (Gandalf + Claude Design)
+Gandalf is working out how rarity (and holo) shows **on the card face**, in Claude Design. The canvas: https://claude.ai/artifact/Fb5pHL147e1k2Uf2ATYBHf (the brief, the current cards, and the MOSJES Design System). The written brief is `design-brief-rarity.md`. **Nothing has been built for it yet;** the code waits for his final design.
+
+### When the final design arrives: what it must not break
+The card is drawn in **one place**, and everything else builds on its markup. Change these with care, and run the full test batch after:
+
+1. **The renderer:** `prototypes/bench-v2/js/mosjes-cards.js`, with `MosjesCards.renderCard(card, opts)` for cards and `renderTile(card, state)` for board tiles. Its styles are in `prototypes/bench-v2/css/mosjes-ui.css`. The copies of those two files in `docs/proto-bench-v2/` are the 28 Nov reference and are not loaded by the game. Change the `prototypes/` copies, and copy the result back to `docs/` (keeping the font paths).
+2. **Holo relies on three strings in the card HTML** (`js/holo.js`, `layers()`):
+   - the card starts with `<article class="mc …`, and the foil adds `hl-foil` there;
+   - the art window is `<div class="art"><img …>` (or `<div class="waves"></div>`), and the foil layers go right after it;
+   - the card ends with `</article>`, and the glare goes just before it.
+
+   Keep these, or update `layers()` at the same time.
+3. **Class names other files style:** `.mc`, the kind classes `k-mosje / k-piecie / k-place / k-snelle / k-basic / k-special`, `t-<Type>`, `.art`, `.draft`, and `--cw` (card width). They're used in `css/holo.css`, `css/game.css`, `css/screens/*.css` and `css/eclipse.css`.
+4. **Rarity data is in `data/packs.json`** (`rarity {cardId: tier}` and `rarities` with symbol and rank), not in `deck.json`. `MosjesStore.rarityOf(id)` reads it. A rarity mark on the card needs the renderer to get that tier, for example as `opts.rarity` (`renderCard` has no `opts.rarity` yet) or by reading `MosjesStore`; don't copy the list into `deck.json` a second time.
+5. **Where cards are drawn:**
+   - the game: hand, inspect sheets and pile viewers (`js/ui/`), and board tiles through `renderTile`;
+   - Collection (`js/app/collection.js`), pack reveal (`js/app/reveal.js` + `packs.js`), Slabs (`js/app/slabs.js`) and Login (`js/app/login.js`).
+
+   The mark has to work in all of them, at hand size on the phone (88 px wide) and on board tiles (132–150 px).
+6. **Style guide:** new tokens or components also go into the MOSJES Design System (https://claude.ai/artifact/YHFGVgMC6osn6Zmdp6xjYH), so it stays the one source.
+7. **Tests that look at cards:** `tests/proto-bench-v2/holo.spec.js`, `packs.spec.js`, `collection.spec.js`, `slabs.spec.js`, `store.spec.js`. Run them all: `npx playwright test -c tests/proto-bench-v2/playwright.config.cjs`, plus `npx vitest run tests/proto-bench-v2`.
+
+## Open, parked by Gandalf ("later")
+- **A Bot vs Bot game can run forever.** One random seed reached turn 3926 with both decks empty and no KO. This needs a ruling: does running out of cards lose, or is there a turn limit? It also makes the `game-link.spec.js` "#game/watch" test flaky.
+- `playtest.spec.js` "vs Bot full game by taps" sometimes hits its 4-minute timeout on a slow run.
+- The tweaks after the last full test batch (`c0a0211` … `652699b`: holo at rest, Reveal all as the primary button, haul labels) have each had their own spec run, but not the full batch yet. The last full batch was 51 of 52 Playwright tests (the flaky watch test failed) and all unit tests green.
+- Firebase (accounts, a save in the cloud) comes after Gandalf is happy with the game, unpacking and collection.
+
+## Branches
+- `proto/bench-v2`: everything above, pushed.
+- Merged in and finished, kept for history: `feat/booster-rip` and the five `claude/bench-v2-*` screen branches.
+- Separate work, not this prototype: `feature/v2.1-design-update` (the real 2.0 game, release `2.0-A.14` waits for Gandalf's go).

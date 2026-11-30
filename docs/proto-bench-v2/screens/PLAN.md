@@ -1,5 +1,7 @@
 # Bench v2: the screens around the game (login, dashboard, collection, store…)
 
+> **30 Nov: all 7 screens are done and merged.** The current state (rarity, holo, the card design in progress) is in [`../STATUS.md`](../STATUS.md).
+
 Started 29 Nov 2026. Branch `proto/bench-v2`, code in `prototypes/bench-v2/`. Each screen is built in its **own Claude Code chat**; chats talk through the handoff files in this folder (see "How chats hand over" at the end).
 
 ## Gandalf's decisions (29 Nov)

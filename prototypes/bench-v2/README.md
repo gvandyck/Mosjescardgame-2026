@@ -1,6 +1,6 @@
 # MOSJES Bench v2 prototype
 
-Exploration, not FINAL. Plain HTML/CSS/JS, no build step. See `docs/proto-bench-v2/HANDOFF.md`.
+Exploration, not FINAL. Plain HTML/CSS/JS, no build step. Current state: `docs/proto-bench-v2/STATUS.md`.
 
 - `data/deck.json`: the 30 cards (after editing, run `node tools/make-deck-js.cjs`)
 - `css/mosjes-ui.css`, `js/mosjes-cards.js`: the design system (copy, don't restyle)
