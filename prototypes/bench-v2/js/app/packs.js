@@ -22,7 +22,7 @@
     return have[0].id;
   }
   function cardHtml(c) { const card = Store.card(c.id); return Cards.renderCard(card, { art: Store.art(card.art) }); }
-  function info(c) { return (c.isNew ? '<b class="newtag">NEW</b>' : '<b class="dupe">×' + c.count + '</b>') + Store.rarityTag(c.rarity) + (c.holo ? '<span class="rtag r-holo">✦ Holo</span>' : ''); }
+  function info(c) { return (c.isNew ? '<b class="newtag">NEW</b>' : '<b class="dupe">×' + c.count + '</b>') + (c.holo ? '<span class="rtag r-holo">✦ Holo</span>' : Store.rarityTag(c.rarity)); }   // a holo copy just says Holo (Gandalf, 30 Nov)
 
   function header(title, right) {
     return '<header class="open-hd"><button class="btn ghost back" data-do="shop" aria-label="Back to the shop">‹</button>' +
