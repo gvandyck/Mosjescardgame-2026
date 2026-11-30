@@ -9,8 +9,8 @@
      Starting values are Gandalf's call, per screen; the rest stay 0/empty until he decides. */
   const DEFAULTS = {
     coins: 500,          // start coins (Gandalf, 29 Nov, via Store). Store spends them, a won game adds them (screen 4)
-    collection: {},      // cardId → how many copies you own (Collection, Pack opening)
-    holo: {},            // cardId → how many of those copies are holo (shiny; Gandalf 30 Nov: any card can be holo)
+    collection: {},      // cardId → how many copies you own: the count of copies[cardId], kept by MosjesCopies
+    copies: {},          // cardId → [{ finish, scores }]: every copy you own (js/app/copies.js; design package 30 Nov)
     seen: {},            // cardId → true once you have looked at it (the "new" outline in Collection)
     packs: {},           // packId → unopened packs you own (Store adds, Pack opening removes)
     slabs: [],           // [{ id, cardId, grade, at }] graded cards (Slabs)
@@ -18,13 +18,15 @@
     daily: {}            // per-day things like the Daily Pack: { packClaimed: 'YYYY-MM-DD' } (Store)
   };
 
-  function blank() { return { v: 1, current: null, profiles: {} }; }
+  /* v2 (30 Nov 2026): every copy has its own finish and condition. Gandalf chose to start fresh, so an older save is dropped. */
+  const VERSION = 2;
+  function blank() { return { v: VERSION, current: null, profiles: {} }; }
 
   function read() {
     try {
       const raw = global.localStorage.getItem(KEY);
       const data = raw ? JSON.parse(raw) : null;
-      if (!data || data.v !== 1 || typeof data.profiles !== 'object') return blank();
+      if (!data || data.v !== VERSION || typeof data.profiles !== 'object') return blank();
       if (data.current && !data.profiles[data.current]) data.current = null;
       return data;
     } catch (e) { return blank(); }

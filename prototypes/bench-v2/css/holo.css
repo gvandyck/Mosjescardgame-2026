@@ -6,30 +6,12 @@
 .hback { position: absolute; inset: 0; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; border-radius: 5.45% / 3.9%; }
 .hback img { display: block; width: 100%; height: 100%; }
 
-/* Glare: every card, follows the pointer. */
-.mc .hl-glare, .hl-glare.hl-case { position: absolute; inset: 0; z-index: 6; border-radius: inherit; pointer-events: none; mix-blend-mode: overlay; opacity: var(--o, 0);
-  background: radial-gradient(farthest-corner circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.8) 0, rgba(255,255,255,.25) 22%, rgba(0,0,0,.45) 95%); }
-
-/* Foil (Holo Rare): inside the art window, under the fades, so the blend hits the art. */
-.mc .hl-holo { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge;
-  opacity: calc((.18 + var(--o, 0) * .62) * var(--holo-k, .5)); filter: brightness(.75) contrast(1.5) saturate(1.3);
-  background:
-    repeating-linear-gradient(115deg, #ff5fc4 0%, #ffd36e 4%, #6dffc9 8%, #62a0ff 12%, #c58bff 16%, #ff5fc4 20%),
-    repeating-linear-gradient(35deg, rgba(255,255,255,0) 0 5px, rgba(255,255,255,.22) 6px 7px, rgba(255,255,255,0) 8px 11px);
-  background-size: 400% 400%, 100% 100%; background-position: var(--bx, 50%) var(--by, 50%), center; background-blend-mode: screen; }
-.mc .hl-sweep { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: calc(var(--o, 0) * var(--holo-k, .5));
-  background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.4) 50%, transparent 62%); background-size: 300% 100%; background-position: var(--sx, 50%) 0; }
-/* The three Tier 5 glints (Card Design Spec): 22 %/16 %, right 12 %/30 %, 55 %/8 %; 3.2 s twinkle, staggered. */
-.mc .hl-glint { position: absolute; left: 22%; top: 16%; width: 1.875em; height: 1.875em; pointer-events: none; mix-blend-mode: screen;
-  opacity: calc((.35 + var(--o, 0) * .65) * var(--holo-k, .5));
-  background: radial-gradient(circle, #fff 0 6%, transparent 12%), linear-gradient(#0000 47%, #fffc 50%, #0000 53%), linear-gradient(90deg, #0000 47%, #fffc 50%, #0000 53%);
-  -webkit-mask: radial-gradient(circle, #000 20%, transparent 70%); mask: radial-gradient(circle, #000 20%, transparent 70%);
-  animation: hl-tw 3.2s ease-in-out infinite paused; }
-/* Glints twinkle only while you look at the card (hover, or open in the viewer); still otherwise (spec: animate on hover/zoom only). */
-[data-holo]:hover .mc .hl-glint, .coll-view .mc .hl-glint { animation-play-state: running; }
-.mc .hl-glint.g2 { left: auto; right: 12%; top: 30%; animation-delay: -1.1s; }
-.mc .hl-glint.g3 { left: 55%; top: 8%; animation-delay: -2.1s; }
-@keyframes hl-tw { 0%, 100% { transform: scale(.55) rotate(0); } 50% { transform: scale(1) rotate(45deg); } }
+/* Glare: every card, follows the pointer. Soft, no white hotspot (design package 30 Nov: the .glare in card-face.css). */
+.mc .hl-glare, .hl-glare.hl-case { position: absolute; inset: 0; z-index: 6; border-radius: inherit; pointer-events: none; mix-blend-mode: soft-light; opacity: var(--o, 0);
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.08), rgba(255,255,255,0) 45%); }
+/* A slab's clear case keeps the stronger plastic glare (29 Nov); the soft one is for the printed card. */
+.hl-glare.hl-case { mix-blend-mode: overlay; background: radial-gradient(farthest-corner circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.8) 0, rgba(255,255,255,.25) 22%, rgba(0,0,0,.45) 95%); }
+/* The finishes themselves (Holo, Confetti) are in css/finish.css. */
 
 /* Slabs tilt as one object (case + label + card); the glare sits on the case, above everything in it. */
 .hl-glare.hl-case { z-index: 8; }
@@ -50,17 +32,3 @@
 @keyframes hl-fade { from { opacity: 0; } }
 @keyframes hl-shade { from { background-color: transparent; backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); } }
 @media (prefers-reduced-motion: reduce) { .coll-view.hl-pop, .coll-view.hl-pop * { animation: none !important; } }
-
-@media (prefers-reduced-motion: reduce) { .mc .hl-glint { animation: none; } }
-
-/* Gandalf, 30 Nov: "I miss the cool holo effect when not hovering". A holo copy now shines at rest too:
-   the rainbow is stronger and drifts slowly, a light sweep passes every few seconds and the glints twinkle.
-   Hovering takes over as before (the pointer drives the light). */
-@keyframes hl-drift { 0% { background-position: 20% 30%, center; } 100% { background-position: 80% 70%, center; } }
-@keyframes hl-idle-sweep { 0%, 55% { background-position: 130% 0; opacity: 0; } 60% { opacity: .9; } 85% { background-position: -30% 0; opacity: .9; } 90%, 100% { background-position: -30% 0; opacity: 0; } }
-[data-holo]:not(:hover) .mc.hl-foil .hl-holo { opacity: calc(.6 * var(--holo-k, .5)); animation: hl-drift 7s ease-in-out infinite alternate; }
-[data-holo]:not(:hover) .mc.hl-foil .hl-sweep { animation: hl-idle-sweep 5s linear infinite; }
-.mc.hl-foil .hl-glint { animation-play-state: running; opacity: calc(.7 * var(--holo-k, .5) + var(--o, 0) * .3); }
-@media (prefers-reduced-motion: reduce) {
-  [data-holo]:not(:hover) .mc.hl-foil .hl-holo, [data-holo]:not(:hover) .mc.hl-foil .hl-sweep { animation: none; }
-}

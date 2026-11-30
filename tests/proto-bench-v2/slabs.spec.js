@@ -6,6 +6,8 @@ const URL = '/prototypes/bench-v2/index.html';
 const SHOTS = process.env.SHOT_DIR;
 const GANDOE = 'gandoe-cloude-wizard';
 const report = (c, co, s, p) => ({ centering: c, corners: co, surface: s, print: p });
+/* The reports of a player's loose copies per card (30 Nov: a copy's condition lives on the copy, p.copies). */
+const reports = (p) => Object.fromEntries(Object.entries(p.copies || {}).map(([id, l]) => [id, l.map((c) => c.scores)]));
 
 /* A fresh save with one player, coins and loose cards (other screens give these in real play). */
 async function seeded(page, seed) {
@@ -16,7 +18,14 @@ async function seeded(page, seed) {
   await page.evaluate((seed) => {
     const S = window.MosjesSave;
     S.reset(); S.create('Gandalf');
-    S.changeMe((p) => Object.assign(p, { starterDeck: { name: 'test', at: 0 } }, seed)); // exact cards: no starter deck on top
+    // A seed's `hidden` lists become the first copies of those cards (Normal finish); MosjesCopies.sync fills in the rest.
+    const hidden = seed.hidden || {}, rest = Object.assign({}, seed); delete rest.hidden;
+    S.changeMe((p) => {
+      Object.assign(p, { starterDeck: { name: 'test', at: 0 } }, rest); // exact cards: no starter deck on top
+      p.copies = {};
+      Object.keys(hidden).forEach((id) => { p.copies[id] = hidden[id].map((scores) => ({ finish: 'normal', scores })); });
+      window.MosjesCopies.sync(p);
+    });
   }, seed);
   return errors;
 }
@@ -41,7 +50,7 @@ test.describe('Phone 412', () => {
       coins: 1000,
       collection: { [GANDOE]: 2, 'kannetje-melk': 3, 'jeffrey-strongman': 1 },
       // Both Gandoe copies already have their secret report; copy 2: corners 8 sets the grade.
-      slabVault: { hidden: { [GANDOE]: [report(5, 9, 9, 9), report(9, 8, 10, 9)] } }
+      hidden: { [GANDOE]: [report(5, 9, 9, 9), report(9, 8, 10, 9)] }
     });
     await page.goto(URL + '#slabs');
     await expect.poll(() => route(page)).toBe('slabs');
@@ -49,9 +58,9 @@ test.describe('Phone 412', () => {
     await expect(page.locator('#screen .slab-bar .coins')).toContainText('1000');
     // Every loose copy now has its secret report (2 Gandoe, 3 Kannetje, 1 Jeffrey), the seeded one unchanged.
     let p = await me(page);
-    expect(p.slabVault.hidden[GANDOE][1]).toEqual(report(9, 8, 10, 9));
-    expect(p.slabVault.hidden[GANDOE]).toHaveLength(2);
-    expect(p.slabVault.hidden['kannetje-melk']).toHaveLength(3);
+    expect(reports(p)[GANDOE][1]).toEqual(report(9, 8, 10, 9));
+    expect(reports(p)[GANDOE]).toHaveLength(2);
+    expect(reports(p)['kannetje-melk']).toHaveLength(3);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-empty.png' });
 
     await page.locator('#screen [data-do=grade]').click();
@@ -81,7 +90,7 @@ test.describe('Phone 412', () => {
     expect(p.collection[GANDOE]).toBe(1);
     expect(p.slabs).toHaveLength(1);
     expect(p.slabs[0]).toMatchObject({ cardId: GANDOE, grade: 8, scores: report(9, 8, 10, 9), cert: 1 });
-    expect(p.slabVault.hidden[GANDOE]).toEqual([report(5, 9, 9, 9)]); // copy 1 stays loose
+    expect(reports(p)[GANDOE]).toEqual([report(5, 9, 9, 9)]); // copy 1 stays loose
     await expect(page.locator('#screen .reveal-text h2')).toHaveText('Grading…');
     await expect(page.locator('#screen .mslab.rolling')).toBeVisible();
     await expect(page.locator('#screen .reveal-text h2')).toHaveText('Solid 8.', { timeout: 5000 });
@@ -117,7 +126,7 @@ test.describe('Phone 412', () => {
 
   test('Rules: not enough coins blocks sealing; the last copy leaves the collection; a 10 gets the rainbow; showcase swaps', async ({ page }) => {
     const errors = await seeded(page, { coins: 100, collection: { 'kannetje-melk': 1 },
-      slabVault: { hidden: { 'kannetje-melk': [report(10, 10, 10, 10)] } } });
+      hidden: { 'kannetje-melk': [report(10, 10, 10, 10)] } });
     await page.goto(URL + '#slabs-grade');
     await page.locator('#screen [data-pick=kannetje-melk]').click();
     await expect(page.locator('#screen [data-do=seal]')).toBeDisabled();
@@ -134,7 +143,7 @@ test.describe('Phone 412', () => {
     await expect(page.locator('#screen .mslab.g10 .num.slab-rainbow')).toHaveText('10');
     let p = await me(page);
     expect(p.collection['kannetje-melk']).toBeUndefined();
-    expect(p.slabVault.hidden['kannetje-melk']).toBeUndefined();
+    expect(reports(p)['kannetje-melk']).toBeUndefined();
     expect(p.coins).toBe(400);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-ten.png' });
 
@@ -165,7 +174,7 @@ test.describe('Phone 412', () => {
 
   test('Collection hook: mountCondition shows the copies of a card in any box; Send this copy opens Slab a card with that copy picked', async ({ page }) => {
     const errors = await seeded(page, { coins: 1000, collection: { 'youri-speedrunner': 3 },
-      slabVault: { hidden: { 'youri-speedrunner': [report(7, 8, 7, 9), report(10, 10, 10, 10), report(6, 9, 9, 9)] } } });
+      hidden: { 'youri-speedrunner': [report(7, 8, 7, 9), report(10, 10, 10, 10), report(6, 9, 9, 9)] } });
     await page.goto(URL + '#dashboard');
     await page.evaluate(() => {
       const box = document.createElement('div'); box.id = 'viewer';
@@ -221,7 +230,7 @@ test.describe('Desktop 1920x1080', () => {
     const errors = await seeded(page, {
       coins: 2000,
       collection: { 'gandoe-cloude-wizard': 2, 'michelle-iron-tuk': 1, 'binti-sharp-tongue': 2, 'kannetje-melk': 3, 'gym': 1, 'energy-digital': 4, 'bowie-stormey': 1 },
-      slabVault: { hidden: { 'michelle-iron-tuk': [report(10, 10, 10, 10)], 'binti-sharp-tongue': [report(9, 10, 9, 10)], 'gym': [report(7, 8, 8, 7)] } }
+      hidden: { 'michelle-iron-tuk': [report(10, 10, 10, 10)], 'binti-sharp-tongue': [report(9, 10, 9, 10)], 'gym': [report(7, 8, 8, 7)] }
     });
     // Three slabs already in the vault.
     await page.evaluate(() => ['binti-sharp-tongue', 'gym', 'michelle-iron-tuk'].forEach((id) => window.MosjesSlabs.seal(id)));

@@ -21,7 +21,7 @@
 
   const art = (c) => (global.UI && UI.art ? UI.art(c) : (c.art ? '../../' + c.art : null));
   const card = (id) => CARDS.find((c) => c.id === id);
-  const no = (c) => String(CARDS.indexOf(c) + 1).padStart(2, '0');
+  const no = (c) => String(c.number || CARDS.indexOf(c) + 1).padStart(3, '0');   // the card's permanent number (#004), as on its edge
   const cardLabel = (c) => (c.epithet ? c.name + ' · ' + c.epithet : c.name);
   /* Rarity per card comes from the Store + Packs screen (js/packs-data.js → MOSJES_PACKS.rarity); text only, shown once it exists. */
   /* packs-data.js stores an id per card ('rare'); show its name from MOSJES_PACKS.rarities ('Rare'). */
@@ -38,7 +38,7 @@
     if (!p || p.starterDeck) return p;
     return Save.changeMe((me) => {
       CARDS.forEach((c) => {
-        me.collection[c.id] = (me.collection[c.id] || 0) + (c.copies || 1);
+        for (let i = 0; i < (c.copies || 1); i++) global.MosjesCopies.add(me, c.id, 'normal');
         me.seen[c.id] = true;   // your own starter cards aren't "new"
       });
       me.starterDeck = { name: DECK.meta.name, at: Date.now() };
@@ -66,7 +66,7 @@
     const html = '<button class="slab ' + cls + (ten ? ' ten' : '') + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
       '<span class="slab-label"><span class="slab-txt"><i>MOSJES GRADING</i><b>' + esc(cardLabel(c)) + '</b>' + (rarity(c) ? '<small>' + esc(rarity(c)) + '</small>' : '') + '</span>' +
       '<span class="slab-grade"><b>' + esc(s.grade) + '</b><i>' + (ten ? 'GEM MINT' : 'GRADE') + '</i></span></span>' +
-      '<span class="slab-card">' + (H ? H.layers(MosjesCards.renderCard(c, { art: art(c) }), c.id, { glare: false }) : MosjesCards.renderCard(c, { art: art(c) })) + '</span>' +
+      '<span class="slab-card">' + (H ? H.layers(slabCard(s, c), c.id, { glare: false }) : slabCard(s, c)) + '</span>' +
       (H ? H.caseGlare() : '') + '</button>';
     return H ? H.wrap(html) : html;
   }
@@ -111,30 +111,34 @@
       }
       return '<div class="cell' + (newIds[c.id] ? ' new' : '') + '"><button class="cell-btn" data-card="' + esc(c.id) + '"' + (Holo ? ' data-holo="1"' : '') + ' aria-label="' +
         esc(cardLabel(c)) + ', ' + n + ' cop' + (n === 1 ? 'y' : 'ies') + (newIds[c.id] ? ', new' : '') + '">' +
-        gridCard(c, holoOf(p, c.id) > 0) + '</button><span class="count-badge">×' + n + (holoOf(p, c.id) ? ' · ✦' + holoOf(p, c.id) : '') + '</span></div>';
+        gridCard(c, Copies.best(p, c.id)) + '</button><span class="count-badge">×' + n + (Copies.foil(p, c.id) ? ' · ✦' + Copies.foil(p, c.id) : '') + '</span></div>';
     }).join('') + '</div>';
   }
 
   /* Holo inspect (js/holo.js, handoff 29 Nov): grid cards tilt and catch the light; tapping one makes it fly into the viewer, spinning once. */
   const Holo = global.MosjesHolo;
-  /* Holo copies (Gandalf 30 Nov: any card can come out holo): a card you own a holo copy of shows shiny. */
-  const holoOf = (p, id) => ((p.holo || {})[id] | 0);
-  const gridCard = (c, foil) => {
-    const h = MosjesCards.renderCard(c, { art: art(c) });
-    return Holo ? '<span class="holo-3d">' + Holo.layers(h, c.id, { foil }) + '</span>' : h;
+  /* Finishes are per copy (design package 30 Nov): the grid shows the shiniest copy you own, still (it moves on hover);
+     the viewer card is zoomed, so its finish moves on its own. */
+  const Copies = global.MosjesCopies;
+  const gridCard = (c, finish) => {
+    const h = MosjesCards.renderCard(c, { art: art(c), finish });
+    return Holo ? '<span class="holo-3d">' + Holo.layers(h, c.id) + '</span>' : h;
   };
-  const viewCard = (c, foil) => {
-    const h = MosjesCards.renderCard(c, { art: art(c) });
-    return Holo ? Holo.card(h, c.id, { back: true, foil }) : h;
+  const viewCard = (c, finish) => {
+    const h = MosjesCards.renderCard(c, { art: art(c), finish, anim: finish !== 'normal' });
+    return Holo ? Holo.card(h, c.id, { back: true }) : h;
   };
+  const slabCard = (s, c) => MosjesCards.renderCard(c, { art: art(c), finish: s.finish || (s.holo ? 'holo' : 'normal') });
+  const FIN_NAME = { holo: 'Holo', confetti: 'Confetti' };
 
   /* The grade guess per copy is the Slabs screen's block (MosjesSlabs.mountCondition, Gandalf 29 Nov); shown when that code is there. */
   const hasCondition = () => !!(global.MosjesSlabs && global.MosjesSlabs.mountCondition);
   function viewer(c, n) {
-    const cond = hasCondition() && n > 0, h = holoOf(Save.me(), c.id);
+    const p = Save.me(), cond = hasCondition() && n > 0, list = Copies.list(p, c.id);
+    const fins = ['confetti', 'holo'].map((f) => [f, list.filter((x) => x.finish === f).length]).filter((x) => x[1]);
     return '<div class="coll-view" role="dialog" aria-modal="true" aria-label="' + esc(cardLabel(c)) + '" data-do="close">' +
-      '<div class="coll-view-in' + (cond ? ' has-cond' : '') + '"><div class="coll-view-card">' + viewCard(c, h > 0) +
-      (rarity(c) ? '<p class="rarity">' + esc(rarity(c)) + '</p>' : '') + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + (h ? ' (' + h + ' ✦ holo)' : '') + ' · #' + no(c) + '</p>' +
+      '<div class="coll-view-in' + (cond ? ' has-cond' : '') + '"><div class="coll-view-card">' + viewCard(c, Copies.best(p, c.id)) +
+      (rarity(c) ? '<p class="rarity">' + esc(rarity(c)) + '</p>' : '') + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + (fins.length ? ' (' + fins.map((x) => x[1] + ' ✦ ' + FIN_NAME[x[0]]).join(', ') + ')' : '') + ' · #' + no(c) + '</p>' +
       '<button class="btn primary" data-do="close">Close</button></div>' +
       (cond ? '<div class="coll-cond"></div>' : '') + '</div></div>';
   }

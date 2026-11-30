@@ -27,14 +27,14 @@ async function noSideScroll(page) {
   expect(sw).toBeLessThanOrEqual(cw);
 }
 
-test('Data: every deck card has a rarity; packs roll C, C, C, C-or-U 50/50, U-or-Rare 50/50 with a 33% holo last card (lowest first, no doubles); free pack 3 cards', async ({ page }) => {
+test('Data: every deck card has a rarity; packs roll C, C, C, C-or-U 50/50, U-or-Rare 50/50 with a Holo (20%) or Confetti (1%) last card (lowest first, no doubles); free pack 3 cards', async ({ page }) => {
   // Gandalf, 30 Nov: Holo is a shiny version of ANY card (not a rarity); 4th card a 50% chance at Uncommon.
   await player(page, 0);
   const r = await page.evaluate(() => {
     const St = window.MosjesStore, P = window.MOSJES_PACKS, bad = [];
     const missing = window.MOSJES_DECK.cards.filter((c) => !St.rarityOf(c.id)).map((c) => c.id);
     const fourth = { common: 0, uncommon: 0 }, last = { uncommon: 0, rare: 0 }, freeLast = {};
-    let holoLast = 0, holoElse = 0, freeHolo = 0;
+    let holoLast = 0, holoElse = 0, freeHolo = 0, confLast = 0;
     const rank = (id) => P.rarities.find((x) => x.id === id).rank;
     for (let i = 0; i < 600; i++) {
       const cs = St.roll('obby-crew'), ids = cs.map((c) => c.id), rs = ids.map((id) => P.rarity[id]);
@@ -42,22 +42,25 @@ test('Data: every deck card has a rarity; packs roll C, C, C, C-or-U 50/50, U-or
       if (rs.slice(0, 3).some((x) => x !== 'common') || !['common', 'uncommon'].includes(rs[3]) || !['uncommon', 'rare'].includes(rs[4])) bad.push(rs.join());
       for (let k = 1; k < 5; k++) if (rank(rs[k]) < rank(rs[k - 1])) bad.push('order ' + rs.join());
       fourth[rs[3]]++; last[rs[4]]++;
-      if (cs[4].holo) holoLast++;
-      holoElse += cs.slice(0, 4).filter((c) => c.holo).length;
+      if (cs[4].finish === 'holo') holoLast++;
+      if (cs[4].finish === 'confetti') confLast++;
+      holoElse += cs.slice(0, 4).filter((c) => c.finish !== 'normal').length;
       const f = St.roll('free-weekly'), fr = f.map((c) => P.rarity[c.id]);
       if (f.length !== 3 || fr[0] !== 'common' || fr[1] !== 'common' || fr[2] === 'common') bad.push('free ' + fr.join());
       freeLast[fr[2]] = (freeLast[fr[2]] || 0) + 1;
-      if (f[2].holo) freeHolo++;
+      if (f[2].finish !== 'normal') freeHolo++;
+      holoElse += f.slice(0, 2).filter((c) => c.finish !== 'normal').length;
     }
-    return { missing, bad, fourth, last, holoLast, holoElse, freeLast, freeHolo, noHoloRarity: !P.rarities.some((x) => x.id === 'holo'), start: P.startCoins, price: St.pack('obby-crew').price, bundle: St.pack('obby-crew').bundle };
+    return { missing, bad, fourth, last, holoLast, confLast, holoElse, freeLast, freeHolo, noHoloRarity: !P.rarities.some((x) => x.id === 'holo'), start: P.startCoins, price: St.pack('obby-crew').price, bundle: St.pack('obby-crew').bundle };
   });
   expect(r.missing).toEqual([]);
   expect(r.bad).toEqual([]);
   expect(r.noHoloRarity).toBe(true);
   expect(r.fourth.uncommon).toBeGreaterThan(220); expect(r.fourth.uncommon).toBeLessThan(380);   // about 50%
   expect(r.last.rare).toBeGreaterThan(220); expect(r.last.rare).toBeLessThan(380);               // about 50%
-  expect(r.holoLast).toBeGreaterThan(130); expect(r.holoLast).toBeLessThan(270);                 // about 1 in 3
-  expect(r.holoElse).toBe(0);                                                                      // only the last card can be holo
+  expect(r.holoLast).toBeGreaterThan(75); expect(r.holoLast).toBeLessThan(170);                  // about 1 in 5 (BUILD-DECISIONS.md)
+  expect(r.confLast).toBeLessThan(20);                                                             // about 1 in 100
+  expect(r.holoElse).toBe(0);                                                                      // only the last card can be Holo or Confetti
   expect(r.freeLast.uncommon).toBeGreaterThan(r.freeLast.rare);
   expect(r.freeHolo).toBeLessThan(80);                                                             // about 5%
   expect(r).toMatchObject({ start: 500, price: 100, bundle: { count: 5, price: 400 } });
@@ -66,8 +69,9 @@ test('Data: every deck card has a rarity; packs roll C, C, C, C-or-U 50/50, U-or
 test('Phone: coins, drop rates, Buy 1 and Buy 5 spend coins and add packs; too few coins disables buying', async ({ page }) => {
   const errors = await player(page, 500);
   await expect(page.locator('#screen .shop-hd .coins b')).toHaveText('500');
-  await expect(page.locator('#screen .odds li')).toHaveCount(4);
-  await expect(page.locator('#screen .odds')).toContainText('33% last card');
+  await expect(page.locator('#screen .odds li')).toHaveCount(5);
+  await expect(page.locator('#screen .odds')).toContainText('20% last card');   // Holo 1 in 5 boosters
+  await expect(page.locator('#screen .odds')).toContainText('1% last card');    // Confetti 1 in 100
   await expect(page.locator('#screen .inside .chip')).toHaveCount(25);
   await noSideScroll(page);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/store-phone.png', fullPage: true });

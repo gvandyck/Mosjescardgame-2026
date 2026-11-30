@@ -48,7 +48,8 @@
     },
 
     /* Roll one pack: one card per slot, lowest rarity first, no card twice in one pack.
-       Returns [{ id, holo }]: a slot's "holo" (%) is the chance its card comes out holo (shiny), whatever its rarity. */
+       Returns [{ id, finish }]: a slot's "holo" / "confetti" (%) is the chance its card comes out in that finish,
+       whatever its rarity (only the last slot has them: BUILD-DECISIONS.md). One roll per slot, Confetti first. */
     roll(packId) {
       const pk = Store.pack(packId), taken = {};
       const cards = pk.slots.map((slot) => {
@@ -59,10 +60,17 @@
         if (!pool.length) pool = DECK.cards.filter((c) => P.rarity[c.id] === rar);
         const c = pool[Math.min(pool.length - 1, Math.floor(Store.rng() * pool.length))];
         taken[c.id] = true;
-        return { id: c.id, holo: !!slot.holo && Store.rng() * 100 < slot.holo };
+        let finish = 'normal';
+        if (slot.holo || slot.confetti) {
+          const f = Store.rng() * 100;
+          finish = f < (slot.confetti || 0) ? 'confetti' : f < (slot.confetti || 0) + (slot.holo || 0) ? 'holo' : 'normal';
+        }
+        return { id: c.id, finish };
       });
-      // Lowest rarity first; a holo goes after a normal card of the same rarity (the best card stays last).
-      return cards.map((c, i) => ({ c, i })).sort((a, b) => Store.rarityOf(a.c.id).rank - Store.rarityOf(b.c.id).rank || (a.c.holo - b.c.holo) || a.i - b.i).map((x) => x.c);
+      // Lowest rarity first; a foil goes after a normal card of the same rarity; a Confetti copy is the best card, always last.
+      const F = global.MosjesCopies.FINISH_RANK, top = (c) => (c.finish === 'confetti' ? 1 : 0);
+      return cards.map((c, i) => ({ c, i })).sort((a, b) => top(a.c) - top(b.c) || Store.rarityOf(a.c.id).rank - Store.rarityOf(b.c.id).rank ||
+        F[a.c.finish] - F[b.c.finish] || a.i - b.i).map((x) => x.c);
     },
     /* Open one of your packs: it is removed, its cards go into your collection (saved right away). */
     open(packId) {
@@ -72,12 +80,10 @@
       Save.changeMe((p) => {
         p.packs[packId] -= 1;
         if (p.packs[packId] <= 0) delete p.packs[packId];
-        p.holo = p.holo || {};
-        rolled.forEach(({ id, holo }) => {
+        rolled.forEach(({ id, finish }) => {
           const had = p.collection[id] || 0;
-          p.collection[id] = had + 1;
-          if (holo) p.holo[id] = (p.holo[id] || 0) + 1;
-          out.push({ id, rarity: P.rarity[id], holo, isNew: had === 0, count: had + 1 });
+          global.MosjesCopies.add(p, id, finish);   // its condition is rolled with Math.random, apart from the pack roll
+          out.push({ id, rarity: P.rarity[id], finish, isNew: had === 0, count: had + 1 });
         });
       });
       return { packId, cards: out };
@@ -101,7 +107,7 @@
   const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
   function oddsRows(pk) {
     // Per rarity: how many cards of it a pack always has, plus the chance in each mixed slot ("50% 4th card").
-    // Then Holo: the chance a slot's card comes out holo (any card can).
+    // Then the finishes: the chance a slot's card comes out Holo or Confetti (any card can).
     const n = pk.slots.length, sure = {}, chance = {};
     const slotName = (i) => (i === n - 1 ? 'last' : ORD[i]);
     pk.slots.forEach((s, i) => {
@@ -119,6 +125,7 @@
       return row('r-' + r.id, r.symbol + ' ' + esc(r.name), w, bits.join(' + '));
     });
     pk.slots.forEach((s, i) => { if (s.holo) rows.push(row('r-holo', '✦ Holo', s.holo, pct(s.holo) + ' ' + slotName(i) + ' card')); });
+    pk.slots.forEach((s, i) => { if (s.confetti) rows.push(row('r-confetti', '✦ Confetti', Math.max(2, s.confetti), pct(s.confetti) + ' ' + slotName(i) + ' card')); });
     return rows.join('');
   }
 
@@ -167,7 +174,7 @@
       '</section>' +
       '<div class="shop-side">' + freeBox(me) + mine(me) +
         '<section class="glass odds"><h3>Drop rates</h3><ul>' + oddsRows(pk) + '</ul>' +
-        '<p class="small">Cards come out lowest first, so the best card is always last. Any card can come out ✦ Holo, a shiny copy. Extra copies stay in your collection.</p></section>' +
+        '<p class="small">Cards come out lowest first, so the best card is always last. Any card can come out shiny: ✦ Holo, or the rare rainbow ✦ Confetti. Extra copies stay in your collection.</p></section>' +
         '<section class="glass inside"><h3>Cards in this pack</h3>' + inside(pk) + '</section>' +
       '</div></div></div>';
     el.onclick = (ev) => {

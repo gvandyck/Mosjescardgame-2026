@@ -38,13 +38,13 @@
 .mslab-label .slab-rainbow { background-size: 200% 100%; animation: slab-holo 4s linear infinite alternate; }
 .mslab-well { display: flex; justify-content: center; }
 /* Foil: only the card shines (a holo tint + a light sweep), never the case. */
-.foil { position: relative; line-height: 0; border-radius: calc((var(--sw) - 2 * var(--slab-pad)) / 27.5 * 1.5); overflow: hidden; isolation: isolate; }
-.foil::before { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: color-dodge; opacity: .3;
+.sfoil { position: relative; line-height: 0; border-radius: calc((var(--sw) - 2 * var(--slab-pad)) / 27.5 * 1.5); overflow: hidden; isolation: isolate; }
+.sfoil::before { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: color-dodge; opacity: .3;
   background: linear-gradient(115deg, transparent 15%, rgba(255,95,196,.5) 32%, rgba(255,211,110,.45) 44%, rgba(109,255,201,.45) 56%, rgba(98,160,255,.5) 68%, transparent 85%);
   background-size: 260% 100%; animation: slab-holo 7s ease-in-out infinite alternate; }
-.foil .shine { position: absolute; z-index: 5; top: -10%; bottom: -10%; left: 0; width: 22%; pointer-events: none;
+.sfoil .shine { position: absolute; z-index: 5; top: -10%; bottom: -10%; left: 0; width: 22%; pointer-events: none;
   background: linear-gradient(90deg, transparent, rgba(255,255,255,.32), transparent); animation: slab-shine 5.5s ease-in-out infinite; }
-.mslab.g10 .foil::before { opacity: .45; }
+.mslab.g10 .sfoil::before { opacity: .45; }
 @keyframes slab-holo { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
 @keyframes slab-shine { 0% { transform: translateX(-160%) skewX(-18deg); } 55%, 100% { transform: translateX(560%) skewX(-18deg); } }
 .mslab.rolling .num { animation: slab-roll .16s ease-in-out infinite alternate; }
@@ -184,7 +184,7 @@
 @media (min-width: 1100px) { .cond-look { --look-w: 112px; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .foil::before, .foil .shine, .mslab.drop, .mslab.rolling .num, .mslab-label .slab-rainbow, .slab-hero.g10::before, .detail-stage.g10::before, .reveal-stage.ten .burst { animation: none; }
+  .sfoil::before, .sfoil .shine, .mslab.drop, .mslab.rolling .num, .mslab-label .slab-rainbow, .slab-hero.g10::before, .detail-stage.g10::before, .reveal-stage.ten .burst { animation: none; }
 }
 
 /* ===== Desktop (1100px and wider) ===== */

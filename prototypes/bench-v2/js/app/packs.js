@@ -21,9 +21,12 @@
     if (st.packId && me.packs[st.packId] > 0) return st.packId;
     return have[0].id;
   }
-  function cardHtml(c) { const card = Store.card(c.id); return Cards.renderCard(card, { art: Store.art(card.art) }); }
-  // Only about the card you just pulled (Gandalf, 30 Nov): NEW if it's your first, and its rarity or Holo. No collection counts.
-  function info(c) { return (c.isNew ? '<b class="newtag">NEW</b>' : '') + (c.holo ? '<span class="rtag r-holo">✦ Holo</span>' : Store.rarityTag(c.rarity)); }   // a holo copy just says Holo (Gandalf, 30 Nov)
+  const foil = (c) => c.finish === 'holo' || c.finish === 'confetti';
+  const FIN_TAG = { holo: '<span class="rtag r-holo">✦ Holo</span>', confetti: '<span class="rtag r-confetti">✦ Confetti</span>' };
+  // The finish moves on its own once the card is face up (it's big on screen: PACKS-UPDATE "animate their finish after the flip").
+  function cardHtml(c) { const card = Store.card(c.id); return Cards.renderCard(card, { art: Store.art(card.art), finish: c.finish, anim: foil(c) }); }
+  // Only about the card you just pulled (Gandalf, 30 Nov): NEW if it's your first, and its rarity or its finish. No collection counts.
+  function info(c) { return (c.isNew ? '<b class="newtag">NEW</b>' : '') + (FIN_TAG[c.finish] || Store.rarityTag(c.rarity)); }
 
   function header(title, right) {
     return '<header class="open-hd"><button class="btn ghost back" data-do="shop" aria-label="Back to the shop">‹</button>' +
@@ -55,14 +58,15 @@
       : '<button class="btn primary" data-do="shop">Back to the shop</button>';
     // While cards are still face down, Reveal all is the main button (Gandalf, 30 Nov); the next-pack button steps back.
     if (st.step !== 'summary') return '<div class="haul-act"><button class="btn primary" data-do="all">Reveal all</button>' + again.replace('btn primary', 'btn') + '</div>';
-    const holos = st.res.cards.filter((c) => c.holo);
-    const slab = holos.length ? '<section class="glass slabcta"><p><b>Holo ' + esc(Store.card(holos[0].id).name) + ' pulled!</b> Every copy has a hidden grade. Slab it to find out.</p>' +
+    const holos = st.res.cards.filter(foil);
+    const slab = holos.length ? '<section class="glass slabcta"><p><b>' + (holos[0].finish === 'confetti' ? 'Confetti ' : 'Holo ') + esc(Store.card(holos[0].id).name) + ' pulled!</b> Every copy has a hidden grade. Slab it to find out.</p>' +
       '<button class="btn slab" data-do="slabs">Slab it</button></section>' : '';
     return slab + '<div class="haul-act"><button class="btn" data-do="collection">To collection</button>' + again + '</div>';
   }
   function sub() {
-    const cards = st.res.cards, fresh = cards.filter((c) => c.isNew).length, holos = cards.filter((c) => c.holo).length;
-    return cards.length + ' cards · ' + fresh + ' new' + (holos ? ' · ' + holos + ' ✦ Holo' : '') + ' · from the ' + esc(Store.pack(st.res.packId).name);
+    const cards = st.res.cards, fresh = cards.filter((c) => c.isNew).length, holos = cards.filter((c) => c.finish === 'holo').length,
+      conf = cards.filter((c) => c.finish === 'confetti').length;
+    return cards.length + ' cards · ' + fresh + ' new' + (holos ? ' · ' + holos + ' ✦ Holo' : '') + (conf ? ' · ' + conf + ' ✦ Confetti' : '') + ' · from the ' + esc(Store.pack(st.res.packId).name);
   }
   function refresh(el) {
     el.dataset.step = st.step;
@@ -105,7 +109,8 @@
   function flipped(el, i) {
     st.flipped[i] = true;
     const n = st.res.cards.length - Object.keys(st.flipped).length, c = st.res.cards[i];
-    say(el, c.holo ? '✦ Holo ' + Store.card(c.id).name + '! Worth slabbing.' : n ? n + ' to go.' : 'That’s all ' + st.res.cards.length + '!');
+    say(el, c.finish === 'confetti' ? 'Rainbow confetti… the top pull! ✦ Confetti ' + Store.card(c.id).name + '!'
+      : c.finish === 'holo' ? '✦ Holo ' + Store.card(c.id).name + '! Worth slabbing.' : n ? n + ' to go.' : 'That’s all ' + st.res.cards.length + '!');
     if (!n) { st.step = 'summary'; refresh(el); }
   }
 

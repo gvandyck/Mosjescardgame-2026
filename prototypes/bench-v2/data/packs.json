@@ -1,12 +1,12 @@
 {
-  "status": "Decided by Gandalf 29 Nov 2026 (Store + Pack opening chat), changed 30 Nov: Holo is no longer a rarity but a shiny version ANY card can come out as (a slot's \"holo\" = % chance its card is holo). Edit here, then run: node tools/make-packs-js.cjs",
+  "status": "Decided by Gandalf 29 Nov 2026 (Store + Pack opening chat), changed 30 Nov: a card's finish (Normal, Holo, Confetti) is per copy, not a rarity. A slot's \"holo\" and \"confetti\" = % chance its card comes out in that finish; only the last card of a pack can (BUILD-DECISIONS.md): Holo 1 in 5 boosters, Confetti 1 in 100 packs. Edit here, then run: node tools/make-packs-js.cjs",
   "startCoins": 500,
   "booster": {
     "note": "Eclipse booster (Gandalf 29 Nov 2026). Placeholders: pack size, set name and price-on-the-pack. cards must match the slots of the obby-crew pack (checked by make-packs-js).",
     "cards": 5, "set": "Set 1", "showPrice": false,
     "flavour": "Voor de echte Mosjes",
-    "hintGlow": { "rare": "gold", "holo": "holo" },
-    "hintGlowNote": "rare = by rarity; holo = any holo copy (wins over the rarity glow)"
+    "hintGlow": { "rare": "gold", "holo": "holo", "confetti": "rainbow" },
+    "hintGlowNote": "rare = by rarity; holo / confetti = that finish on any card (wins over the rarity glow)"
   },
   "rarities": [
     { "id": "common",   "name": "Common",    "symbol": "●", "rank": 1 },
@@ -30,7 +30,7 @@
       "slots": [
         { "odds": { "common": 100 } }, { "odds": { "common": 100 } }, { "odds": { "common": 100 } },
         { "odds": { "common": 50, "uncommon": 50 } },
-        { "odds": { "uncommon": 50, "rare": 50 }, "holo": 33 }
+        { "odds": { "uncommon": 50, "rare": 50 }, "holo": 20, "confetti": 1 }
       ]
     },
     {
@@ -38,7 +38,7 @@
       "art": "assets/mosje-art/Jeffrey-The-Strongman.JPG", "artPos": "50% 22%",
       "slots": [
         { "odds": { "common": 100 } }, { "odds": { "common": 100 } },
-        { "odds": { "uncommon": 75, "rare": 25 }, "holo": 5 }
+        { "odds": { "uncommon": 75, "rare": 25 }, "holo": 5, "confetti": 1 }
       ]
     }
   ]

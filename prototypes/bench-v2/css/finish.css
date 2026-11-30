@@ -1,0 +1,77 @@
+/* Card finishes: Normal, Holo, Confetti (signed off 30 Nov 2026).
+   GENERATED from docs/design/card-face-final/card-face.css by tools/make-finish-css.cjs: edit that file, then run the tool. */
+/* ============ FINISHES ============
+   Any card can be Normal, Holo or Confetti. Rarity is NOT shown on the face.
+   Foil copies get a ✦ after the number in the right edge label.
+   All foil layers live INSIDE .art (so mix-blend-mode blends with the artwork). */
+
+/* Base rainbow foil, shared by Holo and Confetti */
+.mc .art .foil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff, #ff5fc4, #ffd36e, #6dffc9); background-size: 230% 230%; background-position: 30% 40%; mix-blend-mode: overlay; opacity: .5; filter: saturate(1.6); }
+
+/* Holo: saturated rainbow bands, shown only where the light is; glints. No white sheen. */
+.mc .art .prism { position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(115deg, #ff2fb0 0, #ffc21a 1.6em, #22f5a0 3.2em, #2e7bff 4.8em, #a34dff 6.4em, #ff2fb0 8em);
+  mix-blend-mode: overlay; opacity: .9;
+  -webkit-mask: radial-gradient(circle at center, #000 0, rgba(0,0,0,.6) 14%, transparent 34%) 30% 20% / 200% 200% no-repeat;
+          mask: radial-gradient(circle at center, #000 0, rgba(0,0,0,.6) 14%, transparent 34%) 30% 20% / 200% 200% no-repeat; }
+.mc .art .glint { position: absolute; width: 2.2em; height: 2.2em; opacity: .8; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,.95) 0 .12em, rgba(255,255,255,0) .2em),
+    linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.9) 50%, rgba(255,255,255,0)) center / 100% .07em no-repeat,
+    linear-gradient(0deg, rgba(255,255,255,0), rgba(255,255,255,.9) 50%, rgba(255,255,255,0)) center / .07em 100% no-repeat; }
+
+/* Confetti: scattered rainbow Obby heads (assets/obby-confetti.svg, traced from the Obby logo),
+   uneven strength in drifting patches; the heads glow where the light passes. */
+.mc .art .pat-base, .mc .art .pat-lit, .mc .art .pat-glow { position: absolute; inset: 0; pointer-events: none; background: url("../img/card/obby-confetti.svg") 0 0 / 15em 15em repeat; mix-blend-mode: screen; }
+.mc .art .pat-base { opacity: .5;
+  -webkit-mask-image: radial-gradient(ellipse 48% 30% at 22% 28%, #000, transparent 72%), radial-gradient(ellipse 42% 26% at 78% 52%, #000, transparent 72%), radial-gradient(ellipse 38% 22% at 35% 82%, #000, transparent 72%), linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.3));
+          mask-image: radial-gradient(ellipse 48% 30% at 22% 28%, #000, transparent 72%), radial-gradient(ellipse 42% 26% at 78% 52%, #000, transparent 72%), radial-gradient(ellipse 38% 22% at 35% 82%, #000, transparent 72%), linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.3));
+  -webkit-mask-size: 160% 160%, 160% 160%, 160% 160%, 100% 100%; mask-size: 160% 160%, 160% 160%, 160% 160%, 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.mc .art .pat-lit, .mc .art .pat-glow {
+  -webkit-mask: radial-gradient(circle at center, #000 0, rgba(0,0,0,.55) 10%, transparent 24%) 20% 15% / 220% 220% no-repeat;
+          mask: radial-gradient(circle at center, #000 0, rgba(0,0,0,.55) 10%, transparent 24%) 20% 15% / 220% 220% no-repeat; }
+.mc .art .pat-lit  { opacity: .85; }
+.mc .art .pat-glow { opacity: .9; filter: blur(.12em) brightness(1.6); }
+.mc .art .pat-lit.b, .mc .art .pat-glow.b {
+  -webkit-mask: radial-gradient(circle at center, #000 0, rgba(0,0,0,.4) 7%, transparent 16%) 85% 70% / 220% 220% no-repeat;
+          mask: radial-gradient(circle at center, #000 0, rgba(0,0,0,.4) 7%, transparent 16%) 85% 70% / 220% 220% no-repeat; }
+/* Confetti swaps the kind line for a faint rainbow foil line, on every kind (Mosjes included) */
+.mc.fin-confetti .fline { border: 0; padding: .125em; opacity: .6;
+  background: conic-gradient(from 200deg, #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff, #ff5fc4);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+
+/* ============ MOTION (screen only; print is the real foil) ============
+   Add .anim to animate on its own. In the game: animate only zoomed / inspected / hovered cards. */
+@keyframes holoshift  { 0% { background-position: 0% 25%; } 100% { background-position: 100% 75%; } }
+@keyframes lightdrift { 0% { -webkit-mask-position: 10% 5%; mask-position: 10% 5%; } 35% { -webkit-mask-position: 75% 30%; mask-position: 75% 30%; } 70% { -webkit-mask-position: 35% 70%; mask-position: 35% 70%; } 100% { -webkit-mask-position: 90% 95%; mask-position: 90% 95%; } }
+@keyframes lightdrift2{ 0% { -webkit-mask-position: 95% 60%; mask-position: 95% 60%; } 50% { -webkit-mask-position: 20% 90%; mask-position: 20% 90%; } 100% { -webkit-mask-position: 60% 10%; mask-position: 60% 10%; } }
+@keyframes patchdrift { 0% { -webkit-mask-position: 0% 0%, 100% 40%, 20% 100%, 0 0; mask-position: 0% 0%, 100% 40%, 20% 100%, 0 0; } 50% { -webkit-mask-position: 70% 30%, 20% 90%, 90% 20%, 0 0; mask-position: 70% 30%, 20% 90%, 90% 20%, 0 0; } 100% { -webkit-mask-position: 30% 100%, 60% 0%, 0% 50%, 0 0; mask-position: 30% 100%, 60% 0%, 0% 50%, 0 0; } }
+@keyframes twinkle    { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
+@keyframes huespin    { to { filter: hue-rotate(360deg); } }
+:is(.mc.anim, [data-holo]:hover .mc) .art .foil { animation: holoshift 9s ease-in-out infinite alternate; }
+:is(.mc.anim, [data-holo]:hover .mc) .art .prism, :is(.mc.anim, [data-holo]:hover .mc) .art .pat-lit, :is(.mc.anim, [data-holo]:hover .mc) .art .pat-glow { animation: lightdrift 8s ease-in-out infinite alternate; }
+:is(.mc.anim, [data-holo]:hover .mc) .art .pat-lit.b, :is(.mc.anim, [data-holo]:hover .mc) .art .pat-glow.b { animation: lightdrift2 11s ease-in-out infinite alternate; }
+:is(.mc.anim, [data-holo]:hover .mc) .art .pat-base { animation: patchdrift 14s ease-in-out infinite alternate; }
+:is(.mc.anim, [data-holo]:hover .mc) .art .glint { opacity: 0; animation: twinkle 3.2s ease-in-out infinite; }
+:is(.mc.anim, [data-holo]:hover .mc).fin-confetti .fline { animation: huespin 10s linear infinite; }
+
+/* Pointer / tilt: set --rx --ry (tilt) and the light positions on .tilt, add .live while the pointer is over it.
+   Light at pointer fraction (fx, fy): for 220% masks use ((1.1 - f) / 1.2), for 200% masks use (1 - f). */
+.tilt { perspective: 1100px; display: block; }
+.tilt .mc { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .12s ease-out; }
+.tilt.live .mc .art .pat-lit, .tilt.live .mc .art .pat-glow { animation: none; -webkit-mask-position: var(--lx) var(--ly); mask-position: var(--lx) var(--ly); }
+.tilt.live .mc .art .pat-lit.b, .tilt.live .mc .art .pat-glow.b { -webkit-mask-position: var(--lx2) var(--ly2); mask-position: var(--lx2) var(--ly2); }
+.tilt.live .mc .art .prism { animation: none; -webkit-mask-position: var(--hx) var(--hy); mask-position: var(--hx) var(--hy); }
+.tilt .glare { position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: 1.5em; opacity: 0; transition: opacity .2s; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.08), rgba(255,255,255,0) 45%); mix-blend-mode: soft-light; }
+.tilt.live .glare { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.mc.anim, [data-holo]:hover .mc) .art *, :is(.mc.anim, [data-holo]:hover .mc) .fline { animation: none !important; }
+  :is(.mc.anim, [data-holo]:hover .mc) .art .glint { opacity: .8; transform: none; }
+}
+
+/* In the game: js/holo.js sets --lx --ly --lx2 --ly2 --hx --hy on .holo-3d and adds .live while the pointer is over the card. */
+.holo-3d.live .mc .art .pat-lit, .holo-3d.live .mc .art .pat-glow { animation: none; -webkit-mask-position: var(--lx) var(--ly); mask-position: var(--lx) var(--ly); }
+.holo-3d.live .mc .art .pat-lit.b, .holo-3d.live .mc .art .pat-glow.b { -webkit-mask-position: var(--lx2) var(--ly2); mask-position: var(--lx2) var(--ly2); }
+.holo-3d.live .mc .art .prism { animation: none; -webkit-mask-position: var(--hx) var(--hy); mask-position: var(--hx) var(--hy); }

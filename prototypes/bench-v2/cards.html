@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MOSJES · every card (card face check)</title>
 <link rel="stylesheet" href="css/mosjes-ui.css">
+<link rel="stylesheet" href="css/finish.css">
 <style>
   body { margin: 0; padding: 32px; background: var(--ui-bg-base); color: var(--ui-text); font-family: var(--font-body); }
   h1 { font: 800 28px/1.1 var(--font-head); margin: 0 0 6px; }
@@ -17,15 +18,24 @@
 <body>
 <h1>Every card</h1>
 <p>Dev check page for the card face (signed off 30 Nov 2026). Add <code>?w=440</code> to change the big size.</p>
+<h2>Finishes: Normal, Holo, Confetti (point at a card to move the light)</h2><div class="row" id="fin"></div>
 <h2>Full size</h2><div class="row" id="big"></div>
 <h2>Hand size on the phone (88 px)</h2><div class="row small" id="small"></div>
 <script src="js/deck.js"></script>
 <script src="js/mosjes-cards.js"></script>
+<script src="js/holo.js"></script>
+<link rel="stylesheet" href="css/holo.css">
 <script>
   var w = new URLSearchParams(location.search).get('w') || '260';
   var cards = MOSJES_DECK.cards;
   var art = function (c) { return c.art ? '../../' + c.art : null; };
   document.getElementById('big').innerHTML = cards.map(function (c) { return MosjesCards.renderCard(c, { art: art(c), width: w + 'px' }); }).join('');
+  var pick = ['gandoe-cloude-wizard', 'kleine-taks', 'energy-digital'];
+  document.getElementById('fin').innerHTML = cards.filter(function (c) { return pick.indexOf(c.id) >= 0; }).map(function (c) {
+    return ['normal', 'holo', 'confetti'].map(function (f) {
+      return MosjesHolo.card(MosjesCards.renderCard(c, { art: art(c), width: w + 'px', finish: f, anim: f !== 'normal' && !/still/.test(location.search) }), c.id);
+    }).join('');
+  }).join('');
   document.getElementById('small').innerHTML = cards.map(function (c) { return MosjesCards.renderCard(c, { art: art(c), width: '88px' }); }).join('');
 </script>
 </body>

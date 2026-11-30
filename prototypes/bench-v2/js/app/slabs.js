@@ -6,31 +6,21 @@
    with a rare 10; every copy has a SECRET grade from the moment it is yours (slabbing only reveals it);
    the grade is the lowest of four scores (centering, corners, surface, print); one showcase slab.
    The case is clear plastic: only the card is foil, with a glow around the case that grows with the grade.
-   Save: `slabs` [{ id, cardId, grade, at, scores, cert }] + `slabVault` { featured, open, cert, hidden }. */
+   Save: `slabs` [{ id, cardId, grade, at, scores, cert, finish }] + `slabVault` { featured, open, cert }.
+   30 Nov: a copy's condition and finish live on the copy itself (js/app/copies.js), rolled when it became yours. */
 (function (global, Shell, Save, E, R) {
   'use strict';
   const esc = Shell.esc;
   const COST = 400;
-  /* Out of 100 copies: how many get each grade (the sketch's table, approved 29 Nov). */
-  const ODDS = [[10, 4], [9, 16], [8, 30], [7, 28], [6, 12], [5, 6], [4, 3], [3, 1]];
+  const Copies = global.MosjesCopies;
+  const ODDS = Copies.ODDS;   // grade odds live with the copies (js/app/copies.js)
   const LABEL = { 10: 'GEM MINT', 9: 'MINT', 8: 'NM-MT', 7: 'NEAR MINT', 6: 'EX-MT', 5: 'EXCELLENT', 4: 'VG-EX', 3: 'VERY GOOD', 2: 'GOOD', 1: 'POOR' };
   const PARTS = [['centering', 'Centering', 'is the picture in the middle'], ['corners', 'Corners', 'sharp, no dings'],
     ['surface', 'Surface', 'no scratches'], ['print', 'Print', 'clean ink, no specks']];
   const ROLL_MS = 1800;
 
-  /* ---------- the numbers (pure, rng passed in) ---------- */
-  function rollGrade(rng) {
-    let r = rng() * 100;
-    for (const [g, w] of ODDS) { if ((r -= w) < 0) return g; }
-    return 7;
-  }
-  /* A copy's secret report: four scores, the lowest is the grade. */
-  function rollScores(rng) {
-    const g = rollGrade(rng), low = Math.floor(rng() * 4), s = {};
-    PARTS.forEach(([k], i) => { s[k] = i === low ? g : Math.min(10, g + Math.floor(rng() * 3)); });
-    return s;
-  }
-  const gradeOf = (s) => Math.min(s.centering, s.corners, s.surface, s.print);
+  /* ---------- the numbers: a copy's secret report (four scores, the lowest is the grade), in js/app/copies.js ---------- */
+  const rollGrade = Copies.rollGrade, rollScores = Copies.rollScores, gradeOf = Copies.gradeOf;
   const tier = (g) => (g >= 10 ? 'g10' : g >= 9 ? 'g9' : g >= 7 ? 'g7' : 'glow');
 
   /* ---------- condition: your own guess before you send a copy off (Gandalf, 29 Nov) ----------
@@ -59,41 +49,27 @@
 
   /* ---------- save helpers ---------- */
   function vault(p) {
-    p.slabVault = Object.assign({ featured: null, open: null, cert: 0, hidden: {} }, p.slabVault);
+    p.slabVault = Object.assign({ featured: null, open: null, cert: 0 }, p.slabVault);
+    delete p.slabVault.hidden;   // before 30 Nov the reports were kept here; now on the copies
     return p.slabVault;
   }
-  /* Every loose copy gets its secret report the first time this screen sees it (then it never changes). */
-  function syncHidden(rng) {
-    rng = rng || Math.random;
-    return Save.changeMe((p) => {
-      const v = vault(p);
-      Object.keys(p.collection).forEach((id) => {
-        const n = Math.max(0, p.collection[id] | 0), list = v.hidden[id] || (v.hidden[id] = []);
-        while (list.length < n) list.push(rollScores(rng));
-        list.length = n;
-      });
-      Object.keys(v.hidden).forEach((id) => { if (!p.collection[id]) delete v.hidden[id]; });
-    });
-  }
-  /* Holo copies (Gandalf 30 Nov): of a card's n loose copies, the last p.holo[id] are the holo ones. */
-  const isHoloCopy = (p, id, i) => i >= (p.collection[id] | 0) - ((p.holo || {})[id] | 0);
+  /* Every loose copy has its report from the moment it is yours; this only fills in copies counted some other way (tests). */
+  function syncHidden(rng) { return Save.changeMe((p) => { Copies.sync(p, rng); }); }
+  const FIN_MARK = { holo: ' ✦', confetti: ' ✦✦' };
   /* Send one loose copy (copy = its place in your pile, 0 first) to grading: pay, take it out of the
      collection, reveal its secret report. */
   function seal(cardId, copy) {
     let made = null, why = null;
     Save.changeMe((p) => {
-      const v = vault(p), have = p.collection[cardId] | 0, list = v.hidden[cardId] || [];
-      if (have < 1 || !E.def(cardId)) { why = 'You have no loose copy of that card.'; return; }
+      const v = vault(p);
+      Copies.sync(p);
+      if (!(p.collection[cardId] > 0) || !E.def(cardId)) { why = 'You have no loose copy of that card.'; return; }
       if (p.coins < COST) { why = 'You need ' + COST + ' coins.'; return; }
-      const i = Math.min(Math.max(0, copy | 0), Math.max(0, list.length - 1));
-      const holo = isHoloCopy(p, cardId, i);
-      const scores = list.splice(i, 1)[0] || rollScores(Math.random);
-      if (holo) { p.holo[cardId] -= 1; if (p.holo[cardId] <= 0) delete p.holo[cardId]; }
+      const c = Copies.take(p, cardId, copy);
       p.coins -= COST;
-      if (have === 1) delete p.collection[cardId]; else p.collection[cardId] = have - 1;
       v.cert += 1;
       made = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cardId,
-        grade: gradeOf(scores), at: Date.now(), scores, cert: v.cert, holo };
+        grade: gradeOf(c.scores), at: Date.now(), scores: c.scores, cert: v.cert, finish: c.finish, holo: c.finish !== 'normal' };
       p.slabs.push(made);
       if (!v.featured) v.featured = made.id;
     });
@@ -120,18 +96,19 @@
   }
   /* The slab: clear case, white grade label, the card (foil) inside. grade null = still rolling ("?").
      opts.holo: the whole slab tilts toward the pointer as one object (js/holo.js; Gandalf 29 Nov): glare on the case,
-     holo/sweep/glints on the card only when it's a foil card (Holo Rare). */
+     the card shows its copy's finish (Holo, Confetti). */
   function slab(s, opts) {
     opts = opts || {};
     const H = opts.holo && global.MosjesHolo;
     const d = card(s.cardId), g = s.grade;
     const num = g == null ? '?' : g;
-    const cardHtml = R.renderCard(d, { art: global.UI.art(d), width: 'calc(var(--sw) - 2 * var(--slab-pad))' });
+    const fin = s.finish || (s.holo ? 'holo' : 'normal');
+    const cardHtml = R.renderCard(d, { art: global.UI.art(d), width: 'calc(var(--sw) - 2 * var(--slab-pad))', finish: fin, anim: !!opts.holo && fin !== 'normal' });
     const html = '<div class="mslab ' + (g == null ? 'rolling' : tier(g)) + (opts.cls ? ' ' + opts.cls : '') + '" style="--sw:' + (opts.width || '240px') + '">' +
-      '<div class="mslab-label"><div class="sl-text"><b>MOSJES GRADING</b><span class="sl-name">' + esc(title(d)) + (s.holo ? ' · ✦ Holo' : '') + '</span>' +
+      '<div class="mslab-label"><div class="sl-text"><b>MOSJES GRADING</b><span class="sl-name">' + esc(title(d)) + (fin === 'confetti' ? ' · ✦ Confetti' : fin === 'holo' ? ' · ✦ Holo' : '') + '</span>' +
       '<small>' + esc(s.cert ? certText(s.cert) : 'Sealing…') + '</small></div>' +
       '<div class="sl-grade"><span class="num' + (g === 10 ? ' slab-rainbow' : '') + '">' + num + '</span><small>' + (g == null ? '&nbsp;' : LABEL[g]) + '</small></div></div>' +
-      '<div class="mslab-well"><div class="foil">' + (H ? H.layers(cardHtml, d.id, { glare: false, foil: !!s.holo }) : cardHtml) + '<i class="shine" aria-hidden="true"></i></div></div>' +
+      '<div class="mslab-well"><div class="sfoil">' + (H ? H.layers(cardHtml, d.id, { glare: false }) : cardHtml) + '<i class="shine" aria-hidden="true"></i></div></div>' +
       (H ? H.caseGlare() : '') + '</div>';
     return H ? H.wrap(html, { cls: 'slab-hl' }) : html;
   }
@@ -144,15 +121,15 @@
   /* Condition block: copy tabs, a close-up of that copy (shifted picture, scratches), the guessed range,
      four meters with a clue each. withSend adds "Send this copy to grading" (Collection's card viewer). */
   function condMarkup(p, cardId, copy, withSend) {
-    const list = ((p.slabVault || {}).hidden || {})[cardId] || [];
+    const list = Copies.list(p, cardId);
     if (!list.length) return '';
-    const i = Math.min(copy | 0, list.length - 1), c = condition(list[i]), d = card(cardId);
+    const i = Math.min(copy | 0, list.length - 1), c = condition(list[i].scores), d = card(cardId);
     const by = (k) => c.parts.find((x) => x.key === k).band;
     const tabs = list.length > 1 ? '<div class="cond-copies" role="group" aria-label="Your copies">' + list.map((s, n) =>
-      '<button class="chip' + (n === i ? ' on' : '') + '" data-copy="' + n + '" aria-pressed="' + (n === i) + '">Copy ' + (n + 1) + (isHoloCopy(p, cardId, n) ? ' ✦' : '') + '</button>').join('') + '</div>' : '';
+      '<button class="chip' + (n === i ? ' on' : '') + '" data-copy="' + n + '" aria-pressed="' + (n === i) + '">Copy ' + (n + 1) + (FIN_MARK[s.finish] || '') + '</button>').join('') + '</div>' : '';
     return '<section class="cond" data-cond="' + esc(cardId) + '"><div class="cond-head"><h3>Condition</h3><small>your own guess, before grading</small></div>' + tabs +
       '<div class="cond-body"><div class="cond-look c' + by('centering') + ' s' + by('surface') + ' k' + by('corners') + '" aria-hidden="true">' +
-      R.renderCard(d, { art: global.UI.art(d), width: 'var(--look-w, 104px)' }) + '<i class="scr"></i></div>' +
+      R.renderCard(d, { art: global.UI.art(d), width: 'var(--look-w, 104px)', finish: list[i].finish }) + '<i class="scr"></i></div>' +
       '<div class="cond-info"><p class="cond-range">Looks like a <b>' + c.lo + '–' + c.hi + '</b></p>' +
       '<ul class="cond-parts">' + c.parts.map((x) => '<li><span class="cp-name">' + x.name + '</span><span class="meter b' + x.band + '" aria-hidden="true"><i style="width:' + x.fill + '%"></i></span>' +
         '<span class="cp-pct">' + x.pct + '</span><small>' + x.clue + '</small></li>').join('') + '</ul></div></div>' +

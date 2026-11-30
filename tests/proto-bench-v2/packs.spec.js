@@ -55,7 +55,7 @@ test('Phone: Rip it open, cards deal into a row lowest first, tap to flip each, 
   await expect(page.locator('#screen .rip-body .ep-pill')).toHaveText('5 CARDS · SET 1');   // from data/packs.json "booster"; no price on the pack
   await noSideScroll(page);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/packs-phone-sealed.png' });
-  // 1st card = Physical Energy (rng 0), then rng .6: 4th = Uncommon, last = Rare, no holo (60 > 33).
+  // 1st card = Physical Energy (rng 0), then rng .6: 4th = Uncommon, last = Rare, Normal (60 > 1% Confetti + 20% Holo).
   await page.evaluate(() => { window.__rn = 0; window.MosjesStore.rng = () => (window.__rn++ < 2 ? 0 : 0.6); });
   await page.locator('#screen [data-do=rip]').click();
   await expect(status(page)).toHaveText('Ripped! Here come your cards.');
@@ -139,6 +139,27 @@ test('Phone: letting go at or under 0.55 springs back; 0.98 while dragging finis
   expect(errors).toEqual([]);
 });
 
+test('Phone: a Confetti copy (design 30 Nov) glows rainbow face down, comes last, moves its finish, is saved as a Confetti copy with its condition', async ({ page }) => {
+  const errors = await player(page, { 'obby-crew': 1 });
+  // Last card always Confetti for this test (normally 1 in 100 packs, the last card only).
+  await page.evaluate(() => { window.MosjesStore.rng = () => 0.99; window.MosjesStore.pack('obby-crew').slots[4].confetti = 100; });
+  await ripButton(page);
+  const last = page.locator('#screen .rcard').last();
+  await expect(last).toHaveClass(/gl-rainbow/);
+  await expect(last).toHaveAttribute('data-finish', 'confetti');
+  await last.click();
+  await expect(status(page)).toHaveText(/^Rainbow confetti… the top pull! ✦ Confetti .+!$/);
+  await expect(last.locator('.mc.fin-confetti.anim .art .pat-base')).toHaveCount(1);   // the finish moves on its own once face up
+  await expect(last.locator('.mc.fin-confetti .fline')).toHaveCount(1);                // rainbow kind line, Mosjes too
+  await expect(last.locator('.elab.r')).toContainText('✦');                              // foil copies get a ✦ after the number
+  await expect(page.locator('#screen .rslot').last().locator('.rinfo .rtag.r-confetti')).toHaveText('✦ Confetti');   // the tag under it
+  const copies = Object.values((await me(page)).copies || {}).flat();
+  const conf = copies.filter((c) => c.finish === 'confetti');
+  expect(conf).toHaveLength(1);
+  expect(Object.keys(conf[0].scores).sort()).toEqual(['centering', 'corners', 'print', 'surface']);   // condition rolled when it became yours
+  expect(errors).toEqual([]);
+});
+
 test('Phone: a holo copy glows holo face down, says so when flipped, gets the foil and Slab it; no packs shows the way to the shop; two kinds of pack', async ({ page }) => {
   const errors = await player(page, { 'obby-crew': 1, 'free-weekly': 1 });
   await expect(page.locator('#screen .pick .chip')).toHaveCount(2);
@@ -146,7 +167,7 @@ test('Phone: a holo copy glows holo face down, says so when flipped, gets the fo
   await expect(page.locator('#screen .open-hd h2')).toHaveText('Free Weekly Pack');
   await expect(page.locator('#screen .rip-body .ep-pill')).toHaveText('3 CARDS · SET 1');
   await page.locator('#screen .pick [data-pick=obby-crew]').click();
-  // Last card: Rare, and always holo for this test (Gandalf 30 Nov: any card can come out holo, normally 33%).
+  // Last card: Rare, and always holo for this test (any card can come out holo; normally 1 in 5 boosters).
   await page.evaluate(() => { window.MosjesStore.rng = () => 0.99; window.MosjesStore.pack('obby-crew').slots[4].holo = 100; });
   await ripButton(page);
   const last = page.locator('#screen .rcard').last();
@@ -155,8 +176,8 @@ test('Phone: a holo copy glows holo face down, says so when flipped, gets the fo
   if (SHOTS) { await page.waitForTimeout(700); await page.screenshot({ path: SHOTS + '/packs-phone-holo-hint.png' }); }
   await last.click();
   await expect(status(page)).toHaveText(/^✦ Holo .+! Worth slabbing\.$/);
-  await expect(last.locator('.mc.hl-foil')).toHaveCount(1);   // our holo inspect effect: foil on the holo copy
-  expect(Object.values((await me(page)).holo || {}).reduce((a, b) => a + b, 0)).toBe(1);   // saved as a holo copy
+  await expect(last.locator('.mc.fin-holo')).toHaveCount(1);   // the Holo finish on the card face (design 30 Nov)
+  expect(Object.values((await me(page)).copies || {}).flat().filter((c) => c.finish === 'holo')).toHaveLength(1);   // saved as a holo copy
   await expect(last.locator('.holo-host')).toHaveCount(1);
   await expect.poll(() => last.locator('.rglow').evaluate((e) => getComputedStyle(e).opacity)).toBe('0');   // the glow fades out on flip
   await page.locator('#screen [data-do=all]').click();

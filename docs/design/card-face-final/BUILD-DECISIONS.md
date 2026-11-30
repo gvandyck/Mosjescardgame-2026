@@ -24,3 +24,9 @@ These answer the open points in `CLAUDE_CODE_PROMPT.md`, `HANDOFF.md` and `PACKS
   - One addition to `card-face.css`: `.mc { text-align: left }`. Without it a screen that centres its content (the Collection grid) centred the card text too.
   - Measured: every pip is round and its letter is within 0.01 px of the centre; no edge label is clipped at 88 px. All 52 Playwright tests and the engine tests pass.
   - Holo still uses the old foil until step 2.
+- **Step 2, finishes + a save per copy: done 30 Nov.**
+  - `css/finish.css` is generated from `card-face.css` (FINISHES + MOTION) by `tools/make-finish-css.cjs`; run it again when the design file changes. `renderCard(card, { finish, anim })` draws the Holo / Confetti layers inside the art; `anim` only for a card that is big on screen (pack reveal, Collection viewer, slab detail). Hovering a card moves the finish too; `js/holo.js` drives the light from the pointer with the reference's variables.
+  - The old holo foil (rainbow wash, sweep, white glare) is gone. The tilt glare on cards is the design's soft one; a slab's plastic case keeps its stronger glare.
+  - Save v2 (old saves are dropped, as decided): `copies {cardId: [{ finish, scores }]}`, with `collection` kept as the count (`js/app/copies.js`). The four condition scores are rolled when a copy becomes yours (grade odds still 29 Nov's until step 4). Slabs store the copy's `finish`.
+  - Packs: the last card rolls Confetti 1% then Holo (boosters 20%, free pack 5% as before); a Confetti copy is always revealed last. Face-down glow: Confetti uses the rainbow glow for now (exact glows are step 3). The Store's drop rates list ✦ Confetti.
+  - The Collection grid shows the shiniest copy you own (×n · ✦m); the viewer lists Holo and Confetti copies.

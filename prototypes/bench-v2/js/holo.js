@@ -1,8 +1,9 @@
 /* Bench v2: the holo inspect effect (handoff 29 Nov 2026, "Holo Card Inspect Effect").
    Our own code, written from the prototype (holo-card-prototype.html); nothing from the GPL pokemon-cards-css repo.
-   - Every card in a holo host tilts toward the pointer and gets a glare spot that follows it.
-   - Foil cards (Gandalf 29 Nov: Holo Rare only, MOSJES_PACKS.rarity = 'holo') also get the rainbow wash,
-     foil lines, a light sweep and three glints. Their strength is HOLO_STRENGTH (0.5 of the prototype).
+   - Every card in a holo host tilts toward the pointer and gets a soft glare that follows it.
+   - The finish (Holo, Confetti; 30 Nov design, css/finish.css) is drawn by MosjesCards.renderCard(card, { finish }).
+     Here the pointer drives its light with the variables of docs/design/card-face-final/reference.html
+     (--lx --ly --lx2 --ly2 for Confetti, --hx --hy for the Holo prism) plus .live on .holo-3d.
    - pop(): the Collection card flies from the grid into its viewer, spinning once (real card back halfway).
    One requestAnimationFrame loop for every card; it stops when everything is still.
    Markup: <span class="holo-host" data-holo="1"> <div class="holo-3d"> .mc [+ .hback] </div> </span>.
@@ -14,22 +15,15 @@
   const RM = () => !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
   document.documentElement.style.setProperty('--holo-k', HOLO_STRENGTH);
 
-  /* Foil is per copy (Gandalf 30 Nov: Holo is a shiny version of ANY card, not a rarity): callers pass opts.foil. */
-  const isFoil = (id, opts) => !!(opts && opts.foil);
+  /* A card is foil when renderCard gave it a finish (Holo or Confetti: class fin-holo / fin-confetti). */
+  const isFoil = (html) => /class="mc [^"]*\bfin-(holo|confetti)\b/.test(String(html));
 
   const GLARE = '<i class="hl-glare" aria-hidden="true"></i>';
-  const FOIL = '<i class="hl-holo" aria-hidden="true"></i><i class="hl-sweep" aria-hidden="true"></i>' +
-    '<i class="hl-glint" aria-hidden="true"></i><i class="hl-glint g2" aria-hidden="true"></i><i class="hl-glint g3" aria-hidden="true"></i>';
 
-  /* Light layers into renderCard's HTML: foil inside the art window (right after the art, under the fades), glare on top.
+  /* The glare on top of renderCard's HTML (the finish itself is drawn by renderCard, css/finish.css).
      opts.glare = false: no glare on the card (a slab has its glare on the case). */
   function layers(html, id, opts) {
-    let h = html;
-    if (isFoil(id, opts)) {
-      h = h.replace('class="mc ', 'class="mc hl-foil ')
-        .replace(/(<div class="art">(?:<img[^>]*>|<div class="waves"><\/div>))/, '$1' + FOIL);
-    }
-    return opts && opts.glare === false ? h : h.replace(/<\/article>$/, GLARE + '</article>');
+    return opts && opts.glare === false ? html : html.replace(/<\/article>$/, GLARE + '</article>');
   }
   /* Any object that tilts as one piece (a slab: case + label + card). Put caseGlare() inside its case. */
   const wrap = (inner, opts) => '<span class="holo-host' + (opts && opts.cls ? ' ' + opts.cls : '') + '" data-holo="' + ((opts && opts.range) || 1) + '"><span class="holo-3d">' + inner + '</span></span>';
@@ -38,7 +32,7 @@
   /* A card wrapped for the effect. opts: { range: tilt scale (1 = ±10°/±12.5°), back: add the card back (pop-out) } */
   function card(html, id, opts) {
     opts = opts || {};
-    return '<span class="holo-host' + (opts.cls ? ' ' + opts.cls : '') + '" data-holo="' + (opts.range || 1) + '"><span class="holo-3d">' + layers(html, id, { foil: opts.foil }) +
+    return '<span class="holo-host' + (opts.cls ? ' ' + opts.cls : '') + '" data-holo="' + (opts.range || 1) + '"><span class="holo-3d">' + layers(html, id) +
       (opts.back ? '<span class="hback" aria-hidden="true"><img src="' + BACK_SRC + '" alt="" draggable="false"></span>' : '') + '</span></span>';
   }
 
@@ -66,6 +60,12 @@
     s.setProperty('--mx', mx + '%'); s.setProperty('--my', my + '%');
     s.setProperty('--bx', (50 + (mx - 50) * 0.5) + '%'); s.setProperty('--by', (50 + (my - 50) * 0.5) + '%');
     s.setProperty('--sx', (100 - mx) + '%'); s.setProperty('--o', it.o.v.toFixed(3));
+    // The finish light (card-face.css): 220% masks sit at (1.1 - f) / 1.2, 200% masks at 1 - f.
+    const fx = mx / 100, fy = my / 100, pc = (v) => (v * 100).toFixed(1) + '%';
+    s.setProperty('--lx', pc((1.1 - fx) / 1.2)); s.setProperty('--ly', pc((1.1 - fy) / 1.2));
+    s.setProperty('--lx2', pc((0.1 + fx) / 1.2)); s.setProperty('--ly2', pc((0.1 + fy) / 1.2));
+    s.setProperty('--hx', pc(1 - fx)); s.setProperty('--hy', pc(1 - fy));
+    el.classList.toggle('live', it.o.v > 0.02);
   }
   let raf = 0, last = 0;
   /* The springs are tuned per 60 fps frame; a slow frame runs extra steps (max 6) so the motion keeps its speed. */

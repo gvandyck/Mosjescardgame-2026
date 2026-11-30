@@ -24,9 +24,16 @@
     return '<span class="pip ' + sym + '" role="img" title="' + name + ' Energy" aria-label="' + name + ' Energy">' + GLYPH[sym] + '</span>';
   }
 
-  function artLayer(card, artUrl) {
+  /* Finish layers (Holo, Confetti) live inside .art, under the fades, so they blend with the artwork (card-face.css). */
+  var FINISH = {
+    holo: '<div class="foil"></div><div class="prism"></div>' +
+      '<span class="glint" style="left:18%;top:14%;animation-delay:0s"></span><span class="glint" style="right:14%;top:30%;animation-delay:1.1s"></span>' +
+      '<span class="glint" style="left:52%;top:7%;animation-delay:2.1s"></span>',
+    confetti: '<div class="pat-base"></div><div class="pat-glow"></div><div class="pat-lit"></div><div class="pat-glow b"></div><div class="pat-lit b"></div><div class="foil"></div>'
+  };
+  function artLayer(card, artUrl, opts) {
     var img = artUrl ? '<img src="' + esc(artUrl) + '" alt="" style="object-position:' + esc(card.artPos || '50% 30%') + '">' : '<div class="waves"></div>';
-    return '<div class="art">' + img + '<div class="fade-top"></div><div class="fade-bottom"></div></div>';
+    return '<div class="art">' + img + (FINISH[opts && opts.finish] || '') + '<div class="fade-top"></div><div class="fade-bottom"></div></div>';
   }
 
   function nameBlock(card) {
@@ -58,7 +65,7 @@
     }).join('');
     var ability = card.ability ? '<div class="ability"><span class="lab">Ability</span><p>' + esc(card.ability) + '</p></div>' : '';
     var retreat = card.retreat > 0 ? new Array(card.retreat + 1).join(pip('*')) : '<span class="none">Free</span>';
-    return artLayer(card, artUrl) +
+    return artLayer(card, artUrl, opts) +
       '<div class="hd">' + nameBlock(card) + '<div class="hp"><b>' + card.hp + '</b><i>HP</i></div></div>' +
       '<div class="mbody">' + ability + attacks +
       '<div class="mft"><span>Weak ' + pip(TYPE_LETTER[card.weakness]) + ' +20</span><span>Retreat ' + retreat + '</span></div></div>' +
@@ -66,7 +73,7 @@
   }
 
   function energy(card, opts) {
-    return artLayer(card, null) +
+    return artLayer(card, null, opts) +
       '<div class="hd">' + nameBlock({ name: card.type, epithet: 'Energy' }) + '</div>' +
       '<div class="bigpip">' + pip(TYPE_LETTER[card.type]) + '</div>' +
       '<div class="body"><p class="rule">Attach 1 Energy per turn. Pays the ' + esc(card.type) + ' part or the any part of a cost.</p></div>' +
@@ -74,7 +81,7 @@
   }
 
   function specialEnergy(card, artUrl, opts) {
-    return artLayer(card, artUrl) +
+    return artLayer(card, artUrl, opts) +
       '<div class="hd">' + nameBlock(card) + '</div>' +
       '<div class="body"><p class="fans">Favourite of: ' + esc(card.fans) + '</p>' +
       '<p>' + esc(card.text) + '</p>' +
@@ -87,13 +94,13 @@
       : card.kind === 'snelle' ? 'Snelle' + (card.limit ? ' · max ' + card.limit : ' · reaction')
       : 'Place · shared';
     var left = card.kind === 'piecie' ? 'piecie · ' + card.subtype : card.kind === 'snelle' ? 'snelle · reaction' : 'place';
-    return artLayer(card, artUrl) +
+    return artLayer(card, artUrl, opts) +
       '<div class="hd">' + costBlock(card.cost) + nameBlock(card) + '</div>' +
       '<div class="body"><p>' + esc(card.text) + '</p>' + (card.flavour ? '<p class="flav">' + esc(card.flavour) + '</p>' : '') + '</div>' +
       '<div class="tag">' + esc(tag) + '</div>' + edges(card, left, opts);
   }
 
-  /* renderCard(card, { art: url-or-null, width: '220px', draft: bool, finish: 'normal'|'holo'|'confetti' })
+  /* renderCard(card, { art: url-or-null, width: '220px', draft: bool, finish: 'normal'|'holo'|'confetti', anim: bool })
      Card face signed off 30 Nov 2026 (docs/design/card-face-final). Rarity is never on the face. */
   function renderCard(card, opts) {
     opts = opts || {};
@@ -104,6 +111,8 @@
     else if (kind === 'energy' && card.energy === 'basic') { inner = energy(card, opts); cls = 'mc k-energy t-' + card.type; }
     else if (kind === 'energy') { inner = specialEnergy(card, artUrl, opts); cls = 'mc k-special'; }
     else inner = support(card, artUrl, opts);
+    if (FINISH[opts.finish]) cls += ' fin-' + opts.finish;
+    if (opts.anim) cls += ' anim';   // the finish moves on its own: only for a card that is zoomed or inspected, never a whole hand
     if (opts.draft) cls += ' draft';
     var style = opts.width ? ' style="--cw:' + esc(opts.width) + '"' : '';
     var label = card.kind === 'mosje' ? card.name + ', ' + card.epithet : card.name;

@@ -23,6 +23,7 @@
 .rtag.r-uncommon { color: var(--rar-uncommon); }
 .rtag.r-rare { color: var(--rar-rare); }
 .rtag.r-holo { color: var(--rar-holo); }
+.rtag.r-confetti { background: var(--rar-holo-sheen); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* Pack face: the Eclipse booster, css/eclipse.css (sized by --pw on .pack). */
 
@@ -65,6 +66,7 @@
 .odds .obar i.r-uncommon { background: var(--rar-uncommon); }
 .odds .obar i.r-rare { background: var(--rar-rare); }
 .odds .obar i.r-holo { background: var(--rar-holo); }
+.odds .obar i.r-confetti { background: linear-gradient(90deg, #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff); }
 .odds .val { font-weight: 600; text-align: right; white-space: nowrap; }
 .store .small { color: var(--ui-muted); font-size: 12.5px; line-height: 1.45; }
 .inrow { display: flex; flex-direction: column; gap: 6px; }

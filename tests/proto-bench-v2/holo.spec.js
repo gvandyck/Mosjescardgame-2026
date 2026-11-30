@@ -25,9 +25,9 @@ test.describe('desktop 1920×1080', () => {
     const errors = await collection(page);
     // Foil: exactly the cards you own a holo copy of (Gandalf 30 Nov: Holo is a shiny version of ANY card, an Energy too).
     const holoIds = ['energy-physical', 'jeffrey-strongman'];
-    await page.evaluate((ids) => { window.MosjesSave.changeMe((p) => { p.holo = {}; ids.forEach((id) => { p.holo[id] = 1; }); }); window.MosjesShell ? 0 : 0; }, holoIds);
+    await page.evaluate((ids) => { window.MosjesSave.changeMe((p) => { window.MosjesCopies.sync(p); ids.forEach((id) => { p.copies[id][0].finish = 'holo'; }); }); }, holoIds);
     await page.reload(); await page.waitForTimeout(300);
-    const foil = await page.locator('.coll-grid .mc.hl-foil').evaluateAll((els) => els.map((e) => e.closest('[data-card]').dataset.card));
+    const foil = await page.locator('.coll-grid .mc.fin-holo').evaluateAll((els) => els.map((e) => e.closest('[data-card]').dataset.card));
     expect(foil.sort()).toEqual(holoIds.sort());
     await expect(page.locator('.coll-grid .mc .hl-glare')).toHaveCount(await page.locator('.coll-grid .mc').count());
 
@@ -130,7 +130,7 @@ test.describe('slabs at 1920×1080', () => {
       const S = window.MosjesSave;
       S.reset(); S.create('Gandalf');
       S.changeMe((p) => Object.assign(p, { coins: 1000, collection: { 'binti-sharp-tongue': 1 },
-        slabVault: { hidden: { 'binti-sharp-tongue': [r] } } }));
+        copies: { 'binti-sharp-tongue': [{ finish: 'normal', scores: r }] } }));
     }, report(9, 9, 10, 9));
     // Graded result: seal Binti (a Rare: no foil).
     await page.goto(URL + '#slabs-grade');
@@ -141,7 +141,7 @@ test.describe('slabs at 1920×1080', () => {
     await expect(host).toHaveCount(1);
     await expect(host.locator('.mslab > .hl-glare.hl-case')).toHaveCount(1);
     await expect(host.locator('.mc .hl-glare')).toHaveCount(0);   // the glare is on the case, not the card
-    await expect(host.locator('.mc.hl-foil')).toHaveCount(0);     // a normal (not holo) copy
+    await expect(host.locator('.mc.fin-holo, .mc.fin-confetti')).toHaveCount(0);     // a Normal copy
     const b = await host.boundingBox();
     await page.mouse.move(b.x + b.width * 0.85, b.y + b.height * 0.2);
     await page.waitForTimeout(600);
@@ -150,12 +150,12 @@ test.describe('slabs at 1920×1080', () => {
 
     // Detail of a slab made from a holo copy: foil on the card.
     await page.evaluate(() => {
-      window.MosjesSave.changeMe((p) => { p.slabs.push({ id: 'hx', cardId: 'alyssa-bulldozer', grade: 10, at: Date.now() + 1, cert: 99, holo: true }); });
+      window.MosjesSave.changeMe((p) => { p.slabs.push({ id: 'hx', cardId: 'alyssa-bulldozer', grade: 10, at: Date.now() + 1, cert: 99, finish: 'holo' }); });
       window.MosjesSlabs.open('hx');
     });
     const dh = page.locator('#screen .detail-stage .holo-host');
     await expect(dh).toHaveCount(1);
-    await expect(dh.locator('.mc.hl-foil .hl-holo')).toHaveCount(1);
+    await expect(dh.locator('.mc.fin-holo .art .prism')).toHaveCount(1);
     const d = await dh.boundingBox();
     await page.mouse.move(d.x + d.width * 0.15, d.y + d.height * 0.8);
     await page.waitForTimeout(600);
