@@ -81,8 +81,11 @@
   .rip-pack.big { --pw: min(320px, 58vh * 300 / 520); }
   .stage .hint b { font-size: 20px; }
   .rip-status { font-size: 16px; }
-  .rrow { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; max-width: 1180px; }
-  .rinfo { font-size: 13px; }
+  /* Gandalf, 30 Nov: card text was too small to read. The row now fills the screen width, capped so a card is
+     at most ~60% of the screen height (5 cards: at 1920x1080 each is ~330 px wide instead of ~190 px). */
+  .packs-page:has(.rrow) { max-width: 1840px; }
+  .rrow { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; width: 100%; max-width: min(1800px, calc(60vh * 5 / 7 * 5 + 96px)); }
+  .rinfo { font-size: 15px; }
   .haul-wrap { justify-content: center; }
   .haul-wrap .sub { font-size: 16px; }
   .reveal-act { width: 100%; max-width: 640px; margin: 8px auto 0; }

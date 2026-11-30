@@ -243,3 +243,26 @@ test.describe('Desktop 1920x1080', () => {
     await expect(host.locator('.ep-pill')).toHaveText('5 CARDS · SET 1');
   });
 });
+
+// Gandalf, 30 Nov: "text is a bit small on the cards, maybe enlarge the cards on screen?" At 1920x1080 the
+// five revealed cards were ~190 px wide. Now they fill the row: each at least 300 px wide, all on one screen.
+test.describe('Desktop 1920x1080', () => {
+  test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
+  test('revealed cards are big enough to read and still fit on one screen', async ({ page }) => {
+    await player(page, { 'obby-crew': 1 });
+    await page.locator('#screen [data-do=rip]').click();
+    await expect.poll(() => step(page)).toBe('reveal');
+    await page.locator('#screen [data-do=all]').click().catch(() => {});
+    await page.waitForTimeout(1500);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/packs-desktop-row-big.png' });
+    const boxes = await page.locator('#screen .rcard').evaluateAll((els) => els.map((e) => { const b = e.getBoundingClientRect(); return { w: b.width, top: b.top, bottom: b.bottom, right: b.right }; }));
+    expect(boxes).toHaveLength(5);
+    for (const b of boxes) {
+      expect(b.w).toBeGreaterThanOrEqual(300);
+      expect(b.bottom).toBeLessThanOrEqual(1080);
+      expect(b.right).toBeLessThanOrEqual(1920);
+    }
+    const btn = await page.locator('#screen .reveal-act').boundingBox();
+    expect(btn.y + btn.height).toBeLessThanOrEqual(1080);
+  });
+});
