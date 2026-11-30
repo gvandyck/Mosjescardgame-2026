@@ -13,7 +13,7 @@
   const order = (cards) => cards.map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map((x) => x.c);
 
   function row(cards, hooks) {
-    return '<ul class="rrow" role="list">' + cards.map((c, i) => {
+    return '<ul class="rrow" role="list" style="--n:' + cards.length + '">' + cards.map((c, i) => {
       const g = glowOf(c.rarity), name = Store.card(c.id).name;
       return '<li class="rslot"><button class="rcard' + (g ? ' gl-' + g : '') + '" data-flip="' + i + '" data-rarity="' + c.rarity + '" aria-label="Flip card ' + (i + 1) + '" data-name="' + name.replace(/"/g, '&quot;') + '">' +
         (g ? '<span class="rglow" aria-hidden="true"></span>' : '') +

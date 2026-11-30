@@ -84,7 +84,9 @@
   /* Gandalf, 30 Nov: card text was too small to read. The row now fills the screen width, capped so a card is
      at most ~60% of the screen height (5 cards: at 1920x1080 each is ~330 px wide instead of ~190 px). */
   .packs-page:has(.rrow) { max-width: 1840px; }
-  .rrow { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; width: 100%; max-width: min(1800px, calc(60vh * 5 / 7 * 5 + 96px)); }
+  /* --n = cards in this pack (5 booster, 3 free weekly): the row is n cards wide and centred. */
+  .rrow { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 24px; width: 100%; max-width: min(1800px, calc(60vh * 5 / 7 * var(--n, 5) + 24px * (var(--n, 5) - 1))); }
+  .rrow + * { margin-top: 18px; } /* keep the status line clear of the last card's glow */
   .rinfo { font-size: 15px; }
   .haul-wrap { justify-content: center; }
   .haul-wrap .sub { font-size: 16px; }
