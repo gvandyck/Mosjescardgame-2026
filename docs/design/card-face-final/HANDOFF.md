@@ -12,6 +12,8 @@ This folder is the source of truth for the **card face**. It replaces the "rarit
 | `assets/seigaiha.svg` | Seamless seigaiha tile (Energy card background). |
 | `assets/obby-confetti.svg` | Seamless tile of scattered rainbow Obby heads (Confetti finish). |
 | `assets/obby-mark.svg` | The Obby mark as a clean vector, traced from the logo. |
+| `PACKS-UPDATE.md` | Changes to the approved booster pack + rip (29 Nov): black + Obby red, no star tiers, new face-down glows. |
+| `assets/eclipse-pack.svg` | The Eclipse booster pack, black + Obby red, as one image (inline it so the text uses Sora). |
 | `assets/pips/P.svg D.svg C.svg S.svg` | Pip letters as vector glyphs (Sora 800), framed tightly on the letter. Use `fill: currentColor`. |
 
 ## The decisions
