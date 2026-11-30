@@ -55,7 +55,7 @@ This folder is the source of truth for the **card face**. It replaces the "rarit
 
 ## Not designed yet (don't invent, ask Gandalf)
 - Board tiles (140px) with Holo / Confetti, and how a foil copy shows in the Collection and the pack opening.
-- The finish odds per pack (Holo ~1 in 3 now; Confetti rarer — placeholder).
+- Holo odds are still a placeholder (~1 in 3 packs). **Confetti is decided: 1 in 100 packs, any card, every pack** (see `PACKS-UPDATE.md`).
 - Rules wording: cards that said "Basic Energy" to exclude Special Energy (Coert's Aloha Tech Support, Rebouleh, the cost legend) need new wording, e.g. "1 Physical, Digital or Creative Energy". That's a rules pass, not part of this visual change.
 
 ## Card data additions

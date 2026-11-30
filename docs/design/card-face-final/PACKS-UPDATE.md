@@ -26,8 +26,14 @@ The finish glow wins over the rarity glow. Status lines: "A golden glow…", "A 
 ## Reveal
 - Cards flip into the signed-off card face (`card-face.css`); Holo and Confetti copies animate their finish after the flip.
 - Order stays lowest first, best last. A Confetti copy counts as the best card.
-- Drop rates in the Store: Common / Uncommon / Rare, then the finish chances (Holo 1 in 3 packs; Confetti rarer, odds TBD). Numbers stay placeholders.
+- Drop rates in the Store: Common / Uncommon / Rare, then the finish chances: Holo 1 in 3 packs; **Confetti 1 in 100 packs** (decided 30 Nov). Other numbers stay placeholders.
+
+## Confetti odds (decided 30 Nov 2026)
+- **1 in 100 packs**, rolled once per pack, for **any card** (any rarity, Energy included), in **every pack, the free weekly pack included**.
+- Why: someone opening 10 packs gets one only 10% of the time, and two only 0.4%. With a ~120-card base set, one *specific* Confetti card is about 1 in 12,000 packs.
+- Keep the rate in the pack config next to size and price so it can be tuned in playtests.
+- Print: don't leave it to chance in a small run. Place a fixed number of Confetti cards per print run (at 1 in 100, a run of 100 packs gets 1).
 
 ## Still open (ask Gandalf)
-- Confetti odds; whether Holo / Confetti can land in any slot or only the last.
+- Whether a Holo / Confetti copy can land in any slot or only the last.
 - Sound on the rip.
