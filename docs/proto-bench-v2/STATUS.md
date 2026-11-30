@@ -22,7 +22,10 @@ Branch **`proto/bench-v2`**, pushed. Head on 30 Nov: `652699b`. Code in `prototy
 - Source of the numbers: `data/packs.json`. After editing it, run `node prototypes/bench-v2/tools/make-packs-js.cjs` (it writes `js/packs-data.js` and checks the numbers).
 - **Where rarity shows today:** only *around* the card. Face-down Rares glow soft gold and holo copies white/pastel in the pack reveal. Each revealed card gets a tag under it (NEW, and ● / ◆ / ★, or just "✦ Holo" for a holo copy). The Store shows drop rates. The Collection shows the rarity in the viewer and "×n · ✦m" on the grid. **The card face itself shows no rarity yet.**
 
-## In progress: the final card design (Gandalf + Claude Design)
+## In progress: building the final card design (from 30 Nov)
+The design is signed off: `docs/design/card-face-final/` (start with `HANDOFF.md`, then **`BUILD-DECISIONS.md`**: Gandalf's answers and the progress per step). Work happens on branch **`ui/card-face-final`** (cut from `proto/bench-v2`). Steps: card face (done) → finishes Holo/Confetti + a save per copy → Eclipse pack in black + Obby red → slabs with condition and the Obby grail. The section below is how it started; where it differs, `docs/design/card-face-final/` wins.
+
+### Before the design was signed off
 Gandalf is working out how rarity (and holo) shows **on the card face**, in Claude Design. The canvas: https://claude.ai/artifact/Fb5pHL147e1k2Uf2ATYBHf (the brief, the current cards, and the MOSJES Design System). The written brief is `design-brief-rarity.md`. **Nothing has been built for it yet;** the code waits for his final design.
 
 ### When the final design arrives: what it must not break
