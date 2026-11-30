@@ -14,7 +14,7 @@ function perfectDodge(state, pid, reaction) {
 	const target = a.args?.[1] || {};
 	const slot = state.players[pid]?.activeSlots?.[target.targetSlotIndex];
 	if (target.targetPlayerId !== pid || !alive(slot)) return 'Needs: one of your Mosjes is attacked';
-	return stars(slot, 'physical') >= 2 || 'Needs: the attacked Mosje has Physical ★★';
+	return stars(slot, 'strength') >= 2 || 'Needs: the attacked Mosje has Strength ★★';
 }
 
 // Dubbele Temminks / Gevalletje Klakkeloos: a Piecie was just activated, and it is not a five-star card.
@@ -28,7 +28,7 @@ export const SNELLE_CONDITIONS = {
 	snelle_dubbele_temminks: copyablePiecie,
 	snelle_gevalletje_klakkeloos: copyablePiecie,
 	snelle_perfect_dodge: perfectDodge,
-	snelle_lucky_coin: (s, p) => hasStars('creative', 1)(s, p) || 'Needs: one of your Mosjes has Creative ★',
+	snelle_lucky_coin: (s, p) => hasStars('artistic', 1)(s, p) || 'Needs: one of your Mosjes has Artistic ★',
 	snelle_counter_strikka: (s, p) => hasStars('mental', 2)(s, p) || 'Needs: one of your Mosjes has Mental ★★',
 	snelle_jammertje_gepakt: (s, p) => hasStars('mental', 2)(s, p) || 'Needs: one of your Mosjes has Mental ★★',
 	snelle_bijna_welloe: (s, p) => mosjes(s, p).some(m => m.mp <= 10) || 'Only if one of your Mosjes has 10 MP or less',

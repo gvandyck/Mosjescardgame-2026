@@ -20,13 +20,13 @@ describe('card frame v1 — Snelle data mapping (2.0 face)', () => {
     expect(html).toContain('>Lucky Cóin<');
     expect(html).not.toContain('cv1-nick');
     expect(html).toContain('>SNELLE<');
-    expect(part(html, 'cv2-info')).toBe('Needs: one of your Mosjes has Creative ★');
+    expect(part(html, 'cv2-info')).toBe('Needs: one of your Mosjes has Artistic ★');
     expect(part(html, 'cv2-label')).toBe('Instant · any turn');
     expect(corner(html)).toContain('data-cv1-cost="1"');
     expect(corner(html)).toContain('>COST<');
     expect(html).toContain('#A16207');
     expect(html).toContain('#FEF9C3');
-    expect(plain(textBox(html))).toBe("Reroll any dice once (yours or your opponent's). Creative ★★★: choose the result instead.");
+    expect(plain(textBox(html))).toBe("Reroll any dice once (yours or your opponent's). Artistic ★★★: choose the result instead.");
   });
 
   it('Needs lines appear exactly on the 5 Snelle with needsText (Jammertje reads Mental ★★)', () => {
@@ -42,14 +42,14 @@ describe('card frame v1 — Snelle data mapping (2.0 face)', () => {
     // the old V4 requirement leftovers are gone
     const specInfo = (SNELLE_PIECIES as any[]).map((p) => buildSnelleSpecV1(p).info);
     expect(specInfo.filter(Boolean)).toHaveLength(5);
-    expect(specInfo.join('|')).not.toMatch(/Requires|Lvl 1\+|Bank Chilling active|Physical ★★\+/);
+    expect(specInfo.join('|')).not.toMatch(/Requires|Lvl 1\+|Bank Chilling active|Strength ★★\+/);
   });
 
   it('no Snelle face prints Requires, Free, MP COST, the old border text or a V4 code', () => {
     for (const p of SNELLE_PIECIES as any[]) {
       const html = chrome(buildCardV1(p, {})!.html);
       expect(html, p.id).not.toMatch(/Requires|Free|MP COST|Instant - play any time/);
-      expect(html, p.id).not.toMatch(/\b(level\d|mental\d|physical\d|bankChilling)\b/);
+      expect(html, p.id).not.toMatch(/\b(level\d|mental\d|strength\d|bankChilling)\b/);
       expect(part(html, 'cv2-label'), p.id).toBe('Instant · any turn');
       expect(html, p.id).toContain('>SNELLE<');
     }

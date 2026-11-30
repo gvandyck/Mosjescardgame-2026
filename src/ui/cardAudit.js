@@ -9,9 +9,9 @@ import { renderCard } from './cardRenderer.js';
 
 const mosjeOf = (s) => MOSJES.filter((c) => String(c.subtype).toUpperCase() === s);
 const GROUPS = [
-  ['Fighting Mosjes', mosjeOf('FIGHTING')],
+  ['Physical Mosjes', mosjeOf('PHYSICAL')],
   ['Digital Mosjes', mosjeOf('DIGITAL')],
-  ['Artistic Mosjes', mosjeOf('ARTISTIC')],
+  ['Creative Mosjes', mosjeOf('CREATIVE')],
   ['Piecies', PIECIES],
   ['Snelle Piecies', SNELLE_PIECIES],
   ['Places', PLACES],

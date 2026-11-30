@@ -5,8 +5,8 @@ export const EXAMPLE_DECKS = [
   {
     id: "EXAMPLE_TAKSEN",
     name: "Taksen",
-    description: "Hit hard, keep your Mosjes fed, push Physical Quests at The Gym.",
-    kind: "FIGHTING",
+    description: "Hit hard, keep your Mosjes fed, push Strength Quests at The Gym.",
+    kind: "PHYSICAL",
     startingMosje: "mosje_alyssa_fissa",
     mosjes: [
       "mosje_alyssa_fissa",
@@ -98,7 +98,7 @@ export const EXAMPLE_DECKS = [
     id: "EXAMPLE_CREATIEVELINGEN",
     name: "Creatievelingen",
     description: "Tuk heals, Bank Chilling feeds the Social Mosjes, chains off Jisca and DDR Chris, Binti's food and discard tricks.",
-    kind: "ARTISTIC",
+    kind: "CREATIVE",
     startingMosje: "mosje_tuk_healer",
     mosjes: [
       "mosje_tuk_healer",

@@ -52,9 +52,9 @@ describe("loss reductions and Emergency Healings", () => {
     const two = fx.effect_snelle_the_protector(board([mk(60), mk(60)], [mk(40)]), "player_2", { reaction: reaction({ 0: 40, 1: 40 }) });
     expect(two.needChoice.options).toHaveLength(2);
   });
-  it("Perfect Dodge: Physical 2 -> 20 less, Physical 3 -> 30 less (no loss)", () => {
+  it("Perfect Dodge: Strength 2 -> 20 less, Strength 3 -> 30 less (no loss)", () => {
     const act = { type: "attack", args: [{}, { targetPlayerId: "player_2", targetSlotIndex: 0 }] };
-    const dodge = (ph: number) => hit(fx.effect_snelle_perfect_dodge(board([mk(60, { traits: { physical: ph } })], [mk(40)]), "player_2", { reaction: reaction({ 0: 30 }, { action: act }) }), 30);
+    const dodge = (ph: number) => hit(fx.effect_snelle_perfect_dodge(board([mk(60, { traits: { strength: ph } })], [mk(40)]), "player_2", { reaction: reaction({ 0: 30 }, { action: act }) }), 30);
     expect(mine(dodge(2)).mp).toBe(50);
     expect(mine(dodge(3)).mp).toBe(60);
   });
@@ -100,7 +100,7 @@ describe("window integration", () => {
   it("Perfect Dodge answered in the attacked window shrinks the attack and leaves no entries", () => {
     const s = makeEngineState({ turnNumber: 3, players: {
       player_1: { activeSlots: [mk(50, {}, alyssa), mk(50)] },
-      player_2: { activeSlots: [mk(50, { traits: { physical: 2 } }), mk(50)], hand: [{ cardId: "snelle_perfect_dodge" }], energy: 3 } } });
+      player_2: { activeSlots: [mk(50, { traits: { strength: 2 } }), mk(50)], hand: [{ cardId: "snelle_perfect_dodge" }], energy: 3 } } });
     const r = attackMosje(s, "player_1", { attackerSlotIndex: 0, targetPlayerId: "player_2", targetSlotIndex: 0 });
     expect(r.state.pendingReaction.eligible).toContain("snelle_perfect_dodge");
     const out = resolveReaction(r.state, "player_2", "snelle_perfect_dodge");
@@ -123,23 +123,23 @@ describe("dice Snelle", () => {
     const out = fx.effect_snelle_jeweetniet(s, "player_2");
     expect(out.pendingQuestRoll.dice).toHaveLength(3);
   });
-  it("Lucky Coin: dice are picked one by one; Creative 3 chooses the value", () => {
-    const a = board([mk(50, { traits: { creative: 3 } })], [mk(40)]);
+  it("Lucky Coin: dice are picked one by one; Artistic 3 chooses the value", () => {
+    const a = board([mk(50, { traits: { artistic: 3 } })], [mk(40)]);
     a.pendingQuestRoll = roll([1, 2]);
     expect(lucky(a).needChoice.options.some((o: any) => o.die === 0)).toBe(true);
-    const b = board([mk(50, { traits: { creative: 1 } })], [mk(40)]);
+    const b = board([mk(50, { traits: { artistic: 1 } })], [mk(40)]);
     b.pendingQuestRoll = roll([1, 2]);
     b.players.player_2._pendingTargets = { coin_0: { label: "Die 1", die: 0 } };
     expect(lucky(b).needChoice.key).toBe("coin_1");
     b.players.player_2._pendingTargets.coin_1 = { label: "Done", done: true };
     expect(lucky(b).pendingQuestRoll.dice).toHaveLength(2);
-    const d = board([mk(50, { traits: { creative: 3 } })], [mk(40)]);
+    const d = board([mk(50, { traits: { artistic: 3 } })], [mk(40)]);
     d.pendingQuestRoll = roll([1, 2]);
     d.players.player_2._pendingTargets = { coin_0: { die: 1 }, coin_v_0: { value: 6 }, coin_1: { done: true } };
     expect(lucky(d).pendingQuestRoll.dice).toEqual([1, 6]);
   });
-  it("Lucky Coin without Creative 3 ignores a smuggled value (rerolls instead)", () => {
-    const d = board([mk(50, { traits: { creative: 1 } })], [mk(40)]);
+  it("Lucky Coin without Artistic 3 ignores a smuggled value (rerolls instead)", () => {
+    const d = board([mk(50, { traits: { artistic: 1 } })], [mk(40)]);
     d.pendingQuestRoll = roll([1, 2]);
     d.players.player_2._pendingTargets = { coin_0: { die: 1 }, coin_v_0: { value: 99 }, coin_1: { done: true } };
     const dice = lucky(d).pendingQuestRoll.dice;

@@ -15,8 +15,8 @@ Phase 6 output, 2026-10-10. The three starter decks from Phase 5 in their final 
 
 ---
 
-## Deck 1 — Fighting · "Taksen"
-Hit hard, keep your Mosjes fed, push Physical Quests at The Gym.
+## Deck 1 — Physical · "Taksen"
+Hit hard, keep your Mosjes fed, push Strength Quests at The Gym.
 **Starting Mosje:** Alyssa, Fissa Fissa!
 
 | # | Card | Kind | Cost |
@@ -87,7 +87,7 @@ The Coerts and the FPS pair: gear for cards and MP, dice help on Technical Quest
 
 **Playing it:** fill all 3 slots for Chris's Perfect Setup and the Master Plan Quest. Your 4 Snelle also pay for Cheat code, so don't burn them all. Five of your six Mosjes have Mental ★★, so Jammertje is almost always live.
 
-## Deck 3 — Artistic · "Creatievelingen"
+## Deck 3 — Creative · "Creatievelingen"
 Tuk heals, Bank Chilling feeds the Social Mosjes, chains off Jisca and DDR Chris, Binti's food and discard tricks.
 **Starting Mosje:** Tuk, The Healing Spirit
 
@@ -128,7 +128,7 @@ Tuk heals, Bank Chilling feeds the Social Mosjes, chains off Jisca and DDR Chris
 ---
 
 ## Mosje count by type
-| Deck | Fighting | Digital | Artistic |
+| Deck | Physical | Digital | Creative |
 |---|---|---|---|
 | Taksen | 6 | — | — |
 | Regelaars | — | 6 | — |
