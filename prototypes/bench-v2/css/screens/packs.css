@@ -50,10 +50,11 @@
 .rcard .mc { --cw: 100cqi; }
 @keyframes glowpulse { 50% { transform: scale(1.06); } }
 @keyframes glowhue { from { filter: blur(14px) hue-rotate(0deg); } to { filter: blur(14px) hue-rotate(360deg); } }
-.rglow { position: absolute; z-index: -1; inset: -8%; border-radius: 14%; filter: blur(14px); pointer-events: none; transition: opacity .5s ease-out; }
-.gl-rainbow .rglow { background: conic-gradient(#ff5fc4, #ffd36e, #7cffb0, #86c9ff, #c58bff, #ff5fc4); opacity: .55; animation: glowpulse 2.4s ease-in-out infinite; }
-.gl-gold .rglow { background: linear-gradient(160deg, #ffe9a8, #f5b301 50%, #d97706); opacity: .75; animation: glowpulse 2.4s ease-in-out infinite; }
-.gl-holo .rglow { background: conic-gradient(#ffffff, #ffd6f0, #d6ecff, #e2ffe0, #f0dcff, #fff4cf, #ffffff); opacity: .9; animation: glowhue 6s linear infinite, glowpulse 2.4s ease-in-out infinite; }
+/* Gandalf, 30 Nov: the glow was too much. Halved from the brief's ~55/75/90 %, and tighter round the card. */
+.rglow { position: absolute; z-index: -1; inset: -4%; border-radius: 10%; filter: blur(10px); pointer-events: none; transition: opacity .5s ease-out; }
+.gl-rainbow .rglow { background: conic-gradient(#ff5fc4, #ffd36e, #7cffb0, #86c9ff, #c58bff, #ff5fc4); opacity: .3; animation: glowpulse 2.4s ease-in-out infinite; }
+.gl-gold .rglow { background: linear-gradient(160deg, #ffe9a8, #f5b301 50%, #d97706); opacity: .38; animation: glowpulse 2.4s ease-in-out infinite; }
+.gl-holo .rglow { background: conic-gradient(#ffffff, #ffd6f0, #d6ecff, #e2ffe0, #f0dcff, #fff4cf, #ffffff); opacity: .45; animation: glowhue 6s linear infinite, glowpulse 2.4s ease-in-out infinite; }
 .rcard.up .rglow { opacity: 0; animation: none; }
 .rinfo { margin: 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: 12.5px; }
 .newtag { font: 800 12px/1 var(--font-head); letter-spacing: .08em; color: var(--ui-accent); }
