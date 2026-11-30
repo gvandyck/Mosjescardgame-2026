@@ -52,7 +52,8 @@
     const again = left ? '<button class="btn primary" data-do="again">Open another <small>' + left + ' left</small></button>'
       : more ? '<button class="btn primary" data-do="again">Open your next pack</button>'
       : '<button class="btn primary" data-do="shop">Back to the shop</button>';
-    if (st.step !== 'summary') return '<div class="haul-act"><button class="btn" data-do="all">Reveal all</button>' + again + '</div>';
+    // While cards are still face down, Reveal all is the main button (Gandalf, 30 Nov); the next-pack button steps back.
+    if (st.step !== 'summary') return '<div class="haul-act"><button class="btn primary" data-do="all">Reveal all</button>' + again.replace('btn primary', 'btn') + '</div>';
     const holos = st.res.cards.filter((c) => c.holo);
     const slab = holos.length ? '<section class="glass slabcta"><p><b>Holo ' + esc(Store.card(holos[0].id).name) + ' pulled!</b> Every copy has a hidden grade. Slab it to find out.</p>' +
       '<button class="btn slab" data-do="slabs">Slab it</button></section>' : '';
