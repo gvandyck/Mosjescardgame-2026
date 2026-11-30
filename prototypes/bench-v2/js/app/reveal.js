@@ -1,0 +1,73 @@
+/* Bench v2: deal + reveal row for the Eclipse booster (Gandalf's brief, 29 Nov 2026). Styles: css/screens/packs.css.
+   Deal: each card moves from the stack in the pack to its place in the row (FLIP, 650 ms, 90 ms stagger); the pack drops away.
+   Row: lowest rarity first, face down, tap to flip (rotateY, 700 ms, slight overshoot). Face-down glow by rarity (data/packs.json booster.hintGlow).
+   window.MosjesReveal: row(cards, hooks) markup, deal(stage, wrap, stackEls, hooks), flip(stage, i), all(stage). */
+(function (global, Store, Holo) {
+  'use strict';
+  const RM = () => !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const T = { dealMs: 650, dealStagger: 90, flipMs: 700, allStagger: 160 };
+  const glowOf = (rar) => ((global.MOSJES_PACKS.booster || {}).hintGlow || {})[rar] || '';
+  const rank = (c) => Store.rarity(c.rarity).rank;
+
+  /* Lowest rarity first (the roll already does this; the row never trusts it). */
+  const order = (cards) => cards.map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map((x) => x.c);
+
+  function row(cards, hooks) {
+    return '<ul class="rrow" role="list">' + cards.map((c, i) => {
+      const g = glowOf(c.rarity), name = Store.card(c.id).name;
+      return '<li class="rslot"><button class="rcard' + (g ? ' gl-' + g : '') + '" data-flip="' + i + '" data-rarity="' + c.rarity + '" aria-label="Flip card ' + (i + 1) + '" data-name="' + name.replace(/"/g, '&quot;') + '">' +
+        (g ? '<span class="rglow" aria-hidden="true"></span>' : '') +
+        '<span class="flip"><span class="face front">' + Holo.card(hooks.cardHtml(c), c.id) + '</span>' +
+        '<span class="face back"><img src="' + Holo.BACK_SRC + '" alt="" draggable="false"></span></span></button>' +
+        '<p class="rinfo" hidden>' + hooks.info(c) + '</p></li>';
+    }).join('') + '</ul>';
+  }
+
+  /* Move the stack cards into the row. `place(rowHtml)` puts the row in the page (packs.js). */
+  function deal(stage, wrap, stackEls, place) {
+    const first = stackEls.map((el) => el.getBoundingClientRect());
+    const pr = wrap.getBoundingClientRect();
+    // The pack leaves the layout but stays where it is on screen, then drops away.
+    Object.assign(wrap.style, { position: 'fixed', left: pr.left + 'px', top: pr.top + 'px', width: pr.width + 'px', margin: '0', zIndex: '-1' });   // under the row and the buttons
+    document.body.appendChild(wrap);
+    place();
+    const cards = Array.prototype.slice.call(stage.querySelectorAll('.rcard'));
+    const rm = RM();
+    stackEls.forEach((el) => { el.style.visibility = 'hidden'; });
+    if (rm) { wrap.remove(); return; }
+    cards.forEach((el, i) => {
+      const a = first[i] || first[first.length - 1], b = el.getBoundingClientRect();
+      el.style.transformOrigin = '0 0';
+      el.style.transform = 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + (a.width / b.width) + ')';
+    });
+    void stage.offsetWidth;
+    cards.forEach((el, i) => {
+      el.style.transition = 'transform ' + T.dealMs + 'ms cubic-bezier(.2,.75,.25,1) ' + (i * T.dealStagger) + 'ms';
+      el.style.transform = '';
+    });
+    wrap.classList.add('drop');
+    const total = T.dealMs + T.dealStagger * cards.length;
+    global.setTimeout(() => { wrap.remove(); cards.forEach((el) => { el.style.transition = ''; el.style.transformOrigin = ''; }); }, total + 50);
+  }
+
+  /* Flip card i face up. Returns false when it already was. */
+  function flip(stage, i) {
+    const b = stage.querySelector('.rcard[data-flip="' + i + '"]');
+    if (!b || b.classList.contains('up')) return false;
+    b.classList.add('up');
+    b.setAttribute('aria-label', b.dataset.name);
+    b.closest('.rslot').querySelector('.rinfo').hidden = false;
+    return true;
+  }
+  /* Reveal all: the rest flip one after another (160 ms apart; at once with reduced motion). */
+  function all(stage, onEach) {
+    const left = Array.prototype.filter.call(stage.querySelectorAll('.rcard'), (b) => !b.classList.contains('up'));
+    left.forEach((b, k) => {
+      const go = () => { if (b.isConnected && flip(stage, +b.dataset.flip)) onEach(+b.dataset.flip); };
+      if (RM() || k === 0) go(); else global.setTimeout(go, k * T.allStagger);
+    });
+    return left.length;
+  }
+
+  global.MosjesReveal = { order, row, deal, flip, all, T };
+})(window, window.MosjesStore, window.MosjesHolo);

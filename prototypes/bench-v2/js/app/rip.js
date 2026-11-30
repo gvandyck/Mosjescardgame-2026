@@ -1,0 +1,115 @@
+/* Bench v2: drag-to-rip for the Eclipse booster (Gandalf's brief, 29 Nov 2026). Geometry: js/eclipse/geom.js. Styles: css/screens/packs.css.
+   Two copies of the pack: BODY (below the tear + the strip right of the tip) and FLAP (above the tear, left of the tip).
+   Per frame only the two clip-paths, the flap's transform and one stroke offset (--rip-dash) change.
+   window.MosjesRip: markup(pk), start(stage, hooks) → { auto(), p() }. hooks: open() → result or null, opened(res), deal(wrap, stackEls, res). */
+(function (global, G, E) {
+  'use strict';
+  const RM = () => !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const T = { flyMs: 800, stackAt: 350, stackMs: 800, dealAt: 1250, autoMs: 450 };
+
+  // The torn edge in the pack's own 300×520 units (uniform scale, so pathLength-based dashes stay exact).
+  const edge = () => '<svg class="rip-edge ep-clip" viewBox="0 0 300 520" aria-hidden="true">' +
+    '<path class="glow" pathLength="100" d=""/><path pathLength="100" d=""/></svg>';   // the glow is a wider indigo stroke, not a filter
+  /* The sealed pack: a stack (filled at the finish), the body and the flap. */
+  function markup(pk) {
+    const face = E.face(pk);
+    return '<div class="rip-pack pack big" data-pack="' + pk.id + '">' +
+      '<div class="rip-stack" aria-hidden="true"></div>' +
+      '<div class="rip-piece rip-body">' + face + edge() + '</div>' +
+      '<div class="rip-piece rip-flap">' + face + edge() + '</div></div>';
+  }
+
+  function start(stage, hooks) {
+    const wrap = stage.querySelector('.rip-pack'), body = wrap.querySelector('.rip-body'), flap = wrap.querySelector('.rip-flap');
+    const tear = G.makeTear(hooks.rng);
+    const d = 'M' + tear.map((pt) => (pt[0] * 3).toFixed(2) + ' ' + (pt[1] * 5.2).toFixed(2)).join('L');
+    wrap.querySelectorAll('.rip-edge path').forEach((pa) => pa.setAttribute('d', d));
+    let p = 0, mode = 'idle', rect = null, raf = 0, pid = null;   // mode: idle | drag | back | auto | done
+
+    function apply() {
+      const R = G.regions(tear, G.tipOf(p));
+      body.style.clipPath = G.clip(R.body);
+      flap.style.clipPath = G.clip(R.flap);
+      flap.style.transform = 'translate(' + R.tip + '%,' + R.y + '%) skewY(' + G.flapSkew(p) + 'deg) translate(' + (-R.tip) + '%,' + (-R.y) + '%)';
+      wrap.style.setProperty('--rip-dash', (100 - 100 * p).toFixed(2));
+    }
+    function frame() {
+      raf = 0;
+      if (mode === 'back') { p = G.springBack(p); if (p === 0) mode = 'idle'; }
+      apply();
+      if (mode === 'back') kick();
+    }
+    const kick = () => { if (!raf) raf = global.requestAnimationFrame(frame); };
+    apply();
+
+    wrap.addEventListener('pointerdown', (e) => {
+      if (mode !== 'idle' && mode !== 'back') return;
+      const r = wrap.getBoundingClientRect();
+      if (e.clientY - r.top > r.height * 0.3) return;   // only the top 30% starts a rip
+      rect = r; mode = 'drag'; pid = e.pointerId;
+      try { wrap.setPointerCapture(pid); } catch (_) { /* synthetic events */ }
+      e.preventDefault();
+      p = G.drag(p, e.clientX, r.left, r.width); kick();
+    });
+    wrap.addEventListener('pointermove', (e) => {
+      if (mode !== 'drag') {   // the sheen follows the pointer while the pack waits
+        if (mode === 'idle' && e.pointerType !== 'touch') { const r = wrap.getBoundingClientRect(); wrap.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); }
+        return;
+      }
+      p = G.drag(p, e.clientX, rect.left, rect.width);
+      if (G.autoFinish(p)) finish(); else kick();
+    });
+    const up = () => {
+      if (mode !== 'drag') return;
+      if (G.release(p) === 'finish') finish(); else { mode = 'back'; kick(); }
+    };
+    wrap.addEventListener('pointerup', up);
+    wrap.addEventListener('pointercancel', up);
+    wrap.addEventListener('lostpointercapture', up);
+
+    /* The "Rip it open" button: p → 1 in 450 ms (keyboard, reduced motion). */
+    function auto() {
+      if (mode === 'done' || mode === 'auto') return;
+      mode = 'auto';
+      const from = p, t0 = global.performance.now();
+      const run = (now) => {
+        if (mode !== 'auto') return;
+        const k = Math.min(1, (now - t0) / T.autoMs);
+        p = from + (1 - from) * k; apply();
+        if (k < 1) global.requestAnimationFrame(run); else finish();
+      };
+      global.requestAnimationFrame(run);
+    }
+
+    function finish() {
+      if (mode === 'done') return;
+      const res = hooks.open();
+      if (!res) { mode = 'idle'; return; }
+      mode = 'done'; p = 1;
+      if (raf) { global.cancelAnimationFrame(raf); raf = 0; }
+      const R = G.regions(tear, 101), rm = RM();
+      // 0 ms: the flap becomes the whole strip and flies off.
+      body.style.clipPath = G.clip(R.body);
+      flap.style.clipPath = G.clip(R.flap);
+      flap.style.transformOrigin = '100% ' + R.y + '%';
+      flap.style.transform = 'skewY(' + G.flapSkew(1) + 'deg)';
+      wrap.style.setProperty('--rip-dash', '0');
+      wrap.classList.add('ripped');
+      // The cards, face down, inside the pack under the body.
+      const stack = wrap.querySelector('.rip-stack');
+      stack.innerHTML = res.cards.map((c, i) => '<span class="rip-sc" style="--i:' + i + '"><img src="' + global.MosjesHolo.BACK_SRC + '" alt="" draggable="false"></span>').join('');
+      hooks.opened(res);
+      const stackEls = Array.prototype.slice.call(stack.children);
+      if (rm) { flap.style.display = 'none'; stack.classList.add('up', 'now'); hooks.deal(wrap, stackEls, res); return; }
+      void flap.offsetWidth;
+      flap.classList.add('fly');
+      flap.style.transform = 'translate(45%,-70%) rotate(32deg)';
+      global.setTimeout(() => stack.classList.add('up'), T.stackAt);
+      global.setTimeout(() => hooks.deal(wrap, stackEls, res), T.dealAt);
+    }
+
+    return { auto, p: () => p, mode: () => mode, tear: () => tear };
+  }
+
+  global.MosjesRip = { markup, start, T };
+})(window, window.MosjesRipGeom, window.MosjesEclipse);

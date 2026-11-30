@@ -24,23 +24,7 @@
 .rtag.r-rare { color: var(--rar-rare); }
 .rtag.r-holo { color: var(--rar-holo); }
 
-/* Pack face: a sealed booster, sized by --pw. Pink ring = booster, mint ring = the free pack. */
-@keyframes packsheen { 0% { transform: translateX(-120%) skewX(-18deg); } 55%, 100% { transform: translateX(320%) skewX(-18deg); } }
-.pack { --pw: 76px; --ring: var(--ui-accent-2); position: relative; display: block; width: var(--pw); aspect-ratio: 5 / 7; flex: none;
-  font-size: calc(var(--pw) / 23); border-radius: 1.1em; overflow: hidden; background: var(--card-black); color: #fff;
-  box-shadow: 0 0 0 .15em var(--ring), 0 0 2.4em rgba(255,95,196,.35); }
-.pack.free { --ring: var(--ui-accent); box-shadow: 0 0 0 .15em var(--ring), 0 0 2.4em rgba(124,255,176,.3); }
-.pack img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .6; }
-.pack::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,5,5,.15), rgba(5,5,5,.88)); }
-.pack .foil { position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; width: 35%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.38), transparent); animation: packsheen 3.2s ease-in-out infinite; }
-.pack .tear { position: absolute; z-index: 2; left: 0; right: 0; top: .9em; padding-bottom: .5em; border-bottom: .12em dashed rgba(255,255,255,.55);
-  text-align: center; font: 700 .62em/1 var(--font-body); letter-spacing: .24em; }
-.pack .pname { position: absolute; z-index: 2; left: 0; right: 0; bottom: 1.4em; text-align: center; font-family: var(--font-head); }
-.pack .pname b { display: block; font-weight: 800; font-size: 1.9em; letter-spacing: .04em; }
-.pack .pname small { display: block; margin-top: .25em; font-weight: 700; font-size: .78em; color: #EDE9FE; }
-.pack .pname i { display: block; margin-top: .4em; font: 600 .66em/1 var(--font-body); font-style: normal; color: var(--ui-muted); }
-@media (prefers-reduced-motion: reduce) { .pack .foil { animation: none; opacity: 0; } }
+/* Pack face: the Eclipse booster, css/eclipse.css (sized by --pw on .pack). */
 
 /* The Store page */
 .store { gap: 12px; }
