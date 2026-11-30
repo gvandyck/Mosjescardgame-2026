@@ -76,7 +76,8 @@ test('Phone: Rip it open, cards deal into a row lowest first, tap to flip each, 
     await expect(page.locator('#screen .rinfo').nth(i)).toBeVisible();
     if (i < 4) await expect(status(page)).toHaveText((4 - i) + ' to go.');
   }
-  await expect(page.locator('#screen .rinfo').first().locator('.dupe')).toHaveText('×2'); // already had Physical Energy
+  await expect(page.locator('#screen .rinfo').first().locator('.newtag')).toHaveCount(0);  // already had Physical Energy: no NEW
+  await expect(page.locator('#screen .rinfo .dupe')).toHaveCount(0);                         // no collection counts in the haul
   await expect.poll(() => step(page)).toBe('summary');
   await expect(status(page)).toHaveText('That’s all 5!');
   await expect(page.locator('#screen .open-hd h2')).toHaveText('Pack haul');
