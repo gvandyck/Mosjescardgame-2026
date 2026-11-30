@@ -59,3 +59,9 @@ This folder is the source of truth for the **card face**. It replaces the "rarit
 ## Card data additions
 - `number` (permanent card number, e.g. `4` → `#004`).
 - Per owned copy: `finish: 'normal' | 'holo' | 'confetti'` (a property of the copy, not the card).
+
+## Brand colour (added 30 Nov 2026)
+- **Obby red `#BE1E2C`** (sampled from the Obby logo) is the MOSJES brand / main colour **outside battle**: logo, Shop, Collection, screen headers, primary buttons. White text on it (5.9:1). Use it as a fill, not as small text on the dark ground.
+- It replaces the pink Shop / Collection highlight (`ui-accent-2`, was `#ff5fc4`).
+- **Not in battle:** there red already means the opponent (top glow) and damage / KO. In battle "you", your turn and legal targets stay mint `#7cffb0`.
+- Not on the card face: cards keep their kind colours only.
