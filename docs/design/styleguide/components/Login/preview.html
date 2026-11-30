@@ -1,0 +1,452 @@
+<!-- @dsCard group="Screens" height=760 width=900 subtitle="Login: profile tiles, new-player field, card fan, top bar" -->
+<style>
+/* MOSJES UI — Midnight Glass · Bench v2 prototype · 28 Nov 2026
+   One file: tokens, fonts, cards, field tiles, glass UI.
+   Cards are sized by --cw (card width). Everything inside a card is in em,
+   and a card's font-size is --cw / 27.5, so a 440px card has a 16px base.
+   Copy this file as-is; don't restyle the cards. */
+
+@font-face { font-family: "Sora"; src: url("../../../../../assets/fonts/Sora-Variable.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("../../../../../assets/fonts/DMSans-Variable.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }
+
+:root {
+  /* Surfaces (Midnight Glass) */
+  --ui-bg-base: #0c0b11;
+  --ui-bg: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(255,70,90,.16), transparent 70%),
+           radial-gradient(ellipse 90% 45% at 50% 100%, rgba(70,130,255,.18), transparent 70%), #0c0b11;   /* VS soft: opponent red on top, you blue below */
+  --ui-panel: rgba(255,255,255,.07);
+  --ui-panel-strong: rgba(255,255,255,.12);
+  --ui-line: rgba(255,255,255,.16);
+  --ui-blur: blur(24px) saturate(160%);
+  --ui-panel-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 20px 40px rgba(0,0,0,.35);
+  --ui-header: rgba(13,11,20,.35);
+  --ui-scrim: rgba(8,6,14,.72);
+
+  /* Text */
+  --ui-text: #f6f4fb;
+  --ui-muted: #bdb8d2;
+  --ui-faint: #8f8aa8;
+
+  /* Accents */
+  --ui-accent: #7cffb0;      /* primary action, your turn, legal targets */
+  --ui-accent-text: #0d0b14;
+  --ui-accent-2: #ff5fc4;    /* shop, highlights */
+  --ui-accent-2-text: #0d0b14;
+  --ui-coin: #ffd36e;
+  --ui-them: #ffb35c;        /* the opponent's turn, their actions in the log */
+  --ui-danger: #ff5a6e;      /* damage counters, KO */
+  --ui-boost: #ffd36e;       /* temporary boost tokens */
+  --ui-glow: 0 0 30px rgba(124,255,176,.45);
+
+  /* Card types (frame lines, pips, badges) */
+  --t-physical: #C2410C;
+  --t-digital: #0E7490;
+  --t-creative: #A21CAF;
+  --t-any: #E9E6F2;
+  --t-piecie: #15803D;
+  --t-snelle: #2DD4BF;
+  --t-place: #6D28D9;
+  --t-special: #F59E0B;
+  --card-black: #050505;
+
+  /* Type */
+  --font-head: "Sora", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
+
+  /* Radius and spacing */
+  --r-panel: 24px;
+  --r-btn: 16px;
+  --r-chip: 999px;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
+}
+
+/* ============ CARD ============ */
+.mc {
+  --cw: 220px;
+  --line: transparent;
+  position: relative;
+  width: var(--cw);
+  aspect-ratio: 5 / 7;
+  font-size: calc(var(--cw) / 27.5);
+  border-radius: 1.5em;
+  background: var(--card-black);
+  color: #fff;
+  font-family: var(--font-body);
+  overflow: hidden;
+  isolation: isolate;
+  box-sizing: border-box;
+  flex: none;
+  user-select: none;
+}
+.mc *, .mc *::before, .mc *::after { box-sizing: border-box; }
+.mc.k-mosje { --line: transparent; }
+.mc.k-piecie { --line: var(--t-piecie); }
+.mc.k-snelle { --line: var(--t-snelle); }
+.mc.k-place  { --line: var(--t-place); }
+.mc.k-special { --line: var(--t-special); }
+.mc.k-basic.t-Physical { --line: var(--t-physical); }
+.mc.k-basic.t-Digital  { --line: var(--t-digital); }
+.mc.k-basic.t-Creative { --line: var(--t-creative); }
+
+.mc .art {
+  position: absolute; inset: 1.125em;
+  border-radius: .375em; overflow: hidden; background: #000;
+  }
+.mc .art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 .125em var(--line); z-index: 2; pointer-events: none; }
+.mc .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.mc .art .fade-top { position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 9.4em; background: linear-gradient(180deg, rgba(0,0,0,.88), rgba(0,0,0,0)); }
+.mc .art .fade-bottom { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 62%; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.62) 30%, rgba(0,0,0,.92)); }
+.mc.k-mosje .art .fade-bottom { height: 72%; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.7) 26%, rgba(0,0,0,.94)); }
+
+/* Seigaiha wave placeholder: Basic Energy art, and any card without art yet */
+.mc .waves {
+  position: absolute; inset: 0;
+  background:
+    repeating-radial-gradient(circle at 50% 100%, transparent 0 .8em, var(--wave, rgba(255,255,255,.14)) .8em .875em, transparent .875em 1.25em) 0 0 / 2.5em 1.25em,
+    radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--line) 55%, #000) 0%, #070608 75%);
+}
+
+/* Header: cost (non-Mosjes), name, epithet, HP (Mosjes) */
+.mc .hd { position: absolute; left: 1.75em; right: 1.75em; top: 2.5em; display: flex; align-items: flex-start; gap: .875em; text-shadow: 0 .125em .5em rgba(0,0,0,.85); z-index: 2; }
+.mc .cost { width: 3em; flex: none; text-align: center; font-family: var(--font-head); }
+.mc .cost b { display: block; font-weight: 800; font-size: 2.625em; line-height: 1; }
+.mc .cost i { display: block; font-style: normal; font-weight: 800; font-size: .5625em; letter-spacing: .16em; margin-top: .6em; color: rgba(255,255,255,.8); }
+.mc .sep { width: 1px; align-self: stretch; margin: .25em 0; background: rgba(255,255,255,.3); flex: none; }
+.mc .names { min-width: 0; flex: 1; font-family: var(--font-head); }
+.mc .names .n1 { font-weight: 800; font-size: 2.375em; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc .names .n1.long { font-size: 1.875em; }
+.mc .names .n2 { font-weight: 600; font-size: 1.1875em; line-height: 1.2; margin-top: .2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc .hp { flex: none; text-align: right; font-family: var(--font-head); }
+.mc .hp b { display: block; font-weight: 800; font-size: 2.375em; line-height: 1; }
+.mc .hp i { display: block; font-style: normal; font-weight: 800; font-size: .5625em; letter-spacing: .16em; margin-top: .6em; color: rgba(255,255,255,.8); }
+
+/* Body text block (non-Mosjes) */
+.mc .body { position: absolute; left: 2.625em; right: 2.625em; bottom: 5.4em; font-size: 1em; z-index: 2; }
+.mc .body p { margin: 0; font-size: 1.0625em; line-height: 1.45; text-shadow: 0 1px 3px #000, 0 0 8px #000, 0 0 14px #000; }
+.mc .body p + p { margin-top: .6em; }
+.mc .body .rule { font-size: .9375em; color: rgba(255,255,255,.82); }
+.mc .body .fans { font-size: .875em; font-weight: 700; letter-spacing: .02em; color: #FCD34D; }
+.mc .body .flav { font-style: italic; font-size: .9375em; color: rgba(255,255,255,.7); }
+
+/* Mosje bottom block: ability, attacks, footer */
+.mc .mbody { position: absolute; left: 2.25em; right: 2.25em; bottom: 2.1em; display: flex; flex-direction: column; gap: .7em; z-index: 2; }
+.mc .ability { border-radius: .625em; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); padding: .55em .75em; }
+.mc .ability .lab { display: block; font-family: var(--font-head); font-weight: 800; font-size: .625em; letter-spacing: .16em; text-transform: uppercase; color: #FCD34D; }
+.mc .ability p { margin: .25em 0 0; font-size: .9375em; line-height: 1.35; }
+.mc .atk { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: .6em; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.mc .atk .pips { display: flex; gap: .2em; }
+.mc .atk .an { font-family: var(--font-head); font-weight: 700; font-size: 1.25em; line-height: 1.1; min-width: 0; }
+.mc .atk .dmg { font-family: var(--font-head); font-weight: 800; font-size: 1.75em; line-height: 1; }
+.mc .atk .at { grid-column: 1 / -1; margin: .3em 0 0; font-size: .875em; line-height: 1.35; color: rgba(255,255,255,.88); }
+.mc .mft { display: flex; justify-content: space-between; align-items: center; padding-top: .55em; border-top: 1px solid rgba(255,255,255,.22); font-size: .75em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.85); }
+.mc .mft span { display: inline-flex; align-items: center; gap: .45em; }
+.mc .mft .pip { font-size: 1.1em; }
+.mc .mft .none { letter-spacing: 0; text-transform: none; }
+
+/* Pill (non-Mosjes, bottom left) */
+.mc .pill { position: absolute; left: 2.25em; bottom: 2.1em; z-index: 2; padding: .45em .9em; border-radius: 999px; background: var(--line); color: #fff; font-family: var(--font-head); font-weight: 800; font-size: .8125em; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.mc.k-snelle .pill, .mc.k-special .pill { color: #0d0b14; }
+
+/* Vertical side label (always white) */
+.mc .side { position: absolute; right: .25em; top: 12.6em; width: .625em; height: 12.5em; writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-weight: 700; font-size: .40625em; letter-spacing: .32em; text-transform: uppercase; white-space: nowrap; color: #fff; z-index: 2; }
+
+/* Big Energy symbol on Basic Energy */
+.mc .bigpip { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); z-index: 2; }
+.mc .bigpip .pip { font-size: 6.5em; box-shadow: 0 0 0 .06em rgba(255,255,255,.9), 0 0 .5em var(--line); }
+
+/* Draft marker (dashed outline) for cards not yet approved */
+.mc.draft::after { content: ""; position: absolute; inset: .25em; border-radius: 1.3em; border: .125em dashed rgba(255,255,255,.55); pointer-events: none; z-index: 3; }
+
+/* ============ ENERGY PIP ============ */
+.pip {
+  --pc: var(--t-any);
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.375em; height: 1.375em; border-radius: 50%;
+  background: var(--pc); color: #fff;
+  font-family: var(--font-head); font-weight: 800; font-size: 1em; line-height: 1;
+  box-shadow: 0 0 0 .1em rgba(0,0,0,.55);
+  flex: none;
+}
+.pip > b { font-size: .62em; font-weight: 800; }
+.pip.P { --pc: var(--t-physical); }
+.pip.D { --pc: var(--t-digital); }
+.pip.C { --pc: var(--t-creative); }
+.pip.any { --pc: var(--t-any); color: #0d0b14; }
+.pip.special { --pc: var(--t-special); color: #0d0b14; }
+
+/* ============ FIELD TILE (board) ============
+   Full art like the cards (5:7). Name, HP and Energy sit over a dark fade at the bottom. */
+.tile {
+  --tw: 104px;
+  position: relative; display: block; padding: 0; border: 0; text-align: left; cursor: pointer;
+  width: var(--tw); aspect-ratio: 5 / 7; font-size: calc(var(--tw) / 6.5);
+  border-radius: .9em; background: var(--card-black); color: #fff;
+  font-family: var(--font-body); box-shadow: 0 0 0 1px rgba(255,255,255,.14);
+  overflow: visible; flex: none;
+}
+.tile .tart { position: absolute; inset: 0; display: block; border-radius: .9em; overflow: hidden; }
+.tile .tart img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile .tart::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 38%, rgba(0,0,0,.78) 62%, rgba(0,0,0,.94) 100%); }
+.tile .tbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 0 .55em .6em; display: flex; flex-direction: column; gap: .32em; }
+.tile .tname { display: block; font-family: var(--font-head); font-weight: 800; font-size: .95em; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px #000; }
+.tile .hpline { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--font-head); font-weight: 800; font-size: .8em; text-shadow: 0 1px 3px #000; }
+.tile .hpline i { font-style: normal; color: var(--ui-muted); font-weight: 700; font-size: .8em; }
+.tile .hpbar { display: block; height: .32em; border-radius: 1em; background: rgba(255,255,255,.18); overflow: hidden; }
+.tile .hpbar > span { display: block; height: 100%; border-radius: 1em; background: var(--ui-accent); }
+.tile .hpbar.low > span { background: var(--ui-danger); }
+.tile .dmgc { position: absolute; top: -.55em; right: -.55em; z-index: 2; min-width: 2.1em; height: 2.1em; padding: 0 .3em; border-radius: 1.05em; background: var(--ui-danger); color: #fff; font-family: var(--font-head); font-weight: 800; font-size: .85em; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 .15em var(--ui-bg-base); }
+.tile .status { position: absolute; right: .45em; top: 2.75em; max-width: calc(100% - .9em); text-align: right; z-index: 1; padding: .15em .45em; border-radius: 1em; background: var(--ui-boost); color: #0d0b14; font-size: .65em; font-weight: 800; letter-spacing: .04em; }
+.tile.active { box-shadow: 0 0 0 .14em var(--ui-accent), var(--ui-glow); }
+.tile.active.them { box-shadow: 0 0 0 .14em var(--ui-them); }
+.tile.target { box-shadow: 0 0 0 .2em var(--ui-accent); animation: pulse 1.4s ease-in-out infinite; }
+.tile.target.them { box-shadow: 0 0 0 .2em var(--ui-accent); }
+@keyframes pulse { 50% { box-shadow: 0 0 0 .32em rgba(124,255,176,.35); } }
+.tile.empty { background: transparent; box-shadow: none; border: 2px dashed var(--ui-line); display: flex; align-items: center; justify-content: center; color: var(--ui-faint); font-size: .7em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.tile.dim { opacity: .45; }
+
+/* Energy bar on a tile: one pill per attached Energy in its colour, plus the total */
+.tile .ebar { display: flex; align-items: center; gap: .4em; min-height: 1em; }
+.tile .ebar .seg { display: flex; gap: .22em; flex: 1; }
+.tile .ebar .seg i { flex: 0 1 1.6em; height: .5em; border-radius: .25em; box-shadow: 0 0 0 1px rgba(0,0,0,.5); }
+.tile .ebar b { font: 800 .8em/1 var(--font-head); text-shadow: 0 1px 3px #000; }
+.tile .ebar.none { font-size: .62em; font-weight: 700; color: var(--ui-muted); letter-spacing: .04em; }
+/* Tool badge: number of tools attached, top-left */
+.tile .toolbadge { position: absolute; left: .45em; top: .45em; z-index: 2; height: 1.3em; padding: 0 .4em; border-radius: 1em; background: var(--t-piecie); display: flex; align-items: center; gap: .2em; font: 800 .62em/1 var(--font-head); box-shadow: 0 0 0 .12em rgba(0,0,0,.6); }
+.tile .toolbadge svg { width: 1em; height: 1em; }
+/* Type marker: a short line under the name in the type colour (no dot, so pips always mean Energy) */
+.tile .tname::after { content: ""; display: block; width: 2.2em; height: .2em; margin-top: .22em; border-radius: 1em; background: var(--tc, #fff); }
+
+/* ============ GLASS UI ============ */
+.glass { background: var(--ui-panel); border: 1px solid var(--ui-line); border-radius: var(--r-panel); backdrop-filter: var(--ui-blur); -webkit-backdrop-filter: var(--ui-blur); box-shadow: var(--ui-panel-shadow); color: var(--ui-text); }
+.btn { font: 700 15px/1 var(--font-head); min-height: 44px; padding: 0 18px; border-radius: var(--r-btn); border: 1px solid var(--ui-line); background: var(--ui-panel-strong); color: var(--ui-text); display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+.btn.primary { background: var(--ui-accent); color: var(--ui-accent-text); border-color: transparent; box-shadow: var(--ui-glow); }
+.btn.ghost { background: transparent; }
+.btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+.btn:focus-visible, .tile:focus-visible, .mc:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--r-chip); border: 1px solid var(--ui-line); background: var(--ui-panel); font: 700 13px/1 var(--font-body); color: var(--ui-text); }
+.banner { display: flex; align-items: baseline; gap: 10px; padding: 10px 16px; border-radius: var(--r-btn); font-family: var(--font-head); font-weight: 800; font-size: 17px; }
+.banner.you { background: var(--ui-accent); color: var(--ui-accent-text); }
+.banner.them { background: transparent; color: var(--ui-them); box-shadow: inset 0 0 0 2px var(--ui-them); }
+.banner small { font-family: var(--font-body); font-weight: 600; font-size: 13px; opacity: .85; }
+
+html, body { margin: 0; background: var(--ui-bg); background-attachment: fixed; color: var(--ui-text); font-family: var(--font-body); }
+.who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.who b { display: block; font: 800 15px/1.1 var(--font-head); }
+.who small { display: block; color: var(--ui-muted); font-size: 12px; margin-top: 3px; }
+.avatar { width: 36px; height: 36px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 800 13px/1 var(--font-head); background: var(--ui-panel-strong); box-shadow: 0 0 0 2px var(--ui-them); }
+.title { font: 800 clamp(34px, 10vw, 44px)/1 var(--font-head); margin: 0; }
+.eyebrow { margin: 0; font: 700 12px/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: var(--ui-accent); }
+label.fld { display: flex; flex-direction: column; gap: 6px; font: 700 12px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ui-muted); }
+.fld input, .fld textarea { font: 15px/1.3 var(--font-body); color: var(--ui-text); background: rgba(255,255,255,.06); border: 1px solid var(--ui-line); border-radius: 12px; padding: 11px 12px; text-transform: none; letter-spacing: 0; }
+/* Bench v2 app shell: the screens around the game (Login, Dashboard…). Built on mosjes-ui.css + game.css.
+   New components here are also in the style guide (components/Login). */
+  padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); }
+
+/* Avatar: initials in a circle. .you = your own profile (mint ring); the game's .avatar is the opponent (orange). */
+.avatar.you { box-shadow: 0 0 0 2px var(--ui-accent); }
+
+/* Login */
+.login-hero { display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
+.login-hero .title { font-size: clamp(40px, 12vw, 52px); }
+.tagline { color: var(--ui-muted); font-size: 15px; line-height: 1.45; }
+.fan { --cw: 104px; display: flex; justify-content: center; margin: 14px 0 4px; height: calc(var(--cw) * 1.4 + 12px); }
+.fan .mc { --cw: inherit; box-shadow: 0 14px 30px rgba(0,0,0,.5); }
+.fan .mc:nth-child(1) { transform: rotate(-9deg) translate(18%, 6%); }
+.fan .mc:nth-child(2) { z-index: 1; }
+.fan .mc:nth-child(3) { transform: rotate(9deg) translate(-18%, 6%); }
+.login-panel { padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; }
+.login-panel .sub { color: var(--ui-muted); font-size: 14px; line-height: 1.45; margin-top: -4px; }
+.profiles { display: flex; flex-direction: column; gap: 8px; }
+.profile { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px 10px 12px;
+  border-radius: var(--r-btn); border: 1px solid var(--ui-line); background: var(--ui-panel-strong); color: var(--ui-text);
+  text-align: left; cursor: pointer; font: inherit; }
+.profile:hover { border-color: var(--ui-accent); }
+.profile:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; }
+.profile .avatar { width: 40px; height: 40px; font-size: 14px; }
+.profile .pname { flex: 1; min-width: 0; }
+.profile .pname b { display: block; font: 800 16px/1.15 var(--font-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile .pname small { display: block; margin-top: 3px; font-size: 12.5px; color: var(--ui-muted); }
+.profile .go { font: 800 22px/1 var(--font-head); color: var(--ui-accent); }
+.or { display: flex; align-items: center; gap: 10px; color: var(--ui-muted); font: 700 12px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--ui-line); }
+.newplayer { display: flex; flex-direction: column; gap: 10px; }
+.newplayer .btn { min-height: 52px; font-size: 17px; }
+.err { color: var(--ui-danger); font-size: 14px; line-height: 1.4; }
+.newplayer .fld input { min-height: 48px; font-size: 16px; }
+.fld input:focus { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
+.note { color: var(--ui-muted); font-size: 12.5px; line-height: 1.4; text-align: center; }
+
+/* Placeholder dashboard (screen 2 replaces it) */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 20px; }
+.topbar .who b { display: block; font: 800 16px/1.1 var(--font-head); }
+.topbar .who small { display: block; color: var(--ui-muted); font-size: 12.5px; margin-top: 3px; }
+.dash-hero { padding: 22px 18px; display: flex; flex-direction: column; gap: 12px; }
+.dash-hero p { color: var(--ui-muted); line-height: 1.5; font-size: 15px; }
+.btn.big { min-height: 56px; font-size: 18px; }
+
+
+html, body { margin: 0; background: var(--ui-bg); background-attachment: fixed; color: var(--ui-text); font-family: var(--font-body); }
+.wrap{padding:24px;display:grid;grid-template-columns:1fr 400px;gap:32px;align-items:start}.col{display:flex;flex-direction:column;gap:8px}.topbar{grid-column:1/-1}.title{font-size:56px}.fan{--cw:150px;justify-content:flex-start;margin-left:20px}
+</style>
+<script>
+/* MOSJES card renderer — Bench v2 prototype · 28 Nov 2026
+   Plain JS, no build step. Turns a card from deck.json into card HTML that
+   matches mosjes-ui.css exactly. Port it to your framework if you like,
+   but keep the markup and class names the same. */
+(function (global) {
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  };
+  var TYPE_LETTER = { Physical: 'P', Digital: 'D', Creative: 'C' };
+
+  function pip(sym) {
+    if (sym === '*') return '<span class="pip any" title="Any Energy" aria-label="any Energy"></span>';
+    if (sym === 'S') return '<span class="pip special" title="Special Energy" aria-label="Special Energy"><b>S</b></span>';
+    var name = { P: 'Physical', D: 'Digital', C: 'Creative' }[sym];
+    return '<span class="pip ' + sym + '" title="' + name + ' Energy" aria-label="' + name + ' Energy"><b>' + sym + '</b></span>';
+  }
+
+  function artLayer(card, artUrl) {
+    var img = artUrl ? '<img src="' + esc(artUrl) + '" alt="" style="object-position:' + esc(card.artPos || '50% 30%') + '">' : '<div class="waves"></div>';
+    return '<div class="art">' + img + '<div class="fade-top"></div><div class="fade-bottom"></div></div>';
+  }
+
+  function nameBlock(card) {
+    var long = card.name.length > 13 ? ' long' : '';
+    return '<div class="names"><div class="n1' + long + '">' + esc(card.name) + '</div>' +
+      (card.epithet ? '<div class="n2">' + esc(card.epithet) + '</div>' : '') + '</div>';
+  }
+
+  function costBlock(cost) {
+    if (!cost) return '';
+    return '<div class="cost"><b>' + cost + '</b><i>COST</i></div><div class="sep"></div>';
+  }
+
+  function mosje(card, artUrl) {
+    var attacks = (card.attacks || []).map(function (a) {
+      return '<div class="atk"><span class="pips">' + a.cost.map(pip).join('') + '</span>' +
+        '<span class="an">' + esc(a.name) + '</span><span class="dmg">' + esc(a.damage) + '</span>' +
+        (a.text ? '<p class="at">' + esc(a.text) + '</p>' : '') + '</div>';
+    }).join('');
+    var ability = card.ability ? '<div class="ability"><span class="lab">Ability</span><p>' + esc(card.ability) + '</p></div>' : '';
+    var retreat = card.retreat > 0 ? new Array(card.retreat + 1).join(pip('*')) : '<span class="none">Free</span>';
+    return artLayer(card, artUrl) +
+      '<div class="hd">' + nameBlock(card) + '<div class="hp"><b>' + card.hp + '</b><i>HP</i></div></div>' +
+      '<div class="mbody">' + ability + attacks +
+      '<div class="mft"><span>Weak ' + pip(TYPE_LETTER[card.weakness]) + ' +20</span><span>Retreat ' + retreat + '</span></div></div>' +
+      '<div class="side">' + esc(card.type) + ' mosje</div>';
+  }
+
+  function basicEnergy(card) {
+    return artLayer(card, null) +
+      '<div class="hd">' + nameBlock({ name: card.type, epithet: 'Energy' }) + '</div>' +
+      '<div class="bigpip">' + pip(TYPE_LETTER[card.type]) + '</div>' +
+      '<div class="body"><p class="rule">Basic Energy. Attach 1 Energy per turn. Pays the ' + esc(card.type) + ' part or the any part of a cost.</p></div>' +
+      '<div class="pill">Basic Energy</div>' +
+      '<div class="side">basic energy</div>';
+  }
+
+  function specialEnergy(card, artUrl) {
+    return artLayer(card, artUrl) +
+      '<div class="hd">' + nameBlock(card) + '</div>' +
+      '<div class="body"><p class="fans">Favourite of: ' + esc(card.fans) + '</p>' +
+      '<p>' + esc(card.text) + '</p>' +
+      '<p class="rule">Counts as 1 Energy, but only pays the any part of a cost.</p></div>' +
+      '<div class="pill">Special Energy · max ' + card.limit + '</div>' +
+      '<div class="side">special energy</div>';
+  }
+
+  function support(card, artUrl) {
+    var pill = card.kind === 'piecie' ? 'Piecie · ' + card.subtype
+      : card.kind === 'snelle' ? 'Snelle' + (card.limit ? ' · max ' + card.limit : ' · reaction')
+      : 'Place · shared';
+    var side = card.kind === 'piecie' ? 'piecie' : card.kind === 'snelle' ? 'snelle · reaction' : 'place';
+    return artLayer(card, artUrl) +
+      '<div class="hd">' + costBlock(card.cost) + nameBlock(card) + '</div>' +
+      '<div class="body"><p>' + esc(card.text) + '</p>' + (card.flavour ? '<p class="flav">' + esc(card.flavour) + '</p>' : '') + '</div>' +
+      '<div class="pill">' + esc(pill) + '</div>' +
+      '<div class="side">' + side + '</div>';
+  }
+
+  /* renderCard(card, { art: url-or-null, width: '220px', draft: bool }) */
+  function renderCard(card, opts) {
+    opts = opts || {};
+    var artUrl = opts.art !== undefined ? opts.art : card.art;
+    var kind = card.kind, cls = 'mc k-' + kind;
+    var inner;
+    if (kind === 'mosje') { inner = mosje(card, artUrl); cls += ' t-' + card.type; }
+    else if (kind === 'energy' && card.energy === 'basic') { inner = basicEnergy(card); cls = 'mc k-basic t-' + card.type; }
+    else if (kind === 'energy') { inner = specialEnergy(card, artUrl); cls = 'mc k-special'; }
+    else inner = support(card, artUrl);
+    if (opts.draft) cls += ' draft';
+    var style = opts.width ? ' style="--cw:' + esc(opts.width) + '"' : '';
+    var label = card.kind === 'mosje' ? card.name + ', ' + card.epithet : card.name;
+    return '<article class="' + cls + '"' + style + ' aria-label="' + esc(label) + '">' + inner + '</article>';
+  }
+
+  var ECOL = { P: 'var(--t-physical)', D: 'var(--t-digital)', C: 'var(--t-creative)', S: 'var(--t-special)' };
+  function energyBar(syms) {
+    if (!syms || !syms.length) return '<span class="ebar none">No Energy</span>';
+    return '<span class="ebar" aria-label="' + syms.length + ' Energy attached"><span class="seg">' +
+      syms.map(function (s) { return '<i style="background:' + ECOL[s] + '"></i>'; }).join('') + '</span><b>' + syms.length + '</b></span>';
+  }
+
+  /* renderTile(card, state) — a Mosje on the board.
+     state: { damage, energy: ['P','D','C','S'], tools: number, active, them, target, status, art, width, uid }
+     The type is a short line under the name in the type colour. Energy is a segmented bar (one pill per Energy, in its colour) with the total; tools are a green badge with the count.
+     The tile is full art (5:7 like the cards); name, HP and Energy sit over a dark fade at the bottom.
+     Tapping the tile opens the inspect sheet with everything attached (the board stays clean). */
+  function renderTile(card, state) {
+    state = state || {};
+    var hpLeft = card.hp - (state.damage || 0);
+    var pct = Math.max(0, Math.round(hpLeft / card.hp * 100));
+    var cls = 'tile' + (state.active ? ' active' : '') + (state.them ? ' them' : '') + (state.target ? ' target' : '') + (state.dim ? ' dim' : '');
+    var style = state.width ? ' style="--tw:' + esc(state.width) + '"' : '';
+    var artUrl = state.art !== undefined ? state.art : card.art;
+    var tools = state.tools || 0;
+    var label = card.name + ', ' + card.epithet + ' (' + card.type + '), ' + hpLeft + ' of ' + card.hp + ' HP, ' + (state.energy || []).length + ' Energy' + (tools ? ', ' + tools + ' tool' + (tools > 1 ? 's' : '') : '');
+    return '<button class="' + cls + '"' + style + (state.uid ? ' data-mos="' + esc(state.uid) + '"' : '') + ' aria-label="' + esc(label) + '">' +
+      (state.damage ? '<span class="dmgc">' + state.damage + '</span>' : '') +
+      (tools ? '<span class="toolbadge" title="Tools attached">' + TOOL_ICON + tools + '</span>' : '') +
+      (state.status ? '<span class="status">' + esc(state.status) + '</span>' : '') +
+      '<span class="tart"><img src="' + esc(artUrl) + '" alt="" style="object-position:' + esc(card.artPos || '50% 25%') + '"></span>' +
+      '<span class="tbar"><span class="tname" style="--tc:var(--t-' + card.type.toLowerCase() + ')">' + esc(card.name) + '</span><span class="hpline"><span>' + hpLeft + '</span><i>/ ' + card.hp + ' HP</i></span>' +
+      '<span class="hpbar' + (pct <= 30 ? ' low' : '') + '"><span style="width:' + pct + '%"></span></span>' +
+      energyBar(state.energy) + '</span>' +
+      '</button>';
+  }
+  var TOOL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><path d="M21 12l-9 9-7-7 9-9h7z"/><circle cx="16" cy="8" r="1.6" fill="#fff"/></svg>';
+
+  global.MosjesCards = { renderCard: renderCard, renderTile: renderTile, pip: pip };
+})(window);
+
+window.MOSJES_DECK = {"meta": {"name": "Obby Crew (Bench v2 test deck)", "version": "proto-1 · 28 Nov 2026", "status": "EXPLORATION, not FINAL. All numbers are placeholders for playtesting.", "size": 30, "costSymbols": {"P": "1 Physical Energy (Basic only)", "D": "1 Digital Energy (Basic only)", "C": "1 Creative Energy (Basic only)", "*": "1 Energy of any kind (Basic or Special)"}, "weakness": "Physical beats Digital, Digital beats Creative, Creative beats Physical. +20 damage."}, "cards": [{"id": "jeffrey-strongman", "kind": "mosje", "type": "Physical", "copies": 1, "name": "Jeffrey", "epithet": "The Strongman", "hp": 120, "weakness": "Creative", "retreat": 2, "ability": "Jeffrey can hold 3 tools.", "attacks": [{"name": "Opdrukken", "cost": ["P"], "damage": 20}, {"name": "Deadlift", "cost": ["P", "*", "*"], "damage": 60}], "art": "assets/mosje-art/Jeffrey-The-Strongman.JPG", "artPos": "50% 22%"}, {"id": "michelle-iron-tuk", "kind": "mosje", "type": "Physical", "copies": 1, "name": "Michelle", "epithet": "Iron Tuk", "hp": 110, "weakness": "Creative", "retreat": 2, "ability": "Michelle takes 10 less damage from attacks.", "attacks": [{"name": "Ironman", "cost": ["P", "*"], "damage": 40}], "art": "assets/mosje-art/Michelle-Iron-Tuk.jpeg", "artPos": "50% 20%"}, {"id": "alyssa-bulldozer", "kind": "mosje", "type": "Physical", "copies": 1, "name": "Alyssa", "epithet": "The Bulldozer", "hp": 100, "weakness": "Creative", "retreat": 1, "ability": "While Alyssa has 50 or more damage on her, Charge! does +20.", "attacks": [{"name": "Charge!", "cost": ["P", "*"], "damage": 50, "text": "Put 10 damage on Alyssa."}], "art": "assets/mosje-art/Alyssa The Bulldozer.png", "artPos": "50% 18%"}, {"id": "gandoe-cloude-wizard", "kind": "mosje", "type": "Digital", "copies": 1, "name": "Gandoe", "epithet": "The Cloude Wizard", "hp": 90, "weakness": "Physical", "retreat": 1, "attacks": [{"name": "Vibe Coded", "cost": ["D", "*"], "damage": 40}, {"name": "Hocus Pocus", "cost": ["D", "*", "*"], "damage": "20×", "text": "Roll 3 dice. 20 damage for each 4+."}], "art": "assets/mosje-art/Gandoe The Unpredictable Wizard.jpeg", "artPos": "50% 20%"}, {"id": "youri-speedrunner", "kind": "mosje", "type": "Digital", "copies": 1, "name": "Youri", "epithet": "The Speedrunner", "hp": 70, "weakness": "Physical", "retreat": 0, "ability": "Once during your turn, while Youri is on your Bench: draw 1.", "attacks": [{"name": "World Record Run", "cost": ["D"], "damage": 20, "text": "If Youri moved from your Bench to Active this turn: +30."}], "art": "assets/mosje-art/Youri The Speedrunner.jpg", "artPos": "50% 20%"}, {"id": "coert-tech-savant", "kind": "mosje", "type": "Digital", "copies": 1, "name": "Coert", "epithet": "The Hawaiian Tech Savant", "hp": 90, "weakness": "Physical", "retreat": 1, "attacks": [{"name": "Aloha Tech Support", "cost": ["D", "*"], "damage": 30, "text": "Attach 1 Basic Energy from your discard pile to one of your Benched Mosjes."}], "art": "assets/mosje-art/coert-hawaiian-tech-savant.jpg", "artPos": "50% 20%"}, {"id": "ronald-dr-phill-osoof", "kind": "mosje", "type": "Creative", "copies": 1, "name": "Ronald", "epithet": "Dr. Phill-osoof", "hp": 100, "weakness": "Digital", "retreat": 1, "attacks": [{"name": "Nog Eén Shotje", "cost": ["C"], "damage": 20}, {"name": "Ongevraagd Advies", "cost": ["C", "*", "*"], "damage": 50, "text": "The Defending Mosje can't retreat during your opponent's next turn."}], "art": "assets/mosje-art/Ronald The Master Mind.jpeg", "artPos": "50% 20%"}, {"id": "binti-sharp-tongue", "kind": "mosje", "type": "Creative", "copies": 1, "name": "Binti", "epithet": "The Sharp Tongue", "hp": 80, "weakness": "Digital", "retreat": 1, "attacks": [{"name": "Binti Brandt", "cost": ["C", "*"], "damage": 20, "text": "Also put 20 damage on one of your opponent's Benched Mosjes."}], "art": "assets/mosje-art/binti-the-sharp-tongue.jpg", "artPos": "50% 20%"}, {"id": "energy-physical", "kind": "energy", "energy": "basic", "type": "Physical", "copies": 3, "name": "Physical Energy", "art": null}, {"id": "energy-digital", "kind": "energy", "energy": "basic", "type": "Digital", "copies": 3, "name": "Digital Energy", "art": null}, {"id": "energy-creative", "kind": "energy", "energy": "basic", "type": "Creative", "copies": 2, "name": "Creative Energy", "art": null}, {"id": "kannetje-melk", "kind": "energy", "energy": "special", "copies": 1, "limit": 4, "name": "Kannetje Melk", "fans": "Everyone", "text": "When you attach this: remove 10 damage from that Mosje.", "art": "assets/piecie-art/kannetje-melk.jpeg", "artPos": "50% 40%"}, {"id": "ronald-kip", "kind": "energy", "energy": "special", "copies": 1, "limit": 2, "name": "Ronald Kip", "fans": "Everyone (Ronald cooks)", "text": "When you attach this: remove 20 damage from that Mosje.", "art": "assets/piecie-art/Ronald Kip.jpeg", "artPos": "50% 40%"}, {"id": "dikke-jonko", "kind": "energy", "energy": "special", "copies": 1, "limit": 2, "name": "Dikke Jonko", "fans": "Gandoe, West, Michelle, Chris, Cless", "text": "When you attach this to a Gandoe, West, Michelle, Chris or Cless: remove 20 damage from it.", "art": "assets/piecie-art/Dikke Jonko.jpeg", "artPos": "50% 40%"}, {"id": "varkenspootjes", "kind": "energy", "energy": "special", "copies": 1, "limit": 2, "name": "Varkenspootjes", "fans": "Binti", "text": "When you attach this to a Binti: remove 30 damage from her.", "art": "assets/piecie-art/varkenspootjes.jpeg", "artPos": "50% 40%"}, {"id": "te-hard-gaan", "kind": "piecie", "subtype": "Attack", "copies": 1, "cost": 0, "name": "Te Hard Gaan", "text": "Your Active's attacks do +20 this turn. Put 10 damage on it.", "art": "assets/piecie-art/Te hard gaan.jpeg", "artPos": "50% 40%"}, {"id": "kleine-taks", "kind": "piecie", "subtype": "Attack", "copies": 1, "cost": 1, "name": "Kleine Taks", "text": "Put 20 damage on one of your opponent's Benched Mosjes.", "art": "assets/piecie-art/Kleine Taks.jpeg", "artPos": "50% 40%"}, {"id": "rebouleh", "kind": "piecie", "subtype": "Substance", "copies": 1, "cost": 0, "name": "Rebouleh", "text": "Attach 1 Basic Energy from your hand to one of your Benched Mosjes. Put 10 damage on that Mosje.", "art": "assets/piecie-art/Redbull.jpeg", "artPos": "50% 40%"}, {"id": "kan-het", "kind": "piecie", "subtype": "Substance", "copies": 1, "cost": 0, "name": "Kan het?!", "text": "Roll 1 die for one of your Mosjes. 1–4: it takes 10 damage. 5–6: remove 40 damage from it.", "flavour": "...KAN HET?!", "art": "assets/piecie-art/Kan het.jpeg", "artPos": "50% 40%"}, {"id": "bowie-stormey", "kind": "piecie", "subtype": "Tool · Pet", "copies": 1, "cost": 1, "name": "Bowie & Stormey", "text": "Attach to one of your Mosjes. It takes 10 less damage from attacks. A Gandoe or Michelle takes 20 less instead.", "art": "assets/piecie-art/Piecie Animal Bowie.jpg", "artPos": "50% 40%"}, {"id": "the-protector", "kind": "snelle", "copies": 1, "cost": 1, "limit": 1, "name": "The Protector", "text": "Your opponent's turn, when one of your Mosjes would take damage from an attack: it takes 30 less.", "art": "assets/piecie-art/The Protector.jpeg", "artPos": "50% 40%"}, {"id": "ff-haaltje-nemen", "kind": "snelle", "copies": 1, "cost": 0, "name": "Ff Haaltje Nemen", "text": "Your opponent's turn, when your Active is Knocked Out: draw 2.", "art": "assets/piecie-art/FF Haaltje Nemen.jpeg", "artPos": "50% 40%"}, {"id": "gym", "kind": "place", "copies": 1, "name": "Gym", "text": "Attacks by Physical Mosjes do +10.", "flavour": "Alleen de sterksten overleven.", "art": "assets/place-art/Place The Gym.jpeg", "artPos": "50% 40%"}, {"id": "arcade", "kind": "place", "copies": 1, "name": "Arcade", "text": "Once during each player's turn, they may retreat a Digital Mosje for free.", "art": "assets/place-art/Place-Arcade.jpeg", "artPos": "50% 40%"}, {"id": "bank-chilling", "kind": "place", "copies": 1, "name": "Bank Chilling", "text": "At the end of each turn, remove 10 damage from every Benched Mosje.", "flavour": "Gewoon lekker chillen met z'n allen.", "art": "assets/place-art/place-bank.jpeg", "artPos": "50% 40%"}]};
+window.MOSJES_ART = (function (m) { return function (p) { return m[p] || null; }; })({"assets/mosje-art/Jeffrey-The-Strongman.JPG": "../../../../../assets/mosje-art/Jeffrey-The-Strongman.JPG", "assets/mosje-art/Michelle-Iron-Tuk.jpeg": "../../../../../assets/mosje-art/Michelle-Iron-Tuk.jpeg", "assets/mosje-art/Alyssa The Bulldozer.png": "../../../../../assets/mosje-art/Alyssa%20The%20Bulldozer.png", "assets/mosje-art/Gandoe The Unpredictable Wizard.jpeg": "../../../../../assets/mosje-art/Gandoe%20The%20Unpredictable%20Wizard.jpeg", "assets/mosje-art/Youri The Speedrunner.jpg": "../../../../../assets/mosje-art/Youri%20The%20Speedrunner.jpg", "assets/mosje-art/coert-hawaiian-tech-savant.jpg": "../../../../../assets/mosje-art/coert-hawaiian-tech-savant.jpg", "assets/mosje-art/Ronald The Master Mind.jpeg": "../../../../../assets/mosje-art/Ronald%20The%20Master%20Mind.jpeg", "assets/mosje-art/binti-the-sharp-tongue.jpg": "../../../../../assets/mosje-art/binti-the-sharp-tongue.jpg", "assets/piecie-art/kannetje-melk.jpeg": "../../../../../assets/piecie-art/kannetje-melk.jpeg", "assets/piecie-art/Ronald Kip.jpeg": "../../../../../assets/piecie-art/Ronald%20Kip.jpeg", "assets/piecie-art/Dikke Jonko.jpeg": "../../../../../assets/piecie-art/Dikke%20Jonko.jpeg", "assets/piecie-art/varkenspootjes.jpeg": "../../../../../assets/piecie-art/varkenspootjes.jpeg", "assets/piecie-art/Te hard gaan.jpeg": "../../../../../assets/piecie-art/Te%20hard%20gaan.jpeg", "assets/piecie-art/Kleine Taks.jpeg": "../../../../../assets/piecie-art/Kleine%20Taks.jpeg", "assets/piecie-art/Redbull.jpeg": "../../../../../assets/piecie-art/Redbull.jpeg", "assets/piecie-art/Piecie Animal Bowie.jpg": "../../../../../assets/piecie-art/Piecie%20Animal%20Bowie.jpg", "assets/piecie-art/Kan het.jpeg": "../../../../../assets/piecie-art/Kan%20het.jpeg", "assets/piecie-art/The Protector.jpeg": "../../../../../assets/piecie-art/The%20Protector.jpeg", "assets/piecie-art/FF Haaltje Nemen.jpeg": "../../../../../assets/piecie-art/FF%20Haaltje%20Nemen.jpeg", "assets/place-art/Place The Gym.jpeg": "../../../../../assets/place-art/Place%20The%20Gym.jpeg", "assets/place-art/Place-Arcade.jpeg": "../../../../../assets/place-art/Place-Arcade.jpeg", "assets/place-art/place-bank.jpeg": "../../../../../assets/place-art/place-bank.jpeg"});
+
+</script>
+<div class="wrap">
+<div class="col">
+<p class="eyebrow">Bench v2 · playtest prototype</p><h1 class="title">MOSJES</h1>
+<p class="tagline">The card game about one real friend group.</p>
+<div class="fan" id="fan" aria-hidden="true"></div>
+</div>
+<section class="glass login-panel">
+<h2>Who’s playing?</h2>
+<div class="profiles">
+<button class="profile"><span class="avatar you">JE</span><span class="pname"><b>Jeffrey</b><small>Last here today</small></span><span class="go">›</span></button>
+<button class="profile"><span class="avatar you">GD</span><span class="pname"><b>Gandalf van Dyck</b><small>Last here 3 days ago</small></span><span class="go">›</span></button>
+</div>
+<p class="or"><span>or a new player</span></p>
+<form class="newplayer" onsubmit="return false"><label class="fld">New player<input placeholder="Your name" value="Jeffrey"></label>
+<p class="err">Jeffrey is already on this device: tap the name above.</p>
+<button class="btn" type="submit">Add and play</button></form>
+<p class="note">Saved on this device only. No password, no account.</p>
+</section>
+<header class="glass topbar"><div class="who"><span class="avatar you">GD</span><span><b>Gandalf van Dyck</b><small>Bench v2 · playtest</small></span></div><button class="btn ghost">Switch player</button></header>
+</div>
+<script>
+var F = ['jeffrey-strongman', 'gandoe-cloude-wizard', 'michelle-iron-tuk'];
+document.getElementById('fan').innerHTML = F.map(function (id) { var c = MOSJES_DECK.cards.find(function (x) { return x.id === id; }); return MosjesCards.renderCard(c, { art: MOSJES_ART(c.art) }); }).join('');
+</script>

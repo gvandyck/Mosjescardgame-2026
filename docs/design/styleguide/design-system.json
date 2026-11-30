@@ -1,0 +1,191 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "at": "2026-11-28T21:26:58Z",
+  "v": 1
+ },
+ "title": "MOSJES Design System",
+ "namespace": "MosjesCards",
+ "libraries": [],
+ "sections": {},
+ "groups": [
+  "CardArt"
+ ],
+ "assetGroups": {
+  "CardArt": {
+   "name": "CardArt",
+   "tile": "m",
+   "order": [
+    "Jeffrey-The-Strongman.jpg",
+    "Michelle-Iron-Tuk.jpeg",
+    "Alyssa-The-Bulldozer.png",
+    "Gandoe-The-Unpredictable-Wizard.jpeg",
+    "Youri-The-Speedrunner.jpg",
+    "coert-hawaiian-tech-savant.jpg",
+    "Ronald-The-Master-Mind.jpeg",
+    "binti-the-sharp-tongue.jpg",
+    "kannetje-melk.jpeg",
+    "Ronald-Kip.jpeg",
+    "Dikke-Jonko.jpeg",
+    "varkenspootjes.jpeg",
+    "Te-hard-gaan.jpeg",
+    "Kleine-Taks.jpeg",
+    "Redbull.jpeg",
+    "Piecie-Animal-Bowie.jpg",
+    "Kan-het.jpeg",
+    "The-Protector.jpeg",
+    "FF-Haaltje-Nemen.jpeg",
+    "Place-The-Gym.jpeg",
+    "Place-Arcade.jpeg",
+    "place-bank.jpeg"
+   ],
+   "files": {
+    "Jeffrey-The-Strongman.jpg": {
+     "name": "Jeffrey-The-Strongman.jpg",
+     "blob": "0685eb6caf410fe13c3711bef155dc09",
+     "size": 184318,
+     "type": "image/jpeg"
+    },
+    "Michelle-Iron-Tuk.jpeg": {
+     "name": "Michelle-Iron-Tuk.jpeg",
+     "blob": "51ca48bd3dae2279a927919a75507404",
+     "size": 140209,
+     "type": "image/jpeg"
+    },
+    "Alyssa-The-Bulldozer.png": {
+     "name": "Alyssa-The-Bulldozer.png",
+     "blob": "a61beaf8578416fbe2229d9bd9224030",
+     "size": 374680,
+     "type": "image/png"
+    },
+    "Gandoe-The-Unpredictable-Wizard.jpeg": {
+     "name": "Gandoe-The-Unpredictable-Wizard.jpeg",
+     "blob": "028375852b4e216fb762dd1257dedeee",
+     "size": 259052,
+     "type": "image/jpeg"
+    },
+    "Youri-The-Speedrunner.jpg": {
+     "name": "Youri-The-Speedrunner.jpg",
+     "blob": "70d19dc8b25381750e80358f1c641c1b",
+     "size": 228910,
+     "type": "image/jpeg"
+    },
+    "coert-hawaiian-tech-savant.jpg": {
+     "name": "coert-hawaiian-tech-savant.jpg",
+     "blob": "03795e47ccd52e06df5c673886b3031d",
+     "size": 64860,
+     "type": "image/jpeg"
+    },
+    "Ronald-The-Master-Mind.jpeg": {
+     "name": "Ronald-The-Master-Mind.jpeg",
+     "blob": "2210146b5c145e12e484a89910bdae95",
+     "size": 178287,
+     "type": "image/jpeg"
+    },
+    "binti-the-sharp-tongue.jpg": {
+     "name": "binti-the-sharp-tongue.jpg",
+     "blob": "7bb696b851a5fd0a52291c553c4505d2",
+     "size": 56803,
+     "type": "image/jpeg"
+    },
+    "kannetje-melk.jpeg": {
+     "name": "kannetje-melk.jpeg",
+     "blob": "0108cc4ed267f21c821830726bc765f9",
+     "size": 98810,
+     "type": "image/jpeg"
+    },
+    "Ronald-Kip.jpeg": {
+     "name": "Ronald-Kip.jpeg",
+     "blob": "c3ee7821b987dc15e25d79b136528344",
+     "size": 86670,
+     "type": "image/jpeg"
+    },
+    "Dikke-Jonko.jpeg": {
+     "name": "Dikke-Jonko.jpeg",
+     "blob": "e280c7299dae36650a9e449390f71842",
+     "size": 135771,
+     "type": "image/jpeg"
+    },
+    "varkenspootjes.jpeg": {
+     "name": "varkenspootjes.jpeg",
+     "blob": "08cd2a89a7d24c0a5a6b984330c2a7c4",
+     "size": 75040,
+     "type": "image/jpeg"
+    },
+    "Te-hard-gaan.jpeg": {
+     "name": "Te-hard-gaan.jpeg",
+     "blob": "36fd9589cbcbffdb42209473db7d8422",
+     "size": 70954,
+     "type": "image/jpeg"
+    },
+    "Kleine-Taks.jpeg": {
+     "name": "Kleine-Taks.jpeg",
+     "blob": "a8d2eb6fc348cce56d55c7992c8adcf4",
+     "size": 107543,
+     "type": "image/jpeg"
+    },
+    "Redbull.jpeg": {
+     "name": "Redbull.jpeg",
+     "blob": "91a4c7d1469f6c1aa066805e531ebaae",
+     "size": 141874,
+     "type": "image/jpeg"
+    },
+    "Piecie-Animal-Bowie.jpg": {
+     "name": "Piecie-Animal-Bowie.jpg",
+     "blob": "7612b6eb8a5b4d4bb55b0e9194265316",
+     "size": 224073,
+     "type": "image/jpeg"
+    },
+    "Kan-het.jpeg": {
+     "name": "Kan-het.jpeg",
+     "blob": "c2d0a34cf9620993fc9e8b5c03fceaf1",
+     "size": 63108,
+     "type": "image/jpeg"
+    },
+    "The-Protector.jpeg": {
+     "name": "The-Protector.jpeg",
+     "blob": "abe1c39415752ef35806112b60993a41",
+     "size": 181625,
+     "type": "image/jpeg"
+    },
+    "FF-Haaltje-Nemen.jpeg": {
+     "name": "FF-Haaltje-Nemen.jpeg",
+     "blob": "f1bc43182e527d39cf55e52ebf77cfc1",
+     "size": 124832,
+     "type": "image/jpeg"
+    },
+    "Place-The-Gym.jpeg": {
+     "name": "Place-The-Gym.jpeg",
+     "blob": "f0434357d8961cb64982bd9074f5637b",
+     "size": 111552,
+     "type": "image/jpeg"
+    },
+    "Place-Arcade.jpeg": {
+     "name": "Place-Arcade.jpeg",
+     "blob": "39f137002c031b5fb7d59997ed8c9ec9",
+     "size": 110431,
+     "type": "image/jpeg"
+    },
+    "place-bank.jpeg": {
+     "name": "place-bank.jpeg",
+     "blob": "f9c1b34098ca45bf54801c173d482c9c",
+     "size": 124298,
+     "type": "image/jpeg"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "at": "2026-11-30T20:00:00Z",
+  "by": "Gandalf",
+  "via": "Claude (design chat)",
+  "summary": "Card face FINAL (kind line in the frame, edge labels, one text inset, plain kind tag, outlined small text, vector pips, Energy rename, no rarity on the face); finishes Normal / Holo / Confetti (Confetti 1 in 100 packs); Obby red brand colour; Eclipse booster in black + Obby red with drag-to-rip; slabs show condition on the card, grade 10 = 6%, red Obby grail slab for a Confetti 10; asset list checked against the full art set. Repo handoff: docs/design/card-face-final/ on branch design/card-face-final.",
+  "note": "Store + PackOpening components (screens 5 and 6): coins pill, pack face, buy buttons, free weekly pack, drop rates, rarity tags, card back with rarity glow, holo sweep and burst, Pack haul; tokens --rar-common/uncommon/rare/holo, --rar-holo-sheen."
+ }
+}

@@ -17,6 +17,10 @@ This folder is the source of truth for the **card face**. It replaces the "rarit
 | `assets/eclipse-pack.svg` | The Eclipse booster pack, black + Obby red, as one image (inline it so the text uses Sora). |
 | `assets/pips/P.svg D.svg C.svg S.svg` | Pip letters as vector glyphs (Sora 800), framed tightly on the letter. Use `fill: currentColor`. |
 
+## Also in the repo
+- `docs/design/styleguide/` — a full copy of the MOSJES Design System as of 30 Nov 2026 (README, tokens, every component's notes and a working preview with the repo's art and fonts). If it disagrees with this folder, this folder wins.
+- Card art: complete (72 images, checked against Gandalf's FTP set on 30 Nov): `assets/mosje-art`, `piecie-art`, `place-art`, `snelle-art`. `Redbull.jpeg` shows the real brand and needs new art before print.
+
 ## The decisions
 
 ### Frame and kind line
