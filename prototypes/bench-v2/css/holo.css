@@ -52,3 +52,15 @@
 @media (prefers-reduced-motion: reduce) { .coll-view.hl-pop, .coll-view.hl-pop * { animation: none !important; } }
 
 @media (prefers-reduced-motion: reduce) { .mc .hl-glint { animation: none; } }
+
+/* Gandalf, 30 Nov: "I miss the cool holo effect when not hovering". A holo copy now shines at rest too:
+   the rainbow is stronger and drifts slowly, a light sweep passes every few seconds and the glints twinkle.
+   Hovering takes over as before (the pointer drives the light). */
+@keyframes hl-drift { 0% { background-position: 20% 30%, center; } 100% { background-position: 80% 70%, center; } }
+@keyframes hl-idle-sweep { 0%, 55% { background-position: 130% 0; opacity: 0; } 60% { opacity: .9; } 85% { background-position: -30% 0; opacity: .9; } 90%, 100% { background-position: -30% 0; opacity: 0; } }
+[data-holo]:not(:hover) .mc.hl-foil .hl-holo { opacity: calc(.6 * var(--holo-k, .5)); animation: hl-drift 7s ease-in-out infinite alternate; }
+[data-holo]:not(:hover) .mc.hl-foil .hl-sweep { animation: hl-idle-sweep 5s linear infinite; }
+.mc.hl-foil .hl-glint { animation-play-state: running; opacity: calc(.7 * var(--holo-k, .5) + var(--o, 0) * .3); }
+@media (prefers-reduced-motion: reduce) {
+  [data-holo]:not(:hover) .mc.hl-foil .hl-holo, [data-holo]:not(:hover) .mc.hl-foil .hl-sweep { animation: none; }
+}
