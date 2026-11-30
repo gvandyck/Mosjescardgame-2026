@@ -10,6 +10,7 @@
   const DEFAULTS = {
     coins: 500,          // start coins (Gandalf, 29 Nov, via Store). Store spends them, a won game adds them (screen 4)
     collection: {},      // cardId → how many copies you own (Collection, Pack opening)
+    holo: {},            // cardId → how many of those copies are holo (shiny; Gandalf 30 Nov: any card can be holo)
     seen: {},            // cardId → true once you have looked at it (the "new" outline in Collection)
     packs: {},           // packId → unopened packs you own (Store adds, Pack opening removes)
     slabs: [],           // [{ id, cardId, grade, at }] graded cards (Slabs)

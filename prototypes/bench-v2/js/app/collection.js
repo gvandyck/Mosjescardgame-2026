@@ -111,28 +111,30 @@
       }
       return '<div class="cell' + (newIds[c.id] ? ' new' : '') + '"><button class="cell-btn" data-card="' + esc(c.id) + '"' + (Holo ? ' data-holo="1"' : '') + ' aria-label="' +
         esc(cardLabel(c)) + ', ' + n + ' cop' + (n === 1 ? 'y' : 'ies') + (newIds[c.id] ? ', new' : '') + '">' +
-        gridCard(c) + '</button><span class="count-badge">×' + n + '</span></div>';
+        gridCard(c, holoOf(p, c.id) > 0) + '</button><span class="count-badge">×' + n + (holoOf(p, c.id) ? ' · ✦' + holoOf(p, c.id) : '') + '</span></div>';
     }).join('') + '</div>';
   }
 
   /* Holo inspect (js/holo.js, handoff 29 Nov): grid cards tilt and catch the light; tapping one makes it fly into the viewer, spinning once. */
   const Holo = global.MosjesHolo;
-  const gridCard = (c) => {
+  /* Holo copies (Gandalf 30 Nov: any card can come out holo): a card you own a holo copy of shows shiny. */
+  const holoOf = (p, id) => ((p.holo || {})[id] | 0);
+  const gridCard = (c, foil) => {
     const h = MosjesCards.renderCard(c, { art: art(c) });
-    return Holo ? '<span class="holo-3d">' + Holo.layers(h, c.id) + '</span>' : h;
+    return Holo ? '<span class="holo-3d">' + Holo.layers(h, c.id, { foil }) + '</span>' : h;
   };
-  const viewCard = (c) => {
+  const viewCard = (c, foil) => {
     const h = MosjesCards.renderCard(c, { art: art(c) });
-    return Holo ? Holo.card(h, c.id, { back: true }) : h;
+    return Holo ? Holo.card(h, c.id, { back: true, foil }) : h;
   };
 
   /* The grade guess per copy is the Slabs screen's block (MosjesSlabs.mountCondition, Gandalf 29 Nov); shown when that code is there. */
   const hasCondition = () => !!(global.MosjesSlabs && global.MosjesSlabs.mountCondition);
   function viewer(c, n) {
-    const cond = hasCondition() && n > 0;
+    const cond = hasCondition() && n > 0, h = holoOf(Save.me(), c.id);
     return '<div class="coll-view" role="dialog" aria-modal="true" aria-label="' + esc(cardLabel(c)) + '" data-do="close">' +
-      '<div class="coll-view-in' + (cond ? ' has-cond' : '') + '"><div class="coll-view-card">' + viewCard(c) +
-      (rarity(c) ? '<p class="rarity">' + esc(rarity(c)) + '</p>' : '') + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + ' · #' + no(c) + '</p>' +
+      '<div class="coll-view-in' + (cond ? ' has-cond' : '') + '"><div class="coll-view-card">' + viewCard(c, h > 0) +
+      (rarity(c) ? '<p class="rarity">' + esc(rarity(c)) + '</p>' : '') + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + (h ? ' (' + h + ' ✦ holo)' : '') + ' · #' + no(c) + '</p>' +
       '<button class="btn primary" data-do="close">Close</button></div>' +
       (cond ? '<div class="coll-cond"></div>' : '') + '</div></div>';
   }

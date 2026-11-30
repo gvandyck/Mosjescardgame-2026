@@ -14,7 +14,8 @@
   const RM = () => !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
   document.documentElement.style.setProperty('--holo-k', HOLO_STRENGTH);
 
-  const isFoil = (id) => { const p = global.MOSJES_PACKS; return !!(p && p.rarity && p.rarity[id] === 'holo'); };
+  /* Foil is per copy (Gandalf 30 Nov: Holo is a shiny version of ANY card, not a rarity): callers pass opts.foil. */
+  const isFoil = (id, opts) => !!(opts && opts.foil);
 
   const GLARE = '<i class="hl-glare" aria-hidden="true"></i>';
   const FOIL = '<i class="hl-holo" aria-hidden="true"></i><i class="hl-sweep" aria-hidden="true"></i>' +
@@ -24,7 +25,7 @@
      opts.glare = false: no glare on the card (a slab has its glare on the case). */
   function layers(html, id, opts) {
     let h = html;
-    if (isFoil(id)) {
+    if (isFoil(id, opts)) {
       h = h.replace('class="mc ', 'class="mc hl-foil ')
         .replace(/(<div class="art">(?:<img[^>]*>|<div class="waves"><\/div>))/, '$1' + FOIL);
     }
@@ -37,7 +38,7 @@
   /* A card wrapped for the effect. opts: { range: tilt scale (1 = ±10°/±12.5°), back: add the card back (pop-out) } */
   function card(html, id, opts) {
     opts = opts || {};
-    return '<span class="holo-host' + (opts.cls ? ' ' + opts.cls : '') + '" data-holo="' + (opts.range || 1) + '"><span class="holo-3d">' + layers(html, id) +
+    return '<span class="holo-host' + (opts.cls ? ' ' + opts.cls : '') + '" data-holo="' + (opts.range || 1) + '"><span class="holo-3d">' + layers(html, id, { foil: opts.foil }) +
       (opts.back ? '<span class="hback" aria-hidden="true"><img src="' + BACK_SRC + '" alt="" draggable="false"></span>' : '') + '</span></span>';
   }
 

@@ -75,6 +75,8 @@
       Object.keys(v.hidden).forEach((id) => { if (!p.collection[id]) delete v.hidden[id]; });
     });
   }
+  /* Holo copies (Gandalf 30 Nov): of a card's n loose copies, the last p.holo[id] are the holo ones. */
+  const isHoloCopy = (p, id, i) => i >= (p.collection[id] | 0) - ((p.holo || {})[id] | 0);
   /* Send one loose copy (copy = its place in your pile, 0 first) to grading: pay, take it out of the
      collection, reveal its secret report. */
   function seal(cardId, copy) {
@@ -84,12 +86,14 @@
       if (have < 1 || !E.def(cardId)) { why = 'You have no loose copy of that card.'; return; }
       if (p.coins < COST) { why = 'You need ' + COST + ' coins.'; return; }
       const i = Math.min(Math.max(0, copy | 0), Math.max(0, list.length - 1));
+      const holo = isHoloCopy(p, cardId, i);
       const scores = list.splice(i, 1)[0] || rollScores(Math.random);
+      if (holo) { p.holo[cardId] -= 1; if (p.holo[cardId] <= 0) delete p.holo[cardId]; }
       p.coins -= COST;
       if (have === 1) delete p.collection[cardId]; else p.collection[cardId] = have - 1;
       v.cert += 1;
       made = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cardId,
-        grade: gradeOf(scores), at: Date.now(), scores, cert: v.cert };
+        grade: gradeOf(scores), at: Date.now(), scores, cert: v.cert, holo };
       p.slabs.push(made);
       if (!v.featured) v.featured = made.id;
     });
@@ -124,10 +128,10 @@
     const num = g == null ? '?' : g;
     const cardHtml = R.renderCard(d, { art: global.UI.art(d), width: 'calc(var(--sw) - 2 * var(--slab-pad))' });
     const html = '<div class="mslab ' + (g == null ? 'rolling' : tier(g)) + (opts.cls ? ' ' + opts.cls : '') + '" style="--sw:' + (opts.width || '240px') + '">' +
-      '<div class="mslab-label"><div class="sl-text"><b>MOSJES GRADING</b><span class="sl-name">' + esc(title(d)) + '</span>' +
+      '<div class="mslab-label"><div class="sl-text"><b>MOSJES GRADING</b><span class="sl-name">' + esc(title(d)) + (s.holo ? ' · ✦ Holo' : '') + '</span>' +
       '<small>' + esc(s.cert ? certText(s.cert) : 'Sealing…') + '</small></div>' +
       '<div class="sl-grade"><span class="num' + (g === 10 ? ' slab-rainbow' : '') + '">' + num + '</span><small>' + (g == null ? '&nbsp;' : LABEL[g]) + '</small></div></div>' +
-      '<div class="mslab-well"><div class="foil">' + (H ? H.layers(cardHtml, d.id, { glare: false }) : cardHtml) + '<i class="shine" aria-hidden="true"></i></div></div>' +
+      '<div class="mslab-well"><div class="foil">' + (H ? H.layers(cardHtml, d.id, { glare: false, foil: !!s.holo }) : cardHtml) + '<i class="shine" aria-hidden="true"></i></div></div>' +
       (H ? H.caseGlare() : '') + '</div>';
     return H ? H.wrap(html, { cls: 'slab-hl' }) : html;
   }
@@ -145,7 +149,7 @@
     const i = Math.min(copy | 0, list.length - 1), c = condition(list[i]), d = card(cardId);
     const by = (k) => c.parts.find((x) => x.key === k).band;
     const tabs = list.length > 1 ? '<div class="cond-copies" role="group" aria-label="Your copies">' + list.map((s, n) =>
-      '<button class="chip' + (n === i ? ' on' : '') + '" data-copy="' + n + '" aria-pressed="' + (n === i) + '">Copy ' + (n + 1) + '</button>').join('') + '</div>' : '';
+      '<button class="chip' + (n === i ? ' on' : '') + '" data-copy="' + n + '" aria-pressed="' + (n === i) + '">Copy ' + (n + 1) + (isHoloCopy(p, cardId, n) ? ' ✦' : '') + '</button>').join('') + '</div>' : '';
     return '<section class="cond" data-cond="' + esc(cardId) + '"><div class="cond-head"><h3>Condition</h3><small>your own guess, before grading</small></div>' + tabs +
       '<div class="cond-body"><div class="cond-look c' + by('centering') + ' s' + by('surface') + ' k' + by('corners') + '" aria-hidden="true">' +
       R.renderCard(d, { art: global.UI.art(d), width: 'var(--look-w, 104px)' }) + '<i class="scr"></i></div>' +

@@ -22,7 +22,7 @@
     return have[0].id;
   }
   function cardHtml(c) { const card = Store.card(c.id); return Cards.renderCard(card, { art: Store.art(card.art) }); }
-  function info(c) { return (c.isNew ? '<b class="newtag">NEW</b>' : '<b class="dupe">×' + c.count + '</b>') + Store.rarityTag(c.rarity); }
+  function info(c) { return (c.isNew ? '<b class="newtag">NEW</b>' : '<b class="dupe">×' + c.count + '</b>') + Store.rarityTag(c.rarity) + (c.holo ? '<span class="rtag r-holo">✦ Holo</span>' : ''); }
 
   function header(title, right) {
     return '<header class="open-hd"><button class="btn ghost back" data-do="shop" aria-label="Back to the shop">‹</button>' +
@@ -53,14 +53,14 @@
       : more ? '<button class="btn primary" data-do="again">Open your next pack</button>'
       : '<button class="btn primary" data-do="shop">Back to the shop</button>';
     if (st.step !== 'summary') return '<div class="haul-act"><button class="btn" data-do="all">Reveal all</button>' + again + '</div>';
-    const holos = st.res.cards.filter((c) => c.rarity === 'holo');
+    const holos = st.res.cards.filter((c) => c.holo);
     const slab = holos.length ? '<section class="glass slabcta"><p><b>Holo ' + esc(Store.card(holos[0].id).name) + ' pulled!</b> Every copy has a hidden grade. Slab it to find out.</p>' +
       '<button class="btn slab" data-do="slabs">Slab it</button></section>' : '';
     return slab + '<div class="haul-act"><button class="btn" data-do="collection">To collection</button>' + again + '</div>';
   }
   function sub() {
-    const cards = st.res.cards, fresh = cards.filter((c) => c.isNew).length, holos = cards.filter((c) => c.rarity === 'holo').length;
-    return cards.length + ' cards · ' + fresh + ' new' + (holos ? ' · ' + holos + ' Holo Rare' : '') + ' · from the ' + esc(Store.pack(st.res.packId).name);
+    const cards = st.res.cards, fresh = cards.filter((c) => c.isNew).length, holos = cards.filter((c) => c.holo).length;
+    return cards.length + ' cards · ' + fresh + ' new' + (holos ? ' · ' + holos + ' ✦ Holo' : '') + ' · from the ' + esc(Store.pack(st.res.packId).name);
   }
   function refresh(el) {
     el.dataset.step = st.step;
@@ -103,7 +103,7 @@
   function flipped(el, i) {
     st.flipped[i] = true;
     const n = st.res.cards.length - Object.keys(st.flipped).length, c = st.res.cards[i];
-    say(el, c.rarity === 'holo' ? 'Holo Rare! Worth slabbing.' : n ? n + ' to go.' : 'That’s all ' + st.res.cards.length + '!');
+    say(el, c.holo ? '✦ Holo ' + Store.card(c.id).name + '! Worth slabbing.' : n ? n + ' to go.' : 'That’s all ' + st.res.cards.length + '!');
     if (!n) { st.step = 'summary'; refresh(el); }
   }
 

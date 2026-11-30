@@ -23,9 +23,10 @@ test.describe('desktop 1920×1080', () => {
 
   test('Collection: tilt + glare on hover, foil only on Holo Rares, pop-out with the real card back, Escape flies it back', async ({ page }) => {
     const errors = await collection(page);
-    // Foil: exactly the cards whose rarity is "holo" (Gandalf 29 Nov: Holo Rare only).
-    const holoIds = await page.evaluate(() => Object.keys(window.MOSJES_PACKS.rarity).filter((id) => window.MOSJES_PACKS.rarity[id] === 'holo'));
-    expect(holoIds.length).toBeGreaterThan(0);
+    // Foil: exactly the cards you own a holo copy of (Gandalf 30 Nov: Holo is a shiny version of ANY card, an Energy too).
+    const holoIds = ['energy-physical', 'jeffrey-strongman'];
+    await page.evaluate((ids) => { window.MosjesSave.changeMe((p) => { p.holo = {}; ids.forEach((id) => { p.holo[id] = 1; }); }); window.MosjesShell ? 0 : 0; }, holoIds);
+    await page.reload(); await page.waitForTimeout(300);
     const foil = await page.locator('.coll-grid .mc.hl-foil').evaluateAll((els) => els.map((e) => e.closest('[data-card]').dataset.card));
     expect(foil.sort()).toEqual(holoIds.sort());
     await expect(page.locator('.coll-grid .mc .hl-glare')).toHaveCount(await page.locator('.coll-grid .mc').count());
@@ -121,7 +122,7 @@ test.describe('slabs at 1920×1080', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, hasTouch: false, isMobile: false });
   const report = (c, co, s, p) => ({ centering: c, corners: co, surface: s, print: p });
 
-  test('The whole slab tilts as one object (result, detail, Collection showcase); glare on the case, foil only on Holo Rares', async ({ page }) => {
+  test('The whole slab tilts as one object (result, detail, Collection showcase); glare on the case, foil only on holo copies', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(URL);
@@ -140,16 +141,16 @@ test.describe('slabs at 1920×1080', () => {
     await expect(host).toHaveCount(1);
     await expect(host.locator('.mslab > .hl-glare.hl-case')).toHaveCount(1);
     await expect(host.locator('.mc .hl-glare')).toHaveCount(0);   // the glare is on the case, not the card
-    await expect(host.locator('.mc.hl-foil')).toHaveCount(0);     // Binti is not a Holo Rare
+    await expect(host.locator('.mc.hl-foil')).toHaveCount(0);     // a normal (not holo) copy
     const b = await host.boundingBox();
     await page.mouse.move(b.x + b.width * 0.85, b.y + b.height * 0.2);
     await page.waitForTimeout(600);
     expect(await transformOf(host.locator('.holo-3d'))).toMatch(/rotateY\(-\d/);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/holo-slab-graded.png' });
 
-    // Detail of a Holo Rare slab: foil on the card.
+    // Detail of a slab made from a holo copy: foil on the card.
     await page.evaluate(() => {
-      window.MosjesSave.changeMe((p) => { p.slabs.push({ id: 'hx', cardId: 'alyssa-bulldozer', grade: 10, at: Date.now() + 1, cert: 99 }); });
+      window.MosjesSave.changeMe((p) => { p.slabs.push({ id: 'hx', cardId: 'alyssa-bulldozer', grade: 10, at: Date.now() + 1, cert: 99, holo: true }); });
       window.MosjesSlabs.open('hx');
     });
     const dh = page.locator('#screen .detail-stage .holo-host');

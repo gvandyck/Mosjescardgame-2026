@@ -47,7 +47,8 @@
       return { ok: true };
     },
 
-    /* Roll one pack: one card per slot, lowest rarity first, no card twice in one pack. */
+    /* Roll one pack: one card per slot, lowest rarity first, no card twice in one pack.
+       Returns [{ id, holo }]: a slot's "holo" (%) is the chance its card comes out holo (shiny), whatever its rarity. */
     roll(packId) {
       const pk = Store.pack(packId), taken = {};
       const cards = pk.slots.map((slot) => {
@@ -58,22 +59,25 @@
         if (!pool.length) pool = DECK.cards.filter((c) => P.rarity[c.id] === rar);
         const c = pool[Math.min(pool.length - 1, Math.floor(Store.rng() * pool.length))];
         taken[c.id] = true;
-        return c.id;
+        return { id: c.id, holo: !!slot.holo && Store.rng() * 100 < slot.holo };
       });
-      return cards.sort((a, b) => Store.rarityOf(a).rank - Store.rarityOf(b).rank);
+      // Lowest rarity first; a holo goes after a normal card of the same rarity (the best card stays last).
+      return cards.map((c, i) => ({ c, i })).sort((a, b) => Store.rarityOf(a.c.id).rank - Store.rarityOf(b.c.id).rank || (a.c.holo - b.c.holo) || a.i - b.i).map((x) => x.c);
     },
     /* Open one of your packs: it is removed, its cards go into your collection (saved right away). */
     open(packId) {
       const me = Save.me();
       if (!me || !(me.packs[packId] > 0)) return null;
-      const ids = Store.roll(packId), out = [];
+      const rolled = Store.roll(packId), out = [];
       Save.changeMe((p) => {
         p.packs[packId] -= 1;
         if (p.packs[packId] <= 0) delete p.packs[packId];
-        ids.forEach((id) => {
+        p.holo = p.holo || {};
+        rolled.forEach(({ id, holo }) => {
           const had = p.collection[id] || 0;
           p.collection[id] = had + 1;
-          out.push({ id, rarity: P.rarity[id], isNew: had === 0, count: had + 1 });
+          if (holo) p.holo[id] = (p.holo[id] || 0) + 1;
+          out.push({ id, rarity: P.rarity[id], holo, isNew: had === 0, count: had + 1 });
         });
       });
       return { packId, cards: out };
@@ -94,20 +98,28 @@
   const BOOSTER = P.packs.find((p) => !p.free);
   const pct = (n) => n + '%';
 
+  const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
   function oddsRows(pk) {
-    // Per rarity: how many cards of it a pack always has, or the chance for the last card.
-    const sure = {}, chance = {};
-    pk.slots.forEach((s) => {
+    // Per rarity: how many cards of it a pack always has, plus the chance in each mixed slot ("50% 4th card").
+    // Then Holo: the chance a slot's card comes out holo (any card can).
+    const n = pk.slots.length, sure = {}, chance = {};
+    const slotName = (i) => (i === n - 1 ? 'last' : ORD[i]);
+    pk.slots.forEach((s, i) => {
       const keys = Object.keys(s.odds);
       if (keys.length === 1) sure[keys[0]] = (sure[keys[0]] || 0) + 1;
-      else keys.forEach((k) => { chance[k] = s.odds[k]; });
+      else keys.forEach((k) => { (chance[k] = chance[k] || []).push({ p: s.odds[k], at: slotName(i) }); });
     });
-    return P.rarities.filter((r) => sure[r.id] || chance[r.id]).map((r) => {
-      const label = sure[r.id] ? sure[r.id] + (sure[r.id] === 1 ? ' card' : ' cards') : pct(chance[r.id]) + ' last card';
-      const w = sure[r.id] ? 100 : chance[r.id];
-      return '<li><span class="rtag r-' + r.id + '">' + r.symbol + ' ' + esc(r.name) + '</span>' +
-        '<span class="obar"><i class="r-' + r.id + '" style="width:' + w + '%"></i></span><span class="val">' + label + '</span></li>';
-    }).join('');
+    const row = (cls, tag, w, label) => '<li><span class="rtag ' + cls + '">' + tag + '</span>' +
+      '<span class="obar"><i class="' + cls + '" style="width:' + w + '%"></i></span><span class="val">' + label + '</span></li>';
+    const rows = P.rarities.filter((r) => sure[r.id] || chance[r.id]).map((r) => {
+      const bits = [];
+      if (sure[r.id]) bits.push(sure[r.id] + (sure[r.id] === 1 ? ' card' : ' cards'));
+      (chance[r.id] || []).forEach((c) => bits.push(pct(c.p) + ' ' + c.at + ' card'));
+      const w = sure[r.id] ? 100 : Math.max.apply(null, chance[r.id].map((c) => c.p));
+      return row('r-' + r.id, r.symbol + ' ' + esc(r.name), w, bits.join(' + '));
+    });
+    pk.slots.forEach((s, i) => { if (s.holo) rows.push(row('r-holo', '✦ Holo', s.holo, pct(s.holo) + ' ' + slotName(i) + ' card')); });
+    return rows.join('');
   }
 
   function inside(pk) {
@@ -155,7 +167,7 @@
       '</section>' +
       '<div class="shop-side">' + freeBox(me) + mine(me) +
         '<section class="glass odds"><h3>Drop rates</h3><ul>' + oddsRows(pk) + '</ul>' +
-        '<p class="small">Cards come out lowest first, so the best card is always last. Extra copies stay in your collection.</p></section>' +
+        '<p class="small">Cards come out lowest first, so the best card is always last. Any card can come out ✦ Holo, a shiny copy. Extra copies stay in your collection.</p></section>' +
         '<section class="glass inside"><h3>Cards in this pack</h3>' + inside(pk) + '</section>' +
       '</div></div></div>';
     el.onclick = (ev) => {

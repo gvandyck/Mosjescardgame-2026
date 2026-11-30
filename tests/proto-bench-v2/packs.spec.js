@@ -55,7 +55,8 @@ test('Phone: Rip it open, cards deal into a row lowest first, tap to flip each, 
   await expect(page.locator('#screen .rip-body .ep-pill')).toHaveText('5 CARDS · SET 1');   // from data/packs.json "booster"; no price on the pack
   await noSideScroll(page);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/packs-phone-sealed.png' });
-  await page.evaluate(() => { window.MosjesStore.rng = () => 0; }); // first card of each rarity, rare slot = Rare
+  // 1st card = Physical Energy (rng 0), then rng .6: 4th = Uncommon, last = Rare, no holo (60 > 33).
+  await page.evaluate(() => { window.__rn = 0; window.MosjesStore.rng = () => (window.__rn++ < 2 ? 0 : 0.6); });
   await page.locator('#screen [data-do=rip]').click();
   await expect(status(page)).toHaveText('Ripped! Here come your cards.');
   // Opened = saved right away (a reload can't give the pack twice).
@@ -90,6 +91,7 @@ test('Phone: Rip it open, cards deal into a row lowest first, tap to flip each, 
   // Open another → the last pack, torn with a finger past the 0.55 mark; then Reveal all and back to the shop.
   await page.locator('#screen [data-do=again]').click();
   await expect.poll(() => step(page)).toBe('sealed');
+  await page.evaluate(() => { window.__rn = 0; });   // same rolls as the first pack
   await touchDrag(page, 0.02, 0.7);
   await expect.poll(() => step(page)).toBe('reveal');
   expect(await page.evaluate(() => window.scrollY)).toBe(0);   // dragging didn't scroll the page
@@ -136,22 +138,24 @@ test('Phone: letting go at or under 0.55 springs back; 0.98 while dragging finis
   expect(errors).toEqual([]);
 });
 
-test('Phone: a Holo Rare glows holo face down, says so when flipped, gets the foil and Slab it; no packs shows the way to the shop; two kinds of pack', async ({ page }) => {
+test('Phone: a holo copy glows holo face down, says so when flipped, gets the foil and Slab it; no packs shows the way to the shop; two kinds of pack', async ({ page }) => {
   const errors = await player(page, { 'obby-crew': 1, 'free-weekly': 1 });
   await expect(page.locator('#screen .pick .chip')).toHaveCount(2);
   await page.locator('#screen .pick [data-pick=free-weekly]').click();
   await expect(page.locator('#screen .open-hd h2')).toHaveText('Free Weekly Pack');
   await expect(page.locator('#screen .rip-body .ep-pill')).toHaveText('3 CARDS · SET 1');
   await page.locator('#screen .pick [data-pick=obby-crew]').click();
-  await page.evaluate(() => { window.MosjesStore.rng = () => 0.99; }); // rare slot → Holo Rare
+  // Last card: Rare, and always holo for this test (Gandalf 30 Nov: any card can come out holo, normally 33%).
+  await page.evaluate(() => { window.MosjesStore.rng = () => 0.99; window.MosjesStore.pack('obby-crew').slots[4].holo = 100; });
   await ripButton(page);
   const last = page.locator('#screen .rcard').last();
   await expect(last).toHaveClass(/gl-holo/);
   expect(await last.locator('.rglow').evaluate((e) => getComputedStyle(e).animationName)).toContain('glowhue');
   if (SHOTS) { await page.waitForTimeout(700); await page.screenshot({ path: SHOTS + '/packs-phone-holo-hint.png' }); }
   await last.click();
-  await expect(status(page)).toHaveText('Holo Rare! Worth slabbing.');
-  await expect(last.locator('.mc.hl-foil')).toHaveCount(1);   // our holo inspect effect: foil on the Holo Rare
+  await expect(status(page)).toHaveText(/^✦ Holo .+! Worth slabbing\.$/);
+  await expect(last.locator('.mc.hl-foil')).toHaveCount(1);   // our holo inspect effect: foil on the holo copy
+  expect(Object.values((await me(page)).holo || {}).reduce((a, b) => a + b, 0)).toBe(1);   // saved as a holo copy
   await expect(last.locator('.holo-host')).toHaveCount(1);
   await expect.poll(() => last.locator('.rglow').evaluate((e) => getComputedStyle(e).opacity)).toBe('0');   // the glow fades out on flip
   await page.locator('#screen [data-do=all]').click();

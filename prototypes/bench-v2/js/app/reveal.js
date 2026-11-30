@@ -6,7 +6,8 @@
   'use strict';
   const RM = () => !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const T = { dealMs: 650, dealStagger: 90, flipMs: 700, allStagger: 160 };
-  const glowOf = (rar) => ((global.MOSJES_PACKS.booster || {}).hintGlow || {})[rar] || '';
+  const GLOW = (global.MOSJES_PACKS.booster || {}).hintGlow || {};
+  const glowOf = (c) => (c.holo ? GLOW.holo : GLOW[c.rarity]) || '';   // a holo copy glows holo, whatever its rarity
   const rank = (c) => Store.rarity(c.rarity).rank;
 
   /* Lowest rarity first (the roll already does this; the row never trusts it). */
@@ -14,10 +15,10 @@
 
   function row(cards, hooks) {
     return '<ul class="rrow" role="list" style="--n:' + cards.length + '">' + cards.map((c, i) => {
-      const g = glowOf(c.rarity), name = Store.card(c.id).name;
-      return '<li class="rslot"><button class="rcard' + (g ? ' gl-' + g : '') + '" data-flip="' + i + '" data-rarity="' + c.rarity + '" aria-label="Flip card ' + (i + 1) + '" data-name="' + name.replace(/"/g, '&quot;') + '">' +
+      const g = glowOf(c), name = Store.card(c.id).name;
+      return '<li class="rslot"><button class="rcard' + (g ? ' gl-' + g : '') + '" data-flip="' + i + '" data-rarity="' + c.rarity + '"' + (c.holo ? ' data-holo-copy="1"' : '') + ' aria-label="Flip card ' + (i + 1) + '" data-name="' + name.replace(/"/g, '&quot;') + '">' +
         (g ? '<span class="rglow" aria-hidden="true"></span>' : '') +
-        '<span class="flip"><span class="face front">' + Holo.card(hooks.cardHtml(c), c.id) + '</span>' +
+        '<span class="flip"><span class="face front">' + Holo.card(hooks.cardHtml(c), c.id, { foil: c.holo }) + '</span>' +
         '<span class="face back"><img src="' + Holo.BACK_SRC + '" alt="" draggable="false"></span></span></button>' +
         '<p class="rinfo" hidden>' + hooks.info(c) + '</p></li>';
     }).join('') + '</ul>';

@@ -1,18 +1,18 @@
 /* Generated from data/packs.json — edit that file, then run: node tools/make-packs-js.cjs */
 globalThis.MOSJES_PACKS = {
-  "status": "Decided by Gandalf 29 Nov 2026 (Store + Pack opening chat). Rarity per card picked Pokémon style on his request. Edit here, then run: node tools/make-packs-js.cjs",
+  "status": "Decided by Gandalf 29 Nov 2026 (Store + Pack opening chat), changed 30 Nov: Holo is no longer a rarity but a shiny version ANY card can come out as (a slot's \"holo\" = % chance its card is holo). Edit here, then run: node tools/make-packs-js.cjs",
   "startCoins": 500,
   "booster": {
     "note": "Eclipse booster (Gandalf 29 Nov 2026). Placeholders: pack size, set name and price-on-the-pack. cards must match the slots of the obby-crew pack (checked by make-packs-js).",
     "cards": 5, "set": "Set 1", "showPrice": false,
     "flavour": "Voor de echte Mosjes",
-    "hintGlow": { "rare": "gold", "holo": "holo" }
+    "hintGlow": { "rare": "gold", "holo": "holo" },
+    "hintGlowNote": "rare = by rarity; holo = any holo copy (wins over the rarity glow)"
   },
   "rarities": [
     { "id": "common",   "name": "Common",    "symbol": "●", "rank": 1 },
     { "id": "uncommon", "name": "Uncommon",  "symbol": "◆", "rank": 2 },
-    { "id": "rare",     "name": "Rare",      "symbol": "★", "rank": 3 },
-    { "id": "holo",     "name": "Holo Rare", "symbol": "★", "rank": 4 }
+    { "id": "rare",     "name": "Rare",      "symbol": "★", "rank": 3 }
   ],
   "rarity": {
     "energy-physical": "common", "energy-digital": "common", "energy-creative": "common",
@@ -21,7 +21,7 @@ globalThis.MOSJES_PACKS = {
     "te-hard-gaan": "uncommon", "bowie-stormey": "uncommon", "the-protector": "uncommon", "ff-haaltje-nemen": "uncommon",
     "gym": "uncommon", "arcade": "uncommon", "bank-chilling": "uncommon",
     "gandoe-cloude-wizard": "rare", "coert-tech-savant": "rare", "binti-sharp-tongue": "rare", "youri-speedrunner": "rare",
-    "jeffrey-strongman": "holo", "michelle-iron-tuk": "holo", "alyssa-bulldozer": "holo", "ronald-dr-phill-osoof": "holo"
+    "jeffrey-strongman": "rare", "michelle-iron-tuk": "rare", "alyssa-bulldozer": "rare", "ronald-dr-phill-osoof": "rare"
   },
   "packs": [
     {
@@ -30,8 +30,8 @@ globalThis.MOSJES_PACKS = {
       "art": "assets/mosje-art/Gandoe The Unpredictable Wizard.jpeg", "artPos": "50% 22%",
       "slots": [
         { "odds": { "common": 100 } }, { "odds": { "common": 100 } }, { "odds": { "common": 100 } },
-        { "odds": { "uncommon": 100 } },
-        { "odds": { "rare": 67, "holo": 33 } }
+        { "odds": { "common": 50, "uncommon": 50 } },
+        { "odds": { "uncommon": 50, "rare": 50 }, "holo": 33 }
       ]
     },
     {
@@ -39,7 +39,7 @@ globalThis.MOSJES_PACKS = {
       "art": "assets/mosje-art/Jeffrey-The-Strongman.JPG", "artPos": "50% 22%",
       "slots": [
         { "odds": { "common": 100 } }, { "odds": { "common": 100 } },
-        { "odds": { "uncommon": 75, "rare": 20, "holo": 5 } }
+        { "odds": { "uncommon": 75, "rare": 25 }, "holo": 5 }
       ]
     }
   ]
