@@ -13,22 +13,22 @@
   css.textContent = '.ep-clip{clip-path:' + G.clip(G.outline()) + ';}';
   document.head.appendChild(css);
 
-  /* "5 CARDS · SET 1" (+ the price only when the config says so). */
+  /* "5 CARDS · SET 1" (+ the price only when the config says so); the free weekly pack says "3 CARDS · FREE" (PACKS-UPDATE 30 Nov). */
   function pill(pk) {
+    if (pk.free) return pk.slots.length + ' CARDS · FREE';
     return pk.slots.length + ' CARDS · ' + String(B.set).toUpperCase() + (B.showPrice && pk.price ? ' · ' + pk.price + ' COINS' : '');
   }
-  /* Our rarities, lowest first: ● ◆ ★ ★ (the last one shiny). */
-  const tiers = () => P.rarities.map((r) => '<i class="t-' + r.id + '">' + r.symbol + '</i>').join('');
+  /* No rarity row on the pack (30 Nov): rarity is never shown on a card or a pack face. */
 
   /* The face only (one clipped layer stack). opts.cls: extra classes. */
   function face(pk, opts) {
     opts = opts || {};
-    return '<span class="ep ep-clip' + (opts.cls ? ' ' + opts.cls : '') + '" data-pack="' + esc(pk.id) + '" aria-hidden="true">' +
+    return '<span class="ep ep-clip' + (pk.free ? ' ep-free' : '') + (opts.cls ? ' ' + opts.cls : '') + '" data-pack="' + esc(pk.id) + '" aria-hidden="true">' +
       '<img class="ep-l" src="img/eclipse-art.svg" alt="" draggable="false">' +
       '<span class="ep-text"><i class="ep-tear">◂ TEAR HERE</i>' +
-        '<i class="ep-game">OBBY CARD GAME</i><b class="ep-name">MOSJES</b><i class="ep-kind">BOOSTER PACK</i>' +
+        '<i class="ep-game">OBBY CARD GAME</i><b class="ep-name">MOSJES</b><i class="ep-kind">' + (pk.free ? 'FREE WEEKLY PACK' : 'BOOSTER PACK') + '</i>' +
         (B.flavour ? '<i class="ep-flav">' + esc(B.flavour) + '</i>' : '') +
-        '<span class="ep-tiers">' + tiers() + '</span><span class="ep-pill">' + esc(pill(pk)) + '</span></span>' +
+        '<span class="ep-pill">' + esc(pill(pk)) + '</span></span>' +
       '<img class="ep-l ep-crinkle" src="img/eclipse-crinkle.svg" alt="" draggable="false">' +
       '<img class="ep-l" src="img/eclipse-top.svg" alt="" draggable="false">' +
       '<i class="ep-sheen"></i></span>';

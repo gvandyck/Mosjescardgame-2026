@@ -28,6 +28,16 @@
   // Only about the card you just pulled (Gandalf, 30 Nov): NEW if it's your first, and its rarity or its finish. No collection counts.
   function info(c) { return (c.isNew ? '<b class="newtag">NEW</b>' : '') + (FIN_TAG[c.finish] || Store.rarityTag(c.rarity)); }
 
+  /* While the cards are face down, the glow hints at the best one (PACKS-UPDATE 30 Nov). */
+  function hint(cards) {
+    if (cards.some((c) => c.finish === 'confetti')) return 'Rainbow confetti… the top pull!';
+    if (cards.some((c) => c.finish === 'holo')) return 'A shimmering glow… Holo!';
+    if (cards.some((c) => c.rarity === 'rare')) return 'A golden glow…';
+    return 'Ripped! Here come your cards.';
+  }
+  /* Under the face-down row: the glow hint when there is one, then how to flip. */
+  const flipHint = (cards) => { const h = hint(cards); return (h.indexOf('Ripped') === 0 ? '' : h + ' ') + 'Tap a card to flip it.'; };
+
   function header(title, right) {
     return '<header class="open-hd"><button class="btn ghost back" data-do="shop" aria-label="Back to the shop">‹</button>' +
       '<h2>' + esc(title) + '</h2><span class="count">' + (right || '') + '</span></header>';
@@ -88,7 +98,7 @@
         res.cards = Reveal.order(res.cards);
         st = Object.assign(st, { step: 'opening', res, flipped: {} });
         el.dataset.step = st.step;
-        say(el, 'Ripped! Here come your cards.');
+        say(el, hint(res.cards));
         el.querySelectorAll('.ripgo, .pick .chip').forEach((b) => { b.disabled = true; });
       },
       deal(wrap, stackEls) {
@@ -97,7 +107,7 @@
           st.step = 'reveal';
           stage.className = 'stage reveal';
           stage.innerHTML = '<div class="haul-wrap"><p class="sub"></p>' + Reveal.row(st.res.cards, { cardHtml, info }) +
-            '<p class="rip-status" role="status" aria-live="polite">Tap a card to flip it.</p><div class="reveal-act"></div></div>';
+            '<p class="rip-status" role="status" aria-live="polite">' + esc(flipHint(st.res.cards)) + '</p><div class="reveal-act"></div></div>';
           el.querySelector('.open-hd .count').textContent = st.res.cards.length + ' cards';
           refresh(el);
         });

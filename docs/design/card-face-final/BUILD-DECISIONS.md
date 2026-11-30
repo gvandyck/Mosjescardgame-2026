@@ -30,3 +30,9 @@ These answer the open points in `CLAUDE_CODE_PROMPT.md`, `HANDOFF.md` and `PACKS
   - Save v2 (old saves are dropped, as decided): `copies {cardId: [{ finish, scores }]}`, with `collection` kept as the count (`js/app/copies.js`). The four condition scores are rolled when a copy becomes yours (grade odds still 29 Nov's until step 4). Slabs store the copy's `finish`.
   - Packs: the last card rolls Confetti 1% then Holo (boosters 20%, free pack 5% as before); a Confetti copy is always revealed last. Face-down glow: Confetti uses the rainbow glow for now (exact glows are step 3). The Store's drop rates list ✦ Confetti.
   - The Collection grid shows the shiniest copy you own (×n · ✦m); the viewer lists Holo and Confetti copies.
+- **Step 3, Eclipse pack in black + Obby red: done 30 Nov.**
+  - `img/eclipse-art.svg` is now made from the design's `assets/eclipse-pack.svg` (`tools/make-eclipse-pack.cjs` strips its text, pill and crimps; those stay HTML / `eclipse-top.svg`, crimps gunmetal). Pack text red per PACKS-UPDATE, solid red pill, red sheen and tear glow, no ★ row.
+  - Free weekly pack: the same Eclipse pack, "FREE WEEKLY PACK" and "3 CARDS · FREE", soft mint glow (Store tile and rip screen).
+  - Face-down glows: design colours and motion (Confetti rainbow with a slow hue shift) but at about **half** the design's strength, because Gandalf said on 30 Nov the glow was too much. Hints under the face-down row: "A golden glow…", "A shimmering glow… Holo!", "Rainbow confetti… the top pull!".
+  - Brand red: tokens `--brand-red` / `--brand-red-text`, `--ui-accent-2` is now Obby red; every `.btn.primary` outside battle (`#screen`) is red with white text. The game keeps mint.
+  - **Not done, on purpose:** the card back stays as it is. The PackOpening notes want its ring soft red, but `CLAUDE_CODE_PROMPT.md` says not to touch card backs (and `card-face-final/` wins). Ask Gandalf.

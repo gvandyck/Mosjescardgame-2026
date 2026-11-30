@@ -58,12 +58,12 @@ test('Phone: Rip it open, cards deal into a row lowest first, tap to flip each, 
   // 1st card = Physical Energy (rng 0), then rng .6: 4th = Uncommon, last = Rare, Normal (60 > 1% Confetti + 20% Holo).
   await page.evaluate(() => { window.__rn = 0; window.MosjesStore.rng = () => (window.__rn++ < 2 ? 0 : 0.6); });
   await page.locator('#screen [data-do=rip]').click();
-  await expect(status(page)).toHaveText('Ripped! Here come your cards.');
+  await expect(status(page)).toHaveText('A golden glow…');   // the face-down hint names the best card's glow (PACKS-UPDATE 30 Nov)
   // Opened = saved right away (a reload can't give the pack twice).
   expect((await me(page)).packs).toEqual({ 'obby-crew': 1 });
   await expect.poll(() => step(page)).toBe('reveal');
   await expect(page.locator('#screen .rcard')).toHaveCount(5);
-  await expect(status(page)).toHaveText('Tap a card to flip it.');
+  await expect(status(page)).toHaveText('A golden glow… Tap a card to flip it.');
   expect(await rarities(page)).toEqual(['common', 'common', 'common', 'uncommon', 'rare']);   // lowest tier first
   // Face down: only the Rare glows (gold); Common and Uncommon have no glow.
   await expect(page.locator('#screen .rcard.gl-gold')).toHaveCount(1);
@@ -165,7 +165,7 @@ test('Phone: a holo copy glows holo face down, says so when flipped, gets the fo
   await expect(page.locator('#screen .pick .chip')).toHaveCount(2);
   await page.locator('#screen .pick [data-pick=free-weekly]').click();
   await expect(page.locator('#screen .open-hd h2')).toHaveText('Free Weekly Pack');
-  await expect(page.locator('#screen .rip-body .ep-pill')).toHaveText('3 CARDS · SET 1');
+  await expect(page.locator('#screen .rip-body .ep-pill')).toHaveText('3 CARDS · FREE');
   await page.locator('#screen .pick [data-pick=obby-crew]').click();
   // Last card: Rare, and always holo for this test (any card can come out holo; normally 1 in 5 boosters).
   await page.evaluate(() => { window.MosjesStore.rng = () => 0.99; window.MosjesStore.pack('obby-crew').slots[4].holo = 100; });

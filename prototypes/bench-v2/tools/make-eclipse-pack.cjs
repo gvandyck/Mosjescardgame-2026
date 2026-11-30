@@ -1,6 +1,6 @@
 /* Bench v2: writes the three static image layers of the Eclipse booster pack (Gandalf's brief, 29 Nov 2026).
    Run from prototypes/bench-v2: node tools/make-eclipse-pack.cjs
-   img/eclipse-art.svg      base foil + the card back's art (two XXL Obby marks, mirrored star pairs, corona + black disc, pinline)
+   img/eclipse-art.svg      the design's pack art (30 Nov): black base, two silver-red Obby marks, stars, red corona + black disc, red pinline
    img/eclipse-crinkle.svg  crinkle: fractalNoise → diffuse lighting (the page blends it soft-light ~35%)
    img/eclipse-top.svg      pillow shading, pinch bands, creases, crimps
    The text, the pill (from data/packs.json) and the sheen are HTML on top (js/eclipse/face.js), so they stay config-driven.
@@ -10,38 +10,26 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const W = 300, H = 520, CRIMP = H * 0.082;
-const INDIGO = '#6B74FF';
 
-// The Obby mark, taken from our card back (img/card-back.svg, path #mk901, centred at 338,486.5).
-const back = fs.readFileSync(path.join(ROOT, 'img/card-back.svg'), 'utf8');
-const mark = back.match(/<path id="mk901" fill-rule="evenodd" d="([^"]+)"/)[1];
 
 // Seeded random, so the stars and creases are the same every build.
 let seed = 20261129;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const f = (n) => Math.round(n * 100) / 100;
 
+/* The art layer is Claude Design's signed-off pack (30 Nov 2026, PACKS-UPDATE.md: black + Obby red, no star tiers):
+   docs/design/card-face-final/assets/eclipse-pack.svg without its text, pill, tear line, pillow and crimps
+   (the text and pill are HTML from data/packs.json; pillow, creases and crimps are eclipse-top.svg). */
 function art() {
-  const markAt = (x, y, rot) => '<use href="#mk" transform="translate(' + x + ' ' + y + ') rotate(' + rot + ') scale(0.3) translate(-338 -486.5)" fill="' + INDIGO + '" fill-opacity=".16"/>';
-  let stars = '';
-  for (let i = 0; i < 34; i++) {   // mirrored pairs: every star has a twin through the pack's centre
-    const x = 10 + rnd() * (W - 20), y = CRIMP + 8 + rnd() * (H - 2 * CRIMP - 16), r = 0.45 + rnd() * 0.75, o = 0.25 + rnd() * 0.5;
-    stars += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="#fff" opacity="' + f(o) + '"/>' +
-      '<circle cx="' + f(W - x) + '" cy="' + f(H - y) + '" r="' + f(r) + '" fill="#fff" opacity="' + f(o) + '"/>';
-  }
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' +
-    '<defs><path id="mk" fill-rule="evenodd" d="' + mark + '"/>' +
-    '<linearGradient id="base" gradientTransform="rotate(80 .5 .5)"><stop offset="0" stop-color="#11111d"/><stop offset=".45" stop-color="#060609"/><stop offset="1" stop-color="#0c0c16"/></linearGradient>' +
-    '<radialGradient id="cor" cx="150" cy="200" r="118" gradientUnits="userSpaceOnUse"><stop offset=".58" stop-color="#c9ccff" stop-opacity="0"/>' +
-      '<stop offset=".63" stop-color="#e4e6ff" stop-opacity=".75"/><stop offset=".7" stop-color="#c9ccff" stop-opacity=".35"/>' +
-      '<stop offset=".84" stop-color="' + INDIGO + '" stop-opacity=".12"/><stop offset="1" stop-color="' + INDIGO + '" stop-opacity="0"/></radialGradient>' +
-    '</defs>' +
-    '<rect width="' + W + '" height="' + H + '" fill="url(#base)"/>' +
-    markAt(98, 182, 0) + markAt(202, 338, 180) + stars +
-    '<circle cx="150" cy="200" r="118" fill="url(#cor)"/><circle cx="150" cy="200" r="73" fill="#030305"/>' +
-    '<circle cx="150" cy="200" r="73" fill="none" stroke="#e4e6ff" stroke-opacity=".5" stroke-width=".6"/>' +
-    '<rect x="9.5" y="' + f(CRIMP + 7) + '" width="281" height="' + f(H - 2 * CRIMP - 14) + '" rx="7" fill="none" stroke="' + INDIGO + '" stroke-opacity=".7" stroke-width=".7"/>' +
-    '</svg>\n';
+  for (let i = 0; i < 34 * 4; i++) rnd();   // the old star field used these: keeps the creases in eclipse-top.svg where they were
+  const design = fs.readFileSync(path.join(ROOT, '../../docs/design/card-face-final/assets/eclipse-pack.svg'), 'utf8');
+  const out = design
+    .replace(/<text[\s\S]*?<\/text>/g, '')
+    .replace(/<rect x="102" y="430"[^>]*\/>/, '')
+    .replace(/<line [^>]*\/>/g, '')
+    .replace(/<rect width="300" height="520" fill="url\(#pil\)"\/>[\s\S]*?(?=<\/g><\/svg>)/, '');
+  if (/<text|url\(#pil\)|url\(#cr\)/.test(out)) throw new Error('eclipse-pack.svg changed shape: check the strip rules');
+  return out.trim() + '\n';
 }
 
 function crinkle() {
@@ -59,7 +47,7 @@ function top() {
     '<linearGradient id="band"><stop offset=".38" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
     '<linearGradient id="pinchT" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>' +
     '<linearGradient id="pinchB" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient>' +
-    '<linearGradient id="gun"><stop offset="0" stop-color="#2a2b3d"/><stop offset=".5" stop-color="#5a5e86"/><stop offset="1" stop-color="#2a2b3d"/></linearGradient>';
+    '<linearGradient id="gun"><stop offset="0" stop-color="#2b2a2e"/><stop offset=".5" stop-color="#5f5c64"/><stop offset="1" stop-color="#2b2a2e"/></linearGradient>';
   // Crimp ridges: stripes 1–3px wide, light and dark in turn.
   let ridges = '', x = 0, light = true;
   while (x < W) { const w = 1 + Math.floor(rnd() * 3); ridges += '<rect x="' + x + '" width="' + w + '" height="' + f(CRIMP) + '" fill="' + (light ? '#fff' : '#000') + '" fill-opacity="' + (light ? '.13' : '.28') + '"/>'; x += w; light = !light; }

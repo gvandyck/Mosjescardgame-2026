@@ -9,11 +9,11 @@
 
   // The torn edge in the pack's own 300×520 units (uniform scale, so pathLength-based dashes stay exact).
   const edge = () => '<svg class="rip-edge ep-clip" viewBox="0 0 300 520" aria-hidden="true">' +
-    '<path class="glow" pathLength="100" d=""/><path pathLength="100" d=""/></svg>';   // the glow is a wider indigo stroke, not a filter
+    '<path class="glow" pathLength="100" d=""/><path pathLength="100" d=""/></svg>';   // the glow is a wider red stroke (30 Nov), not a filter
   /* The sealed pack: a stack (filled at the finish), the body and the flap. */
   function markup(pk) {
     const face = E.face(pk);
-    return '<div class="rip-pack pack big" data-pack="' + pk.id + '">' +
+    return '<div class="rip-pack pack big' + (pk.free ? ' free' : '') + '" data-pack="' + pk.id + '">' +
       '<div class="rip-stack" aria-hidden="true"></div>' +
       '<div class="rip-piece rip-body">' + face + edge() + '</div>' +
       '<div class="rip-piece rip-flap">' + face + edge() + '</div></div>';

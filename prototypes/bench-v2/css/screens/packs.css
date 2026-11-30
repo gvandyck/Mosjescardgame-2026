@@ -24,7 +24,7 @@
 .rip-piece .ep { position: absolute; inset: 0; height: 100%; }
 .rip-edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .rip-edge path { fill: none; stroke: #e9eaf6; stroke-width: 1.5; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: var(--rip-dash, 100); }
-.rip-edge path.glow { stroke: #6B74FF; stroke-opacity: .45; stroke-width: 4.5; }
+.rip-edge path.glow { stroke: #FF8A94; stroke-opacity: .5; stroke-width: 4.5; }
 .rip-stack { position: absolute; z-index: 1; left: 8%; width: 84%; top: 14%; aspect-ratio: 5 / 7; transition: transform .8s ease-out; }
 .rip-stack.up { transform: translateY(-46%); }
 .rip-stack.now { transition: none; }
@@ -33,7 +33,8 @@
 .rip-flap.fly { transition: transform .8s cubic-bezier(.2,.7,.3,1), opacity .65s linear .15s; opacity: 0; }
 .rip-pack.drop { transition: transform .65s cubic-bezier(.5,0,.75,0), opacity .65s ease-in; transform: translateY(80%) rotate(-4deg); opacity: 0; pointer-events: none; }
 
-/* Reveal row: lowest rarity first, face down; tap to flip. Glows while face down: gold (Rare), holo light (Holo Rare); rainbow is ready for a 5th tier. */
+/* Reveal row: lowest rarity first, face down; tap to flip. Glows while face down (PACKS-UPDATE 30 Nov): none for Common and Uncommon,
+   gold for a Rare, a pastel shimmer for a Holo copy, a rainbow for a Confetti copy (the finish wins over the rarity). */
 .stage.reveal { justify-content: flex-start; }
 .haul-wrap { display: flex; flex-direction: column; gap: 14px; flex: 1; width: 100%; }
 .haul-wrap .sub { color: var(--ui-muted); font-size: 13px; text-align: center; min-height: 1.2em; margin: 0; }
@@ -50,11 +51,12 @@
 .rcard .mc { --cw: 100cqi; }
 @keyframes glowpulse { 50% { transform: scale(1.06); } }
 @keyframes glowhue { from { filter: blur(14px) hue-rotate(0deg); } to { filter: blur(14px) hue-rotate(360deg); } }
-/* Gandalf, 30 Nov: the glow was too much. Halved from the brief's ~55/75/90 %, and tighter round the card. */
+/* Gandalf, 30 Nov: the glow was too much, so these stay at about half the design's strength (Rare ~75, Holo ~70, Confetti ~85 %),
+   tighter round the card. Colours and motion are the design's. */
 .rglow { position: absolute; z-index: -1; inset: -4%; border-radius: 10%; filter: blur(10px); pointer-events: none; transition: opacity .5s ease-out; }
-.gl-rainbow .rglow { background: conic-gradient(#ff5fc4, #ffd36e, #7cffb0, #86c9ff, #c58bff, #ff5fc4); opacity: .3; animation: glowpulse 2.4s ease-in-out infinite; }
+.gl-rainbow .rglow { background: conic-gradient(#ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff, #ff5fc4); opacity: .43; animation: glowhue 8s linear infinite, glowpulse 2.4s ease-in-out infinite; }
 .gl-gold .rglow { background: linear-gradient(160deg, #ffe9a8, #f5b301 50%, #d97706); opacity: .38; animation: glowpulse 2.4s ease-in-out infinite; }
-.gl-holo .rglow { background: conic-gradient(#ffffff, #ffd6f0, #d6ecff, #e2ffe0, #f0dcff, #fff4cf, #ffffff); opacity: .45; animation: glowhue 6s linear infinite, glowpulse 2.4s ease-in-out infinite; }
+.gl-holo .rglow { background: conic-gradient(#ffffff, #ffd6f0, #d6ecff, #e2ffe0, #f0dcff, #fff4cf, #ffffff); opacity: .35; animation: glowhue 6s linear infinite, glowpulse 2.4s ease-in-out infinite; }
 .rcard.up .rglow { opacity: 0; animation: none; }
 .rinfo { margin: 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: 12.5px; }
 .newtag { font: 800 12px/1 var(--font-head); letter-spacing: .08em; color: var(--ui-accent); }

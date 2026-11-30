@@ -26,10 +26,12 @@
   --ui-faint: #8f8aa8;
 
   /* Accents */
-  --ui-accent: #7cffb0;      /* primary action, your turn, legal targets */
+  --ui-accent: #7cffb0;      /* battle only: primary battle button, your turn, legal targets (outside battle: brand-red) */
   --ui-accent-text: #0d0b14;
-  --ui-accent-2: #ff5fc4;    /* shop, highlights */
-  --ui-accent-2-text: #0d0b14;
+  --brand-red: #BE1E2C;      /* Obby red (30 Nov): the main colour OUTSIDE battle: logo, Shop, Collection, headers, primary buttons. Never in battle. */
+  --brand-red-text: #fff;    /* 5.9:1 on brand-red; use red as a fill, not as small text on the dark ground */
+  --ui-accent-2: var(--brand-red);        /* shop, highlights (was pink #ff5fc4) */
+  --ui-accent-2-text: var(--brand-red-text);
   --ui-coin: #ffd36e;
   --ui-them: #ffb35c;        /* the opponent's turn, their actions in the log */
   --ui-danger: #ff5a6e;      /* damage counters, KO */
