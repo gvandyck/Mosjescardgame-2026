@@ -1,0 +1,212 @@
+/* MOSJES card face · signed off 30 Nov 2026
+   Source of truth for the card face. Builds on the Bench v2 card (.mc, sized by --cw;
+   1em = --cw / 27.5, so 16px on a 440px reference card). All sizes are in em, so the
+   card scales from the 88px hand thumbnail to the 440px reference without changes.
+   Asset paths are relative to this file. */
+
+@font-face { font-family: "Sora"; src: url("../../../assets/fonts/Sora-Variable.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("../../../assets/fonts/DMSans-Variable.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }
+
+:root {
+  --card-black: #050505;
+  /* Kind colours: only used for the frame line (and Energy's type) */
+  --t-physical: #C2410C;
+  --t-digital: #0E7490;
+  --t-creative: #A21CAF;
+  --t-any: #E9E6F2;
+  --t-piecie: #15803D;
+  --t-snelle: #2DD4BF;
+  --t-place: #6D28D9;
+  --t-special: #F59E0B;
+  /* Foil */
+  --foil-rainbow: #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff;
+  /* Text on art */
+  --ink-outline: rgba(0,0,0,.9);
+  --ink-halo: rgba(0,0,0,.8);
+  --edge-label: rgba(255,255,255,.6);
+  --tag: rgba(255,255,255,.86);
+  --font-head: "Sora", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
+}
+
+/* ============ CARD ============ */
+.mc {
+  --cw: 220px;
+  --line: transparent;
+  position: relative; width: var(--cw); aspect-ratio: 5 / 7; box-sizing: border-box; flex: none;
+  font-size: calc(var(--cw) / 27.5); border-radius: 1.5em; background: var(--card-black);
+  color: #fff; font-family: var(--font-body); overflow: hidden; isolation: isolate; user-select: none;
+}
+.mc *, .mc *::before, .mc *::after { box-sizing: border-box; }
+.mc.k-mosje   { --line: transparent; }           /* Mosjes: no line in Normal and Holo */
+.mc.k-piecie  { --line: var(--t-piecie); }
+.mc.k-snelle  { --line: var(--t-snelle); }
+.mc.k-place   { --line: var(--t-place); }
+.mc.k-special { --line: var(--t-special); }
+.mc.k-energy.t-Physical { --line: var(--t-physical); }
+.mc.k-energy.t-Digital  { --line: var(--t-digital); }
+.mc.k-energy.t-Creative { --line: var(--t-creative); }
+
+/* Art: full bleed inside the 1.125em black frame. No coloured edge on the art itself. */
+.mc .art { position: absolute; inset: 1.125em; border-radius: .375em; overflow: hidden; background: #000; isolation: isolate; }
+.mc .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Fades: just enough behind the text, the rest of the art stays clear */
+.mc .art .fade-top    { position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 7em; background: linear-gradient(180deg, rgba(0,0,0,.6), rgba(0,0,0,0)); }
+.mc .art .fade-bottom { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 46%; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.45) 40%, rgba(0,0,0,.82)); }
+.mc.k-mosje .art .fade-bottom { height: 52%; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.5) 38%, rgba(0,0,0,.86)); }
+
+/* ============ KIND LINE ============
+   2px (.125em) line centred in the black frame (same distance from card edge and art),
+   corners concentric with the card. Broken around the edge labels (they paint black behind
+   their text). Mosjes have none, except in the Confetti finish (see FINISHES). */
+.mc .fline { position: absolute; inset: .5em; border: .125em solid var(--line); border-radius: 1em; z-index: 2; pointer-events: none; }
+
+/* ============ EDGE LABELS ============
+   Both edges, one style. Centred in the frame strip and on the card's height.
+   Left, reading up: kind · subtype. Right, reading down: OBBY CARD GAME · #number (+ ✦ on foil). */
+.mc .elab { position: absolute; top: 3em; bottom: 3em; width: 1.125em; display: flex; align-items: center; justify-content: center; z-index: 3; pointer-events: none; }
+.mc .elab.l { left: 0; transform: rotate(180deg); }
+.mc .elab.r { right: 0; }
+.mc .elab span {
+  writing-mode: vertical-rl; font-family: var(--font-head); font-weight: 700; font-size: .40625em; /* 6.5px at 440 */
+  line-height: 1; letter-spacing: .32em; text-transform: uppercase; white-space: nowrap; color: var(--edge-label);
+  background: var(--card-black);
+  /* the black box is the gap in the kind line: ~1 frame-width each side; the bottom value
+     subtracts the trailing letter-spacing so the text sits in the middle of the gap */
+  padding: 2.77em 0 2.45em;
+}
+
+/* ============ TEXT ============
+   One inset for every card: 2.5em (40px at 440) from the card edge, left and right.
+   The tag, the effect text, the name, the cost and the attacks all start on this line. */
+.mc .hd { position: absolute; left: 2.5em; right: 2.5em; top: 2.5em; display: flex; align-items: flex-start; gap: .875em; text-shadow: 0 .125em .5em rgba(0,0,0,.85); z-index: 2; }
+.mc .cost { flex: none; min-width: 1.6em; text-align: left; font-family: var(--font-head); }
+.mc .cost b { display: block; font-weight: 800; font-size: 2.625em; line-height: 1; }
+.mc .cost i, .mc .hp i { display: block; font-style: normal; font-weight: 800; font-size: .5625em; letter-spacing: .16em; margin-top: .6em; color: rgba(255,255,255,.8); }
+.mc .sep { width: 1px; align-self: stretch; margin: .25em 0; background: rgba(255,255,255,.3); flex: none; }
+.mc .names { min-width: 0; flex: 1; font-family: var(--font-head); }
+.mc .names .n1 { font-weight: 800; font-size: 2.375em; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc .names .n1.long { font-size: 1.875em; }
+.mc .names .n2 { font-weight: 600; font-size: 1.1875em; line-height: 1.2; margin-top: .2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc .hp { flex: none; text-align: right; font-family: var(--font-head); }
+.mc .hp b { display: block; font-weight: 800; font-size: 2.375em; line-height: 1; }
+
+.mc .body { position: absolute; left: 2.5em; right: 2.5em; bottom: 5.75em; z-index: 2; }
+.mc .body p { margin: 0; font-size: 1.0625em; line-height: 1.45; }
+.mc .body p + p { margin-top: .6em; }
+.mc .body .rule { font-size: .9375em; color: rgba(255,255,255,.82); }
+.mc .body .fans { font-size: .875em; font-weight: 700; letter-spacing: .02em; color: #FCD34D; }
+.mc .body .flav { font-style: italic; font-size: .9375em; color: rgba(255,255,255,.7); }
+
+/* Mosje: Pokémon-style attacks (cost pips, name, damage, optional effect line), then Weak / Retreat */
+.mc .mbody { position: absolute; left: 2.5em; right: 2.5em; bottom: 2.75em; display: flex; flex-direction: column; gap: .7em; z-index: 2; }
+.mc .ability { border-radius: .625em; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); padding: .55em .75em; }
+.mc .ability .lab { display: block; font-family: var(--font-head); font-weight: 800; font-size: .625em; letter-spacing: .16em; text-transform: uppercase; color: #FCD34D; }
+.mc .ability p { margin: .25em 0 0; font-size: .9375em; line-height: 1.35; }
+.mc .atk { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: .6em; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.mc .atk .pips { display: flex; gap: .3em; }
+.mc .atk .an { font-family: var(--font-head); font-weight: 700; font-size: 1.25em; line-height: 1.1; min-width: 0; }
+.mc .atk .dmg { font-family: var(--font-head); font-weight: 800; font-size: 1.75em; line-height: 1; }
+.mc .atk .at { grid-column: 1 / -1; margin: .3em 0 0; font-size: .875em; line-height: 1.35; color: rgba(255,255,255,.88); }
+.mc .mft { display: flex; justify-content: space-between; align-items: center; padding-top: .55em; border-top: 1px solid rgba(255,255,255,.22); font-size: .75em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.85); }
+.mc .mft span { display: inline-flex; align-items: center; gap: .45em; }
+.mc .mft .pip { font-size: 1.1em; }
+
+/* Kind tag (bottom left, non-Mosjes): plain text, no pill background */
+.mc .tag { position: absolute; left: calc(2.5em / .8125); bottom: calc(2.75em / .8125); z-index: 2; font-family: var(--font-head); font-weight: 800; font-size: .8125em; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; color: var(--tag); }
+
+/* Pokémon-style outline on the small text: crisp black outline behind the letters + soft halo */
+.mc .body p, .mc .atk .at, .mc .atk .an, .mc .mft, .mc .cost i, .mc .hp i, .mc .names .n2, .mc .tag {
+  -webkit-text-stroke: .14em var(--ink-outline); paint-order: stroke fill; text-shadow: 0 0 .35em var(--ink-halo);
+}
+
+/* ============ ENERGY PIPS ============
+   Perfectly round (whole-pixel size). The letter is a vector glyph (assets/pips/P|D|C|S.svg,
+   Sora 800 outlines framed tightly on the letter), so it is centred exactly in every browser. */
+.pip { --pc: var(--t-any); display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: round(1.375em, 1px); height: round(1.375em, 1px); aspect-ratio: 1 / 1; border-radius: 50%; padding: 0;
+  background: var(--pc); color: #fff; letter-spacing: 0; line-height: 1; box-shadow: 0 0 0 .1em rgba(0,0,0,.55); }
+.pip > svg { display: block; height: .47em; width: auto; overflow: visible; }
+.pip.P { --pc: var(--t-physical); }
+.pip.D { --pc: var(--t-digital); }
+.pip.C { --pc: var(--t-creative); }
+.pip.any { --pc: var(--t-any); }
+.pip.S { --pc: var(--t-special); color: #0d0b14; }
+
+/* ============ ENERGY CARD ============ (was "Basic Energy"; the card kind is now just "Energy") */
+.mc .waves { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--line) 55%, #000) 0%, #070608 75%); }
+.mc .waves::before { content: ""; position: absolute; inset: 0; background: url("assets/seigaiha.svg") center top / 3em 1.5em repeat; mix-blend-mode: screen; opacity: .2; }
+.mc .bigpip { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); z-index: 2; }
+.mc .bigpip .pip { font-size: 6.5em; box-shadow: 0 0 0 .06em rgba(255,255,255,.9), 0 0 .5em var(--line); }
+
+/* ============ FINISHES ============
+   Any card can be Normal, Holo or Confetti. Rarity is NOT shown on the face.
+   Foil copies get a ✦ after the number in the right edge label.
+   All foil layers live INSIDE .art (so mix-blend-mode blends with the artwork). */
+
+/* Base rainbow foil, shared by Holo and Confetti */
+.mc .art .foil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff, #ff5fc4, #ffd36e, #6dffc9); background-size: 230% 230%; background-position: 30% 40%; mix-blend-mode: overlay; opacity: .5; filter: saturate(1.6); }
+
+/* Holo: saturated rainbow bands, shown only where the light is; glints. No white sheen. */
+.mc .art .prism { position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(115deg, #ff2fb0 0, #ffc21a 1.6em, #22f5a0 3.2em, #2e7bff 4.8em, #a34dff 6.4em, #ff2fb0 8em);
+  mix-blend-mode: overlay; opacity: .9;
+  -webkit-mask: radial-gradient(circle at center, #000 0, rgba(0,0,0,.6) 14%, transparent 34%) 30% 20% / 200% 200% no-repeat;
+          mask: radial-gradient(circle at center, #000 0, rgba(0,0,0,.6) 14%, transparent 34%) 30% 20% / 200% 200% no-repeat; }
+.mc .art .glint { position: absolute; width: 2.2em; height: 2.2em; opacity: .8; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,.95) 0 .12em, rgba(255,255,255,0) .2em),
+    linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.9) 50%, rgba(255,255,255,0)) center / 100% .07em no-repeat,
+    linear-gradient(0deg, rgba(255,255,255,0), rgba(255,255,255,.9) 50%, rgba(255,255,255,0)) center / .07em 100% no-repeat; }
+
+/* Confetti: scattered rainbow Obby heads (assets/obby-confetti.svg, traced from the Obby logo),
+   uneven strength in drifting patches; the heads glow where the light passes. */
+.mc .art .pat-base, .mc .art .pat-lit, .mc .art .pat-glow { position: absolute; inset: 0; pointer-events: none; background: url("assets/obby-confetti.svg") 0 0 / 15em 15em repeat; mix-blend-mode: screen; }
+.mc .art .pat-base { opacity: .5;
+  -webkit-mask-image: radial-gradient(ellipse 48% 30% at 22% 28%, #000, transparent 72%), radial-gradient(ellipse 42% 26% at 78% 52%, #000, transparent 72%), radial-gradient(ellipse 38% 22% at 35% 82%, #000, transparent 72%), linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.3));
+          mask-image: radial-gradient(ellipse 48% 30% at 22% 28%, #000, transparent 72%), radial-gradient(ellipse 42% 26% at 78% 52%, #000, transparent 72%), radial-gradient(ellipse 38% 22% at 35% 82%, #000, transparent 72%), linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.3));
+  -webkit-mask-size: 160% 160%, 160% 160%, 160% 160%, 100% 100%; mask-size: 160% 160%, 160% 160%, 160% 160%, 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.mc .art .pat-lit, .mc .art .pat-glow {
+  -webkit-mask: radial-gradient(circle at center, #000 0, rgba(0,0,0,.55) 10%, transparent 24%) 20% 15% / 220% 220% no-repeat;
+          mask: radial-gradient(circle at center, #000 0, rgba(0,0,0,.55) 10%, transparent 24%) 20% 15% / 220% 220% no-repeat; }
+.mc .art .pat-lit  { opacity: .85; }
+.mc .art .pat-glow { opacity: .9; filter: blur(.12em) brightness(1.6); }
+.mc .art .pat-lit.b, .mc .art .pat-glow.b {
+  -webkit-mask: radial-gradient(circle at center, #000 0, rgba(0,0,0,.4) 7%, transparent 16%) 85% 70% / 220% 220% no-repeat;
+          mask: radial-gradient(circle at center, #000 0, rgba(0,0,0,.4) 7%, transparent 16%) 85% 70% / 220% 220% no-repeat; }
+/* Confetti swaps the kind line for a faint rainbow foil line, on every kind (Mosjes included) */
+.mc.fin-confetti .fline { border: 0; padding: .125em; opacity: .6;
+  background: conic-gradient(from 200deg, #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff, #ff5fc4);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+
+/* ============ MOTION (screen only; print is the real foil) ============
+   Add .anim to animate on its own. In the game: animate only zoomed / inspected / hovered cards. */
+@keyframes holoshift  { 0% { background-position: 0% 25%; } 100% { background-position: 100% 75%; } }
+@keyframes lightdrift { 0% { -webkit-mask-position: 10% 5%; mask-position: 10% 5%; } 35% { -webkit-mask-position: 75% 30%; mask-position: 75% 30%; } 70% { -webkit-mask-position: 35% 70%; mask-position: 35% 70%; } 100% { -webkit-mask-position: 90% 95%; mask-position: 90% 95%; } }
+@keyframes lightdrift2{ 0% { -webkit-mask-position: 95% 60%; mask-position: 95% 60%; } 50% { -webkit-mask-position: 20% 90%; mask-position: 20% 90%; } 100% { -webkit-mask-position: 60% 10%; mask-position: 60% 10%; } }
+@keyframes patchdrift { 0% { -webkit-mask-position: 0% 0%, 100% 40%, 20% 100%, 0 0; mask-position: 0% 0%, 100% 40%, 20% 100%, 0 0; } 50% { -webkit-mask-position: 70% 30%, 20% 90%, 90% 20%, 0 0; mask-position: 70% 30%, 20% 90%, 90% 20%, 0 0; } 100% { -webkit-mask-position: 30% 100%, 60% 0%, 0% 50%, 0 0; mask-position: 30% 100%, 60% 0%, 0% 50%, 0 0; } }
+@keyframes twinkle    { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
+@keyframes huespin    { to { filter: hue-rotate(360deg); } }
+.mc.anim .art .foil { animation: holoshift 9s ease-in-out infinite alternate; }
+.mc.anim .art .prism, .mc.anim .art .pat-lit, .mc.anim .art .pat-glow { animation: lightdrift 8s ease-in-out infinite alternate; }
+.mc.anim .art .pat-lit.b, .mc.anim .art .pat-glow.b { animation: lightdrift2 11s ease-in-out infinite alternate; }
+.mc.anim .art .pat-base { animation: patchdrift 14s ease-in-out infinite alternate; }
+.mc.anim .art .glint { opacity: 0; animation: twinkle 3.2s ease-in-out infinite; }
+.mc.anim.fin-confetti .fline { animation: huespin 10s linear infinite; }
+
+/* Pointer / tilt: set --rx --ry (tilt) and the light positions on .tilt, add .live while the pointer is over it.
+   Light at pointer fraction (fx, fy): for 220% masks use ((1.1 - f) / 1.2), for 200% masks use (1 - f). */
+.tilt { perspective: 1100px; display: block; }
+.tilt .mc { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .12s ease-out; }
+.tilt.live .mc .art .pat-lit, .tilt.live .mc .art .pat-glow { animation: none; -webkit-mask-position: var(--lx) var(--ly); mask-position: var(--lx) var(--ly); }
+.tilt.live .mc .art .pat-lit.b, .tilt.live .mc .art .pat-glow.b { -webkit-mask-position: var(--lx2) var(--ly2); mask-position: var(--lx2) var(--ly2); }
+.tilt.live .mc .art .prism { animation: none; -webkit-mask-position: var(--hx) var(--hy); mask-position: var(--hx) var(--hy); }
+.tilt .glare { position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: 1.5em; opacity: 0; transition: opacity .2s; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.08), rgba(255,255,255,0) 45%); mix-blend-mode: soft-light; }
+.tilt.live .glare { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mc.anim .art *, .mc.anim .fline { animation: none !important; }
+  .mc.anim .art .glint { opacity: .8; transform: none; }
+}
