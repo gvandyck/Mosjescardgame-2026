@@ -8,8 +8,8 @@
   'use strict';
   const FINISHES = ['normal', 'holo', 'confetti'];
   const FINISH_RANK = { normal: 0, holo: 1, confetti: 2 };
-  /* Out of 100 copies: how many get each grade (approved 29 Nov; SLABS-UPDATE.md changes it in step 4). */
-  const ODDS = [[10, 4], [9, 16], [8, 30], [7, 28], [6, 12], [5, 6], [4, 3], [3, 1]];
+  /* Out of 100 copies: how many get each grade (SLABS-UPDATE.md, 30 Nov: 10 → 6, 9 → 14 so a Confetti 10 is rare but possible). */
+  const ODDS = [[10, 6], [9, 14], [8, 30], [7, 28], [6, 12], [5, 6], [4, 3], [3, 1]];
   const PARTS = ['centering', 'corners', 'surface', 'print'];
 
   function rollGrade(rng) {

@@ -1,4 +1,8 @@
-# Handoff: building the 30 Nov design package — pick up at step 4 (written 30 Nov 2026, late)
+# Handoff: building the 30 Nov design package
+
+> **1 Dec: step 4 is done too** (see BUILD-DECISIONS.md, Progress). All four steps are on `ui/card-face-final`; what's left is Gandalf's go to merge it into `proto/bench-v2`. The rest of this file is the 30 Nov handoff, kept for history.
+
+## (30 Nov) pick up at step 4
 
 **Start a new chat with:** *"Read docs/design/card-face-final/HANDOFF-NEXT.md and continue with step 4."*
 

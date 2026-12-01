@@ -63,8 +63,9 @@
   /* The showcase slab ('big') tilts as one object with the holo effect (js/holo.js): glare on the case, foil only on Holo Rares. */
   function slabHtml(s, cls) {
     const c = card(s.cardId), ten = +s.grade === 10, H = cls === 'big' && global.MosjesHolo;
-    const html = '<button class="slab ' + cls + (ten ? ' ten' : '') + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
-      '<span class="slab-label"><span class="slab-txt"><i>MOSJES GRADING</i><b>' + esc(cardLabel(c)) + '</b>' + (rarity(c) ? '<small>' + esc(rarity(c)) + '</small>' : '') + '</span>' +
+    const grail = ten && (s.finish === 'confetti');   // the Obby grail (SLABS-UPDATE 30 Nov)
+    const html = '<button class="slab ' + cls + (ten ? ' ten' : '') + (grail ? ' grail' : '') + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
+      '<span class="slab-label">' + (grail ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') + '<span class="slab-txt"><i>' + (grail ? 'OBBY GRAIL' : 'MOSJES GRADING') + '</i><b>' + esc(cardLabel(c)) + '</b>' + (rarity(c) ? '<small>' + esc(rarity(c)) + '</small>' : '') + '</span>' +
       '<span class="slab-grade"><b>' + esc(s.grade) + '</b><i>' + (ten ? 'GEM MINT' : 'GRADE') + '</i></span></span>' +
       '<span class="slab-card">' + (H ? H.layers(slabCard(s, c), c.id, { glare: false }) : slabCard(s, c)) + '</span>' +
       (H ? H.caseGlare() : '') + '</button>';
@@ -128,7 +129,7 @@
     const h = MosjesCards.renderCard(c, { art: art(c), finish, anim: finish !== 'normal' });
     return Holo ? Holo.card(h, c.id, { back: true }) : h;
   };
-  const slabCard = (s, c) => MosjesCards.renderCard(c, { art: art(c), finish: s.finish || (s.holo ? 'holo' : 'normal') });
+  const slabCard = (s, c) => MosjesCards.renderCard(c, { art: art(c), finish: s.finish || (s.holo ? 'holo' : 'normal'), condition: s.scores || null });
   const FIN_NAME = { holo: 'Holo', confetti: 'Confetti' };
 
   /* The grade guess per copy is the Slabs screen's block (MosjesSlabs.mountCondition, Gandalf 29 Nov); shown when that code is there. */

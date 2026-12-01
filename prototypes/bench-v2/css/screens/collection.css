@@ -104,3 +104,10 @@
   .coll-chips .chip { font-size: 14px; padding: 0 18px; }
   .coll-view-in.has-cond { max-width: 900px; display: grid; grid-template-columns: auto minmax(0, 440px); align-items: start; gap: 32px; }
 }
+
+/* The Obby grail (Confetti 10): red label, white text, the Obby mark, a rainbow edge; red + pink + blue glow (SLABS-UPDATE 30 Nov). */
+.slab.grail { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 30px rgba(190,30,44,.75), 0 0 70px rgba(255,95,196,.45), 0 0 120px rgba(98,160,255,.35); }
+.slab.grail .slab-label { background: var(--brand-red); color: #fff; position: relative; overflow: hidden; }
+.slab.grail .slab-label::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff); }
+.slab.grail .slab-grade b { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; }
+.slab.grail .sl-mark { flex: none; width: 14px; height: 20px; object-fit: contain; }

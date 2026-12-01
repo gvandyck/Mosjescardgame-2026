@@ -185,7 +185,8 @@ test.describe('Phone 412', () => {
     await expect(page.locator('#viewer .cond-copies .chip')).toHaveCount(3);
     await page.locator('#viewer [data-copy="1"]').click();
     await expect(page.locator('#viewer .cond-range b')).toHaveText('8–10');
-    await expect(page.locator('#viewer .cond-look')).toHaveClass(/c0 s0 k0/);
+    // Copy 2 is a 10 all round: its close-up card carries its condition and shows no flaws (SLABS-UPDATE 30 Nov).
+    expect(await page.locator('#viewer .cond-look .mc.mc-cond').evaluate((e) => ['--cx', '--wear', '--scr', '--band'].map((k) => getComputedStyle(e).getPropertyValue(k).trim()))).toEqual(['0%', '0', '0', '0']);
     if (SHOTS) await page.locator('#viewer').screenshot({ path: SHOTS + '/slabs-condition-box.png' });
     await page.locator('#viewer [data-send]').click();
     await page.evaluate(() => document.getElementById('viewer').remove()); // the test box, not part of the app
@@ -197,7 +198,7 @@ test.describe('Phone 412', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Odds: about 4 in 100 copies are a 10, most are 7 or 8; the grade is the lowest of the four scores', async ({ page }) => {
+  test('Odds: about 6 in 100 copies are a 10 (SLABS-UPDATE 30 Nov), most are 7 or 8; the grade is the lowest of the four scores', async ({ page }) => {
     await seeded(page, {});
     const r = await page.evaluate(() => {
       let seed = 12345;
@@ -217,8 +218,8 @@ test.describe('Phone 412', () => {
     expect(r.minOk).toBe(true);
     expect(r.noLow).toBe(true);
     expect(r.rangeOk).toBe(true); // the guess always holds the real grade
-    expect(r.pct[10]).toBeGreaterThan(3); expect(r.pct[10]).toBeLessThan(5);
-    expect(r.pct[9]).toBeGreaterThan(14); expect(r.pct[9]).toBeLessThan(18);
+    expect(r.pct[10]).toBeGreaterThan(5); expect(r.pct[10]).toBeLessThan(7);
+    expect(r.pct[9]).toBeGreaterThan(12); expect(r.pct[9]).toBeLessThan(16);
     expect(r.pct[8] + r.pct[7]).toBeGreaterThan(55);
   });
 });
@@ -263,4 +264,30 @@ test.describe('Desktop 1920x1080', () => {
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-desktop-detail.png' });
     expect(errors).toEqual([]);
   });
+});
+
+// Design package 30 Nov (SLABS-UPDATE.md): the card shows its own condition; a Confetti 10 is the Obby grail.
+test('Condition on the card + the Obby grail: a 3 shows all four flaws, a 10 none; only a Confetti 10 gets the red OBBY GRAIL label', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const errors = await seeded(page, { coins: 0, slabs: [
+    { id: 'g3', cardId: 'jeffrey-strongman', grade: 3, at: 1, cert: 1, finish: 'normal', scores: report(3, 3, 3, 3) },
+    { id: 'h10', cardId: GANDOE, grade: 10, at: 2, cert: 2, finish: 'holo', scores: report(10, 10, 10, 10) },
+    { id: 'c10', cardId: 'binti-sharp-tongue', grade: 10, at: 3, cert: 3, finish: 'confetti', scores: report(10, 10, 10, 10) }
+  ], slabVault: { featured: 'c10', cert: 3 } });
+  const vars = (sel) => page.locator(sel).first().evaluate((e) => { const c = getComputedStyle(e); return ['--cx', '--wear', '--scr', '--band'].map((k) => c.getPropertyValue(k).trim()); });
+  await page.evaluate(() => window.MosjesSlabs.open('g3'));
+  await expect(page.locator('#screen .mslab .mc.mc-cond .print')).toHaveCount(1);
+  expect(await vars('#screen .mslab .mc.mc-cond')).toEqual(['6.2%', '1', '1', '1']);   // a 3 = the heaviest flaws
+  await expect(page.locator('#screen .mslab.cf10')).toHaveCount(0);
+  await page.evaluate(() => window.MosjesSlabs.open('h10'));
+  expect(await vars('#screen .mslab .mc.mc-cond')).toEqual(['0%', '0', '0', '0']);      // a 10 shows none of it
+  await expect(page.locator('#screen .mslab.cf10')).toHaveCount(0);                     // a Holo 10 keeps the white label
+  await expect(page.locator('#screen .mslab-label b')).toHaveText('MOSJES GRADING');
+  await page.evaluate(() => window.MosjesSlabs.open('c10'));
+  await expect(page.locator('#screen .mslab.cf10 .mslab-label b')).toHaveText('OBBY GRAIL');
+  await expect(page.locator('#screen .mslab.cf10 .sl-mark')).toHaveCount(1);
+  expect(await page.locator('#screen .mslab.cf10 .mslab-label').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(190, 30, 44)');
+  await page.goto(URL + '#collection');
+  await expect(page.locator('#screen .vault .featured .slab.grail')).toHaveCount(1);   // the showcase in the Collection too
+  expect(errors).toEqual([]);
 });

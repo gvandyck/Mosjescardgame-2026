@@ -100,7 +100,20 @@
       '<div class="tag">' + esc(tag) + '</div>' + edges(card, left, opts);
   }
 
-  /* renderCard(card, { art: url-or-null, width: '220px', draft: bool, finish: 'normal'|'holo'|'confetti', anim: bool })
+  /* Condition (SLABS-UPDATE 30 Nov): a copy's four scores show on the card. level = ((10 - score) / 7) ^ 0.7: 0 at a 10, 1 at a 3.
+     Centering shifts the whole print (.print), corners whiten and round (.wear, --round), surface scratches (.scr),
+     print bands and shifts the colour (.band). Styles: css/condition.css. */
+  var SHIFT = { 10: 0, 9: 0.8, 8: 1.6, 7: 2.4, 6: 3.2, 5: 4.2, 4: 5.2, 3: 6.2, 2: 6.2, 1: 6.2 };
+  function level(score) { return Math.pow(Math.max(0, Math.min(7, 10 - score)) / 7, 0.7); }
+  function conditionVars(sc) {
+    var x = SHIFT[Math.max(1, Math.min(10, sc.centering | 0))] || 0, f = function (n) { return Math.round(n * 1000) / 1000; };
+    return '--cx:' + x + '%;--cy:' + f(x * 0.45) + '%;--wear:' + f(level(sc.corners)) + ';--round:' + f(level(sc.corners) * 1.4) + 'em;' +
+      '--scr:' + f(level(sc.surface)) + ';--band:' + f(level(sc.print)) + ';';
+  }
+  var CONDITION_LAYERS = '<i class="band" aria-hidden="true"></i><i class="scr" aria-hidden="true"></i><i class="wear" aria-hidden="true"></i>';
+
+  /* renderCard(card, { art: url-or-null, width: '220px', draft: bool, finish: 'normal'|'holo'|'confetti', anim: bool,
+                        condition: { centering, corners, surface, print } }) — condition only for a single copy (slabs, close-ups)
      Card face signed off 30 Nov 2026 (docs/design/card-face-final). Rarity is never on the face. */
   function renderCard(card, opts) {
     opts = opts || {};
@@ -114,7 +127,9 @@
     if (FINISH[opts.finish]) cls += ' fin-' + opts.finish;
     if (opts.anim) cls += ' anim';   // the finish moves on its own: only for a card that is zoomed or inspected, never a whole hand
     if (opts.draft) cls += ' draft';
-    var style = opts.width ? ' style="--cw:' + esc(opts.width) + '"' : '';
+    var vars = (opts.width ? '--cw:' + esc(opts.width) + ';' : '') + (opts.condition ? conditionVars(opts.condition) : '');
+    var style = vars ? ' style="' + vars + '"' : '';
+    if (opts.condition) { cls += ' mc-cond'; inner = '<div class="print">' + inner + '</div>' + CONDITION_LAYERS; }
     var label = card.kind === 'mosje' ? card.name + ', ' + card.epithet : card.name;
     return '<article class="' + cls + '"' + style + ' aria-label="' + esc(label) + '">' + inner + '</article>';
   }

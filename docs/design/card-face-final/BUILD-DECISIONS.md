@@ -13,6 +13,13 @@ These answer the open points in `CLAUDE_CODE_PROMPT.md`, `HANDOFF.md` and `PACKS
 | Board tiles | **Plain for now**: Holo and Confetti show on the full card (hand, inspect, Collection, packs, slabs), not on the 140 px tiles. |
 | Order | Card face → finishes (+ save per copy) → Eclipse pack in black + Obby red (+ brand red in the Shop) → slabs with condition and the Obby grail. Screenshots for Gandalf after each step. |
 
+## Answered by Claude on Gandalf's request (1 Dec: "answer the questions for me")
+| Question | Answer |
+| --- | --- |
+| Free weekly pack Holo chance | Stays **5%** (his 1 in 5 was about boosters; the free pack is a small extra). Confetti 1% in both. |
+| Mint bits outside battle | Avatar ring, nav marker, packs-to-open box, Collection meter, pack picker and slab pick: **Obby red**. Small links: white (no small red text on dark). **Mint stays** for NEW tags, the free pack (its design glow is mint) and focus rings. In battle nothing changes. |
+| Card back | Kept as it is (Gandalf, 30 Nov). |
+
 ## Check on every screenshot (from Claude Design)
 - The pip letters P, D, C, S sit dead centre.
 - Edge labels and the breaks in the kind line at hand size (88 px): clipping shows there first.
@@ -36,3 +43,9 @@ These answer the open points in `CLAUDE_CODE_PROMPT.md`, `HANDOFF.md` and `PACKS
   - Face-down glows: design colours and motion (Confetti rainbow with a slow hue shift) but at about **half** the design's strength, because Gandalf said on 30 Nov the glow was too much. Hints under the face-down row: "A golden glow…", "A shimmering glow… Holo!", "Rainbow confetti… the top pull!".
   - Brand red: tokens `--brand-red` / `--brand-red-text`, `--ui-accent-2` is now Obby red; every `.btn.primary` outside battle (`#screen`) is red with white text. The game keeps mint.
   - **Not done, on purpose:** the card back stays as it is. The PackOpening notes want its ring soft red, but `CLAUDE_CODE_PROMPT.md` says not to touch card backs (and `card-face-final/` wins). Ask Gandalf.
+- **Step 4, slabs: done 1 Dec.**
+  - Grade odds 10: 6, 9: 14, 8: 30, 7: 28, 6: 12, 5: 6, 4: 3, 3: 1 (`js/app/copies.js`).
+  - Condition on the card: `renderCard(card, { condition: scores })` wraps the print in `.print` and adds `.band`, `.scr`, `.wear`; the variables follow `level = ((10 − score) / 7) ^ 0.7` and the centering table. CSS `css/condition.css`, copied from the SlabGrades preview and scoped to `.mc-cond`. Shown on every slab (Slabs screens and the Collection's showcase) and in the Condition close-up (Collection viewer, Slab a card); the hand, board and grid stay clean.
+  - The old slab extras are gone: the rainbow wash and light sweep over every slabbed card (`.sfoil::before`, `.shine`) and the fake close-up shifts (`.cond-look c1/s1/k1`). A Normal card in a slab no longer shines.
+  - The Obby grail: a Confetti copy that grades 10 gets the red label, the Obby mark, OBBY GRAIL and a rainbow edge, with the red + pink + blue glow; on the slab screens and the Collection showcase. Other 10s keep the white label.
+- **Next:** Gandalf's go to merge `ui/card-face-final` into `proto/bench-v2`, then try it on the Pixel.

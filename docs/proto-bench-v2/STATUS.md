@@ -1,6 +1,6 @@
 # Bench v2: where development stands (30 Nov 2026, end of day)
 
-> **Next chat:** read `docs/design/card-face-final/HANDOFF-NEXT.md` and continue with step 4 (slabs). Steps 1–3 of the new card design are done on branch `ui/card-face-final` (pushed, not merged).
+> **1 Dec:** all four steps of the new card design are done on branch `ui/card-face-final` (pushed, not merged into `proto/bench-v2` yet: Gandalf's call). Details: `docs/design/card-face-final/BUILD-DECISIONS.md`. Firebase is being planned in a side chat (`docs/proto-bench-v2/FIREBASE-PLAN.md` when it lands).
 
 **Read this first.** It's the current state of the prototype. `HANDOFF.md` (28 Nov: engine, bot, game screen) and `screens/PLAN.md` (29 Nov: the screens around the game) are history plus detail.
 
@@ -25,7 +25,7 @@ Branch **`proto/bench-v2`**, pushed. Head on 30 Nov: `652699b`. Code in `prototy
 - **Where rarity shows today:** only *around* the card. Face-down Rares glow soft gold and holo copies white/pastel in the pack reveal. Each revealed card gets a tag under it (NEW, and ● / ◆ / ★, or just "✦ Holo" for a holo copy). The Store shows drop rates. The Collection shows the rarity in the viewer and "×n · ✦m" on the grid. **The card face itself shows no rarity yet.**
 
 ## In progress: building the final card design (from 30 Nov)
-The design is signed off: `docs/design/card-face-final/` (start with `HANDOFF.md`, then **`BUILD-DECISIONS.md`**: Gandalf's answers and the progress per step). Work happens on branch **`ui/card-face-final`** (cut from `proto/bench-v2`, head `e469512`). Steps: card face (done) → finishes Holo/Confetti + a save per copy (done) → Eclipse pack in black + Obby red (done) → slabs with condition and the Obby grail (**next**). The section below is how it started; where it differs, `docs/design/card-face-final/` wins.
+The design is signed off: `docs/design/card-face-final/` (start with `HANDOFF.md`, then **`BUILD-DECISIONS.md`**: Gandalf's answers and the progress per step). Work happens on branch **`ui/card-face-final`** (cut from `proto/bench-v2`, head `e469512`). Steps: card face (done) → finishes Holo/Confetti + a save per copy (done) → Eclipse pack in black + Obby red (done) → slabs with condition and the Obby grail (done). The section below is how it started; where it differs, `docs/design/card-face-final/` wins.
 
 ### Before the design was signed off
 Gandalf is working out how rarity (and holo) shows **on the card face**, in Claude Design. The canvas: https://claude.ai/artifact/Fb5pHL147e1k2Uf2ATYBHf (the brief, the current cards, and the MOSJES Design System). The written brief is `design-brief-rarity.md`. **Nothing has been built for it yet;** the code waits for his final design.

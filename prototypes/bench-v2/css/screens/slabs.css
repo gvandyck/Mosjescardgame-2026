@@ -8,6 +8,7 @@
   --slab-rainbow: linear-gradient(90deg, #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff);
   --slab-glow-10: 0 0 36px rgba(255,95,196,.55), 0 0 90px rgba(98,160,255,.35);
   --slab-glow-9: 0 0 34px rgba(255,211,110,.45);
+  --slab-glow-cf10: 0 0 30px rgba(190,30,44,.75), 0 0 70px rgba(255,95,196,.45), 0 0 120px rgba(98,160,255,.35);   /* the Obby grail */
   --slab-glow-7: 0 0 24px rgba(170,200,255,.25);
 }
 
@@ -23,6 +24,13 @@
 .mslab.g10 { --glow: var(--slab-glow-10); }
 .mslab.g9 { --glow: var(--slab-glow-9); }
 .mslab.g7 { --glow: var(--slab-glow-7); }
+/* The Obby grail: a Confetti copy that grades 10 (SLABS-UPDATE 30 Nov). Obby red label, white text, the Obby mark, a rainbow edge.
+   Every other 10 keeps the white label with the rainbow number; the case stays clear. */
+.mslab.cf10 { --glow: var(--slab-glow-cf10); }
+.mslab.cf10 .mslab-label { background: var(--brand-red); color: #fff; position: relative; overflow: hidden; }
+.mslab.cf10 .mslab-label::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .28em; background: var(--slab-rainbow); }
+.mslab.cf10 .mslab-label .sl-grade { border-left-color: rgba(255,255,255,.35); }
+.mslab.cf10 .sl-mark { flex: none; width: 1.9em; height: 2.8em; object-fit: contain; }
 .mslab-label {
   font-size: calc(var(--sw) / 24); display: flex; align-items: center; gap: .8em;
   background: var(--mslab-label); color: var(--mslab-label-text); border-radius: .7em; padding: .6em .8em;
@@ -37,14 +45,9 @@
 .slab-rainbow { background: var(--slab-rainbow); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .mslab-label .slab-rainbow { background-size: 200% 100%; animation: slab-holo 4s linear infinite alternate; }
 .mslab-well { display: flex; justify-content: center; }
-/* Foil: only the card shines (a holo tint + a light sweep), never the case. */
-.sfoil { position: relative; line-height: 0; border-radius: calc((var(--sw) - 2 * var(--slab-pad)) / 27.5 * 1.5); overflow: hidden; isolation: isolate; }
-.sfoil::before { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: color-dodge; opacity: .3;
-  background: linear-gradient(115deg, transparent 15%, rgba(255,95,196,.5) 32%, rgba(255,211,110,.45) 44%, rgba(109,255,201,.45) 56%, rgba(98,160,255,.5) 68%, transparent 85%);
-  background-size: 260% 100%; animation: slab-holo 7s ease-in-out infinite alternate; }
-.sfoil .shine { position: absolute; z-index: 5; top: -10%; bottom: -10%; left: 0; width: 22%; pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.32), transparent); animation: slab-shine 5.5s ease-in-out infinite; }
-.mslab.g10 .sfoil::before { opacity: .45; }
+/* The card in the well. Since 30 Nov the shine is the copy's own finish (Normal, Holo, Confetti: css/finish.css) and its corners
+   show its condition (css/condition.css), so the well adds no wash, sweep or clipping of its own. The case glare is js/holo.js. */
+.sfoil { position: relative; line-height: 0; }
 @keyframes slab-holo { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
 @keyframes slab-shine { 0% { transform: translateX(-160%) skewX(-18deg); } 55%, 100% { transform: translateX(560%) skewX(-18deg); } }
 .mslab.rolling .num { animation: slab-roll .16s ease-in-out infinite alternate; }
@@ -167,24 +170,12 @@
 .cond .meter.b2 i, .cond .meter.b3 i { background: var(--ui-them); }
 .cond-note { margin: 0; color: var(--ui-muted); font-size: 12.5px; line-height: 1.4; }
 /* The close-up: the picture shifts off-centre and scratches show, as much as the clue says */
-.cond-look { --look-w: 96px; position: relative; flex: none; width: var(--look-w); border-radius: calc(var(--look-w) / 27.5 * 1.5); overflow: hidden; line-height: 0; }
-.cond-look .mc .art { transition: transform .2s; }
-.cond-look.c1 .mc .art { transform: translateX(3%); }
-.cond-look.c2 .mc .art { transform: translateX(6%); }
-.cond-look.c3 .mc .art { transform: translate(9%, 2%); }
-.cond-look .scr { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
-  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) 30.6%, transparent 31.4%), linear-gradient(100deg, transparent 58%, rgba(255,255,255,.45) 58.5%, transparent 59.2%),
-    linear-gradient(130deg, transparent 72%, rgba(255,255,255,.4) 72.5%, transparent 73.2%); }
-.cond-look.s1 .scr { opacity: .45; }
-.cond-look.s2 .scr { opacity: .8; }
-.cond-look.s3 .scr { opacity: 1; filter: drop-shadow(0 0 1px #fff); }
-.cond-look.k1 { border-top-right-radius: calc(var(--look-w) / 27.5 * 2.6); }
-.cond-look.k2 { border-top-right-radius: calc(var(--look-w) / 27.5 * 2.6); border-bottom-left-radius: calc(var(--look-w) / 27.5 * 2.6); }
-.cond-look.k3 { border-top-right-radius: calc(var(--look-w) / 27.5 * 4); border-bottom-left-radius: calc(var(--look-w) / 27.5 * 2.6); }
+.cond-look { --look-w: 96px; position: relative; flex: none; width: var(--look-w); line-height: 0; }   /* the card draws its own corners (condition) */
+/* The close-up shows the copy's real condition on the card itself (css/condition.css, SLABS-UPDATE 30 Nov). */
 @media (min-width: 1100px) { .cond-look { --look-w: 112px; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .sfoil::before, .sfoil .shine, .mslab.drop, .mslab.rolling .num, .mslab-label .slab-rainbow, .slab-hero.g10::before, .detail-stage.g10::before, .reveal-stage.ten .burst { animation: none; }
+  .mslab.drop, .mslab.rolling .num, .mslab-label .slab-rainbow, .slab-hero.g10::before, .detail-stage.g10::before, .reveal-stage.ten .burst { animation: none; }
 }
 
 /* ===== Desktop (1100px and wider) ===== */

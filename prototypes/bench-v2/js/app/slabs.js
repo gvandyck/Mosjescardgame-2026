@@ -103,12 +103,16 @@
     const d = card(s.cardId), g = s.grade;
     const num = g == null ? '?' : g;
     const fin = s.finish || (s.holo ? 'holo' : 'normal');
-    const cardHtml = R.renderCard(d, { art: global.UI.art(d), width: 'calc(var(--sw) - 2 * var(--slab-pad))', finish: fin, anim: !!opts.holo && fin !== 'normal' });
-    const html = '<div class="mslab ' + (g == null ? 'rolling' : tier(g)) + (opts.cls ? ' ' + opts.cls : '') + '" style="--sw:' + (opts.width || '240px') + '">' +
-      '<div class="mslab-label"><div class="sl-text"><b>MOSJES GRADING</b><span class="sl-name">' + esc(title(d)) + (fin === 'confetti' ? ' · ✦ Confetti' : fin === 'holo' ? ' · ✦ Holo' : '') + '</span>' +
+    const cardHtml = R.renderCard(d, { art: global.UI.art(d), width: 'calc(var(--sw) - 2 * var(--slab-pad))', finish: fin, anim: !!opts.holo && fin !== 'normal',
+      condition: s.scores || null });   // the card shows its own condition (SLABS-UPDATE 30 Nov)
+    // The Obby grail (SLABS-UPDATE 30 Nov): only a Confetti copy that grades 10. Red label, the Obby mark, OBBY GRAIL, rainbow edge.
+    const grail = fin === 'confetti' && g === 10;
+    const html = '<div class="mslab ' + (g == null ? 'rolling' : tier(g)) + (grail ? ' cf10' : '') + (opts.cls ? ' ' + opts.cls : '') + '" style="--sw:' + (opts.width || '240px') + '">' +
+      '<div class="mslab-label">' + (grail ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') +
+      '<div class="sl-text"><b>' + (grail ? 'OBBY GRAIL' : 'MOSJES GRADING') + '</b><span class="sl-name">' + esc(title(d)) + (fin === 'confetti' ? ' · ✦ Confetti' : fin === 'holo' ? ' · ✦ Holo' : '') + '</span>' +
       '<small>' + esc(s.cert ? certText(s.cert) : 'Sealing…') + '</small></div>' +
-      '<div class="sl-grade"><span class="num' + (g === 10 ? ' slab-rainbow' : '') + '">' + num + '</span><small>' + (g == null ? '&nbsp;' : LABEL[g]) + '</small></div></div>' +
-      '<div class="mslab-well"><div class="sfoil">' + (H ? H.layers(cardHtml, d.id, { glare: false }) : cardHtml) + '<i class="shine" aria-hidden="true"></i></div></div>' +
+      '<div class="sl-grade"><span class="num' + (g === 10 && !grail ? ' slab-rainbow' : '') + '">' + num + '</span><small>' + (g == null ? '&nbsp;' : LABEL[g]) + '</small></div></div>' +
+      '<div class="mslab-well"><div class="sfoil">' + (H ? H.layers(cardHtml, d.id, { glare: false }) : cardHtml) + '</div></div>' +
       (H ? H.caseGlare() : '') + '</div>';
     return H ? H.wrap(html, { cls: 'slab-hl' }) : html;
   }
@@ -124,12 +128,11 @@
     const list = Copies.list(p, cardId);
     if (!list.length) return '';
     const i = Math.min(copy | 0, list.length - 1), c = condition(list[i].scores), d = card(cardId);
-    const by = (k) => c.parts.find((x) => x.key === k).band;
     const tabs = list.length > 1 ? '<div class="cond-copies" role="group" aria-label="Your copies">' + list.map((s, n) =>
       '<button class="chip' + (n === i ? ' on' : '') + '" data-copy="' + n + '" aria-pressed="' + (n === i) + '">Copy ' + (n + 1) + (FIN_MARK[s.finish] || '') + '</button>').join('') + '</div>' : '';
     return '<section class="cond" data-cond="' + esc(cardId) + '"><div class="cond-head"><h3>Condition</h3><small>your own guess, before grading</small></div>' + tabs +
-      '<div class="cond-body"><div class="cond-look c' + by('centering') + ' s' + by('surface') + ' k' + by('corners') + '" aria-hidden="true">' +
-      R.renderCard(d, { art: global.UI.art(d), width: 'var(--look-w, 104px)', finish: list[i].finish }) + '<i class="scr"></i></div>' +
+      '<div class="cond-body"><div class="cond-look" aria-hidden="true">' +
+      R.renderCard(d, { art: global.UI.art(d), width: 'var(--look-w, 104px)', finish: list[i].finish, condition: list[i].scores }) + '</div>' +
       '<div class="cond-info"><p class="cond-range">Looks like a <b>' + c.lo + '–' + c.hi + '</b></p>' +
       '<ul class="cond-parts">' + c.parts.map((x) => '<li><span class="cp-name">' + x.name + '</span><span class="meter b' + x.band + '" aria-hidden="true"><i style="width:' + x.fill + '%"></i></span>' +
         '<span class="cp-pct">' + x.pct + '</span><small>' + x.clue + '</small></li>').join('') + '</ul></div></div>' +
