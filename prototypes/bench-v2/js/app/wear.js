@@ -36,6 +36,7 @@
   W.apply = function (p, rng, myDeck) {
     rng = rng || W.rng;
     const Copies = global.MosjesCopies, used = {}, out = [];
+    Copies.upgradeAll(p);   // an old save: flaws first (condition v2), so a hit is exactly 1 grade
     Object.keys(played).forEach((uid) => {
       const id = played[uid], list = Copies.list(p, id);
       // the most worn copy not yet used this match (several copies of one card in a deck = several copies)

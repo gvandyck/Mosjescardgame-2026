@@ -21,9 +21,8 @@
       '<div class="cz-body"><div class="cz-card">' +
       R.renderCard(d, { art: global.UI.art(d), width: 'var(--cz-w)', finish: list[i].finish, condition: list[i].scores }) + '</div>' +
       '<div class="cz-info"><p class="cond-range">Copy ' + (i + 1) + ' looks like a <b>' + c.lo + '–' + c.hi + '</b></p>' +
-      '<ul class="cond-parts">' + c.parts.map((x) => '<li><span class="cp-name">' + x.name + '</span><span class="meter b' + x.band + '" aria-hidden="true"><i style="width:' + x.fill + '%"></i></span>' +
-        '<span class="cp-pct">' + x.pct + '</span><small>' + x.clue + '</small></li>').join('') + '</ul>' +
-      '<p class="cond-note">Look at the black frame around the picture (even on all sides?), the four corners, scratches in the light, and specks in the print.' +
+      '<ul class="cond-parts">' + c.parts.map((x) => '<li><span class="cp-name">' + x.name + '</span><span class="meter b' + x.band + '" role="img" aria-label="' + x.name + ': roughly ' + x.fill + ' out of 100"><i style="width:' + x.fill + '%"></i></span></li>').join('') + '</ul>' +
+      '<p class="cond-note">A perfect card is a 10. Every flaw costs 1 point: the picture a bit off-centre, a dinged corner, a crease, a paint scrape. Count them.' +
       (list.length > 1 ? ' Switch copies to compare.' : '') + '</p></div></div></div>';
   }
   function draw(focusSel) {

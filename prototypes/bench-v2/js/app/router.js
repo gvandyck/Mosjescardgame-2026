@@ -58,6 +58,7 @@
     const prev = currentName && routes[currentName];
     if (prev && prev.leave && currentName !== name) prev.leave();
     currentName = name;
+    upgradeSave();
     const r = routes[name], screen = document.getElementById('screen'), app = document.getElementById('app');
     screen.hidden = !!r.game;
     app.hidden = !r.game;
@@ -67,6 +68,12 @@
     screen.onclick = null; screen.onsubmit = null;
     r.render(screen);
     global.scrollTo(0, 0);
+  }
+
+  /* Card condition v2 (2 Dec): an old save's copies and slabs get their flaws once, keeping their grade (js/app/copies.js). */
+  function upgradeSave() {
+    const C = global.MosjesCopies, me = Save.current() && C && Save.me();
+    if (me && C.needsUpgrade(me)) Save.changeMe((p) => { C.upgradeAll(p); });
   }
 
   global.addEventListener('hashchange', () => show(location.hash.slice(1)));

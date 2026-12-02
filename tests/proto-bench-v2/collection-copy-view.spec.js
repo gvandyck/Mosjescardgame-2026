@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const ID = 'ronald-kip';
-const report = (c, co, s, p) => ({ centering: c, corners: co, surface: s, print: p });
+const report = (c, co, s, p) => ({ centering: c, corners: co, surface: s, print: p, v: 2 });   // condition v2: every flaw costs 1 point
 
 test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
 

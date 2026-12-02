@@ -60,6 +60,14 @@
       '<p class="rip-status" role="status" aria-live="polite"></p></div>';
   }
 
+  /* Slab it: straight to "Slab a card" with the copy you just pulled already picked (Gandalf, 2 Dec). */
+  function slabThis(b) {
+    const S = global.MosjesSlabs, id = b && b.dataset.slabCard;
+    if (!S || !S.gradeCopy || !id) return Shell.go('slabs');
+    const list = global.MosjesCopies.list(Save.me(), id), i = list.findIndex((c) => c.uid === b.dataset.slabUid);
+    S.gradeCopy(id, i >= 0 ? i : list.length - 1);   // the newest copy if the id is gone
+  }
+
   /* The buttons under the row: Reveal all + Open another while cards are face down; the haul buttons once all are up. */
   function actions(me) {
     const left = me.packs[st.res.packId] || 0, more = Store.unopened(me);
@@ -70,7 +78,7 @@
     if (st.step !== 'summary') return '<div class="haul-act"><button class="btn primary" data-do="all">Reveal all</button>' + again.replace('btn primary', 'btn') + '</div>';
     const holos = st.res.cards.filter(foil);
     const slab = holos.length ? '<section class="glass slabcta"><p><b>' + (holos[0].finish === 'confetti' ? 'Confetti ' : 'Holo ') + esc(Store.card(holos[0].id).name) + ' pulled!</b> Every copy has a hidden grade. Slab it to find out.</p>' +
-      '<button class="btn slab" data-do="slabs">Slab it</button></section>' : '';
+      '<button class="btn slab" data-do="slabs" data-slab-card="' + esc(holos[0].id) + '" data-slab-uid="' + esc(holos[0].uid || '') + '">Slab it</button></section>' : '';
     return slab + '<div class="haul-act"><button class="btn" data-do="collection">To collection</button>' + again + '</div>';
   }
   function sub() {
@@ -149,7 +157,7 @@
       if (act === 'shop') return Shell.go('store');
       if (act === 'home') return Shell.go('dashboard');
       if (act === 'collection') return Shell.go('collection');
-      if (act === 'slabs') return Shell.go('slabs');
+      if (act === 'slabs') return slabThis(b);
       if (act === 'rip') { if (ctl) ctl.auto(); return; }
       if (act === 'all') { Reveal.all(el, (i) => flipped(el, i)); return; }
       if (act === 'again') { st = { step: 'sealed', packId: st.res.packId, res: null, flipped: {} }; draw(el); }

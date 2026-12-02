@@ -102,17 +102,19 @@
       '<div class="tag">' + esc(tag) + '</div>' + edges(card, left, opts);
   }
 
-  /* Condition: a copy's four scores show on the card (look v2, Gandalf 2 Dec). L = (10 - score) / 9: 0 at a 10, 1 at a 1, every grade a real step.
-     Centering: the whole print (.print) shifts left, right, up or down (fixed per copy). Corners: chipped, whitened, and a bent corner (.fold) from a 4.
-     Surface: a hairline scratch, a dull scuff, then folded creases (.crease) from a 4. Print: paint scraped off (.scrape), from the edges in.
+  /* Condition v3 (Gandalf, 2 Dec: "less dramatic"): a perfect 10 is clean; every flaw costs 1 point and shows as ONE clear mark.
+     n = 10 - part score = that part's flaws. Centering: the print sits n steps off-centre (direction fixed per copy).
+     Corners: n dinged corners (white chip), past 4 a bent corner (.fold). Surface: n creases. Print: paint scraped off, more with n.
      A perfect 10 gets the Gem Mint shine (.gem). Styles: css/condition.css. */
   var DIRS = [[1, -0.2], [-1, 0.25], [-0.25, 1], [0.2, -1]];   // right, left, down, up
-  function L(score) { return Math.max(0, Math.min(9, 10 - (score | 0))) / 9; }
+  function flaws(score) { return Math.max(0, Math.min(9, 10 - (score | 0))); }
   function r3(n) { return Math.round(n * 1000) / 1000; }
+  var CORNER_ORDER = [0, 2, 1, 3];   // which corner dings first: top-left, bottom-right, top-right, bottom-left
   function conditionVars(sc) {
-    var d = DIRS[((sc.centering | 0) * 7 + (sc.corners | 0) * 3 + (sc.surface | 0) * 5 + (sc.print | 0) * 11) % 4], lc = L(sc.centering), lw = L(sc.corners);
-    return '--cx:' + r3(d[0] * lc * 6) + '%;--cy:' + r3(d[1] * lc * 4.5) + '%;--wear:' + r3(Math.min(1, lw * 1.15)) + ';--chip:' + r3(lw * 1.3) + 'em;' +
-      '--fold:' + (sc.corners <= 4 ? r3((5 - sc.corners) * 0.9) : 0) + 'em;--scr:' + r3(L(sc.surface)) + ';--band:' + r3(L(sc.print)) + ';';
+    var d = DIRS[((sc.centering | 0) * 7 + (sc.corners | 0) * 3 + (sc.surface | 0) * 5 + (sc.print | 0) * 11) % 4];
+    var nc = Math.min(6, flaws(sc.centering)), nw = flaws(sc.corners), out = '--cx:' + r3(d[0] * nc * 1.5) + '%;--cy:' + r3(d[1] * nc * 1.2) + '%;';
+    CORNER_ORDER.forEach(function (c, i) { out += '--k' + c + ':' + (nw > i ? (nw > 4 + i ? 0.9 : 0.55) : 0) + 'em;--o' + c + ':' + (nw > i ? 1 : 0) + ';'; });
+    return out + '--fold:' + (nw > 4 ? r3((nw - 4) * 0.45) : 0) + 'em;';
   }
   function svgBg(body) {
     return "background-image:url('data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140" preserveAspectRatio="none">' + body + '</svg>') + "')";
@@ -132,16 +134,18 @@
     return '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".06 .2" numOctaves="3" seed="' + seed + '"/>' +
       '<feColorMatrix values="0 0 0 0 .84  0 0 0 0 .81  0 0 0 0 .76  ' + k + ' 0 0 0 ' + off + '"/></filter><rect width="100" height="140" filter="url(#n)"/>';
   }
+  /* Up to 9 creases, short ones first; each one is one surface flaw. */
+  var CREASES = [[72, 0, 100, 30], [0, 108, 26, 140], [0, 18, 34, 0], [80, 140, 100, 104], [40, 0, 100, 70], [0, 90, 60, 140], [20, 0, 70, 140], [0, 60, 100, 20], [10, 140, 90, 0]];
   function conditionLayers(sc) {
     var i = function (cls, style) { return '<i class="' + cls + '" aria-hidden="true"' + (style ? ' style="' + style + '"' : '') + '></i>'; };
-    var out = i('band') + i('scr') + i('wear') + i('hair') + i('scuff') + i('fold'), s = sc.surface | 0, p = sc.print | 0;
-    if (s <= 4) out += i('crease', svgBg(s === 4 ? crease(70, 0, 100, 34, 0.7) : s === 3 ? crease(48, 0, 100, 58, 0.85)
-      : crease(-5, 98, 105, 40, 0.9) + (s <= 1 ? crease(30, 0, 62, 140, 0.7) : '')));
-    if (p <= 8) out += i('scrape', svgBg(scrape(7, (8 - p) / 7)));
-    if (p <= 3) out += i('scrape mid', svgBg(scrape(19, (3.5 - p) / 7)));
-    if (Math.min(sc.centering, sc.corners, s, p) >= 10) out += i('gem');
+    var out = i('wear') + i('fold'), ns = flaws(sc.surface), np = flaws(sc.print);
+    if (ns) out += i('crease', svgBg(CREASES.slice(0, ns).map(function (c) { return crease(c[0], c[1], c[2], c[3], 0.6); }).join('')));
+    if (np) out += i('scrape', svgBg(scrape(7, (np + 1) / 9)));
+    if (np >= 6) out += i('scrape mid', svgBg(scrape(19, (np - 6) / 8)));
+    if (!flaws(sc.centering) && !flaws(sc.corners) && !ns && !np) out += i('gem');
     return out;
   }
+
 
   /* renderCard(card, { art: url-or-null, width: '220px', draft: bool, finish: 'normal'|'holo'|'confetti', anim: bool,
                         condition: { centering, corners, surface, print } }) — condition only for a single copy (slabs, close-ups)
@@ -160,7 +164,7 @@
     if (opts.draft) cls += ' draft';
     var vars = (opts.width ? '--cw:' + esc(opts.width) + ';' : '') + (opts.condition ? conditionVars(opts.condition) : '');
     var style = vars ? ' style="' + vars + '"' : '';
-    if (opts.condition) { cls += ' mc-cond' + ((opts.condition.corners | 0) < 10 ? ' mc-chip' : ''); inner = '<div class="print">' + inner + '</div>' + conditionLayers(opts.condition); }
+    if (opts.condition) { cls += ' mc-cond' + (flaws(opts.condition.corners) ? ' mc-chip' : ''); inner = '<div class="print">' + inner + '</div>' + conditionLayers(opts.condition); }
     var label = card.kind === 'mosje' && card.epithet ? card.name + ', ' + card.epithet : card.name;
     return '<article class="' + cls + '"' + style + ' aria-label="' + esc(label) + '">' + inner + '</article>';
   }

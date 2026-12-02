@@ -16,25 +16,18 @@
   const ODDS = Copies.ODDS;   // grade odds live with the copies (js/app/copies.js)
   const LABEL = { 10: 'GEM MINT', 9: 'MINT', 8: 'NM-MT', 7: 'NEAR MINT', 6: 'EX-MT', 5: 'EXCELLENT', 4: 'VG-EX', 3: 'VERY GOOD', 2: 'GOOD', 1: 'POOR' };
   const PARTS = [['centering', 'Centering', 'is the picture in the middle'], ['corners', 'Corners', 'sharp, no dings'],
-    ['surface', 'Surface', 'no scratches'], ['print', 'Print', 'clean ink, no specks']];
+    ['surface', 'Surface', 'no creases'], ['print', 'Print', 'no paint scrapes']];
   const ROLL_MS = 1800;
 
   /* ---------- the numbers: a copy's secret report (four scores, the lowest is the grade), in js/app/copies.js ---------- */
   const rollGrade = Copies.rollGrade, rollScores = Copies.rollScores, gradeOf = Copies.gradeOf;
   const tier = (g) => (g >= 10 ? 'g10' : g >= 9 ? 'g9' : g >= 7 ? 'g7' : 'glow');
 
-  /* ---------- condition: your own guess before you send a copy off (Gandalf, 29 Nov) ----------
-     Each copy looks different. You see fuzzy clues per part (two scores share one clue, so you can't
-     read the grade off them) and a range of three grades that always holds the real grade. */
-  const BAND = (s) => (s >= 9 ? 0 : s >= 7 ? 1 : s >= 5 ? 2 : 3);
-  const BAND_PCT = ['90–100%', '70–89%', '50–69%', 'under 50%'];
-  const BAND_FILL = [95, 80, 60, 35];
-  const CLUES = {
-    centering: ['Picture looks centred', 'Picture sits a bit to one side', 'Picture is clearly off-centre', 'Picture is badly off-centre'],
-    corners: ['All four corners look sharp', 'A corner looks a bit soft', 'Two soft corners', 'A bent corner'],
-    surface: ['No scratches you can see', 'A light scratch or two', 'Clear scratches', 'Scuffed all over'],
-    print: ['Clean print', 'A tiny print speck', 'A few print specks', 'A print line across it']
-  };
+  /* ---------- condition: your own guess before you send a copy off (Gandalf, 29 Nov; 2 Dec: no clue texts, only rough meters) ----------
+     Every flaw costs 1 point (js/app/copies.js). Per part you see a meter that is only roughly right (a few % off, fixed per copy),
+     so you look at the card itself to count the flaws. Plus a range of three grades that always holds the real grade. */
+  const PART_NAMES = { centering: 'Centering', corners: 'Corners', surface: 'Surface', print: 'Print' };
+  const meterBand = (fill) => (fill >= 92 ? 0 : fill >= 78 ? 1 : fill >= 58 ? 2 : 3);
   /* A range of three grades that holds the real one; where it sits is fixed per copy. */
   function guessRange(s) {
     const g = gradeOf(s), off = (s.centering * 7 + s.corners * 3 + s.surface * 5 + s.print) % 3;
@@ -43,8 +36,12 @@
     return [lo, hi];
   }
   function condition(s) {
-    const [lo, hi] = guessRange(s);
-    return { lo, hi, parts: PARTS.map(([k, name]) => ({ key: k, name, band: BAND(s[k]), clue: CLUES[k][BAND(s[k])], pct: BAND_PCT[BAND(s[k])], fill: BAND_FILL[BAND(s[k])] })) };
+    const [lo, hi] = guessRange(s), seed = s.centering * 7 + s.corners * 13 + s.surface * 29 + s.print * 31;
+    return { lo, hi, parts: Copies.PARTS.map((k, i) => {
+      const jitter = ((seed * (i + 3)) % 13) - 6;   // -6..+6, the same every time for this copy
+      const fill = Math.max(10, Math.min(100, 100 - (10 - s[k]) * 11 + jitter - (s[k] >= 10 ? 3 : 0)));
+      return { key: k, name: PART_NAMES[k], band: meterBand(fill), fill };
+    }) };
   }
 
   /* ---------- save helpers ---------- */
@@ -135,7 +132,7 @@
     return '<div class="cond-deck"><p>Not in your deck.</p>' + btns.join('') + '</div>';
   }
   /* Condition block: copy tabs, a close-up of that copy (shifted picture, scratches; tap it for the big view, js/app/cond-zoom.js), the guessed range,
-     four meters with a clue each. withSend adds "Send this copy to grading" (Collection's card viewer). */
+     four rough meters (no texts: look at the card). withSend adds "Send this copy to grading" (Collection's card viewer). */
   function condMarkup(p, cardId, copy, withSend) {
     const list = Copies.list(p, cardId);
     if (!list.length) return '';
@@ -147,8 +144,7 @@
       R.renderCard(d, { art: global.UI.art(d), width: 'var(--look-w, 104px)', finish: list[i].finish, condition: list[i].scores }) +
       '<span class="cl-zoom" aria-hidden="true">⤢ Look closer</span></button>' +
       '<div class="cond-info"><p class="cond-range">Looks like a <b>' + c.lo + '–' + c.hi + '</b></p>' +
-      '<ul class="cond-parts">' + c.parts.map((x) => '<li><span class="cp-name">' + x.name + '</span><span class="meter b' + x.band + '" aria-hidden="true"><i style="width:' + x.fill + '%"></i></span>' +
-        '<span class="cp-pct">' + x.pct + '</span><small>' + x.clue + '</small></li>').join('') + '</ul></div></div>' +
+      '<ul class="cond-parts">' + c.parts.map((x) => '<li><span class="cp-name">' + x.name + '</span><span class="meter b' + x.band + '" role="img" aria-label="' + x.name + ': roughly ' + x.fill + ' out of 100"><i style="width:' + x.fill + '%"></i></span></li>').join('') + '</ul></div></div>' +
       '<p class="cond-note">The real grade is somewhere in that range. You only know it after grading.</p>' +
       deckBox(p, cardId, list, i, withSend) +
       (withSend ? '<button class="btn primary big" data-send="' + i + '">Send this copy to grading · ' + COST + ' coins</button>' : '') + '</section>';
@@ -269,13 +265,20 @@
       if (num) num.textContent = 1 + Math.floor(Math.random() * 10);
     }, 80);
   }
+  /* "2 flaws: off-centre, a crease." Every flaw costs 1 point (condition v2, 2 Dec). */
+  const FLAW_WORD = { centering: ['off-centre', 'off-centre'], corners: ['a dinged corner', 'dinged corners'], surface: ['a crease', 'creases'], print: ['a paint scrape', 'paint scrapes'] };
+  function flawText(sc) {
+    const bits = Copies.PARTS.map((k) => [k, 10 - (sc[k] | 0)]).filter((x) => x[1] > 0)
+      .map(([k, n]) => (k === 'centering' ? (n > 1 ? 'clearly ' : 'a bit ') + 'off-centre' : n === 1 ? FLAW_WORD[k][0] : n + ' ' + FLAW_WORD[k][1]));
+    const n = Copies.PARTS.reduce((a, k) => a + 10 - (sc[k] | 0), 0);
+    return n + ' flaw' + (n === 1 ? '' : 's') + ': ' + bits.join(', ') + '.';
+  }
   function resultView(el, p) {
     const s = flow.made, d = card(s.cardId), done = flow.step === 'result', g = s.grade;
     const left = p.collection[s.cardId] | 0;
     const head = g === 10 ? 'GEM MINT 10!' : g >= 9 ? 'Mint ' + g + '. So close.' : g >= 7 ? 'Solid ' + g + '.' : 'Rough one: ' + g + '.';
-    const lowPart = PARTS.find(([k]) => s.scores[k] === g);
     const sub = g === 10 ? 'A perfect copy. It shines at the front of your Slab Vault.'
-      : 'The ' + lowPart[1].toLowerCase() + ' set the grade. ' + (left > 0 ? 'You have ' + left + ' more loose cop' + (left === 1 ? 'y' : 'ies') + ' of ' + esc(d.name) + ' to try.' : 'Pull another ' + esc(d.name) + ' to chase a 10.');
+      : flawText(s.scores) + ' ' + (left > 0 ? 'You have ' + left + ' more loose cop' + (left === 1 ? 'y' : 'ies') + ' of ' + esc(d.name) + ' to try.' : 'Pull another ' + esc(d.name) + ' to chase a 10.');
     el.innerHTML = '<div class="shell-page slabs-page reveal-page">' + bar(p, done ? 'Graded' : 'Sealing', 'vault', 'Back to the Slab Vault') +
       '<div class="reveal-stage' + (done && g === 10 ? ' ten' : '') + '"><i class="burst" aria-hidden="true"></i>' +
       slab(done ? s : Object.assign({}, s, { grade: null }), { width: 'var(--reveal-w)', cls: done ? '' : 'drop', holo: true }) + '</div>' +
@@ -298,7 +301,7 @@
     if (!s) { Shell.showNow('slabs'); return; }
     const d = card(s.cardId), on = v.featured === s.id;
     const scores = s.scores || { centering: s.grade, corners: s.grade, surface: s.grade, print: s.grade };
-    const report = PARTS.map(([k, name, what]) => '<div class="part' + (scores[k] === s.grade ? ' low' : '') + '"><b>' + scores[k] + '</b><span>' + name + '</span><small>' + what + '</small></div>').join('');
+    const report = PARTS.map(([k, name, what]) => '<div class="part' + (scores[k] < 10 ? ' low' : '') + '"><b>' + scores[k] + '</b><span>' + name + '</span><small>' + (scores[k] < 10 ? (10 - scores[k]) + ' flaw' + (scores[k] === 9 ? '' : 's') + ' · ' : '') + what + '</small></div>').join('');
     el.innerHTML = '<div class="shell-page slabs-page detail-page">' + bar(p, 'Slab Vault', 'vault', 'Back to the Slab Vault') +
       '<div class="detail-cols"><div class="detail-stage ' + tier(s.grade) + '">' + slab(s, { width: 'var(--detail-w)', holo: true }) + '</div>' +
       '<div class="detail-side"><div class="detail-head"><p class="eyebrow">' + esc(certText(s.cert)) + '</p><h2>' + esc(d.name) + (d.epithet ? ' <span>' + esc(d.epithet) + '</span>' : '') + '</h2>' +
@@ -310,7 +313,7 @@
       '<button class="btn big" data-do="how" aria-expanded="false">How grading works</button></div>' +
       '<section class="glass how" hidden><h3>How grading works</h3><ul>' +
       '<li>Every card you own has a secret grade from the moment it is yours. You can’t see it until you slab it.</li>' +
-      '<li>Look at a card first: each copy shows clues (off-centre, scratches, soft corners) and a guess like “looks like a 7–9”.</li>' +
+      '<li>Look at a card first: each flaw you can see (off-centre, a dinged corner, a crease, a paint scrape) costs 1 point; the meters and a guess like “looks like a 7–9” help.</li>' +
       '<li>Sending a card to grading costs ' + COST + ' coins. The copy goes into a clear case, so it leaves your loose cards.</li>' +
       '<li>The card is checked on four things: centering, corners, surface and print. The lowest score is the grade.</li>' +
       '<li>Grades go up to 10 (Gem Mint). Only about 4 in 100 copies are a 10; most are a 7 or 8.</li>' +

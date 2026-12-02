@@ -3,7 +3,7 @@
    Save: p.copies = { cardId: [{ finish: 'normal'|'holo'|'confetti', scores: { centering, corners, surface, print } }] }.
    p.collection = { cardId: count } stays as the count of those copies (many screens read it); only change
    copies through add/take/sync here, so the two never drift.
-   The condition (four scores, the grade is the lowest) is rolled once, when the copy becomes yours.
+   The condition (four part scores; since 2 Dec every flaw costs 1 point, see spread) is rolled once, when the copy becomes yours.
    2 Dec: every copy has a fixed uid (the deck stores those, js/app/deck.js); old saves get them through ids(p). */
 (function (global) {
   'use strict';
@@ -19,13 +19,39 @@
     for (const [g, w] of ODDS) { if ((r -= w) < 0) return g; }
     return 8;
   }
-  /* Four scores; one of them (picked at random) is the grade, the others are up to 2 higher. */
-  function rollScores(rng) {
-    const g = rollGrade(rng), low = Math.floor(rng() * 4), s = {};
-    PARTS.forEach((k, i) => { s[k] = i === low ? g : Math.min(10, g + Math.floor(rng() * 3)); });
+  /* Condition v2 (Gandalf, 2 Dec): a perfect card is a 10; every flaw costs 1 point. A flaw is one step on one part:
+     a bit off-centre, a dinged corner, a crease, a paint scrape. Part score = 10 - its flaws; grade = 10 - all flaws (at least 1).
+     So a 9 has exactly one flaw. Flaws like to pile up on the same part (half the time the next one goes where the last went),
+     so a 7 is often one thing quite wrong, not three things at once. */
+  function spread(n, rng) {
+    const s = { centering: 10, corners: 10, surface: 10, print: 10 };
+    let last = null;
+    for (let i = 0; i < n; i++) {
+      const open = PARTS.filter((k) => s[k] > 1);
+      if (!open.length) break;
+      const k = last && s[last] > 1 && rng() < 0.5 ? last : open[Math.floor(rng() * open.length)];
+      s[k] -= 1; last = k;
+    }
     return s;
   }
-  const gradeOf = (s) => Math.min(s.centering, s.corners, s.surface, s.print);
+  function rollScores(rng) { const s = spread(10 - rollGrade(rng), rng); s.v = 2; return s; }
+  const gradeOf = (s) => Math.max(1, 10 - PARTS.reduce((a, k) => a + (10 - Math.max(1, Math.min(10, s[k] | 0))), 0));
+  /* Scores from before 2 Dec (grade = the lowest of four) become flaws that keep the same grade. Seeded by the old scores, so it's the same everywhere. */
+  function upgrade(s) {
+    if (!s || s.v === 2) return s;
+    const g = Math.min(s.centering, s.corners, s.surface, s.print);
+    let x = (s.centering * 7 + s.corners * 13 + s.surface * 29 + s.print * 31) % 997 + 1;
+    const rng = () => { x = (x * 48271) % 2147483647; return x / 2147483647; };
+    return Object.assign(spread(10 - g, rng), { v: 2 });
+  }
+  /* In a changeMe: upgrade every copy and slab of an old save. Returns true when something changed. */
+  function upgradeAll(p) {
+    let n = 0;
+    Object.values(p.copies || {}).forEach((l) => l.forEach((c) => { if (c.scores && c.scores.v !== 2) { c.scores = upgrade(c.scores); n++; } }));
+    (p.slabs || []).forEach((sl) => { if (sl.scores && sl.scores.v !== 2) { sl.scores = upgrade(sl.scores); n++; } });
+    return n > 0;
+  }
+  const needsUpgrade = (p) => Object.values(p.copies || {}).some((l) => l.some((c) => c.scores && c.scores.v !== 2)) || (p.slabs || []).some((sl) => sl.scores && sl.scores.v !== 2);
 
   const newUid = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   /* Give every copy a uid (old saves). In a changeMe. */
@@ -70,5 +96,5 @@
   /* The shiniest finish you own of a card (the Collection grid shows that one). */
   const best = (p, id) => list(p, id).reduce((b, c) => (FINISH_RANK[c.finish] > FINISH_RANK[b] ? c.finish : b), 'normal');
 
-  global.MosjesCopies = { FINISHES, FINISH_RANK, ODDS, PARTS, rollGrade, rollScores, gradeOf, add, take, sync, list, foil, best, ids };
+  global.MosjesCopies = { FINISHES, FINISH_RANK, ODDS, PARTS, rollGrade, rollScores, gradeOf, add, take, sync, list, foil, best, ids, spread, upgrade, upgradeAll, needsUpgrade };
 })(window);

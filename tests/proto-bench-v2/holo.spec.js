@@ -120,7 +120,7 @@ test('Phone: tap a card → it pops into the viewer; tap it again → back into 
 
 test.describe('slabs at 1920×1080', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, hasTouch: false, isMobile: false });
-  const report = (c, co, s, p) => ({ centering: c, corners: co, surface: s, print: p });
+  const report = (c, co, s, p) => ({ centering: c, corners: co, surface: s, print: p, v: 2 });   // condition v2: every flaw costs 1 point
 
   test('The whole slab tilts as one object (result, detail, Collection showcase); glare on the case, foil only on holo copies', async ({ page }) => {
     const errors = [];

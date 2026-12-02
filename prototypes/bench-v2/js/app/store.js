@@ -82,8 +82,8 @@
         if (p.packs[packId] <= 0) delete p.packs[packId];
         rolled.forEach(({ id, finish }) => {
           const had = p.collection[id] || 0;
-          global.MosjesCopies.add(p, id, finish);   // its condition is rolled with Math.random, apart from the pack roll
-          out.push({ id, rarity: P.rarity[id], finish, isNew: had === 0, count: had + 1 });
+          const copy = global.MosjesCopies.add(p, id, finish);   // its condition is rolled with Math.random, apart from the pack roll
+          out.push({ id, uid: copy.uid, rarity: P.rarity[id], finish, isNew: had === 0, count: had + 1 });
         });
       });
       return { packId, cards: out };

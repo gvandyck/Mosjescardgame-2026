@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 const URL = '/prototypes/bench-v2/index.html?local';  // ?local: always the device save, even once a Firebase config exists
 const SHOTS = process.env.SHOT_DIR;
 const GANDOE = 'gandoe-cloude-wizard';
-const report = (c, co, s, p) => ({ centering: c, corners: co, surface: s, print: p });
+const report = (c, co, s, p) => ({ centering: c, corners: co, surface: s, print: p, v: 2 });   // condition v2: every flaw costs 1 point
 /* The reports of a player's loose copies per card (30 Nov: a copy's condition lives on the copy, p.copies). */
 const reports = (p) => Object.fromEntries(Object.entries(p.copies || {}).map(([id, l]) => [id, l.map((c) => c.scores)]));
 
@@ -50,7 +50,7 @@ test.describe('Phone 412', () => {
       coins: 1000,
       collection: { [GANDOE]: 2, 'kannetje-melk': 3, 'jeffrey-strongman': 1 },
       // Both Gandoe copies already have their secret report; copy 2: corners 8 sets the grade.
-      hidden: { [GANDOE]: [report(5, 9, 9, 9), report(9, 8, 10, 9)] }
+      hidden: { [GANDOE]: [report(5, 10, 10, 10), report(9, 9, 10, 10)] }
     });
     await page.goto(URL + '#slabs');
     await expect.poll(() => route(page)).toBe('slabs');
@@ -58,7 +58,7 @@ test.describe('Phone 412', () => {
     await expect(page.locator('#screen .slab-bar .coins')).toContainText('1000');
     // Every loose copy now has its secret report (2 Gandoe, 3 Kannetje, 1 Jeffrey), the seeded one unchanged.
     let p = await me(page);
-    expect(reports(p)[GANDOE][1]).toEqual(report(9, 8, 10, 9));
+    expect(reports(p)[GANDOE][1]).toEqual(report(9, 9, 10, 10));
     expect(reports(p)[GANDOE]).toHaveLength(2);
     expect(reports(p)['kannetje-melk']).toHaveLength(3);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-empty.png' });
@@ -74,11 +74,14 @@ test.describe('Phone 412', () => {
     // Look before you send: each copy has its own clues and a range that holds the real grade.
     await expect(page.locator('#screen .cond-copies .chip')).toHaveCount(2);
     await expect(page.locator('#screen .cond-range b')).toHaveText(/^(3–5|4–6|5–7)$/); // copy 1 is a 5
-    await expect(page.locator('#screen .cond-parts li').first()).toContainText('Picture is clearly off-centre');
+    // No clue texts since 2 Dec: four rough meters only (look at the card). Copy 1's centering (5 flaws) is low.
+    await expect(page.locator('#screen .cond-parts li')).toHaveCount(4);
+    await expect(page.locator('#screen .cond-parts small, #screen .cond-parts .cp-pct')).toHaveCount(0);
+    await expect(page.locator('#screen .cond-parts li').first().locator('.meter')).toHaveClass(/b3/);
     await page.locator('#screen .cond-copies [data-copy="1"]').click();
     await expect(page.locator('#screen .cond-copies [data-copy="1"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#screen .cond-range b')).toHaveText(/^(6–8|7–9|8–10)$/); // copy 2 is an 8
-    await expect(page.locator('#screen .cond-parts li').nth(1)).toContainText('A corner looks a bit soft');
+    await expect(page.locator('#screen .cond-parts li').nth(1).locator('.meter')).toHaveClass(/b[01]/);
     await noSideScroll(page);
     await bigTargets(page);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-pick.png' });
@@ -89,14 +92,14 @@ test.describe('Phone 412', () => {
     expect(p.coins).toBe(600);
     expect(p.collection[GANDOE]).toBe(1);
     expect(p.slabs).toHaveLength(1);
-    expect(p.slabs[0]).toMatchObject({ cardId: GANDOE, grade: 8, scores: report(9, 8, 10, 9), cert: 1 });
-    expect(reports(p)[GANDOE]).toEqual([report(5, 9, 9, 9)]); // copy 1 stays loose
+    expect(p.slabs[0]).toMatchObject({ cardId: GANDOE, grade: 8, scores: report(9, 9, 10, 10), cert: 1 });
+    expect(reports(p)[GANDOE]).toEqual([report(5, 10, 10, 10)]); // copy 1 stays loose
     await expect(page.locator('#screen .reveal-text h2')).toHaveText('Grading…');
     await expect(page.locator('#screen .mslab.rolling')).toBeVisible();
     await expect(page.locator('#screen .reveal-text h2')).toHaveText('Solid 8.', { timeout: 5000 });
     await expect(page.locator('#screen .mslab .num')).toHaveText('8');
     await expect(page.locator('#screen .mslab .sl-grade small')).toHaveText('NM-MT');
-    await expect(page.locator('#screen .reveal-text p')).toContainText('The corners set the grade. You have 1 more loose copy of Gandoe');
+    await expect(page.locator('#screen .reveal-text p')).toContainText('2 flaws: a bit off-centre, a dinged corner. You have 1 more loose copy of Gandoe');
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-result.png' });
 
     await page.locator('#screen [data-do=view]').click();
@@ -106,8 +109,8 @@ test.describe('Phone 412', () => {
     await page.locator('#screen .slab-tile').click();
     await expect.poll(() => route(page)).toBe('slab');
     await expect(page.locator('#screen .part')).toHaveCount(4);
-    await expect(page.locator('#screen .part.low')).toHaveCount(1);
-    await expect(page.locator('#screen .part.low span')).toHaveText('Corners');
+    await expect(page.locator('#screen .part.low')).toHaveCount(2);
+    await expect(page.locator('#screen .part.low span')).toHaveText(['Centering', 'Corners']);   // the parts with a flaw
     await expect(page.locator('#screen [data-do=feature]')).toHaveText('Your showcase slab');
     await page.locator('#screen [data-do=how]').click();
     await expect(page.locator('#screen .how')).toBeVisible();
@@ -186,7 +189,7 @@ test.describe('Phone 412', () => {
     await page.locator('#viewer [data-copy="1"]').click();
     await expect(page.locator('#viewer .cond-range b')).toHaveText('8–10');
     // Copy 2 is a 10 all round: its close-up card carries its condition and shows no flaws (SLABS-UPDATE 30 Nov).
-    expect(await page.locator('#viewer .cond-look .mc.mc-cond').evaluate((e) => ['--cx', '--wear', '--scr', '--band'].map((k) => getComputedStyle(e).getPropertyValue(k).trim()))).toEqual(['0%', '0', '0', '0']);
+    expect(await page.locator('#viewer .cond-look .mc.mc-cond').evaluate((e) => ['--cx', '--k0', '--k1', '--fold'].map((k) => getComputedStyle(e).getPropertyValue(k).trim()))).toEqual(['0%', '0em', '0em', '0em']);
     if (SHOTS) await page.locator('#viewer').screenshot({ path: SHOTS + '/slabs-condition-box.png' });
     await page.locator('#viewer [data-send]').click();
     await page.evaluate(() => document.getElementById('viewer').remove()); // the test box, not part of the app
@@ -198,7 +201,7 @@ test.describe('Phone 412', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Odds: every pulled copy is a 7 or better (2 Dec), about 6 in 100 are a 10, most are 7 or 8; the grade is the lowest of the four scores', async ({ page }) => {
+  test('Odds: every pulled copy is a 7 or better (2 Dec), about 6 in 100 are a 10, most are 7 or 8; the grade is 10 minus the flaws', async ({ page }) => {
     await seeded(page, {});
     const r = await page.evaluate(() => {
       let seed = 12345;
@@ -208,7 +211,7 @@ test.describe('Phone 412', () => {
       for (let i = 0; i < n; i++) {
         const s = S.rollScores(rng), g = S.gradeOf(s);
         count[g] = (count[g] || 0) + 1;
-        if (!Object.values(s).includes(g)) minOk = false;
+        if (g !== 10 - ['centering', 'corners', 'surface', 'print'].reduce((a, k) => a + 10 - s[k], 0)) minOk = false;   // every flaw costs 1 point (2 Dec)
         if (g < 7) noLow = false;
         const [lo, hi] = S.guessRange(s);
         if (!(lo <= g && g <= hi && hi - lo === 2)) rangeOk = false;
@@ -260,32 +263,32 @@ test.describe('Desktop 1920x1080', () => {
     expect(side.x).toBeGreaterThan(stage.x + stage.width);
     const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
     expect(size).toEqual([1920, 1080]);
-    await expect(page.locator('#screen .part.low')).toHaveCount(4); // all four are 10
+    await expect(page.locator('#screen .part.low')).toHaveCount(0); // a 10: no flaws to mark
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-desktop-detail.png' });
     expect(errors).toEqual([]);
   });
 });
 
 // Design package 30 Nov (SLABS-UPDATE.md): the card shows its own condition; a Confetti 10 is the Obby grail.
-test('Condition on the card + the Obby grail: a 3 shows all four flaws, a 10 none; only a Confetti 10 gets the red OBBY GRAIL label', async ({ page }) => {
+test('Condition on the card + the Obby grail: flaws show one mark each, a 10 none; only a Confetti 10 gets the red OBBY GRAIL label', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   const errors = await seeded(page, { coins: 0, slabs: [
-    { id: 'g3', cardId: 'jeffrey-strongman', grade: 3, at: 1, cert: 1, finish: 'normal', scores: report(3, 3, 3, 3) },
+    { id: 'g3', cardId: 'jeffrey-strongman', grade: 3, at: 1, cert: 1, finish: 'normal', scores: report(9, 8, 8, 8) },   // 1 + 2 + 2 + 2 = 7 flaws = a 3
     { id: 'h10', cardId: GANDOE, grade: 10, at: 2, cert: 2, finish: 'holo', scores: report(10, 10, 10, 10) },
     { id: 'c10', cardId: 'binti-sharp-tongue', grade: 10, at: 3, cert: 3, finish: 'confetti', scores: report(10, 10, 10, 10) }
   ], slabVault: { featured: 'c10', cert: 3 } });
-  const vars = (sel) => page.locator(sel).first().evaluate((e) => { const c = getComputedStyle(e); return ['--cx', '--wear', '--scr', '--band'].map((k) => c.getPropertyValue(k).trim()); });
+  const vars = (sel) => page.locator(sel).first().evaluate((e) => { const c = getComputedStyle(e); return ['--cx', '--k0', '--k1', '--fold'].map((k) => c.getPropertyValue(k).trim()); });
   await page.evaluate(() => window.MosjesSlabs.open('g3'));
   await expect(page.locator('#screen .mslab .mc.mc-cond .print')).toHaveCount(1);
-  const v3 = await vars('#screen .mslab .mc.mc-cond');   // a 3 (look v2, 2 Dec): off-centre one way, corners/surface/print 7/9 of the way
+  const v3 = await vars('#screen .mslab .mc.mc-cond');   // look v3 (2 Dec): 1 flaw off-centre, 2 dinged corners, then a crease and a paint scrape
   expect(v3[0]).not.toBe('0%');
-  expect(v3.slice(1)).toEqual(['0.894', '0.778', '0.778']);
+  expect(v3.slice(1)).toEqual(['0.55em', '0em', '0em']);   // corner 0 dinged (corner 1 is the 3rd to go), no bent corner
   await expect(page.locator('#screen .mslab .mc.mc-cond .crease')).toHaveCount(1);
-  await expect(page.locator('#screen .mslab .mc.mc-cond .scrape')).toHaveCount(2);
+  await expect(page.locator('#screen .mslab .mc.mc-cond .scrape')).toHaveCount(1);
   await expect(page.locator('#screen .mslab .mc.mc-cond .gem')).toHaveCount(0);
   await expect(page.locator('#screen .mslab.cf10')).toHaveCount(0);
   await page.evaluate(() => window.MosjesSlabs.open('h10'));
-  expect(await vars('#screen .mslab .mc.mc-cond')).toEqual(['0%', '0', '0', '0']);      // a 10 shows none of it
+  expect(await vars('#screen .mslab .mc.mc-cond')).toEqual(['0%', '0em', '0em', '0em']);      // a 10 shows none of it
   await expect(page.locator('#screen .mslab .mc.mc-cond .crease, #screen .mslab .mc.mc-cond .scrape')).toHaveCount(0);
   await expect(page.locator('#screen .mslab .mc.mc-cond .gem')).toHaveCount(1);           // only the Gem Mint shine
   await expect(page.locator('#screen .mslab.cf10')).toHaveCount(0);                     // a Holo 10 keeps the white label

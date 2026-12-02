@@ -156,7 +156,7 @@ test('Phone: a Confetti copy (design 30 Nov) glows rainbow face down, comes last
   const copies = Object.values((await me(page)).copies || {}).flat();
   const conf = copies.filter((c) => c.finish === 'confetti');
   expect(conf).toHaveLength(1);
-  expect(Object.keys(conf[0].scores).sort()).toEqual(['centering', 'corners', 'print', 'surface']);   // condition rolled when it became yours
+  expect(Object.keys(conf[0].scores).sort()).toEqual(['centering', 'corners', 'print', 'surface', 'v']);   // condition rolled when it became yours
   expect(errors).toEqual([]);
 });
 
@@ -199,8 +199,16 @@ test('Phone: a holo copy glows holo face down, says so when flipped, gets the fo
   await page.evaluate(() => window.Shell.go('packs'));
   await ripButton(page);
   await page.locator('#screen [data-do=all]').click();
-  await page.locator('#screen .slabcta [data-do=slabs]').click();
-  await expect.poll(() => route(page)).toBe('slabs');
+  // Slab it goes straight to "Slab a card" with the copy you just pulled picked (Gandalf, 2 Dec).
+  const btn = page.locator('#screen .slabcta [data-do=slabs]');
+  const [id, uid] = [await btn.getAttribute('data-slab-card'), await btn.getAttribute('data-slab-uid')];
+  expect(uid).toBeTruthy();
+  await btn.click();
+  await expect.poll(() => route(page)).toBe('slabs-grade');
+  await expect(page.locator('#screen [data-pick="' + id + '"]')).toHaveAttribute('aria-pressed', 'true');
+  const at = await page.evaluate(([id, uid]) => window.MosjesCopies.list(window.MosjesSave.me(), id).findIndex((c) => c.uid === uid), [id, uid]);
+  if (await page.locator('#screen .cond-copies .chip').count()) await expect(page.locator('#screen .cond-copies [data-copy="' + at + '"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#screen [data-do=seal]')).toBeEnabled();
   expect(errors).toEqual([]);
 });
 

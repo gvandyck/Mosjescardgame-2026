@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
 const ID = 'gandoe-cloude-wizard';
-const report = (c, co, s, p) => ({ centering: c, corners: co, surface: s, print: p });
+const report = (c, co, s, p) => ({ centering: c, corners: co, surface: s, print: p, v: 2 });   // condition v2: every flaw costs 1 point
 
 async function seeded(page) {
   const errors = [];
@@ -49,10 +49,10 @@ async function lookCloser(page, minCardW, shot) {
   // Copy 1 is off-centre; copy 2 is perfect. Switching shows it, and the panel behind follows.
   await expect(page.locator('.cond-zoom [data-zcopy="0"]')).toHaveAttribute('aria-pressed', 'true');
   expect(parseFloat(await cx(page))).not.toBe(0);
-  await expect(page.locator('.cond-zoom .cond-parts li').first()).toContainText('off-centre');
+  await expect(page.locator('.cond-zoom .cond-parts li').first().locator('.meter')).not.toHaveClass(/b0/);
   await page.locator('.cond-zoom [data-zcopy="1"]').click();
   await expect(page.locator('.cond-zoom [data-zcopy="1"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.cond-zoom .cond-parts li').first()).toContainText('Picture looks centred');
+  await expect(page.locator('.cond-zoom .cond-parts li').first().locator('.meter')).toHaveClass(/b0/);
   expect(parseFloat(await cx(page)) || 0).toBe(0);
   await expect(page.locator('#screen .cond-copies [data-copy="1"]')).toHaveAttribute('aria-pressed', 'true');
   // Arrow keys switch too (wraps around).

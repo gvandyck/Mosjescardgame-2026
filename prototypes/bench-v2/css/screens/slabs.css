@@ -160,11 +160,9 @@
 .cond-range { margin: 0; font: 700 14px/1.2 var(--font-body); color: var(--ui-muted); }
 .cond-range b { font: 800 22px/1 var(--font-head); color: var(--ui-text); }
 .cond-parts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
-.cond-parts li { display: grid; grid-template-columns: 74px minmax(56px, 1fr) auto; align-items: center; column-gap: 8px; row-gap: 2px; }
+.cond-parts li { display: grid; grid-template-columns: 74px minmax(56px, 1fr); align-items: center; column-gap: 8px; }
 .cond-parts .cp-name { font: 700 12.5px/1 var(--font-body); }
-.cond-parts .cp-pct { font: 700 11.5px/1 var(--font-body); color: var(--ui-muted); white-space: nowrap; }
-.cond-parts small { grid-column: 1 / -1; color: var(--ui-faint); font-size: 12px; line-height: 1.3; }
-.cond .meter { display: block; height: 6px; border-radius: 6px; background: var(--ui-line); overflow: hidden; }
+.cond .meter { display: block; height: 8px; border-radius: 6px; background: var(--ui-line); overflow: hidden; }
 .cond .meter i { display: block; height: 100%; border-radius: 6px; background: var(--ui-accent); }
 .cond .meter.b1 i { background: var(--ui-coin); }
 .cond .meter.b2 i, .cond .meter.b3 i { background: var(--ui-them); }

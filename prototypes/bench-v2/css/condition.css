@@ -1,28 +1,23 @@
-/* A copy's condition on the card itself, look v2 (Gandalf, 2 Dec 2026; first version SLABS-UPDATE 30 Nov).
+/* A copy's condition on the card itself, look v3 (2 Dec: one mark per flaw); before: look v2 (Gandalf, 2 Dec 2026; first version SLABS-UPDATE 30 Nov).
    Scoped to cards drawn with renderCard(card, { condition }) (class mc-cond). js/mosjes-cards.js sets the variables and the layers:
-   --cx/--cy centering shift (any direction), --wear/--chip/--fold corners, --scr surface, --band print; 0 = a 10, 1 = a 1.
+   --cx/--cy centering shift (any direction), --k0..--k3 + --o0..--o3 dinged corners, --fold the bent corner; scores are flaws (10 = none).
    Crease and scrape layers carry their own SVG; .gem only on a perfect 10. */
-.mc-cond .print{position:absolute;inset:0;transform:translate(var(--cx,0),var(--cy,0));
-  filter:saturate(calc(1 - var(--band,0)*.25)) contrast(calc(1 - var(--scr,0)*.12))}
+.mc-cond .print{position:absolute;inset:0;transform:translate(var(--cx,0),var(--cy,0))}
 .mc-cond .wear, .mc-cond .scr, .mc-cond .band, .mc-cond .hair, .mc-cond .scuff, .mc-cond .fold, .mc-cond .crease, .mc-cond .scrape, .mc-cond .gem{display:block;position:absolute;pointer-events:none}
-.mc-cond .scr, .mc-cond .band{display:none}   /* v1 layers, kept for markup that still has them */
+.mc-cond .scr, .mc-cond .band, .mc-cond .hair, .mc-cond .scuff{display:none}   /* older layers, kept hidden for markup that still has them */
 
-/* Corners: chipped (cut) corners that grow, strong whitening, white edge fuzz; a bent top-right corner from a 4 */
-.mc.mc-cond.mc-chip{border-radius:1.5em;clip-path:polygon(var(--chip,0em) 0,calc(100% - var(--chip,0em)*1.4) 0,100% calc(var(--chip,0em)*1.4),100% calc(100% - var(--chip,0em)),calc(100% - var(--chip,0em)) 100%,calc(var(--chip,0em)*.8) 100%,0 calc(100% - var(--chip,0em)*.8),0 var(--chip,0em))}
-.mc-cond .wear{inset:0;z-index:7;border-radius:inherit;opacity:var(--wear,0);background:
-  radial-gradient(circle at 0 0,#fff,rgba(255,255,255,.7) 1em,transparent 2.6em),radial-gradient(circle at 100% 0,#fff,rgba(255,255,255,.6) .9em,transparent 2.3em),
-  radial-gradient(circle at 100% 100%,#fff,rgba(255,255,255,.7) 1em,transparent 2.8em),radial-gradient(circle at 0 100%,rgba(255,255,255,.95),rgba(255,255,255,.5) .8em,transparent 2em),
-  repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 .05em,transparent .05em .5em) top/100% .35em no-repeat,
-  repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 .05em,transparent .05em .7em) bottom/100% .3em no-repeat;
-  box-shadow:inset 0 0 0 calc(var(--wear,0)*.25em) rgba(255,255,255,.75)}
+/* Corners (v3, 2 Dec): each flaw dings one more corner (--k0 top-left, --k1 top-right, --k2 bottom-right, --k3 bottom-left; --oN 0/1 shows its white chip);
+   past 4 flaws the top-right corner bends (.fold) */
+.mc.mc-cond.mc-chip{clip-path:polygon(var(--k0,0em) 0,calc(100% - var(--k1,0em)) 0,100% var(--k1,0em),100% calc(100% - var(--k2,0em)),calc(100% - var(--k2,0em)) 100%,var(--k3,0em) 100%,0 calc(100% - var(--k3,0em)),0 var(--k0,0em))}
+.mc-cond .wear{inset:0;z-index:7;border-radius:inherit;background:
+  radial-gradient(circle at 0 0,rgba(255,255,255,var(--o0,0)),rgba(255,255,255,calc(var(--o0,0)*.6)) .9em,transparent 2em),
+  radial-gradient(circle at 100% 0,rgba(255,255,255,var(--o1,0)),rgba(255,255,255,calc(var(--o1,0)*.6)) .9em,transparent 2em),
+  radial-gradient(circle at 100% 100%,rgba(255,255,255,var(--o2,0)),rgba(255,255,255,calc(var(--o2,0)*.6)) .9em,transparent 2em),
+  radial-gradient(circle at 0 100%,rgba(255,255,255,var(--o3,0)),rgba(255,255,255,calc(var(--o3,0)*.6)) .9em,transparent 2em)}
 .mc-cond .fold{top:0;right:0;z-index:8;width:var(--fold,0em);height:var(--fold,0em);
   background:linear-gradient(225deg,#0d0b12 0 49%,#e9e4da 50%,#b9b2a6 100%);box-shadow:-.15em .15em .4em rgba(0,0,0,.6)}
 
-/* Surface: a hairline scratch first, then a dull scuff; creases (SVG) from a 4 */
-.mc-cond .hair{inset:0;z-index:6;mix-blend-mode:screen;opacity:clamp(0,calc(var(--scr,0)*4),.6);
-  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 30.15%,transparent 30.35%),linear-gradient(100deg,transparent 62%,rgba(255,255,255,calc(clamp(0,var(--scr,0)*9 - 2,1)*.4)) 62.1%,transparent 62.3%)}
-.mc-cond .scuff{inset:0;z-index:6;mix-blend-mode:screen;opacity:clamp(0,calc(var(--scr,0)*2.2 - .5),.8);
-  background:radial-gradient(ellipse 45% 25% at 60% 40%,rgba(255,255,255,.22),transparent 70%),radial-gradient(ellipse 30% 20% at 25% 75%,rgba(255,255,255,.2),transparent 70%)}
+/* Surface: one crease (SVG) per flaw */
 .mc-cond .crease{inset:0;z-index:8;background-size:100% 100%}
 
 /* Print: paint scraped off (the grey card shows through), from the edges in; at a 3 or lower some on the picture too */
