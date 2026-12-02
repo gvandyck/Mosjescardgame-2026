@@ -134,7 +134,7 @@ describe('New Mosjes', () => {
   it('Jeffrey, The Maple: Scroll Gokken 4+ = +30 next turn; Cless: Grinden attaches from the discard', () => {
     let s = withDice([5], () => attack(board({ active: mos('jeffrey-maple', ['D', 'D', 'D']) }, { active: mos('jeffrey-strongman') }), 0));
     s = E.apply(s, { type: 'endTurn' });
-    expect(E.attackInfo(s, 0)[1].calc.total).toBe(60 + 30);
+    expect(E.attackInfo(s, 0)[1].calc.total).toBe(80 + 30);   // Bossen 80 (balance 2 Dec)
     const g = attack(board({ active: mos('cless-grinder', ['D']), discard: ['energy-digital'] }, { active: mos('jeffrey-strongman') }), 0);
     expect(g.players[0].active.energy).toHaveLength(2);
   });
@@ -155,9 +155,9 @@ describe('New Energy and Places', () => {
   });
   it("#Woonkamer / Het Podium +10 by type; Ronnie's Kitchen +10 healing; Dooie Boel: no Snelle", () => {
     const w = board({ active: mos('coert-tech-savant', ['D', 'D']) }, { active: mos('binti-sharp-tongue') }, { place: { uid: 'w', id: 'woonkamer', owner: 0 } });
-    expect(E.attackInfo(w, 0)[0].calc.total).toBe(30 + 10 + 20);
+    expect(E.attackInfo(w, 0)[0].calc.total).toBe(50 + 10 + 20);   // Aloha 50 (balance 2 Dec)
     const pd = board({ active: mos('binti-sharp-tongue', ['C', 'C']) }, { active: mos('jeffrey-strongman') }, { place: { uid: 'h', id: 'het-podium', owner: 0 } });
-    expect(E.attackInfo(pd, 0)[0].calc.total).toBe(20 + 10 + 20);
+    expect(E.attackInfo(pd, 0)[0].calc.total).toBe(40 + 10 + 20);   // Binti Brandt 40 (balance 2 Dec)
     let k = board({ active: mos('binti-sharp-tongue', [], 50), hand: ['kannetje-melk'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'k', id: 'ronnies-kitchen', owner: 0 } });
     k = E.apply(k, { type: 'attach', uid: hand(k, 0, 'kannetje-melk'), target: k.players[0].active.uid });
     expect(k.players[0].active.damage).toBe(30);
