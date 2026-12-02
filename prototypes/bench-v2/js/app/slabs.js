@@ -15,6 +15,8 @@
   const Copies = global.MosjesCopies;
   const ODDS = Copies.ODDS;   // grade odds live with the copies (js/app/copies.js)
   const LABEL = { 10: 'GEM MINT', 9: 'MINT', 8: 'NM-MT', 7: 'NEAR MINT', 6: 'EX-MT', 5: 'EXCELLENT', 4: 'VG-EX', 3: 'VERY GOOD', 2: 'GOOD', 1: 'POOR' };
+  /* Half grades (Slab Market, 2 Dec): 8.5 is 'NM-MT+'. */
+  const labelOf = (g) => (LABEL[g] || (LABEL[Math.floor(g)] ? LABEL[Math.floor(g)] + '+' : ''));
   const PARTS = [['centering', 'Centering', 'is the picture in the middle'], ['corners', 'Corners', 'sharp, no dings'],
     ['surface', 'Surface', 'no creases'], ['print', 'Print', 'no paint scrapes']];
   const ROLL_MS = 1800;
@@ -30,8 +32,9 @@
   const meterBand = (fill) => (fill >= 92 ? 0 : fill >= 78 ? 1 : fill >= 58 ? 2 : 3);
   /* A range of three grades that holds the real one; where it sits is fixed per copy. */
   function guessRange(s) {
-    const g = gradeOf(s), off = (s.centering * 7 + s.corners * 3 + s.surface * 5 + s.print) % 3;
-    let lo = Math.max(3, g - off), hi = Math.min(10, lo + 2);
+    const g = gradeOf(s), base = Math.floor(g), seed = (s.centering * 7 + s.corners * 3 + s.surface * 5 + s.print) % 3;
+    const off = g === base ? seed : seed % 2;   // a half grade (8.5) must sit inside the whole range: 7–9 or 8–10, never 6–8
+    let lo = Math.max(3, base - off), hi = Math.min(10, lo + 2);
     if (hi - lo < 2) lo = Math.max(3, hi - 2);
     return [lo, hi];
   }
@@ -108,16 +111,16 @@
     const html = '<div class="mslab ' + (g == null ? 'rolling' : tier(g)) + (grail ? ' cf10' : '') + (opts.cls ? ' ' + opts.cls : '') + '" style="--sw:' + (opts.width || '240px') + '">' +
       '<div class="mslab-label">' + (grail ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') +
       '<div class="sl-text"><b>' + (grail ? 'OBBY GRAIL' : 'MOSJES GRADING') + '</b><span class="sl-name">' + esc(title(d)) + (fin === 'confetti' ? ' · ✦ Confetti' : fin === 'holo' ? ' · ✦ Holo' : '') + '</span>' +
-      '<small>' + esc(s.cert ? certText(s.cert) : 'Sealing…') + '</small></div>' +
-      '<div class="sl-grade"><span class="num' + (g === 10 && !grail ? ' slab-rainbow' : '') + '">' + num + '</span><small>' + (g == null ? '&nbsp;' : LABEL[g]) + '</small></div></div>' +
+      '<small>' + esc(typeof s.cert === 'string' ? s.cert : s.cert ? certText(s.cert) : 'Sealing…') + '</small></div>' +
+      '<div class="sl-grade"><span class="num' + (g === 10 && !grail ? ' slab-rainbow' : '') + '">' + num + '</span><small>' + (g == null ? '&nbsp;' : labelOf(g)) + '</small></div></div>' +
       '<div class="mslab-well"><div class="sfoil">' + (H ? H.layers(cardHtml, d.id, { glare: false }) : cardHtml) + '</div></div>' +
       (H ? H.caseGlare() : '') + '</div>';
     return H ? H.wrap(html, { cls: 'slab-hl' }) : html;
   }
   function slabTile(s, featured) {
     const d = card(s.cardId);
-    return '<button class="slab-tile" data-open="' + esc(s.id) + '" aria-label="' + esc(title(d) + ', grade ' + s.grade + ' ' + LABEL[s.grade]) + '">' +
-      slab(s, { width: 'var(--tile-w)' }) + (featured ? '<span class="pin">Showcase</span>' : '') + '</button>';
+    return '<button class="slab-tile" data-open="' + esc(s.id) + '" aria-label="' + esc(title(d) + ', grade ' + s.grade + ' ' + labelOf(s.grade)) + '">' +
+      slab(s, { width: 'var(--tile-w)' }) + (featured ? '<span class="pin">Showcase</span>' : '') + (s.listing ? '<span class="pin sale">For sale</span>' : '') + '</button>';
   }
 
   /* Deck-builder (2 Dec): which copies are in your deck, and buttons to put the picked copy in. */
@@ -147,7 +150,20 @@
       '<ul class="cond-parts">' + c.parts.map((x) => '<li><span class="cp-name">' + x.name + '</span><span class="meter b' + x.band + '" role="img" aria-label="' + x.name + ': roughly ' + x.fill + ' out of 100"><i style="width:' + x.fill + '%"></i></span></li>').join('') + '</ul></div></div>' +
       '<p class="cond-note">The real grade is somewhere in that range. You only know it after grading.</p>' +
       deckBox(p, cardId, list, i, withSend) +
+      (global.MarketService ? '<p class="grade-check" data-gc="' + esc([cardId, c.lo, c.hi, list[i].finish || 'normal'].join('|')) + '"></p>' : '') +
       (withSend ? '<button class="btn primary big" data-send="' + i + '">Send this copy to grading · ' + COST + ' coins</button>' : '') + '</section>';
+  }
+  /* Slab Market (2 Dec): "Grade check" next to the 400 coins: what slabs in the guessed range and finish sell for on average. */
+  function gradeCheck(root) {
+    root.querySelectorAll('[data-gc]').forEach((el) => {
+      const [id, lo, hi, fin] = el.dataset.gc.split('|');
+      global.MarketService.gradeCheck(id, +lo, +hi, fin).then((r) => {
+        if (r.error || !el.isConnected) return;
+        const U = global.MosjesMarketUI, F = { holo: ' Holo', confetti: ' Confetti' };
+        el.innerHTML = '<b>Grade check</b> A ' + lo + '–' + hi + (F[fin] || '') + ' slab sells for about ' + U.coins(r.average) + ' on the Market. Grading costs ' + U.coins(r.fee) + '.';
+        el.classList.toggle('good', r.average >= r.fee);
+      });
+    });
   }
   /* Collection's card viewer: MosjesSlabs.mountCondition(el, cardId, copy, onCopy) fills el and handles its own taps.
      onCopy(n, copyData) runs on every (re)draw, so the viewer's big card can show the picked copy (Gandalf, 2 Dec). */
@@ -156,6 +172,7 @@
     if (onCopy) el._onCopy = onCopy;
     const list = Copies.list(Save.me(), cardId), i = Math.min(copy | 0, Math.max(0, list.length - 1));
     el.innerHTML = condMarkup(Save.me(), cardId, i, true);
+    gradeCheck(el);
     if (el._onCopy && list[i]) el._onCopy(i, list[i]);
     if (el._condTap) el.removeEventListener('click', el._condTap);
     el._condTap = (ev) => {
@@ -191,7 +208,7 @@
     const hero = top
       ? '<section class="glass slab-hero ' + tier(top.grade) + '"><div class="sh-text"><p class="eyebrow">' + (top.id === v.featured ? 'Your showcase' : 'Newest in your vault') + '</p>' +
         '<h2>' + esc(card(top.cardId).name) + (card(top.cardId).epithet ? ' <span>' + esc(card(top.cardId).epithet) + '</span>' : '') + '</h2>' +
-        '<p class="sh-grade"><span class="num' + (top.grade === 10 ? ' slab-rainbow' : '') + '">' + top.grade + '</span>' + LABEL[top.grade] + '</p>' +
+        '<p class="sh-grade"><span class="num' + (top.grade === 10 ? ' slab-rainbow' : '') + '">' + top.grade + '</span>' + labelOf(top.grade) + '</p>' +
         '<div class="sh-actions"><button class="btn" data-open="' + esc(top.id) + '">View slab</button></div></div>' +
         '<button class="sh-slab" data-open="' + esc(top.id) + '" aria-label="View this slab">' + slab(top, { width: 'var(--hero-w)' }) + '</button></section>'
       : '<section class="glass slab-hero empty"><div class="sh-text"><p class="eyebrow">Slab Vault</p><h2>No slabs yet</h2>' +
@@ -242,6 +259,7 @@
       (sel ? condMarkup(p, flow.pick, flow.copy, false) : '') +
       '<p class="slab-hint" data-why>' + esc(why) + '</p>' +
       '<button class="btn primary big" data-do="seal"' + (can ? '' : ' disabled') + '>Seal &amp; grade · ' + COST + ' coins</button></aside></div></div>';
+    gradeCheck(el);
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do],[data-pick],[data-copy],[data-zoom]');
       if (!b) return;
@@ -276,7 +294,7 @@
   function resultView(el, p) {
     const s = flow.made, d = card(s.cardId), done = flow.step === 'result', g = s.grade;
     const left = p.collection[s.cardId] | 0;
-    const head = g === 10 ? 'GEM MINT 10!' : g >= 9 ? 'Mint ' + g + '. So close.' : g >= 7 ? 'Solid ' + g + '.' : 'Rough one: ' + g + '.';
+    const head = g === 10 ? 'GEM MINT 10!' : g === 9.5 ? '9.5! One flaw from perfect.' : g >= 9 ? 'Mint ' + g + '. So close.' : g >= 7 ? 'Solid ' + g + '.' : 'Rough one: ' + g + '.';
     const sub = g === 10 ? 'A perfect copy. It shines at the front of your Slab Vault.'
       : flawText(s.scores) + ' ' + (left > 0 ? 'You have ' + left + ' more loose cop' + (left === 1 ? 'y' : 'ies') + ' of ' + esc(d.name) + ' to try.' : 'Pull another ' + esc(d.name) + ' to chase a 10.');
     el.innerHTML = '<div class="shell-page slabs-page reveal-page">' + bar(p, done ? 'Graded' : 'Sealing', 'vault', 'Back to the Slab Vault') +
@@ -305,24 +323,27 @@
     el.innerHTML = '<div class="shell-page slabs-page detail-page">' + bar(p, 'Slab Vault', 'vault', 'Back to the Slab Vault') +
       '<div class="detail-cols"><div class="detail-stage ' + tier(s.grade) + '">' + slab(s, { width: 'var(--detail-w)', holo: true }) + '</div>' +
       '<div class="detail-side"><div class="detail-head"><p class="eyebrow">' + esc(certText(s.cert)) + '</p><h2>' + esc(d.name) + (d.epithet ? ' <span>' + esc(d.epithet) + '</span>' : '') + '</h2>' +
-      '<p class="sh-grade"><span class="num' + (s.grade === 10 ? ' slab-rainbow' : '') + '">' + s.grade + '</span>' + LABEL[s.grade] + '</p></div>' +
+      '<p class="sh-grade"><span class="num' + (s.grade === 10 ? ' slab-rainbow' : '') + '">' + s.grade + '</span>' + labelOf(s.grade) + '</p></div>' +
       '<section class="glass report"><div class="rp-head"><h3>Grade report</h3><small>set when it became yours, final</small></div>' +
       '<div class="parts">' + report + '</div>' +
-      '<p class="rp-note">The grade is the lowest of the four scores' + (s.grade < 10 ? ' (marked)' : '') + '. Slabbed ' + esc(dateText(s.at)) + '.</p></section>' +
-      '<div class="detail-actions"><button class="btn ' + (on ? '' : 'primary') + ' big" data-do="feature" aria-pressed="' + on + '">' + (on ? 'Your showcase slab' : 'Make it my showcase') + '</button>' +
+      '<p class="rp-note">The grade is the lowest of the four scores' + (s.grade < 10 ? ' (marked)' : '') + ', plus ½ if the other three are all higher. Slabbed ' + esc(dateText(s.at)) + '.</p></section>' +
+      (s.listing ? '<p class="slab-listed"><span class="pin sale">For sale</span> Listed for players: no showcase while it is listed.</p>' : '') +
+      '<div class="detail-actions"><button class="btn ' + (on ? '' : 'primary') + ' big" data-do="feature" aria-pressed="' + on + '"' + (s.listing ? ' disabled' : '') + '>' + (on ? 'Your showcase slab' : 'Make it my showcase') + '</button>' +
+      (global.MosjesMarketSell ? '<button class="btn big" data-do="sell">' + (s.listing ? 'Your listing' : 'Sell this slab') + '</button>' : '') +
       '<button class="btn big" data-do="how" aria-expanded="false">How grading works</button></div>' +
       '<section class="glass how" hidden><h3>How grading works</h3><ul>' +
       '<li>Every card you own has a secret grade from the moment it is yours. You can’t see it until you slab it.</li>' +
-      '<li>Look at a card first: each flaw you can see (off-centre, a dinged corner, a crease, a paint scrape) costs 1 point; the meters and a guess like “looks like a 7–9” help.</li>' +
+      '<li>Look at a card first: each flaw you can see (off-centre, a dinged corner, a crease, a paint scrape) takes 1 point off that part; the meters and a guess like “looks like a 7–9” help.</li>' +
       '<li>Sending a card to grading costs ' + COST + ' coins. The copy goes into a clear case, so it leaves your loose cards.</li>' +
-      '<li>The card is checked on four things: centering, corners, surface and print. The lowest score is the grade.</li>' +
-      '<li>Grades go up to 10 (Gem Mint). Only about 4 in 100 copies are a 10; most are a 7 or 8.</li>' +
+      '<li>The card is checked on four things: centering, corners, surface and print. The lowest score is the grade; if the other three are all higher, you get half a point more (9·10·10·10 is a 9.5).</li>' +
+      '<li>Grades go up to 10 (Gem Mint) in steps of ½. A 10 needs four perfect parts: only about 8 in 100 copies; most are a 7 to 8.5.</li>' +
       '<li>Grades are final. Want a better one? Slab another copy. There is no limit.</li></ul></section></div></div></div>';
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do]');
       if (!b) return;
       if (b.dataset.do === 'vault') Shell.go('slabs');
-      if (b.dataset.do === 'feature') { Save.changeMe((q) => { vault(q).featured = s.id; }); renderDetail(el); }
+      if (b.dataset.do === 'feature' && !s.listing) { Save.changeMe((q) => { vault(q).featured = s.id; }); renderDetail(el); }
+      if (b.dataset.do === 'sell') global.MosjesMarketSell.open(s.id);
       if (b.dataset.do === 'how') {
         const box = el.querySelector('.how'); box.hidden = !box.hidden;
         b.setAttribute('aria-expanded', String(!box.hidden));
@@ -345,5 +366,5 @@
   });
   Shell.route('slab', { render: renderDetail, needsPlayer: true });
 
-  global.MosjesSlabs = { COST, ODDS, LABEL, open, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf, featured: () => { const p = Save.me(); return p ? featuredSlab(p) : null; } };
+  global.MosjesSlabs = { COST, ODDS, LABEL, labelOf, tier, slab, open, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf, featured: () => { const p = Save.me(); return p ? featuredSlab(p) : null; } };
 })(window, window.Shell, window.MosjesSave, window.MosjesEngine, window.MosjesCards);

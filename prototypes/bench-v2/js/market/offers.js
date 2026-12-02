@@ -1,0 +1,51 @@
+/* Bench v2 Slab Market: Weekly Deals and Trade offers (prompt sections 6 and 7). Pure: rng and a price function in, an offer out.
+   priceOf(cardId, grade, finish) = the live price now (js/market/local-service.js passes its own, with Heat and Trending). */
+(function (global) {
+  'use strict';
+  const C = () => global.MosjesMarketConfig;
+  const P = () => global.MosjesMarketPrices;
+  const pickWeighted = (rows, w, rng) => {
+    const total = rows.reduce((a, r) => a + w(r), 0);
+    let x = rng() * total;
+    for (const r of rows) { if ((x -= w(r)) < 0) return r; }
+    return rows[rows.length - 1];
+  };
+  const uid = (rng, pre) => pre + Math.floor(rng() * 36 ** 8).toString(36).padStart(8, '0');
+  const scores = (g, rng) => global.MosjesCopies.scoresFor(g, rng);
+
+  /* One Weekly Deal: card by drop level (Common 60 / Rare 30 / Chase 10), grade + finish from config.deals.gradeFinish,
+     price = live price × random(0.7–1.3), fixed when the deal is made. */
+  function rollDeal(rng, priceOf, now) {
+    const D = C().deals;
+    const level = pickWeighted(D.level, (r) => r[1], rng)[0];
+    const pool = P().cards().filter((c) => P().levelOf(c.id) === level);
+    const cardId = pool[Math.floor(rng() * pool.length)].id;
+    const [finish, grade] = pickWeighted(D.gradeFinish, (r) => r[2], rng);
+    const f = D.priceFactor[0] + rng() * (D.priceFactor[1] - D.priceFactor[0]);
+    return { id: uid(rng, 'd'), cardId, grade, finish, scores: scores(grade, rng), price: Math.max(1, Math.round(priceOf(cardId, grade, finish) * f)),
+      factor: f, at: now, ends: now + D.days * C().DAY, soldTo: null, isNew: true };
+  }
+
+  /* One Trade offer for a slab you own: the Market gives a different card with a grade near yours (same finish;
+     never a Confetti 10 unless yours is one) plus coins, so what you get is 90%–115% of the live value you give. */
+  function makeTrade(slab, rng, priceOf, now) {
+    const T = C().trades, give = priceOf(slab.cardId, slab.grade, slab.finish || 'normal');
+    const target = give * (T.valueRange[0] + rng() * (T.valueRange[1] - T.valueRange[0]));
+    const fin = slab.finish || 'normal', grail = fin === 'confetti' && slab.grade >= 10;
+    let g = Math.max(1, Math.min(10, slab.grade + T.gradeSteps[Math.floor(rng() * T.gradeSteps.length)]));
+    if (fin === 'confetti' && g >= 10 && !grail) g = 9.5;
+    const others = P().cards().filter((c) => c.id !== slab.cardId);
+    for (; g >= 1; g -= 0.5) {
+      const fits = others.map((c) => ({ id: c.id, v: priceOf(c.id, g, fin) })).filter((x) => x.v <= target)
+        .sort((a, b) => b.v - a.v).slice(0, T.nearestCards);
+      if (!fits.length) continue;
+      const pick = fits[Math.floor(rng() * fits.length)];
+      return { id: uid(rng, 't'), ask: slab.id, askCard: slab.cardId, askGrade: slab.grade, askFinish: fin, giveValue: give,
+        get: { cardId: pick.id, grade: g, finish: fin, scores: scores(g, rng) }, getValue: pick.v,
+        coins: Math.max(0, Math.round(target - pick.v)), at: now, ends: now + T.days * C().DAY, isNew: true };
+    }
+    return null;
+  }
+
+  global.MosjesMarketOffers = { pickWeighted, rollDeal, makeTrade };
+})(window);

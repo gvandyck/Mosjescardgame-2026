@@ -1,0 +1,161 @@
+// Bench v2 Slab Market in the real browser (Gandalf's prompt, 2 Dec 2026): grade check, sell (quick + list), the lock, buy back,
+// a Weekly Deal, a Trade offer, the dev panel (time + Trending) and the lobby. Desktop 1920x1080 and phone.
+// Run: BENCH_PORT=5587 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs market
+// Screenshots: SHOT_DIR=<folder> (board, sell sheet, trade offers).
+import { test, expect } from '@playwright/test';
+
+const URL = '/prototypes/bench-v2/index.html?local&dev';
+const SHOTS = process.env.SHOT_DIR;
+const DESK = { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false };
+
+async function seeded(page) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(URL);
+  await page.evaluate(() => {
+    const S = window.MosjesSave, C = window.MosjesCopies;
+    S.reset(); window.MosjesMarketWorld.reset(); S.create('Gandalf');
+    S.changeMe((p) => {
+      p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 }; p.coins = 3000;
+      const mk = (id, cardId, grade, finish) => ({ id, cardId, grade, finish, holo: finish !== 'normal', scores: C.scoresFor(grade, Math.random), cert: 1, at: 1 });
+      p.slabs = [mk('a', 'kannetje-melk', 9, 'normal'), mk('b', 'gandoe-cloude-wizard', 8.5, 'normal')];
+      p.slabVault = { featured: 'a', open: null, cert: 2 };
+      C.add(p, 'gandoe-destroyer', 'normal');
+    });
+  });
+  return errors;
+}
+const me = (page) => page.evaluate(() => window.MosjesSave.me());
+const go = (page, r) => page.evaluate((x) => { location.hash = x; }, r);
+const yes = (page) => page.locator('.mk-confirm [data-c=yes]').click();
+
+test.describe('desktop 1920x1080', () => {
+  test.use(DESK);
+
+  test('quick sell from the vault pays 90%, the slab shows up on the board, buy it back at the live price', async ({ page }) => {
+    const errors = await seeded(page);
+    await page.evaluate(() => window.MosjesSlabs.open('a'));
+    await page.locator('#screen [data-do=sell]').click();
+    await expect(page.locator('#screen .mk-quick')).toContainText('Market buys at');
+    await expect(page.locator('#screen .mk-quick .mk-price b')).toHaveText('274');   // 90% of the grade-9 Common live price 305 (Heat 1)
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/market-sell-sheet-1920.png' });
+    await page.locator('#screen [data-do=quick]').click();
+    await yes(page);
+    await expect(page.locator('#screen .mk-done')).toContainText('you got');
+    let p = await me(page);
+    expect(p.coins).toBe(3274);
+    expect(p.slabs.map((s) => s.id)).toEqual(['b']);
+    expect(p.slabVault.featured).toBe(null);
+    await go(page, 'market');
+    await page.locator('#screen [data-f=forSale]').check();
+    await expect(page.locator('#screen .mk-tile')).toHaveCount(1);
+    await page.locator('#screen .mk-tile').click();
+    await page.locator('#screen [data-stock]').click();
+    await yes(page);
+    await expect(page.locator('#screen .mk-msg')).toContainText('Bought');
+    p = await me(page);
+    expect(p.slabs.length).toBe(2);
+    expect(p.coins).toBe(3274 - 287);   // Heat went ×0.94 on the sale: 304.9 × 0.94 = 287
+    expect(errors).toEqual([]);
+  });
+
+  test('list for players locks the slab: For sale tag, no showcase, no quick sell; cancel frees it', async ({ page }) => {
+    const errors = await seeded(page);
+    await page.evaluate(() => window.MosjesMarketSell.open('a'));
+    await page.locator('#screen [data-price]').fill('40');
+    await expect(page.locator('#screen [data-youget]')).toContainText('lowest price is 50');
+    await page.locator('#screen [data-price]').fill('400');
+    await expect(page.locator('#screen [data-youget]')).toContainText('You get');
+    await page.locator('#screen [data-days="7"]').click();
+    await page.locator('#screen [data-do=list]').click();
+    await yes(page);
+    await expect(page.locator('#screen .mk-listed')).toContainText('Listed for players');
+    await expect(page.locator('#screen [data-do=quick]')).toHaveCount(0);
+    expect((await me(page)).slabs.find((s) => s.id === 'a').listing).toBeTruthy();
+    await go(page, 'slabs');
+    await expect(page.locator('#screen .slab-tile .pin.sale')).toHaveCount(1);
+    await page.evaluate(() => window.MosjesSlabs.open('a'));
+    await expect(page.locator('#screen [data-do=feature]')).toBeDisabled();
+    await go(page, 'market');
+    await expect(page.locator('#screen .mk-mine li')).toHaveCount(1);
+    await page.locator('#screen [data-cancel]').click();
+    await yes(page);
+    expect((await me(page)).slabs.find((s) => s.id === 'a').listing).toBeUndefined();
+    await expect(page.locator('#screen .mk-mine')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('Weekly Deals: 3 with a dashed "new" outline, the live price next to it; buying one puts it in the vault', async ({ page }) => {
+    const errors = await seeded(page);
+    await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.coins = 99999; }));
+    await go(page, 'market');
+    await expect(page.locator('#screen .mk-deal')).toHaveCount(3);
+    await expect(page.locator('#screen .mk-deal.is-new')).toHaveCount(3);
+    await expect(page.locator('#screen .mk-deal').first()).toContainText('the live price');
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/market-board-1920.png' });
+    await page.locator('#screen [data-deal]').first().click();
+    await yes(page);
+    await expect(page.locator('#screen .mk-msg')).toContainText('Bought');
+    expect((await me(page)).slabs.length).toBe(3);
+    await expect(page.locator('#screen .mk-deal.is-new')).toHaveCount(0);   // seen now
+    await expect(page.locator('#screen .mk-sold')).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('Trade offers: give / get with days left; accept swaps the slab and pays the coins', async ({ page }) => {
+    const errors = await seeded(page);
+    await go(page, 'market-trades');
+    await expect(page.locator('#screen .mk-trade').first()).toContainText('You give');
+    const n = await page.locator('#screen .mk-trade').count();
+    expect(n).toBeGreaterThanOrEqual(1); expect(n).toBeLessThanOrEqual(2);
+    await expect(page.locator('#screen .mk-trade').first()).toContainText(' left');
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/market-trade-offers-1920.png' });
+    const before = await me(page);
+    const o = await page.evaluate(async () => (await window.MarketService.getTradeOffers()).offers[0]);
+    await page.locator('#screen [data-accept="' + o.id + '"]').click();
+    await yes(page);
+    await expect(page.locator('#screen .mk-msg')).toContainText('Traded');
+    const p = await me(page);
+    expect(p.coins).toBe(before.coins + o.coins);
+    expect(p.slabs.some((s) => s.id === o.ask)).toBe(false);
+    expect(p.slabs.length).toBe(2);
+    expect(errors).toEqual([]);
+  });
+
+  test('grade check on the Condition panel; dev panel jumps time and starts Trending; the lobby shows it', async ({ page }) => {
+    const errors = await seeded(page);
+    await page.evaluate(() => window.MosjesSlabs.gradeCopy('gandoe-destroyer', 0));
+    await expect(page.locator('#screen .grade-check')).toContainText(/sells for about .* Grading costs/);
+    await go(page, 'market');
+    await page.locator('#mk-dev [data-dev=open]').click();
+    const t0 = await page.evaluate(() => window.MarketService.now());
+    await page.locator('#mk-dev [data-dev=d1]').click();
+    expect(await page.evaluate(() => window.MarketService.now()) - t0).toBeGreaterThanOrEqual(24 * 3600e3);
+    await page.locator('#mk-dev [data-dev-friend]').selectOption('Gandoe');
+    await page.locator('#mk-dev [data-dev=trend]').click();
+    await expect(page.locator('#screen .mk-banner.trend')).toContainText('Gandoe is trending');
+    await go(page, 'dashboard');
+    await expect(page.locator('#screen .mk-banner.trend')).toContainText('Gandoe is trending');   // the lobby banner
+    await go(page, 'market');
+    await page.locator('#mk-dev [data-dev=mon]').click();   // the panel stays open across screens
+    expect(await page.evaluate(() => window.MosjesMarketTime.parts(window.MarketService.now()).wd)).toBe(0);
+    await go(page, 'dashboard');
+    await expect(page.locator('#screen .dnav a[href="#market"]')).toHaveCount(1);
+    await expect(page.locator('#screen .dmarket')).toContainText(/new Trade offer/);   // Monday: fresh offers (the board redrew, so the new deals count as seen)
+    expect(errors).toEqual([]);
+  });
+});
+
+test('phone: the board, the sell sheet and trade offers fit without side scroll', async ({ page }) => {
+  const errors = await seeded(page);
+  for (const r of ['market', 'market-trades', 'market-history']) {
+    await go(page, r);
+    await page.waitForTimeout(300);
+    const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    expect(sw, r).toBeLessThanOrEqual(cw);
+  }
+  await page.evaluate(() => window.MosjesMarketSell.open('b'));
+  await expect(page.locator('#screen [data-do=quick]')).toBeVisible();
+  expect(errors).toEqual([]);
+});

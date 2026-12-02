@@ -3,26 +3,45 @@
    Save: p.copies = { cardId: [{ finish: 'normal'|'holo'|'confetti', scores: { centering, corners, surface, print } }] }.
    p.collection = { cardId: count } stays as the count of those copies (many screens read it); only change
    copies through add/take/sync here, so the two never drift.
-   The condition (four part scores; since 2 Dec every flaw costs 1 point, see spread) is rolled once, when the copy becomes yours.
+   The condition (four part scores, one mark per flaw; grade = lowest part, +0.5 if the other three are higher, see gradeOf) is rolled once, when the copy becomes yours.
    2 Dec: every copy has a fixed uid (the deck stores those, js/app/deck.js); old saves get them through ids(p). */
 (function (global) {
   'use strict';
   const FINISHES = ['normal', 'holo', 'confetti'];
   const FINISH_RANK = { normal: 0, holo: 1, confetti: 2 };
-  /* Out of 100 copies: how many get each grade. 2 Dec (Gandalf): a pulled card is always a 7 or better, 10s stay rare (about 6 in 100).
-     Lower grades now only come from wear: played cards can get damaged (js/app/wear.js). */
-  const ODDS = [[10, 6], [9, 18], [8, 44], [7, 32]];
+  /* Pull odds (weights) live in the market config (js/market/config.js, Gandalf 2 Dec: one file to tune).
+     Half grades (Slab Market, 2 Dec): pulled copies are 7 or better, in steps of 0.5; lower grades only come from wear (js/app/wear.js). */
+  const CFG = global.MosjesMarketConfig || {};
+  const ODDS = CFG.gradeOdds || [[10, 6], [9.5, 5], [9, 9], [8.5, 12], [8, 18], [7.5, 12], [7, 16]];
+  const ODDS_TOTAL = ODDS.reduce((a, o) => a + o[1], 0);
   const PARTS = ['centering', 'corners', 'surface', 'print'];
 
   function rollGrade(rng) {
-    let r = rng() * 100;
+    let r = rng() * ODDS_TOTAL;
     for (const [g, w] of ODDS) { if ((r -= w) < 0) return g; }
-    return 8;
+    return ODDS[ODDS.length - 1][0];
   }
-  /* Condition v2 (Gandalf, 2 Dec): a perfect card is a 10; every flaw costs 1 point. A flaw is one step on one part:
-     a bit off-centre, a dinged corner, a crease, a paint scrape. Part score = 10 - its flaws; grade = 10 - all flaws (at least 1).
-     So a 9 has exactly one flaw. Flaws like to pile up on the same part (half the time the next one goes where the last went),
-     so a 7 is often one thing quite wrong, not three things at once. */
+  /* Condition v2 (2 Dec): every part score is 10 minus that part's flaws, and each flaw is one mark on the card
+     (a bit off-centre, a dinged corner, a crease, a paint scrape).
+     Half grades (Slab Market plan, 2 Dec): grade = the lowest part score, +0.5 if the other three are all higher.
+     A 10 needs four 10s; 9·10·10·10 = 9.5; 8·9·9·9 = 8.5; 8·8·9·9 = 8. */
+  function gradeOf(s) {
+    const v = PARTS.map((k) => Math.max(1, Math.min(10, s[k] | 0))), lo = Math.min.apply(null, v);
+    return lo < 10 && v.filter((x) => x === lo).length === 1 ? lo + 0.5 : lo;
+  }
+  /* Four part scores that make exactly grade g. The weak part is random; the others lean toward 10 (few marks). */
+  function scoresFor(g, rng) {
+    const s = { centering: 10, corners: 10, surface: 10, print: 10, v: 2 };
+    if (g >= 10) return s;
+    const lo = Math.floor(g), half = g !== lo, order = PARTS.slice();
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    const high = (min) => Math.min(10, min + Math.floor((1 - rng() * rng()) * (11 - min)));   // min..10, mostly 10
+    s[order[0]] = lo;
+    if (!half) s[order[1]] = lo;
+    order.slice(half ? 1 : 2).forEach((k) => { s[k] = high(half ? lo + 1 : lo); });
+    return s;
+  }
+  /* Before half grades (2 Dec): grade = 10 minus all flaws. Kept for the old-save upgrade below. */
   function spread(n, rng) {
     const s = { centering: 10, corners: 10, surface: 10, print: 10 };
     let last = null;
@@ -34,15 +53,12 @@
     }
     return s;
   }
-  function rollScores(rng) { const s = spread(10 - rollGrade(rng), rng); s.v = 2; return s; }
-  const gradeOf = (s) => Math.max(1, 10 - PARTS.reduce((a, k) => a + (10 - Math.max(1, Math.min(10, s[k] | 0))), 0));
-  /* Scores from before 2 Dec (grade = the lowest of four) become flaws that keep the same grade. Seeded by the old scores, so it's the same everywhere. */
+  function rollScores(rng) { return scoresFor(rollGrade(rng), rng); }
+  /* Scores from before condition v2 (grade = the lowest of four) keep their part scores: under the half-grade rule
+     the lowest part still sets the grade (sometimes +0.5). Slabs keep the grade printed on them. */
   function upgrade(s) {
     if (!s || s.v === 2) return s;
-    const g = Math.min(s.centering, s.corners, s.surface, s.print);
-    let x = (s.centering * 7 + s.corners * 13 + s.surface * 29 + s.print * 31) % 997 + 1;
-    const rng = () => { x = (x * 48271) % 2147483647; return x / 2147483647; };
-    return Object.assign(spread(10 - g, rng), { v: 2 });
+    return Object.assign({}, s, { v: 2 });
   }
   /* In a changeMe: upgrade every copy and slab of an old save. Returns true when something changed. */
   function upgradeAll(p) {
@@ -96,5 +112,5 @@
   /* The shiniest finish you own of a card (the Collection grid shows that one). */
   const best = (p, id) => list(p, id).reduce((b, c) => (FINISH_RANK[c.finish] > FINISH_RANK[b] ? c.finish : b), 'normal');
 
-  global.MosjesCopies = { FINISHES, FINISH_RANK, ODDS, PARTS, rollGrade, rollScores, gradeOf, add, take, sync, list, foil, best, ids, spread, upgrade, upgradeAll, needsUpgrade };
+  global.MosjesCopies = { FINISHES, FINISH_RANK, ODDS, PARTS, rollGrade, rollScores, scoresFor, gradeOf, add, take, sync, list, foil, best, ids, spread, upgrade, upgradeAll, needsUpgrade };
 })(window);

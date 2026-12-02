@@ -94,7 +94,7 @@ test('Wear hits the copies in your deck, never a spare copy (deck-builder, 2 Dec
   // A spare Alyssa, more worn than the two in the deck: the old rule (most worn copy) would pick it.
   await page.evaluate(() => window.MosjesSave.changeMe((p) => {
     window.MosjesCopies.add(p, 'alyssa-bulldozer', 'normal');
-    const l = p.copies['alyssa-bulldozer']; l[l.length - 1].scores = { centering: 7, corners: 10, surface: 10, print: 10, v: 2 };   // 3 flaws = a 7
+    const l = p.copies['alyssa-bulldozer']; l[l.length - 1].scores = { centering: 7, corners: 10, surface: 10, print: 10, v: 2 };   // 3 flaws on one part = a 7.5 (half grades)
   }));
   const spare = await page.evaluate(() => { const p = window.MosjesSave.me(); return p.copies['alyssa-bulldozer'].find((c) => !window.MosjesDeck.inDeck(p, c.uid)).uid; });
   await page.evaluate(() => { window.MosjesWear.rng = () => 0; });

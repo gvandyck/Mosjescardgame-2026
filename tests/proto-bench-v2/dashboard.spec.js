@@ -62,7 +62,7 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     // The nav sits along the bottom of the screen, always visible.
     const nav = await page.locator('#screen .dnav').boundingBox();
     expect(nav.y + nav.height).toBeCloseTo(915, 0);
-    await expect(page.locator('#screen .dnav-i')).toHaveCount(5);
+    await expect(page.locator('#screen .dnav-i')).toHaveCount(6);   // + Market (Slab Market, 2 Dec)
     await expect(page.locator('#screen .dnav-i.here')).toHaveText('Play');
     for (const b of await page.locator('#screen .btn, #screen .dnav-i, #screen a').all()) {
       if (!(await b.isVisible())) continue;
@@ -98,7 +98,7 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     const errors = await loggedIn(page);
     await fillSave(page);
     for (const [sel, to] of [['.dnav a[href="#collection"]', 'collection'], ['.dnav a[href="#store"]', 'store'], ['.dnav a[href="#slabs"]', 'slabs'],
-      ['[data-tile=collection]', 'collection'], ['[data-tile=slabs]', 'slabs'], ['.dnav a[href="#deck"]', 'deck'], ['[data-tile=decks]', 'deck'], ['.dshop-go', 'store'], ['.dpacks a', 'packs'], ['.dslab', 'slabs']]) {
+      ['[data-tile=collection]', 'collection'], ['[data-tile=slabs]', 'slabs'], ['.dnav a[href="#deck"]', 'deck'], ['[data-tile=decks]', 'deck'], ['.dshop-go', 'store'], ['.dpacks a', 'packs'], ['.dslab', 'slabs'], ['.dnav a[href="#market"]', 'market'], ['.dmarket-go', 'market']]) {
       await page.locator('#screen ' + sel).click();
       await expect.poll(() => route(page)).toBe(to);
       await page.goBack();

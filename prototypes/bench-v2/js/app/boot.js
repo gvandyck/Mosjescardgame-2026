@@ -57,6 +57,17 @@
 
   /* ---------- A finished game → the save ---------- */
   /* Player vs Bot: coins and stats. Player vs Bot and hot-seat: your played cards can wear (js/app/wear.js, Gandalf 2 Dec). */
+  /* Every card id in a player's game state (deck, hand, discard, field, attached cards…). */
+  function cardIds(pl) {
+    const out = [], E = global.MosjesEngine, walk = (o) => {
+      if (!o || typeof o !== 'object') return;
+      if (Array.isArray(o)) return o.forEach(walk);
+      if (typeof o.id === 'string' && o.uid != null && E.def(o.id)) out.push(o.id);
+      Object.keys(o).forEach((k) => { if (typeof o[k] === 'object') walk(o[k]); });
+    };
+    walk(pl);
+    return out;
+  }
   UI.onGameOver = function (s) {
     const mode = UI.st.mode, wears = (mode === 'bot' || mode === 'hot') && global.MosjesWear;
     if (!Save.current() || (mode !== 'bot' && !wears)) return;
@@ -72,6 +83,8 @@
       p.coins += coins;
     });
     UI.st.wear = worn;
+    /* Slab Market meta bonus (2 Dec): every card in the winning deck gets a little Heat. */
+    if (global.MarketService && (s.winner === 0 || s.winner === 1)) global.MarketService.battleWon(cardIds(s.players[s.winner]));
     if (mode === 'bot') UI.st.reward = { result, coins, total: me.coins, wins: me.stats.wins, losses: me.stats.losses };
   };
 

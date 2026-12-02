@@ -1,0 +1,43 @@
+/* Bench v2 Slab Market: small shared markup for the market screens (board, card, sell sheet, trades, lobby banner).
+   Pure: data in, HTML out. */
+(function (global, Shell) {
+  'use strict';
+  const esc = Shell.esc;
+  const num = (n) => String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');   // Dutch thousands dot, like the dashboard
+  const coinIcon = '<svg class="mk-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="var(--ui-coin)"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#0d0b14" stroke-width="1.6" opacity=".35"/></svg>';
+  const coins = (n) => '<span class="mk-price">' + coinIcon + '<b>' + num(n) + '</b></span>';
+  /* ▲ 3.2% / ▼ 1.0% / ― 0.0% */
+  function change(c) {
+    const pc = (c || 0) * 100, dir = pc > 0.05 ? 'up' : pc < -0.05 ? 'down' : 'flat';
+    return '<span class="mk-chg ' + dir + '" aria-label="' + (dir === 'flat' ? 'no change' : (dir === 'up' ? 'up ' : 'down ') + Math.abs(pc).toFixed(1) + '%') + ' today">' +
+      (dir === 'up' ? '▲' : dir === 'down' ? '▼' : '―') + ' ' + Math.abs(pc).toFixed(1) + '%</span>';
+  }
+  /* The 7-day line: points [[t, price]] → a small svg. */
+  function spark(points, w, h) {
+    w = w || 120; h = h || 32;
+    if (!points || points.length < 2) return '<svg class="mk-spark flat" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><line x1="0" y1="' + h / 2 + '" x2="' + w + '" y2="' + h / 2 + '"/></svg>';
+    const ys = points.map((p) => p[1]), lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys), span = hi - lo || 1;
+    const t0 = points[0][0], t1 = points[points.length - 1][0] || t0 + 1;
+    const d = points.map((p, i) => (i ? 'L' : 'M') + ((p[0] - t0) / (t1 - t0 || 1) * w).toFixed(1) + ' ' + (h - 3 - (p[1] - lo) / span * (h - 6)).toFixed(1)).join(' ');
+    const dir = ys[ys.length - 1] > ys[0] ? 'up' : ys[ys.length - 1] < ys[0] ? 'down' : 'flat';
+    return '<svg class="mk-spark ' + dir + '" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-label="Price over 7 days, from ' + num(ys[0]) + ' to ' + num(ys[ys.length - 1]) + '"><path d="' + d + '"/></svg>';
+  }
+  /* "2 d 4 h" / "5 h" / "12 min" */
+  function left(ms) {
+    if (ms <= 0) return 'ended';
+    const h = Math.floor(ms / 3600e3), d = Math.floor(h / 24), m = Math.ceil((ms % 3600e3) / 60e3);
+    return d ? d + ' d ' + (h % 24) + ' h' : h ? h + ' h' : m + ' min';
+  }
+  const FIN = { normal: '', holo: '✦ Holo', confetti: '✦ Confetti' };
+  const gradeText = (g, f) => 'Grade ' + g + (FIN[f] ? ' · ' + FIN[f] : '');
+  const cardName = (id) => { const d = global.MosjesEngine.def(id); return d ? d.name + (d.epithet ? ' · ' + d.epithet : '') : id; };
+  /* "18% under the live price" / "5% over" */
+  function vsLive(price, live) {
+    const d = Math.round((price / live - 1) * 100);
+    return d === 0 ? 'at the live price' : Math.abs(d) + '% ' + (d < 0 ? 'under' : 'over') + ' the live price';
+  }
+  /* A slab object for MosjesSlabs.slab() from a deal / stock / trade "get". */
+  const asSlab = (o, cert) => ({ id: o.id || 'x', cardId: o.cardId, grade: o.grade, finish: o.finish || 'normal', scores: o.scores, cert: o.cert || cert || 0, at: o.at || 0 });
+
+  global.MosjesMarketUI = { num, coins, coinIcon, change, spark, left, gradeText, cardName, vsLive, asSlab, FIN };
+})(window, window.Shell);

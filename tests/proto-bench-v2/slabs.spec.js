@@ -73,14 +73,14 @@ test.describe('Phone 412', () => {
     await expect(page.locator('#screen [data-do=seal]')).toBeEnabled();
     // Look before you send: each copy has its own clues and a range that holds the real grade.
     await expect(page.locator('#screen .cond-copies .chip')).toHaveCount(2);
-    await expect(page.locator('#screen .cond-range b')).toHaveText(/^(3–5|4–6|5–7)$/); // copy 1 is a 5
+    await expect(page.locator('#screen .cond-range b')).toHaveText(/^(4–6|5–7)$/); // copy 1 is a 5.5 (half grades, 2 Dec: worst part 5, the other three higher)
     // No clue texts since 2 Dec: four rough meters only (look at the card). Copy 1's centering (5 flaws) is low.
     await expect(page.locator('#screen .cond-parts li')).toHaveCount(4);
     await expect(page.locator('#screen .cond-parts small, #screen .cond-parts .cp-pct')).toHaveCount(0);
     await expect(page.locator('#screen .cond-parts li').first().locator('.meter')).toHaveClass(/b3/);
     await page.locator('#screen .cond-copies [data-copy="1"]').click();
     await expect(page.locator('#screen .cond-copies [data-copy="1"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#screen .cond-range b')).toHaveText(/^(6–8|7–9|8–10)$/); // copy 2 is an 8
+    await expect(page.locator('#screen .cond-range b')).toHaveText(/^(7–9|8–10)$/); // copy 2 is a 9 (two parts at 9: no half point)
     await expect(page.locator('#screen .cond-parts li').nth(1).locator('.meter')).toHaveClass(/b[01]/);
     await noSideScroll(page);
     await bigTargets(page);
@@ -92,13 +92,13 @@ test.describe('Phone 412', () => {
     expect(p.coins).toBe(600);
     expect(p.collection[GANDOE]).toBe(1);
     expect(p.slabs).toHaveLength(1);
-    expect(p.slabs[0]).toMatchObject({ cardId: GANDOE, grade: 8, scores: report(9, 9, 10, 10), cert: 1 });
+    expect(p.slabs[0]).toMatchObject({ cardId: GANDOE, grade: 9, scores: report(9, 9, 10, 10), cert: 1 });
     expect(reports(p)[GANDOE]).toEqual([report(5, 10, 10, 10)]); // copy 1 stays loose
     await expect(page.locator('#screen .reveal-text h2')).toHaveText('Grading…');
     await expect(page.locator('#screen .mslab.rolling')).toBeVisible();
-    await expect(page.locator('#screen .reveal-text h2')).toHaveText('Solid 8.', { timeout: 5000 });
-    await expect(page.locator('#screen .mslab .num')).toHaveText('8');
-    await expect(page.locator('#screen .mslab .sl-grade small')).toHaveText('NM-MT');
+    await expect(page.locator('#screen .reveal-text h2')).toHaveText('Mint 9. So close.', { timeout: 5000 });
+    await expect(page.locator('#screen .mslab .num')).toHaveText('9');
+    await expect(page.locator('#screen .mslab .sl-grade small')).toHaveText('MINT');
     await expect(page.locator('#screen .reveal-text p')).toContainText('2 flaws: a bit off-centre, a dinged corner. You have 1 more loose copy of Gandoe');
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-result.png' });
 
@@ -201,7 +201,7 @@ test.describe('Phone 412', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Odds: every pulled copy is a 7 or better (2 Dec), about 6 in 100 are a 10, most are 7 or 8; the grade is 10 minus the flaws', async ({ page }) => {
+  test('Odds: every pulled copy is a 7 or better in half steps (2 Dec), about 8 in 100 are a 10, most are 7 to 8.5; grade = worst part, +0.5 if the other three are higher', async ({ page }) => {
     await seeded(page, {});
     const r = await page.evaluate(() => {
       let seed = 12345;
@@ -211,7 +211,8 @@ test.describe('Phone 412', () => {
       for (let i = 0; i < n; i++) {
         const s = S.rollScores(rng), g = S.gradeOf(s);
         count[g] = (count[g] || 0) + 1;
-        if (g !== 10 - ['centering', 'corners', 'surface', 'print'].reduce((a, k) => a + 10 - s[k], 0)) minOk = false;   // every flaw costs 1 point (2 Dec)
+        const v = ['centering', 'corners', 'surface', 'print'].map((k) => s[k]), low = Math.min(...v);
+        if (g !== (low < 10 && v.filter((x) => x === low).length === 1 ? low + 0.5 : low)) minOk = false;   // the half-grade rule (Slab Market, 2 Dec)
         if (g < 7) noLow = false;
         const [lo, hi] = S.guessRange(s);
         if (!(lo <= g && g <= hi && hi - lo === 2)) rangeOk = false;
@@ -221,9 +222,10 @@ test.describe('Phone 412', () => {
     expect(r.minOk).toBe(true);
     expect(r.noLow).toBe(true);
     expect(r.rangeOk).toBe(true); // the guess always holds the real grade
-    expect(r.pct[10]).toBeGreaterThan(5); expect(r.pct[10]).toBeLessThan(7);
-    expect(r.pct[9]).toBeGreaterThan(16); expect(r.pct[9]).toBeLessThan(20);
-    expect(r.pct[8] + r.pct[7]).toBeGreaterThan(70);
+    expect(r.pct[10]).toBeGreaterThan(6); expect(r.pct[10]).toBeLessThan(9.5);     // 6 of 78 = 7.7 (a simple seeded rng: wide margins; market.test.ts checks 100,000 tightly)
+    expect(r.pct[9.5]).toBeGreaterThan(4.5); expect(r.pct[9.5]).toBeLessThan(8.5);  // 5 of 78 = 6.4
+    expect(r.pct[9]).toBeGreaterThan(9.5); expect(r.pct[9]).toBeLessThan(13.5);    // 9 of 78 = 11.5
+    expect(r.pct[8.5] + r.pct[8] + r.pct[7.5] + r.pct[7]).toBeGreaterThan(70);
   });
 });
 
