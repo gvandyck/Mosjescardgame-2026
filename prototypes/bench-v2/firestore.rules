@@ -3,7 +3,7 @@ rules_version = '2';
 // - Only invited friends: allowlist/{email} must exist (Gandalf adds them in the console; { admin: true } = godmode).
 // - You can only read and write your OWN player document; nobody can touch anyone else's.
 // - The shape is checked: known fields only, coins a whole number >= 0, a name of 1-20 letters, everyone starts with 500 coins.
-// Tests: tests/proto-bench-v2/cloud/rules.cloud.ts (run on the emulator: npm run test:bench-cloud).
+// Tests: tests/proto-bench-v2/cloud/rules.cloud.mjs (run on the emulator: npm run test:bench-cloud).
 service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() { return request.auth != null && request.auth.token.email is string; }

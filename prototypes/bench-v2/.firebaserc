@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "demo-mosjes-bench"
+    "default": "demo-mosjes-bench",
+    "live": "mosjes-bench"
   }
 }
