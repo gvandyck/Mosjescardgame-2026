@@ -128,8 +128,8 @@
     const h = MosjesCards.renderCard(c, { art: art(c), finish });
     return Holo ? '<span class="holo-3d">' + Holo.layers(h, c.id) + '</span>' : h;
   };
-  const viewCard = (c, finish) => {
-    const h = MosjesCards.renderCard(c, { art: art(c), finish, anim: finish !== 'normal' });
+  const viewCard = (c, finish, condition) => {
+    const h = MosjesCards.renderCard(c, { art: art(c), finish, anim: finish !== 'normal', condition: condition || null });
     return Holo ? Holo.card(h, c.id, { back: true }) : h;
   };
   const slabCard = (s, c) => MosjesCards.renderCard(c, { art: art(c), finish: s.finish || (s.holo ? 'holo' : 'normal'), condition: s.scores || null });
@@ -190,7 +190,8 @@
     el.insertAdjacentHTML('beforeend', viewer(card(id), Save.me().collection[id] || 0));
     const v = el.querySelector('.coll-view'), host = v.querySelector('.holo-host');
     const box = v.querySelector('.coll-cond');
-    if (box) global.MosjesSlabs.mountCondition(box, id);
+    // The big card shows the copy picked in the Condition block: its finish and its condition (Gandalf, 2 Dec).
+    if (box) global.MosjesSlabs.mountCondition(box, id, 0, (n, copy) => showCopy(v, id, copy));
     if (Holo && host) {
       fromBtn = btn || null;
       v.classList.add('hl-pop');
@@ -199,6 +200,16 @@
     }
     v.querySelector('.btn').focus({ preventScroll: true });
     global.addEventListener('keydown', onKey);
+  }
+  function showCopy(v, id, copy) {
+    const host = v.querySelector('.coll-view-card > .holo-host') || v.querySelector('.coll-view-card > .mc');
+    if (!host) return;
+    const t = document.createElement('div');
+    t.innerHTML = viewCard(card(id), copy.finish || 'normal', copy.scores || null);
+    const fresh = t.firstElementChild;
+    const was = host.querySelector('.holo-3d'), now = fresh.querySelector('.holo-3d');
+    if (was && now) { if (was.innerHTML !== now.innerHTML) was.innerHTML = now.innerHTML; }   // keep the tilt/pop-out state (it lives on .holo-3d)
+    else host.replaceWith(fresh);
   }
   /* Close: the card flies back into the grid, spinning the other way (instant = just remove, e.g. leaving the screen). */
   function closeViewer(instant) {

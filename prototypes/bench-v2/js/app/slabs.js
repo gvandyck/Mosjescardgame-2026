@@ -140,10 +140,14 @@
       '<p class="cond-note">The real grade is somewhere in that range. You only know it after grading.</p>' +
       (withSend ? '<button class="btn primary big" data-send="' + i + '">Send this copy to grading · ' + COST + ' coins</button>' : '') + '</section>';
   }
-  /* Collection's card viewer: MosjesSlabs.mountCondition(el, cardId) fills el and handles its own taps. */
-  function mountCondition(el, cardId, copy) {
+  /* Collection's card viewer: MosjesSlabs.mountCondition(el, cardId, copy, onCopy) fills el and handles its own taps.
+     onCopy(n, copyData) runs on every (re)draw, so the viewer's big card can show the picked copy (Gandalf, 2 Dec). */
+  function mountCondition(el, cardId, copy, onCopy) {
     syncHidden();
-    el.innerHTML = condMarkup(Save.me(), cardId, copy || 0, true);
+    if (onCopy) el._onCopy = onCopy;
+    const list = Copies.list(Save.me(), cardId), i = Math.min(copy | 0, Math.max(0, list.length - 1));
+    el.innerHTML = condMarkup(Save.me(), cardId, i, true);
+    if (el._onCopy && list[i]) el._onCopy(i, list[i]);
     if (el._condTap) el.removeEventListener('click', el._condTap);
     el._condTap = (ev) => {
       const b = ev.target.closest('[data-copy],[data-send],[data-zoom]');
