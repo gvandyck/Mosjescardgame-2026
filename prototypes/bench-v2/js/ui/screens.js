@@ -14,6 +14,8 @@
       const h = '<p class="eyebrow">Bench v2 · playtest prototype</p><h1 class="title">MOSJES</h1>' +
         '<label class="fld">Mode</label>' + seg('mode', [['bot', 'Player vs Bot'], ['watch', 'Bot vs Bot'], ['pvp', 'PVP · soon']], st.mode) +
         (st.mode === 'watch' ? '<label class="fld">Speed</label>' + seg('speed', UI.SPEED_NAMES, st.speed) : '') +
+        '<label class="fld">Deck</label>' + seg('deck', [['mine', st.mode === 'watch' ? 'Starter decks' : 'My deck'], ['random', 'Random deck']], st.deckMode || 'mine') +
+        (st.deckMode === 'random' ? '<p class="hint">Both sides get their own random deck from all cards, also ones you don’t have.</p>' : '') +
         '<label class="fld">Seed<input id="seed" inputmode="text" autocomplete="off" placeholder="Empty = random" value="' + esc(st.seedText || '') + '"></label>' +
         '<label class="fld">Turn limit (each)</label>' + seg('limit', [[0, 'Off'], [5, '5'], [10, '10']], st.limit) +
         '<button class="btn primary" data-do="start">Start</button>' +
@@ -31,6 +33,7 @@
           st.mode = el.dataset.v; draw();
         },
         speed: (el) => { st.seedText = document.getElementById('seed').value; st.speed = el.dataset.v; draw(); },
+        deck: (el) => { st.seedText = document.getElementById('seed').value; st.deckMode = el.dataset.v; draw(); },
         limit: (el) => { st.seedText = document.getElementById('seed').value; st.limit = +el.dataset.v; draw(); },
         home: () => UI.toDashboard(),
         start: () => { if (st.mode !== 'bot' && st.mode !== 'watch') st.mode = 'bot'; st.seedText = document.getElementById('seed').value.trim(); UI.closeSheet(); UI.startGame(st.seedText); }
