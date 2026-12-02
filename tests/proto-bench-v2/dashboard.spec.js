@@ -98,20 +98,29 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     const errors = await loggedIn(page);
     await fillSave(page);
     for (const [sel, to] of [['.dnav a[href="#collection"]', 'collection'], ['.dnav a[href="#store"]', 'store'], ['.dnav a[href="#slabs"]', 'slabs'],
-      ['[data-tile=collection]', 'collection'], ['[data-tile=slabs]', 'slabs'], ['.dshop-go', 'store'], ['.dpacks a', 'packs'], ['.dslab', 'slabs']]) {
+      ['[data-tile=collection]', 'collection'], ['[data-tile=slabs]', 'slabs'], ['.dnav a[href="#deck"]', 'deck'], ['[data-tile=decks]', 'deck'], ['.dshop-go', 'store'], ['.dpacks a', 'packs'], ['.dslab', 'slabs']]) {
       await page.locator('#screen ' + sel).click();
       await expect.poll(() => route(page)).toBe(to);
       await page.goBack();
       await expect.poll(() => route(page)).toBe('dashboard');
     }
-    await expect(page.locator('#screen .dnav .soon')).toHaveText(/Decks/);
-    await expect(page.locator('#screen .hero-btns [disabled]')).toContainText('Change deck');
+    // Decks is live since the deck-builder (2 Dec): the nav link, the tile and Edit deck open #deck.
+    await expect(page.locator('#screen .dnav .soon')).toHaveCount(0);
+    await page.locator('#screen .hero-btns [data-do=deck]').click();
+    await expect.poll(() => route(page)).toBe('deck');
+    await expect(page.locator('#screen .deck-panel')).toBeVisible();
+    await page.goBack();
+    await expect.poll(() => route(page)).toBe('dashboard');
     // Play → the game's start screen (pick a mode).
     await page.locator('#screen [data-do=play]').click();
     await expect.poll(() => route(page)).toBe('game');
     await expect(page.locator('#layer .panel.start')).toBeVisible();
     await page.locator('#layer [data-do=home]').click();
     await expect.poll(() => route(page)).toBe('dashboard');
+    // fillSave left a deck without a Mosje: Vs bot says why instead of starting (deck-builder, 2 Dec). Add one, then it plays.
+    await page.locator('#screen [data-do=bot]').click();
+    await expect(page.locator('#screen .deck-note')).toContainText('Add at least 1 Mosje.');
+    await page.evaluate(() => window.MosjesSave.changeMe((p) => { window.MosjesCopies.add(p, 'ming-natural', 'normal'); window.MosjesDeck.ensure(p); window.MosjesDeck.add(p, 'ming-natural'); }));
     // Vs bot → #game/bot, which starts Player vs Bot straight away (screen 4, merged 29 Nov). Then home again.
     expect(await botTarget(page)).toBe('#game/bot');
     await expect.poll(() => route(page)).toBe('game');

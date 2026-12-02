@@ -33,14 +33,19 @@
     const starters = (E.deck.decks || []).filter((d) => d.starter).map((d) => d.id);
     const me = window.MosjesSave && window.MosjesSave.current();
     const mine = mode !== 'watch' && me && me.starterDeck && starters.indexOf(me.starterDeck.id) >= 0 ? me.starterDeck.id : starters[0];
-    return [mine, starters.find((id) => id !== mine) || mine];
+    const bot = starters.find((id) => id !== mine) || mine;
+    // You play the deck you built (deck-builder, 2 Dec) when it can be played; else your starter deck.
+    const D = window.MosjesDeck;
+    if (mode !== 'watch' && me && D) { D.sync(); const p = window.MosjesSave.me(); if (D.check(p).ok) return [{ id: 'my-deck', cards: D.counts(p) }, bot]; }
+    return [mine, bot];
   };
 
   UI.startGame = function (seed) {
     const st = UI.st;
     UI.clearPopups();
     clearTimeout(st.botTimer); st.botTimer = null;
-    st.g = E.newGame({ seed: seed || undefined, names: UI.names(st.mode), decks: UI.decks(st.mode), turnLimit: st.limit });
+    st.decksUsed = UI.decks(st.mode);   // kept for the debug report's Replay line (your own deck is a card list)
+    st.g = E.newGame({ seed: seed || undefined, names: UI.names(st.mode), decks: st.decksUsed, turnLimit: st.limit });
     st.viewer = 0; st.pick = null; st.ended = false; st.rating = {}; st.actions = []; st.errors = []; st.reward = null; st.recorded = false; st.wear = null;
     if (window.MosjesWear) window.MosjesWear.reset();
     gameView();
@@ -164,7 +169,7 @@
     replay: (r) => {
       const st = UI.st;
       UI.clearPopups(); clearTimeout(st.botTimer); st.botTimer = null;
-      st.mode = r.mode || 'hot'; st.limit = r.limit || 0;
+      st.mode = r.mode || 'hot'; st.limit = r.limit || 0; st.decksUsed = r.decks || null;
       let g = E.newGame({ seed: r.seed, names: UI.names(st.mode), decks: r.decks || ['obby-crew', 'obby-crew'], turnLimit: st.limit });
       r.actions.forEach((a) => { g = E.apply(g, a); });
       st.g = g; st.actions = r.actions.slice(); st.errors = []; st.pick = null; st.ended = false;

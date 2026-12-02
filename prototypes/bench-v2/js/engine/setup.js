@@ -4,7 +4,8 @@
 
   /* A deck list from deck.json (decks[].cards = { cardId: copies }) as card instances.
      deckId 'random': a random but playable deck (random-deck.js), made from the game seed, so a seed replays it. */
-  const listFor = (p, deckId, seed) => (deckId === 'random' ? E.randomDeck(seed + ':' + p) : E.deckList(deckId));
+  /* deckId can also be a card list { id, cards: { cardId: n } } (your own deck from the deck-builder, 2 Dec). */
+  const listFor = (p, deckId, seed) => (deckId && typeof deckId === 'object' ? deckId : deckId === 'random' ? E.randomDeck(seed + ':' + p) : E.deckList(deckId));
   function buildDeck(p, list) {
     const cards = [];
     Object.keys(list.cards).forEach((id) => {
@@ -17,7 +18,7 @@
   function newPlayer(p, name, deckId, seed) {
     const list = listFor(p, deckId, seed);
     if (!list) throw new Error('No deck ' + deckId);
-    return { name, deckId, deckTypes: list.types || null, deck: buildDeck(p, list), hand: [], discard: [], active: null, bench: [], ko: [],
+    return { name, deckId: typeof deckId === 'object' ? deckId.id || 'custom' : deckId, deckTypes: list.types || null, deck: buildDeck(p, list), hand: [], discard: [], active: null, bench: [], ko: [],
       attached: false, retreated: false, abilityUsed: false, arcadeUsed: false, placed: false, mulligans: 0 };
   }
 

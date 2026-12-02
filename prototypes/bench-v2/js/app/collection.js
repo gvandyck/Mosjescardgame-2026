@@ -17,6 +17,10 @@
     ['missing', 'Missing', null]
   ];
   let filter = 'all';
+  let deckMode = false;   // Edit deck (deck-builder, 2 Dec): +/− under the cards, the deck panel instead of the vault
+  let drawerOpen = true;  // phone: the deck drawer pulled up
+  let openDeckNext = false;
+  let deckDirty = false;
   let newIds = {};   // the cards that were new when this visit started (they keep their outline until you leave)
 
   const art = (c) => (global.UI && UI.art ? UI.art(c) : (c.art ? '../../' + c.art : null));
@@ -44,6 +48,7 @@
         me.seen[id] = true;   // your own starter cards aren't "new"
       });
       me.starterDeck = { id: d.id, name: d.name, at: Date.now() };
+      if (global.MosjesDeck) global.MosjesDeck.fromStarter(me);   // your starter deck is your first deck (deck-builder, 2 Dec)
     });
   }
   const needsStarter = () => { const p = Save.me(); return !!p && !(p.starterDeck && p.starterDeck.id); };
@@ -115,7 +120,7 @@
       }
       return '<div class="cell' + (newIds[c.id] ? ' new' : '') + '"><button class="cell-btn" data-card="' + esc(c.id) + '"' + (Holo ? ' data-holo="1"' : '') + ' aria-label="' +
         esc(cardLabel(c)) + ', ' + n + ' cop' + (n === 1 ? 'y' : 'ies') + (newIds[c.id] ? ', new' : '') + '">' +
-        gridCard(c, Copies.best(p, c.id)) + '</button><span class="count-badge">×' + n + (Copies.foil(p, c.id) ? ' · ✦' + Copies.foil(p, c.id) : '') + '</span></div>';
+        gridCard(c, Copies.best(p, c.id)) + '</button>' + (deckMode ? global.MosjesDeckUI.cellCtl(p, c) : '<span class="count-badge">×' + n + (Copies.foil(p, c.id) ? ' · ✦' + Copies.foil(p, c.id) : '') + '</span>') + '</div>';
     }).join('') + '</div>';
   }
 
@@ -148,18 +153,27 @@
   }
 
   function draw(el) {
-    const p = Save.me(), slabs = slabList(p);
-    el.innerHTML = '<div class="shell-page coll">' +
+    if (deckMode && global.MosjesDeck) global.MosjesDeck.sync();
+    const p = Save.me(), slabs = slabList(p), dm = deckMode && global.MosjesDeckUI;
+    const keep = el.querySelector('.deck-list'), top = keep ? keep.scrollTop : 0;
+    el.innerHTML = '<div class="shell-page coll' + (dm ? ' deck-mode' : '') + '">' +
       '<header class="coll-top"><button class="btn ghost back" data-do="home" aria-label="Back to the dashboard">‹ Dashboard</button>' +
-      '<h2>Collection</h2><button class="btn" data-do="store">Shop</button></header>' +
-      '<div class="coll-side">' + counts(p, slabs) + vault(slabs) + '</div>' +
+      '<h2>' + (dm ? 'Edit deck' : 'Collection') + '</h2>' + (global.MosjesDeckUI ? '<button class="btn' + (dm ? ' primary' : '') + '" data-do="deck" aria-pressed="' + !!dm + '">' + (dm ? 'Done' : 'Edit deck') + '</button>' : '') +
+      '<button class="btn" data-do="store">Shop</button></header>' +
+      '<div class="coll-side">' + (dm ? global.MosjesDeckUI.panel(p, drawerOpen) : counts(p, slabs) + vault(slabs)) + '</div>' +
       '<section class="coll-main">' + chips() + grid(p) +
-      '<p class="coll-note">Dashed outline = new since you last looked. Tap a card to see it big.</p></section></div>';
+      '<p class="coll-note">' + (dm ? 'Tap + to add a card, − to take one out. Tap a card to pick which copy goes in.' : 'Dashed outline = new since you last looked. Tap a card to see it big.') + '</p></section></div>';
+    const list = el.querySelector('.deck-list');
+    if (list && top) list.scrollTop = top;
+    const det = el.querySelector('.deck-panel');
+    if (det) det.addEventListener('toggle', () => { drawerOpen = det.open; });
   }
 
   function render(el) {
     const p = Save.me();
     newIds = {};
+    deckMode = openDeckNext; openDeckNext = false;   // the dashboard's deck tile opens straight in Edit deck
+    if (global.MosjesDeck) global.MosjesDeck.sync();
     CARDS.forEach((c) => { if (p.collection[c.id] > 0 && !p.seen[c.id]) newIds[c.id] = true; });
     // Looking counts as seeing: next visit they're no longer new.
     if (Object.keys(newIds).length) Save.changeMe((me) => { Object.keys(newIds).forEach((id) => { me.seen[id] = true; }); });
@@ -170,6 +184,7 @@
       if (close && (close.tagName === 'BUTTON' || t === close)) { closeViewer(); return; }
       if (t.closest('.coll-view .holo-host')) { if (!Holo.wasDrag()) closeViewer(); return; }   // tap the card again: back it goes
       if (t.closest('.coll-view')) return;
+      if (deckMode && global.MosjesDeckUI && global.MosjesDeckUI.handle(t)) { draw(el); return; }
       const f = t.closest('[data-filter]');
       if (f) { filter = f.dataset.filter; draw(el); return; }
       const c = t.closest('[data-card]');
@@ -178,6 +193,7 @@
       if (sl) { if (global.MosjesSlabs && global.MosjesSlabs.open) global.MosjesSlabs.open(sl.dataset.slab); else Shell.go('slabs'); return; }
       if (t.closest('[data-do=slabs]')) { Shell.go(global.MosjesSlabs ? 'slabs-grade' : 'slabs'); return; }
       const d = t.closest('[data-do]');
+      if (d && d.dataset.do === 'deck') { deckMode = !deckMode; if (global.MosjesDeckUI) global.MosjesDeckUI.clearMsg(); draw(el); return; }
       if (d && d.dataset.do === 'home') Shell.go('dashboard');
       if (d && d.dataset.do === 'store') Shell.go('store');
     };
@@ -192,6 +208,7 @@
     const box = v.querySelector('.coll-cond');
     // The big card shows the copy picked in the Condition block: its finish and its condition (Gandalf, 2 Dec).
     if (box) global.MosjesSlabs.mountCondition(box, id, 0, (n, copy) => showCopy(v, id, copy));
+    if (box) box._onDeck = () => { deckDirty = true; };   // a copy swapped in: redraw the deck panel when the viewer closes
     if (Holo && host) {
       fromBtn = btn || null;
       v.classList.add('hl-pop');
@@ -216,7 +233,7 @@
     global.removeEventListener('keydown', onKey);
     document.querySelectorAll('#screen .coll-view').forEach((v) => {
       const host = v.querySelector('.holo-host'), btn = fromBtn;
-      const done = () => { v.remove(); if (btn) btn.classList.remove('hl-away'); };
+      const done = () => { v.remove(); if (btn) btn.classList.remove('hl-away'); if (deckDirty && instant !== true) { deckDirty = false; const el = document.getElementById('screen'); if (el && (Shell.current() === 'collection' || Shell.current() === 'deck')) draw(el); } };
       if (instant === true || !Holo || !host || !v.classList.contains('hl-pop')) { done(); return; }
       if (v.classList.contains('hl-closing')) return;
       v.classList.add('hl-closing');
@@ -225,6 +242,9 @@
     if (instant === true) fromBtn = null;
   }
 
-  global.MosjesCollection = { giveStarter, needsStarter, FILTERS: FILTERS.map((f) => f[0]) };
+  const editDeck = () => Shell.go('deck');
+  global.MosjesCollection = { giveStarter, needsStarter, editDeck, FILTERS: FILTERS.map((f) => f[0]) };
   Shell.route('collection', { render, needsPlayer: true, leave: () => closeViewer(true) });
+  /* #deck: the Collection, straight in Edit deck (dashboard: Decks link and tile, Edit deck). */
+  Shell.route('deck', { render: (el) => { openDeckNext = true; render(el); }, needsPlayer: true, leave: () => closeViewer(true) });
 })(window, window.Shell, window.MosjesSave);

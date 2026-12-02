@@ -88,3 +88,22 @@ test('No hit: nothing changes and the end screen says so; Bot vs Bot never wears
   await expect(page.locator('#layer .panel.end .wear-note')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('Wear hits the copies in your deck, never a spare copy (deck-builder, 2 Dec)', async ({ page }) => {
+  const errors = await login(page);
+  // A spare Alyssa, more worn than the two in the deck: the old rule (most worn copy) would pick it.
+  await page.evaluate(() => window.MosjesSave.changeMe((p) => {
+    window.MosjesCopies.add(p, 'alyssa-bulldozer', 'normal');
+    const l = p.copies['alyssa-bulldozer']; l[l.length - 1].scores = { centering: 7, corners: 7, surface: 7, print: 7 };
+  }));
+  const spare = await page.evaluate(() => { const p = window.MosjesSave.me(); return p.copies['alyssa-bulldozer'].find((c) => !window.MosjesDeck.inDeck(p, c.uid)).uid; });
+  await page.evaluate(() => { window.MosjesWear.rng = () => 0; });
+  await page.evaluate(() => window.__bench.start('wear-1', 'bot'));
+  expect(await page.evaluate(() => window.UI.st.g.players[0].deckId)).toBe('my-deck');
+  await finish(page);
+  const after = await page.evaluate((u) => window.MosjesSave.me().copies['alyssa-bulldozer'].find((c) => c.uid === u).scores, spare);
+  expect(after).toEqual({ centering: 7, corners: 7, surface: 7, print: 7 });
+  const wore = await page.evaluate(() => (window.UI.st.wear || []).filter((x) => x.id === 'alyssa-bulldozer').length);
+  expect(wore).toBeGreaterThan(0);   // seed wear-1 plays Alyssa (see the test above)
+  expect(errors).toEqual([]);
+});

@@ -3,7 +3,7 @@
      has a 1 in 10 chance to lose 1 point on one part (centering, corners, surface or print). Cards you didn't play keep their condition.
    - Counts in any game that uses your deck or your cards: Player vs Bot and hot-seat (you are seat 0), also with a Random deck
      (only cards you own). Bot vs Bot never. A game you leave early doesn't count.
-   - Which copy plays: for now your most worn loose copy of that card (slabbed cards never play). Later you pick copies in the deck-builder.
+   - Which copy plays: with your own deck (deck-builder, 2 Dec) the copies in your deck; otherwise (a Random deck) your most worn loose copy.
    UI.dispatch calls MosjesWear.track(prev, next, action, actor) for every move; UI.startGame calls reset(). */
 (function (global) {
   'use strict';
@@ -33,13 +33,14 @@
   };
 
   /* After a match, in a Save.changeMe: wear the played cards. Returns [{ id, copy, part, from, to }] for the end screen. */
-  W.apply = function (p, rng) {
+  W.apply = function (p, rng, myDeck) {
     rng = rng || W.rng;
     const Copies = global.MosjesCopies, used = {}, out = [];
     Object.keys(played).forEach((uid) => {
       const id = played[uid], list = Copies.list(p, id);
       // the most worn copy not yet used this match (several copies of one card in a deck = several copies)
-      const order = list.map((c, i) => i).sort((x, y) => Copies.gradeOf(list[x].scores) - Copies.gradeOf(list[y].scores));
+      const deck = myDeck && global.MosjesDeck ? global.MosjesDeck.copiesOf(p, id).map((u) => list.findIndex((c) => c.uid === u)).filter((k) => k >= 0) : [];
+      const order = deck.concat(list.map((c, i) => i).filter((k) => deck.indexOf(k) < 0).sort((x, y) => Copies.gradeOf(list[x].scores) - Copies.gradeOf(list[y].scores)));
       const i = order.find((k) => !(used[id] || []).includes(k));
       if (i === undefined) return;   // you don't own (enough of) this card: a random deck, nothing to wear
       (used[id] = used[id] || []).push(i);

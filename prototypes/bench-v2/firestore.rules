@@ -13,7 +13,7 @@ service cloud.firestore {
 
     function validPlayer(d) {
       return d.keys().hasOnly(['name', 'createdAt', 'lastSeen', 'coins', 'collection', 'copies', 'seen', 'packs',
-                               'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion'])
+                               'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion', 'deck'])
         && d.keys().hasAll(['name', 'coins', 'saveVersion'])
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
         && d.coins is int && d.coins >= 0

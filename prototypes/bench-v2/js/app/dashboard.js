@@ -17,6 +17,15 @@
   const num = (n) => String(Math.max(0, Math.floor(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
+  /* Your deck is named after the starter deck it began as; "edited" once it differs (deck-builder, 2 Dec). */
+  function deckName(me) {
+    const st = me.starterDeck && me.starterDeck.id && me.starterDeck.name, D = global.MosjesDeck;
+    if (!st) return 'No deck yet';
+    if (!Array.isArray(me.deck) || !D) return st;
+    const d = (global.MOSJES_DECK.decks || []).find((x) => x.id === me.starterDeck.id), n = D.counts(me);
+    const same = d && Object.keys(d.cards).length === Object.keys(n).length && Object.keys(d.cards).every((id) => n[id] === d.cards[id]);
+    return same ? st : st + ' (edited)';
+  }
   /* What the dashboard shows, worked out from the save (pure: player in, numbers out). */
   function summary(me) {
     const all = cards();
@@ -24,14 +33,15 @@
     const packs = Object.keys(me.packs).reduce((s, k) => s + Math.max(0, +me.packs[k] || 0), 0);
     const slabs = me.slabs.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
     return { coins: me.coins, owned, total: all.length, packs, slabs: slabs.length, latest: slabs[0] || null,
-      deckName: (me.starterDeck && me.starterDeck.id && me.starterDeck.name) || 'No deck yet',
-      deckSize: 30,
+      deckName: deckName(me),
+      deckSize: Array.isArray(me.deck) && global.MosjesDeck ? global.MosjesDeck.size(me) : 30,
+      deckCheck: Array.isArray(me.deck) && global.MosjesDeck ? global.MosjesDeck.check(me) : { ok: true, reasons: [] },
       stats: me.stats };
   }
 
   const NAV = [
     { label: 'Play', href: '#dashboard', here: true },
-    { label: 'Decks', soon: true },
+    { label: 'Decks', href: '#deck' },
     { label: 'Collection', href: '#collection' },
     { label: 'Shop', href: '#store' },
     { label: 'Vault', href: '#slabs' }
@@ -57,11 +67,11 @@
       '<img class="hero-art" src="' + ART(HERO_ART) + '" alt="Gandoe, The Destroyer">' +
       '<div class="hero-copy"><p class="eyebrow">Battle</p><h2>Hi, ' + esc(p.name) + '</h2>' +
       '<p class="hero-big">Klaar voor de strijd?</p>' +
-      '<p class="hero-sub">Your deck: <b>' + esc(s.deckName) + '</b><br><span data-k="record">' + st + '</span></p>' +
+      '<p class="hero-sub">Your deck: <b>' + esc(s.deckName) + '</b> · ' + s.deckSize + ' cards' + (s.deckCheck.ok ? '' : ' · <span class="deck-bad">can’t play yet</span>') + '<br><span data-k="record">' + st + '</span></p>' +
       '<div class="hero-btns"><button class="btn primary big" data-do="play" aria-label="Play: pick a game mode">Play</button>' +
       '<button class="btn hero-ghost" data-do="bot">Vs bot</button>' +
-      '<button class="btn hero-ghost" disabled title="Coming soon">Change deck <small>soon</small></button></div>' +
-      '<p class="hero-hint">Play: pick a mode. Vs bot: a game against the computer, straight away.</p></div></section>';
+      '<button class="btn hero-ghost" data-do="deck">Edit deck</button></div>' +
+      '<p class="hero-hint">Play: pick a mode. Vs bot: a game against the computer, straight away.</p><div class="deck-note" role="status"></div></div></section>';
   }
 
   function tile(href, title, sub, art, key) {
@@ -73,7 +83,7 @@
   function tiles(s) {
     const latestCard = s.latest && cardById(s.latest.cardId);
     return '<div class="dtiles">' +
-      tile(null, 'Decks', esc(s.deckName) + ' · ' + s.deckSize + ' cards', 'assets/mosje-art/Jeffrey-The-Strongman.JPG', 'decks') +
+      tile('#deck', 'Decks', esc(s.deckName) + ' · ' + s.deckSize + ' cards' + (s.deckCheck.ok ? '' : ' · can’t play yet'), 'assets/mosje-art/Jeffrey-The-Strongman.JPG', 'decks') +
       tile('#collection', 'Collection', s.owned + ' / ' + s.total + ' cards', 'assets/piecie-art/kannetje-melk.jpeg', 'collection') +
       tile('#slabs', 'Slab Vault', s.slabs ? plural(s.slabs, 'slab', 'slabs') : 'No slabs yet',
         latestCard && latestCard.art ? latestCard.art : 'assets/place-art/Place The Gym.jpeg', 'slabs') + '</div>';
@@ -112,9 +122,22 @@
       // Play = the game's start screen, where you pick a mode (Gandalf, 29 Nov; hot-seat was dropped).
       // Vs bot = #game/bot, which starts Player vs Bot straight away (screen 4's link).
       if (b.dataset.do === 'play') Shell.go('game');
-      if (b.dataset.do === 'bot') Shell.go('game/bot');
+      if (b.dataset.do === 'bot') vsBot(el);
+      if (b.dataset.do === 'deck') global.MosjesCollection.editDeck();
+      if (b.dataset.do === 'bot-random') { if (global.UI) global.UI.st.deckMode = 'random'; Shell.go('game/bot'); }
       if (b.dataset.do === 'switch') { Save.logout(); Shell.go('login'); }
     };
+  }
+
+  /* Vs bot plays your deck. A deck that can't be played (empty, no Mosje, too many of a card): say why and offer a way out. */
+  function vsBot(el) {
+    const D = global.MosjesDeck;
+    if (D) D.sync();
+    const k = D && Array.isArray(Save.me().deck) ? D.check(Save.me()) : { ok: true };
+    if (k.ok) { if (global.UI) global.UI.st.deckMode = 'mine'; Shell.go('game/bot'); return; }
+    const box = el.querySelector('.deck-note');
+    box.innerHTML = '<p><b>Your deck can’t be played yet.</b> ' + k.reasons.map(esc).join(' ') + '</p>' +
+      '<button class="btn primary" data-do="deck">Fix my deck</button><button class="btn" data-do="bot-random">Play with a random deck</button>';
   }
 
   Shell.route('dashboard', { render, needsPlayer: true });

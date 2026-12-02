@@ -64,7 +64,7 @@
     const coins = REWARD[result] || 0;
     let worn = [];
     const me = Save.changeMe((p) => {
-      if (wears) worn = global.MosjesWear.apply(p);
+      if (wears) worn = global.MosjesWear.apply(p, null, s.players[0].deckId === 'my-deck');
       if (mode !== 'bot') return;
       p.stats.games += 1;
       if (result === 'win') p.stats.wins += 1;

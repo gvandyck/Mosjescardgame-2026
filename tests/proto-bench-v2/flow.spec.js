@@ -80,7 +80,9 @@ for (const size of ['phone', 'desktop']) {
       await page.locator('#screen [data-do=bot]').click();
       await expect.poll(() => route(page)).toBe('game');
       await expect(page.locator('#app .bar').first()).toBeVisible();
-      expect(await page.evaluate(() => window.UI.st.g.players[0].deckId)).toBe('gamekamer');   // you play your own deck
+      // You play your own deck (deck-builder, 2 Dec): at first it is your starter deck, Gamekamer.
+      expect(await page.evaluate(() => window.UI.st.g.players[0].deckId)).toBe('my-deck');
+      expect(await page.evaluate(() => window.UI.st.decksUsed[0].cards)).toEqual(await page.evaluate(() => window.MOSJES_DECK.decks.find((d) => d.id === 'gamekamer').cards));
       const q = page.locator('#layer [data-do=pick]').first();
       if (await q.count()) await q.click(); // choose your Active
       await page.evaluate(() => { window.UI.clearPopups(); window.UI.render(); });

@@ -77,7 +77,7 @@
     lines.push('', '== Log (oldest first) ==');
     s.log.forEach((l) => lines.push((l.big ? '' : '  ') + '[t' + l.t + ' P' + l.p + '] ' + l.text));
     lines.push('', '== Replay (window.__bench.replay) ==');
-    lines.push(JSON.stringify({ seed: s.seed, mode: st.mode, limit: s.turnLimit || 0, decks: s.players.map((pl) => pl.deckId), actions: st.actions }));
+    lines.push(JSON.stringify({ seed: s.seed, mode: st.mode, limit: s.turnLimit || 0, decks: st.decksUsed || s.players.map((pl) => pl.deckId), actions: st.actions }));
     return lines.join('\n');
   };
 
