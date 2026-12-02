@@ -277,10 +277,17 @@ test('Condition on the card + the Obby grail: a 3 shows all four flaws, a 10 non
   const vars = (sel) => page.locator(sel).first().evaluate((e) => { const c = getComputedStyle(e); return ['--cx', '--wear', '--scr', '--band'].map((k) => c.getPropertyValue(k).trim()); });
   await page.evaluate(() => window.MosjesSlabs.open('g3'));
   await expect(page.locator('#screen .mslab .mc.mc-cond .print')).toHaveCount(1);
-  expect(await vars('#screen .mslab .mc.mc-cond')).toEqual(['6.2%', '1', '1', '1']);   // a 3 = the heaviest flaws
+  const v3 = await vars('#screen .mslab .mc.mc-cond');   // a 3 (look v2, 2 Dec): off-centre one way, corners/surface/print 7/9 of the way
+  expect(v3[0]).not.toBe('0%');
+  expect(v3.slice(1)).toEqual(['0.894', '0.778', '0.778']);
+  await expect(page.locator('#screen .mslab .mc.mc-cond .crease')).toHaveCount(1);
+  await expect(page.locator('#screen .mslab .mc.mc-cond .scrape')).toHaveCount(2);
+  await expect(page.locator('#screen .mslab .mc.mc-cond .gem')).toHaveCount(0);
   await expect(page.locator('#screen .mslab.cf10')).toHaveCount(0);
   await page.evaluate(() => window.MosjesSlabs.open('h10'));
   expect(await vars('#screen .mslab .mc.mc-cond')).toEqual(['0%', '0', '0', '0']);      // a 10 shows none of it
+  await expect(page.locator('#screen .mslab .mc.mc-cond .crease, #screen .mslab .mc.mc-cond .scrape')).toHaveCount(0);
+  await expect(page.locator('#screen .mslab .mc.mc-cond .gem')).toHaveCount(1);           // only the Gem Mint shine
   await expect(page.locator('#screen .mslab.cf10')).toHaveCount(0);                     // a Holo 10 keeps the white label
   await expect(page.locator('#screen .mslab-label b')).toHaveText('MOSJES GRADING');
   await page.evaluate(() => window.MosjesSlabs.open('c10'));

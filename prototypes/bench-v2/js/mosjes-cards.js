@@ -102,17 +102,46 @@
       '<div class="tag">' + esc(tag) + '</div>' + edges(card, left, opts);
   }
 
-  /* Condition (SLABS-UPDATE 30 Nov): a copy's four scores show on the card. level = ((10 - score) / 7) ^ 0.7: 0 at a 10, 1 at a 3.
-     Centering shifts the whole print (.print), corners whiten and round (.wear, --round), surface scratches (.scr),
-     print bands and shifts the colour (.band). Styles: css/condition.css. */
-  var SHIFT = { 10: 0, 9: 0.8, 8: 1.6, 7: 2.4, 6: 3.2, 5: 4.2, 4: 5.2, 3: 6.2, 2: 6.2, 1: 6.2 };
-  function level(score) { return Math.pow(Math.max(0, Math.min(7, 10 - score)) / 7, 0.7); }
+  /* Condition: a copy's four scores show on the card (look v2, Gandalf 2 Dec). L = (10 - score) / 9: 0 at a 10, 1 at a 1, every grade a real step.
+     Centering: the whole print (.print) shifts left, right, up or down (fixed per copy). Corners: chipped, whitened, and a bent corner (.fold) from a 4.
+     Surface: a hairline scratch, a dull scuff, then folded creases (.crease) from a 4. Print: paint scraped off (.scrape), from the edges in.
+     A perfect 10 gets the Gem Mint shine (.gem). Styles: css/condition.css. */
+  var DIRS = [[1, -0.2], [-1, 0.25], [-0.25, 1], [0.2, -1]];   // right, left, down, up
+  function L(score) { return Math.max(0, Math.min(9, 10 - (score | 0))) / 9; }
+  function r3(n) { return Math.round(n * 1000) / 1000; }
   function conditionVars(sc) {
-    var x = SHIFT[Math.max(1, Math.min(10, sc.centering | 0))] || 0, f = function (n) { return Math.round(n * 1000) / 1000; };
-    return '--cx:' + x + '%;--cy:' + f(x * 0.45) + '%;--wear:' + f(level(sc.corners)) + ';--round:' + f(level(sc.corners) * 1.4) + 'em;' +
-      '--scr:' + f(level(sc.surface)) + ';--band:' + f(level(sc.print)) + ';';
+    var d = DIRS[((sc.centering | 0) * 7 + (sc.corners | 0) * 3 + (sc.surface | 0) * 5 + (sc.print | 0) * 11) % 4], lc = L(sc.centering), lw = L(sc.corners);
+    return '--cx:' + r3(d[0] * lc * 6) + '%;--cy:' + r3(d[1] * lc * 4.5) + '%;--wear:' + r3(Math.min(1, lw * 1.15)) + ';--chip:' + r3(lw * 1.3) + 'em;' +
+      '--fold:' + (sc.corners <= 4 ? r3((5 - sc.corners) * 0.9) : 0) + 'em;--scr:' + r3(L(sc.surface)) + ';--band:' + r3(L(sc.print)) + ';';
   }
-  var CONDITION_LAYERS = '<i class="band" aria-hidden="true"></i><i class="scr" aria-hidden="true"></i><i class="wear" aria-hidden="true"></i>';
+  function svgBg(body) {
+    return "background-image:url('data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140" preserveAspectRatio="none">' + body + '</svg>') + "')";
+  }
+  /* A crease: soft shadow on one side, soft highlight on the other, a thin bright ridge, small cracks in the ink along it. */
+  function crease(x1, y1, x2, y2, a) {
+    var ln = function (attrs) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" ' + attrs + '/>'; };
+    return '<defs><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="b2"><feGaussianBlur stdDeviation=".35"/></filter></defs>' +
+      '<g filter="url(#b)">' + ln('stroke="black" stroke-opacity="' + r3(0.45 * a) + '" stroke-width="3.2" transform="translate(-1.2,.8)"') +
+      ln('stroke="white" stroke-opacity="' + r3(0.28 * a) + '" stroke-width="2.4" transform="translate(1,-.6)"') + '</g>' +
+      ln('stroke="white" stroke-opacity="' + r3(0.55 * a) + '" stroke-width=".35" filter="url(#b2)"') +
+      ln('stroke="white" stroke-opacity="' + r3(0.7 * a) + '" stroke-width=".7" stroke-dasharray=".4 2.6 .8 4"');
+  }
+  /* Paint scrapes: blotchy noise, cut into rubbed-off patches of grey card; cover 0..1 = how much. */
+  function scrape(seed, cover) {
+    var k = 26, off = r3(-k * (0.8 - cover * 0.15));
+    return '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".06 .2" numOctaves="3" seed="' + seed + '"/>' +
+      '<feColorMatrix values="0 0 0 0 .84  0 0 0 0 .81  0 0 0 0 .76  ' + k + ' 0 0 0 ' + off + '"/></filter><rect width="100" height="140" filter="url(#n)"/>';
+  }
+  function conditionLayers(sc) {
+    var i = function (cls, style) { return '<i class="' + cls + '" aria-hidden="true"' + (style ? ' style="' + style + '"' : '') + '></i>'; };
+    var out = i('band') + i('scr') + i('wear') + i('hair') + i('scuff') + i('fold'), s = sc.surface | 0, p = sc.print | 0;
+    if (s <= 4) out += i('crease', svgBg(s === 4 ? crease(70, 0, 100, 34, 0.7) : s === 3 ? crease(48, 0, 100, 58, 0.85)
+      : crease(-5, 98, 105, 40, 0.9) + (s <= 1 ? crease(30, 0, 62, 140, 0.7) : '')));
+    if (p <= 8) out += i('scrape', svgBg(scrape(7, (8 - p) / 7)));
+    if (p <= 3) out += i('scrape mid', svgBg(scrape(19, (3.5 - p) / 7)));
+    if (Math.min(sc.centering, sc.corners, s, p) >= 10) out += i('gem');
+    return out;
+  }
 
   /* renderCard(card, { art: url-or-null, width: '220px', draft: bool, finish: 'normal'|'holo'|'confetti', anim: bool,
                         condition: { centering, corners, surface, print } }) — condition only for a single copy (slabs, close-ups)
@@ -131,7 +160,7 @@
     if (opts.draft) cls += ' draft';
     var vars = (opts.width ? '--cw:' + esc(opts.width) + ';' : '') + (opts.condition ? conditionVars(opts.condition) : '');
     var style = vars ? ' style="' + vars + '"' : '';
-    if (opts.condition) { cls += ' mc-cond'; inner = '<div class="print">' + inner + '</div>' + CONDITION_LAYERS; }
+    if (opts.condition) { cls += ' mc-cond' + ((opts.condition.corners | 0) < 10 ? ' mc-chip' : ''); inner = '<div class="print">' + inner + '</div>' + conditionLayers(opts.condition); }
     var label = card.kind === 'mosje' && card.epithet ? card.name + ', ' + card.epithet : card.name;
     return '<article class="' + cls + '"' + style + ' aria-label="' + esc(label) + '">' + inner + '</article>';
   }
