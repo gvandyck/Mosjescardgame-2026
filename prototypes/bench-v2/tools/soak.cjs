@@ -2,7 +2,7 @@
 // Plays the games with the real engine + bot, counts crashes, wins per deck and how often each card was played.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
-const FILES = ['js/deck.js', 'js/engine/core.js', 'js/engine/setup.js', 'js/engine/costs.js', 'js/engine/damage.js', 'js/engine/legal.js',
+const FILES = ['js/deck.js', 'js/engine/core.js', 'js/engine/setup.js', 'js/engine/random-deck.js', 'js/engine/costs.js', 'js/engine/damage.js', 'js/engine/legal.js',
   'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js', 'js/engine/effects.js',
   'js/bot.js', 'js/bot-answers.js', 'js/bot-piecies.js'];
 const ctx = vm.createContext({ console, Date, Math, JSON });

@@ -25,9 +25,11 @@
   };
 
   /* Which deck each side plays: you play your starter deck (picked after sign-up), the other side the other starter.
-     No starter yet (or Bot vs Bot): Sterke Jongens vs Gamekamer. A test can set UI.st.decks. */
+     No starter yet (or Bot vs Bot): Sterke Jongens vs Gamekamer. A test can set UI.st.decks.
+     Deck "Random" on the start screen (UI.st.deckMode): both sides get their own random deck (Gandalf, 2 Dec). */
   UI.decks = function (mode) {
     if (UI.st.decks) return UI.st.decks;
+    if (UI.st.deckMode === 'random') return ['random', 'random'];
     const starters = (E.deck.decks || []).filter((d) => d.starter).map((d) => d.id);
     const me = window.MosjesSave && window.MosjesSave.current();
     const mine = mode !== 'watch' && me && me.starterDeck && starters.indexOf(me.starterDeck.id) >= 0 ? me.starterDeck.id : starters[0];
