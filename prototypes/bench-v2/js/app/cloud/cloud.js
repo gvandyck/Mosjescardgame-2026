@@ -1,7 +1,7 @@
 /* Bench v2 cloud save: the only file that talks to Firebase (docs/proto-bench-v2/FIREBASE-PLAN.md, Level A "friends' honour").
    An ES module, loaded by save.js with import() only in cloud mode, so the local game never downloads Firebase.
-   Data: players/{uid} = one player (the same fields as the local save); allowlist/{email} = who may play ({ admin: true } for godmode).
-   Gandalf's answers (2 Dec): Google sign-in, invited friends only, start fresh, a project just for Bench, godmode only for him. */
+   Data: players/{uid} = one player (the same fields as the local save); allowlist/{email} { admin: true } = godmode.
+   Gandalf's answers (2 Dec): Google sign-in (anyone can make an account), start fresh, a project just for Bench, godmode only for him. */
 const V = '11.10.0', BASE = 'https://www.gstatic.com/firebasejs/' + V + '/';
 /* The emulator needs no real project: a "demo-" id never reaches Google's servers. */
 const EMULATOR_CONFIG = { apiKey: 'demo-key', authDomain: 'demo-mosjes-bench.firebaseapp.com', projectId: 'demo-mosjes-bench' };
@@ -32,7 +32,7 @@ export async function connect({ config, emulator }) {
       const token = JSON.stringify({ sub: 'g-' + email.replace(/\W/g, ''), email, email_verified: true });
       return authMod.signInWithCredential(auth, authMod.GoogleAuthProvider.credential(token));
     },
-    /* null = not on the invite list; otherwise { admin } */
+    /* { admin } when this email is on the admin list, else null */
     async invite(email) {
       try {
         const s = await fs.getDoc(fs.doc(db, 'allowlist', String(email).toLowerCase()));

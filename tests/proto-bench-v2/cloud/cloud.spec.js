@@ -1,5 +1,5 @@
 // Bench v2 cloud save on the Firebase emulator (FIREBASE-PLAN.md F4/F5; Gandalf's answers 2 Dec 2026):
-// Google sign-in, invited friends only, start fresh, the player follows you to another device, godmode only for Gandalf.
+// Google sign-in (anyone can make an account), start fresh, the player follows you to another device, godmode only for Gandalf.
 // Run: npm run test:bench-cloud
 import { test, expect } from '@playwright/test';
 
@@ -10,7 +10,7 @@ const OWNER = { Authorization: 'Bearer owner', 'Content-Type': 'application/json
 async function resetCloud(request) {
   await request.delete(FS + '/emulator/v1/projects/' + P + '/databases/(default)/documents');
   await request.delete(AUTH + '/emulator/v1/projects/' + P + '/accounts');
-  for (const [email, admin] of [['gandalf@test.nl', true], ['friend@test.nl', false]]) {
+  for (const [email, admin] of [['gandalf@test.nl', true]]) {   // only the admin is listed; everyone else just signs up
     await request.post(FS + '/v1/projects/' + P + '/databases/(default)/documents/allowlist?documentId=' + email,
       { headers: OWNER, data: { fields: { admin: { booleanValue: admin } } } });
   }
@@ -33,14 +33,15 @@ async function newPlayer(page, email, name) {
 
 test.beforeEach(async ({ request }) => { await resetCloud(request); });
 
-test('Sign in with Google, invited only, then the name once', async ({ page, request }) => {
+test('Sign in with Google makes your account: the name once', async ({ page, request }) => {
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(URL + '#dashboard');
   await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
   await expect(page.locator('body')).toHaveAttribute('data-route', 'login');
 
-  await signIn(page, 'stranger@test.nl');
-  await expect(page.getByText('Not on the list yet')).toBeVisible();
+  await expect(page.getByText('New here? Signing in makes your account.')).toBeVisible();
+  await signIn(page, 'stranger@test.nl');   // not on any list: still gets an account
+  await expect(page.getByText('What’s your name?')).toBeVisible();
   await page.getByRole('button', { name: 'Use another account' }).click();
   await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
 

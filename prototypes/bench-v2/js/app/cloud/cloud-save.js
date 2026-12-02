@@ -12,7 +12,8 @@
   /* The fields a player document may have (firestore.rules allows exactly these). */
   const KEYS = ['name', 'createdAt', 'lastSeen', 'coins', 'collection', 'copies', 'seen', 'packs', 'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion'];
   const clone = (o) => JSON.parse(JSON.stringify(o));
-  /* state: loading → signed-out | not-invited | new (signed in, no player yet) | ready; error = Firebase didn't load */
+  /* state: loading → signed-out | new (signed in, no player yet) | ready; error = Firebase didn't load.
+     Anyone with a Google account can play (Gandalf, 2 Dec); the allowlist only marks the admin (godmode). */
   const st = { api: null, user: null, invite: null, player: null, state: 'loading', pending: 0, failed: false, unwatch: null };
 
   function toDoc(p) {
@@ -43,8 +44,7 @@
     if (st.unwatch) { st.unwatch(); st.unwatch = null; }
     st.user = user; st.player = null; st.invite = null;
     if (!user) { st.state = 'signed-out'; return; }
-    st.invite = await st.api.invite(user.email);
-    if (!st.invite) { st.state = 'not-invited'; return; }
+    st.invite = await st.api.invite(user.email);   // { admin } or null: everyone may play
     const data = await st.api.loadPlayer(user.uid);
     if (!data) { st.state = 'new'; return; }
     st.player = Object.assign(data, { id: user.uid, lastSeen: Date.now() });
@@ -58,7 +58,7 @@
     findByName: () => null,
     use: () => null,
     reset() { /* the cloud save is never wiped from the game */ },
-    /* Signed in and invited, no player yet → the first (and only) player of this account. */
+    /* Signed in, no player yet → the first (and only) player of this account. */
     create(text) {
       const c = Save.cleanName(text);
       if (c.error) return c;

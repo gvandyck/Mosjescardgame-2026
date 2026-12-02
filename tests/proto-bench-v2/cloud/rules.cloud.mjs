@@ -24,22 +24,23 @@ beforeEach(async () => {
   });
 });
 
-describe('Bench v2 rules: who may play', () => {
-  it('an invited friend can create their own player with 500 coins', async () => {
+describe('Bench v2 rules: who may play (anyone with a Google account, Gandalf 2 Dec)', () => {
+  it('a signed-in player can create their own player with 500 coins', async () => {
     await assertSucceeds(setDoc(doc(as('me', 'gandalf@test.nl'), 'players/me'), player()));
   });
-  it('the invite check ignores capital letters in the email', async () => {
-    await assertSucceeds(setDoc(doc(as('me', 'Gandalf@Test.nl'), 'players/me'), player()));
+  it('someone not on the admin list can make a player too', async () => {
+    await assertSucceeds(setDoc(doc(as('x', 'stranger@test.nl'), 'players/x'), player()));
   });
-  it('someone not on the list can not create a player', async () => {
-    await assertFails(setDoc(doc(as('x', 'stranger@test.nl'), 'players/x'), player()));
+  it('signed in without an email (not Google): nothing', async () => {
+    await assertFails(setDoc(doc(env.authenticatedContext('anon').firestore(), 'players/anon'), player()));
   });
   it('signed out: nothing', async () => {
     await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'players/friend')));
   });
-  it('you can read your own invite, not someone else’s, and never write one', async () => {
+  it('you can read your own admin entry (any capitals), not someone else’s, and never write one', async () => {
     const db = as('me', 'gandalf@test.nl');
     await assertSucceeds(getDoc(doc(db, 'allowlist/gandalf@test.nl')));
+    await assertSucceeds(getDoc(doc(as('me', 'Gandalf@Test.nl'), 'allowlist/gandalf@test.nl')));
     await assertFails(getDoc(doc(db, 'allowlist/friend@test.nl')));
     await assertFails(setDoc(doc(as('x', 'stranger@test.nl'), 'allowlist/stranger@test.nl'), { admin: true }));
   });

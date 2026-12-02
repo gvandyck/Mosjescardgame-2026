@@ -1,6 +1,7 @@
 rules_version = '2';
 // Bench v2 Firestore rules, Level A "friends' honour" (docs/proto-bench-v2/FIREBASE-PLAN.md §3–4, Gandalf's answers 2 Dec 2026).
-// - Only invited friends: allowlist/{email} must exist (Gandalf adds them in the console; { admin: true } = godmode).
+// - Anyone with a Google account can make a player (Gandalf, 2 Dec: "they'll make one themselves").
+//   allowlist/{email} with { admin: true } only marks the admin (godmode); Gandalf sets it in the console.
 // - You can only read and write your OWN player document; nobody can touch anyone else's.
 // - The shape is checked: known fields only, coins a whole number >= 0, a name of 1-20 letters, everyone starts with 500 coins.
 // Tests: tests/proto-bench-v2/cloud/rules.cloud.mjs (run on the emulator: npm run test:bench-cloud).
@@ -9,7 +10,6 @@ service cloud.firestore {
     function signedIn() { return request.auth != null && request.auth.token.email is string; }
     function myEmail() { return request.auth.token.email.lower(); }
     function isMe(uid) { return signedIn() && request.auth.uid == uid; }
-    function invited() { return exists(/databases/$(db)/documents/allowlist/$(myEmail())); }
 
     function validPlayer(d) {
       return d.keys().hasOnly(['name', 'createdAt', 'lastSeen', 'coins', 'collection', 'copies', 'seen', 'packs',
@@ -33,9 +33,9 @@ service cloud.firestore {
     }
 
     match /players/{uid} {
-      allow read: if isMe(uid) && invited();
-      allow create: if isMe(uid) && invited() && validPlayer(request.resource.data) && request.resource.data.coins == 500;
-      allow update: if isMe(uid) && invited() && validPlayer(request.resource.data);
+      allow read: if isMe(uid);
+      allow create: if isMe(uid) && validPlayer(request.resource.data) && request.resource.data.coins == 500;
+      allow update: if isMe(uid) && validPlayer(request.resource.data);
       allow delete: if false;
     }
 

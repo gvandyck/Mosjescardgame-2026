@@ -1,6 +1,6 @@
-/* Bench v2: the Login panel in cloud mode (Gandalf, 2 Dec: Google sign-in, invited friends only, then the name friends know you by).
-   States come from MosjesSave.cloud.state(): signed-out → "Sign in with Google"; not-invited → "ask Gandalf";
-   new → type your name once; error → Firebase didn't load. login.js keeps the hero and calls render(). */
+/* Bench v2: the Login panel in cloud mode (Gandalf, 2 Dec: Google sign-in, anyone can make an account, then the name friends know you by).
+   States come from MosjesSave.cloud.state(): signed-out → "Sign in with Google"; new → type your name once;
+   error → Firebase didn't load. login.js keeps the hero and calls render(). */
 (function (global, Save) {
   'use strict';
   const esc = (s) => global.Shell.esc(s);
@@ -16,10 +16,7 @@
     if (state === 'signed-out') {
       return '<h2>Sign in to play</h2><p class="sub">Your cards follow you to every device.</p>' +
         '<button class="btn primary big" data-do="google">Sign in with Google</button><p class="err" role="alert" hidden></p>' +
-        '<p class="note">Only for invited friends.</p>';
-    }
-    if (state === 'not-invited') {
-      return '<h2>Not on the list yet</h2><p class="sub">This account isn’t invited. Ask Gandalf for an invite.</p>' + who;
+        '<p class="note">New here? Signing in makes your account.</p>';
     }
     if (state === 'new') return nameForm() + who;
     if (state === 'error') return '<h2>Can’t reach the save</h2><p class="sub">Check your connection and reload the page.</p>';
