@@ -3,7 +3,7 @@
 // SHOT_DIR=<folder> saves one screenshot per screen: <nn>-<screen>-<phone|desktop>.png.
 import { test, expect } from '@playwright/test';
 
-const URL = '/prototypes/bench-v2/index.html';
+const URL = '/prototypes/bench-v2/index.html?local';  // ?local: always the device save, even once a Firebase config exists
 const SHOTS = process.env.SHOT_DIR;
 const route = (page) => page.evaluate(() => window.Shell.current());
 const me = (page) => page.evaluate(() => window.MosjesSave.me());

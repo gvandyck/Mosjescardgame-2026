@@ -69,5 +69,5 @@
     UI.st.reward = { result, coins, total: me.coins, wins: me.stats.wins, losses: me.stats.losses };
   };
 
-  Shell.boot();
+  Save.start(Shell.boot);
 })(window, window.Shell, window.UI, window.MosjesSave);

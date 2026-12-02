@@ -1,5 +1,6 @@
 /* Bench v2 app shell: the local save (one localStorage key). Profiles per device, the current player.
-   Firebase comes later; keep every read and write of the save in this file so it can be swapped. */
+   The cloud save (Firebase) swaps these methods in js/app/cloud/cloud-save.js; keep every read and write of the save
+   behind this API so both backends work for every screen. */
 (function (global) {
   'use strict';
   const KEY = 'mosjes.benchv2.save';
@@ -44,7 +45,12 @@
   }
 
   const Save = {
-    KEY, NAME_MAX, cleanName,
+    KEY, NAME_MAX, VERSION, cleanName,
+    mode: 'local',
+    /* A fresh copy of the shared player fields. */
+    defaults: () => JSON.parse(JSON.stringify(DEFAULTS)),
+    /* Start the app: the local save is ready at once (the cloud save waits for sign-in). */
+    start(boot) { boot(); },
     /* All profiles on this device, last played first. */
     profiles() {
       const p = read().profiles;

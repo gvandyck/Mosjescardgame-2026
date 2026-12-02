@@ -13,11 +13,13 @@
     }
   } catch (e) { /* private mode: godmode only for this visit */ }
 
-  const on = () => { try { return localStorage.getItem(KEY) === '1' || (q.has('godmode') && q.get('godmode') !== '0'); } catch (e) { return false; } };
+  /* Online (cloud save) only Gandalf's account may use it (his answer, 2 Dec): allowlist/{his email} has admin: true. */
+  const allowed = () => Save.mode !== 'cloud' || Save.cloud.isAdmin();
+  const on = () => allowed() && (() => { try { return localStorage.getItem(KEY) === '1' || (q.has('godmode') && q.get('godmode') !== '0'); } catch (e) { return false; } })();
   global.MosjesGodmode = { on, COINS };
-  if (!on()) return;
+  if (!on() && Save.mode !== 'cloud') return;   // cloud: the account is only known after sign-in, so check on every use
 
-  const topUp = () => { if (Save.current() && Save.me().coins < COINS) Save.changeMe((p) => { p.coins = COINS; }); };
+  const topUp = () => { if (on() && Save.current() && Save.me().coins < COINS) Save.changeMe((p) => { p.coins = COINS; }); };
   const freeReady = Store.freeReady;
   Store.freeReady = function () { return on() ? true : freeReady.apply(Store, arguments); };
   topUp();

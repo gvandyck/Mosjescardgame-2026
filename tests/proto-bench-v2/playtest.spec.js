@@ -5,7 +5,7 @@
 // Run: npx playwright test -c tests/proto-bench-v2/playwright.config.cjs
 import { test, expect } from '@playwright/test';
 
-const URL = '/prototypes/bench-v2/index.html';
+const URL = '/prototypes/bench-v2/index.html?local';  // ?local: always the device save, even once a Firebase config exists
 const SHOTS = process.env.SHOT_DIR, shot = new Set();
 /* With SHOT_DIR set, save the first screenshot of each screen (for the playtest report). */
 async function snap(page, name) {

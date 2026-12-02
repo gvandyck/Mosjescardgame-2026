@@ -1,0 +1,48 @@
+/* Bench v2 cloud save: the only file that talks to Firebase (docs/proto-bench-v2/FIREBASE-PLAN.md, Level A "friends' honour").
+   An ES module, loaded by save.js with import() only in cloud mode, so the local game never downloads Firebase.
+   Data: players/{uid} = one player (the same fields as the local save); allowlist/{email} = who may play ({ admin: true } for godmode).
+   Gandalf's answers (2 Dec): Google sign-in, invited friends only, start fresh, a project just for Bench, godmode only for him. */
+const V = '11.10.0', BASE = 'https://www.gstatic.com/firebasejs/' + V + '/';
+/* The emulator needs no real project: a "demo-" id never reaches Google's servers. */
+const EMULATOR_CONFIG = { apiKey: 'demo-key', authDomain: 'demo-mosjes-bench.firebaseapp.com', projectId: 'demo-mosjes-bench' };
+
+export async function connect({ config, emulator }) {
+  const [appMod, authMod, fs] = await Promise.all([
+    import(BASE + 'firebase-app.js'), import(BASE + 'firebase-auth.js'), import(BASE + 'firebase-firestore.js')
+  ]);
+  const app = appMod.initializeApp(emulator ? EMULATOR_CONFIG : config, 'mosjes-bench');
+  const auth = authMod.getAuth(app);
+  /* Keep a copy on the device: the player opens from it on a bad connection, writes wait until the phone is back online. */
+  const db = fs.initializeFirestore(app, emulator ? {} : { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) });
+  if (emulator) {
+    authMod.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+    fs.connectFirestoreEmulator(db, '127.0.0.1', 8080);
+  }
+  const playerRef = (uid) => fs.doc(db, 'players', uid);
+
+  return {
+    emulator: !!emulator,
+    /* cb(user or null) on every sign-in / sign-out (also once at start). */
+    onAuth: (cb) => authMod.onAuthStateChanged(auth, cb),
+    signIn: () => authMod.signInWithPopup(auth, new authMod.GoogleAuthProvider()),
+    signOut: () => authMod.signOut(auth),
+    /* Emulator only (tests): sign in as a fake Google account, no popup. */
+    testSignIn(email) {
+      if (!emulator) throw new Error('testSignIn is for the emulator only');
+      const token = JSON.stringify({ sub: 'g-' + email.replace(/\W/g, ''), email, email_verified: true });
+      return authMod.signInWithCredential(auth, authMod.GoogleAuthProvider.credential(token));
+    },
+    /* null = not on the invite list; otherwise { admin } */
+    async invite(email) {
+      try {
+        const s = await fs.getDoc(fs.doc(db, 'allowlist', String(email).toLowerCase()));
+        return s.exists() ? { admin: s.data().admin === true } : null;
+      } catch (e) { return null; }
+    },
+    async loadPlayer(uid) { const s = await fs.getDoc(playerRef(uid)); return s.exists() ? s.data() : null; },
+    /* The whole player document; resolves when the server has it (stays pending while offline). */
+    savePlayer: (uid, data) => fs.setDoc(playerRef(uid), data),
+    /* cb(data) when the player changes somewhere else (the other device). Our own pending writes are skipped. */
+    watchPlayer: (uid, cb) => fs.onSnapshot(playerRef(uid), (s) => { if (s.exists() && !s.metadata.hasPendingWrites) cb(s.data()); })
+  };
+}

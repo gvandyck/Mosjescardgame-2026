@@ -183,6 +183,17 @@ All 7 recommended answers taken:
 
 `ui/card-face-final` is merged into `proto/bench-v2` (2 Dec, a010db9), so the build can start from there.
 
+## Build progress (branch `feature/bench-firebase`, from `proto/bench-v2`)
+**2 Dec 2026: F2–F5 built and tested on the emulator. Nothing online yet (F6 waits for Gandalf).**
+- **Cloud mode** = a Firebase config in `prototypes/bench-v2/js/app/cloud/config.js` (still `null`) or `?emulator`; `?local` always forces the device save. With no config the game is exactly as before. All Bench specs now open `index.html?local`.
+- `js/app/cloud/cloud.js`: the only file that talks to Firebase (SDK 11.10.0 from gstatic, loaded only in cloud mode). `cloud-save.js` swaps the `MosjesSave` methods for the cloud ones (same API, so no screen changed): the player is loaded once into memory and every change writes the whole document in the background; a chip shows "Saving…" / "Offline". Device copy on (`persistentLocalCache`).
+- Login: `cloud/signin-panel.js`: Sign in with Google → not invited = "ask Gandalf" → the name once → dashboard. The dashboard's "Switch player" becomes "Sign out".
+- Godmode online only when `allowlist/{email}` has `admin: true`.
+- `prototypes/bench-v2/firestore.rules` + `firebase.json` + `.firebaserc` (`demo-mosjes-bench`, an emulator-only id; the V4 `card-game-2026` files at the repo root are untouched).
+- **Tests:** `npm run test:bench-cloud` (needs Java 21, installed 2 Dec): 14 rules tests (invite only, only your own data, 500 to start, no negative coins, no unknown fields) + 3 Playwright specs on the emulator (sign-in flow, the save follows you to a reload and a second device, godmode only for the admin).
+- **Changed from the plan:** F1 (named actions) skipped: it only matters for Level B, and Gandalf chose Level A. Slabs stay inside the player document (no subcollection) to keep one read per start; split them out when friends get to see each other's slabs (F8).
+- **Next (F6, needs Gandalf):** he creates the Firebase project `mosjes-bench` (Firestore + Google sign-in), we paste its web config into `config.js`, add the friends' emails to `allowlist` in the console, deploy the rules, and make a 7-day Hosting preview link. Before that: shrink the card art (~39 MB) and decide how Hosting serves the art that lives outside `prototypes/bench-v2/` (`../../` paths).
+
 ## Questions for Gandalf
 Each with a recommended answer. None of them block the plan; they block the build.
 

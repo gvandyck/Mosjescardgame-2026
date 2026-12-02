@@ -2,7 +2,7 @@
 // Run: BENCH_PORT=5522 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs collection
 import { test, expect } from '@playwright/test';
 
-const URL = '/prototypes/bench-v2/index.html';
+const URL = '/prototypes/bench-v2/index.html?local';  // ?local: always the device save, even once a Firebase config exists
 const SHOTS = process.env.SHOT_DIR;
 
 async function login(page, name = 'Gandalf') {

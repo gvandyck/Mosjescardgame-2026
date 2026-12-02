@@ -5,6 +5,7 @@ const PORT = +(process.env.BENCH_PORT || 5510);
 module.exports = defineConfig({
   testDir: '.',
   testMatch: ['*.spec.js'],
+  testIgnore: ['cloud/**'],   // the cloud specs need the Firebase emulator: npm run test:bench-cloud
   timeout: 240000,
   workers: 1,
   webServer: { command: 'npx http-server . -p ' + PORT + ' -c-1 -s', port: PORT, cwd: '../..', reuseExistingServer: true },

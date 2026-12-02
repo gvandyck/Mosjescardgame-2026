@@ -26,14 +26,13 @@
   }
 
   function render(el) {
+    if (Save.mode === 'cloud') return renderCloud(el);
     const list = Save.profiles();
     const who = list.length
       ? '<h2>Who’s playing?</h2><div class="profiles">' + list.map(profileTile).join('') + '</div>' +
         '<p class="or"><span>or a new player</span></p>'
       : '<h2>What’s your name?</h2><p class="sub">Pick the name your friends know you by.</p>';
-    el.innerHTML = '<div class="shell-page login">' +
-      '<section class="login-hero"><p class="eyebrow">Bench v2 · playtest prototype</p><h1 class="title">MOSJES</h1>' +
-      '<p class="tagline">The card game about one real friend group.</p>' + fan() + '</section>' +
+    el.innerHTML = '<div class="shell-page login">' + hero() +
       '<section class="glass login-panel">' + who +
       '<form class="newplayer" novalidate><label class="fld">' + (list.length ? 'New player' : 'Your name') +
       '<input id="name" name="name" maxlength="' + Save.NAME_MAX * 2 + '" autocomplete="nickname" autocapitalize="words" enterkeyhint="go" placeholder="Your name"></label>' +
@@ -57,6 +56,16 @@
       if (!b) return;
       if (Save.use(b.dataset.id)) Shell.go('dashboard');
     };
+  }
+
+  /* Cloud mode: the same hero, the sign-in panel (js/app/cloud/signin-panel.js). */
+  function renderCloud(el) {
+    el.innerHTML = '<div class="shell-page login">' + hero() + '<section class="glass login-panel"></section></div>';
+    global.MosjesSigninPanel.render(el, el.querySelector('.login-panel'));
+  }
+  function hero() {
+    return '<section class="login-hero"><p class="eyebrow">Bench v2 · playtest prototype</p><h1 class="title">MOSJES</h1>' +
+      '<p class="tagline">The card game about one real friend group.</p>' + fan() + '</section>';
   }
 
   Shell.route('login', { render, guestOnly: true });

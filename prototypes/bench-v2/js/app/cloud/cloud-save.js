@@ -1,0 +1,107 @@
+/* Bench v2: the cloud backend of MosjesSave (FIREBASE-PLAN.md §5, step F2/F5). Same API as the local save, so no screen changes:
+   at sign-in the player document is loaded once into memory; me() reads memory; changeMe() changes memory at once
+   and sends the whole document in the background (a small chip shows "Saving…" / "Offline").
+   Cloud mode = a Firebase config (cloud/config.js) or ?emulator, and no ?local. Otherwise nothing here runs. */
+(function (global, Save) {
+  'use strict';
+  const q = new URLSearchParams(global.location.search);
+  const emulator = q.has('emulator');
+  Save.mode = !q.has('local') && (emulator || !!global.MosjesCloudConfig) ? 'cloud' : 'local';
+  if (Save.mode !== 'cloud') return;
+
+  /* The fields a player document may have (firestore.rules allows exactly these). */
+  const KEYS = ['name', 'createdAt', 'lastSeen', 'coins', 'collection', 'copies', 'seen', 'packs', 'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion'];
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  /* state: loading → signed-out | not-invited | new (signed in, no player yet) | ready; error = Firebase didn't load */
+  const st = { api: null, user: null, invite: null, player: null, state: 'loading', pending: 0, failed: false, unwatch: null };
+
+  function toDoc(p) {
+    const d = {};
+    KEYS.forEach((k) => { if (p[k] !== undefined) d[k] = p[k]; });
+    d.saveVersion = Save.VERSION;
+    return clone(d);
+  }
+  function chip() {
+    let el = document.getElementById('cloud-chip');
+    if (!el) { el = document.createElement('div'); el.id = 'cloud-chip'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    const text = !global.navigator.onLine ? 'Offline · saved on this device' : st.failed ? 'Not saved · reload to try again' : st.pending ? 'Saving…' : '';
+    el.textContent = text; el.hidden = !text; el.className = st.failed ? 'bad' : '';
+  }
+  function write() {
+    if (!st.user || !st.player) return;
+    st.pending++; chip();
+    st.api.savePlayer(st.user.uid, toDoc(st.player))
+      .then(() => { st.failed = false; }, (e) => { st.failed = true; console.error('[cloud] save failed', e); })
+      .finally(() => { st.pending--; chip(); });
+  }
+  function watch() {
+    if (st.unwatch) st.unwatch();
+    st.unwatch = st.api.watchPlayer(st.user.uid, (data) => { st.player = Object.assign(data, { id: st.user.uid }); });
+  }
+
+  async function onUser(user) {
+    if (st.unwatch) { st.unwatch(); st.unwatch = null; }
+    st.user = user; st.player = null; st.invite = null;
+    if (!user) { st.state = 'signed-out'; return; }
+    st.invite = await st.api.invite(user.email);
+    if (!st.invite) { st.state = 'not-invited'; return; }
+    const data = await st.api.loadPlayer(user.uid);
+    if (!data) { st.state = 'new'; return; }
+    st.player = Object.assign(data, { id: user.uid, lastSeen: Date.now() });
+    st.state = 'ready';
+    write(); watch();
+  }
+
+  Object.assign(Save, {
+    profiles: () => [],
+    current: () => st.player,
+    findByName: () => null,
+    use: () => null,
+    reset() { /* the cloud save is never wiped from the game */ },
+    /* Signed in and invited, no player yet → the first (and only) player of this account. */
+    create(text) {
+      const c = Save.cleanName(text);
+      if (c.error) return c;
+      if (st.state !== 'new') return { error: 'Sign in first.' };
+      const now = Date.now();
+      st.player = Object.assign(Save.defaults(), { id: st.user.uid, name: c.name, createdAt: now, lastSeen: now });
+      st.state = 'ready';
+      write(); watch();
+      return { profile: st.player };
+    },
+    logout() { st.player = null; st.state = 'signed-out'; st.api.signOut(); },
+    update(id, patch) { if (!st.player) return null; Object.assign(st.player, patch, { id: st.user.uid }); write(); return st.player; },
+    me: () => (st.player ? Object.assign(Save.defaults(), clone(st.player)) : null),
+    changeMe(fn) {
+      if (!st.player) return null;
+      const p = Object.assign(Save.defaults(), clone(st.player));
+      fn(p);
+      p.id = st.user.uid;
+      st.player = p;
+      write();
+      return p;
+    },
+    /* Wait for Firebase and the signed-in player, then boot(). Later sign-ins / sign-outs re-route. */
+    start(boot) {
+      let booted = false;
+      const go = () => { if (!booted) { booted = true; boot(); } else global.Shell.go(global.Shell.home()); };
+      document.getElementById('screen').hidden = false;
+      document.getElementById('screen').innerHTML = '<div class="shell-page login"><p class="cloud-wait">Connecting…</p></div>';
+      import(new URL('js/app/cloud/cloud.js', document.baseURI).href)
+        .then((m) => m.connect({ config: global.MosjesCloudConfig, emulator }))
+        .then((api) => { st.api = api; api.onAuth((u) => onUser(u).catch((e) => { console.error('[cloud]', e); st.state = 'error'; }).then(go)); },
+          (e) => { console.error('[cloud] Firebase did not load', e); st.state = 'error'; go(); });
+      global.addEventListener('online', chip); global.addEventListener('offline', chip);
+    },
+    cloud: {
+      state: () => st.state,
+      email: () => (st.user ? st.user.email : ''),
+      isAdmin: () => !!(st.invite && st.invite.admin),
+      saving: () => st.pending,
+      signIn: () => st.api.signIn(),
+      signOut: () => Save.logout(),
+      /* Tests on the emulator only. */
+      testSignIn: (email) => st.api.testSignIn(email)
+    }
+  });
+})(window, window.MosjesSave);

@@ -1,0 +1,44 @@
+rules_version = '2';
+// Bench v2 Firestore rules, Level A "friends' honour" (docs/proto-bench-v2/FIREBASE-PLAN.md §3–4, Gandalf's answers 2 Dec 2026).
+// - Only invited friends: allowlist/{email} must exist (Gandalf adds them in the console; { admin: true } = godmode).
+// - You can only read and write your OWN player document; nobody can touch anyone else's.
+// - The shape is checked: known fields only, coins a whole number >= 0, a name of 1-20 letters, everyone starts with 500 coins.
+// Tests: tests/proto-bench-v2/cloud/rules.cloud.ts (run on the emulator: npm run test:bench-cloud).
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email is string; }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function invited() { return exists(/databases/$(db)/documents/allowlist/$(myEmail())); }
+
+    function validPlayer(d) {
+      return d.keys().hasOnly(['name', 'createdAt', 'lastSeen', 'coins', 'collection', 'copies', 'seen', 'packs',
+                               'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion'])
+        && d.keys().hasAll(['name', 'coins', 'saveVersion'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
+        && d.coins is int && d.coins >= 0
+        && d.saveVersion == 2
+        && (!('collection' in d) || d.collection is map)
+        && (!('copies' in d) || d.copies is map)
+        && (!('seen' in d) || d.seen is map)
+        && (!('packs' in d) || d.packs is map)
+        && (!('slabs' in d) || d.slabs is list)
+        && (!('stats' in d) || d.stats is map)
+        && (!('daily' in d) || d.daily is map);
+    }
+
+    match /allowlist/{email} {
+      allow read: if signedIn() && myEmail() == email;   // you may check your own invite, nothing else
+      allow write: if false;                             // only Gandalf, in the Firebase console
+    }
+
+    match /players/{uid} {
+      allow read: if isMe(uid) && invited();
+      allow create: if isMe(uid) && invited() && validPlayer(request.resource.data) && request.resource.data.coins == 500;
+      allow update: if isMe(uid) && invited() && validPlayer(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /{document=**} { allow read, write: if false; }   // everything else is closed
+  }
+}

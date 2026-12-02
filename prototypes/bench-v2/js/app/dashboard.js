@@ -48,7 +48,7 @@
       '<span class="coins" data-k="coins" aria-label="' + num(s.coins) + ' coins">' + COIN + num(s.coins) + '</span>' +
       '<div class="who"><span class="avatar you">' + esc(Shell.initials(p.name)) + '</span>' +
       '<span class="who-name"><b>' + esc(p.name) + '</b><small>Bench v2 · playtest</small></span></div>' +
-      '<button class="btn ghost" data-do="switch">Switch player</button></header>';
+      '<button class="btn ghost" data-do="switch">' + (Save.mode === 'cloud' ? 'Sign out' : 'Switch player') + '</button></header>';
   }
 
   function hero(p, s) {

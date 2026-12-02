@@ -77,3 +77,12 @@
 #screen .pick .chip.on { border-color: var(--brand-red); color: var(--ui-text); background: rgba(190,30,44,.25); }
 #screen .slabs-page .pick.on .mc { box-shadow: 0 0 0 3px var(--brand-red), 0 0 30px rgba(190,30,44,.45); }
 #screen .slabs-page .pick.on .pk-n { color: var(--ui-text); }
+
+/* Cloud save (js/app/cloud/): the "Saving… / Offline" chip and the sign-in panel bits. */
+#cloud-chip { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 90;
+  padding: 6px 12px; border-radius: 999px; background: rgba(12, 11, 17, .86); color: #fff; font: 600 12px/1.2 system-ui, sans-serif;
+  border: 1px solid rgba(255, 255, 255, .18); pointer-events: none; }
+#cloud-chip.bad { background: var(--brand-red); border-color: transparent; }
+#cloud-chip[hidden] { display: none; }
+.cloud-wait { text-align: center; opacity: .75; padding: 24px 0; }
+.login-panel .link { background: none; border: 0; padding: 0; color: #fff; text-decoration: underline; font: inherit; cursor: pointer; }
