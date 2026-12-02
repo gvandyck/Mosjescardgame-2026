@@ -1,0 +1,46 @@
+// Bench v2: build the folder Firebase Hosting serves (FIREBASE-PLAN.md F6).
+// Run from the repo root:  node prototypes/bench-v2/tools/build-hosting.cjs
+// Output: prototypes/bench-v2/dist/ with the repo layout kept (dist/prototypes/bench-v2/ + dist/assets/...),
+// so every '../../assets/...' path in the game works unchanged. Only the assets the game names are copied
+// (found by scanning its js/css/data/html for "assets/<file>"). The site root redirects to the game (firebase.json).
+const fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '../../..'), BENCH = path.join(ROOT, 'prototypes/bench-v2'), DIST = path.join(BENCH, 'dist');
+const SKIP = new Set(['dist', 'tools', 'firebase.json', '.firebaserc', 'firestore.rules', 'firebase-debug.log', '.firebase']);
+
+fs.rmSync(DIST, { recursive: true, force: true });
+function copyDir(from, to) {
+  fs.mkdirSync(to, { recursive: true });
+  for (const e of fs.readdirSync(from, { withFileTypes: true })) {
+    if (SKIP.has(e.name)) continue;
+    const a = path.join(from, e.name), b = path.join(to, e.name);
+    if (e.isDirectory()) copyDir(a, b); else fs.copyFileSync(a, b);
+  }
+}
+copyDir(BENCH, path.join(DIST, 'prototypes/bench-v2'));
+
+/* Every assets/... file the game names. */
+const RE = /assets\/[A-Za-z0-9 _.\/()'!-]+?\.(?:png|jpe?g|webp|svg|woff2|gif)/gi;
+const found = new Set();
+(function scan(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { if (!SKIP.has(e.name) && e.name !== 'img') scan(p); continue; }
+    if (!/\.(js|css|json|html)$/.test(e.name)) continue;
+    const text = fs.readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');   // a path named only in a comment isn't used
+    for (const m of text.match(RE) || []) found.add(m);
+  }
+})(BENCH);
+let bytes = 0, missing = [];
+for (const rel of [...found].sort()) {
+  const src = path.join(ROOT, rel);
+  if (!fs.existsSync(src)) { missing.push(rel); continue; }
+  fs.mkdirSync(path.dirname(path.join(DIST, rel)), { recursive: true });
+  fs.copyFileSync(src, path.join(DIST, rel));
+  bytes += fs.statSync(src).size;
+}
+/* The site root forwards to the game (keeps the repo layout, so the game's own address stays /prototypes/bench-v2/). */
+fs.writeFileSync(path.join(DIST, 'index.html'), '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex">' +
+  '<meta http-equiv="refresh" content="0; url=prototypes/bench-v2/"><title>MOSJES</title><a href="prototypes/bench-v2/">MOSJES Bench</a>');
+fs.writeFileSync(path.join(DIST, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+console.log('Bench hosting build: ' + found.size + ' assets (' + (bytes / 1048576).toFixed(1) + ' MB) → ' + path.relative(ROOT, DIST));
+if (missing.length) { console.error('MISSING: ' + missing.join(', ')); process.exit(1); }
