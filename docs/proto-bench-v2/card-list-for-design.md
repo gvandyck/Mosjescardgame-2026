@@ -1,5 +1,7 @@
 # MOSJES Bench v2: every card in the game today
 
+**2 Dec balance:** Gamekamer won only 21 of 100 bot games vs Sterke Jongens. Gandalf chose: boost Gamekamer and weaken Sterke Jongens a bit, aim for even. Gamekamer Mosjes +20 HP and +20 damage, Michelle Ironman 30, Alyssa Charge! 40, Gandoe 110 HP. Now 507 vs 493 of 1000 bot games.
+
 **1 Dec update:** 46 new cards added, marked **NEW**. They are older 2.0 cards rewritten Pokémon-style, with simple effects (one job per card). They are drafts: not in the prototype deck or `deck.json` yet. Each one says which old card it came from.
 
 *For Claude Design: brainstorm new cards. Written 30 Nov 2026 from the live prototype data (`prototypes/bench-v2/data/deck.json`, rarities from `data/packs.json`). Everything is a playtest placeholder, not FINAL.*
@@ -43,13 +45,13 @@ Physical · 120 HP · weak to Creative (+20) · retreat 2 · ★ Rare · 1× in 
 Physical · 110 HP · weak to Creative (+20) · retreat 2 · ★ Rare · 1× in deck
 
 - **Ability:** This Mosje takes 10 less damage from attacks.
-- **Ironman** (P any): 40
+- **Ironman** (P any): 30 *(balance 2 Dec, was 40)*
 
 ### Alyssa, The Bulldozer
 Physical · 100 HP · weak to Creative (+20) · retreat 1 · ★ Rare · 1× in deck
 
 - **Ability:** While this Mosje has 50 or more damage on it, Charge! does +20.
-- **Charge!** (P any): 50. Put 10 damage on this Mosje.
+- **Charge!** (P any): 40. Put 10 damage on this Mosje. *(balance 2 Dec, was 50)*
 
 ### Gandoe, The Cloude Wizard
 Digital · 90 HP · weak to Physical (+20) · retreat 1 · ★ Rare · 1× in deck
@@ -64,9 +66,9 @@ Digital · 70 HP · weak to Physical (+20) · retreat free · ★ Rare · 1× in
 - **World Record Run** (D): 20+. If this Mosje moved from your Bench to Active this turn: +30.
 
 ### Coert, The Hawaiian Tech Savant
-Digital · 90 HP · weak to Physical (+20) · retreat 1 · ★ Rare · 1× in deck
+Digital · 110 HP *(balance 2 Dec, was 90)* · weak to Physical (+20) · retreat 1 · ★ Rare · 1× in deck
 
-- **Aloha Tech Support** (D any): 30. Attach 1 Basic Energy from your discard pile to one of your Benched Mosjes.
+- **Aloha Tech Support** (D any): 50. Attach 1 Basic Energy from your discard pile to one of your Benched Mosjes. *(balance 2 Dec, was 30)*
 
 ### Ronald, Dr. Phill-osoof
 Creative · 100 HP · weak to Digital (+20) · retreat 1 · ★ Rare · 1× in deck
@@ -75,9 +77,9 @@ Creative · 100 HP · weak to Digital (+20) · retreat 1 · ★ Rare · 1× in d
 - **Ongevraagd Advies** (C any any): 50. Your opponent's Active can't retreat during your opponent's next turn.
 
 ### Binti, The Sharp Tongue
-Creative · 80 HP · weak to Digital (+20) · retreat 1 · ★ Rare · 1× in deck
+Creative · 100 HP *(balance 2 Dec, was 80)* · weak to Digital (+20) · retreat 1 · ★ Rare · 1× in deck
 
-- **Binti Brandt** (C any): 20. Put 20 damage on 1 opponent Benched Mosje.
+- **Binti Brandt** (C any): 40. Put 20 damage on 1 opponent Benched Mosje. *(balance 2 Dec, was 20)*
 
 ### Ronald, The Master Chef · NEW
 Physical · 100 HP · weak to Creative (+20) · retreat 2 · ★ Rare · draft, not in the deck
@@ -95,7 +97,7 @@ Physical · 90 HP · weak to Creative (+20) · retreat 1 · ★ Rare · draft, n
 - **Over Alle Daken** (P any): 30. Roll 1 die. 4+: prevent all damage from attacks done to this Mosje during your opponent's next turn.
 
 ### Gandoe, The Destroyer · NEW
-Physical · 130 HP · weak to Creative (+20) · retreat 3 · ★ Rare · draft, not in the deck
+Physical · 110 HP *(balance 2 Dec, was 130)* · weak to Creative (+20) · retreat 3 · ★ Rare · draft, not in the deck
 *Art: `assets/mosje-art/gandoe-the-destroyer.jpg`.*
 *Was: Mosje ability (drop a level, once per game). Now a no-ability heavy hitter.*
 
@@ -156,21 +158,21 @@ Creative · 90 HP · weak to Digital (+20) · retreat 1 · ★ Rare · draft, no
 - **Drop de Beat** (C any any): 50
 
 ### Jeffrey, The Maple · NEW
-Digital · 110 HP · weak to Physical (+20) · retreat 2 · ★ Rare · draft, not in the deck
+Digital · 130 HP *(balance 2 Dec, was 110)* · weak to Physical (+20) · retreat 2 · ★ Rare · draft, not in the deck
 *Art: none yet. New 1 Dec: Jeffrey plays MapleStory.*
 
 - **Scroll Gokken** (D): Roll 1 die. 4+: this Mosje's attacks do +30 during your next turn.
-- **Bossen** (D any any): 60
+- **Bossen** (D any any): 80 *(balance 2 Dec, was 60)*
 
 ### Cless, The Grinder · NEW
-Digital · 90 HP · weak to Physical (+20) · retreat 2 · ★ Rare · draft, not in the deck
+Digital · 110 HP *(balance 2 Dec, was 90)* · weak to Physical (+20) · retreat 2 · ★ Rare · draft, not in the deck
 *Art: none yet. New 1 Dec: Cless is the highest level of the group in MapleStory.*
 
-- **Grinden** (D): 10. Attach 1 Basic Energy from your discard pile to this Mosje.
-- **Hoogste Level** (D any any): 70
+- **Grinden** (D): 30. Attach 1 Basic Energy from your discard pile to this Mosje.
+- **Hoogste Level** (D any any): 90 *(balance 2 Dec, was 70 and Grinden 10)*
 
 ### Chris, The Beatmaker · NEW
-Creative · 80 HP · weak to Digital (+20) · retreat 1 · ★ Rare · draft, not in the deck
+Creative · 100 HP *(balance 2 Dec, was 80)* · weak to Digital (+20) · retreat 1 · ★ Rare · draft, not in the deck
 *Art: none yet. New 1 Dec: Chris makes beats on the piano and wrote lots of ITG stepcharts.*
 
 - **Beatje Maken** (C): Draw 2.
