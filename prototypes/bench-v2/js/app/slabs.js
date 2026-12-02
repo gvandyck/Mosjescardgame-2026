@@ -122,7 +122,7 @@
       slab(s, { width: 'var(--tile-w)' }) + (featured ? '<span class="pin">Showcase</span>' : '') + '</button>';
   }
 
-  /* Condition block: copy tabs, a close-up of that copy (shifted picture, scratches), the guessed range,
+  /* Condition block: copy tabs, a close-up of that copy (shifted picture, scratches; tap it for the big view, js/app/cond-zoom.js), the guessed range,
      four meters with a clue each. withSend adds "Send this copy to grading" (Collection's card viewer). */
   function condMarkup(p, cardId, copy, withSend) {
     const list = Copies.list(p, cardId);
@@ -131,8 +131,9 @@
     const tabs = list.length > 1 ? '<div class="cond-copies" role="group" aria-label="Your copies">' + list.map((s, n) =>
       '<button class="chip' + (n === i ? ' on' : '') + '" data-copy="' + n + '" aria-pressed="' + (n === i) + '">Copy ' + (n + 1) + (FIN_MARK[s.finish] || '') + '</button>').join('') + '</div>' : '';
     return '<section class="cond" data-cond="' + esc(cardId) + '"><div class="cond-head"><h3>Condition</h3><small>your own guess, before grading</small></div>' + tabs +
-      '<div class="cond-body"><div class="cond-look" aria-hidden="true">' +
-      R.renderCard(d, { art: global.UI.art(d), width: 'var(--look-w, 104px)', finish: list[i].finish, condition: list[i].scores }) + '</div>' +
+      '<div class="cond-body"><button class="cond-look" data-zoom="' + i + '" aria-label="Look closer at copy ' + (i + 1) + '">' +
+      R.renderCard(d, { art: global.UI.art(d), width: 'var(--look-w, 104px)', finish: list[i].finish, condition: list[i].scores }) +
+      '<span class="cl-zoom" aria-hidden="true">⤢ Look closer</span></button>' +
       '<div class="cond-info"><p class="cond-range">Looks like a <b>' + c.lo + '–' + c.hi + '</b></p>' +
       '<ul class="cond-parts">' + c.parts.map((x) => '<li><span class="cp-name">' + x.name + '</span><span class="meter b' + x.band + '" aria-hidden="true"><i style="width:' + x.fill + '%"></i></span>' +
         '<span class="cp-pct">' + x.pct + '</span><small>' + x.clue + '</small></li>').join('') + '</ul></div></div>' +
@@ -145,10 +146,11 @@
     el.innerHTML = condMarkup(Save.me(), cardId, copy || 0, true);
     if (el._condTap) el.removeEventListener('click', el._condTap);
     el._condTap = (ev) => {
-      const b = ev.target.closest('[data-copy],[data-send]');
+      const b = ev.target.closest('[data-copy],[data-send],[data-zoom]');
       if (!b || !el.contains(b)) return;
       ev.stopPropagation();
-      if (b.dataset.copy != null) mountCondition(el, cardId, +b.dataset.copy);
+      if (b.dataset.zoom != null) global.MosjesCondZoom.open(cardId, +b.dataset.zoom, (n) => mountCondition(el, cardId, n));
+      else if (b.dataset.copy != null) mountCondition(el, cardId, +b.dataset.copy);
       else gradeCopy(cardId, +b.dataset.send);
     };
     el.addEventListener('click', el._condTap);
@@ -222,8 +224,9 @@
       '<p class="slab-hint" data-why>' + esc(why) + '</p>' +
       '<button class="btn primary big" data-do="seal"' + (can ? '' : ' disabled') + '>Seal &amp; grade · ' + COST + ' coins</button></aside></div></div>';
     el.onclick = (ev) => {
-      const b = ev.target.closest('[data-do],[data-pick],[data-copy]');
+      const b = ev.target.closest('[data-do],[data-pick],[data-copy],[data-zoom]');
       if (!b) return;
+      if (b.dataset.zoom != null) return global.MosjesCondZoom.open(flow.pick, +b.dataset.zoom, (n) => { flow.copy = n; renderGrade(el); });
       if (b.dataset.copy != null) { flow.copy = +b.dataset.copy; return renderGrade(el); }
       if (b.dataset.pick) { flow.pick = b.dataset.pick === flow.pick ? null : b.dataset.pick; flow.copy = 0; return renderGrade(el); }
       if (b.dataset.do === 'vault') Shell.go('slabs');
