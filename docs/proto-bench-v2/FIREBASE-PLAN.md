@@ -171,6 +171,18 @@ F1 and F2 are worth doing even before Firebase is chosen: they make the save cle
 
 ---
 
+## Answers (Gandalf, 2 Dec 2026)
+All 7 recommended answers taken:
+1. Google sign-in, then the name friends know you by.
+2. Friends' honour (rolls stay in the browser; nobody can touch another player's data). No card on file.
+3. Only invited friends (an email allow-list; Gandalf supplies the emails at build time).
+4. Start fresh: 500 coins + the starter deck.
+5. A new Firebase project just for Bench v2 (e.g. "mosjes-bench").
+6. Firebase Hosting temporary preview link, made only on Gandalf's go.
+7. `?godmode` online only for Gandalf's account.
+
+`ui/card-face-final` is merged into `proto/bench-v2` (2 Dec, a010db9), so the build can start from there.
+
 ## Questions for Gandalf
 Each with a recommended answer. None of them block the plan; they block the build.
 
