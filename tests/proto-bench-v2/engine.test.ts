@@ -7,7 +7,8 @@ import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
 const FILES = ['js/deck.js', 'js/engine/core.js', 'js/engine/setup.js', 'js/engine/costs.js', 'js/engine/damage.js',
-  'js/engine/legal.js', 'js/engine/actions.js', 'js/engine/effects.js', 'js/bot.js'];
+  'js/engine/legal.js', 'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js',
+  'js/engine/effects.js', 'js/bot.js', 'js/bot-answers.js', 'js/bot-piecies.js'];
 
 function load() {
   const ctx: any = vm.createContext({ console, Date, Math, JSON });
@@ -37,9 +38,10 @@ function board(p0: any, p1: any, extra: any = {}) {
 }
 
 describe('Bench v2 deck', () => {
-  it('has 30 cards with art that exists in the repo', () => {
-    const total = deck.cards.reduce((n: number, c: any) => n + c.copies, 0);
-    expect(total).toBe(30);
+  it('has 71 cards, three 30-card decks, and art that exists in the repo', () => {
+    expect(deck.cards.length).toBe(71);
+    expect(deck.decks.map((d: any) => d.id)).toEqual(['obby-crew', 'sterke-jongens', 'gamekamer']);
+    deck.decks.forEach((d: any) => expect(Object.values(d.cards).reduce((n: number, x: any) => n + x, 0), d.id).toBe(30));
     deck.cards.filter((c: any) => c.art).forEach((c: any) => {
       expect(fs.existsSync(path.resolve(ROOT, '../..', c.art)), c.art).toBe(true);
     });
@@ -86,7 +88,7 @@ describe('Damage maths (RULES.md §7)', () => {
   it('The Protector takes 30 off when the defender plays it', () => {
     const s = board({ active: mos('jeffrey-strongman', [EN.P, EN.P, EN.P]) }, { active: mos('gandoe-cloude-wizard', [EN.D]), hand: ['the-protector'] });
     let s2 = E.apply(s, { type: 'attack', index: 1 });
-    expect(s2.queue[0]).toMatchObject({ type: 'react', kind: 'protector', player: 1 });
+    expect(s2.queue[0]).toMatchObject({ type: 'react', kind: 'attack', player: 1, options: ['the-protector'] });
     s2 = E.apply(s2, { type: 'respond', use: true, pay: [] });
     expect(s2.players[1].active.damage).toBe(60 + 20 - 30);
     expect(s2.current).toBe(1); // attacking ended the turn

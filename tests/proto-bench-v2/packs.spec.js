@@ -15,7 +15,7 @@ async function player(page, packs, collection) {
   await page.evaluate(([pk, col]) => {
     const S = window.MosjesSave;
     S.reset(); S.create('Gandalf');
-    S.changeMe((p) => { p.packs = pk; p.collection = col || {}; p.starterDeck = { name: 'test', at: 0 }; }); // exact cards: no starter deck on top
+    S.changeMe((p) => { p.packs = pk; p.collection = col || {}; p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 }; }); // exact cards: no starter deck on top
   }, [packs, collection]);
   await page.goto(URL + '#packs');
   await page.reload();

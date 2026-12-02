@@ -13,6 +13,11 @@ async function login(page, name = 'Gandalf') {
   await page.evaluate((n) => { window.MosjesSave.reset(); window.MosjesSave.create(n); }, name);
   return errors;
 }
+async function withStarter(page, name) {
+  const errors = await login(page, name);
+  await page.evaluate(() => window.MosjesCollection.giveStarter('sterke-jongens'));
+  return errors;
+}
 const me = (page) => page.evaluate(() => window.MosjesSave.me());
 const deck = (page) => page.evaluate(() => window.MOSJES_DECK.cards.map((c) => ({ id: c.id, kind: c.kind, copies: c.copies || 1 })));
 async function noSideScroll(page) {
@@ -27,25 +32,45 @@ const SLABS = [
   { id: 's4', cardId: 'the-protector', grade: 7, at: 4 }
 ];
 
-test('Phone: a new player gets the starter deck once; counts, chips, Missing, new outline, viewer, back', async ({ page }) => {
+test('Phone: a new player picks a starter deck first, gets its 30 cards once; counts, chips, Missing, new outline, viewer, back', async ({ page }) => {
   const errors = await login(page);
   const cards = await deck(page);
+  const sj = await page.evaluate(() => window.MOSJES_DECK.decks.find((d) => d.id === 'sterke-jongens').cards);
+  const owned = Object.keys(sj).length;
+  // No starter deck yet: every screen sends you to the picker (2 Dec).
   await page.goto(URL + '#collection');
-  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('collection');
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('starter');
+  await expect(page.locator('#screen .st-deck')).toHaveCount(2);
+  await page.locator('#screen [data-do=all][data-deck=gamekamer]').click();
+  await expect(page.locator('#screen .st-list')).toContainText('Cless');
+  await page.locator('#screen [data-do=pick][data-deck=sterke-jongens]').click();
+  await expect(page.locator('#screen .st-sure')).toContainText('You can’t change it later.');
+  await page.locator('#screen [data-do=no]').click();
+  await expect(page.locator('#screen .st-sure')).toHaveCount(0);
+  expect((await me(page)).starterDeck).toBeFalsy();
+  await page.locator('#screen [data-do=pick][data-deck=sterke-jongens]').click();
+  await page.locator('#screen [data-do=yes]').click();
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
 
-  // Starter deck = the whole 30-card deck, given once, all seen.
+  // The starter deck = its 30 cards, given once, all seen. The picker is gone for good.
   let p = await me(page);
-  for (const c of cards) expect(p.collection[c.id]).toBe(c.copies);
+  for (const id of Object.keys(sj)) expect(p.collection[id]).toBe(sj[id]);
   expect(Object.values(p.collection).reduce((a, b) => a + b, 0)).toBe(30);
-  expect(p.starterDeck && p.starterDeck.at).toBeTruthy();
+  expect(p.starterDeck).toMatchObject({ id: 'sterke-jongens', name: 'Sterke Jongens' });
+  await page.goto(URL + '#starter');
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
+  await page.evaluate(() => window.MosjesCollection.giveStarter('gamekamer'));
   await page.reload();
   p = await me(page);
-  expect(p.collection['energy-physical']).toBe(3); // not given twice
+  expect(p.collection['energy-physical']).toBe(8); // not given twice
+  expect(p.collection['energy-digital']).toBeFalsy(); // and not the other deck
 
-  await expect(page.locator('.coll-counts [data-n=owned]')).toContainText(cards.length + ' / ' + cards.length);
+  await page.goto(URL + '#collection');
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('collection');
+  await expect(page.locator('.coll-counts [data-n=owned]')).toContainText(owned + ' / ' + cards.length);
   await expect(page.locator('.coll-grid .cell')).toHaveCount(cards.length);
   await expect(page.locator('.cell.new')).toHaveCount(0);
-  await expect(page.locator('.cell', { has: page.locator('[data-card=energy-physical]') }).locator('.count-badge')).toHaveText('×3');
+  await expect(page.locator('.cell', { has: page.locator('[data-card=energy-physical]') }).locator('.count-badge')).toHaveText('×8');
   await expect(page.locator('.vault.empty')).toBeVisible();
 
   // Chips filter by kind; Energy is the extra chip Gandalf asked for.
@@ -57,7 +82,7 @@ test('Phone: a new player gets the starter deck once; counts, chips, Missing, ne
     await expect(page.locator('.coll-grid .cell')).toHaveCount(cards.filter((c) => c.kind === k).length);
   }
   await page.locator('[data-filter=missing]').click();
-  await expect(page.locator('.coll-empty')).toContainText('every card');
+  await expect(page.locator('.coll-grid .cell.missing')).toHaveCount(cards.length - owned);
 
   // A card you don't own shows as "?", a new card gets the dashed outline once.
   await page.evaluate(() => window.MosjesSave.changeMe((m) => {
@@ -68,18 +93,18 @@ test('Phone: a new player gets the starter deck once; counts, chips, Missing, ne
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
   await page.goto(URL + '#collection');
   await page.locator('[data-filter=all]').click();
-  await expect(page.locator('.cell.missing')).toHaveCount(1);
+  await expect(page.locator('.cell.missing')).toHaveCount(cards.length - owned); // gym gone, arcade in
   await expect(page.locator('.cell.new')).toHaveCount(1);
   await expect(page.locator('.cell.new .count-badge')).toHaveText('×2');
   expect((await me(page)).seen['arcade']).toBe(true);
   await page.locator('[data-filter=missing]').click();
-  await expect(page.locator('.coll-grid .cell.missing')).toHaveCount(1);
+  await expect(page.locator('.coll-grid .cell.missing')).toHaveCount(cards.length - owned);
   await page.locator('[data-filter=all]').click();
   await page.reload();
   await expect(page.locator('.cell.new')).toHaveCount(0); // seen now
 
   // Tap a card → big view → Close.
-  await page.locator('[data-card=jeffrey-strongman]').click();
+  await page.locator('[data-card=michelle-iron-tuk]').click();
   await expect(page.locator('.coll-view .mc').first()).toBeVisible();
   await expect(page.locator('.coll-view')).toContainText('You own 1 copy');
   // The grade guess per copy (the Slabs screen's block) shows when that code is loaded (after the merge).
@@ -102,7 +127,7 @@ test('Phone: a new player gets the starter deck once; counts, chips, Missing, ne
 });
 
 test('Phone: Slab Vault shows the showcase slab big, the rest in a row (best first); tapping goes to the slab screen', async ({ page }) => {
-  const errors = await login(page);
+  const errors = await withStarter(page);
   await page.evaluate((slabs) => window.MosjesSave.changeMe((m) => { m.slabs = slabs; }), SLABS);
   await page.goto(URL + '#collection');
   // No showcase picked yet: the Slabs screen's pick (MosjesSlabs.featured) is used, which is the newest slab (s4, at: 4).
@@ -131,7 +156,7 @@ test('Phone: Slab Vault shows the showcase slab big, the rest in a row (best fir
 test('Desktop 1920×1080: vault on the left, a wide grid on the right, no sideways scrolling', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, hasTouch: false, isMobile: false });
   const page = await ctx.newPage();
-  const errors = await login(page);
+  const errors = await withStarter(page);
   await page.evaluate((slabs) => window.MosjesSave.changeMe((m) => { m.slabs = slabs; }), SLABS);
   await page.goto(URL + '#collection');
   await expect(page.locator('.coll-grid .cell').first()).toBeVisible();
@@ -142,7 +167,7 @@ test('Desktop 1920×1080: vault on the left, a wide grid on the right, no sidewa
   expect(cols).toBeGreaterThanOrEqual(5);
   await noSideScroll(page);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/collection-desktop.png' });
-  await page.locator('[data-card=gandoe-cloude-wizard]').click();
+  await page.locator('[data-card=gandoe-destroyer]').click();
   const v = await page.locator('.coll-view .mc').first().boundingBox();
   expect(v.height).toBeLessThanOrEqual(1080);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/collection-viewer-desktop.png' });
@@ -171,7 +196,7 @@ test('Without a player, #collection goes to Login', async ({ page }) => {
 for (const [label, vp] of [['phone 412', { width: 412, height: 915 }], ['phone 390', { width: 390, height: 844 }], ['desktop', { width: 1920, height: 1080 }]]) {
   test('Header (' + label + '): the back button fits its text and does not overlap the title or Shop', async ({ page }) => {
     await page.setViewportSize(vp);
-    await login(page);
+    await withStarter(page);
     await page.goto(URL + '#collection');
     await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('collection');
     const r = await page.evaluate(() => {

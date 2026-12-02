@@ -2,39 +2,58 @@
 (function (E) {
   'use strict';
 
-  /* Damage maths for one attack. diceHits: number of 4+ dice for Hocus Pocus (null = preview).
-     Returns { total, parts: [[label, n]], ko, range } in RULES.md §7 order. */
+  /* Attacks that roll dice: n dice, a hit is need+. per = damage per hit (Hocus Pocus, Stepchart), bonus = +n on a hit (Kattenknuffel). */
+  E.ATTACK_DICE = {
+    'Hocus Pocus': { n: 3, need: 4, per: 20 }, 'Stepchart': { n: 3, need: 4, per: 20 }, 'Kattenknuffel': { n: 1, need: 4, bonus: 20 },
+    'Over Alle Daken': { n: 1, need: 4 }, 'Dubbel of Niks': { n: 1, need: 4 }, 'Scroll Gokken': { n: 1, need: 4 }
+  };
+  const PETS = { 'bowie-stormey': ['Gandoe', 'Michelle'], 'viannapoes': ['Cless'], 'katten-vogels': ['Jisca', 'Alyssa'], 'mings-daggoe': ['Ming'], 'tony': ['Coert', 'Binti'] };
+  const TYPE_PLACE = { gym: 'Physical', woonkamer: 'Digital', 'het-podium': 'Creative' };
+  E.PETS = PETS;
+  E.petReduction = (petId, m) => (E.isFriend(m, PETS[petId]) ? 20 : 10);
+  const base = (atk) => (typeof atk.damage === 'number' ? atk.damage : parseInt(atk.damage, 10) || 0);
+
+  /* Damage maths for one attack, in RULES.md §7 order. opts: { hits (dice hits; undefined = preview), protector }.
+     Returns { total, parts: [[label, n]], ko, canKo, hpLeft, range (preview of a dice attack), noDamage }. */
   E.calcAttack = function (s, att, def, atkIndex, opts) {
     opts = opts || {};
-    const ad = E.def(att), dd = E.def(def), atk = ad.attacks[atkIndex];
+    const atk = E.def(att).attacks[atkIndex], dice = E.ATTACK_DICE[atk.name];
+    const rolls = dice && (dice.per || dice.bonus);
+    if (rolls && (opts.hits === undefined || opts.hits === null)) {
+      const lo = calc(s, att, def, atkIndex, 0, opts), hi = calc(s, att, def, atkIndex, dice.n, opts);
+      return Object.assign(lo, { total: null, range: [lo.total, hi.total], ko: lo.ko, canKo: hi.ko });
+    }
+    return calc(s, att, def, atkIndex, opts.hits || 0, opts);
+  };
+
+  function calc(s, att, def, atkIndex, hits, opts) {
+    const ad = E.def(att), dd = E.def(def), atk = ad.attacks[atkIndex], dice = E.ATTACK_DICE[atk.name];
+    const hp = E.hpLeft(def);
+    if (atk.damage === undefined) return { total: 0, parts: [[atk.name, 0]], ko: false, canKo: false, hpLeft: hp, noDamage: true };
     const parts = [];
-    let base;
-    if (atk.name === 'Hocus Pocus') {
-      base = opts.diceHits === undefined || opts.diceHits === null ? null : opts.diceHits * 20;
-    } else base = atk.damage;
-    parts.push([atk.name, base]);
-    let plus = 0;
+    const first = dice && dice.per ? hits * dice.per : base(atk);
+    parts.push([atk.name, first]);
+    let plus = 0, minus = 0;
     const add = (label, n) => { parts.push([label, n]); plus += n; };
+    const sub = (label, n) => { parts.push([label, -n]); minus += n; };
+    const owner = E.findMos(s, att.uid), pl = owner ? s.players[owner.p] : null;
+    if (dice && dice.bonus && hits) add('rolled ' + dice.need + '+', dice.bonus);
     if (atk.name === 'World Record Run' && att.movedUp) add('moved up', 30);
     if (atk.name === 'Charge!' && ad.id === 'alyssa-bulldozer' && att.damage >= 50) add('Alyssa', 20);
-    if (att.boost) add('Te Hard Gaan', att.boost);
-    if (s.place && s.place.id === 'gym' && ad.type === 'Physical') add('Gym', 10);
+    if (atk.name === 'Zwoele Ming Power' && pl && pl.placed) add('Place played', 20);
+    (att.boosts || []).forEach(([label, n]) => add(label, n));
+    att.tools.forEach((t) => { if (t.id === 'koksmes') add('Koksmes', E.isFriend(att, ['Ronald']) ? 20 : 10); });
+    if (s.place && TYPE_PLACE[s.place.id] === ad.type) add(E.nm(s.place), 10);
     if (E.beats(ad.type, dd.type)) add('weak', 20);
-    let minus = 0;
-    const sub = (label, n) => { parts.push([label, -n]); minus += n; };
     if (dd.id === 'michelle-iron-tuk') sub('Iron Tuk', 10);
-    def.tools.forEach((t) => {
-      if (t.id === 'bowie-stormey') sub('Bowie & Stormey', ['Gandoe', 'Michelle'].indexOf(dd.name) >= 0 ? 20 : 10);
-    });
+    def.tools.forEach((t) => { if (PETS[t.id]) sub(E.nm(t), E.petReduction(t.id, def)); });
+    if (def.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(def, ['Coert'])) sub("Coert's Bong", 20);
+    if (def.chillOn === s.turn) sub('Laat me chillen!', 20);
     if (opts.protector) sub('The Protector', 30);
-    const hp = dd.hp - def.damage;
-    if (base === null) {
-      const lo = Math.max(0, plus - minus), hi = Math.max(0, 60 + plus - minus);
-      return { total: null, range: [lo, hi], parts, ko: lo >= hp, canKo: hi >= hp, hpLeft: hp };
-    }
-    const total = Math.max(0, base + plus - minus);
+    let total = Math.max(0, first + plus - minus);
+    if (def.shieldOn === s.turn) { parts.push(['Over Alle Daken: no damage', -total]); total = 0; }
     return { total, parts, ko: total >= hp, canKo: total >= hp, hpLeft: hp };
-  };
+  }
 
   E.mathLine = function (calc) {
     const bits = calc.parts.map(([l, n], i) => (i === 0 ? l + ' ' + (n === null ? '20×' : n) : (n < 0 ? '− ' + l + ' ' + (-n) : '+ ' + l + ' ' + n)));
@@ -47,7 +66,7 @@
     const knocked = [];
     s.players.forEach((pl, p) => {
       E.mosjesOf(pl).slice().forEach((m) => {
-        if (m.damage < E.def(m).hp) return;
+        if (m.damage < E.maxHp(m)) return;
         const wasActive = pl.active === m;
         if (wasActive) pl.active = null; else pl.bench.splice(pl.bench.indexOf(m), 1);
         pl.discard.push(...m.energy, ...m.tools);
@@ -59,7 +78,7 @@
     knocked.forEach(({ p, wasActive }) => {
       const pl = s.players[p];
       if (!wasActive || pl.active) return;
-      if (s.current !== p && pl.hand.some((c) => c.id === 'ff-haaltje-nemen')) s.queue.push({ type: 'react', kind: 'haaltje', player: p });
+      if (s.current !== p) E.offerReact(s, p, 'ko', {});
       if (pl.bench.length) s.queue.push({ type: 'promote', player: p });
     });
     E.checkWin(s);
@@ -76,7 +95,7 @@
     });
     if (!winners.length) return false;
     const w = winners.find((x) => x[0] === s.current) || winners[0];
-    s.phase = 'over'; s.winner = w[0]; s.reason = w[1]; s.queue = []; s.afterQueue = null;
+    s.phase = 'over'; s.winner = w[0]; s.reason = w[1]; s.queue = []; s.afterQueue = null; s.flow = null;
     E.log(s, s.players[w[0]].name + ' wins! ' + w[1], { p: w[0], big: true });
     return true;
   };

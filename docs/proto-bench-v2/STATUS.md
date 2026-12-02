@@ -1,5 +1,9 @@
 # Bench v2: where development stands (30 Nov 2026, end of day)
 
+> **2 Dec (branch `feature/bench-firebase`):** all **71 cards** of `card-list-for-design.md` are coded (46 new: 13 Mosjes, 2 Special Energy, 20 Piecies, 6 Snelle, 5 Places), with the bot playing them. The new rules engine runs attacks and Piecies step by step (`s.flow`), so Snelle can answer at the right moment (attack, Piecie, dice, lethal, damaged, KO); DJ 80/20 rerolls dice. `deck.json` is now the card pool plus `decks` (old Obby Crew, and the two starter decks **Sterke Jongens** and **Gamekamer**, per `starter-decks.md`). **New players pick one starter deck** right after sign-up (`#starter`, for good); its 30 cards go into the collection, the rest come from packs. You play your own deck; the bot plays the other one. Cards without art show the type colour + "Art coming". Tests: `tests/proto-bench-v2/engine-cards.test.ts` (one check per new card + 60 starter-deck bot games); soak with `node prototypes/bench-v2/tools/soak.cjs N [deckA deckB | random]`. **Balance flag:** in 300 bot games Sterke Jongens beat Gamekamer 79%.
+>
+> **2 Dec, rulings made in code (Gandalf can overrule):** Even Prepjes takes Ronald Kip first, else Kannetje Melk (and their attach effects trigger). Vol Gas / Dubbel of Niks discard the Energy the player needs least, automatically. Old accounts (a starter deck without an id) also get the picker and keep their cards.
+
 > **1 Dec:** all four steps of the new card design are done on branch `ui/card-face-final` (pushed, not merged into `proto/bench-v2` yet: Gandalf's call). Details: `docs/design/card-face-final/BUILD-DECISIONS.md`. Firebase is being planned in a side chat (`docs/proto-bench-v2/FIREBASE-PLAN.md` when it lands).
 
 **Read this first.** It's the current state of the prototype. `HANDOFF.md` (28 Nov: engine, bot, game screen) and `screens/PLAN.md` (29 Nov: the screens around the game) are history plus detail.

@@ -23,6 +23,12 @@ async function noSideScroll(page) {
 async function addPlayer(page, name) {
   await page.locator('#screen #name').fill(name);
   await page.locator('#screen .newplayer [type=submit]').click();
+  // A new player picks a starter deck first (2 Dec).
+  await expect.poll(() => route(page)).not.toBe('login').catch(() => {});
+  if (await route(page) === 'starter') {
+    await page.locator('#screen [data-do=pick][data-deck=sterke-jongens]').click();
+    await page.locator('#screen [data-do=yes]').click();
+  }
 }
 
 test('Phone: first visit → Login → name → dashboard; reload skips Login; Switch player shows saved profiles', async ({ page }) => {
@@ -117,9 +123,9 @@ test('Shared save: me() fills the shared fields, changeMe() keeps them per playe
     S.use(S.findByName('Gandalf').id);
     return { before, after: S.me(), other };
   });
-  expect(r.before).toMatchObject({ coins: 500, collection: {}, packs: {}, slabs: [], stats: { games: 0, wins: 0, losses: 0 } });
+  expect(r.before).toMatchObject({ coins: 500, packs: {}, slabs: [], stats: { games: 0, wins: 0, losses: 0 } });
   expect(r.after.coins).toBe(550);
-  expect(r.after.collection).toEqual({ 'jeffrey-strongman': 2 });
+  expect(r.after.collection).toEqual({ ...r.before.collection, 'jeffrey-strongman': 2 });   // the starter deck + the 2 added
   expect(r.other.coins).toBe(500);
   for (const name of ['collection', 'store', 'packs', 'slabs']) {
     await page.goto(URL + '#' + name);

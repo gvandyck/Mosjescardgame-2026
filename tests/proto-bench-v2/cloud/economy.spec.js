@@ -35,18 +35,22 @@ test('Everything a player earns lands in their cloud account', async ({ page, re
   await page.evaluate(() => MosjesSave.cloud.testSignIn('newfriend@test.nl'));
   await page.fill('#name', 'New Friend');
   await page.getByRole('button', { name: 'Let’s go' }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-route', 'starter');   // new account: pick a starter deck first (2 Dec)
+  await page.locator('#screen [data-do=pick][data-deck=sterke-jongens]').click();
+  await page.locator('#screen [data-do=yes]').click();
   await expect(page.locator('body')).toHaveAttribute('data-route', 'dashboard');
   await saved(page);
 
-  // 1. The starter deck: every card of deck.json, as many copies as the deck has, 500 coins.
+  // 1. The starter deck: the 30 cards of the picked deck (Sterke Jongens), 500 coins.
   const deck = await page.evaluate(() => fetch('data/deck.json').then((r) => r.json()));
-  const deckSize = deck.cards.reduce((n, c) => n + (c.copies || 1), 0);
+  const sj = deck.decks.find((d) => d.id === 'sterke-jongens');
+  const deckSize = 30;
   let s = await server(request);
   expect(s.coins).toBe(500);
   expect(total(s.collection)).toBe(deckSize);
   expect(copies(s.copies)).toBe(deckSize);
-  expect(Object.keys(s.collection).sort()).toEqual(deck.cards.map((c) => c.id).sort());
-  expect(s.starterDeck.name).toBe(deck.meta.name);
+  expect(Object.keys(s.collection).sort()).toEqual(Object.keys(sj.cards).sort());
+  expect(s.starterDeck).toMatchObject({ id: 'sterke-jongens', name: sj.name });
 
   // 2. Buy one booster and the 5-pack bundle, claim the free weekly pack (only once).
   const buy = await page.evaluate(() => [MosjesStore.buy('obby-crew', 1), MosjesStore.buy('obby-crew', 5), MosjesStore.claimFree(), MosjesStore.claimFree()]);

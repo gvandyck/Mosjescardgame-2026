@@ -56,10 +56,19 @@ async function perform(page, a, forceReact) {
         const s = window.__bench.st.g, E = window.__bench.E, r = E.reactInfo(s);
         return window.MosjesBot.pickPayment(s, r.player, r.cost, 'all');
       });
-      await layer.locator(use ? '[data-do=use]' : '[data-do=pass]').click();
+      const id = a.use || (await page.evaluate(() => window.__bench.E.reactInfo(window.__bench.st.g).options[0].id));
+      await layer.locator(use ? '[data-do=use][data-id="' + id + '"]' : '[data-do=pass]').click();
+      if (use && id === 'bodyguard') {   // more than 1 on the Bench: tap who jumps in
+        await page.waitForTimeout(60);
+        const t = a.target || (await page.evaluate(() => { const s = window.__bench.st.g; return s.players[s.queue[0].player].bench[0].uid; }));
+        const tile = layer.locator('[data-mos="' + t + '"]');
+        if (await tile.count()) await tile.click();
+      }
       if (use) await payIfAsked(page, pay);
       return;
     }
+    case 'reroll': return layer.locator(a.die === null ? '[data-do=keep]' : '[data-do=die][data-i="' + a.die + '"]').click();
+    case 'choose': return layer.locator(a.uid ? '[data-do=pick][data-uid="' + a.uid + '"]' : '[data-do=none]').click();
     case 'attach': case 'bench': case 'place': case 'play': {
       await page.locator('#app .handbtn[data-uid="' + a.uid + '"]').click();
       await snap(page, 'inspect-hand');
@@ -69,7 +78,7 @@ async function perform(page, a, forceReact) {
       await page.waitForTimeout(60);
       const pickCard = layer.locator('[data-do=pick]');
       if (await pickCard.count()) {
-        const want = layer.locator('[data-do=pick][data-uid="' + a.energyUid + '"]');
+        const want = layer.locator('[data-do=pick][data-uid="' + (a.energyUid || a.toolUid) + '"]');
         await ((await want.count()) ? want : pickCard.first()).click();
       }
       if (a.target) { await page.waitForTimeout(60); if (await page.locator('.banner.pick').count()) await tapTile(page, a.target); }
@@ -85,7 +94,12 @@ async function perform(page, a, forceReact) {
       await page.locator('#app [data-do=retreat]').click();
       await tapTile(page, a.target);
       return payIfAsked(page, a.pay || []);
-    case 'ability': return page.locator('#app [data-do=ability]').click();
+    case 'ability': {
+      await page.locator('#app [data-do=ability][data-uid="' + a.uid + '"]').first().click();
+      await page.waitForTimeout(60);
+      if (a.target && (await page.locator('.banner.pick').count())) await tapTile(page, a.target);
+      return;
+    }
     case 'endTurn': return page.locator('#app [data-do=endTurn]').click();
     default: throw new Error('Unknown action ' + a.type);
   }
@@ -131,12 +145,12 @@ test('vs Bot: a full game by taps, to the end screen and Copy summary', async ({
 });
 
 test('Hot-seat: pass cover, Snelle reactions and Knock Outs + promote, by taps', async ({ page }) => {
-  const { s, errors } = await playGame(page, { seed: 'hot-7', mode: 'hot', forceReact: true });
+  const { s, errors } = await playGame(page, { seed: 'hot-5', mode: 'hot', forceReact: true });
   expect(errors).toEqual([]);
   expect(s.phase).toBe('over');
   expect(s.log.some((t) => / is Knocked Out!/.test(t))).toBe(true);
   expect(s.log.some((t) => / moves .* up to Active\./.test(t))).toBe(true);
-  expect(s.log.some((t) => / plays (The Protector|Ff Haaltje Nemen)!/.test(t))).toBe(true);
+  expect(s.log.some((t) => / plays (The Protector|Ff Haaltje Nemen|Bodyguard|Aansteker|Jensen|Nog Niet Klaar|Je Weet Niet|Jammertje Gepakt)!/.test(t))).toBe(true);
 });
 
 test('Pop-ups set to "Close by themselves": a bot move shows for about 2.5 s, then goes by itself', async ({ page }) => {

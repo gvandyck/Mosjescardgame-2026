@@ -32,18 +32,21 @@
     return r ? r.name : id;
   };
 
-  /* The starter deck: every card of deck.json with its copies. Given once per player (flag: starterDeck). */
-  function giveStarter() {
-    const p = Save.me();
-    if (!p || p.starterDeck) return p;
+  /* The starter deck the player picked on #starter (Gandalf, 2 Dec: one pick, for good): its 30 cards go into the collection.
+     Once per player (flag: starterDeck = { id, name, at }). Without a deck id nothing happens.
+     A player from before 2 Dec has starterDeck without an id (the old Obby Crew deck): they pick too, and keep their old cards. */
+  function giveStarter(deckId) {
+    const p = Save.me(), d = (DECK.decks || []).find((x) => x.id === deckId && x.starter);
+    if (!p || (p.starterDeck && p.starterDeck.id) || !d) return p;
     return Save.changeMe((me) => {
-      CARDS.forEach((c) => {
-        for (let i = 0; i < (c.copies || 1); i++) global.MosjesCopies.add(me, c.id, 'normal');
-        me.seen[c.id] = true;   // your own starter cards aren't "new"
+      Object.keys(d.cards).forEach((id) => {
+        for (let i = 0; i < d.cards[id]; i++) global.MosjesCopies.add(me, id, 'normal');
+        me.seen[id] = true;   // your own starter cards aren't "new"
       });
-      me.starterDeck = { name: DECK.meta.name, at: Date.now() };
+      me.starterDeck = { id: d.id, name: d.name, at: Date.now() };
     });
   }
+  const needsStarter = () => { const p = Save.me(); return !!p && !(p.starterDeck && p.starterDeck.id); };
 
   /* Slabs: the showcase first (the one the player picked on the Slabs screen; MosjesSlabs.featured(),
      else slabVault.featured, else the first slab made), then the rest best first (grade, then newest).
@@ -155,7 +158,6 @@
   }
 
   function render(el) {
-    giveStarter();
     const p = Save.me();
     newIds = {};
     CARDS.forEach((c) => { if (p.collection[c.id] > 0 && !p.seen[c.id]) newIds[c.id] = true; });
@@ -212,6 +214,6 @@
     if (instant === true) fromBtn = null;
   }
 
-  global.MosjesCollection = { giveStarter, FILTERS: FILTERS.map((f) => f[0]) };
+  global.MosjesCollection = { giveStarter, needsStarter, FILTERS: FILTERS.map((f) => f[0]) };
   Shell.route('collection', { render, needsPlayer: true, leave: () => closeViewer(true) });
 })(window, window.Shell, window.MosjesSave);

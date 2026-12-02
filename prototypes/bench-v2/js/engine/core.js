@@ -60,6 +60,7 @@
   /* Display name: "Jeffrey" for Mosjes, card name otherwise. */
   E.nm = (inst) => E.def(inst).name;
   E.full = (inst) => { const d = E.def(inst); return d.epithet ? d.name + ', ' + d.epithet : d.name; };
+  E.shuffleDeck = (s, p) => { E.shuffle(s, s.players[p].deck); };
 
   /* Log entry: tagged with turn and player so the UI can build a recap of a turn. */
   E.log = function (s, text, opts) {
@@ -75,6 +76,41 @@
       drawn++;
     }
     return drawn;
+  };
+
+  E.deckList = (id) => (E.deck.decks || []).find((d) => d.id === id);
+
+  /* "A Coert", "a Ronald": the friend a Mosje is (FPS Coert and Flightsim Coert are Coerts, Parkour West is West). */
+  E.friend = (m) => { const d = E.def(m); return d.friend || d.name; };
+  E.isFriend = (m, names) => names.indexOf(E.friend(m)) >= 0;
+  E.isTool = (inst) => { const d = E.def(inst); return d.kind === 'piecie' && /^Tool/.test(d.subtype || ''); };
+  E.isPet = (inst) => /Pet/.test(E.def(inst).subtype || '');
+  /* HP with Dumbbells (+20 each). "HP left" = that minus the damage. */
+  E.maxHp = (m) => E.def(m).hp + 20 * m.tools.filter((t) => t.id === 'dumbbells').length;
+  E.hpLeft = (m) => E.maxHp(m) - m.damage;
+  E.placeIs = (s, id) => !!(s.place && s.place.id === id);
+  E.snelleAllowed = (s) => !E.placeIs(s, 'dooie-boel');
+  E.onBench = (s, m) => s.players.some((pl) => pl.bench.indexOf(m) >= 0);
+  /* Put damage on a Mosje (not an attack). Zo is Natuur: none on Benched Mosjes. Returns the damage put on. */
+  E.putDamage = function (s, m, n, p) {
+    if (E.onBench(s, m) && E.placeIs(s, 'zo-is-natuur')) {
+      E.log(s, 'Zo is Natuur: no damage on ' + E.nm(m) + ' (Bench).', { p });
+      return 0;
+    }
+    m.damage += n;
+    return n;
+  };
+  E.heal = (m, n) => { const h = Math.min(n, m.damage); m.damage -= h; return h; };
+  /* Swap the Active with a Benched Mosje (retreat, switch, Bodyguard). */
+  E.swapActive = function (pl, benchUid) {
+    const i = pl.bench.findIndex((m) => m.uid === benchUid);
+    if (i < 0) throw new Error('Pick a Benched Mosje');
+    const old = pl.active;
+    pl.active = pl.bench[i];
+    pl.bench[i] = old;
+    E.leaveActive(old);
+    pl.active.movedUp = true;
+    return old;
   };
 
   /* Type triangle: Physical > Digital > Creative > Physical */

@@ -1,0 +1,122 @@
+/* Bench v2 engine: Snelle (reactions, RULES.md §9), dice with rerolls (DJ 80/20, Je Weet Niet) and choices.
+   One Snelle per trigger, no chains. Dooie Boel: no Snelle at all. */
+(function (E) {
+  'use strict';
+
+  /* trigger → the Snelle that answer it, with any extra condition. */
+  const TRIGGERS = {
+    attack: { 'the-protector': null, 'bodyguard': (s, pl) => pl.bench.length > 0 },
+    piecie: { 'jensen': null, 'jammertje-gepakt': (s, pl, ctx) => !!ctx.tool },
+    dice: { 'je-weet-niet': null },
+    lethal: { 'nog-niet-klaar': null },
+    damaged: { 'aansteker': null },
+    ko: { 'ff-haaltje-nemen': null }
+  };
+
+  /* Ask player p whether to play a Snelle for this trigger (only the ones they hold and can pay). */
+  E.offerReact = function (s, p, trigger, ctx) {
+    if (!E.snelleAllowed(s)) return false;
+    const pl = s.players[p], set = TRIGGERS[trigger], options = [];
+    Object.keys(set).forEach((id) => {
+      if (!pl.hand.some((c) => c.id === id)) return;
+      if (E.energyCount(pl) < (E.def(id).cost || 0)) return;
+      if (set[id] && !set[id](s, pl, ctx || {})) return;
+      options.push(id);
+    });
+    if (!options.length) return false;
+    s.queue.push({ type: 'react', kind: trigger, player: p, options });
+    return true;
+  };
+
+  /* What the head-of-queue react offers. { player, kind, options: [{ id, card, cost }], card, cost } (card/cost = the first). */
+  E.reactInfo = function (s) {
+    const q = s.queue[0];
+    if (!q || q.type !== 'react') return null;
+    const pl = s.players[q.player];
+    const options = q.options.map((id) => ({ id, card: pl.hand.find((c) => c.id === id), cost: E.def(id).cost || 0 }));
+    return { player: q.player, kind: q.kind, options, card: options[0].card, cost: options[0].cost };
+  };
+
+  /* a: { use: false | true (the first option) | cardId, pay: [energy uids], target (Bodyguard: Benched Mosje) } */
+  E.respond = function (s, a) {
+    const q = s.queue[0];
+    if (!q || q.type !== 'react') throw new Error('Nothing to respond to');
+    const p = q.player, pl = s.players[p];
+    if (!a.use) { s.queue.shift(); E.log(s, pl.name + ' passes.', { p }); return; }
+    const id = a.use === true ? q.options[0] : a.use;
+    if (q.options.indexOf(id) < 0) throw new Error('You can’t play that now');
+    const card = pl.hand.find((c) => c.id === id);
+    if (id === 'bodyguard' && a.target && !pl.bench.some((m) => m.uid === a.target)) throw new Error('Pick a Benched Mosje');
+    s.queue.shift();
+    E.pay(s, p, a.pay, E.def(card).cost || 0, 'all');
+    pl.discard.push(E.takeFromHand(pl, card.uid));
+    E.log(s, pl.name + ' plays ' + E.nm(card) + (/!$/.test(E.nm(card)) ? '' : '!'), { p, big: true });
+    SNELLE[id](s, p, a);
+  };
+
+  const SNELLE = {
+    'the-protector': (s) => { s.flow.protector = true; },
+    'bodyguard': (s, p, a) => {
+      const pl = s.players[p];
+      const t = a.target || pl.bench.slice().sort((x, y) => E.hpLeft(y) - E.hpLeft(x))[0].uid;
+      const old = E.swapActive(pl, t);
+      E.log(s, E.nm(pl.active) + ' jumps in for ' + E.nm(old) + ' and takes the attack.', { p });
+    },
+    'jensen': (s) => { s.flow.cancelled = 'jensen'; },
+    'jammertje-gepakt': (s) => { s.flow.cancelled = 'jammertje'; },
+    'je-weet-niet': (s, p) => {
+      const f = s.flow;
+      f.dice = f.dice.map(() => E.die(s));
+      E.log(s, 'Je Weet Niet: ' + s.players[s.current].name + ' rolls again: ' + f.dice.join(' · ') + '.', { p, big: true });
+    },
+    'nog-niet-klaar': (s) => { s.flow.nnk = true; },
+    'aansteker': (s, p) => {
+      const att = s.players[s.current].active;
+      if (!att) return;
+      E.putDamage(s, att, 20, p);
+      E.log(s, 'Aansteker: 20 damage on ' + E.nm(att) + '.', { p });
+    },
+    'ff-haaltje-nemen': (s, p) => { E.draw(s, p, 2); E.log(s, s.players[p].name + ' draws 2.', { p }); }
+  };
+
+  /* Roll n dice for the current player's flow (hit = need+). The opponent may answer with Je Weet Niet, then DJ 80/20 may roll 1 again. */
+  E.rollDice = function (s, n, need, label) {
+    const f = s.flow, p = s.current;
+    f.dice = []; f.need = need;
+    for (let i = 0; i < n; i++) f.dice.push(E.die(s));
+    E.log(s, label + ' ' + (n > 1 ? 'dice' : 'die') + ': ' + f.dice.join(' · ') + '.', { p, big: true });
+    E.offerReact(s, E.other(p), 'dice', {});
+    const dj = E.mosjesOf(s.players[p]).find((m) => m.id === 'dj-8020' && m.abilityOn !== s.turn);
+    if (dj) s.queue.push({ type: 'reroll', player: p, dj: dj.uid });
+  };
+  E.hits = (f) => (f.dice || []).filter((d) => d >= f.need).length;
+
+  /* DJ 80/20: a: { die: index | null (keep) } */
+  E.reroll = function (s, a) {
+    const q = s.queue[0];
+    if (!q || q.type !== 'reroll') throw new Error('Nothing to roll again');
+    s.queue.shift();
+    if (a.die === null || a.die === undefined) return;
+    const f = s.flow, i = +a.die;
+    if (!(i >= 0 && i < f.dice.length)) throw new Error('No such die');
+    const dj = E.findMos(s, q.dj);
+    if (dj) dj.mos.abilityOn = s.turn;
+    const was = f.dice[i];
+    f.dice[i] = E.die(s);
+    E.log(s, 'DJ 80/20 rolls the ' + was + ' again: ' + f.dice[i] + '.', { p: q.player, big: true });
+  };
+
+  /* A choice for player p (Mouse, TemPiecie, Jantje Jantje..., Stookerino, Bluf). options: card uids to pick from;
+     show: every card to show (a whole hand); optional: may pick nothing. The answer lands in s.flow.choice. */
+  E.ask = function (s, p, kind, opts) {
+    s.queue.push(Object.assign({ type: 'choose', kind, player: p, options: [], show: null, optional: false, from: null }, opts));
+  };
+  E.choose = function (s, a) {
+    const q = s.queue[0];
+    if (!q || q.type !== 'choose') throw new Error('Nothing to choose');
+    if (a.uid === null || a.uid === undefined) { if (!q.optional && q.options.length) throw new Error('Pick a card'); }
+    else if (q.options.indexOf(a.uid) < 0) throw new Error('Pick one of the cards shown');
+    s.queue.shift();
+    s.flow.choice = a.uid === undefined ? null : a.uid;
+  };
+})(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

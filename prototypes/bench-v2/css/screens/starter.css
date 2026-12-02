@@ -1,0 +1,41 @@
+/* Bench v2: #starter, pick your starter deck (Gandalf, 2 Dec). Built on mosjes-ui.css + shell.css (Midnight Glass). */
+.starter { gap: 20px; max-width: 1180px; margin: 0 auto; overflow-x: clip; }
+.st-head { text-align: center; }
+.st-head h2 { font-size: 30px; margin: 4px 0 8px; }
+.st-head .dmuted { max-width: 560px; margin: 0 auto; color: var(--ui-muted); line-height: 1.45; }
+.st-decks { display: grid; grid-template-columns: 1fr; gap: 18px; }
+@media (min-width: 900px) { .st-decks { grid-template-columns: 1fr 1fr; gap: 28px; } }
+
+.st-deck { border-radius: 22px; padding: 18px 18px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.st-deck h3 { margin: 4px 0 0; font: 800 26px/1.1 var(--font-head); }
+.st-deck .btn.big { width: 100%; max-width: 360px; }
+
+/* A fan of 3 Mosjes, the middle one in front. */
+.st-fan { position: relative; height: 250px; width: 100%; max-width: 380px; }
+.st-card { position: absolute; left: 50%; top: 8px; transform-origin: 50% 120%; filter: drop-shadow(0 12px 22px rgba(0,0,0,.55)); }
+.st-card.c0 { transform: translateX(-50%) translateX(-92px) rotate(-12deg); }
+.st-card.c1 { transform: translateX(-50%); z-index: 2; top: 0; }
+.st-card.c2 { transform: translateX(-50%) translateX(92px) rotate(12deg); }
+@media (max-width: 480px) {   /* phone: a tighter fan, so the outer cards stay on the screen */
+  .st-card.c0 { transform: translateX(-50%) translateX(-68px) rotate(-10deg) scale(.9); }
+  .st-card.c2 { transform: translateX(-50%) translateX(68px) rotate(10deg) scale(.9); }
+}
+
+.st-types { display: flex; gap: 8px; justify-content: center; }
+.st-type { padding: 4px 12px; border-radius: 999px; font: 800 12px/1.2 var(--font-head); letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+.st-type.t-Physical { background: var(--t-physical); }
+.st-type.t-Digital { background: var(--t-digital); }
+.st-type.t-Creative { background: var(--t-creative); }
+.st-plan { margin: 0; color: var(--ui-text); font-size: 16px; line-height: 1.4; max-width: 380px; }
+
+.st-list { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 18px; text-align: left; padding: 10px 4px 4px; border-top: 1px solid var(--ui-line); }
+.st-group h4 { margin: 6px 0 4px; font: 800 14px/1.2 var(--font-head); }
+.st-group h4 small { color: var(--ui-muted); font-weight: 700; }
+.st-group ul { margin: 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.55; color: var(--ui-muted); }
+.st-group li b { color: var(--ui-text); }
+
+/* "Pick X? You can't change it later." */
+.st-sure { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(5,4,8,.72); padding: 20px; }
+.st-sure section { border-radius: 20px; padding: 22px 24px; max-width: 380px; text-align: center; }
+.st-sure h3 { margin: 0 0 6px; font: 800 22px/1.2 var(--font-head); }
+.st-sure .row { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }

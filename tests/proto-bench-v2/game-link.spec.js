@@ -12,7 +12,7 @@ async function login(page, name) {
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(URL);
-  await page.evaluate((n) => { window.MosjesSave.reset(); window.MosjesSave.create(n); }, name);
+  await page.evaluate((n) => { window.MosjesSave.reset(); window.MosjesSave.create(n); window.MosjesCollection.giveStarter('sterke-jongens'); }, name);
   await page.goto(URL + '#dashboard');
   await page.reload();
   return errors;
@@ -25,7 +25,7 @@ function findSeeds(page) {
   return page.evaluate(() => {
     const E = window.__bench.E, B = window.MosjesBot, out = {};
     const sim = (seed) => {
-      let g = E.newGame({ seed, names: ['a', 'b'], turnLimit: 0 });
+      let g = E.newGame({ seed, names: ['a', 'b'], decks: window.UI.decks('bot'), turnLimit: 0 });
       for (let i = 0; i < 4000 && g.phase !== 'over'; i++) {
         const a = B.next(g, E.actor(g)) || { type: 'endTurn' };
         try { g = E.apply(g, a); } catch (e) { g = E.apply(g, { type: 'endTurn' }); }

@@ -35,7 +35,7 @@
   /* A Mosje in play as a board tile. extra: { width, active, them, target, dim } */
   UI.tile = (s, m, extra) => {
     const d = E.def(m);
-    return R.renderTile(d, Object.assign({
+    return R.renderTile(Object.assign({}, d, { hp: E.maxHp(m) }), Object.assign({
       uid: m.uid, art: UI.art(d), damage: m.damage, energy: m.energy.map(E.energySym),
       tools: m.tools.length, status: UI.status(s, m)
     }, extra));
@@ -44,14 +44,20 @@
   /* The yellow status token on a tile. */
   UI.status = (s, m) => {
     const bits = [];
-    if (m.boost) bits.push('+' + m.boost + ' this turn');
+    const boost = (m.boosts || []).reduce((n, b) => n + b[1], 0);
+    if (boost) bits.push('+' + boost + ' this turn');
     if (m.cantRetreatOn >= s.turn) bits.push('Can’t retreat');
+    const when = (t) => (t === s.turn ? ' this turn' : ' next turn');
+    if (m.shieldOn >= s.turn) bits.push('No damage' + when(m.shieldOn));
+    if (m.chillOn >= s.turn) bits.push('−20' + when(m.chillOn));
+    if (m.lock && m.lock.turn >= s.turn) bits.push('No ' + m.lock.name + when(m.lock.turn));
+    if (m.nextBoost && m.nextBoost.turn >= s.turn) bits.push('+' + m.nextBoost.n + when(m.nextBoost.turn));
     if (m.movedUp && m.id === 'youri-speedrunner' && s.current === E.findMos(s, m.uid).p) bits.push('Moved up +30');
     return bits.join(' · ');
   };
 
   UI.pips = (cost) => cost.map(R.pip).join('');
-  UI.hpLeft = (m) => E.def(m).hp - m.damage;
+  UI.hpLeft = (m) => E.hpLeft(m);
 
   let toastTimer = null;
   UI.toast = (msg) => {

@@ -2,27 +2,31 @@
 (function (E) {
   'use strict';
 
-  function buildDeck(p) {
+  /* A deck list from deck.json (decks[].cards = { cardId: copies }) as card instances. */
+  function buildDeck(p, deckId) {
+    const list = E.deckList(deckId);
+    if (!list) throw new Error('No deck ' + deckId);
     const cards = [];
-    E.deck.cards.forEach((c) => {
-      for (let i = 0; i < c.copies; i++) cards.push({ uid: 'p' + p + '-' + cards.length, id: c.id });
+    Object.keys(list.cards).forEach((id) => {
+      for (let i = 0; i < list.cards[id]; i++) cards.push({ uid: 'p' + p + '-' + cards.length, id });
     });
     return cards;
   }
   const hasMosje = (hand) => hand.some((c) => E.def(c).kind === 'mosje');
 
-  function newPlayer(p, name) {
-    return { name, deck: buildDeck(p), hand: [], discard: [], active: null, bench: [], ko: [],
-      attached: false, retreated: false, abilityUsed: false, arcadeUsed: false, mulligans: 0 };
+  function newPlayer(p, name, deckId) {
+    return { name, deckId, deck: buildDeck(p, deckId), hand: [], discard: [], active: null, bench: [], ko: [],
+      attached: false, retreated: false, abilityUsed: false, arcadeUsed: false, placed: false, mulligans: 0 };
   }
 
-  /* opts: { seed, names: [a, b], turnLimit (0 = off) } */
+  /* opts: { seed, names: [a, b], decks: [deckId, deckId] (default: the old Obby Crew mirror), turnLimit (0 = off) } */
   E.newGame = function (opts) {
     const seed = opts.seed === undefined || opts.seed === '' ? String(Date.now() % 100000) : String(opts.seed);
     const names = opts.names || ['Speler 1', 'Speler 2'];
-    const s = { v: 1, seed, rng: E.seedFrom(seed), turn: 0, current: 0, first: 0, phase: 'setup',
-      players: [newPlayer(0, names[0]), newPlayer(1, names[1])], place: null, queue: [], afterQueue: null,
-      pendingAttack: null, winner: null, reason: '', log: [], turnLimit: opts.turnLimit || 0, startedAt: Date.now() };
+    const decks = opts.decks || ['obby-crew', 'obby-crew'];
+    const s = { v: 2, seed, rng: E.seedFrom(seed), turn: 0, current: 0, first: 0, phase: 'setup',
+      players: [newPlayer(0, names[0], decks[0]), newPlayer(1, names[1], decks[1])], place: null, lasting: [], queue: [], afterQueue: null,
+      flow: null, winner: null, reason: '', log: [], turnLimit: opts.turnLimit || 0, startedAt: Date.now() };
     s.players.forEach((pl, p) => {
       E.shuffle(s, pl.deck);
       for (;;) {
@@ -49,8 +53,11 @@
     s.turn++;
     s.phase = 'main';
     const pl = s.players[p];
-    pl.attached = false; pl.retreated = false; pl.abilityUsed = false; pl.arcadeUsed = false;
-    E.mosjesOf(pl).forEach((m) => { m.movedUp = false; m.boost = 0; });
+    pl.attached = false; pl.retreated = false; pl.abilityUsed = false; pl.arcadeUsed = false; pl.placed = false;
+    E.mosjesOf(pl).forEach((m) => {
+      m.movedUp = false; m.boosts = [];
+      if (m.nextBoost && m.nextBoost.turn === s.turn) m.boosts.push(['Scroll Gokken', m.nextBoost.n]);
+    });
     if (s.turnLimit && s.turn > s.turnLimit * 2) {
       s.phase = 'over'; s.winner = null; s.reason = 'Turn limit reached (' + s.turnLimit + ' each).';
       E.log(s, s.reason, { big: true });
@@ -62,16 +69,29 @@
 
   E.finishTurn = function (s) {
     const p = s.current;
-    if (s.place && s.place.id === 'bank-chilling') {
+    if (E.placeIs(s, 'bank-chilling')) {
       s.players.forEach((pl, q) => pl.bench.forEach((m) => {
-        if (m.damage > 0) { m.damage = Math.max(0, m.damage - 10); E.log(s, 'Bank Chilling: ' + E.nm(m) + ' heals 10.', { p: q }); }
+        const h = E.heal(m, 10);
+        if (h) E.log(s, 'Bank Chilling: ' + E.nm(m) + ' heals 10.', { p: q });
       }));
     }
-    E.mosjesOf(s.players[p]).forEach((m) => { m.boost = 0; });
+    /* Lasting Piecies (Shhh, popo komt!) end "at the end of your next turn" and go to their owner's discard pile. */
+    s.lasting = (s.lasting || []).filter((l) => {
+      if (l.until > s.turn) return true;
+      s.players[l.owner].discard.push({ uid: l.uid, id: l.id });
+      E.log(s, E.nm(l) + ' ends.', { p: l.owner });
+      return false;
+    });
+    E.mosjesOf(s.players[p]).forEach((m) => { m.boosts = []; });
     s.afterQueue = null;
     E.startTurn(s, E.other(p));
   };
 
-  /* Put a Mosje card into play. */
-  E.toPlay = (inst) => ({ uid: inst.uid, id: inst.id, damage: 0, energy: [], tools: [], boost: 0, movedUp: false, cantRetreatOn: -1 });
+  /* Put a Mosje card into play. boosts: [[label, n]] for this turn. shieldOn / chillOn: the turn a protection works.
+     lock: { name, turn } = can't use that attack on that turn. nextBoost: { turn, n } (Scroll Gokken). */
+  E.toPlay = (inst) => ({ uid: inst.uid, id: inst.id, damage: 0, energy: [], tools: [], boosts: [], movedUp: false, cantRetreatOn: -1,
+    shieldOn: -1, chillOn: -1, lock: null, nextBoost: null, abilityOn: -1 });
+
+  /* A Mosje leaves the Active spot (retreat, switch): "next turn" locks on itself end. */
+  E.leaveActive = (m) => { m.lock = null; };
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

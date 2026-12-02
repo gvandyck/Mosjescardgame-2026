@@ -10,7 +10,7 @@ async function collection(page) {
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(URL);
-  await page.evaluate(() => { window.MosjesSave.reset(); window.MosjesSave.create('Gandalf'); });
+  await page.evaluate(() => { window.MosjesSave.reset(); window.MosjesSave.create('Gandalf'); window.MosjesCollection.giveStarter('sterke-jongens'); });
   await page.goto(URL + '#collection');
   await expect(page.locator('.coll-grid')).toBeVisible();
   return errors;
@@ -24,7 +24,7 @@ test.describe('desktop 1920×1080', () => {
   test('Collection: tilt + glare on hover, foil only on Holo Rares, pop-out with the real card back, Escape flies it back', async ({ page }) => {
     const errors = await collection(page);
     // Foil: exactly the cards you own a holo copy of (Gandalf 30 Nov: Holo is a shiny version of ANY card, an Energy too).
-    const holoIds = ['energy-physical', 'jeffrey-strongman'];
+    const holoIds = ['energy-physical', 'alyssa-bulldozer'];
     await page.evaluate((ids) => { window.MosjesSave.changeMe((p) => { window.MosjesCopies.sync(p); ids.forEach((id) => { p.copies[id][0].finish = 'holo'; }); }); }, holoIds);
     await page.reload(); await page.waitForTimeout(300);
     const foil = await page.locator('.coll-grid .mc.fin-holo').evaluateAll((els) => els.map((e) => e.closest('[data-card]').dataset.card));
@@ -32,7 +32,7 @@ test.describe('desktop 1920×1080', () => {
     await expect(page.locator('.coll-grid .mc .hl-glare')).toHaveCount(await page.locator('.coll-grid .mc').count());
 
     // Hover a corner: the card tilts and the light comes up.
-    const btn = page.locator('[data-card=jeffrey-strongman]');
+    const btn = page.locator('[data-card=alyssa-bulldozer]');
     const b = await btn.boundingBox();
     await page.mouse.move(b.x + b.width * 0.85, b.y + b.height * 0.15);
     await page.waitForTimeout(600);
@@ -70,7 +70,7 @@ test.describe('desktop 1920×1080', () => {
   test('Reduced motion: no spin, the card is home at once', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await collection(page);
-    await page.locator('[data-card=coert-tech-savant]').click();
+    await page.locator('[data-card=gandoe-destroyer]').click();
     expect(await transformOf(page.locator('.coll-view .holo-3d'))).toMatch(/scale\(1\).*rotateY\(0deg\)/);
     await page.keyboard.press('Escape');
     await expect(page.locator('.coll-view')).toHaveCount(0);
@@ -128,7 +128,7 @@ test.describe('slabs at 1920×1080', () => {
     await page.goto(URL);
     await page.evaluate((r) => {
       const S = window.MosjesSave;
-      S.reset(); S.create('Gandalf');
+      S.reset(); S.create('Gandalf'); window.MosjesCollection.giveStarter('sterke-jongens');
       S.changeMe((p) => Object.assign(p, { coins: 1000, collection: { 'binti-sharp-tongue': 1 },
         copies: { 'binti-sharp-tongue': [{ finish: 'normal', scores: r }] } }));
     }, report(9, 9, 10, 9));

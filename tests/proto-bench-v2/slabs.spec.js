@@ -21,7 +21,7 @@ async function seeded(page, seed) {
     // A seed's `hidden` lists become the first copies of those cards (Normal finish); MosjesCopies.sync fills in the rest.
     const hidden = seed.hidden || {}, rest = Object.assign({}, seed); delete rest.hidden;
     S.changeMe((p) => {
-      Object.assign(p, { starterDeck: { name: 'test', at: 0 } }, rest); // exact cards: no starter deck on top
+      Object.assign(p, { starterDeck: { id: 'sterke-jongens', name: 'test', at: 0 } }, rest); // exact cards: no starter deck on top
       p.copies = {};
       Object.keys(hidden).forEach((id) => { p.copies[id] = hidden[id].map((scores) => ({ finish: 'normal', scores })); });
       window.MosjesCopies.sync(p);

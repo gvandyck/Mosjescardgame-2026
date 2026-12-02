@@ -59,13 +59,20 @@
     'dikke-jonko': { heal: 20, only: ['Gandoe', 'West', 'Michelle', 'Chris', 'Cless'] },
     'varkenspootjes': { heal: 30, only: ['Binti'] }
   };
+  /* Ronnie's Kitchen: a Special Energy that removes damage removes 10 more. Ronald's Fles Fireman: a Ronald's attacks +20 this turn.
+     Coert's Bong does nothing on attach (its −20 is in the damage maths). */
   E.specialOnAttach = function (s, p, energyInst, mos) {
+    if (energyInst.id === 'fles-fireman' && E.isFriend(mos, ['Ronald'])) {
+      mos.boosts.push(['Fles Fireman', 20]);
+      E.log(s, "Ronald's Fles Fireman: " + E.nm(mos) + "'s attacks do +20 this turn.", { p });
+      return 0;
+    }
     const f = FANS[energyInst.id];
     if (!f) return 0;
-    if (f.only && f.only.indexOf(E.nm(mos)) < 0) return 0;
-    const healed = Math.min(f.heal, mos.damage);
-    mos.damage -= healed;
-    if (healed) E.log(s, E.nm(energyInst) + ': ' + E.nm(mos) + ' heals ' + healed + '.', { p });
+    if (f.only && !E.isFriend(mos, f.only)) return 0;
+    const heal = f.heal + (E.placeIs(s, 'ronnies-kitchen') ? 10 : 0);
+    const healed = E.heal(mos, heal);
+    if (healed) E.log(s, E.nm(energyInst) + ': ' + E.nm(mos) + ' heals ' + healed + (heal > f.heal ? " (Ronnie's Kitchen +10)" : '') + '.', { p });
     return healed;
   };
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

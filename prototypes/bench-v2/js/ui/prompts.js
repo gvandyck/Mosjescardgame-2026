@@ -1,0 +1,87 @@
+/* Bench v2 game screen: questions from the queue for the player holding the phone: Snelle (Respond?), DJ 80/20's reroll and choices
+   (Mouse, TemPiecie, Jantje Jantje..., Stookerino, Bluf). */
+(function (UI, E) {
+  'use strict';
+  const esc = UI.esc;
+  const show = (x) => (x.total === null ? x.range[0] + '–' + x.range[1] : x.total);
+  const findCard = (s, uid) => {
+    for (const pl of s.players) for (const z of [pl.hand, pl.deck, pl.discard]) { const c = z.find((x) => x.uid === uid); if (c) return c; }
+    return null;
+  };
+
+  /* What just happened, for the Respond? box. */
+  function context(s, r) {
+    const att = s.players[s.current], me = s.players[r.player], f = s.flow;
+    if (r.kind === 'attack') {
+      const atk = E.def(att.active).attacks[f.index], c = E.calcAttack(s, att.active, me.active, f.index);
+      let t = E.nm(att.active) + ' attacks with ' + atk.name + (c.noDamage ? '' : ' for ' + show(c) + ' to ' + E.nm(me.active) + (c.ko ? ', KO' : c.canKo ? ', maybe KO' : '')) + '.';
+      if (r.options.some((o) => o.id === 'the-protector') && !c.noDamage) {
+        const cp = E.calcAttack(s, att.active, me.active, f.index, { protector: true });
+        t += ' With The Protector: ' + show(cp) + (cp.ko ? ' (still KO)' : '') + '.';
+      }
+      if (r.options.some((o) => o.id === 'bodyguard')) t += ' Bodyguard: a Benched Mosje jumps in and takes it.';
+      return t;
+    }
+    if (r.kind === 'piecie') return att.name + ' plays ' + E.nm(f.card) + ': ' + E.def(f.card).text;
+    if (r.kind === 'dice') return att.name + ' rolled ' + f.dice.join(' · ') + ' (' + E.hits(f) + '× ' + f.need + '+). Je Weet Niet makes them roll all again.';
+    if (r.kind === 'lethal') return 'This attack Knocks Out ' + E.nm(me.active) + '. Nog Niet Klaar keeps it in with 10 HP.';
+    if (r.kind === 'damaged') return E.nm(me.active) + ' took ' + (f.calc ? f.calc.total : 0) + ' damage. Aansteker puts 20 damage on ' + E.nm(att.active) + '.';
+    return 'Your Active was Knocked Out. Ff Haaltje Nemen lets you draw 2.';
+  }
+
+  UI.reactSheet = function () {
+    const s = UI.st.g, r = E.reactInfo(s), me = s.players[r.player];
+    const shown = r.kind === 'piecie' ? '<div class="cardwrap">' + UI.holoCard(s.flow.card) + '</div>' : '';
+    const opts = r.options.map((o) => '<button class="pickbtn" data-do="use" data-id="' + o.id + '">' + UI.card(o.card, '120px') +
+      '<span class="btn primary small">Play' + (o.cost ? ' · pay ' + o.cost : '') + '</span></button>').join('');
+    const h = '<h2>Respond?</h2><p>' + esc(context(s, r)) + '</p>' + shown + '<p class="label">Your Snelle</p><div class="picks">' + opts + '</div>' +
+      '<div class="row"><button class="btn ghost" data-do="pass">Pass</button></div>';
+    const play = (id, target) => UI.flow.pay('Pay for ' + E.nm(id), E.def(id).cost || 0, 'all',
+      (pay) => UI.dispatch({ type: 'respond', use: id, pay, target }), () => UI.reactSheet());
+    UI.openSheet(h, {
+      use: (el) => {
+        const id = el.dataset.id;
+        UI.closeSheet();
+        if (id !== 'bodyguard') return play(id);
+        if (me.bench.length === 1) return play(id, me.bench[0].uid);
+        UI.openSheet('<h2>Bodyguard</h2><p>Who jumps in and takes the attack?</p><div class="picks tiles">' +
+          me.bench.map((m) => UI.tile(s, m, { width: '104px' })).join('') + '</div>',
+          { mos: (uid) => { UI.closeSheet(); play(id, uid); } }, { dismiss: false, kind: 'queue' });
+      },
+      pass: () => { UI.closeSheet(); UI.dispatch({ type: 'respond', use: false }); }
+    }, { dismiss: false, kind: 'queue' });
+  };
+
+  /* DJ 80/20: tap a die to roll it again, or keep them. */
+  UI.rerollSheet = function () {
+    const s = UI.st.g, f = s.flow;
+    const dice = f.dice.map((d, i) => '<button class="die' + (d >= f.need ? ' hit' : '') + '" data-do="die" data-i="' + i + '" aria-label="Roll the ' + d + ' again">' + d + '</button>').join('');
+    const h = '<h2>DJ 80/20</h2><p>You rolled ' + f.dice.join(' · ') + ' (a hit is ' + f.need + '+). You can roll 1 die again; the new result counts.</p>' +
+      '<div class="dice">' + dice + '</div><div class="row"><button class="btn ghost" data-do="keep">Keep them</button></div>';
+    UI.openSheet(h, {
+      die: (el) => { UI.closeSheet(); UI.dispatch({ type: 'reroll', die: +el.dataset.i }); },
+      keep: () => { UI.closeSheet(); UI.dispatch({ type: 'reroll', die: null }); }
+    }, { dismiss: false, kind: 'queue' });
+  };
+
+  const CHOOSE = {
+    mouse: ['Mouse', 'Pick a Digital Mosje from your deck. It goes into your hand.'],
+    tempiecie: ['TemPiecie', 'Pick a Piecie from your discard pile. It goes back into your hand.'],
+    jantje: ['Jantje Jantje...', 'Their hand. Pick 1 Piecie or Snelle: they discard it.'],
+    stookerino: ['Stookerino', 'Pick 1 card from your hand to discard.'],
+    look: ['Bluf', 'Their hand.']
+  };
+  UI.chooseSheet = function () {
+    const s = UI.st.g, q = s.queue[0], [title, text] = CHOOSE[q.kind];
+    const cards = (q.show || q.options).map((u) => findCard(s, u)).filter(Boolean);
+    const picks = cards.map((c) => {
+      const ok = q.options.indexOf(c.uid) >= 0;
+      return '<button class="pickbtn' + (ok ? '' : ' dim') + '" data-do="pick" data-uid="' + c.uid + '"' + (ok ? '' : ' disabled') + '>' + UI.card(c, '110px') + '</button>';
+    }).join('');
+    const none = q.optional ? '<div class="row"><button class="btn ' + (q.options.length ? 'ghost' : 'primary') + '" data-do="none">' + (q.options.length ? 'Pick nothing' : 'OK') + '</button></div>' : '';
+    UI.openSheet('<h2>' + esc(title) + '</h2><p>' + esc(text) + '</p><div class="picks">' + picks + '</div>' + none, {
+      pick: (el) => { UI.closeSheet(); UI.dispatch({ type: 'choose', uid: el.dataset.uid }); },
+      none: () => { UI.closeSheet(); UI.dispatch({ type: 'choose', uid: null }); }
+    }, { dismiss: false, kind: 'queue' });
+  };
+})(window.UI, window.MosjesEngine);

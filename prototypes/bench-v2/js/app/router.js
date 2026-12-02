@@ -45,6 +45,10 @@
     if (!r) return Shell.home();
     if (r.needsPlayer && !Save.current()) return 'login';
     if (r.guestOnly && Save.current()) return 'dashboard';
+    /* No starter deck yet: pick one first (Gandalf, 2 Dec), whatever screen was asked for. */
+    const pick = Save.current() && global.MosjesCollection && global.MosjesCollection.needsStarter();
+    if (r.needsPlayer && pick && name !== 'starter') return 'starter';
+    if (name === 'starter' && !pick) return 'dashboard';
     return name;
   }
 
@@ -54,9 +58,6 @@
     const prev = currentName && routes[currentName];
     if (prev && prev.leave && currentName !== name) prev.leave();
     currentName = name;
-    /* A player gets the starter deck as soon as they are logged in, so every screen (the dashboard's
-       "x / 25 cards" too) counts it straight away (Gandalf, 29 Nov). Once per player; Collection keeps the flag. */
-    if (Save.current() && global.MosjesCollection) global.MosjesCollection.giveStarter();
     const r = routes[name], screen = document.getElementById('screen'), app = document.getElementById('app');
     screen.hidden = !!r.game;
     app.hidden = !r.game;

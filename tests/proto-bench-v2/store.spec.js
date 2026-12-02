@@ -12,7 +12,7 @@ async function player(page, coins) {
   await page.goto(URL);
   await page.evaluate((c) => {
     const S = window.MosjesSave;
-    S.reset(); S.create('Gandalf');
+    S.reset(); S.create('Gandalf'); window.MosjesCollection.giveStarter('sterke-jongens');
     S.changeMe((p) => { p.coins = c; });
   }, coins);
   await page.goto(URL + '#store');
@@ -72,7 +72,7 @@ test('Phone: coins, drop rates, Buy 1 and Buy 5 spend coins and add packs; too f
   await expect(page.locator('#screen .odds li')).toHaveCount(5);
   await expect(page.locator('#screen .odds')).toContainText('20% last card');   // Holo 1 in 5 boosters
   await expect(page.locator('#screen .odds')).toContainText('1% last card');    // Confetti 1 in 100
-  await expect(page.locator('#screen .inside .chip')).toHaveCount(25);
+  await expect(page.locator('#screen .inside .chip')).toHaveCount(await page.evaluate(() => window.MOSJES_DECK.cards.length));   // every card of the pool (71 since 2 Dec)
   await noSideScroll(page);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/store-phone.png', fullPage: true });
   for (const b of await page.locator('#screen .btn').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);

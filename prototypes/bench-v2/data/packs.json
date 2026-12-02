@@ -20,11 +20,14 @@
     "te-hard-gaan": "uncommon", "bowie-stormey": "uncommon", "the-protector": "uncommon", "ff-haaltje-nemen": "uncommon",
     "gym": "uncommon", "arcade": "uncommon", "bank-chilling": "uncommon",
     "gandoe-cloude-wizard": "rare", "coert-tech-savant": "rare", "binti-sharp-tongue": "rare", "youri-speedrunner": "rare",
-    "jeffrey-strongman": "rare", "michelle-iron-tuk": "rare", "alyssa-bulldozer": "rare", "ronald-dr-phill-osoof": "rare"
+    "jeffrey-strongman": "rare", "michelle-iron-tuk": "rare", "alyssa-bulldozer": "rare", "ronald-dr-phill-osoof": "rare",
+    "protein-shake": "common", "texas-pizza": "common", "laat-me-chillen": "common", "stookerino": "common", "shhh-popo": "common", "tempiecie": "common", "hawaiishirt": "common", "bong-hit-demolition": "common", "slecht-gezet": "common", "aansteker": "common", "je-weet-niet": "common",
+    "coerts-bong": "uncommon", "fles-fireman": "uncommon", "mouse": "uncommon", "super-saiyan-mos": "uncommon", "harde-didde": "uncommon", "jantje-jantje": "uncommon", "koksmes": "uncommon", "dumbbells": "uncommon", "viannapoes": "uncommon", "katten-vogels": "uncommon", "mings-daggoe": "uncommon", "tony": "uncommon", "de-belt": "uncommon", "jensen": "uncommon", "bodyguard": "uncommon", "nog-niet-klaar": "uncommon", "jammertje-gepakt": "uncommon", "woonkamer": "uncommon", "het-podium": "uncommon", "ronnies-kitchen": "uncommon", "dooie-boel": "uncommon", "zo-is-natuur": "uncommon",
+    "ronald-master-chef": "rare", "parkour-west": "rare", "gandoe-destroyer": "rare", "fps-coert": "rare", "martin-precision-driver": "rare", "flightsim-coert": "rare", "jeffrey-silent-gambler": "rare", "ming-natural": "rare", "tuk-healing-spirit": "rare", "dj-8020": "rare", "jeffrey-maple": "rare", "cless-grinder": "rare", "chris-beatmaker": "rare"
   },
   "packs": [
     {
-      "id": "obby-crew", "name": "Obby Crew Booster", "blurb": "Any of the 25 cards of the Obby Crew deck", "price": 100,
+      "id": "obby-crew", "name": "Obby Crew Booster", "blurb": "Any of the 71 MOSJES cards", "price": 100,
       "bundle": { "count": 5, "price": 400 },
       "art": "assets/mosje-art/Gandoe The Unpredictable Wizard.jpeg", "artPos": "50% 22%",
       "slots": [

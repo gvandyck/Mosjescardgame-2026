@@ -1,4 +1,4 @@
-/* Bench v2 game screen: multi-step player actions (target → pay → dispatch). Only legal options are offered. */
+/* Bench v2 game screen: multi-step player actions (target → tool → destination → pay → dispatch). Only legal options are offered. */
 (function (UI, E) {
   'use strict';
   const F = UI.flow = {};
@@ -19,26 +19,50 @@
     UI.paySheet(title, n, scope, done, cancel);
   };
 
+  /* The banner prompt for a Piecie's target. */
+  const PROMPT = {
+    'kleine-taks': 'Kleine Taks: pick their Benched Mosje (20 damage)', 'rebouleh': 'Rebouleh: pick a Benched Mosje',
+    'harde-didde': 'Harde Didde: pick their Mosje (30 HP or less left)', 'bong-hit-demolition': 'Bong Hit Demolition: pick their Mosje with a tool',
+    'de-belt': 'De Belt: pick their Mosje with a tool', 'protein-shake': 'Protein Shake: pick a Physical Mosje', 'texas-pizza': 'Texas Pizza: who eats?'
+  };
+  const toolPrompt = (c) => (E.isPet(c) ? E.nm(c) + ' move in with…' : E.nm(c) + ' goes onto…');
+
   F.playHand = function (uid) {
-    const s = UI.st.g, v = UI.st.viewer, c = E.handCard(s.players[v], uid), info = E.playInfo(s, v, c);
+    const s = UI.st.g, v = UI.st.viewer, pl = s.players[v], c = E.handCard(pl, uid), info = E.playInfo(s, v, c);
     if (!info.ok) { UI.toast(info.reason); return; }
     const name = E.nm(c);
     if (info.kind === 'bench') return UI.dispatch({ type: 'bench', uid });
     if (info.kind === 'place') return UI.dispatch({ type: 'place', uid });
     if (info.kind === 'attach') return F.pick('Attach ' + name + ' to…', info.targets, (t) => UI.dispatch({ type: 'attach', uid, target: t }));
-    const finish = (extra) => F.pay('Pay for ' + name, info.cost, 'all', (pay) => UI.dispatch(Object.assign({ type: 'play', uid, pay }, extra)));
-    const withTarget = (extra) => {
-      if (!info.targets) return finish(extra);
-      const prompt = c.id === 'kleine-taks' ? 'Kleine Taks: pick a Benched Mosje' : c.id === 'bowie-stormey' ? 'Bowie & Stormey move in with…'
-        : c.id === 'rebouleh' ? 'Rebouleh: pick a Benched Mosje' : name + ': pick one of your Mosjes';
-      F.pick(prompt, info.targets, (t) => finish(Object.assign({ target: t }, extra)));
+    const a = { type: 'play', uid };
+    const finish = () => F.pay('Pay for ' + name, info.cost, 'all', (pay) => UI.dispatch(Object.assign(a, { pay })));
+    /* De Belt: which of your Mosjes gets the tool. */
+    const dest = () => {
+      if (!info.pickDest) return finish();
+      const tool = E.findMos(s, a.target).mos.tools.find((x) => x.uid === a.toolUid);
+      const ok = E.mosjesOf(pl).filter((m) => E.toolFits(m, tool)).map((m) => m.uid);
+      if (ok.length === 1) { a.dest = ok[0]; return finish(); }
+      F.pick('De Belt: ' + E.nm(tool) + ' goes to…', ok, (t) => { a.dest = t; finish(); });
+    };
+    /* Bong Hit Demolition, De Belt: which tool (only asked when there is more than one). */
+    const tool = () => {
+      if (!info.pickTool) return finish();
+      let tools = E.findMos(s, a.target).mos.tools;
+      if (info.pickDest) tools = tools.filter((x) => E.mosjesOf(pl).some((m) => E.toolFits(m, x)));
+      if (tools.length === 1) { a.toolUid = tools[0].uid; return dest(); }
+      UI.pickCards(name + ': which tool?', tools, (tu) => { a.toolUid = tu; dest(); });
+    };
+    const target = () => {
+      if (!info.targets) return finish();
+      const prompt = PROMPT[c.id] || (E.isTool(c) ? toolPrompt(c) : name + ': pick one of your Mosjes');
+      F.pick(prompt, info.targets, (t) => { a.target = t; tool(); });
     };
     if (info.energyFromHand) {
-      const ids = {}, uniq = info.energyFromHand.filter((u) => { const id = E.handCard(s.players[v], u).id; if (ids[id]) return false; ids[id] = 1; return true; });
-      if (uniq.length === 1) return withTarget({ energyUid: uniq[0] });
-      return UI.pickCardSheet('Rebouleh: which Basic Energy?', uniq, (eu) => withTarget({ energyUid: eu }));
+      const ids = {}, uniq = info.energyFromHand.filter((u) => { const id = E.handCard(pl, u).id; if (ids[id]) return false; ids[id] = 1; return true; });
+      if (uniq.length === 1) { a.energyUid = uniq[0]; return target(); }
+      return UI.pickCards('Rebouleh: which Basic Energy?', uniq.map((u) => E.handCard(pl, u)), (eu) => { a.energyUid = eu; target(); });
     }
-    withTarget({});
+    target();
   };
 
   F.retreat = function () {
@@ -48,16 +72,22 @@
       F.pay('Retreat ' + E.nm(s.players[v].active), ri.cost, 'active', (pay) => UI.dispatch({ type: 'retreat', target: t, pay })));
   };
 
-  F.ability = function () { UI.dispatch({ type: 'ability' }); };
+  /* Youri (draw 1) or Tuk (remove 10 damage from one of your Mosjes). */
+  F.ability = function (uid) {
+    const s = UI.st.g, v = UI.st.viewer, list = E.abilities(s, v);
+    const ab = list.find((x) => x.uid === uid) || list[0];
+    if (!ab || !ab.ok) { UI.toast(ab ? ab.reason : 'No ability'); return; }
+    if (!ab.targets) return UI.dispatch({ type: 'ability', uid: ab.uid });
+    F.pick('Tuk: who heals 10?', ab.targets, (t) => UI.dispatch({ type: 'ability', uid: ab.uid, target: t }));
+  };
 
+  const BENCH_PROMPT = { 'Binti Brandt': 'pick their Benched Mosje (20 damage)', 'Headshot': 'pick their Benched Mosje (30 damage)',
+    'Aloha Tech Support': 'pick a Benched Mosje for the Energy', 'Muurtje Over': 'who switches in?' };
   F.attack = function (index) {
     const s = UI.st.g, v = UI.st.viewer, x = E.attackInfo(s, v)[index];
     if (!x || !x.ok) { UI.toast(x ? x.reason : 'No attack'); return; }
     const bench = x.needs === 'oppBench' ? s.players[E.other(v)].bench : x.needs === 'ownBench' ? s.players[v].bench : [];
-    if (bench.length > 1) {
-      const prompt = x.needs === 'oppBench' ? x.atk.name + ': pick their Benched Mosje (20 damage)' : x.atk.name + ': pick a Benched Mosje for the Energy';
-      return F.pick(prompt, bench.map((m) => m.uid), (t) => UI.dispatch({ type: 'attack', index, target: t }));
-    }
+    if (bench.length > 1) return F.pick(x.atk.name + ': ' + BENCH_PROMPT[x.atk.name], bench.map((m) => m.uid), (t) => UI.dispatch({ type: 'attack', index, target: t }));
     UI.dispatch({ type: 'attack', index, target: bench.length ? bench[0].uid : undefined });
   };
 })(window.UI, window.MosjesEngine);

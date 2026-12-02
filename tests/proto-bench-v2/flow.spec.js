@@ -48,11 +48,21 @@ for (const size of ['phone', 'desktop']) {
       await shot('login');
       await page.locator('#screen .newplayer [type=submit]').click();
 
-      // 2. Dashboard: 500 start coins, and the starter deck is counted straight away (given at login).
+      // 2. Pick a starter deck (2 Dec): one of two, for good. Its 30 cards go into the collection.
+      await expect.poll(() => route(page)).toBe('starter');
+      await expect(page.locator('#screen .st-deck .mc')).toHaveCount(6);
+      await noSideScroll();
+      await shot('starter');
+      await page.locator('#screen [data-do=pick][data-deck=gamekamer]').click();
+      await shot('starter-sure');
+      await page.locator('#screen [data-do=yes]').click();
+
+      // 3. Dashboard: 500 start coins, and the starter deck is counted straight away.
       await expect.poll(() => route(page)).toBe('dashboard');
       expect((await me(page)).coins).toBe(500);
-      const total = await page.evaluate(() => window.MOSJES_DECK.cards.length);
-      await expect(page.locator('#screen [data-k=collection]')).toHaveText(total + ' / ' + total + ' cards');
+      const [total, mine] = await page.evaluate(() => [window.MOSJES_DECK.cards.length, Object.keys(window.MOSJES_DECK.decks.find((d) => d.id === 'gamekamer').cards).length]);
+      await expect(page.locator('#screen [data-k=collection]')).toHaveText(mine + ' / ' + total + ' cards');
+      await expect(page.locator('#screen')).toContainText('Gamekamer');
       await noSideScroll();
       await shot('dashboard');
 
@@ -70,6 +80,7 @@ for (const size of ['phone', 'desktop']) {
       await page.locator('#screen [data-do=bot]').click();
       await expect.poll(() => route(page)).toBe('game');
       await expect(page.locator('#app .bar').first()).toBeVisible();
+      expect(await page.evaluate(() => window.UI.st.g.players[0].deckId)).toBe('gamekamer');   // you play your own deck
       const q = page.locator('#layer [data-do=pick]').first();
       if (await q.count()) await q.click(); // choose your Active
       await page.evaluate(() => { window.UI.clearPopups(); window.UI.render(); });

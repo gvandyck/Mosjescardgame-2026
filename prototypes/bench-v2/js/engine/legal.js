@@ -2,15 +2,18 @@
 (function (E) {
   'use strict';
 
-  /* Who has to act: the head of the queue (choose Active, promote, react), else the current player. */
+  /* Who has to act: the head of the queue (choose Active, promote, react, choose, reroll), else the current player. */
   E.actor = (s) => (s.queue.length ? s.queue[0].player : s.current);
-  E.inMain = (s, p) => s.phase === 'main' && !s.queue.length && s.current === p;
+  E.inMain = (s, p) => s.phase === 'main' && !s.queue.length && !s.flow && s.current === p;
 
   E.toolLimit = (m) => (m.id === 'jeffrey-strongman' ? 3 : 2);
+  /* Can this tool go onto this Mosje? Max 2 tools (Jeffrey 3), max 1 Pet (RULES.md §8). */
+  E.toolFits = (m, tool) => m.tools.length < E.toolLimit(m) && !(E.isPet(tool) && m.tools.some(E.isPet));
+  E.placeLocked = (s) => (s.lasting || []).some((l) => l.id === 'shhh-popo');
 
   /* Info for playing a hand card. { ok, reason, cost, kind, targets, targetSide, energyFromHand } */
   E.playInfo = function (s, p, inst) {
-    const pl = s.players[p], d = E.def(inst), opp = s.players[E.other(p)];
+    const pl = s.players[p], d = E.def(inst);
     const no = (reason) => ({ ok: false, reason });
     if (!E.inMain(s, p)) return no('Not your turn');
     if (d.kind === 'mosje') return pl.bench.length < 3 ? { ok: true, kind: 'bench' } : no('Your Bench is full');
@@ -19,6 +22,7 @@
       return { ok: true, kind: 'attach', targetSide: 'own', targets: E.mosjesOf(pl).map((m) => m.uid) };
     }
     if (d.kind === 'place') {
+      if (E.placeLocked(s)) return no('Shhh, popo komt!: nobody can play a Place right now');
       if (s.place && s.place.id === d.id) return no(d.name + ' is already the Place');
       return { ok: true, kind: 'place' };
     }
@@ -26,30 +30,14 @@
     const cost = d.cost || 0;
     if (E.energyCount(pl) < cost) return no('Needs ' + cost + ' attached Energy to discard');
     const res = { ok: true, kind: 'piecie', cost, targetSide: 'own', targets: null };
-    switch (d.id) {
-      case 'te-hard-gaan':
-        if (!pl.active) return no('No Active');
-        res.targets = null; break;
-      case 'kleine-taks':
-        if (!opp.bench.length) return no('Your opponent has no Benched Mosjes');
-        res.targetSide = 'opp'; res.targets = opp.bench.map((m) => m.uid); break;
-      case 'rebouleh': {
-        const basics = pl.hand.filter((c) => E.def(c).kind === 'energy' && E.def(c).energy === 'basic');
-        if (!basics.length) return no('Needs a Basic Energy in your hand');
-        if (!pl.bench.length) return no('Needs a Benched Mosje');
-        res.targets = pl.bench.map((m) => m.uid); res.energyFromHand = basics.map((c) => c.uid); break;
-      }
-      case 'kan-het':
-        res.targets = E.mosjesOf(pl).map((m) => m.uid); break;
-      case 'bowie-stormey': {
-        const ok = E.mosjesOf(pl).filter((m) => m.tools.length < E.toolLimit(m));
-        if (!ok.length) return no('No Mosje has room for a tool');
-        res.targets = ok.map((m) => m.uid); break;
-      }
-      default: return no('Unknown card');
-    }
-    return res;
+    const card = E.PIECIES[d.id];
+    if (!card) return no('Unknown card');
+    const why = card.check(s, p, res, inst);
+    return why ? no(why) : res;
   };
+
+  /* Which attack needs a Benched target: oppBench = one of theirs, ownBench = one of yours. */
+  const NEEDS = { 'Binti Brandt': 'oppBench', 'Headshot': 'oppBench', 'Aloha Tech Support': 'ownBench', 'Muurtje Over': 'ownBench' };
 
   /* The Active's attacks with legality and a damage preview. */
   E.attackInfo = function (s, p) {
@@ -61,13 +49,19 @@
       if (!E.inMain(s, p)) reason = 'Not your turn';
       else if (s.turn === 1) reason = 'The first player can’t attack on turn 1';
       else if (!opp.active) reason = 'No opponent Active';
+      else if (pl.active.lock && pl.active.lock.name === atk.name && pl.active.lock.turn === s.turn) reason = 'Can’t use ' + atk.name + ' this turn';
       else if (!E.canPayAttack(pl.active.energy, atk.cost)) reason = 'Not enough Energy attached';
       const calc = opp.active ? E.calcAttack(s, pl.active, opp.active, index) : null;
-      const needs = atk.name === 'Binti Brandt' ? 'oppBench' : atk.name === 'Aloha Tech Support' ? 'ownBench' : null;
-      return { index, atk, ok: !reason, reason, calc, needs };
+      return { index, atk, ok: !reason, reason, calc, needs: NEEDS[atk.name] || null };
     });
   };
 
+  /* Retreat cost with Hawaiishirt (−1; a Coert's is 0) and the Arcade (a Digital Mosje free once per turn). */
+  E.retreatCost = function (m) {
+    let cost = E.def(m).retreat;
+    if (m.tools.some((t) => t.id === 'hawaiishirt')) cost = E.isFriend(m, ['Coert']) ? 0 : Math.max(0, cost - 1);
+    return cost;
+  };
   E.retreatInfo = function (s, p) {
     const pl = s.players[p], m = pl.active;
     const no = (reason) => ({ ok: false, reason });
@@ -76,30 +70,28 @@
     if (pl.retreated) return no('You already retreated this turn');
     if (!pl.bench.length) return no('Nobody on your Bench');
     if (m.cantRetreatOn === s.turn) return no(E.nm(m) + ' can’t retreat this turn');
-    let cost = E.def(m).retreat;
-    const arcade = s.place && s.place.id === 'arcade' && E.def(m).type === 'Digital' && !pl.arcadeUsed && cost > 0;
+    let cost = E.retreatCost(m);
+    const arcade = E.placeIs(s, 'arcade') && E.def(m).type === 'Digital' && !pl.arcadeUsed && cost > 0;
     if (arcade) cost = 0;
     if (m.energy.length < cost) return no('Needs ' + cost + ' Energy on ' + E.nm(m));
     return { ok: true, cost, arcade, targets: pl.bench.map((b) => b.uid) };
   };
 
-  /* Youri's Bench ability. */
-  E.abilityInfo = function (s, p) {
-    const pl = s.players[p];
-    const youri = pl.bench.find((m) => m.id === 'youri-speedrunner');
-    if (!youri) return null;
-    if (!E.inMain(s, p)) return { ok: false, uid: youri.uid, reason: 'Not your turn' };
-    if (pl.abilityUsed) return { ok: false, uid: youri.uid, reason: 'Already used this turn' };
-    return { ok: true, uid: youri.uid };
+  /* Abilities you can press: Youri (on your Bench, draw 1, once per turn) and Tuk (remove 10 damage, once per turn per Tuk). */
+  E.abilities = function (s, p) {
+    const pl = s.players[p], out = [];
+    const main = E.inMain(s, p);
+    pl.bench.filter((m) => m.id === 'youri-speedrunner').slice(0, 1).forEach((m) => {
+      const reason = !main ? 'Not your turn' : pl.abilityUsed ? 'Already used this turn' : '';
+      out.push({ uid: m.uid, id: m.id, ok: !reason, reason, label: 'Use ability: draw 1' });
+    });
+    E.mosjesOf(pl).filter((m) => m.id === 'tuk-healing-spirit').forEach((m) => {
+      const hurt = E.mosjesOf(pl).filter((x) => x.damage > 0).map((x) => x.uid);
+      const reason = !main ? 'Not your turn' : m.abilityOn === s.turn ? 'Already used this turn' : !hurt.length ? 'None of your Mosjes has damage' : '';
+      out.push({ uid: m.uid, id: m.id, ok: !reason, reason, label: 'Use ability: remove 10 damage', targets: hurt });
+    });
+    return out;
   };
-
-  /* Can player p react right now (head of queue is their react)? */
-  E.reactInfo = function (s) {
-    const q = s.queue[0];
-    if (!q || q.type !== 'react') return null;
-    const pl = s.players[q.player];
-    const id = q.kind === 'protector' ? 'the-protector' : 'ff-haaltje-nemen';
-    const card = pl.hand.find((c) => c.id === id);
-    return { player: q.player, kind: q.kind, card, cost: E.def(id).cost || 0 };
-  };
+  /* Youri's ability (older callers). */
+  E.abilityInfo = (s, p) => E.abilities(s, p).find((a) => a.id === 'youri-speedrunner') || null;
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

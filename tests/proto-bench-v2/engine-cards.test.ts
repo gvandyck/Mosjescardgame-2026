@@ -1,0 +1,299 @@
+// Bench v2: the 46 cards added on 2 Dec (docs/proto-bench-v2/card-list-for-design.md), through the real engine + bot.
+// Same vm loader as engine.test.ts. Every card gets at least one check that it does what its text says.
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
+const FILES = ['js/deck.js', 'js/engine/core.js', 'js/engine/setup.js', 'js/engine/costs.js', 'js/engine/damage.js',
+  'js/engine/legal.js', 'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js',
+  'js/engine/effects.js', 'js/bot.js', 'js/bot-answers.js', 'js/bot-piecies.js'];
+const ctx: any = vm.createContext({ console, Date, Math, JSON });
+ctx.globalThis = ctx;
+FILES.forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
+const E = ctx.MosjesEngine, B = ctx.MosjesBot, deck = ctx.MOSJES_DECK;
+E.setDeck(deck);
+
+let n = 0;
+const inst = (id: string) => ({ uid: 't' + n++, id });
+const EN: any = { P: 'energy-physical', D: 'energy-digital', C: 'energy-creative' };
+const mos = (id: string, energy: string[] = [], damage = 0, tools: string[] = []) =>
+  ({ ...E.toPlay(inst(id)), energy: energy.map((e) => inst(EN[e] || e)), damage, tools: tools.map(inst) });
+function board(p0: any, p1: any, extra: any = {}) {
+  const s = E.newGame({ seed: 'cards' });
+  s.queue = []; s.phase = 'main'; s.turn = 3; s.current = 0;
+  [p0, p1].forEach((b: any, p: number) => {
+    const pl = s.players[p];
+    pl.active = b.active; pl.bench = b.bench || []; pl.hand = (b.hand || []).map(inst); pl.ko = [];
+    pl.deck = (b.deck || ['energy-physical', 'energy-physical', 'energy-physical']).map(inst); pl.discard = (b.discard || []).map(inst);
+  });
+  Object.assign(s, extra);
+  return s;
+}
+const hand = (s: any, p: number, id: string) => s.players[p].hand.find((c: any) => c.id === id).uid;
+const play = (s: any, id: string, extra: any = {}) => E.apply(s, { type: 'play', uid: hand(s, 0, id), pay: [], ...extra });
+const attack = (s: any, index: number, extra: any = {}) => E.apply(s, { type: 'attack', index, ...extra });
+const pass = (s: any) => E.apply(s, { type: 'respond', use: false });
+/* Force the next dice: replace E.die for one call chain. */
+function withDice(rolls: number[], fn: () => any) {
+  const die = E.die; let i = 0;
+  E.die = () => rolls[i++ % rolls.length];
+  try { return fn(); } finally { E.die = die; }
+}
+
+describe('The card pool', () => {
+  it('has all 46 new cards with a number, and a rarity in packs.json', () => {
+    const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
+    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(46);
+    deck.cards.forEach((c: any) => expect(packs.rarity[c.id], c.id).toBeTruthy());
+    deck.cards.filter((c: any) => c.kind === 'piecie').forEach((c: any) => expect(E.PIECIES[c.id], c.id).toBeTruthy());
+  });
+  it('the two starter decks follow the deck rules (6 Mosjes, 13 Energy, 7 Piecies, 2 Snelle, 2 Places)', () => {
+    deck.decks.filter((d: any) => d.starter).forEach((d: any) => {
+      const count = (k: string) => Object.keys(d.cards).filter((id) => E.def(id).kind === k).reduce((s, id) => s + d.cards[id], 0);
+      expect([count('mosje'), count('energy'), count('piecie'), count('snelle'), count('place')], d.id).toEqual([6, 13, 7, 2, 2]);
+    });
+  });
+});
+
+describe('New Mosjes', () => {
+  it('Gandoe, The Destroyer: Lichten Uit 90, then not during his next turn', () => {
+    let s = board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']) }, { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner')] });
+    s = attack(s, 1);
+    expect(s.players[1].active.damage).toBe(90);
+    s.current = 0; s.turn += 1; s.queue = [];
+    expect(E.attackInfo(s, 0)[1].ok).toBe(false);
+    expect(E.attackInfo(s, 0)[0].ok).toBe(true);   // Prikje still works
+  });
+  it('Parkour West: Muurtje Over switches; Over Alle Daken on a 4+ blocks the next attack', () => {
+    let s = board({ active: mos('parkour-west', ['P', 'P']), bench: [mos('alyssa-bulldozer')] }, { active: mos('jeffrey-strongman', ['P']) });
+    const s1 = attack(s, 0);
+    expect(s1.players[0].active.id).toBe('alyssa-bulldozer');
+    s = withDice([5], () => attack(s, 1));
+    expect(s.players[0].active.shieldOn).toBe(4);
+    s = E.apply(s, { type: 'attack', index: 0 });
+    expect(s.players[0].active.damage).toBe(0);
+  });
+  it('FPS Coert: Headshot puts 30 on a Benched Mosje; Zo is Natuur stops it', () => {
+    const b = () => board({ active: mos('fps-coert', ['D', 'D']) }, { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner')] });
+    expect(attack(b(), 0).players[1].bench[0].damage).toBe(30);
+    expect(attack(b(), 0).players[1].active.damage).toBe(0);
+    const z = b(); z.place = { uid: 'z', id: 'zo-is-natuur', owner: 1 };
+    expect(attack(z, 0).players[1].bench[0].damage).toBe(0);
+  });
+  it('Martin: Vol Gas does 80 and discards 1 Energy from Martin', () => {
+    const s = attack(board({ active: mos('martin-precision-driver', ['D', 'D', 'D']) }, { active: mos('jeffrey-strongman') }), 1);
+    expect(s.players[1].active.damage).toBe(80);
+    expect(s.players[0].active.energy).toHaveLength(2);
+  });
+  it('Flightsim Coert, Chris: draw 2; Butter Landing heals 20', () => {
+    expect(attack(board({ active: mos('flightsim-coert', ['D']) }, { active: mos('jeffrey-strongman') }), 0).players[0].hand).toHaveLength(2);
+    expect(attack(board({ active: mos('chris-beatmaker', ['C']) }, { active: mos('jeffrey-strongman') }), 0).players[0].hand).toHaveLength(2);
+    const s = attack(board({ active: mos('flightsim-coert', ['D', 'D', 'D'], 30) }, { active: mos('jeffrey-strongman') }), 1);
+    expect(s.players[0].active.damage).toBe(10);
+  });
+  it('Chris: Stepchart does 20 per 4+ on 3 dice', () => {
+    const s = withDice([4, 6, 1], () => attack(board({ active: mos('chris-beatmaker', ['C', 'C', 'C']) }, { active: mos('jeffrey-strongman') }), 1));
+    expect(s.players[1].active.damage).toBe(40 + 20);   // 2 hits, + Creative beats Physical
+  });
+  it('Jeffrey, The Silent Gambler: Bluf shows their hand; Dubbel of Niks on a 4+ discards their Energy', () => {
+    let s = attack(board({ active: mos('jeffrey-silent-gambler', ['C']) }, { active: mos('jeffrey-strongman'), hand: ['gym', 'kleine-taks'] }), 0);
+    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'look', player: 0 });
+    expect(s.queue[0].show).toHaveLength(2);
+    s = E.apply(s, { type: 'choose', uid: null });
+    expect(s.current).toBe(1);
+    const d = withDice([4], () => attack(board({ active: mos('jeffrey-silent-gambler', ['C', 'C']) }, { active: mos('jeffrey-strongman', ['P']) }), 1));
+    expect(d.players[1].active.energy).toHaveLength(0);
+  });
+  it('Ming: Zwoele Ming Power +20 after a Place this turn', () => {
+    let s = board({ active: mos('ming-natural', ['C', 'C', 'C']), hand: ['arcade'] }, { active: mos('jeffrey-strongman') });
+    expect(E.attackInfo(s, 0)[1].calc.total).toBe(50 + 20);   // Creative beats Physical
+    s = E.apply(s, { type: 'place', uid: hand(s, 0, 'arcade') });
+    expect(E.attackInfo(s, 0)[1].calc.total).toBe(50 + 20 + 20);
+  });
+  it('Tuk: ability heals 10 once per turn; Kattenknuffel on a 4+ is +20 and heals 20', () => {
+    let s = board({ active: mos('tuk-healing-spirit', ['C', 'C'], 30) }, { active: mos('jeffrey-strongman') });
+    const tuk = s.players[0].active.uid;
+    s = E.apply(s, { type: 'ability', uid: tuk, target: tuk });
+    expect(s.players[0].active.damage).toBe(20);
+    expect(() => E.apply(s, { type: 'ability', uid: tuk, target: tuk })).toThrow();
+    s = withDice([6], () => attack(s, 0));
+    expect(s.players[1].active.damage).toBe(20 + 20 + 20);
+    expect(s.players[0].active.damage).toBe(0);
+  });
+  it('DJ 80/20: after a roll the owner may roll 1 die again (once per turn)', () => {
+    let s = board({ active: mos('gandoe-cloude-wizard', ['D', 'D', 'D']), bench: [mos('dj-8020')] }, { active: mos('jeffrey-strongman') });
+    s = withDice([1, 1, 1, 6], () => {
+      let x = attack(s, 1);
+      expect(x.queue[0]).toMatchObject({ type: 'reroll', player: 0 });
+      return E.apply(x, { type: 'reroll', die: 0 });
+    });
+    expect(s.players[1].active.damage).toBe(20);
+  });
+  it('Jeffrey, The Maple: Scroll Gokken 4+ = +30 next turn; Cless: Grinden attaches from the discard', () => {
+    let s = withDice([5], () => attack(board({ active: mos('jeffrey-maple', ['D', 'D', 'D']) }, { active: mos('jeffrey-strongman') }), 0));
+    s = E.apply(s, { type: 'endTurn' });
+    expect(E.attackInfo(s, 0)[1].calc.total).toBe(60 + 30);
+    const g = attack(board({ active: mos('cless-grinder', ['D']), discard: ['energy-digital'] }, { active: mos('jeffrey-strongman') }), 0);
+    expect(g.players[0].active.energy).toHaveLength(2);
+  });
+  it('Ronald, The Master Chef: Even Prepjes attaches Ronald Kip from the deck and heals', () => {
+    const s = attack(board({ active: mos('ronald-master-chef', ['P'], 30), deck: ['gym', 'ronald-kip'] }, { active: mos('jeffrey-strongman') }), 0);
+    expect(s.players[0].active.energy.map((e: any) => e.id)).toContain('ronald-kip');
+    expect(s.players[0].active.damage).toBe(10);
+  });
+});
+
+describe('New Energy and Places', () => {
+  it("Coert's Bong: a Coert takes 20 less; Fles Fireman: a Ronald +20 this turn", () => {
+    const s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('coert-tech-savant', ['coerts-bong']) });
+    expect(E.attackInfo(s, 0)[1].calc.total).toBe(60 + 20 - 20);
+    let f = board({ active: mos('ronald-dr-phill-osoof', ['C']), hand: ['fles-fireman'] }, { active: mos('jeffrey-strongman') });
+    f = E.apply(f, { type: 'attach', uid: hand(f, 0, 'fles-fireman'), target: f.players[0].active.uid });
+    expect(E.attackInfo(f, 0)[0].calc.total).toBe(20 + 20 + 20);
+  });
+  it("#Woonkamer / Het Podium +10 by type; Ronnie's Kitchen +10 healing; Dooie Boel: no Snelle", () => {
+    const w = board({ active: mos('coert-tech-savant', ['D', 'D']) }, { active: mos('binti-sharp-tongue') }, { place: { uid: 'w', id: 'woonkamer', owner: 0 } });
+    expect(E.attackInfo(w, 0)[0].calc.total).toBe(30 + 10 + 20);
+    const pd = board({ active: mos('binti-sharp-tongue', ['C', 'C']) }, { active: mos('jeffrey-strongman') }, { place: { uid: 'h', id: 'het-podium', owner: 0 } });
+    expect(E.attackInfo(pd, 0)[0].calc.total).toBe(20 + 10 + 20);
+    let k = board({ active: mos('binti-sharp-tongue', [], 50), hand: ['kannetje-melk'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'k', id: 'ronnies-kitchen', owner: 0 } });
+    k = E.apply(k, { type: 'attach', uid: hand(k, 0, 'kannetje-melk'), target: k.players[0].active.uid });
+    expect(k.players[0].active.damage).toBe(30);
+    const d = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-cloude-wizard', ['D']), hand: ['the-protector'] }, { place: { uid: 'd', id: 'dooie-boel', owner: 0 } });
+    expect(attack(d, 1).queue).toHaveLength(0);
+  });
+});
+
+describe('New Piecies', () => {
+  it('Protein Shake heals 30 on a Physical Mosje; Texas Pizza 20, a Coert 40', () => {
+    const p = board({ active: mos('alyssa-bulldozer', [], 40), hand: ['protein-shake'] }, { active: mos('jeffrey-strongman') });
+    expect(play(p, 'protein-shake', { target: p.players[0].active.uid }).players[0].active.damage).toBe(10);
+    const s = board({ active: mos('coert-tech-savant', [], 50), hand: ['texas-pizza'] }, { active: mos('jeffrey-strongman') });
+    expect(play(s, 'texas-pizza', { target: s.players[0].active.uid }).players[0].active.damage).toBe(10);
+  });
+  it('Mouse finds a Digital Mosje; TemPiecie returns a Piecie from the discard', () => {
+    let s = board({ active: mos('jeffrey-strongman'), hand: ['mouse'], deck: ['gym', 'cless-grinder'] }, { active: mos('jeffrey-strongman') });
+    s = play(s, 'mouse');
+    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'mouse' });
+    s = E.apply(s, { type: 'choose', uid: s.queue[0].options[0] });
+    expect(s.players[0].hand.map((c: any) => c.id)).toEqual(['cless-grinder']);
+    let t = board({ active: mos('jeffrey-strongman'), hand: ['tempiecie'], discard: ['harde-didde'] }, { active: mos('jeffrey-strongman') });
+    t = play(t, 'tempiecie');
+    t = E.apply(t, { type: 'choose', uid: t.queue[0].options[0] });
+    expect(t.players[0].hand.map((c: any) => c.id)).toEqual(['harde-didde']);
+  });
+  it('Super Saiyan Mos +30; Laat me chillen! −20 on their next attack', () => {
+    const s = play(board({ active: mos('jeffrey-strongman', ['P']), hand: ['super-saiyan-mos'] }, { active: mos('jeffrey-strongman') }), 'super-saiyan-mos');
+    expect(E.attackInfo(s, 0)[0].calc.total).toBe(20 + 30);
+    let c = play(board({ active: mos('jeffrey-strongman'), hand: ['laat-me-chillen'] }, { active: mos('jeffrey-strongman', ['P', 'P', 'P']) }), 'laat-me-chillen');
+    c = E.apply(c, { type: 'endTurn' });
+    expect(E.attackInfo(c, 1)[1].calc.total).toBe(60 - 20);
+  });
+  it('Harde Didde Knocks Out a Mosje with 30 HP or less left', () => {
+    const s = board({ active: mos('jeffrey-strongman', ['P']), hand: ['harde-didde'] }, { active: mos('youri-speedrunner', [], 40), bench: [mos('coert-tech-savant')] });
+    expect(E.playInfo(s, 0, s.players[0].hand[0]).targets).toEqual([s.players[1].active.uid]);
+    const s2 = play(s, 'harde-didde', { target: s.players[1].active.uid });
+    expect(s2.players[0].ko).toHaveLength(1);
+  });
+  it('Stookerino: they pick a card to discard; Jantje Jantje...: you pick their Piecie or Snelle', () => {
+    let s = play(board({ active: mos('jeffrey-strongman'), hand: ['stookerino'] }, { active: mos('jeffrey-strongman'), hand: ['gym', 'jensen'] }), 'stookerino');
+    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'stookerino', player: 1 });
+    s = E.apply(s, B.next(s, 1));
+    expect(s.players[1].hand).toHaveLength(1);
+    let j = play(board({ active: mos('jeffrey-strongman', ['P']), hand: ['jantje-jantje'] }, { active: mos('jeffrey-strongman'), hand: ['gym', 'jensen'] }), 'jantje-jantje');
+    expect(j.queue[0].options).toHaveLength(1);   // only the Snelle, not the Place
+    j = E.apply(j, { type: 'choose', uid: j.queue[0].options[0] });
+    expect(j.players[1].hand.map((c: any) => c.id)).toEqual(['gym']);
+  });
+  it('Shhh, popo komt!: no Places until the end of your next turn; Slecht Gezet destroys the Place', () => {
+    let s = board({ active: mos('jeffrey-strongman'), hand: ['shhh-popo'] }, { active: mos('jeffrey-strongman'), hand: ['gym', 'slecht-gezet'] }, { place: { uid: 'a', id: 'arcade', owner: 0 } });
+    s = play(s, 'shhh-popo');
+    s = E.apply(s, { type: 'endTurn' });
+    expect(E.playInfo(s, 1, s.players[1].hand[0]).ok).toBe(false);
+    expect(E.playInfo(s, 1, s.players[1].hand[1]).ok).toBe(false);
+    s = E.apply(s, { type: 'endTurn' });
+    s = E.apply(s, { type: 'endTurn' });   // end of the player's next turn: Shhh ends
+    expect(s.lasting).toHaveLength(0);
+    expect(s.players[0].discard.map((c: any) => c.id)).toContain('shhh-popo');
+    s = E.apply(s, { type: 'play', uid: hand(s, 1, 'slecht-gezet'), pay: [] });
+    expect(s.place).toBe(null);
+  });
+  it('Tools: Koksmes +10 (a Ronald +20), Hawaiishirt retreat −1 (a Coert 0), Dumbbells +20 HP, max 1 Pet', () => {
+    const k = board({ active: mos('ronald-dr-phill-osoof', ['C'], 0, ['koksmes']) }, { active: mos('michelle-iron-tuk') });
+    expect(E.attackInfo(k, 0)[0].calc.total).toBe(20 + 20 + 20 - 10);
+    const h = board({ active: mos('coert-tech-savant', [], 0, ['hawaiishirt']), bench: [mos('youri-speedrunner')] }, { active: mos('jeffrey-strongman') });
+    expect(E.retreatInfo(h, 0).cost).toBe(0);
+    expect(E.maxHp(mos('youri-speedrunner', [], 0, ['dumbbells']))).toBe(90);
+    const p = board({ active: mos('jeffrey-strongman', ['P'], 0, ['tony']), hand: ['katten-vogels'] }, { active: mos('jeffrey-strongman') });
+    expect(E.playInfo(p, 0, p.players[0].hand[0]).ok).toBe(false);
+  });
+  it('Pets: 10 less, their friends 20 less', () => {
+    const s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('ming-natural', [], 0, ['mings-daggoe']) });
+    expect(E.attackInfo(s, 0)[1].calc.total).toBe(60 - 20);
+    const v = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('michelle-iron-tuk', [], 0, ['viannapoes']) });
+    expect(E.attackInfo(v, 0)[1].calc.total).toBe(60 - 10 - 10);
+  });
+  it('Bong Hit Demolition destroys a tool; De Belt moves one to your Mosje', () => {
+    const b = board({ active: mos('jeffrey-strongman', ['P']), hand: ['bong-hit-demolition'] }, { active: mos('jeffrey-strongman', [], 0, ['koksmes']) });
+    const b2 = play(b, 'bong-hit-demolition', { target: b.players[1].active.uid });
+    expect(b2.players[1].active.tools).toHaveLength(0);
+    expect(b2.players[1].discard.map((c: any) => c.id)).toContain('koksmes');
+    const d = board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['de-belt'] }, { active: mos('jeffrey-strongman', [], 0, ['koksmes']) });
+    const d2 = play(d, 'de-belt', { target: d.players[1].active.uid });
+    expect(d2.players[0].active.tools.map((t: any) => t.id)).toEqual(['koksmes']);
+  });
+});
+
+describe('New Snelle', () => {
+  it('Jensen! cancels a Piecie (the cost stays paid); Jammertje Gepakt! puts a tool on the bottom of their deck', () => {
+    let s = board({ active: mos('jeffrey-strongman', ['P']), hand: ['super-saiyan-mos'] }, { active: mos('jeffrey-strongman', ['P']), hand: ['jensen'] });
+    s = play(s, 'super-saiyan-mos');
+    expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'piecie', player: 1, options: ['jensen'] });
+    s = E.apply(s, { type: 'respond', use: 'jensen', pay: [] });
+    expect(s.players[0].active.boosts).toHaveLength(0);
+    expect(s.players[0].active.energy).toHaveLength(0);
+    let t = board({ active: mos('jeffrey-strongman', ['P']), hand: ['koksmes'] }, { active: mos('jeffrey-strongman', ['P']), hand: ['jammertje-gepakt'] });
+    t = play(t, 'koksmes', { target: t.players[0].active.uid });
+    t = E.apply(t, { type: 'respond', use: 'jammertje-gepakt', pay: [] });
+    expect(t.players[0].active.tools).toHaveLength(0);
+    expect(t.players[0].deck.slice(-1)[0].id).toBe('koksmes');
+  });
+  it('Bodyguard: a Benched Mosje jumps in and takes the attack', () => {
+    let s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('youri-speedrunner', ['D']), bench: [mos('michelle-iron-tuk')], hand: ['bodyguard'] });
+    s = attack(s, 1);
+    s = E.apply(s, { type: 'respond', use: 'bodyguard', pay: [], target: s.players[1].bench[0].uid });
+    expect(s.players[1].active.id).toBe('michelle-iron-tuk');
+    expect(s.players[1].active.damage).toBe(60 - 10);
+    expect(s.players[1].bench[0].damage).toBe(0);
+  });
+  it('Nog Niet Klaar keeps the Active in with 10 HP; Aansteker hits back for 20', () => {
+    let s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('youri-speedrunner', ['D', 'D']), hand: ['nog-niet-klaar', 'aansteker'] });
+    s = attack(s, 1);
+    s = E.apply(s, { type: 'respond', use: 'nog-niet-klaar', pay: B.pickPayment(s, 1, 2, 'all') });
+    expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'damaged' });
+    s = E.apply(s, { type: 'respond', use: 'aansteker', pay: [] });
+    expect(E.hpLeft(s.players[1].active)).toBe(10);
+    expect(s.players[0].active.damage).toBe(20);
+  });
+  it('Je Weet Niet: the opponent rolls all dice again', () => {
+    let s = board({ active: mos('gandoe-cloude-wizard', ['D', 'D', 'D']) }, { active: mos('jeffrey-strongman'), hand: ['je-weet-niet'] });
+    s = withDice([6, 6, 6, 1, 1, 1], () => {
+      const x = attack(s, 1);
+      expect(x.queue[0]).toMatchObject({ type: 'react', kind: 'dice', player: 1 });
+      return E.apply(x, { type: 'respond', use: 'je-weet-niet', pay: [] });
+    });
+    expect(s.players[1].active.damage).toBe(0 + 0);   // three 1s: 0 damage (Hocus Pocus has no Weakness here: Digital vs Physical)
+  });
+});
+
+describe('Whole games with the new cards', () => {
+  it('Sterke Jongens vs Gamekamer: 60 bot games finish without errors', () => {
+    for (let g = 0; g < 60; g++) {
+      let s = E.newGame({ seed: 'starter' + g, decks: g % 2 ? ['gamekamer', 'sterke-jongens'] : ['sterke-jongens', 'gamekamer'], turnLimit: 40 });
+      for (let i = 0; i < 6000 && s.phase !== 'over'; i++) s = E.apply(s, B.next(s, E.actor(s)));
+      expect(s.phase, 'starter' + g).toBe('over');
+    }
+  });
+});

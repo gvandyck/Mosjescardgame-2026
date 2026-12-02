@@ -53,7 +53,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - **Knock Out:** the Mosje goes to the attacker's Knock Out row; its Energy and tools go to its owner's discard pile. The owner moves a benched Mosje up to Active right away (their choice). No Mosje to move up = they lose.
 
 ## 8. Tools
-- Tool Piecies (Bowie & Stormey) attach face-up to a Mosje. Max **2** tools per Mosje (**Jeffrey 3**).
+- Tool Piecies (Bowie & Stormey) attach face-up to a Mosje. Max **2** tools per Mosje (**Jeffrey 3**), of which max **1 Pet** (decided 1 Dec).
 - Tools stay through retreat and go to the discard pile when the Mosje is Knocked Out.
 
 ## 9. Snelle (reactions)

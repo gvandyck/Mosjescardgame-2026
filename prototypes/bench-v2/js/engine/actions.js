@@ -16,9 +16,14 @@
 
   /* After an action: once the queue is empty, finish what was waiting (setup → first turn, attack → end turn). */
   function settle(s) {
-    if (s.phase === 'over' || s.queue.length) return;
-    if (s.phase === 'setup') { E.startTurn(s, s.first); return; }
-    if (s.afterQueue === 'endTurn') E.finishTurn(s);
+    for (let guard = 0; guard < 200; guard++) {
+      if (s.phase === 'over' || s.queue.length) return;
+      if (s.flow) { E.advance(s); continue; }
+      if (s.phase === 'setup') { E.startTurn(s, s.first); return; }
+      if (s.afterQueue === 'endTurn') E.finishTurn(s);
+      return;
+    }
+    throw new Error('The game got stuck in a loop');
   }
 
   function head(s, type, p) {
@@ -26,7 +31,7 @@
     if (!q || q.type !== type || (p !== undefined && q.player !== p)) throw new Error('Not waiting for ' + type);
     return q;
   }
-  function mainOnly(s) { if (s.phase !== 'main' || s.queue.length) throw new Error('Not in the main phase'); return s.current; }
+  function mainOnly(s) { if (s.phase !== 'main' || s.queue.length || s.flow) throw new Error('Not in the main phase'); return s.current; }
 
   H.chooseActive = function (s, a) {
     const q = head(s, 'chooseActive');
@@ -79,6 +84,7 @@
     if (s.place) s.players[s.place.owner].discard.push({ uid: s.place.uid, id: s.place.id });
     const c = E.takeFromHand(pl, a.uid);
     s.place = { uid: c.uid, id: c.id, owner: p };
+    pl.placed = true;
     E.log(s, pl.name + ' plays the Place ' + E.nm(c) + '.', { p });
   };
 
@@ -92,9 +98,7 @@
     E.pay(s, p, a.pay, info.cost, 'all');
     const card = E.takeFromHand(pl, a.uid);
     E.log(s, pl.name + ' plays ' + E.nm(card) + '.', { p });
-    const keep = E.piecieEffect(s, p, card, a);
-    if (!keep) pl.discard.push(card);
-    E.checkKOs(s);
+    E.startPiecie(s, p, card, a);
   };
 
   H.retreat = function (s, a) {
@@ -105,25 +109,32 @@
     if (i < 0) throw new Error('Pick a Benched Mosje');
     E.pay(s, p, a.pay, info.cost, 'active');
     if (info.arcade) pl.arcadeUsed = true;
-    const old = pl.active;
-    pl.active = pl.bench[i];
-    pl.bench[i] = old;
-    pl.active.movedUp = true;
+    const old = E.swapActive(pl, a.target);
     pl.retreated = true;
     E.log(s, pl.name + ' retreats ' + E.nm(old) + ' and moves ' + E.nm(pl.active) + ' up' + (info.arcade ? ' (free at the Arcade).' : '.'), { p });
   };
 
-  H.ability = function (s) {
+  /* a: { uid (the Mosje; default Youri), target (Tuk: one of your Mosjes) } */
+  H.ability = function (s, a) {
     const p = mainOnly(s), pl = s.players[p];
-    const info = E.abilityInfo(s, p);
+    const list = E.abilities(s, p), info = a.uid ? list.find((x) => x.uid === a.uid) : list.find((x) => x.id === 'youri-speedrunner');
     if (!info || !info.ok) throw new Error(info ? info.reason : 'No ability');
-    pl.abilityUsed = true;
-    E.draw(s, p, 1);
-    E.log(s, 'Youri (Bench): ' + pl.name + ' draws 1.', { p });
+    if (info.id === 'youri-speedrunner') {
+      pl.abilityUsed = true;
+      E.draw(s, p, 1);
+      E.log(s, 'Youri (Bench): ' + pl.name + ' draws 1.', { p });
+      return;
+    }
+    const t = info.targets.indexOf(a.target) >= 0 ? a.target : info.targets[0];
+    const m = E.findMos(s, t).mos;
+    E.findMos(s, info.uid).mos.abilityOn = s.turn;
+    E.log(s, 'Tuk: ' + E.nm(m) + ' heals ' + E.heal(m, 10) + '.', { p });
   };
 
   H.attack = function (s, a) { E.declareAttack(s, a); };
   H.respond = function (s, a) { E.respond(s, a); };
+  H.reroll = function (s, a) { E.reroll(s, a); };
+  H.choose = function (s, a) { E.choose(s, a); };
 
   H.endTurn = function (s) {
     mainOnly(s);

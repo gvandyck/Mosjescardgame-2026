@@ -32,7 +32,7 @@
     const en = m.energy.map((c) => E.def(c).name).join(', ') || '-';
     const tools = m.tools.map((c) => E.def(c).name).join(', ') || '-';
     const st = UI.status(s, m);
-    return d.name + ' [' + m.id + ' ' + m.uid + '] ' + m.damage + ' dmg, ' + (d.hp - m.damage) + '/' + d.hp + ' HP · Energy: ' + en + ' · Tools: ' + tools + (st ? ' · ' + st : '');
+    return d.name + ' [' + m.id + ' ' + m.uid + '] ' + m.damage + ' dmg, ' + E.hpLeft(m) + '/' + E.maxHp(m) + ' HP · Energy: ' + en + ' · Tools: ' + tools + (st ? ' · ' + st : '');
   }
 
   function playerBlock(s, i) {
@@ -51,7 +51,7 @@
     const out = E.attackInfo(s, v).map((x) => '  Attack ' + x.atk.name + ' [' + x.atk.cost.join('') + ']: ' + (x.ok ? 'OK' : 'NO - ' + x.reason) +
       (x.calc ? ' · ' + E.mathLine(x.calc) : ''));
     const r = E.retreatInfo(s, v); out.push('  Retreat: ' + (r.ok ? 'OK, cost ' + r.cost : 'NO - ' + r.reason));
-    const ab = E.abilityInfo(s, v); if (ab) out.push('  Youri ability: ' + (ab.ok ? 'OK' : 'NO - ' + ab.reason));
+    E.abilities(s, v).forEach((ab) => out.push('  ' + E.nm(ab) + ' ability: ' + (ab.ok ? 'OK' : 'NO - ' + ab.reason)));
     s.players[v].hand.forEach((c) => { const pi = E.playInfo(s, v, c); out.push('  Play ' + E.def(c).name + ': ' + (pi.ok ? 'OK (' + pi.kind + (pi.cost ? ', pay ' + pi.cost : '') + ')' : 'NO - ' + pi.reason)); });
     return out;
   }
@@ -77,7 +77,7 @@
     lines.push('', '== Log (oldest first) ==');
     s.log.forEach((l) => lines.push((l.big ? '' : '  ') + '[t' + l.t + ' P' + l.p + '] ' + l.text));
     lines.push('', '== Replay (window.__bench.replay) ==');
-    lines.push(JSON.stringify({ seed: s.seed, mode: st.mode, limit: s.turnLimit || 0, actions: st.actions }));
+    lines.push(JSON.stringify({ seed: s.seed, mode: st.mode, limit: s.turnLimit || 0, decks: s.players.map((pl) => pl.deckId), actions: st.actions }));
     return lines.join('\n');
   };
 

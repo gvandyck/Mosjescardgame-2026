@@ -34,10 +34,11 @@
   }
 
   function placeStrip(s) {
-    if (!s.place) return '<div class="place glass none">No Place in play</div>';
-    const d = E.def(s.place);
+    const lock = (s.lasting || []).filter((l) => l.id === 'shhh-popo').length ? '<small class="lasting">Shhh, popo komt!: no Places played or destroyed</small>' : '';
+    if (!s.place) return '<div class="place glass none">No Place in play' + lock + '</div>';
+    const d = E.def(s.place), art = UI.art(d);
     return '<button class="place glass" data-do="inspectPlace" aria-label="Place: ' + esc(d.name) + '">' +
-      '<img src="' + esc(UI.art(d)) + '" alt=""><div><b>' + esc(d.name) + '</b><small>' + esc(d.text) + '</small></div><span class="tag">PLACE</span></button>';
+      (art ? '<img src="' + esc(art) + '" alt="">' : '<span class="noart" aria-hidden="true"></span>') + '<div><b>' + esc(d.name) + '</b><small>' + esc(d.text) + '</small>' + lock + '</div><span class="tag">PLACE</span></button>';
   }
 
   /* "Gandalf" → GA, "Bot 2" → B2 (the shell's helper when it is there). */
@@ -97,9 +98,11 @@
     const rc = ri.ok ? ri.cost : E.def(pl.active).retreat;
     if (!ri.ok) note('Retreat', ri.reason);
     h += '<button class="btn ghost act" data-do="retreat"' + (ri.ok ? '' : ' disabled') + '>Retreat · ' + (ri.arcade ? 'free (Arcade)' : rc) + '</button>';
-    const ab = E.abilityInfo(s, v);
-    if (ab) h += '<button class="btn ghost act" data-do="ability"' + (ab.ok ? '' : ' disabled') + '>Youri: draw 1</button>';
-    if (ab && !ab.ok) note('Youri', ab.reason);
+    E.abilities(s, v).forEach((ab) => {
+      const who = E.nm(ab), label = ab.id === 'youri-speedrunner' ? 'draw 1' : 'heal 10';
+      h += '<button class="btn ghost act" data-do="ability" data-uid="' + ab.uid + '"' + (ab.ok ? '' : ' disabled') + '>' + esc(who) + ': ' + label + '</button>';
+      if (!ab.ok) note(who, ab.reason);
+    });
     h += '</div>';
     if (why.length) h += '<p class="hint">' + esc(why.join(' · ')) + '</p>';
     const shown = best || atks[atks.length - 1];

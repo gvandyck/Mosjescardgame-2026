@@ -32,7 +32,9 @@
     confetti: '<div class="pat-base"></div><div class="pat-glow"></div><div class="pat-lit"></div><div class="pat-glow b"></div><div class="pat-lit b"></div><div class="foil"></div>'
   };
   function artLayer(card, artUrl, opts) {
-    var img = artUrl ? '<img src="' + esc(artUrl) + '" alt="" style="object-position:' + esc(card.artPos || '50% 30%') + '">' : '<div class="waves"></div>';
+    /* No art yet (Gandalf, 2 Dec): the plain pattern with a small "Art coming" label; Basic Energy never has art. */
+    var soon = card.kind === 'energy' && card.energy === 'basic' ? '' : '<span class="soon">Art coming</span>';
+    var img = artUrl ? '<img src="' + esc(artUrl) + '" alt="" style="object-position:' + esc(card.artPos || '50% 30%') + '">' : '<div class="waves"></div>' + soon;
     return '<div class="art">' + img + (FINISH[opts && opts.finish] || '') + '<div class="fade-top"></div><div class="fade-bottom"></div></div>';
   }
 
@@ -130,7 +132,7 @@
     var vars = (opts.width ? '--cw:' + esc(opts.width) + ';' : '') + (opts.condition ? conditionVars(opts.condition) : '');
     var style = vars ? ' style="' + vars + '"' : '';
     if (opts.condition) { cls += ' mc-cond'; inner = '<div class="print">' + inner + '</div>' + CONDITION_LAYERS; }
-    var label = card.kind === 'mosje' ? card.name + ', ' + card.epithet : card.name;
+    var label = card.kind === 'mosje' && card.epithet ? card.name + ', ' + card.epithet : card.name;
     return '<article class="' + cls + '"' + style + ' aria-label="' + esc(label) + '">' + inner + '</article>';
   }
 
@@ -154,12 +156,12 @@
     var style = state.width ? ' style="--tw:' + esc(state.width) + '"' : '';
     var artUrl = state.art !== undefined ? state.art : card.art;
     var tools = state.tools || 0;
-    var label = card.name + ', ' + card.epithet + ' (' + card.type + '), ' + hpLeft + ' of ' + card.hp + ' HP, ' + (state.energy || []).length + ' Energy' + (tools ? ', ' + tools + ' tool' + (tools > 1 ? 's' : '') : '');
+    var label = card.name + (card.epithet ? ', ' + card.epithet : '') + ' (' + card.type + '), ' + hpLeft + ' of ' + card.hp + ' HP, ' + (state.energy || []).length + ' Energy' + (tools ? ', ' + tools + ' tool' + (tools > 1 ? 's' : '') : '');
     return '<button class="' + cls + '"' + style + (state.uid ? ' data-mos="' + esc(state.uid) + '"' : '') + ' aria-label="' + esc(label) + '">' +
       (state.damage ? '<span class="dmgc">' + state.damage + '</span>' : '') +
       (tools ? '<span class="toolbadge" title="Tools attached">' + TOOL_ICON + tools + '</span>' : '') +
       (state.status ? '<span class="status">' + esc(state.status) + '</span>' : '') +
-      '<span class="tart"><img src="' + esc(artUrl) + '" alt="" style="object-position:' + esc(card.artPos || '50% 25%') + '"></span>' +
+      '<span class="tart">' + (artUrl ? '<img src="' + esc(artUrl) + '" alt="" style="object-position:' + esc(card.artPos || '50% 25%') + '">' : '<span class="noart t-' + card.type + '"></span>') + '</span>' +
       '<span class="tbar"><span class="tname" style="--tc:var(--t-' + card.type.toLowerCase() + ')">' + esc(card.name) + '</span><span class="hpline"><span>' + hpLeft + '</span><i>/ ' + card.hp + ' HP</i></span>' +
       '<span class="hpbar' + (pct <= 30 ? ' low' : '') + '"><span style="width:' + pct + '%"></span></span>' +
       energyBar(state.energy) + '</span>' +

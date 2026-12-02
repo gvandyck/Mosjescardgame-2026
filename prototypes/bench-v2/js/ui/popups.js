@@ -25,11 +25,13 @@
     const pl = prev.players[actor];
     switch (action.type) {
       case 'attach': case 'bench': case 'place': case 'play': { const c = E.handCard(pl, action.uid); return c && c.id; }
-      case 'ability': return 'youri-speedrunner';
+      case 'ability': { const f = action.uid && E.findMos(prev, action.uid); return f ? f.mos.id : 'youri-speedrunner'; }
+      case 'reroll': return 'dj-8020';
+      case 'choose': { const f = prev.flow; return f && f.card ? f.card.id : f && f.kind === 'attack' ? prev.players[prev.current].active.id : null; }
       case 'attack': case 'retreat': return pl.active && pl.active.id;
       case 'promote': { const m = pl.bench.find((b) => b.uid === action.uid); return m && m.id; }
       case 'respond': {
-        if (action.use) { const r = E.reactInfo(prev); return r && r.card.id; }
+        if (action.use) { const r = E.reactInfo(prev); return r && (action.use === true ? r.card.id : action.use); }
         const att = prev.players[prev.current].active;
         return att && att.id;
       }

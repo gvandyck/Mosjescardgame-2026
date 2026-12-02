@@ -1,8 +1,8 @@
 /* Generated from data/deck.json — edit that file, then run: node tools/make-deck-js.cjs */
 globalThis.MOSJES_DECK = {
   "meta": {
-    "name": "Obby Crew (Bench v2 test deck)",
-    "version": "proto-1 · 28 Nov 2026",
+    "name": "MOSJES Bench v2 card pool",
+    "version": "proto-2 · 2 Dec 2026",
     "status": "EXPLORATION, not FINAL. All numbers are placeholders for playtesting.",
     "size": 30,
     "costSymbols": {
@@ -11,180 +11,85 @@ globalThis.MOSJES_DECK = {
       "C": "1 Creative Energy (Basic only)",
       "*": "1 Energy of any kind (Basic or Special)"
     },
-    "weakness": "Physical beats Digital, Digital beats Creative, Creative beats Physical. +20 damage."
+    "weakness": "Physical beats Digital, Digital beats Creative, Creative beats Physical. +20 damage.",
+    "note": "cards = every card (71). decks = the deck lists: obby-crew (the old 30-card test deck), sterke-jongens and gamekamer (the two starter decks, docs/proto-bench-v2/starter-decks.md, Gandalf 1-2 Dec)."
   },
   "cards": [
-    {
-      "id": "jeffrey-strongman", "number": 1, "kind": "mosje", "type": "Physical", "copies": 1,
-      "name": "Jeffrey", "epithet": "The Strongman",
-      "hp": 120, "weakness": "Creative", "retreat": 2,
-      "ability": "Jeffrey can hold 3 tools.",
-      "attacks": [
-        { "name": "Opdrukken", "cost": ["P"], "damage": 20 },
-        { "name": "Deadlift", "cost": ["P", "*", "*"], "damage": 60 }
-      ],
-      "art": "assets/mosje-art/Jeffrey-The-Strongman.JPG", "artPos": "50% 22%"
-    },
-    {
-      "id": "michelle-iron-tuk", "number": 2, "kind": "mosje", "type": "Physical", "copies": 1,
-      "name": "Michelle", "epithet": "Iron Tuk",
-      "hp": 110, "weakness": "Creative", "retreat": 2,
-      "ability": "Michelle takes 10 less damage from attacks.",
-      "attacks": [
-        { "name": "Ironman", "cost": ["P", "*"], "damage": 40 }
-      ],
-      "art": "assets/mosje-art/Michelle-Iron-Tuk.jpeg", "artPos": "50% 20%"
-    },
-    {
-      "id": "alyssa-bulldozer", "number": 3, "kind": "mosje", "type": "Physical", "copies": 1,
-      "name": "Alyssa", "epithet": "The Bulldozer",
-      "hp": 100, "weakness": "Creative", "retreat": 1,
-      "ability": "While Alyssa has 50 or more damage on her, Charge! does +20.",
-      "attacks": [
-        { "name": "Charge!", "cost": ["P", "*"], "damage": 50, "text": "Put 10 damage on Alyssa." }
-      ],
-      "art": "assets/mosje-art/Alyssa The Bulldozer.png", "artPos": "50% 18%"
-    },
-    {
-      "id": "gandoe-cloude-wizard", "number": 4, "kind": "mosje", "type": "Digital", "copies": 1,
-      "name": "Gandoe", "epithet": "The Cloude Wizard",
-      "hp": 90, "weakness": "Physical", "retreat": 1,
-      "attacks": [
-        { "name": "Vibe Coded", "cost": ["D", "*"], "damage": 40 },
-        { "name": "Hocus Pocus", "cost": ["D", "*", "*"], "damage": "20×", "text": "Roll 3 dice. 20 damage for each 4+." }
-      ],
-      "art": "assets/mosje-art/Gandoe The Unpredictable Wizard.jpeg", "artPos": "50% 20%"
-    },
-    {
-      "id": "youri-speedrunner", "number": 5, "kind": "mosje", "type": "Digital", "copies": 1,
-      "name": "Youri", "epithet": "The Speedrunner",
-      "hp": 70, "weakness": "Physical", "retreat": 0,
-      "ability": "Once during your turn, while Youri is on your Bench: draw 1.",
-      "attacks": [
-        { "name": "World Record Run", "cost": ["D"], "damage": 20, "text": "If Youri moved from your Bench to Active this turn: +30." }
-      ],
-      "art": "assets/mosje-art/Youri The Speedrunner.jpg", "artPos": "50% 20%"
-    },
-    {
-      "id": "coert-tech-savant", "number": 6, "kind": "mosje", "type": "Digital", "copies": 1,
-      "name": "Coert", "epithet": "The Hawaiian Tech Savant",
-      "hp": 90, "weakness": "Physical", "retreat": 1,
-      "attacks": [
-        { "name": "Aloha Tech Support", "cost": ["D", "*"], "damage": 30, "text": "Attach 1 Basic Energy from your discard pile to one of your Benched Mosjes." }
-      ],
-      "art": "assets/mosje-art/coert-hawaiian-tech-savant.jpg", "artPos": "50% 20%"
-    },
-    {
-      "id": "ronald-dr-phill-osoof", "number": 7, "kind": "mosje", "type": "Creative", "copies": 1,
-      "name": "Ronald", "epithet": "Dr. Phill-osoof",
-      "hp": 100, "weakness": "Digital", "retreat": 1,
-      "attacks": [
-        { "name": "Nog Eén Shotje", "cost": ["C"], "damage": 20 },
-        { "name": "Ongevraagd Advies", "cost": ["C", "*", "*"], "damage": 50, "text": "The Defending Mosje can't retreat during your opponent's next turn." }
-      ],
-      "art": "assets/mosje-art/Ronald The Master Mind.jpeg", "artPos": "50% 20%"
-    },
-    {
-      "id": "binti-sharp-tongue", "number": 8, "kind": "mosje", "type": "Creative", "copies": 1,
-      "name": "Binti", "epithet": "The Sharp Tongue",
-      "hp": 80, "weakness": "Digital", "retreat": 1,
-      "attacks": [
-        { "name": "Binti Brandt", "cost": ["C", "*"], "damage": 20, "text": "Also put 20 damage on one of your opponent's Benched Mosjes." }
-      ],
-      "art": "assets/mosje-art/binti-the-sharp-tongue.jpg", "artPos": "50% 20%"
-    },
-
-    { "id": "energy-physical", "number": 9, "kind": "energy", "energy": "basic", "type": "Physical", "copies": 3, "name": "Physical Energy", "art": null },
-    { "id": "energy-digital", "number": 10, "kind": "energy", "energy": "basic", "type": "Digital", "copies": 3, "name": "Digital Energy", "art": null },
-    { "id": "energy-creative", "number": 11, "kind": "energy", "energy": "basic", "type": "Creative", "copies": 2, "name": "Creative Energy", "art": null },
-    {
-      "id": "kannetje-melk", "number": 12, "kind": "energy", "energy": "special", "copies": 1, "limit": 4,
-      "name": "Kannetje Melk", "fans": "Everyone",
-      "text": "When you attach this: remove 10 damage from that Mosje.",
-      "art": "assets/piecie-art/kannetje-melk.jpeg", "artPos": "50% 40%"
-    },
-    {
-      "id": "ronald-kip", "number": 13, "kind": "energy", "energy": "special", "copies": 1, "limit": 2,
-      "name": "Ronald Kip", "fans": "Everyone (Ronald cooks)",
-      "text": "When you attach this: remove 20 damage from that Mosje.",
-      "art": "assets/piecie-art/Ronald Kip.jpeg", "artPos": "50% 40%"
-    },
-    {
-      "id": "dikke-jonko", "number": 14, "kind": "energy", "energy": "special", "copies": 1, "limit": 2,
-      "name": "Dikke Jonko", "fans": "Gandoe, West, Michelle, Chris, Cless",
-      "text": "When you attach this to a Gandoe, West, Michelle, Chris or Cless: remove 20 damage from it.",
-      "art": "assets/piecie-art/Dikke Jonko.jpeg", "artPos": "50% 40%"
-    },
-    {
-      "id": "varkenspootjes", "number": 15, "kind": "energy", "energy": "special", "copies": 1, "limit": 2,
-      "name": "Varkenspootjes", "fans": "Binti",
-      "text": "When you attach this to a Binti: remove 30 damage from her.",
-      "art": "assets/piecie-art/varkenspootjes.jpeg", "artPos": "50% 40%"
-    },
-
-    {
-      "id": "te-hard-gaan", "number": 16, "kind": "piecie", "subtype": "Attack", "copies": 1, "cost": 0,
-      "name": "Te Hard Gaan",
-      "text": "Your Active's attacks do +20 this turn. Put 10 damage on it.",
-      "art": "assets/piecie-art/Te hard gaan.jpeg", "artPos": "50% 40%"
-    },
-    {
-      "id": "kleine-taks", "number": 17, "kind": "piecie", "subtype": "Attack", "copies": 1, "cost": 1,
-      "name": "Kleine Taks",
-      "text": "Put 20 damage on one of your opponent's Benched Mosjes.",
-      "art": "assets/piecie-art/Kleine Taks.jpeg", "artPos": "50% 40%"
-    },
-    {
-      "id": "rebouleh", "number": 18, "kind": "piecie", "subtype": "Substance", "copies": 1, "cost": 0,
-      "name": "Rebouleh",
-      "text": "Attach 1 Basic Energy from your hand to one of your Benched Mosjes. Put 10 damage on that Mosje.",
-      "art": "assets/piecie-art/Redbull.jpeg", "artPos": "50% 40%"
-    },
-    {
-      "id": "kan-het", "number": 19, "kind": "piecie", "subtype": "Substance", "copies": 1, "cost": 0,
-      "name": "Kan het?!",
-      "text": "Roll 1 die for one of your Mosjes. 1–4: it takes 10 damage. 5–6: remove 40 damage from it.",
-      "flavour": "...KAN HET?!",
-      "art": "assets/piecie-art/Kan het.jpeg", "artPos": "50% 40%"
-    },
-    {
-      "id": "bowie-stormey", "number": 20, "kind": "piecie", "subtype": "Tool · Pet", "copies": 1, "cost": 1,
-      "name": "Bowie & Stormey",
-      "text": "Attach to one of your Mosjes. It takes 10 less damage from attacks. A Gandoe or Michelle takes 20 less instead.",
-      "art": "assets/piecie-art/Piecie Animal Bowie.jpg", "artPos": "50% 40%"
-    },
-    {
-      "id": "the-protector", "number": 21, "kind": "snelle", "copies": 1, "cost": 1, "limit": 1,
-      "name": "The Protector",
-      "text": "Your opponent's turn, when one of your Mosjes would take damage from an attack: it takes 30 less.",
-      "art": "assets/piecie-art/The Protector.jpeg", "artPos": "50% 40%"
-    },
-    {
-      "id": "ff-haaltje-nemen", "number": 22, "kind": "snelle", "copies": 1, "cost": 0,
-      "name": "Ff Haaltje Nemen",
-      "text": "Your opponent's turn, when your Active is Knocked Out: draw 2.",
-      "art": "assets/piecie-art/FF Haaltje Nemen.jpeg", "artPos": "50% 40%"
-    },
-
-    {
-      "id": "gym", "number": 23, "kind": "place", "copies": 1,
-      "name": "Gym",
-      "text": "Attacks by Physical Mosjes do +10.",
-      "flavour": "Alleen de sterksten overleven.",
-      "art": "assets/place-art/Place The Gym.jpeg", "artPos": "50% 40%"
-    },
-    {
-      "id": "arcade", "number": 24, "kind": "place", "copies": 1,
-      "name": "Arcade",
-      "text": "Once during each player's turn, they may retreat a Digital Mosje for free.",
-      "art": "assets/place-art/Place-Arcade.jpeg", "artPos": "50% 40%"
-    },
-    {
-      "id": "bank-chilling", "number": 25, "kind": "place", "copies": 1,
-      "name": "Bank Chilling",
-      "text": "At the end of each turn, remove 10 damage from every Benched Mosje.",
-      "flavour": "Gewoon lekker chillen met z'n allen.",
-      "art": "assets/place-art/place-bank.jpeg", "artPos": "50% 40%"
-    }
+    {"id": "jeffrey-strongman", "number": 1, "kind": "mosje", "type": "Physical", "name": "Jeffrey", "epithet": "The Strongman", "hp": 120, "weakness": "Creative", "retreat": 2, "ability": "Jeffrey can hold 3 tools.", "attacks": [{"name": "Opdrukken", "cost": ["P"], "damage": 20}, {"name": "Deadlift", "cost": ["P", "*", "*"], "damage": 60}], "art": "assets/mosje-art/Jeffrey-The-Strongman.JPG", "artPos": "50% 22%"},
+    {"id": "michelle-iron-tuk", "number": 2, "kind": "mosje", "type": "Physical", "name": "Michelle", "epithet": "Iron Tuk", "hp": 110, "weakness": "Creative", "retreat": 2, "ability": "Michelle takes 10 less damage from attacks.", "attacks": [{"name": "Ironman", "cost": ["P", "*"], "damage": 40}], "art": "assets/mosje-art/Michelle-Iron-Tuk.jpeg", "artPos": "50% 20%"},
+    {"id": "alyssa-bulldozer", "number": 3, "kind": "mosje", "type": "Physical", "name": "Alyssa", "epithet": "The Bulldozer", "hp": 100, "weakness": "Creative", "retreat": 1, "ability": "While Alyssa has 50 or more damage on her, Charge! does +20.", "attacks": [{"name": "Charge!", "cost": ["P", "*"], "damage": 50, "text": "Put 10 damage on Alyssa."}], "art": "assets/mosje-art/Alyssa The Bulldozer.png", "artPos": "50% 18%"},
+    {"id": "gandoe-cloude-wizard", "number": 4, "kind": "mosje", "type": "Digital", "name": "Gandoe", "epithet": "The Cloude Wizard", "hp": 90, "weakness": "Physical", "retreat": 1, "attacks": [{"name": "Vibe Coded", "cost": ["D", "*"], "damage": 40}, {"name": "Hocus Pocus", "cost": ["D", "*", "*"], "damage": "20×", "text": "Roll 3 dice. 20 damage for each 4+."}], "art": "assets/mosje-art/Gandoe The Unpredictable Wizard.jpeg", "artPos": "50% 20%"},
+    {"id": "youri-speedrunner", "number": 5, "kind": "mosje", "type": "Digital", "name": "Youri", "epithet": "The Speedrunner", "hp": 70, "weakness": "Physical", "retreat": 0, "ability": "Once during your turn, while Youri is on your Bench: draw 1.", "attacks": [{"name": "World Record Run", "cost": ["D"], "damage": 20, "text": "If Youri moved from your Bench to Active this turn: +30."}], "art": "assets/mosje-art/Youri The Speedrunner.jpg", "artPos": "50% 20%"},
+    {"id": "coert-tech-savant", "number": 6, "kind": "mosje", "type": "Digital", "name": "Coert", "epithet": "The Hawaiian Tech Savant", "hp": 90, "weakness": "Physical", "retreat": 1, "attacks": [{"name": "Aloha Tech Support", "cost": ["D", "*"], "damage": 30, "text": "Attach 1 Basic Energy from your discard pile to one of your Benched Mosjes."}], "art": "assets/mosje-art/coert-hawaiian-tech-savant.jpg", "artPos": "50% 20%"},
+    {"id": "ronald-dr-phill-osoof", "number": 7, "kind": "mosje", "type": "Creative", "name": "Ronald", "epithet": "Dr. Phill-osoof", "hp": 100, "weakness": "Digital", "retreat": 1, "attacks": [{"name": "Nog Eén Shotje", "cost": ["C"], "damage": 20}, {"name": "Ongevraagd Advies", "cost": ["C", "*", "*"], "damage": 50, "text": "The Defending Mosje can't retreat during your opponent's next turn."}], "art": "assets/mosje-art/Ronald The Master Mind.jpeg", "artPos": "50% 20%"},
+    {"id": "binti-sharp-tongue", "number": 8, "kind": "mosje", "type": "Creative", "name": "Binti", "epithet": "The Sharp Tongue", "hp": 80, "weakness": "Digital", "retreat": 1, "attacks": [{"name": "Binti Brandt", "cost": ["C", "*"], "damage": 20, "text": "Also put 20 damage on one of your opponent's Benched Mosjes."}], "art": "assets/mosje-art/binti-the-sharp-tongue.jpg", "artPos": "50% 20%"},
+    {"id": "energy-physical", "number": 9, "kind": "energy", "energy": "basic", "type": "Physical", "name": "Physical Energy", "art": null},
+    {"id": "energy-digital", "number": 10, "kind": "energy", "energy": "basic", "type": "Digital", "name": "Digital Energy", "art": null},
+    {"id": "energy-creative", "number": 11, "kind": "energy", "energy": "basic", "type": "Creative", "name": "Creative Energy", "art": null},
+    {"id": "kannetje-melk", "number": 12, "kind": "energy", "energy": "special", "limit": 4, "name": "Kannetje Melk", "fans": "Everyone", "text": "When you attach this: remove 10 damage from that Mosje.", "art": "assets/piecie-art/kannetje-melk.jpeg", "artPos": "50% 40%"},
+    {"id": "ronald-kip", "number": 13, "kind": "energy", "energy": "special", "limit": 2, "name": "Ronald Kip", "fans": "Everyone (Ronald cooks)", "text": "When you attach this: remove 20 damage from that Mosje.", "art": "assets/piecie-art/Ronald Kip.jpeg", "artPos": "50% 40%"},
+    {"id": "dikke-jonko", "number": 14, "kind": "energy", "energy": "special", "limit": 2, "name": "Dikke Jonko", "fans": "Gandoe, West, Michelle, Chris, Cless", "text": "When you attach this to a Gandoe, West, Michelle, Chris or Cless: remove 20 damage from it.", "art": "assets/piecie-art/Dikke Jonko.jpeg", "artPos": "50% 40%"},
+    {"id": "varkenspootjes", "number": 15, "kind": "energy", "energy": "special", "limit": 2, "name": "Varkenspootjes", "fans": "Binti", "text": "When you attach this to a Binti: remove 30 damage from her.", "art": "assets/piecie-art/varkenspootjes.jpeg", "artPos": "50% 40%"},
+    {"id": "te-hard-gaan", "number": 16, "kind": "piecie", "subtype": "Attack", "cost": 0, "name": "Te Hard Gaan", "text": "Your Active's attacks do +20 this turn. Put 10 damage on it.", "art": "assets/piecie-art/Te hard gaan.jpeg", "artPos": "50% 40%"},
+    {"id": "kleine-taks", "number": 17, "kind": "piecie", "subtype": "Attack", "cost": 1, "name": "Kleine Taks", "text": "Put 20 damage on one of your opponent's Benched Mosjes.", "art": "assets/piecie-art/Kleine Taks.jpeg", "artPos": "50% 40%"},
+    {"id": "rebouleh", "number": 18, "kind": "piecie", "subtype": "Substance", "cost": 0, "name": "Rebouleh", "text": "Attach 1 Basic Energy from your hand to one of your Benched Mosjes. Put 10 damage on that Mosje.", "art": "assets/piecie-art/Redbull.jpeg", "artPos": "50% 40%"},
+    {"id": "kan-het", "number": 19, "kind": "piecie", "subtype": "Substance", "cost": 0, "name": "Kan het?!", "text": "Roll 1 die for one of your Mosjes. 1–4: it takes 10 damage. 5–6: remove 40 damage from it.", "flavour": "...KAN HET?!", "art": "assets/piecie-art/Kan het.jpeg", "artPos": "50% 40%"},
+    {"id": "bowie-stormey", "number": 20, "kind": "piecie", "subtype": "Tool · Pet", "cost": 1, "name": "Bowie & Stormey", "text": "Attach to one of your Mosjes. It takes 10 less damage from attacks. A Gandoe or Michelle takes 20 less instead.", "art": "assets/piecie-art/Piecie Animal Bowie.jpg", "artPos": "50% 40%"},
+    {"id": "the-protector", "number": 21, "kind": "snelle", "cost": 1, "limit": 1, "name": "The Protector", "text": "Your opponent's turn, when one of your Mosjes would take damage from an attack: it takes 30 less.", "art": "assets/piecie-art/The Protector.jpeg", "artPos": "50% 40%"},
+    {"id": "ff-haaltje-nemen", "number": 22, "kind": "snelle", "cost": 0, "name": "Ff Haaltje Nemen", "text": "Your opponent's turn, when your Active is Knocked Out: draw 2.", "art": "assets/piecie-art/FF Haaltje Nemen.jpeg", "artPos": "50% 40%"},
+    {"id": "gym", "number": 23, "kind": "place", "name": "Gym", "text": "Attacks by Physical Mosjes do +10.", "flavour": "Alleen de sterksten overleven.", "art": "assets/place-art/Place The Gym.jpeg", "artPos": "50% 40%"},
+    {"id": "arcade", "number": 24, "kind": "place", "name": "Arcade", "text": "Once during each player's turn, they may retreat a Digital Mosje for free.", "art": "assets/place-art/Place-Arcade.jpeg", "artPos": "50% 40%"},
+    {"id": "bank-chilling", "number": 25, "kind": "place", "name": "Bank Chilling", "text": "At the end of each turn, remove 10 damage from every Benched Mosje.", "flavour": "Gewoon lekker chillen met z'n allen.", "art": "assets/place-art/place-bank.jpeg", "artPos": "50% 40%"},
+    {"id": "ronald-master-chef", "number": 26, "kind": "mosje", "type": "Physical", "name": "Ronald", "epithet": "The Master Chef", "hp": 100, "weakness": "Creative", "retreat": 2, "attacks": [{"name": "Even Prepjes", "cost": ["P"], "text": "Search your deck for a Ronald Kip or Kannetje Melk and attach it to this Mosje. Shuffle your deck."}, {"name": "Koekenpan Klap", "cost": ["P", "*", "*"], "damage": 60}], "art": "assets/mosje-art/Ronald The Master Chef.png", "artPos": "50% 20%"},
+    {"id": "parkour-west", "number": 27, "kind": "mosje", "type": "Physical", "name": "Parkour West", "epithet": "The Flow Fighter", "hp": 90, "weakness": "Creative", "retreat": 1, "friend": "West", "attacks": [{"name": "Muurtje Over", "cost": ["P"], "damage": 10, "text": "Switch this Mosje with one of your Benched Mosjes."}, {"name": "Over Alle Daken", "cost": ["P", "*"], "damage": 30, "text": "Roll 1 die. 4+: prevent all damage from attacks done to this Mosje during your opponent's next turn."}], "art": null},
+    {"id": "gandoe-destroyer", "number": 28, "kind": "mosje", "type": "Physical", "name": "Gandoe", "epithet": "The Destroyer", "hp": 130, "weakness": "Creative", "retreat": 3, "attacks": [{"name": "Prikje", "cost": ["P"], "damage": 20}, {"name": "Lichten Uit", "cost": ["P", "P", "*"], "damage": 90, "text": "This Mosje can't use Lichten Uit during your next turn."}], "art": "assets/mosje-art/gandoe-the-destroyer.jpg", "artPos": "50% 20%"},
+    {"id": "fps-coert", "number": 29, "kind": "mosje", "type": "Digital", "name": "FPS Coert", "hp": 80, "weakness": "Physical", "retreat": 1, "friend": "Coert", "attacks": [{"name": "Headshot", "cost": ["D", "*"], "text": "Put 30 damage on 1 of your opponent's Benched Mosjes."}, {"name": "Rush B", "cost": ["D", "*", "*"], "damage": 60}], "art": null},
+    {"id": "martin-precision-driver", "number": 30, "kind": "mosje", "type": "Digital", "name": "Martin", "epithet": "The Precision Driver", "hp": 100, "weakness": "Physical", "retreat": 1, "attacks": [{"name": "Ideale Lijn", "cost": ["D"], "damage": 20}, {"name": "Vol Gas", "cost": ["D", "*", "*"], "damage": 80, "text": "Discard 1 Energy from this Mosje."}], "art": "assets/mosje-art/Martin The Precision Driver West.jpeg", "artPos": "50% 20%"},
+    {"id": "flightsim-coert", "number": 31, "kind": "mosje", "type": "Digital", "name": "Flightsim Coert", "hp": 100, "weakness": "Physical", "retreat": 2, "friend": "Coert", "attacks": [{"name": "Checklist", "cost": ["D"], "text": "Draw 2."}, {"name": "Butter Landing", "cost": ["D", "*", "*"], "damage": 40, "text": "Remove 20 damage from this Mosje."}], "art": null},
+    {"id": "jeffrey-silent-gambler", "number": 32, "kind": "mosje", "type": "Creative", "name": "Jeffrey", "epithet": "The Silent Gambler", "hp": 80, "weakness": "Digital", "retreat": 1, "attacks": [{"name": "Bluf", "cost": ["C"], "damage": 10, "text": "Look at your opponent's hand."}, {"name": "Dubbel of Niks", "cost": ["C", "*"], "damage": 30, "text": "Roll 1 die. 4+: discard 1 Energy from your opponent's Active."}], "art": "assets/mosje-art/Jeffrey The Silent Gambler.png", "artPos": "50% 20%"},
+    {"id": "ming-natural", "number": 33, "kind": "mosje", "type": "Creative", "name": "Ming", "epithet": "The Natural", "hp": 90, "weakness": "Digital", "retreat": 1, "attacks": [{"name": "Natuurtalent", "cost": ["C"], "damage": 20}, {"name": "Zwoele Ming Power", "cost": ["C", "*", "*"], "damage": "50+", "text": "If you played a Place this turn: +20."}], "art": "assets/mosje-art/Ming The Natural.png", "artPos": "50% 20%"},
+    {"id": "tuk-healing-spirit", "number": 34, "kind": "mosje", "type": "Creative", "name": "Tuk", "epithet": "The Healing Spirit", "hp": 70, "weakness": "Digital", "retreat": 0, "ability": "Once during your turn: remove 10 damage from one of your Mosjes.", "attacks": [{"name": "Kattenknuffel", "cost": ["C", "*"], "damage": "20+", "text": "Roll 1 die. 4+: +20, and remove 20 damage from this Mosje."}], "art": null},
+    {"id": "dj-8020", "number": 35, "kind": "mosje", "type": "Creative", "name": "DJ 80/20", "epithet": "The Lucky Mixer", "hp": 90, "weakness": "Digital", "retreat": 1, "ability": "Once during your turn, after you roll dice: you can roll 1 of them again.", "attacks": [{"name": "Drop de Beat", "cost": ["C", "*", "*"], "damage": 50}], "art": "assets/mosje-art/dj8020 the lucky mixer.png", "artPos": "50% 20%"},
+    {"id": "jeffrey-maple", "number": 36, "kind": "mosje", "type": "Digital", "name": "Jeffrey", "epithet": "The Maple", "hp": 110, "weakness": "Physical", "retreat": 2, "attacks": [{"name": "Scroll Gokken", "cost": ["D"], "text": "Roll 1 die. 4+: this Mosje's attacks do +30 during your next turn."}, {"name": "Bossen", "cost": ["D", "*", "*"], "damage": 60}], "art": null},
+    {"id": "cless-grinder", "number": 37, "kind": "mosje", "type": "Digital", "name": "Cless", "epithet": "The Grinder", "hp": 90, "weakness": "Physical", "retreat": 2, "attacks": [{"name": "Grinden", "cost": ["D"], "damage": 10, "text": "Attach 1 Basic Energy from your discard pile to this Mosje."}, {"name": "Hoogste Level", "cost": ["D", "*", "*"], "damage": 70}], "art": null},
+    {"id": "chris-beatmaker", "number": 38, "kind": "mosje", "type": "Creative", "name": "Chris", "epithet": "The Beatmaker", "hp": 80, "weakness": "Digital", "retreat": 1, "attacks": [{"name": "Beatje Maken", "cost": ["C"], "text": "Draw 2."}, {"name": "Stepchart", "cost": ["C", "*", "*"], "damage": "20×", "text": "Roll 3 dice. 20 damage for each 4+."}], "art": null},
+    {"id": "coerts-bong", "number": 39, "kind": "energy", "energy": "special", "limit": 2, "fans": "Coert", "name": "Coert's Bong", "text": "While this is attached to a Coert: that Mosje takes 20 less damage from attacks.", "art": "assets/piecie-art/Coerts Bong.png", "artPos": "50% 40%"},
+    {"id": "fles-fireman", "number": 40, "kind": "energy", "energy": "special", "limit": 2, "fans": "Ronald", "name": "Ronald's Fles Fireman", "text": "When you attach this to a Ronald: that Mosje's attacks do +20 this turn.", "art": null},
+    {"id": "protein-shake", "number": 41, "kind": "piecie", "subtype": "Food", "cost": 0, "name": "Protein Shake", "text": "Remove 30 damage from one of your Physical Mosjes.", "art": "assets/piecie-art/Protein Shake.png", "artPos": "50% 40%"},
+    {"id": "texas-pizza", "number": 42, "kind": "piecie", "subtype": "Food", "cost": 0, "flavour": "Salami pizza from the freezer: Coert's favourite.", "name": "Texas Pizza", "text": "Remove 20 damage from one of your Mosjes. A Coert has 40 removed instead.", "art": "assets/piecie-art/Texas Pizza.png", "artPos": "50% 40%"},
+    {"id": "mouse", "number": 43, "kind": "piecie", "subtype": "Gear", "cost": 0, "name": "Mouse", "text": "Search your deck for a Digital Mosje, show it and put it into your hand. Shuffle your deck.", "art": "assets/piecie-art/Mouse.png", "artPos": "50% 40%"},
+    {"id": "super-saiyan-mos", "number": 44, "kind": "piecie", "subtype": "Attack", "cost": 1, "name": "Super Saiyan Mos", "text": "Your Active's attacks do +30 this turn.", "art": "assets/piecie-art/Super Saiyan Mos.png", "artPos": "50% 40%"},
+    {"id": "harde-didde", "number": 45, "kind": "piecie", "subtype": "Attack", "cost": 1, "name": "Harde Didde", "text": "Target 1 opponent Mosje with 30 HP or less left. It is Knocked Out.", "art": "assets/piecie-art/Harde Didde.png", "artPos": "50% 40%"},
+    {"id": "laat-me-chillen", "number": 46, "kind": "piecie", "subtype": "Trick", "cost": 0, "name": "Laat me chillen!", "text": "Your Active takes 20 less damage from attacks during your opponent's next turn.", "art": null},
+    {"id": "stookerino", "number": 47, "kind": "piecie", "subtype": "Trick", "cost": 0, "name": "Stookerino", "text": "Your opponent chooses 1 card from their hand. They discard it.", "art": null},
+    {"id": "shhh-popo", "number": 48, "kind": "piecie", "subtype": "Trick", "cost": 0, "flavour": "Iedereen rustig blijven zitten.", "name": "Shhh, popo komt!", "text": "Players can't play Places, and the Place in play can't be destroyed, until the end of your next turn.", "art": null},
+    {"id": "tempiecie", "number": 49, "kind": "piecie", "subtype": "Trick", "cost": 0, "name": "TemPiecie", "text": "Put 1 Piecie other than TemPiecie from your discard pile into your hand.", "art": null},
+    {"id": "jantje-jantje", "number": 50, "kind": "piecie", "subtype": "Trick", "cost": 1, "name": "Jantje Jantje...", "text": "Look at your opponent's hand and choose 1 Piecie or Snelle there. They discard it.", "art": null},
+    {"id": "koksmes", "number": 51, "kind": "piecie", "subtype": "Tool · Gear", "cost": 1, "name": "Koksmes", "text": "Attach: this Mosje's attacks do +10. A Ronald's attacks do +20 instead.", "art": "assets/piecie-art/Koksmes.png", "artPos": "50% 40%"},
+    {"id": "hawaiishirt", "number": 52, "kind": "piecie", "subtype": "Tool · Gear", "cost": 0, "name": "Hawaiishirt", "text": "Attach: this Mosje's retreat costs 1 less. A Coert's retreat costs 0 instead.", "art": null},
+    {"id": "dumbbells", "number": 53, "kind": "piecie", "subtype": "Tool · Gear", "cost": 1, "name": "Dumbbells", "text": "Attach: this Mosje gets +20 HP.", "art": null},
+    {"id": "viannapoes", "number": 54, "kind": "piecie", "subtype": "Tool · Pet", "cost": 1, "name": "ViannaPoes", "text": "Attach: this Mosje takes 10 less damage from attacks. A Cless takes 20 less instead.", "art": null},
+    {"id": "katten-vogels", "number": 55, "kind": "piecie", "subtype": "Tool · Pet", "cost": 1, "name": "Katten & Vogels", "text": "Attach: this Mosje takes 10 less damage from attacks. A Jisca or Alyssa takes 20 less instead.", "art": "assets/piecie-art/Katje Gang.jpeg", "artPos": "50% 40%"},
+    {"id": "mings-daggoe", "number": 56, "kind": "piecie", "subtype": "Tool · Pet", "cost": 1, "name": "Ming's Daggoe", "text": "Attach: this Mosje takes 10 less damage from attacks. A Ming takes 20 less instead.", "art": null},
+    {"id": "tony", "number": 57, "kind": "piecie", "subtype": "Tool · Pet", "cost": 1, "flavour": "Niet van ons, maar hij woont hier.", "name": "Tony", "text": "Attach: this Mosje takes 10 less damage from attacks. A Coert or Binti takes 20 less instead.", "art": "assets/piecie-art/Piecie Animal Tony.jpg", "artPos": "50% 40%"},
+    {"id": "bong-hit-demolition", "number": 58, "kind": "piecie", "subtype": "Substance", "cost": 1, "name": "Bong Hit Demolition", "text": "Target 1 opponent Mosje. Destroy 1 tool attached to it.", "art": "assets/piecie-art/Bong Hit Demolition.jpeg", "artPos": "50% 40%"},
+    {"id": "slecht-gezet", "number": 59, "kind": "piecie", "subtype": "Trick", "cost": 0, "name": "Slecht Gezet", "text": "Destroy the Place in play.", "art": null},
+    {"id": "de-belt", "number": 60, "kind": "piecie", "subtype": "Trick", "cost": 2, "name": "De Belt", "text": "Target 1 opponent Mosje. Move 1 tool attached to it to one of your Mosjes.", "art": null},
+    {"id": "jensen", "number": 61, "kind": "snelle", "cost": 1, "limit": 2, "name": "Jensen!", "text": "When your opponent plays a Piecie: cancel it.", "art": "assets/snelle-art/Jensen.png", "artPos": "50% 40%"},
+    {"id": "aansteker", "number": 62, "kind": "snelle", "cost": 0, "name": "Aansteker", "text": "After your Active takes damage from an attack: put 20 damage on the attacking Mosje.", "art": "assets/snelle-art/Aansteker.png", "artPos": "50% 40%"},
+    {"id": "bodyguard", "number": 63, "kind": "snelle", "cost": 1, "name": "Bodyguard", "text": "When an opponent's Mosje attacks: switch your Active with one of your Benched Mosjes. The new Active takes the attack.", "art": "assets/snelle-art/Bodyguard.png", "artPos": "50% 40%"},
+    {"id": "nog-niet-klaar", "number": 64, "kind": "snelle", "cost": 2, "limit": 1, "name": "Nog Niet Klaar", "text": "When your Active would be Knocked Out by an attack: it stays in play with 10 HP left.", "art": null},
+    {"id": "je-weet-niet", "number": 65, "kind": "snelle", "cost": 0, "name": "Je Weet Niet", "text": "When your opponent rolls dice: they roll all of them again.", "art": null},
+    {"id": "jammertje-gepakt", "number": 66, "kind": "snelle", "cost": 1, "name": "Jammertje Gepakt!", "text": "When your opponent attaches a tool: cancel it. Put it on the bottom of their deck.", "art": null},
+    {"id": "woonkamer", "number": 67, "kind": "place", "name": "#Woonkamer", "text": "Attacks by Digital Mosjes do +10.", "art": "assets/place-art/place-Woonkamer.png", "artPos": "50% 40%"},
+    {"id": "het-podium", "number": 68, "kind": "place", "name": "Het Podium", "text": "Attacks by Creative Mosjes do +10.", "art": null},
+    {"id": "ronnies-kitchen", "number": 69, "kind": "place", "name": "Ronnie's Kitchen", "text": "When a player attaches a Special Energy that removes damage: it removes 10 more.", "art": null},
+    {"id": "dooie-boel", "number": 70, "kind": "place", "name": "Dooie Boel", "text": "Players can't play Snelle.", "art": null},
+    {"id": "zo-is-natuur", "number": 71, "kind": "place", "name": "Zo is Natuur", "text": "Damage can't be put on Benched Mosjes.", "art": "assets/place-art/place-Zo is Natuur.jpeg", "artPos": "50% 40%"}
+  ],
+  "decks": [
+    {"id": "obby-crew", "name": "Obby Crew", "starter": false, "cards": {"jeffrey-strongman": 1, "michelle-iron-tuk": 1, "alyssa-bulldozer": 1, "gandoe-cloude-wizard": 1, "youri-speedrunner": 1, "coert-tech-savant": 1, "ronald-dr-phill-osoof": 1, "binti-sharp-tongue": 1, "energy-physical": 3, "energy-digital": 3, "energy-creative": 2, "kannetje-melk": 1, "ronald-kip": 1, "dikke-jonko": 1, "varkenspootjes": 1, "te-hard-gaan": 1, "kleine-taks": 1, "rebouleh": 1, "kan-het": 1, "bowie-stormey": 1, "the-protector": 1, "ff-haaltje-nemen": 1, "gym": 1, "arcade": 1, "bank-chilling": 1}},
+    {"id": "sterke-jongens", "name": "Sterke Jongens", "starter": true, "types": ["Physical", "Creative"], "plan": "Big HP, tools and pets. Hit hard, heal on the Bench.", "show": ["alyssa-bulldozer", "gandoe-destroyer", "michelle-iron-tuk"], "cards": {"alyssa-bulldozer": 2, "michelle-iron-tuk": 1, "gandoe-destroyer": 1, "ronald-dr-phill-osoof": 1, "ming-natural": 1, "energy-physical": 8, "energy-creative": 3, "kannetje-melk": 1, "dikke-jonko": 1, "protein-shake": 1, "te-hard-gaan": 1, "super-saiyan-mos": 1, "harde-didde": 1, "koksmes": 1, "bowie-stormey": 1, "katten-vogels": 1, "bodyguard": 1, "aansteker": 1, "gym": 1, "bank-chilling": 1}},
+    {"id": "gamekamer", "name": "Gamekamer", "starter": true, "types": ["Digital", "Creative"], "plan": "Speed up Energy, draw cards, hit the Bench. Tricks and dice luck.", "show": ["coert-tech-savant", "cless-grinder", "chris-beatmaker"], "cards": {"coert-tech-savant": 2, "cless-grinder": 1, "jeffrey-maple": 1, "binti-sharp-tongue": 1, "chris-beatmaker": 1, "energy-digital": 8, "energy-creative": 3, "coerts-bong": 1, "varkenspootjes": 1, "mouse": 1, "texas-pizza": 1, "kleine-taks": 1, "jantje-jantje": 1, "bong-hit-demolition": 1, "hawaiishirt": 1, "tony": 1, "jensen": 1, "ff-haaltje-nemen": 1, "woonkamer": 1, "arcade": 1}}
   ]
 };

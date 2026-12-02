@@ -24,11 +24,21 @@
     return mode === 'bot' ? [you, 'Bot'] : [you, 'Speler 2'];
   };
 
+  /* Which deck each side plays: you play your starter deck (picked after sign-up), the other side the other starter.
+     No starter yet (or Bot vs Bot): Sterke Jongens vs Gamekamer. A test can set UI.st.decks. */
+  UI.decks = function (mode) {
+    if (UI.st.decks) return UI.st.decks;
+    const starters = (E.deck.decks || []).filter((d) => d.starter).map((d) => d.id);
+    const me = window.MosjesSave && window.MosjesSave.current();
+    const mine = mode !== 'watch' && me && me.starterDeck && starters.indexOf(me.starterDeck.id) >= 0 ? me.starterDeck.id : starters[0];
+    return [mine, starters.find((id) => id !== mine) || mine];
+  };
+
   UI.startGame = function (seed) {
     const st = UI.st;
     UI.clearPopups();
     clearTimeout(st.botTimer); st.botTimer = null;
-    st.g = E.newGame({ seed: seed || undefined, names: UI.names(st.mode), turnLimit: st.limit });
+    st.g = E.newGame({ seed: seed || undefined, names: UI.names(st.mode), decks: UI.decks(st.mode), turnLimit: st.limit });
     st.viewer = 0; st.pick = null; st.ended = false; st.rating = {}; st.actions = []; st.errors = []; st.reward = null; st.recorded = false;
     gameView();
     UI.closeSheet();
@@ -99,6 +109,8 @@
       if (q.type === 'chooseActive') UI.chooseActiveSheet();
       else if (q.type === 'promote') UI.promoteSheet();
       else if (q.type === 'react') UI.reactSheet();
+      else if (q.type === 'reroll') UI.rerollSheet();
+      else if (q.type === 'choose') UI.chooseSheet();
     }
   };
 
@@ -131,7 +143,7 @@
     inspectPlace: () => { if (UI.st.g.place) UI.readCard(UI.st.g.place.id); },
     attack: (el) => UI.flow.attack(+el.dataset.i),
     retreat: () => UI.flow.retreat(),
-    ability: () => UI.flow.ability(),
+    ability: (el) => UI.flow.ability(el.dataset.uid),
     endTurn: () => { if (UI.watching()) return; UI.st.pick = null; UI.dispatch({ type: 'endTurn' }); },
     log: () => UI.logSheet(),
     copyDebug: () => UI.copyDebug(),
@@ -141,7 +153,7 @@
   /* Playwright hooks (read-only peeks plus a seeded start); harmless in normal play. */
   window.__bench = {
     st: UI.st, E,
-    start: (seed, mode, limit) => { UI.st.mode = mode || 'bot'; UI.st.limit = limit || 0; UI.startGame(seed); },
+    start: (seed, mode, limit, decks) => { UI.st.mode = mode || 'bot'; UI.st.limit = limit || 0; UI.st.decks = decks || UI.st.decks || null; UI.startGame(seed); },
     /* Bot vs Bot pace: 'vslow' | 'slow' | 'regular' | 'fast'. */
     speed: (v) => { UI.st.speed = v; },
     /* Rebuild a game from the Replay line of a debug report: { seed, mode, limit, actions }. */
@@ -149,7 +161,7 @@
       const st = UI.st;
       UI.clearPopups(); clearTimeout(st.botTimer); st.botTimer = null;
       st.mode = r.mode || 'hot'; st.limit = r.limit || 0;
-      let g = E.newGame({ seed: r.seed, names: UI.names(st.mode), turnLimit: st.limit });
+      let g = E.newGame({ seed: r.seed, names: UI.names(st.mode), decks: r.decks || ['obby-crew', 'obby-crew'], turnLimit: st.limit });
       r.actions.forEach((a) => { g = E.apply(g, a); });
       st.g = g; st.actions = r.actions.slice(); st.errors = []; st.pick = null; st.ended = false;
       st.recorded = true; st.reward = null; // a rebuilt game never counts for coins or stats

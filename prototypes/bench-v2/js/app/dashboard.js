@@ -24,8 +24,8 @@
     const packs = Object.keys(me.packs).reduce((s, k) => s + Math.max(0, +me.packs[k] || 0), 0);
     const slabs = me.slabs.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
     return { coins: me.coins, owned, total: all.length, packs, slabs: slabs.length, latest: slabs[0] || null,
-      deckName: ((global.MOSJES_DECK && global.MOSJES_DECK.meta && global.MOSJES_DECK.meta.name) || 'Test deck').replace(/\s*\(.*\)$/, ''),
-      deckSize: (global.MOSJES_DECK && global.MOSJES_DECK.meta && global.MOSJES_DECK.meta.size) || 0,
+      deckName: (me.starterDeck && me.starterDeck.id && me.starterDeck.name) || 'No deck yet',
+      deckSize: 30,
       stats: me.stats };
   }
 

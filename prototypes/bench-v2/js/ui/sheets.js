@@ -24,6 +24,7 @@
     return '<div class="fact"><span>' + esc(left) + '</span>' + (right ? '<b>' + esc(right) + '</b>' : '') + '</div>';
   }
 
+  const TYPE_PLACE = { gym: 'Physical', woonkamer: 'Digital', 'het-podium': 'Creative' };
   function whatsActive(s, m, p) {
     const d = E.def(m), out = [];
     if (d.ability) {
@@ -31,23 +32,32 @@
       out.push(fact(d.ability, d.id === 'alyssa-bulldozer' ? (on ? 'On' : 'Off') : 'Ability'));
     }
     m.tools.forEach((t) => {
-      if (t.id === 'bowie-stormey') out.push(fact('Takes ' + (['Gandoe', 'Michelle'].indexOf(d.name) >= 0 ? 20 : 10) + ' less damage from attacks', 'Bowie & Stormey'));
+      if (E.PETS[t.id]) out.push(fact('Takes ' + E.petReduction(t.id, m) + ' less damage from attacks', E.nm(t)));
+      else if (t.id === 'koksmes') out.push(fact('Attacks do +' + (E.isFriend(m, ['Ronald']) ? 20 : 10), 'Koksmes'));
+      else if (t.id === 'hawaiishirt') out.push(fact('Retreat costs ' + E.retreatCost(m), 'Hawaiishirt'));
+      else if (t.id === 'dumbbells') out.push(fact('+20 HP (' + E.maxHp(m) + ' HP)', 'Dumbbells'));
       else out.push(fact(E.def(t).text, E.nm(t)));
     });
+    if (m.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(m, ['Coert'])) out.push(fact('Takes 20 less damage from attacks', "Coert's Bong"));
     const syms = m.energy.map(E.energySym);
     if (syms.length) {
       const basic = syms.filter((x) => x !== 'S'), sp = syms.length - basic.length;
       const pays = d.attacks.filter((a) => E.canPayAttack(m.energy, a.cost)).map((a) => a.name);
       out.push(fact('Energy: ' + basic.join(' ') + (sp ? (basic.length ? ' + ' : '') + sp + ' any' : '') + ' (' + (pays.length ? 'pays ' + pays.join(', ') : 'pays no attack yet') + ')', syms.length + ' attached'));
     } else out.push(fact('No Energy attached'));
-    out.push(fact(m.damage ? m.damage + ' damage · ' + UI.hpLeft(m) + ' HP left' : 'No damage · ' + d.hp + ' HP'));
-    if (m.boost) out.push(fact('Attacks do +' + m.boost + ' this turn', 'Te Hard Gaan'));
+    out.push(fact(m.damage ? m.damage + ' damage · ' + UI.hpLeft(m) + ' HP left' : 'No damage · ' + E.maxHp(m) + ' HP'));
+    (m.boosts || []).forEach(([label, n]) => out.push(fact('Attacks do +' + n + ' this turn', label)));
+    if (m.nextBoost && m.nextBoost.turn >= s.turn) out.push(fact('Attacks do +' + m.nextBoost.n + (m.nextBoost.turn === s.turn ? ' this turn' : ' next turn'), 'Scroll Gokken'));
     if (m.cantRetreatOn >= s.turn) out.push(fact('Can’t retreat during this turn', 'Ongevraagd Advies'));
+    if (m.shieldOn >= s.turn) out.push(fact('No damage from attacks ' + (m.shieldOn === s.turn ? 'this turn' : 'during the next turn'), 'Over Alle Daken'));
+    if (m.chillOn >= s.turn) out.push(fact('Takes 20 less damage from attacks ' + (m.chillOn === s.turn ? 'this turn' : 'next turn'), 'Laat me chillen!'));
+    if (m.lock && m.lock.turn >= s.turn) out.push(fact('Can’t use ' + m.lock.name + (m.lock.turn === s.turn ? ' this turn' : ' during its next turn'), m.lock.name));
     if (m.movedUp && d.id === 'youri-speedrunner' && s.current === p) out.push(fact('Moved up this turn: World Record Run +30'));
     if (s.place) {
       const pl = s.players[p], onBench = pl.bench.indexOf(m) >= 0;
-      if (s.place.id === 'gym' && d.type === 'Physical') out.push(fact('Attacks do +10', 'Gym'));
+      if (TYPE_PLACE[s.place.id] === d.type) out.push(fact('Attacks do +10', E.nm(s.place)));
       if (s.place.id === 'bank-chilling' && onBench) out.push(fact('Heals 10 at the end of each turn', 'Bank Chilling'));
+      if (s.place.id === 'zo-is-natuur' && onBench) out.push(fact('No damage can be put on it', 'Zo is Natuur'));
       if (s.place.id === 'arcade' && d.type === 'Digital') out.push(fact('Can retreat for free once per turn', 'Arcade'));
     }
     return out.join('');
@@ -78,18 +88,17 @@
         if (ri.ok) btns += '<button class="btn" data-do="retreat">Retreat · ' + (ri.arcade ? 'free' : ri.cost) + '</button>';
         else why += ri.reason;
       }
-      const ab = E.abilityInfo(s, v);
-      if (ab && ab.uid === uid) {
-        if (ab.ok) btns += '<button class="btn primary" data-do="ability">Use ability: draw 1</button>';
+      E.abilities(s, v).filter((ab) => ab.uid === uid).forEach((ab) => {
+        if (ab.ok) btns += '<button class="btn primary" data-do="ability">' + esc(ab.label) + '</button>';
         else why += ab.reason;
-      }
+      });
     }
     h += (why ? '<p class="why">' + esc(why) + '</p>' : '') + '<div class="row">' + btns + '<button class="btn ghost" data-do="close">Close</button></div>';
     UI.openSheet(h, {
       readCard: (el) => UI.readCard(el.dataset.id, () => UI.inspectMos(uid)),
       attack: (el) => { UI.closeSheet(); UI.flow.attack(+el.dataset.i); },
       retreat: () => { UI.closeSheet(); UI.flow.retreat(); },
-      ability: () => { UI.closeSheet(); UI.flow.ability(); }
+      ability: () => { UI.closeSheet(); UI.flow.ability(uid); }
     });
   };
 
@@ -138,11 +147,10 @@
     draw();
   };
 
-  /* Pick one card from a list of hand cards (Rebouleh's Basic Energy). */
-  UI.pickCardSheet = function (title, uids, done) {
-    const s = UI.st.g, pl = s.players[E.actor(s)];
-    const h = '<h2>' + esc(title) + '</h2><div class="picks">' + uids.map((u) =>
-      '<button class="pickbtn" data-do="pick" data-uid="' + u + '">' + UI.card(E.handCard(pl, u), '110px') + '</button>').join('') +
+  /* Pick one card from a list of card instances (Rebouleh's Basic Energy, a tool to destroy or move). */
+  UI.pickCards = function (title, cards, done) {
+    const h = '<h2>' + esc(title) + '</h2><div class="picks">' + cards.map((c) =>
+      '<button class="pickbtn" data-do="pick" data-uid="' + c.uid + '">' + UI.card(c, '110px') + '</button>').join('') +
       '</div><div class="row"><button class="btn ghost" data-do="close">Cancel</button></div>';
     UI.openSheet(h, { pick: (el) => { UI.closeSheet(); done(el.dataset.uid); } });
   };
@@ -161,24 +169,6 @@
     const h = '<h2>Move a Mosje up</h2><p>Your Active was Knocked Out. Pick who moves up from your Bench.</p>' +
       '<div class="picks tiles">' + pl.bench.map((m) => UI.tile(s, m, { width: '104px' })).join('') + '</div>';
     UI.openSheet(h, { mos: (uid) => { UI.closeSheet(); UI.dispatch({ type: 'promote', uid }); } }, { dismiss: false, kind: 'queue' });
-  };
-
-  UI.reactSheet = function () {
-    const s = UI.st.g, r = E.reactInfo(s), att = s.players[s.current], me = s.players[r.player];
-    let what;
-    if (r.kind === 'protector') {
-      const pa = s.pendingAttack, atk = E.def(att.active).attacks[pa.index];
-      const c = E.calcAttack(s, att.active, me.active, pa.index), cp = E.calcAttack(s, att.active, me.active, pa.index, { protector: true });
-      const show = (x) => (x.total === null ? x.range[0] + '–' + x.range[1] : x.total);
-      what = E.nm(att.active) + ' attacks with ' + atk.name + ' for ' + show(c) + ' to ' + E.nm(me.active) + (c.ko ? ', KO' : c.canKo ? ', maybe KO' : '') +
-        '. With The Protector: ' + show(cp) + (cp.ko ? ' (still KO)' : '') + '.';
-    } else what = 'Your Active was Knocked Out. Ff Haaltje Nemen lets you draw 2.';
-    const h = '<h2>Respond?</h2><p>' + esc(what) + '</p><div class="cardwrap">' + UI.holoCard(r.card) + '</div>' +
-      '<div class="row"><button class="btn primary" data-do="use">Play it' + (r.cost ? ' · pay ' + r.cost : '') + '</button><button class="btn ghost" data-do="pass">Pass</button></div>';
-    UI.openSheet(h, {
-      use: () => { UI.closeSheet(); UI.flow.pay('Pay for ' + E.nm(r.card), r.cost, 'all', (pay) => UI.dispatch({ type: 'respond', use: true, pay }), () => UI.reactSheet()); },
-      pass: () => { UI.closeSheet(); UI.dispatch({ type: 'respond', use: false }); }
-    }, { dismiss: false, kind: 'queue' });
   };
 
   /* ---------- Hot-seat pass cover ---------- */

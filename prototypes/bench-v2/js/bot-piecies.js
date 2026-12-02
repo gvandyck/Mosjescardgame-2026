@@ -1,0 +1,59 @@
+/* Bench v2 bot: when to play which Piecie. MosjesBot.piecieMove(state, p) → a play action or null. */
+(function (B, E) {
+  'use strict';
+  const hpLeft = (m) => E.hpLeft(m);
+  const mos = (s, uid) => E.findMos(s, uid).mos;
+  const most = (list, fn) => list.slice().sort((a, b) => fn(b) - fn(a))[0];
+  const TOOLS = ['koksmes', 'dumbbells', 'hawaiishirt', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony'];
+
+  /* The target uid for card c (or null = don't play it now). info = E.playInfo. att = the bot's best attack. */
+  function plan(s, p, c, info, att) {
+    const pl = s.players[p], opp = s.players[E.other(p)], act = pl.active;
+    const ts = (info.targets || []).map((u) => mos(s, u));
+    switch (c.id) {
+      case 'te-hard-gaan': return att && hpLeft(act) > 20 && !att.calc.ko && !att.calc.noDamage ? {} : null;
+      case 'super-saiyan-mos': return att && !att.calc.ko && !att.calc.noDamage ? {} : null;
+      case 'laat-me-chillen': return act && act.damage >= 30 && !(att && att.calc.ko) ? {} : null;
+      case 'kleine-taks': return { target: most(ts, (m) => -hpLeft(m)).uid };
+      case 'harde-didde': { const t = ts.find((m) => m === opp.active) || ts[0]; return { target: t.uid }; }
+      case 'protein-shake': case 'texas-pizza': { const t = most(ts, (m) => m.damage); return t.damage >= 20 ? { target: t.uid } : null; }
+      case 'kan-het': { const t = ts.filter((m) => m.damage >= 40 && hpLeft(m) > 10)[0]; return t ? { target: t.uid } : null; }
+      case 'rebouleh': { const t = ts.find((m) => hpLeft(m) > 20); return t ? { target: t.uid, energyUid: info.energyFromHand[0] } : null; }
+      case 'mouse': return pl.bench.length < 3 && pl.deck.some((x) => E.def(x).kind === 'mosje' && E.def(x).type === 'Digital') ? {} : null;
+      case 'tempiecie': return pl.discard.some((x) => ['harde-didde', 'super-saiyan-mos', 'protein-shake', 'texas-pizza'].indexOf(x.id) >= 0) ? {} : null;
+      case 'stookerino': case 'jantje-jantje': return opp.hand.length >= 2 ? {} : null;
+      case 'bong-hit-demolition': { const t = most(ts, (m) => (m === opp.active ? 10 : 0) + m.tools.length); return { target: t.uid, toolUid: t.tools[0].uid }; }
+      case 'de-belt': { const t = ts.find((m) => m === opp.active) || ts[0]; return { target: t.uid }; }
+      case 'slecht-gezet': { const own = s.place && s.place.owner === p; return own ? null : {}; }
+      case 'shhh-popo': return s.place && s.place.owner === p ? {} : null;
+      default:
+        if (TOOLS.indexOf(c.id) >= 0) {
+          const fan = ts.find((m) => E.PETS[c.id] && E.petReduction(c.id, m) === 20);
+          const t = c.id === 'hawaiishirt' ? most(ts, (m) => E.retreatCost(m) + (E.isFriend(m, ['Coert']) ? 2 : 0)) : fan || ts.find((m) => m === act) || ts[0];
+          if (c.id === 'hawaiishirt' && E.retreatCost(t) === 0) return null;
+          return { target: t.uid };
+        }
+        return null;
+    }
+  }
+
+  B.piecieMove = function (s, p) {
+    const pl = s.players[p];
+    const att = B.bestAttack(s, p);
+    for (const c of pl.hand) {
+      if (E.def(c).kind !== 'piecie') continue;
+      const info = E.playInfo(s, p, c);
+      if (!info.ok) continue;
+      const pay = B.pickPayment(s, p, info.cost, 'all');
+      // keep the Energy the Active needs for its attack
+      if (info.cost && att) {
+        const left = pl.active.energy.filter((e) => pay.indexOf(e.uid) < 0);
+        if (!E.canPayAttack(left, att.atk.cost)) continue;
+      }
+      const extra = plan(s, p, c, info, att);
+      if (!extra) continue;
+      return Object.assign({ type: 'play', uid: c.uid, pay }, extra);
+    }
+    return null;
+  };
+})(globalThis.MosjesBot = globalThis.MosjesBot || {}, globalThis.MosjesEngine);

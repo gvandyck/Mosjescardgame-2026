@@ -28,6 +28,9 @@ async function newPlayer(page, email, name) {
   await signIn(page, email);
   await page.fill('#name', name);
   await page.getByRole('button', { name: 'Let’s go' }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-route', 'starter');   // new account: pick a starter deck first (2 Dec)
+  await page.locator('#screen [data-do=pick][data-deck=sterke-jongens]').click();
+  await page.locator('#screen [data-do=yes]').click();
   await expect(page.locator('body')).toHaveAttribute('data-route', 'dashboard');
 }
 
@@ -49,6 +52,9 @@ test('Sign in with Google makes your account: the name once', async ({ page, req
   await expect(page.getByText('What’s your name?')).toBeVisible();
   await page.fill('#name', 'Gandalf');
   await page.getByRole('button', { name: 'Let’s go' }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-route', 'starter');   // new account: pick a starter deck first (2 Dec)
+  await page.locator('#screen [data-do=pick][data-deck=sterke-jongens]').click();
+  await page.locator('#screen [data-do=yes]').click();
   await expect(page.locator('body')).toHaveAttribute('data-route', 'dashboard');
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
   await saved(page);
