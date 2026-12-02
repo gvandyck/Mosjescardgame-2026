@@ -8,14 +8,15 @@
   'use strict';
   const FINISHES = ['normal', 'holo', 'confetti'];
   const FINISH_RANK = { normal: 0, holo: 1, confetti: 2 };
-  /* Out of 100 copies: how many get each grade (SLABS-UPDATE.md, 30 Nov: 10 → 6, 9 → 14 so a Confetti 10 is rare but possible). */
-  const ODDS = [[10, 6], [9, 14], [8, 30], [7, 28], [6, 12], [5, 6], [4, 3], [3, 1]];
+  /* Out of 100 copies: how many get each grade. 2 Dec (Gandalf): a pulled card is always a 7 or better, 10s stay rare (about 6 in 100).
+     Lower grades now only come from wear: played cards can get damaged (js/app/wear.js). */
+  const ODDS = [[10, 6], [9, 18], [8, 44], [7, 32]];
   const PARTS = ['centering', 'corners', 'surface', 'print'];
 
   function rollGrade(rng) {
     let r = rng() * 100;
     for (const [g, w] of ODDS) { if ((r -= w) < 0) return g; }
-    return 7;
+    return 8;
   }
   /* Four scores; one of them (picked at random) is the grade, the others are up to 2 higher. */
   function rollScores(rng) {

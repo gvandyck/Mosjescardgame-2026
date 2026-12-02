@@ -56,17 +56,23 @@
   }
 
   /* ---------- A finished game → the save ---------- */
+  /* Player vs Bot: coins and stats. Player vs Bot and hot-seat: your played cards can wear (js/app/wear.js, Gandalf 2 Dec). */
   UI.onGameOver = function (s) {
-    if (UI.st.mode !== 'bot' || !Save.current()) return;
+    const mode = UI.st.mode, wears = (mode === 'bot' || mode === 'hot') && global.MosjesWear;
+    if (!Save.current() || (mode !== 'bot' && !wears)) return;
     const result = s.winner === 0 ? 'win' : s.winner === 1 ? 'loss' : 'draw';
     const coins = REWARD[result] || 0;
+    let worn = [];
     const me = Save.changeMe((p) => {
+      if (wears) worn = global.MosjesWear.apply(p);
+      if (mode !== 'bot') return;
       p.stats.games += 1;
       if (result === 'win') p.stats.wins += 1;
       if (result === 'loss') p.stats.losses += 1;
       p.coins += coins;
     });
-    UI.st.reward = { result, coins, total: me.coins, wins: me.stats.wins, losses: me.stats.losses };
+    UI.st.wear = worn;
+    if (mode === 'bot') UI.st.reward = { result, coins, total: me.coins, wins: me.stats.wins, losses: me.stats.losses };
   };
 
   Save.start(Shell.boot);

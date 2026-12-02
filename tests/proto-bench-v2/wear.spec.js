@@ -1,0 +1,90 @@
+// Bench v2: pulls are 7+, and played cards can wear (Gandalf, 2 Dec 2026; js/app/wear.js, js/app/copies.js).
+// Each card of yours that went onto the table has a 1 in 10 chance to lose 1 point on one part; cards you didn't play stay as they were.
+// Run: BENCH_PORT=5527 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs wear
+import { test, expect } from '@playwright/test';
+
+const URL = '/prototypes/bench-v2/index.html?local';
+
+async function login(page) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(URL);
+  await page.evaluate(() => { window.MosjesSave.reset(); window.MosjesSave.create('Gandalf'); window.MosjesCollection.giveStarter('sterke-jongens'); });
+  await page.goto(URL + '#game/bot');
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('game');
+  return errors;
+}
+/* Play the game to the end: both sides by the bot's choices, through the real UI.dispatch (so wear tracking sees every move). */
+const finish = (page) => page.evaluate(() => {
+  const UI = window.UI, E = window.__bench.E, B = window.MosjesBot;
+  for (let i = 0; i < 4000 && UI.st.g.phase !== 'over'; i++) {
+    UI.closeSheet();
+    const s = UI.st.g, a = B.next(s, E.actor(s)) || { type: 'endTurn' };
+    if (!UI.dispatch(a)) UI.dispatch({ type: 'endTurn' });
+  }
+  UI.clearPopups(); UI.closeSheet(); UI.tick();
+});
+const copies = (page) => page.evaluate(() => JSON.parse(JSON.stringify(window.MosjesSave.me().copies)));
+
+test('A starter deck and pack pulls are always a 7 or better', async ({ page }) => {
+  const errors = await login(page);
+  const grades = await page.evaluate(() => {
+    const p = window.MosjesSave.me(), C = window.MosjesCopies;
+    const out = Object.values(p.copies).flat().map((c) => C.gradeOf(c.scores));
+    for (let i = 0; i < 3000; i++) out.push(C.gradeOf(C.rollScores(Math.random)));
+    return out;
+  });
+  expect(grades.length).toBe(3030);
+  expect(Math.min(...grades)).toBeGreaterThanOrEqual(7);
+  expect(errors).toEqual([]);
+});
+
+test('Every played card gets hurt when the dice say so; cards not played keep their condition; the end screen lists it', async ({ page }) => {
+  const errors = await login(page);
+  await page.evaluate(() => { window.MosjesWear.rng = () => 0; });   // the 1-in-10 always hits, part = centering
+  await page.evaluate(() => window.__bench.start('wear-1', 'bot'));
+  const before = await copies(page);
+  await finish(page);
+  const played = await page.evaluate(() => window.MosjesWear.played());
+  const ids = Object.values(played);
+  expect(ids.length).toBeGreaterThan(5);
+  const after = await copies(page);
+  const wear = await page.evaluate(() => window.UI.st.wear);
+  // every played card instance wore exactly 1 centering point on one copy; nothing else changed
+  const n = {};
+  ids.forEach((id) => { n[id] = (n[id] || 0) + 1; });
+  expect(wear.length).toBe(ids.length);
+  Object.keys(before).forEach((id) => {
+    const lost = before[id].reduce((sum, c, i) => sum + (c.scores.centering - after[id][i].scores.centering), 0);
+    expect(lost).toBe(n[id] || 0);
+    before[id].forEach((c, i) => ['corners', 'surface', 'print'].forEach((k) => expect(after[id][i].scores[k]).toBe(c.scores[k])));
+  });
+  // the most worn copy was the one that played
+  const al = wear.find((x) => x.id === 'alyssa-bulldozer');
+  if (al) {
+    const g = (s) => Math.min(s.centering, s.corners, s.surface, s.print);
+    const grades = before['alyssa-bulldozer'].map((c) => g(c.scores));
+    expect(grades[al.copy]).toBe(Math.min(...grades));
+  }
+  const note = page.locator('#layer .panel.end .wear-note');
+  await expect(note).toContainText('Wear:');
+  await expect(note).toContainText('centering');
+  expect(errors).toEqual([]);
+});
+
+test('No hit: nothing changes and the end screen says so; Bot vs Bot never wears your cards', async ({ page }) => {
+  const errors = await login(page);
+  await page.evaluate(() => { window.MosjesWear.rng = () => 0.99; });
+  await page.evaluate(() => window.__bench.start('wear-2', 'bot'));
+  const before = await copies(page);
+  await finish(page);
+  expect(await copies(page)).toEqual(before);
+  await expect(page.locator('#layer .panel.end .wear-note')).toContainText('without a scratch');
+  await page.evaluate(() => { window.MosjesWear.rng = () => 0; });
+  await page.evaluate(() => window.__bench.start('wear-3', 'watch'));
+  await finish(page);
+  expect(await copies(page)).toEqual(before);
+  await expect(page.locator('#layer .panel.end .wear-note')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

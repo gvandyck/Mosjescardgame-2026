@@ -198,7 +198,7 @@ test.describe('Phone 412', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Odds: about 6 in 100 copies are a 10 (SLABS-UPDATE 30 Nov), most are 7 or 8; the grade is the lowest of the four scores', async ({ page }) => {
+  test('Odds: every pulled copy is a 7 or better (2 Dec), about 6 in 100 are a 10, most are 7 or 8; the grade is the lowest of the four scores', async ({ page }) => {
     await seeded(page, {});
     const r = await page.evaluate(() => {
       let seed = 12345;
@@ -209,7 +209,7 @@ test.describe('Phone 412', () => {
         const s = S.rollScores(rng), g = S.gradeOf(s);
         count[g] = (count[g] || 0) + 1;
         if (!Object.values(s).includes(g)) minOk = false;
-        if (g < 3) noLow = false;
+        if (g < 7) noLow = false;
         const [lo, hi] = S.guessRange(s);
         if (!(lo <= g && g <= hi && hi - lo === 2)) rangeOk = false;
       }
@@ -219,8 +219,8 @@ test.describe('Phone 412', () => {
     expect(r.noLow).toBe(true);
     expect(r.rangeOk).toBe(true); // the guess always holds the real grade
     expect(r.pct[10]).toBeGreaterThan(5); expect(r.pct[10]).toBeLessThan(7);
-    expect(r.pct[9]).toBeGreaterThan(12); expect(r.pct[9]).toBeLessThan(16);
-    expect(r.pct[8] + r.pct[7]).toBeGreaterThan(55);
+    expect(r.pct[9]).toBeGreaterThan(16); expect(r.pct[9]).toBeLessThan(20);
+    expect(r.pct[8] + r.pct[7]).toBeGreaterThan(70);
   });
 });
 

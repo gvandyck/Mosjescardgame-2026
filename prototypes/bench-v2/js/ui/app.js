@@ -41,7 +41,8 @@
     UI.clearPopups();
     clearTimeout(st.botTimer); st.botTimer = null;
     st.g = E.newGame({ seed: seed || undefined, names: UI.names(st.mode), decks: UI.decks(st.mode), turnLimit: st.limit });
-    st.viewer = 0; st.pick = null; st.ended = false; st.rating = {}; st.actions = []; st.errors = []; st.reward = null; st.recorded = false;
+    st.viewer = 0; st.pick = null; st.ended = false; st.rating = {}; st.actions = []; st.errors = []; st.reward = null; st.recorded = false; st.wear = null;
+    if (window.MosjesWear) window.MosjesWear.reset();
     gameView();
     UI.closeSheet();
     UI.render();
@@ -71,6 +72,7 @@
       UI.toast(e.message); return false;
     }
     st.actions.push(action); // with the seed, this replays the game exactly (UI.debugReport)
+    if (window.MosjesWear) window.MosjesWear.track(prev, next, action, actor);   // which of your cards were played (wear, 2 Dec)
     st.g = next;
     st.pick = null;
     UI.queuePopups(prev, next, action, actor);

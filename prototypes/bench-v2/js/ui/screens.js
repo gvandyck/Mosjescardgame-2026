@@ -111,8 +111,16 @@
     const n = (k, one, many) => k + ' ' + (k === 1 ? one : many || one + 's');
     function reward() {
       const w = st.reward;
-      if (!w) return st.mode === 'watch' ? '<p class="reward none">Bot vs Bot games don’t count for coins or wins.</p>' : '';
-      return '<p class="reward"><b>+' + w.coins + ' coins</b> · ' + w.total + ' coins now · ' + n(w.wins, 'win') + ', ' + n(w.losses, 'loss', 'losses') + '</p>';
+      if (!w) return st.mode === 'watch' ? '<p class="reward none">Bot vs Bot games don’t count for coins or wins.</p>' : wear();
+      return '<p class="reward"><b>+' + w.coins + ' coins</b> · ' + w.total + ' coins now · ' + n(w.wins, 'win') + ', ' + n(w.losses, 'loss', 'losses') + '</p>' + wear();
+    }
+    /* Cards of yours that got a little damaged this game (js/app/wear.js). */
+    const PART = { centering: 'centering', corners: 'corners', surface: 'surface', print: 'print' };
+    function wear() {
+      const list = st.wear;
+      if (!list) return '';
+      if (!list.length) return '<p class="wear-note">Your cards came through this game without a scratch.</p>';
+      return '<p class="wear-note"><b>Wear:</b> ' + list.map((x) => esc(E.defs[x.id].name) + ' (' + PART[x.part] + ' ' + x.from + ' → ' + x.to + ')').join(', ') + '</p>';
     }
     const keep = () => { const b = document.getElementById('best'), a = document.getElementById('annoy'); if (b) r.best = b.value.trim(); if (a) r.annoy = a.value.trim(); };
     draw();
