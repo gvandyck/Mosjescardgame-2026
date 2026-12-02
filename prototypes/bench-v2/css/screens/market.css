@@ -1,0 +1,162 @@
+/* Bench v2: the Slab Market (#market, #market-card, #market-trades, #market-history, #slab-sell), its lobby panel and banners,
+   the shared confirm dialog and the dev panel. Built on mosjes-ui.css + shell.css + slabs.css (Midnight Glass, Obby red outside battle). */
+.market-page { --mk-card-w: 92px; --deal-w: 128px; --mk-big-w: min(260px, 66vw); --sell-w: min(280px, 72vw); --trade-w: 112px; }
+.mk-bar h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-loading, .mk-empty { color: var(--ui-muted); text-align: center; padding: 24px 0; }
+.mk-msg { margin: 0; padding: 10px 14px; border-radius: 14px; background: rgba(190,30,44,.22); border: 1px solid rgba(190,30,44,.6); font: 700 14px/1.35 var(--font-body); }
+.mk-sub { color: var(--ui-muted); font-size: 13.5px; line-height: 1.4; margin: 4px 0 0; }
+.mk-warn { color: var(--ui-danger); font-size: 13.5px; margin: 6px 0 0; }
+.mk-intro { color: var(--ui-muted); line-height: 1.45; margin: 0; }
+.mk-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.mk-hd h2 { margin: 0; font: 800 19px/1.2 var(--font-head); }
+.mk-hd small { color: var(--ui-muted); font-size: 13px; }
+
+/* prices, change, line */
+.mk-price { display: inline-flex; align-items: center; gap: 5px; font: 800 16px/1 var(--font-head); color: var(--ui-text); }
+.mk-coin { width: 17px; height: 17px; flex: none; }
+.mk-chg { font: 700 12.5px/1 var(--font-body); white-space: nowrap; }
+.mk-chg.up { color: #6dffb0; } .mk-chg.down { color: var(--ui-danger); } .mk-chg.flat { color: var(--ui-faint); }
+.mk-spark { display: block; width: 100%; height: 30px; overflow: visible; }
+.mk-spark path, .mk-spark line { fill: none; stroke: var(--ui-muted); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.mk-spark.up path { stroke: #6dffb0; } .mk-spark.down path { stroke: var(--ui-danger); }
+.mk-big { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 8px; font: 800 20px/1.2 var(--font-head); }
+.mk-big .mk-price { font-size: 26px; } .mk-big .mk-coin { width: 24px; height: 24px; }
+.mk-hot { font-style: normal; color: #ffb35c; font-weight: 800; }
+
+/* tabs and banners */
+.mk-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.mk-tabs .chip { min-height: 40px; padding: 0 16px; text-decoration: none; font-size: 14px; cursor: pointer; }
+.mk-tabs .chip.on { background: var(--brand-red); border-color: transparent; color: var(--brand-red-text); }
+.mk-dot { font-style: normal; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--ui-coin); color: #0d0b14; font: 800 12px/1 var(--font-body); }
+.mk-banner { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 18px; text-decoration: none; color: var(--ui-text); }
+.mk-banner b { font: 800 16px/1.2 var(--font-head); }
+.mk-banner span { color: var(--ui-muted); font-size: 14px; }
+.mk-banner.trend { border-color: rgba(255,179,92,.6); background: linear-gradient(100deg, rgba(255,120,60,.25), rgba(255,255,255,.05)); }
+.mk-banner.grail { border: 2px solid transparent; background: linear-gradient(var(--ui-bg-base), var(--ui-bg-base)) padding-box, var(--slab-rainbow) border-box; padding: 18px 20px; }
+.mk-banner.grail b { font-size: 22px; letter-spacing: .08em; color: #fff; text-shadow: 0 0 18px rgba(190,30,44,.9); }
+.mk-banners { display: flex; flex-direction: column; gap: 10px; }
+.mk-banners:empty { display: none; }
+
+/* new items: dashed outline (deals, offers, the lobby panel) */
+.is-new { outline: 2px dashed var(--ui-coin); outline-offset: 3px; }
+
+/* Weekly Deals */
+.mk-deal-row { display: grid; gap: 12px; }
+.mk-deal { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; padding: 12px; border-radius: 20px; }
+.mk-deal.grail { border-color: var(--brand-red); box-shadow: var(--slab-glow-cf10); }
+.mk-deal-t { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.mk-deal-t b { font: 800 15px/1.25 var(--font-head); }
+.mk-deal-t small { color: var(--ui-muted); font-size: 13px; }
+.mk-deal-p { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+.mk-deal-p .mk-price { font-size: 20px; }
+.mk-deal .btn { align-self: flex-start; }
+.mk-sold { margin: 4px 0 0; color: var(--ui-faint); font-weight: 700; }
+
+/* your listings, history, offers on a card */
+.mk-mine, .mk-history { padding: 14px 16px; border-radius: 20px; }
+.mk-mine ul, .mk-history, .mk-forsale ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mk-mine li, .mk-history li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--ui-line); }
+.mk-mine li:first-child, .mk-history li:first-child { border-top: 0; }
+.mk-li-n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.mk-li-n b { font: 700 14.5px/1.25 var(--font-body); }
+.mk-li-n small { color: var(--ui-muted); font-size: 12.5px; }
+.mk-history time { color: var(--ui-faint); font-size: 12px; width: 92px; flex: none; }
+.mk-offer { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 18px; }
+.btn.small { min-height: 44px; padding: 0 14px; font-size: 14px; }
+
+/* the board */
+.mk-filters { display: flex; flex-wrap: wrap; gap: 10px 12px; padding: 12px 14px; border-radius: 20px; margin-bottom: 14px; align-items: flex-end; }
+.mk-f { display: flex; flex-direction: column; gap: 4px; font: 700 12px/1 var(--font-body); color: var(--ui-muted); }
+.mk-f select, .mk-f input[type=number] { min-height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--ui-line); background: var(--ui-panel-strong); color: var(--ui-text); font: 600 15px/1 var(--font-body); }
+.mk-f select option { background: #1a1722; }
+.mk-check { flex-direction: row; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--ui-text); }
+.mk-check input { width: 20px; height: 20px; accent-color: var(--brand-red); }
+.mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.mk-tile { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 10px; border-radius: 18px; cursor: pointer; text-align: left; color: var(--ui-text); font: inherit; }
+.mk-tile:hover { border-color: rgba(190,30,44,.8); }
+.mk-tile:focus-visible { outline: 3px solid var(--brand-red); outline-offset: 3px; }
+.mk-tile.trending { border-color: rgba(255,179,92,.7); }
+.mk-tile-card { display: flex; justify-content: center; }
+.mk-tile-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mk-tile-t b { font: 800 14px/1.2 var(--font-head); }
+.mk-tile-t small { color: var(--ui-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-tile-p { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.mk-tile-s { display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; }
+.mk-tile-s i { font-style: normal; padding: 3px 7px; border-radius: 8px; background: rgba(255,211,110,.18); color: var(--ui-coin); font-weight: 700; }
+.mk-tile-s i.none { background: transparent; color: var(--ui-faint); padding-left: 0; }
+
+/* one card */
+.mk-card-cols, .sell-cols { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+.mk-card-big { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.mk-card-side, .sell-side { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+.mk-pricebox, .mk-quick, .mk-list, .mk-listed, .mk-done { padding: 14px 16px; border-radius: 20px; }
+.mk-bands { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mk-bands li { display: grid; grid-template-columns: 70px 1fr auto; align-items: center; gap: 12px; font-size: 14px; }
+.mk-forsale .mk-hd small { font-weight: 800; }
+
+/* sell sheet */
+.mk-quick .btn, .mk-list .btn, .mk-listed .btn { width: 100%; margin-top: 10px; }
+.mk-pricefld input { font-size: 20px; font-weight: 800; }
+.mk-days { display: flex; gap: 8px; margin-top: 10px; }
+.mk-days .chip { min-height: 44px; padding: 0 16px; cursor: pointer; }
+.mk-days .chip.on { background: var(--brand-red); border-color: transparent; color: var(--brand-red-text); }
+.mk-done { text-align: center; }
+.mk-done .row, .mk-trade .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+
+/* trade offers */
+.mk-trades { display: flex; flex-direction: column; gap: 16px; }
+.mk-trade { padding: 16px; border-radius: 22px; }
+.mk-trade-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: start; }
+.mk-arrow { align-self: center; }
+.mk-side { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.mk-side > b { font: 800 14px/1.25 var(--font-head); }
+.mk-side > small { color: var(--ui-muted); font-size: 12.5px; }
+.mk-arrow { font-size: 28px; color: var(--ui-muted); }
+.mk-plus { margin: 2px 0 0; font-weight: 800; }
+.mk-empty-box { padding: 20px; border-radius: 20px; text-align: center; }
+.mk-empty-box p { color: var(--ui-muted); }
+
+/* the shared confirm dialog (st-sure from starter.css) */
+.mk-confirm section { max-width: 440px; }
+.mk-buybox { display: flex; gap: 16px; align-items: center; text-align: left; margin-top: 10px; }
+.mk-buybox .mk-price { font-size: 22px; }
+.btn.danger { background: var(--ui-danger); }
+
+/* Slab Vault + Condition panel additions */
+.pin.sale { background: var(--brand-red); color: var(--brand-red-text); }
+.slab-tile .pin.sale { right: auto; left: -4px; }
+.slab-listed { display: flex; align-items: center; gap: 10px; color: var(--ui-muted); font-size: 14px; margin: 0; }
+.slab-listed .pin { position: static; padding: 4px 8px; border-radius: var(--r-chip); font: 800 11px/1 var(--font-body); letter-spacing: .06em; text-transform: uppercase; }
+.grade-check { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--ui-panel); border: 1px solid var(--ui-line); font-size: 13.5px; line-height: 1.5; }
+.grade-check:empty { display: none; }
+.grade-check b:first-child { display: block; font: 800 12px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ui-muted); margin-bottom: 4px; }
+.grade-check .mk-price { font-size: 14px; vertical-align: -3px; }
+.grade-check .mk-coin { width: 14px; height: 14px; }
+.grade-check.good { border-color: rgba(109,255,176,.5); }
+
+/* lobby */
+.dmarket.is-new { outline-offset: 2px; }
+
+/* dev panel */
+.mk-dev { position: fixed; left: 12px; bottom: 12px; z-index: 60; }
+.mk-dev.glass { padding: 12px; border-radius: 18px; width: min(340px, calc(100vw - 24px)); background: rgba(20,17,30,.92); }
+.mk-dev .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.mk-dev select { min-height: 40px; border-radius: 10px; background: var(--ui-panel-strong); color: var(--ui-text); border: 1px solid var(--ui-line); }
+.mk-dev-hd { display: flex; align-items: center; justify-content: space-between; }
+.mk-dev .btn.small { min-height: 40px; }
+body[data-route="game"] .mk-dev { display: none; }
+
+@media (min-width: 700px) {
+  .mk-deal-row { grid-template-columns: repeat(3, 1fr); }
+  .mk-deal { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .mk-deal-t { align-items: center; }
+  .mk-deal .btn { align-self: center; }
+}
+@media (min-width: 1100px) {
+  .market-page { --mk-card-w: 118px; --deal-w: 168px; --mk-big-w: 300px; --sell-w: 330px; --trade-w: 150px; max-width: 1400px; }
+  .mk-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); }
+  .mk-card-cols, .sell-cols { flex-direction: row; align-items: flex-start; gap: 32px; }
+  .mk-card-big, .sell-stage { flex: none; position: sticky; top: 24px; }
+  .mk-trades { display: grid; grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 1099px) { .mk-dev { left: auto; right: 12px; bottom: 84px; } }

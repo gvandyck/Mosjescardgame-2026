@@ -62,8 +62,8 @@ a.dtile:focus-visible, .dpanel a:focus-visible { outline: 3px solid var(--ui-acc
 .dpanel h3 { margin: 0; font: 800 20px/1.2 var(--font-head); }
 .dpanel-hd a { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--ui-accent); }
 .dmuted { color: var(--ui-muted); font-size: 14px; line-height: 1.45; }
-.dshop-go { align-self: flex-start; text-decoration: none; background: var(--ui-accent-2); color: var(--ui-accent-2-text); border-color: transparent; }
-.dshop-go .coin-ico { color: var(--ui-accent-2-text); }
+.dshop-go, .dmarket-go { align-self: flex-start; text-decoration: none; background: var(--ui-accent-2); color: var(--ui-accent-2-text); border-color: transparent; }
+.dshop-go .coin-ico, .dmarket-go .coin-ico { color: var(--ui-accent-2-text); }
 .dpacks { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 6px 6px 14px; border-radius: var(--r-btn); border: 1px dashed var(--ui-accent); font-size: 14px; }
 .dpacks span { flex: 1; }
 .dpacks .btn { text-decoration: none; }

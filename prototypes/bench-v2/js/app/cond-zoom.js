@@ -22,7 +22,7 @@
       R.renderCard(d, { art: global.UI.art(d), width: 'var(--cz-w)', finish: list[i].finish, condition: list[i].scores }) + '</div>' +
       '<div class="cz-info"><p class="cond-range">Copy ' + (i + 1) + ' looks like a <b>' + c.lo + '–' + c.hi + '</b></p>' +
       '<ul class="cond-parts">' + c.parts.map((x) => '<li><span class="cp-name">' + x.name + '</span><span class="meter b' + x.band + '" role="img" aria-label="' + x.name + ': roughly ' + x.fill + ' out of 100"><i style="width:' + x.fill + '%"></i></span></li>').join('') + '</ul>' +
-      '<p class="cond-note">A perfect card is a 10. Every flaw costs 1 point: the picture a bit off-centre, a dinged corner, a crease, a paint scrape. Count them.' +
+      '<p class="cond-note">A perfect card is a 10. Every flaw takes 1 point off its part: the picture a bit off-centre, a dinged corner, a crease, a paint scrape. The worst part sets the grade (½ more if the other three are all better). Count them.' +
       (list.length > 1 ? ' Switch copies to compare.' : '') + '</p></div></div></div>';
   }
   function draw(focusSel) {
