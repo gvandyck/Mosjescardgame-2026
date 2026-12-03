@@ -19,6 +19,7 @@
   /* The names in the game: the logged-in player vs "Bot" (no player logged in: the old Speler 1 / 2). */
   UI.names = function (mode) {
     const me = window.MosjesSave && window.MosjesSave.current();
+    if (UI.st.auto) return UI.st.auto.names;   // Auto battle: you vs the opponent's deck (js/app/autobattle-play.js)
     if (mode === 'watch') return ['Bot 1', 'Bot 2'];
     const you = me ? me.name : 'Speler 1';
     return mode === 'bot' ? [you, 'Bot'] : [you, 'Speler 2'];
@@ -28,6 +29,7 @@
      No starter yet (or Bot vs Bot): Sterke Jongens vs Gamekamer. A test can set UI.st.decks.
      Deck "Random" on the start screen (UI.st.deckMode): both sides get their own random deck (Gandalf, 2 Dec). */
   UI.decks = function (mode) {
+    if (UI.st.auto) return UI.st.auto.decks;
     if (UI.st.decks) return UI.st.decks;
     if (UI.st.deckMode === 'random') return ['random', 'random'];
     const starters = (E.deck.decks || []).filter((d) => d.starter).map((d) => d.id);
@@ -45,7 +47,8 @@
     UI.clearPopups();
     clearTimeout(st.botTimer); st.botTimer = null;
     st.decksUsed = UI.decks(st.mode);   // kept for the debug report's Replay line (your own deck is a card list)
-    st.g = E.newGame({ seed: seed || undefined, names: UI.names(st.mode), decks: st.decksUsed, turnLimit: st.limit });
+    st.g = E.newGame({ seed: seed || undefined, names: UI.names(st.mode), decks: st.decksUsed,
+      turnLimit: st.auto ? window.MosjesAutoRules.TURN_LIMIT : st.limit, tieBreak: st.auto ? 'ko' : null });
     st.viewer = 0; st.pick = null; st.ended = false; st.rating = {}; st.actions = []; st.errors = []; st.reward = null; st.recorded = false; st.wear = null;
     if (window.MosjesWear) window.MosjesWear.reset();
     gameView();
@@ -64,7 +67,7 @@
     const st = UI.st;
     UI.clearPopups(); clearTimeout(st.botTimer); st.botTimer = null;
     UI.closeSheet();
-    st.g = null; st.pick = null; st.ended = false;
+    st.g = null; st.pick = null; st.ended = false; st.auto = null;
     document.getElementById('app').innerHTML = '';
   };
   UI.toDashboard = function () { if (window.Shell) window.Shell.go(window.Shell.home()); };
@@ -156,7 +159,8 @@
     endTurn: () => { if (UI.watching()) return; UI.st.pick = null; UI.dispatch({ type: 'endTurn' }); },
     log: () => UI.logSheet(),
     copyDebug: () => UI.copyDebug(),
-    menu: () => UI.menuSheet()
+    menu: () => UI.menuSheet(),
+    skip: () => { if (UI.skipToEnd) UI.skipToEnd(); }
   });
 
   /* Playwright hooks (read-only peeks plus a seeded start); harmless in normal play. */

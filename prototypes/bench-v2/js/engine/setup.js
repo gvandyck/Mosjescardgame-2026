@@ -22,14 +22,15 @@
       attached: false, retreated: false, abilityUsed: false, arcadeUsed: false, placed: false, mulligans: 0 };
   }
 
-  /* opts: { seed, names: [a, b], decks: [deckId, deckId] (default: the old Obby Crew mirror), turnLimit (0 = off) } */
+  /* opts: { seed, names: [a, b], decks: [deckId, deckId] (default: the old Obby Crew mirror), turnLimit (0 = off),
+     tieBreak: 'ko' = at the turn limit the side with more Knock Outs wins, same number = a draw (Auto battle, Gandalf 3 Dec) } */
   E.newGame = function (opts) {
     const seed = opts.seed === undefined || opts.seed === '' ? String(Date.now() % 100000) : String(opts.seed);
     const names = opts.names || ['Speler 1', 'Speler 2'];
     const decks = opts.decks || ['obby-crew', 'obby-crew'];
     const s = { v: 2, seed, rng: E.seedFrom(seed), turn: 0, current: 0, first: 0, phase: 'setup',
       players: [newPlayer(0, names[0], decks[0], seed), newPlayer(1, names[1], decks[1], seed)], place: null, lasting: [], queue: [], afterQueue: null,
-      flow: null, winner: null, reason: '', log: [], turnLimit: opts.turnLimit || 0, startedAt: Date.now() };
+      flow: null, winner: null, reason: '', log: [], turnLimit: opts.turnLimit || 0, tieBreak: opts.tieBreak || null, startedAt: Date.now() };
     s.players.forEach((pl, p) => {
       if (pl.deckId === 'random') E.log(s, pl.name + ' plays a random deck: ' + pl.deckTypes.join(' + ') + '.', { p });
       E.shuffle(s, pl.deck);
@@ -64,6 +65,9 @@
     });
     if (s.turnLimit && s.turn > s.turnLimit * 2) {
       s.phase = 'over'; s.winner = null; s.reason = 'Turn limit reached (' + s.turnLimit + ' each).';
+      const k0 = s.players[0].ko.length, k1 = s.players[1].ko.length;
+      if (s.tieBreak === 'ko' && k0 !== k1) { s.winner = k0 > k1 ? 0 : 1; s.reason += ' ' + s.players[s.winner].name + ' has more Knock Outs (' + Math.max(k0, k1) + ' vs ' + Math.min(k0, k1) + ').'; }
+      else if (s.tieBreak === 'ko') s.reason += ' Same number of Knock Outs: a draw.';
       E.log(s, s.reason, { big: true });
       return;
     }

@@ -1,0 +1,29 @@
+/* Bench v2: #autobattle, Auto battle (Gandalf, 3 Dec). Built on mosjes-ui.css + shell.css (Midnight Glass). */
+.autob { gap: 16px; max-width: 980px; margin: 0 auto; }
+.ab-top h2 { margin: 0; font: 800 22px/1.1 var(--font-head); flex: 1; text-align: center; }
+.ab-top .coins { font: 800 15px/1 var(--font-head); color: var(--ui-gold, #f5c54a); white-space: nowrap; }
+.ab-hero { border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; }
+.ab-hero .eyebrow { margin: 0; }
+.ab-line { margin: 0; font-size: 16px; line-height: 1.4; }
+.ab-hero .dmuted { margin: 0; color: var(--ui-muted); line-height: 1.45; }
+.ab-hero .btn.big { align-self: flex-start; min-width: 240px; margin-top: 6px; }
+.ab-hero .deck-note .btn { margin-top: 6px; }
+
+.ab-list { border-radius: 22px; padding: 16px 18px 18px; }
+.ab-list h3 { margin: 0 0 10px; font: 800 18px/1.2 var(--font-head); }
+.ab-list .dmuted { margin: 0 0 10px; color: var(--ui-muted); }
+.ab-list ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 900px) { .ab-list ul { grid-template-columns: 1fr 1fr; } }
+.ab-list ul.off { opacity: .45; pointer-events: none; }
+.ab-opp { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--ui-line);
+  color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ab-opp:hover, .ab-opp:focus-visible { border-color: var(--ui-accent); }
+.ab-opp.friend .avatar { box-shadow: 0 0 0 2px var(--ui-accent); }
+.ab-who { flex: 1; min-width: 0; }
+.ab-who b { display: block; font: 800 16px/1.2 var(--font-head); }
+.ab-who small { display: block; color: var(--ui-muted); font-size: 13px; margin-top: 3px; }
+.ab-go { pointer-events: none; padding: 8px 16px; }
+
+/* The board's banner during an Auto battle: the Skip button. */
+.banner.auto { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.banner.auto .cancel { margin-left: auto; position: relative; z-index: 55; }   /* above the pop-ups (z 50), so Skip always works */

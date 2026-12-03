@@ -71,8 +71,9 @@
       '<p class="hero-sub">Your deck: <b>' + esc(s.deckName) + '</b> · ' + s.deckSize + ' cards' + (s.deckCheck.ok ? '' : ' · <span class="deck-bad">can’t play yet</span>') + '<br><span data-k="record">' + st + '</span></p>' +
       '<div class="hero-btns"><button class="btn primary big" data-do="play" aria-label="Play: pick a game mode">Play</button>' +
       '<button class="btn hero-ghost" data-do="bot">Vs bot</button>' +
+      '<button class="btn hero-ghost" data-do="auto">Auto battle</button>' +
       '<button class="btn hero-ghost" data-do="deck">Edit deck</button></div>' +
-      '<p class="hero-hint">Play: pick a mode. Vs bot: a game against the computer, straight away.</p><div class="deck-note" role="status"></div></div></section>';
+      '<p class="hero-hint">Play: pick a mode. Vs bot: a game against the computer, straight away. Auto battle: your deck vs a friend’s, the bot plays both, for coins.</p><div class="deck-note" role="status"></div></div></section>';
   }
 
   function tile(href, title, sub, art, key) {
@@ -140,6 +141,7 @@
       '<div class="dash-main"><div class="dash-left">' + hero(p, s) + tiles(s) + '</div>' +
       '<div class="dash-right">' + (global.MarketService ? market() : '') + shop(s) + goals(s) + '</div></div></div>';
     fillMarket(el);
+    if (global.MosjesAutoPool) global.MosjesAutoPool.publish();   // your deck online for friends' Auto battles (cloud only)
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do]');
       if (!b || b.disabled) return;
@@ -147,6 +149,7 @@
       // Vs bot = #game/bot, which starts Player vs Bot straight away (screen 4's link).
       if (b.dataset.do === 'play') Shell.go('game');
       if (b.dataset.do === 'bot') vsBot(el);
+      if (b.dataset.do === 'auto') Shell.go('autobattle');
       if (b.dataset.do === 'deck') global.MosjesCollection.editDeck();
       if (b.dataset.do === 'bot-random') { if (global.UI) global.UI.st.deckMode = 'random'; Shell.go('game/bot'); }
       if (b.dataset.do === 'switch') { Save.logout(); Shell.go('login'); }

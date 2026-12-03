@@ -45,7 +45,7 @@
     else Shell.showNow(Shell.home());
   });
   function askLeave() {
-    const counts = UI.st.mode === 'bot';
+    const counts = UI.st.mode === 'bot' || !!UI.st.auto;
     const h = '<p class="eyebrow">' + UI.esc(UI.modeName(UI.st.mode)) + '</p><h2>Leave this game?</h2>' +
       '<p>' + (counts ? 'It won’t count: no coins, no win and no loss.' : 'The bots stop playing.') + '</p>' +
       '<div class="row"><button class="btn primary" data-do="stay">Stay</button><button class="btn" data-do="leave">Leave</button></div>';
@@ -69,6 +69,7 @@
     return out;
   }
   UI.onGameOver = function (s) {
+    if (UI.st.auto && global.MosjesAutoPlay) { global.MosjesAutoPlay.over(s); heat(s); return; }   // Auto battle (3 Dec)
     const mode = UI.st.mode, wears = (mode === 'bot' || mode === 'hot') && global.MosjesWear;
     if (!Save.current() || (mode !== 'bot' && !wears)) return;
     const result = s.winner === 0 ? 'win' : s.winner === 1 ? 'loss' : 'draw';
@@ -84,9 +85,11 @@
     });
     UI.st.wear = worn;
     /* Slab Market meta bonus (2 Dec): every card in the winning deck gets a little Heat. */
-    if (global.MarketService && (s.winner === 0 || s.winner === 1)) global.MarketService.battleWon(cardIds(s.players[s.winner]));
+    heat(s);
     if (mode === 'bot') UI.st.reward = { result, coins, total: me.coins, wins: me.stats.wins, losses: me.stats.losses };
   };
+
+  function heat(s) { if (global.MarketService && (s.winner === 0 || s.winner === 1)) global.MarketService.battleWon(cardIds(s.players[s.winner])); }
 
   Save.start(Shell.boot);
 })(window, window.Shell, window.UI, window.MosjesSave);

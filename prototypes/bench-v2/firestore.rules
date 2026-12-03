@@ -146,6 +146,24 @@ service cloud.firestore {
       allow read, write: if isMe(uid);
     }
 
+    // Auto battle (3 Dec 2026): every player's playable deck, for friends to fight. Everyone signed in reads them;
+    // you write your own; after a fight a friend may only add exactly 1 to your wins or to your losses (your deck's record).
+    function validDeck(d) {
+      return d.keys().hasOnly(['name', 'deckName', 'cards', 'size', 'updatedAt', 'wins', 'losses'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
+        && d.deckName is string && d.deckName.size() <= 40
+        && d.cards is map && d.size is int && d.size >= 1
+        && d.get('wins', 0) is int && d.get('losses', 0) is int && d.get('wins', 0) >= 0 && d.get('losses', 0) >= 0;
+    }
+    function oneMore(k) { return request.resource.data.get(k, 0) == resource.data.get(k, 0) + 1; }
+    match /benchDecks/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isMe(uid) && validDeck(request.resource.data);
+      allow update: if signedIn() && !isMe(uid) && (
+        (changed().hasOnly(['wins']) && oneMore('wins')) || (changed().hasOnly(['losses']) && oneMore('losses')));
+      allow delete: if isMe(uid);
+    }
+
     match /{document=**} { allow read, write: if false; }   // everything else is closed
   }
 }

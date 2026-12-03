@@ -15,7 +15,7 @@
 
   UI.showStart = function () {
     UI.clearPopups();
-    UI.st.g = null; UI.st.pick = null; UI.st.ended = false;
+    UI.st.g = null; UI.st.pick = null; UI.st.ended = false; UI.st.auto = null;
     document.getElementById('app').innerHTML = '';
     const st = UI.st;
     const draw = () => {
@@ -93,9 +93,10 @@
     const mins = Math.max(1, Math.round((Date.now() - s.startedAt) / 60000));
     let head;
     if (s.phase === 'over' && s.winner !== null && s.winner !== undefined) {
-      const youWon = st.mode === 'bot' ? s.winner === 0 : null;
-      head = (youWon === null ? esc(s.players[s.winner].name) + ' wins!' : youWon ? 'You win!' : 'The bot wins') + '</h2><p>' + esc(s.reason);
-    } else head = (stopped ? 'Stopped' : 'Time’s up') + '</h2><p>' + esc(s.reason || 'Stopped before the end.');
+      const youWon = st.mode === 'bot' || st.auto ? s.winner === 0 : null;
+      head = (youWon === null ? esc(s.players[s.winner].name) + ' wins!' : st.auto ? (youWon ? 'Your deck wins!' : 'Your deck lost') : youWon ? 'You win!' : 'The bot wins') + '</h2><p>' + esc(s.reason);
+    } else if (st.auto && s.phase === 'over') head = 'A draw</h2><p>' + esc(s.reason);
+    else head = (stopped ? 'Stopped' : 'Time’s up') + '</h2><p>' + esc(s.reason || 'Stopped before the end.');
     const rate = (key, label) => '<label class="fld">' + label + '</label>' + seg('rate', [1, 2, 3, 4, 5].map((n) => [key + ':' + n, String(n)]), key + ':' + (r[key] || 0));
     const draw = () => {
       const h = '<p class="eyebrow">Game over</p><h2>' + head + '</p>' + reward() + '<p>' + s.turn + ' turns · ' + mins + ' min · KOs ' + s.players.map((p) => esc(p.name) + ' ' + p.ko.length + '/3').join(' · ') + '</p>' +
@@ -104,6 +105,7 @@
         '<label class="fld">Biggest annoyance<input id="annoy" value="' + esc(r.annoy || '') + '"></label>' +
         '<textarea id="summary" class="summary" rows="8" readonly hidden></textarea>' +
         '<div class="row"><button class="btn primary" data-do="copy">Copy summary</button><button class="btn" data-do="again">Play again</button></div>' +
+        (st.auto && window.Shell ? '<div class="row"><button class="btn primary" data-do="opponents">Pick another opponent</button></div>' : '') +
         (window.Shell ? '<div class="row"><button class="btn" data-do="home">Back to the dashboard</button></div>' : '') +
         '<div class="row"><button class="btn ghost" data-do="board">Back to the board</button><button class="btn ghost" data-do="newGame">New game</button></div>';
       UI.openSheet(h, {
@@ -112,6 +114,7 @@
         again: () => { keep(); UI.closeSheet(); UI.startGame(''); },
         board: () => { keep(); UI.closeSheet(); },
         home: () => { keep(); UI.closeSheet(); UI.toDashboard(); },
+        opponents: () => { keep(); UI.closeSheet(); window.Shell.go('autobattle'); },
         newGame: () => { keep(); UI.closeSheet(); UI.showStart(); }
       }, { dismiss: false, center: true, cls: 'end', kind: 'end' });
     };
@@ -119,6 +122,8 @@
     const n = (k, one, many) => k + ' ' + (k === 1 ? one : many || one + 's');
     function reward() {
       const w = st.reward;
+      if (w && w.auto) return '<p class="reward">' + (w.capped ? 'No coins: you had your 10 paid fights today. ' : '<b>+' + w.coins + ' coins</b> · ') +
+        w.total + ' coins now · ' + n(w.left, 'paid fight') + ' left today</p>' + wear();
       if (!w) return st.mode === 'watch' ? '<p class="reward none">Bot vs Bot games don’t count for coins or wins.</p>' : wear();
       return '<p class="reward"><b>+' + w.coins + ' coins</b> · ' + w.total + ' coins now · ' + n(w.wins, 'win') + ', ' + n(w.losses, 'loss', 'losses') + '</p>' + wear();
     }

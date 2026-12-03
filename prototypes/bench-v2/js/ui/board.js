@@ -53,6 +53,8 @@
     if (s.phase === 'setup') return '<div class="banner them">Setup <small>Choosing Actives</small></div>';
     if (s.phase === 'over') return '<div class="banner you">Game over</div>';
     const actor = E.actor(s);
+    if (UI.st.auto) return '<div class="banner them auto">' + esc(s.players[actor].name) + '’s turn <small>Turn ' + s.turn + ' of ' + s.turnLimit * 2 + ' · Auto battle</small>' +
+      '<button class="cancel" data-do="skip">Skip to the result</button></div>';
     if (UI.watching()) return '<div class="banner them">' + esc(s.players[actor].name) + '’s turn <small>Turn ' + s.turn + ' · Bot vs Bot</small></div>';
     if (s.current === v && actor === v) {
       const pl = s.players[v];
