@@ -33,6 +33,31 @@ const yes = (page) => page.locator('.mk-confirm [data-c=yes]').click();
 test.describe('desktop 1920x1080', () => {
   test.use(DESK);
 
+  test('Prime slab spot: the best slab for sale sits on top of the board, and you can buy it there', async ({ page }) => {
+    const errors = await seeded(page);
+    await page.evaluate(() => {
+      const W = window.MosjesMarketWorld, st = W.load(), C = window.MosjesCopies;
+      st.stock.push({ id: 'prime1', cardId: 'coert-tech-savant', grade: 10, finish: 'holo', holo: true, scores: C.scoresFor(10, Math.random), cert: 90002, at: 1, inAt: 1 });
+      st.stock.push({ id: 'cheap1', cardId: 'kannetje-melk', grade: 7, finish: 'normal', holo: false, scores: C.scoresFor(7, Math.random), cert: 90003, at: 1, inAt: 1 });
+      W.save();
+      window.MosjesSave.changeMe((p) => { p.coins = 999999; });
+    });
+    await go(page, 'market');
+    const prime = page.locator('.mk-prime');
+    await expect(prime).toBeVisible();
+    await expect(prime).toContainText('Coert');
+    await expect(prime).toContainText('Holo');
+    const box = await prime.boundingBox(), deals = await page.locator('.mk-deals').boundingBox();
+    expect(box.y).toBeLessThan(deals.y);   // above the Weekly Deals
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/market-prime.png' });
+    await prime.locator('[data-buyprime]').click();
+    await yes(page);
+    await expect(page.locator('.mk-msg')).toContainText('Bought');
+    expect((await me(page)).slabs.some((s) => s.cardId === 'coert-tech-savant' && s.grade === 10)).toBe(true);
+    await expect(page.locator('.mk-prime')).not.toContainText('Coert');   // the next best (Kannetje Melk) takes the spot
+    expect(errors).toEqual([]);
+  });
+
   test('quick sell from the vault pays 90%, the slab shows up on the board, buy it back at the live price', async ({ page }) => {
     const errors = await seeded(page);
     await page.evaluate(() => window.MosjesSlabs.open('a'));

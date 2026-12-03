@@ -96,11 +96,12 @@
   async function renderBoard(el, quiet) {
     if (!quiet) el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home', 'Back to the dashboard') + '<p class="mk-loading">Loading the Market…</p></div>';
     const [board, wd, tr] = await Promise.all([M().getBoard({ grade: +ui.grade, finish: ui.finish }), M().getWeeklyDeals(), M().getTradeOffers()]);
+    const P = global.MosjesMarketPrime, prime = P ? await P.find(board, Save.me().id) : null;   // js/app/market-prime.js
     if (Shell.current() !== 'market') return;
     live('market', () => renderBoard(el, true));
     const p = Save.me(), now = board.now, list = shown(board.cards), offersNew = tr.offers.filter((o) => o.isNew).length;
     el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home', 'Back to the dashboard') + tabs('market', offersNew) + msg() +
-      trendBanner(board.trending, now) + dealsBlock(wd.deals, wd.ends, now, p) + myListings(board.mine, now) +
+      trendBanner(board.trending, now) + (P ? P.block(prime) : '') + dealsBlock(wd.deals, wd.ends, now, p) + myListings(board.mine, now) +
       '<section class="mk-board"><div class="mk-hd"><h2>All cards</h2><small>live price for a grade ' + esc(ui.grade) + ' slab' + (ui.finish !== 'normal' ? ', ' + esc(U().FIN[ui.finish]) : '') + ' · ' + list.length + ' cards</small></div>' +
       filters(board) + (list.length ? '<div class="mk-grid">' + list.map(tile).join('') + '</div>' : '<p class="mk-empty">No cards match these filters.</p>') + '</section></div>';
     ui.msg = '';
@@ -113,8 +114,10 @@
       renderBoard(el);
     };
     el.onclick = (ev) => {
-      const b = ev.target.closest('[data-go],[data-card],[data-deal],[data-cancel],[data-lookdeal]');
+      const b = ev.target.closest('[data-go],[data-card],[data-deal],[data-cancel],[data-lookdeal],[data-buyprime],[data-lookprime]');
       if (!b) return;
+      if (prime && b.hasAttribute('data-buyprime')) return P.buy(prime, () => renderBoard(el));
+      if (prime && b.hasAttribute('data-lookprime')) return P.look(prime, () => renderBoard(el));
       if (b.dataset.lookdeal) {
         const d = wd.deals.find((x) => x.id === b.dataset.lookdeal), open = !d.soldTo && d.ends > now;
         return global.MosjesMarketLook.open(d, { title: 'Weekly Deal', price: d.price, live: d.live, note: d.soldTo ? 'Sold.' : open ? 'First come, first served.' : 'Ended.',

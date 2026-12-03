@@ -171,3 +171,13 @@ body[data-route="game"] .mk-dev { display: none; }
 .mk-look-x { position: absolute; top: 16px; right: 16px; z-index: 2; }
 .mk-look-p { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; font: 800 30px/1 var(--font-head); margin: 0; }
 .mk-look-p small { font: 500 14px/1.3 var(--font-body); color: var(--ui-muted); }
+
+/* Prime slab spot (3 Dec): the best slab for sale, big, on top of the board. */
+.market-page { --prime-w: 190px; }
+.mk-prime-card { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; padding: 18px 24px; border-radius: 22px; }
+.mk-prime-card.grail { border: 2px solid transparent; background: linear-gradient(var(--ui-bg-base), var(--ui-bg-base)) padding-box, var(--slab-rainbow) border-box; box-shadow: var(--slab-glow-cf10); }
+.mk-prime-t { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.mk-prime-tag { font: 800 12px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: #ffd36b; font-style: normal; }
+.mk-prime-t b { font: 800 28px/1.15 var(--font-head); }
+.mk-prime-t small { color: var(--ui-muted); font-size: 15px; }
+@media (max-width: 640px) { .market-page { --prime-w: 140px; } .mk-prime-card { gap: 14px; padding: 12px; } .mk-prime-t b { font-size: 20px; } }
