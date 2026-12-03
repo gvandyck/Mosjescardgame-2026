@@ -37,7 +37,7 @@
     unwatch = M().watch(() => {
       if (Shell.current() !== route) { if (unwatch) { unwatch(); unwatch = null; } return; }
       const a = document.activeElement;
-      if (document.querySelector('.mk-confirm') || (a && /^(SELECT|INPUT|TEXTAREA)$/.test(a.tagName))) return;
+      if (document.querySelector('.mk-confirm, .mk-look') || (a && /^(SELECT|INPUT|TEXTAREA)$/.test(a.tagName))) return;
       redraw();
     });
   }
@@ -51,7 +51,7 @@
       : ended ? '<p class="mk-sold">Ended</p>'
         : '<button class="btn primary" data-deal="' + esc(d.id) + '">Buy · ' + U().num(d.price) + '</button>';
     return '<article class="glass mk-deal' + (d.isNew && !sold ? ' is-new' : '') + (d.finish === 'confetti' && d.grade === 10 ? ' grail' : '') + '">' +
-      S().slab(U().asSlab(d, 'Weekly Deal'), { width: 'var(--deal-w)' }) +
+      '<button class="mk-look-btn" data-lookdeal="' + esc(d.id) + '" aria-label="' + esc('Look closer: ' + U().cardName(d.cardId)) + '">' + S().slab(U().asSlab(d, 'Weekly Deal'), { width: 'var(--deal-w)' }) + '</button>' +
       '<div class="mk-deal-t"><b>' + esc(U().cardName(d.cardId)) + '</b><small>' + esc(U().gradeText(d.grade, d.finish)) + '</small>' +
       '<p class="mk-deal-p">' + U().coins(d.price) + '<small>live ' + U().num(d.live) + ' · ' + esc(U().vsLive(d.price, d.live)) + '</small></p>' + btn + '</div></article>';
   }
@@ -113,8 +113,13 @@
       renderBoard(el);
     };
     el.onclick = (ev) => {
-      const b = ev.target.closest('[data-go],[data-card],[data-deal],[data-cancel]');
+      const b = ev.target.closest('[data-go],[data-card],[data-deal],[data-cancel],[data-lookdeal]');
       if (!b) return;
+      if (b.dataset.lookdeal) {
+        const d = wd.deals.find((x) => x.id === b.dataset.lookdeal), open = !d.soldTo && d.ends > now;
+        return global.MosjesMarketLook.open(d, { title: 'Weekly Deal', price: d.price, live: d.live, note: d.soldTo ? 'Sold.' : open ? 'First come, first served.' : 'Ended.',
+          action: open ? { label: 'Buy · ' + U().num(d.price), run: () => buyDeal(d, () => renderBoard(el)) } : null });
+      }
       if (b.dataset.go === 'home') return Shell.go('dashboard');
       if (b.dataset.card) { ui.card = b.dataset.card; return Shell.go('market-card'); }
       if (b.dataset.deal) return buyDeal(wd.deals.find((d) => d.id === b.dataset.deal), () => renderBoard(el));
@@ -161,7 +166,7 @@
       const mine = o.kind === 'listing' && o.seller === p.id, s = o.kind === 'listing' ? o.slab : o;
       const who = o.kind === 'stock' ? 'The Market' : mine ? 'You' : esc(o.sellerName || 'A player');
       const btn = mine ? '<button class="btn small" data-cancel="' + esc(o.id) + '">Cancel</button>' : '<button class="btn primary small" data-' + (o.kind === 'stock' ? 'stock' : 'listing') + '="' + esc(o.id) + '">Buy · ' + U().num(o.price) + '</button>';
-      return '<li class="glass mk-offer">' + S().slab(U().asSlab(s), { width: '96px' }) + '<span class="mk-li-n"><b>' + esc(U().gradeText(s.grade, s.finish || 'normal')) + '</b><small>' + who +
+      return '<li class="glass mk-offer"><button class="mk-look-btn" data-lookoffer="' + esc(o.kind + ':' + o.id) + '" aria-label="' + esc('Look closer: grade ' + s.grade) + '">' + S().slab(U().asSlab(s), { width: '96px' }) + '</button>' + '<span class="mk-li-n"><b>' + esc(U().gradeText(s.grade, s.finish || 'normal')) + '</b><small>' + who +
         (o.kind === 'listing' ? ' · ' + U().left(o.ends - now) + ' left' : '') + '</small></span>' + U().coins(o.price) + btn + '</li>';
     };
     const all = c.stock.map((x) => row(x)).concat(c.listings.map((l) => row(Object.assign({ kind: 'listing' }, l))));
@@ -173,15 +178,28 @@
       (all.length ? '<ul>' + all.join('') + '</ul>' : '<p class="mk-empty">Nobody is selling this card right now. Sell one of yours from the Slab Vault.</p>') + '</section></div></div></div>';
     ui.msg = '';
     el.onclick = (ev) => {
-      const b = ev.target.closest('[data-go],[data-stock],[data-listing],[data-cancel]');
+      const b = ev.target.closest('[data-go],[data-stock],[data-listing],[data-cancel],[data-lookoffer]');
       if (!b) return;
       const redraw = () => renderCard(el);
+      if (b.dataset.lookoffer) {
+        const [kind, oid] = b.dataset.lookoffer.split(':');
+        if (kind === 'stock') {
+          const o = c.stock.find((x) => x.id === oid);
+          return global.MosjesMarketLook.open(o, { title: 'Sold by the Market', price: o.price, note: 'The Market sells at the live price.',
+            action: { label: 'Buy · ' + U().num(o.price), run: () => confirmBuy('Buy from the Market?', U().asSlab(o), o.price, null, '<p class="mk-sub">The Market sells at the live price.</p>', () => M().buy(o.id), redraw) } });
+        }
+        const l = c.listings.find((x) => x.id === oid), mine = l.seller === p.id;
+        return global.MosjesMarketLook.open(l.slab, { title: 'Player listing', who: mine ? 'You' : l.sellerName || 'A player', price: l.price, live: l.live,
+          note: esc(U().left(l.ends - now)) + ' left.', action: mine ? null : { label: 'Buy · ' + U().num(l.price), run: () => buyListing(l, redraw) } });
+      }
       if (b.dataset.go) return Shell.go(b.dataset.go === 'home' ? 'dashboard' : b.dataset.go);
       if (b.dataset.cancel) return cancel(b.dataset.cancel, redraw);
       if (b.dataset.stock) { const o = c.stock.find((x) => x.id === b.dataset.stock); return confirmBuy('Buy from the Market?', U().asSlab(o), o.price, null, '<p class="mk-sub">The Market sells at the live price.</p>', () => M().buy(o.id), redraw); }
-      const l = c.listings.find((x) => x.id === b.dataset.listing);
-      return confirmBuy('Buy from ' + (l.sellerName || 'a player') + '?', U().asSlab(l.slab), l.price, l.live, '<p class="mk-sub">Listed until ' + esc(new Date(l.ends).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' })) + '.</p>', () => M().buyListing(l.id), redraw);
+      return buyListing(c.listings.find((x) => x.id === b.dataset.listing), redraw);
     };
+    function buyListing(l, redraw) {
+      return confirmBuy('Buy from ' + (l.sellerName || 'a player') + '?', U().asSlab(l.slab), l.price, l.live, '<p class="mk-sub">Listed until ' + esc(new Date(l.ends).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' })) + '.</p>', () => M().buyListing(l.id), redraw);
+    }
   }
 
   Shell.route('market', { render: renderBoard, needsPlayer: true });

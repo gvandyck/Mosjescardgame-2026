@@ -16,10 +16,10 @@
     const pct = Math.round((o.getNow + o.coins) / o.askNow * 100);
     const why = o.gone ? 'That slab is no longer in your vault.' : o.locked ? 'That slab is listed for players: cancel the listing to trade it.' : '';
     return '<article class="glass mk-trade' + (o.isNew ? ' is-new' : '') + '"><div class="mk-trade-row">' +
-      '<div class="mk-side"><p class="eyebrow">You give</p>' + S().slab(U().asSlab(give), { width: 'var(--trade-w)' }) +
+      '<div class="mk-side"><p class="eyebrow">You give</p><button class="mk-look-btn" data-lookgive="' + esc(o.id) + '" aria-label="Look closer at the slab you give">' + S().slab(U().asSlab(give), { width: 'var(--trade-w)' }) + '</button>' +
       '<b>' + esc(U().cardName(o.askCard)) + '</b><small>' + esc(U().gradeText(o.askGrade, o.askFinish)) + ' · worth ' + U().num(o.askNow) + ' now</small></div>' +
       '<span class="mk-arrow" aria-hidden="true">⇄</span>' +
-      '<div class="mk-side"><p class="eyebrow">You get</p>' + S().slab(U().asSlab(o.get, 'Trade offer'), { width: 'var(--trade-w)' }) +
+      '<div class="mk-side"><p class="eyebrow">You get</p><button class="mk-look-btn" data-lookget="' + esc(o.id) + '" aria-label="Look closer at the slab you get">' + S().slab(U().asSlab(o.get, 'Trade offer'), { width: 'var(--trade-w)' }) + '</button>' +
       '<b>' + esc(U().cardName(o.get.cardId)) + '</b><small>' + esc(U().gradeText(o.get.grade, o.get.finish)) + ' · worth ' + U().num(o.getNow) + ' now</small>' +
       (o.coins ? '<p class="mk-plus">+ ' + U().coins(o.coins) + '</p>' : '') + '</div></div>' +
       '<p class="mk-sub">You get <b>' + pct + '%</b> of what you give, at today’s prices · ' + U().left(o.ends - now) + ' left</p>' +
@@ -39,10 +39,17 @@
     const fresh = r.offers.filter((o) => o.isNew).map((o) => o.id);
     if (fresh.length) M().markSeen(fresh);
     el.onclick = async (ev) => {
-      const b = ev.target.closest('[data-go],[data-accept],[data-decline]');
+      const b = ev.target.closest('[data-go],[data-accept],[data-decline],[data-lookgive],[data-lookget]');
       if (!b) return;
       if (b.dataset.go) return Shell.go(b.dataset.go);
-      const o = r.offers.find((x) => x.id === (b.dataset.accept || b.dataset.decline));
+      const o = r.offers.find((x) => x.id === (b.dataset.accept || b.dataset.decline || b.dataset.lookgive || b.dataset.lookget));
+      if (b.dataset.lookgive) {
+        const give = p.slabs.find((s) => s.id === o.ask) || { cardId: o.askCard, grade: o.askGrade, finish: o.askFinish };
+        return global.MosjesMarketLook.open(give, { title: 'You give', who: 'from your vault', price: o.askNow, note: 'Worth this much now, at the live price.' });
+      }
+      if (b.dataset.lookget) {
+        return global.MosjesMarketLook.open(o.get, { title: 'You get', who: 'from the Market', price: o.getNow, note: (o.coins ? 'Plus ' + U().num(o.coins) + ' coins. ' : '') + 'Worth this much now, at the live price.' });
+      }
       if (b.dataset.decline) {
         const yes = await global.MosjesConfirm.open({ title: 'Decline this offer?', html: '<p>It goes away for good.</p>', ok: 'Decline', cancel: 'Keep it' });
         if (!yes) return;

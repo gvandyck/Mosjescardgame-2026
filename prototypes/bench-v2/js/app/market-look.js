@@ -1,0 +1,62 @@
+/* Bench v2 Slab Market: "Look closer" before you buy or trade (Gandalf, 3 Dec: "click each card like we have in Collection").
+   Tap a slab on the market (a Weekly Deal, a Market slab, a friend's listing, both sides of a Trade offer) and it opens big:
+   the slab with its finish moving (holo tilt), the grade and the four scores of its grade report, who sells it and the price.
+   The action button (Buy · X, Accept…) runs the same flow as the button on the screen behind. Esc, × or the backdrop close it.
+   MosjesMarketLook.open(slab, { title, who, price, live, note, action: { label, run } }). */
+(function (global, Shell) {
+  'use strict';
+  const esc = Shell.esc;
+  const U = () => global.MosjesMarketUI;
+  const S = () => global.MosjesSlabs;
+  const PARTS = [['centering', 'Centering', 'picture in the middle'], ['corners', 'Corners', 'sharp, no dings'],
+    ['surface', 'Surface', 'no scratches or creases'], ['print', 'Print', 'no specks or smudges']];
+  let cur = null;
+
+  function close() {
+    if (!cur) return;
+    const c = cur; cur = null;
+    global.removeEventListener('keydown', c.key, true);
+    c.el.remove();
+    if (c.back && c.back.isConnected) c.back.focus({ preventScroll: true });
+  }
+  function report(s) {
+    const sc = s.scores || { centering: s.grade, corners: s.grade, surface: s.grade, print: s.grade };
+    return PARTS.map(([k, name, what]) => '<div class="part' + (sc[k] < 10 ? ' low' : '') + '"><b>' + sc[k] + '</b><span>' + name + '</span><small>' +
+      (sc[k] < 10 ? (10 - sc[k]) + ' flaw' + (sc[k] === 9 ? '' : 's') + ' · ' : '') + what + '</small></div>').join('');
+  }
+  function open(slab, o) {
+    close();
+    o = o || {};
+    const s = U().asSlab(slab, o.title || 'Market'), d = global.MosjesEngine.def(s.cardId);
+    const el = document.createElement('div');
+    el.className = 'mk-look';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Look closer: ' + U().cardName(s.cardId));
+    el.innerHTML = '<div class="slabs-page detail-page mk-look-in">' +
+      '<button class="cz-close mk-look-x" data-look="close" aria-label="Close">×</button>' +
+      '<div class="detail-cols"><div class="detail-stage ' + S().tier(s.grade) + '">' + S().slab(s, { width: 'var(--detail-w)', holo: true }) + '</div>' +
+      '<div class="detail-side"><div class="detail-head"><p class="eyebrow">' + esc(o.title || 'On the Market') + (o.who ? ' · ' + esc(o.who) : '') + '</p>' +
+      '<h2>' + esc(d.name) + (d.epithet ? ' <span>' + esc(d.epithet) + '</span>' : '') + '</h2>' +
+      '<p class="sh-grade"><span class="num' + (s.grade === 10 ? ' slab-rainbow' : '') + '">' + s.grade + '</span>' + esc(S().labelOf(s.grade)) +
+      (s.finish !== 'normal' ? ' · ' + esc(U().FIN[s.finish]) : '') + '</p></div>' +
+      '<section class="glass report"><div class="rp-head"><h3>Grade report</h3><small>the lowest score is the grade (+½ if the other three are higher)</small></div>' +
+      '<div class="parts">' + report(s) + '</div></section>' +
+      (o.price != null ? '<p class="mk-look-p">' + U().coins(o.price) + (o.live ? '<small>live ' + U().num(o.live) + ' · ' + esc(U().vsLive(o.price, o.live)) + '</small>' : '') + '</p>' : '') +
+      (o.note ? '<p class="mk-sub">' + o.note + '</p>' : '') +
+      '<div class="detail-actions">' + (o.action ? '<button class="btn primary big" data-look="go">' + esc(o.action.label) + '</button>' : '') +
+      '<button class="btn big" data-look="close">Close</button></div></div></div></div>';
+    const key = (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(); } };
+    el.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const b = ev.target.closest('[data-look]');
+      if (b && b.dataset.look === 'go') { const run = o.action.run; close(); run(); return; }
+      if ((b && b.dataset.look === 'close') || ev.target === el) close();
+    });
+    cur = { el, key, back: document.activeElement };
+    document.body.appendChild(el);
+    global.addEventListener('keydown', key, true);
+    el.querySelector('[data-look]').focus({ preventScroll: true });
+  }
+
+  global.addEventListener('hashchange', close);
+  global.MosjesMarketLook = { open, close, isOpen: () => !!cur };
+})(window, window.Shell);
