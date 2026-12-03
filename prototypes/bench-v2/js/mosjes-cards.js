@@ -74,10 +74,11 @@
       edges(card, card.type + ' mosje', opts);
   }
 
-  function energy(card, opts) {
-    return artLayer(card, null, opts) +
+  /* Basic Energy (Gandalf, 3 Dec): full-art space scenes from the "Energy finals" canvas; no art = the old big pip. */
+  function energy(card, artUrl, opts) {
+    return artLayer(card, artUrl, opts) +
       '<div class="hd">' + nameBlock({ name: card.type, epithet: 'Energy' }) + '</div>' +
-      '<div class="bigpip">' + pip(TYPE_LETTER[card.type]) + '</div>' +
+      (artUrl ? '' : '<div class="bigpip">' + pip(TYPE_LETTER[card.type]) + '</div>') +
       '<div class="body"><p class="rule">Attach 1 Energy per turn. Pays the ' + esc(card.type) + ' part or the any part of a cost.</p></div>' +
       '<div class="tag">Energy</div>' + edges(card, 'energy', opts);
   }
@@ -156,7 +157,7 @@
     var kind = card.kind, cls = 'mc k-' + kind;
     var inner;
     if (kind === 'mosje') { inner = mosje(card, artUrl, opts); cls += ' t-' + card.type; }
-    else if (kind === 'energy' && card.energy === 'basic') { inner = energy(card, opts); cls = 'mc k-energy t-' + card.type; }
+    else if (kind === 'energy' && card.energy === 'basic') { inner = energy(card, artUrl, opts); cls = 'mc k-energy t-' + card.type; }
     else if (kind === 'energy') { inner = specialEnergy(card, artUrl, opts); cls = 'mc k-special'; }
     else inner = support(card, artUrl, opts);
     if (FINISH[opts.finish]) cls += ' fin-' + opts.finish;
