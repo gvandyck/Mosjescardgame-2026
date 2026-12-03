@@ -4,7 +4,11 @@ rules_version = '2';
 //   allowlist/{email} with { admin: true } only marks the admin (godmode); Gandalf sets it in the console.
 // - You can only read and write your OWN player document; nobody can touch anyone else's.
 // - The shape is checked: known fields only, coins a whole number >= 0, a name of 1-20 letters, everyone starts with 500 coins.
-// Tests: tests/proto-bench-v2/cloud/rules.cloud.mjs (run on the emulator: npm run test:bench-cloud).
+// The shared Slab Market (3 Dec 2026, docs/slab-market/SERVER.md): everyone signed in reads the market; every money move is one
+// browser transaction, and these rules check its shape: a listing, deal or Market slab only changes hands together with its
+// sale row (fixed id: 'L'/'D'/'S'/'Q' + the id), and the buyer's coins go down by exactly the price. Still friends' honour:
+// your own player document stays yours to write.
+// Tests: tests/proto-bench-v2/cloud/rules.cloud.mjs + market-rules.cloud.mjs (run on the emulator: npm run test:bench-cloud).
 service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() { return request.auth != null && request.auth.token.email is string; }
@@ -37,6 +41,109 @@ service cloud.firestore {
       allow create: if isMe(uid) && validPlayer(request.resource.data) && request.resource.data.coins == 500;
       allow update: if isMe(uid) && validPlayer(request.resource.data);
       allow delete: if false;
+    }
+
+    /* ---------- the shared Slab Market ---------- */
+    function isAdmin() {
+      return signedIn() && request.auth.token.email_verified == true
+        && exists(/databases/$(db)/documents/allowlist/$(myEmail()))
+        && get(/databases/$(db)/documents/allowlist/$(myEmail())).data.get('admin', false) == true;
+    }
+    function coinsBefore() { return get(/databases/$(db)/documents/players/$(request.auth.uid)).data.coins; }
+    function coinsAfter() { return getAfter(/databases/$(db)/documents/players/$(request.auth.uid)).data.coins; }
+    function saleAfter(id) { return existsAfter(/databases/$(db)/documents/sales/$(id)); }
+    function validSlab(s) {
+      return s is map && s.cardId is string && s.grade is number && s.grade >= 1 && s.grade <= 10;
+    }
+    function bot(who) { return who is string && who.matches('bot:.*'); }
+    function shortName(n) { return n is string && n.size() <= 20; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    // The world: Heat, the clock, Trending, this week's deal ids. Anyone signed in plays the jobs out (catch-up transaction);
+    // only the admin moves the shared clock (offset) or switches the bots (Gandalf, 3 Dec: "admin jumps for everyone").
+    match /market/world {
+      allow read: if signedIn();
+      allow create: if signedIn() && validWorld(request.resource.data)
+        && (isAdmin() || (request.resource.data.offset == 0 && request.resource.data.bots == false));
+      allow update: if signedIn() && validWorld(request.resource.data)
+        && (isAdmin() || !changed().hasAny(['offset', 'bots']));
+    }
+    function validWorld(d) {
+      return d.keys().hasOnly(['v', 'offset', 'lastTick', 'heat', 'dayKey', 'dayOpen', 'lastSample', 'dealsWeek', 'dealIds',
+                               'trending', 'trendPlan', 'bots', 'cert'])
+        && d.heat is map && d.offset is number && d.lastTick is number && d.bots is bool;
+    }
+    match /market/history {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.resource.data.keys().hasOnly(['history']) && request.resource.data.history is map;
+    }
+    // Tuning numbers (on top of js/market/config.js): only the admin.
+    match /config/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // Slabs the Market holds: in with a quick sell / trade (sale 'Q' + id), out with a buy (sale 'S' + id, buyer pays).
+    match /stock/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && validSlab(request.resource.data) && saleAfter('Q' + id);
+      allow delete: if signedIn() && saleAfter('S' + id)
+        && (bot(getAfter(/databases/$(db)/documents/sales/$('S' + id)).data.buyer) || coinsAfter() < coinsBefore());
+      allow update: if false;
+    }
+
+    // Player listings: only the seller makes or removes one; a buyer only marks it sold to themself, paying exactly the price;
+    // the seller only marks it paid while taking exactly the price.
+    match /listings/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['slab', 'seller', 'sellerName', 'price', 'at', 'ends', 'status'])
+        && request.resource.data.seller == request.auth.uid && request.resource.data.status == 'open'
+        && shortName(request.resource.data.sellerName) && request.resource.data.ends is number
+        && request.resource.data.price is int && request.resource.data.price >= 50 && validSlab(request.resource.data.slab);
+      allow update: if signedIn() && (
+        (resource.data.status == 'open' && resource.data.seller != request.auth.uid
+          && changed().hasOnly(['status', 'buyer', 'buyerName', 'soldAt'])
+          && request.resource.data.status == 'sold' && request.resource.data.buyer == request.auth.uid
+          && shortName(request.resource.data.buyerName)
+          && saleAfter('L' + id) && coinsAfter() == coinsBefore() - resource.data.price)
+        || (resource.data.seller == request.auth.uid && resource.data.status == 'sold' && resource.data.get('paid', false) != true
+          && changed().hasOnly(['paid']) && request.resource.data.paid == true
+          && coinsAfter() == coinsBefore() + resource.data.price));
+      allow delete: if signedIn() && resource.data.seller == request.auth.uid && resource.data.status == 'open';
+    }
+
+    // Weekly Deals: made by the Monday catch-up; first come: soldTo goes from nobody to you, paying exactly the price.
+    match /weeklyDeals/{id} {
+      allow read: if signedIn();
+      // only in the Monday catch-up: the deal's id is in this week's list of the world written in the same transaction
+      allow create: if signedIn() && request.resource.data.soldTo == null && request.resource.data.price is int
+        && validSlab(request.resource.data) && id in getAfter(/databases/$(db)/documents/market/world).data.dealIds;
+      allow update: if signedIn() && resource.data.soldTo == null && changed().hasOnly(['soldTo', 'soldName'])
+        && request.resource.data.soldTo == request.auth.uid && shortName(request.resource.data.soldName) && saleAfter('D' + id)
+        && coinsAfter() == coinsBefore() - resource.data.price;
+      allow delete: if false;
+    }
+
+    // The sales history: written once, never changed. You are the buyer or the seller (or a bot in the catch-up).
+    match /sales/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.price is int && request.resource.data.price >= 0
+        && request.resource.data.kind in ['quick', 'market', 'listing', 'deal', 'trade']
+        && (request.resource.data.buyer == request.auth.uid || request.resource.data.seller == request.auth.uid
+            || bot(request.resource.data.buyer) || bot(request.resource.data.seller))
+        && request.resource.data.ref is string
+        && id == { 'quick': 'Q', 'trade': 'Q', 'market': 'S', 'listing': 'L', 'deal': 'D' }.get(request.resource.data.kind, '?') + request.resource.data.ref;
+      allow update, delete: if false;
+    }
+    // Every coin change, so a bug can be traced. Only your own rows.
+    match /coinLedger/{id} {
+      allow read: if signedIn() && resource.data.playerId == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.playerId == request.auth.uid && request.resource.data.delta is int;
+      allow update, delete: if false;
+    }
+    // Your own market corner: this week's Trade offers, what you have seen, quick sells today.
+    match /marketPlayers/{uid} {
+      allow read, write: if isMe(uid);
     }
 
     match /{document=**} { allow read, write: if false; }   // everything else is closed

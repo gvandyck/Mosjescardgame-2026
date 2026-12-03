@@ -1,0 +1,80 @@
+/* Bench v2 shared Slab Market, part 3: every money move is ONE Firestore transaction (SERVER.md §3).
+   F.act(opts, reads, apply): reads market/world (opts.world), your player document and what reads(tx) asks for;
+   apply(c) changes c.w (the world) and c.p (your player) and adds its own writes on c.tx; then the world and the player are
+   written back in the same transaction. All of it happens or none of it does. F.stop('why') inside apply = nothing happens,
+   the screen gets { error: 'why' } (for example "Someone was faster" when two friends buy the same slab).
+   Your coins and slabs stay in your own player document (players/{uid}); nobody else ever writes it. */
+(function (global, Save) {
+  'use strict';
+  const F = global.MosjesFire;
+  const J = () => global.MosjesMarketJobs;
+
+  F.stop = function (why) { const e = new Error(why); e.marketStop = true; throw e; };
+  F.clone = (o) => JSON.parse(JSON.stringify(o));
+  F.slabOf = (p, id) => (p.slabs || []).find((s) => s.id === id) || null;
+  F.bare = (s) => { const c = F.clone(s); delete c.listing; delete c.isNew; delete c.inAt; delete c.kind; delete c.price; return c; };
+  /* Take a slab out of a vault (clears the showcase if it was that one). */
+  F.removeSlab = function (p, id) {
+    const i = (p.slabs || []).findIndex((s) => s.id === id);
+    if (i < 0) return null;
+    const s = p.slabs.splice(i, 1)[0];
+    if (p.slabVault && p.slabVault.featured === id) p.slabVault.featured = null;
+    return s;
+  };
+  F.addSlab = function (p, s) {
+    p.slabs.push(s);
+    p.slabVault = Object.assign({ featured: null, open: null, cert: 0 }, p.slabVault);
+    if (!p.slabVault.featured) p.slabVault.featured = s.id;
+  };
+  /* A new slab the Market makes (Weekly Deal, Trade offer): the next cert number of the shared world. */
+  F.newSlab = function (c, o) {
+    c.w.cert = (c.w.cert || 90000) + 1;
+    return { id: 's' + c.now.toString(36) + Math.random().toString(36).slice(2, 6), cardId: o.cardId, grade: o.grade, at: c.now,
+      scores: o.scores, cert: c.w.cert, finish: o.finish, holo: o.finish !== 'normal' };
+  };
+  F.sale = (c, id, rec) => c.tx.set(F.ref('sales/' + id), Object.assign({ t: c.now }, rec));
+  F.ledger = (c, delta, reason, refId) => c.tx.set(F.fs().doc(F.col('coinLedger')), { playerId: c.uid, delta, reason, refId: refId || null, t: c.now });
+  F.price = (w, cardId, g, finish, now) => J().price(w, cardId, g, finish || 'normal', now);
+
+  const offline = () => !global.navigator.onLine;
+  /* Two friends at the same moment: the slower commit can be refused by the rules (its sale row already exists) before
+     Firestore's own retry kicks in. Then try once more with fresh reads: it ends in "Someone was faster" or a clean retry. */
+  F.act = async function (opts, reads, apply) {
+    let r = await once(opts, reads, apply);
+    if (r && r.denied) r = await once(opts, reads, apply);
+    if (r && r.denied) delete r.denied;
+    return r;
+  };
+  async function once(opts, reads, apply) {
+    try { await F.start(); } catch (e) { return { error: offline() ? 'You are offline. Buying and selling need a connection.' : 'The Market is not reachable right now.' }; }
+    if (opts.player !== false) await Save.cloud.flush();
+    try { await F.ensureTicked(); } catch (e) { console.warn('[market] catch-up', e); }
+    const fs = F.fs(), uid = F.uid;
+    try {
+      const res = await fs.runTransaction(F.api().db, async (tx) => {
+        const ws = opts.world ? await tx.get(F.ref('market/world')) : null;
+        const ps = opts.player !== false ? await tx.get(F.ref('players/' + uid)) : null;
+        const extra = reads ? await reads(tx) : {};
+        if (ps && !ps.exists()) F.stop('Sign in first.');
+        if (opts.world && !ws.exists()) F.stop('The Market is still starting. Try again in a moment.');
+        const w = ws ? Object.assign(F.blankWorld(0), ws.data()) : null;
+        const now = Date.now() + ((w || F.world || {}).offset || 0);
+        if (w) { w.heat = J().heatNow(w, now); w.lastTick = Math.max(w.lastTick, now); }
+        const p = ps ? Object.assign(Save.defaults(), ps.data()) : null;
+        const c = Object.assign({ tx, w, p, now, uid, name: p ? p.name : '' }, extra);
+        const r = apply(c);
+        if (w) tx.set(F.ref('market/world'), F.worldDoc(w));
+        const doc = p ? Save.cloud.toDoc(p) : null;
+        if (doc) tx.set(F.ref('players/' + uid), doc);
+        return { r, doc };
+      });
+      if (res.doc) Save.cloud.adopt(res.doc);
+      return res.r || {};
+    } catch (e) {
+      if (e && e.marketStop) return { error: e.message };
+      if (e && e.code === 'permission-denied') return { denied: true, error: 'That did not work (no permission). Try again.' };
+      console.error('[market]', e);
+      return { error: offline() ? 'You are offline. Buying and selling need a connection.' : 'That did not work (' + (e.code || e.message) + '). Try again.' };
+    }
+  }
+})(window, window.MosjesSave);

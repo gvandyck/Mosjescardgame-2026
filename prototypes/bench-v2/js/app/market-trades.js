@@ -58,10 +58,11 @@
   }
 
   const KIND = { quick: 'Sold to the Market', market: 'Bought from the Market', deal: 'Weekly Deal', listing: 'Player sale', trade: 'Trade' };
-  async function renderHistory(el) {
-    el.innerHTML = '<div class="shell-page market-page">' + X().bar('Sales', 'market', 'Back to the Market board') + '<p class="mk-loading">Loading…</p></div>';
+  async function renderHistory(el, quiet) {
+    if (!quiet) el.innerHTML = '<div class="shell-page market-page">' + X().bar('Sales', 'market', 'Back to the Market board') + '<p class="mk-loading">Loading…</p></div>';
     const r = await M().getHistory();
     if (Shell.current() !== 'market-history') return;
+    X().live('market-history', () => renderHistory(el, true));
     const p = Save.me(), list = r.sales.filter((x) => !mineOnly || x.buyer === p.id || x.seller === p.id);
     const who = (x) => (x.seller === p.id || x.buyer === p.id ? 'You' : esc(x.buyerName || x.sellerName || ''));
     el.innerHTML = '<div class="shell-page market-page">' + X().bar('Sales', 'market', 'Back to the Market board') + X().tabs('market-history', 0) +

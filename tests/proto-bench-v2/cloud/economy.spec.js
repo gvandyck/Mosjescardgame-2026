@@ -97,7 +97,7 @@ test('Everything a player earns lands in their cloud account', async ({ page, re
 
   // 5. A won and a lost bot game: +50 and +10 coins, the stats count them.
   const coins = (await me(page)).coins;
-  await page.evaluate(() => { UI.st.mode = 'bot'; UI.onGameOver({ winner: 0 }); UI.onGameOver({ winner: 1 }); });
+  await page.evaluate(() => { UI.st.mode = 'bot'; const players = [{ deckId: 'starter' }, { deckId: 'bot' }]; UI.onGameOver({ winner: 0, players }); UI.onGameOver({ winner: 1, players }); });
   await saved(page);
   s = await server(request);
   expect(s.coins).toBe(coins + 60);

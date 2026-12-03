@@ -1,0 +1,51 @@
+# Bench v2 deploy to eightytwenty.nl by FTP (3 Dec 2026). Like deploy-obby2.yml, on its own branch and its own FTP folder.
+# - A push to the branch bench-live deploys. Nothing else does: every deploy is public and needs Gandalf's go first.
+#   (Also "Run workflow" by hand in GitHub Actions, once this file is on the default branch.)
+# - The site is static: the same build as Firebase Hosting (prototypes/bench-v2/tools/build-hosting.cjs → dist/),
+#   so the game sits at <folder>/prototypes/bench-v2/ and <folder>/ forwards to it.
+#   Saves and the shared Slab Market stay in Firebase (project mosjes-bench); eightytwenty.nl must be an
+#   authorised domain in Firebase Auth for the Google sign-in to work there.
+# - FTP login from GitHub secrets FTP_HOST / FTP_USER / FTP_PASS (FTP with explicit TLS, port 21; the host refuses SFTP).
+name: Deploy Bench v2 to eightytwenty.nl
+
+on:
+  push:
+    branches:
+      - bench-live
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-bench
+  cancel-in-progress: false
+
+env:
+  # The folder under public_html (Gandalf picks the address before the first deploy).
+  BENCH_FOLDER: Mosjescardgame
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build the static site (same as Firebase Hosting)
+        run: node prototypes/bench-v2/tools/build-hosting.cjs
+
+      - name: Sync to FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASS }}
+          protocol: ftps
+          port: 21
+          local-dir: prototypes/bench-v2/dist/
+          server-dir: /domains/eightytwenty.nl/public_html/${{ env.BENCH_FOLDER }}/
+          state-name: .ftp-deploy-sync-state.json

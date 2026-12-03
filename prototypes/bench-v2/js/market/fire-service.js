@@ -1,0 +1,124 @@
+/* Bench v2 shared Slab Market, part 4: FirestoreMarketService, the online MarketService (same Promise methods as
+   js/market/local-service.js, so no screen changes). This file: everything that only reads (from the live mirror,
+   js/market/fire-mirror.js). The money moves are in js/market/fire-moves.js; the seller's side of a sale in fire-keep.js. */
+(function (global, Save) {
+  'use strict';
+  const F = global.MosjesFire;
+  const C = () => global.MosjesMarketConfig;
+  const P = () => global.MosjesMarketPrices;
+  const T = () => global.MosjesMarketTime;
+  const J = () => global.MosjesMarketJobs;
+  const O = () => global.MosjesMarketOffers;
+  const ok = (v) => Promise.resolve(v);
+  const me = () => Save.me();
+
+  const price = (cardId, g, finish) => F.price(F.view(), cardId, g, finish, F.now());
+  const factor = (cardId) => J().factor(F.view(), cardId, F.now());
+  const trendingNow = (cardId) => J().trendingAt(F.view(), cardId, F.now());
+  const change = (cardId) => { const o = ((F.world || {}).dayOpen || {})[cardId]; return o ? factor(cardId) / o - 1 : 0; };
+  function line(cardId, g, finish) {
+    const b = P().gradePrice(cardId, g) * P().finishFactor(finish, g);
+    return (F.history[cardId] || []).map(([t, f]) => [t, Math.round(b * f)]);
+  }
+  const openListings = () => F.open.filter((l) => l.ends > F.now());
+  const seen = () => F.me.seen || {};
+  const weekDeals = () => { const ids = (F.world || {}).dealIds || []; return F.deals.filter((d) => ids.indexOf(d.id) >= 0); };
+  const deals = () => weekDeals().map((d) => Object.assign(F.clone(d), { live: price(d.cardId, d.grade, d.finish), isNew: !seen()[d.id] }));
+
+  /* Before every read: the live copies are in, the jobs are caught up, the seller's side is settled. */
+  async function prep() {
+    await F.start();
+    try { await F.ensureTicked(); } catch (e) { console.warn('[market] catch-up', e); }
+    if (F.keep) F.keep();
+  }
+  /* A read that cannot reach the Market resolves to an empty answer with { error }, like a failed action. */
+  const read = (fn, empty) => prep().then(fn, (e) => { console.error('[market]', e); return Object.assign({ error: 'The Market is not reachable right now.' }, empty); });
+
+  const Fire = {
+    kind: 'firestore',
+    now: () => F.now(),
+    /* Screens call fn() whenever something in the shared market changed (debounced). Returns an "unwatch". */
+    watch: (fn) => F.onChange(fn),
+
+    getBoard(f) {
+      const g = (f && f.grade) || 9, fin = (f && f.finish) || 'normal';
+      return read(() => {
+        const open = openListings(), uid = F.uid;
+        const cards = P().cards().map((c) => ({
+          cardId: c.id, name: c.name, epithet: c.epithet || '', kind: c.kind, type: c.type || null, friend: P().friendOf(c.id), level: P().levelOf(c.id),
+          price: price(c.id, g, fin), change: change(c.id), heat: factor(c.id), trending: trendingNow(c.id), line: line(c.id, g, fin),
+          stock: F.stock.filter((x) => x.cardId === c.id).length, listings: open.filter((x) => x.slab.cardId === c.id).length }));
+        return { now: F.now(), grade: g, finish: fin, cards, trending: (F.world || {}).trending || null, deals: deals(), mine: open.filter((l) => l.seller === uid).map(F.clone) };
+      }, { now: F.now(), grade: g, finish: fin, cards: [], trending: null, deals: [], mine: [] });
+    },
+    getCard(cardId) {
+      return read(() => {
+        const stock = F.stock.filter((x) => x.cardId === cardId).map((x) => Object.assign(F.clone(x), { kind: 'stock', price: price(x.cardId, x.grade, x.finish) })).sort((a, b) => b.grade - a.grade);
+        const listings = openListings().filter((l) => l.slab.cardId === cardId).map((l) => Object.assign(F.clone(l), { live: price(l.slab.cardId, l.slab.grade, l.slab.finish) }));
+        return { cardId, stock, listings, change: change(cardId), trending: trendingNow(cardId),
+          bands: C().bands.map(([g, label]) => ({ label, grade: g, line: line(cardId, g === 1 ? 6 : g, 'normal'), price: price(cardId, g === 1 ? 6 : g, 'normal') })) };
+      }, { cardId, stock: [], listings: [], change: 0, trending: false, bands: [] });
+    },
+    quote(slabId) {
+      return read(() => {
+        const s = F.slabOf(me(), slabId);
+        if (!s) return { error: 'That slab is not in your vault.' };
+        const live = price(s.cardId, s.grade, s.finish);
+        return { live, quick: Math.floor(live * C().quickSellShare), change: change(s.cardId), line: line(s.cardId, s.grade, s.finish || 'normal'), trending: trendingNow(s.cardId) };
+      }, {});
+    },
+    gradeCheck(cardId, lo, hi, finish) {
+      return read(() => {
+        const odds = {};
+        C().gradeOdds.forEach(([g, w]) => { odds[g] = w; });
+        let sum = 0, wt = 0;
+        for (let g = lo; g <= hi + 1e-9; g += 0.5) { const w = odds[g] || 1; sum += price(cardId, g, finish) * w; wt += w; }
+        return { average: Math.round(sum / wt), fee: C().gradingFee, lo, hi, finish: finish || 'normal' };
+      }, {});
+    },
+    getWeeklyDeals() { return read(() => ({ deals: deals(), ends: T().nextMonday(F.now()) }), { deals: [], ends: F.now() }); },
+
+    /* This week's Trade offers (made the first time you look this week, from your unlocked slabs; kept in marketPlayers/{uid}). */
+    getTradeOffers() {
+      return read(() => {
+        const p = me();
+        if (!p) return { offers: [] };
+        const now = F.now(), week = T().weekKey(now), free = p.slabs.filter((s) => !s.listing);
+        let mine = F.me.offers;
+        if (!mine || mine.week !== week || (!mine.list.length && !mine.made && free.length)) {
+          const [lo, hi] = C().trades.perWeek, n = Math.min(free.length, lo + Math.floor(Math.random() * (hi - lo + 1))), pool = free.slice(), list = [];
+          for (let i = 0; i < n; i++) {
+            const s = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], o = O().makeTrade(s, Math.random, price, now);
+            if (o) { o.ends = T().nextMonday(now); delete o.isNew; list.push(o); }
+          }
+          mine = { week, list, made: list.length > 0 };
+          F.me = Object.assign({}, F.me, { offers: mine });
+          F.fs().setDoc(F.ref('marketPlayers/' + F.uid), { offers: mine }, { merge: true }).catch((e) => console.error('[market] offers', e));
+        }
+        return { offers: mine.list.filter((o) => !o.done).map((o) => Object.assign(F.clone(o), { isNew: !seen()[o.id],
+          askNow: price(o.askCard, o.askGrade, o.askFinish), getNow: price(o.get.cardId, o.get.grade, o.get.finish),
+          locked: !!(F.slabOf(p, o.ask) || {}).listing, gone: !F.slabOf(p, o.ask) })) };
+      }, { offers: [] });
+    },
+    getHistory(cardId) { return read(() => ({ sales: F.sales.filter((x) => !cardId || x.cardId === cardId).map(F.clone) }), { sales: [] }); },
+    /* The lobby: Trending now, a Confetti 10 deal, how many new deals and offers. */
+    getNews() {
+      return read(() => {
+        const now = F.now(), t = (F.world || {}).trending, s = seen();
+        const open = weekDeals().filter((d) => !d.soldTo && d.ends > now), mine = F.me.offers;
+        return { now, trending: t && now >= t.starts && now < t.ends ? F.clone(t) : null, grail: F.clone(open.find((d) => d.finish === 'confetti' && d.grade >= 10) || null),
+          newDeals: open.filter((d) => !s[d.id]).length, newOffers: mine && mine.week === T().weekKey(now) ? mine.list.filter((o) => !o.done && !s[o.id]).length : 0 };
+      }, { now: F.now(), trending: null, grail: null, newDeals: 0, newOffers: 0 });
+    },
+    /* Deals and offers you have seen (the dashed "new" outline goes away): marketPlayers/{uid}.seen. */
+    markSeen(ids) {
+      if (!F.uid || !ids.length) return ok({});
+      const add = {}; ids.forEach((id) => { add[id] = 1; });
+      F.me = Object.assign({}, F.me, { seen: Object.assign({}, seen(), add) });
+      F.fs().setDoc(F.ref('marketPlayers/' + F.uid), { seen: add }, { merge: true }).catch((e) => console.error('[market] seen', e));
+      return ok({});
+    }
+  };
+
+  global.FirestoreMarketService = Fire;
+})(window, window.MosjesSave);

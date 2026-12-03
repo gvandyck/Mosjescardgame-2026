@@ -1,0 +1,97 @@
+/* Bench v2 Slab Market: the jobs (docs/slab-market/SERVER.md §4) as ONE pure "catch up" step, shared by the local world
+   (js/market/local-world.js, one per device) and the shared online world (js/market/fire-*.js, a Firestore transaction).
+   There is no server timer: whoever opens the market first plays the missed hours out, hour by hour:
+   Heat recovery, the daily wobble (00:00 Europe/Amsterdam), Monday's Weekly Deals and Trending plan, Trending start/end,
+   the 6-hourly price line, listings that run out (local only), and (a flag) bot sellers and buyers.
+   catchUp(s, now, { rng, bot, onListingEnd }) changes the world s in place and returns what is new: { deals, sampled }. */
+(function (global) {
+  'use strict';
+  const C = () => global.MosjesMarketConfig;
+  const H = () => global.MosjesMarketHeat;
+  const P = () => global.MosjesMarketPrices;
+  const T = () => global.MosjesMarketTime;
+  const O = () => global.MosjesMarketOffers;
+  const HOUR = 3600 * 1000;
+  const MAX = 60 * 24 * HOUR;   // a world nobody opened for months: only the last 60 days are played out
+
+  /* The world fields every version has. */
+  const blank = (now) => ({ lastTick: now, heat: {}, dayKey: null, dayOpen: {}, history: {}, lastSample: 0,
+    deals: [], dealsWeek: null, trending: null, trendPlan: null });
+
+  const trendingAt = (s, cardId, t) => { const x = s.trending; return !!(x && t >= x.starts && t < x.ends && P().friendOf(cardId) === x.friend); };
+  const factor = (s, cardId, t) => H().get(s.heat, cardId) * (trendingAt(s, cardId, t) ? C().trendingBonus : 1);
+  const price = (s, cardId, g, finish, t) => P().live(cardId, g, finish || 'normal', H().get(s.heat, cardId), trendingAt(s, cardId, t));
+  const friends = () => Array.from(new Set(P().cards().map((c) => P().friendOf(c.id)).filter(Boolean))).sort();
+
+  function sample(s, t) {
+    const keep = C().historyDays * 24 * HOUR;
+    P().cards().forEach((c) => {
+      const l = s.history[c.id] || (s.history[c.id] = []);
+      l.push([t, +factor(s, c.id, t).toFixed(4)]);
+      while (l.length && l[0][0] < t - keep) l.shift();
+    });
+    s.lastSample = t;
+  }
+  function startTrending(s, friend, t, rng) {
+    const list = friends();
+    s.trending = { friend: friend && list.includes(friend) ? friend : list[Math.floor(rng() * list.length)], starts: t, ends: t + C().trending.hours * HOUR };
+    return s.trending;
+  }
+  function newWeek(s, t, rng) {
+    const T0 = T().weekStart(t), ends = T().nextMonday(t);
+    s.dealsWeek = T().weekKey(t);
+    s.deals = [];
+    for (let i = 0; i < C().deals.count; i++) {
+      const d = O().rollDeal(rng, (id, g, f) => price(s, id, g, f, t), t);
+      d.ends = ends; d.week = s.dealsWeek;
+      s.deals.push(d);
+    }
+    const [lo, hi] = C().trending.perWeek, n = lo + Math.floor(rng() * (hi - lo + 1)), times = [];
+    for (let i = 0; i < n; i++) times.push(T0 + Math.floor(rng() * 7 * 24) * HOUR);
+    s.trendPlan = { week: s.dealsWeek, times: times.filter((x) => x >= t - HOUR).sort((a, b) => a - b) };
+  }
+
+  /* Catch the world up to now. Each step = one hour (or less, at the end). */
+  function catchUp(s, now, opts) {
+    const rng = (opts && opts.rng) || Math.random, out = { deals: null, sampled: false };
+    if (!s.dayKey) { s.dayKey = T().dayKey(now); P().cards().forEach((c) => { s.dayOpen[c.id] = factor(s, c.id, now); }); }
+    if (s.dealsWeek !== T().weekKey(now)) { newWeek(s, Math.max(s.lastTick, T().weekStart(now)), rng); out.deals = s.deals; }
+    let t = s.lastTick;
+    if (now - t > MAX) { s.heat = H().recover(s.heat, (now - t - MAX) / HOUR); t = now - MAX; }
+    while (t < now) {
+      const step = Math.min(HOUR, now - t);
+      t += step;
+      s.heat = H().recover(s.heat, step / HOUR);
+      if (T().dayKey(t) !== s.dayKey) {
+        s.dayKey = T().dayKey(t);
+        s.heat = H().wobble(s.heat, rng);
+        if (s.trending && t >= s.trending.ends) s.trending = null;
+        P().cards().forEach((c) => { s.dayOpen[c.id] = factor(s, c.id, t); });
+      }
+      if (s.dealsWeek !== T().weekKey(t)) { newWeek(s, t, rng); out.deals = s.deals; }
+      if (s.trending && t >= s.trending.ends) s.trending = null;
+      const plan = s.trendPlan;
+      while (plan && plan.times.length && plan.times[0] <= t) { const at = plan.times.shift(); if (!s.trending) startTrending(s, null, at, rng); }
+      if (t - s.lastSample >= C().historyEveryHours * HOUR) { sample(s, t); out.sampled = true; }
+      if (s.listings) {
+        s.listings.filter((l) => l.ends <= t).forEach((l) => opts && opts.onListingEnd && opts.onListingEnd(l));
+        s.listings = s.listings.filter((l) => l.ends > t);
+      }
+      if (opts && opts.bot) opts.bot(s, t, step / HOUR);
+    }
+    s.lastTick = Math.max(s.lastTick, now);
+    if (!s.lastSample) { sample(s, now); out.sampled = true; }
+    return out;
+  }
+  /* Is a catch-up due? (Online: only then is the shared world written; reads in between only show the recovered Heat.) */
+  function due(s, now) {
+    if (!s || !s.dayKey) return true;
+    const plan = s.trendPlan;
+    return now - s.lastTick >= HOUR || T().dayKey(now) !== s.dayKey || T().weekKey(now) !== s.dealsWeek ||
+      now - s.lastSample >= C().historyEveryHours * HOUR || !!(s.trending && now >= s.trending.ends) || !!(plan && plan.times.length && plan.times[0] <= now);
+  }
+  /* Heat as it is right now, between two catch-ups (recovery for the part of an hour since lastTick). */
+  const heatNow = (s, now) => H().recover(s.heat || {}, Math.max(0, now - s.lastTick) / HOUR);
+
+  global.MosjesMarketJobs = { HOUR, blank, trendingAt, factor, price, friends, sample, startTrending, newWeek, catchUp, due, heatNow };
+})(window);

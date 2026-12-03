@@ -22,6 +22,8 @@ export async function connect({ config, emulator }) {
 
   return {
     emulator: !!emulator,
+    /* The Firestore module and database, for the shared Slab Market (js/market/fire-*.js). */
+    fs, db, uid: () => (auth.currentUser ? auth.currentUser.uid : null),
     /* cb(user or null) on every sign-in / sign-out (also once at start). */
     onAuth: (cb) => authMod.onAuthStateChanged(auth, cb),
     signIn: () => authMod.signInWithPopup(auth, new authMod.GoogleAuthProvider()),

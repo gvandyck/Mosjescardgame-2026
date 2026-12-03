@@ -1,0 +1,84 @@
+// Bench v2 shared Slab Market (3 Dec 2026): the pure parts of the online market, no Firebase needed.
+// - js/market/catch-up.js: the jobs as one catch-up step (shared by the local and the online world), when one is due,
+//   and the Heat between two catch-ups.
+// - js/market/fire-jobs.js: what goes into market/world, and the price line packed flat (Firestore has no nested arrays).
+// The Firestore side itself runs on the emulator: tests/proto-bench-v2/cloud/ (npm run test:bench-cloud).
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
+const FILES = ['js/market/config.js', 'js/deck.js', 'js/packs-data.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/prices.js',
+  'js/market/heat.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/fire-mirror.js', 'js/market/fire-jobs.js'];
+const ctx: any = vm.createContext({ console, Date, Math, JSON, Intl, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, location: { search: '' } });
+ctx.window = ctx; ctx.globalThis = ctx;
+FILES.forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
+const { MosjesMarketJobs: J, MosjesMarketTime: T, MosjesMarketHeat: H, MosjesFire: F, MosjesMarketPrices: P } = ctx;
+const HOUR = 3600e3;
+function rng(seed = 1) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
+const WED = Date.UTC(2026, 11, 2, 11, 0, 0);   // Wed 2 Dec 2026, 12:00 in Amsterdam
+
+describe('catch-up (the jobs without a server)', () => {
+  it('a brand-new world: this week\'s 3 Weekly Deals (with their week), a price point, the day open', () => {
+    const s = F.blankWorld(WED), out = J.catchUp(s, WED, { rng: rng(1) });
+    expect(out.deals).toHaveLength(3);
+    out.deals.forEach((d: any) => { expect(d.week).toBe(T.weekKey(WED)); expect(d.ends).toBe(T.nextMonday(WED)); });
+    expect(out.sampled).toBe(true);
+    expect(s.dayKey).toBe('2026-12-02');
+    expect(Object.keys(s.dayOpen)).toHaveLength(P.cards().length);
+  });
+  it('due: not right after a catch-up; yes after an hour, at midnight, on Monday, at a 6-hour price point', () => {
+    const s = F.blankWorld(WED);
+    J.catchUp(s, WED, { rng: rng(2) });
+    expect(J.due(s, WED + 10 * 60e3)).toBe(false);
+    expect(J.due(s, WED + HOUR)).toBe(true);
+    const midnight = T.dayStart(WED + 24 * HOUR);
+    s.lastTick = midnight - 1000; s.lastSample = midnight - 1000;
+    expect(J.due(s, midnight + 1000)).toBe(true);
+    expect(J.due(F.blankWorld(WED), WED)).toBe(true);   // no dayKey yet
+  });
+  it('running it twice at the same moment changes nothing (a second friend right after the first)', () => {
+    const s = F.blankWorld(WED);
+    J.catchUp(s, WED, { rng: rng(3) });
+    J.catchUp(s, WED + 5 * HOUR, { rng: rng(4) });
+    const before = JSON.stringify(s);
+    const out = J.catchUp(s, WED + 5 * HOUR, { rng: rng(5) });
+    expect(JSON.stringify(s)).toBe(before);
+    expect(out.deals).toBeNull();
+  });
+  it('a new week: new deals and a Trending plan; the next Monday makes 3 new ones', () => {
+    const s = F.blankWorld(WED);
+    J.catchUp(s, WED, { rng: rng(6) });
+    const first = s.deals.map((d: any) => d.id);
+    const out = J.catchUp(s, T.nextMonday(WED) + HOUR, { rng: rng(7) });
+    expect(out.deals).toHaveLength(3);
+    expect(out.deals.map((d: any) => d.id)).not.toEqual(first);
+    expect(s.dealsWeek).toBe(T.weekKey(T.nextMonday(WED) + HOUR));
+  });
+  it('Heat between two catch-ups = the same recovery the next catch-up will write', () => {
+    const s = F.blankWorld(WED);
+    J.catchUp(s, WED, { rng: rng(8) });
+    s.heat = H.applySale(s.heat, P.cards()[0].id, 'sell');
+    const mid = J.heatNow(s, WED + 30 * 60e3);
+    expect(mid[P.cards()[0].id]).toBeCloseTo(H.recover(s.heat, 0.5)[P.cards()[0].id], 10);
+  });
+});
+
+describe('what the online world stores', () => {
+  it('market/world holds no price line and no deals (they have their own documents)', () => {
+    const s = F.blankWorld(WED);
+    J.catchUp(s, WED, { rng: rng(9) });
+    const d = F.worldDoc(s);
+    expect(d.history).toBeUndefined();
+    expect(d.deals).toBeUndefined();
+    expect(Object.keys(d).sort()).toEqual(['bots', 'cert', 'dayKey', 'dayOpen', 'dealIds', 'dealsWeek', 'heat', 'lastSample', 'lastTick', 'offset', 'trendPlan', 'trending', 'v']);
+  });
+  it('the price line packs flat and back (Firestore has no arrays inside arrays)', () => {
+    const h = { a: [[1, 1.02], [2, 0.98]], b: [] };
+    const packed = F.packHistory(h);
+    expect(packed).toEqual({ a: [1, 1.02, 2, 0.98], b: [] });
+    expect(F.unpackHistory(packed)).toEqual(h);
+    expect(F.unpackHistory(null)).toEqual({});
+  });
+});

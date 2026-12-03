@@ -101,7 +101,18 @@
       signIn: () => st.api.signIn(),
       signOut: () => Save.logout(),
       /* Tests on the emulator only. */
-      testSignIn: (email) => st.api.testSignIn(email)
+      testSignIn: (email) => st.api.testSignIn(email),
+      /* The shared Slab Market (js/market/fire-*.js) changes the player document inside a Firestore transaction. */
+      api: () => st.api,
+      uid: () => (st.user ? st.user.uid : null),
+      toDoc,
+      /* Wait (max 8 s) until our own background saves reached the server, so a transaction starts from the latest save. */
+      flush() {
+        const until = Date.now() + 8000;
+        return new Promise((res) => { const chk = () => (st.pending && Date.now() < until ? setTimeout(chk, 50) : res()); chk(); });
+      },
+      /* After a market transaction: take the player document it wrote as the one in memory (no extra write). */
+      adopt(data) { if (st.user && data) st.player = Object.assign(clone(data), { id: st.user.uid }); }
     }
   });
 })(window, window.MosjesSave);

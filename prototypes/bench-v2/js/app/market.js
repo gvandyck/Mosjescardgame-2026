@@ -28,6 +28,19 @@
     if (!t || now >= t.ends || now < t.starts) return '';
     return '<section class="glass mk-banner trend" role="status"><b>🔥 ' + esc(t.friend) + ' is trending</b><span>Every ' + esc(t.friend) + ' card ×1.5 for ' + U().left(t.ends - now) + '</span></section>';
   }
+  /* Online the market is shared: redraw a screen quietly when a friend buys, sells or lists (Gandalf, 3 Dec: "updates by itself").
+     Not while a confirm dialog is open or you are using a filter or typing. */
+  let unwatch = null;
+  function live(route, redraw) {
+    if (unwatch) { unwatch(); unwatch = null; }
+    if (!M().watch) return;
+    unwatch = M().watch(() => {
+      if (Shell.current() !== route) { if (unwatch) { unwatch(); unwatch = null; } return; }
+      const a = document.activeElement;
+      if (document.querySelector('.mk-confirm') || (a && /^(SELECT|INPUT|TEXTAREA)$/.test(a.tagName))) return;
+      redraw();
+    });
+  }
   const msg = () => (ui.msg ? '<p class="mk-msg" role="status">' + esc(ui.msg) + '</p>' : '');
   const say = (t) => { ui.msg = t; };
 
@@ -80,10 +93,11 @@
       '<span class="mk-tile-p">' + U().coins(c.price) + U().change(c.change) + '</span>' + U().spark(c.line, 120, 30) +
       '<span class="mk-tile-s">' + (c.trending ? '<i class="mk-hot">🔥 ×1.5</i>' : '') + (c.stock + c.listings ? '<i>' + (c.stock + c.listings) + ' for sale</i>' : '<i class="none">none for sale</i>') + '</span></button>';
   }
-  async function renderBoard(el) {
-    el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home', 'Back to the dashboard') + '<p class="mk-loading">Loading the Market…</p></div>';
+  async function renderBoard(el, quiet) {
+    if (!quiet) el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home', 'Back to the dashboard') + '<p class="mk-loading">Loading the Market…</p></div>';
     const [board, wd, tr] = await Promise.all([M().getBoard({ grade: +ui.grade, finish: ui.finish }), M().getWeeklyDeals(), M().getTradeOffers()]);
     if (Shell.current() !== 'market') return;
+    live('market', () => renderBoard(el, true));
     const p = Save.me(), now = board.now, list = shown(board.cards), offersNew = tr.offers.filter((o) => o.isNew).length;
     el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home', 'Back to the dashboard') + tabs('market', offersNew) + msg() +
       trendBanner(board.trending, now) + dealsBlock(wd.deals, wd.ends, now, p) + myListings(board.mine, now) +
@@ -133,13 +147,14 @@
   }
 
   /* ---------- #market-card ---------- */
-  async function renderCard(el) {
+  async function renderCard(el, quiet) {
     const id = ui.card;
     if (!id || !E().def(id)) return Shell.showNow('market');
     const d = E().def(id);
-    el.innerHTML = '<div class="shell-page market-page">' + bar(U().cardName(id), 'market', 'Back to the Market board') + '<p class="mk-loading">Loading…</p></div>';
+    if (!quiet) el.innerHTML = '<div class="shell-page market-page">' + bar(U().cardName(id), 'market', 'Back to the Market board') + '<p class="mk-loading">Loading…</p></div>';
     const c = await M().getCard(id);
     if (Shell.current() !== 'market-card') return;
+    live('market-card', () => renderCard(el, true));
     const p = Save.me(), now = M().now();
     const bands = '<ul class="mk-bands">' + c.bands.map((b) => '<li><span>' + esc(b.label === 'under 7' ? 'Grade 6' : 'Grade ' + b.grade) + '</span>' + U().spark(b.line, 110, 26) + U().coins(b.price) + '</li>').join('') + '</ul>';
     const row = (o) => {
@@ -171,5 +186,5 @@
 
   Shell.route('market', { render: renderBoard, needsPlayer: true });
   Shell.route('market-card', { render: renderCard, needsPlayer: true });
-  global.MosjesMarketScreens = { ui, bar, tabs, trendBanner, msg, say, buyBox, confirmBuy, open: (cardId) => { ui.card = cardId; Shell.go('market-card'); } };
+  global.MosjesMarketScreens = { ui, live, bar, tabs, trendBanner, msg, say, buyBox, confirmBuy, open: (cardId) => { ui.card = cardId; Shell.go('market-card'); } };
 })(window, window.Shell, window.MosjesSave);

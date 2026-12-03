@@ -1,0 +1,74 @@
+/* Bench v2 shared Slab Market (Firestore, "friends' honour", Gandalf 3 Dec 2026), part 1: the live mirror.
+   One onSnapshot per shared collection keeps a copy in memory, so every friend sees the same prices, listings, deals
+   and sales the moment they change ("updates by itself", Gandalf 3 Dec). Screens listen with MosjesFire.onChange(fn).
+   Firestore layout: docs/slab-market/SERVER.md. The SDK comes from the cloud save (js/app/cloud/cloud.js: api.fs, api.db). */
+(function (global, Save) {
+  'use strict';
+  const C = () => global.MosjesMarketConfig;
+  const F = { uid: null, world: null, history: {}, stock: [], open: [], myListings: [], deals: [], me: {}, sales: [],
+    subs: [], ready: null, fns: new Set(), made: new Set(), healed: false };
+  const api = () => Save.cloud.api();
+  F.api = api;
+  F.fs = () => api().fs;
+  F.ref = (path) => api().fs.doc(api().db, path);
+  F.col = (name) => api().fs.collection(api().db, name);
+  /* The market clock: real time + the shared playtest offset (the admin's dev panel moves it for everyone). */
+  F.now = () => Date.now() + ((F.world && F.world.offset) || 0);
+
+  /* Config numbers from config/market (admin-only), on top of js/market/config.js: tune without a deploy. */
+  const base = JSON.parse(JSON.stringify(global.MosjesMarketConfig));
+  function applyConfig(over) {
+    const cfg = global.MosjesMarketConfig;
+    Object.keys(base).forEach((k) => { cfg[k] = JSON.parse(JSON.stringify(base[k])); });
+    Object.keys(over || {}).forEach((k) => {
+      const v = over[k];
+      cfg[k] = v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object' ? Object.assign({}, base[k], v) : v;
+    });
+  }
+
+  let timer = null;
+  function changed() {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (F.afterChange) F.afterChange();
+      F.fns.forEach((fn) => { try { fn(); } catch (e) { console.error('[market]', e); } });
+    }, 200);
+  }
+  F.onChange = (fn) => { F.fns.add(fn); return () => F.fns.delete(fn); };
+
+  function stop() {
+    F.subs.forEach((u) => u());
+    Object.assign(F, { subs: [], ready: null, uid: null, world: null, history: {}, stock: [], open: [], myListings: [], deals: [], me: {}, sales: [], healed: false });
+    F.made.clear();
+  }
+  F.shutdown = stop;
+
+  /* Start (or restart for another account) the live copies. Resolves when every first snapshot is in. */
+  F.start = function () {
+    const uid = Save.cloud && Save.cloud.uid();
+    if (!uid || !api()) return Promise.reject(new Error('Sign in first.'));
+    if (F.ready && F.uid === uid) return F.ready;
+    stop();
+    F.uid = uid;
+    const fs = F.fs(), waits = [];
+    const list = (snap) => snap.docs.map((d) => Object.assign({}, d.data(), { id: d.id }));
+    const sub = (q, apply) => waits.push(new Promise((res, rej) => {
+      let first = true;
+      F.subs.push(fs.onSnapshot(q, (snap) => { apply(snap); if (first) { first = false; res(); } changed(); },
+        (e) => { console.error('[market] live copy stopped', e); if (first) { first = false; rej(e); } }));
+    }));
+    sub(F.ref('market/world'), (s) => { F.world = s.exists() ? s.data() : null; });
+    sub(F.ref('market/history'), (s) => { F.history = F.unpackHistory(s.exists() && s.data().history); });
+    sub(F.ref('config/market'), (s) => applyConfig(s.exists() ? s.data() : null));
+    sub(fs.query(F.col('listings'), fs.where('status', '==', 'open')), (s) => { F.open = list(s); });
+    sub(fs.query(F.col('listings'), fs.where('seller', '==', uid)), (s) => { F.myListings = list(s); });
+    sub(F.col('stock'), (s) => { F.stock = list(s); });
+    sub(fs.query(F.col('weeklyDeals'), fs.orderBy('at', 'desc'), fs.limit(12)), (s) => { F.deals = list(s); });
+    sub(F.ref('marketPlayers/' + uid), (s) => { F.me = s.exists() ? s.data() : {}; });
+    sub(fs.query(F.col('sales'), fs.orderBy('t', 'desc'), fs.limit(C().salesKept)), (s) => { F.sales = list(s); });
+    F.ready = Promise.all(waits).catch((e) => { F.ready = null; throw e; });
+    return F.ready;
+  };
+
+  global.MosjesFire = F;
+})(window, window.MosjesSave);

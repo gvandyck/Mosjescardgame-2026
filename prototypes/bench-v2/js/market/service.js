@@ -3,9 +3,11 @@
      quickSell(slabId) buy(stockId) listForPlayers(slabId, price, days) cancelListing(id) buyListing(id)
      getWeeklyDeals() buyDeal(id) getTradeOffers() acceptTrade(id) declineTrade(id)
      startTrending(friend) getHistory(cardId) markSeen(ids) battleWon(cardIds)   (+ dev: jump, nextMonday, bots, reset)
-   Phase A (now): LocalMarketService, in the browser with its own clock (js/market/local-service.js).
-   Online later: a server version with the same methods (docs/slab-market/SERVER.md); swap it in here. */
+   Online (signed in, the cloud save): FirestoreMarketService, ONE market shared by every friend, live (js/market/fire-*.js,
+   docs/slab-market/SERVER.md). ?local (the device save, the Playwright specs, playtesting alone): LocalMarketService, in this
+   browser with its own clock (js/market/local-service.js). */
 (function (global) {
   'use strict';
-  global.MarketService = global.LocalMarketService;
+  const cloud = global.MosjesSave && global.MosjesSave.mode === 'cloud' && global.FirestoreMarketService;
+  global.MarketService = cloud ? global.FirestoreMarketService : global.LocalMarketService;
 })(window);
