@@ -69,9 +69,6 @@ a.dtile:focus-visible, .dpanel a:focus-visible { outline: 3px solid var(--ui-acc
 .dpacks .btn { text-decoration: none; }
 .dpacks.none { border-color: var(--ui-line); color: var(--ui-muted); }
 .soon-chip { color: var(--ui-muted); font-size: 12px; }
-.dgoal-ghost { display: flex; flex-direction: column; gap: 14px; padding: 4px 0; }
-.dgoal-ghost i { display: block; height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); }
-.dgoal-ghost i:nth-child(2) { width: 80%; } .dgoal-ghost i:nth-child(3) { width: 60%; }
 .dslab { display: flex; align-items: center; gap: 12px; min-height: 56px; padding-top: 12px; border-top: 1px solid var(--ui-line);
   font-size: 13px; line-height: 1.4; color: var(--ui-muted); text-decoration: none; }
 .dslab img { width: 34px; height: 48px; border-radius: 4px; object-fit: cover; box-shadow: 0 0 0 2px #C9CEDB; flex: none; }

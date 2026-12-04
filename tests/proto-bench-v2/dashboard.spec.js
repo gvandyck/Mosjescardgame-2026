@@ -57,8 +57,8 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     await expect(k(page, 'slabs')).toHaveText('No slabs yet');
     await expect(k(page, 'packs')).toHaveText('No packs to open yet');
     await expect(k(page, 'record')).toHaveText('No games played yet');
-    await expect(page.locator('#screen .dgoals')).toContainText('Coming soon');
-    await expect(page.locator('#screen .dgoals')).not.toContainText(/\+\d/);   // no invented rewards
+    // Daily goals made way for the Daily spin (Gandalf, 4 Dec): a new player can spin today (tests: daily-wheel.spec.js).
+    await expect(page.locator('#screen .dgoals [data-wheel=ready] [data-wheel-spin]')).toBeVisible();
     // The nav sits along the bottom of the screen, always visible.
     const nav = await page.locator('#screen .dnav').boundingBox();
     expect(nav.y + nav.height).toBeCloseTo(915, 0);

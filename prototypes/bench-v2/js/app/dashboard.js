@@ -1,7 +1,7 @@
 /* Bench v2 app shell: #dashboard, screen 2. Design: the Lobby board, theme E · Midnight Glass (canvas UW11RnyEi3uB8tsBtGzC4A).
-   Desktop (≥1100px): top nav + Battle hero + three tiles on the left, Shop / packs and Daily goals on the right.
+   Desktop (≥1100px): top nav + Battle hero + three tiles on the left, Shop / packs and the Daily spin on the right.
    Phone: a top bar, the same blocks stacked, the nav as a row of buttons along the bottom (Gandalf, 29 Nov).
-   Every number comes from MosjesSave.me(); nothing here is invented (Daily goals = "coming soon", Gandalf 29 Nov). */
+   Every number comes from MosjesSave.me(); nothing here is invented. The Daily spin (js/app/wheel.js) took the place of "Daily goals: coming soon" (Gandalf, 4 Dec). */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
@@ -39,13 +39,14 @@
       stats: me.stats };
   }
 
+  const coinChip = (n) => '<span class="coins" data-k="coins" aria-label="' + num(n) + ' coins">' + COIN + num(n) + '</span>';
   /* The main menu: one list for every screen (js/app/app-nav.js). */
   const nav = () => global.MosjesNav.html('dashboard');
 
   function topbar(p, s) {
     return '<header class="glass topbar dash-top">' +
       '<span class="dash-logo">MOSJES</span>' + nav() +
-      '<span class="coins" data-k="coins" aria-label="' + num(s.coins) + ' coins">' + COIN + num(s.coins) + '</span>' +
+      coinChip(s.coins) +
       '<div class="who"><span class="avatar you">' + esc(Shell.initials(p.name)) + '</span>' +
       '<span class="who-name"><b>' + esc(p.name) + '</b><small>Bench v2 · playtest</small></span></div>' +
       '<button class="btn ghost" data-do="switch">' + (Save.mode === 'cloud' ? 'Sign out' : 'Switch player') + '</button></header>';
@@ -90,16 +91,24 @@
       '<a class="btn dshop-go" href="#store">' + COIN + 'Go to the shop</a>' + packs + '</section>';
   }
 
-  function goals(s) {
+  /* Your latest slab, under the Daily spin. */
+  function latestSlab(s) {
     const c = s.latest && cardById(s.latest.cardId);
     const slab = s.latest
       ? (c && c.art ? '<img src="' + ART(c.art) + '" alt="">' : '') +
         '<span>Latest slab: <b data-k="latest">' + esc(c ? c.name : s.latest.cardId) + ' · ' + esc(typeof s.latest.grade === 'number' ? 'Grade ' + s.latest.grade : s.latest.grade) + '</b></span>'
       : '<span data-k="latest">No slabs yet. Grade a card to see it here.</span>';
-    return '<section class="glass dpanel dgoals"><div class="dpanel-hd"><h3>Daily goals</h3><span class="chip soon-chip">Coming soon</span></div>' +
-      '<p class="dmuted">Small jobs for each day that give coins. Which jobs and how many coins is still to be decided.</p>' +
-      '<div class="dgoal-ghost" aria-hidden="true"><i></i><i></i><i></i></div>' +
-      '<a class="dslab" href="#slabs">' + slab + '</a></section>';
+    return '<a class="dslab" href="#slabs">' + slab + '</a>';
+  }
+  /* The Daily spin (Gandalf, 4 Dec 2026): after a win, the coins and the Shop's packs line show the new numbers. */
+  function mountWheel(el, s) {
+    const box = el.querySelector('[data-wheel-box]');
+    if (!box || !global.MosjesWheel) return;
+    global.MosjesWheel.mount(box, { foot: latestSlab(s), onWon() {
+      const now = summary(Save.me()), c = el.querySelector('.dash-top [data-k=coins]'), sh = el.querySelector('.dshop');
+      if (c) c.outerHTML = coinChip(now.coins);
+      if (sh) sh.outerHTML = shop(now);
+    } });
   }
 
   /* Slab Market (2 Dec): a lobby panel, plus banners for Trending and a Confetti 10 Weekly Deal. Filled when the market answers. */
@@ -128,8 +137,9 @@
     const p = Save.current(), me = Save.me(), s = summary(me);
     el.innerHTML = '<div class="shell-page dash dash2">' + topbar(p, s) + '<div class="mk-banners" data-market-banners></div>' +
       '<div class="dash-main"><div class="dash-left">' + hero(p, s) + tiles(s) + '</div>' +
-      '<div class="dash-right">' + (global.MarketService ? market() : '') + shop(s) + goals(s) + '</div></div></div>';
+      '<div class="dash-right">' + (global.MarketService ? market() : '') + shop(s) + '<div class="dgoals" data-wheel-box></div></div></div></div>';
     fillMarket(el);
+    mountWheel(el, s);
     if (global.MosjesAutoPool) global.MosjesAutoPool.publish();   // your deck online for friends' Auto battles (cloud only)
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do]');
