@@ -111,3 +111,31 @@ test('A deck that can’t be played: say why, offer Fix my deck, no fights', asy
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('deck');
   expect(errors).toEqual([]);
 });
+
+test('Your Holo copies show their foil in the big pop-up; the opponent’s cards don’t (Gandalf, 4 Dec)', async ({ page }) => {
+  const errors = await setup(page);
+  await page.evaluate(() => window.MosjesSave.changeMe((p) => { Object.values(p.copies).forEach((l) => l.forEach((c) => { c.finish = 'holo'; })); }));
+  expect(await page.evaluate(() => Object.values(window.MosjesDeck.finishes(window.MosjesSave.me())).flat().every((f) => f === 'holo'))).toBe(true);
+  await page.goto(URL + '#autobattle');
+  await page.locator('#screen .ab-opp').last().click();   // a starter deck: plain copies
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('game');
+  expect(await page.evaluate(() => window.UI.st.g.players[0].deck.concat(window.UI.st.g.players[0].hand).every((c) => c.finish === 'holo'))).toBe(true);
+  expect(await page.evaluate(() => window.UI.st.g.players[1].deck.concat(window.UI.st.g.players[1].hand).some((c) => c.finish))).toBe(false);
+  /* Tap through the pop-ups (they wait for a tap) and look at one of yours and one of theirs. */
+  const seen = { you: null, them: null };
+  for (let i = 0; i < 80 && !(seen.you && seen.them); i++) {
+    const pop = page.locator('#popup .popup');
+    await expect(pop).toBeVisible({ timeout: 30000 });
+    const side = (await pop.getAttribute('class')).includes(' you') ? 'you' : 'them';
+    const mc = pop.locator('.pcard .mc');
+    if (!seen[side] && await mc.count()) {
+      seen[side] = await mc.first().getAttribute('class');
+      if (side === 'you' && SHOTS) await page.screenshot({ path: SHOTS + '/autobattle-holo-popup.png' });
+    }
+    await pop.click();
+  }
+  expect(seen.you).toMatch(/fin-holo/);
+  expect(seen.you.split(' ')).toContain('anim');
+  expect(seen.them).not.toMatch(/fin-/);
+  expect(errors).toEqual([]);
+});

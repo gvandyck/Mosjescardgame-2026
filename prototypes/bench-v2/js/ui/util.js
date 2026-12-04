@@ -16,9 +16,10 @@
   UI.PVP_SOON = 'Coming soon: play a friend on their own phone.';
 
   /* A full card (renderCard) at a given width. */
-  UI.card = (instOrId, width) => {
-    const d = E.def(instOrId);
-    return R.renderCard(d, { art: UI.art(d), width });
+  /* A card instance with a foil finish (your own Holo / Confetti copy) shows it; anim: the foil moves (the big pop-up). */
+  UI.card = (instOrId, width, anim) => {
+    const d = E.def(instOrId), finish = instOrId && typeof instOrId === 'object' ? instOrId.finish : null;
+    return R.renderCard(d, { art: UI.art(d), width, finish: finish || undefined, anim: !!(finish && anim) });
   };
 
   /* Holo (js/holo.js): a card that tilts toward the pointer and catches the light (no pop-out in the game).

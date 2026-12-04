@@ -13,7 +13,7 @@
       D.sync();
       const me = Save.me();
       UI.st.auto = { opp, names: [me.name, opp.kind === 'friend' ? opp.name : 'Bot · ' + opp.deckName],
-        decks: [{ id: 'my-deck', cards: D.counts(me) }, { id: 'opp:' + opp.key, cards: opp.cards }] };
+        decks: [{ id: 'my-deck', cards: D.counts(me), finishes: D.finishes(me) }, { id: 'opp:' + opp.key, cards: opp.cards }] };
       UI.st.mode = 'watch';
       UI.startGame('');
     },

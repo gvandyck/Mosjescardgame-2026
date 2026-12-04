@@ -31,3 +31,44 @@ test('No screen on a Pixel is wider than the phone (no zoomed-out page)', async 
   }
   expect(bad).toEqual([]);
 });
+
+test('The bottom menu is on every screen, with the right tab lit, and covers nothing (Gandalf, 4 Dec)', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => { const S = window.MosjesSave; S.reset(); S.create('Gandalf'); window.MosjesCollection.giveStarter('gamekamer'); });
+  await page.goto(URL + '#dashboard');
+  await page.reload();
+  const TAB = { dashboard: 'Play', autobattle: 'Play', deck: 'Decks', collection: 'Collection', store: 'Shop', slabs: 'Vault', market: 'Market', 'market-trades': 'Market', 'market-history': 'Market' };
+  for (const [route, tab] of Object.entries(TAB)) {
+    await page.evaluate((x) => window.Shell.showNow(x), route);
+    await page.waitForTimeout(500);
+    const nav = page.locator('nav.dnav:visible');
+    await expect(nav, route).toHaveCount(1);
+    await expect(nav.locator('.dnav-i.here'), route).toHaveText(tab);
+    const r = await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      const navTop = document.querySelector('nav.dnav:not([hidden])').getBoundingClientRect().top;
+      const page = document.querySelector('#screen > .shell-page');
+      const kids = [...page.querySelectorAll('*')].filter((e) => e.offsetParent && getComputedStyle(e).position !== 'fixed' && !e.closest('.dnav, .coll-side'));
+      const bottom = Math.max(...kids.map((e) => e.getBoundingClientRect().bottom));
+      const drawer = document.querySelector('.deck-mode .coll-side');
+      return { navTop, bottom, drawerBottom: drawer ? drawer.getBoundingClientRect().bottom : null };
+    });
+    expect(r.bottom, route + ': the end of the page is behind the menu').toBeLessThanOrEqual(r.navTop + 1);
+    if (r.drawerBottom !== null) expect(r.drawerBottom, 'the deck drawer sits above the menu').toBeLessThanOrEqual(r.navTop + 1);
+  }
+  await page.evaluate(() => window.Shell.showNow('game'));
+  await expect(page.locator('nav.dnav:visible')).toHaveCount(0);   // never on the board
+});
+
+test.describe('desktop', () => {
+  test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
+  test('Desktop keeps the Lobby menu in its top bar; other screens show no bottom bar', async ({ page }) => {
+    await page.goto(URL);
+    await page.evaluate(() => { const S = window.MosjesSave; S.reset(); S.create('Gandalf'); window.MosjesCollection.giveStarter('gamekamer'); });
+    await page.goto(URL + '#dashboard');
+    await page.reload();
+    await expect(page.locator('.dash-top nav.dnav')).toBeVisible();
+    await page.evaluate(() => window.Shell.showNow('collection'));
+    await expect(page.locator('#app-nav nav.dnav')).toBeHidden();
+  });
+});

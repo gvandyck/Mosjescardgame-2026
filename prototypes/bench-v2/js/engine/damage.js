@@ -70,7 +70,7 @@
         const wasActive = pl.active === m;
         if (wasActive) pl.active = null; else pl.bench.splice(pl.bench.indexOf(m), 1);
         pl.discard.push(...m.energy, ...m.tools);
-        s.players[E.other(p)].ko.push({ uid: m.uid, id: m.id });
+        s.players[E.other(p)].ko.push({ uid: m.uid, id: m.id, finish: m.finish });
         knocked.push({ p, m, wasActive });
         E.log(s, E.nm(m) + ' is Knocked Out! (' + s.players[E.other(p)].name + ': ' + s.players[E.other(p)].ko.length + '/3)', { p, big: true });
       });

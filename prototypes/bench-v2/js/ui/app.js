@@ -38,7 +38,7 @@
     const bot = starters.find((id) => id !== mine) || mine;
     // You play the deck you built (deck-builder, 2 Dec) when it can be played; else your starter deck.
     const D = window.MosjesDeck;
-    if (mode !== 'watch' && me && D) { D.sync(); const p = window.MosjesSave.me(); if (D.check(p).ok) return [{ id: 'my-deck', cards: D.counts(p) }, bot]; }
+    if (mode !== 'watch' && me && D) { D.sync(); const p = window.MosjesSave.me(); if (D.check(p).ok) return [{ id: 'my-deck', cards: D.counts(p), finishes: D.finishes(p) }, bot]; }
     return [mine, bot];
   };
 

@@ -39,19 +39,8 @@
       stats: me.stats };
   }
 
-  const NAV = [
-    { label: 'Play', href: '#dashboard', here: true },
-    { label: 'Decks', href: '#deck' },
-    { label: 'Collection', href: '#collection' },
-    { label: 'Shop', href: '#store' },
-    { label: 'Vault', href: '#slabs' },
-    { label: 'Market', href: '#market' }
-  ];
-  function nav() {
-    return '<nav class="dnav" aria-label="Main">' + NAV.map((n) => n.soon
-      ? '<span class="dnav-i soon" aria-disabled="true" title="Coming soon">' + n.label + '<small>soon</small></span>'
-      : '<a class="dnav-i' + (n.here ? ' here' : '') + '" href="' + n.href + '"' + (n.here ? ' aria-current="page"' : '') + '>' + n.label + '</a>').join('') + '</nav>';
-  }
+  /* The main menu: one list for every screen (js/app/app-nav.js). */
+  const nav = () => global.MosjesNav.html('dashboard');
 
   function topbar(p, s) {
     return '<header class="glass topbar dash-top">' +

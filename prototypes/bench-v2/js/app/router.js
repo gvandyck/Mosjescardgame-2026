@@ -63,10 +63,11 @@
     screen.hidden = !!r.game;
     app.hidden = !r.game;
     document.body.dataset.route = name;
-    if (r.game) { screen.innerHTML = ''; r.enter && r.enter(); return; }
+    if (r.game) { screen.innerHTML = ''; if (global.MosjesNav) global.MosjesNav.mount(name, r); r.enter && r.enter(); return; }
     screen.innerHTML = '';
     screen.onclick = null; screen.onsubmit = null;
     r.render(screen);
+    if (global.MosjesNav) global.MosjesNav.mount(name, r);   // the main menu on every screen (app-nav.js)
     global.scrollTo(0, 0);
   }
 

@@ -24,16 +24,16 @@
   function cardFor(prev, action, actor) {
     const pl = prev.players[actor];
     switch (action.type) {
-      case 'attach': case 'bench': case 'place': case 'play': { const c = E.handCard(pl, action.uid); return c && c.id; }
-      case 'ability': { const f = action.uid && E.findMos(prev, action.uid); return f ? f.mos.id : 'youri-speedrunner'; }
+      case 'attach': case 'bench': case 'place': case 'play': return E.handCard(pl, action.uid) || null;
+      case 'ability': { const f = action.uid && E.findMos(prev, action.uid); return f ? f.mos : 'youri-speedrunner'; }
       case 'reroll': return 'dj-8020';
-      case 'choose': { const f = prev.flow; return f && f.card ? f.card.id : f && f.kind === 'attack' ? prev.players[prev.current].active.id : null; }
-      case 'attack': case 'retreat': return pl.active && pl.active.id;
-      case 'promote': { const m = pl.bench.find((b) => b.uid === action.uid); return m && m.id; }
+      case 'choose': { const f = prev.flow; return f && f.card ? f.card : f && f.kind === 'attack' ? prev.players[prev.current].active : null; }
+      case 'attack': case 'retreat': return pl.active || null;
+      case 'promote': return pl.bench.find((b) => b.uid === action.uid) || null;
       case 'respond': {
-        if (action.use) { const r = E.reactInfo(prev); return r && (action.use === true ? r.card.id : action.use); }
+        if (action.use) { const r = E.reactInfo(prev); return r && (action.use === true ? r.card : action.use); }
         const att = prev.players[prev.current].active;
-        return att && att.id;
+        return att || null;
       }
       default: return null;
     }
@@ -50,7 +50,7 @@
     next.players.forEach((pl, p) => pl.ko.slice(prev.players[p].ko.length).forEach((k) => newKo.push({ k, by: p })));
     lines.filter((t) => KO.test(t)).forEach((t) => {
       const hit = newKo.find((x) => t.indexOf(E.nm(x.k) + ' is Knocked Out') === 0) || newKo[0];
-      if (hit) UI.popQueue.push({ id: hit.k.id, lines: [t], who: hit.by, ko: true });
+      if (hit) UI.popQueue.push({ id: hit.k, lines: [t], who: hit.by, ko: true });
     });
     const win = lines.find((t) => / wins! /.test(t));
     if (win) UI.popQueue.push({ id: null, lines: [win], who: next.winner, win: true });
@@ -68,7 +68,7 @@
     const mine = p.who === UI.st.viewer;
     const el = document.getElementById('popup');
     el.innerHTML = '<div class="popup ' + (mine ? 'you' : 'them') + (p.ko ? ' isko' : '') + '" data-do="skip" role="status" aria-live="assertive">' +
-      (p.id ? '<div class="pcard">' + UI.card(p.id) + (p.ko ? '<span class="kostamp">Knocked Out</span>' : '') + '</div>' : '') +
+      (p.id ? '<div class="pcard">' + UI.card(p.id, undefined, true) + (p.ko ? '<span class="kostamp">Knocked Out</span>' : '') + '</div>' : '') +
       '<div class="pcap"><b>' + esc(p.lines[0]) + '</b>' + p.lines.slice(1).map((t) => '<span>' + esc(t) + '</span>').join('') +
       '<small>' + (auto ? 'Tap to skip' : 'Tap to continue') + '</small></div></div>';
     let done = false;
