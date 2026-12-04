@@ -56,6 +56,17 @@ test('The bottom menu is on every screen, with the right tab lit, and covers not
     expect(r.bottom, route + ': the end of the page is behind the menu').toBeLessThanOrEqual(r.navTop + 1);
     if (r.drawerBottom !== null) expect(r.drawerBottom, 'the deck drawer sits above the menu').toBeLessThanOrEqual(r.navTop + 1);
   }
+  // Nothing that sticks to the bottom of a screen hides under the menu (the Seal & grade panel, the deck drawer)
+  for (const route of ['slabs-grade', 'deck']) {
+    await page.evaluate((x) => window.Shell.showNow(x), route);
+    await page.waitForTimeout(400);
+    const under = await page.evaluate(() => {
+      const top = document.querySelector('nav.dnav:not([hidden])').getBoundingClientRect().top;
+      return [...document.querySelectorAll('#screen *')].filter((e) => ['sticky', 'fixed'].includes(getComputedStyle(e).position) && !e.closest('.dnav'))
+        .filter((e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.bottom > top + 1 && r.top < innerHeight; }).map((e) => e.className);
+    });
+    expect(under, route).toEqual([]);
+  }
   await page.evaluate(() => window.Shell.showNow('game'));
   await expect(page.locator('nav.dnav:visible')).toHaveCount(0);   // never on the board
 });

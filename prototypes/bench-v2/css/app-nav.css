@@ -4,5 +4,6 @@
   body.has-nav #screen > .shell-page { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   body.has-nav .deck-mode .coll-side { bottom: calc(68px + env(safe-area-inset-bottom)); }   /* the deck drawer sits on the menu */
   body.has-nav #cloud-chip { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  body.has-nav .slabs-page .seal-panel { bottom: calc(78px + env(safe-area-inset-bottom)); }   /* Seal & grade sticks above the menu */
 }
 @media (min-width: 1100px) { .app-nav { display: none; } }
