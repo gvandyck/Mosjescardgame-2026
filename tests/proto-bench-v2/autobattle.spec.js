@@ -56,6 +56,7 @@ test('From the lobby: the opponent list, a fight against a friend, Skip, coins a
   await expect(end.locator('.reward')).toContainText('+' + r.coins + ' coins');
   await expect(end.locator('.reward')).toContainText('9 paid fights left today');
   await expect(end.locator('h2')).toContainText(r.result === 'win' ? 'Your deck wins!' : r.result === 'loss' ? 'Your deck lost' : 'A draw');
+  expect(await page.evaluate(() => window.UI.summaryText())).toContain('Mode: Auto battle ·');   // not "Bot vs Bot" (Gandalf, 3 Dec)
   const after = await me(page);
   expect(after.coins).toBe(before + r.coins);
   expect(after.daily.auto.paid).toBe(1);

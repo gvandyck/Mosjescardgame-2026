@@ -12,7 +12,7 @@
   UI.seg = (name, options, current) => '<div class="seg" role="group">' + options.map(([val, label]) =>
     '<button data-do="' + name + '" data-v="' + val + '" class="' + (String(val) === String(current) ? 'on' : '') + '" aria-pressed="' + (String(val) === String(current)) + '">' + UI.esc(label) + '</button>').join('') + '</div>';
 
-  UI.modeName = (mode) => ({ bot: 'Player vs Bot', watch: 'Bot vs Bot', hot: 'Hot-seat', pvp: 'PVP' }[mode] || mode);
+  UI.modeName = (mode) => (UI.st && UI.st.auto && mode === 'watch' ? 'Auto battle' : { bot: 'Player vs Bot', watch: 'Bot vs Bot', hot: 'Hot-seat', pvp: 'PVP' }[mode] || mode);   // Auto battle runs in 'watch' mode (3 Dec)
   UI.PVP_SOON = 'Coming soon: play a friend on their own phone.';
 
   /* A full card (renderCard) at a given width. */
