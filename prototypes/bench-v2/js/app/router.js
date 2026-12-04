@@ -28,7 +28,7 @@
         render(el) {
           el.innerHTML = '<div class="shell-page dash"><section class="glass dash-hero"><p class="eyebrow">Screen ' + screenNo + '</p>' +
             '<h2>' + Shell.esc(title) + '</h2><p>This screen is being built.</p>' +
-            '<button class="btn primary big" data-do="home">Back to the dashboard</button></section></div>';
+            '<button class="btn primary big" data-do="home">Back to Play</button></section></div>';
           el.onclick = (ev) => { if (ev.target.closest('[data-do=home]')) Shell.go('dashboard'); };
         }
       });

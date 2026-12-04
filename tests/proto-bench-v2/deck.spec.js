@@ -159,6 +159,8 @@ test('Phone 412: the deck drawer, no side-scroll', async ({ page }) => {
   const errors = await start(page);
   await page.evaluate(() => window.Shell.go('dashboard'));
   await page.click('[data-tile=decks]');
+  await expect(page.locator('.deck-panel:not([open])')).toBeVisible();   // starts folded on the phone (Gandalf, 4 Dec)
+  await page.click('.deck-panel summary');
   await expect(page.locator('.deck-panel[open]')).toBeVisible();
   await noSideScroll(page);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/deck-phone-open.png' });

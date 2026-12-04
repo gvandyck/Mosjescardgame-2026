@@ -1,6 +1,4 @@
 /* Bench v2: Edit deck inside the Collection (deck-builder, 2 Dec 2026). Phone: the deck is a drawer at the bottom; desktop: the left column. */
-.coll-top { grid-template-columns: auto 1fr auto auto; }
-.coll-top h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* +/− under a grid card */
 .deck-ctl { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 6px; }
@@ -15,7 +13,9 @@
 .deck-panel { padding: 14px 16px; border-radius: 14px; }
 .deck-panel summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; cursor: pointer; list-style: none; }
 .deck-panel summary::-webkit-details-marker { display: none; }
+.dp-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; min-width: 0; }
 .dp-title { font: 800 20px/1.1 var(--font-head); }
+.dp-tog { display: none; }
 .dp-sum { font: 600 14px/1.3 var(--font-body); }
 .deck-ok, .deck-bad { display: inline-block; margin-left: 4px; padding: 2px 8px; border-radius: 999px; font: 700 12px/1.3 var(--font-body); }
 .deck-ok { background: rgba(80, 200, 120, .22); color: #8be0a8; }
@@ -42,18 +42,35 @@
 .cond-deck p, p.cond-deck { margin: 0; font: 600 14px/1.3 var(--font-body); }
 p.cond-deck.in { color: var(--ui-accent); }
 
-/* Phone: a drawer fixed at the bottom; the grid gets room underneath it */
+/* Phone: a drawer fixed at the bottom, on top of the main menu (css/app-nav.css). It starts folded: a bar with
+   "Your deck · 30 cards · Ready to play   Show ▴"; open, the bar says "Hide ▾" and stays on top while the list scrolls. */
 @media (max-width: 1099px) {
   .deck-mode .coll-side { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 0 8px 8px; }
-  .deck-mode .deck-panel { max-height: 58vh; overflow: auto; background: rgba(20, 16, 28, .97); box-shadow: 0 -8px 30px rgba(0,0,0,.6); }
-  .deck-mode .deck-panel:not([open]) { max-height: none; }
-  .deck-mode .deck-panel summary::after { content: '▾'; margin-left: auto; }
-  .deck-mode .deck-panel:not([open]) summary::after { content: '▴'; }
-  .deck-mode .coll-main { padding-bottom: 62vh; }
-  .coll-top { gap: 6px; }
-  .coll-top .btn { padding: 0 12px; }
+  .deck-mode .deck-panel { padding: 0; max-height: 62vh; overflow: auto; overscroll-behavior: contain; background: rgba(20, 16, 28, .97);
+    border: 1px solid rgba(255,255,255,.22); box-shadow: 0 -8px 30px rgba(0,0,0,.6); }
+  .deck-mode .deck-panel summary { position: sticky; top: 0; z-index: 1; flex-wrap: nowrap; align-items: center; gap: 10px; min-height: 60px;
+    padding: 8px 10px 8px 16px; background: rgba(20, 16, 28, .98); }
+  .deck-mode .deck-panel[open] summary { border-bottom: 1px solid var(--ui-line); }
+  .deck-mode .dp-head { flex: 1; flex-direction: column; align-items: flex-start; gap: 3px; }
+  .deck-mode .dp-title { font-size: 17px; }
+  .deck-mode .dp-sum { font-size: 13px; }
+  .deck-mode .dp-tog { display: inline-flex; flex: none; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
+    background: var(--ui-panel-strong); border: 1px solid var(--ui-line); font: 800 14px/1 var(--font-head); white-space: nowrap; }
+  .deck-mode .deck-panel[open] .dp-show, .deck-mode .deck-panel:not([open]) .dp-hide { display: none; }
+  .deck-mode .dp-body { padding: 0 12px 14px 16px; }
+  .deck-mode .coll-main { padding-bottom: 84px; }   /* the folded bar covers the last bit of the grid */
+  /* Taps: 44px rows and −/+ (Gandalf, 4 Dec; they were 29px and 32px) */
+  .deck-row { grid-template-columns: minmax(0, 1fr) 44px 44px; gap: 8px; }
+  .dr-card { min-height: 44px; align-items: center; }
+  .dr-btn { width: 44px; height: 44px; font-size: 20px; }
+  .deck-ctl button { width: 44px; height: 44px; }
+  .deck-ctl { gap: 2px; }
+  .deck-ctl b { font-size: 15px; }
+  .deck-ctl b small { font-size: 11px; }
+  .coll .head-act { margin-top: -4px; }
 }
 @media (min-width: 1100px) {
+  .shell-page.coll.deck-mode { grid-template-rows: auto auto 1fr; }
   .deck-mode .deck-panel summary { pointer-events: none; }
   .deck-mode .deck-list { max-height: calc(100vh - 330px); overflow: auto; padding-right: 4px; }
 }

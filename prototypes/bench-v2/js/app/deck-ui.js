@@ -48,11 +48,13 @@
       const tot = list.reduce((a, c) => a + n[c.id], 0);
       return '<h4>' + name + ' <small>' + tot + '</small></h4><ul>' + list.map((c) => row(p, c)).join('') + '</ul>';
     }).join('');
-    return '<details class="deck-panel glass"' + (open ? ' open' : '') + '><summary><span class="dp-title">Your deck</span><span class="dp-sum">' + summary(p) + '</span></summary>' +
+    /* Phone (Gandalf, 4 Dec): folded it is a bar above the menu with a clear Show; open it has a clear Hide. */
+    return '<details class="deck-panel glass"' + (open ? ' open' : '') + '><summary><span class="dp-head"><span class="dp-title">Your deck</span><span class="dp-sum">' + summary(p) + '</span></span>' +
+      '<span class="dp-tog" aria-hidden="true"><span class="dp-show">Show ▴</span><span class="dp-hide">Hide ▾</span></span></summary><div class="dp-body">' +
       (k.reasons.length ? '<ul class="deck-reasons">' + k.reasons.map((r) => '<li>' + esc(r) + '</li>').join('') + '</ul>' : '') +
       '<p class="deck-msg" role="status">' + esc(msg) + '</p>' +
       '<div class="deck-list">' + (groups || '<p class="hint">No cards in your deck. Tap + under a card to add it.</p>') + '</div>' +
-      '<p class="hint">Any size, at least 1 Mosje. Max 2 of each card (some cards say their own max). Basic Energy: as many as you own.</p></details>';
+      '<p class="hint">Any size, at least 1 Mosje. Max 2 of each card (some cards say their own max). Basic Energy: as many as you own.</p></div></details>';
   }
 
   /* Under a grid card in deck mode: − n / max + */

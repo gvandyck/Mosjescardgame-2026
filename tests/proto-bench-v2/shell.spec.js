@@ -130,8 +130,8 @@ test('Shared save: me() fills the shared fields, changeMe() keeps them per playe
   for (const name of ['collection', 'store', 'packs', 'slabs']) {
     await page.goto(URL + '#' + name);
     await expect.poll(() => route(page)).toBe(name);
-    await page.locator('#screen [data-do=home]').click();
-    await expect.poll(() => route(page)).toBe('dashboard');
+    await page.locator('#screen .app-back').click();
+    await expect.poll(() => route(page)).toBe(name === 'packs' ? 'store' : 'dashboard');   // Packs sits inside the Shop
   }
   expect(errors).toEqual([]);
 });

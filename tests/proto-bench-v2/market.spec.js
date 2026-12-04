@@ -73,6 +73,7 @@ test.describe('desktop 1920x1080', () => {
     expect(p.slabs.map((s) => s.id)).toEqual(['b']);
     expect(p.slabVault.featured).toBe(null);
     await go(page, 'market');
+    await page.locator('#screen .mk-fold summary').click();   // the filters sit folded behind "Filter & sort" (4 Dec)
     await page.locator('#screen [data-f=forSale]').check();
     await expect(page.locator('#screen .mk-tile')).toHaveCount(1);
     await page.locator('#screen .mk-tile').click();

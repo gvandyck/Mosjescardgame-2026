@@ -80,7 +80,7 @@ test('Phone: Rip it open, cards deal into a row lowest first, tap to flip each, 
   await expect(page.locator('#screen .rinfo .dupe')).toHaveCount(0);                         // no collection counts in the haul
   await expect.poll(() => step(page)).toBe('summary');
   await expect(status(page)).toHaveText('That’s all 5!');
-  await expect(page.locator('#screen .open-hd h2')).toHaveText('Pack haul');
+  await expect(page.locator('#screen .open-hd h1')).toHaveText('Pack haul');
   await expect(page.locator('#screen .haul-wrap .sub')).toContainText('5 cards · 4 new');
   await noSideScroll(page);
   if (SHOTS) { await page.waitForTimeout(800); await page.screenshot({ path: SHOTS + '/packs-phone-haul.png' }); }
@@ -164,7 +164,7 @@ test('Phone: a holo copy glows holo face down, says so when flipped, gets the fo
   const errors = await player(page, { 'obby-crew': 1, 'free-weekly': 1 });
   await expect(page.locator('#screen .pick .chip')).toHaveCount(2);
   await page.locator('#screen .pick [data-pick=free-weekly]').click();
-  await expect(page.locator('#screen .open-hd h2')).toHaveText('Free Weekly Pack');
+  await expect(page.locator('#screen .open-hd h1')).toHaveText('Free Weekly Pack');
   await expect(page.locator('#screen .rip-body .ep-pill')).toHaveText('3 CARDS · FREE');
   await page.locator('#screen .pick [data-pick=obby-crew]').click();
   // Last card: Rare, and always holo for this test (any card can come out holo; normally 1 in 5 boosters).
@@ -185,7 +185,7 @@ test('Phone: a holo copy glows holo face down, says so when flipped, gets the fo
   await expect(page.locator('#screen .slabcta')).toContainText('Holo');
   await expect(page.locator('#screen .haul-act [data-do=again]')).toContainText('Open your next pack');
   await page.locator('#screen [data-do=again]').click();
-  await expect(page.locator('#screen .open-hd h2')).toHaveText('Free Weekly Pack');
+  await expect(page.locator('#screen .open-hd h1')).toHaveText('Free Weekly Pack');
   await ripButton(page);
   await expect(page.locator('#screen .rcard')).toHaveCount(3);
   for (let i = 0; i < 3; i++) await page.locator('#screen .rcard').nth(i).click();

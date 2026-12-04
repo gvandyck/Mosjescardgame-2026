@@ -27,7 +27,7 @@
         '<label class="fld">Seed<input id="seed" inputmode="text" autocomplete="off" placeholder="Empty = random" value="' + esc(st.seedText || '') + '"></label>' +
         '<label class="fld">Turn limit (each)</label>' + seg('limit', [[0, 'Off'], [5, '5'], [10, '10']], st.limit) +
         '<button class="btn primary" data-do="start">Start</button>' +
-        (window.Shell ? '<button class="btn ghost" data-do="home">Back to the dashboard</button>' : '') +
+        (window.Shell ? '<button class="btn ghost" data-do="home">Back to Play</button>' : '') +
         '<p class="label">How to play</p><ul class="rules">' +
         '<li>Knock Out <b>3</b> of their Mosjes to win. Only the Actives fight; up to 3 wait on the Bench.</li>' +
         '<li>Each turn: draw 1, attach <b>1 Energy</b>, Bench Mosjes, play Piecies and 1 Place, retreat once.</li>' +
@@ -106,7 +106,7 @@
         '<textarea id="summary" class="summary" rows="8" readonly hidden></textarea>' +
         '<div class="row"><button class="btn primary" data-do="copy">Copy summary</button><button class="btn" data-do="again">Play again</button></div>' +
         (st.auto && window.Shell ? '<div class="row"><button class="btn primary" data-do="opponents">Pick another opponent</button></div>' : '') +
-        (window.Shell ? '<div class="row"><button class="btn" data-do="home">Back to the dashboard</button></div>' : '') +
+        (window.Shell ? '<div class="row"><button class="btn" data-do="home">Back to Play</button></div>' : '') +
         '<div class="row"><button class="btn ghost" data-do="board">Back to the board</button><button class="btn ghost" data-do="newGame">New game</button></div>';
       UI.openSheet(h, {
         rate: (el) => { keep(); const [k, n] = el.dataset.v.split(':'); r[k] = +n; draw(); },

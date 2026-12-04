@@ -48,7 +48,7 @@ test('The bottom menu is on every screen, with the right tab lit, and covers not
       window.scrollTo(0, document.documentElement.scrollHeight);
       const navTop = document.querySelector('nav.dnav:not([hidden])').getBoundingClientRect().top;
       const page = document.querySelector('#screen > .shell-page');
-      const kids = [...page.querySelectorAll('*')].filter((e) => e.offsetParent && getComputedStyle(e).position !== 'fixed' && !e.closest('.dnav, .coll-side'));
+      const kids = [...page.querySelectorAll('*')].filter((e) => e.offsetParent && getComputedStyle(e).position !== 'fixed' && !e.closest('.dnav, .coll-side') && !e.closest('details:not([open]) > :not(summary)'));   // folded parts take no room
       const bottom = Math.max(...kids.map((e) => e.getBoundingClientRect().bottom));
       const drawer = document.querySelector('.deck-mode .coll-side');
       return { navTop, bottom, drawerBottom: drawer ? drawer.getBoundingClientRect().bottom : null };
@@ -71,6 +71,128 @@ test('The bottom menu is on every screen, with the right tab lit, and covers not
   await expect(page.locator('nav.dnav:visible')).toHaveCount(0);   // never on the board
 });
 
+async function gandalf(page) {
+  await page.goto(URL);
+  await page.evaluate(() => { const S = window.MosjesSave; S.reset(); S.create('Gandalf'); window.MosjesCollection.giveStarter('gamekamer');
+    S.changeMe((p) => { p.coins = 2000; }); window.MosjesSlabs.seal('binti-sharp-tongue'); });
+  await page.goto(URL + '#dashboard');
+  await page.reload();
+}
+const tall = (loc) => loc.evaluateAll((l) => l.filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
+
+test('One header on every screen: ‹ back · the whole title · coins, nothing else on the phone (Gandalf, 4 Dec)', async ({ page }) => {
+  await gandalf(page);
+  for (const route of ['collection', 'deck', 'store', 'packs', 'slabs', 'slabs-grade', 'slab', 'market', 'market-trades', 'market-history', 'autobattle']) {
+    if (route === 'slab') await page.evaluate(() => window.MosjesSlabs.open(window.MosjesSave.me().slabs[0].id));
+    else await page.evaluate((x) => window.Shell.showNow(x), route);
+    await expect(page.locator('#screen header.app-head'), route).toHaveCount(1);
+    const r = await page.evaluate(() => {
+      const hd = document.querySelector('#screen header.app-head'), back = hd.querySelector('.app-back'), h1 = hd.querySelector('.app-title');
+      const b = back.getBoundingClientRect();
+      const others = [...hd.querySelectorAll('button, a')].filter((e) => e !== back && e.offsetParent).map((e) => e.textContent);
+      return { w: b.width, h: b.height, label: back.getAttribute('aria-label'), cut: h1.scrollWidth > h1.clientWidth + 1, title: h1.textContent,
+        right: hd.querySelector('.app-head-r').textContent.trim(), others };
+    });
+    expect(r.w, route).toBeGreaterThanOrEqual(44);
+    expect(r.h, route).toBeGreaterThanOrEqual(44);
+    expect(r.label, route).toMatch(/^Back to /);
+    expect(r.label, route).not.toMatch(/dashboard|Lobby/i);
+    expect(r.cut, route + ': "' + r.title + '" is cut off').toBe(false);
+    expect(r.right, route).not.toBe('');
+    expect(r.others, route + ': no extra buttons in the bar').toEqual([]);
+  }
+  // Back from a screen goes home to Play; from a page inside a section, back to that section
+  await page.evaluate(() => window.Shell.showNow('market-trades'));
+  await page.locator('#screen .app-back').click();
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('market');
+  await page.locator('#screen .app-back').click();
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
+  // The home screen is called Play everywhere: no "Dashboard" or "Lobby" on any button or link
+  for (const route of ['collection', 'deck', 'packs', 'autobattle']) {
+    await page.evaluate((x) => window.Shell.showNow(x), route);
+    await page.waitForTimeout(300);
+    const words = await page.evaluate(() => [...document.querySelectorAll('#screen button, #screen a, #app-nav a')].map((e) => e.textContent + ' ' + (e.getAttribute('aria-label') || '')).join(' | '));
+    expect(words, route).not.toMatch(/dashboard|lobby/i);
+  }
+});
+
+test('Deck page: the drawer starts folded above the menu with a clear Show, opens with a clear Hide, 44px taps (Gandalf, 4 Dec)', async ({ page }) => {
+  await gandalf(page);
+  await page.evaluate(() => window.Shell.showNow('deck'));
+  const panel = page.locator('.deck-panel');
+  await expect(panel).not.toHaveAttribute('open', '');
+  const folded = await page.evaluate(() => {
+    const p = document.querySelector('.deck-panel').getBoundingClientRect(), nav = document.querySelector('#app-nav nav.dnav').getBoundingClientRect();
+    return { h: p.height, bottom: p.bottom, navTop: nav.top };
+  });
+  expect(folded.h, 'a bar, not a big sheet').toBeLessThan(90);
+  expect(folded.bottom).toBeLessThanOrEqual(folded.navTop + 1);
+  await expect(panel.locator('summary')).toContainText('Your deck');
+  await expect(panel.locator('summary')).toContainText(/\d+ cards/);
+  await expect(panel.locator('.dp-show')).toBeVisible();
+  await expect(panel.locator('.dp-show')).toHaveText(/Show/);
+  expect((await tall(panel.locator('.dp-tog')))[0][1]).toBeGreaterThanOrEqual(44);
+  // Open: Hide shows, the list is there, every row and −/+ is at least 44px
+  await panel.locator('summary').click();
+  await expect(panel).toHaveAttribute('open', '');
+  await expect(panel.locator('.dp-hide')).toBeVisible();
+  await expect(panel.locator('.dp-show')).toBeHidden();
+  for (const [w, h] of await tall(panel.locator('.dr-btn'))) { expect(w).toBeGreaterThanOrEqual(44); expect(h).toBeGreaterThanOrEqual(44); }
+  for (const [, h] of await tall(panel.locator('.dr-card'))) expect(h).toBeGreaterThanOrEqual(44);
+  for (const [w, h] of await tall(page.locator('.deck-ctl button'))) { expect(w).toBeGreaterThanOrEqual(44); expect(h).toBeGreaterThanOrEqual(44); }
+  // + and − keep it open; Hide folds it again
+  const n = await page.evaluate(() => window.MosjesDeck.size(window.MosjesSave.me()));
+  await panel.locator('[data-deck-rm]').first().click();
+  await expect(page.locator('.deck-panel')).toHaveAttribute('open', '');
+  await expect(page.locator('[data-n=deck-size]')).toHaveText((n - 1) + ' cards');
+  await page.locator('.deck-panel .dp-tog').click();
+  await expect(page.locator('.deck-panel')).not.toHaveAttribute('open', '');
+  // Done is there, outside the header, and does not cut the title
+  await expect(page.locator('#screen .head-act [data-do=done]')).toBeVisible();
+  await page.locator('#screen .head-act [data-do=done]').click();
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
+  // Next visit: folded again
+  await page.evaluate(() => window.Shell.showNow('deck'));
+  await expect(page.locator('.deck-panel')).not.toHaveAttribute('open', '');
+});
+
+test('Long pages are shorter and taps are 44px: Market, Collection, Shop, slab page, Lobby (Gandalf, 4 Dec)', async ({ page }) => {
+  await gandalf(page);
+  // Market: the first cards, then Show all; the filters folded; tabs 44px
+  await page.evaluate(() => window.Shell.showNow('market'));
+  await expect(page.locator('#screen .mk-tile').first()).toBeVisible();
+  expect(await page.locator('#screen .mk-tile').count()).toBeLessThanOrEqual(12);
+  await expect(page.locator('#screen .mk-fold')).not.toHaveAttribute('open', '');
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(5000);
+  for (const [, h] of await tall(page.locator('#screen .mk-tabs .chip'))) expect(h).toBeGreaterThanOrEqual(44);
+  await page.locator('#screen [data-all]').click();
+  await expect(page.locator('#screen .mk-tile')).toHaveCount(await page.evaluate(() => window.MOSJES_DECK.cards.length));
+  await page.evaluate(() => window.Shell.showNow('market-history'));
+  await expect(page.locator('#screen .mk-tabs.sub .chip').first()).toBeVisible();
+  for (const [, h] of await tall(page.locator('#screen .mk-tabs .chip'))) expect(h).toBeGreaterThanOrEqual(44);
+  // Collection: your cards come before the Slab Vault
+  await page.evaluate(() => window.Shell.showNow('collection'));
+  const order = await page.evaluate(() => ({ grid: document.querySelector('.coll-grid').getBoundingClientRect().top, vault: document.querySelector('.vault').getBoundingClientRect().top }));
+  expect(order.grid).toBeLessThan(order.vault);
+  expect(order.grid, 'the grid starts on the first screen').toBeLessThan(915);
+  // Shop: the 71 card names folded behind See all
+  await page.evaluate(() => window.Shell.showNow('store'));
+  await expect(page.locator('#screen .inside .chip').first()).toBeHidden();
+  await page.locator('#screen .inside summary').click();
+  await expect(page.locator('#screen .inside .chip').first()).toBeVisible();
+  await expect(page.locator('#screen .inside .hide')).toBeVisible();
+  // A slab's page: the three buttons one under the other, each on one line
+  await page.evaluate(() => window.MosjesSlabs.open(window.MosjesSave.me().slabs[0].id));
+  const btns = await page.locator('#screen .detail-actions .btn').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return { t: r.top, h: r.height, one: e.scrollWidth <= e.clientWidth + 1 }; }));
+  expect(btns.length).toBe(3);
+  btns.forEach((b, i) => { expect(b.h).toBeLessThan(64); expect(b.h).toBeGreaterThanOrEqual(44); expect(b.one).toBe(true); if (i) expect(b.t).toBeGreaterThan(btns[i - 1].t + 40); });
+  // The Lobby's Market panel: Open is a 44px tap
+  await page.evaluate(() => window.Shell.showNow('dashboard'));
+  const open = await tall(page.locator('#screen .dmarket .dpanel-hd a'));
+  expect(open[0][0]).toBeGreaterThanOrEqual(44);
+  expect(open[0][1]).toBeGreaterThanOrEqual(44);
+});
+
 test.describe('desktop', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
   test('Desktop keeps the Lobby menu in its top bar; other screens show no bottom bar', async ({ page }) => {
@@ -81,5 +203,12 @@ test.describe('desktop', () => {
     await expect(page.locator('.dash-top nav.dnav')).toBeVisible();
     await page.evaluate(() => window.Shell.showNow('collection'));
     await expect(page.locator('#app-nav nav.dnav')).toBeHidden();
+    // No bottom menu on desktop, so the Collection keeps Edit deck and Shop in its header; the deck column is always open
+    await expect(page.locator('#screen .app-head [data-do=deck]')).toBeVisible();
+    await expect(page.locator('#screen .app-head [data-do=store]')).toBeVisible();
+    await page.evaluate(() => window.Shell.showNow('deck'));
+    await expect(page.locator('.deck-panel')).toHaveAttribute('open', '');
+    await expect(page.locator('.deck-panel .dp-tog')).toBeHidden();
+    await expect(page.locator('.deck-list')).toBeVisible();
   });
 });

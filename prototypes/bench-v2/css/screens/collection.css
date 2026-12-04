@@ -1,9 +1,6 @@
 /* Bench v2: styles for screen 3 (Collection + Slab Vault row). Owned by that screen's chat.
    Built on mosjes-ui.css + shell.css; the new pieces are in the style guide (component Collection). */
 .coll { gap: 18px; }
-.coll-top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
-.coll-top h2 { font-size: 26px; }
-.coll-top .back { padding: 0 12px 0 8px; }
 .coll-side { display: flex; flex-direction: column; gap: 18px; }
 
 /* Counts: two small glass tiles */
@@ -92,8 +89,7 @@
 /* ===== Desktop (1100px and wider): vault on the left, the grid on the right ===== */
 @media (min-width: 1100px) {
   .shell-page.coll { max-width: 1520px; display: grid; grid-template-columns: 420px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 24px 40px; align-items: start; }
-  .coll-top { grid-column: 1 / -1; }
-  .coll-top h2 { font-size: 34px; }
+  .coll-top, .coll .head-act { grid-column: 1 / -1; }
   .coll-side { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 18px; }
   .vault { margin: 0; border: 1px solid var(--ui-line); border-radius: var(--r-panel); padding: 20px; }
   .slab.big { --sw: 240px; }
@@ -111,3 +107,13 @@
 .slab.grail .slab-label::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff); }
 .slab.grail .slab-grade b { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; }
 .slab.grail .sl-mark { flex: none; width: 14px; height: 20px; object-fit: contain; }
+
+/* Phone (Gandalf, 4 Dec): your cards first; the Slab Vault teaser goes under the grid, a bit smaller. */
+@media (max-width: 1099px) {
+  .coll:not(.deck-mode) .coll-side { display: contents; }
+  .coll:not(.deck-mode) .coll-counts { order: 1; }
+  .coll:not(.deck-mode) .coll-main { order: 2; }
+  .coll:not(.deck-mode) .vault { order: 3; }
+  .vault .slab.big { --sw: 168px; padding: 6px; }
+  .coll .slab-row .slab-add:only-child { min-height: 64px; width: 100%; flex-direction: row; }
+}

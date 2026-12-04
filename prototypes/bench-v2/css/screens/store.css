@@ -29,10 +29,6 @@
 
 /* The Store page */
 .store { gap: 12px; }
-.shop-hd { display: flex; align-items: center; gap: 10px; }
-.shop-hd h2 { flex: 1; font-size: 28px; }
-/* Icon-only "‹" back buttons (Store, Pack opening). Scoped: Collection's back button has text ("‹ Dashboard"). */
-.shop-hd .btn.back, .open-hd .btn.back { width: 44px; padding: 0; font-size: 26px; }
 .earn { color: var(--ui-muted); font-size: 13px; margin-top: -6px !important; }
 .shop-grid { display: flex; flex-direction: column; gap: 12px; }
 .shop-side { display: flex; flex-direction: column; gap: 12px; }
@@ -75,7 +71,6 @@
 
 @media (min-width: 1100px) {
   .store { max-width: 1160px; gap: 16px; }
-  .shop-hd h2 { font-size: 40px; }
   .earn { font-size: 15px; }
   .shop-grid { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 20px; align-items: start; }
   .booster { flex-direction: column; text-align: center; padding: 36px 32px; gap: 24px; }
@@ -86,3 +81,13 @@
   .buy { width: 100%; }
   .buy .btn { min-height: 60px; font-size: 18px; }
 }
+
+/* Cards in this pack: folded behind "See all cards" (Gandalf, 4 Dec: a wall of 71 names). */
+.inside > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; list-style: none; cursor: pointer; }
+.inside > summary::-webkit-details-marker { display: none; }
+.inside > summary .btn { min-height: 44px; padding: 0 14px; font-size: 14px; }
+.inside[open] .see, .inside:not([open]) .hide { display: none; }
+.inside > summary h3 { margin: 0; }
+.inside { display: block; }
+.inside .inrow { margin-top: 12px; }
+#screen .inside > summary .btn { color: var(--ui-text); }

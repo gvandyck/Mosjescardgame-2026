@@ -120,9 +120,9 @@ test.describe('Phone 412', () => {
     await noSideScroll(page);
     await bigTargets(page);
     if (SHOTS) { await page.evaluate(() => window.scrollTo(0, 0)); await page.screenshot({ path: SHOTS + '/slabs-phone-detail.png' }); }
-    await page.locator('#screen [data-do=vault]').click();
+    await page.locator('#screen .app-back').click();
     await expect.poll(() => route(page)).toBe('slabs');
-    await page.locator('#screen [data-do=home]').click();
+    await page.locator('#screen .app-back').click();
     await expect.poll(() => route(page)).toBe('dashboard');
     expect(errors).toEqual([]);
   });

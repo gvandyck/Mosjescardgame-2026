@@ -89,7 +89,7 @@ test('Phone: a new player picks a starter deck first, gets its 30 cards once; co
     delete m.collection['gym'];
     m.collection['arcade'] = 2; delete m.seen['arcade'];
   }));
-  await page.locator('[data-do=home]').click();
+  await page.locator('#screen .app-back').click();   // the one header: ‹ back to Play
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
   await page.goto(URL + '#collection');
   await page.locator('[data-filter=all]').click();
@@ -118,7 +118,7 @@ test('Phone: a new player picks a starter deck first, gets its 30 cards once; co
   await expect(page.locator('.coll-view')).toHaveCount(0);
 
   await noSideScroll(page);
-  for (const b of await page.locator('#screen .btn, #screen .chip').all()) {
+  for (const b of await page.locator('#screen .btn:visible, #screen .chip:not(.coins):visible').all()) {
     expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
   }
   const w = (await page.locator('.coll-grid .cell-btn .mc').first().boundingBox()).width;
@@ -148,7 +148,7 @@ test('Phone: Slab Vault shows the showcase slab big, the rest in a row (best fir
   await page.locator('.slab-row .slab').first().click();
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('slab'); // that slab's own page (Slabs screen, merged)
   await page.goto(URL + '#collection');
-  await page.locator('[data-do=store]').click();
+  await page.locator('#app-nav a[href="#store"]').click();   // the phone has the main menu for the Shop
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('store');
   expect(errors).toEqual([]);
 });
@@ -177,7 +177,7 @@ test('Desktop 1920×1080: vault on the left, a wide grid on the right, no sidewa
   await page.goto(URL + '#dashboard');
   await page.goto(URL + '#collection');
   await expect(page.locator('[data-slab=s1] .slab-txt small')).toHaveText('Common');
-  await page.locator('[data-do=home]').click();
+  await page.locator('#screen .app-back').click();   // the one header: ‹ back to Play
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
   expect(errors).toEqual([]);
   await ctx.close();
@@ -191,25 +191,25 @@ test('Without a player, #collection goes to Login', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('login');
 });
 
-// Regression (29 Nov walkthrough): the store's icon-only `.btn.back` rule (44 px wide, 26 px text) also hit
-// Collection's "‹ Dashboard" button, so on the phone its text spilled over the "Collection" title.
+// Regression (29 Nov walkthrough, then the one header of 4 Dec): the back button, the title and the right side never overlap,
+// and the title is never cut off ("Col…" when Edit deck and Shop crowded the bar).
 for (const [label, vp] of [['phone 412', { width: 412, height: 915 }], ['phone 390', { width: 390, height: 844 }], ['desktop', { width: 1920, height: 1080 }]]) {
-  test('Header (' + label + '): the back button fits its text and does not overlap the title or Shop', async ({ page }) => {
+  test('Header (' + label + '): back, the whole title and the coins sit side by side', async ({ page }) => {
     await page.setViewportSize(vp);
     await withStarter(page);
-    await page.goto(URL + '#collection');
-    await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('collection');
-    const r = await page.evaluate(() => {
-      const box = (sel) => { const b = document.querySelector(sel).getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
-      const back = document.querySelector('.coll-top .back');
-      const h2 = document.querySelector('.coll-top h2'), range = document.createRange();
-      range.selectNodeContents(h2);
-      const tb = range.getBoundingClientRect();
-      return { fits: back.scrollWidth <= back.clientWidth + 1, back: box('.coll-top .back'), title: { l: tb.left, r: tb.right, t: tb.top, b: tb.bottom }, shop: box('.coll-top [data-do=store]') };
-    });
-    const apart = (a, b) => a.r <= b.l + 0.5 || b.r <= a.l + 0.5 || a.b <= b.t + 0.5 || b.b <= a.t + 0.5;
-    expect(r.fits).toBe(true);
-    expect(apart(r.back, r.title)).toBe(true);
-    expect(apart(r.title, r.shop)).toBe(true);
+    for (const route of ['collection', 'deck']) {
+      await page.goto(URL + '#' + route);
+      await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe(route);
+      const r = await page.evaluate(() => {
+        const box = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height }; };
+        const hd = document.querySelector('#screen .app-head.coll-top'), h1 = hd.querySelector('.app-title');
+        return { back: box(hd.querySelector('.app-back')), title: box(h1), cut: h1.scrollWidth > h1.clientWidth + 1, right: box(hd.querySelector('.app-head-r')) };
+      });
+      const apart = (a, b) => a.r <= b.l + 0.5 || b.r <= a.l + 0.5 || a.b <= b.t + 0.5 || b.b <= a.t + 0.5;
+      expect(r.cut, route).toBe(false);
+      expect(r.back.w).toBeGreaterThanOrEqual(44);
+      expect(apart(r.back, r.title), route).toBe(true);
+      expect(apart(r.title, r.right), route).toBe(true);
+    }
   });
 }

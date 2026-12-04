@@ -38,17 +38,14 @@
   /* Under the face-down row: the glow hint when there is one, then how to flip. */
   const flipHint = (cards) => { const h = hint(cards); return (h.indexOf('Ripped') === 0 ? '' : h + ' ') + 'Tap a card to flip it.'; };
 
-  function header(title, right) {
-    return '<header class="open-hd"><button class="btn ghost back" data-do="shop" aria-label="Back to the shop">‹</button>' +
-      '<h2>' + esc(title) + '</h2><span class="count">' + (right || '') + '</span></header>';
-  }
+  /* The one header (js/app/app-head.js): ‹ the Shop · title · coins (or how many are left). */
+  const header = (title, right) => global.MosjesHead.bar({ title, back: 'store', cls: 'open-hd', right });
 
   function sealed(me) {
     const id = st.packId = pickPack(me);
     if (!id) {
-      return header('Packs', Store.coins(me.coins)) + '<section class="glass empty-packs"><h3>No packs to open</h3>' +
-        '<p>Buy a pack in the shop, or claim the free weekly pack.</p><button class="btn primary big" data-do="shop">To the shop</button>' +
-        '<button class="btn ghost" data-do="home">Back to the dashboard</button></section>';
+      return header('Packs') + '<section class="glass empty-packs"><h3>No packs to open</h3>' +
+        '<p>Buy a pack in the shop, or claim the free weekly pack.</p><button class="btn primary big" data-do="shop">To the shop</button></section>';
     }
     const pk = Store.pack(id), have = owned(me);
     const picker = have.length > 1 ? '<div class="pick" role="group" aria-label="Which pack">' + have.map((p) =>
@@ -92,8 +89,8 @@
     if (bar) bar.innerHTML = actions(Save.me());
     if (st.step === 'summary') {
       el.querySelector('.haul-wrap .sub').innerHTML = sub();
-      el.querySelector('.open-hd h2').textContent = 'Pack haul';
-      el.querySelector('.open-hd .count').innerHTML = Store.coins(Save.me().coins);
+      el.querySelector('.open-hd h1').textContent = 'Pack haul';
+      el.querySelector('.open-hd .count').innerHTML = global.MosjesHead.coins(Save.me().coins);
     }
   }
   const say = (el, text) => { const s = el.querySelector('.rip-status'); if (s) s.textContent = text; };

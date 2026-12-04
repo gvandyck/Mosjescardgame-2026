@@ -15,12 +15,13 @@
       '<span class="ab-who"><b>' + who + '</b><small>' + sub + '</small></span><span class="btn primary ab-go">Fight</span></button></li>';
   }
 
+  const head = (me) => global.MosjesHead.bar({ title: 'Auto battle', cls: 'ab-top', coins: me.coins });   // ‹ Play · title · coins
+
   function page(me, k, mine, left, list) {
     const ok = k.ok;
     const friends = list.filter((d) => d.kind === 'friend').length;
     return '<div class="shell-page autob">' +
-      '<header class="glass topbar ab-top"><a class="btn ghost" href="#dashboard">← Lobby</a><h2>Auto battle</h2>' +
-      '<span class="coins" data-k="coins">' + me.coins + ' coins</span></header>' +
+      head(me) +
       '<section class="glass ab-hero"><p class="eyebrow">Your deck vs theirs</p>' +
       '<p class="ab-line">Your deck: <b>' + esc((me.starterDeck && me.starterDeck.name) || 'Own deck') + '</b> · ' + k.size + ' cards · ' + rec(mine) + '</p>' +
       '<p class="ab-line" data-k="left"><b>' + left + ' of ' + R.DAILY_PAID + '</b> paid fights left today · win ' + R.REWARD.win + ' coins · loss or draw ' + R.REWARD.loss + '</p>' +
@@ -37,7 +38,7 @@
     const D = global.MosjesDeck, Pool = global.MosjesAutoPool;
     D.sync();
     const me = Save.me(), k = D.check(me), left = Math.max(0, R.paidLeft(me.daily.auto, R.day(new Date())));
-    el.innerHTML = '<div class="shell-page autob"><p class="dmuted">Loading opponents…</p></div>';
+    el.innerHTML = '<div class="shell-page autob">' + head(me) + '<p class="dmuted">Loading opponents…</p></div>';
     Pool.publish().then(() => Pool.list()).then((r) => {
       if (Shell.current() !== 'autobattle') return;
       opponents = r.opponents;

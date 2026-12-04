@@ -89,11 +89,10 @@
   const certText = (n) => 'Cert ' + String(n || 0).padStart(5, '0');
   const coinIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="var(--ui-coin)"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#0d0b14" stroke-width="1.6" opacity=".35"/></svg>';
   const coins = (p) => '<span class="chip coins" aria-label="' + p.coins + ' coins">' + coinIcon + '<b>' + p.coins + '</b></span>';
-  const backIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
 
-  function bar(p, heading, back, backLabel) {
-    return '<header class="glass topbar slab-bar"><button class="btn ghost icon" data-do="' + back + '" aria-label="' + esc(backLabel) + '">' + backIcon + '</button>' +
-      '<h1>' + esc(heading) + '</h1>' + coins(p) + '</header>';
+  /* The one header (js/app/app-head.js): ‹ back · title · coins. back: 'home' = Play, 'vault' = the Slab Vault. */
+  function bar(p, heading, back) {
+    return global.MosjesHead.bar({ title: heading, back: back === 'vault' ? 'slabs' : 'dashboard', cls: 'slab-bar', coins: p.coins });
   }
   /* The slab: clear case, white grade label, the card (foil) inside. grade null = still rolling ("?").
      opts.holo: the whole slab tilts toward the pointer as one object (js/holo.js; Gandalf 29 Nov): glare on the case,
@@ -213,7 +212,7 @@
         '<button class="sh-slab" data-open="' + esc(top.id) + '" aria-label="View this slab">' + slab(top, { width: 'var(--hero-w)' }) + '</button></section>'
       : '<section class="glass slab-hero empty"><div class="sh-text"><p class="eyebrow">Slab Vault</p><h2>No slabs yet</h2>' +
         '<p class="sh-sub">Seal a card in a clear case to find out its grade, from 1 to a perfect 10. Every copy already has a secret grade; slabbing shows it.</p></div></section>';
-    el.innerHTML = '<div class="shell-page slabs-page">' + bar(p, 'Slab Vault', 'home', 'Back to the dashboard') + hero +
+    el.innerHTML = '<div class="shell-page slabs-page">' + bar(p, 'Slab Vault', 'home') + hero +
       '<div class="slab-cta">' + cta + '</div>' +
       (list.length ? '<section class="slab-shelf"><h2>Your slabs <small>' + list.length + '</small></h2><div class="slab-grid">' +
         list.map((s) => slabTile(s, s.id === v.featured)).join('') + '</div></section>' : '') + '</div>';
@@ -250,7 +249,7 @@
       : '<section class="glass slab-empty"><h2>No loose cards</h2><p>Open a pack to get cards you can slab.</p></section>';
     const sel = flow.pick ? card(flow.pick) : null;
     const why = !flow.pick ? 'Pick a card first.' : p.coins < COST ? 'You need ' + COST + ' coins; you have ' + p.coins + '.' : 'Grades are final. This copy goes into the case.';
-    el.innerHTML = '<div class="shell-page slabs-page grade-page">' + bar(p, 'Slab a card', 'vault', 'Back to the Slab Vault') +
+    el.innerHTML = '<div class="shell-page slabs-page grade-page">' + bar(p, 'Slab a card', 'vault') +
       '<p class="slab-intro">Pick a card to send off for grading. Its grade was set the moment it became yours; look at each copy and guess. Grading reveals it, and the grade is final.</p>' +
       '<div class="grade-cols"><div class="grade-pick">' + grid + '</div>' +
       '<aside class="glass seal-panel"><p class="eyebrow">Seal &amp; grade</p>' +
@@ -297,7 +296,7 @@
     const head = g === 10 ? 'GEM MINT 10!' : g === 9.5 ? '9.5! One flaw from perfect.' : g >= 9 ? 'Mint ' + g + '. So close.' : g >= 7 ? 'Solid ' + g + '.' : 'Rough one: ' + g + '.';
     const sub = g === 10 ? 'A perfect copy. It shines at the front of your Slab Vault.'
       : flawText(s.scores) + ' ' + (left > 0 ? 'You have ' + left + ' more loose cop' + (left === 1 ? 'y' : 'ies') + ' of ' + esc(d.name) + ' to try.' : 'Pull another ' + esc(d.name) + ' to chase a 10.');
-    el.innerHTML = '<div class="shell-page slabs-page reveal-page">' + bar(p, done ? 'Graded' : 'Sealing', 'vault', 'Back to the Slab Vault') +
+    el.innerHTML = '<div class="shell-page slabs-page reveal-page">' + bar(p, done ? 'Graded' : 'Sealing', 'vault') +
       '<div class="reveal-stage' + (done && g === 10 ? ' ten' : '') + '"><i class="burst" aria-hidden="true"></i>' +
       slab(done ? s : Object.assign({}, s, { grade: null }), { width: 'var(--reveal-w)', cls: done ? '' : 'drop', holo: true }) + '</div>' +
       (done ? '<div class="reveal-text" role="status"><h2>' + head + '</h2><p>' + sub + '</p></div>' +
@@ -320,7 +319,7 @@
     const d = card(s.cardId), on = v.featured === s.id;
     const scores = s.scores || { centering: s.grade, corners: s.grade, surface: s.grade, print: s.grade };
     const report = PARTS.map(([k, name, what]) => '<div class="part' + (scores[k] < 10 ? ' low' : '') + '"><b>' + scores[k] + '</b><span>' + name + '</span><small>' + (scores[k] < 10 ? (10 - scores[k]) + ' flaw' + (scores[k] === 9 ? '' : 's') + ' · ' : '') + what + '</small></div>').join('');
-    el.innerHTML = '<div class="shell-page slabs-page detail-page">' + bar(p, 'Slab Vault', 'vault', 'Back to the Slab Vault') +
+    el.innerHTML = '<div class="shell-page slabs-page detail-page">' + bar(p, 'Slab Vault', 'vault') +
       '<div class="detail-cols"><div class="detail-stage ' + tier(s.grade) + '">' + slab(s, { width: 'var(--detail-w)', holo: true }) + '</div>' +
       '<div class="detail-side"><div class="detail-head"><p class="eyebrow">' + esc(certText(s.cert)) + '</p><h2>' + esc(d.name) + (d.epithet ? ' <span>' + esc(d.epithet) + '</span>' : '') + '</h2>' +
       '<p class="sh-grade"><span class="num' + (s.grade === 10 ? ' slab-rainbow' : '') + '">' + s.grade + '</span>' + labelOf(s.grade) + '</p></div>' +

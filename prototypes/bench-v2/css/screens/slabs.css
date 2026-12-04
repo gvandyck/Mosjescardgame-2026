@@ -56,12 +56,6 @@
 @keyframes slabdrop { from { transform: translateY(-50px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* ===== Top bar ===== */
-.slab-bar { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 20px; }
-.slab-bar h1 { margin: 0; text-align: center; font: 800 18px/1.1 var(--font-head); }
-.slab-bar .btn.icon { width: 44px; padding: 0; }
-.slab-bar .btn.icon svg { width: 22px; height: 22px; }
-.slab-bar .chip.coins { min-height: 36px; padding: 0 12px; font: 800 15px/1 var(--font-head); }
-.slab-bar .chip.coins svg { width: 18px; height: 18px; }
 
 /* ===== #slabs: the vault ===== */
 .slabs-page { --hero-w: 190px; --tile-w: calc((min(100vw, 430px) - 32px - 12px) / 2); }
@@ -144,6 +138,8 @@
 .slabs-page .rp-note { color: var(--ui-muted); font-size: 13px; line-height: 1.45; }
 .slabs-page .detail-actions { display: flex; gap: 10px; }
 .slabs-page .detail-actions .btn { flex: 1; font-size: 15px; }
+/* Phone: the three buttons one under the other, each on one line (Gandalf, 4 Dec: they wrapped to 3 lines side by side). */
+@media (max-width: 1099px) { .slabs-page .detail-actions { flex-direction: column; } .slabs-page .detail-actions .btn { flex: none; width: 100%; white-space: nowrap; } }
 .slabs-page .how { padding: 14px 16px; }
 .slabs-page .how ul { margin: 10px 0 0; padding-left: 18px; color: var(--ui-muted); font-size: 14px; line-height: 1.5; display: flex; flex-direction: column; gap: 6px; }
 

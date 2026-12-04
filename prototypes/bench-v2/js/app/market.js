@@ -12,13 +12,14 @@
   const R = () => global.MosjesCards;
   const E = () => global.MosjesEngine;
   const GRADES = [10, 9.5, 9, 8.5, 8, 7.5, 7, 6, 5];
-  const ui = { grade: 9, finish: 'normal', friend: '', type: '', forSale: false, sort: 'name', card: null, msg: '' };
-  const backIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
-
-  function bar(heading, back, label) {
-    const p = Save.me();
-    return '<header class="glass topbar slab-bar mk-bar"><button class="btn ghost icon" data-go="' + back + '" aria-label="' + esc(label) + '">' + backIcon + '</button>' +
-      '<h1>' + esc(heading) + '</h1><span class="chip coins" aria-label="' + p.coins + ' coins">' + U().coinIcon + '<b data-k="coins">' + p.coins + '</b></span></header>';
+  const ui = { grade: 9, finish: 'normal', friend: '', type: '', forSale: false, sort: 'name', card: null, msg: '', all: false, fold: null };
+  /* The board is long (71 cards): show the first few, then "Show all" (Gandalf, 4 Dec). */
+  const FIRST = () => (global.matchMedia && global.matchMedia('(min-width: 1100px)').matches ? 24 : 12);
+  const DEFAULTS = { grade: 9, finish: 'normal', friend: '', type: '', forSale: false, sort: 'name' };
+  const changed = () => Object.keys(DEFAULTS).filter((k) => String(ui[k]) !== String(DEFAULTS[k])).length;
+  /* The one header (js/app/app-head.js): ‹ back · title · coins. back 'home' = Play. */
+  function bar(heading, back) {
+    return global.MosjesHead.bar({ title: heading, back: back === 'home' ? 'dashboard' : back, cls: 'slab-bar mk-bar', coins: Save.me().coins });
   }
   function tabs(here, offersNew) {
     const t = [['market', 'Board'], ['market-trades', 'Trade offers' + (offersNew ? ' <i class="mk-dot">' + offersNew + '</i>' : '')], ['market-history', 'Sales']];
@@ -71,13 +72,15 @@
     const friends = Array.from(new Set(board.cards.map((c) => c.friend).filter(Boolean))).sort();
     const sel = (k, label, opts) => '<label class="mk-f"><span>' + label + '</span><select data-f="' + k + '">' +
       opts.map(([v, t]) => '<option value="' + esc(v) + '"' + (String(ui[k]) === String(v) ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select></label>';
-    return '<div class="glass mk-filters">' +
+    /* Folded behind one button; open by itself while a filter is on (or after you opened it). */
+    const n = changed(), open = ui.fold != null ? ui.fold : n > 0;
+    return '<details class="mk-fold"' + (open ? ' open' : '') + '><summary class="btn">Filter &amp; sort' + (n ? ' <i class="mk-dot">' + n + '</i>' : '') + '</summary><div class="glass mk-filters">' +
       sel('friend', 'Mosje', [['', 'All']].concat(friends.map((f) => [f, f]))) +
       sel('type', 'Type', [['', 'All'], ['Physical', 'Physical'], ['Digital', 'Digital'], ['Creative', 'Creative']]) +
       sel('grade', 'Grade', GRADES.map((g) => [g, String(g)])) +
       sel('finish', 'Finish', [['normal', 'Normal'], ['holo', 'Holo'], ['confetti', 'Confetti']]) +
       sel('sort', 'Sort', [['name', 'Name'], ['price-down', 'Price: high first'], ['price-up', 'Price: low first'], ['up', 'Biggest rise today'], ['down', 'Biggest drop today']]) +
-      '<label class="mk-f mk-check"><input type="checkbox" data-f="forSale"' + (ui.forSale ? ' checked' : '') + '><span>For sale now</span></label></div>';
+      '<label class="mk-f mk-check"><input type="checkbox" data-f="forSale"' + (ui.forSale ? ' checked' : '') + '><span>For sale now</span></label></div></details>';
   }
   function shown(cards) {
     const list = cards.filter((c) => (!ui.friend || c.friend === ui.friend) && (!ui.type || c.type === ui.type) && (!ui.forSale || c.stock + c.listings > 0));
@@ -94,16 +97,17 @@
       '<span class="mk-tile-s">' + (c.trending ? '<i class="mk-hot">🔥 ×1.5</i>' : '') + (c.stock + c.listings ? '<i>' + (c.stock + c.listings) + ' for sale</i>' : '<i class="none">none for sale</i>') + '</span></button>';
   }
   async function renderBoard(el, quiet) {
-    if (!quiet) el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home', 'Back to the dashboard') + '<p class="mk-loading">Loading the Market…</p></div>';
+    if (!quiet) el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home') + '<p class="mk-loading">Loading the Market…</p></div>';
     const [board, wd, tr] = await Promise.all([M().getBoard({ grade: +ui.grade, finish: ui.finish }), M().getWeeklyDeals(), M().getTradeOffers()]);
     const P = global.MosjesMarketPrime, prime = P ? await P.find(board, Save.me().id) : null;   // js/app/market-prime.js
     if (Shell.current() !== 'market') return;
     live('market', () => renderBoard(el, true));
     const p = Save.me(), now = board.now, list = shown(board.cards), offersNew = tr.offers.filter((o) => o.isNew).length;
-    el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home', 'Back to the dashboard') + tabs('market', offersNew) + msg() +
+    el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home') + tabs('market', offersNew) + msg() +
       trendBanner(board.trending, now) + (P ? P.block(prime) : '') + dealsBlock(wd.deals, wd.ends, now, p) + myListings(board.mine, now) +
       '<section class="mk-board"><div class="mk-hd"><h2>All cards</h2><small>live price for a grade ' + esc(ui.grade) + ' slab' + (ui.finish !== 'normal' ? ', ' + esc(U().FIN[ui.finish]) : '') + ' · ' + list.length + ' cards</small></div>' +
-      filters(board) + (list.length ? '<div class="mk-grid">' + list.map(tile).join('') + '</div>' : '<p class="mk-empty">No cards match these filters.</p>') + '</section></div>';
+      filters(board) + (list.length ? '<div class="mk-grid">' + list.slice(0, ui.all ? list.length : FIRST()).map(tile).join('') + '</div>' +
+        (!ui.all && list.length > FIRST() ? '<button class="btn mk-more" data-all>Show all ' + list.length + ' cards</button>' : '') : '<p class="mk-empty">No cards match these filters.</p>') + '</section></div>';
     ui.msg = '';
     const fresh = wd.deals.filter((d) => d.isNew).map((d) => d.id);
     if (fresh.length) M().markSeen(fresh);
@@ -113,9 +117,12 @@
       ui[f] = ev.target.type === 'checkbox' ? ev.target.checked : ev.target.value;
       renderBoard(el);
     };
+    const fold = el.querySelector('.mk-fold');
+    if (fold) fold.addEventListener('toggle', () => { ui.fold = fold.open; });
     el.onclick = (ev) => {
-      const b = ev.target.closest('[data-go],[data-card],[data-deal],[data-cancel],[data-lookdeal],[data-buyprime],[data-lookprime]');
+      const b = ev.target.closest('[data-go],[data-card],[data-deal],[data-cancel],[data-lookdeal],[data-buyprime],[data-lookprime],[data-all]');
       if (!b) return;
+      if (b.hasAttribute('data-all')) { ui.all = true; return renderBoard(el, true); }
       if (prime && b.hasAttribute('data-buyprime')) return P.buy(prime, () => renderBoard(el));
       if (prime && b.hasAttribute('data-lookprime')) return P.look(prime, () => renderBoard(el));
       if (b.dataset.lookdeal) {
@@ -159,7 +166,7 @@
     const id = ui.card;
     if (!id || !E().def(id)) return Shell.showNow('market');
     const d = E().def(id);
-    if (!quiet) el.innerHTML = '<div class="shell-page market-page">' + bar(U().cardName(id), 'market', 'Back to the Market board') + '<p class="mk-loading">Loading…</p></div>';
+    if (!quiet) el.innerHTML = '<div class="shell-page market-page">' + bar(U().cardName(id), 'market') + '<p class="mk-loading">Loading…</p></div>';
     const c = await M().getCard(id);
     if (Shell.current() !== 'market-card') return;
     live('market-card', () => renderCard(el, true));
@@ -173,7 +180,7 @@
         (o.kind === 'listing' ? ' · ' + U().left(o.ends - now) + ' left' : '') + '</small></span>' + U().coins(o.price) + btn + '</li>';
     };
     const all = c.stock.map((x) => row(x)).concat(c.listings.map((l) => row(Object.assign({ kind: 'listing' }, l))));
-    el.innerHTML = '<div class="shell-page market-page mk-card-page">' + bar(U().cardName(id), 'market', 'Back to the Market board') + msg() +
+    el.innerHTML = '<div class="shell-page market-page mk-card-page">' + bar(U().cardName(id), 'market') + msg() +
       '<div class="mk-card-cols"><div class="mk-card-big">' + R().renderCard(d, { art: global.UI.art(d), width: 'var(--mk-big-w)' }) +
       '<p>' + U().change(c.change) + ' today' + (c.trending ? ' · <i class="mk-hot">🔥 trending ×1.5</i>' : '') + '</p></div>' +
       '<div class="mk-card-side"><section class="glass mk-pricebox"><div class="mk-hd"><h2>Live price</h2><small>Normal finish · Holo ×1.8 · Confetti ×5</small></div>' + bands + '</section>' +
@@ -205,7 +212,7 @@
     }
   }
 
-  Shell.route('market', { render: renderBoard, needsPlayer: true });
+  Shell.route('market', { render: (el) => { ui.all = false; ui.fold = null; return renderBoard(el); }, needsPlayer: true });
   Shell.route('market-card', { render: renderCard, needsPlayer: true });
   global.MosjesMarketScreens = { ui, live, bar, tabs, trendBanner, msg, say, buyBox, confirmBuy, open: (cardId) => { ui.card = cardId; Shell.go('market-card'); } };
 })(window, window.Shell, window.MosjesSave);

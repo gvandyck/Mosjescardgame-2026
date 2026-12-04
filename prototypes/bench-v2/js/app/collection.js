@@ -18,7 +18,8 @@
   ];
   let filter = 'all';
   let deckMode = false;   // Edit deck (deck-builder, 2 Dec): +/− under the cards, the deck panel instead of the vault
-  let drawerOpen = true;  // phone: the deck drawer pulled up
+  let drawerOpen = false; // phone: the deck drawer pulled up (it starts folded: Gandalf, 4 Dec)
+  const wide = () => !!(global.matchMedia && global.matchMedia('(min-width: 1100px)').matches);   // desktop: the deck is a column, always open
   let openDeckNext = false;
   let deckDirty = false;
   let newIds = {};   // the cards that were new when this visit started (they keep their outline until you leave)
@@ -156,16 +157,18 @@
     if (deckMode && global.MosjesDeck) global.MosjesDeck.sync();
     const p = Save.me(), slabs = slabList(p), dm = deckMode && global.MosjesDeckUI;
     const keep = el.querySelector('.deck-list'), top = keep ? keep.scrollTop : 0;
+    const kp = el.querySelector('.deck-panel'), ptop = kp ? kp.scrollTop : 0;   // phone: the open drawer scrolls itself
     el.innerHTML = '<div class="shell-page coll' + (dm ? ' deck-mode' : '') + '">' +
-      '<header class="coll-top"><button class="btn ghost back" data-do="home" aria-label="Back to the dashboard">‹ Dashboard</button>' +
-      '<h2>' + (dm ? 'Edit deck' : 'Collection') + '</h2>' + (global.MosjesDeckUI ? '<button class="btn' + (dm ? ' primary' : '') + '" data-do="deck" aria-pressed="' + !!dm + '">' + (dm ? 'Done' : 'Edit deck') + '</button>' : '') +
-      '<button class="btn" data-do="store">Shop</button></header>' +
-      '<div class="coll-side">' + (dm ? global.MosjesDeckUI.panel(p, drawerOpen) : counts(p, slabs) + vault(slabs)) + '</div>' +
+      global.MosjesHead.bar({ title: dm ? 'Edit deck' : 'Collection', cls: 'coll-top', coins: p.coins,
+        wide: (global.MosjesDeckUI && !dm ? '<button class="btn" data-do="deck" aria-pressed="false">Edit deck</button>' : '') + '<button class="btn" data-do="store">Shop</button>' }) +
+      (dm ? '<div class="head-act"><p>Tap + to add a card, − to take one out. Tap a card to pick which copy goes in.</p><button class="btn primary" data-do="done">Done</button></div>' : '') +
+      '<div class="coll-side">' + (dm ? global.MosjesDeckUI.panel(p, drawerOpen || wide()) : counts(p, slabs) + vault(slabs)) + '</div>' +
       '<section class="coll-main">' + chips() + grid(p) +
-      '<p class="coll-note">' + (dm ? 'Tap + to add a card, − to take one out. Tap a card to pick which copy goes in.' : 'Dashed outline = new since you last looked. Tap a card to see it big.') + '</p></section></div>';
+      (dm ? '' : '<p class="coll-note">Dashed outline = new since you last looked. Tap a card to see it big.</p>') + '</section></div>';
     const list = el.querySelector('.deck-list');
     if (list && top) list.scrollTop = top;
     const det = el.querySelector('.deck-panel');
+    if (det && ptop) det.scrollTop = ptop;
     if (det) det.addEventListener('toggle', () => { drawerOpen = det.open; });
   }
 
@@ -173,6 +176,7 @@
     const p = Save.me();
     newIds = {};
     deckMode = openDeckNext; openDeckNext = false;   // the dashboard's deck tile opens straight in Edit deck
+    drawerOpen = false;   // phone: the deck drawer starts folded on every visit
     if (global.MosjesDeck) global.MosjesDeck.sync();
     CARDS.forEach((c) => { if (p.collection[c.id] > 0 && !p.seen[c.id]) newIds[c.id] = true; });
     // Looking counts as seeing: next visit they're no longer new.
@@ -194,6 +198,8 @@
       if (t.closest('[data-do=slabs]')) { Shell.go(global.MosjesSlabs ? 'slabs-grade' : 'slabs'); return; }
       const d = t.closest('[data-do]');
       if (d && d.dataset.do === 'deck') { deckMode = !deckMode; if (global.MosjesDeckUI) global.MosjesDeckUI.clearMsg(); draw(el); return; }
+      /* Done: back where you were. In the desktop Collection that is the Collection; #deck (Decks, the Lobby) goes to Play. */
+      if (d && d.dataset.do === 'done') { if (global.MosjesDeckUI) global.MosjesDeckUI.clearMsg(); if (Shell.current() === 'deck') { Shell.go('dashboard'); return; } deckMode = false; draw(el); return; }
       if (d && d.dataset.do === 'home') Shell.go('dashboard');
       if (d && d.dataset.do === 'store') Shell.go('store');
     };

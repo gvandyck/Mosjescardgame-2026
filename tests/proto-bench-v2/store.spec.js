@@ -96,9 +96,9 @@ test('Phone: coins, drop rates, Buy 1 and Buy 5 spend coins and add packs; too f
   await expect(page.locator('#screen .mypacks')).toContainText('6 unopened packs');
   await page.locator('#screen [data-do=open]').click();
   await expect.poll(() => route(page)).toBe('packs');
-  await page.locator('#screen .back').click();
+  await page.locator('#screen .app-back').click();
   await expect.poll(() => route(page)).toBe('store');
-  await page.locator('#screen [data-do=home]').click();
+  await page.locator('#screen .app-back').click();
   await expect.poll(() => route(page)).toBe('dashboard');
   expect(errors).toEqual([]);
 });

@@ -73,7 +73,7 @@ for (const size of ['phone', 'desktop']) {
       expect(owned).toBeGreaterThan(0);
       await noSideScroll();
       await shot('collection');
-      await page.locator('#screen [data-do=home]').click();
+      await page.locator('#screen .app-back').click();
       await expect.poll(() => route(page)).toBe('dashboard');
 
       // 4. Vs bot: a whole game, then coins on the end screen.

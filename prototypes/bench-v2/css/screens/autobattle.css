@@ -1,7 +1,5 @@
 /* Bench v2: #autobattle, Auto battle (Gandalf, 3 Dec). Built on mosjes-ui.css + shell.css (Midnight Glass). */
 .autob { gap: 16px; max-width: 980px; margin: 0 auto; }
-.ab-top h2 { margin: 0; font: 800 22px/1.1 var(--font-head); flex: 1; text-align: center; }
-.ab-top .coins { font: 800 15px/1 var(--font-head); color: var(--ui-gold, #f5c54a); white-space: nowrap; }
 .ab-hero { border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; }
 .ab-hero .eyebrow { margin: 0; }
 .ab-line { margin: 0; font-size: 16px; line-height: 1.4; }
