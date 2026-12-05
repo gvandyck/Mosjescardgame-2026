@@ -6,7 +6,7 @@
   'use strict';
   const esc = Shell.esc;
   const DECK = global.MOSJES_DECK;
-  const CARDS = DECK.cards;
+  const CARDS = DECK.cards.slice().sort((a, b) => (a.number || 0) - (b.number || 0));   // by card number (#001 first; Gandalf 4 Dec: DJ 80/20, Michelle, then the rest)
   const FILTERS = [
     ['all', 'All', () => true],
     ['mosje', 'Mosjes', (c) => c.kind === 'mosje'],
@@ -161,7 +161,7 @@
     el.innerHTML = '<div class="shell-page coll' + (dm ? ' deck-mode' : '') + '">' +
       global.MosjesHead.bar({ title: dm ? 'Edit deck' : 'Collection', cls: 'coll-top', coins: p.coins,
         wide: (global.MosjesDeckUI && !dm ? '<button class="btn" data-do="deck" aria-pressed="false">Edit deck</button>' : '') + '<button class="btn" data-do="store">Shop</button>' }) +
-      (dm ? '<div class="head-act"><p>Tap + to add a card, − to take one out. Tap a card to pick which copy goes in.</p><button class="btn primary" data-do="done">Done</button></div>' : '') +
+      (dm ? '<div class="head-act"><button class="btn primary" data-do="done">Done</button></div>' : '') +
       '<div class="coll-side">' + (dm ? global.MosjesDeckUI.panel(p, drawerOpen || wide()) : counts(p, slabs) + vault(slabs)) + '</div>' +
       '<section class="coll-main">' + chips() + grid(p) +
       (dm ? '' : '<p class="coll-note">Dashed outline = new since you last looked. Tap a card to see it big.</p>') + '</section></div>';
