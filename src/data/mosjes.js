@@ -134,7 +134,7 @@ export const MOSJES = [
     petSynergy: null,
     tags: ["WEST"],
     flavourText: "Every wall is a weapon, every movement a counter-strike.",
-    artPath: "assets/mosje-art/placeholder.png",
+    artPath: "assets/mosje-art/Parkour West The Flow Fighter.png",
     rarity: "★★★★",
     isBoosterOnly: false
   },
@@ -402,7 +402,7 @@ export const MOSJES = [
     petSynergy: null,
     tags: ["COERT", "FPS"],
     flavourText: "Quick scopes and clutch plays — every shot counts.",
-    artPath: "assets/mosje-art/placeholder.png",
+    artPath: "assets/mosje-art/FPS Coert.png",
     rarity: "★★★★",
     isBoosterOnly: false
   },
