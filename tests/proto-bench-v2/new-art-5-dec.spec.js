@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
 test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
-const MOSJES = ['parkour-west', 'fps-coert', 'tuk-healing-spirit', 'flightsim-coert', 'aad-master-key', 'chris-widestance'];
+const MOSJES = ['parkour-west', 'fps-coert', 'tuk-healing-spirit', 'flightsim-coert', 'aad-master-key', 'chris-widestance', 'cless-grinder', 'jeffrey-maple'];
 const PIECIES = ['hawaiishirt', 'dumbbells', 'shhh-popo', 'laat-me-chillen'];
 
 async function skipPopups(page) {
@@ -51,7 +51,7 @@ const artLoaded = async (loc) => {
   return false;
 };
 
-test('the 10 new art cards show their art in the hand, on the field and in the popup', async ({ page }) => {
+test('the 12 new art cards show their art in the hand, on the field and in the popup', async ({ page }) => {
   const errors = [], missing = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('response', (r) => { if (r.status() >= 400 && /assets\//.test(r.url())) missing.push(r.url()); });
