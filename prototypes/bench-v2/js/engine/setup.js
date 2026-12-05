@@ -99,7 +99,8 @@
   /* Put a Mosje card into play. boosts: [[label, n]] for this turn. shieldOn / chillOn: the turn a protection works.
      lock: { name, turn } = can't use that attack on that turn. nextBoost: { turn, n } (Scroll Gokken). */
   E.toPlay = (inst) => ({ uid: inst.uid, id: inst.id, finish: inst.finish, damage: 0, energy: [], tools: [], boosts: [], movedUp: false, cantRetreatOn: -1,
-    shieldOn: -1, chillOn: -1, lock: null, nextBoost: null, abilityOn: -1 });
+    shieldOn: -1, chillOn: -1, lock: null, nextBoost: null, abilityOn: -1,
+    hyperOn: -1, extraAttack: false, crashOn: -1 });
 
   /* A Mosje leaves the Active spot (retreat, switch): "next turn" locks on itself end. */
   E.leaveActive = (m) => { m.lock = null; };

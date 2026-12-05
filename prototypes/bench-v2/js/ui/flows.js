@@ -21,7 +21,7 @@
 
   /* The banner prompt for a Piecie's target. */
   const PROMPT = {
-    'kleine-taks': 'Kleine Taks: pick their Benched Mosje (20 damage)', 'rebouleh': 'Rebouleh: pick a Benched Mosje',
+    'kleine-taks': 'Kleine Taks: pick their Benched Mosje (20 damage)',
     'harde-didde': 'Harde Didde: pick their Mosje (30 HP or less left)', 'bong-hit-demolition': 'Bong Hit Demolition: pick their Mosje with a tool',
     'de-belt': 'De Belt: pick their Mosje with a tool', 'protein-shake': 'Protein Shake: pick a Physical Mosje', 'texas-pizza': 'Texas Pizza: who eats?'
   };

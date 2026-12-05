@@ -49,6 +49,7 @@
       if (!E.inMain(s, p)) reason = 'Not your turn';
       else if (s.turn === 1) reason = 'The first player can’t attack on turn 1';
       else if (!opp.active) reason = 'No opponent Active';
+      else if (pl.active.crashOn === s.turn) reason = 'Sugar crash (Rebouleh): can’t attack this turn';
       else if (pl.active.lock && pl.active.lock.name === atk.name && pl.active.lock.turn === s.turn) reason = 'Can’t use ' + atk.name + ' this turn';
       else if (!E.canPayAttack(pl.active.energy, atk.cost)) reason = 'Not enough Energy attached';
       const calc = opp.active ? E.calcAttack(s, pl.active, opp.active, index) : null;

@@ -51,6 +51,8 @@
     const when = (t) => (t === s.turn ? ' this turn' : ' next turn');
     if (m.shieldOn >= s.turn) bits.push('No damage' + when(m.shieldOn));
     if (m.chillOn >= s.turn) bits.push('−20' + when(m.chillOn));
+    if (m.hyperOn === s.turn && m.extraAttack) bits.push('Attacks twice');
+    else if (m.crashOn >= s.turn) bits.push('Can’t attack' + when(m.crashOn));
     if (m.lock && m.lock.turn >= s.turn) bits.push('No ' + m.lock.name + when(m.lock.turn));
     if (m.nextBoost && m.nextBoost.turn >= s.turn) bits.push('+' + m.nextBoost.n + when(m.nextBoost.turn));
     if (m.movedUp && m.id === 'youri-speedrunner' && s.current === E.findMos(s, m.uid).p) bits.push('Moved up +30');

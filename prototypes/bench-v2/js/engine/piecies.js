@@ -29,20 +29,24 @@
     },
     run(s, f) { const t = tgt(s, f); E.putDamage(s, t, 20, f.p); log(s, f, E.nm(t) + ' (Bench) takes 20 damage.'); }
   };
+  /* Rebouleh (Gandalf 5 Dec 2026, "hyper" like a Red Bull): your Active may attack twice this turn; sugar crash: it can't attack
+     during your next turn. Any attack, the same one twice too. */
   P['rebouleh'] = {
-    check(s, p, res) {
-      const pl = s.players[p], basics = pl.hand.filter((c) => E.def(c).kind === 'energy' && E.def(c).energy === 'basic');
-      if (!basics.length) return 'Needs a Basic Energy in your hand';
-      if (!pl.bench.length) return 'Needs a Benched Mosje';
-      res.targets = pl.bench.map((m) => m.uid); res.energyFromHand = basics.map((c) => c.uid); return '';
+    check(s, p) {
+      const m = s.players[p].active;
+      if (!m) return 'Needs an Active Mosje';
+      if (s.turn === 1) return 'The first player can’t attack on turn 1';
+      if (m.hyperOn === s.turn) return E.nm(m) + ' is already hyper';
+      if (m.crashOn === s.turn) return E.nm(m) + ' has a sugar crash this turn';
+      return '';
     },
     run(s, f) {
-      const t = tgt(s, f), en = E.takeFromHand(s.players[f.p], f.a.energyUid);
-      t.energy.push(en);
-      const d = E.putDamage(s, t, 10, f.p);
-      log(s, f, E.nm(en) + ' goes onto ' + E.nm(t) + (d ? '; it takes 10 damage.' : '.'));
+      const m = s.players[f.p].active;
+      m.hyperOn = s.turn; m.extraAttack = true; m.crashOn = s.turn + 2;
+      log(s, f, E.nm(m) + ' is hyper: it may attack twice this turn, then can’t attack during your next turn.');
     }
   };
+
   P['kan-het'] = {
     check(s, p, res) { res.targets = own(s, p).map((m) => m.uid); return ''; },
     run(s, f) { f.stage = 'kanhet'; E.rollDice(s, 1, 5, 'Kan het?!'); },

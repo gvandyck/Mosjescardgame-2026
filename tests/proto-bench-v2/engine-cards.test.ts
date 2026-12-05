@@ -246,6 +246,38 @@ describe('New Piecies', () => {
   });
 });
 
+describe('Rebouleh (changed 5 Dec 2026: hyper like a Red Bull)', () => {
+  it('your Active attacks twice this turn, then has a sugar crash: no attacks during your next turn', () => {
+    let s = play(board({ active: mos('jeffrey-strongman', ['P']), hand: ['rebouleh'] }, { active: mos('jeffrey-strongman'), bench: [mos('coert-tech-savant')] }), 'rebouleh');
+    s = attack(s, 0);
+    expect(s.current).toBe(0);                       // the first attack does not end the turn
+    expect(s.players[1].active.damage).toBe(20);
+    expect(E.attackInfo(s, 0)[0].ok).toBe(true);     // the same attack again is fine
+    s = attack(s, 0);
+    expect(s.players[1].active.damage).toBe(40);
+    expect(s.current).toBe(1);                       // the second attack ends the turn
+    s = E.apply(s, { type: 'endTurn' });
+    expect(E.attackInfo(s, 0)[0]).toMatchObject({ ok: false, reason: expect.stringContaining('Sugar crash') });
+    s = E.apply(s, { type: 'endTurn' });
+    s = E.apply(s, { type: 'endTurn' });
+    expect(E.attackInfo(s, 0)[0].ok).toBe(true);     // the crash is over
+  });
+  it('no self-damage and no Energy any more; not on turn 1, not twice in one turn', () => {
+    const s = play(board({ active: mos('jeffrey-strongman', ['P']), hand: ['rebouleh', 'rebouleh', 'energy-physical'] }, { active: mos('jeffrey-strongman') }), 'rebouleh');
+    expect(s.players[0].active.damage).toBe(0);
+    expect(s.players[0].active.energy).toHaveLength(1);
+    expect(E.playInfo(s, 0, s.players[0].hand.find((c: any) => c.id === 'rebouleh')).reason).toMatch(/already hyper/);
+    const t1 = board({ active: mos('jeffrey-strongman', ['P']), hand: ['rebouleh'] }, { active: mos('jeffrey-strongman') }, { turn: 1 });
+    expect(E.playInfo(t1, 0, t1.players[0].hand[0]).ok).toBe(false);
+  });
+  it('the bot plays it when it can attack, and then attacks twice', () => {
+    let s = board({ active: mos('jeffrey-strongman', ['P']), hand: ['rebouleh'] }, { active: mos('jeffrey-strongman'), bench: [mos('coert-tech-savant')] });
+    for (let i = 0; i < 20 && s.current === 0 && s.phase === 'main'; i++) s = E.apply(s, B.next(s, E.actor(s)));
+    expect(s.players[0].discard.some((c: any) => c.id === 'rebouleh')).toBe(true);
+    expect(s.players[1].active.damage).toBe(40);
+  });
+});
+
 describe('New Snelle', () => {
   it('Jensen! cancels a Piecie (the cost stays paid); Jammertje Gepakt! puts a tool on the bottom of their deck', () => {
     let s = board({ active: mos('jeffrey-strongman', ['P']), hand: ['super-saiyan-mos'] }, { active: mos('jeffrey-strongman', ['P']), hand: ['jensen'] });

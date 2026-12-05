@@ -11,7 +11,9 @@
     const side = info.needs === 'oppBench' ? opp.bench : info.needs === 'ownBench' ? pl.bench : [];
     if (side.length && !side.some((m) => m.uid === a.target)) a.target = side[0].uid;
     s.flow = { kind: 'attack', stage: 'trigger', index: a.index, target: a.target || null, attacker: pl.active.uid };
-    s.afterQueue = 'endTurn';
+    const hyper = pl.active.hyperOn === s.turn && pl.active.extraAttack;
+    if (hyper) pl.active.extraAttack = false;   /* Rebouleh: this attack doesn't end the turn */
+    s.afterQueue = hyper ? null : 'endTurn';
     E.log(s, E.nm(pl.active) + ' attacks with ' + info.atk.name + (/!$/.test(info.atk.name) ? '' : '!'), { p });
   };
 

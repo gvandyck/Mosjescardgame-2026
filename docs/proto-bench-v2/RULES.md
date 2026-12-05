@@ -78,7 +78,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 | Free, stackable heals undid every attack | Most heals are now Special Energy, so you get at most **1 heal per turn** (1 attach). Kan het?! is a gamble. |
 | A 20-damage attack hit for 70–90 with stacked boosts | Only **Te Hard Gaan** (+20, costs 10 self-damage) and **Gym** (+10) boost. No other stacking. |
 | Draw emptied a 16-card deck by turn 4 | **30 cards**. Youri draws only from the Bench. |
-| The Bench was a waiting room (0 retreats) | Bench damage (Kleine Taks, Binti), Bench Energy (Rebouleh, Coert), Bench healing (Bank Chilling), free Digital retreat (Arcade) and Youri's +30 after moving up all make the Bench and retreating matter. |
+| The Bench was a waiting room (0 retreats) | Bench damage (Kleine Taks, Binti), Bench Energy (Coert), Bench healing (Bank Chilling), free Digital retreat (Arcade) and Youri's +30 after moving up all make the Bench and retreating matter. |
 | Players lost track of whose turn it was | Turn banner, a recap of the opponent's last turn, and an attack preview with the maths (see `board-phone.html`). |
 
 ## 13. Watch in the playtest

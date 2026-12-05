@@ -249,7 +249,7 @@ Target 1 opponent Benched Mosje. Put 20 damage on it.
 ### Rebouleh
 Substance · cost 0 · ● Common · 1× in deck
 
-Put 10 damage on one of your Benched Mosjes. Attach 1 Basic Energy from your hand to it.
+This turn, your Active Mosje may attack twice. During your next turn, it can't attack. (Changed 5 Dec 2026: Red Bull makes you hyper.)
 
 ### Kan het?!
 Substance · cost 0 · ● Common · 1× in deck
@@ -484,7 +484,7 @@ Damage can't be put on Benched Mosjes.
 - **Extra damage:** Te Hard Gaan (+20, costs 10 self-damage), Gym (+10 Physical), Alyssa (+20 at 50+ damage), Weakness.
 - **Less damage:** Michelle (−10), Bowie & Stormey (−10 / −20), The Protector (−30).
 - **Bench damage:** Kleine Taks (20 to a benched Mosje), Binti Brandt's attack.
-- **Cards and Energy:** Youri draws 1 from the Bench, Ff Haaltje Nemen draws 2 on a KO, Rebouleh attaches extra Energy to the Bench, Coert attaches Energy back from the discard pile.
+- **Cards and Energy:** Youri draws 1 from the Bench, Ff Haaltje Nemen draws 2 on a KO, Coert attaches Energy back from the discard pile.
 - **Moving:** retreat (paid in Energy), Arcade (free retreat for Digital), Youri's bonus for moving up this turn, Ronald's "can't retreat" lock.
 - **Luck:** Kan het?! and Hocus Pocus roll a die.
 - **Friend links:** Special Energies that favour named friends (Dikke Jonko, Varkenspootjes), Bowie & Stormey extra for Gandoe or Michelle.
