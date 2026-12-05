@@ -670,7 +670,7 @@ export const MOSJES = [
     petSynergy: null,
     tags: ["CHRIS"],
     flavourText: "Four arrows, perfect timing, infinite style.",
-    artPath: "assets/mosje-art/Chris-the-allrounder-ALT.jpg",
+    artPath: "assets/mosje-art/Dancing DDR Chris.png",
     rarity: "★★★★★",
     isBoosterOnly: false
   },
