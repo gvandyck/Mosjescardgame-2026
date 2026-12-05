@@ -483,7 +483,7 @@ export const MOSJES = [
     petSynergy: "piecie_bowie_stormey",
     tags: ["TUK"],
     flavourText: "Gentle hands, fierce heart. She mends what others break.",
-    artPath: "assets/mosje-art/placeholder.png",
+    artPath: "assets/mosje-art/Michelle The Healing Spirit.jpeg",
     rarity: "★★★★",
     isBoosterOnly: false
   },
