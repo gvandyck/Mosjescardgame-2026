@@ -1,4 +1,39 @@
-/* Bench v2 (Phase 75): Knock Out: shatter + KO slam. Skeleton from 75-01; filled by plan 75-05 (D-03). */
-(function (UI) {
+/* Bench v2 (Phase 75, plan 75-05): Knock Out: flash + shatter + fall, KNOCK OUT slam, big shake, KO buzz (D-03, D-13).
+   Detector (order 40) finds new KO entries and builds a ghost tile from the state BEFORE the KO (the real tile is gone
+   after the render), placed where the old tile was (cap.tiles). The ghost renders in #fx, outside .phone where --aw/--bw
+   live, so it gets a concrete px width. Timing lives in css/fx-ko.css as fractions of --dur-ko; tap skips (fx.block).
+   T-75-10: the ghost markup only comes from UI.tile (renderTile escapes); T-75-11: data-mos stripped, buttons tabindex -1. */
+(function (UI, E) {
   'use strict';
-})(window.UI);
+
+  UI.fxDetect(40, (prev, next, action, actor, cap) => {
+    const out = [];
+    next.players.forEach((pl, p) => {
+      pl.ko.slice(prev.players[p].ko.length).forEach((k) => {
+        const f = E.findMos(prev, k.uid);
+        if (!f) return;
+        const rect = cap.tiles[k.uid] || null;
+        const width = (rect ? Math.round(rect.width) : (f.where === 'active' ? 132 : 96)) + 'px';
+        const html = UI.tile(prev, f.mos, { width, active: f.where === 'active', them: f.p !== UI.st.viewer });
+        out.push({ kind: 'ko', uid: k.uid, owner: f.p, where: f.where, html, rect });
+      });
+    });
+    return out;
+  });
+
+  UI.fxPlayer('ko', (m, fx) => {
+    const dur = fx.ms('ko');
+    const rect = m.rect || fx.slot(m.owner, m.where);
+    if (!rect) { fx.done(); return; }
+    const shard = (n) => '<div class="fx-shard s' + n + '">' + m.html + '</div>';
+    const ghost = fx.add('fx-ghost', shard(1) + shard(2) + shard(3) + '<div class="fx-flash"></div>', rect);
+    ghost.querySelectorAll('[data-mos]').forEach((el) => el.removeAttribute('data-mos'));
+    ghost.querySelectorAll('button').forEach((el) => el.setAttribute('tabindex', '-1'));
+    fx.text('fx-koslam', 'KNOCK OUT');
+    fx.vars(fx.app, { '--fx-delay': Math.round(dur * .45) + 'ms' });
+    fx.cls(fx.app, 'fx-shake-big');
+    fx.block(true);
+    fx.after(dur * .45, () => fx.buzz([90, 50, 180]));
+    fx.after(dur, fx.done);
+  });
+})(window.UI, window.MosjesEngine);
