@@ -126,7 +126,7 @@ Before any styling or animation work on the Bench v2 prototype (`prototypes/benc
 - **Fonts:** Sora (`--font-head`, 700/800) and DM Sans (`--font-body`) only. Never use Inter, Roboto, Arial or system fonts, and never add a third family. Make the hierarchy dramatic: big Sora 800 numbers at about 3× the label size, small caps labels with wide spacing.
 - **Colour:** tokens only. In battle, mint means you, orange means them, and red means damage/KO only. Outside battle, Obby red is used as a fill, never as small text and never in battle.
 - **Depth:** the VS glow plus glass panels. Blur on panels, bars and sheets, **never on cards**. CSS only.
-- **Motion:** a few choreographed battle moments (battle start, turn banner, card played or Energy attached, attack, KO) rather than scattered micro-animations. Use CSS keyframes, with JavaScript only adding classes after the `innerHTML` render. Animate only transform and opacity, with shared easing and duration tokens. Every keyframe gets a `prefers-reduced-motion` override, and play and the bot never wait on an animation.
+- **Motion:** a few choreographed battle moments (battle start, turn banner, card played or Energy attached, attack, KO) rather than scattered micro-animations. Use CSS keyframes, with JavaScript only adding classes after the `innerHTML` render. Animate only transform and opacity, with shared easing and duration tokens. Every keyframe gets a `prefers-reduced-motion` override. The engine never waits on an animation; the bot and pop-ups wait only for the timer-based effects queue (Phase 75, D-08), and Animations Off makes everything instant.
 </frontend_aesthetics>
 
 ---
