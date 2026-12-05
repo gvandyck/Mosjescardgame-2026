@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MOSJES Arena — Option B phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=DM+Sans:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3fd0ff}a:hover{color:#ffffff}
+@keyframes obby-holo{from{background-position:0% 50%}to{background-position:100% 50%}}
+@keyframes obby-sweep{from{left:-40%}to{left:140%}}
+@keyframes obby-glint{0%,100%{opacity:.15}50%{opacity:.95}}
+@media (prefers-reduced-motion: reduce){*{animation-play-state:paused !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: Sora, system-ui, sans-serif; color: #eef0ff; background-color: #07080f; background-image: linear-gradient(rgba(140,160,255,0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(140,160,255,0.055) 1px, transparent 1px); background-size: 32px 32px; display: flex; flex-direction: column">
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 52px; height: 220px; background: radial-gradient(ellipse 80% 100% at 50% 0%, rgba(255,77,109,0.13), transparent 70%)"></div>
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 380px; background: radial-gradient(ellipse 80% 100% at 50% 100%, rgba(63,208,255,0.15), transparent 70%)"></div>
+
+  <!-- Top bar -->
+  <div style="position: relative; height: 52px; flex-shrink: 0; padding: 0 4px 0 12px; display: flex; align-items: center; justify-content: space-between; background: rgba(7,8,15,0.94); border-bottom: 1px solid rgba(140,160,255,0.18); z-index: 6">
+    <div style="display: flex; align-items: center; gap: 8px">
+      <div style="font-size: 15px; font-weight: 800; letter-spacing: 0.06em">MOSJES <span style="color: #3fd0ff">ARENA</span></div>
+      <div style="display: flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(63,208,255,0.6); font-size: 9px; font-weight: 700; letter-spacing: 0.1em">
+        <div style="width: 6px; height: 6px; border-radius: 50%; background: #3fd0ff"></div>YOU • MAIN
+      </div>
+    </div>
+    <div style="display: flex; align-items: center">
+      <div style="display: flex; gap: 3px; margin-right: 4px" aria-label="Race to Level 3: you Level 1, Bot Level 1">
+        <sc-for list="{{race}}" as="r" hint-placeholder-count="3"><div style="{{r.style}}"></div></sc-for>
+      </div>
+      <button type="button" aria-label="How to Win" style="width: 44px; height: 44px; border: 0; background: transparent; color: #ffc94d; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"></path></svg>
+      </button>
+      <button type="button" aria-label="Battle Log" style="width: 44px; height: 44px; border: 0; background: transparent; color: #eef0ff; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <div style="position: relative; flex: 1; padding: 12px 10px 112px; display: flex; flex-direction: column; justify-content: space-between">
+    <sc-for list="{{sides}}" as="s" hint-placeholder-count="3">
+      <sc-if value="{{s.isSide}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="font-size: 10px; font-weight: 800; letter-spacing: 0.24em; color: {{s.accent}}">{{s.label}}</div>
+          <div style="display: flex; gap: 10px; align-items: stretch">
+            <div style="display: flex; gap: 10px">
+              <sc-for list="{{s.mosjes}}" as="t" hint-placeholder-count="2">
+                <div style="{{t.slot}}">
+<div style="{{t.f.root}}">
+                <div style="{{t.f.waves}}"></div>
+                <div style="{{t.f.light}}"></div>
+                <div style="{{t.f.win}}">
+                  <sc-if value="{{t.f.hasArt}}" hint-placeholder-val="{{ true }}"><img src="{{t.f.art}}" alt="" style="{{t.f.img}}"></sc-if>
+                  <sc-if value="{{t.f.isPh}}" hint-placeholder-val="{{ false }}"><div style="{{t.f.ph}}"></div></sc-if>
+                  <sc-if value="{{t.f.isQuest}}" hint-placeholder-val="{{ false }}">
+                    <div style="{{t.f.qwaves}}"></div>
+                    <svg style="{{t.f.die}}" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#ffffff" stroke-width="4"></rect><circle cx="20" cy="20" r="5" fill="#fff"></circle><circle cx="44" cy="20" r="5" fill="#fff"></circle><circle cx="32" cy="32" r="5" fill="#fff"></circle><circle cx="20" cy="44" r="5" fill="#fff"></circle><circle cx="44" cy="44" r="5" fill="#fff"></circle></svg>
+                  </sc-if>
+                  <sc-if value="{{t.f.isBack}}" hint-placeholder-val="{{ false }}">
+                    <div style="{{t.f.backWaves}}"></div>
+                    <div style="{{t.f.emblem}}">OBBY</div>
+                  </sc-if>
+                  <div style="{{t.f.cosmos}}"></div>
+                  <div style="{{t.f.sheen}}"></div>
+                  <div style="{{t.f.fadeTop}}"></div>
+                  <div style="{{t.f.fadeBot}}"></div>
+                  <div style="{{t.f.holo}}"></div>
+                  <div style="{{t.f.sweep}}"></div>
+                  <sc-if value="{{t.f.t5}}" hint-placeholder-val="{{ false }}">
+                    <sc-for list="{{t.f.glints}}" as="g" hint-placeholder-count="3">
+                      <svg style="{{g.style}}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0 L13.6 10.4 L24 12 L13.6 13.6 L12 24 L10.4 13.6 L0 12 L10.4 10.4 Z" fill="#ffffff"></path></svg>
+                    </sc-for>
+                  </sc-if>
+                  <sc-if value="{{t.f.hasMp}}" hint-placeholder-val="{{ false }}">
+                    <div style="{{t.f.mpTrack}}"><div style="{{t.f.mpFill}}"></div><div style="{{t.f.mpDmg}}"></div></div>
+                  </sc-if>
+                </div>
+                <div style="{{t.f.ring}}"></div>
+                <div style="{{t.f.artRing}}"></div>
+                <div style="{{t.f.diaRow}}">
+                  <sc-for list="{{t.f.dia}}" as="d" hint-placeholder-count="2"><div style="{{d.style}}"></div></sc-for>
+                </div>
+
+                <!-- Header -->
+                <sc-if value="{{t.f.plainHead}}" hint-placeholder-val="{{ true }}">
+                  <div style="{{t.f.head}}"><span style="{{t.f.nameS}}">{{t.f.name}}</span><span style="{{t.f.subS}}">{{t.f.sub}}</span></div>
+                </sc-if>
+                <sc-if value="{{t.f.isQuest}}" hint-placeholder-val="{{ false }}">
+                  <div style="{{t.f.head}}">
+                    <div style="{{t.f.needBox}}"><div style="{{t.f.needN}}">{{t.f.need}}</div><div style="{{t.f.needL}}">NEED</div></div>
+                    <div style="{{t.f.divider}}"></div>
+                    <span style="{{t.f.nameS}}">{{t.f.name}}</span>
+                    <div style="{{t.f.pips}}"><div style="{{t.f.pip}}"></div><div style="{{t.f.pip}}"></div></div>
+                  </div>
+                </sc-if>
+
+                <!-- Footers -->
+                <sc-if value="{{t.f.isMosje}}" hint-placeholder-val="{{ true }}">
+                  <div style="{{t.f.foot}}">
+                    <div>
+                      <div style="display: flex; align-items: baseline; gap: 4px"><span style="{{t.f.numS}}">{{t.f.power}}</span><sc-if value="{{t.f.hasBuff}}" hint-placeholder-val="{{ false }}"><span style="{{t.f.buffS}}">{{t.f.buff}}</span></sc-if></div>
+                      <div style="{{t.f.labS}}">POWER</div>
+                    </div>
+                    <div style="{{t.f.lvlS}}">L{{t.f.lvl}}</div>
+                    <div style="text-align: right">
+                      <div style="display: flex; align-items: baseline; gap: 4px; justify-content: flex-end"><sc-if value="{{t.f.hasMpWas}}" hint-placeholder-val="{{ false }}"><span style="{{t.f.mpWasS}}">{{t.f.mpWas}}</span></sc-if><span style="{{t.f.mpNumS}}">{{t.f.mpNow}}</span></div>
+                      <div style="{{t.f.labS}}">MP</div>
+                    </div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{t.f.isItem}}" hint-placeholder-val="{{ false }}">
+                  <div style="{{t.f.foot}}"><div style="display: flex; align-items: center; gap: 6px; min-width: 0"><span style="{{t.f.pillS}}">{{t.f.pill}}</span><span style="{{t.f.tagS}}">{{t.f.tag}}</span></div></div>
+                </sc-if>
+                <sc-if value="{{t.f.isQuest}}" hint-placeholder-val="{{ false }}">
+                  <div style="{{t.f.foot}}">
+                    <div><div style="{{t.f.numS}}">{{t.f.winV}}</div><div style="{{t.f.labS}}">WIN</div></div>
+                    <span style="{{t.f.pillS}}">{{t.f.pill}}</span>
+                    <div style="text-align: right"><div style="{{t.f.numS}}">{{t.f.lose}}</div><div style="{{t.f.labS}}">LOSE</div></div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{t.f.hasPeek}}" hint-placeholder-val="{{ false }}">
+                  <div style="{{t.f.peekS}}">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>{{t.f.peek}}
+                  </div>
+                </sc-if>
+                <sc-if value="{{t.hasDmg}}" hint-placeholder-val="{{ false }}">
+                  <div style="position: absolute; left: 0; right: 0; top: 50px; text-align: center; font-size: 46px; font-weight: 800; color: #ff4d6d; text-shadow: 0 0 18px rgba(255,77,109,0.8), 0 2px 0 #000">{{t.dmg}}</div>
+                </sc-if>
+              </div>
+                  <div style="position: absolute; right: 4px; bottom: -9px; display: flex; gap: 4px; z-index: 3">
+                    <sc-for list="{{t.chips}}" as="c" hint-placeholder-count="0">
+                      <div style="{{c.style}}"><sc-if value="{{c.shield}}" hint-placeholder-val="{{ false }}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path></svg></sc-if>{{c.text}}</div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="{{s.cell}}">
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 4px; justify-items: center">
+                <sc-for list="{{s.energy}}" as="e" hint-placeholder-count="6"><div style="{{e.style}}"></div></sc-for>
+              </div>
+              <div style="font-size: 14px; font-weight: 800; color: {{s.accent}}">{{s.energyText}}</div>
+              <div style="display: flex; gap: 6px; margin-top: auto">
+                <div style="{{s.deck}}">
+                  <sc-if value="{{s.hasCount}}" hint-placeholder-val="{{ true }}"><div style="position: absolute; right: -7px; bottom: -6px; min-width: 20px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: {{s.accent}}; color: #07080f; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{s.count}}</div></sc-if>
+                </div>
+                <div style="{{s.discard}}" aria-label="Welloe pile, empty"></div>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px">
+            <sc-for list="{{s.piecies}}" as="t" hint-placeholder-count="2">
+                <div style="{{t.slot}}">
+<div style="{{t.f.root}}">
+                <div style="{{t.f.waves}}"></div>
+                <div style="{{t.f.light}}"></div>
+                <div style="{{t.f.win}}">
+                  <sc-if value="{{t.f.hasArt}}" hint-placeholder-val="{{ true }}"><img src="{{t.f.art}}" alt="" style="{{t.f.img}}"></sc-if>
+                  <sc-if value="{{t.f.isPh}}" hint-placeholder-val="{{ false }}"><div style="{{t.f.ph}}"></div></sc-if>
+                  <sc-if value="{{t.f.isQuest}}" hint-placeholder-val="{{ false }}">
+                    <div style="{{t.f.qwaves}}"></div>
+                    <svg style="{{t.f.die}}" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#ffffff" stroke-width="4"></rect><circle cx="20" cy="20" r="5" fill="#fff"></circle><circle cx="44" cy="20" r="5" fill="#fff"></circle><circle cx="32" cy="32" r="5" fill="#fff"></circle><circle cx="20" cy="44" r="5" fill="#fff"></circle><circle cx="44" cy="44" r="5" fill="#fff"></circle></svg>
+                  </sc-if>
+                  <sc-if value="{{t.f.isBack}}" hint-placeholder-val="{{ false }}">
+                    <div style="{{t.f.backWaves}}"></div>
+                    <div style="{{t.f.emblem}}">OBBY</div>
+                  </sc-if>
+                  <div style="{{t.f.cosmos}}"></div>
+                  <div style="{{t.f.sheen}}"></div>
+                  <div style="{{t.f.fadeTop}}"></div>
+                  <div style="{{t.f.fadeBot}}"></div>
+                  <div style="{{t.f.holo}}"></div>
+                  <div style="{{t.f.sweep}}"></div>
+                  <sc-if value="{{t.f.t5}}" hint-placeholder-val="{{ false }}">
+                    <sc-for list="{{t.f.glints}}" as="g" hint-placeholder-count="3">
+                      <svg style="{{g.style}}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0 L13.6 10.4 L24 12 L13.6 13.6 L12 24 L10.4 13.6 L0 12 L10.4 10.4 Z" fill="#ffffff"></path></svg>
+                    </sc-for>
+                  </sc-if>
+                  <sc-if value="{{t.f.hasMp}}" hint-placeholder-val="{{ false }}">
+                    <div style="{{t.f.mpTrack}}"><div style="{{t.f.mpFill}}"></div><div style="{{t.f.mpDmg}}"></div></div>
+                  </sc-if>
+                </div>
+                <div style="{{t.f.ring}}"></div>
+                <div style="{{t.f.artRing}}"></div>
+                <div style="{{t.f.diaRow}}">
+                  <sc-for list="{{t.f.dia}}" as="d" hint-placeholder-count="2"><div style="{{d.style}}"></div></sc-for>
+                </div>
+
+                <!-- Header -->
+                <sc-if value="{{t.f.plainHead}}" hint-placeholder-val="{{ true }}">
+                  <div style="{{t.f.head}}"><span style="{{t.f.nameS}}">{{t.f.name}}</span><span style="{{t.f.subS}}">{{t.f.sub}}</span></div>
+                </sc-if>
+                <sc-if value="{{t.f.isQuest}}" hint-placeholder-val="{{ false }}">
+                  <div style="{{t.f.head}}">
+                    <div style="{{t.f.needBox}}"><div style="{{t.f.needN}}">{{t.f.need}}</div><div style="{{t.f.needL}}">NEED</div></div>
+                    <div style="{{t.f.divider}}"></div>
+                    <span style="{{t.f.nameS}}">{{t.f.name}}</span>
+                    <div style="{{t.f.pips}}"><div style="{{t.f.pip}}"></div><div style="{{t.f.pip}}"></div></div>
+                  </div>
+                </sc-if>
+
+                <!-- Footers -->
+                <sc-if value="{{t.f.isMosje}}" hint-placeholder-val="{{ true }}">
+                  <div style="{{t.f.foot}}">
+                    <div>
+                      <div style="display: flex; align-items: baseline; gap: 4px"><span style="{{t.f.numS}}">{{t.f.power}}</span><sc-if value="{{t.f.hasBuff}}" hint-placeholder-val="{{ false }}"><span style="{{t.f.buffS}}">{{t.f.buff}}</span></sc-if></div>
+                      <div style="{{t.f.labS}}">POWER</div>
+                    </div>
+                    <div style="{{t.f.lvlS}}">L{{t.f.lvl}}</div>
+                    <div style="text-align: right">
+                      <div style="display: flex; align-items: baseline; gap: 4px; justify-content: flex-end"><sc-if value="{{t.f.hasMpWas}}" hint-placeholder-val="{{ false }}"><span style="{{t.f.mpWasS}}">{{t.f.mpWas}}</span></sc-if><span style="{{t.f.mpNumS}}">{{t.f.mpNow}}</span></div>
+                      <div style="{{t.f.labS}}">MP</div>
+                    </div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{t.f.isItem}}" hint-placeholder-val="{{ false }}">
+                  <div style="{{t.f.foot}}"><div style="display: flex; align-items: center; gap: 6px; min-width: 0"><span style="{{t.f.pillS}}">{{t.f.pill}}</span><span style="{{t.f.tagS}}">{{t.f.tag}}</span></div></div>
+                </sc-if>
+                <sc-if value="{{t.f.isQuest}}" hint-placeholder-val="{{ false }}">
+                  <div style="{{t.f.foot}}">
+                    <div><div style="{{t.f.numS}}">{{t.f.winV}}</div><div style="{{t.f.labS}}">WIN</div></div>
+                    <span style="{{t.f.pillS}}">{{t.f.pill}}</span>
+                    <div style="text-align: right"><div style="{{t.f.numS}}">{{t.f.lose}}</div><div style="{{t.f.labS}}">LOSE</div></div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{t.f.hasPeek}}" hint-placeholder-val="{{ false }}">
+                  <div style="{{t.f.peekS}}">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>{{t.f.peek}}
+                  </div>
+                </sc-if>
+                <sc-if value="{{t.hasDmg}}" hint-placeholder-val="{{ false }}">
+                  <div style="position: absolute; left: 0; right: 0; top: 50px; text-align: center; font-size: 46px; font-weight: 800; color: #ff4d6d; text-shadow: 0 0 18px rgba(255,77,109,0.8), 0 2px 0 #000">{{t.dmg}}</div>
+                </sc-if>
+              </div>
+                  <div style="position: absolute; right: 4px; bottom: -9px; display: flex; gap: 4px; z-index: 3">
+                    <sc-for list="{{t.chips}}" as="c" hint-placeholder-count="0">
+                      <div style="{{c.style}}"><sc-if value="{{c.shield}}" hint-placeholder-val="{{ false }}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path></svg></sc-if>{{c.text}}</div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{s.isMiddle}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; gap: 6px">
+          <div style="position: relative; width: 82px; height: 120px; flex-shrink: 0; border-radius: 10px; overflow: hidden; background: #050505; outline: 1px solid rgba(63,208,255,0.35); outline-offset: 3px">
+            <div style="position: absolute; inset: 2px; border-radius: 8px; border: 1.5px solid #6D28D9"></div>
+            <img src="/_blob/73f3ea6a4fe2293dd13bf83bdf229e2d" alt="" style="position: absolute; left: 6px; right: 6px; top: 30px; height: 56px; width: 70px; object-fit: cover; border-radius: 3px">
+            <div style="position: absolute; left: 7px; top: 7px; font-size: 11px; font-weight: 800">The Gym</div>
+            <div style="position: absolute; left: 7px; top: 19px; font-size: 7px; font-weight: 700; letter-spacing: 0.08em; color: #3fd0ff">YOU · 0 TURNS</div>
+            <div style="position: absolute; left: 7px; bottom: 7px; padding: 1px 6px; border-radius: 999px; background: #6D28D9; font-size: 8px; font-weight: 700; letter-spacing: 0.1em">PLACE</div>
+          </div>
+          <sc-for list="{{quests}}" as="q" hint-placeholder-count="3">
+            <div style="{{q.frame}}">
+              <div style="display: flex; align-items: center; gap: 5px">
+                <div style="line-height: 1"><div style="font-size: 15px; font-weight: 800">4+</div><div style="font-size: 6px; font-weight: 700; letter-spacing: 0.14em; color: rgba(255,255,255,0.75)">NEED</div></div>
+                <div style="width: 1px; align-self: stretch; background: rgba(255,255,255,0.28)"></div>
+                <div style="font-size: 10px; font-weight: 800; line-height: 1.1">{{q.name}}</div>
+              </div>
+              <div style="{{q.window}}">
+                <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#ffffff" stroke-width="5"></rect><circle cx="20" cy="20" r="5.5" fill="#fff"></circle><circle cx="44" cy="20" r="5.5" fill="#fff"></circle><circle cx="32" cy="32" r="5.5" fill="#fff"></circle><circle cx="20" cy="44" r="5.5" fill="#fff"></circle><circle cx="44" cy="44" r="5.5" fill="#fff"></circle></svg>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 800"><span>{{q.win}}</span><span>{{q.lose}}</span></div>
+              <div style="position: absolute; right: 4px; bottom: -9px; padding: 1px 6px; border-radius: 999px; background: #07080f; border: 1px solid rgba(255,255,255,0.6); font-size: 8px; font-weight: 700">{{q.left}} LEFT</div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </sc-for>
+  </div>
+
+  <!-- Hand drawer -->
+  <div style="{{drawer}}">
+    <button type="button" onClick="{{toggle}}" aria-label="{{drawerLabel}}" style="display: block; margin: 0 auto; width: 120px; height: 24px; border: 0; background: transparent; cursor: pointer; padding: 0">
+      <div style="width: 44px; height: 4px; border-radius: 2px; background: rgba(238,240,255,0.5); margin: 0 auto"></div>
+    </button>
+    <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 16px 12px">
+      <div style="font-size: 13px; font-weight: 800; letter-spacing: 0.14em">YOUR HAND · 6</div>
+      <div style="font-family: 'DM Sans', sans-serif; font-size: 11px; color: #8d93b3">Swipe · tap a card for details</div>
+    </div>
+    <div style="display: flex; gap: 10px; overflow-x: auto; padding: 22px 16px 16px">
+      <sc-for list="{{hand}}" as="h" hint-placeholder-count="6">
+        <div style="position: relative; flex-shrink: 0">
+          <sc-if value="{{h.blocked}}" hint-placeholder-val="{{ false }}">
+            <div style="position: absolute; left: 50%; top: -18px; transform: translateX(-50%); white-space: nowrap; padding: 2px 7px; border-radius: 999px; background: #07080f; border: 1px solid rgba(255,255,255,0.25); font-size: 8px; font-weight: 700; letter-spacing: 0.06em; color: #c9cde6; z-index: 2">{{h.reason}}</div>
+          </sc-if>
+      <div style="{{h.f.root}}">
+        <div style="{{h.f.waves}}"></div>
+        <div style="{{h.f.light}}"></div>
+        <div style="{{h.f.win}}">
+          <sc-if value="{{h.f.hasArt}}" hint-placeholder-val="{{ true }}"><img src="{{h.f.art}}" alt="" style="{{h.f.img}}"></sc-if>
+          <sc-if value="{{h.f.isPh}}" hint-placeholder-val="{{ false }}"><div style="{{h.f.ph}}"></div></sc-if>
+          <div style="{{h.f.cosmos}}"></div>
+          <div style="{{h.f.sheen}}"></div>
+          <div style="{{h.f.fadeTop}}"></div>
+          <div style="{{h.f.fadeBot}}"></div>
+          <div style="{{h.f.holo}}"></div>
+          <div style="{{h.f.sweep}}"></div>
+          <sc-if value="{{h.f.t5}}" hint-placeholder-val="{{ false }}">
+            <sc-for list="{{h.f.glints}}" as="g" hint-placeholder-count="3">
+              <svg style="{{g.style}}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0 L13.6 10.4 L24 12 L13.6 13.6 L12 24 L10.4 13.6 L0 12 L10.4 10.4 Z" fill="#ffffff"></path></svg>
+            </sc-for>
+          </sc-if>
+        </div>
+        <div style="{{h.f.ring}}"></div>
+        <div style="{{h.f.artRing}}"></div>
+        <div style="{{h.f.diaRow}}"><sc-for list="{{h.f.dia}}" as="d" hint-placeholder-count="2"><div style="{{d.style}}"></div></sc-for></div>
+        <sc-if value="{{h.f.hasCost}}" hint-placeholder-val="{{ true }}">
+          <div style="{{h.f.costBox}}"><div style="{{h.f.costN}}">{{h.f.cost}}</div><div style="{{h.f.costL}}">{{h.f.costLabel}}</div></div>
+          <div style="{{h.f.divider}}"></div>
+        </sc-if>
+        <div style="{{h.f.nameBox}}"><div style="{{h.f.nameS}}">{{h.f.name}}</div><div style="{{h.f.subS}}">{{h.f.sub}}</div></div>
+        <div style="{{h.f.plate}}"><span style="font-weight: 700; color: #ffffff">{{h.f.abilityName}}</span> {{h.f.text}}</div>
+        <sc-if value="{{h.f.isMosje}}" hint-placeholder-val="{{ false }}">
+          <div style="{{h.f.foot}}">
+            <div><div style="{{h.f.numS}}">{{h.f.power}}</div><div style="{{h.f.labS}}">POWER</div></div>
+            <div style="text-align: center"><div style="{{h.f.lvlS}}">LVL {{h.f.lvl}}</div><div style="{{h.f.typeS}}">{{h.f.typeLine}}</div></div>
+            <div style="text-align: right"><div style="{{h.f.numS}}">{{h.f.mp}}</div><div style="{{h.f.labS}}">MP</div></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{h.f.isItem}}" hint-placeholder-val="{{ true }}">
+          <div style="{{h.f.foot}}"><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 5px"><span style="{{h.f.pillS}}">{{h.f.pill}}</span><span style="{{h.f.tagS}}">{{h.f.tag}}</span></div></div>
+        </sc-if>
+      </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- Bottom bar -->
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; padding: 0 10px 8px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; background: rgba(7,8,15,0.97); border-top: 1px solid rgba(63,208,255,0.35); z-index: 5">
+    <button type="button" onClick="{{toggle}}" aria-expanded="{{drawerOpen}}" style="height: 52px; flex: 1; border-radius: 12px; border: 1px solid rgba(63,208,255,0.6); background: rgba(63,208,255,0.08); color: #eef0ff; font-family: inherit; font-size: 14px; font-weight: 800; letter-spacing: 0.06em; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{chevron}}"><path d="M6 15l6-6 6 6"></path></svg>Hand (6)
+    </button>
+    <div style="height: 52px; padding: 0 10px; border-radius: 12px; border: 1px solid rgba(140,160,255,0.25); display: flex; flex-direction: column; align-items: center; justify-content: center" aria-label="Energy 4 of 6, plus 1 next turn">
+      <div style="display: flex; align-items: center; gap: 5px">
+        <div style="width: 15px; height: 17px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: #3fd0ff"></div>
+        <span style="font-size: 16px; font-weight: 800; color: #3fd0ff">4/6</span>
+      </div>
+      <span style="font-size: 8px; font-weight: 700; letter-spacing: 0.08em; color: #8d93b3">+1 NEXT TURN</span>
+    </div>
+    <button type="button" style="height: 52px; width: 124px; border: 0; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); background: #3fd0ff; color: #07080f; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15">
+      <span style="font-size: 14px; font-weight: 800; letter-spacing: 0.08em">END TURN</span>
+      <span style="font-size: 9px; font-weight: 700; letter-spacing: 0.06em">2 ACTIONS LEFT</span>
+    </button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"drawerOpen":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // ── Tokens from Card Tier Style Reference ──
+    const ME = '#3fd0ff', BOT = '#ff4d6d';
+    const TY = {
+      fighting: { c: '#C2410C', t: '#FFEDD5', line: 'FIGHTING MOSJE', q: 'FIGHTING QUEST' },
+      digital: { c: '#0E7490', t: '#CFFAFE', line: 'DIGITAL MOSJE', q: 'DIGITAL QUEST' },
+      artistic: { c: '#A21CAF', t: '#FAE8FF', line: 'ARTISTIC MOSJE', q: 'ARTISTIC QUEST' },
+      piecie: { c: '#15803D', t: '#DCFCE7', line: 'PIECIE' },
+      place: { c: '#6D28D9', t: '#EDE9FE', line: 'PLACE' },
+      snelle: { c: '#A16207', t: '#FEF9C3', line: 'SNELLE' }
+    };
+    const WAVES = '/_blob/100ff5a719280843a8a3595b136b6779', WTINT = '/_blob/9c14c1404e4a5cd05859e6f2e7a840b8';
+    const ART = {
+      alyssa: '/_blob/2afb0044d8084004258962690d361631', coert: '/_blob/83a3dfd9e8337cf0726dc1f6a1eab475',
+      gandoe: '/_blob/b71be4a5a4a3cfb2741d9681d9a5d173', michelle: '/_blob/8c615d7b2ab986d87381e1c3f65ca8b4',
+      broodje: '/_blob/132802c1889bb8d93122e73d30c0e7d5', emergency: '/_blob/bbe5bbf5e871e69ee35e8b506047bca5',
+      tehard: '/_blob/af83d27dc7e980552793c250d7297e79', gym: '/_blob/73f3ea6a4fe2293dd13bf83bdf229e2d',
+      debox: '/_blob/7cfa5211b7b4ddbae63e90675ef29026'
+    };
+    const A = (h, a) => { const n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
+    const P = (n) => (Math.round(n * 100) / 100) + 'px';
+    const NONE = 'display: none';
+    const RB = 'conic-gradient(from 200deg, #F6D36A, #FF8FB4, #86C9FF, #9CF0C2, #F6D36A)';
+    const MASK = '-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;';
+    const COSMOS = [[12,18,1.4],[28,62,1],[44,30,2],[58,78,1],[71,22,1.4],[83,54,1],[91,84,2],[8,88,1],[36,92,1.4],[64,8,1],[20,44,1],[50,50,1.4]].map(([x, y, s]) => 'radial-gradient(' + s + 'px ' + s + 'px at ' + x + '% ' + y + '%, #ffffff, transparent)').join(', ');
+
+    // ── One face builder for every card size: mode "tile" (landscape board tile) or "card" (portrait, 440×660 units) ──
+    const face = (c, W, H, mode, o) => {
+      o = o || {};
+      const tile = mode === 'tile';
+      const u = tile ? W / 240 : W / 440;
+      const ty = TY[c.kind === 'mosje' || c.kind === 'quest' ? c.type : c.kind] || TY.piecie;
+      const col = ty.c, tint = ty.t;
+      const tier = c.kind === 'quest' || c.kind === 'back' ? 1 : c.kind === 'mosje' ? (c.tier >= 5 ? 5 : 4) : c.tier;   // Mosjes are only ever tier 4 (base) or 5 (foil)
+      const boxed = tier <= 3 && c.kind !== 'mosje', full = !boxed;   // boxed layout is never used for Mosjes (they are tier 4/5)
+      const anim = !!o.animate;
+      const f = (n, min) => P(Math.max(n * u, min || 0));
+      const L = {};
+      const win = c.kind === 'back' ? { l: 0, r: 0, t: 0, b: 0 } : tile ? (boxed ? { l: 9, r: 9, t: 31, b: 31 } : { l: 6, r: 6, t: 6, b: 6 }) : (boxed ? { l: 24, r: 24, t: 124, b: 312 } : { l: 18, r: 18, t: 18, b: 18 });
+      L.root = 'position: relative; width: ' + P(W) + '; height: ' + P(H) + '; border-radius: ' + P((tile ? 13 : 24) * u) + '; overflow: hidden; background: #050505; flex-shrink: 0; color: #ffffff; font-family: Sora, system-ui, sans-serif; box-shadow: 0 ' + P(10 * u) + ' ' + P(26 * u) + ' rgba(0,0,0,0.65)' + (tier === 3 ? ', 0 0 ' + P(24 * u) + ' rgba(255,190,120,0.08)' : '') + ';' + (o.dim ? ' filter: saturate(0.55) brightness(0.8);' : '');
+      L.waves = boxed && c.kind !== 'back' ? 'position: absolute; inset: 0; background-image: url(' + WAVES + '); background-size: ' + P(30 * u) + ' ' + P(15 * u) + '; opacity: ' + (tier === 3 ? 0.07 : 0.05) + ';' : NONE;
+      L.light = boxed ? 'position: absolute; inset: 0; background: radial-gradient(circle at 0 0, rgba(255,255,255,0.09), transparent 55%);' : NONE;
+      L.win = 'position: absolute; left: ' + P(win.l * u) + '; right: ' + P(win.r * u) + '; top: ' + P(win.t * u) + '; bottom: ' + P(win.b * u) + '; border-radius: ' + P((tile ? 4 : 6) * u) + '; overflow: hidden; background: ' + (c.kind === 'quest' ? col : '#0b0b0f') + ';' + (c.kind === 'back' ? '' : boxed ? ' box-shadow: 0 0 0 1px rgba(255,255,255,0.14), 0 0 0 ' + P(3 * u) + ' #000, 0 0 0 ' + P(4 * u) + ' rgba(255,255,255,0.07);' : '');
+      L.hasArt = !!c.art; L.art = c.art || '';
+      L.img = 'position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: ' + (c.pos || '50% 30%') + ';';
+      L.isPh = !c.art && c.kind !== 'quest' && c.kind !== 'back';
+      L.ph = 'position: absolute; inset: 0; background: linear-gradient(160deg, ' + A(col, 0.95) + ', ' + A(col, 0.35) + ' 55%, #050505);';
+      L.isQuest = c.kind === 'quest';
+      L.qwaves = 'position: absolute; inset: 0; background-image: url(' + WTINT + '); background-size: ' + P(36 * u) + ' ' + P(18 * u) + ';';
+      const D = (tile ? 44 : 92) * u;
+      L.die = 'position: absolute; left: 50%; top: 50%; width: ' + P(D) + '; height: ' + P(D) + '; transform: translate(-50%, -50%);';
+      L.isBack = c.kind === 'back';
+      L.backWaves = 'position: absolute; inset: 0; background-image: url(' + WAVES + '); background-size: ' + P(30 * u) + ' ' + P(15 * u) + '; opacity: 0.12;';
+      L.emblem = 'position: absolute; left: 50%; top: 50%; width: ' + P(58 * u) + '; height: ' + P(58 * u) + '; transform: translate(-50%, -50%); border-radius: 50%; border: 1px solid rgba(255,255,255,0.55); background: #050505; display: flex; align-items: center; justify-content: center; font-size: ' + f(11, 9) + '; font-weight: 800; letter-spacing: 0.16em;';
+      L.cosmos = tier === 3 && boxed ? 'position: absolute; inset: 0; background-image: ' + COSMOS + '; mix-blend-mode: screen; opacity: 0.3;' : NONE;
+      L.sheen = tier === 3 && boxed ? 'position: absolute; inset: 0; background: ' + RB + '; mix-blend-mode: color-dodge; opacity: 0.1;' : NONE;
+      L.fadeTop = full ? 'position: absolute; left: 0; right: 0; top: 0; height: ' + P((tile ? 64 : 150) * u) + '; background: linear-gradient(180deg, rgba(0,0,0,0.88), rgba(0,0,0,0));' : NONE;
+      L.fadeBot = full ? 'position: absolute; left: 0; right: 0; bottom: 0; height: ' + P((tile ? 76 : 270) * u) + '; background: linear-gradient(0deg, rgba(0,0,0,0.92), rgba(0,0,0,0));' : NONE;
+      L.t5 = tier === 5;
+      L.holo = L.t5 ? 'position: absolute; inset: 0; background-image: repeating-linear-gradient(115deg, #FF5FC4 0%, #FFD36E 10%, #6DFFC9 20%, #62A0FF 30%, #C58BFF 40%, #FF5FC4 50%); background-size: 230% 230%; background-position: 30% 50%; mix-blend-mode: overlay; opacity: 0.4;' + (anim ? ' animation: obby-holo 9s ease-in-out infinite alternate;' : '') : NONE;
+      L.sweep = L.t5 ? 'position: absolute; top: -10%; bottom: -10%; width: 30%; left: ' + (anim ? '-40%' : '58%') + '; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.85), rgba(255,255,255,0)); transform: skewX(-18deg); mix-blend-mode: screen; opacity: 0.3;' + (anim ? ' animation: obby-sweep 6s linear infinite;' : '') : NONE;
+      const gs = Math.max((tile ? 18 : 30) * u, 8);
+      L.glints = [[22, 16], [88, 30], [55, 8]].map((p, i) => ({ style: 'position: absolute; left: ' + p[0] + '%; top: ' + p[1] + '%; width: ' + P(gs) + '; height: ' + P(gs) + '; margin: ' + P(-gs / 2) + ' 0 0 ' + P(-gs / 2) + '; opacity: 0.85;' + (anim ? ' animation: obby-glint 3.2s ease-in-out ' + (i * 0.9) + 's infinite;' : '') }));
+      const rw = P(Math.max(2 * u, 1.5));
+      // Outer border only (tier 3 no longer rings the art window). Full-art Mosjes carry the ring inside their black frame.
+      const ri = P((tile ? (full ? 2.5 : 3.5) : (full ? 7 : 6)) * u), rr = P((tile ? (full ? 11 : 10) : 18) * u);
+      if (tier === 1) L.ring = 'position: absolute; inset: ' + ri + '; border-radius: ' + rr + '; border: 1px solid rgba(255,255,255,' + (full ? 0.3 : 0.14) + '); pointer-events: none;';
+      else if (tier === 2) L.ring = 'position: absolute; inset: ' + ri + '; border-radius: ' + rr + '; border: ' + rw + ' solid ' + col + '; pointer-events: none;';
+      else if (tier === 3) L.ring = 'position: absolute; inset: ' + ri + '; border-radius: ' + rr + '; padding: ' + P(Math.max(1.25 * u, 1)) + '; background: ' + RB + '; ' + MASK + ' pointer-events: none;';
+      else L.ring = NONE;
+      L.artRing = NONE;
+      const ds = Math.max(5 * u, 3.5);
+      const nd = c.kind === 'quest' || c.kind === 'back' ? 0 : c.kind === 'mosje' ? tier : (c.stars || tier);
+      L.dia = Array.from({ length: nd }, () => ({ style: 'width: ' + P(ds) + '; height: ' + P(ds) + '; background: ' + col + '; transform: rotate(45deg); box-shadow: 0 0 ' + P(ds * 1.6) + ' ' + col + ';' }));
+      L.diaRow = 'position: absolute; left: 0; right: 0; top: ' + P((tile ? 4.5 : 20) * u) + '; display: flex; justify-content: center; gap: ' + P(ds) + '; pointer-events: none;';
+      L.name = c.name; L.sub = c.sub || '';
+      L.isMosje = c.kind === 'mosje';
+      L.isItem = c.kind === 'piecie' || c.kind === 'snelle' || c.kind === 'place';
+      L.plainHead = !L.isQuest && !L.isBack;
+      L.pill = c.kind === 'quest' ? ty.q : ty.line; L.tag = c.tag || '';
+      L.power = c.power; L.mp = c.mp; L.lvl = c.lvl || 1; L.typeLine = ty.line;
+      L.need = c.need || ''; L.lose = c.lose || ''; L.text = c.text || '';
+      L.winV = c.win;
+      L.abilityName = c.abilityName || '';
+      L.hasCost = c.cost !== undefined || L.isQuest;
+      L.cost = L.isQuest ? c.need : c.cost; L.costLabel = L.isQuest ? 'NEED' : 'COST';
+      L.hasRolls = !!c.rolls; L.rolls = c.rolls || '';
+      L.hasLevels = !!c.levels;
+      L.levels = (c.levels || []).map((t, i) => ({ text: t, style: 'font-size: ' + f(10.5, 10) + '; padding: 1px 6px; border-radius: 3px; ' + (i + 1 === (c.lvl || 1) ? 'background: rgba(255,255,255,0.07); color: #ffffff; border-left: 2px solid ' + col + ';' : 'color: rgba(255,255,255,0.45); border-left: 2px solid transparent;') }));
+      L.hasPeek = !!c.peek; L.peek = c.peek || '';
+      L.peekS = 'position: absolute; left: ' + P(10 * u) + '; right: ' + P(10 * u) + '; bottom: ' + P(9 * u) + '; display: flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 7px; background: rgba(5,5,5,0.82); font-size: ' + f(10, 9) + '; font-weight: 700; color: #dfe3f7; white-space: nowrap; overflow: hidden;';
+      const pill = (fs) => 'display: inline-block; padding: ' + P(Math.max(2 * u, 1.5)) + ' ' + P(Math.max(7 * u, 5)) + '; border-radius: 999px; background: ' + col + '; color: #ffffff; font-size: ' + fs + '; font-weight: 700; letter-spacing: 0.12em; white-space: nowrap;';
+      if (tile) {
+        L.head = 'position: absolute; left: ' + P(12 * u) + '; right: ' + P(12 * u) + '; top: ' + P((L.isQuest ? 8 : 11) * u) + '; display: flex; align-items: ' + (L.isQuest ? 'center' : 'baseline') + '; gap: ' + P(6 * u) + '; text-shadow: 0 1px 6px rgba(0,0,0,0.6);';
+        L.nameS = 'font-size: ' + f(15, 11) + '; font-weight: 800; line-height: 1.05; white-space: nowrap;';
+        L.subS = 'font-size: ' + f(9.5, 8) + '; font-weight: 600; color: rgba(255,255,255,0.78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;';
+        L.needBox = 'line-height: 1;'; L.needN = 'font-size: ' + f(19, 12) + '; font-weight: 800;'; L.needL = 'font-size: ' + f(6, 6) + '; font-weight: 700; letter-spacing: 0.16em; color: rgba(255,255,255,0.75);';
+        L.divider = 'width: 1px; align-self: stretch; background: rgba(255,255,255,0.28);';
+        L.pips = 'margin-left: auto; display: flex; gap: ' + P(3 * u) + ';'; L.pip = 'width: ' + P(7 * u) + '; height: ' + P(7 * u) + '; border-radius: 50%; border: 1px solid rgba(255,255,255,0.75);';
+        L.foot = 'position: absolute; left: ' + P(12 * u) + '; right: ' + P(12 * u) + '; bottom: ' + P((full ? 12 : 7) * u) + '; display: flex; align-items: flex-end; justify-content: space-between; gap: 6px;';
+        L.numS = 'font-size: ' + f(21, 13) + '; font-weight: 800; line-height: 1;';
+        L.labS = 'font-size: ' + f(6.5, 6) + '; font-weight: 700; letter-spacing: 0.16em; color: rgba(255,255,255,0.72); margin-top: 2px;';
+        L.lvlS = 'padding: 1px ' + P(6 * u) + '; border-radius: ' + P(4 * u) + '; background: ' + col + '; color: ' + tint + '; font-size: ' + f(9, 8) + '; font-weight: 800; margin-bottom: ' + P(3 * u) + ';';
+        L.pillS = pill(f(7.5, 7.5)); L.tagS = 'font-size: ' + f(7.5, 7.5) + '; font-weight: 700; letter-spacing: 0.14em; color: rgba(255,255,255,0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;';
+        L.buffS = 'font-size: ' + f(8, 8) + '; font-weight: 800; color: #ffffff; background: ' + TY.place.c + '; padding: 0 4px; border-radius: 4px;';
+        L.mpWasS = 'font-size: ' + f(11, 9) + '; font-weight: 700; color: rgba(255,255,255,0.5); text-decoration: line-through;';
+        const mph = Math.max(3 * u, 2);
+        L.hasMp = L.isMosje;
+        const mp = c.mp || 0, dmg = c.dmgPreview || 0, after = Math.max(0, mp - dmg);
+        L.mpTrack = 'position: absolute; left: 0; right: 0; bottom: 0; height: ' + P(mph) + '; background: rgba(255,255,255,0.16);';
+        L.mpFill = 'position: absolute; left: 0; top: 0; bottom: 0; width: ' + after + '%; background: #ffffff;';
+        L.mpDmg = dmg ? 'position: absolute; top: 0; bottom: 0; left: ' + after + '%; width: ' + (mp - after) + '%; background: #ff4d6d; box-shadow: 0 0 8px #ff4d6d;' : NONE;
+        L.hasMpWas = !!dmg; L.mpWas = mp; L.mpNow = dmg ? after : mp;
+        L.mpNumS = L.numS + (dmg ? ' color: #ff4d6d;' : '');
+        L.hasBuff = !!c.buff; L.buff = c.buff || '';
+      } else {
+        L.costBox = 'position: absolute; left: ' + P(30 * u) + '; top: ' + P(32 * u) + '; text-align: center; line-height: 1;';
+        L.costN = 'font-size: ' + f(44, 18) + '; font-weight: 800;';
+        L.costL = 'font-size: ' + f(8, 6) + '; font-weight: 700; letter-spacing: 0.16em; margin-top: ' + P(5 * u) + ';';
+        L.divider = 'position: absolute; left: ' + P(86 * u) + '; top: ' + P(36 * u) + '; width: 1px; height: ' + P(50 * u) + '; background: rgba(255,255,255,0.3);';
+        L.nameBox = 'position: absolute; left: ' + P((L.hasCost ? 102 : 30) * u) + '; right: ' + P(22 * u) + '; top: ' + P(34 * u) + '; text-shadow: 0 1px 8px rgba(0,0,0,0.6);';
+        L.nameS = 'font-size: ' + f(34, 13) + '; font-weight: 800; line-height: 1.02; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;';
+        L.subS = 'font-size: ' + f(19, 9) + '; font-weight: 700; margin-top: ' + P(3 * u) + '; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;';
+        const plateText = 'font-family: \'DM Sans\', system-ui, sans-serif; font-size: ' + f(15, 9) + '; line-height: 1.4; color: #e9e9ee;';
+        L.plate = boxed
+          ? 'position: absolute; left: ' + P(24 * u) + '; right: ' + P(24 * u) + '; top: ' + P(362 * u) + '; bottom: ' + P(104 * u) + '; border-radius: ' + P(10 * u) + '; background: rgba(15,15,19,0.85); padding: ' + P(14 * u) + ' ' + P(16 * u) + '; box-sizing: border-box; overflow: hidden; ' + plateText
+          : 'position: absolute; left: ' + P(30 * u) + '; right: ' + P(30 * u) + '; bottom: ' + P((L.isMosje ? 104 : 112) * u) + '; border-radius: ' + P(10 * u) + '; background: rgba(10,10,14,0.6); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.08); padding: ' + P(12 * u) + ' ' + P(14 * u) + '; box-sizing: border-box; ' + plateText;
+        L.foot = 'position: absolute; left: ' + P(30 * u) + '; right: ' + P(30 * u) + '; bottom: ' + P(26 * u) + '; display: flex; align-items: flex-end; justify-content: space-between;';
+        L.numS = 'font-size: ' + f(40, 15) + '; font-weight: 800; line-height: 1;';
+        L.labS = 'font-size: ' + f(8, 6) + '; font-weight: 700; letter-spacing: 0.16em; margin-top: ' + P(4 * u) + ';';
+        L.lvlS = 'display: inline-block; padding: ' + P(2 * u) + ' ' + P(10 * u) + '; border-radius: ' + P(5 * u) + '; background: ' + col + '; color: ' + tint + '; font-size: ' + f(10, 7) + '; font-weight: 800;';
+        L.typeS = 'font-size: ' + f(8.5, 6) + '; font-weight: 700; letter-spacing: 0.18em; margin-top: ' + P(5 * u) + ';';
+        L.pillS = pill(f(9.5, 7)); L.tagS = 'font-size: ' + f(8.5, 6) + '; font-weight: 700; letter-spacing: 0.16em; color: rgba(255,255,255,0.85);';
+        L.sideL = o.side ? 'position: absolute; left: ' + P((boxed ? 2 : 4) * u) + '; top: ' + P(268 * u) + '; height: ' + P(124 * u) + '; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-size: ' + f(6.5, 6) + '; font-weight: 700; letter-spacing: 0.3em; color: rgba(255,255,255,0.55); background: #050505;' : NONE;
+        L.sideR = o.side ? 'position: absolute; right: ' + P((boxed ? 2 : 4) * u) + '; top: ' + P(268 * u) + '; height: ' + P(124 * u) + '; writing-mode: vertical-rl; text-align: center; font-size: ' + f(6.5, 6) + '; font-weight: 700; letter-spacing: 0.3em; color: rgba(255,255,255,0.55); background: #050505;' : NONE;
+      }
+      return L;
+    };
+
+    // ── Cards (rarity from repo data / screenshots; numbers from the current board) ──
+    const LV = {
+      alyssa: ['L1  Power 10 · Phys ★★ · Soc ★★★ · Res ★', 'L2  Power 20 · Phys ★★★ · Soc ★★★ · Res ★', 'L3  Power 30 · Phys ★★★ · Soc ★★★ · Res ★★ · HOLD'],
+      gandoe: ['L1  Power 10 · Phys ★★ · Res ★ · Cre ★★', 'L2  Power 20 · Phys ★★★ · Res ★ · Cre ★★', 'L3  Power 30 · Phys ★★★ · Res ★★ · Cre ★★ · HOLD']
+    };
+    const C = {
+      coert: { kind: 'mosje', type: 'digital', tier: 5, stars: 5, name: 'Coert', sub: 'The Hawaiian Tech Savant', art: ART.coert, pos: '50% 22%', power: 10, mp: 30, lvl: 1, abilityName: 'Extra Resources:', text: 'during your draw, pay 1 Energy to draw 1 extra card (up to 2 times per turn). Synergy: Binti, The Sharp Tongue.' },
+      hacker: { kind: 'mosje', type: 'digital', tier: 4, stars: 4, name: 'The Hacker', sub: '', power: 0, mp: 10, lvl: 1, abilityName: 'System Hack:', text: 'This Mosje gains 10 MP and you draw 1 card. Once every 5 turns.' },
+      alyssa: { kind: 'mosje', type: 'fighting', tier: 5, stars: 5, name: 'Alyssa', sub: 'Fissa Fissa!', cost: 2, art: ART.alyssa, pos: '50% 22%', power: 20, buff: '+10', mp: 40, lvl: 1, abilityName: 'Party Power:', text: 'when a Place is destroyed by a card you activated, this Mosje gains 20 MP (once per turn).', levels: LV.alyssa, flavor: 'Every victory deserves a party, every party needs a fighter!' },
+      michelle: { kind: 'mosje', type: 'fighting', tier: 4, stars: 4, name: 'Michelle', sub: 'Iron Tuk', art: ART.michelle, pos: '50% 20%', power: 20, buff: '+10', mp: 20, lvl: 1, abilityName: 'Tough Gamble (auto):', text: 'After each Quest roll 1d6; 1-3 receive half Quest reward, 4-6 receive double Quest reward.' },
+      keyboard: { kind: 'piecie', tier: 1, stars: 1, name: 'Keyboard', tag: 'GEAR' },
+      controller: { kind: 'piecie', tier: 1, stars: 1, name: 'Controller', tag: 'GEAR' },
+      protein: { kind: 'piecie', tier: 2, stars: 2, name: 'Protein Shake', tag: 'FOOD' },
+      gloves: { kind: 'piecie', tier: 2, stars: 2, name: 'Boxing Gloves', tag: 'GEAR' },
+      tehard: { kind: 'piecie', tier: 2, stars: 2, name: 'Te Hard Gaan', tag: 'ATTACK', cost: 2, art: ART.tehard, pos: '50% 40%', text: 'One of your Mosjes gets +20 Power this turn; at end of turn it loses 10 MP.' },
+      gym: { kind: 'place', tier: 2, stars: 2, name: 'The Gym', cost: 3, art: ART.gym, pos: '50% 55%', tag: 'GOOD: FIGHTING · BAD: DIGITAL', text: 'Fighting Mosjes get +10 Power. Quests that roll Physical get +1 die. At the start of each player’s turn, that player’s non-Fighting Mosjes lose 10 MP.' },
+      dutch: { kind: 'quest', type: 'fighting', name: 'Dutch courage', need: '4+', win: '+50', lose: '−30', abilityName: 'First you must:', text: 'Discard 1 substance Piecie (from your hand or a ready one). Win: jab.', rolls: 'Rolls: Physical · Prepared' },
+      calc: { kind: 'quest', type: 'digital', name: 'Calculate Odds', need: '4+', win: '+25', lose: '−15', abilityName: 'First you must:', text: 'Reveal the top 3 cards of your deck, then put them back. +1 die if 2 or more of them are the same card type.', rolls: 'Rolls: Mental · Steady' },
+      shotje: { kind: 'quest', type: 'artistic', name: 'Shotje Obby', need: '4+', win: '+35', lose: '−20', abilityName: 'First you must:', text: 'Your Mosjes’ total MP is lower than your opponent’s. Win: jab on the opponent’s Mosje with the most MP.', rolls: 'Rolls: Social · Gated' },
+      saiyan: { kind: 'piecie', tier: 2, stars: 2, name: 'Super Saiyan Mos', cost: 3, tag: 'ATTACK', text: '[card text]' },
+      dodge: { kind: 'snelle', tier: 3, stars: 3, name: 'Perfect Dodge', cost: 2, tag: 'INSTANT · ANY TURN', text: '[card text]' },
+      gandoe: { kind: 'mosje', type: 'fighting', tier: 5, stars: 5, name: 'Gandoe', sub: 'The Unpredictable Wizard', cost: 3, art: ART.gandoe, pos: '50% 30%', power: 10, mp: 10, lvl: 1, abilityName: 'Chaos Roll:', text: 'at the start of your turn roll a die: 1–2 this Mosje loses 10 MP; 3–4 nothing; 5–6 +10 Power this turn.', levels: LV.gandoe, flavor: 'Is it a healing spell? A fireball? Not even he knows until it happens!' },
+      broodje: { kind: 'piecie', tier: 2, stars: 2, name: 'Broodje Döner', cost: 1, tag: 'FOOD', art: ART.broodje, pos: '50% 50%', text: 'One of your Mosjes gains 35 MP.' },
+      emergency: { kind: 'snelle', tier: 3, stars: 3, name: 'Emergency Healings', cost: 1, tag: 'INSTANT · ANY TURN', art: ART.emergency, pos: '50% 45%', text: 'Play when one of your Mosjes is about to lose MP: it gains 25 MP first (Resilient ★★ or more: 35).' },
+      debox: { kind: 'place', tier: 2, stars: 2, name: 'De Box', cost: 2, tag: 'GOOD: FIGHTING', art: ART.debox, pos: '50% 40%', text: '[card text]' }
+    };
+
+
+    const st = this.state || {};
+    const open = st.open !== undefined ? st.open : (this.props.drawerOpen ?? false);
+    const chip = (text, color, o) => ({ text, shield: !!(o && o.shield), style: 'display: flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 999px; background: #07080f; border: 1px solid ' + color + '; color: ' + color + '; font-size: 8px; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap;' });
+    const slot = (W, H, accent) => 'position: relative; width: ' + W + 'px; height: ' + H + 'px; flex-shrink: 0; border-radius: ' + Math.round(13 * W / 240) + 'px; outline: 1px solid ' + A(accent, 0.35) + '; outline-offset: 3px; box-shadow: 0 10px 22px -10px ' + A(accent, 0.5) + ';';
+    const tileOf = (key, W, H, accent, chips) => ({ slot: slot(W, H, accent), chips: chips || [], hasDmg: false, dmg: '', f: face(C[key], W, H, 'tile') });
+    const backOf = (W, H, accent, chips) => ({ slot: slot(W, H, accent), chips: chips || [], hasDmg: false, dmg: '', f: face({ kind: 'back', name: '', peek: 'Te Hard Gaan' }, W, H, 'tile') });
+    const emptyOf = (W, H, accent) => ({ slot: 'position: relative; width: ' + W + 'px; height: ' + H + 'px; flex-shrink: 0; border-radius: 7px; border: 1.5px dashed ' + A(accent, 0.35) + '; box-sizing: border-box;', chips: [], hasDmg: false, dmg: '', f: { root: 'display: none' } });
+    const energy = (n, accent) => [0, 1, 2, 3, 4, 5].map((i) => ({ style: 'width: 14px; height: 16px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); ' + (i < n ? 'background: ' + accent + '; filter: drop-shadow(0 0 4px ' + accent + ');' : 'background: rgba(255,255,255,0.08);') }));
+    const side = (label, accent, n, mosjes, piecies, count) => ({
+      isSide: true, isMiddle: false, label, accent, energy: energy(n, accent), energyText: n + '/6', mosjes, piecies, hasCount: count !== null, count,
+      cell: 'width: 66px; flex-shrink: 0; border-radius: 10px; border: 1px solid ' + A(accent, 0.3) + '; background: rgba(7,8,15,0.55); padding: 8px 6px 10px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 5px',
+      deck: 'position: relative; width: 24px; height: 34px; border-radius: 5px; background: #050505; background-image: url(' + WAVES + '); background-size: 12px 6px; box-shadow: 0 0 0 1px rgba(255,255,255,0.3), -2px -2px 0 #050505, -2px -2px 0 1px rgba(255,255,255,0.18)',
+      discard: 'width: 22px; height: 34px; border-radius: 5px; border: 1px dashed ' + A(accent, 0.45) + '; box-sizing: border-box;'
+    });
+    // Mosjes 142×104 (beside the side cell), Piecies 118×86 (full width) — the §6 phone size
+    const MW = 142, MH = 104, PW = 118, PH = 86;
+    const sides = [
+      side('BOT', BOT, 3, [tileOf('coert', MW, MH, BOT, [chip('GYM −10/TURN', '#b79cff')]), tileOf('hacker', MW, MH, BOT, [chip('FRESH', '#9fe6ff', { shield: true })])], [tileOf('keyboard', PW, PH, BOT), tileOf('controller', PW, PH, BOT), emptyOf(PW, PH, BOT)], null),
+      { isSide: false, isMiddle: true },
+      side('GANDALF', ME, 4, [tileOf('alyssa', MW, MH, ME, [chip('READY', ME)]), tileOf('michelle', MW, MH, ME, [chip('READY', ME)])], [tileOf('protein', PW, PH, ME, [chip('READY', ME)]), tileOf('gloves', PW, PH, ME, [chip('READY', ME)]), backOf(PW, PH, ME, [chip('WAITS 1 TURN', '#c9cde6')])], 26)
+    ];
+    const quests = [
+      { name: 'Dutch courage', c: TY.fighting.c, win: '+50', lose: '−30', left: 12 },
+      { name: 'Calculate Odds', c: TY.digital.c, win: '+25', lose: '−15', left: 12 },
+      { name: 'Shotje Obby', c: TY.artistic.c, win: '+35', lose: '−20', left: 11 }
+    ].map((q) => Object.assign(q, {
+      frame: 'position: relative; width: 88px; height: 120px; flex-shrink: 0; border-radius: 10px; background: #050505; padding: 7px; box-sizing: border-box; display: flex; flex-direction: column; gap: 5px; outline: 1px solid rgba(255,255,255,0.18); outline-offset: 3px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14);',
+      window: 'flex: 1; border-radius: 4px; background-color: ' + q.c + '; background-image: url(' + WTINT + '); background-size: 18px 9px; display: flex; align-items: center; justify-content: center;'
+    }));
+    const reasons = { saiyan: 'SLOTS FULL', dodge: 'NEEDS FREE SLOT', gandoe: 'MOSJES 2/2', broodje: 'SLOTS FULL', emergency: 'NEEDS FREE SLOT', debox: 'PLACE IN PLAY' };
+    const hand = ['saiyan', 'dodge', 'gandoe', 'broodje', 'emergency', 'debox'].map((key) => ({ blocked: true, reason: reasons[key], f: face(C[key], 148, 222, 'card') }));
+    const race = [1, 2, 3].map((n) => ({ style: 'width: 8px; height: 8px; border-radius: 2px; ' + (n === 1 ? 'background: #3fd0ff;' : 'border: 1px solid rgba(63,208,255,0.5);') }));
+    return {
+      sides, quests, hand, race, drawerOpen: open ? 'true' : 'false',
+      drawerLabel: open ? 'Close hand' : 'Open hand',
+      toggle: () => this.setState({ open: !open }),
+      chevron: open ? 'transform: rotate(180deg)' : '',
+      drawer: 'position: absolute; left: 0; right: 0; bottom: 0; height: 420px; padding-bottom: 80px; box-sizing: border-box; border-radius: 22px 22px 0 0; background: rgba(12,14,28,0.97); border-top: 1px solid rgba(63,208,255,0.45); box-shadow: 0 -16px 40px rgba(0,0,0,0.6); z-index: 4; transition: transform 0.25s; transform: translateY(' + (open ? '0' : '316px') + ');'
+    };
+  }
+}
+</script>
+</body>
+</html>

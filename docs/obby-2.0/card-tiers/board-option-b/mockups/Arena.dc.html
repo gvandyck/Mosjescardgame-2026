@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MOSJES Arena — Option B desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=DM+Sans:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3fd0ff}a:hover{color:#ffffff}
+@keyframes obby-holo{from{background-position:0% 50%}to{background-position:100% 50%}}
+@keyframes obby-sweep{from{left:-40%}to{left:140%}}
+@keyframes obby-glint{0%,100%{opacity:.15}50%{opacity:.95}}
+@media (prefers-reduced-motion: reduce){*{animation-play-state:paused !important}}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; position: relative; overflow: hidden; font-family: Sora, system-ui, sans-serif; color: #eef0ff; background-color: #07080f; background-image: linear-gradient(rgba(140,160,255,0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(140,160,255,0.055) 1px, transparent 1px); background-size: 48px 48px">
+
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 60px; height: 300px; background: radial-gradient(ellipse 60% 100% at 50% 0%, rgba(255,77,109,0.12), transparent 70%)"></div>
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 560px; background: radial-gradient(ellipse 60% 100% at 50% 100%, rgba(63,208,255,0.13), transparent 70%)"></div>
+
+  <!-- Top bar -->
+  <div style="position: absolute; left: 0; right: 0; top: 0; height: 60px; padding: 0 24px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; background: rgba(7,8,15,0.94); border-bottom: 1px solid rgba(140,160,255,0.18); z-index: 50">
+    <div style="display: flex; align-items: center; gap: 20px">
+      <div style="font-size: 22px; font-weight: 800; letter-spacing: 0.06em">MOSJES <span style="color: #3fd0ff">ARENA</span></div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(63,208,255,0.6); font-size: 12px; font-weight: 700; letter-spacing: 0.14em">
+        <div style="width: 8px; height: 8px; border-radius: 50%; background: #3fd0ff; box-shadow: 0 0 8px #3fd0ff"></div>YOU • MAIN PHASE
+      </div>
+    </div>
+    <!-- Race to level 3 -->
+    <div style="display: flex; align-items: center; gap: 18px; font-size: 11px; font-weight: 700; letter-spacing: 0.14em" aria-label="Race to Level 3: you Level 1, Bot Level 1">
+      <div style="display: flex; align-items: center; gap: 8px; color: #3fd0ff">GANDALF
+        <sc-for list="{{race.me}}" as="r" hint-placeholder-count="3"><div style="{{r.style}}">{{r.n}}</div></sc-for>
+      </div>
+      <div style="color: #8d93b3">FIRST TO HOLD LVL 3 WINS</div>
+      <div style="display: flex; align-items: center; gap: 8px; color: #ff4d6d">
+        <sc-for list="{{race.bot}}" as="r" hint-placeholder-count="3"><div style="{{r.style}}">{{r.n}}</div></sc-for>BOT
+      </div>
+    </div>
+    <div style="display: flex; gap: 12px">
+      <button type="button" style="height: 40px; padding: 0 18px; border-radius: 10px; border: 1px solid rgba(255,201,77,0.7); background: rgba(255,201,77,0.08); color: #ffc94d; font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; display: flex; align-items: center; gap: 8px; cursor: pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"></path></svg>HOW TO WIN
+      </button>
+      <button type="button" style="height: 40px; padding: 0 18px; border-radius: 10px; border: 1px solid rgba(140,160,255,0.45); background: rgba(140,160,255,0.06); color: #eef0ff; font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; display: flex; align-items: center; gap: 8px; cursor: pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>BATTLE LOG
+      </button>
+    </div>
+  </div>
+
+  <!-- Rows: opponent, middle strip, you -->
+  <sc-for list="{{rows}}" as="row" hint-placeholder-count="3">
+    <div style="{{row.pos}}">
+      <sc-if value="{{row.hasLabel}}" hint-placeholder-val="{{ true }}">
+        <div style="position: absolute; left: 100px; top: -26px; font-size: 11px; font-weight: 800; letter-spacing: 0.24em; color: {{row.accent}}">{{row.label}}</div>
+      </sc-if>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <!-- Energy column -->
+        <div style="width: 88px; height: 176px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px">
+          <sc-if value="{{row.hasEnergy}}" hint-placeholder-val="{{ true }}">
+            <sc-for list="{{row.energy}}" as="e" hint-placeholder-count="6">
+              <div style="{{e.style}}">{{e.mark}}</div>
+            </sc-for>
+            <div style="margin-top: 4px; font-size: 16px; font-weight: 800; color: {{row.accent}}; white-space: nowrap">{{row.energyText}}</div>
+            <div style="font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #8d93b3; white-space: nowrap">{{row.energyHint}}</div>
+          </sc-if>
+        </div>
+
+        <!-- Slots -->
+        <sc-for list="{{row.tiles}}" as="t" hint-placeholder-count="7">
+          <div style="{{t.slot}}" onMouseEnter="{{t.enter}}" onMouseLeave="{{leave}}">
+            <sc-if value="{{t.isCard}}" hint-placeholder-val="{{ true }}">
+              <div style="{{t.f.root}}">
+                <div style="{{t.f.waves}}"></div>
+                <div style="{{t.f.light}}"></div>
+                <div style="{{t.f.win}}">
+                  <sc-if value="{{t.f.hasArt}}" hint-placeholder-val="{{ true }}"><img src="{{t.f.art}}" alt="" style="{{t.f.img}}"></sc-if>
+                  <sc-if value="{{t.f.isPh}}" hint-placeholder-val="{{ false }}"><div style="{{t.f.ph}}"></div></sc-if>
+                  <sc-if value="{{t.f.isQuest}}" hint-placeholder-val="{{ false }}">
+                    <div style="{{t.f.qwaves}}"></div>
+                    <svg style="{{t.f.die}}" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#ffffff" stroke-width="4"></rect><circle cx="20" cy="20" r="5" fill="#fff"></circle><circle cx="44" cy="20" r="5" fill="#fff"></circle><circle cx="32" cy="32" r="5" fill="#fff"></circle><circle cx="20" cy="44" r="5" fill="#fff"></circle><circle cx="44" cy="44" r="5" fill="#fff"></circle></svg>
+                  </sc-if>
+                  <sc-if value="{{t.f.isBack}}" hint-placeholder-val="{{ false }}">
+                    <div style="{{t.f.backWaves}}"></div>
+                    <div style="{{t.f.emblem}}">OBBY</div>
+                  </sc-if>
+                  <div style="{{t.f.cosmos}}"></div>
+                  <div style="{{t.f.sheen}}"></div>
+                  <div style="{{t.f.fadeTop}}"></div>
+                  <div style="{{t.f.fadeBot}}"></div>
+                  <div style="{{t.f.holo}}"></div>
+                  <div style="{{t.f.sweep}}"></div>
+                  <sc-if value="{{t.f.t5}}" hint-placeholder-val="{{ false }}">
+                    <sc-for list="{{t.f.glints}}" as="g" hint-placeholder-count="3">
+                      <svg style="{{g.style}}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0 L13.6 10.4 L24 12 L13.6 13.6 L12 24 L10.4 13.6 L0 12 L10.4 10.4 Z" fill="#ffffff"></path></svg>
+                    </sc-for>
+                  </sc-if>
+                  <sc-if value="{{t.f.hasMp}}" hint-placeholder-val="{{ false }}">
+                    <div style="{{t.f.mpTrack}}"><div style="{{t.f.mpFill}}"></div><div style="{{t.f.mpDmg}}"></div></div>
+                  </sc-if>
+                </div>
+                <div style="{{t.f.ring}}"></div>
+                <div style="{{t.f.artRing}}"></div>
+                <div style="{{t.f.diaRow}}">
+                  <sc-for list="{{t.f.dia}}" as="d" hint-placeholder-count="2"><div style="{{d.style}}"></div></sc-for>
+                </div>
+
+                <!-- Header -->
+                <sc-if value="{{t.f.plainHead}}" hint-placeholder-val="{{ true }}">
+                  <div style="{{t.f.head}}"><span style="{{t.f.nameS}}">{{t.f.name}}</span><span style="{{t.f.subS}}">{{t.f.sub}}</span></div>
+                </sc-if>
+                <sc-if value="{{t.f.isQuest}}" hint-placeholder-val="{{ false }}">
+                  <div style="{{t.f.head}}">
+                    <div style="{{t.f.needBox}}"><div style="{{t.f.needN}}">{{t.f.need}}</div><div style="{{t.f.needL}}">NEED</div></div>
+                    <div style="{{t.f.divider}}"></div>
+                    <span style="{{t.f.nameS}}">{{t.f.name}}</span>
+                    <div style="{{t.f.pips}}"><div style="{{t.f.pip}}"></div><div style="{{t.f.pip}}"></div></div>
+                  </div>
+                </sc-if>
+
+                <!-- Footers -->
+                <sc-if value="{{t.f.isMosje}}" hint-placeholder-val="{{ true }}">
+                  <div style="{{t.f.foot}}">
+                    <div>
+                      <div style="display: flex; align-items: baseline; gap: 4px"><span style="{{t.f.numS}}">{{t.f.power}}</span><sc-if value="{{t.f.hasBuff}}" hint-placeholder-val="{{ false }}"><span style="{{t.f.buffS}}">{{t.f.buff}}</span></sc-if></div>
+                      <div style="{{t.f.labS}}">POWER</div>
+                    </div>
+                    <div style="{{t.f.lvlS}}">L{{t.f.lvl}}</div>
+                    <div style="text-align: right">
+                      <div style="display: flex; align-items: baseline; gap: 4px; justify-content: flex-end"><sc-if value="{{t.f.hasMpWas}}" hint-placeholder-val="{{ false }}"><span style="{{t.f.mpWasS}}">{{t.f.mpWas}}</span></sc-if><span style="{{t.f.mpNumS}}">{{t.f.mpNow}}</span></div>
+                      <div style="{{t.f.labS}}">MP</div>
+                    </div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{t.f.isItem}}" hint-placeholder-val="{{ false }}">
+                  <div style="{{t.f.foot}}"><div style="display: flex; align-items: center; gap: 6px; min-width: 0"><span style="{{t.f.pillS}}">{{t.f.pill}}</span><span style="{{t.f.tagS}}">{{t.f.tag}}</span></div></div>
+                </sc-if>
+                <sc-if value="{{t.f.isQuest}}" hint-placeholder-val="{{ false }}">
+                  <div style="{{t.f.foot}}">
+                    <div><div style="{{t.f.numS}}">{{t.f.winV}}</div><div style="{{t.f.labS}}">WIN</div></div>
+                    <span style="{{t.f.pillS}}">{{t.f.pill}}</span>
+                    <div style="text-align: right"><div style="{{t.f.numS}}">{{t.f.lose}}</div><div style="{{t.f.labS}}">LOSE</div></div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{t.f.hasPeek}}" hint-placeholder-val="{{ false }}">
+                  <div style="{{t.f.peekS}}">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>{{t.f.peek}}
+                  </div>
+                </sc-if>
+                <sc-if value="{{t.hasDmg}}" hint-placeholder-val="{{ false }}">
+                  <div style="position: absolute; left: 0; right: 0; top: 50px; text-align: center; font-size: 46px; font-weight: 800; color: #ff4d6d; text-shadow: 0 0 18px rgba(255,77,109,0.8), 0 2px 0 #000">{{t.dmg}}</div>
+                </sc-if>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{t.isEmpty}}" hint-placeholder-val="{{ false }}">
+              <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; letter-spacing: 0.22em; color: #6f7699">{{t.emptyLabel}}</div>
+            </sc-if>
+            <sc-if value="{{t.isDeck}}" hint-placeholder-val="{{ false }}">
+              <div style="{{t.stack}}">
+                <div style="{{t.stackWaves}}"></div>
+                <div style="position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; transform: translate(-50%, -50%); border-radius: 50%; border: 1px solid rgba(255,255,255,0.5); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; letter-spacing: 0.16em">OBBY</div>
+              </div>
+              <sc-if value="{{t.hasCount}}" hint-placeholder-val="{{ true }}">
+                <div style="position: absolute; right: 8px; bottom: 8px; min-width: 34px; height: 30px; padding: 0 9px; box-sizing: border-box; border-radius: 999px; background: {{t.accent}}; color: #07080f; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 12px {{t.accent}}">{{t.count}}</div>
+              </sc-if>
+            </sc-if>
+
+            <sc-if value="{{t.hasAction}}" hint-placeholder-val="{{ false }}">
+              <button type="button" onClick="{{t.action}}" style="{{t.actionS}}">{{t.actionText}}</button>
+            </sc-if>
+            <!-- Status chips hang under the slot -->
+            <div style="position: absolute; right: 8px; bottom: -13px; display: flex; gap: 6px; z-index: 3">
+              <sc-for list="{{t.chips}}" as="c" hint-placeholder-count="0">
+                <div style="{{c.style}}">
+                  <sc-if value="{{c.shield}}" hint-placeholder-val="{{ false }}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path></svg></sc-if>{{c.text}}
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+
+        <sc-if value="{{row.isMiddle}}" hint-placeholder-val="{{ false }}">
+          <div style="width: 492px; height: 176px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px">
+            <sc-if value="{{attackBanner.show}}" hint-placeholder-val="{{ false }}">
+              <div style="padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(255,77,109,0.7); background: rgba(255,77,109,0.1); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: #ffd0d9; white-space: nowrap">{{attackBanner.text}}</div>
+            </sc-if>
+            <button type="button" style="width: 270px; height: 92px; border: 0; clip-path: polygon(18px 0, 100% 0, calc(100% - 18px) 100%, 0 100%); background: #3fd0ff; color: #07080f; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+              <span style="font-size: 24px; font-weight: 800; letter-spacing: 0.12em">END TURN</span>
+              <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em">2 ACTIONS LEFT</span>
+            </button>
+            <div style="font-size: 11px; color: #8d93b3; letter-spacing: 0.06em">Alyssa and Michelle can still taks or Quest</div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-for>
+
+  <!-- Hand -->
+  <sc-for list="{{hand}}" as="h" hint-placeholder-count="6">
+    <div style="{{h.wrap}}" onMouseEnter="{{h.enter}}" onMouseLeave="{{leave}}">
+      <sc-if value="{{h.blocked}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; left: 50%; top: -30px; transform: translateX(-50%); white-space: nowrap; padding: 4px 10px; border-radius: 999px; background: rgba(7,8,15,0.92); border: 1px solid rgba(255,255,255,0.25); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: #c9cde6">{{h.reason}}</div>
+      </sc-if>
+      <div style="{{h.f.root}}">
+        <div style="{{h.f.waves}}"></div>
+        <div style="{{h.f.light}}"></div>
+        <div style="{{h.f.win}}">
+          <sc-if value="{{h.f.hasArt}}" hint-placeholder-val="{{ true }}"><img src="{{h.f.art}}" alt="" style="{{h.f.img}}"></sc-if>
+          <sc-if value="{{h.f.isPh}}" hint-placeholder-val="{{ false }}"><div style="{{h.f.ph}}"></div></sc-if>
+          <div style="{{h.f.cosmos}}"></div>
+          <div style="{{h.f.sheen}}"></div>
+          <div style="{{h.f.fadeTop}}"></div>
+          <div style="{{h.f.fadeBot}}"></div>
+          <div style="{{h.f.holo}}"></div>
+          <div style="{{h.f.sweep}}"></div>
+          <sc-if value="{{h.f.t5}}" hint-placeholder-val="{{ false }}">
+            <sc-for list="{{h.f.glints}}" as="g" hint-placeholder-count="3">
+              <svg style="{{g.style}}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0 L13.6 10.4 L24 12 L13.6 13.6 L12 24 L10.4 13.6 L0 12 L10.4 10.4 Z" fill="#ffffff"></path></svg>
+            </sc-for>
+          </sc-if>
+        </div>
+        <div style="{{h.f.ring}}"></div>
+        <div style="{{h.f.artRing}}"></div>
+        <div style="{{h.f.diaRow}}"><sc-for list="{{h.f.dia}}" as="d" hint-placeholder-count="2"><div style="{{d.style}}"></div></sc-for></div>
+        <sc-if value="{{h.f.hasCost}}" hint-placeholder-val="{{ true }}">
+          <div style="{{h.f.costBox}}"><div style="{{h.f.costN}}">{{h.f.cost}}</div><div style="{{h.f.costL}}">{{h.f.costLabel}}</div></div>
+          <div style="{{h.f.divider}}"></div>
+        </sc-if>
+        <div style="{{h.f.nameBox}}"><div style="{{h.f.nameS}}">{{h.f.name}}</div><div style="{{h.f.subS}}">{{h.f.sub}}</div></div>
+        <div style="{{h.f.plate}}"><span style="font-weight: 700; color: #ffffff">{{h.f.abilityName}}</span> {{h.f.text}}</div>
+        <sc-if value="{{h.f.isMosje}}" hint-placeholder-val="{{ false }}">
+          <div style="{{h.f.foot}}">
+            <div><div style="{{h.f.numS}}">{{h.f.power}}</div><div style="{{h.f.labS}}">POWER</div></div>
+            <div style="text-align: center"><div style="{{h.f.lvlS}}">LVL {{h.f.lvl}}</div><div style="{{h.f.typeS}}">{{h.f.typeLine}}</div></div>
+            <div style="text-align: right"><div style="{{h.f.numS}}">{{h.f.mp}}</div><div style="{{h.f.labS}}">MP</div></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{h.f.isItem}}" hint-placeholder-val="{{ true }}">
+          <div style="{{h.f.foot}}"><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 5px"><span style="{{h.f.pillS}}">{{h.f.pill}}</span><span style="{{h.f.tagS}}">{{h.f.tag}}</span></div></div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-for>
+
+  <!-- Docked hover panel: the real card, bigger, plus the off-face info -->
+  <sc-if value="{{showPanel}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 1530px; top: 150px; width: 360px; display: flex; flex-direction: column; gap: 10px; pointer-events: none; z-index: 40">
+      <div style="{{p.f.root}}">
+        <div style="{{p.f.waves}}"></div>
+        <div style="{{p.f.light}}"></div>
+        <div style="{{p.f.win}}">
+          <sc-if value="{{p.f.hasArt}}" hint-placeholder-val="{{ true }}"><img src="{{p.f.art}}" alt="" style="{{p.f.img}}"></sc-if>
+          <sc-if value="{{p.f.isPh}}" hint-placeholder-val="{{ false }}"><div style="{{p.f.ph}}"></div></sc-if>
+          <sc-if value="{{p.f.isQuest}}" hint-placeholder-val="{{ false }}">
+            <div style="{{p.f.qwaves}}"></div>
+            <svg style="{{p.f.die}}" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#ffffff" stroke-width="4"></rect><circle cx="20" cy="20" r="5" fill="#fff"></circle><circle cx="44" cy="20" r="5" fill="#fff"></circle><circle cx="32" cy="32" r="5" fill="#fff"></circle><circle cx="20" cy="44" r="5" fill="#fff"></circle><circle cx="44" cy="44" r="5" fill="#fff"></circle></svg>
+          </sc-if>
+          <div style="{{p.f.cosmos}}"></div>
+          <div style="{{p.f.sheen}}"></div>
+          <div style="{{p.f.fadeTop}}"></div>
+          <div style="{{p.f.fadeBot}}"></div>
+          <div style="{{p.f.holo}}"></div>
+          <div style="{{p.f.sweep}}"></div>
+          <sc-if value="{{p.f.t5}}" hint-placeholder-val="{{ false }}">
+            <sc-for list="{{p.f.glints}}" as="g" hint-placeholder-count="3">
+              <svg style="{{g.style}}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0 L13.6 10.4 L24 12 L13.6 13.6 L12 24 L10.4 13.6 L0 12 L10.4 10.4 Z" fill="#ffffff"></path></svg>
+            </sc-for>
+          </sc-if>
+        </div>
+        <div style="{{p.f.ring}}"></div>
+        <div style="{{p.f.artRing}}"></div>
+        <div style="{{p.f.sideL}}">OBBY CARD GAME</div>
+        <div style="{{p.f.sideR}}">OBBY CARD GAME</div>
+        <div style="{{p.f.diaRow}}"><sc-for list="{{p.f.dia}}" as="d" hint-placeholder-count="2"><div style="{{d.style}}"></div></sc-for></div>
+        <sc-if value="{{p.f.hasCost}}" hint-placeholder-val="{{ true }}">
+          <div style="{{p.f.costBox}}"><div style="{{p.f.costN}}">{{p.f.cost}}</div><div style="{{p.f.costL}}">{{p.f.costLabel}}</div></div>
+          <div style="{{p.f.divider}}"></div>
+        </sc-if>
+        <div style="{{p.f.nameBox}}"><div style="{{p.f.nameS}}">{{p.f.name}}</div><div style="{{p.f.subS}}">{{p.f.sub}}</div></div>
+        <div style="{{p.f.plate}}">
+          <span style="font-weight: 700; color: #ffffff">{{p.f.abilityName}}</span> {{p.f.text}}
+          <sc-if value="{{p.f.hasLevels}}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 2px">
+              <sc-for list="{{p.f.levels}}" as="lv" hint-placeholder-count="3"><div style="{{lv.style}}">{{lv.text}}</div></sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{p.f.hasRolls}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px; font-weight: 700; color: #c9cde6">{{p.f.rolls}}</div></sc-if>
+        </div>
+        <sc-if value="{{p.f.isMosje}}" hint-placeholder-val="{{ false }}">
+          <div style="{{p.f.foot}}">
+            <div><div style="{{p.f.numS}}">{{p.f.power}}</div><div style="{{p.f.labS}}">POWER</div></div>
+            <div style="text-align: center"><div style="{{p.f.lvlS}}">LVL {{p.f.lvl}}</div><div style="{{p.f.typeS}}">{{p.f.typeLine}}</div></div>
+            <div style="text-align: right"><div style="{{p.f.numS}}">{{p.f.mp}}</div><div style="{{p.f.labS}}">MP</div></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{p.f.isItem}}" hint-placeholder-val="{{ true }}">
+          <div style="{{p.f.foot}}"><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 5px"><span style="{{p.f.pillS}}">{{p.f.pill}}</span><span style="{{p.f.tagS}}">{{p.f.tag}}</span></div></div>
+        </sc-if>
+        <sc-if value="{{p.f.isQuest}}" hint-placeholder-val="{{ false }}">
+          <div style="{{p.f.foot}}">
+            <div><div style="{{p.f.numS}}">{{p.f.winV}}</div><div style="{{p.f.labS}}">WIN</div></div>
+            <span style="{{p.f.pillS}}">{{p.f.pill}}</span>
+            <div style="text-align: right"><div style="{{p.f.numS}}">{{p.f.lose}}</div><div style="{{p.f.labS}}">LOSE</div></div>
+          </div>
+        </sc-if>
+      </div>
+      <div style="border-radius: 14px; background: rgba(12,14,28,0.94); border: 1px solid rgba(140,160,255,0.22); padding: 12px 14px; font-family: 'DM Sans', system-ui, sans-serif; font-size: 13px; line-height: 1.45; color: #dfe3f7; display: flex; flex-direction: column; gap: 6px">
+        <sc-if value="{{p.hasFlavor}}" hint-placeholder-val="{{ true }}"><div style="font-style: italic">{{p.flavor}}</div></sc-if>
+        <div style="display: flex; align-items: center; gap: 10px; font-family: Sora, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.08em">
+          <span style="color: #ffc94d; letter-spacing: 0.14em">{{p.stars}}</span>
+          <sc-if value="{{p.limit}}" hint-placeholder-val="{{ false }}"><span style="color: #ffc94d">LIMIT 1 PER DECK</span></sc-if>
+          <span style="color: #8d93b3">{{p.reminder}}</span>
+        </div>
+        <sc-for list="{{p.notes}}" as="n" hint-placeholder-count="1">
+          <div style="{{n.style}}">{{n.text}}</div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <div style="position: absolute; right: 16px; bottom: 10px; font-size: 11px; color: #6f7699; letter-spacing: 0.1em">VERSION 2.0-A.11</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"preview":{"editor":"enum","options":["None","Hand: Gandoe","Field: Alyssa","Attack: Alyssa → Coert"],"default":"None"},"playability":{"editor":"boolean","default":true},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // ── Tokens from Card Tier Style Reference ──
+    const ME = '#3fd0ff', BOT = '#ff4d6d';
+    const TY = {
+      fighting: { c: '#C2410C', t: '#FFEDD5', line: 'FIGHTING MOSJE', q: 'FIGHTING QUEST' },
+      digital: { c: '#0E7490', t: '#CFFAFE', line: 'DIGITAL MOSJE', q: 'DIGITAL QUEST' },
+      artistic: { c: '#A21CAF', t: '#FAE8FF', line: 'ARTISTIC MOSJE', q: 'ARTISTIC QUEST' },
+      piecie: { c: '#15803D', t: '#DCFCE7', line: 'PIECIE' },
+      place: { c: '#6D28D9', t: '#EDE9FE', line: 'PLACE' },
+      snelle: { c: '#A16207', t: '#FEF9C3', line: 'SNELLE' }
+    };
+    const WAVES = '/_blob/100ff5a719280843a8a3595b136b6779', WTINT = '/_blob/9c14c1404e4a5cd05859e6f2e7a840b8';
+    const ART = {
+      alyssa: '/_blob/2afb0044d8084004258962690d361631', coert: '/_blob/83a3dfd9e8337cf0726dc1f6a1eab475',
+      gandoe: '/_blob/b71be4a5a4a3cfb2741d9681d9a5d173', michelle: '/_blob/8c615d7b2ab986d87381e1c3f65ca8b4',
+      broodje: '/_blob/132802c1889bb8d93122e73d30c0e7d5', emergency: '/_blob/bbe5bbf5e871e69ee35e8b506047bca5',
+      tehard: '/_blob/af83d27dc7e980552793c250d7297e79', gym: '/_blob/73f3ea6a4fe2293dd13bf83bdf229e2d',
+      debox: '/_blob/7cfa5211b7b4ddbae63e90675ef29026'
+    };
+    const A = (h, a) => { const n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
+    const P = (n) => (Math.round(n * 100) / 100) + 'px';
+    const NONE = 'display: none';
+    const RB = 'conic-gradient(from 200deg, #F6D36A, #FF8FB4, #86C9FF, #9CF0C2, #F6D36A)';
+    const MASK = '-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;';
+    const COSMOS = [[12,18,1.4],[28,62,1],[44,30,2],[58,78,1],[71,22,1.4],[83,54,1],[91,84,2],[8,88,1],[36,92,1.4],[64,8,1],[20,44,1],[50,50,1.4]].map(([x, y, s]) => 'radial-gradient(' + s + 'px ' + s + 'px at ' + x + '% ' + y + '%, #ffffff, transparent)').join(', ');
+
+    // ── One face builder for every card size: mode "tile" (landscape board tile) or "card" (portrait, 440×660 units) ──
+    const face = (c, W, H, mode, o) => {
+      o = o || {};
+      const tile = mode === 'tile';
+      const u = tile ? W / 240 : W / 440;
+      const ty = TY[c.kind === 'mosje' || c.kind === 'quest' ? c.type : c.kind] || TY.piecie;
+      const col = ty.c, tint = ty.t;
+      const tier = c.kind === 'quest' || c.kind === 'back' ? 1 : c.kind === 'mosje' ? (c.tier >= 5 ? 5 : 4) : c.tier;   // Mosjes are only ever tier 4 (base) or 5 (foil)
+      const boxed = tier <= 3 && c.kind !== 'mosje', full = !boxed;   // boxed layout is never used for Mosjes (they are tier 4/5)
+      const anim = !!o.animate;
+      const f = (n, min) => P(Math.max(n * u, min || 0));
+      const L = {};
+      const win = c.kind === 'back' ? { l: 0, r: 0, t: 0, b: 0 } : tile ? (boxed ? { l: 9, r: 9, t: 31, b: 31 } : { l: 6, r: 6, t: 6, b: 6 }) : (boxed ? { l: 24, r: 24, t: 124, b: 312 } : { l: 18, r: 18, t: 18, b: 18 });
+      L.root = 'position: relative; width: ' + P(W) + '; height: ' + P(H) + '; border-radius: ' + P((tile ? 13 : 24) * u) + '; overflow: hidden; background: #050505; flex-shrink: 0; color: #ffffff; font-family: Sora, system-ui, sans-serif; box-shadow: 0 ' + P(10 * u) + ' ' + P(26 * u) + ' rgba(0,0,0,0.65)' + (tier === 3 ? ', 0 0 ' + P(24 * u) + ' rgba(255,190,120,0.08)' : '') + ';' + (o.dim ? ' filter: saturate(0.55) brightness(0.8);' : '');
+      L.waves = boxed && c.kind !== 'back' ? 'position: absolute; inset: 0; background-image: url(' + WAVES + '); background-size: ' + P(30 * u) + ' ' + P(15 * u) + '; opacity: ' + (tier === 3 ? 0.07 : 0.05) + ';' : NONE;
+      L.light = boxed ? 'position: absolute; inset: 0; background: radial-gradient(circle at 0 0, rgba(255,255,255,0.09), transparent 55%);' : NONE;
+      L.win = 'position: absolute; left: ' + P(win.l * u) + '; right: ' + P(win.r * u) + '; top: ' + P(win.t * u) + '; bottom: ' + P(win.b * u) + '; border-radius: ' + P((tile ? 4 : 6) * u) + '; overflow: hidden; background: ' + (c.kind === 'quest' ? col : '#0b0b0f') + ';' + (c.kind === 'back' ? '' : boxed ? ' box-shadow: 0 0 0 1px rgba(255,255,255,0.14), 0 0 0 ' + P(3 * u) + ' #000, 0 0 0 ' + P(4 * u) + ' rgba(255,255,255,0.07);' : '');
+      L.hasArt = !!c.art; L.art = c.art || '';
+      L.img = 'position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: ' + (c.pos || '50% 30%') + ';';
+      L.isPh = !c.art && c.kind !== 'quest' && c.kind !== 'back';
+      L.ph = 'position: absolute; inset: 0; background: linear-gradient(160deg, ' + A(col, 0.95) + ', ' + A(col, 0.35) + ' 55%, #050505);';
+      L.isQuest = c.kind === 'quest';
+      L.qwaves = 'position: absolute; inset: 0; background-image: url(' + WTINT + '); background-size: ' + P(36 * u) + ' ' + P(18 * u) + ';';
+      const D = (tile ? 44 : 92) * u;
+      L.die = 'position: absolute; left: 50%; top: 50%; width: ' + P(D) + '; height: ' + P(D) + '; transform: translate(-50%, -50%);';
+      L.isBack = c.kind === 'back';
+      L.backWaves = 'position: absolute; inset: 0; background-image: url(' + WAVES + '); background-size: ' + P(30 * u) + ' ' + P(15 * u) + '; opacity: 0.12;';
+      L.emblem = 'position: absolute; left: 50%; top: 50%; width: ' + P(58 * u) + '; height: ' + P(58 * u) + '; transform: translate(-50%, -50%); border-radius: 50%; border: 1px solid rgba(255,255,255,0.55); background: #050505; display: flex; align-items: center; justify-content: center; font-size: ' + f(11, 9) + '; font-weight: 800; letter-spacing: 0.16em;';
+      L.cosmos = tier === 3 && boxed ? 'position: absolute; inset: 0; background-image: ' + COSMOS + '; mix-blend-mode: screen; opacity: 0.3;' : NONE;
+      L.sheen = tier === 3 && boxed ? 'position: absolute; inset: 0; background: ' + RB + '; mix-blend-mode: color-dodge; opacity: 0.1;' : NONE;
+      L.fadeTop = full ? 'position: absolute; left: 0; right: 0; top: 0; height: ' + P((tile ? 64 : 150) * u) + '; background: linear-gradient(180deg, rgba(0,0,0,0.88), rgba(0,0,0,0));' : NONE;
+      L.fadeBot = full ? 'position: absolute; left: 0; right: 0; bottom: 0; height: ' + P((tile ? 76 : 270) * u) + '; background: linear-gradient(0deg, rgba(0,0,0,0.92), rgba(0,0,0,0));' : NONE;
+      L.t5 = tier === 5;
+      L.holo = L.t5 ? 'position: absolute; inset: 0; background-image: repeating-linear-gradient(115deg, #FF5FC4 0%, #FFD36E 10%, #6DFFC9 20%, #62A0FF 30%, #C58BFF 40%, #FF5FC4 50%); background-size: 230% 230%; background-position: 30% 50%; mix-blend-mode: overlay; opacity: 0.4;' + (anim ? ' animation: obby-holo 9s ease-in-out infinite alternate;' : '') : NONE;
+      L.sweep = L.t5 ? 'position: absolute; top: -10%; bottom: -10%; width: 30%; left: ' + (anim ? '-40%' : '58%') + '; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.85), rgba(255,255,255,0)); transform: skewX(-18deg); mix-blend-mode: screen; opacity: 0.3;' + (anim ? ' animation: obby-sweep 6s linear infinite;' : '') : NONE;
+      const gs = Math.max((tile ? 18 : 30) * u, 8);
+      L.glints = [[22, 16], [88, 30], [55, 8]].map((p, i) => ({ style: 'position: absolute; left: ' + p[0] + '%; top: ' + p[1] + '%; width: ' + P(gs) + '; height: ' + P(gs) + '; margin: ' + P(-gs / 2) + ' 0 0 ' + P(-gs / 2) + '; opacity: 0.85;' + (anim ? ' animation: obby-glint 3.2s ease-in-out ' + (i * 0.9) + 's infinite;' : '') }));
+      const rw = P(Math.max(2 * u, 1.5));
+      // Outer border only (tier 3 no longer rings the art window). Full-art Mosjes carry the ring inside their black frame.
+      const ri = P((tile ? (full ? 2.5 : 3.5) : (full ? 7 : 6)) * u), rr = P((tile ? (full ? 11 : 10) : 18) * u);
+      if (tier === 1) L.ring = 'position: absolute; inset: ' + ri + '; border-radius: ' + rr + '; border: 1px solid rgba(255,255,255,' + (full ? 0.3 : 0.14) + '); pointer-events: none;';
+      else if (tier === 2) L.ring = 'position: absolute; inset: ' + ri + '; border-radius: ' + rr + '; border: ' + rw + ' solid ' + col + '; pointer-events: none;';
+      else if (tier === 3) L.ring = 'position: absolute; inset: ' + ri + '; border-radius: ' + rr + '; padding: ' + P(Math.max(1.25 * u, 1)) + '; background: ' + RB + '; ' + MASK + ' pointer-events: none;';
+      else L.ring = NONE;
+      L.artRing = NONE;
+      const ds = Math.max(5 * u, 3.5);
+      const nd = c.kind === 'quest' || c.kind === 'back' ? 0 : c.kind === 'mosje' ? tier : (c.stars || tier);
+      L.dia = Array.from({ length: nd }, () => ({ style: 'width: ' + P(ds) + '; height: ' + P(ds) + '; background: ' + col + '; transform: rotate(45deg); box-shadow: 0 0 ' + P(ds * 1.6) + ' ' + col + ';' }));
+      L.diaRow = 'position: absolute; left: 0; right: 0; top: ' + P((tile ? 4.5 : 20) * u) + '; display: flex; justify-content: center; gap: ' + P(ds) + '; pointer-events: none;';
+      L.name = c.name; L.sub = c.sub || '';
+      L.isMosje = c.kind === 'mosje';
+      L.isItem = c.kind === 'piecie' || c.kind === 'snelle' || c.kind === 'place';
+      L.plainHead = !L.isQuest && !L.isBack;
+      L.pill = c.kind === 'quest' ? ty.q : ty.line; L.tag = c.tag || '';
+      L.power = c.power; L.mp = c.mp; L.lvl = c.lvl || 1; L.typeLine = ty.line;
+      L.need = c.need || ''; L.lose = c.lose || ''; L.text = c.text || '';
+      L.winV = c.win;
+      L.abilityName = c.abilityName || '';
+      L.hasCost = c.cost !== undefined || L.isQuest;
+      L.cost = L.isQuest ? c.need : c.cost; L.costLabel = L.isQuest ? 'NEED' : 'COST';
+      L.hasRolls = !!c.rolls; L.rolls = c.rolls || '';
+      L.hasLevels = !!c.levels;
+      L.levels = (c.levels || []).map((t, i) => ({ text: t, style: 'font-size: ' + f(10.5, 10) + '; padding: 1px 6px; border-radius: 3px; ' + (i + 1 === (c.lvl || 1) ? 'background: rgba(255,255,255,0.07); color: #ffffff; border-left: 2px solid ' + col + ';' : 'color: rgba(255,255,255,0.45); border-left: 2px solid transparent;') }));
+      L.hasPeek = !!c.peek; L.peek = c.peek || '';
+      L.peekS = 'position: absolute; left: ' + P(10 * u) + '; right: ' + P(10 * u) + '; bottom: ' + P(9 * u) + '; display: flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 7px; background: rgba(5,5,5,0.82); font-size: ' + f(10, 9) + '; font-weight: 700; color: #dfe3f7; white-space: nowrap; overflow: hidden;';
+      const pill = (fs) => 'display: inline-block; padding: ' + P(Math.max(2 * u, 1.5)) + ' ' + P(Math.max(7 * u, 5)) + '; border-radius: 999px; background: ' + col + '; color: #ffffff; font-size: ' + fs + '; font-weight: 700; letter-spacing: 0.12em; white-space: nowrap;';
+      if (tile) {
+        L.head = 'position: absolute; left: ' + P(12 * u) + '; right: ' + P(12 * u) + '; top: ' + P((L.isQuest ? 8 : 11) * u) + '; display: flex; align-items: ' + (L.isQuest ? 'center' : 'baseline') + '; gap: ' + P(6 * u) + '; text-shadow: 0 1px 6px rgba(0,0,0,0.6);';
+        L.nameS = 'font-size: ' + f(15, 11) + '; font-weight: 800; line-height: 1.05; white-space: nowrap;';
+        L.subS = 'font-size: ' + f(9.5, 8) + '; font-weight: 600; color: rgba(255,255,255,0.78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;';
+        L.needBox = 'line-height: 1;'; L.needN = 'font-size: ' + f(19, 12) + '; font-weight: 800;'; L.needL = 'font-size: ' + f(6, 6) + '; font-weight: 700; letter-spacing: 0.16em; color: rgba(255,255,255,0.75);';
+        L.divider = 'width: 1px; align-self: stretch; background: rgba(255,255,255,0.28);';
+        L.pips = 'margin-left: auto; display: flex; gap: ' + P(3 * u) + ';'; L.pip = 'width: ' + P(7 * u) + '; height: ' + P(7 * u) + '; border-radius: 50%; border: 1px solid rgba(255,255,255,0.75);';
+        L.foot = 'position: absolute; left: ' + P(12 * u) + '; right: ' + P(12 * u) + '; bottom: ' + P((full ? 12 : 7) * u) + '; display: flex; align-items: flex-end; justify-content: space-between; gap: 6px;';
+        L.numS = 'font-size: ' + f(21, 13) + '; font-weight: 800; line-height: 1;';
+        L.labS = 'font-size: ' + f(6.5, 6) + '; font-weight: 700; letter-spacing: 0.16em; color: rgba(255,255,255,0.72); margin-top: 2px;';
+        L.lvlS = 'padding: 1px ' + P(6 * u) + '; border-radius: ' + P(4 * u) + '; background: ' + col + '; color: ' + tint + '; font-size: ' + f(9, 8) + '; font-weight: 800; margin-bottom: ' + P(3 * u) + ';';
+        L.pillS = pill(f(7.5, 7.5)); L.tagS = 'font-size: ' + f(7.5, 7.5) + '; font-weight: 700; letter-spacing: 0.14em; color: rgba(255,255,255,0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;';
+        L.buffS = 'font-size: ' + f(8, 8) + '; font-weight: 800; color: #ffffff; background: ' + TY.place.c + '; padding: 0 4px; border-radius: 4px;';
+        L.mpWasS = 'font-size: ' + f(11, 9) + '; font-weight: 700; color: rgba(255,255,255,0.5); text-decoration: line-through;';
+        const mph = Math.max(3 * u, 2);
+        L.hasMp = L.isMosje;
+        const mp = c.mp || 0, dmg = c.dmgPreview || 0, after = Math.max(0, mp - dmg);
+        L.mpTrack = 'position: absolute; left: 0; right: 0; bottom: 0; height: ' + P(mph) + '; background: rgba(255,255,255,0.16);';
+        L.mpFill = 'position: absolute; left: 0; top: 0; bottom: 0; width: ' + after + '%; background: #ffffff;';
+        L.mpDmg = dmg ? 'position: absolute; top: 0; bottom: 0; left: ' + after + '%; width: ' + (mp - after) + '%; background: #ff4d6d; box-shadow: 0 0 8px #ff4d6d;' : NONE;
+        L.hasMpWas = !!dmg; L.mpWas = mp; L.mpNow = dmg ? after : mp;
+        L.mpNumS = L.numS + (dmg ? ' color: #ff4d6d;' : '');
+        L.hasBuff = !!c.buff; L.buff = c.buff || '';
+      } else {
+        L.costBox = 'position: absolute; left: ' + P(30 * u) + '; top: ' + P(32 * u) + '; text-align: center; line-height: 1;';
+        L.costN = 'font-size: ' + f(44, 18) + '; font-weight: 800;';
+        L.costL = 'font-size: ' + f(8, 6) + '; font-weight: 700; letter-spacing: 0.16em; margin-top: ' + P(5 * u) + ';';
+        L.divider = 'position: absolute; left: ' + P(86 * u) + '; top: ' + P(36 * u) + '; width: 1px; height: ' + P(50 * u) + '; background: rgba(255,255,255,0.3);';
+        L.nameBox = 'position: absolute; left: ' + P((L.hasCost ? 102 : 30) * u) + '; right: ' + P(22 * u) + '; top: ' + P(34 * u) + '; text-shadow: 0 1px 8px rgba(0,0,0,0.6);';
+        L.nameS = 'font-size: ' + f(34, 13) + '; font-weight: 800; line-height: 1.02; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;';
+        L.subS = 'font-size: ' + f(19, 9) + '; font-weight: 700; margin-top: ' + P(3 * u) + '; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;';
+        const plateText = 'font-family: \'DM Sans\', system-ui, sans-serif; font-size: ' + f(15, 9) + '; line-height: 1.4; color: #e9e9ee;';
+        L.plate = boxed
+          ? 'position: absolute; left: ' + P(24 * u) + '; right: ' + P(24 * u) + '; top: ' + P(362 * u) + '; bottom: ' + P(104 * u) + '; border-radius: ' + P(10 * u) + '; background: rgba(15,15,19,0.85); padding: ' + P(14 * u) + ' ' + P(16 * u) + '; box-sizing: border-box; overflow: hidden; ' + plateText
+          : 'position: absolute; left: ' + P(30 * u) + '; right: ' + P(30 * u) + '; bottom: ' + P((L.isMosje ? 104 : 112) * u) + '; border-radius: ' + P(10 * u) + '; background: rgba(10,10,14,0.6); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.08); padding: ' + P(12 * u) + ' ' + P(14 * u) + '; box-sizing: border-box; ' + plateText;
+        L.foot = 'position: absolute; left: ' + P(30 * u) + '; right: ' + P(30 * u) + '; bottom: ' + P(26 * u) + '; display: flex; align-items: flex-end; justify-content: space-between;';
+        L.numS = 'font-size: ' + f(40, 15) + '; font-weight: 800; line-height: 1;';
+        L.labS = 'font-size: ' + f(8, 6) + '; font-weight: 700; letter-spacing: 0.16em; margin-top: ' + P(4 * u) + ';';
+        L.lvlS = 'display: inline-block; padding: ' + P(2 * u) + ' ' + P(10 * u) + '; border-radius: ' + P(5 * u) + '; background: ' + col + '; color: ' + tint + '; font-size: ' + f(10, 7) + '; font-weight: 800;';
+        L.typeS = 'font-size: ' + f(8.5, 6) + '; font-weight: 700; letter-spacing: 0.18em; margin-top: ' + P(5 * u) + ';';
+        L.pillS = pill(f(9.5, 7)); L.tagS = 'font-size: ' + f(8.5, 6) + '; font-weight: 700; letter-spacing: 0.16em; color: rgba(255,255,255,0.85);';
+        L.sideL = o.side ? 'position: absolute; left: ' + P((boxed ? 2 : 4) * u) + '; top: ' + P(268 * u) + '; height: ' + P(124 * u) + '; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-size: ' + f(6.5, 6) + '; font-weight: 700; letter-spacing: 0.3em; color: rgba(255,255,255,0.55); background: #050505;' : NONE;
+        L.sideR = o.side ? 'position: absolute; right: ' + P((boxed ? 2 : 4) * u) + '; top: ' + P(268 * u) + '; height: ' + P(124 * u) + '; writing-mode: vertical-rl; text-align: center; font-size: ' + f(6.5, 6) + '; font-weight: 700; letter-spacing: 0.3em; color: rgba(255,255,255,0.55); background: #050505;' : NONE;
+      }
+      return L;
+    };
+
+    // ── Cards (rarity from repo data / screenshots; numbers from the current board) ──
+    const LV = {
+      alyssa: ['L1  Power 10 · Phys ★★ · Soc ★★★ · Res ★', 'L2  Power 20 · Phys ★★★ · Soc ★★★ · Res ★', 'L3  Power 30 · Phys ★★★ · Soc ★★★ · Res ★★ · HOLD'],
+      gandoe: ['L1  Power 10 · Phys ★★ · Res ★ · Cre ★★', 'L2  Power 20 · Phys ★★★ · Res ★ · Cre ★★', 'L3  Power 30 · Phys ★★★ · Res ★★ · Cre ★★ · HOLD']
+    };
+    const C = {
+      coert: { kind: 'mosje', type: 'digital', tier: 5, stars: 5, name: 'Coert', sub: 'The Hawaiian Tech Savant', art: ART.coert, pos: '50% 22%', power: 10, mp: 30, lvl: 1, abilityName: 'Extra Resources:', text: 'during your draw, pay 1 Energy to draw 1 extra card (up to 2 times per turn). Synergy: Binti, The Sharp Tongue.' },
+      hacker: { kind: 'mosje', type: 'digital', tier: 4, stars: 4, name: 'The Hacker', sub: '', power: 0, mp: 10, lvl: 1, abilityName: 'System Hack:', text: 'This Mosje gains 10 MP and you draw 1 card. Once every 5 turns.' },
+      alyssa: { kind: 'mosje', type: 'fighting', tier: 5, stars: 5, name: 'Alyssa', sub: 'Fissa Fissa!', cost: 2, art: ART.alyssa, pos: '50% 22%', power: 20, buff: '+10', mp: 40, lvl: 1, abilityName: 'Party Power:', text: 'when a Place is destroyed by a card you activated, this Mosje gains 20 MP (once per turn).', levels: LV.alyssa, flavor: 'Every victory deserves a party, every party needs a fighter!' },
+      michelle: { kind: 'mosje', type: 'fighting', tier: 4, stars: 4, name: 'Michelle', sub: 'Iron Tuk', art: ART.michelle, pos: '50% 20%', power: 20, buff: '+10', mp: 20, lvl: 1, abilityName: 'Tough Gamble (auto):', text: 'After each Quest roll 1d6; 1-3 receive half Quest reward, 4-6 receive double Quest reward.' },
+      keyboard: { kind: 'piecie', tier: 1, stars: 1, name: 'Keyboard', tag: 'GEAR' },
+      controller: { kind: 'piecie', tier: 1, stars: 1, name: 'Controller', tag: 'GEAR' },
+      protein: { kind: 'piecie', tier: 2, stars: 2, name: 'Protein Shake', tag: 'FOOD' },
+      gloves: { kind: 'piecie', tier: 2, stars: 2, name: 'Boxing Gloves', tag: 'GEAR' },
+      tehard: { kind: 'piecie', tier: 2, stars: 2, name: 'Te Hard Gaan', tag: 'ATTACK', cost: 2, art: ART.tehard, pos: '50% 40%', text: 'One of your Mosjes gets +20 Power this turn; at end of turn it loses 10 MP.' },
+      gym: { kind: 'place', tier: 2, stars: 2, name: 'The Gym', cost: 3, art: ART.gym, pos: '50% 55%', tag: 'GOOD: FIGHTING · BAD: DIGITAL', text: 'Fighting Mosjes get +10 Power. Quests that roll Physical get +1 die. At the start of each player’s turn, that player’s non-Fighting Mosjes lose 10 MP.' },
+      dutch: { kind: 'quest', type: 'fighting', name: 'Dutch courage', need: '4+', win: '+50', lose: '−30', abilityName: 'First you must:', text: 'Discard 1 substance Piecie (from your hand or a ready one). Win: jab.', rolls: 'Rolls: Physical · Prepared' },
+      calc: { kind: 'quest', type: 'digital', name: 'Calculate Odds', need: '4+', win: '+25', lose: '−15', abilityName: 'First you must:', text: 'Reveal the top 3 cards of your deck, then put them back. +1 die if 2 or more of them are the same card type.', rolls: 'Rolls: Mental · Steady' },
+      shotje: { kind: 'quest', type: 'artistic', name: 'Shotje Obby', need: '4+', win: '+35', lose: '−20', abilityName: 'First you must:', text: 'Your Mosjes’ total MP is lower than your opponent’s. Win: jab on the opponent’s Mosje with the most MP.', rolls: 'Rolls: Social · Gated' },
+      saiyan: { kind: 'piecie', tier: 2, stars: 2, name: 'Super Saiyan Mos', cost: 3, tag: 'ATTACK', text: '[card text]' },
+      dodge: { kind: 'snelle', tier: 3, stars: 3, name: 'Perfect Dodge', cost: 2, tag: 'INSTANT · ANY TURN', text: '[card text]' },
+      gandoe: { kind: 'mosje', type: 'fighting', tier: 5, stars: 5, name: 'Gandoe', sub: 'The Unpredictable Wizard', cost: 3, art: ART.gandoe, pos: '50% 30%', power: 10, mp: 10, lvl: 1, abilityName: 'Chaos Roll:', text: 'at the start of your turn roll a die: 1–2 this Mosje loses 10 MP; 3–4 nothing; 5–6 +10 Power this turn.', levels: LV.gandoe, flavor: 'Is it a healing spell? A fireball? Not even he knows until it happens!' },
+      broodje: { kind: 'piecie', tier: 2, stars: 2, name: 'Broodje Döner', cost: 1, tag: 'FOOD', art: ART.broodje, pos: '50% 50%', text: 'One of your Mosjes gains 35 MP.' },
+      emergency: { kind: 'snelle', tier: 3, stars: 3, name: 'Emergency Healings', cost: 1, tag: 'INSTANT · ANY TURN', art: ART.emergency, pos: '50% 45%', text: 'Play when one of your Mosjes is about to lose MP: it gains 25 MP first (Resilient ★★ or more: 35).' },
+      debox: { kind: 'place', tier: 2, stars: 2, name: 'De Box', cost: 2, tag: 'GOOD: FIGHTING', art: ART.debox, pos: '50% 40%', text: '[card text]' }
+    };
+
+    // ── State ──
+    const st = this.state || {};
+    const pv = this.props.preview || 'None';
+    const presetHover = { 'Hand: Gandoe': 'h:gandoe', 'Field: Alyssa': 'f:alyssa', 'Attack: Alyssa → Coert': 'f:coert' }[pv] || null;
+    const hover = st.hover !== undefined ? st.hover : presetHover;
+    const attacker = st.attacker !== undefined ? st.attacker : (pv === 'Attack: Alyssa → Coert' ? 'f:alyssa' : null);
+    const showPlay = this.props.playability ?? true;
+    const setHover = (k) => () => this.setState({ hover: k });
+    const leave = () => this.setState({ hover: null });
+    const mine = { 'f:alyssa': 1, 'f:michelle': 1 };
+    const pickAttacker = (k) => () => this.setState({ attacker: attacker === k ? null : k });
+    const attackerCard = attacker ? C[attacker.slice(2)] : null;
+    const targetable = { 'f:coert': 1 };   // The Hacker is fresh → protected
+    const dmgOn = (k) => !!(attackerCard && hover === k && targetable[k]);
+
+    // Slot (socket) — the table glows, the card itself keeps its own frame (no outer outline)
+    const slotStyle = (accent, k, extra) => {
+      const on = hover === k, att = attacker === k, tgt = attackerCard && targetable[k];
+      const outline = tgt ? '2px dashed #ff4d6d' : att ? '2px solid ' + accent : '1px solid ' + A(accent, on ? 0.75 : 0.32);
+      return 'position: relative; width: 240px; height: 176px; flex-shrink: 0; border-radius: 13px; outline: ' + outline + '; outline-offset: 5px; box-shadow: 0 16px 34px -12px ' + A(accent, on || att ? 0.75 : 0.4) + '; transition: transform 0.15s; transform: ' + (on || att ? 'translateY(-6px)' : 'none') + '; cursor: pointer;' + (extra || '');
+    };
+    const chip = (text, color, o) => ({ text, shield: !!(o && o.shield), style: 'display: flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: #07080f; border: 1px solid ' + color + '; color: ' + color + '; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; white-space: nowrap;' });
+    const cardSlot = (key, accent, chips, faceOpts) => {
+      const k = 'f:' + key;
+      const card = Object.assign({}, C[key]);
+      if (dmgOn(k)) card.dmgPreview = attackerCard.power;
+      return {
+        isCard: true, isEmpty: false, isDeck: false, chips: chips || [],
+        slot: slotStyle(accent, k), enter: setHover(k), click: mine[k] ? pickAttacker(k) : leave,
+        hasDmg: dmgOn(k), dmg: dmgOn(k) ? '−' + attackerCard.power : '',
+        hasAction: !!mine[k], action: pickAttacker(k), actionText: attacker === k ? 'CANCEL' : 'TAKSEN',
+        actionS: 'position: absolute; left: 8px; bottom: -15px; z-index: 4; height: 28px; padding: 0 12px; border-radius: 999px; border: 0; background: ' + (attacker === k ? '#c9cde6' : '#ff4d6d') + '; color: #07080f; font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; cursor: pointer;',
+        f: face(card, 240, 176, 'tile', Object.assign({ animate: hover === k }, faceOpts || {}))
+      };
+    };
+    const emptySlot = (label, accent) => ({ isCard: false, isEmpty: true, isDeck: false, emptyLabel: label, chips: [], enter: leave, click: leave,
+      slot: 'position: relative; width: 240px; height: 176px; flex-shrink: 0; border-radius: 13px; border: 1.5px dashed ' + A(accent, 0.35) + '; box-sizing: border-box;' });
+    const deckSlot = (accent, count) => ({ isCard: false, isEmpty: false, isDeck: true, accent, hasCount: count !== null, count, chips: [], enter: leave, click: leave,
+      slot: 'position: relative; width: 240px; height: 176px; flex-shrink: 0; border-radius: 13px;',
+      stack: 'position: absolute; left: 12px; top: 12px; right: 4px; bottom: 4px; border-radius: 13px; background: #050505; overflow: hidden; box-shadow: -4px -4px 0 #050505, -4px -4px 0 1px rgba(255,255,255,0.18), -8px -8px 0 #050505, -8px -8px 0 1px rgba(255,255,255,0.12), 0 0 0 1px rgba(255,255,255,0.22), 0 16px 34px -12px ' + A(accent, 0.45) + ';',
+      stackWaves: 'position: absolute; inset: 0; background-image: url(' + WAVES + '); background-size: 30px 15px; opacity: 0.12;' });
+    const backSlot = (key, accent, chips) => {
+      const k = 'f:' + key;
+      return { isCard: true, isEmpty: false, isDeck: false, chips, slot: slotStyle(accent, k), enter: setHover(k), click: leave, hasDmg: false, dmg: '',
+        f: face({ kind: 'back', name: '', peek: C[key].name + ' · only you see this' }, 240, 176, 'tile') };
+    };
+    const spacer = () => ({ isCard: false, isEmpty: false, isDeck: false, chips: [], enter: leave, click: leave, slot: 'width: 240px; height: 176px; flex-shrink: 0;' });
+
+    // Energy: +1 per turn, carries over, max 6. Hovering something with a cost previews the spend.
+    const hoverCard = hover ? C[hover.slice(2)] : null;
+    const spend = hoverCard && hoverCard.cost !== undefined && (hover.startsWith('h:') || hover === 'f:tehard') ? hoverCard.cost : 0;
+    const crystals = (have, accent, isMe) => {
+      const out = [];
+      for (let i = 5; i >= 0; i--) {
+        const filled = i < have, spending = filled && i >= have - spend, ghost = isMe && !spend && i === have && have < 6;
+        out.push({ mark: ghost ? '+1' : '', style: 'width: 22px; height: 24px; flex-shrink: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; color: ' + accent + '; ' +
+          (spending ? 'background: ' + A(accent, 0.28) + ';' : filled ? 'background: ' + accent + '; filter: drop-shadow(0 0 6px ' + accent + ');' : ghost ? 'background: ' + A(accent, 0.14) + ';' : 'background: rgba(255,255,255,0.08);') });
+      }
+      return out;
+    };
+    const myE = 4;
+    const rows = [
+      { pos: 'position: absolute; left: 40px; top: 112px', hasLabel: true, label: 'BOT', accent: BOT, hasEnergy: true, energy: crystals(3, BOT, false), energyText: '3/6', energyHint: '+1 ON ITS TURN', isMiddle: false,
+        tiles: [
+          cardSlot('coert', BOT, [chip('THE GYM −10 MP / TURN', '#b79cff')]),
+          cardSlot('hacker', BOT, [chip('FRESH · PROTECTED', '#9fe6ff', { shield: true })]),
+          cardSlot('keyboard', BOT), cardSlot('controller', BOT),
+          emptySlot('PIECIE SLOT', BOT), deckSlot(BOT, null), emptySlot('WELLOE PILE', BOT)
+        ] },
+      { pos: 'position: absolute; left: 40px; top: 330px', hasLabel: false, accent: '#ffffff', hasEnergy: false, isMiddle: true,
+        tiles: [
+          cardSlot('gym', ME, [chip('YOU · 0 TURNS', ME)]), spacer(),
+          cardSlot('dutch', '#8d93b3', [chip('+1 DIE · THE GYM', '#b79cff'), chip('12 LEFT', '#ffffff')]),
+          cardSlot('calc', '#8d93b3', [chip('12 LEFT', '#ffffff')]),
+          cardSlot('shotje', '#8d93b3', [chip('11 LEFT', '#ffffff')])
+        ] },
+      { pos: 'position: absolute; left: 40px; top: 560px', hasLabel: true, label: 'GANDALF', accent: ME, hasEnergy: true, energy: crystals(myE, ME, true), energyText: spend ? myE + '/6 → ' + (myE - spend) + '/6' : myE + '/6', energyHint: spend ? 'COST ' + spend : '+1 NEXT TURN', isMiddle: false,
+        tiles: [
+          cardSlot('alyssa', ME, [attacker === 'f:alyssa' ? chip('TAKSEN · PICK A TARGET', '#ff4d6d') : chip('READY', ME)]),
+          cardSlot('michelle', ME, [attacker === 'f:michelle' ? chip('TAKSEN · PICK A TARGET', '#ff4d6d') : chip('READY', ME)]),
+          cardSlot('protein', ME, [chip('READY', ME)]), cardSlot('gloves', ME, [chip('READY', ME)]),
+          backSlot('tehard', ME, [chip('WAITS 1 TURN', '#c9cde6')]),
+          deckSlot(ME, 26), emptySlot('WELLOE PILE', ME)
+        ] }
+    ];
+
+    const race = (lvl, accent) => [1, 2, 3].map((n) => ({ n: n, style: 'width: 20px; height: 20px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; ' + (n <= lvl ? 'background: ' + accent + '; color: #07080f;' : 'border: 1px solid ' + A(accent, 0.45) + '; color: ' + A(accent, 0.7) + ';') }));
+
+    // Hand: 6 real tier cards, 440×660 ratio, sunk low; hover lifts
+    const handKeys = ['saiyan', 'dodge', 'gandoe', 'broodje', 'emergency', 'debox'];
+    const reasons = { saiyan: 'PIECIE SLOTS FULL 3/3', dodge: 'NEEDS A FREE PIECIE SLOT', gandoe: 'MOSJE SLOTS FULL 2/2', broodje: 'PIECIE SLOTS FULL 3/3', emergency: 'NEEDS A FREE PIECIE SLOT', debox: 'PLACE IN PLAY · DESTROY IT FIRST' };
+    const W = 280, H = 420, GAP = -4, total = 6 * W + 5 * GAP, x0 = Math.round((1920 - total) / 2) - 70;
+    const hand = handKeys.map((key, i) => {
+      const k = 'h:' + key, on = hover === k, off = i - 2.5;
+      return {
+        enter: setHover(k), blocked: showPlay, reason: reasons[key],
+        wrap: 'position: absolute; left: ' + (x0 + i * (W + GAP)) + 'px; top: ' + (on ? 610 : 792 + Math.abs(off) * 9) + 'px; width: ' + W + 'px; height: ' + H + 'px; transform: rotate(' + (on ? 0 : off * 1.5) + 'deg); transform-origin: 50% 100%; transition: top 0.18s, transform 0.18s; z-index: ' + (on ? 30 : 10 + i) + '; cursor: pointer;' + (on ? ' filter: drop-shadow(0 0 22px ' + A(ME, 0.55) + ');' : ''),
+        f: face(C[key], W, H, 'card', { animate: on })
+      };
+    });
+
+    // Hover panel
+    const pk = hover ? hover.slice(2) : null;
+    const pc = pk ? C[pk] : null;
+    const notes = [];
+    const note = (text, color) => notes.push({ text, style: 'font-family: Sora, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: ' + color + ';' });
+    if (pc) {
+      if (pc.buff) note('Power 10 +10 from The Gym (Fighting Mosjes get +10 Power)', '#b79cff');
+      if (pk === 'coert' || pk === 'hacker') note('Non-Fighting: loses 10 MP at the start of its turn (The Gym)', '#b79cff');
+      if (pk === 'hacker') note('Fresh: can’t be taksed until the start of its owner’s next turn', '#9fe6ff');
+      if (pc.kind === 'mosje') note('MP ' + pc.mp + ' / 100 to Level ' + ((pc.lvl || 1) + 1) + ' · at 0 MP on Level 1 it is getemt (turns sideways)', '#c9cde6');
+      if (dmgOn(hover)) note('Taksen: ' + attackerCard.name + ' (Power ' + attackerCard.power + ') → ' + pc.name + ' loses ' + attackerCard.power + ' MP: ' + pc.mp + ' → ' + Math.max(0, pc.mp - attackerCard.power), '#ff8fa3');
+      if (hover.startsWith('h:') && showPlay) note('Can’t play now: ' + reasons[pk].toLowerCase(), '#ffc94d');
+      if (pk === 'tehard') note('Placed this turn: can be activated next turn for 2 Energy', '#c9cde6');
+      if (pc.kind === 'quest') note('Any Mosje may try it; one action per Mosje per turn (taks OR Quest)', '#c9cde6');
+    }
+    const rem = pc ? ({ mosje: 'MOSJE · ATTACK OR QUEST', piecie: 'PIECIE · WAITS 1 TURN', snelle: 'SNELLE · ANY TURN, NEEDS A FREE PIECIE SLOT', place: 'PLACE · ONLY 1 IN PLAY', quest: 'QUEST · SUCCESS +MP, FAIL −MP' })[pc.kind] : '';
+    const p = pc ? {
+      f: face(pc, 360, 540, 'card', { animate: true, side: true }),
+      hasFlavor: !!pc.flavor, flavor: pc.flavor || '',
+      stars: pc.stars ? '★'.repeat(pc.stars) : '', limit: pc.stars === 5, reminder: rem, notes
+    } : {};
+    const attackBanner = attackerCard ? { show: true, text: dmgOn('f:coert') ? attackerCard.name.toUpperCase() + ' TAKST COERT · −' + attackerCard.power + ' MP' : attackerCard.name.toUpperCase() + ' · CHOOSE A TARGET (POWER ' + attackerCard.power + ')' } : { show: false, text: '' };
+
+    return { rows, hand, leave, showPanel: !!pc, p, attackBanner, race: { me: race(1, ME), bot: race(1, BOT) } };
+  }
+}
+</script>
+</body>
+</html>

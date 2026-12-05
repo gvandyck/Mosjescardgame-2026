@@ -1,6 +1,28 @@
 # Mosjes / Obby Card Game — Project
 
-## Current Milestone: v2.0 Obby Card Game 2.0 — slice A (offline vs bot)
+## Current Milestone: v2.1 Design update — starter decks online
+
+**Goal:** The live 2.0 game plays by the 15 Nov design: the new rules and the three 40-card starter decks, so Gandalf can open eightytwenty.nl/obbycardgame2, pick each starter deck and play the bot to a Personal Quest win.
+
+**Target features:**
+- Card data for the starter set: 15 Mosjes, 12 Personal Quests, 59 Piecies / Snelle / Places; archive and renames; three starter decks
+- Rules: Personal Quest card type and win, level-up to 10 MP, type triangle, Resilient as defence, attachments, Target, durations with Upkeep, costs on play, 6-dice cap, one pile
+- Starter card effects, each with a card test
+- Screens: Personal Quest face, attachments on tiles, attack preview, all-text faces, starter decks in the lobby
+- Bot and simulation on the starter decks
+- One release at the end as `2.0-A.14`, with git tags and a changelog
+
+**Sources of truth:** `docs/obby-2.0/handover/` (`rules.md`, `cards.json`, `card-list.md`, `README.md`), `wording-pass.md`, `starter-decks-draft.md`, `effect-library.md`, on `origin/card/mosje-roster-7nov`. The 10 Oct docs are superseded.
+
+**Decisions (Gandalf, 2026-11-15):** the phone work (Phase 65, local versions 2.0-A.4 to A.13, never live) is parked on `ui/mobile-play-65`; the design update starts from the live 2.0-A.3; the first release is numbered 2.0-A.14; one release at the end (nothing public before the starters are playable); phases 68–74 as proposed; Phases 65-11, 66 and 67 move behind v2.1. Not now: booster cards, the 38 general Quests' own pass, Ultimate Mosjes. Cheap Obby process stays (no research or plan-checker agents; discuss every phase; ask on rule and card questions).
+
+**Constraints:** as v2.0 (one `.js` engine, keep card ids, never merge `obby-2.0` into `main`, repo CLAUDE.md rules, UI judged at 1920×1080).
+
+---
+
+## Previous milestone: v2.0 Obby Card Game 2.0 — slice A (offline vs bot)
+
+Phases 53–64.1 done and live as `2.0-A.3` on the 10 Oct design. Phase 65 parked (see above); 66 and 67 not started.
 
 **Goal:** On branch `obby-2.0`, the web game plays by the full 2.0 rules on one table against the bot, with the 3 Example Decks, deployed separately to eightytwenty.nl/obbycardgame2. V4 on `main` stays untouched.
 
@@ -93,4 +115,4 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-10-10 — milestone v2.0 (Obby 2.0 slice A) started*
+*Last updated: 2026-11-15 — milestone v2.1 (design update: starter decks online) started*
