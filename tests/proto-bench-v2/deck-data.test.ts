@@ -1,0 +1,22 @@
+// Bench v2 card data (5 Dec 2026): js/deck.js is generated from data/deck.json (tools/make-deck-js.cjs).
+// The new Basic Energy art once went into js/deck.js only, and a regenerate wiped it. Now both must say the same.
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
+
+const BENCH = resolve(__dirname, '../../prototypes/bench-v2');
+const source = JSON.parse(readFileSync(resolve(BENCH, 'data/deck.json'), 'utf8'));
+const g: any = {};
+new Function('globalThis', readFileSync(resolve(BENCH, 'js/deck.js'), 'utf8'))(g);
+
+describe('Bench card data', () => {
+  it('js/deck.js is exactly data/deck.json (edit the json, then run make-deck-js)', () => {
+    expect(g.MOSJES_DECK).toEqual(source);
+  });
+  it('the three Basic Energy cards keep their full art', () => {
+    for (const t of ['physical', 'digital', 'creative']) {
+      const c = source.cards.find((x: any) => x.id === 'energy-' + t);
+      expect(c.art).toBe('assets/energy-art/' + t + '.jpg');
+    }
+  });
+});
