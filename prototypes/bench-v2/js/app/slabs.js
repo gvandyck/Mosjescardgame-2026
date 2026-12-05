@@ -264,7 +264,9 @@
       if (!b) return;
       if (b.dataset.do === 'vault') return Shell.go('slabs');
       if (flow.step !== 'result') return;
-      if (b.dataset.do === 'view') Shell.go('slabs');
+      // Phase 76 (D-11): the slab flies to its tile in the vault (js/app/fx-travel.js). Off: plain Shell.go.
+      if (b.dataset.do === 'view') global.MosjesTravelFx.vault(el.querySelector('.reveal-stage .holo-host') || el.querySelector('.reveal-stage .mslab'), flow.made.id,
+        () => { history.pushState(null, '', '#slabs'); Shell.showNow('slabs'); }, () => Shell.go('slabs'));
       if (b.dataset.do === 'again') { flow = { step: 'pick', pick: null, copy: 0, made: null, timer: null }; renderGrade(el); }
     };
   }

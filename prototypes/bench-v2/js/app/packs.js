@@ -11,7 +11,8 @@
   let wanted = null, ctl = null;
 
   /* The pack to show first next time #packs opens (Store calls this before going there). tearRng: tests may fix the tear. */
-  global.MosjesPacks = { want: (id) => { wanted = id; }, state: () => st, rip: () => ctl, tearRng: null };
+  // dropIn (Phase 76, D-12): set by js/app/fx-travel.js while the buy moment shows #packs; the pack drops in once.
+  global.MosjesPacks = { want: (id) => { wanted = id; }, state: () => st, rip: () => ctl, tearRng: null, dropIn: false };
 
   function owned(me) { return Store.data.packs.filter((p) => me.packs[p.id] > 0); }
   function pickPack(me) {
@@ -131,6 +132,8 @@
     el.dataset.step = st.step;
     el.firstElementChild.innerHTML = sealed(Save.me());
     const stage = el.querySelector('.rip-stage');
+    const area = global.MosjesPacks.dropIn && el.querySelector('.rip-area');
+    if (area) { area.classList.add('tfx-drop'); global.MosjesPacks.dropIn = false; }
     ctl = stage ? Rip.start(stage, hooksFor(el)) : null;
   }
 
