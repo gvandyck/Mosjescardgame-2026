@@ -75,9 +75,9 @@ Small things, fixed:
 - **Slab a card result / phone / sideways scroll.** The soft glow behind a graded slab (`.reveal-stage .burst`, 400 px, 560 px on desktop) made the page 3 px too wide at 395 px, and about 85 px too wide while it spins behind a 10. Fix: `.slabs-page { overflow-x: clip }` (screens/slabs.css). Guarded by pages.spec (`slab-result-10`, `slab-result-10-spin`).
 - **Sealing / phone / card over the title.** In the first frames of the sealing slide the card (waiting at translateY(-70%)) covered the "Sealing" title and ran off the top of the screen. Fix: while the slab is sealing the stage clips, 20 px past its edge, so the card comes out from just under the top bar (css/fx-seal.css). Guarded by fx-seal.spec ("At 395 px ... never covers the top bar title").
 
-Bigger things, for Gandalf (not changed):
-- **GEM MINT 10 rainbow edge uses two card-type colours.** The 10's rainbow text edge is built from `--ui-coin`, `--tease-holo`, `--t-creative` and `--t-snelle` (`--foil-rainbow` only works inside gradients). Fine, or should it use only foil colours?
-- **Desktop result page, background edge (to look at).** In a full-page screenshot at 1280 x 800 the page background shows a hard edge where the first screen ends on the tall result page. Probably only the screenshot; check while scrolling on desktop.
+Bigger things, for Gandalf (not changed; Gandalf approved the page check on 5 Dec 2026 and accepted both as-is):
+- **GEM MINT 10 rainbow edge uses two card-type colours.** The 10's rainbow text edge is built from `--ui-coin`, `--tease-holo`, `--t-creative` and `--t-snelle` (`--foil-rainbow` only works inside gradients). **Accepted as-is:** it keeps these four tokens.
+- **Desktop result page, background edge (to look at).** In a full-page screenshot at 1280 x 800 the page background shows a hard edge where the first screen ends on the tall result page. Probably only the screenshot. **Accepted as-is:** noted, no fix.
 - Nothing else found: no page needed a layout change.
 
 ## Open, parked by Gandalf ("later")
