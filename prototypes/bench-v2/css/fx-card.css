@@ -1,7 +1,7 @@
 /* Bench v2 (Phase 75, plan 75-04): card played / Energy attached: fly + slam + burst (D-06).
    Rules: transform/opacity only in keyframes, durations from var(--dur-*), tokens only, reduced-motion override for every keyframe.
    Timeline (fractions of --dur-card): fly 0-55% (overshoot to 72%), ring + slam from 55%, new Energy pill pops from 60%.
-   No blur on the flying card (never filter: blur / backdrop-filter on cards). */
+   No blur on the flying card (never a blur filter or a backdrop filter on cards). */
 #fx .fx-flycard {
   z-index: 2; transform-origin: center; will-change: transform, opacity;
   animation: fx-fly calc(var(--dur-card) * var(--fx-k)) var(--ease-out) both;
