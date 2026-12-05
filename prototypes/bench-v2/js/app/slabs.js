@@ -17,7 +17,6 @@
   const LABEL = { 10: 'GEM MINT', 9: 'MINT', 8: 'NM-MT', 7: 'NEAR MINT', 6: 'EX-MT', 5: 'EXCELLENT', 4: 'VG-EX', 3: 'VERY GOOD', 2: 'GOOD', 1: 'POOR' };
   const PARTS = [['centering', 'Centering', 'is the picture in the middle'], ['corners', 'Corners', 'sharp, no dings'],
     ['surface', 'Surface', 'no scratches'], ['print', 'Print', 'clean ink, no specks']];
-  const ROLL_MS = 1800;
 
   /* ---------- the numbers: a copy's secret report (four scores, the lowest is the grade), in js/app/copies.js ---------- */
   const rollGrade = Copies.rollGrade, rollScores = Copies.rollScores, gradeOf = Copies.gradeOf;
@@ -190,7 +189,7 @@
 
   /* ---------- #slabs-grade: pick → sealing → result ---------- */
   let flow = { step: 'pick', pick: null, copy: 0, made: null, timer: null };
-  function stopRoll() { clearInterval(flow.timer); flow.timer = null; }
+  function stopRoll() { if (global.MomentFx && MomentFx.kind === 'grade') MomentFx.cancel(); }   // only our own moment: 76-05's 'vault' moment runs across this leave()
 
   function renderGrade(el) {
     syncHidden();
@@ -230,18 +229,16 @@
       if (b.dataset.do === 'seal') startSeal(el);
     };
   }
+  /* Phase 76 (D-09 / D-10): seal() has already paid, saved the slab and fixed its grade; the sealing moment
+     (js/app/fx-seal.js on MomentFx) only plays it back. Tap to skip (D-08); Off / reduced motion shows the result at once (D-13). */
   function startSeal(el) {
     const res = seal(flow.pick, flow.copy);
     if (res.error) { const w = el.querySelector('[data-why]'); if (w) w.textContent = res.error; return; }
+    if (!global.MomentFx || !MomentFx.on()) { flow = { step: 'result', pick: null, copy: 0, made: res.slab, timer: null }; renderGrade(el); return; }
     flow = { step: 'sealing', pick: null, copy: 0, made: res.slab, timer: null };
     renderGrade(el);
-    const num = el.querySelector('.mslab .num');
-    const fast = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const started = Date.now();
-    flow.timer = setInterval(() => {
-      if (Date.now() - started >= (fast ? 200 : ROLL_MS)) { stopRoll(); flow.step = 'result'; if (Shell.current() === 'slabs-grade') renderGrade(el); return; }
-      if (num) num.textContent = 1 + Math.floor(Math.random() * 10);
-    }, 80);
+    const toResult = () => { flow.step = 'result'; if (Shell.current() === 'slabs-grade') renderGrade(el); };
+    MomentFx.run('grade', global.MosjesSealFx.steps(el.querySelector('.reveal-stage')), toResult, { tapSkip: true, passThrough: '[data-do=vault]' });
   }
   function resultView(el, p) {
     const s = flow.made, d = card(s.cardId), done = flow.step === 'result', g = s.grade;
@@ -252,7 +249,7 @@
       : 'The ' + lowPart[1].toLowerCase() + ' set the grade. ' + (left > 0 ? 'You have ' + left + ' more loose cop' + (left === 1 ? 'y' : 'ies') + ' of ' + esc(d.name) + ' to try.' : 'Pull another ' + esc(d.name) + ' to chase a 10.');
     el.innerHTML = '<div class="shell-page slabs-page reveal-page">' + bar(p, done ? 'Graded' : 'Sealing', 'vault', 'Back to the Slab Vault') +
       '<div class="reveal-stage' + (done && g === 10 ? ' ten' : '') + '"><i class="burst" aria-hidden="true"></i>' +
-      slab(done ? s : Object.assign({}, s, { grade: null }), { width: 'var(--reveal-w)', cls: done ? '' : 'drop', holo: true }) + '</div>' +
+      slab(done ? s : Object.assign({}, s, { grade: null }), { width: 'var(--reveal-w)', cls: done ? '' : 'sfx-open', holo: true }) + '</div>' +
       (done ? '<div class="reveal-text" role="status"><h2>' + head + '</h2><p>' + sub + '</p></div>' +
         '<div class="reveal-actions"><button class="btn primary big" data-do="view">Put in vault</button><button class="btn big" data-do="again">Slab another</button></div>'
         : '<div class="reveal-text" role="status"><h2>Grading…</h2><p>Checking centering, corners, surface and print.</p></div>') + '</div>';
