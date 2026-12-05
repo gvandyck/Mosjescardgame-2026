@@ -26,10 +26,10 @@
 
   UI.startGame = function (seed) {
     const st = UI.st;
-    UI.clearPopups();
+    UI.clearPopups(); UI.clearFx();
     clearTimeout(st.botTimer); st.botTimer = null;
     st.g = E.newGame({ seed: seed || undefined, names: UI.names(st.mode), turnLimit: st.limit });
-    st.viewer = 0; st.pick = null; st.ended = false; st.rating = {}; st.actions = []; st.errors = []; st.reward = null; st.recorded = false;
+    st.viewer = 0; st.pick = null; st.ended = false; st.rating = {}; st.actions = []; st.errors = []; st.reward = null; st.recorded = false; st.fxOverDone = false;
     gameView();
     UI.closeSheet();
     UI.render();
@@ -44,7 +44,7 @@
   /* Leaving the #game route: stop the bot, pop-ups and sheets, and drop the game. */
   UI.leaveGame = function () {
     const st = UI.st;
-    UI.clearPopups(); clearTimeout(st.botTimer); st.botTimer = null;
+    UI.clearPopups(); UI.clearFx(); clearTimeout(st.botTimer); st.botTimer = null;
     UI.closeSheet();
     st.g = null; st.pick = null; st.ended = false;
     document.getElementById('app').innerHTML = '';
@@ -62,7 +62,9 @@
     st.g = next;
     st.pick = null;
     UI.queuePopups(prev, next, action, actor);
+    UI.queueFx(prev, next, action, actor); // effects: detected from the diff, before the render (old DOM still measurable)
     UI.render();
+    UI.playFx(); // played on the new DOM; the engine already moved on (D-08)
     UI.tick();
     return true;
   };
@@ -75,9 +77,11 @@
   UI.tick = function () {
     const st = UI.st, s = st.g;
     if (!s) return;
+    if (UI.fxBusy()) return; // the runner calls UI.tick when the effects queue drains
     if (UI.popupsBusy()) { UI.showPopups(); return; }
     if (s.phase === 'over') {
       if (!st.recorded) { st.recorded = true; if (UI.onGameOver) UI.onGameOver(s); }
+      if (!st.fxOverDone) { st.fxOverDone = true; if (UI.fxOver && UI.fxOver(s)) return; } // 75-06: win/lose moment first
       if (!st.ended && !st.sheetOpen) UI.showEnd(false);
       return;
     }
@@ -85,7 +89,7 @@
     const actor = E.actor(s);
     if (UI.isBot(actor)) {
       if (st.sheetOpen && st.sheetOpen !== 'sheet') UI.closeSheet();
-      if (!st.botTimer) st.botTimer = setTimeout(botStep, BOT_DELAY * UI.pace());
+      if (!st.botTimer) st.botTimer = setTimeout(botStep, BOT_DELAY * UI.pace() * (UI.animMode() === 'fast' ? 0.5 : 1));
       return;
     }
     if (st.mode === 'hot' && actor !== st.viewer) {
@@ -106,7 +110,7 @@
     const st = UI.st;
     st.botTimer = null;
     const s = st.g;
-    if (!s || s.phase === 'over' || !UI.isBot(E.actor(s)) || UI.popupsBusy() || st.ended) { UI.tick(); return; }
+    if (!s || s.phase === 'over' || !UI.isBot(E.actor(s)) || UI.popupsBusy() || UI.fxBusy() || st.ended) { UI.tick(); return; }
     if (st.sheetOpen === 'sheet') { st.botTimer = setTimeout(botStep, 400); return; } // let the player finish reading
     let a = B.next(s, E.actor(s));
     if (!a) a = { type: 'endTurn' };
@@ -144,15 +148,19 @@
     start: (seed, mode, limit) => { UI.st.mode = mode || 'bot'; UI.st.limit = limit || 0; UI.startGame(seed); },
     /* Bot vs Bot pace: 'vslow' | 'slow' | 'regular' | 'fast'. */
     speed: (v) => { UI.st.speed = v; },
+    /* Animations setting 'normal' | 'fast' | 'off', and the effects test hooks (freeze / skip the current moment). */
+    anim: (v) => UI.animSetting(v),
+    fxHold: (on) => UI.fxHold(on),
+    fxSkip: () => UI.fxSkip(),
     /* Rebuild a game from the Replay line of a debug report: { seed, mode, limit, actions }. */
     replay: (r) => {
       const st = UI.st;
-      UI.clearPopups(); clearTimeout(st.botTimer); st.botTimer = null;
+      UI.clearPopups(); UI.clearFx(); clearTimeout(st.botTimer); st.botTimer = null;
       st.mode = r.mode || 'hot'; st.limit = r.limit || 0;
       let g = E.newGame({ seed: r.seed, names: UI.names(st.mode), turnLimit: st.limit });
       r.actions.forEach((a) => { g = E.apply(g, a); });
       st.g = g; st.actions = r.actions.slice(); st.errors = []; st.pick = null; st.ended = false;
-      st.recorded = true; st.reward = null; // a rebuilt game never counts for coins or stats
+      st.recorded = true; st.fxOverDone = true; st.reward = null; // a rebuilt game never counts for coins or stats
       st.viewer = st.mode === 'bot' ? 0 : E.actor(g);
       gameView();
       UI.closeSheet(); UI.render(); UI.tick();
