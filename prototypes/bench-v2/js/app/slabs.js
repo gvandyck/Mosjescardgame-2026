@@ -238,7 +238,12 @@
     flow = { step: 'sealing', pick: null, copy: 0, made: res.slab, timer: null };
     renderGrade(el);
     const toResult = () => { flow.step = 'result'; if (Shell.current() === 'slabs-grade') renderGrade(el); };
-    MomentFx.run('grade', global.MosjesSealFx.steps(el.querySelector('.reveal-stage')), toResult, { tapSkip: true, passThrough: '[data-do=vault]' });
+    const stage = el.querySelector('.reveal-stage'), made = res.slab;
+    // 76-04 (D-05..D-08): bars, slot roll, landing, slam and the grail finale follow the sealing in the same moment.
+    const steps = global.MosjesSealFx.steps(stage).concat(global.MosjesGradeFx.steps(stage, made, {
+      grail: made.finish === 'confetti' && made.grade === 10, tier: tier(made.grade), label: LABEL[made.grade],
+      finalSlabHtml: slab(made, { width: 'var(--reveal-w)', holo: true }) }));
+    MomentFx.run('grade', steps, toResult, { tapSkip: true, passThrough: '[data-do=vault]' });
   }
   function resultView(el, p) {
     const s = flow.made, d = card(s.cardId), done = flow.step === 'result', g = s.grade;
@@ -249,7 +254,8 @@
       : 'The ' + lowPart[1].toLowerCase() + ' set the grade. ' + (left > 0 ? 'You have ' + left + ' more loose cop' + (left === 1 ? 'y' : 'ies') + ' of ' + esc(d.name) + ' to try.' : 'Pull another ' + esc(d.name) + ' to chase a 10.');
     el.innerHTML = '<div class="shell-page slabs-page reveal-page">' + bar(p, done ? 'Graded' : 'Sealing', 'vault', 'Back to the Slab Vault') +
       '<div class="reveal-stage' + (done && g === 10 ? ' ten' : '') + '"><i class="burst" aria-hidden="true"></i>' +
-      slab(done ? s : Object.assign({}, s, { grade: null }), { width: 'var(--reveal-w)', cls: done ? '' : 'sfx-open', holo: true }) + '</div>' +
+      slab(done ? s : Object.assign({}, s, { grade: null }), { width: 'var(--reveal-w)', cls: done ? '' : 'sfx-open', holo: true }) +
+      global.MosjesGradeFx.barsHtml(s, { final: done }) + '</div>' +   // D-16: the score strip under the slab
       (done ? '<div class="reveal-text" role="status"><h2>' + head + '</h2><p>' + sub + '</p></div>' +
         '<div class="reveal-actions"><button class="btn primary big" data-do="view">Put in vault</button><button class="btn big" data-do="again">Slab another</button></div>'
         : '<div class="reveal-text" role="status"><h2>Grading…</h2><p>Checking centering, corners, surface and print.</p></div>') + '</div>';
