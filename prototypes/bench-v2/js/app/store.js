@@ -160,7 +160,7 @@
     const me = Save.me(), pk = BOOSTER, b = pk.bundle;
     el.innerHTML = '<div class="shell-page store">' +
       global.MosjesHead.bar({ title: 'Shop', cls: 'shop-hd', coins: me.coins }) +
-      '<p class="earn">Earn coins by winning battles.</p>' +
+      
       '<div class="shop-grid">' +
       '<section class="glass booster">' +
         '<div class="bshow">' + Store.packFace(pk) + '</div>' +
@@ -173,7 +173,7 @@
       '</section>' +
       '<div class="shop-side">' + freeBox(me) + mine(me) +
         '<section class="glass odds"><h3>Drop rates</h3><ul>' + oddsRows(pk) + '</ul>' +
-        '<p class="small">Cards come out lowest first, so the best card is always last. Any card can come out shiny: ✦ Holo, or the rare rainbow ✦ Confetti. Extra copies stay in your collection.</p></section>' +
+        '</section>' +
         '<details class="glass inside"><summary><h3>Cards in this pack</h3><span class="btn small"><span class="see">See all ' + DECK.cards.length + ' cards</span><span class="hide">Hide</span></span></summary>' + inside(pk) + '</details>' +
       '</div></div></div>';
     el.onclick = (ev) => {

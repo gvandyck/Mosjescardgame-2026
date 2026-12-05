@@ -57,7 +57,7 @@
       '<p class="mk-deal-p">' + U().coins(d.price) + '<small>live ' + U().num(d.live) + ' · ' + esc(U().vsLive(d.price, d.live)) + '</small></p>' + btn + '</div></article>';
   }
   function dealsBlock(deals, ends, now, p) {
-    return '<section class="mk-deals" aria-label="Weekly Deals"><div class="mk-hd"><h2>Weekly Deals</h2><small>first come, first served · new deals in ' + U().left(ends - now) + '</small></div>' +
+    return '<section class="mk-deals" aria-label="Weekly Deals"><div class="mk-hd"><h2>Weekly Deals</h2><small>New deals in ' + U().left(ends - now) + '</small></div>' +
       '<div class="mk-deal-row">' + deals.map((d) => dealTile(d, now, p)).join('') + '</div></section>';
   }
   function myListings(list, now) {

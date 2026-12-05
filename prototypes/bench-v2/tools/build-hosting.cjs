@@ -42,5 +42,13 @@ for (const rel of [...found].sort()) {
 fs.writeFileSync(path.join(DIST, 'index.html'), '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex">' +
   '<meta http-equiv="refresh" content="0; url=prototypes/bench-v2/"><title>MOSJES</title><a href="prototypes/bench-v2/">MOSJES Bench</a>');
 fs.writeFileSync(path.join(DIST, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+
+/* Fresh code on every visit (Gandalf, 5 Dec 2026: his phone kept week-old menu code, so pages looked different).
+   eightytwenty.nl sent js/css with "keep 7 days": the .htaccess makes the browser check first (Firebase does this in
+   firebase.json), and a build stamp on every script/style in index.html gets phones past copies they already hold. */
+fs.writeFileSync(path.join(DIST, '.htaccess'), '<IfModule mod_headers.c>\n' +
+  '  <FilesMatch "\\.(html|js|mjs|css|json)$">\n    Header set Cache-Control "no-cache"\n  </FilesMatch>\n</IfModule>\n');
+const STAMP = Date.now().toString(36), PAGE = path.join(DIST, 'prototypes/bench-v2/index.html');
+fs.writeFileSync(PAGE, fs.readFileSync(PAGE, 'utf8').replace(/((?:src|href)="(?!https?:|\/\/)[^"?#]+\.(?:js|css))"/g, '$1?v=' + STAMP + '"'));
 console.log('Bench hosting build: ' + found.size + ' assets (' + (bytes / 1048576).toFixed(1) + ' MB) → ' + path.relative(ROOT, DIST));
 if (missing.length) { console.error('MISSING: ' + missing.join(', ')); process.exit(1); }

@@ -85,13 +85,15 @@ test('Everything a player earns lands in their cloud account', async ({ page, re
   // 4. Grade a slab: 400 coins (top up first), the copy leaves the collection, the slab is saved with its grade.
   await page.evaluate(() => MosjesSave.changeMe((p) => { p.coins += 1000; }));
   const before = (await me(page)).coins;
-  const slab = await page.evaluate(() => MosjesSlabs.seal('jeffrey-strongman', 0));
+  // A card with a loose copy (not in the deck): the packs are random, so a fixed card (Jeffrey) was often all in the deck.
+  const loose = await page.evaluate(() => Object.keys(MosjesSave.me().collection).find((id) => MosjesSave.me().collection[id] > 0));
+  const slab = await page.evaluate((id) => MosjesSlabs.seal(id, 0), loose);
   expect(slab.error).toBeFalsy();
   await saved(page);
   s = await server(request);
   expect(s.coins).toBe(before - (await page.evaluate(() => MosjesSlabs.COST)));
   expect(s.slabs).toHaveLength(1);
-  expect(s.slabs[0].cardId).toBe('jeffrey-strongman');
+  expect(s.slabs[0].cardId).toBe(loose);
   expect(s.slabs[0].grade).toBeGreaterThanOrEqual(1);
   expect(total(s.collection)).toBe(deckSize + pulled - 1);
 

@@ -52,7 +52,7 @@
       '<button class="chip' + (p.id === id ? ' on' : '') + '" data-pick="' + p.id + '" aria-pressed="' + (p.id === id) + '">' + esc(p.name) + ' ×' + me.packs[p.id] + '</button>').join('') + '</div>' : '';
     return header(pk.name, me.packs[id] + ' left') + '<div class="stage sealed rip-stage">' + picker +
       '<div class="rip-area">' + Rip.markup(pk) + '</div>' +
-      '<div class="hint"><b>Drag along the top to rip it open</b><small>Cards come out lowest first. The best card is always last.</small></div>' +
+      
       '<button class="btn primary ripgo" data-do="rip">Rip it open</button>' +
       '<p class="rip-status" role="status" aria-live="polite"></p></div>';
   }
@@ -81,7 +81,8 @@
   function sub() {
     const cards = st.res.cards, fresh = cards.filter((c) => c.isNew).length, holos = cards.filter((c) => c.finish === 'holo').length,
       conf = cards.filter((c) => c.finish === 'confetti').length;
-    return cards.length + ' cards · ' + fresh + ' new' + (holos ? ' · ' + holos + ' ✦ Holo' : '') + (conf ? ' · ' + conf + ' ✦ Confetti' : '') + ' · from the ' + esc(Store.pack(st.res.packId).name);
+    /* Only what's worth knowing (Gandalf, 5 Dec: less text): new cards and shiny ones, nothing when there are none. */
+    return [fresh ? fresh + ' new' : '', holos ? holos + ' ✦ Holo' : '', conf ? conf + ' ✦ Confetti' : ''].filter(Boolean).join(' · ');
   }
   function refresh(el) {
     el.dataset.step = st.step;
@@ -125,7 +126,7 @@
     st.flipped[i] = true;
     const n = st.res.cards.length - Object.keys(st.flipped).length, c = st.res.cards[i];
     say(el, c.finish === 'confetti' ? 'Rainbow confetti… the top pull! ✦ Confetti ' + Store.card(c.id).name + '!'
-      : c.finish === 'holo' ? '✦ Holo ' + Store.card(c.id).name + '! Worth slabbing.' : n ? n + ' to go.' : 'That’s all ' + st.res.cards.length + '!');
+      : c.finish === 'holo' ? '✦ Holo ' + Store.card(c.id).name + '! Worth slabbing.' : n ? n + ' to go.' : '');
     if (!n) { st.step = 'summary'; refresh(el); }
   }
 

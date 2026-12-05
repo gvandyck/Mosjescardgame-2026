@@ -210,8 +210,8 @@
         '<p class="sh-grade"><span class="num' + (top.grade === 10 ? ' slab-rainbow' : '') + '">' + top.grade + '</span>' + labelOf(top.grade) + '</p>' +
         '<div class="sh-actions"><button class="btn" data-open="' + esc(top.id) + '">View slab</button></div></div>' +
         '<button class="sh-slab" data-open="' + esc(top.id) + '" aria-label="View this slab">' + slab(top, { width: 'var(--hero-w)' }) + '</button></section>'
-      : '<section class="glass slab-hero empty"><div class="sh-text"><p class="eyebrow">Slab Vault</p><h2>No slabs yet</h2>' +
-        '<p class="sh-sub">Seal a card in a clear case to find out its grade, from 1 to a perfect 10. Every copy already has a secret grade; slabbing shows it.</p></div></section>';
+      : '<section class="glass slab-hero empty"><div class="sh-text"><h2>No slabs yet</h2>' +
+        '<p class="sh-sub">Seal a card to see its grade.</p></div></section>';
     el.innerHTML = '<div class="shell-page slabs-page">' + bar(p, 'Slab Vault', 'home') + hero +
       '<div class="slab-cta">' + cta + '</div>' +
       (list.length ? '<section class="slab-shelf"><h2>Your slabs <small>' + list.length + '</small></h2><div class="slab-grid">' +

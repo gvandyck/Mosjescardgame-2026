@@ -63,7 +63,7 @@
       '<button class="btn hero-ghost" data-do="bot">Vs bot</button>' +
       '<button class="btn hero-ghost" data-do="auto">Auto battle</button>' +
       '<button class="btn hero-ghost" data-do="deck">Edit deck</button></div>' +
-      '<p class="hero-hint">Play: pick a mode. Vs bot: a game against the computer, straight away. Auto battle: your deck vs a friend’s, the bot plays both, for coins.</p><div class="deck-note" role="status"></div></div></section>';
+      '<div class="deck-note" role="status"></div></div></section>';
   }
 
   function tile(href, title, sub, art, key) {

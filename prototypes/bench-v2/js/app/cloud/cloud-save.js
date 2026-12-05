@@ -40,12 +40,25 @@
     st.unwatch = st.api.watchPlayer(st.user.uid, (data) => { st.player = Object.assign(data, { id: st.user.uid }); });
   }
 
+  /* The first read after a fresh sign-in can fail while the connection is still coming up (Gandalf, 5 Dec: cleared cookies,
+     signed in on his phone, got "Can't reach the save" until he reloaded). Try again after 1, 2, 4 and 8 seconds first. */
+  async function patient(read) {
+    for (const wait of [1000, 2000, 4000, 8000]) {
+      try { return await read(); } catch (e) { console.warn('[cloud] read failed, trying again', e && e.code); }
+      await new Promise((r) => setTimeout(r, wait));
+    }
+    return read();
+  }
+  function connectUser(user) {
+    return onUser(user).catch((e) => { console.error('[cloud]', e); st.state = 'error'; });
+  }
+
   async function onUser(user) {
     if (st.unwatch) { st.unwatch(); st.unwatch = null; }
     st.user = user; st.player = null; st.invite = null;
     if (!user) { st.state = 'signed-out'; return; }
     st.invite = await st.api.invite(user.email);   // { admin } or null: everyone may play
-    const data = await st.api.loadPlayer(user.uid);
+    const data = await patient(() => st.api.loadPlayer(user.uid));
     if (!data) { st.state = 'new'; return; }
     st.player = Object.assign(data, { id: user.uid, lastSeen: Date.now() });
     st.state = 'ready';
@@ -89,7 +102,7 @@
       document.getElementById('screen').innerHTML = '<div class="shell-page login"><p class="cloud-wait">Connecting…</p></div>';
       import(new URL('js/app/cloud/cloud.js', document.baseURI).href)
         .then((m) => m.connect({ config: global.MosjesCloudConfig, emulator }))
-        .then((api) => { st.api = api; api.onAuth((u) => onUser(u).catch((e) => { console.error('[cloud]', e); st.state = 'error'; }).then(go)); },
+        .then((api) => { st.api = api; api.onAuth((u) => connectUser(u).then(go)); },
           (e) => { console.error('[cloud] Firebase did not load', e); st.state = 'error'; go(); });
       global.addEventListener('online', chip); global.addEventListener('offline', chip);
     },
@@ -99,6 +112,12 @@
       isAdmin: () => !!(st.invite && st.invite.admin),
       saving: () => st.pending,
       signIn: () => st.api.signIn(),
+      /* "Try again" on the error message: read the save once more, no reload. */
+      retry() {
+        if (!st.api) { global.location.reload(); return Promise.resolve(); }
+        st.state = 'loading';
+        return connectUser(st.user).then(() => global.Shell.go(global.Shell.home()));
+      },
       signOut: () => Save.logout(),
       /* Tests on the emulator only. */
       testSignIn: (email) => st.api.testSignIn(email),

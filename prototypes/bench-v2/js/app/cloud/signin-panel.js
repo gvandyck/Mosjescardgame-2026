@@ -19,7 +19,7 @@
         '<p class="note">New here? Signing in makes your account.</p>';
     }
     if (state === 'new') return nameForm() + who;
-    if (state === 'error') return '<h2>Can’t reach the save</h2><p class="sub">Check your connection and reload the page.</p>';
+    if (state === 'error') return '<h2>Can’t reach the save</h2><p class="sub">Check your connection.</p><button class="btn primary big" data-do="retry">Try again</button>';
     return '<p class="cloud-wait">Connecting…</p>';
   }
 
@@ -37,6 +37,7 @@
         });
       }
       if (b.dataset.do === 'signout') Save.cloud.signOut();
+      if (b.dataset.do === 'retry') { b.disabled = true; panel.innerHTML = body('loading'); Save.cloud.retry(); }
     };
     el.onsubmit = (ev) => {
       ev.preventDefault();
