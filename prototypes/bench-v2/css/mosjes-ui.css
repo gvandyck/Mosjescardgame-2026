@@ -64,6 +64,28 @@
   --r-btn: 16px;
   --r-chip: 999px;
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
+
+  /* Motion (Phase 75): bold sizes per D-01 in 75-CONTEXT.md. Scaled in CSS by calc(var(--dur-x) * var(--fx-k)), in JS by UI.fxMs. */
+  --ease-out: cubic-bezier(.2,.8,.2,1);
+  --ease-in: cubic-bezier(.4,0,1,1);
+  --ease-land: cubic-bezier(.34,1.56,.64,1);
+  --dur-micro: 150ms;
+  --dur-move: 400ms;
+  --dur-shake: 360ms;
+  --dur-card: 600ms;
+  --dur-turn: 1000ms;
+  --dur-turn-block: 400ms;
+  --dur-hit: 900ms;
+  --dur-ko: 1500ms;
+  --dur-vs: 2000ms;
+  --dur-win: 2200ms;
+  --dur-screen: 500ms;
+  --dur-wipe: 600ms;
+  --dur-step: 650ms;
+  --fx-k: 1;
+  --fx-shake: 10px;
+  --fx-shake-big: 18px;
+  --fx-dmg-size: clamp(54px, 16vw, 96px);
 }
 
 /* ============ CARD ============
@@ -208,6 +230,7 @@
 .tile.target { box-shadow: 0 0 0 .2em var(--ui-accent); animation: pulse 1.4s ease-in-out infinite; }
 .tile.target.them { box-shadow: 0 0 0 .2em var(--ui-accent); }
 @keyframes pulse { 50% { box-shadow: 0 0 0 .32em rgba(124,255,176,.35); } }
+@media (prefers-reduced-motion: reduce) { .tile.target { animation: none; } }   /* the static mint ring stays, so the target is still visible */
 .tile.empty { background: transparent; box-shadow: none; border: 2px dashed var(--ui-line); display: flex; align-items: center; justify-content: center; color: var(--ui-faint); font-size: .7em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .tile.dim { opacity: .45; }
 
