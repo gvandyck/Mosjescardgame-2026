@@ -5,10 +5,11 @@
 
   const hpLeft = (m) => E.hpLeft(m);
   /* What an attack is worth: its damage (dice attacks: the middle), plus a guess for attacks that draw, search or hit the Bench. */
-  const EXTRA = { 'Checklist': 25, 'Beatje Maken': 25, 'Even Prepjes': 20, 'Scroll Gokken': 15, 'Headshot': 30, 'Grinden': 10, 'Bluf': 5 };
+  const EXTRA = { 'Checklist': 25, 'Beatje Maken': 25, 'Even Prepjes': 20, 'Scroll Gokken': 15, 'Headshot': 30, 'Grinden': 10, 'Bluf': 5,
+    'Sleuteltje Bijmaken': 20, 'Op Slot': 10, 'Stepchart (Widestance)': 10 };
   B.attackValue = (s, p, x) => {
     const c = x.calc, dmg = c.total === null ? (c.range[0] + c.range[1]) / 2 : c.total;
-    let v = dmg + (EXTRA[x.atk.name] || 0);
+    let v = dmg + (EXTRA[E.attackKey(E.def(s.players[p].active), x.atk)] || 0);
     if (x.atk.name === 'Headshot' && !s.players[E.other(p)].bench.length) v -= 30;
     if ((x.atk.name === 'Checklist' || x.atk.name === 'Beatje Maken') && s.players[p].hand.length > 6) v -= 20;
     return v;

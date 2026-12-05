@@ -5,7 +5,7 @@
   const esc = UI.esc;
   const show = (x) => (x.total === null ? x.range[0] + '–' + x.range[1] : x.total);
   const findCard = (s, uid) => {
-    for (const pl of s.players) for (const z of [pl.hand, pl.deck, pl.discard]) { const c = z.find((x) => x.uid === uid); if (c) return c; }
+    for (const pl of s.players) for (const z of [pl.hand, pl.deck, pl.discard, E.mosjesOf(pl)]) { const c = z.find((x) => x.uid === uid); if (c) return c; }
     return null;
   };
 
@@ -55,8 +55,10 @@
   /* DJ 80/20: tap a die to roll it again, or keep them. */
   UI.rerollSheet = function () {
     const s = UI.st.g, f = s.flow;
-    const dice = f.dice.map((d, i) => '<button class="die' + (d >= f.need ? ' hit' : '') + '" data-do="die" data-i="' + i + '" aria-label="Roll the ' + d + ' again">' + d + '</button>').join('');
-    const h = '<h2>DJ 80/20</h2><p>You rolled ' + f.dice.join(' · ') + ' (a hit is ' + f.need + '+). You can roll 1 die again; the new result counts.</p>' +
+    const last = f.dice.length - 1, can = (i) => !f.combo || i === last;
+    const dice = f.dice.map((d, i) => '<button class="die' + (d >= f.need ? ' hit' : '') + '" data-do="die" data-i="' + i + '"' + (can(i) ? '' : ' disabled') + ' aria-label="Roll the ' + d + ' again">' + d + '</button>').join('');
+    const how = f.combo ? 'You can roll the last die again; on a 4+ the combo goes on.' : 'You can roll 1 die again; the new result counts.';
+    const h = '<h2>DJ 80/20</h2><p>You rolled ' + f.dice.join(' · ') + ' (a hit is ' + f.need + '+). ' + how + '</p>' +
       '<div class="dice">' + dice + '</div><div class="row"><button class="btn ghost" data-do="keep">Keep them</button></div>';
     UI.openSheet(h, {
       die: (el) => { UI.closeSheet(); UI.dispatch({ type: 'reroll', die: +el.dataset.i }); },
@@ -69,7 +71,11 @@
     tempiecie: ['TemPiecie', 'Pick a Piecie from your discard pile. It goes back into your hand.'],
     jantje: ['Jantje Jantje...', 'Their hand. Pick 1 Piecie or Snelle: they discard it.'],
     stookerino: ['Stookerino', 'Pick 1 card from your hand to discard.'],
-    look: ['Bluf', 'Their hand.']
+    look: ['Bluf', 'Their hand.'],
+    sleuteltje: ['Sleuteltje Bijmaken', 'Pick a tool from your deck.'],
+    'sleuteltje-mosje': ['Sleuteltje Bijmaken', 'Pick the Mosje that gets the tool.'],
+    stepchart: ['Stepchart', 'The top 3 cards of your deck. Pick the one to put on top.'],
+    stepchart2: ['Stepchart', 'Pick the card to put second.']
   };
   UI.chooseSheet = function () {
     const s = UI.st.g, q = s.queue[0], [title, text] = CHOOSE[q.kind];

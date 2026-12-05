@@ -5,8 +5,12 @@
   /* Attacks that roll dice: n dice, a hit is need+. per = damage per hit (Hocus Pocus, Stepchart), bonus = +n on a hit (Kattenknuffel). */
   E.ATTACK_DICE = {
     'Hocus Pocus': { n: 3, need: 4, per: 20 }, 'Stepchart': { n: 3, need: 4, per: 20 }, 'Kattenknuffel': { n: 1, need: 4, bonus: 20 },
-    'Over Alle Daken': { n: 1, need: 4 }, 'Dubbel of Niks': { n: 1, need: 4 }, 'Scroll Gokken': { n: 1, need: 4 }
+    'Full Combo': { combo: true, n: 3, need: 4, per: 20 }, 'Over Alle Daken': { n: 1, need: 4 }, 'Dubbel of Niks': { n: 1, need: 4 }, 'Scroll Gokken': { n: 1, need: 4 }
   };
+  /* Two attacks share a name but not an effect (Gandalf 5 Dec 2026: keep both names): the card picks which one it is. */
+  const SAME_NAME = { 'chris-widestance/Stepchart': 'Stepchart (Widestance)' };
+  E.attackKey = (d, atk) => SAME_NAME[d.id + '/' + atk.name] || atk.name;
+  E.diceOf = (m, atk) => E.ATTACK_DICE[E.attackKey(E.def(m), atk)];
   const PETS = { 'bowie-stormey': ['Gandoe', 'Michelle'], 'viannapoes': ['Cless'], 'katten-vogels': ['Jisca', 'Alyssa'], 'mings-daggoe': ['Ming'], 'tony': ['Coert', 'Binti'] };
   const TYPE_PLACE = { gym: 'Physical', woonkamer: 'Digital', 'het-podium': 'Creative' };
   E.PETS = PETS;
@@ -17,7 +21,7 @@
      Returns { total, parts: [[label, n]], ko, canKo, hpLeft, range (preview of a dice attack), noDamage }. */
   E.calcAttack = function (s, att, def, atkIndex, opts) {
     opts = opts || {};
-    const atk = E.def(att).attacks[atkIndex], dice = E.ATTACK_DICE[atk.name];
+    const atk = E.def(att).attacks[atkIndex], dice = E.diceOf(att, atk);
     const rolls = dice && (dice.per || dice.bonus);
     if (rolls && (opts.hits === undefined || opts.hits === null)) {
       const lo = calc(s, att, def, atkIndex, 0, opts), hi = calc(s, att, def, atkIndex, dice.n, opts);
@@ -27,7 +31,7 @@
   };
 
   function calc(s, att, def, atkIndex, hits, opts) {
-    const ad = E.def(att), dd = E.def(def), atk = ad.attacks[atkIndex], dice = E.ATTACK_DICE[atk.name];
+    const ad = E.def(att), dd = E.def(def), atk = ad.attacks[atkIndex], dice = E.diceOf(att, atk);
     const hp = E.hpLeft(def);
     if (atk.damage === undefined) return { total: 0, parts: [[atk.name, 0]], ko: false, canKo: false, hpLeft: hp, noDamage: true };
     const parts = [];
@@ -40,6 +44,7 @@
     if (dice && dice.bonus && hits) add('rolled ' + dice.need + '+', dice.bonus);
     if (atk.name === 'World Record Run' && att.movedUp) add('moved up', 30);
     if (atk.name === 'Charge!' && ad.id === 'alyssa-bulldozer' && att.damage >= 50) add('Alyssa', 20);
+    if (atk.name === 'Op Slot' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Gandoe']))) add('Gandoe in play', 20);
     if (atk.name === 'Zwoele Ming Power' && pl && pl.placed) add('Place played', 20);
     (att.boosts || []).forEach(([label, n]) => add(label, n));
     att.tools.forEach((t) => { if (t.id === 'koksmes') add('Koksmes', E.isFriend(att, ['Ronald']) ? 20 : 10); });

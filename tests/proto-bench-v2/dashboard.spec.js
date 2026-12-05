@@ -53,7 +53,7 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     // Start coins come from save.js (500 since 29 Nov); the dashboard only shows what the save holds.
     const start = await page.evaluate(() => window.MosjesSave.me().coins);
     await expect(k(page, 'coins')).toHaveText(String(start).replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
-    await expect(k(page, 'collection')).toHaveText('20 / 71 cards'); // Sterke Jongens: 20 different cards of the 71 (2 Dec)
+    await expect(k(page, 'collection')).toHaveText('20 / 73 cards'); // Sterke Jongens: 20 different cards of the 71 (2 Dec)
     await expect(k(page, 'slabs')).toHaveText('No slabs yet');
     await expect(k(page, 'packs')).toHaveText('No packs to open yet');
     await expect(k(page, 'record')).toHaveText('No games played yet');
@@ -82,7 +82,7 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     const errors = await loggedIn(page);
     await fillSave(page);
     await expect(k(page, 'coins')).toHaveText('1.250');
-    await expect(k(page, 'collection')).toHaveText('3 / 71 cards');
+    await expect(k(page, 'collection')).toHaveText('3 / 73 cards');
     await expect(k(page, 'slabs')).toHaveText('2 slabs');
     await expect(k(page, 'latest')).toHaveText('Kannetje Melk · Grade 10');
     await expect(k(page, 'packs')).toHaveText('3 packs');

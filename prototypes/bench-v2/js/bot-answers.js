@@ -48,10 +48,11 @@
     if (q.kind === 'stookerino') return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(a) - B.cardValue(b))[0].uid };
     if (q.kind === 'mouse') return { type: 'choose', uid: cards.slice().sort((a, b) => E.def(b).hp - E.def(a).hp)[0].uid };
     if (q.kind === 'look') return { type: 'choose', uid: null };
+    if (q.kind === 'sleuteltje-mosje') { const a = s.players[p].active; return { type: 'choose', uid: a && q.options.indexOf(a.uid) >= 0 ? a.uid : q.options[0] }; }
     return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(b) - B.cardValue(a))[0].uid };
   }
   function findCard(s, uid) {
-    for (const pl of s.players) for (const zone of [pl.hand, pl.deck, pl.discard]) { const c = zone.find((x) => x.uid === uid); if (c) return c; }
+    for (const pl of s.players) for (const zone of [pl.hand, pl.deck, pl.discard, E.mosjesOf(pl)]) { const c = zone.find((x) => x.uid === uid); if (c) return c; }
     return { uid, id: 'energy-physical' };
   }
 

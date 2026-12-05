@@ -34,7 +34,8 @@
   }
 
   function placeStrip(s) {
-    const lock = (s.lasting || []).filter((l) => l.id === 'shhh-popo').length ? '<small class="lasting">Shhh, popo komt!: no Places played or destroyed</small>' : '';
+    const opSlot = s.players.filter((pl) => pl.noSnelleUntil >= s.turn).map((pl) => '<small class="lasting">Op Slot: ' + esc(pl.name) + ' can’t play Snelle</small>').join('');
+    const lock = ((s.lasting || []).filter((l) => l.id === 'shhh-popo').length ? '<small class="lasting">Shhh, popo komt!: no Places played or destroyed</small>' : '') + opSlot;
     if (!s.place) return '<div class="place glass none">No Place in play' + lock + '</div>';
     const d = E.def(s.place), art = UI.art(d);
     return '<button class="place glass" data-do="inspectPlace" aria-label="Place: ' + esc(d.name) + '">' +

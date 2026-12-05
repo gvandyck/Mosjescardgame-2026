@@ -26,8 +26,8 @@
     },
     roll(s, f) {
       f.stage = 'damage';
-      const atk = atkOf(s, f), dice = E.ATTACK_DICE[atk.name];
-      if (dice) E.rollDice(s, dice.n, dice.need, atk.name);
+      const atk = atkOf(s, f), dice = E.diceOf(s.players[s.current].active, atk);
+      if (dice) E.rollDice(s, dice.n, dice.need, atk.name, dice.combo);
     },
     damage(s, f) {
       f.stage = 'apply';
@@ -79,7 +79,8 @@
   function sideEffects(s, p, atk, att, f) {
     const pl = s.players[p], opp = s.players[E.other(p)], def = opp.active, hit = E.hits(f) > 0;
     const benchT = (side) => side.find((m) => m.uid === f.target) || side[0];
-    switch (atk.name) {
+    const key = E.attackKey(E.def(att), atk);
+    switch (key) {
       case 'Charge!': if (E.putDamage(s, att, 10, p)) E.log(s, 'Alyssa takes 10 damage from her own Charge!', { p }); break;
       case 'Ongevraagd Advies': if (def) { def.cantRetreatOn = s.turn + 1; E.log(s, E.nm(def) + " can't retreat next turn.", { p }); } break;
       case 'Binti Brandt': case 'Headshot': {
@@ -111,7 +112,7 @@
         if (opp.hand.length) { f.stage = 'look'; E.ask(s, p, 'look', { show: opp.hand.map((c) => c.uid), from: 'oppHand', optional: true }); }
         E.log(s, pl.name + ' looks at ' + opp.name + "'s hand.", { p });
         break;
-      default: break;
+      default: if (E.ATTACK_EXTRA && E.ATTACK_EXTRA[key]) E.ATTACK_EXTRA[key](s, p, f, att); break;
     }
   }
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

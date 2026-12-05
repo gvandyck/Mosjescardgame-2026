@@ -7,7 +7,7 @@ import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
 const FILES = ['js/deck.js', 'js/engine/core.js', 'js/engine/setup.js', 'js/engine/costs.js', 'js/engine/damage.js',
-  'js/engine/legal.js', 'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js',
+  'js/engine/legal.js', 'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/attack-2.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js',
   'js/engine/effects.js', 'js/bot.js', 'js/bot-answers.js', 'js/bot-piecies.js'];
 const ctx: any = vm.createContext({ console, Date, Math, JSON });
 ctx.globalThis = ctx;
@@ -45,7 +45,7 @@ function withDice(rolls: number[], fn: () => any) {
 describe('The card pool', () => {
   it('has all 46 new cards with a number, and a rarity in packs.json', () => {
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
-    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(46);
+    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(48);
     deck.cards.forEach((c: any) => expect(packs.rarity[c.id], c.id).toBeTruthy());
     deck.cards.filter((c: any) => c.kind === 'piecie').forEach((c: any) => expect(E.PIECIES[c.id], c.id).toBeTruthy());
   });
@@ -94,7 +94,8 @@ describe('New Mosjes', () => {
     expect(s.players[0].active.damage).toBe(10);
   });
   it('Chris: Stepchart does 20 per 4+ on 3 dice', () => {
-    const s = withDice([4, 6, 1], () => attack(board({ active: mos('chris-beatmaker', ['C', 'C', 'C']) }, { active: mos('jeffrey-strongman') }), 1));
+    const b = board({ active: mos('chris-beatmaker', ['C', 'C', 'C']) }, { active: mos('jeffrey-strongman') });
+    const s = withDice([4, 6, 1], () => attack(b, 1));
     expect(s.players[1].active.damage).toBe(40 + 20);   // 2 hits, + Creative beats Physical
   });
   it('Jeffrey, The Silent Gambler: Bluf shows their hand; Dubbel of Niks on a 4+ discards their Energy', () => {
@@ -275,6 +276,97 @@ describe('Rebouleh (changed 5 Dec 2026: hyper like a Red Bull)', () => {
     for (let i = 0; i < 20 && s.current === 0 && s.phase === 'main'; i++) s = E.apply(s, B.next(s, E.actor(s)));
     expect(s.players[0].discard.some((c: any) => c.id === 'rebouleh')).toBe(true);
     expect(s.players[1].active.damage).toBe(40);
+  });
+});
+
+describe('Draft Mosjes of 5 Dec 2026: Aad, The Master Key and Chris, Widestance', () => {
+  const choose = (s: any, uid: any) => E.apply(s, { type: 'choose', uid });
+  it('Aad is weak to Digital (the type triangle), like the other Creative Mosjes', () => {
+    expect(E.def('aad-master-key')).toMatchObject({ type: 'Creative', weakness: 'Digital', hp: 120 });
+    const s = board({ active: mos('gandoe-cloude-wizard', ['D', 'D']) }, { active: mos('aad-master-key') });
+    expect(E.attackInfo(s, 0)[0].calc.parts.map((x: any) => x[0])).toContain('weak');
+  });
+  it('Sleuteltje Bijmaken: a tool from the deck onto the Mosje you pick, deck shuffled', () => {
+    let s = board({ active: mos('aad-master-key', ['C']), bench: [mos('jeffrey-strongman')], deck: ['energy-physical', 'dumbbells', 'energy-physical', 'koksmes'] },
+      { active: mos('jeffrey-strongman') });
+    s = attack(s, 0);
+    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'sleuteltje', player: 0 });
+    expect(s.queue[0].options.map((u: string) => s.players[0].deck.find((c: any) => c.uid === u).id).sort()).toEqual(['dumbbells', 'koksmes']);
+    const db = s.players[0].deck.find((c: any) => c.id === 'dumbbells').uid, bench = s.players[0].bench[0].uid;
+    s = choose(s, db);
+    expect(s.queue[0]).toMatchObject({ kind: 'sleuteltje-mosje', options: [s.players[0].active.uid, bench] });
+    s = choose(s, bench);
+    expect(s.players[0].bench[0].tools.map((x: any) => x.id)).toEqual(['dumbbells']);
+    expect(s.players[0].deck).toHaveLength(3);
+    expect(s.current).toBe(1);
+  });
+  it('Sleuteltje Bijmaken with no tool in the deck just shuffles and ends the turn', () => {
+    const s = attack(board({ active: mos('aad-master-key', ['C']) }, { active: mos('jeffrey-strongman') }), 0);
+    expect(s.queue).toHaveLength(0);
+    expect(s.current).toBe(1);
+  });
+  it('Op Slot: 50, +20 with a Gandoe in play; no Snelle for them until the end of your next turn', () => {
+    const plain = board({ active: mos('aad-master-key', ['C', 'C', 'C']) }, { active: mos('dj-8020') });   // Creative: no weakness
+    expect(E.attackInfo(plain, 0)[1].calc.total).toBe(50);
+    const g = board({ active: mos('aad-master-key', ['C', 'C', 'C']), bench: [mos('gandoe-destroyer')] }, { active: mos('dj-8020') });
+    expect(E.attackInfo(g, 0)[1].calc.total).toBe(70);
+    let s = board({ active: mos('aad-master-key', ['C', 'C', 'C']) }, { active: mos('jeffrey-strongman', ['P']), bench: [mos('youri-speedrunner')], hand: ['the-protector'] });
+    s = attack(s, 1);                                   // they could answer Op Slot itself with The Protector: pass
+    if (s.queue.length) s = pass(s);
+    expect(s.players[1].noSnelleUntil).toBe(5);
+    expect(s.current).toBe(1);
+    s = E.apply(s, { type: 'endTurn' });                // our next turn (5): no Snelle offered against our attack
+    s = attack(s, 0);
+    expect(s.queue.filter((q: any) => q.type === 'react')).toHaveLength(0);
+    s = E.apply(s, { type: 'endTurn' });
+    s = E.apply(s, { type: 'endTurn' });                // turn 7: the lock is over
+    expect(E.offerReact(E.clone(s), 1, 'attack', {})).toBe(true);
+  });
+  it('Stepchart (Widestance): no dice; you put the top 3 back in the order you pick', () => {
+    let s = board({ active: mos('chris-widestance', ['P']), deck: ['energy-physical', 'dumbbells', 'koksmes', 'mouse'] }, { active: mos('jeffrey-strongman') });
+    const [a, b, c] = s.players[0].deck.map((x: any) => x.uid);
+    s = attack(s, 0);
+    expect(s.flow ? s.flow.dice : undefined).toBeUndefined();
+    expect(s.queue[0]).toMatchObject({ kind: 'stepchart', options: [a, b, c] });
+    s = choose(s, c);
+    expect(s.queue[0]).toMatchObject({ kind: 'stepchart2', options: [a, b] });
+    s = choose(s, b);
+    expect(s.players[0].deck.map((x: any) => x.id)).toEqual(['koksmes', 'dumbbells', 'energy-physical', 'mouse']);
+    expect(s.players[1].active.damage).toBe(0);
+    expect(s.current).toBe(1);
+  });
+  it('Chris, The Beatmaker keeps his own Stepchart: 3 dice, 20 for each 4+', () => {
+    const b = board({ active: mos('chris-beatmaker', ['C', 'C', 'C']) }, { active: mos('dj-8020') });
+    const s = withDice([4, 6, 1], () => attack(b, 1));
+    expect(s.players[1].active.damage).toBe(40);
+  });
+  it('Full Combo: roll until a 3 or lower, 20 for each 4+ before it', () => {
+    const go = (dice: number[]) => { const b = board({ active: mos('chris-widestance', ['P', 'P']) }, { active: mos('jeffrey-strongman') }); return withDice(dice, () => attack(b, 1)); };
+    expect(go([5, 6, 4, 2, 6]).players[1].active.damage).toBe(60);
+    expect(go([3, 6]).players[1].active.damage).toBe(0);
+  });
+  it('Full Combo with Je Weet Niet: the whole combo is rolled again', () => {
+    let s = board({ active: mos('chris-widestance', ['P', 'P']) }, { active: mos('jeffrey-strongman'), hand: ['je-weet-niet'] });
+    s = withDice([6, 6, 6, 1], () => attack(s, 1));
+    expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'dice' });
+    s = withDice([4, 2], () => E.apply(s, { type: 'respond', use: 'je-weet-niet', pay: [] }));
+    expect(s.players[1].active.damage).toBe(20);
+  });
+  it('Full Combo with DJ 80/20: only the last die can be rolled again; on a 4+ the combo goes on', () => {
+    let s = board({ active: mos('chris-widestance', ['P', 'P']), bench: [mos('dj-8020')] }, { active: mos('jeffrey-strongman') });
+    s = withDice([5, 2], () => attack(s, 1));
+    expect(s.queue[0]).toMatchObject({ type: 'reroll' });
+    expect(() => E.apply(s, { type: 'reroll', die: 0 })).toThrow(/last die/);
+    s = withDice([6, 4, 1], () => E.apply(s, { type: 'reroll', die: 1 }));
+    expect(s.players[1].active.damage).toBe(60);       // 5, then 6 · 4 · 1: three hits
+  });
+  it('bot games with Aad and Chris, Widestance on both sides finish without errors', () => {
+    for (let seed = 0; seed < 40; seed++) {
+      const deck = ['dumbbells', 'koksmes', 'energy-creative', 'energy-physical', 'hawaiishirt', 'energy-creative', 'energy-physical', 'energy-physical', 'mouse', 'energy-creative'];
+      let s = board({ active: mos('aad-master-key', ['C']), bench: [mos('chris-widestance', ['P']), mos('gandoe-destroyer')], deck, hand: ['je-weet-niet'] },
+        { active: mos('chris-widestance', ['P']), bench: [mos('aad-master-key'), mos('dj-8020')], deck, hand: ['the-protector'] }, { seed: 'aad' + seed });
+      for (let i = 0; i < 400 && s.phase !== 'over'; i++) s = E.apply(s, B.next(s, E.actor(s)) || { type: 'endTurn' });
+    }
   });
 });
 

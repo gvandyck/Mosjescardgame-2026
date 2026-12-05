@@ -16,6 +16,7 @@
   /* Ask player p whether to play a Snelle for this trigger (only the ones they hold and can pay). */
   E.offerReact = function (s, p, trigger, ctx) {
     if (!E.snelleAllowed(s)) return false;
+    if (s.players[p].noSnelleUntil >= s.turn) return false;   /* Op Slot */
     const pl = s.players[p], set = TRIGGERS[trigger], options = [];
     Object.keys(set).forEach((id) => {
       if (!pl.hand.some((c) => c.id === id)) return;
@@ -66,7 +67,7 @@
     'jammertje-gepakt': (s) => { s.flow.cancelled = 'jammertje'; },
     'je-weet-niet': (s, p) => {
       const f = s.flow;
-      f.dice = f.dice.map(() => E.die(s));
+      f.dice = f.combo ? E.comboRoll(s, []) : f.dice.map(() => E.die(s));
       E.log(s, 'Je Weet Niet: ' + s.players[s.current].name + ' rolls again: ' + f.dice.join(' · ') + '.', { p, big: true });
     },
     'nog-niet-klaar': (s) => { s.flow.nnk = true; },
@@ -80,10 +81,16 @@
   };
 
   /* Roll n dice for the current player's flow (hit = need+). The opponent may answer with Je Weet Niet, then DJ 80/20 may roll 1 again. */
-  E.rollDice = function (s, n, need, label) {
+  /* Full Combo: roll on until a 3 or lower (dice = the rolls so far, to go on from). */
+  E.comboRoll = function (s, dice) {
+    for (let i = 0; i < 40 && !(dice.length && dice[dice.length - 1] <= 3); i++) dice.push(E.die(s));
+    return dice;
+  };
+  E.rollDice = function (s, n, need, label, combo) {
     const f = s.flow, p = s.current;
-    f.dice = []; f.need = need;
-    for (let i = 0; i < n; i++) f.dice.push(E.die(s));
+    f.dice = []; f.need = need; f.combo = !!combo;
+    if (combo) E.comboRoll(s, f.dice);
+    else for (let i = 0; i < n; i++) f.dice.push(E.die(s));
     E.log(s, label + ' ' + (n > 1 ? 'dice' : 'die') + ': ' + f.dice.join(' · ') + '.', { p, big: true });
     E.offerReact(s, E.other(p), 'dice', {});
     const dj = E.mosjesOf(s.players[p]).find((m) => m.id === 'dj-8020' && m.abilityOn !== s.turn);
@@ -99,11 +106,13 @@
     if (a.die === null || a.die === undefined) return;
     const f = s.flow, i = +a.die;
     if (!(i >= 0 && i < f.dice.length)) throw new Error('No such die');
+    if (f.combo && i !== f.dice.length - 1) throw new Error('Full Combo: only the last die can be rolled again');
     const dj = E.findMos(s, q.dj);
     if (dj) dj.mos.abilityOn = s.turn;
     const was = f.dice[i];
     f.dice[i] = E.die(s);
-    E.log(s, 'DJ 80/20 rolls the ' + was + ' again: ' + f.dice[i] + '.', { p: q.player, big: true });
+    if (f.combo && f.dice[i] >= f.need) E.comboRoll(s, f.dice);
+    E.log(s, 'DJ 80/20 rolls the ' + was + ' again: ' + f.dice[i] + (f.combo && f.dice.length > i + 1 ? ', the combo goes on: ' + f.dice.slice(i + 1).join(' · ') : '') + '.', { p: q.player, big: true });
   };
 
   /* A choice for player p (Mouse, TemPiecie, Jantje Jantje..., Stookerino, Bluf). options: card uids to pick from;
