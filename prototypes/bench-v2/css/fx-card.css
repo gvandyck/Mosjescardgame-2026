@@ -13,14 +13,30 @@
   100% { transform: translate(var(--dx), var(--dy)) scale(var(--s)); opacity: 0; }
 }
 
+/* Bold burst (5 Dec, Gandalf: "make the burst ring bolder"): thick ring in the type colour with a glow in the
+   same colour and a bright inner line, fully visible for the first 40%, plus a second echo ring just behind it.
+   Only transform/opacity animate; the glow is static box-shadow on the scaling element. */
 #fx .fx-ring {
-  z-index: 1; box-sizing: border-box; border-radius: 50%; border: 6px solid var(--ring); opacity: 0;
+  z-index: 1; box-sizing: border-box; border-radius: 50%; border: 12px solid var(--ring); opacity: 0;
+  box-shadow: 0 0 28px 6px var(--ring), inset 0 0 22px 4px var(--ring);
   animation: fx-ring calc(var(--dur-card) * var(--fx-k) * .5) var(--ease-out) calc(var(--dur-card) * var(--fx-k) * .55) both;
 }
+#fx .fx-ring::before, #fx .fx-ring::after { content: ''; position: absolute; border-radius: 50%; box-sizing: border-box; }
+#fx .fx-ring::before { inset: 2px; border: 2px solid var(--ui-text); opacity: .85; }
+#fx .fx-ring::after {
+  inset: -12px; border: 6px solid var(--ring); box-shadow: 0 0 18px 2px var(--ring); opacity: 0;
+  animation: fx-ring-echo calc(var(--dur-card) * var(--fx-k) * .45) var(--ease-out) calc(var(--dur-card) * var(--fx-k) * .61) both;
+}
 @keyframes fx-ring {
-  0% { transform: scale(.3); opacity: 0; }
-  10% { transform: scale(.45); opacity: 1; }
-  100% { transform: scale(2.4); opacity: 0; }
+  0% { transform: scale(.35); opacity: 0; }
+  8% { transform: scale(.5); opacity: 1; }
+  40% { transform: scale(1.35); opacity: 1; }
+  100% { transform: scale(2.3); opacity: 0; }
+}
+@keyframes fx-ring-echo {
+  0% { transform: scale(.6); opacity: 0; }
+  15% { opacity: .9; }
+  100% { transform: scale(1.5); opacity: 0; }
 }
 
 /* The slam starts when the card lands (no backwards fill, so the target does not swell while the card is in the air). */
@@ -42,10 +58,10 @@
   100% { transform: none; }
 }
 
-html[data-anim=off] #fx .fx-flycard, html[data-anim=off] #fx .fx-ring,
+html[data-anim=off] #fx .fx-flycard, html[data-anim=off] #fx .fx-ring, html[data-anim=off] #fx .fx-ring::after,
 html[data-anim=off] #app .fx-slam, html[data-anim=off] #app .fx-pill { animation-name: none !important; }
 html[data-anim=off] #fx .fx-flycard, html[data-anim=off] #fx .fx-ring { opacity: 0 !important; }
 @media (prefers-reduced-motion: reduce) {
-  #fx .fx-flycard, #fx .fx-ring, #app .fx-slam, #app .fx-pill { animation-name: none !important; }
+  #fx .fx-flycard, #fx .fx-ring, #fx .fx-ring::after, #app .fx-slam, #app .fx-pill { animation-name: none !important; }
   #fx .fx-flycard, #fx .fx-ring { opacity: 0 !important; }
 }
