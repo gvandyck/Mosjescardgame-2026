@@ -66,6 +66,8 @@ test('Seal & grade plays slide → snap → label → shine, then the result; th
   expect((await moment(page)).stage).toBe('shine');
   await expect(slab(page)).toHaveClass(/sfx-shine/);
   await stepMoment(page);
+  expect((await moment(page)).stage).toBe('bar-1');   // 76-04: the grade reveal follows in the same moment (fx-grade.spec.js)
+  await stepUntil(page, 'idle', 40);
   await expectResult(page);
   await expect(page.locator('#screen .mslab.sfx-open, #screen .sfx-lid')).toHaveCount(0);
   expect((await me(page)).slabs[0].grade).toBe(8);
