@@ -150,7 +150,8 @@
       '<p class="cond-note">The real grade is somewhere in that range. You only know it after grading.</p>' +
       deckBox(p, cardId, list, i, withSend) +
       (global.MarketService ? '<p class="grade-check" data-gc="' + esc([cardId, c.lo, c.hi, list[i].finish || 'normal'].join('|')) + '"></p>' : '') +
-      (withSend ? '<button class="btn primary big" data-send="' + i + '">Send this copy to grading · ' + COST + ' coins</button>' : '') + '</section>';
+      (withSend ? '<button class="btn primary big" data-send="' + i + '">Send this copy to grading · ' + COST + ' coins</button>' : '') +
+      (withSend && global.MosjesSellRaw ? '<button class="btn big sell-raw" data-sell="' + i + '">Sell this copy · ' + global.MosjesSellRaw.price(cardId, list[i].finish) + ' coins</button>' : '') + '</section>';
   }
   /* Slab Market (2 Dec): "Grade check" next to the 400 coins: what slabs in the guessed range and finish sell for on average. */
   function gradeCheck(root) {
@@ -175,7 +176,7 @@
     if (el._onCopy && list[i]) el._onCopy(i, list[i]);
     if (el._condTap) el.removeEventListener('click', el._condTap);
     el._condTap = (ev) => {
-      const b = ev.target.closest('[data-copy],[data-send],[data-zoom],[data-swap],[data-deck-put]');
+      const b = ev.target.closest('[data-copy],[data-send],[data-sell],[data-zoom],[data-swap],[data-deck-put]');
       if (!b || !el.contains(b)) return;
       ev.stopPropagation();
       if (b.dataset.swap || b.dataset.deckPut) {
@@ -184,12 +185,26 @@
         if (el._onDeck) el._onDeck();
         return;
       }
+      if (b.dataset.sell != null) return sellCopy(el, cardId, +b.dataset.sell);
       if (b.dataset.zoom != null) global.MosjesCondZoom.open(cardId, +b.dataset.zoom, (n) => mountCondition(el, cardId, n));
       else if (b.dataset.copy != null) mountCondition(el, cardId, +b.dataset.copy);
       else gradeCopy(cardId, +b.dataset.send);
     };
     el.addEventListener('click', el._condTap);
     return el;
+  }
+  /* Sell a raw copy to the shop (js/app/sell-raw.js), after a yes. el._onSold (Collection) redraws the screen. */
+  async function sellCopy(el, cardId, i) {
+    const S = global.MosjesSellRaw, c = Copies.list(Save.me(), cardId)[i];
+    if (!c) return;
+    const n = S.price(cardId, c.finish), deck = inDeck(Save.me(), c);
+    const yes = await global.MosjesConfirm.open({ title: 'Sell Copy ' + (i + 1) + '?', ok: 'Sell · ' + n + ' coins',
+      html: '<p>The shop pays <b>' + n + ' coins</b> right away. The copy is gone for good.' + (deck ? ' It is in your deck, so your deck misses it.' : '') + '</p>' });
+    if (!yes) return;
+    const r = S.sell(cardId, i);
+    if (r.error) return;
+    if (el._onSold) el._onSold(r.coins);
+    else mountCondition(el, cardId, 0);
   }
   /* Open "Slab a card" with this card and copy already picked. */
   function gradeCopy(cardId, copy) {
