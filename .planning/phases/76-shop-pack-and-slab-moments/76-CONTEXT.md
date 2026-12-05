@@ -63,6 +63,8 @@ No new features, no change to rules, odds, grades, prices, the card face, finish
   The sealing time is part of the roughly 4 s total (D-08), or just ahead of it. The planner splits the time, and the whole moment stays tap-to-skip.
 - **D-11:** **"Put in vault" makes the slab shrink and fly to its place in the Slab Vault grid,** and the grid pops it in. About 700 ms. This replaces the Phase 75 depth slide for this one transition.
 
+- **D-16 (Gandalf, 5 Dec, after plan check):** The label is about 30 px tall on a phone, too small for bars. So **the big grade number rolls on the label itself, and the four score bars fill in a strip directly under the slab** (this refines D-09 step 5). **After the moment, the bars stay on the result screen as a static report**, with the lowest (grade-setting) bar marked, so the screen doesn't jump.
+
 ### Buying a pack (Claude's discretion, kept small)
 - **D-12:** A short moment, about 800 ms: coins fly off the coin counter, then the pack drops in with a squash before the rip screen. No more than that.
 
