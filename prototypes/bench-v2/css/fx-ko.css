@@ -40,7 +40,7 @@
 
 #fx .fx-koslam {
   z-index: 4; left: 0; right: 0; top: 50%; margin-top: -.55em; text-align: center; white-space: nowrap;
-  font: 800 clamp(56px, 18vw, 150px)/1.1 var(--font-head); letter-spacing: .04em; color: var(--ui-danger);
+  font: 800 clamp(36px, 13vw, 150px)/1.1 var(--font-head); letter-spacing: .04em; color: var(--ui-danger); /* "KNOCK OUT" is ~6.9em wide: 13vw keeps it inside ~90vw */
   text-shadow: 0 4px 0 var(--ui-bg-base), 0 0 40px var(--ui-bg-base);
   opacity: 0; will-change: transform, opacity;
   animation: fx-koslam calc(var(--dur-ko) * var(--fx-k) * .55) var(--ease-land) calc(var(--dur-ko) * var(--fx-k) * .45) both;

@@ -3,7 +3,7 @@
 // The only poll is the un-held hit buzz, which has to wait for the real impact timer.
 // Run: npx playwright test -c tests/proto-bench-v2/playwright.config.cjs fx-hit.spec.js
 import { test, expect } from '@playwright/test';
-import { login, openBattle, driveUntilFx, skipFx } from './fx-helpers.js';
+import { login, openBattle, driveUntilFx, skipFx, textFits } from './fx-helpers.js';
 
 /* Log in first (the game route needs a player, or #app stays hidden and every tile measures 0 x 0), open the
    battle, and wait for the board to be shown. Returns the live page-error list. */
@@ -81,6 +81,7 @@ function suite() {
     });
     await expect(page.locator('#fx [data-mos]')).toHaveCount(0);
     await expect(page.locator('#fx .fx-koslam')).toHaveText('KNOCK OUT');
+    expect(await textFits(page, '#fx .fx-koslam')).toBe(true); // fits a 390 px phone
     await expect(page.locator('#app.fx-shake-big')).toHaveCount(1);
     await expect(page.locator('#fx')).toHaveClass(/\bblock\b/);
     await page.evaluate(() => { window.__ko = window.UI.fxNow; });

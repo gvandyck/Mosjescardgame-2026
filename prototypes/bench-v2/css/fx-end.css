@@ -25,7 +25,7 @@
 }
 
 #fx .fx-victory .fx-word {
-  font: 800 clamp(64px, 21vw, 170px)/1 var(--font-head); letter-spacing: .02em; white-space: nowrap;
+  font: 800 clamp(48px, 18vw, 170px)/1 var(--font-head); letter-spacing: .02em; white-space: nowrap;
   background: linear-gradient(90deg, var(--foil-rainbow)); -webkit-background-clip: text; background-clip: text; color: transparent;
   will-change: transform, opacity;
   animation: fx-word-in calc(var(--dur-win) * var(--fx-k) * .35) var(--ease-land) both;

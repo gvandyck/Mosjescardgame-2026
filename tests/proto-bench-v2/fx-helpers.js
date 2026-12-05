@@ -28,6 +28,13 @@ export async function openBattle(page, { seed, mode = 'bot', anim = 'normal', ho
 }
 
 /* The kind of the moment playing now, or null. */
+/* Big slam words (KNOCK OUT, VICTORY, DEFEAT) must fit on the screen. scrollWidth ignores the running
+   transform, so this measures the text's own layout width against the viewport. */
+export const textFits = (page, sel) => page.evaluate((s) => {
+  const e = document.querySelector(s);
+  return !!e && e.scrollWidth <= window.innerWidth;
+}, sel);
+
 export const fxNow = (page) => page.evaluate(() => (window.UI.fxNow ? window.UI.fxNow.kind : null));
 
 /* End the moment playing now (the next one starts). */
