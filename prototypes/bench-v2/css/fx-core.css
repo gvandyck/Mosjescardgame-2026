@@ -1,0 +1,2 @@
+/* Bench v2 (Phase 75) skeleton from 75-01. Filled by plan 75-02: the shared effects layer (#fx) and screen shake (D-08).
+   Rules: transform/opacity only in keyframes, durations from var(--dur-*), tokens only, reduced-motion override for every keyframe. */
