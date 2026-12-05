@@ -1,2 +1,65 @@
-/* Bench v2 (Phase 75) skeleton from 75-01. Filled by plan 75-06: victory blast / defeat slam (D-07).
-   Rules: transform/opacity only in keyframes, durations from var(--dur-*), tokens only, reduced-motion override for every keyframe. */
+/* Bench v2 (Phase 75, plan 75-06): game over: the victory blast and the defeat slam (D-07).
+   Rules: transform/opacity only in keyframes, durations from var(--dur-*), tokens only, reduced-motion override for every keyframe.
+   The foil rainbow is the approved D-07 exception (victory only); it echoes the Confetti finish (css/finish.css). Brand red is not used.
+   Timeline (fractions of --dur-win): victory: underlay + VICTORY 0-35%, confetti falls the whole time, coins count 35-75% (JS);
+   defeat: dim 0-25%, DEFEAT slams 20-50% with the big shake from 25%. */
+#fx .fx-victory, #fx .fx-defeat { inset: 0; z-index: 3; display: grid; place-items: center; overflow: hidden; }
+#fx .fx-victory::before {
+  content: ""; position: absolute; inset: 0; background: var(--ui-scrim);
+  animation: fx-end-fade calc(var(--dur-win) * var(--fx-k) * .2) linear both;
+}
+#fx .fx-endbox { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+
+#fx .fx-confetto {
+  position: absolute; top: -10vh; left: var(--x); z-index: 1;
+  width: calc(34px * var(--s)); aspect-ratio: 1;
+  background: linear-gradient(135deg, var(--foil-rainbow));
+  -webkit-mask: url("../img/card/obby-mark.svg") center / contain no-repeat;
+  mask: url("../img/card/obby-mark.svg") center / contain no-repeat;
+  will-change: transform, opacity;
+  animation: fx-confetti calc(var(--dur-win) * var(--fx-k)) var(--ease-in) var(--d) both;
+}
+@keyframes fx-confetti {
+  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  100% { transform: translateY(125vh) rotate(var(--r)); opacity: .9; }
+}
+
+#fx .fx-victory .fx-word {
+  font: 800 clamp(64px, 21vw, 170px)/1 var(--font-head); letter-spacing: .02em; white-space: nowrap;
+  background: linear-gradient(90deg, var(--foil-rainbow)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  will-change: transform, opacity;
+  animation: fx-word-in calc(var(--dur-win) * var(--fx-k) * .35) var(--ease-land) both;
+}
+@keyframes fx-word-in {
+  from { transform: scale(3); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+#fx .fx-coins { font: 800 clamp(28px, 8vw, 48px)/1 var(--font-head); color: var(--ui-coin); }
+#fx .fx-sub { font: 700 18px var(--font-body); color: var(--ui-muted); }
+
+#fx .fx-defeat .fx-dim {
+  position: absolute; inset: 0; background: var(--ui-scrim);
+  animation: fx-end-fade calc(var(--dur-win) * var(--fx-k) * .25) linear both;
+}
+#fx .fx-defeat .fx-word {
+  font: 800 clamp(64px, 21vw, 170px)/1 var(--font-head); letter-spacing: .02em; white-space: nowrap; color: var(--ui-text);
+  text-shadow: 0 6px 0 var(--ui-bg-base);
+  opacity: 0; will-change: transform, opacity;
+  animation: fx-defeat-slam calc(var(--dur-win) * var(--fx-k) * .3) var(--ease-land) calc(var(--dur-win) * var(--fx-k) * .2) both;
+}
+@keyframes fx-defeat-slam {
+  from { transform: translateY(-60vh) scale(1.4); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes fx-end-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+html[data-anim=off] #fx .fx-victory, html[data-anim=off] #fx .fx-victory *, html[data-anim=off] #fx .fx-victory::before,
+html[data-anim=off] #fx .fx-defeat, html[data-anim=off] #fx .fx-defeat * { animation-name: none !important; }
+html[data-anim=off] #fx .fx-victory, html[data-anim=off] #fx .fx-defeat { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #fx .fx-victory, #fx .fx-victory *, #fx .fx-victory::before, #fx .fx-defeat, #fx .fx-defeat * { animation-name: none !important; }
+  #fx .fx-victory, #fx .fx-defeat { display: none !important; }
+}
