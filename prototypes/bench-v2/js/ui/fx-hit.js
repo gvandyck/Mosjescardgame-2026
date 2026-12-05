@@ -4,6 +4,7 @@
    Timing lives in css/fx-hit.css as fractions of --dur-hit (impact at 50%); JS only sets vectors and ends the moment. */
 (function (UI, E) {
   'use strict';
+  const ok = (r) => (r && r.width > 0 && r.height > 0 ? r : null); // a hidden board measures 0 x 0
 
   UI.fxDetect(30, (prev, next, action, actor, cap) => {
     const hits = [];
@@ -20,9 +21,9 @@
     if (action.type === 'attack' || action.type === 'respond') {
       const a = prev.players[prev.current].active;
       const from = a && a.uid;
-      return [{ kind: 'attack', from, hits, fromRect: from ? cap.tiles[from] || null : null, rects: hits.map((h) => cap.tiles[h.uid] || null) }];
+      return [{ kind: 'attack', from, hits, fromRect: from ? ok(cap.tiles[from]) : null, rects: hits.map((h) => ok(cap.tiles[h.uid])) }];
     }
-    return [{ kind: 'hit', hits, rects: hits.map((h) => cap.tiles[h.uid] || null) }];
+    return [{ kind: 'hit', hits, rects: hits.map((h) => ok(cap.tiles[h.uid])) }];
   });
 
   const centre = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
@@ -48,7 +49,7 @@
     const first = m.hits[0];
     const defTile = fx.tile(first.uid);
     const f = UI.st && UI.st.g ? E.findMos(UI.st.g, first.uid) : null;
-    const target = (defTile && fx.rect(defTile)) || m.rects[0] || (f ? fx.slot(f.p, 'active') : null);
+    const target = ok(defTile && fx.rect(defTile)) || m.rects[0] || (f ? ok(fx.slot(f.p, 'active')) : null);
     const attacker = m.kind === 'attack' ? fx.tile(m.from) : null;
     if (attacker && target) {
       const a = centre(fx.rect(attacker)), b = centre(target);
@@ -59,7 +60,7 @@
     fx.cls(fx.app, 'fx-shake');
     m.hits.forEach((hit, i) => {
       const tile = fx.tile(hit.uid);
-      const r = (tile && fx.rect(tile)) || m.rects[i] || (i === 0 ? target : null);
+      const r = ok(tile && fx.rect(tile)) || m.rects[i] || (i === 0 ? target : null);
       if (!r) return;
       const num = fx.text('fx-dmg', String(hit.dmg), r);
       const c = centre(r);
