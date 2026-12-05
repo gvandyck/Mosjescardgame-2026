@@ -118,6 +118,19 @@ New code in `src/engine/` and `src/abilities/` should be pure functions where th
 
 ---
 
+## 🎨 Frontend look and motion: read `docs/design/FRONTEND-AESTHETICS.md` first
+Before any styling or animation work on the Bench v2 prototype (`prototypes/bench-v2/`: battle, Login, Dashboard, Collection, Store, packs, slabs), read that guide. The older live 2.0 game (`game.html` + `styles/`) keeps its own look. In short:
+
+<frontend_aesthetics>
+- **The theme is locked: Midnight Glass.** The sources of truth are `docs/design/styleguide/` (UI), `docs/design/card-face-final/` (card face FINAL 30 Nov) and the `:root` tokens in `prototypes/bench-v2/css/mosjes-ui.css`. Never invent a new palette, surface or look. Don't restyle cards. If something isn't drawn, ask Gandalf.
+- **Fonts:** Sora (`--font-head`, 700/800) and DM Sans (`--font-body`) only. Never use Inter, Roboto, Arial or system fonts, and never add a third family. Make the hierarchy dramatic: big Sora 800 numbers at about 3× the label size, small caps labels with wide spacing.
+- **Colour:** tokens only. In battle, mint means you, orange means them, and red means damage/KO only. Outside battle, Obby red is used as a fill, never as small text and never in battle.
+- **Depth:** the VS glow plus glass panels. Blur on panels, bars and sheets, **never on cards**. CSS only.
+- **Motion:** a few choreographed battle moments (battle start, turn banner, card played or Energy attached, attack, KO) rather than scattered micro-animations. Use CSS keyframes, with JavaScript only adding classes after the `innerHTML` render. Animate only transform and opacity, with shared easing and duration tokens. Every keyframe gets a `prefers-reduced-motion` override, and play and the bot never wait on an animation.
+</frontend_aesthetics>
+
+---
+
 ## Modular UI components: build once, reuse everywhere
 
 When building UI, **always ask: could this component be used in more than one context?** If yes, make it generic and reusable.
