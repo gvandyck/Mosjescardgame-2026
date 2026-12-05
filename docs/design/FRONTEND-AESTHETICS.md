@@ -46,12 +46,12 @@ The cookbook's key point is that one well-orchestrated moment beats many scatter
 | Moment | What it should feel like |
 |---|---|
 | Battle start | **VS splash:** both Active Mosjes slide in from left and right, a big "VS" crashes into the middle with the VS glow flaring, then the board deals in card by card. About 2 s, tap to skip |
-| Your turn / their turn | **Full-width sweep:** "YOUR TURN" (mint) or "THEIR TURN" (orange) sweeps across the middle. About 1 s, and it stops blocking taps after about 400 ms |
+| Your turn / their turn | **Full-width sweep:** "YOUR TURN" (mint) or "THEIR TURN" (orange) sweeps across the middle. About 1 s, and it stops blocking taps after about 400 ms. The bot's turn then plays step by step (about 650 ms per step) |
 | Card played / Energy attached | **Fly + slam + burst:** the card flies to its target, slams down with an overshoot, and a ring bursts in its kind/type colour. The Energy bar pops its new pill. About 600 ms |
-| Attack | **Full lunge + screen shake:** the attacker lunges at the defender, the board shakes, and a big damage number (Sora 800, `--ui-danger`) pops and settles into the counter. HP drains down. About 900 ms |
-| Knock Out | **The loudest moment:** the tile flashes white, cracks and falls, then a huge "KNOCK OUT" slams across the screen with a shake. About 1.5 s |
-| Win / lose | **Victory blast:** Obby-head confetti in the foil rainbow, a giant VICTORY and coins counting up. A loss shows a dimmed screen and a DEFEAT slam |
-| Screen changes | A depth slide (the old screen sinks back, the new one comes forward). Going into battle, an Obby-red diagonal wipe that is finished before the battle UI shows |
+| Attack | **Full lunge + screen shake:** the attacker lunges at the defender, the board shakes, and a big damage number (Sora 800, `--ui-danger`) pops and settles into the counter. HP drains down. A short buzz on Android phones. About 900 ms |
+| Knock Out | **The loudest moment:** the tile flashes white, cracks and falls, then a huge "KNOCK OUT" (tilted, on one line) slams across the screen with a bigger shake and a longer buzz. About 1.5 s |
+| Win / lose | **Victory blast:** Obby-head confetti in the foil rainbow, a giant VICTORY and coins counting up (only when coins were won). A loss shows a dimmed screen and a DEFEAT slam. About 2.2 s, then the usual end sheet |
+| Screen changes | A depth slide (the old screen sinks back, the new one comes forward, about 500 ms; the bottom nav stays put). Going into battle, an Obby-red diagonal wipe (about 600 ms) covers the screen, turns dark, and only then is the battle shown |
 
 The bot's turn plays step by step: the engine computes instantly, and only the playback is queued. A menu setting **Animations: Normal / Fast / Off** (Fast = half duration, Off = like reduced motion) and phone vibration on hits, KO and victory come with it.
 
@@ -59,10 +59,12 @@ Rules:
 - **CSS first.** Use `@keyframes` and transitions. JavaScript only decides *when* to play them: it adds or removes classes and sets `--delay` style properties. There's no animation library and no build step.
 - **Re-renders must not kill animations.** The battle UI rebuilds with `innerHTML`, so a moment must be triggered *after* the render (for example from a diff of the state before and after, like a `data-fx` attribute on the new DOM), not by animating elements that are about to be replaced.
 - Animate only `transform` and `opacity` (and `filter` sparingly, never `backdrop-filter`). Never animate `width`, `height`, `top`, `left` or box-shadow on large areas.
-- Use shared easing and duration tokens (add them to `mosjes-ui.css`): arriving `cubic-bezier(.2,.8,.2,1)`, leaving `ease-in`, landing with overshoot `cubic-bezier(.34,1.56,.64,1)`. Durations: micro (press, hover) 120–180 ms, moves 250–600 ms, hits about 900 ms, and the big moments (KO, VS splash, victory) 1.5–2 s, but always skippable or non-blocking.
+- Use the shared easing and duration tokens in `mosjes-ui.css` `:root`: easing `--ease-out` (arriving, `cubic-bezier(.2,.8,.2,1)`), `--ease-in` (leaving) and `--ease-land` (landing with overshoot, `cubic-bezier(.34,1.56,.64,1)`); durations `--dur-micro` (150 ms), `--dur-move` (400 ms), `--dur-shake` (360 ms), `--dur-card` (600 ms), `--dur-turn` (1 s), `--dur-turn-block` (400 ms), `--dur-hit` (900 ms), `--dur-ko` (1.5 s), `--dur-vs` (2 s), `--dur-win` (2.2 s), `--dur-screen` (500 ms), `--dur-wipe` (600 ms), `--dur-step` (650 ms, one bot step); and `--fx-k`, the speed factor set by the Animations setting (1 for Normal, 0.5 for Fast, 0 for Off; in a battle it is also scaled by the Bot vs Bot pace). CSS always writes a duration as `calc(var(--dur-x) * var(--fx-k))`; JavaScript reads the same value with `UI.fxMs(name)`. Never hard-code a duration. The big moments are always tap-to-skip or non-blocking.
+- **Where each moment lives:** `js/ui/fx-card.js`, `fx-turn.js`, `fx-hit.js`, `fx-ko.js`, `fx-vs.js`, `fx-end.js` and `js/app/transitions.js`, each with a matching `css/fx-*.css` (shared parts in `fx-core.css`, screen changes in `fx-screen.css`). A new moment registers a detector with `UI.fxDetect` (it compares the state before and after a render) and a player with `UI.fxPlayer`; it never animates on its own.
 - Nothing loops forever except a finish (Holo/Confetti light drift) and the legal-target pulse.
 - **Reduced motion is required.** Every `@keyframes` gets a `@media (prefers-reduced-motion: reduce)` override. JavaScript-driven effects check the same media query, as `reveal.js`, `rip.js` and `holo.js` already do. Reduced motion means the state still changes instantly and visibly. Information is never lost.
-- Motion never slows play. The bot never waits for an animation, the "Pop-ups → Close by themselves" timing still holds, and the Playwright tests in `tests/proto-bench-v2/` must not depend on animation timing.
+- **The engine computes instantly; only playback is queued.** Every moment goes through the effects queue (`js/ui/fx-queue.js`), which runs on timers, never on `animationend`. The bot waits for that queue to drain the same way it waits for pop-ups (Phase 75, D-08), so its turn plays step by step. Long moments (VS splash, KO, victory) are tap-to-skip. The "Pop-ups → Close by themselves" timing is unchanged: a pop-up starts after the board moment has played. With Animations Off the queue does nothing and play is exactly as fast as before.
+- **Tests never wait on animation timing.** Playwright runs with Animations Off by default (`navigator.webdriver`). A spec that wants to see a moment turns it on and steps it with `UI.fxHold` / `UI.fxSkip` (battle) or `ShellFx.hold` / `ShellFx.step` (screen changes), never with timing waits.
 - Check it on the phone (Pixel, about 395×731). If it stutters there, cut it.
 
 ## 6. Avoid list (the "generic AI UI" tells)
@@ -78,5 +80,6 @@ Rules:
 2. Is there one clear moment rather than many small ones?
 3. Does it have a reduced-motion override, and does it still read well with reduced motion on?
 4. Does it survive an `innerHTML` re-render, and does play never wait on it?
-5. Did you check it at phone size (about 395 px) and desktop (≥ 1100 px)?
-6. Does it still match the styleguide and the FINAL card face?
+5. Does it register through the effects queue and do nothing when Animations are Off?
+6. Did you check it at phone size (about 395 px) and desktop (≥ 1100 px)?
+7. Does it still match the styleguide and the FINAL card face?
