@@ -91,9 +91,9 @@ test.describe('Phone 412', () => {
     expect(p.slabs).toHaveLength(1);
     expect(p.slabs[0]).toMatchObject({ cardId: GANDOE, grade: 8, scores: report(9, 8, 10, 9), cert: 1 });
     expect(reports(p)[GANDOE]).toEqual([report(5, 9, 9, 9)]); // copy 1 stays loose
-    await expect(page.locator('#screen .reveal-text h2')).toHaveText('Grading…');
-    await expect(page.locator('#screen .mslab.rolling')).toBeVisible();
-    await expect(page.locator('#screen .reveal-text h2')).toHaveText('Solid 8.', { timeout: 5000 });
+    // Animations are Off by default, so the result shows at once (D-13); the sealing moment is in fx-seal.spec.js.
+    await expect(page.locator('#screen .reveal-text h2')).toHaveText('Solid 8.');
+    await expect(page.locator('#screen .mslab.rolling')).toHaveCount(0);
     await expect(page.locator('#screen .mslab .num')).toHaveText('8');
     await expect(page.locator('#screen .mslab .sl-grade small')).toHaveText('NM-MT');
     await expect(page.locator('#screen .reveal-text p')).toContainText('The corners set the grade. You have 1 more loose copy of Gandoe');
