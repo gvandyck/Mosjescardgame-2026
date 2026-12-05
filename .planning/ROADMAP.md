@@ -1,6 +1,166 @@
 # Card Implementation Roadmap
 
+## Milestone v2.1 — Design update: starter decks online
+
+**7 phases (68–74)** | **41 requirements** | **Sequential execution** | **One release at the end, as `2.0-A.14`**
+
+Spec: `docs/obby-2.0/handover/` (`README.md`, `rules.md`, `cards.json`, `card-list.md`) and `starter-decks-draft.md`, on `origin/card/mosje-roster-7nov`. The 10 Oct docs are superseded. Starts from the live `2.0-A.3`; the phone work (Phase 65) is parked on `ui/mobile-play-65`. Every phase: discuss → (UI phases: UI spec) → plan → execute → verify, and ends with `npm test` green. Cheap Obby process (no research or plan-checker agents).
+
+### Phases
+
+- [x] **Phase 68: Planning Reconcile, Versioning and Branch Plan** (completed 2026-11-15) - Planning files match reality, one working branch (PR #12 + design branch), version and tag rules, changelog
+- [x] **Phase 69: Starter Card Data and Decks** (completed 2026-11-15) - 15 Mosjes, 12 Personal Quests and 59 starter cards in `src/data`; archive and renames; three 40-card starter decks; old-roster tests rewritten
+- [x] **Phase 70: Rules Engine Update** - Personal Quest type and win, level-up to 10, triangle, Resilient, attachments, Target, durations, costs, dice cap, one pile
+- [x] **Phase 71: Starter Card Effects** - Every starter Mosje ability, Piecie, Snelle, Place and Personal Quest does what its text says, each with a card test
+- [x] **Phase 72: Screens for the New Design** - Personal Quest face, attachments on tiles, attack preview, all-text faces, starter decks in the lobby
+- [x] **Phase 72.1: Mobile Play on the New Design** (INSERTED 2026-11-21; DONE 2026-11-22, 12/12 plans, last `2e8a4a5`, verified PASS WITH GAPS: real-device check on the Pixel still open, see `72.1-HUMAN-UAT.md`) - Parked Phase 65 merged onto the v2.1 UI; phone layout and touch for every new screen; real 395x731 phone Playwright gate; real-device check on the Pixel 8 Pro; before the release
+- [x] **Phase 73: Bot and Simulation on the Starter Decks** (done 2026-11-23, 6/6 plans, verified PASS WITH GAPS) - The bot plays the three decks to Personal Quest wins; 3×3 sim with 0 crashes
+- [ ] **Phase 74: Release 2.0-A.14** - PR into `obby-2.0`, deploy, tag, changelog, live smoke, Gandalf plays
+
+### Phase 68: Planning Reconcile, Versioning and Branch Plan
+
+**Goal**: Everything is in place to build: the planning files are true, there is one working branch that starts from the live game and holds the new design, and the version, tag and changelog rules are agreed.
+**Depends on**: nothing
+**Requirements**: RECON-01, RECON-02, RECON-03, RECON-04, RECON-05
+**Success Criteria** (what must be TRUE):
+
+  1. STATE.md and ROADMAP.md show 63, 64, 64.1 complete, 65 parked on `ui/mobile-play-65` (with its uncommitted Add-to-Home-Screen files saved there), and 66 / 67 behind v2.1.
+  2. A working branch exists that contains `origin/card/mosje-roster-7nov` (with PR #12), has `APP_VERSION` `2.0-A.3` as its starting point, and passes the syntax check; its `npm test` baseline (35 known failures) is recorded.
+  3. Local `obby-2.0` equals `origin/obby-2.0`, so a push can't publish the phone work.
+  4. `docs/obby-2.0/CHANGELOG.md` exists with entries for A.1–A.3 and a note on A.4–A.13; the tag rule is written down; `handover/rules.md` has a "Rulings" section.
+
+**Plans**: TBD
+
+### Phase 69: Starter Card Data and Decks
+
+**Goal**: The starter set of the 15 Nov design is in `src/data`, and the three starter decks can be dealt.
+**Depends on**: Phase 68
+**Requirements**: SDECK-01 … SDECK-07
+**Success Criteria**:
+
+  1. Each of the 15 starter Mosjes, 12 Personal Quests and 59 starter cards in `src/data` matches `cards.json` (name, text, cost, rarity, type, traits, Power); a guard test compares them.
+  2. The three starter decks have 40 cards each (5 / 4 / 3 / 28) and obey the copy limits; the Example Decks are gone from the lobby data.
+  3. Archived and booster cards never appear in a starter deck or in the bot's decks.
+  4. `npm test` is green; no test was "fixed" by restoring old data.
+
+**Plans**: TBD
+
+### Phase 70: Rules Engine Update
+
+**Goal**: The engine plays by `handover/rules.md`.
+**Depends on**: Phase 69
+**Requirements**: NRULE-01 … NRULE-13
+**Success Criteria**:
+
+  1. A game can only be won by a Level 3 Mosje completing a Personal Quest (type lock, pacing, Needs / Pay / Roll, fail → back into the deck).
+  2. Level-up goes to 10 MP, the triangle adds 10 Power, Resilient takes 5 per ★ off an attack (minimum 5).
+  3. Gear and pets attach (max 2, Jeffrey 3), count as ready gear, and leave with the Mosje.
+  4. Target, the durations (with Upkeep), cost-on-play, the MP-cost floor, the 6-dice cap and the single pile each have an engine test; the Ronald Kip stacking test and the sim run clean.
+
+**Plans**: TBD
+
+### Phase 71: Starter Card Effects
+
+**Goal**: Every starter card does what its text says.
+**Depends on**: Phase 70
+**Requirements**: SEFX-01 … SEFX-05
+**Success Criteria**:
+
+  1. Each starter Mosje ability, Piecie, Snelle, Place and Personal Quest has a card test against the real game that passes.
+  2. The §13 rulings that touch starter cards hold.
+  3. A coverage guard fails if a starter card has no effect or no test.
+
+**Plans**: TBD
+
+### Phase 72: Screens for the New Design
+
+**Goal**: A player can see and use everything the new rules add.
+**Depends on**: Phase 71
+**Requirements**: NUI-01 … NUI-06
+**Success Criteria**:
+
+  1. A Personal Quest card shows Needs / Pay / Roll, can be played by tap on a Level 3 Mosje, and says why when it can't.
+  2. Attachments show on their Mosje tile; the attack preview shows +10 and −N before Confirm.
+  3. Card faces are all text with the new names; the lobby offers the three starter decks; game over names the winning Personal Quest.
+  4. Gandalf has seen and chosen the options (mockups) before the build; judged at 1920×1080.
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 73: Bot and Simulation on the Starter Decks
+
+**Goal**: The bot is a fair opponent with the starter decks, and the numbers say the decks finish games.
+**Depends on**: Phase 71 (72 for full-game browser specs)
+**Requirements**: NBOT-01, NBOT-02
+**Success Criteria**:
+
+  1. The bot plays legal full games with each starter deck and wins some by Personal Quest.
+  2. The 3×3 sim: 0 crashes, under 25% timeouts, win rates and game length reported to Gandalf.
+
+**Plans**: TBD
+
+### Phase 74: Release 2.0-A.14
+
+**Goal**: The design update is live and Gandalf has played it.
+**Depends on**: Phases 72, 73
+**Requirements**: SHIP-01, SHIP-02, SHIP-03
+**Success Criteria**:
+
+  1. One PR into `obby-2.0` with green tests, merged on Gandalf's go; the site shows `2.0-A.14`; tag and changelog entry exist.
+  2. The live smoke check passes.
+  3. Gandalf plays each starter deck to a Personal Quest win (`74-HUMAN-UAT.md`).
+
+**Plans**: TBD
+
+### Progress (v2.1)
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 68. Planning Reconcile, Versioning and Branch Plan | 1/1 | Complete | 2026-11-15 |
+| 69. Starter Card Data and Decks | 3/3 | Complete | 2026-11-15 |
+| 70. Rules Engine Update | 0/TBD | Planning | - |
+| 71. Starter Card Effects | 0/TBD | Not started | - |
+| 72. Screens for the New Design | 0/TBD | Not started | - |
+| 73. Bot and Simulation on the Starter Decks | 0/TBD | Not started | - |
+| 74. Release 2.0-A.14 | 0/TBD | Not started | - |
+
+---
+
+## Bench v2 prototype track (not part of v2.1)
+
+Work on the Bench v2 prototype (`prototypes/bench-v2/`, branch line `proto/bench-v2` → `ui/card-face-final`). Never deploys and never merges into `obby-2.0` or `main`. Design is locked: `docs/design/styleguide/` (Midnight Glass) and `docs/design/card-face-final/` (FINAL 30 Nov 2026).
+
+- [x] **Phase 75: Battle Motion and Depth (Midnight Glass)** (added 2026-12-05; DONE 2026-12-05, 7/7 plans, approved by Gandalf on phone + desktop) - Choreographed battle moments, motion tokens, reduced-motion everywhere, following `docs/design/FRONTEND-AESTHETICS.md`
+
+### Phase 75: Battle Motion and Depth (Midnight Glass)
+
+**Goal**: The Bench v2 battle screen feels alive in the same quality as the pack, holo and slab screens: a few choreographed moments (battle start, turn change, card played or Energy attached, attack and damage, KO) inside the locked Midnight Glass design, without slowing play.
+**Depends on**: the signed-off card face on `ui/card-face-final` (done 1 Dec 2026)
+**Canonical refs**: `docs/design/FRONTEND-AESTHETICS.md`, `docs/design/styleguide/README.md`, `docs/design/card-face-final/HANDOFF.md`, `docs/proto-bench-v2/STATUS.md`
+**Success Criteria** (what must be TRUE):
+
+  1. Shared motion tokens (easing and durations) live in `prototypes/bench-v2/css/mosjes-ui.css` and every new battle animation uses them.
+  2. The agreed battle moments play on phone (about 395 px) and desktop (≥ 1100 px), triggered after the `innerHTML` render, using only transform and opacity.
+  3. Every `@keyframes` in `prototypes/bench-v2/css/` has a `prefers-reduced-motion` override; with reduced motion on, every state change is still visible.
+  4. The engine computes instantly; only playback is queued: the bot's next step and the pop-ups wait for the timer-based effects queue (D-08), never on animationend; with Animations Off (and in every test by default) play is identical to before; `tests/proto-bench-v2/` stays green.
+  5. No change to the card face, card backs, tokens' colour values or game rules.
+
+**Plans:** 7 plans
+
+Plans:
+- [x] 75-01-PLAN.md — Motion tokens, Animations setting (Normal/Fast/Off), reduced-motion overrides, fx file skeletons (wave 1)
+- [x] 75-02-PLAN.md — Effects queue/runner after render, bot waits on it (D-08), test hold/skip hooks (wave 2)
+- [x] 75-03-PLAN.md — Screen depth slides + red wipe into battle (D-12) (wave 2)
+- [x] 75-04-PLAN.md — Card fly/slam/burst (D-06) + turn sweep (D-05) (wave 3)
+- [x] 75-05-PLAN.md — Attack lunge/shake/damage/HP drain (D-02) + KO shatter/slam (D-03) + haptics (wave 3)
+- [x] 75-06-PLAN.md — VS splash (D-04) + victory blast / defeat slam (D-07) (wave 3)
+- [x] 75-07-PLAN.md — Guide/STATUS update, no-change proof, full suite, Gandalf phone + desktop check (wave 4)
+
+---
+
 ## Milestone v2.0 — Obby Card Game 2.0, slice A (offline vs bot)
+
+> **Status 2026-11-15:** Phases 53–64.1 complete and live as `2.0-A.3`. Phase 65 is PARKED at plan 10 of 11 on branch `ui/mobile-play-65` (never live). Phases 66 and 67 are deferred until after v2.1.
 
 **12 phases (53–64)** | **55 requirements** | **Branch `obby-2.0`** | **Sequential execution**
 
@@ -25,9 +185,12 @@ Test IDs: **E#** = engine unit tests (handoff §6a), **U#** = Playwright UI spec
 - [x] **Phase 61: Bot 2.0** - The bot plays legal, sensible 2.0 games: attack-or-Quest, Energy, reactions, no cheating (completed 2026-10-18)
 - [x] **Phase 61.1: Bot 2.0 follow-up** (INSERTED) - Engine reaction-replay fixes (Drain Reversal, Perfect Dodge) and bot-test hardening from the Phase 61 verifier (completed 2026-10-20)
 - [x] **Phase 62: 2.0 Card Faces** - Card frames per Phase 7 §A for Mosjes, Piecies, Snelle, Places and Quests (completed 2026-10-23)
-- [ ] **Phase 63: 2.0 Board and Player Actions** - The 2.0 board, Energy crystals, field tiles, and attack/Quest/Place/reaction controls
-- [ ] **Phase 64: Lobby, Full Games, Simulation and Deploy** - Bot-only lobby with 3 decks, full-game specs, 2.0 sim, separate deploy to /obbycardgame2
-- [ ] **Phase 65: Mobile Play** - Touch UX and phone layout so a full 2.0 game is playable on a phone (promoted from backlog 999.2)
+- [x] **Phase 63: 2.0 Board and Player Actions** - The 2.0 board, Energy crystals, field tiles, and attack/Quest/Place/reaction controls (completed 2026-10-25)
+- [x] **Phase 64: Lobby, Full Games, Simulation and Deploy** - Two-mode lobby (Play vs Bot, Watch Bots) with 3 decks, full-game specs, 2.0 sim, separate deploy to /obbycardgame2 (completed 2026-10-28; live as 2.0-A.1, human sign-offs open in 64-HUMAN-UAT.md)
+- [x] **Phase 64.1: UI follow-up (INSERTED)** - Place-here slot tiles and board clipping fixes (piles, count badges, hover lifts, shadows); live as 2.0-A.2 (completed 2026-10-28; human sign-offs open in 64.1-HUMAN-UAT.md)
+- [ ] **Phase 65: Mobile Play** (PARKED 2026-11-15 on `ui/mobile-play-65`, plans 1–10 of 11 done, never live) - Touch UX and phone layout so a full 2.0 game is playable on a phone (promoted from backlog 999.2)
+- [ ] **Phase 66: UI Finishing Touches** (DEFERRED behind v2.1) - Board-tile tier look (5 tiers on field tiles) and other polish deferred from 63 (added 2026-10-23)
+- [ ] **Phase 67: Online Play (Google/email accounts and 1v1 rooms, PC vs phone)** (DEFERRED behind v2.1) - Two real people play each other online, one on a PC and one on a phone: second Firebase project, login, rooms, 2.0 state sync (added 2026-10-25)
 
 ### Phase Overview
 
@@ -44,9 +207,10 @@ Test IDs: **E#** = engine unit tests (handoff §6a), **U#** = Playwright UI spec
 | 61 | Bot 2.0 | 9/9 | Complete    | 2026-10-18 |
 | 61.1 | Bot 2.0 follow-up | 4/4 | Complete    | 2026-10-20 |
 | 62 | 2.0 Card Faces | 7/7 | Complete   | 2026-10-23 |
-| 63 | 2.0 Board and Player Actions | 0/TBD | Not started | - |
-| 64 | Lobby, Full Games, Simulation and Deploy | 0/TBD | Not started | - |
-| 65 | Mobile Play | 0/TBD | Not started | - |
+| 63 | 2.0 Board and Player Actions | 8/8 | Complete   | 2026-10-25 |
+| 64 | Lobby, Full Games, Simulation and Deploy | 8/8 | Complete    | 2026-10-28 |
+| 64.1 | UI follow-up: place-here slots and board clipping | 2/2 | Complete    | 2026-10-28 |
+| 65 | Mobile Play | 10/11 | In Progress|  |
 
 ### Phase Details
 
@@ -341,15 +505,18 @@ Plans:
 **Requirements**: BOT-02, BOT-04 (hardening; no new requirement IDs)
 **Depends on:** Phase 61
 **Success Criteria** (what must be TRUE):
+
   1. Drain Reversal: if its rider puts the attacker out of action, the attack fizzles and the Snelle stays paid (Card List "Rulings", 2026-10-18); no refused reaction. Failing-first spec from seed 0xB00E (CREATIEVELINGEN vs REGELAARS) plus an engine-level case.
   2. Perfect Dodge against a sideways 0 MP Level 1 target no longer fails with "Invalid attack target" (window state carries `_pendingWelloe`). Failing-first spec from seed 50349 (TAKSEN vs CREATIEVELINGEN). No rule question.
   3. The `engine-refused` metric also covers the silent paths in `settleMosjePauses.js` (refused `resolvePendingChoice`, `finishDrawStep`) and the second failure path in `settleReactions.js`; the seeded legality test still asserts 0.
   4. The BOT-04 guard also covers `botDriver.js`, `settleReactions.js`, `settleMosjePauses.js` and `pickBotDeck.js` (source scan over `src/bot/*.js` with a short own-seat allowlist, or a full-turn invariance test that swaps the opponent hand with its deck top). A hidden read in `botDriver.js` must fail a test.
   5. The seeded legality runner counts "fizzled on a fresh Mosje" log lines for single-target hostile effects and the test asserts 0 outside the all-targets cards (Straffoe).
+
 **Tests to add:** the two failing-first reaction specs, plus the guard/metric tests above. Cheap process applies (no research agent, no plan-checker).
 **Plans:** 4/4 plans complete (verifier `passed` 5/5, 61.1-VERIFICATION.md)
 
 Plans:
+
 - [x] 61.1-01-PLAN.md — Drain Reversal: sidelined attacker fizzles the held attack (failing-first from seed 0xB00E)
 - [x] 61.1-02-PLAN.md — Perfect Dodge vs sideways 0 MP target (seed 50349); resolvePendingChoice now sweeps via checkVictory
 - [x] 61.1-03-PLAN.md — `engine-refused` metric on the silent paths + fizzled-on-fresh-Mosje count
@@ -376,6 +543,7 @@ Plans:
 **Plans**: 7 plans (linear waves 1-7, one plan at a time)
 
 Plans:
+
 - [x] 62-01-PLAN.md — needsText data + Card List guard, pure face helpers, frame tier from getFrameTier (foil, rarity diamonds), A10 unit tests
 - [x] 62-02-PLAN.md — shared 2.0 pop-up face (cost, frosted text box, level rows, footer, clamp, 150 px collapse) + Mosje face; zone-collision helper
 - [x] 62-03-PLAN.md — Piecie + Snelle faces (Needs line, tag-first label, STAYS, Instant · any turn, or free); 230 px Known gap closed
@@ -383,6 +551,7 @@ Plans:
 - [x] 62-05-PLAN.md — 2.0 field tiles for every type (Power/MP, STAYS, Quest 2 fail pips); hover popup reads tile hooks
 - [x] 62-06-PLAN.md — hover/detail panel (flavour, rarity, Limit 1, reminder), no V4 card text left, ?cardv1=off + legacy face code removed
 - [x] 62-07-PLAN.md — phase sweep: A10 Playwright screenshots + contrast pixel sample, 183-card collision sweep, full card suite, docs
+
 **UI hint**: yes
 
 ### Phase 63: 2.0 Board and Player Actions
@@ -399,7 +568,41 @@ Plans:
 
 **Tests to add**: U1, U2, U3, U4, U5, U6, U7, U8, U9, U10, U12 (plus the A10 badge / level-row screenshots on the live board).
 **Mobile-ready rules (from backlog 999.2; cheap now, expensive to retrofit later)**: (a) every player action (attack, Quest, Place, Activate, End Turn, reaction answers) is reachable by click/tap; hover spotlight and hover zoom are extras, never the only way. (b) The board is laid out on ONE scalable root (size tokens, no hard-pixel positions), so a single scale can fit any viewport. (c) The hand never covers an action control (this also fixes the Phase 57 gap listed under Phase 64). (d) Interactive controls are at least 44 px at the scale where they would show on a phone. Phone layout and gestures themselves are Phase 65.
-**Plans**: TBD
+**Plans**: 8 plans (linear waves 1-8, one plan at a time)
+
+Plans:
+**Wave 1**
+
+- [x] 63-01-PLAN.md — layout shell: --bu tokens, always-drawn 5 slots per row, 3-column middle strip, End Turn moved, status strip slot, hand clearance; U12 geometry
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [x] 63-02-PLAN.md — 6 Energy crystals + spend preview, deck / discard / Welloe piles, graveyard preview cherry-pick (748d44e); U1
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [x] 63-03-PLAN.md — Quest tiles on visible stacks with live fail pips, Place tile + owner chip, Place-coloured felt, Place leaves the top bar; U5, U7
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [x] 63-04-PLAN.md — tile states: live Power, Fresh / Protected / Sideways / ACTED badges + toasts, LVL 3 · HOLD, Tactician temp MP, status strip (cooldown / hold / bot-turn); U3, U4 + A10, U10
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [x] 63-05-PLAN.md — action tray + attack targeting (preview, Confirm) + Quest choosing on tiles, flow presets, boardTaps helpers (additive); U2
+
+**Wave 6** *(blocked on Wave 5 completion)*
+
+- [x] 63-06-PLAN.md — cut-over: remove top-bar Attack / Quest and tile Ability / Activate buttons, migrate every helper and spec to the tap flow
+
+**Wave 7** *(blocked on Wave 6 completion)*
+
+- [x] 63-07-PLAN.md — End Turn hint + confirm, cooldown greying, mobile-ready reaction prompt, clickEndTurn migration; U6, U8, U9
+
+**Wave 8** *(blocked on Wave 7 completion)*
+
+- [x] 63-08-PLAN.md — sweep: tap-only turn, 44 px floor + no-overlap at 1920 / 1280, place-play at 1280 (57 gap), full card suite, handoff docs, UI-01/02/03/05 ticked
+
 **UI hint**: yes
 
 ### Phase 64: Lobby, Full Games, Simulation and Deploy
@@ -409,7 +612,7 @@ Plans:
 **Requirements**: SHELL-01, SHELL-02, SHELL-03, TEST-03, TEST-05
 **Success Criteria** (what must be TRUE):
 
-  1. The 2.0 lobby offers only "Play vs bot" with a picker of the 3 Example Decks; online play, login, collection, store and deck builder are hidden (code kept).
+  1. The 2.0 lobby offers Play vs Bot and Watch Bots, each with a picker of the 3 Example Decks; online play, login, collection, store and deck builder are hidden (code kept).
   2. Bot-vs-bot games for every pairing of the 3 decks play to an end with no console errors, and Playwright specs U1–U12 all pass.
   3. `npm run test:sim` runs the 2.0 rules with the 3 Example Decks with 0 crashes and a timeout rate under 25%.
   4. A push to `obby-2.0` deploys to eightytwenty.nl/obbycardgame2 through its own workflow (same FTP secrets), a push to `main` still deploys only V4, and the 2.0 site shows an `APP_VERSION` starting with `2.0-`, bumped per shipped change.
@@ -418,23 +621,122 @@ Plans:
 **Known gap from Phase 57 (57-07)**: below 1920 wide (e.g. 1280) the hand overlay covers the Piecie Activate button (place-play spec fails at 1280). Fix with the 2.0 board layout; judge at ≥1920×1080 but don't break smaller windows.
 **Notes**: Compare sim shape with the desk sim (median ~15 rounds, ~74% attacks, seat 1 ~55%) as a rules sanity check only; balancing is parked. Firebase is not needed for slice A. Never merge `obby-2.0` into `main` (Gandalf's call).
 **Mobile-ready rule (from backlog 999.2)**: the lobby and every modal/prompt follow the same rules as the Phase 63 board (no hover-only actions, tap targets, scales to the viewport). Add a report-only 390×844 touch-emulation canary: lobby → game starts → no page-level horizontal scroll, no console errors, screenshots of the board for Phase 65. Failures here do not block Phase 64.
-**Plans**: TBD
+**Plans**: 8 plans (waves 1-7; executed one plan at a time)
+
+Plans:
+**Wave 1**
+
+- [x] 64-01-PLAN.md — feature flags, flag-gated mode list, lobby choices / start target / launch / prefs, generic deck-tile builders (pure, vitest)
+- [x] 64-02-PLAN.md — deploy-obby2.yml (obby-2.0 only, placeholder Firebase config, extended exclude list), APP_VERSION 2.0-A.1, workflow + version guards
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [x] 64-03-PLAN.md — two-mode 2.0 lobby in index.html (deck tiles, remembered prefs, noindex), V4 account lobby hidden behind its test params, lobby spec
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [x] 64-04-PLAN.md — U11 full-game-2.0 (9 ordered matchups) + shared seeded harness; Watch Bots human-id halt reproduced and fixed; stale V4 specs deleted
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [x] 64-05-PLAN.md — 2.0 game-over screen (mode headline, engine stats, no Munten), Play again / Back to Lobby, URL param validation, game.html noindex
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [x] 64-06-PLAN.md — `npm run test:sim` rewritten for 2.0 (90 games, crash / timeout gate, report-only shape + desk-sim sanity) and run
+
+**Wave 6** *(blocked on Wave 5 completion)*
+
+- [x] 64-07-PLAN.md — mobile canary (report only), live-smoke script, docs, final full sweep (U1-U12, card library)
+
+**Wave 7** *(blocked on Wave 6 completion)*
+
+- [x] 64-08-PLAN.md — first live deploy: pre-push report, Gandalf's go + orchestrator push (checkpoint), curl + live smoke checks
 **UI hint**: yes
+
+### Phase 64.1: UI follow-up: place-here slot tiles and board clipping fixes (piles, count badges, hover lifts and shadows) (INSERTED)
+
+**Goal:** Gandalf's live bot-vs-bot test of the 2.0 site found two board problems: empty field slots do not clearly say "place here", and the board clips things that are painted outside a tile. This small subphase fixes both on the existing fixed board (2 Mosje + 3 Piecie tiles per player, no rule change).
+**Requirements**: TBD (follow-up to UI-01 / UI-02 from Phase 63)
+**Depends on:** Phase 64
+**Success Criteria** (what must be TRUE):
+
+  1. Both rows always show 2 Mosje tiles + 3 Piecie tiles; an empty slot has a clearly visible border and a faint fill with no hover needed.
+  2. While a playable card is held or selected, the slots it can go into highlight and say "Place here".
+  3. Nothing painted outside a tile is cut off by the board at 1920x1080 and at smaller heights: the deck and graveyard count badges and stack layers, the hover lift of tiles and piles, and tile shadows (a Playwright spec measures it).
+  4. No spec is weakened; U1-U12, U11 and the Phase 63 board specs stay green.
+
+**Notes**: Root cause of the clipping (measured 2026-10-27): `.game-board` has `overflow: hidden` and the layout leaves only about 6 px under the bottom row, while the pile count badge hangs 8 px below the tile and the stack layers reach 5-8 px. Mobile-ready rules (63 D-21) apply: nothing hover-only, 44 px floor.
+**UI hint**: yes
+**Plans:** 2/2 plans complete
+
+Plans:
+- [x] TBD (run /gsd-plan-phase 64.1 to break down)
+ (completed 2026-10-28)
 
 ### Phase 65: Mobile Play (touch UX and phone layout)
 
-**Goal**: Gandalf can play a full 2.0 game against the bot on his own phone at eightytwenty.nl/obbycardgame2.
+**Goal**: Gandalf can play a full 2.0 game against the bot on his own phone at eightytwenty.nl/obbycardgame2 (lobby, board, game over; portrait).
 **Depends on**: Phase 64 (every screen exists and is deployed to a URL a real phone can open)
-**Requirements**: TBD (new MOB-xx IDs to be written in discuss-phase; origin: backlog 999.2)
-**Success Criteria** (what must be TRUE; refine in discuss-phase):
+**Requirements**: MOB-01, MOB-02, MOB-03, MOB-04, MOB-05, MOB-06, MOB-07, MOB-08, MOB-09
+**Context**: `65-CONTEXT.md` (22 decisions D-01..D-22, Gandalf answered 3 AskUserQuestion rounds 2026-10-28; MOB-01..09 written in that discuss, origin backlog 999.2)
+**Success Criteria** (what must be TRUE; refined in discuss-phase):
 
-  1. The hand can be swiped through and a card played with one tap; long-press (or a detail button) opens a large readable card.
-  2. Every card on the field (both players, Piecie slots, Mosjes, Place, Quests) can be seen and read on a phone without overlapping the action controls; the board scales or pans to the viewport.
-  3. Attack, Quest, Place, Activate, End Turn and reaction prompts are all reachable by touch with tap targets of at least 44 px; nothing needs hover.
-  4. Works in portrait (landscape decided in discuss-phase) from 360×740 up; desktop at 1920×1080 does not change.
-  5. Playwright touch-emulation specs (isMobile + hasTouch, 390×844 and 360×740) pass, and a short real-device checklist is done by Gandalf on his phone.
+  1. In portrait from 360×740 up the whole table is visible at once without sideways scrolling or clipping: each side on 2 lines (2 Mosjes, 3 Piecies), Place, 3 Quests with stacks and pips, Energy and piles; the opponent's side shrinks first when height is tight.
+  2. The hand is a swipe-up drawer behind a bottom bar (count, Energy, End Turn); a tap on a hand card raises it with the gold "Place here" slot plus Play and Details buttons; no accidental plays, and the marked slot is never covered.
+  3. Attack, Quest, Place, Activate, End Turn and reaction prompts are all reachable by touch with targets of at least 44 px; nothing needs hover or long-press; every prompt and picker is a bottom sheet and the detail view fits the phone.
+  4. Lobby, header and game-over are phone-ready (no truncated buttons, safe areas, version badge overlaps nothing); a phone held sideways shows a "turn your phone upright" notice; the site can be added to the Home Screen and opens full-screen.
+  5. Desktop at 1920×1080 / 1920×950 does not change and the desktop table fits at 1280×800 and up; Playwright touch-emulation specs (isMobile + hasTouch, 390×844 and 360×740) pass, and a short real-device checklist (`65-HUMAN-UAT.md`) is done by Gandalf on his phone.
 
-**Notes**: Earlier ideas (branch `feature/mobile-hand`, 2026-06-13): swipe-up hand drawer, zoom-to-fit board, tap = quick-play, long-press = detail. They were built for the V4 board; reuse the ideas, not the code. Swipes and long-press cannot be proven by screenshots; use touch simulation plus a real-device checklist. Cheap Obby process applies.
+**Notes**: Earlier ideas (branch `feature/mobile-hand`, 2026-06-13): swipe-up hand drawer kept; zoom-to-fit board replaced by a real reflow (7 tiles cannot be read at 390 px); tap = quick-play replaced by tap-raise + Play button; long-press dropped (Details button instead). Swipes cannot be proven by screenshots: touch emulation plus synthetic swipes, then a real-device checklist. Cheap Obby process applies. Landscape layout deferred (rotate notice instead).
+**Plans**: 11 plans (linear waves 1-11, one plan at a time; phone breakpoint 700 px; each plan bumps APP_VERSION 2.0-A.4 .. 2.0-A.14)
+
+Plans:
+
+- [x] 65-01-PLAN.md - phone breakpoint, viewport-fit + touch hygiene, rotate notice, phone header, version caption; desktop layout lock recorded on untouched code (D-01, D-02, D-07, D-18)
+- [x] 65-02-PLAN.md - desktop table fits at 1280x800 and up (short-window tile token), 1920x1080 / 1920x950 untouched (D-03)
+- [x] 65-03-PLAN.md - bottom bar + swipe-up hand drawer + End Turn in the bar, CDP swipe specs (D-08, D-09)
+- [x] 65-04-PLAN.md - phone table sides: 2-line rows, one tile token, Energy gems + piles side cell, Welloe pill (D-04, D-06)
+- [x] 65-05-PLAN.md - phone middle strip + opponent-first whole-table fit rule (pure solver, vitest) (D-05, D-06)
+- [x] 65-06-PLAN.md - tap-raise hand card: pure state + reasons, raise dock in the bar, Play / Details, slot hint (D-10, D-12)
+- [x] 65-07-PLAN.md - Place here never covered on touch (hit-test + geometry at both sizes), tap the gold slot to play (D-10, D-11)
+- [x] 65-08-PLAN.md - bottom sheets for every modalManager prompt, phone-sized centred detail view (D-14)
+- [x] 65-09-PLAN.md - tray / banner / toast clamp on 360 px, full phone turn by touch (D-13)
+- [x] 65-10-PLAN.md (code committed dd246ac; manifest, icons and meta tags still uncommitted; no SUMMARY) - phone lobby + game-over, Add to Home Screen manifest + icons + iOS meta tags (D-16, D-17)
+- [ ] 65-11-PLAN.md - canary promoted to asserting, full sweep, 65-HUMAN-UAT.md, docs, version 2.0-A.14 (D-19, D-20, D-21)
+
+**UI hint**: yes
+
+### Phase 66: UI Finishing Touches
+
+**Goal**: The table looks as finished as the hand: every board tile shows its card's tier.
+**Depends on**: Phase 63 (board), Phase 65 (phone layout settled)
+**Requirements**: TBD (write in discuss-phase)
+**Success Criteria** (draft, refine in discuss-phase):
+
+  1. Board tiles show the 5 tiers: tier 1-3 as the picture in a bordered window, tier 4 full-bleed with a tier-coloured edge, tier 5 with the foil shimmer; same tier rules as the faces (`getFrameTier`), at the 240×176 tile size and on the phone layout.
+  2. Any other small polish Gandalf collects while playing Phases 63-65 (timings, spacing, glows).
+
+**Origin**: Gandalf, 2026-10-23, during Phase 63 discuss: "only the hand for now, the field we can touch up as last phase (finishing touches phase for UI)". Today every tile is the same landscape picture tile and the tiers show only on hand, hover dock and detail faces. Missing card art (gradient placeholders, Phase 7 section B) is Gandalf's side, not this phase.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 67: Online Play (Google/email accounts and 1v1 rooms, PC vs phone)
+
+**Goal**: Two real people, each signed in with a Google or email account, can play a full 2.0 game against each other online: one on a PC, one on a phone, in different places.
+**Depends on**: Phase 64 (deployed site and lobby), Phase 65 (phone layout). May run before Phase 66.
+**Requirements**: TBD (write in discuss-phase; this is slice 2.0-B plus the login part of 2.0-C)
+**Success Criteria** (draft, refine in discuss-phase):
+
+  1. A second Firebase project exists for 2.0 (Gandalf creates it and adds the `FIREBASE_CONFIG_2` secret) and the 2.0 deploy writes the real config from it. V4 accounts, collections and leaderboard are never touched.
+  2. A player can sign up or sign in with a Google account or an email and password on the 2.0 site; the name comes from the account. Playing vs the bot still works without signing in.
+  3. Player 1 creates a room (4-digit code as in V4) and picks one of the 3 Example Decks; player 2 joins from another device with the code and picks a deck; the game starts for both.
+  4. Both clients play the full game in sync using the existing V4 sync (the room holds the game state; each screen shows only its own player's hand and face-down cards, as V4 does); reaction windows, pending choices, the cooldown turn and the win all work across the two devices. Stricter data-level hiding is optional hardening, decided in discuss-phase.
+  5. A dropped or closed connection is handled (reconnect, or a clear forfeit after a timeout), and the game-over screen is the same 2.0 screen for both players.
+  6. Playwright specs with two browser contexts play a game end to end (PC viewport and 390×844 touch), and Gandalf plays one real PC + phone game.
+
+**Origin**: Gandalf, 2026-10-25, during Phase 64 discuss, correcting the same-device assumption: player 1 on a PC and player 2 on a mobile "somewhere else", "entirely different people with a google account or email-made account", 2 real humans.
+**Notes**: Reuse first. V4 multiplayer already exists and `src/main.js` still carries its online path (about 20 `syncPush()` call sites, `listenToState`, `onRemoteState`, `registerDisconnectLoss`), plus `src/multiplayer/authManager.js` (email + Google sign-in), `roomManager.js` (4-digit rooms) and `syncManager.js`. No spec in `tests/` covers it, so the first job is to find out what still works on the 2.0 state (reaction windows, pending choices, Energy) before writing anything new. Open for discuss-phase: a second Firebase project (handoff §1, keeps V4 accounts untouched) vs the existing project with a separate rooms path (V4's `database.rules.json` already uses `rooms/$roomCode`, so 4-digit codes would collide without a new path). Probably one phase; two only if the 2.0 reaction / choice flows need real work. Never merge `obby-2.0` into `main`.
 **Plans**: TBD
 **UI hint**: yes
 
@@ -453,9 +755,12 @@ Plans:
 | 61. Bot 2.0 | 9/9 | Complete | 2026-10-18 |
 | 61.1. Bot 2.0 follow-up | 4/4 | Complete | 2026-10-20 |
 | 62. 2.0 Card Faces | 7/7 | Complete | 2026-10-23 |
-| 63. 2.0 Board and Player Actions | 0/TBD | Not started | - |
-| 64. Lobby, Full Games, Simulation and Deploy | 0/TBD | Not started | - |
-| 65. Mobile Play | 0/TBD | Not started | - |
+| 63. 2.0 Board and Player Actions | 8/8 | Complete | 2026-10-25 |
+| 64. Lobby, Full Games, Simulation and Deploy | 8/8 | Complete | 2026-10-28 |
+| 64.1. UI follow-up: place-here slots and board clipping | 2/2 | Complete | 2026-10-28 |
+| 65. Mobile Play | 10/11 | Parked on ui/mobile-play-65 | - |
+| 66. UI Finishing Touches | 0/TBD | Deferred | - |
+| 67. Online Play | 0/TBD | Deferred | - |
 
 ---
 
@@ -1658,13 +1963,16 @@ Unsequenced ideas (captured 2026-10-18, outside the Obby 2.0 phase sequence 61-6
 
 **Goal:** A Yu-Gi-Oh "FINAL"-style multi-card combo: collect several specific combo cards and, once the full set is active, win the game or get a big bonus.
 **Idea (Gandalf, 2026-10-18):**
+
 - Each turn the player may grab one card of the combo from their deck, then the deck is reshuffled.
 - Example: Piecies like "Weed" (a bud of weed) plus a combo card "Dikke Jonko" (already exists, to be rewritten) that needs several specific Piecies in hand or on the field to declare victory, or to give a significant bonus.
 - Open: the exact trigger (hand vs field), win vs bonus, how many combo cards, limits per deck, how it interacts with the 2.0 Energy/getemt rules, and how the bot plays it.
+
 **Requirements:** TBD
 **Plans:** 0 plans
 
 Plans:
+
 - [ ] TBD (promote with /gsd-review-backlog when ready)
 
 _Backlog 999.2 (Mobile-first UI/UX rework) was promoted to Phase 65 (Mobile Play) on 2026-10-18._

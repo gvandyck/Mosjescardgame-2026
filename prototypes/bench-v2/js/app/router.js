@@ -55,20 +55,27 @@
   function show(wanted) {
     const name = resolve(wanted);
     if (name !== wanted) { history.replaceState(null, '', '#' + name); }
-    const prev = currentName && routes[currentName];
-    if (prev && prev.leave && currentName !== name) prev.leave();
-    currentName = name;
-    upgradeSave();
-    const r = routes[name], screen = document.getElementById('screen'), app = document.getElementById('app');
-    screen.hidden = !!r.game;
-    app.hidden = !r.game;
-    document.body.dataset.route = name;
-    if (r.game) { screen.innerHTML = ''; if (global.MosjesNav) global.MosjesNav.mount(name, r); r.enter && r.enter(); return; }
-    screen.innerHTML = '';
-    screen.onclick = null; screen.onsubmit = null;
-    r.render(screen);
-    if (global.MosjesNav) global.MosjesNav.mount(name, r);   // the main menu on every screen (app-nav.js)
-    global.scrollTo(0, 0);
+    const fromName = currentName;
+    /* The DOM swap. js/app/transitions.js (ShellFx) decides when it runs: at once (Animations Off, reduced motion,
+       first boot), under a depth slide between shell screens, or under the red wipe into battle (Phase 75, D-12). */
+    function swap() {
+      const prev = currentName && routes[currentName];
+      if (prev && prev.leave && currentName !== name) prev.leave();
+      currentName = name;
+      upgradeSave();
+      const r = routes[name], screen = document.getElementById('screen'), app = document.getElementById('app');
+      screen.hidden = !!r.game;
+      app.hidden = !r.game;
+      document.body.dataset.route = name;
+      if (r.game) { screen.innerHTML = ''; if (global.MosjesNav) global.MosjesNav.mount(name, r); r.enter && r.enter(); return; }
+      screen.innerHTML = '';
+      screen.onclick = null; screen.onsubmit = null;
+      r.render(screen);
+      if (global.MosjesNav) global.MosjesNav.mount(name, r);   // the main menu on every screen (app-nav.js)
+      global.scrollTo(0, 0);
+    }
+    if (global.ShellFx) global.ShellFx.run(fromName, name, routes, swap);
+    else swap();
   }
 
   /* Card condition v2 (2 Dec): an old save's copies and slabs get their flaws once, keeping their grade (js/app/copies.js). */
