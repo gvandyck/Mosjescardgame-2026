@@ -51,21 +51,28 @@
   function show(wanted) {
     const name = resolve(wanted);
     if (name !== wanted) { history.replaceState(null, '', '#' + name); }
-    const prev = currentName && routes[currentName];
-    if (prev && prev.leave && currentName !== name) prev.leave();
-    currentName = name;
-    /* A player gets the starter deck as soon as they are logged in, so every screen (the dashboard's
-       "x / 25 cards" too) counts it straight away (Gandalf, 29 Nov). Once per player; Collection keeps the flag. */
-    if (Save.current() && global.MosjesCollection) global.MosjesCollection.giveStarter();
-    const r = routes[name], screen = document.getElementById('screen'), app = document.getElementById('app');
-    screen.hidden = !!r.game;
-    app.hidden = !r.game;
-    document.body.dataset.route = name;
-    if (r.game) { screen.innerHTML = ''; r.enter && r.enter(); return; }
-    screen.innerHTML = '';
-    screen.onclick = null; screen.onsubmit = null;
-    r.render(screen);
-    global.scrollTo(0, 0);
+    const fromName = currentName;
+    /* The DOM swap. js/app/transitions.js (ShellFx) decides when it runs: at once (Animations Off, reduced motion,
+       first boot), under a depth slide between shell screens, or under the red wipe into battle (Phase 75, D-12). */
+    function swap() {
+      const prev = currentName && routes[currentName];
+      if (prev && prev.leave && currentName !== name) prev.leave();
+      currentName = name;
+      /* A player gets the starter deck as soon as they are logged in, so every screen (the dashboard's
+         "x / 25 cards" too) counts it straight away (Gandalf, 29 Nov). Once per player; Collection keeps the flag. */
+      if (Save.current() && global.MosjesCollection) global.MosjesCollection.giveStarter();
+      const r = routes[name], screen = document.getElementById('screen'), app = document.getElementById('app');
+      screen.hidden = !!r.game;
+      app.hidden = !r.game;
+      document.body.dataset.route = name;
+      if (r.game) { screen.innerHTML = ''; r.enter && r.enter(); return; }
+      screen.innerHTML = '';
+      screen.onclick = null; screen.onsubmit = null;
+      r.render(screen);
+      global.scrollTo(0, 0);
+    }
+    if (global.ShellFx) global.ShellFx.run(fromName, name, routes, swap);
+    else swap();
   }
 
   global.addEventListener('hashchange', () => show(location.hash.slice(1)));
