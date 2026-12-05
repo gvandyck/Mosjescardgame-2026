@@ -1,2 +1,73 @@
-/* Bench v2 (Phase 75) skeleton from 75-01. Filled by plan 75-06: battle start VS splash (D-04).
-   Rules: transform/opacity only in keyframes, durations from var(--dur-*), tokens only, reduced-motion override for every keyframe. */
+/* Bench v2 (Phase 75, plan 75-06): battle start: the VS splash and the board deal-in (D-04).
+   Rules: transform/opacity only in keyframes, durations from var(--dur-*), tokens only, reduced-motion override for every keyframe.
+   Timeline (fractions of --dur-vs): glow flares 0-70% (peak when VS lands), Actives slide in 0-30%, VS crashes 30-55%,
+   the splash fades 70-90% while the board deals in from 70% (+ a per-card --delay). Brand red is not used (battle).
+   The splash lives in #fx, outside #app.phone, so the board sizes are copied here from css/game.css (.phone + desktop). */
+#fx .fx-vs {
+  --aw: 132px; --bw: 96px; --hw: 88px;
+  inset: 0; z-index: 3; display: grid; place-items: center; overflow: hidden;
+  will-change: opacity;
+  animation: fx-vs-out calc(var(--dur-vs) * var(--fx-k) * .2) var(--ease-in) calc(var(--dur-vs) * var(--fx-k) * .7) both;
+}
+@media (min-width: 1100px) {
+  #fx .fx-vs { --aw: clamp(150px, 19vh, 210px); --bw: calc(var(--aw) * .74); --hw: clamp(104px, 12vh, 132px); }
+}
+#fx .fx-vs::before { content: ""; position: absolute; inset: 0; background: var(--ui-scrim); }
+#fx .fx-vs-glow {
+  position: absolute; inset: -10%; background: var(--ui-bg);
+  will-change: transform, opacity;
+  animation: fx-vs-flare calc(var(--dur-vs) * var(--fx-k) * .7) var(--ease-out) both;
+}
+#fx .fx-vs-them, #fx .fx-vs-you { position: absolute; z-index: 1; will-change: transform, opacity; }
+#fx .fx-vs-them { top: 10%; right: 12%; animation: fx-vs-in-right calc(var(--dur-vs) * var(--fx-k) * .3) var(--ease-land) both; }
+#fx .fx-vs-you { bottom: 14%; left: 12%; animation: fx-vs-in-left calc(var(--dur-vs) * var(--fx-k) * .3) var(--ease-land) both; }
+#fx .fx-vs-word {
+  position: relative; z-index: 2;
+  font: 800 clamp(72px, 26vw, 180px)/1 var(--font-head); letter-spacing: .02em; color: var(--ui-text);
+  text-shadow: 0 0 40px var(--ui-bg-base);
+  opacity: 0; will-change: transform, opacity;
+  animation: fx-vs-crash calc(var(--dur-vs) * var(--fx-k) * .25) var(--ease-land) calc(var(--dur-vs) * var(--fx-k) * .3) both;
+}
+#fx .fx-vs-skip {
+  position: absolute; bottom: 8%; z-index: 2;
+  font: 600 13px var(--font-body); color: var(--ui-muted); letter-spacing: .12em; text-transform: uppercase;
+}
+
+@keyframes fx-vs-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes fx-vs-flare {
+  0% { opacity: 0; transform: scale(1.3); }
+  40% { opacity: 1; transform: scale(1); }
+  55% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes fx-vs-in-right {
+  from { transform: translateX(120vw) rotate(8deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes fx-vs-in-left {
+  from { transform: translateX(-120vw) rotate(-8deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes fx-vs-crash {
+  from { transform: scale(4) rotate(-12deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* The board deals in card by card while the splash fades (a tap removes the class, so the board is simply there). */
+#app .fx-deal {
+  will-change: transform, opacity;
+  animation: fx-deal calc(var(--dur-move) * var(--fx-k)) var(--ease-land) calc(var(--dur-vs) * var(--fx-k) * .7 + var(--delay, 0ms)) both;
+}
+@keyframes fx-deal {
+  from { transform: translateY(-40px) scale(.85) rotate(-3deg); opacity: 0; }
+}
+
+html[data-anim=off] #fx .fx-vs, html[data-anim=off] #fx .fx-vs *, html[data-anim=off] #app .fx-deal { animation-name: none !important; }
+html[data-anim=off] #fx .fx-vs { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #fx .fx-vs, #fx .fx-vs *, #app .fx-deal { animation-name: none !important; }
+  #fx .fx-vs { display: none !important; }
+}
