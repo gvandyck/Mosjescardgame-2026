@@ -4,11 +4,13 @@
           only then the battle is swapped in and the dark layer fades away (brand red is never seen with battle UI).
    enter: battle → shell, the new screen rises (no ghost). none: Animations Off / reduced motion / first boot → swap() at once.
    Shell transitions never use the Bot vs Bot pace (UI.fxBaseK, UI.fxMs(name, true)).
+   ShellFx.once(kind) (Phase 76): the next run() uses this kind instead of kindOf, once ('none' = swap at once, no slide;
+   used by the buy and fly-to-vault moments, D-11/D-12).
    Test hook: ShellFx.hold(true) schedules no timers; ShellFx.step() advances one stage; ShellFx.stage names it. */
 (function (global) {
   'use strict';
-  let gen = 0, held = false, cur = null, timer = null;
-  const ShellFx = global.ShellFx = { stage: 'idle', run, hold, step };
+  let gen = 0, held = false, cur = null, timer = null, onceKind = null;
+  const ShellFx = global.ShellFx = { stage: 'idle', run, hold, step, once };
 
   function kindOf(from, to, routes) {
     const UI = global.UI;
@@ -43,7 +45,8 @@
       if (cur.swapped) swap(); else cur.swap = swap;
       return;
     }
-    const kind = kindOf(fromName, toName, routes);
+    const kind = onceKind || kindOf(fromName, toName, routes);
+    onceKind = null;
     if (cur) finish();
     if (kind === 'none') { swap(); return; }
     if (kind === 'wipe') wipe(swap);
@@ -105,6 +108,9 @@
     };
     later(toDark, total * 0.45);
   }
+
+  /* One-shot kind for the next run() only. */
+  function once(kind) { onceKind = kind || null; }
 
   function hold(on) {
     held = !!on;

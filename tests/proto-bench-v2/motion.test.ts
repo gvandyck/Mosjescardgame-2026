@@ -57,7 +57,10 @@ describe('bench-v2 motion CSS', () => {
     const root = s.slice(s.indexOf(':root'), s.indexOf('}', s.indexOf(':root')));
     const tokens = ['--ease-out', '--ease-in', '--ease-land', '--dur-micro', '--dur-move', '--dur-shake', '--dur-card',
       '--dur-turn', '--dur-turn-block', '--dur-hit', '--dur-ko', '--dur-vs', '--dur-win', '--dur-screen', '--dur-wipe',
-      '--dur-step', '--fx-k'];
+      '--dur-step', '--fx-k',
+      // Phase 76 moments outside battle
+      '--dur-tease', '--dur-tease-top', '--dur-flash', '--dur-seal', '--dur-bars', '--dur-roll', '--dur-hitstop',
+      '--dur-slam', '--dur-grail', '--dur-vault', '--dur-buy', '--tease-gold', '--tease-holo'];
     for (const t of tokens) expect(root, t).toMatch(new RegExp('\\s' + t + '\\s*:'));
   });
 
