@@ -57,6 +57,18 @@ The card is drawn in **one place**, and everything else builds on its markup. Ch
 - **Test hooks:** `window.__bench.anim('normal'|'fast'|'off')`, `__bench.fxHold(true|false)` (freeze the queue so a spec can look at a moment) and `__bench.fxSkip()`; for screen changes `ShellFx.hold(true|false)` and `ShellFx.step()`. Specs: `fx-settings`, `fx-core`, `fx-screen`, `fx-card`, `fx-hit`, `fx-show` (`.spec.js` in `tests/proto-bench-v2/`).
 - **Scope of Off (open question for Gandalf):** Animations Off covers the battle moments (`js/ui/fx-*.js`) and the screen changes only. The pack rip, card reveal and holo tilt (`js/app/rip.js`, `js/app/reveal.js`, `js/holo.js`) still follow only the system reduced-motion setting.
 
+## Page check (Phase 76, Dec 2026)
+Every page opened at about 395 px and at 1280 px (`tests/proto-bench-v2/pages.spec.js`: Login, Dashboard, Collection, Store, Packs sealed and haul, Slab Vault with 3 slabs, slab detail, Slab a card pick, Slab a card result for a 10 with Animations Off and with Normal, battle). Checked: no sideways scroll, no page errors, every heading fits. `SHOT_DIR=<folder>` saves a screenshot of each.
+
+Small things, fixed:
+- **Slab a card result / phone / sideways scroll.** The soft glow behind a graded slab (`.reveal-stage .burst`, 400 px, 560 px on desktop) made the page 3 px too wide at 395 px, and about 85 px too wide while it spins behind a 10. Fix: `.slabs-page { overflow-x: clip }` (screens/slabs.css). Guarded by pages.spec (`slab-result-10`, `slab-result-10-spin`).
+- **Sealing / phone / card over the title.** In the first frames of the sealing slide the card (waiting at translateY(-70%)) covered the "Sealing" title and ran off the top of the screen. Fix: while the slab is sealing the stage clips, 20 px past its edge, so the card comes out from just under the top bar (css/fx-seal.css). Guarded by fx-seal.spec ("At 395 px ... never covers the top bar title").
+
+Bigger things, for Gandalf (not changed):
+- **GEM MINT 10 rainbow edge uses two card-type colours.** The 10's rainbow text edge is built from `--ui-coin`, `--tease-holo`, `--t-creative` and `--t-snelle` (`--foil-rainbow` only works inside gradients). Fine, or should it use only foil colours?
+- **Desktop result page, background edge (to look at).** In a full-page screenshot at 1280 x 800 the page background shows a hard edge where the first screen ends on the tall result page. Probably only the screenshot; check while scrolling on desktop.
+- Nothing else found: no page needed a layout change.
+
 ## Open, parked by Gandalf ("later")
 - **A Bot vs Bot game can run forever.** One random seed reached turn 3926 with both decks empty and no KO. This needs a ruling: does running out of cards lose, or is there a turn limit? It also makes the `game-link.spec.js` "#game/watch" test flaky.
 - `playtest.spec.js` "vs Bot full game by taps" sometimes hits its 4-minute timeout on a slow run.

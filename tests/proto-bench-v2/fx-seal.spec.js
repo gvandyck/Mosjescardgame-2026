@@ -129,3 +129,20 @@ test('Released hold: the moment plays on its own timers and lands on the result'
   expect((await moment(page)).busy).toBe(false);
   expect(errors).toEqual([]);
 });
+
+// 76-06 page check: at ~395 px the waiting card (translateY(-70%)) covered the "Sealing" title; the stage now clips it under the bar.
+test('At 395 px the card waiting above the case never covers the top bar title', async ({ page }) => {
+  await page.setViewportSize({ width: 395, height: 800 });
+  const errors = await toPick(page);
+  await sealWith(page);
+  expect((await moment(page)).stage).toBe('slide');
+  await page.evaluate(() => document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0; }));   // the very first frame
+  const covered = await page.evaluate(() => {
+    const h = document.querySelector('#screen .slab-bar h1').getBoundingClientRect();
+    const x = h.left + h.width / 2, y = h.top + h.height / 2;
+    const top = document.elementFromPoint(x, y);
+    return !!top && !!top.closest('.mslab');
+  });
+  expect(covered).toBe(false);
+  expect(errors).toEqual([]);
+});

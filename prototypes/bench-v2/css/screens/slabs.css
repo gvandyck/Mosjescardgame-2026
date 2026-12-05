@@ -64,7 +64,7 @@
 .slab-bar .chip.coins svg { width: 18px; height: 18px; }
 
 /* ===== #slabs: the vault ===== */
-.slabs-page { --hero-w: 190px; --tile-w: calc((min(100vw, 430px) - 32px - 12px) / 2); }
+.slabs-page { --hero-w: 190px; --tile-w: calc((min(100vw, 430px) - 32px - 12px) / 2); overflow-x: clip; }   /* the burst behind a graded slab is 400-560 px and spins: never a sideways scroll (76-06 page check) */
 .slab-hero { position: relative; overflow: hidden; padding: 20px 18px 22px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
 .slab-hero::before { content: ""; position: absolute; left: 50%; bottom: 0; width: 420px; height: 420px; margin: 0 0 -210px -210px; border-radius: 50%; pointer-events: none; opacity: .16; filter: blur(30px); background: radial-gradient(circle, rgba(255,255,255,.7), transparent 70%); }
 .slab-hero.g10::before { opacity: .3; background: conic-gradient(#ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff, #ff5fc4); animation: slab-spin 14s linear infinite; }
