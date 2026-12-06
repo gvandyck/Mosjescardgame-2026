@@ -45,5 +45,13 @@
   /* The grade band of a grade, for the price line and the average sale: its label from config.bands. */
   const bandOf = (g) => (C().bands.find((b) => g >= b[0]) || C().bands[C().bands.length - 1])[1];
 
-  global.MosjesMarketPrices = { card, cards, levelOf, base, gradePrice, finishFactor, live, friendOf, typeOf, counterOf, bandOf };
+  /* Coins to send one copy to grading: rarity (data/packs.json) × finish (config.gradingFee / gradingFinish).
+     An old config that still has one number for gradingFee uses that number for every rarity. */
+  function gradingFee(cardId, finish) {
+    const f = C().gradingFee, r = global.MOSJES_PACKS && global.MOSJES_PACKS.rarity[cardId];
+    const base = typeof f === 'number' ? f : (f && (f[r] || f.common)) || 200;
+    return Math.round(base * ((C().gradingFinish || {})[finish] || 1));
+  }
+
+  global.MosjesMarketPrices = { card, cards, levelOf, base, gradePrice, finishFactor, live, gradingFee, friendOf, typeOf, counterOf, bandOf };
 })(window);

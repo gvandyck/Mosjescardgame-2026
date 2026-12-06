@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
-const ID = 'michelle-iron-tuk';   // a Rare (25 coins) in the Sterke Jongens starter
+const ID = 'michelle-iron-tuk';   // a Rare (125 coins) in the Sterke Jongens starter
 const me = (page) => page.evaluate(() => window.MosjesSave.me());
 const r = (n) => ({ centering: n, corners: n, surface: n, print: n, v: 2 });
 const cell = (page, id) => page.locator('#screen .cell:has([data-card="' + id + '"])');
@@ -21,7 +21,7 @@ async function setup(page) {
     window.MosjesCollection.giveStarter('sterke-jongens');
     window.MosjesSave.changeMe((p) => {
       p.coins = 100;
-      ['normal', 'normal', 'holo'].forEach((f, i) => { window.MosjesCopies.add(p, ID, f); const l = p.copies[ID]; l[l.length - 1].scores = scores[i]; });
+      ['normal', 'normal', 'holo'].forEach((f, i) => { window.MosjesCopies.add(p, ID, f); const l = p.copies[ID]; l[l.length - 1].scores = scores[i]; }); Object.values(p.copies).forEach((l) => l.forEach((c) => { c.got = Date.now() - 2 * 864e5; }));   // had for 2 days: full price (a new card sells for less)
     });
     const p = window.MosjesSave.me();
     return Object.keys(p.collection).find((id) => p.collection[id] === 1);   // one copy, in your deck: nothing to sell
@@ -51,10 +51,10 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       const tap = () => cell(page, ID).locator('[data-card]').click();
       await tap();
       await expect(cell(page, ID)).toHaveClass(/picked/);
-      await expect(page.locator('#screen .sell-sum')).toContainText('1 copy · 25 coins');
+      await expect(page.locator('#screen .sell-sum')).toContainText('1 copy · 125 coins');
       await tap(); await tap();   // the third tap: only 2 can go
       await expect(cell(page, ID).locator('.pick-badge')).toContainText('2/2');
-      await expect(page.locator('#screen .sell-sum')).toContainText('2 copies · 50 coins');
+      await expect(page.locator('#screen .sell-sum')).toContainText('2 copies · 250 coins');
       await cell(page, ID).locator('[data-unpick]').click();
       await expect(cell(page, ID).locator('.pick-badge')).toContainText('1/2');
       await tap();
@@ -64,10 +64,10 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       if (SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: SHOTS + '/sell-pick-' + vp.size.width + '.png' }); }
 
       await page.locator('#screen [data-do=sellnow]').click();
-      await expect(page.locator('.mk-confirm')).toContainText('50 coins');
+      await expect(page.locator('.mk-confirm')).toContainText('250 coins');
       await page.locator('.mk-confirm [data-c=yes]').click();
-      await expect.poll(async () => (await me(page)).coins).toBe(150);
-      await expect(page.locator('#screen .sell-done')).toContainText('Sold 2 copies for 50 coins');
+      await expect.poll(async () => (await me(page)).coins).toBe(350);
+      await expect(page.locator('#screen .sell-done')).toContainText('Sold 2 copies for 250 coins');
       await expect(page.locator('#screen .sell-bar')).toHaveCount(0);
       const p = await me(page);
       expect(p.collection[ID]).toBe(2);

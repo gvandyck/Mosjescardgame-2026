@@ -41,7 +41,10 @@
     minListPrice: 50,
     listDays: [1, 3, 7],
     dailyQuickSellLimit: 0,                  // 0 = off; e.g. 5 = at most 5 quick sells per player per day
-    gradingFee: 400,                         // the same 400 as js/app/slabs.js (shown in the grade check)
+    /* Grading fee (Gandalf, 6 Dec): by the card's rarity × the copy's finish, so grading is about break-even on average
+       (an average Normal slab: Common ~210, Uncommon ~530, Rare ~1400) and a good grade makes a profit. prices.js gradingFee(). */
+    gradingFee: { common: 200, uncommon: 500, rare: 1300 },
+    gradingFinish: { normal: 1, holo: 1.5, confetti: 3 },
 
     /* ---------- events (section 5) ---------- */
     trending: { hours: 24, perWeek: [1, 2] },

@@ -2,7 +2,7 @@
    #slabs        the vault: your showcase slab, every slab, "Slab a card"
    #slabs-grade  pick a loose card → seal & grade (costs coins) → the grade rolls → result
    #slab         one slab's detail + grade report (which slab: MosjesSlabs.open(id), remembered in the save)
-   Gandalf's rules (29 Nov): 400 coins per slab (you send the card off to be graded); the copy leaves your loose cards; no limit; grades 1–10
+   Gandalf's rules (29 Nov; fee 6 Dec: by rarity x finish, js/market/config.js) (you send the card off to be graded); the copy leaves your loose cards; no limit; grades 1–10
    with a rare 10; every copy has a SECRET grade from the moment it is yours (slabbing only reveals it);
    the grade is the lowest of four scores (centering, corners, surface, print); one showcase slab.
    The case is clear plastic: only the card is foil, with a glow around the case that grows with the grade.
@@ -11,8 +11,14 @@
 (function (global, Shell, Save, E, R) {
   'use strict';
   const esc = Shell.esc;
-  const COST = 400;
   const Copies = global.MosjesCopies;
+  /* Grading fee (6 Dec): by the card's rarity × the copy's finish; the numbers live in js/market/config.js. */
+  const fee = (cardId, finish) => global.MosjesMarketPrices.gradingFee(cardId, finish || 'normal');
+  function copyFee(p, cardId, copy) {
+    const l = Copies.list(p, cardId);
+    return fee(cardId, l.length ? l[Math.min(Math.max(0, copy | 0), l.length - 1)].finish : 'normal');
+  }
+  const cheapestFee = () => fee('', 'normal');   // a Common, Normal copy: "Slab a card · from 200"
   const ODDS = Copies.ODDS;   // grade odds live with the copies (js/app/copies.js)
   const LABEL = { 10: 'GEM MINT', 9: 'MINT', 8: 'NM-MT', 7: 'NEAR MINT', 6: 'EX-MT', 5: 'EXCELLENT', 4: 'VG-EX', 3: 'VERY GOOD', 2: 'GOOD', 1: 'POOR' };
   /* Half grades (Slab Market, 2 Dec): 8.5 is 'NM-MT+'. */
@@ -64,10 +70,11 @@
       const v = vault(p);
       Copies.sync(p);
       if (!(p.collection[cardId] > 0) || !E.def(cardId)) { why = 'You have no loose copy of that card.'; return; }
-      if (p.coins < COST) { why = 'You need ' + COST + ' coins.'; return; }
+      const cost = copyFee(p, cardId, copy);
+      if (p.coins < cost) { why = 'You need ' + cost + ' coins.'; return; }
       const c = Copies.take(p, cardId, copy);
       if (global.MosjesDeck && Array.isArray(p.deck)) global.MosjesDeck.ensure(p);   // a slabbed copy leaves your deck
-      p.coins -= COST;
+      p.coins -= cost;
       v.cert += 1;
       made = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cardId,
         grade: gradeOf(c.scores), at: Date.now(), scores: c.scores, cert: v.cert, finish: c.finish, holo: c.finish !== 'normal' };
@@ -150,10 +157,11 @@
       '<p class="cond-note">The real grade is somewhere in that range. You only know it after grading.</p>' +
       deckBox(p, cardId, list, i, withSend) +
       (global.MarketService ? '<p class="grade-check" data-gc="' + esc([cardId, c.lo, c.hi, list[i].finish || 'normal'].join('|')) + '"></p>' : '') +
-      (withSend ? '<button class="btn primary big" data-send="' + i + '">Send this copy to grading · ' + COST + ' coins</button>' : '') +
-      (withSend && global.MosjesSellRaw ? '<button class="btn big sell-raw" data-sell="' + i + '">Sell this copy · ' + global.MosjesSellRaw.price(cardId, list[i].finish) + ' coins</button>' : '') + '</section>';
+      (withSend ? '<button class="btn primary big" data-send="' + i + '">Send this copy to grading · ' + fee(cardId, list[i].finish) + ' coins</button>' : '') +
+      (withSend && global.MosjesSellRaw ? '<button class="btn big sell-raw" data-sell="' + i + '">Sell this copy · ' + global.MosjesSellRaw.price(cardId, list[i]) + ' coins</button>' +
+        (global.MosjesSellRaw.isFresh(list[i]) ? '<p class="slab-hint">New card: it sells for full price ' + global.MosjesSellRaw.fullIn(list[i]) + '.</p>' : '') : '') + '</section>';
   }
-  /* Slab Market (2 Dec): "Grade check" next to the 400 coins: what slabs in the guessed range and finish sell for on average. */
+  /* Slab Market (2 Dec): "Grade check" next to the grading fee: what slabs in the guessed range and finish sell for on average. */
   function gradeCheck(root) {
     root.querySelectorAll('[data-gc]').forEach((el) => {
       const [id, lo, hi, fin] = el.dataset.gc.split('|');
@@ -216,8 +224,8 @@
   function renderVault(el) {
     syncHidden();
     const p = Save.me(), list = slabsNewestFirst(p), top = featuredSlab(p), v = p.slabVault || {};
-    const canPay = p.coins >= COST, loose = Object.keys(p.collection).some((id) => p.collection[id] > 0);
-    const cta = '<button class="btn primary big" data-do="grade">Slab a card · ' + COST + ' coins</button>' +
+    const canPay = p.coins >= cheapestFee(), loose = Object.keys(p.collection).some((id) => p.collection[id] > 0);
+    const cta = '<button class="btn primary big" data-do="grade">Slab a card · from ' + cheapestFee() + ' coins</button>' +
       (!canPay ? '<p class="slab-hint">You have ' + p.coins + ' coins. Win games to save up.</p>' : !loose ? '<p class="slab-hint">No loose cards yet. Open a pack first.</p>' : '');
     const hero = top
       ? '<section class="glass slab-hero ' + tier(top.grade) + '"><div class="sh-text"><p class="eyebrow">' + (top.id === v.featured ? 'Your showcase' : 'Newest in your vault') + '</p>' +
@@ -254,7 +262,8 @@
     const ids = Object.keys(E.defs).filter((id) => p.collection[id] > 0);
     if (flow.pick && !(p.collection[flow.pick] > 0)) flow.pick = null;
     if (flow.pick && flow.copy >= p.collection[flow.pick]) flow.copy = 0;
-    const can = flow.pick && p.coins >= COST;
+    const cost = flow.pick ? copyFee(p, flow.pick, flow.copy) : cheapestFee();
+    const can = flow.pick && p.coins >= cost;
     const grid = ids.length
       ? '<div class="pick-grid">' + ids.map((id) => {
         const d = card(id), on = id === flow.pick;
@@ -263,7 +272,7 @@
       }).join('') + '</div>'
       : '<section class="glass slab-empty"><h2>No loose cards</h2><p>Open a pack to get cards you can slab.</p></section>';
     const sel = flow.pick ? card(flow.pick) : null;
-    const why = !flow.pick ? 'Pick a card first.' : p.coins < COST ? 'You need ' + COST + ' coins; you have ' + p.coins + '.' : 'Grades are final. This copy goes into the case.';
+    const why = !flow.pick ? 'Pick a card first.' : p.coins < cost ? 'You need ' + cost + ' coins; you have ' + p.coins + '.' : 'Grades are final. This copy goes into the case.';
     el.innerHTML = '<div class="shell-page slabs-page grade-page">' + bar(p, 'Slab a card', 'vault') +
       '<p class="slab-intro">Pick a card to send off for grading. Its grade was set the moment it became yours; look at each copy and guess. Grading reveals it, and the grade is final.</p>' +
       '<div class="grade-cols"><div class="grade-pick">' + grid + '</div>' +
@@ -272,7 +281,7 @@
       (sel ? '<p class="seal-left">You have ' + p.collection[flow.pick] + ' loose cop' + (p.collection[flow.pick] === 1 ? 'y' : 'ies') + '. After this: ' + (p.collection[flow.pick] - 1) + '.</p>' : '') +
       (sel ? condMarkup(p, flow.pick, flow.copy, false) : '') +
       '<p class="slab-hint" data-why>' + esc(why) + '</p>' +
-      '<button class="btn primary big" data-do="seal"' + (can ? '' : ' disabled') + '>Seal &amp; grade · ' + COST + ' coins</button></aside></div></div>';
+      '<button class="btn primary big" data-do="seal"' + (can ? '' : ' disabled') + '>Seal &amp; grade · ' + cost + ' coins</button></aside></div></div>';
     gradeCheck(el);
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do],[data-pick],[data-copy],[data-zoom]');
@@ -348,7 +357,7 @@
       '<section class="glass how" hidden><h3>How grading works</h3><ul>' +
       '<li>Every card you own has a secret grade from the moment it is yours. You can’t see it until you slab it.</li>' +
       '<li>Look at a card first: each flaw you can see (off-centre, a dinged corner, a crease, a paint scrape) takes 1 point off that part; the meters and a guess like “looks like a 7–9” help.</li>' +
-      '<li>Sending a card to grading costs ' + COST + ' coins. The copy goes into a clear case, so it leaves your loose cards.</li>' +
+      '<li>Sending a card to grading costs from ' + cheapestFee() + ' coins: more for rarer cards, and more again for a Holo or Confetti copy. The copy goes into a clear case, so it leaves your loose cards.</li>' +
       '<li>The card is checked on four things: centering, corners, surface and print. The lowest score is the grade; if the other three are all higher, you get half a point more (9·10·10·10 is a 9.5).</li>' +
       '<li>Grades go up to 10 (Gem Mint) in steps of ½. A 10 needs four perfect parts: only about 8 in 100 copies; most are a 7 to 8.5.</li>' +
       '<li>Grades are final. Want a better one? Slab another copy. There is no limit.</li></ul></section></div></div></div>';
@@ -380,5 +389,5 @@
   });
   Shell.route('slab', { render: renderDetail, needsPlayer: true });
 
-  global.MosjesSlabs = { COST, ODDS, LABEL, labelOf, tier, slab, open, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf, featured: () => { const p = Save.me(); return p ? featuredSlab(p) : null; } };
+  global.MosjesSlabs = { fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf, featured: () => { const p = Save.me(); return p ? featuredSlab(p) : null; } };
 })(window, window.Shell, window.MosjesSave, window.MosjesEngine, window.MosjesCards);

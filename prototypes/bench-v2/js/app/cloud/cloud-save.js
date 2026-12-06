@@ -61,6 +61,7 @@
     const data = await patient(() => st.api.loadPlayer(user.uid));
     if (!data) { st.state = 'new'; return; }
     st.player = Object.assign(data, { id: user.uid, lastSeen: Date.now() });
+    if (global.MosjesGifts) global.MosjesGifts.announce(global.MosjesGifts.apply(st.player));   // one-time presents (js/app/gifts.js)
     st.state = 'ready';
     write(); watch();
   }

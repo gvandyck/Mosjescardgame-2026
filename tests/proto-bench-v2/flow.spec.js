@@ -115,12 +115,13 @@ for (const size of ['phone', 'desktop']) {
       await noSideScroll();
       await shot('pack-haul');
 
-      // 7. Slab a card (400 coins), then the vault.
+      // 7. Slab a card (a Common: 200 coins; the fee goes by rarity x finish), then the vault.
       await page.goto(URL + '#slabs');
       await expect.poll(() => route(page)).toBe('slabs');
       await page.locator('#screen [data-do=grade]').click();
       await expect.poll(() => route(page)).toBe('slabs-grade');
-      await page.locator('#screen .pick').first().click();
+      const common = await page.evaluate(() => Object.keys(MosjesSave.me().collection).find((id) => MOSJES_PACKS.rarity[id] === 'common' && MosjesSave.me().collection[id] > 0));
+      await page.locator('#screen [data-pick="' + common + '"]').click();
       await expect(page.locator('#screen [data-do=seal]')).toBeEnabled();
       await noSideScroll();
       await shot('slab-pick');
@@ -130,7 +131,7 @@ for (const size of ['phone', 'desktop']) {
       await page.locator('#screen [data-do=view]').click();
       await expect.poll(() => route(page)).toBe('slabs');
       await expect(page.locator('#screen .slab-tile')).toHaveCount(1);
-      expect((await me(page)).coins).toBe(coins - 500);
+      { const after = await me(page); expect(after.coins).toBe(coins - 100 - await page.evaluate((sl) => MosjesSlabs.fee(sl.cardId, sl.finish), after.slabs[0])); }
       await shot('slab-vault');
 
       // Back on the dashboard everything adds up after a reload.

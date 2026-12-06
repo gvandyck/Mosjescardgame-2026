@@ -100,7 +100,7 @@
       C().gradeOdds.forEach(([g, w]) => { odds[g] = w; });
       let sum = 0, wt = 0;
       for (let g = lo; g <= hi + 1e-9; g += 0.5) { const w = odds[g] || 1; sum += W.price(cardId, g, finish || 'normal') * w; wt += w; }
-      return ok({ average: Math.round(sum / wt), fee: C().gradingFee, lo, hi, finish: finish || 'normal' });
+      return ok({ average: Math.round(sum / wt), fee: P().gradingFee(cardId, finish || 'normal'), lo, hi, finish: finish || 'normal' });
     },
 
     quickSell(slabId) {

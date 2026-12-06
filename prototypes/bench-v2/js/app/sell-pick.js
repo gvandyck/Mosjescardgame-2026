@@ -29,7 +29,7 @@
     let copies = 0, coins = 0;
     Object.keys(pick).forEach((id) => {
       const list = C().list(p, id);
-      sellable(p, id).slice(0, pick[id]).forEach((i) => { copies += 1; coins += global.MosjesSellRaw.price(id, list[i].finish); });
+      sellable(p, id).slice(0, pick[id]).forEach((i) => { copies += 1; coins += global.MosjesSellRaw.price(id, list[i]); });
     });
     return { copies, coins };
   }
@@ -43,7 +43,7 @@
         idx.forEach((i) => {
           const c = C().take(p, id, i);
           if (!c) return;
-          out.copies += 1; out.coins += global.MosjesSellRaw.price(id, c.finish);
+          out.copies += 1; out.coins += global.MosjesSellRaw.price(id, c);
         });
         if (idx.length) out.ids.push(id);
       });

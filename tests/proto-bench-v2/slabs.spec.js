@@ -47,7 +47,7 @@ test.describe('Phone 412', () => {
 
   test('Empty vault → slab a card → secret grade revealed → vault → detail → showcase; reload keeps it', async ({ page }) => {
     const errors = await seeded(page, {
-      coins: 1000,
+      coins: 2000,   // grading a Rare (Gandoe) costs 1300 (6 Dec)
       collection: { [GANDOE]: 2, 'kannetje-melk': 3, 'jeffrey-strongman': 1 },
       // Both Gandoe copies already have their secret report; copy 2: corners 8 sets the grade.
       hidden: { [GANDOE]: [report(5, 10, 10, 10), report(9, 9, 10, 10)] }
@@ -55,7 +55,7 @@ test.describe('Phone 412', () => {
     await page.goto(URL + '#slabs');
     await expect.poll(() => route(page)).toBe('slabs');
     await expect(page.locator('#screen .slab-hero h2')).toHaveText('No slabs yet');
-    await expect(page.locator('#screen .slab-bar .coins')).toContainText('1000');
+    await expect(page.locator('#screen .slab-bar .coins')).toContainText('2000');
     // Every loose copy now has its secret report (2 Gandoe, 3 Kannetje, 1 Jeffrey), the seeded one unchanged.
     let p = await me(page);
     expect(reports(p)[GANDOE][1]).toEqual(report(9, 9, 10, 10));
@@ -89,7 +89,7 @@ test.describe('Phone 412', () => {
     await page.locator('#screen [data-do=seal]').click();
     // Saved straight away (before the animation), so a reload can't re-roll it.
     p = await me(page);
-    expect(p.coins).toBe(600);
+    expect(p.coins).toBe(700);
     expect(p.collection[GANDOE]).toBe(1);
     expect(p.slabs).toHaveLength(1);
     expect(p.slabs[0]).toMatchObject({ cardId: GANDOE, grade: 9, scores: report(9, 9, 10, 10), cert: 1 });
@@ -133,8 +133,8 @@ test.describe('Phone 412', () => {
     await page.goto(URL + '#slabs-grade');
     await page.locator('#screen [data-pick=kannetje-melk]').click();
     await expect(page.locator('#screen [data-do=seal]')).toBeDisabled();
-    await expect(page.locator('#screen [data-why]')).toHaveText('You need 400 coins; you have 100.');
-    expect(await page.evaluate(() => window.MosjesSlabs.seal('kannetje-melk'))).toEqual({ error: 'You need 400 coins.' });
+    await expect(page.locator('#screen [data-why]')).toHaveText('You need 200 coins; you have 100.');
+    expect(await page.evaluate(() => window.MosjesSlabs.seal('kannetje-melk'))).toEqual({ error: 'You need 200 coins.' });
 
     await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.coins = 800; }));
     await page.goto(URL + '#slabs');
@@ -147,7 +147,7 @@ test.describe('Phone 412', () => {
     let p = await me(page);
     expect(p.collection['kannetje-melk']).toBeUndefined();
     expect(reports(p)['kannetje-melk']).toBeUndefined();
-    expect(p.coins).toBe(400);
+    expect(p.coins).toBe(600);   // a Common, Normal copy: 200
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-ten.png' });
 
     // No loose cards left: the pick screen says so.
@@ -155,7 +155,7 @@ test.describe('Phone 412', () => {
     await expect(page.locator('#screen .slab-empty h2')).toHaveText('No loose cards');
 
     // A second slab, made the quick way; make it the showcase from its detail page.
-    await page.evaluate(() => { window.MosjesSave.changeMe((p) => { p.coins = 400; p.collection['jeffrey-strongman'] = 1; }); });
+    await page.evaluate(() => { window.MosjesSave.changeMe((p) => { p.coins = 1300; p.collection['jeffrey-strongman'] = 1; }); });
     const second = await page.evaluate(() => window.MosjesSlabs.seal('jeffrey-strongman').slab.id);
     await page.evaluate((id) => window.MosjesSlabs.open(id), second);
     await expect.poll(() => route(page)).toBe('slab');
@@ -176,7 +176,7 @@ test.describe('Phone 412', () => {
   });
 
   test('Collection hook: mountCondition shows the copies of a card in any box; Send this copy opens Slab a card with that copy picked', async ({ page }) => {
-    const errors = await seeded(page, { coins: 1000, collection: { 'youri-speedrunner': 3 },
+    const errors = await seeded(page, { coins: 2000, collection: { 'youri-speedrunner': 3 },
       hidden: { 'youri-speedrunner': [report(7, 8, 7, 9), report(10, 10, 10, 10), report(6, 9, 9, 9)] } });
     await page.goto(URL + '#dashboard');
     await page.evaluate(() => {
@@ -234,7 +234,7 @@ test.describe('Desktop 1920x1080', () => {
 
   test('Vault hero side by side, pick grid + seal panel, detail in two columns that fit the screen', async ({ page }) => {
     const errors = await seeded(page, {
-      coins: 2000,
+      coins: 5000,
       collection: { 'gandoe-cloude-wizard': 2, 'michelle-iron-tuk': 1, 'binti-sharp-tongue': 2, 'kannetje-melk': 3, 'gym': 1, 'energy-digital': 4, 'bowie-stormey': 1 },
       hidden: { 'michelle-iron-tuk': [report(10, 10, 10, 10)], 'binti-sharp-tongue': [report(9, 10, 9, 10)], 'gym': [report(7, 8, 8, 7)] }
     });

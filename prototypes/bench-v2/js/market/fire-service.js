@@ -73,7 +73,7 @@
         C().gradeOdds.forEach(([g, w]) => { odds[g] = w; });
         let sum = 0, wt = 0;
         for (let g = lo; g <= hi + 1e-9; g += 0.5) { const w = odds[g] || 1; sum += price(cardId, g, finish) * w; wt += w; }
-        return { average: Math.round(sum / wt), fee: C().gradingFee, lo, hi, finish: finish || 'normal' };
+        return { average: Math.round(sum / wt), fee: P().gradingFee(cardId, finish || 'normal'), lo, hi, finish: finish || 'normal' };
       }, {});
     },
     getWeeklyDeals() { return read(() => ({ deals: deals(), ends: T().nextMonday(F.now()) }), { deals: [], ends: F.now() }); },

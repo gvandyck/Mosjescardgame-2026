@@ -83,7 +83,8 @@
 
   /* Add one copy (in a changeMe). Returns it. */
   function add(p, id, finish, rng) {
-    const c = { uid: newUid(), finish: FINISH_RANK[finish] != null ? finish : 'normal', scores: rollScores(rng || Math.random) };
+    // got: when it became yours (6 Dec): a copy you got in the last 24 hours sells for less (js/app/sell-raw.js)
+    const c = { uid: newUid(), finish: FINISH_RANK[finish] != null ? finish : 'normal', scores: rollScores(rng || Math.random), got: Date.now() };
     ensure(p, id, rng).push(c);
     count(p)(id);
     return c;
