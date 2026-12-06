@@ -195,11 +195,19 @@
       (state.damage ? '<span class="dmgc">' + state.damage + '</span>' : '') +
       (tools ? '<span class="toolbadge" title="Tools attached">' + TOOL_ICON + tools + '</span>' : '') +
       (state.status ? '<span class="status">' + esc(state.status) + '</span>' : '') +
-      '<span class="tart">' + (artUrl ? '<img src="' + esc(artUrl) + '" alt="" style="object-position:' + esc(card.artPos || '50% 25%') + '">' : '<span class="noart t-' + card.type + '"></span>') + '</span>' +
+      '<span class="tart">' + (artUrl ? '<img src="' + esc(artUrl) + '" alt="" style="object-position:' + esc(card.artPos || '50% 25%') + tileFit(card) + '">' : '<span class="noart t-' + card.type + '"></span>') + '</span>' +
       '<span class="tbar"><span class="tname" style="--tc:var(--t-' + card.type.toLowerCase() + ')">' + esc(card.name) + '</span><span class="hpline"><span>' + hpLeft + '</span><i>/ ' + card.hp + ' HP</i></span>' +
       '<span class="hpbar' + (pct <= 30 ? ' low' : '') + '"><span style="width:' + pct + '%"></span></span>' +
       energyBar(state.energy) + '</span>' +
       '</button>';
+  }
+  /* The field tile shows the whole picture (same 5:7 as the art), so artPos can't move it. tileZoom (e.g. 1.3) and tileUp
+     (percent, e.g. 12) zoom the picture in and move it up on the tile only, so a low face clears the name (Gandalf, 6 Dec). */
+  function tileFit(card) {
+    var z = +card.tileZoom || 1, up = +card.tileUp || 0;
+    if (z === 1 && !up) return '';
+    up = Math.min(up, (z - 1) / 2 * 100);   // never past the zoomed edge (no empty strip at the bottom)
+    return ';transform:translateY(-' + up + '%) scale(' + z + ')';
   }
   var TOOL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><path d="M21 12l-9 9-7-7 9-9h7z"/><circle cx="16" cy="8" r="1.6" fill="#fff"/></svg>';
 

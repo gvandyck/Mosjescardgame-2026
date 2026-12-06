@@ -1,4 +1,4 @@
-/* Bench v2 engine: attacks of the draft Mosjes added 5 Dec 2026 (Aad, The Master Key; Chris, Widestance).
+/* Bench v2 engine: attacks of the Mosjes added 5 Dec 2026 (approved 6 Dec) (Aad, The Master Key; Chris, Widestance).
    Each returns early after asking (E.ask); the extra flow steps below read the answer from f.choice. Loads after attack.js. */
 (function (E) {
   'use strict';
