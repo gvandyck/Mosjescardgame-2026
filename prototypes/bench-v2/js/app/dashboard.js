@@ -32,7 +32,8 @@
     const owned = all.filter((c) => (me.collection[c.id] || 0) > 0).length;
     const packs = Object.keys(me.packs).reduce((s, k) => s + Math.max(0, +me.packs[k] || 0), 0);
     const slabs = me.slabs.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
-    return { coins: me.coins, owned, total: all.length, packs, slabs: slabs.length, latest: slabs[0] || null,
+    const grading = ((me.slabVault && me.slabVault.grading) || []).map((g) => g.back);   // cards at the grader: when each is back (6 Dec)
+    return { coins: me.coins, owned, total: all.length, packs, slabs: slabs.length, latest: slabs[0] || null, grading,
       deckName: deckName(me),
       deckSize: Array.isArray(me.deck) && global.MosjesDeck ? global.MosjesDeck.size(me) : 30,
       deckCheck: Array.isArray(me.deck) && global.MosjesDeck ? global.MosjesDeck.check(me) : { ok: true, reasons: [] },
@@ -72,12 +73,17 @@
       (art ? '<img src="' + ART(art) + '" alt="">' : '<span class="dtile-blank" aria-hidden="true"></span>') +
       '<span class="dtile-t"><b>' + title + '</b><small data-k="' + key + '">' + sub + '</small></span></' + tag + '>';
   }
+  /* "3 slabs · 1 back from grading!" / "3 slabs · 2 at the grader" (grading takes a day, 6 Dec). */
+  function slabLine(s) {
+    const now = Date.now(), back = (s.grading || []).filter((t) => t <= now).length, away = (s.grading || []).length - back;
+    return (s.slabs ? plural(s.slabs, 'slab', 'slabs') : 'No slabs yet') + (back ? ' · ' + back + ' back from grading!' : away ? ' · ' + away + ' at the grader' : '');
+  }
   function tiles(s) {
     const latestCard = s.latest && cardById(s.latest.cardId);
     return '<div class="dtiles">' +
       tile('#deck', 'Decks', esc(s.deckName) + ' · ' + s.deckSize + ' cards' + (s.deckCheck.ok ? '' : ' · can’t play yet'), 'assets/mosje-art/Jeffrey-The-Strongman.JPG', 'decks') +
       tile('#collection', 'Collection', s.owned + ' / ' + s.total + ' cards', 'assets/piecie-art/kannetje-melk.jpeg', 'collection') +
-      tile('#slabs', 'Slab Vault', s.slabs ? plural(s.slabs, 'slab', 'slabs') : 'No slabs yet',
+      tile('#slabs', 'Slab Vault', slabLine(s),
         latestCard && latestCard.art ? latestCard.art : 'assets/place-art/Place The Gym.jpeg', 'slabs') + '</div>';
   }
 

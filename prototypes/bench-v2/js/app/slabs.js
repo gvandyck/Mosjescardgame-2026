@@ -2,11 +2,16 @@
    #slabs        the vault: your showcase slab, every slab, "Slab a card"
    #slabs-grade  pick a loose card → seal & grade (costs coins) → the grade rolls → result
    #slab         one slab's detail + grade report (which slab: MosjesSlabs.open(id), remembered in the save)
-   Gandalf's rules (29 Nov; fee 6 Dec: by rarity x finish, js/market/config.js) (you send the card off to be graded); the copy leaves your loose cards; no limit; grades 1–10
+   Gandalf's rules (29 Nov; fee 6 Dec: by rarity, js/market/config.js) (you send the card off to be graded); the copy leaves your loose cards; grades 1–10
    with a rare 10; every copy has a SECRET grade from the moment it is yours (slabbing only reveals it);
    the grade is the lowest of four scores (centering, corners, surface, print); one showcase slab.
+   Grading takes time (Gandalf, 6 Dec: "slabbing takes a day, like IRL", Coert ran through the Market): a sent copy waits at
+   the grader for a day (Express: an hour, for 3× the fee), at most 3 at once; when it is back you reveal its grade
+   (js/market/config.js gradingTime). The grade itself is fixed the moment you send it.
    The case is clear plastic: only the card is foil, with a glow around the case that grows with the grade.
-   Save: `slabs` [{ id, cardId, grade, at, scores, cert, finish }] + `slabVault` { featured, open, cert }.
+   Save: `slabs` [{ id, cardId, grade, at, scores, cert, finish }] + `slabVault` { featured, open, cert, grading }:
+   grading [{ id, slab, sent, back, express, fee }] = the cards at the grader (inside slabVault: the Firestore rules
+   only allow the player keys they list, and slabVault is one of them).
    30 Nov: a copy's condition and finish live on the copy itself (js/app/copies.js), rolled when it became yours. */
 (function (global, Shell, Save, E, R) {
   'use strict';
@@ -18,7 +23,23 @@
     const l = Copies.list(p, cardId);
     return fee(cardId, l.length ? l[Math.min(Math.max(0, copy | 0), l.length - 1)].finish : 'normal');
   }
-  const cheapestFee = () => fee('', 'normal');   // a Common, Normal copy: "Slab a card · from 200"
+  const cheapestFee = () => fee('', 'normal');   // a Common, Normal copy: "Slab a card · from 50"
+  /* How long grading takes (js/market/config.js gradingTime; these are the fallbacks). */
+  const GT = () => Object.assign({ hours: 24, expressHours: 1, expressFee: 3, slots: 3 }, global.MosjesMarketConfig && global.MosjesMarketConfig.gradingTime);
+  const HOUR = 3600e3;
+  const expressCost = (cost) => Math.round(cost * GT().expressFee);
+  const hoursText = (h) => (h === 1 ? '1 hour' : h + ' hours');
+  /* "5 h 12 min", "40 min" */
+  function leftText(ms) {
+    const mins = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(mins / 60), m = mins % 60;
+    return h ? h + ' h' + (m ? ' ' + m + ' min' : '') : mins + ' min';
+  }
+  /* "tomorrow at 20:15 (in 24 h)" */
+  function backText(at, now) {
+    const day = (x) => new Date(x).toDateString(), d = new Date(at);
+    const when = day(at) === day(now) ? 'today' : day(at) === day(now + 864e5) ? 'tomorrow' : d.toLocaleDateString('en-GB', { weekday: 'long' });
+    return when + ' at ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + ' (in ' + leftText(at - now) + ')';
+  }
   const ODDS = Copies.ODDS;   // grade odds live with the copies (js/app/copies.js)
   const LABEL = { 10: 'GEM MINT', 9: 'MINT', 8: 'NM-MT', 7: 'NEAR MINT', 6: 'EX-MT', 5: 'EXCELLENT', 4: 'VG-EX', 3: 'VERY GOOD', 2: 'GOOD', 1: 'POOR' };
   /* Half grades (Slab Market, 2 Dec): 8.5 is 'NM-MT+'. */
@@ -61,26 +82,67 @@
   /* Every loose copy has its report from the moment it is yours; this only fills in copies counted some other way (tests). */
   function syncHidden(rng) { return Save.changeMe((p) => { Copies.sync(p, rng); }); }
   const FIN_MARK = { holo: ' ✦', confetti: ' ✦✦' };
-  /* Send one loose copy (copy = its place in your pile, 0 first) to grading: pay, take it out of the
-     collection, reveal its secret report. */
-  function seal(cardId, copy) {
-    let made = null, why = null;
+
+  /* ---------- the grader (6 Dec): cards you sent, waiting until `back` ---------- */
+  function queue(p) { const v = vault(p); if (!Array.isArray(v.grading)) v.grading = []; return v.grading; }   // inside Save.changeMe
+  const queueOf = (p) => (p && p.slabVault && Array.isArray(p.slabVault.grading) ? p.slabVault.grading : []);   // read only
+  const isBack = (g, now) => (now || Date.now()) >= g.back;
+  const slotsFull = (p) => queueOf(p).length >= GT().slots;
+  function fullText(p) {
+    const next = Math.min.apply(null, queueOf(p).map((g) => g.back));
+    return 'All ' + GT().slots + ' grading slots are full. ' + (next <= Date.now() ? 'Reveal a card that is back first.' : 'The next card is back in ' + leftText(next - Date.now()) + '.');
+  }
+  /* Send one loose copy (copy = its place in your pile, 0 first) to the grader: pay (Express: × expressFee), take it out of
+     the collection and your deck. Its slab (and grade) is made now and waits in the queue until `back`. */
+  function send(cardId, copy, opts) {
+    const express = !!(opts && opts.express), t = GT();
+    let sent = null, why = null;
     Save.changeMe((p) => {
-      const v = vault(p);
+      const v = vault(p), q = queue(p);
       Copies.sync(p);
       if (!(p.collection[cardId] > 0) || !E.def(cardId)) { why = 'You have no loose copy of that card.'; return; }
-      const cost = copyFee(p, cardId, copy);
+      if (q.length >= t.slots) { why = fullText(p); return; }
+      const base = copyFee(p, cardId, copy), cost = express ? expressCost(base) : base;
       if (p.coins < cost) { why = 'You need ' + cost + ' coins.'; return; }
       const c = Copies.take(p, cardId, copy);
       if (global.MosjesDeck && Array.isArray(p.deck)) global.MosjesDeck.ensure(p);   // a slabbed copy leaves your deck
       p.coins -= cost;
       v.cert += 1;
-      made = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cardId,
-        grade: gradeOf(c.scores), at: Date.now(), scores: c.scores, cert: v.cert, finish: c.finish, holo: c.finish !== 'normal' };
+      const now = Date.now();
+      const made = { id: 's' + now.toString(36) + Math.random().toString(36).slice(2, 6), cardId,
+        grade: gradeOf(c.scores), at: now, scores: c.scores, cert: v.cert, finish: c.finish, holo: c.finish !== 'normal' };
+      sent = { id: made.id, slab: made, sent: now, back: now + (express ? t.expressHours : t.hours) * HOUR, express, fee: cost };
+      q.push(sent);
+    });
+    return sent ? { sent } : { error: why };
+  }
+  /* A card that is back: out of the queue, into your vault (dated the moment it came back). Not back yet: null. */
+  function collect(id) {
+    let made = null;
+    Save.changeMe((p) => {
+      const q = queue(p), i = q.findIndex((g) => g.id === id);
+      if (i < 0 || !isBack(q[i])) return;
+      made = Object.assign({}, q[i].slab, { at: q[i].back });
+      q.splice(i, 1);
       p.slabs.push(made);
+      const v = vault(p);
       if (!v.featured) v.featured = made.id;
     });
-    return made ? { slab: made } : { error: why };
+    return made;
+  }
+  /* Bring cards back from the grader now (tests and dev tools): one id, or all. */
+  function rush(id) {
+    const now = Date.now();
+    Save.changeMe((p) => { queue(p).forEach((g) => { if (!id || g.id === id) g.back = Math.min(g.back, now); }); });
+    refresh();
+  }
+  /* Grade at once: send, bring it back, into the vault. For tests and dev tools; the game's buttons use send(). */
+  function seal(cardId, copy) {
+    const r = send(cardId, copy);
+    if (r.error) return r;
+    const now = Date.now();
+    Save.changeMe((p) => { const g = queue(p).find((x) => x.id === r.sent.id); if (g) g.back = now; });
+    return { slab: collect(r.sent.id) };
   }
   const slabsNewestFirst = (p) => p.slabs.slice().sort((a, b) => b.at - a.at);
   function featuredSlab(p) {
@@ -126,6 +188,41 @@
     const d = card(s.cardId);
     return '<button class="slab-tile" data-open="' + esc(s.id) + '" aria-label="' + esc(title(d) + ', grade ' + s.grade + ' ' + labelOf(s.grade)) + '">' +
       slab(s, { width: 'var(--tile-w)' }) + (featured ? '<span class="pin">Showcase</span>' : '') + (s.listing ? '<span class="pin sale">For sale</span>' : '') + '</button>';
+  }
+
+  /* "At the grader": each card you sent, with the time left or "Back from grading!" + Reveal grade (6 Dec). */
+  function graderShelf(p, now) {
+    const q = queueOf(p).slice().sort((a, b) => a.back - b.back);
+    if (!q.length) return '';
+    return '<section class="glass grader" aria-label="At the grader"><h2>At the grader <small>' + q.length + ' of ' + GT().slots + '</small></h2><ul class="gr-list">' +
+      q.map((g) => {
+        const d = card(g.slab.cardId), back = isBack(g, now), fin = g.slab.finish || 'normal';
+        return '<li class="gr-item' + (back ? ' back' : '') + '"><div class="gr-card" aria-hidden="true">' +
+          R.renderCard(d, { art: global.UI.art(d), width: '64px', finish: fin }) + '</div>' +
+          '<div class="gr-text"><b>' + esc(title(d)) + (FIN_MARK[fin] || '') + '</b>' +
+          (back ? '<span class="gr-back">Back from grading!</span>' : '<span data-left="' + g.back + '">Back in ' + leftText(g.back - now) + '</span>') +
+          (g.express ? '<small class="gr-express">Express</small>' : '') + '</div>' +
+          (back ? '<button class="btn primary" data-reveal="' + esc(g.id) + '">Reveal grade</button>' : '') + '</li>';
+      }).join('') + '</ul></section>';
+  }
+  /* The countdowns tick while you look; when a card comes back the page redraws with its Reveal button. */
+  let ticker = null;
+  function stopTick() { clearInterval(ticker); ticker = null; }
+  function startTick() {
+    stopTick();
+    if (!queueOf(Save.me()).some((g) => !isBack(g))) return;
+    ticker = setInterval(() => {
+      const el = document.getElementById('screen'), now = Date.now();
+      let flip = false;
+      el.querySelectorAll('[data-left]').forEach((s) => { const ms = +s.dataset.left - now; if (ms <= 0) flip = true; else s.textContent = 'Back in ' + leftText(ms); });
+      if (flip) refresh();
+    }, 15000);
+  }
+  function refresh() {
+    const el = document.getElementById('screen'), r = Shell.current();
+    if (r === 'slabs') renderVault(el);
+    else if (r === 'slabs-grade' && flow.step === 'sent') renderGrade(el);
+    else stopTick();
   }
 
   /* Deck-builder (2 Dec): which copies are in your deck, and buttons to put the picked copy in. */
@@ -227,10 +324,11 @@
   /* ---------- #slabs: the vault ---------- */
   function renderVault(el) {
     syncHidden();
-    const p = Save.me(), list = slabsNewestFirst(p), top = featuredSlab(p), v = p.slabVault || {};
+    const p = Save.me(), list = slabsNewestFirst(p), top = featuredSlab(p), v = p.slabVault || {}, now = Date.now();
     const canPay = p.coins >= cheapestFee(), loose = Object.keys(p.collection).some((id) => p.collection[id] > 0);
     const cta = '<button class="btn primary big" data-do="grade">Slab a card · from ' + cheapestFee() + ' coins</button>' +
-      (!canPay ? '<p class="slab-hint">You have ' + p.coins + ' coins. Win games to save up.</p>' : !loose ? '<p class="slab-hint">No loose cards yet. Open a pack first.</p>' : '');
+      (slotsFull(p) ? '<p class="slab-hint">' + esc(fullText(p)) + '</p>'
+        : !canPay ? '<p class="slab-hint">You have ' + p.coins + ' coins. Win games to save up.</p>' : !loose ? '<p class="slab-hint">No loose cards yet. Open a pack first.</p>' : '');
     const hero = top
       ? '<section class="glass slab-hero ' + tier(top.grade) + '"><div class="sh-text"><p class="eyebrow">' + (top.id === v.featured ? 'Your showcase' : 'Newest in your vault') + '</p>' +
         '<h2>' + esc(card(top.cardId).name) + (card(top.cardId).epithet ? ' <span>' + esc(card(top.cardId).epithet) + '</span>' : '') + '</h2>' +
@@ -238,36 +336,43 @@
         '<div class="sh-actions"><button class="btn" data-open="' + esc(top.id) + '">View slab</button></div></div>' +
         '<button class="sh-slab" data-open="' + esc(top.id) + '" aria-label="View this slab">' + slab(top, { width: 'var(--hero-w)' }) + '</button></section>'
       : '<section class="glass slab-hero empty"><div class="sh-text"><h2>No slabs yet</h2>' +
-        '<p class="sh-sub">Seal a card to see its grade.</p></div></section>';
+        '<p class="sh-sub">' + (queueOf(p).length ? 'Your first card is at the grader.' : 'Send a card to grading to see its grade.') + '</p></div></section>';
     el.innerHTML = '<div class="shell-page slabs-page">' + bar(p, 'Slab Vault', 'home') + hero +
+      graderShelf(p, now) +
       '<div class="slab-cta">' + cta + '</div>' +
       (list.length ? '<section class="slab-shelf"><h2>Your slabs <small>' + list.length + '</small></h2><div class="slab-grid">' +
         list.map((s) => slabTile(s, s.id === v.featured)).join('') + '</div></section>' : '') + '</div>';
+    startTick();
     el.onclick = (ev) => {
-      const b = ev.target.closest('[data-do],[data-open]');
+      const b = ev.target.closest('[data-do],[data-open],[data-reveal]');
       if (!b) return;
+      if (b.dataset.reveal) return reveal(b.dataset.reveal);
       if (b.dataset.open) return open(b.dataset.open);
       if (b.dataset.do === 'home') Shell.go('dashboard');
       if (b.dataset.do === 'grade') Shell.go('slabs-grade');
     };
   }
 
-  /* ---------- #slabs-grade: pick → sealing → result ---------- */
-  let flow = { step: 'pick', pick: null, copy: 0, made: null, timer: null };
+  /* ---------- #slabs-grade: pick → sent (at the grader) … back → reveal: sealing → result ---------- */
+  const FLOW0 = () => ({ step: 'pick', pick: null, copy: 0, made: null, sent: null, timer: null });
+  let flow = FLOW0();
   function stopRoll() { if (global.MomentFx && MomentFx.kind === 'grade') MomentFx.cancel(); }   // only our own moment: 76-05's 'vault' moment runs across this leave()
 
   function renderGrade(el) {
     syncHidden();
     const p = Save.me();
     if (flow.step === 'pick') return pickView(el, p);
+    if (flow.step === 'sent') return sentView(el, p);
+    if (flow.step === 'reveal') return playReveal(el);
     resultView(el, p);
   }
   function pickView(el, p) {
     const ids = Object.keys(E.defs).filter((id) => p.collection[id] > 0);
     if (flow.pick && !(p.collection[flow.pick] > 0)) flow.pick = null;
     if (flow.pick && flow.copy >= p.collection[flow.pick]) flow.copy = 0;
-    const cost = flow.pick ? copyFee(p, flow.pick, flow.copy) : cheapestFee();
-    const can = flow.pick && p.coins >= cost;
+    const t = GT(), full = slotsFull(p);
+    const cost = flow.pick ? copyFee(p, flow.pick, flow.copy) : cheapestFee(), fast = expressCost(cost);
+    const can = flow.pick && !full && p.coins >= cost, canFast = flow.pick && !full && p.coins >= fast;
     const grid = ids.length
       ? '<div class="pick-grid">' + ids.map((id) => {
         const d = card(id), on = id === flow.pick;
@@ -276,16 +381,19 @@
       }).join('') + '</div>'
       : '<section class="glass slab-empty"><h2>No loose cards</h2><p>Open a pack to get cards you can slab.</p></section>';
     const sel = flow.pick ? card(flow.pick) : null;
-    const why = !flow.pick ? 'Pick a card first.' : p.coins < cost ? 'You need ' + cost + ' coins; you have ' + p.coins + '.' : 'Grades are final. This copy goes into the case.';
+    const why = full ? fullText(p) : !flow.pick ? 'Pick a card first.' : p.coins < cost ? 'You need ' + cost + ' coins; you have ' + p.coins + '.'
+      : 'It comes back in ' + hoursText(t.hours) + ' with its grade. Grades are final.';
     el.innerHTML = '<div class="shell-page slabs-page grade-page">' + bar(p, 'Slab a card', 'vault') +
-      '<p class="slab-intro">Pick a card to send off for grading. Every copy has a secret grade. Seal it to find out. The grade is final.</p>' +
+      '<p class="slab-intro">Pick a card to send off for grading. Every copy has a secret grade; the grader sends it back in a case in ' + hoursText(t.hours) +
+      ' (Express: ' + hoursText(t.expressHours) + '). The grade is final.</p>' +
       '<div class="grade-cols"><div class="grade-pick">' + grid + '</div>' +
       '<aside class="glass seal-panel"><p class="eyebrow">Seal &amp; grade</p>' +
       '<h2>' + (sel ? esc(title(sel)) : 'No card picked') + '</h2>' +
       (sel ? '<p class="seal-left">You have ' + p.collection[flow.pick] + ' loose cop' + (p.collection[flow.pick] === 1 ? 'y' : 'ies') + '. After this: ' + (p.collection[flow.pick] - 1) + '.</p>' : '') +
       (sel ? condMarkup(p, flow.pick, flow.copy, false) : '') +
       '<p class="slab-hint" data-why>' + esc(why) + '</p>' +
-      '<button class="btn primary big" data-do="seal"' + (can ? '' : ' disabled') + '>Seal &amp; grade · ' + cost + ' coins</button></aside></div></div>';
+      '<button class="btn primary big" data-do="seal"' + (can ? '' : ' disabled') + '>Send to grading · ' + cost + ' coins</button>' +
+      '<button class="btn big seal-fast" data-do="express"' + (canFast ? '' : ' disabled') + '>Express · ' + hoursText(t.expressHours) + ' · ' + fast + ' coins</button></aside></div></div>';
     gradeCheck(el);
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do],[data-pick],[data-copy],[data-zoom]');
@@ -294,22 +402,56 @@
       if (b.dataset.copy != null) { flow.copy = +b.dataset.copy; return renderGrade(el); }
       if (b.dataset.pick) { flow.pick = b.dataset.pick === flow.pick ? null : b.dataset.pick; flow.copy = 0; return renderGrade(el); }
       if (b.dataset.do === 'vault') Shell.go('slabs');
-      if (b.dataset.do === 'seal') startSeal(el);
+      if (b.dataset.do === 'seal' || b.dataset.do === 'express') startSend(el, b.dataset.do === 'express');
     };
   }
-  /* Phase 76 (D-09 / D-10): seal() has already paid, saved the slab and fixed its grade; the sealing moment
+  /* Send the picked copy to the grader (paid now), then show when it comes back. */
+  function startSend(el, express) {
+    const r = send(flow.pick, flow.copy, { express });
+    if (r.error) { const w = el.querySelector('[data-why]'); if (w) w.textContent = r.error; return; }
+    flow = Object.assign(FLOW0(), { step: 'sent', sent: r.sent });
+    renderGrade(el);
+  }
+  function sentView(el, p) {
+    const g = flow.sent, d = card(g.slab.cardId), now = Date.now(), fin = g.slab.finish || 'normal';
+    el.innerHTML = '<div class="shell-page slabs-page sent-page">' + bar(p, 'Sent to grading', 'vault') +
+      '<section class="glass sent-box" role="status"><div class="sent-card" aria-hidden="true">' +
+      R.renderCard(d, { art: global.UI.art(d), width: '108px', finish: fin, anim: fin !== 'normal' }) + '</div>' +
+      '<div class="sent-text"><p class="eyebrow">' + (g.express ? 'Express grading' : 'Off to the grader') + '</p><h2>' + esc(title(d)) + '</h2>' +
+      '<p>' + (isBack(g, now) ? 'It is back! Reveal its grade below.' : 'It comes back <b>' + esc(backText(g.back, now)) + '</b>. Then you reveal its grade in your Slab Vault.') + '</p></div></section>' +
+      graderShelf(p, now) +
+      '<div class="reveal-actions"><button class="btn primary big" data-do="vault">To the vault</button><button class="btn big" data-do="again">Slab another</button></div></div>';
+    startTick();
+    el.onclick = (ev) => {
+      const b = ev.target.closest('[data-do],[data-reveal]');
+      if (!b) return;
+      if (b.dataset.reveal) return reveal(b.dataset.reveal);
+      if (b.dataset.do === 'vault') return Shell.go('slabs');
+      if (b.dataset.do === 'again') { flow = FLOW0(); renderGrade(el); }
+    };
+  }
+  /* A card back from the grader: into the vault, then the grade moment plays on #slabs-grade. */
+  function reveal(id) {
+    const made = collect(id);
+    if (!made) return null;
+    stopTick();
+    flow = Object.assign(FLOW0(), { step: 'reveal', made });
+    if (Shell.current() === 'slabs-grade') renderGrade(document.getElementById('screen'));
+    else Shell.go('slabs-grade');
+    return made;
+  }
+  /* Phase 76 (D-09 / D-10): the grade was fixed when the card was sent; the sealing moment
      (js/app/fx-seal.js on MomentFx) only plays it back. Tap to skip (D-08); Off / reduced motion shows the result at once (D-13). */
-  function startSeal(el) {
-    const res = seal(flow.pick, flow.copy);
-    if (res.error) { const w = el.querySelector('[data-why]'); if (w) w.textContent = res.error; return; }
-    if (!global.MomentFx || !MomentFx.on()) { flow = { step: 'result', pick: null, copy: 0, made: res.slab, timer: null }; renderGrade(el); return; }
-    flow = { step: 'sealing', pick: null, copy: 0, made: res.slab, timer: null };
+  function playReveal(el) {
+    const made = flow.made;
+    if (!global.MomentFx || !MomentFx.on()) { flow.step = 'result'; renderGrade(el); return; }
+    flow.step = 'sealing';
     renderGrade(el);
     const toResult = () => { flow.step = 'result'; if (Shell.current() === 'slabs-grade') renderGrade(el); };
-    const stage = el.querySelector('.reveal-stage'), made = res.slab;
+    const stage = el.querySelector('.reveal-stage');
     // 76-04 (D-05..D-08): bars, slot roll, landing, slam and the grail finale follow the sealing in the same moment.
     const steps = global.MosjesSealFx.steps(stage).concat(global.MosjesGradeFx.steps(stage, made, {
-      grail: made.finish === 'confetti' && made.grade === 10, tier: tier(made.grade), label: LABEL[made.grade],
+      grail: made.finish === 'confetti' && made.grade === 10, tier: tier(made.grade), label: labelOf(made.grade),   // 8.5 → 'NM-MT+' (LABEL has whole grades only)
       finalSlabHtml: slab(made, { width: 'var(--reveal-w)', holo: true }) }));
     MomentFx.run('grade', steps, toResult, { tapSkip: true, passThrough: '[data-do=vault], .app-back' });
   }
@@ -344,7 +486,7 @@
       // Phase 76 (D-11): the slab flies to its tile in the vault (js/app/fx-travel.js). Off: plain Shell.go.
       if (b.dataset.do === 'view') global.MosjesTravelFx.vault(el.querySelector('.reveal-stage .holo-host') || el.querySelector('.reveal-stage .mslab'), flow.made.id,
         () => { history.pushState(null, '', '#slabs'); Shell.showNow('slabs'); }, () => Shell.go('slabs'));
-      if (b.dataset.do === 'again') { flow = { step: 'pick', pick: null, copy: 0, made: null, timer: null }; renderGrade(el); }
+      if (b.dataset.do === 'again') { flow = FLOW0(); renderGrade(el); }
     };
   }
 
@@ -369,10 +511,11 @@
       '<section class="glass how" hidden><h3>How grading works</h3><ul>' +
       '<li>Every card you own has a secret grade from the moment it is yours. You can’t see it until you slab it.</li>' +
       '<li>Look at a card first: each flaw you can see (off-centre, a dinged corner, a crease, a paint scrape) takes 1 point off that part, a small one (a scuff, a faint crease) ½ point.</li>' +
-      '<li>Sending a card to grading costs from ' + cheapestFee() + ' coins: more for rarer cards, and more again for a Holo or Confetti copy. The copy goes into a clear case, so it leaves your loose cards.</li>' +
+      '<li>Sending a card to grading costs from ' + cheapestFee() + ' coins: more for rarer cards (Holo and Confetti cost the same). The copy goes into a clear case, so it leaves your loose cards.</li>' +
+      '<li>Grading takes ' + hoursText(GT().hours) + '. Express takes ' + hoursText(GT().expressHours) + ' for ' + GT().expressFee + '× the fee. At most ' + GT().slots + ' cards can be at the grader at once.</li>' +
       '<li>The card is checked on four things: centering, corners, surface and print, each in steps of ½. The lowest score is the grade (9.5·10·10·10 is a 9.5).</li>' +
       '<li>Grades go up to 10 (Gem Mint) in steps of ½. A 10 needs four perfect parts: only about 8 in 100 copies; most are a 7 to 8.5.</li>' +
-      '<li>Grades are final. Want a better one? Slab another copy. There is no limit.</li></ul></section></div></div></div>';
+      '<li>Grades are final. Want a better one? Slab another copy.</li></ul></section></div></div></div>';
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do]');
       if (!b) return;
@@ -408,13 +551,14 @@
     Shell.go('slab');
   }
 
-  Shell.route('slabs', { render: renderVault, needsPlayer: true });
+  Shell.route('slabs', { render: renderVault, needsPlayer: true, leave() { stopTick(); } });
   Shell.route('slabs-grade', {
-    render(el) { if (flow.step !== 'pick' && !flow.made) flow.step = 'pick'; renderGrade(el); },
+    render(el) { if (flow.step !== 'pick' && !flow.made && !flow.sent) flow.step = 'pick'; renderGrade(el); },
     needsPlayer: true,
-    leave() { stopRoll(); flow = { step: 'pick', pick: null, copy: 0, made: null, timer: null }; }
+    leave() { stopRoll(); stopTick(); flow = FLOW0(); }
   });
   Shell.route('slab', { render: renderDetail, needsPlayer: true });
 
-  global.MosjesSlabs = { fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, peek, zoom, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf, featured: () => { const p = Save.me(); return p ? featuredSlab(p) : null; } };
+  global.MosjesSlabs = { fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, peek, zoom, send, collect, reveal, rush, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf,
+    grading: () => queueOf(Save.me()).slice(), featured: () => { const p = Save.me(); return p ? featuredSlab(p) : null; } };
 })(window, window.Shell, window.MosjesSave, window.MosjesEngine, window.MosjesCards);

@@ -40,11 +40,14 @@
     quickSellShare: 0.9,                     // the Market pays 90% of the live price
     minListPrice: 50,
     listDays: [1, 3, 7],
-    dailyQuickSellLimit: 0,                  // 0 = off; e.g. 5 = at most 5 quick sells per player per day
+    dailyQuickSellLimit: 5,                  // at most 5 quick sells per player per day (Gandalf, 6 Dec: slow the Market down); 0 = off
     /* Grading fee (Gandalf, 6 Dec, second call): a small step by rarity, the same for every finish
        (the first try, 200/500/1300 × 1.5 Holo × 3 Confetti, was far too expensive). prices.js gradingFee(). */
     gradingFee: { common: 50, uncommon: 100, rare: 200 },
     gradingFinish: { normal: 1, holo: 1, confetti: 1 },
+    /* Grading takes time (Gandalf, 6 Dec: "slabbing takes a day, like IRL"): a sent card comes back after `hours`;
+       Express: after `expressHours`, for `expressFee` × the fee. At most `slots` cards at the grader at once. js/app/slabs.js. */
+    gradingTime: { hours: 24, expressHours: 1, expressFee: 3, slots: 3 },
 
     /* ---------- events (section 5) ---------- */
     /* The market's cycle (Gandalf, 6 Dec 2026: "make the /week /day (daily, faster gameplay)"): 'day' = new deals,
