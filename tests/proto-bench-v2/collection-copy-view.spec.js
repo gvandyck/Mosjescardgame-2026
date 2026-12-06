@@ -38,6 +38,9 @@ test('the big card follows the copy you pick: condition and finish', async ({ pa
     return a;
   };
   await expect(page.locator('#screen .coll-cond .cond')).toBeVisible();
+  const c2first = await same();   // the viewer opens on your best copy (Gandalf, 6 Dec): the Holo
+  expect(c2first.cls).toMatch(/holo/);
+  await page.locator('#screen .coll-cond [data-copy="0"]').click();
   const c1 = await same();
   await page.locator('#screen .coll-cond [data-copy="1"]').click();
   const c2 = await same();

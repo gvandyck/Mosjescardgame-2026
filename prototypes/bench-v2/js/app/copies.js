@@ -111,6 +111,18 @@
   const foil = (p, id) => list(p, id).filter((c) => c.finish !== 'normal').length;
   /* The shiniest finish you own of a card (the Collection grid shows that one). */
   const best = (p, id) => list(p, id).reduce((b, c) => (FINISH_RANK[c.finish] > FINISH_RANK[b] ? c.finish : b), 'normal');
+  /* Your best copy of a card (Gandalf, 6 Dec): the shiniest finish first (Confetti > Holo > plain), then the highest grade.
+     Returns its index in list(p, id), or -1 if you own none. The Collection tile and its viewer start on this copy. */
+  const gradeOfCopy = (c) => (c && c.scores ? gradeOf(upgrade(c.scores)) : 0);
+  function bestIndex(p, id) {
+    let bi = -1, bf = -1, bg = -1;
+    list(p, id).forEach((c, i) => {
+      const f = FINISH_RANK[c.finish] || 0, g = gradeOfCopy(c);
+      if (f > bf || (f === bf && g > bg)) { bi = i; bf = f; bg = g; }
+    });
+    return bi;
+  }
+  const bestCopy = (p, id) => list(p, id)[bestIndex(p, id)] || null;
 
-  global.MosjesCopies = { FINISHES, FINISH_RANK, ODDS, PARTS, rollGrade, rollScores, scoresFor, gradeOf, add, take, sync, list, foil, best, ids, spread, upgrade, upgradeAll, needsUpgrade };
+  global.MosjesCopies = { FINISHES, FINISH_RANK, ODDS, PARTS, rollGrade, rollScores, scoresFor, gradeOf, add, take, sync, list, foil, best, bestIndex, bestCopy, ids, spread, upgrade, upgradeAll, needsUpgrade };
 })(window);

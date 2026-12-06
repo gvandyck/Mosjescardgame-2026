@@ -121,7 +121,7 @@
       }
       return '<div class="cell' + (newIds[c.id] ? ' new' : '') + '"><button class="cell-btn" data-card="' + esc(c.id) + '"' + (Holo ? ' data-holo="1"' : '') + ' aria-label="' +
         esc(cardLabel(c)) + ', ' + n + ' cop' + (n === 1 ? 'y' : 'ies') + (newIds[c.id] ? ', new' : '') + '">' +
-        gridCard(c, Copies.best(p, c.id)) + '</button>' + (deckMode ? global.MosjesDeckUI.cellCtl(p, c) : '<span class="count-badge">×' + n + (Copies.foil(p, c.id) ? ' · ✦' + Copies.foil(p, c.id) : '') + '</span>') + '</div>';
+        gridCard(c, Copies.bestCopy(p, c.id)) + '</button>' + finTag(Copies.bestCopy(p, c.id)) + (deckMode ? global.MosjesDeckUI.cellCtl(p, c) : '<span class="count-badge">×' + n + (Copies.foil(p, c.id) ? ' · ✦' + Copies.foil(p, c.id) : '') + '</span>') + '</div>';
     }).join('') + '</div>';
   }
 
@@ -130,8 +130,11 @@
   /* Finishes are per copy (design package 30 Nov): the grid shows the shiniest copy you own, still (it moves on hover);
      the viewer card is zoomed, so its finish moves on its own. */
   const Copies = global.MosjesCopies;
-  const gridCard = (c, finish) => {
-    const h = MosjesCards.renderCard(c, { art: art(c), finish });
+  /* The tile shows your BEST copy (Gandalf, 6 Dec: "if you have a holo it is shown"): its finish and its condition.
+     A Holo/Confetti tile shimmers slowly on its own and gets a small tag, so you spot your foils at a glance. */
+  const gridCard = (c, copy) => {
+    const finish = (copy && copy.finish) || 'normal';
+    const h = MosjesCards.renderCard(c, { art: art(c), finish, anim: finish !== 'normal', condition: (copy && copy.scores) || null });
     return Holo ? '<span class="holo-3d">' + Holo.layers(h, c.id) + '</span>' : h;
   };
   const viewCard = (c, finish, condition) => {
@@ -140,6 +143,7 @@
   };
   const slabCard = (s, c) => MosjesCards.renderCard(c, { art: art(c), finish: s.finish || (s.holo ? 'holo' : 'normal'), condition: s.scores || null });
   const FIN_NAME = { holo: 'Holo', confetti: 'Confetti' };
+  const finTag = (copy) => (copy && FIN_NAME[copy.finish] ? '<span class="fin-tag fin-tag-' + copy.finish + '">' + FIN_NAME[copy.finish] + '</span>' : '');
 
   /* The grade guess per copy is the Slabs screen's block (MosjesSlabs.mountCondition, Gandalf 29 Nov); shown when that code is there. */
   const hasCondition = () => !!(global.MosjesSlabs && global.MosjesSlabs.mountCondition);
@@ -213,7 +217,7 @@
     const v = el.querySelector('.coll-view'), host = v.querySelector('.holo-host');
     const box = v.querySelector('.coll-cond');
     // The big card shows the copy picked in the Condition block: its finish and its condition (Gandalf, 2 Dec).
-    if (box) global.MosjesSlabs.mountCondition(box, id, 0, (n, copy) => showCopy(v, id, copy));
+    if (box) global.MosjesSlabs.mountCondition(box, id, deckMode ? 0 : Math.max(0, Copies.bestIndex(Save.me(), id)), (n, copy) => showCopy(v, id, copy));
     if (box) box._onDeck = () => { deckDirty = true; };   // a copy swapped in: redraw the deck panel when the viewer closes
     if (Holo && host) {
       fromBtn = btn || null;

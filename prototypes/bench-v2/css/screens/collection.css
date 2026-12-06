@@ -65,6 +65,11 @@
 .cell-btn .mc { --cw: 100cqw; }
 .cell-btn:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; }
 .count-badge { position: absolute; top: -7px; right: -6px; z-index: 3; background: var(--ui-text); color: var(--ui-accent-text); font: 700 11px/1 var(--font-body); border-radius: 999px; padding: 3px 7px; pointer-events: none; }
+/* Foil tag (Gandalf, 6 Dec): the tile shows your best copy; a Holo/Confetti one is tagged so it stands out in the grid. */
+.fin-tag { position: absolute; top: -7px; left: -6px; z-index: 3; color: #1a1030; font: 800 10.5px/1 var(--font-body); letter-spacing: .04em; text-transform: uppercase;
+  border-radius: 999px; padding: 3px 7px; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,.45); }
+.fin-tag-holo { background: linear-gradient(100deg, #9ee8ff, #c9b6ff 45%, #ffc2ec); }
+.fin-tag-confetti { background: linear-gradient(100deg, #ff5fc4, #ffd36e 35%, #6dffc9 65%, #62a0ff); }
 .cell.missing .miss { aspect-ratio: 5 / 7; border-radius: 8px; border: 2px solid var(--ui-line); background: rgba(0,0,0,.4); color: var(--ui-faint);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .miss b { font: 800 24px/1 var(--font-head); }
