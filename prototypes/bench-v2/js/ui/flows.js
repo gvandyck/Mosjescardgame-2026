@@ -60,7 +60,7 @@
     if (info.energyFromHand) {
       const ids = {}, uniq = info.energyFromHand.filter((u) => { const id = E.handCard(pl, u).id; if (ids[id]) return false; ids[id] = 1; return true; });
       if (uniq.length === 1) { a.energyUid = uniq[0]; return target(); }
-      return UI.pickCards('Rebouleh: which Basic Energy?', uniq.map((u) => E.handCard(pl, u)), (eu) => { a.energyUid = eu; target(); });
+      return UI.pickCards('Redbouleh: which Basic Energy?', uniq.map((u) => E.handCard(pl, u)), (eu) => { a.energyUid = eu; target(); });
     }
     target();
   };
