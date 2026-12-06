@@ -1,0 +1,36 @@
+/* Bench v2: what a player's stuff is worth (Gandalf, 6 Dec 2026). Pure: player in, numbers out.
+   - A loose copy counts at what the shop pays for it now (js/app/sell-raw.js: rarity × finish).
+   - A slab counts at its base Market price for its grade and finish (js/market/prices.js live(), Heat 1, no Trending).
+   MosjesWorth.of(p) → { cards: { n, coins }, slabs: { n, coins }, coins, total, top: [{ cardId, finish, grade?, coins }] }
+   MosjesWorth.copy(cardId, finish) / .slab(s): one item's worth. */
+(function (global) {
+  'use strict';
+  const finishOf = (s) => s.finish || (s.holo ? 'holo' : 'normal');
+  const copy = (cardId, finish) => (global.MosjesSellRaw ? global.MosjesSellRaw.price(cardId, finish || 'normal') : 0);
+  function slab(s) {
+    const P = global.MosjesMarketPrices, g = +s.grade;
+    return P && P.live && g > 0 ? P.live(s.cardId, g, finishOf(s), 1, false) : 0;
+  }
+
+  function of(p) {
+    const items = [];
+    const copies = (p && p.copies) || {};
+    Object.keys(copies).forEach((id) => (copies[id] || []).forEach((c) => {
+      items.push({ kind: 'card', cardId: id, finish: c.finish || 'normal', coins: copy(id, c.finish) });
+    }));
+    const cards = items.slice();
+    ((p && p.slabs) || []).forEach((s) => items.push({ kind: 'slab', cardId: s.cardId, finish: finishOf(s), grade: s.grade, id: s.id, coins: slab(s) }));
+    const sum = (list) => list.reduce((t, x) => t + x.coins, 0);
+    const slabs = items.filter((x) => x.kind === 'slab');
+    const coins = Math.max(0, (p && p.coins) | 0);
+    return {
+      cards: { n: cards.length, coins: sum(cards) },
+      slabs: { n: slabs.length, coins: sum(slabs) },
+      coins,
+      total: sum(items) + coins,
+      top: items.sort((a, b) => b.coins - a.coins).slice(0, 5)
+    };
+  }
+
+  global.MosjesWorth = { of, copy, slab };
+})(window);

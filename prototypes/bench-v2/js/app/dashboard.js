@@ -47,8 +47,8 @@
     return '<header class="glass topbar dash-top">' +
       '<span class="dash-logo">MOSJES</span>' + nav() +
       coinChip(s.coins) +
-      '<div class="who"><span class="avatar you">' + esc(Shell.initials(p.name)) + '</span>' +
-      '<span class="who-name"><b>' + esc(p.name) + '</b><small>Bench v2 · playtest</small></span></div>' +
+      '<a class="who" href="#profile" aria-label="Your profile: ' + esc(p.name) + '"><span class="avatar you">' + esc(Shell.initials(p.name)) + '</span>' +
+      '<span class="who-name"><b>' + esc(p.name) + '</b><small>Profile · collection worth</small></span></a>' +
       '<button class="btn ghost" data-do="switch">' + (Save.mode === 'cloud' ? 'Sign out' : 'Switch player') + '</button></header>';
   }
 
