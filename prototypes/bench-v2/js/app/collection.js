@@ -17,6 +17,8 @@
     ['missing', 'Missing', null]
   ];
   let filter = 'all';
+  let sort = 'number';   // js/app/coll-sort.js (Gandalf, 6 Dec): # / Value / Rarity
+  const sorted = (list, p) => (global.MosjesCollSort ? global.MosjesCollSort.order(list, p, sort) : list);
   let deckMode = false;   // Edit deck (deck-builder, 2 Dec): +/− under the cards, the deck panel instead of the vault
   let drawerOpen = false; // phone: the deck drawer pulled up (it starts folded: Gandalf, 4 Dec)
   const wide = () => !!(global.matchMedia && global.matchMedia('(min-width: 1100px)').matches);   // desktop: the deck is a column, always open
@@ -108,12 +110,14 @@
     const S = sellUI();
     return '<div class="coll-tools"><div class="coll-chips" role="group" aria-label="Show">' + FILTERS.map(([k, label]) =>
       '<button class="chip' + (k === filter ? ' on' : '') + '" data-filter="' + k + '" aria-pressed="' + (k === filter) + '">' + label + '</button>').join('') + '</div>' +
+      (global.MosjesCollSort ? '<div class="coll-sort" role="group" aria-label="Sort"><span>Sort</span>' + global.MosjesCollSort.SORTS.map(([k, label]) =>
+        '<button class="chip' + (k === sort ? ' on' : '') + '" data-sort="' + k + '" aria-pressed="' + (k === sort) + '"' + (k === 'number' ? ' aria-label="Sort by card number"' : '') + '>' + label + '</button>').join('') + '</div>' : '') +
       (S && !S.isOn() ? S.toggle() : '') + '</div>' + (S ? S.doneLine() + S.hint() : '');
   }
 
   function grid(p) {
     const f = FILTERS.find((x) => x[0] === filter);
-    const list = CARDS.filter((c) => (filter === 'missing' ? !(p.collection[c.id] > 0) : f[2](c)));
+    const list = sorted(CARDS.filter((c) => (filter === 'missing' ? !(p.collection[c.id] > 0) : f[2](c))), p);
     if (!list.length) {
       return '<p class="coll-empty">' + (filter === 'missing' ? 'Nothing missing: you have every card.' : 'No cards here yet.') + '</p>';
     }
@@ -157,7 +161,7 @@
     const p = Save.me(), f = FILTERS.find((x) => x[0] === filter);
     const own = CARDS.filter((c) => p.collection[c.id] > 0);
     const shown = filter === 'missing' ? own : own.filter((c) => f[2](c));
-    return shown.map((c) => c.id);
+    return sorted(shown, p).map((c) => c.id);
   }
   const navRow = () => (navList().length > 1
     ? '<div class="coll-nav"><button class="btn nav-step" data-step="-1" aria-label="Previous card">‹</button><button class="btn primary" data-do="close">Close</button><button class="btn nav-step" data-step="1" aria-label="Next card">›</button></div>' + zoomBtn()
@@ -249,6 +253,8 @@
       if (deckMode && global.MosjesDeckUI && global.MosjesDeckUI.handle(t)) { draw(el); return; }
       const f = t.closest('[data-filter]');
       if (f) { filter = f.dataset.filter; draw(el); return; }
+      const so = t.closest('[data-sort]');
+      if (so) { sort = so.dataset.sort; draw(el); return; }
       const S = sellUI();
       if (S && S.handle(el, t, () => draw(el))) return;
       const c = t.closest('[data-card]');
