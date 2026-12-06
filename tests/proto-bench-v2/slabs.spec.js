@@ -47,7 +47,7 @@ test.describe('Phone 412', () => {
 
   test('Empty vault → slab a card → secret grade revealed → vault → detail → showcase; reload keeps it', async ({ page }) => {
     const errors = await seeded(page, {
-      coins: 2000,   // grading a Rare (Gandoe) costs 200 (grading 50/100/200, 6 Dec)
+      coins: 2000,   // grading a Rare (Gandoe) costs 200 (6 Dec)
       collection: { [GANDOE]: 2, 'kannetje-melk': 3, 'jeffrey-strongman': 1 },
       // Both Gandoe copies already have their secret report; copy 2: corners 8 sets the grade.
       hidden: { [GANDOE]: [report(5, 10, 10, 10), report(9, 9, 10, 10)] }
@@ -123,12 +123,12 @@ test.describe('Phone 412', () => {
   });
 
   test('Rules: not enough coins blocks sealing; the last copy leaves the collection; a 10 gets the rainbow; showcase swaps', async ({ page }) => {
-    const errors = await seeded(page, { coins: 30, collection: { 'kannetje-melk': 1 },
+    const errors = await seeded(page, { coins: 20, collection: { 'kannetje-melk': 1 },
       hidden: { 'kannetje-melk': [report(10, 10, 10, 10)] } });
     await page.goto(URL + '#slabs-grade');
     await page.locator('#screen [data-pick=kannetje-melk]').click();
     await expect(page.locator('#screen [data-do=seal]')).toBeDisabled();
-    await expect(page.locator('#screen [data-why]')).toHaveText('You need 50 coins; you have 30.');
+    await expect(page.locator('#screen [data-why]')).toHaveText('You need 50 coins; you have 20.');
     expect(await page.evaluate(() => window.MosjesSlabs.seal('kannetje-melk'))).toEqual({ error: 'You need 50 coins.' });
 
     await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.coins = 800; }));
@@ -142,7 +142,7 @@ test.describe('Phone 412', () => {
     let p = await me(page);
     expect(p.collection['kannetje-melk']).toBeUndefined();
     expect(reports(p)['kannetje-melk']).toBeUndefined();
-    expect(p.coins).toBe(750);   // a Common: 50
+    expect(p.coins).toBe(750);   // a Common, Normal copy: 50 (6 Dec)
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-ten.png' });
 
     // No loose cards left: the pick screen says so.
@@ -196,7 +196,7 @@ test.describe('Phone 412', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Odds: every pulled copy is a 7 or better in half steps (2 Dec), about 8 in 100 are a 10, most are 7 to 8.5; grade = worst part, +0.5 if the other three are higher', async ({ page }) => {
+  test('Odds: every pulled copy is a 7 or better in half steps (2 Dec), about 8 in 100 are a 10, most are 7 to 8.5; grade = the worst part, scores in steps of ½ (20 steps, 6 Dec)', async ({ page }) => {
     await seeded(page, {});
     const r = await page.evaluate(() => {
       let seed = 12345;
@@ -207,7 +207,7 @@ test.describe('Phone 412', () => {
         const s = S.rollScores(rng), g = S.gradeOf(s);
         count[g] = (count[g] || 0) + 1;
         const v = ['centering', 'corners', 'surface', 'print'].map((k) => s[k]), low = Math.min(...v);
-        if (g !== (low < 10 && v.filter((x) => x === low).length === 1 ? low + 0.5 : low)) minOk = false;   // the half-grade rule (Slab Market, 2 Dec)
+        if (g !== low || v.some((x) => x * 2 !== Math.round(x * 2))) minOk = false;   // condition v3: the worst part, in steps of ½
         if (g < 7) noLow = false;
         const [lo, hi] = S.guessRange(s);
         if (!(lo <= g && g <= hi && hi - lo === 2)) rangeOk = false;

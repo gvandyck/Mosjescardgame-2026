@@ -22,7 +22,7 @@
   function report(s) {
     const sc = s.scores || { centering: s.grade, corners: s.grade, surface: s.grade, print: s.grade };
     return PARTS.map(([k, name, what]) => '<div class="part' + (sc[k] < 10 ? ' low' : '') + '"><b>' + sc[k] + '</b><span>' + name + '</span><small>' +
-      (sc[k] < 10 ? (10 - sc[k]) + ' flaw' + (sc[k] === 9 ? '' : 's') + ' · ' : '') + what + '</small></div>').join('');
+      (sc[k] < 10 ? global.MosjesCopies.flawWord(10 - sc[k]) + ' · ' : '') + what + '</small></div>').join('');
   }
   function open(slab, o) {
     close();
@@ -38,17 +38,20 @@
       '<h2>' + esc(d.name) + (d.epithet ? ' <span>' + esc(d.epithet) + '</span>' : '') + '</h2>' +
       '<p class="sh-grade"><span class="num' + (s.grade === 10 ? ' slab-rainbow' : '') + '">' + s.grade + '</span>' + esc(S().labelOf(s.grade)) +
       (s.finish !== 'normal' ? ' · ' + esc(U().FIN[s.finish]) : '') + '</p></div>' +
-      '<section class="glass report"><div class="rp-head"><h3>Grade report</h3><small>the lowest score is the grade (+½ if the other three are higher)</small></div>' +
+      '<section class="glass report"><div class="rp-head"><h3>Grade report</h3><small>the lowest score is the grade</small></div>' +
       '<div class="parts">' + report(s) + '</div></section>' +
       (o.price != null ? '<p class="mk-look-p">' + U().coins(o.price) + (o.live ? '<small>live ' + U().num(o.live) + ' · ' + esc(U().vsLive(o.price, o.live)) + '</small>' : '') + '</p>' : '') +
       (o.note ? '<p class="mk-sub">' + o.note + '</p>' : '') +
       '<div class="detail-actions">' + (o.action ? '<button class="btn primary big" data-look="go">' + esc(o.action.label) + '</button>' : '') +
+      (global.MosjesCardZoom ? '<button class="btn big" data-look="zoom" aria-label="Zoom in on this slab">⤢ Zoom</button>' : '') +
       '<button class="btn big" data-look="close">Close</button></div></div></div></div>';
-    const key = (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(); } };
+    // Esc with the super zoom open closes only the zoom (js/app/card-zoom.js)
+    const key = (ev) => { if (ev.key === 'Escape' && !(global.MosjesCardZoom && global.MosjesCardZoom.isOpen())) { ev.preventDefault(); ev.stopPropagation(); close(); } };
     el.addEventListener('click', (ev) => {
       ev.stopPropagation();
       const b = ev.target.closest('[data-look]');
       if (b && b.dataset.look === 'go') { const run = o.action.run; close(); run(); return; }
+      if (b && b.dataset.look === 'zoom') { global.MosjesCardZoom.open(S().slab(s, { width: 'min(88vw, calc(80vh / 1.5))', holo: true }), 'Slab, zoomed in'); return; }
       if ((b && b.dataset.look === 'close') || ev.target === el) close();
     });
     cur = { el, key, back: document.activeElement };

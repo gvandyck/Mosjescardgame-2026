@@ -57,13 +57,25 @@
       F.subs.push(fs.onSnapshot(q, (snap) => { apply(snap); if (first) { first = false; res(); } changed(); },
         (e) => { console.error('[market] live copy stopped', e); if (first) { first = false; rej(e); } }));
     }));
-    sub(F.ref('market/world'), (s) => { F.world = s.exists() ? s.data() : null; });
+    /* The current deals, fetched by their ids in the world (6 Dec 2026: 5 a day; the newest-12-by-time query lost them
+       after admin clock jumps + a Reset, when future-dated old deals filled the window). Re-listens when the ids change. */
+    let dealKey = null, dealStop = null;
+    F.subs.push(() => { if (dealStop) dealStop(); dealStop = null; });
+    const followDeals = () => {
+      const ids = ((F.world && F.world.dealIds) || []).slice(0, 30), key = ids.join(',');
+      if (key === dealKey) return;
+      dealKey = key;
+      if (dealStop) { dealStop(); dealStop = null; }
+      if (!ids.length) { F.deals = []; return; }
+      dealStop = fs.onSnapshot(fs.query(F.col('weeklyDeals'), fs.where(fs.documentId(), 'in', ids)), (snap) => { F.deals = list(snap); changed(); },
+        (e) => console.error('[market] deals stopped', e));
+    };
+    sub(F.ref('market/world'), (s) => { F.world = s.exists() ? s.data() : null; followDeals(); });
     sub(F.ref('market/history'), (s) => { F.history = F.unpackHistory(s.exists() && s.data().history); });
     sub(F.ref('config/market'), (s) => applyConfig(s.exists() ? s.data() : null));
     sub(fs.query(F.col('listings'), fs.where('status', '==', 'open')), (s) => { F.open = list(s); });
     sub(fs.query(F.col('listings'), fs.where('seller', '==', uid)), (s) => { F.myListings = list(s); });
     sub(F.col('stock'), (s) => { F.stock = list(s); });
-    sub(fs.query(F.col('weeklyDeals'), fs.orderBy('at', 'desc'), fs.limit(12)), (s) => { F.deals = list(s); });
     sub(F.ref('marketPlayers/' + uid), (s) => { F.me = s.exists() ? s.data() : {}; });
     sub(fs.query(F.col('sales'), fs.orderBy('t', 'desc'), fs.limit(C().salesKept)), (s) => { F.sales = list(s); });
     F.ready = Promise.all(waits).catch((e) => { F.ready = null; throw e; });

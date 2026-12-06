@@ -47,13 +47,26 @@ describe('half grades', () => {
     expect(Cp.gradeOf(sc(7, 7, 7, 7))).toBe(7);
     expect(Cp.gradeOf(sc(3, 10, 4, 10))).toBe(3.5);
   });
-  it('scoresFor(g) always makes exactly grade g, with whole part scores', () => {
+  it('scoresFor(g) always makes exactly grade g, with part scores in steps of ½ (20 steps, condition v3)', () => {
     const r = rng(3);
+    let halves = 0;
     for (let g = 1; g <= 10; g += 0.5) for (let i = 0; i < 200; i++) {
       const s = Cp.scoresFor(g, r);
+      expect(s.v).toBe(3);
       expect(Cp.gradeOf(s)).toBe(g);
-      Cp.PARTS.forEach((k: string) => { expect(Number.isInteger(s[k])).toBe(true); expect(s[k]).toBeGreaterThanOrEqual(1); expect(s[k]).toBeLessThanOrEqual(10); });
+      Cp.PARTS.forEach((k: string) => { expect(Number.isInteger(s[k] * 2)).toBe(true); expect(s[k]).toBeGreaterThanOrEqual(1); expect(s[k]).toBeLessThanOrEqual(10); if (!Number.isInteger(s[k])) halves++; });
     }
+    expect(halves).toBeGreaterThan(1000);   // half flaws really happen
+  });
+  it('condition v3: the grade is the lowest part; v2 copies (whole scores) keep the old +½ rule and are never re-upgraded', () => {
+    expect(Cp.gradeOf({ centering: 9.5, corners: 10, surface: 10, print: 10, v: 3 })).toBe(9.5);
+    expect(Cp.gradeOf({ centering: 9, corners: 10, surface: 10, print: 10, v: 3 })).toBe(9);
+    expect(Cp.gradeOf({ centering: 8.5, corners: 9, surface: 8.5, print: 10, v: 3 })).toBe(8.5);
+    expect(Cp.gradeOf({ centering: 9, corners: 10, surface: 10, print: 10, v: 2 })).toBe(9.5);
+    const v3 = { centering: 9.5, corners: 10, surface: 10, print: 10, v: 3 };
+    expect(Cp.upgrade(v3)).toBe(v3);
+    expect(Cp.needsUpgrade({ copies: { x: [{ scores: v3 }] }, slabs: [] })).toBe(false);
+    expect(['½ flaw', '1 flaw', '1½ flaws', '3 flaws'].join()).toBe([0.5, 1, 1.5, 3].map(Cp.flawWord).join());
   });
   it('pull odds: 7 or better, in half steps, matching the config weights (100,000 copies, within 0.5 points)', () => {
     const r = rng(11), n = 100000, seen: Record<string, number> = {};
@@ -201,11 +214,12 @@ describe('selling and buying', () => {
   });
 });
 
-describe('Weekly Deals', () => {
-  it('3 deals every Monday 00:00 Amsterdam, ending next Monday; next week new ones', async () => {
+describe('Daily Deals', () => {
+  it('3 deals every day 00:00 Amsterdam (exactly one Confetti), ending at the next midnight; the next day new ones', async () => {
     const a = (await M.getWeeklyDeals()).deals;
     expect(a.length).toBe(3);
-    expect(new Date(a[0].ends).toISOString()).toBe('2026-12-06T23:00:00.000Z');   // Mon 7 Dec 00:00 in Amsterdam
+    expect(a.filter((d: any) => d.finish === 'confetti')).toHaveLength(1);
+    expect(new Date(a[0].ends).toISOString()).toBe('2026-12-02T23:00:00.000Z');   // Thu 3 Dec 00:00 in Amsterdam
     await M.dev.nextMonday();
     const b = (await M.getWeeklyDeals()).deals;
     expect(b.map((d: any) => d.id)).not.toEqual(a.map((d: any) => d.id));

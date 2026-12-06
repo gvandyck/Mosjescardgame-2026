@@ -10,6 +10,7 @@
   const C = () => global.MosjesMarketConfig;
   const P = () => global.MosjesMarketPrices;
   const T = () => global.MosjesMarketTime;
+  const cyc = () => C().cycle || 'week';   // the market's cycle: 'day' or 'week' (js/market/config.js)
   const O = () => global.MosjesMarketOffers;
 
   const me = () => Save.me();
@@ -187,7 +188,7 @@
       const st = W.load();
       return st.deals.map((d) => Object.assign(clone(d), { live: W.price(d.cardId, d.grade, d.finish), isNew: !(st.seen[(me() || {}).id] || {})[d.id] }));
     },
-    getWeeklyDeals() { W.tick(); return ok({ deals: Local._deals(), ends: T().nextMonday(W.now()) }); },
+    getWeeklyDeals() { W.tick(); return ok({ deals: Local._deals(), ends: T().nextCycle(W.now(), cyc()) }); },
     buyDeal(dealId) {
       W.tick();
       const st = W.load(), p = me(), d = st.deals.find((x) => x.id === dealId);
@@ -207,13 +208,13 @@
       W.tick();
       const st = W.load(), p = me();
       if (!p) return ok({ offers: [] });
-      const week = T().weekKey(W.now()), mine = st.offers[p.id];
+      const week = T().cycleKey(W.now(), cyc()), mine = st.offers[p.id];
       const free = p.slabs.filter((s) => !s.listing);
       if (!mine || mine.week !== week || (!mine.list.length && !mine.made && free.length)) {
-        const [lo, hi] = C().trades.perWeek, n = Math.min(free.length, lo + Math.floor(W.rng() * (hi - lo + 1))), pool = free.slice(), list = [];
+        const [lo, hi] = (C().trades.perCycle || C().trades.perWeek), n = Math.min(free.length, lo + Math.floor(W.rng() * (hi - lo + 1))), pool = free.slice(), list = [];
         for (let i = 0; i < n; i++) {
           const s = pool.splice(Math.floor(W.rng() * pool.length), 1)[0], o = O().makeTrade(s, W.rng, W.price, W.now());
-          if (o) { o.ends = T().nextMonday(W.now()); list.push(o); }
+          if (o) { o.ends = T().nextCycle(W.now(), cyc()); list.push(o); }
         }
         st.offers[p.id] = { week, list, made: list.length > 0 };
         W.save();
@@ -256,7 +257,7 @@
       const s = W.tick(), p = me(), seen = (p && s.seen[p.id]) || {}, now = W.now();
       const t = s.trending && now >= s.trending.starts && now < s.trending.ends ? clone(s.trending) : null;
       const open = s.deals.filter((d) => !d.soldTo && d.ends > now);
-      const offers = p && s.offers[p.id] && s.offers[p.id].week === T().weekKey(now) ? s.offers[p.id].list.filter((o) => !o.done && !seen[o.id]).length : 0;
+      const offers = p && s.offers[p.id] && s.offers[p.id].week === T().cycleKey(now, cyc()) ? s.offers[p.id].list.filter((o) => !o.done && !seen[o.id]).length : 0;
       return ok({ now, trending: t, grail: clone(open.find((d) => d.finish === 'confetti' && d.grade >= 10) || null), newDeals: open.filter((d) => !seen[d.id]).length, newOffers: offers });
     },
     /* Mark deals and offers as seen (the dashed "new" outline goes away). */

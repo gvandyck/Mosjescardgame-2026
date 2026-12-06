@@ -37,14 +37,14 @@
   const meterBand = (fill) => (fill >= 92 ? 0 : fill >= 78 ? 1 : fill >= 58 ? 2 : 3);
   /* A range of three grades that holds the real one; where it sits is fixed per copy. */
   function guessRange(s) {
-    const g = gradeOf(s), base = Math.floor(g), seed = (s.centering * 7 + s.corners * 3 + s.surface * 5 + s.print) % 3;
+    const g = gradeOf(s), base = Math.floor(g), seed = Math.floor(s.centering * 7 + s.corners * 3 + s.surface * 5 + s.print) % 3;   // floor: part scores can end in ½ (20 steps)
     const off = g === base ? seed : seed % 2;   // a half grade (8.5) must sit inside the whole range: 7–9 or 8–10, never 6–8
     let lo = Math.max(3, base - off), hi = Math.min(10, lo + 2);
     if (hi - lo < 2) lo = Math.max(3, hi - 2);
     return [lo, hi];
   }
   function condition(s) {
-    const [lo, hi] = guessRange(s), seed = s.centering * 7 + s.corners * 13 + s.surface * 29 + s.print * 31;
+    const [lo, hi] = guessRange(s), seed = Math.floor(s.centering * 7 + s.corners * 13 + s.surface * 29 + s.print * 31);
     return { lo, hi, parts: Copies.PARTS.map((k, i) => {
       const jitter = ((seed * (i + 3)) % 13) - 6;   // -6..+6, the same every time for this copy
       const fill = Math.max(10, Math.min(100, 100 - (10 - s[k]) * 11 + jitter - (s[k] >= 10 ? 3 : 0)));
@@ -316,10 +316,12 @@
   /* "2 flaws: off-centre, a crease." Every flaw costs 1 point (condition v2, 2 Dec). */
   const FLAW_WORD = { centering: ['off-centre', 'off-centre'], corners: ['a dinged corner', 'dinged corners'], surface: ['a crease', 'creases'], print: ['a paint scrape', 'paint scrapes'] };
   function flawText(sc) {
-    const bits = Copies.PARTS.map((k) => [k, 10 - (sc[k] | 0)]).filter((x) => x[1] > 0)
-      .map(([k, n]) => (k === 'centering' ? (n > 1 ? 'clearly ' : 'a bit ') + 'off-centre' : n === 1 ? FLAW_WORD[k][0] : n + ' ' + FLAW_WORD[k][1]));
-    const n = Copies.PARTS.reduce((a, k) => a + 10 - (sc[k] | 0), 0);
-    return n + ' flaw' + (n === 1 ? '' : 's') + ': ' + bits.join(', ') + '.';
+    const LIGHT = { corners: 'a scuffed corner', surface: 'a faint crease', print: 'a thin scrape' };   // a half flaw (20 steps, 6 Dec)
+    const bits = Copies.PARTS.map((k) => [k, 10 - Copies.half(sc[k])]).filter((x) => x[1] > 0)
+      .map(([k, n]) => (k === 'centering' ? (n > 1 ? 'clearly ' : n < 1 ? 'a hair ' : 'a bit ') + 'off-centre'
+        : n === 0.5 ? LIGHT[k] : n === 1 ? FLAW_WORD[k][0] : Math.ceil(n) + ' ' + FLAW_WORD[k][1]));
+    const n = Copies.PARTS.reduce((a, k) => a + 10 - Copies.half(sc[k]), 0);
+    return Copies.flawWord(n) + ': ' + bits.join(', ') + '.';
   }
   function resultView(el, p) {
     const s = flow.made, d = card(s.cardId), done = flow.step === 'result', g = s.grade;
@@ -352,23 +354,23 @@
     if (!s) { Shell.showNow('slabs'); return; }
     const d = card(s.cardId), on = v.featured === s.id;
     const scores = s.scores || { centering: s.grade, corners: s.grade, surface: s.grade, print: s.grade };
-    const report = PARTS.map(([k, name, what]) => '<div class="part' + (scores[k] < 10 ? ' low' : '') + '"><b>' + scores[k] + '</b><span>' + name + '</span><small>' + (scores[k] < 10 ? (10 - scores[k]) + ' flaw' + (scores[k] === 9 ? '' : 's') + ' · ' : '') + what + '</small></div>').join('');
+    const report = PARTS.map(([k, name, what]) => '<div class="part' + (scores[k] < 10 ? ' low' : '') + '"><b>' + scores[k] + '</b><span>' + name + '</span><small>' + (scores[k] < 10 ? Copies.flawWord(10 - scores[k]) + ' · ' : '') + what + '</small></div>').join('');
     el.innerHTML = '<div class="shell-page slabs-page detail-page">' + bar(p, 'Slab Vault', 'vault') +
       '<div class="detail-cols"><div class="detail-stage ' + tier(s.grade) + '">' + slab(s, { width: 'var(--detail-w)', holo: true }) + '</div>' +
       '<div class="detail-side"><div class="detail-head"><p class="eyebrow">' + esc(certText(s.cert)) + '</p><h2>' + esc(d.name) + (d.epithet ? ' <span>' + esc(d.epithet) + '</span>' : '') + '</h2>' +
       '<p class="sh-grade"><span class="num' + (s.grade === 10 ? ' slab-rainbow' : '') + '">' + s.grade + '</span>' + labelOf(s.grade) + '</p></div>' +
       '<section class="glass report"><div class="rp-head"><h3>Grade report</h3><small>set when it became yours, final</small></div>' +
       '<div class="parts">' + report + '</div>' +
-      '<p class="rp-note">The grade is the lowest of the four scores' + (s.grade < 10 ? ' (marked)' : '') + ', plus ½ if the other three are all higher. Slabbed ' + esc(dateText(s.at)) + '.</p></section>' +
+      '<p class="rp-note">The grade is the lowest of the four scores' + (s.grade < 10 ? ' (marked)' : '') + (s.scores && s.scores.v === 3 ? '' : ', plus ½ if the other three are all higher') + '. Slabbed ' + esc(dateText(s.at)) + '.</p></section>' +
       (s.listing ? '<p class="slab-listed"><span class="pin sale">For sale</span> Listed for players: no showcase while it is listed.</p>' : '') +
       '<div class="detail-actions"><button class="btn ' + (on ? '' : 'primary') + ' big" data-do="feature" aria-pressed="' + on + '"' + (s.listing ? ' disabled' : '') + '>' + (on ? 'Your showcase slab' : 'Make it my showcase') + '</button>' +
       (global.MosjesMarketSell ? '<button class="btn big" data-do="sell">' + (s.listing ? 'Your listing' : 'Sell this slab') + '</button>' : '') +
-      '<button class="btn big" data-do="how" aria-expanded="false">How grading works</button></div>' +
+      '<button class="btn big" data-do="how" aria-expanded="false">How grading works</button>' + zoomBtn() + '</div>' +
       '<section class="glass how" hidden><h3>How grading works</h3><ul>' +
       '<li>Every card you own has a secret grade from the moment it is yours. You can’t see it until you slab it.</li>' +
-      '<li>Look at a card first: each flaw you can see (off-centre, a dinged corner, a crease, a paint scrape) takes 1 point off that part; the meters and a guess like “looks like a 7–9” help.</li>' +
+      '<li>Look at a card first: each flaw you can see (off-centre, a dinged corner, a crease, a paint scrape) takes 1 point off that part, a small one (a scuff, a faint crease) ½ point.</li>' +
       '<li>Sending a card to grading costs from ' + cheapestFee() + ' coins: more for rarer cards, and more again for a Holo or Confetti copy. The copy goes into a clear case, so it leaves your loose cards.</li>' +
-      '<li>The card is checked on four things: centering, corners, surface and print. The lowest score is the grade; if the other three are all higher, you get half a point more (9·10·10·10 is a 9.5).</li>' +
+      '<li>The card is checked on four things: centering, corners, surface and print, each in steps of ½. The lowest score is the grade (9.5·10·10·10 is a 9.5).</li>' +
       '<li>Grades go up to 10 (Gem Mint) in steps of ½. A 10 needs four perfect parts: only about 8 in 100 copies; most are a 7 to 8.5.</li>' +
       '<li>Grades are final. Want a better one? Slab another copy. There is no limit.</li></ul></section></div></div></div>';
     el.onclick = (ev) => {
@@ -377,6 +379,7 @@
       if (b.dataset.do === 'vault') Shell.go('slabs');
       if (b.dataset.do === 'feature' && !s.listing) { Save.changeMe((q) => { vault(q).featured = s.id; }); renderDetail(el); }
       if (b.dataset.do === 'sell') global.MosjesMarketSell.open(s.id);
+      if (b.dataset.do === 'zoom') zoom(s);
       if (b.dataset.do === 'how') {
         const box = el.querySelector('.how'); box.hidden = !box.hidden;
         b.setAttribute('aria-expanded', String(!box.hidden));
@@ -385,6 +388,20 @@
     };
   }
 
+  /* Super zoom on a whole slab (Gandalf, 6 Dec 2026: "i also wanna zoom into this card, its the slab!!"): js/app/card-zoom.js. */
+  function zoom(s) {
+    if (!global.MosjesCardZoom || !s) return;
+    global.MosjesCardZoom.open(slab(s, { width: 'min(88vw, calc(80vh / 1.5))', holo: true }), 'Slab, zoomed in');
+  }
+  const zoomBtn = () => (global.MosjesCardZoom ? '<button class="btn big" data-do="zoom" aria-label="Zoom in on this slab">⤢ Zoom</button>' : '');
+  /* A slab of yours as a pop-up over the page you are on (Gandalf, 6 Dec: from the Collection, so you can go back to it).
+     The Market's look-closer pop-up (js/app/market-look.js), with a way through to the Slab Vault page. */
+  function peek(id) {
+    const p = Save.me(), s = p && p.slabs.find((x) => x.id === id);
+    if (!s) return;
+    if (!global.MosjesMarketLook) { open(id); return; }
+    global.MosjesMarketLook.open(s, { title: 'Your Slab Vault', zoom: true, action: { label: 'Open in Slab Vault', run: () => open(id) } });
+  }
   /* Open one slab's detail (Collection and Dashboard call this). */
   function open(id) {
     Save.changeMe((p) => { vault(p).open = id; });
@@ -399,5 +416,5 @@
   });
   Shell.route('slab', { render: renderDetail, needsPlayer: true });
 
-  global.MosjesSlabs = { fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf, featured: () => { const p = Save.me(); return p ? featuredSlab(p) : null; } };
+  global.MosjesSlabs = { fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, peek, zoom, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf, featured: () => { const p = Save.me(); return p ? featuredSlab(p) : null; } };
 })(window, window.Shell, window.MosjesSave, window.MosjesEngine, window.MosjesCards);

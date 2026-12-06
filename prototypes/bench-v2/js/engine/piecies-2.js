@@ -58,16 +58,19 @@
     check: (s, p) => (s.players[p].deck.length ? '' : 'Your deck is empty'),
     run(s, f) {
       const pl = s.players[f.p], ok = pl.deck.filter((c) => E.def(c).kind === 'mosje' && E.def(c).type === 'Digital');
-      if (!ok.length) { log(s, f, 'Mouse: no Digital Mosje in the deck.'); E.shuffleDeck(s, f.p); return; }
-      f.stage = 'chosen'; E.ask(s, f.p, 'mouse', { options: ok.map((c) => c.uid), from: 'deck' });
+      const nm = E.def(f.card.id).name;   // Mouse or Keyboard: the same card text
+      if (!ok.length) { log(s, f, nm + ': no Digital Mosje in the deck.'); E.shuffleDeck(s, f.p); return; }
+      f.stage = 'chosen'; E.ask(s, f.p, f.card.id === 'keyboard' ? 'keyboard' : 'mouse', { options: ok.map((c) => c.uid), from: 'deck' });
     },
     after(s, f) {
       const pl = s.players[f.p], i = pl.deck.findIndex((c) => c.uid === f.choice);
       const c = pl.deck.splice(i, 1)[0];
       pl.hand.push(c); E.shuffleDeck(s, f.p);
-      log(s, f, 'Mouse finds ' + E.full(c) + ' and puts it into the hand.');
+      log(s, f, E.def(f.card.id).name + ' finds ' + E.full(c) + ' and puts it into the hand.');
     }
   };
+  /* Keyboard (Gandalf, 6 Dec 2026): "same as Mouse, same exact effect, just different art". */
+  P['keyboard'] = P['mouse'];
   P['tempiecie'] = {
     check: (s, p) => (s.players[p].discard.some((c) => E.def(c).kind === 'piecie' && c.id !== 'tempiecie') ? '' : 'No Piecie in your discard pile'),
     run(s, f) {

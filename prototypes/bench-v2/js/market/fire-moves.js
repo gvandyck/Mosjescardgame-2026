@@ -142,7 +142,7 @@
     /* The dev panel online: admin only, and it moves the SHARED market for every friend (Gandalf, 3 Dec: "admin jumps for everyone"). */
     dev: {
       jump: (ms) => (admin() ? F.act({ world: true, player: false }, null, (c) => { c.w.offset = (c.w.offset || 0) + ms; return {}; }).then(() => F.ensureTicked()).then(() => ({ now: F.now() })) : ok({ error: 'Admin only.' })),
-      nextMonday: () => Fire.dev.jump(T().nextMonday(F.now()) - F.now() + 1000),
+      nextMonday: () => Fire.dev.jump(T().nextCycle(F.now(), global.MosjesMarketConfig.cycle || 'week') - F.now() + 1000),   // the next cycle (a day or a Monday)
       bots: (on) => (admin() ? F.act({ world: true, player: false }, null, (c) => { c.w.bots = !!on; return { bots: !!on }; }) : ok({ error: 'Admin only.' })),
       /* Prices, Heat, the clock and this week's deals start over for everyone. Slabs, coins, listings and the Market's slabs stay. */
       reset: () => (admin() ? F.act({ world: true, player: false }, null, (c) => {

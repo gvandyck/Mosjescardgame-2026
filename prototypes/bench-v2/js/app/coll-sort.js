@@ -1,0 +1,39 @@
+/* Bench v2: the Collection's sort (Gandalf, 6 Dec 2026: "sort on value" and "sort on rarity, Holo > rare > uncommon etc").
+   Pure: cards + player in, a new ordered list out. Cards you don't own always go last, in card-number order.
+   - number: the card number (#001 first), the old order.
+   - value:  your best copy's worth (js/app/profile-worth.js: what the shop pays now), highest first.
+   - rarity: your best copy's finish first (Confetti > Holo > plain), then the card's rarity (Rare > Uncommon > Common).
+   MosjesCollSort.SORTS = [[key, label]], .order(cards, p, key). */
+(function (global) {
+  'use strict';
+  const SORTS = [['number', '#'], ['value', 'Value'], ['rarity', 'Rarity']];
+  const P = () => global.MOSJES_PACKS || {};
+  function rarityRank(id) {
+    const r = (P().rarity || {})[id], t = (P().rarities || []).find((x) => x.id === r);
+    return t ? t.rank : 0;
+  }
+  const bestFinish = (p, id) => global.MosjesCopies.best(p, id);
+  const finRank = (p, id) => global.MosjesCopies.FINISH_RANK[bestFinish(p, id)] || 0;
+  const worth = (p, id) => (global.MosjesWorth ? global.MosjesWorth.copy(id, bestFinish(p, id)) : 0);
+  const KEYS = {
+    value: (p, c) => [worth(p, c.id), rarityRank(c.id)],
+    rarity: (p, c) => [finRank(p, c.id), rarityRank(c.id), worth(p, c.id)]
+  };
+
+  function order(cards, p, key) {
+    const k = KEYS[key];
+    const own = (c) => ((p.collection || {})[c.id] || 0) > 0;
+    const num = (c) => c.number || 0;
+    if (!k) return cards.slice();
+    const score = {};
+    cards.forEach((c) => { score[c.id] = own(c) ? k(p, c) : null; });
+    return cards.slice().sort((a, b) => {
+      const sa = score[a.id], sb = score[b.id];
+      if (!sa || !sb) return (sa ? -1 : sb ? 1 : 0) || num(a) - num(b);
+      for (let i = 0; i < sa.length; i++) if (sb[i] !== sa[i]) return sb[i] - sa[i];
+      return num(a) - num(b);
+    });
+  }
+
+  global.MosjesCollSort = { SORTS, order, rarityRank };
+})(window);

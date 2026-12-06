@@ -5,16 +5,17 @@
   'use strict';
   const Pick = () => global.MosjesSellPick;
   const Save = () => global.MosjesSave;
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let on = false, done = null;   // done: the "Sold …" line after a sale, shown once
 
   const toggle = () => '<button class="btn sell-go" data-do="sellmode">Sell cards</button>';
-  const hint = () => (!on ? '' : '<p class="sell-hint">Tap a card to pick a copy to sell; tap again for one more. Copies in your deck and your best copy always stay.</p>');
+  const hint = () => (!on ? '' : '<p class="sell-hint">Tap a card to pick a copy to sell; tap again for one more. Spare copies go first; after those, copies in your deck and your last copy (you get a warning).</p>');
   const cellCls = (p, id) => (Pick().count(id) ? ' picked' : '') + (Pick().sellable(p, id).length ? '' : ' no-sell');
   function slot(p, id) {
-    const n = Pick().count(id), max = Pick().sellable(p, id).length;
+    const n = Pick().count(id), max = Pick().sellable(p, id).length, warn = n > Pick().spare(p, id);   // a deck copy or your last one
     return '<span class="pick-slot" data-slot="' + id + '">' + (n
-      ? '<span class="pick-badge"><button class="pick-minus" data-unpick="' + id + '" aria-label="Put one back">−</button><b>' + n + '</b><small>/' + max + '</small></span>'
-      : '<span class="pick-free">' + (max ? max + ' to sell' : 'Keep') + '</span>') + '</span>';
+      ? '<span class="pick-badge' + (warn ? ' warn' : '') + '"' + (warn ? ' title="Also a copy from your deck or your last one"' : '') + '><button class="pick-minus" data-unpick="' + id + '" aria-label="Put one back">−</button><b>' + n + '</b><small>/' + max + '</small></span>'
+      : '<span class="pick-free">' + (max ? max + ' to sell' : 'None') + '</span>') + '</span>';
   }
   const bar = (p) => '<div class="sell-bar" role="region" aria-label="Sell cards">' + barIn(p) + '</div>';
   function barIn(p) {
@@ -55,8 +56,11 @@
   async function sell(el, redraw) {
     const t = Pick().total(Save().me());
     if (!t.copies) return;
+    const w = Pick().warnings(Save().me()), name = (id) => { const d = global.MosjesEngine && global.MosjesEngine.def(id); return esc(d ? d.name : id); };
+    const warn = (w.last.length ? '<p class="sell-warn"><b>⚠ Your last copy:</b> after this you have no ' + w.last.map(name).join(', ') + ' left.</p>' : '') +
+      (w.deck.length ? '<p class="sell-warn"><b>⚠ In your deck:</b> ' + w.deck.map(name).join(', ') + ' leave' + (w.deck.length === 1 ? 's' : '') + ' your deck too.</p>' : '');
     const yes = await global.MosjesConfirm.open({ title: 'Sell ' + t.copies + ' cop' + (t.copies === 1 ? 'y' : 'ies') + '?', ok: 'Sell · ' + t.coins + ' coins',
-      html: '<p>The shop pays <b>' + t.coins + ' coins</b> right away. These copies are gone for good.</p>' });
+      html: warn + '<p>The shop pays <b>' + t.coins + ' coins</b> right away. These copies are gone for good.</p>' });
     if (!yes) return;
     el.querySelectorAll('.cell.picked').forEach((c) => c.classList.add('selling'));
     const r = Pick().sellAll();

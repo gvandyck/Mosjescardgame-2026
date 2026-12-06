@@ -1,20 +1,40 @@
 /* Bench v2: sell many raw copies at once from the Collection (Gandalf, 6 Dec 2026).
    "Sell cards" turns on pick mode: each tap on a card picks one more copy to sell (the plainest, most worn first),
-   − puts one back, "Sell" sells them all after one yes. Bulk selling never takes a copy that is in your deck,
-   nor your best copy (js/app/copies.js bestCopy), so you always keep one. Prices: js/app/sell-raw.js.
-   MosjesSellPick: sellable(p, id), add(p, id), drop(id), count(id), clear(), total(p), sellAll(). */
+   − puts one back, "Sell" sells them all after one yes. Prices: js/app/sell-raw.js.
+   Gandalf, 6 Dec 2026 ("Yes, with a warning"): every copy can be sold, also one in your deck and your last one.
+   Spare copies go first; deck copies and your best copy (js/app/copies.js bestCopy) only when you pick that many,
+   and the Sell confirm then warns (warnings(p)).
+   MosjesSellPick: sellable(p, id), spare(p, id), add(p, id), drop(id), count(id), clear(), total(p), warnings(p), sellAll(). */
 (function (global) {
   'use strict';
   const C = () => global.MosjesCopies;
   let pick = {};   // cardId -> copies picked
 
-  /* The copies bulk sell may take, cheapest first: not in your deck, not your best copy. Indexes into Copies.list. */
-  function sellable(p, id) {
-    const list = C().list(p, id), best = C().bestIndex(p, id), rank = C().FINISH_RANK;
+  /* Every copy, in the order bulk sell takes them: spare copies cheapest first, then deck copies, your best copy last.
+     Indexes into Copies.list. */
+  function protectedOf(p, id) {
+    const list = C().list(p, id), best = C().bestIndex(p, id);
     const deck = global.MosjesDeck ? global.MosjesDeck.copiesOf(p, id) : [];
+    return (i) => (i === best ? 2 : deck.indexOf(list[i].uid) >= 0 ? 1 : 0);
+  }
+  function sellable(p, id) {
+    const list = C().list(p, id), rank = C().FINISH_RANK, prot = protectedOf(p, id);
     const g = (i) => C().gradeOfCopy(list[i]);
-    return list.map((c, i) => i).filter((i) => i !== best && deck.indexOf(list[i].uid) < 0)
-      .sort((a, b) => (rank[list[a].finish] - rank[list[b].finish]) || (g(a) - g(b)) || a - b);
+    return list.map((c, i) => i)
+      .sort((a, b) => (prot(a) - prot(b)) || (rank[list[a].finish] - rank[list[b].finish]) || (g(a) - g(b)) || a - b);
+  }
+  /* How many copies can go without touching your deck or your best copy. */
+  function spare(p, id) { const prot = protectedOf(p, id); return C().list(p, id).filter((c, i) => !prot(i)).length; }
+  /* What the picked copies would cost you: { deck: [card ids that lose a deck copy], last: [card ids you'd have none left of] }. */
+  function warnings(p) {
+    const out = { deck: [], last: [] }, deckOf = global.MosjesDeck ? (id) => global.MosjesDeck.copiesOf(p, id) : () => [];
+    Object.keys(pick).forEach((id) => {
+      const list = C().list(p, id), take = sellable(p, id).slice(0, pick[id]);
+      if (!take.length) return;
+      if (take.length >= list.length) out.last.push(id);
+      if (take.some((i) => deckOf(id).indexOf(list[i].uid) >= 0)) out.deck.push(id);
+    });
+    return out;
   }
   const count = (id) => pick[id] || 0;
   function add(p, id) {
@@ -54,5 +74,5 @@
     return out;
   }
 
-  global.MosjesSellPick = { sellable, add, drop, count, clear, total, sellAll };
+  global.MosjesSellPick = { sellable, spare, warnings, add, drop, count, clear, total, sellAll };
 })(globalThis);

@@ -37,25 +37,33 @@
     s.trending = { friend: friend && list.includes(friend) ? friend : list[Math.floor(rng() * list.length)], starts: t, ends: t + C().trending.hours * HOUR };
     return s.trending;
   }
+  /* The deals' key: the cycle (a day, or a Monday week: config.cycle) plus the deal mix, so a new cycle or a new mix rerolls them.
+     It lives in world.trendPlan.week (a field the Firestore rules allow). world.dealsWeek keeps the Monday week key, so a
+     friend's tab still on the old weekly code sees nothing to do and doesn't reroll the shared deals back. */
+  const cyc = () => C().cycle || 'week';
+  const dealKey = (t) => T().cycleKey(t, cyc()) + '#' + (C().deals.mix || 0);
+  const keyOf = (s) => (s.trendPlan && s.trendPlan.week) || null;
   function newWeek(s, t, rng) {
-    const T0 = T().weekStart(t), ends = T().nextMonday(t);
+    const T0 = T().cycleStart(t, cyc()), ends = T().nextCycle(t, cyc()), hours = Math.round((ends - T0) / HOUR);
+    const key = dealKey(t);
     s.dealsWeek = T().weekKey(t);
     s.deals = [];
     for (let i = 0; i < C().deals.count; i++) {
-      const d = O().rollDeal(rng, (id, g, f) => price(s, id, g, f, t), t);
-      d.ends = ends; d.week = s.dealsWeek;
+      const last = i === C().deals.count - 1 && C().deals.confetti;   // the week's one Confetti deal
+      const d = O().rollDeal(rng, (id, g, f) => price(s, id, g, f, t), t, last || undefined);
+      d.ends = ends; d.week = key;
       s.deals.push(d);
     }
-    const [lo, hi] = C().trending.perWeek, n = lo + Math.floor(rng() * (hi - lo + 1)), times = [];
-    for (let i = 0; i < n; i++) times.push(T0 + Math.floor(rng() * 7 * 24) * HOUR);
-    s.trendPlan = { week: s.dealsWeek, times: times.filter((x) => x >= t - HOUR).sort((a, b) => a - b) };
+    const [lo, hi] = C().trending.perCycle || C().trending.perWeek, n = lo + Math.floor(rng() * (hi - lo + 1)), times = [];
+    for (let i = 0; i < n; i++) times.push(T0 + Math.floor(rng() * hours) * HOUR);
+    s.trendPlan = { week: key, times: times.filter((x) => x >= t - HOUR).sort((a, b) => a - b) };
   }
 
   /* Catch the world up to now. Each step = one hour (or less, at the end). */
   function catchUp(s, now, opts) {
     const rng = (opts && opts.rng) || Math.random, out = { deals: null, sampled: false };
     if (!s.dayKey) { s.dayKey = T().dayKey(now); P().cards().forEach((c) => { s.dayOpen[c.id] = factor(s, c.id, now); }); }
-    if (s.dealsWeek !== T().weekKey(now)) { newWeek(s, Math.max(s.lastTick, T().weekStart(now)), rng); out.deals = s.deals; }
+    if (keyOf(s) !== dealKey(now)) { newWeek(s, Math.max(s.lastTick, T().cycleStart(now, cyc())), rng); out.deals = s.deals; }
     let t = s.lastTick;
     if (now - t > MAX) { s.heat = H().recover(s.heat, (now - t - MAX) / HOUR); t = now - MAX; }
     while (t < now) {
@@ -68,7 +76,7 @@
         if (s.trending && t >= s.trending.ends) s.trending = null;
         P().cards().forEach((c) => { s.dayOpen[c.id] = factor(s, c.id, t); });
       }
-      if (s.dealsWeek !== T().weekKey(t)) { newWeek(s, t, rng); out.deals = s.deals; }
+      if (keyOf(s) !== dealKey(t)) { newWeek(s, t, rng); out.deals = s.deals; }
       if (s.trending && t >= s.trending.ends) s.trending = null;
       const plan = s.trendPlan;
       while (plan && plan.times.length && plan.times[0] <= t) { const at = plan.times.shift(); if (!s.trending) startTrending(s, null, at, rng); }
@@ -87,7 +95,7 @@
   function due(s, now) {
     if (!s || !s.dayKey) return true;
     const plan = s.trendPlan;
-    return now - s.lastTick >= HOUR || T().dayKey(now) !== s.dayKey || T().weekKey(now) !== s.dealsWeek ||
+    return now - s.lastTick >= HOUR || T().dayKey(now) !== s.dayKey || dealKey(now) !== keyOf(s) ||
       now - s.lastSample >= C().historyEveryHours * HOUR || !!(s.trending && now >= s.trending.ends) || !!(plan && plan.times.length && plan.times[0] <= now);
   }
   /* Heat as it is right now, between two catch-ups (recovery for the part of an hour since lastTick). */

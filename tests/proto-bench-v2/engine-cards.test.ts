@@ -45,7 +45,7 @@ function withDice(rolls: number[], fn: () => any) {
 describe('The card pool', () => {
   it('has all 46 new cards with a number, and a rarity in packs.json', () => {
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
-    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(48);
+    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(49);   // + Keyboard #74 (6 Dec)
     deck.cards.forEach((c: any) => expect(packs.rarity[c.id], c.id).toBeTruthy());
     deck.cards.filter((c: any) => c.kind === 'piecie').forEach((c: any) => expect(E.PIECIES[c.id], c.id).toBeTruthy());
   });
@@ -184,6 +184,16 @@ describe('New Piecies', () => {
     t = play(t, 'tempiecie');
     t = E.apply(t, { type: 'choose', uid: t.queue[0].options[0] });
     expect(t.players[0].hand.map((c: any) => c.id)).toEqual(['harde-didde']);
+  });
+  it('Keyboard (6 Dec): the same effect as Mouse, under its own name', () => {
+    expect(E.def('keyboard')).toMatchObject({ kind: 'piecie', subtype: 'Gear', cost: 0, number: 74, text: E.def('mouse').text });
+    let s = board({ active: mos('jeffrey-strongman'), hand: ['keyboard'], deck: ['gym', 'cless-grinder', 'parkour-west'] }, { active: mos('jeffrey-strongman') });
+    s = play(s, 'keyboard');
+    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'keyboard' });
+    expect(s.queue[0].options).toHaveLength(1);   // only the Digital Mosje
+    s = E.apply(s, { type: 'choose', uid: s.queue[0].options[0] });
+    expect(s.players[0].hand.map((c: any) => c.id)).toEqual(['cless-grinder']);
+    expect(JSON.stringify(s.log)).toContain('Keyboard finds');
   });
   it('Super Saiyan Mos +30; Laat me chillen! −20 on their next attack', () => {
     const s = play(board({ active: mos('jeffrey-strongman', ['P']), hand: ['super-saiyan-mos'] }, { active: mos('jeffrey-strongman') }), 'super-saiyan-mos');

@@ -1,0 +1,69 @@
+/* Bench v2: #profile (js/app/profile.js, Gandalf 6 Dec 2026). Midnight Glass tokens only (mosjes-ui.css).
+   Phone first; desktop from 1100px. Big Sora 800 numbers, small wide-spaced labels. */
+.profile-page { gap: 14px; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+.profile-page svg { width: 1em; height: 1em; flex: none; }
+
+.pf-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px 16px; align-items: center; padding: 18px; }
+.pf-avatar { width: 64px; height: 64px; font-size: 22px; }
+.pf-who h2 { margin: 0; font: 800 24px/1.1 var(--font-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-who p { margin: 4px 0 0; color: var(--ui-muted); font: 500 13px/1.35 var(--font-body); }
+.pf-total { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid var(--ui-line); }
+.pf-total small, .pf-stat small { color: var(--ui-faint); font: 700 11px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
+.pf-total b { display: flex; align-items: center; gap: 10px; font: 800 44px/1 var(--font-head); color: var(--ui-text); }
+.pf-total span, .pf-stat span { color: var(--ui-muted); font: 500 12.5px/1.3 var(--font-body); }
+
+.pf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pf-stat { display: flex; flex-direction: column; gap: 6px; padding: 14px 12px; min-width: 0; }
+.pf-stat b { display: flex; align-items: center; gap: 6px; font: 800 22px/1 var(--font-head); color: var(--ui-text); white-space: nowrap; }
+
+.pf-top { padding: 16px; }
+.pf-top h3 { margin: 0 0 10px; font: 800 17px/1.2 var(--font-head); }
+.pf-top ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pf-top li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.pf-thumb { width: 44px; height: 44px; border-radius: 10px; overflow: hidden; background: var(--ui-panel-strong); }
+.pf-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pf-name { min-width: 0; }
+.pf-name b { display: block; font: 700 15px/1.2 var(--font-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-name small { display: block; color: var(--ui-muted); font: 500 12.5px/1.3 var(--font-body); }
+.pf-worth { display: flex; align-items: center; gap: 6px; font: 800 16px/1 var(--font-head); white-space: nowrap; }
+.pf-empty, .pf-note { margin: 0; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
+.pf-note { padding: 0 4px; color: var(--ui-faint); }
+
+/* The name in the Lobby's top bar opens this page. */
+.dash-top a.who { color: inherit; text-decoration: none; border-radius: 14px; min-height: 44px; }
+.dash-top a.who:hover b { text-decoration: underline; }
+.dash-top a.who:focus-visible { outline: 3px solid var(--brand-red); outline-offset: 3px; }
+
+@media (max-width: 420px) { .pf-stat b { font-size: 18px; } .pf-total b { font-size: 38px; } }
+@media (min-width: 1100px) {
+  .profile-page { max-width: 880px; margin: 0 auto; width: 100%; padding-bottom: 24px; }
+  .pf-hero { grid-template-columns: auto minmax(0, 1fr) auto; padding: 24px; }
+  .pf-total { grid-column: auto; padding: 0 0 0 24px; border-top: 0; border-left: 1px solid var(--ui-line); text-align: right; align-items: flex-end; }
+  .pf-total b { font-size: 56px; }
+  .pf-stat b { font-size: 28px; }
+}
+
+/* The top 3 slabs (6 Dec 2026): the best one in the middle, a bit bigger; the holo tilt comes from js/holo.js. */
+.pf-show { --pf-sw: min(200px, 27vw); display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 2.5vw, 28px); padding: 8px 0 4px; }
+.pf-slab { appearance: none; border: 0; background: none; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--ui-text); }
+.pf-slab.first { order: 2; --pf-sw: min(240px, 32vw); }
+.pf-slab:nth-child(2) { order: 1; }
+.pf-slab:nth-child(3) { order: 3; }
+.pf-slab-worth { display: flex; align-items: center; gap: 6px; font: 800 15px/1 var(--font-head); }
+.pf-slab:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 6px; border-radius: 16px; }
+
+/* Choose your showcase slabs (6 Dec 2026). */
+.pf-show-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px; }
+.pf-show-hd small { color: var(--ui-faint); font: 700 11px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
+.pf-pick { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.pf-pick-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pf-pick-hd h3 { margin: 0; font: 800 17px/1.2 var(--font-head); }
+.pf-pick-hd span { display: flex; gap: 8px; }
+.pf-pick-tip { margin: 0; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
+.pf-pick-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+.pf-pick-one { position: relative; appearance: none; border: 2px solid transparent; border-radius: 14px; background: none; padding: 4px; cursor: pointer; opacity: .55; transition: opacity var(--dur-fast, 150ms), transform var(--dur-fast, 150ms); }
+.pf-pick-one:hover { opacity: .85; }
+.pf-pick-one.on { opacity: 1; border-color: var(--brand-red); }
+.pf-pick-n { position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--brand-red); color: var(--brand-red-text); font: 800 14px/1 var(--font-head); }
+@media (prefers-reduced-motion: reduce) { .pf-pick-one { transition: none; } }

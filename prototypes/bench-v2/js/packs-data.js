@@ -6,8 +6,8 @@ globalThis.MOSJES_PACKS = {
     "note": "Eclipse booster (Gandalf 29 Nov 2026). Placeholders: pack size, set name and price-on-the-pack. cards must match the slots of the obby-crew pack (checked by make-packs-js).",
     "cards": 5, "set": "Set 1", "showPrice": false,
     "flavour": "Voor de echte Mosjes",
-    "hintGlow": { "rare": "gold", "holo": "holo", "confetti": "rainbow" },
-    "hintGlowNote": "rare = by rarity; holo / confetti = that finish on any card (wins over the rarity glow)"
+    "hintGlow": { "rare": "gold", "confetti": "rainbow" },
+    "hintGlowNote": "rare = by rarity; confetti = that finish on any card (wins over the rarity glow). No holo glow (Gandalf, 6 Dec 2026: it ruins the surprise)"
   },
   "rarities": [
     { "id": "common",   "name": "Common",    "symbol": "●", "rank": 1 },
@@ -23,7 +23,7 @@ globalThis.MOSJES_PACKS = {
     "gandoe-cloude-wizard": "rare", "coert-tech-savant": "rare", "binti-sharp-tongue": "rare", "youri-speedrunner": "rare",
     "jeffrey-strongman": "rare", "michelle-iron-tuk": "rare", "alyssa-bulldozer": "rare", "ronald-dr-phill-osoof": "rare",
     "protein-shake": "common", "texas-pizza": "common", "laat-me-chillen": "common", "stookerino": "common", "shhh-popo": "common", "tempiecie": "common", "hawaiishirt": "common", "bong-hit-demolition": "common", "slecht-gezet": "common", "aansteker": "common", "je-weet-niet": "common",
-    "coerts-bong": "uncommon", "fles-fireman": "uncommon", "mouse": "uncommon", "super-saiyan-mos": "uncommon", "harde-didde": "uncommon", "jantje-jantje": "uncommon", "koksmes": "uncommon", "dumbbells": "uncommon", "viannapoes": "uncommon", "katten-vogels": "uncommon", "mings-daggoe": "uncommon", "tony": "uncommon", "de-belt": "uncommon", "jensen": "uncommon", "bodyguard": "uncommon", "nog-niet-klaar": "uncommon", "jammertje-gepakt": "uncommon", "woonkamer": "uncommon", "het-podium": "uncommon", "ronnies-kitchen": "uncommon", "dooie-boel": "uncommon", "zo-is-natuur": "uncommon",
+    "coerts-bong": "uncommon", "fles-fireman": "uncommon", "mouse": "uncommon", "keyboard": "uncommon", "super-saiyan-mos": "uncommon", "harde-didde": "uncommon", "jantje-jantje": "uncommon", "koksmes": "uncommon", "dumbbells": "uncommon", "viannapoes": "uncommon", "katten-vogels": "uncommon", "mings-daggoe": "uncommon", "tony": "uncommon", "de-belt": "uncommon", "jensen": "uncommon", "bodyguard": "uncommon", "nog-niet-klaar": "uncommon", "jammertje-gepakt": "uncommon", "woonkamer": "uncommon", "het-podium": "uncommon", "ronnies-kitchen": "uncommon", "dooie-boel": "uncommon", "zo-is-natuur": "uncommon",
     "ronald-master-chef": "rare", "aad-master-key": "rare", "chris-widestance": "rare", "parkour-west": "rare", "gandoe-destroyer": "rare", "fps-coert": "rare", "martin-precision-driver": "rare", "flightsim-coert": "rare", "jeffrey-silent-gambler": "rare", "ming-natural": "rare", "tuk-healing-spirit": "rare", "dj-8020": "rare", "jeffrey-maple": "rare", "cless-grinder": "rare", "chris-beatmaker": "rare"
   },
   "packs": [
@@ -38,7 +38,7 @@ globalThis.MOSJES_PACKS = {
       ]
     },
     {
-      "id": "free-weekly", "name": "Free Weekly Pack", "blurb": "A small free pack, a new one every Monday", "price": 0, "free": "weekly",
+      "id": "free-weekly", "name": "Free Daily Pack", "blurb": "A small free pack, a new one every day", "price": 0, "free": "weekly",
       "art": "assets/mosje-art/Jeffrey-The-Strongman.JPG", "artPos": "50% 22%",
       "slots": [
         { "odds": { "common": 100 } }, { "odds": { "common": 100 } },

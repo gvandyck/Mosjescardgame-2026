@@ -70,7 +70,7 @@ test('Rare: glow → shake → rays behind the card → flip; nothing left over'
   const errors = await player(page, { 'obby-crew': 1 });
   await force(page, 'rare');
   await ripTo(page);
-  await expect(last(page)).toHaveClass(/gl-gold/);
+  await expect(last(page)).not.toHaveClass(/gl-/);   // no face-down glow (6 Dec 2026); the build-up starts on the tap
   await last(page).click();
   expect(await moment(page)).toEqual({ kind: 'tease', stage: 'glow', busy: true });
   await expect(last(page)).not.toHaveClass(/\bup\b/);
@@ -103,15 +103,17 @@ test('Rare: glow → shake → rays behind the card → flip; nothing left over'
   expect(errors).toEqual([]);
 });
 
-test('Holo: the build-up uses the holo colour', async ({ page }) => {
+// Gandalf, 6 Dec 2026: "remove the holo GLOW when opening packs, it ruins the surprise". A Holo Rare glows gold like any Rare.
+test('Holo: no holo glow face down; a Holo Rare builds up gold, like any Rare', async ({ page }) => {
   await player(page, { 'obby-crew': 1 });
   await force(page, 'holo');
   await ripTo(page);
-  await expect(last(page)).toHaveClass(/gl-holo/);
+  await expect(last(page)).not.toHaveClass(/gl-/);   // no face-down glow (6 Dec 2026); the build-up starts on the tap
+  await expect(page.locator('#screen')).not.toContainText('Holo!');
   await last(page).click();
   expect(await stepUntil(page, 'rays')).toBe('rays');
   const ray = await page.locator('.mfx-rays').evaluate((e) => e.style.getPropertyValue('--ray'));
-  expect(ray).toContain('--tease-holo');
+  expect(ray).toContain('--tease-gold');
   await page.evaluate(() => window.MomentFx.skip());
   await expect(last(page)).toHaveClass(/up/);
 });
@@ -120,7 +122,7 @@ test('Confetti: glow → shake → shake-hard → rainbow rays → flash → fli
   const errors = await player(page, { 'obby-crew': 1 });
   await force(page, 'confetti');
   await ripTo(page);
-  await expect(last(page)).toHaveClass(/gl-rainbow/);
+  await expect(last(page)).not.toHaveClass(/gl-/);
   await last(page).click();
   const seen = [(await moment(page)).stage];
   for (let i = 0; i < 4; i++) { await stepMoment(page); seen.push((await moment(page)).stage); }

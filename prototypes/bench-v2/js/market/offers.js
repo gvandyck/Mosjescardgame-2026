@@ -15,12 +15,12 @@
 
   /* One Weekly Deal: card by drop level (Common 60 / Rare 30 / Chase 10), grade + finish from config.deals.gradeFinish,
      price = live price × random(0.7–1.3), fixed when the deal is made. */
-  function rollDeal(rng, priceOf, now) {
+  function rollDeal(rng, priceOf, now, table) {
     const D = C().deals;
     const level = pickWeighted(D.level, (r) => r[1], rng)[0];
     const pool = P().cards().filter((c) => P().levelOf(c.id) === level);
     const cardId = pool[Math.floor(rng() * pool.length)].id;
-    const [finish, grade] = pickWeighted(D.gradeFinish, (r) => r[2], rng);
+    const [finish, grade] = pickWeighted(table || D.gradeFinish, (r) => r[2], rng);
     const f = D.priceFactor[0] + rng() * (D.priceFactor[1] - D.priceFactor[0]);
     return { id: uid(rng, 'd'), cardId, grade, finish, scores: scores(grade, rng), price: Math.max(1, Math.round(priceOf(cardId, grade, finish) * f)),
       factor: f, at: now, ends: now + D.days * C().DAY, soldTo: null, isNew: true };
