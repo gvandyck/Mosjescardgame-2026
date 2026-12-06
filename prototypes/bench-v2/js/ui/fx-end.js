@@ -10,10 +10,11 @@
   UI.fxOver = function (s) {
     if (UI.animMode() === 'off' || s.winner === null || s.winner === undefined) return false;
     const mode = UI.st.mode;
-    const win = mode === 'bot' ? s.winner === UI.st.viewer : true; // hot seat and watch celebrate the winner
+    const mine = mode === 'bot' || !!UI.st.auto;   // vs Bot and Auto battle (seat 0 = your deck): your own win or loss
+    const win = mine ? s.winner === UI.st.viewer : true; // hot seat and Bot vs Bot celebrate the winner
     const reward = UI.st.reward;
     const coins = Number(reward && reward.coins) || 0;
-    UI.fxRun([{ kind: win ? 'win' : 'lose', name: s.players[s.winner].name, coins, showName: mode !== 'bot' }]);
+    UI.fxRun([{ kind: win ? 'win' : 'lose', name: s.players[s.winner].name, coins, showName: !mine }]);
     return true;
   };
 
