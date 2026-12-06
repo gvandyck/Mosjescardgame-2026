@@ -70,7 +70,7 @@ test('Rare: glow → shake → rays behind the card → flip; nothing left over'
   const errors = await player(page, { 'obby-crew': 1 });
   await force(page, 'rare');
   await ripTo(page);
-  await expect(last(page)).toHaveClass(/gl-gold/);
+  await expect(last(page)).not.toHaveClass(/gl-/);   // no face-down glow (6 Dec 2026); the build-up starts on the tap
   await last(page).click();
   expect(await moment(page)).toEqual({ kind: 'tease', stage: 'glow', busy: true });
   await expect(last(page)).not.toHaveClass(/\bup\b/);
@@ -108,8 +108,7 @@ test('Holo: no holo glow face down; a Holo Rare builds up gold, like any Rare', 
   await player(page, { 'obby-crew': 1 });
   await force(page, 'holo');
   await ripTo(page);
-  await expect(last(page)).not.toHaveClass(/gl-holo/);
-  await expect(last(page)).toHaveClass(/gl-gold/);
+  await expect(last(page)).not.toHaveClass(/gl-/);   // no face-down glow (6 Dec 2026); the build-up starts on the tap
   await expect(page.locator('#screen')).not.toContainText('Holo!');
   await last(page).click();
   expect(await stepUntil(page, 'rays')).toBe('rays');
@@ -123,7 +122,7 @@ test('Confetti: glow → shake → shake-hard → rainbow rays → flash → fli
   const errors = await player(page, { 'obby-crew': 1 });
   await force(page, 'confetti');
   await ripTo(page);
-  await expect(last(page)).toHaveClass(/gl-rainbow/);
+  await expect(last(page)).not.toHaveClass(/gl-/);
   await last(page).click();
   const seen = [(await moment(page)).stage];
   for (let i = 0; i < 4; i++) { await stepMoment(page); seen.push((await moment(page)).stage); }

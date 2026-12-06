@@ -6,8 +6,9 @@
   'use strict';
   const RM = () => !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const T = { dealMs: 650, dealStagger: 90, flipMs: 700, allStagger: 160 };
-  const GLOW = (global.MOSJES_PACKS.booster || {}).hintGlow || {};
-  const glowOf = (c) => (GLOW[c.finish] || GLOW[c.rarity]) || '';   // a Holo / Confetti copy glows by its finish, whatever its rarity
+  // Gandalf, 6 Dec 2026: "remove that glow, it ruins the surprise": face-down cards never glow, whatever is under them.
+  // (The tap build-up in js/app/fx-pack.js still reads data/packs.json hintGlow.)
+  const glowOf = () => '';
   const rank = (c) => Store.rarity(c.rarity).rank;
 
   /* Lowest rarity first, a Confetti copy last (the roll already does this; the row never trusts it). */

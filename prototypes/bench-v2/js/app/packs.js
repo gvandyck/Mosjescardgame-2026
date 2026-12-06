@@ -32,9 +32,7 @@
 
   /* While the cards are face down, the glow hints at the best one (PACKS-UPDATE 30 Nov). */
   function hint(cards) {
-    if (cards.some((c) => c.finish === 'confetti')) return 'Rainbow confetti… the top pull!';
-    // no Holo hint (Gandalf, 6 Dec 2026: "remove the holo GLOW when opening packs, it ruins the surprise")
-    if (cards.some((c) => c.rarity === 'rare')) return 'A golden glow…';
+    // no hint at all (Gandalf, 6 Dec 2026: "remove that glow, it ruins the surprise"); you find out when you flip
     return 'Ripped! Here come your cards.';
   }
   /* Under the face-down row: the glow hint when there is one, then how to flip. */

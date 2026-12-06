@@ -58,17 +58,16 @@ test('Phone: Rip it open, cards deal into a row lowest first, tap to flip each, 
   // 1st card = Physical Energy (rng 0), then rng .6: 4th = Uncommon, last = Rare, Normal (60 > 1% Confetti + 20% Holo).
   await page.evaluate(() => { window.__rn = 0; window.MosjesStore.rng = () => (window.__rn++ < 2 ? 0 : 0.6); });
   await page.locator('#screen [data-do=rip]').click();
-  await expect(status(page)).toHaveText('A golden glow…');   // the face-down hint names the best card's glow (PACKS-UPDATE 30 Nov)
+  await expect(status(page)).toHaveText('Ripped! Here come your cards.');   // no hint about what's inside (Gandalf, 6 Dec 2026)
   // Opened = saved right away (a reload can't give the pack twice).
   expect((await me(page)).packs).toEqual({ 'obby-crew': 1 });
   await expect.poll(() => step(page)).toBe('reveal');
   await expect(page.locator('#screen .rcard')).toHaveCount(5);
-  await expect(status(page)).toHaveText('A golden glow… Tap a card to flip it.');
+  await expect(status(page)).toHaveText('Tap a card to flip it.');
   expect(await rarities(page)).toEqual(['common', 'common', 'common', 'uncommon', 'rare']);   // lowest tier first
-  // Face down: only the Rare glows (gold); Common and Uncommon have no glow.
-  await expect(page.locator('#screen .rcard.gl-gold')).toHaveCount(1);
-  await expect(page.locator('#screen .rcard .rglow')).toHaveCount(1);
-  await expect(page.locator('#screen .rcard').nth(4)).toHaveClass(/gl-gold/);
+  // Face down: no card glows, not even the Rare ("it ruins the surprise", Gandalf 6 Dec 2026).
+  await expect(page.locator('#screen .rcard[class*="gl-"]')).toHaveCount(0);
+  await expect(page.locator('#screen .rcard .rglow')).toHaveCount(0);
   if (SHOTS) { await page.waitForTimeout(900); await page.screenshot({ path: SHOTS + '/packs-phone-row.png' }); }
   for (let i = 0; i < 5; i++) {
     await page.locator('#screen .rcard').nth(i).click();
@@ -139,13 +138,13 @@ test('Phone: letting go at or under 0.55 springs back; 0.98 while dragging finis
   expect(errors).toEqual([]);
 });
 
-test('Phone: a Confetti copy (design 30 Nov) glows rainbow face down, comes last, moves its finish, is saved as a Confetti copy with its condition', async ({ page }) => {
+test('Phone: a Confetti copy (design 30 Nov) has no glow face down, comes last, moves its finish, is saved as a Confetti copy with its condition', async ({ page }) => {
   const errors = await player(page, { 'obby-crew': 1 });
   // Last card always Confetti for this test (normally 1 in 100 packs, the last card only).
   await page.evaluate(() => { window.MosjesStore.rng = () => 0.99; window.MosjesStore.pack('obby-crew').slots[4].confetti = 100; });
   await ripButton(page);
   const last = page.locator('#screen .rcard').last();
-  await expect(last).toHaveClass(/gl-rainbow/);
+  await expect(last).not.toHaveClass(/gl-/);
   await expect(last).toHaveAttribute('data-finish', 'confetti');
   await last.click();
   await expect(status(page)).toHaveText(/^Rainbow confetti… the top pull! ✦ Confetti .+!$/);
@@ -160,7 +159,7 @@ test('Phone: a Confetti copy (design 30 Nov) glows rainbow face down, comes last
   expect(errors).toEqual([]);
 });
 
-test('Phone: a holo copy has no holo glow face down (only its Rare gold), says so when flipped, gets the foil and Slab it; no packs shows the way to the shop; two kinds of pack', async ({ page }) => {
+test('Phone: a holo copy has no glow face down, says so when flipped, gets the foil and Slab it; no packs shows the way to the shop; two kinds of pack', async ({ page }) => {
   const errors = await player(page, { 'obby-crew': 1, 'free-weekly': 1 });
   await expect(page.locator('#screen .pick .chip')).toHaveCount(2);
   await page.locator('#screen .pick [data-pick=free-weekly]').click();
@@ -171,15 +170,14 @@ test('Phone: a holo copy has no holo glow face down (only its Rare gold), says s
   await page.evaluate(() => { window.MosjesStore.rng = () => 0.99; window.MosjesStore.pack('obby-crew').slots[4].holo = 100; });
   await ripButton(page);
   const last = page.locator('#screen .rcard').last();
-  await expect(last).not.toHaveClass(/gl-holo/);   // Gandalf, 6 Dec 2026: no holo glow, it ruins the surprise
-  await expect(last).toHaveClass(/gl-gold/);
+  await expect(last).not.toHaveClass(/gl-/);   // Gandalf, 6 Dec 2026: no glow, it ruins the surprise
   if (SHOTS) { await page.waitForTimeout(700); await page.screenshot({ path: SHOTS + '/packs-phone-holo-hint.png' }); }
   await last.click();
   await expect(status(page)).toHaveText(/^✦ Holo .+! Worth slabbing\.$/);
   await expect(last.locator('.mc.fin-holo')).toHaveCount(1);   // the Holo finish on the card face (design 30 Nov)
   expect(Object.values((await me(page)).copies || {}).flat().filter((c) => c.finish === 'holo')).toHaveLength(1);   // saved as a holo copy
   await expect(last.locator('.holo-host')).toHaveCount(1);
-  await expect.poll(() => last.locator('.rglow').evaluate((e) => getComputedStyle(e).opacity)).toBe('0');   // the glow fades out on flip
+  await expect(last.locator('.rglow')).toHaveCount(0);   // no glow at all (6 Dec 2026)
   await page.locator('#screen [data-do=all]').click();
   await expect.poll(() => step(page)).toBe('summary');
   await expect(page.locator('#screen .slabcta')).toContainText('Holo');
@@ -212,7 +210,7 @@ test('Phone: a holo copy has no holo glow face down (only its Rare gold), says s
   expect(errors).toEqual([]);
 });
 
-test('Reduced motion: the finish and the deal are instant, flips are instant, glows are static', async ({ page }) => {
+test('Reduced motion: the finish and the deal are instant, flips are instant, no glow', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = await player(page, { 'obby-crew': 1 });
   await page.evaluate(() => { window.MosjesStore.rng = () => 0.99; });
@@ -221,7 +219,7 @@ test('Reduced motion: the finish and the deal are instant, flips are instant, gl
   expect(await step(page)).toBe('reveal');
   await expect(page.locator('body > .rip-pack')).toHaveCount(0);
   const card = page.locator('#screen .rcard').last();
-  expect(await card.locator('.rglow').evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
+  await expect(card.locator('.rglow')).toHaveCount(0);   // no face-down glow (6 Dec 2026)
   expect(await card.locator('.flip').evaluate((e) => getComputedStyle(e).transitionDuration)).toBe('0s');
   await card.click();
   expect(await card.locator('.flip').evaluate((e) => getComputedStyle(e).transform)).toMatch(/matrix\(1, 0, 0, 1, 0, 0\)|none|matrix3d\(1, 0, 0, 0, 0, 1/);
