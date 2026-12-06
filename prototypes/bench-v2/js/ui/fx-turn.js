@@ -16,6 +16,7 @@
 
   UI.fxPlayer('turn', (m, fx) => {
     const el = fx.text('fx-sweep ' + (m.mine ? 'mine' : 'them'), m.label);
+    el.style.setProperty('--n', String(m.label.length));   // font size fits the label to the screen (css/fx-turn.css)
     fx.block(true);
     fx.after(fx.ms('turn-block'), () => {
       fx.block(false);

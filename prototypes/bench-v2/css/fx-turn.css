@@ -5,7 +5,8 @@
 #fx .fx-sweep {
   left: 0; right: 0; top: 50%; margin-top: -.6em;
   display: flex; justify-content: center; align-items: center;
-  font: 800 clamp(40px, 13vw, 96px)/1.2 var(--font-head); letter-spacing: .06em; text-transform: uppercase;
+  /* Fits the screen (Gandalf, 6 Dec: too big on the phone): about 8vw, smaller for a long label (--n = its length, set by fx-turn.js). */
+  font: 800 clamp(18px, min(8vw, calc(110vw / var(--n, 10))), 96px)/1.2 var(--font-head); letter-spacing: .04em; text-transform: uppercase;
   white-space: nowrap; pointer-events: none; z-index: 3;
   animation: fx-sweep calc(var(--dur-turn) * var(--fx-k)) var(--ease-out) both;
 }

@@ -79,3 +79,25 @@ test.describe('Desktop 1280x800', () => {
   test.use({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
   suite();
 });
+
+/* Gandalf, 6 Dec: "COERT'S TURN" was too big on the phone. The label fits the screen width, also a long name. */
+test.describe('Phone 412: the turn sweep fits', () => {
+  test.use({ viewport: { width: 412, height: 915 } });
+  test('YOUR TURN, COERT’S TURN and a long name stay inside the screen', async ({ page }) => {
+    const errors = watchErrors(page);
+    await openBattle(page, { seed: 'fx-card-1', anim: 'normal', hold: true });
+    expect(await driveUntilFx(page, 'turn')).toBe(true);
+    const sweep = page.locator('#fx .fx-sweep');
+    await expect(sweep).toHaveCount(1);
+    for (const label of ['YOUR TURN', 'COERT’S TURN', 'GANDALF VAN DYCK’S TURN']) {
+      const w = await sweep.evaluate((el, t) => {
+        el.textContent = t; el.style.setProperty('--n', String(t.length)); el.style.animation = 'none';
+        const r = document.createRange(); r.selectNodeContents(el);
+        return { text: r.getBoundingClientRect().width, size: parseFloat(getComputedStyle(el).fontSize) };
+      }, label);
+      expect(w.text, label).toBeLessThanOrEqual(412 - 16);
+      expect(w.size, label).toBeGreaterThanOrEqual(18);
+    }
+    expect(errors).toEqual([]);
+  });
+});
