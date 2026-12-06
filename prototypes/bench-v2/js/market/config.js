@@ -54,10 +54,10 @@
 
     /* ---------- Weekly Deals (section 6) ---------- */
     deals: {
-      count: 5, days: 1, timeZone: 'Europe/Amsterdam',
-      // Gandalf, 6 Dec 2026: "add more market sales for holos, maybe ONE confetti". Every week: 4 deals from gradeFinish
+      count: 3, days: 1, timeZone: 'Europe/Amsterdam',
+      // Gandalf, 6 Dec 2026: "add more market sales for holos, maybe ONE confetti". Every day (6 Dec: 3, "so it looks tidy"): 2 deals from gradeFinish
       // (about half of them Holo) + exactly one Confetti deal from `confetti`. Raising `mix` rerolls the current deals once.
-      mix: 3,
+      mix: 4,
       level: [['common', 60], ['rare', 30], ['chase', 10]],
       // [finish, grade, weight out of 100]
       gradeFinish: [['normal', 8.5, 12], ['normal', 9, 28], ['normal', 9.5, 10], ['normal', 10, 4],

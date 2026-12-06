@@ -115,12 +115,12 @@ test.describe('desktop 1920x1080', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Daily Deals: 5 with a dashed "new" outline, the live price next to it; buying one puts it in the vault', async ({ page }) => {
+  test('Daily Deals: 3 with a dashed "new" outline, the live price next to it; buying one puts it in the vault', async ({ page }) => {
     const errors = await seeded(page);
     await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.coins = 99999; }));
     await go(page, 'market');
-    await expect(page.locator('#screen .mk-deal')).toHaveCount(5);
-    await expect(page.locator('#screen .mk-deal.is-new')).toHaveCount(5);
+    await expect(page.locator('#screen .mk-deal')).toHaveCount(3);
+    await expect(page.locator('#screen .mk-deal.is-new')).toHaveCount(3);
     await expect(page.locator('#screen .mk-deal').first()).toContainText('the live price');
     if (SHOTS) await page.screenshot({ path: SHOTS + '/market-board-1920.png' });
     await page.locator('#screen [data-deal]').first().click();

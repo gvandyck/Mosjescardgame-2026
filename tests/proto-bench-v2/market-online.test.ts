@@ -22,7 +22,7 @@ const WED = Date.UTC(2026, 11, 2, 11, 0, 0);   // Wed 2 Dec 2026, 12:00 in Amste
 describe('catch-up (the jobs without a server)', () => {
   it('a brand-new world: this week\'s 5 Daily Deals (with their day), a price point, the day open', () => {
     const s = F.blankWorld(WED), out = J.catchUp(s, WED, { rng: rng(1) });
-    expect(out.deals).toHaveLength(5);
+    expect(out.deals).toHaveLength(3);
     out.deals.forEach((d: any) => { expect(d.week).toBe(T.dayKey(WED) + '#' + ctx.MosjesMarketConfig.deals.mix); expect(d.ends).toBe(T.nextDay(WED)); });
     expect(out.sampled).toBe(true);
     expect(s.dayKey).toBe('2026-12-02');
@@ -52,7 +52,7 @@ describe('catch-up (the jobs without a server)', () => {
     J.catchUp(s, WED, { rng: rng(6) });
     const first = s.deals.map((d: any) => d.id);
     const out = J.catchUp(s, T.nextDay(WED) + HOUR, { rng: rng(7) });
-    expect(out.deals).toHaveLength(5);
+    expect(out.deals).toHaveLength(3);
     expect(out.deals.map((d: any) => d.id)).not.toEqual(first);
     expect(s.trendPlan.week).toBe(T.dayKey(T.nextDay(WED) + HOUR) + '#' + ctx.MosjesMarketConfig.deals.mix);
     expect(s.dealsWeek).toBe(T.weekKey(T.nextDay(WED) + HOUR));   // old weekly tabs see their own key: no reroll ping-pong
