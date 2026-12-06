@@ -1,4 +1,4 @@
-// Bench v2: sell a raw copy to the shop from the Collection (Gandalf, 6 Dec 2026). Common 25 / Uncommon 50 / Rare 125 (a card you got in the last 24 hours: 5 / 10 / 25),
+// Bench v2: sell a raw copy to the shop from the Collection (Gandalf, 6 Dec 2026). Common 25 / Uncommon 50 / Rare 125,
 // Holo ×3, Confetti ×10; any copy may be sold, even one in your deck or the last one. Phone and desktop.
 // Run: BENCH_PORT=5522 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs sell-raw
 import { test, expect } from '@playwright/test';
@@ -30,9 +30,9 @@ test('prices: rarity × finish', async ({ page }) => {
   await page.goto(URL);
   const p = await page.evaluate(() => { const S = window.MosjesSellRaw; return [S.price('gym', 'normal'), S.price('michelle-iron-tuk', 'normal'), S.price('michelle-iron-tuk', 'holo'), S.price('michelle-iron-tuk', 'confetti'), S.price(window.MOSJES_DECK.cards.find((c) => window.MOSJES_PACKS.rarity[c.id] === 'common').id, 'normal')]; });
   expect(p).toEqual([50, 125, 375, 1250, 25]);
-  // A copy you got in the last 24 hours sells for the low price (no buy-packs-to-sell loop); one from 2 days ago for the full one.
+  // Always the full price (Gandalf, 6 Dec): a brand-new copy sells for the same as an old one.
   const fresh = await page.evaluate(() => { const S = window.MosjesSellRaw, now = Date.now(); return [S.price('gym', { finish: 'normal', got: now }), S.price('michelle-iron-tuk', { finish: 'holo', got: now - 3600e3 }), S.price('gym', { finish: 'normal', got: now - 2 * 864e5 }), S.isFresh({ finish: 'normal' })]; });
-  expect(fresh).toEqual([10, 75, 50, false]);
+  expect(fresh).toEqual([50, 375, 50, false]);
 });
 
 for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { name: 'Desktop 1920x1080', size: { width: 1920, height: 1080 } }]) {

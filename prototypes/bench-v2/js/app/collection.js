@@ -160,8 +160,16 @@
     return shown.map((c) => c.id);
   }
   const navRow = () => (navList().length > 1
-    ? '<div class="coll-nav"><button class="btn nav-step" data-step="-1" aria-label="Previous card">‹</button><button class="btn primary" data-do="close">Close</button><button class="btn nav-step" data-step="1" aria-label="Next card">›</button></div>'
-    : '<button class="btn primary" data-do="close">Close</button>');
+    ? '<div class="coll-nav"><button class="btn nav-step" data-step="-1" aria-label="Previous card">‹</button><button class="btn primary" data-do="close">Close</button><button class="btn nav-step" data-step="1" aria-label="Next card">›</button></div>' + zoomBtn()
+    : '<div class="coll-nav"><button class="btn primary" data-do="close">Close</button></div>' + zoomBtn());
+  /* Super zoom (Gandalf, 6 Dec): the card you're looking at, full screen (js/app/card-zoom.js). */
+  const zoomBtn = () => (global.MosjesCardZoom ? '<button class="btn coll-zoom" data-zoom-card aria-label="Zoom in on this card">⤢ Zoom</button>' : '');
+  let viewCopy = null;   // the copy the big card shows now (its finish and condition)
+  function zoomCard() {
+    const c = card(viewId), copy = viewCopy || {};
+    global.MosjesCardZoom.open(MosjesCards.renderCard(c, { art: art(c), width: 'min(94vw, calc(84vh * 5 / 7))', finish: copy.finish || 'normal',
+      anim: !!copy.finish && copy.finish !== 'normal', condition: copy.scores || null }));
+  }
   let viewId = null;
   /* Phone: swipe left = next card, right = previous (Gandalf, 6 Dec). On the big card a finger also tilts the holo,
      so there only a quick flick counts; a slow drag keeps tilting. Touch events: the browser never cancels those. */
@@ -233,6 +241,7 @@
       const close = t.closest('[data-do=close]');
       if (close && (close.tagName === 'BUTTON' || t === close)) { closeViewer(); return; }
       if (Date.now() - swipedAt < 450 && t.closest('.coll-view')) return;   // the tap that ends a swipe is not a tap
+      if (t.closest('.coll-view [data-zoom-card]')) { zoomCard(); return; }
       const st = t.closest('.coll-view [data-step]');
       if (st) { stepViewer(el, +st.dataset.step); return; }
       if (t.closest('.coll-view .holo-host')) { if (!Holo.wasDrag()) closeViewer(); return; }   // tap the card again: back it goes
@@ -259,7 +268,7 @@
   function onKey(ev) {
     if (ev.key === 'Escape') { closeViewer(); return; }
     if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
-    if ((global.MosjesCondZoom && global.MosjesCondZoom.isOpen()) || (global.MosjesConfirm && global.MosjesConfirm.isOpen())) return;   // those use the arrows themselves
+    if ((global.MosjesCardZoom && global.MosjesCardZoom.isOpen()) || (global.MosjesCondZoom && global.MosjesCondZoom.isOpen()) || (global.MosjesConfirm && global.MosjesConfirm.isOpen())) return;   // those use the arrows themselves
     const el = document.getElementById('screen');
     if (el && el.querySelector('.coll-view [data-step]')) { ev.preventDefault(); stepViewer(el, ev.key === 'ArrowRight' ? 1 : -1); }
   }
@@ -267,6 +276,7 @@
   function openViewer(el, id, btn, dir) {
     closeViewer(true);
     viewId = id;
+    viewCopy = Copies.list(Save.me(), id)[Math.max(0, Copies.bestIndex(Save.me(), id))] || null;
     el.insertAdjacentHTML('beforeend', viewer(card(id), Save.me().collection[id] || 0));
     const v = el.querySelector('.coll-view'), host = v.querySelector('.holo-host');
     const box = v.querySelector('.coll-cond');
@@ -286,6 +296,7 @@
     global.addEventListener('keydown', onKey);
   }
   function showCopy(v, id, copy) {
+    viewCopy = copy || null;
     const host = v.querySelector('.coll-view-card > .holo-host') || v.querySelector('.coll-view-card > .mc');
     if (!host) return;
     const t = document.createElement('div');

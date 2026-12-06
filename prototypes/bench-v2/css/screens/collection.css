@@ -92,6 +92,7 @@
 .coll-view-card .btn { min-width: 160px; }
 /* Previous / next card (6 Dec): ‹ Close › under the card; a short slide when you step. */
 .coll-nav { display: flex; align-items: center; gap: 10px; }
+.coll-view-card .coll-zoom { margin-top: 8px; min-height: 44px; }   /* super zoom (js/app/card-zoom.js) */
 .coll-view-card .coll-nav .nav-step { min-width: 52px; width: 52px; padding: 0; font: 700 26px/1 var(--font-head); }
 .nav-in-next .coll-view-card > :first-child { animation: nav-in-next .24s cubic-bezier(.2,.8,.3,1) both; }
 .nav-in-prev .coll-view-card > :first-child { animation: nav-in-prev .24s cubic-bezier(.2,.8,.3,1) both; }

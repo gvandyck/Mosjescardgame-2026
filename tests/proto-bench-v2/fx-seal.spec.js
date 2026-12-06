@@ -14,9 +14,9 @@ const slab = (page) => page.locator('#screen .reveal-stage .mslab');
 
 test.use({ viewport: { width: 412, height: 915 } });
 
-/* One Gandoe copy whose corners (8) set the grade: "Solid 8.". Opens #slabs-grade and picks it. */
+/* One Gandoe copy whose corners and print (8) set the grade (two parts tie: a whole grade, no +0.5): "Solid 8.". Opens #slabs-grade and picks it. */
 async function toPick(page) {
-  const errors = await seededShell(page, { coins: 1900, collection: { [GANDOE]: 1 }, hidden: { [GANDOE]: [report(9, 8, 10, 9)] } });
+  const errors = await seededShell(page, { coins: 800, collection: { [GANDOE]: 1 }, hidden: { [GANDOE]: [report(9, 8, 10, 8)] } });
   await page.goto(URL + '#slabs-grade');
   await expect.poll(() => route(page)).toBe('slabs-grade');
   await page.locator('#screen [data-pick="' + GANDOE + '"]').click();
@@ -89,7 +89,7 @@ test('Back to the vault mid-moment stops it without errors; the slab is kept', a
   const errors = await toPick(page);
   await sealWith(page);
   await stepUntil(page, 'label');
-  await page.locator('#screen [data-do=vault]').click();
+  await page.locator('#screen .app-back').click();
   await expect.poll(() => route(page)).toBe('slabs');
   expect(await moment(page)).toEqual({ kind: null, stage: 'idle', busy: false });
   await expect(page.locator('#screen .slab-tile')).toHaveCount(1);

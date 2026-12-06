@@ -44,8 +44,8 @@ async function expectFinalBars(page, marked) {
 
 test.afterEach(async ({ page }) => { await page.evaluate(() => window.MomentFx && window.MomentFx.hold(false)).catch(() => {}); });
 
-test('Grade 8: bars fill one at a time, the reel rolls, the landing lights corners only, then "Solid 8." with no slam', async ({ page }) => {
-  const errors = await toPick(page, report(9, 8, 10, 9));
+test('Grade 8: bars fill one at a time, the reel rolls, the landing lights corners and print, then "Solid 8." with no slam', async ({ page }) => {
+  const errors = await toPick(page, report(9, 8, 10, 8));
   await sealWith(page);
   await expect(page.locator('#screen .reveal-stage .gbars:not(.final)')).toHaveCount(1);
   await expect(page.locator('#screen .gbar.on')).toHaveCount(0);
@@ -65,14 +65,15 @@ test('Grade 8: bars fill one at a time, the reel rolls, the landing lights corne
   expect((await moment(page)).stage).toBe('land');
   await expect(slab(page).locator('.mslab-label .num')).toHaveText('8');
   await expect(slab(page)).toHaveClass(/landed/);
-  await expect(page.locator('#screen .gbar.glow-low')).toHaveCount(1);
+  await expect(page.locator('#screen .gbar.glow-low')).toHaveCount(2);
   await expect(page.locator('#screen .gbar[data-part=corners]')).toHaveClass(/glow-low/);
+  await expect(page.locator('#screen .gbar[data-part=print]')).toHaveClass(/glow-low/);
   await expect(slab(page).locator('.sl-grade small')).toHaveText('NM-MT');
   await expect(page.locator('#mfx .mfx-slam')).toHaveCount(0);
   await stepMoment(page);
   await expect(page.locator('#screen .reveal-text h2')).toHaveText('Solid 8.');
   await expect(page.locator('#screen .mslab .num')).toHaveText('8');
-  await expectFinalBars(page, ['corners']);
+  await expectFinalBars(page, ['corners', 'print']);
   expect((await moment(page)).busy).toBe(false);
   const saved = await page.evaluate(() => window.MosjesSave.me().slabs[0].grade);
   expect(saved).toBe(8);
@@ -81,7 +82,7 @@ test('Grade 8: bars fill one at a time, the reel rolls, the landing lights corne
 
 test('Grade 9: the reel passes 10 before settling on 9 (near-miss), then a smaller MINT 9 slam', async ({ page }) => {
   await buzzLog(page);
-  const errors = await toPick(page, report(9, 10, 10, 10));
+  const errors = await toPick(page, report(9, 9, 10, 10));
   await sealWith(page);
   expect(await stepUntil(page, 'roll')).toBe('roll');
   const reel = await page.evaluate(() => {
@@ -94,8 +95,9 @@ test('Grade 9: the reel passes 10 before settling on 9 (near-miss), then a small
   await stepMoment(page);
   expect((await moment(page)).stage).toBe('land');
   await expect(slab(page).locator('.mslab-label .num')).toHaveText('9');
-  await expect(page.locator('#screen .gbar.glow-low')).toHaveCount(1);
+  await expect(page.locator('#screen .gbar.glow-low')).toHaveCount(2);
   await expect(page.locator('#screen .gbar[data-part=centering]')).toHaveClass(/glow-low/);
+  await expect(page.locator('#screen .gbar[data-part=corners]')).toHaveClass(/glow-low/);
   await stepMoment(page);
   expect((await moment(page)).stage).toBe('slam');
   await expect(page.locator('#mfx .mfx-slam.mint')).toHaveText('MINT 9');
@@ -104,7 +106,7 @@ test('Grade 9: the reel passes 10 before settling on 9 (near-miss), then a small
   expect(await page.evaluate(() => window.__buzz)).toEqual([[20], [40]]);
   await stepMoment(page);
   await expect(page.locator('#screen .reveal-text h2')).toHaveText('Mint 9. So close.');
-  await expectFinalBars(page, ['centering']);
+  await expectFinalBars(page, ['centering', 'corners']);
   expect(errors).toEqual([]);
 });
 
@@ -173,7 +175,7 @@ test.describe('phone 395 px', () => {
   });
 
   test('The score strip fits under the slab', async ({ page }) => {
-    const errors = await toPick(page, report(9, 8, 10, 9));
+    const errors = await toPick(page, report(9, 8, 10, 8));
     await sealWith(page, { anim: 'off' });
     const box = await page.locator('#screen .gbars').boundingBox();
     expect(box.x).toBeGreaterThanOrEqual(0);
@@ -199,13 +201,13 @@ test.describe('desktop', () => {
 });
 
 test('A tap during the roll jumps to the result with the static bars and the right bar marked', async ({ page }) => {
-  const errors = await toPick(page, report(9, 8, 10, 9));
+  const errors = await toPick(page, report(9, 8, 10, 8));
   await sealWith(page);
   expect(await stepUntil(page, 'roll')).toBe('roll');
   await page.locator('#screen .reveal-text h2').click();
   await expect(page.locator('#screen .reveal-text h2')).toHaveText('Solid 8.');
   await expect(page.locator('#screen .reveal-actions')).toBeVisible();
-  await expectFinalBars(page, ['corners']);
+  await expectFinalBars(page, ['corners', 'print']);
   await expect(page.locator('#screen .greel')).toHaveCount(0);
   expect(await moment(page)).toEqual({ kind: null, stage: 'idle', busy: false });
   expect(errors).toEqual([]);
@@ -220,10 +222,10 @@ test('Animations Off and reduced motion: the result at once with the static bars
   expect((await moment(page)).busy).toBe(false);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await toPick(page, report(9, 8, 10, 9));
+  await toPick(page, report(9, 8, 10, 8));
   await sealWith(page, { anim: 'normal' });
   await expect(page.locator('#screen .reveal-text h2')).toHaveText('Solid 8.');
-  await expectFinalBars(page, ['corners']);
+  await expectFinalBars(page, ['corners', 'print']);
   expect(await page.locator('#mfx > *').count()).toBe(0);
   expect((await moment(page)).busy).toBe(false);
   expect(errors).toEqual([]);

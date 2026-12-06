@@ -65,7 +65,7 @@
     ];
     // The flip happens in done, so a tap during the build-up shows this card at once (D-03). D-14: a big pull buzzes.
     const done = () => { flipNow(); if (global.UI && global.UI.buzz) global.UI.buzz([30, 40, 60]); };
-    M.run('tease', steps, done, { tapSkip: true, passThrough: '[data-do]', cleanup });
+    M.run('tease', steps, done, { tapSkip: true, passThrough: '[data-do], .app-back', cleanup });
   }
 
   global.MosjesPackFx = { tier, tease };

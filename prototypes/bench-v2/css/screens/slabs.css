@@ -173,6 +173,9 @@
 @media (min-width: 1100px) { .cond-look { --look-w: 112px; } }
 /* Simple copy block (6 Dec): no guess, no meters: the card, its look, and the buttons */
 .cond.cond-simple { background: none; border: 0; padding: 0; gap: 12px; }
+.proj-worth { margin: 0; color: var(--ui-muted); font-size: 14px; }   /* projected worth as a slab (6 Dec) */
+.proj-worth b { color: var(--ui-text); font-family: var(--font-head); font-weight: 800; }
+.proj-worth small { font-size: 12px; }
 .cond-look.cond-look-solo { --look-w: 180px; align-self: center; cursor: default; }
 @media (min-width: 1100px) { .cond-look.cond-look-solo { --look-w: 200px; } }
 

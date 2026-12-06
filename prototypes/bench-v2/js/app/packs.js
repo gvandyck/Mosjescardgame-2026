@@ -25,7 +25,8 @@
   const foil = (c) => c.finish === 'holo' || c.finish === 'confetti';
   const FIN_TAG = { holo: '<span class="rtag r-holo">✦ Holo</span>', confetti: '<span class="rtag r-confetti">✦ Confetti</span>' };
   // The finish moves on its own once the card is face up (it's big on screen: PACKS-UPDATE "animate their finish after the flip").
-  function cardHtml(c) { const card = Store.card(c.id); return Cards.renderCard(card, { art: Store.art(card.art), finish: c.finish, anim: foil(c) }); }
+  // condition: the pulled copy's own flaws (or none: pristine), like in the Collection (Gandalf, 6 Dec).
+  function cardHtml(c) { const card = Store.card(c.id); return Cards.renderCard(card, { art: Store.art(card.art), finish: c.finish, anim: foil(c), condition: c.scores || null }); }
   // Only about the card you just pulled (Gandalf, 30 Nov): NEW if it's your first, and its rarity or its finish. No collection counts.
   function info(c) { return (c.isNew ? '<b class="newtag">NEW</b>' : '') + (FIN_TAG[c.finish] || Store.rarityTag(c.rarity)); }
 

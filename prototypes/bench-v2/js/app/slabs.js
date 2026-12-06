@@ -154,7 +154,16 @@
       deckBox(p, cardId, list, i, withSend) +
       (withSend ? '<button class="btn primary big" data-send="' + i + '">Send this copy to grading · ' + fee(cardId, list[i].finish) + ' coins</button>' : '') +
       (withSend && global.MosjesSellRaw ? '<button class="btn big sell-raw" data-sell="' + i + '">Sell this copy · ' + global.MosjesSellRaw.price(cardId, list[i]) + ' coins</button>' +
-        (global.MosjesSellRaw.isFresh(list[i]) ? '<p class="slab-hint">New card: it sells for full price ' + global.MosjesSellRaw.fullIn(list[i]) + '.</p>' : '') : '') + '</section>';
+        (global.MosjesSellRaw.isFresh(list[i]) ? '<p class="slab-hint">New card: it sells for full price ' + global.MosjesSellRaw.fullIn(list[i]) + '.</p>' : '') : '') +
+      (withSend ? worthLine(cardId, list[i].finish) : '') + '</section>';
+  }
+  /* Projected worth (Gandalf, 6 Dec): what this card sells for as a slab on the Market, from a 7 (the lowest a pulled copy
+     can be) to a perfect 10, in this copy's finish (js/market/prices.js live(), Heat 1). Its own grade stays a secret. */
+  function worthLine(cardId, finish) {
+    const P = global.MosjesMarketPrices;
+    if (!P || !P.live) return '';
+    const lo = P.live(cardId, 7, finish || 'normal', 1, false), hi = P.live(cardId, 10, finish || 'normal', 1, false);
+    return '<p class="proj-worth">Projected worth as a slab: <b>' + lo + '–' + hi + ' coins</b> <small>(grade 7 to 10)</small></p>';
   }
   /* Slab Market (2 Dec): "Grade check" next to the grading fee: what slabs in the guessed range and finish sell for on average. */
   function gradeCheck(root) {
@@ -302,7 +311,7 @@
     const steps = global.MosjesSealFx.steps(stage).concat(global.MosjesGradeFx.steps(stage, made, {
       grail: made.finish === 'confetti' && made.grade === 10, tier: tier(made.grade), label: LABEL[made.grade],
       finalSlabHtml: slab(made, { width: 'var(--reveal-w)', holo: true }) }));
-    MomentFx.run('grade', steps, toResult, { tapSkip: true, passThrough: '[data-do=vault]' });
+    MomentFx.run('grade', steps, toResult, { tapSkip: true, passThrough: '[data-do=vault], .app-back' });
   }
   /* "2 flaws: off-centre, a crease." Every flaw costs 1 point (condition v2, 2 Dec). */
   const FLAW_WORD = { centering: ['off-centre', 'off-centre'], corners: ['a dinged corner', 'dinged corners'], surface: ['a crease', 'creases'], print: ['a paint scrape', 'paint scrapes'] };

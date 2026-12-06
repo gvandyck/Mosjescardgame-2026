@@ -2,9 +2,8 @@
    Price = rarity (Common 25, Uncommon 50, Rare 125) × finish (Normal 1, Holo 3, Confetti 10). Any copy may be sold,
    even the last one or one in your deck (the deck then misses it). The button lives in the Collection's
    Condition block (js/app/slabs.js).
-   No pack loop (6 Dec): a pack costs 100 for 5 cards, so a copy you got in the last 24 hours sells for the old low
-   price (Common 5, Uncommon 10, Rare 25 × finish). Copies remember when they became yours (copies.js `got`);
-   copies from before that have no time and sell for the full price.
+   Always the full price (Gandalf, 6 Dec: "a common sells for at least 25"): the 24-hour low price for new copies is gone.
+   isFresh() stays for old callers and is always false.
    MosjesSellRaw.price(cardId, copyOrFinish) / .sell(cardId, copyIndex) / .isFresh(copy) / .fullIn(copy). */
 (function (global) {
   'use strict';
@@ -19,7 +18,7 @@
     return PRICES[r] ? r : 'common';
   }
   /* Got in the last 24 hours? (now: for tests) */
-  const isFresh = (copy, now) => !!(copy && copy.got && (now || Date.now()) - copy.got < FRESH_MS);
+  const isFresh = () => false;
   /* "in 7 hours" / "in 1 hour" / "in a few minutes": when a fresh copy sells for the full price. */
   function fullIn(copy) {
     const h = Math.ceil((copy.got + FRESH_MS - Date.now()) / 3600000);
@@ -28,7 +27,7 @@
   /* copyOrFinish: a copy ({ finish, got }) or just a finish (then it counts as an old copy). */
   function price(cardId, copyOrFinish) {
     const c = typeof copyOrFinish === 'object' && copyOrFinish ? copyOrFinish : { finish: copyOrFinish };
-    return (isFresh(c) ? FRESH_PRICES : PRICES)[rarityOf(cardId)] * (FINISH_X[c.finish] || 1);
+    return PRICES[rarityOf(cardId)] * (FINISH_X[c.finish] || 1);
   }
 
   /* Take copy i out of the collection (and the deck), add the coins. Returns { coins } or { error }. */
