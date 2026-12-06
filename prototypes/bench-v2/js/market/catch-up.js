@@ -43,17 +43,36 @@
   const cyc = () => C().cycle || 'week';
   const dealKey = (t) => T().cycleKey(t, cyc()) + '#' + (C().deals.mix || 0);
   const keyOf = (s) => (s.trendPlan && s.trendPlan.week) || null;
+  /* A day's deals come from a seed made of their key (Gandalf, 6 Dec: "when someone buys a Daily Deal it gets replaced right
+     away"): a tab still on an older version of this file uses another key and rolled the shared deals again and again. Now
+     every catch-up that (re)makes a day's deals makes the SAME deals with the same ids, and a deal that already exists is
+     kept as it is, sold or not (here for the local world, fire-jobs.js for the shared one). An old tab can still roll other
+     deals for a moment; the next catch-up on this code brings today's three back, the sold ones still sold. */
+  function seeded(key) {
+    let h = 1779033703 ^ key.length;
+    for (let i = 0; i < key.length; i++) { h = Math.imul(h ^ key.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+    let a = h >>> 0;
+    return () => { a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  }
+  function rollDay(key, priceOf, t) {
+    const r = seeded('deals:' + key), out = [];
+    for (let i = 0; i < C().deals.count; i++) {
+      const last = i === C().deals.count - 1 && C().deals.confetti;   // the day's one Confetti deal
+      out.push(O().rollDeal(r, priceOf, t, last || undefined));
+    }
+    return out;
+  }
+  /* The ids of the deals for the cycle of time t (fire-jobs.js reads those first). */
+  const dealIds = (t) => rollDay(dealKey(t), () => 1, t).map((d) => d.id);
   function newWeek(s, t, rng) {
     const T0 = T().cycleStart(t, cyc()), ends = T().nextCycle(t, cyc()), hours = Math.round((ends - T0) / HOUR);
-    const key = dealKey(t);
+    const key = dealKey(t), had = {};
+    (s.deals || []).forEach((d) => { had[d.id] = d; });
     s.dealsWeek = T().weekKey(t);
-    s.deals = [];
-    for (let i = 0; i < C().deals.count; i++) {
-      const last = i === C().deals.count - 1 && C().deals.confetti;   // the week's one Confetti deal
-      const d = O().rollDeal(rng, (id, g, f) => price(s, id, g, f, t), t, last || undefined);
+    s.deals = rollDay(key, (id, g, f) => price(s, id, g, f, t), t).map((d) => {
       d.ends = ends; d.week = key;
-      s.deals.push(d);
-    }
+      return had[d.id] || d;   // already made (same day, same id): keep it as it was, a sold one stays sold
+    });
     const [lo, hi] = C().trending.perCycle || C().trending.perWeek, n = lo + Math.floor(rng() * (hi - lo + 1)), times = [];
     for (let i = 0; i < n; i++) times.push(T0 + Math.floor(rng() * hours) * HOUR);
     s.trendPlan = { week: key, times: times.filter((x) => x >= t - HOUR).sort((a, b) => a - b) };
@@ -101,5 +120,5 @@
   /* Heat as it is right now, between two catch-ups (recovery for the part of an hour since lastTick). */
   const heatNow = (s, now) => H().recover(s.heat || {}, Math.max(0, now - s.lastTick) / HOUR);
 
-  global.MosjesMarketJobs = { HOUR, blank, trendingAt, factor, price, friends, sample, startTrending, newWeek, catchUp, due, heatNow };
+  global.MosjesMarketJobs = { HOUR, blank, trendingAt, factor, price, friends, sample, startTrending, newWeek, dealIds, catchUp, due, heatNow };
 })(window);

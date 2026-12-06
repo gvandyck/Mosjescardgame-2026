@@ -104,4 +104,22 @@ describe('the market cycle (Gandalf, 6 Dec 2026: daily, faster gameplay)', () =>
       out.deals.forEach((d: any) => { expect(d.ends).toBe(T.nextMonday(WED)); });
     } finally { C.cycle = 'day'; }
   });
+  it('a bought Daily Deal is not replaced (Gandalf, 6 Dec): an old tab rolls other deals, the next catch-up brings the same day\'s back, the sold one still sold', () => {
+    const s = F.blankWorld(WED);
+    J.catchUp(s, WED, { rng: rng(12) });
+    const today = s.deals.map((d: any) => d.id);
+    expect(J.dealIds(WED + 5 * HOUR)).toEqual(today);              // what fire-jobs.js reads first
+    s.deals[0].soldTo = 'coert'; s.deals[0].soldName = 'Coert';
+    // A tab on older code wrote its own key and its own deals (the re-roll ping-pong).
+    s.trendPlan.week = 'old-key'; s.deals = [{ id: 'dOLD1' }, { id: 'dOLD2' }, { id: 'dOLD3' }];
+    s.deals.push(Object.assign({}, { id: today[0], soldTo: 'coert', soldName: 'Coert' }));   // the local world still has the sold one
+    expect(J.due(s, WED + HOUR)).toBe(true);
+    const out = J.catchUp(s, WED + HOUR, { rng: rng(13) });
+    expect(out.deals.map((d: any) => d.id)).toEqual(today);       // same day: the same three deals, whatever the rng
+    expect(out.deals[0].soldTo).toBe('coert');                    // and the sold one stays sold
+    // A brand-new world on the same day makes the very same deals (another friend's catch-up).
+    expect(J.catchUp(F.blankWorld(WED), WED + 3 * HOUR, { rng: rng(14) }).deals.map((d: any) => d.id)).toEqual(today);
+    // The next day: three new ones.
+    expect(J.dealIds(T.nextDay(WED) + HOUR)).not.toEqual(today);
+  });
 });

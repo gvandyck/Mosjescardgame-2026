@@ -55,11 +55,15 @@
       const s = ws.exists() ? Object.assign(F.blankWorld(0), ws.data()) : F.blankWorld(Date.now());
       const now = Date.now() + (s.offset || 0);
       if (ws.exists() && !J().due(s, now)) return false;
+      /* Today's deals are the same on every catch-up (catch-up.js rollDay): read the ones that already exist (all reads come
+         before the writes), so a re-roll never writes over them and a sold deal stays sold (Gandalf, 6 Dec). */
+      const have = {};
+      for (const id of J().dealIds(now)) { if ((await tx.get(F.ref('weeklyDeals/' + id))).exists()) have[id] = true; }
       s.history = F.unpackHistory(hs.exists() && hs.data().history);
       const out = J().catchUp(s, now, { rng: Math.random, bot: s.bots ? bots(tx, cs && cs.exists() ? Object.assign({}, cs.data(), { id: cs.id }) : null) : null });
       if (out.deals) {
         s.dealIds = out.deals.map((d) => d.id);
-        out.deals.forEach((d) => { const x = Object.assign({}, d); delete x.isNew; delete x.id; tx.set(F.ref('weeklyDeals/' + d.id), x); });
+        out.deals.forEach((d) => { if (have[d.id]) return; const x = Object.assign({}, d); delete x.isNew; delete x.id; tx.set(F.ref('weeklyDeals/' + d.id), x); });
       }
       tx.set(F.ref('market/world'), F.worldDoc(s));
       if (out.sampled || !hs.exists()) tx.set(F.ref('market/history'), { history: F.packHistory(s.history) });
