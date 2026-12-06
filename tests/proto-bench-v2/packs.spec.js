@@ -195,7 +195,7 @@ test('Phone: a holo copy glows holo face down, says so when flipped, gets the fo
   await expect(page.locator('#screen .empty-packs')).toContainText('No packs to open');
   await page.locator('#screen .empty-packs [data-do=shop]').click();
   await expect.poll(() => route(page)).toBe('store');
-  await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.packs['obby-crew'] = 1; }));
+  await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.packs['obby-crew'] = 1; p.coins = 5000; }));   // enough to grade any copy (a Holo Rare is 1950)
   await page.evaluate(() => window.Shell.go('packs'));
   await ripButton(page);
   await page.locator('#screen [data-do=all]').click();
