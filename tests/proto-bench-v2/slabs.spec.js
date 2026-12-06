@@ -71,17 +71,12 @@ test.describe('Phone 412', () => {
     await expect(page.locator('#screen [data-pick="' + GANDOE + '"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#screen .seal-panel h2')).toHaveText('Gandoe · The Cloude Wizard');
     await expect(page.locator('#screen [data-do=seal]')).toBeEnabled();
-    // Look before you send: each copy has its own clues and a range that holds the real grade.
+    // Simple since 6 Dec: pick a copy and look at the card. No grade guess, no meters: the grade is a surprise.
     await expect(page.locator('#screen .cond-copies .chip')).toHaveCount(2);
-    await expect(page.locator('#screen .cond-range b')).toHaveText(/^(4–6|5–7)$/); // copy 1 is a 5.5 (half grades, 2 Dec: worst part 5, the other three higher)
-    // No clue texts since 2 Dec: four rough meters only (look at the card). Copy 1's centering (5 flaws) is low.
-    await expect(page.locator('#screen .cond-parts li')).toHaveCount(4);
-    await expect(page.locator('#screen .cond-parts small, #screen .cond-parts .cp-pct')).toHaveCount(0);
-    await expect(page.locator('#screen .cond-parts li').first().locator('.meter')).toHaveClass(/b3/);
+    await expect(page.locator('#screen .cond-look-solo .mc')).toHaveCount(1);
+    await expect(page.locator('#screen .cond-range, #screen .cond-parts, #screen .grade-check')).toHaveCount(0);
     await page.locator('#screen .cond-copies [data-copy="1"]').click();
     await expect(page.locator('#screen .cond-copies [data-copy="1"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#screen .cond-range b')).toHaveText(/^(7–9|8–10)$/); // copy 2 is a 9 (two parts at 9: no half point)
-    await expect(page.locator('#screen .cond-parts li').nth(1).locator('.meter')).toHaveClass(/b[01]/);
     await noSideScroll(page);
     await bigTargets(page);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-pick.png' });
@@ -187,9 +182,9 @@ test.describe('Phone 412', () => {
     });
     await expect(page.locator('#viewer .cond-copies .chip')).toHaveCount(3);
     await page.locator('#viewer [data-copy="1"]').click();
-    await expect(page.locator('#viewer .cond-range b')).toHaveText('8–10');
-    // Copy 2 is a 10 all round: its close-up card carries its condition and shows no flaws (SLABS-UPDATE 30 Nov).
-    expect(await page.locator('#viewer .cond-look .mc.mc-cond').evaluate((e) => ['--cx', '--k0', '--k1', '--fold'].map((k) => getComputedStyle(e).getPropertyValue(k).trim()))).toEqual(['0%', '0em', '0em', '0em']);
+    await expect(page.locator('#viewer [data-copy="1"]')).toHaveAttribute('aria-pressed', 'true');
+    // Simple since 6 Dec: no guess, no meters, no small close-up (the viewer's big card shows the copy).
+    await expect(page.locator('#viewer .cond-range, #viewer .cond-parts, #viewer .cond-look, #viewer .grade-check')).toHaveCount(0);
     if (SHOTS) await page.locator('#viewer').screenshot({ path: SHOTS + '/slabs-condition-box.png' });
     await page.locator('#viewer [data-send]').click();
     await page.evaluate(() => document.getElementById('viewer').remove()); // the test box, not part of the app

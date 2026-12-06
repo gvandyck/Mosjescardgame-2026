@@ -30,13 +30,7 @@ test('the big card follows the copy you pick: condition and finish', async ({ pa
   await page.locator('#screen [data-card="' + ID + '"]').first().click();
   const big = page.locator('#screen .coll-view-card .mc').first();
   const looks = () => big.evaluate((el) => ({ cx: el.style.getPropertyValue('--cx').trim(), cls: el.className, style: el.getAttribute('style') || '' }));
-  const small = () => page.locator('#screen .cond-look .mc').evaluate((el) => ({ cx: el.style.getPropertyValue('--cx').trim(), cls: el.className, style: el.getAttribute('style') || '' }));
-  const same = async () => {
-    const a = await looks(), b = await small();
-    expect(a.cx).toBe(b.cx);
-    b.cls.split(' ').filter((c) => /holo|confetti|cond/.test(c)).forEach((c) => expect(a.cls.split(' ')).toContain(c));
-    return a;
-  };
+  const same = () => looks();   // simple since 6 Dec: no small close-up, the big card is the copy
   await expect(page.locator('#screen .coll-cond .cond')).toBeVisible();
   const c2first = await same();   // the viewer opens on your best copy (Gandalf, 6 Dec): the Holo
   expect(c2first.cls).toMatch(/holo/);
@@ -49,10 +43,7 @@ test('the big card follows the copy you pick: condition and finish', async ({ pa
   expect(new Set([c1.style, c2.style, c3.style]).size).toBe(3);   // three copies, three different-looking big cards
   expect(c2.cls).toMatch(/holo/);
   expect(c1.cls).not.toMatch(/holo/);
-  // Look closer, switch to copy 1 there: the big card behind follows too.
-  await page.locator('#screen .cond-look').click();
-  await page.locator('.cond-zoom [data-zcopy="0"]').click();
-  await page.keyboard.press('Escape');
-  expect((await looks()).style).toBe(c1.style);
+  await expect(page.locator('#screen .coll-cond .cond-look, #screen .coll-cond .cond-range, #screen .coll-cond .cond-parts')).toHaveCount(0);
+  await expect(page.locator('#screen .coll-cond [data-send]')).toBeVisible();
   expect(errors).toEqual([]);
 });

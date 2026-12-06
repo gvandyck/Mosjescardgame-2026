@@ -140,23 +140,19 @@
     if (!Dk().blocked(p, cardId)) btns.unshift('<button class="btn small" data-deck-put="' + esc(c.uid) + '">Add this copy to my deck</button>');
     return '<div class="cond-deck"><p>Not in your deck.</p>' + btns.join('') + '</div>';
   }
-  /* Condition block: copy tabs, a close-up of that copy (shifted picture, scratches; tap it for the big view, js/app/cond-zoom.js), the guessed range,
-     four rough meters (no texts: look at the card). withSend adds "Send this copy to grading" (Collection's card viewer). */
+  /* Copy block (Gandalf, 6 Dec: no grade guess, no meters, no Market price check: just the card, its look, and what you can do).
+     Copy tabs; on the Slab page (no big card there) the picked copy with its finish; the deck note; withSend adds
+     "Send this copy to grading" + "Sell this copy" (Collection's card viewer, whose big card already shows the copy). */
   function condMarkup(p, cardId, copy, withSend) {
     const list = Copies.list(p, cardId);
     if (!list.length) return '';
-    const i = Math.min(copy | 0, list.length - 1), c = condition(list[i].scores), d = card(cardId);
+    const i = Math.min(copy | 0, list.length - 1), d = card(cardId);
     const tabs = list.length > 1 ? '<div class="cond-copies" role="group" aria-label="Your copies">' + list.map((s, n) =>
       '<button class="chip' + (n === i ? ' on' : '') + (inDeck(p, s) ? ' in-deck' : '') + '" data-copy="' + n + '" aria-pressed="' + (n === i) + '">Copy ' + (n + 1) + (FIN_MARK[s.finish] || '') + (inDeck(p, s) ? ' · deck' : '') + '</button>').join('') + '</div>' : '';
-    return '<section class="cond" data-cond="' + esc(cardId) + '"><div class="cond-head"><h3>Condition</h3><small>your own guess, before grading</small></div>' + tabs +
-      '<div class="cond-body"><button class="cond-look" data-zoom="' + i + '" aria-label="Look closer at copy ' + (i + 1) + '">' +
-      R.renderCard(d, { art: global.UI.art(d), width: 'var(--look-w, 104px)', finish: list[i].finish, condition: list[i].scores }) +
-      '<span class="cl-zoom" aria-hidden="true">⤢ Look closer</span></button>' +
-      '<div class="cond-info"><p class="cond-range">Looks like a <b>' + c.lo + '–' + c.hi + '</b></p>' +
-      '<ul class="cond-parts">' + c.parts.map((x) => '<li><span class="cp-name">' + x.name + '</span><span class="meter b' + x.band + '" role="img" aria-label="' + x.name + ': roughly ' + x.fill + ' out of 100"><i style="width:' + x.fill + '%"></i></span></li>').join('') + '</ul></div></div>' +
-      '<p class="cond-note">The real grade is somewhere in that range. You only know it after grading.</p>' +
+    const look = withSend ? '' : '<div class="cond-look cond-look-solo" aria-hidden="true">' +
+      R.renderCard(d, { art: global.UI.art(d), width: 'var(--look-w, 160px)', finish: list[i].finish, anim: list[i].finish !== 'normal', condition: list[i].scores }) + '</div>';
+    return '<section class="cond cond-simple" data-cond="' + esc(cardId) + '">' + tabs + look +
       deckBox(p, cardId, list, i, withSend) +
-      (global.MarketService ? '<p class="grade-check" data-gc="' + esc([cardId, c.lo, c.hi, list[i].finish || 'normal'].join('|')) + '"></p>' : '') +
       (withSend ? '<button class="btn primary big" data-send="' + i + '">Send this copy to grading · ' + fee(cardId, list[i].finish) + ' coins</button>' : '') +
       (withSend && global.MosjesSellRaw ? '<button class="btn big sell-raw" data-sell="' + i + '">Sell this copy · ' + global.MosjesSellRaw.price(cardId, list[i]) + ' coins</button>' +
         (global.MosjesSellRaw.isFresh(list[i]) ? '<p class="slab-hint">New card: it sells for full price ' + global.MosjesSellRaw.fullIn(list[i]) + '.</p>' : '') : '') + '</section>';
@@ -274,7 +270,7 @@
     const sel = flow.pick ? card(flow.pick) : null;
     const why = !flow.pick ? 'Pick a card first.' : p.coins < cost ? 'You need ' + cost + ' coins; you have ' + p.coins + '.' : 'Grades are final. This copy goes into the case.';
     el.innerHTML = '<div class="shell-page slabs-page grade-page">' + bar(p, 'Slab a card', 'vault') +
-      '<p class="slab-intro">Pick a card to send off for grading. Its grade was set the moment it became yours; look at each copy and guess. Grading reveals it, and the grade is final.</p>' +
+      '<p class="slab-intro">Pick a card to send off for grading. Every copy has a secret grade. Seal it to find out. The grade is final.</p>' +
       '<div class="grade-cols"><div class="grade-pick">' + grid + '</div>' +
       '<aside class="glass seal-panel"><p class="eyebrow">Seal &amp; grade</p>' +
       '<h2>' + (sel ? esc(title(sel)) : 'No card picked') + '</h2>' +

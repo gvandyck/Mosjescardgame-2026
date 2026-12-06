@@ -149,10 +149,11 @@ test.describe('desktop 1920x1080', () => {
     expect(errors).toEqual([]);
   });
 
-  test('grade check on the Condition panel; dev panel jumps time and starts Trending; the lobby shows it', async ({ page }) => {
+  test('no grade check on the Slab page (6 Dec); dev panel jumps time and starts Trending; the lobby shows it', async ({ page }) => {
     const errors = await seeded(page);
     await page.evaluate(() => window.MosjesSlabs.gradeCopy('gandoe-destroyer', 0));
-    await expect(page.locator('#screen .grade-check')).toContainText(/sells for about .* Grading costs/);
+    await expect(page.locator('#screen .seal-panel')).toBeVisible();
+    await expect(page.locator('#screen .grade-check')).toHaveCount(0);
     await go(page, 'market');
     await page.locator('#mk-dev [data-dev=open]').click();
     const t0 = await page.evaluate(() => window.MarketService.now());
