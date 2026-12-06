@@ -212,6 +212,11 @@ If your change touches MP gain, MP costs, level thresholds, or Quest completion 
 
 ---
 
+## 🔜 Bench v2: next up (7 Dec 2026): read this first for Bench v2 work
+Finish the card art and build the "New Effects" cards on the live Bench v2 (branch `bench-live`). Start with `docs/proto-bench-v2/TODO-ART-7-dec-2026.md`, then the card spec `docs/proto-bench-v2/NEW-EFFECTS-6-dec-2026.md`. "Phase 1" there = art + the cheap cards (see the to-do). New cards start at #77. Merge `origin/bench-live` before every push (other chats push to it).
+
+---
+
 ## Current project state at a glance
 
 | What | Status (15 Nov 2026) |
