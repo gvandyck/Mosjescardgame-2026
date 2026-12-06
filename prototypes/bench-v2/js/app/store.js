@@ -82,13 +82,18 @@
         if (!rar) rar = Object.keys(slot.odds).pop();
         let pool = DECK.cards.filter((c) => P.rarity[c.id] === rar && !taken[c.id]);
         if (!pool.length) pool = DECK.cards.filter((c) => P.rarity[c.id] === rar);
-        const c = Store.pickWeighted(pool, Store.rng());   // stronger cards come out less often (js/market/card-values.js)
-        taken[c.id] = true;
+        let c = Store.pickWeighted(pool, Store.rng());   // stronger cards come out less often (js/market/card-values.js)
         let finish = 'normal';
         if (slot.holo || slot.confetti) {
           const f = Store.rng() * 100;
           finish = f < (slot.confetti || 0) ? 'confetti' : f < (slot.confetti || 0) + (slot.holo || 0) ? 'holo' : 'normal';
         }
+        // A Confetti can be ANY card of the deck, a Common too (Gandalf, 6 Dec 2026): it re-picks from the whole pool by drop weight.
+        if (finish === 'confetti') {
+          const all = DECK.cards.filter((x) => !taken[x.id]);
+          if (all.length) c = Store.pickWeighted(all, Store.rng());
+        }
+        taken[c.id] = true;
         return { id: c.id, finish };
       });
       // Lowest rarity first; a foil goes after a normal card of the same rarity; a Confetti copy is the best card, always last.
