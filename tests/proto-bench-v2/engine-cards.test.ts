@@ -45,7 +45,7 @@ function withDice(rolls: number[], fn: () => any) {
 describe('The card pool', () => {
   it('has all 46 new cards with a number, and a rarity in packs.json', () => {
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
-    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(50);   // + Keyboard #74, Yoke & Pedals #75 (6 Dec)
+    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(51);   // + Keyboard #74, Yoke & Pedals #75, Malibu Cola #76 (6 Dec)
     deck.cards.forEach((c: any) => expect(packs.rarity[c.id], c.id).toBeTruthy());
     deck.cards.filter((c: any) => c.kind === 'piecie').forEach((c: any) => expect(E.PIECIES[c.id], c.id).toBeTruthy());
   });
@@ -200,6 +200,19 @@ describe('New Piecies', () => {
     const info = E.attackInfo(d, 0)[0].calc;
     expect(info.total).toBe(without + 30);   // a Coert: +30
     expect(info.parts.some((x: any) => x[0] === 'Yoke & Pedals' && x[1] === 30)).toBe(true);
+  });
+  it('Malibu Cola (6 Dec): a tool for any type; +20 only while the Mosje has damage on it', () => {
+    expect(E.def('malibu-cola')).toMatchObject({ kind: 'piecie', cost: 1, number: 76 });
+    let s = board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['malibu-cola'] }, { active: mos('jeffrey-strongman') });
+    const base = E.attackInfo(s, 0)[0].calc.total;
+    s = play(s, 'malibu-cola', { target: s.players[0].active.uid, pay: [s.players[0].active.energy[1].uid] });   // cost 1
+    expect(E.attackInfo(s, 0)[0].calc.total).toBe(base);   // no damage on it: no bonus
+    s.players[0].active.damage = 20;
+    const hurt = E.attackInfo(s, 0)[0].calc;
+    expect(hurt.total).toBe(base + 20);
+    expect(hurt.parts.some((x: any) => x[0] === 'Malibu Cola' && x[1] === 20)).toBe(true);
+    s.players[0].active.damage = 0;   // healed to 0: no bonus again
+    expect(E.attackInfo(s, 0)[0].calc.total).toBe(base);
   });
   it('Keyboard (6 Dec): the same effect as Mouse, under its own name', () => {
     expect(E.def('keyboard')).toMatchObject({ kind: 'piecie', subtype: 'Gear', cost: 0, number: 74, text: E.def('mouse').text });

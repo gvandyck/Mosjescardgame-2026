@@ -28,6 +28,7 @@
   let picking = false;
   const mine = (me) => (me.slabs || []).filter((s) => def(s.cardId));
   const picks = (me) => ((me.slabVault && me.slabVault.profile) || []).filter((id) => mine(me).some((s) => s.id === id)).slice(0, 3);
+  global.MosjesProfile = { chosen: (me) => chosen(me) };
   function chosen(me) {
     const W = global.MosjesWorth, ids = picks(me);
     if (ids.length) return ids.map((id) => { const s = mine(me).find((x) => x.id === id); return { s, v: W.slab(s) }; });
@@ -56,7 +57,7 @@
       S.slab(x.s, { width: 'var(--pf-sw)', holo: true }) + '<span class="pf-slab-worth">' + coin() + num(x.v) + '</span></button>').join('') + '</section>';
   }
 
-  function render(el) {
+  function render(el, fresh) {
     const p = Save.current(), me = Save.me(), w = global.MosjesWorth.of(me);
     const all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [];
     const owned = all.filter((c) => (me.collection[c.id] || 0) > 0).length;
@@ -73,9 +74,13 @@
       stat('coins', 'Coins', w.coins, 'in your wallet') + '</div>' +
       '<section class="glass pf-top"><h3>Most valuable</h3>' +
       (w.top.length ? '<ol>' + w.top.map(topRow).join('') + '</ol>' : '<p class="pf-empty">Nothing yet. Open a pack!</p>') + '</section>' +
+      '<div data-pf-friends></div>' +
       '<p class="pf-note">Loose cards count at what the shop pays for them now. Slabs count at their Market price for their grade and finish, without today’s Heat or Trending.</p>' +
       '</div>';
+    fillFriends(el, fresh === true);
     el.onclick = (ev) => {
+      const fr = ev.target.closest('[data-pf-friend]');
+      if (fr) { openFriend(fr.dataset.pfFriend); return; }
       const b = ev.target.closest('[data-pf-slab]'), act = ev.target.closest('[data-pf]'), pk = ev.target.closest('[data-pf-pick]');
       if (b && global.MosjesSlabs.peek) { global.MosjesSlabs.peek(b.dataset.pfSlab); return; }
       if (act) {
@@ -98,5 +103,57 @@
     };
   }
 
-  Shell.route('profile', { render, needsPlayer: true });
+  /* ---------- Friends' profiles (Gandalf, 6 Dec 2026: "friends can open it"): js/app/profile-share.js ---------- */
+  const SH = () => global.MosjesShare;
+  function friendsBox(list) {
+    if (!list.length) return '<section class="glass pf-friends"><h3>Friends</h3><p class="pf-empty">No friends’ profiles yet. They show up here once they open the game.</p></section>';
+    return '<section class="glass pf-friends"><h3>Friends</h3><ul>' + list.map((f) =>
+      '<li><button class="pf-friend" data-pf-friend="' + esc(f.key) + '"><span class="avatar pf-fav">' + esc(Shell.initials(f.name)) + '</span>' +
+      '<span class="pf-name"><b>' + esc(f.name) + '</b><small>' + plural(f.slabs | 0, 'slab', 'slabs') + ' · ' + (f.owned | 0) + ' / ' + (f.total | 0) + ' cards</small></span>' +
+      '<span class="pf-worth">' + coin() + num(f.worth && f.worth.total) + '</span></button></li>').join('') + '</ul></section>';
+  }
+  let friends = null, friendsOf = null;   // the last list we loaded: picking a showcase slab re-renders the page, which must not fetch it all again
+  function fillFriends(el, again) {
+    const box = el.querySelector('[data-pf-friends]');
+    if (!box || !SH()) return;
+    const who = Save.current() && Save.current().id;
+    if (friendsOf !== who) { friends = null; friendsOf = who; }
+    if (friends) box.innerHTML = friendsBox(friends);
+    if (friends && !again) return;
+    SH().publish().then(() => SH().list()).then((l) => { friends = l; const b = el.querySelector('[data-pf-friends]'); if (b && Shell.current() === 'profile') b.innerHTML = friendsBox(l); });
+  }
+  function friendView(el, f, key) {
+    const S = global.MosjesSlabs;
+    if (!f) { el.innerHTML = '<div class="shell-page profile-page">' + global.MosjesHead.bar({ title: 'Profile', back: 'profile', cls: 'pf-bar' }) + '<section class="glass pf-top"><p class="pf-empty">That profile isn’t available.</p></section></div>'; return; }
+    const record = f.games ? plural(f.wins, 'win', 'wins') + ' · ' + plural(f.losses, 'loss', 'losses') : 'No games played yet';
+    const show = (f.showcase || []).filter((s) => def(s.cardId)).map((s, i) => Object.assign({ id: 'fs' + i }, s));
+    el.innerHTML = '<div class="shell-page profile-page friend">' + global.MosjesHead.bar({ title: f.name, back: 'profile', cls: 'pf-bar' }) +
+      '<section class="glass pf-hero"><span class="avatar pf-avatar">' + esc(Shell.initials(f.name)) + '</span>' +
+      '<div class="pf-who"><h2>' + esc(f.name) + '</h2><p>' + (f.owned | 0) + ' / ' + (f.total | 0) + ' different cards · ' + record + '</p></div>' +
+      '<div class="pf-total"><small>Estimated worth</small><b data-k="total">' + coin() + num(f.worth && f.worth.total) + '</b><span>cards + slabs + coins</span></div></section>' +
+      '<div class="pf-stats">' + stat('cards', 'Cards', f.worth && f.worth.cards, 'loose copies') + stat('slabs', 'Slabs', f.worth && f.worth.slabs, plural(f.slabs | 0, 'slab', 'slabs')) +
+      stat('coins', 'Coins', f.worth && f.worth.coins, 'in their wallet') + '</div>' +
+      (S && show.length ? '<div class="pf-show-hd"><small>Their showcase</small></div><section class="pf-show" aria-label="Their showcase slabs">' + show.map((s, i) =>
+        '<button class="pf-slab' + (i === 0 ? ' first' : '') + '" data-pf-fslab="' + i + '" aria-label="' + esc((def(s.cardId) || {}).name || '') + ', grade ' + esc(s.grade) + '">' +
+        S.slab(s, { width: 'var(--pf-sw)', holo: true }) + '</button>').join('') + '</section>' : '') +
+      '</div>';
+    el.onclick = (ev) => {
+      const b = ev.target.closest('[data-pf-fslab]');
+      if (b && global.MosjesMarketLook) global.MosjesMarketLook.open(show[+b.dataset.pfFslab], { title: f.name + '’s showcase' });
+    };
+  }
+  /* The router has no route parameters: the friend you opened is kept here (and in sessionStorage for a reload). */
+  const KEY = 'mosjes.benchv2.friendProfile';
+  let viewing = null;
+  function openFriend(key) { viewing = key; try { global.sessionStorage.setItem(KEY, key); } catch (e) { /* private mode */ } Shell.go('friend-profile'); }
+  function renderFriend(el) {
+    let arg = viewing; try { arg = arg || global.sessionStorage.getItem(KEY); } catch (e) { /* ignore */ }
+    if (!arg) { Shell.go('profile'); return; }
+    el.innerHTML = '<div class="shell-page profile-page">' + global.MosjesHead.bar({ title: 'Profile', back: 'profile', cls: 'pf-bar' }) + '<section class="glass pf-top"><p class="pf-empty">Loading…</p></section></div>';
+    if (!SH()) return friendView(el, null);
+    SH().get(arg).then((f) => { if (Shell.current() === 'friend-profile') friendView(el, f, arg); });
+  }
+
+  Shell.route('profile', { render: (el) => render(el, true), needsPlayer: true });
+  Shell.route('friend-profile', { render: renderFriend, needsPlayer: true });
 })(window, window.Shell, window.MosjesSave);

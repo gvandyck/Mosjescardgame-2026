@@ -20,7 +20,7 @@
       log(s, f, E.nm(f.card) + (E.isPet(f.card) ? ' moves in with ' : ' goes onto ') + E.nm(t) + '.');
     }
   };
-  ['bowie-stormey', 'koksmes', 'hawaiishirt', 'dumbbells', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'yoke-pedals'].forEach((id) => { P[id] = tool; });
+  ['bowie-stormey', 'koksmes', 'hawaiishirt', 'dumbbells', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'yoke-pedals', 'malibu-cola'].forEach((id) => { P[id] = tool; });
 
   P['bong-hit-demolition'] = {
     check(s, p, res) {

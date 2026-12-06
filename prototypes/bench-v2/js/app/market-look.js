@@ -20,9 +20,11 @@
     if (c.back && c.back.isConnected) c.back.focus({ preventScroll: true });
   }
   function report(s) {
-    const sc = s.scores || { centering: s.grade, corners: s.grade, surface: s.grade, print: s.grade };
-    return PARTS.map(([k, name, what]) => '<div class="part' + (sc[k] < 10 ? ' low' : '') + '"><b>' + sc[k] + '</b><span>' + name + '</span><small>' +
-      (sc[k] < 10 ? global.MosjesCopies.flawWord(10 - sc[k]) + ' · ' : '') + what + '</small></div>').join('');
+    const raw = s.scores || {}, g = Math.min(10, Math.max(0, +s.grade || 0));
+    // a shared slab (a friend's showcase) is data from outside: show only numbers 0..10, never raw text
+    const n = (k) => { const v = +raw[k]; return raw[k] != null && v >= 0 && v <= 10 ? v : g; };
+    return PARTS.map(([k, name, what]) => '<div class="part' + (n(k) < 10 ? ' low' : '') + '"><b>' + n(k) + '</b><span>' + name + '</span><small>' +
+      (n(k) < 10 ? global.MosjesCopies.flawWord(10 - n(k)) + ' · ' : '') + what + '</small></div>').join('');
   }
   function open(slab, o) {
     close();
