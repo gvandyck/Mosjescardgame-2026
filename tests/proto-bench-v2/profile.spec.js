@@ -103,3 +103,60 @@ test('Profile: choose your showcase slabs; your first pick stands in the middle;
   await page.locator('#screen [data-pf=value]').click();
   await expect(page.locator('#screen .pf-slab.first')).toHaveAttribute('data-pf-slab', 'sl2');
 });
+
+// Gandalf, 6 Dec 2026: "do we have a shared profile page?" → "Yes: friends can open it".
+test('Profile: friends are listed; tapping one opens their profile (worth, record, showcase) and Back returns', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const { ids } = await seed(page);
+  // a second player on this device, with a Holo 10 slab, a record and a 3-slab showcase pick
+  await page.evaluate((ids) => {
+    const S = window.MosjesSave;
+    S.create('Sander');
+    S.changeMe((p) => {
+      Object.assign(p, { starterDeck: { id: 'sterke-jongens', name: 'test', at: 0 }, coins: 777, collection: { [ids.rare]: 1 } });
+      p.copies = { [ids.rare]: [{ finish: 'normal', scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 3 } }] };
+      window.MosjesCopies.sync(p);
+      p.slabs.push({ id: 'ss1', cardId: ids.rare, grade: 10, finish: 'holo', at: 1, cert: 5 });
+      p.stats = { games: 4, wins: 3, losses: 1 };
+    });
+    S.use(S.findByName('Gandalf').id);
+  }, ids);
+  await page.goto(URL + '#profile');
+  const friend = page.locator('#screen .pf-friends .pf-friend');
+  await expect(friend).toHaveCount(1);
+  await expect(friend).toContainText('Sander');
+  await friend.click();
+  await expect(page.locator('#screen .profile-page.friend')).toHaveCount(1);
+  await expect(page.locator('#screen .pf-who h2')).toHaveText('Sander');
+  await expect(page.locator('#screen .pf-who p')).toContainText('3 wins · 1 loss');
+  await expect(page.locator('#screen .pf-show .pf-slab')).toHaveCount(1);
+  await page.locator('#screen .pf-slab').click();
+  await expect(page.locator('.mk-look')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await page.locator('#screen .app-back').click();
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('profile');
+});
+
+test('Profile: the public summary has the right shape and no private numbers', async ({ page }) => {
+  const { ids } = await seed(page);
+  const s = await page.evaluate(() => window.MosjesShare.summary(window.MosjesSave.me()));
+  expect(Object.keys(s).sort()).toEqual(['games', 'losses', 'name', 'owned', 'showcase', 'slabs', 'total', 'updatedAt', 'wins', 'worth']);
+  expect(Object.keys(s.worth).sort()).toEqual(['cards', 'coins', 'slabs', 'total']);
+  expect(s.showcase).toHaveLength(1);
+  expect(Object.keys(s.showcase[0]).every((k) => ['cardId', 'grade', 'finish', 'cert', 'scores'].includes(k))).toBe(true);
+  expect(s.showcase[0].cardId).toBe(ids.rare);
+});
+
+// Review of the shared profile (6 Dec 2026): a friend's slab is outside data. Its scores must never reach the page as HTML.
+test('Profile: a friend slab with text for scores shows plain numbers, no injected HTML', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const { ids } = await seed(page);
+  await page.evaluate((ids) => {
+    window.__xss = 0;
+    window.MosjesMarketLook.open({ id: 'x1', cardId: ids.rare, grade: 9, finish: 'normal', cert: 1,
+      scores: { centering: '<img src=x onerror="window.__xss=1">', corners: 9, surface: 'x'.repeat(50), print: 9 } }, { title: 'Test' });
+  }, ids);
+  await expect(page.locator('.mk-look')).toHaveCount(1);
+  expect(await page.locator('.mk-look img[src="x"]').count()).toBe(0);
+  expect(await page.evaluate(() => window.__xss)).toBe(0);
+});
