@@ -47,6 +47,26 @@
       return { ok: true };
     },
 
+    /* A card's drop weight inside its rarity (Gandalf, 6 Dec 2026): js/market/card-values.js, or config.dropWeightOverride.
+       A higher weight is pulled more often; 1 for every card when the values aren't loaded (then all are equal, as before). */
+    weight(id) {
+      const o = global.MosjesMarketConfig && global.MosjesMarketConfig.dropWeightOverride, V = global.MosjesCardValues;
+      return (o && o[id]) || (V && V[id] && V[id].weight) || 1;
+    },
+    /* Pick one card of a pool by weight; r is a roll in [0, 1). */
+    pickWeighted(pool, r) {
+      let x = r * pool.reduce((s, c) => s + Store.weight(c.id), 0);
+      for (const c of pool) { x -= Store.weight(c.id); if (x < 0) return c; }
+      return pool[pool.length - 1];
+    },
+    /* How many copies of a card one pack gives on average (0.02 = about 1 in 50 packs). */
+    chance(packId, id) {
+      const pk = Store.pack(packId), t = P.rarity[id];
+      if (!pk || !t) return 0;
+      const sum = DECK.cards.filter((c) => P.rarity[c.id] === t).reduce((s, c) => s + Store.weight(c.id), 0);
+      return pk.slots.reduce((s, sl) => s + (sl.odds[t] || 0) / 100 * Store.weight(id) / sum, 0);
+    },
+
     /* Roll one pack: one card per slot, lowest rarity first, no card twice in one pack.
        Returns [{ id, finish }]: a slot's "holo" / "confetti" (%) is the chance its card comes out in that finish,
        whatever its rarity (only the last slot has them: BUILD-DECISIONS.md). One roll per slot, Confetti first. */
@@ -58,7 +78,7 @@
         if (!rar) rar = Object.keys(slot.odds).pop();
         let pool = DECK.cards.filter((c) => P.rarity[c.id] === rar && !taken[c.id]);
         if (!pool.length) pool = DECK.cards.filter((c) => P.rarity[c.id] === rar);
-        const c = pool[Math.min(pool.length - 1, Math.floor(Store.rng() * pool.length))];
+        const c = Store.pickWeighted(pool, Store.rng());   // stronger cards come out less often (js/market/card-values.js)
         taken[c.id] = true;
         let finish = 'normal';
         if (slot.holo || slot.confetti) {
@@ -129,11 +149,15 @@
     return rows.join('');
   }
 
+  /* A card's chance per pack: "2.3%" (one decimal under 10%), never "0%". */
+  const chancePct = (p) => { const n = p * 100; return (n >= 10 ? Math.round(n) : Math.max(0.1, Math.round(n * 10) / 10)) + '%'; };
   function inside(pk) {
     const rars = {};
     pk.slots.forEach((s) => Object.keys(s.odds).forEach((k) => { rars[k] = true; }));
     return P.rarities.filter((r) => rars[r.id]).map((r) => {
-      const names = DECK.cards.filter((c) => P.rarity[c.id] === r.id).map((c) => '<span class="chip">' + esc(c.name) + '</span>').join('');
+      // Per card: the chance a pack has it, rarest first (stronger cards are harder to pull).
+      const list = DECK.cards.filter((c) => P.rarity[c.id] === r.id).map((c) => ({ c, p: Store.chance(pk.id, c.id) })).sort((a, b) => a.p - b.p);
+      const names = list.map((x) => '<span class="chip">' + esc(x.c.name) + ' <small>' + chancePct(x.p) + '</small></span>').join('');
       return '<div class="inrow"><span class="rtag r-' + r.id + '">' + r.symbol + ' ' + esc(r.name) + '</span><div class="chips">' + names + '</div></div>';
     }).join('');
   }
