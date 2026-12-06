@@ -49,6 +49,7 @@
     "texas-pizza":             {strength: 31, weight: 67, p6: 100, p10: 1500},
     "mouse":                   {strength: 11, weight: 126, p6: 55, p10: 830},
     "keyboard":                {strength: 11, weight: 126, p6: 55, p10: 830},   // = Mouse (6 Dec)
+    "malibu-cola":             {strength: 16, weight: 98, p6: 100, p10: 1480},   // a conditional +20 tool (6 Dec; placeholder)
     "yoke-pedals":             {strength: 18, weight: 98, p6: 105, p10: 1540},   // = Koksmes, a +damage tool (6 Dec; placeholder)
     "super-saiyan-mos":        {strength: 23, weight: 87, p6: 140, p10: 2090},
     "harde-didde":             {strength: 31, weight: 75, p6: 200, p10: 3030},

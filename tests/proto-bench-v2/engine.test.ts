@@ -38,8 +38,8 @@ function board(p0: any, p1: any, extra: any = {}) {
 }
 
 describe('Bench v2 deck', () => {
-  it('has 75 cards, three 30-card decks, and art that exists in the repo', () => {
-    expect(deck.cards.length).toBe(75);   // + Keyboard #74, Yoke & Pedals #75 (6 Dec)
+  it('has 76 cards, three 30-card decks, and art that exists in the repo', () => {
+    expect(deck.cards.length).toBe(76);   // + Keyboard #74, Yoke & Pedals #75, Malibu Cola #76 (6 Dec)
     expect(deck.decks.map((d: any) => d.id)).toEqual(['obby-crew', 'sterke-jongens', 'gamekamer']);
     deck.decks.forEach((d: any) => expect(Object.values(d.cards).reduce((n: number, x: any) => n + x, 0), d.id).toBe(30));
     deck.cards.filter((c: any) => c.art).forEach((c: any) => {

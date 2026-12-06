@@ -35,6 +35,7 @@
       if (E.PETS[t.id]) out.push(fact('Takes ' + E.petReduction(t.id, m) + ' less damage from attacks', E.nm(t)));
       else if (t.id === 'koksmes') out.push(fact('Attacks do +' + (E.isFriend(m, ['Ronald']) ? 20 : 10), 'Koksmes'));
       else if (t.id === 'yoke-pedals') out.push(fact('Attacks do +' + (E.isFriend(m, ['Coert']) ? 30 : 20), 'Yoke & Pedals'));
+      else if (t.id === 'malibu-cola') out.push(fact(m.damage > 0 ? 'Attacks do +20 (it has damage on it)' : 'Attacks do +20 once it has damage', 'Malibu Cola'));
       else if (t.id === 'hawaiishirt') out.push(fact('Retreat costs ' + E.retreatCost(m), 'Hawaiishirt'));
       else if (t.id === 'dumbbells') out.push(fact('+20 HP (' + E.maxHp(m) + ' HP)', 'Dumbbells'));
       else out.push(fact(E.def(t).text, E.nm(t)));
