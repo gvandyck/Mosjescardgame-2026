@@ -108,13 +108,19 @@
      Corners: n dinged corners (white chip), past 4 a bent corner (.fold). Surface: n creases. Print: paint scraped off, more with n.
      A perfect 10 gets the Gem Mint shine (.gem). Styles: css/condition.css. */
   var DIRS = [[1, -0.2], [-1, 0.25], [-0.25, 1], [0.2, -1]];   // right, left, down, up
-  function flaws(score) { return Math.max(0, Math.min(9, 10 - (score | 0))); }
+  /* 20 steps (6 Dec 2026): a part score can end in ½; that half flaw is a smaller mark (a slight shift, a light corner scuff,
+     a faint crease, a thin scrape). Whole scores (older copies) look exactly as before. */
+  function flaws(score) { return Math.max(0, Math.min(9, 10 - Math.round((+score || 0) * 2) / 2)); }
   function r3(n) { return Math.round(n * 1000) / 1000; }
   var CORNER_ORDER = [0, 2, 1, 3];   // which corner dings first: top-left, bottom-right, top-right, bottom-left
   function conditionVars(sc) {
     var d = DIRS[((sc.centering | 0) * 7 + (sc.corners | 0) * 3 + (sc.surface | 0) * 5 + (sc.print | 0) * 11) % 4];
     var nc = Math.min(6, flaws(sc.centering)), nw = flaws(sc.corners), out = '--cx:' + r3(d[0] * nc * 1.5) + '%;--cy:' + r3(d[1] * nc * 1.2) + '%;';
-    CORNER_ORDER.forEach(function (c, i) { out += '--k' + c + ':' + (nw > i ? (nw > 4 + i ? 0.9 : 0.55) : 0) + 'em;--o' + c + ':' + (nw > i ? 1 : 0) + ';'; });
+    var whole = Math.floor(nw), part = nw - whole;   // part = .5: the next corner only gets a light scuff
+    CORNER_ORDER.forEach(function (c, i) {
+      var k = i < whole ? (nw > 4 + i ? 0.9 : 0.55) : i === whole && part ? 0.3 : 0, o = i < whole ? 1 : i === whole && part ? 0.6 : 0;
+      out += '--k' + c + ':' + k + 'em;--o' + c + ':' + o + ';';
+    });
     return out + '--fold:' + (nw > 4 ? r3((nw - 4) * 0.45) : 0) + 'em;';
   }
   function svgBg(body) {
@@ -140,7 +146,7 @@
   function conditionLayers(sc) {
     var i = function (cls, style) { return '<i class="' + cls + '" aria-hidden="true"' + (style ? ' style="' + style + '"' : '') + '></i>'; };
     var out = i('wear') + i('fold'), ns = flaws(sc.surface), np = flaws(sc.print);
-    if (ns) out += i('crease', svgBg(CREASES.slice(0, ns).map(function (c) { return crease(c[0], c[1], c[2], c[3], 0.6); }).join('')));
+    if (ns) out += i('crease', svgBg(CREASES.slice(0, Math.ceil(ns)).map(function (c, k) { return crease(c[0], c[1], c[2], c[3], k < Math.floor(ns) ? 0.6 : 0.3); }).join('')));   // a half flaw: a faint crease
     if (np) out += i('scrape', svgBg(scrape(7, (np + 1) / 9)));
     if (np >= 6) out += i('scrape mid', svgBg(scrape(19, (np - 6) / 8)));
     if (!flaws(sc.centering) && !flaws(sc.corners) && !ns && !np) out += i('gem');

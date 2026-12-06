@@ -103,7 +103,7 @@ test('Phone: coins, drop rates, Buy 1 and Buy 5 spend coins and add packs; too f
   expect(errors).toEqual([]);
 });
 
-test('Phone: the free pack can be claimed once a week; a new one is ready on Monday', async ({ page }) => {
+test('Phone: the free pack can be claimed once a day; a new one is ready the next day (Gandalf, 6 Dec: daily)', async ({ page }) => {
   const errors = await player(page, 0);
   // Pretend it is Thursday 3 Dec 2026.
   await page.evaluate(() => { window.MosjesStore.now = () => new Date(2026, 11, 3, 20, 0); window.Shell.go('dashboard'); });
@@ -114,16 +114,16 @@ test('Phone: the free pack can be claimed once a week; a new one is ready on Mon
   expect((await me(page)).packs).toEqual({ 'free-weekly': 1 });
   expect((await me(page)).daily.packClaimed).toBe('2026-12-03');
   await page.evaluate(() => window.Shell.go('store'));
-  await expect(page.locator('#screen .freebox')).toContainText('Next free pack: Monday 7 Dec');
+  await expect(page.locator('#screen .freebox')).toContainText('Next free pack: Friday 4 Dec');
   await expect(page.locator('#screen [data-do=claim]')).toHaveCount(0);
-  // Sunday: still claimed. Monday: a new one.
+  // Later that day: still claimed. Just after midnight: a new one.
   const ready = await page.evaluate(() => {
     const St = window.MosjesStore, p = window.MosjesSave.me();
-    St.now = () => new Date(2026, 11, 6, 23, 59); const sun = St.freeReady(p);
-    St.now = () => new Date(2026, 11, 7, 0, 1); const mon = St.freeReady(p);
+    St.now = () => new Date(2026, 11, 3, 23, 59); const sun = St.freeReady(p);
+    St.now = () => new Date(2026, 11, 4, 0, 1); const mon = St.freeReady(p);
     return { sun, mon, again: St.claimFree().ok, twice: St.claimFree().error };
   });
-  expect(ready).toEqual({ sun: false, mon: true, again: true, twice: 'You already have this week’s free pack.' });
+  expect(ready).toEqual({ sun: false, mon: true, again: true, twice: 'You already have today’s free pack.' });
   expect((await me(page)).packs).toEqual({ 'free-weekly': 2 });
   expect(errors).toEqual([]);
 });

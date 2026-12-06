@@ -23,7 +23,7 @@ async function seeded(page) {
   return errors;
 }
 
-test('a Weekly Deal opens big with its grade report; Buy inside goes to the same confirm; Esc closes', async ({ page }) => {
+test('a Daily Deal opens big with its grade report; Buy inside goes to the same confirm; Esc closes', async ({ page }) => {
   const errors = await seeded(page);
   await page.evaluate(() => { location.hash = 'market'; });
   const deal = page.locator('#screen [data-lookdeal]').first();
@@ -31,7 +31,7 @@ test('a Weekly Deal opens big with its grade report; Buy inside goes to the same
   const look = page.locator('.mk-look');
   await expect(look).toBeVisible();
   await expect(look.locator('.report .part')).toHaveCount(4);
-  await expect(look).toContainText('Weekly Deal');
+  await expect(look).toContainText('Daily Deal');
   if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/market-look-1920.png' });
   await page.keyboard.press('Escape');
   await expect(look).toHaveCount(0);

@@ -45,9 +45,9 @@ test('two friends: same board, a live listing, bought in real time, coins and sl
 
   // 1. The same board: both see the same prices and the same three Weekly Deals.
   await anna.goto(URL + '#market');
-  await expect(anna.locator('.mk-deal')).toHaveCount(3);
+  await expect(anna.locator('.mk-deal')).toHaveCount(5);
   await bob.goto(URL + '#market');
-  await expect(bob.locator('.mk-deal')).toHaveCount(3);
+  await expect(bob.locator('.mk-deal')).toHaveCount(5);
   const board = (pg) => pg.evaluate(() => MarketService.getBoard({ grade: 9 }).then((b) => ({ deals: b.deals.map((d) => d.id + d.price), prices: b.cards.map((c) => c.price) })));
   expect(await board(bob)).toEqual(await board(anna));
 

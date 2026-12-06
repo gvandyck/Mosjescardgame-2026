@@ -22,7 +22,7 @@
   function report(s) {
     const sc = s.scores || { centering: s.grade, corners: s.grade, surface: s.grade, print: s.grade };
     return PARTS.map(([k, name, what]) => '<div class="part' + (sc[k] < 10 ? ' low' : '') + '"><b>' + sc[k] + '</b><span>' + name + '</span><small>' +
-      (sc[k] < 10 ? (10 - sc[k]) + ' flaw' + (sc[k] === 9 ? '' : 's') + ' · ' : '') + what + '</small></div>').join('');
+      (sc[k] < 10 ? global.MosjesCopies.flawWord(10 - sc[k]) + ' · ' : '') + what + '</small></div>').join('');
   }
   function open(slab, o) {
     close();

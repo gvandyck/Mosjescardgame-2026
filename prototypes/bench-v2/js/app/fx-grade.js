@@ -14,10 +14,11 @@
 
   function barsHtml(s, opts) {
     const fin = !!(opts && opts.final);
-    const sc = s.scores || {};
+    const sc = s.scores || {}, H = (x) => Math.round((+x || 0) * 2) / 2;   // part scores in steps of ½ (20 steps, 6 Dec)
+    const low = Math.min.apply(null, PARTS.map(([k]) => H(sc[k])));
     return '<ul class="gbars glass' + (fin ? ' final' : '') + '" aria-label="Grade report">' + PARTS.map(([k, name]) => {
-      const v = sc[k] | 0;
-      return '<li class="gbar' + (fin && v === Math.floor(s.grade) ? ' glow-low' : '') + '" data-part="' + k + '">' +
+      const v = H(sc[k]);
+      return '<li class="gbar' + (fin && v === low ? ' glow-low' : '') + '" data-part="' + k + '">' +
         '<span class="gname">' + name + '</span><span class="gtrack"><i class="gfill" style="--v:' + (v / 10) + '"></i></span>' +
         '<b class="gscore">' + v + '</b></li>';
     }).join('') + '</ul>';

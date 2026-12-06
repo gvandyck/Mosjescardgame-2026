@@ -25,20 +25,24 @@
      (a bit off-centre, a dinged corner, a crease, a paint scrape).
      Half grades (Slab Market plan, 2 Dec): grade = the lowest part score, +0.5 if the other three are all higher.
      A 10 needs four 10s; 9·10·10·10 = 9.5; 8·9·9·9 = 8.5; 8·8·9·9 = 8. */
+  /* Condition v3, 20 steps (Gandalf, 6 Dec 2026: "make the damages 20 step instead of 10, more fine detail"):
+     part scores go in steps of ½ (a half flaw is a smaller mark: a slight shift, a light corner scuff, a faint crease or
+     scrape), and the grade is simply the lowest part. Copies from before (v 2, whole scores) keep the rule below. */
+  const half = (x) => Math.max(1, Math.min(10, Math.round((+x || 0) * 2) / 2));
   function gradeOf(s) {
+    if (s && s.v === 3) return Math.min.apply(null, PARTS.map((k) => half(s[k])));
     const v = PARTS.map((k) => Math.max(1, Math.min(10, s[k] | 0))), lo = Math.min.apply(null, v);
     return lo < 10 && v.filter((x) => x === lo).length === 1 ? lo + 0.5 : lo;
   }
-  /* Four part scores that make exactly grade g. The weak part is random; the others lean toward 10 (few marks). */
+  /* Four part scores (v 3, steps of ½) that make exactly grade g. The weak part is random; the others lean toward 10. */
   function scoresFor(g, rng) {
-    const s = { centering: 10, corners: 10, surface: 10, print: 10, v: 2 };
+    const s = { centering: 10, corners: 10, surface: 10, print: 10, v: 3 };
     if (g >= 10) return s;
-    const lo = Math.floor(g), half = g !== lo, order = PARTS.slice();
+    g = half(g);
+    const order = PARTS.slice(), steps = (10 - g) * 2;
     for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-    const high = (min) => Math.min(10, min + Math.floor((1 - rng() * rng()) * (11 - min)));   // min..10, mostly 10
-    s[order[0]] = lo;
-    if (!half) s[order[1]] = lo;
-    order.slice(half ? 1 : 2).forEach((k) => { s[k] = high(half ? lo + 1 : lo); });
+    s[order[0]] = g;
+    order.slice(1).forEach((k) => { s[k] = Math.min(10, g + Math.floor((1 - rng() * rng()) * (steps + 1)) / 2); });   // g..10, mostly 10
     return s;
   }
   /* Before half grades (2 Dec): grade = 10 minus all flaws. Kept for the old-save upgrade below. */
@@ -53,21 +57,26 @@
     }
     return s;
   }
+  /* "½ flaw", "1 flaw", "1½ flaws", "3 flaws". */
+  function flawWord(n) {
+    const w = Math.floor(n), h = n - w >= 0.5 ? '½' : '';
+    return (w || !h ? String(w) : '') + h + ' flaw' + (n > 1 ? 's' : '');
+  }
   function rollScores(rng) { return scoresFor(rollGrade(rng), rng); }
   /* Scores from before condition v2 (grade = the lowest of four) keep their part scores: under the half-grade rule
      the lowest part still sets the grade (sometimes +0.5). Slabs keep the grade printed on them. */
   function upgrade(s) {
-    if (!s || s.v === 2) return s;
+    if (!s || s.v >= 2) return s;
     return Object.assign({}, s, { v: 2 });
   }
   /* In a changeMe: upgrade every copy and slab of an old save. Returns true when something changed. */
   function upgradeAll(p) {
     let n = 0;
-    Object.values(p.copies || {}).forEach((l) => l.forEach((c) => { if (c.scores && c.scores.v !== 2) { c.scores = upgrade(c.scores); n++; } }));
-    (p.slabs || []).forEach((sl) => { if (sl.scores && sl.scores.v !== 2) { sl.scores = upgrade(sl.scores); n++; } });
+    Object.values(p.copies || {}).forEach((l) => l.forEach((c) => { if (c.scores && !(c.scores.v >= 2)) { c.scores = upgrade(c.scores); n++; } }));
+    (p.slabs || []).forEach((sl) => { if (sl.scores && !(sl.scores.v >= 2)) { sl.scores = upgrade(sl.scores); n++; } });
     return n > 0;
   }
-  const needsUpgrade = (p) => Object.values(p.copies || {}).some((l) => l.some((c) => c.scores && c.scores.v !== 2)) || (p.slabs || []).some((sl) => sl.scores && sl.scores.v !== 2);
+  const needsUpgrade = (p) => Object.values(p.copies || {}).some((l) => l.some((c) => c.scores && !(c.scores.v >= 2))) || (p.slabs || []).some((sl) => sl.scores && !(sl.scores.v >= 2));
 
   const newUid = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   /* Give every copy a uid (old saves). In a changeMe. */
@@ -125,5 +134,5 @@
   }
   const bestCopy = (p, id) => list(p, id)[bestIndex(p, id)] || null;
 
-  global.MosjesCopies = { FINISHES, FINISH_RANK, ODDS, PARTS, rollGrade, rollScores, scoresFor, gradeOf, add, take, sync, list, foil, best, bestIndex, bestCopy, gradeOfCopy, ids, spread, upgrade, upgradeAll, needsUpgrade };
+  global.MosjesCopies = { FINISHES, FINISH_RANK, ODDS, PARTS, rollGrade, rollScores, scoresFor, gradeOf, half, flawWord, add, take, sync, list, foil, best, bestIndex, bestCopy, gradeOfCopy, ids, spread, upgrade, upgradeAll, needsUpgrade };
 })(window);

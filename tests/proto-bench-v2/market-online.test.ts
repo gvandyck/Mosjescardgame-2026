@@ -54,7 +54,8 @@ describe('catch-up (the jobs without a server)', () => {
     const out = J.catchUp(s, T.nextDay(WED) + HOUR, { rng: rng(7) });
     expect(out.deals).toHaveLength(5);
     expect(out.deals.map((d: any) => d.id)).not.toEqual(first);
-    expect(s.dealsWeek).toBe(T.dayKey(T.nextDay(WED) + HOUR) + '#' + ctx.MosjesMarketConfig.deals.mix);
+    expect(s.trendPlan.week).toBe(T.dayKey(T.nextDay(WED) + HOUR) + '#' + ctx.MosjesMarketConfig.deals.mix);
+    expect(s.dealsWeek).toBe(T.weekKey(T.nextDay(WED) + HOUR));   // old weekly tabs see their own key: no reroll ping-pong
   });
   it('Heat between two catch-ups = the same recovery the next catch-up will write', () => {
     const s = F.blankWorld(WED);
