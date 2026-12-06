@@ -1,0 +1,126 @@
+/* Bench v2 (Phase 76, plan 76-04): the grade reveal after sealing (js/app/fx-grade.js).
+   D-05 score bars one at a time (in a strip under the slab, D-16) → slot roll on the label's number → hit-stop landing that
+   lights the grade-setting bar(s) → D-06 GEM MINT 10 / MINT 9 slam → D-07 the Obby grail finale for a Confetti 10.
+   Rules: transform/opacity only in keyframes (the reel's deceleration and overshoot come from keyframe percentages plus the
+   easing on the animation property), durations calc(var(--dur-*) * var(--fx-k) * fraction), tokens only, fill-mode both,
+   and an Off + reduced-motion override for every keyframe (D-13). The glass look comes from the shared .glass class. */
+
+/* ---------- the score strip under the slab (D-16) ---------- */
+.gbars {
+  list-style: none; margin: 0; box-sizing: border-box; width: var(--reveal-w, 250px); max-width: 100%;
+  padding: var(--s-2) var(--s-3); border-radius: var(--r-btn); display: flex; flex-direction: column; gap: var(--s-1);
+}
+.gbar { position: relative; display: grid; grid-template-columns: 5.6em 1fr 1.6em; align-items: center; gap: var(--s-2); padding: 2px var(--s-1); border-radius: 8px; }
+.gbar .gname { font: 600 11px/1.2 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ui-muted); }
+.gbar .gtrack { position: relative; height: 6px; border-radius: var(--r-chip); background: var(--ui-panel-strong); overflow: hidden; }
+.gbar .gfill {
+  position: absolute; inset: 0; border-radius: inherit; background: var(--ui-text);
+  transform-origin: left center; transform: scaleX(0);
+}
+.gbar .gscore { font: 800 15px/1 var(--font-head); text-align: right; color: var(--ui-text); opacity: 0; }
+/* The grade-setting bar: a pre-rendered glow whose opacity turns on. */
+.gbar::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 0 1px var(--ui-coin), 0 0 16px color-mix(in srgb, var(--ui-coin) 45%, transparent);
+}
+.gbar.glow-low .gscore { color: var(--ui-coin); }
+.gbar.glow-low .gfill { background: var(--ui-coin); }
+
+/* bar-1..bar-4: each bar fills to its score and its number fades in */
+.gbar.on .gfill { animation: gfill calc(var(--dur-bars) * var(--fx-k) * .25) var(--ease-out) both; }
+.gbar.on .gscore { animation: gfade calc(var(--dur-bars) * var(--fx-k) * .25) var(--ease-out) both; }
+@keyframes gfill {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(var(--v)); }
+}
+@keyframes gfade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+.gbar.glow-low::after { animation: gfade calc(var(--dur-bars) * var(--fx-k) * .3) var(--ease-out) both; }
+
+/* The static report on the result screen: full bars, the grade-setting bar(s) marked, no motion. */
+.gbars.final .gfill { transform: scaleX(var(--v)); animation: none; }
+.gbars.final .gscore { opacity: 1; animation: none; }
+.gbars.final .gbar.glow-low::after { opacity: 1; animation: none; }
+
+/* ---------- the slot roll on the label's own number ---------- */
+.mslab-label .num.groll { display: block; height: 1em; overflow: hidden; }
+.mslab-label .num .greel { display: block; transform: translateY(var(--reel-end)); }
+.mslab-label .num .greel > span { display: block; height: 1em; line-height: 1; }
+.mslab-label .num.groll .greel { animation: greel calc(var(--dur-roll) * var(--fx-k)) var(--ease-out) both; }
+.mslab-label .num .gplain { display: none; }
+@keyframes greel {
+  0% { transform: translateY(0); }
+  85% { transform: translateY(calc(var(--reel-end) - var(--reel-over))); }
+  100% { transform: translateY(var(--reel-end)); }
+}
+
+/* ---------- land (hit-stop) ---------- */
+.mslab.landed .mslab-label .num { animation: gland calc(var(--dur-slam) * var(--fx-k) * .3) var(--ease-land) both; }
+.mslab-label .sl-grade small.gsmall { animation: gfade calc(var(--dur-slam) * var(--fx-k) * .3) var(--ease-out) both; }
+@keyframes gland {
+  0% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- slams (reuse .mfx-slam from css/fx-moment.css) ---------- */
+.mfx-slam.gem {
+  text-shadow: -2px -2px 0 var(--ui-coin), 2px -2px 0 var(--tease-holo), 2px 2px 0 var(--t-creative), -2px 2px 0 var(--t-snelle),
+    0 6px 0 var(--ui-bg-base), 0 0 40px var(--ui-bg-base);
+  animation-name: gslam-gem;
+}
+@keyframes gslam-gem {
+  0% { transform: scale(4) rotate(-14deg); opacity: 0; }
+  28% { transform: scale(.9) rotate(-10deg); opacity: 1; }
+  48% { transform: scale(1.06) rotate(-10deg); opacity: 1; }
+  85% { transform: scale(1) rotate(-10deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-10deg); opacity: 0; }
+}
+.mfx-slam.mint { --slam-f: .6; font-size: calc(clamp(30px, 11vw, 140px) * .7); }
+
+/* The Obby grail: OBBY GRAIL on an Obby-red fill (red as a fill, never small red text; outside battle, D-07). */
+.mfx-slam.grail {
+  font-size: clamp(28px, 9.5vw, 120px); text-shadow: none;
+  animation: gslam-grail calc(var(--dur-grail) * var(--fx-k)) var(--ease-land) both;
+}
+.mfx-slam.grail > span {
+  display: inline-block; padding: .08em .35em; border-radius: .18em;
+  background: var(--brand-red); color: var(--brand-red-text); box-shadow: 0 8px 0 var(--ui-bg-base);
+}
+@keyframes gslam-grail {
+  0% { transform: scale(3) rotate(6deg); opacity: 0; }
+  25% { transform: scale(.94) rotate(-4deg); opacity: 1; }
+  45% { transform: scale(1.04) rotate(-4deg); opacity: 1; }
+  88% { transform: scale(1) rotate(-4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-4deg); opacity: 0; }
+}
+.mslab .mslab-label.gswap { animation: gswap calc(var(--dur-grail) * var(--fx-k) * .3) var(--ease-land) both; }
+.mslab .sl-mark.gstamp { animation: gstamp calc(var(--dur-grail) * var(--fx-k) * .35) var(--ease-land) both; }
+@keyframes gswap {
+  0% { transform: scale(.92); opacity: .4; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes gstamp {
+  0% { transform: scale(2.4); opacity: 0; }
+  60% { transform: scale(.9); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* ---------- Animations Off / reduced motion (D-13): the end state at once ---------- */
+html[data-anim=off] .gbar .gfill, html[data-anim=off] .gbar .gscore, html[data-anim=off] .gbar::after,
+html[data-anim=off] .mslab-label .num .greel, html[data-anim=off] .mslab.landed .mslab-label .num, html[data-anim=off] .mslab-label .sl-grade small.gsmall,
+html[data-anim=off] .mfx-slam.gem, html[data-anim=off] .mfx-slam.grail, html[data-anim=off] .mslab .mslab-label.gswap,
+html[data-anim=off] .mslab .sl-mark.gstamp { animation-name: none !important; }
+html[data-anim=off] .gbar .gfill { transform: scaleX(var(--v)); }
+html[data-anim=off] .gbar .gscore, html[data-anim=off] .gbar.glow-low::after { opacity: 1; }
+html[data-anim=off] .mslab-label .num .greel { display: none; }
+html[data-anim=off] .mslab-label .num.groll .gplain { display: inline; }
+@media (prefers-reduced-motion: reduce) {
+  .gbar .gfill, .gbar .gscore, .gbar::after, .mslab-label .num .greel, .mslab.landed .mslab-label .num, .mslab-label .sl-grade small.gsmall,
+  .mfx-slam.gem, .mfx-slam.grail, .mslab .mslab-label.gswap, .mslab .sl-mark.gstamp { animation-name: none !important; }
+  .gbar .gfill { transform: scaleX(var(--v)); }
+  .gbar .gscore, .gbar.glow-low::after { opacity: 1; }
+  .mslab-label .num .greel { display: none; }
+  .mslab-label .num.groll .gplain { display: inline; }
+}

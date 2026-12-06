@@ -11,7 +11,8 @@
   let wanted = null, ctl = null;
 
   /* The pack to show first next time #packs opens (Store calls this before going there). tearRng: tests may fix the tear. */
-  global.MosjesPacks = { want: (id) => { wanted = id; }, state: () => st, rip: () => ctl, tearRng: null };
+  // dropIn (Phase 76, D-12): set by js/app/fx-travel.js while the buy moment shows #packs; the pack drops in once.
+  global.MosjesPacks = { want: (id) => { wanted = id; }, state: () => st, rip: () => ctl, tearRng: null, dropIn: false };
 
   function owned(me) { return Store.data.packs.filter((p) => me.packs[p.id] > 0); }
   function pickPack(me) {
@@ -130,12 +131,15 @@
     if (!n) { st.step = 'summary'; refresh(el); }
   }
 
+  const teasing = () => !!global.MomentFx && global.MomentFx.kind === 'tease';
   const dropOld = () => document.querySelectorAll('body > .rip-pack').forEach((w) => w.remove());
   function draw(el) {
     dropOld();
     el.dataset.step = st.step;
     el.firstElementChild.innerHTML = sealed(Save.me());
     const stage = el.querySelector('.rip-stage');
+    const area = global.MosjesPacks.dropIn && el.querySelector('.rip-area');
+    if (area) { area.classList.add('tfx-drop'); global.MosjesPacks.dropIn = false; }
     ctl = stage ? Rip.start(stage, hooksFor(el)) : null;
   }
 
@@ -148,7 +152,13 @@
       const pick = ev.target.closest('[data-pick]');
       if (pick) { if (st.step === 'sealed') { wanted = pick.dataset.pick; draw(el); wanted = null; } return; }
       const f = ev.target.closest('[data-flip]');
-      if (f) { if (Reveal.flip(el, +f.dataset.flip)) flipped(el, +f.dataset.flip); return; }
+      if (f) {
+        if (global.MomentFx && MomentFx.busy()) return;
+        const i = +f.dataset.flip;
+        // Phase 76 (D-01..D-03): a big card builds up first; the flip itself is unchanged.
+        global.MosjesPackFx.tease(el, i, st.res.cards[i], () => { if (Reveal.flip(el, i)) flipped(el, i); });
+        return;
+      }
       const b = ev.target.closest('[data-do]');
       if (!b || b.disabled) return;
       const act = b.dataset.do;
@@ -157,10 +167,13 @@
       if (act === 'collection') return Shell.go('collection');
       if (act === 'slabs') return slabThis(b);
       if (act === 'rip') { if (ctl) ctl.auto(); return; }
-      if (act === 'all') { Reveal.all(el, (i) => flipped(el, i)); return; }
-      if (act === 'again') { st = { step: 'sealed', packId: st.res.packId, res: null, flipped: {} }; draw(el); }
+      if (act === 'all') { if (teasing()) MomentFx.skip(); Reveal.all(el, (i) => flipped(el, i)); return; }
+      if (act === 'again') { if (teasing()) MomentFx.cancel(); st = { step: 'sealed', packId: st.res.packId, res: null, flipped: {} }; draw(el); }
     };
   }
 
-  Shell.route('packs', { render, needsPlayer: true, leave: dropOld });
+  /* Leaving #packs ends a running build-up (never inside dropOld: draw() calls it on every redraw). */
+  function leave() { if (teasing()) MomentFx.cancel(); dropOld(); }
+
+  Shell.route('packs', { render, needsPlayer: true, leave });
 })(window, window.Shell, window.MosjesSave, window.MosjesStore, window.MosjesCards, window.MosjesRip, window.MosjesReveal);

@@ -1,0 +1,74 @@
+/* Bench v2 (Phase 76, plan 76-03): the sealing moment after "Seal & grade" (js/app/fx-seal.js).
+   D-09 / D-10: slide into the open case (small bounce) → the lid snaps shut with a scale pop → the label drops in with a wobble
+   → one diagonal shine across the plastic.
+   Rules: transform/opacity only in keyframes (easing on the animation property), durations calc(var(--dur-seal) * var(--fx-k) * fraction),
+   tokens only, fill-mode both so each end state holds, and an Off + reduced-motion override (D-13). */
+
+/* Start state while sealing: the case is open, the card waits above it, the label is not on yet. */
+.mslab.sfx-open .mslab-well { transform: translateY(-70%); }
+.mslab.sfx-open .mslab-label { opacity: 0; }
+/* 76-06 page check: the waiting card must not cover the top bar title; while sealing, the stage clips it just under the bar,
+   so the card comes out from under the bar into the case. */
+.slabs-page .reveal-stage:has(.mslab.sfx-open) { overflow: clip; overflow-clip-margin: 20px; }
+.mslab.sfx-open.rolling .num { animation-name: none; }
+.mslab .sfx-lid {
+  position: absolute; left: 6%; right: 6%; top: 0; height: calc(var(--slab-pad) * 1.2);
+  border-radius: 0 0 calc(var(--slab-pad) * .8) calc(var(--slab-pad) * .8);
+  background: var(--slab-case); border-bottom: 1px solid var(--ui-line);
+  opacity: 0; transform: translateY(-120%); pointer-events: none;
+}
+.mslab .sfx-shine-clip { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.mslab .sfx-shine {
+  position: absolute; top: -10%; bottom: -10%; left: 0; width: 34%;
+  background: linear-gradient(105deg, transparent, color-mix(in srgb, var(--ui-text) 28%, transparent), transparent);
+  transform: translateX(-160%) skewX(-18deg); opacity: 0;
+}
+
+/* 1 · slide (0.45) */
+.mslab.sfx-slide .mslab-well { animation: sfx-slide calc(var(--dur-seal) * var(--fx-k) * .45) var(--ease-land) both; }
+@keyframes sfx-slide {
+  0% { transform: translateY(-70%); }
+  100% { transform: translateY(0); }
+}
+
+/* 2 · snap (0.15): the lid lands, the whole case pops */
+.mslab.sfx-snap { animation: sfx-snap calc(var(--dur-seal) * var(--fx-k) * .15) var(--ease-out) both; }
+.mslab.sfx-snap .sfx-lid { animation: sfx-lid calc(var(--dur-seal) * var(--fx-k) * .1) var(--ease-out) both; }
+@keyframes sfx-snap {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+  100% { transform: scale(1); }
+}
+@keyframes sfx-lid {
+  0% { transform: translateY(-120%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+/* 3 · label (0.2): drops into its slot with a wobble */
+.mslab.sfx-label .mslab-label { animation: sfx-label calc(var(--dur-seal) * var(--fx-k) * .2) var(--ease-out) both; }
+@keyframes sfx-label {
+  0% { transform: translateY(-28px) rotate(-3deg); opacity: 0; }
+  55% { transform: translateY(0) rotate(2deg); opacity: 1; }
+  80% { transform: translateY(0) rotate(-1deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* 4 · shine (0.2): one pass across the plastic */
+.mslab.sfx-shine .sfx-shine { animation: sfx-shine calc(var(--dur-seal) * var(--fx-k) * .2) var(--ease-out) both; }
+@keyframes sfx-shine {
+  0% { transform: translateX(-160%) skewX(-18deg); opacity: 1; }
+  100% { transform: translateX(400%) skewX(-18deg); opacity: 1; }
+}
+
+html[data-anim=off] .mslab.sfx-slide .mslab-well, html[data-anim=off] .mslab.sfx-snap, html[data-anim=off] .mslab.sfx-snap .sfx-lid,
+html[data-anim=off] .mslab.sfx-label .mslab-label, html[data-anim=off] .mslab.sfx-shine .sfx-shine { animation-name: none !important; }
+html[data-anim=off] .mslab.sfx-open .mslab-well { transform: none; }
+html[data-anim=off] .mslab.sfx-open .mslab-label { opacity: 1; }
+html[data-anim=off] .mslab .sfx-lid, html[data-anim=off] .mslab .sfx-shine-clip { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mslab.sfx-slide .mslab-well, .mslab.sfx-snap, .mslab.sfx-snap .sfx-lid,
+  .mslab.sfx-label .mslab-label, .mslab.sfx-shine .sfx-shine { animation-name: none !important; }
+  .mslab.sfx-open .mslab-well { transform: none; }
+  .mslab.sfx-open .mslab-label { opacity: 1; }
+  .mslab .sfx-lid, .mslab .sfx-shine-clip { display: none; }
+}

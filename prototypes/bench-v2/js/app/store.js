@@ -187,7 +187,8 @@
         const r = Store.buy(pk.id, act === 'buy1' ? 1 : b.count);
         if (r.error) { err.textContent = r.error; err.hidden = false; return; }
         global.MosjesPacks.want(pk.id);
-        Shell.go('packs');
+        // Phase 76 (D-12): coins fly off the counter, then the pack drops in on Packs (js/app/fx-travel.js). Off: plain Shell.go.
+        global.MosjesTravelFx.buy(el, () => { history.pushState(null, '', '#packs'); Shell.showNow('packs'); }, () => Shell.go('packs'));
       }
     };
   }

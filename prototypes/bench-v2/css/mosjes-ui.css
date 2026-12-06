@@ -82,6 +82,20 @@
   --dur-screen: 500ms;
   --dur-wipe: 600ms;
   --dur-step: 650ms;
+  /* Phase 76 moments outside battle (76-CONTEXT D-01..D-12). A 10 is about 4.2 s (seal + bars + roll + hit-stop + slam). */
+  --dur-tease: 900ms;        /* Rare / Holo build-up (D-02) */
+  --dur-tease-top: 1500ms;   /* Confetti build-up (D-01) */
+  --dur-flash: 250ms;
+  --dur-seal: 1000ms;        /* slide + snap + label + shine (D-10) */
+  --dur-bars: 900ms;         /* four score bars (D-05) */
+  --dur-roll: 1200ms;        /* slot roll (D-05) */
+  --dur-hitstop: 80ms;
+  --dur-slam: 1000ms;        /* GEM MINT slam; the 9 uses 0.6 of it (D-06) */
+  --dur-grail: 1300ms;       /* Obby grail finale (D-07) */
+  --dur-vault: 700ms;        /* fly to the Slab Vault (D-11) */
+  --dur-buy: 800ms;          /* buying a pack (D-12) */
+  --tease-gold: #f5b301;     /* = the gl-gold middle stop in screens/packs.css */
+  --tease-holo: #d6ecff;     /* = a gl-holo stop in screens/packs.css */
   --fx-k: 1;
   --fx-shake: 10px;
   --fx-shake-big: 18px;

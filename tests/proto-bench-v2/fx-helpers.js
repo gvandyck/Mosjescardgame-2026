@@ -28,6 +28,13 @@ export async function openBattle(page, { seed, mode = 'bot', anim = 'normal', ho
 }
 
 /* The kind of the moment playing now, or null. */
+/* Big slam words (KNOCK OUT, VICTORY, DEFEAT) must fit on the screen. scrollWidth ignores the running
+   transform, so this measures the text's own layout width against the viewport. */
+export const textFits = (page, sel) => page.evaluate((s) => {
+  const e = document.querySelector(s);
+  return !!e && e.scrollWidth <= window.innerWidth;
+}, sel);
+
 export const fxNow = (page) => page.evaluate(() => (window.UI.fxNow ? window.UI.fxNow.kind : null));
 
 /* End the moment playing now (the next one starts). */
@@ -84,3 +91,52 @@ export function findSeeds(page) {
     return out;
   });
 }
+
+/* ---- Phase 76 (plan 76-01): shell moments (MomentFx) ---- */
+
+/* A fresh save with one player, coins and loose cards (copy of slabs.spec.js seeded()). seed.copies is
+   { cardId: [{ finish, scores }] }; seed.hidden is { cardId: [scores] } (Normal copies). MosjesCopies.sync trims copies to
+   p.collection[id], so every seeded card gets a collection count of at least its list length. Returns the page-error list. */
+export async function seededShell(page, seed = {}) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(URL);
+  await page.evaluate((seed) => {
+    const S = window.MosjesSave;
+    S.reset(); S.create('Gandalf');
+    const hidden = seed.hidden || {}, copies = seed.copies || {}, rest = Object.assign({}, seed);
+    delete rest.hidden; delete rest.copies;
+    S.changeMe((p) => {
+      Object.assign(p, { starterDeck: { name: 'test', at: 0 } }, rest); // exact cards: no starter deck on top
+      p.collection = Object.assign({}, p.collection || {});
+      p.copies = {};
+      Object.keys(hidden).forEach((id) => { p.copies[id] = hidden[id].map((scores) => ({ finish: 'normal', scores })); });
+      Object.keys(copies).forEach((id) => { p.copies[id] = copies[id].map((c) => ({ finish: c.finish || 'normal', scores: c.scores })); });
+      Object.keys(p.copies).forEach((id) => { p.collection[id] = Math.max(p.collection[id] | 0, p.copies[id].length); });
+      window.MosjesCopies.sync(p);
+    });
+  }, seed);
+  return errors;
+}
+
+/* The running shell moment: { kind, stage, busy }. */
+export const moment = (page) => page.evaluate(() => ({ kind: window.MomentFx.kind, stage: window.MomentFx.stage, busy: window.MomentFx.busy() }));
+
+/* Advance the held moment by one stage. */
+export const stepMoment = (page) => page.evaluate(() => window.MomentFx.step());
+
+/* Step the held moment until it reaches this stage or ends; returns the stage reached. */
+export const stepUntil = (page, stage, max = 20) => page.evaluate(({ stage, max }) => {
+  const M = window.MomentFx;
+  for (let i = 0; i < max && M.busy() && M.stage !== stage; i++) M.step();
+  return M.stage;
+}, { stage, max });
+
+/* Record navigator.vibrate patterns into window.__buzz (call before page.goto). */
+export const buzzLog = (page) => page.addInitScript(() => {
+  window.__buzz = [];
+  try {
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (p) => { window.__buzz.push(p); return true; } });
+  } catch (e) { /* read-only navigator */ }
+});

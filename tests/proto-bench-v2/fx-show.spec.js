@@ -3,7 +3,7 @@
 // Moments are frozen with fxHold and ended with fxSkip / a tap (fx-helpers.js): no timing waits.
 // Run: npx playwright test -c tests/proto-bench-v2/playwright.config.cjs fx-show.spec.js
 import { test, expect } from '@playwright/test';
-import { login, openBattle, driveUntilFx, findSeeds } from './fx-helpers.js';
+import { login, openBattle, driveUntilFx, findSeeds, textFits } from './fx-helpers.js';
 
 /* Log in first (the game route needs a player, or #app stays hidden and every tile measures 0 x 0), open the
    battle, and wait for the board to be shown. Returns the live page-error list. */
@@ -76,6 +76,7 @@ test.describe('Phone 390x844', () => {
     await expect(page.locator('#app')).toBeVisible();
     expect(await driveUntilFx(page, 'win')).toBe(true);
     await expect(page.locator('#fx .fx-victory .fx-word')).toHaveText('VICTORY');
+    expect(await textFits(page, '#fx .fx-victory .fx-word')).toBe(true);
     await expect(page.locator('#fx .fx-confetto')).toHaveCount(24);
     await expect(page.locator('#fx .fx-coins')).toHaveText('+50 coins');
     await expect(page.locator('#fx')).toHaveClass(/\bblock\b/);
@@ -98,6 +99,7 @@ test.describe('Phone 390x844', () => {
     await expect(page.locator('#app')).toBeVisible();
     expect(await driveUntilFx(page, 'lose')).toBe(true);
     await expect(page.locator('#fx .fx-defeat .fx-word')).toHaveText('DEFEAT');
+    expect(await textFits(page, '#fx .fx-defeat .fx-word')).toBe(true);
     await expect(page.locator('#fx .fx-defeat .fx-dim')).toHaveCount(1);
     await expect(page.locator('#fx .fx-victory')).toHaveCount(0);
 

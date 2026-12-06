@@ -1,0 +1,58 @@
+/* Bench v2 (Phase 76, D-11 / D-12 / D-13): the travel moments, driven by js/app/fx-travel.js on MomentFx.
+   Buy: coins fly off the shop's counter, the pack drops onto the Packs screen with a squash. Put in vault: a copy of the
+   slab flies to its tile and the tile pops in. Transform/opacity only, easing on the animation property, durations from
+   --dur-buy / --dur-vault, tokens only, nothing blurred. Off and reduced motion: no moment runs (MomentFx.on() is false);
+   the overrides below only make sure nothing is left hidden or moving if the setting changes mid-moment. */
+
+/* Coins (in the #mfx layer): centred on the counter with margins, the keyframe moves them by --tx / --ty. */
+.tfx-coin {
+  position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
+  background: var(--ui-coin); opacity: 0; pointer-events: none;
+  animation: tfx-coin calc(var(--dur-buy) * var(--fx-k) * .45) var(--ease-out) both;
+}
+.tfx-coin:nth-child(2n) { animation-delay: calc(var(--dur-buy) * var(--fx-k) * .03); }
+@keyframes tfx-coin {
+  0% { transform: translate(0, 0) scale(.6); opacity: 0; }
+  20% { transform: translate(calc(var(--tx) * .3), calc(var(--ty) * .3)) scale(1.1); opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(.7); opacity: 0; }
+}
+
+/* The pack drops from above onto its spot, squashes and settles. Only the .rip-area wrapper moves:
+   rip.js owns the inline styles of .rip-pack. */
+.rip-area.tfx-drop { animation: tfx-drop calc(var(--dur-buy) * var(--fx-k) * .55) var(--ease-land) both; transform-origin: 50% 100%; }
+@keyframes tfx-drop {
+  0% { transform: translateY(-60vh); opacity: 0; }
+  15% { opacity: 1; }
+  55% { transform: translateY(0) scale(1.08, .86); }
+  78% { transform: translateY(0) scale(.97, 1.04); }
+  100% { transform: none; opacity: 1; }
+}
+
+/* The flying copy of the slab (in the #mfx layer), placed over the result slab; --fx / --fy / --fs aim it at the tile. */
+.tfx-ghost { position: fixed; margin: 0; pointer-events: none; transform-origin: 50% 50%; }
+.tfx-ghost > * { margin: 0; }
+.tfx-ghost.fly { animation: tfx-fly calc(var(--dur-vault) * var(--fx-k) * .8) var(--ease-out) both; }
+@keyframes tfx-fly {
+  0% { transform: translate(0, 0) scale(1); }
+  20% { transform: translate(0, -16px) scale(.9); }
+  100% { transform: translate(var(--fx), var(--fy)) scale(var(--fs)); }
+}
+
+/* The tile waits hidden under the flying copy, then pops in. */
+.slab-tile.tfx-await { visibility: hidden; }
+.slab-tile.tfx-pop { animation: tfx-pop calc(var(--dur-vault) * var(--fx-k) * .2) var(--ease-land) both; }
+@keyframes tfx-pop {
+  0% { transform: scale(.8); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+html[data-anim=off] .tfx-coin, html[data-anim=off] .rip-area.tfx-drop, html[data-anim=off] .tfx-ghost.fly,
+html[data-anim=off] .slab-tile.tfx-pop { animation-name: none !important; }
+html[data-anim=off] .slab-tile.tfx-await { visibility: visible; }
+html[data-anim=off] .tfx-ghost, html[data-anim=off] .tfx-coin { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .tfx-coin, .rip-area.tfx-drop, .tfx-ghost.fly, .slab-tile.tfx-pop { animation-name: none !important; }
+  .slab-tile.tfx-await { visibility: visible; }
+  .tfx-ghost, .tfx-coin { display: none; }
+}

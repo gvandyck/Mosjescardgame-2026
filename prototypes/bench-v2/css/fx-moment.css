@@ -1,0 +1,101 @@
+/* Bench v2 (Phase 76): shared pieces for the moments outside battle, driven by js/app/moments.js (MomentFx).
+   Rules: transform/opacity only in keyframes (easing on the animation property), durations calc(var(--dur-x) * var(--fx-k)),
+   tokens only (no hex), no blur, filters or blend modes, and an Off + reduced-motion override for every keyframe.
+   #mfx is the fixed layer for flashes, slams and rings. The light rays sit inside a positioned parent (the card's slot). */
+
+/* Above #screen, the bottom nav, #fx (48) and the collection view (50); below the battle wipe (70). */
+.mfx-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+
+/* White flash: opacity 0 → .9 → 0. */
+.mfx-flash {
+  position: absolute; inset: 0; background: var(--ui-text); opacity: 0; pointer-events: none;
+  animation: mfx-flash calc(var(--dur-flash) * var(--fx-k)) var(--ease-out) both;
+}
+@keyframes mfx-flash {
+  0% { opacity: 0; }
+  30% { opacity: .9; }
+  100% { opacity: 0; }
+}
+
+/* Light rays: a pre-built stripe layer that only rotates, scales and fades. Centred with the separate translate property,
+   because the keyframe animates transform. Callers set --ray (colour), --ray-size and may set --ray-dur. */
+.mfx-rays {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: var(--ray-size, 300%); aspect-ratio: 1; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: repeating-conic-gradient(var(--ray) 0deg 9deg, transparent 9deg 24deg);
+  -webkit-mask: radial-gradient(closest-side, black 20%, transparent 100%);
+  mask: radial-gradient(closest-side, black 20%, transparent 100%);
+  animation: mfx-rays var(--ray-dur, calc(var(--dur-tease) * var(--fx-k))) var(--ease-out) both;
+}
+.mfx-rays.rainbow {
+  background: conic-gradient(var(--foil-rainbow));
+  -webkit-mask: repeating-conic-gradient(black 0deg 9deg, transparent 9deg 24deg);
+  mask: repeating-conic-gradient(black 0deg 9deg, transparent 9deg 24deg);
+}
+@keyframes mfx-rays {
+  0% { transform: rotate(0deg) scale(.4); opacity: 0; }
+  35% { opacity: .85; }
+  100% { transform: rotate(140deg) scale(1); opacity: 1; }
+}
+
+/* Slam word (GEM MINT 10, OBBY GRAIL), modelled on the KNOCK OUT slam. clamp(30px, 11vw, 140px) keeps an
+   11-character word inside a 395 px screen. --slam-f shortens it (the 9 uses .6). */
+.mfx-slam {
+  position: absolute; left: 0; right: 0; top: 50%; margin-top: -.55em; text-align: center; white-space: nowrap;
+  font: 800 clamp(30px, 11vw, 140px)/1.1 var(--font-head); letter-spacing: .04em; color: var(--ui-text);
+  text-shadow: 0 4px 0 var(--ui-bg-base), 0 0 40px var(--ui-bg-base);
+  opacity: 0; will-change: transform, opacity;
+  animation: mfx-slam calc(var(--dur-slam) * var(--fx-k) * var(--slam-f, 1)) var(--ease-land) both;
+}
+@keyframes mfx-slam {
+  0% { transform: scale(3) rotate(-8deg); opacity: 0; }
+  30% { transform: scale(.92) rotate(-6deg); opacity: 1; }
+  50% { transform: scale(1.04) rotate(-6deg); opacity: 1; }
+  85% { transform: scale(1) rotate(-6deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-6deg); opacity: 0; }
+}
+
+/* Bold burst ring (like #fx .fx-ring) in --ring, or the foil rainbow cut to a ring by a static mask. */
+.mfx-ring {
+  position: absolute; left: 50%; top: 50%; width: 220px; height: 220px; margin: -110px 0 0 -110px;
+  box-sizing: border-box; border-radius: 50%; border: 12px solid var(--ring, var(--ui-text)); opacity: 0;
+  box-shadow: 0 0 28px 6px var(--ring, var(--ui-text)), inset 0 0 22px 4px var(--ring, var(--ui-text));
+  animation: mfx-ring calc(var(--dur-slam) * var(--fx-k) * .5) var(--ease-out) both;
+}
+.mfx-ring.rainbow {
+  border: 0; box-shadow: none; background: conic-gradient(var(--foil-rainbow));
+  -webkit-mask: radial-gradient(closest-side, transparent 78%, black 80%, black 98%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 78%, black 80%, black 98%, transparent 100%);
+}
+@keyframes mfx-ring {
+  0% { transform: scale(.3); opacity: 1; }
+  40% { opacity: 1; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+/* Shakes for any element: translate + rotate only. */
+.mfx-shake { animation: mfx-shake calc(var(--dur-shake) * var(--fx-k)) var(--ease-out) both; }
+.mfx-shake-big { animation: mfx-shake-big calc(var(--dur-shake) * var(--fx-k) * 1.5) var(--ease-out) both; }
+@keyframes mfx-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translate(-4px, 1px) rotate(-1deg); }
+  40% { transform: translate(4px, -1px) rotate(1deg); }
+  60% { transform: translate(-3px, 0) rotate(-.6deg); }
+  80% { transform: translate(2px, 1px) rotate(.4deg); }
+}
+@keyframes mfx-shake-big {
+  0%, 100% { transform: none; }
+  15% { transform: translate(-10px, 3px) rotate(-2.5deg); }
+  30% { transform: translate(10px, -3px) rotate(2.5deg); }
+  45% { transform: translate(-8px, 2px) rotate(-1.5deg); }
+  60% { transform: translate(7px, -2px) rotate(1.2deg); }
+  80% { transform: translate(-3px, 1px) rotate(-.5deg); }
+}
+
+html[data-anim=off] .mfx-flash, html[data-anim=off] .mfx-rays, html[data-anim=off] .mfx-slam,
+html[data-anim=off] .mfx-ring, html[data-anim=off] .mfx-shake, html[data-anim=off] .mfx-shake-big { animation-name: none !important; }
+html[data-anim=off] .mfx-layer { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .mfx-flash, .mfx-rays, .mfx-slam, .mfx-ring, .mfx-shake, .mfx-shake-big { animation-name: none !important; }
+  .mfx-layer { display: none !important; }
+}
