@@ -60,3 +60,28 @@ test('Pack reveal: every pulled card shows its own condition', async ({ page }) 
   await expect.poll(() => page.locator('#screen').getAttribute('data-step')).toBe('reveal');
   await expect(page.locator('#screen .rcard .mc.mc-cond')).toHaveCount(5);
 });
+
+// Gandalf, 6 Dec 2026: "clicking on the slab should open it as popup so you can return to looking at collection" and
+// "i also wanna zoom into this card, its the slab!!"
+test('Collection: a slab opens as a pop-up (you stay in the Collection), Zoom shows the whole slab, Esc closes one layer at a time; the Vault page has Zoom too', async ({ page }) => {
+  const errors = await seeded(page, { collection: { [ID]: 1 }, slabs: [{ id: 'sl1', cardId: ID, grade: 9.5, finish: 'holo', cert: 1, at: 0,
+    scores: { centering: 9.5, corners: 10, surface: 10, print: 10, v: 3 } }] });
+  await page.goto(URL + '#collection');
+  await page.locator('#screen [data-slab=sl1]').click();
+  await expect(page.locator('.mk-look')).toHaveCount(1);
+  expect(await page.evaluate(() => location.hash)).toBe('#collection');
+  await expect(page.locator('.mk-look')).toContainText('½ flaw');
+  await page.locator('.mk-look [data-look=zoom]').click();
+  await expect(page.locator('.czoom .mslab, .czoom .slab-case, .czoom [class*="slab"]').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.czoom')).toHaveCount(0);
+  await expect(page.locator('.mk-look')).toHaveCount(1);   // Esc closed the zoom, not the pop-up
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.mk-look')).toHaveCount(0);
+  await page.locator('#screen [data-slab=sl1]').click();
+  await page.locator('.mk-look [data-look=go]').click();   // Open in Slab Vault
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe('#slab');
+  await page.locator('#screen [data-do=zoom]').click();
+  await expect(page.locator('.czoom')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});

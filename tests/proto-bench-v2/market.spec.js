@@ -115,12 +115,12 @@ test.describe('desktop 1920x1080', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Weekly Deals: 3 with a dashed "new" outline, the live price next to it; buying one puts it in the vault', async ({ page }) => {
+  test('Daily Deals: 5 with a dashed "new" outline, the live price next to it; buying one puts it in the vault', async ({ page }) => {
     const errors = await seeded(page);
     await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.coins = 99999; }));
     await go(page, 'market');
-    await expect(page.locator('#screen .mk-deal')).toHaveCount(3);
-    await expect(page.locator('#screen .mk-deal.is-new')).toHaveCount(3);
+    await expect(page.locator('#screen .mk-deal')).toHaveCount(5);
+    await expect(page.locator('#screen .mk-deal.is-new')).toHaveCount(5);
     await expect(page.locator('#screen .mk-deal').first()).toContainText('the live price');
     if (SHOTS) await page.screenshot({ path: SHOTS + '/market-board-1920.png' });
     await page.locator('#screen [data-deal]').first().click();
@@ -168,11 +168,11 @@ test.describe('desktop 1920x1080', () => {
     await go(page, 'dashboard');
     await expect(page.locator('#screen .mk-banner.trend')).toContainText('Gandoe is trending');   // the lobby banner
     await go(page, 'market');
-    await page.locator('#mk-dev [data-dev=mon]').click();   // the panel stays open across screens
-    expect(await page.evaluate(() => window.MosjesMarketTime.parts(window.MarketService.now()).wd)).toBe(0);
+    await page.locator('#mk-dev [data-dev=mon]').click();   // 'Next deals': the next cycle start (a day; the panel stays open across screens)
+    expect(await page.evaluate(() => { const T = window.MosjesMarketTime, n = window.MarketService.now(); return n - T.dayStart(n); })).toBeLessThan(5 * 60e3);
     await go(page, 'dashboard');
     await expect(page.locator('#screen .dnav a[href="#market"]')).toHaveCount(1);
-    await expect(page.locator('#screen .dmarket')).toContainText(/new Trade offer/);   // Monday: fresh offers (the board redrew, so the new deals count as seen)
+    await expect(page.locator('#screen .dmarket')).toContainText(/new Trade offer/);   // A new day: fresh offers (the board redrew, so the new deals count as seen)
     expect(errors).toEqual([]);
   });
 });

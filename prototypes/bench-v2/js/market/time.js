@@ -28,6 +28,13 @@
   }
   const nextMonday = (ms, tz) => weekStart(weekStart(ms, tz) + 8 * DAY, tz);
   const weekKey = (ms, tz) => dayKey(weekStart(ms, tz), tz);
+  /* 00:00 (Amsterdam) of the day after the one that holds ms. */
+  const nextDay = (ms, tz) => dayStart(dayStart(ms, tz) + DAY + 12 * HOUR, tz);
+  /* The market's cycle (config.cycle, Gandalf 6 Dec 2026: "daily, faster gameplay"): 'day' or 'week'.
+     Deals, Trade offers, the Trending plan and the free pack all turn over once per cycle. */
+  const cycleStart = (ms, c, tz) => (c === 'week' ? weekStart(ms, tz) : dayStart(ms, tz));
+  const cycleKey = (ms, c, tz) => dayKey(cycleStart(ms, c, tz), tz);
+  const nextCycle = (ms, c, tz) => (c === 'week' ? nextMonday(ms, tz) : nextDay(ms, tz));
 
-  global.MosjesMarketTime = { HOUR, DAY, parts, dayKey, dayStart, weekStart, nextMonday, weekKey };
+  global.MosjesMarketTime = { HOUR, DAY, parts, dayKey, dayStart, weekStart, nextMonday, weekKey, nextDay, cycleStart, cycleKey, nextCycle };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -126,7 +126,7 @@ test('Phone: a new player picks a starter deck first, gets its 30 cards once; co
   expect(errors).toEqual([]);
 });
 
-test('Phone: Slab Vault shows the showcase slab big, the rest in a row (best first); tapping goes to the slab screen', async ({ page }) => {
+test('Phone: Slab Vault shows the showcase slab big, the rest in a row (best first); tapping opens it as a pop-up, with a way to the slab screen', async ({ page }) => {
   const errors = await withStarter(page);
   await page.evaluate((slabs) => window.MosjesSave.changeMe((m) => { m.slabs = slabs; }), SLABS);
   await page.goto(URL + '#collection');
@@ -146,7 +146,10 @@ test('Phone: Slab Vault shows the showcase slab big, the rest in a row (best fir
   if (SHOTS) await page.screenshot({ path: SHOTS + '/collection-phone.png' });
   if (SHOTS) await page.screenshot({ path: SHOTS + '/collection-phone-full.png', fullPage: true });
   await page.locator('.slab-row .slab').first().click();
-  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('slab'); // that slab's own page (Slabs screen, merged)
+  await expect(page.locator('.mk-look')).toHaveCount(1);   // a pop-up over the Collection (Gandalf, 6 Dec 2026)
+  expect(await page.evaluate(() => window.Shell.current())).toBe('collection');
+  await page.locator('.mk-look [data-look=go]').click();   // Open in Slab Vault: that slab's own page
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('slab');
   await page.goto(URL + '#collection');
   await page.locator('#app-nav a[href="#store"]').click();   // the phone has the main menu for the Shop
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('store');

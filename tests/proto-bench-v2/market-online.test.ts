@@ -20,10 +20,10 @@ function rng(seed = 1) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x
 const WED = Date.UTC(2026, 11, 2, 11, 0, 0);   // Wed 2 Dec 2026, 12:00 in Amsterdam
 
 describe('catch-up (the jobs without a server)', () => {
-  it('a brand-new world: this week\'s 3 Weekly Deals (with their week), a price point, the day open', () => {
+  it('a brand-new world: this week\'s 5 Daily Deals (with their day), a price point, the day open', () => {
     const s = F.blankWorld(WED), out = J.catchUp(s, WED, { rng: rng(1) });
-    expect(out.deals).toHaveLength(3);
-    out.deals.forEach((d: any) => { expect(d.week).toBe(T.weekKey(WED)); expect(d.ends).toBe(T.nextMonday(WED)); });
+    expect(out.deals).toHaveLength(5);
+    out.deals.forEach((d: any) => { expect(d.week).toBe(T.dayKey(WED) + '#' + ctx.MosjesMarketConfig.deals.mix); expect(d.ends).toBe(T.nextDay(WED)); });
     expect(out.sampled).toBe(true);
     expect(s.dayKey).toBe('2026-12-02');
     expect(Object.keys(s.dayOpen)).toHaveLength(P.cards().length);
@@ -47,14 +47,15 @@ describe('catch-up (the jobs without a server)', () => {
     expect(JSON.stringify(s)).toBe(before);
     expect(out.deals).toBeNull();
   });
-  it('a new week: new deals and a Trending plan; the next Monday makes 3 new ones', () => {
+  it('a new day: new deals and a Trending plan; the next day makes 5 new ones', () => {
     const s = F.blankWorld(WED);
     J.catchUp(s, WED, { rng: rng(6) });
     const first = s.deals.map((d: any) => d.id);
-    const out = J.catchUp(s, T.nextMonday(WED) + HOUR, { rng: rng(7) });
-    expect(out.deals).toHaveLength(3);
+    const out = J.catchUp(s, T.nextDay(WED) + HOUR, { rng: rng(7) });
+    expect(out.deals).toHaveLength(5);
     expect(out.deals.map((d: any) => d.id)).not.toEqual(first);
-    expect(s.dealsWeek).toBe(T.weekKey(T.nextMonday(WED) + HOUR));
+    expect(s.trendPlan.week).toBe(T.dayKey(T.nextDay(WED) + HOUR) + '#' + ctx.MosjesMarketConfig.deals.mix);
+    expect(s.dealsWeek).toBe(T.weekKey(T.nextDay(WED) + HOUR));   // old weekly tabs see their own key: no reroll ping-pong
   });
   it('Heat between two catch-ups = the same recovery the next catch-up will write', () => {
     const s = F.blankWorld(WED);
@@ -80,5 +81,27 @@ describe('what the online world stores', () => {
     expect(packed).toEqual({ a: [1, 1.02, 2, 0.98], b: [] });
     expect(F.unpackHistory(packed)).toEqual(h);
     expect(F.unpackHistory(null)).toEqual({});
+  });
+});
+
+describe('the market cycle (Gandalf, 6 Dec 2026: daily, faster gameplay)', () => {
+  it("cycle 'day': new deals at the next midnight; a new deal mix rerolls the current day once; cycle 'week' still works", () => {
+    const C = ctx.MosjesMarketConfig, s = F.blankWorld(WED);
+    J.catchUp(s, WED, { rng: rng(8) });
+    const first = s.deals.map((d: any) => d.id);
+    expect(J.catchUp(s, WED + 2 * HOUR, { rng: rng(9) }).deals).toBeNull();              // same day: same deals
+    C.deals.mix += 1;
+    try {
+      expect(J.due(s, WED + 2 * HOUR + 1000)).toBe(true);
+      const out = J.catchUp(s, WED + 2 * HOUR + 1000, { rng: rng(10) });                   // new mix: rerolled now
+      expect(out.deals.map((d: any) => d.id)).not.toEqual(first);
+      expect(out.deals.filter((d: any) => d.finish === 'confetti')).toHaveLength(1);
+      s.trendPlan.times.forEach((t: number) => { expect(t).toBeLessThan(T.nextDay(WED)); });
+    } finally { C.deals.mix -= 1; }
+    C.cycle = 'week';
+    try {
+      const w = F.blankWorld(WED), out = J.catchUp(w, WED, { rng: rng(11) });
+      out.deals.forEach((d: any) => { expect(d.ends).toBe(T.nextMonday(WED)); });
+    } finally { C.cycle = 'day'; }
   });
 });

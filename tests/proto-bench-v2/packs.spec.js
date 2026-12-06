@@ -160,19 +160,19 @@ test('Phone: a Confetti copy (design 30 Nov) glows rainbow face down, comes last
   expect(errors).toEqual([]);
 });
 
-test('Phone: a holo copy glows holo face down, says so when flipped, gets the foil and Slab it; no packs shows the way to the shop; two kinds of pack', async ({ page }) => {
+test('Phone: a holo copy has no holo glow face down (only its Rare gold), says so when flipped, gets the foil and Slab it; no packs shows the way to the shop; two kinds of pack', async ({ page }) => {
   const errors = await player(page, { 'obby-crew': 1, 'free-weekly': 1 });
   await expect(page.locator('#screen .pick .chip')).toHaveCount(2);
   await page.locator('#screen .pick [data-pick=free-weekly]').click();
-  await expect(page.locator('#screen .open-hd h1')).toHaveText('Free Weekly Pack');
+  await expect(page.locator('#screen .open-hd h1')).toHaveText('Free Daily Pack');
   await expect(page.locator('#screen .rip-body .ep-pill')).toHaveText('3 CARDS · FREE');
   await page.locator('#screen .pick [data-pick=obby-crew]').click();
   // Last card: Rare, and always holo for this test (any card can come out holo; normally 1 in 5 boosters).
   await page.evaluate(() => { window.MosjesStore.rng = () => 0.99; window.MosjesStore.pack('obby-crew').slots[4].holo = 100; });
   await ripButton(page);
   const last = page.locator('#screen .rcard').last();
-  await expect(last).toHaveClass(/gl-holo/);
-  expect(await last.locator('.rglow').evaluate((e) => getComputedStyle(e).animationName)).toContain('glowhue');
+  await expect(last).not.toHaveClass(/gl-holo/);   // Gandalf, 6 Dec 2026: no holo glow, it ruins the surprise
+  await expect(last).toHaveClass(/gl-gold/);
   if (SHOTS) { await page.waitForTimeout(700); await page.screenshot({ path: SHOTS + '/packs-phone-holo-hint.png' }); }
   await last.click();
   await expect(status(page)).toHaveText(/^✦ Holo .+! Worth slabbing\.$/);
@@ -185,7 +185,7 @@ test('Phone: a holo copy glows holo face down, says so when flipped, gets the fo
   await expect(page.locator('#screen .slabcta')).toContainText('Holo');
   await expect(page.locator('#screen .haul-act [data-do=again]')).toContainText('Open your next pack');
   await page.locator('#screen [data-do=again]').click();
-  await expect(page.locator('#screen .open-hd h1')).toHaveText('Free Weekly Pack');
+  await expect(page.locator('#screen .open-hd h1')).toHaveText('Free Daily Pack');
   await ripButton(page);
   await expect(page.locator('#screen .rcard')).toHaveCount(3);
   for (let i = 0; i < 3; i++) await page.locator('#screen .rcard').nth(i).click();

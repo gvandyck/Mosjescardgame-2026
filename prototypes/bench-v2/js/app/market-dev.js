@@ -30,7 +30,7 @@
     el.innerHTML = '<div class="mk-dev-hd"><b>Market dev' + (online() ? ' · shared' : '') + '</b><button class="btn ghost small" data-dev="close" aria-label="Close the dev panel">×</button></div>' +
       '<p class="mk-sub" data-dev-clock>' + new Date(now).toLocaleString('en-GB', { timeZone: 'Europe/Amsterdam', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' (Amsterdam)' +
       (st.offset ? ' · +' + Math.round(st.offset / HOUR) + ' h' : '') + '</p>' +
-      '<div class="row"><button class="btn small" data-dev="h6">+6 h</button><button class="btn small" data-dev="d1">+1 day</button><button class="btn small" data-dev="mon">Next Monday</button></div>' +
+      '<div class="row"><button class="btn small" data-dev="h6">+6 h</button><button class="btn small" data-dev="d1">+1 day</button><button class="btn small" data-dev="mon">Next deals</button></div>' +
       '<div class="row"><select data-dev-friend aria-label="Friend to trend"><option value="">Random friend</option>' + friends.map((f) => '<option>' + Shell.esc(f) + '</option>').join('') + '</select>' +
       '<button class="btn small primary" data-dev="trend">Start Trending</button></div>' +
       (t && now < t.ends ? '<p class="mk-sub">Trending: ' + Shell.esc(t.friend) + '</p>' : '') +
@@ -49,7 +49,7 @@
     if (k === 'trend') await M().startTrending(document.querySelector('[data-dev-friend]').value || null);
     if (k === 'bots') await D.bots(!D.state().bots);
     if (k === 'reset') {
-      const html = online() ? '<p>Prices, Heat, the clock and this week’s deals start over for EVERY friend. Coins, slabs and listings stay.</p>'
+      const html = online() ? '<p>Prices, Heat, the clock and today’s deals start over for EVERY friend. Coins, slabs and listings stay.</p>'
         : '<p>Prices, deals, offers, listings and sales on this device start over. Your coins and slabs stay.</p>';
       if (!(await global.MosjesConfirm.open({ title: 'Reset the market?', html, ok: 'Reset' }))) return;
       await D.reset();
