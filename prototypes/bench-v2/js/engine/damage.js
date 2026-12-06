@@ -48,6 +48,7 @@
     if (atk.name === 'Zwoele Ming Power' && pl && pl.placed) add('Place played', 20);
     (att.boosts || []).forEach(([label, n]) => add(label, n));
     att.tools.forEach((t) => { if (t.id === 'koksmes') add('Koksmes', E.isFriend(att, ['Ronald']) ? 20 : 10); });
+    att.tools.forEach((t) => { if (t.id === 'yoke-pedals') add('Yoke & Pedals', E.isFriend(att, ['Coert']) ? 30 : 20); });   // 6 Dec 2026
     if (s.place && TYPE_PLACE[s.place.id] === ad.type) add(E.nm(s.place), 10);
     if (E.beats(ad.type, dd.type)) add('weak', 20);
     if (dd.id === 'michelle-iron-tuk') sub('Iron Tuk', 10);
