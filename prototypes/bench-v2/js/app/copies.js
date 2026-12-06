@@ -124,5 +124,5 @@
   }
   const bestCopy = (p, id) => list(p, id)[bestIndex(p, id)] || null;
 
-  global.MosjesCopies = { FINISHES, FINISH_RANK, ODDS, PARTS, rollGrade, rollScores, scoresFor, gradeOf, add, take, sync, list, foil, best, bestIndex, bestCopy, ids, spread, upgrade, upgradeAll, needsUpgrade };
+  global.MosjesCopies = { FINISHES, FINISH_RANK, ODDS, PARTS, rollGrade, rollScores, scoresFor, gradeOf, add, take, sync, list, foil, best, bestIndex, bestCopy, gradeOfCopy, ids, spread, upgrade, upgradeAll, needsUpgrade };
 })(window);

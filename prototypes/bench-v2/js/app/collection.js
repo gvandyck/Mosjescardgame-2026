@@ -22,6 +22,7 @@
   const wide = () => !!(global.matchMedia && global.matchMedia('(min-width: 1100px)').matches);   // desktop: the deck is a column, always open
   let openDeckNext = false;
   let deckDirty = false;
+  const sellUI = () => (!deckMode && global.MosjesSellPickUI) || null;   // "Sell cards" pick mode (js/app/sell-pick-ui.js, 6 Dec)
   let newIds = {};   // the cards that were new when this visit started (they keep their outline until you leave)
 
   const art = (c) => (global.UI && UI.art ? UI.art(c) : (c.art ? '../../' + c.art : null));
@@ -104,8 +105,10 @@
   }
 
   function chips() {
-    return '<div class="coll-chips" role="group" aria-label="Show">' + FILTERS.map(([k, label]) =>
-      '<button class="chip' + (k === filter ? ' on' : '') + '" data-filter="' + k + '" aria-pressed="' + (k === filter) + '">' + label + '</button>').join('') + '</div>';
+    const S = sellUI();
+    return '<div class="coll-tools"><div class="coll-chips" role="group" aria-label="Show">' + FILTERS.map(([k, label]) =>
+      '<button class="chip' + (k === filter ? ' on' : '') + '" data-filter="' + k + '" aria-pressed="' + (k === filter) + '">' + label + '</button>').join('') + '</div>' +
+      (S && !S.isOn() ? S.toggle() : '') + '</div>' + (S ? S.doneLine() + S.hint() : '');
   }
 
   function grid(p) {
@@ -119,9 +122,10 @@
       if (!n) {
         return '<div class="cell missing" aria-label="Missing card #' + no(c) + '"><span class="miss"><b>?</b><small>#' + no(c) + '</small></span></div>';
       }
-      return '<div class="cell' + (newIds[c.id] ? ' new' : '') + '"><button class="cell-btn" data-card="' + esc(c.id) + '"' + (Holo ? ' data-holo="1"' : '') + ' aria-label="' +
+      const S = sellUI() && sellUI().isOn() ? sellUI() : null;
+      return '<div class="cell' + (newIds[c.id] ? ' new' : '') + (S ? S.cellCls(p, c.id) : '') + '"><button class="cell-btn" data-card="' + esc(c.id) + '"' + (Holo ? ' data-holo="1"' : '') + ' aria-label="' +
         esc(cardLabel(c)) + ', ' + n + ' cop' + (n === 1 ? 'y' : 'ies') + (newIds[c.id] ? ', new' : '') + '">' +
-        gridCard(c, Copies.bestCopy(p, c.id)) + '</button>' + finTag(Copies.bestCopy(p, c.id)) + (deckMode ? global.MosjesDeckUI.cellCtl(p, c) : '<span class="count-badge">×' + n + (Copies.foil(p, c.id) ? ' · ✦' + Copies.foil(p, c.id) : '') + '</span>') + '</div>';
+        gridCard(c, Copies.bestCopy(p, c.id)) + '</button>' + finTag(Copies.bestCopy(p, c.id)) + (deckMode ? global.MosjesDeckUI.cellCtl(p, c) : S ? S.slot(p, c.id) : '<span class="count-badge">×' + n + (Copies.foil(p, c.id) ? ' · ✦' + Copies.foil(p, c.id) : '') + '</span>') + '</div>';
     }).join('') + '</div>';
   }
 
@@ -162,13 +166,14 @@
     const p = Save.me(), slabs = slabList(p), dm = deckMode && global.MosjesDeckUI;
     const keep = el.querySelector('.deck-list'), top = keep ? keep.scrollTop : 0;
     const kp = el.querySelector('.deck-panel'), ptop = kp ? kp.scrollTop : 0;   // phone: the open drawer scrolls itself
-    el.innerHTML = '<div class="shell-page coll' + (dm ? ' deck-mode' : '') + '">' +
+    const sell = sellUI() && sellUI().isOn();
+    el.innerHTML = '<div class="shell-page coll' + (dm ? ' deck-mode' : '') + (sell ? ' sell-mode' : '') + '">' +
       global.MosjesHead.bar({ title: dm ? 'Edit deck' : 'Collection', cls: 'coll-top', coins: p.coins,
         wide: (global.MosjesDeckUI && !dm ? '<button class="btn" data-do="deck" aria-pressed="false">Edit deck</button>' : '') + '<button class="btn" data-do="store">Shop</button>' }) +
       (dm ? '<div class="head-act"><button class="btn primary" data-do="done">Done</button></div>' : '') +
       '<div class="coll-side">' + (dm ? global.MosjesDeckUI.panel(p, drawerOpen || wide()) : counts(p, slabs) + vault(slabs)) + '</div>' +
       '<section class="coll-main">' + chips() + grid(p) +
-      (dm ? '' : '<p class="coll-note">Dashed outline = new since you last looked. Tap a card to see it big.</p>') + '</section></div>';
+      (dm || sell ? '' : '<p class="coll-note">Dashed outline = new since you last looked. Tap a card to see it big.</p>') + (sell ? sellUI().bar(p) : '') + '</section></div>';
     const list = el.querySelector('.deck-list');
     if (list && top) list.scrollTop = top;
     const det = el.querySelector('.deck-panel');
@@ -181,6 +186,7 @@
     newIds = {};
     deckMode = openDeckNext; openDeckNext = false;   // the dashboard's deck tile opens straight in Edit deck
     drawerOpen = false;   // phone: the deck drawer starts folded on every visit
+    if (global.MosjesSellPickUI) global.MosjesSellPickUI.off();   // every visit starts out of "Sell cards"
     if (global.MosjesDeck) global.MosjesDeck.sync();
     CARDS.forEach((c) => { if (p.collection[c.id] > 0 && !p.seen[c.id]) newIds[c.id] = true; });
     // Looking counts as seeing: next visit they're no longer new.
@@ -195,13 +201,15 @@
       if (deckMode && global.MosjesDeckUI && global.MosjesDeckUI.handle(t)) { draw(el); return; }
       const f = t.closest('[data-filter]');
       if (f) { filter = f.dataset.filter; draw(el); return; }
+      const S = sellUI();
+      if (S && S.handle(el, t, () => draw(el))) return;
       const c = t.closest('[data-card]');
       if (c) { openViewer(el, c.dataset.card, c); return; }
       const sl = t.closest('[data-slab]');
       if (sl) { if (global.MosjesSlabs && global.MosjesSlabs.open) global.MosjesSlabs.open(sl.dataset.slab); else Shell.go('slabs'); return; }
       if (t.closest('[data-do=slabs]')) { Shell.go(global.MosjesSlabs ? 'slabs-grade' : 'slabs'); return; }
       const d = t.closest('[data-do]');
-      if (d && d.dataset.do === 'deck') { deckMode = !deckMode; if (global.MosjesDeckUI) global.MosjesDeckUI.clearMsg(); draw(el); return; }
+      if (d && d.dataset.do === 'deck') { if (global.MosjesSellPickUI) global.MosjesSellPickUI.off(); deckMode = !deckMode; if (global.MosjesDeckUI) global.MosjesDeckUI.clearMsg(); draw(el); return; }
       /* Done: back where you were. In the desktop Collection that is the Collection; #deck (Decks, the Lobby) goes to Play. */
       if (d && d.dataset.do === 'done') { if (global.MosjesDeckUI) global.MosjesDeckUI.clearMsg(); if (Shell.current() === 'deck') { Shell.go('dashboard'); return; } deckMode = false; draw(el); return; }
       if (d && d.dataset.do === 'home') Shell.go('dashboard');
