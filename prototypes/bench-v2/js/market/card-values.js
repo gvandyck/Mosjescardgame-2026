@@ -48,6 +48,7 @@
     "protein-shake":           {strength: 26, weight: 73, p6: 85, p10: 1250},
     "texas-pizza":             {strength: 31, weight: 67, p6: 100, p10: 1500},
     "mouse":                   {strength: 11, weight: 126, p6: 55, p10: 830},
+    "keyboard":                {strength: 11, weight: 126, p6: 55, p10: 830},   // = Mouse (6 Dec)
     "super-saiyan-mos":        {strength: 23, weight: 87, p6: 140, p10: 2090},
     "harde-didde":             {strength: 31, weight: 75, p6: 200, p10: 3030},
     "laat-me-chillen":         {strength: 21, weight: 81, p6: 65, p10: 960},
