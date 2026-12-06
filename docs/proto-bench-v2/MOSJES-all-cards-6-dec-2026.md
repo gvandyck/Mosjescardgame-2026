@@ -201,21 +201,19 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 
 ### Aad, The Master Key
 
-*#72 · Rare · in starter: — · DRAFT*
+*#72 · Rare · in starter: —*
 
 - **Creative** · 120 HP · weak to Digital (+20) · retreat 2
 - **Sleuteltje Bijmaken** [C]. Search your deck for a tool and attach it to one of your Mosjes. Shuffle your deck.
 - **Op Slot** [C ★ ★]: 50+. Your opponent can't play Snelle until the end of your next turn. If you have a Gandoe in play: +20.
-- *Draft card (5 Dec 2026): numbers are placeholders for playtesting.*
 
 ### Chris, Widestance
 
-*#73 · Rare · in starter: — · DRAFT*
+*#73 · Rare · in starter: —*
 
 - **Physical** · 90 HP · weak to Creative (+20) · retreat 1
 - **Stepchart** [P]. Look at the top 3 cards of your deck. Put them back in any order.
 - **Full Combo** [P ★]: 20×. Roll 1 die until you roll 3 or lower. 20 damage for each 4+ before that.
-- *Draft card (5 Dec 2026): numbers are placeholders for playtesting.*
 
 ## Energy
 
