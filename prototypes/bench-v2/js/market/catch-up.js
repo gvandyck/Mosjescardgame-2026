@@ -37,12 +37,15 @@
     s.trending = { friend: friend && list.includes(friend) ? friend : list[Math.floor(rng() * list.length)], starts: t, ends: t + C().trending.hours * HOUR };
     return s.trending;
   }
+  const stale = (s) => (s.dealsMix || 0) !== (C().deals.mix || 0);   // the deal mix changed: reroll this week's deals
   function newWeek(s, t, rng) {
     const T0 = T().weekStart(t), ends = T().nextMonday(t);
     s.dealsWeek = T().weekKey(t);
+    s.dealsMix = C().deals.mix || 0;
     s.deals = [];
     for (let i = 0; i < C().deals.count; i++) {
-      const d = O().rollDeal(rng, (id, g, f) => price(s, id, g, f, t), t);
+      const last = i === C().deals.count - 1 && C().deals.confetti;   // the week's one Confetti deal
+      const d = O().rollDeal(rng, (id, g, f) => price(s, id, g, f, t), t, last || undefined);
       d.ends = ends; d.week = s.dealsWeek;
       s.deals.push(d);
     }
@@ -55,7 +58,7 @@
   function catchUp(s, now, opts) {
     const rng = (opts && opts.rng) || Math.random, out = { deals: null, sampled: false };
     if (!s.dayKey) { s.dayKey = T().dayKey(now); P().cards().forEach((c) => { s.dayOpen[c.id] = factor(s, c.id, now); }); }
-    if (s.dealsWeek !== T().weekKey(now)) { newWeek(s, Math.max(s.lastTick, T().weekStart(now)), rng); out.deals = s.deals; }
+    if (s.dealsWeek !== T().weekKey(now) || stale(s)) { newWeek(s, Math.max(s.lastTick, T().weekStart(now)), rng); out.deals = s.deals; }
     let t = s.lastTick;
     if (now - t > MAX) { s.heat = H().recover(s.heat, (now - t - MAX) / HOUR); t = now - MAX; }
     while (t < now) {
@@ -87,7 +90,7 @@
   function due(s, now) {
     if (!s || !s.dayKey) return true;
     const plan = s.trendPlan;
-    return now - s.lastTick >= HOUR || T().dayKey(now) !== s.dayKey || T().weekKey(now) !== s.dealsWeek ||
+    return now - s.lastTick >= HOUR || T().dayKey(now) !== s.dayKey || T().weekKey(now) !== s.dealsWeek || stale(s) ||
       now - s.lastSample >= C().historyEveryHours * HOUR || !!(s.trending && now >= s.trending.ends) || !!(plan && plan.times.length && plan.times[0] <= now);
   }
   /* Heat as it is right now, between two catch-ups (recovery for the part of an hour since lastTick). */

@@ -22,7 +22,7 @@ const WED = Date.UTC(2026, 11, 2, 11, 0, 0);   // Wed 2 Dec 2026, 12:00 in Amste
 describe('catch-up (the jobs without a server)', () => {
   it('a brand-new world: this week\'s 3 Weekly Deals (with their week), a price point, the day open', () => {
     const s = F.blankWorld(WED), out = J.catchUp(s, WED, { rng: rng(1) });
-    expect(out.deals).toHaveLength(3);
+    expect(out.deals).toHaveLength(5);
     out.deals.forEach((d: any) => { expect(d.week).toBe(T.weekKey(WED)); expect(d.ends).toBe(T.nextMonday(WED)); });
     expect(out.sampled).toBe(true);
     expect(s.dayKey).toBe('2026-12-02');
@@ -52,7 +52,7 @@ describe('catch-up (the jobs without a server)', () => {
     J.catchUp(s, WED, { rng: rng(6) });
     const first = s.deals.map((d: any) => d.id);
     const out = J.catchUp(s, T.nextMonday(WED) + HOUR, { rng: rng(7) });
-    expect(out.deals).toHaveLength(3);
+    expect(out.deals).toHaveLength(5);
     expect(out.deals.map((d: any) => d.id)).not.toEqual(first);
     expect(s.dealsWeek).toBe(T.weekKey(T.nextMonday(WED) + HOUR));
   });
@@ -72,7 +72,7 @@ describe('what the online world stores', () => {
     const d = F.worldDoc(s);
     expect(d.history).toBeUndefined();
     expect(d.deals).toBeUndefined();
-    expect(Object.keys(d).sort()).toEqual(['bots', 'cert', 'dayKey', 'dayOpen', 'dealIds', 'dealsWeek', 'heat', 'lastSample', 'lastTick', 'offset', 'trendPlan', 'trending', 'v']);
+    expect(Object.keys(d).sort()).toEqual(['bots', 'cert', 'dayKey', 'dayOpen', 'dealIds', 'dealsMix', 'dealsWeek', 'heat', 'lastSample', 'lastTick', 'offset', 'trendPlan', 'trending', 'v']);
   });
   it('the price line packs flat and back (Firestore has no arrays inside arrays)', () => {
     const h = { a: [[1, 1.02], [2, 0.98]], b: [] };
