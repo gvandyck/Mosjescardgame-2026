@@ -6,7 +6,10 @@
   'use strict';
   const GIFTS = [
     { id: 'coert-1000-6dec', coins: 1000, match: (p) => /^coert/i.test(String(p.name || '').trim()),
-      text: 'A present from Gandalf: +1000 coins!' }
+      text: 'A present from Gandalf: +1000 coins!' },
+    // Gandalf, 6 Dec (later): "another 1k" → 2000 in total. Its own id, so a Coert who already got the first gets this one too.
+    { id: 'coert-1000-6dec-2', coins: 1000, match: (p) => /^coert/i.test(String(p.name || '').trim()),
+      text: 'Another present from Gandalf: +1000 coins!' }
   ];
 
   /* In a change of the player (p is changed in place). Returns the presents given now ([] for none). */
