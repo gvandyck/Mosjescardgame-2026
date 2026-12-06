@@ -23,8 +23,11 @@ async function seed(page) {
       p.slabs.push({ id: 'sl1', cardId: ids.rare, grade: 9, finish: 'normal', at: 1 });
     });
     const slab = window.MosjesMarketPrices.live(ids.rare, 9, 'normal', 1, false);
-    // shop prices: common 25 + common Holo 75 + uncommon 50 + rare 125 = 275
-    return { ids, slab, total: 275 + slab + 1000 };
+    // what the shop pays for the four loose copies: its base price at their grade 9 × finish (js/app/sell-raw.js)
+    const R = window.MosjesSellRaw, cp = (id, finish) => R.price(id, { finish, scores: sc });
+    const prices = { common: cp(ids.common, 'normal'), commonHolo: cp(ids.common, 'holo'), uncommon: cp(ids.uncommon, 'normal'), rare: cp(ids.rare, 'normal') };
+    const cards = prices.common + prices.commonHolo + prices.uncommon + prices.rare;
+    return { ids, slab, prices, cards, total: cards + slab + 1000 };
   }, sc);
 }
 const num = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -41,7 +44,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await page.locator('.dash-top a.who').click();
       await expect(page).toHaveURL(/#profile$/);
       await expect(page.locator('.pf-total [data-k=total]')).toHaveText(num(s.total));
-      await expect(page.locator('.pf-stat[data-k=cards] b')).toHaveText('275');
+      await expect(page.locator('.pf-stat[data-k=cards] b')).toHaveText(num(s.cards));
       await expect(page.locator('.pf-stat[data-k=cards] span')).toHaveText('4 loose copies');
       await expect(page.locator('.pf-stat[data-k=slabs] b')).toHaveText(num(s.slab));
       await expect(page.locator('.pf-top li').first()).toContainText('Slab · grade 9');
@@ -57,7 +60,8 @@ for (const [name, viewport, mobile] of SIZES) {
       await page.locator('[data-sort=rarity]').click();
       expect(await order()).toEqual([s.ids.common, s.ids.rare, s.ids.uncommon]);
       await page.locator('[data-sort=value]').click();
-      expect(await order()).toEqual([s.ids.rare, s.ids.common, s.ids.uncommon]);   // rare 125 > common Holo 75 > uncommon 50
+      const rank = Object.entries({ [s.ids.rare]: s.prices.rare, [s.ids.common]: s.prices.commonHolo, [s.ids.uncommon]: s.prices.uncommon }).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+      expect(await order()).toEqual(rank);   // most valuable copy first
       await expect(page.locator('[data-sort=value]')).toHaveAttribute('aria-pressed', 'true');
       if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/coll-sort-' + name + '.png' });
     });

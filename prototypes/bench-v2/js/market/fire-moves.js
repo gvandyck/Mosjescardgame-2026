@@ -21,6 +21,7 @@
         const s = F.slabOf(c.p, slabId);
         if (!s) F.stop('That slab is not in your vault.');
         if (s.listing) F.stop('This slab is listed for players. Cancel the listing first.');
+        if (F.holdMsg(c, s)) F.stop(F.holdMsg(c, s));
         const day = T().dayKey(c.now), q = c.mp && c.mp.quickSells && c.mp.quickSells.day === day ? c.mp.quickSells : { day, n: 0 };
         if (C().dailyQuickSellLimit && q.n >= C().dailyQuickSellLimit) F.stop('You can sell ' + C().dailyQuickSellLimit + ' slabs to the Market per day.');
         const pay = Math.floor(F.price(c.w, s.cardId, s.grade, s.finish, c.now) * C().quickSellShare);
@@ -41,7 +42,7 @@
         if (!c.x) F.stop('Someone was faster: that slab is gone.');
         const price = F.price(c.w, c.x.cardId, c.x.grade, c.x.finish, c.now);
         if (c.p.coins < price) F.stop('You need ' + price + ' coins.');
-        const got = F.bare(c.x); delete got.id; got.id = stockId; got.at = c.now;
+        const got = F.held(c, F.bare(c.x)); delete got.id; got.id = stockId; got.at = c.now;
         c.tx.delete(F.ref('stock/' + stockId));
         c.p.coins -= price;
         F.addSlab(c.p, got);
@@ -58,6 +59,7 @@
         const s = F.slabOf(c.p, slabId);
         if (!s) F.stop('That slab is not in your vault.');
         if (s.listing) F.stop('This slab is already listed.');
+        if (F.holdMsg(c, s)) F.stop(F.holdMsg(c, s));
         if (!(price >= C().minListPrice)) F.stop('The lowest price is ' + C().minListPrice + ' coins.');
         if (C().listDays.indexOf(+days) < 0) F.stop('Pick 1, 3 or 7 days.');
         const ref = F.fs().doc(F.col('listings'));
@@ -78,7 +80,7 @@
         if (l.seller === c.uid) F.stop('That is your own listing.');
         if (c.p.coins < l.price) F.stop('You need ' + l.price + ' coins.');
         c.tx.update(F.ref('listings/' + listingId), { status: 'sold', buyer: c.uid, buyerName: c.name, soldAt: c.now });
-        const got = F.bare(l.slab); got.at = c.now;
+        const got = F.held(c, F.bare(l.slab)); got.at = c.now;
         c.p.coins -= l.price;
         F.addSlab(c.p, got);
         F.sale(c, 'L' + listingId, { kind: 'listing', cardId: got.cardId, grade: got.grade, finish: got.finish || 'normal', price: l.price, buyer: c.uid, buyerName: c.name, seller: l.seller, sellerName: l.sellerName, ref: listingId });
@@ -92,7 +94,7 @@
         const d = c.d;
         if (!d || d.soldTo || d.ends <= c.now) F.stop('Someone was faster: that deal is gone.');
         if (c.p.coins < d.price) F.stop('You need ' + d.price + ' coins.');
-        const got = F.newSlab(c, d);
+        const got = F.held(c, F.newSlab(c, d));
         c.tx.update(F.ref('weeklyDeals/' + dealId), { soldTo: c.uid, soldName: c.name });
         c.p.coins -= d.price;
         F.addSlab(c.p, got);
@@ -109,7 +111,7 @@
         const s = F.slabOf(c.p, o.ask);
         if (!s) F.stop('The slab it asks for is no longer in your vault.');
         if (s.listing) F.stop('That slab is listed for players. Cancel the listing first.');
-        const got = F.newSlab(c, o.get);
+        const got = F.held(c, F.newSlab(c, o.get));
         F.removeSlab(c.p, o.ask);
         F.addSlab(c.p, got);
         c.p.coins += o.coins;

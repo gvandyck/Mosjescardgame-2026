@@ -306,7 +306,7 @@
   async function sellCopy(el, cardId, i) {
     const S = global.MosjesSellRaw, c = Copies.list(Save.me(), cardId)[i];
     if (!c) return;
-    const n = S.price(cardId, c.finish), deck = inDeck(Save.me(), c);
+    const n = S.price(cardId, c), deck = inDeck(Save.me(), c);
     const yes = await global.MosjesConfirm.open({ title: 'Sell Copy ' + (i + 1) + '?', ok: 'Sell · ' + n + ' coins',
       html: '<p>The shop pays <b>' + n + ' coins</b> right away. The copy is gone for good.' + (deck ? ' It is in your deck, so your deck misses it.' : '') + '</p>' });
     if (!yes) return;

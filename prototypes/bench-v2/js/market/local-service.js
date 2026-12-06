@@ -18,7 +18,10 @@
   const fail = (error) => Promise.resolve({ error });
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const slabOf = (p, id) => (p.slabs || []).find((s) => s.id === id) || null;
-  const bare = (s) => { const c = clone(s); delete c.listing; delete c.isNew; return c; };
+  const bare = (s) => { const c = clone(s); delete c.listing; delete c.isNew; delete c.heldUntil; return c; };
+  /* A slab just bought is held for config.holdHours (see config.js): not for sale or quick sell until then. */
+  const held = (s) => { if (C().holdHours) s.heldUntil = W.now() + C().holdHours * C().HOUR; return s; };
+  const holdMsg = (s) => (s.heldUntil > W.now() ? 'You bought this slab recently. You can sell or list it in ' + Math.ceil((s.heldUntil - W.now()) / C().HOUR) + ' h.' : null);
   const certNext = () => { const s = W.load(); s.cert += 1; return s.cert; };
   const newSlab = (o) => ({ id: 's' + W.now().toString(36) + Math.random().toString(36).slice(2, 6), cardId: o.cardId, grade: o.grade, at: W.now(),
     scores: o.scores, cert: certNext(), finish: o.finish, holo: o.finish !== 'normal' });
@@ -117,6 +120,7 @@
       const st = W.load(), p = me(), s = p && slabOf(p, slabId);
       if (!s) return fail('That slab is not in your vault.');
       if (s.listing) return fail('This slab is listed for players. Cancel the listing first.');
+      if (holdMsg(s)) return fail(holdMsg(s));
       const day = T().dayKey(W.now()), q = st.quickSells[p.id] = st.quickSells[p.id] && st.quickSells[p.id].day === day ? st.quickSells[p.id] : { day, n: 0 };
       if (C().dailyQuickSellLimit && q.n >= C().dailyQuickSellLimit) return fail('You can sell ' + C().dailyQuickSellLimit + ' slabs to the Market per day.');
       const pay = quickPrice(s);
@@ -138,7 +142,7 @@
       const s = st.stock[i], price = quote(s);
       if (!p || p.coins < price) return fail('You need ' + price + ' coins.');
       st.stock.splice(i, 1);
-      const got = bare(s); delete got.inAt; got.at = W.now();
+      const got = held(bare(s)); delete got.inAt; got.at = W.now();
       Save.changeMe((x) => { x.coins -= price; addSlab(x, got); });
       W.sale({ kind: 'market', cardId: s.cardId, grade: s.grade, finish: s.finish || 'normal', price, buyer: p.id, buyerName: p.name, seller: 'market' });
       W.heatSale(s.cardId, 'buy');
@@ -151,6 +155,7 @@
       price = Math.floor(+price);
       if (!s) return fail('That slab is not in your vault.');
       if (s.listing) return fail('This slab is already listed.');
+      if (holdMsg(s)) return fail(holdMsg(s));
       if (!(price >= C().minListPrice)) return fail('The lowest price is ' + C().minListPrice + ' coins.');
       if (C().listDays.indexOf(+days) < 0) return fail('Pick 1, 3 or 7 days.');
       const l = { id: 'l' + W.now().toString(36) + Math.random().toString(36).slice(2, 6), slab: bare(s), seller: p.id, sellerName: p.name, price, at: W.now(), ends: W.now() + days * C().DAY };
@@ -184,7 +189,7 @@
       else editPlayer(l.seller, (x) => { moved = removeSlab(x, l.slab.id); if (moved) x.coins += l.price; });
       if (!moved) { st.listings = st.listings.filter((x) => x !== l); W.save(); return fail('That slab is gone.'); }
       st.listings = st.listings.filter((x) => x !== l);
-      const got = bare(moved); got.at = W.now();
+      const got = held(bare(moved)); got.at = W.now();
       if (editBuyer) editBuyer((x) => { x.coins -= l.price; addSlab(x, got); });
       W.sale({ kind: 'listing', cardId: got.cardId, grade: got.grade, finish: got.finish || 'normal', price: l.price, buyer: buyerId, buyerName, seller: l.seller, sellerName: l.sellerName });
       W.heatSale(got.cardId, 'buy', true);
@@ -203,7 +208,7 @@
       if (!d || d.soldTo || d.ends <= W.now()) return fail('Someone was faster: that deal is gone.');
       if (!p || p.coins < d.price) return fail('You need ' + d.price + ' coins.');
       d.soldTo = p.id; d.soldName = p.name;
-      const got = newSlab(d);
+      const got = held(newSlab(d));
       Save.changeMe((x) => { x.coins -= d.price; addSlab(x, got); });
       W.sale({ kind: 'deal', cardId: d.cardId, grade: d.grade, finish: d.finish, price: d.price, buyer: p.id, buyerName: p.name, seller: 'market' });
       W.heatSale(d.cardId, 'buy');
@@ -238,7 +243,7 @@
       const s = slabOf(p, o.ask);
       if (!s) return fail('The slab it asks for is no longer in your vault.');
       if (s.listing) return fail('That slab is listed for players. Cancel the listing first.');
-      const got = newSlab(o.get);
+      const got = held(newSlab(o.get));
       let moved = null;
       Save.changeMe((x) => { moved = removeSlab(x, o.ask); if (moved) { addSlab(x, got); x.coins += o.coins; } });
       o.done = 'accepted';

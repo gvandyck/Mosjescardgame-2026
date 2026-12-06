@@ -14,7 +14,7 @@
   }
   const bestFinish = (p, id) => global.MosjesCopies.best(p, id);
   const finRank = (p, id) => global.MosjesCopies.FINISH_RANK[bestFinish(p, id)] || 0;
-  const worth = (p, id) => (global.MosjesWorth ? global.MosjesWorth.copy(id, bestFinish(p, id)) : 0);
+  const worth = (p, id) => (global.MosjesWorth ? global.MosjesWorth.copy(id, global.MosjesCopies.bestCopy(p, id) || bestFinish(p, id)) : 0);
   const KEYS = {
     value: (p, c) => [worth(p, c.id), rarityRank(c.id)],
     rarity: (p, c) => [finRank(p, c.id), rarityRank(c.id), worth(p, c.id)]

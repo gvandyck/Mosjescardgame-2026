@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
-const ID = 'michelle-iron-tuk';   // a Rare (125 coins) in the Sterke Jongens starter
+const ID = 'michelle-iron-tuk';   // a Rare in the Sterke Jongens starter
 const me = (page) => page.evaluate(() => window.MosjesSave.me());
 const r = (n) => ({ centering: n, corners: n, surface: n, print: n, v: 2 });
 const cell = (page, id) => page.locator('#screen .cell:has([data-card="' + id + '"])');
@@ -39,6 +39,9 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       const { errors, lone } = await setup(page);
       const before = await me(page);
       const keep = [before.copies[ID][0].uid, before.copies[ID][3].uid];   // the deck copy and the Holo (best)
+      const at = (n) => page.evaluate(({ ID, n }) => window.MosjesSellRaw.price(ID, { finish: 'normal', scores: { centering: n, corners: n, surface: n, print: n, v: 2 } }), { ID, n });
+      const worn = await at(7), plain = await at(10);   // the worn 7 goes first, then the plain 10: a better condition pays more
+      expect(plain).toBeGreaterThan(worn);
       await page.locator('#screen [data-do=sellmode]').click();
       await expect(page.locator('#screen .sell-hint')).toBeVisible();
       await expect(page.locator('#screen .sell-bar [data-do=sellnow]')).toBeDisabled();
@@ -49,11 +52,11 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       const tap = () => cell(page, ID).locator('[data-card]').click();
       await tap();
       await expect(cell(page, ID)).toHaveClass(/picked/);
-      await expect(page.locator('#screen .sell-sum')).toContainText('1 copy · 125 coins');
+      await expect(page.locator('#screen .sell-sum')).toContainText('1 copy · ' + worn + ' coins');
       await tap();
       await expect(cell(page, ID).locator('.pick-badge')).toContainText('2/4');
       await expect(cell(page, ID).locator('.pick-badge')).not.toHaveClass(/warn/);   // two spares: no warning yet
-      await expect(page.locator('#screen .sell-sum')).toContainText('2 copies · 250 coins');
+      await expect(page.locator('#screen .sell-sum')).toContainText('2 copies · ' + (worn + plain) + ' coins');
       await tap();   // the third: a deck copy, the badge warns
       await expect(cell(page, ID).locator('.pick-badge')).toContainText('3/4');
       await expect(cell(page, ID).locator('.pick-badge')).toHaveClass(/warn/);
@@ -65,17 +68,35 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       if (SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: SHOTS + '/sell-pick-' + vp.size.width + '.png' }); }
 
       await page.locator('#screen [data-do=sellnow]').click();
-      await expect(page.locator('.mk-confirm')).toContainText('250 coins');
+      await expect(page.locator('.mk-confirm')).toContainText((worn + plain) + ' coins');
       await expect(page.locator('.mk-confirm .sell-warn')).toHaveCount(0);   // spares only: no warning
       await page.locator('.mk-confirm [data-c=yes]').click();
-      await expect.poll(async () => (await me(page)).coins).toBe(350);
-      await expect(page.locator('#screen .sell-done')).toContainText('Sold 2 copies for 250 coins');
+      await expect.poll(async () => (await me(page)).coins).toBe(100 + worn + plain);
+      await expect(page.locator('#screen .sell-done')).toContainText('Sold 2 copies for ' + (worn + plain) + ' coins');
       await expect(page.locator('#screen .sell-bar')).toHaveCount(0);
       const p = await me(page);
       expect(p.collection[ID]).toBe(2);
       expect(p.copies[ID].map((c) => c.uid)).toEqual(keep);   // the worn 7 and the plain 10 went; deck copy and Holo stayed
       expect(p.deck).toContain(keep[0]);
       expect(p.collection[lone]).toBe(1);
+      expect(errors).toEqual([]);
+    });
+
+    // Gandalf, 6 Dec: "select the worst cards first so you don't sell expensive 10/10 cards".
+    test('Sell cards lists the cheapest cards first (and the sort chips step aside)', async ({ page }) => {
+      const { errors } = await setup(page);
+      await expect(page.locator('#screen .coll-sort')).toBeVisible();
+      await page.locator('#screen [data-do=sellmode]').click();
+      await expect(page.locator('#screen .coll-sort')).toHaveCount(0);
+      const order = await page.locator('#screen .coll-grid [data-card]').evaluateAll((b) => b.map((x) => x.dataset.card));
+      const prices = await page.evaluate((order) => { const p = window.MosjesSave.me(), P = window.MosjesSellPick;
+        return order.map((id) => { const i = P.sellable(p, id)[0]; return i == null ? null : window.MosjesSellRaw.price(id, window.MosjesCopies.list(p, id)[i]); }); }, order);
+      const owned = prices.filter((x) => x != null);
+      expect(owned.length).toBeGreaterThan(3);
+      expect(owned).toEqual(owned.slice().sort((a, b) => a - b));            // cheapest first
+      expect(prices.slice(0, owned.length).every((x) => x != null)).toBe(true);   // cards with nothing to sell come last
+      await page.locator('#screen [data-do=sellcancel]').click();
+      await expect(page.locator('#screen .coll-sort')).toBeVisible();
       expect(errors).toEqual([]);
     });
 

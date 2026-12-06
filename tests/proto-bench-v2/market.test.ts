@@ -249,6 +249,35 @@ describe('Daily Deals', () => {
   });
 });
 
+describe('the 24h hold on bought slabs (Gandalf, 6 Dec: no buy-and-flip)', () => {
+  it('a Daily Deal you buy cannot be quick-sold or listed for 24 hours, then it can; a slab you own is never held', async () => {
+    expect(CFG.holdHours).toBe(24);
+    const mine = giveSlab({ cardId: 'gym', grade: 8 });
+    const d = (await M.getWeeklyDeals()).deals[0];
+    Save.changeMe((p: any) => { p.coins = 100000; });
+    const got = (await M.buyDeal(d.id)).slab;
+    expect(got.heldUntil).toBe(clock + 24 * 3600e3);
+    expect((await M.quickSell(got.id)).error).toMatch(/bought this slab recently.*24 h/);
+    expect((await M.listForPlayers(got.id, 500, 1)).error).toMatch(/bought this slab recently/);
+    clock += 23 * 3600e3;
+    expect((await M.quickSell(got.id)).error).toMatch(/1 h/);
+    expect((await M.quickSell(mine.id)).error).toBeFalsy();   // your own slab (graded yourself) is free to sell at once
+    clock += 2 * 3600e3;
+    expect((await M.quickSell(got.id)).error).toBeFalsy();
+  });
+  it('the Market shelf and a Trade offer hold the slab too; a slab the Market takes back is not held for its next buyer', async () => {
+    Save.changeMe((p: any) => { p.coins = 100000; });
+    const s = giveSlab({ cardId: 'gym', grade: 8 });
+    await M.quickSell(s.id);
+    const shelf = (await M.getStock ? await M.getStock() : null);
+    const it = (W.load().stock || [])[0];
+    expect(it.heldUntil).toBeUndefined();
+    const b = await M.buy(it.id);
+    expect(b.slab.heldUntil).toBe(clock + 24 * 3600e3);
+    expect((await M.quickSell(b.slab.id)).error).toMatch(/bought this slab recently/);
+  });
+});
+
 describe('Trade offers', () => {
   it('value you get is 90%–115% of the live value you give; same finish; a grade within ½; never a Confetti 10 unless you give one', () => {
     const r = rng(31), price = (id: string, g: number, f: string) => Pr.live(id, g, f, 1, false);

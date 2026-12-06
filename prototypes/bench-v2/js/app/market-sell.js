@@ -22,10 +22,12 @@
     const board = s.listing ? (await M().getBoard({ grade: s.grade, finish: s.finish || 'normal' })).mine.find((l) => l.id === s.listing) : null;
     if (st.price == null) st.price = q.live;
     const left = board ? U().left(board.ends - M().now()) : '';
+    const hold = s.heldUntil > M().now() ? s.heldUntil - M().now() : 0;   // bought recently (config.holdHours)
     const listed = board
       ? '<section class="glass mk-listed"><p class="eyebrow">For sale</p><p>Listed for players at ' + U().coins(board.price) + ', ' + left + ' left.</p>' +
         '<p class="mk-sub">While it is listed you can’t sell it to the Market, list it twice or make it your showcase.</p>' +
         '<button class="btn big" data-do="cancel">Cancel listing</button></section>'
+      : hold ? '<section class="glass mk-listed"><p class="eyebrow">On hold</p><p>You bought this slab recently. You can quick sell it or list it for players in ' + U().left(hold) + '.</p><p class="mk-sub">A bought slab is held for ' + CFG().holdHours + ' hours, so nobody can buy and flip it right away.</p></section>'
       : '<section class="glass mk-quick"><div class="mk-hd"><h2>Quick sell</h2><small>instant, the Market always buys</small></div>' +
         '<p class="mk-big">Market buys at ' + U().coins(q.quick) + '</p><p class="mk-sub">That is 90% of the live price.</p>' +
         '<button class="btn primary big" data-do="quick"' + (q.quickLeft === 0 ? ' disabled' : '') + '>Quick sell · ' + U().num(q.quick) + '</button>' +
