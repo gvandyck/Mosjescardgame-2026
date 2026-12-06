@@ -33,7 +33,7 @@
   /* While the cards are face down, the glow hints at the best one (PACKS-UPDATE 30 Nov). */
   function hint(cards) {
     if (cards.some((c) => c.finish === 'confetti')) return 'Rainbow confetti… the top pull!';
-    if (cards.some((c) => c.finish === 'holo')) return 'A shimmering glow… Holo!';
+    // no Holo hint (Gandalf, 6 Dec 2026: "remove the holo GLOW when opening packs, it ruins the surprise")
     if (cards.some((c) => c.rarity === 'rare')) return 'A golden glow…';
     return 'Ripped! Here come your cards.';
   }
@@ -47,7 +47,7 @@
     const id = st.packId = pickPack(me);
     if (!id) {
       return header('Packs') + '<section class="glass empty-packs"><h3>No packs to open</h3>' +
-        '<p>Buy a pack in the shop, or claim the free weekly pack.</p><button class="btn primary big" data-do="shop">To the shop</button></section>';
+        '<p>Buy a pack in the shop, or claim the free daily pack.</p><button class="btn primary big" data-do="shop">To the shop</button></section>';
     }
     const pk = Store.pack(id), have = owned(me);
     const picker = have.length > 1 ? '<div class="pick" role="group" aria-label="Which pack">' + have.map((p) =>
