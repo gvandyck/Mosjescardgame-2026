@@ -21,13 +21,37 @@
       '<span class="pf-worth">' + coin() + num(x.coins) + '</span></li>';
   }
 
-  /* Your 3 most valuable slabs on top, with the holo tilt on hover (Gandalf, 6 Dec 2026: "have the top 3 slabs showcased
-     in the top with the cool hover"). A tap opens the slab as a pop-up (js/app/slabs.js peek). */
+  /* Your 3 showcase slabs on top, with the holo tilt on hover (Gandalf, 6 Dec 2026: "have the top 3 slabs showcased
+     in the top with the cool hover"). A tap opens the slab as a pop-up (js/app/slabs.js peek).
+     Which 3: the ones you picked (slabVault.profile, "select for showcase … based on user pick"), else the most valuable.
+     Your first pick stands in the middle. */
+  let picking = false;
+  const mine = (me) => (me.slabs || []).filter((s) => def(s.cardId));
+  const picks = (me) => ((me.slabVault && me.slabVault.profile) || []).filter((id) => mine(me).some((s) => s.id === id)).slice(0, 3);
+  function chosen(me) {
+    const W = global.MosjesWorth, ids = picks(me);
+    if (ids.length) return ids.map((id) => { const s = mine(me).find((x) => x.id === id); return { s, v: W.slab(s) }; });
+    return mine(me).map((s) => ({ s, v: W.slab(s) })).sort((a, b) => b.v - a.v).slice(0, 3);
+  }
+  function picker(me) {
+    const S = global.MosjesSlabs, ids = picks(me);
+    return '<section class="glass pf-pick" aria-label="Choose your showcase slabs"><div class="pf-pick-hd"><h3>Choose up to 3 slabs</h3>' +
+      '<span><button class="btn" data-pf="value">By value</button><button class="btn primary" data-pf="done">Done</button></span></div>' +
+      '<p class="pf-pick-tip">Tap a slab to show it on your Profile; tap again to take it off. Your first pick stands in the middle.</p>' +
+      '<div class="pf-pick-grid">' + mine(me).map((s) => {
+        const n = ids.indexOf(s.id) + 1;
+        return '<button class="pf-pick-one' + (n ? ' on' : '') + '" data-pf-pick="' + esc(s.id) + '" aria-pressed="' + !!n + '">' +
+          S.slab(s, { width: '120px' }) + (n ? '<b class="pf-pick-n">' + n + '</b>' : '') + '</button>';
+      }).join('') + '</div></section>';
+  }
   function showcase(me) {
-    const S = global.MosjesSlabs, W = global.MosjesWorth;
-    if (!S || !me.slabs || !me.slabs.length) return '';
-    const top = me.slabs.filter((s) => def(s.cardId)).map((s) => ({ s, v: W.slab(s) })).sort((a, b) => b.v - a.v).slice(0, 3);
-    return '<section class="pf-show" aria-label="Your top slabs">' + top.map((x, i) =>
+    const S = global.MosjesSlabs;
+    if (!S || !mine(me).length) return '';
+    if (picking) return picker(me);
+    const top = chosen(me);
+    return '<div class="pf-show-hd"><small>' + (picks(me).length ? 'Your showcase' : 'Your most valuable slabs') + '</small>' +
+      '<button class="btn pf-choose" data-pf="pick">Choose slabs</button></div>' +
+      '<section class="pf-show" aria-label="Your showcase slabs">' + top.map((x, i) =>
       '<button class="pf-slab' + (i === 0 ? ' first' : '') + '" data-pf-slab="' + esc(x.s.id) + '" aria-label="' + esc((def(x.s.cardId) || {}).name || '') + ', grade ' + esc(x.s.grade) + '">' +
       S.slab(x.s, { width: 'var(--pf-sw)', holo: true }) + '<span class="pf-slab-worth">' + coin() + num(x.v) + '</span></button>').join('') + '</section>';
   }
@@ -51,7 +75,27 @@
       (w.top.length ? '<ol>' + w.top.map(topRow).join('') + '</ol>' : '<p class="pf-empty">Nothing yet. Open a pack!</p>') + '</section>' +
       '<p class="pf-note">Loose cards count at what the shop pays for them now. Slabs count at their Market price for their grade and finish, without today’s Heat or Trending.</p>' +
       '</div>';
-    el.onclick = (ev) => { const b = ev.target.closest('[data-pf-slab]'); if (b && global.MosjesSlabs.peek) global.MosjesSlabs.peek(b.dataset.pfSlab); };
+    el.onclick = (ev) => {
+      const b = ev.target.closest('[data-pf-slab]'), act = ev.target.closest('[data-pf]'), pk = ev.target.closest('[data-pf-pick]');
+      if (b && global.MosjesSlabs.peek) { global.MosjesSlabs.peek(b.dataset.pfSlab); return; }
+      if (act) {
+        const a = act.dataset.pf;
+        if (a === 'pick') picking = true;
+        if (a === 'done') picking = false;
+        if (a === 'value') { Save.changeMe((q) => { if (q.slabVault) delete q.slabVault.profile; }); picking = false; }
+        render(el);
+        return;
+      }
+      if (pk) {
+        const id = pk.dataset.pfPick;
+        Save.changeMe((q) => {
+          q.slabVault = Object.assign({ featured: null, open: null, cert: 0 }, q.slabVault);
+          const l = picks(q);
+          q.slabVault.profile = l.includes(id) ? l.filter((x) => x !== id) : l.length >= 3 ? l.slice(0, 2).concat(id) : l.concat(id);   // a 4th pick replaces the 3rd
+        });
+        render(el);
+      }
+    };
   }
 
   Shell.route('profile', { render, needsPlayer: true });

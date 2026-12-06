@@ -81,3 +81,25 @@ test('Profile: your top 3 slabs on top (most valuable in the middle) with the ho
   await expect(page.locator('.mk-look')).toHaveCount(1);
   expect(await page.evaluate(() => location.hash)).toBe('#profile');
 });
+
+// Gandalf, 6 Dec 2026: "option: select for showcase (not based on value, based on user pick)".
+test('Profile: choose your showcase slabs; your first pick stands in the middle; By value goes back', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const { ids } = await seed(page);
+  await page.evaluate((ids) => window.MosjesSave.changeMe((p) => {
+    p.slabs.push({ id: 'sl2', cardId: ids.rare, grade: 10, finish: 'holo', at: 2 }, { id: 'sl3', cardId: ids.common, grade: 8, finish: 'normal', at: 3 });
+  }), ids);
+  await page.goto(URL + '#profile');
+  await expect(page.locator('#screen .pf-slab.first')).toHaveAttribute('data-pf-slab', 'sl2');   // by value at first
+  await page.locator('#screen [data-pf=pick]').click();
+  await page.locator('#screen [data-pf-pick=sl3]').click();
+  await expect(page.locator('#screen [data-pf-pick=sl3] .pf-pick-n')).toHaveText('1');
+  await page.locator('#screen [data-pf=done]').click();
+  await expect(page.locator('#screen .pf-show .pf-slab')).toHaveCount(1);
+  await expect(page.locator('#screen .pf-slab.first')).toHaveAttribute('data-pf-slab', 'sl3');   // the cheapest, because you picked it
+  await page.reload();
+  await expect(page.locator('#screen .pf-slab.first')).toHaveAttribute('data-pf-slab', 'sl3');   // saved
+  await page.locator('#screen [data-pf=pick]').click();
+  await page.locator('#screen [data-pf=value]').click();
+  await expect(page.locator('#screen .pf-slab.first')).toHaveAttribute('data-pf-slab', 'sl2');
+});

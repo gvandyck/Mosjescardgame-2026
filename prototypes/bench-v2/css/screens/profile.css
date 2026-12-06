@@ -51,3 +51,19 @@
 .pf-slab:nth-child(3) { order: 3; }
 .pf-slab-worth { display: flex; align-items: center; gap: 6px; font: 800 15px/1 var(--font-head); }
 .pf-slab:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 6px; border-radius: 16px; }
+
+/* Choose your showcase slabs (6 Dec 2026). */
+.pf-show-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px; }
+.pf-show-hd small { color: var(--ui-faint); font: 700 11px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
+.pf-pick { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.pf-pick-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pf-pick-hd h3 { margin: 0; font: 800 17px/1.2 var(--font-head); }
+.pf-pick-hd span { display: flex; gap: 8px; }
+.pf-pick-tip { margin: 0; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
+.pf-pick-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+.pf-pick-one { position: relative; appearance: none; border: 2px solid transparent; border-radius: 14px; background: none; padding: 4px; cursor: pointer; opacity: .55; transition: opacity var(--dur-fast, 150ms), transform var(--dur-fast, 150ms); }
+.pf-pick-one:hover { opacity: .85; }
+.pf-pick-one.on { opacity: 1; border-color: var(--brand-red); }
+.pf-pick-n { position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--brand-red); color: var(--brand-red-text); font: 800 14px/1 var(--font-head); }
+@media (prefers-reduced-motion: reduce) { .pf-pick-one { transition: none; } }
