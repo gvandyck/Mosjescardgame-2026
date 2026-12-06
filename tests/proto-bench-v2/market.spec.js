@@ -63,13 +63,16 @@ test.describe('desktop 1920x1080', () => {
     await page.evaluate(() => window.MosjesSlabs.open('a'));
     await page.locator('#screen [data-do=sell]').click();
     await expect(page.locator('#screen .mk-quick')).toContainText('Market buys at');
-    await expect(page.locator('#screen .mk-quick .mk-price b')).toHaveText('274');   // 90% of the grade-9 Common live price 305 (Heat 1)
+    // Kannetje Melk has its own price since 6 Dec (js/market/card-values.js), so work it out: 90% of its grade-9 live price (Heat 1).
+    const g9 = await page.evaluate(() => window.MosjesMarketPrices.gradePrice('kannetje-melk', 9));
+    const quick = Math.round(g9 * 0.9);
+    await expect(page.locator('#screen .mk-quick .mk-price b')).toHaveText(String(quick));
     if (SHOTS) await page.screenshot({ path: SHOTS + '/market-sell-sheet-1920.png' });
     await page.locator('#screen [data-do=quick]').click();
     await yes(page);
     await expect(page.locator('#screen .mk-done')).toContainText('you got');
     let p = await me(page);
-    expect(p.coins).toBe(3274);
+    expect(p.coins).toBe(3000 + quick);
     expect(p.slabs.map((s) => s.id)).toEqual(['b']);
     expect(p.slabVault.featured).toBe(null);
     await go(page, 'market');
@@ -82,7 +85,7 @@ test.describe('desktop 1920x1080', () => {
     await expect(page.locator('#screen .mk-msg')).toContainText('Bought');
     p = await me(page);
     expect(p.slabs.length).toBe(2);
-    expect(p.coins).toBe(3274 - 287);   // Heat went ×0.94 on the sale: 304.9 × 0.94 = 287
+    expect(p.coins).toBe(3000 + quick - Math.round(g9 * 0.94));   // Heat went ×0.94 on the sale
     expect(errors).toEqual([]);
   });
 
