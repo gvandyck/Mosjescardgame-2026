@@ -309,7 +309,7 @@
     const stage = el.querySelector('.reveal-stage'), made = res.slab;
     // 76-04 (D-05..D-08): bars, slot roll, landing, slam and the grail finale follow the sealing in the same moment.
     const steps = global.MosjesSealFx.steps(stage).concat(global.MosjesGradeFx.steps(stage, made, {
-      grail: made.finish === 'confetti' && made.grade === 10, tier: tier(made.grade), label: LABEL[made.grade],
+      grail: made.finish === 'confetti' && made.grade === 10, tier: tier(made.grade), label: labelOf(made.grade),   // 8.5 → 'NM-MT+' (LABEL has whole grades only)
       finalSlabHtml: slab(made, { width: 'var(--reveal-w)', holo: true }) }));
     MomentFx.run('grade', steps, toResult, { tapSkip: true, passThrough: '[data-do=vault], .app-back' });
   }

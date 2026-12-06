@@ -47,7 +47,7 @@ test.describe('Phone 412', () => {
 
   test('Empty vault → slab a card → secret grade revealed → vault → detail → showcase; reload keeps it', async ({ page }) => {
     const errors = await seeded(page, {
-      coins: 2000,   // grading a Rare (Gandoe) costs 1300 (6 Dec)
+      coins: 2000,   // grading a Rare (Gandoe) costs 200 (grading 50/100/200, 6 Dec)
       collection: { [GANDOE]: 2, 'kannetje-melk': 3, 'jeffrey-strongman': 1 },
       // Both Gandoe copies already have their secret report; copy 2: corners 8 sets the grade.
       hidden: { [GANDOE]: [report(5, 10, 10, 10), report(9, 9, 10, 10)] }
@@ -84,7 +84,7 @@ test.describe('Phone 412', () => {
     await page.locator('#screen [data-do=seal]').click();
     // Saved straight away (before the animation), so a reload can't re-roll it.
     p = await me(page);
-    expect(p.coins).toBe(700);
+    expect(p.coins).toBe(1800);
     expect(p.collection[GANDOE]).toBe(1);
     expect(p.slabs).toHaveLength(1);
     expect(p.slabs[0]).toMatchObject({ cardId: GANDOE, grade: 9, scores: report(9, 9, 10, 10), cert: 1 });
@@ -123,13 +123,13 @@ test.describe('Phone 412', () => {
   });
 
   test('Rules: not enough coins blocks sealing; the last copy leaves the collection; a 10 gets the rainbow; showcase swaps', async ({ page }) => {
-    const errors = await seeded(page, { coins: 100, collection: { 'kannetje-melk': 1 },
+    const errors = await seeded(page, { coins: 30, collection: { 'kannetje-melk': 1 },
       hidden: { 'kannetje-melk': [report(10, 10, 10, 10)] } });
     await page.goto(URL + '#slabs-grade');
     await page.locator('#screen [data-pick=kannetje-melk]').click();
     await expect(page.locator('#screen [data-do=seal]')).toBeDisabled();
-    await expect(page.locator('#screen [data-why]')).toHaveText('You need 200 coins; you have 100.');
-    expect(await page.evaluate(() => window.MosjesSlabs.seal('kannetje-melk'))).toEqual({ error: 'You need 200 coins.' });
+    await expect(page.locator('#screen [data-why]')).toHaveText('You need 50 coins; you have 30.');
+    expect(await page.evaluate(() => window.MosjesSlabs.seal('kannetje-melk'))).toEqual({ error: 'You need 50 coins.' });
 
     await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.coins = 800; }));
     await page.goto(URL + '#slabs');
@@ -142,7 +142,7 @@ test.describe('Phone 412', () => {
     let p = await me(page);
     expect(p.collection['kannetje-melk']).toBeUndefined();
     expect(reports(p)['kannetje-melk']).toBeUndefined();
-    expect(p.coins).toBe(600);   // a Common, Normal copy: 200
+    expect(p.coins).toBe(750);   // a Common: 50
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-ten.png' });
 
     // No loose cards left: the pick screen says so.
