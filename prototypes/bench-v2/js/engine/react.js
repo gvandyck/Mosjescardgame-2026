@@ -67,7 +67,7 @@
     'jammertje-gepakt': (s) => { s.flow.cancelled = 'jammertje'; },
     'je-weet-niet': (s, p) => {
       const f = s.flow;
-      f.dice = f.combo ? E.comboRoll(s, []) : f.dice.map(() => E.die(s));
+      f.dice = f.combo ? E.comboRoll(s, [], f.comboMax) : f.dice.map(() => E.die(s));
       E.log(s, 'Je Weet Niet: ' + s.players[s.current].name + ' rolls again: ' + f.dice.join(' · ') + '.', { p, big: true });
     },
     'nog-niet-klaar': (s) => { s.flow.nnk = true; },
@@ -81,15 +81,16 @@
   };
 
   /* Roll n dice for the current player's flow (hit = need+). The opponent may answer with Je Weet Niet, then DJ 80/20 may roll 1 again. */
-  /* Full Combo: roll on until a 3 or lower (dice = the rolls so far, to go on from). */
-  E.comboRoll = function (s, dice) {
-    for (let i = 0; i < 40 && !(dice.length && dice[dice.length - 1] <= 3); i++) dice.push(E.die(s));
+  /* Full Combo: roll on until a 3 or lower, at most max dice (5, Gandalf 6 Dec). dice = the rolls so far, to go on from. */
+  E.comboRoll = function (s, dice, max) {
+    const cap = max || 40;
+    while (dice.length < cap && !(dice.length && dice[dice.length - 1] <= 3)) dice.push(E.die(s));
     return dice;
   };
   E.rollDice = function (s, n, need, label, combo) {
     const f = s.flow, p = s.current;
-    f.dice = []; f.need = need; f.combo = !!combo;
-    if (combo) E.comboRoll(s, f.dice);
+    f.dice = []; f.need = need; f.combo = !!combo; f.comboMax = combo === true ? 40 : +combo || 0;
+    if (combo) E.comboRoll(s, f.dice, f.comboMax);
     else for (let i = 0; i < n; i++) f.dice.push(E.die(s));
     E.log(s, label + ' ' + (n > 1 ? 'dice' : 'die') + ': ' + f.dice.join(' · ') + '.', { p, big: true });
     E.offerReact(s, E.other(p), 'dice', {});
@@ -111,7 +112,7 @@
     if (dj) dj.mos.abilityOn = s.turn;
     const was = f.dice[i];
     f.dice[i] = E.die(s);
-    if (f.combo && f.dice[i] >= f.need) E.comboRoll(s, f.dice);
+    if (f.combo && f.dice[i] >= f.need) E.comboRoll(s, f.dice, f.comboMax);
     E.log(s, 'DJ 80/20 rolls the ' + was + ' again: ' + f.dice[i] + (f.combo && f.dice.length > i + 1 ? ', the combo goes on: ' + f.dice.slice(i + 1).join(' · ') : '') + '.', { p: q.player, big: true });
   };
 

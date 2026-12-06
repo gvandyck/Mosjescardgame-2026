@@ -2,10 +2,10 @@
 (function (E) {
   'use strict';
 
-  /* Attacks that roll dice: n dice, a hit is need+. per = damage per hit (Hocus Pocus, Stepchart), bonus = +n on a hit (Kattenknuffel). */
+  /* Attacks that roll dice: n dice, a hit is need+. per = damage per hit (Hocus Pocus, Stepchart) on top of base, bonus = +n on a hit (Kattenknuffel). */
   E.ATTACK_DICE = {
     'Hocus Pocus': { n: 3, need: 4, per: 20 }, 'Stepchart': { n: 3, need: 4, per: 20 }, 'Kattenknuffel': { n: 1, need: 4, bonus: 20 },
-    'Full Combo': { combo: true, n: 3, need: 4, per: 20 }, 'Over Alle Daken': { n: 1, need: 4 }, 'Dubbel of Niks': { n: 1, need: 4 }, 'Scroll Gokken': { n: 1, need: 4 }
+    'Full Combo': { combo: 5, n: 5, need: 4, per: 20, base: 20 }, 'Over Alle Daken': { n: 1, need: 4 }, 'Dubbel of Niks': { n: 1, need: 4 }, 'Scroll Gokken': { n: 1, need: 4 }
   };
   /* Two attacks share a name but not an effect (Gandalf 5 Dec 2026: keep both names): the card picks which one it is. */
   const SAME_NAME = { 'chris-widestance/Stepchart': 'Stepchart (Widestance)' };
@@ -35,7 +35,7 @@
     const hp = E.hpLeft(def);
     if (atk.damage === undefined) return { total: 0, parts: [[atk.name, 0]], ko: false, canKo: false, hpLeft: hp, noDamage: true };
     const parts = [];
-    const first = dice && dice.per ? hits * dice.per : base(atk);
+    const first = dice && dice.per ? (dice.base || 0) + hits * dice.per : base(atk);
     parts.push([atk.name, first]);
     let plus = 0, minus = 0;
     const add = (label, n) => { parts.push([label, n]); plus += n; };

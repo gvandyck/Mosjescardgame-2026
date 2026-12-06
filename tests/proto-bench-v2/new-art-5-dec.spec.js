@@ -125,6 +125,6 @@ test('Aad and Chris, Widestance: their attacks work by tapping', async ({ page }
   await setBoard(page, { active: 'chris-widestance', energy: ['energy-physical', 'energy-physical'], hand: [] });
   await page.locator('#app [data-do=attack][data-i="1"]').click();
   await skipPopups(page);
-  expect(await log()).toMatch(/Full Combo dice: [\d ·]*[123]\./);
+  expect(await log()).toMatch(/Full Combo dice: [\d ·]+\./);   // up to 5 dice; stops early on a 3 or lower
   expect(errors).toEqual([]);
 });

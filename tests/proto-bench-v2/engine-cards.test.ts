@@ -340,17 +340,22 @@ describe('Draft Mosjes of 5 Dec 2026: Aad, The Master Key and Chris, Widestance'
     const s = withDice([4, 6, 1], () => attack(b, 1));
     expect(s.players[1].active.damage).toBe(40);
   });
-  it('Full Combo: roll until a 3 or lower, 20 for each 4+ before it', () => {
+  it('Full Combo (6 Dec): 20, +20 for each 4+, up to 5 rolls, stop at the first 3 or lower', () => {
     const go = (dice: number[]) => { const b = board({ active: mos('chris-widestance', ['P', 'P']) }, { active: mos('jeffrey-strongman') }); return withDice(dice, () => attack(b, 1)); };
-    expect(go([5, 6, 4, 2, 6]).players[1].active.damage).toBe(60);
-    expect(go([3, 6]).players[1].active.damage).toBe(0);
+    expect(go([5, 6, 4, 2, 6]).players[1].active.damage).toBe(80);
+    expect(go([3, 6]).players[1].active.damage).toBe(20);              // never nothing
+    const max = go([6, 6, 6, 6, 6, 6, 6]);                              // 5 rolls at most: 20 + 5 × 20 = 120 knocks Jeffrey out
+    expect(max.players[1].active).toBeNull();
+    const b = board({ active: mos('chris-widestance', ['P', 'P']) }, { active: mos('jeffrey-strongman') });
+    expect(E.calcAttack(b, b.players[0].active, b.players[1].active, 1, { hits: 5 }).total).toBe(120);
+    expect(max.log.map((l: any) => l.text).join(' | ')).toMatch(/Full Combo dice: 6 · 6 · 6 · 6 · 6\./);
   });
   it('Full Combo with Je Weet Niet: the whole combo is rolled again', () => {
     let s = board({ active: mos('chris-widestance', ['P', 'P']) }, { active: mos('jeffrey-strongman'), hand: ['je-weet-niet'] });
     s = withDice([6, 6, 6, 1], () => attack(s, 1));
     expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'dice' });
     s = withDice([4, 2], () => E.apply(s, { type: 'respond', use: 'je-weet-niet', pay: [] }));
-    expect(s.players[1].active.damage).toBe(20);
+    expect(s.players[1].active.damage).toBe(40);
   });
   it('Full Combo with DJ 80/20: only the last die can be rolled again; on a 4+ the combo goes on', () => {
     let s = board({ active: mos('chris-widestance', ['P', 'P']), bench: [mos('dj-8020')] }, { active: mos('jeffrey-strongman') });
@@ -358,7 +363,7 @@ describe('Draft Mosjes of 5 Dec 2026: Aad, The Master Key and Chris, Widestance'
     expect(s.queue[0]).toMatchObject({ type: 'reroll' });
     expect(() => E.apply(s, { type: 'reroll', die: 0 })).toThrow(/last die/);
     s = withDice([6, 4, 1], () => E.apply(s, { type: 'reroll', die: 1 }));
-    expect(s.players[1].active.damage).toBe(60);       // 5, then 6 · 4 · 1: three hits
+    expect(s.players[1].active.damage).toBe(80);       // 5, then 6 · 4 · 1: three hits, 20 + 3 × 20
   });
   it('bot games with Aad and Chris, Widestance on both sides finish without errors', () => {
     for (let seed = 0; seed < 40; seed++) {
