@@ -74,3 +74,35 @@ test.describe('keys', () => {
     expect(errors).toEqual([]);
   });
 });
+
+/* Phone swipe: real touch events on the viewer (a finger from (x0, y) to (x1, y) in `ms`). */
+async function swipe(page, sel, x0, x1, ms) {
+  await page.evaluate(async ({ sel, x0, x1, ms }) => {
+    const el = document.querySelector(sel), r = el.getBoundingClientRect(), y = r.top + r.height / 2;
+    const t = (x) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+    el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [t(x0)], changedTouches: [t(x0)] }));
+    await new Promise((ok) => setTimeout(ok, ms));
+    el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [t(x1)] }));
+  }, { sel, x0, x1, ms });
+}
+
+test.describe('swipe on the phone', () => {
+  test.use({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+  test('swipe left = next, right = previous; on the card a slow drag only tilts', async ({ page }) => {
+    const { errors, order } = await setup(page);
+    const label = page.locator('#screen .coll-view');
+    await page.locator('#screen [data-card="' + order.all[1] + '"]').first().click();
+    await expect(label).toHaveAttribute('aria-label', await nameOf(page, order.all[1]));
+    await swipe(page, '#screen .coll-view .coll-view-card p', 300, 120, 150);   // beside the card: next
+    await expect(label).toHaveAttribute('aria-label', await nameOf(page, order.all[2]));
+    await swipe(page, '#screen .coll-view .coll-view-card p', 100, 300, 150);   // previous
+    await expect(label).toHaveAttribute('aria-label', await nameOf(page, order.all[1]));
+    await swipe(page, '#screen .coll-view .holo-host', 320, 100, 120);          // a flick on the card: next
+    await expect(label).toHaveAttribute('aria-label', await nameOf(page, order.all[2]));
+    await swipe(page, '#screen .coll-view .holo-host', 320, 100, 600);          // a slow drag on the card: just tilting
+    await expect(label).toHaveAttribute('aria-label', await nameOf(page, order.all[2]));
+    await swipe(page, '#screen .coll-view .coll-view-card p', 200, 170, 150);   // too short: nothing
+    await expect(label).toHaveAttribute('aria-label', await nameOf(page, order.all[2]));
+    expect(errors).toEqual([]);
+  });
+});

@@ -163,6 +163,25 @@
     ? '<div class="coll-nav"><button class="btn nav-step" data-step="-1" aria-label="Previous card">‹</button><button class="btn primary" data-do="close">Close</button><button class="btn nav-step" data-step="1" aria-label="Next card">›</button></div>'
     : '<button class="btn primary" data-do="close">Close</button>');
   let viewId = null;
+  /* Phone: swipe left = next card, right = previous (Gandalf, 6 Dec). On the big card a finger also tilts the holo,
+     so there only a quick flick counts; a slow drag keeps tilting. Touch events: the browser never cancels those. */
+  let swipedAt = 0;
+  function swipeable(el, v) {
+    let s = null;
+    v.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      s = e.touches.length === 1 && !e.target.closest('.cond-copies') ? { x: t.clientX, y: t.clientY, at: Date.now(), card: !!e.target.closest('.holo-host') } : null;
+    }, { passive: true });
+    v.addEventListener('touchend', (e) => {
+      if (!s) return;
+      const t = e.changedTouches[0], dx = t.clientX - s.x, dy = t.clientY - s.y, ms = Date.now() - s.at, card = s.card;
+      s = null;
+      if (Math.abs(dx) < (card ? 90 : 60) || Math.abs(dy) > Math.abs(dx) * 0.6 || ms > (card ? 350 : 700)) return;
+      if ((global.MosjesCondZoom && global.MosjesCondZoom.isOpen()) || !v.querySelector('[data-step]')) return;
+      swipedAt = Date.now();
+      stepViewer(el, dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
   function stepViewer(el, d) {
     const list = navList(), i = list.indexOf(viewId);
     if (list.length < 2) return;
@@ -213,6 +232,7 @@
       const t = ev.target;
       const close = t.closest('[data-do=close]');
       if (close && (close.tagName === 'BUTTON' || t === close)) { closeViewer(); return; }
+      if (Date.now() - swipedAt < 450 && t.closest('.coll-view')) return;   // the tap that ends a swipe is not a tap
       const st = t.closest('.coll-view [data-step]');
       if (st) { stepViewer(el, +st.dataset.step); return; }
       if (t.closest('.coll-view .holo-host')) { if (!Holo.wasDrag()) closeViewer(); return; }   // tap the card again: back it goes
@@ -254,6 +274,7 @@
     if (box) global.MosjesSlabs.mountCondition(box, id, deckMode ? 0 : Math.max(0, Copies.bestIndex(Save.me(), id)), (n, copy) => showCopy(v, id, copy));
     if (box) box._onDeck = () => { deckDirty = true; };   // a copy swapped in: redraw the deck panel when the viewer closes
     if (box) box._onSold = () => { closeViewer(true); deckDirty = false; draw(el); if (Save.me().collection[id] > 0) openViewer(el, id); };   // sold a copy (sell-raw.js): fresh counts and coins
+    swipeable(el, v);
     if (dir) v.classList.add(dir > 0 ? 'nav-in-next' : 'nav-in-prev');   // previous / next: a short slide, no spin
     else if (Holo && host) {
       fromBtn = btn || null;
