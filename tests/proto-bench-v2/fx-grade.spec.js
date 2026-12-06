@@ -230,3 +230,17 @@ test('Animations Off and reduced motion: the result at once with the static bars
   expect((await moment(page)).busy).toBe(false);
   expect(errors).toEqual([]);
 });
+
+test('Half grade 9.5: the reel lands on 9.5, the lowest bar lights and the MINT 9.5 slam plays (Gandalf, 6 Dec)', async ({ page }) => {
+  const errors = await toPick(page, report(9, 10, 10, 10));
+  await sealWith(page);
+  expect(await stepUntil(page, 'land')).toBe('land');
+  await expect(slab(page).locator('.mslab-label .num')).toHaveText('9.5');
+  await expect(page.locator('#screen .gbar[data-part=centering]')).toHaveClass(/glow-low/);
+  await stepMoment(page);
+  expect((await moment(page)).stage).toBe('slam');
+  await expect(page.locator('#mfx .mfx-slam.mint')).toHaveText('MINT 9.5');
+  await stepMoment(page);
+  await expectFinalBars(page, ['centering']);
+  expect(errors).toEqual([]);
+});

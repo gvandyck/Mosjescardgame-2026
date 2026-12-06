@@ -17,21 +17,22 @@
     const sc = s.scores || {};
     return '<ul class="gbars glass' + (fin ? ' final' : '') + '" aria-label="Grade report">' + PARTS.map(([k, name]) => {
       const v = sc[k] | 0;
-      return '<li class="gbar' + (fin && v === s.grade ? ' glow-low' : '') + '" data-part="' + k + '">' +
+      return '<li class="gbar' + (fin && v === Math.floor(s.grade) ? ' glow-low' : '') + '" data-part="' + k + '">' +
         '<span class="gname">' + name + '</span><span class="gtrack"><i class="gfill" style="--v:' + (v / 10) + '"></i></span>' +
         '<b class="gscore">' + v + '</b></li>';
     }).join('') + '</ul>';
   }
 
   /* The reel: three cycles of 1-10, then 1..grade, then the number after it (10 after a 9, 1 after a 10). */
-  function reelHtml(g) {
-    const rows = [];
+  /* Half grades (2 Dec): the reel spins on the whole part (9 for a 9.5) and the landing shows the full grade. */
+  function reelHtml(grade) {
+    const g = Math.floor(grade), rows = [];
     for (let c = 0; c < 3; c++) for (let n = 1; n <= 10; n++) rows.push(n);
     for (let n = 1; n <= g; n++) rows.push(n);
     rows.push(g >= 10 ? 1 : g + 1);
     const end = 30 + g - 1, over = g === 9 ? 1 : 0.3;
     return '<span class="greel" style="--reel-end:-' + end + 'em;--reel-over:' + over + 'em">' +
-      rows.map((n) => '<span>' + n + '</span>').join('') + '</span><span class="gplain">' + g + '</span>';
+      rows.map((n) => '<span>' + n + '</span>').join('') + '</span><span class="gplain">' + grade + '</span>';
   }
 
   function buzz(p) { if (global.UI && global.UI.buzz) global.UI.buzz(p); }
@@ -73,7 +74,7 @@
       slab.classList.remove('rolling');
       if (hooks.tier) slab.classList.add(hooks.tier);
       slab.classList.add('landed');
-      bars.forEach((li) => { if ((sc[li.dataset.part] | 0) === g) li.classList.add('glow-low'); });
+      bars.forEach((li) => { if ((sc[li.dataset.part] | 0) === Math.floor(g)) li.classList.add('glow-low'); });   // the lowest part sets the grade (also for a half grade)
       const small = slab.querySelector('.mslab-label .sl-grade small');
       if (small && hooks.label) { small.textContent = hooks.label; small.classList.add('gsmall'); }
     } });
@@ -90,9 +91,9 @@
         stageEl.classList.add('mfx-shake-big');
         buzz([50, 30, 50, 30, 120]);
       } });
-    } else if (g === 9) {
+    } else if (g >= 9) {   // 9 and 9.5 (half grades, 2 Dec): the smaller MINT slam
       out.push({ stage: 'slam', ms: M.ms('slam', 0.6), go() {
-        addTo(M.layer(), 'mfx-slam mint', 'MINT 9');
+        addTo(M.layer(), 'mfx-slam mint', 'MINT ' + g);
         stageEl.classList.add('mfx-shake');
         buzz([40]);
       } });
