@@ -108,7 +108,7 @@ export async function seededShell(page, seed = {}) {
     const hidden = seed.hidden || {}, copies = seed.copies || {}, rest = Object.assign({}, seed);
     delete rest.hidden; delete rest.copies;
     S.changeMe((p) => {
-      Object.assign(p, { starterDeck: { name: 'test', at: 0 } }, rest); // exact cards: no starter deck on top
+      Object.assign(p, { starterDeck: { id: 'sterke-jongens', name: 'test', at: 0 } }, rest); // exact cards: no starter deck on top
       p.collection = Object.assign({}, p.collection || {});
       p.copies = {};
       Object.keys(hidden).forEach((id) => { p.copies[id] = hidden[id].map((scores) => ({ finish: 'normal', scores })); });

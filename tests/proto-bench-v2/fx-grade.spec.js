@@ -18,7 +18,7 @@ test.use({ viewport: { width: 412, height: 915 } });
 
 /* One Gandoe copy with these scores (and finish), picked on #slabs-grade. */
 async function toPick(page, scores, finish = 'normal') {
-  const errors = await seededShell(page, { coins: 1000, collection: { [GANDOE]: 1 }, copies: { [GANDOE]: [{ finish, scores }] } });
+  const errors = await seededShell(page, { coins: 5000, collection: { [GANDOE]: 1 }, copies: { [GANDOE]: [{ finish, scores }] } });
   await page.goto(URL + '#slabs-grade');
   await expect.poll(() => route(page)).toBe('slabs-grade');
   await page.locator('#screen [data-pick="' + GANDOE + '"]').click();

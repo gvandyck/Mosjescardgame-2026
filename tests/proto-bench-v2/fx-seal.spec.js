@@ -16,7 +16,7 @@ test.use({ viewport: { width: 412, height: 915 } });
 
 /* One Gandoe copy whose corners (8) set the grade: "Solid 8.". Opens #slabs-grade and picks it. */
 async function toPick(page) {
-  const errors = await seededShell(page, { coins: 1000, collection: { [GANDOE]: 1 }, hidden: { [GANDOE]: [report(9, 8, 10, 9)] } });
+  const errors = await seededShell(page, { coins: 1900, collection: { [GANDOE]: 1 }, hidden: { [GANDOE]: [report(9, 8, 10, 9)] } });
   await page.goto(URL + '#slabs-grade');
   await expect.poll(() => route(page)).toBe('slabs-grade');
   await page.locator('#screen [data-pick="' + GANDOE + '"]').click();
