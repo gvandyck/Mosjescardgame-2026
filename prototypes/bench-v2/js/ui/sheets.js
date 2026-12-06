@@ -110,7 +110,7 @@
       { back: () => (back ? back() : UI.closeSheet()) });
   };
 
-  const PLAY_LABEL = { bench: 'Put on Bench', attach: 'Attach to…', place: 'Play Place', piecie: 'Play' };
+  const PLAY_LABEL = { bench: 'Put on de Bank', attach: 'Attach to…', place: 'Play Place', piecie: 'Play' };
   UI.inspectHand = function (uid) {
     const s = UI.st.g, v = UI.st.viewer, c = E.handCard(s.players[v], uid);
     if (!c) return;
@@ -161,14 +161,14 @@
   UI.chooseActiveSheet = function () {
     const s = UI.st.g, pl = s.players[UI.st.viewer];
     const ms = pl.hand.filter((c) => E.def(c).kind === 'mosje');
-    const h = '<h2>Choose your Active</h2><p>' + esc(pl.name) + ': pick the Mosje that starts in front. You can Bench the others on your turn.</p>' +
+    const h = '<h2>Choose your Active</h2><p>' + esc(pl.name) + ': pick the Mosje that starts in front. You can put the others on de Bank on your turn.</p>' +
       '<div class="picks">' + ms.map((c) => '<button class="pickbtn" data-do="pick" data-uid="' + c.uid + '">' + UI.card(c, '128px') + '</button>').join('') + '</div>';
     UI.openSheet(h, { pick: (el) => { UI.closeSheet(); UI.dispatch({ type: 'chooseActive', uid: el.dataset.uid }); } }, { dismiss: false, kind: 'queue' });
   };
 
   UI.promoteSheet = function () {
     const s = UI.st.g, pl = s.players[UI.st.viewer];
-    const h = '<h2>Move a Mosje up</h2><p>Your Active was Knocked Out. Pick who moves up from your Bench.</p>' +
+    const h = '<h2>Move a Mosje up</h2><p>Your Active was Knocked Out. Pick who moves up from de Bank.</p>' +
       '<div class="picks tiles">' + pl.bench.map((m) => UI.tile(s, m, { width: '104px' })).join('') + '</div>';
     UI.openSheet(h, { mos: (uid) => { UI.closeSheet(); UI.dispatch({ type: 'promote', uid }); } }, { dismiss: false, kind: 'queue' });
   };

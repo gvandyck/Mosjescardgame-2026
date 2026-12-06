@@ -23,11 +23,11 @@
   };
   P['kleine-taks'] = {
     check(s, p, res) {
-      if (!opp(s, p).bench.length) return 'Your opponent has no Benched Mosjes';
-      if (E.placeIs(s, 'zo-is-natuur')) return 'Zo is Natuur: no damage on Benched Mosjes';
+      if (!opp(s, p).bench.length) return 'Your opponent has no Mosjes on de Bank';
+      if (E.placeIs(s, 'zo-is-natuur')) return 'Zo is Natuur: no damage to Mosjes on de Bank';
       res.targetSide = 'opp'; res.targets = opp(s, p).bench.map((m) => m.uid); return '';
     },
-    run(s, f) { const t = tgt(s, f); E.putDamage(s, t, 20, f.p); log(s, f, E.nm(t) + ' (Bench) takes 20 damage.'); }
+    run(s, f) { const t = tgt(s, f); E.putDamage(s, t, 20, f.p); log(s, f, E.nm(t) + ' (de Bank) takes 20 damage.'); }
   };
   /* Rebouleh (Gandalf 5 Dec 2026, "hyper" like a Red Bull): your Active may attack twice this turn; sugar crash: it can't attack
      during your next turn. Any attack, the same one twice too. */

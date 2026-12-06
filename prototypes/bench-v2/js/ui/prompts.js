@@ -19,7 +19,7 @@
         const cp = E.calcAttack(s, att.active, me.active, f.index, { protector: true });
         t += ' With The Protector: ' + show(cp) + (cp.ko ? ' (still KO)' : '') + '.';
       }
-      if (r.options.some((o) => o.id === 'bodyguard')) t += ' Bodyguard: a Benched Mosje jumps in and takes it.';
+      if (r.options.some((o) => o.id === 'bodyguard')) t += ' Bodyguard: a Mosje on de Bank jumps in and takes it.';
       return t;
     }
     if (r.kind === 'piecie') return att.name + ' plays ' + E.nm(f.card) + ': ' + E.def(f.card).text;

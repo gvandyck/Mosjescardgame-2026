@@ -47,7 +47,7 @@
     const q = head(s, 'promote');
     const pl = s.players[q.player];
     const i = pl.bench.findIndex((m) => m.uid === a.uid);
-    if (i < 0) throw new Error('Pick a Benched Mosje');
+    if (i < 0) throw new Error('Pick a Mosje on de Bank');
     pl.active = pl.bench.splice(i, 1)[0];
     pl.active.movedUp = true;
     E.log(s, pl.name + ' moves ' + E.nm(pl.active) + ' up to Active.', { p: q.player });
@@ -73,7 +73,7 @@
     const info = inst && E.playInfo(s, p, inst);
     if (!info || !info.ok || info.kind !== 'bench') throw new Error(info ? info.reason : 'No such card');
     pl.bench.push(E.toPlay(E.takeFromHand(pl, a.uid)));
-    E.log(s, pl.name + ' puts ' + E.full(inst) + ' on the Bench.', { p });
+    E.log(s, pl.name + ' puts ' + E.full(inst) + ' on de Bank.', { p });
   };
 
   H.place = function (s, a) {
@@ -106,7 +106,7 @@
     const info = E.retreatInfo(s, p);
     if (!info.ok) throw new Error(info.reason);
     const i = pl.bench.findIndex((m) => m.uid === a.target);
-    if (i < 0) throw new Error('Pick a Benched Mosje');
+    if (i < 0) throw new Error('Pick a Mosje on de Bank');
     E.pay(s, p, a.pay, info.cost, 'active');
     if (info.arcade) pl.arcadeUsed = true;
     const old = E.swapActive(pl, a.target);
@@ -122,7 +122,7 @@
     if (info.id === 'youri-speedrunner') {
       pl.abilityUsed = true;
       E.draw(s, p, 1);
-      E.log(s, 'Youri (Bench): ' + pl.name + ' draws 1.', { p });
+      E.log(s, 'Youri (de Bank): ' + pl.name + ' draws 1.', { p });
       return;
     }
     const t = info.targets.indexOf(a.target) >= 0 ? a.target : info.targets[0];

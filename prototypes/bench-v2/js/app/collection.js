@@ -151,13 +151,30 @@
 
   /* The grade guess per copy is the Slabs screen's block (MosjesSlabs.mountCondition, Gandalf 29 Nov); shown when that code is there. */
   const hasCondition = () => !!(global.MosjesSlabs && global.MosjesSlabs.mountCondition);
+  /* Previous / next card in the viewer (Gandalf, 6 Dec: "its annoying having to zoom out/in per card"): the cards you own,
+     in the grid's order and filter (Missing shows none, so then all you own). Wraps around at the ends. */
+  function navList() {
+    const p = Save.me(), f = FILTERS.find((x) => x[0] === filter);
+    const own = CARDS.filter((c) => p.collection[c.id] > 0);
+    const shown = filter === 'missing' ? own : own.filter((c) => f[2](c));
+    return shown.map((c) => c.id);
+  }
+  const navRow = () => (navList().length > 1
+    ? '<div class="coll-nav"><button class="btn nav-step" data-step="-1" aria-label="Previous card">‹</button><button class="btn primary" data-do="close">Close</button><button class="btn nav-step" data-step="1" aria-label="Next card">›</button></div>'
+    : '<button class="btn primary" data-do="close">Close</button>');
+  let viewId = null;
+  function stepViewer(el, d) {
+    const list = navList(), i = list.indexOf(viewId);
+    if (list.length < 2) return;
+    openViewer(el, list[((i < 0 ? 0 : i + d) % list.length + list.length) % list.length], null, d);
+  }
   function viewer(c, n) {
     const p = Save.me(), cond = hasCondition() && n > 0, list = Copies.list(p, c.id);
     const fins = ['confetti', 'holo'].map((f) => [f, list.filter((x) => x.finish === f).length]).filter((x) => x[1]);
     return '<div class="coll-view" role="dialog" aria-modal="true" aria-label="' + esc(cardLabel(c)) + '" data-do="close">' +
       '<div class="coll-view-in' + (cond ? ' has-cond' : '') + '"><div class="coll-view-card">' + viewCard(c, Copies.best(p, c.id)) +
       (rarity(c) ? '<p class="rarity">' + esc(rarity(c)) + '</p>' : '') + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + (fins.length ? ' (' + fins.map((x) => x[1] + ' ✦ ' + FIN_NAME[x[0]]).join(', ') + ')' : '') + ' · #' + no(c) + '</p>' +
-      '<button class="btn primary" data-do="close">Close</button></div>' +
+      navRow() + '</div>' +
       (cond ? '<div class="coll-cond"></div>' : '') + '</div></div>';
   }
 
@@ -196,6 +213,8 @@
       const t = ev.target;
       const close = t.closest('[data-do=close]');
       if (close && (close.tagName === 'BUTTON' || t === close)) { closeViewer(); return; }
+      const st = t.closest('.coll-view [data-step]');
+      if (st) { stepViewer(el, +st.dataset.step); return; }
       if (t.closest('.coll-view .holo-host')) { if (!Holo.wasDrag()) closeViewer(); return; }   // tap the card again: back it goes
       if (t.closest('.coll-view')) return;
       if (deckMode && global.MosjesDeckUI && global.MosjesDeckUI.handle(t)) { draw(el); return; }
@@ -217,10 +236,17 @@
     };
   }
 
-  function onKey(ev) { if (ev.key === 'Escape') closeViewer(); }
+  function onKey(ev) {
+    if (ev.key === 'Escape') { closeViewer(); return; }
+    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    if ((global.MosjesCondZoom && global.MosjesCondZoom.isOpen()) || (global.MosjesConfirm && global.MosjesConfirm.isOpen())) return;   // those use the arrows themselves
+    const el = document.getElementById('screen');
+    if (el && el.querySelector('.coll-view [data-step]')) { ev.preventDefault(); stepViewer(el, ev.key === 'ArrowRight' ? 1 : -1); }
+  }
   let fromBtn = null;   // the grid card the open viewer's card flew out of
-  function openViewer(el, id, btn) {
+  function openViewer(el, id, btn, dir) {
     closeViewer(true);
+    viewId = id;
     el.insertAdjacentHTML('beforeend', viewer(card(id), Save.me().collection[id] || 0));
     const v = el.querySelector('.coll-view'), host = v.querySelector('.holo-host');
     const box = v.querySelector('.coll-cond');
@@ -228,13 +254,14 @@
     if (box) global.MosjesSlabs.mountCondition(box, id, deckMode ? 0 : Math.max(0, Copies.bestIndex(Save.me(), id)), (n, copy) => showCopy(v, id, copy));
     if (box) box._onDeck = () => { deckDirty = true; };   // a copy swapped in: redraw the deck panel when the viewer closes
     if (box) box._onSold = () => { closeViewer(true); deckDirty = false; draw(el); if (Save.me().collection[id] > 0) openViewer(el, id); };   // sold a copy (sell-raw.js): fresh counts and coins
-    if (Holo && host) {
+    if (dir) v.classList.add(dir > 0 ? 'nav-in-next' : 'nav-in-prev');   // previous / next: a short slide, no spin
+    else if (Holo && host) {
       fromBtn = btn || null;
       v.classList.add('hl-pop');
       Holo.pop(host, fromBtn);
       if (fromBtn) fromBtn.classList.add('hl-away');
     }
-    v.querySelector('.btn').focus({ preventScroll: true });
+    v.querySelector(dir ? '[data-step="' + (dir > 0 ? 1 : -1) + '"]' : '.btn.primary').focus({ preventScroll: true });
     global.addEventListener('keydown', onKey);
   }
   function showCopy(v, id, copy) {

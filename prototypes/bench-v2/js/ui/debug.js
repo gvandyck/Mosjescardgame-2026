@@ -40,7 +40,7 @@
     const out = ['P' + i + ' ' + p.name + (s.current === i ? ' (current)' : '') + ': KO ' + p.ko.length + '/3 · Hand ' + p.hand.length +
       ' · Deck ' + p.deck.length + ' · Discard ' + p.discard.length + ' · attached this turn: ' + (p.attached ? 'yes' : 'no') + ' · retreated: ' + (p.retreated ? 'yes' : 'no')];
     out.push('  Active: ' + (p.active ? mosLine(s, p.active) : '-'));
-    p.bench.forEach((m) => out.push('  Bench: ' + mosLine(s, m)));
+    p.bench.forEach((m) => out.push('  de Bank: ' + mosLine(s, m)));
     out.push('  Hand: ' + (p.hand.map((c) => E.def(c).name + ' [' + c.uid + ']').join(', ') || '-'));
     out.push('  Discard: ' + (p.discard.map((c) => E.def(c).name).join(', ') || '-'));
     return out;

@@ -85,7 +85,7 @@
       case 'Ongevraagd Advies': if (def) { def.cantRetreatOn = s.turn + 1; E.log(s, E.nm(def) + " can't retreat next turn.", { p }); } break;
       case 'Binti Brandt': case 'Headshot': {
         const n = atk.name === 'Headshot' ? 30 : 20, t = benchT(opp.bench);
-        if (t && E.putDamage(s, t, n, p)) E.log(s, E.nm(t) + ' (Bench) takes ' + n + ' damage.', { p });
+        if (t && E.putDamage(s, t, n, p)) E.log(s, E.nm(t) + ' (de Bank) takes ' + n + ' damage.', { p });
         break;
       }
       case 'Aloha Tech Support': if (pl.bench.length) fromDiscard(s, p, benchT(pl.bench), 'Aloha Tech Support'); break;

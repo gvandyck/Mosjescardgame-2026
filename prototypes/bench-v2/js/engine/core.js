@@ -94,7 +94,7 @@
   /* Put damage on a Mosje (not an attack). Zo is Natuur: none on Benched Mosjes. Returns the damage put on. */
   E.putDamage = function (s, m, n, p) {
     if (E.onBench(s, m) && E.placeIs(s, 'zo-is-natuur')) {
-      E.log(s, 'Zo is Natuur: no damage on ' + E.nm(m) + ' (Bench).', { p });
+      E.log(s, 'Zo is Natuur: no damage on ' + E.nm(m) + ' (de Bank).', { p });
       return 0;
     }
     m.damage += n;
@@ -104,7 +104,7 @@
   /* Swap the Active with a Benched Mosje (retreat, switch, Bodyguard). */
   E.swapActive = function (pl, benchUid) {
     const i = pl.bench.findIndex((m) => m.uid === benchUid);
-    if (i < 0) throw new Error('Pick a Benched Mosje');
+    if (i < 0) throw new Error('Pick a Mosje on de Bank');
     const old = pl.active;
     pl.active = pl.bench[i];
     pl.bench[i] = old;

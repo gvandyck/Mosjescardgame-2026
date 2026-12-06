@@ -47,7 +47,7 @@
     const id = a.use === true ? q.options[0] : a.use;
     if (q.options.indexOf(id) < 0) throw new Error('You can’t play that now');
     const card = pl.hand.find((c) => c.id === id);
-    if (id === 'bodyguard' && a.target && !pl.bench.some((m) => m.uid === a.target)) throw new Error('Pick a Benched Mosje');
+    if (id === 'bodyguard' && a.target && !pl.bench.some((m) => m.uid === a.target)) throw new Error('Pick a Mosje on de Bank');
     s.queue.shift();
     E.pay(s, p, a.pay, E.def(card).cost || 0, 'all');
     pl.discard.push(E.takeFromHand(pl, card.uid));

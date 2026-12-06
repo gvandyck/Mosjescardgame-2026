@@ -29,8 +29,8 @@
         '<button class="btn primary" data-do="start">Start</button>' +
         (window.Shell ? '<button class="btn ghost" data-do="home">Back to Play</button>' : '') +
         '<p class="label">How to play</p><ul class="rules">' +
-        '<li>Knock Out <b>3</b> of their Mosjes to win. Only the Actives fight; up to 3 wait on the Bench.</li>' +
-        '<li>Each turn: draw 1, attach <b>1 Energy</b>, Bench Mosjes, play Piecies and 1 Place, retreat once.</li>' +
+        '<li>Knock Out <b>3</b> of their Mosjes to win. Only the Actives fight; up to 3 wait on de Bank.</li>' +
+        '<li>Each turn: draw 1, attach <b>1 Energy</b>, put Mosjes on de Bank, play Piecies and 1 Place, retreat once.</li>' +
         '<li>Attacks need the Energy pips shown (white = any). Nothing is spent. <b>Attacking ends your turn.</b></li>' +
         '<li>Piecies and Snelle cost Energy: discard that many attached Energy from your Mosjes.</li>' +
         '<li>Physical beats Digital beats Creative beats Physical: +20. Tap any card to read it.</li></ul>';

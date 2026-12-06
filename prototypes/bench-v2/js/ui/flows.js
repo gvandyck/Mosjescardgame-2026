@@ -21,7 +21,7 @@
 
   /* The banner prompt for a Piecie's target. */
   const PROMPT = {
-    'kleine-taks': 'Kleine Taks: pick their Benched Mosje (20 damage)',
+    'kleine-taks': 'Kleine Taks: pick their Mosje on de Bank (20 damage)',
     'harde-didde': 'Harde Didde: pick their Mosje (30 HP or less left)', 'bong-hit-demolition': 'Bong Hit Demolition: pick their Mosje with a tool',
     'de-belt': 'De Belt: pick their Mosje with a tool', 'protein-shake': 'Protein Shake: pick a Physical Mosje', 'texas-pizza': 'Texas Pizza: who eats?'
   };
@@ -81,8 +81,8 @@
     F.pick('Tuk: who heals 10?', ab.targets, (t) => UI.dispatch({ type: 'ability', uid: ab.uid, target: t }));
   };
 
-  const BENCH_PROMPT = { 'Binti Brandt': 'pick their Benched Mosje (20 damage)', 'Headshot': 'pick their Benched Mosje (30 damage)',
-    'Aloha Tech Support': 'pick a Benched Mosje for the Energy', 'Muurtje Over': 'who switches in?' };
+  const BENCH_PROMPT = { 'Binti Brandt': 'pick their Mosje on de Bank (20 damage)', 'Headshot': 'pick their Mosje on de Bank (30 damage)',
+    'Aloha Tech Support': 'pick a Mosje on de Bank for the Energy', 'Muurtje Over': 'who switches in?' };
   F.attack = function (index) {
     const s = UI.st.g, v = UI.st.viewer, x = E.attackInfo(s, v)[index];
     if (!x || !x.ok) { UI.toast(x ? x.reason : 'No attack'); return; }

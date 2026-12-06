@@ -90,6 +90,14 @@
 .coll-view-card p b { color: var(--ui-text); }
 .coll-view-card p.rarity { color: var(--ui-text); font: 800 13px/1 var(--font-head); letter-spacing: .12em; text-transform: uppercase; }
 .coll-view-card .btn { min-width: 160px; }
+/* Previous / next card (6 Dec): ‹ Close › under the card; a short slide when you step. */
+.coll-nav { display: flex; align-items: center; gap: 10px; }
+.coll-view-card .coll-nav .nav-step { min-width: 52px; width: 52px; padding: 0; font: 700 26px/1 var(--font-head); }
+.nav-in-next .coll-view-card > :first-child { animation: nav-in-next .24s cubic-bezier(.2,.8,.3,1) both; }
+.nav-in-prev .coll-view-card > :first-child { animation: nav-in-prev .24s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes nav-in-next { from { transform: translateX(36px); opacity: 0; } }
+@keyframes nav-in-prev { from { transform: translateX(-36px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .nav-in-next .coll-view-card > :first-child, .nav-in-prev .coll-view-card > :first-child { animation: none; } }
 
 /* ===== Desktop (1100px and wider): vault on the left, the grid on the right ===== */
 @media (min-width: 1100px) {

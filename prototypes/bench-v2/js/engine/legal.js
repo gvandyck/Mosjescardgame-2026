@@ -16,7 +16,7 @@
     const pl = s.players[p], d = E.def(inst);
     const no = (reason) => ({ ok: false, reason });
     if (!E.inMain(s, p)) return no('Not your turn');
-    if (d.kind === 'mosje') return pl.bench.length < 3 ? { ok: true, kind: 'bench' } : no('Your Bench is full');
+    if (d.kind === 'mosje') return pl.bench.length < 3 ? { ok: true, kind: 'bench' } : no('De Bank is full');
     if (d.kind === 'energy') {
       if (pl.attached) return no('You already attached Energy this turn');
       return { ok: true, kind: 'attach', targetSide: 'own', targets: E.mosjesOf(pl).map((m) => m.uid) };
@@ -69,7 +69,7 @@
     if (!E.inMain(s, p)) return no('Not your turn');
     if (!m) return no('No Active');
     if (pl.retreated) return no('You already retreated this turn');
-    if (!pl.bench.length) return no('Nobody on your Bench');
+    if (!pl.bench.length) return no('Nobody on de Bank');
     if (m.cantRetreatOn === s.turn) return no(E.nm(m) + ' can’t retreat this turn');
     let cost = E.retreatCost(m);
     const arcade = E.placeIs(s, 'arcade') && E.def(m).type === 'Digital' && !pl.arcadeUsed && cost > 0;

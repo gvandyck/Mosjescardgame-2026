@@ -24,7 +24,7 @@
   function benchRow(s, side) {
     const pl = s.players[side];
     let h = pl.bench.map((m) => tileFor(s, m, side, false)).join('');
-    for (let i = pl.bench.length; i < 3; i++) h += '<div class="tile empty" style="--tw:var(--bw)">Bench</div>';
+    for (let i = pl.bench.length; i < 3; i++) h += '<div class="tile empty" style="--tw:var(--bw)">De Bank</div>';
     return h;
   }
 
