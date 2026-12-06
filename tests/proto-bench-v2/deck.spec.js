@@ -116,7 +116,7 @@ test('Pick the copy: the most worn goes in first, swap a better one in from the 
   expect(await page.evaluate(() => window.MosjesDeck.copiesOf(window.MosjesSave.me(), 'gandoe-destroyer'))).toEqual([all[1]]);
   await expect(page.locator('.cond-deck.in')).toContainText('Grading it takes it out of your deck');
   // Slab the deck copy: it leaves the deck.
-  await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.coins = 999; }));
+  await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.coins = 2000; }));   // Gandoe is a Rare: grading costs 1300 (6 Dec)
   const r = await page.evaluate((u) => { const l = window.MosjesSave.me().copies['gandoe-destroyer']; return window.MosjesSlabs.seal('gandoe-destroyer', l.findIndex((c) => c.uid === u)); }, all[1]);
   expect(r.slab).toBeTruthy();
   expect(await page.evaluate(() => window.MosjesDeck.copiesOf(window.MosjesSave.me(), 'gandoe-destroyer'))).toEqual([]);

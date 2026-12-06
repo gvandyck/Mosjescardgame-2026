@@ -129,7 +129,7 @@ test.describe('slabs at 1920×1080', () => {
     await page.evaluate((r) => {
       const S = window.MosjesSave;
       S.reset(); S.create('Gandalf'); window.MosjesCollection.giveStarter('sterke-jongens');
-      S.changeMe((p) => Object.assign(p, { coins: 1000, collection: { 'binti-sharp-tongue': 1 },
+      S.changeMe((p) => Object.assign(p, { coins: 2000, collection: { 'binti-sharp-tongue': 1 },
         copies: { 'binti-sharp-tongue': [{ finish: 'normal', scores: r }] } }));
     }, report(9, 9, 10, 9));
     // Graded result: seal Binti (a Rare: no foil).
