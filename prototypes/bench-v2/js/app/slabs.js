@@ -365,7 +365,7 @@
       (s.listing ? '<p class="slab-listed"><span class="pin sale">For sale</span> Listed for players: no showcase while it is listed.</p>' : '') +
       '<div class="detail-actions"><button class="btn ' + (on ? '' : 'primary') + ' big" data-do="feature" aria-pressed="' + on + '"' + (s.listing ? ' disabled' : '') + '>' + (on ? 'Your showcase slab' : 'Make it my showcase') + '</button>' +
       (global.MosjesMarketSell ? '<button class="btn big" data-do="sell">' + (s.listing ? 'Your listing' : 'Sell this slab') + '</button>' : '') +
-      '<button class="btn big" data-do="how" aria-expanded="false">How grading works</button></div>' +
+      '<button class="btn big" data-do="how" aria-expanded="false">How grading works</button>' + zoomBtn() + '</div>' +
       '<section class="glass how" hidden><h3>How grading works</h3><ul>' +
       '<li>Every card you own has a secret grade from the moment it is yours. You can’t see it until you slab it.</li>' +
       '<li>Look at a card first: each flaw you can see (off-centre, a dinged corner, a crease, a paint scrape) takes 1 point off that part, a small one (a scuff, a faint crease) ½ point.</li>' +
@@ -379,6 +379,7 @@
       if (b.dataset.do === 'vault') Shell.go('slabs');
       if (b.dataset.do === 'feature' && !s.listing) { Save.changeMe((q) => { vault(q).featured = s.id; }); renderDetail(el); }
       if (b.dataset.do === 'sell') global.MosjesMarketSell.open(s.id);
+      if (b.dataset.do === 'zoom') zoom(s);
       if (b.dataset.do === 'how') {
         const box = el.querySelector('.how'); box.hidden = !box.hidden;
         b.setAttribute('aria-expanded', String(!box.hidden));
@@ -387,6 +388,20 @@
     };
   }
 
+  /* Super zoom on a whole slab (Gandalf, 6 Dec 2026: "i also wanna zoom into this card, its the slab!!"): js/app/card-zoom.js. */
+  function zoom(s) {
+    if (!global.MosjesCardZoom || !s) return;
+    global.MosjesCardZoom.open(slab(s, { width: 'min(88vw, calc(80vh / 1.5))', holo: true }), 'Slab, zoomed in');
+  }
+  const zoomBtn = () => (global.MosjesCardZoom ? '<button class="btn big" data-do="zoom" aria-label="Zoom in on this slab">⤢ Zoom</button>' : '');
+  /* A slab of yours as a pop-up over the page you are on (Gandalf, 6 Dec: from the Collection, so you can go back to it).
+     The Market's look-closer pop-up (js/app/market-look.js), with a way through to the Slab Vault page. */
+  function peek(id) {
+    const p = Save.me(), s = p && p.slabs.find((x) => x.id === id);
+    if (!s) return;
+    if (!global.MosjesMarketLook) { open(id); return; }
+    global.MosjesMarketLook.open(s, { title: 'Your Slab Vault', zoom: true, action: { label: 'Open in Slab Vault', run: () => open(id) } });
+  }
   /* Open one slab's detail (Collection and Dashboard call this). */
   function open(id) {
     Save.changeMe((p) => { vault(p).open = id; });
@@ -401,5 +416,5 @@
   });
   Shell.route('slab', { render: renderDetail, needsPlayer: true });
 
-  global.MosjesSlabs = { fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf, featured: () => { const p = Save.me(); return p ? featuredSlab(p) : null; } };
+  global.MosjesSlabs = { fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, peek, zoom, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf, featured: () => { const p = Save.me(); return p ? featuredSlab(p) : null; } };
 })(window, window.Shell, window.MosjesSave, window.MosjesEngine, window.MosjesCards);

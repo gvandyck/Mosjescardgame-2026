@@ -254,7 +254,7 @@
       const c = t.closest('[data-card]');
       if (c) { openViewer(el, c.dataset.card, c); return; }
       const sl = t.closest('[data-slab]');
-      if (sl) { if (global.MosjesSlabs && global.MosjesSlabs.open) global.MosjesSlabs.open(sl.dataset.slab); else Shell.go('slabs'); return; }
+      if (sl) { if (global.MosjesSlabs && global.MosjesSlabs.peek) global.MosjesSlabs.peek(sl.dataset.slab); else Shell.go('slabs'); return; }   // a pop-up: you stay in the Collection (6 Dec)
       if (t.closest('[data-do=slabs]')) { Shell.go(global.MosjesSlabs ? 'slabs-grade' : 'slabs'); return; }
       const d = t.closest('[data-do]');
       if (d && d.dataset.do === 'deck') { if (global.MosjesSellPickUI) global.MosjesSellPickUI.off(); deckMode = !deckMode; if (global.MosjesDeckUI) global.MosjesDeckUI.clearMsg(); draw(el); return; }
