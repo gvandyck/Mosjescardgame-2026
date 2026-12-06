@@ -132,16 +132,14 @@ async function playGame(page, { seed, mode, forceReact, shotDir }) {
   return { s, errors, steps };
 }
 
-test('vs Bot: a full game by taps, to the end screen and Copy summary', async ({ page }) => {
+test('vs Bot: a full game by taps, to the end screen (Play again + Home only)', async ({ page }) => {
   const { s, errors } = await playGame(page, { seed: 'phone-1', mode: 'bot', shotDir: process.env.SHOT_DIR });
   expect(errors).toEqual([]);
   expect(s.phase).toBe('over');
   expect(s.winner === 0 || s.winner === 1).toBe(true);
-  await page.locator('#layer [data-do=rate][data-v="fun:4"]').click();
-  await page.locator('#layer [data-do=copy]').click();
+  await expect(page.locator('#layer .panel button')).toHaveText(['Play again', 'Home']);
   const summary = await page.evaluate(() => window.UI.summaryText());
   expect(summary).toContain('Seed: phone-1');
-  expect(summary).toContain('Fun: 4/5');
 });
 
 test('Hot-seat: pass cover, Snelle reactions and Knock Outs + promote, by taps', async ({ page }) => {

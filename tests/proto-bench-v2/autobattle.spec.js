@@ -70,8 +70,10 @@ test('From the lobby: the opponent list, a fight against a friend, Skip, coins a
   }
   if (SHOTS) await page.screenshot({ path: SHOTS + '/autobattle-end.png' });
 
-  // Pick another opponent → back to the list, the record shows
-  await end.locator('[data-do=opponents]').click();
+  // Home → dashboard; the Auto battle list shows the record
+  await end.locator('[data-do=home]').click();
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe(await page.evaluate(() => window.Shell.home()));
+  await page.evaluate(() => window.Shell.go('autobattle'));
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('autobattle');
   await expect(page.locator('#screen [data-k=left]')).toContainText('9 of 10');
   if (r.result !== 'draw') await expect(opps(page).nth(0)).toContainText(r.result === 'win' ? '0 W · 1 L' : '1 W · 0 L');

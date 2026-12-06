@@ -72,24 +72,12 @@
       'Biggest annoyance: ' + (r.annoy || '-')].join('\n');
   };
 
-  function copy(text) {
-    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => true, () => fallback(text));
-    return Promise.resolve(fallback(text));
-  }
-  function fallback(text) {
-    const ta = document.getElementById('summary');
-    if (!ta) return false;
-    ta.value = text; ta.hidden = false; ta.focus(); ta.select();
-    try { return document.execCommand('copy'); } catch (e) { return false; }
-  }
-
   /* stopped: true when the player chose Stop and rate. */
   UI.showEnd = function (stopped) {
     const st = UI.st, s = st.g;
     if (!s) return;
     st.ended = true;
     st.rating = st.rating || {};
-    const r = st.rating;
     const mins = Math.max(1, Math.round((Date.now() - s.startedAt) / 60000));
     let head;
     if (s.phase === 'over' && s.winner !== null && s.winner !== undefined) {
@@ -97,25 +85,13 @@
       head = (youWon === null ? esc(s.players[s.winner].name) + ' wins!' : st.auto ? (youWon ? 'Your deck wins!' : 'Your deck lost') : youWon ? 'You win!' : 'The bot wins') + '</h2><p>' + esc(s.reason);
     } else if (st.auto && s.phase === 'over') head = 'A draw</h2><p>' + esc(s.reason);
     else head = (stopped ? 'Stopped' : 'Time’s up') + '</h2><p>' + esc(s.reason || 'Stopped before the end.');
-    const rate = (key, label) => '<label class="fld">' + label + '</label>' + seg('rate', [1, 2, 3, 4, 5].map((n) => [key + ':' + n, String(n)]), key + ':' + (r[key] || 0));
+    /* Two choices only: Play again, Home (Gandalf, 6 Dec: KISS). */
     const draw = () => {
       const h = '<p class="eyebrow">Game over</p><h2>' + head + '</p>' + reward() + '<p>' + s.turn + ' turns · ' + mins + ' min · KOs ' + s.players.map((p) => esc(p.name) + ' ' + p.ko.length + '/3').join(' · ') + '</p>' +
-        rate('fun', 'Fun') + rate('choices', 'Meaningful choices') + rate('wait', 'Waiting time (5 = no waiting)') +
-        '<label class="fld">Best moment<input id="best" value="' + esc(r.best || '') + '"></label>' +
-        '<label class="fld">Biggest annoyance<input id="annoy" value="' + esc(r.annoy || '') + '"></label>' +
-        '<textarea id="summary" class="summary" rows="8" readonly hidden></textarea>' +
-        '<div class="row"><button class="btn primary" data-do="copy">Copy summary</button><button class="btn" data-do="again">Play again</button></div>' +
-        (st.auto && window.Shell ? '<div class="row"><button class="btn primary" data-do="opponents">Pick another opponent</button></div>' : '') +
-        (window.Shell ? '<div class="row"><button class="btn" data-do="home">Back to Play</button></div>' : '') +
-        '<div class="row"><button class="btn ghost" data-do="board">Back to the board</button><button class="btn ghost" data-do="newGame">New game</button></div>';
+        '<div class="row"><button class="btn primary" data-do="again">Play again</button><button class="btn" data-do="home">Home</button></div>';
       UI.openSheet(h, {
-        rate: (el) => { keep(); const [k, n] = el.dataset.v.split(':'); r[k] = +n; draw(); },
-        copy: () => { keep(); copy(UI.summaryText()).then((ok) => UI.toast(ok ? 'Summary copied. Paste it into the chat.' : 'Select the text above and copy it.')); },
-        again: () => { keep(); UI.closeSheet(); UI.startGame(''); },
-        board: () => { keep(); UI.closeSheet(); },
-        home: () => { keep(); UI.closeSheet(); UI.toDashboard(); },
-        opponents: () => { keep(); UI.closeSheet(); window.Shell.go('autobattle'); },
-        newGame: () => { keep(); UI.closeSheet(); UI.showStart(); }
+        again: () => { UI.closeSheet(); UI.startGame(''); },
+        home: () => { UI.closeSheet(); if (window.Shell) UI.toDashboard(); else UI.showStart(); }
       }, { dismiss: false, center: true, cls: 'end', kind: 'end' });
     };
     /* What this game added to the save (js/app/boot.js fills st.reward when a Player vs Bot game ends). */
@@ -135,7 +111,6 @@
       if (!list.length) return '<p class="wear-note">Your cards came through this game without a scratch.</p>';
       return '<p class="wear-note"><b>Wear:</b> ' + list.map((x) => esc(E.defs[x.id].name) + ' (' + PART[x.part] + ' ' + x.from + ' → ' + x.to + ')').join(', ') + '</p>';
     }
-    const keep = () => { const b = document.getElementById('best'), a = document.getElementById('annoy'); if (b) r.best = b.value.trim(); if (a) r.annoy = a.value.trim(); };
     draw();
   };
 })(window.UI, window.MosjesEngine);
