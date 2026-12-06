@@ -106,3 +106,38 @@ test('two buyers race for one Market slab: one gets it, the other "Someone was f
   expect((await docs(request, 'stock')).length).toBe(0);
   expect((await docs(request, 'sales')).map((s) => s.kind).sort()).toEqual(['market', 'quick']);
 });
+
+test('Sold to the Market (6 Dec): a slab one friend sold shows live for another, and the daily refresh swaps only the 3 deals', async ({ browser, request }) => {
+  const anna = await join(browser, 'anna@test.nl', 'Anna', [SLAB('sa1', 'michelle-iron-tuk', 9)]);
+  const bob = await join(browser, 'bob@test.nl', 'Bob', []);
+  await bob.goto(URL + '#market');
+  await expect(bob.locator('.mk-deals .mk-deal')).toHaveCount(3);
+  await expect(bob.locator('.mk-shelf')).toHaveCount(0);   // nothing sold to the Market yet
+  const dealIds = () => bob.evaluate(() => MarketService.getWeeklyDeals().then((w) => w.deals.map((d) => d.id)));
+  const before = await dealIds();
+
+  // Anna sells her 9 to the Market: it appears in Bob's list by itself, newest first, under the deals row.
+  const sold = await anna.evaluate(() => MarketService.quickSell('sa1'));
+  expect(sold.coins).toBeGreaterThan(0);
+  await expect(bob.locator('.mk-shelf .mk-shelf-item')).toHaveCount(1);
+  await expect(bob.locator('.mk-shelf .mk-shelf-item')).toContainText('Michelle');
+
+  // The daily refresh: the shared market clock moves one day (what the admin's "+1 day" does), Bob opens the board again.
+  const r = await request.patch(FS + '/v1/projects/' + P + '/databases/(default)/documents/market/world?updateMask.fieldPaths=offset',
+    { headers: OWNER, data: { fields: { offset: { integerValue: String(24 * 3600e3) } } } });
+  expect(r.ok()).toBe(true);
+  await bob.goto(URL + '#market');
+  await expect(bob.locator('.mk-deals .mk-deal')).toHaveCount(3);
+  await expect.poll(async () => (await dealIds()).filter((id) => before.includes(id)).length).toBe(0);   // 3 brand-new house deals
+  await expect(bob.locator('.mk-shelf .mk-shelf-item')).toHaveCount(1);   // the sold slab is still there
+  expect((await docs(request, 'stock')).map((s) => s.cardId)).toEqual(['michelle-iron-tuk']);
+
+  // Bob buys it from the list: gone from the stock, in his vault.
+  await bob.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 99999; }));
+  await bob.locator('.mk-shelf [data-stockbuy]').click();
+  await bob.locator('.mk-confirm [data-c=yes]').click();
+  await expect(bob.locator('.mk-msg')).toContainText('Bought!');
+  await expect(bob.locator('.mk-shelf')).toHaveCount(0);
+  expect((await docs(request, 'stock')).length).toBe(0);
+  expect(anna.errors.concat(bob.errors)).toEqual([]);
+});

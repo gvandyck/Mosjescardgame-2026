@@ -63,6 +63,11 @@
 .mk-offer { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 18px; }
 .btn.small { min-height: 44px; padding: 0 14px; font-size: 14px; }
 
+/* Sold to the Market: every slab friends sold to it, under the 3 Daily Deals (6 Dec) */
+.mk-shelf { margin-top: 18px; }
+.mk-shelf ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mk-shelf .mk-offer .mk-price { flex: none; }
+
 /* the board */
 .mk-filters { display: flex; flex-wrap: wrap; gap: 10px 12px; padding: 12px 14px; border-radius: 20px; margin-bottom: 14px; align-items: flex-end; }
 .mk-f { display: flex; flex-direction: column; gap: 4px; font: 700 12px/1 var(--font-body); color: var(--ui-muted); }
@@ -154,6 +159,7 @@ body[data-route="game"] .mk-dev { display: none; }
 @media (min-width: 1100px) {
   .market-page { --mk-card-w: 118px; --deal-w: 168px; --mk-big-w: 300px; --sell-w: 330px; --trade-w: 150px; max-width: 1400px; }
   .mk-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); }
+  .mk-shelf ul { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); }
   .mk-card-cols, .sell-cols { flex-direction: row; align-items: flex-start; gap: 32px; }
   .mk-card-big, .sell-stage { flex: none; position: sticky; top: 24px; }
   .mk-trades { display: grid; grid-template-columns: repeat(2, 1fr); }

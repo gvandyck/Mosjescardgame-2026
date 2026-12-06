@@ -7,8 +7,9 @@
   E.inMain = (s, p) => s.phase === 'main' && !s.queue.length && !s.flow && s.current === p;
 
   E.toolLimit = (m) => (m.id === 'jeffrey-strongman' ? 3 : 2);
-  /* Can this tool go onto this Mosje? Max 2 tools (Jeffrey 3), max 1 Pet (RULES.md §8). */
-  E.toolFits = (m, tool) => m.tools.length < E.toolLimit(m) && !(E.isPet(tool) && m.tools.some(E.isPet));
+  /* Can this tool go onto this Mosje? Max 2 tools (Jeffrey 3), max 1 Pet (RULES.md §8); a tool with onlyType (Yoke & Pedals: Digital) only on that type. */
+  E.toolFits = (m, tool) => m.tools.length < E.toolLimit(m) && !(E.isPet(tool) && m.tools.some(E.isPet))
+    && (!E.def(tool).onlyType || E.def(m).type === E.def(tool).onlyType);
   E.placeLocked = (s) => (s.lasting || []).some((l) => l.id === 'shhh-popo');
 
   /* Info for playing a hand card. { ok, reason, cost, kind, targets, targetSide, energyFromHand } */

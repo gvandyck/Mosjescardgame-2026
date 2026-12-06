@@ -87,6 +87,12 @@
         listings: s.listings.filter((l) => l.slab.cardId === cardId).map((l) => Object.assign(clone(l), { live: W.price(l.slab.cardId, l.slab.grade, l.slab.finish || 'normal') })), change: change(cardId), trending: W.trendingNow(cardId),
         bands: C().bands.map(([g, label]) => ({ label, grade: g, line: line(cardId, g === 1 ? 6 : g, 'normal'), price: W.price(cardId, g === 1 ? 6 : g, 'normal') })) });
     },
+    /* Every slab the Market holds, newest first, each at its live price (same as the online getStock). */
+    getStock() {
+      const s = W.tick();
+      return ok({ stock: s.stock.map((x, i) => [x, i]).sort((a, b) => (b[0].inAt || b[0].at || 0) - (a[0].inAt || a[0].at || 0) || b[1] - a[1])
+        .map((p) => Object.assign(clone(p[0]), { kind: 'stock', price: quote(p[0]) })) });
+    },
     /* For the Sell sheet: live price, today's change, the line, what the Market pays. */
     quote(slabId) {
       W.tick(); heal();
