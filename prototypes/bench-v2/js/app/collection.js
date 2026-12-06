@@ -110,7 +110,7 @@
     const S = sellUI();
     return '<div class="coll-tools"><div class="coll-chips" role="group" aria-label="Show">' + FILTERS.map(([k, label]) =>
       '<button class="chip' + (k === filter ? ' on' : '') + '" data-filter="' + k + '" aria-pressed="' + (k === filter) + '">' + label + '</button>').join('') + '</div>' +
-      (global.MosjesCollSort ? '<div class="coll-chips coll-sort" role="group" aria-label="Sort"><span>Sort</span>' + global.MosjesCollSort.SORTS.map(([k, label]) =>
+      (global.MosjesCollSort ? '<div class="coll-sort" role="group" aria-label="Sort"><span>Sort</span>' + global.MosjesCollSort.SORTS.map(([k, label]) =>
         '<button class="chip' + (k === sort ? ' on' : '') + '" data-sort="' + k + '" aria-pressed="' + (k === sort) + '"' + (k === 'number' ? ' aria-label="Sort by card number"' : '') + '>' + label + '</button>').join('') + '</div>' : '') +
       (S && !S.isOn() ? S.toggle() : '') + '</div>' + (S ? S.doneLine() + S.hint() : '');
   }

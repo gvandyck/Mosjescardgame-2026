@@ -58,7 +58,9 @@
 .coll-chips .chip.on { background: var(--ui-text); color: var(--ui-accent-text); border-color: var(--ui-text); }
 /* Sort (js/app/coll-sort.js): a second, smaller row with a label */
 .coll-tools { flex-wrap: wrap; }
-#screen .coll-tools .coll-sort { flex: 0 0 100%; order: 3; align-items: center; }
+#screen .coll-tools .coll-sort { flex: 0 0 100%; order: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.coll-sort .chip { min-height: 44px; padding: 0 14px; font-size: 13.5px; cursor: pointer; }
+.coll-sort .chip.on { background: var(--ui-text); color: var(--ui-accent-text); border-color: var(--ui-text); }
 .coll-sort > span { color: var(--ui-faint); font: 700 11px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; margin-right: 2px; }
 
 /* The grid: 3 columns on the phone. Each card fills its cell (container query width). */

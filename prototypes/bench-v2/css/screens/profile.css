@@ -30,7 +30,7 @@
 .pf-note { padding: 0 4px; color: var(--ui-faint); }
 
 /* The name in the Lobby's top bar opens this page. */
-.dash-top a.who { color: inherit; text-decoration: none; border-radius: 14px; }
+.dash-top a.who { color: inherit; text-decoration: none; border-radius: 14px; min-height: 44px; }
 .dash-top a.who:hover b { text-decoration: underline; }
 .dash-top a.who:focus-visible { outline: 3px solid var(--brand-red); outline-offset: 3px; }
 
