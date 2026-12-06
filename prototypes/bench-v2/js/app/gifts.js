@@ -4,6 +4,7 @@
    stats.gifts { id: time given }. Add a present: one line in GIFTS, then deploy. */
 (function (global) {
   'use strict';
+  const WELCOME_BEFORE = Date.UTC(2026, 11, 6, 20, 0);   // 6 Dec 2026, 21:00 in Amsterdam
   const GIFTS = [
     { id: 'coert-1000-6dec', coins: 1000, match: (p) => /^coert/i.test(String(p.name || '').trim()),
       text: 'A present from Gandalf: +1000 coins!' },
@@ -12,7 +13,14 @@
       text: 'Another present from Gandalf: +1000 coins!' },
     // Gandalf, 6 Dec (later still): "add coert another 5k" → 7000 in total.
     { id: 'coert-5000-6dec', coins: 5000, match: (p) => /^coert/i.test(String(p.name || '').trim()),
-      text: 'A big present from Gandalf: +5000 coins!' }
+      text: 'A big present from Gandalf: +5000 coins!' },
+    // Gandalf, 6 Dec (evening): "give Gandoe 10k coins, and give all other accounts (excl. coert) a 5k welcome bonus".
+    // The welcome bonus is for every account that exists now (made before 6 Dec 21:00 Amsterdam), except Coert and Gandoe;
+    // a player who signs up later starts with the normal 500.
+    { id: 'gandoe-10000-6dec', coins: 10000, match: (p) => /^gandoe/i.test(String(p.name || '').trim()),
+      text: 'A present from Gandalf: +10000 coins!' },
+    { id: 'welcome-5000-6dec', coins: 5000, match: (p) => !/^(coert|gandoe)/i.test(String(p.name || '').trim()) && !(p.createdAt > WELCOME_BEFORE),
+      text: 'Welcome bonus from Gandalf: +5000 coins!' }
   ];
 
   /* In a change of the player (p is changed in place). Returns the presents given now ([] for none). */

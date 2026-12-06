@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 
-test('Coert gets 2 × 1000 coins once; nobody else gets them', async ({ page }) => {
+test('Coert gets his presents once (no welcome bonus); others do not get his', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
     const G = window.MosjesGifts;
@@ -23,8 +23,8 @@ test('Coert gets 2 × 1000 coins once; nobody else gets them', async ({ page }) 
   expect(typeof r.stats.gifts['coert-1000-6dec']).toBe('number');
   expect(typeof r.stats.gifts['coert-1000-6dec-2']).toBe('number');
   expect(r.lower).toBe(7000);
-  expect(r.bobGot).toBe(0);
-  expect(r.bob).toBe(500);
+  expect(r.bobGot).toBe(1);        // only the welcome bonus (6 Dec evening), not Coert's
+  expect(r.bob).toBe(5500);
 });
 
 test('A Coert who already got the first present gets only the later ones (1000 + 5000)', async ({ page }) => {
@@ -36,4 +36,27 @@ test('A Coert who already got the first present gets only the later ones (1000 +
   });
   expect(r.got).toEqual(['coert-1000-6dec-2', 'coert-5000-6dec']);
   expect(r.coins).toBe(7500);
+});
+
+test('6 Dec evening: Gandoe gets 10000 once; every other account but Coert a 5000 welcome bonus, once', async ({ page }) => {
+  await page.goto(URL);
+  const r = await page.evaluate(() => {
+    const G = window.MosjesGifts, got = (p) => G.apply(p).map((g) => g.id);
+    const gandoe = { name: 'Gandoe', coins: 100, stats: {} }, alyssa = { name: 'Alyssa', coins: 0 }, coert = { name: 'Coert', coins: 0, stats: { gifts: { 'coert-1000-6dec': 1, 'coert-1000-6dec-2': 1, 'coert-5000-6dec': 1 } } };
+    return { gandoe: got(gandoe), gandoeCoins: gandoe.coins, gandoeAgain: got(gandoe), alyssa: got(alyssa), alyssaCoins: alyssa.coins, alyssaAgain: got(alyssa), coert: got(coert), coertCoins: coert.coins };
+  });
+  expect(r.gandoe).toEqual(['gandoe-10000-6dec']);
+  expect(r.gandoeCoins).toBe(10100);
+  expect(r.gandoeAgain).toEqual([]);
+  expect(r.alyssa).toEqual(['welcome-5000-6dec']);
+  expect(r.alyssaCoins).toBe(5000);
+  expect(r.alyssaAgain).toEqual([]);
+  expect(r.coert).toEqual([]);   // Coert: no welcome bonus
+  expect(r.coertCoins).toBe(0);
+  // Only accounts that existed on 6 Dec (before 21:00 Amsterdam): a later account starts with the normal coins.
+  const late = await page.evaluate(() => {
+    const before = { name: 'Old friend', coins: 0, createdAt: Date.UTC(2026, 11, 5) }, after = { name: 'New friend', coins: 500, createdAt: Date.UTC(2026, 11, 6, 21) };
+    return { before: window.MosjesGifts.apply(before).length, after: window.MosjesGifts.apply(after).length, coins: after.coins };
+  });
+  expect(late).toEqual({ before: 1, after: 0, coins: 500 });
 });
