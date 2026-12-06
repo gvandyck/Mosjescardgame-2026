@@ -60,6 +60,10 @@
           bands: C().bands.map(([g, label]) => ({ label, grade: g, line: line(cardId, g === 1 ? 6 : g, 'normal'), price: price(cardId, g === 1 ? 6 : g, 'normal') })) };
       }, { cardId, stock: [], listings: [], change: 0, trending: false, bands: [] });
     },
+    /* Every slab the Market holds (sold to it by friends or by a trade), newest first, each at its live price. The daily refresh never touches these. */
+    getStock() {
+      return read(() => ({ stock: F.stock.map((x) => Object.assign(F.clone(x), { kind: 'stock', price: price(x.cardId, x.grade, x.finish) })).sort((a, b) => (b.inAt || b.at || 0) - (a.inAt || a.at || 0)) }), { stock: [] });
+    },
     quote(slabId) {
       return read(() => {
         const s = F.slabOf(me(), slabId);

@@ -28,6 +28,12 @@
     const h = Math.floor(ms / 3600e3), d = Math.floor(h / 24), m = Math.ceil((ms % 3600e3) / 60e3);
     return d ? d + ' d ' + (h % 24) + ' h' : h ? h + ' h' : m + ' min';
   }
+  /* "just now" / "12 min ago" / "5 h ago" / "3 d ago" */
+  function ago(ms) {
+    if (ms < 60e3) return 'just now';
+    const m = Math.floor(ms / 60e3), h = Math.floor(m / 60), d = Math.floor(h / 24);
+    return (d ? d + ' d' : h ? h + ' h' : m + ' min') + ' ago';
+  }
   const FIN = { normal: '', holo: '✦ Holo', confetti: '✦ Confetti' };
   const gradeText = (g, f) => 'Grade ' + g + (FIN[f] ? ' · ' + FIN[f] : '');
   const cardName = (id) => { const d = global.MosjesEngine.def(id); return d ? d.name + (d.epithet ? ' · ' + d.epithet : '') : id; };
@@ -39,5 +45,5 @@
   /* A slab object for MosjesSlabs.slab() from a deal / stock / trade "get". */
   const asSlab = (o, cert) => ({ id: o.id || 'x', cardId: o.cardId, grade: o.grade, finish: o.finish || 'normal', scores: o.scores, cert: o.cert || cert || 0, at: o.at || 0 });
 
-  global.MosjesMarketUI = { num, coins, coinIcon, change, spark, left, gradeText, cardName, vsLive, asSlab, FIN };
+  global.MosjesMarketUI = { num, coins, coinIcon, change, spark, left, ago, gradeText, cardName, vsLive, asSlab, FIN };
 })(window, window.Shell);
