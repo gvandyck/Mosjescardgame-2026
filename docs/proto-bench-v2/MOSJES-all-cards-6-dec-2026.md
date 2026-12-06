@@ -213,7 +213,7 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 
 - **Physical** · 90 HP · weak to Creative (+20) · retreat 1
 - **Stepchart** [P]. Look at the top 3 cards of your deck. Put them back in any order.
-- **Full Combo** [P ★]: 20×. Roll 1 die until you roll 3 or lower. 20 damage for each 4+ before that.
+- **Full Combo** [P ★]: 20+. Roll 1 die up to 5 times; stop at the first 3 or lower. +20 for each 4+.
 
 ## Energy
 
