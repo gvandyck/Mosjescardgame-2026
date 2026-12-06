@@ -23,9 +23,13 @@
     day(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
     monday(d) { const m = new Date(d); m.setHours(0, 0, 0, 0); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return m; },
     nextMonday(d) { const m = Store.monday(d); m.setDate(m.getDate() + 7); return m; },
+    /* When the next free pack is ready: tomorrow 00:00, or next Monday with a weekly cycle. */
+    nextFree(d) { if ((global.MosjesMarketConfig || {}).cycle === 'week') return Store.nextMonday(d); const m = new Date(d); m.setHours(0, 0, 0, 0); m.setDate(m.getDate() + 1); return m; },
     freeReady(p) {
       const last = p && p.daily && p.daily.packClaimed;
-      return !last || last < Store.day(Store.monday(Store.now()));
+      // Gandalf, 6 Dec 2026 ("daily, faster gameplay"): a free pack every day; with the market cycle set to 'week', every Monday
+      const weekly = (global.MosjesMarketConfig || {}).cycle === 'week';
+      return !last || last < Store.day(weekly ? Store.monday(Store.now()) : Store.now());
     },
     unopened(p) { return Object.keys(p.packs || {}).reduce((n, k) => n + (p.packs[k] || 0), 0); },
 
@@ -39,10 +43,10 @@
       Save.changeMe((p) => { p.coins -= cost; p.packs[packId] = (p.packs[packId] || 0) + n; });
       return { ok: true, cost };
     },
-    /* Claim this week's free pack: it goes to your unopened packs. */
+    /* Claim today's free pack: it goes to your unopened packs. */
     claimFree() {
       const me = Save.me();
-      if (!me || !Store.freeReady(me)) return { error: 'You already have this week’s free pack.' };
+      if (!me || !Store.freeReady(me)) return { error: 'You already have today’s free pack.' };
       Save.changeMe((p) => { p.packs[FREE_ID] = (p.packs[FREE_ID] || 0) + 1; p.daily.packClaimed = Store.day(Store.now()); });
       return { ok: true };
     },
@@ -165,10 +169,10 @@
   function freeBox(me) {
     const fp = Store.pack(FREE_ID);
     if (Store.freeReady(me)) {
-      return '<section class="glass freebox ready"><div><b>Free pack ready</b><small>' + fp.slots.length + ' cards · a new one every Monday</small></div>' +
+      return '<section class="glass freebox ready"><div><b>Free pack ready</b><small>' + fp.slots.length + ' cards · a new one every ' + ((global.MosjesMarketConfig || {}).cycle === 'week' ? 'Monday' : 'day') + '</small></div>' +
         '<button class="btn primary" data-do="claim">Claim</button></section>';
     }
-    const nm = Store.nextMonday(Store.now());
+    const nm = Store.nextFree(Store.now());
     const when = nm.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
     return '<section class="glass freebox"><div><b>Free pack claimed</b><small>Next free pack: ' + esc(when) + '</small></div></section>';
   }

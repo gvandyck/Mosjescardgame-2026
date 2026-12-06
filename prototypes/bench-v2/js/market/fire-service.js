@@ -7,6 +7,7 @@
   const C = () => global.MosjesMarketConfig;
   const P = () => global.MosjesMarketPrices;
   const T = () => global.MosjesMarketTime;
+  const cyc = () => C().cycle || 'week';   // the market's cycle: 'day' or 'week' (js/market/config.js)
   const J = () => global.MosjesMarketJobs;
   const O = () => global.MosjesMarketOffers;
   const ok = (v) => Promise.resolve(v);
@@ -76,20 +77,20 @@
         return { average: Math.round(sum / wt), fee: P().gradingFee(cardId, finish || 'normal'), lo, hi, finish: finish || 'normal' };
       }, {});
     },
-    getWeeklyDeals() { return read(() => ({ deals: deals(), ends: T().nextMonday(F.now()) }), { deals: [], ends: F.now() }); },
+    getWeeklyDeals() { return read(() => ({ deals: deals(), ends: T().nextCycle(F.now(), cyc()) }), { deals: [], ends: F.now() }); },
 
     /* This week's Trade offers (made the first time you look this week, from your unlocked slabs; kept in marketPlayers/{uid}). */
     getTradeOffers() {
       return read(() => {
         const p = me();
         if (!p) return { offers: [] };
-        const now = F.now(), week = T().weekKey(now), free = p.slabs.filter((s) => !s.listing);
+        const now = F.now(), week = T().cycleKey(now, cyc()), free = p.slabs.filter((s) => !s.listing);
         let mine = F.me.offers;
         if (!mine || mine.week !== week || (!mine.list.length && !mine.made && free.length)) {
-          const [lo, hi] = C().trades.perWeek, n = Math.min(free.length, lo + Math.floor(Math.random() * (hi - lo + 1))), pool = free.slice(), list = [];
+          const [lo, hi] = (C().trades.perCycle || C().trades.perWeek), n = Math.min(free.length, lo + Math.floor(Math.random() * (hi - lo + 1))), pool = free.slice(), list = [];
           for (let i = 0; i < n; i++) {
             const s = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], o = O().makeTrade(s, Math.random, price, now);
-            if (o) { o.ends = T().nextMonday(now); delete o.isNew; list.push(o); }
+            if (o) { o.ends = T().nextCycle(now, cyc()); delete o.isNew; list.push(o); }
           }
           mine = { week, list, made: list.length > 0 };
           F.me = Object.assign({}, F.me, { offers: mine });
@@ -107,7 +108,7 @@
         const now = F.now(), t = (F.world || {}).trending, s = seen();
         const open = weekDeals().filter((d) => !d.soldTo && d.ends > now), mine = F.me.offers;
         return { now, trending: t && now >= t.starts && now < t.ends ? F.clone(t) : null, grail: F.clone(open.find((d) => d.finish === 'confetti' && d.grade >= 10) || null),
-          newDeals: open.filter((d) => !s[d.id]).length, newOffers: mine && mine.week === T().weekKey(now) ? mine.list.filter((o) => !o.done && !s[o.id]).length : 0 };
+          newDeals: open.filter((d) => !s[d.id]).length, newOffers: mine && mine.week === T().cycleKey(now, cyc()) ? mine.list.filter((o) => !o.done && !s[o.id]).length : 0 };
       }, { now: F.now(), trending: null, grail: null, newDeals: 0, newOffers: 0 });
     },
     /* Deals and offers you have seen (the dashed "new" outline goes away): marketPlayers/{uid}.seen. */

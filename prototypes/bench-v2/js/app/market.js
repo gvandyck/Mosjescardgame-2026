@@ -52,12 +52,12 @@
       : ended ? '<p class="mk-sold">Ended</p>'
         : '<button class="btn primary" data-deal="' + esc(d.id) + '">Buy · ' + U().num(d.price) + '</button>';
     return '<article class="glass mk-deal' + (d.isNew && !sold ? ' is-new' : '') + (d.finish === 'confetti' && d.grade === 10 ? ' grail' : '') + '">' +
-      '<button class="mk-look-btn" data-lookdeal="' + esc(d.id) + '" aria-label="' + esc('Look closer: ' + U().cardName(d.cardId)) + '">' + S().slab(U().asSlab(d, 'Weekly Deal'), { width: 'var(--deal-w)' }) + '</button>' +
+      '<button class="mk-look-btn" data-lookdeal="' + esc(d.id) + '" aria-label="' + esc('Look closer: ' + U().cardName(d.cardId)) + '">' + S().slab(U().asSlab(d, 'Daily Deal'), { width: 'var(--deal-w)' }) + '</button>' +
       '<div class="mk-deal-t"><b>' + esc(U().cardName(d.cardId)) + '</b><small>' + esc(U().gradeText(d.grade, d.finish)) + '</small>' +
       '<p class="mk-deal-p">' + U().coins(d.price) + '<small>live ' + U().num(d.live) + ' · ' + esc(U().vsLive(d.price, d.live)) + '</small></p>' + btn + '</div></article>';
   }
   function dealsBlock(deals, ends, now, p) {
-    return '<section class="mk-deals" aria-label="Weekly Deals"><div class="mk-hd"><h2>Weekly Deals</h2><small>New deals in ' + U().left(ends - now) + '</small></div>' +
+    return '<section class="mk-deals" aria-label="Daily Deals"><div class="mk-hd"><h2>Daily Deals</h2><small>New deals in ' + U().left(ends - now) + '</small></div>' +
       '<div class="mk-deal-row">' + deals.map((d) => dealTile(d, now, p)).join('') + '</div></section>';
   }
   function myListings(list, now) {
@@ -127,7 +127,7 @@
       if (prime && b.hasAttribute('data-lookprime')) return P.look(prime, () => renderBoard(el));
       if (b.dataset.lookdeal) {
         const d = wd.deals.find((x) => x.id === b.dataset.lookdeal), open = !d.soldTo && d.ends > now;
-        return global.MosjesMarketLook.open(d, { title: 'Weekly Deal', price: d.price, live: d.live, note: d.soldTo ? 'Sold.' : open ? 'First come, first served.' : 'Ended.',
+        return global.MosjesMarketLook.open(d, { title: 'Daily Deal', price: d.price, live: d.live, note: d.soldTo ? 'Sold.' : open ? 'First come, first served.' : 'Ended.',
           action: open ? { label: 'Buy · ' + U().num(d.price), run: () => buyDeal(d, () => renderBoard(el)) } : null });
       }
       if (b.dataset.go === 'home') return Shell.go('dashboard');
@@ -152,7 +152,7 @@
     say(r.error ? r.error : 'Bought! It is in your Slab Vault.');
     redraw();
   }
-  const buyDeal = (d, redraw) => confirmBuy('Buy this Weekly Deal?', U().asSlab(d, 'Weekly Deal'), d.price, d.live, '', () => M().buyDeal(d.id), redraw);
+  const buyDeal = (d, redraw) => confirmBuy('Buy this Daily Deal?', U().asSlab(d, 'Daily Deal'), d.price, d.live, '', () => M().buyDeal(d.id), redraw);
   async function cancel(id, redraw) {
     const yes = await global.MosjesConfirm.open({ title: 'Cancel this listing?', html: '<p>The slab goes back to your vault. No fee.</p>', ok: 'Cancel listing', cancel: 'Keep it listed' });
     if (!yes) return;

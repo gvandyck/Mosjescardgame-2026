@@ -201,12 +201,12 @@ describe('selling and buying', () => {
   });
 });
 
-describe('Weekly Deals', () => {
-  it('5 deals every Monday 00:00 Amsterdam (exactly one Confetti), ending next Monday; next week new ones', async () => {
+describe('Daily Deals', () => {
+  it('5 deals every day 00:00 Amsterdam (exactly one Confetti), ending at the next midnight; the next day new ones', async () => {
     const a = (await M.getWeeklyDeals()).deals;
     expect(a.length).toBe(5);
     expect(a.filter((d: any) => d.finish === 'confetti')).toHaveLength(1);
-    expect(new Date(a[0].ends).toISOString()).toBe('2026-12-06T23:00:00.000Z');   // Mon 7 Dec 00:00 in Amsterdam
+    expect(new Date(a[0].ends).toISOString()).toBe('2026-12-02T23:00:00.000Z');   // Thu 3 Dec 00:00 in Amsterdam
     await M.dev.nextMonday();
     const b = (await M.getWeeklyDeals()).deals;
     expect(b.map((d: any) => d.id)).not.toEqual(a.map((d: any) => d.id));

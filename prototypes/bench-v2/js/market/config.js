@@ -47,14 +47,17 @@
     gradingFinish: { normal: 1, holo: 1, confetti: 1 },
 
     /* ---------- events (section 5) ---------- */
-    trending: { hours: 24, perWeek: [1, 2] },
+    /* The market's cycle (Gandalf, 6 Dec 2026: "make the /week /day (daily, faster gameplay)"): 'day' = new deals,
+       Trade offers, a Trending plan and a free pack every day at 00:00 Amsterdam; 'week' = every Monday, as before. */
+    cycle: 'day',
+    trending: { hours: 4, perCycle: [1, 2] },
 
     /* ---------- Weekly Deals (section 6) ---------- */
     deals: {
-      count: 5, days: 7, timeZone: 'Europe/Amsterdam',
+      count: 5, days: 1, timeZone: 'Europe/Amsterdam',
       // Gandalf, 6 Dec 2026: "add more market sales for holos, maybe ONE confetti". Every week: 4 deals from gradeFinish
-      // (about half of them Holo) + exactly one Confetti deal from `confetti`. Raising `mix` rerolls the current week once.
-      mix: 2,
+      // (about half of them Holo) + exactly one Confetti deal from `confetti`. Raising `mix` rerolls the current deals once.
+      mix: 3,
       level: [['common', 60], ['rare', 30], ['chase', 10]],
       // [finish, grade, weight out of 100]
       gradeFinish: [['normal', 8.5, 12], ['normal', 9, 28], ['normal', 9.5, 10], ['normal', 10, 4],
@@ -64,7 +67,7 @@
     },
 
     /* ---------- Trade offers (section 7) ---------- */
-    trades: { perWeek: [1, 2], days: 7, valueRange: [0.9, 1.15], gradeSteps: [-0.5, 0, 0.5], nearestCards: 5 },
+    trades: { perCycle: [1, 2], days: 1, valueRange: [0.9, 1.15], gradeSteps: [-0.5, 0, 0.5], nearestCards: 5 },
 
     /* ---------- history ---------- */
     historyEveryHours: 6,                    // one point of the 7-day line every 6 hours

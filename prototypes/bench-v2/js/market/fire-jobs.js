@@ -11,7 +11,7 @@
   const H = () => global.MosjesMarketHeat;
   const P = () => global.MosjesMarketPrices;
   /* What market/world holds (the rest is its own doc: history; or own collections: deals, stock, listings…). */
-  const KEYS = ['v', 'offset', 'lastTick', 'heat', 'dayKey', 'dayOpen', 'lastSample', 'dealsWeek', 'dealsMix', 'dealIds', 'trending', 'trendPlan', 'bots', 'cert'];
+  const KEYS = ['v', 'offset', 'lastTick', 'heat', 'dayKey', 'dayOpen', 'lastSample', 'dealsWeek', 'dealIds', 'trending', 'trendPlan', 'bots', 'cert'];
   F.worldDoc = (s) => { const d = {}; KEYS.forEach((k) => { if (s[k] !== undefined) d[k] = s[k]; }); return JSON.parse(JSON.stringify(d)); };
   F.blankWorld = (now) => Object.assign(J().blank(now), { v: 1, offset: 0, bots: false, cert: 90000, dealIds: [] });
   /* Firestore has no arrays inside arrays: the price line [[t, f], …] is stored flat [t, f, t, f, …]. */

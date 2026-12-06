@@ -47,7 +47,7 @@
   };
   /* Dev panel: move the market clock forward. */
   W.jump = function (ms) { W.tick(); W.load().offset += ms; return W.tick(); };
-  W.toNextMonday = function () { W.jump(T().nextMonday(W.now()) - W.now() + 1000); };
+  W.toNextMonday = function () { W.jump(T().nextCycle(W.now(), C().cycle || 'week') - W.now() + 1000); };   // the next cycle (a day or a Monday)
 
   W.sale = function (rec) {
     const s = W.load();

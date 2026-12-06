@@ -114,7 +114,7 @@
   /* Slab Market (2 Dec): a lobby panel, plus banners for Trending and a Confetti 10 Weekly Deal. Filled when the market answers. */
   function market() {
     return '<section class="glass dpanel dmarket"><div class="dpanel-hd"><h3>Market</h3><a href="#market">Open</a></div>' +
-      '<p class="dmuted" data-market-news>Live slab prices, Weekly Deals and Trade offers.</p>' +
+      '<p class="dmuted" data-market-news>Live slab prices, Daily Deals and Trade offers.</p>' +
       '<a class="btn dmarket-go" href="#market">' + COIN + 'Go to the Market</a></section>';
   }
   function fillMarket(el) {
@@ -122,13 +122,13 @@
     global.MarketService.getNews().then((n) => {
       if (Shell.current() !== 'dashboard' || n.error) return;
       const U = global.MosjesMarketUI, left = (t) => U.left(t - n.now), bits = [];
-      if (n.newDeals) bits.push(plural(n.newDeals, 'new Weekly Deal', 'new Weekly Deals'));
+      if (n.newDeals) bits.push(plural(n.newDeals, 'new Daily Deal', 'new Daily Deals'));
       if (n.newOffers) bits.push(plural(n.newOffers, 'new Trade offer', 'new Trade offers'));
       const news = el.querySelector('[data-market-news]');
       if (news && bits.length) { news.innerHTML = '<b>' + bits.join(' · ') + '</b>'; news.closest('.dmarket').classList.add('is-new'); }
       const top = el.querySelector('[data-market-banners]');
       if (!top) return;
-      top.innerHTML = (n.grail ? '<a class="glass mk-banner grail" href="#market"><b>✦ OBBY GRAIL DEAL ✦</b><span>A Confetti 10 ' + esc(U.cardName(n.grail.cardId)) + ' is on the Market this week. First come, first served!</span></a>' : '') +
+      top.innerHTML = (n.grail ? '<a class="glass mk-banner grail" href="#market"><b>✦ OBBY GRAIL DEAL ✦</b><span>A Confetti 10 ' + esc(U.cardName(n.grail.cardId)) + ' is on the Market today. First come, first served!</span></a>' : '') +
         (n.trending ? '<a class="glass mk-banner trend" href="#market"><b>🔥 ' + esc(n.trending.friend) + ' is trending</b><span>Every ' + esc(n.trending.friend) + ' card ×1.5 on the Market for ' + left(n.trending.ends) + '</span></a>' : '');
     });
   }

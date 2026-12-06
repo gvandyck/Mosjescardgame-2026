@@ -32,9 +32,9 @@
     if (Shell.current() !== 'market-trades') return;
     const p = Save.me(), now = M().now();
     el.innerHTML = '<div class="shell-page market-page">' + X().bar('Trade offers', 'market', 'Back to the Market board') + X().tabs('market-trades', 0) + X().msg() +
-      '<p class="mk-intro">Every Monday the Market makes you 1 or 2 offers: it wants one of your slabs and gives another slab plus coins. Some are good, some are bad. Check the live prices.</p>' +
+      '<p class="mk-intro">Every day the Market makes you 1 or 2 offers: it wants one of your slabs and gives another slab plus coins. Some are good, some are bad. Check the live prices.</p>' +
       (r.offers.length ? '<div class="mk-trades">' + r.offers.map((o) => offer(o, p, now)).join('') + '</div>'
-        : '<section class="glass mk-empty-box"><h2>No offers right now</h2><p>New offers come every Monday. You need at least one slab in your vault that is not listed.</p></section>') + '</div>';
+        : '<section class="glass mk-empty-box"><h2>No offers right now</h2><p>New offers come every day. You need at least one slab in your vault that is not listed.</p></section>') + '</div>';
     X().ui.msg = '';
     const fresh = r.offers.filter((o) => o.isNew).map((o) => o.id);
     if (fresh.length) M().markSeen(fresh);
@@ -64,7 +64,7 @@
     };
   }
 
-  const KIND = { quick: 'Sold to the Market', market: 'Bought from the Market', deal: 'Weekly Deal', listing: 'Player sale', trade: 'Trade' };
+  const KIND = { quick: 'Sold to the Market', market: 'Bought from the Market', deal: 'Daily Deal', listing: 'Player sale', trade: 'Trade' };
   async function renderHistory(el, quiet) {
     if (!quiet) el.innerHTML = '<div class="shell-page market-page">' + X().bar('Sales', 'market', 'Back to the Market board') + '<p class="mk-loading">Loading…</p></div>';
     const r = await M().getHistory();
