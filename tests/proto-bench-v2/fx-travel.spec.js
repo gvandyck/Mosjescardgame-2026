@@ -28,7 +28,7 @@ async function toStore(page, { coins = 500, anim = 'normal', hold = true } = {})
 
 /* A graded slab on its result screen (graded with anim Off so it shows at once), then anim and hold set. */
 async function toResult(page, { anim = 'normal', hold = true, slabs = 0 } = {}) {
-  const errors = await seededShell(page, { coins: 1000, collection: { [GANDOE]: 1 },
+  const errors = await seededShell(page, { coins: 1900, collection: { [GANDOE]: 1 },
     copies: { [GANDOE]: [{ finish: 'normal', scores: { centering: 9, corners: 8, surface: 10, print: 9 } }] } });
   if (slabs) {
     await page.evaluate((n) => window.MosjesSave.changeMe((p) => {
