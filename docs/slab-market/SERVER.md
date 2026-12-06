@@ -13,7 +13,7 @@ Gandalf's picks:
 ## 1. The one door: `MarketService`
 Every screen calls only `window.MarketService` (`js/market/service.js`). Every method returns a Promise:
 
-`getBoard, getCard, quote, gradeCheck, quickSell, buy, listForPlayers, cancelListing, buyListing, getWeeklyDeals, buyDeal, getTradeOffers, acceptTrade, declineTrade, startTrending, getHistory, getNews, markSeen, battleWon` (+ `dev.*` for playtests, + `watch(fn)` online).
+`getBoard, getCard, getStock, quote, gradeCheck, quickSell, buy, listForPlayers, cancelListing, buyListing, getWeeklyDeals, buyDeal, getTradeOffers, acceptTrade, declineTrade, startTrending, getHistory, getNews, markSeen, battleWon` (+ `dev.*` for playtests, + `watch(fn)` online).
 
 `service.js` picks the version:
 - Signed in (the cloud save; also `?emulator`): **`FirestoreMarketService`**, one market for all friends.
@@ -38,7 +38,7 @@ The SDK comes from the cloud save (`js/app/cloud/cloud.js` now also returns `fs`
 | `players/{uid}` | the save (coins, slabs…), unchanged | only you (as before) |
 | `market/world` | `heat{}`, `lastTick`, `dayKey`, `dayOpen{}`, `lastSample`, `dealsWeek`, `dealIds[]`, `trending`, `trendPlan`, `cert`, `offset`, `bots`, `v` | anyone signed in (catch-up, Heat after a sale); `offset` and `bots` only the admin |
 | `market/history` | `history{cardId: [t, f, t, f, …]}` (flat: Firestore has no arrays in arrays), 7 days, a point every 6 h | anyone signed in |
-| `stock/{id}` | a slab the Market holds | in with a quick sell or trade, out with a buy |
+| `stock/{id}` | a slab the Market holds. The board shows all of them in the "Sold to the Market" list under the 3 Daily Deals (`getStock`, newest first); the daily refresh only rerolls the deals and never touches them | in with a quick sell or trade, out with a buy |
 | `listings/{id}` | `slab, seller, sellerName, price, at, ends, status (open/sold), buyer, buyerName, soldAt, paid` | the seller lists/cancels; a buyer only marks it sold to themself; the seller marks it paid |
 | `weeklyDeals/{id}` | `cardId, grade, finish, scores, price, factor, at, ends, week, soldTo, soldName` | made by the Monday catch-up; first buyer sets `soldTo` |
 | `sales/{id}` | `t, kind, cardId, grade, finish, price, buyer, seller, names, ref` | written once, never changed |

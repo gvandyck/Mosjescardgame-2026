@@ -132,6 +132,40 @@ test.describe('desktop 1920x1080', () => {
     expect(errors).toEqual([]);
   });
 
+  test('Sold to the Market (6 Dec): slabs friends sold stay in a list under the 3 Daily Deals; the daily refresh only swaps the deals', async ({ page }) => {
+    const errors = await seeded(page);
+    await page.evaluate(async () => { await window.MarketService.quickSell('a'); await window.MarketService.quickSell('b'); });
+    await go(page, 'market');
+    const dealIds = () => page.locator('#screen .mk-deals [data-deal]').evaluateAll((els) => els.map((e) => e.dataset.deal));
+    await expect(page.locator('#screen .mk-deals .mk-deal')).toHaveCount(3);
+    const shelf = page.locator('#screen .mk-shelf');
+    await expect(shelf).toContainText('Sold to the Market');
+    await expect(shelf.locator('.mk-shelf-item')).toHaveCount(2);
+    await expect(shelf.locator('.mk-shelf-item').first()).toContainText('Gandoe');   // newest first: slab b (Gandoe Cloude Wizard) went in last
+    await expect(shelf.locator('.mk-shelf-item').nth(1)).toContainText('Kannetje');
+    const deals = await shelf.evaluate((el) => el.getBoundingClientRect().top - document.querySelector('.mk-deals').getBoundingClientRect().bottom);
+    expect(deals).toBeGreaterThanOrEqual(0);   // below the Daily Deals, not inside the row
+    const before = await dealIds();
+    // The daily refresh: one day later at 00:00 the 3 house deals are rolled again.
+    await page.locator('#mk-dev [data-dev=open]').click();
+    await page.locator('#mk-dev [data-dev=mon]').click();
+    await go(page, 'dashboard'); await go(page, 'market');
+    await expect(page.locator('#screen .mk-deals .mk-deal')).toHaveCount(3);
+    const after = await dealIds();
+    expect(after.filter((id) => before.includes(id))).toEqual([]);   // all 3 deals are new
+    await expect(page.locator('#screen .mk-shelf .mk-shelf-item')).toHaveCount(2);   // the sold slabs are still there
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/market-sold-shelf-1920.png', fullPage: true });
+    // Buy one from the list at the live price.
+    await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.coins = 99999; }));
+    await go(page, 'dashboard'); await go(page, 'market');
+    await page.locator('#screen .mk-shelf [data-stockbuy]').first().click();
+    await yes(page);
+    await expect(page.locator('#screen .mk-msg')).toContainText('Bought');
+    await expect(page.locator('#screen .mk-shelf .mk-shelf-item')).toHaveCount(1);
+    expect((await me(page)).slabs.some((s) => s.cardId === 'gandoe-cloude-wizard')).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
   test('Trade offers: give / get with days left; accept swaps the slab and pays the coins', async ({ page }) => {
     const errors = await seeded(page);
     await go(page, 'market-trades');
@@ -179,6 +213,7 @@ test.describe('desktop 1920x1080', () => {
 
 test('phone: the board, the sell sheet and trade offers fit without side scroll', async ({ page }) => {
   const errors = await seeded(page);
+  await page.evaluate(() => window.MarketService.quickSell('a'));   // one slab in the "Sold to the Market" list
   for (const r of ['market', 'market-trades', 'market-history']) {
     await go(page, r);
     await page.waitForTimeout(300);
