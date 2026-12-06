@@ -17,7 +17,7 @@ Find the branch or worktree whose `prototypes/bench-v2/data/deck.json` matches t
 
 ## Step 3 — Gather what goes live
 On a new branch from the live source (for example `release/art-5-dec`):
-- Everything in the two handoffs (8 art links + 2 new draft Mosjes)
+- Everything in the two handoffs (10 art links + 2 new draft Mosjes)
 - Your own work that is **finished and tested** but not live yet. First give me a short list of what that is (branch, what it does, whether its tests pass) and **wait for my OK** before you include it. Leave anything half-done out.
 
 ## Step 4 — Check
@@ -33,6 +33,6 @@ On a new branch from the live source (for example `release/art-5-dec`):
 - Delete nothing on the server.
 
 ## Step 6 — Confirm live
-On the live page, `MOSJES_DECK` should have **73 cards: 56 with art, 17 without**, and every `art` path should load (no 404s). Then give me a short report: what went live, which branch it's on, and what's still open (for example the Full Combo dice question in the Mosje handoff).
+On the live page, `MOSJES_DECK` should have **73 cards: 58 with art, 15 without**, and every `art` path should load (no 404s). Then give me a short report: what went live, which branch it's on, and what's still open (for example the Full Combo dice question in the Mosje handoff).
 
 Don't merge into `main`. Work on branches only.

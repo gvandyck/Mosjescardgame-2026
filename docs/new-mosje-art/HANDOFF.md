@@ -4,7 +4,7 @@ Written 5 Dec 2026 by Claude (chat). For Claude Code in the local repo.
 
 ## Goal
 
-Four Mosjes in the live 2.0 game have no art, and two new draft Mosjes come with art. Their art is now ready.
+Six Mosjes in the live 2.0 game have no art, and two new draft Mosjes come with art. Their art is now ready.
 Link it in the game data, so the cards show art instead of the empty wave pattern.
 
 | Card in the live game (`MOSJES_DECK`) | Art file (in this folder) |
@@ -13,6 +13,8 @@ Link it in the game data, so the cards show art instead of the empty wave patter
 | FPS Coert | `FPS Coert.png` |
 | Tuk, The Healing Spirit | `Michelle The Healing Spirit.jpeg` |
 | Flightsim Coert | `Flightsim Coert.png` |
+| Cless, The Grinder | `Cless The Grinder.png` |
+| Jeffrey, The Maple | `Jeffrey The Maple.png` |
 
 Two more Mosjes are **new cards** that don't exist in the 2.0 set yet. Add them as **draft** cards (not FINAL; numbers are placeholders for playtesting), with art:
 
@@ -42,13 +44,13 @@ How to add them:
 - If an effect needs engine code that doesn't exist yet (searching for a tool; blocking Snelle; the roll-until-fail loop; "look at top 3 and reorder"), check first whether an existing card already does the same thing and reuse that code. If not: implement it with a test, or **stop and ask** Gandalf before inventing a new mechanic.
 - `artPos` to start with: Aad `"50% 25%"` (his face and beard are high), Chris `"50% 20%"` (his afro and grin at the top; the pad is lower).
 
-All six art files are 928 × 1312 (Midjourney native, 5:7). Gandalf did the final touch-ups in Photoshop.
+All eight art files are 928 × 1312 (Midjourney native, 5:7). Gandalf did the final touch-ups in Photoshop.
 
 ## How the live game was checked
 
 On 5 Dec, the live page `https://eightytwenty.nl/Mosjescardgame/prototypes/bench-v2/` loads `MOSJES_DECK` with **71 cards**.
 Every `art` path was requested from the server (relative to `/Mosjescardgame/`): **46 OK, 0 broken, 25 with no `art` field**.
-The four Mosjes above are among the 25.
+The six Mosjes above are among the 25.
 
 ## ⚠️ Find the right branch first — do not guess
 
@@ -62,16 +64,18 @@ The live 71-card deck comes from one of the bench-v2 branches or worktrees (`cla
 ## Steps (once the branch is confirmed)
 
 1. Make a new branch from it, for example `card/new-mosje-art-2-0`. Never commit to `main`.
-2. Copy the six art files to `assets/mosje-art/`, with the file names unchanged.
+2. Copy the eight art files to `assets/mosje-art/`, with the file names unchanged.
 3. Add `art` (and `artPos`) to the three cards in `data/deck.json`. Edit the JSON, not `js/deck.js`. That file is generated; run `node tools/make-deck-js.cjs` afterwards. Suggested `artPos`, as a starting point to check:
    - Parkour West: `"50% 35%"` (he jumps across the top half)
    - FPS Coert: `"40% 35%"` (his face is left of centre)
    - Tuk, The Healing Spirit: `"50% 25%"` (her face is high in the frame)
+   - Cless, The Grinder: `"50% 30%"` (axe raised high; keep his face clear of the name bar)
+   - Jeffrey, The Maple: `"50% 25%"` (face and sword at the top)
    - Flightsim Coert: `"55% 40%"` (seen from behind; keep his head and the sunset screens clear of the name bar)
-4. Open the game in a browser and look at each of the six cards in the hand, on the field and in the popup. Make sure the face isn't cut off by the name bar or the text box. Adjust `artPos` if it is.
+4. Open the game in a browser and look at each of the eight cards in the hand, on the field and in the popup. Make sure the face isn't cut off by the name bar or the text box. Adjust `artPos` if it is.
 5. Run the checks from CLAUDE.md (`node --check …`, `npm test`) and keep them green.
-6. Upload to the server: the six art files to `/public_html/Mosjescardgame/assets/mosje-art/`, plus the changed deck files. Bump the cache version (the `?v=` on the scripts) so phones get the new data.
-7. Check on the live page that `MOSJES_DECK` now has 73 cards (71 + Aad + Chris, Widestance), with 52 with art and 21 without. Once the Piecies from `docs/new-card-art/` are linked too: 56 with art, 17 without.
+6. Upload to the server: the eight art files to `/public_html/Mosjescardgame/assets/mosje-art/`, plus the changed deck files. Bump the cache version (the `?v=` on the scripts) so phones get the new data.
+7. Check on the live page that `MOSJES_DECK` now has 73 cards (71 + Aad + Chris, Widestance), with 54 with art and 19 without. Once the Piecies from `docs/new-card-art/` are linked too: 58 with art, 15 without.
 
 ## Also worth knowing
 
