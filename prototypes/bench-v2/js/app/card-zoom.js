@@ -30,7 +30,7 @@
     layer.setAttribute('role', 'dialog');
     layer.setAttribute('aria-modal', 'true');
     layer.setAttribute('aria-label', 'Card, zoomed in');
-    layer.innerHTML = '<button class="btn ghost icon czoom-x" aria-label="Close zoom">✕</button>' +
+    layer.innerHTML = '<button class="x-close x-pin czoom-x" aria-label="Close zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
       '<div class="czoom-stage" style="--zk:' + ZOOM + '">' + cardHtml + '</div>' +
       '<p class="czoom-tip">Tap the card to zoom in more</p>';
     document.body.appendChild(layer);

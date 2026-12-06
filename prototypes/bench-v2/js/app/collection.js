@@ -285,6 +285,7 @@
     if (box) box._onDeck = () => { deckDirty = true; };   // a copy swapped in: redraw the deck panel when the viewer closes
     if (box) box._onSold = () => { closeViewer(true); deckDirty = false; draw(el); if (Save.me().collection[id] > 0) openViewer(el, id); };   // sold a copy (sell-raw.js): fresh counts and coins
     swipeable(el, v);
+    addX();
     if (dir) v.classList.add(dir > 0 ? 'nav-in-next' : 'nav-in-prev');   // previous / next: a short slide, no spin
     else if (Holo && host) {
       fromBtn = btn || null;
@@ -307,8 +308,23 @@
     else host.replaceWith(fresh);
   }
   /* Close: the card flies back into the grid, spinning the other way (instant = just remove, e.g. leaving the screen). */
+  /* The round X (Gandalf, 6 Dec: "a nice X"): pinned top-right on <body>, not inside the viewer, because the viewer's
+     backdrop blur would make a fixed child scroll away with it. It goes the moment the viewer starts closing. */
+  const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  function addX() {
+    dropX();
+    const b = document.createElement('button');
+    b.className = 'x-close x-pin coll-x';
+    b.setAttribute('aria-label', 'Close');
+    b.innerHTML = X_ICON;
+    b.addEventListener('click', () => closeViewer());
+    document.body.appendChild(b);
+  }
+  const dropX = () => document.querySelectorAll('body > .coll-x').forEach((b) => b.remove());
+
   function closeViewer(instant) {
     global.removeEventListener('keydown', onKey);
+    dropX();
     document.querySelectorAll('#screen .coll-view').forEach((v) => {
       const host = v.querySelector('.holo-host'), btn = fromBtn;
       const done = () => { v.remove(); if (btn) btn.classList.remove('hl-away'); if (deckDirty && instant !== true) { deckDirty = false; const el = document.getElementById('screen'); if (el && (Shell.current() === 'collection' || Shell.current() === 'deck')) draw(el); } };

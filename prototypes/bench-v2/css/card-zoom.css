@@ -3,7 +3,7 @@
   background: rgba(6, 5, 10, .92); overflow: hidden; touch-action: none; }
 .czoom-stage { line-height: 0; cursor: zoom-in; transition: transform var(--dur-card, 300ms) var(--ease-out, ease-out); }
 .czoom-stage.in { transform: scale(var(--zk, 2.5)); cursor: zoom-out; }
-.czoom-x { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; z-index: 1; min-width: 44px; min-height: 44px; font-size: 20px; }
+.czoom-x { z-index: 2; }   /* look and corner come from .x-close .x-pin (css/shell.css) */
 .czoom-tip { margin: 0; color: var(--ui-muted); font-size: 13px; }
 .czoom-stage.in ~ .czoom-tip { visibility: hidden; }
 html[data-anim=off] .czoom-stage { transition: none; }
