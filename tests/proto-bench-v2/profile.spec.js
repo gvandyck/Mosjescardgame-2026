@@ -63,3 +63,21 @@ for (const [name, viewport, mobile] of SIZES) {
     });
   });
 }
+
+// Gandalf, 6 Dec 2026: "have the top 3 slabs showcased in the top with the cool hover".
+test('Profile: your top 3 slabs on top (most valuable in the middle) with the holo tilt; a tap opens the slab pop-up', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const { ids } = await seed(page);
+  await page.evaluate((ids) => window.MosjesSave.changeMe((p) => {
+    p.slabs.push({ id: 'sl2', cardId: ids.rare, grade: 10, finish: 'holo', at: 2 }, { id: 'sl3', cardId: ids.common, grade: 8, finish: 'normal', at: 3 },
+      { id: 'sl4', cardId: ids.uncommon, grade: 7, finish: 'normal', at: 4 });
+  }), ids);
+  await page.goto(URL + '#profile');
+  const show = page.locator('#screen .pf-show .pf-slab');
+  await expect(show).toHaveCount(3);
+  await expect(page.locator('#screen .pf-slab.first')).toHaveAttribute('data-pf-slab', 'sl2');   // the Holo 10 is worth most
+  await expect(page.locator('#screen .pf-show .holo-host, #screen .pf-show .slab-hl').first()).toBeAttached();   // the holo tilt wrapper
+  await page.locator('#screen .pf-slab.first').click();
+  await expect(page.locator('.mk-look')).toHaveCount(1);
+  expect(await page.evaluate(() => location.hash)).toBe('#profile');
+});

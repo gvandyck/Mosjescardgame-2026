@@ -21,6 +21,17 @@
       '<span class="pf-worth">' + coin() + num(x.coins) + '</span></li>';
   }
 
+  /* Your 3 most valuable slabs on top, with the holo tilt on hover (Gandalf, 6 Dec 2026: "have the top 3 slabs showcased
+     in the top with the cool hover"). A tap opens the slab as a pop-up (js/app/slabs.js peek). */
+  function showcase(me) {
+    const S = global.MosjesSlabs, W = global.MosjesWorth;
+    if (!S || !me.slabs || !me.slabs.length) return '';
+    const top = me.slabs.filter((s) => def(s.cardId)).map((s) => ({ s, v: W.slab(s) })).sort((a, b) => b.v - a.v).slice(0, 3);
+    return '<section class="pf-show" aria-label="Your top slabs">' + top.map((x, i) =>
+      '<button class="pf-slab' + (i === 0 ? ' first' : '') + '" data-pf-slab="' + esc(x.s.id) + '" aria-label="' + esc((def(x.s.cardId) || {}).name || '') + ', grade ' + esc(x.s.grade) + '">' +
+      S.slab(x.s, { width: 'var(--pf-sw)', holo: true }) + '<span class="pf-slab-worth">' + coin() + num(x.v) + '</span></button>').join('') + '</section>';
+  }
+
   function render(el) {
     const p = Save.current(), me = Save.me(), w = global.MosjesWorth.of(me);
     const all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [];
@@ -31,6 +42,7 @@
       '<section class="glass pf-hero"><span class="avatar you pf-avatar">' + esc(Shell.initials(p.name)) + '</span>' +
       '<div class="pf-who"><h2>' + esc(p.name) + '</h2><p>' + owned + ' / ' + all.length + ' different cards · ' + record + '</p></div>' +
       '<div class="pf-total"><small>Estimated worth</small><b data-k="total">' + coin() + num(w.total) + '</b><span>cards + slabs + coins</span></div></section>' +
+      showcase(me) +
       '<div class="pf-stats">' +
       stat('cards', 'Cards', w.cards.coins, plural(w.cards.n, 'loose copy', 'loose copies')) +
       stat('slabs', 'Slabs', w.slabs.coins, plural(w.slabs.n, 'slab', 'slabs')) +
@@ -39,6 +51,7 @@
       (w.top.length ? '<ol>' + w.top.map(topRow).join('') + '</ol>' : '<p class="pf-empty">Nothing yet. Open a pack!</p>') + '</section>' +
       '<p class="pf-note">Loose cards count at what the shop pays for them now. Slabs count at their Market price for their grade and finish, without today’s Heat or Trending.</p>' +
       '</div>';
+    el.onclick = (ev) => { const b = ev.target.closest('[data-pf-slab]'); if (b && global.MosjesSlabs.peek) global.MosjesSlabs.peek(b.dataset.pfSlab); };
   }
 
   Shell.route('profile', { render, needsPlayer: true });
