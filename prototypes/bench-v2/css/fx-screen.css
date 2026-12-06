@@ -1,0 +1,45 @@
+/* Bench v2 (Phase 75, D-12): screen transitions and the red wipe into battle. Driven by js/app/transitions.js (ShellFx).
+   Rules: transform/opacity only in keyframes, durations from var(--dur-*), tokens only, reduced-motion override for every keyframe.
+   --fx-k is set inline by ShellFx to UI.fxBaseK() (never the Bot vs Bot pace). */
+
+/* Slide: the old screen (a ghost of its nodes) sinks back; position: fixed so its fixed .dnav stays put. */
+.fx-leave { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden;
+  animation: fx-sink calc(var(--dur-screen) * var(--fx-k)) var(--ease-in) both; }
+@keyframes fx-sink {
+  from { transform: none; opacity: 1; }
+  to { transform: scale(.92) translateY(2%); opacity: 0; }
+}
+
+/* The new screen's blocks come forward, one after another (--delay). Fill backwards only: no transform stays. */
+.fx-enter { animation: fx-rise calc(var(--dur-screen) * var(--fx-k)) var(--ease-out) var(--delay, 0ms) backwards; }
+@keyframes fx-rise {
+  from { transform: translateY(28px) scale(.96); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Wipe into battle: Obby red sweeps across on a diagonal, a dark layer covers it, the red is removed,
+   then the battle is swapped in under the dark layer, which fades away. z-index 70: above sheets, pop-ups and toast. */
+.fx-wipe { position: fixed; inset: 0; z-index: 70; pointer-events: auto; overflow: hidden; }
+.fx-wipe-red { position: absolute; inset: -10% -30%; background: var(--brand-red); transform-origin: left;
+  animation: fx-wipe-in calc(var(--dur-wipe) * var(--fx-k) * .45) var(--ease-out) both; }
+@keyframes fx-wipe-in {
+  from { transform: translateX(-130%) skewX(-18deg); }
+  to { transform: translateX(0) skewX(-18deg); }
+}
+.fx-wipe-dark { position: absolute; inset: 0; background: var(--ui-bg-base); opacity: 0; }
+.fx-wipe.dark .fx-wipe-dark { animation: fx-fade-in calc(var(--dur-wipe) * var(--fx-k) * .2) linear both; }
+.fx-wipe.reveal .fx-wipe-dark { opacity: 1; animation: fx-fade-out calc(var(--dur-wipe) * var(--fx-k) * .35) var(--ease-in) both; }
+@keyframes fx-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fx-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Animations Off / reduced motion: ShellFx never creates these, but nothing here may animate either. */
+html[data-anim=off] .fx-leave, html[data-anim=off] .fx-enter, html[data-anim=off] .fx-wipe * { animation-name: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .fx-leave, .fx-enter, .fx-wipe * { animation-name: none !important; }
+}

@@ -1,0 +1,28 @@
+/* Bench v2 (Phase 75, plan 75-04): turn change sweep (D-05).
+   Rules: transform/opacity only in keyframes, durations from var(--dur-*), tokens only, reduced-motion override for every keyframe.
+   The band is full width and centred vertically; fx-turn.js releases taps after --dur-turn-block and lets it linger (.fx-pass)
+   until --dur-turn is over. */
+#fx .fx-sweep {
+  left: 0; right: 0; top: 50%; margin-top: -.6em;
+  display: flex; justify-content: center; align-items: center;
+  /* Fits the screen (Gandalf, 6 Dec: too big on the phone): about 8vw, smaller for a long label (--n = its length, set by fx-turn.js). */
+  font: 800 clamp(18px, min(8vw, calc(110vw / var(--n, 10))), 96px)/1.2 var(--font-head); letter-spacing: .04em; text-transform: uppercase;
+  white-space: nowrap; pointer-events: none; z-index: 3;
+  animation: fx-sweep calc(var(--dur-turn) * var(--fx-k)) var(--ease-out) both;
+}
+#fx .fx-sweep::before {
+  content: ""; position: absolute; inset: -.1em 0; z-index: -1; background: var(--ui-scrim);
+}
+#fx .fx-sweep.mine { color: var(--ui-accent); }
+#fx .fx-sweep.them { color: var(--ui-them); }
+@keyframes fx-sweep {
+  0% { transform: translateX(-110%) skewX(-12deg); opacity: 0; }
+  25% { transform: translateX(0) skewX(0); opacity: 1; }
+  70% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(110%) skewX(-12deg); opacity: 0; }
+}
+
+html[data-anim=off] #fx .fx-sweep { animation-name: none !important; display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #fx .fx-sweep { animation-name: none !important; display: none !important; }
+}

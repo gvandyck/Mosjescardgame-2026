@@ -1,0 +1,56 @@
+/* Bench v2 (Phase 75, plan 75-05): attack: lunge + screen shake + damage number + HP drain (D-02).
+   Rules: transform/opacity only in keyframes, durations from var(--dur-*), tokens only, reduced-motion override for every keyframe.
+   Timeline (fractions of --dur-hit): lunge peaks at 50% (impact), shake + number pop from 50%, HP drains from 55%, counter settles at 90%. */
+#app .tile.fx-lunge {
+  position: relative; z-index: 3;
+  animation: fx-lunge calc(var(--dur-hit) * var(--fx-k)) var(--ease-out) both;
+}
+@keyframes fx-lunge {
+  0% { transform: none; }
+  30% { transform: translate(calc(var(--lx) * -.12), calc(var(--ly) * -.12)) scale(1.04); }
+  50% { transform: translate(var(--lx), var(--ly)) scale(1.1); }
+  70% { transform: translate(calc(var(--lx) * .9), calc(var(--ly) * .9)); }
+  100% { transform: none; }
+}
+
+/* The big red number waits (opacity 0) until impact, pops, then flies into the damage counter. */
+#fx .fx-dmg {
+  z-index: 3; display: flex; align-items: center; justify-content: center;
+  font: 800 var(--fx-dmg-size)/1 var(--font-head); color: var(--ui-danger);
+  text-shadow: 0 2px 0 var(--ui-bg-base), 0 0 24px var(--ui-bg-base);
+  opacity: 0; will-change: transform, opacity;
+  animation: fx-dmg calc(var(--dur-hit) * var(--fx-k) * .5) var(--ease-land) calc(var(--dur-hit) * var(--fx-k) * .5) both;
+}
+#fx .fx-dmg::before { content: "\2212"; }
+@keyframes fx-dmg {
+  0% { transform: scale(.2); opacity: 0; }
+  25% { transform: scale(1.25); opacity: 1; }
+  55% { transform: scale(1); opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(.25); opacity: 0; }
+}
+
+/* The HP bar is rendered at its new width; it starts scaled up to the old width and eases down (no width animation). */
+#app .hpbar > span.fx-drain {
+  transform-origin: left;
+  animation: fx-drain calc(var(--dur-hit) * var(--fx-k) * .45) var(--ease-in) calc(var(--dur-hit) * var(--fx-k) * .55) both;
+}
+@keyframes fx-drain {
+  from { transform: scaleX(var(--hp-from)); }
+  to { transform: scaleX(1); }
+}
+
+#app .tile .dmgc.fx-settle {
+  animation: fx-settle calc(var(--dur-micro) * 2 * var(--fx-k)) var(--ease-land) calc(var(--dur-hit) * var(--fx-k) * .9) both;
+}
+@keyframes fx-settle {
+  from { transform: scale(1.6); }
+  to { transform: none; }
+}
+
+html[data-anim=off] #app .fx-lunge, html[data-anim=off] #fx .fx-dmg,
+html[data-anim=off] #app .fx-drain, html[data-anim=off] #app .fx-settle { animation-name: none !important; }
+html[data-anim=off] #fx .fx-dmg { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #app .fx-lunge, #fx .fx-dmg, #app .fx-drain, #app .fx-settle { animation-name: none !important; }
+  #fx .fx-dmg { display: none !important; }
+}

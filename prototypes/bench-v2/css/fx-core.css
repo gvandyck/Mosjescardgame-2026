@@ -1,0 +1,33 @@
+/* Bench v2 (Phase 75, plan 75-02): the shared effects layer (#fx) and screen shake (D-08).
+   Rules: transform/opacity only in keyframes, durations from var(--dur-*), tokens only, reduced-motion override for every keyframe.
+   #fx sits above sheets (.scrim 40) and below pop-ups (#popup 50) and the toast (60). */
+#fx { position: fixed; inset: 0; z-index: 48; pointer-events: none; }
+#fx.block { pointer-events: auto; cursor: pointer; }
+#fx > * { position: fixed; pointer-events: none; }
+#fx .mos, #fx .tile, #fx button { pointer-events: none; }
+
+#app.fx-shake { animation: fx-shake calc(var(--dur-shake) * var(--fx-k)) var(--ease-out) var(--fx-delay, 0ms) both; }
+#app.fx-shake-big { animation: fx-shake-big calc(var(--dur-shake) * var(--fx-k)) var(--ease-out) var(--fx-delay, 0ms) both; }
+
+@keyframes fx-shake {
+  0% { transform: none; }
+  15% { transform: translate(calc(var(--fx-shake) * -1), calc(var(--fx-shake) * .3)); }
+  35% { transform: translate(calc(var(--fx-shake) * .7), calc(var(--fx-shake) * -.2)); }
+  55% { transform: translate(calc(var(--fx-shake) * -.4), calc(var(--fx-shake) * .1)); }
+  75% { transform: translate(calc(var(--fx-shake) * .2), 0); }
+  100% { transform: none; }
+}
+@keyframes fx-shake-big {
+  0% { transform: none; }
+  12% { transform: translate(calc(var(--fx-shake-big) * -1), calc(var(--fx-shake-big) * .35)); }
+  30% { transform: translate(calc(var(--fx-shake-big) * .8), calc(var(--fx-shake-big) * -.3)); }
+  48% { transform: translate(calc(var(--fx-shake-big) * -.55), calc(var(--fx-shake-big) * .2)); }
+  66% { transform: translate(calc(var(--fx-shake-big) * .3), calc(var(--fx-shake-big) * -.1)); }
+  84% { transform: translate(calc(var(--fx-shake-big) * -.12), 0); }
+  100% { transform: none; }
+}
+
+html[data-anim=off] #fx *, html[data-anim=off] [class*="fx-"] { animation-name: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #fx *, [class*="fx-"] { animation-name: none !important; }
+}

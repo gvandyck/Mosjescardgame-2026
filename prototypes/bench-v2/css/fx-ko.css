@@ -1,0 +1,62 @@
+/* Bench v2 (Phase 75, plan 75-05): Knock Out: flash + shatter + fall, then the KNOCK OUT slam (D-03).
+   Rules: transform/opacity only in keyframes, durations from var(--dur-*), tokens only, reduced-motion override for every keyframe.
+   Timeline (fractions of --dur-ko): white flash 0-20%, cracks at ~20%, shards fall 18-68%, slam + big shake from 45%.
+   The shards are three copies of the ghost tile, each cut by a static clip-path (never animated). No blur on the ghost. */
+#fx .fx-ghost { overflow: visible; z-index: 2; }
+#fx .fx-ghost .fx-shard { position: absolute; inset: 0; will-change: transform, opacity; }
+/* Three jagged wedges that meet at one crack point and together cover the tile (edges reach past it for the counter). */
+#fx .fx-ghost .fx-shard.s1 { clip-path: polygon(-20% -20%, 62% -20%, 48% 22%, 55% 46%, 30% 58%, -20% 72%); }
+#fx .fx-ghost .fx-shard.s2 { clip-path: polygon(62% -20%, 120% -20%, 120% 80%, 70% 66%, 55% 46%, 48% 22%); }
+#fx .fx-ghost .fx-shard.s3 { clip-path: polygon(-20% 72%, 30% 58%, 55% 46%, 70% 66%, 120% 80%, 120% 120%, -20% 120%); }
+
+#fx .fx-ghost .fx-flash {
+  position: absolute; inset: 0; z-index: 2; border-radius: .9em; background: var(--ui-text); opacity: 0;
+  animation: fx-flash calc(var(--dur-ko) * var(--fx-k) * .2) var(--ease-out) both;
+}
+@keyframes fx-flash {
+  0% { opacity: 0; }
+  30% { opacity: .95; }
+  100% { opacity: 0; }
+}
+
+#fx .fx-ghost .fx-shard.s1 { animation: fx-fall-1 calc(var(--dur-ko) * var(--fx-k) * .5) var(--ease-in) calc(var(--dur-ko) * var(--fx-k) * .18) both; }
+#fx .fx-ghost .fx-shard.s2 { animation: fx-fall-2 calc(var(--dur-ko) * var(--fx-k) * .5) var(--ease-in) calc(var(--dur-ko) * var(--fx-k) * .18) both; }
+#fx .fx-ghost .fx-shard.s3 { animation: fx-fall-3 calc(var(--dur-ko) * var(--fx-k) * .5) var(--ease-in) calc(var(--dur-ko) * var(--fx-k) * .18) both; }
+@keyframes fx-fall-1 {
+  0% { transform: none; opacity: 1; }
+  12% { transform: translate(-4px, -3px) rotate(-2deg); opacity: 1; }
+  100% { transform: translate(-40px, 60vh) rotate(-25deg); opacity: 0; }
+}
+@keyframes fx-fall-2 {
+  0% { transform: none; opacity: 1; }
+  12% { transform: translate(5px, -2px) rotate(2deg); opacity: 1; }
+  100% { transform: translate(40px, 60vh) rotate(22deg); opacity: 0; }
+}
+@keyframes fx-fall-3 {
+  0% { transform: none; opacity: 1; }
+  12% { transform: translate(0, 4px) rotate(1deg); opacity: 1; }
+  100% { transform: translate(-10px, 60vh) rotate(12deg); opacity: 0; }
+}
+
+#fx .fx-koslam {
+  z-index: 4; left: 0; right: 0; top: 50%; margin-top: -.55em; text-align: center; white-space: nowrap;
+  font: 800 clamp(56px, 18vw, 150px)/1.1 var(--font-head); letter-spacing: .04em; color: var(--ui-danger);
+  text-shadow: 0 4px 0 var(--ui-bg-base), 0 0 40px var(--ui-bg-base);
+  opacity: 0; will-change: transform, opacity;
+  animation: fx-koslam calc(var(--dur-ko) * var(--fx-k) * .55) var(--ease-land) calc(var(--dur-ko) * var(--fx-k) * .45) both;
+}
+@keyframes fx-koslam {
+  0% { transform: scale(3) rotate(-8deg); opacity: 0; }
+  40% { transform: scale(.92) rotate(-4deg); opacity: 1; }
+  60% { transform: scale(1.04) rotate(-4deg); opacity: 1; }
+  85% { transform: scale(1) rotate(-4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-4deg); opacity: 0; }
+}
+
+html[data-anim=off] #fx .fx-ghost .fx-shard, html[data-anim=off] #fx .fx-ghost .fx-flash,
+html[data-anim=off] #fx .fx-koslam { animation-name: none !important; }
+html[data-anim=off] #fx .fx-ghost, html[data-anim=off] #fx .fx-koslam { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #fx .fx-ghost .fx-shard, #fx .fx-ghost .fx-flash, #fx .fx-koslam { animation-name: none !important; }
+  #fx .fx-ghost, #fx .fx-koslam { display: none !important; }
+}

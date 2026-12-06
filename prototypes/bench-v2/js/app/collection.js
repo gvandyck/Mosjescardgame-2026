@@ -219,6 +219,7 @@
     // The big card shows the copy picked in the Condition block: its finish and its condition (Gandalf, 2 Dec).
     if (box) global.MosjesSlabs.mountCondition(box, id, deckMode ? 0 : Math.max(0, Copies.bestIndex(Save.me(), id)), (n, copy) => showCopy(v, id, copy));
     if (box) box._onDeck = () => { deckDirty = true; };   // a copy swapped in: redraw the deck panel when the viewer closes
+    if (box) box._onSold = () => { closeViewer(true); deckDirty = false; draw(el); if (Save.me().collection[id] > 0) openViewer(el, id); };   // sold a copy (sell-raw.js): fresh counts and coins
     if (Holo && host) {
       fromBtn = btn || null;
       v.classList.add('hl-pop');

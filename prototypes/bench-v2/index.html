@@ -24,12 +24,21 @@
 <link rel="stylesheet" href="css/condition.css">
 <link rel="stylesheet" href="css/holo.css">
 <link rel="stylesheet" href="css/eclipse.css">
+<link rel="stylesheet" href="css/fx-core.css">
+<link rel="stylesheet" href="css/fx-card.css">
+<link rel="stylesheet" href="css/fx-turn.css">
+<link rel="stylesheet" href="css/fx-hit.css">
+<link rel="stylesheet" href="css/fx-ko.css">
+<link rel="stylesheet" href="css/fx-vs.css">
+<link rel="stylesheet" href="css/fx-end.css">
+<link rel="stylesheet" href="css/fx-screen.css">
 </head>
 <body>
 <main id="screen" class="shell" hidden></main>
 <main id="app" class="phone" aria-live="polite" hidden></main>
 <div id="layer"></div>
 <div id="popup"></div>
+<div id="fx" aria-hidden="true"></div>
 <div id="toast" class="toast" role="alert" hidden></div>
 
 <script src="js/deck.js"></script>
@@ -53,6 +62,15 @@
 <script src="js/bot-piecies.js"></script>
 <script src="js/ui/util.js"></script>
 <script src="js/ui/popups.js"></script>
+<script src="js/ui/fx-settings.js"></script>
+<script src="js/ui/fx-api.js"></script>
+<script src="js/ui/fx-queue.js"></script>
+<script src="js/ui/fx-card.js"></script>
+<script src="js/ui/fx-turn.js"></script>
+<script src="js/ui/fx-hit.js"></script>
+<script src="js/ui/fx-ko.js"></script>
+<script src="js/ui/fx-vs.js"></script>
+<script src="js/ui/fx-end.js"></script>
 <script src="js/ui/board.js"></script>
 <script src="js/ui/sheets.js"></script>
 <script src="js/ui/flows.js"></script>
@@ -75,6 +93,7 @@
 <script src="js/app/app-head.js"></script>
 <script src="js/app/deck-ui.js"></script>
 <script src="js/app/cloud/signin-panel.js"></script>
+<script src="js/app/transitions.js"></script>
 <script src="js/app/login.js"></script>
 <script src="js/app/wheel-rules.js"></script>
 <script src="js/app/wheel-face.js"></script>
@@ -88,6 +107,7 @@
 <script src="js/app/rip.js"></script>
 <script src="js/app/reveal.js"></script>
 <script src="js/app/packs.js"></script>
+<script src="js/app/sell-raw.js"></script>
 <script src="js/app/slabs.js"></script>
 <script src="js/app/cond-zoom.js"></script>
 <script src="js/market/time.js"></script>
