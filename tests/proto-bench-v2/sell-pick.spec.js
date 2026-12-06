@@ -42,22 +42,23 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       await page.locator('#screen [data-do=sellmode]').click();
       await expect(page.locator('#screen .sell-hint')).toBeVisible();
       await expect(page.locator('#screen .sell-bar [data-do=sellnow]')).toBeDisabled();
-      await expect(cell(page, ID).locator('.pick-free')).toHaveText('2 to sell');
-      await expect(cell(page, lone)).toHaveClass(/no-sell/);
-      await cell(page, lone).locator('[data-card]').click();   // nothing to sell there: no pick, no viewer
-      await expect(page.locator('.coll-view')).toHaveCount(0);
+      await expect(cell(page, ID).locator('.pick-free')).toHaveText('4 to sell');   // every copy can go (6 Dec: "Yes, with a warning")
+      await expect(cell(page, lone)).not.toHaveClass(/no-sell/);
       await expect(page.locator('#screen .sell-sum')).toContainText('0 copies');
 
       const tap = () => cell(page, ID).locator('[data-card]').click();
       await tap();
       await expect(cell(page, ID)).toHaveClass(/picked/);
       await expect(page.locator('#screen .sell-sum')).toContainText('1 copy · 125 coins');
-      await tap(); await tap();   // the third tap: only 2 can go
-      await expect(cell(page, ID).locator('.pick-badge')).toContainText('2/2');
-      await expect(page.locator('#screen .sell-sum')).toContainText('2 copies · 250 coins');
-      await cell(page, ID).locator('[data-unpick]').click();
-      await expect(cell(page, ID).locator('.pick-badge')).toContainText('1/2');
       await tap();
+      await expect(cell(page, ID).locator('.pick-badge')).toContainText('2/4');
+      await expect(cell(page, ID).locator('.pick-badge')).not.toHaveClass(/warn/);   // two spares: no warning yet
+      await expect(page.locator('#screen .sell-sum')).toContainText('2 copies · 250 coins');
+      await tap();   // the third: a deck copy, the badge warns
+      await expect(cell(page, ID).locator('.pick-badge')).toContainText('3/4');
+      await expect(cell(page, ID).locator('.pick-badge')).toHaveClass(/warn/);
+      await cell(page, ID).locator('[data-unpick]').click();
+      await expect(cell(page, ID).locator('.pick-badge')).toContainText('2/4');
       // The bar stays on screen while you scroll.
       const bar = await page.locator('#screen .sell-bar').boundingBox();
       expect(bar.y + bar.height).toBeLessThanOrEqual(vp.size.height);
@@ -65,6 +66,7 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
 
       await page.locator('#screen [data-do=sellnow]').click();
       await expect(page.locator('.mk-confirm')).toContainText('250 coins');
+      await expect(page.locator('.mk-confirm .sell-warn')).toHaveCount(0);   // spares only: no warning
       await page.locator('.mk-confirm [data-c=yes]').click();
       await expect.poll(async () => (await me(page)).coins).toBe(350);
       await expect(page.locator('#screen .sell-done')).toContainText('Sold 2 copies for 250 coins');
@@ -74,6 +76,23 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       expect(p.copies[ID].map((c) => c.uid)).toEqual(keep);   // the worn 7 and the plain 10 went; deck copy and Holo stayed
       expect(p.deck).toContain(keep[0]);
       expect(p.collection[lone]).toBe(1);
+      expect(errors).toEqual([]);
+    });
+
+    test('your last copy, in your deck: it can be sold, after a warning; it leaves the deck', async ({ page }) => {
+      const { errors, lone } = await setup(page);
+      await page.locator('#screen [data-do=sellmode]').click();
+      await expect(cell(page, lone).locator('.pick-free')).toHaveText('1 to sell');
+      await cell(page, lone).locator('[data-card]').click();
+      await expect(cell(page, lone).locator('.pick-badge')).toHaveClass(/warn/);
+      await page.locator('#screen [data-do=sellnow]').click();
+      await expect(page.locator('.mk-confirm .sell-warn')).toHaveCount(2);
+      await expect(page.locator('.mk-confirm')).toContainText('Your last copy');
+      await expect(page.locator('.mk-confirm')).toContainText('In your deck');
+      const uid = (await me(page)).copies[lone][0].uid;
+      await page.locator('.mk-confirm [data-c=yes]').click();
+      await expect.poll(async () => (await me(page)).collection[lone] || 0).toBe(0);
+      expect((await me(page)).deck).not.toContain(uid);
       expect(errors).toEqual([]);
     });
 
