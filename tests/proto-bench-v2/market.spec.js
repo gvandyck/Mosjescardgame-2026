@@ -89,6 +89,33 @@ test.describe('desktop 1920x1080', () => {
     expect(errors).toEqual([]);
   });
 
+  test('quick sells are 5 a day (Gandalf, 6 Dec: slow the Market down): the sheet counts them, the 6th is blocked, listing still works', async ({ page }) => {
+    const errors = await seeded(page);
+    await page.evaluate(() => window.MosjesSlabs.open('a'));
+    await page.locator('#screen [data-do=sell]').click();
+    await expect(page.locator('#screen [data-quick-left]')).toHaveText('5 of 5 quick sells left today.');
+    // Four sold already today: one left.
+    await page.evaluate(() => {
+      const W = window.MosjesMarketWorld, st = W.load();
+      st.quickSells[window.MosjesSave.me().id] = { day: window.MosjesMarketTime.dayKey(W.now()), n: 4 };
+      W.save();
+    });
+    await page.evaluate(() => window.MosjesSlabs.open('a'));
+    await page.locator('#screen [data-do=sell]').click();
+    await expect(page.locator('#screen [data-quick-left]')).toHaveText('1 of 5 quick sells left today.');
+    await page.locator('#screen [data-do=quick]').click();
+    await yes(page);
+    await expect(page.locator('#screen .mk-done')).toContainText('you got');
+    // The 6th today: no Quick sell, but listing for players still works.
+    await page.evaluate(() => window.MosjesSlabs.open('b'));
+    await page.locator('#screen [data-do=sell]').click();
+    await expect(page.locator('#screen [data-do=quick]')).toBeDisabled();
+    await expect(page.locator('#screen [data-quick-left]')).toContainText('You sold 5 slabs to the Market today.');
+    await expect(page.locator('#screen [data-do=list]')).toBeEnabled();
+    expect(await page.evaluate(() => window.MarketService.quickSell('b'))).toMatchObject({ error: 'You can sell 5 slabs to the Market per day.' });
+    expect(errors).toEqual([]);
+  });
+
   test('list for players locks the slab: For sale tag, no showcase, no quick sell; cancel frees it', async ({ page }) => {
     const errors = await seeded(page);
     await page.evaluate(() => window.MosjesMarketSell.open('a'));

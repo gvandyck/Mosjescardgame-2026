@@ -249,3 +249,27 @@
   .slabs-page .part small { display: block; }
   .slabs-page .detail-actions { max-width: 560px; }
 }
+
+/* At the grader (Gandalf, 6 Dec: grading takes a day): the vault shelf and the "Sent to grading" page (js/app/slabs.js graderShelf, sentView). */
+.slabs-page .grader { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.slabs-page .grader h2 { font-size: 17px; }
+.slabs-page .grader h2 small { font: 700 14px/1 var(--font-body); color: var(--ui-muted); margin-left: 6px; }
+.slabs-page .gr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.slabs-page .gr-item { display: flex; align-items: center; gap: 12px; }
+.slabs-page .gr-card { flex: none; width: 64px; }
+.slabs-page .gr-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
+.slabs-page .gr-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slabs-page .gr-text span { color: var(--ui-muted); font-size: 13.5px; }
+.slabs-page .gr-text .gr-back { color: var(--ui-coin); font-weight: 700; }
+.slabs-page .gr-express { align-self: flex-start; padding: 2px 8px; border-radius: var(--r-chip); background: var(--ui-accent); color: #0d0b14; font: 800 11px/1.4 var(--font-body); text-transform: uppercase; letter-spacing: .04em; }
+.slabs-page .gr-item .btn { flex: none; min-height: 44px; }
+.slabs-page .sent-box { padding: 18px; display: flex; gap: 16px; align-items: center; }
+.slabs-page .sent-card { flex: none; width: 108px; }
+.slabs-page .sent-text { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.slabs-page .sent-text h2 { font-size: 20px; }
+.slabs-page .sent-text p:not(.eyebrow) { color: var(--ui-muted); line-height: 1.45; }
+.slabs-page .sent-text p b { color: var(--ui-text, #fff); }
+@media (min-width: 1100px) {
+  .slabs-page .grader, .slabs-page .sent-box { max-width: 720px; }
+  .slabs-page .sent-page .reveal-actions { max-width: 720px; }
+}

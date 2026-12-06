@@ -140,3 +140,12 @@ export const buzzLog = (page) => page.addInitScript(() => {
     Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (p) => { window.__buzz.push(p); return true; } });
   } catch (e) { /* read-only navigator */ }
 });
+
+/* Grading takes a day (Gandalf, 6 Dec): Send to grading → the card waits at the grader; rush() brings it back; Reveal grade
+   plays the sealing + grade moment on #slabs-grade. which: 'seal' (Standard) or 'express'. */
+export async function sendAndReveal(page, which = 'seal') {
+  await page.locator('#screen [data-do=' + which + ']').click();
+  await page.locator('#screen .sent-box').waitFor();
+  await page.evaluate(() => window.MosjesSlabs.rush());
+  await page.locator('#screen [data-reveal]').first().click();
+}

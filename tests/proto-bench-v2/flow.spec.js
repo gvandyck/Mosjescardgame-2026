@@ -125,7 +125,7 @@ for (const size of ['phone', 'desktop']) {
       await expect(page.locator('#screen [data-do=seal]')).toBeEnabled();
       await noSideScroll();
       await shot('slab-pick');
-      await page.locator('#screen [data-do=seal]').click();
+      await page.locator('#screen [data-do=seal]').click(); await page.evaluate(() => window.MosjesSlabs.rush()); await page.locator('#screen [data-reveal]').first().click();   // grading takes a day: bring it back, reveal
       await expect(page.locator('#screen .reveal-text h2')).not.toHaveText('Grading…', { timeout: 6000 });
       await shot('slab-result');
       await page.locator('#screen [data-do=view]').click();

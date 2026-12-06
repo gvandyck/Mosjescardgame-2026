@@ -5,7 +5,7 @@
 // Moments are frozen with MomentFx.hold(true) and stepped; no spec waits on animation timing.
 // Run: BENCH_PORT=5575 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs fx-travel
 import { test, expect } from '@playwright/test';
-import { URL, seededShell, moment, stepMoment } from './fx-helpers.js';
+import { URL, seededShell, moment, stepMoment, sendAndReveal } from './fx-helpers.js';
 
 const GANDOE = 'gandoe-cloude-wizard';
 const PACK = 'obby-crew';
@@ -43,7 +43,7 @@ async function toResult(page, { anim = 'normal', hold = true, slabs = 0 } = {}) 
   await expect.poll(() => route(page)).toBe('slabs-grade');
   await page.evaluate(() => window.__bench.anim('off'));
   await page.locator('#screen [data-pick="' + GANDOE + '"]').click();
-  await page.locator('#screen [data-do=seal]').click();
+  await sendAndReveal(page);
   await expect(page.locator('#screen [data-do=view]')).toBeVisible();
   await page.evaluate(({ anim, hold }) => { window.__bench.anim(anim); window.MomentFx.hold(hold); }, { anim, hold });
   const id = await page.evaluate(() => window.MosjesSave.me().slabs.slice().sort((a, b) => (b.at || 0) - (a.at || 0))[0].id);

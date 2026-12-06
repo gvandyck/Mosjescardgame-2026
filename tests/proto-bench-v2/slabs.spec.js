@@ -35,6 +35,13 @@ async function noSideScroll(page) {
   const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
   expect(sw).toBeLessThanOrEqual(cw);
 }
+/* Grading takes a day (6 Dec): Send → the card waits at the grader; rush() brings it back; Reveal grade shows it. */
+async function sendAndReveal(page, which = 'seal') {
+  await page.locator('#screen [data-do=' + which + ']').click();
+  await page.locator('#screen .sent-box').waitFor();
+  await page.evaluate(() => window.MosjesSlabs.rush());
+  await page.locator('#screen [data-reveal]').first().click();
+}
 async function bigTargets(page) {
   for (const b of await page.locator('#screen button:visible').all()) {
     const box = await b.boundingBox();
@@ -82,13 +89,39 @@ test.describe('Phone 412', () => {
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-pick.png' });
 
     await page.locator('#screen [data-do=seal]').click();
-    // Saved straight away (before the animation), so a reload can't re-roll it.
+    // Paid and fixed straight away (a reload can't re-roll it); the card waits at the grader for a day (6 Dec).
     p = await me(page);
     expect(p.coins).toBe(1800);
     expect(p.collection[GANDOE]).toBe(1);
+    expect(p.slabs).toHaveLength(0);
+    expect(p.slabVault.grading).toHaveLength(1);
+    const g = p.slabVault.grading[0];
+    expect(g.slab).toMatchObject({ cardId: GANDOE, grade: 9, scores: report(9, 9, 10, 10), cert: 1 });
+    expect(g.back - g.sent).toBe(24 * 3600e3);
+    expect(g.express).toBe(false);
+    expect(reports(p)[GANDOE]).toEqual([report(5, 10, 10, 10)]); // copy 1 stays loose
+    await expect(page.locator('#screen .sent-box h2')).toHaveText('Gandoe · The Cloude Wizard');
+    await expect(page.locator('#screen .sent-box')).toContainText('It comes back tomorrow at');
+    await expect(page.locator('#screen .gr-item [data-left]')).toHaveText(/^Back in (24 h|23 h 59 min)$/);
+    await noSideScroll(page);
+    await bigTargets(page);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-sent.png' });
+    // The vault shows it at the grader, no Reveal yet; a reload keeps it there.
+    await page.locator('#screen .reveal-actions [data-do=vault]').click();
+    await expect.poll(() => route(page)).toBe('slabs');
+    await expect(page.locator('#screen .grader .gr-item')).toHaveCount(1);
+    await expect(page.locator('#screen [data-reveal]')).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator('#screen .grader .gr-item')).toHaveCount(1);
+    // A day later it is back: Reveal grade takes it into the vault and plays the grade.
+    await page.evaluate(() => window.MosjesSlabs.rush());
+    await expect(page.locator('#screen .gr-item.back .gr-back')).toHaveText('Back from grading!');
+    await page.locator('#screen [data-reveal]').click();
+    await expect.poll(() => route(page)).toBe('slabs-grade');
+    p = await me(page);
     expect(p.slabs).toHaveLength(1);
     expect(p.slabs[0]).toMatchObject({ cardId: GANDOE, grade: 9, scores: report(9, 9, 10, 10), cert: 1 });
-    expect(reports(p)[GANDOE]).toEqual([report(5, 10, 10, 10)]); // copy 1 stays loose
+    expect(p.slabVault.grading).toHaveLength(0);
     // Animations are Off by default, so the result shows at once (D-13); the sealing moment is in fx-seal.spec.js.
     await expect(page.locator('#screen .reveal-text h2')).toHaveText('Mint 9. So close.');
     await expect(page.locator('#screen .mslab.rolling')).toHaveCount(0);
@@ -135,7 +168,7 @@ test.describe('Phone 412', () => {
     await page.goto(URL + '#slabs');
     await page.goto(URL + '#slabs-grade');
     await page.locator('#screen [data-pick=kannetje-melk]').click();
-    await page.locator('#screen [data-do=seal]').click();
+    await sendAndReveal(page);
     await expect(page.locator('#screen .reveal-text h2')).toHaveText('GEM MINT 10!', { timeout: 5000 });
     await expect(page.locator('#screen .reveal-stage.ten')).toBeVisible();
     await expect(page.locator('#screen .mslab.g10 .num.slab-rainbow')).toHaveText('10');
@@ -170,6 +203,63 @@ test.describe('Phone 412', () => {
     expect(errors).toEqual([]);
   });
 
+  test('Grading takes a day (Gandalf, 6 Dec): Express is 3× the fee and back in an hour; at most 3 at the grader; the vault and the Lobby show them', async ({ page }) => {
+    const errors = await seeded(page, { coins: 1000, collection: { 'kannetje-melk': 4, [GANDOE]: 1 } });
+    await page.goto(URL + '#slabs-grade');
+    await page.locator('#screen [data-pick=kannetje-melk]').click();
+    await expect(page.locator('#screen [data-do=seal]')).toHaveText('Send to grading · 50 coins');
+    await expect(page.locator('#screen [data-do=express]')).toHaveText('Express · 1 hour · 150 coins');
+    await page.locator('#screen [data-do=express]').click();
+    await expect(page.locator('#screen .sent-box .eyebrow')).toHaveText('Express grading');
+    await expect(page.locator('#screen .gr-item .gr-express')).toHaveText('Express');
+    let p = await me(page);
+    expect(p.coins).toBe(850);
+    const fast = p.slabVault.grading[0];
+    expect(fast.express).toBe(true);
+    expect(fast.back - fast.sent).toBe(3600e3);
+    expect(await page.evaluate((id) => window.MosjesSlabs.collect(id), fast.id)).toBeNull();   // not back yet
+    // Two Standard ones fill the 3 slots.
+    for (let i = 0; i < 2; i++) {
+      await page.locator('#screen [data-do=again]').click();
+      await page.locator('#screen [data-pick=kannetje-melk]').click();
+      await page.locator('#screen [data-do=seal]').click();
+    }
+    await expect(page.locator('#screen .grader h2 small')).toHaveText('3 of 3');
+    await page.locator('#screen [data-do=again]').click();
+    await page.locator('#screen [data-pick="' + GANDOE + '"]').click();
+    await expect(page.locator('#screen [data-do=seal]')).toBeDisabled();
+    await expect(page.locator('#screen [data-do=express]')).toBeDisabled();
+    await expect(page.locator('#screen [data-why]')).toHaveText(/^All 3 grading slots are full\. The next card is back in (1 h|[1-5]?\d min)\.$/);
+    expect(await page.evaluate((id) => window.MosjesSlabs.send(id, 0).error, GANDOE)).toMatch(/^All 3 grading slots are full/);
+    p = await me(page);
+    expect(p.coins).toBe(750);   // 1000 − 150 Express − 50 − 50
+    expect(p.collection['kannetje-melk']).toBe(1);
+    // The Lobby tile says where they are.
+    await page.goto(URL + '#dashboard');
+    await expect(page.locator('#screen [data-k=slabs]')).toHaveText('No slabs yet · 3 at the grader');
+    // An hour later the Express one is back.
+    await page.evaluate((id) => window.MosjesSave.changeMe((q) => { q.slabVault.grading.find((x) => x.id === id).back = Date.now() - 1; }), fast.id);
+    await page.reload();
+    await expect(page.locator('#screen [data-k=slabs]')).toHaveText('No slabs yet · 1 back from grading!');
+    await page.goto(URL + '#slabs');
+    await expect(page.locator('#screen .slab-hero .sh-sub')).toHaveText('Your first card is at the grader.');
+    await expect(page.locator('#screen .gr-item')).toHaveCount(3);
+    await expect(page.locator('#screen .gr-item.back')).toHaveCount(1);
+    await expect(page.locator('#screen .gr-item').first()).toHaveClass(/back/);   // the one that is back comes first
+    await noSideScroll(page);
+    await bigTargets(page);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-grader.png' });
+    await page.locator('#screen [data-reveal]').click();
+    await expect.poll(() => route(page)).toBe('slabs-grade');
+    await expect(page.locator('#screen .reveal-actions')).toBeVisible();
+    p = await me(page);
+    expect(p.slabs).toHaveLength(1);
+    expect(p.slabs[0].id).toBe(fast.id);
+    expect(p.slabVault.grading).toHaveLength(2);
+    expect(p.slabVault.featured).toBe(fast.id);
+    expect(errors).toEqual([]);
+  });
+
   test('Collection hook: mountCondition shows the copies of a card in any box; Send this copy opens Slab a card with that copy picked', async ({ page }) => {
     const errors = await seeded(page, { coins: 2000, collection: { 'youri-speedrunner': 3 },
       hidden: { 'youri-speedrunner': [report(7, 8, 7, 9), report(10, 10, 10, 10), report(6, 9, 9, 9)] } });
@@ -191,7 +281,7 @@ test.describe('Phone 412', () => {
     await expect.poll(() => route(page)).toBe('slabs-grade');
     await expect(page.locator('#screen [data-pick=youri-speedrunner]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#screen .cond-copies [data-copy="1"]')).toHaveAttribute('aria-pressed', 'true');
-    await page.locator('#screen [data-do=seal]').click();
+    await sendAndReveal(page);
     await expect(page.locator('#screen .reveal-text h2')).toHaveText('GEM MINT 10!', { timeout: 5000 });
     expect(errors).toEqual([]);
   });
@@ -249,7 +339,7 @@ test.describe('Desktop 1920x1080', () => {
     await noSideScroll(page);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-desktop-pick.png' });
 
-    await page.locator('#screen [data-do=seal]').click();
+    await sendAndReveal(page);
     await expect(page.locator('#screen .reveal-actions')).toBeVisible({ timeout: 5000 });
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-desktop-result.png' });
 

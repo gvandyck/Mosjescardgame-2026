@@ -28,7 +28,12 @@
         '<button class="btn big" data-do="cancel">Cancel listing</button></section>'
       : '<section class="glass mk-quick"><div class="mk-hd"><h2>Quick sell</h2><small>instant, the Market always buys</small></div>' +
         '<p class="mk-big">Market buys at ' + U().coins(q.quick) + '</p><p class="mk-sub">That is 90% of the live price.</p>' +
-        '<button class="btn primary big" data-do="quick">Quick sell · ' + U().num(q.quick) + '</button></section>' +
+        '<button class="btn primary big" data-do="quick"' + (q.quickLeft === 0 ? ' disabled' : '') + '>Quick sell · ' + U().num(q.quick) + '</button>' +
+        // Daily limit (Gandalf, 6 Dec: slow the Market down): how many quick sells are left today.
+        (q.quickLeft == null ? '' : '<p class="mk-sub" data-quick-left>' + (q.quickLeft
+          ? q.quickLeft + ' of ' + CFG().dailyQuickSellLimit + ' quick sells left today.'
+          : 'You sold ' + CFG().dailyQuickSellLimit + ' slabs to the Market today. Quick sell opens again tomorrow; you can still list it for players.') + '</p>') +
+        '</section>' +
         '<section class="glass mk-list"><div class="mk-hd"><h2>List for players</h2><small>your own price, no fee</small></div>' +
         '<label class="mk-f mk-pricefld"><span>Your price (at least ' + CFG().minListPrice + ')</span><input type="number" inputmode="numeric" min="' + CFG().minListPrice + '" step="1" value="' + esc(st.price) + '" data-price></label>' +
         '<p class="mk-sub" data-youget></p>' +

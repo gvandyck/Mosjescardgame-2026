@@ -4,7 +4,7 @@
 // Moments are frozen with MomentFx.hold(true) and stepped; no spec waits on animation timing.
 // Run: BENCH_PORT=5573 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs fx-seal
 import { test, expect } from '@playwright/test';
-import { URL, seededShell, moment, stepMoment, stepUntil, buzzLog } from './fx-helpers.js';
+import { URL, seededShell, moment, stepMoment, stepUntil, buzzLog, sendAndReveal } from './fx-helpers.js';
 
 const GANDOE = 'gandoe-cloude-wizard';
 const report = (c, co, s, p) => ({ centering: c, corners: co, surface: s, print: p });
@@ -26,7 +26,7 @@ async function toPick(page) {
 /* Animations setting + hold, then Seal & grade. */
 async function sealWith(page, { anim = 'normal', hold = true } = {}) {
   await page.evaluate(({ anim, hold }) => { window.__bench.anim(anim); window.MomentFx.hold(hold); }, { anim, hold });
-  await page.locator('#screen [data-do=seal]').click();
+  await sendAndReveal(page);
 }
 async function expectResult(page) {
   await expect(page.locator('#screen .reveal-text h2')).toHaveText('Solid 8.');

@@ -3,7 +3,7 @@
 // so nothing waits on timing. SHOT_DIR=<folder> also saves a full-page screenshot per page (page-viewport.png).
 // Run: BENCH_PORT=5576 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs pages
 import { test, expect } from '@playwright/test';
-import { URL, seededShell, openBattle } from './fx-helpers.js';
+import { URL, seededShell, openBattle, sendAndReveal } from './fx-helpers.js';
 
 const SHOTS = process.env.SHOT_DIR;
 const GANDOE = 'gandoe-cloude-wizard';
@@ -110,7 +110,7 @@ const PAGES = [
     await expect.poll(() => route(page)).toBe('slabs-grade');
     await page.locator('#screen [data-pick="' + GANDOE + '"]').click();
     await page.evaluate(() => window.__bench.anim('off'));
-    await page.locator('#screen [data-do=seal]').click();
+    await sendAndReveal(page);
     await expect(page.locator('#screen .gbars.final')).toHaveCount(1);
     await expect(page.locator('#screen [data-do=view]')).toBeVisible();
     return errors;
@@ -122,7 +122,7 @@ const PAGES = [
     await expect.poll(() => route(page)).toBe('slabs-grade');
     await page.locator('#screen [data-pick="' + GANDOE + '"]').click();
     await page.evaluate(() => window.__bench.anim('normal'));
-    await page.locator('#screen [data-do=seal]').click();
+    await sendAndReveal(page);
     await page.evaluate(() => window.MomentFx.skip());
     await expect(page.locator('#screen .reveal-stage.ten .burst')).toHaveCount(1);
     await page.evaluate(() => { const b = document.querySelector('#screen .reveal-stage.ten .burst'); b.style.animation = 'none'; b.style.transform = 'rotate(45deg)'; });

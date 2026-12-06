@@ -135,7 +135,7 @@ test.describe('slabs at 1920×1080', () => {
     // Graded result: seal Binti (a Rare: no foil).
     await page.goto(URL + '#slabs-grade');
     await page.locator('#screen [data-card="binti-sharp-tongue"], #screen [data-pick="binti-sharp-tongue"]').first().click().catch(() => {});
-    await page.locator('#screen [data-do=seal]').click();
+    await page.locator('#screen [data-do=seal]').click(); await page.evaluate(() => window.MosjesSlabs.rush()); await page.locator('#screen [data-reveal]').first().click();   // grading takes a day: bring it back, reveal
     await expect(page.locator('#screen [data-do=view]')).toBeVisible({ timeout: 8000 });
     const host = page.locator('#screen .reveal-stage .holo-host');
     await expect(host).toHaveCount(1);

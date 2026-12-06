@@ -5,7 +5,7 @@
 // Moments are frozen with MomentFx.hold(true) and stepped; no spec waits on animation timing.
 // Run: BENCH_PORT=5574 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs fx-grade
 import { test, expect } from '@playwright/test';
-import { URL, seededShell, moment, stepMoment, stepUntil, buzzLog, textFits } from './fx-helpers.js';
+import { URL, seededShell, moment, stepMoment, stepUntil, buzzLog, textFits, sendAndReveal } from './fx-helpers.js';
 
 const GANDOE = 'gandoe-cloude-wizard';
 const report = (c, co, s, p) => ({ centering: c, corners: co, surface: s, print: p });
@@ -27,7 +27,7 @@ async function toPick(page, scores, finish = 'normal') {
 }
 async function sealWith(page, { anim = 'normal', hold = true } = {}) {
   await page.evaluate(({ anim, hold }) => { window.__bench.anim(anim); window.MomentFx.hold(hold); }, { anim, hold });
-  await page.locator('#screen [data-do=seal]').click();
+  await sendAndReveal(page);
 }
 /* The static result report (D-16): full bars right after the slab, these parts marked. */
 async function expectFinalBars(page, marked) {

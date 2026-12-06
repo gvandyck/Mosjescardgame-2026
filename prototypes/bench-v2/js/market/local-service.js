@@ -92,7 +92,9 @@
       W.tick(); heal();
       const s = slabOf(me(), slabId);
       if (!s) return fail('That slab is not in your vault.');
-      return ok({ live: quote(s), quick: quickPrice(s), change: change(s.cardId), line: line(s.cardId, s.grade, s.finish || 'normal'), trending: W.trendingNow(s.cardId) });
+      const lim = C().dailyQuickSellLimit, qs = W.load().quickSells[me().id], used = qs && qs.day === T().dayKey(W.now()) ? qs.n : 0;
+      return ok({ live: quote(s), quick: quickPrice(s), change: change(s.cardId), line: line(s.cardId, s.grade, s.finish || 'normal'), trending: W.trendingNow(s.cardId),
+        quickLeft: lim ? Math.max(0, lim - used) : null });   // quick sells left today (null = no limit)
     },
     /* Grade check before "Send to grading": the average live price over the guessed range (half grades weighted by pull odds). */
     gradeCheck(cardId, lo, hi, finish) {

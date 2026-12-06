@@ -65,7 +65,9 @@
         const s = F.slabOf(me(), slabId);
         if (!s) return { error: 'That slab is not in your vault.' };
         const live = price(s.cardId, s.grade, s.finish);
-        return { live, quick: Math.floor(live * C().quickSellShare), change: change(s.cardId), line: line(s.cardId, s.grade, s.finish || 'normal'), trending: trendingNow(s.cardId) };
+        const lim = C().dailyQuickSellLimit, qs = F.me && F.me.quickSells, used = qs && qs.day === T().dayKey(F.now()) ? qs.n : 0;   // F.me: marketPlayers/{uid}, live
+        return { live, quick: Math.floor(live * C().quickSellShare), change: change(s.cardId), line: line(s.cardId, s.grade, s.finish || 'normal'), trending: trendingNow(s.cardId),
+          quickLeft: lim ? Math.max(0, lim - used) : null };   // quick sells left today (null = no limit)
       }, {});
     },
     gradeCheck(cardId, lo, hi, finish) {
