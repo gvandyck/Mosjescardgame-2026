@@ -160,3 +160,12 @@ test('Profile: a friend slab with text for scores shows plain numbers, no inject
   expect(await page.locator('.mk-look img[src="x"]').count()).toBe(0);
   expect(await page.evaluate(() => window.__xss)).toBe(0);
 });
+
+// Gandalf, 6 Dec 2026: "MARTIN made an account too" but did not show up: a profile is now published when the Lobby opens, not only the Profile page.
+test('Lobby: opening it publishes your profile for friends', async ({ page }) => {
+  await seed(page);
+  await page.evaluate(() => { window.__pub = 0; window.MosjesShare.publish = async () => { window.__pub++; return false; }; });
+  await page.goto(URL + '#dashboard');
+  await page.evaluate(() => { window.__pub = 0; window.MosjesShare.publish = async () => { window.__pub++; return false; }; window.Shell.go('login'); window.Shell.go('dashboard'); });
+  await expect.poll(() => page.evaluate(() => window.__pub)).toBeGreaterThan(0);
+});
