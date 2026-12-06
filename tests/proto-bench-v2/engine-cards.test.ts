@@ -45,7 +45,7 @@ function withDice(rolls: number[], fn: () => any) {
 describe('The card pool', () => {
   it('has all 46 new cards with a number, and a rarity in packs.json', () => {
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
-    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(49);   // + Keyboard #74 (6 Dec)
+    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(50);   // + Keyboard #74, Yoke & Pedals #75 (6 Dec)
     deck.cards.forEach((c: any) => expect(packs.rarity[c.id], c.id).toBeTruthy());
     deck.cards.filter((c: any) => c.kind === 'piecie').forEach((c: any) => expect(E.PIECIES[c.id], c.id).toBeTruthy());
   });
@@ -184,6 +184,22 @@ describe('New Piecies', () => {
     t = play(t, 'tempiecie');
     t = E.apply(t, { type: 'choose', uid: t.queue[0].options[0] });
     expect(t.players[0].hand.map((c: any) => c.id)).toEqual(['harde-didde']);
+  });
+  it('Yoke & Pedals (6 Dec): only on a Digital Mosje; +20, a Coert +30', () => {
+    let s = board({ active: mos('jeffrey-strongman', ['P']), hand: ['yoke-pedals'] }, { active: mos('jeffrey-strongman') });
+    expect(E.playInfo(s, 0, s.players[0].hand[0]).ok).toBe(false);   // Jeffrey is Physical: no Digital Mosje to attach to
+    let d = board({ active: mos('cless-grinder', ['D', 'D', 'D', 'D']), bench: [mos('coert-tech-savant', ['D', 'D', 'D'])], hand: ['yoke-pedals', 'yoke-pedals'] }, { active: mos('jeffrey-strongman') });
+    const base = E.attackInfo(d, 0)[0].calc.total;
+    d = play(d, 'yoke-pedals', { target: d.players[0].active.uid, pay: [d.players[0].active.energy[3].uid] });   // cost 1
+    expect(E.attackInfo(d, 0)[0].calc.total).toBe(base + 20);
+    const coert = d.players[0].bench[0];
+    expect(E.toolFits(coert, d.players[0].hand[0])).toBe(true);
+    d.players[0].active = coert; d.players[0].bench = [];
+    const without = E.attackInfo(d, 0)[0].calc.total;
+    coert.tools.push(d.players[0].hand.pop());
+    const info = E.attackInfo(d, 0)[0].calc;
+    expect(info.total).toBe(without + 30);   // a Coert: +30
+    expect(info.parts.some((x: any) => x[0] === 'Yoke & Pedals' && x[1] === 30)).toBe(true);
   });
   it('Keyboard (6 Dec): the same effect as Mouse, under its own name', () => {
     expect(E.def('keyboard')).toMatchObject({ kind: 'piecie', subtype: 'Gear', cost: 0, number: 74, text: E.def('mouse').text });
