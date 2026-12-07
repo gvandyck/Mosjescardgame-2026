@@ -1,5 +1,6 @@
 /* Bench v2 (Gandalf, 7 Dec 2026): the glow behind a foil card you turn over (js/app/fx-pull.js). The card stays in its
    place in the row; .pull-aura is the light behind it, in its li.rslot.
+   It stays while the card is on screen.
    Same rules as the other fx-*.css: keyframes animate transform / opacity only, durations come from the tokens, no hex.
    Gradients, masks and shadows are painted once; no blur, filter or blend mode, so a phone can keep up.
    One glow for every finish; only the colours differ: --g0 = the rim, --g1..--g4 = top left, top right,
@@ -8,16 +9,16 @@
 .pull-aura.pull-confetti { --pull-t: var(--dur-pull-confetti); --g0: transparent; --g1: var(--foil-1); --g2: var(--foil-2); --g3: var(--foil-3); --g4: var(--foil-4); }   /* rainbow */
 .pull-aura.pull-wavey { --pull-t: var(--dur-pull-wavey); --g0: var(--tease-wavey); --g1: var(--tease-gold); --g2: var(--tease-wavey); --g3: var(--tease-gold); --g4: var(--tease-wavey); }   /* gold and ice */
 
-/* The lit card's slot goes under its neighbours, so the light never washes over another card. */
-.rrow.pfx-glowing > .rslot { position: relative; z-index: 2; }
-.rrow.pfx-glowing > .rslot.pfx-lit { z-index: 1; }
-#screen.pfx-clip { overflow-x: clip; }
+/* Every glow lies under every card and tag of the row (the row is the stacking context, the slots are not). */
+.rrow { position: relative; isolation: isolate; }
+.rslot.pfx-lit { position: relative; }
+#screen:has(.pull-aura) { overflow-x: clip; }
 .rslot.pfx-lit .rinfo { background: var(--ui-bg-base); border-radius: 99px; padding: 0 8px; }   /* the tag stays readable on the light */
 
 /* The light is the card's own size, behind it. */
 .pull-aura {
   position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 5 / 7; z-index: -1; pointer-events: none;
-  animation: pull-aura calc(var(--dur-move) * var(--fx-k) * 1.4) var(--ease-out) both;
+  animation: pull-aura calc(var(--dur-move) * var(--fx-k) * 1.4) var(--ease-out) calc(var(--dur-move) * var(--fx-k)) both;   /* as the card comes round */
 }
 @keyframes pull-aura { from { transform: scale(.86); opacity: 0; } }
 .pull-halo {
@@ -38,13 +39,8 @@
 }
 @keyframes pull-spin { to { transform: rotate(360deg); } }
 
-/* Out: the light fades; the card is where it always was. */
-.pull-aura.out { animation: pull-fade calc(var(--dur-move) * var(--fx-k)) var(--ease-out) both; }
-@keyframes pull-fade { to { opacity: 0; } }
-
-/* Animations Off never builds any of this (MomentFx.on); these are the safety net. */
-html[data-anim=off] .pull-aura { display: none; }
+/* Animations Off / reduced motion: the same glow, standing still. */
+html[data-anim=off] .pull-aura, html[data-anim=off] .pull-aura * { animation-name: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .pull-aura { display: none; }
   .pull-aura, .pull-aura * { animation-name: none !important; }
 }
