@@ -167,6 +167,11 @@ test('24h hold (6 Dec): a slab bought from the Market cannot be quick-sold or li
   await bob.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 100000; }));
   const bought = await bob.evaluate((id) => MarketService.buy(id), stock.id);
   expect(bought.slab).toBeTruthy();
+  // 7 Dec: the price stamp is saved online, and what the computer offers for it stays under 90% of that.
+  expect(bought.slab.paid).toBe(bought.price);
+  await bob.waitForFunction(() => MosjesSave.cloud.saving() === 0);
+  expect(await bob.evaluate((id) => MosjesSave.me().slabs.find((x) => x.id === id).paid, bought.slab.id)).toBe(bought.price);
+  expect((await bob.evaluate((id) => MarketService.quote(id), bought.slab.id)).quick).toBeLessThanOrEqual(Math.floor(bought.price * 0.9));
   const q = await bob.evaluate((id) => MarketService.quickSell(id), bought.slab.id);
   expect(q.error).toMatch(/bought this slab recently/);
   const l = await bob.evaluate((id) => MarketService.listForPlayers(id, 500, 1), bought.slab.id);
