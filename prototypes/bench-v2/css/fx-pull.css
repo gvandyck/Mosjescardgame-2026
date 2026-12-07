@@ -4,13 +4,13 @@
    --pl = this finish's colour, --pl2 = its second colour. */
 .pull { position: absolute; inset: 0; --pl: var(--tease-holo); --pl2: var(--foil-1); --pull-t: var(--dur-pull-holo); }
 .pull-confetti { --pl: var(--foil-2); --pl2: var(--foil-1); --pull-t: var(--dur-pull-confetti); }
-.pull-vissa { --pl: var(--tease-vissa); --pl2: var(--ui-text); --pull-t: var(--dur-pull-vissa); }
+.pull-wavey { --pl: var(--tease-wavey); --pl2: var(--ui-text); --pull-t: var(--dur-pull-wavey); }
 .pull-bg, .pull-stage, .pull-fore { position: absolute; inset: 0; }
 
 /* The room goes dark: darker for a better finish. */
 .pull-dim { position: absolute; inset: 0; background: var(--ui-bg-base); opacity: .72; animation: pull-dim calc(var(--dur-move) * var(--fx-k)) var(--ease-out) both; }
 .pull-confetti .pull-dim { opacity: .84; }
-.pull-vissa .pull-dim { opacity: .93; }
+.pull-wavey .pull-dim { opacity: .93; }
 @keyframes pull-dim { from { opacity: 0; } }
 
 /* Light behind the card. */
@@ -57,7 +57,7 @@
   left: var(--cx); top: var(--cy); --ring: var(--pl);
   animation: mfx-ring calc(var(--dur-slam) * var(--fx-k) * .7) var(--ease-out) calc(var(--dur-slam) * var(--fx-k) * var(--i) * .22) both;
 }
-.pull-vissa .mfx-ring.pull-ring:nth-of-type(even) { --ring: var(--pl2); }
+.pull-wavey .mfx-ring.pull-ring:nth-of-type(even) { --ring: var(--pl2); }
 
 /* The card itself: out of its slot to the middle (and back at the end). */
 .pull-hero {
@@ -72,27 +72,27 @@
   60% { transform: translate(0, -2%) scale(1.07) rotate(-3deg); }
   100% { transform: translate(0, 0) scale(1) rotate(0deg); }
 }
-/* One band of light across the card (two for Vissa). */
+/* One band of light across the card (two for Wavey). */
 .pull-clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
 .pull-shine {
   position: absolute; top: -20%; bottom: -20%; left: 0; width: 45%; opacity: 0;
   background: linear-gradient(90deg, transparent, var(--ui-text), transparent);
   animation: pull-shine calc(var(--dur-slam) * var(--fx-k) * .9) var(--ease-out) calc(var(--dur-move) * var(--fx-k)) both;
 }
-.pull-vissa .pull-shine { animation-iteration-count: 2; }
+.pull-wavey .pull-shine { animation-iteration-count: 2; }
 @keyframes pull-shine {
   0% { transform: translateX(-160%) skewX(-18deg); opacity: .75; }
   100% { transform: translateX(330%) skewX(-18deg); opacity: .75; }
 }
 
-/* HOLO! / CONFETTI! / VISSA!!!: the letters slam in one after another. */
+/* HOLO! / CONFETTI! / WAVEY!!!: the letters slam in one after another. */
 .pull-word {
   position: absolute; left: 0; right: 0; translate: 0 -100%; text-align: center; white-space: nowrap;
   font: 800 clamp(34px, 11.5vw, 92px)/1 var(--font-head); letter-spacing: .02em; color: var(--pl);
   text-shadow: 0 3px 0 var(--ui-bg-base), 0 0 22px var(--pl2);
 }
 .pull-confetti .pull-word { text-shadow: 0 3px 0 var(--ui-bg-base), 0 0 18px var(--ui-bg-base); }
-.pull-vissa .pull-word { font-size: clamp(40px, 14vw, 112px); color: var(--ui-text); text-shadow: 0 4px 0 var(--ui-bg-base), 0 0 18px var(--pl), 0 0 44px var(--pl); }
+.pull-wavey .pull-word { font-size: clamp(40px, 14vw, 112px); color: var(--ui-text); text-shadow: 0 4px 0 var(--ui-bg-base), 0 0 18px var(--pl), 0 0 44px var(--pl); }
 .pull-confetti .pull-word span:nth-child(5n+1) { color: var(--foil-1); }
 .pull-confetti .pull-word span:nth-child(5n+2) { color: var(--foil-2); }
 .pull-confetti .pull-word span:nth-child(5n+3) { color: var(--foil-3); }
@@ -113,7 +113,7 @@
 }
 @keyframes pull-name { 0% { transform: translateY(16px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
 
-/* Flying bits: sparkles, confetti paper, Vissa's wave scales. */
+/* Flying bits: sparkles, confetti paper, Wavey's wave scales. */
 .pull-bit {
   position: absolute; width: var(--size); height: var(--size); margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2); opacity: 0;
   background: var(--pl);
@@ -129,7 +129,7 @@
 .pull-confetti .pull-bit.c2 { background: var(--foil-3); }
 .pull-confetti .pull-bit.c3 { background: var(--foil-4); }
 .pull-confetti .pull-bit.c4 { background: var(--foil-5); }
-.pull-vissa .pull-bit.star.c1, .pull-vissa .pull-bit.star.c3 { background: var(--pl2); }
+.pull-wavey .pull-bit.star.c1, .pull-wavey .pull-bit.star.c3 { background: var(--pl2); }
 @keyframes pull-bit {
   0% { transform: translate(0, 0) scale(.2) rotate(0deg); opacity: 0; }
   6% { opacity: 1; }
@@ -144,7 +144,7 @@
   100% { transform: translateY(var(--ty)) rotate(220deg); opacity: 0; }
 }
 
-/* Vissa's encore: the card jumps once more. */
+/* Wavey's encore: the card jumps once more. */
 .pull.encore .pull-stage { animation: pull-encore calc(var(--dur-move) * var(--fx-k) * 1.2) var(--ease-land) both; }
 @keyframes pull-encore { 0% { transform: scale(1); } 35% { transform: scale(1.09); } 100% { transform: scale(1); } }
 

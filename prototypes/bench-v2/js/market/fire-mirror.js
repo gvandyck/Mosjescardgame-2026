@@ -20,8 +20,9 @@
   function applyConfig(over) {
     const cfg = global.MosjesMarketConfig;
     Object.keys(base).forEach((k) => { cfg[k] = JSON.parse(JSON.stringify(base[k])); });
-    Object.keys(over || {}).forEach((k) => {
-      const v = over[k];
+    const tuned = global.MosjesFinishNames.keys(over || {});   // numbers written under a foil's old name still count
+    Object.keys(tuned).forEach((k) => {
+      const v = tuned[k];
       cfg[k] = v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object' ? Object.assign({}, base[k], v) : v;
     });
   }
@@ -52,7 +53,8 @@
     stop();
     F.uid = uid;
     const fs = F.fs(), waits = [];
-    const list = (snap) => snap.docs.map((d) => Object.assign({}, d.data(), { id: d.id }));
+    const named = (o) => { global.MosjesFinishNames.upgrade(o); return o; };
+    const list = (snap) => snap.docs.map((d) => named(Object.assign({}, d.data(), { id: d.id })));
     const sub = (q, apply) => waits.push(new Promise((res, rej) => {
       let first = true;
       F.subs.push(fs.onSnapshot(q, (snap) => { apply(snap); if (first) { first = false; res(); } changed(); },
@@ -77,7 +79,7 @@
     sub(fs.query(F.col('listings'), fs.where('status', '==', 'open')), (s) => { F.open = list(s); });
     sub(fs.query(F.col('listings'), fs.where('seller', '==', uid)), (s) => { F.myListings = list(s); });
     sub(F.col('stock'), (s) => { F.stock = list(s); });
-    sub(F.ref('marketPlayers/' + uid), (s) => { F.me = s.exists() ? s.data() : {}; });
+    sub(F.ref('marketPlayers/' + uid), (s) => { F.me = s.exists() ? named(s.data()) : {}; });
     sub(fs.query(F.col('sales'), fs.orderBy('t', 'desc'), fs.limit(C().salesKept)), (s) => { F.sales = list(s); });
     F.ready = Promise.all(waits).catch((e) => { F.ready = null; throw e; });
     return F.ready;

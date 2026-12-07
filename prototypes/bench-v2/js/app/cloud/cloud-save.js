@@ -12,6 +12,8 @@
   /* The fields a player document may have (firestore.rules allows exactly these). */
   const KEYS = ['name', 'createdAt', 'lastSeen', 'coins', 'collection', 'copies', 'seen', 'packs', 'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion', 'deck'];
   const clone = (o) => JSON.parse(JSON.stringify(o));
+  /* A foil that got a new name (js/app/finish-names.js): carried over whenever the player document comes in. */
+  const upgraded = (d) => { global.MosjesFinishNames.upgrade(d); return d; };
   /* state: loading → signed-out | new (signed in, no player yet) | ready; error = Firebase didn't load.
      Anyone with a Google account can play (Gandalf, 2 Dec); the allowlist only marks the admin (godmode). */
   const st = { api: null, user: null, invite: null, player: null, state: 'loading', pending: 0, failed: false, unwatch: null };
@@ -37,7 +39,7 @@
   }
   function watch() {
     if (st.unwatch) st.unwatch();
-    st.unwatch = st.api.watchPlayer(st.user.uid, (data) => { st.player = Object.assign(data, { id: st.user.uid }); });
+    st.unwatch = st.api.watchPlayer(st.user.uid, (data) => { st.player = Object.assign(upgraded(data), { id: st.user.uid }); });
   }
 
   /* The first read after a fresh sign-in can fail while the connection is still coming up (Gandalf, 5 Dec: cleared cookies,
@@ -60,7 +62,7 @@
     st.invite = await st.api.invite(user.email);   // { admin } or null: everyone may play
     const data = await patient(() => st.api.loadPlayer(user.uid));
     if (!data) { st.state = 'new'; return; }
-    st.player = Object.assign(data, { id: user.uid, lastSeen: Date.now() });
+    st.player = Object.assign(upgraded(data), { id: user.uid, lastSeen: Date.now() });
     if (global.MosjesGifts) global.MosjesGifts.announce(global.MosjesGifts.apply(st.player));   // one-time presents (js/app/gifts.js)
     st.state = 'ready';
     write(); watch();

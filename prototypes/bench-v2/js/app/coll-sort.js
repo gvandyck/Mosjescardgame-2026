@@ -2,7 +2,7 @@
    Pure: cards + player in, a new ordered list out. Cards you don't own always go last, in card-number order.
    - number: the card number (#001 first), the old order.
    - value:  your best copy's worth (js/app/profile-worth.js: what the shop pays now), highest first.
-   - rarity: your best copy's finish first (Vissa > Confetti > Holo > Common), then the card that is hardest to pull.
+   - rarity: your best copy's finish first (Wavey > Confetti > Holo > Common), then the card that is hardest to pull.
    MosjesCollSort.SORTS = [[key, label]], .order(cards, p, key). */
 (function (global) {
   'use strict';

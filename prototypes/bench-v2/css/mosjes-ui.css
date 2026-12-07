@@ -96,11 +96,11 @@
   --dur-buy: 800ms;          /* buying a pack (D-12) */
   --tease-gold: #f5b301;     /* = the gl-gold middle stop in screens/packs.css */
   --tease-holo: #d6ecff;     /* = a gl-holo stop in screens/packs.css */
-  --tease-vissa: #86c9ff;    /* a Vissa pull: soft blue (design 7 Dec, PACKS-UPDATE) */
+  --tease-wavey: #86c9ff;    /* a Wavey pull: soft blue (design 7 Dec, PACKS-UPDATE) */
   /* Foil pull celebration (js/app/fx-pull.js): longer for a better finish. --foil-1..5 = the --foil-rainbow stops one by one. */
   --dur-pull-holo: 1500ms;
   --dur-pull-confetti: 2600ms;
-  --dur-pull-vissa: 3800ms;
+  --dur-pull-wavey: 3800ms;
   --foil-1: #ff5fc4; --foil-2: #ffd36e; --foil-3: #6dffc9; --foil-4: #62a0ff; --foil-5: #c58bff;
   --fx-k: 1;
   --fx-shake: 10px;

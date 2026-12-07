@@ -92,7 +92,7 @@
       if (!turn || hour < (i * 5 + 7) % 24 || state.packed[t.id] === day || (state.coins[t.id] || 0) < pack.price || busy(stock, t.id, now)) return;
       state.packed[t.id] = day;
       state.coins[t.id] -= pack.price;
-      /* A secret version (Vissa) stays out of the Market: a trader never keeps, shows or sells one. */
+      /* A secret version (Wavey) stays out of the Market: a trader never keeps, shows or sells one. */
       const best = Store.roll(pack.id).filter((c) => !Copies.secret(c.finish)).map((c) => ({ cardId: c.id, finish: c.finish, v: valueOf(c.id, 8, c.finish) })).sort((a, b) => b.v - a.v)[0];
       if (!best) return;
       let g = Copies.rollGrade(rng, best.finish);

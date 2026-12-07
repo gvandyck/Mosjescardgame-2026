@@ -24,14 +24,14 @@
     return '<span class="pip ' + sym + '" role="img" title="' + name + ' Energy" aria-label="' + name + ' Energy">' + GLYPH[sym] + '</span>';
   }
 
-  /* Finish layers (Holo, Confetti, Vissa) live inside .art, under the fades, so they blend with the artwork (card-face.css). */
+  /* Finish layers (Holo, Confetti, Wavey) live inside .art, under the fades, so they blend with the artwork (card-face.css). */
   var FINISH = {
     holo: '<div class="foil"></div><div class="prism"></div>' +
       '<span class="glint" style="left:18%;top:14%;animation-delay:0s"></span><span class="glint" style="right:14%;top:30%;animation-delay:1.1s"></span>' +
       '<span class="glint" style="left:52%;top:7%;animation-delay:2.1s"></span>',
     confetti: '<div class="pat-base"></div><div class="pat-glow"></div><div class="pat-lit"></div><div class="pat-glow b"></div><div class="pat-lit b"></div><div class="foil"></div>'
   };
-  FINISH.vissa = FINISH.confetti;   // same layers; css/finish.css swaps the tile for the seigaiha scales (.fin-vissa)
+  FINISH.wavey = FINISH.confetti;   // same layers; css/finish.css swaps the tile for the seigaiha scales (.fin-wavey)
   function artLayer(card, artUrl, opts) {
     /* No art yet (Gandalf, 2 Dec): the plain pattern with a small "Art coming" label; Basic Energy never has art. */
     var soon = card.kind === 'energy' && card.energy === 'basic' ? '' : '<span class="soon">Art coming</span>';
@@ -54,7 +54,7 @@
      left reading up = kind · subtype, right reading down = OBBY CARD GAME · #number (+ ✦ on a foil copy). */
   function num(card) { return card.number ? ' · #' + String(card.number).padStart(3, '0') : ''; }
   function edges(card, left, opts) {
-    var foil = !!FINISH[opts.finish], line = opts.finish === 'confetti' || opts.finish === 'vissa';
+    var foil = !!FINISH[opts.finish], line = opts.finish === 'confetti' || opts.finish === 'wavey';
     return (card.kind !== 'mosje' || line ? '<div class="fline"></div>' : '') +
       '<div class="elab l"><span>' + esc(left) + '</span></div>' +
       '<div class="elab r"><span>obby card game' + num(card) + (foil ? ' ✦' : '') + '</span></div>';
@@ -145,7 +145,7 @@
   }
 
 
-  /* renderCard(card, { art: url-or-null, width: '220px', draft: bool, finish: 'normal'|'holo'|'confetti'|'vissa', anim: bool,
+  /* renderCard(card, { art: url-or-null, width: '220px', draft: bool, finish: 'normal'|'holo'|'confetti'|'wavey', anim: bool,
                         condition: { centering, corners, surface, print } }) — condition only for a single copy (slabs, close-ups)
      Card face signed off 30 Nov 2026 (docs/design/card-face-final). Rarity is never on the face. */
   function renderCard(card, opts) {

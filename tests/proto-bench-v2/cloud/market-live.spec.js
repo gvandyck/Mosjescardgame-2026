@@ -51,6 +51,25 @@ test.beforeEach(async ({ request }) => {
   expect((await tune(request, { boosterEveryDays: 1e9, hours: 1000 })).ok()).toBe(true);
 });
 
+test('an online save from before the rename is carried over at sign-in, nothing lost', async ({ browser, request }) => {
+  const old = (id, grade) => Object.assign(SLAB(id, 'michelle-iron-tuk', grade), { finish: 'vissa', holo: true });
+  const anna = await join(browser, 'anna@test.nl', 'Anna', [old('o1', 10), old('o2', 9.5), SLAB('o3', 'michelle-iron-tuk', 8)]);
+  await anna.evaluate(() => MosjesSave.changeMe((p) => { p.copies['michelle-iron-tuk'][0].finish = 'vissa'; }));
+  await anna.waitForFunction(() => MosjesSave.cloud.saving() === 0);
+  const server = async () => (await docs(request, 'players'))[0];
+  const before = await server();
+  expect(before.slabs.map((s) => s.finish)).toEqual(['vissa', 'vissa', 'normal']);
+
+  await anna.reload();
+  await expect(anna.locator('body')).toHaveAttribute('data-route', 'dashboard');
+  await expect.poll(async () => (await server()).slabs.map((s) => [s.id, s.finish])).toEqual([['o1', 'wavey'], ['o2', 'wavey'], ['o3', 'normal']]);
+  const after = await server();
+  expect(after.copies['michelle-iron-tuk'].map((c) => [c.uid, c.finish])).toEqual(before.copies['michelle-iron-tuk'].map((c) => [c.uid, c.finish === 'vissa' ? 'wavey' : c.finish]));
+  expect([after.coins, after.collection]).toEqual([before.coins, before.collection]);
+  expect((await anna.evaluate(() => MarketService.listForPlayers('o2', 300, 3))).error).toContain('can’t be sold');
+  expect(anna.errors).toEqual([]);
+});
+
 test('two friends: same board, a live listing, bought in real time, coins and slab move once', async ({ browser, request }) => {
   // The seller's game waits for the buyer's undo window (2 minutes) before it collects: 3 seconds here.
   await request.patch(FS + '/v1/projects/' + P + '/databases/(default)/documents/config/market?updateMask.fieldPaths=buyUndoMinutes', { headers: OWNER, data: { fields: { buyUndoMinutes: { doubleValue: 0.05 } } } });
@@ -182,10 +201,10 @@ test('resale wait: a slab bought from the Market cannot be quick-sold or listed 
 });
 
 // 7 Dec (loopholes): traders buy no player listings online, so a listing stays for friends. And the numbered toppers.
-test('traders online: a cheap listing stays for the friends; a Vissa 10 gets No. 1/1 once', async ({ browser, request }) => {
-  const vissa = (id) => Object.assign(SLAB(id, 'michelle-iron-tuk', 10), { finish: 'vissa', holo: true });
-  const anna = await join(browser, 'anna@test.nl', 'Anna', [SLAB('sa1', 'michelle-iron-tuk', 9), vissa('sv1')]);
-  const bob = await join(browser, 'bob@test.nl', 'Bob', [vissa('sv2')]);
+test('traders online: a cheap listing stays for the friends; a Wavey 10 gets No. 1/1 once', async ({ browser, request }) => {
+  const wavey = (id) => Object.assign(SLAB(id, 'michelle-iron-tuk', 10), { finish: 'wavey', holo: true });
+  const anna = await join(browser, 'anna@test.nl', 'Anna', [SLAB('sa1', 'michelle-iron-tuk', 9), wavey('sv1')]);
+  const bob = await join(browser, 'bob@test.nl', 'Bob', [wavey('sv2')]);
   await anna.goto(URL + '#market');
   await expect(anna.locator('.mk-deal')).toHaveCount(3);
   expect((await anna.evaluate(() => MarketService.listForPlayers('sa1', 50, 3))).error).toBeUndefined();
@@ -198,7 +217,7 @@ test('traders online: a cheap listing stays for the friends; a Vissa 10 gets No.
   expect((await docs(request, 'listings')).map((l) => l.status)).toEqual(['open']);
   expect(await anna.evaluate(() => MosjesSave.me().coins)).toBe(500);
 
-  // The number: Anna's Vissa 10 is 1/1 (asking again gives the same), Bob's gets none.
+  // The number: Anna's Wavey 10 is 1/1 (asking again gives the same), Bob's gets none.
   const claim = (pg, id) => pg.evaluate((i) => MarketService.claimTopper(MosjesSave.me().slabs.find((s) => s.id === i)), id);
   expect(await claim(anna, 'sv1')).toEqual({ no: 1, of: 1 });
   expect(await claim(anna, 'sv1')).toEqual({ no: 1, of: 1 });
@@ -206,7 +225,7 @@ test('traders online: a cheap listing stays for the friends; a Vissa 10 gets No.
   expect((await docs(request, 'toppers')).map((t) => [t._id, t.ids])).toEqual([['michelle-iron-tuk_vissa', ['sv1']]]);
 
   // Supply: both published how many they hold (counts only), so both see the same price.
-  await expect.poll(async () => (await docs(request, 'benchSupply')).map((d) => d.counts['michelle-iron-tuk|vissa']).sort()).toEqual([1, 1]);
+  await expect.poll(async () => (await docs(request, 'benchSupply')).map((d) => d.counts['michelle-iron-tuk|wavey']).sort()).toEqual([1, 1]);
   expect(anna.errors.concat(bob.errors)).toEqual([]);
 });
 

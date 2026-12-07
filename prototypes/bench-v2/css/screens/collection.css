@@ -75,7 +75,7 @@
 .fin-tag { position: absolute; top: -7px; left: -6px; z-index: 3; color: #1a1030; font: 800 10.5px/1 var(--font-body); letter-spacing: .04em; text-transform: uppercase;
   border-radius: 999px; padding: 3px 7px; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,.45); }
 .fin-tag-holo { background: linear-gradient(100deg, #9ee8ff, #c9b6ff 45%, #ffc2ec); }
-.fin-tag-vissa { background: linear-gradient(100deg, #86c9ff, #d6ecff 45%, #9cf0c2); }
+.fin-tag-wavey { background: linear-gradient(100deg, #86c9ff, #d6ecff 45%, #9cf0c2); }
 .fin-tag-confetti { background: linear-gradient(100deg, #ff5fc4, #ffd36e 35%, #6dffc9 65%, #62a0ff); }
 .cell.missing .miss { aspect-ratio: 5 / 7; border-radius: 8px; border: 2px solid var(--ui-line); background: rgba(0,0,0,.4); color: var(--ui-faint);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
@@ -139,10 +139,13 @@
   .coll .slab-row .slab-add:only-child { min-height: 64px; width: 100%; flex-direction: row; }
 }
 
-/* Vissa, every grade (design A, 7 Dec): the same black case and silver ice-blue foil label as .mslab.vs (screens/slabs.css). */
-.slab.vs { background: var(--slab-case-vissa); border-color: rgba(190,222,255,.45); box-shadow: var(--slab-glow-vissa); }
-.slab.vs .slab-label { background: url("../../img/card/vissa-label.png") 0 0 / 90px 30px, var(--slab-label-vissa); color: #07101c; }
-.slab.vs .slab-grade { border-left-color: rgba(7,16,28,.35); }
-.slab.vs .slab-grade b { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #07101c; }
-.slab.vs .slab-txt i { letter-spacing: .02em; white-space: nowrap; }
-.slab.vs .sl-mark { flex: none; width: 11px; height: 18px; object-fit: contain; filter: brightness(0); opacity: .88; }
+/* Wavey, every grade (design A, 7 Dec): the same black case and silver ice-blue foil label as .mslab.wv (screens/slabs.css). */
+.slab.wv { background: var(--slab-case-wavey); border-color: rgba(190,222,255,.45); box-shadow: var(--slab-glow-wavey); }
+.slab.wv .slab-label { background: url("../../img/card/wavey-label.png") 0 0 / 90px 30px, var(--slab-label-wavey); color: #07101c; }
+.slab.wv .slab-grade { border-left-color: rgba(7,16,28,.35); }
+.slab.wv .slab-grade b { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #07101c; }
+.slab.wv .slab-txt i { letter-spacing: 0; white-space: nowrap; }
+/* The vault slabs are narrow and "WAVEY" is a wide word: a little less air, so it stops short of the grade. */
+.vault .slab.wv .slab-label { gap: 4px; padding-left: 6px; padding-right: 6px; }
+.vault .slab.wv .slab-grade { padding-left: 4px; }
+.slab.wv .sl-mark { flex: none; width: 11px; height: 18px; object-fit: contain; filter: brightness(0); opacity: .88; }

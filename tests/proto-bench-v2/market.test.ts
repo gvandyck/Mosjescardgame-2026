@@ -342,10 +342,10 @@ describe('supply: how many exist moves the price (Gandalf, 7 Dec)', () => {
   it('few copies are dearer, many are cheaper; foils: one is dearest; nothing known = the plain price', () => {
     const f = (n: number, finish: string) => { set({ ['gym|' + finish]: n }); return Sup().factor('gym', finish); };
     expect([1, 5, 6, 20, 21, 300].map((n) => f(n, 'normal'))).toEqual([1.3, 1.3, 1, 1, 0.8, 0.8]);
-    expect([0, 1, 2, 3, 4].map((n) => f(n, 'vissa'))).toEqual([1.5, 1.5, 1.2, 1.2, 1]);
+    expect([0, 1, 2, 3, 4].map((n) => f(n, 'wavey'))).toEqual([1.5, 1.5, 1.2, 1.2, 1]);
     set(null);
-    expect(Sup().factor('gym', 'vissa')).toBe(1);
-    expect(Pr.live('gym', 9, 'vissa', 1, false)).toBe(Math.round(Pr.gradePrice('gym', 9) * 15));
+    expect(Sup().factor('gym', 'wavey')).toBe(1);
+    expect(Pr.live('gym', 9, 'wavey', 1, false)).toBe(Math.round(Pr.gradePrice('gym', 9) * 15));
   });
   it('counts loose copies, slabs and cards at the grader (a listed slab once, because it stays in the vault)', () => {
     const counts = Sup().countsOf({ copies: { gym: [{ finish: 'normal' }, { finish: 'holo' }] }, slabs: [{ cardId: 'gym', finish: 'holo', listing: 'l1' }],
@@ -376,11 +376,11 @@ describe('supply: how many exist moves the price (Gandalf, 7 Dec)', () => {
   });
 });
 
-describe('numbered toppers (Gandalf, 7 Dec): at most 1 Vissa 10 and 3 Confetti 10 per card', () => {
+describe('numbered toppers (Gandalf, 7 Dec): at most 1 Wavey 10 and 3 Confetti 10 per card', () => {
   const Tp = () => ctx.MosjesToppers;
   const top = (id: string, finish: string, grade = 10) => ({ id, cardId: 'gym', finish, grade });
   it('only a 10 in a limited version is a topper', () => {
-    expect([top('a', 'vissa'), top('a', 'confetti'), top('a', 'holo'), top('a', 'normal'), top('a', 'vissa', 9.5)].map((s) => Tp().max(s))).toEqual([1, 3, 0, 0, 0]);
+    expect([top('a', 'wavey'), top('a', 'confetti'), top('a', 'holo'), top('a', 'normal'), top('a', 'wavey', 9.5)].map((s) => Tp().max(s))).toEqual([1, 3, 0, 0, 0]);
     expect(Tp().text({ topper: { no: 2, of: 3 } })).toBe('2/3');
     expect(Tp().text({})).toBe('');
   });
@@ -391,13 +391,13 @@ describe('numbered toppers (Gandalf, 7 Dec): at most 1 Vissa 10 and 3 Confetti 1
     expect(await claim('a')).toEqual({ no: 1, of: 3 });
     expect(await claim('c')).toEqual({ no: 3, of: 3 });
     expect(await claim('d')).toEqual({ full: true });
-    expect(await claim('d', 'vissa')).toEqual({ no: 1, of: 1 });
-    expect(await claim('e', 'vissa')).toEqual({ full: true });
+    expect(await claim('d', 'wavey')).toEqual({ no: 1, of: 1 });
+    expect(await claim('e', 'wavey')).toEqual({ full: true });
   });
   it('the dev reset keeps the numbers: slabs stay, so their numbers do', async () => {
-    await M.claimTopper(top('a', 'vissa'));
+    await M.claimTopper(top('a', 'wavey'));
     await M.dev.reset();
-    expect((await M.claimTopper(top('b', 'vissa'))).full).toBe(true);
+    expect((await M.claimTopper(top('b', 'wavey'))).full).toBe(true);
   });
 });
 
@@ -466,7 +466,7 @@ describe('the traders (Gandalf, 7 Dec): 10 with limited money, and a cheap fallb
     } finally { CFG.npcs.buyListings = false; }
   });
   it('they open boosters with their own money and put the best card on the shelf, never a numbered topper', () => {
-    ctx.MosjesStore = { data: { packs: [{ id: 'booster', price: 100 }] }, roll: () => [{ id: 'gym', finish: 'normal' }, { id: 'kannetje-melk', finish: 'confetti' }, { id: 'gym', finish: 'vissa' }] };
+    ctx.MosjesStore = { data: { packs: [{ id: 'booster', price: 100 }] }, roll: () => [{ id: 'gym', finish: 'normal' }, { id: 'kannetje-melk', finish: 'confetti' }, { id: 'gym', finish: 'wavey' }] };
     try {
       const total = (s: any) => Object.values(s.coins).reduce((a: any, b: any) => a + b, 0) as number;
       const state = N().pay(null, '2026-12-02'), before = total(state), value = (id: string, g: number, f: string) => Pr.live(id, g, f, 1, false);
@@ -504,10 +504,10 @@ describe('rivals (Gandalf, 7 Dec: "suddenly another NPC maybe bought it"): a clo
     expect(R().eye(slab({}), { wallets: rich(), value: 90000, price: 90000, from: 0, rng: rng(1) })).toBeNull();   // nobody can pay
     expect(R().eye(slab({ grade: 8 }), { wallets: rich(), value: 90, price: 108, from: 0, rng: () => 0.9 })).toBeNull();   // an ordinary one is often left alone
   });
-  it('Vissa stays out: no rival, never announced', () => {
-    const v = slab({ finish: 'vissa', owner: 'bot:npc-finn', price: 90, inAt: 1 });
+  it('Wavey stays out: no rival, never announced', () => {
+    const v = slab({ finish: 'wavey', owner: 'bot:npc-finn', price: 90, inAt: 1 });
     expect(R().eye(v, { wallets: rich(), value: 60, price: 72, from: 0, rng: rng(1) })).toBeNull();
-    const n = R().news({ shelf: [v], sales: [{ kind: 'market', finish: 'vissa', buyer: 'bot:npc-max', t: 5 }], since: 1, now: 10 });
+    const n = R().news({ shelf: [v], sales: [{ kind: 'market', finish: 'wavey', buyer: 'bot:npc-max', t: 5 }], since: 1, now: 10 });
     expect([n.hot.length, n.sold, n.fresh]).toEqual([0, 0, 0]);
   });
   it('the rival pays the seller when it strikes', () => {

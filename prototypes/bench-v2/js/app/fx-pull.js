@@ -1,7 +1,7 @@
 /* Bench v2 (Gandalf, 7 Dec 2026): the celebration when you turn over a foil card from a pack. Never for a Normal card.
    The card lifts out of its slot to the middle of the screen, lights go off behind it, then it flies back.
    It grows with the finish: Holo (pearl glow, ring, sparkles) < Confetti (rainbow rays, flash, confetti, shake)
-   < Vissa (blue double rays, three rings, scales and stars, then a second flash with a sparkle rain).
+   < Wavey (blue double rays, three rings, scales and stars, then a second flash with a sparkle rain).
    Runs on MomentFx ('pull'): tap to close, Animations Off / reduced motion show nothing extra (the card is already up).
    Light for a phone: the big copy of the card stands still, and the cards underneath stop moving while it plays.
    window.MosjesPullFx = { tier(card), play(screenEl, i, card) }. Styles: css/fx-pull.css. */
@@ -10,7 +10,7 @@
   const SHOW = {
     holo: { word: 'HOLO!', rays: 0, rings: 1, bits: 16, shapes: ['star'], buzz: [30, 40, 60] },
     confetti: { word: 'CONFETTI!', rays: 1, rings: 2, bits: 44, shapes: ['paper', 'paper', 'star'], flash: true, shake: true, buzz: [40, 50, 40, 50, 140] },
-    vissa: { word: 'VISSA!!!', rays: 2, rings: 3, bits: 40, shapes: ['scale', 'star'], flash: true, shake: true, encore: true, buzz: [60, 50, 60, 50, 60, 50, 260] }
+    wavey: { word: 'WAVEY!!!', rays: 2, rings: 3, bits: 40, shapes: ['scale', 'star'], flash: true, shake: true, encore: true, buzz: [60, 50, 60, 50, 60, 50, 260] }
   };
   const tier = (card) => (card && SHOW[card.finish] ? card.finish : null);
 

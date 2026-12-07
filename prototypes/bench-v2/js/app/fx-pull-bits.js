@@ -36,7 +36,7 @@
     }
   }
 
-  /* A second wave: sparkles raining down over the whole screen (Vissa only). */
+  /* A second wave: sparkles raining down over the whole screen (Wavey only). */
   function rain(box, n, w, h) {
     for (let i = 0; i < n; i++) {
       const b = el('i', 'pull-bit rain star c' + (i % 5), box);

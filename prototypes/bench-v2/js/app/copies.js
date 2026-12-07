@@ -1,19 +1,19 @@
 /* Bench v2: every card you own is a COPY with its own finish and condition (design package 30 Nov 2026,
    docs/design/card-face-final; Gandalf's answers in BUILD-DECISIONS.md).
-   Save: p.copies = { cardId: [{ finish: 'normal'|'holo'|'confetti'|'vissa', scores: { centering, corners, surface, print } }] }.
+   Save: p.copies = { cardId: [{ finish: 'normal'|'holo'|'confetti'|'wavey', scores: { centering, corners, surface, print } }] }.
    p.collection = { cardId: count } stays as the count of those copies (many screens read it); only change
    copies through add/take/sync here, so the two never drift.
    The condition (four part scores, one mark per flaw; grade = lowest part, +0.5 if the other three are higher, see gradeOf) is rolled once, when the copy becomes yours.
    2 Dec: every copy has a fixed uid (the deck stores those, js/app/deck.js); old saves get them through ids(p). */
 (function (global) {
   'use strict';
-  const FINISHES = ['normal', 'holo', 'confetti', 'vissa'];
+  const FINISHES = ['normal', 'holo', 'confetti', 'wavey'];
   /* What a player reads (Gandalf, 7 Dec: every card comes in every version; the plain copy is "Common"). */
-  const NAMES = { normal: 'Common', holo: 'Holo', confetti: 'Confetti', vissa: 'Vissa' };
-  const FINISH_RANK = { normal: 0, holo: 1, confetti: 2, vissa: 3 };   // Vissa is the top foil (Gandalf, 7 Dec)
-  /* A secret version (Gandalf, 7 Dec: "keep any mention of vissa out of the UI/market for now"): only the player who
+  const NAMES = { normal: 'Common', holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey' };
+  const FINISH_RANK = { normal: 0, holo: 1, confetti: 2, wavey: 3 };   // Wavey is the top foil (Gandalf, 7 Dec)
+  /* A secret version (Gandalf, 7 Dec: "keep any mention of wavey out of the UI/market for now"): only the player who
      pulled it ever sees it. It is never offered, sold, listed, traded or shown to a friend. */
-  const secret = (finish) => finish === 'vissa';
+  const secret = (finish) => finish === 'wavey' || finish === 'vissa';   // 'vissa': its name until 7 Dec, still in old records
   /* Does a slab for sale match the Market's Grade / Finish filter? (w.onlyGrade / w.onlyFinish; empty = any) */
   const like = (x, w) => (!w.onlyGrade || +x.grade === w.onlyGrade) && (!w.onlyFinish || (x.finish || 'normal') === w.onlyFinish);
   /* Pull odds (weights) live in the market config (js/market/config.js, Gandalf 2 Dec: one file to tune).
@@ -130,7 +130,7 @@
   const foil = (p, id) => list(p, id).filter((c) => c.finish !== 'normal').length;
   /* The shiniest finish you own of a card (the Collection grid shows that one). */
   const best = (p, id) => list(p, id).reduce((b, c) => (FINISH_RANK[c.finish] > FINISH_RANK[b] ? c.finish : b), 'normal');
-  /* Your best copy of a card (Gandalf, 6 Dec): the shiniest finish first (Vissa > Confetti > Holo > plain), then the highest grade.
+  /* Your best copy of a card (Gandalf, 6 Dec): the shiniest finish first (Wavey > Confetti > Holo > plain), then the highest grade.
      Returns its index in list(p, id), or -1 if you own none. The Collection tile and its viewer start on this copy. */
   const gradeOfCopy = (c) => (c && c.scores ? gradeOf(upgrade(c.scores)) : 0);
   function bestIndex(p, id) {

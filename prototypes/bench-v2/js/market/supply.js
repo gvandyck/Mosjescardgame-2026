@@ -25,7 +25,8 @@
   }
   function merge(maps) {
     const out = {};
-    maps.forEach((m) => Object.keys(m || {}).forEach((k) => { const n = m[k]; if (n > 0 && isFinite(n)) out[k] = (out[k] || 0) + Math.floor(n); }));
+    // A player who has not opened the new version yet still counts under the foil's old name.
+    maps.forEach((m) => Object.keys(m || {}).forEach((k) => { const n = m[k], to = k.replace(/\|vissa$/, '|wavey'); if (n > 0 && isFinite(n)) out[to] = (out[to] || 0) + Math.floor(n); }));
     return out;
   }
 

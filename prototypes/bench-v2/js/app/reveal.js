@@ -12,7 +12,7 @@
   const rank = (c) => -Store.weight(c.id);   // the harder to pull, the later
 
   /* Easiest to pull first, the shiny copy always last: Holo too (Gandalf, 7 Dec). The roll already does this; the row never trusts it. */
-  const top = (c) => ({ holo: 1, confetti: 2, vissa: 3 }[c.finish] || 0);
+  const top = (c) => ({ holo: 1, confetti: 2, wavey: 3 }[c.finish] || 0);
   const order = (cards) => cards.map((c, i) => ({ c, i })).sort((a, b) => top(a.c) - top(b.c) || rank(a.c) - rank(b.c) || a.i - b.i).map((x) => x.c);
 
   function row(cards, hooks) {

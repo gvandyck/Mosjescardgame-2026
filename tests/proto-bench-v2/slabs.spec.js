@@ -389,14 +389,14 @@ test('Condition on the card + the Obby grail: flaws show one mark each, a 10 non
   expect(errors).toEqual([]);
 });
 
-test('Numbered toppers (7 Dec): a Vissa 10 is revealed as No. 1/1; the next one of that card grades 9.5', async ({ page }) => {
+test('Numbered toppers (7 Dec): a Wavey 10 is revealed as No. 1/1; the next one of that card grades 9.5', async ({ page }) => {
   await page.goto(URL);
   const send = () => page.evaluate(() => {
     const S = window.MosjesSave, C = window.MosjesCopies;
     if (!S.me()) { S.create('Gandalf'); S.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 }; }); }
     S.changeMe((p) => {
       p.coins = 10000;
-      C.add(p, 'kannetje-melk', 'vissa');
+      C.add(p, 'kannetje-melk', 'wavey');
       const list = p.copies['kannetje-melk'];
       list[list.length - 1].scores = C.scoresFor(10, Math.random);
     });
@@ -427,7 +427,7 @@ test('Slab page at Full HD: nothing cuts the glow off before the edge of the scr
     S.create('Gandalf');
     S.changeMe((p) => {
       p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 };
-      p.slabs = [{ id: 'glow', cardId: 'kannetje-melk', grade: 10, finish: 'vissa', holo: true, scores: C.scoresFor(10, Math.random), cert: 1, at: 1 }];
+      p.slabs = [{ id: 'glow', cardId: 'kannetje-melk', grade: 10, finish: 'wavey', holo: true, scores: C.scoresFor(10, Math.random), cert: 1, at: 1 }];
       p.slabVault = { featured: 'glow', open: null, cert: 1 };
     });
     window.MosjesSlabs.open('glow');

@@ -10,7 +10,7 @@
   let msg = '';   // why the last + did nothing (shown in the panel)
 
   const range = (copy) => { const S = global.MosjesSlabs; if (!S || !copy || !copy.scores) return ''; const r = S.guessRange(copy.scores); return r[0] + '–' + r[1]; };
-  const FIN = { holo: ' ✦', confetti: ' ✦✦', vissa: ' ✦✦✦' };
+  const FIN = { holo: ' ✦', confetti: ' ✦✦', wavey: ' ✦✦✦' };
   function deckCopies(p, id) {
     const uids = D().copiesOf(p, id), all = p.copies[id] || [];
     return uids.map((u) => all.find((c) => c.uid === u)).filter(Boolean);

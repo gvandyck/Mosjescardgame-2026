@@ -81,7 +81,7 @@
   }
   /* Every loose copy has its report from the moment it is yours; this only fills in copies counted some other way (tests). */
   function syncHidden(rng) { return Save.changeMe((p) => { Copies.sync(p, rng); }); }
-  const FIN_MARK = { holo: ' ✦', confetti: ' ✦✦', vissa: ' ✦✦✦' };
+  const FIN_MARK = { holo: ' ✦', confetti: ' ✦✦', wavey: ' ✦✦✦' };
 
   /* ---------- the grader (6 Dec): cards you sent, waiting until `back` ---------- */
   function queue(p) { const v = vault(p); if (!Array.isArray(v.grading)) v.grading = []; return v.grading; }   // inside Save.changeMe
@@ -175,13 +175,13 @@
       condition: s.scores || null });   // the card shows its own condition (SLABS-UPDATE 30 Nov)
     // The Obby grail (SLABS-UPDATE 30 Nov): only a Confetti copy that grades 10. Red label, the Obby mark, OBBY GRAIL, rainbow edge.
     const grail = fin === 'confetti' && g === 10;
-    // Every Vissa copy: black case, silver-blue foil label with the Obby mark (Gandalf picked design A, 7 Dec).
-    const vissa = fin === 'vissa';
-    const html = '<div class="mslab ' + (g == null ? 'rolling' : tier(g)) + (grail ? ' cf10' : '') + (vissa ? ' vs' : '') + (opts.cls ? ' ' + opts.cls : '') + '" style="--sw:' + (opts.width || '240px') + '">' +
-      '<div class="mslab-label">' + (grail || vissa ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') +
-      '<div class="sl-text"><b>' + (grail ? 'OBBY GRAIL' : vissa ? 'MOSJES · ✦ VISSA' : 'MOSJES GRADING') + '</b><span class="sl-name">' + esc(title(d)) + (fin === 'confetti' ? ' · ✦ Confetti' : fin === 'holo' ? ' · ✦ Holo' : '') + '</span>' +
+    // Every Wavey copy: black case, silver-blue foil label with the Obby mark (Gandalf picked design A, 7 Dec).
+    const wavey = fin === 'wavey';
+    const html = '<div class="mslab ' + (g == null ? 'rolling' : tier(g)) + (grail ? ' cf10' : '') + (wavey ? ' wv' : '') + (opts.cls ? ' ' + opts.cls : '') + '" style="--sw:' + (opts.width || '240px') + '">' +
+      '<div class="mslab-label">' + (grail || wavey ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') +
+      '<div class="sl-text"><b>' + (grail ? 'OBBY GRAIL' : wavey ? 'MOSJES · ✦ WAVEY' : 'MOSJES GRADING') + '</b><span class="sl-name">' + esc(title(d)) + (fin === 'confetti' ? ' · ✦ Confetti' : fin === 'holo' ? ' · ✦ Holo' : '') + '</span>' +
       '<small>' + esc(typeof s.cert === 'string' ? s.cert : s.cert ? certText(s.cert) : 'Sealing…') + (g != null && noText(s) ? ' · <span class="sl-no">No. ' + esc(noText(s)) + '</span>' : '') + '</small></div>' +
-      '<div class="sl-grade"><span class="num' + (g === 10 && !grail && !vissa ? ' slab-rainbow' : '') + '">' + num + '</span><small>' + (g == null ? '&nbsp;' : labelOf(g)) + '</small></div></div>' +
+      '<div class="sl-grade"><span class="num' + (g === 10 && !grail && !wavey ? ' slab-rainbow' : '') + '">' + num + '</span><small>' + (g == null ? '&nbsp;' : labelOf(g)) + '</small></div></div>' +
       '<div class="mslab-well"><div class="sfoil">' + (H ? H.layers(cardHtml, d.id, { glare: false }) : cardHtml) + '</div></div>' +
       (H ? H.caseGlare() : '') + '</div>';
     return H ? H.wrap(html, { cls: 'slab-hl' }) : html;

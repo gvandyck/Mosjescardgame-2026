@@ -30,6 +30,8 @@
       })
     };
   }
+  /* A profile published before a version became secret may still show it: not to a friend. */
+  const open = (d) => Object.assign(d, { showcase: (d.showcase || []).filter((s) => !global.MosjesCopies.secret(s.finish)) });
   const ref = (uid) => { const a = Save.cloud.api(); return a.fs.doc(a.db, 'benchProfiles', uid); };
 
   const Share = {
@@ -49,7 +51,7 @@
       try {
         if (!cloud()) return Save.profiles().filter((p) => p.id !== me).map((p) => Object.assign({ key: p.id }, summary(Object.assign(Save.defaults(), p))));
         const a = Save.cloud.api(), snap = await a.fs.getDocs(a.fs.collection(a.db, 'benchProfiles')), out = [];
-        snap.forEach((x) => { if (x.id !== me) out.push(Object.assign({ key: x.id }, x.data())); });
+        snap.forEach((x) => { if (x.id !== me) out.push(Object.assign({ key: x.id }, open(x.data()))); });
         return out.sort((x, y) => (y.updatedAt || 0) - (x.updatedAt || 0));
       } catch (e) { console.warn('[profile] friends did not load', e); return []; }
     },
@@ -57,7 +59,7 @@
       try {
         if (!cloud()) { const p = Save.profiles().find((x) => x.id === key); return p ? Object.assign({ key }, summary(Object.assign(Save.defaults(), p))) : null; }
         const s = await Save.cloud.api().fs.getDoc(ref(key));
-        return s.exists() ? Object.assign({ key }, s.data()) : null;
+        return s.exists() ? Object.assign({ key }, open(s.data())) : null;
       } catch (e) { console.warn('[profile] friend did not load', e); return null; }
     },
     /* Tests only. */

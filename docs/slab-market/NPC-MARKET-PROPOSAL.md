@@ -27,7 +27,7 @@ Together 1,700 new coins a day. A trader starts with 5 days of allowance (rich: 
 4. Traders open **a booster a day**, paid from their wallet, and put the best card on the shelf.
 5. **The shelf:** a trader's slab costs its asking factor; the Market's own slabs cost **120%**. Your coins go to the trader.
 6. The computer never pays the scarcity bonus and never makes a numbered topper.
-7. **Vissa stays out of the Market** (Gandalf, 7 Dec): no trader holds, sells or announces one.
+7. **Wavey stays out of the Market** (Gandalf, 7 Dec): no trader holds, sells or announces one.
 
 ## A lively market (Gandalf, 7 Dec, second wish)
 "make sure those NPCs buy and sell cards to the market to create a fun dynamic market, so players log in and are like

@@ -113,15 +113,15 @@ test('nobody can sweep a slab off the shelf, or take it for 1 coin', async ({ br
   expect(r).toEqual({ asATrader: DENIED, forOneCoin: DENIED });
 });
 
-test('a Vissa never reaches the shelf or a listing', async ({ browser }) => {
+for (const finish of ['wavey', 'vissa']) test('a Wavey never reaches the shelf or a listing (sent as "' + finish + '")', async ({ browser }) => {
   const cheat = await join(browser, 'eve@test.nl', 'Eve', []);
-  const r = await cheat.evaluate(async () => {
-    const slab = { cardId: 'michelle-iron-tuk', grade: 10, finish: 'vissa', holo: true, at: 1, cert: 1 };
+  const r = await cheat.evaluate(async (finish) => {
+    const slab = { cardId: 'michelle-iron-tuk', grade: 10, finish, holo: true, at: 1, cert: 1 };
     return {
       shelf: await window.cheat((tx, c) => { tx.set(c.F.ref('stock/v1'), slab); tx.set(c.F.ref('sales/Qv1'), { t: 1, kind: 'quick', price: 1, seller: c.uid, buyer: 'market', ref: 'v1' }); }),
       listing: await window.cheat((tx, c) => tx.set(c.F.ref('listings/v2'), { slab, seller: c.uid, sellerName: 'Eve', price: 50, at: 1, ends: Date.now() + 1e6, status: 'open' }))
     };
-  });
+  }, finish);
   expect(r).toEqual({ shelf: DENIED, listing: DENIED });
 });
 

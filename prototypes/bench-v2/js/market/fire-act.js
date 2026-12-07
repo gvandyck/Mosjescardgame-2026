@@ -77,6 +77,7 @@
         const now = Date.now() + ((w || F.world || {}).offset || 0);
         if (w) { w.heat = J().heatNow(w, now); w.lastTick = Math.max(w.lastTick, now); }
         const p = ps ? Object.assign(Save.defaults(), ps.data()) : null;
+        if (p) global.MosjesFinishNames.upgrade(p);
         const c = Object.assign({ tx, w, p, now, uid, name: p ? p.name : '' }, extra);
         const r = apply(c);
         if (w) tx.set(F.ref('market/world'), F.worldDoc(w));

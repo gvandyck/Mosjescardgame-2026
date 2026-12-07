@@ -82,15 +82,15 @@
         let finish = 'normal';
         if (slot.holo || slot.confetti) {
           const f = Store.rng() * 100;
-          // One version per card, the rarest first: Vissa (P.vissaPct, not listed in the drop rates), Confetti, Holo.
-          const v = slot.confetti ? P.vissaPct || 0 : 0, c1 = v + (slot.confetti || 0);
-          finish = f < v ? 'vissa' : f < c1 ? 'confetti' : f < c1 + (slot.holo || 0) ? 'holo' : 'normal';
+          // One version per card, the rarest first: Wavey (P.waveyPct, not listed in the drop rates), Confetti, Holo.
+          const v = slot.confetti ? P.waveyPct || 0 : 0, c1 = v + (slot.confetti || 0);
+          finish = f < v ? 'wavey' : f < c1 ? 'confetti' : f < c1 + (slot.holo || 0) ? 'holo' : 'normal';
         }
         taken[c.id] = true;
         return { id: c.id, finish };
       });
-      // Easiest to pull first, so the best comes last; the shiny copy (Holo, Confetti, Vissa) is always last.
-      const top = (c) => ({ holo: 1, confetti: 2, vissa: 3 }[c.finish] || 0);
+      // Easiest to pull first, so the best comes last; the shiny copy (Holo, Confetti, Wavey) is always last.
+      const top = (c) => ({ holo: 1, confetti: 2, wavey: 3 }[c.finish] || 0);
       return cards.map((c, i) => ({ c, i })).sort((a, b) => top(a.c) - top(b.c) || Store.weight(b.c.id) - Store.weight(a.c.id) ||
         a.i - b.i).map((x) => x.c);
     },

@@ -1,4 +1,4 @@
-// Bench v2: Confetti and Vissa must stay cheap to draw (Gandalf, 7 Dec 2026: on a Pixel, parts of Coert's Confetti slab
+// Bench v2: Confetti and Wavey must stay cheap to draw (Gandalf, 7 Dec 2026: on a Pixel, parts of Coert's Confetti slab
 // went blank under a finger). The glitch itself only happens on the phone's graphics; this guards what caused the load:
 // vector tiles and a live blur, redrawn in every frame of the moving light. Ready-made tiles: tools/make-foil-tiles.cjs.
 // Run: BENCH_PORT=5582 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs foil-cost
@@ -7,7 +7,7 @@ import { test, expect } from '@playwright/test';
 const URL = '/prototypes/bench-v2/index.html?local';
 test.use({ viewport: { width: 448, height: 880 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
 
-for (const [finish, tile] of [['confetti', 'obby-confetti'], ['vissa', 'vissa']]) {
+for (const [finish, tile] of [['confetti', 'obby-confetti'], ['wavey', 'wavey']]) {
   test(finish + ' slab pop-up: picture tiles, one lit layer per light, nothing blurred live', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));

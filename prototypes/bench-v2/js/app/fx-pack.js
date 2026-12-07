@@ -10,12 +10,12 @@
   'use strict';
   const GLOW = ((global.MOSJES_PACKS || {}).booster || {}).hintGlow || {};
   const glowOf = (c) => (c && (GLOW[c.finish] || GLOW[c.kind])) || '';
-  const RAY = { gold: 'var(--tease-gold)', holo: 'var(--tease-holo)', vissa: 'var(--tease-vissa)' };
+  const RAY = { gold: 'var(--tease-gold)', holo: 'var(--tease-holo)', wavey: 'var(--tease-wavey)' };
 
   /* 'top' for a rainbow glow (Confetti), 'big' for holo, null for a quick flip. */
   function tier(card) {
     const g = glowOf(card);
-    return (g === 'rainbow' || g === 'vissa') ? 'top' : (g === 'gold' || g === 'holo') ? 'big' : null;
+    return (g === 'rainbow' || g === 'wavey') ? 'top' : (g === 'gold' || g === 'holo') ? 'big' : null;
   }
 
   function tease(el, i, card, flipNow) {

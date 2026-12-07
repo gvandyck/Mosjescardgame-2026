@@ -28,6 +28,8 @@
       const raw = global.localStorage.getItem(KEY);
       const data = raw ? JSON.parse(raw) : null;
       if (!data || data.v !== VERSION || typeof data.profiles !== 'object') return blank();
+      // A foil that got a new name (js/app/finish-names.js): carried over and written back at once.
+      if (raw.indexOf('"vissa"') >= 0 && global.MosjesFinishNames && global.MosjesFinishNames.upgrade(data.profiles)) write(data);
       if (data.current && !data.profiles[data.current]) data.current = null;
       return data;
     } catch (e) { return blank(); }

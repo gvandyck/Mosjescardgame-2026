@@ -161,7 +161,7 @@
       return F.start().then(() => F.fs().runTransaction(F.api().db, async (tx) => {
         const ref = F.ref('toppers/' + Tp.key(slab)), doc = await tx.get(ref);
         const had = (doc.exists() && doc.data().ids) || [], r = Tp.claim(had, slab.id, of);
-        if (r.ids.length > had.length) tx.set(ref, { finish: slab.finish, ids: r.ids });
+        if (r.ids.length > had.length) tx.set(ref, { finish: Tp.stored(slab.finish), ids: r.ids });
         return r.no ? { no: r.no, of } : { full: true };
       })).catch((e) => {
         console.warn('[market] topper', e);

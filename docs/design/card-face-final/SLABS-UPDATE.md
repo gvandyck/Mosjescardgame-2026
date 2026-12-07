@@ -24,8 +24,8 @@ A 10 shows none of it. The condition is fixed per copy, so it's the same in the 
 - Glow: red + pink + blue (`--slab-glow-cf10`).
 - Every other 10 keeps the white label with the rainbow number. The case stays clear (Gandalf's rule).
 
-## The Vissa slab (7 Dec 2026, Gandalf picked design A)
-Every **Vissa** copy, whatever its grade (9.5 or 10, also while it is still being graded):
-- **Black glass** case, ice-blue glow (`--slab-case-vissa`, `--slab-glow-vissa`).
-- **Silver ice-blue foil** label with Vissa's wave scales, black ink, the Obby mark on the left, **MOSJES · ✦ VISSA** at the top (`.mslab.vs`).
-- A Vissa 10's number is black, not rainbow. The red Obby grail stays for a Confetti 10 only.
+## The Wavey slab (7 Dec 2026, Gandalf picked design A)
+Every **Wavey** copy, whatever its grade (9.5 or 10, also while it is still being graded):
+- **Black glass** case, ice-blue glow (`--slab-case-wavey`, `--slab-glow-wavey`).
+- **Silver ice-blue foil** label with Wavey's wave scales, black ink, the Obby mark on the left, **MOSJES · ✦ WAVEY** at the top (`.mslab.vs`).
+- A Wavey 10's number is black, not rainbow. The red Obby grail stays for a Confetti 10 only.

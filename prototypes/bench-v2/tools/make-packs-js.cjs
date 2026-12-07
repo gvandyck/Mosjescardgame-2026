@@ -15,6 +15,6 @@ for (const p of data.packs) for (const s of p.slots) {
 }
 const booster = data.packs.find((p) => !p.free);
 if (!data.booster || booster.slots.length !== data.booster.cards) throw new Error('booster.cards (' + (data.booster && data.booster.cards) + ') must match the ' + booster.slots.length + ' slots of ' + booster.id);
-for (const k of Object.keys(data.booster.hintGlow || {})) if (k !== 'mosje' && k !== 'holo' && k !== 'confetti' && k !== 'vissa') throw new Error('hintGlow: unknown key ' + k);
+for (const k of Object.keys(data.booster.hintGlow || {})) if (k !== 'mosje' && k !== 'holo' && k !== 'confetti' && k !== 'wavey') throw new Error('hintGlow: unknown key ' + k);
 fs.writeFileSync(path.join(root, 'js/packs-data.js'), '/* Generated from data/packs.json — edit that file, then run: node tools/make-packs-js.cjs */\nglobalThis.MOSJES_PACKS = ' + json.trim() + ';\n');
 console.log('js/packs-data.js written');

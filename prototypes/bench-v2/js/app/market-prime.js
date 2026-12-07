@@ -22,7 +22,7 @@
 
   function block(pr) {
     if (!pr) return '';
-    const s = pr.slab, name = U().cardName(s.cardId), grail = s.grade === 10 && (s.finish === 'holo' || s.finish === 'confetti' || s.finish === 'vissa');
+    const s = pr.slab, name = U().cardName(s.cardId), grail = s.grade === 10 && (s.finish === 'holo' || s.finish === 'confetti' || s.finish === 'wavey');
     return '<section class="mk-prime" aria-label="Prime slab"><div class="mk-hd"><h2>Prime slab</h2><small>the best slab for sale right now</small></div>' +
       '<article class="glass mk-prime-card' + (grail ? ' grail' : '') + '">' +
       '<button class="mk-look-btn" data-lookprime aria-label="' + esc('Look closer: ' + name) + '">' + S().slab(U().asSlab(s, 'Prime slab'), { width: 'var(--prime-w)' }) + '</button>' +

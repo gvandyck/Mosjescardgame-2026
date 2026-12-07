@@ -50,23 +50,23 @@ These answer the open points in `CLAUDE_CODE_PROMPT.md`, `HANDOFF.md` and `PACKS
   - The Obby grail: a Confetti copy that grades 10 gets the red label, the Obby mark, OBBY GRAIL and a rainbow edge, with the red + pink + blue glow; on the slab screens and the Collection showcase. Other 10s keep the white label.
 - **Next:** Gandalf's go to merge `ui/card-face-final` into `proto/bench-v2`, then try it on the Pixel.
 
-## Vissa (7 Dec 2026): Gandalf's calls, over VISSA_PROMPT.md / PACKS-UPDATE.md
+## Wavey (7 Dec 2026): Gandalf's calls, over WAVEY_PROMPT.md / PACKS-UPDATE.md
 | Question | Decision |
 |---|---|
-| Rank and odds | Vissa is the **top** foil, above Confetti: **1 in 500 packs** (`data/packs.json` `vissaPct`), any card. **Not** listed in the Store's drop rates (the brief's "1 in 20, between Holo and Confetti" does not apply). |
+| Rank and odds | Wavey is the **top** foil, above Confetti: **1 in 500 packs** (`data/packs.json` `waveyPct`), any card. **Not** listed in the Store's drop rates (the brief's "1 in 20, between Holo and Confetti" does not apply). |
 | Holo odds | Unchanged: 1 in 5 boosters (the brief's "about 1 in 3" is old). |
-| Grade floors | A foil never drops below: Holo 8, Confetti 8.5, Vissa 9.5 (`config.finishMinGrade`). Copies owned before keep their grade. |
+| Grade floors | A foil never drops below: Holo 8, Confetti 8.5, Wavey 9.5 (`config.finishMinGrade`). Copies owned before keep their grade. |
 | Face-down glow | None (his 6 Dec call stays). The soft blue `#86c9ff` shows in the flip build-up. |
 | Grail slab | Only a Confetti 10, as in the brief. |
 | Prices (placeholders) | Market ×15, raw sell ×30. |
 
 ## Every card in every version (7 Dec 2026): Gandalf's rule, over the Common / Uncommon / Rare labels above
-"Mosjes moeten ook in common kunnen bestaan... ALLE KAARTEN KUNNEN IN ALLE VORMEN BESTAAN, van common tot confetti/vissa."
+"Mosjes moeten ook in common kunnen bestaan... ALLE KAARTEN KUNNEN IN ALLE VORMEN BESTAAN, van common tot confetti/wavey."
 | Question | Decision |
 |---|---|
 | Which card you pull | Only its strength decides it (stronger = rarer). Any card can sit in any slot. A booster holds 0.5 Mosje on average (`tools/make-card-values.cjs` solves the weights for that). |
-| Which version | The same for every card: Common (the plain copy, `finish: 'normal'`), Holo, Confetti, Vissa. Only the last card of a pack can be shiny; odds, grade floors and prices unchanged. |
-| Shake before a flip | Only a Holo, Confetti or Vissa copy; a Common one flips at once, a Mosje too. |
+| Which version | The same for every card: Common (the plain copy, `finish: 'normal'`), Holo, Confetti, Wavey. Only the last card of a pack can be shiny; odds, grade floors and prices unchanged. |
+| Shake before a flip | Only a Holo, Confetti or Wavey copy; a Common one flips at once, a Mosje too. |
 | Labels | Cards have no rarity any more. `data/packs.json` `rarity` is only a hidden price group (grading fee, deals, base price). |
 | Drop chances | Not shown anywhere: no Drop rates box, no percentages in the card list ("remove chances of droprates, makes it more exciting"). |
-| Vissa stays secret (7 Dec) | Only the player who pulled it sees it: no Market filter, stock, listing, trade or sale, and never on a friend's view ("keep any mention of vissa out of the UI/market for now"). Rule in `js/app/copies.js` `secret()`. |
+| Wavey stays secret (7 Dec) | Only the player who pulled it sees it: no Market filter, stock, listing, trade or sale, and never on a friend's view ("keep any mention of wavey out of the UI/market for now"). Rule in `js/app/copies.js` `secret()`. |

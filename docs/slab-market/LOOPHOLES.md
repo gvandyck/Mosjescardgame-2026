@@ -21,7 +21,7 @@ Tests: `tests/proto-bench-v2/market-loops.test.ts` (the greediest possible playe
 | Put a made-up trader slab on the shelf, as often and as cheap as you like | One booster slab per trader per day, ordinary markup (the cheater could still pick which card that one is) |
 | Fake a trader buying your listing | Traders buy no listings any more |
 | Sweep slabs off the shelf, or take one for 1 coin | The buyer pays exactly the price; a rival only when its time is up |
-| Vissa on the shelf, in a listing or a deal | Refused |
+| Wavey on the shelf, in a listing or a deal | Refused |
 
 ## Open: only a server can close these (Cloud Functions, Firebase's paid Blaze plan)
 - **Your own save is yours to write**: coins, cards, slabs (and so the price stamp). The big one.

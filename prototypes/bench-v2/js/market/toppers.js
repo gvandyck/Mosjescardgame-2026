@@ -1,5 +1,5 @@
 /* Bench v2: numbered toppers (Gandalf, 7 Dec 2026: "Allebei": price follows how many exist AND numbered toppers).
-   Per card at most config.toppers[finish] slabs of grade 10 in that version (Vissa 1, Confetti 3), stamped "1/1", "2/3"…
+   Per card at most config.toppers[finish] slabs of grade 10 in that version (Wavey 1, Confetti 3), stamped "1/1", "2/3"…
    The list of numbered slabs lives in the market (local world, or toppers/{cardId}_{finish} online); this file is the pure part.
    MosjesToppers: max(slab), key(slab), claim(ids, slabId, max), text(slab). */
 (function (global) {
@@ -10,7 +10,10 @@
       const caps = (global.MosjesMarketConfig || {}).toppers || {};
       return s && s.grade >= 10 ? caps[s.finish] || 0 : 0;
     },
-    key: (s) => s.cardId + '_' + s.finish,
+    /* The list is stored under the foil's first name, so a number given out before the rename (7 Dec) stays taken, also
+       for a tab that still runs the old version. Players never see this. */
+    stored: (finish) => (finish === 'wavey' ? 'vissa' : finish),
+    key: (s) => s.cardId + '_' + T.stored(s.finish),
     /* ids = the slabs numbered so far, in order. Asking twice gives the same number. no = null: every number is taken. */
     claim(ids, slabId, max) {
       const list = (ids || []).slice(), at = list.indexOf(slabId);

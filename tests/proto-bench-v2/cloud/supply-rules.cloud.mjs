@@ -29,13 +29,14 @@ describe('benchSupply: how many of each card you hold', () => {
   });
 });
 
-describe('toppers: numbers are only ever added, at most 1 Vissa 10 and 3 Confetti 10 per card', () => {
+describe('toppers: numbers are only ever added, at most 1 Wavey 10 and 3 Confetti 10 per card', () => {
   const top = (finish, ids) => ({ finish, ids });
-  it('Vissa: one number, ever', async () => {
+  it('Wavey (stored under its first name, so old numbers stay taken): one number, ever', async () => {
     const ref = (u) => doc(as(u), 'toppers/gym_vissa');
     await assertSucceeds(setDoc(ref('gan'), top('vissa', ['a'])));
     await assertFails(setDoc(ref('san'), top('vissa', ['a', 'b'])));
     await assertFails(setDoc(ref('san'), top('vissa', ['b'])));
+    await assertFails(setDoc(doc(as('san'), 'toppers/gym_wavey'), top('wavey', ['b'])));   // no second list for the same card
     await assertFails(deleteDoc(ref('san')));
   });
   it('Confetti: up to three, appended one at a time, the earlier ones stay', async () => {
@@ -83,7 +84,8 @@ describe('traders: their wallets, their shelf slabs and their buys', () => {
     const pull = (stockId, x) => { const db = as('gan'), b = writeBatch(db); b.set(doc(db, 'stock/' + stockId), x); b.set(doc(db, 'market/npcPacks'), { days: { [BAS]: x.pday } }); return b.commit(); };
     await assertFails(setDoc(doc(as('gan'), 'stock/a'), slab));
     await assertFails(pull(id, { ...slab, markup: 0.01 }));
-    await assertFails(pull(id, { ...slab, finish: 'vissa' }));
+    await assertFails(pull(id, { ...slab, finish: 'wavey' }));
+    await assertFails(pull(id, { ...slab, finish: 'vissa' }));   // an old tab
     await assertSucceeds(pull(id, slab));
     await assertFails(pull(id + '-b', slab));
   });

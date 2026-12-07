@@ -32,7 +32,7 @@
   const card = (id) => CARDS.find((c) => c.id === id);
   const no = (c) => String(c.number || CARDS.indexOf(c) + 1).padStart(3, '0');   // the card's permanent number (#004), as on its edge
   const cardLabel = (c) => (c.epithet ? c.name + ' · ' + c.epithet : c.name);
-  /* The version of a copy or slab, as a player reads it: Common, Holo, Confetti, Vissa (cards have no rarity of their own, 7 Dec). */
+  /* The version of a copy or slab, as a player reads it: Common, Holo, Confetti, Wavey (cards have no rarity of their own, 7 Dec). */
   const version = (finish) => global.MosjesCopies.NAMES[finish] || global.MosjesCopies.NAMES.normal;
 
   /* The starter deck the player picked on #starter (Gandalf, 2 Dec: one pick, for good): its 30 cards go into the collection.
@@ -67,19 +67,19 @@
     return list.slice().sort((a, b) => ((b.id === show) - (a.id === show)) || (b.grade - a.grade) || ((b.at || 0) - (a.at || 0)));
   }
 
-  /* Under a slab's name: its version, and its number if it is a numbered topper. A Vissa's label already says Vissa. */
-  function versionLine(s, vissa) {
+  /* Under a slab's name: its version, and its number if it is a numbered topper. A Wavey's label already says Wavey. */
+  function versionLine(s, wavey) {
     const no = global.MosjesToppers && global.MosjesToppers.text(s) ? 'No. ' + global.MosjesToppers.text(s) : '';
-    const text = [vissa ? '' : version(s.finish || (s.holo ? 'holo' : 'normal')), no].filter(Boolean).join(' · ');
+    const text = [wavey ? '' : version(s.finish || (s.holo ? 'holo' : 'normal')), no].filter(Boolean).join(' · ');
     return text ? '<small>' + esc(text) + '</small>' : '';
   }
   /* The showcase slab ('big') tilts as one object with the holo effect (js/holo.js): glare on the case, foil only on Holo Rares. */
   function slabHtml(s, cls) {
     const c = card(s.cardId), ten = +s.grade === 10, H = cls === 'big' && global.MosjesHolo;
     const grail = ten && (s.finish === 'confetti');   // the Obby grail (SLABS-UPDATE 30 Nov)
-    const vissa = s.finish === 'vissa';   // black case, silver-blue foil label (Gandalf picked design A, 7 Dec)
-    const html = '<button class="slab ' + cls + (ten ? ' ten' : '') + (grail ? ' grail' : '') + (vissa ? ' vs' : '') + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
-      '<span class="slab-label">' + (grail || vissa ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') + '<span class="slab-txt"><i>' + (grail ? 'OBBY GRAIL' : vissa ? 'MOSJES · ✦ VISSA' : 'MOSJES GRADING') + '</i><b>' + esc(cardLabel(c)) + '</b>' + versionLine(s, vissa) + '</span>' +
+    const wavey = s.finish === 'wavey';   // black case, silver-blue foil label (Gandalf picked design A, 7 Dec)
+    const html = '<button class="slab ' + cls + (ten ? ' ten' : '') + (grail ? ' grail' : '') + (wavey ? ' wv' : '') + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
+      '<span class="slab-label">' + (grail || wavey ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') + '<span class="slab-txt"><i>' + (grail ? 'OBBY GRAIL' : wavey ? 'MOSJES · ✦ WAVEY' : 'MOSJES GRADING') + '</i><b>' + esc(cardLabel(c)) + '</b>' + versionLine(s, wavey) + '</span>' +
       '<span class="slab-grade"><b>' + esc(s.grade) + '</b><i>' + (ten ? 'GEM MINT' : 'GRADE') + '</i></span></span>' +
       '<span class="slab-card">' + (H ? H.layers(slabCard(s, c), c.id, { glare: false }) : slabCard(s, c)) + '</span>' +
       (H ? H.caseGlare() : '') + (global.MosjesBuyUI ? global.MosjesBuyUI.wait(s, 'bh-wait') : '') + '</button>';
@@ -152,7 +152,7 @@
     return Holo ? Holo.card(h, c.id) : h;
   };
   const slabCard = (s, c) => MosjesCards.renderCard(c, { art: art(c), finish: s.finish || (s.holo ? 'holo' : 'normal'), condition: s.scores || null });
-  const FIN_NAME = { holo: 'Holo', confetti: 'Confetti', vissa: 'Vissa' };
+  const FIN_NAME = { holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey' };
   const finTag = (copy) => (copy && FIN_NAME[copy.finish] ? '<span class="fin-tag fin-tag-' + copy.finish + '">' + FIN_NAME[copy.finish] + '</span>' : '');
 
   /* The grade guess per copy is the Slabs screen's block (MosjesSlabs.mountCondition, Gandalf 29 Nov); shown when that code is there. */
@@ -203,7 +203,7 @@
   }
   function viewer(c, n) {
     const p = Save.me(), cond = hasCondition() && n > 0, list = Copies.list(p, c.id);
-    const fins = ['vissa', 'confetti', 'holo'].map((f) => [f, list.filter((x) => x.finish === f).length]).filter((x) => x[1]);
+    const fins = ['wavey', 'confetti', 'holo'].map((f) => [f, list.filter((x) => x.finish === f).length]).filter((x) => x[1]);
     return '<div class="coll-view" role="dialog" aria-modal="true" aria-label="' + esc(cardLabel(c)) + '" data-do="close">' +
       '<div class="coll-view-in' + (cond ? ' has-cond' : '') + '"><div class="coll-view-card">' + viewCard(c, Copies.best(p, c.id)) +
       '<p class="rarity">' + esc(version(Copies.best(p, c.id))) + '</p>' + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + (fins.length ? ' (' + fins.map((x) => x[1] + ' ✦ ' + FIN_NAME[x[0]]).join(', ') + ')' : '') + ' · #' + no(c) + '</p>' +

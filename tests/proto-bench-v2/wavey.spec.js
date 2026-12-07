@@ -1,6 +1,6 @@
-// Bench v2: the Vissa finish (Gandalf, 7 Dec 2026). The TOP foil: 1 in 500 packs, any card, not listed in the Store's drop
-// rates; ranked above Confetti. Foil grade floors: Holo 8+, Confetti 8.5+, Vissa 9.5+. Look: docs/design/card-face-final.
-// Run: BENCH_PORT=5531 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs vissa
+// Bench v2: the Wavey finish (Gandalf, 7 Dec 2026). The TOP foil: 1 in 500 packs, any card, not listed in the Store's drop
+// rates; ranked above Confetti. Foil grade floors: Holo 8+, Confetti 8.5+, Wavey 9.5+. Look: docs/design/card-face-final.
+// Run: BENCH_PORT=5531 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs wavey
 import { test, expect } from '@playwright/test';
 
 const URL = '/prototypes/bench-v2/index.html?local';
@@ -21,47 +21,47 @@ async function player(page, hash) {
   return errors;
 }
 
-test('foils never drop below their grade floor; Normal copies still can; Vissa outranks Confetti and is worth more than its 10', async ({ page }) => {
+test('foils never drop below their grade floor; Normal copies still can; Wavey outranks Confetti and is worth more than its 10', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
     const C = window.MosjesCopies, out = {};
-    ['normal', 'holo', 'confetti', 'vissa'].forEach((f) => {
+    ['normal', 'holo', 'confetti', 'wavey'].forEach((f) => {
       const g = [];
       for (let i = 0; i < 4000; i++) g.push(C.rollGrade(Math.random, f));
       out[f] = Math.min(...g);
     });
     const M = window.MosjesMarketPrices, id = 'michelle-iron-tuk';
-    out.rank = C.FINISH_RANK.vissa > C.FINISH_RANK.confetti;
-    out.dearer = M.live(id, 9.5, 'vissa', 1, false) > M.live(id, 10, 'confetti', 1, false);
+    out.rank = C.FINISH_RANK.wavey > C.FINISH_RANK.confetti;
+    out.dearer = M.live(id, 9.5, 'wavey', 1, false) > M.live(id, 10, 'confetti', 1, false);
     return out;
   });
-  expect(r).toEqual({ normal: 7, holo: 8, confetti: 8.5, vissa: 9.5, rank: true, dearer: true });
+  expect(r).toEqual({ normal: 7, holo: 8, confetti: 8.5, wavey: 9.5, rank: true, dearer: true });
 });
 
-test('pack roll: Vissa about 1 in 500, Confetti still 1 in 100, and a Vissa can be any card', async ({ page }) => {
+test('pack roll: Wavey about 1 in 500, Confetti still 1 in 100, and a Wavey can be any card', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
     let a = 7;   // a fixed stream, so the test never flakes
     window.MosjesStore.rng = () => { a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
-    const n = 100000, seen = { vissa: 0, confetti: 0, rar: {} };
+    const n = 100000, seen = { wavey: 0, confetti: 0, rar: {} };
     for (let i = 0; i < n; i++) window.MosjesStore.roll('obby-crew').forEach((c) => {
       if (c.finish === 'confetti') seen.confetti++;
-      if (c.finish === 'vissa') { seen.vissa++; seen.rar[window.MosjesStore.card(c.id).kind] = 1; }
+      if (c.finish === 'wavey') { seen.wavey++; seen.rar[window.MosjesStore.card(c.id).kind] = 1; }
     });
-    return { vissa: seen.vissa / n, confetti: seen.confetti / n, rar: Object.keys(seen.rar).sort() };
+    return { wavey: seen.wavey / n, confetti: seen.confetti / n, rar: Object.keys(seen.rar).sort() };
   });
-  expect(r.vissa).toBeGreaterThan(0.0015); expect(r.vissa).toBeLessThan(0.0025);
+  expect(r.wavey).toBeGreaterThan(0.0015); expect(r.wavey).toBeLessThan(0.0025);
   expect(r.confetti).toBeGreaterThan(0.009); expect(r.confetti).toBeLessThan(0.011);
   expect(r.rar).toEqual(['energy', 'mosje', 'piecie', 'place', 'snelle']);
 });
 
-// Gandalf, 7 Dec: "i like the chance of finding a Vissa Energy card ... i still want the chance to pull those too".
-test('every Energy card, the basic ones too, can be pulled as a Vissa (about 1 in 1,450 boosters)', async ({ page }) => {
+// Gandalf, 7 Dec: "i like the chance of finding a Wavey Energy card ... i still want the chance to pull those too".
+test('every Energy card, the basic ones too, can be pulled as a Wavey (about 1 in 1,450 boosters)', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
     const St = window.MosjesStore, DECK = window.MOSJES_DECK.cards, energies = DECK.filter((c) => c.kind === 'energy').map((c) => c.id);
     const pk = St.pack('obby-crew'), rng = St.rng;
-    // For each Energy card: roll a booster whose last slot lands on it and whose version roll lands on Vissa.
+    // For each Energy card: roll a booster whose last slot lands on it and whose version roll lands on Wavey.
     const made = energies.filter((id) => {
       let call = 0;
       St.rng = () => {
@@ -74,9 +74,9 @@ test('every Energy card, the basic ones too, can be pulled as a Vissa (about 1 i
           for (const c of DECK) { if (c.id === id) { x = before + St.weight(id) / 2; break; } if (taken.indexOf(c.id) < 0) before += St.weight(c.id); }
           return x / total;
         }
-        return 0;                                                          // the version roll: 0 = Vissa
+        return 0;                                                          // the version roll: 0 = Wavey
       };
-      return St.roll('obby-crew').some((c) => c.id === id && c.finish === 'vissa');
+      return St.roll('obby-crew').some((c) => c.id === id && c.finish === 'wavey');
     });
     // And by chance: real boosters, counting how often the shiny slot is an Energy card.
     St.rng = rng;
@@ -91,44 +91,44 @@ test('every Energy card, the basic ones too, can be pulled as a Vissa (about 1 i
       if (St.card(c.id).energy === 'basic') basic++;
     }
     pk.slots[4].holo = holo; pk.slots[4].confetti = conf;
-    return { energies, made, share: energy / n, basicShare: basic / n, vissaPct: window.MOSJES_PACKS.vissaPct };
+    return { energies, made, share: energy / n, basicShare: basic / n, waveyPct: window.MOSJES_PACKS.waveyPct };
   });
   expect(r.energies.length).toBeGreaterThanOrEqual(9);
   expect(r.made).toEqual(r.energies);
-  const oneIn = 100 / r.vissaPct / r.share;     // boosters per Vissa Energy
-  console.log('Vissa Energy: 1 in ' + Math.round(oneIn) + ' boosters; a basic one 1 in ' + Math.round(100 / r.vissaPct / r.basicShare));
+  const oneIn = 100 / r.waveyPct / r.share;     // boosters per Wavey Energy
+  console.log('Wavey Energy: 1 in ' + Math.round(oneIn) + ' boosters; a basic one 1 in ' + Math.round(100 / r.waveyPct / r.basicShare));
   expect(oneIn).toBeGreaterThan(1300); expect(oneIn).toBeLessThan(1600);
 });
 
-test('a forced Vissa pull: last, no glow face down, its own finish and tag, saved with a 9.5+ grade; the Store never names it', async ({ page }) => {
+test('a forced Wavey pull: last, no glow face down, its own finish and tag, saved with a 9.5+ grade; the Store never names it', async ({ page }) => {
   const errors = await player(page);
-  await page.evaluate(() => { window.MosjesStore.rng = () => 0.99; window.MosjesStore.data.vissaPct = 100; });
+  await page.evaluate(() => { window.MosjesStore.rng = () => 0.99; window.MosjesStore.data.waveyPct = 100; });
   await page.locator('#screen .ripgo').click();
   const last = page.locator('#screen .rcard').last();
-  await expect(last).toHaveAttribute('data-finish', 'vissa');
+  await expect(last).toHaveAttribute('data-finish', 'wavey');
   await expect(last).not.toHaveClass(/gl-/);
   await last.click();
-  await expect(page.locator('#screen .rip-status')).toHaveText(/^A Vissa!!! ✦ Vissa .+!$/);
-  const mc = last.locator('.mc.fin-vissa.anim');
-  await expect(mc.locator('.art .pat-base')).toHaveCSS('background-image', /vissa\.png/);   // the ready-made tile of vissa.svg
+  await expect(page.locator('#screen .rip-status')).toHaveText(/^A Wavey!!! ✦ Wavey .+!$/);
+  const mc = last.locator('.mc.fin-wavey.anim');
+  await expect(mc.locator('.art .pat-base')).toHaveCSS('background-image', /wavey\.png/);   // the ready-made tile of wavey.svg
   await expect(mc.locator('.art .pat-base')).toHaveCSS('opacity', '0.22');
-  await expect(mc.locator('.art .pat-base')).toHaveCSS('animation-name', 'none');   // Vissa's patches stay still
+  await expect(mc.locator('.art .pat-base')).toHaveCSS('animation-name', 'none');   // Wavey's patches stay still
   await expect(mc.locator('.fline')).toHaveCount(1);
   await expect(mc.locator('.elab.r')).toContainText('✦');
-  await expect(page.locator('#screen .rslot').last().locator('.rinfo .rtag.r-vissa')).toHaveText('✦ Vissa');
-  if (SHOTS) { await page.waitForTimeout(1200); await page.screenshot({ path: SHOTS + '/vissa-pack.png' }); }
-  const copies = await page.evaluate(() => Object.values(window.MosjesSave.me().copies || {}).flat().filter((c) => c.finish === 'vissa')
+  await expect(page.locator('#screen .rslot').last().locator('.rinfo .rtag.r-wavey')).toHaveText('✦ Wavey');
+  if (SHOTS) { await page.waitForTimeout(1200); await page.screenshot({ path: SHOTS + '/wavey-pack.png' }); }
+  const copies = await page.evaluate(() => Object.values(window.MosjesSave.me().copies || {}).flat().filter((c) => c.finish === 'wavey')
     .map((c) => window.MosjesCopies.gradeOfCopy(c)));
   expect(copies).toHaveLength(1);
   expect(copies[0]).toBeGreaterThanOrEqual(9.5);
   await page.goto(URL + '#store');
   await page.reload();
   await expect(page.locator('#screen')).toContainText('Cards in this pack');
-  expect(await page.locator('#screen').textContent()).not.toContain('Vissa');
+  expect(await page.locator('#screen').textContent()).not.toContain('Wavey');
   expect(errors).toEqual([]);
 });
 
-test('card face at 440 px and 88 px (a Mosje and a Piecie), and a Vissa 10 slab is not the Obby grail', async ({ page }) => {
+test('card face at 440 px and 88 px (a Mosje and a Piecie), and a Wavey 10 slab is not the Obby grail', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   const errors = await player(page, '#collection');
   const r = await page.evaluate(() => {
@@ -138,20 +138,20 @@ test('card face at 440 px and 88 px (a Mosje and a Piecie), and a Vissa 10 slab 
     const wrap = document.createElement('div');
     wrap.id = 'vtest';
     wrap.style.cssText = 'position:fixed;inset:0;z-index:999;background:#0b0a12;display:flex;gap:24px;align-items:flex-start;padding:24px';
-    wrap.innerHTML = [440, 88].map((w) => cards.map((c) => C.renderCard(c, { art: art(c), width: w + 'px', finish: 'vissa', anim: false })).join('')).join('') +
-      window.MosjesSlabs.slab({ cardId: 'kleine-taks', grade: 10, finish: 'vissa', cert: 1 }, { width: '240px' });
+    wrap.innerHTML = [440, 88].map((w) => cards.map((c) => C.renderCard(c, { art: art(c), width: w + 'px', finish: 'wavey', anim: false })).join('')).join('') +
+      window.MosjesSlabs.slab({ cardId: 'kleine-taks', grade: 10, finish: 'wavey', cert: 1 }, { width: '240px' });
     document.body.appendChild(wrap);
-    return { faces: wrap.querySelectorAll(':scope > .mc.fin-vissa').length, grail: !!wrap.querySelector('.mslab.cf10'), label: wrap.querySelector('.mslab.vs .mslab-label b').textContent };
+    return { faces: wrap.querySelectorAll(':scope > .mc.fin-wavey').length, grail: !!wrap.querySelector('.mslab.cf10'), label: wrap.querySelector('.mslab.wv .mslab-label b').textContent };
   });
   expect(r.faces).toBe(4);
   expect(r.grail).toBe(false);
-  expect(r.label).toBe('MOSJES · ✦ VISSA');
-  if (SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: SHOTS + '/vissa-faces.png' }); }
+  expect(r.label).toBe('MOSJES · ✦ WAVEY');
+  if (SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: SHOTS + '/wavey-faces.png' }); }
   expect(errors).toEqual([]);
 });
 
-// Gandalf picked design A (7 Dec): every Vissa slab is black with a silver-blue foil label. Other finishes are unchanged.
-test('a Vissa slab is black with the silver foil label, at every grade; no other finish gets it', async ({ page }) => {
+// Gandalf picked design A (7 Dec): every Wavey slab is black with a silver-blue foil label. Other finishes are unchanged.
+test('a Wavey slab is black with the silver foil label, at every grade; no other finish gets it', async ({ page }) => {
   const errors = await player(page, '#collection');
   const r = await page.evaluate(async () => {
     const box = document.createElement('div');
@@ -159,35 +159,35 @@ test('a Vissa slab is black with the silver foil label, at every grade; no other
     const make = (finish, grade) => {
       box.innerHTML = window.MosjesSlabs.slab({ cardId: 'michelle-iron-tuk', grade, finish, cert: 7 }, { width: '240px' });
       const el = box.firstElementChild, label = el.querySelector('.mslab-label'), num = el.querySelector('.num');
-      return { vs: el.classList.contains('vs'), mark: !!el.querySelector('.sl-mark'), rainbow: num.classList.contains('slab-rainbow'),
+      return { wv: el.classList.contains('wv'), mark: !!el.querySelector('.sl-mark'), rainbow: num.classList.contains('slab-rainbow'),
         ink: getComputedStyle(num).color, label: getComputedStyle(label).backgroundImage, case: getComputedStyle(el).backgroundImage };
     };
-    const out = { vissa: [null, 9.5, 10].map((g) => make('vissa', g)), other: ['normal', 'holo', 'confetti'].map((f) => make(f, 10)) };
-    const pic = new Image(); pic.src = 'img/card/vissa-label.png'; await pic.decode(); out.tile = pic.naturalWidth;
+    const out = { wavey: [null, 9.5, 10].map((g) => make('wavey', g)), other: ['normal', 'holo', 'confetti'].map((f) => make(f, 10)) };
+    const pic = new Image(); pic.src = 'img/card/wavey-label.png'; await pic.decode(); out.tile = pic.naturalWidth;
     return out;
   });
-  r.vissa.forEach((v) => {
-    expect(v).toMatchObject({ vs: true, mark: true, rainbow: false, ink: 'rgb(7, 16, 28)' });
-    expect(v.label).toContain('vissa-label.png');
+  r.wavey.forEach((v) => {
+    expect(v).toMatchObject({ wv: true, mark: true, rainbow: false, ink: 'rgb(7, 16, 28)' });
+    expect(v.label).toContain('wavey-label.png');
     expect(v.case).toContain('rgb(4, 4, 6)');
   });
-  r.other.forEach((o) => { expect(o.vs).toBe(false); expect(o.label).not.toContain('vissa'); });
+  r.other.forEach((o) => { expect(o.wv).toBe(false); expect(o.label).not.toContain('wavey'); });
   expect(r.tile).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
 
-test('the Slab Vault in the Collection draws the same black Vissa case', async ({ page }) => {
+test('the Slab Vault in the Collection draws the same black Wavey case', async ({ page }) => {
   const errors = await player(page, '#collection');
   await page.evaluate(() => window.MosjesSave.changeMe((p) => {
-    p.slabs = [{ id: 'v1', cardId: 'michelle-iron-tuk', grade: 10, finish: 'vissa', cert: 7 }, { id: 'n1', cardId: 'michelle-iron-tuk', grade: 10, finish: 'normal', cert: 8 }];
+    p.slabs = [{ id: 'v1', cardId: 'michelle-iron-tuk', grade: 10, finish: 'wavey', cert: 7 }, { id: 'n1', cardId: 'michelle-iron-tuk', grade: 10, finish: 'normal', cert: 8 }];
   }));
   await page.reload();
   const v = page.locator('#screen .vault .slab[data-slab=v1]');
-  await expect(v).toHaveClass(/\bvs\b/);
-  await expect(v.locator('.slab-label')).toHaveCSS('background-image', /vissa-label\.png/);
-  await expect(v.locator('.slab-label')).toContainText('VISSA');
+  await expect(v).toHaveClass(/\bwv\b/);
+  await expect(v.locator('.slab-label')).toHaveCSS('background-image', /wavey-label\.png/);
+  await expect(v.locator('.slab-label')).toContainText('WAVEY');
   await expect(v.locator('.slab-grade b')).toHaveCSS('color', 'rgb(7, 16, 28)');
-  await expect(page.locator('#screen .vault .slab[data-slab=n1]')).not.toHaveClass(/\bvs\b/);
-  if (SHOTS) { await page.waitForTimeout(600); await page.locator('#screen .vault').screenshot({ path: SHOTS + '/vissa-vault.png' }); }
+  await expect(page.locator('#screen .vault .slab[data-slab=n1]')).not.toHaveClass(/\bwv\b/);
+  if (SHOTS) { await page.waitForTimeout(600); await page.locator('#screen .vault').screenshot({ path: SHOTS + '/wavey-vault.png' }); }
   expect(errors).toEqual([]);
 });

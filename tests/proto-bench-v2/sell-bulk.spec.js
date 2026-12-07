@@ -8,7 +8,7 @@ const SHOTS = process.env.SHOT_DIR;
 const ID = 'michelle-iron-tuk';   // in the Sterke Jongens starter
 const me = (page) => page.evaluate(() => window.MosjesSave.me());
 
-/* The starter (every card in the deck) plus five more Michelles: plain 7, plain 8, plain 10, a 'vissa' 7 and a Confetti 7. */
+/* The starter (every card in the deck) plus five more Michelles: plain 7, plain 8, plain 10, a 'wavey' 7 and a Confetti 7. */
 async function setup(page, extra = true) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -23,7 +23,7 @@ async function setup(page, extra = true) {
         const c = window.MosjesCopies.add(p, ID, f);
         c.scores = { centering: n, corners: n, surface: n, print: n, v: 2 };
       });
-      p.copies[ID][p.copies[ID].length - 2].finish = 'vissa';   // a foil this file has never heard of: kept all the same
+      p.copies[ID][p.copies[ID].length - 2].finish = 'wavey';   // a foil this file has never heard of: kept all the same
     });
   }, { ID, extra });
   await page.goto(URL + '#collection');

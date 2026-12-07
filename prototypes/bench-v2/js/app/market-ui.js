@@ -34,7 +34,7 @@
     const m = Math.floor(ms / 60e3), h = Math.floor(m / 60), d = Math.floor(h / 24);
     return (d ? d + ' d' : h ? h + ' h' : m + ' min') + ' ago';
   }
-  const FIN = { normal: '', holo: '✦ Holo', confetti: '✦ Confetti', vissa: '✦ Vissa' };
+  const FIN = { normal: '', holo: '✦ Holo', confetti: '✦ Confetti', wavey: '✦ Wavey' };
   const gradeText = (g, f) => 'Grade ' + g + (FIN[f] ? ' · ' + FIN[f] : '');
   const cardName = (id) => { const d = global.MosjesEngine.def(id); return d ? d.name + (d.epithet ? ' · ' + d.epithet : '') : id; };
   /* "18% under the live price" / "5% over" */

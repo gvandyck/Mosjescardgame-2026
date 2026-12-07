@@ -1,11 +1,11 @@
-/* Card finishes: Normal, Holo, Confetti (signed off 30 Nov 2026), Vissa (7 Dec 2026).
+/* Card finishes: Normal, Holo, Confetti (signed off 30 Nov 2026), Wavey (7 Dec 2026).
    GENERATED from docs/design/card-face-final/card-face.css by tools/make-finish-css.cjs: edit that file, then run the tool. */
 /* ============ FINISHES ============
-   Any card can be Normal, Holo, Vissa or Confetti. Rarity is NOT shown on the face.
+   Any card can be Normal, Holo, Wavey or Confetti. Rarity is NOT shown on the face.
    Foil copies get a ✦ after the number in the right edge label.
    All foil layers live INSIDE .art (so mix-blend-mode blends with the artwork). */
 
-/* Base rainbow foil, shared by Holo, Vissa and Confetti */
+/* Base rainbow foil, shared by Holo, Wavey and Confetti */
 .mc .art .foil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff, #ff5fc4, #ffd36e, #6dffc9); background-size: 230% 230%; background-position: 30% 40%; mix-blend-mode: overlay; opacity: .5; filter: saturate(1.6); }
 
 /* Holo: saturated rainbow bands, shown only where the light is; glints. No white sheen. */
@@ -35,13 +35,13 @@
 .mc .art .pat-lit.b, .mc .art .pat-glow.b {
   -webkit-mask: radial-gradient(circle at center, #000 0, rgba(0,0,0,.4) 7%, transparent 16%) 85% 70% / 220% 220% no-repeat;
           mask: radial-gradient(circle at center, #000 0, rgba(0,0,0,.4) 7%, transparent 16%) 85% 70% / 220% 220% no-repeat; }
-/* Vissa: still seigaiha scales (assets/vissa.svg, 6 x 8 scales, each at its own strength),
+/* Wavey: still seigaiha scales (assets/wavey.svg, 6 x 8 scales, each at its own strength),
    uneven strength in fixed patches (no drift); the scales glow where the light passes.
    Same layers as Confetti (.pat-base, .pat-glow, .pat-lit, their .b twins, .foil); only tile, size and strength differ. */
-.mc.fin-vissa .art .pat-base, .mc.fin-vissa .art .pat-lit, .mc.fin-vissa .art .pat-glow { background-image: url("../img/card/vissa.svg"); background-size: 18em 6em; }
-.mc.fin-vissa .art .pat-base { opacity: .22; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-position: 0 0; mask-position: 0 0; }
-/* Confetti and Vissa swap the kind line for a faint rainbow foil line, on every kind (Mosjes included) */
-.mc.fin-confetti .fline, .mc.fin-vissa .fline { border: 0; padding: .125em; opacity: .6;
+.mc.fin-wavey .art .pat-base, .mc.fin-wavey .art .pat-lit, .mc.fin-wavey .art .pat-glow { background-image: url("../img/card/wavey.svg"); background-size: 18em 6em; }
+.mc.fin-wavey .art .pat-base { opacity: .22; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-position: 0 0; mask-position: 0 0; }
+/* Confetti and Wavey swap the kind line for a faint rainbow foil line, on every kind (Mosjes included) */
+.mc.fin-confetti .fline, .mc.fin-wavey .fline { border: 0; padding: .125em; opacity: .6;
   background: conic-gradient(from 200deg, #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff, #ff5fc4);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
           mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
@@ -58,9 +58,9 @@
 :is(.mc.anim, [data-holo]:hover .mc) .art .prism, :is(.mc.anim, [data-holo]:hover .mc) .art .pat-lit, :is(.mc.anim, [data-holo]:hover .mc) .art .pat-glow { animation: lightdrift 8s ease-in-out infinite alternate; }
 :is(.mc.anim, [data-holo]:hover .mc) .art .pat-lit.b, :is(.mc.anim, [data-holo]:hover .mc) .art .pat-glow.b { animation: lightdrift2 11s ease-in-out infinite alternate; }
 :is(.mc.anim, [data-holo]:hover .mc) .art .pat-base { animation: patchdrift 14s ease-in-out infinite alternate; }
-:is(.mc.anim, [data-holo]:hover .mc).fin-vissa .art .pat-base { animation: none; } /* Vissa patches stay still */
+:is(.mc.anim, [data-holo]:hover .mc).fin-wavey .art .pat-base { animation: none; } /* Wavey patches stay still */
 :is(.mc.anim, [data-holo]:hover .mc) .art .glint { opacity: 0; animation: twinkle 3.2s ease-in-out infinite; }
-:is(.mc.anim, [data-holo]:hover .mc).fin-confetti .fline, :is(.mc.anim, [data-holo]:hover .mc).fin-vissa .fline { animation: huespin 10s linear infinite; }
+:is(.mc.anim, [data-holo]:hover .mc).fin-confetti .fline, :is(.mc.anim, [data-holo]:hover .mc).fin-wavey .fline { animation: huespin 10s linear infinite; }
 
 /* Pointer / tilt: set --rx --ry (tilt) and the light positions on .tilt, add .live while the pointer is over it.
    Light at pointer fraction (fx, fy): for 220% masks use ((1.1 - f) / 1.2), for 200% masks use (1 - f). */
@@ -86,7 +86,7 @@
    (parts of the card went blank under a finger). Same look from ready-made pictures: tools/make-foil-tiles.cjs. */
 .mc .art .pat-base { background-image: url("../img/card/obby-confetti.png"); }
 .mc .art .pat-lit { background-image: url("../img/card/obby-confetti-lit.png"); }
-.mc.fin-vissa .art .pat-base { background-image: url("../img/card/vissa.png"); }
-.mc.fin-vissa .art .pat-lit { background-image: url("../img/card/vissa-lit.png"); }
+.mc.fin-wavey .art .pat-base { background-image: url("../img/card/wavey.png"); }
+.mc.fin-wavey .art .pat-lit { background-image: url("../img/card/wavey-lit.png"); }
 .mc .art .pat-lit { opacity: 1; }
 .mc .art .pat-glow { display: none; }

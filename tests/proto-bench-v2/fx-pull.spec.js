@@ -1,5 +1,5 @@
-// Bench v2 (Gandalf, 7 Dec 2026): the celebration when you turn over a Holo, Confetti or Vissa card (js/app/fx-pull.js).
-// Never for a Normal card; it grows Holo < Confetti < Vissa; also from Reveal all; tap closes it; Off / reduced motion show none.
+// Bench v2 (Gandalf, 7 Dec 2026): the celebration when you turn over a Holo, Confetti or Wavey card (js/app/fx-pull.js).
+// Never for a Normal card; it grows Holo < Confetti < Wavey; also from Reveal all; tap closes it; Off / reduced motion show none.
 // Moments are frozen with MomentFx.hold(true) and stepped; no spec waits on animation timing.
 // Run: BENCH_PORT=5641 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs fx-pull
 import { test, expect } from '@playwright/test';
@@ -65,7 +65,7 @@ test('A Normal card is never celebrated', async ({ page }) => {
 const SHOW = {
   holo: { word: 'HOLO!', stages: ['turn', 'burst', 'out'], made: { rays: 0, rings: 1, bits: 16, flash: 0 } },
   confetti: { word: 'CONFETTI!', stages: ['turn', 'burst', 'out'], made: { rays: 1, rings: 2, bits: 44, flash: 1 } },
-  vissa: { word: 'VISSA!!!', stages: ['turn', 'burst', 'encore', 'out'], made: { rays: 2, rings: 3, bits: 40, flash: 1 } }
+  wavey: { word: 'WAVEY!!!', stages: ['turn', 'burst', 'encore', 'out'], made: { rays: 2, rings: 3, bits: 40, flash: 1 } }
 };
 for (const [finish, want] of Object.entries(SHOW)) {
   test(finish + ': the card flips, lifts to the middle with its own show, drops back; nothing left over', async ({ page }) => {
@@ -108,11 +108,11 @@ test('A tap closes the celebration and does nothing else', async ({ page }) => {
 });
 
 test('Reveal all celebrates the foil too', async ({ page }) => {
-  const errors = await rip(page, 'vissa');
+  const errors = await rip(page, 'wavey');
   await page.locator('#screen [data-do=all]').click();
   await expect.poll(async () => (await moment(page)).kind).toBe('pull');
   expect(await stepUntil(page, 'burst')).toBe('burst');
-  await expect(party(page)).toHaveClass(/pull-vissa/);
+  await expect(party(page)).toHaveClass(/pull-wavey/);
   await expect(page.locator('#screen .rcard.up')).toHaveCount(5);
   await page.evaluate(() => window.MomentFx.skip());
   await clean(page);
@@ -132,18 +132,18 @@ test('Leaving the screen during a celebration takes it away', async ({ page }) =
 
 test('The better the finish, the longer the show and the buzz', async ({ page }) => {
   await buzzLog(page);
-  await rip(page, 'vissa');
+  await rip(page, 'wavey');
   await turn(page);
   await stepMoment(page);
   expect(await page.evaluate(() => window.__buzz.at(-1))).toEqual([60, 50, 60, 50, 60, 50, 260]);
-  const ms = await page.evaluate(() => ['holo', 'confetti', 'vissa'].map((f) => window.UI.fxMs('pull-' + f, true)));
+  const ms = await page.evaluate(() => ['holo', 'confetti', 'wavey'].map((f) => window.UI.fxMs('pull-' + f, true)));
   expect(ms[0]).toBeGreaterThan(0);
   expect(ms[1]).toBeGreaterThan(ms[0]);
   expect(ms[2]).toBeGreaterThan(ms[1]);
 });
 
 test('Animations Off: a foil just flips', async ({ page }) => {
-  const errors = await rip(page, 'vissa', { anim: 'off' });
+  const errors = await rip(page, 'wavey', { anim: 'off' });
   await last(page).click();
   await expect(last(page)).toHaveClass(/\bup\b/);
   expect((await moment(page)).kind).toBeNull();
