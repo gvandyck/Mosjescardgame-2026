@@ -82,11 +82,16 @@
       '<a class="btn dshop-go" href="#store">' + COIN + 'Go to the shop</a>' + packs + '</section>';
   }
 
-  /* Your latest slab, under the Daily spin. */
+  /* Your latest slab, under the Daily spin. A foil one shows as a tiny card, so it shimmers like in the Vault (7 Dec). */
+  function slabThumb(c, finish) {
+    if (!c || !c.art) return '';
+    if (!finish || finish === 'normal') return '<img src="' + ART(c.art) + '" alt="">';
+    return '<span class="dslab-card" aria-hidden="true">' + global.MosjesCards.renderCard(c, { art: ART(c.art), width: '34px', finish }) + '</span>';
+  }
   function latestSlab(s) {
     const c = s.latest && cardById(s.latest.cardId);
     const slab = s.latest
-      ? (c && c.art ? '<img src="' + ART(c.art) + '" alt="">' : '') +
+      ? slabThumb(c, s.latest.finish) +
         '<span>Latest slab: <b data-k="latest">' + esc(c ? c.name : s.latest.cardId) + ' · ' + esc(typeof s.latest.grade === 'number' ? 'Grade ' + s.latest.grade : s.latest.grade) + '</b></span>'
       : '<span data-k="latest">No slabs yet. Grade a card to see it here.</span>';
     return '<a class="dslab" href="#slabs">' + slab + '</a>';
