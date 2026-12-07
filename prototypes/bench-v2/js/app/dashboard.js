@@ -117,7 +117,7 @@
       const left = (t) => U.left(t - n.now), bits = [];
       /* The big slabs for sale now, with the rival's clock (Gandalf, 7 Dec: "someone just put a 10/10 Coert for sale"). */
       const hot = (n.hot || []).slice(0, 1).map((o) => '<a class="glass mk-banner hot" href="#market"><b>⚡ ' + Shell.esc(U.cardName(o.cardId)) + ' · ' + Shell.esc(U.gradeText(o.grade, o.finish || 'normal')) + ' is for sale</b>' +
-        '<span>' + U.num(o.price) + ' coins · ' + Shell.esc(o.ownerName || 'The Market') + (U.eye(o, n.now) ? ' · ' + U.eye(o, n.now) : '') + '</span></a>').join('');
+        '<span><em>' + U.num(o.price) + ' coins</em> · ' + Shell.esc(o.ownerName || 'The Market') + (U.eye(o, n.now) ? ' · ' + U.eye(o, n.now) : '') + '</span></a>').join('');
       if (n.fresh) bits.push(n.fresh + ' new on the shelf');
       if (n.sold) bits.push(n.sold + ' sold while you were away');
       if (n.newDeals) bits.push(plural(n.newDeals, 'new Daily Deal', 'new Daily Deals'));
