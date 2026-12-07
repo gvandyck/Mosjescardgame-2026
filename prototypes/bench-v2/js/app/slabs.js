@@ -268,9 +268,10 @@
   function gradeCheck(root) {
     root.querySelectorAll('[data-gc]').forEach((el) => {
       const [id, lo, hi, fin] = el.dataset.gc.split('|');
+      if (Copies.secret(fin)) return el.remove();   // not sold on the Market, so no Market price to check
       global.MarketService.gradeCheck(id, +lo, +hi, fin).then((r) => {
         if (r.error || !el.isConnected) return;
-        const U = global.MosjesMarketUI, F = { holo: ' Holo', confetti: ' Confetti', vissa: ' Vissa' };
+        const U = global.MosjesMarketUI, F = { holo: ' Holo', confetti: ' Confetti' };
         el.innerHTML = '<b>Grade check</b> A ' + lo + '–' + hi + (F[fin] || '') + ' slab sells for about ' + U.coins(r.average) + ' on the Market. Grading costs ' + U.coins(r.fee) + '.';
         el.classList.toggle('good', r.average >= r.fee);
       });
@@ -508,7 +509,7 @@
       '<p class="rp-note">The grade is the lowest of the four scores' + (s.grade < 10 ? ' (marked)' : '') + (s.scores && s.scores.v === 3 ? '' : ', plus ½ if the other three are all higher') + '. Slabbed ' + esc(dateText(s.at)) + '.</p></section>' +
       (s.listing ? '<p class="slab-listed"><span class="pin sale">For sale</span> Listed for players: no showcase while it is listed.</p>' : '') +
       '<div class="detail-actions"><button class="btn ' + (on ? '' : 'primary') + ' big" data-do="feature" aria-pressed="' + on + '"' + (s.listing ? ' disabled' : '') + '>' + (on ? 'Your showcase slab' : 'Make it my showcase') + '</button>' +
-      (global.MosjesMarketSell ? '<button class="btn big" data-do="sell">' + (s.listing ? 'Your listing' : 'Sell this slab') + '</button>' : '') +
+      (global.MosjesMarketSell && (s.listing || !Copies.secret(s.finish)) ? '<button class="btn big" data-do="sell">' + (s.listing ? 'Your listing' : 'Sell this slab') + '</button>' : '') +
       '<button class="btn big" data-do="how" aria-expanded="false">How grading works</button>' + zoomBtn() + '</div>' +
       '<section class="glass how" hidden><h3>How grading works</h3><ul>' +
       '<li>Every card you own has a secret grade from the moment it is yours. You can’t see it until you slab it.</li>' +
