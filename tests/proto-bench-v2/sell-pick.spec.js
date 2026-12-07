@@ -40,8 +40,8 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       const before = await me(page);
       const keep = [before.copies[ID][0].uid, before.copies[ID][3].uid];   // the deck copy and the Holo (best)
       const at = (n) => page.evaluate(({ ID, n }) => window.MosjesSellRaw.price(ID, { finish: 'normal', scores: { centering: n, corners: n, surface: n, print: n, v: 2 } }), { ID, n });
-      const worn = await at(7), plain = await at(10);   // the worn 7 goes first, then the plain 10: a better condition pays more
-      expect(plain).toBeGreaterThan(worn);
+      const worn = await at(7), plain = await at(10);   // the worn 7 goes first, then the plain 10: both pay the same (the grade stays secret)
+      expect(plain).toBe(worn);
       await page.locator('#screen [data-do=sellmode]').click();
       await expect(page.locator('#screen .sell-bar [data-do=sellnow]')).toBeDisabled();
       await expect(cell(page, ID).locator('.pick-free')).toHaveText('4 to sell');   // every copy can go (6 Dec: "Yes, with a warning")

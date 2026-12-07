@@ -260,17 +260,8 @@
       deckBox(p, cardId, list, i, withSend) +
       (withSend ? '<button class="btn primary big" data-send="' + i + '"' + (full ? ' disabled' : '') + '>Send this copy to grading · ' + fee(cardId, list[i].finish) + ' coins</button>' : '') +
       (full ? '<p class="slab-hint">' + esc(fullText(p)) + '</p>' : '') +
-      (withSend && global.MosjesSellRaw ? '<button class="btn big sell-raw" data-sell="' + i + '">Sell for ' + global.MosjesSellRaw.price(cardId, list[i]) + '</button>' + slabHint(cardId, list[i]) : '') +
+      (withSend && global.MosjesSellRaw ? '<button class="btn big sell-raw" data-sell="' + i + '">Sell for ' + global.MosjesSellRaw.price(cardId, list[i]) + '</button>' : '') +
       (withSend ? worthLine(cardId, list[i].finish) : '') + '</section>';
-  }
-  /* A good copy (9 and up, or a foil) is worth much more as a slab: say so next to its loose price (Gandalf, 7 Dec). */
-  function slabHint(cardId, copy) {
-    const P = global.MosjesMarketPrices, S = global.MosjesSellRaw, fin = copy.finish || 'normal';
-    if (!P || !P.sellFor) return '';
-    const g = copy.scores ? Copies.gradeOfCopy(copy) : 0;
-    if (!(g >= 9 || (g > 0 && fin !== 'normal'))) return '';
-    const gain = P.sellFor(P.live(cardId, g, fin, 1, false), g, fin) - fee(cardId, fin);
-    return gain >= S.price(cardId, copy) * 1.5 ? '<p class="slab-hint" data-slab-hint>Slab it first: it’s worth much more as a slab.</p>' : '';
   }
   /* Projected worth (Gandalf, 6 Dec): what this card sells for as a slab, from a 7 (the lowest a pulled copy can be) to a
      perfect 10, in this copy's finish (without today's swings). Its own grade stays a secret. */
