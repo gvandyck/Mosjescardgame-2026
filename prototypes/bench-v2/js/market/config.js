@@ -86,7 +86,7 @@
     minListPrice: 50,
     listDays: [1, 3, 7],
     /* A loose card (not slabbed): this part of its value at its grade and finish, without swings (js/app/sell-raw.js).
-       A better card never pays less than a worse one; "Sell all" is these numbers added up (js/app/sell-bulk.js). */
+       A better card never pays less than a worse one; "Sell bulk" is these numbers added up (js/app/sell-bulk.js). */
     rawSell: { share: 0.08, min: 1 },
     /* Selling has no wait and no daily limit (Gandalf, 7 Dec: the traders pay so little that there is nothing to rush).
        Both can be switched back on here, or in config/market: minutes a bought slab waits before it can be sold or listed,

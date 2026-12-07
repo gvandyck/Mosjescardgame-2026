@@ -1,4 +1,4 @@
-// Bench v2: "Sell all" in the Collection (Gandalf, 7 Dec 2026). One tap + one yes sells every spare plain copy of 8.5 or
+// Bench v2: "Sell bulk" in the Collection (Gandalf, 7 Dec 2026). One tap + one yes sells every spare plain copy of 8.5 or
 // lower for the single-sell prices added up. Kept: your best copy of every card, your deck, every shiny copy, every 9 and
 // up. Phone and desktop.
 // Run: BENCH_PORT=5561 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs sell-bulk
@@ -46,6 +46,7 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       const pay = await single(page, [7, 8]);
       if (SHOTS) await page.screenshot({ path: SHOTS + '/sell-bulk-button-' + vp.size.width + '.png' });
 
+      await expect(page.locator('#screen [data-do=sellbulk]')).toHaveText('Sell bulk');
       await page.locator('#screen [data-do=sellbulk]').click();
       const box = page.locator('.mk-confirm');
       await expect(box).toContainText('Sell 2 spare cards?');
