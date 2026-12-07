@@ -19,6 +19,7 @@ Reference: the MOSJES Design System's **PackOpening** and **Store** components (
 | Common, Uncommon | none |
 | Rare | gold `#ffe9a8 → #f5b301 → #d97706`, blurred, ~75% |
 | Holo copy (any rarity) | pastel shimmer: white/pastel conic, slow hue shift, ~70% |
+| Vissa copy (any rarity) | soft blue `#86c9ff`, ~70% |
 | Confetti copy (any rarity) | rainbow: `#ff5fc4 #ffd36e #6dffc9 #62a0ff #c58bff` conic, slow hue shift, ~85% |
 
 The finish glow wins over the rarity glow. Status lines: "A golden glow…", "A shimmering glow… Holo!", "Rainbow confetti… the top pull!" (replaces "★★★★★ full-art holo! Worth slabbing.").
@@ -26,7 +27,7 @@ The finish glow wins over the rarity glow. Status lines: "A golden glow…", "A 
 ## Reveal
 - Cards flip into the signed-off card face (`card-face.css`); Holo and Confetti copies animate their finish after the flip.
 - Order stays lowest first, best last. A Confetti copy counts as the best card.
-- Drop rates in the Store: Common / Uncommon / Rare, then the finish chances: Holo 1 in 3 packs; **Confetti 1 in 100 packs** (decided 30 Nov). Other numbers stay placeholders.
+- Drop rates in the Store: Common / Uncommon / Rare, then the finish chances: Holo 1 in 3 packs; Vissa 1 in 20 packs (placeholder); **Confetti 1 in 100 packs** (decided 30 Nov). Other numbers stay placeholders.
 
 ## Confetti odds (decided 30 Nov 2026)
 - **1 in 100 packs**, rolled once per pack, for **any card** (any rarity, Energy included), in **every pack, the free weekly pack included**.
