@@ -175,7 +175,7 @@
   let viewCopy = null;   // the copy the big card shows now (its finish and condition)
   function zoomCard() {
     const c = card(viewId), copy = viewCopy || {};
-    global.MosjesCardZoom.open(MosjesCards.renderCard(c, { art: art(c), width: 'min(calc(100vw - 44px), calc(84vh * 5 / 7))', finish: copy.finish || 'normal',
+    global.MosjesCardZoom.open(MosjesCards.renderCard(c, { art: art(c), width: 'min(94vw, calc(84vh * 5 / 7))', finish: copy.finish || 'normal',
       anim: !!copy.finish && copy.finish !== 'normal', condition: copy.scores || null }));
   }
   let viewId = null;
