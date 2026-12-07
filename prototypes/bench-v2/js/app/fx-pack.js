@@ -1,7 +1,7 @@
 /* Bench v2 (Phase 76, plan 76-02): the build-up before a big card flips in the pack reveal row.
    D-01: a Confetti card plays glow → shake → harder shake → long rainbow rays → big white flash → flip (about 1.5 s).
-   D-02: a Rare or Holo card plays glow → shake → short rays → flip (about 0.9 s); Common / Uncommon flip at once.
-         The rays use the card's face-down hint colour (data/packs.json booster.hintGlow, the same lookup as reveal.js glowOf).
+   D-02: a Holo card only shakes briefly and flips (Gandalf, 7 Dec: no rays, its light is the glow in fx-pull.js);
+         Common / Uncommon flip at once. The Wavey rays use the card's face-down hint colour (data/packs.json booster.hintGlow, the same lookup as reveal.js glowOf).
    D-03: a tap during the build-up ends only this card's build-up and shows it; no state survives, so the next big card
          gets its own build-up. D-04: the Pack haul is untouched. D-13: Animations Off / reduced motion flip at once.
    The rays go inside the card's li.rslot as a sibling before the .rcard, so they spin up BEHIND the card (never in #mfx).
@@ -10,7 +10,7 @@
   'use strict';
   const GLOW = ((global.MOSJES_PACKS || {}).booster || {}).hintGlow || {};
   const glowOf = (c) => (c && (GLOW[c.finish] || GLOW[c.kind])) || '';
-  const RAY = { gold: 'var(--tease-gold)', holo: 'var(--tease-holo)', wavey: 'var(--tease-wavey)' };
+  const RAY = { wavey: 'var(--tease-wavey)' };
 
   /* 'top' for a rainbow glow (Confetti), 'big' for holo, null for a quick flip. */
   function tier(card) {
@@ -54,8 +54,7 @@
     const glow = () => btn.classList.add('pfx-glow');
     const steps = t === 'big' ? [
       { stage: 'glow', ms: M.ms('tease', 0.3), go: glow },
-      { stage: 'shake', ms: M.ms('tease', 0.4), go: () => slot.classList.add('pfx-shake') },
-      { stage: 'rays', ms: M.ms('tease', 0.3), go: () => rays(false, 'calc(var(--dur-tease) * var(--fx-k) * .3)', '300%') }
+      { stage: 'shake', ms: M.ms('tease', 0.4), go: () => slot.classList.add('pfx-shake') }
     ] : [
       { stage: 'glow', ms: M.ms('tease-top', 0.2), go: glow },
       { stage: 'shake', ms: M.ms('tease-top', 0.3), go: () => slot.classList.add('pfx-shake') },

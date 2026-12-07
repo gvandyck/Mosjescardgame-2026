@@ -1,5 +1,5 @@
 // Bench v2 (Phase 76, plan 76-02): the build-up before a big card flips in the pack reveal row (js/app/fx-pack.js).
-// D-01 Confetti: glow → shake → shake-hard → rainbow rays → flash → flip. D-02 Rare / Holo: glow → shake → rays → flip;
+// D-01 Confetti: glow → shake → shake-hard → rainbow rays → flash → flip. D-02 Holo: glow → shake → flip (no rays, 7 Dec);
 // other plain cards flip at once. D-03 tap to skip, Reveal all. D-04 haul unchanged. D-13 Off / reduced motion. D-14 buzz.
 // Moments are frozen with MomentFx.hold(true) and stepped; no spec waits on animation timing.
 // Run: BENCH_PORT=5572 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs fx-pack
@@ -67,7 +67,7 @@ test('A Common card flips at once, a Mosje too: no build-up', async ({ page }) =
   expect(errors).toEqual([]);
 });
 
-test('Holo: glow → shake → rays behind the card → flip → celebration; nothing left over', async ({ page }) => {
+test('Holo: a short shake, no rays, then the flip; nothing left over', async ({ page }) => {
   const errors = await player(page, { 'obby-crew': 1 });
   await force(page, 'holo');
   await ripTo(page);
@@ -79,27 +79,14 @@ test('Holo: glow → shake → rays behind the card → flip → celebration; no
   await stepMoment(page);
   expect((await moment(page)).stage).toBe('shake');
   await expect(page.locator('#screen .rslot').last()).toHaveClass(/pfx-shake/);
-  await stepMoment(page);
-  expect((await moment(page)).stage).toBe('rays');
-  await expect(page.locator('.mfx-rays')).toHaveCount(1);
-  const where = await page.evaluate(() => {
-    const slot = document.querySelectorAll('#screen .rslot')[4], card = slot.querySelector('.rcard');
-    const r = card.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return {
-      first: slot.firstElementChild.classList.contains('mfx-rays'),
-      before: !!(slot.querySelector('.mfx-rays').compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING),
-      inLayer: !!document.querySelector('#mfx .mfx-rays'),
-      onCard: !!hit && card.contains(hit)
-    };
-  });
-  expect(where).toEqual({ first: true, before: true, inLayer: false, onCard: true });
+  await expect(page.locator('.mfx-rays')).toHaveCount(0);   // Gandalf, 7 Dec: a Holo gets no rays, only its glow after the flip
   await noSideScroll(page);
   await stepMoment(page);
   await expect(last(page)).toHaveClass(/up/);
   expect((await moment(page)).kind).toBe('pull');   // the celebration (fx-pull.spec.js)
-  await tapPage(page);
+  await page.evaluate(() => window.MomentFx.skip());
   expect((await moment(page)).kind).toBeNull();
-  await expect(page.locator('.mfx-rays')).toHaveCount(0);
+  await expect(page.locator('.mfx-rays, .pull-aura')).toHaveCount(0);
   expect(await page.evaluate(() => { const l = document.getElementById('mfx'); return l ? l.children.length : 0; })).toBe(0);
   await expect(page.locator('#screen .rslot.pfx-on, #screen .pfx-glow, #screen .pfx-busy')).toHaveCount(0);
   await expect(status(page)).toHaveText('✦ Holo Coert! Worth slabbing.');
@@ -107,18 +94,13 @@ test('Holo: glow → shake → rays behind the card → flip → celebration; no
 });
 
 // Gandalf, 6 Dec 2026: "remove the holo GLOW when opening packs, it ruins the surprise".
-test('Holo: no glow face down; the build-up has the Holo light', async ({ page }) => {
+test('Holo: no glow face down', async ({ page }) => {
   await player(page, { 'obby-crew': 1 });
   await force(page, 'holo');
   await ripTo(page);
-  await expect(last(page)).not.toHaveClass(/gl-/);   // no face-down glow (6 Dec 2026); the build-up starts on the tap
+  await expect(last(page)).not.toHaveClass(/gl-/);   // no face-down glow (6 Dec 2026)
+  await expect(page.locator('#screen .pull-aura')).toHaveCount(0);
   await expect(page.locator('#screen')).not.toContainText('Holo!');
-  await last(page).click();
-  expect(await stepUntil(page, 'rays')).toBe('rays');
-  const ray = await page.locator('.mfx-rays').evaluate((e) => e.style.getPropertyValue('--ray'));
-  expect(ray).toContain('--tease-holo');
-  await page.evaluate(() => window.MomentFx.skip());
-  await expect(last(page)).toHaveClass(/up/);
 });
 
 test('Confetti: glow → shake → shake-hard → rainbow rays → flash → flip', async ({ page }) => {
