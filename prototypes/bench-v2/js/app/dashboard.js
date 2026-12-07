@@ -37,6 +37,8 @@
       stats: me.stats };
   }
 
+  const W = () => global.MosjesLobbyWide;
+  const packsBtn = (s) => (s.packs ? '<a class="btn hero-ghost dpacks-btn" href="#packs">Open <span data-k="packs">' + plural(s.packs, 'pack', 'packs') + '</span></a>' : '');
   function hero(p, s) {
     const st = s.stats.games ? plural(s.stats.wins, 'win', 'wins') + ' · ' + plural(s.stats.losses, 'loss', 'losses') : 'No games played yet';
     return '<section class="dash-hero hero-battle">' +
@@ -47,7 +49,7 @@
       '<div class="hero-btns"><button class="btn primary big" data-do="play" aria-label="Play: pick a game mode">Play</button>' +
       '<button class="btn hero-ghost" data-do="bot">Vs bot</button>' +
       '<button class="btn hero-ghost" data-do="auto">Auto battle</button>' +
-      '<button class="btn hero-ghost" data-do="deck">Edit deck</button></div>' +
+      '<button class="btn hero-ghost" data-do="deck">Edit deck</button>' + (W().on() ? packsBtn(s) : '') + '</div>' +
       '<div class="deck-note" role="status"></div></div></section>';
   }
 
@@ -93,9 +95,15 @@
   function mountWheel(el, s) {
     const box = el.querySelector('[data-wheel-box]');
     if (!box || !global.MosjesWheel) return;
-    global.MosjesWheel.mount(box, { foot: latestSlab(s), onWon() {
+    global.MosjesWheel.mount(box, { foot: W().on() ? '' : latestSlab(s), onWon() {
       const now = summary(Save.me()), c = el.querySelector('.dash-top [data-k=coins]'), sh = el.querySelector('.dshop');
       if (c) c.outerHTML = coinChip(now.coins);
+      if (W().on()) {   // the wide Lobby: the worth line and the packs button follow the win; the wheel keeps its "You won" message
+        const w = el.querySelector('.dworth'), pk = el.querySelector('.dpacks-btn'), row = el.querySelector('.hero-battle [data-do=deck]');
+        if (w) w.outerHTML = W().worth(Save.me());
+        if (pk) pk.outerHTML = packsBtn(now); else if (row) row.insertAdjacentHTML('afterend', packsBtn(now));
+        return;
+      }
       if (sh) sh.outerHTML = shop(now);
     } });
   }
@@ -121,6 +129,9 @@
       if (n.newOffers) bits.push(plural(n.newOffers, 'new Trade offer', 'new Trade offers'));
       const news = el.querySelector('[data-market-news]');
       if (news && bits.length) { news.innerHTML = '<b>' + bits.join(' · ') + '</b>'; news.hidden = false; news.closest('.dmarket').classList.add('is-new'); }
+      /* The wide Lobby has no Market panel: the news is a gold count on the menu's Market item. */
+      const tab = !news && bits.length && el.querySelector('.dash-top .dnav a[href="#market"]'), count = (n.fresh || 0) + (n.sold || 0) + (n.newDeals || 0) + (n.newOffers || 0);
+      if (tab && !tab.querySelector('.mk-dot')) { tab.insertAdjacentHTML('beforeend', ' <i class="mk-dot" data-market-news>' + count + '</i>'); tab.title = bits.join(' · '); }
       const top = el.querySelector('[data-market-banners]');
       if (!top) return;
       top.innerHTML = hot + (n.grail ? U.bar('grail', 'a', 'href="#market"', '✦ OBBY GRAIL DEAL ✦', 'A Confetti 10 ' + esc(U.cardName(n.grail.cardId)) + ' is on the Market today') : '') +
@@ -131,14 +142,16 @@
   function render(el) {
     const p = Save.current(), me = Save.me(), s = summary(me);
     el.innerHTML = '<div class="shell-page dash dash2">' + global.MosjesTopBar.html('dashboard') + '<div class="mk-banners" data-market-banners></div>' +
-      '<div class="dash-main"><div class="dash-left">' + hero(p, s) + tiles(s) + '</div>' +
-      '<div class="dash-right">' + (global.MarketService ? market() : '') + shop(s) + '<div class="dgoals" data-wheel-box></div></div></div></div>';
+      '<div class="dash-main"><div class="dash-left">' + hero(p, s) + (W().on() ? W().worth(me) : tiles(s)) + '</div>' +
+      '<div class="dash-right">' + (W().on() ? W().glory(me) : (global.MarketService ? market() : '') + shop(s)) + '<div class="dgoals" data-wheel-box></div></div></div></div>';
     fillMarket(el);
     if (global.MosjesSupply && global.MosjesSupply.publish) global.MosjesSupply.publish();   // 7 Dec: how many of each card you hold, for market prices
     if (global.MosjesShare) global.MosjesShare.publish();   // 6 Dec: friends show up in each other's Profile as soon as they open the Lobby
     mountWheel(el, s);
     if (global.MosjesAutoPool) global.MosjesAutoPool.publish();   // your deck online for friends' Auto battles (cloud only)
     el.onclick = (ev) => {
+      const peek = ev.target.closest('[data-peek]');
+      if (peek) { global.MosjesSlabs.peek(peek.dataset.peek); return; }
       const b = ev.target.closest('[data-do]');
       if (!b || b.disabled) return;
       // Play = the game's start screen, where you pick a mode (Gandalf, 29 Nov; hot-seat was dropped).

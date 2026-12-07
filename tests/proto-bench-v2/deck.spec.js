@@ -130,7 +130,7 @@ test('Vs bot plays your own deck; a deck without a Mosje gets a note with a way 
   await page.evaluate(() => window.MosjesSave.changeMe((p) => { window.MosjesDeck.removeOne(p, 'energy-physical'); window.MosjesDeck.removeOne(p, 'gym'); }));
   const mine = await counts(page);
   await page.evaluate(() => window.Shell.go('dashboard'));
-  await expect(page.locator('.dtile[data-tile=decks]')).toContainText('Sterke Jongens (edited) · 28 cards');
+  await expect(page.locator('#screen .hero-sub')).toContainText('Sterke Jongens (edited) · 28 cards');   // the wide Lobby (7 Dec) has no tiles: the Battle panel says it
   await page.click('[data-do=bot]');
   await page.waitForFunction(() => window.UI.st.g);
   const used = await page.evaluate(() => ({ id: window.UI.st.g.players[0].deckId, n: window.UI.st.decksUsed[0] }));
@@ -140,7 +140,7 @@ test('Vs bot plays your own deck; a deck without a Mosje gets a note with a way 
   expect(cardsInGame).toBeGreaterThanOrEqual(20);
   // Back to the dashboard, take all Mosjes out.
   await page.evaluate(() => { window.MosjesSave.changeMe((p) => { const D = window.MosjesDeck; window.MOSJES_DECK.cards.filter((c) => c.kind === 'mosje').forEach((c) => { while (D.removeOne(p, c.id)); }); }); window.Shell.go('dashboard'); });
-  await expect(page.locator('.dtile[data-tile=decks]')).toContainText('can’t play yet');
+  await expect(page.locator('#screen .hero-sub')).toContainText('can’t play yet');
   await page.click('[data-do=bot]');
   await expect(page.locator('.deck-note')).toContainText('Add at least 1 Mosje.');
   if (SHOTS) await page.screenshot({ path: SHOTS + '/deck-vsbot-note.png' });

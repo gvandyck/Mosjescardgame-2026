@@ -61,13 +61,13 @@ for (const size of ['phone', 'desktop']) {
       await expect.poll(() => route(page)).toBe('dashboard');
       expect((await me(page)).coins).toBe(500);
       const [total, mine] = await page.evaluate(() => [window.MOSJES_DECK.cards.length, Object.keys(window.MOSJES_DECK.decks.find((d) => d.id === 'gamekamer').cards).length]);
-      await expect(page.locator('#screen [data-k=collection]')).toHaveText(mine + ' / ' + total + ' cards');
+      if (size !== 'desktop') await expect(page.locator('#screen [data-k=collection]')).toHaveText(mine + ' / ' + total + ' cards');   // the wide Lobby (7 Dec) has no tiles
       await expect(page.locator('#screen')).toContainText('Gamekamer');
       await noSideScroll();
       await shot('dashboard');
 
       // 3. Collection: the starter deck is yours.
-      await page.locator('#screen [data-tile=collection]').click();
+      await page.locator('#screen [data-tile=collection], #screen .dnav a[href="#collection"]').first().click();   // the wide Lobby (7 Dec) has no tiles: the menu
       await expect.poll(() => route(page)).toBe('collection');
       const owned = Object.values((await me(page)).collection).reduce((a, b) => a + b, 0);
       expect(owned).toBeGreaterThan(0);
@@ -98,7 +98,7 @@ for (const size of ['phone', 'desktop']) {
       expect(await me(page)).toMatchObject({ coins, stats: { games: 1 } });
 
       // 5. Store: buy one booster (100 coins).
-      await page.locator('#screen .dshop-go').click();
+      await page.locator('#screen .dshop-go, #screen .dnav a[href="#store"]').first().click();   // the wide Lobby (7 Dec) has no Shop panel: the menu
       await expect.poll(() => route(page)).toBe('store');
       await noSideScroll();
       await shot('store');

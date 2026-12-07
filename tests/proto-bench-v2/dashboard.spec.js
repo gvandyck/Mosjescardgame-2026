@@ -137,7 +137,7 @@ test.describe('Phone (Pixel 8 Pro)', () => {
 test.describe('Desktop 1920x1080', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
 
-  test('Lobby layout: nav in the top bar, hero + tiles left, shop + goals right, fits the screen', async ({ page }) => {
+  test('Lobby layout (the simpler homepage, 7 Dec): nav in the top bar, hero + account worth left, one slab in glory + the daily spin right, fits the screen', async ({ page }) => {
     const errors = await loggedIn(page, 'Gandalf van Dyck');
     await fillSave(page);
     const top = await page.locator('#screen .dash-top').boundingBox();
@@ -145,11 +145,12 @@ test.describe('Desktop 1920x1080', () => {
     expect(nav.y).toBeGreaterThanOrEqual(top.y);
     expect(nav.y + nav.height).toBeLessThanOrEqual(top.y + top.height);
     await expect(page.locator('#screen .dash-logo')).toBeVisible();
-    const hero = await page.locator('#screen .hero-battle').boundingBox(), shop = await page.locator('#screen .dshop').boundingBox();
-    expect(shop.x).toBeGreaterThan(hero.x + hero.width);
-    const t = await Promise.all(['decks', 'collection', 'slabs'].map((x) => page.locator('#screen [data-tile=' + x + ']').boundingBox()));
-    expect(Math.abs(t[0].y - t[2].y)).toBeLessThan(2);   // one row
-    expect(t[0].y).toBeGreaterThan(hero.y + hero.height);
+    const hero = await page.locator('#screen .hero-battle').boundingBox(), glory = await page.locator('#screen .dglory').boundingBox();
+    expect(glory.x).toBeGreaterThan(hero.x + hero.width);
+    const worth = await page.locator('#screen .dworth').boundingBox(), wheel = await page.locator('#screen [data-wheel-box]').boundingBox();
+    expect(worth.y).toBeGreaterThan(hero.y + hero.height);   // the account worth line under the Battle panel
+    expect(wheel.y).toBeGreaterThan(glory.y + glory.height);   // the wheel under the slab
+    await expect(page.locator('#screen .dmarket, #screen .dshop, #screen .dtiles')).toHaveCount(0);   // Market and Shop are in the top menu
     const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
     expect(size).toEqual([1920, 1080]);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/dash2-desktop.png' });
