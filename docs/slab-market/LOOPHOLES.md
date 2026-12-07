@@ -36,6 +36,14 @@ Tests: `tests/proto-bench-v2/market-loops.test.ts` (the greediest possible playe
 - The sales history can get made-up rows.
 - A second account's free coins and packs can be handed over. Rules could allow only invited accounts in the Market.
 
+## Loose cards on the Market (7 Dec, `js/market/loose.js`)
+A card sold loose goes on the Market at its value plus a fifth. Guards: buying and selling back loses; the price is never
+below what grading such a copy pays on average (also for someone who only grades the good ones); a buy moves no price and
+has no undo; a copy is bought only once; only a copy you really had can be put up (`tests/proto-bench-v2/loose.test.ts`,
+`cloud/loose-rules.cloud.mjs`).
+Open, needs a server: the shop's copies are readable with their scores by anyone signed in who digs in the database, and
+a hand-made write could then take the best one instead of a random one.
+
 ## Not a market loop, still unlimited
 A game against the bot pays 200 coins for a win, and a 3-0 win also gives a free booster, as often as you play
 (Gandalf, 7 Dec: his new rewards, no new limit). Auto battle stops at 10 fights a day. The Daily challenge (3 wins: 5

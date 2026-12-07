@@ -24,17 +24,12 @@
   const sum = (list) => ({ copies: list.length, coins: list.reduce((a, x) => a + x.coins, 0), uids: list.map((x) => x.uid) });
   const quote = (p) => sum(picks(p));
 
-  /* Sell the copies the player said yes to, in one save (only those that are still spare). Returns the sum() of what went. */
-  function sell(uids) {
-    let out = sum([]);
-    global.MosjesSave.changeMe((p) => {
-      C().sync(p);
-      const go = picks(p).filter((x) => uids.indexOf(x.uid) >= 0);
-      go.forEach((x) => C().take(p, x.id, C().list(p, x.id).findIndex((c) => c.uid === x.uid)));
-      out = sum(go);
-      p.coins = (p.coins | 0) + out.coins;
-    });
-    return out;
+  /* Sell the copies the player said yes to (only those that are still spare). Resolves to { copies, coins } or, when
+     nothing went, { copies: 0, coins: 0, error }. */
+  async function sell(uids) {
+    const go = picks(global.MosjesSave.me()).filter((x) => uids.indexOf(x.uid) >= 0);
+    const r = go.length ? await global.MarketService.sellRaw(go) : sum([]);
+    return r.error ? Object.assign(sum([]), r) : r;
   }
 
   const KEEP = 'your best copy of every card, your deck, your shiny cards and your 9s and 10s';
@@ -47,7 +42,7 @@
     const yes = await global.MosjesConfirm.open({
       title: 'Sell ' + q.copies + ' spare card' + (q.copies === 1 ? '' : 's') + '?', ok: 'Sell for ' + q.coins,
       html: '<dl class="bulk-sum">' + row('Cards', q.copies) + row('You get', q.coins, 'get') + '</dl>' +
-        '<p class="bulk-note">You keep ' + KEEP + '. Sold cards are gone for good.</p>'
+        '<p class="bulk-note">You keep ' + KEEP + '.</p>'
     });
     return yes ? sell(q.uids) : null;
   }

@@ -62,10 +62,10 @@
     const warn = (w.last.length ? '<p class="sell-warn"><b>⚠ Your last copy:</b> after this you have no ' + w.last.map(name).join(', ') + ' left.</p>' : '') +
       (w.deck.length ? '<p class="sell-warn"><b>⚠ In your deck:</b> ' + w.deck.map(name).join(', ') + ' leave' + (w.deck.length === 1 ? 's' : '') + ' your deck too.</p>' : '');
     const yes = await global.MosjesConfirm.open({ title: 'Sell ' + t.copies + ' cop' + (t.copies === 1 ? 'y' : 'ies') + '?', ok: 'Sell for ' + t.coins,
-      html: warn + '<p>The shop pays <b>' + t.coins + ' coins</b> right away. These copies are gone for good.</p>' });
+      html: warn + '<p>The shop pays <b>' + t.coins + ' coins</b> right away.</p>' });
     if (!yes) return;
     el.querySelectorAll('.cell.picked').forEach((c) => c.classList.add('selling'));
-    const r = Pick().sellAll();
+    const r = await Pick().sellAll();
     const go = () => { done = r; on = false; redraw(); bump(coinsEl(el), 'pop'); };
     const still = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) go(); else setTimeout(go, 420);
@@ -82,7 +82,7 @@
   /* The "Sold …" line shows once, right after the sale. */
   function doneLine() {
     if (!done) return '';
-    const h = '<p class="sell-done" role="status">' + (done.copies
+    const h = '<p class="sell-done" role="status">' + (done.error ? esc(done.error) : done.copies
       ? 'Sold <b>' + done.copies + '</b> cop' + (done.copies === 1 ? 'y' : 'ies') + ' for <b>' + done.coins + ' coins</b>.'
       : 'No spare cards to sell: you only have ' + global.MosjesSellBulk.KEEP + '.') + '</p>';
     done = null;

@@ -69,6 +69,15 @@
   .mk-offer > :not(.mk-look-btn) { grid-column: 2; justify-self: start; }
 }
 
+/* Loose cards (7 Dec): one tile per card and finish, how many and one price. */
+.mk-loose { margin-top: 18px; }
+.mk-loose ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.mk-loose li { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 10px; border-radius: 18px; text-align: center; min-width: 0; }
+.mk-loose li b { font: 800 14px/1.25 var(--font-head); }
+.mk-loose li small { color: var(--ui-muted); font-size: 13px; }
+.mk-loose li .btn { margin-top: auto; align-self: stretch; padding: 0 8px; }
+.mk-loose .mk-more { margin-top: 12px; }
+
 /* the board */
 .mk-filters { display: flex; flex-wrap: wrap; gap: 10px 12px; padding: 12px 14px; border-radius: 20px; margin-bottom: 14px; align-items: flex-end; }
 .mk-f { display: flex; flex-direction: column; gap: 4px; font: 700 12px/1 var(--font-body); color: var(--ui-muted); }

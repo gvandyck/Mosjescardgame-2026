@@ -5,7 +5,7 @@
 (function (global, Save) {
   'use strict';
   const C = () => global.MosjesMarketConfig;
-  const F = { uid: null, world: null, history: {}, stock: [], open: [], myListings: [], deals: [], me: {}, sales: [],
+  const F = { uid: null, world: null, history: {}, stock: [], loose: [], open: [], myListings: [], deals: [], me: {}, sales: [],
     subs: [], ready: null, fns: new Set(), made: new Set(), healed: false };
   const api = () => Save.cloud.api();
   F.api = api;
@@ -40,7 +40,7 @@
 
   function stop() {
     F.subs.forEach((u) => u());
-    Object.assign(F, { subs: [], ready: null, uid: null, world: null, history: {}, stock: [], open: [], myListings: [], deals: [], me: {}, sales: [], healed: false });
+    Object.assign(F, { subs: [], ready: null, uid: null, world: null, history: {}, stock: [], loose: [], open: [], myListings: [], deals: [], me: {}, sales: [], healed: false });
     F.made.clear();
   }
   F.shutdown = stop;
@@ -81,6 +81,11 @@
     sub(fs.query(F.col('listings'), fs.where('status', '==', 'open')), (s) => { F.open = list(s); });
     sub(fs.query(F.col('listings'), fs.where('seller', '==', uid)), (s) => { F.myListings = list(s); });
     sub(F.col('stock'), (s) => { F.stock = list(s); });
+    /* Loose cards (js/market/loose.js). Never blocks the Market: rules without them just leave this part empty. */
+    waits.push(new Promise((res) => {
+      F.subs.push(fs.onSnapshot(F.col('loose'), (s) => { F.loose = list(s); res(); changed(); },
+        (e) => { console.warn('[market] loose cards not readable', e); F.loose = []; res(); }));
+    }));
     sub(F.ref('marketPlayers/' + uid), (s) => {
       F.me = s.exists() ? named(s.data()) : {};
       if (F.me.offers) F.me.offers.list = global.MosjesRecall.records(F.me.offers.list);

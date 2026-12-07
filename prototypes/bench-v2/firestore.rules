@@ -186,6 +186,34 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // Loose cards (7 Dec 2026, js/market/loose.js): one record per card and finish, with the copies the shop holds.
+    // In: copies are added at the end by a seller who is paid for them, and the first one added leaves their save in this
+    // write. Out: exactly one copy, while the buyer's coins drop by at least what the record asks. So a copy is sold once.
+    function validLoose(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['cardId', 'finish', 'ask', 'list']) && d.cardId is string && !recalledCard(d.cardId)
+        && d.finish is string && id == d.cardId + '_' + d.finish && d.ask is int && d.ask >= 1 && d.list is list && d.list.size() <= 200;
+    }
+    function copiesOf(player, cardId) { return player.data.copies.get(cardId, []); }
+    function looseIn(old) {
+      let list = request.resource.data.list; let card = request.resource.data.cardId; let n = old.size();
+      return list.size() > n && (n == 0 || list[0:n] == old)
+        && coinsAfter() >= coinsBefore() + list.size() - n
+        && list[n] in copiesOf(get(/databases/$(db)/documents/players/$(request.auth.uid)), card)
+        && !(list[n] in copiesOf(getAfter(/databases/$(db)/documents/players/$(request.auth.uid)), card));
+    }
+    function looseOut() {
+      let list = request.resource.data.list; let old = resource.data.list;
+      return list.size() == old.size() - 1 && old.hasAll(list) && request.resource.data.ask == resource.data.ask
+        && coinsAfter() <= coinsBefore() - resource.data.ask;
+    }
+    match /loose/{id} {
+      allow read: if signedIn();
+      allow create: if marketOpen() && signedIn() && validLoose(id) && looseIn([]);
+      allow update: if marketOpen() && signedIn() && validLoose(id) && (looseIn(resource.data.list) || looseOut());
+      allow delete: if isAdmin();
+    }
+
     // Player listings: only the seller makes or removes one; a buyer only marks it sold to themself, paying exactly the price;
     // the seller only marks it paid while taking exactly the price.
     match /listings/{id} {
