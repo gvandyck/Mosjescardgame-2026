@@ -125,26 +125,10 @@
 
   /* ---------- The Store screen ---------- */
   const BOOSTER = P.packs.find((p) => !p.free);
-  const pct = (n) => n + '%';
-
-  /* A card's chance per pack: "2.3%" (one decimal under 10%), never "0%". */
-  const chancePct = (p) => { const n = p * 100; return (n >= 10 ? Math.round(n) : Math.max(0.1, Math.round(n * 10) / 10)) + '%'; };
-  /* The versions a pack's last card can come out in. Vissa is a surprise: never listed. */
-  function oddsRows(pk) {
-    const at = (i) => (i === pk.slots.length - 1 ? 'last' : '#' + (i + 1));
-    const row = (cls, tag, w, label) => '<li><span class="rtag ' + cls + '">' + tag + '</span>' +
-      '<span class="obar"><i class="' + cls + '" style="width:' + w + '%"></i></span><span class="val">' + label + '</span></li>';
-    /* Mosjes stay special (7 Dec): one line with how often a pack holds one. */
-    const mosje = DECK.cards.filter((c) => c.kind === 'mosje').reduce((s, c) => s + Store.chance(pk.id, c.id), 0);
-    const rows = [row('r-rare', '★ Mosje', Math.round(mosje * 100), 'about 1 in ' + Math.round(1 / mosje) + ' packs')];
-    pk.slots.forEach((s, i) => { if (s.holo) rows.push(row('r-holo', '✦ Holo', s.holo, pct(s.holo) + ' ' + at(i) + ' card')); });
-    pk.slots.forEach((s, i) => { if (s.confetti) rows.push(row('r-confetti', '✦ Confetti', Math.max(2, s.confetti), pct(s.confetti) + ' ' + at(i) + ' card')); });
-    return rows.join('');
-  }
-  /* Every card with the chance a pack has it, hardest to pull first (stronger cards are harder to pull). */
-  function inside(pk) {
-    const list = DECK.cards.map((c) => ({ c, p: Store.chance(pk.id, c.id) })).sort((a, b) => a.p - b.p);
-    return '<div class="inrow"><div class="chips">' + list.map((x) => '<span class="chip">' + esc(x.c.name) + ' <small>' + chancePct(x.p) + '</small></span>').join('') + '</div></div>';
+  /* The cards a pack can hold, in card-number order. No chances anywhere in the Shop
+     (Gandalf, 7 Dec: "remove chances of droprates, makes it more exciting"). */
+  function inside() {
+    return '<div class="inrow"><div class="chips">' + DECK.cards.map((c) => '<span class="chip">' + esc(c.name) + '</span>').join('') + '</div></div>';
   }
 
   function freeBox(me) {
@@ -181,9 +165,7 @@
         '<p class="err" role="alert" hidden></p></div>' +
       '</section>' +
       '<div class="shop-side">' + freeBox(me) + mine(me) +
-        '<section class="glass odds"><h3>Drop rates</h3><ul>' + oddsRows(pk) + '</ul>' +
-        '</section>' +
-        '<details class="glass inside"><summary><h3>Cards in this pack</h3><span class="btn small"><span class="see">See all ' + DECK.cards.length + ' cards</span><span class="hide">Hide</span></span></summary>' + inside(pk) + '</details>' +
+        '<details class="glass inside"><summary><h3>Cards in this pack</h3><span class="btn small"><span class="see">See all ' + DECK.cards.length + ' cards</span><span class="hide">Hide</span></span></summary>' + inside() + '</details>' +
       '</div></div></div>';
     el.onclick = (ev) => {
       const btn = ev.target.closest('[data-do]');

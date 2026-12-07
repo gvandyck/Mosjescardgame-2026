@@ -67,3 +67,4 @@ These answer the open points in `CLAUDE_CODE_PROMPT.md`, `HANDOFF.md` and `PACKS
 | Which card you pull | Only its strength decides it (stronger = rarer). Any card can sit in any slot. A booster holds 0.5 Mosje on average (`tools/make-card-values.cjs` solves the weights for that). |
 | Which version | The same for every card: Common (the plain copy, `finish: 'normal'`), Holo, Confetti, Vissa. Only the last card of a pack can be shiny; odds, grade floors and prices unchanged. |
 | Labels | Cards have no rarity any more. `data/packs.json` `rarity` is only a hidden price group (grading fee, deals, base price). |
+| Drop chances | Not shown anywhere: no Drop rates box, no percentages in the card list ("remove chances of droprates, makes it more exciting"). |
