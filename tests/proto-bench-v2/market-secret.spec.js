@@ -59,7 +59,7 @@ test('picking a finish or a grade shows only cards with exactly that for sale', 
 test('Wavey is in the Market like every version: filter option, shelf slab and listing', async ({ page }) => {
   const errors = await seeded(page);
   await market(page);
-  expect(await page.locator('#screen select[data-f=finish] option').allTextContents()).toEqual(['Any', 'Common', 'Holo', 'Confetti', 'Wavey']);
+  expect(await page.locator('#screen select[data-f=finish] option').allTextContents()).toEqual(['Any', 'Common', 'Holo', 'Confetti', 'Wavey', 'Dubbel zien']);
   await pick(page, 'finish', 'wavey');
   await expect(tiles(page)).toHaveCount(2);   // Ming on the shelf and Coert's Binti listing
   const seen = await page.evaluate(async () => {
@@ -108,6 +108,6 @@ test('a trader whose booster holds a Wavey puts it on the shelf when it is the b
     return got.map((x) => [x.slab.finish, x.slab.grade]);
   });
   expect(out.length).toBeGreaterThan(0);
-  out.forEach(([finish, grade]) => { expect(finish).toBe('wavey'); expect(grade).toBe(9.5); });   // numbered 10s only from players
+  out.forEach(([finish, grade]) => { expect(finish).toBe('wavey'); expect([9.5, 10]).toContain(grade); });   // a trader's 10 stays a 10 (7 Dec)
   expect(errors).toEqual([]);
 });
