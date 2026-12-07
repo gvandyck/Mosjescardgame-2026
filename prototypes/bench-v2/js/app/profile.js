@@ -115,15 +115,30 @@
       (Number.isInteger(f.packsOpened) ? ' · ' + plural(f.packsOpened, 'pack', 'packs') + ' opened' : '') + '</small></span>' +
       '<span class="pf-worth">' + coin() + num(f.worth && f.worth.total) + '</span></button></li>').join('') + '</ul></section>';
   }
-  let friends = null, friendsOf = null;   // the last list we loaded: picking a showcase slab re-renders the page, which must not fetch it all again
+  let friends = null, friendsOf = null;   // the last list we got: picking a showcase slab re-renders the page, which shows it again at once
+  /* The live listener of the page that is open (your friends list, or one friend); gone when you leave it. */
+  let stopWatch = null;
+  const unwatch = () => { if (stopWatch) { stopWatch(); stopWatch = null; } };
+  /* What a profile shows: a new updatedAt alone is no reason to redraw. */
+  const shown = (f) => JSON.stringify(f, (k, v) => (k === 'updatedAt' ? undefined : v));
   function fillFriends(el, again) {
     const box = el.querySelector('[data-pf-friends]');
     if (!box || !SH()) return;
     const who = Save.current() && Save.current().id;
     if (friendsOf !== who) { friends = null; friendsOf = who; }
     if (friends) box.innerHTML = friendsBox(friends);
-    if (friends && !again) return;
-    SH().publish().then(() => SH().list()).then((l) => { friends = l; const b = el.querySelector('[data-pf-friends]'); if (b && Shell.current() === 'profile') b.innerHTML = friendsBox(l); });
+    if (stopWatch && !again) return;
+    unwatch();
+    let order = null;   // rows stay where they are while you look: a friend who plays must not jump under your finger
+    SH().publish();
+    stopWatch = SH().watchList((l) => {
+      if (Shell.current() !== 'profile') return;
+      if (order) l.sort((x, y) => order.indexOf(x.key) - order.indexOf(y.key));
+      order = l.map((x) => x.key);
+      const b = el.querySelector('[data-pf-friends]'), same = friends && shown(friends) === shown(l);
+      friends = l;
+      if (b && !(same && b.firstChild)) b.innerHTML = friendsBox(l);
+    });
   }
   function friendView(el, f, key) {
     const S = global.MosjesSlabs;
@@ -154,9 +169,15 @@
     if (!arg) { Shell.go('profile'); return; }
     el.innerHTML = '<div class="shell-page profile-page">' + global.MosjesHead.bar({ title: 'Profile', back: 'profile', cls: 'pf-bar' }) + '<section class="glass pf-top"><p class="pf-empty">Loading…</p></section></div>';
     if (!SH()) return friendView(el, null);
-    SH().get(arg).then((f) => { if (Shell.current() === 'friend-profile') friendView(el, f, arg); });
+    unwatch();
+    let last;
+    stopWatch = SH().watch(arg, (f) => {
+      if (Shell.current() !== 'friend-profile' || shown(f) === last) return;
+      last = shown(f);
+      friendView(el, f, arg);   // a slab opened big sits outside the screen, so it stays open
+    });
   }
 
-  Shell.route('profile', { render: (el) => render(el, true), needsPlayer: true });
-  Shell.route('friend-profile', { render: renderFriend, needsPlayer: true });
+  Shell.route('profile', { render: (el) => render(el, true), needsPlayer: true, leave: unwatch });
+  Shell.route('friend-profile', { render: renderFriend, needsPlayer: true, leave: unwatch });
 })(window, window.Shell, window.MosjesSave);

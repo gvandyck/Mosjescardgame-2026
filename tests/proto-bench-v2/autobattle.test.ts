@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
 const FILES = ['js/deck.js', 'js/engine/core.js', 'js/engine/setup.js', 'js/engine/random-deck.js', 'js/engine/costs.js', 'js/engine/damage.js',
   'js/engine/legal.js', 'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/attack-2.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js', 'js/engine/piecies-3.js', 'js/engine/piecies-4.js',
-  'js/engine/effects.js', 'js/bot.js', 'js/bot-answers.js', 'js/bot-piecies.js', 'js/app/autobattle-rules.js'];
+  'js/engine/effects.js', 'js/bot.js', 'js/bot-answers.js', 'js/bot-piecies.js', 'js/app/game-rewards.js', 'js/app/autobattle-rules.js'];
 const ctx: any = vm.createContext({ console, Date, Math, JSON });
 ctx.globalThis = ctx;
 FILES.forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
@@ -23,20 +23,20 @@ function play(seed: string, decks: any[], turnLimit: number, tieBreak: string | 
 
 describe('Auto battle rules', () => {
   const today = '2026-12-03';
-  it('pays 30 for a win and 5 for a loss or a draw', () => {
-    expect(R.payout(undefined, 'win', today).coins).toBe(30);
-    expect(R.payout(undefined, 'loss', today).coins).toBe(5);
-    expect(R.payout(undefined, 'draw', today).coins).toBe(5);
+  it('pays 200 for a win and nothing for a loss or a draw', () => {
+    expect(R.payout(undefined, 'win', today).coins).toBe(200);
+    expect(R.payout(undefined, 'loss', today).coins).toBe(0);
+    expect(R.payout(undefined, 'draw', today).coins).toBe(0);
   });
   it('only the first 10 fights of a day pay; a new day starts again', () => {
     let auto: any, total = 0;
     for (let i = 0; i < 12; i++) { const p = R.payout(auto, 'win', today); total += p.coins; auto = p.auto; if (i === 9) expect(p.left).toBe(0); }
-    expect(total).toBe(300);
+    expect(total).toBe(2000);
     expect(auto).toEqual({ day: today, paid: 10 });
     const capped = R.payout(auto, 'win', today);
     expect(capped).toMatchObject({ coins: 0, capped: true, left: 0 });
     const tomorrow = R.payout(auto, 'win', '2026-12-04');
-    expect(tomorrow).toMatchObject({ coins: 30, capped: false, left: 9, auto: { day: '2026-12-04', paid: 1 } });
+    expect(tomorrow).toMatchObject({ coins: 200, capped: false, left: 9, auto: { day: '2026-12-04', paid: 1 } });
     expect(R.paidLeft(undefined, today)).toBe(10);
     expect(R.paidLeft({ day: '2026-12-02', paid: 10 }, today)).toBe(10);
   });

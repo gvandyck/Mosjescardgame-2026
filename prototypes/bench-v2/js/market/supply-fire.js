@@ -15,6 +15,7 @@
       others = snap.docs.filter((d) => d.id !== uid).map((d) => d.data().counts || {});
       cache = null;
       F.changed();   // open market screens redraw with the new prices
+      if (global.MosjesShare) global.MosjesShare.soon();   // new prices can change what your profile says you are worth
     }, (e) => { console.warn('[supply] not readable', e); others = null; cache = null; });
   }
   S.source = () => {

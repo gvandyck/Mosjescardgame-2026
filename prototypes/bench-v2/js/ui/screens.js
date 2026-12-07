@@ -94,14 +94,20 @@
         home: () => { UI.closeSheet(); if (window.Shell) UI.toDashboard(); else UI.showStart(); }
       }, { dismiss: false, center: true, cls: 'end', kind: 'end' });
     };
-    /* What this game added to the save (js/app/boot.js fills st.reward when a Player vs Bot game ends). */
+    /* What this game added to the save (st.reward: js/app/boot.js for Player vs Bot, autobattle-play.js for Auto battle). */
     const n = (k, one, many) => k + ' ' + (k === 1 ? one : many || one + 's');
+    function earned(w) {
+      const bits = [w.coins ? '<b>+' + w.coins + ' coins</b>' : 'No coins'];
+      if (w.perfect) bits.push('<b>+1 pack</b> for 3-0');
+      if (w.challenge) bits.push('<b>+5 packs</b> Daily challenge');
+      return bits.join(' · ') + ' · ';
+    }
     function reward() {
       const w = st.reward;
-      if (w && w.auto) return '<p class="reward">' + (w.capped ? 'No coins: you had your 10 paid fights today. ' : '<b>+' + w.coins + ' coins</b> · ') +
+      if (w && w.auto) return '<p class="reward">' + (w.capped ? 'No coins: you had your 10 paid fights today. ' : earned(w)) +
         w.total + ' coins now · ' + n(w.left, 'paid fight') + ' left today</p>' + wear();
       if (!w) return st.mode === 'watch' ? '<p class="reward none">Bot vs Bot games don’t count for coins or wins.</p>' : wear();
-      return '<p class="reward"><b>+' + w.coins + ' coins</b> · ' + w.total + ' coins now · ' + n(w.wins, 'win') + ', ' + n(w.losses, 'loss', 'losses') + '</p>' + wear();
+      return '<p class="reward">' + earned(w) + w.total + ' coins now · ' + n(w.wins, 'win') + ', ' + n(w.losses, 'loss', 'losses') + '</p>' + wear();
     }
     /* Cards of yours that got a little damaged this game (js/app/wear.js). */
     const PART = { centering: 'centering', corners: 'corners', surface: 'surface', print: 'print' };

@@ -68,7 +68,7 @@ test.describe('Phone 390x844', () => {
   test.use({ viewport: { width: 390, height: 844 } });
   vsSuite();
 
-  test('a win shows rainbow confetti, VICTORY and +50 coins, then the end sheet', async ({ page }) => {
+  test('a win shows rainbow confetti, VICTORY and +200 coins, then the end sheet', async ({ page }) => {
     const errors = await login(page, 'Fx Win');
     const seeds = await findSeeds(page);
     expect(seeds.win).toBeTruthy();
@@ -78,7 +78,7 @@ test.describe('Phone 390x844', () => {
     await expect(page.locator('#fx .fx-victory .fx-word')).toHaveText('VICTORY');
     expect(await textFits(page, '#fx .fx-victory .fx-word')).toBe(true);
     await expect(page.locator('#fx .fx-confetto')).toHaveCount(24);
-    await expect(page.locator('#fx .fx-coins')).toHaveText('+50 coins');
+    await expect(page.locator('#fx .fx-coins')).toHaveText('+200 coins');
     await expect(page.locator('#fx')).toHaveClass(/\bblock\b/);
     await expect(page.locator('#layer .panel.end')).toHaveCount(0);
 
@@ -86,7 +86,7 @@ test.describe('Phone 390x844', () => {
     const end = page.locator('#layer .panel.end');
     await expect(end).toBeVisible();
     await expect(end).toContainText('You win!');
-    await expect(end.locator('.reward')).toContainText('+50 coins');
+    await expect(end.locator('.reward')).toContainText('+200 coins');
     await expect(page.locator('#fx .fx-victory')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
