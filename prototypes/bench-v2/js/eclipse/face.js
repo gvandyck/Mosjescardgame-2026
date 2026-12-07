@@ -13,7 +13,7 @@
   css.textContent = '.ep-clip{clip-path:' + G.clip(G.outline()) + ';}';
   document.head.appendChild(css);
 
-  /* "5 CARDS · SET 1" (+ the price only when the config says so); the free weekly pack says "3 CARDS · FREE" (PACKS-UPDATE 30 Nov). */
+  /* "5 CARDS · SET 1" (+ the price only when the config says so); the free daily pack says "3 CARDS · FREE" (PACKS-UPDATE 30 Nov). */
   function pill(pk) {
     if (pk.free) return pk.slots.length + ' CARDS · FREE';
     return pk.slots.length + ' CARDS · ' + String(B.set).toUpperCase() + (B.showPrice && pk.price ? ' · ' + pk.price + ' COINS' : '');
@@ -26,7 +26,7 @@
     return '<span class="ep ep-clip' + (pk.free ? ' ep-free' : '') + (opts.cls ? ' ' + opts.cls : '') + '" data-pack="' + esc(pk.id) + '" aria-hidden="true">' +
       '<img class="ep-l" src="img/eclipse-art.svg" alt="" draggable="false">' +
       '<span class="ep-text"><i class="ep-tear">◂ TEAR HERE</i>' +
-        '<i class="ep-game">OBBY CARD GAME</i><b class="ep-name">MOSJES</b><i class="ep-kind">' + (pk.free ? 'FREE WEEKLY PACK' : 'BOOSTER PACK') + '</i>' +
+        '<i class="ep-game">OBBY CARD GAME</i><b class="ep-name">MOSJES</b><i class="ep-kind">' + (pk.free ? 'FREE DAILY PACK' : 'BOOSTER PACK') + '</i>' +
         (B.flavour ? '<i class="ep-flav">' + esc(B.flavour) + '</i>' : '') +
         '<span class="ep-pill">' + esc(pill(pk)) + '</span></span>' +
       '<img class="ep-l ep-crinkle" src="img/eclipse-crinkle.svg" alt="" draggable="false">' +

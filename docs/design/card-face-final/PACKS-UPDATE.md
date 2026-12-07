@@ -4,7 +4,13 @@ Amends the approved **"Booster Pack and Rip Handoff (29 Nov)"** (claude.ai proje
 
 Reference: the MOSJES Design System's **PackOpening** and **Store** components (styleguide), and `assets/eclipse-pack.svg` in this folder (flat image of the pack; inline it so the text uses Sora).
 
-## Colour: black + Obby red
+## Colour: graphite (Gandalf, 7 Dec 2026: replaces the red below)
+"Make the pack have the same color (dark/grey) instead of the red." The whole Eclipse pack is neutral dark grey; layout and text are unchanged. Cards, slabs and buttons keep their colours.
+- Base: `linear-gradient(170deg, #2a2c30, #151619 45%, #222428)`. Crimps `#2b2c2f → #606368 → #2b2c2f`.
+- Obby marks and pinline `#8B9099` (mark highlight `#E9EBEF`); corona and TEAR HERE `#E1E4E9`; BOOSTER PACK line and tear glow `#C3C7CF`; pill `#50545C` with white text; sheen `rgba(212,218,230,.24)`.
+- The free pack says "FREE DAILY PACK" (daily since 6 Dec) and keeps its soft mint glow.
+
+## Colour: black + Obby red (30 Nov, replaced on the pack)
 - Obby red `#BE1E2C` (from the Obby logo) replaces indigo `#6B74FF` everywhere on the Eclipse pack: the two Obby marks (silver-red highlight `#FFD0D4` instead of `#D6D9FF`), corona (`#FFB3BA`), pinline, BOOSTER PACK line (`#FF8A94`), TEAR HERE (`#FFB3BA`), sheen (`rgba(255,120,132,.3)`).
 - The `5 CARDS · SET 1` pill is solid Obby red with white text.
 - Base: `linear-gradient(170deg, #141016, #060607 45%, #110c0e)`. Crimps: neutral gunmetal `#2b2a2e → #5f5c64 → #2b2a2e`.

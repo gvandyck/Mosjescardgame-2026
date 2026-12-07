@@ -21,7 +21,7 @@
 .rip-piece .ep { position: absolute; inset: 0; height: 100%; }
 .rip-edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .rip-edge path { fill: none; stroke: #e9eaf6; stroke-width: 1.5; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: var(--rip-dash, 100); }
-.rip-edge path.glow { stroke: #FF8A94; stroke-opacity: .5; stroke-width: 4.5; }
+.rip-edge path.glow { stroke: #C3C7CF; stroke-opacity: .5; stroke-width: 4.5; }
 .rip-stack { position: absolute; z-index: 1; left: 8%; width: 84%; top: 14%; aspect-ratio: 5 / 7; transition: transform .8s ease-out; }
 .rip-stack.up { transform: translateY(-46%); }
 .rip-stack.now { transition: none; }
@@ -83,7 +83,7 @@
   /* Gandalf, 30 Nov: card text was too small to read. The row now fills the screen width, capped so a card is
      at most ~60% of the screen height (5 cards: at 1920x1080 each is ~330 px wide instead of ~190 px). */
   .packs-page:has(.rrow) { max-width: 1840px; }
-  /* --n = cards in this pack (5 booster, 3 free weekly): the row is n cards wide and centred. */
+  /* --n = cards in this pack (5 booster, 3 free daily): the row is n cards wide and centred. */
   .rrow { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 24px; width: 100%; max-width: min(1800px, calc(60vh * 5 / 7 * var(--n, 5) + 24px * (var(--n, 5) - 1))); }
   .rrow + * { margin-top: 18px; } /* keep the status line clear of the last card's glow */
   .rinfo { font-size: 15px; }

@@ -1,6 +1,6 @@
 /* Bench v2: writes the three static image layers of the Eclipse booster pack (Gandalf's brief, 29 Nov 2026).
    Run from prototypes/bench-v2: node tools/make-eclipse-pack.cjs
-   img/eclipse-art.svg      the design's pack art (30 Nov): black base, two silver-red Obby marks, stars, red corona + black disc, red pinline
+   img/eclipse-art.svg      the design's pack art (30 Nov): graphite base, two silver Obby marks, stars, silver corona + black disc, grey pinline
    img/eclipse-crinkle.svg  crinkle: fractalNoise → diffuse lighting (the page blends it soft-light ~35%)
    img/eclipse-top.svg      pillow shading, pinch bands, creases, crimps
    The text, the pill (from data/packs.json) and the sheen are HTML on top (js/eclipse/face.js), so they stay config-driven.
@@ -17,7 +17,7 @@ let seed = 20261129;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const f = (n) => Math.round(n * 100) / 100;
 
-/* The art layer is Claude Design's signed-off pack (30 Nov 2026, PACKS-UPDATE.md: black + Obby red, no star tiers):
+/* The art layer is Claude Design's signed-off pack (30 Nov 2026, PACKS-UPDATE.md: graphite since 7 Dec, no star tiers):
    docs/design/card-face-final/assets/eclipse-pack.svg without its text, pill, tear line, pillow and crimps
    (the text and pill are HTML from data/packs.json; pillow, creases and crimps are eclipse-top.svg). */
 function art() {
