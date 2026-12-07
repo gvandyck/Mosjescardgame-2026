@@ -1,5 +1,5 @@
 /* Bench v2 (Gandalf, 7 Dec 2026: "i want all holos to continously animate very gently, all holos/foils. in collection and
-   vault"): a soft light that drifts over the art of every foil card, without a mouse. js/app/foil-shimmer.js puts .shim on
+   vault"; then "homepage needs the animation too"): a soft light that drifts over the art of every foil card, without a mouse. js/app/foil-shimmer.js puts .shim on
    a foil only while it is on screen. The card face itself is unchanged; hover tilt works on top.
    Cheap on purpose (15+ foils on a phone): one layer per card, transform and opacity only, no blur, no blend mode.
    Colours: Holo pink-gold, Confetti rainbow, Wavey ice and gold. Nothing here knows the grade. */
