@@ -17,6 +17,7 @@ ctx.window = ctx; ctx.globalThis = ctx;
 FILES.forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
 const { MosjesCopies: Cp, MosjesMarketConfig: CFG, MosjesMarketPrices: Pr, MosjesMarketWorld: W, MosjesSave: Save } = ctx;
 const M = ctx.MarketService;
+CFG.swing.amount = 0;   // the price stands still unless a move of ours pushes it
 
 function rng(seed = 1) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
 const START = Date.UTC(2026, 11, 2, 11, 0, 0);
@@ -149,20 +150,12 @@ describe('a slab bought from a trader', () => {
     W.save();
     return JSON.parse(JSON.stringify(W.load().stock.find((s: any) => s.id === x.id)));
   }
-  const purse = () => W.wallets().coins[TRADER];
-  it('goes back as it stood (seller, markup, rival, clock) and the trader gives the coins back', async () => {
-    const was = traderSlab(), had = purse();
+  it('goes back as it stood (seller, markup, rival, clock)', async () => {
+    const was = traderSlab(), coins = me().coins;
     const r = await M.buy(was.id);
-    expect(purse()).toBe(had + r.price);
     expect((await M.undoBuy(r.slab.id)).error).toBeFalsy();
-    expect(purse()).toBe(had);
-    expect(W.load().stock.find((s: any) => s.id === was.id)).toEqual(was);
-  });
-  it('no undo once the trader spent your coins', async () => {
-    const r = await M.buy(traderSlab().id), coins = me().coins;
-    W.wallets().coins[TRADER] = r.price - 1; W.save();
-    expect((await M.undoBuy(r.slab.id)).error).toMatch(/trader already spent/);
     expect(me().coins).toBe(coins);
+    expect(W.load().stock.find((s: any) => s.id === was.id)).toEqual(was);
   });
   it('an undo never chases a rival away: when its time passed meanwhile, the rival gets the slab', async () => {
     const was = traderSlab({ takeAt: clock + MIN });
@@ -193,14 +186,22 @@ describe('the undo never makes money', () => {
     expect((await M.acceptTrade(offer.id)).error).toBeFalsy();
     expect((await M.undoBuy(a.slab.id)).error).toBeTruthy();
   });
-  it('a friend sells a card your buy pushed up (same type): your buy is final', async () => {
+  it('a friend sells the card your buy pushed up: your buy is final', async () => {
     const first = Save.current().id;
     const a = await M.buy(shelf(MOSJE).id);
     Save.logout(); Save.create('Coert');
-    const theirs = giveSlab(sameType(), 9);
+    const theirs = giveSlab(MOSJE, 9);
     expect((await M.quickSell(theirs.id)).error).toBeFalsy();
     Save.use(first);
     expect((await M.undoBuy(a.slab.id)).error).toMatch(/sold a card like this/);
+  });
+  it('a friend selling another card does not: your buy only pushed its own card', async () => {
+    const first = Save.current().id;
+    const a = await M.buy(shelf(MOSJE).id);
+    Save.logout(); Save.create('Coert');
+    expect((await M.quickSell(giveSlab(sameType(), 9).id)).error).toBeFalsy();
+    Save.use(first);
+    expect((await M.undoBuy(a.slab.id)).error).toBeFalsy();
   });
   it('a sale from BEFORE your buy does not block the undo', async () => {
     const old = giveSlab(MOSJE, 9);
@@ -219,8 +220,11 @@ describe('the undo never makes money', () => {
     Save.changeMe((p: any) => { p.slabs = p.slabs.concat(keep); });
     for (const x of bought) expect((await M.undoBuy(x.id)).error).toBeFalsy();
     const offer = (await M.getTradeOffers()).offers[0];
-    const plain = Pr.live(MOSJE, 9, 'normal', h(MOSJE), false, true);
-    expect(offer.coins + offer.getValue).toBeLessThanOrEqual(Math.max(offer.getValue, plain + 2));
+    const had = (await M.quote(mine.id)).sell, coins = me().coins;
+    if (!offer) return;   // it no longer stands: nothing to take
+    const t = await M.acceptTrade(offer.id);
+    expect(t.error).toBeFalsy();
+    expect(me().coins - coins + (await M.quote(t.slab.id)).sell).toBeLessThanOrEqual(had);
   });
   it('at most 5 buys can be taken back at once (more could push the other type down far enough to pay)', async () => {
     const got: any[] = [];

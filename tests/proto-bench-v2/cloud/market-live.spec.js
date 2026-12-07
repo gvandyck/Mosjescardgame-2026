@@ -94,7 +94,7 @@ test('two friends: same board, a live listing, bought in real time, coins and sl
   expect(listed.error).toBeUndefined();
   expect(await anna.evaluate(() => MosjesSave.me().slabs.find((s) => s.id === 'sa1').listing)).toBe(listed.listing.id);
   const buyBtn = bob.locator('[data-listing]');
-  await expect(buyBtn).toHaveText('Buy · 300');
+  await expect(buyBtn).toHaveText('Buy for 300');
   await expect(bob.locator('.mk-forsale')).toContainText('Anna');
 
   // 3. Bob buys it (real buttons, the shared confirm dialog).
@@ -119,7 +119,7 @@ test('two friends: same board, a live listing, bought in real time, coins and sl
   const ledger = (await docs(request, 'coinLedger')).map((l) => l.delta).sort((x, y) => x - y);
   expect(ledger).toEqual([-300, 300]);
 
-  // 6. Heat is shared: the player sale moved this card's price for both.
+  // 6. A sale between friends moves no price (7 Dec); both still see the same board.
   await sameBoard();
   expect(anna.errors.concat(bob.errors)).toEqual([]);
 });
@@ -180,7 +180,7 @@ test('On the shelf (6 + 7 Dec): a slab one friend sold shows live for another, a
 });
 
 // Gandalf, 6 Dec: a slab you buy is on hold (no buy-and-flip, no alt-account loops), on the live market too; 7 Dec: 1 hour.
-test('no resale wait (7 Dec): a slab bought from the Market sells at once, for less than was paid', async ({ browser }) => {
+test('one price (7 Dec): a slab bought from the Market sells at once, for less than was paid', async ({ browser }) => {
   const anna = await join(browser, 'anna@test.nl', 'Anna', [SLAB('sa1', 'michelle-iron-tuk', 7), SLAB('sa2', 'michelle-iron-tuk', 8)]);
   const bob = await join(browser, 'bob@test.nl', 'Bob', []);
   expect((await anna.evaluate(() => MarketService.quickSell('sa1'))).coins).toBeGreaterThan(0);   // her own slab: no hold
@@ -189,14 +189,16 @@ test('no resale wait (7 Dec): a slab bought from the Market sells at once, for l
   await bob.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 100000; }));
   const bought = await bob.evaluate((id) => MarketService.buy(id), stock.id);
   expect(bought.slab).toBeTruthy();
-  // 7 Dec: the price stamp is saved online, and what the computer offers for it stays under 90% of that.
+  // The price paid is kept on the slab (the older rules used it); the one Sell price is what it fetches now.
   expect(bought.slab.paid).toBe(bought.price);
   await bob.waitForFunction(() => MosjesSave.cloud.saving() === 0);
   expect(await bob.evaluate((id) => MosjesSave.me().slabs.find((x) => x.id === id).paid, bought.slab.id)).toBe(bought.price);
-  expect((await bob.evaluate((id) => MarketService.quote(id), bought.slab.id)).quick).toBeLessThanOrEqual(Math.floor(bought.price * 0.9));
+  const offer = await bob.evaluate((id) => MarketService.quote(id), bought.slab.id);
+  expect(offer.sell).toBeLessThan(bought.price);
+  expect(offer.line.length).toBeGreaterThan(20);
   const q = await bob.evaluate((id) => MarketService.quickSell(id), bought.slab.id);
   expect(q.error).toBeFalsy();
-  expect(q.coins).toBeGreaterThan(0);
+  expect(q.coins).toBe(offer.sell);
   expect(q.coins).toBeLessThan(bought.price);
   await bob.waitForFunction(() => MosjesSave.cloud.saving() === 0);
   expect(await bob.evaluate(() => MosjesSave.me().slabs.length)).toBe(0);
@@ -284,9 +286,7 @@ test('undo: a Market slab, a Daily Deal and a friend’s listing go back, with t
   const coins = () => bob.evaluate(() => MosjesSave.me().coins);
   const heat = async () => (await docs(request, 'market')).find((d) => d._id === 'world').heat['michelle-iron-tuk'] || 1;
   const h0 = await heat();
-  const shelved = (await docs(request, 'stock'))[0];   // the trader who bought Anna's slab sells it: with their markup, maybe a rival
-  const wallets = async () => (await docs(request, 'market')).find((d) => d._id === 'world').npcs.coins;
-  const purses = await wallets();
+  const shelved = (await docs(request, 'stock'))[0];   // a trader sells Anna's slab on: with their name, maybe a rival
 
   // Market slab: the Undo in the toast, on the real screen.
   await bob.goto(URL + '#market');
@@ -296,7 +296,6 @@ test('undo: a Market slab, a Daily Deal and a friend’s listing go back, with t
   await expect(bob.locator('.bh-toast')).toContainText('You got');
   expect(await coins()).toBe(100000);
   expect((await docs(request, 'stock'))).toEqual([shelved]);   // exactly as it stood
-  expect(await wallets()).toEqual(purses);                       // the trader gave your coins back
   expect((await docs(request, 'sales')).map((s) => s.kind)).toEqual(['quick']);
   expect(Math.abs((await heat()) - h0)).toBeLessThan(0.005);
 
@@ -353,4 +352,29 @@ test('a friend still on an older version does not swap the Daily Deals back', as
   expect(await shown(anna)).toBe(want);
   expect(await shown(bob)).toBe(want);   // the older tab sees the same three
   expect([...anna.errors, ...bob.errors]).toEqual([]);
+});
+
+// 7 Dec (one price): a Daily Deal is frozen, unless its card jumped so far that selling it straight back would earn. Then it
+// asks that much more; firestore.rules must let the dearer buy through.
+test('a Daily Deal whose card jumped asks more, can be bought at that price, and selling it back earns nothing', async ({ browser, request }) => {
+  const anna = await join(browser, 'anna@test.nl', 'Anna', []);
+  await anna.goto(URL + '#market');
+  await expect(anna.locator('.mk-deal')).toHaveCount(3);
+  const deal = await anna.evaluate(() => MarketService.getWeeklyDeals().then((w) => w.deals.find((d) => d.finish !== 'confetti')));
+  // Only a 10 sells for the whole price, so only a 10 can jump that far: make this deal one, then push its card up.
+  expect((await request.patch(FS + '/v1/projects/' + P + '/databases/(default)/documents/weeklyDeals/' + deal.id + '?updateMask.fieldPaths=grade',
+    { headers: OWNER, data: { fields: { grade: { integerValue: '10' } } } })).ok()).toBe(true);
+  const r = await request.patch(FS + '/v1/projects/' + P + '/databases/(default)/documents/market/world?updateMask.fieldPaths=heat',
+    { headers: OWNER, data: { fields: { heat: { mapValue: { fields: { [deal.cardId]: { integerValue: '3' } } } } } } });
+  expect(r.ok()).toBe(true);
+  const asks = () => anna.evaluate((id) => MarketService.getWeeklyDeals().then((w) => w.deals.find((x) => x.id === id).price), deal.id);
+  await expect.poll(asks).toBeGreaterThan(deal.price);
+  await anna.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 1000000; }));
+  const bought = await anna.evaluate((id) => MarketService.buyDeal(id), deal.id);
+  expect(bought.error).toBeUndefined();
+  expect(bought.price).toBeGreaterThan(deal.price);
+  const sold = await anna.evaluate((id) => MarketService.quickSell(id), bought.slab.id);
+  expect(sold.error).toBeUndefined();
+  expect(sold.coins).toBeLessThanOrEqual(bought.price);
+  expect(anna.errors).toEqual([]);
 });

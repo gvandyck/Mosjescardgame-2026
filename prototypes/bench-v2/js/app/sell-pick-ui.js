@@ -9,7 +9,7 @@
   let on = false, done = null;   // done: the "Sold …" line after a sale, shown once
 
   const toggle = () => '<span class="sell-btns"><button class="btn sell-go" data-do="sellmode">Sell cards</button>' +
-    (global.MosjesSellBulk ? '<button class="btn sell-go" data-do="sellbulk">Sell bulk</button>' : '') + '</span>';
+    (global.MosjesSellBulk ? '<button class="btn sell-go" data-do="sellbulk">Sell all</button>' : '') + '</span>';
   const cellCls = (p, id) => (Pick().count(id) ? ' picked' : '') + (Pick().sellable(p, id).length ? '' : ' no-sell');
   function slot(p, id) {
     const n = Pick().count(id), max = Pick().sellable(p, id).length, warn = n > Pick().spare(p, id);   // a deck copy or your last one
@@ -22,7 +22,7 @@
     const t = Pick().total(p);
     return '<span class="sell-sum" aria-live="polite"><b>' + t.copies + '</b> cop' + (t.copies === 1 ? 'y' : 'ies') +
       ' · <b class="sell-coins">' + t.coins + '</b> coins</span><button class="btn" data-do="sellcancel">Cancel</button>' +
-      '<button class="btn primary" data-do="sellnow"' + (t.copies ? '' : ' disabled') + '>Sell' + (t.copies ? ' · ' + t.coins : '') + '</button>';
+      '<button class="btn primary" data-do="sellnow"' + (t.copies ? '' : ' disabled') + '>Sell' + (t.copies ? ' for ' + t.coins : '') + '</button>';
   }
   /* Refresh one tile and the bar after a tap. */
   function refresh(el, id) {
@@ -61,7 +61,7 @@
     const w = Pick().warnings(Save().me()), name = (id) => { const d = global.MosjesEngine && global.MosjesEngine.def(id); return esc(d ? d.name : id); };
     const warn = (w.last.length ? '<p class="sell-warn"><b>⚠ Your last copy:</b> after this you have no ' + w.last.map(name).join(', ') + ' left.</p>' : '') +
       (w.deck.length ? '<p class="sell-warn"><b>⚠ In your deck:</b> ' + w.deck.map(name).join(', ') + ' leave' + (w.deck.length === 1 ? 's' : '') + ' your deck too.</p>' : '');
-    const yes = await global.MosjesConfirm.open({ title: 'Sell ' + t.copies + ' cop' + (t.copies === 1 ? 'y' : 'ies') + '?', ok: 'Sell · ' + t.coins + ' coins',
+    const yes = await global.MosjesConfirm.open({ title: 'Sell ' + t.copies + ' cop' + (t.copies === 1 ? 'y' : 'ies') + '?', ok: 'Sell for ' + t.coins,
       html: warn + '<p>The shop pays <b>' + t.coins + ' coins</b> right away. These copies are gone for good.</p>' });
     if (!yes) return;
     el.querySelectorAll('.cell.picked').forEach((c) => c.classList.add('selling'));
@@ -70,7 +70,7 @@
     const still = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) go(); else setTimeout(go, 420);
   }
-  /* "Sell bulk" (js/app/sell-bulk.js): its own yes/no step, then the same "Sold …" line. */
+  /* "Sell all" (js/app/sell-bulk.js): its own yes/no step, then the same "Sold …" line. */
   async function bulk(el, redraw) {
     const r = await global.MosjesSellBulk.ask();
     if (!r || !el.querySelector('.shell-page.coll')) return;

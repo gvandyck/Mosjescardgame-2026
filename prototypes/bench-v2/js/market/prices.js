@@ -1,7 +1,9 @@
 /* Bench v2 Slab Market: prices (prompt section 2). Pure: numbers from js/market/config.js, cards from MOSJES_DECK,
    drop level from the card's rarity (data/packs.json). No state here: Heat and Trending are passed in.
      price(g)   = P6 × (P10/P6)^((g − 6)/4) for g 6–10;  below 6: P6 × 0.7^(6 − g)
-     live price = price(grade) × finish (× 2 for a Confetti 10) × Heat(card) × (1.5 if Trending) */
+     the price  = price(grade) × finish (× 2 for a Confetti 10) × Heat(card) × swing × (1.5 if Trending) × supply
+     Sell for   = the price × 1 (a 10), × 0.25 (9, 9.5, or Holo / Confetti), × 0.08 (the rest)      (Gandalf, 7 Dec)
+     Buy for    = the price × 1.2 */
 (function (global) {
   'use strict';
   const C = () => global.MosjesMarketConfig;
@@ -28,19 +30,20 @@
   function finishFactor(finish, g) {
     return (C().finish[finish] || 1) * (finish === 'confetti' && g >= 10 ? C().grailBonus : 1);
   }
-  /* How many exist (js/market/supply.js; 1 when unknown). noBonus: what the Market pays, never more than the plain price. */
-  const supplyFactor = (cardId, finish, noBonus) => {
-    const f = global.MosjesSupply ? global.MosjesSupply.factor(cardId, finish) : 1;
-    return noBonus ? Math.min(1, f) : f;
-  };
-  /* The live price in whole coins. heat: this card's Heat (1 = normal); trending: true when its friend is trending.
-     noBonus (what the computer pays): no "few of them" bonus, and Heat never counts above normal, so pushing a price up
-     (buying a lot, or friends trading it back and forth) earns nothing at the computer (7 Dec). */
-  function live(cardId, g, finish, heat, trending, noBonus) {
-    const h = heat == null ? 1 : noBonus ? Math.min(1, heat) : heat;
-    return Math.round(gradePrice(cardId, g) * finishFactor(finish, g) * h * (trending ? C().trendingBonus : 1) *
-      supplyFactor(cardId, finish, noBonus));
+  /* How many exist (js/market/supply.js; 1 when unknown). */
+  const supplyFactor = (cardId, finish) => (global.MosjesSupply ? global.MosjesSupply.factor(cardId, finish) : 1);
+  /* The price on screen in whole coins. heat: this card's Heat × swing (1 = normal); trending: true when its friend is trending. */
+  function live(cardId, g, finish, heat, trending) {
+    return Math.round(gradePrice(cardId, g) * finishFactor(finish, g) * (heat == null ? 1 : heat) * (trending ? C().trendingBonus : 1) *
+      supplyFactor(cardId, finish));
   }
+  /* ONE Sell price and ONE Buy price, from the price on screen. */
+  const sellPart = (g, finish) => { const S = C().sellPart; return g >= 10 ? S.ten : g >= 9 || (finish && finish !== 'normal') ? S.good : S.rest; };
+  const sellFor = (price, g, finish) => Math.max(1, Math.floor(price * sellPart(g, finish)));
+  const buyFor = (price) => Math.max(1, Math.round(price * C().shopMarkup));
+  /* A Daily Deal keeps its morning price, unless the card jumped so far that buying it and selling it straight back
+     would earn: then it asks just what you could sell it for after the buy. deal: { price, grade, finish }. */
+  const dealFor = (deal, price) => Math.max(deal.price, sellFor(Math.ceil(price * C().heat.boughtFromMarket[0]) + 1, deal.grade, deal.finish));
   /* The friend a card belongs to (for "same friend" Heat and Trending): a Mosje's name; FPS Coert and Flightsim Coert are Coert. */
   function friendOf(cardId) {
     const d = card(cardId);
@@ -62,5 +65,5 @@
     return Math.round(base * ((C().gradingFinish || {})[finish] || 1));
   }
 
-  global.MosjesMarketPrices = { card, cards, levelOf, base, gradePrice, finishFactor, supplyFactor, live, gradingFee, friendOf, typeOf, counterOf, bandOf };
+  global.MosjesMarketPrices = { card, cards, levelOf, base, gradePrice, finishFactor, supplyFactor, live, sellPart, sellFor, buyFor, dealFor, gradingFee, friendOf, typeOf, counterOf, bandOf };
 })(window);

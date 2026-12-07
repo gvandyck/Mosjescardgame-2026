@@ -22,7 +22,7 @@ async function seed(page) {
       window.MosjesCopies.sync(p);
       p.slabs.push({ id: 'sl1', cardId: ids.rare, grade: 9, finish: 'normal', at: 1 });
     });
-    const slab = window.MosjesMarketPrices.live(ids.rare, 9, 'normal', 1, false);
+    const M = window.MosjesMarketPrices, slab = M.sellFor(M.live(ids.rare, 9, 'normal', 1, false), 9, 'normal');   // what selling it brings
     // what the shop pays for the four loose copies: its base price at their grade 9 × finish (js/app/sell-raw.js)
     const R = window.MosjesSellRaw, cp = (id, finish) => R.price(id, { finish, scores: sc });
     const prices = { common: cp(ids.common, 'normal'), commonHolo: cp(ids.common, 'holo'), uncommon: cp(ids.uncommon, 'normal'), rare: cp(ids.rare, 'normal') };

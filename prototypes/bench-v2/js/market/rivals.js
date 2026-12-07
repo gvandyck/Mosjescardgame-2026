@@ -17,12 +17,12 @@
   /* The rival's time is up: nobody can buy it any more, even before the take is written down. */
   const gone = (x, now) => N().on() && !!x.takeAt && x.takeAt <= now;
 
-  /* Who is after this slab, and when do they strike? o: { wallets, value, price, from, rng }. null = nobody. */
+  /* Who is after this slab, and when do they strike? o: { value, price, from, rng }. null = nobody. */
   function eye(x, o) {
     if (!N().on() || secret(x)) return null;
     const loud = big(x, o.price);
     if (!loud && o.rng() >= cfg().eyeChance) return null;
-    const after = N().list().filter((t) => t.id !== x.owner && (o.wallets.coins[t.id] || 0) >= o.price &&
+    const after = N().list().filter((t) => t.id !== x.owner &&
       (t.type === 'flipper' || (t.type === 'rich' ? loud : t.type === 'collector' && N().wants(t, x.cardId, o.value))));
     if (!after.length) return null;
     const t = after[Math.floor(o.rng() * after.length)], [lo, hi] = cfg().takeHours[loud ? 'big' : 'other'];

@@ -47,10 +47,10 @@
   /* A buy: the sale row also gets the server's time, which firestore.rules use for the 2-minute undo. */
   F.buySale = (c, id, rec) => F.sale(c, id, Object.assign({ undoFrom: F.fs().serverTimestamp() }, rec));
   F.ledger = (c, delta, reason, refId) => c.tx.set(F.fs().doc(F.col('coinLedger')), { playerId: c.uid, delta, reason, refId: refId || null, t: c.now });
-  F.price = (w, cardId, g, finish, now, noBonus) => J().price(w, cardId, g, finish || 'normal', now, noBonus);   // noBonus: what the Market pays
-  /* What a Trade offer counts your slab as (no Trending, no Heat above normal), and the offer as it stands now. */
-  F.tradeValue = (w, cardId, g, finish) => global.MosjesMarketPrices.live(cardId, g, finish || 'normal', global.MosjesMarketHeat.get(w.heat || {}, cardId), false, true);
-  F.settle = (w, now, o, s) => global.MosjesResale.settle(o, global.MosjesResale.counted(s || {}, F.tradeValue(w, o.askCard, o.askGrade, o.askFinish)));
+  F.price = (w, cardId, g, finish, now) => J().price(w, cardId, g, finish || 'normal', now);   // the price on screen
+  /* What the shop pays for a slab like this now, and a Trade offer as it stands now. */
+  F.sellOf = (w, cardId, g, finish, now) => global.MosjesMarketPrices.sellFor(F.price(w, cardId, g, finish, now), g, finish || 'normal');
+  F.settle = (w, now, o) => global.MosjesResale.settle(o, F.sellOf(w, o.askCard, o.askGrade, o.askFinish, now), F.sellOf(w, o.get.cardId, o.get.grade, o.get.finish, now));
 
   const offline = () => !global.navigator.onLine;
   /* Two friends at the same moment: the slower commit can be refused by the rules (its sale row already exists) before

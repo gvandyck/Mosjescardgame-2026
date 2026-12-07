@@ -202,7 +202,8 @@ service cloud.firestore {
         && request.resource.data.status == 'open' && undone('L' + id);
     }
 
-    // Weekly Deals: made by the Monday catch-up; first come: soldTo goes from nobody to you, paying exactly the price.
+    // Daily Deals: made by the daily catch-up; first come: soldTo goes from nobody to you, paying exactly what the sale says,
+    // never less than the deal's price (it asks more only when the card jumped since the morning, 7 Dec 2026).
     match /weeklyDeals/{id} {
       allow read: if signedIn();
       // only in the Monday catch-up: the deal's id is in this week's list of the world written in the same transaction
@@ -210,7 +211,7 @@ service cloud.firestore {
         && validSlab(request.resource.data) && id in getAfter(/databases/$(db)/documents/market/world).data.dealIds;
       allow update: if marketOpen() && signedIn() && resource.data.soldTo == null && changed().hasOnly(['soldTo', 'soldName'])
         && request.resource.data.soldTo == request.auth.uid && shortName(request.resource.data.soldName) && saleAfter('D' + id)
-        && coinsAfter() == coinsBefore() - resource.data.price;
+        && saleData('D' + id).price >= resource.data.price && coinsAfter() == coinsBefore() - saleData('D' + id).price;
       // the buyer takes it back within 2 minutes: the deal is for sale again
       allow update: if marketOpen() && signedIn() && resource.data.soldTo == request.auth.uid && changed().hasOnly(['soldTo', 'soldName'])
         && request.resource.data.soldTo == null && undone('D' + id);

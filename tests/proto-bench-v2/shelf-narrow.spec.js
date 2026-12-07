@@ -26,5 +26,5 @@ test('a shelf row with a long name and a big price stays inside a 390 px phone',
   expect(wide.rows).toEqual([]);
   expect(wide.buttonsOut).toBe(0);
   expect(wide.page).toBeLessThanOrEqual(390);
-  await expect(page.locator('#screen .mk-shelf [data-stockbuy]').first()).toContainText(/Buy · [\d.,\s]+/);
+  await expect(page.locator('#screen .mk-shelf [data-stockbuy]').first()).toContainText(/Buy for [\d.,\s]+/);
 });

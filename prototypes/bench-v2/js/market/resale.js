@@ -1,26 +1,18 @@
-/* Bench v2: no free coins from buying and selling (Gandalf, 7 Dec 2026: "i dont want players to cheat the market anymore").
-   A slab the computer sold you (shelf, Daily Deal, Trade offer) remembers what you paid: `paid`. The computer (the Market or
-   a trader) never gives back more than config.resellShare of it, whatever Heat, Trending or supply do afterwards. The stamp
-   stays on the slab when a friend buys it, so passing it around does not wash it off.
-   Pure. MosjesResale: cap(slab), pay(price, slab), counted(slab, value), settle(offer, counted), maxList(live). */
+/* Bench v2: no free coins (Gandalf, 7 Dec 2026). The shop asks the price + a fifth and pays at most the price, so buying
+   and selling straight back never earns and bought slabs need no cap. What is left to guard: the most you may ask a
+   friend, and Trade offers, which never turn a slab into one that sells for more (a 9.5 never becomes a 10).
+   Pure. MosjesResale: maxList(price), settle(offer, give, get). */
 (function (global) {
   'use strict';
   const C = () => global.MosjesMarketConfig;
-  const stamped = (s) => !!s && typeof s.paid === 'number';
-  /* The most the computer pays for this slab. */
-  const cap = (s) => (stamped(s) ? Math.floor(s.paid * C().resellShare) : Infinity);
-  const pay = (price, s) => Math.min(price, cap(s));
-  /* What a Trade offer counts your slab as: its plain value, never more than you paid for it. */
-  const counted = (s, value) => (stamped(s) ? Math.min(s.paid, value) : value);
-  /* A Trade offer at the moment you take it: if your slab's value dropped since it was made, fewer coins come with it.
-     { coins, paid }: paid = the stamp of the slab you get (what you gave, minus the coins you get back). */
-  function settle(o, now) {
-    const was = o.getValue + o.coins, t = Math.min(was, now);
-    const coins = Math.max(0, o.coins - (was - t));
-    return { coins, paid: Math.max(0, t - coins) };
-  }
   /* The highest price you may ask a friend, so a listing can't be used to hand over a pile of coins. */
-  const maxList = (live) => Math.max(C().minListPrice, Math.ceil(live * C().maxListShare));
+  const maxList = (price) => Math.max(C().minListPrice, Math.ceil(price * C().maxListShare));
+  /* A Trade offer at this moment. give / get: what each side sells for now. ok: it still stands; coins: what comes with it. */
+  function settle(o, give, get) {
+    const P = global.MosjesMarketPrices;
+    const ok = get <= give && P.sellPart(o.get.grade, o.get.finish) <= P.sellPart(o.askGrade, o.askFinish);
+    return { ok, coins: ok ? Math.max(0, Math.min(o.coins, give - get)) : 0 };
+  }
 
-  global.MosjesResale = { cap, pay, counted, settle, maxList };
+  global.MosjesResale = { maxList, settle };
 })(typeof window !== 'undefined' ? window : globalThis);

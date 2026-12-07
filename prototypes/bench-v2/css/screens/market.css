@@ -47,9 +47,7 @@
 .mk-deal-t { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .mk-deal-t b { font: 800 15px/1.25 var(--font-head); }
 .mk-deal-t small { color: var(--ui-muted); font-size: 13px; }
-.mk-deal-p { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
-.mk-deal-p .mk-price { font-size: 20px; }
-.mk-deal .btn { align-self: flex-start; }
+.mk-deal .btn { align-self: flex-start; margin-top: 6px; }
 .mk-sold { margin: 4px 0 0; color: var(--ui-faint); font-weight: 700; }
 
 /* your listings, history, offers on a card */
@@ -67,9 +65,7 @@
 /* Sold to the Market: every slab friends sold to it, under the 3 Daily Deals (6 Dec) */
 .mk-shelf { margin-top: 18px; }
 .mk-shelf ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.mk-shelf .mk-offer .mk-price { flex: none; }
-/* A narrow phone: the Buy button already says the price, so the row stays inside the screen (7 Dec). */
-@media (max-width: 440px) { .mk-shelf .mk-offer .mk-price { display: none; } .mk-shelf .mk-offer .btn { flex: none; } }
+.mk-shelf .mk-offer .btn, .mk-forsale .mk-offer .btn { flex: none; }
 
 /* the board */
 .mk-filters { display: flex; flex-wrap: wrap; gap: 10px 12px; padding: 12px 14px; border-radius: 20px; margin-bottom: 14px; align-items: flex-end; }
@@ -98,11 +94,26 @@
 .mk-card-side, .sell-side { width: 100%; display: flex; flex-direction: column; gap: 14px; }
 .mk-pricebox, .mk-quick, .mk-list, .mk-listed, .mk-done { padding: 14px 16px; border-radius: 20px; }
 .mk-bands { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.mk-bands li { display: grid; grid-template-columns: 70px 1fr auto; align-items: center; gap: 12px; font-size: 14px; }
+.mk-bands li { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; padding: 8px 12px; border-radius: 10px; background: var(--ui-panel); }
+.mk-bands { margin-top: 12px; }
+.mk-graph .mk-spark { height: 72px; }
+/* High / low right now, against the last 7 days (7 Dec): gold = good to sell, white = good to buy. Fills, no borders. */
+.mk-mark { align-self: flex-start; font-style: normal; font: 800 11px/1 var(--font-head); letter-spacing: .1em; text-transform: uppercase; padding: 5px 8px; border-radius: 8px; white-space: nowrap; }
+.mk-mark.high { background: var(--ui-coin); color: var(--ui-bg-base); }
+.mk-mark.low { background: var(--ui-text); color: var(--ui-bg-base); }
+.mk-mark.flat { color: var(--ui-muted); background: var(--ui-panel-strong); }
+.mk-hd .mk-mark { align-self: center; }
 .mk-forsale .mk-hd small { font-weight: 800; }
 
 /* sell sheet */
 .mk-quick .btn, .mk-list .btn, .mk-listed .btn { width: 100%; margin-top: 10px; }
+.mk-quick .btn { margin-top: 0; min-height: 64px; font-size: 22px; }
+.mk-list > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: space-between; font: 800 15px/1.2 var(--font-head); list-style: none; }
+.mk-list > summary::-webkit-details-marker { display: none; }
+.mk-list > summary::after { content: '▾'; font-size: 12px; }
+.mk-list[open] > summary::after { content: '▴'; }
+details.mk-list { padding: 8px 16px; }
+details.mk-list[open] { padding-bottom: 14px; }
 .mk-pricefld input { font-size: 20px; font-weight: 800; }
 .mk-days { display: flex; gap: 8px; margin-top: 10px; }
 .mk-days .chip { min-height: 44px; padding: 0 16px; cursor: pointer; }
@@ -178,7 +189,7 @@ body[data-route="game"] .mk-dev { display: none; }
 .mk-look-in.detail-page { --detail-w: min(360px, 74vw); }
 .mk-look-x { position: absolute; top: 16px; right: 16px; z-index: 2; }
 .mk-look-p { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; font: 800 30px/1 var(--font-head); margin: 0; }
-.mk-look-p small { font: 500 14px/1.3 var(--font-body); color: var(--ui-muted); }
+.mk-look-p small { font: 500 14px/1.3 var(--font-body); color: var(--ui-muted); order: -1; }
 
 /* Prime slab spot (3 Dec): the best slab for sale, big, on top of the board. */
 .market-page { --prime-w: 190px; }
