@@ -91,9 +91,9 @@
       E.log(s, E.nm(l) + ' ends.', { p: l.owner });
       return false;
     });
-    /* Sleutelpuntje: the damage is put on at the end of your turn, and can Knock Out your own Mosje. */
+    /* Sleutelpuntje, Blikje Monsteros: the damage is put on at the end of your turn, and can Knock Out your own Mosje. */
     E.mosjesOf(s.players[p]).forEach((m) => {
-      if (m.endDamage && E.putDamage(s, m, m.endDamage, p)) E.log(s, 'Sleutelpuntje: ' + E.nm(m) + ' takes ' + m.endDamage + ' damage.', { p });
+      if (m.endDamage && E.putDamage(s, m, m.endDamage, p)) E.log(s, m.endFrom + ': ' + E.nm(m) + ' takes ' + m.endDamage + ' damage.', { p });
       m.endDamage = 0;
     });
     E.mosjesOf(s.players[p]).forEach((m) => { m.boosts = []; });
@@ -107,7 +107,7 @@
      lock: { name, turn } = can't use that attack on that turn. nextBoost: { turn, n } (Scroll Gokken). */
   E.toPlay = (inst) => ({ uid: inst.uid, id: inst.id, finish: inst.finish, damage: 0, energy: [], tools: [], boosts: [], movedUp: false, cantRetreatOn: -1,
     shieldOn: -1, chillOn: -1, lock: null, nextBoost: null, abilityOn: -1,
-    hyperOn: -1, extraAttack: false, crashOn: -1, tiredOn: -1, endDamage: 0 });
+    hyperOn: -1, extraAttack: false, crashOn: -1, tiredOn: -1, endDamage: 0, endFrom: '' });
 
   /* A Mosje leaves the Active spot (retreat, switch): "next turn" locks on itself end. */
   E.leaveActive = (m) => { m.lock = null; };

@@ -7,7 +7,7 @@ import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
 const FILES = ['js/deck.js', 'js/engine/core.js', 'js/engine/setup.js', 'js/engine/costs.js', 'js/engine/damage.js',
-  'js/engine/legal.js', 'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/attack-2.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js', 'js/engine/piecies-3.js',
+  'js/engine/legal.js', 'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/attack-2.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js', 'js/engine/piecies-3.js', 'js/engine/piecies-4.js',
   'js/engine/effects.js', 'js/bot.js', 'js/bot-answers.js', 'js/bot-piecies.js'];
 const ctx: any = vm.createContext({ console, Date, Math, JSON });
 ctx.globalThis = ctx;
@@ -45,7 +45,7 @@ function withDice(rolls: number[], fn: () => any) {
 describe('The card pool', () => {
   it('has all 46 new cards with a number, and a rarity in packs.json', () => {
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
-    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(57);   // + Keyboard #74, Yoke & Pedals #75, Malibu Cola #76 (6 Dec), 6 Substances #77–82 (7 Dec)
+    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(63);   // + Keyboard #74, Yoke & Pedals #75, Malibu Cola #76 (6 Dec), 6 Substances #77–82, #83–88 (7 Dec)
     deck.cards.forEach((c: any) => expect(packs.rarity[c.id], c.id).toBeTruthy());
     deck.cards.filter((c: any) => c.kind === 'piecie').forEach((c: any) => expect(E.PIECIES[c.id], c.id).toBeTruthy());
   });
@@ -584,5 +584,152 @@ describe('The bot with the Substance Piecies', () => {
       expect(s.phase, 'game ' + g).toBe('over');
     }
     expect(Object.keys(played).sort()).toEqual([...six].sort());
+  });
+});
+
+const MORE = ['blikje-monsteros', 'broodje-doner', 'chefs-special', 'dikke-taks', 'dubbele-dosis', 'afblijven'];
+describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
+  const can = (s: any, p: number, id: string) => E.playInfo(s, p, s.players[p].hand.find((c: any) => c.id === id));
+  const on = (s: any, p = 0) => s.players[p].active.uid;
+  const answer = (s: any) => { while (s.queue.length && s.queue[0].type === 'react') s = pass(s); return s; };
+  const roller = (name: string) => {
+    const c = deck.cards.find((x: any) => (x.attacks || []).some((a: any) => a.name === name));
+    return { id: c.id, index: c.attacks.findIndex((a: any) => a.name === name) };
+  };
+
+  it('are numbers 83 to 88 with art', () => {
+    expect(MORE.map((id) => E.def(id).number)).toEqual([83, 84, 85, 86, 87, 88]);
+    MORE.forEach((id) => expect(fs.existsSync(path.resolve(ROOT, '../..', E.def(id).art)), id).toBe(true));
+  });
+
+  it('Blikje Monsteros: attack twice, 20 damage at the end of the turn, no sugar crash', () => {
+    let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P']), hand: ['blikje-monsteros'] }, { active: mos('jeffrey-strongman') });
+    s = play(s, 'blikje-monsteros');
+    s = answer(attack(s, 0));
+    expect(s.current).toBe(0);                       // the turn goes on
+    const recoil = s.players[0].active.damage;       // Charge! itself
+    s = answer(attack(s, 0));
+    expect(s.current).toBe(1);
+    expect(s.players[0].active.damage).toBe(recoil * 2 + 20);
+    s = E.apply(s, { type: 'endTurn' });
+    expect(E.attackInfo(s, 0)[0].ok).toBe(true);     // not asleep
+    expect(s.players[0].active.damage).toBe(recoil * 2 + 20);
+  });
+  it('Blikje Monsteros: a Youri draws 1; not on top of a Redbouleh', () => {
+    let s = board({ active: mos('youri-speedrunner', ['P']), hand: ['blikje-monsteros', 'rebouleh'] }, { active: mos('michelle-iron-tuk') });
+    s = play(s, 'blikje-monsteros');
+    expect(s.players[0].hand).toHaveLength(2);       // Redbouleh + the card drawn
+    expect(can(s, 0, 'rebouleh').ok).toBe(false);
+  });
+
+  it('Broodje Döner heals 40, only a Mosje with 3 Energy', () => {
+    const hungry = board({ active: mos('alyssa-bulldozer', ['P', 'P'], 50), hand: ['broodje-doner'] }, { active: mos('michelle-iron-tuk') });
+    expect(can(hungry, 0, 'broodje-doner').ok).toBe(false);
+    let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P'], 50), hand: ['broodje-doner'] }, { active: mos('michelle-iron-tuk') });
+    s = play(s, 'broodje-doner', { target: on(s) });
+    expect(s.players[0].active.damage).toBe(10);
+  });
+
+  it('Chef’s Special: 10 without a Ronald', () => {
+    let s = board({ active: mos('alyssa-bulldozer', [], 60), hand: ['chefs-special'] }, { active: mos('michelle-iron-tuk'), hand: ['mouse', 'mouse'] });
+    s = play(s, 'chefs-special', { target: on(s) });
+    expect([s.players[0].active.damage, s.queue.length, s.flow]).toEqual([50, 0, null]);
+  });
+  it('Chef’s Special with a Ronald: see their hand, 10 per Piecie, at least 10, at most 50', () => {
+    const run = (theirs: string[]) => {
+      let s = board({ active: mos('alyssa-bulldozer', [], 80), bench: [mos('ronald-master-chef')], hand: ['chefs-special'] }, { active: mos('michelle-iron-tuk'), hand: theirs });
+      s = play(s, 'chefs-special', { target: on(s) });
+      if (theirs.length) {
+        expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'chefs', player: 0 });
+        expect(s.queue[0].show).toHaveLength(theirs.length);
+        s = E.apply(s, B.next(s, 0));
+      }
+      expect(s.flow).toBeNull();
+      expect(s.players[1].hand).toHaveLength(theirs.length);
+      return 80 - s.players[0].active.damage;
+    };
+    expect(run(['mouse', 'energy-physical', 'tikker', 'koksmes'])).toBe(30);
+    expect(run(['energy-physical'])).toBe(10);
+    expect(run([])).toBe(10);
+    expect(run(['mouse', 'mouse', 'mouse', 'mouse', 'mouse', 'mouse', 'mouse'])).toBe(50);
+  });
+
+  it('Dikke Taks costs 2: 10 damage on each of their Mosjes, draw 1', () => {
+    let s = board({ active: mos('alyssa-bulldozer', ['P', 'P']), hand: ['dikke-taks'] }, { active: mos('michelle-iron-tuk'), bench: [mos('ming-natural'), mos('dj-8020')] });
+    s = play(s, 'dikke-taks', { pay: s.players[0].active.energy.map((e: any) => e.uid) });
+    expect(E.mosjesOf(s.players[1]).map((m: any) => m.damage)).toEqual([10, 10, 10]);
+    expect([s.players[0].hand.length, s.players[0].active.energy.length]).toEqual([1, 0]);
+  });
+  it('Dikke Taks can Knock Out two at once', () => {
+    const low = (id: string) => mos(id, [], E.def(id).hp - 10);
+    let s = board({ active: mos('alyssa-bulldozer', ['P', 'P']), hand: ['dikke-taks'] }, { active: low('michelle-iron-tuk'), bench: [low('ming-natural'), mos('dj-8020')] });
+    s = answer(play(s, 'dikke-taks', { pay: s.players[0].active.energy.map((e: any) => e.uid) }));
+    expect(s.players[0].ko).toHaveLength(2);
+    expect(s.queue[0]).toMatchObject({ type: 'promote', player: 1 });
+  });
+
+  it('Dubbele Dosis: +2 on every die of the next attack roll, then it is used up', () => {
+    const w = roller('Hocus Pocus');
+    const make = () => board({ active: mos(w.id, ['D', 'D', 'D']), hand: ['dubbele-dosis'], deck: ['mouse'] }, { active: mos('jeffrey-strongman') });
+    const total = (s: any) => withDice([2, 2, 3], () => answer(attack(s, w.index))).players[1].active.damage;
+    const plain = total(make());
+    let s = make();
+    s.players[0].active.energy.push(inst('energy-digital'));
+    s = play(s, 'dubbele-dosis', { pay: [s.players[0].active.energy[3].uid] });
+    expect(can({ ...s, players: [{ ...s.players[0], hand: [inst('dubbele-dosis')] }, s.players[1]] }, 0, 'dubbele-dosis').ok).toBe(false);
+    expect(total(s)).toBe(plain + 60);
+    expect(s.players[0].dosisOn).toBe(3);            // `total` worked on a copy
+  });
+  it('Dubbele Dosis does nothing for Full Combo, and needs a dice attack', () => {
+    const c = roller('Full Combo');
+    let s = board({ active: mos(c.id, ['P', 'P', 'P']), hand: ['dubbele-dosis'] }, { active: mos('jeffrey-strongman') });
+    expect(can(s, 0, 'dubbele-dosis').ok).toBe(false);
+    s.players[0].dosisOn = 3;
+    s = withDice([3], () => answer(attack(s, c.index)));
+    expect(s.players[1].active.damage).toBe(E.ATTACK_DICE['Full Combo'].base);
+  });
+
+  it('Afblijven!: nothing is put on your Mosjes, no tool destroyed or taken, until your next turn', () => {
+    let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P'], E.def('alyssa-bulldozer').hp - 10, ['koksmes']), bench: [mos('ming-natural')], hand: ['afblijven'] },
+      { active: mos('michelle-iron-tuk', ['P', 'P']), hand: ['kleine-taks', 'harde-didde', 'bong-hit-demolition', 'de-belt', 'dikke-taks'] });
+    s = play(s, 'afblijven');
+    s = E.apply(s, { type: 'endTurn' });
+    ['kleine-taks', 'harde-didde', 'bong-hit-demolition', 'de-belt'].forEach((id) => expect(can(s, 1, id).reason, id).toContain('Afblijven!'));
+    const was = E.mosjesOf(s.players[0]).map((m: any) => m.damage);
+    s = E.apply(s, { type: 'play', uid: hand(s, 1, 'dikke-taks'), pay: s.players[1].active.energy.map((e: any) => e.uid) });
+    expect(E.mosjesOf(s.players[0]).map((m: any) => m.damage)).toEqual(was);
+    s = E.apply(s, { type: 'endTurn' });             // my next turn: over
+    s = E.apply(s, { type: 'endTurn' });
+    s.players[1].active.energy.push(inst('energy-physical'));   // Dikke Taks used the Energy up
+    expect(can(s, 1, 'kleine-taks').ok).toBe(true);
+    expect(can(s, 1, 'bong-hit-demolition').ok).toBe(true);
+  });
+  it('Afblijven! blocks your own damage too (Te Hard Gaan, Charge!, Sleutelpuntje, Monsteros)', () => {
+    let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P']), hand: ['afblijven', 'te-hard-gaan', 'sleutelpuntje', 'blikje-monsteros'] }, { active: mos('jeffrey-strongman') });
+    ['afblijven', 'te-hard-gaan', 'sleutelpuntje', 'blikje-monsteros'].forEach((id) => { s = play(s, id); });
+    s = answer(attack(s, 0));                        // Charge! hits itself for 10
+    expect(s.players[0].active.damage).toBe(0);
+    s = E.apply(s, { type: 'endTurn' });             // Sleutelpuntje + Monsteros: 40 would land now
+    expect([s.current, s.players[0].active.damage]).toEqual([1, 0]);
+    expect(s.players[1].active.damage).toBeGreaterThan(0);   // attack damage still lands
+  });
+});
+
+describe('The bot with Monsteros and the five', () => {
+  it('plays only legal moves in 80 games with decks that hold all six', () => {
+    const cards: any = { 'jeffrey-maple': 3, 'ronald-master-chef': 1, 'youri-speedrunner': 1, 'michelle-iron-tuk': 1, 'energy-physical': 7, 'energy-digital': 8, 'koksmes': 2 };
+    MORE.forEach((id) => { cards[id] = 2; });
+    const played: any = {};
+    for (let g = 0; g < 80; g++) {
+      const list = { id: 'more', cards };
+      let s = E.newGame({ seed: 'more' + g, decks: [list, list], turnLimit: 40 });
+      for (let i = 0; i < 2000 && s.phase !== 'over'; i++) {
+        const a = B.next(s, E.actor(s));
+        if (a && a.type === 'play') { const c = s.players[s.current].hand.find((x: any) => x.uid === a.uid); played[c.id] = 1; }
+        s = E.apply(s, a || { type: 'endTurn' });
+      }
+      expect(s.phase, 'game ' + g).toBe('over');
+    }
+    MORE.forEach((id) => expect(played[id], id).toBe(1));
   });
 });

@@ -1,5 +1,5 @@
 // Bench v2 (Phase 76, plan 76-02): the build-up before a big card flips in the pack reveal row (js/app/fx-pack.js).
-// D-01 Confetti: glow → shake → shake-hard → rainbow rays → flash → flip. D-02 Rare / Holo: glow → shake → rays → flip;
+// D-01 / D-02 (calm, 7 Dec): a foil: glow → shake → flip, no rays or flash;
 // other plain cards flip at once. D-03 tap to skip, Reveal all. D-04 haul unchanged. D-13 Off / reduced motion. D-14 buzz.
 // Moments are frozen with MomentFx.hold(true) and stepped; no spec waits on animation timing.
 // Run: BENCH_PORT=5572 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs fx-pack
@@ -67,7 +67,7 @@ test('A Common card flips at once, a Mosje too: no build-up', async ({ page }) =
   expect(errors).toEqual([]);
 });
 
-test('Holo: glow → shake → rays behind the card → flip → celebration; nothing left over', async ({ page }) => {
+test('Holo: a short shake, no rays, then the flip; nothing left over', async ({ page }) => {
   const errors = await player(page, { 'obby-crew': 1 });
   await force(page, 'holo');
   await ripTo(page);
@@ -79,59 +79,41 @@ test('Holo: glow → shake → rays behind the card → flip → celebration; no
   await stepMoment(page);
   expect((await moment(page)).stage).toBe('shake');
   await expect(page.locator('#screen .rslot').last()).toHaveClass(/pfx-shake/);
-  await stepMoment(page);
-  expect((await moment(page)).stage).toBe('rays');
-  await expect(page.locator('.mfx-rays')).toHaveCount(1);
-  const where = await page.evaluate(() => {
-    const slot = document.querySelectorAll('#screen .rslot')[4], card = slot.querySelector('.rcard');
-    const r = card.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return {
-      first: slot.firstElementChild.classList.contains('mfx-rays'),
-      before: !!(slot.querySelector('.mfx-rays').compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING),
-      inLayer: !!document.querySelector('#mfx .mfx-rays'),
-      onCard: !!hit && card.contains(hit)
-    };
-  });
-  expect(where).toEqual({ first: true, before: true, inLayer: false, onCard: true });
+  await expect(page.locator('.mfx-rays')).toHaveCount(0);   // Gandalf, 7 Dec: a Holo gets no rays, only its glow after the flip
   await noSideScroll(page);
   await stepMoment(page);
   await expect(last(page)).toHaveClass(/up/);
   expect((await moment(page)).kind).toBe('pull');   // the celebration (fx-pull.spec.js)
-  await tapPage(page);
+  await page.evaluate(() => window.MomentFx.skip());
   expect((await moment(page)).kind).toBeNull();
-  await expect(page.locator('.mfx-rays')).toHaveCount(0);
+  await expect(page.locator('.mfx-rays, .pull-aura')).toHaveCount(0);
   expect(await page.evaluate(() => { const l = document.getElementById('mfx'); return l ? l.children.length : 0; })).toBe(0);
-  await expect(page.locator('#screen .rslot.pfx-on, #screen .pfx-glow, #screen .pfx-busy')).toHaveCount(0);
+  await expect(page.locator('#screen .pfx-shake, #screen .pfx-glow')).toHaveCount(0);
   await expect(status(page)).toHaveText('✦ Holo Coert! Worth slabbing.');
   expect(errors).toEqual([]);
 });
 
 // Gandalf, 6 Dec 2026: "remove the holo GLOW when opening packs, it ruins the surprise".
-test('Holo: no glow face down; the build-up has the Holo light', async ({ page }) => {
+test('Holo: no glow face down', async ({ page }) => {
   await player(page, { 'obby-crew': 1 });
   await force(page, 'holo');
   await ripTo(page);
-  await expect(last(page)).not.toHaveClass(/gl-/);   // no face-down glow (6 Dec 2026); the build-up starts on the tap
+  await expect(last(page)).not.toHaveClass(/gl-/);   // no face-down glow (6 Dec 2026)
+  await expect(page.locator('#screen .pull-aura')).toHaveCount(0);
   await expect(page.locator('#screen')).not.toContainText('Holo!');
-  await last(page).click();
-  expect(await stepUntil(page, 'rays')).toBe('rays');
-  const ray = await page.locator('.mfx-rays').evaluate((e) => e.style.getPropertyValue('--ray'));
-  expect(ray).toContain('--tease-holo');
-  await page.evaluate(() => window.MomentFx.skip());
-  await expect(last(page)).toHaveClass(/up/);
 });
 
-test('Confetti: glow → shake → shake-hard → rainbow rays → flash → flip', async ({ page }) => {
+test('Confetti: glow → shake → flip, no rays or flash', async ({ page }) => {
   const errors = await player(page, { 'obby-crew': 1 });
   await force(page, 'confetti');
   await ripTo(page);
   await expect(last(page)).not.toHaveClass(/gl-/);
   await last(page).click();
   const seen = [(await moment(page)).stage];
-  for (let i = 0; i < 4; i++) { await stepMoment(page); seen.push((await moment(page)).stage); }
-  expect(seen).toEqual(['glow', 'shake', 'shake-hard', 'rays', 'flash']);
-  await expect(page.locator('#screen .rslot').last().locator('> .mfx-rays.rainbow')).toHaveCount(1);
-  await expect(page.locator('#mfx .mfx-flash.big')).toHaveCount(1);
+  await stepMoment(page);
+  seen.push((await moment(page)).stage);
+  expect(seen).toEqual(['glow', 'shake']);
+  await expect(page.locator('.mfx-rays, .mfx-flash')).toHaveCount(0);
   await expect(last(page)).not.toHaveClass(/\bup\b/);
   await noSideScroll(page);
   await stepMoment(page);
@@ -151,7 +133,7 @@ test('A tap during the build-up shows the card at once; the next pack\'s big car
   await tapPage(page);
   await expect(last(page)).toHaveClass(/up/);
   expect((await moment(page)).kind).toBe('pull');   // the build-up is over, the celebration starts
-  await tapPage(page);   // a second tap closes it
+  await page.evaluate(() => window.MomentFx.skip());   // end the celebration (it never holds up a tap)
   expect((await moment(page)).kind).toBeNull();
   await expect(page.locator('.mfx-rays')).toHaveCount(0);
   await expect(page.locator('#screen .open-hd h1')).not.toHaveText('Packs');   // the tap was swallowed, nothing else happened
@@ -190,7 +172,7 @@ test('Leaving with the ‹ arrow during a build-up cancels it; back on #packs th
   await force(page, 'confetti');
   await ripTo(page);
   await last(page).click();
-  await stepUntil(page, 'rays');
+  await stepUntil(page, 'shake');
   await expect(page.locator('#screen [data-do=again]')).toHaveCount(0);   // cards still face down: no Open another (7 Dec)
   await page.locator('#screen .open-hd .app-back').click();
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('store');
@@ -199,7 +181,7 @@ test('Leaving with the ‹ arrow during a build-up cancels it; back on #packs th
   await expect.poll(() => step(page)).toBe('sealed');
   await expect(page.locator('#screen .rip-pack')).toHaveCount(1);
   await expect(page.locator('.mfx-rays, #mfx > *')).toHaveCount(0);
-  await expect(page.locator('#screen .pfx-busy')).toHaveCount(0);
+  await expect(page.locator('#screen .pfx-shake')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

@@ -91,8 +91,18 @@
   E.placeIs = (s, id) => !!(s.place && s.place.id === id);
   E.snelleAllowed = (s) => !E.placeIs(s, 'dooie-boel');
   E.onBench = (s, m) => s.players.some((pl) => pl.bench.indexOf(m) >= 0);
+  /* Afblijven! (7 Dec 2026): until its player's next turn only attack damage can touch their Mosjes: nothing is put on
+     them (not by their own cards either) and no tool is destroyed or taken. */
+  E.handsOff = (s, pl) => pl.handsOffUntil >= s.turn;
+  E.handsOffMos = (s, m) => s.players.some((pl) => E.handsOff(s, pl) && E.mosjesOf(pl).indexOf(m) >= 0);
+  /* Damage that lands at the end of the turn (Sleutelpuntje, Blikje Monsteros). */
+  E.laterDamage = (m, n, from) => { m.endFrom = m.endDamage ? m.endFrom + ' + ' + from : from; m.endDamage = (m.endDamage || 0) + n; };
   /* Put damage on a Mosje (not an attack). Zo is Natuur: none on Benched Mosjes. Returns the damage put on. */
   E.putDamage = function (s, m, n, p) {
+    if (E.handsOffMos(s, m)) {
+      E.log(s, 'Afblijven!: no damage on ' + E.nm(m) + '.', { p });
+      return 0;
+    }
     if (E.onBench(s, m) && E.placeIs(s, 'zo-is-natuur')) {
       E.log(s, 'Zo is Natuur: no damage on ' + E.nm(m) + ' (de Bank).', { p });
       return 0;
