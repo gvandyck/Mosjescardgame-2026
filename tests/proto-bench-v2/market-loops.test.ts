@@ -1,7 +1,10 @@
 // Gandalf, 7 Dec 2026: "i dont want players to cheat the market anymore ... via trading/.selling/buybacks...close loopholes pls".
 // The greediest possible player: for weeks it buys everything on the shelf and every Daily Deal, takes every Trade offer that
-// pays, and sells back (quick sell, or a listing a trader will buy) the moment that earns anything: Heat, Trending, supply and
-// the traders all move on their own. Rule: what the computer gives back is never more than what you paid the computer.
+// pays, and sells back (quick sell, or a listing a trader will buy) the moment that earns anything: Heat, Trending, supply, the
+// traders, their boosters, their rivals and the "while you were away" news all move on their own. Rule: what the computer
+// gives back is never more than what you paid the computer.
+// Played with no wait at all after buying (live is going to 1 hour) and with traders buying listings (off in the game):
+// both only give the greedy player more room.
 // Loads the real browser files into a vm, like market.test.ts.
 import { describe, it, expect, beforeEach } from 'vitest';
 import fs from 'node:fs';
@@ -9,12 +12,13 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
-const FILES = ['js/market/config.js', 'js/deck.js', 'js/packs-data.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js', 'js/market/resale.js',
-  'js/market/heat.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js', 'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/bots.js', 'js/market/service.js'];
+const FILES = ['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 'js/packs-data.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js', 'js/market/resale.js',
+  'js/market/heat.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js', 'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/bots.js', 'js/market/service.js', 'js/app/store.js'];   // the Store: the traders open real boosters
 const store: Record<string, string> = {};
 const localStorage = { getItem: (k: string) => (k in store ? store[k] : null), setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } };
-const ctx: any = vm.createContext({ console, Date, Math, JSON, Intl, localStorage, location: { search: '' } });
-ctx.window = ctx; ctx.globalThis = ctx;
+const noop: any = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => '' : noop), apply: () => noop });   // the screens' shell
+const ctx: any = vm.createContext({ console, Date, Math, JSON, Intl, localStorage, location: { search: '' }, setTimeout, document: noop });
+ctx.window = ctx; ctx.globalThis = ctx; ctx.Shell = noop;
 FILES.forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
 const { MosjesCopies: Cp, MosjesMarketConfig: CFG, MosjesMarketPrices: Pr, MosjesMarketWorld: W, MosjesSave: Save } = ctx;
 const M = ctx.MarketService;
@@ -27,6 +31,7 @@ const reset = (seed: number) => {
   clock = START;
   W.realNow = () => clock;
   W.rng = rng(seed);
+  ctx.MosjesStore.rng = rng(seed + 1);
   W.reset();
   Save.reset();
   Save.create('Greedy');
@@ -40,32 +45,66 @@ const give = (o: any) => {
   return s;
 };
 
-/* Play `days` days, looking every 3 hours. basis = what a slab cost you at the computer; gain = coins above that. */
+/* Play `days` days with two accounts, looking every 3 hours. basis = what a slab cost at the computer; gain = coins above
+   that. All slabs here come from the computer, so the two accounts together may never have more coins than they started with. */
+const START_COINS = 1e8;
 async function greedy(days: number, seed: number) {
   reset(seed);
-  Save.changeMe((p: any) => { p.coins = 1e9; });
+  const hold = CFG.holdHours;
+  CFG.holdHours = 0; CFG.npcs.buyListings = true;
+  const main = me().id;
+  Save.changeMe((p: any) => { p.coins = START_COINS; });
+  Save.create('Second account');
+  const alt = me().id;
+  Save.changeMe((p: any) => { p.coins = START_COINS; });
   const basis: Record<string, number> = {}, listed: Record<string, number> = {}, gains: Record<string, number> = { quick: 0, listing: 0, trade: 0 };
-  let bought = 0;
+  const seen = { bought: 0, fromBooster: 0, hot: 0, away: 0, rivalTakes: 0, handedOver: 0, most: 0 };
+  let since = 0;
   const own = () => me().slabs.length;
+  const total = () => Save.profiles().filter((x: any) => x.id === main || x.id === alt).reduce((a: number, x: any) => a + x.coins, 0);
+  const buy = async (x: any) => {
+    const r = await M.buy(x.id);
+    if (!r.slab) return;
+    basis[r.slab.id] = r.price; seen.bought++;
+    if (x.owner && String(x.id).startsWith('n')) seen.fromBooster++;
+  };
+  /* Every slab of the account now playing: sell it to the computer when that earns, else offer it to a trader. */
+  const sell = async () => {
+    for (const s of me().slabs.slice()) {
+      if (s.listing) continue;
+      const q = await M.quote(s.id);
+      if (q.quick > basis[s.id] && q.quickLeft !== 0) {
+        const r = await M.quickSell(s.id);
+        if (r.coins != null) { gains.quick += r.coins - basis[s.id]; delete basis[s.id]; continue; }
+      }
+      const price = Math.floor(Pr.live(s.cardId, s.grade, s.finish || 'normal', ctx.MosjesMarketHeat.get(W.load().heat, s.cardId), W.trendingNow(s.cardId), true) * 1.2);
+      if (price > basis[s.id] && price >= CFG.minListPrice) {
+        const r = await M.listForPlayers(s.id, price, 1);
+        if (r.listing) listed[s.id] = price;
+      }
+    }
+  };
   for (let h = 0; h < days * 24; h += 3) {
     clock += 3 * HOUR;
-    await M.getStock();
+    if (Math.floor(h / 24) % 3 === 2) continue;   // every third day we are away: the rivals strike
+    Save.use(main);
+    const news = await M.getNews(since);   // the Lobby: big slabs for sale and what sold while we were away
+    since = W.now();
+    seen.hot += news.hot.length; seen.away += news.away.length;
     /* Listings a trader bought while we were away. */
     Object.keys(listed).forEach((id) => {
-      if (slab(id) && slab(id).listing) return;
-      if (!slab(id)) { gains.listing += Math.max(0, listed[id] - basis[id]); delete basis[id]; }
+      const s = Save.profiles().flatMap((x: any) => x.slabs).find((x: any) => x.id === id);
+      if (s && s.listing) return;
+      if (!s) { gains.listing += Math.max(0, listed[id] - basis[id]); delete basis[id]; }
       delete listed[id];
     });
     for (const d of (await M.getWeeklyDeals()).deals) {
-      if (d.soldTo || own() > 60) continue;
+      if (d.soldTo || own() > 40) continue;
       const r = await M.buyDeal(d.id);
-      if (r.slab) { basis[r.slab.id] = r.price; bought++; }
+      if (r.slab) { basis[r.slab.id] = r.price; seen.bought++; }
     }
-    for (const x of (await M.getStock()).stock.slice(0, 12)) {
-      if (own() > 60) break;
-      const r = await M.buy(x.id);
-      if (r.slab) { basis[r.slab.id] = r.price; bought++; }
-    }
+    for (const x of news.hot) if (own() <= 40 && h % 2 === 0) await buy(x);
+    if (h % 12 === 0) for (const x of (await M.getStock()).stock.filter((_x: any, i: number) => i % 2 === 0).slice(0, 8)) if (own() <= 40) await buy(x);
     for (const o of (await M.getTradeOffers()).offers) {
       if (!slab(o.ask) || slab(o.ask).listing) continue;
       const before = (await M.quote(o.ask)).quick, worth = Pr.live(o.get.cardId, o.get.grade, o.get.finish, 1, false, true);
@@ -77,32 +116,37 @@ async function greedy(days: number, seed: number) {
       if (left < 0) gains.trade -= left;
       basis[r.slab.id] = Math.max(0, left);
     }
-    for (const s of me().slabs.slice()) {
-      if (s.listing || s.heldUntil > W.now()) continue;
-      const q = await M.quote(s.id);
-      if (q.quick > basis[s.id] && q.quickLeft !== 0) {
-        const r = await M.quickSell(s.id);
-        if (r.coins != null) { gains.quick += r.coins - basis[s.id]; delete basis[s.id]; continue; }
-      }
-      /* Past the daily limit: list it just inside what the keenest trader pays. */
-      const price = Math.floor(Pr.live(s.cardId, s.grade, s.finish || 'normal', ctx.MosjesMarketHeat.get(W.load().heat, s.cardId), W.trendingNow(s.cardId), true) * 1.2);
-      if (price > basis[s.id] && price >= CFG.minListPrice) {
-        const r = await M.listForPlayers(s.id, price, 1);
-        if (r.listing) listed[s.id] = price;
-      }
+    /* Pass a few slabs to the second account at the highest price allowed (can the stamp be washed off?). */
+    for (const s of me().slabs.filter((x: any) => !x.listing).slice(0, 2)) {
+      const price = (await M.quote(s.id)).maxList;
+      Save.use(main);
+      const l = (await M.listForPlayers(s.id, price, 1)).listing;
+      if (!l) continue;
+      Save.use(alt);
+      const r = await M.buyListing(l.id);
+      if (r.slab) { basis[r.slab.id] = basis[s.id]; seen.handedOver++; }
+      Save.use(main);
     }
+    await sell();
+    Save.use(alt);
+    await sell();
+    seen.most = Math.max(seen.most, total() - 2 * START_COINS);
   }
-  return { gains, bought };
+  seen.rivalTakes = W.load().sales.filter((x: any) => x.kind === 'market' && String(x.buyer).startsWith('bot:npc-')).length;
+  CFG.holdHours = hold; CFG.npcs.buyListings = false;
+  return { gains, seen };
 }
 
 describe('the greediest possible player', () => {
-  it('three weeks of buying, trading and selling back never earns a coin from the computer', async () => {
+  it('three weeks, two accounts: buying, trading, handing over and selling back never makes a coin', async () => {
     for (const seed of [7, 99]) {
-      const out = await greedy(21, seed);
-      expect(out.bought).toBeGreaterThan(30);   // it really played
-      expect(out.gains).toEqual({ quick: 0, listing: 0, trade: 0 });
+      const { gains, seen } = await greedy(21, seed);
+      // it really played: shelf slabs from the traders' boosters, the Lobby news, rivals striking, slabs passed over
+      for (const k of ['bought', 'fromBooster', 'hot', 'away', 'rivalTakes', 'handedOver'] as const) expect([k, seen[k] > 10]).toEqual([k, true]);
+      expect(gains).toEqual({ quick: 0, listing: 0, trade: 0 });
+      expect(seen.most).toBeLessThanOrEqual(0);   // the two accounts together never had more than they started with
     }
-  }, 120000);
+  }, 240000);
 });
 
 describe('the computer never pays for a price that was pushed up', () => {
