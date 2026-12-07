@@ -1,13 +1,13 @@
 /* Bench v2 Auto battle: the rules as pure functions (Gandalf's answers, 3 Dec 2026).
    Your deck (the deck-builder) fights a friend's saved deck or a starter deck; the bot plays both sides.
-   - Win 30 coins, loss or draw 5. Free to enter. Only the first 10 fights of a day pay; after that you fight for fun.
+   - Rewards as in Player vs Bot (game-rewards.js; 7 Dec). Free to enter. Only the first 10 fights of a day pay (coins,
+     the 3-0 pack and the Daily challenge); after that you fight for fun.
    - A fight stops after 30 turns each: more Knock Outs wins, the same number is a draw (the engine's tieBreak 'ko').
    - Your cards wear like in Vs bot (js/app/wear.js). A friend's deck keeps a win/loss record; no coins for the defender.
    Loaded in the browser and in the unit tests (vm), so: no DOM, no save, no clock of its own. */
 (function (G) {
   'use strict';
   const A = {
-    REWARD: { win: 30, loss: 5, draw: 5 },
     DAILY_PAID: 10,
     TURN_LIMIT: 30,
     /* The local calendar day, like the Daily Pack ('2026-12-03'). */
@@ -20,7 +20,7 @@
     payout(auto, result, today) {
       const left = A.paidLeft(auto, today), paid = left > 0;
       const used = A.DAILY_PAID - left + (paid ? 1 : 0);
-      return { coins: paid ? A.REWARD[result] || 0 : 0, capped: !paid, left: Math.max(0, left - (paid ? 1 : 0)), auto: { day: today, paid: used } };
+      return { coins: paid ? G.MosjesRewards.COINS[result] || 0 : 0, capped: !paid, left: Math.max(0, left - (paid ? 1 : 0)), auto: { day: today, paid: used } };
     },
     /* A deck's cards {cardId: n} → a short fixed string, to tell whether the published deck changed. */
     sig(cards) { return Object.keys(cards || {}).sort().map((k) => k + ':' + cards[k]).join(','); },

@@ -1,10 +1,8 @@
 /* Bench v2 app shell: the game as a route, then start the router. Loaded last.
    Screen 4 (game link-up): the links that start a game straight away, the "Leave this game?" question on the
-   phone's Back button, and coins + wins/losses for a finished Player vs Bot game (docs/proto-bench-v2/screens/HANDOFF-04-game-link.md). */
+   phone's Back button, and rewards + wins/losses for a finished Player vs Bot game (docs/proto-bench-v2/screens/HANDOFF-04-game-link.md). */
 (function (global, Shell, UI, Save) {
   'use strict';
-  /* Coins for a finished Player vs Bot game (Gandalf, 29 Nov). Bot vs Bot, stopped or left games give nothing. */
-  const REWARD = { win: 50, loss: 10 };
   let autoStart = null; // 'bot' | 'watch' when the game was opened by #game/bot or #game/watch
 
   /* #game shows the game's own #app. Entering opens the start screen unless a game is already running
@@ -56,7 +54,7 @@
   }
 
   /* ---------- A finished game → the save ---------- */
-  /* Player vs Bot: coins and stats. Player vs Bot and hot-seat: your played cards can wear (js/app/wear.js, Gandalf 2 Dec). */
+  /* Player vs Bot: coins, free packs, the Daily challenge (js/app/game-rewards.js) and stats; stopped or left games give nothing. Player vs Bot and hot-seat: your played cards can wear (js/app/wear.js, Gandalf 2 Dec). */
   /* Every card id in a player's game state (deck, hand, discard, field, attached cards…). */
   function cardIds(pl) {
     const out = [], E = global.MosjesEngine, walk = (o) => {
@@ -73,20 +71,20 @@
     const mode = UI.st.mode, wears = (mode === 'bot' || mode === 'hot') && global.MosjesWear;
     if (!Save.current() || (mode !== 'bot' && !wears)) return;
     const result = s.winner === 0 ? 'win' : s.winner === 1 ? 'loss' : 'draw';
-    const coins = REWARD[result] || 0;
-    let worn = [];
+    const R = global.MosjesRewards;
+    let worn = [], got = null;
     const me = Save.changeMe((p) => {
       if (wears) worn = global.MosjesWear.apply(p, null, s.players[0].deckId === 'my-deck');
       if (mode !== 'bot') return;
       p.stats.games += 1;
       if (result === 'win') p.stats.wins += 1;
       if (result === 'loss') p.stats.losses += 1;
-      p.coins += coins;
+      got = R.give(p, result, R.perfect(s), R.day(new Date()));
     });
     UI.st.wear = worn;
     /* Slab Market meta bonus (2 Dec): every card in the winning deck gets a little Heat. */
     heat(s);
-    if (mode === 'bot') UI.st.reward = { result, coins, total: me.coins, wins: me.stats.wins, losses: me.stats.losses };
+    if (mode === 'bot') UI.st.reward = Object.assign({ result, total: me.coins, wins: me.stats.wins, losses: me.stats.losses }, got);
   };
 
   function heat(s) { if (global.MarketService && (s.winner === 0 || s.winner === 1)) global.MarketService.battleWon(cardIds(s.players[s.winner])); }

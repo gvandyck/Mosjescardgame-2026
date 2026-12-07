@@ -39,22 +39,23 @@
       st.g = s; st.pick = null;
       UI.render(); UI.tick();
     },
-    /* The fight ended (boot.js UI.onGameOver): wear, coins (10 paid fights a day), your stats, both decks' records. */
+    /* The fight ended (boot.js UI.onGameOver): wear, rewards (10 paid fights a day), your stats, both decks' records. */
     over(s) {
       const auto = UI.st.auto, result = R.result(s.winner), today = R.day(new Date());
-      let pay = null, worn = [];
+      let pay = null, got = null, worn = [];
       const me = Save.changeMe((p) => {
         if (global.MosjesWear) worn = global.MosjesWear.apply(p, null, s.players[0].deckId === 'my-deck');
         pay = R.payout(p.daily.auto, result, today);
         p.daily.auto = pay.auto;
-        p.coins += pay.coins;
+        const W = global.MosjesRewards;
+        if (!pay.capped) got = W.give(p, result, W.perfect(s), today);
         const a = Object.assign({ wins: 0, losses: 0, draws: 0 }, p.stats.auto);
         a[result === 'win' ? 'wins' : result === 'loss' ? 'losses' : 'draws'] += 1;
         p.stats.auto = a;
       });
       if (!me) return;
       UI.st.wear = worn;
-      UI.st.reward = { auto: true, result, coins: pay.coins, capped: pay.capped, left: pay.left, total: me.coins };
+      UI.st.reward = Object.assign({ auto: true, result, coins: 0, packs: 0, capped: pay.capped, left: pay.left, total: me.coins }, got);
       if (global.MosjesAutoPool) global.MosjesAutoPool.record(auto.opp, result);
     }
   };

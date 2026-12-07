@@ -1,7 +1,7 @@
 /* Bench v2 (Phase 75, plan 75-06): game over: the victory blast and the defeat slam (D-07, D-10, D-13).
    UI.tick (app.js, 'over' branch) calls UI.fxOver(s) once per game after UI.onGameOver filled UI.st.reward; when the
    queued moment ends the runner calls UI.tick again and the existing end sheet (UI.showEnd) opens. A tap skips.
-   Victory: Obby-head confetti in the foil rainbow (approved D-07 exception), a giant VICTORY, coins counting up, a buzz.
+   Victory: Obby-head confetti in the foil rainbow (approved D-07 exception), a giant VICTORY, coins counting up, any free packs, a buzz.
    Defeat: the screen dims and DEFEAT slams down with a big shake, no buzz. Timing lives in css/fx-end.css (--dur-win).
    T-75-13: every text goes in through textContent (player names come from the save); coins are coerced with Number(). */
 (function (UI) {
@@ -14,7 +14,8 @@
     const win = mine ? s.winner === UI.st.viewer : true; // hot seat and Bot vs Bot celebrate the winner
     const reward = UI.st.reward;
     const coins = Number(reward && reward.coins) || 0;
-    UI.fxRun([{ kind: win ? 'win' : 'lose', name: s.players[s.winner].name, coins, showName: !mine }]);
+    const packs = Number(reward && reward.packs) || 0;
+    UI.fxRun([{ kind: win ? 'win' : 'lose', name: s.players[s.winner].name, coins, packs, showName: !mine }]);
     return true;
   };
 
@@ -58,6 +59,7 @@
         requestAnimationFrame(step);
       }
     }
+    if (m.packs > 0) child(box, 'fx-packs', '+' + m.packs + (m.packs === 1 ? ' free pack' : ' free packs'));
     fx.block(true);
     fx.after(dur * .3, () => fx.buzz([60, 40, 60, 40, 220]));
     fx.after(dur, fx.done);
