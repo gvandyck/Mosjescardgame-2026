@@ -113,7 +113,12 @@ Object.keys(tiers).forEach((t) => {
   tiers[t].forEach((id) => {
     const k = Math.min(2.5, Math.max(0.4, worth[id] / avg));
     const old = kept[id];
-    out[id] = { strength: S[id], weight: W[id], p6: old ? old.p6 : Math.max(5, Math.round(base.p6 * k / 5) * 5), p10: old ? old.p10 : Math.max(50, Math.round(base.p10 * k / 10) * 10) };
+    /* A new card's price stays between the kept prices of its group: never above a stronger card, never below a weaker one. */
+    const fit = (key, n) => {
+      const near = (ok) => tiers[t].filter((x) => kept[x] && ok(S[x])).map((x) => kept[x][key]);
+      return Math.min(Math.max(n, ...near((s) => s <= S[id])), ...near((s) => s >= S[id]));
+    };
+    out[id] = { strength: S[id], weight: W[id], p6: old ? old.p6 : fit('p6', Math.max(5, Math.round(base.p6 * k / 5) * 5)), p10: old ? old.p10 : fit('p10', Math.max(50, Math.round(base.p10 * k / 10) * 10)) };
   });
 });
 

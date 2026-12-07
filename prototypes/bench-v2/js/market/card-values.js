@@ -81,18 +81,18 @@
     "keyboard":                {strength: 11, weight: 1367, p6: 55, p10: 830},   // = Mouse (6 Dec)
     "yoke-pedals":             {strength: 18, weight: 747, p6: 105, p10: 1540},   // = Koksmes, a +damage tool (6 Dec; placeholder)
     "malibu-cola":             {strength: 18, weight: 747, p6: 105, p10: 1540},   // = Koksmes, a conditional +20 tool (6 Dec; placeholder)
-    "larry-zegeltje":          {strength: 29, weight: 416, p6: 75, p10: 1130},
-    "pot-of-weed":             {strength: 16, weight: 863, p6: 90, p10: 1350},
-    "stripje-bennies":         {strength: 33, weight: 355, p6: 90, p10: 1330},
-    "tikker":                  {strength: 31, weight: 383, p6: 80, p10: 1220},
-    "grammetje-pieter":        {strength: 18.5, weight: 722, p6: 45, p10: 650},
-    "sleutelpuntje":           {strength: 26, weight: 476, p6: 65, p10: 990},
-    "blikje-monsteros":        {strength: 21, weight: 618, p6: 45, p10: 690},
-    "broodje-doner":           {strength: 31, weight: 383, p6: 75, p10: 1130},
-    "chefs-special":           {strength: 36, weight: 319, p6: 90, p10: 1360},
+    "larry-zegeltje":          {strength: 29, weight: 416, p6: 85, p10: 1250},
+    "pot-of-weed":             {strength: 16, weight: 863, p6: 90, p10: 1380},
+    "stripje-bennies":         {strength: 33, weight: 355, p6: 100, p10: 1500},
+    "tikker":                  {strength: 31, weight: 383, p6: 100, p10: 1500},
+    "grammetje-pieter":        {strength: 18.5, weight: 722, p6: 55, p10: 790},
+    "sleutelpuntje":           {strength: 26, weight: 476, p6: 85, p10: 1250},
+    "blikje-monsteros":        {strength: 21, weight: 618, p6: 65, p10: 960},
+    "broodje-doner":           {strength: 31, weight: 383, p6: 100, p10: 1500},
+    "chefs-special":           {strength: 36, weight: 319, p6: 100, p10: 1500},
     "dikke-taks":              {strength: 14, weight: 1017, p6: 100, p10: 1600},
     "dubbele-dosis":           {strength: 8, weight: 2020, p6: 40, p10: 600},
-    "afblijven":               {strength: 11, weight: 1367, p6: 20, p10: 310},
+    "afblijven":               {strength: 11, weight: 1367, p6: 30, p10: 430},
     "warm-kannetje-melk":      {strength: 13, weight: 1113, p6: 70, p10: 1070}
   };
   /* Fill the market config (js/market/prices.js reads priceOverride); a hand-set entry there wins. */
