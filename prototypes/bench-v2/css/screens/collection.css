@@ -15,7 +15,7 @@
 .rainbow { background: linear-gradient(90deg, #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* Slab Vault: a darker full-width band */
-.vault { margin: 0 -16px; padding: 16px 16px 18px; background: rgba(0,0,0,.35); border-top: 1px solid var(--ui-line); border-bottom: 1px solid var(--ui-line); display: flex; flex-direction: column; gap: 12px; }
+.vault { margin: 0 -16px; padding: 16px 16px 18px; background: var(--ui-well, rgba(0,0,0,.35)); border-top: 1px solid var(--ui-line); border-bottom: 1px solid var(--ui-line); display: flex; flex-direction: column; gap: 12px; }
 .sec-head { display: flex; justify-content: space-between; align-items: baseline; }
 .sec-head h3 { margin: 0; font: 800 18px/1.2 var(--font-head); }
 .sec-head span { font-size: 12.5px; color: var(--ui-muted); }
@@ -78,7 +78,7 @@
 .fin-tag-holo { background: linear-gradient(100deg, #9ee8ff, #c9b6ff 45%, #ffc2ec); }
 .fin-tag-wavey { background: linear-gradient(100deg, #86c9ff, #d6ecff 45%, #9cf0c2); }
 .fin-tag-confetti { background: linear-gradient(100deg, #ff5fc4, #ffd36e 35%, #6dffc9 65%, #62a0ff); }
-.cell.missing .miss { aspect-ratio: 5 / 7; border-radius: 8px; border: 2px solid var(--ui-line); background: rgba(0,0,0,.4); color: var(--ui-faint);
+.cell.missing .miss { aspect-ratio: 5 / 7; border-radius: 8px; border: 2px solid var(--ui-line); background: var(--ui-well, rgba(0,0,0,.4)); color: var(--ui-faint);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .miss b { font: 800 24px/1 var(--font-head); }
 .miss small { font-size: 11px; }

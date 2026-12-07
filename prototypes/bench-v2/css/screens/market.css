@@ -13,22 +13,22 @@
 .mk-price { display: inline-flex; align-items: center; gap: 5px; font: 800 16px/1 var(--font-head); color: var(--ui-text); }
 .mk-coin { width: 17px; height: 17px; flex: none; }
 .mk-chg { font: 700 12.5px/1 var(--font-body); white-space: nowrap; }
-.mk-chg.up { color: #6dffb0; } .mk-chg.down { color: var(--ui-danger); } .mk-chg.flat { color: var(--ui-faint); }
+.mk-chg.up { color: var(--ui-up, #6dffb0); } .mk-chg.down { color: var(--ui-danger); } .mk-chg.flat { color: var(--ui-faint); }
 .mk-spark { display: block; width: 100%; height: 30px; overflow: visible; }
 .mk-spark path, .mk-spark line { fill: none; stroke: var(--ui-muted); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.mk-spark.up path { stroke: #6dffb0; } .mk-spark.down path { stroke: var(--ui-danger); }
+.mk-spark.up path { stroke: var(--ui-up, #6dffb0); } .mk-spark.down path { stroke: var(--ui-danger); }
 .mk-big { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 8px; font: 800 20px/1.2 var(--font-head); }
 .mk-big .mk-price { font-size: 26px; } .mk-big .mk-coin { width: 24px; height: 24px; }
-.mk-hot { font-style: normal; color: #ffb35c; font-weight: 800; }
+.mk-hot { font-style: normal; color: var(--ui-them); font-weight: 800; }
 
 /* tabs and banners */
 .mk-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
 .mk-tabs .chip { min-height: 44px; padding: 0 16px; text-decoration: none; font-size: 14px; cursor: pointer; }
 .mk-tabs .chip.on { background: var(--ui-panel-strong); border-color: var(--ui-text); color: var(--ui-text); }
-.mk-dot { font-style: normal; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--ui-coin); color: #0d0b14; font: 800 12px/1 var(--font-body); }
+.mk-dot { font-style: normal; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--ui-coin-fill, var(--ui-coin)); color: #0d0b14; font: 800 12px/1 var(--font-body); }
 /* The alert bar (.mk-banner) lives in css/alert-bar.css. A rival's clock (7 Dec): gold, the coin colour. */
 .mk-eye { display: block; color: var(--ui-coin) !important; font-weight: 700; }
-.mk-new { font-style: normal; font: 800 10px/1 var(--font-head); letter-spacing: .1em; text-transform: uppercase; background: var(--ui-coin); color: var(--ui-bg-base); padding: 3px 6px; border-radius: 6px; vertical-align: 2px; }
+.mk-new { font-style: normal; font: 800 10px/1 var(--font-head); letter-spacing: .1em; text-transform: uppercase; background: var(--ui-coin-fill, var(--ui-coin)); color: var(--ui-on-gold, var(--ui-bg-base)); padding: 3px 6px; border-radius: 6px; vertical-align: 2px; }
 
 
 /* Weekly Deals */
@@ -82,7 +82,7 @@
 .mk-filters { display: flex; flex-wrap: wrap; gap: 10px 12px; padding: 12px 14px; border-radius: 20px; margin-bottom: 14px; align-items: flex-end; }
 .mk-f { display: flex; flex-direction: column; gap: 4px; font: 700 12px/1 var(--font-body); color: var(--ui-muted); }
 .mk-f select, .mk-f input[type=number] { min-height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--ui-line); background: var(--ui-panel-strong); color: var(--ui-text); font: 600 15px/1 var(--font-body); }
-.mk-f select option { background: #1a1722; }
+.mk-f select option { background: var(--ui-option, #1a1722); }
 .mk-check { flex-direction: row; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--ui-text); }
 .mk-check input { width: 20px; height: 20px; accent-color: var(--brand-red); }
 .mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
@@ -110,7 +110,7 @@
 .mk-graph .mk-spark { height: 72px; }
 /* High / low right now, against the last 7 days (7 Dec): gold = good to sell, white = good to buy. Fills, no borders. */
 .mk-mark { align-self: flex-start; font-style: normal; font: 800 11px/1 var(--font-head); letter-spacing: .1em; text-transform: uppercase; padding: 5px 8px; border-radius: 8px; white-space: nowrap; }
-.mk-mark.high { background: var(--ui-coin); color: var(--ui-bg-base); }
+.mk-mark.high { background: var(--ui-coin-fill, var(--ui-coin)); color: var(--ui-on-gold, var(--ui-bg-base)); }
 .mk-mark.low { background: var(--ui-text); color: var(--ui-bg-base); }
 .mk-mark.flat { color: var(--ui-muted); background: var(--ui-panel-strong); }
 .mk-hd .mk-mark { align-self: center; }
@@ -162,7 +162,7 @@
 
 /* dev panel */
 .mk-dev { position: fixed; left: 12px; bottom: 12px; z-index: 60; }
-.mk-dev.glass { padding: 12px; border-radius: 18px; width: min(340px, calc(100vw - 24px)); background: rgba(20,17,30,.92); }
+.mk-dev.glass { padding: 12px; border-radius: 18px; width: min(340px, calc(100vw - 24px)); background: var(--ui-sheet, rgba(20,17,30,.92)); }
 .mk-dev .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .mk-dev select { min-height: 40px; border-radius: 10px; background: var(--ui-panel-strong); color: var(--ui-text); border: 1px solid var(--ui-line); }
 .mk-dev-hd { display: flex; align-items: center; justify-content: space-between; }
@@ -190,7 +190,7 @@ body[data-route="game"] .mk-dev { display: none; }
 .mk-look-btn:hover { transform: translateY(-3px); filter: brightness(1.08); }
 .mk-look-btn:focus-visible { outline: 2px solid var(--ui-accent, #fff); outline-offset: 4px; }
 .mk-look { position: fixed; inset: 0; z-index: 60; background: var(--ui-scrim, rgba(0,0,0,.72)); display: flex; align-items: safe center; justify-content: center; padding: 24px; overflow-y: auto; overscroll-behavior: contain; }
-.mk-look-in { position: relative; width: min(1180px, 100%); padding: 32px; border-radius: 24px; background: rgba(18,16,26,.94); border: 1px solid var(--ui-line); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+.mk-look-in { position: relative; width: min(1180px, 100%); padding: 32px; border-radius: 24px; background: var(--ui-sheet, rgba(18,16,26,.94)); border: 1px solid var(--ui-line); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
 .mk-look-in.detail-page { --detail-w: min(360px, 74vw); }
 .mk-look-x { position: absolute; top: 16px; right: 16px; z-index: 2; }
 .mk-look-p { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; font: 800 30px/1 var(--font-head); margin: 0; }
@@ -200,10 +200,10 @@ body[data-route="game"] .mk-dev { display: none; }
 .market-page { --prime-w: 190px; }
 .mk-prime-card { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; padding: 20px 24px; border-radius: 22px; }
 /* The panel stands out with a soft gold light, like its label; no border, no red (Gandalf, 7 Dec: "why is it the ugly red glow"). */
-.mk-prime-card { background: radial-gradient(150% 85% at 50% 0%, color-mix(in srgb, var(--ui-coin) 26%, transparent), color-mix(in srgb, var(--ui-coin) 7%, transparent) 60%, transparent), var(--ui-panel); box-shadow: var(--ui-panel-shadow), 0 0 44px color-mix(in srgb, var(--ui-coin) 18%, transparent); background-origin: border-box; }
+.mk-prime-card { background: radial-gradient(150% 85% at 50% 0%, color-mix(in srgb, var(--ui-coin-fill, var(--ui-coin)) 26%, transparent), color-mix(in srgb, var(--ui-coin-fill, var(--ui-coin)) 7%, transparent) 60%, transparent), var(--ui-panel); box-shadow: var(--ui-panel-shadow), 0 0 44px color-mix(in srgb, var(--ui-coin-fill, var(--ui-coin)) 18%, transparent); background-origin: border-box; }
 .mk-prime-t { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
 .mk-prime-t .btn { margin-top: 10px; }   /* the price is on the button (7 Dec: the price once) */
-.mk-prime-tag { font: 800 12px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: #ffd36b; font-style: normal; }
+.mk-prime-tag { font: 800 12px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: var(--ui-prime, #ffd36b); font-style: normal; }
 .mk-prime-t b { font: 800 28px/1.15 var(--font-head); }
 .mk-prime-t small { color: var(--ui-muted); font-size: 15px; }
 @media (max-width: 640px) { .market-page { --prime-w: 140px; } .mk-prime-card { gap: 18px; padding: 16px; } .mk-prime-t b { font-size: 20px; } }

@@ -1,0 +1,122 @@
+/* Bench v2: the light look (Gandalf, 7 Dec 2026). ONE token set for html[data-theme=light] (js/app/theme.js); battle and
+   pack opening never get it. Dark is untouched: a rule that needs its own colour reads var(--ui-xxx, <the dark colour>),
+   and only this file defines --ui-xxx. A new hard-coded dark colour in a screen needs the same pattern.
+   Card faces, slabs and packs keep their dark tokens (the "dark things" block below). No borders. Loaded last. */
+
+html[data-theme=light] {
+  color-scheme: light;
+
+  /* Surfaces: white, with a hint of the VS glow (red on top, blue below) */
+  --ui-bg-base: #f6f5fa;
+  --ui-bg: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(255,70,90,.13), transparent 70%),
+           radial-gradient(ellipse 90% 45% at 50% 100%, rgba(70,130,255,.16), transparent 70%),
+           linear-gradient(180deg, #ffffff, #eeedf5);
+  --ui-panel: rgba(255,255,255,.8);
+  --ui-panel-strong: rgba(34,24,72,.08);
+  --ui-line: rgba(34,24,72,.12);
+  --ui-panel-shadow: 0 8px 28px rgba(46,34,96,.1);
+  --ui-header: rgba(255,255,255,.84);
+  --ui-scrim: rgba(36,30,60,.5);
+  --ui-modal: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(255,70,90,.11), transparent 70%),
+              radial-gradient(ellipse 90% 45% at 50% 100%, rgba(70,130,255,.13), transparent 70%), #fbfaff;
+  --ui-card-light: color-mix(in srgb, #3a3166 12%, transparent);
+
+  /* Text and accents, dark enough on white. Gold has two: --ui-coin for words, --ui-coin-fill for coins and badges. */
+  --ui-text: #17141f;
+  --ui-muted: #4d4864;
+  --ui-faint: #6a6582;
+  --ui-accent: #08703f;
+  --ui-accent-text: #fff;
+  --ui-coin: #855500;
+  --ui-coin-fill: #ffc83d;
+  --ui-on-gold: #17141f;
+  --ui-them: #a14900;
+  --ui-danger: #c0102a;
+  --ui-glow: 0 0 24px rgba(8,112,63,.25);
+  --rar-common: #5d5876;
+  --rar-uncommon: #115d9e;
+  --rar-rare: #855500;
+  --rar-holo: #b2146b;
+  --rar-holo-sheen: conic-gradient(#c2187f, #a86a00, #08703f, #1463a8, #7c3fc4, #c2187f);
+
+  /* The tokens only the light look has (see the top of this file) */
+  --ui-sheet: rgba(255,255,255,.97);
+  --ui-solid: #fff;
+  --ui-well: rgba(34,24,72,.06);
+  --ui-wash: rgba(34,24,72,.05);
+  --ui-wash-2: rgba(34,24,72,.1);
+  --ui-float: #fff;
+  --ui-float-hover: #ece9f6;
+  --ui-veil: rgba(255,255,255,.84);
+  --ui-flash: #fff;
+  --ui-toast: #fff;
+  --ui-option: #fff;
+  --ui-up: #08703f;
+  --ui-bad: #c0102a;
+  --ui-warn: #855500;
+  --ui-prime: #855500;
+  --ui-link: #17141f;
+
+  /* Slab glows: coloured light that still reads on white, no grey smudge */
+  --slab-glow-10: 0 0 26px rgba(255,95,196,.45), 0 0 60px rgba(98,160,255,.32);
+  --slab-glow-9: 0 0 28px rgba(240,170,20,.42);
+  --slab-glow-7: 0 0 22px rgba(90,130,220,.22);
+  --slab-glow-cf10: 0 0 24px rgba(190,30,44,.45), 0 0 54px rgba(255,95,196,.3), 0 0 80px rgba(98,160,255,.22);
+  --slab-glow-wavey: 0 0 28px rgba(60,140,230,.4), 0 0 60px rgba(60,140,230,.18);
+}
+
+/* ===== The dark things on a light page: card faces, slabs, booster packs, the Daily spin, the battle banner on Home,
+   the game's toast. Inside them every token is the dark one again, so they look exactly as in dark. ===== */
+html[data-theme=light] :is(.mc, .tile, .slab:not(.btn), .mslab, .pack, .wheel, .hero-battle, .toast) {
+  color-scheme: dark;
+  --ui-bg-base: #0c0b11;
+  --ui-panel: rgba(255,255,255,.07);
+  --ui-panel-strong: rgba(255,255,255,.12);
+  --ui-line: rgba(255,255,255,.16);
+  --ui-panel-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 20px 40px rgba(0,0,0,.35);
+  --ui-text: #f6f4fb;
+  --ui-muted: #bdb8d2;
+  --ui-faint: #8f8aa8;
+  --ui-accent: #7cffb0;
+  --ui-accent-text: #0d0b14;
+  --ui-coin: #ffd36e;
+  --ui-them: #ffb35c;
+  --ui-danger: #ff5a6e;
+  --ui-glow: 0 0 30px rgba(124,255,176,.45);
+  --ui-coin-fill: initial; --ui-on-gold: initial; --ui-sheet: initial; --ui-solid: initial; --ui-well: initial; --ui-wash: initial;
+  --ui-wash-2: initial; --ui-float: initial; --ui-float-hover: initial; --ui-veil: initial; --ui-flash: initial; --ui-toast: initial;
+  --ui-up: initial; --ui-bad: initial; --ui-warn: initial; --ui-prime: initial; --ui-link: initial;
+}
+html[data-theme=light] :is(.slab:not(.btn), .mslab, .wheel, .toast) { color: var(--ui-text); }
+
+/* The logo: the white Obby mark turns dark. */
+html[data-theme=light] .dash-logo img { filter: brightness(0); opacity: .88; }
+
+/* Slabs: the clear case needs the dark behind it that it always had, and a softer shadow on white. */
+html[data-theme=light] .mslab:not(.wv) { background: var(--slab-case), #1b1826; }
+html[data-theme=light] .mslab { box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 calc(var(--slab-pad) * .5) rgba(255,255,255,.05), 0 10px 24px rgba(46,34,96,.24), var(--glow, 0 0 0 transparent); }
+html[data-theme=light] .slab:not(.btn):not(.wv) { background: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,.04) 45%, rgba(255,255,255,.1)), #1b1826; }
+html[data-theme=light] .slab:not(.btn):not(.ten):not(.grail):not(.wv) { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 calc(var(--g, .5) * 30px) rgba(80,130,230,calc(var(--g, .5) * .3)), 0 8px 20px rgba(46,34,96,.22); }
+html[data-theme=light] .slab.grail:not(.wv) { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 24px rgba(190,30,44,.45), 0 0 54px rgba(255,95,196,.3), 0 0 80px rgba(98,160,255,.22); }
+
+/* Rainbow words: darker stops, the pastel ones vanish on white. */
+html[data-theme=light] .rainbow,
+html[data-theme=light] .sh-grade .slab-rainbow { background-image: linear-gradient(90deg, #c2187f, #a86a00, #08703f, #1463a8, #7c3fc4); }
+html[data-theme=light] .rtag.r-wavey { color: #115d9e; }
+
+/* Chips on a white page need a fill to be seen. */
+html[data-theme=light] .chip:where(:not(.on, .coins)) { background: var(--ui-panel-strong); }
+
+/* Pop-ups and floating bars: solid white and a soft shadow, no edge lines. */
+html[data-theme=light] .st-sure section { background: var(--ui-bg-base); }
+html[data-theme=light] :is(.panel, .coll-view-in, .mk-look-in, .cz-panel, .bh-toast, .nv-bar, .sell-bar, .deck-panel, .cl-zoom, .pick-free, .ci-search) { border-color: transparent; }
+html[data-theme=light] :is(.mk-look-in, .bh-toast, .nv-bar, .deck-mode .deck-panel, .sell-bar, .x-close, .side-arrow, .panel) { box-shadow: 0 10px 34px rgba(46,34,96,.18); }
+html[data-theme=light] .st-card { filter: drop-shadow(0 8px 16px rgba(46,34,96,.25)); }
+html[data-theme=light] .fan .mc { box-shadow: 0 10px 24px rgba(46,34,96,.25); }
+
+/* Profile's switches (Animations, Look): both choices are a button you can see; the chosen one is solid. */
+html[data-theme=light] :is(.pf-anim, .pf-theme) .seg button:not(.on) { background: var(--ui-wash); }
+html[data-theme=light] :is(.pf-anim, .pf-theme) .seg button.on { background: var(--ui-text); color: #fff; }
+
+/* The Daily challenge's empty steps. */
+html[data-theme=light] .mk-steps i:not(.on) { background: rgba(34,24,72,.18); }

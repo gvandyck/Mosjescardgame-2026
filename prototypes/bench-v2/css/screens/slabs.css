@@ -96,7 +96,7 @@
 .slab-shelf h2 small { font: 700 14px/1 var(--font-body); color: var(--ui-muted); margin-left: 6px; }
 .slab-grid { display: grid; grid-template-columns: repeat(auto-fill, var(--tile-w)); gap: 18px 12px; justify-content: center; }
 .slab-tile { all: unset; cursor: pointer; position: relative; display: block; border-radius: 12px; }
-.slab-tile .pin { position: absolute; top: -8px; right: -4px; padding: 4px 8px; border-radius: var(--r-chip); background: var(--ui-coin); color: #0d0b14; font: 800 11px/1 var(--font-body); letter-spacing: .06em; text-transform: uppercase; }
+.slab-tile .pin { position: absolute; top: -8px; right: -4px; padding: 4px 8px; border-radius: var(--r-chip); background: var(--ui-coin-fill, var(--ui-coin)); color: #0d0b14; font: 800 11px/1 var(--font-body); letter-spacing: .06em; text-transform: uppercase; }
 @keyframes slab-spin { to { transform: rotate(360deg); } }
 
 /* ===== #slabs-grade: pick a card ===== */
@@ -108,7 +108,7 @@
 .slabs-page .pick.on .mc { box-shadow: 0 0 0 3px var(--ui-accent), var(--ui-glow); transform: translateY(-3px); }
 .slabs-page .pk-n { font: 600 12px/1 var(--font-body); color: var(--ui-muted); min-height: 14px; }
 .slabs-page .pick.on .pk-n { color: var(--ui-accent); }
-.slabs-page .seal-panel { position: sticky; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 2; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: rgba(20,17,30,.82); }
+.slabs-page .seal-panel { position: sticky; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 2; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--ui-sheet, rgba(20,17,30,.82)); }
 .slabs-page .seal-panel h2 { font-size: 18px; }
 .slabs-page .seal-left { color: var(--ui-muted); font-size: 13.5px; }
 .slabs-page .seal-panel .slab-hint { text-align: left; }
@@ -144,7 +144,7 @@
 .slabs-page .rp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .slabs-page .rp-head small { color: var(--ui-muted); font-size: 12px; }
 .slabs-page .parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.slabs-page .part { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 12px; background: rgba(0,0,0,.28); text-align: center; }
+.slabs-page .part { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 12px; background: var(--ui-well, rgba(0,0,0,.28)); text-align: center; }
 .slabs-page .part b { font: 800 22px/1 var(--font-head); }
 .slabs-page .part span { font: 700 12px/1.1 var(--font-body); }
 .slabs-page .part small { display: none; color: var(--ui-faint); font-size: 11.5px; line-height: 1.3; }
@@ -160,7 +160,7 @@
 .slabs-page .how ul { margin: 10px 0 0; padding-left: 18px; color: var(--ui-muted); font-size: 14px; line-height: 1.5; display: flex; flex-direction: column; gap: 6px; }
 
 /* ===== Condition: your own guess before grading (pick panel + Collection's card viewer) ===== */
-.cond { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: var(--r-btn); background: rgba(0,0,0,.28); border: 1px solid var(--ui-line); color: var(--ui-text); text-align: left; }
+.cond { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: var(--r-btn); background: var(--ui-well, rgba(0,0,0,.28)); border: 1px solid var(--ui-line); color: var(--ui-text); text-align: left; }
 .cond h3 { margin: 0; font: 800 15px/1.2 var(--font-head); }
 .cond-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .cond-head small { color: var(--ui-muted); font-size: 12px; }
@@ -181,7 +181,7 @@
 /* The close-up: the picture shifts off-centre and scratches show, as much as the clue says */
 .cond-look { --look-w: 96px; position: relative; flex: none; width: var(--look-w); line-height: 0; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 8px; }   /* the card draws its own corners (condition) */
 .cond-look .cl-zoom { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); white-space: nowrap; padding: 4px 8px; border-radius: 999px;
-  background: rgba(8,6,14,.82); border: 1px solid var(--ui-line); color: var(--ui-text); font: 700 11px/1 var(--font-body); pointer-events: none; }
+  background: var(--ui-solid, rgba(8,6,14,.82)); border: 1px solid var(--ui-line); color: var(--ui-text); font: 700 11px/1 var(--font-body); pointer-events: none; }
 .cond-look:hover .cl-zoom, .cond-look:focus-visible .cl-zoom { background: var(--ui-text); color: var(--ui-accent-text); }
 .cond-look:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 3px; }
 /* The close-up shows the copy's real condition on the card itself (css/condition.css, SLABS-UPDATE 30 Nov). */
@@ -276,7 +276,7 @@
 .slabs-page .gr-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .slabs-page .gr-text span { color: var(--ui-muted); font-size: 13.5px; }
 .slabs-page .gr-text .gr-back { color: var(--ui-coin); font-weight: 700; }
-.slabs-page .gr-express { align-self: flex-start; padding: 2px 8px; border-radius: var(--r-chip); background: var(--ui-accent); color: #0d0b14; font: 800 11px/1.4 var(--font-body); text-transform: uppercase; letter-spacing: .04em; }
+.slabs-page .gr-express { align-self: flex-start; padding: 2px 8px; border-radius: var(--r-chip); background: var(--ui-accent); color: var(--ui-accent-text); font: 800 11px/1.4 var(--font-body); text-transform: uppercase; letter-spacing: .04em; }
 .slabs-page .gr-item .btn { flex: none; min-height: 44px; }
 .slabs-page .sent-box { padding: 18px; display: flex; gap: 16px; align-items: center; }
 .slabs-page .sent-card { flex: none; width: 108px; }

@@ -17,7 +17,8 @@ If something you need isn't drawn there, ask Gandalf instead of inventing it.
 - A near-black ground (`--ui-bg-base`) with a soft red glow on the opponent's half and a soft blue glow on yours (`--ui-bg`), behind frosted panels (`--ui-panel`, `--ui-line`, `--ui-blur`).
 - **Blur goes on panels, bars and sheets only, never on top of cards.** Blur over animated art stutters on phones.
 - Cards are always black (`--card-black`) with full-bleed art. They are the brightest, most saturated thing on screen, and the chrome stays quiet around them.
-- A new screen must look like it belongs next to the existing seven. Don't add a new palette, a light theme or a new surface style.
+- A new screen must look like it belongs next to the existing seven. Don't add a new palette or a new surface style.
+- **Light mode** (Gandalf, 7 Dec 2026): everything outside battle and pack opening can be light (switch on Profile, dark by default). Its tokens are in `prototypes/bench-v2/css/theme-light.css`. Write new CSS with tokens; where a screen needs its own dark colour, write `var(--ui-sheet, <dark colour>)` or another token from that file, so light can replace it. Cards, slabs and packs look the same in both.
 
 ## 2. Typography: two typefaces, used with conviction
 

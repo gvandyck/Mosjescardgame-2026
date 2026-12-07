@@ -10,7 +10,7 @@
 }
 
 /* Coins pill */
-.coin { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--ui-coin);
+.coin { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--ui-coin-fill, var(--ui-coin));
   box-shadow: inset 0 0 0 2px rgba(0,0,0,.18), 0 0 8px rgba(255,211,110,.45); vertical-align: -2px; flex: none; }
 .coins { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px 0 11px; border-radius: var(--r-chip);
   background: var(--ui-panel-strong); border: 1px solid var(--ui-line); white-space: nowrap; }
@@ -48,7 +48,7 @@
 .booster .what { font-size: 13px; font-weight: 600; }
 .buy { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 .buy .btn { flex: 1 1 120px; min-height: 52px; font-size: 15px; gap: 6px; }
-.buy .btn small { font: 700 11px/1 var(--font-body); padding: 3px 6px; border-radius: 999px; background: var(--ui-coin); color: #0d0b14; }
+.buy .btn small { font: 700 11px/1 var(--font-body); padding: 3px 6px; border-radius: 999px; background: var(--ui-coin-fill, var(--ui-coin)); color: #0d0b14; }
 .store .err { font-size: 13px; }
 
 .inside { padding: 14px 16px; border-radius: 20px; display: flex; flex-direction: column; gap: 10px; }

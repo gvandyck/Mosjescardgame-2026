@@ -14,19 +14,19 @@
   box-shadow: 0 0 0 3px var(--ui-coin), 0 10px 26px rgba(255,211,110,.35); }
 .sell-mode .cell.new { outline: 0; }
 .pick-slot { position: absolute; top: -9px; right: -6px; z-index: 3; }
-.pick-free { display: inline-block; background: rgba(13,11,20,.82); border: 1px solid var(--ui-line); color: var(--ui-muted);
+.pick-free { display: inline-block; background: var(--ui-solid, rgba(13,11,20,.82)); border: 1px solid var(--ui-line); color: var(--ui-muted);
   font: 700 11px/1 var(--font-body); border-radius: 999px; padding: 4px 8px; pointer-events: none; }
-.pick-badge { display: inline-flex; align-items: center; gap: 4px; background: var(--ui-coin); color: #1a1030; border-radius: 999px;
+.pick-badge { display: inline-flex; align-items: center; gap: 4px; background: var(--ui-coin-fill, var(--ui-coin)); color: #1a1030; border-radius: 999px;
   padding: 2px 9px 2px 2px; font: 800 13px/1 var(--font-body); box-shadow: 0 4px 12px rgba(0,0,0,.45); }
 .pick-badge small { font-weight: 700; opacity: .65; }
-.pick-minus { position: relative; width: 26px; height: 26px; border-radius: 50%; border: 0; background: #1a1030; color: var(--ui-coin);
+.pick-minus { position: relative; width: 26px; height: 26px; border-radius: 50%; border: 0; background: #1a1030; color: var(--ui-coin-fill, var(--ui-coin));
   font: 800 16px/1 var(--font-body); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .pick-minus::before { content: ''; position: absolute; inset: -9px; }   /* a 44px tap area */
 .pick-minus:focus-visible { outline: 2px solid var(--ui-text); outline-offset: 2px; }
 
 /* The bar: sticks to the bottom while you scroll the grid (above the phone menu). */
 .sell-bar { position: sticky; bottom: 12px; z-index: 5; margin-top: 18px; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px;
-  border-radius: 16px; background: rgba(20,16,32,.82); border: 1px solid rgba(255,211,110,.3); -webkit-backdrop-filter: var(--ui-blur); backdrop-filter: var(--ui-blur);
+  border-radius: 16px; background: var(--ui-sheet, rgba(20,16,32,.82)); border: 1px solid rgba(255,211,110,.3); -webkit-backdrop-filter: var(--ui-blur); backdrop-filter: var(--ui-blur);
   box-shadow: var(--ui-panel-shadow); animation: sell-up .3s cubic-bezier(.2,.9,.3,1.1) both; }
 .sell-sum { flex: 1; color: var(--ui-muted); font: 600 14px/1.2 var(--font-body); }
 .sell-sum b { color: var(--ui-text); }
