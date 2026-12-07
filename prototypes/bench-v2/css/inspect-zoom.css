@@ -1,0 +1,17 @@
+/* Bench v2: the inspect zoom (js/inspect-zoom.js). Transform and opacity only; the card itself never fades while it flies. */
+:root { --zoom-in: 180ms; --zoom-out: 140ms; --zoom-fade: 150ms; --zoom-ease: cubic-bezier(.2,.8,.2,1); }
+.zfly { position: fixed; z-index: 64; pointer-events: none; line-height: 0; transform-origin: 50% 50%; will-change: transform; }
+.zfly > .mc { line-height: normal; }
+.zfly.in { animation: zfly-in var(--zoom-in) var(--zoom-ease) both; }
+.zfly.out { animation: zfly-out var(--zoom-out) ease-in both; }
+.zfly.gone { animation: zfly-gone var(--zoom-out) ease-in both; }
+.zfly.fade { animation: zfade var(--zoom-fade) ease-in reverse both; }
+@keyframes zfly-in { from { transform: translate(var(--zx), var(--zy)) scale(var(--zs)); } to { transform: none; } }
+@keyframes zfly-out { from { transform: none; } to { transform: translate(var(--zx), var(--zy)) scale(var(--zs)); } }
+@keyframes zfly-gone { to { transform: scale(.96); opacity: 0; } }
+@keyframes zfade { from { opacity: 0; } }
+.zfade-in { animation: zfade var(--zoom-fade) ease-out both; }
+.zshade { position: fixed; inset: 0; z-index: 49; pointer-events: none; background: var(--ui-scrim); animation: zfade var(--zoom-out) ease-in reverse both; }
+.zfly-hidden { visibility: hidden !important; }
+html[data-anim=fast] { --zoom-in: 90ms; --zoom-out: 70ms; --zoom-fade: 75ms; }   /* Menu → Animations → Fast: half */
+@media (prefers-reduced-motion: reduce) { html:root { --zoom-fade: 100ms; } }
