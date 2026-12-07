@@ -19,6 +19,7 @@ export async function connect({ config, emulator }) {
     fs.connectFirestoreEmulator(db, '127.0.0.1', 8080);
   }
   const playerRef = (uid) => fs.doc(db, 'players', uid);
+  const siteRef = fs.doc(db, 'site', 'status');
 
   return {
     emulator: !!emulator,
@@ -34,13 +35,17 @@ export async function connect({ config, emulator }) {
       const token = JSON.stringify({ sub: 'g-' + email.replace(/\W/g, ''), email, email_verified: true });
       return authMod.signInWithCredential(auth, authMod.GoogleAuthProvider.credential(token));
     },
-    /* { admin } when this email is on the admin list, else null */
+    /* { admin } when this email is on the admin list, else null; throws when it could not be read */
     async invite(email) {
-      try {
-        const s = await fs.getDoc(fs.doc(db, 'allowlist', String(email).toLowerCase()));
-        return s.exists() ? { admin: s.data().admin === true } : null;
-      } catch (e) { return null; }
+      const s = await fs.getDoc(fs.doc(db, 'allowlist', String(email).toLowerCase()));
+      return s.exists() ? { admin: s.data().admin === true } : null;
     },
+    /* "Take a break" (js/app/closed.js): site/status { closed }. Read before sign-in; only the Firebase console writes it. */
+    async siteClosed() { const s = await fs.getDoc(siteRef); return s.exists() && s.data().closed === true; },
+    /* cb(closed) with what the server says, now and on every change. */
+    watchSite: (cb) => fs.onSnapshot(siteRef, { includeMetadataChanges: true },
+      (s) => { if (!s.metadata.fromCache) cb(s.exists() && s.data().closed === true); },
+      (e) => console.warn('[cloud] site status', e && e.code)),
     async loadPlayer(uid) { const s = await fs.getDoc(playerRef(uid)); return s.exists() ? s.data() : null; },
     /* The whole player document; resolves when the server has it (stays pending while offline). */
     savePlayer: (uid, data) => fs.setDoc(playerRef(uid), data),

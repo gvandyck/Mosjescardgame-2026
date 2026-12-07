@@ -41,6 +41,9 @@
   };
 
   function resolve(name) {
+    /* "Take a break" (js/app/closed.js): while the game is closed, players get that page whatever they ask for. */
+    if (Save.mode === 'cloud' && Save.cloud.shut()) return 'closed';
+    if (name === 'closed') return Shell.home();
     const r = routes[name];
     if (!r) return Shell.home();
     if (r.needsPlayer && !Save.current()) return 'login';
