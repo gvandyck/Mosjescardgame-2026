@@ -389,7 +389,7 @@ test('Condition on the card + the Obby grail: flaws show one mark each, a 10 non
   expect(errors).toEqual([]);
 });
 
-test('Numbered toppers (7 Dec): a Wavey 10 is revealed as No. 1/1; the next one of that card grades 9.5', async ({ page }) => {
+test('Numbered toppers (7 Dec): every Wavey 10 gets the next number, with no limit, and stays a 10', async ({ page }) => {
   await page.goto(URL);
   const send = () => page.evaluate(() => {
     const S = window.MosjesSave, C = window.MosjesCopies;
@@ -408,13 +408,13 @@ test('Numbered toppers (7 Dec): a Wavey 10 is revealed as No. 1/1; the next one 
   const reveal = async () => { const id = await send(); return page.evaluate((x) => window.MosjesSlabs.reveal(x), id); };
   const first = await reveal();
   expect(first.grade).toBe(10);
-  expect(first.topper).toEqual({ no: 1, of: 1 });
+  expect(first.topper.no).toBe(1);
   const second = await reveal();
-  expect(second.grade).toBe(9.5);
-  expect(second.topper).toBeUndefined();
-  await page.evaluate((id) => window.MosjesSlabs.open(id), first.id);
-  await expect(page.locator('#screen .detail-head .eyebrow')).toContainText('No. 1/1');
-  await expect(page.locator('#screen .detail-stage .sl-no')).toHaveText('No. 1/1');
+  expect(second.grade).toBe(10);
+  expect(second.topper.no).toBe(2);
+  await page.evaluate((id) => window.MosjesSlabs.open(id), second.id);
+  await expect(page.locator('#screen .detail-head .eyebrow')).toContainText('No. 2');
+  await expect(page.locator('#screen .detail-stage .sl-no')).toHaveText('No. 2');
   if (SHOTS) { await page.setViewportSize({ width: 1920, height: 1080 }); await page.screenshot({ path: SHOTS + '/slab-topper-1920.png' }); }
 });
 

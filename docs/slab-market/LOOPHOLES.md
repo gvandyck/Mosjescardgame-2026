@@ -32,7 +32,7 @@ Tests: `tests/proto-bench-v2/market-loops.test.ts` (the greediest possible playe
 - **Your own save is yours to write**: coins, cards, slabs (and so the price stamp). The big one.
 - The shared price world: Heat, Trending, trader wallets, the list of today's deals.
 - Your own Trade offers and the "5 quick sells a day" counter.
-- Topper numbers can be grabbed with made-up slabs; supply counts can be faked.
+- Topper numbers (no limit since 7 Dec) can be pushed up with made-up slabs; supply counts can be faked.
 - The sales history can get made-up rows.
 - A second account's free coins and packs can be handed over. Rules could allow only invited accounts in the Market.
 

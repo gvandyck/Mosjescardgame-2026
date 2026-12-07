@@ -29,25 +29,26 @@ describe('benchSupply: how many of each card you hold', () => {
   });
 });
 
-describe('toppers: numbers are only ever added, at most 1 Wavey 10 and 3 Confetti 10 per card', () => {
-  const top = (finish, ids) => ({ finish, ids });
-  it('Wavey (stored under its first name, so old numbers stay taken): one number, ever', async () => {
+describe('toppers: numbers are only ever added, with no limit', () => {
+  const top = (finish, list) => ({ finish, list });
+  it('Wavey (stored under its first name, so old numbers stay taken): one at a time, the earlier ones stay', async () => {
     const ref = (u) => doc(as(u), 'toppers/gym_vissa');
     await assertSucceeds(setDoc(ref('gan'), top('vissa', ['a'])));
-    await assertFails(setDoc(ref('san'), top('vissa', ['a', 'b'])));
+    await assertSucceeds(setDoc(ref('san'), top('vissa', ['a', 'b'])));
     await assertFails(setDoc(ref('san'), top('vissa', ['b'])));
     await assertFails(setDoc(doc(as('san'), 'toppers/gym_wavey'), top('wavey', ['b'])));   // no second list for the same card
     await assertFails(deleteDoc(ref('san')));
   });
-  it('Confetti: up to three, appended one at a time, the earlier ones stay', async () => {
+  it('Confetti: past three, appended one at a time', async () => {
     const ref = (u) => doc(as(u), 'toppers/gym_confetti');
     await assertFails(setDoc(ref('gan'), top('confetti', ['a', 'b'])));
     await assertSucceeds(setDoc(ref('gan'), top('confetti', ['a'])));
     await assertFails(setDoc(ref('san'), top('confetti', ['x', 'b'])));
     await assertSucceeds(setDoc(ref('san'), top('confetti', ['a', 'b'])));
     await assertSucceeds(setDoc(ref('gan'), top('confetti', ['a', 'b', 'c'])));
-    await assertFails(setDoc(ref('gan'), top('confetti', ['a', 'b', 'c', 'd'])));
-    await assertFails(setDoc(ref('gan'), top('confetti', ['a', 'b'])));
+    await assertSucceeds(setDoc(ref('gan'), top('confetti', ['a', 'b', 'c', 'd'])));
+    await assertFails(setDoc(ref('gan'), top('confetti', ['a', 'b', 'c', 'd', 'x'.repeat(61)])));
+    await assertFails(setDoc(ref('gan'), { finish: 'confetti', ids: ['a', 'b', 'c', 'd', 'e'] }));   // a tab from the limit
   });
   it('the finish must match the name of the list; signed out nothing', async () => {
     await assertFails(setDoc(doc(as('gan'), 'toppers/gym_vissa'), top('confetti', ['a'])));

@@ -42,8 +42,7 @@
       st.packed[t.id] = day;
       const best = Store.roll(pack.id).map((c) => ({ cardId: c.id, finish: c.finish, v: valueOf(c.id, 8, c.finish) })).sort((a, b) => b.v - a.v)[0];
       if (!best) return;
-      let g = Copies.rollGrade(rng, best.finish);
-      if (g >= 10 && (C().toppers || {})[best.finish]) g = 9.5;   // numbered toppers only come from players' cards
+      const g = Copies.rollGrade(rng, best.finish);   // a 10 stays a 10 (7 Dec: drop rates decide how rare it is)
       const inAt = Math.round(now - rng() * 2700000);   // some time in the last 45 minutes
       out.push({ trader: t, slab: { cardId: best.cardId, finish: best.finish, grade: g, holo: best.finish !== 'normal', scores: Copies.scoresFor(g, rng), at: inAt, inAt } });
     });

@@ -291,14 +291,14 @@
       return ok({ declined: true });
     },
 
-    /* A number for a topper slab (js/market/toppers.js). { no, of }, or { full: true } when every number is taken. */
+    /* A number for a topper slab (js/market/toppers.js): { no }. */
     claimTopper(slab) {
-      const Tp = global.MosjesToppers, of = Tp.max(slab);
-      if (!of) return ok({});
-      const st = W.load(), key = Tp.key(slab), r = Tp.claim(st.toppers[key], slab.id, of);
+      const Tp = global.MosjesToppers;
+      if (!Tp.numbered(slab)) return ok({});
+      const st = W.load(), key = Tp.key(slab), r = Tp.claim(st.toppers[key], slab.id);
       st.toppers[key] = r.ids;
       W.save();
-      return ok(r.no ? { no: r.no, of } : { full: true });
+      return ok({ no: r.no });
     },
 
     /* Admin (godmode) and the dev panel. friend: a friend's name, or nothing for a random one. */

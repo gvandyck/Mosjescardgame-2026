@@ -28,8 +28,8 @@
        that exist → price factor. Rows [up to this many, factor]; 0 = more than that. Suggested numbers: tune after playtests.
        It is part of the price on screen, for buying and for selling. */
     supply: { on: true, normal: [[5, 1.3], [20, 1], [0, 0.8]], foil: [[1, 1.5], [3, 1.2], [0, 1]] },
-    /* Numbered toppers (7 Dec): per card at most this many slabs of grade 10 in that version, stamped "1/1", "2/3"… */
-    toppers: { wavey: 1, confetti: 3 },
+    /* Numbered toppers (7 Dec): a grade 10 in these versions gets a number per card, "No. 4". No limit. */
+    toppers: { wavey: true, confetti: true },
     belowSixStep: 0.7,                       // below grade 6: p6 × 0.7^(6 − g)
     finish: { normal: 1, holo: 1.8, confetti: 5, wavey: 15 },   // Wavey 15: placeholder (7 Dec)
     finishMinGrade: { holo: 8, confetti: 8.5, wavey: 9.5 },   // a foil copy never drops below this grade (Gandalf, 7 Dec)
@@ -86,7 +86,7 @@
     minListPrice: 50,
     listDays: [1, 3, 7],
     /* A loose card (not slabbed): this part of its value at its grade and finish, without swings (js/app/sell-raw.js).
-       A better card never pays less than a worse one; "Sell all" is these numbers added up (js/app/sell-bulk.js). */
+       A better card never pays less than a worse one; "Sell bulk" is these numbers added up (js/app/sell-bulk.js). */
     rawSell: { share: 0.08, min: 1 },
     /* Selling has no wait and no daily limit (Gandalf, 7 Dec: the traders pay so little that there is nothing to rush).
        Both can be switched back on here, or in config/market: minutes a bought slab waits before it can be sold or listed,

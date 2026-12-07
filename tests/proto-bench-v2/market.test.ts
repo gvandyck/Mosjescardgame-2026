@@ -415,28 +415,29 @@ describe('supply: how many exist moves the price (Gandalf, 7 Dec)', () => {
   });
 });
 
-describe('numbered toppers (Gandalf, 7 Dec): at most 1 Wavey 10 and 3 Confetti 10 per card', () => {
+describe('numbered toppers (Gandalf, 7 Dec): every Confetti or Wavey 10 gets a number, with no limit', () => {
   const Tp = () => ctx.MosjesToppers;
   const top = (id: string, finish: string, grade = 10) => ({ id, cardId: 'gym', finish, grade });
-  it('only a 10 in a limited version is a topper', () => {
-    expect([top('a', 'wavey'), top('a', 'confetti'), top('a', 'holo'), top('a', 'normal'), top('a', 'wavey', 9.5)].map((s) => Tp().max(s))).toEqual([1, 3, 0, 0, 0]);
-    expect(Tp().text({ topper: { no: 2, of: 3 } })).toBe('2/3');
+  const claim = async (id: string, finish = 'confetti') => JSON.parse(JSON.stringify(await M.claimTopper(top(id, finish))));
+  it('only a 10 in Confetti or Wavey is numbered, and it reads as just the number', () => {
+    expect([top('a', 'wavey'), top('a', 'confetti'), top('a', 'holo'), top('a', 'normal'), top('a', 'wavey', 9.5)].map((s) => Tp().numbered(s))).toEqual([true, true, false, false, false]);
+    expect(Tp().text({ topper: { no: 2, of: 3 } })).toBe('2');   // a number given out while there was a limit
     expect(Tp().text({})).toBe('');
   });
-  it('numbers are handed out in order, once per slab, until they are gone', async () => {
-    const claim = async (id: string, finish = 'confetti') => JSON.parse(JSON.stringify(await M.claimTopper(top(id, finish))));
-    expect(await claim('a')).toEqual({ no: 1, of: 3 });
-    expect(await claim('b')).toEqual({ no: 2, of: 3 });
-    expect(await claim('a')).toEqual({ no: 1, of: 3 });
-    expect(await claim('c')).toEqual({ no: 3, of: 3 });
-    expect(await claim('d')).toEqual({ full: true });
-    expect(await claim('d', 'wavey')).toEqual({ no: 1, of: 1 });
-    expect(await claim('e', 'wavey')).toEqual({ full: true });
+  it('numbers are handed out in order, once per slab, and never run out', async () => {
+    for (const [id, no] of [['a', 1], ['b', 2], ['a', 1], ['c', 3], ['d', 4], ['e', 5]] as const) expect(await claim(id)).toEqual({ no });
+    expect(await claim('d', 'wavey')).toEqual({ no: 1 });
+    expect(await claim('e', 'wavey')).toEqual({ no: 2 });
+  });
+  it('the online list goes on from the numbers given out before', () => {
+    expect(Tp().listOf({ ids: ['a', 'b', 'c'] })).toEqual(['a', 'b', 'c']);
+    expect(Tp().listOf({ list: ['a', 'b', 'c', 'd'] })).toEqual(['a', 'b', 'c', 'd']);
+    expect(Tp().listOf(false)).toEqual([]);
   });
   it('the dev reset keeps the numbers: slabs stay, so their numbers do', async () => {
     await M.claimTopper(top('a', 'wavey'));
     await M.dev.reset();
-    expect((await M.claimTopper(top('b', 'wavey'))).full).toBe(true);
+    expect((await claim('b', 'wavey')).no).toBe(2);
   });
 });
 
@@ -462,7 +463,7 @@ describe('the traders (Gandalf, 7 Dec): all pay the same and never run out of co
     await M.dev.jump(24 * 3600e3);
     expect([me().coins, W.load().listings.length]).toEqual([coins, 1]);
   });
-  it('they open boosters and put the best card on the shelf, never a numbered topper', () => {
+  it('they open boosters and put the best card on the shelf, at the grade it rolls', () => {
     ctx.MosjesStore = { data: { packs: [{ id: 'booster', price: 100 }] }, roll: () => [{ id: 'gym', finish: 'normal' }, { id: 'kannetje-melk', finish: 'confetti' }, { id: 'gym', finish: 'wavey' }] };
     try {
       const state = N().state(null), value = (id: string, g: number, f: string) => Pr.live(id, g, f, 1, false);
@@ -471,7 +472,8 @@ describe('the traders (Gandalf, 7 Dec): all pay the same and never run out of co
       expect(early.length).toBe(4);   // each at its own hour: four by 8 o'clock
       const late = N().pulls(state, [], value, rng(4), night);
       expect(late.length).toBe(6);   // the rest later that day, nobody twice
-      expect(early.concat(late).every((p: any) => p.slab.finish === 'wavey' && p.slab.grade === 9.5)).toBe(true);   // the best card, never a 10
+      expect(early.concat(late).every((p: any) => p.slab.finish === 'wavey' && p.slab.grade >= 9.5)).toBe(true);   // the best card
+      expect(early.concat(late).some((p: any) => p.slab.grade === 10)).toBe(true);   // a 10 stays a 10
       expect(early.every((p: any) => p.slab.inAt <= morning && p.slab.inAt > morning - 3600e3)).toBe(true);
     } finally { delete ctx.MosjesStore; }
   });
