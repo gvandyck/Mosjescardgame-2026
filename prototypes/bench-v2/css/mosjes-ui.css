@@ -19,6 +19,8 @@
   --ui-panel-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 20px 40px rgba(0,0,0,.35);
   --ui-header: rgba(13,11,20,.35);
   --ui-scrim: rgba(8,6,14,.72);
+  --ui-modal: color-mix(in srgb, #8f8aa8 24%, #0c0b11);   /* solid fill of a pop-up box (card viewer) */
+  --ui-mat: color-mix(in srgb, #8f8aa8 70%, #0c0b11);   /* solid mid-tone behind a card you inspect (viewer, Zoom): --ui-faint over --ui-bg-base */
 
   /* Text */
   --ui-text: #f6f4fb;

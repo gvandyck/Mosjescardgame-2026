@@ -1,6 +1,6 @@
 /* Bench v2: super zoom on a card (Gandalf, 6 Dec 2026: "i need a super zoom on the cards preview").
    MosjesCardZoom.open(cardHtml): the card fills the screen; a tap magnifies it 2.5x at that spot, moving the pointer
-   or finger pans, another tap zooms back out. ✕, Esc or a tap on the dark backdrop closes it.
+   or finger pans, another tap zooms back out. ✕, Esc or a tap outside the mat closes it.
    It sits on <body>, above the Collection viewer, and swallows Esc and the arrow keys while it is open. Styles: css/card-zoom.css. */
 (function (global) {
   'use strict';
