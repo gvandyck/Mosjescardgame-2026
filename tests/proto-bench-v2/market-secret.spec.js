@@ -23,6 +23,7 @@ async function seeded(page) {
     });
     const st = W.load();
     st.bots = false;
+    window.MosjesMarketConfig.npcs.boosterEveryDays = 1e9;   // the shelf holds only what this test puts there
     st.stock = [mk('s-holo', 'coert-tech-savant', 10, 'holo'), mk('s-plain', 'gandoe-destroyer', 9, 'normal'), mk('s-vissa', 'ming-natural', 10, 'vissa')];
     st.listings = [{ id: 'l-vissa', slab: mk('x', 'binti-sharp-tongue', 10, 'vissa'), seller: 'someone-else', sellerName: 'Coert', price: 100, at: W.now(), ends: W.now() + 864e5 }];
     W.save();
@@ -89,5 +90,22 @@ test('your own Vissa slab cannot reach the Market or a friend', async ({ page })
   expect(r.showcase).toEqual(['normal']);
   await page.evaluate(() => window.MosjesSlabs.open('mine-n'));
   await expect(page.locator('#screen [data-do=sell]')).toHaveCount(1);   // other slabs sell as before
+  expect(errors).toEqual([]);
+});
+
+test('a trader whose booster holds a Vissa never puts it on the shelf', async ({ page }) => {
+  const errors = await seeded(page);
+  const out = await page.evaluate(() => {
+    const St = window.MosjesStore, roll = St.roll, cfg = window.MosjesMarketConfig.npcs;
+    St.roll = () => [{ id: 'ming-natural', finish: 'vissa' }, { id: 'coert-tech-savant', finish: 'holo' }];
+    cfg.boosterEveryDays = 1;
+    const coins = Object.fromEntries(window.MosjesNpcs.list().map((t) => [t.id, 1e6]));
+    const night = Date.parse('2026-12-07') + 22.5 * 3600e3;   // each trader opens at its own hour: by now all have
+    const got = window.MosjesNpcs.pulls({ day: '2026-12-07', packed: {}, coins }, [], () => 100, Math.random, night);
+    St.roll = roll;
+    return got.map((x) => x.slab.finish);
+  });
+  expect(out.length).toBeGreaterThan(0);
+  expect(out).not.toContain('vissa');
   expect(errors).toEqual([]);
 });
