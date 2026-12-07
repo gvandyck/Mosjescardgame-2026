@@ -9,13 +9,15 @@
   const H = () => global.MosjesMarketHeat;
   const T = () => global.MosjesMarketTime;
   const J = () => global.MosjesMarketJobs;
+  const N = () => global.MosjesNpcs;
+  const wallets = (c) => (c.w.npcs = N().pay(c.w.npcs, T().dayKey(c.now)));
   const heat = (c, cardId, kind, half) => { c.w.heat = H().applySale(c.w.heat, cardId, kind, half); };
   const getDoc = (path, key) => async (tx) => { const s = await tx.get(F.ref(path)); return { [key]: s.exists() ? Object.assign({}, s.data(), { id: s.id }) : null }; };
   const ok = (v) => Promise.resolve(v);
   const admin = () => global.MosjesSave.cloud.isAdmin();
 
   Object.assign(Fire, {
-    /* Sell a slab to the Market for 90% of the live price. */
+    /* Quick sell: to the trader with the best offer, else to the Market for the cheap fallback (js/market/npcs.js). */
     quickSell(slabId) {
       return F.act({ world: true }, getDoc('marketPlayers/' + F.uid, 'mp'), (c) => {
         const s = F.slabOf(c.p, slabId);
@@ -25,29 +27,33 @@
         if (F.holdMsg(c, s)) F.stop(F.holdMsg(c, s));
         const day = T().dayKey(c.now), q = c.mp && c.mp.quickSells && c.mp.quickSells.day === day ? c.mp.quickSells : { day, n: 0 };
         if (C().dailyQuickSellLimit && q.n >= C().dailyQuickSellLimit) F.stop('You can sell ' + C().dailyQuickSellLimit + ' slabs to the Market per day.');
-        const pay = Math.floor(F.price(c.w, s.cardId, s.grade, s.finish, c.now) * C().quickSellShare);
+        const npcs = wallets(c), offer = N().quote(npcs, F.stock, s.cardId, F.price(c.w, s.cardId, s.grade, s.finish, c.now, true), c.now);   // no supply bonus
+        const pay = offer.price, trader = offer.trader;
+        if (trader) npcs.coins[trader.id] -= pay;
         F.removeSlab(c.p, slabId);
         c.p.coins += pay;
         const ref = F.fs().doc(F.col('stock'));
-        c.tx.set(ref, Object.assign(F.bare(s), { id: null, inAt: c.now }));
-        F.sale(c, 'Q' + ref.id, { kind: 'quick', cardId: s.cardId, grade: s.grade, finish: s.finish || 'normal', price: pay, seller: c.uid, sellerName: c.name, buyer: 'market', ref: ref.id });
+        c.tx.set(ref, N().mark(Object.assign(F.bare(s), { id: null, inAt: c.now }), trader));
+        F.sale(c, 'Q' + ref.id, { kind: 'quick', cardId: s.cardId, grade: s.grade, finish: s.finish || 'normal', price: pay, seller: c.uid, sellerName: c.name,
+          buyer: trader ? trader.id : 'market', buyerName: trader ? trader.name : null, ref: ref.id });
         F.ledger(c, pay, 'quick-sell', ref.id);
         c.tx.set(F.ref('marketPlayers/' + c.uid), { quickSells: { day, n: q.n + 1 } }, { merge: true });
         heat(c, s.cardId, 'sell');
-        return { coins: pay };
+        return { coins: pay, buyer: trader ? trader.name : null };
       });
     },
     /* Buy a slab the Market holds, at the live price. */
     buy(stockId) {
       return F.act({ world: true }, getDoc('stock/' + stockId, 'x'), (c) => {
         if (!c.x) F.stop('Someone was faster: that slab is gone.');
-        const price = F.price(c.w, c.x.cardId, c.x.grade, c.x.finish, c.now);
+        const price = N().shopPrice(c.x, F.price(c.w, c.x.cardId, c.x.grade, c.x.finish, c.now));
         if (c.p.coins < price) F.stop('You need ' + price + ' coins.');
         const got = F.held(c, F.bare(c.x)); delete got.id; got.id = stockId; got.at = c.now;
         c.tx.delete(F.ref('stock/' + stockId));
+        if (c.x.owner) { const npcs = wallets(c); npcs.coins[c.x.owner] = (npcs.coins[c.x.owner] || 0) + price; }   // the trader gets your coins
         c.p.coins -= price;
         F.addSlab(c.p, got);
-        F.sale(c, 'S' + stockId, { kind: 'market', cardId: got.cardId, grade: got.grade, finish: got.finish || 'normal', price, buyer: c.uid, buyerName: c.name, seller: 'market', ref: stockId });
+        F.sale(c, 'S' + stockId, { kind: 'market', cardId: got.cardId, grade: got.grade, finish: got.finish || 'normal', price, buyer: c.uid, buyerName: c.name, seller: c.x.owner || 'market', sellerName: c.x.ownerName || null, ref: stockId });
         F.ledger(c, -price, 'market-buy', stockId);
         heat(c, got.cardId, 'buy');
         return { slab: got, price };
@@ -137,6 +143,21 @@
     /* After a won battle: each card in the winning deck gets the meta bonus (shared Heat). */
     battleWon(cardIds) {
       return F.act({ world: true, player: false }, null, (c) => { c.w.heat = H().meta(c.w.heat, cardIds); return {}; });
+    },
+    /* A number for a topper slab: toppers/{cardId_finish} { finish, ids }, only ever added to (firestore.rules). */
+    claimTopper(slab) {
+      const Tp = global.MosjesToppers, of = Tp.max(slab);
+      if (!of) return ok({});
+      return F.start().then(() => F.fs().runTransaction(F.api().db, async (tx) => {
+        const ref = F.ref('toppers/' + Tp.key(slab)), doc = await tx.get(ref);
+        const had = (doc.exists() && doc.data().ids) || [], r = Tp.claim(had, slab.id, of);
+        if (r.ids.length > had.length) tx.set(ref, { finish: slab.finish, ids: r.ids });
+        return r.no ? { no: r.no, of } : { full: true };
+      })).catch((e) => {
+        console.warn('[market] topper', e);
+        if (e && e.code === 'permission-denied') return {};   // rules not deployed yet: no number, the grade stays
+        return { error: 'The grader could not be reached. Try again in a moment.' };
+      });
     },
     /* Admin (Gandalf): start Trending for everyone. friend: a friend's name, or nothing for a random one. */
     startTrending(friend) {

@@ -20,20 +20,25 @@
     const level = pickWeighted(D.level, (r) => r[1], rng)[0];
     const pool = P().cards().filter((c) => P().levelOf(c.id) === level);
     const cardId = pool[Math.floor(rng() * pool.length)].id;
-    const [finish, grade] = pickWeighted(table || D.gradeFinish, (r) => r[2], rng);
+    const [finish, rolled] = pickWeighted(table || D.gradeFinish, (r) => r[2], rng);
+    const grade = capped(finish, rolled);
     const f = D.priceFactor[0] + rng() * (D.priceFactor[1] - D.priceFactor[0]);
     return { id: uid(rng, 'd'), cardId, grade, finish, scores: scores(grade, rng), price: Math.max(1, Math.round(priceOf(cardId, grade, finish) * f)),
       factor: f, at: now, ends: now + D.days * C().DAY, soldTo: null, isNew: true };
   }
 
+  /* The Market never makes a numbered topper itself (7 Dec: "the computer never sells the top cards"; config.toppers). */
+  const capped = (finish, g) => (g >= 10 && (C().toppers || {})[finish] ? 9.5 : g);
+
   /* One Trade offer for a slab you own: the Market gives a different card with a grade near yours (same finish;
-     never a Confetti 10 unless yours is one) plus coins, so what you get is 90%–115% of the live value you give. */
-  function makeTrade(slab, rng, priceOf, now) {
-    const T = C().trades, give = priceOf(slab.cardId, slab.grade, slab.finish || 'normal');
+     never a numbered topper) plus coins, so what you get is 90%–115% of the live value you give.
+     payOf = what the Market counts your slab as (without the supply bonus); priceOf = what its own card costs. */
+  function makeTrade(slab, rng, priceOf, now, payOf) {
+    const T = C().trades, give = (payOf || priceOf)(slab.cardId, slab.grade, slab.finish || 'normal');
+    if (capped(slab.finish, slab.grade) !== slab.grade) return null;   // a numbered topper: the Market makes no offer for it
     const target = give * (T.valueRange[0] + rng() * (T.valueRange[1] - T.valueRange[0]));
-    const fin = slab.finish || 'normal', grail = fin === 'confetti' && slab.grade >= 10;
-    let g = Math.max(1, Math.min(10, slab.grade + T.gradeSteps[Math.floor(rng() * T.gradeSteps.length)]));
-    if (fin === 'confetti' && g >= 10 && !grail) g = 9.5;
+    const fin = slab.finish || 'normal';
+    let g = capped(fin, Math.max(1, Math.min(10, slab.grade + T.gradeSteps[Math.floor(rng() * T.gradeSteps.length)])));
     const others = P().cards().filter((c) => c.id !== slab.cardId);
     for (; g >= 1; g -= 0.5) {
       const fits = others.map((c) => ({ id: c.id, v: priceOf(c.id, g, fin) })).filter((x) => x.v <= target)

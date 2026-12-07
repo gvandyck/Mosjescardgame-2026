@@ -180,7 +180,7 @@
     const html = '<div class="mslab ' + (g == null ? 'rolling' : tier(g)) + (grail ? ' cf10' : '') + (vissa ? ' vs' : '') + (opts.cls ? ' ' + opts.cls : '') + '" style="--sw:' + (opts.width || '240px') + '">' +
       '<div class="mslab-label">' + (grail || vissa ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') +
       '<div class="sl-text"><b>' + (grail ? 'OBBY GRAIL' : vissa ? 'MOSJES · ✦ VISSA' : 'MOSJES GRADING') + '</b><span class="sl-name">' + esc(title(d)) + (fin === 'confetti' ? ' · ✦ Confetti' : fin === 'holo' ? ' · ✦ Holo' : '') + '</span>' +
-      '<small>' + esc(typeof s.cert === 'string' ? s.cert : s.cert ? certText(s.cert) : 'Sealing…') + '</small></div>' +
+      '<small>' + esc(typeof s.cert === 'string' ? s.cert : s.cert ? certText(s.cert) : 'Sealing…') + (g != null && noText(s) ? ' · <span class="sl-no">No. ' + esc(noText(s)) + '</span>' : '') + '</small></div>' +
       '<div class="sl-grade"><span class="num' + (g === 10 && !grail && !vissa ? ' slab-rainbow' : '') + '">' + num + '</span><small>' + (g == null ? '&nbsp;' : labelOf(g)) + '</small></div></div>' +
       '<div class="mslab-well"><div class="sfoil">' + (H ? H.layers(cardHtml, d.id, { glare: false }) : cardHtml) + '</div></div>' +
       (H ? H.caseGlare() : '') + '</div>';
@@ -327,6 +327,7 @@
   /* ---------- #slabs: the vault ---------- */
   function renderVault(el) {
     syncHidden();
+    numberOld(Save.me());
     const p = Save.me(), list = slabsNewestFirst(p), top = featuredSlab(p), v = p.slabVault || {}, now = Date.now();
     const canPay = p.coins >= cheapestFee(), loose = Object.keys(p.collection).some((id) => p.collection[id] > 0);
     const cta = '<button class="btn primary big" data-do="grade">Slab a card · from ' + cheapestFee() + ' coins</button>' +
@@ -433,8 +434,45 @@
       if (b.dataset.do === 'again') { flow = FLOW0(); renderGrade(el); }
     };
   }
+  /* ---------- numbered toppers (7 Dec, js/market/toppers.js) ---------- */
+  const Tp = () => global.MosjesToppers;
+  const noText = (s) => (Tp() ? Tp().text(s) : '');
+  const needsNumber = (s) => !!(Tp() && global.MarketService && Tp().max(s) && !s.topper);
+  const claiming = new Set();
+  /* A limited 10 gets its number when you reveal it. Every number taken: the grader gives it a 9.5. */
+  async function numberThenReveal(g) {
+    if (claiming.has(g.id)) return null;
+    claiming.add(g.id);
+    const r = await global.MarketService.claimTopper(g.slab);
+    claiming.delete(g.id);
+    if (r.error) { if (global.MosjesConfirm) global.MosjesConfirm.open({ title: 'Not revealed yet', ok: 'OK', html: '<p>' + esc(r.error) + '</p>' }); return null; }
+    Save.changeMe((p) => {
+      const x = queue(p).find((q) => q.id === g.id);
+      if (!x) return;
+      if (r.no) x.slab.topper = { no: r.no, of: r.of };
+      else if (r.full) { x.slab.grade = 9.5; x.slab.scores = Copies.scoresFor(9.5, Math.random); }
+    });
+    return show(g.id);
+  }
+  /* 10s from before the numbers existed get one when you look at your vault, as long as there is one left (no downgrade). */
+  const asked = new Set();
+  function numberOld(p) {
+    (p.slabs || []).filter((s) => needsNumber(s) && !asked.has(s.id)).forEach((s) => {
+      asked.add(s.id);
+      global.MarketService.claimTopper(s).then((r) => {
+        if (!r.no) return;
+        Save.changeMe((q) => { const x = q.slabs.find((y) => y.id === s.id); if (x) x.topper = { no: r.no, of: r.of }; });
+        if (Shell.current() === 'slabs') refresh();
+      });
+    });
+  }
   /* A card back from the grader: into the vault, then the grade moment plays on #slabs-grade. */
   function reveal(id) {
+    const g = queueOf(Save.me()).find((x) => x.id === id);
+    if (g && isBack(g) && needsNumber(g.slab)) return numberThenReveal(g);   // a Promise: it asks the market first
+    return show(id);
+  }
+  function show(id) {
     const made = collect(id);
     if (!made) return null;
     stopTick();
@@ -472,7 +510,7 @@
     const s = flow.made, d = card(s.cardId), done = flow.step === 'result', g = s.grade;
     const left = p.collection[s.cardId] | 0;
     const head = g === 10 ? 'GEM MINT 10!' : g === 9.5 ? '9.5! One flaw from perfect.' : g >= 9 ? 'Mint ' + g + '. So close.' : g >= 7 ? 'Solid ' + g + '.' : 'Rough one: ' + g + '.';
-    const sub = g === 10 ? 'A perfect copy. It shines at the front of your Slab Vault.'
+    const sub = g === 10 ? (noText(s) ? 'Numbered ' + noText(s) + ': there are never more than ' + s.topper.of + ' of these. ' : '') + 'A perfect copy. It shines at the front of your Slab Vault.'
       : flawText(s.scores) + ' ' + (left > 0 ? 'You have ' + left + ' more loose cop' + (left === 1 ? 'y' : 'ies') + ' of ' + esc(d.name) + ' to try.' : 'Pull another ' + esc(d.name) + ' to chase a 10.');
     el.innerHTML = '<div class="shell-page slabs-page reveal-page">' + bar(p, done ? 'Graded' : 'Sealing', 'vault') +
       '<div class="reveal-stage' + (done && g === 10 ? ' ten' : '') + '"><i class="burst" aria-hidden="true"></i>' +
@@ -502,7 +540,7 @@
     const report = PARTS.map(([k, name, what]) => '<div class="part' + (scores[k] < 10 ? ' low' : '') + '"><b>' + scores[k] + '</b><span>' + name + '</span><small>' + (scores[k] < 10 ? Copies.flawWord(10 - scores[k]) + ' · ' : '') + what + '</small></div>').join('');
     el.innerHTML = '<div class="shell-page slabs-page detail-page">' + bar(p, 'Slab Vault', 'vault') +
       '<div class="detail-cols"><div class="detail-stage ' + tier(s.grade) + '">' + slab(s, { width: 'var(--detail-w)', holo: true }) + '</div>' +
-      '<div class="detail-side"><div class="detail-head"><p class="eyebrow">' + esc(certText(s.cert)) + '</p><h2>' + esc(d.name) + (d.epithet ? ' <span>' + esc(d.epithet) + '</span>' : '') + '</h2>' +
+      '<div class="detail-side"><div class="detail-head"><p class="eyebrow">' + esc(certText(s.cert) + (noText(s) ? ' · No. ' + noText(s) : '')) + '</p><h2>' + esc(d.name) + (d.epithet ? ' <span>' + esc(d.epithet) + '</span>' : '') + '</h2>' +
       '<p class="sh-grade"><span class="num' + (s.grade === 10 ? ' slab-rainbow' : '') + '">' + s.grade + '</span>' + labelOf(s.grade) + '</p></div>' +
       '<section class="glass report"><div class="rp-head"><h3>Grade report</h3><small>set when it became yours, final</small></div>' +
       '<div class="parts">' + report + '</div>' +

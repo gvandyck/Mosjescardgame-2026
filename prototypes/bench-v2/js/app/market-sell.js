@@ -29,7 +29,8 @@
         '<button class="btn big" data-do="cancel">Cancel listing</button></section>'
       : hold ? '<section class="glass mk-listed"><p class="eyebrow">On hold</p><p>You bought this slab recently. You can quick sell it or list it for players in ' + U().left(hold) + '.</p><p class="mk-sub">A bought slab is held for ' + CFG().holdHours + ' hours, so nobody can buy and flip it right away.</p></section>'
       : '<section class="glass mk-quick"><div class="mk-hd"><h2>Quick sell</h2><small>instant, the Market always buys</small></div>' +
-        '<p class="mk-big">Market buys at ' + U().coins(q.quick) + '</p><p class="mk-sub">That is 90% of the live price.</p>' +
+        '<p class="mk-big">' + (q.buyer ? esc(q.buyer) + ' offers ' : 'Market buys at ') + U().coins(q.quick) + '</p><p class="mk-sub">' +
+        (q.buyer ? 'The best offer from a trader right now. Traders only have so many coins.' : 'No trader wants it right now, so the Market pays a low price.') + '</p>' +
         '<button class="btn primary big" data-do="quick"' + (q.quickLeft === 0 ? ' disabled' : '') + '>Quick sell · ' + U().num(q.quick) + '</button>' +
         // Daily limit (Gandalf, 6 Dec: slow the Market down): how many quick sells are left today.
         (q.quickLeft == null ? '' : '<p class="mk-sub" data-quick-left>' + (q.quickLeft
@@ -61,11 +62,11 @@
       if (b.dataset.go) return Shell.go(b.dataset.go);
       if (b.dataset.days) { st.days = +b.dataset.days; return render(el); }
       if (b.dataset.do === 'quick') {
-        const yes = await global.MosjesConfirm.open({ title: 'Sell to the Market?', html: '<p>You get ' + U().coins(q.quick) + ' right away. The slab is gone from your vault.</p>', ok: 'Quick sell · ' + U().num(q.quick) });
+        const yes = await global.MosjesConfirm.open({ title: 'Sell to ' + (q.buyer || 'the Market') + '?', html: '<p>You get ' + U().coins(q.quick) + ' right away. The slab is gone from your vault.</p>', ok: 'Quick sell · ' + U().num(q.quick) });
         if (!yes) return;
         const r = await M().quickSell(s.id);
         if (r.error) { X().say(r.error); return render(el); }
-        st.done = { kind: 'quick', coins: r.coins, cardId: s.cardId, grade: s.grade };
+        st.done = { kind: 'quick', coins: r.coins, buyer: r.buyer, cardId: s.cardId, grade: s.grade };
         return render(el);
       }
       if (b.dataset.do === 'list') {
@@ -87,7 +88,7 @@
   function doneView(el, p) {
     const d = st.done;
     el.innerHTML = '<div class="shell-page market-page sell-page">' + X().bar('Sold', 'slabs', 'Back to the Slab Vault') +
-      '<section class="glass mk-done" role="status"><h2>Sold to the Market</h2><p>' + esc(U().cardName(d.cardId)) + ', grade ' + d.grade + ': you got ' + U().coins(d.coins) + '.</p>' +
+      '<section class="glass mk-done" role="status"><h2>Sold to ' + esc(d.buyer || 'the Market') + '</h2><p>' + esc(U().cardName(d.cardId)) + ', grade ' + d.grade + ': you got ' + U().coins(d.coins) + '.</p>' +
       '<p class="mk-sub">You now have ' + U().num(p.coins) + ' coins.</p>' +
       '<div class="row"><button class="btn primary big" data-go="slabs">Back to the vault</button><button class="btn big" data-go="market">Open the Market</button></div></section></div>';
     el.onclick = (ev) => { const b = ev.target.closest('[data-go]'); if (b) Shell.go(b.dataset.go); };

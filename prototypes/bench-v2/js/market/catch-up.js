@@ -3,7 +3,7 @@
    There is no server timer: whoever opens the market first plays the missed hours out, hour by hour:
    Heat recovery, the daily wobble (00:00 Europe/Amsterdam), Monday's Weekly Deals and Trending plan, Trending start/end,
    the 6-hourly price line, listings that run out (local only), and (a flag) bot sellers and buyers.
-   catchUp(s, now, { rng, bot, onListingEnd }) changes the world s in place and returns what is new: { deals, sampled }. */
+   catchUp(s, now, { rng, bot, npc, onListingEnd }) changes the world s in place and returns what is new: { deals, sampled }. */
 (function (global) {
   'use strict';
   const C = () => global.MosjesMarketConfig;
@@ -20,7 +20,7 @@
 
   const trendingAt = (s, cardId, t) => { const x = s.trending; return !!(x && t >= x.starts && t < x.ends && P().friendOf(cardId) === x.friend); };
   const factor = (s, cardId, t) => H().get(s.heat, cardId) * (trendingAt(s, cardId, t) ? C().trendingBonus : 1);
-  const price = (s, cardId, g, finish, t) => P().live(cardId, g, finish || 'normal', H().get(s.heat, cardId), trendingAt(s, cardId, t));
+  const price = (s, cardId, g, finish, t, noBonus) => P().live(cardId, g, finish || 'normal', H().get(s.heat, cardId), trendingAt(s, cardId, t), noBonus);
   const friends = () => Array.from(new Set(P().cards().map((c) => P().friendOf(c.id)).filter(Boolean))).sort();
 
   function sample(s, t) {
@@ -105,6 +105,7 @@
         s.listings = s.listings.filter((l) => l.ends > t);
       }
       if (opts && opts.bot) opts.bot(s, t, step / HOUR);
+      if (opts && opts.npc) opts.npc(s, t, step / HOUR, t >= now);   // the traders (js/market/npcs.js)
     }
     s.lastTick = Math.max(s.lastTick, now);
     if (!s.lastSample) { sample(s, now); out.sampled = true; }

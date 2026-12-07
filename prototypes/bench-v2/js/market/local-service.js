@@ -12,13 +12,14 @@
   const T = () => global.MosjesMarketTime;
   const cyc = () => C().cycle || 'week';   // the market's cycle: 'day' or 'week' (js/market/config.js)
   const O = () => global.MosjesMarketOffers;
+  const N = () => global.MosjesNpcs;
 
   const me = () => Save.me();
   const ok = (v) => Promise.resolve(v);
   const fail = (error) => Promise.resolve({ error });
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const slabOf = (p, id) => (p.slabs || []).find((s) => s.id === id) || null;
-  const bare = (s) => { const c = clone(s); delete c.listing; delete c.isNew; delete c.heldUntil; return c; };
+  const bare = (s) => { const c = clone(s); delete c.listing; delete c.isNew; delete c.heldUntil; delete c.owner; delete c.ownerName; delete c.markup; return c; };
   /* A slab just bought is held for config.holdHours (see config.js): not for sale or quick sell until then. */
   const held = (s) => { if (C().holdHours) s.heldUntil = W.now() + C().holdHours * C().HOUR; return s; };
   const holdMsg = (s) => (s.heldUntil > W.now() ? 'You bought this slab recently. You can sell or list it in ' + Math.ceil((s.heldUntil - W.now()) / C().HOUR) + ' h.' : null);
@@ -52,12 +53,17 @@
   }
   const quote = (s) => W.price(s.cardId, s.grade, s.finish || 'normal');
   const NOT_FOR_SALE = 'This slab can’t be sold on the Market yet.';
-  const quickPrice = (s) => Math.floor(quote(s) * C().quickSellShare);
+  /* What the Market pays (7 Dec): never the "few of them" supply bonus, only players pay each other that. */
+  const payValue = (cardId, g, finish) => W.price(cardId, g, finish, true);
+  /* Quick sell: the best trader's offer, or the Market's cheap fallback (js/market/npcs.js). { price, trader } */
+  const offerFor = (s) => N().quote(W.wallets(), W.load().stock, s.cardId, payValue(s.cardId, s.grade, s.finish || 'normal'), W.now());
+  /* A slab on the shelf, at its trader's (or the Market's) price. */
+  const shelf = (x) => Object.assign(clone(x), { kind: 'stock', price: N().shopPrice(x, quote(x)), live: quote(x) });
   W.onListingEnd = (l) => { editPlayer(l.seller, (p) => { const s = slabOf(p, l.slab.id); if (s) delete s.listing; }); };
 
   /* A card's price line (7 days) for one grade and finish. */
   function line(cardId, g, finish) {
-    const base = P().gradePrice(cardId, g) * P().finishFactor(finish, g);
+    const base = P().gradePrice(cardId, g) * P().finishFactor(finish, g) * P().supplyFactor(cardId, finish);
     return (W.load().history[cardId] || []).map(([t, f]) => [t, Math.round(base * f)]);
   }
   const change = (cardId) => { const o = W.load().dayOpen[cardId]; return o ? W.factor(cardId) / o - 1 : 0; };
@@ -88,8 +94,7 @@
     /* One card: what the Market holds, player listings, the price line per band. */
     getCard(cardId) {
       const s = W.tick();
-      const offer = (x, kind) => Object.assign(clone(x), { kind, price: kind === 'stock' ? quote(x) : x.price });
-      return ok({ cardId, stock: s.stock.filter((x) => x.cardId === cardId && !global.MosjesCopies.secret(x.finish)).map((x) => offer(x, 'stock')).sort((a, b) => b.grade - a.grade),
+      return ok({ cardId, stock: s.stock.filter((x) => x.cardId === cardId && !global.MosjesCopies.secret(x.finish)).map(shelf).sort((a, b) => b.grade - a.grade),
         listings: s.listings.filter((l) => l.slab.cardId === cardId && !global.MosjesCopies.secret(l.slab.finish)).map((l) => Object.assign(clone(l), { live: W.price(l.slab.cardId, l.slab.grade, l.slab.finish || 'normal') })), change: change(cardId), trending: W.trendingNow(cardId),
         bands: C().bands.map(([g, label]) => ({ label, grade: g, line: line(cardId, g === 1 ? 6 : g, 'normal'), price: W.price(cardId, g === 1 ? 6 : g, 'normal') })) });
     },
@@ -97,7 +102,7 @@
     getStock() {
       const s = W.tick();
       return ok({ stock: s.stock.filter((x) => !global.MosjesCopies.secret(x.finish)).map((x, i) => [x, i]).sort((a, b) => (b[0].inAt || b[0].at || 0) - (a[0].inAt || a[0].at || 0) || b[1] - a[1])
-        .map((p) => Object.assign(clone(p[0]), { kind: 'stock', price: quote(p[0]) })) });
+        .map((p) => shelf(p[0])) });
     },
     /* For the Sell sheet: live price, today's change, the line, what the Market pays. */
     quote(slabId) {
@@ -105,7 +110,8 @@
       const s = slabOf(me(), slabId);
       if (!s) return fail('That slab is not in your vault.');
       const lim = C().dailyQuickSellLimit, qs = W.load().quickSells[me().id], used = qs && qs.day === T().dayKey(W.now()) ? qs.n : 0;
-      return ok({ live: quote(s), quick: quickPrice(s), change: change(s.cardId), line: line(s.cardId, s.grade, s.finish || 'normal'), trending: W.trendingNow(s.cardId),
+      const offer = offerFor(s);
+      return ok({ live: quote(s), quick: offer.price, buyer: offer.trader ? offer.trader.name : null, change: change(s.cardId), line: line(s.cardId, s.grade, s.finish || 'normal'), trending: W.trendingNow(s.cardId),
         quickLeft: lim ? Math.max(0, lim - used) : null });   // quick sells left today (null = no limit)
     },
     /* Grade check before "Send to grading": the average live price over the guessed range (half grades weighted by pull odds). */
@@ -127,28 +133,31 @@
       if (holdMsg(s)) return fail(holdMsg(s));
       const day = T().dayKey(W.now()), q = st.quickSells[p.id] = st.quickSells[p.id] && st.quickSells[p.id].day === day ? st.quickSells[p.id] : { day, n: 0 };
       if (C().dailyQuickSellLimit && q.n >= C().dailyQuickSellLimit) return fail('You can sell ' + C().dailyQuickSellLimit + ' slabs to the Market per day.');
-      const pay = quickPrice(s);
+      const offer = offerFor(s), pay = offer.price, trader = offer.trader;
       let moved = null;
       Save.changeMe((x) => { moved = removeSlab(x, slabId); if (moved) x.coins += pay; });
       if (!moved) return fail('That slab is not in your vault.');
       q.n += 1;
-      st.stock.push(Object.assign(bare(moved), { inAt: W.now() }));
-      W.sale({ kind: 'quick', cardId: s.cardId, grade: s.grade, finish: s.finish || 'normal', price: pay, seller: p.id, sellerName: p.name, buyer: 'market' });
+      st.stock.push(N().mark(Object.assign(bare(moved), { inAt: W.now() }), trader));
+      if (trader) st.npcs.coins[trader.id] -= pay;
+      W.sale({ kind: 'quick', cardId: s.cardId, grade: s.grade, finish: s.finish || 'normal', price: pay, seller: p.id, sellerName: p.name,
+        buyer: trader ? trader.id : 'market', buyerName: trader ? trader.name : null });
       W.heatSale(s.cardId, 'sell');
       W.save();
-      return ok({ coins: pay });
+      return ok({ coins: pay, buyer: trader ? trader.name : null });
     },
     /* Buy a slab the Market holds, at the live price. */
     buy(stockId) {
       W.tick();
       const st = W.load(), p = me(), i = st.stock.findIndex((x) => x.id === stockId);
       if (i < 0) return fail('Someone was faster: that slab is gone.');
-      const s = st.stock[i], price = quote(s);
+      const s = st.stock[i], price = N().shopPrice(s, quote(s));
       if (!p || p.coins < price) return fail('You need ' + price + ' coins.');
       st.stock.splice(i, 1);
+      if (s.owner) W.wallets().coins[s.owner] = (W.wallets().coins[s.owner] || 0) + price;   // the trader gets your coins
       const got = held(bare(s)); delete got.inAt; got.at = W.now();
       Save.changeMe((x) => { x.coins -= price; addSlab(x, got); });
-      W.sale({ kind: 'market', cardId: s.cardId, grade: s.grade, finish: s.finish || 'normal', price, buyer: p.id, buyerName: p.name, seller: 'market' });
+      W.sale({ kind: 'market', cardId: s.cardId, grade: s.grade, finish: s.finish || 'normal', price, buyer: p.id, buyerName: p.name, seller: s.owner || 'market', sellerName: s.ownerName || null });
       W.heatSale(s.cardId, 'buy');
       W.save();
       return ok({ slab: got, price });
@@ -187,19 +196,20 @@
       if (p.coins < l.price) return fail('You need ' + l.price + ' coins.');
       return Local._settleListing(l, p.id, p.name, (fn) => Save.changeMe(fn));
     },
-    _settleListing(l, buyerId, buyerName, editBuyer) {
+    _settleListing(l, buyerId, buyerName, editBuyer) { return Promise.resolve(Local._move(l, buyerId, buyerName, editBuyer)); },
+    _move(l, buyerId, buyerName, editBuyer) {
       const st = W.load();
       let moved = null;
       if (String(l.seller).indexOf('bot:') === 0) moved = clone(l.slab);
       else editPlayer(l.seller, (x) => { moved = removeSlab(x, l.slab.id); if (moved) x.coins += l.price; });
-      if (!moved) { st.listings = st.listings.filter((x) => x !== l); W.save(); return fail('That slab is gone.'); }
+      if (!moved) { st.listings = st.listings.filter((x) => x !== l); W.save(); return { error: 'That slab is gone.' }; }
       st.listings = st.listings.filter((x) => x !== l);
       const got = held(bare(moved)); got.at = W.now();
       if (editBuyer) editBuyer((x) => { x.coins -= l.price; addSlab(x, got); });
       W.sale({ kind: 'listing', cardId: got.cardId, grade: got.grade, finish: got.finish || 'normal', price: l.price, buyer: buyerId, buyerName, seller: l.seller, sellerName: l.sellerName });
       W.heatSale(got.cardId, 'buy', true);
       W.save();
-      return ok({ slab: got, price: l.price });
+      return { slab: got, price: l.price };
     },
 
     _deals() {
@@ -231,7 +241,7 @@
       if (!mine || mine.week !== week || (!mine.list.length && !mine.made && free.length)) {
         const [lo, hi] = (C().trades.perCycle || C().trades.perWeek), n = Math.min(free.length, lo + Math.floor(W.rng() * (hi - lo + 1))), pool = free.slice(), list = [];
         for (let i = 0; i < n; i++) {
-          const s = pool.splice(Math.floor(W.rng() * pool.length), 1)[0], o = O().makeTrade(s, W.rng, W.price, W.now());
+          const s = pool.splice(Math.floor(W.rng() * pool.length), 1)[0], o = O().makeTrade(s, W.rng, W.price, W.now(), payValue);
           if (o) { o.ends = T().nextCycle(W.now(), cyc()); list.push(o); }
         }
         st.offers[p.id] = { week, list, made: list.length > 0 };
@@ -267,6 +277,16 @@
       return ok({ declined: true });
     },
 
+    /* A number for a topper slab (js/market/toppers.js). { no, of }, or { full: true } when every number is taken. */
+    claimTopper(slab) {
+      const Tp = global.MosjesToppers, of = Tp.max(slab);
+      if (!of) return ok({});
+      const st = W.load(), key = Tp.key(slab), r = Tp.claim(st.toppers[key], slab.id, of);
+      st.toppers[key] = r.ids;
+      W.save();
+      return ok(r.no ? { no: r.no, of } : { full: true });
+    },
+
     /* Admin (godmode) and the dev panel. friend: a friend's name, or nothing for a random one. */
     startTrending(friend) { W.tick(); const t = W.startTrending(friend); W.save(); return ok({ trending: t }); },
     getHistory(cardId) { W.tick(); return ok({ sales: W.load().sales.filter((x) => (!cardId || x.cardId === cardId) && !global.MosjesCopies.secret(x.finish)).map(clone) }); },
@@ -287,7 +307,7 @@
       jump: (ms) => { W.jump(ms); return ok({ now: W.now() }); },
       nextMonday: () => { W.toNextMonday(); return ok({ now: W.now() }); },
       bots: (on) => { W.load().bots = !!on; W.save(); return ok({ bots: !!on }); },
-      reset: () => { W.reset(); heal(); return ok({}); },
+      reset: () => { const numbered = W.load().toppers; W.reset(); W.load().toppers = numbered; W.save(); heal(); return ok({}); },   // numbers stay
       state: () => W.load()
     }
   };

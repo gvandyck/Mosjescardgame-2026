@@ -14,7 +14,7 @@
 
   function blank(now) {
     return Object.assign(global.MosjesMarketJobs.blank(now), { v: 1, offset: 0, stock: [], listings: [], offers: {},
-      sales: [], quickSells: {}, bots: !!C().bots.on, cert: 90000, seen: {} });
+      sales: [], quickSells: {}, bots: !!C().bots.on, cert: 90000, seen: {}, toppers: {} });
   }
   const W = { KEY, rng: Math.random, realNow: () => Date.now(), st: null };
 
@@ -33,7 +33,7 @@
   /* This card's price factor right now: Heat × Trending. */
   W.trendingNow = (cardId) => { const t = W.load().trending, n = W.now(); return !!(t && n >= t.starts && n < t.ends && P().friendOf(cardId) === t.friend); };
   W.factor = (cardId) => H().get(W.load().heat, cardId) * (W.trendingNow(cardId) ? C().trendingBonus : 1);
-  W.price = (cardId, g, finish) => P().live(cardId, g, finish || 'normal', H().get(W.load().heat, cardId), W.trendingNow(cardId));
+  W.price = (cardId, g, finish, noBonus) => P().live(cardId, g, finish || 'normal', H().get(W.load().heat, cardId), W.trendingNow(cardId), noBonus);
 
   const J = () => global.MosjesMarketJobs;
   W.friends = () => J().friends();
@@ -41,7 +41,7 @@
   /* Catch the world up to now (js/market/catch-up.js, the same jobs as the shared online world). Returns the state. */
   W.tick = function () {
     const s = W.load();
-    J().catchUp(s, W.now(), { rng: W.rng, onListingEnd: W.onListingEnd, bot: s.bots && W.bot ? W.bot : null });
+    J().catchUp(s, W.now(), { rng: W.rng, onListingEnd: W.onListingEnd, bot: s.bots && W.bot ? W.bot : null, npc: W.npc || null });
     W.save();
     return s;
   };
