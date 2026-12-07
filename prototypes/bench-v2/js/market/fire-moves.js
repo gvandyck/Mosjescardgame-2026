@@ -182,6 +182,7 @@
         Object.keys(c.w).forEach((k) => { delete c.w[k]; });
         Object.assign(c.w, b, { cert });
         c.tx.set(F.ref('market/history'), { history: {} });
+        c.tx.delete(F.ref('market/npcPacks'));   // the clock went back: the traders open again
         return {};
       }).then(() => F.ensureTicked()).then(() => ({})) : ok({ error: 'Admin only.' })),
       state: () => ({ offset: (F.world && F.world.offset) || 0, bots: !!(F.world && F.world.bots), trending: (F.world && F.world.trending) || null })

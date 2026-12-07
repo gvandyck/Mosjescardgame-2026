@@ -174,31 +174,22 @@ test('24h hold (6 Dec): a slab bought from the Market cannot be quick-sold or li
   expect(anna.errors.concat(bob.errors)).toEqual([]);
 });
 
-// Gandalf, 7 Dec: "simulate like 10 npc buyers that have a finite amount of money". Online there is no server: a friend's
-// browser moves the traders, and firestore.rules check that the trader's wallet pays exactly the price.
-test('traders online: one buys a cheap listing from its own wallet, the seller gets the coins; a Vissa 10 gets No. 1/1 once', async ({ browser, request }) => {
+// 7 Dec (loopholes): traders buy no player listings online, so a listing stays for friends. And the numbered toppers.
+test('traders online: a cheap listing stays for the friends; a Vissa 10 gets No. 1/1 once', async ({ browser, request }) => {
   const vissa = (id) => Object.assign(SLAB(id, 'michelle-iron-tuk', 10), { finish: 'vissa', holo: true });
   const anna = await join(browser, 'anna@test.nl', 'Anna', [SLAB('sa1', 'michelle-iron-tuk', 9), vissa('sv1')]);
   const bob = await join(browser, 'bob@test.nl', 'Bob', [vissa('sv2')]);
   await anna.goto(URL + '#market');
   await expect(anna.locator('.mk-deal')).toHaveCount(3);
   expect((await anna.evaluate(() => MarketService.listForPlayers('sa1', 50, 3))).error).toBeUndefined();
-  // A day later (the admin's "+1 day") Bob opens the Market: his browser plays out the day, and one trader buys Anna's slab.
+  // A day later (the admin's "+1 day") Bob opens the Market: his browser plays out the day.
   const r = await request.patch(FS + '/v1/projects/' + P + '/databases/(default)/documents/market/world?updateMask.fieldPaths=offset',
     { headers: OWNER, data: { fields: { offset: { integerValue: String(24 * 3600e3) } } } });
   expect(r.ok()).toBe(true);
   await bob.goto(URL + '#market');
   await expect(bob.locator('.mk-deals .mk-deal')).toHaveCount(3);
-  await anna.waitForFunction(() => MosjesSave.me().coins === 550, null, { timeout: 15000 });
-  const listing = (await docs(request, 'listings'))[0];
-  expect([listing.status, listing.buyer.startsWith('bot:npc-')]).toEqual(['sold', true]);
-  const shelf = await docs(request, 'stock');
-  expect(shelf.map((x) => [x.cardId, x.owner])).toEqual([['michelle-iron-tuk', listing.buyer]]);
-  const world = (await docs(request, 'market')).find((d) => d._id === 'world');
-  // Its wallet: the starting money, plus that day's allowance when the day number moved on, minus the 50.
-  const allowance = await bob.evaluate((id) => MosjesNpcs.list().find((x) => x.id === id).allowance, listing.buyer);
-  const start = await bob.evaluate((id) => MosjesNpcs.list().find((x) => x.id === id).startDays || MosjesMarketConfig.npcs.startDays, listing.buyer);
-  expect([start, start + 1].map((days) => days * allowance - 50)).toContain(world.npcs.coins[listing.buyer]);
+  expect((await docs(request, 'listings')).map((l) => l.status)).toEqual(['open']);
+  expect(await anna.evaluate(() => MosjesSave.me().coins)).toBe(500);
 
   // The number: Anna's Vissa 10 is 1/1 (asking again gives the same), Bob's gets none.
   const claim = (pg, id) => pg.evaluate((i) => MarketService.claimTopper(MosjesSave.me().slabs.find((s) => s.id === i)), id);

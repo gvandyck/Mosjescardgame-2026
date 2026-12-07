@@ -1,5 +1,5 @@
 // Bench v2 supply, numbered toppers and traders: firestore.rules for benchSupply/{uid}, toppers/{cardId_finish}, market/world.npcs
-// and a trader's buy and shelf slab (7 Dec 2026), on the emulator.
+// and the traders' shelf slabs (7 Dec 2026), on the emulator.
 // Run: npm run test:bench-cloud
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
@@ -71,22 +71,20 @@ describe('traders: their wallets, their shelf slabs and their buys', () => {
     b.set(doc(db, 'market/world'), world(left));
     return b.commit();
   };
-  it('a trader buys a listing when its wallet drops by exactly the price (also in your own browser)', async () => {
+  it('a trader never buys a listing (7 Dec: without a server the rules cannot tell a real one from a faked one)', async () => {
     await seed(500, 300);
-    await assertSucceeds(buy(as('san'), 300, 200));
+    await assertFails(buy(as('san'), 300, 200));
+    await assertFails(buy(as('gan'), 300, 200));
   });
-  it('not without paying, not with too little in the wallet, not in the name of a player', async () => {
+  it('a shelf slab needs its sale, or is a booster of a trader: one per trader per day', async () => {
     await seed(500, 300);
-    await assertFails(buy(as('gan'), 300, 500));
-    await assertFails(buy(as('gan'), 300, 400));
-    await assertFails(buy(as('gan'), 300, 200, 'san'));
-    await seed(100, 300);
-    await assertFails(buy(as('gan'), 300, -200));
-  });
-  it('a trader puts a slab on the shelf; without a trader a shelf slab still needs its sale', async () => {
-    const slab = { cardId: 'gym', grade: 9, finish: 'normal' };
-    await assertSucceeds(setDoc(doc(as('gan'), 'stock/a'), { ...slab, owner: BAS, ownerName: 'Trader Bas', markup: 1 }));
-    await assertFails(setDoc(doc(as('gan'), 'stock/b'), slab));
-    await assertFails(setDoc(doc(as('gan'), 'stock/c'), { ...slab, owner: 'gan' }));
+    const day = Math.floor((Date.now() + 3600e3) / 86400000), id = 'n-' + BAS + '-' + day;
+    const slab = { cardId: 'gym', grade: 9, finish: 'normal', owner: BAS, ownerName: 'Trader Bas', markup: 1, pday: day };
+    const pull = (stockId, x) => { const db = as('gan'), b = writeBatch(db); b.set(doc(db, 'stock/' + stockId), x); b.set(doc(db, 'market/npcPacks'), { days: { [BAS]: x.pday } }); return b.commit(); };
+    await assertFails(setDoc(doc(as('gan'), 'stock/a'), slab));
+    await assertFails(pull(id, { ...slab, markup: 0.01 }));
+    await assertFails(pull(id, { ...slab, finish: 'vissa' }));
+    await assertSucceeds(pull(id, slab));
+    await assertFails(pull(id + '-b', slab));
   });
 });

@@ -57,7 +57,9 @@
       shopMarkup: 1.2,                       // what the Market asks for a slab it holds
       startDays: 5, walletDays: 30,          // a wallet starts with 5 days of allowance and fills up to 30 days
       holds: 6, keepDays: 5,                 // a trader stops buying after 6 slabs in 5 days
-      looksPerDay: 3,                        // how often a trader looks at your listings
+      buyListings: false,                    // traders buying player listings is OFF (7 Dec): without a server, database rules
+                                             // can't tell a real trader buy from a faked one (free coins for the seller)
+      looksPerDay: 3,                        // how often a trader looks at your listings (when buyListings is on)
       boosterEveryDays: 1,                   // each opens a booster a day, at its own hour, and sells the best card
       replayHours: 48,                       // after a long quiet spell only the last 48 hours of boosters are played out
       /* A lively shelf (7 Dec, js/market/rivals.js): a rival eyes a slab and takes it when its time is up. */

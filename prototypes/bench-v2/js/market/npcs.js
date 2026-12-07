@@ -67,6 +67,7 @@
      compared with its value, if it likes it, can pay it and the price is within its limit. */
   function shop(state, stock, listings, valueOf, rng, hours, now) {
     const taken = {}, out = [];
+    if (!cfg().buyListings) return out;
     list().forEach((t) => {
       if (rng() >= cfg().looksPerDay / 24 * hours || busy(stock, t.id, now)) return;
       const best = (listings || []).filter((l) => !taken[l.id] && l.ends > now && l.price <= (state.coins[t.id] || 0) && !secret(l.slab))

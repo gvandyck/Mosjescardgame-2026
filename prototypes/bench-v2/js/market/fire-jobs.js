@@ -63,7 +63,7 @@
       for (const id of J().dealIds(now)) { if ((await tx.get(F.ref('weeklyDeals/' + id))).exists()) have[id] = true; }
       s.history = F.unpackHistory(hs.exists() && hs.data().history);
       F.played = ws.exists() ? Math.min(24, Math.max(0, now - s.lastTick) / J().HOUR) : 0;   // for the traders' shopping
-      const out = J().catchUp(s, now, { rng: Math.random, npc: F.npcStep ? F.npcStep(tx) : null, bot: s.bots ? bots(tx, cs && cs.exists() ? Object.assign({}, cs.data(), { id: cs.id }) : null) : null });
+      const out = J().catchUp(s, now, { rng: Math.random, npc: F.npcStep ? F.npcStep() : null, bot: s.bots ? bots(tx, cs && cs.exists() ? Object.assign({}, cs.data(), { id: cs.id }) : null) : null });
       if (out.deals) {
         s.dealIds = out.deals.map((d) => d.id);
         out.deals.forEach((d) => { if (have[d.id]) return; const x = Object.assign({}, d); delete x.isNew; delete x.id; tx.set(F.ref('weeklyDeals/' + d.id), x); });
@@ -77,7 +77,7 @@
   /* Catch up only when a job is due; one at a time per browser. */
   F.ensureTicked = function () {
     if (F.world && !J().due(F.world, F.now())) return Promise.resolve(false);
-    if (!ticking) ticking = F.tick().then(async (wrote) => { if (wrote && F.npcShop) await F.npcShop(F.played); return wrote; })
+    if (!ticking) ticking = F.tick().then(async (wrote) => { if (wrote && F.npcPulls) await F.npcPulls(); if (wrote && F.npcShop) await F.npcShop(F.played); return wrote; })
       .finally(() => { ticking = null; });
     return ticking;
   };

@@ -51,12 +51,16 @@ service cloud.firestore {
     }
     function coinsBefore() { return get(/databases/$(db)/documents/players/$(request.auth.uid)).data.coins; }
     function coinsAfter() { return getAfter(/databases/$(db)/documents/players/$(request.auth.uid)).data.coins; }
-    function walletBefore(who) { return get(/databases/$(db)/documents/market/world).data.npcs.coins[who]; }
-    function walletAfter(who) { return getAfter(/databases/$(db)/documents/market/world).data.npcs.coins[who]; }
     function saleAfter(id) { return existsAfter(/databases/$(db)/documents/sales/$(id)); }
+    function saleData(id) { return getAfter(/databases/$(db)/documents/sales/$(id)).data; }
+    function world() { return get(/databases/$(db)/documents/market/world).data; }
+    function marketNow() { return request.time.toMillis() + world().offset; }
+    // A Vissa never reaches the Market (Gandalf, 7 Dec): not on the shelf, not listed, not as a deal.
     function validSlab(s) {
-      return s is map && s.cardId is string && s.grade is number && s.grade >= 1 && s.grade <= 10;
+      return s is map && s.cardId is string && s.grade is number && s.grade >= 1 && s.grade <= 10 && s.get('finish', 'normal') != 'vissa';
     }
+    // The 10 traders (js/market/config.js npcs.traders).
+    function trader(who) { return who in ['bot:npc-fleur', 'bot:npc-sem', 'bot:npc-noor', 'bot:npc-bas', 'bot:npc-daan', 'bot:npc-lotte', 'bot:npc-finn', 'bot:npc-sara', 'bot:npc-max', 'bot:npc-evi']; }
     function bot(who) { return who is string && who.matches('bot:.*'); }
     function shortName(n) { return n is string && n.size() <= 20; }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
@@ -85,14 +89,52 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Slabs the Market holds: in with a quick sell / trade (sale 'Q' + id), out with a buy (sale 'S' + id, buyer pays).
+    // The traders' boosters (js/market/npcs-fire.js): any browser plays them, but only one slab per trader per day. This doc
+    // marks the last day each trader opened one: a day only moves forward, and never past today.
+    function dayNow() { return int((marketNow() + 10800000) / 86400000); }   // Amsterdam is at most 2 h ahead; 1 h slack
+    function packedBefore(who) { return exists(/databases/$(db)/documents/market/npcPacks) ? get(/databases/$(db)/documents/market/npcPacks).data.days.get(who, 0) : 0; }
+    function packedAfter(who) { return getAfter(/databases/$(db)/documents/market/npcPacks).data.days.get(who, 0); }
+    function packMark(who, today) {
+      let now = request.resource.data.days.get(who, 0);
+      let was = resource == null ? 0 : resource.data.days.get(who, 0);
+      return now == was || (now > was && now <= today);
+    }
+    function validPacks() {
+      let today = dayNow();
+      return request.resource.data.keys().hasOnly(['days']) && request.resource.data.days is map
+        && request.resource.data.days.keys().hasOnly(['bot:npc-fleur', 'bot:npc-sem', 'bot:npc-noor', 'bot:npc-bas', 'bot:npc-daan', 'bot:npc-lotte', 'bot:npc-finn', 'bot:npc-sara', 'bot:npc-max', 'bot:npc-evi'])
+        && (resource == null || request.resource.data.days.keys().hasAll(resource.data.days.keys()))
+        && packMark('bot:npc-fleur', today) && packMark('bot:npc-sem', today) && packMark('bot:npc-noor', today) && packMark('bot:npc-bas', today) && packMark('bot:npc-daan', today)
+        && packMark('bot:npc-lotte', today) && packMark('bot:npc-finn', today) && packMark('bot:npc-sara', today) && packMark('bot:npc-max', today) && packMark('bot:npc-evi', today);
+    }
+    match /market/npcPacks {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && validPacks();
+      allow delete: if isAdmin();
+    }
+
+    // Slabs the Market holds: in with a quick sell / trade (sale 'Q' + id) or a trader's booster, out with a buy (sale 'S' + id).
+    // No price stamp on the shelf; a trader's slab is a known trader's, at an ordinary markup (nobody makes a 1-coin bargain).
+    function validStock(d) {
+      return validSlab(d) && !('paid' in d)
+        && (!('owner' in d) || (trader(d.owner) && d.markup is number && d.markup >= 1 && d.markup <= 2));
+    }
+    function booster(id, d) {
+      return 'pday' in d && d.pday is int && trader(d.get('owner', '')) && id == 'n-' + d.owner + '-' + string(d.pday)
+        && d.pday > packedBefore(d.owner) && d.pday <= packedAfter(d.owner);
+    }
     match /stock/{id} {
       allow read: if signedIn();
-      // or a trader's slab from a booster or a listing it bought (js/market/npcs-fire.js)
-      allow create: if signedIn() && validSlab(request.resource.data)
-        && (bot(request.resource.data.get('owner', '')) || saleAfter('Q' + id));
-      allow delete: if signedIn() && saleAfter('S' + id)
-        && (bot(getAfter(/databases/$(db)/documents/sales/$('S' + id)).data.buyer) || coinsAfter() < coinsBefore());
+      allow create: if signedIn() && validStock(request.resource.data)
+        && (booster(id, request.resource.data) || saleAfter('Q' + id));
+      allow delete: if signedIn() && saleAfter('S' + id) && (
+        // you buy it: your coins drop by exactly the price on the sale
+        (saleData('S' + id).buyer == request.auth.uid && saleData('S' + id).price > 0 && coinsAfter() == coinsBefore() - saleData('S' + id).price)
+        // the rival trader takes it, and only once its time is up
+        || (trader(saleData('S' + id).buyer) && resource.data.get('rival', '') == saleData('S' + id).buyer
+          && resource.data.takeAt <= marketNow() + 300000)
+        // the admin's test bots
+        || (world().bots == true && saleData('S' + id).buyer.matches('bot:Bot .*')));
       allow update: if false;
     }
 
@@ -112,13 +154,7 @@ service cloud.firestore {
           && saleAfter('L' + id) && coinsAfter() == coinsBefore() - resource.data.price)
         || (resource.data.seller == request.auth.uid && resource.data.status == 'sold' && resource.data.get('paid', false) != true
           && changed().hasOnly(['paid']) && request.resource.data.paid == true
-          && coinsAfter() == coinsBefore() + resource.data.price)
-        // a trader buys it (js/market/npcs-fire.js): marked sold to a bot, and that trader's wallet drops by exactly the price
-        || (resource.data.status == 'open' && changed().hasOnly(['status', 'buyer', 'buyerName', 'soldAt'])
-          && request.resource.data.status == 'sold' && bot(request.resource.data.buyer)
-          && shortName(request.resource.data.buyerName) && saleAfter('L' + id)
-          && walletAfter(request.resource.data.buyer) >= 0
-          && walletAfter(request.resource.data.buyer) == walletBefore(request.resource.data.buyer) - resource.data.price));
+          && coinsAfter() == coinsBefore() + resource.data.price));
       allow delete: if signedIn() && resource.data.seller == request.auth.uid && resource.data.status == 'open';
     }
 

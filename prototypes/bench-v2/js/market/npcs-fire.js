@@ -1,6 +1,8 @@
 /* Bench v2: the traders in the shared online market. There is no server: whoever runs the hourly catch-up
    (js/market/fire-jobs.js) also moves them. Wallets live in market/world.npcs.
-   - In the catch-up transaction: allowances, and the boosters they open (a slab on the shelf with their name).
+   - In the catch-up transaction: allowances, and what they pay for the boosters they open.
+   - Right after it: each booster slab goes on the shelf in its own transaction, with the day marked in market/npcPacks
+     (firestore.rules: one per trader per day), so a refused one never stops the market.
    - Right after it: each listing a trader buys is its own transaction, so firestore.rules can check that the trader's
      wallet drops by exactly the price. The seller collects the coins like any sale (js/market/fire-keep.js).
    - Any time: a rival whose clock ran out takes its slab from the shelf (js/market/rivals.js), one transaction each. */
@@ -15,8 +17,8 @@
 
   const worth = (s, x, t) => J().price(s, x.cardId, x.grade, x.finish || 'normal', t, true);
 
-  F.npcStep = (tx) => {
-    const added = [];   // this catch-up's new slabs, so a trader's "full" counts them too
+  F.npcStep = () => {
+    const added = F.pulled = [];   // this catch-up's new slabs (so a trader's "full" counts them too); written after it
     return (s, t) => {
       if (!N().on()) return;
       s.npcs = N().pay(s.npcs, T().dayKey(t));
@@ -24,10 +26,20 @@
       N().pulls(s.npcs, F.stock.concat(added), (id, g, f) => J().price(s, id, g, f, t, true), Math.random, t).forEach((p) => {
         s.cert += 1;
         const slab = N().listed(Object.assign(p.slab, { cert: s.cert }), p.trader, s.npcs, worth(s, p.slab, t), Math.random);
-        added.push(slab);
-        tx.set(F.ref('stock/' + newId(t)), slab);
+        added.push(Object.assign(slab, { pday: Math.round(Date.parse(T().dayKey(t)) / 86400000) }));
       });
     };
+  };
+  /* The booster slabs of the last catch-up, one transaction each. */
+  F.npcPulls = async function () {
+    for (const slab of (F.pulled || []).splice(0)) {
+      await F.fs().runTransaction(F.api().db, async (tx) => {
+        const ref = F.ref('market/npcPacks'), doc = await tx.get(ref), days = (doc.exists() && doc.data().days) || {};
+        if ((days[slab.owner] || 0) >= slab.pday) return;
+        tx.set(F.ref('stock/n-' + slab.owner + '-' + slab.pday), slab);
+        tx.set(ref, { days: Object.assign({}, days, { [slab.owner]: slab.pday }) });
+      }).catch((e) => console.warn('[npcs] booster', e));
+    }
   };
 
   F.npcBuy = (listingId, trader) => F.fs().runTransaction(F.api().db, async (tx) => {

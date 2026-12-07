@@ -443,7 +443,15 @@ describe('the traders (Gandalf, 7 Dec): 10 with limited money, and a cheap fallb
     await M.buy(it.id);
     expect(wallets()[it.owner]).toBe(had + it.price);
   });
-  it('a cheap listing is bought by a trader within a day (you get paid, they sell it on); a dear one never', async () => {
+  it('traders do not buy player listings (needs a server to be cheat-proof)', async () => {
+    const s = giveSlab({ cardId: 'kannetje-melk', grade: 10 }), coins = me().coins;
+    await M.listForPlayers(s.id, 100, 3);
+    await M.dev.jump(24 * 3600e3);
+    expect([me().coins, W.load().listings.length]).toEqual([coins, 1]);
+  });
+  it('with buyListings on: a cheap listing is bought by a trader within a day (you get paid, they sell it on); a dear one never', async () => {
+    CFG.npcs.buyListings = true;
+    try {
     const cheap = giveSlab({ cardId: 'kannetje-melk', grade: 10 }), dear = giveSlab({ cardId: 'gym', grade: 8 });
     await M.listForPlayers(cheap.id, 300, 3);
     await M.listForPlayers(dear.id, 5000, 3);
@@ -456,6 +464,7 @@ describe('the traders (Gandalf, 7 Dec): 10 with limited money, and a cheap fallb
     const sold = W.load().sales.find((x: any) => x.kind === 'listing');
     expect(sold.buyer).toMatch(/^bot:npc-/);
     expect(W.load().stock.find((x: any) => x.id === cheap.id).owner).toBe(sold.buyer);
+    } finally { CFG.npcs.buyListings = false; }
   });
   it('they open boosters with their own money and put the best card on the shelf, never a numbered topper', () => {
     ctx.MosjesStore = { data: { packs: [{ id: 'booster', price: 100 }] }, roll: () => [{ id: 'gym', finish: 'normal' }, { id: 'kannetje-melk', finish: 'confetti' }, { id: 'gym', finish: 'vissa' }] };
