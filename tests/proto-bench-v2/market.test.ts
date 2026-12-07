@@ -166,12 +166,14 @@ describe('Heat', () => {
 });
 
 describe('selling and buying', () => {
-  it('one Sell price: a 10 gets the whole price, 9 / 9.5 / foils a quarter, the rest 8%; one Buy price: the price + a fifth', async () => {
+  it('one Sell price: a 10 gets the whole price, a Wavey 9.5 half, 9 / 9.5 / foils a quarter, the rest 8%; one Buy price: the price + a fifth', async () => {
     const at = async (grade: number, finish = 'normal') => { const q = await M.quote(giveSlab({ cardId: 'kannetje-melk', grade, finish }).id); return [q.sell, q.live]; };
-    for (const [grade, finish, part] of [[10, 'normal', 1], [10, 'holo', 1], [9.5, 'normal', 0.25], [9, 'normal', 0.25], [8.5, 'holo', 0.25], [9, 'confetti', 0.25], [8.5, 'normal', 0.08], [7, 'normal', 0.08]] as [number, string, number][]) {
+    for (const [grade, finish, part] of [[10, 'normal', 1], [10, 'holo', 1], [9.5, 'normal', 0.25], [9, 'normal', 0.25], [8.5, 'holo', 0.25], [9, 'confetti', 0.25], [8.5, 'normal', 0.08], [7, 'normal', 0.08], [10, 'wavey', 1], [9.5, 'wavey', 0.5]] as [number, string, number][]) {
       const [sell, live] = await at(grade, finish);
       expect([grade, finish, sell]).toEqual([grade, finish, Math.floor(live * part)]);
     }
+    expect(Pr.sellPart(9.5, 'dubbel')).toBe(0.5);
+    for (const f of ['wavey', 'dubbel']) expect(Pr.sellFor(Math.ceil(1000 * CFG.heat.boughtFromMarket[0]), 9.5, f)).toBeLessThan(Pr.buyFor(1000));   // buy, sell straight back: a loss
     expect(Pr.buyFor(1000)).toBe(1200);
   });
   it('selling takes the slab, pays that one number, Heat ×0.94, and a trader puts it on the shelf for the Buy price', async () => {
