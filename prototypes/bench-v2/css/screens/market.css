@@ -199,7 +199,8 @@ body[data-route="game"] .mk-dev { display: none; }
 /* Prime slab spot (3 Dec): the best slab for sale, big, on top of the board. */
 .market-page { --prime-w: 190px; }
 .mk-prime-card { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; padding: 20px 24px; border-radius: 22px; }
-.mk-prime-card.grail { border: 2px solid transparent; background: linear-gradient(var(--ui-bg-base), var(--ui-bg-base)) padding-box, var(--slab-rainbow) border-box; box-shadow: var(--slab-glow-cf10); }
+/* The panel stands out with a soft gold light, like its label; no border, no red (Gandalf, 7 Dec: "why is it the ugly red glow"). */
+.mk-prime-card { background: radial-gradient(150% 85% at 50% 0%, color-mix(in srgb, var(--ui-coin) 26%, transparent), color-mix(in srgb, var(--ui-coin) 7%, transparent) 60%, transparent), var(--ui-panel); box-shadow: var(--ui-panel-shadow), 0 0 44px color-mix(in srgb, var(--ui-coin) 18%, transparent); background-origin: border-box; }
 .mk-prime-t { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
 .mk-prime-t .btn { margin-top: 10px; }   /* the price is on the button (7 Dec: the price once) */
 .mk-prime-tag { font: 800 12px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: #ffd36b; font-style: normal; }
