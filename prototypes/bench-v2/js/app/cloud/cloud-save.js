@@ -113,6 +113,8 @@
       state: () => st.state,
       email: () => (st.user ? st.user.email : ''),
       isAdmin: () => !!(st.invite && st.invite.admin),
+      /* On the admin list, switched on or off: only shows the Card index (js/app/card-index.js). Powers need isAdmin(). */
+      onAdminList: () => !!st.invite,
       saving: () => st.pending,
       signIn: () => st.api.signIn(),
       /* "Try again" on the error message: read the save once more, no reload. */
