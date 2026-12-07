@@ -63,7 +63,7 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     const nav = await page.locator('#screen .dnav').boundingBox();
     expect(nav.y + nav.height).toBeCloseTo(915, 0);
     await expect(page.locator('#screen .dnav-i')).toHaveCount(6);   // + Market (Slab Market, 2 Dec)
-    await expect(page.locator('#screen .dnav-i.here')).toHaveText('Play');
+    await expect(page.locator('#screen .dnav-i.here')).toHaveText('Home');
     for (const b of await page.locator('#screen .btn, #screen .dnav-i, #screen a').all()) {
       if (!(await b.isVisible())) continue;
       expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);

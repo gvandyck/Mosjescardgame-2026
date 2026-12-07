@@ -4,7 +4,7 @@
 (function (global) {
   'use strict';
   const NAV = [
-    { label: 'Play', href: '#dashboard', routes: ['dashboard', 'autobattle'] },
+    { label: 'Home', href: '#dashboard', routes: ['dashboard', 'autobattle'] },
     { label: 'Decks', href: '#deck', routes: ['deck'] },
     { label: 'Collection', href: '#collection', routes: ['collection'] },
     { label: 'Shop', href: '#store', routes: ['store', 'packs'] },

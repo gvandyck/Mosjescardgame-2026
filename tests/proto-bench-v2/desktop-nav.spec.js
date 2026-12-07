@@ -23,8 +23,8 @@ const sideways = (page) => page.evaluate(() => document.documentElement.scrollWi
 
 test('The top menu is on every main screen, marks the page, and nothing scrolls sideways', async ({ page }) => {
   const errors = await seeded(page);
-  const screens = { dashboard: 'Play', deck: 'Decks', collection: 'Collection', store: 'Shop', packs: 'Shop', slabs: 'Vault', 'slabs-grade': 'Vault',
-    market: 'Market', 'market-trades': 'Market', 'market-history': 'Market', profile: 'Profile', 'card-index': 'Card index', autobattle: 'Play' };
+  const screens = { dashboard: 'Home', deck: 'Decks', collection: 'Collection', store: 'Shop', packs: 'Shop', slabs: 'Vault', 'slabs-grade': 'Vault',
+    market: 'Market', 'market-trades': 'Market', 'market-history': 'Market', profile: 'Profile', 'card-index': 'Card index', autobattle: 'Home' };
   for (const width of [1920, 1100]) {
     await page.setViewportSize({ width, height: 900 });
     for (const [route, tab] of Object.entries(screens)) {
@@ -41,7 +41,7 @@ test('The top menu is on every main screen, marks the page, and nothing scrolls 
 
 test('Clicking through the menu works, it stays on top when scrolling, and it is gone in a battle', async ({ page }) => {
   const errors = await seeded(page);
-  for (const [label, route] of [['Collection', 'collection'], ['Shop', 'store'], ['Vault', 'slabs'], ['Market', 'market'], ['Decks', 'deck'], ['Play', 'dashboard']]) {
+  for (const [label, route] of [['Collection', 'collection'], ['Shop', 'store'], ['Vault', 'slabs'], ['Market', 'market'], ['Decks', 'deck'], ['Home', 'dashboard']]) {
     await page.locator('.dash-top .dnav-i', { hasText: label }).click();
     await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe(route);
   }

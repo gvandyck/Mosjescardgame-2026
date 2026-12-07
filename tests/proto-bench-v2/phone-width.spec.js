@@ -37,7 +37,7 @@ test('The bottom menu is on every screen, with the right tab lit, and covers not
   await page.evaluate(() => { const S = window.MosjesSave; S.reset(); S.create('Gandalf'); window.MosjesCollection.giveStarter('gamekamer'); });
   await page.goto(URL + '#dashboard');
   await page.reload();
-  const TAB = { dashboard: 'Play', autobattle: 'Play', deck: 'Decks', collection: 'Collection', store: 'Shop', slabs: 'Vault', market: 'Market', 'market-trades': 'Market', 'market-history': 'Market' };
+  const TAB = { dashboard: 'Home', autobattle: 'Home', deck: 'Decks', collection: 'Collection', store: 'Shop', slabs: 'Vault', market: 'Market', 'market-trades': 'Market', 'market-history': 'Market' };
   for (const [route, tab] of Object.entries(TAB)) {
     await page.evaluate((x) => window.Shell.showNow(x), route);
     await page.waitForTimeout(500);
@@ -101,13 +101,13 @@ test('One header on every screen: ‹ back · the whole title · coins, nothing 
     expect(r.right, route).not.toBe('');
     expect(r.others, route + ': no extra buttons in the bar').toEqual([]);
   }
-  // Back from a screen goes home to Play; from a page inside a section, back to that section
+  // Back from a screen goes Home; from a page inside a section, back to that section
   await page.evaluate(() => window.Shell.showNow('market-trades'));
   await page.locator('#screen .app-back').click();
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('market');
   await page.locator('#screen .app-back').click();
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
-  // The home screen is called Play everywhere: no "Dashboard" or "Lobby" on any button or link
+  // The home screen is called Home (Gandalf, 7 Dec; was Play): no "Dashboard" or "Lobby" on any button or link
   for (const route of ['collection', 'deck', 'packs', 'autobattle']) {
     await page.evaluate((x) => window.Shell.showNow(x), route);
     await page.waitForTimeout(300);

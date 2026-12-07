@@ -180,7 +180,7 @@ test('Desktop 1920×1080: vault on the left, a wide grid on the right, no sidewa
   await page.goto(URL + '#dashboard');
   await page.goto(URL + '#collection');
   await expect(page.locator('[data-slab=s1] .slab-txt small')).toHaveText('Common');
-  await page.locator('.dash-top .dnav-i', { hasText: 'Play' }).click();   // desktop: the top menu, no Back (7 Dec)
+  await page.locator('.dash-top .dnav-i', { hasText: 'Home' }).click();   // desktop: the top menu, no Back (7 Dec)
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
   expect(errors).toEqual([]);
   await ctx.close();

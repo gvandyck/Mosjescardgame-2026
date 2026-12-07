@@ -221,7 +221,7 @@
       '<button class="btn" data-do="restart">Restart same seed</button>' +
       '<button class="btn" data-do="newGame">New game</button>' +
       '<button class="btn primary" data-do="stop">Stop and rate</button>' +
-      (window.Shell ? '<button class="btn" data-do="home">Leave to Play</button>' : '') +
+      (window.Shell ? '<button class="btn" data-do="home">Leave to Home</button>' : '') +
       '<button class="btn ghost" data-do="close">Close</button></div>';
     UI.openSheet(h, {
       log: () => UI.logSheet(),

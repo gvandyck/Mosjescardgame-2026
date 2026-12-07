@@ -27,7 +27,7 @@
         '<label class="fld">Seed<input id="seed" inputmode="text" autocomplete="off" placeholder="Empty = random" value="' + esc(st.seedText || '') + '"></label>' +
         '<label class="fld">Turn limit (each)</label>' + seg('limit', [[0, 'Off'], [5, '5'], [10, '10']], st.limit) +
         '<button class="btn primary" data-do="start">Start</button>' +
-        (window.Shell ? '<button class="btn ghost" data-do="home">Back to Play</button>' : '') +
+        (window.Shell ? '<button class="btn ghost" data-do="home">Back to Home</button>' : '') +
         '<p class="label">How to play</p><ul class="rules">' +
         '<li>Knock Out <b>3</b> of their Mosjes to win. Only the Actives fight; up to 3 wait on de Bank.</li>' +
         '<li>Each turn: draw 1, attach <b>1 Energy</b>, put Mosjes on de Bank, play Piecies and 1 Place, retreat once.</li>' +
