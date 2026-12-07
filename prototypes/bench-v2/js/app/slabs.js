@@ -497,11 +497,13 @@
     MomentFx.run('grade', steps, toResult, { tapSkip: true, passThrough: '[data-do=vault], .app-back' });
   }
   /* "2 flaws: off-centre, a crease." Every flaw costs 1 point (condition v2, 2 Dec). */
-  const FLAW_WORD = { centering: ['off-centre', 'off-centre'], corners: ['a dinged corner', 'dinged corners'], surface: ['a crease', 'creases'], print: ['a paint scrape', 'paint scrapes'] };
+  const FLAW_WORD = { centering: ['off-centre', 'off-centre'], corners: ['a dinged corner', 'dinged corners'], print: ['a paint scrape', 'paint scrapes'] };
+  const creaseText = (n) => (n < 2 ? 'a small crease' : n < 3 ? 'two small creases' : n < 5 ? 'two creases' : n < 5.5 ? 'two big creases' : 'a bad bend');
   function flawText(sc) {
-    const LIGHT = { corners: 'a scuffed corner', surface: 'a faint crease', print: 'a thin scrape' };   // a half flaw (20 steps, 6 Dec)
+    const LIGHT = { corners: 'a scuffed corner', print: 'a thin scrape' };   // a half flaw (20 steps, 6 Dec)
     const bits = Copies.PARTS.map((k) => [k, 10 - Copies.half(sc[k])]).filter((x) => x[1] > 0)
       .map(([k, n]) => (k === 'centering' ? (n > 1 ? 'clearly ' : n < 1 ? 'a hair ' : 'a bit ') + 'off-centre'
+        : k === 'surface' ? creaseText(n)   // the size of the creases, not their number (7 Dec)
         : n === 0.5 ? LIGHT[k] : n === 1 ? FLAW_WORD[k][0] : Math.ceil(n) + ' ' + FLAW_WORD[k][1]));
     const n = Copies.PARTS.reduce((a, k) => a + 10 - Copies.half(sc[k]), 0);
     return Copies.flawWord(n) + ': ' + bits.join(', ') + '.';
