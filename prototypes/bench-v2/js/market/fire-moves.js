@@ -12,6 +12,9 @@
   const N = () => global.MosjesNpcs;
   const wallets = (c) => (c.w.npcs = N().pay(c.w.npcs, T().dayKey(c.now)));
   const heat = (c, cardId, kind, half) => { c.w.heat = H().applySale(c.w.heat, cardId, kind, half); };
+  /* Your slab as it goes on the shelf: its seller (a trader, or the Market) and maybe a rival with a clock. */
+  const onShelf = (c, s, trader) => N().listed(Object.assign(F.bare(s), { id: null, inAt: c.now }), trader, wallets(c),
+    F.price(c.w, s.cardId, s.grade, s.finish, c.now, true), Math.random);
   const getDoc = (path, key) => async (tx) => { const s = await tx.get(F.ref(path)); return { [key]: s.exists() ? Object.assign({}, s.data(), { id: s.id }) : null }; };
   const ok = (v) => Promise.resolve(v);
   const admin = () => global.MosjesSave.cloud.isAdmin();
@@ -32,7 +35,7 @@
         F.removeSlab(c.p, slabId);
         c.p.coins += pay;
         const ref = F.fs().doc(F.col('stock'));
-        c.tx.set(ref, N().mark(Object.assign(F.bare(s), { id: null, inAt: c.now }), trader));
+        c.tx.set(ref, onShelf(c, s, trader));
         F.sale(c, 'Q' + ref.id, { kind: 'quick', cardId: s.cardId, grade: s.grade, finish: s.finish || 'normal', price: pay, seller: c.uid, sellerName: c.name,
           buyer: trader ? trader.id : 'market', buyerName: trader ? trader.name : null, ref: ref.id });
         F.ledger(c, pay, 'quick-sell', ref.id);
@@ -45,6 +48,7 @@
     buy(stockId) {
       return F.act({ world: true }, getDoc('stock/' + stockId, 'x'), (c) => {
         if (!c.x) F.stop('Someone was faster: that slab is gone.');
+        if (global.MosjesRivals.gone(c.x, c.now)) F.stop(c.x.rivalName + ' was faster: that slab is gone.');
         const price = N().shopPrice(c.x, F.price(c.w, c.x.cardId, c.x.grade, c.x.finish, c.now));
         if (c.p.coins < price) F.stop('You need ' + price + ' coins.');
         const got = F.held(c, F.bare(c.x)); delete got.id; got.id = stockId; got.at = c.now;
@@ -122,7 +126,7 @@
         F.addSlab(c.p, got);
         c.p.coins += o.coins;
         const ref = F.fs().doc(F.col('stock'));
-        c.tx.set(ref, Object.assign(F.bare(s), { id: null, inAt: c.now }));
+        c.tx.set(ref, onShelf(c, s, null));
         F.sale(c, 'Q' + ref.id, { kind: 'trade', cardId: o.askCard, grade: o.askGrade, finish: o.askFinish, price: o.getValue + o.coins, seller: c.uid, sellerName: c.name, buyer: 'market', got: o.get.cardId, ref: ref.id });
         if (o.coins) F.ledger(c, o.coins, 'trade', offerId);
         o.done = 'accepted';

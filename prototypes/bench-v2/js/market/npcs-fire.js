@@ -2,7 +2,8 @@
    (js/market/fire-jobs.js) also moves them. Wallets live in market/world.npcs.
    - In the catch-up transaction: allowances, and the boosters they open (a slab on the shelf with their name).
    - Right after it: each listing a trader buys is its own transaction, so firestore.rules can check that the trader's
-     wallet drops by exactly the price. The seller collects the coins like any sale (js/market/fire-keep.js). */
+     wallet drops by exactly the price. The seller collects the coins like any sale (js/market/fire-keep.js).
+   - Any time: a rival whose clock ran out takes its slab from the shelf (js/market/rivals.js), one transaction each. */
 (function (global) {
   'use strict';
   const F = global.MosjesFire;
@@ -12,14 +13,21 @@
   const H = () => global.MosjesMarketHeat;
   const newId = (t) => 'n' + t.toString(36) + Math.floor(Math.random() * 1e9).toString(36);
 
-  F.npcStep = (tx) => (s, t, hours, last) => {
-    if (!N().on()) return;
-    s.npcs = N().pay(s.npcs, T().dayKey(t));
-    if (!last) return;
-    N().pulls(s.npcs, F.stock, (id, g, f) => J().price(s, id, g, f, t, true), Math.random, t).forEach((p) => {
-      s.cert += 1;
-      tx.set(F.ref('stock/' + newId(t)), N().mark(Object.assign(p.slab, { cert: s.cert, at: t, inAt: t }), p.trader));
-    });
+  const worth = (s, x, t) => J().price(s, x.cardId, x.grade, x.finish || 'normal', t, true);
+
+  F.npcStep = (tx) => {
+    const added = [];   // this catch-up's new slabs, so a trader's "full" counts them too
+    return (s, t) => {
+      if (!N().on()) return;
+      s.npcs = N().pay(s.npcs, T().dayKey(t));
+      if (t < Date.now() + (s.offset || 0) - global.MosjesMarketConfig.npcs.replayHours * J().HOUR) return;
+      N().pulls(s.npcs, F.stock.concat(added), (id, g, f) => J().price(s, id, g, f, t, true), Math.random, t).forEach((p) => {
+        s.cert += 1;
+        const slab = N().listed(Object.assign(p.slab, { cert: s.cert }), p.trader, s.npcs, worth(s, p.slab, t), Math.random);
+        added.push(slab);
+        tx.set(F.ref('stock/' + newId(t)), slab);
+      });
+    };
   };
 
   F.npcBuy = (listingId, trader) => F.fs().runTransaction(F.api().db, async (tx) => {
@@ -33,10 +41,36 @@
     tx.update(F.ref('listings/' + listingId), { status: 'sold', buyer: trader.id, buyerName: trader.name, soldAt: now });
     tx.set(F.ref('sales/L' + listingId), { t: now, kind: 'listing', cardId: l.slab.cardId, grade: l.slab.grade, finish: l.slab.finish || 'normal',
       price: l.price, buyer: trader.id, buyerName: trader.name, seller: l.seller, sellerName: l.sellerName, ref: listingId });
-    tx.set(F.ref('stock/' + newId(now)), N().mark(Object.assign(F.bare(l.slab), { id: null, inAt: now }), trader));
+    tx.set(F.ref('stock/' + newId(now)), N().listed(Object.assign(F.bare(l.slab), { id: null, inAt: now }), trader, s.npcs, worth(s, l.slab, now), Math.random));
     tx.set(F.ref('market/world'), F.worldDoc(s));
     return true;
   }).catch((e) => { console.warn('[npcs] buy', e); return false; });
+
+  F.npcTake = (stockId) => F.fs().runTransaction(F.api().db, async (tx) => {
+    const ws = await tx.get(F.ref('market/world')), xs = await tx.get(F.ref('stock/' + stockId));
+    if (!ws.exists() || !xs.exists()) return false;
+    const s = Object.assign(F.blankWorld(0), ws.data()), x = xs.data(), now = Date.now() + (s.offset || 0);
+    if (!global.MosjesRivals.gone(x, now)) return false;
+    s.npcs = N().pay(s.npcs, T().dayKey(now));
+    const paid = N().take(s.npcs, x, N().shopPrice(x, worth(s, x, now)));
+    s.heat = H().applySale(J().heatNow(s, now), x.cardId, 'buy', true);
+    s.lastTick = Math.max(s.lastTick, now);
+    tx.delete(F.ref('stock/' + stockId));
+    tx.set(F.ref('sales/S' + stockId), { t: x.takeAt, kind: 'market', cardId: x.cardId, grade: x.grade, finish: x.finish || 'normal',
+      price: paid, buyer: x.rival, buyerName: x.rivalName, seller: x.owner || 'market', sellerName: x.ownerName || null, ref: stockId });
+    tx.set(F.ref('market/world'), F.worldDoc(s));
+    return true;
+  }).catch((e) => { console.warn('[npcs] take', e); return false; });
+
+  let taking = null;
+  /* Every slab whose rival's time is up, one at a time. */
+  F.takeDue = function () {
+    if (!taking) {
+      const due = F.stock.filter((x) => global.MosjesRivals.gone(x, F.now()));
+      taking = (async () => { for (const x of due) await F.npcTake(x.id); })().finally(() => { taking = null; });
+    }
+    return taking;
+  };
 
   /* The listings traders buy for the hours that were just played out. */
   F.npcShop = async function (hours) {

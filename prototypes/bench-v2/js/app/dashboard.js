@@ -125,16 +125,22 @@
   }
   function fillMarket(el) {
     if (!global.MarketService) return;
-    global.MarketService.getNews().then((n) => {
+    const U = global.MosjesMarketUI;
+    global.MarketService.getNews(U.lastVisit(Save.me().id)).then((n) => {
       if (Shell.current() !== 'dashboard' || n.error) return;
-      const U = global.MosjesMarketUI, left = (t) => U.left(t - n.now), bits = [];
+      const left = (t) => U.left(t - n.now), bits = [];
+      /* The big slabs for sale now, with the rival's clock (Gandalf, 7 Dec: "someone just put a 10/10 Coert for sale"). */
+      const hot = (n.hot || []).slice(0, 1).map((o) => '<a class="glass mk-banner hot" href="#market"><b>⚡ ' + Shell.esc(U.cardName(o.cardId)) + ' · ' + Shell.esc(U.gradeText(o.grade, o.finish || 'normal')) + ' is for sale</b>' +
+        '<span>' + U.num(o.price) + ' coins · ' + Shell.esc(o.ownerName || 'The Market') + (U.eye(o, n.now) ? ' · ' + U.eye(o, n.now) : '') + '</span></a>').join('');
+      if (n.fresh) bits.push(n.fresh + ' new on the shelf');
+      if (n.sold) bits.push(n.sold + ' sold while you were away');
       if (n.newDeals) bits.push(plural(n.newDeals, 'new Daily Deal', 'new Daily Deals'));
       if (n.newOffers) bits.push(plural(n.newOffers, 'new Trade offer', 'new Trade offers'));
       const news = el.querySelector('[data-market-news]');
       if (news && bits.length) { news.innerHTML = '<b>' + bits.join(' · ') + '</b>'; news.closest('.dmarket').classList.add('is-new'); }
       const top = el.querySelector('[data-market-banners]');
       if (!top) return;
-      top.innerHTML = (n.grail ? '<a class="glass mk-banner grail" href="#market"><b>✦ OBBY GRAIL DEAL ✦</b><span>A Confetti 10 ' + esc(U.cardName(n.grail.cardId)) + ' is on the Market today. First come, first served!</span></a>' : '') +
+      top.innerHTML = hot + (n.grail ? '<a class="glass mk-banner grail" href="#market"><b>✦ OBBY GRAIL DEAL ✦</b><span>A Confetti 10 ' + esc(U.cardName(n.grail.cardId)) + ' is on the Market today. First come, first served!</span></a>' : '') +
         (n.trending ? '<a class="glass mk-banner trend" href="#market"><b>🔥 ' + esc(n.trending.friend) + ' is trending</b><span>Every ' + esc(n.trending.friend) + ' card ×1.5 on the Market for ' + left(n.trending.ends) + '</span></a>' : '');
     });
   }

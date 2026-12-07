@@ -17,6 +17,7 @@ async function seeded(page) {
     const S = window.MosjesSave, C = window.MosjesCopies;
     S.reset(); window.MosjesMarketWorld.reset(); S.create('Gandalf');
     window.MosjesMarketConfig.npcs.boosterEveryDays = 1e9;   // the shelf holds only what a test puts there (traders' boosters: own test)
+    window.MosjesMarketConfig.npcs.takeHours = { big: [1000, 1000], other: [1000, 1000] };   // no rival strikes mid-test (rivals: own test)
     S.changeMe((p) => {
       p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 }; p.coins = 3000;
       const mk = (id, cardId, grade, finish) => ({ id, cardId, grade, finish, holo: finish !== 'normal', scores: C.scoresFor(grade, Math.random), cert: 1, at: 1 });
@@ -201,18 +202,54 @@ test.describe('desktop 1920x1080', () => {
 
   test('Traders (7 Dec): their boosters put slabs on the shelf with their name, and buying one pays that trader', async ({ page }) => {
     const errors = await seeded(page);
-    await page.evaluate(() => { window.MosjesMarketConfig.npcs.boosterEveryDays = 2; window.MosjesSave.changeMe((p) => { p.coins = 999999; }); });
+    await page.evaluate(async () => { window.MosjesMarketConfig.npcs.boosterEveryDays = 1; window.MosjesSave.changeMe((p) => { p.coins = 999999; });
+      await window.MarketService.dev.jump(24 * 3600e3); });   // a day of boosters, each trader at its own hour
     await go(page, 'market');
     const shelf = page.locator('#screen .mk-shelf');
-    await expect(shelf.locator('.mk-shelf-item')).toHaveCount(5);   // half of the ten traders open a booster each day
     await expect(shelf.locator('.mk-shelf-item').first()).toContainText('Trader ');
+    expect((await page.evaluate(() => window.MarketService.getStock())).stock.length).toBeGreaterThanOrEqual(10);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/market-traders-1920.png', fullPage: true });
-    const item = await page.evaluate(() => window.MarketService.getStock().then((r) => r.stock[0]));
+    const shown = await shelf.locator('[data-stockbuy]').first().getAttribute('data-stockbuy');   // big ones come first, only 6 show
+    const item = await page.evaluate((id) => window.MarketService.getStock().then((r) => r.stock.find((x) => x.id === id)), shown);
     const before = await page.evaluate((id) => window.MosjesMarketWorld.wallets().coins[id], item.owner);
     await page.locator('#screen .mk-shelf [data-stockbuy="' + item.id + '"]').click();
     await yes(page);
     await expect(page.locator('#screen .mk-msg')).toContainText('Bought');
     expect(await page.evaluate((id) => window.MosjesMarketWorld.wallets().coins[id], item.owner)).toBe(before + item.price);
+    expect(errors).toEqual([]);
+  });
+
+  test('Rivals (7 Dec): a 10 for sale is announced with a clock; wait too long and "while you were away" says who took it', async ({ page }) => {
+    const errors = await seeded(page);
+    await go(page, 'market');
+    await expect(page.locator('#screen .mk-deals .mk-deal')).toHaveCount(3);
+    await page.evaluate(async () => {
+      window.MosjesMarketConfig.npcs.takeHours = { big: [2.5, 2.5], other: [2.5, 2.5] };
+      await window.MarketService.dev.jump(60e3);
+      window.MosjesSave.changeMe((p) => { p.slabs.push(Object.assign({}, p.slabs[0], { id: 'z', grade: 10 })); });
+      await window.MarketService.quickSell('z');
+    });
+    const rival = (await page.evaluate(() => window.MarketService.getStock())).stock[0].rivalName;
+    await go(page, 'dashboard');
+    const banner = page.locator('#screen .mk-banner.hot');
+    await expect(banner).toContainText('Grade 10 is for sale');
+    await expect(banner).toContainText(rival + ' is eyeing this · 2 h left');
+    await expect(page.locator('#screen [data-market-news]')).toContainText('1 new on the shelf');
+    await expect(page.locator('#screen [data-market-news]')).not.toContainText('while you were away');
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(1080);   // the lobby still fits the screen
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/dashboard-hot-1920.png' });
+    await go(page, 'market');
+    await expect(page.locator('#screen .mk-shelf .mk-new')).toHaveText('New');
+    await expect(page.locator('#screen .mk-shelf .mk-eye')).toContainText(rival + ' is eyeing this');
+    await expect(page.locator('#screen .mk-prime .mk-eye')).toContainText(rival + ' is eyeing this');   // it is the Prime slab too
+    await expect(page.locator('#screen .mk-away')).toHaveCount(0);   // your own quick sell is no news
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/market-hot-1920.png', fullPage: true });
+    await go(page, 'dashboard');
+    await page.evaluate(() => window.MarketService.dev.jump(3 * 3600e3));
+    await go(page, 'market');
+    await expect(page.locator('#screen .mk-away')).toContainText(rival + ' bought it');
+    await expect(page.locator('#screen .mk-shelf')).toHaveCount(0);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/market-away-1920.png', fullPage: true });
     expect(errors).toEqual([]);
   });
 

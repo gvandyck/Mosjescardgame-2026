@@ -51,12 +51,17 @@
       on: true,
       fallbackShare: 0.3,                    // no trader wants your slab: the Market still pays this part of its value
       shopMarkup: 1.2,                       // what the Market asks for a slab it holds
-      startDays: 3, walletDays: 10,          // a wallet starts with 3 days of allowance and fills up to 10 days
+      startDays: 5, walletDays: 30,          // a wallet starts with 5 days of allowance and fills up to 30 days
       holds: 6, keepDays: 5,                 // a trader stops buying after 6 slabs in 5 days
       looksPerDay: 3,                        // how often a trader looks at your listings
-      boosterEveryDays: 2,                   // each opens a booster every 2 days and sells the best card
+      boosterEveryDays: 1,                   // each opens a booster a day, at its own hour, and sells the best card
+      replayHours: 48,                       // after a long quiet spell only the last 48 hours of boosters are played out
+      /* A lively shelf (7 Dec, js/market/rivals.js): a rival eyes a slab and takes it when its time is up. */
+      bigPrice: 1500,                        // "big" = grade 10, Confetti, Vissa, or this price: announced, always eyed
+      eyeChance: 0.7,                        // other slabs get a rival this often
+      takeHours: { big: [2, 12], other: [6, 48] },
       topValue: 2000,                        // "rich" traders only buy slabs worth at least this
-      types: { collector: { buy: 1.2, ask: 1.5 }, bargain: { buy: 0.6, ask: 1 }, flipper: { buy: 0.7, ask: 1.3 }, rich: { buy: 1, ask: 2 } },
+      types: { collector: { buy: 1.2, ask: 1.5 }, bargain: { buy: 0.6, ask: 1 }, flipper: { buy: 0.7, ask: 1.3 }, rich: { buy: 1, ask: 2, startDays: 20 } },   // rich start full enough to fight over a chase 10
       /* [id, name, type, allowance a day, favourite friend] */
       traders: [
         ['bot:npc-fleur', 'Trader Fleur', 'collector', 100, 'Coert'], ['bot:npc-sem', 'Trader Sem', 'collector', 100, 'Gandoe'],

@@ -7,7 +7,7 @@ import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
 const FILES = ['js/market/config.js', 'js/deck.js', 'js/packs-data.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js',
-  'js/market/heat.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/bots.js', 'js/market/service.js'];
+  'js/market/heat.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js', 'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/bots.js', 'js/market/service.js'];
 const store: Record<string, string> = {};
 const localStorage = { getItem: (k: string) => (k in store ? store[k] : null), setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } };
 const ctx: any = vm.createContext({ console, Date, Math, JSON, Intl, localStorage, location: { search: '' } });
@@ -406,17 +406,17 @@ describe('the traders (Gandalf, 7 Dec): 10 with limited money, and a cheap fallb
   const N = () => ctx.MosjesNpcs;
   const wallets = () => W.wallets().coins as Record<string, number>;
   const broke = () => { const c = wallets(); Object.keys(c).forEach((k) => { c[k] = 0; }); };
-  it('10 traders, 1,700 new coins a day; a wallet starts with 3 days, fills to 10, and keeps what it earned', () => {
+  it('10 traders, 1,700 new coins a day; a wallet starts with 5 days (rich: 20), fills to 30, and keeps what it earned', () => {
     const list = N().list();
     expect(list.length).toBe(10);
     expect(list.reduce((a: number, t: any) => a + t.allowance, 0)).toBe(1700);
     const s = N().pay(null, '2026-12-02');
-    expect(s.coins['bot:npc-max']).toBe(1200);
-    expect(N().pay(s, '2026-12-02').coins['bot:npc-max']).toBe(1200);   // once a day
-    expect(N().pay(s, '2026-12-03').coins['bot:npc-max']).toBe(1600);
-    expect(N().pay(s, '2026-12-30').coins['bot:npc-max']).toBe(4000);
-    s.coins['bot:npc-max'] = 9000;
-    expect(N().pay(s, '2026-12-31').coins['bot:npc-max']).toBe(9000);
+    expect([s.coins['bot:npc-max'], s.coins['bot:npc-bas']]).toEqual([8000, 500]);
+    expect(N().pay(s, '2026-12-02').coins['bot:npc-max']).toBe(8000);   // once a day
+    expect(N().pay(s, '2026-12-03').coins['bot:npc-max']).toBe(8400);
+    expect(N().pay(s, '2027-01-30').coins['bot:npc-max']).toBe(12000);
+    s.coins['bot:npc-max'] = 15000;
+    expect(N().pay(s, '2027-01-31').coins['bot:npc-max']).toBe(15000);
   });
   it('a collector pays 120% for a friend of theirs; the wallet drops by what you get', () => {
     const coert = ctx.MOSJES_DECK.cards.find((c: any) => c.name === 'Coert').id;
@@ -447,8 +447,10 @@ describe('the traders (Gandalf, 7 Dec): 10 with limited money, and a cheap fallb
     const cheap = giveSlab({ cardId: 'kannetje-melk', grade: 10 }), dear = giveSlab({ cardId: 'gym', grade: 8 });
     await M.listForPlayers(cheap.id, 300, 3);
     await M.listForPlayers(dear.id, 5000, 3);
-    const coins = me().coins;
+    const coins = me().coins, clocks = CFG.npcs.takeHours;
+    CFG.npcs.takeHours = { big: [1000, 1000], other: [1000, 1000] };   // no rival strikes during this day
     await M.dev.jump(24 * 3600e3);
+    CFG.npcs.takeHours = clocks;
     expect(me().coins).toBe(coins + 300);
     expect(me().slabs.map((x: any) => x.id)).toEqual([dear.id]);
     const sold = W.load().sales.find((x: any) => x.kind === 'listing');
@@ -458,12 +460,16 @@ describe('the traders (Gandalf, 7 Dec): 10 with limited money, and a cheap fallb
   it('they open boosters with their own money and put the best card on the shelf, never a numbered topper', () => {
     ctx.MosjesStore = { data: { packs: [{ id: 'booster', price: 100 }] }, roll: () => [{ id: 'gym', finish: 'normal' }, { id: 'kannetje-melk', finish: 'confetti' }] };
     try {
-      const state = N().pay(null, '2026-12-02'), before = Object.values(state.coins).reduce((a: any, b: any) => a + b, 0) as number;
-      const got = N().pulls(state, [], (id: string, g: number, f: string) => Pr.live(id, g, f, 1, false), rng(3), W.now());
-      expect(got.length).toBe(5);   // half of them each day
-      expect(got.every((p: any) => p.slab.cardId === 'kannetje-melk' && !(p.slab.grade >= 10))).toBe(true);
-      expect(Object.values(state.coins).reduce((a: any, b: any) => a + b, 0)).toBe(before - 500);
-      expect(N().pulls(state, [], () => 1, rng(3), W.now()).length).toBe(0);   // once a day
+      const total = (s: any) => Object.values(s.coins).reduce((a: any, b: any) => a + b, 0) as number;
+      const state = N().pay(null, '2026-12-02'), before = total(state), value = (id: string, g: number, f: string) => Pr.live(id, g, f, 1, false);
+      const morning = Date.parse('2026-12-02') + 7 * 3600e3, night = Date.parse('2026-12-02') + 22.5 * 3600e3;
+      const early = N().pulls(state, [], value, rng(3), morning);
+      expect(early.length).toBe(4);   // each at its own hour: four by 8 o'clock
+      const late = N().pulls(state, [], value, rng(4), night);
+      expect(late.length).toBe(6);   // the rest later that day, nobody twice
+      expect(early.concat(late).every((p: any) => p.slab.cardId === 'kannetje-melk' && !(p.slab.grade >= 10))).toBe(true);
+      expect(early.every((p: any) => p.slab.inAt <= morning && p.slab.inAt > morning - 3600e3)).toBe(true);
+      expect(total(state)).toBe(before - 1000);
     } finally { delete ctx.MosjesStore; }
   });
   it('switched off: the Market pays 90% as before', async () => {
@@ -473,5 +479,48 @@ describe('the traders (Gandalf, 7 Dec): 10 with limited money, and a cheap fallb
       expect((await M.quickSell(s.id)).coins).toBe(540);
       expect((await M.getStock()).stock[0].price).toBe(564);
     } finally { CFG.npcs.on = true; }
+  });
+});
+
+describe('rivals (Gandalf, 7 Dec: "suddenly another NPC maybe bought it"): a clock on the shelf', () => {
+  const R = () => ctx.MosjesRivals;
+  const rich = () => ctx.MosjesNpcs.pay(null, '2026-12-02');
+  const slab = (o: any) => Object.assign({ cardId: 'kannetje-melk', grade: 10, finish: 'normal' }, o);
+  it('a big slab always gets a rival who can pay and is not its seller, 2 to 12 hours from now', () => {
+    for (let i = 1; i < 40; i++) {
+      const e = R().eye(slab({ owner: 'bot:npc-finn' }), { wallets: rich(), value: 600, price: 720, from: 1000, rng: rng(i) });
+      expect(e.rival).not.toBe('bot:npc-finn');
+      expect(e.takeAt - 1000).toBeGreaterThanOrEqual(2 * 3600e3);
+      expect(e.takeAt - 1000).toBeLessThanOrEqual(12 * 3600e3);
+    }
+    expect(R().eye(slab({}), { wallets: rich(), value: 90000, price: 90000, from: 0, rng: rng(1) })).toBeNull();   // nobody can pay
+    expect(R().eye(slab({ grade: 8 }), { wallets: rich(), value: 90, price: 108, from: 0, rng: () => 0.9 })).toBeNull();   // an ordinary one is often left alone
+  });
+  it('the rival pays the seller when it strikes', () => {
+    const s = rich(), had = { max: s.coins['bot:npc-max'], finn: s.coins['bot:npc-finn'] };
+    expect(ctx.MosjesNpcs.take(s, { rival: 'bot:npc-max', owner: 'bot:npc-finn' }, 500)).toBe(500);
+    expect([s.coins['bot:npc-max'], s.coins['bot:npc-finn']]).toEqual([had.max - 500, had.finn + 500]);
+  });
+  it('quick sell a 10: it goes on the shelf with a clock; after that the rival has it, and "while you were away" says so', async () => {
+    const s = giveSlab({ cardId: 'kannetje-melk', grade: 10 });
+    await M.quickSell(s.id);
+    const it = (await M.getStock()).stock[0];
+    expect(it.rivalName).toMatch(/^Trader /);
+    const since = W.now();
+    const before = await M.getNews(since);
+    expect(before.hot.map((x: any) => x.id)).toEqual([it.id]);
+    expect([before.sold, before.away.length]).toEqual([0, 0]);
+    await M.dev.jump(13 * 3600e3);
+    expect((await M.getStock()).stock.length).toBe(0);
+    const after = await M.getNews(since);
+    expect([after.sold, after.away[0].buyerName, after.away[0].t]).toEqual([1, it.rivalName, it.takeAt]);
+  });
+  it('too late: buying names who was faster', async () => {
+    const s = giveSlab({ cardId: 'kannetje-melk', grade: 10 });
+    await M.quickSell(s.id);
+    const it = (await M.getStock()).stock[0];
+    W.load().stock[0].takeAt = W.now() - 1;
+    Save.changeMe((p: any) => { p.coins = 100000; });
+    expect((await M.buy(it.id)).error).toBe(it.rivalName + ' was faster: that slab is gone.');
   });
 });

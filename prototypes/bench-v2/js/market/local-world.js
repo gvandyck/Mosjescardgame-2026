@@ -42,6 +42,7 @@
   W.tick = function () {
     const s = W.load();
     J().catchUp(s, W.now(), { rng: W.rng, onListingEnd: W.onListingEnd, bot: s.bots && W.bot ? W.bot : null, npc: W.npc || null });
+    if (W.takes) W.takes(W.now());
     W.save();
     return s;
   };

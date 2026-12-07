@@ -28,6 +28,7 @@
       '<button class="mk-look-btn" data-lookprime aria-label="' + esc('Look closer: ' + name) + '">' + S().slab(U().asSlab(s, 'Prime slab'), { width: 'var(--prime-w)' }) + '</button>' +
       '<div class="mk-prime-t"><i class="mk-prime-tag">★ Prime slab</i><b>' + esc(name) + '</b><small>' + esc(U().gradeText(s.grade, s.finish || 'normal')) + ' · sold by ' + esc(pr.who) + '</small>' +
       '<p class="mk-deal-p">' + U().coins(pr.price) + (pr.live ? '<small>live ' + U().num(pr.live) + ' · ' + esc(U().vsLive(pr.price, pr.live)) + '</small>' : '<small>the live price</small>') + '</p>' +
+      (U().eye(s, M().now()) ? '<small class="mk-eye">' + U().eye(s, M().now()) + '</small>' : '') +
       '<button class="btn primary" data-buyprime>Buy · ' + U().num(pr.price) + '</button></div></article></section>';
   }
 

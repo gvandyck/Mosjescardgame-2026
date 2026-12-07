@@ -33,6 +33,10 @@
 .mk-banner.trend { border-color: rgba(255,179,92,.6); background: linear-gradient(100deg, rgba(255,120,60,.25), rgba(255,255,255,.05)); }
 .mk-banner.grail { border: 2px solid transparent; background: linear-gradient(var(--ui-bg-base), var(--ui-bg-base)) padding-box, var(--slab-rainbow) border-box; padding: 18px 20px; }
 .mk-banner.grail b { font-size: 22px; letter-spacing: .08em; color: #fff; text-shadow: 0 0 18px rgba(190,30,44,.9); }
+/* A big slab for sale, and a rival's clock (7 Dec): gold, the coin colour. */
+.mk-banner.hot { border-color: var(--ui-coin); width: 100%; text-align: left; font: inherit; cursor: pointer; }
+.mk-eye { display: block; color: var(--ui-coin) !important; font-weight: 700; }
+.mk-new { font-style: normal; font: 800 10px/1 var(--font-head); letter-spacing: .1em; text-transform: uppercase; background: var(--ui-coin); color: var(--ui-bg-base); padding: 3px 6px; border-radius: 6px; vertical-align: 2px; }
 .mk-banners { display: flex; flex-direction: column; gap: 10px; }
 .mk-banners:empty { display: none; }
 

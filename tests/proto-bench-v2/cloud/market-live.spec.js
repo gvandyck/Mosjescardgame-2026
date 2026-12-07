@@ -38,13 +38,17 @@ async function join(browser, email, name, slabs) {
   return page;
 }
 
+/* The admin's config/market: how often the traders open a booster, and how long a rival waits. */
+const num = (n) => ({ integerValue: String(n) });
+const range = (n) => ({ arrayValue: { values: [num(n), num(n)] } });
+const tune = (request, o) => request.patch(FS + '/v1/projects/' + P + '/databases/(default)/documents/config/market', { headers: OWNER,
+  data: { fields: { npcs: { mapValue: { fields: { boosterEveryDays: num(o.boosterEveryDays), takeHours: { mapValue: { fields: { big: range(o.hours), other: range(o.hours) } } } } } } } } });
+
 test.beforeEach(async ({ request }) => {
   await request.delete(FS + '/emulator/v1/projects/' + P + '/databases/(default)/documents');
   await request.delete(AUTH + '/emulator/v1/projects/' + P + '/accounts');
-  // The traders' boosters would add random slabs to the shelf: off here (the admin's config/market, as on the live site).
-  const off = await request.patch(FS + '/v1/projects/' + P + '/databases/(default)/documents/config/market', { headers: OWNER,
-    data: { fields: { npcs: { mapValue: { fields: { boosterEveryDays: { integerValue: '1000000000' } } } } } } });
-  expect(off.ok()).toBe(true);
+  // The traders' boosters would add random slabs to the shelf and rivals would take them: off here (the admin's config/market).
+  expect((await tune(request, { boosterEveryDays: 1e9, hours: 1000 })).ok()).toBe(true);
 });
 
 test('two friends: same board, a live listing, bought in real time, coins and slab move once', async ({ browser, request }) => {
@@ -193,7 +197,8 @@ test('traders online: one buys a cheap listing from its own wallet, the seller g
   const world = (await docs(request, 'market')).find((d) => d._id === 'world');
   // Its wallet: the starting money, plus that day's allowance when the day number moved on, minus the 50.
   const allowance = await bob.evaluate((id) => MosjesNpcs.list().find((x) => x.id === id).allowance, listing.buyer);
-  expect([3, 4].map((days) => days * allowance - 50)).toContain(world.npcs.coins[listing.buyer]);
+  const start = await bob.evaluate((id) => MosjesNpcs.list().find((x) => x.id === id).startDays || MosjesMarketConfig.npcs.startDays, listing.buyer);
+  expect([start, start + 1].map((days) => days * allowance - 50)).toContain(world.npcs.coins[listing.buyer]);
 
   // The number: Anna's Vissa 10 is 1/1 (asking again gives the same), Bob's gets none.
   const claim = (pg, id) => pg.evaluate((i) => MarketService.claimTopper(MosjesSave.me().slabs.find((s) => s.id === i)), id);
@@ -214,7 +219,7 @@ test('traders online: their boosters put slabs on the shelf in the daily catch-u
   await expect(anna.locator('.mk-deals .mk-deal')).toHaveCount(3);
   const patch = (doc, field, value) => request.patch(FS + '/v1/projects/' + P + '/databases/(default)/documents/' + doc + '?updateMask.fieldPaths=' + field,
     { headers: OWNER, data: { fields: { [field]: value } } });
-  expect((await patch('config/market', 'npcs', { mapValue: { fields: { boosterEveryDays: { integerValue: '1' } } } })).ok()).toBe(true);
+  expect((await tune(request, { boosterEveryDays: 1, hours: 1000 })).ok()).toBe(true);
   expect((await patch('market/world', 'offset', { integerValue: String(24 * 3600e3) })).ok()).toBe(true);
   await anna.goto(URL + '#dashboard');
   await expect(anna.locator('body')).toHaveAttribute('data-route', 'dashboard');
@@ -223,4 +228,28 @@ test('traders online: their boosters put slabs on the shelf in the daily catch-u
   expect((await docs(request, 'stock')).every((x) => x.owner.startsWith('bot:npc-'))).toBe(true);
   await expect(anna.locator('.mk-shelf .mk-shelf-item').first()).toContainText('Trader');
   expect(anna.errors).toEqual([]);
+});
+
+test('rivals online: a 10 one friend sold has a clock the other sees; when it runs out the trader has it, written once', async ({ browser, request }) => {
+  expect((await tune(request, { boosterEveryDays: 1e9, hours: 2 })).ok()).toBe(true);
+  const anna = await join(browser, 'anna@test.nl', 'Anna', [SLAB('sa1', 'michelle-iron-tuk', 10)]);
+  const bob = await join(browser, 'bob@test.nl', 'Bob', []);
+  await bob.goto(URL + '#market');
+  await expect(bob.locator('.mk-deals .mk-deal')).toHaveCount(3);
+  expect((await anna.evaluate(() => MarketService.quickSell('sa1'))).coins).toBeGreaterThan(0);
+  await expect(bob.locator('.mk-shelf .mk-eye')).toContainText('is eyeing this');
+  const item = (await docs(request, 'stock'))[0];
+  expect(item.rival.startsWith('bot:npc-')).toBe(true);
+
+  const r = await request.patch(FS + '/v1/projects/' + P + '/databases/(default)/documents/market/world?updateMask.fieldPaths=offset',
+    { headers: OWNER, data: { fields: { offset: { integerValue: String(3 * 3600e3) } } } });
+  expect(r.ok()).toBe(true);
+  await bob.goto(URL + '#dashboard');
+  await expect(bob.locator('body')).toHaveAttribute('data-route', 'dashboard');
+  await bob.goto(URL + '#market');
+  await expect(bob.locator('.mk-away')).toContainText(item.rivalName + ' bought it');
+  await expect.poll(async () => (await docs(request, 'stock')).length).toBe(0);
+  const sale = (await docs(request, 'sales')).find((x) => x.kind === 'market');
+  expect([sale._id, sale.buyer, sale.t]).toEqual(['S' + item._id, item.rival, item.takeAt]);
+  expect(anna.errors.concat(bob.errors)).toEqual([]);
 });

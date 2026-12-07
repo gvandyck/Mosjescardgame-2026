@@ -12,7 +12,7 @@
   const R = () => global.MosjesCards;
   const E = () => global.MosjesEngine;
   const GRADES = [10, 9.5, 9, 8.5, 8, 7.5, 7, 6, 5];
-  const ui = { grade: 9, finish: 'normal', friend: '', type: '', forSale: false, sort: 'name', card: null, msg: '', all: false, fold: null, shelfAll: false };
+  const ui = { grade: 9, finish: 'normal', friend: '', type: '', forSale: false, sort: 'name', card: null, msg: '', all: false, fold: null, shelfAll: false, since: 0, visit: false };
   /* The board is long (71 cards): show the first few, then "Show all" (Gandalf, 4 Dec). */
   const FIRST = () => (global.matchMedia && global.matchMedia('(min-width: 1100px)').matches ? 24 : 12);
   const DEFAULTS = { grade: 9, finish: 'normal', friend: '', type: '', forSale: false, sort: 'name' };
@@ -60,18 +60,33 @@
     return '<section class="mk-deals" aria-label="Daily Deals"><div class="mk-hd"><h2>Daily Deals</h2><small>New deals in ' + U().left(ends - now) + '</small></div>' +
       '<div class="mk-deal-row">' + deals.map((d) => dealTile(d, now, p)).join('') + '</div></section>';
   }
-  /* ---------- Sold to the Market (Gandalf, 6 Dec 2026) ----------
-     The Daily Deals row is always the 3 house deals and midnight swaps them. Every slab a friend sold to the Market stays in this list
-     under the row, newest first, until someone buys it: the daily refresh never touches it (the stock is its own list in the market). */
+  /* ---------- On the shelf (Gandalf, 6 + 7 Dec 2026) ----------
+     The Daily Deals row is always the 3 house deals and midnight swaps them. Below it: what traders and friends put up. The big
+     ones first, then newest. A rival may be after one: buy it before the clock runs out (js/market/rivals.js). */
   const SHELF = 6;
+  const loud = (o) => !!global.MosjesRivals && global.MosjesRivals.big(o, o.price);
+  const sub = (o, now) => { const e = U().eye(o, now); return e ? '<small class="mk-eye">' + e + '</small>' : ''; };
   function shelfBlock(stock, now) {
     if (!stock.length) return '';
-    const list = ui.shelfAll ? stock : stock.slice(0, SHELF);
-    return '<section class="mk-shelf" aria-label="On the shelf"><div class="mk-hd"><h2>On the shelf</h2><small>' + stock.length + (stock.length === 1 ? ' slab' : ' slabs') + ' · they stay until someone buys them</small></div><ul>' +
+    const sorted = stock.slice().sort((a, b) => loud(b) - loud(a)), list = ui.shelfAll ? sorted : sorted.slice(0, SHELF);
+    return '<section class="mk-shelf" aria-label="On the shelf"><div class="mk-hd"><h2>On the shelf</h2><small>' + stock.length + (stock.length === 1 ? ' slab' : ' slabs') + ' · buy before a rival does</small></div><ul>' +
       list.map((o) => '<li class="glass mk-offer mk-shelf-item"><button class="mk-look-btn" data-lookstock="' + esc(o.id) + '" aria-label="' + esc('Look closer: ' + U().cardName(o.cardId)) + '">' + S().slab(U().asSlab(o), { width: '96px' }) + '</button>' +
-        '<span class="mk-li-n"><b>' + esc(U().cardName(o.cardId)) + '</b><small>' + esc(U().gradeText(o.grade, o.finish || 'normal')) + ' · ' + esc(o.ownerName || 'The Market') + ', ' + U().ago(now - (o.inAt || o.at || now)) + '</small></span>' +
+        '<span class="mk-li-n"><b>' + (ui.since && o.inAt > ui.since ? '<i class="mk-new">New</i> ' : '') + esc(U().cardName(o.cardId)) + '</b><small>' + esc(U().gradeText(o.grade, o.finish || 'normal')) + ' · ' + esc(o.ownerName || 'The Market') + ', ' + U().ago(now - (o.inAt || o.at || now)) + '</small>' + sub(o, now) + '</span>' +
         U().coins(o.price) + '<button class="btn primary small" data-stockbuy="' + esc(o.id) + '">Buy · ' + U().num(o.price) + '</button></li>').join('') + '</ul>' +
       (!ui.shelfAll && stock.length > SHELF ? '<button class="btn mk-more" data-shelfall>Show all ' + stock.length + ' slabs</button>' : '') + '</section>';
+  }
+  /* The loudest slab for sale now: tap to look and buy. */
+  function hotBanner(news, now, prime) {
+    const o = news.hot && news.hot[0];
+    if (!o || (prime && prime.id === o.id)) return '';   // already the Prime slab, with its clock
+    return '<button class="glass mk-banner hot" data-lookstock="' + esc(o.id) + '"><b>⚡ ' + esc(U().cardName(o.cardId)) + ' · ' + esc(U().gradeText(o.grade, o.finish || 'normal')) + ' is for sale</b>' +
+      '<span>' + U().num(o.price) + ' coins · ' + esc(o.ownerName || 'The Market') + (U().eye(o, now) ? ' · ' + U().eye(o, now) : '') + '</span></button>';
+  }
+  function awayBlock(news, now) {
+    if (!news.away || !news.away.length) return '';
+    return '<section class="glass mk-mine mk-away" aria-label="While you were away"><div class="mk-hd"><h2>While you were away</h2><small>' + news.sold + ' sold to traders' + (news.fresh ? ' · ' + news.fresh + ' new on the shelf' : '') + '</small></div><ul>' +
+      news.away.map((s) => '<li><span class="mk-li-n"><b>' + esc(U().cardName(s.cardId)) + '</b><small>' + esc(U().gradeText(s.grade, s.finish || 'normal')) + ' · ' + esc(s.buyerName || 'A trader') + ' bought it, ' + U().ago(now - s.t) + '</small></span>' +
+        U().coins(s.price) + '</li>').join('') + '</ul></section>';
   }
   function myListings(list, now) {
     if (!list.length) return '';
@@ -111,17 +126,20 @@
   }
   async function renderBoard(el, quiet) {
     if (!quiet) el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home') + '<p class="mk-loading">Loading the Market…</p></div>';
-    const [board, wd, tr, st] = await Promise.all([M().getBoard({ grade: +ui.grade, finish: ui.finish }), M().getWeeklyDeals(), M().getTradeOffers(), M().getStock()]);
+    if (ui.visit) { ui.since = U().lastVisit(Save.me().id); ui.visit = false; }   // once per visit, not on every redraw
+    const [board, wd, tr, st, news] = await Promise.all([M().getBoard({ grade: +ui.grade, finish: ui.finish }), M().getWeeklyDeals(), M().getTradeOffers(), M().getStock(), M().getNews(ui.since)]);
     const P = global.MosjesMarketPrime, prime = P ? await P.find(board, Save.me().id) : null;   // js/app/market-prime.js
     if (Shell.current() !== 'market') return;
     live('market', () => renderBoard(el, true));
     const p = Save.me(), now = board.now, list = shown(board.cards), offersNew = tr.offers.filter((o) => o.isNew).length;
     el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home') + tabs('market', offersNew) + msg() +
-      trendBanner(board.trending, now) + (P ? P.block(prime) : '') + dealsBlock(wd.deals, wd.ends, now, p) + shelfBlock(st.stock, now) + myListings(board.mine, now) +
+      trendBanner(board.trending, now) + hotBanner(news, now, prime) + (P ? P.block(prime) : '') + dealsBlock(wd.deals, wd.ends, now, p) + shelfBlock(st.stock, now) + awayBlock(news, now) + myListings(board.mine, now) +
       '<section class="mk-board"><div class="mk-hd"><h2>All cards</h2><small>live price for a grade ' + esc(ui.grade) + ' slab' + (ui.finish !== 'normal' ? ', ' + esc(U().FIN[ui.finish]) : '') + ' · ' + list.length + ' cards</small></div>' +
       filters(board) + (list.length ? '<div class="mk-grid">' + list.slice(0, ui.all ? list.length : FIRST()).map(tile).join('') + '</div>' +
         (!ui.all && list.length > FIRST() ? '<button class="btn mk-more" data-all>Show all ' + list.length + ' cards</button>' : '') : '<p class="mk-empty">No cards match these filters.</p>') + '</section></div>';
     ui.msg = '';
+    if (!board.error) U().visited(p.id, now);
+    tick(el);
     const fresh = wd.deals.filter((d) => d.isNew).map((d) => d.id);
     if (fresh.length) M().markSeen(fresh);
     el.onchange = (ev) => {
@@ -140,7 +158,7 @@
       if (b.dataset.stockbuy) return buyStock(st.stock.find((x) => x.id === b.dataset.stockbuy), () => renderBoard(el));
       if (b.dataset.lookstock) {
         const o = st.stock.find((x) => x.id === b.dataset.lookstock);
-        return global.MosjesMarketLook.open(o, { title: 'Sold by ' + (o.ownerName || 'the Market'), price: o.price, live: o.live,
+        return global.MosjesMarketLook.open(o, { title: 'Sold by ' + (o.ownerName || 'the Market'), price: o.price, live: o.live, note: U().eye(o, now),
           action: { label: 'Buy · ' + U().num(o.price), run: () => buyStock(o, () => renderBoard(el)) } });
       }
       if (prime && b.hasAttribute('data-buyprime')) return P.buy(prime, () => renderBoard(el));
@@ -155,6 +173,17 @@
       if (b.dataset.deal) return buyDeal(wd.deals.find((d) => d.id === b.dataset.deal), () => renderBoard(el));
       if (b.dataset.cancel) return cancel(b.dataset.cancel, () => renderBoard(el));
     };
+  }
+
+  /* The rivals' clocks keep running: redraw the board once a minute (not under an open pop-up). */
+  let timer = null;
+  function tick(el) {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (Shell.current() !== 'market') return;
+      if (document.querySelector('.mk-confirm, .mk-look') || /^(SELECT|INPUT)$/.test((document.activeElement || {}).tagName || '')) return tick(el);
+      renderBoard(el, true);
+    }, 60000);
   }
 
   /* ---------- buying (shared confirm dialog) ---------- */
@@ -172,7 +201,7 @@
     say(r.error ? r.error : 'Bought! It is in your Slab Vault.');
     redraw();
   }
-  const buyStock = (o, redraw) => confirmBuy('Buy from the Market?', U().asSlab(o), o.price, null, '<p class="mk-sub">The Market sells at the live price.</p>', () => M().buy(o.id), redraw);
+  const buyStock = (o, redraw) => confirmBuy('Buy from ' + (o.ownerName || 'the Market') + '?', U().asSlab(o), o.price, o.live, sub(o, M().now()), () => M().buy(o.id), redraw);
   const buyDeal = (d, redraw) => confirmBuy('Buy this Daily Deal?', U().asSlab(d, 'Daily Deal'), d.price, d.live, '', () => M().buyDeal(d.id), redraw);
   async function cancel(id, redraw) {
     const yes = await global.MosjesConfirm.open({ title: 'Cancel this listing?', html: '<p>The slab goes back to your vault. No fee.</p>', ok: 'Cancel listing', cancel: 'Keep it listed' });
@@ -195,10 +224,10 @@
     const bands = '<ul class="mk-bands">' + c.bands.map((b) => '<li><span>' + esc(b.label === 'under 7' ? 'Grade 6' : 'Grade ' + b.grade) + '</span>' + U().spark(b.line, 110, 26) + U().coins(b.price) + '</li>').join('') + '</ul>';
     const row = (o) => {
       const mine = o.kind === 'listing' && o.seller === p.id, s = o.kind === 'listing' ? o.slab : o;
-      const who = o.kind === 'stock' ? 'The Market' : mine ? 'You' : esc(o.sellerName || 'A player');
+      const who = o.kind === 'stock' ? esc(o.ownerName || 'The Market') : mine ? 'You' : esc(o.sellerName || 'A player');
       const btn = mine ? '<button class="btn small" data-cancel="' + esc(o.id) + '">Cancel</button>' : '<button class="btn primary small" data-' + (o.kind === 'stock' ? 'stock' : 'listing') + '="' + esc(o.id) + '">Buy · ' + U().num(o.price) + '</button>';
       return '<li class="glass mk-offer"><button class="mk-look-btn" data-lookoffer="' + esc(o.kind + ':' + o.id) + '" aria-label="' + esc('Look closer: grade ' + s.grade) + '">' + S().slab(U().asSlab(s), { width: '96px' }) + '</button>' + '<span class="mk-li-n"><b>' + esc(U().gradeText(s.grade, s.finish || 'normal')) + '</b><small>' + who +
-        (o.kind === 'listing' ? ' · ' + U().left(o.ends - now) + ' left' : '') + '</small></span>' + U().coins(o.price) + btn + '</li>';
+        (o.kind === 'listing' ? ' · ' + U().left(o.ends - now) + ' left' : '') + '</small>' + (o.kind === 'stock' ? sub(o, now) : '') + '</span>' + U().coins(o.price) + btn + '</li>';
     };
     const all = c.stock.map((x) => row(x)).concat(c.listings.map((l) => row(Object.assign({ kind: 'listing' }, l))));
     el.innerHTML = '<div class="shell-page market-page mk-card-page">' + bar(U().cardName(id), 'market') + msg() +
@@ -216,8 +245,8 @@
         const [kind, oid] = b.dataset.lookoffer.split(':');
         if (kind === 'stock') {
           const o = c.stock.find((x) => x.id === oid);
-          return global.MosjesMarketLook.open(o, { title: 'Sold by ' + (o.ownerName || 'the Market'), price: o.price, live: o.live,
-            action: { label: 'Buy · ' + U().num(o.price), run: () => confirmBuy('Buy from the Market?', U().asSlab(o), o.price, null, '<p class="mk-sub">The Market sells at the live price.</p>', () => M().buy(o.id), redraw) } });
+          return global.MosjesMarketLook.open(o, { title: 'Sold by ' + (o.ownerName || 'the Market'), price: o.price, live: o.live, note: U().eye(o, now),
+            action: { label: 'Buy · ' + U().num(o.price), run: () => buyStock(o, redraw) } });
         }
         const l = c.listings.find((x) => x.id === oid), mine = l.seller === p.id;
         return global.MosjesMarketLook.open(l.slab, { title: 'Player listing', who: mine ? 'You' : l.sellerName || 'A player', price: l.price, live: l.live,
@@ -225,7 +254,7 @@
       }
       if (b.dataset.go) return Shell.go(b.dataset.go === 'home' ? 'dashboard' : b.dataset.go);
       if (b.dataset.cancel) return cancel(b.dataset.cancel, redraw);
-      if (b.dataset.stock) { const o = c.stock.find((x) => x.id === b.dataset.stock); return confirmBuy('Buy from the Market?', U().asSlab(o), o.price, null, '<p class="mk-sub">The Market sells at the live price.</p>', () => M().buy(o.id), redraw); }
+      if (b.dataset.stock) return buyStock(c.stock.find((x) => x.id === b.dataset.stock), redraw);
       return buyListing(c.listings.find((x) => x.id === b.dataset.listing), redraw);
     };
     function buyListing(l, redraw) {
@@ -233,7 +262,7 @@
     }
   }
 
-  Shell.route('market', { render: (el) => { ui.all = false; ui.shelfAll = false; ui.fold = null; return renderBoard(el); }, needsPlayer: true });
+  Shell.route('market', { render: (el) => { ui.visit = true; ui.all = false; ui.shelfAll = false; ui.fold = null; return renderBoard(el); }, needsPlayer: true });
   Shell.route('market-card', { render: renderCard, needsPlayer: true });
   global.MosjesMarketScreens = { ui, live, bar, tabs, trendBanner, msg, say, buyBox, confirmBuy, open: (cardId) => { ui.card = cardId; Shell.go('market-card'); } };
 })(window, window.Shell, window.MosjesSave);

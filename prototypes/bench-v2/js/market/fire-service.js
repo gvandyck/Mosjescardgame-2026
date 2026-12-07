@@ -28,6 +28,9 @@
   }
   /* A slab on the shelf, at its trader's (or the Market's) price. */
   const shelf = (x) => { const live = price(x.cardId, x.grade, x.finish); return Object.assign(F.clone(x), { kind: 'stock', price: N().shopPrice(x, live), live }); };
+  const R = () => global.MosjesRivals;
+  /* What is still for sale: not the slabs whose rival's time is up (they are written down a moment later). */
+  const onShelf = () => F.stock.filter((x) => !R().gone(x, F.now()));
   const openListings = () => F.open.filter((l) => l.ends > F.now());
   const seen = () => F.me.seen || {};
   const weekDeals = () => { const ids = (F.world || {}).dealIds || []; return F.deals.filter((d) => ids.indexOf(d.id) >= 0); };
@@ -38,6 +41,7 @@
     await F.start();
     try { await F.ensureTicked(); } catch (e) { console.warn('[market] catch-up', e); }
     if (F.keep) F.keep();
+    if (F.takeDue) F.takeDue();
   }
   /* A read that cannot reach the Market resolves to an empty answer with { error }, like a failed action. */
   const read = (fn, empty) => prep().then(fn, (e) => { console.error('[market]', e); return Object.assign({ error: 'The Market is not reachable right now.' }, empty); });
@@ -55,13 +59,13 @@
         const cards = P().cards().map((c) => ({
           cardId: c.id, name: c.name, epithet: c.epithet || '', kind: c.kind, type: c.type || null, friend: P().friendOf(c.id), level: P().levelOf(c.id),
           price: price(c.id, g, fin), change: change(c.id), heat: factor(c.id), trending: trendingNow(c.id), line: line(c.id, g, fin),
-          stock: F.stock.filter((x) => x.cardId === c.id).length, listings: open.filter((x) => x.slab.cardId === c.id).length }));
+          stock: onShelf().filter((x) => x.cardId === c.id).length, listings: open.filter((x) => x.slab.cardId === c.id).length }));
         return { now: F.now(), grade: g, finish: fin, cards, trending: (F.world || {}).trending || null, deals: deals(), mine: open.filter((l) => l.seller === uid).map(F.clone) };
       }, { now: F.now(), grade: g, finish: fin, cards: [], trending: null, deals: [], mine: [] });
     },
     getCard(cardId) {
       return read(() => {
-        const stock = F.stock.filter((x) => x.cardId === cardId).map(shelf).sort((a, b) => b.grade - a.grade);
+        const stock = onShelf().filter((x) => x.cardId === cardId).map(shelf).sort((a, b) => b.grade - a.grade);
         const listings = openListings().filter((l) => l.slab.cardId === cardId).map((l) => Object.assign(F.clone(l), { live: price(l.slab.cardId, l.slab.grade, l.slab.finish) }));
         return { cardId, stock, listings, change: change(cardId), trending: trendingNow(cardId),
           bands: C().bands.map(([g, label]) => ({ label, grade: g, line: line(cardId, g === 1 ? 6 : g, 'normal'), price: price(cardId, g === 1 ? 6 : g, 'normal') })) };
@@ -69,7 +73,7 @@
     },
     /* Every slab the Market holds (sold to it by friends or by a trade), newest first, each at its live price. The daily refresh never touches these. */
     getStock() {
-      return read(() => ({ stock: F.stock.map(shelf).sort((a, b) => (b.inAt || b.at || 0) - (a.inAt || a.at || 0)) }), { stock: [] });
+      return read(() => ({ stock: onShelf().map(shelf).sort((a, b) => (b.inAt || b.at || 0) - (a.inAt || a.at || 0)) }), { stock: [] });
     },
     quote(slabId) {
       return read(() => {
@@ -117,13 +121,14 @@
     },
     getHistory(cardId) { return read(() => ({ sales: F.sales.filter((x) => !cardId || x.cardId === cardId).map(F.clone) }), { sales: [] }); },
     /* The lobby: Trending now, a Confetti 10 deal, how many new deals and offers. */
-    getNews() {
+    getNews(since) {
       return read(() => {
         const now = F.now(), t = (F.world || {}).trending, s = seen();
         const open = weekDeals().filter((d) => !d.soldTo && d.ends > now), mine = F.me.offers;
-        return { now, trending: t && now >= t.starts && now < t.ends ? F.clone(t) : null, grail: F.clone(open.find((d) => d.finish === 'confetti' && d.grade >= 10) || null),
-          newDeals: open.filter((d) => !s[d.id]).length, newOffers: mine && mine.week === T().cycleKey(now, cyc()) ? mine.list.filter((o) => !o.done && !s[o.id]).length : 0 };
-      }, { now: F.now(), trending: null, grail: null, newDeals: 0, newOffers: 0 });
+        return Object.assign({ now, trending: t && now >= t.starts && now < t.ends ? F.clone(t) : null, grail: F.clone(open.find((d) => d.finish === 'confetti' && d.grade >= 10) || null),
+          newDeals: open.filter((d) => !s[d.id]).length, newOffers: mine && mine.week === T().cycleKey(now, cyc()) ? mine.list.filter((o) => !o.done && !s[o.id]).length : 0 },
+        R().news({ shelf: F.stock.map(shelf), sales: F.sales, since: since || 0, now }));
+      }, { now: F.now(), trending: null, grail: null, newDeals: 0, newOffers: 0, since: 0, hot: [], away: [], fresh: 0 });
     },
     /* Deals and offers you have seen (the dashed "new" outline goes away): marketPlayers/{uid}.seen. */
     markSeen(ids) {

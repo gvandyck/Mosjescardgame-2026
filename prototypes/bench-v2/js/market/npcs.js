@@ -25,7 +25,7 @@
     const passed = Math.max(0, daysBetween(s.day || day, day));
     list().forEach((t) => {
       const have = s.coins[t.id];
-      if (have == null) s.coins[t.id] = t.allowance * cfg().startDays;
+      if (have == null) s.coins[t.id] = t.allowance * (t.startDays || cfg().startDays);
       else if (passed) s.coins[t.id] = Math.min(Math.max(have, t.allowance * cfg().walletDays), have + passed * t.allowance);
     });
     if (passed || !s.day) s.day = day;
@@ -49,6 +49,18 @@
   /* What a slab on the shelf costs: its trader's markup, or the Market's own. live = the live price. */
   const shopPrice = (x, live) => (on() ? Math.round(live * (x.owner ? x.markup : cfg().shopMarkup)) : live);
   const mark = (slab, t) => (t ? Object.assign(slab, { owner: t.id, ownerName: t.name, markup: t.ask }) : slab);
+  /* A slab going on the shelf: marked with its seller, and maybe a rival with a clock (js/market/rivals.js). */
+  function listed(slab, t, state, value, rng) {
+    const x = mark(slab, t), R = global.MosjesRivals;
+    return R ? Object.assign(x, R.eye(x, { wallets: state, value, price: shopPrice(x, value), from: x.inAt || x.at || 0, rng })) : x;
+  }
+  /* The rival strikes: its money goes to the trader who listed the slab (the Market's own: gone). Returns what it paid. */
+  function take(state, x, price) {
+    const paid = Math.max(0, Math.min(price, (state.coins || {})[x.rival] || 0));
+    state.coins[x.rival] = (state.coins[x.rival] || 0) - paid;
+    if (x.owner) state.coins[x.owner] = (state.coins[x.owner] || 0) + paid;
+    return paid;
+  }
 
   /* Which listings traders buy in these hours: [{ listing, trader }]. Each trader takes the one that is cheapest
      compared with its value, if it likes it, can pay it and the price is within its limit. */
@@ -65,24 +77,27 @@
     return out;
   }
 
-  /* Boosters: each trader opens one every boosterEveryDays (spread over the days), pays it from its wallet and puts the
-     best card on the shelf as a slab. So the shelf fills with real pulls, at the same odds as yours. Takes the money. */
+  /* Boosters: each trader opens one every boosterEveryDays, at its own hour of the day, pays it from its wallet and puts
+     the best card on the shelf as a slab. So new things keep showing up, at the same odds as yours. Takes the money. */
   function pulls(state, stock, valueOf, rng, now) {
-    const Store = global.MosjesStore, Copies = global.MosjesCopies, day = state.day, out = [];
+    const Store = global.MosjesStore, Copies = global.MosjesCopies, out = [];
+    const day = global.MosjesMarketTime ? global.MosjesMarketTime.dayKey(now) : state.day;
     if (!on() || !Store || !Copies) return out;
     const pack = Store.data.packs.find((p) => !p.free), every = cfg().boosterEveryDays;
     list().forEach((t, i) => {
       const turn = (Math.round(Date.parse(day) / DAY) + i) % every === 0;
-      if (!turn || state.packed[t.id] === day || (state.coins[t.id] || 0) < pack.price || busy(stock, t.id, now)) return;
+      const hour = (now - Date.parse(day)) / 3600000 + 1;   // about the hour in Amsterdam
+      if (!turn || hour < (i * 5 + 7) % 24 || state.packed[t.id] === day || (state.coins[t.id] || 0) < pack.price || busy(stock, t.id, now)) return;
       state.packed[t.id] = day;
       state.coins[t.id] -= pack.price;
       const best = Store.roll(pack.id).map((c) => ({ cardId: c.id, finish: c.finish, v: valueOf(c.id, 8, c.finish) })).sort((a, b) => b.v - a.v)[0];
       let g = Copies.rollGrade(rng, best.finish);
       if (g >= 10 && (C().toppers || {})[best.finish]) g = 9.5;   // numbered toppers only come from players' cards
-      out.push({ trader: t, slab: { cardId: best.cardId, finish: best.finish, grade: g, holo: best.finish !== 'normal', scores: Copies.scoresFor(g, rng) } });
+      const inAt = Math.round(now - rng() * 2700000);   // some time in the last 45 minutes
+      out.push({ trader: t, slab: { cardId: best.cardId, finish: best.finish, grade: g, holo: best.finish !== 'normal', scores: Copies.scoresFor(g, rng), at: inAt, inAt } });
     });
     return out;
   }
 
-  global.MosjesNpcs = { on, list, pay, wants, busy, quote, shopPrice, mark, shop, pulls };
+  global.MosjesNpcs = { on, list, pay, wants, busy, quote, shopPrice, mark, listed, take, shop, pulls };
 })(typeof window !== 'undefined' ? window : globalThis);

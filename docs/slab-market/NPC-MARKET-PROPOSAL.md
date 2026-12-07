@@ -1,42 +1,63 @@
-# Proposal: a market with 10 NPC traders (7 Dec 2026, not built)
+# The market with 10 traders, rivals and a cheap fallback (built 7 Dec 2026)
 
 Gandalf's wish: "a small market (around 5-10 players) that actually responds to players opening packs and selling/buying
 cards", very rare cards "suuuuuper difficult to get and buy", and: "simulate like 10 npc buyers that have a finite amount
-of money etc, acting like real players. is that possible?"
+of money etc, acting like real players". And: "Keep a cheap fallback".
 
-**Answer: yes.** It needs no server: the traders move inside the catch-up that already runs when someone opens the game
-(`js/market/catch-up.js`, online `js/market/fire-jobs.js`). Today's bots have no money and make cards from nothing.
+No server: the traders move inside the catch-up that already runs when someone opens the game (`js/market/catch-up.js`,
+online `js/market/fire-jobs.js` + `npcs-fire.js`). The decisions are in `js/market/npcs.js`, every number in
+`config.npcs` (`js/market/config.js`).
+
+**All numbers below are choices Claude made (Gandalf, 7 Dec: "put it all live when rdy, dont ask"). Change any in `config.npcs`.**
 
 ## The traders
-| Type | How many | Allowance a day (each) | Buys | Sells |
+| Type | Who | Allowance a day (each) | Pays up to | Asks |
 |---|---|---|---|---|
-| Collector | 3 | 100 | loves one friend (Coert, Tuk, ...): pays up to 1.2 x value for those | rarely |
-| Bargain hunter | 3 | 100 | only at 0.6 x value or less | at about value |
-| Flipper | 2 | 150 | at 0.7 x value or less | lists at 1.3 x |
-| Rich | 2 | 400 | the top cards, up to value | almost never, asks 2 x or more |
+| Collector | Trader Fleur (Coert), Sem (Gandoe), Noor (Jeffrey): only that friend's cards | 100 | 1.2 x value | 1.5 x |
+| Bargain hunter | Trader Bas, Daan, Lotte | 100 | 0.6 x | 1 x |
+| Flipper | Trader Finn, Sara | 150 | 0.7 x | 1.3 x |
+| Rich | Trader Max, Evi: only cards worth 2,000 or more | 400 | 1 x | 2 x |
 
-All numbers are suggestions. Together 1,700 new coins a day. A wallet is capped at 10 days of allowance.
+Together 1,700 new coins a day. A trader starts with 5 days of allowance (rich: 20) and saves up to 30 days.
 
 ## Rules
-1. **The allowance is the only new money** from the market. A trader who sold to you has more; one who bought has less.
-2. **Cards never come from nothing.** A trader owns what players sold, plus what it pulls from at most 1 booster a day
-   paid from its wallet (so a trader can own a top card, and you have to buy it from them).
-3. **"Quick sell" becomes "best offer"**: the highest offer of a trader who wants it and can pay. No offer, no sale.
-4. **Selling by the computer disappears**: the Market shelf holds only traders' and players' slabs. Daily Deals and
-   Trade offers become offers from a named trader.
-5. Top cards (1/1 and friends) cost more than any trader's wallet: only players can trade those at full value.
+1. **Quick sell** goes to the trader with the highest offer who can pay. Nobody: the Market buys at **30%** (was 90%).
+2. A trader holds at most 6 slabs it got in the last 5 days; then it stops buying for a while.
+3. Traders buy **player listings** that are cheap enough (about 3 looks a day each). The seller gets the coins.
+4. Traders open **a booster a day**, paid from their wallet, and put the best card on the shelf.
+5. **The shelf:** a trader's slab costs its asking factor; the Market's own slabs cost **120%**. Your coins go to the trader.
+6. The computer never pays the scarcity bonus and never makes a numbered topper.
 
-## What it takes
-- A shared document with the traders (wallet, cards, taste) and new Firestore rules (deployed by the release chat).
-- Same "friends' honour" as today: the traders run in a friend's browser, so someone who edits the game could cheat.
-- Screens: the Sell sheet shows the offer and who makes it; the Market shows who sells.
-- The largest of the three market parts. Supply counting, numbered toppers and longer demand come first and do not
-  depend on it.
+## A lively market (Gandalf, 7 Dec, second wish)
+"make sure those NPCs buy and sell cards to the market to create a fun dynamic market, so players log in and are like
+oooOOOH!!! someone just put a 10/10 Coert for sale OMG! i need that!! and suddenly another NPC maybe bought it ..it
+creates tension and wanting to login/look at the market"
 
-## The other choice (no NPCs)
-The computer stays an anonymous buyer: pays about 30% instead of 90%, sells at about 120%, never sells top cards.
-Much smaller to build; coins still come from nothing, only far fewer.
+1. **Often something new:** every trader opens one booster a day, each at its own hour (about 10 new slabs a day, at
+   your odds: a grade 10 shows up most days).
+2. **A rival with a clock:** a slab on the shelf can be eyed by another trader: "Trader Fleur is eyeing this · 2 h left".
+   Buy it before the clock runs out, or Fleur takes it (pays the trader, or the Market).
+3. **Big ones** (grade 10, Confetti, Vissa, or 1,500 coins and up) always get a rival if one can pay, with a short clock
+   (2 to 12 hours); others 7 in 10 of the time, with 6 to 48 hours.
+4. **Announced:** the Lobby shows the big slabs for sale now; the Market shows what is new since your last visit and
+   what was sold while you were away.
+5. **No server:** every listing carries its own times (when it went up, when the rival strikes). Whoever opens the game
+   plays the missed time out (boosters: at most the last 48 hours), so you see running clocks and a history.
 
-## Why today's market leaks
-Slabbing and quick selling everything pays about 1,260 coins on average per 100-coin booster (limited by 3 grading
-slots and 5 quick sells a day). At 30% it would be about 200, at 20% about 60.
+Code: `js/market/rivals.js`. A slab nobody can afford gets no rival: it waits for a player.
+
+## What differs from the first proposal
+- Traders do not buy from the Market's shelf: only quick sells and player listings.
+- Daily Deals and Trade offers stay the computer's, not named traders.
+- The Market still buys (the cheap fallback), so a sale never fails.
+
+## Before it goes live
+- Deploy `firestore.rules` **first**, then the code: the old rules refuse a market world with `npcs` in it.
+- Two rules are looser ("friends' honour"): a shelf slab with a trader as owner needs no sale, and anyone signed in may
+  let a trader buy a listing, as long as its wallet pays exactly the price.
+- Switch off without a deploy: `config/market { npcs: { on: false } }` (admin).
+
+## Why this matters
+Slabbing and quick selling everything paid about 1,260 coins on average per 100-coin booster (limited by 3 grading slots
+and 5 quick sells a day). Now the market creates at most 1,700 coins a day through the traders; above that you get 30%
+(about 200 per booster).

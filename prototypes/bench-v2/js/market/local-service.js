@@ -19,7 +19,7 @@
   const fail = (error) => Promise.resolve({ error });
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const slabOf = (p, id) => (p.slabs || []).find((s) => s.id === id) || null;
-  const bare = (s) => { const c = clone(s); delete c.listing; delete c.isNew; delete c.heldUntil; delete c.owner; delete c.ownerName; delete c.markup; return c; };
+  const bare = (s) => { const c = clone(s); delete c.listing; delete c.isNew; delete c.heldUntil; delete c.owner; delete c.ownerName; delete c.markup; delete c.rival; delete c.rivalName; delete c.takeAt; return c; };
   /* A slab just bought is held for config.holdHours (see config.js): not for sale or quick sell until then. */
   const held = (s) => { if (C().holdHours) s.heldUntil = W.now() + C().holdHours * C().HOUR; return s; };
   const holdMsg = (s) => (s.heldUntil > W.now() ? 'You bought this slab recently. You can sell or list it in ' + Math.ceil((s.heldUntil - W.now()) / C().HOUR) + ' h.' : null);
@@ -134,8 +134,8 @@
       Save.changeMe((x) => { moved = removeSlab(x, slabId); if (moved) x.coins += pay; });
       if (!moved) return fail('That slab is not in your vault.');
       q.n += 1;
-      st.stock.push(N().mark(Object.assign(bare(moved), { inAt: W.now() }), trader));
       if (trader) st.npcs.coins[trader.id] -= pay;
+      st.stock.push(W.listed(Object.assign(bare(moved), { inAt: W.now() }), trader));
       W.sale({ kind: 'quick', cardId: s.cardId, grade: s.grade, finish: s.finish || 'normal', price: pay, seller: p.id, sellerName: p.name,
         buyer: trader ? trader.id : 'market', buyerName: trader ? trader.name : null });
       W.heatSale(s.cardId, 'sell');
@@ -144,9 +144,10 @@
     },
     /* Buy a slab the Market holds, at the live price. */
     buy(stockId) {
+      const was = W.load().stock.find((x) => x.id === stockId), late = was && global.MosjesRivals.gone(was, W.now()) ? was.rivalName : null;
       W.tick();
       const st = W.load(), p = me(), i = st.stock.findIndex((x) => x.id === stockId);
-      if (i < 0) return fail('Someone was faster: that slab is gone.');
+      if (i < 0) return fail((late || 'Someone') + ' was faster: that slab is gone.');
       const s = st.stock[i], price = N().shopPrice(s, quote(s));
       if (!p || p.coins < price) return fail('You need ' + price + ' coins.');
       st.stock.splice(i, 1);
@@ -257,7 +258,7 @@
       let moved = null;
       Save.changeMe((x) => { moved = removeSlab(x, o.ask); if (moved) { addSlab(x, got); x.coins += o.coins; } });
       o.done = 'accepted';
-      st.stock.push(Object.assign(bare(moved), { inAt: W.now() }));
+      st.stock.push(W.listed ? W.listed(Object.assign(bare(moved), { inAt: W.now() }), null) : Object.assign(bare(moved), { inAt: W.now() }));
       W.sale({ kind: 'trade', cardId: o.askCard, grade: o.askGrade, finish: o.askFinish, price: o.getValue + o.coins, seller: p.id, sellerName: p.name, buyer: 'market', got: o.get.cardId });
       W.heatSale(o.askCard, 'sell', true);
       W.heatSale(o.get.cardId, 'buy', true);
@@ -286,12 +287,13 @@
     startTrending(friend) { W.tick(); const t = W.startTrending(friend); W.save(); return ok({ trending: t }); },
     getHistory(cardId) { W.tick(); return ok({ sales: W.load().sales.filter((x) => !cardId || x.cardId === cardId).map(clone) }); },
     /* The lobby: Trending now, a Confetti 10 deal, how many new deals and offers. */
-    getNews() {
+    getNews(since) {
       const s = W.tick(), p = me(), seen = (p && s.seen[p.id]) || {}, now = W.now();
       const t = s.trending && now >= s.trending.starts && now < s.trending.ends ? clone(s.trending) : null;
       const open = s.deals.filter((d) => !d.soldTo && d.ends > now);
       const offers = p && s.offers[p.id] && s.offers[p.id].week === T().cycleKey(now, cyc()) ? s.offers[p.id].list.filter((o) => !o.done && !seen[o.id]).length : 0;
-      return ok({ now, trending: t, grail: clone(open.find((d) => d.finish === 'confetti' && d.grade >= 10) || null), newDeals: open.filter((d) => !seen[d.id]).length, newOffers: offers });
+      return ok(Object.assign({ now, trending: t, grail: clone(open.find((d) => d.finish === 'confetti' && d.grade >= 10) || null), newDeals: open.filter((d) => !seen[d.id]).length, newOffers: offers },
+        global.MosjesRivals.news({ shelf: s.stock.map(shelf), sales: s.sales, since: since || 0, now })));
     },
     /* Mark deals and offers as seen (the dashed "new" outline goes away). */
     markSeen(ids) { const st = W.load(), p = me(); if (!p) return ok({}); const s = st.seen[p.id] || (st.seen[p.id] = {}); ids.forEach((id) => { s[id] = 1; }); W.save(); return ok({}); },

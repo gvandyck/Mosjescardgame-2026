@@ -89,6 +89,7 @@ a.dtile:focus-visible, .dpanel a:focus-visible { outline: 3px solid var(--ui-acc
   .dash-top .who { order: 2; flex: none; }
   .dash-top [data-do=switch] { order: 3; }
   .dash-main { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; padding: 0 32px; flex: 1; }
+  .dash2 .mk-banner.hot { flex-direction: row; align-items: baseline; gap: 12px; padding: 6px 16px; }   /* one line: the lobby still fits the screen */
   .dash2 > .mk-banners { padding: 0 32px; }   /* lined up with the cards below, not the menu (Gandalf, 5 Dec) */
   .dash-left, .dash-right { gap: 20px; }
   .dash2 .hero-battle { flex: 1; min-height: 460px; max-width: none; }
