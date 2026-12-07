@@ -65,14 +65,13 @@
     S.gradeCopy(id, i >= 0 ? i : list.length - 1);   // the newest copy if the id is gone
   }
 
-  /* The buttons under the row: Reveal all + Open another while cards are face down; the haul buttons once all are up. */
+  /* The button under the row: only Reveal all while a card is face down; the haul buttons once all are up (7 Dec). */
   function actions(me) {
+    if (st.step !== 'summary') return '<div class="haul-act"><button class="btn primary" data-do="all">Reveal all</button></div>';
     const left = me.packs[st.res.packId] || 0, more = Store.unopened(me);
     const again = left ? '<button class="btn primary" data-do="again">Open another <small>' + left + ' left</small></button>'
       : more ? '<button class="btn primary" data-do="again">Open your next pack</button>'
       : '<button class="btn primary" data-do="shop">Back to the shop</button>';
-    // While cards are still face down, Reveal all is the main button (Gandalf, 30 Nov); the next-pack button steps back.
-    if (st.step !== 'summary') return '<div class="haul-act"><button class="btn primary" data-do="all">Reveal all</button>' + again.replace('btn primary', 'btn') + '</div>';
     const holos = st.res.cards.filter(foil);
     const slab = holos.length ? '<section class="glass slabcta"><p><b>' + ({ vissa: 'Vissa ', confetti: 'Confetti ' }[holos[0].finish] || 'Holo ') + esc(Store.card(holos[0].id).name) + ' pulled!</b> Every copy has a hidden grade. Slab it to find out.</p>' +
       '<button class="btn slab" data-do="slabs" data-slab-card="' + esc(holos[0].id) + '" data-slab-uid="' + esc(holos[0].uid || '') + '">Slab it</button></section>' : '';
