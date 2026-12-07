@@ -58,7 +58,7 @@ Gandalf renamed the finish. Only the name changes: the look and the odds stay th
 
 ---
 
-## 4. Selling a card you just bought: 24 hours is too long, make it 1 hour
+## 4. Selling: 24-hour wait becomes 1 hour, and no daily sell limit
 Branch: `fix/resale-wait`
 
 **Problem:** after buying a card, Coert has to wait 24 hours before he can sell it. He bought two Holos by accident and is now stuck with them.
@@ -70,6 +70,7 @@ Branch: `fix/resale-wait`
 2. **Set the wait to 1 hour.** Keep it in one config value, `resaleWaitMinutes = 60`, so Gandalf can change it later without a code change. The wait applies to quick sell and to listing for players.
 3. **Show the timer.** On a copy or slab that's still waiting: a small "Can sell in 42 min" on the tile, and on the Sell button (disabled, with the time left), counting down live. When the timer ends, the button just becomes active. No reload needed.
 4. **Add an undo for accidental buys.** For 2 minutes after a purchase, the purchase shows an "Undo" option: in the toast right after buying, and on that copy in the Collection or Slab Vault. Undo gives back the full price and reverses the Heat change from that purchase. It does not work once the copy has been used: put in a deck, listed, graded or traded. Keep the time in `buyUndoMinutes = 2`.
+4b. **Remove the daily sell limit (decided 7 Dec, afternoon).** Coert hit a cap of 5 sales per day. The grading limit per day already throttles how many slabs enter the game, so the sell cap is redundant. Find the cap, then set it off: one config value `dailySellLimit = 0` (0 = no limit), for quick sell and player listings alike. Remove any "x of 5 sold today" UI. **Keep the grading limit per day exactly as it is.** Test: a player can sell 10+ cards in one day.
 5. Copies that are already waiting under the old 24 hours: from now on they can be sold 1 hour after they were bought. Most of them, Coert's two Holos included, can then be sold right away.
 6. Don't refund Coert's Holos in code. Once the wait is 1 hour, he can just sell them.
 
