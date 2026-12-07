@@ -7,8 +7,11 @@
   const esc = Shell.esc;
   const U = () => global.MosjesMarketUI;
   const bell = '<svg class="trk-bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6c0 5-2 6-2 7h16c0-1-2-2-2-7a6 6 0 0 0-6-6Zm-2.2 15a2.3 2.3 0 0 0 4.4 0Z"/></svg>';
-  /* The versions a card exists in: a foil-only card has no plain one. */
-  const finishes = (id) => global.MosjesCopies.FINISHES.filter((f) => f !== 'normal' || !(global.MosjesEngine.def(id) || {}).foilOnly);
+  /* The versions a card exists in: a foil-only card has no plain one, and only a substance card with art can be a Dubbel zien. */
+  const finishes = (id) => {
+    const d = global.MosjesEngine.def(id) || {};
+    return global.MosjesCopies.FINISHES.filter((f) => (f !== 'normal' || !d.foilOnly) && (f !== 'dubbel' || !!(d.substance && d.art)));
+  };
   const finishName = (f) => global.MosjesCopies.NAMES[f] || f;
 
   const inner = (on) => bell + '<span>' + (on ? 'Tracking' : 'Track') + '</span>';

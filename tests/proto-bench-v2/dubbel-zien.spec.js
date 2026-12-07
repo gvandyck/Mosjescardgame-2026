@@ -172,6 +172,21 @@ test.describe('on a desktop', () => {
     expect(errors).toEqual([]);
   });
 
+  test('Track: Dubbel zien is a choice on a substance card only', async ({ page }) => {
+    const errors = await setup(page, 'market');
+    const choices = (id) => page.evaluate((id) => {
+      const b = document.createElement('div');
+      b.innerHTML = window.MosjesTrackUI.button(id);
+      document.querySelector('#screen').appendChild(b);
+      b.firstElementChild.click();
+      return Array.from(document.querySelector('.trk-row[aria-label=Version]').children, (e) => e.textContent.trim());
+    }, id);
+    expect(await choices('kan-het')).toContain('Dubbel zien');
+    await page.reload();
+    expect(await choices('ming-natural')).not.toContain('Dubbel zien');
+    expect(errors).toEqual([]);
+  });
+
   test('Market: the finish filter has Dubbel zien', async ({ page }) => {
     const errors = await setup(page, 'market');
     await expect(page.locator('#screen select option[value=dubbel]').first()).toHaveText('Dubbel zien');
