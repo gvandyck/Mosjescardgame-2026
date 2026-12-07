@@ -52,6 +52,7 @@ service cloud.firestore {
     function coinsBefore() { return get(/databases/$(db)/documents/players/$(request.auth.uid)).data.coins; }
     function coinsAfter() { return getAfter(/databases/$(db)/documents/players/$(request.auth.uid)).data.coins; }
     function saleAfter(id) { return existsAfter(/databases/$(db)/documents/sales/$(id)); }
+    function noSaleYet(id) { return !exists(/databases/$(db)/documents/sales/$(id)); }
     function saleData(id) { return getAfter(/databases/$(db)/documents/sales/$(id)).data; }
     function world() { return get(/databases/$(db)/documents/market/world).data; }
     function marketNow() { return request.time.toMillis() + world().offset; }
@@ -136,7 +137,8 @@ service cloud.firestore {
     match /stock/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && validStock(request.resource.data)
-        && (booster(id, request.resource.data) || saleAfter('Q' + id));
+        // a quick sell or trade puts it there with its own NEW sale row, under an id that was never sold or bought before
+        && (booster(id, request.resource.data) || (noSaleYet('Q' + id) && noSaleYet('S' + id) && saleAfter('Q' + id)));
       allow delete: if signedIn() && saleAfter('S' + id) && (
         // you buy it: your coins drop by exactly the price on the sale
         (saleData('S' + id).buyer == request.auth.uid && saleData('S' + id).price > 0 && coinsAfter() == coinsBefore() - saleData('S' + id).price)

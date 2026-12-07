@@ -151,6 +151,21 @@ describe('Slab Market rules: Weekly Deals and the Market’s slabs', () => {
     b.update(doc(db, 'players/buy'), { coins: 1300 });
     await assertSucceeds(b.commit());
   });
+  // 7 Dec: the old sale row stayed behind for good, so anyone could put that slab (or any other, under its id) back for free.
+  const shelfSlab = { cardId: 'gandoe', grade: 10, finish: 'confetti' };
+  const sale = (kind, ref, o) => ({ t: 2, kind, cardId: 'gandoe', grade: 8, finish: 'normal', price: 300, seller: 'sel', buyer: 'market', ref, ...o });
+  it('a quick sell counts once: its old sale row cannot put a slab back on the shelf', async () => {
+    await seed((db) => setDoc(doc(db, 'sales/Qk2'), sale('quick', 'k2')));
+    await assertFails(setDoc(doc(as('two'), 'stock/k2'), shelfSlab));
+    await assertFails(setDoc(doc(as('sel'), 'stock/k2'), shelfSlab));
+  });
+  it('an id that was bought from the shelf is used up, new quick sale or not', async () => {
+    await seed((db) => setDoc(doc(db, 'sales/Sk3'), sale('market', 'k3', { seller: 'market', buyer: 'two' })));
+    const db = as('buy'), b = writeBatch(db);
+    b.set(doc(db, 'stock/k3'), shelfSlab);
+    b.set(doc(db, 'sales/Qk3'), sale('quick', 'k3', { seller: 'buy' }));
+    await assertFails(b.commit());
+  });
 });
 
 describe('Slab Market rules: Weekly Deals are made only by the Monday catch-up', () => {
