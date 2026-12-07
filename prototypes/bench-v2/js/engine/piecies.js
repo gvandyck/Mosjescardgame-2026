@@ -38,6 +38,7 @@
       if (s.turn === 1) return 'The first player can’t attack on turn 1';
       if (m.hyperOn === s.turn) return E.nm(m) + ' is already hyper';
       if (m.crashOn === s.turn) return E.nm(m) + ' has a sugar crash this turn';
+      if (m.tiredOn === s.turn) return E.nm(m) + ' can’t attack this turn';
       return '';
     },
     run(s, f) {

@@ -40,12 +40,12 @@
   }
   /* Jensen! answers these (the ones that hurt); not heals, searches or Kan het?!. */
   B.JENSEN = ['harde-didde', 'super-saiyan-mos', 'te-hard-gaan', 'kleine-taks', 'de-belt', 'bong-hit-demolition', 'jantje-jantje', 'stookerino',
-    'koksmes', 'dumbbells', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'slecht-gezet', 'yoke-pedals', 'malibu-cola'];
+    'koksmes', 'dumbbells', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'slecht-gezet', 'yoke-pedals', 'malibu-cola', 'sleutelpuntje'];
 
   function choose(s, p, q) {
     if (!q.options.length) return { type: 'choose', uid: null };
     const cards = q.options.map((u) => findCard(s, u));
-    if (q.kind === 'stookerino') return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(a) - B.cardValue(b))[0].uid };
+    if (q.kind === 'stookerino' || q.kind === 'larry') return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(a) - B.cardValue(b))[0].uid };
     if (q.kind === 'mouse' || q.kind === 'keyboard') return { type: 'choose', uid: cards.slice().sort((a, b) => E.def(b).hp - E.def(a).hp)[0].uid };
     if (q.kind === 'look') return { type: 'choose', uid: null };
     if (q.kind === 'sleuteltje-mosje') { const a = s.players[p].active; return { type: 'choose', uid: a && q.options.indexOf(a.uid) >= 0 ? a.uid : q.options[0] }; }

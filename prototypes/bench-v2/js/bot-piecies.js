@@ -18,6 +18,13 @@
       case 'harde-didde': { const t = ts.find((m) => m === opp.active) || ts[0]; return { target: t.uid }; }
       case 'protein-shake': case 'texas-pizza': { const t = most(ts, (m) => m.damage); return t.damage >= 20 ? { target: t.uid } : null; }
       case 'kan-het': { const t = ts.filter((m) => m.damage >= 40 && hpLeft(m) > 10)[0]; return t ? { target: t.uid } : null; }
+      case 'sleutelpuntje': return att && hpLeft(act) > 20 && !att.calc.ko && !att.calc.noDamage ? {} : null;
+      case 'pot-of-weed': return pl.hand.length <= 5 && pl.deck.length >= 4 ? {} : null;
+      case 'stripje-bennies': { const t = most(ts, hpLeft); return t && hpLeft(t) > 40 && pl.hand.length <= 3 && pl.deck.length >= 5 ? { target: t.uid } : null; }
+      case 'larry-zegeltje': { const t = most(ts.filter((m) => m.damage >= 20 && hpLeft(m) > 30), (m) => m.damage); return t ? { target: t.uid } : null; }
+      case 'grammetje-pieter': { const t = most(ts.filter((m) => m.damage >= 30 && hpLeft(m) > 20), (m) => m.damage); return t ? { target: t.uid } : null; }
+      /* Tikker costs an attack, so the bot only gives it to a hurt Mosje on de Bank. */
+      case 'tikker': { const t = most(ts.filter((m) => m !== act && m.damage >= 30), (m) => m.damage); return t ? { target: t.uid } : null; }
       case 'rebouleh': return E.attackInfo(s, p).some((x) => x.ok) ? {} : null;
       case 'mouse': case 'keyboard': return pl.bench.length < 3 && pl.deck.some((x) => E.def(x).kind === 'mosje' && E.def(x).type === 'Digital') ? {} : null;
       case 'tempiecie': return pl.discard.some((x) => ['harde-didde', 'super-saiyan-mos', 'protein-shake', 'texas-pizza'].indexOf(x.id) >= 0) ? {} : null;

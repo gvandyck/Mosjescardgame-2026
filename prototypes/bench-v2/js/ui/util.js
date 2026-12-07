@@ -46,13 +46,14 @@
   UI.status = (s, m) => {
     const bits = [];
     const boost = (m.boosts || []).reduce((n, b) => n + b[1], 0);
-    if (boost) bits.push('+' + boost + ' this turn');
+    /* Sleutelpuntje: kept to two lines on a phone tile, so it doesn't cover the name. */
+    if (boost) bits.push('+' + boost + (m.endDamage ? ', then ' + m.endDamage + ' dmg' : ' this turn'));
     if (m.cantRetreatOn >= s.turn) bits.push('Can’t retreat');
     const when = (t) => (t === s.turn ? ' this turn' : ' next turn');
     if (m.shieldOn >= s.turn) bits.push('No damage' + when(m.shieldOn));
     if (m.chillOn >= s.turn) bits.push('−20' + when(m.chillOn));
     if (m.hyperOn === s.turn && m.extraAttack) bits.push('Attacks twice');
-    else if (m.crashOn >= s.turn) bits.push('Can’t attack' + when(m.crashOn));
+    else if (m.crashOn >= s.turn || m.tiredOn >= s.turn) bits.push('Can’t attack' + when(m.crashOn >= s.turn ? m.crashOn : m.tiredOn));
     if (m.lock && m.lock.turn >= s.turn) bits.push('No ' + m.lock.name + when(m.lock.turn));
     if (m.nextBoost && m.nextBoost.turn >= s.turn) bits.push('+' + m.nextBoost.n + when(m.nextBoost.turn));
     if (m.movedUp && m.id === 'youri-speedrunner' && s.current === E.findMos(s, m.uid).p) bits.push('Moved up +30');

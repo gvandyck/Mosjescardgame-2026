@@ -11,7 +11,7 @@
       "*": "1 Energy of any kind (Basic or Special)"
     },
     "weakness": "Physical beats Digital, Digital beats Creative, Creative beats Physical. +20 damage.",
-    "note": "cards = every card (73). decks = the deck lists: obby-crew (the old 30-card test deck), sterke-jongens and gamekamer (the two starter decks, docs/proto-bench-v2/starter-decks.md, Gandalf 1-2 Dec)."
+    "note": "cards = every card (82). decks = the deck lists: obby-crew (the old 30-card test deck), sterke-jongens and gamekamer (the two starter decks, docs/proto-bench-v2/starter-decks.md, Gandalf 1-2 Dec)."
   },
   "cards": [
     {"id": "jeffrey-strongman", "number": 3, "kind": "mosje", "type": "Physical", "name": "Jeffrey", "epithet": "The Strongman", "hp": 120, "weakness": "Creative", "retreat": 2, "ability": "Jeffrey can hold 3 tools.", "attacks": [{"name": "Opdrukken", "cost": ["P"], "damage": 20}, {"name": "Deadlift", "cost": ["P", "*", "*"], "damage": 60}], "art": "assets/mosje-art/Jeffrey-The-Strongman.JPG", "artPos": "50% 22%"},
@@ -89,7 +89,13 @@
     {"id": "chris-widestance", "number": 73, "kind": "mosje", "type": "Physical", "name": "Chris", "epithet": "Widestance", "hp": 90, "weakness": "Creative", "retreat": 1, "attacks": [{"name": "Stepchart", "cost": ["P"], "text": "Look at the top 3 cards of your deck. Put them back in any order."},{"name": "Full Combo", "cost": ["P", "*"], "damage": "20+", "text": "Roll 1 die up to 5 times; stop at the first 3 or lower. +20 for each 4+."}], "art": "assets/mosje-art/Dancing DDR Chris.png", "artPos": "50% 20%"},
     {"id": "keyboard", "number": 74, "kind": "piecie", "subtype": "Gear", "cost": 0, "name": "Keyboard", "text": "Search your deck for a Digital Mosje, show it and put it into your hand. Shuffle your deck.", "art": null},
     {"id": "yoke-pedals", "number": 75, "kind": "piecie", "subtype": "Tool · Gear", "cost": 1, "onlyType": "Digital", "name": "Yoke & Pedals", "text": "Attach to a Digital Mosje: its attacks do +20. A Coert does +30 instead.", "art": null},
-    {"id": "malibu-cola", "number": 76, "kind": "piecie", "subtype": "Tool · Food", "cost": 1, "name": "Malibu Cola", "text": "Attach: if this Mosje has damage on it, its attacks do +20.", "art": null}
+    {"id": "malibu-cola", "number": 76, "kind": "piecie", "subtype": "Tool · Food", "cost": 1, "name": "Malibu Cola", "text": "Attach: if this Mosje has damage on it, its attacks do +20.", "art": null},
+    {"id": "larry-zegeltje", "number": 77, "kind": "piecie", "subtype": "Substance", "cost": 0, "name": "Larry / Zegeltje", "text": "Roll 1 die for one of your Mosjes. 1–2: put 30 damage on it and discard 1 card. 3–4: remove 20 damage from it. 5–6: remove 40 damage from it and draw 2.", "art": "assets/piecie-art/Larry - zegeltje.jpeg", "artPos": "50% 40%"},
+    {"id": "pot-of-weed", "number": 78, "kind": "piecie", "subtype": "Substance", "cost": 1, "name": "Pot of Weed", "text": "Draw 2.", "art": "assets/piecie-art/pot-of-weed.jpeg", "artPos": "50% 40%"},
+    {"id": "stripje-bennies", "number": 79, "kind": "piecie", "subtype": "Substance", "cost": 0, "name": "Stripje Bennies", "text": "Put 20 damage on one of your Mosjes. Draw 3.", "art": "assets/piecie-art/Stripje bennies.jpeg", "artPos": "50% 40%"},
+    {"id": "tikker", "number": 80, "kind": "piecie", "subtype": "Substance", "cost": 0, "name": "Tikker", "text": "Remove 40 damage from one of your Mosjes. It can't attack during your next turn.", "art": "assets/piecie-art/Tikker.jpeg", "artPos": "50% 40%"},
+    {"id": "grammetje-pieter", "number": 81, "kind": "piecie", "subtype": "Substance", "cost": 0, "name": "Grammetje Pieter", "text": "Roll 1 die for one of your Mosjes. 1–3: put 20 damage on it. 4–6: remove 30 damage from it.", "art": "assets/piecie-art/grammetje pieter.jpeg", "artPos": "50% 40%"},
+    {"id": "sleutelpuntje", "number": 82, "kind": "piecie", "subtype": "Substance", "cost": 0, "name": "Sleutelpuntje", "text": "Your Active's attacks do +30 this turn. At the end of your turn, put 20 damage on it.", "art": "assets/snelle-art/Sleutelpuntje.jpeg", "artPos": "50% 40%"}
   ],
   "decks": [
     {"id": "obby-crew", "name": "Obby Crew", "starter": false, "cards": {"jeffrey-strongman": 1, "michelle-iron-tuk": 1, "alyssa-bulldozer": 1, "gandoe-cloude-wizard": 1, "youri-speedrunner": 1, "coert-tech-savant": 1, "ronald-dr-phill-osoof": 1, "binti-sharp-tongue": 1, "energy-physical": 3, "energy-digital": 3, "energy-creative": 2, "kannetje-melk": 1, "ronald-kip": 1, "dikke-jonko": 1, "varkenspootjes": 1, "te-hard-gaan": 1, "kleine-taks": 1, "rebouleh": 1, "kan-het": 1, "bowie-stormey": 1, "the-protector": 1, "ff-haaltje-nemen": 1, "gym": 1, "arcade": 1, "bank-chilling": 1}},
