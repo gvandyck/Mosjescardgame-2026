@@ -32,7 +32,7 @@ for (const [name, viewport, mobile] of SIZES) {
       const rows = page.locator('.ci-list tbody tr');
       await expect(rows).toHaveCount(cards.length);
       expect(await rows.locator('.ci-no').allTextContents()).toEqual(cards.map((n) => '#' + String(n).padStart(3, '0')));
-      await expect(rows.first()).toContainText('Mosje');
+      await expect(rows.first()).toContainText('The Protector');   // card #001 since 7 Dec
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       await page.screenshot({ path: info.outputPath('index.png') });
 
