@@ -6,7 +6,7 @@
    with a rare 10; every copy has a SECRET grade from the moment it is yours (slabbing only reveals it);
    the grade is the lowest of four scores (centering, corners, surface, print); one showcase slab.
    Grading takes time (Gandalf, 6 Dec: "slabbing takes a day, like IRL", Coert ran through the Market): a sent copy waits at
-   the grader for a day (Express: an hour, for 3× the fee), at most 3 at once; when it is back you reveal its grade
+   the grader for 12 hours (Express: 30 minutes, for 3× the fee; both halved 7 Dec), at most 3 at once; when it is back you reveal its grade
    (js/market/config.js gradingTime). The grade itself is fixed the moment you send it.
    The case is clear plastic: only the card is foil, with a glow around the case that grows with the grade.
    Save: `slabs` [{ id, cardId, grade, at, scores, cert, finish }] + `slabVault` { featured, open, cert, grading }:
@@ -25,10 +25,13 @@
   }
   const cheapestFee = () => fee('', 'normal');   // a Common, Normal copy: "Slab a card · from 50"
   /* How long grading takes (js/market/config.js gradingTime; these are the fallbacks). */
-  const GT = () => Object.assign({ hours: 24, expressHours: 1, expressFee: 3, slots: 3 }, global.MosjesMarketConfig && global.MosjesMarketConfig.gradingTime);
+  const GT = () => Object.assign({ hours: 12, expressHours: 0.5, expressFee: 3, slots: 3 }, global.MosjesMarketConfig && global.MosjesMarketConfig.gradingTime);
   const HOUR = 3600e3;
+  /* When a sent card is back. The times were halved (Gandalf, 7 Dec), also for cards already waiting: counted from when
+     they were sent, and never later than first said. */
+  const backAt = (g) => Math.min(g.back, g.sent + (g.express ? GT().expressHours : GT().hours) * HOUR);
   const expressCost = (cost) => Math.round(cost * GT().expressFee);
-  const hoursText = (h) => (h === 1 ? '1 hour' : h + ' hours');
+  const hoursText = (h) => (h < 1 ? Math.round(h * 60) + ' minutes' : h === 1 ? '1 hour' : h + ' hours');
   /* "5 h 12 min", "40 min" */
   function leftText(ms) {
     const mins = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(mins / 60), m = mins % 60;
@@ -86,10 +89,10 @@
   /* ---------- the grader (6 Dec): cards you sent, waiting until `back` ---------- */
   function queue(p) { const v = vault(p); if (!Array.isArray(v.grading)) v.grading = []; return v.grading; }   // inside Save.changeMe
   const queueOf = (p) => (p && p.slabVault && Array.isArray(p.slabVault.grading) ? p.slabVault.grading : []);   // read only
-  const isBack = (g, now) => (now || Date.now()) >= g.back;
+  const isBack = (g, now) => (now || Date.now()) >= backAt(g);
   const slotsFull = (p) => queueOf(p).length >= GT().slots;
   function fullText(p) {
-    const next = Math.min.apply(null, queueOf(p).map((g) => g.back));
+    const next = Math.min.apply(null, queueOf(p).map(backAt));
     return 'All ' + GT().slots + ' grading slots are full. ' + (next <= Date.now() ? 'Reveal a card that is back first.' : 'The next card is back in ' + leftText(next - Date.now()) + '.');
   }
   /* Send one loose copy (copy = its place in your pile, 0 first) to the grader: pay (Express: × expressFee), take it out of
@@ -122,7 +125,7 @@
     Save.changeMe((p) => {
       const q = queue(p), i = q.findIndex((g) => g.id === id);
       if (i < 0 || !isBack(q[i])) return;
-      made = Object.assign({}, q[i].slab, { at: q[i].back });
+      made = Object.assign({}, q[i].slab, { at: backAt(q[i]) });
       q.splice(i, 1);
       p.slabs.push(made);
       const v = vault(p);
@@ -200,7 +203,7 @@
 
   /* "At the grader": each card you sent, with the time left or "Back from grading!" + Reveal grade (6 Dec). */
   function graderShelf(p, now) {
-    const q = queueOf(p).slice().sort((a, b) => a.back - b.back);
+    const q = queueOf(p).slice().sort((a, b) => backAt(a) - backAt(b));
     if (!q.length) return '';
     const firstBack = (q.find((g) => isBack(g, now)) || {}).id;
     return '<section class="glass grader" aria-label="At the grader"><h2>At the grader <small>' + q.length + ' of ' + GT().slots + '</small></h2><ul class="gr-list">' +
@@ -209,7 +212,7 @@
         return '<li class="gr-item' + (back ? ' back' : '') + '"><div class="gr-card" aria-hidden="true">' +
           R.renderCard(d, { art: global.UI.art(d), width: '64px', finish: fin }) + '</div>' +
           '<div class="gr-text"><b>' + esc(title(d)) + (FIN_MARK[fin] || '') + '</b>' +
-          (back ? '<span class="gr-back">Back from grading!</span>' : '<span data-left="' + g.back + '">Back in ' + leftText(g.back - now) + '</span>') +
+          (back ? '<span class="gr-back">Back from grading!</span>' : '<span data-left="' + backAt(g) + '">Back in ' + leftText(backAt(g) - now) + '</span>') +
           (g.express ? '<small class="gr-express">Express</small>' : '') + '</div>' +
           (back ? '<button class="btn' + (g.id === firstBack ? ' primary' : '') + '" data-reveal="' + esc(g.id) + '">Reveal grade</button>' : '') + '</li>';
       }).join('') + '</ul></section>';
@@ -428,7 +431,7 @@
       '<section class="glass sent-box" role="status"><div class="sent-card" aria-hidden="true">' +
       R.renderCard(d, { art: global.UI.art(d), width: '108px', finish: fin, anim: fin !== 'normal' }) + '</div>' +
       '<div class="sent-text"><p class="eyebrow">' + (g.express ? 'Express grading' : 'Off to the grader') + '</p><h2>' + esc(title(d)) + '</h2>' +
-      '<p>' + (isBack(g, now) ? 'It is back! Reveal its grade below.' : 'It comes back <b>' + esc(backText(g.back, now)) + '</b>.') + '</p></div></section>' +
+      '<p>' + (isBack(g, now) ? 'It is back! Reveal its grade below.' : 'It comes back <b>' + esc(backText(backAt(g), now)) + '</b>.') + '</p></div></section>' +
       graderShelf(p, now) +
       '<div class="reveal-actions"><button class="btn primary big" data-do="vault">To the vault</button><button class="btn big" data-do="again">Slab another</button></div></div>';
     startTick();
@@ -621,6 +624,6 @@
   });
   Shell.route('slab', { render: renderDetail, needsPlayer: true });
 
-  global.MosjesSlabs = { fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, peek, zoom, send, collect, reveal, rush, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf,
+  global.MosjesSlabs = { backAt, fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, peek, zoom, send, collect, reveal, rush, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf,
     grading: () => queueOf(Save.me()).slice(), featured: () => { const p = Save.me(); return p ? featuredSlab(p) : null; } };
 })(window, window.Shell, window.MosjesSave, window.MosjesEngine, window.MosjesCards);

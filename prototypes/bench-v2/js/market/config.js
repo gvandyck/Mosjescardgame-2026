@@ -101,9 +101,9 @@
        (the first try, 200/500/1300 × 1.5 Holo × 3 Confetti, was far too expensive). prices.js gradingFee(). */
     gradingFee: { common: 50, uncommon: 100, rare: 200 },
     gradingFinish: { normal: 1, holo: 1, confetti: 1, wavey: 1 },
-    /* Grading takes time (Gandalf, 6 Dec: "slabbing takes a day, like IRL"): a sent card comes back after `hours`;
+    /* Grading takes time (Gandalf, 6 Dec: "slabbing takes a day, like IRL"; 7 Dec: half that): a sent card comes back after `hours`;
        Express: after `expressHours`, for `expressFee` × the fee. At most `slots` cards at the grader at once. js/app/slabs.js. */
-    gradingTime: { hours: 24, expressHours: 1, expressFee: 3, slots: 3 },
+    gradingTime: { hours: 12, expressHours: 0.5, expressFee: 3, slots: 3 },
 
     /* ---------- events (section 5) ---------- */
     /* The market's cycle (Gandalf, 6 Dec 2026: "make the /week /day (daily, faster gameplay)"): 'day' = new deals,

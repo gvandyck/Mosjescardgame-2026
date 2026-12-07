@@ -10,7 +10,7 @@
 
   function glory(me) {
     const S = global.MosjesSlabs, s = S.featured();
-    const q = (me.slabVault && me.slabVault.grading) || [], now = Date.now(), back = q.filter((g) => g.back <= now).length;
+    const q = (me.slabVault && me.slabVault.grading) || [], now = Date.now(), back = q.filter((g) => S.backAt(g) <= now).length;
     const grader = back ? '<a class="dglory-grader back" href="#slabs">' + back + ' back from grading!</a>'
       : q.length ? '<a class="dglory-grader" href="#slabs">' + q.length + ' at the grader</a>' : '';
     if (!s) return '<section class="glass dglory empty"><p class="eyebrow">Your showcase</p><p>No slabs yet.</p><a class="btn" href="#slabs">Slab a card</a>' + grader + '</section>';

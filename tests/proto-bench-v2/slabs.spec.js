@@ -97,12 +97,12 @@ test.describe('Phone 412', () => {
     expect(p.slabVault.grading).toHaveLength(1);
     const g = p.slabVault.grading[0];
     expect(g.slab).toMatchObject({ cardId: GANDOE, grade: 9, scores: report(9, 9, 10, 10), cert: 1 });
-    expect(g.back - g.sent).toBe(24 * 3600e3);
+    expect(g.back - g.sent).toBe(12 * 3600e3);
     expect(g.express).toBe(false);
     expect(reports(p)[GANDOE]).toEqual([report(5, 10, 10, 10)]); // copy 1 stays loose
     await expect(page.locator('#screen .sent-box h2')).toHaveText('Gandoe · The Cloude Wizard');
     await expect(page.locator('#screen .sent-box')).toContainText('It comes back tomorrow at');
-    await expect(page.locator('#screen .gr-item [data-left]')).toHaveText(/^Back in (24 h|23 h 59 min)$/);
+    await expect(page.locator('#screen .gr-item [data-left]')).toHaveText(/^Back in (12 h|11 h 59 min)$/);
     await noSideScroll(page);
     await bigTargets(page);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-sent.png' });
@@ -203,12 +203,12 @@ test.describe('Phone 412', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Grading takes a day (Gandalf, 6 Dec): Express is 3× the fee and back in an hour; at most 3 at the grader; the vault and the Lobby show them', async ({ page }) => {
+  test('Grading takes 12 hours (Gandalf, 7 Dec): Express is 3× the fee and back in 30 minutes; at most 3 at the grader; the vault and the Lobby show them', async ({ page }) => {
     const errors = await seeded(page, { coins: 1000, collection: { 'kannetje-melk': 4, [GANDOE]: 1 } });
     await page.goto(URL + '#slabs-grade');
     await page.locator('#screen [data-pick=kannetje-melk]').click();
     await expect(page.locator('#screen [data-do=seal]')).toHaveText('Send to grading · 50 coins');
-    await expect(page.locator('#screen [data-do=express]')).toHaveText('Express · 1 hour · 150 coins');
+    await expect(page.locator('#screen [data-do=express]')).toHaveText('Express · 30 minutes · 150 coins');
     await page.locator('#screen [data-do=express]').click();
     await expect(page.locator('#screen .sent-box .eyebrow')).toHaveText('Express grading');
     await expect(page.locator('#screen .gr-item .gr-express')).toHaveText('Express');
@@ -216,7 +216,7 @@ test.describe('Phone 412', () => {
     expect(p.coins).toBe(850);
     const fast = p.slabVault.grading[0];
     expect(fast.express).toBe(true);
-    expect(fast.back - fast.sent).toBe(3600e3);
+    expect(fast.back - fast.sent).toBe(1800e3);
     expect(await page.evaluate((id) => window.MosjesSlabs.collect(id), fast.id)).toBeNull();   // not back yet
     // Two Standard ones fill the 3 slots.
     for (let i = 0; i < 2; i++) {
@@ -229,7 +229,7 @@ test.describe('Phone 412', () => {
     await page.locator('#screen [data-pick="' + GANDOE + '"]').click();
     await expect(page.locator('#screen [data-do=seal]')).toBeDisabled();
     await expect(page.locator('#screen [data-do=express]')).toBeDisabled();
-    await expect(page.locator('#screen [data-why]')).toHaveText(/^All 3 grading slots are full\. The next card is back in (1 h|[1-5]?\d min)\.$/);
+    await expect(page.locator('#screen [data-why]')).toHaveText(/^All 3 grading slots are full\. The next card is back in ([1-3]?\d min)\.$/);
     expect(await page.evaluate((id) => window.MosjesSlabs.send(id, 0).error, GANDOE)).toMatch(/^All 3 grading slots are full/);
     p = await me(page);
     expect(p.coins).toBe(750);   // 1000 − 150 Express − 50 − 50
@@ -237,7 +237,7 @@ test.describe('Phone 412', () => {
     // The Lobby tile says where they are.
     await page.goto(URL + '#dashboard');
     await expect(page.locator('#screen [data-k=slabs]')).toHaveText('No slabs yet · 3 at the grader');
-    // An hour later the Express one is back.
+    // Half an hour later the Express one is back.
     await page.evaluate((id) => window.MosjesSave.changeMe((q) => { q.slabVault.grading.find((x) => x.id === id).back = Date.now() - 1; }), fast.id);
     await page.reload();
     await expect(page.locator('#screen [data-k=slabs]')).toHaveText('No slabs yet · 1 back from grading!');

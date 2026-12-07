@@ -32,7 +32,7 @@
       { stage: 'shake', ms: M.ms(k[0], k[2]), go: () => slot.classList.add('pfx-shake') }
     ];
     // The flip happens in done, so a tap during the build-up shows this card at once (D-03). D-14: a big pull buzzes.
-    const done = () => { flipNow(); if (global.UI && global.UI.buzz) global.UI.buzz([30, 40, 60]); };
+    const done = () => { if (global.UI && global.UI.buzz) global.UI.buzz([30, 40, 60]); flipNow(); };   // the finish's own buzz (fx-pull.js) wins
     M.run('tease', steps, done, { tapSkip: true, passThrough: '[data-do], .app-back', cleanup });
   }
 

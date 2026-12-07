@@ -39,3 +39,18 @@ test('with a full grader both buttons are off; a free spot turns them on again',
   await page.goto(URL + '#slabs');
   await expect(page.locator('#screen [data-do=grade]').first()).toBeEnabled();
 });
+
+// Gandalf, 7 Dec: "make grader time half of what it is now". Cards already waiting get the new time too, from when they were sent.
+test('a card sent under the old 24 h comes back 12 h after it was sent', async ({ page }) => {
+  await fullGrader(page);
+  await page.evaluate(() => window.MosjesSave.changeMe((p) => {
+    const q = p.slabVault.grading, H = 3600e3, now = Date.now();
+    [13, 2].forEach((ago, i) => { q[i].sent = now - ago * H; q[i].back = q[i].sent + 24 * H; });
+    Object.assign(q[2], { express: true, sent: now - 0.6 * H, back: now + 0.4 * H });   // an old 1 h Express, 36 minutes ago
+  }));
+  await page.goto(URL + '#dashboard');
+  await expect(page.locator('#screen [data-k=slabs]')).toHaveText('No slabs yet · 2 back from grading!');
+  await page.goto(URL + '#slabs');
+  await expect(page.locator('#screen .gr-item.back')).toHaveCount(2);
+  await expect(page.locator('#screen [data-left]')).toHaveText(/^Back in (10 h|9 h 59 min)$/);
+});
