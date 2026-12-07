@@ -176,15 +176,12 @@
     const fin = s.finish || (s.holo ? 'holo' : 'normal');
     const cardHtml = R.renderCard(d, { art: global.UI.art(d), width: 'calc(var(--sw) - 2 * var(--slab-pad))', finish: fin, anim: !!opts.holo && fin !== 'normal',
       condition: s.scores || null });   // the card shows its own condition (SLABS-UPDATE 30 Nov)
-    // The Obby grail (SLABS-UPDATE 30 Nov): only a Confetti copy that grades 10. Red label, the Obby mark, OBBY GRAIL, rainbow edge.
-    const grail = fin === 'confetti' && g === 10;
-    // Every Wavey copy: black case, silver-blue foil label with the Obby mark (Gandalf picked design A, 7 Dec).
-    const wavey = fin === 'wavey';
-    const html = '<div class="mslab ' + (g == null ? 'rolling' : tier(g)) + (grail ? ' cf10' : '') + (wavey ? ' wv' : '') + (opts.cls ? ' ' + opts.cls : '') + '" style="--sw:' + (opts.width || '240px') + '">' +
-      '<div class="mslab-label">' + (grail || wavey ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') +
-      '<div class="sl-text"><b>' + (grail ? 'OBBY GRAIL' : wavey ? 'MOSJES · ✦ WAVEY' : 'MOSJES GRADING') + '</b><span class="sl-name">' + esc(title(d)) + (fin === 'confetti' ? ' · ✦ Confetti' : fin === 'holo' ? ' · ✦ Holo' : '') + '</span>' +
+    const L = global.MosjesSlabLook;   // which design and which words (7 Dec): js/app/slab-look.js
+    const html = '<div class="mslab ' + (g == null ? 'rolling' : tier(g)) + ' ' + L.cls(fin, g) + (opts.cls ? ' ' + opts.cls : '') + '" style="--sw:' + (opts.width || '240px') + '">' +
+      '<div class="mslab-label">' + L.mark(fin, g) +
+      '<div class="sl-text"><b>' + L.KICKER + '</b><span class="sl-name">' + L.name(d.name, fin) + '</span>' +
       '<small>' + esc(typeof s.cert === 'string' ? s.cert : s.cert ? certText(s.cert) : 'Sealing…') + (g != null && noText(s) ? ' · <span class="sl-no">No. ' + esc(noText(s)) + '</span>' : '') + '</small></div>' +
-      '<div class="sl-grade"><span class="num' + (g === 10 && !grail && !wavey ? ' slab-rainbow' : '') + '">' + num + '</span><small>' + (g == null ? '&nbsp;' : labelOf(g)) + '</small></div></div>' +
+      '<div class="sl-grade"><span class="num">' + num + '</span><small>' + (g == null ? '&nbsp;' : labelOf(g)) + '</small></div></div>' +
       '<div class="mslab-well"><div class="sfoil">' + (H ? H.layers(cardHtml, d.id, { glare: false }) : cardHtml) + '</div></div>' +
       (H ? H.caseGlare() : '') + '</div>';
     return H ? H.wrap(html, { cls: 'slab-hl' }) : html;
@@ -504,9 +501,9 @@
     renderGrade(el);
     const toResult = () => { flow.step = 'result'; if (Shell.current() === 'slabs-grade') renderGrade(el); };
     const stage = el.querySelector('.reveal-stage');
-    // 76-04 (D-05..D-08): bars, slot roll, landing, slam and the grail finale follow the sealing in the same moment.
+    // 76-04 (D-05..D-08): bars, slot roll, landing and slam follow the sealing in the same moment.
     const steps = global.MosjesSealFx.steps(stage).concat(global.MosjesGradeFx.steps(stage, made, {
-      grail: made.finish === 'confetti' && made.grade === 10, tier: tier(made.grade), label: labelOf(made.grade),   // 8.5 → 'NM-MT+' (LABEL has whole grades only)
+      tier: tier(made.grade), label: labelOf(made.grade),   // 8.5 → 'NM-MT+' (LABEL has whole grades only)
       finalSlabHtml: slab(made, { width: 'var(--reveal-w)', holo: true }) }));
     MomentFx.run('grade', steps, toResult, { tapSkip: true, passThrough: '[data-do=vault], .app-back' });
   }

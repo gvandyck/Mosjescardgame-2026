@@ -56,7 +56,7 @@
     const btn = sold ? '<p class="mk-sold">Sold to ' + esc(d.soldTo === p.id ? 'you' : d.soldName || 'a player') + '</p>'
       : ended ? '<p class="mk-sold">Ended</p>'
         : '<button class="btn" data-deal="' + esc(d.id) + '"' + short(d.price) + '>Buy for ' + U().num(d.price) + '</button>';
-    return '<article class="glass mk-deal' + (d.isNew && !sold ? ' is-new' : '') + (d.finish === 'confetti' && d.grade === 10 ? ' grail' : '') + '">' +
+    return '<article class="glass mk-deal' + (d.isNew && !sold ? ' is-new' : '') + '">' +
       '<button class="mk-look-btn" data-lookdeal="' + esc(d.id) + '" aria-label="' + esc('Look closer: ' + U().cardName(d.cardId)) + '">' + S().slab(U().asSlab(d, 'Daily Deal'), { width: 'var(--deal-w)' }) + '</button>' +
       '<div class="mk-deal-t">' + global.MosjesTopTier.tag(d.cardId) + '<b>' + esc(U().cardName(d.cardId)) + '</b><small>' + esc(U().gradeText(d.grade, d.finish)) + '</small>' + btn + '</div></article>';
   }

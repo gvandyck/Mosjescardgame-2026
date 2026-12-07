@@ -84,19 +84,17 @@
     return list.slice().sort((a, b) => ((b.id === show) - (a.id === show)) || (b.grade - a.grade) || ((b.at || 0) - (a.at || 0)));
   }
 
-  /* Under a slab's name: its version, and its number if it is a numbered topper. A Wavey's label already says Wavey. */
-  function versionLine(s, wavey) {
+  /* Under a slab's name: its number, if it is a numbered topper (the version is part of the name line). */
+  function numberLine(s) {
     const no = global.MosjesToppers && global.MosjesToppers.text(s) ? 'No. ' + global.MosjesToppers.text(s) : '';
-    const text = [wavey ? '' : version(s.finish || (s.holo ? 'holo' : 'normal')), no].filter(Boolean).join(' · ');
-    return text ? '<small>' + esc(text) + '</small>' : '';
+    return no ? '<small>' + esc(no) + '</small>' : '';
   }
   /* The showcase slab ('big') tilts as one object with the holo effect (js/holo.js): glare on the case, foil only on Holo Rares. */
   function slabHtml(s, cls) {
     const c = card(s.cardId), ten = +s.grade === 10, H = cls === 'big' && global.MosjesHolo;
-    const grail = ten && (s.finish === 'confetti');   // the Obby grail (SLABS-UPDATE 30 Nov)
-    const wavey = s.finish === 'wavey';   // black case, silver-blue foil label (Gandalf picked design A, 7 Dec)
-    const html = '<button class="slab ' + cls + (ten ? ' ten' : '') + (grail ? ' grail' : '') + (wavey ? ' wv' : '') + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
-      '<span class="slab-label">' + (grail || wavey ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') + '<span class="slab-txt"><i>' + (grail ? 'OBBY GRAIL' : wavey ? 'MOSJES · ✦ WAVEY' : 'MOSJES GRADING') + '</i><b>' + esc(cardLabel(c)) + '</b>' + versionLine(s, wavey) + '</span>' +
+    const L = global.MosjesSlabLook, fin = s.finish || (s.holo ? 'holo' : 'normal');
+    const html = '<button class="slab ' + cls + (ten ? ' ten' : '') + ' ' + L.cls(fin, +s.grade) + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
+      '<span class="slab-label">' + L.mark(fin, +s.grade) + '<span class="slab-txt"><i>' + L.KICKER + '</i><b>' + L.name(c.name, fin) + '</b>' + numberLine(s) + '</span>' +
       '<span class="slab-grade"><b>' + esc(s.grade) + '</b><i>' + (ten ? 'GEM MINT' : 'GRADE') + '</i></span></span>' +
       '<span class="slab-card">' + (H ? H.layers(slabCard(s, c), c.id, { glare: false }) : slabCard(s, c)) + '</span>' +
       (H ? H.caseGlare() : '') + (global.MosjesBuyUI ? global.MosjesBuyUI.wait(s, 'bh-wait') : '') + '</button>';

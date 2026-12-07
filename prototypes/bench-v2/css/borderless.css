@@ -29,7 +29,7 @@ a.dtile:hover, .profile:hover, .mk-tile:hover, .ab-opp:hover { border-color: tra
 /* The Market (the alert bar has its own file: css/alert-bar.css) */
 /* A score under 10 on a grade report: a gold fill, not a ring */
 .slabs-page .part.low { box-shadow: none; background: color-mix(in srgb, var(--ui-coin) 14%, transparent); }
-.mk-deal.grail, .mk-tile.trending, .slabcta { border-color: transparent; }
+.mk-tile.trending, .slabcta { border-color: transparent; }
 .mk-tile.trending { background: color-mix(in srgb, var(--ui-them) 14%, transparent); }
 .slabcta { background: color-mix(in srgb, var(--rar-rare) 14%, transparent); }
 

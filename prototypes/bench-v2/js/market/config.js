@@ -33,7 +33,7 @@
     belowSixStep: 0.7,                       // below grade 6: p6 × 0.7^(6 − g)
     finish: { normal: 1, holo: 1.8, confetti: 5, wavey: 15 },   // Wavey 15: placeholder (7 Dec)
     finishMinGrade: { holo: 8, confetti: 8.5, wavey: 9.5 },   // a foil copy never drops below this grade (Gandalf, 7 Dec)
-    grailBonus: 2,                           // a Confetti 10 (the Obby grail): extra ×2
+    grailBonus: 2,                           // a Confetti 10: extra ×2
     trendingBonus: 1.5,
 
     /* ---------- Heat (section 3) ---------- */

@@ -45,7 +45,7 @@
 
   /* A rival's clock on a slab on the shelf (js/market/rivals.js). '' = nobody is after it. */
   const eye = (o, now) => (o.rivalName && o.takeAt > now ? '👀 ' + esc(String(o.rivalName).replace(/^Trader /, '')) + ' · ' + left(o.takeAt - now) + ' left' : '');
-  /* The one alert bar (css/alert-bar.css), on Home and on the Market: title left, details right. kind: hot | trend | grail. */
+  /* The one alert bar (css/alert-bar.css), on Home and on the Market: title left, details right. kind: hot | trend. */
   const bar = (kind, tag, attrs, title, sub) => '<' + tag + ' class="glass mk-banner ' + kind + '" ' + attrs + '><b>' + title + '</b><span>' + sub + '</span></' + tag + '>';
   const hotBar = (o, now, tag, attrs) => bar('hot', tag, attrs, '⚡ ' + esc(cardName(o.cardId)) + ' · ' + esc(gradeText(o.grade, o.finish || 'normal')) + ' is for sale',
     '<em>' + num(o.price) + ' coins</em>' + (eye(o, now) ? ' · ' + eye(o, now) : ''));

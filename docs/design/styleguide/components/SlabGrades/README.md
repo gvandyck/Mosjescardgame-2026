@@ -1,6 +1,6 @@
 # SlabGrades
 
-How a graded card looks (30 Nov 2026). The **card inside the slab shows its own condition**, and a **Confetti copy that grades 10** gets the only red slab, the **Obby grail**. Builds on **Slab** (clear case, label, glow by grade) and the signed-off card face.
+How a graded card looks (30 Nov 2026, labels changed 7 Dec). The **card inside the slab shows its own condition**, and **every finish that grades 10 has its own label**. Builds on **Slab** (clear case, label, glow by grade) and the signed-off card face.
 
 ## Grade odds (per slabbed copy, out of 100)
 10 → **6**, 9 → **14**, 8 → 30, 7 → 28, 6 → 12, 5 → 6, 4 → 3, 3 → 1. (Was 10 → 4, 9 → 16; changed 30 Nov so a Confetti 10 is rare but not impossible.)
@@ -19,7 +19,8 @@ The grade is the **lowest of the four scores**; the lowest is marked gold under 
 
 A 10 shows none of it. The condition is fixed per copy, so it's the same in the Collection, the Condition close-up in SlabReveal and the slab.
 
-## The Obby grail (Confetti 10 only)
-- Label in **Obby red** (`brand-red` #BE1E2C) with white text, the **Obby mark** on the left, **OBBY GRAIL** where other labels say MOSJES GRADING, and a **rainbow edge** along the bottom.
-- Glow: red + pink + blue (`--slab-glow-cf10`).
-- Every other 10 keeps the white label with the rainbow number. The case stays clear (Gandalf's rule).
+## Slab labels (Gandalf, 7 Dec 2026; replaces the Obby grail)
+- Every slab reads the same: **MOSJES GRADING**, then **card name - style** (Common, Holo, Confetti, Wavey, Dubbel zien).
+- Below a 10: the same white label with the finish's pattern. A 10: Common brushed gold, Holo rainbow with glints, Confetti a night label full of rainbow Obby heads, Wavey black case with ice-blue foil, Dubbel zien black with a red and cyan misprint.
+- The case stays clear (Wavey 10 excepted). There is no Obby Grail anywhere any more.
+- Built in `prototypes/bench-v2/css/slab-labels.css` and `js/app/slab-look.js`.

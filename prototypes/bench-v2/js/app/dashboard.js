@@ -113,7 +113,7 @@
     } });
   }
 
-  /* Slab Market (2 Dec): a lobby panel, plus banners for Trending and a Confetti 10 Weekly Deal. Filled when the market answers.
+  /* Slab Market (2 Dec): a lobby panel, plus banners for a big slab for sale and Trending. Filled when the market answers.
      One way in per panel (Gandalf, 7 Dec: "twice the same button?"): the button; no second link in the heading. */
   function market() {
     return '<section class="glass dpanel dmarket"><div class="dpanel-hd"><h3>Market</h3></div>' +
@@ -139,7 +139,7 @@
       if (tab && !tab.querySelector('.mk-dot')) { tab.insertAdjacentHTML('beforeend', ' <i class="mk-dot" data-market-news>' + count + '</i>'); tab.title = bits.join(' · '); }
       const top = el.querySelector('[data-market-banners]');
       if (!top) return;
-      top.innerHTML = global.MosjesChallenge.bar(Save.me()) + hot + (n.grail ? U.bar('grail', 'a', 'href="#market"', '✦ OBBY GRAIL DEAL ✦', 'A Confetti 10 ' + esc(U.cardName(n.grail.cardId)) + ' is on the Market today') : '') +
+      top.innerHTML = global.MosjesChallenge.bar(Save.me()) + hot +
         (n.trending ? U.bar('trend', 'a', 'href="#market"', '🔥 ' + esc(n.trending.friend) + ' is trending', 'Every ' + esc(n.trending.friend) + ' card ×1.5 for ' + left(n.trending.ends)) : '');
     });
   }

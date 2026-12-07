@@ -5,7 +5,10 @@
 //   <name>-lit.png  what the light shows: the glow (opacity .9, blur(.12em) brightness(1.6)) with the sharp tile
 //                   (opacity .85) screened on top, in one picture, so one layer does the work of two.
 // The blur wraps around the edges, so the tile still repeats seamlessly. Run after changing an .svg:
-//   wavey-label.png  the Wavey slab label's wave scales (css/screens/slabs.css): dark lines on nothing, laid over the silver.
+//   wavey-label.png  the Wavey slab label's wave scales (css/slab-labels.css): dark lines on nothing, laid over the silver.
+//   confetti-label.png        the Confetti slab label below a 10: the Obby heads as ink on nothing, for the white label.
+//   confetti-label-night.png  the Confetti 10's label: the heads bright on nothing, for the night colour.
+//                             (css/slab-labels.css; both tiles 6em square.)
 //   node tools/make-foil-tiles.cjs
 const fs = require('fs');
 const path = require('path');
@@ -56,5 +59,31 @@ const BLUR_EM = 0.12, BRIGHT = 1.6;
   }, vsvg);
   fs.writeFileSync(path.join(dir, 'wavey-label.png'), Buffer.from(label.split(',')[1], 'base64'));
   console.log('img/card/wavey-label.png written (' + fs.statSync(path.join(dir, 'wavey-label.png')).size + ' bytes)');
+  // The Confetti slab labels. The tile's heads are light on dark; filter them as the design does, then turn what was
+  // blended into see-through: on white "multiply" becomes white-to-nothing, on the night colour "screen" black-to-nothing.
+  const csvg = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(dir, 'obby-confetti.svg')).toString('base64');
+  const heads = await page.evaluate(async (svg) => {
+    const img = new Image(); img.src = svg; await img.decode();
+    const make = (filter, onWhite) => {
+      const flat = document.createElement('canvas'); flat.width = flat.height = 288;
+      const f = flat.getContext('2d'); f.fillStyle = '#000'; f.fillRect(0, 0, 288, 288); f.drawImage(img, 0, 0, 288, 288);
+      const c = document.createElement('canvas'); c.width = c.height = 288;
+      const x = c.getContext('2d'); x.filter = filter; x.drawImage(flat, 0, 0);
+      const d = x.getImageData(0, 0, 288, 288), p = d.data;
+      for (let i = 0; i < p.length; i += 4) {
+        const v = [p[i], p[i + 1], p[i + 2]];
+        const a = onWhite ? 255 - Math.min.apply(null, v) : Math.max.apply(null, v);
+        for (let k = 0; k < 3; k++) p[i + k] = !a ? 0 : Math.round(onWhite ? 255 - (255 - v[k]) * 255 / a : v[k] * 255 / a);
+        p[i + 3] = a;
+      }
+      x.filter = 'none'; x.putImageData(d, 0, 0);
+      return c.toDataURL('image/png');
+    };
+    return [make('invert(1) hue-rotate(180deg) saturate(2.2)', true), make('brightness(1.35) saturate(2)', false)];
+  }, csvg);
+  ['confetti-label.png', 'confetti-label-night.png'].forEach((file, i) => {
+    fs.writeFileSync(path.join(dir, file), Buffer.from(heads[i].split(',')[1], 'base64'));
+    console.log('img/card/' + file + ' written (' + fs.statSync(path.join(dir, file)).size + ' bytes)');
+  });
   await browser.close();
 })();

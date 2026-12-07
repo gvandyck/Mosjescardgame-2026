@@ -171,7 +171,7 @@ test.describe('Phone 412', () => {
     await sendAndReveal(page);
     await expect(page.locator('#screen .reveal-text h2')).toHaveText('GEM MINT 10!', { timeout: 5000 });
     await expect(page.locator('#screen .reveal-stage.ten')).toBeVisible();
-    await expect(page.locator('#screen .mslab.g10 .num.slab-rainbow')).toHaveText('10');
+    await expect(page.locator('#screen .mslab.g10.lk-normal-10 .num')).toHaveText('10');
     let p = await me(page);
     expect(p.collection['kannetje-melk']).toBeUndefined();
     expect(reports(p)['kannetje-melk']).toBeUndefined();
@@ -356,8 +356,8 @@ test.describe('Desktop 1920x1080', () => {
   });
 });
 
-// Design package 30 Nov (SLABS-UPDATE.md): the card shows its own condition; a Confetti 10 is the Obby grail.
-test('Condition on the card + the Obby grail: flaws show one mark each, a 10 none; only a Confetti 10 gets the red OBBY GRAIL label', async ({ page }) => {
+// Design package 30 Nov (SLABS-UPDATE.md): the card shows its own condition. Labels (7 Dec): every 10 its own design.
+test('Condition on the card: flaws show one mark each, a 10 none; every slab reads the same and each 10 has its own label', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   const errors = await seeded(page, { coins: 0, slabs: [
     { id: 'g3', cardId: 'jeffrey-strongman', grade: 3, at: 1, cert: 1, finish: 'normal', scores: report(9, 8, 8, 8) },   // 1 + 2 + 2 + 2 = 7 flaws = a 3
@@ -376,19 +376,21 @@ test('Condition on the card + the Obby grail: flaws show one mark each, a 10 non
   await expect(page.locator('#screen .mslab .mc.mc-cond .crease')).toHaveCount(1);
   await expect(page.locator('#screen .mslab .mc.mc-cond .scrape')).toHaveCount(1);
   await expect(page.locator('#screen .mslab .mc.mc-cond .gem')).toHaveCount(0);
-  await expect(page.locator('#screen .mslab.cf10')).toHaveCount(0);
+  await expect(page.locator('#screen .mslab.lk-normal .mslab-label .sl-name')).toHaveText('Jeffrey - Common');
   await page.evaluate(() => window.MosjesSlabs.open('h10'));
   expect(await vars('#screen .mslab .mc.mc-cond')).toEqual(['0%', '0em', '0em', '0em']);      // a 10 shows none of it
   await expect(page.locator('#screen .mslab .mc.mc-cond .crease, #screen .mslab .mc.mc-cond .scrape')).toHaveCount(0);
   await expect(page.locator('#screen .mslab .mc.mc-cond .gem')).toHaveCount(1);           // only the Gem Mint shine
-  await expect(page.locator('#screen .mslab.cf10')).toHaveCount(0);                     // a Holo 10 keeps the white label
+  await expect(page.locator('#screen .mslab.lk-holo-10')).toHaveCount(1);
   await expect(page.locator('#screen .mslab-label b')).toHaveText('MOSJES GRADING');
+  await expect(page.locator('#screen .mslab-label .sl-name')).toHaveText(/ - Holo$/);
   await page.evaluate(() => window.MosjesSlabs.open('c10'));
-  await expect(page.locator('#screen .mslab.cf10 .mslab-label b')).toHaveText('OBBY GRAIL');
-  await expect(page.locator('#screen .mslab.cf10 .sl-mark')).toHaveCount(1);
-  expect(await page.locator('#screen .mslab.cf10 .mslab-label').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(190, 30, 44)');
+  await expect(page.locator('#screen .mslab.lk-confetti-10 .mslab-label b')).toHaveText('MOSJES GRADING');
+  await expect(page.locator('#screen .mslab-label .sl-name')).toHaveText(/ - Confetti$/);
+  await expect(page.locator('#screen .mslab .sl-mark')).toHaveCount(0);
+  expect(await page.locator('#screen .mslab.lk-confetti-10 .mslab-label').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(20, 16, 42)');
   await page.goto(URL + '#collection');
-  await expect(page.locator('#screen .vault .featured .slab.grail')).toHaveCount(1);   // the showcase in the Collection too
+  await expect(page.locator('#screen .vault .featured .slab.lk-confetti-10')).toHaveCount(1);   // the showcase in the Collection too
   expect(errors).toEqual([]);
 });
 

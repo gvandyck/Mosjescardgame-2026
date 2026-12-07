@@ -94,7 +94,7 @@
   --dur-roll: 1200ms;        /* slot roll (D-05) */
   --dur-hitstop: 80ms;
   --dur-slam: 1000ms;        /* GEM MINT slam; the 9 uses 0.6 of it (D-06) */
-  --dur-grail: 1300ms;       /* Obby grail finale (D-07) */
+  --dur-grail: 1300ms;       /* a 10's own label arriving on the slab */
   --dur-vault: 700ms;        /* fly to the Slab Vault (D-11) */
   --dur-buy: 800ms;          /* buying a pack (D-12) */
   --tease-gold: #f5b301;     /* = the gl-gold middle stop in screens/packs.css */

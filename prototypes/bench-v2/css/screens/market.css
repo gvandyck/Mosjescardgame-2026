@@ -34,7 +34,6 @@
 /* Weekly Deals */
 .mk-deal-row { display: grid; gap: 12px; }
 .mk-deal { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; padding: 18px; border-radius: 20px; }
-.mk-deal.grail { border-color: var(--brand-red); box-shadow: var(--slab-glow-cf10); }
 .mk-deal-t { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .mk-deal-t b { font: 800 17px/1.25 var(--font-head); }
 .mk-deal-t small { color: var(--ui-muted); font-size: 14px; }

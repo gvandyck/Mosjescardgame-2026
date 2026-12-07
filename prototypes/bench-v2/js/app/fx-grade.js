@@ -5,7 +5,7 @@
      roll   the grade number on the label's own .num spins like a slot reel, slows, overshoots and settles (a 9 passes 10: near-miss)
      land   hit-stop: the number lands, every bar whose score equals the grade lights up, the label text fades in
      slam   10: GEM MINT 10 slam, rainbow ring, white flash, big shake, long buzz; 9: smaller MINT 9 slam; 1-8: no slam (D-06)
-     grail  a Confetti 10 only: the label turns Obby red, the Obby mark stamps on, OBBY GRAIL slams in (D-07)
+            With the slam a 10 gets its own label design (js/app/slab-look.js; 7 Dec): during the roll it is still white.
    barsHtml(s, { final }) is also the static report on the result screen (bars full, the grade-setting bar(s) marked), so the
    screen does not jump when the moment ends. The look lives in css/fx-grade.css. */
 (function (global) {
@@ -46,6 +46,21 @@
     return el;
   }
 
+  /* The finished slab's label and design replace the rolling white one. */
+  function dressTen(slab, html) {
+    const t = document.createElement('template');
+    t.innerHTML = html || '';
+    const done = t.content.querySelector('.mslab'), fresh = done && done.querySelector('.mslab-label'), live = slab.querySelector('.mslab-label');
+    if (!fresh || !live) return;
+    const look = (c) => c === 'wv' || c === 'lk' || c.indexOf('lk-') === 0;
+    Array.from(slab.classList).filter(look).forEach((c) => slab.classList.remove(c));
+    slab.classList.add.apply(slab.classList, Array.from(done.classList).filter(look));
+    fresh.classList.add('gswap');
+    live.replaceWith(fresh);
+    const mark = fresh.querySelector('img.sl-mark');
+    if (mark) mark.classList.add('gstamp');
+  }
+
   function steps(stageEl, s, hooks) {
     const M = global.MomentFx;
     hooks = hooks || {};
@@ -70,7 +85,6 @@
       if (n) {
         n.textContent = String(g);
         n.classList.remove('groll');
-        if (g === 10 && !hooks.grail && !slab.classList.contains('wv')) n.classList.add('slab-rainbow');   // Wavey's 10 stays dark ink
       }
       slab.classList.remove('rolling');
       if (hooks.tier) slab.classList.add(hooks.tier);
@@ -82,6 +96,7 @@
 
     if (g === 10) {
       out.push({ stage: 'slam', ms: M.ms('slam'), go() {
+        dressTen(slab, hooks.finalSlabHtml);
         const layer = M.layer();
         addTo(layer, 'mfx-flash');
         const ring = addTo(layer, 'mfx-ring rainbow');
@@ -100,23 +115,6 @@
       } });
     }
 
-    if (hooks.grail) {
-      out.push({ stage: 'grail', ms: M.ms('grail'), go() {
-        const layer = M.layer();
-        layer.innerHTML = '';
-        stageEl.classList.remove('mfx-shake-big');
-        const live = slab.querySelector('.mslab-label');
-        const t = document.createElement('template');
-        t.innerHTML = hooks.finalSlabHtml || '';
-        const fresh = t.content.querySelector('.mslab-label');
-        if (live && fresh) { fresh.classList.add('gswap'); live.replaceWith(fresh); }
-        slab.classList.add('cf10');
-        const mark = slab.querySelector('img.sl-mark');
-        if (mark) mark.classList.add('gstamp');
-        addTo(layer, 'mfx-slam grail', '<span>OBBY GRAIL</span>');
-        buzz([60, 40, 60, 40, 200]);
-      } });
-    }
     return out;
   }
 

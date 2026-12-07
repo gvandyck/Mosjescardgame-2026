@@ -1,0 +1,102 @@
+/* Bench v2: the slab labels (designs picked by Gandalf, 7 Dec 2026; classes from js/app/slab-look.js).
+   Below a 10: the same white label with the finish's pattern. A 10: its own design per finish.
+   The same rules dress the big slab (.mslab, screens/slabs.css) and the small one in the Collection (.slab).
+   Loaded after those two. Nothing here moves, filters or blends: the patterns are gradients or ready-made pictures
+   (tools/make-foil-tiles.cjs), so a phone only has to paint them once. */
+:root {
+  --slab-holo-bands: repeating-linear-gradient(115deg, #ff2fb0 0, #ffc21a 1.4em, #22f5a0 2.8em, #2e7bff 4.2em, #a34dff 5.6em, #ff2fb0 7em);
+  --slab-dz-red: #ff2a3c;
+  --slab-dz-cyan: #00e6ff;
+}
+.lk :is(.mslab-label, .slab-label) { position: relative; overflow: hidden; isolation: isolate; }
+.lk :is(.mslab-label, .slab-label)::before, .lk :is(.mslab-label, .slab-label)::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.slab.lk .slab-label { font-size: 6px; }        /* only the scale of the patterns: the words have their own sizes */
+.slab.big.lk .slab-label { font-size: 9px; }
+
+/* ===== The words ===== */
+.mslab-label .sl-name { display: flex; min-width: 0; }
+.mslab-label .sl-name .cn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mslab-label .sl-name .st { flex: none; white-space: pre; }
+.slab .slab-txt b { white-space: normal; line-height: 1.2; }   /* the small slab is narrow: two lines, never cut */
+
+/* ===== Below a 10: white + pattern ===== */
+.lk-holo :is(.mslab-label, .slab-label)::before { background: var(--slab-holo-bands); opacity: .24; }
+.lk-holo :is(.mslab-label, .slab-label)::after {
+  background:
+    radial-gradient(circle at 56% 12%, #fff 0 .14em, transparent .28em),
+    linear-gradient(90deg, transparent, #fff, transparent) 57% 12% / 2.4em .09em no-repeat,
+    linear-gradient(0deg, transparent, #fff, transparent) 56% -40% / .09em 2.4em no-repeat; }
+.lk-confetti :is(.mslab-label, .slab-label)::before { background: url("../img/card/confetti-label.png") -1em -1.6em / 6em 6em; opacity: .6;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.4) 55%, #000 78%); mask-image: linear-gradient(90deg, rgba(0,0,0,.4) 55%, #000 78%); }
+.lk-confetti .sl-text, .lk-confetti .slab-txt { text-shadow: 0 0 3px var(--mslab-label), 0 0 6px var(--mslab-label); }
+.lk-wavey :is(.mslab-label, .slab-label)::before { background: url("../img/card/wavey-label.png") 0 0 / 15em 5em; }
+.lk-dubbel :is(.mslab-label b, .mslab-label .num, .slab-txt i, .slab-grade b) { text-shadow: -.08em 0 0 var(--slab-dz-red), .08em 0 0 var(--slab-dz-cyan); }
+.lk-dubbel :is(.sl-name, .slab-txt b) { text-shadow: -.05em 0 0 rgba(255,42,60,.7), .05em 0 0 rgba(0,230,255,.8); }
+
+/* ===== A 10: ink, glow, then each label ===== */
+:is(.lk-normal-10, .lk-holo-10, .lk-confetti-10, .lk-wavey-10, .lk-dubbel-10) :is(.sl-grade, .slab-grade) { border-left-color: rgba(13,11,20,.3); }
+.slab.ten.lk .slab-grade b { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: inherit; }
+.slab.ten.lk { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), var(--glow); }
+
+/* Common 10: brushed gold */
+:is(.mslab, .slab).lk-normal-10 { --glow: 0 0 30px rgba(255,211,110,.8), 0 0 90px rgba(255,211,110,.4); }
+.lk-normal-10 :is(.mslab-label, .slab-label) { background: linear-gradient(112deg, #b98c2f 0%, #ffe9a8 22%, #ffd36e 40%, #fff6d6 56%, #e3b04c 76%, #fbe29a 100%); color: #1d1403;
+  box-shadow: inset 0 0 0 1px rgba(255,248,220,.9), inset 0 -2px 6px rgba(110,75,10,.4); }
+.lk-normal-10 :is(.mslab-label, .slab-label)::before { background: repeating-linear-gradient(90deg, rgba(255,255,255,.34) 0 1px, transparent 1px 3px, rgba(110,75,10,.18) 3px 4px, transparent 4px 7px); }
+
+/* Holo 10: the whole label is the rainbow, with glints */
+:is(.mslab, .slab).lk-holo-10 { --glow: 0 0 34px rgba(255,95,196,.7), 0 0 90px rgba(98,160,255,.5); }
+.lk-holo-10 :is(.mslab-label, .slab-label) { background: #fff; color: #0d0b14; text-shadow: 0 0 4px rgba(255,255,255,.95), 0 0 9px rgba(255,255,255,.8);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.9); }
+.lk-holo-10 :is(.mslab-label, .slab-label)::before { background: var(--slab-holo-bands); opacity: .88; }
+.lk-holo-10 :is(.mslab-label, .slab-label)::after {
+  background:
+    radial-gradient(circle at 46% 10%, #fff 0 .14em, transparent .28em),
+    linear-gradient(90deg, transparent, #fff, transparent) 46% 10% / 2.4em .09em no-repeat,
+    linear-gradient(0deg, transparent, #fff, transparent) 46% -40% / .09em 2.4em no-repeat,
+    radial-gradient(circle at 9% 92%, #fff 0 .14em, transparent .28em),
+    linear-gradient(90deg, transparent, #fff, transparent) 2% 92% / 2.4em .09em no-repeat,
+    linear-gradient(0deg, transparent, #fff, transparent) 9% 140% / .09em 2.4em no-repeat,
+    radial-gradient(circle at 80% 86%, #fff 0 .14em, transparent .28em),
+    linear-gradient(90deg, transparent, #fff, transparent) 86% 86% / 2.4em .09em no-repeat,
+    linear-gradient(0deg, transparent, #fff, transparent) 80% 134% / .09em 2.4em no-repeat; }
+
+/* Confetti 10: a night label full of rainbow Obby heads */
+:is(.mslab, .slab).lk-confetti-10 { --glow: 0 0 32px rgba(197,139,255,.7), 0 0 90px rgba(109,255,201,.35); }
+.lk-confetti-10 :is(.mslab-label, .slab-label) { background: #14102a; color: #fff; text-shadow: 0 0 4px #14102a, 0 0 8px #14102a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }
+.lk-confetti-10 :is(.mslab-label, .slab-label)::before { background: url("../img/card/confetti-label-night.png") -1em -1.6em / 6em 6em;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.45) 55%, #000 78%); mask-image: linear-gradient(90deg, rgba(0,0,0,.45) 55%, #000 78%); }
+.lk-confetti-10 :is(.sl-grade, .slab-grade) { border-left-color: rgba(255,255,255,.35); }
+
+/* Wavey 10: black glass case, silver ice-blue foil label with the wave scales (design A) */
+:is(.mslab, .slab).lk-wavey-10 { --glow: var(--slab-glow-wavey); }
+.mslab.wv, .slab.wv { background: var(--slab-case-wavey); border-color: rgba(190,222,255,.45); }
+.wv :is(.mslab-label, .slab-label) { background: url("../img/card/wavey-label.png") 0 0 / 15em 5em, var(--slab-label-wavey); color: #07101c;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.85), inset 0 -2px 6px rgba(30,60,100,.35); }
+.wv :is(.sl-grade, .slab-grade) { border-left-color: rgba(7,16,28,.35); }
+.mslab.wv .sl-mark { flex: none; width: 1.9em; height: 2.8em; object-fit: contain; filter: brightness(0); opacity: .88; }
+.slab.wv .sl-mark { flex: none; width: 11px; height: 18px; object-fit: contain; filter: brightness(0); opacity: .88; }
+.vault .slab.wv .slab-label { gap: 4px; padding-left: 6px; padding-right: 6px; }
+.vault .slab.wv .slab-grade { padding-left: 4px; }
+.mslab.wv .sfoil { border-radius: 5.45% / 3.9%; box-shadow: 0 0 0 1px rgba(160,208,255,.7); }
+
+/* Dubbel zien 10 ("Night"): black, the letters split red and cyan with a faint second echo, and a little distortion in
+   the black: fine scan lines and a few slipped slivers, a red and a cyan one a little apart, clear of the words. */
+:is(.mslab, .slab).lk-dubbel-10 { --glow: -16px 0 44px rgba(255,42,60,.6), 16px 0 44px rgba(0,230,255,.65); }
+.lk-dubbel-10 :is(.mslab-label, .slab-label) { background: #07060d; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+.lk-dubbel-10 :is(.sl-grade, .slab-grade) { border-left: 0; }
+.lk-dubbel-10 :is(.mslab-label b, .sl-name, .slab-txt i, .slab-txt b) { text-shadow: -.09em 0 0 var(--slab-dz-red), .09em 0 0 var(--slab-dz-cyan); }
+.lk-dubbel-10 :is(.mslab-label .num, .slab-grade b) { text-shadow: -.075em 0 0 var(--slab-dz-red), .075em 0 0 var(--slab-dz-cyan),
+  -.19em 0 0 rgba(255,42,60,.34), .19em 0 0 rgba(0,230,255,.38); }
+.lk-dubbel-10 :is(.mslab-label, .slab-label)::before {
+  --r: linear-gradient(90deg, transparent, rgba(255,42,60,.6) 18%, rgba(255,42,60,.6) 82%, transparent);
+  --c: linear-gradient(90deg, transparent, rgba(0,230,255,.6) 18%, rgba(0,230,255,.6) 82%, transparent);
+  background:
+    var(--r) 54% 9% / 34% .16em no-repeat, var(--c) 66% 13% / 34% .16em no-repeat,
+    var(--r) -4% 62% / 9% .24em no-repeat, var(--c) -1% 68% / 7% .1em no-repeat,
+    var(--r) 63% 66% / 13% .08em no-repeat, var(--c) 69% 69% / 15% .08em no-repeat,
+    var(--r) 20% 93% / 30% .13em no-repeat, var(--c) 29% 97% / 30% .13em no-repeat,
+    var(--c) 108% 71% / 16% .34em no-repeat, var(--r) 99% 78% / 12% .1em no-repeat,
+    linear-gradient(90deg, transparent, rgba(0,230,255,.13) 30%, rgba(255,42,60,.13) 70%, transparent) 0 66% / 100% .7em no-repeat,
+    linear-gradient(90deg, transparent, rgba(255,255,255,.1) 50%, transparent) 0 24% / 100% .35em no-repeat,
+    repeating-linear-gradient(0deg, rgba(255,255,255,.075) 0 1px, transparent 1px 3px); }
