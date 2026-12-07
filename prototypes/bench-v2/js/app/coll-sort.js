@@ -2,11 +2,12 @@
    Pure: cards + player in, a new ordered list out. Cards you don't own always go last, in card-number order.
    - number: the card number (#001 first), the old order.
    - value:  your best copy's worth (js/app/profile-worth.js: what the shop pays now), highest first.
+   - cheap:  the same worth, lowest first: Value the other way round (Gandalf, 7 Dec). Ties by card number.
    - rarity: your best copy's finish first (Wavey > Confetti > Holo > Common), then the card that is hardest to pull.
    MosjesCollSort.SORTS = [[key, label]], .order(cards, p, key). */
 (function (global) {
   'use strict';
-  const SORTS = [['number', '#'], ['value', 'Value'], ['rarity', 'Rarity']];
+  const SORTS = [['number', '#'], ['value', 'Value'], ['cheap', 'Cheapest'], ['rarity', 'Rarity']];
   /* The harder a card is to pull, the higher it ranks (its pull weight, js/market/card-values.js). */
   const foilOnly = (id) => !!(((global.MOSJES_DECK || {}).cards || []).find((c) => c.id === id) || {}).foilOnly;
   const pullRank = (id) => { const v = (global.MosjesCardValues || {})[id]; return v && !foilOnly(id) ? -v.weight : 0; };   // a foil-only card is the hardest of all
@@ -21,6 +22,7 @@
   };
   const KEYS = {
     value: (p, c) => [worth(p, c.id), pullRank(c.id)],
+    cheap: (p, c) => [-worth(p, c.id)],
     rarity: (p, c) => [finRank(p, c.id), pullRank(c.id), worth(p, c.id)]
   };
 
