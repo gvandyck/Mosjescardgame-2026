@@ -90,7 +90,7 @@ for (const size of ['phone', 'desktop']) {
       const winner = await finish(page);
       const end = page.locator('#layer .panel.end');
       await expect(end).toBeVisible();
-      const coins = winner === 0 ? 550 : 510;
+      const coins = winner === 0 ? 700 : 500;   // a win pays 200, a loss nothing (js/app/game-rewards.js, 7 Dec)
       await expect(end.locator('.reward')).toContainText(coins + ' coins now');
       await shot('game-end');
       await end.locator('[data-do=home]').click();
