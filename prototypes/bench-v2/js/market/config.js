@@ -53,10 +53,11 @@
     /* ---------- selling and buying: ONE Sell price, ONE Buy price (Gandalf, 7 Dec 2026) ----------
        The price on screen = value × Heat × swing × Trending × supply (js/market/prices.js).
        Buy: every shop seller asks that price × shopMarkup, Daily Deals too (frozen for the day).
-       Sell: a grade 10 gets the whole price; a 9 or 9.5, or any Holo / Confetti below 10, a quarter; the rest 8%.
+       Sell: a grade 10 gets the whole price; a Wavey or Dubbel zien 9 / 9.5 half (`half`: their lowest grade is 9.5,
+       Gandalf 7 Dec); a 9 or 9.5, or any Holo / Confetti below 10, a quarter; the rest 8%.
        Buying and selling straight back never earns (tests/proto-bench-v2/market-loops.test.ts). */
     shopMarkup: 1.2,                         // keep between 1 and 2 (firestore.rules)
-    sellPart: { ten: 1, good: 0.25, rest: 0.08 },
+    sellPart: { ten: 1, top: 0.5, half: ['wavey', 'dubbel'], good: 0.25, rest: 0.08 },
     maxListShare: 3,                         // you may ask a friend at most 3× the price
     /* The swing (the market's mood): every card slowly rises and falls on its own, the same for everyone.
        amount 0.22 = between about 0.80× and 1.25×, a new high or low every knotHours. 0 = off. */

@@ -3,7 +3,8 @@
      price(g)   = P6 × (P10/P6)^((g − 6)/4) for g 6–10;  below 6: P6 × 0.7^(6 − g)
      the price  = price(grade) × finish (× 2 for a Confetti 10) × Heat(card) × swing × (1.5 if Trending) × supply
                   (a Top Tier card's foils: config.topTier.price for a 10 in place of price × finish × supply)
-     Sell for   = the price × 1 (a 10), × 0.25 (9, 9.5, or Holo / Confetti), × 0.08 (the rest)      (Gandalf, 7 Dec)
+     Sell for   = the price × 1 (a 10), × 0.5 (a Wavey / Dubbel zien below 10), × 0.25 (9, 9.5, or Holo / Confetti),
+                  × 0.08 (the rest)      (Gandalf, 7 Dec)
      Buy for    = the price × 1.2 */
 (function (global) {
   'use strict';
@@ -49,7 +50,12 @@
   }
   const live = (cardId, g, finish, heat, trending) => Math.round(worth(cardId, g, finish) * (heat == null ? 1 : heat) * (trending ? C().trendingBonus : 1));
   /* ONE Sell price and ONE Buy price, from the price on screen. */
-  const sellPart = (g, finish) => { const S = C().sellPart; return g >= 10 ? S.ten : g >= 9 || (finish && finish !== 'normal') ? S.good : S.rest; };
+  const sellPart = (g, finish) => {
+    const S = C().sellPart;
+    if (g >= 10) return S.ten;
+    if (g >= 9 && S.half.indexOf(finish) >= 0) return S.top;
+    return g >= 9 || (finish && finish !== 'normal') ? S.good : S.rest;
+  };
   const sellFor = (price, g, finish) => Math.max(1, Math.floor(price * sellPart(g, finish)));
   const buyFor = (price) => Math.max(1, Math.round(price * C().shopMarkup));
   /* A Daily Deal keeps its morning price, unless the card jumped so far that buying it and selling it straight back
