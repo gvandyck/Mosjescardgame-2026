@@ -34,7 +34,7 @@
     const m = Math.floor(ms / 60e3), h = Math.floor(m / 60), d = Math.floor(h / 24);
     return (d ? d + ' d' : h ? h + ' h' : m + ' min') + ' ago';
   }
-  const FIN = { normal: '', holo: '✦ Holo', confetti: '✦ Confetti', wavey: '✦ Wavey' };
+  const FIN = { normal: '', holo: '✦ Holo', confetti: '✦ Confetti', wavey: '✦ Wavey', dubbel: '✦ Dubbel zien' };
   const gradeText = (g, f) => 'Grade ' + g + (FIN[f] ? ' · ' + FIN[f] : '');
   const cardName = (id) => { const d = global.MosjesEngine.def(id); return d ? d.name + (d.epithet ? ' · ' + d.epithet : '') : id; };
   /* "High right now" / "Low right now", against the last 7 days (js/market/heat.js mark). quiet: nothing when normal. */

@@ -1,5 +1,5 @@
 /* Bench v2 (Phase 76, plan 76-02): the build-up before a big card flips in the pack reveal row.
-   D-01 / D-02 (calm, Gandalf 7 Dec): a foil card only gives a short shake and flips, a Confetti or Wavey a little longer
+   D-01 / D-02 (calm, Gandalf 7 Dec): a foil card only gives a short shake and flips, a Confetti, Wavey or Dubbel zien a little longer
          than a Holo. No rays, no hard shake, no flash: its light is the glow after the flip (js/app/fx-pull.js).
          Common / Uncommon flip at once.
    D-03: a tap during the build-up ends only this card's build-up and shows it; no state survives, so the next big card
@@ -12,7 +12,7 @@
   /* 'top' for a rainbow glow (Confetti), 'big' for holo, null for a quick flip. */
   function tier(card) {
     const g = glowOf(card);
-    return (g === 'rainbow' || g === 'wavey') ? 'top' : (g === 'gold' || g === 'holo') ? 'big' : null;
+    return (g === 'rainbow' || g === 'wavey' || g === 'dubbel') ? 'top' : (g === 'gold' || g === 'holo') ? 'big' : null;
   }
 
   function tease(el, i, card, flipNow) {

@@ -13,8 +13,10 @@ for (const p of data.packs) for (const s of p.slots) {
   if (s.confetti !== undefined && !(s.confetti >= 0 && s.confetti <= 100)) throw new Error(p.id + ': slot confetti must be 0-100');
   if ((s.holo || 0) + (s.confetti || 0) > 100) throw new Error(p.id + ': slot holo + confetti over 100');
 }
+if (!(data.dubbelPct >= 0 && data.dubbelPct <= data.waveyPct)) throw new Error('dubbelPct must be 0 or more and no more than waveyPct (Dubbel zien is rarer than Wavey)');
+if (!deck.cards.some((c) => c.substance && c.art && !c.foilOnly)) throw new Error('Dubbel zien needs at least one substance card with art');
 const booster = data.packs.find((p) => !p.free);
 if (!data.booster || booster.slots.length !== data.booster.cards) throw new Error('booster.cards (' + (data.booster && data.booster.cards) + ') must match the ' + booster.slots.length + ' slots of ' + booster.id);
-for (const k of Object.keys(data.booster.hintGlow || {})) if (k !== 'mosje' && k !== 'holo' && k !== 'confetti' && k !== 'wavey') throw new Error('hintGlow: unknown key ' + k);
+for (const k of Object.keys(data.booster.hintGlow || {})) if (k !== 'mosje' && k !== 'holo' && k !== 'confetti' && k !== 'wavey' && k !== 'dubbel') throw new Error('hintGlow: unknown key ' + k);
 fs.writeFileSync(path.join(root, 'js/packs-data.js'), '/* Generated from data/packs.json — edit that file, then run: node tools/make-packs-js.cjs */\nglobalThis.MOSJES_PACKS = ' + json.trim() + ';\n');
 console.log('js/packs-data.js written');

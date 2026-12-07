@@ -84,7 +84,7 @@
   }
   /* Every loose copy has its report from the moment it is yours; this only fills in copies counted some other way (tests). */
   function syncHidden(rng) { return Save.changeMe((p) => { Copies.sync(p, rng); }); }
-  const FIN_MARK = { holo: ' ✦', confetti: ' ✦✦', wavey: ' ✦✦✦' };
+  const FIN_MARK = { holo: ' ✦', confetti: ' ✦✦', wavey: ' ✦✦✦', dubbel: ' ✦✦✦✦' };
 
   /* ---------- the grader (6 Dec): cards you sent, waiting until `back` ---------- */
   function queue(p) { const v = vault(p); if (!Array.isArray(v.grading)) v.grading = []; return v.grading; }   // inside Save.changeMe
@@ -182,7 +182,7 @@
     const wavey = fin === 'wavey';
     const html = '<div class="mslab ' + (g == null ? 'rolling' : tier(g)) + (grail ? ' cf10' : '') + (wavey ? ' wv' : '') + (opts.cls ? ' ' + opts.cls : '') + '" style="--sw:' + (opts.width || '240px') + '">' +
       '<div class="mslab-label">' + (grail || wavey ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') +
-      '<div class="sl-text"><b>' + (grail ? 'OBBY GRAIL' : wavey ? 'MOSJES · ✦ WAVEY' : 'MOSJES GRADING') + '</b><span class="sl-name">' + esc(title(d)) + (fin === 'confetti' ? ' · ✦ Confetti' : fin === 'holo' ? ' · ✦ Holo' : '') + '</span>' +
+      '<div class="sl-text"><b>' + (grail ? 'OBBY GRAIL' : wavey ? 'MOSJES · ✦ WAVEY' : 'MOSJES GRADING') + '</b><span class="sl-name">' + esc(title(d)) + (fin === 'dubbel' ? ' · ✦ Dubbel zien' : fin === 'confetti' ? ' · ✦ Confetti' : fin === 'holo' ? ' · ✦ Holo' : '') + '</span>' +
       '<small>' + esc(typeof s.cert === 'string' ? s.cert : s.cert ? certText(s.cert) : 'Sealing…') + (g != null && noText(s) ? ' · <span class="sl-no">No. ' + esc(noText(s)) + '</span>' : '') + '</small></div>' +
       '<div class="sl-grade"><span class="num' + (g === 10 && !grail && !wavey ? ' slab-rainbow' : '') + '">' + num + '</span><small>' + (g == null ? '&nbsp;' : labelOf(g)) + '</small></div></div>' +
       '<div class="mslab-well"><div class="sfoil">' + (H ? H.layers(cardHtml, d.id, { glare: false }) : cardHtml) + '</div></div>' +
@@ -281,7 +281,7 @@
       const [id, lo, hi, fin] = el.dataset.gc.split('|');
       global.MarketService.gradeCheck(id, +lo, +hi, fin).then((r) => {
         if (r.error || !el.isConnected) return;
-        const U = global.MosjesMarketUI, F = { holo: ' Holo', confetti: ' Confetti', wavey: ' Wavey' };
+        const U = global.MosjesMarketUI, F = { holo: ' Holo', confetti: ' Confetti', wavey: ' Wavey', dubbel: ' Dubbel zien' };
         el.innerHTML = '<b>Grade check</b> A ' + lo + '–' + hi + (F[fin] || '') + ' slab sells for about ' + U.coins(r.average) + ' on the Market. Grading costs ' + U.coins(r.fee) + '.';
         el.classList.toggle('good', r.average >= r.fee);
       });
@@ -450,7 +450,7 @@
   const claiming = new Set();
   /* `of` is not shown: it only keeps a tab from before the limit went (7 Dec) from printing "4/undefined". */
   const stamp = (no) => ({ no, of: no });
-  /* A Confetti or Wavey 10 gets its number when you reveal it. */
+  /* A Confetti, Wavey or Dubbel zien 10 gets its number when you reveal it. */
   async function numberThenReveal(g) {
     if (claiming.has(g.id)) return null;
     claiming.add(g.id);

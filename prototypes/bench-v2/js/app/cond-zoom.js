@@ -6,7 +6,7 @@
   'use strict';
   const esc = Shell.esc;
   const Copies = global.MosjesCopies;
-  const FIN_MARK = { holo: ' ✦', confetti: ' ✦✦', wavey: ' ✦✦✦' };
+  const FIN_MARK = { holo: ' ✦', confetti: ' ✦✦', wavey: ' ✦✦✦', dubbel: ' ✦✦✦✦' };
   let st = null;   // { el, cardId, copy, onCopy, back }
 
   function markup(cardId, copy) {

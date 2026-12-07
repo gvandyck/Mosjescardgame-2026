@@ -29,7 +29,8 @@
   }
 
   /* Boosters: each trader opens one every boosterEveryDays, at its own hour of the day, and puts the best card on the
-     shelf as a slab. So new things keep showing up, at the same odds as yours. Marks the day in state.packed. */
+     shelf as a slab. So new things keep showing up, at the same odds as yours (but never a Dubbel zien: only a player's pack
+     gives one, Gandalf 7 Dec). Marks the day in state.packed. */
   function pulls(st, stock, valueOf, rng, now) {
     const Store = global.MosjesStore, Copies = global.MosjesCopies, out = [];
     const day = global.MosjesMarketTime.dayKey(now);
@@ -40,7 +41,7 @@
       const hour = (now - Date.parse(day)) / 3600000 + 1;   // about the hour in Amsterdam
       if (!turn || hour < (i * 5 + 7) % 24 || st.packed[t.id] === day || busy(stock, t.id, now)) return;
       st.packed[t.id] = day;
-      const best = Store.roll(pack.id).map((c) => ({ cardId: c.id, finish: c.finish, v: valueOf(c.id, 8, c.finish) })).sort((a, b) => b.v - a.v)[0];
+      const best = Store.roll(pack.id, { noDubbel: true }).map((c) => ({ cardId: c.id, finish: c.finish, v: valueOf(c.id, 8, c.finish) })).sort((a, b) => b.v - a.v)[0];
       if (!best) return;
       const g = Copies.rollGrade(rng, best.finish);   // a 10 stays a 10 (7 Dec: drop rates decide how rare it is)
       const inAt = Math.round(now - rng() * 2700000);   // some time in the last 45 minutes

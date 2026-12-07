@@ -37,6 +37,7 @@
     const T = C().trades, fin = slab.finish || 'normal', value = sellOf(slab.cardId, slab.grade, fin);
     if (capped(slab.finish, slab.grade) !== slab.grade) return null;   // a numbered topper: the Market makes no offer for it
     if ((P().card(slab.cardId) || {}).foilOnly) return null;           // nor for a foil-only card, which no offer gives either
+    if (fin === 'dubbel') return null;                                 // nor for a Dubbel zien: only packs make one
     const target = value * (T.valueRange[0] + rng() * (T.valueRange[1] - T.valueRange[0]));
     const others = P().cards().filter((c) => c.id !== slab.cardId && !c.foilOnly);
     /* The cards closest under the target, at any grade near yours; only if there is none, one grade lower at a time. */

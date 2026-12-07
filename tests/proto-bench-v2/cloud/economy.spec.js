@@ -76,7 +76,7 @@ test('Everything a player earns lands in their cloud account', async ({ page, re
   expect(total(s.collection)).toBe(deckSize + pulled);
   expect(copies(s.copies)).toBe(deckSize + pulled);
   for (const list of Object.values(s.copies)) for (const c of list) {
-    expect(['normal', 'holo', 'confetti']).toContain(c.finish);
+    expect(['normal', 'holo', 'confetti', 'wavey', 'dubbel']).toContain(c.finish);
     expect(Object.keys(c.scores).sort()).toEqual(['centering', 'corners', 'print', 'surface', 'v']);
   }
   const foil = opened.flatMap((o) => o.cards).filter((c) => c.finish !== 'normal').length;

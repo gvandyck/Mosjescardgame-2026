@@ -80,7 +80,10 @@
     /* Roll one pack: one card per slot, any card of the deck, no card twice in one pack.
        Returns [{ id, finish }]: a slot's "holo" / "confetti" (%) is the chance its card comes out in that version, whatever
        the card (only the last slot has them: BUILD-DECISIONS.md). One roll per slot for the card, one for the version. */
-    roll(packId) {
+    /* Dubbel zien (Gandalf, 7 Dec) is only for substance cards, and only once they have art (there is nothing to double without). */
+    dubbelCards: () => DECK.cards.filter((c) => c.substance && c.art && !c.foilOnly),
+    /* opts.noDubbel: a trader's booster (js/market/npcs.js). Only a player's own pack gives a Dubbel zien. */
+    roll(packId, opts) {
       const pk = Store.pack(packId), taken = {};
       const rare = DECK.cards.filter((c) => c.foilOnly), share = rare.length * Store.foilShare();
       const cards = pk.slots.map((slot) => {
@@ -98,14 +101,18 @@
           finish = f < 1 / N.wavey ? 'wavey' : f < 1 / N.wavey + 1 / N.confetti ? 'confetti' : 'holo';
         } else if (shiny) {
           const f = Store.rng() * 100;
-          // One version per card, the rarest first: Wavey (P.waveyPct), Confetti, Holo.
-          const v = slot.confetti ? P.waveyPct || 0 : 0, c1 = v + (slot.confetti || 0);
-          finish = f < v ? 'wavey' : f < c1 ? 'confetti' : f < c1 + (slot.holo || 0) ? 'holo' : 'normal';
+          // One version per card, the rarest first: Dubbel zien (P.dubbelPct), Wavey (P.waveyPct), Confetti, Holo.
+          // A Dubbel zien hit swaps this slot's card for a random substance card: one roll per pack, since only this slot has versions.
+          const subs = slot.confetti && !(opts && opts.noDubbel) ? Store.dubbelCards().filter((x) => !taken[x.id]) : [];
+          const z = subs.length ? P.dubbelPct || 0 : 0;
+          const v = z + (slot.confetti ? P.waveyPct || 0 : 0), c1 = v + (slot.confetti || 0);
+          finish = f < z ? 'dubbel' : f < v ? 'wavey' : f < c1 ? 'confetti' : f < c1 + (slot.holo || 0) ? 'holo' : 'normal';
+          if (finish === 'dubbel') c = subs[Math.floor(f / z * subs.length)];
         }
         taken[c.id] = true;
         return { id: c.id, finish };
       });
-      // Easiest to pull first, so the best comes last; the shiny copy (Holo, Confetti, Wavey) is always last.
+      // Easiest to pull first, so the best comes last; the shiny copy (Holo, Confetti, Wavey, Dubbel zien) is always last.
       const top = (c) => global.MosjesCopies.rank(c.id, c.finish);
       return cards.map((c, i) => ({ c, i })).sort((a, b) => top(a.c) - top(b.c) || Store.weight(b.c.id) - Store.weight(a.c.id) ||
         a.i - b.i).map((x) => x.c);

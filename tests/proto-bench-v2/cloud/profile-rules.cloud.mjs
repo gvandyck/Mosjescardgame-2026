@@ -59,6 +59,7 @@ describe('Shared profile rules: benchProfiles', () => {
     await assertFails(p({ showcase: [slab({ grade: 11 })] }));
     await assertFails(p({ showcase: [slab({ finish: 'gold' })] }));
     await assertSucceeds(p({ showcase: [slab({ finish: 'wavey' })] }));
+    await assertSucceeds(p({ showcase: [slab({ finish: 'dubbel' })] }));
     await assertFails(p({ showcase: [slab({ finish: 'vissa' })] }));   // its first name, from an old tab
     await assertFails(p({ showcase: [slab({ owner: 'x' })] }));
     await assertFails(p({ showcase: [slab({ cardId: 'x'.repeat(61) })] }));

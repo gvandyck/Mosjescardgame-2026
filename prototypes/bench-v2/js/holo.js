@@ -16,7 +16,7 @@
   document.documentElement.style.setProperty('--holo-k', HOLO_STRENGTH);
 
   /* A card is foil when renderCard gave it a finish (Holo or Confetti: class fin-holo / fin-confetti). */
-  const isFoil = (html) => /class="mc [^"]*\bfin-(holo|confetti|wavey)\b/.test(String(html));
+  const isFoil = (html) => /class="mc [^"]*\bfin-(holo|confetti|wavey|dubbel)\b/.test(String(html));
 
   const GLARE = '<i class="hl-glare" aria-hidden="true"></i>';
 
@@ -63,6 +63,7 @@
     s.setProperty('--lx', pc((1.1 - fx) / 1.2)); s.setProperty('--ly', pc((1.1 - fy) / 1.2));
     s.setProperty('--lx2', pc((0.1 + fx) / 1.2)); s.setProperty('--ly2', pc((0.1 + fy) / 1.2));
     s.setProperty('--hx', pc(1 - fx)); s.setProperty('--hy', pc(1 - fy));
+    s.setProperty('--dzx', (fx * 2 - 1).toFixed(3)); s.setProperty('--dzy', (fy * 2 - 1).toFixed(3));   // Dubbel zien's ghosts (css/finish-dubbel.css)
     el.classList.toggle('live', it.o.v > 0.02);
   }
   let raf = 0, last = 0;

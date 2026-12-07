@@ -1,0 +1,59 @@
+/* The "Dubbel zien" finish (Gandalf, 7 Dec 2026; docs/proto-bench-v2/DUBBEL-ZIEN-FINISH-HANDOFF-7-dec-2026.md).
+   Substance cards only, digital only. The art shows double: one copy with only its red and one with only its green + blue
+   (cyan) lie over it with a screen blend and drift apart. The picture times a flat red or cyan gives the same numbers as
+   the handoff's channel filter, and every browser does it without an SVG filter.
+   The ghosts are drawn by js/mosjes-cards.js inside .art, under the fades, so name, cost, text and kind line stay sharp.
+   js/holo.js sets --dzx / --dzy (−1…1, where the light is) on a tilted card. */
+
+/* DUBBEL_ZIEN: strength "Lam", the one set to tune in playtests. Lengths are % of the card's width. */
+:root {
+  --dz-opacity: .5;
+  --dz-range: 3.4;          /* sideways, follows the tilt */
+  --dz-range-y: 1.7;        /* up and down, follows the tilt */
+  --dz-base: 1.2;           /* always there, also at rest */
+  --dz-sway-x: 1;
+  --dz-sway-y: .5;
+  --dur-dz-sway: 4500ms;    /* one whole loop */
+  --dz-sway-lag: 2300ms;    /* the cyan ghost runs this far ahead */
+  --dz-blur: .3px;
+  --dur-dz-in: 400ms;       /* after a pack flip the ghosts fade in */
+  --dz-in-delay: 450ms;     /* ...once the card has turned */
+  --dz-red: #ff2a3c;        /* the glow behind a pulled card (css/fx-pull.css) */
+  --dz-cyan: #00e6ff;
+}
+
+.mc.fin-dubbel { --dz-u: .275em; }   /* 1% of the card's width: a card is 27.5em wide */
+.mc .art .dz { position: absolute; inset: 0; pointer-events: none; background-size: cover; background-repeat: no-repeat;
+  background-blend-mode: multiply; mix-blend-mode: screen; opacity: var(--dz-opacity); filter: blur(var(--dz-blur));
+  /* A moved ghost stops short of one side of the art: its edges fade, so that never shows as a line. */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.mc .art .dz-red { background-color: #f00;
+  transform: translate(calc((var(--dzx, 0) * var(--dz-range) + var(--dz-base)) * var(--dz-u)), calc(var(--dzy, 0) * var(--dz-range-y) * var(--dz-u))); }
+.mc .art .dz-cyan { background-color: #0ff;
+  transform: translate(calc((var(--dzx, 0) * var(--dz-range) + var(--dz-base)) * var(--dz-u) * -1), calc(var(--dzy, 0) * var(--dz-range-y) * var(--dz-u) * -1)); }
+
+/* The sway: the room moving a bit. Only on a card that is zoomed, inspected, hovered or under a finger, and on the ones on
+   screen in the Collection and the Slab Vault (.shim, js/app/foil-shimmer.js). A card in a hand or on the board stands still. */
+:is(.mc.anim, [data-holo]:hover .mc, .holo-3d.live .mc, .mc.shim).fin-dubbel .art .dz-red {
+  animation: dz-sway calc(var(--dur-dz-sway) / 2) ease-in-out var(--shim-delay, 0s) infinite alternate; }
+:is(.mc.anim, [data-holo]:hover .mc, .holo-3d.live .mc, .mc.shim).fin-dubbel .art .dz-cyan {
+  animation: dz-sway calc(var(--dur-dz-sway) / 2) ease-in-out calc(var(--shim-delay, 0s) - var(--dz-sway-lag)) infinite alternate; }
+@keyframes dz-sway {
+  from { translate: calc(var(--dz-sway-x) * var(--dz-u) * -1) calc(var(--dz-sway-y) * var(--dz-u) * -1); }
+  to { translate: calc(var(--dz-sway-x) * var(--dz-u)) calc(var(--dz-sway-y) * var(--dz-u)); }
+}
+/* The other foils' drifting light (css/fx-foil.css) is not for this one: its own movement is the sway. */
+.mc.shim.fin-dubbel .art::after { content: none; }
+
+/* Pack opening: the card turns over plain, then it starts to see double. */
+.rcard.up .mc.fin-dubbel .art .dz-red {
+  animation: dz-sway calc(var(--dur-dz-sway) / 2) ease-in-out infinite alternate, dz-in var(--dur-dz-in) ease-out var(--dz-in-delay) backwards; }
+.rcard.up .mc.fin-dubbel .art .dz-cyan {
+  animation: dz-sway calc(var(--dur-dz-sway) / 2) ease-in-out calc(var(--dz-sway-lag) * -1) infinite alternate, dz-in var(--dur-dz-in) ease-out var(--dz-in-delay) backwards; }
+@keyframes dz-in { from { opacity: 0; } }
+
+/* Animations Off: no sway, no fade-in. Reduced motion: the same, and the ghosts keep the base offset only. */
+html[data-anim=off] .mc .art .dz { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .mc .art .dz { animation: none !important; --dzx: 0; --dzy: 0; }
+}

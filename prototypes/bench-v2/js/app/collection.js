@@ -38,6 +38,8 @@
   const cardLabel = (c) => (c.epithet ? c.name + ' · ' + c.epithet : c.name);
   /* The version of a copy or slab, as a player reads it: Common, Holo, Confetti, Wavey (cards have no rarity of their own, 7 Dec). */
   const version = (finish) => global.MosjesCopies.NAMES[finish] || global.MosjesCopies.NAMES.normal;
+  /* Under the big card. Dubbel zien is never printed (Gandalf, 7 Dec): in a print run these cards are Common. */
+  const viewerVersion = (finish) => version(finish) + (finish === 'dubbel' ? ' · Digital only' : '');
 
   /* The starter deck the player picked on #starter (Gandalf, 2 Dec: one pick, for good): its 30 cards go into the collection.
      Once per player (flag: starterDeck = { id, name, at }). Without a deck id nothing happens.
@@ -167,7 +169,7 @@
     return Holo ? Holo.card(h, c.id) : h;
   };
   const slabCard = (s, c) => MosjesCards.renderCard(c, { art: art(c), finish: s.finish || (s.holo ? 'holo' : 'normal'), condition: s.scores || null });
-  const FIN_NAME = { holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey' };
+  const FIN_NAME = { holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Dubbel zien' };
   const finTag = (copy) => (copy && FIN_NAME[copy.finish] ? '<span class="fin-tag fin-tag-' + copy.finish + '">' + FIN_NAME[copy.finish] + '</span>' : '');
 
   /* The grade guess per copy is the Slabs screen's block (MosjesSlabs.mountCondition, Gandalf 29 Nov); shown when that code is there. */
@@ -220,10 +222,10 @@
   }
   function viewer(c, n) {
     const p = Save.me(), cond = hasCondition() && n > 0, list = Copies.list(p, c.id);
-    const fins = ['wavey', 'confetti', 'holo'].map((f) => [f, list.filter((x) => x.finish === f).length]).filter((x) => x[1]);
+    const fins = ['dubbel', 'wavey', 'confetti', 'holo'].map((f) => [f, list.filter((x) => x.finish === f).length]).filter((x) => x[1]);
     return '<div class="coll-view" role="dialog" aria-modal="true" aria-label="' + esc(cardLabel(c)) + '" data-do="close">' +
       '<div class="coll-view-in' + (cond ? ' has-cond' : '') + '">' + X_BTN + '<div class="coll-view-card">' + viewCard(c, Copies.best(p, c.id)) +
-      '<p class="rarity">' + esc(version(Copies.best(p, c.id))) + '</p>' + global.MosjesTopTier.tag(c.id) + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + (fins.length ? ' (' + fins.map((x) => x[1] + ' ✦ ' + FIN_NAME[x[0]]).join(', ') + ')' : '') + ' · #' + no(c) + '</p>' +
+      '<p class="rarity">' + esc(viewerVersion(Copies.best(p, c.id))) + '</p>' + global.MosjesTopTier.tag(c.id) + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + (fins.length ? ' (' + fins.map((x) => x[1] + ' ✦ ' + FIN_NAME[x[0]]).join(', ') + ')' : '') + ' · #' + no(c) + '</p>' +
       navRow() + '</div>' +
       (cond ? '<div class="coll-cond"></div>' : '') + '</div></div>';
   }
@@ -324,7 +326,7 @@
   function showCopy(v, id, copy) {
     viewCopy = copy || null;
     const tag = v.querySelector('.coll-view-card p.rarity');
-    if (tag) tag.textContent = version((copy && copy.finish) || 'normal');
+    if (tag) tag.textContent = viewerVersion((copy && copy.finish) || 'normal');
     const host = v.querySelector('.coll-view-card > .holo-host') || v.querySelector('.coll-view-card > .mc');
     if (!host) return;
     const t = document.createElement('div');

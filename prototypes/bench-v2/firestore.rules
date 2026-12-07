@@ -271,7 +271,7 @@ service cloud.firestore {
     function validShowSlab(x) {
       return x is map && x.keys().hasOnly(['cardId', 'grade', 'finish', 'cert', 'scores'])
         && x.cardId is string && x.cardId.size() <= 60 && x.grade is number && x.grade >= 1 && x.grade <= 10
-        && x.finish in ['normal', 'holo', 'confetti', 'wavey']
+        && x.finish in ['normal', 'holo', 'confetti', 'wavey', 'dubbel']
         && (!('cert' in x) || (x.cert is int && x.cert >= 0 && x.cert < 100000000))
         && (!('scores' in x) || validScores(x.scores));
     }
@@ -322,14 +322,15 @@ service cloud.firestore {
       allow delete: if isMe(uid);
     }
 
-    // Numbered toppers (7 Dec 2026, js/market/toppers.js): per card the Confetti 10 and Wavey 10 slabs that have a number,
+    // Numbered toppers (7 Dec 2026, js/market/toppers.js): per card the Confetti 10, Wavey 10 and Dubbel zien 10 slabs that have a number,
     // in order, with no limit. A number is only ever added at the end; nothing is changed or taken away.
     // Wavey lists keep the foil's first name ('vissa'). The list is saved as `list`; `ids` is the field from when there was a
     // limit of 3. A tab from then writes `ids`, which is refused, so it keeps the 10 and gives no number.
     function validToppers(key) {
       let d = request.resource.data;
       return d.keys().hasOnly(['finish', 'list']) && d.list is list
-        && ((d.finish == 'vissa' && key.matches('.*_vissa')) || (d.finish == 'confetti' && key.matches('.*_confetti')));
+        && ((d.finish == 'vissa' && key.matches('.*_vissa')) || (d.finish == 'confetti' && key.matches('.*_confetti'))
+          || (d.finish == 'dubbel' && key.matches('.*_dubbel')));
     }
     function slabId(x) { return x is string && x.size() <= 60; }
     function onePast(old) {

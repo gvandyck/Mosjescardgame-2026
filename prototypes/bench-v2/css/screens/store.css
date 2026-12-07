@@ -54,6 +54,7 @@
 
 .inside { padding: 14px 16px; border-radius: 20px; display: flex; flex-direction: column; gap: 10px; }
 .rtag.r-wavey { color: var(--tease-wavey); }
+.rtag.r-dubbel { color: var(--dz-cyan); }
 .store .small { color: var(--ui-muted); font-size: 12.5px; line-height: 1.45; }
 .inrow { display: flex; flex-direction: column; gap: 6px; }
 .inrow .chips { display: flex; flex-wrap: wrap; gap: 6px; }

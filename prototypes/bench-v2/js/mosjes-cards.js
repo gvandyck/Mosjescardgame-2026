@@ -24,7 +24,7 @@
     return '<span class="pip ' + sym + '" role="img" title="' + name + ' Energy" aria-label="' + name + ' Energy">' + GLYPH[sym] + '</span>';
   }
 
-  /* Finish layers (Holo, Confetti, Wavey) live inside .art, under the fades, so they blend with the artwork (card-face.css). */
+  /* Finish layers (Holo, Confetti, Wavey, Dubbel zien) live inside .art, under the fades, so they blend with the artwork (card-face.css). */
   var FINISH = {
     holo: '<div class="foil"></div><div class="prism"></div>' +
       '<span class="glint" style="left:18%;top:14%;animation-delay:0s"></span><span class="glint" style="right:14%;top:30%;animation-delay:1.1s"></span>' +
@@ -32,11 +32,19 @@
     confetti: '<div class="pat-base"></div><div class="pat-glow"></div><div class="pat-lit"></div><div class="pat-glow b"></div><div class="pat-lit b"></div><div class="foil"></div>'
   };
   FINISH.wavey = FINISH.confetti;   // same layers; css/finish.css swaps the tile for the seigaiha scales (.fin-wavey)
+  /* Dubbel zien (7 Dec): two more copies of the art, which css/finish-dubbel.css turns into its red and its cyan. */
+  FINISH.dubbel = function (card, artUrl) {
+    if (!artUrl) return '';   // no art yet: nothing to double
+    /* A " in the path would end the url: write it as %22. */
+    var pic = esc('background-image:url("' + String(artUrl).replace(/"/g, '%22') + '");background-position:' + (card.artPos || '50% 30%'));
+    return '<i class="dz dz-red" style="' + pic + '" aria-hidden="true"></i><i class="dz dz-cyan" style="' + pic + '" aria-hidden="true"></i>';
+  };
   function artLayer(card, artUrl, opts) {
     /* No art yet (Gandalf, 2 Dec): the plain pattern with a small "Art coming" label; Basic Energy never has art. */
     var soon = card.kind === 'energy' && card.energy === 'basic' ? '' : '<span class="soon">Art coming</span>';
     var img = artUrl ? '<img src="' + esc(artUrl) + '" alt="" style="object-position:' + esc(card.artPos || '50% 30%') + '">' : '<div class="waves"></div>' + soon;
-    return '<div class="art">' + img + (FINISH[opts && opts.finish] || '') + '<div class="fade-top"></div><div class="fade-bottom"></div></div>';
+    var fin = FINISH[opts && opts.finish] || '';
+    return '<div class="art">' + img + (typeof fin === 'function' ? fin(card, artUrl) : fin) + '<div class="fade-top"></div><div class="fade-bottom"></div></div>';
   }
 
   function nameBlock(card) {
@@ -145,7 +153,7 @@
   }
 
 
-  /* renderCard(card, { art: url-or-null, width: '220px', draft: bool, finish: 'normal'|'holo'|'confetti'|'wavey', anim: bool,
+  /* renderCard(card, { art: url-or-null, width: '220px', draft: bool, finish: 'normal'|'holo'|'confetti'|'wavey'|'dubbel', anim: bool,
                         condition: { centering, corners, surface, print } }) — condition only for a single copy (slabs, close-ups)
      Card face signed off 30 Nov 2026 (docs/design/card-face-final). Rarity is never on the face. */
   function renderCard(card, opts) {

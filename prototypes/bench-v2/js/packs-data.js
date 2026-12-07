@@ -1,8 +1,9 @@
 /* Generated from data/packs.json — edit that file, then run: node tools/make-packs-js.cjs */
 globalThis.MOSJES_PACKS = {
-  "status": "Decided by Gandalf 29 Nov 2026 (Store + Pack opening chat), changed 30 Nov: a card's finish (Normal, Holo, Confetti) is per copy, not a rarity. A slot's \"holo\" and \"confetti\" = % chance its card comes out in that finish; only the last card of a pack can (BUILD-DECISIONS.md): Holo 1 in 5 boosters, Confetti 1 in 100 packs. 7 Dec: every card can sit in any slot and comes in every version (Common = the plain copy, Holo, Confetti, Wavey); which card you pull depends only on its strength (weights: tools/make-card-values.cjs). \"rarity\" below is only the price group (grading fee, deals, base price), never a label a player sees. Edit here, then run: node tools/make-packs-js.cjs",
+  "status": "Decided by Gandalf 29 Nov 2026 (Store + Pack opening chat), changed 30 Nov: a card's finish (Normal, Holo, Confetti) is per copy, not a rarity. A slot's \"holo\" and \"confetti\" = % chance its card comes out in that finish; only the last card of a pack can (BUILD-DECISIONS.md): Holo 1 in 5 boosters, Confetti 1 in 100 packs. 7 Dec: every card can sit in any slot and comes in every version (Common = the plain copy, Holo, Confetti, Wavey); which card you pull depends only on its strength (weights: tools/make-card-values.cjs). dubbelPct = Dubbel zien (digital only, Gandalf 7 Dec): rolled once per pack in the shiny slot; on a hit that slot becomes a random substance card with art. Never shown to players. \"rarity\" below is only the price group (grading fee, deals, base price), never a label a player sees. Edit here, then run: node tools/make-packs-js.cjs",
   "startCoins": 500,
   "waveyPct": 0.2,
+  "dubbelPct": 0.1,
   "foilOnly": {
     "note": "Cards marked foilOnly in deck.json (Gandalf, 7 Dec): never a plain copy. A pack's shiny slot holds each version of each of them 1 time in oneIn; no other slot, deal, trade or deck gives one.",
     "oneIn": { "holo": 25000, "confetti": 100000, "wavey": 1000000 }
@@ -11,8 +12,8 @@ globalThis.MOSJES_PACKS = {
     "note": "Eclipse booster (Gandalf 29 Nov 2026). Placeholders: pack size, set name and price-on-the-pack. cards must match the slots of the obby-crew pack (checked by make-packs-js).",
     "cards": 5, "set": "Set 1", "showPrice": false,
     "flavour": "Voor de echte Mosjes",
-    "hintGlow": { "holo": "holo", "confetti": "rainbow", "wavey": "wavey" },
-    "hintGlowNote": "The shake before a flip is only for shiny copies: Holo, Confetti, Wavey (Gandalf, 7 Dec). Face-down cards never glow (6 Dec: it ruins the surprise)"
+    "hintGlow": { "holo": "holo", "confetti": "rainbow", "wavey": "wavey", "dubbel": "dubbel" },
+    "hintGlowNote": "The shake before a flip is only for shiny copies: Holo, Confetti, Wavey, Dubbel zien (Gandalf, 7 Dec). Face-down cards never glow (6 Dec: it ruins the surprise)"
   },
   "rarities": [
     { "id": "common",   "name": "Common",    "symbol": "●", "rank": 1 },

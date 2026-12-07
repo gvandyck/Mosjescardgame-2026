@@ -13,7 +13,7 @@ const noop: any = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPr
 const ctx: any = vm.createContext({ console, Date, Math, JSON, Intl, localStorage, location: { search: '' }, setTimeout, document: noop });
 ctx.window = ctx; ctx.globalThis = ctx; ctx.Shell = noop;
 ['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 'js/packs-data.js', 'js/app/finish-names.js', 'js/app/recall.js', 'js/app/save.js',
-  'js/app/copies.js', 'js/app/deck.js', 'js/app/store.js', 'js/market/supply.js', 'js/market/prices.js', 'js/app/coll-sort.js']
+  'js/app/copies.js', 'js/app/deck.js', 'js/app/store.js', 'js/market/supply.js', 'js/market/prices.js', 'js/app/owned.js', 'js/app/coll-sort.js']
   .forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
 const Recall = ctx.MosjesRecall, Save = ctx.MosjesSave, Store = ctx.MosjesStore, Deck = ctx.MosjesDeck;
 const OLD = 'the-protector', NEW = 'protector';
@@ -73,10 +73,10 @@ describe('pulling the new card', () => {
     expect(open(1 - share * 1.01, 0.5).some((c) => c.id === NEW)).toBe(false);
     expect(open(1 - share * 0.99, 0.5).some((c) => c.id === NEW)).toBe(true);
   });
-  it('ranks each of its foils above every Wavey, in the reveal and in the Collection sort', () => {
+  it('ranks each of its foils above every Wavey and Dubbel zien, in the reveal and in the Collection sort', () => {
     const C = ctx.MosjesCopies;
-    expect(['normal', 'holo', 'confetti', 'wavey'].map((f) => C.rank('gym', f))).toEqual([0, 1, 2, 3]);
-    expect(['holo', 'confetti', 'wavey'].map((f) => C.rank(NEW, f))).toEqual([4, 5, 6]);
+    expect(['normal', 'holo', 'confetti', 'wavey', 'dubbel'].map((f) => C.rank('gym', f))).toEqual([0, 1, 2, 3, 4]);
+    expect(['holo', 'confetti', 'wavey'].map((f) => C.rank(NEW, f))).toEqual([5, 6, 7]);
     const p = { collection: { gym: 1, [NEW]: 1 }, copies: { gym: [copy('g', 'wavey')], [NEW]: [copy('n', 'holo')] } };
     const cards = ['gym', NEW].map((id) => ctx.MOSJES_DECK.cards.find((c: any) => c.id === id));
     expect(Array.from(ctx.MosjesCollSort.order(cards, p, 'rarity'), (c: any) => c.id)).toEqual([NEW, 'gym']);
@@ -96,7 +96,7 @@ describe('what the new card is worth', () => {
   it('beats every ordinary card in any version at the same grade, even one with the only copy', () => {
     ctx.MosjesSupply.source = () => ({});   // nothing else exists: every ordinary card at its dearest
     for (let g = 1; g <= 10; g += 0.5) {
-      const dearest = Math.max(...others.flatMap((c: any) => ['normal', 'holo', 'confetti', 'wavey'].map((f) => P.live(c.id, g, f, 1, false))));
+      const dearest = Math.max(...others.flatMap((c: any) => ['normal', 'holo', 'confetti', 'wavey'].concat(c.substance ? ['dubbel'] : []).map((f) => P.live(c.id, g, f, 1, false))));
       for (const f of ['holo', 'confetti', 'wavey']) expect(P.live(NEW, g, f, 1, false), f + ' ' + g).toBeGreaterThan(dearest);
     }
     ctx.MosjesSupply.source = null;

@@ -50,6 +50,13 @@ describe('toppers: numbers are only ever added, with no limit', () => {
     await assertFails(setDoc(ref('gan'), top('confetti', ['a', 'b', 'c', 'd', 'x'.repeat(61)])));
     await assertFails(setDoc(ref('gan'), { finish: 'confetti', ids: ['a', 'b', 'c', 'd', 'e'] }));   // a tab from the limit
   });
+  it('Dubbel zien: its own list, one at a time', async () => {
+    const ref = (u) => doc(as(u), 'toppers/kan-het_dubbel');
+    await assertSucceeds(setDoc(ref('gan'), top('dubbel', ['a'])));
+    await assertSucceeds(setDoc(ref('san'), top('dubbel', ['a', 'b'])));
+    await assertFails(setDoc(ref('san'), top('dubbel', ['b'])));
+    await assertFails(setDoc(doc(as('gan'), 'toppers/kan-het_vissa'), top('dubbel', ['a'])));
+  });
   it('the finish must match the name of the list; signed out nothing', async () => {
     await assertFails(setDoc(doc(as('gan'), 'toppers/gym_vissa'), top('confetti', ['a'])));
     await assertFails(setDoc(doc(as('gan'), 'toppers/gym_holo'), top('holo', ['a'])));

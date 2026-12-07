@@ -39,6 +39,18 @@
 }
 @keyframes pull-spin { to { transform: rotate(360deg); } }
 
+/* Dubbel zien (7 Dec): the glow itself looks doubled. One red and one cyan, 6% of the card's width to opposite sides,
+   swaying with the card's own loop (--dur-dz-sway, css/finish-dubbel.css). */
+.pull-ghost {
+  position: absolute; inset: 0; border-radius: 5.45% / 3.9%; opacity: .7;
+  box-shadow: 0 0 34px 10px var(--g0);
+  animation: pull-double calc(var(--dur-dz-sway) / 2) ease-in-out infinite alternate;
+}
+.pull-ghost-red { --g0: var(--dz-red); --off: -6%; --sway: 1%; }
+.pull-ghost-cyan { --g0: var(--dz-cyan); --off: 6%; --sway: -1%; }
+.pull-ghost { transform: translateX(var(--off)); }
+@keyframes pull-double { from { transform: translateX(calc(var(--off) - var(--sway))); } to { transform: translateX(calc(var(--off) + var(--sway))); } }
+
 /* Animations Off / reduced motion: the same glow, standing still. */
 html[data-anim=off] .pull-aura, html[data-anim=off] .pull-aura * { animation-name: none !important; }
 @media (prefers-reduced-motion: reduce) {
