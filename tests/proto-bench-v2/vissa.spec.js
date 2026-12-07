@@ -65,7 +65,7 @@ test('a forced Vissa pull: last, no glow face down, its own finish and tag, save
   await last.click();
   await expect(page.locator('#screen .rip-status')).toHaveText(/^A Vissa!!! ✦ Vissa .+!$/);
   const mc = last.locator('.mc.fin-vissa.anim');
-  await expect(mc.locator('.art .pat-base')).toHaveCSS('background-image', /vissa\.svg/);
+  await expect(mc.locator('.art .pat-base')).toHaveCSS('background-image', /vissa\.png/);   // the ready-made tile of vissa.svg
   await expect(mc.locator('.art .pat-base')).toHaveCSS('opacity', '0.22');
   await expect(mc.locator('.art .pat-base')).toHaveCSS('animation-name', 'none');   // Vissa's patches stay still
   await expect(mc.locator('.fline')).toHaveCount(1);

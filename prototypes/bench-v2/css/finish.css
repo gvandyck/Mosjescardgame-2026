@@ -81,3 +81,12 @@
 .holo-3d.live .mc .art .pat-lit, .holo-3d.live .mc .art .pat-glow { animation: none; -webkit-mask-position: var(--lx) var(--ly); mask-position: var(--lx) var(--ly); }
 .holo-3d.live .mc .art .pat-lit.b, .holo-3d.live .mc .art .pat-glow.b { -webkit-mask-position: var(--lx2) var(--ly2); mask-position: var(--lx2) var(--ly2); }
 .holo-3d.live .mc .art .prism { animation: none; -webkit-mask-position: var(--hx) var(--hy); mask-position: var(--hx) var(--hy); }
+
+/* In the game (7 Dec 2026): a phone could not redraw the .svg tiles and a live blur in every frame of the moving light
+   (parts of the card went blank under a finger). Same look from ready-made pictures: tools/make-foil-tiles.cjs. */
+.mc .art .pat-base { background-image: url("../img/card/obby-confetti.png"); }
+.mc .art .pat-lit { background-image: url("../img/card/obby-confetti-lit.png"); }
+.mc.fin-vissa .art .pat-base { background-image: url("../img/card/vissa.png"); }
+.mc.fin-vissa .art .pat-lit { background-image: url("../img/card/vissa-lit.png"); }
+.mc .art .pat-lit { opacity: 1; }
+.mc .art .pat-glow { display: none; }
