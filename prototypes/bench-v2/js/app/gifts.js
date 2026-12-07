@@ -23,7 +23,11 @@
     { id: 'gandoe-10000-7dec', coins: 10000, match: (p) => /^gandoe/i.test(String(p.name || '').trim()),
       text: 'Another present from Gandalf: +10000 coins!' },
     { id: 'welcome-5000-6dec', coins: 5000, match: (p) => !/^(coert|gandoe)/i.test(String(p.name || '').trim()) && !(p.createdAt > WELCOME_BEFORE),
-      text: 'Welcome bonus from Gandalf: +5000 coins!' }
+      text: 'Welcome bonus from Gandalf: +5000 coins!' },
+    // Gandalf, 7 Dec: "if hes got 60, make it 1337 coins". `set` replaces the coins instead of adding, once only.
+    // Keep it after Coert's other presents: one he had not collected yet must not land on top of the 1337.
+    { id: 'coert-set-1337-7dec', set: 1337, match: (p) => /^coert/i.test(String(p.name || '').trim()),
+      text: 'Gandalf set your coins to 1337!' }
   ];
 
   /* In a change of the player (p is changed in place). Returns the presents given now ([] for none). */
@@ -32,7 +36,7 @@
     const had = (p.stats && p.stats.gifts) || {}, given = GIFTS.filter((g) => !had[g.id] && g.match(p));
     if (!given.length) return [];
     p.stats = Object.assign({}, p.stats, { gifts: Object.assign({}, had) });
-    given.forEach((g) => { p.coins = (p.coins | 0) + g.coins; p.stats.gifts[g.id] = Date.now(); });
+    given.forEach((g) => { p.coins = g.set !== undefined ? g.set : (p.coins | 0) + g.coins; p.stats.gifts[g.id] = Date.now(); });
     return given;
   }
   /* Show the presents once the game is on screen. */
