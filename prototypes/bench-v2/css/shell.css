@@ -69,8 +69,8 @@
    .btn = secondary (glass, outlined); .btn.link = third level, a text link. */
 .btn.link { background: transparent; border-color: transparent; box-shadow: none; padding: 0 8px; color: var(--ui-muted); text-decoration: underline; text-underline-offset: 4px; }
 .btn.link:hover { color: var(--ui-text); }
-#screen .btn.primary { background: var(--brand-red); color: var(--brand-red-text); border-color: transparent; box-shadow: 0 0 30px rgba(190,30,44,.45); }
-#screen .btn.primary:disabled { box-shadow: none; }
+#screen .btn.primary, body:not([data-route^="game"]) .btn.primary { background: var(--brand-red); color: var(--brand-red-text); border-color: transparent; box-shadow: 0 0 30px rgba(190,30,44,.45); }
+#screen .btn.primary:disabled, body:not([data-route^="game"]) .btn.primary:disabled { box-shadow: none; }
 /* Obby red outside battle, the leftovers (Gandalf 1 Dec: "answer the questions for me"). Red as a fill or line, never as small text;
    small links go white. Mint stays where it means something of its own: NEW tags, the free pack (its design glow is mint), focus rings. */
 #screen .avatar.you { box-shadow: 0 0 0 2px var(--brand-red); }

@@ -1,0 +1,21 @@
+/* Bench v2: the alert bar. ONE place for its look (Gandalf, 7 Dec 2026: "they should be using the same styling so it
+   doesnt get ugly again"). Home and the Market both build it with MosjesMarketUI.bar() / hotBar() (js/app/market-ui.js):
+     <a|button|section class="glass mk-banner hot|trend|grail"><b>title</b><span><em>price</em> · details</span></...>
+   No outline: a soft tinted glass fill, the title left and the details right; on a narrow screen the details wrap under it.
+   Where a page puts its bars (.mk-banners on Home, .mk-top on the Market) stays with that page. */
+.mk-banner { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 18px; width: 100%; padding: 14px 20px;
+  border-radius: 18px; border-color: transparent; text-align: left; text-decoration: none; font: inherit; color: var(--ui-text); }
+a.mk-banner, button.mk-banner { cursor: pointer; }
+.mk-banner b { font: 800 18px/1.2 var(--font-head); }
+.mk-banner span { color: var(--ui-muted); font-size: 14px; }
+.mk-banner em { font: 800 16px/1 var(--font-head); font-style: normal; color: var(--ui-coin); }
+
+/* What it is about: the tint */
+.mk-banner.hot { background: linear-gradient(100deg, color-mix(in srgb, var(--ui-coin) 16%, transparent), var(--ui-panel) 60%); }      /* a big slab for sale: gold */
+.mk-banner.trend { background: linear-gradient(100deg, color-mix(in srgb, var(--ui-them) 20%, transparent), var(--ui-panel) 60%); }   /* a Mosje is trending: orange */
+.mk-banner.grail { background: linear-gradient(rgba(12,11,17,.8), rgba(12,11,17,.8)), var(--slab-rainbow); }                           /* a Confetti 10 deal: rainbow */
+.mk-banner.grail b { letter-spacing: .08em; }
+
+/* A row of bars */
+.mk-banners { display: flex; flex-direction: column; gap: 10px; }
+.mk-banners:empty { display: none; }

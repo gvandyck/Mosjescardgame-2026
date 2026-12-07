@@ -29,12 +29,6 @@
         if (c.thing.paid) F.stop('Too late: the seller already has your coins.');
         c.tx.update(F.ref('listings/' + u.ref), { status: 'open', buyer: fs.deleteField(), buyerName: fs.deleteField(), soldAt: fs.deleteField() });
       } else if (u.kind === 'market') {
-        const owner = u.back.owner;   // the trader who sold it gives your coins back, if they still have them
-        if (owner) {
-          c.w.npcs = global.MosjesNpcs.pay(c.w.npcs, global.MosjesMarketTime.dayKey(c.now));
-          if ((c.w.npcs.coins[owner] || 0) < u.price) F.stop('Too late: the trader already spent your coins.');
-          c.w.npcs.coins[owner] -= u.price;
-        }
         c.tx.set(F.ref('stock/' + u.ref), u.back);   // exactly as it was: seller, markup, rival and clock
       } else {
         c.tx.update(F.ref('weeklyDeals/' + u.ref), { soldTo: null, soldName: null });

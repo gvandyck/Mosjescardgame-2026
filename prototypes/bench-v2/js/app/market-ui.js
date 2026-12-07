@@ -37,20 +37,22 @@
   const FIN = { normal: '', holo: '✦ Holo', confetti: '✦ Confetti', wavey: '✦ Wavey' };
   const gradeText = (g, f) => 'Grade ' + g + (FIN[f] ? ' · ' + FIN[f] : '');
   const cardName = (id) => { const d = global.MosjesEngine.def(id); return d ? d.name + (d.epithet ? ' · ' + d.epithet : '') : id; };
-  /* "18% under the live price" / "5% over" */
-  function vsLive(price, live) {
-    const d = Math.round((price / live - 1) * 100);
-    return d === 0 ? 'at the live price' : Math.abs(d) + '% ' + (d < 0 ? 'under' : 'over') + ' the live price';
-  }
+  /* "High right now" / "Low right now", against the last 7 days (js/market/heat.js mark). quiet: nothing when normal. */
+  const markTag = (m, quiet) => (m === 'high' ? '<i class="mk-mark high">High right now</i>' : m === 'low' ? '<i class="mk-mark low">Low right now</i>'
+    : quiet ? '' : '<i class="mk-mark flat">Normal right now</i>');
   /* A slab object for MosjesSlabs.slab() from a deal / stock / trade "get". */
   const asSlab = (o, cert) => ({ id: o.id || 'x', cardId: o.cardId, grade: o.grade, finish: o.finish || 'normal', scores: o.scores, cert: o.cert || cert || 0, at: o.at || 0 });
 
   /* A rival's clock on a slab on the shelf (js/market/rivals.js). '' = nobody is after it. */
-  const eye = (o, now) => (o.rivalName && o.takeAt > now ? '👀 ' + esc(o.rivalName) + ' is eyeing this · ' + left(o.takeAt - now) + ' left' : '');
+  const eye = (o, now) => (o.rivalName && o.takeAt > now ? '👀 ' + esc(String(o.rivalName).replace(/^Trader /, '')) + ' · ' + left(o.takeAt - now) + ' left' : '');
+  /* The one alert bar (css/alert-bar.css), on Home and on the Market: title left, details right. kind: hot | trend | grail. */
+  const bar = (kind, tag, attrs, title, sub) => '<' + tag + ' class="glass mk-banner ' + kind + '" ' + attrs + '><b>' + title + '</b><span>' + sub + '</span></' + tag + '>';
+  const hotBar = (o, now, tag, attrs) => bar('hot', tag, attrs, '⚡ ' + esc(cardName(o.cardId)) + ' · ' + esc(gradeText(o.grade, o.finish || 'normal')) + ' is for sale',
+    '<em>' + num(o.price) + ' coins</em>' + (eye(o, now) ? ' · ' + eye(o, now) : ''));
   /* When you last had the Market open on this device (for "new" and "while you were away"). */
   const visitKey = (id) => 'mosjes.market.visit.' + id;
   const lastVisit = (id) => { try { return +global.localStorage.getItem(visitKey(id)) || 0; } catch (e) { return 0; } };
   const visited = (id, t) => { try { global.localStorage.setItem(visitKey(id), String(t)); } catch (e) { /* private mode */ } };
 
-  global.MosjesMarketUI = { num, coins, coinIcon, change, spark, left, ago, gradeText, cardName, vsLive, asSlab, eye, lastVisit, visited, FIN };
+  global.MosjesMarketUI = { num, coins, coinIcon, change, spark, left, ago, gradeText, cardName, markTag, asSlab, eye, bar, hotBar, lastVisit, visited, FIN };
 })(window, window.Shell);

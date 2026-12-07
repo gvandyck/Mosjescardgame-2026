@@ -35,14 +35,14 @@
         const id = 'b' + t.toString(36) + Math.floor(rnd() * 1e6).toString(36);
         s.cert += 1;
         tx.set(F.ref('stock/' + id), { cardId: c.id, grade: g, finish, holo: finish !== 'normal', scores: global.MosjesCopies.scoresFor(g, rnd), cert: s.cert, at: t, inAt: t });
-        tx.set(F.ref('sales/Q' + id), { t, kind: 'quick', cardId: c.id, grade: g, finish, price: Math.floor(J().price(s, c.id, g, finish, t) * C().quickSellShare),
+        tx.set(F.ref('sales/Q' + id), { t, kind: 'quick', cardId: c.id, grade: g, finish, price: P().sellFor(J().price(s, c.id, g, finish, t), g, finish),
           seller: 'bot:' + who, sellerName: who, buyer: 'market', ref: id });
         s.heat = H().applySale(s.heat, c.id, 'sell');
         return;
       }
       const x = cand; cand = null;
       tx.delete(F.ref('stock/' + x.id));
-      tx.set(F.ref('sales/S' + x.id), { t, kind: 'market', cardId: x.cardId, grade: x.grade, finish: x.finish || 'normal', price: J().price(s, x.cardId, x.grade, x.finish, t),
+      tx.set(F.ref('sales/S' + x.id), { t, kind: 'market', cardId: x.cardId, grade: x.grade, finish: x.finish || 'normal', price: P().buyFor(J().price(s, x.cardId, x.grade, x.finish, t)),
         buyer: 'bot:' + who, buyerName: who, seller: 'market', ref: x.id });
       s.heat = H().applySale(s.heat, x.cardId, 'buy');
     };
@@ -62,7 +62,6 @@
       const have = {};
       for (const id of J().dealIds(now)) { if ((await tx.get(F.ref('weeklyDeals/' + id))).exists()) have[id] = true; }
       s.history = F.unpackHistory(hs.exists() && hs.data().history);
-      F.played = ws.exists() ? Math.min(24, Math.max(0, now - s.lastTick) / J().HOUR) : 0;   // for the traders' shopping
       const out = J().catchUp(s, now, { rng: Math.random, npc: F.npcStep ? F.npcStep() : null, bot: s.bots ? bots(tx, cs && cs.exists() ? Object.assign({}, cs.data(), { id: cs.id }) : null) : null });
       if (out.deals) {
         s.dealIds = out.deals.map((d) => d.id);
@@ -77,7 +76,7 @@
   /* Catch up only when a job is due; one at a time per browser. */
   F.ensureTicked = function () {
     if (F.world && !J().due(F.world, F.now())) return Promise.resolve(false);
-    if (!ticking) ticking = F.tick().then(async (wrote) => { if (wrote && F.npcPulls) await F.npcPulls(); if (wrote && F.npcShop) await F.npcShop(F.played); return wrote; })
+    if (!ticking) ticking = F.tick().then(async (wrote) => { if (wrote && F.npcPulls) await F.npcPulls(); return wrote; })
       .finally(() => { ticking = null; });
     return ticking;
   };

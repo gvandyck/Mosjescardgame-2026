@@ -1,5 +1,6 @@
-// Bench v2: "Sell bulk" in the Collection (Gandalf, 7 Dec 2026). One tap + one yes sells every spare plain copy for the
-// single-sell total minus 10%. Kept: your best copy of every card, your deck, every shiny copy, every 10/10. Phone and desktop.
+// Bench v2: "Sell all" in the Collection (Gandalf, 7 Dec 2026). One tap + one yes sells every spare plain copy of 8.5 or
+// lower for the single-sell prices added up. Kept: your best copy of every card, your deck, every shiny copy, every 9 and
+// up. Phone and desktop.
 // Run: BENCH_PORT=5561 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs sell-bulk
 import { test, expect } from '@playwright/test';
 
@@ -38,19 +39,17 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
   test.describe(vp.name, () => {
     test.use({ viewport: vp.size });
 
-    test('one yes sells every spare plain copy for 90% and keeps best, deck, shiny and 10/10 copies', async ({ page }) => {
+    test('one yes sells every spare plain copy of 8.5 or lower and keeps best, deck, shiny and 9+ copies', async ({ page }) => {
       const errors = await setup(page);
       const before = await me(page);
       const spare = before.copies[ID].slice(1, 3).map((c) => c.uid);   // the plain 7 and 8; the spare plain 10 stays
-      const full = await single(page, [7, 8]), pay = Math.round(full * 0.9);
-      expect(full - pay).toBeGreaterThan(0);
+      const pay = await single(page, [7, 8]);
       if (SHOTS) await page.screenshot({ path: SHOTS + '/sell-bulk-button-' + vp.size.width + '.png' });
 
       await page.locator('#screen [data-do=sellbulk]').click();
       const box = page.locator('.mk-confirm');
       await expect(box).toContainText('Sell 2 spare cards?');
-      await expect(box.locator('.bulk-sum')).toContainText('Normal price' + full);
-      await expect(box.locator('.bulk-sum')).toContainText('Bulk fee (10%)−' + (full - pay));
+      await expect(box).not.toContainText(/fee/i);
       await expect(box.locator('.bulk-sum .get dd')).toHaveText(String(pay));
       if (SHOTS) await page.screenshot({ path: SHOTS + '/sell-bulk-confirm-' + vp.size.width + '.png' });
       expect((await me(page)).coins).toBe(100);   // nothing happens before the yes
@@ -88,17 +87,20 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
   });
 }
 
-test('without a deck copy, your best copy of a card still stays; the fee is rounded once, over the total', async ({ page }) => {
+test('without a deck copy, your best copy of a card still stays; 9s and up are never sold in one go', async ({ page }) => {
   const errors = await setup(page, false);
   const r = await page.evaluate((ID) => {
     const S = window.MosjesSave, B = window.MosjesSellBulk;
-    S.changeMe((p) => { p.deck = []; for (let i = 0; i < 2; i++) window.MosjesCopies.add(p, ID, 'normal'); p.copies[ID].forEach((c) => { c.scores = { centering: 8, corners: 8, surface: 8, print: 8, v: 2 }; }); });
-    const p = S.me(), best = window.MosjesCopies.bestCopy(p, ID).uid, picked = B.picks(p).filter((x) => x.id === ID).map((x) => x.uid);
-    return { best, picked, owned: p.collection[ID], rounded: [B.after(0), B.after(10), B.after(57), B.after(200)], fee: window.MosjesMarketConfig.rawSell.bulkFee };
+    const sc = (n) => ({ centering: n, corners: n, surface: n, print: n, v: 2 });
+    S.changeMe((p) => { p.deck = []; for (let i = 0; i < 4; i++) window.MosjesCopies.add(p, ID, 'normal'); p.copies[ID].forEach((c, i) => { c.scores = sc(i < 2 ? 9 : 8); }); });
+    const p = S.me(), best = window.MosjesCopies.bestCopy(p, ID).uid, picked = B.picks(p).filter((x) => x.id === ID);
+    const nines = p.copies[ID].filter((c) => window.MosjesCopies.gradeOfCopy(c) >= 9).map((c) => c.uid);
+    return { best, picked: picked.map((x) => x.uid), nines, eights: p.copies[ID].length - nines.length, quote: B.quote(p).coins, sum: B.picks(p).reduce((a, x) => a + x.coins, 0) };
   }, ID);
-  expect(r.picked).toHaveLength(r.owned - 1);
+  expect(r.nines).toHaveLength(2);
+  expect(r.picked).toHaveLength(r.eights);
   expect(r.picked).not.toContain(r.best);
-  expect(r.fee).toBe(0.1);
-  expect(r.rounded).toEqual([0, 9, 51, 180]);
+  r.nines.forEach((u) => expect(r.picked).not.toContain(u));
+  expect(r.quote).toBe(r.sum);   // the single prices added up
   expect(errors).toEqual([]);
 });
