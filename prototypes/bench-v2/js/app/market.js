@@ -14,7 +14,7 @@
   const E = () => global.MosjesEngine;
   const H = () => global.MosjesMarketHeat;
   const GRADES = [10, 9.5, 9, 8.5, 8, 7.5, 7, 6, 5];
-  const ui = { grade: '', finish: '', friend: '', type: '', forSale: false, sort: 'name', card: null, msg: '', all: false, fold: null, shelfAll: false, since: 0, visit: false };
+  const ui = { grade: '', finish: '', friend: '', type: '', forSale: false, sort: 'name', card: null, msg: '', all: false, fold: null, shelfAll: false, since: 0, visit: false, looseAll: false };
   /* The board is long (71 cards): show the first few, then "Show all" (Gandalf, 4 Dec). */
   const FIRST = () => (global.matchMedia && global.matchMedia('(min-width: 1100px)').matches ? 24 : 12);
   const DEFAULTS = { grade: '', finish: '', friend: '', type: '', forSale: false, sort: 'name' };
@@ -116,7 +116,7 @@
   }
   /* Picking a Grade or a Finish shows only the cards that have exactly that for sale; "N for sale" counts those. */
   const picked = () => !!(ui.grade || ui.finish);
-  const onSale = (c) => (picked() ? c.match : c.stock + c.listings);
+  const onSale = (c) => (picked() ? c.match : c.stock + c.listings + (c.loose || 0));
   function shown(cards) {
     const list = cards.filter((c) => (!ui.friend || c.friend === ui.friend) && (!ui.type || c.type === ui.type) && (!(ui.forSale || picked()) || onSale(c) > 0));
     const by = { name: (a, b) => a.name.localeCompare(b.name) || a.epithet.localeCompare(b.epithet), 'price-down': (a, b) => b.sell - a.sell, 'price-up': (a, b) => a.sell - b.sell,
@@ -141,7 +141,7 @@
     const p = Save.me(), now = board.now, list = shown(board.cards), offersNew = tr.offers.filter((o) => o.isNew).length;
     el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home') + tabs('market', offersNew) + msg() +
       '<div class="mk-top">' + trendBanner(board.trending, now) + hotBanner(news, now, prime) + '</div>' +
-      '<div class="mk-lead">' + (P ? P.block(prime) : '') + dealsBlock(wd.deals, wd.ends, now, p) + '</div>' + shelfBlock(st.stock, now) +
+      '<div class="mk-lead">' + (P ? P.block(prime) : '') + dealsBlock(wd.deals, wd.ends, now, p) + '</div>' + shelfBlock(st.stock, now) + global.MosjesMarketLoose.block(st.loose, ui.looseAll) +
       '<div class="mk-pair">' + awayBlock(news, now) + myListings(board.mine, now) + '</div>' +
       '<section class="mk-board"><div class="mk-hd"><h2>All cards</h2><small>what a grade ' + esc(ui.grade || 10) + ' slab' + (ui.finish && ui.finish !== 'normal' ? ', ' + esc(U().FIN[ui.finish]) : '') + ' sells for · ' + list.length + ' cards</small></div>' +
       filters(board) + (list.length ? '<div class="mk-grid">' + list.slice(0, ui.all ? list.length : FIRST()).map(tile).join('') + '</div>' +
@@ -160,10 +160,12 @@
     const fold = el.querySelector('.mk-fold');
     if (fold) fold.addEventListener('toggle', () => { ui.fold = fold.open; });
     el.onclick = (ev) => {
-      const b = ev.target.closest('[data-go],[data-card],[data-deal],[data-cancel],[data-lookdeal],[data-buyprime],[data-lookprime],[data-all],[data-shelfall],[data-stockbuy],[data-lookstock]');
+      const b = ev.target.closest('[data-go],[data-card],[data-deal],[data-cancel],[data-lookdeal],[data-buyprime],[data-lookprime],[data-all],[data-shelfall],[data-stockbuy],[data-lookstock],[data-loosebuy],[data-looseall]');
       if (!b) return;
       if (b.hasAttribute('data-all')) { ui.all = true; return renderBoard(el, true); }
       if (b.hasAttribute('data-shelfall')) { ui.shelfAll = true; return renderBoard(el, true); }
+      if (b.hasAttribute('data-looseall')) { ui.looseAll = true; return renderBoard(el, true); }
+      if (b.dataset.loosebuy) return global.MosjesMarketLoose.buy(global.MosjesMarketLoose.find(st.loose, b.dataset.loosebuy), () => renderBoard(el));
       if (b.dataset.stockbuy) return buyStock(st.stock.find((x) => x.id === b.dataset.stockbuy), () => renderBoard(el));
       if (b.dataset.lookstock) {
         const o = st.stock.find((x) => x.id === b.dataset.lookstock);
@@ -245,13 +247,15 @@
       '<p>' + U().change(c.change) + ' today' + (c.trending ? ' · <i class="mk-hot">🔥 trending ×1.5</i>' : '') + '</p></div>' +
       '<div class="mk-card-side"><section class="glass mk-pricebox"><div class="mk-hd"><h2>Last 7 days</h2>' + U().markTag(H().mark(top.line)) + '</div>' +
       '<div class="mk-graph">' + U().spark(top.line, 320, 72) + '</div>' + bands + '</section>' +
-      '<section class="mk-forsale"><div class="mk-hd"><h2>For sale</h2><small>' + all.length + '</small></div>' +
-      (all.length ? '<ul>' + all.join('') + '</ul>' : '<p class="mk-empty">Nobody is selling this card right now. Sell one of yours from the Slab Vault.</p>') + '</section></div></div></div>';
+      (all.length || !(c.loose || []).length ? '<section class="mk-forsale"><div class="mk-hd"><h2>For sale</h2><small>' + all.length + '</small></div>' +
+      (all.length ? '<ul>' + all.join('') + '</ul>' : '<p class="mk-empty">Nobody is selling this card right now. Sell one of yours from the Slab Vault.</p>') + '</section>' : '') +
+      global.MosjesMarketLoose.block(c.loose, true) + '</div></div></div>';
     ui.msg = '';
     el.onclick = (ev) => {
-      const b = ev.target.closest('[data-go],[data-stock],[data-listing],[data-cancel],[data-lookoffer]');
+      const b = ev.target.closest('[data-go],[data-stock],[data-listing],[data-cancel],[data-lookoffer],[data-loosebuy]');
       if (!b) return;
       const redraw = () => renderCard(el);
+      if (b.dataset.loosebuy) return global.MosjesMarketLoose.buy(global.MosjesMarketLoose.find(c.loose, b.dataset.loosebuy), redraw);
       if (b.dataset.lookoffer) {
         const [kind, oid] = b.dataset.lookoffer.split(':');
         if (kind === 'stock') {
@@ -273,7 +277,7 @@
     }
   }
 
-  Shell.route('market', { render: (el) => { ui.visit = true; ui.all = false; ui.shelfAll = false; ui.fold = null; return renderBoard(el); }, needsPlayer: true });
+  Shell.route('market', { render: (el) => { ui.visit = true; ui.all = false; ui.shelfAll = false; ui.looseAll = false; ui.fold = null; return renderBoard(el); }, needsPlayer: true });
   Shell.route('market-card', { render: renderCard, needsPlayer: true });
   global.MosjesMarketScreens = { ui, live, bar, tabs, trendBanner, msg, say, buyBox, confirmBuy, open: (cardId) => { ui.card = cardId; Shell.go('market-card'); } };
 })(window, window.Shell, window.MosjesSave);

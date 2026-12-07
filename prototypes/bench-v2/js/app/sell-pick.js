@@ -67,25 +67,15 @@
     });
     return { copies, coins };
   }
-  /* Sell every picked copy in one save. Returns { copies, coins, ids } (ids = the cards that lost copies). */
-  function sellAll() {
-    const out = { copies: 0, coins: 0, ids: [] };
-    global.MosjesSave.changeMe((p) => {
-      C().sync(p);
-      Object.keys(pick).forEach((id) => {
-        const idx = sellable(p, id).slice(0, pick[id]).sort((a, b) => b - a);   // take from the back: the other indexes stay right
-        idx.forEach((i) => {
-          const c = C().take(p, id, i);
-          if (!c) return;
-          out.copies += 1; out.coins += global.MosjesSellRaw.price(id, c);
-        });
-        if (idx.length) out.ids.push(id);
-      });
-      if (global.MosjesDeck && Array.isArray(p.deck)) global.MosjesDeck.ensure(p);
-      p.coins = (p.coins | 0) + out.coins;
-    });
+  /* Sell every picked copy. Resolves to { copies, coins, ids } (ids = the cards that lost copies), plus error if none went. */
+  async function sellAll() {
+    const Save = global.MosjesSave;
+    Save.changeMe((p) => { C().sync(p); C().ids(p); });
+    const p = Save.me(), picks = [];
+    Object.keys(pick).forEach((id) => sellable(p, id).slice(0, pick[id]).forEach((i) => picks.push({ id, uid: C().list(p, id)[i].uid })));
+    const r = picks.length ? await global.MarketService.sellRaw(picks) : { copies: 0, coins: 0 };
     pick = {};
-    return out;
+    return r.error ? { copies: 0, coins: 0, ids: [], error: r.error } : { copies: r.copies, coins: r.coins, ids: Array.from(new Set(picks.map((x) => x.id))) };
   }
 
   global.MosjesSellPick = { cheapestFirst, sellable, spare, warnings, add, drop, count, clear, total, sellAll };

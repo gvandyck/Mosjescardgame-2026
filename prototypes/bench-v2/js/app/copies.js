@@ -108,6 +108,14 @@
     count(p)(id);
     return c;
   }
+  /* Put an existing copy in (in a changeMe), e.g. a loose card bought on the Market: its scores stay as they are. */
+  function put(p, id, copy) {
+    const l = ensure(p, id), c = Object.assign({}, copy);
+    if (!c.uid || l.some((x) => x.uid === c.uid)) c.uid = newUid();
+    l.push(c);
+    count(p)(id);
+    return c;
+  }
   /* Take copy i out (in a changeMe), e.g. to seal it in a slab. Returns it, or null. */
   function take(p, id, i) {
     const list = ensure(p, id);
@@ -144,5 +152,5 @@
   }
   const bestCopy = (p, id) => list(p, id)[bestIndex(p, id)] || null;
 
-  global.MosjesCopies = { like, FINISHES, NAMES, FINISH_RANK, rank, ODDS, PARTS, rollGrade, rollScores, scoresFor, gradeOf, half, flawWord, add, take, sync, list, foil, best, bestIndex, bestCopy, gradeOfCopy, ids, spread, upgrade, upgradeAll, needsUpgrade };
+  global.MosjesCopies = { like, FINISHES, NAMES, FINISH_RANK, rank, ODDS, PARTS, rollGrade, rollScores, scoresFor, gradeOf, half, flawWord, add, put, take, sync, list, foil, best, bestIndex, bestCopy, gradeOfCopy, ids, spread, upgrade, upgradeAll, needsUpgrade };
 })(window);

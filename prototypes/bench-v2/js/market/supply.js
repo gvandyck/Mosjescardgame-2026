@@ -14,6 +14,12 @@
     (slabs || []).forEach((s) => { if (s && s.cardId) bump(m, s.cardId, s.finish || (s.holo ? 'holo' : 'normal')); });
     return m;
   }
+  /* The loose cards the Market holds (js/market/loose.js): they still exist. */
+  function countsOfLoose(recs, into) {
+    const m = into || {};
+    (recs || []).forEach((r) => { const n = ((r && r.list) || []).length; if (n) { const k = key(r.cardId, r.finish); m[k] = (m[k] || 0) + n; } });
+    return m;
+  }
   /* Everything one player holds. A listed slab is still in their vault, so listings are never counted again. */
   function countsOf(p) {
     const m = {};
@@ -31,7 +37,7 @@
   }
 
   const S = {
-    key, countsOf, countsOfSlabs, merge,
+    key, countsOf, countsOfSlabs, countsOfLoose, merge,
     source: null,   // () → { 'cardId|finish': n } or null when nothing is known yet
     /* Copies that exist, or null when unknown. */
     of(cardId, finish) {

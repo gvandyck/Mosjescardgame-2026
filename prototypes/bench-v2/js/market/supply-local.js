@@ -12,7 +12,7 @@
     if (now === sig) return totals;
     sig = now;
     const maps = Save.profiles().map(S.countsOf);
-    if (W) maps.push(S.countsOfSlabs(W.load().stock));
+    if (W) maps.push(S.countsOfSlabs(W.load().stock), S.countsOfLoose(Object.values(W.load().loose || {})));
     totals = maps.length ? S.merge(maps) : null;
     return totals;
   }

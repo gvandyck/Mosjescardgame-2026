@@ -321,10 +321,14 @@
     if (!c) return;
     const n = S.price(cardId, c), deck = inDeck(Save.me(), c);
     const yes = await global.MosjesConfirm.open({ title: 'Sell Copy ' + (i + 1) + '?', ok: 'Sell for ' + n,
-      html: '<p>The shop pays <b>' + n + ' coins</b> right away. The copy is gone for good.' + (deck ? ' It is in your deck, so your deck misses it.' : '') + '</p>' });
+      html: '<p>The shop pays <b>' + n + ' coins</b> right away.' + (deck ? ' It is in your deck, so your deck misses it.' : '') + '</p>' });
     if (!yes) return;
-    const r = S.sell(cardId, i);
-    if (r.error) return;
+    const r = await S.sell(cardId, i);
+    if (r.error) {
+      const t = document.getElementById('toast');
+      if (t) { t.textContent = r.error; t.hidden = false; setTimeout(() => { t.hidden = true; }, 5000); }
+      return;
+    }
     if (el._onSold) el._onSold(r.coins);
     else mountCondition(el, cardId, 0);
   }
