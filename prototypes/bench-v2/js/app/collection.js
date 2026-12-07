@@ -165,9 +165,11 @@
     const shown = filter === 'missing' ? own : own.filter((c) => f[2](c));
     return sorted(shown, p).map((c) => c.id);
   }
+  const stepBtn = (d, label, sign) => '<button class="btn nav-step" data-step="' + d + '" aria-label="' + label + '">' + sign + '</button>';
+  /* Wide screens put ‹ › on the sides of the box and the X in its corner (Gandalf, 7 Dec); on a phone ‹ › stay under the card. */
   const navRow = () => (navList().length > 1
-    ? '<div class="coll-nav"><button class="btn nav-step" data-step="-1" aria-label="Previous card">‹</button><button class="btn primary" data-do="close">Close</button><button class="btn nav-step" data-step="1" aria-label="Next card">›</button></div>' + zoomBtn()
-    : '<div class="coll-nav"><button class="btn primary" data-do="close">Close</button></div>' + zoomBtn());
+    ? '<div class="coll-nav">' + stepBtn(-1, 'Previous card', '‹') + zoomBtn() + stepBtn(1, 'Next card', '›') + '</div>'
+    : '<div class="coll-nav">' + zoomBtn() + '</div>');
   /* Super zoom (Gandalf, 6 Dec): the card you're looking at, full screen (js/app/card-zoom.js). */
   const zoomBtn = () => (global.MosjesCardZoom ? '<button class="btn coll-zoom" data-zoom-card aria-label="Zoom in on this card">⤢ Zoom</button>' : '');
   let viewCopy = null;   // the copy the big card shows now (its finish and condition)
@@ -205,7 +207,7 @@
     const p = Save.me(), cond = hasCondition() && n > 0, list = Copies.list(p, c.id);
     const fins = ['wavey', 'confetti', 'holo'].map((f) => [f, list.filter((x) => x.finish === f).length]).filter((x) => x[1]);
     return '<div class="coll-view" role="dialog" aria-modal="true" aria-label="' + esc(cardLabel(c)) + '" data-do="close">' +
-      '<div class="coll-view-in' + (cond ? ' has-cond' : '') + '"><div class="coll-view-card">' + viewCard(c, Copies.best(p, c.id)) +
+      '<div class="coll-view-in' + (cond ? ' has-cond' : '') + '">' + X_BTN + '<div class="coll-view-card">' + viewCard(c, Copies.best(p, c.id)) +
       '<p class="rarity">' + esc(version(Copies.best(p, c.id))) + '</p>' + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + (fins.length ? ' (' + fins.map((x) => x[1] + ' ✦ ' + FIN_NAME[x[0]]).join(', ') + ')' : '') + ' · #' + no(c) + '</p>' +
       navRow() + '</div>' +
       (cond ? '<div class="coll-cond"></div>' : '') + '</div></div>';
@@ -293,7 +295,6 @@
     if (box) box._onDeck = () => { deckDirty = true; };   // a copy swapped in: redraw the deck panel when the viewer closes
     if (box) box._onSold = () => { closeViewer(true); deckDirty = false; draw(el); if (Save.me().collection[id] > 0) openViewer(el, id); };   // sold a copy (sell-raw.js): fresh counts and coins
     swipeable(el, v);
-    addX();
     if (dir) v.classList.add(dir > 0 ? 'nav-in-next' : 'nav-in-prev');   // previous / next: a short slide, no spin
     else if (host) {
       fromBtn = btn || null;
@@ -301,7 +302,7 @@
       global.MosjesInspect.open({ card: host, from: fromBtn, backdrop: v });
       if (fromBtn) fromBtn.classList.add('hl-away');
     }
-    v.querySelector(dir ? '[data-step="' + (dir > 0 ? 1 : -1) + '"]' : '.btn.primary').focus({ preventScroll: true });
+    v.querySelector(dir ? '[data-step="' + (dir > 0 ? 1 : -1) + '"]' : '.coll-x').focus({ preventScroll: true });
     global.addEventListener('keydown', onKey);
   }
   function showCopy(v, id, copy) {
@@ -317,24 +318,12 @@
     if (was && now) { if (was.innerHTML !== now.innerHTML) was.innerHTML = now.innerHTML; }   // keep the tilt/pop-out state (it lives on .holo-3d)
     else host.replaceWith(fresh);
   }
-  /* The round X (Gandalf, 6 Dec: "a nice X"): pinned top-right on <body>, not inside the viewer, so it never
-     scrolls away with it. It goes the moment the viewer starts closing. */
-  const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  function addX() {
-    dropX();
-    const b = document.createElement('button');
-    b.className = 'x-close x-pin coll-x';
-    b.setAttribute('aria-label', 'Close');
-    b.innerHTML = X_ICON;
-    b.addEventListener('click', () => closeViewer());
-    document.body.appendChild(b);
-  }
-  const dropX = () => document.querySelectorAll('body > .coll-x').forEach((b) => b.remove());
+  /* The round X (Gandalf, 6 Dec: "a nice X"): in the box's top right corner; on a phone pinned to the screen's (css/screens/collection.css). */
+  const X_BTN = '<button class="x-close x-pin coll-x" data-do="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
 
   /* Close: the card shrinks back into its place in the grid (instant = just remove, e.g. leaving the screen). */
   function closeViewer(instant) {
     global.removeEventListener('keydown', onKey);
-    dropX();
     document.querySelectorAll('#screen .coll-view').forEach((v) => {
       const host = v.querySelector('.holo-host'), btn = fromBtn;
       const done = () => { v.remove(); if (btn) btn.classList.remove('hl-away'); if (deckDirty && instant !== true) { deckDirty = false; const el = document.getElementById('screen'); if (el && (Shell.current() === 'collection' || Shell.current() === 'deck')) draw(el); } };

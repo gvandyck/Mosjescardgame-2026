@@ -45,8 +45,8 @@ test('6 Dec evening: Gandoe gets 10000 once; every other account but Coert a 500
     const gandoe = { name: 'Gandoe', coins: 100, stats: {} }, alyssa = { name: 'Alyssa', coins: 0 }, coert = { name: 'Coert', coins: 0, stats: { gifts: { 'coert-1000-6dec': 1, 'coert-1000-6dec-2': 1, 'coert-5000-6dec': 1 } } };
     return { gandoe: got(gandoe), gandoeCoins: gandoe.coins, gandoeAgain: got(gandoe), alyssa: got(alyssa), alyssaCoins: alyssa.coins, alyssaAgain: got(alyssa), coert: got(coert), coertCoins: coert.coins };
   });
-  expect(r.gandoe).toEqual(['gandoe-10000-6dec']);
-  expect(r.gandoeCoins).toBe(10100);
+  expect(r.gandoe).toEqual(['gandoe-10000-6dec', 'gandoe-10000-7dec']);
+  expect(r.gandoeCoins).toBe(20100);
   expect(r.gandoeAgain).toEqual([]);
   expect(r.alyssa).toEqual(['welcome-5000-6dec']);
   expect(r.alyssaCoins).toBe(5000);
@@ -61,4 +61,13 @@ test('6 Dec evening: Gandoe gets 10000 once; every other account but Coert a 500
   expect(late).toEqual({ before: 1, after: 0, coins: 500 });
   // 7 Dec: a new account named after a friend gets none of their presents either.
   expect(await page.evaluate(() => ['Coert 2', 'Gandoe!'].map((name) => window.MosjesGifts.apply({ name, coins: 500, createdAt: Date.UTC(2026, 11, 7) }).length))).toEqual([0, 0]);
+});
+
+test('7 Dec: a Gandoe who already got the first 10000 gets the second one once', async ({ page }) => {
+  await page.goto(URL);
+  const r = await page.evaluate(() => {
+    const G = window.MosjesGifts, gandoe = { name: 'Gandoe', coins: 300, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: { 'gandoe-10000-6dec': 1 } } };
+    return { got: G.apply(gandoe).map((g) => g.id), again: G.apply(gandoe).length, coins: gandoe.coins };
+  });
+  expect(r).toEqual({ got: ['gandoe-10000-7dec'], again: 0, coins: 10300 });
 });

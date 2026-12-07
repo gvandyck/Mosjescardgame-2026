@@ -42,7 +42,7 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       await expect(page.locator('#screen .coll-view')).toHaveAttribute('aria-label', await nameOf(page, all[all.length - 1]));
       // The Condition block follows the card.
       await expect(page.locator('#screen .coll-view .coll-cond .cond')).toBeVisible();
-      await page.locator('#screen .coll-view .btn.primary[data-do=close]').click();
+      await page.locator('#screen .coll-view .coll-x').click();
       await expect(page.locator('#screen .coll-view')).toHaveCount(0);
       expect(errors).toEqual([]);
     });
