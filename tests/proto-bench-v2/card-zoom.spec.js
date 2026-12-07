@@ -25,7 +25,7 @@ test('Zoom: the viewer card full screen, a tap magnifies it, Esc closes only the
   const errors = await seeded(page, { collection: { [ID]: 1 } });
   await page.goto(URL + '#collection');
   await page.locator('#screen [data-card="' + ID + '"]').first().click();
-  await expect(page.locator('.coll-view .proj-worth')).toHaveText(/^Projected worth as a slab: \d+–\d+ coins/);
+  await expect(page.locator('.coll-view .proj-worth')).toHaveText(/^As a slab it sells for [\d.]+–[\d.]+ coins/);
   await page.locator('.coll-view [data-zoom-card]').click();
   const card = page.locator('.czoom .mc');
   await expect(card).toHaveCount(1);
