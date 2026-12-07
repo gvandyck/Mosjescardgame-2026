@@ -38,7 +38,7 @@
   F.holdMsg = (c, s) => (s.heldUntil > c.now ? 'You bought this slab recently. You can sell or list it in ' + Math.ceil((s.heldUntil - c.now) / 3600000) + ' h.' : null);
   F.sale = (c, id, rec) => c.tx.set(F.ref('sales/' + id), Object.assign({ t: c.now }, rec));
   F.ledger = (c, delta, reason, refId) => c.tx.set(F.fs().doc(F.col('coinLedger')), { playerId: c.uid, delta, reason, refId: refId || null, t: c.now });
-  F.price = (w, cardId, g, finish, now) => J().price(w, cardId, g, finish || 'normal', now);
+  F.price = (w, cardId, g, finish, now, noBonus) => J().price(w, cardId, g, finish || 'normal', now, noBonus);   // noBonus: what the Market pays
 
   const offline = () => !global.navigator.onLine;
   /* Two friends at the same moment: the slower commit can be refused by the rules (its sale row already exists) before

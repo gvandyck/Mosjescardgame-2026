@@ -51,12 +51,14 @@
     if (!p.slabVault.featured) p.slabVault.featured = s.id;
   }
   const quote = (s) => W.price(s.cardId, s.grade, s.finish || 'normal');
-  const quickPrice = (s) => Math.floor(quote(s) * C().quickSellShare);
+  /* What the Market pays (7 Dec): never the "few of them" supply bonus, only players pay each other that. */
+  const payValue = (cardId, g, finish) => W.price(cardId, g, finish, true);
+  const quickPrice = (s) => Math.floor(payValue(s.cardId, s.grade, s.finish || 'normal') * C().quickSellShare);
   W.onListingEnd = (l) => { editPlayer(l.seller, (p) => { const s = slabOf(p, l.slab.id); if (s) delete s.listing; }); };
 
   /* A card's price line (7 days) for one grade and finish. */
   function line(cardId, g, finish) {
-    const base = P().gradePrice(cardId, g) * P().finishFactor(finish, g);
+    const base = P().gradePrice(cardId, g) * P().finishFactor(finish, g) * P().supplyFactor(cardId, finish);
     return (W.load().history[cardId] || []).map(([t, f]) => [t, Math.round(base * f)]);
   }
   const change = (cardId) => { const o = W.load().dayOpen[cardId]; return o ? W.factor(cardId) / o - 1 : 0; };
@@ -226,7 +228,7 @@
       if (!mine || mine.week !== week || (!mine.list.length && !mine.made && free.length)) {
         const [lo, hi] = (C().trades.perCycle || C().trades.perWeek), n = Math.min(free.length, lo + Math.floor(W.rng() * (hi - lo + 1))), pool = free.slice(), list = [];
         for (let i = 0; i < n; i++) {
-          const s = pool.splice(Math.floor(W.rng() * pool.length), 1)[0], o = O().makeTrade(s, W.rng, W.price, W.now());
+          const s = pool.splice(Math.floor(W.rng() * pool.length), 1)[0], o = O().makeTrade(s, W.rng, W.price, W.now(), payValue);
           if (o) { o.ends = T().nextCycle(W.now(), cyc()); list.push(o); }
         }
         st.offers[p.id] = { week, list, made: list.length > 0 };

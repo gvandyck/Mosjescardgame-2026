@@ -28,9 +28,15 @@
   function finishFactor(finish, g) {
     return (C().finish[finish] || 1) * (finish === 'confetti' && g >= 10 ? C().grailBonus : 1);
   }
+  /* How many exist (js/market/supply.js; 1 when unknown). noBonus: what the Market pays, never more than the plain price. */
+  const supplyFactor = (cardId, finish, noBonus) => {
+    const f = global.MosjesSupply ? global.MosjesSupply.factor(cardId, finish) : 1;
+    return noBonus ? Math.min(1, f) : f;
+  };
   /* The live price in whole coins. heat: this card's Heat (1 = normal); trending: true when its friend is trending. */
-  function live(cardId, g, finish, heat, trending) {
-    return Math.round(gradePrice(cardId, g) * finishFactor(finish, g) * (heat == null ? 1 : heat) * (trending ? C().trendingBonus : 1));
+  function live(cardId, g, finish, heat, trending, noBonus) {
+    return Math.round(gradePrice(cardId, g) * finishFactor(finish, g) * (heat == null ? 1 : heat) * (trending ? C().trendingBonus : 1) *
+      supplyFactor(cardId, finish, noBonus));
   }
   /* The friend a card belongs to (for "same friend" Heat and Trending): a Mosje's name; FPS Coert and Flightsim Coert are Coert. */
   function friendOf(cardId) {
@@ -53,5 +59,5 @@
     return Math.round(base * ((C().gradingFinish || {})[finish] || 1));
   }
 
-  global.MosjesMarketPrices = { card, cards, levelOf, base, gradePrice, finishFactor, live, gradingFee, friendOf, typeOf, counterOf, bandOf };
+  global.MosjesMarketPrices = { card, cards, levelOf, base, gradePrice, finishFactor, supplyFactor, live, gradingFee, friendOf, typeOf, counterOf, bandOf };
 })(window);

@@ -80,12 +80,15 @@ test.describe('desktop 1920x1080', () => {
     await page.locator('#screen [data-f=forSale]').check();
     await expect(page.locator('#screen .mk-tile')).toHaveCount(1);
     await page.locator('#screen .mk-tile').click();
+    // Only one copy of it exists on this device: buying it costs the supply bonus, which the Market did not pay you (7 Dec).
+    const few = await page.evaluate(() => window.MosjesSupply.factor('kannetje-melk', 'normal'));
+    expect(few).toBe(1.3);
     await page.locator('#screen [data-stock]').click();
     await yes(page);
     await expect(page.locator('#screen .mk-msg')).toContainText('Bought');
     p = await me(page);
     expect(p.slabs.length).toBe(2);
-    expect(p.coins).toBe(3000 + quick - Math.round(g9 * 0.94));   // Heat went ×0.94 on the sale
+    expect(p.coins).toBe(3000 + quick - Math.round(g9 * 0.94 * few));   // Heat went ×0.94 on the sale
     expect(errors).toEqual([]);
   });
 

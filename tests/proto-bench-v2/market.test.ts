@@ -1,12 +1,12 @@
 // Bench v2 Slab Market (Gandalf's prompt, 2 Dec 2026): half grades, prices, Heat, the 90% spread, Weekly Deals, Trade offers, the listed-slab lock.
 // Loads the real browser files into a vm (like engine.test.ts), with a fake localStorage and a fake clock.
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
-const FILES = ['js/market/config.js', 'js/deck.js', 'js/packs-data.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/prices.js',
+const FILES = ['js/market/config.js', 'js/deck.js', 'js/packs-data.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/prices.js',
   'js/market/heat.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/local-service.js', 'js/market/bots.js', 'js/market/service.js'];
 const store: Record<string, string> = {};
 const localStorage = { getItem: (k: string) => (k in store ? store[k] : null), setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } };
@@ -127,14 +127,15 @@ describe('Heat', () => {
     const coert = ctx.MOSJES_DECK.cards.find((c: any) => c.name === 'Coert').id, fps = ctx.MOSJES_DECK.cards.find((c: any) => c.name === 'FPS Coert').id;
     expect(Ht.relation(coert, fps)).toBe(1);
   });
-  it('limits 0.4–3.0, and recovery: every hour Heat += (1 − Heat) × 0.05', () => {
+  it('limits 0.4–3.0, and recovery: every hour Heat += (1 − Heat) × 0.01', () => {
     const x = ids();
     let h: any = {};
     for (let i = 0; i < 40; i++) h = Ht.applySale(h, x.self, 'sell');
     expect(h[x.self]).toBe(0.4);
     for (let i = 0; i < 40; i++) h = Ht.applySale(h, x.self, 'buy');
     expect(h[x.self]).toBe(3);
-    expect(Ht.recover({ a: 0.5 }, 1).a).toBeCloseTo(0.525);
+    expect(CFG.heat.recoveryPerHour).toBe(0.01);   // 7 Dec: demand lasts longer
+    expect(Ht.recover({ a: 0.5 }, 1).a).toBeCloseTo(0.505);
     let step: any = { a: 0.5 };
     for (let i = 0; i < 24; i++) step = Ht.recover(step, 1);
     expect(Ht.recover({ a: 0.5 }, 24).a).toBeCloseTo(step.a);
@@ -279,12 +280,13 @@ describe('the 24h hold on bought slabs (Gandalf, 6 Dec: no buy-and-flip)', () =>
 });
 
 describe('Trade offers', () => {
-  it('value you get is 90%–115% of the live value you give; same finish; a grade within ½; never a Confetti 10 unless you give one', () => {
+  it('value you get is 90%–115% of the live value you give; same finish; a grade within ½; never makes (or takes) a numbered topper', () => {
     const r = rng(31), price = (id: string, g: number, f: string) => Pr.live(id, g, f, 1, false);
     const pool = ctx.MOSJES_DECK.cards.map((c: any) => c.id), fins = ['normal', 'holo', 'confetti'];
     for (let i = 0; i < 3000; i++) {
       const slab = { id: 'x', cardId: pool[Math.floor(r() * pool.length)], grade: 7 + Math.floor(r() * 7) * 0.5, finish: fins[Math.floor(r() * 3)] };
       const o = Of.makeTrade(slab, r, price, 0);
+      if (slab.finish === 'confetti' && slab.grade === 10) { expect(o).toBeNull(); continue; }
       expect(o).toBeTruthy();
       const give = price(slab.cardId, slab.grade, slab.finish), got = o.getValue + o.coins;
       expect(got).toBeGreaterThanOrEqual(give * 0.9 - 1);
@@ -292,7 +294,7 @@ describe('Trade offers', () => {
       expect(o.get.cardId).not.toBe(slab.cardId);
       expect(o.get.finish).toBe(slab.finish);
       expect(o.get.grade).toBeLessThanOrEqual(slab.grade + 0.5);
-      if (!(slab.finish === 'confetti' && slab.grade === 10)) expect(o.get.finish === 'confetti' && o.get.grade === 10).toBe(false);
+      expect(o.get.finish === 'confetti' && o.get.grade === 10).toBe(false);
     }
   });
   it('1–2 offers a week from your vault; accept swaps the slabs and pays the coins; a listed slab can\'t be traded', async () => {
@@ -329,5 +331,46 @@ describe('time', () => {
     await M.getBoard();
     expect(W.trendingNow(id)).toBe(false);
     expect(Math.abs(W.price(id, 9, 'normal') - before)).toBeLessThan(before * 0.1);
+  });
+});
+
+describe('supply: how many exist moves the price (Gandalf, 7 Dec)', () => {
+  const Sup = () => ctx.MosjesSupply;
+  const set = (t: Record<string, number> | null) => { Sup().source = t === null ? null : () => t; };
+  afterEach(() => set(null));
+  it('few copies are dearer, many are cheaper; foils: one is dearest; nothing known = the plain price', () => {
+    const f = (n: number, finish: string) => { set({ ['gym|' + finish]: n }); return Sup().factor('gym', finish); };
+    expect([1, 5, 6, 20, 21, 300].map((n) => f(n, 'normal'))).toEqual([1.3, 1.3, 1, 1, 0.8, 0.8]);
+    expect([0, 1, 2, 3, 4].map((n) => f(n, 'vissa'))).toEqual([1.5, 1.5, 1.2, 1.2, 1]);
+    set(null);
+    expect(Sup().factor('gym', 'vissa')).toBe(1);
+    expect(Pr.live('gym', 9, 'vissa', 1, false)).toBe(Math.round(Pr.gradePrice('gym', 9) * 15));
+  });
+  it('counts loose copies, slabs and cards at the grader (a listed slab once, because it stays in the vault)', () => {
+    const counts = Sup().countsOf({ copies: { gym: [{ finish: 'normal' }, { finish: 'holo' }] }, slabs: [{ cardId: 'gym', finish: 'holo', listing: 'l1' }],
+      slabVault: { grading: [{ slab: { cardId: 'gym', finish: 'normal' } }] } });
+    expect(counts).toEqual({ 'gym|normal': 2, 'gym|holo': 2 });
+    expect(Sup().merge([counts, { 'gym|holo': 1 }, null])).toEqual({ 'gym|normal': 2, 'gym|holo': 3 });
+  });
+  it('the Market never pays the "few of them" bonus, but it does pay less when there are many', async () => {
+    const plain = Pr.gradePrice('gym', 8);
+    set({ 'gym|normal': 1 });
+    const a = giveSlab({ cardId: 'gym', grade: 8 });
+    const q = await M.quote(a.id);
+    expect(q.live).toBe(Math.round(plain * 1.3));
+    expect(q.quick).toBe(Math.floor(plain * 0.9));
+    expect((await M.quickSell(a.id)).coins).toBe(Math.floor(plain * 0.9));
+    W.reset();
+    set({ 'gym|normal': 50 });
+    const b = giveSlab({ cardId: 'gym', grade: 8 });
+    expect((await M.quickSell(b.id)).coins).toBe(Math.floor(Math.round(plain * 0.8) * 0.9));
+  });
+  it('a Daily Deal is never a numbered topper (Confetti 10)', () => {
+    const r = rng(41);
+    for (let i = 0; i < 5000; i++) {
+      const d = Of.rollDeal(r, () => 100, 0, [['confetti', 10, 1]]);
+      expect(d.grade).toBe(9.5);
+      expect(Cp.gradeOf(d.scores)).toBe(9.5);
+    }
   });
 });

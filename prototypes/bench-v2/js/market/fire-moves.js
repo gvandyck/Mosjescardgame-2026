@@ -24,7 +24,7 @@
         if (F.holdMsg(c, s)) F.stop(F.holdMsg(c, s));
         const day = T().dayKey(c.now), q = c.mp && c.mp.quickSells && c.mp.quickSells.day === day ? c.mp.quickSells : { day, n: 0 };
         if (C().dailyQuickSellLimit && q.n >= C().dailyQuickSellLimit) F.stop('You can sell ' + C().dailyQuickSellLimit + ' slabs to the Market per day.');
-        const pay = Math.floor(F.price(c.w, s.cardId, s.grade, s.finish, c.now) * C().quickSellShare);
+        const pay = Math.floor(F.price(c.w, s.cardId, s.grade, s.finish, c.now, true) * C().quickSellShare);   // no supply bonus
         F.removeSlab(c.p, slabId);
         c.p.coins += pay;
         const ref = F.fs().doc(F.col('stock'));

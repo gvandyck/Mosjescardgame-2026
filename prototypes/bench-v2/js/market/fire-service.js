@@ -14,11 +14,13 @@
   const me = () => Save.me();
 
   const price = (cardId, g, finish) => F.price(F.view(), cardId, g, finish, F.now());
+  /* What the Market pays (7 Dec): never the "few of them" supply bonus. */
+  const payValue = (cardId, g, finish) => F.price(F.view(), cardId, g, finish, F.now(), true);
   const factor = (cardId) => J().factor(F.view(), cardId, F.now());
   const trendingNow = (cardId) => J().trendingAt(F.view(), cardId, F.now());
   const change = (cardId) => { const o = ((F.world || {}).dayOpen || {})[cardId]; return o ? factor(cardId) / o - 1 : 0; };
   function line(cardId, g, finish) {
-    const b = P().gradePrice(cardId, g) * P().finishFactor(finish, g);
+    const b = P().gradePrice(cardId, g) * P().finishFactor(finish, g) * P().supplyFactor(cardId, finish);
     return (F.history[cardId] || []).map(([t, f]) => [t, Math.round(b * f)]);
   }
   const openListings = () => F.open.filter((l) => l.ends > F.now());
@@ -70,7 +72,7 @@
         if (!s) return { error: 'That slab is not in your vault.' };
         const live = price(s.cardId, s.grade, s.finish);
         const lim = C().dailyQuickSellLimit, qs = F.me && F.me.quickSells, used = qs && qs.day === T().dayKey(F.now()) ? qs.n : 0;   // F.me: marketPlayers/{uid}, live
-        return { live, quick: Math.floor(live * C().quickSellShare), change: change(s.cardId), line: line(s.cardId, s.grade, s.finish || 'normal'), trending: trendingNow(s.cardId),
+        return { live, quick: Math.floor(payValue(s.cardId, s.grade, s.finish) * C().quickSellShare), change: change(s.cardId), line: line(s.cardId, s.grade, s.finish || 'normal'), trending: trendingNow(s.cardId),
           quickLeft: lim ? Math.max(0, lim - used) : null };   // quick sells left today (null = no limit)
       }, {});
     },
@@ -95,7 +97,7 @@
         if (!mine || mine.week !== week || (!mine.list.length && !mine.made && free.length)) {
           const [lo, hi] = (C().trades.perCycle || C().trades.perWeek), n = Math.min(free.length, lo + Math.floor(Math.random() * (hi - lo + 1))), pool = free.slice(), list = [];
           for (let i = 0; i < n; i++) {
-            const s = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], o = O().makeTrade(s, Math.random, price, now);
+            const s = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], o = O().makeTrade(s, Math.random, price, now, payValue);
             if (o) { o.ends = T().nextCycle(now, cyc()); delete o.isNew; list.push(o); }
           }
           mine = { week, list, made: list.length > 0 };

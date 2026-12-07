@@ -33,7 +33,7 @@
   /* This card's price factor right now: Heat × Trending. */
   W.trendingNow = (cardId) => { const t = W.load().trending, n = W.now(); return !!(t && n >= t.starts && n < t.ends && P().friendOf(cardId) === t.friend); };
   W.factor = (cardId) => H().get(W.load().heat, cardId) * (W.trendingNow(cardId) ? C().trendingBonus : 1);
-  W.price = (cardId, g, finish) => P().live(cardId, g, finish || 'normal', H().get(W.load().heat, cardId), W.trendingNow(cardId));
+  W.price = (cardId, g, finish, noBonus) => P().live(cardId, g, finish || 'normal', H().get(W.load().heat, cardId), W.trendingNow(cardId), noBonus);
 
   const J = () => global.MosjesMarketJobs;
   W.friends = () => J().friends();

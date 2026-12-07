@@ -9,7 +9,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
-const FILES = ['js/market/config.js', 'js/deck.js', 'js/packs-data.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/prices.js',
+const FILES = ['js/market/config.js', 'js/deck.js', 'js/packs-data.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/prices.js',
   'js/market/heat.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/fire-mirror.js', 'js/market/fire-jobs.js'];
 const ctx: any = vm.createContext({ console, Date, Math, JSON, Intl, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, location: { search: '' } });
 ctx.window = ctx; ctx.globalThis = ctx;
