@@ -49,6 +49,12 @@ describe('Shared profile rules: benchProfiles', () => {
     await assertSucceeds(setDoc(doc(db, 'benchProfiles/gan'), prof({ showcase: [slab(), slab({ finish: 'confetti' }), slab({ grade: 10, scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 3 } })] })));
     await assertFails(setDoc(doc(db, 'benchProfiles/gan'), prof({ showcase: [slab(), slab(), slab(), slab()] })));
   });
+  it('the fullest profile there is fits in one write (7 Dec: 3 scored slabs hit the 1000-expression limit)', async () => {
+    const full = slab({ finish: 'wavey', cert: 58, scores: { centering: 8.5, corners: 9.5, surface: 8.5, print: 9.5, v: 3 } });
+    const p = prof({ packsOpened: 128, showcase: [full, full, full] });
+    await assertSucceeds(setDoc(doc(as('gan'), 'benchProfiles/gan'), p));   // the first time
+    await assertSucceeds(setDoc(doc(as('gan'), 'benchProfiles/gan'), { ...p, updatedAt: 2 }));   // and over itself
+  });
   it('a bad shape is refused (extra fields, bad names, bad slabs, text where a number belongs)', async () => {
     const db = as('gan'), p = (o) => setDoc(doc(db, 'benchProfiles/gan'), prof(o));
     await assertFails(p({ coins: 99999 }));
