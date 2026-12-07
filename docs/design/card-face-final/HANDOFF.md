@@ -10,7 +10,7 @@ This folder is the source of truth for the **card face**. It replaces the "rarit
 | `card-face.css` | The final card CSS, clean: only signed-off rules. Class names follow the Bench v2 card (`.mc`, `.art`, `.hd`, `.mbody`, `.atk`, `.mft`, `.pip`…), sized by `--cw`. |
 | `reference.html` | Reference rendering with the real art from `/assets`: every kind, every finish, and a live section with pointer tilt. Open it from this folder. |
 | `assets/seigaiha.svg` | Seamless seigaiha tile (Energy card background). |
-| `assets/vissa.svg` | Seamless tile of seigaiha scales, each scale at its own strength (Vissa finish). Not the same file as `seigaiha.svg`. |
+| `assets/wavey.svg` | Seamless tile of seigaiha scales, each scale at its own strength (Wavey finish). Not the same file as `seigaiha.svg`. |
 | `assets/obby-confetti.svg` | Seamless tile of scattered rainbow Obby heads (Confetti finish). |
 | `assets/obby-mark.svg` | The Obby mark as a clean vector, traced from the logo. |
 | `PACKS-UPDATE.md` | Changes to the approved booster pack + rip (29 Nov): black + Obby red, no star tiers, new face-down glows. |
@@ -53,21 +53,21 @@ This folder is the source of truth for the **card face**. It replaces the "rarit
 
 ### Rarity and finishes
 - **No rarity on the face.** Rarity (Common / Uncommon / Rare) stays in the data: pack odds, Store, Collection. Don't change drop rates or copy limits.
-- Any card can be **Normal**, **Holo**, **Vissa** or **Confetti** (`.fin-holo`, `.fin-vissa`, `.fin-confetti` on `.mc`). All foil layers live **inside `.art`** so `mix-blend-mode` blends with the artwork.
+- Any card can be **Normal**, **Holo**, **Wavey** or **Confetti** (`.fin-holo`, `.fin-wavey`, `.fin-confetti` on `.mc`). All foil layers live **inside `.art`** so `mix-blend-mode` blends with the artwork.
   - **Holo:** base rainbow foil (overlay, saturated) + saturated rainbow prism bands revealed only where the light is + 3 glints. **No white hotspot / sheen.**
-  - **Vissa** (added 7 Dec, formerly "Waved"): `assets/vissa.svg` at `18em × 6em` in screen blend, base layer at 22% with three still patches of stronger scales (no drift); two light spots make the scales glow where they pass; base rainbow foil; the same faint rainbow line as Confetti. Same markup as Confetti, only the class differs.
+  - **Wavey** (added 7 Dec, formerly "Vissa", and "Waved" on the canvas): `assets/wavey.svg` at `18em × 6em` in screen blend, base layer at 22% with three still patches of stronger scales (no drift); two light spots make the scales glow where they pass; base rainbow foil; the same faint rainbow line as Confetti. Same markup as Confetti, only the class differs.
   - **Confetti** (top finish): `assets/obby-confetti.svg` in screen blend, uneven strength in patches that drift; two light spots make the heads glow where they pass; base rainbow foil; the kind line becomes a **faint rainbow line on every kind, Mosjes included**.
 - Motion (`.anim`): the light drifts on its own. With a pointer, set the tilt / light variables on `.tilt` and add `.live` (see the script at the bottom of `reference.html`). Animate only cards that are zoomed, inspected or hovered, never a full hand. `prefers-reduced-motion` freezes everything at rest.
 - Print: the finish is real foil (holo foil board; Confetti = a foil/texture mask from `obby-confetti.svg`). Ask the printer what they can do before committing to both foils.
 
 ## Not designed yet (don't invent, ask Gandalf)
 - Board tiles (140px) with Holo / Confetti, and how a foil copy shows in the Collection and the pack opening.
-- Holo odds are still a placeholder (~1 in 3 packs). Vissa odds are a placeholder too (~1 in 20 packs, between Holo and Confetti). **Confetti is decided: 1 in 100 packs, any card, every pack** (see `PACKS-UPDATE.md`).
+- Holo odds are still a placeholder (~1 in 3 packs). Wavey odds are a placeholder too (~1 in 20 packs, between Holo and Confetti). **Confetti is decided: 1 in 100 packs, any card, every pack** (see `PACKS-UPDATE.md`).
 - Rules wording: cards that said "Basic Energy" to exclude Special Energy (Coert's Aloha Tech Support, Rebouleh, the cost legend) need new wording, e.g. "1 Physical, Digital or Creative Energy". That's a rules pass, not part of this visual change.
 
 ## Card data additions
 - `number` (permanent card number, e.g. `4` → `#004`).
-- Per owned copy: `finish: 'normal' | 'holo' | 'vissa' | 'confetti'` (a property of the copy, not the card).
+- Per owned copy: `finish: 'normal' | 'holo' | 'wavey' | 'confetti'` (a property of the copy, not the card).
 
 ## Brand colour (added 30 Nov 2026)
 - **Obby red `#BE1E2C`** (sampled from the Obby logo) is the MOSJES brand / main colour **outside battle**: logo, Shop, Collection, screen headers, primary buttons. White text on it (5.9:1). Use it as a fill, not as small text on the dark ground.
