@@ -59,5 +59,9 @@ describe('Daily spin prize table', () => {
     const cards = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
     expect(W.holoCard(() => 0, cards)).toBe('a');
     expect(W.holoCard(() => 0.99, cards)).toBe('c');
+    // by pull weight, like a pack: a card with weight 8 of 10 takes 80% of the rolls
+    const weight = (id: string) => (id === 'a' ? 8 : 1);
+    expect(W.holoCard(() => 0.79, cards, weight)).toBe('a');
+    expect(W.holoCard(() => 0.81, cards, weight)).toBe('b');
   });
 });

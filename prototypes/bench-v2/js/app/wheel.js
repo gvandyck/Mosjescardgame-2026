@@ -41,7 +41,7 @@
     const me = Save.me(), today = R.day(W.now());
     if (!me || !R.ready(me.daily.wheel, today)) return;
     const prize = R.pick(W.rng), i = R.PRIZES.indexOf(prize);
-    const card = prize.kind === 'holo' ? R.holoCard(W.rng, global.MOSJES_DECK.cards) : null;
+    const card = prize.kind === 'holo' ? R.holoCard(W.rng, global.MOSJES_DECK.cards, global.MosjesStore && global.MosjesStore.weight) : null;
     Save.changeMe((p) => W.give(p, prize, today, card));
     btn.disabled = true;
     btn.textContent = 'Spinning…';

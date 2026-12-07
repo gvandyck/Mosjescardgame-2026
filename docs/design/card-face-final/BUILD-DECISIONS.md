@@ -59,3 +59,11 @@ These answer the open points in `CLAUDE_CODE_PROMPT.md`, `HANDOFF.md` and `PACKS
 | Face-down glow | None (his 6 Dec call stays). The soft blue `#86c9ff` shows in the flip build-up. |
 | Grail slab | Only a Confetti 10, as in the brief. |
 | Prices (placeholders) | Market ×15, raw sell ×30. |
+
+## Every card in every version (7 Dec 2026): Gandalf's rule, over the Common / Uncommon / Rare labels above
+"Mosjes moeten ook in common kunnen bestaan... ALLE KAARTEN KUNNEN IN ALLE VORMEN BESTAAN, van common tot confetti/vissa."
+| Question | Decision |
+|---|---|
+| Which card you pull | Only its strength decides it (stronger = rarer). Any card can sit in any slot. A booster holds 0.5 Mosje on average (`tools/make-card-values.cjs` solves the weights for that). |
+| Which version | The same for every card: Common (the plain copy, `finish: 'normal'`), Holo, Confetti, Vissa. Only the last card of a pack can be shiny; odds, grade floors and prices unchanged. |
+| Labels | Cards have no rarity any more. `data/packs.json` `rarity` is only a hidden price group (grading fee, deals, base price). |

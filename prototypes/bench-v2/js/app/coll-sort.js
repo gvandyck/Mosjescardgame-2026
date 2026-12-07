@@ -2,22 +2,19 @@
    Pure: cards + player in, a new ordered list out. Cards you don't own always go last, in card-number order.
    - number: the card number (#001 first), the old order.
    - value:  your best copy's worth (js/app/profile-worth.js: what the shop pays now), highest first.
-   - rarity: your best copy's finish first (Confetti > Holo > plain), then the card's rarity (Rare > Uncommon > Common).
+   - rarity: your best copy's finish first (Vissa > Confetti > Holo > Common), then the card that is hardest to pull.
    MosjesCollSort.SORTS = [[key, label]], .order(cards, p, key). */
 (function (global) {
   'use strict';
   const SORTS = [['number', '#'], ['value', 'Value'], ['rarity', 'Rarity']];
-  const P = () => global.MOSJES_PACKS || {};
-  function rarityRank(id) {
-    const r = (P().rarity || {})[id], t = (P().rarities || []).find((x) => x.id === r);
-    return t ? t.rank : 0;
-  }
+  /* The harder a card is to pull, the higher it ranks (its pull weight, js/market/card-values.js). */
+  const pullRank = (id) => { const v = (global.MosjesCardValues || {})[id]; return v ? -v.weight : 0; };
   const bestFinish = (p, id) => global.MosjesCopies.best(p, id);
   const finRank = (p, id) => global.MosjesCopies.FINISH_RANK[bestFinish(p, id)] || 0;
   const worth = (p, id) => (global.MosjesWorth ? global.MosjesWorth.copy(id, global.MosjesCopies.bestCopy(p, id) || bestFinish(p, id)) : 0);
   const KEYS = {
-    value: (p, c) => [worth(p, c.id), rarityRank(c.id)],
-    rarity: (p, c) => [finRank(p, c.id), rarityRank(c.id), worth(p, c.id)]
+    value: (p, c) => [worth(p, c.id), pullRank(c.id)],
+    rarity: (p, c) => [finRank(p, c.id), pullRank(c.id), worth(p, c.id)]
   };
 
   function order(cards, p, key) {
@@ -35,5 +32,5 @@
     });
   }
 
-  global.MosjesCollSort = { SORTS, order, rarityRank };
+  global.MosjesCollSort = { SORTS, order, pullRank };
 })(window);

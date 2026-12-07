@@ -1,11 +1,9 @@
 /* Bench v2 app shell: #store, screen 5 (Store) + the pack logic Pack opening (packs.js) uses.
    Numbers come from data/packs.json (window.MOSJES_PACKS); cards from data/deck.json (window.MOSJES_DECK).
-   window.MosjesStore: rarityOf, pack, buy, claimFree, freeReady, open (roll + save), plus the pack face markup. */
+   window.MosjesStore: pack, buy, claimFree, freeReady, open (roll + save), plus the pack face markup. */
 (function (global, Shell, Save, P, DECK) {
   'use strict';
   const esc = Shell.esc;
-  const RAR = {};
-  P.rarities.forEach((r) => { RAR[r.id] = r; });
   const FREE_ID = P.packs.find((p) => p.free).id;
 
   const Store = global.MosjesStore = {
@@ -13,8 +11,6 @@
     FREE_ID,
     rng: Math.random,              // tests may swap this for a fixed roll
     now: () => new Date(),         // tests may swap this to try another week
-    rarity: (id) => RAR[id],
-    rarityOf: (cardId) => RAR[P.rarity[cardId]],
     pack: (id) => P.packs.find((p) => p.id === id),
     card: (id) => DECK.cards.find((c) => c.id === id),
     art: (path) => (path ? '../../' + path : null),
@@ -51,8 +47,8 @@
       return { ok: true };
     },
 
-    /* A card's drop weight inside its rarity (Gandalf, 6 Dec 2026): js/market/card-values.js, or config.dropWeightOverride.
-       A higher weight is pulled more often; 1 for every card when the values aren't loaded (then all are equal, as before). */
+    /* A card's pull weight (Gandalf, 7 Dec 2026: only strength decides it, stronger = rarer): js/market/card-values.js,
+       or config.dropWeightOverride. A higher weight is pulled more often; 1 for every card when the values aren't loaded. */
     weight(id) {
       const o = global.MosjesMarketConfig && global.MosjesMarketConfig.dropWeightOverride, V = global.MosjesCardValues;
       return (o && o[id]) || (V && V[id] && V[id].weight) || 1;
@@ -63,45 +59,40 @@
       for (const c of pool) { x -= Store.weight(c.id); if (x < 0) return c; }
       return pool[pool.length - 1];
     },
-    /* How many copies of a card one pack gives on average (0.02 = about 1 in 50 packs). */
+    /* The chance one pack holds a card (0.02 = about 1 in 50 packs). A card sits in a pack at most once, so it is not simply
+       slots × share: Rosén's approximation, chance = 1 − e^(−weight × t) with the chances adding up to the number of slots
+       (the same sum as tools/make-card-values.cjs). */
     chance(packId, id) {
-      const pk = Store.pack(packId), t = P.rarity[id];
-      if (!pk || !t) return 0;
-      const sum = DECK.cards.filter((c) => P.rarity[c.id] === t).reduce((s, c) => s + Store.weight(c.id), 0);
-      return pk.slots.reduce((s, sl) => s + (sl.odds[t] || 0) / 100 * Store.weight(id) / sum, 0);
+      const pk = Store.pack(packId);
+      if (!pk || !Store.card(id)) return 0;
+      const w = DECK.cards.map((c) => Store.weight(c.id)), n = pk.slots.length, sum = (t) => w.reduce((s, x) => s + 1 - Math.exp(-x * t), 0);
+      let a = 0, b = 1;
+      while (sum(b) < n && b < 1e12) b *= 2;
+      for (let i = 0; i < 60; i++) { const t = (a + b) / 2; if (sum(t) < n) a = t; else b = t; }
+      return 1 - Math.exp(-Store.weight(id) * a);
     },
 
-    /* Roll one pack: one card per slot, lowest rarity first, no card twice in one pack.
-       Returns [{ id, finish }]: a slot's "holo" / "confetti" (%) is the chance its card comes out in that finish,
-       whatever its rarity (only the last slot has them: BUILD-DECISIONS.md). One roll per slot, Confetti first. */
+    /* Roll one pack: one card per slot, any card of the deck, no card twice in one pack.
+       Returns [{ id, finish }]: a slot's "holo" / "confetti" (%) is the chance its card comes out in that version, whatever
+       the card (only the last slot has them: BUILD-DECISIONS.md). One roll per slot for the card, one for the version. */
     roll(packId) {
       const pk = Store.pack(packId), taken = {};
       const cards = pk.slots.map((slot) => {
-        let x = Store.rng() * 100, rar = null;
-        for (const k of Object.keys(slot.odds)) { x -= slot.odds[k]; if (x < 0) { rar = k; break; } }
-        if (!rar) rar = Object.keys(slot.odds).pop();
-        let pool = DECK.cards.filter((c) => P.rarity[c.id] === rar && !taken[c.id]);
-        if (!pool.length) pool = DECK.cards.filter((c) => P.rarity[c.id] === rar);
-        let c = Store.pickWeighted(pool, Store.rng());   // stronger cards come out less often (js/market/card-values.js)
+        const c = Store.pickWeighted(DECK.cards.filter((x) => !taken[x.id]), Store.rng());
         let finish = 'normal';
         if (slot.holo || slot.confetti) {
           const f = Store.rng() * 100;
-          // One finish per card, the rarest first: Vissa (P.vissaPct, not listed in the drop rates), Confetti, Holo.
+          // One version per card, the rarest first: Vissa (P.vissaPct, not listed in the drop rates), Confetti, Holo.
           const v = slot.confetti ? P.vissaPct || 0 : 0, c1 = v + (slot.confetti || 0);
           finish = f < v ? 'vissa' : f < c1 ? 'confetti' : f < c1 + (slot.holo || 0) ? 'holo' : 'normal';
-        }
-        // A Confetti or Vissa can be ANY card of the deck, a Common too (Gandalf, 6 Dec 2026): it re-picks from the whole pool by drop weight.
-        if (finish === 'confetti' || finish === 'vissa') {
-          const all = DECK.cards.filter((x) => !taken[x.id]);
-          if (all.length) c = Store.pickWeighted(all, Store.rng());
         }
         taken[c.id] = true;
         return { id: c.id, finish };
       });
-      // Lowest rarity first; a foil goes after a normal card of the same rarity; a Confetti copy is the best card, always last.
-      const F = global.MosjesCopies.FINISH_RANK, top = (c) => ({ confetti: 1, vissa: 2 }[c.finish] || 0);
-      return cards.map((c, i) => ({ c, i })).sort((a, b) => top(a.c) - top(b.c) || Store.rarityOf(a.c.id).rank - Store.rarityOf(b.c.id).rank ||
-        F[a.c.finish] - F[b.c.finish] || a.i - b.i).map((x) => x.c);
+      // Easiest to pull first, so the best comes last; a Confetti or Vissa copy is always last.
+      const top = (c) => ({ confetti: 1, vissa: 2 }[c.finish] || 0);
+      return cards.map((c, i) => ({ c, i })).sort((a, b) => top(a.c) - top(b.c) || Store.weight(b.c.id) - Store.weight(a.c.id) ||
+        a.i - b.i).map((x) => x.c);
     },
     /* Open one of your packs: it is removed, its cards go into your collection (saved right away). */
     open(packId) {
@@ -116,7 +107,7 @@
         rolled.forEach(({ id, finish }) => {
           const had = p.collection[id] || 0;
           const copy = global.MosjesCopies.add(p, id, finish);   // its condition is rolled with Math.random, apart from the pack roll
-          out.push({ id, uid: copy.uid, rarity: P.rarity[id], finish, scores: copy.scores, isNew: had === 0, count: had + 1 });   // scores: the reveal shows its flaws (Gandalf 6 Dec)
+          out.push({ id, uid: copy.uid, kind: Store.card(id).kind, finish, scores: copy.scores, isNew: had === 0, count: had + 1 });   // scores: the reveal shows its flaws (Gandalf 6 Dec)
         });
       });
       return { packId, cards: out };
@@ -124,7 +115,6 @@
 
     /* Markup shared by both screens. */
     coins: (n) => '<span class="coins" aria-label="' + n + ' coins"><i class="coin" aria-hidden="true"></i><b>' + n + '</b><small>coins</small></span>',
-    rarityTag: (id) => { const r = RAR[id]; return '<span class="rtag r-' + r.id + '">' + r.symbol + ' ' + esc(r.name) + '</span>'; },
     packFace(pk, extra) {
       // The Eclipse booster (js/eclipse/face.js). The Store tile tilts with the holo springs (MosjesHolo.wrap: k .035, d .38, ±10°/±12.5°).
       const face = global.MosjesEclipse.face(pk);
@@ -137,42 +127,24 @@
   const BOOSTER = P.packs.find((p) => !p.free);
   const pct = (n) => n + '%';
 
-  const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
-  function oddsRows(pk) {
-    // Per rarity: how many cards of it a pack always has, plus the chance in each mixed slot ("50% 4th card").
-    // Then the finishes: the chance a slot's card comes out Holo or Confetti (any card can).
-    const n = pk.slots.length, sure = {}, chance = {};
-    const slotName = (i) => (i === n - 1 ? 'last' : ORD[i]);
-    pk.slots.forEach((s, i) => {
-      const keys = Object.keys(s.odds);
-      if (keys.length === 1) sure[keys[0]] = (sure[keys[0]] || 0) + 1;
-      else keys.forEach((k) => { (chance[k] = chance[k] || []).push({ p: s.odds[k], at: slotName(i) }); });
-    });
-    const row = (cls, tag, w, label) => '<li><span class="rtag ' + cls + '">' + tag + '</span>' +
-      '<span class="obar"><i class="' + cls + '" style="width:' + w + '%"></i></span><span class="val">' + label + '</span></li>';
-    const rows = P.rarities.filter((r) => sure[r.id] || chance[r.id]).map((r) => {
-      const bits = [];
-      if (sure[r.id]) bits.push(sure[r.id] + (sure[r.id] === 1 ? ' card' : ' cards'));
-      (chance[r.id] || []).forEach((c) => bits.push(pct(c.p) + ' ' + c.at + ' card'));
-      const w = sure[r.id] ? 100 : Math.max.apply(null, chance[r.id].map((c) => c.p));
-      return row('r-' + r.id, r.symbol + ' ' + esc(r.name), w, bits.join(' + '));
-    });
-    pk.slots.forEach((s, i) => { if (s.holo) rows.push(row('r-holo', '✦ Holo', s.holo, pct(s.holo) + ' ' + slotName(i) + ' card')); });
-    pk.slots.forEach((s, i) => { if (s.confetti) rows.push(row('r-confetti', '✦ Confetti', Math.max(2, s.confetti), pct(s.confetti) + ' ' + slotName(i) + ' card')); });
-    return rows.join('');
-  }
-
   /* A card's chance per pack: "2.3%" (one decimal under 10%), never "0%". */
   const chancePct = (p) => { const n = p * 100; return (n >= 10 ? Math.round(n) : Math.max(0.1, Math.round(n * 10) / 10)) + '%'; };
+  /* The versions a pack's last card can come out in. Vissa is a surprise: never listed. */
+  function oddsRows(pk) {
+    const at = (i) => (i === pk.slots.length - 1 ? 'last' : '#' + (i + 1));
+    const row = (cls, tag, w, label) => '<li><span class="rtag ' + cls + '">' + tag + '</span>' +
+      '<span class="obar"><i class="' + cls + '" style="width:' + w + '%"></i></span><span class="val">' + label + '</span></li>';
+    /* Mosjes stay special (7 Dec): one line with how often a pack holds one. */
+    const mosje = DECK.cards.filter((c) => c.kind === 'mosje').reduce((s, c) => s + Store.chance(pk.id, c.id), 0);
+    const rows = [row('r-rare', '★ Mosje', Math.round(mosje * 100), 'about 1 in ' + Math.round(1 / mosje) + ' packs')];
+    pk.slots.forEach((s, i) => { if (s.holo) rows.push(row('r-holo', '✦ Holo', s.holo, pct(s.holo) + ' ' + at(i) + ' card')); });
+    pk.slots.forEach((s, i) => { if (s.confetti) rows.push(row('r-confetti', '✦ Confetti', Math.max(2, s.confetti), pct(s.confetti) + ' ' + at(i) + ' card')); });
+    return rows.join('');
+  }
+  /* Every card with the chance a pack has it, hardest to pull first (stronger cards are harder to pull). */
   function inside(pk) {
-    const rars = {};
-    pk.slots.forEach((s) => Object.keys(s.odds).forEach((k) => { rars[k] = true; }));
-    return P.rarities.filter((r) => rars[r.id]).map((r) => {
-      // Per card: the chance a pack has it, rarest first (stronger cards are harder to pull).
-      const list = DECK.cards.filter((c) => P.rarity[c.id] === r.id).map((c) => ({ c, p: Store.chance(pk.id, c.id) })).sort((a, b) => a.p - b.p);
-      const names = list.map((x) => '<span class="chip">' + esc(x.c.name) + ' <small>' + chancePct(x.p) + '</small></span>').join('');
-      return '<div class="inrow"><span class="rtag r-' + r.id + '">' + r.symbol + ' ' + esc(r.name) + '</span><div class="chips">' + names + '</div></div>';
-    }).join('');
+    const list = DECK.cards.map((c) => ({ c, p: Store.chance(pk.id, c.id) })).sort((a, b) => a.p - b.p);
+    return '<div class="inrow"><div class="chips">' + list.map((x) => '<span class="chip">' + esc(x.c.name) + ' <small>' + chancePct(x.p) + '</small></span>').join('') + '</div></div>';
   }
 
   function freeBox(me) {
@@ -202,7 +174,7 @@
       '<section class="glass booster">' +
         '<div class="bshow">' + Store.packFace(pk) + '</div>' +
         '<div class="binfo"><p class="eyebrow">Booster</p><h3>' + esc(pk.name) + '</h3><p class="blurb">' + esc(pk.blurb) + '.</p>' +
-        '<p class="what">' + pk.slots.length + ' cards · 1 Rare or better at the end</p>' +
+        '<p class="what">' + pk.slots.length + ' cards · the last one can be shiny</p>' +
         '<div class="buy"><button class="btn buy1" data-do="buy1"' + (me.coins < pk.price ? ' disabled' : '') + '>Buy 1 · <i class="coin" aria-hidden="true"></i>' + pk.price + '</button>' +
         '<button class="btn buy5" data-do="buy5"' + (me.coins < b.price ? ' disabled' : '') + '>Buy ' + b.count + ' · <i class="coin" aria-hidden="true"></i>' + b.price +
         '<small>save ' + (pk.price * b.count - b.price) + '</small></button></div>' +
