@@ -1,6 +1,6 @@
-// Gandalf, 7 Dec 2026: no selling wait and no daily sell limit, and the traders pay less, so that buying a booster, grading
-// the good cards and selling never makes coins on average: not on day one with full wallets, not with two accounts, not
-// with Express. Booster price, pull odds, raw prices and grading are as they were; only what the computer pays changed.
+// Gandalf, 7 Dec 2026: no selling wait and no daily sell limit. Later that day: one Sell price and one Buy price, a grade 10
+// sells for the whole price, so opening boosters and slabbing the best cards is MEANT to earn now (this replaces "a booster
+// never pays for itself"). What still holds: the shop never pays what it asks, and Trade offers are no way around that.
 // Loads the real browser files into a vm, like market.test.ts.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -24,7 +24,7 @@ function game(seed: number) {
   ctx.window = ctx; ctx.globalThis = ctx; ctx.Shell = noop;
   FILES.forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
   const g = { ctx, dice, clock: Date.UTC(2026, 11, 8, 0, 0, 0), Cp: ctx.MosjesCopies, CFG: ctx.MosjesMarketConfig, Pr: ctx.MosjesMarketPrices,
-    W: ctx.MosjesMarketWorld, Save: ctx.MosjesSave, Store: ctx.MosjesStore, Raw: ctx.MosjesSellRaw, N: ctx.MosjesNpcs, M: ctx.MarketService,
+    W: ctx.MosjesMarketWorld, Save: ctx.MosjesSave, Store: ctx.MosjesStore, Raw: ctx.MosjesSellRaw, M: ctx.MarketService,
     booster: ctx.MosjesStore.data.packs.find((p: any) => !p.free) };
   g.W.realNow = () => g.clock; g.W.rng = seeded(seed); g.Store.rng = seeded(seed + 1);
   g.W.reset(); g.Save.reset(); g.Save.create('One');
@@ -32,12 +32,8 @@ function game(seed: number) {
 }
 type Game = ReturnType<typeof game>;
 const fee = (g: Game, id: string, finish: string, express: boolean) => Math.round(g.Pr.gradingFee(id, finish) * (express ? g.CFG.gradingTime.expressFee : 1));
-/* What the best trader would pay if all of them had money without end. */
-const bestPay = (g: Game, id: string, grade: number, finish: string, trending: boolean) => {
-  const rich: Record<string, number> = {};
-  g.N.list().forEach((t: any) => { rich[t.id] = 1e12; });
-  return g.N.quote({ coins: rich }, [], id, g.Pr.live(id, grade, finish, 1, trending, true), 0).price;
-};
+/* What the shop pays for a slab, without today's swings. */
+const sellOf = (g: Game, id: string, grade: number, finish: string) => g.Pr.sellFor(g.Pr.live(id, grade, finish, 1, false), grade, finish);
 const give = (g: Game, o: any) => {
   const s = Object.assign({ id: 's' + Math.floor(g.dice.random() * 1e9), at: 1, cert: 1, finish: 'normal', scores: g.Cp.scoresFor(o.grade, g.dice.random) }, o);
   g.Save.changeMe((p: any) => { p.slabs.push(s); });
@@ -73,99 +69,67 @@ describe('selling has no wait and no daily limit', () => {
   });
 });
 
-describe('a booster does not pay for itself', () => {
-  /* Perfect play, per booster: every card goes the best way (raw, or graded and sold), with traders who never run out of
-     money and with Trending on the card's friend. Boosters are independent, so if one is worth less than it costs on average,
-     no way of choosing when to buy or sell makes coins on average. */
+describe('what a 100-coin booster brings with perfect play (every card sold loose, or slabbed first when that pays more)', () => {
   for (const express of [false, true]) {
-    it('one booster is worth less than its price, ' + (express ? 'Express' : 'normal') + ' grading', () => {
-      const g = game(11);
-      const N = 30000;
-      let worth = 0;
+    it('about 4 to 8 times its price on average, ' + (express ? 'Express' : 'normal') + ' grading: coins pile up, as agreed', () => {
+      const g = game(11), N = 30000;
+      let worth = 0, lose = 0;
       for (let i = 0; i < N; i++) {
+        let pack = 0;
         for (const c of g.Store.roll(g.booster.id)) {
           const finish = c.finish || 'normal', copy = { finish, scores: g.Cp.rollScores(g.dice.random, finish) }, raw = g.Raw.price(c.id, copy);
-          const sale = g.Cp.secret(finish) ? 0 : bestPay(g, c.id, g.Cp.gradeOf(copy.scores), finish, !!g.Pr.friendOf(c.id)) - fee(g, c.id, finish, express);
-          worth += Math.max(raw, sale);
+          const slabbed = g.Cp.secret(finish) ? 0 : sellOf(g, c.id, g.Cp.gradeOf(copy.scores), finish) - fee(g, c.id, finish, express);
+          pack += Math.max(raw, slabbed);
         }
+        worth += pack; if (pack < g.booster.price) lose++;
       }
-      expect(worth / N).toBeLessThan(g.booster.price * 0.97);
+      console.log((express ? 'Express' : 'normal') + ': a booster brings ' + Math.round(worth / N) + ' on average; ' + Math.round(lose / N * 100) + '% bring less than it cost');
+      expect(worth / N).toBeGreaterThan(g.booster.price * 3);
+      expect(worth / N).toBeLessThan(g.booster.price * 9);
     }, 120000);
   }
+});
 
-  /* The real market, hour by hour: two accounts with deep pockets open boosters, grade whatever pays, and sell everything,
-     starting on day one when the traders' wallets are full. */
-  async function play(seed: number, days: number, express: boolean) {
-    const g = game(seed), T = g.CFG.gradingTime, START = 100000, ids: string[] = [g.Save.me().id];
-    g.Save.changeMe((p: any) => { p.coins = START; });
-    g.Save.create('Two'); g.Save.changeMe((p: any) => { p.coins = START; }); ids.push(g.Save.me().id);
-    const queue: Record<string, any[]> = { [ids[0]]: [], [ids[1]]: [] };
-    const seen = { boosters: 0, graded: 0, sold: 0, toTraders: 0 };
-    const gain = (id: string, c: any) => (g.Cp.secret(c.finish) ? -1
-      : g.N.quote(g.W.wallets(), g.W.load().stock, id, g.W.price(id, g.Cp.gradeOfCopy(c), c.finish, true), g.W.now()).price - fee(g, id, c.finish, express) - g.Raw.price(id, c));
-    const send = (q: any[]) => {
-      while (q.length < T.slots) {
-        let best: any = null;
-        Object.entries(g.Save.me().copies || {}).forEach(([id, list]: [string, any]) => list.forEach((c: any) => { const n = gain(id, c); if (n > 0 && (!best || n > best.n)) best = { id, uid: c.uid, n }; }));
-        if (!best) return;
-        g.Save.changeMe((p: any) => {
-          const c = g.Cp.take(p, best.id, p.copies[best.id].findIndex((x: any) => x.uid === best.uid));
-          p.coins -= fee(g, best.id, c.finish, express);
-          q.push({ back: g.clock + (express ? T.expressHours : T.hours) * HOUR, slab: { id: 'g' + seen.graded++, cardId: best.id, grade: g.Cp.gradeOf(c.scores), at: g.clock, scores: c.scores, cert: 1, finish: c.finish } });
-        });
+describe('no free coins', () => {
+  it('a better loose copy never sells for less, and loose never beats what the shop asks for that card slabbed', () => {
+    const g = game(12), grades = [1, 2, 3, 4, 5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10];
+    g.Pr.cards().forEach((c: any) => ['normal', 'holo', 'confetti'].forEach((finish) => {
+      let last = 0;
+      grades.forEach((grade) => {
+        const raw = g.Raw.price(c.id, { finish, scores: g.Cp.scoresFor(grade, g.dice.random) });
+        expect(raw).toBeGreaterThanOrEqual(last);
+        last = raw;
+      });
+    }));
+  });
+  it('the shop always asks more than it pays for the same slab, also right after your buy pushed it up', () => {
+    const g = game(13), H = g.ctx.MosjesMarketConfig.heat;
+    g.Pr.cards().forEach((c: any) => ['normal', 'holo', 'confetti', 'wavey'].forEach((finish) => [6, 8.5, 9, 9.5, 10].forEach((grade) => {
+      for (const heat of [H.min, 0.8, 1, 1.25, 2, H.max]) {
+        const ask = g.Pr.buyFor(g.Pr.live(c.id, grade, finish, heat, false));
+        const pay = g.Pr.sellFor(g.Pr.live(c.id, grade, finish, Math.min(H.max, heat * H.boughtFromMarket[0]), false), grade, finish);
+        expect(pay).toBeLessThan(ask);
       }
-    };
-    for (let h = 0; h < days * 24; h++) {
-      g.clock += HOUR;
-      for (const who of ids) {
-        g.Save.use(who);
-        const q = queue[who];
-        q.filter((x) => x.back <= g.clock).forEach((x) => { q.splice(q.indexOf(x), 1); g.Save.changeMe((p: any) => { p.slabs.push(x.slab); }); });
-        for (const s of g.Save.me().slabs.slice()) {
-          const r = await g.M.quickSell(s.id);
-          if (r.coins != null) { seen.sold++; if (r.buyer) seen.toTraders++; }
-        }
-        if (h % 4 === 0 && g.Store.buy(g.booster.id, 1).ok) { g.Store.open(g.booster.id); seen.boosters++; }
-        send(q);
-        for (const [id, list] of Object.entries(g.Save.me().copies || {}) as [string, any][]) {
-          for (let i = list.length - 1; i >= 0; i--) if (!g.Cp.secret(list[i].finish) && gain(id, list[i]) <= 0) g.Raw.sell(id, i);
-        }
-      }
-    }
-    const left = ids.reduce((a, id) => a + queue[id].length, 0);
-    return { gained: g.Save.profiles().reduce((a: number, p: any) => a + p.coins, 0) - 2 * START, seen, left };
-  }
-  for (const express of [false, true]) {
-    it('two accounts opening, grading and selling all week lose coins, ' + (express ? 'Express' : 'normal') + ' grading', async () => {
-      let total = 0;
-      for (const seed of [7, 99]) {
-        const r = await play(seed, 7, express);
-        expect(r.seen.boosters).toBe(84);   // it really played
-        // with normal grading some slabs still pay, and the traders buy them; at Express prices nothing is worth grading
-        if (!express) expect([r.seen.sold > 0, r.seen.toTraders > 0]).toEqual([true, true]);
-        total += r.gained;
-      }
-      expect(total).toBeLessThan(0);
-    }, 240000);
-  }
-
+    })));
+  });
   it('Trade offers are no way around it: trading a slab on and on, then selling it, brings no more coins', () => {
     const g = game(21), O = g.ctx.MosjesMarketOffers, R = g.ctx.MosjesResale;
-    const cards = g.Pr.cards();
+    const cards = g.Pr.cards(), value = (id: string, gr: number, f: string) => sellOf(g, id, gr, f);
+    let traded = 0;
     for (let n = 0; n < 150; n++) {
-      let slab: any = { id: 'a', cardId: cards[Math.floor(g.dice.random() * cards.length)].id, grade: [8, 9, 9.5][n % 3], finish: ['normal', 'holo', 'confetti'][Math.floor(n / 3) % 3] };
-      const worth = g.Pr.live(slab.cardId, slab.grade, slab.finish, 1, false, true);
+      let slab: any = { id: 'a', cardId: cards[Math.floor(g.dice.random() * cards.length)].id, grade: [8, 9, 9.5, 10][n % 4], finish: ['normal', 'holo', 'confetti'][Math.floor(n / 4) % 3] };
+      const worth = value(slab.cardId, slab.grade, slab.finish);
       let coins = 0;
       for (let i = 0; i < 20; i++) {
-        const value = (s: any) => g.Pr.live(s.cardId, s.grade, s.finish, 1, false, true);
-        const o = O.makeTrade(slab, g.dice.random, (id: string, gr: number, f: string) => g.Pr.live(id, gr, f, 1, false), g.clock, (id: string, gr: number, f: string) => g.Pr.live(id, gr, f, 1, false, true));
+        const o = O.makeTrade(slab, g.dice.random, value, g.clock);
         if (!o) break;
-        const deal = R.settle(o, R.counted(slab, value(slab)));
-        coins += deal.coins;
-        slab = { id: 'b' + i, cardId: o.get.cardId, grade: o.get.grade, finish: o.get.finish, paid: deal.paid };
+        const deal = R.settle(o, value(slab.cardId, slab.grade, slab.finish), value(o.get.cardId, o.get.grade, o.get.finish));
+        expect(deal.ok).toBe(true);
+        coins += deal.coins; traded++;
+        slab = { id: 'b' + i, cardId: o.get.cardId, grade: o.get.grade, finish: o.get.finish };
       }
-      const sale = R.pay(bestPay(g, slab.cardId, slab.grade, slab.finish, false), slab);
-      expect(coins + sale).toBeLessThanOrEqual(Math.ceil(worth * 0.12));
+      expect(coins + value(slab.cardId, slab.grade, slab.finish)).toBeLessThanOrEqual(worth);
     }
+    expect(traded).toBeGreaterThan(500);
   });
 });

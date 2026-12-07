@@ -1,6 +1,6 @@
 /* Bench v2 Slab Market screens, part 3:
-   #market-trades   this week's Trade offers: give (a slab from your vault) / get (another slab + coins), what it is worth now,
-                    days left, Accept / Decline. New offers have a dashed outline.
+   #market-trades   today's Trade offers: give (a slab from your vault) / get (another slab + coins), what each sells for,
+                    time left, Accept / Decline. New offers have a dashed outline.
    #market-history  sales history: every sale on the Market, or only yours. */
 (function (global, Shell, Save) {
   'use strict';
@@ -13,16 +13,15 @@
 
   function offer(o, p, now) {
     const give = p.slabs.find((s) => s.id === o.ask) || { cardId: o.askCard, grade: o.askGrade, finish: o.askFinish };
-    const pct = Math.round((o.getNow + o.coins) / o.askNow * 100);
     const why = o.gone ? 'That slab is no longer in your vault.' : o.locked ? 'That slab is listed for players: cancel the listing to trade it.' : '';
     return '<article class="glass mk-trade' + (o.isNew ? ' is-new' : '') + '"><div class="mk-trade-row">' +
       '<div class="mk-side"><p class="eyebrow">You give</p><button class="mk-look-btn" data-lookgive="' + esc(o.id) + '" aria-label="Look closer at the slab you give">' + S().slab(U().asSlab(give), { width: 'var(--trade-w)' }) + '</button>' +
-      '<b>' + esc(U().cardName(o.askCard)) + '</b><small>' + esc(U().gradeText(o.askGrade, o.askFinish)) + ' · worth ' + U().num(o.askNow) + ' now</small></div>' +
+      '<b>' + esc(U().cardName(o.askCard)) + '</b><small>' + esc(U().gradeText(o.askGrade, o.askFinish)) + ' · sells for ' + U().num(o.askNow) + '</small></div>' +
       '<span class="mk-arrow" aria-hidden="true">⇄</span>' +
       '<div class="mk-side"><p class="eyebrow">You get</p><button class="mk-look-btn" data-lookget="' + esc(o.id) + '" aria-label="Look closer at the slab you get">' + S().slab(U().asSlab(o.get, 'Trade offer'), { width: 'var(--trade-w)' }) + '</button>' +
-      '<b>' + esc(U().cardName(o.get.cardId)) + '</b><small>' + esc(U().gradeText(o.get.grade, o.get.finish)) + ' · worth ' + U().num(o.getNow) + ' now</small>' +
+      '<b>' + esc(U().cardName(o.get.cardId)) + '</b><small>' + esc(U().gradeText(o.get.grade, o.get.finish)) + ' · sells for ' + U().num(o.getNow) + '</small>' +
       (o.coins ? '<p class="mk-plus">+ ' + U().coins(o.coins) + '</p>' : '') + '</div></div>' +
-      '<p class="mk-sub">You get <b>' + pct + '%</b> of what you give, at today’s prices · ' + U().left(o.ends - now) + ' left</p>' +
+      '<p class="mk-sub">' + U().left(o.ends - now) + ' left</p>' +
       (why ? '<p class="mk-warn">' + esc(why) + '</p>' : '') +
       '<div class="row"><button class="btn link big" data-decline="' + esc(o.id) + '">Decline</button><button class="btn big" data-accept="' + esc(o.id) + '"' + (why ? ' disabled' : '') + '>Accept</button></div></article>';
   }
@@ -44,10 +43,10 @@
       const o = r.offers.find((x) => x.id === (b.dataset.accept || b.dataset.decline || b.dataset.lookgive || b.dataset.lookget));
       if (b.dataset.lookgive) {
         const give = p.slabs.find((s) => s.id === o.ask) || { cardId: o.askCard, grade: o.askGrade, finish: o.askFinish };
-        return global.MosjesMarketLook.open(give, { title: 'You give', who: 'from your vault', price: o.askNow });
+        return global.MosjesMarketLook.open(give, { title: 'You give', who: 'from your vault', price: o.askNow, priceLabel: 'Sells for' });
       }
       if (b.dataset.lookget) {
-        return global.MosjesMarketLook.open(o.get, { title: 'You get', who: 'from the Market', price: o.getNow, note: o.coins ? 'Plus ' + U().num(o.coins) + ' coins.' : '' });
+        return global.MosjesMarketLook.open(o.get, { title: 'You get', who: 'from the Market', price: o.getNow, priceLabel: 'Sells for', note: o.coins ? 'Plus ' + U().num(o.coins) + ' coins.' : '' });
       }
       if (b.dataset.decline) {
         const yes = await global.MosjesConfirm.open({ title: 'Decline this offer?', html: '<p>It goes away for good.</p>', ok: 'Decline', cancel: 'Keep it' });

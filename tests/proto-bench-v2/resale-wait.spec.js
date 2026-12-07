@@ -60,7 +60,7 @@ test('a bought slab can be sold at once: no countdown, no count of sales left', 
   await tile.click();
   const sell = page.locator('#screen [data-do=sell]');
   await expect(sell).toBeEnabled();
-  await expect(sell).toHaveText('Sell this slab');
+  await expect(sell).toHaveText(/^Sell for [\d.]+$/);
   await sell.click();
   await expect(page.locator('#screen [data-do=quick]')).toBeEnabled();
   await expect(page.locator('#screen [data-quick-left]')).toHaveCount(0);

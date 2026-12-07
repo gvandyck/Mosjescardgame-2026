@@ -20,7 +20,8 @@
 
   const trendingAt = (s, cardId, t) => { const x = s.trending; return !!(x && t >= x.starts && t < x.ends && P().friendOf(cardId) === x.friend); };
   const factor = (s, cardId, t) => H().get(s.heat, cardId) * (trendingAt(s, cardId, t) ? C().trendingBonus : 1);
-  const price = (s, cardId, g, finish, t, noBonus) => P().live(cardId, g, finish || 'normal', H().get(s.heat, cardId), trendingAt(s, cardId, t), noBonus);
+  /* The price on screen: Heat × the swing of that moment (the stored price line keeps Heat × Trending only). */
+  const price = (s, cardId, g, finish, t) => P().live(cardId, g, finish || 'normal', H().get(s.heat, cardId) * H().swing(cardId, t), trendingAt(s, cardId, t));
   const friends = () => Array.from(new Set(P().cards().map((c) => P().friendOf(c.id)).filter(Boolean))).sort();
 
   function sample(s, t) {
