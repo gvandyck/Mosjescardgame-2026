@@ -1,15 +1,15 @@
-// Bench v2 (Gandalf, 7 Dec 2026): the celebration when you turn over a Holo, Confetti or Wavey card (js/app/fx-pull.js).
-// Never for a Normal card; it grows Holo < Confetti < Wavey; also from Reveal all; never blocks a tap; Off / reduced motion show none.
-// Moments are frozen with MomentFx.hold(true) and stepped; no spec waits on animation timing.
+// Bench v2 (Gandalf, 7 Dec 2026): the glow behind a Holo, Confetti or Wavey card you turn over (js/app/fx-pull.js).
+// Never for a Normal card. It stays as long as the card is on screen (Gandalf: "im not seeing the glow": it used to fade after
+// 1.5 s and a second foil cancelled the first). Never blocks a tap. Animations Off / reduced motion show it standing still.
 // Run: BENCH_PORT=5641 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs fx-pull
 import { test, expect } from '@playwright/test';
-import { moment, stepMoment, stepUntil, buzzLog } from './fx-helpers.js';
+import { moment, buzzLog } from './fx-helpers.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
 
-/* Log in with packs, force the last card's finish, rip, then set the Animations setting and the hold. */
-async function rip(page, finish, { anim = 'normal', packs = 1 } = {}) {
+/* Log in with packs, force the finishes of the last cards, rip, then set the Animations setting. */
+async function rip(page, finishes, { anim = 'normal', packs = 2 } = {}) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -22,138 +22,92 @@ async function rip(page, finish, { anim = 'normal', packs = 1 } = {}) {
   await page.goto(URL + '#packs');
   await page.reload();
   // A fixed pack (like fx-pack.spec.js): since 7 Dec any card can be any version and the order follows pull difficulty.
-  await page.evaluate((f) => {
-    window.MosjesStore.roll = () => ['energy-physical', 'energy-digital', 'kan-het', 'rebouleh'].map((id) => ({ id, finish: 'normal' }))
-      .concat({ id: 'coert-tech-savant', finish: f });
-  }, finish);
+  await page.evaluate((fs) => {
+    const ids = ['energy-physical', 'energy-digital', 'kan-het', 'rebouleh', 'coert-tech-savant'];
+    window.MosjesStore.roll = () => ids.map((id, i) => ({ id, finish: fs[i - (ids.length - fs.length)] || 'normal' }));
+  }, [].concat(finishes));
   await page.locator('#screen [data-do=rip]').click();
   await expect(page.locator('#screen .rcard')).toHaveCount(5);
   await expect(page.locator('body > .rip-pack')).toHaveCount(0);
-  await page.evaluate((a) => { window.__bench.anim(a); window.MomentFx.hold(true); }, anim);
+  await page.evaluate((a) => window.__bench.anim(a), anim);
   return errors;
 }
-const last = (page) => page.locator('#screen .rcard').last();
-const party = (page) => page.locator('#screen .pull-aura');
-/* Tap the last card and get past the build-up, to the celebration's first stage. */
-async function turn(page) {
-  await last(page).click();
-  await page.evaluate(() => { const M = window.MomentFx; for (let i = 0; i < 8 && M.kind === 'tease'; i++) M.step(); });
-}
-const aura = party;
-/* Nothing but the glow: no words, bits, rings, rays or flash. */
-const extras = (page) => page.evaluate(() => document.querySelectorAll('#mfx > *, .mfx-rays').length);
-const box = (page) => last(page).evaluate((c) => { const r = c.getBoundingClientRect(); return [r.left, r.width].map(Math.round); });
-const clean = async (page) => {
-  await expect(aura(page)).toHaveCount(0);
-  await expect(page.locator('#screen .pfx-lit, #screen .pfx-glowing, #screen.pfx-clip')).toHaveCount(0);
-};
+const card = (page, i) => page.locator('#screen .rcard').nth(i);
+const aura = (page) => page.locator('#screen .pull-aura');
+const box = (page, i) => card(page, i).evaluate((c) => { const r = c.getBoundingClientRect(); return [r.left, r.width].map(Math.round); });
+/* The card itself is on top of every glow, at its middle and near both sides. */
+const onTop = (page, i) => card(page, i).evaluate((c) => { const r = c.getBoundingClientRect(); return [0.04, 0.5, 0.96].every((x) => c.contains(document.elementFromPoint(r.left + r.width * x, r.top + r.height / 2))); });
 
-test.afterEach(async ({ page }) => { await page.evaluate(() => window.MomentFx && window.MomentFx.hold(false)).catch(() => {}); });
-
-test('A Normal card is never celebrated', async ({ page }) => {
+test('A Normal card never glows', async ({ page }) => {
   const errors = await rip(page, 'normal');
-  await turn(page);
-  await expect(last(page)).toHaveClass(/\bup\b/);
-  expect((await moment(page)).kind).toBeNull();
-  await page.locator('#screen .rcard').first().click();
-  expect((await moment(page)).kind).toBeNull();
-  await clean(page);
+  await page.locator('#screen [data-do=all]').click();
+  await expect(page.locator('#screen .rcard.up')).toHaveCount(5);
+  await expect(aura(page)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
-const FINISHES = ['holo', 'confetti', 'wavey'];
-for (const finish of FINISHES) {
-  test(finish + ': the card flips where it lies, with its light behind it; nothing left over', async ({ page }) => {
+for (const finish of ['holo', 'confetti', 'wavey']) {
+  test(finish + ': the card flips where it lies, and its glow stays behind it', async ({ page }) => {
     const errors = await rip(page, finish);
-    const before = await box(page);
-    await turn(page);
-    await expect(last(page)).toHaveClass(/\bup\b/);
-    expect(await moment(page)).toEqual({ kind: 'pull', stage: 'turn', busy: true });
-    await expect(aura(page)).toHaveCount(0);
-    const stages = ['turn'];
-    await stepMoment(page);
-    stages.push((await moment(page)).stage);
-    // The light is in the card's own slot, under the card; the card has not moved and is on top.
-    await expect(page.locator('#screen .rslot').last().locator('> .pull-aura.pull-' + finish)).toHaveCount(1);
-    await expect(last(page)).toBeVisible();
-    expect(await box(page)).toEqual(before);
-    expect(await last(page).evaluate((c) => { const r = c.getBoundingClientRect(); return c.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })).toBe(true);
-    expect(await extras(page)).toBe(0);
-    if (SHOTS) { await page.waitForTimeout(900); await page.screenshot({ path: SHOTS + '/pull-' + finish + '.png' }); }
+    const before = await box(page, 4);
+    await expect(aura(page)).toHaveCount(0);   // face down: no hint
+    await card(page, 4).click();
+    await expect(page.locator('#screen .rslot').nth(4).locator('> .pull-aura.pull-' + finish)).toHaveCount(1);
+    await page.waitForTimeout(4500);   // longer than the old glow lived
+    await expect(aura(page)).toHaveCount(1);
+    await expect(aura(page).locator('.pull-halo')).toBeVisible();
+    expect(await box(page, 4)).toEqual(before);
+    expect(await onTop(page, 4)).toBe(true);
+    expect(await page.evaluate(() => document.querySelectorAll('#mfx > *').length)).toBe(0);   // nothing but the glow
     const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     expect(sw).toBeLessThanOrEqual(cw);
-    while ((await moment(page)).busy) { await stepMoment(page); const m = await moment(page); if (m.busy) stages.push(m.stage); }
-    expect(stages).toEqual(['turn', 'burst', 'out']);
-    await clean(page);
-    await expect(last(page)).toBeVisible();
-    expect(errors).toEqual([]);
-  });
-}
-
-for (const finish of FINISHES) {
-  test(finish + ': the celebration never holds up a tap', async ({ page }) => {
-    const errors = await rip(page, finish);
-    await turn(page);
-    await stepMoment(page);
-    await page.locator('#screen .rcard').first().click();
+    // No tap is held up, and the glow survives the rest of the pack.
+    await card(page, 0).click();
     await expect(page.locator('#screen .rcard.up')).toHaveCount(2);
+    expect((await moment(page)).kind).toBeNull();
     await page.locator('#screen [data-do=all]').click();
-    await expect(page.locator('#screen .rcard.up')).toHaveCount(5);
-    await clean(page);
+    await expect(page.locator('#screen .open-hd h1')).toHaveText('Pack haul');
+    await expect(aura(page)).toHaveCount(1);
+    if (SHOTS) { await page.waitForTimeout(900); await page.screenshot({ path: SHOTS + '/pull-' + finish + '.png' }); }
+    // The next pack starts clean.
+    await page.locator('#screen [data-do=again]').click();
+    await expect(aura(page)).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 }
 
-test('Reveal all celebrates the foil too', async ({ page }) => {
-  const errors = await rip(page, 'wavey');
-  await page.locator('#screen [data-do=all]').click();
-  await expect.poll(async () => (await moment(page)).kind).toBe('pull');
-  expect(await stepUntil(page, 'burst')).toBe('burst');
-  await expect(party(page)).toHaveClass(/pull-wavey/);
-  await expect(page.locator('#screen .rcard.up')).toHaveCount(5);
-  await page.evaluate(() => window.MomentFx.skip());
-  await clean(page);
-  await expect(page.locator('#screen .open-hd h1')).toHaveText('Pack haul');
-  expect(errors).toEqual([]);
-});
+for (const how of ['Reveal all', 'tapping']) {
+  test('Two foils in one pack both glow (' + how + ')', async ({ page }) => {
+    const errors = await rip(page, ['holo', 'holo']);
+    if (how === 'tapping') { await card(page, 3).click(); await page.waitForTimeout(1100); await card(page, 4).click(); }
+    else await page.locator('#screen [data-do=all]').click();
+    await expect(page.locator('#screen .rcard.up')).toHaveCount(how === 'tapping' ? 2 : 5);
+    await page.waitForTimeout(4500);
+    await expect(aura(page)).toHaveCount(2);
+    expect(await onTop(page, 3)).toBe(true);   // the second glow never lies over the first card
+    expect(await onTop(page, 4)).toBe(true);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/pull-two-' + how.replace(' ', '-') + '.png' });
+    expect(errors).toEqual([]);
+  });
+}
 
-test('Leaving the screen during a celebration takes it away', async ({ page }) => {
-  const errors = await rip(page, 'confetti');
-  await turn(page);
-  await stepMoment(page);
-  await page.evaluate(() => window.Shell.go('store'));
-  await expect.poll(async () => (await moment(page)).kind).toBeNull();
-  await expect(party(page)).toHaveCount(0);
-  expect(errors).toEqual([]);
-});
-
-test('The better the finish, the longer the show and the buzz', async ({ page }) => {
+test('The better the finish, the longer the buzz', async ({ page }) => {
   await buzzLog(page);
   await rip(page, 'wavey');
-  await turn(page);
-  await stepMoment(page);
-  expect(await page.evaluate(() => window.__buzz.at(-1))).toEqual([60, 50, 60, 50, 60, 50, 260]);
-  const ms = await page.evaluate(() => ['holo', 'confetti', 'wavey'].map((f) => window.UI.fxMs('pull-' + f, true)));
-  expect(ms[0]).toBeGreaterThan(0);
-  expect(ms[1]).toBeGreaterThan(ms[0]);
-  expect(ms[2]).toBeGreaterThan(ms[1]);
+  await card(page, 4).click();
+  await expect(aura(page)).toHaveCount(1);
+  expect(await page.evaluate(() => window.__buzz)).toContainEqual([60, 50, 60, 50, 60, 50, 260]);
 });
 
-test('Animations Off: a foil just flips', async ({ page }) => {
-  const errors = await rip(page, 'wavey', { anim: 'off' });
-  await last(page).click();
-  await expect(last(page)).toHaveClass(/\bup\b/);
-  expect((await moment(page)).kind).toBeNull();
-  await clean(page);
-  expect(errors).toEqual([]);
-});
-
-test('Reduced motion: a foil just flips', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const errors = await rip(page, 'confetti');
-  await last(page).click();
-  await expect(last(page)).toHaveClass(/\bup\b/);
-  expect((await moment(page)).kind).toBeNull();
-  await clean(page);
-  expect(errors).toEqual([]);
-});
+for (const [name, anim, reducedMotion] of [['Animations Off', 'off', 'no-preference'], ['Reduced motion', 'normal', 'reduce']]) {
+  test(name + ': the glow is there, standing still', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    const errors = await rip(page, 'holo', { anim });
+    await card(page, 4).click();
+    await expect(card(page, 4)).toHaveClass(/\bup\b/);
+    await expect(aura(page).locator('.pull-halo')).toBeVisible();
+    expect(await aura(page).evaluate((a) => a.getAnimations({ subtree: true }).length)).toBe(0);
+    expect(await aura(page).evaluate((a) => getComputedStyle(a).opacity)).toBe('1');
+    expect(errors).toEqual([]);
+  });
+}

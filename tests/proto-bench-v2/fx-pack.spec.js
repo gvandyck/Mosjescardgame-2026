@@ -83,10 +83,9 @@ test('Holo: a short shake, no rays, then the flip; nothing left over', async ({ 
   await noSideScroll(page);
   await stepMoment(page);
   await expect(last(page)).toHaveClass(/up/);
-  expect((await moment(page)).kind).toBe('pull');   // the celebration (fx-pull.spec.js)
-  await page.evaluate(() => window.MomentFx.skip());
   expect((await moment(page)).kind).toBeNull();
-  await expect(page.locator('.mfx-rays, .pull-aura')).toHaveCount(0);
+  await expect(page.locator('#screen .pull-aura')).toHaveCount(1);   // the glow stays (fx-pull.spec.js)
+  await expect(page.locator('.mfx-rays')).toHaveCount(0);
   expect(await page.evaluate(() => { const l = document.getElementById('mfx'); return l ? l.children.length : 0; })).toBe(0);
   await expect(page.locator('#screen .pfx-shake, #screen .pfx-glow')).toHaveCount(0);
   await expect(status(page)).toHaveText('✦ Holo Coert! Worth slabbing.');
@@ -118,7 +117,7 @@ test('Confetti: glow → shake → flip, no rays or flash', async ({ page }) => 
   await noSideScroll(page);
   await stepMoment(page);
   await expect(last(page)).toHaveClass(/up/);
-  expect((await moment(page)).kind).toBe('pull');   // the foil celebration takes over (fx-pull.spec.js)
+  await expect(page.locator('#screen .pull-aura')).toHaveCount(1);   // its glow (fx-pull.spec.js)
   await expect(page.locator('.mfx-rays, .mfx-flash')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -132,8 +131,7 @@ test('A tap during the build-up shows the card at once; the next pack\'s big car
   expect((await moment(page)).stage).toBe('shake');
   await tapPage(page);
   await expect(last(page)).toHaveClass(/up/);
-  expect((await moment(page)).kind).toBe('pull');   // the build-up is over, the celebration starts
-  await page.evaluate(() => window.MomentFx.skip());   // end the celebration (it never holds up a tap)
+  await expect(page.locator('#screen .pull-aura')).toHaveCount(1);   // the build-up is over, the glow is there
   expect((await moment(page)).kind).toBeNull();
   await expect(page.locator('.mfx-rays')).toHaveCount(0);
   await expect(page.locator('#screen .open-hd h1')).not.toHaveText('Packs');   // the tap was swallowed, nothing else happened
@@ -215,8 +213,7 @@ test('Haptics: a Holo flip buzzes [30,40,60] with animations on, nothing with Of
   await last(page).click();
   await page.evaluate(() => window.MomentFx.skip());
   await expect(last(page)).toHaveClass(/up/);
-  expect(await page.evaluate(() => window.__buzz)).toEqual([[30, 40, 60]]);
-  await page.evaluate(() => window.MomentFx.skip());   // close the celebration
+  expect(await page.evaluate(() => window.__buzz)).toEqual([[30, 40, 60], [30, 40, 60]]);   // the build-up, then the glow
   // Off: the next pack's Holo flips without a buzz.
   await page.evaluate(() => { window.__buzz = []; });
   await page.locator('#screen [data-do=all]').click();

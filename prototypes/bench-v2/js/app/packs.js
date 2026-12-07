@@ -128,11 +128,11 @@
     say(el, c.finish === 'wavey' ? 'A Wavey!!! ✦ Wavey ' + Store.card(c.id).name + '!'
       : c.finish === 'confetti' ? 'Rainbow confetti… the top pull! ✦ Confetti ' + Store.card(c.id).name + '!'
       : c.finish === 'holo' ? '✦ Holo ' + Store.card(c.id).name + '! Worth slabbing.' : n ? n + ' to go.' : '');
-    if (global.MosjesPullFx) global.MosjesPullFx.play(el, i, c);   // a foil: celebrate it (also from Reveal all)
+    if (global.MosjesPullFx) global.MosjesPullFx.play(el, i, c);   // a foil: its glow (also from Reveal all)
     if (!n) { st.step = 'summary'; refresh(el); }
   }
 
-  const teasing = () => !!global.MomentFx && /^(tease|pull)$/.test(global.MomentFx.kind);   // build-up or celebration
+  const teasing = () => !!global.MomentFx && global.MomentFx.kind === 'tease';   // the build-up before a foil flips
   const dropOld = () => document.querySelectorAll('body > .rip-pack').forEach((w) => w.remove());
   function draw(el) {
     dropOld();
@@ -154,7 +154,7 @@
       if (pick) { if (st.step === 'sealed') { wanted = pick.dataset.pick; draw(el); wanted = null; } return; }
       const f = ev.target.closest('[data-flip]');
       if (f) {
-        if (global.MomentFx && MomentFx.busy() && !(global.MosjesPullFx && global.MosjesPullFx.soft())) return;   // a pull celebration never holds up a tap
+        if (global.MomentFx && MomentFx.busy()) return;
         const i = +f.dataset.flip;
         // Phase 76 (D-01..D-03): a big card builds up first; the flip itself is unchanged.
         global.MosjesPackFx.tease(el, i, st.res.cards[i], () => { if (Reveal.flip(el, i)) flipped(el, i); });
