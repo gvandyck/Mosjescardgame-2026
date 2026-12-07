@@ -70,6 +70,11 @@ describe('the odds', () => {
     expect(Object.keys(got).sort()).toEqual((Array.from(Store.dubbelCards()) as any[]).map((c) => c.id).sort());
     expect(Math.min(...Object.values(got))).toBeGreaterThanOrEqual(19);
   });
+  it('a free booster for winning is the same booster as a bought one, so it can hit too', () => {
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/app/game-rewards.js'), 'utf8'), ctx);
+    expect(ctx.MosjesRewards.PACK).toBe(booster.id);
+    expect(open(ctx.MosjesRewards.PACK, 0.5, 0).pop().finish).toBe('dubbel');
+  });
   it('over many packs: about 1 in 1000, never on a card without the tag', () => {
     Store.rng = rng(11);
     let packs = 0, hits = 0;
