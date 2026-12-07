@@ -6,7 +6,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
-const FILES = ['js/market/config.js', 'js/deck.js', 'js/packs-data.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/prices.js',
+const FILES = ['js/market/config.js', 'js/deck.js', 'js/packs-data.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js',
   'js/market/heat.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/local-service.js', 'js/market/bots.js', 'js/market/service.js'];
 const store: Record<string, string> = {};
 const localStorage = { getItem: (k: string) => (k in store ? store[k] : null), setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } };
@@ -372,5 +372,30 @@ describe('supply: how many exist moves the price (Gandalf, 7 Dec)', () => {
       expect(d.grade).toBe(9.5);
       expect(Cp.gradeOf(d.scores)).toBe(9.5);
     }
+  });
+});
+
+describe('numbered toppers (Gandalf, 7 Dec): at most 1 Vissa 10 and 3 Confetti 10 per card', () => {
+  const Tp = () => ctx.MosjesToppers;
+  const top = (id: string, finish: string, grade = 10) => ({ id, cardId: 'gym', finish, grade });
+  it('only a 10 in a limited version is a topper', () => {
+    expect([top('a', 'vissa'), top('a', 'confetti'), top('a', 'holo'), top('a', 'normal'), top('a', 'vissa', 9.5)].map((s) => Tp().max(s))).toEqual([1, 3, 0, 0, 0]);
+    expect(Tp().text({ topper: { no: 2, of: 3 } })).toBe('2/3');
+    expect(Tp().text({})).toBe('');
+  });
+  it('numbers are handed out in order, once per slab, until they are gone', async () => {
+    const claim = async (id: string, finish = 'confetti') => JSON.parse(JSON.stringify(await M.claimTopper(top(id, finish))));
+    expect(await claim('a')).toEqual({ no: 1, of: 3 });
+    expect(await claim('b')).toEqual({ no: 2, of: 3 });
+    expect(await claim('a')).toEqual({ no: 1, of: 3 });
+    expect(await claim('c')).toEqual({ no: 3, of: 3 });
+    expect(await claim('d')).toEqual({ full: true });
+    expect(await claim('d', 'vissa')).toEqual({ no: 1, of: 1 });
+    expect(await claim('e', 'vissa')).toEqual({ full: true });
+  });
+  it('the dev reset keeps the numbers: slabs stay, so their numbers do', async () => {
+    await M.claimTopper(top('a', 'vissa'));
+    await M.dev.reset();
+    expect((await M.claimTopper(top('b', 'vissa'))).full).toBe(true);
   });
 });

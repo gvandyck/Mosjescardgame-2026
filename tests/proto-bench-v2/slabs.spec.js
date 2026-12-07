@@ -388,3 +388,32 @@ test('Condition on the card + the Obby grail: flaws show one mark each, a 10 non
   await expect(page.locator('#screen .vault .featured .slab.grail')).toHaveCount(1);   // the showcase in the Collection too
   expect(errors).toEqual([]);
 });
+
+test('Numbered toppers (7 Dec): a Vissa 10 is revealed as No. 1/1; the next one of that card grades 9.5', async ({ page }) => {
+  await page.goto(URL);
+  const send = () => page.evaluate(() => {
+    const S = window.MosjesSave, C = window.MosjesCopies;
+    if (!S.me()) { S.create('Gandalf'); S.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 }; }); }
+    S.changeMe((p) => {
+      p.coins = 10000;
+      C.add(p, 'kannetje-melk', 'vissa');
+      const list = p.copies['kannetje-melk'];
+      list[list.length - 1].scores = C.scoresFor(10, Math.random);
+    });
+    const at = S.me().copies['kannetje-melk'].length - 1;
+    const r = window.MosjesSlabs.send('kannetje-melk', at);
+    window.MosjesSlabs.rush(r.sent.id);
+    return r.sent.id;
+  });
+  const reveal = async () => { const id = await send(); return page.evaluate((x) => window.MosjesSlabs.reveal(x), id); };
+  const first = await reveal();
+  expect(first.grade).toBe(10);
+  expect(first.topper).toEqual({ no: 1, of: 1 });
+  const second = await reveal();
+  expect(second.grade).toBe(9.5);
+  expect(second.topper).toBeUndefined();
+  await page.evaluate((id) => window.MosjesSlabs.open(id), first.id);
+  await expect(page.locator('#screen .detail-head .eyebrow')).toContainText('No. 1/1');
+  await expect(page.locator('#screen .detail-stage .sl-no')).toHaveText('No. 1/1');
+  if (SHOTS) { await page.setViewportSize({ width: 1920, height: 1080 }); await page.screenshot({ path: SHOTS + '/slab-topper-1920.png' }); }
+});

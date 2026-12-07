@@ -264,6 +264,16 @@
       return ok({ declined: true });
     },
 
+    /* A number for a topper slab (js/market/toppers.js). { no, of }, or { full: true } when every number is taken. */
+    claimTopper(slab) {
+      const Tp = global.MosjesToppers, of = Tp.max(slab);
+      if (!of) return ok({});
+      const st = W.load(), key = Tp.key(slab), r = Tp.claim(st.toppers[key], slab.id, of);
+      st.toppers[key] = r.ids;
+      W.save();
+      return ok(r.no ? { no: r.no, of } : { full: true });
+    },
+
     /* Admin (godmode) and the dev panel. friend: a friend's name, or nothing for a random one. */
     startTrending(friend) { W.tick(); const t = W.startTrending(friend); W.save(); return ok({ trending: t }); },
     getHistory(cardId) { W.tick(); return ok({ sales: W.load().sales.filter((x) => !cardId || x.cardId === cardId).map(clone) }); },
@@ -284,7 +294,7 @@
       jump: (ms) => { W.jump(ms); return ok({ now: W.now() }); },
       nextMonday: () => { W.toNextMonday(); return ok({ now: W.now() }); },
       bots: (on) => { W.load().bots = !!on; W.save(); return ok({ bots: !!on }); },
-      reset: () => { W.reset(); heal(); return ok({}); },
+      reset: () => { const numbered = W.load().toppers; W.reset(); W.load().toppers = numbered; W.save(); heal(); return ok({}); },   // numbers stay
       state: () => W.load()
     }
   };

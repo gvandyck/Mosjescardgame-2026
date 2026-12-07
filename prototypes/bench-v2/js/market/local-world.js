@@ -14,7 +14,7 @@
 
   function blank(now) {
     return Object.assign(global.MosjesMarketJobs.blank(now), { v: 1, offset: 0, stock: [], listings: [], offers: {},
-      sales: [], quickSells: {}, bots: !!C().bots.on, cert: 90000, seen: {} });
+      sales: [], quickSells: {}, bots: !!C().bots.on, cert: 90000, seen: {}, toppers: {} });
   }
   const W = { KEY, rng: Math.random, realNow: () => Date.now(), st: null };
 

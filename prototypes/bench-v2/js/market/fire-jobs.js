@@ -29,7 +29,9 @@
       const who = NAMES[Math.floor(rnd() * NAMES.length)];
       if (rnd() < B.sellShare || !cand) {
         const cards = P().cards(), c = cards[Math.floor(rnd() * cards.length)];
-        const r = rnd(), finish = r < 0.02 ? 'confetti' : r < 0.2 ? 'holo' : 'normal', g = global.MosjesCopies.rollGrade(rnd, finish);
+        const r = rnd(), finish = r < 0.02 ? 'confetti' : r < 0.2 ? 'holo' : 'normal';
+        let g = global.MosjesCopies.rollGrade(rnd, finish);
+        if (g >= 10 && (C().toppers || {})[finish]) g = 9.5;   // numbered toppers only come from players' cards
         const id = 'b' + t.toString(36) + Math.floor(rnd() * 1e6).toString(36);
         s.cert += 1;
         tx.set(F.ref('stock/' + id), { cardId: c.id, grade: g, finish, holo: finish !== 'normal', scores: global.MosjesCopies.scoresFor(g, rnd), cert: s.cert, at: t, inAt: t });

@@ -72,7 +72,7 @@
     const c = card(s.cardId), ten = +s.grade === 10, H = cls === 'big' && global.MosjesHolo;
     const grail = ten && (s.finish === 'confetti');   // the Obby grail (SLABS-UPDATE 30 Nov)
     const html = '<button class="slab ' + cls + (ten ? ' ten' : '') + (grail ? ' grail' : '') + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
-      '<span class="slab-label">' + (grail ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') + '<span class="slab-txt"><i>' + (grail ? 'OBBY GRAIL' : 'MOSJES GRADING') + '</i><b>' + esc(cardLabel(c)) + '</b>' + '<small>' + esc(version(s.finish || (s.holo ? 'holo' : 'normal'))) + '</small>' + '</span>' +
+      '<span class="slab-label">' + (grail ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') + '<span class="slab-txt"><i>' + (grail ? 'OBBY GRAIL' : 'MOSJES GRADING') + '</i><b>' + esc(cardLabel(c)) + '</b>' + '<small>' + esc(version(s.finish || (s.holo ? 'holo' : 'normal')) + (global.MosjesToppers && global.MosjesToppers.text(s) ? ' · No. ' + global.MosjesToppers.text(s) : '')) + '</small>' + '</span>' +
       '<span class="slab-grade"><b>' + esc(s.grade) + '</b><i>' + (ten ? 'GEM MINT' : 'GRADE') + '</i></span></span>' +
       '<span class="slab-card">' + (H ? H.layers(slabCard(s, c), c.id, { glare: false }) : slabCard(s, c)) + '</span>' +
       (H ? H.caseGlare() : '') + '</button>';

@@ -136,6 +136,21 @@
     battleWon(cardIds) {
       return F.act({ world: true, player: false }, null, (c) => { c.w.heat = H().meta(c.w.heat, cardIds); return {}; });
     },
+    /* A number for a topper slab: toppers/{cardId_finish} { finish, ids }, only ever added to (firestore.rules). */
+    claimTopper(slab) {
+      const Tp = global.MosjesToppers, of = Tp.max(slab);
+      if (!of) return ok({});
+      return F.start().then(() => F.fs().runTransaction(F.api().db, async (tx) => {
+        const ref = F.ref('toppers/' + Tp.key(slab)), doc = await tx.get(ref);
+        const had = (doc.exists() && doc.data().ids) || [], r = Tp.claim(had, slab.id, of);
+        if (r.ids.length > had.length) tx.set(ref, { finish: slab.finish, ids: r.ids });
+        return r.no ? { no: r.no, of } : { full: true };
+      })).catch((e) => {
+        console.warn('[market] topper', e);
+        if (e && e.code === 'permission-denied') return {};   // rules not deployed yet: no number, the grade stays
+        return { error: 'The grader could not be reached. Try again in a moment.' };
+      });
+    },
     /* Admin (Gandalf): start Trending for everyone. friend: a friend's name, or nothing for a random one. */
     startTrending(friend) {
       if (!admin()) return ok({ error: 'Only the admin can start Trending.' });
