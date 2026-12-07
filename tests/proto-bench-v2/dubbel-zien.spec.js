@@ -174,15 +174,20 @@ test.describe('on a desktop', () => {
 
   test('Track: Dubbel zien is a choice on a substance card only', async ({ page }) => {
     const errors = await setup(page, 'market');
-    const choices = (id) => page.evaluate((id) => {
-      const b = document.createElement('div');
-      b.innerHTML = window.MosjesTrackUI.button(id);
-      document.querySelector('#screen').appendChild(b);
-      b.firstElementChild.click();
-      return Array.from(document.querySelector('.trk-row[aria-label=Version]').children, (e) => e.textContent.trim());
-    }, id);
+    const choices = async (id) => {
+      await page.reload();
+      await expect(page.locator('#screen select[data-f=finish]').first()).toBeVisible();   // the Market is drawn
+      await page.evaluate((id) => {
+        const b = document.createElement('div');
+        b.innerHTML = window.MosjesTrackUI.button(id);
+        document.querySelector('#screen').appendChild(b);
+        b.firstElementChild.click();
+      }, id);
+      const row = page.locator('.trk-row[aria-label=Version]');
+      await expect(row).toBeVisible();
+      return (await row.locator(':scope > *').allTextContents()).map((t) => t.trim());
+    };
     expect(await choices('kan-het')).toContain('Dubbel zien');
-    await page.reload();
     expect(await choices('ming-natural')).not.toContain('Dubbel zien');
     expect(errors).toEqual([]);
   });
