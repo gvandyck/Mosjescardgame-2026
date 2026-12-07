@@ -74,8 +74,7 @@
     'aansteker': (s, p) => {
       const att = s.players[s.current].active;
       if (!att) return;
-      E.putDamage(s, att, 20, p);
-      E.log(s, 'Aansteker: 20 damage on ' + E.nm(att) + '.', { p });
+      if (E.putDamage(s, att, 20, p)) E.log(s, 'Aansteker: 20 damage on ' + E.nm(att) + '.', { p });
     },
     'ff-haaltje-nemen': (s, p) => { E.draw(s, p, 2); E.log(s, s.players[p].name + ' draws 2.', { p }); }
   };
@@ -97,7 +96,10 @@
     const dj = E.mosjesOf(s.players[p]).find((m) => m.id === 'dj-8020' && m.abilityOn !== s.turn);
     if (dj) s.queue.push({ type: 'reroll', player: p, dj: dj.uid });
   };
-  E.hits = (f) => (f.dice || []).filter((d) => d >= f.need).length;
+  /* f.plus: Dubbele Dosis. The dice keep what they showed; needRaw = what a die must show to hit. */
+  E.isHit = (f, d) => d + (f.plus || 0) >= f.need;
+  E.needRaw = (f) => f.need - (f.plus || 0);
+  E.hits = (f) => (f.dice || []).filter((d) => E.isHit(f, d)).length;
 
   /* DJ 80/20: a: { die: index | null (keep) } */
   E.reroll = function (s, a) {

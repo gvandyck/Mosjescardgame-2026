@@ -27,7 +27,13 @@
     roll(s, f) {
       f.stage = 'damage';
       const atk = atkOf(s, f), dice = E.diceOf(s.players[s.current].active, atk);
-      if (dice) E.rollDice(s, dice.n, dice.need, atk.name, dice.combo);
+      if (!dice) return;
+      const pl = s.players[s.current];
+      if (pl.dosisOn === s.turn && !dice.combo) {
+        f.plus = 2; pl.dosisOn = -1;
+        E.log(s, 'Dubbele Dosis: +2 on every die of ' + atk.name + '.', { p: s.current });
+      }
+      E.rollDice(s, dice.n, dice.need, atk.name, dice.combo);
     },
     damage(s, f) {
       f.stage = 'apply';

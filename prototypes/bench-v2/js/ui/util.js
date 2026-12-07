@@ -46,18 +46,28 @@
   UI.status = (s, m) => {
     const bits = [];
     const boost = (m.boosts || []).reduce((n, b) => n + b[1], 0);
-    /* Sleutelpuntje: kept to two lines on a phone tile, so it doesn't cover the name. */
-    if (boost) bits.push('+' + boost + (m.endDamage ? ', then ' + m.endDamage + ' dmg' : ' this turn'));
+    const found = E.findMos(s, m.uid), pl = found && s.players[found.p];
+    const off = !!pl && E.handsOff(s, pl);   /* Afblijven! */
+    const later = m.endDamage && !off ? ', then ' + m.endDamage + ' dmg' : '';
+    const hyper = m.hyperOn === s.turn && m.extraAttack;
+    /* Sleutelpuntje, Monsteros: kept to two lines on a phone tile, so it doesn't cover the name. */
+    if (boost) bits.push('+' + boost + (later || ' this turn'));
     if (m.cantRetreatOn >= s.turn) bits.push('Can’t retreat');
     const when = (t) => (t === s.turn ? ' this turn' : ' next turn');
     if (m.shieldOn >= s.turn) bits.push('No damage' + when(m.shieldOn));
     if (m.chillOn >= s.turn) bits.push('−20' + when(m.chillOn));
-    if (m.hyperOn === s.turn && m.extraAttack) bits.push('Attacks twice');
+    if (hyper) bits.push('Attacks twice' + (boost ? '' : later));
     else if (m.crashOn >= s.turn || m.tiredOn >= s.turn) bits.push('Can’t attack' + when(m.crashOn >= s.turn ? m.crashOn : m.tiredOn));
     if (m.lock && m.lock.turn >= s.turn) bits.push('No ' + m.lock.name + when(m.lock.turn));
     if (m.nextBoost && m.nextBoost.turn >= s.turn) bits.push('+' + m.nextBoost.n + when(m.nextBoost.turn));
     if (m.movedUp && m.id === 'youri-speedrunner' && s.current === E.findMos(s, m.uid).p) bits.push('Moved up +30');
-    return bits.join(' · ');
+    if (later && !boost && !hyper) bits.push(m.endDamage + ' dmg at turn end');
+    if (pl && pl.dosisOn === s.turn && pl.active === m) bits.push('Dice +2');
+    /* A full token covers the name: then Bank tiles and the tile's details still say it. */
+    if (off && bits.length < 2) bits.push('Hands off');
+    /* Several at once: the shorter wording keeps the name readable. */
+    const text = bits.join(' · ');
+    return bits.length > 1 ? text.replace('Attacks twice', '2× attack') : text;
   };
 
   UI.pips = (cost) => cost.map(R.pip).join('');

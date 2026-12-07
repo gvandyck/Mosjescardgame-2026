@@ -8,10 +8,11 @@
   const opp = (s, p) => s.players[E.other(p)];
   const tgt = (s, f) => { const x = E.findMos(s, f.a.target); return x && x.mos; };
   const log = (s, f, text) => E.log(s, text, { p: f.p });
+  const HANDS_OFF = 'Afblijven!: their Mosjes can’t be touched';
 
   P['te-hard-gaan'] = {
     check: (s, p) => (s.players[p].active ? '' : 'No Active'),
-    run(s, f) { const a = s.players[f.p].active; a.boosts.push(['Te Hard Gaan', 20]); E.putDamage(s, a, 10, f.p); log(s, f, E.nm(a) + "'s attacks do +20 this turn; it takes 10 damage."); }
+    run(s, f) { const a = s.players[f.p].active; a.boosts.push(['Te Hard Gaan', 20]); const hurt = E.putDamage(s, a, 10, f.p); log(s, f, E.nm(a) + "'s attacks do +20 this turn" + (hurt ? '; it takes 10 damage.' : '.')); }
   };
   P['super-saiyan-mos'] = {
     check: (s, p) => (s.players[p].active ? '' : 'No Active'),
@@ -25,6 +26,7 @@
     check(s, p, res) {
       if (!opp(s, p).bench.length) return 'Your opponent has no Mosjes on de Bank';
       if (E.placeIs(s, 'zo-is-natuur')) return 'Zo is Natuur: no damage to Mosjes on de Bank';
+      if (E.handsOff(s, opp(s, p))) return HANDS_OFF;
       res.targetSide = 'opp'; res.targets = opp(s, p).bench.map((m) => m.uid); return '';
     },
     run(s, f) { const t = tgt(s, f); E.putDamage(s, t, 20, f.p); log(s, f, E.nm(t) + ' (de Bank) takes 20 damage.'); }
@@ -72,6 +74,7 @@
     check(s, p, res) {
       const ok = E.mosjesOf(opp(s, p)).filter((m) => E.hpLeft(m) <= 30);
       if (!ok.length) return 'None of their Mosjes has 30 HP or less left';
+      if (E.handsOff(s, opp(s, p))) return HANDS_OFF;
       res.targetSide = 'opp'; res.targets = ok.map((m) => m.uid); return '';
     },
     run(s, f) { const t = tgt(s, f); if (t && E.hpLeft(t) <= 30) { t.damage = E.maxHp(t); log(s, f, 'Harde Didde: ' + E.nm(t) + ' is done.'); } }
