@@ -24,6 +24,7 @@
     try { s = JSON.parse(global.localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
     W.st = s && s.v === 1 ? Object.assign(blank(W.realNow()), s) : blank(W.realNow());
     if (global.MosjesFinishNames && global.MosjesFinishNames.upgrade(W.st)) W.save();   // a foil that got a new name
+    if (global.MosjesRecall && global.MosjesRecall.world(W.st)) W.save();                // a card taken out of the game
     return W.st;
   };
   W.save = function () { try { global.localStorage.setItem(KEY, JSON.stringify(W.st)); } catch (e) { /* private mode */ } };

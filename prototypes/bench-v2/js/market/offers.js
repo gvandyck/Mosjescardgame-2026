@@ -18,7 +18,7 @@
   function rollDeal(rng, priceOf, now, table) {
     const D = C().deals;
     const level = pickWeighted(D.level, (r) => r[1], rng)[0];
-    const pool = P().cards().filter((c) => P().levelOf(c.id) === level);
+    const pool = P().cards().filter((c) => !c.foilOnly && P().levelOf(c.id) === level);
     const cardId = pool[Math.floor(rng() * pool.length)].id;
     const [finish, rolled] = pickWeighted(table || D.gradeFinish, (r) => r[2], rng);
     const grade = capped(finish, rolled);
@@ -36,8 +36,9 @@
   function makeTrade(slab, rng, sellOf, now) {
     const T = C().trades, fin = slab.finish || 'normal', value = sellOf(slab.cardId, slab.grade, fin);
     if (capped(slab.finish, slab.grade) !== slab.grade) return null;   // a numbered topper: the Market makes no offer for it
+    if ((P().card(slab.cardId) || {}).foilOnly) return null;           // nor for a foil-only card, which no offer gives either
     const target = value * (T.valueRange[0] + rng() * (T.valueRange[1] - T.valueRange[0]));
-    const others = P().cards().filter((c) => c.id !== slab.cardId);
+    const others = P().cards().filter((c) => c.id !== slab.cardId && !c.foilOnly);
     /* The cards closest under the target, at any grade near yours; only if there is none, one grade lower at a time. */
     const at = (g) => others.map((c) => ({ id: c.id, g, v: sellOf(c.id, g, fin) }));
     let grades = Array.from(new Set(T.gradeSteps.map((d) => capped(fin, Math.max(1, Math.min(10, slab.grade + d))))))

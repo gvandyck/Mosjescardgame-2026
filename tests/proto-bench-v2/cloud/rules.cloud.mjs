@@ -87,3 +87,19 @@ describe('Bench v2 rules: the shape of a player', () => {
     await assertFails(setDoc(mine(), player({ saveVersion: 1 })));
   });
 });
+
+describe('Bench v2 rules: the card taken out of the game (js/app/recall.js)', () => {
+  const mine = () => doc(as('friend', 'friend@test.nl'), 'players/friend');
+  it('once a save keeps the backup, a tab on the old game can no longer write over it', async () => {
+    await assertSucceeds(setDoc(mine(), player({ recalled: {} })));
+    await assertFails(setDoc(mine(), player({ collection: { 'the-protector': 1 } })));
+    await assertSucceeds(setDoc(mine(), player({ recalled: { at: 1, copies: [] } })));
+  });
+  it('the Market takes no copy of it', async () => {
+    const listing = (cardId) => ({ slab: { cardId, grade: 9, finish: 'holo' }, seller: 'friend', sellerName: 'Friend', price: 100, at: 1, ends: 2, status: 'open' });
+    await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'site/status'), { closed: false }); });
+    await assertSucceeds(setDoc(doc(as('friend', 'friend@test.nl'), 'listings/new'), listing('protector')));
+    await assertFails(setDoc(doc(as('friend', 'friend@test.nl'), 'listings/old'), listing('the-protector')));
+  });
+});
+

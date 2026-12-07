@@ -70,7 +70,7 @@
 
   /* A card's price line (7 days) for one grade and finish. */
   function line(cardId, g, finish) {
-    const base = P().gradePrice(cardId, g) * P().finishFactor(finish, g) * P().supplyFactor(cardId, finish);
+    const base = P().worth(cardId, g, finish);
     return global.MosjesMarketHeat.line(W.load().history[cardId], cardId, base, W.now(), W.price(cardId, g, finish));
   }
   const H = () => global.MosjesMarketHeat;

@@ -24,7 +24,7 @@
   };
   const factor = (cardId) => J().factor(F.view(), cardId, F.now());
   function line(cardId, g, finish) {
-    const b = P().gradePrice(cardId, g) * P().finishFactor(finish, g) * P().supplyFactor(cardId, finish);
+    const b = P().worth(cardId, g, finish);
     return H().line(F.history[cardId], cardId, b, F.now(), price(cardId, g, finish));
   }
   /* A slab on the shelf, at the one Buy price. */

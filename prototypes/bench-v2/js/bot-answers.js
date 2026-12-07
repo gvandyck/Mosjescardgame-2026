@@ -27,8 +27,9 @@
       const att = s.players[s.current].active, def = pl.active, i = s.flow.index;
       const calc = E.calcAttack(s, att, def, i);
       const lethal = calc.total === null ? calc.canKo : calc.ko;
+      /* The Protector: to save a Mosje, or when hitting it back Knocks Out the attacker. */
+      if (has('protector') && !calc.noDamage && (lethal || (calc.total !== null && calc.total >= hpLeft(att)))) return use('protector');
       if (!lethal) return no;
-      if (has('the-protector') && !E.calcAttack(s, att, def, i, { protector: true, hits: calc.total === null ? 1 : undefined }).ko) return use('the-protector');
       if (has('bodyguard')) {
         const safe = pl.bench.filter((m) => !E.calcAttack(s, att, m, i, { hits: calc.total === null ? 1 : undefined }).ko)
           .sort((a, b) => hpLeft(b) - hpLeft(a))[0];

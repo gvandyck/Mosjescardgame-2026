@@ -35,7 +35,7 @@
   async function cloudFriends() {
     const a = Save.cloud.api(), snap = await a.fs.getDocs(a.fs.collection(a.db, 'benchDecks'));
     const out = [];
-    snap.forEach((x) => { const d = x.data(); out.push({ key: x.id, name: d.name, deckName: d.deckName, cards: d.cards || {}, wins: d.wins || 0, losses: d.losses || 0 }); });
+    snap.forEach((x) => { const d = x.data(); out.push({ key: x.id, name: d.name, deckName: d.deckName, cards: global.MosjesRecall.deckList(d.cards || {}), wins: d.wins || 0, losses: d.losses || 0 }); });
     return out;
   }
 

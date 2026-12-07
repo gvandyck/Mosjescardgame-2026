@@ -14,7 +14,7 @@
     if (W.rng() >= B.actionsPerDay / 24 * hours) return;
     const who = NAMES[Math.floor(W.rng() * NAMES.length)];
     if (W.rng() < B.sellShare) {
-      const cards = P().cards(), c = cards[Math.floor(W.rng() * cards.length)];
+      const cards = P().cards().filter((x) => !x.foilOnly), c = cards[Math.floor(W.rng() * cards.length)];
       const r = W.rng(), finish = r < 0.02 ? 'confetti' : r < 0.2 ? 'holo' : 'normal';
       let g = global.MosjesCopies.rollGrade(W.rng, finish);
       if (g >= 10 && (C().toppers || {})[finish]) g = 9.5;   // numbered toppers only come from players' cards

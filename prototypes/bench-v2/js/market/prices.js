@@ -37,10 +37,12 @@
   const isTopTier = (cardId) => !!C().topTier && C().topTier.cards.indexOf(cardId) >= 0;
   const isTopCopy = (cardId, g, finish) => finish === 'wavey' && g >= 10 && isTopTier(cardId);
   /* The price on screen in whole coins. heat: this card's Heat × swing (1 = normal); trending: true when its friend is trending. */
-  function live(cardId, g, finish, heat, trending) {
-    const value = isTopCopy(cardId, g, finish) ? C().topTier.best : gradePrice(cardId, g) * finishFactor(finish, g) * supplyFactor(cardId, finish);
-    return Math.round(value * (heat == null ? 1 : heat) * (trending ? C().trendingBonus : 1));
+  /* What this copy is worth before Heat and Trending (the price charts draw their line from it). */
+  function worth(cardId, g, finish) {
+    if ((card(cardId) || {}).foilOnly && (!finish || finish === 'normal')) finish = 'holo';   // there is no plain copy
+    return isTopCopy(cardId, g, finish) ? C().topTier.best : gradePrice(cardId, g) * finishFactor(finish, g) * supplyFactor(cardId, finish);
   }
+  const live = (cardId, g, finish, heat, trending) => Math.round(worth(cardId, g, finish) * (heat == null ? 1 : heat) * (trending ? C().trendingBonus : 1));
   /* ONE Sell price and ONE Buy price, from the price on screen. */
   const sellPart = (g, finish) => { const S = C().sellPart; return g >= 10 ? S.ten : g >= 9 || (finish && finish !== 'normal') ? S.good : S.rest; };
   const sellFor = (price, g, finish) => Math.max(1, Math.floor(price * sellPart(g, finish)));
@@ -69,5 +71,5 @@
     return Math.round(base * ((C().gradingFinish || {})[finish] || 1));
   }
 
-  global.MosjesMarketPrices = { card, cards, isTopTier, levelOf, base, gradePrice, finishFactor, supplyFactor, live, sellPart, sellFor, buyFor, dealFor, gradingFee, friendOf, typeOf, counterOf, bandOf };
+  global.MosjesMarketPrices = { card, cards, isTopTier, levelOf, base, gradePrice, finishFactor, supplyFactor, worth, live, sellPart, sellFor, buyFor, dealFor, gradingFee, friendOf, typeOf, counterOf, bandOf };
 })(window);

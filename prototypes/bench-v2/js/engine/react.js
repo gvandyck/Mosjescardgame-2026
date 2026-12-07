@@ -5,7 +5,7 @@
 
   /* trigger → the Snelle that answer it, with any extra condition. */
   const TRIGGERS = {
-    attack: { 'the-protector': null, 'bodyguard': (s, pl) => pl.bench.length > 0 },
+    attack: { 'protector': null, 'bodyguard': (s, pl) => pl.bench.length > 0 },
     piecie: { 'jensen': null, 'jammertje-gepakt': (s, pl, ctx) => !!ctx.tool },
     dice: { 'je-weet-niet': null },
     lethal: { 'nog-niet-klaar': null },
@@ -56,7 +56,7 @@
   };
 
   const SNELLE = {
-    'the-protector': (s) => { s.flow.protector = true; },
+    'protector': (s) => { s.flow.protector = true; },
     'bodyguard': (s, p, a) => {
       const pl = s.players[p];
       const t = a.target || pl.bench.slice().sort((x, y) => E.hpLeft(y) - E.hpLeft(x))[0].uid;

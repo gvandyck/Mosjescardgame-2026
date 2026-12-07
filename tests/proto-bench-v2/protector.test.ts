@@ -1,0 +1,73 @@
+// Gandalf, 7 Dec 2026: The Protector is made much stronger. Every copy of the old card ('the-protector') leaves every save
+// (kept in a hidden backup), and the new one ('protector') only comes out of 1 in 5.000 boosters, always as a foil.
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
+const store: Record<string, string> = {};
+const localStorage = { getItem: (k: string) => (k in store ? store[k] : null), setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } };
+const noop: any = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => '' : noop), apply: () => noop });
+const ctx: any = vm.createContext({ console, Date, Math, JSON, Intl, localStorage, location: { search: '' }, setTimeout, document: noop });
+ctx.window = ctx; ctx.globalThis = ctx; ctx.Shell = noop;
+['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 'js/packs-data.js', 'js/app/finish-names.js', 'js/app/recall.js', 'js/app/save.js',
+  'js/app/copies.js', 'js/app/deck.js', 'js/app/store.js']
+  .forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
+const Recall = ctx.MosjesRecall, Save = ctx.MosjesSave, Store = ctx.MosjesStore, Deck = ctx.MosjesDeck;
+const OLD = 'the-protector', NEW = 'protector';
+const copy = (uid: string, finish = 'normal') => ({ uid, finish, scores: { centering: 9, corners: 9, surface: 9, print: 9 } });
+const holder = () => ({
+  collection: { [OLD]: 2, [NEW]: 1, bodyguard: 1, gym: 1 },
+  copies: { [OLD]: [copy('o1'), copy('o2', 'holo')], [NEW]: [copy('n1', 'holo')], bodyguard: [copy('b1')], gym: [copy('g1')] },
+  seen: { [OLD]: true }, deck: ['o1', 'g1'], coins: 40,
+  slabs: [{ id: 's1', cardId: OLD, grade: 10, listing: 'L1' }, { id: 's2', cardId: 'gym', grade: 9 }],
+  slabVault: { featured: 's1', open: null, grading: [{ id: 'q1', slab: { id: 's3', cardId: OLD, grade: 9 }, back: 1 }] }
+});
+
+describe('taking the old card back', () => {
+  it('moves copies, slabs and grading into the backup, fills the deck, once; new copies stay; restore undoes it', () => {
+    const p: any = holder();
+    expect(Recall.player(p)).toBe(true);
+    expect(p.copies[OLD]).toBeUndefined();
+    expect(p.collection[OLD]).toBeUndefined();
+    expect(p.slabs.map((s: any) => s.id)).toEqual(['s2']);
+    expect(p.slabVault.grading).toHaveLength(0);
+    expect(p.slabVault.featured).toBeNull();
+    expect(Array.from(p.deck)).toEqual(['g1', 'b1']);          // your own Bodyguard takes its place
+    expect(p.coins).toBe(40);                                  // nothing back
+    expect(p.copies[NEW]).toHaveLength(1);
+    expect(Deck.check(p).reasons.join(' ')).not.toContain('empty');
+    expect(Recall.player(p)).toBe(false);
+    expect(Recall.restore(p)).toBe(4);
+    expect(p.copies[NEW]).toHaveLength(3);
+    expect(p.slabs.filter((s: any) => s.cardId === NEW).map((s: any) => s.id)).toEqual(['s1']);
+    expect(p.slabVault.grading[0].slab.cardId).toBe(NEW);
+  });
+  it('happens by itself when a save on this device is read', () => {
+    Save.create('Tester');
+    Save.changeMe((p: any) => Object.assign(p, holder()));
+    const me = Save.me();
+    expect(me.copies[OLD]).toBeUndefined();
+    expect(me.recalled.copies).toHaveLength(2);
+    expect(me.copies[NEW]).toHaveLength(1);
+  });
+  it('is in no ready-made deck', () => {
+    ctx.MOSJES_DECK.decks.forEach((d: any) => { expect(d.cards[OLD], d.id).toBeUndefined(); expect(d.cards[NEW], d.id).toBeUndefined(); });
+  });
+});
+
+describe('pulling the new card', () => {
+  const booster = Store.data.packs.find((p: any) => !p.free);
+  /* Every slot: card roll `card`, then version roll `version`. */
+  const open = (card: number, version: number) => { let i = 0; Store.rng = () => (i++ % 2 ? version : card); return Array.from(Store.roll(booster.id)) as any[]; };
+  it('is 1 in 5.000 boosters, from the foil slot only, and never a plain copy', () => {
+    expect(Store.chance(booster.id, NEW)).toBe(1 / 5000);
+    for (const [v, finish] of [[0, 'wavey'], [0.02, 'confetti'], [0.5, 'holo'], [0.999999, 'holo']] as const) {
+      const hits = open(0.99999, v).filter((c) => c.id === NEW);
+      expect(hits).toEqual([expect.objectContaining({ finish })]);
+    }
+    expect(open(1 - 1.01 / 5000, 0.5).some((c) => c.id === NEW)).toBe(false);
+    expect(open(1 - 0.99 / 5000, 0.5).some((c) => c.id === NEW)).toBe(true);
+  });
+});

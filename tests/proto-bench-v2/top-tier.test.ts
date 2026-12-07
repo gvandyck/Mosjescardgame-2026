@@ -11,7 +11,7 @@ ctx.window = ctx; ctx.globalThis = ctx;
 ['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 'js/packs-data.js', 'js/market/supply.js', 'js/market/prices.js']
   .forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
 const P = ctx.MosjesMarketPrices, C = ctx.MosjesMarketConfig;
-const ID = 'the-protector';
+const ID = 'protector';
 
 describe('Top Tier', () => {
   it('lists only The Protector', () => {
@@ -31,7 +31,8 @@ describe('Top Tier', () => {
     for (const finish of ['normal', 'holo', 'confetti', 'wavey']) {
       for (const g of [6, 8, 9.5, 10]) {
         if (finish === 'wavey' && g === 10) continue;
-        expect(P.live(ID, g, finish, 1, false)).toBe(Math.round(P.gradePrice(ID, g) * P.finishFactor(finish, g)));
+        const foil = finish === 'normal' ? 'holo' : finish;   // there is no plain copy of it
+        expect(P.live(ID, g, finish, 1, false)).toBe(Math.round(P.gradePrice(ID, g) * P.finishFactor(foil, g)));
       }
     }
     expect(P.live('ronald-kip', 10, 'wavey', 1, false)).toBe(Math.round(P.gradePrice('ronald-kip', 10) * 15));

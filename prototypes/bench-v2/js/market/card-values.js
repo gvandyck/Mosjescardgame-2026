@@ -25,7 +25,7 @@
     "rebouleh":                {strength: 11, weight: 1361, p6: 30, p10: 430},
     "kan-het":                 {strength: 21, weight: 617, p6: 65, p10: 960},
     "bowie-stormey":           {strength: 18, weight: 745, p6: 105, p10: 1540},
-    "the-protector":           {strength: 27, weight: 454, p6: 170, p10: 2560},
+    "protector":               {strength: 27, weight: 454, p6: 170, p10: 2560},
     "ff-haaltje-nemen":        {strength: 23, weight: 552, p6: 140, p10: 2090},
     "gym":                     {strength: 22, weight: 583, p6: 130, p10: 1980},
     "arcade":                  {strength: 17, weight: 799, p6: 95, p10: 1430},

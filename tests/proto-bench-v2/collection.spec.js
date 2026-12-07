@@ -29,7 +29,7 @@ const SLABS = [
   { id: 's1', cardId: 'kannetje-melk', grade: 10, at: 3 },
   { id: 's2', cardId: 'gym', grade: 9, at: 2 },
   { id: 's3', cardId: 'alyssa-bulldozer', grade: 8, at: 1 },
-  { id: 's4', cardId: 'the-protector', grade: 7, at: 4 }
+  { id: 's4', cardId: 'protector', grade: 7, at: 4 }
 ];
 
 test('Phone: a new player picks a starter deck first, gets its 30 cards once; counts, chips, Missing, new outline, viewer, back', async ({ page }) => {

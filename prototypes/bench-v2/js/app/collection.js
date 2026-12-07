@@ -6,7 +6,7 @@
   'use strict';
   const esc = Shell.esc;
   const DECK = global.MOSJES_DECK;
-  const CARDS = DECK.cards.slice().sort((a, b) => (a.number || 0) - (b.number || 0));   // by card number (#001 first; Gandalf 4 Dec: DJ 80/20, Michelle, then the rest)
+  const CARDS = DECK.cards.slice().sort((a, b) => (a.number || 0) - (b.number || 0));   // by card number (#001 first)
   const FILTERS = [
     ['all', 'All', () => true],
     ['mosje', 'Mosjes', (c) => c.kind === 'mosje'],

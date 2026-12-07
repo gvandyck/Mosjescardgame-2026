@@ -15,9 +15,8 @@
     if (r.kind === 'attack') {
       const atk = E.def(att.active).attacks[f.index], c = E.calcAttack(s, att.active, me.active, f.index);
       let t = E.nm(att.active) + ' attacks with ' + atk.name + (c.noDamage ? '' : ' for ' + show(c) + ' to ' + E.nm(me.active) + (c.ko ? ', KO' : c.canKo ? ', maybe KO' : '')) + '.';
-      if (r.options.some((o) => o.id === 'the-protector') && !c.noDamage) {
-        const cp = E.calcAttack(s, att.active, me.active, f.index, { protector: true });
-        t += ' With The Protector: ' + show(cp) + (cp.ko ? ' (still KO)' : '') + '.';
+      if (r.options.some((o) => o.id === 'protector') && !c.noDamage) {
+        t += ' With The Protector: no damage, and ' + E.nm(att.active) + ' takes ' + show(c) + (c.total !== null && c.total >= E.hpLeft(att.active) ? ' (KO)' : '') + '.';
       }
       if (r.options.some((o) => o.id === 'bodyguard')) t += ' Bodyguard: a Mosje on de Bank jumps in and takes it.';
       return t;

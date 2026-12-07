@@ -9,7 +9,7 @@
 
   E.randomDeck = function (seedText) {
     const r = { rng: E.seedFrom('random-deck:' + seedText) };
-    const pool = (test) => E.deck.cards.filter(test).map((c) => c.id);
+    const pool = (test) => E.deck.cards.filter((c) => !c.foilOnly && test(c)).map((c) => c.id);
     const take = (ids, n) => E.shuffle(r, ids.slice()).slice(0, n);
     const [main, second] = E.shuffle(r, TYPES.slice());
     const cards = {};
