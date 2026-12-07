@@ -57,6 +57,14 @@ for (const [name, viewport, mobile] of SIZES) {
       const s = await seed(page);
       await page.goto(URL + '#collection');
       const order = () => page.locator('#screen .coll-grid [data-card]').evaluateAll((b) => b.map((x) => x.dataset.card));
+      // Gandalf, 7 Dec: tap # again for last card first.
+      const first = await order();
+      await expect(page.locator('[data-sort=number] .sort-dir')).toHaveText('↑');
+      await page.locator('[data-sort=number]').click();
+      await expect(page.locator('[data-sort=number] .sort-dir')).toHaveText('↓');
+      expect(await order()).toEqual(first.slice().reverse());
+      await page.locator('[data-sort=number]').click();
+      expect(await order()).toEqual(first);
       await page.locator('[data-sort=rarity]').click();
       expect(await order()).toEqual([s.ids.common, s.ids.rare, s.ids.uncommon]);
       await page.locator('[data-sort=value]').click();

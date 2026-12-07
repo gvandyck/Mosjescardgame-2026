@@ -3,8 +3,9 @@
    - number: the card number (#001 first), the old order.
    - value:  your best copy's worth (js/app/profile-worth.js: what the shop pays now), highest first.
    - rarity: your best copy's finish first (Wavey > Confetti > Holo > Common), then the card that is hardest to pull.
-   Value and Rarity start high first; a second tap turns them round (Gandalf, 7 Dec). Ties stay in card-number order.
-   MosjesCollSort.SORTS = [[key, label]], .order(cards, p, key, lowFirst), .flips(key). */
+   A second tap on the chosen sort turns it round (Gandalf, 7 Dec): # goes last card first (missing cards in their places),
+   Value and Rarity go low first. Ties stay in card-number order.
+   MosjesCollSort.SORTS = [[key, label]], .order(cards, p, key, turned), .flips(key). */
 (function (global) {
   'use strict';
   const SORTS = [['number', '#'], ['value', 'Value'], ['rarity', 'Rarity']];
@@ -25,11 +26,11 @@
     rarity: (p, c) => [finRank(p, c.id), pullRank(c.id), worth(p, c.id)]
   };
 
-  function order(cards, p, key, lowFirst) {
-    const k = KEYS[key], dir = lowFirst ? -1 : 1;
+  function order(cards, p, key, turned) {
+    const k = KEYS[key], dir = turned ? -1 : 1;
     const own = (c) => global.MosjesOwned.has(p, c.id);
     const num = (c) => c.number || 0;
-    if (!k) return cards.slice();
+    if (!k) return turned ? cards.slice().sort((a, b) => num(b) - num(a)) : cards.slice();
     const score = {};
     cards.forEach((c) => { score[c.id] = own(c) ? k(p, c) : null; });
     return cards.slice().sort((a, b) => {
@@ -40,5 +41,5 @@
     });
   }
 
-  global.MosjesCollSort = { SORTS, order, pullRank, flips: (key) => !!KEYS[key] };
+  global.MosjesCollSort = { SORTS, order, pullRank, flips: (key) => key === 'number' || !!KEYS[key] };
 })(window);

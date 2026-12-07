@@ -70,7 +70,7 @@
     const W = global.MosjesMarketWorld, s = W.load();
     return { now: W.now(), data: { stock: s.stock, listings: s.listings, deals: s.deals, loose: Object.values(s.loose || {}) } };
   }
-  let busy = null, again = false;
+  let busy = null, again = false, watching = null;
   /* Look again which tracked cards are for sale; tells the listeners when that changed. */
   function refresh() {
     if (busy) { again = true; return busy; }
@@ -79,6 +79,8 @@
       let next = {};
       if (owner && list().length && global.MarketService) {
         const m = await market();
+        /* Online: look again whenever the shared market changes. */
+        if (!watching && global.MarketService.watch) watching = global.MarketService.watch(() => { if (Save.current()) refresh(); });
         next = Match.forPlayer(doc, Match.items(m.data, m.now), owner);
       }
       found = next;
@@ -107,16 +109,11 @@
     };
   }
 
-  /* On every screen but a battle: keep the count up to date; online, also whenever the market changes. */
-  let watching = null;
+  /* On every screen but a battle: keep the count up to date. */
   function onRoute() {
     if (!Save.current()) { load(); tell(); return; }   // signed out: let go of that player's list
     if (String(Shell.current() || '').indexOf('game') === 0) return;
-    load().then(() => {
-      if (!list().length) return tell();
-      if (!watching && global.MarketService && global.MarketService.watch) watching = global.MarketService.watch(() => { if (Save.current()) refresh(); });
-      refresh();
-    });
+    load().then(() => (list().length ? refresh() : tell()));
   }
 
   global.MosjesTrack = { MAX, load, get, list, set, count, hits, refresh, noteOwn, onRoute,
