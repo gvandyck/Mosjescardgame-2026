@@ -7,7 +7,7 @@
 /* Coins (in the #mfx layer): centred on the counter with margins, the keyframe moves them by --tx / --ty. */
 .tfx-coin {
   position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
-  background: var(--ui-coin); opacity: 0; pointer-events: none;
+  background: var(--ui-coin-fill, var(--ui-coin)); opacity: 0; pointer-events: none;
   animation: tfx-coin calc(var(--dur-buy) * var(--fx-k) * .45) var(--ease-out) both;
 }
 .tfx-coin:nth-child(2n) { animation-delay: calc(var(--dur-buy) * var(--fx-k) * .03); }

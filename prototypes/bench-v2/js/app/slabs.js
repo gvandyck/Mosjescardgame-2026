@@ -158,7 +158,7 @@
   const title = (d) => (d.epithet ? d.name + ' · ' + d.epithet : d.name);
   const dateText = (ms) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   const certText = (n) => 'Cert ' + String(n || 0).padStart(5, '0');
-  const coinIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="var(--ui-coin)"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#0d0b14" stroke-width="1.6" opacity=".35"/></svg>';
+  const coinIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="var(--ui-coin-fill, var(--ui-coin))"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#0d0b14" stroke-width="1.6" opacity=".35"/></svg>';
   const coins = (p) => '<span class="chip coins" aria-label="' + p.coins + ' coins">' + coinIcon + '<b>' + p.coins + '</b></span>';
 
   /* The one header (js/app/app-head.js): ‹ back · title · coins. back: 'home' = Play, 'vault' = the Slab Vault. */

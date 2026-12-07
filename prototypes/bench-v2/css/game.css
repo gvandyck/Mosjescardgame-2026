@@ -60,7 +60,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 /* Overlays */
 .scrim { position: fixed; inset: 0; z-index: 40; background: var(--ui-scrim); display: flex; align-items: flex-end; justify-content: center; padding: 10px; overflow-y: auto; }
 .scrim.center { align-items: center; }
-.panel { width: 100%; max-width: 430px; max-height: calc(100vh - 20px); overflow-y: auto; padding: 16px; border-radius: 24px; display: flex; flex-direction: column; gap: 12px; background: rgba(22,19,31,.92); border: 1px solid var(--ui-line); box-shadow: var(--ui-panel-shadow); }
+.panel { width: 100%; max-width: 430px; max-height: calc(100vh - 20px); overflow-y: auto; padding: 16px; border-radius: 24px; display: flex; flex-direction: column; gap: 12px; background: var(--ui-sheet, rgba(22,19,31,.92)); border: 1px solid var(--ui-line); box-shadow: var(--ui-panel-shadow); }
 .panel h2 { margin: 0; font: 800 20px/1.2 var(--font-head); }
 .panel p { margin: 0; line-height: 1.45; color: var(--ui-muted); font-size: 14px; }
 .panel .cardwrap { display: flex; justify-content: center; }
@@ -88,7 +88,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .seg button { flex: 1 1 0; min-height: 44px; border-radius: 12px; border: 1px solid var(--ui-line); background: transparent; font: 700 14px/1 var(--font-head); color: var(--ui-text); cursor: pointer; padding: 0 10px; }
 .seg button.on { background: var(--ui-accent); color: var(--ui-accent-text); border-color: transparent; }
 label.fld { display: flex; flex-direction: column; gap: 6px; font: 700 12px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ui-muted); }
-.fld input, .fld textarea { font: 15px/1.3 var(--font-body); color: var(--ui-text); background: rgba(255,255,255,.06); border: 1px solid var(--ui-line); border-radius: 12px; padding: 11px 12px; text-transform: none; letter-spacing: 0; }
+.fld input, .fld textarea { font: 15px/1.3 var(--font-body); color: var(--ui-text); background: var(--ui-wash, rgba(255,255,255,.06)); border: 1px solid var(--ui-line); border-radius: 12px; padding: 11px 12px; text-transform: none; letter-spacing: 0; }
 .rules { margin: 0; padding-left: 18px; color: var(--ui-muted); font-size: 13.5px; line-height: 1.5; }
 .log { display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.4; }
 .log div { padding: 4px 8px; border-radius: 8px; }

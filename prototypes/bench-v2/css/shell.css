@@ -89,12 +89,12 @@
 #cloud-chip.bad { background: var(--brand-red); border-color: transparent; }
 #cloud-chip[hidden] { display: none; }
 .cloud-wait { text-align: center; opacity: .75; padding: 24px 0; }
-.login-panel .link { background: none; border: 0; padding: 0; color: #fff; text-decoration: underline; font: inherit; cursor: pointer; }
+.login-panel .link { background: none; border: 0; padding: 0; color: var(--ui-link, #fff); text-decoration: underline; font: inherit; cursor: pointer; }
 
 /* The close X for modals and full-screen views (Gandalf, 6 Dec 2026: "make the modal more obvious, a nice X"):
    a solid round glass button with a bold white cross. .x-pin pins it to the top-right of the screen so it never scrolls away. */
 .x-close { flex: none; width: 48px; height: 48px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
-  border: 2px solid rgba(255,255,255,.6); background: rgba(13,11,20,.82); color: var(--ui-text); box-shadow: 0 6px 20px rgba(0,0,0,.55); }
+  border: 2px solid rgba(255,255,255,.6); background: var(--ui-solid, rgba(13,11,20,.82)); color: var(--ui-text); box-shadow: 0 6px 20px rgba(0,0,0,.55); }
 .x-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 .x-close:hover { background: var(--ui-panel-strong); border-color: var(--ui-text); }
 .x-close:focus-visible { outline: 3px solid var(--ui-text); outline-offset: 3px; }
