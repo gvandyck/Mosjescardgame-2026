@@ -6,3 +6,5 @@
 .closed-count { font-family: var(--font-head); font-weight: 800; font-size: clamp(56px, 17vw, 132px); line-height: 1; font-variant-numeric: tabular-nums; margin-top: 10px; }
 .closed-way { color: var(--ui-muted); font-size: 12px; opacity: .65; }
 .closed-link { background: none; border: 0; padding: 10px; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.closed-open { align-self: center; margin-top: 14px; padding: 18px 56px; font: 800 24px/1 var(--font-head); letter-spacing: .08em; }
+.closed-open[hidden] { display: none; }

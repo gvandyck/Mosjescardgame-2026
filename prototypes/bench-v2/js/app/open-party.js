@@ -1,6 +1,6 @@
-/* Bench v2: confetti at the moment the countdown ends (Gandalf, 7 Dec 2026: "add confetti to the opening").
-   Only for a page that was open and counting down; reduced motion gets nothing. */
-(function (global, Launch) {
+/* Bench v2: confetti when the player presses OPEN (Gandalf, 7 Dec 2026: "add confetti to the opening", "player has to press OPEN").
+   js/app/closed.js calls MosjesParty(); reduced motion gets nothing. */
+(function (global) {
   'use strict';
   const COLOURS = ['--ui-coin', '--ui-them', '--ui-accent', '--ui-boost', '--ui-text'];
 
@@ -24,11 +24,5 @@
     global.setTimeout(() => box.remove(), 6200);
   }
 
-  let counting = false;
-  const timer = global.setInterval(() => {
-    if (Launch.left({}) !== null) { counting = true; return; }
-    if (!Launch.known()) return;
-    global.clearInterval(timer);
-    if (counting) burst();
-  }, 200);
-})(window, window.MosjesLaunch);
+  global.MosjesParty = burst;
+})(window);

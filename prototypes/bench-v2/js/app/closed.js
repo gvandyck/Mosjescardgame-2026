@@ -17,6 +17,7 @@
     if (!out) { global.clearInterval(timer); return; }
     const ms = Save.cloud.countdown();
     out.hidden = ms === null;
+    el.querySelector('.closed-open').hidden = !Save.cloud.ready();
     if (ms !== null) out.textContent = clock(ms);
   }
 
@@ -25,7 +26,8 @@
     el.innerHTML = '<div class="shell-page closed-page">' +
       '<section class="glass closed-card"><p class="eyebrow">MOSJES</p>' +
       '<h1 class="title">Take a break, people.</h1><p class="closed-sub">We will be back shortly.</p>' +
-      '<p class="closed-count" role="timer" hidden></p></section>' +
+      '<p class="closed-count" role="timer" hidden></p>' +
+      '<button type="button" class="btn primary closed-open" data-do="open" hidden>OPEN</button></section>' +
       '<p class="closed-way">' + (email
         ? 'Signed in as ' + Shell.esc(email) + ' · <button type="button" class="closed-link" data-do="signout">Use another account</button>'
         : '<button type="button" class="closed-link" data-do="google">Owner sign-in</button>') + '</p></div>';
@@ -35,6 +37,7 @@
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do]');
       if (!b) return;
+      if (b.dataset.do === 'open') { b.disabled = true; if (global.MosjesParty) global.MosjesParty(); Save.cloud.open(); return; }
       if (b.dataset.do === 'signout') { Save.cloud.signOut(); return; }
       b.disabled = true;
       Save.cloud.signIn().catch(() => { b.disabled = false; });

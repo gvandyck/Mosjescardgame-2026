@@ -75,11 +75,14 @@
     write(); watch();
   }
 
+  const waiting = () => !!st.counted && !st.pressed && st.site.closed === true && st.site.shut !== true;
   /* The switch changed while this page is open. Closing: reload, so nothing of the game keeps running. Opening: load the player. */
   function siteChanged(site, go) {
     st.site = site;
     const closed = Launch.isClosed(site);
+    if (closed && Launch.left(site) !== null) st.counted = true;
     if (closed === st.closed) return;
+    if (!closed && waiting()) return;   // the countdown is over: the player presses OPEN first (js/app/closed.js)
     st.closed = closed;
     if (st.invite) return;
     if (closed) Save.cloud.flush().then(() => global.location.reload());
@@ -119,6 +122,7 @@
     start(boot) {
       let booted = false;
       const go = () => { if (!booted) { booted = true; boot(); } else global.Shell.go(global.Shell.home()); };
+      st.go = go;
       document.getElementById('screen').hidden = false;
       document.getElementById('screen').innerHTML = '<div class="shell-page login"><p class="cloud-wait">Connecting…</p></div>';
       import(new URL('js/app/cloud/cloud.js', document.baseURI).href)
@@ -145,6 +149,8 @@
       state: () => st.state,
       shut,
       countdown: () => Launch.left(st.site),
+      ready: () => st.closed && waiting() && !Launch.isClosed(st.site),
+      open() { st.pressed = true; siteChanged(st.site, st.go); },
       email: () => (st.user ? st.user.email : ''),
       isAdmin: () => !!(st.invite && st.invite.admin),
       /* On the admin list, switched on or off: only shows the Card index (js/app/card-index.js). Powers need isAdmin(). */
