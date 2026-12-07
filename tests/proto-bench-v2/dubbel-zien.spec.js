@@ -66,6 +66,32 @@ test('the card: a red and a cyan copy of its own art, apart even at rest; the wo
   expect(errors).toEqual([]);
 });
 
+test('on a phone: the split follows a finger, and settles back when it lifts', async ({ page }) => {
+  const errors = await setup(page, 'collection');
+  await page.locator('#screen .coll-grid .cell-btn:has(.mc.fin-dubbel)').first().click();
+  await page.waitForTimeout(900);
+  const big = page.locator('#screen .coll-view .mc.fin-dubbel');
+  const x = async () => (await ghosts(big))[0].x / (await big.evaluate((e) => e.offsetWidth));
+  const finger = (type, fx) => page.locator('#screen .coll-view .holo-host').evaluate((h, [type, fx]) => {
+    const r = h.getBoundingClientRect();
+    h.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch', clientX: r.left + r.width * fx, clientY: r.top + r.height / 2 }));
+  }, [type, fx]);
+  await finger('pointerdown', 0.98);
+  await expect.poll(x).toBeGreaterThan(0.035);
+  await finger('pointerup', 0.98);
+  await expect.poll(x).toBeCloseTo(0.012, 3);
+  expect(errors).toEqual([]);
+});
+
+test('on a phone: the tag in the grid is short enough to leave the count free', async ({ page }) => {
+  const errors = await setup(page, 'collection');
+  const cell = page.locator('#screen .coll-grid .cell:has(.fin-tag-dubbel)').first();
+  await expect(cell.locator('.fin-tag-dubbel')).toHaveText('Dubbel', { useInnerText: true, ignoreCase: true });
+  const tag = await cell.locator('.fin-tag-dubbel').boundingBox(), count = await cell.locator('.count-badge').boundingBox();
+  expect(tag.x + tag.width).toBeLessThanOrEqual(count.x);
+  expect(errors).toEqual([]);
+});
+
 test.describe('on a desktop', () => {
   test.use(DESKTOP);
 

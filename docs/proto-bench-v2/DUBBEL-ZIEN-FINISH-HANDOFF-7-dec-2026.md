@@ -2,6 +2,18 @@
 
 Status: **design decided by Gandalf on 7 Dec 2026, ready to build.** Branch only (e.g. `feat/finish-dubbel-zien`), never on main; tests green; merge only when Gandalf says so.
 
+## Later rulings (7 Dec): these beat the text below
+Built on `feat/finish-dubbel-zien`. Where the sections below say something else, this list is right.
+- **Nothing shows face down.** The double glow and the "Seeing double…" line come only after the flip, like the other foils.
+- **No drop rates are shown anywhere**, the Store included.
+- **Rank and value:** Holo < Confetti < Wavey < **Dubbel zien** < The Protector's foils. It is the most valuable ordinary finish.
+- **Drop rate: 1 in 1000 packs** (Wavey: 1 in 500). It replaces the last card of the pack, booster and free daily pack.
+- **Value: 30× the plain card** (Wavey: 15×). Lowest grade 9.5; its 10s are numbered, like Confetti and Wavey.
+- Only a player's own pack makes one: never the wheel, deals, trade offers or the Market traders.
+- "Digital only" is under the card's big view. The Collection has no finish filter, so the filter option is in the Market.
+- The 16 tagged cards are `"substance": true` in `prototypes/bench-v2/data/deck.json`. A card without art cannot get the finish.
+- The channel split is a multiply with flat red / cyan (same numbers as the matrix, no SVG filter).
+
 ## What it is
 A new drunk-themed card finish next to Normal, Holo, Confetti and Wavey (formerly Vissa). The art shows double: one copy with only the red channel and one with only the cyan channel (green + blue) sit on top of the art with a screen blend and drift apart in opposite directions, so red/cyan edges appear on everything with contrast. The split follows the tilt and slowly sways on its own, like the room moving a bit.
 

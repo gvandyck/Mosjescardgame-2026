@@ -74,7 +74,8 @@ test('every Energy card, the basic ones too, can be pulled as a Wavey (about 1 i
           for (const c of DECK) { if (c.id === id) { x = before + St.weight(id) / 2; break; } if (taken.indexOf(c.id) < 0) before += St.weight(c.id); }
           return x / total;
         }
-        return 0;                                                          // the version roll: 0 = Wavey
+        const P = window.MOSJES_PACKS;                                     // the version roll: the middle of the Wavey share,
+        return (P.dubbelPct + P.waveyPct / 2) / 100;                       // which lies just past the Dubbel zien share
       };
       return St.roll('obby-crew').some((c) => c.id === id && c.finish === 'wavey');
     });
