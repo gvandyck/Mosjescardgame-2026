@@ -1,0 +1,30 @@
+/* Bench v2: the simpler desktop Lobby (js/app/lobby-wide.js). Midnight Glass tokens only; these classes only exist from 1100px up. */
+@media (min-width: 1100px) {
+  .dglory { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px 20px 16px; overflow: hidden;
+    --glory-w: clamp(190px, 26vh, 300px); }
+  .dglory::before { content: ""; position: absolute; left: 50%; top: 50%; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%;
+    pointer-events: none; opacity: .2; filter: blur(34px); background: radial-gradient(circle, rgba(255,255,255,.7), transparent 70%); }
+  .dglory-hd { align-self: stretch; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 20px; }
+  .dglory .eyebrow, .dworth .eyebrow { margin: 0; letter-spacing: .14em; }
+  .dglory-grader { position: relative; font: 700 13px/1 var(--font-head); color: var(--ui-muted); }
+  .dglory-grader.back { color: var(--ui-coin); }
+  .dglory-slab { position: relative; margin: auto 0; padding: 0; background: none; border: 0; cursor: pointer; color: inherit; }
+  .dglory-worth { position: relative; display: flex; align-items: center; gap: 8px; margin: 0; font: 800 22px/1 var(--font-head); }
+  .dglory.empty { justify-content: center; }
+  .dash-right > .dgoals { flex: none; }
+  .hero-btns a.btn { text-decoration: none; }
+  .dash-right .dwheel .wheel-row { justify-content: center; gap: 32px; }
+  .dash-right .dwheel .wheel-side { flex: 0 1 auto; }
+
+  .dworth { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px; align-items: center; padding: 20px 28px; text-decoration: none; color: var(--ui-text); }
+  .dworth:hover { background: var(--ui-panel-strong); }
+  .dworth-big { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; font: 800 46px/1 var(--font-head); white-space: nowrap; }
+  .dworth-big .coin-ico { width: 30px; height: 30px; }
+  .dworth-diff { margin: 8px 0 0; font: 700 13px/1 var(--font-head); color: var(--ui-muted); }
+  .dworth-diff.up { color: var(--ui-coin); }
+  .dworth-line .mk-spark { height: 74px; }
+  .dworth-line .mk-spark path { stroke: var(--ui-coin); stroke-width: 3; }
+  .dworth-parts { display: flex; justify-content: flex-end; gap: 28px; margin-top: 8px; }
+  .dworth-parts small { margin-right: 8px; font: 600 11px/1 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ui-muted); }
+  .dworth-parts b { font: 800 15px/1 var(--font-head); }
+}
