@@ -318,7 +318,8 @@ describe('the resale wait on bought slabs, when it is switched on (off since 7 D
 
 describe('Trade offers', () => {
   it('never turns a slab into one that sells for more (a 9.5 never becomes a 10); same finish; a grade within ½; never a numbered topper', () => {
-    const r = rng(31), pool = ctx.MOSJES_DECK.cards.map((c: any) => c.id), fins = ['normal', 'holo', 'confetti'];
+    const r = rng(31), pool = ctx.MOSJES_DECK.cards.filter((c: any) => !c.foilOnly).map((c: any) => c.id), fins = ['normal', 'holo', 'confetti'];
+    expect(Of.makeTrade({ id: 'p', cardId: 'protector', grade: 9, finish: 'holo' }, r, sellOf, 0)).toBeNull();   // never offered for
     let close = 0, offers = 0;
     for (let i = 0; i < 3000; i++) {
       const slab = { id: 'x', cardId: pool[Math.floor(r() * pool.length)], grade: 7 + Math.floor(r() * 7) * 0.5, finish: fins[Math.floor(r() * 3)] };

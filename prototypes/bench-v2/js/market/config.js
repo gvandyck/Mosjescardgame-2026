@@ -22,7 +22,7 @@
        cards: add an id here to make it Top Tier; players see a "Top Tier" label on it (js/app/top-tier.js).
        best: the price of its grade 10 copy in the top foil, in place of the card's value × finish × supply. Heat, swing and
        Trending still move it. Every other version and grade, and loose copies, keep their normal price. */
-    topTier: { cards: ['the-protector'], best: 1000000 },
+    topTier: { cards: ['protector'], best: 1000000 },
     /* Supply (Gandalf, 7 Dec: the market responds to packs opened; js/market/supply.js). Copies of the card in that version
        that exist → price factor. Rows [up to this many, factor]; 0 = more than that. Suggested numbers: tune after playtests.
        It is part of the price on screen, for buying and for selling. */
@@ -115,7 +115,7 @@
       count: 3, days: 1, timeZone: 'Europe/Amsterdam',
       // Gandalf, 6 Dec 2026: "add more market sales for holos, maybe ONE confetti". Every day (6 Dec: 3, "so it looks tidy"): 2 deals from gradeFinish
       // (about half of them Holo) + exactly one Confetti deal from `confetti`. Raising `mix` rerolls the current deals once.
-      mix: 5,
+      mix: 6,
       level: [['common', 60], ['rare', 30], ['chase', 10]],
       // [finish, grade, weight out of 100]
       gradeFinish: [['normal', 8.5, 12], ['normal', 9, 28], ['normal', 9.5, 10], ['normal', 10, 4],

@@ -50,6 +50,7 @@
     /* A card's pull weight (Gandalf, 7 Dec 2026: only strength decides it, stronger = rarer): js/market/card-values.js,
        or config.dropWeightOverride. A higher weight is pulled more often; 1 for every card when the values aren't loaded. */
     weight(id) {
+      if ((Store.card(id) || {}).foilOnly) return 0.01;   // never drawn by weight (see roll); this only ranks it as the rarest
       const o = global.MosjesMarketConfig && global.MosjesMarketConfig.dropWeightOverride, V = global.MosjesCardValues;
       return (o && o[id]) || (V && V[id] && V[id].weight) || 1;
     },
@@ -65,7 +66,8 @@
     chance(packId, id) {
       const pk = Store.pack(packId);
       if (!pk || !Store.card(id)) return 0;
-      const w = DECK.cards.map((c) => Store.weight(c.id)), n = pk.slots.length, sum = (t) => w.reduce((s, x) => s + 1 - Math.exp(-x * t), 0);
+      if (Store.card(id).foilOnly) return pk.slots.some((s) => s.holo || s.confetti) ? 1 / P.foilOnly.oneIn : 0;
+      const w = DECK.cards.filter((c) => !c.foilOnly).map((c) => Store.weight(c.id)), n = pk.slots.length, sum = (t) => w.reduce((s, x) => s + 1 - Math.exp(-x * t), 0);
       let a = 0, b = 1;
       while (sum(b) < n && b < 1e12) b *= 2;
       for (let i = 0; i < 60; i++) { const t = (a + b) / 2; if (sum(t) < n) a = t; else b = t; }
@@ -77,10 +79,21 @@
        the card (only the last slot has them: BUILD-DECISIONS.md). One roll per slot for the card, one for the version. */
     roll(packId) {
       const pk = Store.pack(packId), taken = {};
+      const rare = DECK.cards.filter((c) => c.foilOnly), share = rare.length ? rare.length / P.foilOnly.oneIn : 0;
       const cards = pk.slots.map((slot) => {
-        const c = Store.pickWeighted(DECK.cards.filter((x) => !taken[x.id]), Store.rng());
+        const shiny = !!(slot.holo || slot.confetti);
+        let r = Store.rng(), c = null;
+        /* Foil-only cards (data/packs.json foilOnly): the top of the shiny slot's card roll, each 1 in oneIn. */
+        if (shiny && share) {
+          if (r >= 1 - share) c = rare[Math.min(rare.length - 1, Math.floor((r - (1 - share)) / share * rare.length))];
+          else r /= 1 - share;
+        }
+        if (!c) c = Store.pickWeighted(DECK.cards.filter((x) => !x.foilOnly && !taken[x.id]), r);
         let finish = 'normal';
-        if (slot.holo || slot.confetti) {
+        if (c.foilOnly) {
+          const S = P.foilOnly.split, f = Store.rng() * (S.holo + S.confetti + S.wavey);
+          finish = f < S.wavey ? 'wavey' : f < S.wavey + S.confetti ? 'confetti' : 'holo';
+        } else if (shiny) {
           const f = Store.rng() * 100;
           // One version per card, the rarest first: Wavey (P.waveyPct, not listed in the drop rates), Confetti, Holo.
           const v = slot.confetti ? P.waveyPct || 0 : 0, c1 = v + (slot.confetti || 0);

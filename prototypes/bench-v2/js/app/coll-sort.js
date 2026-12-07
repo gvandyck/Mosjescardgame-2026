@@ -8,7 +8,8 @@
   'use strict';
   const SORTS = [['number', '#'], ['value', 'Value'], ['rarity', 'Rarity']];
   /* The harder a card is to pull, the higher it ranks (its pull weight, js/market/card-values.js). */
-  const pullRank = (id) => { const v = (global.MosjesCardValues || {})[id]; return v ? -v.weight : 0; };
+  const foilOnly = (id) => !!(((global.MOSJES_DECK || {}).cards || []).find((c) => c.id === id) || {}).foilOnly;
+  const pullRank = (id) => { const v = (global.MosjesCardValues || {})[id]; return v && !foilOnly(id) ? -v.weight : 0; };   // a foil-only card is the hardest of all
   const bestFinish = (p, id) => global.MosjesCopies.best(p, id);
   const finRank = (p, id) => global.MosjesCopies.FINISH_RANK[bestFinish(p, id)] || 0;
   const worth = (p, id) => (global.MosjesWorth ? global.MosjesWorth.copy(id, global.MosjesCopies.bestCopy(p, id) || bestFinish(p, id)) : 0);

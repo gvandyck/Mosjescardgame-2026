@@ -85,12 +85,13 @@ describe('Damage maths (RULES.md §7)', () => {
     const s2 = board({ active: mos('ronald-dr-phill-osoof', [EN.C]) }, { active: mos('michelle-iron-tuk') });
     expect(E.calcAttack(s2, s2.players[0].active, s2.players[1].active, 0).total).toBe(20 + 20 - 10);
   });
-  it('The Protector takes 30 off when the defender plays it', () => {
-    const s = board({ active: mos('jeffrey-strongman', [EN.P, EN.P, EN.P]) }, { active: mos('gandoe-cloude-wizard', [EN.D]), hand: ['the-protector'] });
+  it('The Protector: your Mosje takes nothing and the attacker takes that damage instead', () => {
+    const s = board({ active: mos('jeffrey-strongman', [EN.P, EN.P, EN.P]) }, { active: mos('gandoe-cloude-wizard', [EN.D]), hand: ['protector'] });
     let s2 = E.apply(s, { type: 'attack', index: 1 });
-    expect(s2.queue[0]).toMatchObject({ type: 'react', kind: 'attack', player: 1, options: ['the-protector'] });
+    expect(s2.queue[0]).toMatchObject({ type: 'react', kind: 'attack', player: 1, options: ['protector'] });
     s2 = E.apply(s2, { type: 'respond', use: true, pay: [] });
-    expect(s2.players[1].active.damage).toBe(60 + 20 - 30);
+    expect(s2.players[1].active.damage).toBe(0);
+    expect(s2.players[0].active.damage).toBe(60 + 20);
     expect(s2.current).toBe(1); // attacking ended the turn
   });
 });

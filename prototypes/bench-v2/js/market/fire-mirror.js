@@ -54,7 +54,9 @@
     F.uid = uid;
     const fs = F.fs(), waits = [];
     const named = (o) => { global.MosjesFinishNames.upgrade(o); return o; };
-    const list = (snap) => snap.docs.map((d) => named(Object.assign({}, d.data(), { id: d.id })));
+    /* Records about a card taken out of the game stay unseen (js/app/recall.js); a sold listing still pays its seller. */
+    const list = (snap) => snap.docs.map((d) => named(Object.assign({}, d.data(), { id: d.id })))
+      .filter((x) => x.status === 'sold' || !global.MosjesRecall.about(x));
     const sub = (q, apply) => waits.push(new Promise((res, rej) => {
       let first = true;
       F.subs.push(fs.onSnapshot(q, (snap) => { apply(snap); if (first) { first = false; res(); } changed(); },
@@ -79,7 +81,10 @@
     sub(fs.query(F.col('listings'), fs.where('status', '==', 'open')), (s) => { F.open = list(s); });
     sub(fs.query(F.col('listings'), fs.where('seller', '==', uid)), (s) => { F.myListings = list(s); });
     sub(F.col('stock'), (s) => { F.stock = list(s); });
-    sub(F.ref('marketPlayers/' + uid), (s) => { F.me = s.exists() ? named(s.data()) : {}; });
+    sub(F.ref('marketPlayers/' + uid), (s) => {
+      F.me = s.exists() ? named(s.data()) : {};
+      if (F.me.offers) F.me.offers.list = global.MosjesRecall.records(F.me.offers.list);
+    });
     sub(fs.query(F.col('sales'), fs.orderBy('t', 'desc'), fs.limit(C().salesKept)), (s) => { F.sales = list(s); });
     F.ready = Promise.all(waits).catch((e) => { F.ready = null; throw e; });
     return F.ready;

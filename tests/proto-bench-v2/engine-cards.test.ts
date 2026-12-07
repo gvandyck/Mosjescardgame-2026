@@ -162,7 +162,7 @@ describe('New Energy and Places', () => {
     let k = board({ active: mos('binti-sharp-tongue', [], 50), hand: ['kannetje-melk'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'k', id: 'ronnies-kitchen', owner: 0 } });
     k = E.apply(k, { type: 'attach', uid: hand(k, 0, 'kannetje-melk'), target: k.players[0].active.uid });
     expect(k.players[0].active.damage).toBe(30);
-    const d = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-cloude-wizard', ['D']), hand: ['the-protector'] }, { place: { uid: 'd', id: 'dooie-boel', owner: 0 } });
+    const d = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-cloude-wizard', ['D']), hand: ['protector'] }, { place: { uid: 'd', id: 'dooie-boel', owner: 0 } });
     expect(attack(d, 1).queue).toHaveLength(0);
   });
 });
@@ -349,7 +349,7 @@ describe('Draft Mosjes of 5 Dec 2026: Aad, The Master Key and Chris, Widestance'
     expect(E.attackInfo(plain, 0)[1].calc.total).toBe(50);
     const g = board({ active: mos('aad-master-key', ['C', 'C', 'C']), bench: [mos('gandoe-destroyer')] }, { active: mos('dj-8020') });
     expect(E.attackInfo(g, 0)[1].calc.total).toBe(70);
-    let s = board({ active: mos('aad-master-key', ['C', 'C', 'C']) }, { active: mos('jeffrey-strongman', ['P']), bench: [mos('youri-speedrunner')], hand: ['the-protector'] });
+    let s = board({ active: mos('aad-master-key', ['C', 'C', 'C']) }, { active: mos('jeffrey-strongman', ['P']), bench: [mos('youri-speedrunner')], hand: ['protector'] });
     s = attack(s, 1);                                   // they could answer Op Slot itself with The Protector: pass
     if (s.queue.length) s = pass(s);
     expect(s.players[1].noSnelleUntil).toBe(5);
@@ -408,7 +408,7 @@ describe('Draft Mosjes of 5 Dec 2026: Aad, The Master Key and Chris, Widestance'
     for (let seed = 0; seed < 40; seed++) {
       const deck = ['dumbbells', 'koksmes', 'energy-creative', 'energy-physical', 'hawaiishirt', 'energy-creative', 'energy-physical', 'energy-physical', 'mouse', 'energy-creative'];
       let s = board({ active: mos('aad-master-key', ['C']), bench: [mos('chris-widestance', ['P']), mos('gandoe-destroyer')], deck, hand: ['je-weet-niet'] },
-        { active: mos('chris-widestance', ['P']), bench: [mos('aad-master-key'), mos('dj-8020')], deck, hand: ['the-protector'] }, { seed: 'aad' + seed });
+        { active: mos('chris-widestance', ['P']), bench: [mos('aad-master-key'), mos('dj-8020')], deck, hand: ['protector'] }, { seed: 'aad' + seed });
       for (let i = 0; i < 400 && s.phase !== 'over'; i++) s = E.apply(s, B.next(s, E.actor(s)) || { type: 'endTurn' });
     }
   });

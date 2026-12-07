@@ -56,10 +56,11 @@
     def.tools.forEach((t) => { if (PETS[t.id]) sub(E.nm(t), E.petReduction(t.id, def)); });
     if (def.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(def, ['Coert'])) sub("Coert's Bong", 20);
     if (def.chillOn === s.turn) sub('Laat me chillen!', 20);
-    if (opts.protector) sub('The Protector', 30);
     let total = Math.max(0, first + plus - minus);
     if (def.shieldOn === s.turn) { parts.push(['Over Alle Daken: no damage', -total]); total = 0; }
-    return { total, parts, ko: total >= hp, canKo: total >= hp, hpLeft: hp };
+    let back = 0;   // The Protector: your Mosje takes nothing, the attacker takes it instead
+    if (opts.protector && total > 0) { back = total; total = 0; parts.push(['The Protector', -back]); }
+    return { total, back, parts, ko: total >= hp, canKo: total >= hp, hpLeft: hp };
   }
 
   E.mathLine = function (calc) {

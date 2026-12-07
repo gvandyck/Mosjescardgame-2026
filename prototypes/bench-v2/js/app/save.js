@@ -30,6 +30,8 @@
       if (!data || data.v !== VERSION || typeof data.profiles !== 'object') return blank();
       // A foil that got a new name (js/app/finish-names.js): carried over and written back at once.
       if (raw.indexOf('"vissa"') >= 0 && global.MosjesFinishNames && global.MosjesFinishNames.upgrade(data.profiles)) write(data);
+      // A card taken back out of the game (js/app/recall.js): old copies move to the hidden backup.
+      if (raw.indexOf('"the-protector"') >= 0 && global.MosjesRecall && Object.values(data.profiles).map((p) => global.MosjesRecall.player(p)).some(Boolean)) write(data);
       if (data.current && !data.profiles[data.current]) data.current = null;
       return data;
     } catch (e) { return blank(); }

@@ -53,6 +53,12 @@
         def.damage += f.calc.total;
         E.log(s, E.mathLine(f.calc) + ' damage to ' + E.nm(def) + '.', { p, big: true });
       }
+      /* Redirected attack damage: it is not "put on" the attacker, so Afblijven! does not stop it. */
+      const att = s.players[p].active;
+      if (f.calc.back && att) {
+        att.damage += f.calc.back;
+        E.log(s, 'The Protector: ' + E.nm(att) + ' takes ' + f.calc.back + ' damage instead.', { p: E.other(p), big: true });
+      }
       if (f.calc.total > 0) E.offerReact(s, E.other(p), 'damaged', {});
     },
     effects(s, f) {

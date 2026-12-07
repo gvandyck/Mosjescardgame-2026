@@ -17,7 +17,7 @@ service cloud.firestore {
 
     function validPlayer(d) {
       return d.keys().hasOnly(['name', 'createdAt', 'lastSeen', 'coins', 'collection', 'copies', 'seen', 'packs',
-                               'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion', 'deck'])
+                               'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion', 'deck', 'recalled'])
         && d.keys().hasAll(['name', 'coins', 'saveVersion'])
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
         && d.coins is int && d.coins >= 0
@@ -28,8 +28,13 @@ service cloud.firestore {
         && (!('packs' in d) || d.packs is map)
         && (!('slabs' in d) || d.slabs is list)
         && (!('stats' in d) || d.stats is map)
-        && (!('daily' in d) || d.daily is map);
+        && (!('daily' in d) || d.daily is map)
+        && (!('recalled' in d) || d.recalled is map);
     }
+    // The first The Protector is out of the game (7 Dec 2026, js/app/recall.js): its backup in a save is never dropped
+    // (so a tab still on the old game can't write its copies back), and the Market moves no copy of it.
+    function keepsRecalled() { return !('recalled' in resource.data) || 'recalled' in request.resource.data; }
+    function recalledCard(id) { return id == 'the-protector'; }
 
     match /allowlist/{email} {
       allow read: if signedIn() && myEmail() == email;   // you may check your own invite, nothing else
@@ -39,7 +44,7 @@ service cloud.firestore {
     match /players/{uid} {
       allow read: if isMe(uid);
       allow create: if isMe(uid) && validPlayer(request.resource.data) && request.resource.data.coins == 500;
-      allow update: if isMe(uid) && validPlayer(request.resource.data);
+      allow update: if isMe(uid) && validPlayer(request.resource.data) && keepsRecalled();
       allow delete: if false;
     }
 
@@ -88,7 +93,7 @@ service cloud.firestore {
     // A Wavey never reaches the Market (Gandalf, 7 Dec): not on the shelf, not listed, not as a deal. 'vissa' is its first
     // name: a tab that still runs the old version must not get one through either.
     function validSlab(s) {
-      return s is map && s.cardId is string && s.grade is number && s.grade >= 1 && s.grade <= 10 && !(s.get('finish', 'normal') in ['wavey', 'vissa']);
+      return s is map && s.cardId is string && !recalledCard(s.cardId) && s.grade is number && s.grade >= 1 && s.grade <= 10 && !(s.get('finish', 'normal') in ['wavey', 'vissa']);
     }
     // The 10 traders (js/market/config.js npcs.traders).
     function trader(who) { return who in ['bot:npc-fleur', 'bot:npc-sem', 'bot:npc-noor', 'bot:npc-bas', 'bot:npc-daan', 'bot:npc-lotte', 'bot:npc-finn', 'bot:npc-sara', 'bot:npc-max', 'bot:npc-evi']; }
@@ -165,7 +170,7 @@ service cloud.firestore {
       allow create: if marketOpen() && signedIn() && validStock(request.resource.data)
         // a quick sell or trade puts it there with its own NEW sale row, under an id that was never sold or bought before
         && (booster(id, request.resource.data) || (noSaleYet('Q' + id) && noSaleYet('S' + id) && saleAfter('Q' + id)));
-      allow delete: if marketOpen() && signedIn() && saleAfter('S' + id) && (
+      allow delete: if marketOpen() && signedIn() && saleAfter('S' + id) && !recalledCard(resource.data.get('cardId', '')) && (
         // you buy it: your coins drop by exactly the price on the sale
         (saleData('S' + id).buyer == request.auth.uid && saleData('S' + id).price > 0 && coinsAfter() == coinsBefore() - saleData('S' + id).price)
         // the rival trader takes it, and only once its time is up
@@ -187,7 +192,7 @@ service cloud.firestore {
         && shortName(request.resource.data.sellerName) && request.resource.data.ends is number
         && request.resource.data.price is int && request.resource.data.price >= 50 && validSlab(request.resource.data.slab);
       allow update: if marketOpen() && signedIn() && (
-        (resource.data.status == 'open' && resource.data.seller != request.auth.uid
+        (resource.data.status == 'open' && resource.data.seller != request.auth.uid && !recalledCard(resource.data.slab.cardId)
           && changed().hasOnly(['status', 'buyer', 'buyerName', 'soldAt'])
           && request.resource.data.status == 'sold' && request.resource.data.buyer == request.auth.uid
           && shortName(request.resource.data.buyerName)
@@ -210,6 +215,7 @@ service cloud.firestore {
       allow create: if marketOpen() && signedIn() && request.resource.data.soldTo == null && request.resource.data.price is int
         && validSlab(request.resource.data) && id in getAfter(/databases/$(db)/documents/market/world).data.dealIds;
       allow update: if marketOpen() && signedIn() && resource.data.soldTo == null && changed().hasOnly(['soldTo', 'soldName'])
+        && !recalledCard(resource.data.get('cardId', ''))
         && request.resource.data.soldTo == request.auth.uid && shortName(request.resource.data.soldName) && saleAfter('D' + id)
         && saleData('D' + id).price >= resource.data.price && coinsAfter() == coinsBefore() - saleData('D' + id).price;
       // the buyer takes it back within 2 minutes: the deal is for sale again
