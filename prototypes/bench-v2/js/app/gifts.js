@@ -27,7 +27,10 @@
     // Gandalf, 7 Dec: "if hes got 60, make it 1337 coins". `set` replaces the coins instead of adding, once only.
     // Keep it after Coert's other presents: one he had not collected yet must not land on top of the 1337.
     { id: 'coert-set-1337-7dec', set: 1337, match: (p) => /^coert/i.test(String(p.name || '').trim()),
-      text: 'Gandalf set your coins to 1337!' }
+      text: 'Gandalf set your coins to 1337!' },
+    // Gandalf, 7 Dec: "give me 50k" (his own account, named Gandalf). Added on top, once.
+    { id: 'gandalf-50000-7dec', coins: 50000, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
+      text: 'Your present: +50000 coins!' }
   ];
 
   /* In a change of the player (p is changed in place). Returns the presents given now ([] for none). */
