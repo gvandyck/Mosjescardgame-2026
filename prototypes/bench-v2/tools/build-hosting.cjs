@@ -38,16 +38,21 @@ for (const rel of [...found].sort()) {
   fs.copyFileSync(src, path.join(DIST, rel));
   bytes += fs.statSync(src).size;
 }
-/* The site root forwards to the game (keeps the repo layout, so the game's own address stays /prototypes/bench-v2/). */
+/* The site root forwards to the game (keeps the repo layout, so the game's own address stays /prototypes/bench-v2/).
+   It carries the game page's own app-icon tags, so a bookmark of the root address gets the icon too. */
+const ICONS = (fs.readFileSync(path.join(BENCH, 'index.html'), 'utf8')
+  .match(/<(?:link rel="(?:icon|apple-touch-icon|manifest)"|meta name="apple-mobile-web-app-title")[^>]*>/g) || [])
+  .join('').replace(/href="/g, 'href="prototypes/bench-v2/');
 fs.writeFileSync(path.join(DIST, 'index.html'), '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex">' +
-  '<meta http-equiv="refresh" content="0; url=prototypes/bench-v2/"><title>MOSJES</title><a href="prototypes/bench-v2/">MOSJES Bench</a>');
+  '<meta http-equiv="refresh" content="0; url=prototypes/bench-v2/"><title>MOSJES</title>' + ICONS + '<a href="prototypes/bench-v2/">MOSJES Bench</a>');
 fs.writeFileSync(path.join(DIST, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
 
 /* Fresh code on every visit (Gandalf, 5 Dec 2026: his phone kept week-old menu code, so pages looked different).
    eightytwenty.nl sent js/css with "keep 7 days": the .htaccess makes the browser check first (Firebase does this in
    firebase.json), and a build stamp on every script/style in index.html gets phones past copies they already hold. */
 fs.writeFileSync(path.join(DIST, '.htaccess'), '<IfModule mod_headers.c>\n' +
-  '  <FilesMatch "\\.(html|js|mjs|css|json)$">\n    Header set Cache-Control "no-cache"\n  </FilesMatch>\n</IfModule>\n');
+  '  <FilesMatch "\\.(html|js|mjs|css|json|webmanifest)$">\n    Header set Cache-Control "no-cache"\n  </FilesMatch>\n</IfModule>\n' +
+  '<IfModule mod_mime.c>\n  AddType application/manifest+json .webmanifest\n</IfModule>\n');
 const STAMP = Date.now().toString(36), PAGE = path.join(DIST, 'prototypes/bench-v2/index.html');
 fs.writeFileSync(PAGE, fs.readFileSync(PAGE, 'utf8').replace(/((?:src|href)="(?!https?:|\/\/)[^"?#]+\.(?:js|css))"/g, '$1?v=' + STAMP + '"'));
 console.log('Bench hosting build: ' + found.size + ' assets (' + (bytes / 1048576).toFixed(1) + ' MB) → ' + path.relative(ROOT, DIST));
