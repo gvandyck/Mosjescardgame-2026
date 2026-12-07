@@ -1,0 +1,9 @@
+/* Bench v2: the "new version" bar (js/app/new-version.js, 7 Dec 2026). The same glass bar as the buy Undo (buy-hold.css),
+   above the bottom menu; below sheets and pop-ups, so it never covers a question. Midnight Glass tokens only. */
+.nv-bar { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 39;
+  display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 24px); padding: 8px 8px 8px 16px;
+  background: var(--ui-scrim); border: 1px solid var(--ui-line); border-radius: var(--r-btn); color: var(--ui-text); font: 500 14px/1.35 var(--font-body); }
+.nv-bar .btn.primary { min-height: 44px; white-space: nowrap; background: var(--brand-red); color: var(--brand-red-text); box-shadow: none; }
+.nv-x { all: unset; cursor: pointer; min-width: 32px; height: 44px; display: grid; place-items: center; color: var(--ui-muted); font-size: 20px; }
+.nv-x:focus-visible { outline: 3px solid var(--ui-line); }
+@media (min-width: 1100px) { .nv-bar { bottom: 24px; } }
