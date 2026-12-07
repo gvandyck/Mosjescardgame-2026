@@ -1,13 +1,13 @@
 /* Bench v2: sell a raw (not slabbed) copy to the shop (Gandalf, 6 Dec 2026; one price since 7 Dec).
-   Price = 8% (config.rawSell.share) of the card's value at the copy's grade and finish (js/market/prices.js value(),
-   without the market's swings), at least 1. So a better copy never pays less than a worse one; a good one
-   is worth much more slabbed (the hint in js/app/slabs.js).
+   Every copy of a card in one finish pays the SAME (Gandalf, 7 Dec: the price must not give the grade away):
+   8% (config.rawSell.share) of the card's average value over the grades such a copy is pulled with
+   (js/market/prices.js value(), without the market's swings), at least 1.
    Any copy may be sold, even the last one or one in your deck (the deck then misses it). The button lives in the Collection's
    Condition block (js/app/slabs.js). isFresh() stays for old callers and is always false.
    MosjesSellRaw.price(cardId, copyOrFinish) / .sell(cardId, copyIndex) / .isFresh(copy) / .fullIn(copy). */
 (function (global) {
   'use strict';
-  const CFG = () => (global.MosjesMarketConfig && global.MosjesMarketConfig.rawSell) || { share: 0.08, typicalGrade: 8, min: 1 };
+  const CFG = () => (global.MosjesMarketConfig && global.MosjesMarketConfig.rawSell) || { share: 0.08, min: 1 };
   const FRESH_MS = 24 * 3600 * 1000;
   const Save = () => global.MosjesSave;
 
@@ -18,12 +18,13 @@
     const h = Math.ceil((copy.got + FRESH_MS - Date.now()) / 3600000);
     return h <= 0 ? 'in a few minutes' : 'in ' + h + (h === 1 ? ' hour' : ' hours');
   }
-  /* copyOrFinish: a copy ({ finish, scores }) or just a finish (then it counts as a typical copy: grade 8). */
+  /* copyOrFinish: a copy ({ finish }) or just a finish. Its scores are never looked at. */
   function price(cardId, copyOrFinish) {
-    const c = typeof copyOrFinish === 'object' && copyOrFinish ? copyOrFinish : { finish: copyOrFinish }, k = CFG();
-    const g = c.scores && global.MosjesCopies ? global.MosjesCopies.gradeOfCopy(c) : 0, M = global.MosjesMarketPrices;
-    const grade = g > 0 ? g : k.typicalGrade;
-    return Math.max(k.min || 1, Math.round(k.share * M.value(cardId, grade, c.finish || 'normal')));
+    const finish = (typeof copyOrFinish === 'object' && copyOrFinish ? copyOrFinish.finish : copyOrFinish) || 'normal';
+    const k = CFG(), M = global.MosjesMarketPrices, floor = ((global.MosjesMarketConfig || {}).finishMinGrade || {})[finish] || 0;
+    let sum = 0, weight = 0;
+    global.MosjesCopies.ODDS.forEach(([g, w]) => { if (g >= floor) { sum += M.value(cardId, g, finish) * w; weight += w; } });
+    return Math.max(k.min || 1, Math.round(k.share * sum / weight));
   }
 
   /* Take copy i out of the collection (and the deck), add the coins. Returns { coins } or { error }. */

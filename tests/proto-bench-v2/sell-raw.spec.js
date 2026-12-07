@@ -1,6 +1,6 @@
-// Bench v2: sell a raw copy to the shop from the Collection (Gandalf, 6 Dec 2026; one price since 7 Dec). The price is 8% of
-// the card's value at the copy's grade and finish (config.rawSell); any copy may be sold, even one in your deck or the last
-// one. A better copy never pays less. Phone and desktop.
+// Bench v2: sell a raw copy to the shop from the Collection (Gandalf, 6 Dec 2026). Every copy of a card in one finish pays
+// the same, 8% of its average value over the pulled grades (Gandalf, 7 Dec: the price must not give the grade away); any
+// copy may be sold, even one in your deck or the last one. No "Slab it first" hint. Phone and desktop.
 // Run: BENCH_PORT=5522 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs sell-raw
 import { test, expect } from '@playwright/test';
 
@@ -28,19 +28,20 @@ async function openCard(page, id) {
 }
 
 const S = (n) => ({ centering: n, corners: n, surface: n, print: n, v: 2 });
-test('prices: the card base price at the copy grade × finish (a better condition pays more, a stronger card pays more)', async ({ page }) => {
+test('prices: one price per card and finish, whatever the grade (a stronger card and a shinier finish pay more)', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate((S) => {
     const R = window.MosjesSellRaw, M = window.MosjesMarketPrices, id = 'michelle-iron-tuk', e = 'energy-physical';
     const at = (cid, g, f) => R.price(cid, { finish: f || 'normal', scores: S[g] });
-    return { g7: at(id, 7), g8: at(id, 8), g10: at(id, 10), holo: at(id, 8, 'holo'), conf: at(id, 8, 'confetti'), energy10: at(e, 10), energy7: at(e, 7),
-      want: ['normal', 'holo', 'confetti'].map((f) => Math.round(0.08 * M.gradePrice(id, 8) * M.finishFactor(f, 8))), bare: R.price(id, 'normal'), fresh: R.isFresh({ finish: 'normal' }) };
+    const odds = window.MosjesCopies.ODDS, total = odds.reduce((a, o) => a + o[1], 0);
+    return { g7: at(id, 7), g8: at(id, 8), g10: at(id, 10), holo: at(id, 8, 'holo'), conf: at(id, 8, 'confetti'), energy: at(e, 10),
+      average: Math.round(0.08 * odds.reduce((a, [g, w]) => a + M.value(id, g, 'normal') * w, 0) / total),
+      low: Math.round(0.08 * M.value(id, 7, 'normal')), high: Math.round(0.08 * M.value(id, 10, 'normal')), bare: R.price(id, 'normal'), fresh: R.isFresh({ finish: 'normal' }) };
   }, { 7: S(7), 8: S(8), 10: S(10) });
-  expect(r.g10).toBeGreaterThan(r.g8); expect(r.g8).toBeGreaterThan(r.g7);
-  expect([r.g8, r.holo, r.conf]).toEqual(r.want);
-  expect(r.bare).toBe(r.g8);                       // just a finish = a typical copy (grade 8)
-  expect(r.energy10).toBeGreaterThan(r.energy7); expect(r.energy7).toBeGreaterThanOrEqual(1);
-  expect(r.g8).toBeGreaterThan(r.energy10);        // a strong Rare at 8 beats the weakest common at 10
+  expect([r.g7, r.g8, r.g10, r.bare]).toEqual([r.average, r.average, r.average, r.average]);   // the grade never shows in the price
+  expect(r.average).toBeGreaterThan(r.low); expect(r.average).toBeLessThan(r.high);
+  expect(r.holo).toBeGreaterThan(r.g8); expect(r.conf).toBeGreaterThan(r.holo);
+  expect(r.g8).toBeGreaterThan(r.energy); expect(r.energy).toBeGreaterThanOrEqual(1);
   expect(r.fresh).toBe(false);
 });
 
@@ -70,6 +71,7 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       const plain = await page.evaluate(() => window.MosjesSellRaw.price('michelle-iron-tuk', { finish: 'normal', scores: { centering: 9, corners: 9, surface: 9, print: 9, v: 2 } }));
       await page.locator('.coll-view [data-copy="1"]').click();   // the Holo copy, added last
       await expect(page.locator('.coll-view [data-sell]')).toHaveText('Sell for ' + holo);
+      await expect(page.locator('.coll-view [data-slab-hint]')).toHaveCount(0);   // a 9 gets no hint any more
       if (SHOTS) { await page.waitForTimeout(1500); await page.screenshot({ path: SHOTS + '/sell-raw-' + vp.size.width + '.png' }); }
       await page.locator('.coll-view [data-sell]').click();
       await expect(page.locator('.mk-confirm')).toContainText(holo + ' coins');

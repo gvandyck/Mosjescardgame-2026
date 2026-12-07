@@ -212,8 +212,8 @@ If your change touches MP gain, MP costs, level thresholds, or Quest completion 
 
 ---
 
-## ⏸️ Bench v2 is closed to players (since 7 Dec 2026, while the economy is balanced)
-Players see only "Take a break"; Gandalf gets the whole game. The one switch is the Firestore field `site/status.closed` (project mosjes-bench). Only Gandalf decides to open it. Pushing and deploying stays normal and does not reopen it, but merge `origin/bench-live` **before deploying `firestore.rules`**: older rules drop the Market lock. Test: `tests/proto-bench-v2/cloud/closed.spec.js`.
+## ⏸️ Bench v2 "Take a break": closed until 19:45 Amsterdam on 7 Dec 2026, then it opens by itself
+Until then players see only "Take a break, people" with a countdown; Gandalf gets the whole game at all times. The page (`js/app/launch.js`) and `firestore.rules` (`closed()`) use the same moment, 18:45 UTC. The switch is the Firestore document `site/status` (project mosjes-bench; no browser can write it): `closed: true` closes the game until that moment, `closed: false` opens it at once, and `shut: true` closes it again with no end. Pages loaded before this deploy (94a0d04) read only `closed`, so they switch over only when `closed` is set to `false` by hand or the player clicks Reload on the "New version" bar. Pushing and deploying stays normal and does not change the switch, but merge `origin/bench-live` **before deploying `firestore.rules`**: older rules drop the Market lock. Test: `tests/proto-bench-v2/cloud/closed.spec.js`.
 
 ---
 
