@@ -54,19 +54,22 @@ const tapPage = (page) => page.locator('#screen .open-hd h1').click();
 
 test.afterEach(async ({ page }) => { await page.evaluate(() => window.MomentFx && window.MomentFx.hold(false)).catch(() => {}); });
 
-test('An ordinary card (no Mosje, plain) flips at once: no build-up', async ({ page }) => {
+test('A Common card flips at once, a Mosje too: no build-up', async ({ page }) => {
   const errors = await player(page, { 'obby-crew': 1 });
   await force(page, 'rare');
   await ripTo(page);
   await cards(page).first().click();
   await expect(cards(page).first()).toHaveClass(/up/);
   expect((await moment(page)).kind).toBeNull();
+  await last(page).click();   // the Common Mosje
+  await expect(last(page)).toHaveClass(/up/);
+  expect((await moment(page)).kind).toBeNull();
   expect(errors).toEqual([]);
 });
 
-test('Rare: glow → shake → rays behind the card → flip; nothing left over', async ({ page }) => {
+test('Holo: glow → shake → rays behind the card → flip → celebration; nothing left over', async ({ page }) => {
   const errors = await player(page, { 'obby-crew': 1 });
-  await force(page, 'rare');
+  await force(page, 'holo');
   await ripTo(page);
   await expect(last(page)).not.toHaveClass(/gl-/);   // no face-down glow (6 Dec 2026); the build-up starts on the tap
   await last(page).click();
@@ -93,16 +96,18 @@ test('Rare: glow → shake → rays behind the card → flip; nothing left over'
   await noSideScroll(page);
   await stepMoment(page);
   await expect(last(page)).toHaveClass(/up/);
+  expect((await moment(page)).kind).toBe('pull');   // the celebration (fx-pull.spec.js)
+  await tapPage(page);
   expect((await moment(page)).kind).toBeNull();
   await expect(page.locator('.mfx-rays')).toHaveCount(0);
   expect(await page.evaluate(() => { const l = document.getElementById('mfx'); return l ? l.children.length : 0; })).toBe(0);
   await expect(page.locator('#screen .rslot.pfx-on, #screen .pfx-glow, #screen .pfx-busy')).toHaveCount(0);
-  await expect(status(page)).toHaveText('4 to go.');
+  await expect(status(page)).toHaveText('✦ Holo Coert! Worth slabbing.');
   expect(errors).toEqual([]);
 });
 
-// Gandalf, 6 Dec 2026: "remove the holo GLOW when opening packs, it ruins the surprise". A Holo Rare glows gold like any Rare.
-test('Holo: no holo glow face down; a Holo Rare builds up gold, like any Rare', async ({ page }) => {
+// Gandalf, 6 Dec 2026: "remove the holo GLOW when opening packs, it ruins the surprise".
+test('Holo: no glow face down; the build-up has the Holo light', async ({ page }) => {
   await player(page, { 'obby-crew': 1 });
   await force(page, 'holo');
   await ripTo(page);
@@ -111,7 +116,7 @@ test('Holo: no holo glow face down; a Holo Rare builds up gold, like any Rare', 
   await last(page).click();
   expect(await stepUntil(page, 'rays')).toBe('rays');
   const ray = await page.locator('.mfx-rays').evaluate((e) => e.style.getPropertyValue('--ray'));
-  expect(ray).toContain('--tease-gold');
+  expect(ray).toContain('--tease-holo');
   await page.evaluate(() => window.MomentFx.skip());
   await expect(last(page)).toHaveClass(/up/);
 });
@@ -216,20 +221,21 @@ test('Reduced motion with animations Normal: a Confetti tap flips at once', asyn
   expect(errors).toEqual([]);
 });
 
-test('Haptics: a Rare flip buzzes [30,40,60] with animations on, nothing with Off', async ({ page }) => {
+test('Haptics: a Holo flip buzzes [30,40,60] with animations on, nothing with Off', async ({ page }) => {
   await buzzLog(page);
   await player(page, { 'obby-crew': 2 });
-  await force(page, 'rare');
+  await force(page, 'holo');
   await ripTo(page);
   await last(page).click();
   await page.evaluate(() => window.MomentFx.skip());
   await expect(last(page)).toHaveClass(/up/);
   expect(await page.evaluate(() => window.__buzz)).toEqual([[30, 40, 60]]);
-  // Off: the next pack's Rare flips without a buzz.
+  await page.evaluate(() => window.MomentFx.skip());   // close the celebration
+  // Off: the next pack's Holo flips without a buzz.
   await page.evaluate(() => { window.__buzz = []; });
   await page.locator('#screen [data-do=again]').click();
   await expect.poll(() => step(page)).toBe('sealed');
-  await force(page, 'rare');
+  await force(page, 'holo');
   await ripTo(page, { anim: 'off' });
   await last(page).click();
   await expect(last(page)).toHaveClass(/up/);

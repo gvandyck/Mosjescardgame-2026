@@ -33,7 +33,8 @@ async function rip(page, finish, { anim = 'normal', packs = 1 } = {}) {
   await page.evaluate((a) => { window.__bench.anim(a); window.MomentFx.hold(true); }, anim);
   return errors;
 }
-const last = (page) => page.locator('#screen .rcard').last();
+/* The foil card of the pack (a Holo is not always last in the row); the last card when there is none. */
+const last = (page) => page.locator('#screen .rcard[data-finish], #screen .rrow:not(:has([data-finish])) .rslot:last-child .rcard');
 const party = (page) => page.locator('#mfx .pull');
 /* Tap the last card and get past the build-up, to the celebration's first stage. */
 async function turn(page) {

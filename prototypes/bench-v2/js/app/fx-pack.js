@@ -12,7 +12,7 @@
   const glowOf = (c) => (c && (GLOW[c.finish] || GLOW[c.kind])) || '';
   const RAY = { gold: 'var(--tease-gold)', holo: 'var(--tease-holo)', vissa: 'var(--tease-vissa)' };
 
-  /* 'top' for a rainbow glow (Confetti), 'big' for gold / holo (Rare, Holo), null for a quick flip. */
+  /* 'top' for a rainbow glow (Confetti), 'big' for holo, null for a quick flip. */
   function tier(card) {
     const g = glowOf(card);
     return (g === 'rainbow' || g === 'vissa') ? 'top' : (g === 'gold' || g === 'holo') ? 'big' : null;
