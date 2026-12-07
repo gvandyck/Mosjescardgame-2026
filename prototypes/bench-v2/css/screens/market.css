@@ -39,8 +39,6 @@
 .mk-banners { display: flex; flex-direction: column; gap: 10px; }
 .mk-banners:empty { display: none; }
 
-/* new items: dashed outline (deals, offers, the lobby panel) */
-.is-new { outline: 2px dashed var(--ui-coin); outline-offset: 3px; }
 
 /* Weekly Deals */
 .mk-deal-row { display: grid; gap: 12px; }

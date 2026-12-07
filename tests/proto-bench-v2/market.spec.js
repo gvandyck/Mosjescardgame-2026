@@ -150,19 +150,23 @@ test.describe('desktop 1920x1080', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Daily Deals: 3 with a dashed "new" outline, the live price next to it; buying one puts it in the vault', async ({ page }) => {
+  test('Daily Deals: 3, no striped outline, Buy off without the coins, the live price next to it; buying one puts it in the vault', async ({ page }) => {
     const errors = await seeded(page);
-    await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.coins = 99999; }));
+    await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.coins = 0; }));
+    await go(page, 'market');
+    await expect(page.locator('#screen [data-deal]:disabled')).toHaveCount(3);
+    await page.evaluate(() => { window.MosjesSave.changeMe((p) => { p.coins = 99999; }); window.MosjesSave.changeMe((p) => { p.marketSeen = 0; }); });
+    await go(page, 'dashboard');
     await go(page, 'market');
     await expect(page.locator('#screen .mk-deal')).toHaveCount(3);
-    await expect(page.locator('#screen .mk-deal.is-new')).toHaveCount(3);
+    await expect(page.locator('#screen [data-deal]:enabled')).toHaveCount(3);
+    expect(await page.locator('#screen .mk-deal').first().evaluate((e) => getComputedStyle(e).outlineStyle)).toBe('none');
     await expect(page.locator('#screen .mk-deal').first()).toContainText('the live price');
     if (SHOTS) await page.screenshot({ path: SHOTS + '/market-board-1920.png' });
     await page.locator('#screen [data-deal]').first().click();
     await yes(page);
     await expect(page.locator('#screen .mk-msg')).toContainText('Bought');
     expect((await me(page)).slabs.length).toBe(3);
-    await expect(page.locator('#screen .mk-deal.is-new')).toHaveCount(0);   // seen now
     await expect(page.locator('#screen .mk-sold')).toHaveCount(1);
     expect(errors).toEqual([]);
   });
