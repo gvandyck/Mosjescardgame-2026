@@ -176,7 +176,7 @@ test.describe('on a desktop', () => {
     const errors = await setup(page, 'market');
     const choices = async (id) => {
       await page.reload();
-      await expect(page.locator('#screen select[data-f=finish]').first()).toBeVisible();   // the Market is drawn
+      await expect(page.locator('#screen select[data-f=finish]').first()).toBeAttached();   // the Market is drawn (its filters are folded away)
       await page.evaluate((id) => {
         const b = document.createElement('div');
         b.innerHTML = window.MosjesTrackUI.button(id);
