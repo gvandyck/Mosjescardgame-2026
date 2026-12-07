@@ -30,10 +30,9 @@
   /* A slab on the shelf, at the one Buy price. */
   const shelf = (x) => { const live = price(x.cardId, x.grade, x.finish); return Object.assign(F.clone(x), { kind: 'stock', price: P().buyFor(live), live }); };
   const R = () => global.MosjesRivals;
-  const secret = (finish) => global.MosjesCopies.secret(finish);   // never shown in the shared Market (7 Dec)
-  const openListings = () => F.open.filter((l) => l.ends > F.now() && !secret(l.slab.finish));
-  /* What is for sale: no secret version, and not the slabs whose rival's time is up (written down a moment later). */
-  const onShelf = () => F.stock.filter((x) => !secret(x.finish) && !R().gone(x, F.now()));
+  const openListings = () => F.open.filter((l) => l.ends > F.now());
+  /* What is for sale: not the slabs whose rival's time is up (written down a moment later). */
+  const onShelf = () => F.stock.filter((x) => !R().gone(x, F.now()));
   const seen = () => F.me.seen || {};
   const weekDeals = () => { const ids = (F.world || {}).dealIds || []; return F.deals.filter((d) => ids.indexOf(d.id) >= 0); };
   const deals = () => weekDeals().map((d) => {
@@ -109,7 +108,7 @@
       return read(() => {
         const p = me();
         if (!p) return { offers: [] };
-        const now = F.now(), week = T().cycleKey(now, cyc()), free = p.slabs.filter((s) => !s.listing && !secret(s.finish));
+        const now = F.now(), week = T().cycleKey(now, cyc()), free = p.slabs.filter((s) => !s.listing);
         let mine = F.me.offers;
         if (!mine || mine.week !== week || (!mine.list.length && !mine.made && free.length)) {
           const [lo, hi] = (C().trades.perCycle || C().trades.perWeek), n = Math.min(free.length, lo + Math.floor(Math.random() * (hi - lo + 1))), pool = free.slice(), list = [];
@@ -122,12 +121,12 @@
           F.fs().setDoc(F.ref('marketPlayers/' + F.uid), { offers: mine }, { merge: true }).catch((e) => console.error('[market] offers', e));
         }
         const stands = (o) => F.settle(F.view(), now, o);
-        return { offers: mine.list.filter((o) => !o.done && !secret(o.askFinish) && stands(o).ok).map((o) => Object.assign(F.clone(o), { isNew: !seen()[o.id], coins: stands(o).coins,
+        return { offers: mine.list.filter((o) => !o.done && stands(o).ok).map((o) => Object.assign(F.clone(o), { isNew: !seen()[o.id], coins: stands(o).coins,
           askNow: sellOf(o.askCard, o.askGrade, o.askFinish), getNow: sellOf(o.get.cardId, o.get.grade, o.get.finish),
           locked: !!(F.slabOf(p, o.ask) || {}).listing, gone: !F.slabOf(p, o.ask) })) };
       }, { offers: [] });
     },
-    getHistory(cardId) { return read(() => ({ sales: F.sales.filter((x) => (!cardId || x.cardId === cardId) && !secret(x.finish)).map(F.clone) }), { sales: [] }); },
+    getHistory(cardId) { return read(() => ({ sales: F.sales.filter((x) => !cardId || x.cardId === cardId).map(F.clone) }), { sales: [] }); },
     /* The lobby: Trending now, a Confetti 10 deal, how many new deals and offers. */
     getNews(since) {
       return read(() => {

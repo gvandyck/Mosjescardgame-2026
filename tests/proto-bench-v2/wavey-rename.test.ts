@@ -54,11 +54,8 @@ describe('an old save', () => {
 });
 
 describe('Wavey is the same foil as before', () => {
-  it('is called Wavey, is still the top foil and still secret under both names', () => {
+  it('is called Wavey and is still the top foil', () => {
     expect(plain(C.FINISHES)).toEqual(['normal', 'holo', 'confetti', 'wavey']);
-    expect(C.secret('wavey')).toBe(true);
-    expect(C.secret('vissa')).toBe(true);
-    expect(C.secret('confetti')).toBe(false);
     expect(ctx.MosjesMarketConfig.finish.wavey).toBe(15);
     expect(ctx.MosjesMarketConfig.finishMinGrade.wavey).toBe(9.5);
   });

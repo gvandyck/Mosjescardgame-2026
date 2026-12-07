@@ -1,6 +1,6 @@
 // Gandalf, 7 Dec 2026: "selecting the wavey filter shows me options that are not actually wavey..so it doesnt even work"
-// (the same for every Grade / Finish) and "keep any mention of wavey out of the UI/market for now. Wavey will only be
-// availble for the one puuling it from packs". Local market (?local), the same rules as the shared one.
+// (the same for every Grade / Finish). Later that day: "waveys not secret, but super rare. make them the same sellable as
+// other cards" (so they are no longer hidden from the Market). Local market (?local), the same rules as the shared one.
 import { test, expect } from '@playwright/test';
 
 const URL = '/prototypes/bench-v2/index.html?local&dev';
@@ -56,56 +56,58 @@ test('picking a finish or a grade shows only cards with exactly that for sale', 
   expect(errors).toEqual([]);
 });
 
-test('Wavey is nowhere in the Market: no filter option, no stock, no listing, no price line', async ({ page }) => {
+test('Wavey is in the Market like every version: filter option, shelf slab and listing', async ({ page }) => {
   const errors = await seeded(page);
   await market(page);
-  expect(await page.locator('#screen select[data-f=finish] option').allTextContents()).toEqual(['Any', 'Common', 'Holo', 'Confetti']);
-  await page.locator('#screen [data-f=forSale]').check();
-  await expect(tiles(page)).toHaveCount(2);   // the Holo and the plain one
-  await expect(page.locator('#screen')).not.toContainText(/wavey/i);
+  expect(await page.locator('#screen select[data-f=finish] option').allTextContents()).toEqual(['Any', 'Common', 'Holo', 'Confetti', 'Wavey']);
+  await pick(page, 'finish', 'wavey');
+  await expect(tiles(page)).toHaveCount(2);   // Ming on the shelf and Coert's Binti listing
   const seen = await page.evaluate(async () => {
     const M = window.MarketService;
     return { stock: (await M.getStock()).stock.map((x) => x.id), ming: (await M.getCard('ming-natural')).stock.length,
       binti: (await M.getCard('binti-sharp-tongue')).listings.length };
   });
-  expect(seen.stock.sort()).toEqual(['s-holo', 's-plain']);
-  expect(seen.ming).toBe(0);
-  expect(seen.binti).toBe(0);
+  expect(seen.stock.sort()).toEqual(['s-holo', 's-plain', 's-wavey']);
+  expect(seen.ming).toBe(1);
+  expect(seen.binti).toBe(1);
   expect(errors).toEqual([]);
 });
 
-test('your own Wavey slab cannot reach the Market or a friend', async ({ page }) => {
+test('your own Wavey slab sells, lists and shows to friends like any other', async ({ page }) => {
   const errors = await seeded(page);
   await page.evaluate(() => window.MosjesSlabs.open('mine-v'));
-  await expect(page.locator('#screen .mslab.wv')).toHaveCount(1);   // yours still looks like a Wavey
-  await expect(page.locator('#screen [data-do=sell]')).toHaveCount(0);
+  await expect(page.locator('#screen .mslab.wv')).toHaveCount(1);
+  await expect(page.locator('#screen [data-do=sell]')).toHaveCount(1);
   const r = await page.evaluate(async () => {
-    const M = window.MarketService;
-    return { quick: !!(await M.quickSell('mine-v')).error, list: !!(await M.listForPlayers('mine-v', 500, 1)).error,
-      asks: (await M.getTradeOffers()).offers.map((o) => o.ask), showcase: window.MosjesShare.summary(window.MosjesSave.me()).showcase.map((s) => s.finish) };
+    const M = window.MarketService, showcase = window.MosjesShare.summary(window.MosjesSave.me()).showcase.map((s) => s.finish);
+    const list = (await M.listForPlayers('mine-v', 500, 1)).error || '';
+    const mine = window.MosjesSave.me().slabs.find((s) => s.id === 'mine-v');
+    await M.cancelListing(mine.listing);
+    const coins = window.MosjesSave.me().coins, sold = await M.quickSell('mine-v');
+    return { showcase, list, error: sold.error || '', paid: window.MosjesSave.me().coins - coins, left: window.MosjesSave.me().slabs.map((s) => s.id),
+      shelf: (await M.getStock()).stock.some((x) => x.finish === 'wavey' && x.cardId === 'michelle-iron-tuk') };
   });
-  expect(r.quick).toBe(true);
-  expect(r.list).toBe(true);
-  expect(r.asks).not.toContain('mine-v');
-  expect(r.showcase).toEqual(['normal']);
-  await page.evaluate(() => window.MosjesSlabs.open('mine-n'));
-  await expect(page.locator('#screen [data-do=sell]')).toHaveCount(1);   // other slabs sell as before
+  expect(r.showcase).toContain('wavey');
+  expect(r.list).toBe('');
+  expect(r.error).toBe('');
+  expect(r.paid).toBeGreaterThan(0);
+  expect(r.left).toEqual(['mine-n']);
+  expect(r.shelf).toBe(true);
   expect(errors).toEqual([]);
 });
 
-test('a trader whose booster holds a Wavey never puts it on the shelf', async ({ page }) => {
+test('a trader whose booster holds a Wavey puts it on the shelf when it is the best card', async ({ page }) => {
   const errors = await seeded(page);
   const out = await page.evaluate(() => {
     const St = window.MosjesStore, roll = St.roll, cfg = window.MosjesMarketConfig.npcs;
     St.roll = () => [{ id: 'ming-natural', finish: 'wavey' }, { id: 'coert-tech-savant', finish: 'holo' }];
     cfg.boosterEveryDays = 1;
-    const coins = Object.fromEntries(window.MosjesNpcs.list().map((t) => [t.id, 1e6]));
     const night = Date.parse('2026-12-07') + 22.5 * 3600e3;   // each trader opens at its own hour: by now all have
-    const got = window.MosjesNpcs.pulls({ day: '2026-12-07', packed: {}, coins }, [], () => 100, Math.random, night);
+    const got = window.MosjesNpcs.pulls({ packed: {} }, [], (id, g, f) => (f === 'wavey' ? 900 : 100), Math.random, night);
     St.roll = roll;
-    return got.map((x) => x.slab.finish);
+    return got.map((x) => [x.slab.finish, x.slab.grade]);
   });
   expect(out.length).toBeGreaterThan(0);
-  expect(out).not.toContain('wavey');
+  out.forEach(([finish, grade]) => { expect(finish).toBe('wavey'); expect(grade).toBe(9.5); });   // numbered 10s only from players
   expect(errors).toEqual([]);
 });

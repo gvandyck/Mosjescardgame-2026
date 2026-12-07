@@ -90,10 +90,9 @@ service cloud.firestore {
         || (s.kind == 'deal' && getAfter(/databases/$(db)/documents/weeklyDeals/$(s.ref)).data.soldTo == null)
         || (s.kind == 'listing' && getAfter(/databases/$(db)/documents/listings/$(s.ref)).data.status == 'open');
     }
-    // A Wavey never reaches the Market (Gandalf, 7 Dec): not on the shelf, not listed, not as a deal. 'vissa' is its first
-    // name: a tab that still runs the old version must not get one through either.
+    // 'vissa' was the Wavey's first name: a tab that still runs that old version must not get one through.
     function validSlab(s) {
-      return s is map && s.cardId is string && !recalledCard(s.cardId) && s.grade is number && s.grade >= 1 && s.grade <= 10 && !(s.get('finish', 'normal') in ['wavey', 'vissa']);
+      return s is map && s.cardId is string && !recalledCard(s.cardId) && s.grade is number && s.grade >= 1 && s.grade <= 10 && s.get('finish', 'normal') != 'vissa';
     }
     // The 10 traders (js/market/config.js npcs.traders).
     function trader(who) { return who in ['bot:npc-fleur', 'bot:npc-sem', 'bot:npc-noor', 'bot:npc-bas', 'bot:npc-daan', 'bot:npc-lotte', 'bot:npc-finn', 'bot:npc-sara', 'bot:npc-max', 'bot:npc-evi']; }
@@ -268,7 +267,7 @@ service cloud.firestore {
     function validShowSlab(x) {
       return x is map && x.keys().hasOnly(['cardId', 'grade', 'finish', 'cert', 'scores'])
         && x.cardId is string && x.cardId.size() <= 60 && x.grade is number && x.grade >= 1 && x.grade <= 10
-        && x.finish in ['normal', 'holo', 'confetti']   // friends never see the secret foil
+        && x.finish in ['normal', 'holo', 'confetti', 'wavey']
         && (!('cert' in x) || (x.cert is int && x.cert >= 0 && x.cert < 100000000))
         && (!('scores' in x) || validScores(x.scores));
     }

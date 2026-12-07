@@ -15,7 +15,6 @@
   /* What the world keeps about them (old fields, like wallets, are left alone). */
   const state = (s) => { const out = s || {}; out.packed = out.packed || {}; return out; };
 
-  const secret = (x) => !!global.MosjesCopies && global.MosjesCopies.secret(x.finish);
   const wants = (t, cardId, value) => (t.type === 'collector' ? P().friendOf(cardId) === t.friend : t.type === 'rich' ? value >= cfg().topValue : true);
   /* Slabs a trader got recently; older ones stay for sale but don't count. */
   const busy = (stock, id, now) => (stock || []).filter((x) => x.owner === id && (x.inAt || 0) > now - cfg().keepDays * DAY).length >= cfg().holds;
@@ -41,8 +40,7 @@
       const hour = (now - Date.parse(day)) / 3600000 + 1;   // about the hour in Amsterdam
       if (!turn || hour < (i * 5 + 7) % 24 || st.packed[t.id] === day || busy(stock, t.id, now)) return;
       st.packed[t.id] = day;
-      /* A secret version (Wavey) stays out of the Market: a trader never keeps, shows or sells one. */
-      const best = Store.roll(pack.id).filter((c) => !secret(c)).map((c) => ({ cardId: c.id, finish: c.finish, v: valueOf(c.id, 8, c.finish) })).sort((a, b) => b.v - a.v)[0];
+      const best = Store.roll(pack.id).map((c) => ({ cardId: c.id, finish: c.finish, v: valueOf(c.id, 8, c.finish) })).sort((a, b) => b.v - a.v)[0];
       if (!best) return;
       let g = Copies.rollGrade(rng, best.finish);
       if (g >= 10 && (C().toppers || {})[best.finish]) g = 9.5;   // numbered toppers only come from players' cards

@@ -84,9 +84,8 @@ describe('traders: their wallets, their shelf slabs and their buys', () => {
     const pull = (stockId, x) => { const db = as('gan'), b = writeBatch(db); b.set(doc(db, 'stock/' + stockId), x); b.set(doc(db, 'market/npcPacks'), { days: { [BAS]: x.pday } }); return b.commit(); };
     await assertFails(setDoc(doc(as('gan'), 'stock/a'), slab));
     await assertFails(pull(id, { ...slab, markup: 0.01 }));
-    await assertFails(pull(id, { ...slab, finish: 'wavey' }));
     await assertFails(pull(id, { ...slab, finish: 'vissa' }));   // an old tab
-    await assertSucceeds(pull(id, slab));
+    await assertSucceeds(pull(id, { ...slab, finish: 'wavey' }));
     await assertFails(pull(id + '-b', slab));
   });
 });

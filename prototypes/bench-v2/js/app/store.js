@@ -98,7 +98,7 @@
           finish = f < 1 / N.wavey ? 'wavey' : f < 1 / N.wavey + 1 / N.confetti ? 'confetti' : 'holo';
         } else if (shiny) {
           const f = Store.rng() * 100;
-          // One version per card, the rarest first: Wavey (P.waveyPct, not listed in the drop rates), Confetti, Holo.
+          // One version per card, the rarest first: Wavey (P.waveyPct), Confetti, Holo.
           const v = slot.confetti ? P.waveyPct || 0 : 0, c1 = v + (slot.confetti || 0);
           finish = f < v ? 'wavey' : f < c1 ? 'confetti' : f < c1 + (slot.holo || 0) ? 'holo' : 'normal';
         }

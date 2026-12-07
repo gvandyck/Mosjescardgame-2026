@@ -10,8 +10,6 @@
   const cfg = () => C().npcs || {};
   const HOUR = 3600 * 1000;
 
-  /* A secret version stays out of the Market: no rival, never announced (Gandalf, 7 Dec). */
-  const secret = (x) => !!global.MosjesCopies && global.MosjesCopies.secret(x.finish);
   /* Worth shouting about: a 10, a Confetti, or expensive. */
   const big = (x, price) => x.grade >= 10 || x.finish === 'confetti' || price >= cfg().bigPrice;
   /* The rival's time is up: nobody can buy it any more, even before the take is written down. */
@@ -19,7 +17,7 @@
 
   /* Who is after this slab, and when do they strike? o: { value, price, from, rng }. null = nobody. */
   function eye(x, o) {
-    if (!N().on() || secret(x)) return null;
+    if (!N().on()) return null;
     const loud = big(x, o.price);
     if (!loud && o.rng() >= cfg().eyeChance) return null;
     const after = N().list().filter((t) => t.id !== x.owner &&
@@ -33,13 +31,13 @@
      hot: big slabs for sale now, newest first. away: what traders bought since your last visit, big ones first.
      fresh: how many slabs went on the shelf since then. */
   function news(o) {
-    const shelf = o.shelf.filter((x) => !secret(x));
+    const shelf = o.shelf;
     const open = shelf.filter((x) => !gone(x, o.now));
     const when = (x) => x.inAt || x.at || 0;
     const struck = shelf.filter((x) => gone(x, o.now)).map((x) => ({ kind: 'market', t: x.takeAt, cardId: x.cardId, grade: x.grade, finish: x.finish || 'normal',
       price: x.price, buyer: x.rival, buyerName: x.rivalName, sellerName: x.ownerName || null }));   // not written down yet
     /* Bought by a trader: off the shelf, or a player's listing. Not what you just quick sold yourself. */
-    const bought = struck.concat(o.sales || []).filter((s) => (s.kind === 'market' || s.kind === 'listing') && !secret(s) &&
+    const bought = struck.concat(o.sales || []).filter((s) => (s.kind === 'market' || s.kind === 'listing') &&
       String(s.buyer || '').startsWith('bot:') && s.t > o.since && s.t <= o.now);
     return {
       since: o.since,

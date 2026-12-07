@@ -97,7 +97,7 @@ test('every Energy card, the basic ones too, can be pulled as a Wavey (about 1 i
   expect(r.made).toEqual(r.energies);
   const oneIn = 100 / r.waveyPct / r.share;     // boosters per Wavey Energy
   console.log('Wavey Energy: 1 in ' + Math.round(oneIn) + ' boosters; a basic one 1 in ' + Math.round(100 / r.waveyPct / r.basicShare));
-  expect(oneIn).toBeGreaterThan(1300); expect(oneIn).toBeLessThan(1600);
+  expect(oneIn).toBeGreaterThan(1500); expect(oneIn).toBeLessThan(1950);   // about 1 in 1.700 with all the cards of 7 Dec
 });
 
 test('a forced Wavey pull: last, no glow face down, its own finish and tag, saved with a 9.5+ grade; the Store never names it', async ({ page }) => {

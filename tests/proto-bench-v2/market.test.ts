@@ -471,7 +471,7 @@ describe('the traders (Gandalf, 7 Dec): all pay the same and never run out of co
       expect(early.length).toBe(4);   // each at its own hour: four by 8 o'clock
       const late = N().pulls(state, [], value, rng(4), night);
       expect(late.length).toBe(6);   // the rest later that day, nobody twice
-      expect(early.concat(late).every((p: any) => p.slab.cardId === 'kannetje-melk' && !(p.slab.grade >= 10))).toBe(true);
+      expect(early.concat(late).every((p: any) => p.slab.finish === 'wavey' && p.slab.grade === 9.5)).toBe(true);   // the best card, never a 10
       expect(early.every((p: any) => p.slab.inAt <= morning && p.slab.inAt > morning - 3600e3)).toBe(true);
     } finally { delete ctx.MosjesStore; }
   });
@@ -530,11 +530,11 @@ describe('rivals (Gandalf, 7 Dec: "suddenly another NPC maybe bought it"): a clo
     }
     expect(R().eye(slab({ grade: 8 }), { value: 90, price: 108, from: 0, rng: () => 0.9 })).toBeNull();   // an ordinary one is often left alone
   });
-  it('Wavey stays out: no rival, never announced', () => {
-    const v = slab({ finish: 'wavey', owner: 'bot:npc-finn', price: 90, inAt: 1 });
-    expect(R().eye(v, { value: 60, price: 72, from: 0, rng: rng(1) })).toBeNull();
-    const n = R().news({ shelf: [v], sales: [{ kind: 'market', finish: 'wavey', buyer: 'bot:npc-max', t: 5 }], since: 1, now: 10 });
-    expect([n.hot.length, n.sold, n.fresh]).toEqual([0, 0, 0]);
+  it('a Wavey is a big slab like any other: a rival eyes it and it is announced (Gandalf, 7 Dec: not secret)', () => {
+    const v = slab({ finish: 'wavey', owner: 'bot:npc-finn', price: 90, inAt: 2 });
+    expect(R().eye(v, { value: 60, price: 72, from: 0, rng: rng(1) }).rival).toMatch(/^bot:npc-/);
+    const n = R().news({ shelf: [v], sales: [], since: 1, now: 10 });
+    expect(n.hot.length).toBe(1);
   });
   it('quick sell a 10: it goes on the shelf with a clock; after that the rival has it, and "while you were away" says so', async () => {
     const s = giveSlab({ cardId: 'kannetje-melk', grade: 10 });

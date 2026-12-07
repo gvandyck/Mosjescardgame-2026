@@ -78,7 +78,7 @@ describe('what a 100-coin booster brings with perfect play (every card sold loos
         let pack = 0;
         for (const c of g.Store.roll(g.booster.id)) {
           const finish = c.finish || 'normal', copy = { finish, scores: g.Cp.rollScores(g.dice.random, finish) }, raw = g.Raw.price(c.id, copy);
-          const slabbed = g.Cp.secret(finish) ? 0 : sellOf(g, c.id, g.Cp.gradeOf(copy.scores), finish) - fee(g, c.id, finish, express);
+          const slabbed = sellOf(g, c.id, g.Cp.gradeOf(copy.scores), finish) - fee(g, c.id, finish, express);
           pack += Math.max(raw, slabbed);
         }
         worth += pack; if (pack < g.booster.price) lose++;

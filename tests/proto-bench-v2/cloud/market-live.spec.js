@@ -67,7 +67,7 @@ test('an online save from before the rename is carried over at sign-in, nothing 
   const after = await server();
   expect(after.copies['michelle-iron-tuk'].map((c) => [c.uid, c.finish])).toEqual(before.copies['michelle-iron-tuk'].map((c) => [c.uid, c.finish === 'vissa' ? 'wavey' : c.finish]));
   expect([after.coins, after.collection]).toEqual([before.coins, before.collection]);
-  expect((await anna.evaluate(() => MarketService.listForPlayers('o2', 300, 3))).error).toContain('can’t be sold');
+  expect((await anna.evaluate(() => MarketService.listForPlayers('o2', 300, 3))).error).toBeUndefined();   // a Wavey sells like any slab
   expect(anna.errors).toEqual([]);
 });
 

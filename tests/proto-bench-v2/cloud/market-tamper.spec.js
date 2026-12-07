@@ -113,7 +113,7 @@ test('nobody can sweep a slab off the shelf, or take it for 1 coin', async ({ br
   expect(r).toEqual({ asATrader: DENIED, forOneCoin: DENIED });
 });
 
-for (const finish of ['wavey', 'vissa']) test('a Wavey never reaches the shelf or a listing (sent as "' + finish + '")', async ({ browser }) => {
+for (const finish of ['vissa']) test('an old tab can not put a Wavey on the shelf or a listing under its first name ("' + finish + '")', async ({ browser }) => {
   const cheat = await join(browser, 'eve@test.nl', 'Eve', []);
   const r = await cheat.evaluate(async (finish) => {
     const slab = { cardId: 'michelle-iron-tuk', grade: 10, finish, holo: true, at: 1, cert: 1 };

@@ -15,9 +15,6 @@
      foil-only card, each a tier of its own. For sorting and reveal order. */
   const foilOnly = (id) => !!(((global.MOSJES_DECK || {}).cards || []).find((c) => c.id === id) || {}).foilOnly;
   const rank = (cardId, finish) => (FINISH_RANK[finish] || 0) + (FINISH_RANK[finish] && foilOnly(cardId) ? FINISH_RANK.wavey : 0);
-  /* A secret version (Gandalf, 7 Dec: "keep any mention of wavey out of the UI/market for now"): only the player who
-     pulled it ever sees it. It is never offered, sold, listed, traded or shown to a friend. */
-  const secret = (finish) => finish === 'wavey' || finish === 'vissa';   // 'vissa': its name until 7 Dec, still in old records
   /* Does a slab for sale match the Market's Grade / Finish filter? (w.onlyGrade / w.onlyFinish; empty = any) */
   const like = (x, w) => (!w.onlyGrade || +x.grade === w.onlyGrade) && (!w.onlyFinish || (x.finish || 'normal') === w.onlyFinish);
   /* Pull odds (weights) live in the market config (js/market/config.js, Gandalf 2 Dec: one file to tune).
@@ -147,5 +144,5 @@
   }
   const bestCopy = (p, id) => list(p, id)[bestIndex(p, id)] || null;
 
-  global.MosjesCopies = { secret, like, FINISHES, NAMES, FINISH_RANK, rank, ODDS, PARTS, rollGrade, rollScores, scoresFor, gradeOf, half, flawWord, add, take, sync, list, foil, best, bestIndex, bestCopy, gradeOfCopy, ids, spread, upgrade, upgradeAll, needsUpgrade };
+  global.MosjesCopies = { like, FINISHES, NAMES, FINISH_RANK, rank, ODDS, PARTS, rollGrade, rollScores, scoresFor, gradeOf, half, flawWord, add, take, sync, list, foil, best, bestIndex, bestCopy, gradeOfCopy, ids, spread, upgrade, upgradeAll, needsUpgrade };
 })(window);

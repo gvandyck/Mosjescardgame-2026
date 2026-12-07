@@ -266,7 +266,7 @@
   /* A good copy (9 and up, or a foil) is worth much more as a slab: say so next to its loose price (Gandalf, 7 Dec). */
   function slabHint(cardId, copy) {
     const P = global.MosjesMarketPrices, S = global.MosjesSellRaw, fin = copy.finish || 'normal';
-    if (!P || !P.sellFor || Copies.secret(fin)) return '';
+    if (!P || !P.sellFor) return '';
     const g = copy.scores ? Copies.gradeOfCopy(copy) : 0;
     if (!(g >= 9 || (g > 0 && fin !== 'normal'))) return '';
     const gain = P.sellFor(P.live(cardId, g, fin, 1, false), g, fin) - fee(cardId, fin);
@@ -285,10 +285,9 @@
   function gradeCheck(root) {
     root.querySelectorAll('[data-gc]').forEach((el) => {
       const [id, lo, hi, fin] = el.dataset.gc.split('|');
-      if (Copies.secret(fin)) return el.remove();   // not sold on the Market, so no Market price to check
       global.MarketService.gradeCheck(id, +lo, +hi, fin).then((r) => {
         if (r.error || !el.isConnected) return;
-        const U = global.MosjesMarketUI, F = { holo: ' Holo', confetti: ' Confetti' };
+        const U = global.MosjesMarketUI, F = { holo: ' Holo', confetti: ' Confetti', wavey: ' Wavey' };
         el.innerHTML = '<b>Grade check</b> A ' + lo + '–' + hi + (F[fin] || '') + ' slab sells for about ' + U.coins(r.average) + ' on the Market. Grading costs ' + U.coins(r.fee) + '.';
         el.classList.toggle('good', r.average >= r.fee);
       });
@@ -565,7 +564,7 @@
       '<p class="rp-note">Slabbed ' + esc(dateText(s.at)) + '</p></section>' +
       (s.listing ? '<p class="slab-listed"><span class="pin sale">For sale</span> Listed for players: no showcase while it is listed.</p>' : '') +
       '<div class="detail-actions"><button class="btn ' + (on ? '' : 'primary') + ' big" data-do="feature" aria-pressed="' + on + '"' + (s.listing ? ' disabled' : '') + '>' + (on ? 'Your showcase slab' : 'Make it my showcase') + '</button>' +
-      (global.MosjesMarketSell && (s.listing || !Copies.secret(s.finish)) ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="sell"', s.listing ? 'Your listing' : 'Sell this slab') : '') +
+      (global.MosjesMarketSell ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="sell"', s.listing ? 'Your listing' : 'Sell this slab') : '') +
       global.MosjesBuyUI.undo(s, 'big') +
       '<button class="btn big" data-do="how" aria-expanded="false">How grading works</button>' + zoomBtn() + '</div>' +
       '<section class="glass how" hidden><h3>How grading works</h3><ul>' +
@@ -595,7 +594,7 @@
   /* "Sell this slab" becomes "Sell for X" once the Market answers (one number, Gandalf 7 Dec). */
   function sellPrice(el, s) {
     const b = el.querySelector('[data-do="sell"]');
-    if (!b || s.listing || !global.MarketService || Copies.secret(s.finish)) return;
+    if (!b || s.listing || !global.MarketService) return;
     global.MarketService.quote(s.id).then((q) => {
       if (q.error || !b.isConnected || b.disabled) return;
       b.textContent = 'Sell for ' + global.MosjesMarketUI.num(q.sell);

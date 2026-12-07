@@ -58,8 +58,8 @@ describe('Shared profile rules: benchProfiles', () => {
     await assertFails(p({ worth: { total: 1, cards: 1, slabs: 1, coins: 1, secret: 1 } }));
     await assertFails(p({ showcase: [slab({ grade: 11 })] }));
     await assertFails(p({ showcase: [slab({ finish: 'gold' })] }));
-    await assertFails(p({ showcase: [slab({ finish: 'wavey' })] }));   // the secret foil is never shown to friends
-    await assertFails(p({ showcase: [slab({ finish: 'vissa' })] }));
+    await assertSucceeds(p({ showcase: [slab({ finish: 'wavey' })] }));
+    await assertFails(p({ showcase: [slab({ finish: 'vissa' })] }));   // its first name, from an old tab
     await assertFails(p({ showcase: [slab({ owner: 'x' })] }));
     await assertFails(p({ showcase: [slab({ cardId: 'x'.repeat(61) })] }));
   });

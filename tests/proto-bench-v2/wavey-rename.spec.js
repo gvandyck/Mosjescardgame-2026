@@ -62,11 +62,11 @@ test('an old save with a Vissa slab on the Market opens as Wavey, with nothing l
   expect(tile[0]).toMatch(/^wavey(\.png|\.svg)$/);
   expect(tile[1]).toBe(200);
 
-  // Your own listing is still yours; the foil stays out of what others sell.
+  // Your own listing is still yours.
   await go(page, 'market');
   const listing = page.locator('#screen .mk-mine', { hasText: 'Your listings' });
   await expect(listing).toContainText('✦ Wavey');
-  expect(await page.locator('#screen .mk-shelf, #screen .mk-deals').allInnerTexts().then((t) => t.join(' '))).not.toMatch(/wavey|vissa/i);
+  expect(await page.locator('#screen .mk-shelf, #screen .mk-deals').allInnerTexts().then((t) => t.join(' '))).not.toMatch(/vissa/i);
   expect(await words(page)).not.toMatch(/vissa/i);
   await listing.locator('[data-cancel="l1"]').dispatchEvent('click');
   await page.locator('.mk-confirm [data-c=yes]').click();
