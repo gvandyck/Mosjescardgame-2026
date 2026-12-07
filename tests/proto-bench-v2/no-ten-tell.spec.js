@@ -22,7 +22,7 @@ test('a loose 10 shows no shine; a graded 10 slab still does', async ({ page }) 
   });
   await page.goto(URL + '#collection');
   const shine = (sel) => page.locator(sel + ' .mc-cond .gem');
-  await expect(shine('#screen .coll-grid')).toBeHidden();
+  await expect(page.locator('#screen .coll-grid .mc-cond .gem:visible')).toHaveCount(0);   // a slabbed card has a tile too (7 Dec)
   await expect(shine('#screen .vault .slab-card')).toBeVisible();
   await page.locator('#screen [data-card="cless-grinder"]').first().click();
   await expect(shine('#screen .coll-view')).toBeHidden();

@@ -111,3 +111,47 @@ for (const [name, anim, reducedMotion] of [['Animations Off', 'off', 'no-prefere
     expect(errors).toEqual([]);
   });
 }
+
+// Gandalf, 7 Dec: "only for a 10/10? make it for any holo/wavey not only 10 (again: ruins the surprise)".
+// Everything around a pull follows the finish alone; the grade only shows in the card's own centering, corners and creases.
+for (const finish of ['holo', 'confetti', 'wavey']) {
+  test(finish + ': a low grade and a 10 are celebrated exactly alike', async ({ page }) => {
+    await buzzLog(page);
+    const seen = [];
+    for (const scores of [{ centering: 7, corners: 7, surface: 7, print: 7, v: 3 }, { centering: 10, corners: 10, surface: 10, print: 10, v: 3 }]) {
+      const errors = await rip(page, 'normal');
+      // The same pack again, but its last copy comes out with these scores.
+      await page.goto(URL + '#packs');
+      await page.reload();
+      await page.evaluate(([f, s]) => {
+        const S = window.MosjesStore, open = S.open.bind(S), ids = ['energy-physical', 'energy-digital', 'kan-het', 'rebouleh', 'coert-tech-savant'];
+        S.roll = () => ids.map((id, i) => ({ id, finish: i === 4 ? f : 'normal' }));
+        S.open = (pack) => { const r = open(pack); r.cards.forEach((c) => { if (c.finish === f) c.scores = s; }); return r; };
+        window.__buzz = [];
+      }, [finish, scores]);
+      await page.locator('#screen [data-do=rip]').click();
+      await expect(page.locator('#screen .rcard')).toHaveCount(5);
+      await expect(page.locator('body > .rip-pack')).toHaveCount(0);
+      await page.evaluate(() => window.__bench.anim('normal'));
+      await card(page, 4).click();
+      await expect(aura(page)).toHaveCount(1);
+      await page.waitForTimeout(1500);
+      seen.push(await page.evaluate(() => {
+        const slot = document.querySelectorAll('#screen .rslot')[4], light = slot.querySelector('.pull-aura'), gem = slot.querySelector('.mc-cond .gem');
+        const look = (el) => { const c = getComputedStyle(el); return [c.boxShadow, c.opacity, c.backgroundImage, c.display].join('|'); };
+        return {
+          light: [light.className, look(light), look(light.querySelector('.pull-halo')), look(light.querySelector('.pull-swirl i')).split('|')[2]],
+          shine: gem ? getComputedStyle(gem).display : 'none',
+          card: slot.querySelector('.mc').className.replace(/ mc-chip/, ''),
+          tags: slot.querySelector('.rinfo').textContent,
+          status: document.querySelector('#screen .rip-status').textContent,
+          buzz: window.__buzz
+        };
+      }));
+      if (SHOTS) await page.screenshot({ path: SHOTS + '/grade-' + finish + '-' + scores.centering + '.png' });
+      expect(errors).toEqual([]);
+    }
+    expect(seen[0].shine).toBe('none');
+    expect(seen[1]).toEqual(seen[0]);
+  });
+}
