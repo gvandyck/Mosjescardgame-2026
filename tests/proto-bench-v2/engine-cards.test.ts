@@ -736,7 +736,7 @@ describe('The bot with Monsteros and the five', () => {
 
 describe('Warm Kannetje Melk (7 Dec 2026)', () => {
   const can = (s: any, p: number) => E.playInfo(s, p, s.players[p].hand.find((c: any) => c.id === 'warm-kannetje-melk'));
-  const make = (extra: any = {}) => board({ active: mos('michelle-iron-tuk', ['P']), hand: ['warm-kannetje-melk'] },
+  const make = (extra: any = {}) => board({ active: mos('michelle-iron-tuk', ['P', 'P']), hand: ['warm-kannetje-melk'] },
     { active: mos('jeffrey-strongman', ['P', 'P', 'P']), bench: [mos('ming-natural')], ...extra });
   const milk = (s: any) => play(s, 'warm-kannetje-melk', { pay: s.players[0].active.energy.map((e: any) => e.uid) });
 
@@ -744,7 +744,7 @@ describe('Warm Kannetje Melk (7 Dec 2026)', () => {
     expect(E.def('warm-kannetje-melk').number).toBe(89);
     expect(fs.existsSync(path.resolve(ROOT, '../..', E.def('warm-kannetje-melk').art))).toBe(true);
   });
-  it('costs 1, puts 10 damage on their Active and blocks its most expensive attack for their next turn only', () => {
+  it('costs 2, puts 10 damage on their Active and blocks its most expensive attack for their next turn only', () => {
     let s = milk(make());
     const [cheap, dear] = E.def('jeffrey-strongman').attacks;
     expect(dear.cost.length).toBeGreaterThan(cheap.cost.length);
@@ -762,6 +762,11 @@ describe('Warm Kannetje Melk (7 Dec 2026)', () => {
     const r = E.retreatInfo(s, 1);
     s = E.apply(s, { type: 'retreat', target: r.targets[0], pay: s.players[1].active.energy.slice(0, r.cost).map((e: any) => e.uid) });
     expect(s.players[1].bench[0].lock).toBeNull();
+  });
+  it('needs 2 attached Energy', () => {
+    const s = make();
+    s.players[0].active.energy.pop();
+    expect([E.def('warm-kannetje-melk').cost, can(s, 0).ok]).toEqual([2, false]);
   });
   it('can’t be played against Afblijven!', () => {
     const s = make();
