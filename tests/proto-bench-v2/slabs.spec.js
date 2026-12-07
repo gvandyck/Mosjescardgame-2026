@@ -417,3 +417,31 @@ test('Numbered toppers (7 Dec): a Vissa 10 is revealed as No. 1/1; the next one 
   await expect(page.locator('#screen .detail-stage .sl-no')).toHaveText('No. 1/1');
   if (SHOTS) { await page.setViewportSize({ width: 1920, height: 1080 }); await page.screenshot({ path: SHOTS + '/slab-topper-1920.png' }); }
 });
+
+/* Gandalf, 7 Dec 2026: "notice the glow clipping": the glow around a slab stopped in a straight line at the edge of the middle column. */
+test('Slab page at Full HD: nothing cuts the glow off before the edge of the screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(URL);
+  await page.evaluate(() => {
+    const S = window.MosjesSave, C = window.MosjesCopies;
+    S.create('Gandalf');
+    S.changeMe((p) => {
+      p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 };
+      p.slabs = [{ id: 'glow', cardId: 'kannetje-melk', grade: 10, finish: 'vissa', holo: true, scores: C.scoresFor(10, Math.random), cert: 1, at: 1 }];
+      p.slabVault = { featured: 'glow', open: null, cert: 1 };
+    });
+    window.MosjesSlabs.open('glow');
+  });
+  await expect(page.locator('#screen .detail-stage .mslab')).toBeVisible();
+  const cut = await page.evaluate(() => {
+    const out = [];
+    for (let el = document.querySelector('#screen .detail-stage'); el && el !== document.documentElement; el = el.parentElement) {
+      const s = getComputedStyle(el), r = el.getBoundingClientRect();
+      if (s.overflowX !== 'visible' && (r.left > 0 || r.right < document.documentElement.clientWidth)) out.push(el.className || el.id || el.tagName);
+    }
+    return out;
+  });
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/slab-glow-1920.png' });
+  expect(cut).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
