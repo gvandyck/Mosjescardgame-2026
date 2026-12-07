@@ -11,13 +11,14 @@ const a = src.indexOf('/* ============ FINISHES ============');
 if (a < 0) throw new Error('FINISHES section not found');
 const ANIM = ':is(.mc.anim, [data-holo]:hover .mc)';
 let css = src.slice(a)
+  .replace(/url\("assets\/vissa\.svg"\)/g, 'url("../img/card/vissa.svg")')
   .replace(/url\("assets\/obby-confetti\.svg"\)/g, 'url("../img/card/obby-confetti.svg")')
-  .replace(/\.mc\.anim\.fin-confetti/g, ANIM + '.fin-confetti')
+  .replace(/\.mc\.anim\.(fin-confetti|fin-vissa)/g, ANIM + '.$1')
   .replace(/\.mc\.anim /g, ANIM + ' ');
 // The pointer-driven light, for cards in a holo host (same variables as the reference's .tilt.live).
 const live = src.slice(src.indexOf('.tilt.live .mc .art .pat-lit, .tilt.live .mc .art .pat-glow {'), src.indexOf('.tilt .glare'))
   .replace(/\.tilt\.live/g, '.holo-3d.live');
-css = '/* Card finishes: Normal, Holo, Confetti (signed off 30 Nov 2026).\n   GENERATED from docs/design/card-face-final/card-face.css by tools/make-finish-css.cjs: edit that file, then run the tool. */\n' +
+css = '/* Card finishes: Normal, Holo, Confetti (signed off 30 Nov 2026), Vissa (7 Dec 2026).\n   GENERATED from docs/design/card-face-final/card-face.css by tools/make-finish-css.cjs: edit that file, then run the tool. */\n' +
   css.trimEnd() + '\n\n/* In the game: js/holo.js sets --lx --ly --lx2 --ly2 --hx --hy on .holo-3d and adds .live while the pointer is over the card. */\n' + live.trimEnd() + '\n';
 fs.writeFileSync(path.join(root, 'css/finish.css'), css);
 console.log('css/finish.css written');

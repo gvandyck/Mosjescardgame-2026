@@ -2,11 +2,12 @@
 globalThis.MOSJES_PACKS = {
   "status": "Decided by Gandalf 29 Nov 2026 (Store + Pack opening chat), changed 30 Nov: a card's finish (Normal, Holo, Confetti) is per copy, not a rarity. A slot's \"holo\" and \"confetti\" = % chance its card comes out in that finish; only the last card of a pack can (BUILD-DECISIONS.md): Holo 1 in 5 boosters, Confetti 1 in 100 packs. Edit here, then run: node tools/make-packs-js.cjs",
   "startCoins": 500,
+  "vissaPct": 0.2,
   "booster": {
     "note": "Eclipse booster (Gandalf 29 Nov 2026). Placeholders: pack size, set name and price-on-the-pack. cards must match the slots of the obby-crew pack (checked by make-packs-js).",
     "cards": 5, "set": "Set 1", "showPrice": false,
     "flavour": "Voor de echte Mosjes",
-    "hintGlow": { "rare": "gold", "confetti": "rainbow" },
+    "hintGlow": { "rare": "gold", "confetti": "rainbow", "vissa": "vissa" },
     "hintGlowNote": "rare = by rarity; confetti = that finish on any card (wins over the rarity glow). No holo glow (Gandalf, 6 Dec 2026: it ruins the surprise)"
   },
   "rarities": [

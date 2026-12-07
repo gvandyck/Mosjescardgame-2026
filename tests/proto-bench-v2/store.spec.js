@@ -36,17 +36,19 @@ test('Data: every deck card has a rarity; packs roll C, C, C, C-or-U 50/50, U-or
     const fourth = { common: 0, uncommon: 0 }, last = { uncommon: 0, rare: 0 }, freeLast = {};
     let holoLast = 0, holoElse = 0, freeHolo = 0, confLast = 0;
     const rank = (id) => P.rarities.find((x) => x.id === id).rank;
+    // A Confetti or Vissa can be ANY card, a Common too (6-7 Dec), and comes out last: skip the rarity rules for it.
+    const any = (c) => c.finish === 'confetti' || c.finish === 'vissa';
     for (let i = 0; i < 600; i++) {
       const cs = St.roll('obby-crew'), ids = cs.map((c) => c.id), rs = ids.map((id) => P.rarity[id]);
       if (ids.length !== 5 || new Set(ids).size !== 5) bad.push(ids.join());
-      if (rs.slice(0, 3).some((x) => x !== 'common') || !['common', 'uncommon'].includes(rs[3]) || !['uncommon', 'rare'].includes(rs[4])) bad.push(rs.join());
-      for (let k = 1; k < 5; k++) if (rank(rs[k]) < rank(rs[k - 1])) bad.push('order ' + rs.join());
+      if (rs.slice(0, 3).some((x) => x !== 'common') || !['common', 'uncommon'].includes(rs[3]) || (!any(cs[4]) && !['uncommon', 'rare'].includes(rs[4]))) bad.push(rs.join());
+      for (let k = 1; k < (any(cs[4]) ? 4 : 5); k++) if (rank(rs[k]) < rank(rs[k - 1])) bad.push('order ' + rs.join());
       fourth[rs[3]]++; last[rs[4]]++;
       if (cs[4].finish === 'holo') holoLast++;
       if (cs[4].finish === 'confetti') confLast++;
       holoElse += cs.slice(0, 4).filter((c) => c.finish !== 'normal').length;
       const f = St.roll('free-weekly'), fr = f.map((c) => P.rarity[c.id]);
-      if (f.length !== 3 || fr[0] !== 'common' || fr[1] !== 'common' || fr[2] === 'common') bad.push('free ' + fr.join());
+      if (f.length !== 3 || fr[0] !== 'common' || fr[1] !== 'common' || (!any(f[2]) && fr[2] === 'common')) bad.push('free ' + fr.join());
       freeLast[fr[2]] = (freeLast[fr[2]] || 0) + 1;
       if (f[2].finish !== 'normal') freeHolo++;
       holoElse += f.slice(0, 2).filter((c) => c.finish !== 'normal').length;

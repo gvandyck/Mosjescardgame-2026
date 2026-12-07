@@ -86,10 +86,12 @@
         let finish = 'normal';
         if (slot.holo || slot.confetti) {
           const f = Store.rng() * 100;
-          finish = f < (slot.confetti || 0) ? 'confetti' : f < (slot.confetti || 0) + (slot.holo || 0) ? 'holo' : 'normal';
+          // One finish per card, the rarest first: Vissa (P.vissaPct, not listed in the drop rates), Confetti, Holo.
+          const v = slot.confetti ? P.vissaPct || 0 : 0, c1 = v + (slot.confetti || 0);
+          finish = f < v ? 'vissa' : f < c1 ? 'confetti' : f < c1 + (slot.holo || 0) ? 'holo' : 'normal';
         }
-        // A Confetti can be ANY card of the deck, a Common too (Gandalf, 6 Dec 2026): it re-picks from the whole pool by drop weight.
-        if (finish === 'confetti') {
+        // A Confetti or Vissa can be ANY card of the deck, a Common too (Gandalf, 6 Dec 2026): it re-picks from the whole pool by drop weight.
+        if (finish === 'confetti' || finish === 'vissa') {
           const all = DECK.cards.filter((x) => !taken[x.id]);
           if (all.length) c = Store.pickWeighted(all, Store.rng());
         }
@@ -97,7 +99,7 @@
         return { id: c.id, finish };
       });
       // Lowest rarity first; a foil goes after a normal card of the same rarity; a Confetti copy is the best card, always last.
-      const F = global.MosjesCopies.FINISH_RANK, top = (c) => (c.finish === 'confetti' ? 1 : 0);
+      const F = global.MosjesCopies.FINISH_RANK, top = (c) => ({ confetti: 1, vissa: 2 }[c.finish] || 0);
       return cards.map((c, i) => ({ c, i })).sort((a, b) => top(a.c) - top(b.c) || Store.rarityOf(a.c.id).rank - Store.rarityOf(b.c.id).rank ||
         F[a.c.finish] - F[b.c.finish] || a.i - b.i).map((x) => x.c);
     },

@@ -61,6 +61,7 @@
 .odds .obar i.r-common { background: var(--rar-common); }
 .odds .obar i.r-uncommon { background: var(--rar-uncommon); }
 .odds .obar i.r-rare { background: var(--rar-rare); }
+.rtag.r-vissa { color: var(--tease-vissa); }
 .odds .obar i.r-holo { background: var(--rar-holo); }
 .odds .obar i.r-confetti { background: linear-gradient(90deg, #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff); }
 .odds .val { font-weight: 600; text-align: right; white-space: nowrap; }

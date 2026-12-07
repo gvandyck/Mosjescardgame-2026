@@ -91,7 +91,7 @@
       sel('friend', 'Mosje', [['', 'All']].concat(friends.map((f) => [f, f]))) +
       sel('type', 'Type', [['', 'All'], ['Physical', 'Physical'], ['Digital', 'Digital'], ['Creative', 'Creative']]) +
       sel('grade', 'Grade', GRADES.map((g) => [g, String(g)])) +
-      sel('finish', 'Finish', [['normal', 'Normal'], ['holo', 'Holo'], ['confetti', 'Confetti']]) +
+      sel('finish', 'Finish', [['normal', 'Normal'], ['holo', 'Holo'], ['confetti', 'Confetti'], ['vissa', 'Vissa']]) +
       sel('sort', 'Sort', [['name', 'Name'], ['price-down', 'Price: high first'], ['price-up', 'Price: low first'], ['up', 'Biggest rise today'], ['down', 'Biggest drop today']]) +
       '<label class="mk-f mk-check"><input type="checkbox" data-f="forSale"' + (ui.forSale ? ' checked' : '') + '><span>For sale now</span></label></div></details>';
   }

@@ -7,9 +7,9 @@
    MosjesSellRaw.price(cardId, copyOrFinish) / .sell(cardId, copyIndex) / .isFresh(copy) / .fullIn(copy). */
 (function (global) {
   'use strict';
-  const CFG = () => (global.MosjesMarketConfig && global.MosjesMarketConfig.rawSell) || { share: 0.025, typicalGrade: 8, min: 1, finish: { normal: 1, holo: 3, confetti: 10 } };
+  const CFG = () => (global.MosjesMarketConfig && global.MosjesMarketConfig.rawSell) || { share: 0.025, typicalGrade: 8, min: 1, finish: { vissa: 30, normal: 1, holo: 3, confetti: 10 } };
   const FRESH_MS = 24 * 3600 * 1000;
-  const FINISH_X = { normal: 1, holo: 3, confetti: 10 };
+  const FINISH_X = { normal: 1, holo: 3, confetti: 10, vissa: 30 };
   const Save = () => global.MosjesSave;
 
   /* Got in the last 24 hours? (now: for tests) */

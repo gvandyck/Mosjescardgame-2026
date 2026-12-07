@@ -1,0 +1,106 @@
+// Bench v2: the Vissa finish (Gandalf, 7 Dec 2026). The TOP foil: 1 in 500 packs, any card, not listed in the Store's drop
+// rates; ranked above Confetti. Foil grade floors: Holo 8+, Confetti 8.5+, Vissa 9.5+. Look: docs/design/card-face-final.
+// Run: BENCH_PORT=5531 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs vissa
+import { test, expect } from '@playwright/test';
+
+const URL = '/prototypes/bench-v2/index.html?local';
+const SHOTS = process.env.SHOT_DIR;
+
+async function player(page, hash) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(URL);
+  await page.evaluate(() => {
+    const S = window.MosjesSave;
+    S.reset(); S.create('Gandalf');
+    S.changeMe((p) => { p.packs = { 'obby-crew': 1 }; p.collection = {}; p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 }; });
+  });
+  await page.goto(URL + (hash || '#packs'));
+  await page.reload();
+  return errors;
+}
+
+test('foils never drop below their grade floor; Normal copies still can; Vissa outranks Confetti and is worth more than its 10', async ({ page }) => {
+  await page.goto(URL);
+  const r = await page.evaluate(() => {
+    const C = window.MosjesCopies, out = {};
+    ['normal', 'holo', 'confetti', 'vissa'].forEach((f) => {
+      const g = [];
+      for (let i = 0; i < 4000; i++) g.push(C.rollGrade(Math.random, f));
+      out[f] = Math.min(...g);
+    });
+    const M = window.MosjesMarketPrices, id = 'michelle-iron-tuk';
+    out.rank = C.FINISH_RANK.vissa > C.FINISH_RANK.confetti;
+    out.dearer = M.live(id, 9.5, 'vissa', 1, false) > M.live(id, 10, 'confetti', 1, false);
+    return out;
+  });
+  expect(r).toEqual({ normal: 7, holo: 8, confetti: 8.5, vissa: 9.5, rank: true, dearer: true });
+});
+
+test('pack roll: Vissa about 1 in 500, Confetti still 1 in 100, and a Vissa can be any rarity', async ({ page }) => {
+  await page.goto(URL);
+  const r = await page.evaluate(() => {
+    let a = 7;   // a fixed stream, so the test never flakes
+    window.MosjesStore.rng = () => { a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+    const n = 100000, seen = { vissa: 0, confetti: 0, rar: {} };
+    for (let i = 0; i < n; i++) window.MosjesStore.roll('obby-crew').forEach((c) => {
+      if (c.finish === 'confetti') seen.confetti++;
+      if (c.finish === 'vissa') { seen.vissa++; seen.rar[window.MOSJES_PACKS.rarity[c.id]] = 1; }
+    });
+    return { vissa: seen.vissa / n, confetti: seen.confetti / n, rar: Object.keys(seen.rar).sort() };
+  });
+  expect(r.vissa).toBeGreaterThan(0.0015); expect(r.vissa).toBeLessThan(0.0025);
+  expect(r.confetti).toBeGreaterThan(0.009); expect(r.confetti).toBeLessThan(0.011);
+  expect(r.rar).toEqual(['common', 'rare', 'uncommon']);
+});
+
+test('a forced Vissa pull: last, no glow face down, its own finish and tag, saved with a 9.5+ grade; the Store never names it', async ({ page }) => {
+  const errors = await player(page);
+  await page.evaluate(() => { window.MosjesStore.rng = () => 0.99; window.MosjesStore.data.vissaPct = 100; });
+  await page.locator('#screen .ripgo').click();
+  const last = page.locator('#screen .rcard').last();
+  await expect(last).toHaveAttribute('data-finish', 'vissa');
+  await expect(last).not.toHaveClass(/gl-/);
+  await last.click();
+  await expect(page.locator('#screen .rip-status')).toHaveText(/^A Vissa!!! ✦ Vissa .+!$/);
+  const mc = last.locator('.mc.fin-vissa.anim');
+  await expect(mc.locator('.art .pat-base')).toHaveCSS('background-image', /vissa\.svg/);
+  await expect(mc.locator('.art .pat-base')).toHaveCSS('opacity', '0.22');
+  await expect(mc.locator('.art .pat-base')).toHaveCSS('animation-name', 'none');   // Vissa's patches stay still
+  await expect(mc.locator('.fline')).toHaveCount(1);
+  await expect(mc.locator('.elab.r')).toContainText('✦');
+  await expect(page.locator('#screen .rslot').last().locator('.rinfo .rtag.r-vissa')).toHaveText('✦ Vissa');
+  if (SHOTS) { await page.waitForTimeout(1200); await page.screenshot({ path: SHOTS + '/vissa-pack.png' }); }
+  const copies = await page.evaluate(() => Object.values(window.MosjesSave.me().copies || {}).flat().filter((c) => c.finish === 'vissa')
+    .map((c) => window.MosjesCopies.gradeOfCopy(c)));
+  expect(copies).toHaveLength(1);
+  expect(copies[0]).toBeGreaterThanOrEqual(9.5);
+  await page.goto(URL + '#store');
+  await page.reload();
+  await expect(page.locator('#screen')).toContainText('Confetti');
+  expect(await page.locator('#screen').textContent()).not.toContain('Vissa');
+  expect(errors).toEqual([]);
+});
+
+test('card face at 440 px and 88 px (a Mosje and a Piecie), and a Vissa 10 slab is not the Obby grail', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const errors = await player(page, '#collection');
+  const r = await page.evaluate(() => {
+    const C = window.MosjesCards, by = Object.fromEntries(window.MOSJES_DECK.cards.map((c) => [c.id, c]));
+    const art = (c) => window.UI.art(c);
+    const cards = ['gandoe-cloude-wizard', 'kleine-taks'].map((id) => by[id]);
+    const wrap = document.createElement('div');
+    wrap.id = 'vtest';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:999;background:#0b0a12;display:flex;gap:24px;align-items:flex-start;padding:24px';
+    wrap.innerHTML = [440, 88].map((w) => cards.map((c) => C.renderCard(c, { art: art(c), width: w + 'px', finish: 'vissa', anim: false })).join('')).join('') +
+      window.MosjesSlabs.slab({ cardId: 'kleine-taks', grade: 10, finish: 'vissa', cert: 1 }, { width: '240px' });
+    document.body.appendChild(wrap);
+    return { faces: wrap.querySelectorAll(':scope > .mc.fin-vissa').length, grail: !!wrap.querySelector('.mslab.cf10'), label: wrap.querySelector('.mslab .sl-name').textContent };
+  });
+  expect(r.faces).toBe(4);
+  expect(r.grail).toBe(false);
+  expect(r.label).toContain('✦ Vissa');
+  if (SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: SHOTS + '/vissa-faces.png' }); }
+  expect(errors).toEqual([]);
+});

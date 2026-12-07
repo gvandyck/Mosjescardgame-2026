@@ -19,7 +19,8 @@
     /* Per card, by hand: { 'card-id': { p6: 120, p10: 2000 } } or { 'card-id': { level: 'chase' } }. */
     priceOverride: {},
     belowSixStep: 0.7,                       // below grade 6: p6 × 0.7^(6 − g)
-    finish: { normal: 1, holo: 1.8, confetti: 5 },
+    finish: { normal: 1, holo: 1.8, confetti: 5, vissa: 15 },   // Vissa 15: placeholder (7 Dec)
+    finishMinGrade: { holo: 8, confetti: 8.5, vissa: 9.5 },   // a foil copy never drops below this grade (Gandalf, 7 Dec)
     grailBonus: 2,                           // a Confetti 10 (the Obby grail): extra ×2
     trendingBonus: 1.5,
 
@@ -43,7 +44,7 @@
     /* What the shop pays for a raw copy (Gandalf, 6 Dec, "last run at balancing packs vs selling cards"): a small share of what
        the same card is worth as a slab at its grade (so a 10/10 pays far more than a 7), × finish. 25/50/125 flat paid
        243 coins for a 100-coin pack; 5/10/25 paid 49. This pays about 57 (10 cards ≈ 1 pack). One number to tune: share. */
-    rawSell: { share: 0.025, typicalGrade: 8, min: 1, finish: { normal: 1, holo: 3, confetti: 10 } },
+    rawSell: { share: 0.025, typicalGrade: 8, min: 1, finish: { normal: 1, holo: 3, confetti: 10, vissa: 30 } },
     /* A slab you BUY (Market shelf, Daily Deal, player listing, Trade offer) is on hold for this many hours: you can't quick-sell
        or list it until then (Gandalf, 6 Dec: stop buy-and-flip and alt-account loops; like Steam's trade hold). Slabs you graded
        yourself are not held (they already waited a day). 0 = off. */
@@ -52,7 +53,7 @@
     /* Grading fee (Gandalf, 6 Dec, second call): a small step by rarity, the same for every finish
        (the first try, 200/500/1300 × 1.5 Holo × 3 Confetti, was far too expensive). prices.js gradingFee(). */
     gradingFee: { common: 50, uncommon: 100, rare: 200 },
-    gradingFinish: { normal: 1, holo: 1, confetti: 1 },
+    gradingFinish: { normal: 1, holo: 1, confetti: 1, vissa: 1 },
     /* Grading takes time (Gandalf, 6 Dec: "slabbing takes a day, like IRL"): a sent card comes back after `hours`;
        Express: after `expressHours`, for `expressFee` × the fee. At most `slots` cards at the grader at once. js/app/slabs.js. */
     gradingTime: { hours: 24, expressHours: 1, expressFee: 3, slots: 3 },

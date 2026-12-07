@@ -159,7 +159,7 @@ service cloud.firestore {
     function validShowSlab(x) {
       return x is map && x.keys().hasOnly(['cardId', 'grade', 'finish', 'cert', 'scores'])
         && x.cardId is string && x.cardId.size() <= 60 && x.grade is number && x.grade >= 1 && x.grade <= 10
-        && x.finish in ['normal', 'holo', 'confetti']
+        && x.finish in ['normal', 'holo', 'confetti', 'vissa']
         && (!('cert' in x) || (x.cert is int && x.cert >= 0 && x.cert < 100000000))
         && (!('scores' in x) || validScores(x.scores));
     }

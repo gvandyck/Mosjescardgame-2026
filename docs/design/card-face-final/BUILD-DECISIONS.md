@@ -49,3 +49,13 @@ These answer the open points in `CLAUDE_CODE_PROMPT.md`, `HANDOFF.md` and `PACKS
   - The old slab extras are gone: the rainbow wash and light sweep over every slabbed card (`.sfoil::before`, `.shine`) and the fake close-up shifts (`.cond-look c1/s1/k1`). A Normal card in a slab no longer shines.
   - The Obby grail: a Confetti copy that grades 10 gets the red label, the Obby mark, OBBY GRAIL and a rainbow edge, with the red + pink + blue glow; on the slab screens and the Collection showcase. Other 10s keep the white label.
 - **Next:** Gandalf's go to merge `ui/card-face-final` into `proto/bench-v2`, then try it on the Pixel.
+
+## Vissa (7 Dec 2026): Gandalf's calls, over VISSA_PROMPT.md / PACKS-UPDATE.md
+| Question | Decision |
+|---|---|
+| Rank and odds | Vissa is the **top** foil, above Confetti: **1 in 500 packs** (`data/packs.json` `vissaPct`), any card. **Not** listed in the Store's drop rates (the brief's "1 in 20, between Holo and Confetti" does not apply). |
+| Holo odds | Unchanged: 1 in 5 boosters (the brief's "about 1 in 3" is old). |
+| Grade floors | A foil never drops below: Holo 8, Confetti 8.5, Vissa 9.5 (`config.finishMinGrade`). Copies owned before keep their grade. |
+| Face-down glow | None (his 6 Dec call stays). The soft blue `#86c9ff` shows in the flip build-up. |
+| Grail slab | Only a Confetti 10, as in the brief. |
+| Prices (placeholders) | Market ×15, raw sell ×30. |

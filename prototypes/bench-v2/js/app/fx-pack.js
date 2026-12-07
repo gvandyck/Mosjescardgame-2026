@@ -10,12 +10,12 @@
   'use strict';
   const GLOW = ((global.MOSJES_PACKS || {}).booster || {}).hintGlow || {};
   const glowOf = (c) => (c && (GLOW[c.finish] || GLOW[c.rarity])) || '';
-  const RAY = { gold: 'var(--tease-gold)', holo: 'var(--tease-holo)' };
+  const RAY = { gold: 'var(--tease-gold)', holo: 'var(--tease-holo)', vissa: 'var(--tease-vissa)' };
 
   /* 'top' for a rainbow glow (Confetti), 'big' for gold / holo (Rare, Holo), null for a quick flip. */
   function tier(card) {
     const g = glowOf(card);
-    return g === 'rainbow' ? 'top' : (g === 'gold' || g === 'holo') ? 'big' : null;
+    return (g === 'rainbow' || g === 'vissa') ? 'top' : (g === 'gold' || g === 'holo') ? 'big' : null;
   }
 
   function tease(el, i, card, flipNow) {
@@ -60,7 +60,7 @@
       { stage: 'glow', ms: M.ms('tease-top', 0.2), go: glow },
       { stage: 'shake', ms: M.ms('tease-top', 0.3), go: () => slot.classList.add('pfx-shake') },
       { stage: 'shake-hard', ms: M.ms('tease-top', 0.25), go: () => { slot.classList.remove('pfx-shake'); slot.classList.add('pfx-shake-hard'); } },
-      { stage: 'rays', ms: M.ms('tease-top', 0.15), go: () => rays(true, 'calc(var(--dur-tease-top) * var(--fx-k) * .15)', '420%') },
+      { stage: 'rays', ms: M.ms('tease-top', 0.15), go: () => rays(g === 'rainbow', 'calc(var(--dur-tease-top) * var(--fx-k) * .15)', '420%') },
       { stage: 'flash', ms: M.ms('tease-top', 0.1), go: flash }
     ];
     // The flip happens in done, so a tap during the build-up shows this card at once (D-03). D-14: a big pull buzzes.

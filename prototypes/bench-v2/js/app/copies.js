@@ -1,14 +1,14 @@
 /* Bench v2: every card you own is a COPY with its own finish and condition (design package 30 Nov 2026,
    docs/design/card-face-final; Gandalf's answers in BUILD-DECISIONS.md).
-   Save: p.copies = { cardId: [{ finish: 'normal'|'holo'|'confetti', scores: { centering, corners, surface, print } }] }.
+   Save: p.copies = { cardId: [{ finish: 'normal'|'holo'|'confetti'|'vissa', scores: { centering, corners, surface, print } }] }.
    p.collection = { cardId: count } stays as the count of those copies (many screens read it); only change
    copies through add/take/sync here, so the two never drift.
    The condition (four part scores, one mark per flaw; grade = lowest part, +0.5 if the other three are higher, see gradeOf) is rolled once, when the copy becomes yours.
    2 Dec: every copy has a fixed uid (the deck stores those, js/app/deck.js); old saves get them through ids(p). */
 (function (global) {
   'use strict';
-  const FINISHES = ['normal', 'holo', 'confetti'];
-  const FINISH_RANK = { normal: 0, holo: 1, confetti: 2 };
+  const FINISHES = ['normal', 'holo', 'confetti', 'vissa'];
+  const FINISH_RANK = { normal: 0, holo: 1, confetti: 2, vissa: 3 };   // Vissa is the top foil (Gandalf, 7 Dec)
   /* Pull odds (weights) live in the market config (js/market/config.js, Gandalf 2 Dec: one file to tune).
      Half grades (Slab Market, 2 Dec): pulled copies are 7 or better, in steps of 0.5; lower grades only come from wear (js/app/wear.js). */
   const CFG = global.MosjesMarketConfig || {};
@@ -16,10 +16,12 @@
   const ODDS_TOTAL = ODDS.reduce((a, o) => a + o[1], 0);
   const PARTS = ['centering', 'corners', 'surface', 'print'];
 
-  function rollGrade(rng) {
-    let r = rng() * ODDS_TOTAL;
-    for (const [g, w] of ODDS) { if ((r -= w) < 0) return g; }
-    return ODDS[ODDS.length - 1][0];
+  /* A foil never comes out below its floor (Gandalf, 7 Dec: config.finishMinGrade); the odds above the floor keep their ratios. */
+  function rollGrade(rng, finish) {
+    const min = (CFG.finishMinGrade || {})[finish] || 0, odds = min ? ODDS.filter((o) => o[0] >= min) : ODDS;
+    let r = rng() * (min ? odds.reduce((a, o) => a + o[1], 0) : ODDS_TOTAL);
+    for (const [g, w] of odds) { if ((r -= w) < 0) return g; }
+    return odds[odds.length - 1][0];
   }
   /* Condition v2 (2 Dec): every part score is 10 minus that part's flaws, and each flaw is one mark on the card
      (a bit off-centre, a dinged corner, a crease, a paint scrape).
@@ -62,7 +64,7 @@
     const w = Math.floor(n), h = n - w >= 0.5 ? '½' : '';
     return (w || !h ? String(w) : '') + h + ' flaw' + (n > 1 ? 's' : '');
   }
-  function rollScores(rng) { return scoresFor(rollGrade(rng), rng); }
+  function rollScores(rng, finish) { return scoresFor(rollGrade(rng, finish), rng); }
   /* Scores from before condition v2 (grade = the lowest of four) keep their part scores: under the half-grade rule
      the lowest part still sets the grade (sometimes +0.5). Slabs keep the grade printed on them. */
   function upgrade(s) {
@@ -93,7 +95,7 @@
   /* Add one copy (in a changeMe). Returns it. */
   function add(p, id, finish, rng) {
     // got: when it became yours (6 Dec): a copy you got in the last 24 hours sells for less (js/app/sell-raw.js)
-    const c = { uid: newUid(), finish: FINISH_RANK[finish] != null ? finish : 'normal', scores: rollScores(rng || Math.random), got: Date.now() };
+    const c = { uid: newUid(), finish: FINISH_RANK[finish] != null ? finish : 'normal', scores: rollScores(rng || Math.random, finish), got: Date.now() };
     ensure(p, id, rng).push(c);
     count(p)(id);
     return c;
@@ -121,7 +123,7 @@
   const foil = (p, id) => list(p, id).filter((c) => c.finish !== 'normal').length;
   /* The shiniest finish you own of a card (the Collection grid shows that one). */
   const best = (p, id) => list(p, id).reduce((b, c) => (FINISH_RANK[c.finish] > FINISH_RANK[b] ? c.finish : b), 'normal');
-  /* Your best copy of a card (Gandalf, 6 Dec): the shiniest finish first (Confetti > Holo > plain), then the highest grade.
+  /* Your best copy of a card (Gandalf, 6 Dec): the shiniest finish first (Vissa > Confetti > Holo > plain), then the highest grade.
      Returns its index in list(p, id), or -1 if you own none. The Collection tile and its viewer start on this copy. */
   const gradeOfCopy = (c) => (c && c.scores ? gradeOf(upgrade(c.scores)) : 0);
   function bestIndex(p, id) {

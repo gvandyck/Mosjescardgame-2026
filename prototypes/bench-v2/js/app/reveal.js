@@ -11,8 +11,8 @@
   const glowOf = () => '';
   const rank = (c) => Store.rarity(c.rarity).rank;
 
-  /* Lowest rarity first, a Confetti copy last (the roll already does this; the row never trusts it). */
-  const top = (c) => (c.finish === 'confetti' ? 1 : 0);
+  /* Lowest rarity first, a Confetti or Vissa copy last (the roll already does this; the row never trusts it). */
+  const top = (c) => ({ confetti: 1, vissa: 2 }[c.finish] || 0);
   const order = (cards) => cards.map((c, i) => ({ c, i })).sort((a, b) => top(a.c) - top(b.c) || rank(a.c) - rank(b.c) || a.i - b.i).map((x) => x.c);
 
   function row(cards, hooks) {

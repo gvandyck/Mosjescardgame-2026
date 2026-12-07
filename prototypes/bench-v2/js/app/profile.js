@@ -9,7 +9,7 @@
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
   const coin = () => global.MosjesHead.coinIcon;
   const def = (id) => (global.MosjesEngine && global.MosjesEngine.def(id)) || null;
-  const FIN = { holo: '✦ Holo', confetti: '✦ Confetti' };
+  const FIN = { holo: '✦ Holo', confetti: '✦ Confetti', vissa: '✦ Vissa' };
 
   function stat(key, label, big, sub) {
     return '<div class="glass pf-stat" data-k="' + key + '"><small>' + label + '</small><b>' + coin() + num(big) + '</b><span>' + sub + '</span></div>';

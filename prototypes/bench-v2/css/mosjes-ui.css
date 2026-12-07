@@ -96,6 +96,7 @@
   --dur-buy: 800ms;          /* buying a pack (D-12) */
   --tease-gold: #f5b301;     /* = the gl-gold middle stop in screens/packs.css */
   --tease-holo: #d6ecff;     /* = a gl-holo stop in screens/packs.css */
+  --tease-vissa: #86c9ff;    /* a Vissa pull: soft blue (design 7 Dec, PACKS-UPDATE) */
   --fx-k: 1;
   --fx-shake: 10px;
   --fx-shake-big: 18px;
