@@ -83,7 +83,7 @@
     const o = news.hot && news.hot[0];
     if (!o || (prime && prime.id === o.id)) return '';   // already the Prime slab, with its clock
     return '<button class="glass mk-banner hot" data-lookstock="' + esc(o.id) + '"><b>⚡ ' + esc(U().cardName(o.cardId)) + ' · ' + esc(U().gradeText(o.grade, o.finish || 'normal')) + ' is for sale</b>' +
-      '<span>' + U().num(o.price) + ' coins · ' + esc(o.ownerName || 'The Market') + (U().eye(o, now) ? ' · ' + U().eye(o, now) : '') + '</span></button>';
+      '<span><em>' + U().num(o.price) + ' coins</em> · ' + esc(o.ownerName || 'The Market') + (U().eye(o, now) ? ' · ' + U().eye(o, now) : '') + '</span></button>';
   }
   function awayBlock(news, now) {
     if (!news.away || !news.away.length) return '';

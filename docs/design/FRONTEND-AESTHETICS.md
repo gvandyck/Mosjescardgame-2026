@@ -38,6 +38,7 @@ If something you need isn't drawn there, ask Gandalf instead of inventing it.
 - The VS glow is a fixed layer behind everything and never ends while scrolling. Build depth from it plus glass panels (`--ui-panel-shadow`'s inner highlight + drop shadow), not from heavy borders.
 - Use a state-coloured light, not a box, to show focus or importance: mint glow on a legal target, orange edge on the opponent's acting Mosje, red flash for damage.
 - Keep it cheap: CSS gradients and box-shadows only, no large background images, and no per-frame JavaScript for backgrounds.
+- **No borders or outlines on the UI, or as few as possible** (Gandalf, 7 Dec 2026: they feel very 1990's). Tell things apart with fill, space and type; show a state with a fill or a soft glow. Only the keyboard focus ring and thin dividers between list rows remain (Bench v2: `css/borderless.css`; card faces and slabs keep their own).
 
 ## 5. Motion: a few big moments, choreographed
 

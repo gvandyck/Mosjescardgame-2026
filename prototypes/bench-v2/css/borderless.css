@@ -1,0 +1,49 @@
+/* Bench v2: no borders (Gandalf, 7 Dec 2026: "never/minimally use borders, it feels very 1990's").
+   Panels, buttons, banners and tiles are told apart by fill, space and type; a state is a fill or a soft glow.
+   Loaded after every other stylesheet. Borders stay transparent (not removed), so nothing changes size.
+   Left alone: card faces, slabs, the keyboard focus ring, thin dividers between rows of a list. */
+
+/* The glass panels' bright top edge read as half a border: softer. */
+:root { --ui-panel-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 20px 40px rgba(0,0,0,.35); }
+
+/* Panels, buttons, chips, fields */
+.glass, .btn, .chip, .coins, .dash-top, .dnav, .hero-battle, .dash2 .hero-battle, .ab-opp, .pf-friend, .cond, .coll-view-in .coll-cond, .mk-look-in,
+.mk-msg, .grade-check, .grade-check.good, .sell-done, .sell-warn, .pick-free, .deck-ctl button, .dr-btn, .mk-f select, .mk-f input[type=number], .mk-dev select,
+.cell.missing .miss, .vault, .dslab, .st-list, .wheel-disc, .cz-close, .coll-tools .sell-go, .x-close, #screen .dpacks, .dpacks.none,
+.coll-chips .chip.on, .coll-sort .chip.on, #screen .pick .chip.on, .pick .chip.on { border-color: transparent; }
+
+/* Buttons that were only an outline get a fill */
+.btn.ghost, .hero-ghost { background: var(--ui-panel-strong); }
+.btn.link, .btn.ghost.link { background: transparent; }
+.cz-close { background: var(--ui-panel-strong); }
+.coll-tools .sell-go { background: color-mix(in srgb, var(--ui-coin) 16%, transparent); }
+
+/* Selected: a solid fill */
+.mk-tabs .chip.on, .mk-days .chip.on { background: var(--ui-text); border-color: transparent; color: var(--ui-accent-text); }
+.pf-pick-one.on { border-color: transparent; background: color-mix(in srgb, var(--brand-red) 45%, transparent); }
+.deck-mode .cell:has(.deck-ctl.in) .cell-btn { outline: 0; box-shadow: 0 0 18px 2px color-mix(in srgb, var(--ui-accent) 55%, transparent); }
+
+/* Hover: a lighter fill */
+a.dtile:hover, .profile:hover, .mk-tile:hover, .ab-opp:hover { border-color: transparent; background: var(--ui-panel-strong); }
+
+/* The Market banners */
+.mk-banner.hot { border-color: transparent; background: linear-gradient(100deg, color-mix(in srgb, var(--ui-coin) 16%, transparent), var(--ui-panel) 60%); }
+.mk-banner.hot b { font-size: 18px; }
+.mk-banner.hot span { color: var(--ui-muted); }
+.mk-banner.hot em { font: 800 16px/1 var(--font-head); font-style: normal; color: var(--ui-coin); }
+.mk-banner.trend { border-color: transparent; }
+.mk-banner.grail, .mk-prime-card.grail { border-color: transparent; background: linear-gradient(rgba(12,11,17,.8), rgba(12,11,17,.8)), var(--slab-rainbow); }
+.mk-deal.grail, .mk-tile.trending, .slabcta { border-color: transparent; }
+.mk-tile.trending { background: color-mix(in srgb, var(--ui-them) 14%, transparent); }
+.slabcta { background: color-mix(in srgb, var(--rar-rare) 14%, transparent); }
+
+/* Something is waiting for you: fill and glow, no striped lines */
+.freebox.ready, .dpacks, #screen .dpacks { border-color: transparent; background: color-mix(in srgb, var(--brand-red) 20%, transparent); }
+.dpacks.none, #screen .dpacks.none { background: var(--ui-panel); }
+.slab-add { border-color: transparent; background: var(--ui-panel); }
+.slab-add:hover { border-color: transparent; background: var(--ui-panel-strong); }
+.cell.new { outline: 0; border-radius: 12px; box-shadow: 0 0 22px 3px color-mix(in srgb, var(--ui-coin) 50%, transparent); }
+
+@media (min-width: 1100px) {
+  .dash2 .mk-banner.hot:only-child { justify-content: space-between; align-items: center; }
+}
