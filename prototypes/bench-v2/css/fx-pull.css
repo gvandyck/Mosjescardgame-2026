@@ -43,7 +43,7 @@
    swaying with the card's own loop (--dur-dz-sway, css/finish-dubbel.css). */
 .pull-ghost {
   position: absolute; inset: 0; border-radius: 5.45% / 3.9%; opacity: .7;
-  box-shadow: 0 0 34px 10px var(--g0);
+  box-shadow: 0 0 34px 10px var(--g0), inset 0 0 30px 12px var(--g0);   /* inset too: no dark band where it sticks out past the card */
   animation: pull-double calc(var(--dur-dz-sway) / 2) ease-in-out infinite alternate;
 }
 .pull-ghost-red { --g0: var(--dz-red); --off: -6%; --sway: 1%; }
