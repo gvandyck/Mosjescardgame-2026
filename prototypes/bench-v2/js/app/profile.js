@@ -62,7 +62,7 @@
   function render(el, fresh) {
     const p = Save.current(), me = Save.me(), w = global.MosjesWorth.of(me);
     const all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [];
-    const owned = all.filter((c) => (me.collection[c.id] || 0) > 0).length;
+    const owned = global.MosjesOwned.count(me, all);
     const st = me.stats || {};
     const record = st.games ? plural(st.wins | 0, 'win', 'wins') + ' · ' + plural(st.losses | 0, 'loss', 'losses') : 'No games played yet';
     el.innerHTML = '<div class="shell-page profile-page">' + global.MosjesHead.bar({ title: 'Profile', cls: 'pf-bar', coins: me.coins }) +

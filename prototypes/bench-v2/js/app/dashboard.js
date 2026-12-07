@@ -26,7 +26,7 @@
   /* What the dashboard shows, worked out from the save (pure: player in, numbers out). */
   function summary(me) {
     const all = cards();
-    const owned = all.filter((c) => (me.collection[c.id] || 0) > 0).length;
+    const owned = global.MosjesOwned.count(me, all);
     const packs = Object.keys(me.packs).reduce((s, k) => s + Math.max(0, +me.packs[k] || 0), 0);
     const slabs = me.slabs.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
     const grading = ((me.slabVault && me.slabVault.grading) || []).map((g) => g.back);   // cards at the grader: when each is back (6 Dec)

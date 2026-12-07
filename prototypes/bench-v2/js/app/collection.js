@@ -98,7 +98,7 @@
   }
 
   function counts(p, slabs) {
-    const owned = CARDS.filter((c) => (p.collection[c.id] || 0) > 0).length;
+    const owned = global.MosjesOwned.count(p, CARDS);
     const pct = Math.round(owned / CARDS.length * 100);
     const tens = slabs.filter((s) => +s.grade === 10).length;
     return '<div class="coll-counts">' +
@@ -119,13 +119,15 @@
 
   function grid(p) {
     const f = FILTERS.find((x) => x[0] === filter);
-    const list = sorted(CARDS.filter((c) => (filter === 'missing' ? !(p.collection[c.id] > 0) : f[2](c))), p);
+    const list = sorted(CARDS.filter((c) => (filter === 'missing' ? !global.MosjesOwned.has(p, c.id) : f[2](c))), p);
     if (!list.length) {
       return '<p class="coll-empty">' + (filter === 'missing' ? 'Nothing missing: you have every card.' : 'No cards here yet.') + '</p>';
     }
     return '<div class="coll-grid">' + list.map((c) => {
       const n = p.collection[c.id] || 0;
       if (!n) {
+        const x = global.MosjesOwned.cased(p, c.id);
+        if (x) return casedCell(c, x);
         return '<div class="cell missing" aria-label="Missing card #' + no(c) + '"><span class="miss"><b>?</b><small>#' + no(c) + '</small></span></div>';
       }
       const S = sellUI() && sellUI().isOn() ? sellUI() : null;
@@ -133,6 +135,15 @@
         esc(cardLabel(c)) + ', ' + n + ' cop' + (n === 1 ? 'y' : 'ies') + (newIds[c.id] ? ', new' : '') + '">' +
         gridCard(c, Copies.bestCopy(p, c.id)) + '</button>' + finTag(Copies.bestCopy(p, c.id)) + global.MosjesTopTier.tag(c.id) + (deckMode ? global.MosjesDeckUI.cellCtl(p, c) : S ? S.slot(p, c.id) : '<span class="count-badge">×' + n + (Copies.foil(p, c.id) ? ' · ✦' + Copies.foil(p, c.id) : '') + '</span>') + '</div>';
     }).join('') + '</div>';
+  }
+
+  /* A card you only have in a case (Gandalf, 7 Dec: a slab counts): the badge says so, a tap opens the slab (or the
+     grader's list). No deck or sell buttons: those are for loose copies. */
+  function casedCell(c, x) {
+    const copy = { finish: x.finish, scores: x.slab ? x.slab.scores : null };
+    const label = !x.slab ? 'At grader' : x.n > 1 ? x.n + ' slabs' : 'Slab';
+    return '<div class="cell cased"><button class="cell-btn" ' + (x.slab ? 'data-cell-slab="' + esc(x.slab.id) + '"' : 'data-cell-grader') + (Holo ? ' data-holo="1"' : '') +
+      ' aria-label="' + esc(cardLabel(c)) + ', ' + label + '">' + gridCard(c, copy) + '</button>' + finTag(copy) + global.MosjesTopTier.tag(c.id) + '<span class="count-badge">' + label + '</span></div>';
   }
 
   /* Holo inspect (js/holo.js, handoff 29 Nov): grid cards tilt and catch the light; tapping one makes it grow into the viewer (js/inspect-zoom.js). */
@@ -263,8 +274,9 @@
       if (S && S.handle(el, t, () => draw(el))) return;
       const c = t.closest('[data-card]');
       if (c) { openViewer(el, c.dataset.card, c); return; }
-      const sl = t.closest('[data-slab]');
-      if (sl) { if (global.MosjesSlabs && global.MosjesSlabs.peek) global.MosjesSlabs.peek(sl.dataset.slab); else Shell.go('slabs'); return; }   // a pop-up: you stay in the Collection (6 Dec)
+      const sl = t.closest('[data-slab], [data-cell-slab]');
+      if (sl) { if (global.MosjesSlabs && global.MosjesSlabs.peek) global.MosjesSlabs.peek(sl.dataset.slab || sl.dataset.cellSlab); else Shell.go('slabs'); return; }   // a pop-up: you stay in the Collection (6 Dec)
+      if (t.closest('[data-cell-grader]')) { Shell.go('slabs'); return; }
       if (t.closest('[data-do=slabs]')) { Shell.go(global.MosjesSlabs ? 'slabs-grade' : 'slabs'); return; }
       const d = t.closest('[data-do]');
       if (d && d.dataset.do === 'deck') { if (global.MosjesSellPickUI) global.MosjesSellPickUI.off(); deckMode = !deckMode; if (global.MosjesDeckUI) global.MosjesDeckUI.clearMsg(); draw(el); return; }

@@ -20,7 +20,7 @@
     return {
       name: String(p.name || '?').slice(0, 20), updatedAt: Date.now(),
       worth: { total: int(W.total), cards: int(W.cards.coins), slabs: int(W.slabs.coins), coins: int(W.coins) },
-      owned: all.filter((c) => ((p.collection || {})[c.id] || 0) > 0).length, total: all.length, slabs: (p.slabs || []).length,
+      owned: global.MosjesOwned.count(p, all), total: all.length, slabs: (p.slabs || []).length,
       wins: int(st.wins), losses: int(st.losses), games: int(st.games), packsOpened: int(global.MosjesPacksOpened.of(p)),
       showcase: show.map((x) => {
         const s = x.s, o = { cardId: s.cardId, grade: +s.grade, finish: s.finish || (s.holo ? 'holo' : 'normal'), cert: Number.isInteger(s.cert) && s.cert >= 0 ? s.cert : 0 };

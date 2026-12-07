@@ -121,9 +121,9 @@
         p.packs[packId] -= 1;
         if (p.packs[packId] <= 0) delete p.packs[packId];
         rolled.forEach(({ id, finish }) => {
-          const had = p.collection[id] || 0;
+          const had = p.collection[id] || 0, mine = global.MosjesOwned.has(p, id);   // a slab counts: not NEW (7 Dec)
           const copy = global.MosjesCopies.add(p, id, finish);   // its condition is rolled with Math.random, apart from the pack roll
-          out.push({ id, uid: copy.uid, kind: Store.card(id).kind, finish, scores: copy.scores, isNew: had === 0, count: had + 1 });   // scores: the reveal shows its flaws (Gandalf 6 Dec)
+          out.push({ id, uid: copy.uid, kind: Store.card(id).kind, finish, scores: copy.scores, isNew: !mine, count: had + 1 });   // scores: the reveal shows its flaws (Gandalf 6 Dec)
         });
       });
       return { packId, cards: out };

@@ -10,9 +10,15 @@
   /* The harder a card is to pull, the higher it ranks (its pull weight, js/market/card-values.js). */
   const foilOnly = (id) => !!(((global.MOSJES_DECK || {}).cards || []).find((c) => c.id === id) || {}).foilOnly;
   const pullRank = (id) => { const v = (global.MosjesCardValues || {})[id]; return v && !foilOnly(id) ? -v.weight : 0; };   // a foil-only card is the hardest of all
-  const bestFinish = (p, id) => global.MosjesCopies.best(p, id);
+  /* No loose copy: the slab (or the card at the grader) stands for it. */
+  const cased = (p, id) => (global.MosjesCopies.list(p, id).length ? null : global.MosjesOwned.cased(p, id));
+  const bestFinish = (p, id) => { const x = cased(p, id); return x ? x.finish : global.MosjesCopies.best(p, id); };
   const finRank = (p, id) => global.MosjesCopies.rank(id, bestFinish(p, id));   // the ladder (js/app/copies.js)
-  const worth = (p, id) => (global.MosjesWorth ? global.MosjesWorth.copy(id, global.MosjesCopies.bestCopy(p, id) || bestFinish(p, id)) : 0);
+  const worth = (p, id) => {
+    const W = global.MosjesWorth, x = cased(p, id);
+    if (!W) return 0;
+    return x && x.slab ? W.slab(x.slab) : W.copy(id, global.MosjesCopies.bestCopy(p, id) || bestFinish(p, id));
+  };
   const KEYS = {
     value: (p, c) => [worth(p, c.id), pullRank(c.id)],
     rarity: (p, c) => [finRank(p, c.id), pullRank(c.id), worth(p, c.id)]
@@ -20,7 +26,7 @@
 
   function order(cards, p, key) {
     const k = KEYS[key];
-    const own = (c) => ((p.collection || {})[c.id] || 0) > 0;
+    const own = (c) => global.MosjesOwned.has(p, c.id);
     const num = (c) => c.number || 0;
     if (!k) return cards.slice();
     const score = {};
