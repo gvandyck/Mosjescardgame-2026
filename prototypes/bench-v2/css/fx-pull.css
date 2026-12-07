@@ -1,12 +1,12 @@
-/* Bench v2 (Gandalf, 7 Dec 2026): the foil pull celebration (js/app/fx-pull.js). The card stays in its place in the row:
-   .pull-aura is the light behind it (in its li.rslot), .pull is what Confetti and Wavey add in #mfx.
+/* Bench v2 (Gandalf, 7 Dec 2026): the glow behind a foil card you turn over (js/app/fx-pull.js). The card stays in its
+   place in the row; .pull-aura is the light behind it, in its li.rslot.
    Same rules as the other fx-*.css: keyframes animate transform / opacity only, durations come from the tokens, no hex.
    Gradients, masks and shadows are painted once; no blur, filter or blend mode, so a phone can keep up.
-   --pl = this finish's colour, --pl2 = its second colour. */
-.pull { position: absolute; inset: 0; }
-.pull, .pull-aura { --pl: var(--tease-holo); --pl2: var(--foil-5); --pull-t: var(--dur-pull-holo); }
-.pull.pull-confetti, .pull-aura.pull-confetti { --pl: var(--foil-2); --pl2: var(--foil-1); --pull-t: var(--dur-pull-confetti); }
-.pull.pull-wavey, .pull-aura.pull-wavey { --pl: var(--tease-wavey); --pl2: var(--ui-text); --pull-t: var(--dur-pull-wavey); }
+   One glow for every finish; only the colours differ: --g0 = the rim, --g1..--g4 = top left, top right,
+   bottom right, bottom left. */
+.pull-aura.pull-holo { --pull-t: var(--dur-pull-holo); --g0: var(--foil-2); --g1: var(--foil-1); --g2: var(--foil-2); --g3: var(--foil-1); --g4: var(--foil-2); }   /* pink-gold */
+.pull-aura.pull-confetti { --pull-t: var(--dur-pull-confetti); --g0: transparent; --g1: var(--foil-1); --g2: var(--foil-2); --g3: var(--foil-3); --g4: var(--foil-4); }   /* rainbow */
+.pull-aura.pull-wavey { --pull-t: var(--dur-pull-wavey); --g0: var(--tease-wavey); --g1: var(--tease-gold); --g2: var(--tease-wavey); --g3: var(--tease-gold); --g4: var(--tease-wavey); }   /* gold and ice */
 
 /* The lit card's slot goes under its neighbours, so the light never washes over another card. */
 .rrow.pfx-glowing > .rslot { position: relative; z-index: 2; }
@@ -14,85 +14,37 @@
 #screen.pfx-clip { overflow-x: clip; }
 .rslot.pfx-lit .rinfo { background: var(--ui-bg-base); border-radius: 99px; padding: 0 8px; }   /* the tag stays readable on the light */
 
-/* The light behind the card: the card's own size, behind it. Soft for Holo, stronger for Confetti and Wavey. */
+/* The light is the card's own size, behind it. */
 .pull-aura {
   position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 5 / 7; z-index: -1; pointer-events: none;
   animation: pull-aura calc(var(--dur-move) * var(--fx-k) * 1.4) var(--ease-out) both;
 }
 @keyframes pull-aura { from { transform: scale(.86); opacity: 0; } }
 .pull-halo {
-  position: absolute; inset: 0; border-radius: 5.45% / 3.9%; opacity: .65;
-  box-shadow: 0 0 14px 3px var(--pl), 0 0 38px 10px var(--pl2);
+  position: absolute; inset: 0; border-radius: 5.45% / 3.9%; opacity: .8;
+  box-shadow: 0 0 12px 3px var(--g0), -18px -18px 34px 2px var(--g1), 18px -18px 34px 2px var(--g2), 18px 18px 34px 2px var(--g3), -18px 18px 34px 2px var(--g4);
   animation: pull-breathe calc(var(--pull-t, var(--dur-pull-holo)) * var(--fx-k) * .7) ease-in-out infinite alternate;
 }
-.pull-confetti .pull-halo { opacity: .75; box-shadow: 0 0 16px 4px var(--foil-1), 0 0 42px 12px var(--foil-4); }
-.pull-wavey .pull-halo { opacity: .85; box-shadow: 0 0 18px 5px var(--pl), 0 0 52px 16px var(--pl); }
 @keyframes pull-breathe { to { transform: scale(1.035); } }
 /* Colours slowly turning inside a still, soft oval. */
 .pull-swirl {
-  position: absolute; inset: -20% -30%; overflow: hidden; border-radius: 50%; opacity: .5;
+  position: absolute; inset: -20% -30%; overflow: hidden; border-radius: 50%; opacity: .45;
   -webkit-mask: radial-gradient(closest-side, black 55%, transparent 100%); mask: radial-gradient(closest-side, black 55%, transparent 100%);
 }
 .pull-swirl i {
   position: absolute; inset: -30%;
-  background: conic-gradient(var(--pl), var(--foil-5), var(--foil-1), var(--pl), var(--foil-4), var(--foil-3), var(--pl));
+  background: conic-gradient(var(--g1), var(--g2), var(--g3), var(--g4), var(--g1));
   animation: pull-spin calc(var(--pull-t, var(--dur-pull-holo)) * var(--fx-k) * 2) linear infinite;
 }
-.pull-confetti .pull-swirl { opacity: .6; }
-.pull-confetti .pull-swirl i { background: conic-gradient(var(--foil-rainbow), var(--foil-1)); }
-.pull-wavey .pull-swirl { opacity: .65; }
-.pull-wavey .pull-swirl i { background: conic-gradient(var(--pl), var(--foil-4), var(--pl2), var(--pl), var(--foil-4), var(--pl2), var(--pl)); }
 @keyframes pull-spin { to { transform: rotate(360deg); } }
 
-/* CONFETTI! / WAVEY!!!: the letters come in one after another, over the card. */
-.pull-word {
-  position: absolute; translate: -50% -100%; text-align: center; white-space: nowrap;
-  font: 800 clamp(22px, 6vw, 36px)/1 var(--font-head); letter-spacing: .02em; color: var(--pl);
-  text-shadow: 0 3px 0 var(--ui-bg-base), 0 0 22px var(--pl2);
-}
-.pull-confetti .pull-word { text-shadow: 0 3px 0 var(--ui-bg-base), 0 0 18px var(--ui-bg-base); }
-.pull-wavey .pull-word { font-size: clamp(24px, 7vw, 42px); color: var(--ui-text); text-shadow: 0 4px 0 var(--ui-bg-base), 0 0 18px var(--pl), 0 0 44px var(--pl); }
-.pull-confetti .pull-word span:nth-child(5n+1) { color: var(--foil-1); }
-.pull-confetti .pull-word span:nth-child(5n+2) { color: var(--foil-2); }
-.pull-confetti .pull-word span:nth-child(5n+3) { color: var(--foil-3); }
-.pull-confetti .pull-word span:nth-child(5n+4) { color: var(--foil-4); }
-.pull-confetti .pull-word span:nth-child(5n) { color: var(--foil-5); }
-.pull-word span {
-  display: inline-block;
-  animation: pull-letter calc(var(--dur-move) * var(--fx-k)) var(--ease-land) calc(var(--dur-move) * var(--fx-k) * (.5 + var(--i) * .14)) both;
-}
-@keyframes pull-letter {
-  0% { transform: translateY(10px) scale(1.2); opacity: 0; }
-  100% { transform: translateY(0) scale(1); opacity: 1; }
-}
-/* Flying bits: sparkles, confetti paper, Wavey's wave scales. */
-.pull-bit {
-  position: absolute; width: var(--size); height: var(--size); margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2); opacity: 0;
-  background: var(--pl);
-  animation: pull-bit calc(var(--pull-t, var(--dur-pull-holo)) * var(--fx-k) * .85) var(--ease-out) calc(var(--pull-t, var(--dur-pull-holo)) * var(--fx-k) * var(--d)) both;
-}
-.pull-bit.star { width: calc(var(--size) * 1.5); height: calc(var(--size) * 1.5); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
-.pull-bit.paper { height: calc(var(--size) * .62); border-radius: 2px; }
-.pull-bit.scale { width: calc(var(--size) * 1.7); height: calc(var(--size) * .9); border-radius: var(--size) var(--size) 0 0; background: radial-gradient(circle at 50% 100%, var(--pl2) 22%, var(--pl) 24% 52%, var(--pl2) 54% 62%, var(--pl) 64%); }
-.pull-confetti .pull-bit.c0 { background: var(--foil-1); }
-.pull-confetti .pull-bit.c1 { background: var(--foil-2); }
-.pull-confetti .pull-bit.c2 { background: var(--foil-3); }
-.pull-confetti .pull-bit.c3 { background: var(--foil-4); }
-.pull-confetti .pull-bit.c4 { background: var(--foil-5); }
-.pull-wavey .pull-bit.star.c1, .pull-wavey .pull-bit.star.c3 { background: var(--pl2); }
-@keyframes pull-bit {
-  0% { transform: translate(0, 0) scale(.2) rotate(0deg); opacity: 0; }
-  6% { opacity: 1; }
-  45% { transform: translate(var(--tx), var(--ty)) scale(1) rotate(var(--rot)); opacity: 1; }
-  100% { transform: translate(var(--tx), calc(var(--ty) + var(--fall))) scale(.6) rotate(calc(var(--rot) * 1.8)); opacity: 0; }
-}
-/* Out: the lights fade; the card is where it always was. */
-.pull-aura.out, .pull.out { animation: pull-fade calc(var(--dur-move) * var(--fx-k)) var(--ease-out) both; }
+/* Out: the light fades; the card is where it always was. */
+.pull-aura.out { animation: pull-fade calc(var(--dur-move) * var(--fx-k)) var(--ease-out) both; }
 @keyframes pull-fade { to { opacity: 0; } }
 
 /* Animations Off never builds any of this (MomentFx.on); these are the safety net. */
-html[data-anim=off] .pull, html[data-anim=off] .pull-aura { display: none; }
+html[data-anim=off] .pull-aura { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .pull, .pull-aura { display: none; }
-  .pull *, .pull-aura * { animation-name: none !important; }
+  .pull-aura { display: none; }
+  .pull-aura, .pull-aura * { animation-name: none !important; }
 }

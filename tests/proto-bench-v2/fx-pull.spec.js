@@ -33,21 +33,17 @@ async function rip(page, finish, { anim = 'normal', packs = 1 } = {}) {
   return errors;
 }
 const last = (page) => page.locator('#screen .rcard').last();
-const party = (page) => page.locator('#mfx .pull');
+const party = (page) => page.locator('#screen .pull-aura');
 /* Tap the last card and get past the build-up, to the celebration's first stage. */
 async function turn(page) {
   await last(page).click();
   await page.evaluate(() => { const M = window.MomentFx; for (let i = 0; i < 8 && M.kind === 'tease'; i++) M.step(); });
 }
-/* What the celebration on screen is made of. */
-const made = (page) => page.evaluate(() => {
-  const n = (s) => document.querySelectorAll(s).length;
-  return { bits: n('#mfx .pull-bit'), loud: n('.mfx-rays, .mfx-ring, .mfx-flash') };
-});
-const aura = (page) => page.locator('#screen .pull-aura');
+const aura = party;
+/* Nothing but the glow: no words, bits, rings, rays or flash. */
+const extras = (page) => page.evaluate(() => document.querySelectorAll('#mfx > *, .mfx-rays').length);
 const box = (page) => last(page).evaluate((c) => { const r = c.getBoundingClientRect(); return [r.left, r.width].map(Math.round); });
 const clean = async (page) => {
-  await expect(party(page)).toHaveCount(0);
   await expect(aura(page)).toHaveCount(0);
   await expect(page.locator('#screen .pfx-lit, #screen .pfx-glowing, #screen.pfx-clip')).toHaveCount(0);
 };
@@ -65,12 +61,8 @@ test('A Normal card is never celebrated', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-const SHOW = {
-  holo: { word: null, bits: 0 },
-  confetti: { word: 'CONFETTI!', bits: 14 },
-  wavey: { word: 'WAVEY!!!', bits: 12 }
-};
-for (const [finish, want] of Object.entries(SHOW)) {
+const FINISHES = ['holo', 'confetti', 'wavey'];
+for (const finish of FINISHES) {
   test(finish + ': the card flips where it lies, with its light behind it; nothing left over', async ({ page }) => {
     const errors = await rip(page, finish);
     const before = await box(page);
@@ -86,16 +78,10 @@ for (const [finish, want] of Object.entries(SHOW)) {
     await expect(last(page)).toBeVisible();
     expect(await box(page)).toEqual(before);
     expect(await last(page).evaluate((c) => { const r = c.getBoundingClientRect(); return c.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })).toBe(true);
-    await expect(party(page)).toHaveCount(want.word ? 1 : 0);
-    expect(await made(page)).toEqual({ bits: want.bits, loud: 0 });
+    expect(await extras(page)).toBe(0);
     if (SHOTS) { await page.waitForTimeout(900); await page.screenshot({ path: SHOTS + '/pull-' + finish + '.png' }); }
     const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     expect(sw).toBeLessThanOrEqual(cw);
-    if (want.word) {
-      await expect(page.locator('#mfx .pull-word')).toHaveText(want.word);
-      // The word fits the screen.
-      expect(await page.locator('#mfx .pull-word').evaluate((w) => w.offsetWidth < window.innerWidth)).toBe(true);
-    }
     while ((await moment(page)).busy) { await stepMoment(page); const m = await moment(page); if (m.busy) stages.push(m.stage); }
     expect(stages).toEqual(['turn', 'burst', 'out']);
     await clean(page);
@@ -104,7 +90,7 @@ for (const [finish, want] of Object.entries(SHOW)) {
   });
 }
 
-for (const finish of Object.keys(SHOW)) {
+for (const finish of FINISHES) {
   test(finish + ': the celebration never holds up a tap', async ({ page }) => {
     const errors = await rip(page, finish);
     await turn(page);
