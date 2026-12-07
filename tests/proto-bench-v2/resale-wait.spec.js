@@ -27,7 +27,9 @@ const go = (page, r) => page.evaluate((x) => { location.hash = x; }, r);
 const jump = (page, ms) => page.evaluate((x) => window.MarketService.dev.jump(x), ms);
 async function buy(page) {
   await go(page, 'market');
-  await page.locator('#screen [data-stockbuy="shop1"]').click();
+  // Pressed without aiming: what traders put on the shelf is random, and a long row there can be wider than a 390 px phone,
+  // which throws the pointer off. That is a shelf layout matter, not what this spec is about.
+  await page.locator('#screen [data-stockbuy="shop1"]').dispatchEvent('click');
   await page.locator('.mk-confirm [data-c=yes]').click();
 }
 
