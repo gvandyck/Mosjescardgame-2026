@@ -15,14 +15,14 @@ test('Coert gets his presents once (no welcome bonus); others do not get his', a
     const bob = { name: 'Bob', coins: 500, stats: {} }, bobGot = G.apply(bob).length;
     return { first, afterFirst, second, afterSecond, stats: coert.stats, lower: lower.coins, bobGot, bob: bob.coins };
   });
-  expect(r.first).toEqual(['coert-1000-6dec', 'coert-1000-6dec-2', 'coert-5000-6dec']);
-  expect(r.afterFirst).toBe(7120);
+  expect(r.first).toEqual(['coert-1000-6dec', 'coert-1000-6dec-2', 'coert-5000-6dec', 'coert-set-1337-7dec']);
+  expect(r.afterFirst).toBe(1337);   // 7 Dec: the 1337 comes last and wins
   expect(r.second).toBe(0);
-  expect(r.afterSecond).toBe(7120);
+  expect(r.afterSecond).toBe(1337);
   expect(r.stats).toMatchObject({ games: 3, wins: 1, losses: 2 });   // the rest of stats stays
   expect(typeof r.stats.gifts['coert-1000-6dec']).toBe('number');
   expect(typeof r.stats.gifts['coert-1000-6dec-2']).toBe('number');
-  expect(r.lower).toBe(7000);
+  expect(r.lower).toBe(1337);
   expect(r.bobGot).toBe(1);        // only the welcome bonus (6 Dec evening), not Coert's
   expect(r.bob).toBe(5500);
 });
@@ -34,8 +34,8 @@ test('A Coert who already got the first present gets only the later ones (1000 +
     const got = window.MosjesGifts.apply(coert).map((g) => g.id);
     return { got, coins: coert.coins };
   });
-  expect(r.got).toEqual(['coert-1000-6dec-2', 'coert-5000-6dec']);
-  expect(r.coins).toBe(7500);
+  expect(r.got).toEqual(['coert-1000-6dec-2', 'coert-5000-6dec', 'coert-set-1337-7dec']);
+  expect(r.coins).toBe(1337);
 });
 
 test('6 Dec evening: Gandoe gets 10000 once; every other account but Coert a 5000 welcome bonus, once', async ({ page }) => {
@@ -51,8 +51,8 @@ test('6 Dec evening: Gandoe gets 10000 once; every other account but Coert a 500
   expect(r.alyssa).toEqual(['welcome-5000-6dec']);
   expect(r.alyssaCoins).toBe(5000);
   expect(r.alyssaAgain).toEqual([]);
-  expect(r.coert).toEqual([]);   // Coert: no welcome bonus
-  expect(r.coertCoins).toBe(0);
+  expect(r.coert).toEqual(['coert-set-1337-7dec']);   // Coert: no welcome bonus
+  expect(r.coertCoins).toBe(1337);
   // Only accounts that existed on 6 Dec (before 21:00 Amsterdam): a later account starts with the normal coins.
   const late = await page.evaluate(() => {
     const before = { name: 'Old friend', coins: 0, createdAt: Date.UTC(2026, 11, 5) }, after = { name: 'New friend', coins: 500, createdAt: Date.UTC(2026, 11, 6, 21) };
@@ -70,4 +70,17 @@ test('7 Dec: a Gandoe who already got the first 10000 gets the second one once',
     return { got: G.apply(gandoe).map((g) => g.id), again: G.apply(gandoe).length, coins: gandoe.coins };
   });
   expect(r).toEqual({ got: ['gandoe-10000-7dec'], again: 0, coins: 10300 });
+});
+
+test('7 Dec: Coert with 60 coins goes to 1337 once; spending afterwards is never overwritten, cards and slabs stay', async ({ page }) => {
+  await page.goto(URL);
+  const r = await page.evaluate(() => {
+    const G = window.MosjesGifts, done = { 'coert-1000-6dec': 1, 'coert-1000-6dec-2': 1, 'coert-5000-6dec': 1 };
+    const coert = { name: 'Coert', coins: 60, createdAt: Date.UTC(2026, 11, 2), collection: { gym: 2 }, slabs: [{ id: 's1' }], stats: { gifts: done } };
+    G.apply(coert);
+    const set = coert.coins;
+    coert.coins -= 1000;
+    return { set, again: G.apply(coert).length, after: coert.coins, collection: coert.collection, slabs: coert.slabs };
+  });
+  expect(r).toEqual({ set: 1337, again: 0, after: 337, collection: { gym: 2 }, slabs: [{ id: 's1' }] });
 });

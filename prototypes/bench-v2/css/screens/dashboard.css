@@ -8,7 +8,8 @@
 /* Phone: no blur on the top bar. A blurred parent traps position:fixed children, and the bottom nav lives inside it. */
 @media (max-width: 1099px) { .dash-top .who-name small { display: none; }
   .dash-top { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--ui-panel-strong); } }
-.dash-logo { display: none; font: 800 26px/1 var(--font-head); letter-spacing: .04em; color: var(--ui-text); }
+.dash-logo { display: none; font: 800 26px/1 var(--font-head); letter-spacing: .04em; color: var(--ui-text); text-decoration: none; border-radius: 8px; }   /* a link to Home (7 Dec) */
+.dash-logo:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 4px; }
 .dash-top .who { order: 1; flex: 1; min-width: 0; }
 .dash-top .who-name { min-width: 0; }
 .dash-top .who-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

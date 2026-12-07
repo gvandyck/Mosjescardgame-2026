@@ -145,6 +145,7 @@ test.describe('Desktop 1920x1080', () => {
     expect(nav.y).toBeGreaterThanOrEqual(top.y);
     expect(nav.y + nav.height).toBeLessThanOrEqual(top.y + top.height);
     await expect(page.locator('#screen .dash-logo')).toBeVisible();
+    await expect(page.locator('#screen a.dash-logo')).toHaveAttribute('href', '#dashboard');   // the logo goes Home (7 Dec)
     const hero = await page.locator('#screen .hero-battle').boundingBox(), glory = await page.locator('#screen .dglory').boundingBox();
     expect(glory.x).toBeGreaterThan(hero.x + hero.width);
     const worth = await page.locator('#screen .dworth').boundingBox(), wheel = await page.locator('#screen [data-wheel-box]').boundingBox();
