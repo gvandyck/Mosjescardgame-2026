@@ -20,7 +20,4 @@
    the sheet card tilts with a sideways finger drag and still scrolls up and down. */
 .panel .cardwrap .holo-host { touch-action: pan-y; }
 .coll-view .holo-host { touch-action: none; cursor: pointer; }
-/* The open card: a darker, blurred backdrop (it fades in with the zoom, css/inspect-zoom.css). */
-.coll-view.hl-pop { background: rgba(5,5,10,.82); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
-.coll-view.hl-pop:has(.has-cond) { background: rgba(5,5,10,.95); backdrop-filter: none; -webkit-backdrop-filter: none; }   /* near-solid: no blur needed */
 .coll-grid .cell-btn.hl-away { visibility: hidden; }

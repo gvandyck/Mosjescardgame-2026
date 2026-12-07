@@ -317,8 +317,8 @@
     if (was && now) { if (was.innerHTML !== now.innerHTML) was.innerHTML = now.innerHTML; }   // keep the tilt/pop-out state (it lives on .holo-3d)
     else host.replaceWith(fresh);
   }
-  /* The round X (Gandalf, 6 Dec: "a nice X"): pinned top-right on <body>, not inside the viewer, because the viewer's
-     backdrop blur would make a fixed child scroll away with it. It goes the moment the viewer starts closing. */
+  /* The round X (Gandalf, 6 Dec: "a nice X"): pinned top-right on <body>, not inside the viewer, so it never
+     scrolls away with it. It goes the moment the viewer starts closing. */
   const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   function addX() {
     dropX();
