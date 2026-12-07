@@ -29,7 +29,7 @@
     const owned = global.MosjesOwned.count(me, all);
     const packs = Object.keys(me.packs).reduce((s, k) => s + Math.max(0, +me.packs[k] || 0), 0);
     const slabs = me.slabs.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
-    const grading = ((me.slabVault && me.slabVault.grading) || []).map((g) => g.back);   // cards at the grader: when each is back (6 Dec)
+    const grading = ((me.slabVault && me.slabVault.grading) || []).map((g) => global.MosjesSlabs.backAt(g));   // cards at the grader: when each is back (6 Dec)
     return { coins: me.coins, owned, total: all.length, packs, slabs: slabs.length, latest: slabs[0] || null, grading,
       deckName: deckName(me),
       deckSize: Array.isArray(me.deck) && global.MosjesDeck ? global.MosjesDeck.size(me) : 30,
@@ -59,7 +59,7 @@
       (art ? '<img src="' + ART(art) + '" alt="">' : '<span class="dtile-blank" aria-hidden="true"></span>') +
       '<span class="dtile-t"><b>' + title + '</b><small data-k="' + key + '">' + sub + '</small></span></' + tag + '>';
   }
-  /* "3 slabs · 1 back from grading!" / "3 slabs · 2 at the grader" (grading takes a day, 6 Dec). */
+  /* "3 slabs · 1 back from grading!" / "3 slabs · 2 at the grader" (grading takes time, 6 Dec). */
   function slabLine(s) {
     const now = Date.now(), back = (s.grading || []).filter((t) => t <= now).length, away = (s.grading || []).length - back;
     return (s.slabs ? plural(s.slabs, 'slab', 'slabs') : 'No slabs yet') + (back ? ' · ' + back + ' back from grading!' : away ? ' · ' + away + ' at the grader' : '');
