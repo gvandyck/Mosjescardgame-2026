@@ -41,6 +41,7 @@
     run(s, f) { draws(s, f, 2); }
   };
 
+  /* Gandalf, 7 Dec 2026: with Zo is Natuur, a Mosje on de Bank takes no damage from this (3 cards for free). Keep it that way. */
   P['stripje-bennies'] = {
     check: (s, p, res) => (s.players[p].deck.length ? anyOwn(s, p, res) : 'Your deck is empty'),
     run(s, f) { hurts(s, f, tgt(s, f), 20); draws(s, f, 3); }
