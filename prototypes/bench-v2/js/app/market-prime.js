@@ -14,7 +14,7 @@
     const cards = await Promise.all(ids.map((id) => M().getCard(id)));
     const all = [];
     cards.forEach((c) => {
-      c.stock.forEach((o) => all.push({ kind: 'stock', id: o.id, slab: o, price: o.price, live: null, who: 'The Market' }));
+      c.stock.forEach((o) => all.push({ kind: 'stock', id: o.id, slab: o, price: o.price, live: o.live, who: o.ownerName || 'The Market' }));
       c.listings.filter((l) => l.seller !== me).forEach((l) => all.push({ kind: 'listing', id: l.id, slab: l.slab, price: l.price, live: l.live, who: l.sellerName || 'A player' }));
     });
     return all.sort((a, b) => b.price - a.price)[0] || null;
@@ -34,12 +34,12 @@
   /* The buy (confirm dialog) for the spot; redraw after. */
   function buy(pr, redraw) {
     const X = global.MosjesMarketScreens, s = U().asSlab(pr.slab, 'Prime slab');
-    if (pr.kind === 'stock') return X.confirmBuy('Buy the Prime slab?', s, pr.price, null, '<p class="mk-sub">The Market sells at the live price.</p>', () => M().buy(pr.id), redraw);
+    if (pr.kind === 'stock') return X.confirmBuy('Buy the Prime slab?', s, pr.price, pr.live, '', () => M().buy(pr.id), redraw);
     return X.confirmBuy('Buy the Prime slab from ' + pr.who + '?', s, pr.price, pr.live, '', () => M().buyListing(pr.id), redraw);
   }
   function look(pr, redraw) {
     return global.MosjesMarketLook.open(pr.slab, { title: 'Prime slab', who: pr.who, price: pr.price, live: pr.live || undefined,
-      note: pr.kind === 'stock' ? 'The Market sells at the live price.' : 'Listed by ' + esc(pr.who) + '.',
+      note: pr.kind === 'stock' ? undefined : 'Listed by ' + esc(pr.who) + '.',
       action: { label: 'Buy · ' + U().num(pr.price), run: () => buy(pr, redraw) } });
   }
 

@@ -67,9 +67,9 @@
   function shelfBlock(stock, now) {
     if (!stock.length) return '';
     const list = ui.shelfAll ? stock : stock.slice(0, SHELF);
-    return '<section class="mk-shelf" aria-label="Sold to the Market"><div class="mk-hd"><h2>Sold to the Market</h2><small>' + stock.length + (stock.length === 1 ? ' slab' : ' slabs') + ' · they stay until someone buys them</small></div><ul>' +
+    return '<section class="mk-shelf" aria-label="On the shelf"><div class="mk-hd"><h2>On the shelf</h2><small>' + stock.length + (stock.length === 1 ? ' slab' : ' slabs') + ' · they stay until someone buys them</small></div><ul>' +
       list.map((o) => '<li class="glass mk-offer mk-shelf-item"><button class="mk-look-btn" data-lookstock="' + esc(o.id) + '" aria-label="' + esc('Look closer: ' + U().cardName(o.cardId)) + '">' + S().slab(U().asSlab(o), { width: '96px' }) + '</button>' +
-        '<span class="mk-li-n"><b>' + esc(U().cardName(o.cardId)) + '</b><small>' + esc(U().gradeText(o.grade, o.finish || 'normal')) + ' · in the Market ' + U().ago(now - (o.inAt || o.at || now)) + '</small></span>' +
+        '<span class="mk-li-n"><b>' + esc(U().cardName(o.cardId)) + '</b><small>' + esc(U().gradeText(o.grade, o.finish || 'normal')) + ' · ' + esc(o.ownerName || 'The Market') + ', ' + U().ago(now - (o.inAt || o.at || now)) + '</small></span>' +
         U().coins(o.price) + '<button class="btn primary small" data-stockbuy="' + esc(o.id) + '">Buy · ' + U().num(o.price) + '</button></li>').join('') + '</ul>' +
       (!ui.shelfAll && stock.length > SHELF ? '<button class="btn mk-more" data-shelfall>Show all ' + stock.length + ' slabs</button>' : '') + '</section>';
   }
@@ -140,7 +140,7 @@
       if (b.dataset.stockbuy) return buyStock(st.stock.find((x) => x.id === b.dataset.stockbuy), () => renderBoard(el));
       if (b.dataset.lookstock) {
         const o = st.stock.find((x) => x.id === b.dataset.lookstock);
-        return global.MosjesMarketLook.open(o, { title: 'Sold by the Market', price: o.price, note: 'The Market sells at the live price.',
+        return global.MosjesMarketLook.open(o, { title: 'Sold by ' + (o.ownerName || 'the Market'), price: o.price, live: o.live,
           action: { label: 'Buy · ' + U().num(o.price), run: () => buyStock(o, () => renderBoard(el)) } });
       }
       if (prime && b.hasAttribute('data-buyprime')) return P.buy(prime, () => renderBoard(el));
@@ -216,7 +216,7 @@
         const [kind, oid] = b.dataset.lookoffer.split(':');
         if (kind === 'stock') {
           const o = c.stock.find((x) => x.id === oid);
-          return global.MosjesMarketLook.open(o, { title: 'Sold by the Market', price: o.price, note: 'The Market sells at the live price.',
+          return global.MosjesMarketLook.open(o, { title: 'Sold by ' + (o.ownerName || 'the Market'), price: o.price, live: o.live,
             action: { label: 'Buy · ' + U().num(o.price), run: () => confirmBuy('Buy from the Market?', U().asSlab(o), o.price, null, '<p class="mk-sub">The Market sells at the live price.</p>', () => M().buy(o.id), redraw) } });
         }
         const l = c.listings.find((x) => x.id === oid), mine = l.seller === p.id;

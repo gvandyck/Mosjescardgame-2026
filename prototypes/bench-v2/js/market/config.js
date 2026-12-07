@@ -44,7 +44,28 @@
     beats: { Physical: 'Digital', Digital: 'Creative', Creative: 'Physical' },   // Physical > Digital > Creative > Physical
 
     /* ---------- selling and buying (section 4) ---------- */
-    quickSellShare: 0.9,                     // the Market pays 90% of the live price
+    quickSellShare: 0.9,                     // only with npcs.on false: the Market pays 90% of the live price
+    /* The traders (Gandalf, 7 Dec: 10 with limited money, "Keep a cheap fallback"; js/market/npcs.js).
+       SUGGESTED numbers, for Gandalf to check before this goes live. Admin can switch them off: config/market { npcs: { on: false } }. */
+    npcs: {
+      on: true,
+      fallbackShare: 0.3,                    // no trader wants your slab: the Market still pays this part of its value
+      shopMarkup: 1.2,                       // what the Market asks for a slab it holds
+      startDays: 3, walletDays: 10,          // a wallet starts with 3 days of allowance and fills up to 10 days
+      holds: 6, keepDays: 5,                 // a trader stops buying after 6 slabs in 5 days
+      looksPerDay: 3,                        // how often a trader looks at your listings
+      boosterEveryDays: 2,                   // each opens a booster every 2 days and sells the best card
+      topValue: 2000,                        // "rich" traders only buy slabs worth at least this
+      types: { collector: { buy: 1.2, ask: 1.5 }, bargain: { buy: 0.6, ask: 1 }, flipper: { buy: 0.7, ask: 1.3 }, rich: { buy: 1, ask: 2 } },
+      /* [id, name, type, allowance a day, favourite friend] */
+      traders: [
+        ['bot:npc-fleur', 'Trader Fleur', 'collector', 100, 'Coert'], ['bot:npc-sem', 'Trader Sem', 'collector', 100, 'Gandoe'],
+        ['bot:npc-noor', 'Trader Noor', 'collector', 100, 'Jeffrey'],
+        ['bot:npc-bas', 'Trader Bas', 'bargain', 100], ['bot:npc-daan', 'Trader Daan', 'bargain', 100], ['bot:npc-lotte', 'Trader Lotte', 'bargain', 100],
+        ['bot:npc-finn', 'Trader Finn', 'flipper', 150], ['bot:npc-sara', 'Trader Sara', 'flipper', 150],
+        ['bot:npc-max', 'Trader Max', 'rich', 400], ['bot:npc-evi', 'Trader Evi', 'rich', 400]
+      ]
+    },
     minListPrice: 50,
     listDays: [1, 3, 7],
     /* What the shop pays for a raw copy (Gandalf, 6 Dec, "last run at balancing packs vs selling cards"): a small share of what

@@ -41,7 +41,7 @@
   /* Catch the world up to now (js/market/catch-up.js, the same jobs as the shared online world). Returns the state. */
   W.tick = function () {
     const s = W.load();
-    J().catchUp(s, W.now(), { rng: W.rng, onListingEnd: W.onListingEnd, bot: s.bots && W.bot ? W.bot : null });
+    J().catchUp(s, W.now(), { rng: W.rng, onListingEnd: W.onListingEnd, bot: s.bots && W.bot ? W.bot : null, npc: W.npc || null });
     W.save();
     return s;
   };

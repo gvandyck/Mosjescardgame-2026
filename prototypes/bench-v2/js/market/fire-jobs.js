@@ -11,7 +11,7 @@
   const H = () => global.MosjesMarketHeat;
   const P = () => global.MosjesMarketPrices;
   /* What market/world holds (the rest is its own doc: history; or own collections: deals, stock, listings…). */
-  const KEYS = ['v', 'offset', 'lastTick', 'heat', 'dayKey', 'dayOpen', 'lastSample', 'dealsWeek', 'dealIds', 'trending', 'trendPlan', 'bots', 'cert'];
+  const KEYS = ['v', 'offset', 'lastTick', 'heat', 'dayKey', 'dayOpen', 'lastSample', 'dealsWeek', 'dealIds', 'trending', 'trendPlan', 'bots', 'cert', 'npcs'];
   F.worldDoc = (s) => { const d = {}; KEYS.forEach((k) => { if (s[k] !== undefined) d[k] = s[k]; }); return JSON.parse(JSON.stringify(d)); };
   F.blankWorld = (now) => Object.assign(J().blank(now), { v: 1, offset: 0, bots: false, cert: 90000, dealIds: [] });
   /* Firestore has no arrays inside arrays: the price line [[t, f], …] is stored flat [t, f, t, f, …]. */
@@ -62,7 +62,8 @@
       const have = {};
       for (const id of J().dealIds(now)) { if ((await tx.get(F.ref('weeklyDeals/' + id))).exists()) have[id] = true; }
       s.history = F.unpackHistory(hs.exists() && hs.data().history);
-      const out = J().catchUp(s, now, { rng: Math.random, bot: s.bots ? bots(tx, cs && cs.exists() ? Object.assign({}, cs.data(), { id: cs.id }) : null) : null });
+      F.played = ws.exists() ? Math.min(24, Math.max(0, now - s.lastTick) / J().HOUR) : 0;   // for the traders' shopping
+      const out = J().catchUp(s, now, { rng: Math.random, npc: F.npcStep ? F.npcStep(tx) : null, bot: s.bots ? bots(tx, cs && cs.exists() ? Object.assign({}, cs.data(), { id: cs.id }) : null) : null });
       if (out.deals) {
         s.dealIds = out.deals.map((d) => d.id);
         out.deals.forEach((d) => { if (have[d.id]) return; const x = Object.assign({}, d); delete x.isNew; delete x.id; tx.set(F.ref('weeklyDeals/' + d.id), x); });
@@ -76,7 +77,8 @@
   /* Catch up only when a job is due; one at a time per browser. */
   F.ensureTicked = function () {
     if (F.world && !J().due(F.world, F.now())) return Promise.resolve(false);
-    if (!ticking) ticking = F.tick().finally(() => { ticking = null; });
+    if (!ticking) ticking = F.tick().then(async (wrote) => { if (wrote && F.npcShop) await F.npcShop(F.played); return wrote; })
+      .finally(() => { ticking = null; });
     return ticking;
   };
 })(window);

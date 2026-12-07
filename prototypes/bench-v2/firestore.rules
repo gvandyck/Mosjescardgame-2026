@@ -51,6 +51,8 @@ service cloud.firestore {
     }
     function coinsBefore() { return get(/databases/$(db)/documents/players/$(request.auth.uid)).data.coins; }
     function coinsAfter() { return getAfter(/databases/$(db)/documents/players/$(request.auth.uid)).data.coins; }
+    function walletBefore(who) { return get(/databases/$(db)/documents/market/world).data.npcs.coins[who]; }
+    function walletAfter(who) { return getAfter(/databases/$(db)/documents/market/world).data.npcs.coins[who]; }
     function saleAfter(id) { return existsAfter(/databases/$(db)/documents/sales/$(id)); }
     function validSlab(s) {
       return s is map && s.cardId is string && s.grade is number && s.grade >= 1 && s.grade <= 10;
@@ -70,7 +72,7 @@ service cloud.firestore {
     }
     function validWorld(d) {
       return d.keys().hasOnly(['v', 'offset', 'lastTick', 'heat', 'dayKey', 'dayOpen', 'lastSample', 'dealsWeek', 'dealIds',
-                               'trending', 'trendPlan', 'bots', 'cert'])
+                               'trending', 'trendPlan', 'bots', 'cert', 'npcs'])
         && d.heat is map && d.offset is number && d.lastTick is number && d.bots is bool;
     }
     match /market/history {
@@ -86,7 +88,9 @@ service cloud.firestore {
     // Slabs the Market holds: in with a quick sell / trade (sale 'Q' + id), out with a buy (sale 'S' + id, buyer pays).
     match /stock/{id} {
       allow read: if signedIn();
-      allow create: if signedIn() && validSlab(request.resource.data) && saleAfter('Q' + id);
+      // or a trader's slab from a booster or a listing it bought (js/market/npcs-fire.js)
+      allow create: if signedIn() && validSlab(request.resource.data)
+        && (bot(request.resource.data.get('owner', '')) || saleAfter('Q' + id));
       allow delete: if signedIn() && saleAfter('S' + id)
         && (bot(getAfter(/databases/$(db)/documents/sales/$('S' + id)).data.buyer) || coinsAfter() < coinsBefore());
       allow update: if false;
@@ -108,7 +112,13 @@ service cloud.firestore {
           && saleAfter('L' + id) && coinsAfter() == coinsBefore() - resource.data.price)
         || (resource.data.seller == request.auth.uid && resource.data.status == 'sold' && resource.data.get('paid', false) != true
           && changed().hasOnly(['paid']) && request.resource.data.paid == true
-          && coinsAfter() == coinsBefore() + resource.data.price));
+          && coinsAfter() == coinsBefore() + resource.data.price)
+        // a trader buys it (js/market/npcs-fire.js): marked sold to a bot, and that trader's wallet drops by exactly the price
+        || (resource.data.status == 'open' && changed().hasOnly(['status', 'buyer', 'buyerName', 'soldAt'])
+          && request.resource.data.status == 'sold' && bot(request.resource.data.buyer)
+          && shortName(request.resource.data.buyerName) && saleAfter('L' + id)
+          && walletAfter(request.resource.data.buyer) >= 0
+          && walletAfter(request.resource.data.buyer) == walletBefore(request.resource.data.buyer) - resource.data.price));
       allow delete: if signedIn() && resource.data.seller == request.auth.uid && resource.data.status == 'open';
     }
 

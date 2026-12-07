@@ -7,7 +7,7 @@ import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
 const FILES = ['js/market/config.js', 'js/deck.js', 'js/packs-data.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js',
-  'js/market/heat.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/local-service.js', 'js/market/bots.js', 'js/market/service.js'];
+  'js/market/heat.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/bots.js', 'js/market/service.js'];
 const store: Record<string, string> = {};
 const localStorage = { getItem: (k: string) => (k in store ? store[k] : null), setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } };
 const ctx: any = vm.createContext({ console, Date, Math, JSON, Intl, localStorage, location: { search: '' } });
@@ -157,22 +157,24 @@ describe('Heat', () => {
 });
 
 describe('selling and buying', () => {
-  it('quick sell pays 90% of the live price, takes the slab, Heat ×0.94, and the Market can sell it back at the live price', async () => {
+  it('quick sell goes to the best trader, takes the slab, Heat ×0.94, and that trader sells it for more', async () => {
     const s = giveSlab({ cardId: 'kannetje-melk', grade: 10 });
     const coins = me().coins, live = W.price('kannetje-melk', 10, 'normal');
     expect(live).toBe(600);
     const r = await M.quickSell(s.id);
-    expect(r.coins).toBe(540);
-    expect(me().coins).toBe(coins + 540);
+    expect(r.coins).toBe(420);   // a flipper pays 70%
+    expect(r.buyer).toMatch(/^Trader (Finn|Sara)$/);
+    expect(me().coins).toBe(coins + 420);
     expect(me().slabs.length).toBe(0);
     expect(W.load().heat['kannetje-melk']).toBeCloseTo(0.94);
     const card = await M.getCard('kannetje-melk');
     expect(card.stock.length).toBe(1);
-    expect(card.stock[0].price).toBe(Math.round(600 * 0.94));
+    expect(card.stock[0].price).toBe(Math.round(564 * 1.3));
     const b = await M.buy(card.stock[0].id);
-    expect(b.price).toBe(564);
+    expect(b.price).toBe(733);
     expect(me().slabs.length).toBe(1);
-    expect(me().coins).toBe(coins + 540 - 564);   // the 10% spread: a round trip loses coins
+    expect(b.slab.owner).toBeUndefined();
+    expect(me().coins).toBe(coins + 420 - 733);   // a round trip loses coins
   });
   it('dailyQuickSellLimit (off by default) caps quick sells per day', async () => {
     CFG.dailyQuickSellLimit = 1;
@@ -358,12 +360,12 @@ describe('supply: how many exist moves the price (Gandalf, 7 Dec)', () => {
     const a = giveSlab({ cardId: 'gym', grade: 8 });
     const q = await M.quote(a.id);
     expect(q.live).toBe(Math.round(plain * 1.3));
-    expect(q.quick).toBe(Math.floor(plain * 0.9));
-    expect((await M.quickSell(a.id)).coins).toBe(Math.floor(plain * 0.9));
+    expect(q.quick).toBe(Math.floor(Math.round(plain) * 0.7));
+    expect((await M.quickSell(a.id)).coins).toBe(Math.floor(Math.round(plain) * 0.7));
     W.reset();
     set({ 'gym|normal': 50 });
     const b = giveSlab({ cardId: 'gym', grade: 8 });
-    expect((await M.quickSell(b.id)).coins).toBe(Math.floor(Math.round(plain * 0.8) * 0.9));
+    expect((await M.quickSell(b.id)).coins).toBe(Math.floor(Math.round(plain * 0.8) * 0.7));
   });
   it('a Daily Deal is never a numbered topper (Confetti 10)', () => {
     const r = rng(41);
@@ -397,5 +399,79 @@ describe('numbered toppers (Gandalf, 7 Dec): at most 1 Vissa 10 and 3 Confetti 1
     await M.claimTopper(top('a', 'vissa'));
     await M.dev.reset();
     expect((await M.claimTopper(top('b', 'vissa'))).full).toBe(true);
+  });
+});
+
+describe('the traders (Gandalf, 7 Dec): 10 with limited money, and a cheap fallback', () => {
+  const N = () => ctx.MosjesNpcs;
+  const wallets = () => W.wallets().coins as Record<string, number>;
+  const broke = () => { const c = wallets(); Object.keys(c).forEach((k) => { c[k] = 0; }); };
+  it('10 traders, 1,700 new coins a day; a wallet starts with 3 days, fills to 10, and keeps what it earned', () => {
+    const list = N().list();
+    expect(list.length).toBe(10);
+    expect(list.reduce((a: number, t: any) => a + t.allowance, 0)).toBe(1700);
+    const s = N().pay(null, '2026-12-02');
+    expect(s.coins['bot:npc-max']).toBe(1200);
+    expect(N().pay(s, '2026-12-02').coins['bot:npc-max']).toBe(1200);   // once a day
+    expect(N().pay(s, '2026-12-03').coins['bot:npc-max']).toBe(1600);
+    expect(N().pay(s, '2026-12-30').coins['bot:npc-max']).toBe(4000);
+    s.coins['bot:npc-max'] = 9000;
+    expect(N().pay(s, '2026-12-31').coins['bot:npc-max']).toBe(9000);
+  });
+  it('a collector pays 120% for a friend of theirs; the wallet drops by what you get', () => {
+    const coert = ctx.MOSJES_DECK.cards.find((c: any) => c.name === 'Coert').id;
+    const q = N().quote(N().pay(null, '2026-12-02'), [], coert, 200, W.now());
+    expect(q.trader.name).toBe('Trader Fleur');
+    expect(q.price).toBe(240);
+  });
+  it('nobody can pay: the Market still buys, for 30%, and asks 120% for it', async () => {
+    broke();
+    const s = giveSlab({ cardId: 'kannetje-melk', grade: 10 });
+    const q = await M.quote(s.id);
+    expect([q.quick, q.buyer]).toEqual([180, null]);
+    expect((await M.quickSell(s.id)).coins).toBe(180);
+    const it = (await M.getStock()).stock[0];
+    expect(it.owner).toBeUndefined();
+    expect(it.price).toBe(Math.round(564 * 1.2));
+  });
+  it('buying from a trader gives that trader your coins', async () => {
+    const s = giveSlab({ cardId: 'kannetje-melk', grade: 10 });
+    await M.quickSell(s.id);
+    const it = (await M.getStock()).stock[0];
+    const had = wallets()[it.owner];
+    Save.changeMe((p: any) => { p.coins = 100000; });
+    await M.buy(it.id);
+    expect(wallets()[it.owner]).toBe(had + it.price);
+  });
+  it('a cheap listing is bought by a trader within a day (you get paid, they sell it on); a dear one never', async () => {
+    const cheap = giveSlab({ cardId: 'kannetje-melk', grade: 10 }), dear = giveSlab({ cardId: 'gym', grade: 8 });
+    await M.listForPlayers(cheap.id, 300, 3);
+    await M.listForPlayers(dear.id, 5000, 3);
+    const coins = me().coins;
+    await M.dev.jump(24 * 3600e3);
+    expect(me().coins).toBe(coins + 300);
+    expect(me().slabs.map((x: any) => x.id)).toEqual([dear.id]);
+    const sold = W.load().sales.find((x: any) => x.kind === 'listing');
+    expect(sold.buyer).toMatch(/^bot:npc-/);
+    expect(W.load().stock.find((x: any) => x.id === cheap.id).owner).toBe(sold.buyer);
+  });
+  it('they open boosters with their own money and put the best card on the shelf, never a numbered topper', () => {
+    ctx.MosjesStore = { data: { packs: [{ id: 'booster', price: 100 }] }, roll: () => [{ id: 'gym', finish: 'normal' }, { id: 'kannetje-melk', finish: 'confetti' }] };
+    try {
+      const state = N().pay(null, '2026-12-02'), before = Object.values(state.coins).reduce((a: any, b: any) => a + b, 0) as number;
+      const got = N().pulls(state, [], (id: string, g: number, f: string) => Pr.live(id, g, f, 1, false), rng(3), W.now());
+      expect(got.length).toBe(5);   // half of them each day
+      expect(got.every((p: any) => p.slab.cardId === 'kannetje-melk' && !(p.slab.grade >= 10))).toBe(true);
+      expect(Object.values(state.coins).reduce((a: any, b: any) => a + b, 0)).toBe(before - 500);
+      expect(N().pulls(state, [], () => 1, rng(3), W.now()).length).toBe(0);   // once a day
+    } finally { delete ctx.MosjesStore; }
+  });
+  it('switched off: the Market pays 90% as before', async () => {
+    CFG.npcs.on = false;
+    try {
+      const s = giveSlab({ cardId: 'kannetje-melk', grade: 10 });
+      expect((await M.quickSell(s.id)).coins).toBe(540);
+      expect((await M.getStock()).stock[0].price).toBe(564);
+    } finally { CFG.npcs.on = true; }
   });
 });

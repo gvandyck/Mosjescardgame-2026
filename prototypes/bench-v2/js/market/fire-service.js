@@ -10,6 +10,9 @@
   const cyc = () => C().cycle || 'week';   // the market's cycle: 'day' or 'week' (js/market/config.js)
   const J = () => global.MosjesMarketJobs;
   const O = () => global.MosjesMarketOffers;
+  const N = () => global.MosjesNpcs;
+  /* The traders' wallets as of now (a copy: only money moves and the catch-up write them). */
+  const wallets = () => N().pay(JSON.parse(JSON.stringify((F.world || {}).npcs || null)), T().dayKey(F.now()));
   const ok = (v) => Promise.resolve(v);
   const me = () => Save.me();
 
@@ -23,6 +26,8 @@
     const b = P().gradePrice(cardId, g) * P().finishFactor(finish, g) * P().supplyFactor(cardId, finish);
     return (F.history[cardId] || []).map(([t, f]) => [t, Math.round(b * f)]);
   }
+  /* A slab on the shelf, at its trader's (or the Market's) price. */
+  const shelf = (x) => { const live = price(x.cardId, x.grade, x.finish); return Object.assign(F.clone(x), { kind: 'stock', price: N().shopPrice(x, live), live }); };
   const openListings = () => F.open.filter((l) => l.ends > F.now());
   const seen = () => F.me.seen || {};
   const weekDeals = () => { const ids = (F.world || {}).dealIds || []; return F.deals.filter((d) => ids.indexOf(d.id) >= 0); };
@@ -56,7 +61,7 @@
     },
     getCard(cardId) {
       return read(() => {
-        const stock = F.stock.filter((x) => x.cardId === cardId).map((x) => Object.assign(F.clone(x), { kind: 'stock', price: price(x.cardId, x.grade, x.finish) })).sort((a, b) => b.grade - a.grade);
+        const stock = F.stock.filter((x) => x.cardId === cardId).map(shelf).sort((a, b) => b.grade - a.grade);
         const listings = openListings().filter((l) => l.slab.cardId === cardId).map((l) => Object.assign(F.clone(l), { live: price(l.slab.cardId, l.slab.grade, l.slab.finish) }));
         return { cardId, stock, listings, change: change(cardId), trending: trendingNow(cardId),
           bands: C().bands.map(([g, label]) => ({ label, grade: g, line: line(cardId, g === 1 ? 6 : g, 'normal'), price: price(cardId, g === 1 ? 6 : g, 'normal') })) };
@@ -64,7 +69,7 @@
     },
     /* Every slab the Market holds (sold to it by friends or by a trade), newest first, each at its live price. The daily refresh never touches these. */
     getStock() {
-      return read(() => ({ stock: F.stock.map((x) => Object.assign(F.clone(x), { kind: 'stock', price: price(x.cardId, x.grade, x.finish) })).sort((a, b) => (b.inAt || b.at || 0) - (a.inAt || a.at || 0)) }), { stock: [] });
+      return read(() => ({ stock: F.stock.map(shelf).sort((a, b) => (b.inAt || b.at || 0) - (a.inAt || a.at || 0)) }), { stock: [] });
     },
     quote(slabId) {
       return read(() => {
@@ -72,7 +77,8 @@
         if (!s) return { error: 'That slab is not in your vault.' };
         const live = price(s.cardId, s.grade, s.finish);
         const lim = C().dailyQuickSellLimit, qs = F.me && F.me.quickSells, used = qs && qs.day === T().dayKey(F.now()) ? qs.n : 0;   // F.me: marketPlayers/{uid}, live
-        return { live, quick: Math.floor(payValue(s.cardId, s.grade, s.finish) * C().quickSellShare), change: change(s.cardId), line: line(s.cardId, s.grade, s.finish || 'normal'), trending: trendingNow(s.cardId),
+        const offer = N().quote(wallets(), F.stock, s.cardId, payValue(s.cardId, s.grade, s.finish), F.now());
+        return { live, quick: offer.price, buyer: offer.trader ? offer.trader.name : null, change: change(s.cardId), line: line(s.cardId, s.grade, s.finish || 'normal'), trending: trendingNow(s.cardId),
           quickLeft: lim ? Math.max(0, lim - used) : null };   // quick sells left today (null = no limit)
       }, {});
     },

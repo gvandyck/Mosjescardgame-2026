@@ -13,7 +13,7 @@
   F.stop = function (why) { const e = new Error(why); e.marketStop = true; throw e; };
   F.clone = (o) => JSON.parse(JSON.stringify(o));
   F.slabOf = (p, id) => (p.slabs || []).find((s) => s.id === id) || null;
-  F.bare = (s) => { const c = F.clone(s); delete c.listing; delete c.isNew; delete c.inAt; delete c.heldUntil; delete c.kind; delete c.price; return c; };
+  F.bare = (s) => { const c = F.clone(s); delete c.listing; delete c.isNew; delete c.inAt; delete c.heldUntil; delete c.kind; delete c.price; delete c.owner; delete c.ownerName; delete c.markup; return c; };
   /* Take a slab out of a vault (clears the showcase if it was that one). */
   F.removeSlab = function (p, id) {
     const i = (p.slabs || []).findIndex((s) => s.id === id);

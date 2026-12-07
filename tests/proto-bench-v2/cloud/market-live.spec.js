@@ -16,8 +16,13 @@ async function docs(request, col) {
 }
 const SLAB = (id, cardId, grade) => ({ id, cardId, grade, finish: 'normal', holo: false, at: 1, cert: 1, scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 2 } });
 
+const open = [];
+// A friend left over from the test before would keep running the market in the emptied database (without the config below).
+test.afterEach(async () => { await Promise.all(open.splice(0).map((c) => c.close())); });
+
 async function join(browser, email, name, slabs) {
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  open.push(ctx);
   const page = await ctx.newPage();
   page.errors = []; page.on('pageerror', (e) => page.errors.push(e.message));
   await page.goto(URL);
@@ -36,6 +41,10 @@ async function join(browser, email, name, slabs) {
 test.beforeEach(async ({ request }) => {
   await request.delete(FS + '/emulator/v1/projects/' + P + '/databases/(default)/documents');
   await request.delete(AUTH + '/emulator/v1/projects/' + P + '/accounts');
+  // The traders' boosters would add random slabs to the shelf: off here (the admin's config/market, as on the live site).
+  const off = await request.patch(FS + '/v1/projects/' + P + '/databases/(default)/documents/config/market', { headers: OWNER,
+    data: { fields: { npcs: { mapValue: { fields: { boosterEveryDays: { integerValue: '1000000000' } } } } } } });
+  expect(off.ok()).toBe(true);
 });
 
 test('two friends: same board, a live listing, bought in real time, coins and slab move once', async ({ browser, request }) => {
@@ -49,7 +58,8 @@ test('two friends: same board, a live listing, bought in real time, coins and sl
   await bob.goto(URL + '#market');
   await expect(bob.locator('.mk-deal')).toHaveCount(3);
   const board = (pg) => pg.evaluate(() => MarketService.getBoard({ grade: 9 }).then((b) => ({ deals: b.deals.map((d) => d.id + d.price), prices: b.cards.map((c) => c.price) })));
-  expect(await board(bob)).toEqual(await board(anna));
+  const sameBoard = () => expect.poll(async () => { const a = await board(anna); return JSON.stringify(await board(bob)) === JSON.stringify(a); }).toBe(true);
+  await sameBoard();   // also the supply: Anna's two extra slabs count for Bob too, without her visiting the Lobby again
 
   // 2. Bob looks at the card page. Anna lists her 9 for 300: it appears on Bob's screen by itself.
   await bob.evaluate(() => MosjesMarketScreens.open('michelle-iron-tuk'));
@@ -84,7 +94,7 @@ test('two friends: same board, a live listing, bought in real time, coins and sl
   expect(ledger).toEqual([-300, 300]);
 
   // 6. Heat is shared: the player sale moved this card's price for both.
-  expect(await board(bob)).toEqual(await board(anna));
+  await sameBoard();
   expect(anna.errors.concat(bob.errors)).toEqual([]);
 });
 
@@ -95,6 +105,7 @@ test('two buyers race for one Market slab: one gets it, the other "Someone was f
   const sold = await anna.evaluate(() => MarketService.quickSell('sa1'));
   expect(sold.coins).toBeGreaterThan(0);
   const stockId = (await docs(request, 'stock'))[0]._id;
+  await Promise.all([bob, cara].map((pg) => pg.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 100000; }))));   // a trader asks more than the live price
   await Promise.all([bob, cara].map((pg) => pg.waitForFunction(() => MarketService.getCard('michelle-iron-tuk').then((c) => c.stock.length === 1))));
   const [rb, rc] = await Promise.all([bob, cara].map((pg) => pg.evaluate((id) => MarketService.buy(id), stockId)));
   const wins = [rb, rc].filter((r) => r.slab), loses = [rb, rc].filter((r) => r.error);
@@ -107,16 +118,16 @@ test('two buyers race for one Market slab: one gets it, the other "Someone was f
   expect((await docs(request, 'sales')).map((s) => s.kind).sort()).toEqual(['market', 'quick']);
 });
 
-test('Sold to the Market (6 Dec): a slab one friend sold shows live for another, and the daily refresh swaps only the 3 deals', async ({ browser, request }) => {
+test('On the shelf (6 + 7 Dec): a slab one friend sold shows live for another, and the daily refresh swaps only the 3 deals', async ({ browser, request }) => {
   const anna = await join(browser, 'anna@test.nl', 'Anna', [SLAB('sa1', 'michelle-iron-tuk', 9)]);
   const bob = await join(browser, 'bob@test.nl', 'Bob', []);
   await bob.goto(URL + '#market');
   await expect(bob.locator('.mk-deals .mk-deal')).toHaveCount(3);
-  await expect(bob.locator('.mk-shelf')).toHaveCount(0);   // nothing sold to the Market yet
+  await expect(bob.locator('.mk-shelf')).toHaveCount(0);   // nothing sold yet
   const dealIds = () => bob.evaluate(() => MarketService.getWeeklyDeals().then((w) => w.deals.map((d) => d.id)));
   const before = await dealIds();
 
-  // Anna sells her 9 to the Market: it appears in Bob's list by itself, newest first, under the deals row.
+  // Anna quick sells her 9: it appears in Bob's list by itself, newest first, under the deals row.
   const sold = await anna.evaluate(() => MarketService.quickSell('sa1'));
   expect(sold.coins).toBeGreaterThan(0);
   await expect(bob.locator('.mk-shelf .mk-shelf-item')).toHaveCount(1);
@@ -157,4 +168,59 @@ test('24h hold (6 Dec): a slab bought from the Market cannot be quick-sold or li
   const l = await bob.evaluate((id) => MarketService.listForPlayers(id, 500, 1), bought.slab.id);
   expect(l.error).toMatch(/bought this slab recently/);
   expect(anna.errors.concat(bob.errors)).toEqual([]);
+});
+
+// Gandalf, 7 Dec: "simulate like 10 npc buyers that have a finite amount of money". Online there is no server: a friend's
+// browser moves the traders, and firestore.rules check that the trader's wallet pays exactly the price.
+test('traders online: one buys a cheap listing from its own wallet, the seller gets the coins; a Vissa 10 gets No. 1/1 once', async ({ browser, request }) => {
+  const vissa = (id) => Object.assign(SLAB(id, 'michelle-iron-tuk', 10), { finish: 'vissa', holo: true });
+  const anna = await join(browser, 'anna@test.nl', 'Anna', [SLAB('sa1', 'michelle-iron-tuk', 9), vissa('sv1')]);
+  const bob = await join(browser, 'bob@test.nl', 'Bob', [vissa('sv2')]);
+  await anna.goto(URL + '#market');
+  await expect(anna.locator('.mk-deal')).toHaveCount(3);
+  expect((await anna.evaluate(() => MarketService.listForPlayers('sa1', 50, 3))).error).toBeUndefined();
+  // A day later (the admin's "+1 day") Bob opens the Market: his browser plays out the day, and one trader buys Anna's slab.
+  const r = await request.patch(FS + '/v1/projects/' + P + '/databases/(default)/documents/market/world?updateMask.fieldPaths=offset',
+    { headers: OWNER, data: { fields: { offset: { integerValue: String(24 * 3600e3) } } } });
+  expect(r.ok()).toBe(true);
+  await bob.goto(URL + '#market');
+  await expect(bob.locator('.mk-deals .mk-deal')).toHaveCount(3);
+  await anna.waitForFunction(() => MosjesSave.me().coins === 550, null, { timeout: 15000 });
+  const listing = (await docs(request, 'listings'))[0];
+  expect([listing.status, listing.buyer.startsWith('bot:npc-')]).toEqual(['sold', true]);
+  const shelf = await docs(request, 'stock');
+  expect(shelf.map((x) => [x.cardId, x.owner])).toEqual([['michelle-iron-tuk', listing.buyer]]);
+  const world = (await docs(request, 'market')).find((d) => d._id === 'world');
+  // Its wallet: the starting money, plus that day's allowance when the day number moved on, minus the 50.
+  const allowance = await bob.evaluate((id) => MosjesNpcs.list().find((x) => x.id === id).allowance, listing.buyer);
+  expect([3, 4].map((days) => days * allowance - 50)).toContain(world.npcs.coins[listing.buyer]);
+
+  // The number: Anna's Vissa 10 is 1/1 (asking again gives the same), Bob's gets none.
+  const claim = (pg, id) => pg.evaluate((i) => MarketService.claimTopper(MosjesSave.me().slabs.find((s) => s.id === i)), id);
+  expect(await claim(anna, 'sv1')).toEqual({ no: 1, of: 1 });
+  expect(await claim(anna, 'sv1')).toEqual({ no: 1, of: 1 });
+  expect(await claim(bob, 'sv2')).toEqual({ full: true });
+  expect((await docs(request, 'toppers')).map((t) => [t._id, t.ids])).toEqual([['michelle-iron-tuk_vissa', ['sv1']]]);
+
+  // Supply: both published how many they hold (counts only), so both see the same price.
+  await expect.poll(async () => (await docs(request, 'benchSupply')).map((d) => d.counts['michelle-iron-tuk|vissa']).sort()).toEqual([1, 1]);
+  expect(anna.errors.concat(bob.errors)).toEqual([]);
+});
+
+// The shelf fills from the traders' boosters: several slabs in one catch-up, which firestore.rules must let through whole.
+test('traders online: their boosters put slabs on the shelf in the daily catch-up', async ({ browser, request }) => {
+  const anna = await join(browser, 'anna@test.nl', 'Anna', []);
+  await anna.goto(URL + '#market');
+  await expect(anna.locator('.mk-deals .mk-deal')).toHaveCount(3);
+  const patch = (doc, field, value) => request.patch(FS + '/v1/projects/' + P + '/databases/(default)/documents/' + doc + '?updateMask.fieldPaths=' + field,
+    { headers: OWNER, data: { fields: { [field]: value } } });
+  expect((await patch('config/market', 'npcs', { mapValue: { fields: { boosterEveryDays: { integerValue: '1' } } } })).ok()).toBe(true);
+  expect((await patch('market/world', 'offset', { integerValue: String(24 * 3600e3) })).ok()).toBe(true);
+  await anna.goto(URL + '#dashboard');
+  await expect(anna.locator('body')).toHaveAttribute('data-route', 'dashboard');
+  await anna.goto(URL + '#market');   // opening the Market plays out the day
+  await expect.poll(async () => (await docs(request, 'stock')).length).toBeGreaterThanOrEqual(8);   // 10 traders, one booster each
+  expect((await docs(request, 'stock')).every((x) => x.owner.startsWith('bot:npc-'))).toBe(true);
+  await expect(anna.locator('.mk-shelf .mk-shelf-item').first()).toContainText('Trader');
+  expect(anna.errors).toEqual([]);
 });

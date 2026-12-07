@@ -16,6 +16,7 @@ async function seeded(page) {
   await page.evaluate(() => {
     const S = window.MosjesSave, C = window.MosjesCopies;
     S.reset(); window.MosjesMarketWorld.reset(); S.create('Gandalf');
+    window.MosjesMarketConfig.npcs.boosterEveryDays = 1e9;   // the shelf holds only what a test puts there (traders' boosters: own test)
     S.changeMe((p) => {
       p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 }; p.coins = 3000;
       const mk = (id, cardId, grade, finish) => ({ id, cardId, grade, finish, holo: finish !== 'normal', scores: C.scoresFor(grade, Math.random), cert: 1, at: 1 });
@@ -58,14 +59,15 @@ test.describe('desktop 1920x1080', () => {
     expect(errors).toEqual([]);
   });
 
-  test('quick sell from the vault pays 90%, the slab shows up on the board, buy it back at the live price', async ({ page }) => {
+  test('quick sell from the vault goes to a trader, the slab shows up on the board, buy it back at their price', async ({ page }) => {
     const errors = await seeded(page);
     await page.evaluate(() => window.MosjesSlabs.open('a'));
     await page.locator('#screen [data-do=sell]').click();
-    await expect(page.locator('#screen .mk-quick')).toContainText('Market buys at');
-    // Kannetje Melk has its own price since 6 Dec (js/market/card-values.js), so work it out: 90% of its grade-9 live price (Heat 1).
+    await expect(page.locator('#screen .mk-quick')).toContainText(/Trader (Finn|Sara) offers/);
+    // Kannetje Melk has its own price since 6 Dec (js/market/card-values.js), so work it out: a flipper pays 70% of its grade-9
+    // value (Heat 1, without the supply bonus).
     const g9 = await page.evaluate(() => window.MosjesMarketPrices.gradePrice('kannetje-melk', 9));
-    const quick = Math.round(g9 * 0.9);
+    const quick = Math.floor(Math.round(g9) * 0.7);
     await expect(page.locator('#screen .mk-quick .mk-price b')).toHaveText(String(quick));
     if (SHOTS) await page.screenshot({ path: SHOTS + '/market-sell-sheet-1920.png' });
     await page.locator('#screen [data-do=quick]').click();
@@ -88,7 +90,7 @@ test.describe('desktop 1920x1080', () => {
     await expect(page.locator('#screen .mk-msg')).toContainText('Bought');
     p = await me(page);
     expect(p.slabs.length).toBe(2);
-    expect(p.coins).toBe(3000 + quick - Math.round(g9 * 0.94 * few));   // Heat went ×0.94 on the sale
+    expect(p.coins).toBe(3000 + quick - Math.round(Math.round(g9 * 0.94 * few) * 1.3));   // Heat ×0.94 on the sale; a flipper asks ×1.3
     expect(errors).toEqual([]);
   });
 
@@ -169,7 +171,8 @@ test.describe('desktop 1920x1080', () => {
     const dealIds = () => page.locator('#screen .mk-deals [data-deal]').evaluateAll((els) => els.map((e) => e.dataset.deal));
     await expect(page.locator('#screen .mk-deals .mk-deal')).toHaveCount(3);
     const shelf = page.locator('#screen .mk-shelf');
-    await expect(shelf).toContainText('Sold to the Market');
+    await expect(shelf).toContainText('On the shelf');
+    await expect(shelf).toContainText(/Trader (Finn|Sara|Max|Evi)/);   // who has it now
     await expect(shelf.locator('.mk-shelf-item')).toHaveCount(2);
     await expect(shelf.locator('.mk-shelf-item').first()).toContainText('Gandoe');   // newest first: slab b (Gandoe Cloude Wizard) went in last
     await expect(shelf.locator('.mk-shelf-item').nth(1)).toContainText('Kannetje');
@@ -193,6 +196,23 @@ test.describe('desktop 1920x1080', () => {
     await expect(page.locator('#screen .mk-msg')).toContainText('Bought');
     await expect(page.locator('#screen .mk-shelf .mk-shelf-item')).toHaveCount(1);
     expect((await me(page)).slabs.some((s) => s.cardId === 'gandoe-cloude-wizard')).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test('Traders (7 Dec): their boosters put slabs on the shelf with their name, and buying one pays that trader', async ({ page }) => {
+    const errors = await seeded(page);
+    await page.evaluate(() => { window.MosjesMarketConfig.npcs.boosterEveryDays = 2; window.MosjesSave.changeMe((p) => { p.coins = 999999; }); });
+    await go(page, 'market');
+    const shelf = page.locator('#screen .mk-shelf');
+    await expect(shelf.locator('.mk-shelf-item')).toHaveCount(5);   // half of the ten traders open a booster each day
+    await expect(shelf.locator('.mk-shelf-item').first()).toContainText('Trader ');
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/market-traders-1920.png', fullPage: true });
+    const item = await page.evaluate(() => window.MarketService.getStock().then((r) => r.stock[0]));
+    const before = await page.evaluate((id) => window.MosjesMarketWorld.wallets().coins[id], item.owner);
+    await page.locator('#screen .mk-shelf [data-stockbuy="' + item.id + '"]').click();
+    await yes(page);
+    await expect(page.locator('#screen .mk-msg')).toContainText('Bought');
+    expect(await page.evaluate((id) => window.MosjesMarketWorld.wallets().coins[id], item.owner)).toBe(before + item.price);
     expect(errors).toEqual([]);
   });
 
