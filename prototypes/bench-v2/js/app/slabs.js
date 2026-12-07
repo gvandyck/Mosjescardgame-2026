@@ -250,14 +250,15 @@
   function condMarkup(p, cardId, copy, withSend) {
     const list = Copies.list(p, cardId);
     if (!list.length) return '';
-    const i = Math.min(copy | 0, list.length - 1), d = card(cardId);
+    const i = Math.min(copy | 0, list.length - 1), d = card(cardId), full = withSend && slotsFull(p);   // no spot: Send is off (7 Dec)
     const tabs = list.length > 1 ? '<div class="cond-copies" role="group" aria-label="Your copies">' + list.map((s, n) =>
       '<button class="chip' + (n === i ? ' on' : '') + (inDeck(p, s) ? ' in-deck' : '') + '" data-copy="' + n + '" aria-pressed="' + (n === i) + '">Copy ' + (n + 1) + (FIN_MARK[s.finish] || '') + (inDeck(p, s) ? ' · deck' : '') + '</button>').join('') + '</div>' : '';
     const look = withSend ? '' : '<div class="cond-look cond-look-solo" aria-hidden="true">' +
       R.renderCard(d, { art: global.UI.art(d), width: 'var(--look-w, 160px)', finish: list[i].finish, anim: list[i].finish !== 'normal', condition: list[i].scores }) + '</div>';
     return '<section class="cond cond-simple" data-cond="' + esc(cardId) + '">' + tabs + look +
       deckBox(p, cardId, list, i, withSend) +
-      (withSend ? '<button class="btn primary big" data-send="' + i + '">Send this copy to grading · ' + fee(cardId, list[i].finish) + ' coins</button>' : '') +
+      (withSend ? '<button class="btn primary big" data-send="' + i + '"' + (full ? ' disabled' : '') + '>Send this copy to grading · ' + fee(cardId, list[i].finish) + ' coins</button>' : '') +
+      (full ? '<p class="slab-hint">' + esc(fullText(p)) + '</p>' : '') +
       (withSend && global.MosjesSellRaw ? '<button class="btn big sell-raw" data-sell="' + i + '">Sell this copy · ' + global.MosjesSellRaw.price(cardId, list[i]) + ' coins</button>' +
         (global.MosjesSellRaw.isFresh(list[i]) ? '<p class="slab-hint">New card: it sells for full price ' + global.MosjesSellRaw.fullIn(list[i]) + '.</p>' : '') : '') +
       (withSend ? worthLine(cardId, list[i].finish) : '') + '</section>';
@@ -336,8 +337,9 @@
     numberOld(Save.me());
     const p = Save.me(), list = slabsNewestFirst(p), top = featuredSlab(p), v = p.slabVault || {}, now = Date.now();
     const canPay = p.coins >= cheapestFee(), loose = Object.keys(p.collection).some((id) => p.collection[id] > 0);
-    const cta = '<button class="btn primary big" data-do="grade">Slab a card · from ' + cheapestFee() + ' coins</button>' +
-      (slotsFull(p) ? '<p class="slab-hint">' + esc(fullText(p)) + '</p>'
+    const full = slotsFull(p);
+    const cta = '<button class="btn primary big" data-do="grade"' + (full ? ' disabled' : '') + '>Slab a card · from ' + cheapestFee() + ' coins</button>' +
+      (full ? '<p class="slab-hint">' + esc(fullText(p)) + '</p>'
         : !canPay ? '<p class="slab-hint">You have ' + p.coins + ' coins. Win games to save up.</p>' : !loose ? '<p class="slab-hint">No loose cards yet. Open a pack first.</p>' : '');
     const hero = top
       ? '<section class="glass slab-hero ' + tier(top.grade) + '"><div class="sh-text"><p class="eyebrow">' + (top.id === v.featured ? 'Your showcase' : 'Newest in your vault') + '</p>' +
