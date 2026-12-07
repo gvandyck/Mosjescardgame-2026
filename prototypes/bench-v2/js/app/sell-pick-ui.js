@@ -8,7 +8,8 @@
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let on = false, done = null;   // done: the "Sold …" line after a sale, shown once
 
-  const toggle = () => '<button class="btn sell-go" data-do="sellmode">Sell cards</button>';
+  const toggle = () => '<span class="sell-btns"><button class="btn sell-go" data-do="sellmode">Sell cards</button>' +
+    (global.MosjesSellBulk ? '<button class="btn sell-go" data-do="sellbulk">Sell bulk</button>' : '') + '</span>';
   const hint = () => (!on ? '' : '<p class="sell-hint">Cheapest cards come first. Tap a card to pick a copy to sell (the most worn one goes first; a better condition pays more); tap again for one more. Spare copies go first; after those, copies in your deck and your last copy (you get a warning).</p>');
   const cellCls = (p, id) => (Pick().count(id) ? ' picked' : '') + (Pick().sellable(p, id).length ? '' : ' no-sell');
   function slot(p, id) {
@@ -41,6 +42,7 @@
   function handle(el, t, redraw) {
     const d = t.closest('[data-do]'), what = d && d.dataset.do;
     if (what === 'sellmode') { on = !on; Pick().clear(); done = null; redraw(); return true; }
+    if (what === 'sellbulk') { bulk(el, redraw); return true; }
     if (!on) return false;
     if (what === 'sellcancel') { off(); redraw(); return true; }
     if (what === 'sellnow') { sell(el, redraw); return true; }
@@ -68,11 +70,21 @@
     const still = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) go(); else setTimeout(go, 420);
   }
+  /* "Sell bulk" (js/app/sell-bulk.js): its own yes/no step, then the same "Sold …" line. */
+  async function bulk(el, redraw) {
+    const r = await global.MosjesSellBulk.ask();
+    if (!r || !el.querySelector('.shell-page.coll')) return;
+    done = r;
+    redraw();
+    if (r.copies) bump(el.querySelector('.head-coins'), 'pop');
+  }
   function off() { on = false; done = null; if (Pick()) Pick().clear(); }
   /* The "Sold …" line shows once, right after the sale. */
   function doneLine() {
     if (!done) return '';
-    const h = '<p class="sell-done" role="status">Sold <b>' + done.copies + '</b> cop' + (done.copies === 1 ? 'y' : 'ies') + ' for <b>' + done.coins + ' coins</b>.</p>';
+    const h = '<p class="sell-done" role="status">' + (done.copies
+      ? 'Sold <b>' + done.copies + '</b> cop' + (done.copies === 1 ? 'y' : 'ies') + ' for <b>' + done.coins + ' coins</b>.'
+      : 'No spare cards to sell: you only have ' + global.MosjesSellBulk.KEEP + '.') + '</p>';
     done = null;
     return h;
   }

@@ -44,7 +44,8 @@
     /* What the shop pays for a raw copy (Gandalf, 6 Dec, "last run at balancing packs vs selling cards"): a small share of what
        the same card is worth as a slab at its grade (so a 10/10 pays far more than a 7), × finish. 25/50/125 flat paid
        243 coins for a 100-coin pack; 5/10/25 paid 49. This pays about 57 (10 cards ≈ 1 pack). One number to tune: share. */
-    rawSell: { share: 0.025, typicalGrade: 8, min: 1, finish: { normal: 1, holo: 3, confetti: 10, vissa: 30 } },
+    rawSell: { share: 0.025, typicalGrade: 8, min: 1, finish: { normal: 1, holo: 3, confetti: 10, vissa: 30 },
+      bulkFee: 0.10 },   // "Sell bulk" (7 Dec, js/app/sell-bulk.js): the part of the total you hand in for selling all spares in one tap
     /* A slab you BUY (Market shelf, Daily Deal, player listing, Trade offer) is on hold for this many hours: you can't quick-sell
        or list it until then (Gandalf, 6 Dec: stop buy-and-flip and alt-account loops; like Steam's trade hold). Slabs you graded
        yourself are not held (they already waited a day). 0 = off. */
