@@ -1,0 +1,13 @@
+/* Bench v2: one row you scroll sideways (js/app/side-row.js). --side-w = one tile; on a phone the next one peeks in. */
+.side-row { position: relative; min-width: 0; }
+.side-row > ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
+.side-row > ul::-webkit-scrollbar { display: none; }
+.side-row > ul > li { flex: 0 0 var(--side-w, 168px); scroll-snap-align: start; box-shadow: none; }   /* the row would cut a shadow off in a straight line */
+.side-arrow { position: absolute; top: calc(50% - 24px); z-index: 2; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(46,42,60,.94); color: var(--ui-text); box-shadow: 0 6px 24px rgba(0,0,0,.6); cursor: pointer; }
+.side-arrow[data-side="-1"] { left: -14px; }
+.side-arrow[data-side="1"] { right: -14px; }
+.side-arrow:hover { background: rgba(72,66,92,.96); }
+.side-arrow[hidden] { display: none; }
+.side-arrow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 640px) { .side-row > ul > li { flex-basis: min(var(--side-w, 150px), 43%); } }
+@media (hover: none) { .side-arrow { display: none; } }   /* a phone swipes */
