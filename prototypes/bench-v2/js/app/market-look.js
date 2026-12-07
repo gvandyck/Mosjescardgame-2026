@@ -42,7 +42,7 @@
       (s.finish !== 'normal' ? ' · ' + esc(U().FIN[s.finish]) : '') + '</p></div>' +
       '<section class="glass report"><div class="rp-head"><h3>Grade report</h3></div>' +
       '<div class="parts">' + report(s) + '</div></section>' +
-      (o.price != null ? '<p class="mk-look-p">' + U().coins(o.price) + (o.live ? '<small>live ' + U().num(o.live) + ' · ' + esc(U().vsLive(o.price, o.live)) + '</small>' : '') + '</p>' : '') +
+      (o.price != null && !o.action ? '<p class="mk-look-p">' + U().coins(o.price) + '</p>' : '') +
       (o.note ? '<p class="mk-sub">' + o.note + '</p>' : '') +
       '<div class="detail-actions">' + (o.action ? '<button class="btn primary big" data-look="go">' + esc(o.action.label) + '</button>' : '') +
       (global.MosjesCardZoom ? '<button class="btn big" data-look="zoom" aria-label="Zoom in on this slab">⤢ Zoom</button>' : '') +

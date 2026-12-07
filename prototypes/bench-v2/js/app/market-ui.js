@@ -46,11 +46,15 @@
   const asSlab = (o, cert) => ({ id: o.id || 'x', cardId: o.cardId, grade: o.grade, finish: o.finish || 'normal', scores: o.scores, cert: o.cert || cert || 0, at: o.at || 0 });
 
   /* A rival's clock on a slab on the shelf (js/market/rivals.js). '' = nobody is after it. */
-  const eye = (o, now) => (o.rivalName && o.takeAt > now ? '👀 ' + esc(o.rivalName) + ' is eyeing this · ' + left(o.takeAt - now) + ' left' : '');
+  const eye = (o, now) => (o.rivalName && o.takeAt > now ? '👀 ' + esc(String(o.rivalName).replace(/^Trader /, '')) + ' · ' + left(o.takeAt - now) + ' left' : '');
+  /* The one alert bar (css/alert-bar.css), on Home and on the Market: title left, details right. kind: hot | trend | grail. */
+  const bar = (kind, tag, attrs, title, sub) => '<' + tag + ' class="glass mk-banner ' + kind + '" ' + attrs + '><b>' + title + '</b><span>' + sub + '</span></' + tag + '>';
+  const hotBar = (o, now, tag, attrs) => bar('hot', tag, attrs, '⚡ ' + esc(cardName(o.cardId)) + ' · ' + esc(gradeText(o.grade, o.finish || 'normal')) + ' is for sale',
+    '<em>' + num(o.price) + ' coins</em>' + (eye(o, now) ? ' · ' + eye(o, now) : ''));
   /* When you last had the Market open on this device (for "new" and "while you were away"). */
   const visitKey = (id) => 'mosjes.market.visit.' + id;
   const lastVisit = (id) => { try { return +global.localStorage.getItem(visitKey(id)) || 0; } catch (e) { return 0; } };
   const visited = (id, t) => { try { global.localStorage.setItem(visitKey(id), String(t)); } catch (e) { /* private mode */ } };
 
-  global.MosjesMarketUI = { num, coins, coinIcon, change, spark, left, ago, gradeText, cardName, vsLive, asSlab, eye, lastVisit, visited, FIN };
+  global.MosjesMarketUI = { num, coins, coinIcon, change, spark, left, ago, gradeText, cardName, vsLive, asSlab, eye, bar, hotBar, lastVisit, visited, FIN };
 })(window, window.Shell);

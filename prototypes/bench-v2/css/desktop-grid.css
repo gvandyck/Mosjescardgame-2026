@@ -10,16 +10,16 @@
   .mk-lead > .mk-deals:only-child { grid-column: 1 / -1; }
   .mk-lead > section { display: flex; flex-direction: column; min-width: 0; }
   .mk-lead .mk-prime-card, .mk-lead .mk-deal-row { flex: 1; }
-  .mk-lead .mk-prime-card { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 12px; padding: 12px; text-align: center; }
+  .mk-lead .mk-prime-card { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 18px; padding: 20px; text-align: center; }
   .mk-lead .mk-prime-t { align-items: center; }
-  .mk-lead .mk-prime-t b { font-size: 18px; }
-  .market-page .mk-lead { --prime-w: 168px; }
+  .mk-lead .mk-prime-t b { font-size: 20px; }
+  .market-page .mk-lead { --prime-w: 200px; }
   .mk-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
   .mk-pair > :only-child { grid-column: 1 / -1; }
   .mk-top:empty, .mk-pair:empty { display: none; }
   .market-page ul.mk-history { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; padding: 6px 18px; }
   .market-page ul.mk-history li:nth-child(2) { border-top: 0; }
-  .mk-card-page .mk-forsale ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); }
+  .mk-card-page .mk-forsale ul { grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); }
 
   /* Slab Vault: the showcase on the left, your slabs on the right. */
   .shell-page.slabs-page:has(> .slab-hero):has(> .slab-shelf) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));

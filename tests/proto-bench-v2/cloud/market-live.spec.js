@@ -246,7 +246,7 @@ test('traders online: their boosters put slabs on the shelf in the daily catch-u
   await anna.goto(URL + '#market');   // opening the Market plays out the day
   await expect.poll(async () => (await docs(request, 'stock')).length).toBeGreaterThanOrEqual(8);   // 10 traders, one booster each
   expect((await docs(request, 'stock')).every((x) => x.owner.startsWith('bot:npc-'))).toBe(true);
-  await expect(anna.locator('.mk-shelf .mk-shelf-item').first()).toContainText('Trader');
+  await expect(anna.locator('.mk-shelf .mk-shelf-item').first()).toBeVisible();   // the seller's name is no longer on the row (7 Dec)
   expect(anna.errors).toEqual([]);
 });
 
@@ -257,7 +257,7 @@ test('rivals online: a 10 one friend sold has a clock the other sees; when it ru
   await bob.goto(URL + '#market');
   await expect(bob.locator('.mk-deals .mk-deal')).toHaveCount(3);
   expect((await anna.evaluate(() => MarketService.quickSell('sa1'))).coins).toBeGreaterThan(0);
-  await expect(bob.locator('.mk-shelf .mk-eye')).toContainText('is eyeing this');
+  await expect(bob.locator('.mk-shelf .mk-eye')).toContainText('👀');
   const item = (await docs(request, 'stock'))[0];
   expect(item.rival.startsWith('bot:npc-')).toBe(true);
 

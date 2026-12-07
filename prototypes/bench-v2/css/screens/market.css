@@ -1,6 +1,6 @@
 /* Bench v2: the Slab Market (#market, #market-card, #market-trades, #market-history, #slab-sell), its lobby panel and banners,
    the shared confirm dialog and the dev panel. Built on mosjes-ui.css + shell.css + slabs.css (Midnight Glass, Obby red outside battle). */
-.market-page { --mk-card-w: 92px; --deal-w: 128px; --mk-big-w: min(260px, 66vw); --sell-w: min(280px, 72vw); --trade-w: 112px; }
+.market-page { --mk-card-w: 92px; --deal-w: 128px; --offer-w: 96px; --mk-big-w: min(260px, 66vw); --sell-w: min(280px, 72vw); --trade-w: 112px; }
 .mk-loading, .mk-empty { color: var(--ui-muted); text-align: center; padding: 24px 0; }
 .mk-msg { margin: 0; padding: 10px 14px; border-radius: 14px; background: rgba(190,30,44,.22); border: 1px solid rgba(190,30,44,.6); font: 700 14px/1.35 var(--font-body); }
 .mk-sub { color: var(--ui-muted); font-size: 13.5px; line-height: 1.4; margin: 4px 0 0; }
@@ -26,50 +26,48 @@
 .mk-tabs .chip { min-height: 44px; padding: 0 16px; text-decoration: none; font-size: 14px; cursor: pointer; }
 .mk-tabs .chip.on { background: var(--ui-panel-strong); border-color: var(--ui-text); color: var(--ui-text); }
 .mk-dot { font-style: normal; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--ui-coin); color: #0d0b14; font: 800 12px/1 var(--font-body); }
-.mk-banner { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 18px; text-decoration: none; color: var(--ui-text); }
-.mk-banner b { font: 800 16px/1.2 var(--font-head); }
-.mk-banner span { color: var(--ui-muted); font-size: 14px; }
-.mk-banner.trend { border-color: rgba(255,179,92,.6); background: linear-gradient(100deg, rgba(255,120,60,.25), rgba(255,255,255,.05)); }
-.mk-banner.grail { border: 2px solid transparent; background: linear-gradient(var(--ui-bg-base), var(--ui-bg-base)) padding-box, var(--slab-rainbow) border-box; padding: 18px 20px; }
-.mk-banner.grail b { font-size: 22px; letter-spacing: .08em; color: #fff; text-shadow: 0 0 18px rgba(190,30,44,.9); }
-/* A big slab for sale, and a rival's clock (7 Dec): gold, the coin colour. */
-.mk-banner.hot { border-color: var(--ui-coin); width: 100%; text-align: left; font: inherit; cursor: pointer; }
+/* The alert bar (.mk-banner) lives in css/alert-bar.css. A rival's clock (7 Dec): gold, the coin colour. */
 .mk-eye { display: block; color: var(--ui-coin) !important; font-weight: 700; }
 .mk-new { font-style: normal; font: 800 10px/1 var(--font-head); letter-spacing: .1em; text-transform: uppercase; background: var(--ui-coin); color: var(--ui-bg-base); padding: 3px 6px; border-radius: 6px; vertical-align: 2px; }
-.mk-banners { display: flex; flex-direction: column; gap: 10px; }
-.mk-banners:empty { display: none; }
 
 
 /* Weekly Deals */
 .mk-deal-row { display: grid; gap: 12px; }
-.mk-deal { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; padding: 12px; border-radius: 20px; }
+.mk-deal { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; padding: 18px; border-radius: 20px; }
 .mk-deal.grail { border-color: var(--brand-red); box-shadow: var(--slab-glow-cf10); }
-.mk-deal-t { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.mk-deal-t b { font: 800 15px/1.25 var(--font-head); }
-.mk-deal-t small { color: var(--ui-muted); font-size: 13px; }
-.mk-deal-p { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
-.mk-deal-p .mk-price { font-size: 20px; }
-.mk-deal .btn { align-self: flex-start; }
-.mk-sold { margin: 4px 0 0; color: var(--ui-faint); font-weight: 700; }
+.mk-deal-t { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mk-deal-t b { font: 800 17px/1.25 var(--font-head); }
+.mk-deal-t small { color: var(--ui-muted); font-size: 14px; }
+.mk-deal .btn { align-self: flex-start; margin-top: 8px; }   /* the price is on the button (7 Dec: the price once) */
+.mk-sold { margin: 8px 0 0; color: var(--ui-faint); font-weight: 700; }
 
 /* your listings, history, offers on a card */
 .mk-mine, .mk-history { padding: 14px 16px; border-radius: 20px; }
-.mk-mine ul, .mk-history, .mk-forsale ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mk-mine ul, .mk-history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .mk-mine li, .mk-history li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--ui-line); }
 .mk-mine li:first-child, .mk-history li:first-child { border-top: 0; }
 .mk-li-n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .mk-li-n b { font: 700 14.5px/1.25 var(--font-body); }
 .mk-li-n small { color: var(--ui-muted); font-size: 12.5px; }
 .mk-history time { color: var(--ui-faint); font-size: 12px; width: 92px; flex: none; }
-.mk-offer { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 18px; }
+/* A slab for sale, as a row: on the shelf and on a card's "For sale" list. Room to read (Gandalf, 7 Dec): a bigger slab,
+   the name, the grade, the rival's clock and one Buy button with the price on it. */
+.mk-offer { display: flex; align-items: center; gap: 20px; padding: 18px 20px; border-radius: 20px; }
+.mk-offer .mk-li-n { gap: 6px; }
+.mk-offer .mk-li-n b { font: 800 17px/1.25 var(--font-head); }
+.mk-offer .mk-li-n small { font-size: 14px; }
+.mk-offer .btn, .mk-offer .mk-price { flex: none; }
 .btn.small { min-height: 44px; padding: 0 14px; font-size: 14px; }
 
 /* Sold to the Market: every slab friends sold to it, under the 3 Daily Deals (6 Dec) */
 .mk-shelf { margin-top: 18px; }
-.mk-shelf ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.mk-shelf .mk-offer .mk-price { flex: none; }
-/* A narrow phone: the Buy button already says the price, so the row stays inside the screen (7 Dec). */
-@media (max-width: 440px) { .mk-shelf .mk-offer .mk-price { display: none; } .mk-shelf .mk-offer .btn { flex: none; } }
+.mk-shelf ul, .mk-forsale ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+/* A phone: the slab left, the text with the Buy button under it, so a long name never pushes the row off the screen. */
+@media (max-width: 640px) {
+  .mk-offer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 16px; padding: 14px 16px; }
+  .mk-offer .mk-look-btn { grid-row: 1 / span 2; align-self: center; }
+  .mk-offer > :not(.mk-look-btn) { grid-column: 2; justify-self: start; }
+}
 
 /* the board */
 .mk-filters { display: flex; flex-wrap: wrap; gap: 10px 12px; padding: 12px 14px; border-radius: 20px; margin-bottom: 14px; align-items: flex-end; }
@@ -160,9 +158,9 @@ body[data-route="game"] .mk-dev { display: none; }
   .mk-deal .btn { align-self: center; }
 }
 @media (min-width: 1100px) {
-  .market-page { --mk-card-w: 118px; --deal-w: 168px; --mk-big-w: 300px; --sell-w: 330px; --trade-w: 150px; max-width: 1400px; }
+  .market-page { --mk-card-w: 118px; --deal-w: 180px; --offer-w: 128px; --mk-big-w: 300px; --sell-w: 330px; --trade-w: 150px; max-width: 1400px; }
   .mk-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); }
-  .mk-shelf ul { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); }
+  .mk-shelf ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }   /* two wide cards, not three tight ones (7 Dec) */
   .mk-card-cols, .sell-cols { flex-direction: row; align-items: flex-start; gap: 32px; }
   .mk-card-big, .sell-stage { flex: none; position: sticky; top: 24px; }
   .mk-trades { display: grid; grid-template-columns: repeat(2, 1fr); }
@@ -177,18 +175,18 @@ body[data-route="game"] .mk-dev { display: none; }
 .mk-look-in { position: relative; width: min(1180px, 100%); padding: 32px; border-radius: 24px; background: rgba(18,16,26,.94); border: 1px solid var(--ui-line); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
 .mk-look-in.detail-page { --detail-w: min(360px, 74vw); }
 .mk-look-x { position: absolute; top: 16px; right: 16px; z-index: 2; }
-.mk-look-p { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; font: 800 30px/1 var(--font-head); margin: 0; }
-.mk-look-p small { font: 500 14px/1.3 var(--font-body); color: var(--ui-muted); }
+.mk-look-p { font: 800 30px/1 var(--font-head); margin: 0; }
 
 /* Prime slab spot (3 Dec): the best slab for sale, big, on top of the board. */
 .market-page { --prime-w: 190px; }
-.mk-prime-card { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; padding: 18px 24px; border-radius: 22px; }
+.mk-prime-card { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; padding: 20px 24px; border-radius: 22px; }
 .mk-prime-card.grail { border: 2px solid transparent; background: linear-gradient(var(--ui-bg-base), var(--ui-bg-base)) padding-box, var(--slab-rainbow) border-box; box-shadow: var(--slab-glow-cf10); }
-.mk-prime-t { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.mk-prime-t { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.mk-prime-t .btn { margin-top: 10px; }   /* the price is on the button (7 Dec: the price once) */
 .mk-prime-tag { font: 800 12px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: #ffd36b; font-style: normal; }
 .mk-prime-t b { font: 800 28px/1.15 var(--font-head); }
 .mk-prime-t small { color: var(--ui-muted); font-size: 15px; }
-@media (max-width: 640px) { .market-page { --prime-w: 140px; } .mk-prime-card { gap: 14px; padding: 12px; } .mk-prime-t b { font-size: 20px; } }
+@media (max-width: 640px) { .market-page { --prime-w: 140px; } .mk-prime-card { gap: 18px; padding: 16px; } .mk-prime-t b { font-size: 20px; } }
 
 /* The long board, shorter (Gandalf, 4 Dec): the filters fold behind one button; the first cards, then Show all. */
 .mk-fold { margin-bottom: 14px; }

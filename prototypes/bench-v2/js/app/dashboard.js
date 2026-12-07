@@ -113,8 +113,7 @@
       if (Shell.current() !== 'dashboard' || n.error) return;
       const left = (t) => U.left(t - n.now), bits = [];
       /* The big slabs for sale now, with the rival's clock (Gandalf, 7 Dec: "someone just put a 10/10 Coert for sale"). */
-      const hot = (n.hot || []).slice(0, 1).map((o) => '<a class="glass mk-banner hot" href="#market"><b>⚡ ' + Shell.esc(U.cardName(o.cardId)) + ' · ' + Shell.esc(U.gradeText(o.grade, o.finish || 'normal')) + ' is for sale</b>' +
-        '<span><em>' + U.num(o.price) + ' coins</em> · ' + Shell.esc(o.ownerName || 'The Market') + (U.eye(o, n.now) ? ' · ' + U.eye(o, n.now) : '') + '</span></a>').join('');
+      const hot = (n.hot || []).slice(0, 1).map((o) => U.hotBar(o, n.now, 'a', 'href="#market"')).join('');
       if (n.fresh) bits.push(n.fresh + ' new on the shelf');
       if (n.sold) bits.push(n.sold + ' sold while you were away');
       if (n.newDeals) bits.push(plural(n.newDeals, 'new Daily Deal', 'new Daily Deals'));
@@ -123,8 +122,8 @@
       if (news && bits.length) { news.innerHTML = '<b>' + bits.join(' · ') + '</b>'; news.hidden = false; news.closest('.dmarket').classList.add('is-new'); }
       const top = el.querySelector('[data-market-banners]');
       if (!top) return;
-      top.innerHTML = hot + (n.grail ? '<a class="glass mk-banner grail" href="#market"><b>✦ OBBY GRAIL DEAL ✦</b><span>A Confetti 10 ' + esc(U.cardName(n.grail.cardId)) + ' is on the Market today. First come, first served!</span></a>' : '') +
-        (n.trending ? '<a class="glass mk-banner trend" href="#market"><b>🔥 ' + esc(n.trending.friend) + ' is trending</b><span>Every ' + esc(n.trending.friend) + ' card ×1.5 on the Market for ' + left(n.trending.ends) + '</span></a>' : '');
+      top.innerHTML = hot + (n.grail ? U.bar('grail', 'a', 'href="#market"', '✦ OBBY GRAIL DEAL ✦', 'A Confetti 10 ' + esc(U.cardName(n.grail.cardId)) + ' is on the Market today') : '') +
+        (n.trending ? U.bar('trend', 'a', 'href="#market"', '🔥 ' + esc(n.trending.friend) + ' is trending', 'Every ' + esc(n.trending.friend) + ' card ×1.5 for ' + left(n.trending.ends)) : '');
     });
   }
 
