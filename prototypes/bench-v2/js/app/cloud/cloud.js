@@ -40,11 +40,11 @@ export async function connect({ config, emulator }) {
       const s = await fs.getDoc(fs.doc(db, 'allowlist', String(email).toLowerCase()));
       return s.exists() ? { admin: s.data().admin === true } : null;
     },
-    /* "Take a break" (js/app/closed.js): site/status { closed }. Read before sign-in; only the Firebase console writes it. */
-    async siteClosed() { const s = await fs.getDoc(siteRef); return s.exists() && s.data().closed === true; },
-    /* cb(closed) with what the server says, now and on every change. */
+    /* "Take a break" (js/app/closed.js): site/status { closed, shut }. Read before sign-in; no browser can write it. */
+    async siteStatus() { const s = await fs.getDoc(siteRef); return s.exists() ? s.data() : {}; },
+    /* cb(status) with what the server says, now and on every change. */
     watchSite: (cb) => fs.onSnapshot(siteRef, { includeMetadataChanges: true },
-      (s) => { if (!s.metadata.fromCache) cb(s.exists() && s.data().closed === true); },
+      (s) => { if (!s.metadata.fromCache) cb(s.exists() ? s.data() : {}); },
       (e) => console.warn('[cloud] site status', e && e.code)),
     async loadPlayer(uid) { const s = await fs.getDoc(playerRef(uid)); return s.exists() ? s.data() : null; },
     /* The whole player document; resolves when the server has it (stays pending while offline). */

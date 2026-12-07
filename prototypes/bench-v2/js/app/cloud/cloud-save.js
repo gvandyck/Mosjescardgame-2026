@@ -18,7 +18,8 @@
   const upgraded = (d) => { global.MosjesFinishNames.upgrade(d); return global.MosjesRecall.mark(d); };   // and old cards out (js/app/recall.js)
   /* state: loading → signed-out | new (signed in, no player yet) | ready; error = Firebase didn't load.
      Anyone with a Google account can play (Gandalf, 2 Dec); the allowlist only marks the admin (godmode). */
-  const st = { api: null, user: null, invite: null, player: null, state: 'loading', pending: 0, failed: false, unwatch: null, closed: false };
+  const st = { api: null, user: null, invite: null, player: null, state: 'loading', pending: 0, failed: false, unwatch: null, closed: false, site: {} };
+  const Launch = global.MosjesLaunch;
   /* "Take a break": closed, and this account is not on the allowlist. Such a visitor's save is not even loaded. */
   const shut = () => st.closed && !st.invite;
 
@@ -75,7 +76,9 @@
   }
 
   /* The switch changed while this page is open. Closing: reload, so nothing of the game keeps running. Opening: load the player. */
-  function siteChanged(closed, go) {
+  function siteChanged(site, go) {
+    st.site = site;
+    const closed = Launch.isClosed(site);
     if (closed === st.closed) return;
     st.closed = closed;
     if (st.invite) return;
@@ -123,15 +126,25 @@
         .then(async (api) => {
           st.api = api;
           /* Not readable = closed: better a break page than a way in. The watcher below corrects it. */
-          st.closed = await patient(api.siteClosed).catch(() => true);
+          const read = patient(api.siteStatus).catch(() => ({ shut: true }));
+          [st.site] = await Promise.all([read, Launch.sync()]);
+          st.closed = Launch.isClosed(st.site);
           api.onAuth((u) => connectUser(u).then(go));
-          api.watchSite((closed) => siteChanged(closed, go));
+          api.watchSite((site) => siteChanged(site, go));
+          /* The opening time passes while the page is open: nothing in the database changes, so look at the clock. */
+          let tries = 0;
+          global.setInterval(() => {
+            if (!st.closed) return;
+            if (!Launch.known() && ++tries % 20 === 0) Launch.sync();
+            siteChanged(st.site, go);
+          }, 250);
         }, (e) => { console.error('[cloud] Firebase did not load', e); st.state = 'error'; go(); });
       global.addEventListener('online', chip); global.addEventListener('offline', chip);
     },
     cloud: {
       state: () => st.state,
       shut,
+      countdown: () => Launch.left(st.site),
       email: () => (st.user ? st.user.email : ''),
       isAdmin: () => !!(st.invite && st.invite.admin),
       /* On the admin list, switched on or off: only shows the Card index (js/app/card-index.js). Powers need isAdmin(). */

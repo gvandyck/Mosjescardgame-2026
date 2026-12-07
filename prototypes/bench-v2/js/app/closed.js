@@ -1,18 +1,37 @@
 /* Bench v2: "Take a break" (Gandalf, 7 Dec 2026: "restrict access for now while we work on balance eco").
-   The one switch is in the database: site/status.closed (js/app/cloud/cloud-save.js reads and watches it; firestore.rules
-   refuse Market writes while it is true). While closed, the router sends every address here, except for the accounts in
+   The switch is in the database: site/status (js/app/cloud/cloud-save.js reads and watches it, js/app/launch.js says when
+   it opens by itself; firestore.rules refuse Market writes while closed). While closed, the router sends every address here, except for the accounts in
    allowlist (Gandalf): they sign in with the small link at the bottom and get the whole game. Looks: css/screens/closed.css. */
 (function (global, Shell, Save) {
   'use strict';
+
+  let timer = 0;
+
+  /* 14:59, or 1:02:03 when it is more than an hour. */
+  function clock(ms) {
+    const s = Math.ceil(ms / 1000), two = (n) => String(n).padStart(2, '0');
+    return (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + two(Math.floor(s / 60) % 60) + ':' + two(s % 60);
+  }
+  function tick(el) {
+    const out = el.querySelector('.closed-count');
+    if (!out) { global.clearInterval(timer); return; }
+    const ms = Save.cloud.countdown();
+    out.hidden = ms === null;
+    if (ms !== null) out.textContent = clock(ms);
+  }
 
   function render(el) {
     const email = Save.cloud.email();
     el.innerHTML = '<div class="shell-page closed-page">' +
       '<section class="glass closed-card"><p class="eyebrow">MOSJES</p>' +
-      '<h1 class="title">Take a break, people.</h1><p class="closed-sub">We will be back shortly.</p></section>' +
+      '<h1 class="title">Take a break, people.</h1><p class="closed-sub">We will be back shortly.</p>' +
+      '<p class="closed-count" role="timer" hidden></p></section>' +
       '<p class="closed-way">' + (email
         ? 'Signed in as ' + Shell.esc(email) + ' · <button type="button" class="closed-link" data-do="signout">Use another account</button>'
         : '<button type="button" class="closed-link" data-do="google">Owner sign-in</button>') + '</p></div>';
+    global.clearInterval(timer);
+    timer = global.setInterval(() => tick(el), 200);
+    tick(el);
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do]');
       if (!b) return;

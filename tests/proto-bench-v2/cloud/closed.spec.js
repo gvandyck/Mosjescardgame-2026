@@ -12,7 +12,7 @@ const SLAB = { id: 'sa1', cardId: 'michelle-iron-tuk', grade: 9, finish: 'normal
 
 /* What Gandalf does in the Firebase console. */
 const setClosed = async (request, closed) => expect((await request.patch(DOCS + '/site/status',
-  { headers: SKIP_RULES, data: { fields: { closed: { booleanValue: closed } } } })).ok()).toBe(true);
+  { headers: SKIP_RULES, data: { fields: { closed: { booleanValue: closed }, shut: { booleanValue: closed } } } })).ok()).toBe(true);
 const count = async (request, col) => ((await (await request.get(DOCS + '/' + col, { headers: SKIP_RULES })).json()).documents || []).length;
 const signIn = (page, email) => page.evaluate((e) => MosjesSave.cloud.testSignIn(e), email);
 const route = (page, name) => expect(page.locator('body')).toHaveAttribute('data-route', name);
@@ -107,6 +107,18 @@ test('closed: the owner signs in on the break page and gets the whole game, Mark
     return MarketService.buyDeal(board.deals[0].id);
   });
   expect(bought.error).toBeUndefined();
+  expect(errors).toEqual([]);
+});
+
+test('closed until 19:45: a countdown on the server clock, then the open page switches over by itself', async ({ page, request }) => {
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  expect((await request.patch(DOCS + '/site/status', { headers: SKIP_RULES, data: { fields: { closed: { booleanValue: true } } } })).ok()).toBe(true);
+  const start = Date.now(), opens = Date.UTC(2026, 11, 7, 18, 45, 0);
+  await page.route('**/index.html?clock=*', (r) => r.fulfill({ status: 200, headers: { date: new Date(opens - 8000 + Date.now() - start).toUTCString() } }));
+  await page.goto(URL);
+  await onlyTheBreakPage(page);
+  await expect(page.locator('.closed-count')).toHaveText(/^00:0\d$/);
+  await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible({ timeout: 15000 });
   expect(errors).toEqual([]);
 });
 
