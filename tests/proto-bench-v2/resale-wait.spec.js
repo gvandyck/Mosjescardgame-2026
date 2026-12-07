@@ -1,4 +1,5 @@
-// Bench v2 (7 Dec 2026, Coert's playtest): the 1-hour resale wait with a live countdown, and the 2-minute undo, on a phone.
+// Bench v2 (7 Dec 2026): the 2-minute undo on a phone. The resale wait is off (Gandalf, 7 Dec: sell what you buy at once);
+// the countdown tests below switch it on, so it still works if it is ever wanted again.
 // Run: BENCH_PORT=5663 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs resale-wait
 // Screenshot: SHOT_DIR=<folder>
 import { test, expect } from '@playwright/test';
@@ -7,19 +8,20 @@ const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
 const MIN = 60e3;
 
-async function seeded(page) {
+async function seeded(page, waitMinutes = 0) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(URL);
-  await page.evaluate(() => {
+  await page.evaluate((wait) => {
     const S = window.MosjesSave, C = window.MosjesCopies, W = window.MosjesMarketWorld;
+    if (wait) window.MosjesMarketConfig.resaleWaitMinutes = wait;
     S.reset(); W.reset(); S.create('Coert');
     S.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 }; p.coins = 20000; p.slabs = []; });
     W.tick();
     W.load().stock.push({ id: 'shop1', cardId: 'michelle-iron-tuk', grade: 9, finish: 'holo', holo: true, scores: C.scoresFor(9, Math.random), cert: 90002, at: 1, inAt: 1 });
     W.save();
-  });
+  }, waitMinutes);
   return errors;
 }
 const me = (page) => page.evaluate(() => window.MosjesSave.me());
@@ -48,8 +50,29 @@ test('buy → Undo in the toast gives the full price back', async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
-test('the countdown on the tile and the Sell button, live: no reload when the hour is over', async ({ page }) => {
+test('a bought slab can be sold at once: no countdown, no count of sales left', async ({ page }) => {
   const errors = await seeded(page);
+  await buy(page);
+  await go(page, 'slabs');
+  const tile = page.locator('#screen .slab-grid .slab-tile');
+  await expect(tile).toHaveCount(1);
+  await expect(page.locator('#screen [data-wait]')).toHaveCount(0);
+  await tile.click();
+  const sell = page.locator('#screen [data-do=sell]');
+  await expect(sell).toBeEnabled();
+  await expect(sell).toHaveText('Sell this slab');
+  await sell.click();
+  await expect(page.locator('#screen [data-do=quick]')).toBeEnabled();
+  await expect(page.locator('#screen [data-quick-left]')).toHaveCount(0);
+  await page.locator('#screen [data-do=quick]').click();
+  await page.locator('.mk-confirm [data-c=yes]').click();
+  await expect(page.locator('#screen .mk-done')).toContainText('you got');
+  expect((await me(page)).slabs).toHaveLength(0);
+  expect(errors).toEqual([]);
+});
+
+test('the countdown on the tile and the Sell button, live: no reload when the hour is over', async ({ page }) => {
+  const errors = await seeded(page, 60);
   await buy(page);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/resale-toast-phone.png' });
   await go(page, 'slabs');
@@ -75,7 +98,7 @@ test('the countdown on the tile and the Sell button, live: no reload when the ho
 });
 
 test('the Sell sheet of a waiting slab opens up by itself, and the Collection shows the wait and the Undo', async ({ page }) => {
-  const errors = await seeded(page);
+  const errors = await seeded(page, 60);
   await buy(page);
   await go(page, 'collection');
   const slab = page.locator('#screen .vault [data-slab="shop1"]');

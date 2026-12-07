@@ -18,7 +18,7 @@
   const undoMs = () => (C().buyUndoMinutes || 0) * MIN;
 
   /* When a held slab is free again (0 = it never was held). */
-  const freeAt = (s) => (s && s.heldUntil ? Math.min(s.heldUntil, s.at ? s.at + waitMs() : s.heldUntil) : 0);
+  const freeAt = (s) => (waitMs() && s && s.heldUntil ? Math.min(s.heldUntil, s.at ? s.at + waitMs() : s.heldUntil) : 0);
   const waitLeft = (s, now) => Math.max(0, freeAt(s) - now);
   const hold = (s, now) => { if (waitMs()) s.heldUntil = now + waitMs(); return s; };
   const holdMsg = (s, now) => (waitLeft(s, now) ? 'You bought this slab recently. You can sell or list it in ' + Math.ceil(waitLeft(s, now) / MIN) + ' min.' : null);

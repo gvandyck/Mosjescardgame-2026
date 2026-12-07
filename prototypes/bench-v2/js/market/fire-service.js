@@ -82,7 +82,7 @@
         const s = F.slabOf(me(), slabId);
         if (!s) return { error: 'That slab is not in your vault.' };
         const live = price(s.cardId, s.grade, s.finish);
-        const lim = C().dailyQuickSellLimit, qs = F.me && F.me.quickSells, used = qs && qs.day === T().dayKey(F.now()) ? qs.n : 0;   // F.me: marketPlayers/{uid}, live
+        const lim = C().dailySellLimit, qs = F.me && F.me.quickSells, used = qs && qs.day === T().dayKey(F.now()) ? qs.n : 0;   // F.me: marketPlayers/{uid}, live
         const offer = N().quote(wallets(), F.stock, s.cardId, payValue(s.cardId, s.grade, s.finish), F.now()), quick = global.MosjesResale.pay(offer.price, s);
         return { live, quick, buyer: offer.trader ? offer.trader.name : null, capped: quick < offer.price, maxList: global.MosjesResale.maxList(live), change: change(s.cardId), line: line(s.cardId, s.grade, s.finish || 'normal'), trending: trendingNow(s.cardId),
           quickLeft: lim ? Math.max(0, lim - used) : null };   // quick sells left today (null = no limit)
