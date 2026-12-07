@@ -37,7 +37,8 @@ test('Data: any card in any slot (no doubles, easiest to pull first), a Mosje in
         for (let i = 0; i < packs; i++) {
       const cs = St.roll('obby-crew'), ids = cs.map((c) => c.id);
       if (ids.length !== 5 || new Set(ids).size !== 5) bad.push(ids.join());
-      const plain = cs.filter((c) => c.finish === 'normal' || c.finish === 'holo');
+      const plain = cs.filter((c) => c.finish === 'normal');
+      if (cs.findIndex((c) => c.finish !== 'normal') > -1 && cs[cs.length - 1].finish === 'normal') bad.push('shiny not last ' + ids.join());
       for (let k = 1; k < plain.length; k++) if (St.weight(plain[k].id) > St.weight(plain[k - 1].id)) bad.push('order ' + ids.join());
       mosjes += cs.filter((c) => kind(c.id) === 'mosje').length;
       const shiny = cs.filter((c) => c.finish !== 'normal');
