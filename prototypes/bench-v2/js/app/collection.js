@@ -156,10 +156,10 @@
      the viewer card is zoomed, so its finish moves on its own. */
   const Copies = global.MosjesCopies;
   /* The tile shows your BEST copy (Gandalf, 6 Dec: "if you have a holo it is shown"): its finish and its condition.
-     A Holo/Confetti tile shimmers slowly on its own and gets a small tag, so you spot your foils at a glance. */
+     A foil tile shimmers slowly on its own (js/app/foil-shimmer.js) and gets a small tag, so you spot your foils at a glance. */
   const gridCard = (c, copy) => {
     const finish = (copy && copy.finish) || 'normal';
-    const h = MosjesCards.renderCard(c, { art: art(c), finish, anim: finish !== 'normal', condition: (copy && copy.scores) || null });
+    const h = MosjesCards.renderCard(c, { art: art(c), finish, condition: (copy && copy.scores) || null });
     return Holo ? '<span class="holo-3d">' + Holo.layers(h, c.id) + '</span>' : h;
   };
   const viewCard = (c, finish, condition) => {

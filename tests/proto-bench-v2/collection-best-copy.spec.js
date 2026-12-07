@@ -43,7 +43,7 @@ for (const [name, viewport, mobile] of SIZES) {
       });
       const t = tile(page, holoId);
       await expect(t.locator('.mc')).toHaveClass(/fin-holo/);
-      await expect(t.locator('.mc')).toHaveClass(/\banim\b/);   // shimmers on its own
+      await expect(t.locator('.mc')).toHaveClass(/\bshim\b/);   // shimmers on its own (foil-shimmer.spec.js)
       await expect(t.locator('.fin-tag')).toHaveText(/holo/i);
       await expect(t.locator('.fin-tag')).toBeVisible();
       await expect(t.locator('.count-badge')).toContainText('×3');

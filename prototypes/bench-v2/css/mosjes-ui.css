@@ -104,6 +104,7 @@
   --dur-pull-holo: 1500ms;
   --dur-pull-confetti: 2000ms;
   --dur-pull-wavey: 2600ms;
+  --dur-shimmer: 7000ms;     /* one drift of the foil light in Collection and Vault (css/fx-foil.css) */
   --foil-1: #ff5fc4; --foil-2: #ffd36e; --foil-3: #6dffc9; --foil-4: #62a0ff; --foil-5: #c58bff;
   --fx-k: 1;
   --fx-shake: 10px;

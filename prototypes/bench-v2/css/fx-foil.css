@@ -1,0 +1,24 @@
+/* Bench v2 (Gandalf, 7 Dec 2026: "i want all holos to continously animate very gently, all holos/foils. in collection and
+   vault"): a soft light that drifts over the art of every foil card, without a mouse. js/app/foil-shimmer.js puts .shim on
+   a foil only while it is on screen. The card face itself is unchanged; hover tilt works on top.
+   Cheap on purpose (15+ foils on a phone): one layer per card, transform and opacity only, no blur, no blend mode.
+   Colours: Holo pink-gold, Confetti rainbow, Wavey ice and gold. Nothing here knows the grade. */
+.mc.shim.fin-holo { --s1: var(--foil-2); --s2: var(--foil-2); --s3: var(--foil-1); --s4: var(--foil-1); }
+.mc.shim.fin-confetti { --s1: var(--foil-1); --s2: var(--foil-2); --s3: var(--foil-3); --s4: var(--foil-4); }
+.mc.shim.fin-wavey { --s1: var(--tease-wavey); --s2: var(--tease-wavey); --s3: var(--tease-gold); --s4: var(--tease-gold); }
+.mc.shim .art::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -50%; width: 200%; pointer-events: none;
+  background: linear-gradient(110deg, transparent 34%,
+    color-mix(in srgb, var(--s1) 22%, transparent) 42%, color-mix(in srgb, var(--s2) 34%, transparent) 48%,
+    color-mix(in srgb, var(--s3) 34%, transparent) 53%, color-mix(in srgb, var(--s4) 22%, transparent) 59%, transparent 67%);
+  animation: foil-drift var(--dur-shimmer) ease-in-out var(--shim-delay, 0s) infinite alternate;
+}
+@keyframes foil-drift {
+  from { transform: translateX(-42%); opacity: .3; }
+  50% { opacity: 1; }
+  to { transform: translateX(42%); opacity: .3; }
+}
+html[data-anim=off] .mc.shim .art::after { display: none; animation-name: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mc.shim .art::after { display: none; animation-name: none; }
+}
