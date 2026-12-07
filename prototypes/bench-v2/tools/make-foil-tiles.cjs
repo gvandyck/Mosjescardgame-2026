@@ -5,6 +5,7 @@
 //   <name>-lit.png  what the light shows: the glow (opacity .9, blur(.12em) brightness(1.6)) with the sharp tile
 //                   (opacity .85) screened on top, in one picture, so one layer does the work of two.
 // The blur wraps around the edges, so the tile still repeats seamlessly. Run after changing an .svg:
+//   vissa-label.png  the Vissa slab label's wave scales (css/screens/slabs.css): dark lines on nothing, laid over the silver.
 //   node tools/make-foil-tiles.cjs
 const fs = require('fs');
 const path = require('path');
@@ -42,5 +43,18 @@ const BLUR_EM = 0.12, BRIGHT = 1.6;
       console.log('img/card/' + file + ' written (' + fs.statSync(path.join(dir, file)).size + ' bytes)');
     });
   }
+  // The slab label: the same scales as dark ink, as strong as the line is white in the .svg (at most 24%).
+  const vsvg = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(dir, 'vissa.svg')).toString('base64');
+  const label = await page.evaluate(async (svg) => {
+    const img = new Image(); img.src = svg; await img.decode();
+    const c = document.createElement('canvas'); c.width = 540; c.height = 180;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+    const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+    for (let i = 0; i < p.length; i += 4) { p[i + 3] = Math.round(p[i] * 0.24); p[i] = p[i + 1] = p[i + 2] = 0; }
+    x.putImageData(d, 0, 0);
+    return c.toDataURL('image/png');
+  }, vsvg);
+  fs.writeFileSync(path.join(dir, 'vissa-label.png'), Buffer.from(label.split(',')[1], 'base64'));
+  console.log('img/card/vissa-label.png written (' + fs.statSync(path.join(dir, 'vissa-label.png')).size + ' bytes)');
   await browser.close();
 })();

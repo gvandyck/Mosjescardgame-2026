@@ -21,11 +21,10 @@ async function rip(page, finish, { anim = 'normal', packs = 1 } = {}) {
   }, packs);
   await page.goto(URL + '#packs');
   await page.reload();
+  // A fixed pack (like fx-pack.spec.js): since 7 Dec any card can be any version and the order follows pull difficulty.
   await page.evaluate((f) => {
-    const S = window.MosjesStore;
-    S.rng = () => 0.99;
-    if (f === 'vissa') S.data.vissaPct = 100;
-    else if (f !== 'normal') S.pack('obby-crew').slots[4][f] = 100;
+    window.MosjesStore.roll = () => ['energy-physical', 'energy-digital', 'kan-het', 'rebouleh'].map((id) => ({ id, finish: 'normal' }))
+      .concat({ id: 'coert-tech-savant', finish: f });
   }, finish);
   await page.locator('#screen [data-do=rip]').click();
   await expect(page.locator('#screen .rcard')).toHaveCount(5);
