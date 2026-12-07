@@ -29,12 +29,6 @@
       if (!u.back || !sellerBack(u.back)) return fail('Too late: the seller already spent your coins.');
       st.listings.push(u.back);
     } else if (u.kind === 'market') {
-      const owner = u.back.owner;   // the trader who sold it gives your coins back, if they still have them
-      if (owner) {
-        const wallets = W.wallets();
-        if ((wallets.coins[owner] || 0) < u.price) return fail('Too late: the trader already spent your coins.');
-        wallets.coins[owner] -= u.price;
-      }
       st.stock.push(u.back);   // exactly as it was: seller, markup, rival and clock
     } else {
       const d = st.deals.find((x) => x.id === u.ref);

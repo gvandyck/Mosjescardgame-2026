@@ -1,12 +1,11 @@
 /* Bench v2 Slab Market: the resale wait and the 2-minute undo of a bought slab (Coert's playtest, 7 Dec 2026). Pure rules,
    used by the local and the online market (undo-local.js, undo-fire.js) and the screens (js/app/buy-hold-ui.js).
    - Wait: a slab you buy can be sold or listed config.resaleWaitMinutes later. Slabs still held under the old 24-hour rule
-     follow the same rule, counted from when you bought them (slab.at).
+     follow the same rule, counted from when you bought them (slab.at). A buy from a friend never moved a price.
    - Undo: slab.undo = { kind: 'market'|'deal'|'listing', ref, price, t, until, before, fix, back }, kept on your own slab.
    The undo must never make money (Gandalf, 7 Dec: "close loopholes pls"):
    - any sale, listing or trade of yours makes your open buys final (close);
    - a friend who sells the Market a card your buy pushed up makes that buy final (blocked);
-   - a trader gives your coins back only from what they still have (undo-local.js, undo-fire.js);
    - at most config.buyUndoMax buys are open at once, so buying one type can't push the other type down far enough to pay. */
 (function (global) {
   'use strict';
@@ -24,7 +23,7 @@
   const holdMsg = (s, now) => (waitLeft(s, now) ? 'You bought this slab recently. You can sell or list it in ' + Math.ceil(waitLeft(s, now) / MIN) + ' min.' : null);
   const undoLeft = (s, now) => (s && s.undo && !s.listing ? Math.max(0, s.undo.until - now) : 0);
 
-  /* How much a buy of `bought` moved the Heat of `other` (1 = not at all). A friend-to-friend sale moves half. */
+  /* How much a Market buy of `bought` moved the Heat of `other` (1 = not at all). */
   function factor(bought, other, half) {
     const r = H().relation(bought, other);
     if (r < 0) return 1;
@@ -40,9 +39,10 @@
     });
     return fix;
   }
-  /* The Heat with this buy taken out again. */
+  /* The Heat with this buy taken out again (a buy from a friend never moved it). */
   function heatBack(heat, bought, undo) {
-    const out = Object.assign({}, heat), half = undo.kind === 'listing';
+    const out = Object.assign({}, heat), half = false;
+    if (undo.kind === 'listing') return out;
     P().cards().forEach((c) => {
       const m = (undo.fix && undo.fix[c.id]) || factor(bought, c.id, half);
       if (m !== 1) out[c.id] = H().clamp(H().get(heat, c.id) / m);
@@ -74,7 +74,7 @@
     const had = new Set(u.before || []);
     const since = sales.filter((x) => sells(x) && x.t > u.t - SKEW && !had.has(key(x)));
     if (since.some((x) => x.seller === me)) return 'You sold something since: this buy is final.';
-    if (since.some((x) => x.kind !== 'listing' && x.seller !== me && factor(s.cardId, x.cardId, false) > 1)) return 'Too late: someone sold a card like this to the Market since you bought it.';
+    if (u.kind !== 'listing' && since.some((x) => x.kind !== 'listing' && x.seller !== me && factor(s.cardId, x.cardId, false) > 1)) return 'Too late: someone sold a card like this to the Market since you bought it.';
     return null;
   }
 

@@ -1,5 +1,10 @@
 # Market loopholes (7 Dec 2026)
 
+**Later on 7 Dec the market got one Sell price and one Buy price** (`docs/proto-bench-v2/ROLLBACK-one-price.md`). Buying low
+and selling high now earns on purpose, so the "at most 90% of what you paid" cap, the poor traders and the cheap fallback
+below are gone. The guard now: buying and selling straight back never earns (`market-loops.test.ts`), and Trade offers
+never turn a slab into one that sells for more. The database rows further down still hold.
+
 Gandalf: "i dont want players to cheat the market anymore ... close loopholes pls".
 Tests: `tests/proto-bench-v2/market-loops.test.ts` (the greediest possible player, with the game's own buttons) and
 `tests/proto-bench-v2/cloud/market-tamper.spec.js` (writes straight to the database, past the buttons).

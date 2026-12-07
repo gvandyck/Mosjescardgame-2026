@@ -37,11 +37,9 @@
   const FIN = { normal: '', holo: '✦ Holo', confetti: '✦ Confetti', wavey: '✦ Wavey' };
   const gradeText = (g, f) => 'Grade ' + g + (FIN[f] ? ' · ' + FIN[f] : '');
   const cardName = (id) => { const d = global.MosjesEngine.def(id); return d ? d.name + (d.epithet ? ' · ' + d.epithet : '') : id; };
-  /* "18% under the live price" / "5% over" */
-  function vsLive(price, live) {
-    const d = Math.round((price / live - 1) * 100);
-    return d === 0 ? 'at the live price' : Math.abs(d) + '% ' + (d < 0 ? 'under' : 'over') + ' the live price';
-  }
+  /* "High right now" / "Low right now", against the last 7 days (js/market/heat.js mark). quiet: nothing when normal. */
+  const markTag = (m, quiet) => (m === 'high' ? '<i class="mk-mark high">High right now</i>' : m === 'low' ? '<i class="mk-mark low">Low right now</i>'
+    : quiet ? '' : '<i class="mk-mark flat">Normal right now</i>');
   /* A slab object for MosjesSlabs.slab() from a deal / stock / trade "get". */
   const asSlab = (o, cert) => ({ id: o.id || 'x', cardId: o.cardId, grade: o.grade, finish: o.finish || 'normal', scores: o.scores, cert: o.cert || cert || 0, at: o.at || 0 });
 
@@ -52,5 +50,5 @@
   const lastVisit = (id) => { try { return +global.localStorage.getItem(visitKey(id)) || 0; } catch (e) { return 0; } };
   const visited = (id, t) => { try { global.localStorage.setItem(visitKey(id), String(t)); } catch (e) { /* private mode */ } };
 
-  global.MosjesMarketUI = { num, coins, coinIcon, change, spark, left, ago, gradeText, cardName, vsLive, asSlab, eye, lastVisit, visited, FIN };
+  global.MosjesMarketUI = { num, coins, coinIcon, change, spark, left, ago, gradeText, cardName, markTag, asSlab, eye, lastVisit, visited, FIN };
 })(window, window.Shell);

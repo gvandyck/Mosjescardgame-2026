@@ -21,7 +21,7 @@
       s.cert += 1;
       s.stock.push({ id: 'b' + t.toString(36) + Math.floor(W.rng() * 1e6).toString(36), cardId: c.id, grade: g, finish, holo: finish !== 'normal',
         scores: global.MosjesCopies.scoresFor(g, W.rng), cert: s.cert, at: t, inAt: t });
-      W.sale({ t, kind: 'quick', cardId: c.id, grade: g, finish, price: Math.floor(W.price(c.id, g, finish) * C().quickSellShare), seller: 'bot:' + who, sellerName: who, buyer: 'market' });
+      W.sale({ t, kind: 'quick', cardId: c.id, grade: g, finish, price: P().sellFor(W.price(c.id, g, finish), g, finish), seller: 'bot:' + who, sellerName: who, buyer: 'market' });
       W.heatSale(c.id, 'sell');
       return;
     }
@@ -29,7 +29,7 @@
     if (fair.length && W.rng() < 0.5) { global.LocalMarketService._settleListing(fair[0], 'bot:' + who, who, null); return; }
     if (!s.stock.length) return;
     const i = Math.floor(W.rng() * s.stock.length), x = s.stock.splice(i, 1)[0];
-    W.sale({ t, kind: 'market', cardId: x.cardId, grade: x.grade, finish: x.finish || 'normal', price: W.price(x.cardId, x.grade, x.finish || 'normal'), buyer: 'bot:' + who, buyerName: who, seller: 'market' });
+    W.sale({ t, kind: 'market', cardId: x.cardId, grade: x.grade, finish: x.finish || 'normal', price: P().buyFor(W.price(x.cardId, x.grade, x.finish || 'normal')), buyer: 'bot:' + who, buyerName: who, seller: 'market' });
     W.heatSale(x.cardId, 'buy');
   };
 })(window);

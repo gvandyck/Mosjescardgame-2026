@@ -260,17 +260,25 @@
       deckBox(p, cardId, list, i, withSend) +
       (withSend ? '<button class="btn primary big" data-send="' + i + '"' + (full ? ' disabled' : '') + '>Send this copy to grading · ' + fee(cardId, list[i].finish) + ' coins</button>' : '') +
       (full ? '<p class="slab-hint">' + esc(fullText(p)) + '</p>' : '') +
-      (withSend && global.MosjesSellRaw ? '<button class="btn big sell-raw" data-sell="' + i + '">Sell this copy · ' + global.MosjesSellRaw.price(cardId, list[i]) + ' coins</button>' +
-        (global.MosjesSellRaw.isFresh(list[i]) ? '<p class="slab-hint">New card: it sells for full price ' + global.MosjesSellRaw.fullIn(list[i]) + '.</p>' : '') : '') +
+      (withSend && global.MosjesSellRaw ? '<button class="btn big sell-raw" data-sell="' + i + '">Sell for ' + global.MosjesSellRaw.price(cardId, list[i]) + '</button>' + slabHint(cardId, list[i]) : '') +
       (withSend ? worthLine(cardId, list[i].finish) : '') + '</section>';
   }
-  /* Projected worth (Gandalf, 6 Dec): what this card sells for as a slab on the Market, from a 7 (the lowest a pulled copy
-     can be) to a perfect 10, in this copy's finish (js/market/prices.js live(), Heat 1). Its own grade stays a secret. */
+  /* A good copy (9 and up, or a foil) is worth much more as a slab: say so next to its loose price (Gandalf, 7 Dec). */
+  function slabHint(cardId, copy) {
+    const P = global.MosjesMarketPrices, S = global.MosjesSellRaw, fin = copy.finish || 'normal';
+    if (!P || !P.sellFor || Copies.secret(fin)) return '';
+    const g = copy.scores ? Copies.gradeOfCopy(copy) : 0;
+    if (!(g >= 9 || (g > 0 && fin !== 'normal'))) return '';
+    const gain = P.sellFor(P.live(cardId, g, fin, 1, false), g, fin) - fee(cardId, fin);
+    return gain >= S.price(cardId, copy) * 1.5 ? '<p class="slab-hint" data-slab-hint>Slab it first: it’s worth much more as a slab.</p>' : '';
+  }
+  /* Projected worth (Gandalf, 6 Dec): what this card sells for as a slab, from a 7 (the lowest a pulled copy can be) to a
+     perfect 10, in this copy's finish (without today's swings). Its own grade stays a secret. */
   function worthLine(cardId, finish) {
-    const P = global.MosjesMarketPrices;
-    if (!P || !P.live) return '';
-    const lo = P.live(cardId, 7, finish || 'normal', 1, false), hi = P.live(cardId, 10, finish || 'normal', 1, false);
-    return '<p class="proj-worth">Projected worth as a slab: <b>' + lo + '–' + hi + ' coins</b> <small>(grade 7 to 10)</small></p>';
+    const P = global.MosjesMarketPrices, fin = finish || 'normal';
+    if (!P || !P.sellFor) return '';
+    const at = (g) => P.sellFor(P.live(cardId, g, fin, 1, false), g, fin);
+    return '<p class="proj-worth">As a slab it sells for <b>' + at(7) + '–' + at(10) + ' coins</b> <small>(grade 7 to 10)</small></p>';
   }
   /* Slab Market (2 Dec): "Grade check" next to the grading fee: what slabs in the guessed range and finish sell for on average. */
   function gradeCheck(root) {
@@ -318,7 +326,7 @@
     const S = global.MosjesSellRaw, c = Copies.list(Save.me(), cardId)[i];
     if (!c) return;
     const n = S.price(cardId, c), deck = inDeck(Save.me(), c);
-    const yes = await global.MosjesConfirm.open({ title: 'Sell Copy ' + (i + 1) + '?', ok: 'Sell · ' + n + ' coins',
+    const yes = await global.MosjesConfirm.open({ title: 'Sell Copy ' + (i + 1) + '?', ok: 'Sell for ' + n,
       html: '<p>The shop pays <b>' + n + ' coins</b> right away. The copy is gone for good.' + (deck ? ' It is in your deck, so your deck misses it.' : '') + '</p>' });
     if (!yes) return;
     const r = S.sell(cardId, i);
@@ -567,6 +575,7 @@
       '<li>The card is checked on four things: centering, corners, surface and print, each in steps of ½. The lowest score is the grade (9.5·10·10·10 is a 9.5).</li>' +
       '<li>Grades go up to 10 (Gem Mint) in steps of ½. A 10 needs four perfect parts; most copies are a 7 to 8.5.</li>' +
       '<li>Grades are final. Want a better one? Slab another copy.</li></ul></section></div></div></div>';
+    sellPrice(el, s);
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do]');
       if (!b) return;
@@ -582,6 +591,15 @@
     };
   }
 
+  /* "Sell this slab" becomes "Sell for X" once the Market answers (one number, Gandalf 7 Dec). */
+  function sellPrice(el, s) {
+    const b = el.querySelector('[data-do="sell"]');
+    if (!b || s.listing || !global.MarketService || Copies.secret(s.finish)) return;
+    global.MarketService.quote(s.id).then((q) => {
+      if (q.error || !b.isConnected || b.disabled) return;
+      b.textContent = 'Sell for ' + global.MosjesMarketUI.num(q.sell);
+    });
+  }
   /* Super zoom on a whole slab (Gandalf, 6 Dec 2026: "i also wanna zoom into this card, its the slab!!"): js/app/card-zoom.js. */
   function zoom(s) {
     if (!global.MosjesCardZoom || !s) return;

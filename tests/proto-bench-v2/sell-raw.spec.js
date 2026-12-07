@@ -1,6 +1,6 @@
-// Bench v2: sell a raw copy to the shop from the Collection (Gandalf, 6 Dec 2026). The price is 2.5% of the card's market price
-// at the copy's grade, Holo ×3, Confetti ×10 (config.rawSell); any copy may be sold, even one in your deck or the last one.
-// A 100-coin pack's five cards must sell for about half of it (10 cards ≈ 1 pack). Phone and desktop.
+// Bench v2: sell a raw copy to the shop from the Collection (Gandalf, 6 Dec 2026; one price since 7 Dec). The price is 8% of
+// the card's value at the copy's grade and finish (config.rawSell); any copy may be sold, even one in your deck or the last
+// one. A better copy never pays less. Phone and desktop.
 // Run: BENCH_PORT=5522 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs sell-raw
 import { test, expect } from '@playwright/test';
 
@@ -34,31 +34,30 @@ test('prices: the card base price at the copy grade × finish (a better conditio
     const R = window.MosjesSellRaw, M = window.MosjesMarketPrices, id = 'michelle-iron-tuk', e = 'energy-physical';
     const at = (cid, g, f) => R.price(cid, { finish: f || 'normal', scores: S[g] });
     return { g7: at(id, 7), g8: at(id, 8), g10: at(id, 10), holo: at(id, 8, 'holo'), conf: at(id, 8, 'confetti'), energy10: at(e, 10), energy7: at(e, 7),
-      formula: Math.round(0.025 * M.gradePrice(id, 8)), bare: R.price(id, 'normal'), fresh: R.isFresh({ finish: 'normal' }) };
+      want: ['normal', 'holo', 'confetti'].map((f) => Math.round(0.08 * M.gradePrice(id, 8) * M.finishFactor(f, 8))), bare: R.price(id, 'normal'), fresh: R.isFresh({ finish: 'normal' }) };
   }, { 7: S(7), 8: S(8), 10: S(10) });
   expect(r.g10).toBeGreaterThan(r.g8); expect(r.g8).toBeGreaterThan(r.g7);
-  expect(r.g8).toBe(r.formula);
-  expect(r.holo).toBe(r.g8 * 3); expect(r.conf).toBe(r.g8 * 10);
+  expect([r.g8, r.holo, r.conf]).toEqual(r.want);
   expect(r.bare).toBe(r.g8);                       // just a finish = a typical copy (grade 8)
   expect(r.energy10).toBeGreaterThan(r.energy7); expect(r.energy7).toBeGreaterThanOrEqual(1);
   expect(r.g8).toBeGreaterThan(r.energy10);        // a strong Rare at 8 beats the weakest common at 10
   expect(r.fresh).toBe(false);
 });
 
-// Gandalf, 6 Dec: "selling 2 uncommon = a new pack, it's OP". A pack of 5 cards sells for about half its price, never more.
-test('the loop is closed: selling everything from a 100-coin pack pays about half (not 243)', async ({ page }) => {
+// Gandalf, 7 Dec: with the one-price market, coins pile up on purpose. An ordinary pack sold loose is still small change;
+// the average is higher because a rare foil is worth a lot.
+test('an ordinary 100-coin pack sold loose is small change; a lucky foil lifts the average', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
-    const St = window.MosjesStore, C = window.MosjesCopies, R = window.MosjesSellRaw, N = 4000, out = {};
-    for (const pack of ['obby-crew', 'free-weekly']) {
-      let sum = 0;
-      for (let i = 0; i < N; i++) St.roll(pack).forEach((c) => { sum += R.price(c.id, { finish: c.finish, scores: C.rollScores(Math.random) }); });
-      out[pack] = sum / N;
-    }
+    const St = window.MosjesStore, C = window.MosjesCopies, R = window.MosjesSellRaw, N = 4000, sums = [];
+    for (let i = 0; i < N; i++) sums.push(St.roll('obby-crew').reduce((a, c) => a + R.price(c.id, { finish: c.finish, scores: C.rollScores(Math.random, c.finish) }), 0));
+    sums.sort((a, b) => a - b);
+    const out = { middle: sums[N / 2], average: sums.reduce((a, b) => a + b, 0) / N };
     return out;
   });
-  expect(r['obby-crew']).toBeGreaterThan(35); expect(r['obby-crew']).toBeLessThan(80);   // 100 coins in, about 57 out
-  expect(r['free-weekly']).toBeLessThan(45);
+  console.log('loose pack: middle ' + Math.round(r.middle) + ', average ' + Math.round(r.average));
+  expect(r.middle).toBeGreaterThan(50); expect(r.middle).toBeLessThan(200);
+  expect(r.average).toBeGreaterThan(100); expect(r.average).toBeLessThan(260);
 });
 
 for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { name: 'Desktop 1920x1080', size: { width: 1920, height: 1080 } }]) {
@@ -68,9 +67,9 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       const errors = await setup(page);
       await openCard(page, 'michelle-iron-tuk');
       const holo = await page.evaluate(() => window.MosjesSellRaw.price('michelle-iron-tuk', { finish: 'holo', scores: { centering: 9, corners: 9, surface: 9, print: 9, v: 2 } }));
-      const plain = holo / 3;
+      const plain = await page.evaluate(() => window.MosjesSellRaw.price('michelle-iron-tuk', { finish: 'normal', scores: { centering: 9, corners: 9, surface: 9, print: 9, v: 2 } }));
       await page.locator('.coll-view [data-copy="1"]').click();   // the Holo copy, added last
-      await expect(page.locator('.coll-view [data-sell]')).toHaveText('Sell this copy · ' + holo + ' coins');
+      await expect(page.locator('.coll-view [data-sell]')).toHaveText('Sell for ' + holo);
       if (SHOTS) { await page.waitForTimeout(1500); await page.screenshot({ path: SHOTS + '/sell-raw-' + vp.size.width + '.png' }); }
       await page.locator('.coll-view [data-sell]').click();
       await expect(page.locator('.mk-confirm')).toContainText(holo + ' coins');

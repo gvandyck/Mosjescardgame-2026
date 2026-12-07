@@ -1,6 +1,6 @@
 /* Bench v2: what a player's stuff is worth (Gandalf, 6 Dec 2026). Pure: player in, numbers out.
    - A loose copy counts at what the shop pays for it now (js/app/sell-raw.js: its base price at its grade × finish).
-   - A slab counts at its base Market price for its grade and finish (js/market/prices.js live(), Heat 1, no Trending).
+   - A slab counts at what the shop pays for it (js/market/prices.js sellFor), without today's swings or Trending.
    MosjesWorth.of(p) → { cards: { n, coins }, slabs: { n, coins }, coins, total, top: [{ cardId, finish, grade?, coins }] }
    MosjesWorth.copy(cardId, finish) / .slab(s): one item's worth. */
 (function (global) {
@@ -10,7 +10,7 @@
   const copy = (cardId, c) => (global.MosjesSellRaw ? global.MosjesSellRaw.price(cardId, c || 'normal') : 0);
   function slab(s) {
     const P = global.MosjesMarketPrices, g = +s.grade;
-    return P && P.live && g > 0 ? P.live(s.cardId, g, finishOf(s), 1, false) : 0;
+    return P && P.sellFor && g > 0 ? P.sellFor(P.live(s.cardId, g, finishOf(s), 1, false), g, finishOf(s)) : 0;
   }
 
   function of(p) {
