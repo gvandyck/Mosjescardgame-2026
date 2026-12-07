@@ -369,7 +369,10 @@ test('Condition on the card + the Obby grail: flaws show one mark each, a 10 non
   await expect(page.locator('#screen .mslab .mc.mc-cond .print')).toHaveCount(1);
   const v3 = await vars('#screen .mslab .mc.mc-cond');   // look v3 (2 Dec): 1 flaw off-centre, 2 dinged corners, then a crease and a paint scrape
   expect(v3[0]).not.toBe('0%');
-  expect(v3.slice(1)).toEqual(['0.55em', '0em', '0em']);   // corner 0 dinged (corner 1 is the 3rd to go), no bent corner
+  // two corners dinged (which two differs per copy, 7 Dec), no bent corner
+  const corners = await page.locator('#screen .mslab .mc.mc-cond').first().evaluate((e) => [0, 1, 2, 3].map((i) => getComputedStyle(e).getPropertyValue('--k' + i).trim()));
+  expect(corners.sort()).toEqual(['0.55em', '0.55em', '0em', '0em']);
+  expect(v3[3]).toBe('0em');
   await expect(page.locator('#screen .mslab .mc.mc-cond .crease')).toHaveCount(1);
   await expect(page.locator('#screen .mslab .mc.mc-cond .scrape')).toHaveCount(1);
   await expect(page.locator('#screen .mslab .mc.mc-cond .gem')).toHaveCount(0);

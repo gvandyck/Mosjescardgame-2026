@@ -5,13 +5,17 @@
      (packsOpened since 7 Dec: profiles published before that don't have it.)
      Everyone signed in reads them; only you write yours (firestore.rules). Your real save stays private.
    - ?local (one device, the Playwright specs): the other players on this device are the friends.
-   MosjesShare: summary(p), publish(), list() → [{ key, ...summary }], get(key). Never rejects. */
+   It follows your save by itself (7 Dec: friends saw old numbers): a few seconds after a change, one write for the lot.
+   MosjesShare: summary(p), publish(), soon(), list() → [{ key, ...summary }], get(key). Never rejects.
+   watch(key, cb) / watchList(cb): the same answers as get / list, now and on every change; they return the stop function. */
 (function (global, Save) {
   'use strict';
   let lastSig = null;   // what we published last, so an unchanged profile is not written again
   const cloud = () => Save.mode === 'cloud' && Save.cloud && Save.cloud.api() && Save.cloud.uid();
   const myKey = () => (Save.mode === 'cloud' ? Save.cloud && Save.cloud.uid() : Save.current() && Save.current().id);
   const int = (n) => Math.max(0, Math.round(+n || 0));
+  const DELAY = 3000;   // changes within this time are one write (a pack opening, a few sales in a row)
+  let timer = null;
 
   /* The public summary of a player (the same numbers as their Profile page). */
   function summary(p) {
@@ -30,6 +34,19 @@
     };
   }
   const ref = (uid) => { const a = Save.cloud.api(); return a.fs.doc(a.db, 'benchProfiles', uid); };
+  const everyone = () => { const a = Save.cloud.api(); return a.fs.collection(a.db, 'benchProfiles'); };
+  /* The collection's documents → everyone else's profile, newest first. */
+  function others(snap) {
+    const me = myKey(), out = [];
+    snap.forEach((x) => { if (x.id !== me) out.push(Object.assign({ key: x.id }, x.data())); });
+    return out.sort((x, y) => (y.updatedAt || 0) - (x.updatedAt || 0));
+  }
+  /* Firestore's live listener; `none` is the answer when it fails before anything came in. */
+  function listen(target, read, none, cb) {
+    let had = false;
+    return Save.cloud.api().fs.onSnapshot(target, (s) => { had = true; cb(read(s)); },
+      (e) => { console.warn('[profile] live update stopped', e); if (!had) cb(none); });
+  }
 
   const Share = {
     summary,
@@ -42,14 +59,23 @@
       try { await Save.cloud.api().fs.setDoc(ref(Save.cloud.uid()), d); return true; }
       catch (e) { lastSig = was; console.warn('[profile] publish failed', e); return false; }
     },
+    /* Publish shortly. A change while one is already waiting rides along with it. */
+    soon() { if (!timer) timer = global.setTimeout(() => { timer = null; Share.publish(); }, DELAY); },
+    /* On one device (?local) nothing changes under your eyes: one answer is all. */
+    watch(key, cb) {
+      if (!cloud()) { Share.get(key).then(cb); return () => {}; }
+      return listen(ref(key), (s) => (s.exists() ? Object.assign({ key }, s.data()) : null), null, cb);
+    },
+    watchList(cb) {
+      if (!cloud()) { Share.list().then(cb); return () => {}; }
+      return listen(everyone(), others, [], cb);
+    },
     /* Everyone else's profile, newest first. */
     async list() {
       const me = myKey();
       try {
         if (!cloud()) return Save.profiles().filter((p) => p.id !== me).map((p) => Object.assign({ key: p.id }, summary(Object.assign(Save.defaults(), p))));
-        const a = Save.cloud.api(), snap = await a.fs.getDocs(a.fs.collection(a.db, 'benchProfiles')), out = [];
-        snap.forEach((x) => { if (x.id !== me) out.push(Object.assign({ key: x.id }, x.data())); });
-        return out.sort((x, y) => (y.updatedAt || 0) - (x.updatedAt || 0));
+        return others(await Save.cloud.api().fs.getDocs(everyone()));
       } catch (e) { console.warn('[profile] friends did not load', e); return []; }
     },
     async get(key) {
@@ -63,4 +89,5 @@
     reset() { lastSig = null; }
   };
   global.MosjesShare = Share;
+  if (Save.cloud && Save.cloud.onChange) Save.cloud.onChange(Share.soon);
 })(window, window.MosjesSave);
