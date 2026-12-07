@@ -1,6 +1,6 @@
 /* Bench v2: "Sell bulk" in the Collection (Gandalf, 7 Dec 2026: "sells all lowest quality cards for a price -10%").
    One tap, one yes: every SPARE plain copy goes to the shop. Always kept (Gandalf's picks): your best copy of every card,
-   the copies in your deck, and every shiny copy (any finish that isn't 'normal'). It pays the single-sell prices
+   the copies in your deck, every shiny copy (any finish that isn't 'normal') and every 10/10. It pays the single-sell prices
    (js/app/sell-raw.js) added up, minus config.rawSell.bulkFee (10%), rounded to whole coins once, over the total.
    MosjesSellBulk.picks(p) / .quote(p) / .after(full) / .sell(uids) / .ask(). The button: js/app/sell-pick-ui.js. */
 (function (global) {
@@ -16,6 +16,7 @@
       const best = C().bestIndex(p, id), deck = global.MosjesDeck ? global.MosjesDeck.copiesOf(p, id) : [];
       C().list(p, id).forEach((c, i) => {
         if (i === best || (c.finish && c.finish !== 'normal') || deck.indexOf(c.uid) >= 0) return;
+        if (C().gradeOfCopy(c) >= 10) return;   // a perfect copy is never sold in bulk (Gandalf, 7 Dec)
         out.push({ id, uid: c.uid, coins: global.MosjesSellRaw.price(id, c) });
       });
     });
@@ -41,7 +42,7 @@
     return out;
   }
 
-  const KEEP = 'your best copy of every card, your deck and your shiny cards';
+  const KEEP = 'your best copy of every card, your deck, your shiny cards and your 10/10s';
   const row = (label, value, cls) => '<div class="' + (cls || '') + '"><dt>' + label + '</dt><dd>' + value + '</dd></div>';
   /* The yes/no step. Resolves to the sale (sum), { copies: 0 } when there is nothing to sell, or null on Cancel. */
   async function ask() {

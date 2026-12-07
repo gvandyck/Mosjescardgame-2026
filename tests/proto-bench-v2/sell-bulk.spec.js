@@ -1,5 +1,5 @@
 // Bench v2: "Sell bulk" in the Collection (Gandalf, 7 Dec 2026). One tap + one yes sells every spare plain copy for the
-// single-sell total minus 10%. Kept: your best copy of every card, your deck, every shiny copy. Phone and desktop.
+// single-sell total minus 10%. Kept: your best copy of every card, your deck, every shiny copy, every 10/10. Phone and desktop.
 // Run: BENCH_PORT=5561 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs sell-bulk
 import { test, expect } from '@playwright/test';
 
@@ -38,17 +38,17 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
   test.describe(vp.name, () => {
     test.use({ viewport: vp.size });
 
-    test('one yes sells every spare plain copy for 90% and keeps best, deck and shiny copies', async ({ page }) => {
+    test('one yes sells every spare plain copy for 90% and keeps best, deck, shiny and 10/10 copies', async ({ page }) => {
       const errors = await setup(page);
       const before = await me(page);
-      const spare = before.copies[ID].slice(1, 4).map((c) => c.uid);   // the plain 7, 8 and 10 (the shiny ones outrank the 10)
-      const full = await single(page, [7, 8, 10]), pay = Math.round(full * 0.9);
+      const spare = before.copies[ID].slice(1, 3).map((c) => c.uid);   // the plain 7 and 8; the spare plain 10 stays
+      const full = await single(page, [7, 8]), pay = Math.round(full * 0.9);
       expect(full - pay).toBeGreaterThan(0);
       if (SHOTS) await page.screenshot({ path: SHOTS + '/sell-bulk-button-' + vp.size.width + '.png' });
 
       await page.locator('#screen [data-do=sellbulk]').click();
       const box = page.locator('.mk-confirm');
-      await expect(box).toContainText('Sell 3 spare cards?');
+      await expect(box).toContainText('Sell 2 spare cards?');
       await expect(box.locator('.bulk-sum')).toContainText('Normal price' + full);
       await expect(box.locator('.bulk-sum')).toContainText('Bulk fee (10%)−' + (full - pay));
       await expect(box.locator('.bulk-sum .get dd')).toHaveText(String(pay));
@@ -56,11 +56,11 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       expect((await me(page)).coins).toBe(100);   // nothing happens before the yes
 
       await box.locator('[data-c=yes]').click();
-      await expect(page.locator('#screen .sell-done')).toContainText('Sold 3 copies for ' + pay + ' coins');
+      await expect(page.locator('#screen .sell-done')).toContainText('Sold 2 copies for ' + pay + ' coins');
       const p = await me(page);
       expect(p.coins).toBe(100 + pay);
       expect(p.copies[ID].map((c) => c.uid)).toEqual(before.copies[ID].map((c) => c.uid).filter((u) => spare.indexOf(u) < 0));
-      expect(p.collection[ID]).toBe(3);   // the deck copy, the new foil, the Confetti (best)
+      expect(p.collection[ID]).toBe(4);   // the deck copy, the plain 10, the new foil, the Confetti (best)
       expect(p.deck).toEqual(before.deck);
       Object.keys(before.collection).filter((id) => id !== ID).forEach((id) => expect(p.collection[id]).toBe(before.collection[id]));
       expect(errors).toEqual([]);
@@ -92,7 +92,7 @@ test('without a deck copy, your best copy of a card still stays; the fee is roun
   const errors = await setup(page, false);
   const r = await page.evaluate((ID) => {
     const S = window.MosjesSave, B = window.MosjesSellBulk;
-    S.changeMe((p) => { p.deck = []; for (let i = 0; i < 2; i++) window.MosjesCopies.add(p, ID, 'normal'); });
+    S.changeMe((p) => { p.deck = []; for (let i = 0; i < 2; i++) window.MosjesCopies.add(p, ID, 'normal'); p.copies[ID].forEach((c) => { c.scores = { centering: 8, corners: 8, surface: 8, print: 8, v: 2 }; }); });
     const p = S.me(), best = window.MosjesCopies.bestCopy(p, ID).uid, picked = B.picks(p).filter((x) => x.id === ID).map((x) => x.uid);
     return { best, picked, owned: p.collection[ID], rounded: [B.after(0), B.after(10), B.after(57), B.after(200)], fee: window.MosjesMarketConfig.rawSell.bulkFee };
   }, ID);
