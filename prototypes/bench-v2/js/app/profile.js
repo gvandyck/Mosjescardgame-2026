@@ -131,7 +131,7 @@
     const S = global.MosjesSlabs;
     if (!f) { el.innerHTML = '<div class="shell-page profile-page">' + global.MosjesHead.bar({ title: 'Profile', back: 'profile', cls: 'pf-bar' }) + '<section class="glass pf-top"><p class="pf-empty">That profile isn’t available.</p></section></div>'; return; }
     const record = f.games ? plural(f.wins, 'win', 'wins') + ' · ' + plural(f.losses, 'loss', 'losses') : 'No games played yet';
-    const show = (f.showcase || []).filter((s) => def(s.cardId)).map((s, i) => Object.assign({ id: 'fs' + i }, s));
+    const show = (f.showcase || []).filter((s) => def(s.cardId) && !global.MosjesCopies.secret(s.finish)).map((s, i) => Object.assign({ id: 'fs' + i }, s));
     el.innerHTML = '<div class="shell-page profile-page friend">' + global.MosjesHead.bar({ title: f.name, back: 'profile', cls: 'pf-bar' }) +
       '<section class="glass pf-hero"><span class="avatar pf-avatar">' + esc(Shell.initials(f.name)) + '</span>' +
       '<div class="pf-who"><h2>' + esc(f.name) + '</h2><p>' + (f.owned | 0) + ' / ' + (f.total | 0) + ' different cards · ' + record + '</p></div>' +

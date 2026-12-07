@@ -1,12 +1,12 @@
 /* Bench v2 app shell: #packs, screen 6 (Pack opening), the Eclipse booster (Gandalf's brief, 29 Nov 2026).
    Sealed pack → drag along the top to rip (js/app/rip.js; the pack is opened and saved when the rip finishes)
-   → the cards slide up and deal into a row (js/app/reveal.js) → tap to flip, lowest rarity first → Pack haul.
+   → the cards slide up and deal into a row (js/app/reveal.js) → tap to flip, easiest to pull first → Pack haul.
    Pack logic and numbers: window.MosjesStore (store.js). */
 (function (global, Shell, Save, Store, Cards, Rip, Reveal) {
   'use strict';
   const esc = Shell.esc;
   // st.step: 'sealed' | 'opening' (ripped, cards coming out) | 'reveal' (row, face down) | 'summary' (all face up).
-  // st.res = { packId, cards: [{ id, rarity, isNew, count }] } lowest rarity first; st.flipped = { index: true }
+  // st.res = { packId, cards: [{ id, kind, isNew, count }] } easiest to pull first; st.flipped = { index: true }
   let st = { step: 'sealed', packId: null, res: null, flipped: {} };
   let wanted = null, ctl = null;
 
@@ -27,8 +27,8 @@
   // The finish moves on its own once the card is face up (it's big on screen: PACKS-UPDATE "animate their finish after the flip").
   // condition: the pulled copy's own flaws (or none: pristine), like in the Collection (Gandalf, 6 Dec).
   function cardHtml(c) { const card = Store.card(c.id); return Cards.renderCard(card, { art: Store.art(card.art), finish: c.finish, anim: foil(c), condition: c.scores || null }); }
-  // Only about the card you just pulled (Gandalf, 30 Nov): NEW if it's your first, and its rarity or its finish. No collection counts.
-  function info(c) { return (c.isNew ? '<b class="newtag">NEW</b>' : '') + (FIN_TAG[c.finish] || Store.rarityTag(c.rarity)); }
+  // Only about the card you just pulled (Gandalf, 30 Nov): NEW if it's your first, and its version. No collection counts.
+  function info(c) { return (c.isNew ? '<b class="newtag">NEW</b>' : '') + (FIN_TAG[c.finish] || '<span class="rtag r-common">● Common</span>'); }
 
   /* While the cards are face down, the glow hints at the best one (PACKS-UPDATE 30 Nov). */
   function hint(cards) {
@@ -129,10 +129,11 @@
     say(el, c.finish === 'vissa' ? 'A Vissa!!! ✦ Vissa ' + Store.card(c.id).name + '!'
       : c.finish === 'confetti' ? 'Rainbow confetti… the top pull! ✦ Confetti ' + Store.card(c.id).name + '!'
       : c.finish === 'holo' ? '✦ Holo ' + Store.card(c.id).name + '! Worth slabbing.' : n ? n + ' to go.' : '');
+    if (global.MosjesPullFx) global.MosjesPullFx.play(el, i, c);   // a foil: celebrate it (also from Reveal all)
     if (!n) { st.step = 'summary'; refresh(el); }
   }
 
-  const teasing = () => !!global.MomentFx && global.MomentFx.kind === 'tease';
+  const teasing = () => !!global.MomentFx && /^(tease|pull)$/.test(global.MomentFx.kind);   // build-up or celebration
   const dropOld = () => document.querySelectorAll('body > .rip-pack').forEach((w) => w.remove());
   function draw(el) {
     dropOld();

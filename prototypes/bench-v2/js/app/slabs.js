@@ -175,11 +175,13 @@
       condition: s.scores || null });   // the card shows its own condition (SLABS-UPDATE 30 Nov)
     // The Obby grail (SLABS-UPDATE 30 Nov): only a Confetti copy that grades 10. Red label, the Obby mark, OBBY GRAIL, rainbow edge.
     const grail = fin === 'confetti' && g === 10;
-    const html = '<div class="mslab ' + (g == null ? 'rolling' : tier(g)) + (grail ? ' cf10' : '') + (opts.cls ? ' ' + opts.cls : '') + '" style="--sw:' + (opts.width || '240px') + '">' +
-      '<div class="mslab-label">' + (grail ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') +
-      '<div class="sl-text"><b>' + (grail ? 'OBBY GRAIL' : 'MOSJES GRADING') + '</b><span class="sl-name">' + esc(title(d)) + (fin === 'vissa' ? ' · ✦ Vissa' : fin === 'confetti' ? ' · ✦ Confetti' : fin === 'holo' ? ' · ✦ Holo' : '') + '</span>' +
+    // Every Vissa copy: black case, silver-blue foil label with the Obby mark (Gandalf picked design A, 7 Dec).
+    const vissa = fin === 'vissa';
+    const html = '<div class="mslab ' + (g == null ? 'rolling' : tier(g)) + (grail ? ' cf10' : '') + (vissa ? ' vs' : '') + (opts.cls ? ' ' + opts.cls : '') + '" style="--sw:' + (opts.width || '240px') + '">' +
+      '<div class="mslab-label">' + (grail || vissa ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') +
+      '<div class="sl-text"><b>' + (grail ? 'OBBY GRAIL' : vissa ? 'MOSJES · ✦ VISSA' : 'MOSJES GRADING') + '</b><span class="sl-name">' + esc(title(d)) + (fin === 'confetti' ? ' · ✦ Confetti' : fin === 'holo' ? ' · ✦ Holo' : '') + '</span>' +
       '<small>' + esc(typeof s.cert === 'string' ? s.cert : s.cert ? certText(s.cert) : 'Sealing…') + '</small></div>' +
-      '<div class="sl-grade"><span class="num' + (g === 10 && !grail ? ' slab-rainbow' : '') + '">' + num + '</span><small>' + (g == null ? '&nbsp;' : labelOf(g)) + '</small></div></div>' +
+      '<div class="sl-grade"><span class="num' + (g === 10 && !grail && !vissa ? ' slab-rainbow' : '') + '">' + num + '</span><small>' + (g == null ? '&nbsp;' : labelOf(g)) + '</small></div></div>' +
       '<div class="mslab-well"><div class="sfoil">' + (H ? H.layers(cardHtml, d.id, { glare: false }) : cardHtml) + '</div></div>' +
       (H ? H.caseGlare() : '') + '</div>';
     return H ? H.wrap(html, { cls: 'slab-hl' }) : html;
@@ -266,9 +268,10 @@
   function gradeCheck(root) {
     root.querySelectorAll('[data-gc]').forEach((el) => {
       const [id, lo, hi, fin] = el.dataset.gc.split('|');
+      if (Copies.secret(fin)) return el.remove();   // not sold on the Market, so no Market price to check
       global.MarketService.gradeCheck(id, +lo, +hi, fin).then((r) => {
         if (r.error || !el.isConnected) return;
-        const U = global.MosjesMarketUI, F = { holo: ' Holo', confetti: ' Confetti', vissa: ' Vissa' };
+        const U = global.MosjesMarketUI, F = { holo: ' Holo', confetti: ' Confetti' };
         el.innerHTML = '<b>Grade check</b> A ' + lo + '–' + hi + (F[fin] || '') + ' slab sells for about ' + U.coins(r.average) + ' on the Market. Grading costs ' + U.coins(r.fee) + '.';
         el.classList.toggle('good', r.average >= r.fee);
       });
@@ -508,7 +511,7 @@
       '<p class="rp-note">The grade is the lowest of the four scores' + (s.grade < 10 ? ' (marked)' : '') + (s.scores && s.scores.v === 3 ? '' : ', plus ½ if the other three are all higher') + '. Slabbed ' + esc(dateText(s.at)) + '.</p></section>' +
       (s.listing ? '<p class="slab-listed"><span class="pin sale">For sale</span> Listed for players: no showcase while it is listed.</p>' : '') +
       '<div class="detail-actions"><button class="btn ' + (on ? '' : 'primary') + ' big" data-do="feature" aria-pressed="' + on + '"' + (s.listing ? ' disabled' : '') + '>' + (on ? 'Your showcase slab' : 'Make it my showcase') + '</button>' +
-      (global.MosjesMarketSell ? '<button class="btn big" data-do="sell">' + (s.listing ? 'Your listing' : 'Sell this slab') + '</button>' : '') +
+      (global.MosjesMarketSell && (s.listing || !Copies.secret(s.finish)) ? '<button class="btn big" data-do="sell">' + (s.listing ? 'Your listing' : 'Sell this slab') + '</button>' : '') +
       '<button class="btn big" data-do="how" aria-expanded="false">How grading works</button>' + zoomBtn() + '</div>' +
       '<section class="glass how" hidden><h3>How grading works</h3><ul>' +
       '<li>Every card you own has a secret grade from the moment it is yours. You can’t see it until you slab it.</li>' +
@@ -516,7 +519,7 @@
       '<li>Sending a card to grading costs from ' + cheapestFee() + ' coins: more for rarer cards (Holo and Confetti cost the same). The copy goes into a clear case, so it leaves your loose cards.</li>' +
       '<li>Grading takes ' + hoursText(GT().hours) + '. Express takes ' + hoursText(GT().expressHours) + ' for ' + GT().expressFee + '× the fee. At most ' + GT().slots + ' cards can be at the grader at once.</li>' +
       '<li>The card is checked on four things: centering, corners, surface and print, each in steps of ½. The lowest score is the grade (9.5·10·10·10 is a 9.5).</li>' +
-      '<li>Grades go up to 10 (Gem Mint) in steps of ½. A 10 needs four perfect parts: only about 8 in 100 copies; most are a 7 to 8.5.</li>' +
+      '<li>Grades go up to 10 (Gem Mint) in steps of ½. A 10 needs four perfect parts; most copies are a 7 to 8.5.</li>' +
       '<li>Grades are final. Want a better one? Slab another copy.</li></ul></section></div></div></div>';
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do]');

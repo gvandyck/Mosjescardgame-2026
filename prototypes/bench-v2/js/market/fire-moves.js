@@ -21,6 +21,7 @@
         const s = F.slabOf(c.p, slabId);
         if (!s) F.stop('That slab is not in your vault.');
         if (s.listing) F.stop('This slab is listed for players. Cancel the listing first.');
+        if (global.MosjesCopies.secret(s.finish)) F.stop('This slab can’t be sold on the Market yet.');
         if (F.holdMsg(c, s)) F.stop(F.holdMsg(c, s));
         const day = T().dayKey(c.now), q = c.mp && c.mp.quickSells && c.mp.quickSells.day === day ? c.mp.quickSells : { day, n: 0 };
         if (C().dailyQuickSellLimit && q.n >= C().dailyQuickSellLimit) F.stop('You can sell ' + C().dailyQuickSellLimit + ' slabs to the Market per day.');
@@ -59,6 +60,7 @@
         const s = F.slabOf(c.p, slabId);
         if (!s) F.stop('That slab is not in your vault.');
         if (s.listing) F.stop('This slab is already listed.');
+        if (global.MosjesCopies.secret(s.finish)) F.stop('This slab can’t be sold on the Market yet.');
         if (F.holdMsg(c, s)) F.stop(F.holdMsg(c, s));
         if (!(price >= C().minListPrice)) F.stop('The lowest price is ' + C().minListPrice + ' coins.');
         if (C().listDays.indexOf(+days) < 0) F.stop('Pick 1, 3 or 7 days.');

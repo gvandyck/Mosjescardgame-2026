@@ -53,18 +53,8 @@
 .buy .btn small { font: 700 11px/1 var(--font-body); padding: 3px 6px; border-radius: 999px; background: var(--ui-coin); color: #0d0b14; }
 .store .err { font-size: 13px; }
 
-.odds, .inside { padding: 14px 16px; border-radius: 20px; display: flex; flex-direction: column; gap: 10px; }
-.odds ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
-.odds li { display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: 10px; font-size: 13px; }
-.odds .obar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
-.odds .obar i { display: block; height: 100%; border-radius: 4px; }
-.odds .obar i.r-common { background: var(--rar-common); }
-.odds .obar i.r-uncommon { background: var(--rar-uncommon); }
-.odds .obar i.r-rare { background: var(--rar-rare); }
+.inside { padding: 14px 16px; border-radius: 20px; display: flex; flex-direction: column; gap: 10px; }
 .rtag.r-vissa { color: var(--tease-vissa); }
-.odds .obar i.r-holo { background: var(--rar-holo); }
-.odds .obar i.r-confetti { background: linear-gradient(90deg, #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff); }
-.odds .val { font-weight: 600; text-align: right; white-space: nowrap; }
 .store .small { color: var(--ui-muted); font-size: 12.5px; line-height: 1.45; }
 .inrow { display: flex; flex-direction: column; gap: 6px; }
 .inrow .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -93,4 +83,3 @@
 .inside .inrow { margin-top: 12px; }
 #screen .inside > summary .btn { color: var(--ui-text); }
 /* Per-card chance per pack in "Cards in this pack" (6 Dec 2026). */
-.inrow .chip small { color: var(--ui-muted); font-weight: 600; }
