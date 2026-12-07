@@ -1,6 +1,7 @@
 /* Slab designs, round 2 (Gandalf, 7 Dec 2026): "each 10/10 needs its own design with its texture, each other gets the same
    white one + pattern". Demo only, nothing here is loaded by the game. A white label is .mslab + .w-<finish>; a 10 is
-   .mslab + .t-<finish>. The Wavey 10 is the game's own .mslab.wv and the Dubbel zien 10 is design C from the Dubbel zien demo.
+   .mslab + .t-<finish>. The Wavey 10 is the game's own .mslab.wv Dubbel zien has no pattern
+   behind it: its texture is the red and cyan misprint of the letters themselves (Gandalf: no bars, the clean distort).
    For a build: bake the filtered patterns into pictures (as tools/make-foil-tiles.cjs does), a phone must not filter them. */
 .mslab[class*=" w-"] .mslab-label, .mslab[class*=" t-"] .mslab-label { position: relative; overflow: hidden; isolation: isolate; }
 .mslab[class*=" w-"] .mslab-label::before, .mslab[class*=" t-"] .mslab-label::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
@@ -15,13 +16,8 @@
 .mslab.w-confetti .mslab-label::before { opacity: .6; background: url("img/card/obby-confetti.png") -1em -1.6em / 6em 6em; filter: invert(1) hue-rotate(180deg) saturate(2.2); mix-blend-mode: multiply; -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.4) 55%, #000 78%); mask-image: linear-gradient(90deg, rgba(0,0,0,.4) 55%, #000 78%); }
 .mslab.w-confetti .mslab-label .sl-text { text-shadow: 0 0 3px var(--mslab-label), 0 0 6px var(--mslab-label); }
 .mslab.w-wavey .mslab-label::before { opacity: 1; filter: brightness(.86) contrast(1.5); background: url("img/card/wavey-label.png") 0 0 / 15em 5em; }
-.mslab.w-dubbel .mslab-label::before { opacity: .3;
-  background: repeating-radial-gradient(circle at 44% 130%, transparent 0 .7em, #ff2a3c .7em .88em, transparent .88em 1.4em),
-    repeating-radial-gradient(circle at 52% 130%, transparent 0 .7em, #00c4dd .7em .88em, transparent .88em 1.4em); }
-
 /* ===== Perfect 10: every finish its own label ===== */
 .mslab[class*=" t-"] .sl-grade { border-left-color: rgba(13,11,20,.3); }
-.mslab[class*=" t-"] .num.slab-rainbow { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: inherit; animation: none; }
 
 /* Common 10: brushed gold */
 .mslab.t-normal { --glow: 0 0 30px rgba(255,211,110,.8), 0 0 90px rgba(255,211,110,.4); }
@@ -41,3 +37,36 @@
 .mslab.t-confetti .mslab-label { background: #14102a; color: #fff; text-shadow: 0 0 4px #14102a, 0 0 8px #14102a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }
 .mslab.t-confetti .mslab-label::before { background: url("img/card/obby-confetti.png") -1em -1.6em / 6em 6em; filter: brightness(1.35) saturate(2); mix-blend-mode: screen; }
 .mslab.t-confetti .sl-grade { border-left-color: rgba(255,255,255,.35); }
+
+/* ===== Same words on every slab: MOSJES GRADING, then "card name - style". The style is never cut off. ===== */
+.mslab .sl-name { display: flex; min-width: 0; }
+.mslab .sl-name .cn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mslab .sl-name .st { flex: none; white-space: pre; }
+
+/* ===== Dubbel zien below 10: the white label, the letters misprinted red and cyan ===== */
+.mslab.w-dubbel .sl-text b, .mslab.w-dubbel .num { text-shadow: -.08em 0 0 #ff2a3c, .08em 0 0 #00e6ff; }
+.mslab.w-dubbel .sl-name { text-shadow: -.05em 0 0 rgba(255,42,60,.7), .05em 0 0 rgba(0,230,255,.8); }
+
+/* ===== Dubbel zien 10, three options ===== */
+.mslab[class*=" d10"] { --glow: -16px 0 44px rgba(255,42,60,.6), 16px 0 44px rgba(0,230,255,.65); }
+.mslab[class*=" d10"] .mslab-label { overflow: hidden; }
+.mslab[class*=" d10"] .sl-grade { border-left: 0; }
+
+/* A: black glass, white letters, the split wide and glowing, with a second faint echo further out */
+.mslab.d10a .mslab-label { background: #07060d; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+.mslab.d10a .sl-text b, .mslab.d10a .sl-name { text-shadow: -.09em 0 0 #ff2a3c, .09em 0 0 #00e6ff; }
+.mslab.d10a .num { text-shadow: -.075em 0 0 #ff2a3c, .075em 0 0 #00e6ff, -.19em 0 0 rgba(255,42,60,.34), .19em 0 0 rgba(0,230,255,.38); }
+
+/* B: the label is lit cyan, the letters split red and white */
+.mslab.d10b .mslab-label { background: linear-gradient(100deg, #f4feff 0%, #a6f7ff 30%, #28e6fb 68%, #00c2e0 100%); color: #04121a; box-shadow: inset 0 1px 0 #fff; }
+.mslab.d10b .sl-text b, .mslab.d10b .sl-name { text-shadow: -.09em 0 0 rgba(255,42,60,.9), .09em 0 0 #fff; }
+.mslab.d10b .num { text-shadow: -.09em 0 0 #ff2a3c, .09em 0 0 #fff, -.2em 0 0 rgba(255,42,60,.35), .2em 0 0 rgba(255,255,255,.55); }
+
+/* C: white, but the letters are torn: a strip of each word slips sideways, red above and cyan below */
+.mslab.d10c .mslab-label { background: #fff; color: #07060d; }
+.mslab.d10c [data-t] { position: relative; text-shadow: -.07em 0 0 #ff2a3c, .07em 0 0 #00e6ff; }
+.mslab.d10c [data-t]::before, .mslab.d10c [data-t]::after { content: attr(data-t); position: absolute; left: 0; top: 0; right: 0; white-space: nowrap; text-shadow: none; }
+.mslab.d10c [data-t]::before { color: #ff2a3c; clip-path: inset(26% -20% 58% -20%); transform: translateX(-.2em); }
+.mslab.d10c [data-t]::after { color: #00bcd6; clip-path: inset(60% -20% 24% -20%); transform: translateX(.22em); }
+.mslab.d10c .sl-text b, .mslab.d10c .num { width: max-content; }
+.mslab.d10c .num { align-self: center; }
