@@ -31,6 +31,7 @@
       : '<section class="glass mk-quick"><div class="mk-hd"><h2>Quick sell</h2><small>instant, the Market always buys</small></div>' +
         '<p class="mk-big">' + (q.buyer ? esc(q.buyer) + ' offers ' : 'Market buys at ') + U().coins(q.quick) + '</p><p class="mk-sub">' +
         (q.buyer ? 'The best offer from a trader right now. Traders only have so many coins.' : 'No trader wants it right now, so the Market pays a low price.') + '</p>' +
+        (q.capped ? '<p class="mk-sub" data-capped>You bought this slab, so the Market pays at most ' + Math.round(CFG().resellShare * 100) + '% of what you paid.</p>' : '') +
         '<button class="btn primary big" data-do="quick"' + (q.quickLeft === 0 ? ' disabled' : '') + '>Quick sell · ' + U().num(q.quick) + '</button>' +
         // Daily limit (Gandalf, 6 Dec: slow the Market down): how many quick sells are left today.
         (q.quickLeft == null ? '' : '<p class="mk-sub" data-quick-left>' + (q.quickLeft
@@ -38,7 +39,7 @@
           : 'You sold ' + CFG().dailyQuickSellLimit + ' slabs to the Market today. Quick sell opens again tomorrow; you can still list it for players.') + '</p>') +
         '</section>' +
         '<section class="glass mk-list"><div class="mk-hd"><h2>List for players</h2><small>your own price, no fee</small></div>' +
-        '<label class="mk-f mk-pricefld"><span>Your price (at least ' + CFG().minListPrice + ')</span><input type="number" inputmode="numeric" min="' + CFG().minListPrice + '" step="1" value="' + esc(st.price) + '" data-price></label>' +
+        '<label class="mk-f mk-pricefld"><span>Your price (' + CFG().minListPrice + ' to ' + U().num(q.maxList) + ')</span><input type="number" inputmode="numeric" min="' + CFG().minListPrice + '" max="' + q.maxList + '" step="1" value="' + esc(st.price) + '" data-price></label>' +
         '<p class="mk-sub" data-youget></p>' +
         '<div class="mk-days" role="radiogroup" aria-label="Time on market">' + CFG().listDays.map((d) => '<button class="chip' + (d === st.days ? ' on' : '') + '" role="radio" aria-checked="' + (d === st.days) + '" data-days="' + d + '">' + d + (d === 1 ? ' day' : ' days') + '</button>').join('') + '</div>' +
         '<button class="btn big" data-do="list">List for players</button>' +
@@ -52,7 +53,8 @@
     const youGet = () => {
       const n = Math.floor(+st.price || 0), out = el.querySelector('[data-youget]');
       if (!out) return;
-      out.innerHTML = n >= CFG().minListPrice ? 'You get ' + U().coins(n) + ' when someone buys it' + (n < q.quick ? ' (less than Quick sell!)' : '') + '.' : 'The lowest price is ' + CFG().minListPrice + ' coins.';
+      out.innerHTML = n > q.maxList ? 'The highest price for this slab is ' + U().num(q.maxList) + ' coins.'
+        : n >= CFG().minListPrice ? 'You get ' + U().coins(n) + ' when someone buys it' + (n < q.quick ? ' (less than Quick sell!)' : '') + '.' : 'The lowest price is ' + CFG().minListPrice + ' coins.';
     };
     youGet();
     el.oninput = (ev) => { if (ev.target.dataset.price != null) { st.price = ev.target.value; youGet(); } };

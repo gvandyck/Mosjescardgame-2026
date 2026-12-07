@@ -23,6 +23,8 @@
   /* A slab just bought is held for config.holdHours (see config.js): not for sale or quick sell until then. */
   const held = (s) => { if (C().holdHours) s.heldUntil = W.now() + C().holdHours * C().HOUR; return s; };
   const holdMsg = (s) => (s.heldUntil > W.now() ? 'You bought this slab recently. You can sell or list it in ' + Math.ceil((s.heldUntil - W.now()) / C().HOUR) + ' h.' : null);
+  /* On the shelf a slab carries no price stamp: whoever buys it gets a new one (js/market/resale.js). */
+  const forShelf = (s) => { const c = bare(s); delete c.paid; return c; };
   const certNext = () => { const s = W.load(); s.cert += 1; return s.cert; };
   const newSlab = (o) => ({ id: 's' + W.now().toString(36) + Math.random().toString(36).slice(2, 6), cardId: o.cardId, grade: o.grade, at: W.now(),
     scores: o.scores, cert: certNext(), finish: o.finish, holo: o.finish !== 'normal' });
@@ -55,8 +57,17 @@
   const NOT_FOR_SALE = 'This slab can’t be sold on the Market yet.';
   /* What the Market pays (7 Dec): never the "few of them" supply bonus, only players pay each other that. */
   const payValue = (cardId, g, finish) => W.price(cardId, g, finish, true);
-  /* Quick sell: the best trader's offer, or the Market's cheap fallback (js/market/npcs.js). { price, trader } */
-  const offerFor = (s) => N().quote(W.wallets(), W.load().stock, s.cardId, payValue(s.cardId, s.grade, s.finish || 'normal'), W.now());
+  /* A Trade offer counts your slab without Trending either: the coins that come with it are fixed for the whole day. */
+  const tradeValue = (cardId, g, finish) => P().live(cardId, g, finish, global.MosjesMarketHeat.get(W.load().heat, cardId), false, true);
+  /* Quick sell: the best trader's offer, or the Market's cheap fallback (js/market/npcs.js); a slab you bought from the
+     computer never gets more than its stamp allows. { price, trader, capped } */
+  function offerFor(s) {
+    const o = N().quote(W.wallets(), W.load().stock, s.cardId, payValue(s.cardId, s.grade, s.finish || 'normal'), W.now());
+    const price = global.MosjesResale.pay(o.price, s);
+    return { price, trader: o.trader, capped: price < o.price };
+  }
+  /* A Trade offer as it stands now (fewer coins when your slab's value dropped). */
+  const settle = (o, s) => global.MosjesResale.settle(o, global.MosjesResale.counted(s || {}, tradeValue(o.askCard, o.askGrade, o.askFinish)));
   /* A slab on the shelf, at its trader's (or the Market's) price. */
   const shelf = (x) => Object.assign(clone(x), { kind: 'stock', price: N().shopPrice(x, quote(x)), live: quote(x) });
   W.onListingEnd = (l) => { editPlayer(l.seller, (p) => { const s = slabOf(p, l.slab.id); if (s) delete s.listing; }); };
@@ -111,7 +122,7 @@
       if (!s) return fail('That slab is not in your vault.');
       const lim = C().dailyQuickSellLimit, qs = W.load().quickSells[me().id], used = qs && qs.day === T().dayKey(W.now()) ? qs.n : 0;
       const offer = offerFor(s);
-      return ok({ live: quote(s), quick: offer.price, buyer: offer.trader ? offer.trader.name : null, change: change(s.cardId), line: line(s.cardId, s.grade, s.finish || 'normal'), trending: W.trendingNow(s.cardId),
+      return ok({ live: quote(s), quick: offer.price, buyer: offer.trader ? offer.trader.name : null, capped: offer.capped, maxList: global.MosjesResale.maxList(quote(s)), change: change(s.cardId), line: line(s.cardId, s.grade, s.finish || 'normal'), trending: W.trendingNow(s.cardId),
         quickLeft: lim ? Math.max(0, lim - used) : null });   // quick sells left today (null = no limit)
     },
     /* Grade check before "Send to grading": the average live price over the guessed range (half grades weighted by pull odds). */
@@ -139,7 +150,7 @@
       if (!moved) return fail('That slab is not in your vault.');
       q.n += 1;
       if (trader) st.npcs.coins[trader.id] -= pay;
-      st.stock.push(W.listed(Object.assign(bare(moved), { inAt: W.now() }), trader));
+      st.stock.push(W.listed(Object.assign(forShelf(moved), { inAt: W.now() }), trader));
       W.sale({ kind: 'quick', cardId: s.cardId, grade: s.grade, finish: s.finish || 'normal', price: pay, seller: p.id, sellerName: p.name,
         buyer: trader ? trader.id : 'market', buyerName: trader ? trader.name : null });
       W.heatSale(s.cardId, 'sell');
@@ -156,7 +167,7 @@
       if (!p || p.coins < price) return fail('You need ' + price + ' coins.');
       st.stock.splice(i, 1);
       if (s.owner) W.wallets().coins[s.owner] = (W.wallets().coins[s.owner] || 0) + price;   // the trader gets your coins
-      const got = held(bare(s)); delete got.inAt; got.at = W.now();
+      const got = held(bare(s)); delete got.inAt; got.at = W.now(); got.paid = price;
       Save.changeMe((x) => { x.coins -= price; addSlab(x, got); });
       W.sale({ kind: 'market', cardId: s.cardId, grade: s.grade, finish: s.finish || 'normal', price, buyer: p.id, buyerName: p.name, seller: s.owner || 'market', sellerName: s.ownerName || null });
       W.heatSale(s.cardId, 'buy');
@@ -172,6 +183,7 @@
       if (global.MosjesCopies.secret(s.finish)) return fail(NOT_FOR_SALE);
       if (holdMsg(s)) return fail(holdMsg(s));
       if (!(price >= C().minListPrice)) return fail('The lowest price is ' + C().minListPrice + ' coins.');
+      if (price > global.MosjesResale.maxList(quote(s))) return fail('The highest price for this slab is ' + global.MosjesResale.maxList(quote(s)) + ' coins.');
       if (C().listDays.indexOf(+days) < 0) return fail('Pick 1, 3 or 7 days.');
       const l = { id: 'l' + W.now().toString(36) + Math.random().toString(36).slice(2, 6), slab: bare(s), seller: p.id, sellerName: p.name, price, at: W.now(), ends: W.now() + days * C().DAY };
       Save.changeMe((x) => { const y = slabOf(x, slabId); y.listing = l.id; if (x.slabVault && x.slabVault.featured === slabId) x.slabVault.featured = null; });
@@ -206,6 +218,7 @@
       if (!moved) { st.listings = st.listings.filter((x) => x !== l); W.save(); return { error: 'That slab is gone.' }; }
       st.listings = st.listings.filter((x) => x !== l);
       const got = held(bare(moved)); got.at = W.now();
+      if (String(l.seller).indexOf('bot:') === 0) got.paid = l.price;   // a test bot's slab is the computer's
       if (editBuyer) editBuyer((x) => { x.coins -= l.price; addSlab(x, got); });
       W.sale({ kind: 'listing', cardId: got.cardId, grade: got.grade, finish: got.finish || 'normal', price: l.price, buyer: buyerId, buyerName, seller: l.seller, sellerName: l.sellerName });
       W.heatSale(got.cardId, 'buy', true);
@@ -224,7 +237,7 @@
       if (!d || d.soldTo || d.ends <= W.now()) return fail('Someone was faster: that deal is gone.');
       if (!p || p.coins < d.price) return fail('You need ' + d.price + ' coins.');
       d.soldTo = p.id; d.soldName = p.name;
-      const got = held(newSlab(d));
+      const got = held(newSlab(d)); got.paid = d.price;
       Save.changeMe((x) => { x.coins -= d.price; addSlab(x, got); });
       W.sale({ kind: 'deal', cardId: d.cardId, grade: d.grade, finish: d.finish, price: d.price, buyer: p.id, buyerName: p.name, seller: 'market' });
       W.heatSale(d.cardId, 'buy');
@@ -242,14 +255,14 @@
       if (!mine || mine.week !== week || (!mine.list.length && !mine.made && free.length)) {
         const [lo, hi] = (C().trades.perCycle || C().trades.perWeek), n = Math.min(free.length, lo + Math.floor(W.rng() * (hi - lo + 1))), pool = free.slice(), list = [];
         for (let i = 0; i < n; i++) {
-          const s = pool.splice(Math.floor(W.rng() * pool.length), 1)[0], o = O().makeTrade(s, W.rng, W.price, W.now(), payValue);
+          const s = pool.splice(Math.floor(W.rng() * pool.length), 1)[0], o = O().makeTrade(s, W.rng, W.price, W.now(), tradeValue);
           if (o) { o.ends = T().nextCycle(W.now(), cyc()); list.push(o); }
         }
         st.offers[p.id] = { week, list, made: list.length > 0 };
         W.save();
       }
       const seen = st.seen[p.id] || {};
-      return ok({ offers: st.offers[p.id].list.filter((o) => !o.done && !global.MosjesCopies.secret(o.askFinish)).map((o) => Object.assign(clone(o), { isNew: !seen[o.id],
+      return ok({ offers: st.offers[p.id].list.filter((o) => !o.done && !global.MosjesCopies.secret(o.askFinish)).map((o) => Object.assign(clone(o), { isNew: !seen[o.id], coins: settle(o, slabOf(p, o.ask)).coins,
         askNow: W.price(o.askCard, o.askGrade, o.askFinish), getNow: W.price(o.get.cardId, o.get.grade, o.get.finish), locked: !!(slabOf(p, o.ask) || {}).listing, gone: !slabOf(p, o.ask) })) });
     },
     acceptTrade(offerId) {
@@ -259,16 +272,17 @@
       const s = slabOf(p, o.ask);
       if (!s) return fail('The slab it asks for is no longer in your vault.');
       if (s.listing) return fail('That slab is listed for players. Cancel the listing first.');
-      const got = held(newSlab(o.get));
+      const deal = settle(o, s), got = held(newSlab(o.get));
+      got.paid = deal.paid;
       let moved = null;
-      Save.changeMe((x) => { moved = removeSlab(x, o.ask); if (moved) { addSlab(x, got); x.coins += o.coins; } });
+      Save.changeMe((x) => { moved = removeSlab(x, o.ask); if (moved) { addSlab(x, got); x.coins += deal.coins; } });
       o.done = 'accepted';
-      st.stock.push(W.listed ? W.listed(Object.assign(bare(moved), { inAt: W.now() }), null) : Object.assign(bare(moved), { inAt: W.now() }));
-      W.sale({ kind: 'trade', cardId: o.askCard, grade: o.askGrade, finish: o.askFinish, price: o.getValue + o.coins, seller: p.id, sellerName: p.name, buyer: 'market', got: o.get.cardId });
+      st.stock.push(W.listed ? W.listed(Object.assign(forShelf(moved), { inAt: W.now() }), null) : Object.assign(forShelf(moved), { inAt: W.now() }));
+      W.sale({ kind: 'trade', cardId: o.askCard, grade: o.askGrade, finish: o.askFinish, price: o.getValue + deal.coins, seller: p.id, sellerName: p.name, buyer: 'market', got: o.get.cardId });
       W.heatSale(o.askCard, 'sell', true);
       W.heatSale(o.get.cardId, 'buy', true);
       W.save();
-      return ok({ slab: got, coins: o.coins });
+      return ok({ slab: got, coins: deal.coins });
     },
     declineTrade(offerId) {
       const st = W.load(), p = me(), mine = p && st.offers[p.id], o = mine && mine.list.find((x) => x.id === offerId && !x.done);

@@ -71,7 +71,7 @@
       if (rng() >= cfg().looksPerDay / 24 * hours || busy(stock, t.id, now)) return;
       const best = (listings || []).filter((l) => !taken[l.id] && l.ends > now && l.price <= (state.coins[t.id] || 0) && !secret(l.slab))
         .map((l) => ({ l, v: valueOf(l.slab.cardId, l.slab.grade, l.slab.finish || 'normal') }))
-        .filter((o) => wants(t, o.l.slab.cardId, o.v) && o.l.price <= o.v * t.buy)
+        .filter((o) => wants(t, o.l.slab.cardId, o.v) && o.l.price <= o.v * t.buy && o.l.price <= global.MosjesResale.cap(o.l.slab))
         .sort((a, b) => a.l.price / a.v - b.l.price / b.v)[0];
       if (best) { taken[best.l.id] = true; out.push({ listing: best.l, trader: t }); }
     });

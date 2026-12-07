@@ -6,7 +6,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
-const FILES = ['js/market/config.js', 'js/deck.js', 'js/packs-data.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js',
+const FILES = ['js/market/config.js', 'js/deck.js', 'js/packs-data.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js', 'js/market/resale.js',
   'js/market/heat.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js', 'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/bots.js', 'js/market/service.js'];
 const store: Record<string, string> = {};
 const localStorage = { getItem: (k: string) => (k in store ? store[k] : null), setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } };
@@ -305,7 +305,7 @@ describe('Trade offers', () => {
     expect(offers.length).toBeGreaterThanOrEqual(1);
     expect(offers.length).toBeLessThanOrEqual(2);
     const o = offers[0], coins = me().coins;
-    const l = (await M.listForPlayers(o.ask, 500, 1)).listing;
+    const l = (await M.listForPlayers(o.ask, 100, 1)).listing;
     expect((await M.acceptTrade(o.id)).error).toMatch(/listed/);
     await M.cancelListing(l.id);
     const r = await M.acceptTrade(o.id);
@@ -424,12 +424,12 @@ describe('the traders (Gandalf, 7 Dec): 10 with limited money, and a cheap fallb
     expect(q.trader.name).toBe('Trader Fleur');
     expect(q.price).toBe(240);
   });
-  it('nobody can pay: the Market still buys, for 30%, and asks 120% for it', async () => {
+  it('nobody can pay: the Market still buys, for 10%, and asks 120% for it', async () => {
     broke();
     const s = giveSlab({ cardId: 'kannetje-melk', grade: 10 });
     const q = await M.quote(s.id);
-    expect([q.quick, q.buyer]).toEqual([180, null]);
-    expect((await M.quickSell(s.id)).coins).toBe(180);
+    expect([q.quick, q.buyer]).toEqual([60, null]);
+    expect((await M.quickSell(s.id)).coins).toBe(60);
     const it = (await M.getStock()).stock[0];
     expect(it.owner).toBeUndefined();
     expect(it.price).toBe(Math.round(564 * 1.2));
@@ -472,11 +472,11 @@ describe('the traders (Gandalf, 7 Dec): 10 with limited money, and a cheap fallb
       expect(total(state)).toBe(before - 1000);
     } finally { delete ctx.MosjesStore; }
   });
-  it('switched off: the Market pays 90% as before', async () => {
+  it('switched off: the Market pays the same low 10% (90% printed coins)', async () => {
     CFG.npcs.on = false;
     try {
       const s = giveSlab({ cardId: 'kannetje-melk', grade: 10 });
-      expect((await M.quickSell(s.id)).coins).toBe(540);
+      expect((await M.quickSell(s.id)).coins).toBe(60);
       expect((await M.getStock()).stock[0].price).toBe(564);
     } finally { CFG.npcs.on = true; }
   });

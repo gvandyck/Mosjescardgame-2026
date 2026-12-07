@@ -34,7 +34,8 @@
      never a numbered topper) plus coins, so what you get is 85%–100% of the live value you give (never a profit).
      payOf = what the Market counts your slab as (without the supply bonus); priceOf = what its own card costs. */
   function makeTrade(slab, rng, priceOf, now, payOf) {
-    const T = C().trades, give = (payOf || priceOf)(slab.cardId, slab.grade, slab.finish || 'normal');
+    const T = C().trades, value = (payOf || priceOf)(slab.cardId, slab.grade, slab.finish || 'normal');
+    const give = global.MosjesResale.counted(slab, value);   // a bought slab counts for no more than you paid (resale.js)
     if (capped(slab.finish, slab.grade) !== slab.grade) return null;   // a numbered topper: the Market makes no offer for it
     const target = give * (T.valueRange[0] + rng() * (T.valueRange[1] - T.valueRange[0]));
     const fin = slab.finish || 'normal';

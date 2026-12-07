@@ -83,8 +83,8 @@
         if (!s) return { error: 'That slab is not in your vault.' };
         const live = price(s.cardId, s.grade, s.finish);
         const lim = C().dailyQuickSellLimit, qs = F.me && F.me.quickSells, used = qs && qs.day === T().dayKey(F.now()) ? qs.n : 0;   // F.me: marketPlayers/{uid}, live
-        const offer = N().quote(wallets(), F.stock, s.cardId, payValue(s.cardId, s.grade, s.finish), F.now());
-        return { live, quick: offer.price, buyer: offer.trader ? offer.trader.name : null, change: change(s.cardId), line: line(s.cardId, s.grade, s.finish || 'normal'), trending: trendingNow(s.cardId),
+        const offer = N().quote(wallets(), F.stock, s.cardId, payValue(s.cardId, s.grade, s.finish), F.now()), quick = global.MosjesResale.pay(offer.price, s);
+        return { live, quick, buyer: offer.trader ? offer.trader.name : null, capped: quick < offer.price, maxList: global.MosjesResale.maxList(live), change: change(s.cardId), line: line(s.cardId, s.grade, s.finish || 'normal'), trending: trendingNow(s.cardId),
           quickLeft: lim ? Math.max(0, lim - used) : null };   // quick sells left today (null = no limit)
       }, {});
     },
@@ -109,14 +109,14 @@
         if (!mine || mine.week !== week || (!mine.list.length && !mine.made && free.length)) {
           const [lo, hi] = (C().trades.perCycle || C().trades.perWeek), n = Math.min(free.length, lo + Math.floor(Math.random() * (hi - lo + 1))), pool = free.slice(), list = [];
           for (let i = 0; i < n; i++) {
-            const s = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], o = O().makeTrade(s, Math.random, price, now, payValue);
+            const s = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], o = O().makeTrade(s, Math.random, price, now, (id, g, f) => F.tradeValue(F.view(), id, g, f));
             if (o) { o.ends = T().nextCycle(now, cyc()); delete o.isNew; list.push(o); }
           }
           mine = { week, list, made: list.length > 0 };
           F.me = Object.assign({}, F.me, { offers: mine });
           F.fs().setDoc(F.ref('marketPlayers/' + F.uid), { offers: mine }, { merge: true }).catch((e) => console.error('[market] offers', e));
         }
-        return { offers: mine.list.filter((o) => !o.done && !secret(o.askFinish)).map((o) => Object.assign(F.clone(o), { isNew: !seen()[o.id],
+        return { offers: mine.list.filter((o) => !o.done && !secret(o.askFinish)).map((o) => Object.assign(F.clone(o), { isNew: !seen()[o.id], coins: F.settle(F.view(), now, o, F.slabOf(p, o.ask)).coins,
           askNow: price(o.askCard, o.askGrade, o.askFinish), getNow: price(o.get.cardId, o.get.grade, o.get.finish),
           locked: !!(F.slabOf(p, o.ask) || {}).listing, gone: !F.slabOf(p, o.ask) })) };
       }, { offers: [] });

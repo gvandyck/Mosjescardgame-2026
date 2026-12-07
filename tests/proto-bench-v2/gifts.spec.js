@@ -59,4 +59,6 @@ test('6 Dec evening: Gandoe gets 10000 once; every other account but Coert a 500
     return { before: window.MosjesGifts.apply(before).length, after: window.MosjesGifts.apply(after).length, coins: after.coins };
   });
   expect(late).toEqual({ before: 1, after: 0, coins: 500 });
+  // 7 Dec: a new account named after a friend gets none of their presents either.
+  expect(await page.evaluate(() => ['Coert 2', 'Gandoe!'].map((name) => window.MosjesGifts.apply({ name, coins: 500, createdAt: Date.UTC(2026, 11, 7) }).length))).toEqual([0, 0]);
 });

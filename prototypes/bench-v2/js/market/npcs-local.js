@@ -40,7 +40,7 @@
       const r = global.LocalMarketService._move(l, buy.trader.id, buy.trader.name, null);   // pays the seller
       if (r.error) return;
       s.npcs.coins[buy.trader.id] -= l.price;
-      delete r.slab.heldUntil;
+      delete r.slab.heldUntil; delete r.slab.paid;   // on the shelf again: no stamp
       s.stock.push(W.listed(Object.assign(r.slab, { inAt: t }), buy.trader));
     });
     if (t < W.now() - global.MosjesMarketConfig.npcs.replayHours * 3600000) return;

@@ -13,7 +13,7 @@
   const wallets = (c) => (c.w.npcs = N().pay(c.w.npcs, T().dayKey(c.now)));
   const heat = (c, cardId, kind, half) => { c.w.heat = H().applySale(c.w.heat, cardId, kind, half); };
   /* Your slab as it goes on the shelf: its seller (a trader, or the Market) and maybe a rival with a clock. */
-  const onShelf = (c, s, trader) => N().listed(Object.assign(F.bare(s), { id: null, inAt: c.now }), trader, wallets(c),
+  const onShelf = (c, s, trader) => N().listed(Object.assign(F.forShelf(s), { id: null, inAt: c.now }), trader, wallets(c),
     F.price(c.w, s.cardId, s.grade, s.finish, c.now, true), Math.random);
   const getDoc = (path, key) => async (tx) => { const s = await tx.get(F.ref(path)); return { [key]: s.exists() ? Object.assign({}, s.data(), { id: s.id }) : null }; };
   const ok = (v) => Promise.resolve(v);
@@ -31,7 +31,7 @@
         const day = T().dayKey(c.now), q = c.mp && c.mp.quickSells && c.mp.quickSells.day === day ? c.mp.quickSells : { day, n: 0 };
         if (C().dailyQuickSellLimit && q.n >= C().dailyQuickSellLimit) F.stop('You can sell ' + C().dailyQuickSellLimit + ' slabs to the Market per day.');
         const npcs = wallets(c), offer = N().quote(npcs, F.stock, s.cardId, F.price(c.w, s.cardId, s.grade, s.finish, c.now, true), c.now);   // no supply bonus
-        const pay = offer.price, trader = offer.trader;
+        const pay = global.MosjesResale.pay(offer.price, s), trader = offer.trader;   // a bought slab: at most its stamp
         if (trader) npcs.coins[trader.id] -= pay;
         F.removeSlab(c.p, slabId);
         c.p.coins += pay;
@@ -52,7 +52,7 @@
         if (global.MosjesRivals.gone(c.x, c.now)) F.stop(c.x.rivalName + ' was faster: that slab is gone.');
         const price = N().shopPrice(c.x, F.price(c.w, c.x.cardId, c.x.grade, c.x.finish, c.now));
         if (c.p.coins < price) F.stop('You need ' + price + ' coins.');
-        const got = F.held(c, F.bare(c.x)); delete got.id; got.id = stockId; got.at = c.now;
+        const got = F.held(c, F.bare(c.x)); delete got.id; got.id = stockId; got.at = c.now; got.paid = price;
         c.tx.delete(F.ref('stock/' + stockId));
         if (c.x.owner) { const npcs = wallets(c); npcs.coins[c.x.owner] = (npcs.coins[c.x.owner] || 0) + price; }   // the trader gets your coins
         c.p.coins -= price;
@@ -73,6 +73,8 @@
         if (global.MosjesCopies.secret(s.finish)) F.stop('This slab can’t be sold on the Market yet.');
         if (F.holdMsg(c, s)) F.stop(F.holdMsg(c, s));
         if (!(price >= C().minListPrice)) F.stop('The lowest price is ' + C().minListPrice + ' coins.');
+        const most = global.MosjesResale.maxList(F.price(F.view(), s.cardId, s.grade, s.finish, c.now));
+        if (price > most) F.stop('The highest price for this slab is ' + most + ' coins.');
         if (C().listDays.indexOf(+days) < 0) F.stop('Pick 1, 3 or 7 days.');
         const ref = F.fs().doc(F.col('listings'));
         const l = { slab: F.bare(s), seller: c.uid, sellerName: c.name, price, at: c.now, ends: c.now + days * C().DAY, status: 'open' };
@@ -106,7 +108,7 @@
         const d = c.d;
         if (!d || d.soldTo || d.ends <= c.now) F.stop('Someone was faster: that deal is gone.');
         if (c.p.coins < d.price) F.stop('You need ' + d.price + ' coins.');
-        const got = F.held(c, F.newSlab(c, d));
+        const got = F.held(c, F.newSlab(c, d)); got.paid = d.price;
         c.tx.update(F.ref('weeklyDeals/' + dealId), { soldTo: c.uid, soldName: c.name });
         c.p.coins -= d.price;
         F.addSlab(c.p, got);
@@ -123,19 +125,20 @@
         const s = F.slabOf(c.p, o.ask);
         if (!s) F.stop('The slab it asks for is no longer in your vault.');
         if (s.listing) F.stop('That slab is listed for players. Cancel the listing first.');
-        const got = F.held(c, F.newSlab(c, o.get));
+        const deal = F.settle(c.w, c.now, o, s), got = F.held(c, F.newSlab(c, o.get));
+        got.paid = deal.paid;
         F.removeSlab(c.p, o.ask);
         F.addSlab(c.p, got);
-        c.p.coins += o.coins;
+        c.p.coins += deal.coins;
         const ref = F.fs().doc(F.col('stock'));
         c.tx.set(ref, onShelf(c, s, null));
-        F.sale(c, 'Q' + ref.id, { kind: 'trade', cardId: o.askCard, grade: o.askGrade, finish: o.askFinish, price: o.getValue + o.coins, seller: c.uid, sellerName: c.name, buyer: 'market', got: o.get.cardId, ref: ref.id });
-        if (o.coins) F.ledger(c, o.coins, 'trade', offerId);
+        F.sale(c, 'Q' + ref.id, { kind: 'trade', cardId: o.askCard, grade: o.askGrade, finish: o.askFinish, price: o.getValue + deal.coins, seller: c.uid, sellerName: c.name, buyer: 'market', got: o.get.cardId, ref: ref.id });
+        if (deal.coins) F.ledger(c, deal.coins, 'trade', offerId);
         o.done = 'accepted';
         c.tx.set(F.ref('marketPlayers/' + c.uid), { offers: mine }, { merge: true });
         heat(c, o.askCard, 'sell', true);
         heat(c, o.get.cardId, 'buy', true);
-        return { slab: got, coins: o.coins };
+        return { slab: got, coins: deal.coins };
       });
     },
     declineTrade(offerId) {

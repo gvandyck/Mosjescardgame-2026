@@ -14,6 +14,8 @@
   F.clone = (o) => JSON.parse(JSON.stringify(o));
   F.slabOf = (p, id) => (p.slabs || []).find((s) => s.id === id) || null;
   F.bare = (s) => { const c = F.clone(s); delete c.listing; delete c.isNew; delete c.inAt; delete c.heldUntil; delete c.kind; delete c.price; delete c.owner; delete c.ownerName; delete c.markup; delete c.rival; delete c.rivalName; delete c.takeAt; return c; };
+  /* On the shelf a slab carries no price stamp: whoever buys it gets a new one (js/market/resale.js). */
+  F.forShelf = (s) => { const c = F.bare(s); delete c.paid; return c; };
   /* Take a slab out of a vault (clears the showcase if it was that one). */
   F.removeSlab = function (p, id) {
     const i = (p.slabs || []).findIndex((s) => s.id === id);
@@ -39,6 +41,9 @@
   F.sale = (c, id, rec) => c.tx.set(F.ref('sales/' + id), Object.assign({ t: c.now }, rec));
   F.ledger = (c, delta, reason, refId) => c.tx.set(F.fs().doc(F.col('coinLedger')), { playerId: c.uid, delta, reason, refId: refId || null, t: c.now });
   F.price = (w, cardId, g, finish, now, noBonus) => J().price(w, cardId, g, finish || 'normal', now, noBonus);   // noBonus: what the Market pays
+  /* What a Trade offer counts your slab as (no Trending, no Heat above normal), and the offer as it stands now. */
+  F.tradeValue = (w, cardId, g, finish) => global.MosjesMarketPrices.live(cardId, g, finish || 'normal', global.MosjesMarketHeat.get(w.heat || {}, cardId), false, true);
+  F.settle = (w, now, o, s) => global.MosjesResale.settle(o, global.MosjesResale.counted(s || {}, F.tradeValue(w, o.askCard, o.askGrade, o.askFinish)));
 
   const offline = () => !global.navigator.onLine;
   /* Two friends at the same moment: the slower commit can be refused by the rules (its sale row already exists) before

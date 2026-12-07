@@ -25,7 +25,7 @@
 
   /* In a change of the player (p is changed in place). Returns the presents given now ([] for none). */
   function apply(p) {
-    if (!p) return [];
+    if (!p || p.createdAt > WELCOME_BEFORE) return [];   // only accounts from before: a new one named after a friend got their presents
     const had = (p.stats && p.stats.gifts) || {}, given = GIFTS.filter((g) => !had[g.id] && g.match(p));
     if (!given.length) return [];
     p.stats = Object.assign({}, p.stats, { gifts: Object.assign({}, had) });

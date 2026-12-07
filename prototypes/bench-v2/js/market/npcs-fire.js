@@ -41,7 +41,7 @@
     tx.update(F.ref('listings/' + listingId), { status: 'sold', buyer: trader.id, buyerName: trader.name, soldAt: now });
     tx.set(F.ref('sales/L' + listingId), { t: now, kind: 'listing', cardId: l.slab.cardId, grade: l.slab.grade, finish: l.slab.finish || 'normal',
       price: l.price, buyer: trader.id, buyerName: trader.name, seller: l.seller, sellerName: l.sellerName, ref: listingId });
-    tx.set(F.ref('stock/' + newId(now)), N().listed(Object.assign(F.bare(l.slab), { id: null, inAt: now }), trader, s.npcs, worth(s, l.slab, now), Math.random));
+    tx.set(F.ref('stock/' + newId(now)), N().listed(Object.assign(F.forShelf(l.slab), { id: null, inAt: now }), trader, s.npcs, worth(s, l.slab, now), Math.random));
     tx.set(F.ref('market/world'), F.worldDoc(s));
     return true;
   }).catch((e) => { console.warn('[npcs] buy', e); return false; });

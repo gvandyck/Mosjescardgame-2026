@@ -33,9 +33,12 @@
     const f = global.MosjesSupply ? global.MosjesSupply.factor(cardId, finish) : 1;
     return noBonus ? Math.min(1, f) : f;
   };
-  /* The live price in whole coins. heat: this card's Heat (1 = normal); trending: true when its friend is trending. */
+  /* The live price in whole coins. heat: this card's Heat (1 = normal); trending: true when its friend is trending.
+     noBonus (what the computer pays): no "few of them" bonus, and Heat never counts above normal, so pushing a price up
+     (buying a lot, or friends trading it back and forth) earns nothing at the computer (7 Dec). */
   function live(cardId, g, finish, heat, trending, noBonus) {
-    return Math.round(gradePrice(cardId, g) * finishFactor(finish, g) * (heat == null ? 1 : heat) * (trending ? C().trendingBonus : 1) *
+    const h = heat == null ? 1 : noBonus ? Math.min(1, heat) : heat;
+    return Math.round(gradePrice(cardId, g) * finishFactor(finish, g) * h * (trending ? C().trendingBonus : 1) *
       supplyFactor(cardId, finish, noBonus));
   }
   /* The friend a card belongs to (for "same friend" Heat and Trending): a Mosje's name; FPS Coert and Flightsim Coert are Coert. */

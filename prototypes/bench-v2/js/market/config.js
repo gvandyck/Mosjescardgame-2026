@@ -44,12 +44,16 @@
     beats: { Physical: 'Digital', Digital: 'Creative', Creative: 'Physical' },   // Physical > Digital > Creative > Physical
 
     /* ---------- selling and buying (section 4) ---------- */
-    quickSellShare: 0.9,                     // only with npcs.on false: the Market pays 90% of the live price
+    quickSellShare: 0.1,                     // only with npcs.on false: what the Market pays (was 0.9: packs → slabs → sell printed coins)
+    /* No free coins (Gandalf, 7 Dec: "close loopholes pls"; js/market/resale.js). */
+    resellShare: 0.9,                        // the computer pays at most this part of what you paid the computer for a slab
+    maxListShare: 3,                         // you may ask a friend at most 3× the live price
     /* The traders (Gandalf, 7 Dec: 10 with limited money, "Keep a cheap fallback"; js/market/npcs.js).
        SUGGESTED numbers, for Gandalf to check before this goes live. Admin can switch them off: config/market { npcs: { on: false } }. */
     npcs: {
       on: true,
-      fallbackShare: 0.3,                    // no trader wants your slab: the Market still pays this part of its value
+      fallbackShare: 0.1,                    // no trader wants your slab: the Market still pays this part. 0.15 and up: opening
+                                             // boosters to grade and sell earns coins again (tests/proto-bench-v2/market-loops.test.ts)
       shopMarkup: 1.2,                       // what the Market asks for a slab it holds
       startDays: 5, walletDays: 30,          // a wallet starts with 5 days of allowance and fills up to 30 days
       holds: 6, keepDays: 5,                 // a trader stops buying after 6 slabs in 5 days
