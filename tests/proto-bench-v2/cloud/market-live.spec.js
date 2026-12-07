@@ -180,7 +180,7 @@ test('On the shelf (6 + 7 Dec): a slab one friend sold shows live for another, a
 });
 
 // Gandalf, 6 Dec: a slab you buy is on hold (no buy-and-flip, no alt-account loops), on the live market too; 7 Dec: 1 hour.
-test('resale wait: a slab bought from the Market cannot be quick-sold or listed at once; the slab Anna graded herself is free', async ({ browser }) => {
+test('no resale wait (7 Dec): a slab bought from the Market sells at once, for less than was paid', async ({ browser }) => {
   const anna = await join(browser, 'anna@test.nl', 'Anna', [SLAB('sa1', 'michelle-iron-tuk', 7), SLAB('sa2', 'michelle-iron-tuk', 8)]);
   const bob = await join(browser, 'bob@test.nl', 'Bob', []);
   expect((await anna.evaluate(() => MarketService.quickSell('sa1'))).coins).toBeGreaterThan(0);   // her own slab: no hold
@@ -195,9 +195,11 @@ test('resale wait: a slab bought from the Market cannot be quick-sold or listed 
   expect(await bob.evaluate((id) => MosjesSave.me().slabs.find((x) => x.id === id).paid, bought.slab.id)).toBe(bought.price);
   expect((await bob.evaluate((id) => MarketService.quote(id), bought.slab.id)).quick).toBeLessThanOrEqual(Math.floor(bought.price * 0.9));
   const q = await bob.evaluate((id) => MarketService.quickSell(id), bought.slab.id);
-  expect(q.error).toMatch(/bought this slab recently/);
-  const l = await bob.evaluate((id) => MarketService.listForPlayers(id, 500, 1), bought.slab.id);
-  expect(l.error).toMatch(/bought this slab recently/);
+  expect(q.error).toBeFalsy();
+  expect(q.coins).toBeGreaterThan(0);
+  expect(q.coins).toBeLessThan(bought.price);
+  await bob.waitForFunction(() => MosjesSave.cloud.saving() === 0);
+  expect(await bob.evaluate(() => MosjesSave.me().slabs.length)).toBe(0);
   expect(anna.errors.concat(bob.errors)).toEqual([]);
 });
 

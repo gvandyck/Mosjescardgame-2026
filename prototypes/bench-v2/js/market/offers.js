@@ -31,7 +31,8 @@
   const capped = (finish, g) => (g >= 10 && (C().toppers || {})[finish] ? 9.5 : g);
 
   /* One Trade offer for a slab you own: the Market gives a different card with a grade near yours (same finish;
-     never a numbered topper) plus coins, so what you get is 85%–100% of the live value you give (never a profit).
+     never a numbered topper) priced at most 85%–100% of what yours counts for, plus a small part of the difference in coins
+     (config.trades.coinShare: full coins were a way around the low prices the traders pay).
      payOf = what the Market counts your slab as (without the supply bonus); priceOf = what its own card costs. */
   function makeTrade(slab, rng, priceOf, now, payOf) {
     const T = C().trades, value = (payOf || priceOf)(slab.cardId, slab.grade, slab.finish || 'normal');
@@ -39,16 +40,17 @@
     if (capped(slab.finish, slab.grade) !== slab.grade) return null;   // a numbered topper: the Market makes no offer for it
     const target = give * (T.valueRange[0] + rng() * (T.valueRange[1] - T.valueRange[0]));
     const fin = slab.finish || 'normal';
-    let g = capped(fin, Math.max(1, Math.min(10, slab.grade + T.gradeSteps[Math.floor(rng() * T.gradeSteps.length)])));
     const others = P().cards().filter((c) => c.id !== slab.cardId);
-    for (; g >= 1; g -= 0.5) {
-      const fits = others.map((c) => ({ id: c.id, v: priceOf(c.id, g, fin) })).filter((x) => x.v <= target)
-        .sort((a, b) => b.v - a.v).slice(0, T.nearestCards);
+    /* The cards closest under the target, at any grade near yours; only if there is none, one grade lower at a time. */
+    const at = (g) => others.map((c) => ({ id: c.id, g, v: priceOf(c.id, g, fin) }));
+    let grades = Array.from(new Set(T.gradeSteps.map((d) => capped(fin, Math.max(1, Math.min(10, slab.grade + d))))));
+    for (let low = Math.min(...grades); grades.length; low -= 0.5, grades = low >= 1 ? [low] : []) {
+      const fits = [].concat(...grades.map(at)).filter((x) => x.v <= target).sort((a, b) => b.v - a.v).slice(0, T.nearestCards);
       if (!fits.length) continue;
-      const pick = fits[Math.floor(rng() * fits.length)];
+      const pick = fits[Math.floor(rng() * fits.length)], g = pick.g;
       return { id: uid(rng, 't'), ask: slab.id, askCard: slab.cardId, askGrade: slab.grade, askFinish: fin, giveValue: give,
         get: { cardId: pick.id, grade: g, finish: fin, scores: scores(g, rng) }, getValue: pick.v,
-        coins: Math.max(0, Math.round(target - pick.v)), at: now, ends: now + T.days * C().DAY, isNew: true };
+        coins: Math.max(0, Math.floor((target - pick.v) * T.coinShare)), at: now, ends: now + T.days * C().DAY, isNew: true };
     }
     return null;
   }

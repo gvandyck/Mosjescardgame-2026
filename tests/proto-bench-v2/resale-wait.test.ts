@@ -1,7 +1,7 @@
 // Bench v2 (7 Dec 2026, Coert's playtest, handoff section 4): a bought slab can be sold 1 hour later (was 24), and a buy can
 // be taken back for 2 minutes. The undo must never make money (Gandalf, 7 Dec: "close loopholes pls").
 // The real browser files in a vm with a fake localStorage and a fake clock (like market.test.ts).
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -53,9 +53,11 @@ const cards = () => Pr.cards();
 const MOSJE = 'michelle-iron-tuk';
 const sameType = () => cards().find((c: any) => c.id !== MOSJE && c.type === Pr.typeOf(MOSJE) && Pr.friendOf(c.id) !== Pr.friendOf(MOSJE)).id;
 
-describe('the resale wait is 1 hour', () => {
-  it('config: resaleWaitMinutes 60, buyUndoMinutes 2', () => {
-    expect(CFG.resaleWaitMinutes).toBe(60);
+describe('the resale wait, when it is switched on (1 hour; off since 7 Dec)', () => {
+  beforeEach(() => { CFG.resaleWaitMinutes = 60; });
+  afterEach(() => { CFG.resaleWaitMinutes = 0; });
+  it('config: off, and the buy undo stays 2 minutes', () => {
+    CFG.resaleWaitMinutes = 0;
     expect(CFG.buyUndoMinutes).toBe(2);
   });
   it('a bought slab cannot be sold or listed before 1 hour, and can after it', async () => {

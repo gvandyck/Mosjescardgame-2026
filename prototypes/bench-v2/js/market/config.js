@@ -67,7 +67,9 @@
       eyeChance: 0.7,                        // other slabs get a rival this often
       takeHours: { big: [2, 12], other: [6, 48] },
       topValue: 2000,                        // "rich" traders only buy slabs worth at least this
-      types: { collector: { buy: 1.2, ask: 1.5 }, bargain: { buy: 0.6, ask: 1 }, flipper: { buy: 0.7, ask: 1.3 }, rich: { buy: 1, ask: 2, startDays: 20 } },   // rich start full enough to fight over a chase 10
+      /* buy: the share of a slab's price a trader pays you; ask: what it asks on the shelf. Keep buy at 0.11 or lower:
+         above that, buying boosters to grade and sell makes coins (tests/proto-bench-v2/booster-loop.test.ts). */
+      types: { collector: { buy: 0.11, ask: 1.5 }, bargain: { buy: 0.105, ask: 1 }, flipper: { buy: 0.105, ask: 1.3 }, rich: { buy: 0.11, ask: 2, startDays: 20 } },   // rich start full enough to fight over a chase 10
       /* [id, name, type, allowance a day, favourite friend] */
       traders: [
         ['bot:npc-fleur', 'Trader Fleur', 'collector', 100, 'Coert'], ['bot:npc-sem', 'Trader Sem', 'collector', 100, 'Gandoe'],
@@ -84,15 +86,15 @@
        243 coins for a 100-coin pack; 5/10/25 paid 49. This pays about 57 (10 cards ≈ 1 pack). One number to tune: share. */
     rawSell: { share: 0.025, typicalGrade: 8, min: 1, finish: { normal: 1, holo: 3, confetti: 10, wavey: 30 },
       bulkFee: 0.10 },   // "Sell bulk" (7 Dec, js/app/sell-bulk.js): the part of the total you hand in for selling all spares in one tap
-    /* A slab you BUY (Market shelf, Daily Deal, player listing, Trade offer) waits this long before you can quick-sell or list it
-       (Gandalf, 6 Dec: stop buy-and-flip and alt-account loops; 7 Dec: 1 hour, 24 was too long). Slabs you graded yourself are
-       not held. 0 = off. */
-    resaleWaitMinutes: 60,
+    /* Selling has no wait and no daily limit (Gandalf, 7 Dec: the traders pay so little that there is nothing to rush).
+       Both can be switched back on here, or in config/market: minutes a bought slab waits before it can be sold or listed,
+       and slabs a player may quick sell per day. 0 = off. */
+    resaleWaitMinutes: 0,
+    dailySellLimit: 0,
     /* An accidental buy (shelf, Daily Deal, player listing) can be taken back this long: full price back (7 Dec,
        js/market/buy-hold.js). 0 = off. Online, firestore.rules also stop at 2 minutes. At most buyUndoMax buys at once. */
     buyUndoMinutes: 2,
     buyUndoMax: 5,
-    dailyQuickSellLimit: 5,                  // at most 5 quick sells per player per day (Gandalf, 6 Dec: slow the Market down); 0 = off
     /* Grading fee (Gandalf, 6 Dec, second call): a small step by rarity, the same for every finish
        (the first try, 200/500/1300 × 1.5 Holo × 3 Confetti, was far too expensive). prices.js gradingFee(). */
     gradingFee: { common: 50, uncommon: 100, rare: 200 },
@@ -122,7 +124,8 @@
     },
 
     /* ---------- Trade offers (section 7) ---------- */
-    trades: { perCycle: [1, 2], days: 1, valueRange: [0.85, 1.0], gradeSteps: [-0.5, 0, 0.5], nearestCards: 5 },
+    // coinShare: of the value your slab has over the card you get, the part that comes as coins (the same low share the traders pay)
+    trades: { perCycle: [1, 2], days: 1, valueRange: [0.85, 1.0], gradeSteps: [-0.5, 0, 0.5], nearestCards: 5, coinShare: 0.1 },
 
     /* ---------- history ---------- */
     historyEveryHours: 6,                    // one point of the 7-day line every 6 hours

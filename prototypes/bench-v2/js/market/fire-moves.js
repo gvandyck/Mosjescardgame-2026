@@ -29,7 +29,7 @@
         if (global.MosjesCopies.secret(s.finish)) F.stop('This slab can’t be sold on the Market yet.');
         if (F.holdMsg(c, s)) F.stop(F.holdMsg(c, s));
         const day = T().dayKey(c.now), q = c.mp && c.mp.quickSells && c.mp.quickSells.day === day ? c.mp.quickSells : { day, n: 0 };
-        if (C().dailyQuickSellLimit && q.n >= C().dailyQuickSellLimit) F.stop('You can sell ' + C().dailyQuickSellLimit + ' slabs to the Market per day.');
+        if (C().dailySellLimit && q.n >= C().dailySellLimit) F.stop('You can sell ' + C().dailySellLimit + ' slabs to the Market per day.');
         const npcs = wallets(c), offer = N().quote(npcs, F.stock, s.cardId, F.price(c.w, s.cardId, s.grade, s.finish, c.now, true), c.now);   // no supply bonus
         const pay = global.MosjesResale.pay(offer.price, s), trader = offer.trader;   // a bought slab: at most its stamp
         if (trader) npcs.coins[trader.id] -= pay;

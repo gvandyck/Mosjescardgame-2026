@@ -36,8 +36,8 @@
         '<button class="btn primary big" data-do="quick"' + (q.quickLeft === 0 ? ' disabled' : '') + '>Quick sell · ' + U().num(q.quick) + '</button>' +
         // Daily limit (Gandalf, 6 Dec: slow the Market down): how many quick sells are left today.
         (q.quickLeft == null ? '' : '<p class="mk-sub" data-quick-left>' + (q.quickLeft
-          ? q.quickLeft + ' of ' + CFG().dailyQuickSellLimit + ' quick sells left today.'
-          : 'You sold ' + CFG().dailyQuickSellLimit + ' slabs to the Market today. Quick sell opens again tomorrow; you can still list it for players.') + '</p>') +
+          ? q.quickLeft + ' of ' + CFG().dailySellLimit + ' quick sells left today.'
+          : 'You sold ' + CFG().dailySellLimit + ' slabs to the Market today. Quick sell opens again tomorrow; you can still list it for players.') + '</p>') +
         '</section>' +
         '<section class="glass mk-list"><div class="mk-hd"><h2>List for players</h2><small>your own price, no fee</small></div>' +
         '<label class="mk-f mk-pricefld"><span>Your price (' + CFG().minListPrice + ' to ' + U().num(q.maxList) + ')</span><input type="number" inputmode="numeric" min="' + CFG().minListPrice + '" max="' + q.maxList + '" step="1" value="' + esc(st.price) + '" data-price></label>' +
