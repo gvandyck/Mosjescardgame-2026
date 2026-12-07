@@ -58,30 +58,28 @@ Gandalf renamed the finish. Only the name changes: the look and the odds stay th
 
 ---
 
-## 4. Selling: 24-hour wait becomes 1 hour, and no daily sell limit
+## 4. Selling: no wait times, no daily sell limit
 Branch: `fix/resale-wait`
 
-**Problem:** after buying a card, Coert has to wait 24 hours before he can sell it. He bought two Holos by accident and is now stuck with them.
+**Problem:** after buying a card, Coert has to wait 24 hours before he can sell it, and he hit a cap of 5 sales per day. He bought two Holos by accident and is stuck with them.
 
-**Decided (Gandalf, 7 Dec):** keep a resale wait, but make it **1 hour**, and show the time that's left.
+**Decided (Gandalf, 7 Dec, final):** remove the sell wait times and the daily sell limit. The economy is already held back by the **grading limit per day** and by **grading taking time**, and both stay exactly as they are. The design also has the 10% Market spread and the 400-coin grading fee, so flipping a card straight back already loses coins.
 
 **Do this:**
-1. **Find where the 24-hour wait comes from** and write down what it is attached to: the Store, the Market, raw cards or slabs. If other code depends on the exact 24 hours (a test, the server), adjust it to the new value. If you can't tell what it's for, **stop and report**.
-2. **Set the wait to 1 hour.** Keep it in one config value, `resaleWaitMinutes = 60`, so Gandalf can change it later without a code change. The wait applies to quick sell and to listing for players.
-3. **Show the timer.** On a copy or slab that's still waiting: a small "Can sell in 42 min" on the tile, and on the Sell button (disabled, with the time left), counting down live. When the timer ends, the button just becomes active. No reload needed.
+1. **Find every sell-side wait and limit**: the 24-hour resale wait, the 5-per-day sell cap, and any other cooldown on selling or listing. Write down what each one is attached to (Store, Market, raw cards, slabs). If one is tied to something you can't explain (a server rule, an anti-exploit test), **stop and report** instead of removing it.
+2. **Remove them.** A card or slab you bought can be sold or listed right away, as often as you like. Keep two config values so Gandalf can bring them back without a code change: `resaleWaitMinutes = 0` and `dailySellLimit = 0` (0 = off). Remove the UI that goes with them ("Can sell in…", "x of 5 sold today").
+3. **Do NOT touch grading:** keep the grading limit per day and the time a slab takes to come back graded.
 4. **Add an undo for accidental buys.** For 2 minutes after a purchase, the purchase shows an "Undo" option: in the toast right after buying, and on that copy in the Collection or Slab Vault. Undo gives back the full price and reverses the Heat change from that purchase. It does not work once the copy has been used: put in a deck, listed, graded or traded. Keep the time in `buyUndoMinutes = 2`.
-4b. **Remove the daily sell limit (decided 7 Dec, afternoon).** Coert hit a cap of 5 sales per day. The grading limit per day already throttles how many slabs enter the game, so the sell cap is redundant. Find the cap, then set it off: one config value `dailySellLimit = 0` (0 = no limit), for quick sell and player listings alike. Remove any "x of 5 sold today" UI. **Keep the grading limit per day exactly as it is.** Test: a player can sell 10+ cards in one day.
-5. Copies that are already waiting under the old 24 hours: from now on they can be sold 1 hour after they were bought. Most of them, Coert's two Holos included, can then be sold right away.
-6. Don't refund Coert's Holos in code. Once the wait is 1 hour, he can just sell them.
+5. Copies that are already waiting under the old rules become sellable right away, Coert's two Holos included. Don't refund anything in code.
 
 **Tests:**
-- Selling is blocked before 1 hour and allowed after it. Use a fake clock, not a real wait.
-- The timer shows the right time left.
-- A copy bought more than 1 hour ago under the old 24-hour rule can be sold.
+- A card you just bought can be sold right away.
+- A player can sell 10+ cards in one day.
+- The grading limit per day still blocks the next grading.
 - Undo within 2 minutes refunds the full price and reverses the Heat.
 - Undo is gone after 2 minutes, and after the copy has been listed or put in a deck.
 
 ---
 
 ## When you're done
-For each branch, write a short summary: what changed and in which files, the spec that failed first and now passes, and screenshots of the pack opening (before and after reveal) and of the zoom. Also list anything you assumed or left open, especially where the 24-hour wait came from and how you changed it. Don't merge into `main`. Gandalf will review first.
+For each branch, write a short summary: what changed and in which files, the spec that failed first and now passes, and screenshots of the pack opening (before and after reveal) and of the zoom. Also list anything you assumed or left open, especially where the sell waits and limits came from and what you removed. Don't merge into `main`. Gandalf will review first.
