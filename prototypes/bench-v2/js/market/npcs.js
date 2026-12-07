@@ -32,6 +32,7 @@
     return s;
   }
 
+  const secret = (x) => !!global.MosjesCopies && global.MosjesCopies.secret(x.finish);
   const wants = (t, cardId, value) => (t.type === 'collector' ? P().friendOf(cardId) === t.friend : t.type === 'rich' ? value >= cfg().topValue : true);
   /* Slabs a trader got recently; older ones stay for sale but don't stop it buying. */
   const busy = (stock, id, now) => (stock || []).filter((x) => x.owner === id && (x.inAt || 0) > now - cfg().keepDays * DAY).length >= cfg().holds;
@@ -68,7 +69,7 @@
     const taken = {}, out = [];
     list().forEach((t) => {
       if (rng() >= cfg().looksPerDay / 24 * hours || busy(stock, t.id, now)) return;
-      const best = (listings || []).filter((l) => !taken[l.id] && l.ends > now && l.price <= (state.coins[t.id] || 0))
+      const best = (listings || []).filter((l) => !taken[l.id] && l.ends > now && l.price <= (state.coins[t.id] || 0) && !secret(l.slab))
         .map((l) => ({ l, v: valueOf(l.slab.cardId, l.slab.grade, l.slab.finish || 'normal') }))
         .filter((o) => wants(t, o.l.slab.cardId, o.v) && o.l.price <= o.v * t.buy)
         .sort((a, b) => a.l.price / a.v - b.l.price / b.v)[0];
@@ -90,7 +91,9 @@
       if (!turn || hour < (i * 5 + 7) % 24 || state.packed[t.id] === day || (state.coins[t.id] || 0) < pack.price || busy(stock, t.id, now)) return;
       state.packed[t.id] = day;
       state.coins[t.id] -= pack.price;
-      const best = Store.roll(pack.id).map((c) => ({ cardId: c.id, finish: c.finish, v: valueOf(c.id, 8, c.finish) })).sort((a, b) => b.v - a.v)[0];
+      /* A secret version (Vissa) stays out of the Market: a trader never keeps, shows or sells one. */
+      const best = Store.roll(pack.id).filter((c) => !Copies.secret(c.finish)).map((c) => ({ cardId: c.id, finish: c.finish, v: valueOf(c.id, 8, c.finish) })).sort((a, b) => b.v - a.v)[0];
+      if (!best) return;
       let g = Copies.rollGrade(rng, best.finish);
       if (g >= 10 && (C().toppers || {})[best.finish]) g = 9.5;   // numbered toppers only come from players' cards
       const inAt = Math.round(now - rng() * 2700000);   // some time in the last 45 minutes

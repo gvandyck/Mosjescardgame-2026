@@ -69,3 +69,4 @@ These answer the open points in `CLAUDE_CODE_PROMPT.md`, `HANDOFF.md` and `PACKS
 | Shake before a flip | Only a Holo, Confetti or Vissa copy; a Common one flips at once, a Mosje too. |
 | Labels | Cards have no rarity any more. `data/packs.json` `rarity` is only a hidden price group (grading fee, deals, base price). |
 | Drop chances | Not shown anywhere: no Drop rates box, no percentages in the card list ("remove chances of droprates, makes it more exciting"). |
+| Vissa stays secret (7 Dec) | Only the player who pulled it sees it: no Market filter, stock, listing, trade or sale, and never on a friend's view ("keep any mention of vissa out of the UI/market for now"). Rule in `js/app/copies.js` `secret()`. |

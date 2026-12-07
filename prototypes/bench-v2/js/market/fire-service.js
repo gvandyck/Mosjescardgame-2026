@@ -29,9 +29,10 @@
   /* A slab on the shelf, at its trader's (or the Market's) price. */
   const shelf = (x) => { const live = price(x.cardId, x.grade, x.finish); return Object.assign(F.clone(x), { kind: 'stock', price: N().shopPrice(x, live), live }); };
   const R = () => global.MosjesRivals;
-  /* What is still for sale: not the slabs whose rival's time is up (they are written down a moment later). */
-  const onShelf = () => F.stock.filter((x) => !R().gone(x, F.now()));
-  const openListings = () => F.open.filter((l) => l.ends > F.now());
+  const secret = (finish) => global.MosjesCopies.secret(finish);   // never shown in the shared Market (7 Dec)
+  const openListings = () => F.open.filter((l) => l.ends > F.now() && !secret(l.slab.finish));
+  /* What is for sale: no secret version, and not the slabs whose rival's time is up (written down a moment later). */
+  const onShelf = () => F.stock.filter((x) => !secret(x.finish) && !R().gone(x, F.now()));
   const seen = () => F.me.seen || {};
   const weekDeals = () => { const ids = (F.world || {}).dealIds || []; return F.deals.filter((d) => ids.indexOf(d.id) >= 0); };
   const deals = () => weekDeals().map((d) => Object.assign(F.clone(d), { live: price(d.cardId, d.grade, d.finish), isNew: !seen()[d.id] }));
@@ -55,12 +56,13 @@
     getBoard(f) {
       const g = (f && f.grade) || 9, fin = (f && f.finish) || 'normal';
       return read(() => {
-        const open = openListings(), uid = F.uid;
+        const open = openListings(), stock = onShelf(), uid = F.uid, like = global.MosjesCopies.like;
         const cards = P().cards().map((c) => ({
           cardId: c.id, name: c.name, epithet: c.epithet || '', kind: c.kind, type: c.type || null, friend: P().friendOf(c.id), level: P().levelOf(c.id),
           price: price(c.id, g, fin), change: change(c.id), heat: factor(c.id), trending: trendingNow(c.id), line: line(c.id, g, fin),
-          stock: onShelf().filter((x) => x.cardId === c.id).length, listings: open.filter((x) => x.slab.cardId === c.id).length }));
-        return { now: F.now(), grade: g, finish: fin, cards, trending: (F.world || {}).trending || null, deals: deals(), mine: open.filter((l) => l.seller === uid).map(F.clone) };
+          stock: stock.filter((x) => x.cardId === c.id).length, listings: open.filter((x) => x.slab.cardId === c.id).length,
+          match: stock.filter((x) => x.cardId === c.id && like(x, f || {})).length + open.filter((x) => x.slab.cardId === c.id && like(x.slab, f || {})).length }));
+        return { now: F.now(), grade: g, finish: fin, cards, trending: (F.world || {}).trending || null, deals: deals(), mine: F.open.filter((l) => l.ends > F.now() && l.seller === uid).map(F.clone) };
       }, { now: F.now(), grade: g, finish: fin, cards: [], trending: null, deals: [], mine: [] });
     },
     getCard(cardId) {
@@ -102,7 +104,7 @@
       return read(() => {
         const p = me();
         if (!p) return { offers: [] };
-        const now = F.now(), week = T().cycleKey(now, cyc()), free = p.slabs.filter((s) => !s.listing);
+        const now = F.now(), week = T().cycleKey(now, cyc()), free = p.slabs.filter((s) => !s.listing && !secret(s.finish));
         let mine = F.me.offers;
         if (!mine || mine.week !== week || (!mine.list.length && !mine.made && free.length)) {
           const [lo, hi] = (C().trades.perCycle || C().trades.perWeek), n = Math.min(free.length, lo + Math.floor(Math.random() * (hi - lo + 1))), pool = free.slice(), list = [];
@@ -114,12 +116,12 @@
           F.me = Object.assign({}, F.me, { offers: mine });
           F.fs().setDoc(F.ref('marketPlayers/' + F.uid), { offers: mine }, { merge: true }).catch((e) => console.error('[market] offers', e));
         }
-        return { offers: mine.list.filter((o) => !o.done).map((o) => Object.assign(F.clone(o), { isNew: !seen()[o.id],
+        return { offers: mine.list.filter((o) => !o.done && !secret(o.askFinish)).map((o) => Object.assign(F.clone(o), { isNew: !seen()[o.id],
           askNow: price(o.askCard, o.askGrade, o.askFinish), getNow: price(o.get.cardId, o.get.grade, o.get.finish),
           locked: !!(F.slabOf(p, o.ask) || {}).listing, gone: !F.slabOf(p, o.ask) })) };
       }, { offers: [] });
     },
-    getHistory(cardId) { return read(() => ({ sales: F.sales.filter((x) => !cardId || x.cardId === cardId).map(F.clone) }), { sales: [] }); },
+    getHistory(cardId) { return read(() => ({ sales: F.sales.filter((x) => (!cardId || x.cardId === cardId) && !secret(x.finish)).map(F.clone) }), { sales: [] }); },
     /* The lobby: Trending now, a Confetti 10 deal, how many new deals and offers. */
     getNews(since) {
       return read(() => {

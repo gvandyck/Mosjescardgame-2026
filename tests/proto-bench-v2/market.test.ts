@@ -458,7 +458,7 @@ describe('the traders (Gandalf, 7 Dec): 10 with limited money, and a cheap fallb
     expect(W.load().stock.find((x: any) => x.id === cheap.id).owner).toBe(sold.buyer);
   });
   it('they open boosters with their own money and put the best card on the shelf, never a numbered topper', () => {
-    ctx.MosjesStore = { data: { packs: [{ id: 'booster', price: 100 }] }, roll: () => [{ id: 'gym', finish: 'normal' }, { id: 'kannetje-melk', finish: 'confetti' }] };
+    ctx.MosjesStore = { data: { packs: [{ id: 'booster', price: 100 }] }, roll: () => [{ id: 'gym', finish: 'normal' }, { id: 'kannetje-melk', finish: 'confetti' }, { id: 'gym', finish: 'vissa' }] };
     try {
       const total = (s: any) => Object.values(s.coins).reduce((a: any, b: any) => a + b, 0) as number;
       const state = N().pay(null, '2026-12-02'), before = total(state), value = (id: string, g: number, f: string) => Pr.live(id, g, f, 1, false);
@@ -495,6 +495,12 @@ describe('rivals (Gandalf, 7 Dec: "suddenly another NPC maybe bought it"): a clo
     }
     expect(R().eye(slab({}), { wallets: rich(), value: 90000, price: 90000, from: 0, rng: rng(1) })).toBeNull();   // nobody can pay
     expect(R().eye(slab({ grade: 8 }), { wallets: rich(), value: 90, price: 108, from: 0, rng: () => 0.9 })).toBeNull();   // an ordinary one is often left alone
+  });
+  it('Vissa stays out: no rival, never announced', () => {
+    const v = slab({ finish: 'vissa', owner: 'bot:npc-finn', price: 90, inAt: 1 });
+    expect(R().eye(v, { wallets: rich(), value: 60, price: 72, from: 0, rng: rng(1) })).toBeNull();
+    const n = R().news({ shelf: [v], sales: [{ kind: 'market', finish: 'vissa', buyer: 'bot:npc-max', t: 5 }], since: 1, now: 10 });
+    expect([n.hot.length, n.sold, n.fresh]).toEqual([0, 0, 0]);
   });
   it('the rival pays the seller when it strikes', () => {
     const s = rich(), had = { max: s.coins['bot:npc-max'], finn: s.coins['bot:npc-finn'] };

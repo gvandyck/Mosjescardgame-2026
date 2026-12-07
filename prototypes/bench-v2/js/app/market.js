@@ -12,10 +12,10 @@
   const R = () => global.MosjesCards;
   const E = () => global.MosjesEngine;
   const GRADES = [10, 9.5, 9, 8.5, 8, 7.5, 7, 6, 5];
-  const ui = { grade: 9, finish: 'normal', friend: '', type: '', forSale: false, sort: 'name', card: null, msg: '', all: false, fold: null, shelfAll: false, since: 0, visit: false };
+  const ui = { grade: '', finish: '', friend: '', type: '', forSale: false, sort: 'name', card: null, msg: '', all: false, fold: null, shelfAll: false, since: 0, visit: false };
   /* The board is long (71 cards): show the first few, then "Show all" (Gandalf, 4 Dec). */
   const FIRST = () => (global.matchMedia && global.matchMedia('(min-width: 1100px)').matches ? 24 : 12);
-  const DEFAULTS = { grade: 9, finish: 'normal', friend: '', type: '', forSale: false, sort: 'name' };
+  const DEFAULTS = { grade: '', finish: '', friend: '', type: '', forSale: false, sort: 'name' };
   const changed = () => Object.keys(DEFAULTS).filter((k) => String(ui[k]) !== String(DEFAULTS[k])).length;
   /* The one header (js/app/app-head.js): ‹ back · title · coins. back 'home' = Play. */
   function bar(heading, back) {
@@ -105,13 +105,16 @@
     return '<details class="mk-fold"' + (open ? ' open' : '') + '><summary class="btn">Filter &amp; sort' + (n ? ' <i class="mk-dot">' + n + '</i>' : '') + '</summary><div class="glass mk-filters">' +
       sel('friend', 'Mosje', [['', 'All']].concat(friends.map((f) => [f, f]))) +
       sel('type', 'Type', [['', 'All'], ['Physical', 'Physical'], ['Digital', 'Digital'], ['Creative', 'Creative']]) +
-      sel('grade', 'Grade', GRADES.map((g) => [g, String(g)])) +
-      sel('finish', 'Finish', [['normal', 'Common'], ['holo', 'Holo'], ['confetti', 'Confetti'], ['vissa', 'Vissa']]) +
+      sel('grade', 'Grade', [['', 'Any']].concat(GRADES.map((g) => [g, String(g)]))) +
+      sel('finish', 'Finish', [['', 'Any'], ['normal', 'Common'], ['holo', 'Holo'], ['confetti', 'Confetti']]) +
       sel('sort', 'Sort', [['name', 'Name'], ['price-down', 'Price: high first'], ['price-up', 'Price: low first'], ['up', 'Biggest rise today'], ['down', 'Biggest drop today']]) +
       '<label class="mk-f mk-check"><input type="checkbox" data-f="forSale"' + (ui.forSale ? ' checked' : '') + '><span>For sale now</span></label></div></details>';
   }
+  /* Picking a Grade or a Finish shows only the cards that have exactly that for sale; "N for sale" counts those. */
+  const picked = () => !!(ui.grade || ui.finish);
+  const onSale = (c) => (picked() ? c.match : c.stock + c.listings);
   function shown(cards) {
-    const list = cards.filter((c) => (!ui.friend || c.friend === ui.friend) && (!ui.type || c.type === ui.type) && (!ui.forSale || c.stock + c.listings > 0));
+    const list = cards.filter((c) => (!ui.friend || c.friend === ui.friend) && (!ui.type || c.type === ui.type) && (!(ui.forSale || picked()) || onSale(c) > 0));
     const by = { name: (a, b) => a.name.localeCompare(b.name) || a.epithet.localeCompare(b.epithet), 'price-down': (a, b) => b.price - a.price, 'price-up': (a, b) => a.price - b.price,
       up: (a, b) => b.change - a.change, down: (a, b) => a.change - b.change }[ui.sort];
     return list.sort(by);
@@ -122,21 +125,21 @@
       '<span class="mk-tile-card">' + R().renderCard(d, { art: global.UI.art(d), width: 'var(--mk-card-w)' }) + '</span>' +
       '<span class="mk-tile-t"><b>' + esc(c.name) + '</b><small>' + esc(c.epithet || (c.kind.charAt(0).toUpperCase() + c.kind.slice(1))) + '</small></span>' +
       '<span class="mk-tile-p">' + U().coins(c.price) + U().change(c.change) + '</span>' + U().spark(c.line, 120, 30) +
-      '<span class="mk-tile-s">' + (c.trending ? '<i class="mk-hot">🔥 ×1.5</i>' : '') + (c.stock + c.listings ? '<i>' + (c.stock + c.listings) + ' for sale</i>' : '<i class="none">none for sale</i>') + '</span></button>';
+      '<span class="mk-tile-s">' + (c.trending ? '<i class="mk-hot">🔥 ×1.5</i>' : '') + (onSale(c) ? '<i>' + onSale(c) + ' for sale</i>' : '<i class="none">none for sale</i>') + '</span></button>';
   }
   async function renderBoard(el, quiet) {
     if (!quiet) el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home') + '<p class="mk-loading">Loading the Market…</p></div>';
     if (ui.visit) { ui.since = U().lastVisit(Save.me().id); ui.visit = false; }   // once per visit, not on every redraw
-    const [board, wd, tr, st, news] = await Promise.all([M().getBoard({ grade: +ui.grade, finish: ui.finish }), M().getWeeklyDeals(), M().getTradeOffers(), M().getStock(), M().getNews(ui.since)]);
+    const [board, wd, tr, st, news] = await Promise.all([M().getBoard({ grade: +ui.grade || 9, finish: ui.finish || 'normal', onlyGrade: +ui.grade || 0, onlyFinish: ui.finish }), M().getWeeklyDeals(), M().getTradeOffers(), M().getStock(), M().getNews(ui.since)]);
     const P = global.MosjesMarketPrime, prime = P ? await P.find(board, Save.me().id) : null;   // js/app/market-prime.js
     if (Shell.current() !== 'market') return;
     live('market', () => renderBoard(el, true));
     const p = Save.me(), now = board.now, list = shown(board.cards), offersNew = tr.offers.filter((o) => o.isNew).length;
     el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home') + tabs('market', offersNew) + msg() +
       trendBanner(board.trending, now) + hotBanner(news, now, prime) + (P ? P.block(prime) : '') + dealsBlock(wd.deals, wd.ends, now, p) + shelfBlock(st.stock, now) + awayBlock(news, now) + myListings(board.mine, now) +
-      '<section class="mk-board"><div class="mk-hd"><h2>All cards</h2><small>live price for a grade ' + esc(ui.grade) + ' slab' + (ui.finish !== 'normal' ? ', ' + esc(U().FIN[ui.finish]) : '') + ' · ' + list.length + ' cards</small></div>' +
+      '<section class="mk-board"><div class="mk-hd"><h2>All cards</h2><small>live price for a grade ' + esc(ui.grade || 9) + ' slab' + (ui.finish && ui.finish !== 'normal' ? ', ' + esc(U().FIN[ui.finish]) : '') + ' · ' + list.length + ' cards</small></div>' +
       filters(board) + (list.length ? '<div class="mk-grid">' + list.slice(0, ui.all ? list.length : FIRST()).map(tile).join('') + '</div>' +
-        (!ui.all && list.length > FIRST() ? '<button class="btn mk-more" data-all>Show all ' + list.length + ' cards</button>' : '') : '<p class="mk-empty">No cards match these filters.</p>') + '</section></div>';
+        (!ui.all && list.length > FIRST() ? '<button class="btn mk-more" data-all>Show all ' + list.length + ' cards</button>' : '') : '<p class="mk-empty">' + (ui.forSale || picked() ? 'Nothing like that is for sale right now.' : 'No cards match these filters.') + '</p>') + '</section></div>';
     ui.msg = '';
     if (!board.error) U().visited(p.id, now);
     tick(el);

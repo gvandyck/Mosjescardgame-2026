@@ -16,7 +16,8 @@
   /* The public summary of a player (the same numbers as their Profile page). */
   function summary(p) {
     const W = global.MosjesWorth.of(p), all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [], st = p.stats || {};
-    const show = global.MosjesProfile ? global.MosjesProfile.chosen(p) : [];
+    const open = Object.assign({}, p, { slabs: (p.slabs || []).filter((s) => !global.MosjesCopies.secret(s.finish)) });   // friends never see a secret version
+    const show = global.MosjesProfile ? global.MosjesProfile.chosen(open) : [];
     return {
       name: String(p.name || '?').slice(0, 20), updatedAt: Date.now(),
       worth: { total: int(W.total), cards: int(W.cards.coins), slabs: int(W.slabs.coins), coins: int(W.coins) },

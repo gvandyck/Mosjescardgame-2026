@@ -13,6 +13,7 @@ async function seeded(page) {
   await page.evaluate(() => {
     const S = window.MosjesSave, C = window.MosjesCopies;
     S.reset(); window.MosjesMarketWorld.reset(); S.create('Gandalf');
+    window.MosjesMarketConfig.npcs.boosterEveryDays = 1e9;   // only the slabs this spec puts there: no traders' boosters
     S.changeMe((p) => {
       p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 }; p.coins = 30000;
       const mk = (id, cardId, grade) => ({ id, cardId, grade, finish: 'normal', holo: false, scores: C.scoresFor(grade, Math.random), cert: 1, at: 1 });

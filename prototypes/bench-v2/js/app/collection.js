@@ -67,12 +67,19 @@
     return list.slice().sort((a, b) => ((b.id === show) - (a.id === show)) || (b.grade - a.grade) || ((b.at || 0) - (a.at || 0)));
   }
 
+  /* Under a slab's name: its version, and its number if it is a numbered topper. A Vissa's label already says Vissa. */
+  function versionLine(s, vissa) {
+    const no = global.MosjesToppers && global.MosjesToppers.text(s) ? 'No. ' + global.MosjesToppers.text(s) : '';
+    const text = [vissa ? '' : version(s.finish || (s.holo ? 'holo' : 'normal')), no].filter(Boolean).join(' · ');
+    return text ? '<small>' + esc(text) + '</small>' : '';
+  }
   /* The showcase slab ('big') tilts as one object with the holo effect (js/holo.js): glare on the case, foil only on Holo Rares. */
   function slabHtml(s, cls) {
     const c = card(s.cardId), ten = +s.grade === 10, H = cls === 'big' && global.MosjesHolo;
     const grail = ten && (s.finish === 'confetti');   // the Obby grail (SLABS-UPDATE 30 Nov)
-    const html = '<button class="slab ' + cls + (ten ? ' ten' : '') + (grail ? ' grail' : '') + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
-      '<span class="slab-label">' + (grail ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') + '<span class="slab-txt"><i>' + (grail ? 'OBBY GRAIL' : 'MOSJES GRADING') + '</i><b>' + esc(cardLabel(c)) + '</b>' + '<small>' + esc(version(s.finish || (s.holo ? 'holo' : 'normal')) + (global.MosjesToppers && global.MosjesToppers.text(s) ? ' · No. ' + global.MosjesToppers.text(s) : '')) + '</small>' + '</span>' +
+    const vissa = s.finish === 'vissa';   // black case, silver-blue foil label (Gandalf picked design A, 7 Dec)
+    const html = '<button class="slab ' + cls + (ten ? ' ten' : '') + (grail ? ' grail' : '') + (vissa ? ' vs' : '') + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
+      '<span class="slab-label">' + (grail || vissa ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') + '<span class="slab-txt"><i>' + (grail ? 'OBBY GRAIL' : vissa ? 'MOSJES · ✦ VISSA' : 'MOSJES GRADING') + '</i><b>' + esc(cardLabel(c)) + '</b>' + versionLine(s, vissa) + '</span>' +
       '<span class="slab-grade"><b>' + esc(s.grade) + '</b><i>' + (ten ? 'GEM MINT' : 'GRADE') + '</i></span></span>' +
       '<span class="slab-card">' + (H ? H.layers(slabCard(s, c), c.id, { glare: false }) : slabCard(s, c)) + '</span>' +
       (H ? H.caseGlare() : '') + '</button>';

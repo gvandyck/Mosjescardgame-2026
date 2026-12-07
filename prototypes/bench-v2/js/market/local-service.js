@@ -52,6 +52,7 @@
     if (!p.slabVault.featured) p.slabVault.featured = s.id;
   }
   const quote = (s) => W.price(s.cardId, s.grade, s.finish || 'normal');
+  const NOT_FOR_SALE = 'This slab can’t be sold on the Market yet.';
   /* What the Market pays (7 Dec): never the "few of them" supply bonus, only players pay each other that. */
   const payValue = (cardId, g, finish) => W.price(cardId, g, finish, true);
   /* Quick sell: the best trader's offer, or the Market's cheap fallback (js/market/npcs.js). { price, trader } */
@@ -82,23 +83,25 @@
       const s = W.tick();
       heal();
       const g = (f && f.grade) || 9, fin = (f && f.finish) || 'normal', p = me();
+      const Cp = global.MosjesCopies, stock = s.stock.filter((x) => !Cp.secret(x.finish)), open = s.listings.filter((l) => !Cp.secret(l.slab.finish));
       const cards = P().cards().map((c) => ({
         cardId: c.id, name: c.name, epithet: c.epithet || '', kind: c.kind, type: c.type || null, friend: P().friendOf(c.id), level: P().levelOf(c.id),
         price: W.price(c.id, g, fin), change: change(c.id), heat: W.factor(c.id), trending: W.trendingNow(c.id), line: line(c.id, g, fin),
-        stock: s.stock.filter((x) => x.cardId === c.id).length, listings: s.listings.filter((x) => x.slab.cardId === c.id).length }));
+        stock: stock.filter((x) => x.cardId === c.id).length, listings: open.filter((x) => x.slab.cardId === c.id).length,
+        match: stock.filter((x) => x.cardId === c.id && Cp.like(x, f || {})).length + open.filter((x) => x.slab.cardId === c.id && Cp.like(x.slab, f || {})).length }));
       return ok({ now: W.now(), grade: g, finish: fin, cards, trending: s.trending, deals: Local._deals(), mine: p ? s.listings.filter((l) => l.seller === p.id).map(clone) : [] });
     },
     /* One card: what the Market holds, player listings, the price line per band. */
     getCard(cardId) {
       const s = W.tick();
-      return ok({ cardId, stock: s.stock.filter((x) => x.cardId === cardId).map(shelf).sort((a, b) => b.grade - a.grade),
-        listings: s.listings.filter((l) => l.slab.cardId === cardId).map((l) => Object.assign(clone(l), { live: W.price(l.slab.cardId, l.slab.grade, l.slab.finish || 'normal') })), change: change(cardId), trending: W.trendingNow(cardId),
+      return ok({ cardId, stock: s.stock.filter((x) => x.cardId === cardId && !global.MosjesCopies.secret(x.finish)).map(shelf).sort((a, b) => b.grade - a.grade),
+        listings: s.listings.filter((l) => l.slab.cardId === cardId && !global.MosjesCopies.secret(l.slab.finish)).map((l) => Object.assign(clone(l), { live: W.price(l.slab.cardId, l.slab.grade, l.slab.finish || 'normal') })), change: change(cardId), trending: W.trendingNow(cardId),
         bands: C().bands.map(([g, label]) => ({ label, grade: g, line: line(cardId, g === 1 ? 6 : g, 'normal'), price: W.price(cardId, g === 1 ? 6 : g, 'normal') })) });
     },
     /* Every slab the Market holds, newest first, each at its live price (same as the online getStock). */
     getStock() {
       const s = W.tick();
-      return ok({ stock: s.stock.map((x, i) => [x, i]).sort((a, b) => (b[0].inAt || b[0].at || 0) - (a[0].inAt || a[0].at || 0) || b[1] - a[1])
+      return ok({ stock: s.stock.filter((x) => !global.MosjesCopies.secret(x.finish)).map((x, i) => [x, i]).sort((a, b) => (b[0].inAt || b[0].at || 0) - (a[0].inAt || a[0].at || 0) || b[1] - a[1])
         .map((p) => shelf(p[0])) });
     },
     /* For the Sell sheet: live price, today's change, the line, what the Market pays. */
@@ -126,6 +129,7 @@
       const st = W.load(), p = me(), s = p && slabOf(p, slabId);
       if (!s) return fail('That slab is not in your vault.');
       if (s.listing) return fail('This slab is listed for players. Cancel the listing first.');
+      if (global.MosjesCopies.secret(s.finish)) return fail(NOT_FOR_SALE);
       if (holdMsg(s)) return fail(holdMsg(s));
       const day = T().dayKey(W.now()), q = st.quickSells[p.id] = st.quickSells[p.id] && st.quickSells[p.id].day === day ? st.quickSells[p.id] : { day, n: 0 };
       if (C().dailyQuickSellLimit && q.n >= C().dailyQuickSellLimit) return fail('You can sell ' + C().dailyQuickSellLimit + ' slabs to the Market per day.');
@@ -165,6 +169,7 @@
       price = Math.floor(+price);
       if (!s) return fail('That slab is not in your vault.');
       if (s.listing) return fail('This slab is already listed.');
+      if (global.MosjesCopies.secret(s.finish)) return fail(NOT_FOR_SALE);
       if (holdMsg(s)) return fail(holdMsg(s));
       if (!(price >= C().minListPrice)) return fail('The lowest price is ' + C().minListPrice + ' coins.');
       if (C().listDays.indexOf(+days) < 0) return fail('Pick 1, 3 or 7 days.');
@@ -233,7 +238,7 @@
       const st = W.load(), p = me();
       if (!p) return ok({ offers: [] });
       const week = T().cycleKey(W.now(), cyc()), mine = st.offers[p.id];
-      const free = p.slabs.filter((s) => !s.listing);
+      const free = p.slabs.filter((s) => !s.listing && !global.MosjesCopies.secret(s.finish));
       if (!mine || mine.week !== week || (!mine.list.length && !mine.made && free.length)) {
         const [lo, hi] = (C().trades.perCycle || C().trades.perWeek), n = Math.min(free.length, lo + Math.floor(W.rng() * (hi - lo + 1))), pool = free.slice(), list = [];
         for (let i = 0; i < n; i++) {
@@ -244,7 +249,7 @@
         W.save();
       }
       const seen = st.seen[p.id] || {};
-      return ok({ offers: st.offers[p.id].list.filter((o) => !o.done).map((o) => Object.assign(clone(o), { isNew: !seen[o.id],
+      return ok({ offers: st.offers[p.id].list.filter((o) => !o.done && !global.MosjesCopies.secret(o.askFinish)).map((o) => Object.assign(clone(o), { isNew: !seen[o.id],
         askNow: W.price(o.askCard, o.askGrade, o.askFinish), getNow: W.price(o.get.cardId, o.get.grade, o.get.finish), locked: !!(slabOf(p, o.ask) || {}).listing, gone: !slabOf(p, o.ask) })) });
     },
     acceptTrade(offerId) {
@@ -285,7 +290,7 @@
 
     /* Admin (godmode) and the dev panel. friend: a friend's name, or nothing for a random one. */
     startTrending(friend) { W.tick(); const t = W.startTrending(friend); W.save(); return ok({ trending: t }); },
-    getHistory(cardId) { W.tick(); return ok({ sales: W.load().sales.filter((x) => !cardId || x.cardId === cardId).map(clone) }); },
+    getHistory(cardId) { W.tick(); return ok({ sales: W.load().sales.filter((x) => (!cardId || x.cardId === cardId) && !global.MosjesCopies.secret(x.finish)).map(clone) }); },
     /* The lobby: Trending now, a Confetti 10 deal, how many new deals and offers. */
     getNews(since) {
       const s = W.tick(), p = me(), seen = (p && s.seen[p.id]) || {}, now = W.now();

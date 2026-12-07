@@ -27,6 +27,7 @@ Together 1,700 new coins a day. A trader starts with 5 days of allowance (rich: 
 4. Traders open **a booster a day**, paid from their wallet, and put the best card on the shelf.
 5. **The shelf:** a trader's slab costs its asking factor; the Market's own slabs cost **120%**. Your coins go to the trader.
 6. The computer never pays the scarcity bonus and never makes a numbered topper.
+7. **Vissa stays out of the Market** (Gandalf, 7 Dec): no trader holds, sells or announces one.
 
 ## A lively market (Gandalf, 7 Dec, second wish)
 "make sure those NPCs buy and sell cards to the market to create a fun dynamic market, so players log in and are like
@@ -37,7 +38,7 @@ creates tension and wanting to login/look at the market"
    your odds: a grade 10 shows up most days).
 2. **A rival with a clock:** a slab on the shelf can be eyed by another trader: "Trader Fleur is eyeing this · 2 h left".
    Buy it before the clock runs out, or Fleur takes it (pays the trader, or the Market).
-3. **Big ones** (grade 10, Confetti, Vissa, or 1,500 coins and up) always get a rival if one can pay, with a short clock
+3. **Big ones** (grade 10, Confetti, or 1,500 coins and up) always get a rival if one can pay, with a short clock
    (2 to 12 hours); others 7 in 10 of the time, with 6 to 48 hours.
 4. **Announced:** the Lobby shows the big slabs for sale now; the Market shows what is new since your last visit and
    what was sold while you were away.
