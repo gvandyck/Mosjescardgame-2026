@@ -3,7 +3,7 @@
    --cx/--cy centering shift (any direction), --k0..--k3 + --o0..--o3 dinged corners, --fold the bent corner; scores are flaws (10 = none).
    Crease and scrape layers carry their own SVG; .gem only on a perfect 10. */
 .mc-cond .print{position:absolute;inset:0;transform:translate(var(--cx,0),var(--cy,0))}
-.mc-cond .wear, .mc-cond .scr, .mc-cond .band, .mc-cond .hair, .mc-cond .scuff, .mc-cond .fold, .mc-cond .crease, .mc-cond .ridge, .mc-cond .scrape, .mc-cond .gem{display:block;position:absolute;pointer-events:none}
+.mc-cond .wear, .mc-cond .scr, .mc-cond .band, .mc-cond .hair, .mc-cond .scuff, .mc-cond .fold, .mc-cond .crease, .mc-cond .rim, .mc-cond .scrape, .mc-cond .gem{display:block;position:absolute;pointer-events:none}
 .mc-cond .scr, .mc-cond .band, .mc-cond .hair, .mc-cond .scuff{display:none}   /* older layers, kept hidden for markup that still has them */
 
 /* Corners (v3, 2 Dec): each flaw dings one more corner (--k0 top-left, --k1 top-right, --k2 bottom-right, --k3 bottom-left; --oN 0/1 shows its white chip);
@@ -17,11 +17,11 @@
 .mc-cond .fold{top:0;right:0;z-index:8;width:var(--fold,0em);height:var(--fold,0em);
   background:linear-gradient(225deg,#0d0b12 0 49%,#e9e4da 50%,#b9b2a6 100%);box-shadow:-.15em .15em .4em rgba(0,0,0,.6)}
 
-/* Surface: creases (SVG, js/mosjes-creases.js). Blended onto the face, so a crease has the colour of what is under it
-   (green on green art, like a real card); .ridge is the faint pale line of cracked ink, which also shows on the black frame. */
-.mc-cond .crease, .mc-cond .ridge{inset:0;z-index:8;background-size:100% 100%}
-.mc-cond .crease{mix-blend-mode:overlay;opacity:.8}
-.mc-cond .ridge{opacity:.35}   /* plain on purpose: white looks the same as with screen, and costs a phone less on a moving foil */
+/* Surface: creases (SVG, js/mosjes-creases.js). .crease is the shade and dark edge (plus a faint line of cracked ink that also
+   shows on the black frame); .rim lights up the card's own colour along the other edge (green on green art, like a real card).
+   Only .rim is blended, on purpose: every blended layer costs a phone frames on a moving foil. */
+.mc-cond .crease, .mc-cond .rim{inset:0;z-index:8;background-size:100% 100%}
+.mc-cond .rim{mix-blend-mode:color-dodge}
 
 /* Print: paint scraped off (the grey card shows through), from the edges in; at a 3 or lower some on the picture too */
 .mc-cond .scrape{inset:0;z-index:7;opacity:.82;background-size:100% 100%;

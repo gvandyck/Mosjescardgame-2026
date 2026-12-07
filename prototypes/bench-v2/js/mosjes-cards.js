@@ -137,7 +137,7 @@
   function conditionLayers(sc) {
     var i = function (cls, style) { return '<i class="' + cls + '" aria-hidden="true"' + (style ? ' style="' + style + '"' : '') + '></i>'; };
     var out = i('wear') + i('fold'), ns = flaws(sc.surface), np = flaws(sc.print);
-    if (ns) { var c = global.MosjesCreases(ns); out += i('crease', svgBg(c.crease)) + i('ridge', svgBg(c.ridge)); }
+    if (ns) { var c = global.MosjesCreases(ns); out += i('crease', svgBg(c.crease + c.ridge)) + i('rim', svgBg(c.rim)); }
     if (np) out += i('scrape', svgBg(scrape(7, (np + 1) / 9)));
     if (np >= 6) out += i('scrape mid', svgBg(scrape(19, (np - 6) / 8)));
     if (!flaws(sc.centering) && !flaws(sc.corners) && !ns && !np) out += i('gem');
