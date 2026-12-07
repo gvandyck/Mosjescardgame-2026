@@ -1,0 +1,45 @@
+/* Bench v2: "Track" a card (js/app/track-ui.js). Fill and spacing only, no borders. */
+.trk-bell { width: 16px; height: 16px; flex: none; fill: currentColor; }
+
+/* All cards: the tile with its Track button under it. */
+.mk-cell { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mk-cell .mk-tile { flex: 1; }
+.trk-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.trk-btn.on { background: var(--brand-red); color: var(--brand-red-text); }
+
+/* The "Tracked" row above All cards. */
+.mk-tracked { margin-top: 18px; }
+.mk-tracked:empty { display: none; }
+.mk-tracked ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.mk-tracked li { display: flex; align-items: center; border-radius: 16px; max-width: 100%; }
+.mk-tracked li.hit { background: color-mix(in srgb, var(--ui-coin) 18%, transparent); }
+.trk-go, .trk-x { background: none; border: 0; color: var(--ui-text); font: inherit; cursor: pointer; min-height: 52px; }
+.trk-go { display: flex; align-items: center; gap: 10px; padding: 8px 4px 8px 14px; min-width: 0; text-align: left; }
+.trk-go span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.trk-go b { font: 800 14px/1.2 var(--font-head); }
+.trk-go small { color: var(--ui-muted); font-size: 12.5px; }
+.hit .trk-go small, .hit .trk-bell { color: var(--ui-coin); }
+.trk-x { width: 44px; flex: none; font-size: 20px; color: var(--ui-faint); }
+
+/* On the main menu's Market item: how many tracked cards are for sale. */
+.dnav-i.has-trk { position: relative; }
+.trk-dot { position: absolute; top: 2px; right: 2px; display: inline-flex; align-items: center; gap: 2px; padding: 0 6px; height: 18px; border-radius: 9px;
+  background: var(--brand-red); color: var(--brand-red-text); font: 800 11px/1 var(--font-body); font-style: normal; pointer-events: none; }
+.trk-dot .trk-bell { width: 10px; height: 10px; }
+
+/* The choices. */
+.trk-sheet { display: flex; flex-direction: column; gap: 14px; margin: 14px 0 6px; }
+.trk-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.trk-chip { position: relative; cursor: pointer; }
+.trk-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.trk-chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: var(--r-chip); background: var(--ui-panel); color: var(--ui-faint); font: 700 14px/1 var(--font-body); }
+.trk-chip svg { width: 16px; height: 16px; flex: none; margin-right: 7px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.trk-chip .trk-yes, .trk-chip input:checked + span .trk-no { display: none; }
+.trk-chip input:checked + span .trk-yes { display: block; }
+/* A mouse over a chip that is off only lifts it a little: never the "on" fill. */
+@media (hover: hover) { .trk-chip:hover input:not(:checked) + span { background: var(--ui-panel-strong); color: var(--ui-muted); } }
+.trk-chip input:checked + span { background: var(--ui-text); color: var(--ui-accent-text); }
+.trk-chip input:focus-visible + span { box-shadow: 0 0 0 3px var(--brand-red); }
+.trk-chip.wide input:checked + span { background: var(--brand-red); color: var(--brand-red-text); }
+.trk-note { text-align: center; color: var(--ui-muted); font-size: 13.5px; margin: 0; }
+.trk-stop { align-self: center; }
