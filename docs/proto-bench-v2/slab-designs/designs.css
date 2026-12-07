@@ -1,0 +1,43 @@
+/* Slab designs, round 2 (Gandalf, 7 Dec 2026): "each 10/10 needs its own design with its texture, each other gets the same
+   white one + pattern". Demo only, nothing here is loaded by the game. A white label is .mslab + .w-<finish>; a 10 is
+   .mslab + .t-<finish>. The Wavey 10 is the game's own .mslab.wv and the Dubbel zien 10 is design C from the Dubbel zien demo.
+   For a build: bake the filtered patterns into pictures (as tools/make-foil-tiles.cjs does), a phone must not filter them. */
+.mslab[class*=" w-"] .mslab-label, .mslab[class*=" t-"] .mslab-label { position: relative; overflow: hidden; isolation: isolate; }
+.mslab[class*=" w-"] .mslab-label::before, .mslab[class*=" t-"] .mslab-label::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.mslab .sl-glint { position: absolute; width: 2.4em; height: 2.4em; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, #fff 0 .14em, transparent .26em),
+    linear-gradient(90deg, transparent, #fff 50%, transparent) center / 100% .09em no-repeat,
+    linear-gradient(0deg, transparent, #fff 50%, transparent) center / .09em 100% no-repeat; }
+
+/* ===== Every grade below 10: the white label, plus the finish's own pattern ===== */
+.mslab.w-holo .mslab-label::before { opacity: .24;
+  background: repeating-linear-gradient(115deg, #ff2fb0 0, #ffc21a 1.4em, #22f5a0 2.8em, #2e7bff 4.2em, #a34dff 5.6em, #ff2fb0 7em); }
+.mslab.w-confetti .mslab-label::before { opacity: .6; background: url("img/card/obby-confetti.png") -1em -1.6em / 6em 6em; filter: invert(1) hue-rotate(180deg) saturate(2.2); mix-blend-mode: multiply; -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.4) 55%, #000 78%); mask-image: linear-gradient(90deg, rgba(0,0,0,.4) 55%, #000 78%); }
+.mslab.w-confetti .mslab-label .sl-text { text-shadow: 0 0 3px var(--mslab-label), 0 0 6px var(--mslab-label); }
+.mslab.w-wavey .mslab-label::before { opacity: 1; filter: brightness(.86) contrast(1.5); background: url("img/card/wavey-label.png") 0 0 / 15em 5em; }
+.mslab.w-dubbel .mslab-label::before { opacity: .3;
+  background: repeating-radial-gradient(circle at 44% 130%, transparent 0 .7em, #ff2a3c .7em .88em, transparent .88em 1.4em),
+    repeating-radial-gradient(circle at 52% 130%, transparent 0 .7em, #00c4dd .7em .88em, transparent .88em 1.4em); }
+
+/* ===== Perfect 10: every finish its own label ===== */
+.mslab[class*=" t-"] .sl-grade { border-left-color: rgba(13,11,20,.3); }
+.mslab[class*=" t-"] .num.slab-rainbow { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: inherit; animation: none; }
+
+/* Common 10: brushed gold */
+.mslab.t-normal { --glow: 0 0 30px rgba(255,211,110,.8), 0 0 90px rgba(255,211,110,.4); }
+.mslab.t-normal .mslab-label { background: linear-gradient(112deg, #b98c2f 0%, #ffe9a8 22%, #ffd36e 40%, #fff6d6 56%, #e3b04c 76%, #fbe29a 100%); color: #1d1403;
+  box-shadow: inset 0 0 0 1px rgba(255,248,220,.9), inset 0 -2px 6px rgba(110,75,10,.4); }
+.mslab.t-normal .mslab-label::before { background: repeating-linear-gradient(90deg, rgba(255,255,255,.34) 0 1px, transparent 1px 3px, rgba(110,75,10,.18) 3px 4px, transparent 4px 7px); }
+
+/* Holo 10: the whole label is the rainbow, with glints */
+.mslab.t-holo { --glow: 0 0 34px rgba(255,95,196,.7), 0 0 90px rgba(98,160,255,.5); }
+.mslab.t-holo .mslab-label { background: #fff; color: #0d0b14; text-shadow: 0 0 4px rgba(255,255,255,.95), 0 0 9px rgba(255,255,255,.8);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.9); }
+.mslab.t-holo .mslab-label::before { opacity: .88;
+  background: repeating-linear-gradient(115deg, #ff2fb0 0, #ffc21a 1.4em, #22f5a0 2.8em, #2e7bff 4.2em, #a34dff 5.6em, #ff2fb0 7em); }
+
+/* Confetti 10: night label full of rainbow Obby heads */
+.mslab.t-confetti { --glow: 0 0 32px rgba(197,139,255,.7), 0 0 90px rgba(109,255,201,.35); }
+.mslab.t-confetti .mslab-label { background: #14102a; color: #fff; text-shadow: 0 0 4px #14102a, 0 0 8px #14102a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }
+.mslab.t-confetti .mslab-label::before { background: url("img/card/obby-confetti.png") -1em -1.6em / 6em 6em; filter: brightness(1.35) saturate(2); mix-blend-mode: screen; }
+.mslab.t-confetti .sl-grade { border-left-color: rgba(255,255,255,.35); }
