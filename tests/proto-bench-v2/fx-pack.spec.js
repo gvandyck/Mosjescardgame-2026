@@ -1,5 +1,5 @@
 // Bench v2 (Phase 76, plan 76-02): the build-up before a big card flips in the pack reveal row (js/app/fx-pack.js).
-// D-01 Confetti: glow → shake → shake-hard → rainbow rays → flash → flip. D-02 Holo: glow → shake → flip (no rays, 7 Dec);
+// D-01 / D-02 (calm, 7 Dec): a foil: glow → shake → flip, no rays or flash;
 // other plain cards flip at once. D-03 tap to skip, Reveal all. D-04 haul unchanged. D-13 Off / reduced motion. D-14 buzz.
 // Moments are frozen with MomentFx.hold(true) and stepped; no spec waits on animation timing.
 // Run: BENCH_PORT=5572 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs fx-pack
@@ -88,7 +88,7 @@ test('Holo: a short shake, no rays, then the flip; nothing left over', async ({ 
   expect((await moment(page)).kind).toBeNull();
   await expect(page.locator('.mfx-rays, .pull-aura')).toHaveCount(0);
   expect(await page.evaluate(() => { const l = document.getElementById('mfx'); return l ? l.children.length : 0; })).toBe(0);
-  await expect(page.locator('#screen .rslot.pfx-on, #screen .pfx-glow, #screen .pfx-busy')).toHaveCount(0);
+  await expect(page.locator('#screen .pfx-shake, #screen .pfx-glow')).toHaveCount(0);
   await expect(status(page)).toHaveText('✦ Holo Coert! Worth slabbing.');
   expect(errors).toEqual([]);
 });
@@ -103,17 +103,17 @@ test('Holo: no glow face down', async ({ page }) => {
   await expect(page.locator('#screen')).not.toContainText('Holo!');
 });
 
-test('Confetti: glow → shake → shake-hard → rainbow rays → flash → flip', async ({ page }) => {
+test('Confetti: glow → shake → flip, no rays or flash', async ({ page }) => {
   const errors = await player(page, { 'obby-crew': 1 });
   await force(page, 'confetti');
   await ripTo(page);
   await expect(last(page)).not.toHaveClass(/gl-/);
   await last(page).click();
   const seen = [(await moment(page)).stage];
-  for (let i = 0; i < 4; i++) { await stepMoment(page); seen.push((await moment(page)).stage); }
-  expect(seen).toEqual(['glow', 'shake', 'shake-hard', 'rays', 'flash']);
-  await expect(page.locator('#screen .rslot').last().locator('> .mfx-rays.rainbow')).toHaveCount(1);
-  await expect(page.locator('#mfx .mfx-flash.big')).toHaveCount(1);
+  await stepMoment(page);
+  seen.push((await moment(page)).stage);
+  expect(seen).toEqual(['glow', 'shake']);
+  await expect(page.locator('.mfx-rays, .mfx-flash')).toHaveCount(0);
   await expect(last(page)).not.toHaveClass(/\bup\b/);
   await noSideScroll(page);
   await stepMoment(page);
@@ -133,7 +133,7 @@ test('A tap during the build-up shows the card at once; the next pack\'s big car
   await tapPage(page);
   await expect(last(page)).toHaveClass(/up/);
   expect((await moment(page)).kind).toBe('pull');   // the build-up is over, the celebration starts
-  await tapPage(page);   // a second tap closes it
+  await page.evaluate(() => window.MomentFx.skip());   // end the celebration (it never holds up a tap)
   expect((await moment(page)).kind).toBeNull();
   await expect(page.locator('.mfx-rays')).toHaveCount(0);
   await expect(page.locator('#screen .open-hd h1')).not.toHaveText('Packs');   // the tap was swallowed, nothing else happened
@@ -172,7 +172,7 @@ test('Leaving with the ‹ arrow during a build-up cancels it; back on #packs th
   await force(page, 'confetti');
   await ripTo(page);
   await last(page).click();
-  await stepUntil(page, 'rays');
+  await stepUntil(page, 'shake');
   await expect(page.locator('#screen [data-do=again]')).toHaveCount(0);   // cards still face down: no Open another (7 Dec)
   await page.locator('#screen .open-hd .app-back').click();
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('store');
@@ -181,7 +181,7 @@ test('Leaving with the ‹ arrow during a build-up cancels it; back on #packs th
   await expect.poll(() => step(page)).toBe('sealed');
   await expect(page.locator('#screen .rip-pack')).toHaveCount(1);
   await expect(page.locator('.mfx-rays, #mfx > *')).toHaveCount(0);
-  await expect(page.locator('#screen .pfx-busy')).toHaveCount(0);
+  await expect(page.locator('#screen .pfx-shake')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

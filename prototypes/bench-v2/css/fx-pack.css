@@ -1,14 +1,8 @@
 /* Bench v2 (Phase 76, plan 76-02): the build-up before a big card flips in the pack reveal row (js/app/fx-pack.js).
-   D-01 / D-02: glow swell, escalating shake, rays behind the card (.mfx-rays from css/fx-moment.css, in the card's slot).
+   D-01 / D-02: glow swell and a short shake (calm, Gandalf 7 Dec).
    Rules: transform/opacity only in keyframes (easing on the animation property), durations calc(var(--dur-tease...) * var(--fx-k) * fraction),
    tokens only, nothing but transform and opacity on the glow (its own look and hue keyframe in screens/packs.css stay as they are),
    and an Off + reduced-motion override for every keyframe (D-13). */
-
-/* Stacking: the rays sit under the card inside its slot; oversized rays never cause a sideways scroll. */
-.rslot.pfx-on { position: relative; isolation: isolate; }
-.rslot.pfx-on > .mfx-rays { z-index: 0; }
-.rslot.pfx-on > .rcard { position: relative; z-index: 1; }
-.packs-page.pfx-busy { overflow-x: clip; }
 
 /* The face-down hint glow swells. */
 .rcard.pfx-glow .rglow { animation: pfx-glow calc(var(--dur-tease) * var(--fx-k) * .3) var(--ease-out) both; }
@@ -17,32 +11,15 @@
   100% { transform: scale(1.25); opacity: 1; }
 }
 
-/* Escalating shake: repeats within its stage. */
+/* The shake: repeats within its stage. */
 .rslot.pfx-shake { animation: pfx-shake calc(var(--dur-tease) * var(--fx-k) * .12) linear infinite; }
-.rslot.pfx-shake-hard { animation: pfx-shake-hard calc(var(--dur-tease) * var(--fx-k) * .1) linear infinite; }
 @keyframes pfx-shake {
   0%, 100% { transform: none; }
   25% { transform: translate(-2px, 1px) rotate(-1deg); }
   50% { transform: translate(2px, -1px) rotate(1deg); }
   75% { transform: translate(-1px, 0) rotate(-.5deg); }
 }
-@keyframes pfx-shake-hard {
-  0%, 100% { transform: none; }
-  25% { transform: translate(-5px, 2px) rotate(-2.5deg); }
-  50% { transform: translate(5px, -2px) rotate(2.5deg); }
-  75% { transform: translate(-3px, 1px) rotate(-1.5deg); }
-}
-
-/* The Confetti flash peaks at full white. */
-.mfx-flash.big { animation-name: pfx-flash-big; }
-@keyframes pfx-flash-big {
-  0% { opacity: 0; }
-  40% { opacity: 1; }
-  100% { opacity: .6; }
-}
-
-html[data-anim=off] .rcard.pfx-glow .rglow, html[data-anim=off] .rslot.pfx-shake,
-html[data-anim=off] .rslot.pfx-shake-hard, html[data-anim=off] .mfx-flash.big { animation-name: none !important; }
+html[data-anim=off] .rcard.pfx-glow .rglow, html[data-anim=off] .rslot.pfx-shake { animation-name: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .rcard.pfx-glow .rglow, .rslot.pfx-shake, .rslot.pfx-shake-hard, .mfx-flash.big { animation-name: none !important; }
+  .rcard.pfx-glow .rglow, .rslot.pfx-shake { animation-name: none !important; }
 }

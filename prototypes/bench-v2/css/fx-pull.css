@@ -7,13 +7,12 @@
 .pull, .pull-aura { --pl: var(--tease-holo); --pl2: var(--foil-5); --pull-t: var(--dur-pull-holo); }
 .pull.pull-confetti, .pull-aura.pull-confetti { --pl: var(--foil-2); --pl2: var(--foil-1); --pull-t: var(--dur-pull-confetti); }
 .pull.pull-wavey, .pull-aura.pull-wavey { --pl: var(--tease-wavey); --pl2: var(--ui-text); --pull-t: var(--dur-pull-wavey); }
-.pull-fore { position: absolute; inset: 0; }
 
 /* The lit card's slot goes under its neighbours, so the light never washes over another card. */
 .rrow.pfx-glowing > .rslot { position: relative; z-index: 2; }
 .rrow.pfx-glowing > .rslot.pfx-lit { z-index: 1; }
 #screen.pfx-clip { overflow-x: clip; }
-.rslot.pfx-lit .rinfo { text-shadow: 0 0 3px var(--ui-bg-base), 0 0 6px var(--ui-bg-base), 0 1px 2px var(--ui-bg-base); }   /* the tag stays readable on the light */
+.rslot.pfx-lit .rinfo { background: var(--ui-bg-base); border-radius: 99px; padding: 0 8px; }   /* the tag stays readable on the light */
 
 /* The light behind the card: the card's own size, behind it. Soft for Holo, stronger for Confetti and Wavey. */
 .pull-aura {
@@ -24,10 +23,10 @@
 .pull-halo {
   position: absolute; inset: 0; border-radius: 5.45% / 3.9%; opacity: .65;
   box-shadow: 0 0 14px 3px var(--pl), 0 0 38px 10px var(--pl2);
-  animation: pull-breathe calc(var(--pull-t) * var(--fx-k) * .7) ease-in-out infinite alternate;
+  animation: pull-breathe calc(var(--pull-t, var(--dur-pull-holo)) * var(--fx-k) * .7) ease-in-out infinite alternate;
 }
-.pull-confetti .pull-halo { opacity: .95; box-shadow: 0 0 18px 5px var(--foil-1), 0 0 44px 14px var(--foil-4), 0 0 72px 22px var(--foil-3); }
-.pull-wavey .pull-halo { opacity: 1; box-shadow: 0 0 0 2px var(--pl2), 0 0 22px 7px var(--pl), 0 0 60px 20px var(--pl), 0 0 96px 30px var(--foil-4); }
+.pull-confetti .pull-halo { opacity: .75; box-shadow: 0 0 16px 4px var(--foil-1), 0 0 42px 12px var(--foil-4); }
+.pull-wavey .pull-halo { opacity: .85; box-shadow: 0 0 18px 5px var(--pl), 0 0 52px 16px var(--pl); }
 @keyframes pull-breathe { to { transform: scale(1.035); } }
 /* Colours slowly turning inside a still, soft oval. */
 .pull-swirl {
@@ -37,52 +36,22 @@
 .pull-swirl i {
   position: absolute; inset: -30%;
   background: conic-gradient(var(--pl), var(--foil-5), var(--foil-1), var(--pl), var(--foil-4), var(--foil-3), var(--pl));
-  animation: pull-spin calc(var(--pull-t) * var(--fx-k) * 2) linear infinite;
+  animation: pull-spin calc(var(--pull-t, var(--dur-pull-holo)) * var(--fx-k) * 2) linear infinite;
 }
-.pull-confetti .pull-swirl { opacity: .75; }
+.pull-confetti .pull-swirl { opacity: .6; }
 .pull-confetti .pull-swirl i { background: conic-gradient(var(--foil-rainbow), var(--foil-1)); }
-.pull-wavey .pull-swirl { opacity: .85; }
+.pull-wavey .pull-swirl { opacity: .65; }
 .pull-wavey .pull-swirl i { background: conic-gradient(var(--pl), var(--foil-4), var(--pl2), var(--pl), var(--foil-4), var(--pl2), var(--pl)); }
 @keyframes pull-spin { to { transform: rotate(360deg); } }
 
-/* Confetti and Wavey: rays turning behind the card. */
-.pull-rays {
-  position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 280%; aspect-ratio: 1; border-radius: 50%;
-  background: repeating-conic-gradient(var(--pl) 0deg 7deg, transparent 7deg 22.5deg);
-  -webkit-mask: radial-gradient(closest-side, black 25%, transparent 100%); mask: radial-gradient(closest-side, black 25%, transparent 100%);
-  opacity: .5; animation: pull-rays calc(var(--pull-t) * var(--fx-k) * 1.2) var(--ease-out) both;
-}
-.pull-confetti .pull-rays {
-  background: conic-gradient(var(--foil-rainbow), var(--foil-1));
-  -webkit-mask: repeating-conic-gradient(black 0deg 8deg, transparent 8deg 22.5deg); mask: repeating-conic-gradient(black 0deg 8deg, transparent 8deg 22.5deg);
-}
-.pull-wavey .pull-rays.r1 { width: 210%; background: repeating-conic-gradient(var(--pl2) 0deg 3deg, transparent 3deg 15deg); animation-name: pull-rays-back; }
-@keyframes pull-rays {
-  0% { transform: rotate(0deg) scale(.4); opacity: 0; }
-  18% { transform: rotate(25deg) scale(1.05); }
-  100% { transform: rotate(120deg) scale(1); }
-}
-@keyframes pull-rays-back {
-  0% { transform: rotate(0deg) scale(.4); opacity: 0; }
-  18% { transform: rotate(-30deg) scale(1); opacity: .45; }
-  100% { transform: rotate(-150deg) scale(1.08); opacity: .45; }
-}
-
-/* Shock rings (.mfx-ring from fx-moment.css), one after another, round the card. */
-.mfx-ring.pull-ring {
-  left: var(--cx); top: var(--cy); --ring: var(--pl);
-  animation: mfx-ring calc(var(--dur-slam) * var(--fx-k) * .7) var(--ease-out) calc(var(--dur-slam) * var(--fx-k) * var(--i) * .22) both;
-}
-.pull-wavey .mfx-ring.pull-ring:nth-of-type(even) { --ring: var(--pl2); }
-
-/* CONFETTI! / WAVEY!!!: the letters slam in one after another, over the card. */
+/* CONFETTI! / WAVEY!!!: the letters come in one after another, over the card. */
 .pull-word {
   position: absolute; translate: -50% -100%; text-align: center; white-space: nowrap;
-  font: 800 clamp(28px, 8vw, 54px)/1 var(--font-head); letter-spacing: .02em; color: var(--pl);
+  font: 800 clamp(22px, 6vw, 36px)/1 var(--font-head); letter-spacing: .02em; color: var(--pl);
   text-shadow: 0 3px 0 var(--ui-bg-base), 0 0 22px var(--pl2);
 }
 .pull-confetti .pull-word { text-shadow: 0 3px 0 var(--ui-bg-base), 0 0 18px var(--ui-bg-base); }
-.pull-wavey .pull-word { font-size: clamp(34px, 10vw, 68px); color: var(--ui-text); text-shadow: 0 4px 0 var(--ui-bg-base), 0 0 18px var(--pl), 0 0 44px var(--pl); }
+.pull-wavey .pull-word { font-size: clamp(24px, 7vw, 42px); color: var(--ui-text); text-shadow: 0 4px 0 var(--ui-bg-base), 0 0 18px var(--pl), 0 0 44px var(--pl); }
 .pull-confetti .pull-word span:nth-child(5n+1) { color: var(--foil-1); }
 .pull-confetti .pull-word span:nth-child(5n+2) { color: var(--foil-2); }
 .pull-confetti .pull-word span:nth-child(5n+3) { color: var(--foil-3); }
@@ -93,14 +62,14 @@
   animation: pull-letter calc(var(--dur-move) * var(--fx-k)) var(--ease-land) calc(var(--dur-move) * var(--fx-k) * (.5 + var(--i) * .14)) both;
 }
 @keyframes pull-letter {
-  0% { transform: scale(3) rotate(-12deg); opacity: 0; }
-  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  0% { transform: translateY(10px) scale(1.2); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
 }
 /* Flying bits: sparkles, confetti paper, Wavey's wave scales. */
 .pull-bit {
   position: absolute; width: var(--size); height: var(--size); margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2); opacity: 0;
   background: var(--pl);
-  animation: pull-bit calc(var(--pull-t) * var(--fx-k) * .85) var(--ease-out) calc(var(--pull-t) * var(--fx-k) * var(--d)) both;
+  animation: pull-bit calc(var(--pull-t, var(--dur-pull-holo)) * var(--fx-k) * .85) var(--ease-out) calc(var(--pull-t, var(--dur-pull-holo)) * var(--fx-k) * var(--d)) both;
 }
 .pull-bit.star { width: calc(var(--size) * 1.5); height: calc(var(--size) * 1.5); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
 .pull-bit.paper { height: calc(var(--size) * .62); border-radius: 2px; }
@@ -117,24 +86,9 @@
   45% { transform: translate(var(--tx), var(--ty)) scale(1) rotate(var(--rot)); opacity: 1; }
   100% { transform: translate(var(--tx), calc(var(--ty) + var(--fall))) scale(.6) rotate(calc(var(--rot) * 1.8)); opacity: 0; }
 }
-.pull-bit.rain { animation: pull-rain calc(var(--pull-t) * var(--fx-k) * .4) linear calc(var(--pull-t) * var(--fx-k) * var(--d) * .2) both; }
-@keyframes pull-rain {
-  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
-  10% { opacity: 1; }
-  80% { opacity: 1; }
-  100% { transform: translateY(var(--ty)) rotate(220deg); opacity: 0; }
-}
-
-/* Wavey's encore: the light swells once more (the card stands still). */
-.pull-aura.encore .pull-halo { animation: pull-encore calc(var(--dur-move) * var(--fx-k) * 1.2) var(--ease-land) both; }
-@keyframes pull-encore { 0% { transform: scale(1); } 35% { transform: scale(1.12); } 100% { transform: scale(1); } }
-
 /* Out: the lights fade; the card is where it always was. */
 .pull-aura.out, .pull.out { animation: pull-fade calc(var(--dur-move) * var(--fx-k)) var(--ease-out) both; }
 @keyframes pull-fade { to { opacity: 0; } }
-
-/* While Confetti or Wavey plays, the other foils stand still (light for a phone). */
-.packs-page.pfx-party .rslot:not(.pfx-lit) .mc, .packs-page.pfx-party .rslot:not(.pfx-lit) .mc * { animation-play-state: paused !important; }
 
 /* Animations Off never builds any of this (MomentFx.on); these are the safety net. */
 html[data-anim=off] .pull, html[data-anim=off] .pull-aura { display: none; }
