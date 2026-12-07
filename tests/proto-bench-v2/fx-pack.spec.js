@@ -155,7 +155,8 @@ test('A tap during the build-up shows the card at once; the next pack\'s big car
   expect((await moment(page)).kind).toBeNull();
   await expect(page.locator('.mfx-rays')).toHaveCount(0);
   await expect(page.locator('#screen .open-hd h1')).not.toHaveText('Packs');   // the tap was swallowed, nothing else happened
-  // Open another: a fresh build-up for the next big card.
+  // Open another (there once every card is up): a fresh build-up for the next big card.
+  await page.locator('#screen [data-do=all]').click();
   await page.locator('#screen [data-do=again]').click();
   await expect.poll(() => step(page)).toBe('sealed');
   await ripTo(page);
@@ -184,14 +185,17 @@ test('Reveal all during a build-up flips everything and reaches the unchanged Pa
   expect(errors).toEqual([]);
 });
 
-test('Open another during a build-up cancels it and draws a fresh sealed pack', async ({ page }) => {
+test('Leaving with the ‹ arrow during a build-up cancels it; back on #packs there is a fresh sealed pack', async ({ page }) => {
   const errors = await player(page, { 'obby-crew': 2 });
   await force(page, 'confetti');
   await ripTo(page);
   await last(page).click();
   await stepUntil(page, 'rays');
-  await page.locator('#screen [data-do=again]').click();
-  expect(await moment(page)).toEqual({ kind: null, stage: 'idle', busy: false });
+  await expect(page.locator('#screen [data-do=again]')).toHaveCount(0);   // cards still face down: no Open another (7 Dec)
+  await page.locator('#screen .open-hd .app-back').click();
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('store');
+  await expect.poll(() => moment(page)).toEqual({ kind: null, stage: 'idle', busy: false });
+  await page.evaluate(() => window.Shell.go('packs'));
   await expect.poll(() => step(page)).toBe('sealed');
   await expect(page.locator('#screen .rip-pack')).toHaveCount(1);
   await expect(page.locator('.mfx-rays, #mfx > *')).toHaveCount(0);
@@ -233,6 +237,7 @@ test('Haptics: a Holo flip buzzes [30,40,60] with animations on, nothing with Of
   await page.evaluate(() => window.MomentFx.skip());   // close the celebration
   // Off: the next pack's Holo flips without a buzz.
   await page.evaluate(() => { window.__buzz = []; });
+  await page.locator('#screen [data-do=all]').click();
   await page.locator('#screen [data-do=again]').click();
   await expect.poll(() => step(page)).toBe('sealed');
   await force(page, 'holo');
