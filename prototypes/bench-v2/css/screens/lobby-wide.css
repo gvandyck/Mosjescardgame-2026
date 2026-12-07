@@ -17,7 +17,7 @@
   .dash-right .dwheel .wheel-side { flex: 0 1 auto; }
 
   .dworth { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px; align-items: center; padding: 20px 28px; text-decoration: none; color: var(--ui-text); }
-  .dworth:hover { border-color: var(--ui-line); background: var(--ui-panel-strong); }
+  .dworth:hover { background: var(--ui-panel-strong); }
   .dworth-big { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; font: 800 46px/1 var(--font-head); white-space: nowrap; }
   .dworth-big .coin-ico { width: 30px; height: 30px; }
   .dworth-diff { margin: 8px 0 0; font: 700 13px/1 var(--font-head); color: var(--ui-muted); }
