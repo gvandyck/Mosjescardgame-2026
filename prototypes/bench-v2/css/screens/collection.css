@@ -138,3 +138,11 @@
   .vault .slab.big { --sw: 168px; padding: 6px; }
   .coll .slab-row .slab-add:only-child { min-height: 64px; width: 100%; flex-direction: row; }
 }
+
+/* Vissa, every grade (design A, 7 Dec): the same black case and silver ice-blue foil label as .mslab.vs (screens/slabs.css). */
+.slab.vs { background: var(--slab-case-vissa); border-color: rgba(190,222,255,.45); box-shadow: var(--slab-glow-vissa); }
+.slab.vs .slab-label { background: url("../../img/card/vissa-label.png") 0 0 / 90px 30px, var(--slab-label-vissa); color: #07101c; }
+.slab.vs .slab-grade { border-left-color: rgba(7,16,28,.35); }
+.slab.vs .slab-grade b { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #07101c; }
+.slab.vs .slab-txt i { letter-spacing: .02em; white-space: nowrap; }
+.slab.vs .sl-mark { flex: none; width: 11px; height: 18px; object-fit: contain; filter: brightness(0); opacity: .88; }

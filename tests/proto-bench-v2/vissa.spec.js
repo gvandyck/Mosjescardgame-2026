@@ -175,3 +175,19 @@ test('a Vissa slab is black with the silver foil label, at every grade; no other
   expect(r.tile).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
+
+test('the Slab Vault in the Collection draws the same black Vissa case', async ({ page }) => {
+  const errors = await player(page, '#collection');
+  await page.evaluate(() => window.MosjesSave.changeMe((p) => {
+    p.slabs = [{ id: 'v1', cardId: 'michelle-iron-tuk', grade: 10, finish: 'vissa', cert: 7 }, { id: 'n1', cardId: 'michelle-iron-tuk', grade: 10, finish: 'normal', cert: 8 }];
+  }));
+  await page.reload();
+  const v = page.locator('#screen .vault .slab[data-slab=v1]');
+  await expect(v).toHaveClass(/\bvs\b/);
+  await expect(v.locator('.slab-label')).toHaveCSS('background-image', /vissa-label\.png/);
+  await expect(v.locator('.slab-label')).toContainText('VISSA');
+  await expect(v.locator('.slab-grade b')).toHaveCSS('color', 'rgb(7, 16, 28)');
+  await expect(page.locator('#screen .vault .slab[data-slab=n1]')).not.toHaveClass(/\bvs\b/);
+  if (SHOTS) { await page.waitForTimeout(600); await page.locator('#screen .vault').screenshot({ path: SHOTS + '/vissa-vault.png' }); }
+  expect(errors).toEqual([]);
+});
