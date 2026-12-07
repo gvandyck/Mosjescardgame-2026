@@ -552,7 +552,7 @@
       '<li>Sending a card to grading costs from ' + cheapestFee() + ' coins: more for rarer cards (Holo and Confetti cost the same). The copy goes into a clear case, so it leaves your loose cards.</li>' +
       '<li>Grading takes ' + hoursText(GT().hours) + '. Express takes ' + hoursText(GT().expressHours) + ' for ' + GT().expressFee + '× the fee. At most ' + GT().slots + ' cards can be at the grader at once.</li>' +
       '<li>The card is checked on four things: centering, corners, surface and print, each in steps of ½. The lowest score is the grade (9.5·10·10·10 is a 9.5).</li>' +
-      '<li>Grades go up to 10 (Gem Mint) in steps of ½. A 10 needs four perfect parts: only about 8 in 100 copies; most are a 7 to 8.5.</li>' +
+      '<li>Grades go up to 10 (Gem Mint) in steps of ½. A 10 needs four perfect parts; most copies are a 7 to 8.5.</li>' +
       '<li>Grades are final. Want a better one? Slab another copy.</li></ul></section></div></div></div>';
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do]');

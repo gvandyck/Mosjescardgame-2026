@@ -123,7 +123,7 @@ test('a forced Vissa pull: last, no glow face down, its own finish and tag, save
   expect(copies[0]).toBeGreaterThanOrEqual(9.5);
   await page.goto(URL + '#store');
   await page.reload();
-  await expect(page.locator('#screen')).toContainText('Confetti');
+  await expect(page.locator('#screen')).toContainText('Cards in this pack');
   expect(await page.locator('#screen').textContent()).not.toContain('Vissa');
   expect(errors).toEqual([]);
 });

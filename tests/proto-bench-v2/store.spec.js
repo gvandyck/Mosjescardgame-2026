@@ -64,13 +64,12 @@ test('Data: any card in any slot (no doubles, easiest to pull first), a Mosje in
   expect(r).toMatchObject({ start: 500, price: 100, bundle: { count: 5, price: 400 } });
 });
 
-test('Phone: coins, drop rates, Buy 1 and Buy 5 spend coins and add packs; too few coins disables buying', async ({ page }) => {
+test('Phone: coins, no drop chances shown, Buy 1 and Buy 5 spend coins and add packs; too few coins disables buying', async ({ page }) => {
   const errors = await player(page, 500);
   await expect(page.locator('#screen .shop-hd .coins b')).toHaveText('500');
-  await expect(page.locator('#screen .odds li')).toHaveCount(3);   // Mosje, Holo, Confetti; cards have no rarity (7 Dec)
-  await expect(page.locator('#screen .odds')).toContainText('about 1 in 2 packs');
-  await expect(page.locator('#screen .odds')).toContainText('20% last card');   // Holo 1 in 5 boosters
-  await expect(page.locator('#screen .odds')).toContainText('1% last card');    // Confetti 1 in 100
+  await expect(page.locator('#screen .odds')).toHaveCount(0);   // no drop rates (Gandalf, 7 Dec)
+  await expect(page.locator('#screen')).not.toContainText('%');
+  await expect(page.locator('#screen')).not.toContainText(/1 in \d/);
   await expect(page.locator('#screen .inside .chip')).toHaveCount(await page.evaluate(() => window.MOSJES_DECK.cards.length));   // every card of the pool (71 since 2 Dec)
   await noSideScroll(page);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/store-phone.png', fullPage: true });
@@ -129,7 +128,7 @@ test('Phone: the free pack can be claimed once a day; a new one is ready the nex
 
 test.describe('Desktop 1920x1080', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
-  test('Store: big booster left, free pack and drop rates right; no sideways scroll', async ({ page }) => {
+  test('Store: big booster left, free pack and card list right; no sideways scroll', async ({ page }) => {
     const errors = await player(page, 500);
     const booster = await page.locator('#screen .booster').boundingBox(), side = await page.locator('#screen .shop-side').boundingBox();
     expect(side.x).toBeGreaterThan(booster.x + booster.width);
