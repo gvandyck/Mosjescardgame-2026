@@ -122,7 +122,7 @@ test('Warm Kannetje Melk: tap it, their Active is hurt and its big attack is blo
     UI.st.g.players[0].hand = [{ uid: 'milk', id: 'warm-kannetje-melk' }];
     UI.render();
   });
-  await playCard(page, 'milk', { pay: ['e1'] });
+  await playCard(page, 'milk', { pay: ['e1', 'e2'] });
   await expect.poll(async () => (await state(page)).them[0]).toBe(10);
   await expect(page.locator('#app')).toContainText('next turn');
   await page.screenshot({ path: test.info().outputPath('milk-played.png') });
