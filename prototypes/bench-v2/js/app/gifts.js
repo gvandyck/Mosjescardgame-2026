@@ -19,6 +19,9 @@
     // a player who signs up later starts with the normal 500.
     { id: 'gandoe-10000-6dec', coins: 10000, match: (p) => /^gandoe/i.test(String(p.name || '').trim()),
       text: 'A present from Gandalf: +10000 coins!' },
+    // Gandalf, 7 Dec: "also, give Gandoe around 10k coins". Its own id, so a Gandoe who already got the 6 Dec one gets this too.
+    { id: 'gandoe-10000-7dec', coins: 10000, match: (p) => /^gandoe/i.test(String(p.name || '').trim()),
+      text: 'Another present from Gandalf: +10000 coins!' },
     { id: 'welcome-5000-6dec', coins: 5000, match: (p) => !/^(coert|gandoe)/i.test(String(p.name || '').trim()) && !(p.createdAt > WELCOME_BEFORE),
       text: 'Welcome bonus from Gandalf: +5000 coins!' }
   ];
