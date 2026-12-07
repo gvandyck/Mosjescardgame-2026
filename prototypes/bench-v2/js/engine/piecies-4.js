@@ -63,6 +63,25 @@
     run(s, f) { s.players[f.p].dosisOn = s.turn; log(s, f, 'Dubbele Dosis: +2 on every die of the next attack roll this turn.'); }
   };
 
+  /* Warm Kannetje Melk, the sour twin of Kannetje Melk (Gandalf, 7 Dec 2026). The same attack lock as Lichten Uit,
+     so retreating gets rid of it. No two Mosjes have attacks of equal cost; on a tie the later one counts. */
+  E.dearestAttack = (m) => E.def(m).attacks.reduce((best, a) => (a.cost.length >= best.cost.length ? a : best));
+  P['warm-kannetje-melk'] = {
+    check(s, p) {
+      const m = opp(s, p).active;
+      if (!m) return 'Your opponent has no Active';
+      if (E.handsOff(s, opp(s, p))) return 'Afblijven!: their Mosjes can’t be touched';
+      if (m.lock && m.lock.turn === s.turn + 1 && m.lock.name === E.dearestAttack(m).name) return 'That attack is already blocked';
+      return '';
+    },
+    run(s, f) {
+      const m = opp(s, f.p).active, name = E.dearestAttack(m).name;
+      if (E.putDamage(s, m, 10, f.p)) log(s, f, E.nm(m) + ' takes 10 damage.');
+      m.lock = { name, turn: s.turn + 1, from: 'Warm Kannetje Melk' };
+      log(s, f, E.nm(m) + ' can’t use ' + name + ' during its next turn.');
+    }
+  };
+
   /* Afblijven!: see E.handsOff (core.js). From now until your next turn starts. */
   P['afblijven'] = {
     check: (s, p) => (E.handsOff(s, s.players[p]) ? 'Afblijven! is already working' : ''),

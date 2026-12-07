@@ -17,7 +17,7 @@ globalThis.MOSJES_PACKS = {
   ],
   "rarity": {
     "energy-physical": "common", "energy-digital": "common", "energy-creative": "common",
-    "kannetje-melk": "common", "kleine-taks": "common", "rebouleh": "common", "kan-het": "common", "larry-zegeltje": "common", "stripje-bennies": "common", "tikker": "common", "grammetje-pieter": "common", "sleutelpuntje": "common", "blikje-monsteros": "common", "broodje-doner": "common", "chefs-special": "common", "afblijven": "common", "dubbele-dosis": "uncommon", "dikke-taks": "rare",
+    "kannetje-melk": "common", "kleine-taks": "common", "rebouleh": "common", "kan-het": "common", "larry-zegeltje": "common", "stripje-bennies": "common", "tikker": "common", "grammetje-pieter": "common", "sleutelpuntje": "common", "blikje-monsteros": "common", "broodje-doner": "common", "chefs-special": "common", "afblijven": "common", "dubbele-dosis": "uncommon", "warm-kannetje-melk": "uncommon", "dikke-taks": "rare",
     "ronald-kip": "uncommon", "dikke-jonko": "uncommon", "varkenspootjes": "uncommon",
     "te-hard-gaan": "uncommon", "bowie-stormey": "uncommon", "the-protector": "uncommon", "ff-haaltje-nemen": "uncommon",
     "gym": "uncommon", "arcade": "uncommon", "bank-chilling": "uncommon",

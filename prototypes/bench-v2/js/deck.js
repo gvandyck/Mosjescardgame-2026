@@ -12,7 +12,7 @@ globalThis.MOSJES_DECK = {
       "*": "1 Energy of any kind (Basic or Special)"
     },
     "weakness": "Physical beats Digital, Digital beats Creative, Creative beats Physical. +20 damage.",
-    "note": "cards = every card (88). decks = the deck lists: obby-crew (the old 30-card test deck), sterke-jongens and gamekamer (the two starter decks, docs/proto-bench-v2/starter-decks.md, Gandalf 1-2 Dec)."
+    "note": "cards = every card (89). decks = the deck lists: obby-crew (the old 30-card test deck), sterke-jongens and gamekamer (the two starter decks, docs/proto-bench-v2/starter-decks.md, Gandalf 1-2 Dec)."
   },
   "cards": [
     {"id": "jeffrey-strongman", "number": 3, "kind": "mosje", "type": "Physical", "name": "Jeffrey", "epithet": "The Strongman", "hp": 120, "weakness": "Creative", "retreat": 2, "ability": "Jeffrey can hold 3 tools.", "attacks": [{"name": "Opdrukken", "cost": ["P"], "damage": 20}, {"name": "Deadlift", "cost": ["P", "*", "*"], "damage": 60}], "art": "assets/mosje-art/Jeffrey-The-Strongman.JPG", "artPos": "50% 22%"},
@@ -102,7 +102,8 @@ globalThis.MOSJES_DECK = {
     {"id": "chefs-special", "number": 85, "kind": "piecie", "subtype": "Food", "cost": 0, "name": "Chef's Special", "text": "Remove 10 damage from one of your Mosjes. With a Ronald in play: look at your opponent's hand and remove 10 per Piecie there instead (at least 10, at most 50).", "art": "assets/piecie-art/Chefs Special.jpeg", "artPos": "50% 40%"},
     {"id": "dikke-taks", "number": 86, "kind": "piecie", "subtype": "Attack", "cost": 2, "name": "Dikke Taks", "text": "Put 10 damage on each of your opponent's Mosjes. Draw 1.", "art": "assets/piecie-art/Dikke Taks.jpeg", "artPos": "50% 40%"},
     {"id": "dubbele-dosis", "number": 87, "kind": "piecie", "subtype": "Trick", "cost": 1, "name": "Dubbele Dosis", "text": "This turn, add 2 to every die in your next attack roll. No effect on Full Combo.", "art": "assets/piecie-art/dubbele-dosis.jpeg", "artPos": "50% 40%"},
-    {"id": "afblijven", "number": 88, "kind": "piecie", "subtype": "Trick", "cost": 0, "name": "Afblijven!", "text": "Until your next turn, only attack damage can touch your Mosjes: no damage 'put on' them and no tools destroyed or taken.", "art": "assets/piecie-art/afblijven-cropped.jpeg", "artPos": "50% 40%"}
+    {"id": "afblijven", "number": 88, "kind": "piecie", "subtype": "Trick", "cost": 0, "name": "Afblijven!", "text": "Until your next turn, only attack damage can touch your Mosjes: no damage 'put on' them and no tools destroyed or taken.", "art": "assets/piecie-art/afblijven-cropped.jpeg", "artPos": "50% 40%"},
+    {"id": "warm-kannetje-melk", "number": 89, "kind": "piecie", "subtype": "Food", "cost": 1, "name": "Warm Kannetje Melk", "text": "Put 10 damage on your opponent's Active. During their next turn it can't use its most expensive attack.", "art": "assets/piecie-art/Warm kannetje melk.jpeg", "artPos": "50% 40%"}
   ],
   "decks": [
     {"id": "obby-crew", "name": "Obby Crew", "starter": false, "cards": {"jeffrey-strongman": 1, "michelle-iron-tuk": 1, "alyssa-bulldozer": 1, "gandoe-cloude-wizard": 1, "youri-speedrunner": 1, "coert-tech-savant": 1, "ronald-dr-phill-osoof": 1, "binti-sharp-tongue": 1, "energy-physical": 3, "energy-digital": 3, "energy-creative": 2, "kannetje-melk": 1, "ronald-kip": 1, "dikke-jonko": 1, "varkenspootjes": 1, "te-hard-gaan": 1, "kleine-taks": 1, "rebouleh": 1, "kan-het": 1, "bowie-stormey": 1, "the-protector": 1, "ff-haaltje-nemen": 1, "gym": 1, "arcade": 1, "bank-chilling": 1}},
