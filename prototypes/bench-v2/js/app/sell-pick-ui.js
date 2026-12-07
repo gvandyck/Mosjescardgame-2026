@@ -9,7 +9,7 @@
   let on = false, done = null;   // done: the "Sold …" line after a sale, shown once
 
   const toggle = () => '<span class="sell-btns"><button class="btn sell-go" data-do="sellmode">Sell cards</button>' +
-    (global.MosjesSellBulk ? '<button class="btn sell-go" data-do="sellbulk">Sell all</button>' : '') + '</span>';
+    (global.MosjesSellBulk ? '<button class="btn sell-go" data-do="sellbulk">Sell bulk</button>' : '') + '</span>';
   const cellCls = (p, id) => (Pick().count(id) ? ' picked' : '') + (Pick().sellable(p, id).length ? '' : ' no-sell');
   function slot(p, id) {
     const n = Pick().count(id), max = Pick().sellable(p, id).length, warn = n > Pick().spare(p, id);   // a deck copy or your last one
@@ -70,7 +70,7 @@
     const still = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) go(); else setTimeout(go, 420);
   }
-  /* "Sell all" (js/app/sell-bulk.js): its own yes/no step, then the same "Sold …" line. */
+  /* "Sell bulk" (js/app/sell-bulk.js): its own yes/no step, then the same "Sold …" line. */
   async function bulk(el, redraw) {
     const r = await global.MosjesSellBulk.ask();
     if (!r || !el.querySelector('.shell-page.coll')) return;

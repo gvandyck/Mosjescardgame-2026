@@ -1,4 +1,4 @@
-/* Bench v2: "Sell all" in the Collection (Gandalf, 7 Dec 2026: "sells all lowest quality cards").
+/* Bench v2: "Sell bulk" in the Collection (Gandalf, 7 Dec 2026: "sells all lowest quality cards").
    One tap, one yes: every SPARE plain copy of grade 8.5 or lower goes to the shop. Always kept: your best copy of every
    card, the copies in your deck, every shiny copy (any finish that isn't 'normal') and every 9, 9.5 and 10 (worth slabbing).
    It pays the single-sell prices (js/app/sell-raw.js) added up, no fee.
@@ -7,7 +7,7 @@
   'use strict';
   const C = () => global.MosjesCopies;
 
-  /* The copies Sell all takes: [{ id, uid, coins }] (coins = what that copy pays when sold on its own). */
+  /* The copies Sell bulk takes: [{ id, uid, coins }] (coins = what that copy pays when sold on its own). */
   function picks(p) {
     const out = [];
     global.MOSJES_DECK.cards.forEach(({ id }) => {
