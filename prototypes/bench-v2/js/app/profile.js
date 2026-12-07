@@ -12,8 +12,12 @@
   const FIN = { holo: '✦ Holo', confetti: '✦ Confetti', vissa: '✦ Vissa' };
 
   function stat(key, label, big, sub) {
-    return '<div class="glass pf-stat" data-k="' + key + '"><small>' + label + '</small><b>' + coin() + num(big) + '</b><span>' + sub + '</span></div>';
+    return tile(key, label, coin() + num(big), sub);
   }
+  const tile = (key, label, big, sub) => '<div class="glass pf-stat" data-k="' + key + '"><small>' + label + '</small><b>' + big + '</b><span>' + sub + '</span></div>';
+  /* Packs opened (7 Dec): not coins. A friend's profile from before that day has no number yet: a dash. */
+  const packsTile = (n) => tile('packs', 'Packs opened', Number.isInteger(n) ? num(n) : '–', Number.isInteger(n) ? 'boosters + free packs' : 'not shared yet');
+  const PACKS_NOTE = 'Packs opened before 7 Dec are counted from the cards still owned, so that part can be a bit low.';
   function topRow(x) {
     const d = def(x.cardId), what = [x.kind === 'slab' ? 'Slab · grade ' + esc(x.grade) : 'Card', FIN[x.finish]].filter(Boolean).join(' · ');
     return '<li><span class="pf-thumb">' + (d && d.art ? '<img src="' + ART(d.art) + '" alt="">' : '') + '</span>' +
@@ -71,11 +75,11 @@
       '<div class="pf-stats">' +
       stat('cards', 'Cards', w.cards.coins, plural(w.cards.n, 'loose copy', 'loose copies')) +
       stat('slabs', 'Slabs', w.slabs.coins, plural(w.slabs.n, 'slab', 'slabs')) +
-      stat('coins', 'Coins', w.coins, 'in your wallet') + '</div>' +
+      stat('coins', 'Coins', w.coins, 'in your wallet') + packsTile(global.MosjesPacksOpened.of(me)) + '</div>' +
       '<section class="glass pf-top"><h3>Most valuable</h3>' +
       (w.top.length ? '<ol>' + w.top.map(topRow).join('') + '</ol>' : '<p class="pf-empty">Nothing yet. Open a pack!</p>') + '</section>' +
       '<div data-pf-friends></div>' +
-      '<p class="pf-note">Loose cards count at what the shop pays for them now. Slabs count at their Market price for their grade and finish, without today’s Heat or Trending.</p>' +
+      '<p class="pf-note">Loose cards count at what the shop pays for them now. Slabs count at their Market price for their grade and finish, without today’s Heat or Trending. ' + PACKS_NOTE + '</p>' +
       '</div>';
     fillFriends(el, fresh === true);
     el.onclick = (ev) => {
@@ -109,7 +113,8 @@
     if (!list.length) return '<section class="glass pf-friends"><h3>Friends</h3><p class="pf-empty">No friends’ profiles yet. They show up here once they open the game.</p></section>';
     return '<section class="glass pf-friends"><h3>Friends</h3><ul>' + list.map((f) =>
       '<li><button class="pf-friend" data-pf-friend="' + esc(f.key) + '"><span class="avatar pf-fav">' + esc(Shell.initials(f.name)) + '</span>' +
-      '<span class="pf-name"><b>' + esc(f.name) + '</b><small>' + plural(f.slabs | 0, 'slab', 'slabs') + ' · ' + (f.owned | 0) + ' / ' + (f.total | 0) + ' cards</small></span>' +
+      '<span class="pf-name"><b>' + esc(f.name) + '</b><small>' + plural(f.slabs | 0, 'slab', 'slabs') + ' · ' + (f.owned | 0) + ' / ' + (f.total | 0) + ' cards' +
+      (Number.isInteger(f.packsOpened) ? ' · ' + plural(f.packsOpened, 'pack', 'packs') + ' opened' : '') + '</small></span>' +
       '<span class="pf-worth">' + coin() + num(f.worth && f.worth.total) + '</span></button></li>').join('') + '</ul></section>';
   }
   let friends = null, friendsOf = null;   // the last list we loaded: picking a showcase slab re-renders the page, which must not fetch it all again
@@ -132,11 +137,11 @@
       '<div class="pf-who"><h2>' + esc(f.name) + '</h2><p>' + (f.owned | 0) + ' / ' + (f.total | 0) + ' different cards · ' + record + '</p></div>' +
       '<div class="pf-total"><small>Estimated worth</small><b data-k="total">' + coin() + num(f.worth && f.worth.total) + '</b><span>cards + slabs + coins</span></div></section>' +
       '<div class="pf-stats">' + stat('cards', 'Cards', f.worth && f.worth.cards, 'loose copies') + stat('slabs', 'Slabs', f.worth && f.worth.slabs, plural(f.slabs | 0, 'slab', 'slabs')) +
-      stat('coins', 'Coins', f.worth && f.worth.coins, 'in their wallet') + '</div>' +
+      stat('coins', 'Coins', f.worth && f.worth.coins, 'in their wallet') + packsTile(f.packsOpened) + '</div>' +
       (S && show.length ? '<div class="pf-show-hd"><small>Their showcase</small></div><section class="pf-show" aria-label="Their showcase slabs">' + show.map((s, i) =>
         '<button class="pf-slab' + (i === 0 ? ' first' : '') + '" data-pf-fslab="' + i + '" aria-label="' + esc((def(s.cardId) || {}).name || '') + ', grade ' + esc(s.grade) + '">' +
         S.slab(s, { width: 'var(--pf-sw)', holo: true }) + '</button>').join('') + '</section>' : '') +
-      '</div>';
+      '<p class="pf-note">' + PACKS_NOTE + '</p></div>';
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-pf-fslab]');
       if (b && global.MosjesMarketLook) global.MosjesMarketLook.open(show[+b.dataset.pfFslab], { title: f.name + '’s showcase' });

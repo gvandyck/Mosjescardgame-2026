@@ -12,7 +12,7 @@
 .pf-total b { display: flex; align-items: center; gap: 10px; font: 800 44px/1 var(--font-head); color: var(--ui-text); }
 .pf-total span, .pf-stat span { color: var(--ui-muted); font: 500 12.5px/1.3 var(--font-body); }
 
-.pf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pf-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }   /* 4 tiles: 2×2 on a phone */
 .pf-stat { display: flex; flex-direction: column; gap: 6px; padding: 14px 12px; min-width: 0; }
 .pf-stat b { display: flex; align-items: center; gap: 6px; font: 800 22px/1 var(--font-head); color: var(--ui-text); white-space: nowrap; }
 
@@ -34,7 +34,8 @@
 .dash-top a.who:hover b { text-decoration: underline; }
 .dash-top a.who:focus-visible { outline: 3px solid var(--brand-red); outline-offset: 3px; }
 
-@media (max-width: 420px) { .pf-stat b { font-size: 18px; } .pf-total b { font-size: 38px; } }
+@media (min-width: 640px) { .pf-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .pf-total b { font-size: 38px; } }
 @media (min-width: 1100px) {
   .profile-page { max-width: 880px; margin: 0 auto; width: 100%; padding-bottom: 24px; }
   .pf-hero { grid-template-columns: auto minmax(0, 1fr) auto; padding: 24px; }

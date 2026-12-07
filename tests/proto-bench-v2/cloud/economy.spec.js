@@ -103,7 +103,8 @@ test('Everything a player earns lands in their cloud account', async ({ page, re
   await saved(page);
   s = await server(request);
   expect(s.coins).toBe(coins + 60);
-  expect(s.stats).toEqual({ games: 2, wins: 1, losses: 1 });
+  expect(s.stats).toMatchObject({ games: 2, wins: 1, losses: 1 });
+  expect(s.stats.packsOpened).toBe(7);   // 7 Dec: every opened pack is counted, and it is in the cloud save
 
   // 6. Reload: the game shows exactly what the server has.
   await page.reload();

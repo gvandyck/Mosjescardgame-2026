@@ -109,6 +109,8 @@
       if (!me || !(me.packs[packId] > 0)) return null;
       const rolled = Store.roll(packId), out = [];
       Save.changeMe((p) => {
+        const O = global.MosjesPacksOpened;
+        p.stats = Object.assign({}, p.stats, { packsOpened: O.of(p) + 1 });   // counted before its cards go in (js/app/packs-opened.js)
         p.packs[packId] -= 1;
         if (p.packs[packId] <= 0) delete p.packs[packId];
         rolled.forEach(({ id, finish }) => {

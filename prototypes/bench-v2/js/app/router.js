@@ -82,6 +82,8 @@
   function upgradeSave() {
     const C = global.MosjesCopies, me = Save.current() && C && Save.me();
     if (me && C.needsUpgrade(me)) Save.changeMe((p) => { C.upgradeAll(p); });
+    const O = global.MosjesPacksOpened;   // 7 Dec: a save from before the count gets it once, from its cards
+    if (me && O && !O.has(me)) Save.changeMe((p) => { O.ensure(p); });
   }
 
   global.addEventListener('hashchange', () => show(location.hash.slice(1)));

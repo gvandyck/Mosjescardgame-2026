@@ -121,7 +121,7 @@ test('Profile: friends are listed; tapping one opens their profile (worth, recor
       p.copies = { [ids.rare]: [{ finish: 'normal', scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 3 } }] };
       window.MosjesCopies.sync(p);
       p.slabs.push({ id: 'ss1', cardId: ids.rare, grade: 10, finish: 'holo', at: 1, cert: 5 });
-      p.stats = { games: 4, wins: 3, losses: 1 };
+      p.stats = { games: 4, wins: 3, losses: 1, packsOpened: 12 };
     });
     S.use(S.findByName('Gandalf').id);
   }, ids);
@@ -129,10 +129,12 @@ test('Profile: friends are listed; tapping one opens their profile (worth, recor
   const friend = page.locator('#screen .pf-friends .pf-friend');
   await expect(friend).toHaveCount(1);
   await expect(friend).toContainText('Sander');
+  await expect(friend).toContainText('12 packs opened');
   await friend.click();
   await expect(page.locator('#screen .profile-page.friend')).toHaveCount(1);
   await expect(page.locator('#screen .pf-who h2')).toHaveText('Sander');
   await expect(page.locator('#screen .pf-who p')).toContainText('3 wins · 1 loss');
+  await expect(page.locator('#screen .pf-stat[data-k=packs] b')).toHaveText('12');
   await expect(page.locator('#screen .pf-show .pf-slab')).toHaveCount(1);
   await page.locator('#screen .pf-slab').click();
   await expect(page.locator('.mk-look')).toHaveCount(1);
@@ -144,7 +146,7 @@ test('Profile: friends are listed; tapping one opens their profile (worth, recor
 test('Profile: the public summary has the right shape and no private numbers', async ({ page }) => {
   const { ids } = await seed(page);
   const s = await page.evaluate(() => window.MosjesShare.summary(window.MosjesSave.me()));
-  expect(Object.keys(s).sort()).toEqual(['games', 'losses', 'name', 'owned', 'showcase', 'slabs', 'total', 'updatedAt', 'wins', 'worth']);
+  expect(Object.keys(s).sort()).toEqual(['games', 'losses', 'name', 'owned', 'packsOpened', 'showcase', 'slabs', 'total', 'updatedAt', 'wins', 'worth']);
   expect(Object.keys(s.worth).sort()).toEqual(['cards', 'coins', 'slabs', 'total']);
   expect(s.showcase).toHaveLength(1);
   expect(Object.keys(s.showcase[0]).every((k) => ['cardId', 'grade', 'finish', 'cert', 'scores'].includes(k))).toBe(true);
@@ -173,3 +175,73 @@ test('Lobby: opening it publishes your profile for friends', async ({ page }) =>
   await page.evaluate(() => { window.__pub = 0; window.MosjesShare.publish = async () => { window.__pub++; return false; }; window.Shell.go('login'); window.Shell.go('dashboard'); });
   await expect.poll(() => page.evaluate(() => window.__pub)).toBeGreaterThan(0);
 });
+
+// Gandalf, 7 Dec 2026: "statistic per profile showing how many packs a player has opened".
+for (const [name, viewport, mobile] of SIZES) {
+  test.describe('packs opened, ' + name, () => {
+    test.use({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
+
+    test('every opened pack counts (booster and free pack) and survives a reload; selling cards does not lower it', async ({ page }) => {
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      await seed(page);
+      await page.goto(URL + '#profile');
+      const n = page.locator('#screen .pf-stat[data-k=packs] b');
+      await expect(n).toHaveText('0');
+      await page.evaluate(() => {
+        const S = window.MosjesStore;
+        S.buy('obby-crew', 5); S.claimFree();
+        for (const id of ['obby-crew', 'obby-crew', 'free-weekly']) S.open(id);
+        S.open('free-weekly');   // none left: counts nothing
+      });
+      await page.reload();
+      await expect(n).toHaveText('3');
+      await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.copies = {}; p.collection = {}; }));
+      await page.reload();
+      await expect(n).toHaveText('3');
+      expect(await page.evaluate(() => window.MosjesShare.summary(window.MosjesSave.me()).packsOpened)).toBe(3);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/packs-opened-' + name + '.png' });
+      expect(errors).toEqual([]);
+    });
+
+    test('a save from before the count gets it once from its cards (the starter deck is not a pack)', async ({ page }) => {
+      await seed(page);
+      await page.evaluate(() => {
+        const uid = (t, i) => 'c' + t.toString(36) + String(i).padStart(6, '0');
+        const at = Date.UTC(2026, 11, 3), card = (t, i) => ({ uid: uid(t, i), finish: 'normal', scores: { centering: 9, corners: 9, surface: 9, print: 9, v: 2 } });
+        window.MosjesSave.changeMe((p) => {
+          const l = [];
+          for (let i = 0; i < 30; i++) l.push(card(at, i));                      // the starter deck
+          for (let i = 0; i < 5; i++) l.push(card(at + 60000, i));               // a booster
+          for (let i = 0; i < 3; i++) l.push(card(at + 120000 + i, i));          // a free pack, a few ms apart
+          l.push(card(at + 180000, 0));                                          // what is left of another pack
+          p.starterDeck.at = at;
+          delete p.stats.packsOpened;
+          p.copies = { gym: l }; p.collection = { gym: l.length };
+        });
+      });
+      await page.goto(URL + '#profile');
+      await expect(page.locator('#screen .pf-stat[data-k=packs] b')).toHaveText('3');
+      expect(await page.evaluate(() => window.MosjesSave.me().stats.packsOpened)).toBe(3);   // written down
+    });
+
+    test('a friend profile published before the count shows a dash, not a made-up 0', async ({ page }) => {
+      await seed(page);
+      await page.evaluate(() => {
+        const old = { key: 'old', name: 'Martin', updatedAt: 1, worth: { total: 500, cards: 0, slabs: 0, coins: 500 }, owned: 3, total: 75, slabs: 0, wins: 0, losses: 0, games: 0, showcase: [] };
+        window.MosjesShare.publish = async () => false;
+        window.MosjesShare.list = async () => [old];
+        window.MosjesShare.get = async () => old;
+      });
+      await page.evaluate(() => window.Shell.go('profile'));
+      const friend = page.locator('#screen .pf-friend');
+      await expect(friend).toContainText('Martin');
+      await expect(friend).not.toContainText('opened');
+      await friend.click();
+      await expect(page.locator('#screen .pf-stat[data-k=packs] b')).toHaveText('–');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/packs-opened-old-friend-' + name + '.png' });
+    });
+  });
+}

@@ -33,6 +33,16 @@ describe('Shared profile rules: benchProfiles', () => {
     await assertFails(deleteDoc(doc(as('gan'), 'benchProfiles/san')));
     await assertSucceeds(deleteDoc(doc(as('san'), 'benchProfiles/san')));
   });
+  it('packs opened is optional (a tab from before 7 Dec publishes without it) and a plain count', async () => {
+    const db = as('gan'), p = (o) => setDoc(doc(db, 'benchProfiles/gan'), prof(o));
+    await assertSucceeds(p({}));
+    await assertSucceeds(p({ packsOpened: 0 }));
+    await assertSucceeds(p({ packsOpened: 644 }));
+    await assertSucceeds(p({}));   // and an old tab may publish over a newer profile
+    await assertFails(p({ packsOpened: -1 }));
+    await assertFails(p({ packsOpened: 1.5 }));
+    await assertFails(p({ packsOpened: '<img src=x>' }));
+  });
   it('up to 3 showcase slabs, with their condition scores', async () => {
     const db = as('gan');
     await assertSucceeds(setDoc(doc(db, 'benchProfiles/gan'), prof({ showcase: [] })));
