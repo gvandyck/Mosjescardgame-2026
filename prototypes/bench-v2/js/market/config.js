@@ -76,11 +76,11 @@
       gradeFinish: [['normal', 8.5, 12], ['normal', 9, 28], ['normal', 9.5, 10], ['normal', 10, 4],
         ['holo', 8.5, 12], ['holo', 9, 20], ['holo', 9.5, 9], ['holo', 10, 5]],
       confetti: [['confetti', 9, 70], ['confetti', 9.5, 20], ['confetti', 10, 10]],
-      priceFactor: [0.7, 1.3]
+      priceFactor: [1.0, 1.3]                // never a discount: buy cheap + quick sell was free coins (Gandalf, 7 Dec: close loopholes)
     },
 
     /* ---------- Trade offers (section 7) ---------- */
-    trades: { perCycle: [1, 2], days: 1, valueRange: [0.9, 1.15], gradeSteps: [-0.5, 0, 0.5], nearestCards: 5 },
+    trades: { perCycle: [1, 2], days: 1, valueRange: [0.85, 1.0], gradeSteps: [-0.5, 0, 0.5], nearestCards: 5 },
 
     /* ---------- history ---------- */
     historyEveryHours: 6,                    // one point of the 7-day line every 6 hours

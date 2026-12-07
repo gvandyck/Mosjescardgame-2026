@@ -14,7 +14,7 @@
   const scores = (g, rng) => global.MosjesCopies.scoresFor(g, rng);
 
   /* One Weekly Deal: card by drop level (Common 60 / Rare 30 / Chase 10), grade + finish from config.deals.gradeFinish,
-     price = live price × random(0.7–1.3), fixed when the deal is made. */
+     price = live price × random(1–1.3), fixed when the deal is made. */
   function rollDeal(rng, priceOf, now, table) {
     const D = C().deals;
     const level = pickWeighted(D.level, (r) => r[1], rng)[0];
@@ -27,7 +27,7 @@
   }
 
   /* One Trade offer for a slab you own: the Market gives a different card with a grade near yours (same finish;
-     never a Confetti 10 unless yours is one) plus coins, so what you get is 90%–115% of the live value you give. */
+     never a Confetti 10 unless yours is one) plus coins, so what you get is 85%–100% of the live value you give (never a profit). */
   function makeTrade(slab, rng, priceOf, now) {
     const T = C().trades, give = priceOf(slab.cardId, slab.grade, slab.finish || 'normal');
     const target = give * (T.valueRange[0] + rng() * (T.valueRange[1] - T.valueRange[0]));
