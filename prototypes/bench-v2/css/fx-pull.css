@@ -13,7 +13,9 @@
 .rrow { position: relative; isolation: isolate; }
 .rslot.pfx-lit { position: relative; }
 #screen:has(.pull-aura) { overflow-x: clip; }
-.rslot.pfx-lit .rinfo { background: var(--ui-bg-base); border-radius: 99px; padding: 0 8px; }   /* the tag stays readable on the light */
+.rslot.pfx-lit .rinfo { text-shadow: 0 0 3px var(--ui-bg-base), 0 0 6px var(--ui-bg-base), 0 0 10px var(--ui-bg-base); }   /* the tag stays readable on the light, with no black pill */
+/* The Confetti tag is gradient-filled text: a text-shadow would paint over its letters. */
+.rslot.pfx-lit .rinfo .r-confetti { text-shadow: none; filter: drop-shadow(0 0 2px var(--ui-bg-base)) drop-shadow(0 0 5px var(--ui-bg-base)); }
 
 /* The light is the card's own size, behind it. */
 .pull-aura {
@@ -21,9 +23,11 @@
   animation: pull-aura calc(var(--dur-move) * var(--fx-k) * 1.4) var(--ease-out) calc(var(--dur-move) * var(--fx-k)) both;   /* as the card comes round */
 }
 @keyframes pull-aura { from { transform: scale(.86); opacity: 0; } }
+/* A box-shadow paints nothing inside its own box, which showed as a black slab round a tilted or breathing card
+   (Gandalf, 7 Dec). So the box sits 16px inside the card, always covered, and the spreads carry the light back out. */
 .pull-halo {
-  position: absolute; inset: 0; border-radius: 5.45% / 3.9%; opacity: .8;
-  box-shadow: 0 0 12px 3px var(--g0), -18px -18px 34px 2px var(--g1), 18px -18px 34px 2px var(--g2), 18px 18px 34px 2px var(--g3), -18px 18px 34px 2px var(--g4);
+  position: absolute; inset: 16px; border-radius: 12px; opacity: .8;
+  box-shadow: 0 0 12px 19px var(--g0), -18px -18px 34px 18px var(--g1), 18px -18px 34px 18px var(--g2), 18px 18px 34px 18px var(--g3), -18px 18px 34px 18px var(--g4);
   animation: pull-breathe calc(var(--pull-t, var(--dur-pull-holo)) * var(--fx-k) * .7) ease-in-out infinite alternate;
 }
 @keyframes pull-breathe { to { transform: scale(1.035); } }
