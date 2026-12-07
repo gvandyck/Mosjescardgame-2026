@@ -200,3 +200,23 @@ describe('Slab Market rules: records', () => {
     await assertFails(setDoc(doc(as('two'), 'marketPlayers/buy'), { seen: {} }));
   });
 });
+
+describe('Slab Market rules: an older version cannot swap the Daily Deals back', () => {
+  const plan = (week) => ({ trendPlan: { week, times: [] }, dealIds: ['d' + week] });
+  const w = () => doc(as('two'), 'market/world');
+  beforeEach(() => seed((db) => setDoc(doc(db, 'market/world'), world(plan('2026-12-07#5')))));
+  it('deals of an older mix are refused', async () => {
+    await assertFails(updateDoc(w(), plan('2026-12-07#4')));
+    await assertFails(updateDoc(w(), plan('2026-12-08#4')));
+    await assertFails(updateDoc(w(), plan('2026-11-30')));
+  });
+  it('the next day and a newer mix go through, and so does a move that leaves the deals alone', async () => {
+    await assertSucceeds(updateDoc(w(), { heat: { gandoe: 1.02 } }));
+    await assertSucceeds(updateDoc(w(), plan('2026-12-08#5')));
+    await assertSucceeds(updateDoc(w(), plan('2026-12-08#10')));
+    await assertFails(updateDoc(w(), plan('2026-12-08#9')));
+  });
+  it('the admin can still reset the market', async () => {
+    await assertSucceeds(setDoc(doc(as('gandalf', 'gandalf@test.nl'), 'market/world'), world()));
+  });
+});

@@ -20,9 +20,10 @@ const open = [];
 // A friend left over from the test before would keep running the market in the emptied database (without the config below).
 test.afterEach(async () => { await Promise.all(open.splice(0).map((c) => c.close())); });
 
-async function join(browser, email, name, slabs) {
+async function join(browser, email, name, slabs, before) {
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   open.push(ctx);
+  if (before) await before(ctx);
   const page = await ctx.newPage();
   page.errors = []; page.on('pageerror', (e) => page.errors.push(e.message));
   await page.goto(URL);
@@ -324,4 +325,30 @@ test('undo: a Market slab, a Daily Deal and a friend’s listing go back, with t
   expect((await docs(request, 'listings'))[0].status).toBe('open');
   expect((await bob.evaluate((x) => MarketService.buyListing(x), listed.listing.id)).error).toBeUndefined();
   expect(anna.errors.concat(bob.errors)).toEqual([]);
+});
+
+// Gandalf, 7 Dec: "daily deals keep switching between sshhh popo komt & kannetje melk". A tab opened before the deal mix went
+// from 4 to 5 makes three other deals, and the two games kept writing theirs over each other.
+const olderVersion = (ctx) => ctx.route('**/js/market/config.js*', async (route) => {
+  const res = await route.fetch(), body = (await res.text()).replace(/mix: [0-9]+/, 'mix: 4');
+  await route.fulfill({ response: res, body });
+});
+test('a friend still on an older version does not swap the Daily Deals back', async ({ browser, request }) => {
+  const anna = await join(browser, 'anna@test.nl', 'Anna', []);
+  await anna.goto(URL + '#market');
+  await expect(anna.locator('.mk-deals .mk-deal')).toHaveCount(3);
+  const ids = async () => (await docs(request, 'market')).find((d) => d._id === 'world').dealIds.join();
+  const today = await ids();
+  const bob = await join(browser, 'bob@test.nl', 'Bob', [], olderVersion);
+  expect(await bob.evaluate(() => MosjesMarketConfig.deals.mix)).toBe(4);
+  await bob.goto(URL + '#market');
+  await expect(bob.locator('.mk-deals .mk-deal')).toHaveCount(3);
+  const seen = new Set();
+  for (let i = 0; i < 25; i++) { seen.add(await ids()); await anna.waitForTimeout(200); }
+  expect([...seen]).toEqual([today]);
+  const shown = (page) => page.evaluate(() => MarketService.getWeeklyDeals().then((r) => r.deals.map((d) => d.id).sort().join()));
+  const want = today.split(',').sort().join();
+  expect(await shown(anna)).toBe(want);
+  expect(await shown(bob)).toBe(want);   // the older tab sees the same three
+  expect([...anna.errors, ...bob.errors]).toEqual([]);
 });
