@@ -154,7 +154,7 @@
       if (pick) { if (st.step === 'sealed') { wanted = pick.dataset.pick; draw(el); wanted = null; } return; }
       const f = ev.target.closest('[data-flip]');
       if (f) {
-        if (global.MomentFx && MomentFx.busy()) return;
+        if (global.MomentFx && MomentFx.busy() && !(global.MosjesPullFx && global.MosjesPullFx.soft())) return;   // a pull celebration never holds up a tap
         const i = +f.dataset.flip;
         // Phase 76 (D-01..D-03): a big card builds up first; the flip itself is unchanged.
         global.MosjesPackFx.tease(el, i, st.res.cards[i], () => { if (Reveal.flip(el, i)) flipped(el, i); });

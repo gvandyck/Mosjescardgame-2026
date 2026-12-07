@@ -87,7 +87,7 @@
   --dur-step: 650ms;
   /* Phase 76 moments outside battle (76-CONTEXT D-01..D-12). A 10 is about 4.2 s (seal + bars + roll + hit-stop + slam). */
   --dur-tease: 900ms;        /* Rare / Holo build-up (D-02) */
-  --dur-tease-top: 1500ms;   /* Confetti build-up (D-01) */
+  --dur-tease-top: 1500ms;   /* Confetti / Wavey shake (D-01, calmer 7 Dec) */
   --dur-flash: 250ms;
   --dur-seal: 1000ms;        /* slide + snap + label + shine (D-10) */
   --dur-bars: 900ms;         /* four score bars (D-05) */
@@ -102,8 +102,8 @@
   --tease-wavey: #86c9ff;    /* a Wavey pull: soft blue (design 7 Dec, PACKS-UPDATE) */
   /* Foil pull celebration (js/app/fx-pull.js): longer for a better finish. --foil-1..5 = the --foil-rainbow stops one by one. */
   --dur-pull-holo: 1500ms;
-  --dur-pull-confetti: 2600ms;
-  --dur-pull-wavey: 3800ms;
+  --dur-pull-confetti: 2000ms;
+  --dur-pull-wavey: 2600ms;
   --foil-1: #ff5fc4; --foil-2: #ffd36e; --foil-3: #6dffc9; --foil-4: #62a0ff; --foil-5: #c58bff;
   --fx-k: 1;
   --fx-shake: 10px;

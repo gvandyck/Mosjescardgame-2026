@@ -1,6 +1,6 @@
 /* Bench v2: the small pieces of the pull celebration (js/app/fx-pull.js): the big word and the flying bits.
    The spread is worked out from the piece's number (golden angle), so every pull of a finish looks the same.
-   window.MosjesPullBits = { word(text), burst(box, o), rain(box, n, w, h) }. Styles: css/fx-pull.css. */
+   window.MosjesPullBits = { el(tag, cls, parent), word(text), burst(box, o) }. Styles: css/fx-pull.css. */
 (function (global) {
   'use strict';
   const GOLD = 137.508;   // degrees between two pieces: an even spread without a pattern
@@ -36,16 +36,5 @@
     }
   }
 
-  /* A second wave: sparkles raining down over the whole screen (Wavey only). */
-  function rain(box, n, w, h) {
-    for (let i = 0; i < n; i++) {
-      const b = el('i', 'pull-bit rain star c' + (i % 5), box);
-      set(b, {
-        left: px(((i * 0.618034) % 1) * w), top: '-24px',
-        '--ty': px(h * (0.55 + (i % 5) / 10)), '--size': px(10 + (i * 7) % 14), '--d': ((i % 8) / 20).toFixed(2)
-      });
-    }
-  }
-
-  global.MosjesPullBits = { el, word, burst, rain };
+  global.MosjesPullBits = { el, word, burst };
 })(window);
