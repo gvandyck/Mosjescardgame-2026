@@ -49,7 +49,7 @@ test('a Market slab on the card page and both sides of a Trade offer open big to
   await page.evaluate(() => window.MarketService.quickSell('b'));
   await page.evaluate(() => window.MosjesMarketScreens.open('gandoe-cloude-wizard'));
   await page.locator('#screen [data-lookoffer^="stock:"]').click();
-  await expect(page.locator('.mk-look')).toContainText('Sold by the Market');
+  await expect(page.locator('.mk-look')).toContainText(/Sold by (the Market|Trader)/);   // traders can afford it now that they pay less
   await expect(page.locator('.mk-look [data-look=go]')).toContainText('Buy');
   await page.locator('.mk-look [data-look=close]').first().click();
   await expect(page.locator('.mk-look')).toHaveCount(0);

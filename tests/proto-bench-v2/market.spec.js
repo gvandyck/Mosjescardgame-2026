@@ -65,10 +65,10 @@ test.describe('desktop 1920x1080', () => {
     await page.evaluate(() => window.MosjesSlabs.open('a'));
     await page.locator('#screen [data-do=sell]').click();
     await expect(page.locator('#screen .mk-quick')).toContainText(/Trader (Finn|Sara) offers/);
-    // Kannetje Melk has its own price since 6 Dec (js/market/card-values.js), so work it out: a flipper pays 70% of its grade-9
+    // Kannetje Melk has its own price since 6 Dec (js/market/card-values.js), so work it out: a flipper pays 10.5% of its grade-9
     // value (Heat 1, without the supply bonus).
     const g9 = await page.evaluate(() => window.MosjesMarketPrices.gradePrice('kannetje-melk', 9));
-    const quick = Math.floor(Math.round(g9) * 0.7);
+    const quick = Math.floor(Math.round(g9) * 0.105);
     await expect(page.locator('#screen .mk-quick .mk-price b')).toHaveText(String(quick));
     if (SHOTS) await page.screenshot({ path: SHOTS + '/market-sell-sheet-1920.png' });
     await page.locator('#screen [data-do=quick]').click();
@@ -95,8 +95,9 @@ test.describe('desktop 1920x1080', () => {
     expect(errors).toEqual([]);
   });
 
-  test('quick sells are 5 a day (Gandalf, 6 Dec: slow the Market down): the sheet counts them, the 6th is blocked, listing still works', async ({ page }) => {
+  test('with a daily limit switched on (off since 7 Dec): the sheet counts the quick sells, the 6th is blocked, listing still works', async ({ page }) => {
     const errors = await seeded(page);
+    await page.evaluate(() => { window.MosjesMarketConfig.dailySellLimit = 5; });
     await page.evaluate(() => window.MosjesSlabs.open('a'));
     await page.locator('#screen [data-do=sell]').click();
     await expect(page.locator('#screen [data-quick-left]')).toHaveText('5 of 5 quick sells left today.');

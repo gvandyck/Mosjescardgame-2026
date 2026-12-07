@@ -162,27 +162,28 @@ describe('selling and buying', () => {
     const coins = me().coins, live = W.price('kannetje-melk', 10, 'normal');
     expect(live).toBe(600);
     const r = await M.quickSell(s.id);
-    expect(r.coins).toBe(420);   // a flipper pays 70%
+    expect(r.coins).toBe(63);   // a flipper pays 10.5%
     expect(r.buyer).toMatch(/^Trader (Finn|Sara)$/);
-    expect(me().coins).toBe(coins + 420);
+    expect(me().coins).toBe(coins + 63);
     expect(me().slabs.length).toBe(0);
     expect(W.load().heat['kannetje-melk']).toBeCloseTo(0.94);
     const card = await M.getCard('kannetje-melk');
     expect(card.stock.length).toBe(1);
     expect(card.stock[0].price).toBe(Math.round(564 * 1.3));
+    Save.changeMe((p: any) => { p.coins += 1000; });
     const b = await M.buy(card.stock[0].id);
     expect(b.price).toBe(733);
     expect(me().slabs.length).toBe(1);
     expect(b.slab.owner).toBeUndefined();
-    expect(me().coins).toBe(coins + 420 - 733);   // a round trip loses coins
+    expect(me().coins).toBe(coins + 63 + 1000 - 733);   // a round trip loses coins
   });
-  it('dailyQuickSellLimit (off by default) caps quick sells per day', async () => {
-    CFG.dailyQuickSellLimit = 1;
+  it('dailySellLimit (off by default) caps quick sells per day', async () => {
+    CFG.dailySellLimit = 1;
     try {
       const a = giveSlab({ cardId: 'kannetje-melk', grade: 8 }), b = giveSlab({ cardId: 'kannetje-melk', grade: 8 });
       expect((await M.quickSell(a.id)).error).toBeFalsy();
       expect((await M.quickSell(b.id)).error).toMatch(/per day/);
-    } finally { CFG.dailyQuickSellLimit = 0; }
+    } finally { CFG.dailySellLimit = 0; }
   });
   it('a listed slab is locked: no quick sell, no second listing, no trade; the showcase drops it; cancel frees it; time ends → back in the vault', async () => {
     const s = giveSlab({ cardId: 'kannetje-melk', grade: 9 });
@@ -252,7 +253,9 @@ describe('Daily Deals', () => {
   });
 });
 
-describe('the resale wait on bought slabs (Gandalf, 6 Dec: no buy-and-flip; 7 Dec: 1 hour)', () => {
+describe('the resale wait on bought slabs, when it is switched on (off since 7 Dec)', () => {
+  beforeEach(() => { CFG.resaleWaitMinutes = 60; });
+  afterEach(() => { CFG.resaleWaitMinutes = 0; });
   it('a Daily Deal you buy cannot be quick-sold or listed for an hour, then it can; a slab you own is never held', async () => {
     const mine = giveSlab({ cardId: 'gym', grade: 8 });
     const d = (await M.getWeeklyDeals()).deals[0];
@@ -281,22 +284,25 @@ describe('the resale wait on bought slabs (Gandalf, 6 Dec: no buy-and-flip; 7 De
 });
 
 describe('Trade offers', () => {
-  it('value you get is 85%–100% of the live value you give; same finish; a grade within ½; never makes (or takes) a numbered topper', () => {
+  it('a card priced under what you give, a tenth of the difference in coins; same finish; a grade within ½; never makes (or takes) a numbered topper', () => {
     const r = rng(31), price = (id: string, g: number, f: string) => Pr.live(id, g, f, 1, false);
     const pool = ctx.MOSJES_DECK.cards.map((c: any) => c.id), fins = ['normal', 'holo', 'confetti'];
+    let close = 0, offers = 0;
     for (let i = 0; i < 3000; i++) {
       const slab = { id: 'x', cardId: pool[Math.floor(r() * pool.length)], grade: 7 + Math.floor(r() * 7) * 0.5, finish: fins[Math.floor(r() * 3)] };
       const o = Of.makeTrade(slab, r, price, 0);
       if (slab.finish === 'confetti' && slab.grade === 10) { expect(o).toBeNull(); continue; }
       expect(o).toBeTruthy();
-      const give = price(slab.cardId, slab.grade, slab.finish), got = o.getValue + o.coins;
-      expect(got).toBeGreaterThanOrEqual(give * 0.85 - 1);
-      expect(got).toBeLessThanOrEqual(give * 1.0 + 1);
+      const give = price(slab.cardId, slab.grade, slab.finish);
+      expect(o.getValue + o.coins).toBeLessThanOrEqual(give + 1);
+      expect(o.coins).toBeLessThanOrEqual(Math.floor((give - o.getValue) * CFG.trades.coinShare));
+      offers++; if (o.getValue >= give * 0.7) close++;
       expect(o.get.cardId).not.toBe(slab.cardId);
       expect(o.get.finish).toBe(slab.finish);
       expect(o.get.grade).toBeLessThanOrEqual(slab.grade + 0.5);
       expect(o.get.finish === 'confetti' && o.get.grade === 10).toBe(false);
     }
+    expect(close / offers).toBeGreaterThan(0.9);   // still a fair swap: nearly always a card worth most of yours
   });
   it('1–2 offers a week from your vault; accept swaps the slabs and pays the coins; a listed slab can\'t be traded', async () => {
     const a = giveSlab({ cardId: 'kannetje-melk', grade: 9 }), b = giveSlab({ cardId: 'kleine-taks', grade: 8 });
@@ -359,12 +365,12 @@ describe('supply: how many exist moves the price (Gandalf, 7 Dec)', () => {
     const a = giveSlab({ cardId: 'gym', grade: 8 });
     const q = await M.quote(a.id);
     expect(q.live).toBe(Math.round(plain * 1.3));
-    expect(q.quick).toBe(Math.floor(Math.round(plain) * 0.7));
-    expect((await M.quickSell(a.id)).coins).toBe(Math.floor(Math.round(plain) * 0.7));
+    expect(q.quick).toBe(Math.floor(Math.round(plain) * 0.105));
+    expect((await M.quickSell(a.id)).coins).toBe(Math.floor(Math.round(plain) * 0.105));
     W.reset();
     set({ 'gym|normal': 50 });
     const b = giveSlab({ cardId: 'gym', grade: 8 });
-    expect((await M.quickSell(b.id)).coins).toBe(Math.floor(Math.round(plain * 0.8) * 0.7));
+    expect((await M.quickSell(b.id)).coins).toBe(Math.floor(Math.round(plain * 0.8) * 0.105));
   });
   it('a Daily Deal is never a numbered topper (Confetti 10)', () => {
     const r = rng(41);
@@ -417,11 +423,11 @@ describe('the traders (Gandalf, 7 Dec): 10 with limited money, and a cheap fallb
     s.coins['bot:npc-max'] = 15000;
     expect(N().pay(s, '2027-01-31').coins['bot:npc-max']).toBe(15000);
   });
-  it('a collector pays 120% for a friend of theirs; the wallet drops by what you get', () => {
+  it('a collector pays the most (11%) for a friend of theirs', () => {
     const coert = ctx.MOSJES_DECK.cards.find((c: any) => c.name === 'Coert').id;
     const q = N().quote(N().pay(null, '2026-12-02'), [], coert, 200, W.now());
     expect(q.trader.name).toBe('Trader Fleur');
-    expect(q.price).toBe(240);
+    expect(q.price).toBe(22);
   });
   it('nobody can pay: the Market still buys, for 10%, and asks 120% for it', async () => {
     broke();
@@ -452,13 +458,13 @@ describe('the traders (Gandalf, 7 Dec): 10 with limited money, and a cheap fallb
     CFG.npcs.buyListings = true;
     try {
     const cheap = giveSlab({ cardId: 'kannetje-melk', grade: 10 }), dear = giveSlab({ cardId: 'gym', grade: 8 });
-    await M.listForPlayers(cheap.id, 300, 3);
+    await M.listForPlayers(cheap.id, 60, 3);   // at most what a trader pays
     await M.listForPlayers(dear.id, 5000, 3);
     const coins = me().coins, clocks = CFG.npcs.takeHours;
     CFG.npcs.takeHours = { big: [1000, 1000], other: [1000, 1000] };   // no rival strikes during this day
     await M.dev.jump(24 * 3600e3);
     CFG.npcs.takeHours = clocks;
-    expect(me().coins).toBe(coins + 300);
+    expect(me().coins).toBe(coins + 60);
     expect(me().slabs.map((x: any) => x.id)).toEqual([dear.id]);
     const sold = W.load().sales.find((x: any) => x.kind === 'listing');
     expect(sold.buyer).toMatch(/^bot:npc-/);

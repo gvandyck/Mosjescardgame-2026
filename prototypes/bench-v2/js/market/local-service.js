@@ -124,7 +124,7 @@
       W.tick(); heal();
       const s = slabOf(me(), slabId);
       if (!s) return fail('That slab is not in your vault.');
-      const lim = C().dailyQuickSellLimit, qs = W.load().quickSells[me().id], used = qs && qs.day === T().dayKey(W.now()) ? qs.n : 0;
+      const lim = C().dailySellLimit, qs = W.load().quickSells[me().id], used = qs && qs.day === T().dayKey(W.now()) ? qs.n : 0;
       const offer = offerFor(s);
       return ok({ live: quote(s), quick: offer.price, buyer: offer.trader ? offer.trader.name : null, capped: offer.capped, maxList: global.MosjesResale.maxList(quote(s)), change: change(s.cardId), line: line(s.cardId, s.grade, s.finish || 'normal'), trending: W.trendingNow(s.cardId),
         quickLeft: lim ? Math.max(0, lim - used) : null });   // quick sells left today (null = no limit)
@@ -147,7 +147,7 @@
       if (global.MosjesCopies.secret(s.finish)) return fail(NOT_FOR_SALE);
       if (holdMsg(s)) return fail(holdMsg(s));
       const day = T().dayKey(W.now()), q = st.quickSells[p.id] = st.quickSells[p.id] && st.quickSells[p.id].day === day ? st.quickSells[p.id] : { day, n: 0 };
-      if (C().dailyQuickSellLimit && q.n >= C().dailyQuickSellLimit) return fail('You can sell ' + C().dailyQuickSellLimit + ' slabs to the Market per day.');
+      if (C().dailySellLimit && q.n >= C().dailySellLimit) return fail('You can sell ' + C().dailySellLimit + ' slabs to the Market per day.');
       const offer = offerFor(s), pay = offer.price, trader = offer.trader;
       let moved = null;
       Save.changeMe((x) => { moved = removeSlab(x, slabId); if (moved) { x.coins += pay; B().close(x); } });
