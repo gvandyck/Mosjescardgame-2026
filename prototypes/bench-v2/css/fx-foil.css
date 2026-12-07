@@ -3,21 +3,23 @@
    a foil in a list only while it is on screen; the big one-card views (card pop-up, slab viewer, Look closer, sell page)
    are named below, so a copy switch follows that copy's finish by itself. The card face itself is unchanged; hover tilt works on top.
    Cheap on purpose (15+ foils on a phone): one layer per card, transform and opacity only, no blur, no blend mode.
-   Colours: Holo pink-gold, Confetti rainbow, Wavey ice and gold. Nothing here knows the grade. */
-:is(.mc.shim, .coll-view-card .mc, .detail-stage .mc, .cz-card .mc, .sell-stage .mc).fin-holo { --s1: var(--foil-2); --s2: var(--foil-2); --s3: var(--foil-1); --s4: var(--foil-1); }
-:is(.mc.shim, .coll-view-card .mc, .detail-stage .mc, .cz-card .mc, .sell-stage .mc).fin-confetti { --s1: var(--foil-1); --s2: var(--foil-2); --s3: var(--foil-3); --s4: var(--foil-4); }
-:is(.mc.shim, .coll-view-card .mc, .detail-stage .mc, .cz-card .mc, .sell-stage .mc).fin-wavey { --s1: var(--tease-wavey); --s2: var(--tease-wavey); --s3: var(--tease-gold); --s4: var(--tease-gold); }
+   Colours: Holo pink-gold, Confetti rainbow, Wavey ice and gold; each a step brighter than the one before
+   (--edge / --mid / --core). Nothing here knows the grade. */
+:is(.mc.shim, .coll-view-card .mc, .detail-stage .mc, .cz-card .mc, .sell-stage .mc).fin-holo { --s1: var(--foil-2); --s2: var(--foil-2); --s3: var(--foil-1); --s4: var(--foil-1); --edge: 42%; --mid: 56%; --core: 40%; }
+:is(.mc.shim, .coll-view-card .mc, .detail-stage .mc, .cz-card .mc, .sell-stage .mc).fin-confetti { --s1: var(--foil-1); --s2: var(--foil-2); --s3: var(--foil-3); --s4: var(--foil-4); --edge: 44%; --mid: 58%; --core: 46%; }
+:is(.mc.shim, .coll-view-card .mc, .detail-stage .mc, .cz-card .mc, .sell-stage .mc).fin-wavey { --s1: var(--tease-wavey); --s2: var(--tease-wavey); --s3: var(--tease-gold); --s4: var(--tease-gold); --edge: 42%; --mid: 56%; --core: 56%; }
 :is(.mc.shim, .coll-view-card .mc, .detail-stage .mc, .cz-card .mc, .sell-stage .mc):is(.fin-holo, .fin-confetti, .fin-wavey) .art::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: -50%; width: 200%; pointer-events: none;
-  background: linear-gradient(110deg, transparent 34%,
-    color-mix(in srgb, var(--s1) 22%, transparent) 42%, color-mix(in srgb, var(--s2) 34%, transparent) 48%,
-    color-mix(in srgb, var(--s3) 34%, transparent) 53%, color-mix(in srgb, var(--s4) 22%, transparent) 59%, transparent 67%);
+  background: linear-gradient(110deg, transparent 32%,
+    color-mix(in srgb, var(--s1) var(--edge), transparent) 41%, color-mix(in srgb, var(--s2) var(--mid), transparent) 47%,
+    color-mix(in srgb, white var(--core), transparent) 50%,
+    color-mix(in srgb, var(--s3) var(--mid), transparent) 53%, color-mix(in srgb, var(--s4) var(--edge), transparent) 59%, transparent 69%);
   animation: foil-drift var(--dur-shimmer) ease-in-out var(--shim-delay, 0s) infinite alternate;
 }
 @keyframes foil-drift {
-  from { transform: translateX(-42%); opacity: .3; }
+  from { transform: translateX(-42%); opacity: .45; }
   50% { opacity: 1; }
-  to { transform: translateX(42%); opacity: .3; }
+  to { transform: translateX(42%); opacity: .45; }
 }
 html[data-anim=off] .mc .art::after { display: none !important; animation-name: none !important; }
 @media (prefers-reduced-motion: reduce) {
