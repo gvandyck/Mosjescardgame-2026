@@ -102,12 +102,7 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       const grid = () => page.locator('#screen .coll-grid [data-card]').evaluateAll((b) => b.map((x) => x.dataset.card));
       const byKey = (key) => page.evaluate((key) => { const D = window.MOSJES_DECK.cards.slice().sort((a, b) => (a.number || 0) - (b.number || 0)), p = window.MosjesSave.me();
         return window.MosjesCollSort.order(D, p, key).map((c) => c.id).filter((id) => p.collection[id]); }, key);
-      // Outside Sell cards, Cheapest is Value the other way round (7 Dec: "add cheapest sort to collection view").
-      await page.locator('#screen [data-sort=cheap]').click();
-      const worths = await page.evaluate((ids) => ids.map((id) => window.MosjesWorth.copy(id, window.MosjesCopies.bestCopy(window.MosjesSave.me(), id))), await grid());
-      expect(worths.length).toBeGreaterThan(3);
-      expect(worths).toEqual(worths.slice().sort((a, b) => a - b));
-      await page.locator('#screen [data-sort=number]').click();
+      await expect(page.locator('#screen [data-sort=cheap]')).toHaveCount(0);   // only while selling
       await page.locator('#screen [data-do=sellmode]').click();
       await cell(page, ID).locator('[data-card]').click();
       await cell(page, ID).locator('[data-card]').click();

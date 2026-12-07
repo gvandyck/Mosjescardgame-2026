@@ -2,12 +2,12 @@
    Pure: cards + player in, a new ordered list out. Cards you don't own always go last, in card-number order.
    - number: the card number (#001 first), the old order.
    - value:  your best copy's worth (js/app/profile-worth.js: what the shop pays now), highest first.
-   - cheap:  the same worth, lowest first: Value the other way round (Gandalf, 7 Dec). Ties by card number.
    - rarity: your best copy's finish first (Wavey > Confetti > Holo > Common), then the card that is hardest to pull.
-   MosjesCollSort.SORTS = [[key, label]], .order(cards, p, key). */
+   Value and Rarity start high first; a second tap turns them round (Gandalf, 7 Dec). Ties stay in card-number order.
+   MosjesCollSort.SORTS = [[key, label]], .order(cards, p, key, lowFirst), .flips(key). */
 (function (global) {
   'use strict';
-  const SORTS = [['number', '#'], ['value', 'Value'], ['cheap', 'Cheapest'], ['rarity', 'Rarity']];
+  const SORTS = [['number', '#'], ['value', 'Value'], ['rarity', 'Rarity']];
   /* The harder a card is to pull, the higher it ranks (its pull weight, js/market/card-values.js). */
   const foilOnly = (id) => !!(((global.MOSJES_DECK || {}).cards || []).find((c) => c.id === id) || {}).foilOnly;
   const pullRank = (id) => { const v = (global.MosjesCardValues || {})[id]; return v && !foilOnly(id) ? -v.weight : 0; };   // a foil-only card is the hardest of all
@@ -22,12 +22,11 @@
   };
   const KEYS = {
     value: (p, c) => [worth(p, c.id), pullRank(c.id)],
-    cheap: (p, c) => [-worth(p, c.id)],
     rarity: (p, c) => [finRank(p, c.id), pullRank(c.id), worth(p, c.id)]
   };
 
-  function order(cards, p, key) {
-    const k = KEYS[key];
+  function order(cards, p, key, lowFirst) {
+    const k = KEYS[key], dir = lowFirst ? -1 : 1;
     const own = (c) => global.MosjesOwned.has(p, c.id);
     const num = (c) => c.number || 0;
     if (!k) return cards.slice();
@@ -36,10 +35,10 @@
     return cards.slice().sort((a, b) => {
       const sa = score[a.id], sb = score[b.id];
       if (!sa || !sb) return (sa ? -1 : sb ? 1 : 0) || num(a) - num(b);
-      for (let i = 0; i < sa.length; i++) if (sb[i] !== sa[i]) return sb[i] - sa[i];
+      for (let i = 0; i < sa.length; i++) if (sb[i] !== sa[i]) return dir * (sb[i] - sa[i]);
       return num(a) - num(b);
     });
   }
 
-  global.MosjesCollSort = { SORTS, order, pullRank };
+  global.MosjesCollSort = { SORTS, order, pullRank, flips: (key) => !!KEYS[key] };
 })(window);
