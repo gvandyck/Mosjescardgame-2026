@@ -12,6 +12,7 @@
     const P = global.MOSJES_PACKS;
     const group = (id) => (P.rarities.find((r) => r.id === P.rarity[id]) || {}).name || '–';   // the price group
     return global.MOSJES_DECK.cards.slice().sort((a, b) => a.number - b.number).map((c) => ({
+      id: c.id,
       no: '#' + String(c.number).padStart(3, '0'),
       name: c.name, epithet: c.epithet || '',
       kind: KIND[c.kind] || c.kind,
@@ -20,10 +21,10 @@
       art: !!c.art
     }));
   }
-  const words = (r) => [r.no, r.name, r.epithet, r.kind, r.type, r.rarity, r.art ? 'has art' : 'no art'].join(' ').toLowerCase();
+  const words = (r) => [r.no, r.name, r.epithet, r.kind, r.type, r.rarity, r.art ? 'has art' : 'no art', global.MosjesTopTier.tag(r.id) ? 'top tier' : ''].join(' ').toLowerCase();
 
   const row = (r) => '<tr data-words="' + esc(words(r)) + '"><td class="ci-no">' + r.no + '</td>' +
-    '<td class="ci-name"><b>' + esc(r.name) + '</b>' + (r.epithet ? ' <span>' + esc(r.epithet) + '</span>' : '') + '</td>' +
+    '<td class="ci-name"><b>' + esc(r.name) + '</b>' + (r.epithet ? ' <span>' + esc(r.epithet) + '</span>' : '') + global.MosjesTopTier.tag(r.id) + '</td>' +
     '<td class="ci-kind">' + r.kind + '</td><td class="ci-type">' + esc(r.type) + '</td><td class="ci-rarity">' + r.rarity + '</td>' +
     '<td class="ci-art' + (r.art ? '' : ' none') + '">' + (r.art ? 'Art' : 'No art') + '</td></tr>';
 

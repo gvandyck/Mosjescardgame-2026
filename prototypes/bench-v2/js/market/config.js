@@ -18,6 +18,11 @@
     basePrice: { common: { p6: 40, p10: 600 }, rare: { p6: 100, p10: 1500 }, chase: { p6: 250, p10: 4000 } },
     /* Per card, by hand: { 'card-id': { p6: 120, p10: 2000 } } or { 'card-id': { level: 'chase' } }. */
     priceOverride: {},
+    /* Top Tier (Gandalf, 7 Dec: "i want the highest of tier cards to be near 1million coins. like the top TOP cards").
+       cards: add an id here to make it Top Tier; players see a "Top Tier" label on it (js/app/top-tier.js).
+       best: the price of its grade 10 copy in the top foil, in place of the card's value × finish × supply. Heat, swing and
+       Trending still move it. Every other version and grade, and loose copies, keep their normal price. */
+    topTier: { cards: ['the-protector'], best: 1000000 },
     /* Supply (Gandalf, 7 Dec: the market responds to packs opened; js/market/supply.js). Copies of the card in that version
        that exist → price factor. Rows [up to this many, factor]; 0 = more than that. Suggested numbers: tune after playtests.
        It is part of the price on screen, for buying and for selling. */

@@ -278,7 +278,8 @@
     const P = global.MosjesMarketPrices, fin = finish || 'normal';
     if (!P || !P.sellFor) return '';
     const at = (g) => P.sellFor(P.live(cardId, g, fin, 1, false), g, fin);
-    return '<p class="proj-worth">As a slab it sells for <b>' + at(7) + '–' + at(10) + ' coins</b> <small>(grade 7 to 10)</small></p>';
+    const num = global.MosjesMarketUI ? global.MosjesMarketUI.num : String;   // 1.000.000 reads, 1000000 doesn't
+    return '<p class="proj-worth">As a slab it sells for <b>' + num(at(7)) + '–' + num(at(10)) + ' coins</b> <small>(grade 7 to 10)</small></p>';
   }
   /* Slab Market (2 Dec): "Grade check" next to the grading fee: what slabs in the guessed range and finish sell for on average. */
   function gradeCheck(root) {
@@ -558,7 +559,7 @@
     el.innerHTML = '<div class="shell-page slabs-page detail-page">' + bar(p, 'Slab Vault', 'vault') +
       '<div class="detail-cols"><div class="detail-stage ' + tier(s.grade) + '">' + slab(s, { width: 'var(--detail-w)', holo: true }) + '</div>' +
       '<div class="detail-side"><div class="detail-head"><p class="eyebrow">' + esc(certText(s.cert) + (noText(s) ? ' · No. ' + noText(s) : '')) + '</p><h2>' + esc(d.name) + (d.epithet ? ' <span>' + esc(d.epithet) + '</span>' : '') + '</h2>' +
-      '<p class="sh-grade"><span class="num' + (s.grade === 10 ? ' slab-rainbow' : '') + '">' + s.grade + '</span>' + labelOf(s.grade) + '</p></div>' +
+      '<p class="sh-grade"><span class="num' + (s.grade === 10 ? ' slab-rainbow' : '') + '">' + s.grade + '</span>' + labelOf(s.grade) + '</p>' + global.MosjesTopTier.tag(s.cardId) + '</div>' +
       '<section class="glass report"><div class="rp-head"><h3>Grade report</h3><small>set when it became yours, final</small></div>' +
       '<div class="parts">' + report + '</div>' +
       '<p class="rp-note">Slabbed ' + esc(dateText(s.at)) + '</p></section>' +

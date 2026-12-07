@@ -26,7 +26,7 @@
     return '<section class="mk-prime" aria-label="Prime slab"><div class="mk-hd"><h2>Prime slab</h2></div>' +
       '<article class="glass mk-prime-card' + (grail ? ' grail' : '') + '">' +
       '<button class="mk-look-btn" data-lookprime aria-label="' + esc('Look closer: ' + name) + '">' + S().slab(U().asSlab(s, 'Prime slab'), { width: 'var(--prime-w)' }) + '</button>' +
-      '<div class="mk-prime-t"><i class="mk-prime-tag">★ Prime slab</i><b>' + esc(name) + '</b><small>' + esc(U().gradeText(s.grade, s.finish || 'normal')) + '</small>' +
+      '<div class="mk-prime-t"><i class="mk-prime-tag">★ Prime slab</i>' + global.MosjesTopTier.tag(s.cardId) + '<b>' + esc(name) + '</b><small>' + esc(U().gradeText(s.grade, s.finish || 'normal')) + '</small>' +
       (U().eye(s, M().now()) ? '<small class="mk-eye">' + U().eye(s, M().now()) + '</small>' : '') +
       '<button class="btn primary" data-buyprime' + (((global.MosjesSave.me() || {}).coins < pr.price) ? ' disabled' : '') + '>Buy for ' + U().num(pr.price) + '</button></div></article></section>';
   }

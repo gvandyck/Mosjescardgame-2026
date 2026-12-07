@@ -131,7 +131,7 @@
       const S = sellUI() && sellUI().isOn() ? sellUI() : null;
       return '<div class="cell' + (newIds[c.id] ? ' new' : '') + (S ? S.cellCls(p, c.id) : '') + '"><button class="cell-btn" data-card="' + esc(c.id) + '"' + (Holo ? ' data-holo="1"' : '') + ' aria-label="' +
         esc(cardLabel(c)) + ', ' + n + ' cop' + (n === 1 ? 'y' : 'ies') + (newIds[c.id] ? ', new' : '') + '">' +
-        gridCard(c, Copies.bestCopy(p, c.id)) + '</button>' + finTag(Copies.bestCopy(p, c.id)) + (deckMode ? global.MosjesDeckUI.cellCtl(p, c) : S ? S.slot(p, c.id) : '<span class="count-badge">×' + n + (Copies.foil(p, c.id) ? ' · ✦' + Copies.foil(p, c.id) : '') + '</span>') + '</div>';
+        gridCard(c, Copies.bestCopy(p, c.id)) + '</button>' + finTag(Copies.bestCopy(p, c.id)) + global.MosjesTopTier.tag(c.id) + (deckMode ? global.MosjesDeckUI.cellCtl(p, c) : S ? S.slot(p, c.id) : '<span class="count-badge">×' + n + (Copies.foil(p, c.id) ? ' · ✦' + Copies.foil(p, c.id) : '') + '</span>') + '</div>';
     }).join('') + '</div>';
   }
 
@@ -208,7 +208,7 @@
     const fins = ['wavey', 'confetti', 'holo'].map((f) => [f, list.filter((x) => x.finish === f).length]).filter((x) => x[1]);
     return '<div class="coll-view" role="dialog" aria-modal="true" aria-label="' + esc(cardLabel(c)) + '" data-do="close">' +
       '<div class="coll-view-in' + (cond ? ' has-cond' : '') + '">' + X_BTN + '<div class="coll-view-card">' + viewCard(c, Copies.best(p, c.id)) +
-      '<p class="rarity">' + esc(version(Copies.best(p, c.id))) + '</p>' + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + (fins.length ? ' (' + fins.map((x) => x[1] + ' ✦ ' + FIN_NAME[x[0]]).join(', ') + ')' : '') + ' · #' + no(c) + '</p>' +
+      '<p class="rarity">' + esc(version(Copies.best(p, c.id))) + '</p>' + global.MosjesTopTier.tag(c.id) + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + (fins.length ? ' (' + fins.map((x) => x[1] + ' ✦ ' + FIN_NAME[x[0]]).join(', ') + ')' : '') + ' · #' + no(c) + '</p>' +
       navRow() + '</div>' +
       (cond ? '<div class="coll-cond"></div>' : '') + '</div></div>';
   }

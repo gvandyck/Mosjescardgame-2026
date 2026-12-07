@@ -1,0 +1,10 @@
+/* Bench v2: the "Top Tier" label (js/app/top-tier.js). A gold fill and a soft glow, no border; it sits beside or under a card. */
+.top-tier { display: inline-block; align-self: center; width: max-content; max-width: 100%; font: 800 11px/1 var(--font-head); font-style: normal;
+  letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; padding: 5px 9px; border-radius: 999px; color: var(--ui-bg-base);
+  background: linear-gradient(100deg, var(--ui-coin), color-mix(in srgb, var(--ui-coin) 45%, var(--ui-text)) 50%, var(--ui-coin));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--ui-coin) 45%, transparent); }
+.cell > .top-tier { display: block; margin: 8px auto 0; font-size: 9.5px; letter-spacing: .08em; padding: 4px 7px; }
+.mk-tile > .top-tier, .mk-deal-t > .top-tier, .mk-li-n > .top-tier, .mk-prime-t > .top-tier, .mk-side > .top-tier { align-self: flex-start; }
+.mk-side > .top-tier { align-self: center; }
+.detail-head > .top-tier { align-self: flex-start; margin-top: 8px; }
+.ci-name .top-tier { margin-left: 8px; color: var(--ui-bg-base); vertical-align: middle; }

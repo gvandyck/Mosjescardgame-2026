@@ -2,6 +2,7 @@
    drop level from the card's rarity (data/packs.json). No state here: Heat and Trending are passed in.
      price(g)   = P6 × (P10/P6)^((g − 6)/4) for g 6–10;  below 6: P6 × 0.7^(6 − g)
      the price  = price(grade) × finish (× 2 for a Confetti 10) × Heat(card) × swing × (1.5 if Trending) × supply
+                  (a Top Tier card's best copy: config.topTier.best in place of price × finish × supply)
      Sell for   = the price × 1 (a 10), × 0.25 (9, 9.5, or Holo / Confetti), × 0.08 (the rest)      (Gandalf, 7 Dec)
      Buy for    = the price × 1.2 */
 (function (global) {
@@ -32,10 +33,13 @@
   }
   /* How many exist (js/market/supply.js; 1 when unknown). */
   const supplyFactor = (cardId, finish) => (global.MosjesSupply ? global.MosjesSupply.factor(cardId, finish) : 1);
+  /* Top Tier (config.topTier): the card itself, and its one dear copy (grade 10, top foil). */
+  const isTopTier = (cardId) => !!C().topTier && C().topTier.cards.indexOf(cardId) >= 0;
+  const isTopCopy = (cardId, g, finish) => finish === 'wavey' && g >= 10 && isTopTier(cardId);
   /* The price on screen in whole coins. heat: this card's Heat × swing (1 = normal); trending: true when its friend is trending. */
   function live(cardId, g, finish, heat, trending) {
-    return Math.round(gradePrice(cardId, g) * finishFactor(finish, g) * (heat == null ? 1 : heat) * (trending ? C().trendingBonus : 1) *
-      supplyFactor(cardId, finish));
+    const value = isTopCopy(cardId, g, finish) ? C().topTier.best : gradePrice(cardId, g) * finishFactor(finish, g) * supplyFactor(cardId, finish);
+    return Math.round(value * (heat == null ? 1 : heat) * (trending ? C().trendingBonus : 1));
   }
   /* ONE Sell price and ONE Buy price, from the price on screen. */
   const sellPart = (g, finish) => { const S = C().sellPart; return g >= 10 ? S.ten : g >= 9 || (finish && finish !== 'normal') ? S.good : S.rest; };
@@ -65,5 +69,5 @@
     return Math.round(base * ((C().gradingFinish || {})[finish] || 1));
   }
 
-  global.MosjesMarketPrices = { card, cards, levelOf, base, gradePrice, finishFactor, supplyFactor, live, sellPart, sellFor, buyFor, dealFor, gradingFee, friendOf, typeOf, counterOf, bandOf };
+  global.MosjesMarketPrices = { card, cards, isTopTier, levelOf, base, gradePrice, finishFactor, supplyFactor, live, sellPart, sellFor, buyFor, dealFor, gradingFee, friendOf, typeOf, counterOf, bandOf };
 })(window);

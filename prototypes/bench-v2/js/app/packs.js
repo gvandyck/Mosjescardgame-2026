@@ -28,7 +28,7 @@
   // condition: the pulled copy's own flaws (or none: pristine), like in the Collection (Gandalf, 6 Dec).
   function cardHtml(c) { const card = Store.card(c.id); return Cards.renderCard(card, { art: Store.art(card.art), finish: c.finish, anim: foil(c), condition: c.scores || null }); }
   // Only about the card you just pulled (Gandalf, 30 Nov): NEW if it's your first, and its version. No collection counts.
-  function info(c) { return (c.isNew ? '<b class="newtag">NEW</b>' : '') + (FIN_TAG[c.finish] || '<span class="rtag r-common">● Common</span>'); }
+  function info(c) { return (c.isNew ? '<b class="newtag">NEW</b>' : '') + (FIN_TAG[c.finish] || '<span class="rtag r-common">● Common</span>') + global.MosjesTopTier.tag(c.id); }
 
   /* While the cards are face down, the glow hints at the best one (PACKS-UPDATE 30 Nov). */
   function hint(cards) {
