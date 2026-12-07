@@ -33,7 +33,7 @@ globalThis.MOSJES_PACKS = {
   },
   "packs": [
     {
-      "id": "obby-crew", "name": "Obby Crew Booster", "blurb": "Any of the 73 MOSJES cards", "price": 100,
+      "id": "obby-crew", "name": "Obby Crew Booster", "price": 100,
       "bundle": { "count": 5, "price": 400 },
       "art": "assets/mosje-art/Gandoe The Unpredictable Wizard.jpeg", "artPos": "50% 22%",
       "slots": [

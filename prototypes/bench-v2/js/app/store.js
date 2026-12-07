@@ -173,7 +173,7 @@
       '<div class="shop-grid">' +
       '<section class="glass booster">' +
         '<div class="bshow">' + Store.packFace(pk) + '</div>' +
-        '<div class="binfo"><p class="eyebrow">Booster</p><h3>' + esc(pk.name) + '</h3><p class="blurb">' + esc(pk.blurb) + '.</p>' +
+        '<div class="binfo"><p class="eyebrow">Booster</p><h3>' + esc(pk.name) + '</h3>' +
         '<p class="what">' + pk.slots.length + ' cards</p>' +
         '<div class="buy"><button class="btn buy1' + (Store.freeReady(me) ? '' : ' primary') + '" data-do="buy1"' + (me.coins < pk.price ? ' disabled' : '') + '>Buy 1 · <i class="coin" aria-hidden="true"></i>' + pk.price + '</button>' +
         '<button class="btn buy5" data-do="buy5"' + (me.coins < b.price ? ' disabled' : '') + '>Buy ' + b.count + ' · <i class="coin" aria-hidden="true"></i>' + b.price +
