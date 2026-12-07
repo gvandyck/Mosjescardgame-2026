@@ -120,3 +120,6 @@ html[data-theme=light] :is(.pf-anim, .pf-theme) .seg button.on { background: var
 
 /* The Daily challenge's empty steps. */
 html[data-theme=light] .mk-steps i:not(.on) { background: rgba(34,24,72,.18); }
+
+/* The Track choices that are off: a fill you can see on the white pop-up. */
+html[data-theme=light] .trk-chip input:not(:checked) + span { background: var(--ui-wash-2); color: var(--ui-muted); }
