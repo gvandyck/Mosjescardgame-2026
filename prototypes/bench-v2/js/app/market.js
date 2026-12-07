@@ -127,11 +127,11 @@
   }
   function tile(c) {
     const d = E().def(c.cardId);
-    return '<button class="glass mk-tile' + (c.trending ? ' trending' : '') + '" data-card="' + esc(c.cardId) + '" aria-label="' + esc(U().cardName(c.cardId) + ', sells for ' + c.sell + ' coins' + (c.mark ? ', ' + c.mark + ' right now' : '')) + '">' +
+    return '<div class="mk-cell"><button class="glass mk-tile' + (c.trending ? ' trending' : '') + '" data-card="' + esc(c.cardId) + '" aria-label="' + esc(U().cardName(c.cardId) + ', sells for ' + c.sell + ' coins' + (c.mark ? ', ' + c.mark + ' right now' : '')) + '">' +
       '<span class="mk-tile-card">' + R().renderCard(d, { art: global.UI.art(d), width: 'var(--mk-card-w)' }) + '</span>' +
       '<span class="mk-tile-t"><b>' + esc(c.name) + '</b><small>' + esc(c.epithet || (c.kind.charAt(0).toUpperCase() + c.kind.slice(1))) + '</small></span>' + global.MosjesTopTier.tag(c.cardId) +
       '<span class="mk-tile-p">' + U().coins(c.sell) + U().change(c.change) + '</span>' + U().spark(c.line, 120, 30) + U().markTag(c.mark, true) +
-      '<span class="mk-tile-s">' + (c.trending ? '<i class="mk-hot">🔥 ×1.5</i>' : '') + (onSale(c) ? '<i>' + onSale(c) + ' for sale</i>' : '<i class="none">none for sale</i>') + '</span></button>';
+      '<span class="mk-tile-s">' + (c.trending ? '<i class="mk-hot">🔥 ×1.5</i>' : '') + (onSale(c) ? '<i>' + onSale(c) + ' for sale</i>' : '<i class="none">none for sale</i>') + '</span></button>' + global.MosjesTrackUI.button(c.cardId) + '</div>';
   }
   async function renderBoard(el, quiet) {
     if (!quiet) el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home') + '<p class="mk-loading">Loading the Market…</p></div>';
@@ -145,6 +145,7 @@
       '<div class="mk-top">' + trendBanner(board.trending, now) + hotBanner(news, now, prime) + '</div>' +
       '<div class="mk-lead">' + (P ? P.block(prime) : '') + dealsBlock(wd.deals, wd.ends, now, p) + '</div>' + shelfBlock(st.stock, now) + global.MosjesMarketLoose.block(st.loose, true) +
       '<div class="mk-pair">' + awayBlock(news, now) + myListings(board.mine, now) + '</div>' +
+      global.MosjesTrackUI.strip() +
       '<section class="mk-board"><div class="mk-hd"><h2>All cards</h2><small>what a grade ' + esc(ui.grade || 10) + ' slab' + (ui.finish && ui.finish !== 'normal' ? ', ' + esc(U().FIN[ui.finish]) : '') + ' sells for · ' + list.length + ' cards</small></div>' +
       filters(board) + (list.length ? '<div class="mk-grid">' + list.slice(0, ui.all ? list.length : FIRST()).map(tile).join('') + '</div>' +
         (!ui.all && list.length > FIRST() ? '<button class="btn mk-more" data-all>Show all ' + list.length + ' cards</button>' : '') : '<p class="mk-empty">' + (ui.forSale || picked() ? 'Nothing like that is for sale right now.' : 'No cards match these filters.') + '</p>') + '</section></div>';
@@ -253,7 +254,7 @@
     };
     const all = c.stock.map((x) => row(x)).concat(c.listings.map((l) => row(Object.assign({ kind: 'listing' }, l))));
     el.innerHTML = '<div class="shell-page market-page mk-card-page">' + bar(U().cardName(id), 'market') + msg() +
-      '<div class="mk-card-cols"><div class="mk-card-big">' + R().renderCard(d, { art: global.UI.art(d), width: 'var(--mk-big-w)' }) + global.MosjesTopTier.tag(id) +
+      '<div class="mk-card-cols"><div class="mk-card-big">' + R().renderCard(d, { art: global.UI.art(d), width: 'var(--mk-big-w)' }) + global.MosjesTopTier.tag(id) + global.MosjesTrackUI.button(id) +
       '<p>' + U().change(c.change) + ' today' + (c.trending ? ' · <i class="mk-hot">🔥 trending ×1.5</i>' : '') + '</p></div>' +
       '<div class="mk-card-side"><section class="glass mk-pricebox"><div class="mk-hd"><h2>Last 7 days</h2>' + U().markTag(H().mark(top.line)) + '</div>' +
       '<div class="mk-graph">' + U().spark(top.line, 320, 72) + '</div>' + bands + '</section>' +

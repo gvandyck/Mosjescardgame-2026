@@ -42,7 +42,7 @@
 .rcard .flip { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(180deg); transition: transform .7s cubic-bezier(.34,1.42,.55,1); }
 .rcard.up .flip { transform: rotateY(0deg); }
 .rcard .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.rcard .face.back { transform: rotateY(180deg); border-radius: 5.45% / 3.9%; overflow: hidden; box-shadow: 0 6px 16px rgba(0,0,0,.45); }
+.rcard .face.back { transform: rotateY(180deg); border-radius: 5.45% / 3.9%; overflow: hidden; }
 .rcard .face.back img { display: block; width: 100%; height: 100%; }
 .rcard .face.front .holo-host { width: 100%; }
 .rcard .mc { --cw: 100cqi; }
