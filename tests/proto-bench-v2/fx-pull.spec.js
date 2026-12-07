@@ -21,11 +21,10 @@ async function rip(page, finish, { anim = 'normal', packs = 1 } = {}) {
   }, packs);
   await page.goto(URL + '#packs');
   await page.reload();
+  // A fixed pack (like fx-pack.spec.js): since 7 Dec any card can be any version and the order follows pull difficulty.
   await page.evaluate((f) => {
-    const S = window.MosjesStore;
-    S.rng = () => 0.99;
-    if (f === 'vissa') S.data.vissaPct = 100;
-    else if (f !== 'normal') S.pack('obby-crew').slots[4][f] = 100;
+    window.MosjesStore.roll = () => ['energy-physical', 'energy-digital', 'kan-het', 'rebouleh'].map((id) => ({ id, finish: 'normal' }))
+      .concat({ id: 'coert-tech-savant', finish: f });
   }, finish);
   await page.locator('#screen [data-do=rip]').click();
   await expect(page.locator('#screen .rcard')).toHaveCount(5);
@@ -33,8 +32,7 @@ async function rip(page, finish, { anim = 'normal', packs = 1 } = {}) {
   await page.evaluate((a) => { window.__bench.anim(a); window.MomentFx.hold(true); }, anim);
   return errors;
 }
-/* The foil card of the pack (a Holo is not always last in the row); the last card when there is none. */
-const last = (page) => page.locator('#screen .rcard[data-finish], #screen .rrow:not(:has([data-finish])) .rslot:last-child .rcard');
+const last = (page) => page.locator('#screen .rcard').last();
 const party = (page) => page.locator('#mfx .pull');
 /* Tap the last card and get past the build-up, to the celebration's first stage. */
 async function turn(page) {

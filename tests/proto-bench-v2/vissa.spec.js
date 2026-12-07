@@ -141,11 +141,37 @@ test('card face at 440 px and 88 px (a Mosje and a Piecie), and a Vissa 10 slab 
     wrap.innerHTML = [440, 88].map((w) => cards.map((c) => C.renderCard(c, { art: art(c), width: w + 'px', finish: 'vissa', anim: false })).join('')).join('') +
       window.MosjesSlabs.slab({ cardId: 'kleine-taks', grade: 10, finish: 'vissa', cert: 1 }, { width: '240px' });
     document.body.appendChild(wrap);
-    return { faces: wrap.querySelectorAll(':scope > .mc.fin-vissa').length, grail: !!wrap.querySelector('.mslab.cf10'), label: wrap.querySelector('.mslab .sl-name').textContent };
+    return { faces: wrap.querySelectorAll(':scope > .mc.fin-vissa').length, grail: !!wrap.querySelector('.mslab.cf10'), label: wrap.querySelector('.mslab.vs .mslab-label b').textContent };
   });
   expect(r.faces).toBe(4);
   expect(r.grail).toBe(false);
-  expect(r.label).toContain('✦ Vissa');
+  expect(r.label).toBe('MOSJES · ✦ VISSA');
   if (SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: SHOTS + '/vissa-faces.png' }); }
+  expect(errors).toEqual([]);
+});
+
+// Gandalf picked design A (7 Dec): every Vissa slab is black with a silver-blue foil label. Other finishes are unchanged.
+test('a Vissa slab is black with the silver foil label, at every grade; no other finish gets it', async ({ page }) => {
+  const errors = await player(page, '#collection');
+  const r = await page.evaluate(async () => {
+    const box = document.createElement('div');
+    document.body.appendChild(box);
+    const make = (finish, grade) => {
+      box.innerHTML = window.MosjesSlabs.slab({ cardId: 'michelle-iron-tuk', grade, finish, cert: 7 }, { width: '240px' });
+      const el = box.firstElementChild, label = el.querySelector('.mslab-label'), num = el.querySelector('.num');
+      return { vs: el.classList.contains('vs'), mark: !!el.querySelector('.sl-mark'), rainbow: num.classList.contains('slab-rainbow'),
+        ink: getComputedStyle(num).color, label: getComputedStyle(label).backgroundImage, case: getComputedStyle(el).backgroundImage };
+    };
+    const out = { vissa: [null, 9.5, 10].map((g) => make('vissa', g)), other: ['normal', 'holo', 'confetti'].map((f) => make(f, 10)) };
+    const pic = new Image(); pic.src = 'img/card/vissa-label.png'; await pic.decode(); out.tile = pic.naturalWidth;
+    return out;
+  });
+  r.vissa.forEach((v) => {
+    expect(v).toMatchObject({ vs: true, mark: true, rainbow: false, ink: 'rgb(7, 16, 28)' });
+    expect(v.label).toContain('vissa-label.png');
+    expect(v.case).toContain('rgb(4, 4, 6)');
+  });
+  r.other.forEach((o) => { expect(o.vs).toBe(false); expect(o.label).not.toContain('vissa'); });
+  expect(r.tile).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });

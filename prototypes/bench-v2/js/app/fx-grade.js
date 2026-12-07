@@ -70,7 +70,7 @@
       if (n) {
         n.textContent = String(g);
         n.classList.remove('groll');
-        if (g === 10 && !hooks.grail) n.classList.add('slab-rainbow');
+        if (g === 10 && !hooks.grail && !slab.classList.contains('vs')) n.classList.add('slab-rainbow');   // Vissa's 10 stays dark ink
       }
       slab.classList.remove('rolling');
       if (hooks.tier) slab.classList.add(hooks.tier);
