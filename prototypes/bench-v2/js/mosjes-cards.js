@@ -106,11 +106,12 @@
 
   /* Condition v3 (Gandalf, 2 Dec: "less dramatic"): a perfect 10 is clean; every flaw costs 1 point and shows as ONE clear mark.
      n = 10 - part score = that part's flaws. Centering: the print sits n steps off-centre (direction fixed per copy).
-     Corners: n dinged corners (white chip), past 4 a bent corner (.fold). Surface: n creases. Print: paint scraped off, more with n.
+     Corners: n dinged corners (white chip), past 4 a bent corner (.fold). Surface: creases that grow with n (js/mosjes-creases.js).
+     Print: paint scraped off, more with n.
      A perfect 10 gets the Gem Mint shine (.gem). Styles: css/condition.css. */
   var DIRS = [[1, -0.2], [-1, 0.25], [-0.25, 1], [0.2, -1]];   // right, left, down, up
   /* 20 steps (6 Dec 2026): a part score can end in ½; that half flaw is a smaller mark (a slight shift, a light corner scuff,
-     a faint crease, a thin scrape). Whole scores (older copies) look exactly as before. */
+     a shorter crease, a thin scrape). */
   function flaws(score) { return Math.max(0, Math.min(9, 10 - Math.round((+score || 0) * 2) / 2)); }
   function r3(n) { return Math.round(n * 1000) / 1000; }
   var CORNER_ORDER = [0, 2, 1, 3];   // which corner dings first: top-left, bottom-right, top-right, bottom-left
@@ -127,27 +128,16 @@
   function svgBg(body) {
     return "background-image:url('data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140" preserveAspectRatio="none">' + body + '</svg>') + "')";
   }
-  /* A crease: soft shadow on one side, soft highlight on the other, a thin bright ridge, small cracks in the ink along it. */
-  function crease(x1, y1, x2, y2, a) {
-    var ln = function (attrs) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" ' + attrs + '/>'; };
-    return '<defs><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="b2"><feGaussianBlur stdDeviation=".35"/></filter></defs>' +
-      '<g filter="url(#b)">' + ln('stroke="black" stroke-opacity="' + r3(0.45 * a) + '" stroke-width="3.2" transform="translate(-1.2,.8)"') +
-      ln('stroke="white" stroke-opacity="' + r3(0.28 * a) + '" stroke-width="2.4" transform="translate(1,-.6)"') + '</g>' +
-      ln('stroke="white" stroke-opacity="' + r3(0.55 * a) + '" stroke-width=".35" filter="url(#b2)"') +
-      ln('stroke="white" stroke-opacity="' + r3(0.7 * a) + '" stroke-width=".7" stroke-dasharray=".4 2.6 .8 4"');
-  }
   /* Paint scrapes: blotchy noise, cut into rubbed-off patches of grey card; cover 0..1 = how much. */
   function scrape(seed, cover) {
     var k = 26, off = r3(-k * (0.8 - cover * 0.15));
     return '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".06 .2" numOctaves="3" seed="' + seed + '"/>' +
       '<feColorMatrix values="0 0 0 0 .84  0 0 0 0 .81  0 0 0 0 .76  ' + k + ' 0 0 0 ' + off + '"/></filter><rect width="100" height="140" filter="url(#n)"/>';
   }
-  /* Up to 9 creases, short ones first; each one is one surface flaw. */
-  var CREASES = [[72, 0, 100, 30], [0, 108, 26, 140], [0, 18, 34, 0], [80, 140, 100, 104], [40, 0, 100, 70], [0, 90, 60, 140], [20, 0, 70, 140], [0, 60, 100, 20], [10, 140, 90, 0]];
   function conditionLayers(sc) {
     var i = function (cls, style) { return '<i class="' + cls + '" aria-hidden="true"' + (style ? ' style="' + style + '"' : '') + '></i>'; };
     var out = i('wear') + i('fold'), ns = flaws(sc.surface), np = flaws(sc.print);
-    if (ns) out += i('crease', svgBg(CREASES.slice(0, Math.ceil(ns)).map(function (c, k) { return crease(c[0], c[1], c[2], c[3], k < Math.floor(ns) ? 0.6 : 0.3); }).join('')));   // a half flaw: a faint crease
+    if (ns) { var c = global.MosjesCreases(ns); out += i('crease', svgBg(c.crease)) + i('ridge', svgBg(c.ridge)); }
     if (np) out += i('scrape', svgBg(scrape(7, (np + 1) / 9)));
     if (np >= 6) out += i('scrape mid', svgBg(scrape(19, (np - 6) / 8)));
     if (!flaws(sc.centering) && !flaws(sc.corners) && !ns && !np) out += i('gem');
