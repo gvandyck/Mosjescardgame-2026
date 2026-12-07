@@ -59,6 +59,14 @@
       S.slab(x.s, { width: 'var(--pf-sw)', holo: true }) + '<span class="pf-slab-worth">' + coin() + num(x.v) + '</span></button>').join('') + '</section>';
   }
 
+  /* The battle menu's Animations switch (js/ui/fx-settings.js, saved per device), findable without a game (7 Dec).
+     Last on the page, so it pushes nothing down. */
+  function animBox() {
+    const U = global.UI;
+    return '<section class="glass pf-anim" aria-label="Animations"><small>Animations</small>' + U.seg('anim', U.ANIM_NAMES, U.animSetting()) +
+      (U.reducedMotion() ? '<p>Stays off: your device asks for reduced motion.</p>' : '') + '</section>';
+  }
+
   function render(el, fresh) {
     const p = Save.current(), me = Save.me(), w = global.MosjesWorth.of(me);
     const all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [];
@@ -76,11 +84,17 @@
       stat('coins', 'Coins', w.coins, 'in your wallet') + packsTile(global.MosjesPacksOpened.of(me)) + '</div></div>' +
       '<div class="pf-side"><section class="glass pf-top"><h3>Most valuable</h3>' +
       (w.top.length ? '<ol>' + w.top.map(topRow).join('') + '</ol>' : '<p class="pf-empty">Nothing yet. Open a pack!</p>') + '</section>' +
-      '<div data-pf-friends></div>' +
+      '<div data-pf-friends></div>' + animBox() +
       '</div>' +
       '</div>';
     fillFriends(el, fresh === true);
     el.onclick = (ev) => {
+      const an = ev.target.closest('.pf-anim [data-v]');
+      if (an) {   // only the buttons change: redrawing the page would restart the slabs
+        global.UI.animSetting(an.dataset.v);
+        an.parentNode.querySelectorAll('button').forEach((x) => { x.classList.toggle('on', x === an); x.setAttribute('aria-pressed', String(x === an)); });
+        return;
+      }
       const fr = ev.target.closest('[data-pf-friend]');
       if (fr) { openFriend(fr.dataset.pfFriend); return; }
       const b = ev.target.closest('[data-pf-slab]'), act = ev.target.closest('[data-pf]'), pk = ev.target.closest('[data-pf-pick]');
