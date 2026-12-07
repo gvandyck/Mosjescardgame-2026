@@ -1,19 +1,21 @@
 /* Bench v2: a soft light on hover (Gandalf, 7 Dec 2026: "small light-effect or something, not too crazy. smooth and gentle").
-   ONE place for every thing you can click: buttons, chips, the top menu, the alert bar, tiles.
+   ONE place for the plain glass things you can click: buttons, chips, the top menu, the Home tiles.
+   Not on anything with a colour tint (the alert bar, gold Sell buttons, Market tiles): white light on gold turns muddy
+   yellow (Gandalf, 7 Dec: "ugly yellow"). Those stay as they are.
    CSS only: a light fades in from the top (opacity). Nothing moves: a button that lifts flickers when the mouse is on its
    edge. Mouse only, and not in battle.
    :where() keeps these rules weak, so any screen's own position or transition still wins. */
 @media (hover: hover) {
-  :where(body:not([data-route^="game"])) :where(.btn, a.chip, button.chip, .dnav-i, a.mk-banner, button.mk-banner, .mk-tile, a.dtile, .dworth, .slab-add):where(:not(:disabled, .link, .pick-minus)) {
+  :where(body:not([data-route^="game"])) :where(.btn, a.chip, button.chip, .dnav-i, a.dtile, .dworth, .slab-add):where(:not(:disabled, .link, .pick-minus, .sell-go)) {
     position: relative;
   }
-  :where(body:not([data-route^="game"])) :where(.btn, a.chip, button.chip, .dnav-i, a.mk-banner, button.mk-banner, .mk-tile, a.dtile, .dworth, .slab-add):where(:not(:disabled, .link, .pick-minus))::before {
+  :where(body:not([data-route^="game"])) :where(.btn, a.chip, button.chip, .dnav-i, a.dtile, .dworth, .slab-add):where(:not(:disabled, .link, .pick-minus, .sell-go))::before {
     content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
-    background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--ui-text) 18%, transparent), transparent 70%);
+    background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--ui-text) 11%, transparent), transparent 70%);
     transition: opacity calc(var(--dur-move) * var(--fx-k, 1)) var(--ease-out);
   }
-  :where(body:not([data-route^="game"])) :where(.btn, a.chip, button.chip, .dnav-i, a.mk-banner, button.mk-banner, .mk-tile, a.dtile, .dworth, .slab-add):where(:not(:disabled, .link, .pick-minus)):hover::before { opacity: 1; }
+  :where(body:not([data-route^="game"])) :where(.btn, a.chip, button.chip, .dnav-i, a.dtile, .dworth, .slab-add):where(:not(:disabled, .link, .pick-minus, .sell-go)):hover::before { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .btn::before, .chip::before, .dnav-i::before, .mk-banner::before, .mk-tile::before, .dtile::before, .dworth::before, .slab-add::before { transition: none; }
+  .btn::before, .chip::before, .dnav-i::before, .dtile::before, .dworth::before, .slab-add::before { transition: none; }
 }
