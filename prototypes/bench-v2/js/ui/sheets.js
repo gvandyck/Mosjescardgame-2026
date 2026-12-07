@@ -68,7 +68,7 @@
     const side = E.findMos(s, m.uid), mine = side && s.players[side.p];
     if (mine && E.handsOff(s, mine)) out.push(fact('Only attack damage can touch it', 'Afblijven!'));
     if (mine && mine.dosisOn === s.turn && mine.active === m) out.push(fact('+2 on every die of its next attack roll', 'Dubbele Dosis'));
-    if (m.lock && m.lock.turn >= s.turn) out.push(fact('Can’t use ' + m.lock.name + (m.lock.turn === s.turn ? ' this turn' : ' during its next turn'), m.lock.name));
+    if (m.lock && m.lock.turn >= s.turn) out.push(fact('Can’t use ' + m.lock.name + (m.lock.turn === s.turn ? ' this turn' : ' during its next turn'), m.lock.from || m.lock.name));
     if (m.movedUp && d.id === 'youri-speedrunner' && s.current === p) out.push(fact('Moved up this turn: World Record Run +30'));
     if (s.place) {
       const pl = s.players[p], onBench = pl.bench.indexOf(m) >= 0;

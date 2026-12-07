@@ -27,6 +27,8 @@
       case 'tikker': { const t = most(ts.filter((m) => m !== act && m.damage >= 30), (m) => m.damage); return t ? { target: t.uid } : null; }
       case 'rebouleh': return E.attackInfo(s, p).some((x) => x.ok) ? {} : null;
       case 'blikje-monsteros': return E.attackInfo(s, p).some((x) => x.ok) && hpLeft(act) > 20 ? {} : null;
+      /* Worth it when they are about to be able to use that attack, or the 10 damage finishes the Mosje. */
+      case 'warm-kannetje-melk': return hpLeft(opp.active) <= 10 || opp.active.energy.length >= E.dearestAttack(opp.active).cost.length - 1 ? {} : null;
       case 'broodje-doner': { const t = most(ts, (m) => m.damage); return t.damage >= 30 ? { target: t.uid } : null; }
       case 'chefs-special': { const t = most(ts, (m) => m.damage); return { target: t.uid }; }
       case 'dikke-taks': return E.mosjesOf(opp).length >= 2 || E.mosjesOf(opp).some((m) => hpLeft(m) <= 10) ? {} : null;

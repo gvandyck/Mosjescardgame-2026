@@ -114,3 +114,25 @@ test('the six card faces', async ({ page }) => {
   await page.waitForTimeout(1500);
   await page.screenshot({ path: test.info().outputPath('faces.png') });
 });
+
+test('Warm Kannetje Melk: tap it, their Active is hurt and its big attack is blocked', async ({ page }) => {
+  await setUp(page);
+  await page.evaluate(() => {
+    const UI = window.UI;
+    UI.st.g.players[0].hand = [{ uid: 'milk', id: 'warm-kannetje-melk' }];
+    UI.render();
+  });
+  await playCard(page, 'milk', { pay: ['e1'] });
+  await expect.poll(async () => (await state(page)).them[0]).toBe(10);
+  await expect(page.locator('#app')).toContainText('next turn');
+  await page.screenshot({ path: test.info().outputPath('milk-played.png') });
+  await page.evaluate(() => {
+    const box = document.createElement('div');
+    box.id = 'sheet';
+    box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#0b0f1c;display:flex;align-items:center;justify-content:center';
+    box.innerHTML = window.UI.card({ uid: 'm', id: 'warm-kannetje-melk' }, '320px');
+    document.body.appendChild(box);
+  });
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: test.info().outputPath('milk-face.png') });
+});

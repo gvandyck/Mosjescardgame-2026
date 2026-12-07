@@ -45,7 +45,7 @@ function withDice(rolls: number[], fn: () => any) {
 describe('The card pool', () => {
   it('has all 46 new cards with a number, and a rarity in packs.json', () => {
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
-    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(63);   // + Keyboard #74, Yoke & Pedals #75, Malibu Cola #76 (6 Dec), 6 Substances #77–82, #83–88 (7 Dec)
+    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(64);   // + Keyboard #74, Yoke & Pedals #75, Malibu Cola #76 (6 Dec), 6 Substances #77–82, #83–89 (7 Dec)
     deck.cards.forEach((c: any) => expect(packs.rarity[c.id], c.id).toBeTruthy());
     deck.cards.filter((c: any) => c.kind === 'piecie').forEach((c: any) => expect(E.PIECIES[c.id], c.id).toBeTruthy());
   });
@@ -731,5 +731,56 @@ describe('The bot with Monsteros and the five', () => {
       expect(s.phase, 'game ' + g).toBe('over');
     }
     MORE.forEach((id) => expect(played[id], id).toBe(1));
+  });
+});
+
+describe('Warm Kannetje Melk (7 Dec 2026)', () => {
+  const can = (s: any, p: number) => E.playInfo(s, p, s.players[p].hand.find((c: any) => c.id === 'warm-kannetje-melk'));
+  const make = (extra: any = {}) => board({ active: mos('michelle-iron-tuk', ['P']), hand: ['warm-kannetje-melk'] },
+    { active: mos('jeffrey-strongman', ['P', 'P', 'P']), bench: [mos('ming-natural')], ...extra });
+  const milk = (s: any) => play(s, 'warm-kannetje-melk', { pay: s.players[0].active.energy.map((e: any) => e.uid) });
+
+  it('is number 89 with art', () => {
+    expect(E.def('warm-kannetje-melk').number).toBe(89);
+    expect(fs.existsSync(path.resolve(ROOT, '../..', E.def('warm-kannetje-melk').art))).toBe(true);
+  });
+  it('costs 1, puts 10 damage on their Active and blocks its most expensive attack for their next turn only', () => {
+    let s = milk(make());
+    const [cheap, dear] = E.def('jeffrey-strongman').attacks;
+    expect(dear.cost.length).toBeGreaterThan(cheap.cost.length);
+    expect([s.players[1].active.damage, s.players[0].active.energy.length]).toEqual([10, 0]);
+    s = E.apply(s, { type: 'endTurn' });
+    expect(E.attackInfo(s, 1).map((a: any) => a.ok)).toEqual([true, false]);
+    expect(E.attackInfo(s, 1)[1].reason).toContain(dear.name);
+    s = E.apply(E.apply(s, { type: 'endTurn' }), { type: 'endTurn' });
+    expect(E.attackInfo(s, 1)[1].reason || '').not.toContain('Can’t use');
+  });
+  it('a Mosje with one attack can’t attack, and retreating gets rid of the block', () => {
+    let s = milk(make({ active: mos('alyssa-bulldozer', ['P', 'P', 'P', 'P']) }));
+    s = E.apply(s, { type: 'endTurn' });
+    expect(E.attackInfo(s, 1).some((a: any) => a.ok)).toBe(false);
+    const r = E.retreatInfo(s, 1);
+    s = E.apply(s, { type: 'retreat', target: r.targets[0], pay: s.players[1].active.energy.slice(0, r.cost).map((e: any) => e.uid) });
+    expect(s.players[1].bench[0].lock).toBeNull();
+  });
+  it('can’t be played against Afblijven!', () => {
+    const s = make();
+    s.players[1].handsOffUntil = s.turn;
+    expect(can(s, 0).reason).toContain('Afblijven!');
+  });
+  it('the bot plays it, with legal moves, in 30 games', () => {
+    const cards: any = { 'alyssa-bulldozer': 2, 'jeffrey-strongman': 2, 'michelle-iron-tuk': 2, 'energy-physical': 14, 'warm-kannetje-melk': 4 };
+    let played = 0;
+    for (let g = 0; g < 30; g++) {
+      const list = { id: 'milk', cards };
+      let s = E.newGame({ seed: 'milk' + g, decks: [list, list], turnLimit: 40 });
+      for (let i = 0; i < 2000 && s.phase !== 'over'; i++) {
+        const a = B.next(s, E.actor(s));
+        if (a && a.type === 'play' && s.players[s.current].hand.find((x: any) => x.uid === a.uid).id === 'warm-kannetje-melk') played++;
+        s = E.apply(s, a || { type: 'endTurn' });
+      }
+      expect(s.phase, 'game ' + g).toBe('over');
+    }
+    expect(played).toBeGreaterThan(0);
   });
 });
