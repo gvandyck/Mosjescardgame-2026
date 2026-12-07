@@ -8,7 +8,7 @@
 
 /* White flash: opacity 0 → .9 → 0. */
 .mfx-flash {
-  position: absolute; inset: 0; background: var(--ui-text); opacity: 0; pointer-events: none;
+  position: absolute; inset: 0; background: var(--ui-flash, var(--ui-text)); opacity: 0; pointer-events: none;
   animation: mfx-flash calc(var(--dur-flash) * var(--fx-k)) var(--ease-out) both;
 }
 @keyframes mfx-flash {
@@ -38,7 +38,7 @@
   100% { transform: rotate(140deg) scale(1); opacity: 1; }
 }
 
-/* Slam word (GEM MINT 10, OBBY GRAIL), modelled on the KNOCK OUT slam. clamp(30px, 11vw, 140px) keeps an
+/* Slam word (GEM MINT 10), modelled on the KNOCK OUT slam. clamp(30px, 11vw, 140px) keeps an
    11-character word inside a 395 px screen. --slam-f shortens it (the 9 uses .6). */
 .mfx-slam {
   position: absolute; left: 0; right: 0; top: 50%; margin-top: -.55em; text-align: center; white-space: nowrap;

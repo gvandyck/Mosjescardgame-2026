@@ -14,7 +14,11 @@
   #app-nav { position: sticky; top: 0; z-index: 31; }
   #app-nav .dash-top { max-width: 1440px; margin: 0 auto; }
   #app-nav .avatar.you { box-shadow: 0 0 0 2px var(--brand-red); }
-  body.scrolled #app-nav .dash-top { background: var(--ui-bg-base); backdrop-filter: none; -webkit-backdrop-filter: none; }   /* solid over scrolling cards: never blur on cards */
+  /* Scrolled: the page's own background (same gradient, same place as body::before) hides what passes under the menu
+     and fades out below it, so there is no edge to see. No blur: never on cards. */
+  body.has-top.scrolled #app-nav::before { content: ""; position: absolute; inset: 0 0 -16px; z-index: -1; pointer-events: none;
+    background: var(--ui-bg); background-attachment: fixed;
+    -webkit-mask-image: linear-gradient(#000 64px, transparent); mask-image: linear-gradient(#000 64px, transparent); }
   .dash-top a.who.here, .dash-top .ci-link.here { background: var(--ui-panel-strong); }
   .dash-top a.who.here { box-shadow: 0 0 0 6px var(--ui-panel-strong); }
   .fx-leave .dash-top { visibility: hidden; }   /* the sliding-away Lobby takes no second menu with it */

@@ -1,6 +1,6 @@
 // Bench v2 (Phase 76, plan 76-04): the grade reveal after sealing (js/app/fx-grade.js), same MomentFx 'grade' moment.
 // D-05 bars one at a time under the slab (D-16) → slot roll on the label → landing lights the grade-setting bar(s);
-// D-06 GEM MINT 10 / MINT 9 slams, 1-8 just land; D-07 the Obby grail for a Confetti 10; D-08 tap to skip; D-13 Off / reduced.
+// D-06 GEM MINT 10 / MINT 9 slams, 1-8 just land; the 10's own label arrives with the slam; D-08 tap to skip; D-13 Off / reduced.
 // T-76-04: the reel is built from the saved grade; the landed number equals it.
 // Moments are frozen with MomentFx.hold(true) and stepped; no spec waits on animation timing.
 // Run: BENCH_PORT=5574 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs fx-grade
@@ -136,24 +136,20 @@ test('Grade 10: all four bars light, GEM MINT 10 slam with rainbow ring, flash, 
   expect(errors).toEqual([]);
 });
 
-test('Confetti 10: after the slam the grail finale turns the label red, stamps the Obby mark and slams OBBY GRAIL', async ({ page }) => {
+test('Confetti 10: white while the number rolls, its own night label arrives with the slam', async ({ page }) => {
   await buzzLog(page);
   const errors = await toPick(page, report(10, 10, 10, 10), 'confetti');
   await sealWith(page);
+  expect(await stepUntil(page, 'roll')).toBe('roll');
+  await expect(slab(page)).toHaveClass(/lk-confetti/);
+  await expect(slab(page)).not.toHaveClass(/lk-confetti-10/);
   expect(await stepUntil(page, 'slam')).toBe('slam');
   await expect(page.locator('#mfx .mfx-slam.gem')).toHaveText('GEM MINT 10');
-  await stepMoment(page);
-  expect((await moment(page)).stage).toBe('grail');
-  await expect(slab(page)).toHaveClass(/cf10/);
-  await expect(slab(page).locator('img.sl-mark')).toHaveClass(/gstamp/);
-  await expect(slab(page).locator('.mslab-label b')).toHaveText('OBBY GRAIL');
-  await expect(page.locator('#mfx .mfx-slam.grail')).toHaveText('OBBY GRAIL');
-  await expect(page.locator('#mfx .mfx-slam.gem')).toHaveCount(0);
-  expect(await page.evaluate(() => window.__buzz)).toContainEqual([60, 40, 60, 40, 200]);
+  await expect(slab(page)).toHaveClass(/lk-confetti-10/);
+  await expect(slab(page).locator('.mslab-label b')).toHaveText('MOSJES GRADING');
   await stepMoment(page);
   await expect(page.locator('#screen .reveal-text h2')).toHaveText('GEM MINT 10!');
-  await expect(page.locator('#screen .mslab-label b')).toHaveText('OBBY GRAIL');
-  await expect(page.locator('#screen .mslab.cf10')).toHaveCount(1);
+  await expect(page.locator('#screen .mslab.lk-confetti-10')).toHaveCount(1);
   await expectFinalBars(page, ['centering', 'corners', 'surface', 'print']);
   expect(errors).toEqual([]);
 });
@@ -161,16 +157,11 @@ test('Confetti 10: after the slam the grail finale turns the label red, stamps t
 test.describe('phone 395 px', () => {
   test.use({ viewport: { width: 395, height: 800 } });
 
-  test('GEM MINT 10 and OBBY GRAIL fit inside the screen', async ({ page }) => {
+  test('GEM MINT 10 fits inside the screen', async ({ page }) => {
     const errors = await toPick(page, report(10, 10, 10, 10), 'confetti');
     await sealWith(page);
     expect(await stepUntil(page, 'slam')).toBe('slam');
     expect(await textFits(page, '#mfx .mfx-slam.gem')).toBe(true);
-    await stepMoment(page);
-    expect((await moment(page)).stage).toBe('grail');
-    expect(await textFits(page, '#mfx .mfx-slam.grail')).toBe(true);
-    const inner = await page.evaluate(() => document.querySelector('#mfx .mfx-slam.grail > span').offsetWidth);   // layout width (the slam's transform is ignored)
-    expect(inner).toBeLessThanOrEqual(395);
     expect(errors).toEqual([]);
   });
 

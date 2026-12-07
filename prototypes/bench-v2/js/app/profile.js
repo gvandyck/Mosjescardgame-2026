@@ -67,6 +67,12 @@
       (U.reducedMotion() ? '<p>Stays off: your device asks for reduced motion.</p>' : '') + '</section>';
   }
 
+  /* Dark or Light (js/app/theme.js, 7 Dec). Beside Animations, saved per device. */
+  function themeBox() {
+    const T = global.MosjesTheme;
+    return '<section class="glass pf-theme" aria-label="Look"><small>Look</small>' + global.UI.seg('theme', T.NAMES, T.setting()) + '</section>';
+  }
+
   function render(el, fresh) {
     const p = Save.current(), me = Save.me(), w = global.MosjesWorth.of(me);
     const all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [];
@@ -84,14 +90,14 @@
       stat('coins', 'Coins', w.coins, 'in your wallet') + packsTile(global.MosjesPacksOpened.of(me)) + '</div></div>' +
       '<div class="pf-side"><section class="glass pf-top"><h3>Most valuable</h3>' +
       (w.top.length ? '<ol>' + w.top.map(topRow).join('') + '</ol>' : '<p class="pf-empty">Nothing yet. Open a pack!</p>') + '</section>' +
-      '<div data-pf-friends></div>' + animBox() +
+      '<div data-pf-friends></div>' + animBox() + themeBox() +
       '</div>' +
       '</div>';
     fillFriends(el, fresh === true);
     el.onclick = (ev) => {
-      const an = ev.target.closest('.pf-anim [data-v]');
+      const an = ev.target.closest('.pf-anim [data-v], .pf-theme [data-v]');
       if (an) {   // only the buttons change: redrawing the page would restart the slabs
-        global.UI.animSetting(an.dataset.v);
+        if (an.closest('.pf-theme')) global.MosjesTheme.setting(an.dataset.v); else global.UI.animSetting(an.dataset.v);
         an.parentNode.querySelectorAll('button').forEach((x) => { x.classList.toggle('on', x === an); x.setAttribute('aria-pressed', String(x === an)); });
         return;
       }

@@ -8,7 +8,6 @@
   --slab-rainbow: linear-gradient(90deg, #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff);
   --slab-glow-10: 0 0 36px rgba(255,95,196,.55), 0 0 90px rgba(98,160,255,.35);
   --slab-glow-9: 0 0 34px rgba(255,211,110,.45);
-  --slab-glow-cf10: 0 0 30px rgba(190,30,44,.75), 0 0 70px rgba(255,95,196,.45), 0 0 120px rgba(98,160,255,.35);   /* the Obby grail */
   --slab-glow-7: 0 0 24px rgba(170,200,255,.25);
   --slab-case-wavey: linear-gradient(160deg, #34343f 0%, #0c0c11 24%, #040406 70%, #1f1f29 100%);   /* black glass */
   --slab-label-wavey: linear-gradient(112deg, #8ea6bf 0%, #f6fbff 17%, #97c8f4 33%, #ece7ff 49%, #a9d3f7 64%, #ffffff 79%, #8aa2bd 100%);   /* silver ice-blue foil */
@@ -27,23 +26,6 @@
 .mslab.g10 { --glow: var(--slab-glow-10); }
 .mslab.g9 { --glow: var(--slab-glow-9); }
 .mslab.g7 { --glow: var(--slab-glow-7); }
-/* The Obby grail: a Confetti copy that grades 10 (SLABS-UPDATE 30 Nov). Obby red label, white text, the Obby mark, a rainbow edge.
-   Every other 10 keeps the white label with the rainbow number; the case stays clear. */
-.mslab.cf10 { --glow: var(--slab-glow-cf10); }
-.mslab.cf10 .mslab-label { background: var(--brand-red); color: #fff; position: relative; overflow: hidden; }
-.mslab.cf10 .mslab-label::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .28em; background: var(--slab-rainbow); }
-.mslab.cf10 .mslab-label .sl-grade { border-left-color: rgba(255,255,255,.35); }
-.mslab.cf10 .sl-mark { flex: none; width: 1.9em; height: 2.8em; object-fit: contain; }
-/* Wavey, every grade (Gandalf picked design A, 7 Dec): black glass case, silver ice-blue foil label with the wave scales,
-   black ink. Nothing moves; the scales are a ready-made picture (tools/make-foil-tiles.cjs), no filter or blend for a phone. */
-.mslab.wv { --glow: var(--slab-glow-wavey); background: var(--slab-case-wavey); border-color: rgba(190,222,255,.45); }
-.mslab.wv .mslab-label {
-  background: url("../../img/card/wavey-label.png") 0 0 / 15em 5em, var(--slab-label-wavey); color: #07101c;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.85), inset 0 -2px 6px rgba(30,60,100,.35);
-}
-.mslab.wv .mslab-label .sl-grade { border-left-color: rgba(7,16,28,.35); }
-.mslab.wv .sl-mark { flex: none; width: 1.9em; height: 2.8em; object-fit: contain; filter: brightness(0); opacity: .88; }
-.mslab.wv .sfoil { border-radius: 5.45% / 3.9%; box-shadow: 0 0 0 1px rgba(160,208,255,.7); }
 .mslab-label {
   font-size: calc(var(--sw) / 24); display: flex; align-items: center; gap: .8em;
   background: var(--mslab-label); color: var(--mslab-label-text); border-radius: .7em; padding: .6em .8em;
@@ -56,12 +38,10 @@
 .mslab-label .num { font: 800 2.6em/1 var(--font-head); }
 .mslab-label .sl-grade small { font: 800 .66em/1 var(--font-body); letter-spacing: .06em; opacity: 1; white-space: nowrap; }
 .slab-rainbow { background: var(--slab-rainbow); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.mslab-label .slab-rainbow { background-size: 200% 100%; animation: slab-holo 4s linear infinite alternate; }
 .mslab-well { display: flex; justify-content: center; }
 /* The card in the well. Since 30 Nov the shine is the copy's own finish (Normal, Holo, Confetti: css/finish.css) and its corners
    show its condition (css/condition.css), so the well adds no wash, sweep or clipping of its own. The case glare is js/holo.js. */
 .sfoil { position: relative; line-height: 0; }
-@keyframes slab-holo { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
 @keyframes slab-shine { 0% { transform: translateX(-160%) skewX(-18deg); } 55%, 100% { transform: translateX(560%) skewX(-18deg); } }
 .mslab.rolling .num { animation: slab-roll .16s ease-in-out infinite alternate; }
 @keyframes slab-roll { to { transform: scale(1.12); } }
@@ -96,7 +76,7 @@
 .slab-shelf h2 small { font: 700 14px/1 var(--font-body); color: var(--ui-muted); margin-left: 6px; }
 .slab-grid { display: grid; grid-template-columns: repeat(auto-fill, var(--tile-w)); gap: 18px 12px; justify-content: center; }
 .slab-tile { all: unset; cursor: pointer; position: relative; display: block; border-radius: 12px; }
-.slab-tile .pin { position: absolute; top: -8px; right: -4px; padding: 4px 8px; border-radius: var(--r-chip); background: var(--ui-coin); color: #0d0b14; font: 800 11px/1 var(--font-body); letter-spacing: .06em; text-transform: uppercase; }
+.slab-tile .pin { position: absolute; top: -8px; right: -4px; padding: 4px 8px; border-radius: var(--r-chip); background: var(--ui-coin-fill, var(--ui-coin)); color: #0d0b14; font: 800 11px/1 var(--font-body); letter-spacing: .06em; text-transform: uppercase; }
 @keyframes slab-spin { to { transform: rotate(360deg); } }
 
 /* ===== #slabs-grade: pick a card ===== */
@@ -108,7 +88,7 @@
 .slabs-page .pick.on .mc { box-shadow: 0 0 0 3px var(--ui-accent), var(--ui-glow); transform: translateY(-3px); }
 .slabs-page .pk-n { font: 600 12px/1 var(--font-body); color: var(--ui-muted); min-height: 14px; }
 .slabs-page .pick.on .pk-n { color: var(--ui-accent); }
-.slabs-page .seal-panel { position: sticky; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 2; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: rgba(20,17,30,.82); }
+.slabs-page .seal-panel { position: sticky; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 2; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--ui-sheet, rgba(20,17,30,.82)); }
 .slabs-page .seal-panel h2 { font-size: 18px; }
 .slabs-page .seal-left { color: var(--ui-muted); font-size: 13.5px; }
 .slabs-page .seal-panel .slab-hint { text-align: left; }
@@ -144,7 +124,7 @@
 .slabs-page .rp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .slabs-page .rp-head small { color: var(--ui-muted); font-size: 12px; }
 .slabs-page .parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.slabs-page .part { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 12px; background: rgba(0,0,0,.28); text-align: center; }
+.slabs-page .part { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 12px; background: var(--ui-well, rgba(0,0,0,.28)); text-align: center; }
 .slabs-page .part b { font: 800 22px/1 var(--font-head); }
 .slabs-page .part span { font: 700 12px/1.1 var(--font-body); }
 .slabs-page .part small { display: none; color: var(--ui-faint); font-size: 11.5px; line-height: 1.3; }
@@ -160,7 +140,7 @@
 .slabs-page .how ul { margin: 10px 0 0; padding-left: 18px; color: var(--ui-muted); font-size: 14px; line-height: 1.5; display: flex; flex-direction: column; gap: 6px; }
 
 /* ===== Condition: your own guess before grading (pick panel + Collection's card viewer) ===== */
-.cond { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: var(--r-btn); background: rgba(0,0,0,.28); border: 1px solid var(--ui-line); color: var(--ui-text); text-align: left; }
+.cond { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: var(--r-btn); background: var(--ui-well, rgba(0,0,0,.28)); border: 1px solid var(--ui-line); color: var(--ui-text); text-align: left; }
 .cond h3 { margin: 0; font: 800 15px/1.2 var(--font-head); }
 .cond-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .cond-head small { color: var(--ui-muted); font-size: 12px; }
@@ -181,7 +161,7 @@
 /* The close-up: the picture shifts off-centre and scratches show, as much as the clue says */
 .cond-look { --look-w: 96px; position: relative; flex: none; width: var(--look-w); line-height: 0; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 8px; }   /* the card draws its own corners (condition) */
 .cond-look .cl-zoom { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); white-space: nowrap; padding: 4px 8px; border-radius: 999px;
-  background: rgba(8,6,14,.82); border: 1px solid var(--ui-line); color: var(--ui-text); font: 700 11px/1 var(--font-body); pointer-events: none; }
+  background: var(--ui-solid, rgba(8,6,14,.82)); border: 1px solid var(--ui-line); color: var(--ui-text); font: 700 11px/1 var(--font-body); pointer-events: none; }
 .cond-look:hover .cl-zoom, .cond-look:focus-visible .cl-zoom { background: var(--ui-text); color: var(--ui-accent-text); }
 .cond-look:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 3px; }
 /* The close-up shows the copy's real condition on the card itself (css/condition.css, SLABS-UPDATE 30 Nov). */
@@ -218,7 +198,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mslab.drop, .mslab.rolling .num, .mslab-label .slab-rainbow, .slab-hero.g10::before, .detail-stage.g10::before, .reveal-stage.ten .burst { animation: none; }
+  .mslab.drop, .mslab.rolling .num, .slab-hero.g10::before, .detail-stage.g10::before, .reveal-stage.ten .burst { animation: none; }
 }
 
 /* ===== Desktop (1100px and wider) ===== */
@@ -276,7 +256,7 @@
 .slabs-page .gr-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .slabs-page .gr-text span { color: var(--ui-muted); font-size: 13.5px; }
 .slabs-page .gr-text .gr-back { color: var(--ui-coin); font-weight: 700; }
-.slabs-page .gr-express { align-self: flex-start; padding: 2px 8px; border-radius: var(--r-chip); background: var(--ui-accent); color: #0d0b14; font: 800 11px/1.4 var(--font-body); text-transform: uppercase; letter-spacing: .04em; }
+.slabs-page .gr-express { align-self: flex-start; padding: 2px 8px; border-radius: var(--r-chip); background: var(--ui-accent); color: var(--ui-accent-text); font: 800 11px/1.4 var(--font-body); text-transform: uppercase; letter-spacing: .04em; }
 .slabs-page .gr-item .btn { flex: none; min-height: 44px; }
 .slabs-page .sent-box { padding: 18px; display: flex; gap: 16px; align-items: center; }
 .slabs-page .sent-card { flex: none; width: 108px; }

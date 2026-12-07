@@ -70,6 +70,7 @@
       screen.hidden = !!r.game;
       app.hidden = !r.game;
       document.body.dataset.route = name;
+      if (global.MosjesTheme) global.MosjesTheme.apply(name);   // battle and pack opening stay dark (theme.js)
       if (r.game) { screen.innerHTML = ''; if (global.MosjesNav) global.MosjesNav.mount(name, r); r.enter && r.enter(); return; }
       screen.innerHTML = '';
       screen.onclick = null; screen.onsubmit = null;

@@ -15,7 +15,7 @@
 .rainbow { background: linear-gradient(90deg, #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* Slab Vault: a darker full-width band */
-.vault { margin: 0 -16px; padding: 16px 16px 18px; background: rgba(0,0,0,.35); border-top: 1px solid var(--ui-line); border-bottom: 1px solid var(--ui-line); display: flex; flex-direction: column; gap: 12px; }
+.vault { margin: 0 -16px; padding: 16px 16px 18px; background: var(--ui-well, rgba(0,0,0,.35)); border-top: 1px solid var(--ui-line); border-bottom: 1px solid var(--ui-line); display: flex; flex-direction: column; gap: 12px; }
 .sec-head { display: flex; justify-content: space-between; align-items: baseline; }
 .sec-head h3 { margin: 0; font: 800 18px/1.2 var(--font-head); }
 .sec-head span { font-size: 12.5px; color: var(--ui-muted); }
@@ -38,7 +38,6 @@
 .slab-grade { text-align: center; border-left: 1px solid rgba(13,11,20,.2); padding-left: 6px; }
 .slab-grade b { display: block; font: 800 20px/1 var(--font-head); }
 .slab-grade i { display: block; font-style: normal; font-size: 6px; font-weight: 700; letter-spacing: .06em; }
-.slab.ten .slab-grade b { background: linear-gradient(90deg, #ff5fc4, #c0761a, #13a37a, #3a6fe0, #8b4fd8); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .slab.big .slab-txt i { font-size: 8px; }
 .slab.big .slab-txt b { font-size: 12px; }
 .slab.big .slab-grade b { font-size: 28px; }
@@ -61,6 +60,7 @@
 #screen .coll-tools .coll-sort { flex: 0 0 100%; order: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .coll-sort .chip { min-height: 44px; padding: 0 14px; font-size: 13.5px; cursor: pointer; }
 .coll-sort .chip.on { background: var(--ui-text); color: var(--ui-accent-text); border-color: var(--ui-text); }
+.coll-sort .sort-dir { font-style: normal; }
 .coll-sort > span { color: var(--ui-faint); font: 700 11px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; margin-right: 2px; }
 
 /* The grid: 3 columns on the phone. Each card fills its cell (container query width). */
@@ -79,7 +79,7 @@
 .fin-tag-dubbel { background: linear-gradient(100deg, #ff8d96, #fff 50%, #7ff2ff); }
 @media (max-width: 599px) { .fin-tag .fin-more { display: none; } }   /* a phone's three columns: only "Dubbel" fits beside the count */
 .fin-tag-confetti { background: linear-gradient(100deg, #ff5fc4, #ffd36e 35%, #6dffc9 65%, #62a0ff); }
-.cell.missing .miss { aspect-ratio: 5 / 7; border-radius: 8px; border: 2px solid var(--ui-line); background: rgba(0,0,0,.4); color: var(--ui-faint);
+.cell.missing .miss { aspect-ratio: 5 / 7; border-radius: 8px; border: 2px solid var(--ui-line); background: var(--ui-well, rgba(0,0,0,.4)); color: var(--ui-faint);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .miss b { font: 800 24px/1 var(--font-head); }
 .miss small { font-size: 11px; }
@@ -140,13 +140,6 @@
   .coll-view-card .coll-nav .nav-step { top: calc(50% - 28px); }
 }
 
-/* The Obby grail (Confetti 10): red label, white text, the Obby mark, a rainbow edge; red + pink + blue glow (SLABS-UPDATE 30 Nov). */
-.slab.grail { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 30px rgba(190,30,44,.75), 0 0 70px rgba(255,95,196,.45), 0 0 120px rgba(98,160,255,.35); }
-.slab.grail .slab-label { background: var(--brand-red); color: #fff; position: relative; overflow: hidden; }
-.slab.grail .slab-label::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff); }
-.slab.grail .slab-grade b { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; }
-.slab.grail .sl-mark { flex: none; width: 14px; height: 20px; object-fit: contain; }
-
 /* Phone: the card starts under the round X, so the X never covers its top corner. */
 @media (max-width: 599px) { .coll-view { padding-top: calc(max(12px, env(safe-area-inset-top)) + 56px); } }
 
@@ -160,13 +153,3 @@
   .coll .slab-row .slab-add:only-child { min-height: 64px; width: 100%; flex-direction: row; }
 }
 
-/* Wavey, every grade (design A, 7 Dec): the same black case and silver ice-blue foil label as .mslab.wv (screens/slabs.css). */
-.slab.wv { background: var(--slab-case-wavey); border-color: rgba(190,222,255,.45); box-shadow: var(--slab-glow-wavey); }
-.slab.wv .slab-label { background: url("../../img/card/wavey-label.png") 0 0 / 90px 30px, var(--slab-label-wavey); color: #07101c; }
-.slab.wv .slab-grade { border-left-color: rgba(7,16,28,.35); }
-.slab.wv .slab-grade b { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #07101c; }
-.slab.wv .slab-txt i { letter-spacing: 0; white-space: nowrap; }
-/* The vault slabs are narrow and "WAVEY" is a wide word: a little less air, so it stops short of the grade. */
-.vault .slab.wv .slab-label { gap: 4px; padding-left: 6px; padding-right: 6px; }
-.vault .slab.wv .slab-grade { padding-left: 4px; }
-.slab.wv .sl-mark { flex: none; width: 11px; height: 18px; object-fit: contain; filter: brightness(0); opacity: .88; }

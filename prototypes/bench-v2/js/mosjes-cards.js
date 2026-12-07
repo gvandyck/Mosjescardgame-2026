@@ -146,11 +146,15 @@
   function svgBg(body) {
     return "background-image:url('data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140" preserveAspectRatio="none">' + body + '</svg>') + "')";
   }
-  /* Paint scrapes: blotchy noise, cut into rubbed-off patches of grey card; cover 0..1 = how much. */
+  /* Paint scrapes: blotchy noise cut into rubbed-off patches, broken up by a fine grain so the edges fray into the card
+     (Gandalf, 7 Dec: "better blending"); cover 0..1 = how much. */
   function scrape(seed, cover) {
-    var k = 26, off = r3(-k * (0.8 - cover * 0.15));
+    var k = 15, off = r3(-k * (0.78 - cover * 0.15));
     return '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".06 .2" numOctaves="3" seed="' + seed + '"/>' +
-      '<feColorMatrix values="0 0 0 0 .84  0 0 0 0 .81  0 0 0 0 .76  ' + k + ' 0 0 0 ' + off + '"/></filter><rect width="100" height="140" filter="url(#n)"/>';
+      '<feColorMatrix values="0 0 0 0 .78  0 0 0 0 .74  0 0 0 0 .68  ' + k + ' 0 0 0 ' + off + '" result="patch"/>' +
+      '<feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="' + (seed + 4) + '"/>' +
+      '<feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.2 0 0 0 -.35" result="grain"/>' +
+      '<feComposite in="patch" in2="grain" operator="in"/></filter><rect width="100" height="140" filter="url(#n)"/>';
   }
   var MIRRORS = ['', 'scaleX(-1)', 'scaleY(-1)', 'scale(-1,-1)'];   // same scrapes, other spots: never more or less paint gone
   function conditionLayers(sc, key) {

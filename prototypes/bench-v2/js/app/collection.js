@@ -19,11 +19,25 @@
   let filter = 'all';
   let sort = 'number';   // js/app/coll-sort.js (Gandalf, 6 Dec): # / Value / Rarity
   const selling = () => !!(sellUI() && sellUI().isOn() && global.MosjesSellPick);
-  /* Sell cards has its own sort choice (Gandalf, 7 Dec: "you need to sort while selecting"): the same chips plus Cheapest,
-     which it starts on every time (6 Dec: the worst cards first). Picks are kept when the order changes. */
-  let sellSort = 'cheap';
+  /* Sell cards has its own sort choice (Gandalf, 7 Dec: "you need to sort while selecting"): the same chips as the
+     Collection. It starts on Value low first every time (6 Dec: the worst cards first), and there Value goes by the copy
+     that is sold first (js/app/sell-pick.js). Picks are kept when the order changes. */
+  let sellSort = 'value';
   const sortNow = () => (selling() ? sellSort : sort);
-  const sorted = (list, p) => (sortNow() === 'cheap' ? global.MosjesSellPick.cheapestFirst(list, p) : global.MosjesCollSort ? global.MosjesCollSort.order(list, p, sortNow()) : list);
+  /* Tap the chosen #, Value or Rarity again: the other way round, with an arrow that says which (Gandalf, 7 Dec). */
+  let turned = false, sellTurned = true;
+  const turnedNow = () => (selling() ? sellTurned : turned);
+  const flips = (k) => !!(global.MosjesCollSort && global.MosjesCollSort.flips(k));
+  function pickSort(k) {
+    const to = k === sortNow() && flips(k) && !turnedNow();
+    if (selling()) { sellSort = k; sellTurned = to; } else { sort = k; turned = to; }
+  }
+  const arrow = (k) => {
+    if (k !== sortNow() || !flips(k)) return '';
+    const low = (k === 'number') !== turnedNow();   // # starts low first, Value and Rarity high first
+    return ' <i class="sort-dir" role="img" aria-label="' + (low ? 'low first' : 'high first') + '">' + (low ? '↑' : '↓') + '</i>';
+  };
+  const sorted = (list, p) => (selling() && sellSort === 'value' ? global.MosjesSellPick.cheapestFirst(list, p, !turnedNow()) : global.MosjesCollSort ? global.MosjesCollSort.order(list, p, sortNow(), turnedNow()) : list);
   let deckMode = false;   // Edit deck (deck-builder, 2 Dec): +/− under the cards, the deck panel instead of the vault
   let drawerOpen = false; // phone: the deck drawer pulled up (it starts folded: Gandalf, 4 Dec)
   const wide = () => !!(global.matchMedia && global.matchMedia('(min-width: 1100px)').matches);   // desktop: the deck is a column, always open
@@ -73,19 +87,17 @@
     return list.slice().sort((a, b) => ((b.id === show) - (a.id === show)) || (b.grade - a.grade) || ((b.at || 0) - (a.at || 0)));
   }
 
-  /* Under a slab's name: its version, and its number if it is a numbered topper. A Wavey's label already says Wavey. */
-  function versionLine(s, wavey) {
+  /* Under a slab's name: its number, if it is a numbered topper (the version is part of the name line). */
+  function numberLine(s) {
     const no = global.MosjesToppers && global.MosjesToppers.text(s) ? 'No. ' + global.MosjesToppers.text(s) : '';
-    const text = [wavey ? '' : version(s.finish || (s.holo ? 'holo' : 'normal')), no].filter(Boolean).join(' · ');
-    return text ? '<small>' + esc(text) + '</small>' : '';
+    return no ? '<small>' + esc(no) + '</small>' : '';
   }
   /* The showcase slab ('big') tilts as one object with the holo effect (js/holo.js): glare on the case, foil only on Holo Rares. */
   function slabHtml(s, cls) {
     const c = card(s.cardId), ten = +s.grade === 10, H = cls === 'big' && global.MosjesHolo;
-    const grail = ten && (s.finish === 'confetti');   // the Obby grail (SLABS-UPDATE 30 Nov)
-    const wavey = s.finish === 'wavey';   // black case, silver-blue foil label (Gandalf picked design A, 7 Dec)
-    const html = '<button class="slab ' + cls + (ten ? ' ten' : '') + (grail ? ' grail' : '') + (wavey ? ' wv' : '') + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
-      '<span class="slab-label">' + (grail || wavey ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') + '<span class="slab-txt"><i>' + (grail ? 'OBBY GRAIL' : wavey ? 'MOSJES · ✦ WAVEY' : 'MOSJES GRADING') + '</i><b>' + esc(cardLabel(c)) + '</b>' + versionLine(s, wavey) + '</span>' +
+    const L = global.MosjesSlabLook, fin = s.finish || (s.holo ? 'holo' : 'normal');
+    const html = '<button class="slab ' + cls + (ten ? ' ten' : '') + ' ' + L.cls(fin, +s.grade) + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
+      '<span class="slab-label">' + L.mark(fin, +s.grade) + '<span class="slab-txt"><i>' + L.KICKER + '</i><b>' + L.name(c.name, fin) + '</b>' + numberLine(s) + '</span>' +
       '<span class="slab-grade"><b>' + esc(s.grade) + '</b><i>' + (ten ? 'GEM MINT' : 'GRADE') + '</i></span></span>' +
       '<span class="slab-card">' + (H ? H.layers(slabCard(s, c), c.id, { glare: false }) : slabCard(s, c)) + '</span>' +
       (H ? H.caseGlare() : '') + (global.MosjesBuyUI ? global.MosjesBuyUI.wait(s, 'bh-wait') : '') + '</button>';
@@ -118,8 +130,8 @@
     const S = sellUI();
     return '<div class="coll-tools"><div class="coll-chips" role="group" aria-label="Show">' + FILTERS.map(([k, label]) =>
       '<button class="chip' + (k === filter ? ' on' : '') + '" data-filter="' + k + '" aria-pressed="' + (k === filter) + '">' + label + '</button>').join('') + '</div>' +
-      (global.MosjesCollSort ? '<div class="coll-sort" role="group" aria-label="Sort"><span>Sort</span>' + (selling() ? [['cheap', 'Cheapest']] : []).concat(global.MosjesCollSort.SORTS).map(([k, label]) =>
-        '<button class="chip' + (k === sortNow() ? ' on' : '') + '" data-sort="' + k + '" aria-pressed="' + (k === sortNow()) + '"' + (k === 'number' ? ' aria-label="Sort by card number"' : '') + '>' + label + '</button>').join('') + '</div>' : '') +
+      (global.MosjesCollSort ? '<div class="coll-sort" role="group" aria-label="Sort"><span>Sort</span>' + global.MosjesCollSort.SORTS.map(([k, label]) =>
+        '<button class="chip' + (k === sortNow() ? ' on' : '') + '" data-sort="' + k + '" aria-pressed="' + (k === sortNow()) + '"' + (k === 'number' ? ' aria-label="Sort by card number"' : '') + '>' + label + arrow(k) + '</button>').join('') + '</div>' : '') +
       (S && !S.isOn() ? S.toggle() : '') + '</div>' + (S ? S.doneLine() : '');
   }
 
@@ -237,7 +249,7 @@
     const keep = el.querySelector('.deck-list'), top = keep ? keep.scrollTop : 0;
     const kp = el.querySelector('.deck-panel'), ptop = kp ? kp.scrollTop : 0;   // phone: the open drawer scrolls itself
     const sell = sellUI() && sellUI().isOn();
-    if (!sell) sellSort = 'cheap';
+    if (!sell) { sellSort = 'value'; sellTurned = true; }
     el.innerHTML = '<div class="shell-page coll' + (dm ? ' deck-mode' : '') + (sell ? ' sell-mode' : '') + '">' +
       global.MosjesHead.bar({ title: dm ? 'Edit deck' : 'Collection', cls: 'coll-top', coins: p.coins,
         wide: global.MosjesDeckUI && !dm ? '<button class="btn" data-do="deck" aria-pressed="false">Edit deck</button>' : '' }) +
@@ -277,7 +289,7 @@
       const f = t.closest('[data-filter]');
       if (f) { filter = f.dataset.filter; draw(el); return; }
       const so = t.closest('[data-sort]');
-      if (so) { if (selling()) sellSort = so.dataset.sort; else sort = so.dataset.sort; draw(el); return; }
+      if (so) { pickSort(so.dataset.sort); draw(el); return; }
       const S = sellUI();
       if (S && S.handle(el, t, () => draw(el))) return;
       const c = t.closest('[data-card]');

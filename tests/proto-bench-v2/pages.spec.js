@@ -93,7 +93,7 @@ const PAGES = [
     await page.goto(URL + '#slabs');
     await expect.poll(() => route(page)).toBe('slabs');
     await page.evaluate(() => window.MosjesSlabs.open('c10'));
-    await expect(page.locator('#screen .mslab.cf10')).toHaveCount(1);
+    await expect(page.locator('#screen .mslab.lk-confetti-10')).toHaveCount(1);
     return errors;
   }],
   ['slab-pick', async (page) => {

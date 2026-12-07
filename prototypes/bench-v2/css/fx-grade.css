@@ -1,6 +1,6 @@
 /* Bench v2 (Phase 76, plan 76-04): the grade reveal after sealing (js/app/fx-grade.js).
    D-05 score bars one at a time (in a strip under the slab, D-16) → slot roll on the label's number → hit-stop landing that
-   lights the grade-setting bar(s) → D-06 GEM MINT 10 / MINT 9 slam → D-07 the Obby grail finale for a Confetti 10.
+   lights the grade-setting bar(s) → D-06 GEM MINT 10 / MINT 9 slam; with the 10 slam the slab gets its 10's own label.
    Rules: transform/opacity only in keyframes (the reel's deceleration and overshoot come from keyframe percentages plus the
    easing on the animation property), durations calc(var(--dur-*) * var(--fx-k) * fraction), tokens only, fill-mode both,
    and an Off + reduced-motion override for every keyframe (D-13). The glass look comes from the shared .glass class. */
@@ -79,22 +79,7 @@
 }
 .mfx-slam.mint { --slam-f: .6; font-size: calc(clamp(30px, 11vw, 140px) * .7); }
 
-/* The Obby grail: OBBY GRAIL on an Obby-red fill (red as a fill, never small red text; outside battle, D-07). */
-.mfx-slam.grail {
-  font-size: clamp(28px, 9.5vw, 120px); text-shadow: none;
-  animation: gslam-grail calc(var(--dur-grail) * var(--fx-k)) var(--ease-land) both;
-}
-.mfx-slam.grail > span {
-  display: inline-block; padding: .08em .35em; border-radius: .18em;
-  background: var(--brand-red); color: var(--brand-red-text); box-shadow: 0 8px 0 var(--ui-bg-base);
-}
-@keyframes gslam-grail {
-  0% { transform: scale(3) rotate(6deg); opacity: 0; }
-  25% { transform: scale(.94) rotate(-4deg); opacity: 1; }
-  45% { transform: scale(1.04) rotate(-4deg); opacity: 1; }
-  88% { transform: scale(1) rotate(-4deg); opacity: 1; }
-  100% { transform: scale(1) rotate(-4deg); opacity: 0; }
-}
+/* A 10's own label arrives with the slam. */
 .mslab .mslab-label.gswap { animation: gswap calc(var(--dur-grail) * var(--fx-k) * .3) var(--ease-land) both; }
 .mslab .sl-mark.gstamp { animation: gstamp calc(var(--dur-grail) * var(--fx-k) * .35) var(--ease-land) both; }
 @keyframes gswap {
@@ -110,7 +95,7 @@
 /* ---------- Animations Off / reduced motion (D-13): the end state at once ---------- */
 html[data-anim=off] .gbar .gfill, html[data-anim=off] .gbar .gscore, html[data-anim=off] .gbar::after,
 html[data-anim=off] .mslab-label .num .greel, html[data-anim=off] .mslab.landed .mslab-label .num, html[data-anim=off] .mslab-label .sl-grade small.gsmall,
-html[data-anim=off] .mfx-slam.gem, html[data-anim=off] .mfx-slam.grail, html[data-anim=off] .mslab .mslab-label.gswap,
+html[data-anim=off] .mfx-slam.gem, html[data-anim=off] .mslab .mslab-label.gswap,
 html[data-anim=off] .mslab .sl-mark.gstamp { animation-name: none !important; }
 html[data-anim=off] .gbar .gfill { transform: scaleX(var(--v)); }
 html[data-anim=off] .gbar .gscore, html[data-anim=off] .gbar.glow-low::after { opacity: 1; }
@@ -118,7 +103,7 @@ html[data-anim=off] .mslab-label .num .greel { display: none; }
 html[data-anim=off] .mslab-label .num.groll .gplain { display: inline; }
 @media (prefers-reduced-motion: reduce) {
   .gbar .gfill, .gbar .gscore, .gbar::after, .mslab-label .num .greel, .mslab.landed .mslab-label .num, .mslab-label .sl-grade small.gsmall,
-  .mfx-slam.gem, .mfx-slam.grail, .mslab .mslab-label.gswap, .mslab .sl-mark.gstamp { animation-name: none !important; }
+  .mfx-slam.gem, .mslab .mslab-label.gswap, .mslab .sl-mark.gstamp { animation-name: none !important; }
   .gbar .gfill { transform: scaleX(var(--v)); }
   .gbar .gscore, .gbar.glow-low::after { opacity: 1; }
   .mslab-label .num .greel { display: none; }

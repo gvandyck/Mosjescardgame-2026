@@ -47,8 +47,8 @@ test('an old save with a Vissa slab on the Market opens as Wavey, with nothing l
 
   await go(page, 'collection');
   const mine = page.locator('#screen .vault [data-slab="s2"]');
-  await expect(mine).toContainText(/MOSJES · ✦ WAVEY/i);
-  await expect(mine).toHaveClass(/\bwv\b/);
+  await expect(mine).toContainText(/ - Wavey/);
+  await expect(mine).toHaveClass(/\blk-wavey\b/);   // a 9.5: the white label with waves
   expect(await words(page)).not.toMatch(/vissa/i);
   if (SHOTS) { await mine.scrollIntoViewIfNeeded(); await page.screenshot({ path: SHOTS + '/wavey-vault.png' }); }
 

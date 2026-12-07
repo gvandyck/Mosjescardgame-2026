@@ -18,17 +18,17 @@
 .dp-tog { display: none; }
 .dp-sum { font: 600 14px/1.3 var(--font-body); }
 .deck-ok, .deck-bad { display: inline-block; margin-left: 4px; padding: 2px 8px; border-radius: 999px; font: 700 12px/1.3 var(--font-body); }
-.deck-ok { background: rgba(80, 200, 120, .22); color: #8be0a8; }
-.deck-bad { background: rgba(255, 90, 90, .2); color: #ff9c9c; }
-.deck-reasons { margin: 10px 0 0; padding-left: 18px; color: #ffb0b0; font: 600 14px/1.4 var(--font-body); }
-.deck-msg { min-height: 1.2em; margin: 6px 0 0; color: #ffd36b; font: 600 13px/1.3 var(--font-body); }
+.deck-ok { background: rgba(80, 200, 120, .22); color: var(--ui-up, #8be0a8); }
+.deck-bad { background: rgba(255, 90, 90, .2); color: var(--ui-bad, #ff9c9c); }
+.deck-reasons { margin: 10px 0 0; padding-left: 18px; color: var(--ui-bad, #ffb0b0); font: 600 14px/1.4 var(--font-body); }
+.deck-msg { min-height: 1.2em; margin: 6px 0 0; color: var(--ui-warn, #ffd36b); font: 600 13px/1.3 var(--font-body); }
 .deck-msg:empty { display: none; }
 .deck-list h4 { margin: 12px 0 4px; font: 800 14px/1 var(--font-head); text-transform: uppercase; letter-spacing: .04em; color: var(--ui-faint); }
 .deck-list h4 small { color: var(--ui-text); }
 .deck-list ul { list-style: none; margin: 0; padding: 0; }
 .deck-row { display: grid; grid-template-columns: minmax(0, 1fr) 32px 32px; gap: 6px; align-items: center; padding: 3px 0; }
-.dr-card { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 6px; align-items: baseline; padding: 6px 8px; border: 0; border-radius: 8px; background: rgba(255,255,255,.05); color: var(--ui-text); text-align: left; cursor: pointer; font: 600 14px/1.2 var(--font-body); }
-.dr-card:hover { background: rgba(255,255,255,.1); }
+.dr-card { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 6px; align-items: baseline; padding: 6px 8px; border: 0; border-radius: 8px; background: var(--ui-wash, rgba(255,255,255,.05)); color: var(--ui-text); text-align: left; cursor: pointer; font: 600 14px/1.2 var(--font-body); }
+.dr-card:hover { background: var(--ui-wash-2, rgba(255,255,255,.1)); }
 .dr-n { font-weight: 800; }
 .dr-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dr-cond { color: var(--ui-faint); font-size: 12px; white-space: nowrap; }
@@ -46,10 +46,10 @@ p.cond-deck.in { color: var(--ui-accent); }
    "Your deck · 30 cards · Ready to play   Show ▴"; open, the bar says "Hide ▾" and stays on top while the list scrolls. */
 @media (max-width: 1099px) {
   .deck-mode .coll-side { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 0 8px 8px; }
-  .deck-mode .deck-panel { padding: 0; max-height: 62vh; overflow: auto; overscroll-behavior: contain; background: rgba(20, 16, 28, .97);
+  .deck-mode .deck-panel { padding: 0; max-height: 62vh; overflow: auto; overscroll-behavior: contain; background: var(--ui-sheet, rgba(20, 16, 28, .97));
     border: 1px solid rgba(255,255,255,.22); box-shadow: 0 -8px 30px rgba(0,0,0,.6); }
   .deck-mode .deck-panel summary { position: sticky; top: 0; z-index: 1; flex-wrap: nowrap; align-items: center; gap: 10px; min-height: 60px;
-    padding: 8px 10px 8px 16px; background: rgba(20, 16, 28, .98); }
+    padding: 8px 10px 8px 16px; background: var(--ui-sheet, rgba(20, 16, 28, .98)); }
   .deck-mode .deck-panel[open] summary { border-bottom: 1px solid var(--ui-line); }
   .deck-mode .dp-head { flex: 1; flex-direction: column; align-items: flex-start; gap: 3px; }
   .deck-mode .dp-title { font-size: 17px; }
@@ -77,5 +77,5 @@ p.cond-deck.in { color: var(--ui-accent); }
 
 /* Dashboard: Vs bot with a deck that can't be played */
 .deck-note:empty { display: none; }
-.deck-note { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(20, 16, 28, .85); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.deck-note { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--ui-sheet, rgba(20, 16, 28, .85)); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .deck-note p { flex: 1 1 100%; margin: 0; font: 600 14px/1.35 var(--font-body); }

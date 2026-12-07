@@ -4,7 +4,7 @@
   'use strict';
   const esc = Shell.esc;
   const num = (n) => String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');   // Dutch thousands dot, like the dashboard
-  const coinIcon = '<svg class="mk-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="var(--ui-coin)"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#0d0b14" stroke-width="1.6" opacity=".35"/></svg>';
+  const coinIcon = '<svg class="mk-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="var(--ui-coin-fill, var(--ui-coin))"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#0d0b14" stroke-width="1.6" opacity=".35"/></svg>';
   const coins = (n) => '<span class="mk-price">' + coinIcon + '<b>' + num(n) + '</b></span>';
   /* ▲ 3.2% / ▼ 1.0% / ― 0.0% */
   function change(c) {
@@ -45,7 +45,7 @@
 
   /* A rival's clock on a slab on the shelf (js/market/rivals.js). '' = nobody is after it. */
   const eye = (o, now) => (o.rivalName && o.takeAt > now ? '👀 ' + esc(String(o.rivalName).replace(/^Trader /, '')) + ' · ' + left(o.takeAt - now) + ' left' : '');
-  /* The one alert bar (css/alert-bar.css), on Home and on the Market: title left, details right. kind: hot | trend | grail. */
+  /* The one alert bar (css/alert-bar.css), on Home and on the Market: title left, details right. kind: hot | trend. */
   const bar = (kind, tag, attrs, title, sub) => '<' + tag + ' class="glass mk-banner ' + kind + '" ' + attrs + '><b>' + title + '</b><span>' + sub + '</span></' + tag + '>';
   const hotBar = (o, now, tag, attrs) => bar('hot', tag, attrs, '⚡ ' + esc(cardName(o.cardId)) + ' · ' + esc(gradeText(o.grade, o.finish || 'normal')) + ' is for sale',
     '<em>' + num(o.price) + ' coins</em>' + (eye(o, now) ? ' · ' + eye(o, now) : ''));

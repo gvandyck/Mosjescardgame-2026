@@ -22,9 +22,9 @@
 
   function block(pr) {
     if (!pr) return '';
-    const s = pr.slab, name = U().cardName(s.cardId), grail = s.grade === 10 && (s.finish === 'holo' || s.finish === 'confetti' || s.finish === 'wavey' || s.finish === 'dubbel');
+    const s = pr.slab, name = U().cardName(s.cardId);
     return '<section class="mk-prime" aria-label="Prime slab"><div class="mk-hd"><h2>Prime slab</h2></div>' +
-      '<article class="glass mk-prime-card' + (grail ? ' grail' : '') + '">' +
+      '<article class="glass mk-prime-card">' +
       '<button class="mk-look-btn" data-lookprime aria-label="' + esc('Look closer: ' + name) + '">' + S().slab(U().asSlab(s, 'Prime slab'), { width: 'var(--prime-w)' }) + '</button>' +
       '<div class="mk-prime-t"><i class="mk-prime-tag">★ Prime slab</i>' + global.MosjesTopTier.tag(s.cardId) + '<b>' + esc(name) + '</b><small>' + esc(U().gradeText(s.grade, s.finish || 'normal')) + '</small>' +
       (U().eye(s, M().now()) ? '<small class="mk-eye">' + U().eye(s, M().now()) + '</small>' : '') +

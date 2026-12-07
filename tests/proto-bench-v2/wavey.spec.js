@@ -129,7 +129,7 @@ test('a forced Wavey pull: last, no glow face down, its own finish and tag, save
   expect(errors).toEqual([]);
 });
 
-test('card face at 440 px and 88 px (a Mosje and a Piecie), and a Wavey 10 slab is not the Obby grail', async ({ page }) => {
+test('card face at 440 px and 88 px (a Mosje and a Piecie), and a Wavey 10 slab', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   const errors = await player(page, '#collection');
   const r = await page.evaluate(() => {
@@ -142,17 +142,16 @@ test('card face at 440 px and 88 px (a Mosje and a Piecie), and a Wavey 10 slab 
     wrap.innerHTML = [440, 88].map((w) => cards.map((c) => C.renderCard(c, { art: art(c), width: w + 'px', finish: 'wavey', anim: false })).join('')).join('') +
       window.MosjesSlabs.slab({ cardId: 'kleine-taks', grade: 10, finish: 'wavey', cert: 1 }, { width: '240px' });
     document.body.appendChild(wrap);
-    return { faces: wrap.querySelectorAll(':scope > .mc.fin-wavey').length, grail: !!wrap.querySelector('.mslab.cf10'), label: wrap.querySelector('.mslab.wv .mslab-label b').textContent };
+    return { faces: wrap.querySelectorAll(':scope > .mc.fin-wavey').length, label: wrap.querySelector('.mslab.wv .mslab-label b').textContent };
   });
   expect(r.faces).toBe(4);
-  expect(r.grail).toBe(false);
-  expect(r.label).toBe('MOSJES · ✦ WAVEY');
+  expect(r.label).toBe('MOSJES GRADING');
   if (SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: SHOTS + '/wavey-faces.png' }); }
   expect(errors).toEqual([]);
 });
 
-// Gandalf picked design A (7 Dec): every Wavey slab is black with a silver-blue foil label. Other finishes are unchanged.
-test('a Wavey slab is black with the silver foil label, at every grade; no other finish gets it', async ({ page }) => {
+// Labels (7 Dec): only the Wavey 10 has the black case with the silver-blue foil label; below a 10 it is white with waves.
+test('a Wavey 10 slab is black with the silver foil label; a 9.5 is the white label with waves; no other finish gets either', async ({ page }) => {
   const errors = await player(page, '#collection');
   const r = await page.evaluate(async () => {
     const box = document.createElement('div');
@@ -160,20 +159,27 @@ test('a Wavey slab is black with the silver foil label, at every grade; no other
     const make = (finish, grade) => {
       box.innerHTML = window.MosjesSlabs.slab({ cardId: 'michelle-iron-tuk', grade, finish, cert: 7 }, { width: '240px' });
       const el = box.firstElementChild, label = el.querySelector('.mslab-label'), num = el.querySelector('.num');
-      return { wv: el.classList.contains('wv'), mark: !!el.querySelector('.sl-mark'), rainbow: num.classList.contains('slab-rainbow'),
-        ink: getComputedStyle(num).color, label: getComputedStyle(label).backgroundImage, case: getComputedStyle(el).backgroundImage };
+      return { wv: el.classList.contains('wv'), mark: !!el.querySelector('.sl-mark'), words: label.querySelector('b').textContent,
+        name: label.querySelector('.sl-name').textContent, ink: getComputedStyle(num).color, paper: getComputedStyle(label).backgroundColor,
+        label: getComputedStyle(label).backgroundImage, pattern: getComputedStyle(label, '::before').backgroundImage, case: getComputedStyle(el).backgroundImage };
     };
-    const out = { wavey: [null, 9.5, 10].map((g) => make('wavey', g)), other: ['normal', 'holo', 'confetti'].map((f) => make(f, 10)) };
-    const pic = new Image(); pic.src = 'img/card/wavey-label.png'; await pic.decode(); out.tile = pic.naturalWidth;
+    const out = { ten: make('wavey', 10), below: [null, 9.5].map((g) => make('wavey', g)), other: ['normal', 'holo', 'confetti'].map((f) => make(f, 10)) };
+    for (const file of ['wavey-label', 'confetti-label', 'confetti-label-night']) {
+      const pic = new Image(); pic.src = 'img/card/' + file + '.png'; await pic.decode(); out[file] = pic.naturalWidth;
+    }
     return out;
   });
-  r.wavey.forEach((v) => {
-    expect(v).toMatchObject({ wv: true, mark: true, rainbow: false, ink: 'rgb(7, 16, 28)' });
-    expect(v.label).toContain('wavey-label.png');
-    expect(v.case).toContain('rgb(4, 4, 6)');
+  expect(r.ten).toMatchObject({ wv: true, mark: true, words: 'MOSJES GRADING', ink: 'rgb(7, 16, 28)' });
+  expect(r.ten.name).toMatch(/ - Wavey$/);
+  expect(r.ten.label).toContain('wavey-label.png');
+  expect(r.ten.case).toContain('rgb(4, 4, 6)');
+  r.below.forEach((v) => {
+    expect(v).toMatchObject({ wv: false, mark: false, words: 'MOSJES GRADING', paper: 'rgb(241, 240, 247)' });
+    expect(v.name).toMatch(/ - Wavey$/);
+    expect(v.pattern).toContain('wavey-label.png');
   });
-  r.other.forEach((o) => { expect(o.wv).toBe(false); expect(o.label).not.toContain('wavey'); });
-  expect(r.tile).toBeGreaterThan(0);
+  r.other.forEach((o) => { expect(o.wv).toBe(false); expect(o.label + o.pattern).not.toContain('wavey'); });
+  ['wavey-label', 'confetti-label', 'confetti-label-night'].forEach((k) => expect(r[k]).toBeGreaterThan(0));
   expect(errors).toEqual([]);
 });
 
@@ -186,7 +192,7 @@ test('the Slab Vault in the Collection draws the same black Wavey case', async (
   const v = page.locator('#screen .vault .slab[data-slab=v1]');
   await expect(v).toHaveClass(/\bwv\b/);
   await expect(v.locator('.slab-label')).toHaveCSS('background-image', /wavey-label\.png/);
-  await expect(v.locator('.slab-label')).toContainText('WAVEY');
+  await expect(v.locator('.slab-label')).toContainText(' - Wavey');
   await expect(v.locator('.slab-grade b')).toHaveCSS('color', 'rgb(7, 16, 28)');
   await expect(page.locator('#screen .vault .slab[data-slab=n1]')).not.toHaveClass(/\bwv\b/);
   if (SHOTS) { await page.waitForTimeout(600); await page.locator('#screen .vault').screenshot({ path: SHOTS + '/wavey-vault.png' }); }

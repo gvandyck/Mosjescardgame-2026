@@ -1,5 +1,5 @@
 /* Bench v2: the one confirm dialog (the pattern of the starter-deck "Pick … ?" box, made shared for the Slab Market, 2 Dec).
-   MosjesConfirm.open({ title, html, ok, cancel, danger }) → Promise<true|false>. Esc, Cancel or the backdrop = false.
+   MosjesConfirm.open({ title, html, ok, cancel, danger, onOpen(el) }) → Promise<true|false>. Esc, Cancel or the backdrop = false.
    Built once, used by every "are you sure" in the market: buy, quick sell, list, trade, cancel. */
 (function (global, Shell) {
   'use strict';
@@ -29,6 +29,7 @@
       });
       cur = { el, done, key, back: document.activeElement };
       document.body.appendChild(el);
+      if (o.onOpen) o.onOpen(el);
       global.addEventListener('keydown', key, true);
       el.querySelector('[data-c=yes]').focus({ preventScroll: true });
     });

@@ -57,12 +57,33 @@ for (const [name, viewport, mobile] of SIZES) {
       const s = await seed(page);
       await page.goto(URL + '#collection');
       const order = () => page.locator('#screen .coll-grid [data-card]').evaluateAll((b) => b.map((x) => x.dataset.card));
+      // Gandalf, 7 Dec: tap # again for last card first.
+      const first = await order();
+      await expect(page.locator('[data-sort=number] .sort-dir')).toHaveText('↑');
+      await page.locator('[data-sort=number]').click();
+      await expect(page.locator('[data-sort=number] .sort-dir')).toHaveText('↓');
+      expect(await order()).toEqual(first.slice().reverse());
+      await page.locator('[data-sort=number]').click();
+      expect(await order()).toEqual(first);
       await page.locator('[data-sort=rarity]').click();
       expect(await order()).toEqual([s.ids.common, s.ids.rare, s.ids.uncommon]);
       await page.locator('[data-sort=value]').click();
       const rank = Object.entries({ [s.ids.rare]: s.prices.rare, [s.ids.common]: s.prices.commonHolo, [s.ids.uncommon]: s.prices.uncommon }).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
       expect(await order()).toEqual(rank);   // most valuable copy first
       await expect(page.locator('[data-sort=value]')).toHaveAttribute('aria-pressed', 'true');
+      // Gandalf, 7 Dec: tap Value again for low first; the cards you don't own stay at the end.
+      const cells = () => page.locator('#screen .coll-grid .cell').evaluateAll((c) => c.map((x) => !x.classList.contains('missing')));
+      await expect(page.locator('[data-sort=value] .sort-dir')).toHaveText('↓');
+      await page.locator('[data-sort=value]').click();
+      await expect(page.locator('[data-sort=value] .sort-dir')).toHaveText('↑');
+      expect(await order()).toEqual(rank.slice().reverse());
+      const owned = await cells();
+      expect(owned).toEqual(owned.slice().sort((a, b) => b - a));
+      await page.locator('[data-sort=rarity]').click();   // another sort starts high first again
+      await expect(page.locator('[data-sort=rarity] .sort-dir')).toHaveText('↓');
+      await page.locator('[data-sort=rarity]').click();
+      expect(await order()).toEqual([s.ids.uncommon, s.ids.rare, s.ids.common]);
+      await page.locator('[data-sort=value]').click();
       if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/coll-sort-' + name + '.png' });
     });
   });

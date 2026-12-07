@@ -16,7 +16,7 @@
 .btn.ghost, .hero-ghost { background: var(--ui-panel-strong); }
 .btn.link, .btn.ghost.link { background: transparent; }
 .cz-close { background: var(--ui-panel-strong); }
-.coll-tools .sell-go { background: color-mix(in srgb, var(--ui-coin) 16%, transparent); }
+.coll-tools .sell-go { background: color-mix(in srgb, var(--ui-coin-fill, var(--ui-coin)) 16%, transparent); }
 
 /* Selected: a solid fill */
 .mk-tabs .chip.on, .mk-days .chip.on { background: var(--ui-text); border-color: transparent; color: var(--ui-accent-text); }
@@ -28,9 +28,8 @@ a.dtile:hover, .profile:hover, .mk-tile:hover, .ab-opp:hover { border-color: tra
 
 /* The Market (the alert bar has its own file: css/alert-bar.css) */
 /* A score under 10 on a grade report: a gold fill, not a ring */
-.slabs-page .part.low { box-shadow: none; background: color-mix(in srgb, var(--ui-coin) 14%, transparent); }
-.mk-prime-card.grail { border-color: transparent; background: linear-gradient(rgba(12,11,17,.8), rgba(12,11,17,.8)), var(--slab-rainbow); }
-.mk-deal.grail, .mk-tile.trending, .slabcta { border-color: transparent; }
+.slabs-page .part.low { box-shadow: none; background: color-mix(in srgb, var(--ui-coin-fill, var(--ui-coin)) 14%, transparent); }
+.mk-tile.trending, .slabcta { border-color: transparent; }
 .mk-tile.trending { background: color-mix(in srgb, var(--ui-them) 14%, transparent); }
 .slabcta { background: color-mix(in srgb, var(--rar-rare) 14%, transparent); }
 
@@ -39,4 +38,4 @@ a.dtile:hover, .profile:hover, .mk-tile:hover, .ab-opp:hover { border-color: tra
 .dpacks.none, #screen .dpacks.none { background: var(--ui-panel); }
 .slab-add { border-color: transparent; background: var(--ui-panel); }
 .slab-add:hover { border-color: transparent; background: var(--ui-panel-strong); }
-.cell.new { outline: 0; border-radius: 12px; box-shadow: 0 0 22px 3px color-mix(in srgb, var(--ui-coin) 50%, transparent); }
+.cell.new { outline: 0; border-radius: 12px; box-shadow: 0 0 22px 3px color-mix(in srgb, var(--ui-coin-fill, var(--ui-coin)) 50%, transparent); }

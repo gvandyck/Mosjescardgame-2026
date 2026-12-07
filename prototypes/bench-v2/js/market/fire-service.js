@@ -127,15 +127,14 @@
       }, { offers: [] });
     },
     getHistory(cardId) { return read(() => ({ sales: F.sales.filter((x) => !cardId || x.cardId === cardId).map(F.clone) }), { sales: [] }); },
-    /* The lobby: Trending now, a Confetti 10 deal, how many new deals and offers. */
+    /* The lobby: Trending now, how many new deals and offers. */
     getNews(since) {
       return read(() => {
         const now = F.now(), t = (F.world || {}).trending, s = seen();
         const open = weekDeals().filter((d) => !d.soldTo && d.ends > now), mine = F.me.offers;
-        return Object.assign({ now, trending: t && now >= t.starts && now < t.ends ? F.clone(t) : null, grail: F.clone(open.find((d) => d.finish === 'confetti' && d.grade >= 10) || null),
-          newDeals: open.filter((d) => !s[d.id]).length, newOffers: mine && mine.week === T().cycleKey(now, cyc()) ? mine.list.filter((o) => !o.done && !s[o.id]).length : 0 },
+        return Object.assign({ now, trending: t && now >= t.starts && now < t.ends ? F.clone(t) : null, newDeals: open.filter((d) => !s[d.id]).length, newOffers: mine && mine.week === T().cycleKey(now, cyc()) ? mine.list.filter((o) => !o.done && !s[o.id]).length : 0 },
         R().news({ shelf: F.stock.map(shelf), sales: F.sales, since: since || 0, now }));
-      }, { now: F.now(), trending: null, grail: null, newDeals: 0, newOffers: 0, since: 0, hot: [], away: [], fresh: 0 });
+      }, { now: F.now(), trending: null, newDeals: 0, newOffers: 0, since: 0, hot: [], away: [], fresh: 0 });
     },
     /* Deals and offers you have seen (the dashed "new" outline goes away): marketPlayers/{uid}.seen. */
     markSeen(ids) {
