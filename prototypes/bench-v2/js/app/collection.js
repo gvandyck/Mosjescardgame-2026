@@ -32,14 +32,8 @@
   const card = (id) => CARDS.find((c) => c.id === id);
   const no = (c) => String(c.number || CARDS.indexOf(c) + 1).padStart(3, '0');   // the card's permanent number (#004), as on its edge
   const cardLabel = (c) => (c.epithet ? c.name + ' · ' + c.epithet : c.name);
-  /* Rarity per card comes from the Store + Packs screen (js/packs-data.js → MOSJES_PACKS.rarity); text only, shown once it exists. */
-  /* packs-data.js stores an id per card ('rare'); show its name from MOSJES_PACKS.rarities ('Rare'). */
-  const rarity = (c) => {
-    const P = global.MOSJES_PACKS, id = P && P.rarity && P.rarity[c.id];
-    if (!id) return '';
-    const r = (P.rarities || []).find((x) => x.id === id);
-    return r ? r.name : id;
-  };
+  /* The version of a copy or slab, as a player reads it: Common, Holo, Confetti, Vissa (cards have no rarity of their own, 7 Dec). */
+  const version = (finish) => global.MosjesCopies.NAMES[finish] || global.MosjesCopies.NAMES.normal;
 
   /* The starter deck the player picked on #starter (Gandalf, 2 Dec: one pick, for good): its 30 cards go into the collection.
      Once per player (flag: starterDeck = { id, name, at }). Without a deck id nothing happens.
@@ -78,7 +72,7 @@
     const c = card(s.cardId), ten = +s.grade === 10, H = cls === 'big' && global.MosjesHolo;
     const grail = ten && (s.finish === 'confetti');   // the Obby grail (SLABS-UPDATE 30 Nov)
     const html = '<button class="slab ' + cls + (ten ? ' ten' : '') + (grail ? ' grail' : '') + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
-      '<span class="slab-label">' + (grail ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') + '<span class="slab-txt"><i>' + (grail ? 'OBBY GRAIL' : 'MOSJES GRADING') + '</i><b>' + esc(cardLabel(c)) + '</b>' + (rarity(c) ? '<small>' + esc(rarity(c)) + '</small>' : '') + '</span>' +
+      '<span class="slab-label">' + (grail ? '<img class="sl-mark" src="img/card/obby-mark.svg" alt="" aria-hidden="true">' : '') + '<span class="slab-txt"><i>' + (grail ? 'OBBY GRAIL' : 'MOSJES GRADING') + '</i><b>' + esc(cardLabel(c)) + '</b>' + '<small>' + esc(version(s.finish || (s.holo ? 'holo' : 'normal'))) + '</small>' + '</span>' +
       '<span class="slab-grade"><b>' + esc(s.grade) + '</b><i>' + (ten ? 'GEM MINT' : 'GRADE') + '</i></span></span>' +
       '<span class="slab-card">' + (H ? H.layers(slabCard(s, c), c.id, { glare: false }) : slabCard(s, c)) + '</span>' +
       (H ? H.caseGlare() : '') + '</button>';
@@ -205,7 +199,7 @@
     const fins = ['vissa', 'confetti', 'holo'].map((f) => [f, list.filter((x) => x.finish === f).length]).filter((x) => x[1]);
     return '<div class="coll-view" role="dialog" aria-modal="true" aria-label="' + esc(cardLabel(c)) + '" data-do="close">' +
       '<div class="coll-view-in' + (cond ? ' has-cond' : '') + '"><div class="coll-view-card">' + viewCard(c, Copies.best(p, c.id)) +
-      (rarity(c) ? '<p class="rarity">' + esc(rarity(c)) + '</p>' : '') + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + (fins.length ? ' (' + fins.map((x) => x[1] + ' ✦ ' + FIN_NAME[x[0]]).join(', ') + ')' : '') + ' · #' + no(c) + '</p>' +
+      '<p class="rarity">' + esc(version(Copies.best(p, c.id))) + '</p>' + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + (fins.length ? ' (' + fins.map((x) => x[1] + ' ✦ ' + FIN_NAME[x[0]]).join(', ') + ')' : '') + ' · #' + no(c) + '</p>' +
       navRow() + '</div>' +
       (cond ? '<div class="coll-cond"></div>' : '') + '</div></div>';
   }
@@ -305,6 +299,8 @@
   }
   function showCopy(v, id, copy) {
     viewCopy = copy || null;
+    const tag = v.querySelector('.coll-view-card p.rarity');
+    if (tag) tag.textContent = version((copy && copy.finish) || 'normal');
     const host = v.querySelector('.coll-view-card > .holo-host') || v.querySelector('.coll-view-card > .mc');
     if (!host) return;
     const t = document.createElement('div');

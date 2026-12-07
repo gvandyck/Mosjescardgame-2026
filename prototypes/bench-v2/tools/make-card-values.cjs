@@ -10,9 +10,16 @@
 //             Basic Energy 3. Special Energy: 4 + half the biggest number in its text (less if only some Mosjes are fans).
 //             Piecie 8, Snelle 12, Place 14; +3 if it costs 0, −3 per cost above 1; + half the biggest number in its text
 //             (halved again for a dice roll); + 4 per card it draws; +8 if it Knocks Out or cancels.
-//   weight    Inside its rarity a stronger card is pulled less: 100 × √(average strength of its rarity ÷ its strength).
-//   price     worth = strength × √(0.2 ÷ chance per booster); the rarity's p6/p10 (config.basePrice) × worth ÷ the
-//             rarity's average worth (kept between ×0.4 and ×2.5). So each rarity's average stays at Gandalf's numbers.
+//   weight    How often a pack pulls the card. Gandalf, 7 Dec 2026: only strength decides it (stronger = rarer), one pool
+//             for every card, no rarity labels. weight ∝ strength^−k, and k is solved so a booster holds MOSJES_PER_BOOSTER
+//             Mosjes on average (0.5 = about 1 in 2 packs, as before). The average weight is 1000.
+//   keep      A card already in js/market/card-values.js keeps its strength, price and comment (some were set by hand:
+//             "prices stay as they are", 7 Dec); only its weight is worked out again. New cards get all of them.
+//             `node tools/make-card-values.cjs --reprice` throws the old numbers away.
+//   price     Unchanged by the 7 Dec pull rule ("prices stay as they are"): it still uses the price group of the card
+//             (data/packs.json "rarity", never shown to a player) and the pull chance that group had before:
+//             worth = strength × √(0.2 ÷ that chance); the group's p6/p10 (config.basePrice) × worth ÷ the group's
+//             average worth (kept between ×0.4 and ×2.5). So each group's average stays at Gandalf's numbers.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const deck = JSON.parse(fs.readFileSync(path.join(root, 'data/deck.json'), 'utf8'));
@@ -48,28 +55,65 @@ function strength(c) {
     (/Knocked Out\.|cancel it/i.test(t) ? 8 : 0);
 }
 
+const MOSJES_PER_BOOSTER = 0.5;
+const PRICE_CARDS_PER_BOOSTER = { common: 3.5, uncommon: 1, rare: 0.5 };   // what each group got before 7 Dec: only for prices
+
+/* What the file holds now: the numbers to keep, and the hand-written comment behind a line. */
+const file = path.join(root, 'js/market/card-values.js');
+const kept = {}, note = {};
+if (!process.argv.includes('--reprice') && fs.existsSync(file)) {
+  const old = fs.readFileSync(file, 'utf8'), was = { window: {} };
+  vm.runInNewContext(old, was);
+  Object.assign(kept, was.window.MosjesCardValues);
+  old.split(/\r?\n/).forEach((line) => { const m = line.match(/^\s*"([^"]+)":.*\},?\s*(\/\/.*)$/); if (m) note[m[1]] = m[2]; });
+}
+
 const round1 = (x) => Math.round(x * 10) / 10;
-const S = {}, W = {}, tiers = {};
-deck.cards.forEach((c) => { S[c.id] = round1(strength(c)); (tiers[P.rarity[c.id]] = tiers[P.rarity[c.id]] || []).push(c.id); });
-const wOver = C.dropWeightOverride || {};
+const S = {}, tiers = {};
+deck.cards.forEach((c) => { S[c.id] = kept[c.id] ? kept[c.id].strength : round1(strength(c)); (tiers[P.rarity[c.id]] = tiers[P.rarity[c.id]] || []).push(c.id); });
+
+/* ---------- pull weights: one pool, strength only ---------- */
+const booster = P.packs.find((p) => !p.free);
+/* A card sits in a pack at most once, so its chance is not simply slots × share. Rosén's approximation (very close):
+   chance = 1 − e^(−weight × t), with t chosen so that the chances add up to the number of slots. */
+const chances = (w, n) => {
+  let a = 0, b = 1;
+  const sum = (t) => w.reduce((s, x) => s + 1 - Math.exp(-x * t), 0);
+  while (sum(b) < n) b *= 2;
+  for (let i = 0; i < 80; i++) { const t = (a + b) / 2; if (sum(t) < n) a = t; else b = t; }
+  return w.map((x) => 1 - Math.exp(-x * a));
+};
+const mosjesPerPack = (k) => chances(deck.cards.map((c) => Math.pow(S[c.id], -k)), booster.slots.length)
+  .reduce((s, p, i) => s + (deck.cards[i].kind === 'mosje' ? p : 0), 0);
+let lo = 0, hi = 4;
+for (let i = 0; i < 60; i++) { const k = (lo + hi) / 2; if (mosjesPerPack(k) > MOSJES_PER_BOOSTER) lo = k; else hi = k; }
+const K = lo, raw = {}, wOver = C.dropWeightOverride || {};
+deck.cards.forEach((c) => { raw[c.id] = Math.pow(S[c.id], -K); });
+const mean = deck.cards.reduce((s, c) => s + raw[c.id], 0) / deck.cards.length;
+const W = {};
+deck.cards.forEach((c) => { W[c.id] = wOver[c.id] || Math.max(1, Math.round(1000 * raw[c.id] / mean)); });
+const perPack = chances(deck.cards.map((c) => W[c.id]), booster.slots.length);
+const chance = (id) => perPack[deck.cards.findIndex((c) => c.id === id)];   // copies per booster
+
+/* ---------- prices: the same as before 7 Dec ---------- */
+const priceChance = {};
 Object.keys(tiers).forEach((t) => {
   const avg = tiers[t].reduce((s, id) => s + S[id], 0) / tiers[t].length;
-  tiers[t].forEach((id) => { W[id] = wOver[id] || Math.round(100 * Math.sqrt(avg / S[id])); });
+  const w = {};
+  tiers[t].forEach((id) => { w[id] = Math.round(100 * Math.sqrt(avg / S[id])); });
+  const sum = tiers[t].reduce((s, id) => s + w[id], 0);
+  tiers[t].forEach((id) => { priceChance[id] = PRICE_CARDS_PER_BOOSTER[t] * w[id] / sum; });
 });
-const booster = P.packs.find((p) => !p.free);
-const chance = (id) => {
-  const t = P.rarity[id], sum = tiers[t].reduce((s, x) => s + W[x], 0);
-  return booster.slots.reduce((s, sl) => s + (sl.odds[t] || 0) / 100 * W[id] / sum, 0);
-};
 const worth = {};
-deck.cards.forEach((c) => { worth[c.id] = S[c.id] * Math.sqrt(0.2 / Math.max(chance(c.id), 1e-6)); });
+deck.cards.forEach((c) => { worth[c.id] = S[c.id] * Math.sqrt(0.2 / Math.max(priceChance[c.id], 1e-6)); });
 const out = {};
 Object.keys(tiers).forEach((t) => {
   const avg = tiers[t].reduce((s, id) => s + worth[id], 0) / tiers[t].length;
   const base = C.basePrice[C.dropLevelOf[t] || 'common'];
   tiers[t].forEach((id) => {
     const k = Math.min(2.5, Math.max(0.4, worth[id] / avg));
-    out[id] = { strength: S[id], weight: W[id], p6: Math.max(5, Math.round(base.p6 * k / 5) * 5), p10: Math.max(50, Math.round(base.p10 * k / 10) * 10) };
+    const old = kept[id];
+    out[id] = { strength: S[id], weight: W[id], p6: old ? old.p6 : Math.max(5, Math.round(base.p6 * k / 5) * 5), p10: old ? old.p10 : Math.max(50, Math.round(base.p10 * k / 10) * 10) };
   });
 });
 
@@ -79,14 +123,15 @@ const js = '/* GENERATED by tools/make-card-values.cjs — don\'t edit by hand: 
   '   higher weight is pulled more often) and p6 / p10 (its market price at grade 6 and 10, Normal finish).\n' +
   '   A card in js/market/config.js → priceOverride keeps its own price; dropWeightOverride wins over the weight. */\n' +
   '(function (global) {\n  \'use strict\';\n  const V = global.MosjesCardValues = {\n' +
-  deck.cards.map((c) => '    ' + (JSON.stringify(c.id) + ':').padEnd(pad) + ' ' + JSON.stringify(out[c.id]).replace(/"(\w+)":/g, '$1: ').replace(/,/g, ', ')).join(',\n') +
+  deck.cards.map((c, i) => '    ' + (JSON.stringify(c.id) + ':').padEnd(pad) + ' ' + JSON.stringify(out[c.id]).replace(/"(\w+)":/g, '$1: ').replace(/,/g, ', ') +
+    (i < deck.cards.length - 1 ? ',' : '') + (note[c.id] ? '   ' + note[c.id] : '')).join('\n') +
   '\n  };\n' +
   '  /* Fill the market config (js/market/prices.js reads priceOverride); a hand-set entry there wins. */\n' +
   '  const C = global.MosjesMarketConfig;\n' +
   '  if (C) Object.keys(V).forEach((id) => { if (!C.priceOverride[id]) C.priceOverride[id] = { p6: V[id].p6, p10: V[id].p10 }; });\n' +
   '})(window);\n';
-fs.writeFileSync(path.join(root, 'js/market/card-values.js'), js);
-console.log('js/market/card-values.js: ' + deck.cards.length + ' cards');
+fs.writeFileSync(file, js);
+console.log('js/market/card-values.js: ' + deck.cards.length + ' cards, k ' + K.toFixed(3) + ', Mosjes per booster ' + deck.cards.filter((c) => c.kind === 'mosje').reduce((s, c) => s + chance(c.id), 0).toFixed(3));
 deck.cards.slice().sort((a, b) => out[a.id].p6 - out[b.id].p6).forEach((c) =>
-  console.log(('  ' + P.rarity[c.id]).padEnd(12) + c.id.padEnd(pad) + 'str ' + String(S[c.id]).padEnd(6) + 'w ' + String(W[c.id]).padEnd(5) +
+  console.log(('  ' + c.kind).padEnd(12) + c.id.padEnd(pad) + 'str ' + String(S[c.id]).padEnd(6) + 'w ' + String(W[c.id]).padEnd(5) +
     'per pack ' + (chance(c.id) * 100).toFixed(1).padStart(5) + '%   p6 ' + String(out[c.id].p6).padEnd(5) + 'p10 ' + out[c.id].p10));

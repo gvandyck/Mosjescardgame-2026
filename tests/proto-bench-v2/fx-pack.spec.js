@@ -1,6 +1,6 @@
 // Bench v2 (Phase 76, plan 76-02): the build-up before a big card flips in the pack reveal row (js/app/fx-pack.js).
 // D-01 Confetti: glow → shake → shake-hard → rainbow rays → flash → flip. D-02 Rare / Holo: glow → shake → rays → flip;
-// Common / Uncommon flip at once. D-03 tap to skip, Reveal all. D-04 haul unchanged. D-13 Off / reduced motion. D-14 buzz.
+// other plain cards flip at once. D-03 tap to skip, Reveal all. D-04 haul unchanged. D-13 Off / reduced motion. D-14 buzz.
 // Moments are frozen with MomentFx.hold(true) and stepped; no spec waits on animation timing.
 // Run: BENCH_PORT=5572 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs fx-pack
 import { test, expect } from '@playwright/test';
@@ -29,14 +29,12 @@ const status = (page) => page.locator('#screen .rip-status');
 const cards = (page) => page.locator('#screen .rcard');
 const last = (page) => cards(page).last();
 
-/* Force the last card: 'rare' (gold), 'holo' or 'confetti' (copy of packs.spec.js's rng tricks). */
+/* Force the pack: four ordinary cards and a Mosje last, plain ('rare'), 'holo' or 'confetti'. */
 async function force(page, kind) {
   await page.evaluate((kind) => {
-    const S = window.MosjesStore;
-    if (kind === 'rare') { window.__rn = 0; S.rng = () => (window.__rn++ < 2 ? 0 : 0.6); return; }
-    S.rng = () => 0.99;
-    if (kind === 'holo') S.pack('obby-crew').slots[4].holo = 100;
-    if (kind === 'confetti') S.pack('obby-crew').slots[4].confetti = 100;
+    const finish = kind === 'rare' ? 'normal' : kind;
+    window.MosjesStore.roll = () => ['energy-physical', 'energy-digital', 'kan-het', 'rebouleh'].map((id) => ({ id, finish: 'normal' }))
+      .concat({ id: 'coert-tech-savant', finish });
   }, kind);
 }
 /* Rip with the button (copy of packs.spec.js ripButton()), then set the Animations setting and the hold. */
@@ -56,7 +54,7 @@ const tapPage = (page) => page.locator('#screen .open-hd h1').click();
 
 test.afterEach(async ({ page }) => { await page.evaluate(() => window.MomentFx && window.MomentFx.hold(false)).catch(() => {}); });
 
-test('A Common card flips at once: no build-up', async ({ page }) => {
+test('An ordinary card (no Mosje, plain) flips at once: no build-up', async ({ page }) => {
   const errors = await player(page, { 'obby-crew': 1 });
   await force(page, 'rare');
   await ripTo(page);

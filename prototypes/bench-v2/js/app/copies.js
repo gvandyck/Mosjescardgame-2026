@@ -8,6 +8,8 @@
 (function (global) {
   'use strict';
   const FINISHES = ['normal', 'holo', 'confetti', 'vissa'];
+  /* What a player reads (Gandalf, 7 Dec: every card comes in every version; the plain copy is "Common"). */
+  const NAMES = { normal: 'Common', holo: 'Holo', confetti: 'Confetti', vissa: 'Vissa' };
   const FINISH_RANK = { normal: 0, holo: 1, confetti: 2, vissa: 3 };   // Vissa is the top foil (Gandalf, 7 Dec)
   /* Pull odds (weights) live in the market config (js/market/config.js, Gandalf 2 Dec: one file to tune).
      Half grades (Slab Market, 2 Dec): pulled copies are 7 or better, in steps of 0.5; lower grades only come from wear (js/app/wear.js). */
@@ -136,5 +138,5 @@
   }
   const bestCopy = (p, id) => list(p, id)[bestIndex(p, id)] || null;
 
-  global.MosjesCopies = { FINISHES, FINISH_RANK, ODDS, PARTS, rollGrade, rollScores, scoresFor, gradeOf, half, flawWord, add, take, sync, list, foil, best, bestIndex, bestCopy, gradeOfCopy, ids, spread, upgrade, upgradeAll, needsUpgrade };
+  global.MosjesCopies = { FINISHES, NAMES, FINISH_RANK, ODDS, PARTS, rollGrade, rollScores, scoresFor, gradeOf, half, flawWord, add, take, sync, list, foil, best, bestIndex, bestCopy, gradeOfCopy, ids, spread, upgrade, upgradeAll, needsUpgrade };
 })(window);

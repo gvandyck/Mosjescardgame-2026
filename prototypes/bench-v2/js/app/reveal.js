@@ -1,6 +1,6 @@
 /* Bench v2: deal + reveal row for the Eclipse booster (Gandalf's brief, 29 Nov 2026). Styles: css/screens/packs.css.
    Deal: each card moves from the stack in the pack to its place in the row (FLIP, 650 ms, 90 ms stagger); the pack drops away.
-   Row: lowest rarity first, face down, tap to flip (rotateY, 700 ms, slight overshoot). Face-down glow by rarity (data/packs.json booster.hintGlow).
+   Row: easiest to pull first, face down, tap to flip (rotateY, 700 ms, slight overshoot). The flip build-up follows data/packs.json booster.hintGlow.
    window.MosjesReveal: row(cards, hooks) markup, deal(stage, wrap, stackEls, hooks), flip(stage, i), all(stage). */
 (function (global, Store, Holo) {
   'use strict';
@@ -9,16 +9,16 @@
   // Gandalf, 6 Dec 2026: "remove that glow, it ruins the surprise": face-down cards never glow, whatever is under them.
   // (The tap build-up in js/app/fx-pack.js still reads data/packs.json hintGlow.)
   const glowOf = () => '';
-  const rank = (c) => Store.rarity(c.rarity).rank;
+  const rank = (c) => -Store.weight(c.id);   // the harder to pull, the later
 
-  /* Lowest rarity first, a Confetti or Vissa copy last (the roll already does this; the row never trusts it). */
+  /* Easiest to pull first, a Confetti or Vissa copy last (the roll already does this; the row never trusts it). */
   const top = (c) => ({ confetti: 1, vissa: 2 }[c.finish] || 0);
   const order = (cards) => cards.map((c, i) => ({ c, i })).sort((a, b) => top(a.c) - top(b.c) || rank(a.c) - rank(b.c) || a.i - b.i).map((x) => x.c);
 
   function row(cards, hooks) {
     return '<ul class="rrow" role="list" style="--n:' + cards.length + '">' + cards.map((c, i) => {
       const g = glowOf(c), name = Store.card(c.id).name;
-      return '<li class="rslot"><button class="rcard' + (g ? ' gl-' + g : '') + '" data-flip="' + i + '" data-rarity="' + c.rarity + '"' + (c.finish && c.finish !== 'normal' ? ' data-finish="' + c.finish + '"' : '') + ' aria-label="Flip card ' + (i + 1) + '" data-name="' + name.replace(/"/g, '&quot;') + '">' +
+      return '<li class="rslot"><button class="rcard' + (g ? ' gl-' + g : '') + '" data-flip="' + i + '" data-kind="' + c.kind + '"' + (c.finish && c.finish !== 'normal' ? ' data-finish="' + c.finish + '"' : '') + ' aria-label="Flip card ' + (i + 1) + '" data-name="' + name.replace(/"/g, '&quot;') + '">' +
         (g ? '<span class="rglow" aria-hidden="true"></span>' : '') +
         '<span class="flip"><span class="face front">' + Holo.card(hooks.cardHtml(c), c.id) + '</span>' +
         '<span class="face back"><img src="' + Holo.BACK_SRC + '" alt="" draggable="false"></span></span></button>' +

@@ -174,8 +174,8 @@ test('Desktop 1920×1080: vault on the left, a wide grid on the right, no sidewa
   const v = await page.locator('.coll-view .mc').first().boundingBox();
   expect(v.height).toBeLessThanOrEqual(1080);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/collection-viewer-desktop.png' });
-  // Rarity comes from js/packs-data.js (Store + Packs, merged 29 Nov): Gandoe is a Rare.
-  await expect(page.locator('.coll-view .rarity')).toHaveText('Rare');
+  // A card has no rarity of its own (7 Dec): the line names the copy's version, and the plain one is "Common".
+  await expect(page.locator('.coll-view .rarity')).toHaveText('Common');
   await page.keyboard.press('Escape');
   await page.goto(URL + '#dashboard');
   await page.goto(URL + '#collection');

@@ -46,7 +46,7 @@ async function touchDrag(page, from, to, { lift = true } = {}) {
   if (lift) await t('touchEnd');
   return cdp;
 }
-const rarities = (page) => page.locator('#screen .rcard').evaluateAll((els) => els.map((e) => e.dataset.rarity));
+const kinds = (page) => page.locator('#screen .rcard').evaluateAll((els) => els.map((e) => e.dataset.kind));
 
 test('Phone: Rip it open, cards deal into a row lowest first, tap to flip each, Pack haul; the cards are saved and the pack is gone', async ({ page }) => {
   const errors = await player(page, { 'obby-crew': 2 }, { 'energy-physical': 1 });
@@ -55,8 +55,8 @@ test('Phone: Rip it open, cards deal into a row lowest first, tap to flip each, 
   await expect(page.locator('#screen .rip-body .ep-pill')).toHaveText('5 CARDS · SET 1');   // from data/packs.json "booster"; no price on the pack
   await noSideScroll(page);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/packs-phone-sealed.png' });
-  // 1st card = Physical Energy (rng 0), then rng .6: 4th = Uncommon, last = Rare, Normal (60 > 1% Confetti + 20% Holo).
-  await page.evaluate(() => { window.__rn = 0; window.MosjesStore.rng = () => (window.__rn++ < 2 ? 0 : 0.6); });
+  // A fixed pack, handed over in a mixed order: the row puts the easiest to pull first and the Mosje last.
+  await page.evaluate(() => { window.MosjesStore.roll = () => ['coert-tech-savant', 'rebouleh', 'energy-physical', 'kan-het', 'energy-digital'].map((id) => ({ id, finish: 'normal' })); });
   await page.locator('#screen [data-do=rip]').click();
   await expect(status(page)).toHaveText('Ripped! Here come your cards.');   // no hint about what's inside (Gandalf, 6 Dec 2026)
   // Opened = saved right away (a reload can't give the pack twice).
@@ -64,7 +64,8 @@ test('Phone: Rip it open, cards deal into a row lowest first, tap to flip each, 
   await expect.poll(() => step(page)).toBe('reveal');
   await expect(page.locator('#screen .rcard')).toHaveCount(5);
   await expect(status(page)).toHaveText('Tap a card to flip it.');
-  expect(await rarities(page)).toEqual(['common', 'common', 'common', 'uncommon', 'rare']);   // lowest tier first
+  expect((await kinds(page))[4]).toBe('mosje');   // the hardest to pull comes last
+  expect((await kinds(page))[0]).toBe('energy');
   // Face down: no card glows, not even the Rare ("it ruins the surprise", Gandalf 6 Dec 2026).
   await expect(page.locator('#screen .rcard[class*="gl-"]')).toHaveCount(0);
   await expect(page.locator('#screen .rcard .rglow')).toHaveCount(0);
@@ -91,7 +92,6 @@ test('Phone: Rip it open, cards deal into a row lowest first, tap to flip each, 
   // Open another → the last pack, torn with a finger past the 0.55 mark; then Reveal all and back to the shop.
   await page.locator('#screen [data-do=again]').click();
   await expect.poll(() => step(page)).toBe('sealed');
-  await page.evaluate(() => { window.__rn = 0; });   // same rolls as the first pack
   await touchDrag(page, 0.02, 0.7);
   await expect.poll(() => step(page)).toBe('reveal');
   expect(await page.evaluate(() => window.scrollY)).toBe(0);   // dragging didn't scroll the page
@@ -166,8 +166,12 @@ test('Phone: a holo copy has no glow face down, says so when flipped, gets the f
   await expect(page.locator('#screen .open-hd h1')).toHaveText('Free Daily Pack');
   await expect(page.locator('#screen .rip-body .ep-pill')).toHaveText('3 CARDS · FREE');
   await page.locator('#screen .pick [data-pick=obby-crew]').click();
-  // Last card: Rare, and always holo for this test (any card can come out holo; normally 1 in 5 boosters).
-  await page.evaluate(() => { window.MosjesStore.rng = () => 0.99; window.MosjesStore.pack('obby-crew').slots[4].holo = 100; });
+  // A fixed pack with a Holo Mosje, which comes out last (any card can come out holo; normally 1 in 5 boosters).
+  await page.evaluate(() => {
+    window.__roll = window.MosjesStore.roll;
+    window.MosjesStore.roll = (pack) => (pack !== 'obby-crew' ? window.__roll(pack)   // the free pack stays a real one
+      : ['energy-physical', 'energy-digital', 'kan-het', 'rebouleh'].map((id) => ({ id, finish: 'normal' })).concat({ id: 'coert-tech-savant', finish: 'holo' }));
+  });
   await ripButton(page);
   const last = page.locator('#screen .rcard').last();
   await expect(last).not.toHaveClass(/gl-/);   // Gandalf, 6 Dec 2026: no glow, it ruins the surprise

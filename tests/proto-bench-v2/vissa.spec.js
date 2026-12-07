@@ -38,7 +38,7 @@ test('foils never drop below their grade floor; Normal copies still can; Vissa o
   expect(r).toEqual({ normal: 7, holo: 8, confetti: 8.5, vissa: 9.5, rank: true, dearer: true });
 });
 
-test('pack roll: Vissa about 1 in 500, Confetti still 1 in 100, and a Vissa can be any rarity', async ({ page }) => {
+test('pack roll: Vissa about 1 in 500, Confetti still 1 in 100, and a Vissa can be any card', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
     let a = 7;   // a fixed stream, so the test never flakes
@@ -46,13 +46,58 @@ test('pack roll: Vissa about 1 in 500, Confetti still 1 in 100, and a Vissa can 
     const n = 100000, seen = { vissa: 0, confetti: 0, rar: {} };
     for (let i = 0; i < n; i++) window.MosjesStore.roll('obby-crew').forEach((c) => {
       if (c.finish === 'confetti') seen.confetti++;
-      if (c.finish === 'vissa') { seen.vissa++; seen.rar[window.MOSJES_PACKS.rarity[c.id]] = 1; }
+      if (c.finish === 'vissa') { seen.vissa++; seen.rar[window.MosjesStore.card(c.id).kind] = 1; }
     });
     return { vissa: seen.vissa / n, confetti: seen.confetti / n, rar: Object.keys(seen.rar).sort() };
   });
   expect(r.vissa).toBeGreaterThan(0.0015); expect(r.vissa).toBeLessThan(0.0025);
   expect(r.confetti).toBeGreaterThan(0.009); expect(r.confetti).toBeLessThan(0.011);
-  expect(r.rar).toEqual(['common', 'rare', 'uncommon']);
+  expect(r.rar).toEqual(['energy', 'mosje', 'piecie', 'place', 'snelle']);
+});
+
+// Gandalf, 7 Dec: "i like the chance of finding a Vissa Energy card ... i still want the chance to pull those too".
+test('every Energy card, the basic ones too, can be pulled as a Vissa (about 1 in 1,450 boosters)', async ({ page }) => {
+  await page.goto(URL);
+  const r = await page.evaluate(() => {
+    const St = window.MosjesStore, DECK = window.MOSJES_DECK.cards, energies = DECK.filter((c) => c.kind === 'energy').map((c) => c.id);
+    const pk = St.pack('obby-crew'), rng = St.rng;
+    // For each Energy card: roll a booster whose last slot lands on it and whose version roll lands on Vissa.
+    const made = energies.filter((id) => {
+      let call = 0;
+      St.rng = () => {
+        call++;
+        if (call < pk.slots.length) return 0.999999;                      // the first four slots take cards from the far end
+        if (call === pk.slots.length) {                                   // the last card roll: aim at this Energy
+          let x = 0, total = 0, before = 0;
+          const taken = DECK.slice(-(pk.slots.length - 1)).map((c) => c.id);
+          DECK.forEach((c) => { if (taken.indexOf(c.id) < 0) total += St.weight(c.id); });
+          for (const c of DECK) { if (c.id === id) { x = before + St.weight(id) / 2; break; } if (taken.indexOf(c.id) < 0) before += St.weight(c.id); }
+          return x / total;
+        }
+        return 0;                                                          // the version roll: 0 = Vissa
+      };
+      return St.roll('obby-crew').some((c) => c.id === id && c.finish === 'vissa');
+    });
+    // And by chance: real boosters, counting how often the shiny slot is an Energy card.
+    St.rng = rng;
+    const holo = pk.slots[4].holo, conf = pk.slots[4].confetti;
+    pk.slots[4].holo = 100; pk.slots[4].confetti = 0;
+    let n = 0, energy = 0, basic = 0;
+    for (let i = 0; i < 20000; i++) {
+      const c = St.roll('obby-crew').find((x) => x.finish === 'holo');
+      if (!c) continue;
+      n++;
+      if (energies.indexOf(c.id) >= 0) energy++;
+      if (St.card(c.id).energy === 'basic') basic++;
+    }
+    pk.slots[4].holo = holo; pk.slots[4].confetti = conf;
+    return { energies, made, share: energy / n, basicShare: basic / n, vissaPct: window.MOSJES_PACKS.vissaPct };
+  });
+  expect(r.energies.length).toBeGreaterThanOrEqual(9);
+  expect(r.made).toEqual(r.energies);
+  const oneIn = 100 / r.vissaPct / r.share;     // boosters per Vissa Energy
+  console.log('Vissa Energy: 1 in ' + Math.round(oneIn) + ' boosters; a basic one 1 in ' + Math.round(100 / r.vissaPct / r.basicShare));
+  expect(oneIn).toBeGreaterThan(1300); expect(oneIn).toBeLessThan(1600);
 });
 
 test('a forced Vissa pull: last, no glow face down, its own finish and tag, saved with a 9.5+ grade; the Store never names it', async ({ page }) => {

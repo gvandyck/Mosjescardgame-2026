@@ -28,8 +28,14 @@
       for (const p of PRIZES) { x -= p.weight; if (x < 0) return p; }
       return PRIZES[PRIZES.length - 1];
     },
-    /* The Holo card: any card of the deck, at random. */
-    holoCard: (rng, cards) => cards[Math.min(cards.length - 1, Math.floor(rng() * cards.length))].id,
+    /* The Holo card: any card of the deck, drawn like a pack draws (Gandalf's rule of 7 Dec: stronger = rarer).
+       weight(id) = the card's pull weight; without it every card is as likely. */
+    holoCard(rng, cards, weight) {
+      const w = (c) => (weight ? weight(c.id) : 1);
+      let x = rng() * cards.reduce((s, c) => s + w(c), 0);
+      for (const c of cards) { x -= w(c); if (x < 0) return c.id; }
+      return cards[cards.length - 1].id;
+    },
     /* Milliseconds until the next local midnight. */
     msToMidnight(now) { const m = new Date(now); m.setHours(24, 0, 0, 0); return m - now; },
     /* 5h 12m 03s → '5:12:03'. */

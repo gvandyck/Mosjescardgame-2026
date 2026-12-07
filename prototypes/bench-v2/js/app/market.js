@@ -91,7 +91,7 @@
       sel('friend', 'Mosje', [['', 'All']].concat(friends.map((f) => [f, f]))) +
       sel('type', 'Type', [['', 'All'], ['Physical', 'Physical'], ['Digital', 'Digital'], ['Creative', 'Creative']]) +
       sel('grade', 'Grade', GRADES.map((g) => [g, String(g)])) +
-      sel('finish', 'Finish', [['normal', 'Normal'], ['holo', 'Holo'], ['confetti', 'Confetti'], ['vissa', 'Vissa']]) +
+      sel('finish', 'Finish', [['normal', 'Common'], ['holo', 'Holo'], ['confetti', 'Confetti'], ['vissa', 'Vissa']]) +
       sel('sort', 'Sort', [['name', 'Name'], ['price-down', 'Price: high first'], ['price-up', 'Price: low first'], ['up', 'Biggest rise today'], ['down', 'Biggest drop today']]) +
       '<label class="mk-f mk-check"><input type="checkbox" data-f="forSale"' + (ui.forSale ? ' checked' : '') + '><span>For sale now</span></label></div></details>';
   }
@@ -204,7 +204,7 @@
     el.innerHTML = '<div class="shell-page market-page mk-card-page">' + bar(U().cardName(id), 'market') + msg() +
       '<div class="mk-card-cols"><div class="mk-card-big">' + R().renderCard(d, { art: global.UI.art(d), width: 'var(--mk-big-w)' }) +
       '<p>' + U().change(c.change) + ' today' + (c.trending ? ' · <i class="mk-hot">🔥 trending ×1.5</i>' : '') + '</p></div>' +
-      '<div class="mk-card-side"><section class="glass mk-pricebox"><div class="mk-hd"><h2>Live price</h2><small>Normal finish · Holo ×1.8 · Confetti ×5</small></div>' + bands + '</section>' +
+      '<div class="mk-card-side"><section class="glass mk-pricebox"><div class="mk-hd"><h2>Live price</h2><small>Common version · Holo ×1.8 · Confetti ×5</small></div>' + bands + '</section>' +
       '<section class="mk-forsale"><div class="mk-hd"><h2>For sale</h2><small>' + all.length + '</small></div>' +
       (all.length ? '<ul>' + all.join('') + '</ul>' : '<p class="mk-empty">Nobody is selling this card right now. Sell one of yours from the Slab Vault.</p>') + '</section></div></div></div>';
     ui.msg = '';
