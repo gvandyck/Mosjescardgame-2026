@@ -78,7 +78,7 @@
       ? '<div class="dpacks"><span><b data-k="packs">' + plural(s.packs, 'pack', 'packs') + '</b> to open</span>' +
         '<a class="btn" href="#packs">Open</a></div>'
       : '<div class="dpacks none"><span data-k="packs">No packs to open yet</span></div>';
-    return '<section class="glass dpanel dshop"><div class="dpanel-hd"><h3>Shop</h3><a href="#store">All boosters</a></div>' +
+    return '<section class="glass dpanel dshop"><div class="dpanel-hd"><h3>Shop</h3></div>' +
       '<a class="btn dshop-go" href="#store">' + COIN + 'Go to the shop</a>' + packs + '</section>';
   }
 
@@ -103,9 +103,10 @@
     } });
   }
 
-  /* Slab Market (2 Dec): a lobby panel, plus banners for Trending and a Confetti 10 Weekly Deal. Filled when the market answers. */
+  /* Slab Market (2 Dec): a lobby panel, plus banners for Trending and a Confetti 10 Weekly Deal. Filled when the market answers.
+     One way in per panel (Gandalf, 7 Dec: "twice the same button?"): the button; no second link in the heading. */
   function market() {
-    return '<section class="glass dpanel dmarket"><div class="dpanel-hd"><h3>Market</h3><a href="#market">Open</a></div>' +
+    return '<section class="glass dpanel dmarket"><div class="dpanel-hd"><h3>Market</h3></div>' +
       '<p class="dmuted" data-market-news hidden></p>' +
       '<a class="btn dmarket-go" href="#market">' + COIN + 'Go to the Market</a></section>';
   }

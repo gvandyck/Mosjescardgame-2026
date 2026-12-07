@@ -186,9 +186,10 @@ test('Long pages are shorter and taps are 44px: Market, Collection, Shop, slab p
   const btns = await page.locator('#screen .detail-actions .btn').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return { t: r.top, h: r.height, one: e.scrollWidth <= e.clientWidth + 1 }; }));
   expect(btns.length).toBe(4);
   btns.forEach((b, i) => { expect(b.h).toBeLessThan(64); expect(b.h).toBeGreaterThanOrEqual(44); expect(b.one).toBe(true); if (i) expect(b.t).toBeGreaterThan(btns[i - 1].t + 40); });
-  // The Lobby's Market panel: Open is a 44px tap
+  // The Lobby's Market and Shop panels: one way in each (7 Dec: no second link in the heading), a 44px tap
   await page.evaluate(() => window.Shell.showNow('dashboard'));
-  const open = await tall(page.locator('#screen .dmarket .dpanel-hd a'));
+  await expect(page.locator('#screen .dpanel-hd a')).toHaveCount(0);
+  const open = await tall(page.locator('#screen .dmarket .dmarket-go'));
   expect(open[0][0]).toBeGreaterThanOrEqual(44);
   expect(open[0][1]).toBeGreaterThanOrEqual(44);
 });
