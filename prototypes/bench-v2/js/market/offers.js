@@ -14,7 +14,7 @@
   const scores = (g, rng) => global.MosjesCopies.scoresFor(g, rng);
 
   /* One Weekly Deal: card by drop level (Common 60 / Rare 30 / Chase 10), grade + finish from config.deals.gradeFinish,
-     price = live price × random(0.7–1.3), fixed when the deal is made. */
+     price = live price × random(1–1.3), fixed when the deal is made. */
   function rollDeal(rng, priceOf, now, table) {
     const D = C().deals;
     const level = pickWeighted(D.level, (r) => r[1], rng)[0];
@@ -31,7 +31,7 @@
   const capped = (finish, g) => (g >= 10 && (C().toppers || {})[finish] ? 9.5 : g);
 
   /* One Trade offer for a slab you own: the Market gives a different card with a grade near yours (same finish;
-     never a numbered topper) plus coins, so what you get is 90%–115% of the live value you give.
+     never a numbered topper) plus coins, so what you get is 85%–100% of the live value you give (never a profit).
      payOf = what the Market counts your slab as (without the supply bonus); priceOf = what its own card costs. */
   function makeTrade(slab, rng, priceOf, now, payOf) {
     const T = C().trades, give = (payOf || priceOf)(slab.cardId, slab.grade, slab.finish || 'normal');

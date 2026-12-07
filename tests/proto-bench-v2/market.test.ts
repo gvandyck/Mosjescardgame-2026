@@ -227,14 +227,14 @@ describe('Daily Deals', () => {
     const b = (await M.getWeeklyDeals()).deals;
     expect(b.map((d: any) => d.id)).not.toEqual(a.map((d: any) => d.id));
   });
-  it('odds (100,000 deals): drop level 60/30/10, grade + finish per the table, price = live × 0.7–1.3', () => {
+  it('odds (100,000 deals): drop level 60/30/10, grade + finish per the table, price = live × 1–1.3, never a discount (no buy-and-sell-back profit)', () => {
     const r = rng(21), n = 100000, lv: Record<string, number> = {}, gf: Record<string, number> = {};
     for (let i = 0; i < n; i++) {
       const d = Of.rollDeal(r, (id: string, g: number, f: string) => Pr.live(id, g, f, 1, false), 0);
       lv[Pr.levelOf(d.cardId)] = (lv[Pr.levelOf(d.cardId)] || 0) + 1;
       gf[d.finish + d.grade] = (gf[d.finish + d.grade] || 0) + 1;
       expect(Cp.gradeOf(d.scores)).toBe(d.grade);
-      if (i < 2000) { const live = Pr.live(d.cardId, d.grade, d.finish, 1, false); expect(d.price).toBeGreaterThanOrEqual(Math.floor(live * 0.7)); expect(d.price).toBeLessThanOrEqual(Math.ceil(live * 1.3)); }
+      if (i < 2000) { const live = Pr.live(d.cardId, d.grade, d.finish, 1, false); expect(d.price).toBeGreaterThanOrEqual(Math.floor(live * 1.0)); expect(d.price).toBeLessThanOrEqual(Math.ceil(live * 1.3)); }
     }
     expect(Math.abs(lv.common / n * 100 - 60)).toBeLessThan(1);
     expect(Math.abs(lv.rare / n * 100 - 30)).toBeLessThan(1);
@@ -282,7 +282,7 @@ describe('the 24h hold on bought slabs (Gandalf, 6 Dec: no buy-and-flip)', () =>
 });
 
 describe('Trade offers', () => {
-  it('value you get is 90%–115% of the live value you give; same finish; a grade within ½; never makes (or takes) a numbered topper', () => {
+  it('value you get is 85%–100% of the live value you give; same finish; a grade within ½; never makes (or takes) a numbered topper', () => {
     const r = rng(31), price = (id: string, g: number, f: string) => Pr.live(id, g, f, 1, false);
     const pool = ctx.MOSJES_DECK.cards.map((c: any) => c.id), fins = ['normal', 'holo', 'confetti'];
     for (let i = 0; i < 3000; i++) {
@@ -291,8 +291,8 @@ describe('Trade offers', () => {
       if (slab.finish === 'confetti' && slab.grade === 10) { expect(o).toBeNull(); continue; }
       expect(o).toBeTruthy();
       const give = price(slab.cardId, slab.grade, slab.finish), got = o.getValue + o.coins;
-      expect(got).toBeGreaterThanOrEqual(give * 0.9 - 1);
-      expect(got).toBeLessThanOrEqual(give * 1.15 + 1);
+      expect(got).toBeGreaterThanOrEqual(give * 0.85 - 1);
+      expect(got).toBeLessThanOrEqual(give * 1.0 + 1);
       expect(o.get.cardId).not.toBe(slab.cardId);
       expect(o.get.finish).toBe(slab.finish);
       expect(o.get.grade).toBeLessThanOrEqual(slab.grade + 0.5);
