@@ -38,7 +38,7 @@
   }
 
   const W = () => global.MosjesLobbyWide;
-  const packsBtn = (s) => (s.packs ? '<a class="btn hero-ghost dpacks-btn" href="#packs">Open ' + plural(s.packs, 'pack', 'packs') + '</a>' : '');
+  const packsBtn = (s) => (s.packs ? '<a class="btn hero-ghost dpacks-btn" href="#packs">Open <span data-k="packs">' + plural(s.packs, 'pack', 'packs') + '</span></a>' : '');
   function hero(p, s) {
     const st = s.stats.games ? plural(s.stats.wins, 'win', 'wins') + ' · ' + plural(s.stats.losses, 'loss', 'losses') : 'No games played yet';
     return '<section class="dash-hero hero-battle">' +
@@ -97,8 +97,13 @@
     if (!box || !global.MosjesWheel) return;
     global.MosjesWheel.mount(box, { foot: W().on() ? '' : latestSlab(s), onWon() {
       const now = summary(Save.me()), c = el.querySelector('.dash-top [data-k=coins]'), sh = el.querySelector('.dshop');
-      if (W().on()) { Shell.showNow('dashboard'); return; }
       if (c) c.outerHTML = coinChip(now.coins);
+      if (W().on()) {   // the wide Lobby: the worth line and the packs button follow the win; the wheel keeps its "You won" message
+        const w = el.querySelector('.dworth'), pk = el.querySelector('.dpacks-btn'), row = el.querySelector('.hero-battle [data-do=deck]');
+        if (w) w.outerHTML = W().worth(Save.me());
+        if (pk) pk.outerHTML = packsBtn(now); else if (row) row.insertAdjacentHTML('afterend', packsBtn(now));
+        return;
+      }
       if (sh) sh.outerHTML = shop(now);
     } });
   }
@@ -124,6 +129,9 @@
       if (n.newOffers) bits.push(plural(n.newOffers, 'new Trade offer', 'new Trade offers'));
       const news = el.querySelector('[data-market-news]');
       if (news && bits.length) { news.innerHTML = '<b>' + bits.join(' · ') + '</b>'; news.hidden = false; news.closest('.dmarket').classList.add('is-new'); }
+      /* The wide Lobby has no Market panel: the news is a gold count on the menu's Market item. */
+      const tab = !news && bits.length && el.querySelector('.dash-top .dnav a[href="#market"]'), count = (n.fresh || 0) + (n.sold || 0) + (n.newDeals || 0) + (n.newOffers || 0);
+      if (tab && !tab.querySelector('.mk-dot')) { tab.insertAdjacentHTML('beforeend', ' <i class="mk-dot" data-market-news>' + count + '</i>'); tab.title = bits.join(' · '); }
       const top = el.querySelector('[data-market-banners]');
       if (!top) return;
       top.innerHTML = hot + (n.grail ? U.bar('grail', 'a', 'href="#market"', '✦ OBBY GRAIL DEAL ✦', 'A Confetti 10 ' + esc(U.cardName(n.grail.cardId)) + ' is on the Market today') : '') +

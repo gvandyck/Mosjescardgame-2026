@@ -246,8 +246,10 @@ test.describe('desktop 1920x1080', () => {
     const banner = page.locator('#screen .mk-banner.hot');
     await expect(banner).toContainText('Grade 10 is for sale');
     await expect(banner).toContainText('👀 ' + rival.replace(/^Trader /, '') + ' · 2 h left');
-    await expect(page.locator('#screen [data-market-news]')).toContainText('1 new on the shelf');
-    await expect(page.locator('#screen [data-market-news]')).not.toContainText('while you were away');
+    const tab = page.locator('#screen .dash-top .dnav a[href="#market"]');   // the wide Lobby: the news is a count on the menu's Market item
+    await expect(tab.locator('[data-market-news]')).toBeVisible();
+    await expect(tab).toHaveAttribute('title', /1 new on the shelf/);
+    await expect(tab).not.toHaveAttribute('title', /while you were away/);
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(1080);   // the lobby still fits the screen
     if (SHOTS) await page.screenshot({ path: SHOTS + '/dashboard-hot-1920.png' });
     await go(page, 'market');
@@ -305,7 +307,7 @@ test.describe('desktop 1920x1080', () => {
     expect(await page.evaluate(() => { const T = window.MosjesMarketTime, n = window.MarketService.now(); return n - T.dayStart(n); })).toBeLessThan(5 * 60e3);
     await go(page, 'dashboard');
     await expect(page.locator('#screen .dnav a[href="#market"]')).toHaveCount(1);
-    await expect(page.locator('#screen .dmarket')).toContainText(/new Trade offer/);   // A new day: fresh offers (the board redrew, so the new deals count as seen)
+    await expect(page.locator('#screen .dash-top .dnav a[href="#market"]')).toHaveAttribute('title', /new Trade offer/);   // A new day: fresh offers (the board redrew, so the new deals count as seen)
     expect(errors).toEqual([]);
   });
 });

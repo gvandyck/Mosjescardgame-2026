@@ -1,5 +1,5 @@
 /* Bench v2: the simpler desktop Lobby (Gandalf, 7 Dec 2026: "1 slab showed in glory, and the wheel below it" + an
-   account worth "line" for motivation). Preview: desktop only, phones keep the old Lobby.
+   account worth "line" for motivation). Live since 7 Dec. Desktop only, phones keep the old Lobby.
    MosjesLobbyWide.on() · .glory(me) the showcase slab · .worth(me) the worth panel (records one point a day in me.worthLog). */
 (function (global, Shell, Save) {
   'use strict';
