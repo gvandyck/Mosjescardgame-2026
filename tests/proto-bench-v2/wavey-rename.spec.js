@@ -72,9 +72,9 @@ test('an old save with a Vissa slab on the Market opens as Wavey, with nothing l
   await page.locator('.mk-confirm [data-c=yes]').click();
   await expect.poll(() => page.evaluate(() => window.MosjesSave.me().slabs.map((s) => [s.id, s.finish, s.listing || '']))).toEqual([['s1', 'wavey', ''], ['s2', 'wavey', '']]);
 
-  // The 1/1 given out before stays given out.
+  // The number given out before stays given out: the next one is No. 2.
   const again = await page.evaluate(() => window.MarketService.claimTopper({ id: 's9', cardId: 'michelle-iron-tuk', grade: 10, finish: 'wavey' }));
-  expect(again.full).toBe(true);
+  expect(again.no).toBe(2);
 
   // And the save on this device is rewritten under the new name.
   expect(await page.evaluate(() => localStorage.getItem(window.MosjesSave.KEY).includes('"vissa"'))).toBe(false);

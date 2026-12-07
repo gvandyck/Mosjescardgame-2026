@@ -28,8 +28,8 @@
        that exist → price factor. Rows [up to this many, factor]; 0 = more than that. Suggested numbers: tune after playtests.
        It is part of the price on screen, for buying and for selling. */
     supply: { on: true, normal: [[5, 1.3], [20, 1], [0, 0.8]], foil: [[1, 1.5], [3, 1.2], [0, 1]] },
-    /* Numbered toppers (7 Dec): per card at most this many slabs of grade 10 in that version, stamped "1/1", "2/3"… */
-    toppers: { wavey: 1, confetti: 3 },
+    /* Numbered toppers (7 Dec): a grade 10 in these versions gets a number per card, "No. 4". No limit. */
+    toppers: { wavey: true, confetti: true },
     belowSixStep: 0.7,                       // below grade 6: p6 × 0.7^(6 − g)
     finish: { normal: 1, holo: 1.8, confetti: 5, wavey: 15 },   // Wavey 15: placeholder (7 Dec)
     finishMinGrade: { holo: 8, confetti: 8.5, wavey: 9.5 },   // a foil copy never drops below this grade (Gandalf, 7 Dec)

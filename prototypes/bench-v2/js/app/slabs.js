@@ -443,9 +443,11 @@
   /* ---------- numbered toppers (7 Dec, js/market/toppers.js) ---------- */
   const Tp = () => global.MosjesToppers;
   const noText = (s) => (Tp() ? Tp().text(s) : '');
-  const needsNumber = (s) => !!(Tp() && global.MarketService && Tp().max(s) && !s.topper);
+  const needsNumber = (s) => !!(Tp() && global.MarketService && Tp().numbered(s) && !s.topper);
   const claiming = new Set();
-  /* A limited 10 gets its number when you reveal it. Every number taken: the grader gives it a 9.5. */
+  /* `of` is not shown: it only keeps a tab from before the limit went (7 Dec) from printing "4/undefined". */
+  const stamp = (no) => ({ no, of: no });
+  /* A Confetti or Wavey 10 gets its number when you reveal it. */
   async function numberThenReveal(g) {
     if (claiming.has(g.id)) return null;
     claiming.add(g.id);
@@ -455,19 +457,18 @@
     Save.changeMe((p) => {
       const x = queue(p).find((q) => q.id === g.id);
       if (!x) return;
-      if (r.no) x.slab.topper = { no: r.no, of: r.of };
-      else if (r.full) { x.slab.grade = 9.5; x.slab.scores = Copies.scoresFor(9.5, Math.random); }
+      if (r.no) x.slab.topper = stamp(r.no);
     });
     return show(g.id);
   }
-  /* 10s from before the numbers existed get one when you look at your vault, as long as there is one left (no downgrade). */
+  /* 10s without a number (older ones, or bought from a trader) get one when you look at your vault. */
   const asked = new Set();
   function numberOld(p) {
     (p.slabs || []).filter((s) => needsNumber(s) && !asked.has(s.id)).forEach((s) => {
       asked.add(s.id);
       global.MarketService.claimTopper(s).then((r) => {
         if (!r.no) return;
-        Save.changeMe((q) => { const x = q.slabs.find((y) => y.id === s.id); if (x) x.topper = { no: r.no, of: r.of }; });
+        Save.changeMe((q) => { const x = q.slabs.find((y) => y.id === s.id); if (x) x.topper = stamp(r.no); });
         if (Shell.current() === 'slabs') refresh();
       });
     });
@@ -518,7 +519,7 @@
     const s = flow.made, d = card(s.cardId), done = flow.step === 'result', g = s.grade;
     const left = p.collection[s.cardId] | 0;
     const head = g === 10 ? 'GEM MINT 10!' : g === 9.5 ? '9.5! One flaw from perfect.' : g >= 9 ? 'Mint ' + g + '. So close.' : g >= 7 ? 'Solid ' + g + '.' : 'Rough one: ' + g + '.';
-    const sub = g === 10 ? (noText(s) ? 'Numbered ' + noText(s) + ': there are never more than ' + s.topper.of + ' of these. ' : '') + 'A perfect copy.'
+    const sub = g === 10 ? (noText(s) ? 'No. ' + noText(s) + '. ' : '') + 'A perfect copy.'
       : flawText(s.scores) + ' ' + (left > 0 ? 'You have ' + left + ' more loose cop' + (left === 1 ? 'y' : 'ies') + ' of ' + esc(d.name) + ' to try.' : 'Pull another ' + esc(d.name) + ' to chase a 10.');
     el.innerHTML = '<div class="shell-page slabs-page reveal-page">' + bar(p, done ? 'Graded' : 'Sealing', 'vault') +
       '<div class="reveal-stage' + (done && g === 10 ? ' ten' : '') + '"><i class="burst" aria-hidden="true"></i>' +

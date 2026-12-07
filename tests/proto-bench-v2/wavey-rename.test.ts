@@ -60,9 +60,9 @@ describe('Wavey is the same foil as before', () => {
     expect(ctx.MosjesMarketConfig.finishMinGrade.wavey).toBe(9.5);
   });
 
-  it('a 1/1 given out under the old name stays taken: no second 1/1', () => {
+  it('a number given out under the old name stays taken', () => {
     const T = ctx.MosjesToppers, slab = { id: 's9', cardId: 'michelle-iron-tuk', grade: 10, finish: 'wavey' };
-    expect(T.max(slab)).toBe(1);
+    expect(T.numbered(slab)).toBe(true);
     expect(T.key(slab)).toBe('michelle-iron-tuk_vissa');
     expect(T.stored(slab.finish)).toBe('vissa');
     expect(T.key({ cardId: 'x', finish: 'confetti' })).toBe('x_confetti');

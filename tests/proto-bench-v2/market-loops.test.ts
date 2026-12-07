@@ -92,6 +92,24 @@ describe('the greediest possible player', () => {
   }, 240000);
 });
 
+describe('a 10 from the shelf that gets a number (7 Dec: traders may sell them, no limit)', () => {
+  it('bought and sold straight back never earns, also after pushing its price', async () => {
+    for (const finish of ['confetti', 'wavey']) {
+      const id = 'n-ten-' + finish;
+      Save.changeMe((p: any) => { p.coins = START_COINS; });
+      W.load().stock.push({ id, cardId: Pr.cards()[0].id, grade: 10, finish, holo: true, scores: Cp.scoresFor(10, Math.random), cert: 1, at: clock, inAt: clock });
+      W.save();
+      const r = await M.buy(id);
+      expect(r.error).toBeUndefined();
+      expect(me().coins).toBeLessThan(START_COINS);
+      expect((await M.claimTopper(r.slab)).no).toBe(1);
+      for (let i = 0; i < 5; i++) await M.battleWon([r.slab.cardId]);
+      expect((await M.quickSell(r.slab.id)).coins).toBeGreaterThan(0);
+      expect(me().coins).toBeLessThanOrEqual(START_COINS);
+    }
+  });
+});
+
 describe('buying low and selling high earns (that is the game now)', () => {
   it('a grade 10 bought in a dip and sold a few days later, when it is high, makes coins', async () => {
     let best = { id: '', from: 0, to: 0, ratio: 0 };

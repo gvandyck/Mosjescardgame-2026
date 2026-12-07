@@ -149,15 +149,15 @@
     battleWon(cardIds) {
       return F.act({ world: true, player: false }, null, (c) => { c.w.heat = H().meta(c.w.heat, cardIds); return {}; });
     },
-    /* A number for a topper slab: toppers/{cardId_finish} { finish, ids }, only ever added to (firestore.rules). */
+    /* A number for a topper slab: toppers/{cardId_finish} { finish, list }, only ever added to (firestore.rules). */
     claimTopper(slab) {
-      const Tp = global.MosjesToppers, of = Tp.max(slab);
-      if (!of) return ok({});
+      const Tp = global.MosjesToppers;
+      if (!Tp.numbered(slab)) return ok({});
       return F.start().then(() => F.fs().runTransaction(F.api().db, async (tx) => {
         const ref = F.ref('toppers/' + Tp.key(slab)), doc = await tx.get(ref);
-        const had = (doc.exists() && doc.data().ids) || [], r = Tp.claim(had, slab.id, of);
-        if (r.ids.length > had.length) tx.set(ref, { finish: Tp.stored(slab.finish), ids: r.ids });
-        return r.no ? { no: r.no, of } : { full: true };
+        const had = Tp.listOf(doc.exists() && doc.data()), r = Tp.claim(had, slab.id);
+        if (r.ids.length > had.length) tx.set(ref, { finish: Tp.stored(slab.finish), list: r.ids });
+        return { no: r.no };
       })).catch((e) => {
         console.warn('[market] topper', e);
         if (e && e.code === 'permission-denied') return {};   // rules not deployed yet: no number, the grade stays

@@ -206,7 +206,7 @@ test('one price (7 Dec): a slab bought from the Market sells at once, for less t
 });
 
 // 7 Dec (loopholes): traders buy no player listings online, so a listing stays for friends. And the numbered toppers.
-test('traders online: a cheap listing stays for the friends; a Wavey 10 gets No. 1/1 once', async ({ browser, request }) => {
+test('traders online: a cheap listing stays for the friends; every Wavey 10 gets the next number', async ({ browser, request }) => {
   const wavey = (id) => Object.assign(SLAB(id, 'michelle-iron-tuk', 10), { finish: 'wavey', holo: true });
   const anna = await join(browser, 'anna@test.nl', 'Anna', [SLAB('sa1', 'michelle-iron-tuk', 9), wavey('sv1')]);
   const bob = await join(browser, 'bob@test.nl', 'Bob', [wavey('sv2')]);
@@ -222,12 +222,12 @@ test('traders online: a cheap listing stays for the friends; a Wavey 10 gets No.
   expect((await docs(request, 'listings')).map((l) => l.status)).toEqual(['open']);
   expect(await anna.evaluate(() => MosjesSave.me().coins)).toBe(500);
 
-  // The number: Anna's Wavey 10 is 1/1 (asking again gives the same), Bob's gets none.
+  // The number: Anna's Wavey 10 is No. 1 (asking again gives the same), Bob's is No. 2.
   const claim = (pg, id) => pg.evaluate((i) => MarketService.claimTopper(MosjesSave.me().slabs.find((s) => s.id === i)), id);
-  expect(await claim(anna, 'sv1')).toEqual({ no: 1, of: 1 });
-  expect(await claim(anna, 'sv1')).toEqual({ no: 1, of: 1 });
-  expect(await claim(bob, 'sv2')).toEqual({ full: true });
-  expect((await docs(request, 'toppers')).map((t) => [t._id, t.ids])).toEqual([['michelle-iron-tuk_vissa', ['sv1']]]);
+  expect(await claim(anna, 'sv1')).toEqual({ no: 1 });
+  expect(await claim(anna, 'sv1')).toEqual({ no: 1 });
+  expect(await claim(bob, 'sv2')).toEqual({ no: 2 });
+  expect((await docs(request, 'toppers')).map((t) => [t._id, t.list])).toEqual([['michelle-iron-tuk_vissa', ['sv1', 'sv2']]]);
 
   // Supply: both published how many they hold (counts only), so both see the same price.
   await expect.poll(async () => (await docs(request, 'benchSupply')).map((d) => d.counts['michelle-iron-tuk|wavey']).sort()).toEqual([1, 1]);
@@ -376,5 +376,25 @@ test('a Daily Deal whose card jumped asks more, can be bought at that price, and
   const sold = await anna.evaluate((id) => MarketService.quickSell(id), bought.slab.id);
   expect(sold.error).toBeUndefined();
   expect(sold.coins).toBeLessThanOrEqual(bought.price);
+  expect(anna.errors).toEqual([]);
+});
+
+// Gandalf, 7 Dec: "remove the 3 limit, drop rate decides it".
+test('a list from the time of the limit goes on past 3; a tab from then is refused, so it keeps the 10', async ({ browser, request }) => {
+  const seeded = await request.patch(FS + '/v1/projects/' + P + '/databases/(default)/documents/toppers/michelle-iron-tuk_confetti',
+    { headers: OWNER, data: { fields: { finish: { stringValue: 'confetti' }, ids: { arrayValue: { values: ['a', 'b', 'c'].map((v) => ({ stringValue: v })) } } } } });
+  expect(seeded.ok()).toBe(true);
+  const anna = await join(browser, 'anna@test.nl', 'Anna', [Object.assign(SLAB('sa4', 'michelle-iron-tuk', 10), { finish: 'confetti', holo: true })]);
+  expect(await anna.evaluate(() => MarketService.claimTopper(MosjesSave.me().slabs.find((s) => s.id === 'sa4')))).toEqual({ no: 4 });
+  expect((await docs(request, 'toppers')).map((t) => [t.list, t.ids])).toEqual([[['a', 'b', 'c', 'sa4'], undefined]]);
+  // What the old tab does: it reads `ids`, finds none and writes its own. Refused = it gives no number and changes no grade.
+  const old = (key) => anna.evaluate(async (k) => {
+    const F = MosjesFire;
+    try {
+      await F.fs().runTransaction(F.api().db, async (tx) => { await tx.get(F.ref('toppers/' + k)); tx.set(F.ref('toppers/' + k), { finish: 'confetti', ids: ['sz'] }); });
+      return 'allowed';
+    } catch (e) { return e.code || e.message; }
+  }, key);
+  expect([await old('michelle-iron-tuk_confetti'), await old('gym_confetti')]).toEqual(['permission-denied', 'permission-denied']);
   expect(anna.errors).toEqual([]);
 });
