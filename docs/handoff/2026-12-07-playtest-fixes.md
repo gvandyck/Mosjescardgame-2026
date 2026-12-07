@@ -58,22 +58,29 @@ Gandalf renamed the finish. Only the name changes: the look and the odds stay th
 
 ---
 
-## 4. Selling a card you just bought: 24 hours is too long
+## 4. Selling a card you just bought: 24 hours is too long, make it 1 hour
 Branch: `fix/resale-wait`
 
 **Problem:** after buying a card, Coert has to wait 24 hours before he can sell it. He bought two Holos by accident and is now stuck with them.
 
-**The design has no wait like this.** The Slab Market plan (2 Dec) says the only brakes on the economy are the 10% Market spread (the Market buys at 90%) and the 400-coin grading fee. It also says not to block smart plays like buying the dip. A wait doesn't stop any exploit: buying and then quick-selling straight back already loses 10%.
+**Decided (Gandalf, 7 Dec):** keep a resale wait, but make it **1 hour**, and show the time that's left.
 
 **Do this:**
-1. **Find where the 24-hour wait comes from** and write down what it is attached to: the Store, the Market, raw cards or slabs. If other code depends on it (a test, an anti-exploit rule, the server), **stop here and report it** instead of removing it.
-2. **Remove the wait.** A card or slab you bought can be sold, or listed for players, right away. Keep it in one config value, `resaleWaitMinutes`, set to `0`, so Gandalf can switch to 60 later without a code change.
-3. **Add an undo for accidental buys.** For 2 minutes after a purchase, the purchase shows an "Undo" option: in the toast right after buying, and on that copy in the Collection or Slab Vault. Undo gives back the full price and reverses the Heat change from that purchase. It does not work once the copy has been used: put in a deck, listed, graded or traded. Keep the time in `buyUndoMinutes = 2`.
-4. Don't refund Coert's two Holos in code. Gandalf will decide that himself.
+1. **Find where the 24-hour wait comes from** and write down what it is attached to: the Store, the Market, raw cards or slabs. If other code depends on the exact 24 hours (a test, the server), adjust it to the new value. If you can't tell what it's for, **stop and report**.
+2. **Set the wait to 1 hour.** Keep it in one config value, `resaleWaitMinutes = 60`, so Gandalf can change it later without a code change. The wait applies to quick sell and to listing for players.
+3. **Show the timer.** On a copy or slab that's still waiting: a small "Can sell in 42 min" on the tile, and on the Sell button (disabled, with the time left), counting down live. When the timer ends, the button just becomes active. No reload needed.
+4. **Add an undo for accidental buys.** For 2 minutes after a purchase, the purchase shows an "Undo" option: in the toast right after buying, and on that copy in the Collection or Slab Vault. Undo gives back the full price and reverses the Heat change from that purchase. It does not work once the copy has been used: put in a deck, listed, graded or traded. Keep the time in `buyUndoMinutes = 2`.
+5. Copies that are already waiting under the old 24 hours: from now on they can be sold 1 hour after they were bought. Most of them, Coert's two Holos included, can then be sold right away.
+6. Don't refund Coert's Holos in code. Once the wait is 1 hour, he can just sell them.
 
-**Tests:** a card you just bought can be sold right away; undo within 2 minutes refunds the full price and reverses the Heat; undo is gone after 2 minutes, and after the copy has been listed or put in a deck.
+**Tests:**
+- Selling is blocked before 1 hour and allowed after it. Use a fake clock, not a real wait.
+- The timer shows the right time left.
+- A copy bought more than 1 hour ago under the old 24-hour rule can be sold.
+- Undo within 2 minutes refunds the full price and reverses the Heat.
+- Undo is gone after 2 minutes, and after the copy has been listed or put in a deck.
 
 ---
 
 ## When you're done
-For each branch, write a short summary: what changed and in which files, the spec that failed first and now passes, and screenshots of the pack opening (before and after reveal) and of the zoom. Also list anything you assumed or left open, especially where the 24-hour wait came from. Don't merge into `main`. Gandalf will review first.
+For each branch, write a short summary: what changed and in which files, the spec that failed first and now passes, and screenshots of the pack opening (before and after reveal) and of the zoom. Also list anything you assumed or left open, especially where the 24-hour wait came from and how you changed it. Don't merge into `main`. Gandalf will review first.
