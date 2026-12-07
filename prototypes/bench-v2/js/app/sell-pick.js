@@ -4,7 +4,7 @@
    Gandalf, 6 Dec 2026 ("Yes, with a warning"): every copy can be sold, also one in your deck and your last one.
    Spare copies go first; deck copies and your best copy (js/app/copies.js bestCopy) only when you pick that many,
    and the Sell confirm then warns (warnings(p)).
-   MosjesSellPick: cheapestFirst(cards, p), sellable(p, id), spare(p, id), add(p, id), drop(id), count(id), clear(), total(p), warnings(p), sellAll(). */
+   MosjesSellPick: cheapestFirst(cards, p, dearFirst), sellable(p, id), spare(p, id), add(p, id), drop(id), count(id), clear(), total(p), warnings(p), sellAll(). */
 (function (global) {
   'use strict';
   const C = () => global.MosjesCopies;
@@ -37,8 +37,9 @@
     return out;
   }
   /* The Collection's order while Sell cards is on (Gandalf, 6 Dec: "select the worst cards first, so you don't sell expensive
-     10/10 cards"): the card whose first copy to go pays the least comes first; cards with nothing to sell go last. */
-  function cheapestFirst(cards, p) {
+     10/10 cards"): the card whose first copy to go pays the least comes first; cards with nothing to sell go last.
+     This is Sell cards' Value sort (7 Dec); dearFirst turns it round, and nothing-to-sell stays last. */
+  function cheapestFirst(cards, p, dearFirst) {
     const first = {};
     cards.forEach((c) => {
       const i = sellable(p, c.id)[0];
@@ -47,7 +48,7 @@
     return cards.slice().sort((a, b) => {
       const x = first[a.id], y = first[b.id];
       if (x == null || y == null) return (x == null) - (y == null) || (a.number || 0) - (b.number || 0);
-      return (x - y) || (a.number || 0) - (b.number || 0);
+      return (dearFirst ? y - x : x - y) || (a.number || 0) - (b.number || 0);
     });
   }
   const count = (id) => pick[id] || 0;

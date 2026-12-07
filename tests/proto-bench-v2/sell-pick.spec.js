@@ -85,7 +85,8 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
     test('Sell cards lists the cheapest cards first', async ({ page }) => {
       const { errors } = await setup(page);
       await page.locator('#screen [data-do=sellmode]').click();
-      await expect(page.locator('#screen [data-sort=cheap]')).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('#screen [data-sort=value]')).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('#screen [data-sort=value] .sort-dir')).toHaveText('↑');
       const order = await page.locator('#screen .coll-grid [data-card]').evaluateAll((b) => b.map((x) => x.dataset.card));
       const prices = await page.evaluate((order) => { const p = window.MosjesSave.me(), P = window.MosjesSellPick;
         return order.map((id) => { const i = P.sellable(p, id)[0]; return i == null ? null : window.MosjesSellRaw.price(id, window.MosjesCopies.list(p, id)[i]); }); }, order);
@@ -102,25 +103,32 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       const grid = () => page.locator('#screen .coll-grid [data-card]').evaluateAll((b) => b.map((x) => x.dataset.card));
       const byKey = (key) => page.evaluate((key) => { const D = window.MOSJES_DECK.cards.slice().sort((a, b) => (a.number || 0) - (b.number || 0)), p = window.MosjesSave.me();
         return window.MosjesCollSort.order(D, p, key).map((c) => c.id).filter((id) => p.collection[id]); }, key);
-      await expect(page.locator('#screen [data-sort=cheap]')).toHaveCount(0);   // only while selling
       await page.locator('#screen [data-do=sellmode]').click();
       await cell(page, ID).locator('[data-card]').click();
       await cell(page, ID).locator('[data-card]').click();
       const sum = await page.locator('#screen .sell-sum').textContent();
-      for (const key of ['value', 'rarity', 'number', 'cheap']) {
+      for (const key of ['rarity', 'number', 'value']) {
         await page.locator('#screen [data-sort=' + key + ']').click();
         await expect(page.locator('#screen [data-sort=' + key + ']')).toHaveAttribute('aria-pressed', 'true');
-        if (key !== 'cheap') expect(await grid()).toEqual(await byKey(key));
+        if (key !== 'value') expect(await grid()).toEqual(await byKey(key));
         await expect(cell(page, ID).locator('.pick-badge')).toContainText('2/4');
         await expect(page.locator('#screen .sell-sum')).toHaveText(sum);
       }
+      // Value from another sort is high first; a second tap turns it low first again. The picks stay.
+      await expect(page.locator('#screen [data-sort=value] .sort-dir')).toHaveText('↓');
+      const prices = async () => page.evaluate((ids) => { const p = window.MosjesSave.me();
+        return ids.map((id) => window.MosjesSellRaw.price(id, window.MosjesCopies.list(p, id)[window.MosjesSellPick.sellable(p, id)[0]])); }, await grid());
+      const dear = await prices();
+      expect(dear).toEqual(dear.slice().sort((a, b) => b - a));
       await page.locator('#screen [data-sort=value]').click();
+      await expect(page.locator('#screen [data-sort=value] .sort-dir')).toHaveText('↑');
+      await expect(page.locator('#screen .sell-sum')).toHaveText(sum);
       if (SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: SHOTS + '/sell-sort-' + vp.size.width + '.png' }); }
-      // The Collection keeps its own sort; Sell cards starts on Cheapest again.
+      // The Collection keeps its own sort; Sell cards starts on Value low first again.
       await page.locator('#screen [data-do=sellcancel]').click();
       await expect(page.locator('#screen [data-sort=number]')).toHaveAttribute('aria-pressed', 'true');
       await page.locator('#screen [data-do=sellmode]').click();
-      await expect(page.locator('#screen [data-sort=cheap]')).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('#screen [data-sort=value] .sort-dir')).toHaveText('↑');
       expect(errors).toEqual([]);
     });
 
