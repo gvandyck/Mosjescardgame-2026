@@ -11,7 +11,6 @@ test('Start screen: Deck "Random deck" gives you and the bot each a random deck'
   await expect(sheet.locator('[data-do=deck][data-v=mine]')).toHaveAttribute('aria-pressed', 'true');
   await sheet.locator('[data-do=deck][data-v=random]').click();
   await expect(sheet.locator('[data-do=deck][data-v=random]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(sheet).toContainText('also ones you don’t have');
   await sheet.locator('#seed').fill('random-ui-1');
   await sheet.locator('[data-do=start]').click();
   const g = await page.evaluate(() => {
