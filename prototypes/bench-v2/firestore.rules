@@ -49,18 +49,22 @@ service cloud.firestore {
     }
 
     /* ---------- "Take a break" (Gandalf, 7 Dec 2026: closed while the economy is balanced) ----------
-       The one switch is the database field site/status.closed. true = players only get the closed page (js/app/closed.js)
+       The switch is the database document site/status. While closed, players only get the closed page (js/app/closed.js)
        and every Market write below is refused; only the accounts in allowlist (Gandalf, admin switch on or off) go on.
-       false or no document = open. It lives in the database, so no code or rules deploy changes it, and no browser can write it.
+       No field set, or no document = open. It lives in the database, so no code or rules deploy changes it, and no browser can write it.
        Anyone may read it: the closed page shows before sign-in. Saves, decks and profiles are not locked.
        Keep marketOpen() on every Market write. Tests: tests/proto-bench-v2/cloud/closed.spec.js. */
     match /site/status {
       allow read: if true;
       allow write: if false;
     }
+    /* closed = true ends by itself at 19:45 Dutch time on 7 Dec 2026 (Gandalf: "go live at exactly 19.45"; the same moment
+       is in js/app/launch.js). shut = true has no end: that is how to close the game again. */
     function closed() {
-      return exists(/databases/$(db)/documents/site/status)
-        && get(/databases/$(db)/documents/site/status).data.get('closed', false) == true;
+      return exists(/databases/$(db)/documents/site/status) && (
+        get(/databases/$(db)/documents/site/status).data.get('shut', false) == true
+        || (get(/databases/$(db)/documents/site/status).data.get('closed', false) == true
+          && request.time < timestamp.date(2026, 12, 7) + duration.time(18, 45, 0, 0)));
     }
     function owner() {
       return signedIn() && request.auth.token.email_verified == true

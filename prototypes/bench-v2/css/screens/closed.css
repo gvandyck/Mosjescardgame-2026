@@ -1,7 +1,8 @@
 /* Bench v2: the "Take a break" page (js/app/closed.js). Midnight Glass: one glass panel on the VS glow. */
 .closed-page { justify-content: center; align-items: center; min-height: 100vh; min-height: 100dvh; text-align: center; }
-.closed-card { padding: 36px 24px; display: flex; flex-direction: column; gap: 14px; max-width: 720px; width: 100%; }
+.closed-card { padding: 36px 24px; display: flex; flex-direction: column; gap: 14px; max-width: 720px; width: 100%; border: 0; }
 .closed-card .title { font-size: clamp(34px, 9vw, 64px); line-height: 1.08; }
 .closed-sub { color: var(--ui-muted); font-size: clamp(16px, 4.5vw, 22px); }
+.closed-count { font-family: var(--font-head); font-weight: 800; font-size: clamp(56px, 17vw, 132px); line-height: 1; font-variant-numeric: tabular-nums; margin-top: 10px; }
 .closed-way { color: var(--ui-muted); font-size: 12px; opacity: .65; }
 .closed-link { background: none; border: 0; padding: 10px; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
