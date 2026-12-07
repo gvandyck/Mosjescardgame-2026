@@ -90,11 +90,10 @@
 .coll-view-card { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 /* The grade guess (the Slabs screen's .cond block) sits under the card on the phone, beside it on desktop. */
 .coll-cond { width: 100%; }
-/* A soft light around the big card (Gandalf, 7 Dec: "its hard to see the edges"; then: no grey mat), so its black frame, corners
-   and white wear stand out before grading. The light stays put; only the card tilts and flies. The radius is the card's own. */
-.coll-view-card > .holo-host { border-radius: 5.45% / 3.9%; background: var(--ui-card-light); box-shadow: 0 0 0 2px var(--ui-card-light), 0 0 70px 18px var(--ui-card-light); }
-.coll-view-card > .holo-host.zfly-hidden { visibility: visible !important; }
-.coll-view-card > .holo-host.zfly-hidden > .holo-3d { visibility: hidden; }
+/* A soft light around the big card (Gandalf, 7 Dec: "its hard to see the edges"), so its black frame, corners and white wear
+   stand out before grading. It sits on the part that tilts, so no still panel ever peeks out behind the card ("ugly BG fill").
+   The background only shows where a worn corner is chipped away. The radius is the card's own. */
+.coll-view-card .holo-3d { border-radius: 5.45% / 3.9%; background: var(--ui-card-light); box-shadow: 0 0 12px var(--ui-card-light), 0 0 60px 14px var(--ui-card-light); }
 .coll-view-card .mc { --cw: min(calc(100vw - 76px), 360px, calc((100vh - 186px) * 5 / 7)); }
 .coll-view-card p { color: var(--ui-muted); font-size: 14px; }
 .coll-view-card p b { color: var(--ui-text); }

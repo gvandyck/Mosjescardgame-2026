@@ -2,8 +2,8 @@
 .czoom { position: fixed; inset: 0; z-index: 66; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
   background: var(--ui-modal); overflow: hidden; touch-action: none; }
 /* The same soft light as the card viewer's (Gandalf, 7 Dec), so edges and corners show; it magnifies with the card. A slab keeps its own case. */
-.czoom-stage { line-height: 0; border-radius: 5.45% / 3.9%; box-shadow: 0 0 70px 18px var(--ui-card-light); cursor: zoom-in; transition: transform var(--dur-card, 300ms) var(--ease-out, ease-out); }
-.czoom-stage:has(> .mc) { background: var(--ui-card-light); box-shadow: 0 0 0 2px var(--ui-card-light), 0 0 70px 18px var(--ui-card-light); }
+.czoom-stage { line-height: 0; border-radius: 5.45% / 3.9%; cursor: zoom-in; transition: transform var(--dur-card, 300ms) var(--ease-out, ease-out); }
+.czoom-stage:has(> .mc) { background: var(--ui-card-light); box-shadow: 0 0 12px var(--ui-card-light), 0 0 60px 14px var(--ui-card-light); }
 .czoom-stage.in { transform: scale(var(--zk, 2.5)); cursor: zoom-out; }
 .czoom-x { z-index: 2; }   /* look and corner come from .x-close .x-pin (css/shell.css) */
 .czoom-tip { margin: 0; color: var(--ui-muted); font-size: 13px; }
