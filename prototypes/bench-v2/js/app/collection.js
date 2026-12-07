@@ -135,7 +135,7 @@
     }).join('') + '</div>';
   }
 
-  /* Holo inspect (js/holo.js, handoff 29 Nov): grid cards tilt and catch the light; tapping one makes it fly into the viewer, spinning once. */
+  /* Holo inspect (js/holo.js, handoff 29 Nov): grid cards tilt and catch the light; tapping one makes it grow into the viewer (js/inspect-zoom.js). */
   const Holo = global.MosjesHolo;
   /* Finishes are per copy (design package 30 Nov): the grid shows the shiniest copy you own, still (it moves on hover);
      the viewer card is zoomed, so its finish moves on its own. */
@@ -149,7 +149,7 @@
   };
   const viewCard = (c, finish, condition) => {
     const h = MosjesCards.renderCard(c, { art: art(c), finish, anim: finish !== 'normal', condition: condition || null });
-    return Holo ? Holo.card(h, c.id, { back: true }) : h;
+    return Holo ? Holo.card(h, c.id) : h;
   };
   const slabCard = (s, c) => MosjesCards.renderCard(c, { art: art(c), finish: s.finish || (s.holo ? 'holo' : 'normal'), condition: s.scores || null });
   const FIN_NAME = { holo: 'Holo', confetti: 'Confetti', vissa: 'Vissa' };
@@ -295,10 +295,10 @@
     swipeable(el, v);
     addX();
     if (dir) v.classList.add(dir > 0 ? 'nav-in-next' : 'nav-in-prev');   // previous / next: a short slide, no spin
-    else if (Holo && host) {
+    else if (host) {
       fromBtn = btn || null;
       v.classList.add('hl-pop');
-      Holo.pop(host, fromBtn);
+      global.MosjesInspect.open({ card: host, from: fromBtn, backdrop: v });
       if (fromBtn) fromBtn.classList.add('hl-away');
     }
     v.querySelector(dir ? '[data-step="' + (dir > 0 ? 1 : -1) + '"]' : '.btn.primary').focus({ preventScroll: true });
@@ -317,7 +317,6 @@
     if (was && now) { if (was.innerHTML !== now.innerHTML) was.innerHTML = now.innerHTML; }   // keep the tilt/pop-out state (it lives on .holo-3d)
     else host.replaceWith(fresh);
   }
-  /* Close: the card flies back into the grid, spinning the other way (instant = just remove, e.g. leaving the screen). */
   /* The round X (Gandalf, 6 Dec: "a nice X"): pinned top-right on <body>, not inside the viewer, because the viewer's
      backdrop blur would make a fixed child scroll away with it. It goes the moment the viewer starts closing. */
   const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -332,16 +331,16 @@
   }
   const dropX = () => document.querySelectorAll('body > .coll-x').forEach((b) => b.remove());
 
+  /* Close: the card shrinks back into its place in the grid (instant = just remove, e.g. leaving the screen). */
   function closeViewer(instant) {
     global.removeEventListener('keydown', onKey);
     dropX();
     document.querySelectorAll('#screen .coll-view').forEach((v) => {
       const host = v.querySelector('.holo-host'), btn = fromBtn;
       const done = () => { v.remove(); if (btn) btn.classList.remove('hl-away'); if (deckDirty && instant !== true) { deckDirty = false; const el = document.getElementById('screen'); if (el && (Shell.current() === 'collection' || Shell.current() === 'deck')) draw(el); } };
-      if (instant === true || !Holo || !host || !v.classList.contains('hl-pop')) { done(); return; }
-      if (v.classList.contains('hl-closing')) return;
-      v.classList.add('hl-closing');
-      Holo.unpop(host, btn, done);
+      if (instant === true || !host) { done(); return; }
+      const id = viewId;   // after ‹ › the card on show is another one: it goes back to its own place
+      global.MosjesInspect.close({ card: host, remove: done, shade: true, from: () => document.querySelector('#screen .coll-grid [data-card="' + id + '"]') });
     });
     if (instant === true) fromBtn = null;
   }

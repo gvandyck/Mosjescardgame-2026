@@ -1,4 +1,5 @@
-// Bench v2: the holo inspect effect (js/holo.js, handoff 29 Nov 2026). Collection pop-out, hand + sheet tilt, foil only on Holo Rares.
+// Bench v2: the holo inspect effect (js/holo.js, handoff 29 Nov 2026). Collection viewer, hand + sheet tilt, foil only on Holo Rares.
+// How a card opens and closes (no spin since 7 Dec 2026): inspect-zoom.spec.js.
 // Run: BENCH_PORT=5543 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs holo.spec
 import { test, expect } from '@playwright/test';
 
@@ -21,7 +22,7 @@ const idle = (page) => expect.poll(() => page.evaluate(() => window.MosjesHolo._
 test.describe('desktop 1920×1080', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, hasTouch: false, isMobile: false });
 
-  test('Collection: tilt + glare on hover, foil only on Holo Rares, pop-out with the real card back, Escape flies it back', async ({ page }) => {
+  test('Collection: tilt + glare on hover, foil only on Holo Rares, the card opens big, Escape puts it back', async ({ page }) => {
     const errors = await collection(page);
     // Foil: exactly the cards you own a holo copy of (Gandalf 30 Nov: Holo is a shiny version of ANY card, an Energy too).
     const holoIds = ['energy-physical', 'alyssa-bulldozer'];
@@ -42,15 +43,17 @@ test.describe('desktop 1920×1080', () => {
     await page.mouse.move(5, 5);
     await idle(page);   // the loop stops when everything is still
 
-    // Pop-out: the card flies into the viewer, the grid slot empties, the back face is the real card back.
+    // Open: the card is in the viewer, its grid slot is empty. No card back any more: nothing turns.
     await btn.click();
     await expect(page.locator('.coll-view.hl-pop')).toBeVisible();
     await expect(btn).toHaveClass(/hl-away/);
-    const back = page.locator('.coll-view .hback img');
-    await expect(back).toHaveAttribute('src', 'img/card-back.svg');
-    await expect.poll(() => back.evaluate((img) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+    await expect(page.locator('.coll-view .hback')).toHaveCount(0);
+    // Pointer tilt still works once it is open.
+    const o = await page.locator('.coll-view .holo-host').boundingBox();
+    await page.mouse.move(o.x + o.width * 0.8, o.y + o.height * 0.5);
+    await expect.poll(() => transformOf(page.locator('.coll-view .holo-3d'))).toMatch(/rotateY\(-\d/);
+    await page.mouse.move(5, 5);
     await idle(page);
-    expect(await transformOf(page.locator('.coll-view .holo-3d'))).toContain('scale(1)');
     const v = await page.locator('.coll-view .holo-3d > .mc').boundingBox();
     expect(v.height).toBeLessThanOrEqual(1080);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/holo-open-desktop.png' });
@@ -67,11 +70,12 @@ test.describe('desktop 1920×1080', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Reduced motion: no spin, the card is home at once', async ({ page }) => {
+  test('Reduced motion: the card is there at once, flat', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await collection(page);
     await page.locator('[data-card=gandoe-destroyer]').click();
-    expect(await transformOf(page.locator('.coll-view .holo-3d'))).toMatch(/scale\(1\).*rotateY\(0deg\)/);
+    await expect(page.locator('.coll-view .holo-3d > .mc')).toBeVisible();
+    expect(await page.locator('.coll-view .holo-3d').evaluate((el) => getComputedStyle(el).transform)).toBe('none');
     await page.keyboard.press('Escape');
     await expect(page.locator('.coll-view')).toHaveCount(0);
   });
@@ -105,7 +109,7 @@ test.describe('desktop 1920×1080', () => {
   });
 });
 
-test('Phone: tap a card → it pops into the viewer; tap it again → back into the grid', async ({ page }) => {
+test('Phone: tap a card → it opens in the viewer; tap it again → back into the grid', async ({ page }) => {
   const errors = await collection(page);
   const btn = page.locator('[data-card=michelle-iron-tuk]');
   await btn.tap();

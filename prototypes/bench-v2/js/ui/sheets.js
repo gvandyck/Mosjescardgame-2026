@@ -3,21 +3,29 @@
   'use strict';
   const esc = UI.esc;
 
-  /* opts: { dismiss: true → tapping the scrim closes it, center: true, cls } */
+  /* opts: { dismiss: true → tapping the scrim closes it, center: true, cls,
+             from: finds what was tapped (a card sheet: it grows from there and shrinks back), quiet: no growing again } */
   UI.openSheet = function (html, handlers, opts) {
     opts = opts || {};
-    const layer = document.getElementById('layer');
+    const layer = document.getElementById('layer'), Z = window.MosjesInspect;
+    const start = opts.from && !opts.quiet ? Z.rectOf(opts.from()) : null;   // measured before this sheet replaces what was tapped
     layer.innerHTML = '<div class="scrim' + (opts.center ? ' center' : '') + '"><section class="panel ' + (opts.cls || '') + '" role="dialog" aria-modal="true">' + html + '</section></div>';
     UI.st.sheetOpen = opts.kind || 'sheet';
-    const h = Object.assign({ close: () => UI.closeSheet() }, handlers);
+    const card = opts.from && layer.querySelector('.cardwrap .holo-host');
+    const away = card ? () => Z.close({ card, from: opts.from, remove: UI.closeSheet, shade: true }) : () => UI.closeSheet();
+    UI.leaveCard = card ? away : null;   // Esc
+    const h = Object.assign({ close: away }, handlers);
     UI.bind(layer, h);
     const scrim = layer.firstChild;
-    scrim.addEventListener('click', (ev) => { if (ev.target === scrim && opts.dismiss !== false) UI.closeSheet(); });
+    scrim.addEventListener('click', (ev) => { if (ev.target === scrim && opts.dismiss !== false) away(); });
+    if (card && !opts.quiet) Z.open({ card, from: start, backdrop: scrim });
   };
   UI.closeSheet = function () {
     document.getElementById('layer').innerHTML = '';
     UI.st.sheetOpen = null;
+    UI.leaveCard = null;
   };
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && UI.leaveCard) { ev.preventDefault(); UI.leaveCard(); } });
 
   /* ---------- Inspect ---------- */
   function fact(left, right) {
@@ -67,7 +75,7 @@
     return out.join('');
   }
 
-  UI.inspectMos = function (uid) {
+  UI.inspectMos = function (uid, quiet) {
     const s = UI.st.g, f = E.findMos(s, uid);
     if (!f) return;
     const m = f.mos, v = UI.st.viewer, mine = f.p === v;
@@ -99,17 +107,19 @@
     }
     h += (why ? '<p class="why">' + esc(why) + '</p>' : '') + '<div class="row">' + btns + '<button class="btn ghost" data-do="close">Close</button></div>';
     UI.openSheet(h, {
-      readCard: (el) => UI.readCard(el.dataset.id, () => UI.inspectMos(uid)),
+      readCard: (el) => { const id = el.dataset.id; UI.readCard(id, () => UI.inspectMos(uid, true), () => document.querySelector('#layer .pickbtn[data-id="' + id + '"]')); },
       attack: (el) => { UI.closeSheet(); UI.flow.attack(+el.dataset.i); },
       retreat: () => { UI.closeSheet(); UI.flow.retreat(); },
       ability: () => { UI.closeSheet(); UI.flow.ability(uid); }
-    });
+    }, { from: () => document.querySelector('#app [data-mos="' + uid + '"]'), quiet });
   };
 
   /* Just a card, full size, with Back (or Close). */
-  UI.readCard = function (id, back) {
+  UI.readCard = function (id, back, from) {
+    const spot = from || (() => document.querySelector('#app [data-do=inspectPlace] img') || document.querySelector('#app [data-do=inspectPlace]'));
     UI.openSheet('<div class="cardwrap">' + UI.holoCard(id) + '</div><div class="row"><button class="btn ghost" data-do="back">' + (back ? 'Back' : 'Close') + '</button></div>',
-      { back: () => (back ? back() : UI.closeSheet()) });
+      { back: () => window.MosjesInspect.close({ card: document.querySelector('#layer .cardwrap .holo-host'), from: spot, remove: back || UI.closeSheet, shade: !back }) }, { from: spot });
+    if (back) UI.leaveCard = () => document.querySelector('#layer [data-do=back]').click();
   };
 
   const PLAY_LABEL = { bench: 'Put on de Bank', attach: 'Attach to…', place: 'Play Place', piecie: 'Play' };
@@ -124,7 +134,7 @@
       btns = '<button class="btn primary" data-do="play">' + esc(label) + '</button>';
     } else if (s.phase === 'main' && !UI.watching()) h += '<p class="why">' + esc(info.reason) + '</p>';
     h += '<div class="row">' + btns + '<button class="btn ghost" data-do="close">Close</button></div>';
-    UI.openSheet(h, { play: () => { UI.closeSheet(); UI.flow.playHand(uid); } });
+    UI.openSheet(h, { play: () => { UI.closeSheet(); UI.flow.playHand(uid); } }, { from: () => document.querySelector('#app .handbtn[data-uid="' + uid + '"]') });
   };
 
   /* ---------- Paying (RULES.md §6) ---------- */

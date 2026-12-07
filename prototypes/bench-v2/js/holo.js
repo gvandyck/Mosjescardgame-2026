@@ -4,14 +4,14 @@
    - The finish (Holo, Confetti; 30 Nov design, css/finish.css) is drawn by MosjesCards.renderCard(card, { finish }).
      Here the pointer drives its light with the variables of docs/design/card-face-final/reference.html
      (--lx --ly --lx2 --ly2 for Confetti, --hx --hy for the Holo prism) plus .live on .holo-3d.
-   - pop(): the Collection card flies from the grid into its viewer, spinning once (real card back halfway).
+   - Opening and closing a card is js/inspect-zoom.js (7 Dec 2026: the old spinning pop-out is gone).
    One requestAnimationFrame loop for every card; it stops when everything is still.
    Markup: <span class="holo-host" data-holo="1"> <div class="holo-3d"> .mc [+ .hback] </div> </span>.
    The host is measured (it never moves); the .holo-3d inside it gets the transform. */
 (function (global) {
   'use strict';
   const HOLO_STRENGTH = 0.5;                 // foil strength, 1 = the prototype; tune in playtests
-  const BACK_SRC = 'img/card-back.svg';      // the chosen back (Card Back.md, 31 Oct): XXL Obby marks, eclipse, pinline
+  const BACK_SRC = 'img/card-back.svg';      // pack opening: the chosen back (Card Back.md, 31 Oct): XXL Obby marks, eclipse, pinline
   const RM = () => !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
   document.documentElement.style.setProperty('--holo-k', HOLO_STRENGTH);
 
@@ -29,11 +29,10 @@
   const wrap = (inner, opts) => '<span class="holo-host' + (opts && opts.cls ? ' ' + opts.cls : '') + '" data-holo="' + ((opts && opts.range) || 1) + '"><span class="holo-3d">' + inner + '</span></span>';
   const caseGlare = () => '<i class="hl-glare hl-case" aria-hidden="true"></i>';
 
-  /* A card wrapped for the effect. opts: { range: tilt scale (1 = ±10°/±12.5°), back: add the card back (pop-out) } */
+  /* A card wrapped for the effect. opts: { range: tilt scale (1 = ±10°/±12.5°) } */
   function card(html, id, opts) {
     opts = opts || {};
-    return '<span class="holo-host' + (opts.cls ? ' ' + opts.cls : '') + '" data-holo="' + (opts.range || 1) + '"><span class="holo-3d">' + layers(html, id) +
-      (opts.back ? '<span class="hback" aria-hidden="true"><img src="' + BACK_SRC + '" alt="" draggable="false"></span>' : '') + '</span></span>';
+    return '<span class="holo-host' + (opts.cls ? ' ' + opts.cls : '') + '" data-holo="' + (opts.range || 1) + '"><span class="holo-3d">' + layers(html, id) + '</span></span>';
   }
 
   /* Springs: vel += (target - v) * k; vel *= 1 - d; v += vel (values from the handoff's table). */
@@ -46,17 +45,16 @@
     let it = items.get(host);
     if (!it) {
       it = { host, el: host.querySelector('.holo-3d'), range: +host.dataset.holo || 1,
-        rx: spring(0, 0.035, 0.38), ry: spring(0, 0.035, 0.38), mx: spring(50, 0.04, 0.36), my: spring(50, 0.04, 0.36), o: spring(0, 0.04, 0.4),
-        tx: spring(0, 0.022, 0.42), ty: spring(0, 0.022, 0.42), sc: spring(1, 0.022, 0.42), spin: spring(0, 0.016, 0.36), done: null };
+        rx: spring(0, 0.035, 0.38), ry: spring(0, 0.035, 0.38), mx: spring(50, 0.04, 0.36), my: spring(50, 0.04, 0.36), o: spring(0, 0.04, 0.4) };
       items.set(host, it);
     }
     return it;
   }
-  const SPR = ['rx', 'ry', 'mx', 'my', 'o', 'tx', 'ty', 'sc', 'spin'];
+  const SPR = ['rx', 'ry', 'mx', 'my', 'o'];
 
   function render(it) {
     const el = it.el, s = el.style, mx = it.mx.v, my = it.my.v;
-    s.transform = 'translate3d(' + it.tx.v + 'px,' + it.ty.v + 'px,0) scale(' + it.sc.v + ') perspective(900px) rotateY(' + (it.ry.v + it.spin.v) + 'deg) rotateX(' + it.rx.v + 'deg)';
+    s.transform = 'perspective(900px) rotateY(' + it.ry.v + 'deg) rotateX(' + it.rx.v + 'deg)';
     s.setProperty('--mx', mx + '%'); s.setProperty('--my', my + '%');
     s.setProperty('--bx', (50 + (mx - 50) * 0.5) + '%'); s.setProperty('--by', (50 + (my - 50) * 0.5) + '%');
     s.setProperty('--sx', (100 - mx) + '%'); s.setProperty('--o', it.o.v.toFixed(3));
@@ -79,14 +77,11 @@
       for (let i = 0; i < n; i++) SPR.forEach((k) => step(it[k]));
       render(it);
       if (SPR.some((k) => !still(it[k]))) busy = true;
-      else if (!it.done) { SPR.forEach((k) => { it[k].v = it[k].t; it[k].vel = 0; }); render(it); items.delete(host); }   // at rest: snap exactly, forget it (rebuilt on the next hover)
-      if (it.done && settled(it)) { const f = it.done; it.done = null; f(); }
+      else { SPR.forEach((k) => { it[k].v = it[k].t; it[k].vel = 0; }); render(it); items.delete(host); }   // at rest: snap exactly, forget it (rebuilt on the next hover)
     });
     if (busy) raf = global.requestAnimationFrame(tick); else last = 0;
   }
   const kick = () => { if (!raf) raf = global.requestAnimationFrame(tick); };
-  /* Close enough to call the fly-back finished (the spring tail is long). */
-  const settled = (it) => Math.abs(it.tx.t - it.tx.v) < 1 && Math.abs(it.ty.t - it.ty.v) < 1 && Math.abs(it.sc.t - it.sc.v) < 0.01 && Math.abs(it.spin.v) < 3;
 
   function aim(it, e) {
     const r = it.host.getBoundingClientRect();
@@ -116,34 +111,8 @@
   document.addEventListener('pointercancel', up, { passive: true });
   document.addEventListener('pointerout', (e) => { if (cur && !cur.contains(e.relatedTarget)) { rest(item(cur)); cur = null; } }, { passive: true });
 
-  /* Pop-out: the card in `toHost` (its real place, e.g. in the Collection viewer) starts on top of `fromEl`
-     (the grid card) and flies home, spinning one turn. */
-  const centre = (r) => [r.left + r.width / 2, r.top + r.height / 2];
-  function offset(it, fromEl) {
-    const a = fromEl.getBoundingClientRect(), b = it.host.getBoundingClientRect(), ca = centre(a), cb = centre(b);
-    return { tx: ca[0] - cb[0], ty: ca[1] - cb[1], sc: b.width ? Math.max(0.05, a.width / b.width) : 1 };
-  }
-  function pop(toHost, fromEl) {
-    const it = item(toHost), o = fromEl ? offset(it, fromEl) : { tx: 0, ty: 0, sc: 0.6 };
-    it.done = null;
-    it.tx.v = o.tx; it.ty.v = o.ty; it.sc.v = o.sc; it.tx.t = 0; it.ty.t = 0; it.sc.t = 1;
-    if (!RM()) it.spin.v += 360;
-    else SPR.forEach((k) => step(it[k]));   // reduced motion: home at once
-    render(it); kick();
-  }
-  /* Fly back onto fromEl (spinning the other way), then call done. */
-  function unpop(toHost, fromEl, done) {
-    const it = item(toHost);
-    const o = fromEl && fromEl.isConnected ? offset(it, fromEl) : { tx: 0, ty: 0, sc: 0.6 };
-    it.tx.t = o.tx; it.ty.t = o.ty; it.sc.t = o.sc;
-    if (!RM()) it.spin.v -= 360;
-    rest(it);
-    it.done = done || (() => {});
-    if (RM()) { SPR.forEach((k) => step(it[k])); render(it); const f = it.done; it.done = null; f(); return; }
-    kick();
-  }
   /* True when the last press was a drag (a finger tilting the card), so the click after it isn't a tap. */
   const wasDrag = () => dragged;
 
-  global.MosjesHolo = { HOLO_STRENGTH, BACK_SRC, isFoil, layers, card, wrap, caseGlare, pop, unpop, wasDrag, _items: items };
+  global.MosjesHolo = { HOLO_STRENGTH, BACK_SRC, isFoil, layers, card, wrap, caseGlare, wasDrag, _items: items };
 })(window);

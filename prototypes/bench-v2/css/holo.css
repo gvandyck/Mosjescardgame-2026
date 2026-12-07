@@ -3,8 +3,6 @@
 .holo-host { display: block; width: fit-content; position: relative; }
 .holo-3d { display: block; position: relative; transform-style: preserve-3d; will-change: transform; }
 .holo-3d > .mc { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.hback { position: absolute; inset: 0; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; border-radius: 5.45% / 3.9%; }
-.hback img { display: block; width: 100%; height: 100%; }
 
 /* Glare: every card, follows the pointer. Soft, no white hotspot (design package 30 Nov: the .glare in card-face.css). */
 .mc .hl-glare, .hl-glare.hl-case { position: absolute; inset: 0; z-index: 6; border-radius: inherit; pointer-events: none; mix-blend-mode: soft-light; opacity: var(--o, 0);
@@ -22,13 +20,7 @@
    the sheet card tilts with a sideways finger drag and still scrolls up and down. */
 .panel .cardwrap .holo-host { touch-action: pan-y; }
 .coll-view .holo-host { touch-action: none; cursor: pointer; }
-/* Pop-out: the backdrop and the info around the card fade in; while it flies back the viewer lets taps through. */
-.coll-view.hl-pop { background: rgba(5,5,10,.82); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); animation: hl-shade .35s both; }
+/* The open card: a darker, blurred backdrop (it fades in with the zoom, css/inspect-zoom.css). */
+.coll-view.hl-pop { background: rgba(5,5,10,.82); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
 .coll-view.hl-pop:has(.has-cond) { background: rgba(5,5,10,.95); backdrop-filter: none; -webkit-backdrop-filter: none; }   /* near-solid: no blur needed */
-.coll-view.hl-pop .coll-view-card > :not(.holo-host), .coll-view.hl-pop .coll-cond { animation: hl-fade .35s .25s both; }
-.coll-view.hl-closing { pointer-events: none; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; transition: background .3s; }
-.coll-view.hl-closing .coll-view-card > :not(.holo-host), .coll-view.hl-closing .coll-cond { opacity: 0; transition: opacity .2s; animation: none; }
 .coll-grid .cell-btn.hl-away { visibility: hidden; }
-@keyframes hl-fade { from { opacity: 0; } }
-@keyframes hl-shade { from { background-color: transparent; backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); } }
-@media (prefers-reduced-motion: reduce) { .coll-view.hl-pop, .coll-view.hl-pop * { animation: none !important; } }
