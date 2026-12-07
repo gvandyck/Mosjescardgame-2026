@@ -203,6 +203,7 @@
     const r = await run();
     say(r.error ? r.error : 'Bought! It is in your Slab Vault.');
     redraw();
+    if (r.slab && global.MosjesBuyUI) global.MosjesBuyUI.bought(r.slab);   // "Undo" for 2 minutes (7 Dec)
   }
   const buyStock = (o, redraw) => confirmBuy('Buy from ' + (o.ownerName || 'the Market') + '?', U().asSlab(o), o.price, o.live, sub(o, M().now()), () => M().buy(o.id), redraw);
   const buyDeal = (d, redraw) => confirmBuy('Buy this Daily Deal?', U().asSlab(d, 'Daily Deal'), d.price, d.live, '', () => M().buyDeal(d.id), redraw);

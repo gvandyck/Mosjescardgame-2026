@@ -7,7 +7,7 @@ import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
 const FILES = ['js/market/config.js', 'js/deck.js', 'js/packs-data.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js', 'js/market/resale.js',
-  'js/market/heat.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js', 'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/bots.js', 'js/market/service.js'];
+  'js/market/heat.js', 'js/market/buy-hold.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js', 'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/bots.js', 'js/market/service.js'];
 const store: Record<string, string> = {};
 const localStorage = { getItem: (k: string) => (k in store ? store[k] : null), setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } };
 const ctx: any = vm.createContext({ console, Date, Math, JSON, Intl, localStorage, location: { search: '' } });
@@ -252,20 +252,19 @@ describe('Daily Deals', () => {
   });
 });
 
-describe('the 24h hold on bought slabs (Gandalf, 6 Dec: no buy-and-flip)', () => {
-  it('a Daily Deal you buy cannot be quick-sold or listed for 24 hours, then it can; a slab you own is never held', async () => {
-    expect(CFG.holdHours).toBe(24);
+describe('the resale wait on bought slabs (Gandalf, 6 Dec: no buy-and-flip; 7 Dec: 1 hour)', () => {
+  it('a Daily Deal you buy cannot be quick-sold or listed for an hour, then it can; a slab you own is never held', async () => {
     const mine = giveSlab({ cardId: 'gym', grade: 8 });
     const d = (await M.getWeeklyDeals()).deals[0];
     Save.changeMe((p: any) => { p.coins = 100000; });
     const got = (await M.buyDeal(d.id)).slab;
-    expect(got.heldUntil).toBe(clock + 24 * 3600e3);
-    expect((await M.quickSell(got.id)).error).toMatch(/bought this slab recently.*24 h/);
+    expect(got.heldUntil).toBe(clock + 3600e3);
+    expect((await M.quickSell(got.id)).error).toMatch(/bought this slab recently.*60 min/);
     expect((await M.listForPlayers(got.id, 500, 1)).error).toMatch(/bought this slab recently/);
-    clock += 23 * 3600e3;
-    expect((await M.quickSell(got.id)).error).toMatch(/1 h/);
+    clock += 59 * 60e3;
+    expect((await M.quickSell(got.id)).error).toMatch(/1 min/);
     expect((await M.quickSell(mine.id)).error).toBeFalsy();   // your own slab (graded yourself) is free to sell at once
-    clock += 2 * 3600e3;
+    clock += 2 * 60e3;
     expect((await M.quickSell(got.id)).error).toBeFalsy();
   });
   it('the Market shelf and a Trade offer hold the slab too; a slab the Market takes back is not held for its next buyer', async () => {
@@ -276,7 +275,7 @@ describe('the 24h hold on bought slabs (Gandalf, 6 Dec: no buy-and-flip)', () =>
     const it = (W.load().stock || [])[0];
     expect(it.heldUntil).toBeUndefined();
     const b = await M.buy(it.id);
-    expect(b.slab.heldUntil).toBe(clock + 24 * 3600e3);
+    expect(b.slab.heldUntil).toBe(clock + 3600e3);
     expect((await M.quickSell(b.slab.id)).error).toMatch(/bought this slab recently/);
   });
 });

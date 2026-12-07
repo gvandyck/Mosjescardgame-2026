@@ -47,7 +47,10 @@
     if (!F.uid || !Save.cloud || Save.cloud.uid() !== F.uid || !Save.me()) return;
     const now = F.now();
     F.myListings.forEach((l) => {
-      if (l.status === 'sold' && !l.paid) once(l.id, () => F.collect(l.id).then((r) => {
+      /* A buyer has 2 minutes to undo (js/market/buy-hold.js): collect after that. */
+      const undo = global.MosjesBuyHold.undoMs(), wait = l.status === 'sold' && !l.paid ? (l.soldAt || 0) + undo - now : 0;
+      if (wait > 0 && wait <= undo + 60000) { clearTimeout(F.keepTimer); F.keepTimer = setTimeout(F.afterChange, wait + 500); }
+      else if (l.status === 'sold' && !l.paid) once(l.id, () => F.collect(l.id).then((r) => {
         if (r.coins) toast((r.buyerName || 'A friend') + ' bought your ' + global.MosjesMarketUI.cardName(r.cardId) + ': +' + r.coins + ' coins');
       }));
       else if (l.status === 'open' && l.ends <= now) once(l.id, () => F.unlist(l.id, true));

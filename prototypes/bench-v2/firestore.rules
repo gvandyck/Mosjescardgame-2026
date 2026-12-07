@@ -55,6 +55,15 @@ service cloud.firestore {
     function saleData(id) { return getAfter(/databases/$(db)/documents/sales/$(id)).data; }
     function world() { return get(/databases/$(db)/documents/market/world).data; }
     function marketNow() { return request.time.toMillis() + world().offset; }
+    // This write takes back a buy: its sale row goes. The sales rule below checks who, when and the refund.
+    function undone(id) { return exists(/databases/$(db)/documents/sales/$(id)) && !existsAfter(/databases/$(db)/documents/sales/$(id)); }
+    function saleRow(id) { return get(/databases/$(db)/documents/sales/$(id)).data; }
+    // ...and the thing bought goes back in the same write.
+    function givenBack(s) {
+      return (s.kind == 'market' && 'shelf' in s && getAfter(/databases/$(db)/documents/stock/$(s.ref)).data == s.shelf)
+        || (s.kind == 'deal' && getAfter(/databases/$(db)/documents/weeklyDeals/$(s.ref)).data.soldTo == null)
+        || (s.kind == 'listing' && getAfter(/databases/$(db)/documents/listings/$(s.ref)).data.status == 'open');
+    }
     // A Vissa never reaches the Market (Gandalf, 7 Dec): not on the shelf, not listed, not as a deal.
     function validSlab(s) {
       return s is map && s.cardId is string && s.grade is number && s.grade >= 1 && s.grade <= 10 && s.get('finish', 'normal') != 'vissa';
@@ -135,6 +144,8 @@ service cloud.firestore {
           && resource.data.takeAt <= marketNow() + 300000)
         // the admin's test bots
         || (world().bots == true && saleData('S' + id).buyer.matches('bot:Bot .*')));
+      // an undone buy puts the slab back exactly as it stood on the shelf: its seller, markup, rival and clock
+      allow create: if signedIn() && undone('S' + id) && request.resource.data == saleRow('S' + id).get('shelf', null);
       allow update: if false;
     }
 
@@ -156,6 +167,10 @@ service cloud.firestore {
           && changed().hasOnly(['paid']) && request.resource.data.paid == true
           && coinsAfter() == coinsBefore() + resource.data.price));
       allow delete: if signedIn() && resource.data.seller == request.auth.uid && resource.data.status == 'open';
+      // the buyer takes it back within 2 minutes, before the seller collected
+      allow update: if signedIn() && resource.data.status == 'sold' && resource.data.buyer == request.auth.uid
+        && resource.data.get('paid', false) != true && changed().hasOnly(['status', 'buyer', 'buyerName', 'soldAt'])
+        && request.resource.data.status == 'open' && undone('L' + id);
     }
 
     // Weekly Deals: made by the Monday catch-up; first come: soldTo goes from nobody to you, paying exactly the price.
@@ -167,10 +182,15 @@ service cloud.firestore {
       allow update: if signedIn() && resource.data.soldTo == null && changed().hasOnly(['soldTo', 'soldName'])
         && request.resource.data.soldTo == request.auth.uid && shortName(request.resource.data.soldName) && saleAfter('D' + id)
         && coinsAfter() == coinsBefore() - resource.data.price;
+      // the buyer takes it back within 2 minutes: the deal is for sale again
+      allow update: if signedIn() && resource.data.soldTo == request.auth.uid && changed().hasOnly(['soldTo', 'soldName'])
+        && request.resource.data.soldTo == null && undone('D' + id);
       allow delete: if false;
     }
 
     // The sales history: written once, never changed. You are the buyer or the seller (or a bot in the catch-up).
+    // One exception (7 Dec 2026, the buy undo): the BUYER removes their own buy within 2 minutes of the server's clock
+    // (undoFrom), only while their coins go up by exactly the price and the thing goes back (js/market/undo-fire.js).
     match /sales/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && request.resource.data.price is int && request.resource.data.price >= 0
@@ -178,8 +198,15 @@ service cloud.firestore {
         && (request.resource.data.buyer == request.auth.uid || request.resource.data.seller == request.auth.uid
             || bot(request.resource.data.buyer) || bot(request.resource.data.seller))
         && request.resource.data.ref is string
+        && (!('undoFrom' in request.resource.data) || request.resource.data.undoFrom == request.time)
+        // the copy of the shelf slab a buy carries (for the undo) must be the slab as it is right now
+        && (!('shelf' in request.resource.data)
+            || request.resource.data.shelf == get(/databases/$(db)/documents/stock/$(request.resource.data.ref)).data)
         && id == { 'quick': 'Q', 'trade': 'Q', 'market': 'S', 'listing': 'L', 'deal': 'D' }.get(request.resource.data.kind, '?') + request.resource.data.ref;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.buyer == request.auth.uid && 'undoFrom' in resource.data
+        && request.time < resource.data.undoFrom + duration.value(2, 'm')
+        && coinsAfter() == coinsBefore() + resource.data.price && givenBack(resource.data);
     }
     // Every coin change, so a bug can be traced. Only your own rows.
     match /coinLedger/{id} {

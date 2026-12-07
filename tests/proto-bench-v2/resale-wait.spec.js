@@ -1,0 +1,90 @@
+// Bench v2 (7 Dec 2026, Coert's playtest): the 1-hour resale wait with a live countdown, and the 2-minute undo, on a phone.
+// Run: BENCH_PORT=5663 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs resale-wait
+// Screenshot: SHOT_DIR=<folder>
+import { test, expect } from '@playwright/test';
+
+const URL = '/prototypes/bench-v2/index.html?local';
+const SHOTS = process.env.SHOT_DIR;
+const MIN = 60e3;
+
+async function seeded(page) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(URL);
+  await page.evaluate(() => {
+    const S = window.MosjesSave, C = window.MosjesCopies, W = window.MosjesMarketWorld;
+    S.reset(); W.reset(); S.create('Coert');
+    S.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 }; p.coins = 20000; p.slabs = []; });
+    W.tick();
+    W.load().stock.push({ id: 'shop1', cardId: 'michelle-iron-tuk', grade: 9, finish: 'holo', holo: true, scores: C.scoresFor(9, Math.random), cert: 90002, at: 1, inAt: 1 });
+    W.save();
+  });
+  return errors;
+}
+const me = (page) => page.evaluate(() => window.MosjesSave.me());
+const go = (page, r) => page.evaluate((x) => { location.hash = x; }, r);
+const jump = (page, ms) => page.evaluate((x) => window.MarketService.dev.jump(x), ms);
+async function buy(page) {
+  await go(page, 'market');
+  await page.locator('#screen [data-stockbuy="shop1"]').click();
+  await page.locator('.mk-confirm [data-c=yes]').click();
+}
+
+test('buy → Undo in the toast gives the full price back', async ({ page }) => {
+  const errors = await seeded(page);
+  await buy(page);
+  const toast = page.locator('.bh-toast');
+  await expect(toast).toContainText('Bought');
+  await expect(toast.locator('[data-undo]')).toContainText(/Undo · [12]:\d\d/);
+  await toast.locator('[data-undo]').click();
+  await expect(page.locator('.bh-toast')).toContainText('You got');
+  const p = await me(page);
+  expect(p.coins).toBe(20000);
+  expect(p.slabs).toHaveLength(0);
+  await expect(page.locator('#screen [data-stockbuy="shop1"]')).toBeVisible();   // back on the shelf
+  expect(errors).toEqual([]);
+});
+
+test('the countdown on the tile and the Sell button, live: no reload when the hour is over', async ({ page }) => {
+  const errors = await seeded(page);
+  await buy(page);
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/resale-toast-phone.png' });
+  await go(page, 'slabs');
+  const tile = page.locator('#screen .slab-grid .slab-tile');
+  await expect(tile.locator('[data-wait]')).toHaveText('Can sell in 60 min');
+  await expect(page.locator('#screen .slab-grid [data-undo]')).toBeVisible();
+  if (SHOTS) { await page.locator('.bh-toast [data-do=bh-close]').click(); await page.locator('#screen .slab-grid [data-undo]').evaluate((e) => e.scrollIntoView({ block: 'center' })); await page.screenshot({ path: SHOTS + '/resale-vault-phone.png' }); }
+  await tile.click();
+  const sell = page.locator('#screen [data-do=sell]');
+  await expect(sell).toBeDisabled();
+  await expect(sell).toHaveText('Can sell in 60 min');
+  await expect(page.locator('#screen .detail-actions [data-undo]')).toContainText('Undo');
+  if (SHOTS) { await page.locator('#screen .detail-actions').scrollIntoViewIfNeeded(); await page.screenshot({ path: SHOTS + '/resale-wait-phone.png' }); }
+  await jump(page, 18 * MIN);
+  await expect(sell).toHaveText('Can sell in 42 min');
+  await expect(page.locator('#screen .detail-actions [data-undo]')).toHaveCount(0);   // 2 minutes are long over
+  await jump(page, 43 * MIN);
+  await expect(sell).toBeEnabled();
+  await expect(sell).toHaveText('Sell this slab');
+  await sell.click();
+  await expect(page.locator('#screen [data-do=quick]')).toBeEnabled();
+  expect(errors).toEqual([]);
+});
+
+test('the Sell sheet of a waiting slab opens up by itself, and the Collection shows the wait and the Undo', async ({ page }) => {
+  const errors = await seeded(page);
+  await buy(page);
+  await go(page, 'collection');
+  const slab = page.locator('#screen .vault [data-slab="shop1"]');
+  await expect(slab.locator('[data-wait]')).toHaveText('Can sell in 60 min');
+  await slab.click();
+  await expect(page.locator('.mk-look [data-undo]')).toContainText('Undo');
+  await page.locator('.mk-look [data-look=close]').first().click();
+  await page.evaluate(() => window.MosjesMarketSell.open('shop1'));
+  await expect(page.locator('#screen .mk-listed')).toContainText('Can sell in 60 min');
+  await expect(page.locator('#screen [data-do=quick]')).toHaveCount(0);
+  await jump(page, 61 * MIN);
+  await expect(page.locator('#screen [data-do=quick]')).toBeEnabled();
+  expect(errors).toEqual([]);
+});

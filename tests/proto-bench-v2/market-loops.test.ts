@@ -3,8 +3,8 @@
 // pays, and sells back (quick sell, or a listing a trader will buy) the moment that earns anything: Heat, Trending, supply, the
 // traders, their boosters, their rivals and the "while you were away" news all move on their own. Rule: what the computer
 // gives back is never more than what you paid the computer.
-// Played with no wait at all after buying (live is going to 1 hour) and with traders buying listings (off in the game):
-// both only give the greedy player more room.
+// Played with no wait at all after buying (live is 1 hour) and with traders buying listings (off in the game): both only
+// give the greedy player more room. It also takes back every other buy it can, right after the second account has sold.
 // Loads the real browser files into a vm, like market.test.ts.
 import { describe, it, expect, beforeEach } from 'vitest';
 import fs from 'node:fs';
@@ -13,7 +13,7 @@ import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
 const FILES = ['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 'js/packs-data.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js', 'js/market/resale.js',
-  'js/market/heat.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js', 'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/bots.js', 'js/market/service.js', 'js/app/store.js'];   // the Store: the traders open real boosters
+  'js/market/heat.js', 'js/market/buy-hold.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js', 'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/undo-local.js', 'js/market/bots.js', 'js/market/service.js', 'js/app/store.js'];   // the Store: the traders open real boosters
 const store: Record<string, string> = {};
 const localStorage = { getItem: (k: string) => (k in store ? store[k] : null), setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } };
 const noop: any = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => '' : noop), apply: () => noop });   // the screens' shell
@@ -50,15 +50,15 @@ const give = (o: any) => {
 const START_COINS = 1e8;
 async function greedy(days: number, seed: number) {
   reset(seed);
-  const hold = CFG.holdHours;
-  CFG.holdHours = 0; CFG.npcs.buyListings = true;
+  const hold = CFG.resaleWaitMinutes;
+  CFG.resaleWaitMinutes = 0; CFG.npcs.buyListings = true;
   const main = me().id;
   Save.changeMe((p: any) => { p.coins = START_COINS; });
   Save.create('Second account');
   const alt = me().id;
   Save.changeMe((p: any) => { p.coins = START_COINS; });
   const basis: Record<string, number> = {}, listed: Record<string, number> = {}, gains: Record<string, number> = { quick: 0, listing: 0, trade: 0 };
-  const seen = { bought: 0, fromBooster: 0, hot: 0, away: 0, rivalTakes: 0, handedOver: 0, most: 0 };
+  const seen = { bought: 0, fromBooster: 0, hot: 0, away: 0, rivalTakes: 0, handedOver: 0, undone: 0, most: 0 };
   let since = 0;
   const own = () => me().slabs.length;
   const total = () => Save.profiles().filter((x: any) => x.id === main || x.id === alt).reduce((a: number, x: any) => a + x.coins, 0);
@@ -105,6 +105,13 @@ async function greedy(days: number, seed: number) {
     }
     for (const x of news.hot) if (own() <= 40 && h % 2 === 0) await buy(x);
     if (h % 12 === 0) for (const x of (await M.getStock()).stock.filter((_x: any, i: number) => i % 2 === 0).slice(0, 8)) if (own() <= 40) await buy(x);
+    /* The 2-minute undo: the second account first sells at whatever these buys did to the prices, then they go back. */
+    Save.use(alt);
+    await sell();
+    Save.use(main);
+    for (const s of me().slabs.filter((x: any) => x.undo).filter((_x: any, i: number) => i % 2 === 0)) {
+      if ((await M.undoBuy(s.id)).coins != null) { delete basis[s.id]; seen.undone++; }
+    }
     for (const o of (await M.getTradeOffers()).offers) {
       if (!slab(o.ask) || slab(o.ask).listing) continue;
       const before = (await M.quote(o.ask)).quick, worth = Pr.live(o.get.cardId, o.get.grade, o.get.finish, 1, false, true);
@@ -133,7 +140,7 @@ async function greedy(days: number, seed: number) {
     seen.most = Math.max(seen.most, total() - 2 * START_COINS);
   }
   seen.rivalTakes = W.load().sales.filter((x: any) => x.kind === 'market' && String(x.buyer).startsWith('bot:npc-')).length;
-  CFG.holdHours = hold; CFG.npcs.buyListings = false;
+  CFG.resaleWaitMinutes = hold; CFG.npcs.buyListings = false;
   return { gains, seen };
 }
 
@@ -142,7 +149,7 @@ describe('the greediest possible player', () => {
     for (const seed of [7, 99]) {
       const { gains, seen } = await greedy(21, seed);
       // it really played: shelf slabs from the traders' boosters, the Lobby news, rivals striking, slabs passed over
-      for (const k of ['bought', 'fromBooster', 'hot', 'away', 'rivalTakes', 'handedOver'] as const) expect([k, seen[k] > 10]).toEqual([k, true]);
+      for (const k of ['bought', 'fromBooster', 'hot', 'away', 'rivalTakes', 'handedOver', 'undone'] as const) expect([k, seen[k] > 10]).toEqual([k, true]);
       expect(gains).toEqual({ quick: 0, listing: 0, trade: 0 });
       expect(seen.most).toBeLessThanOrEqual(0);   // the two accounts together never had more than they started with
     }

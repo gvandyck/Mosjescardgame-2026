@@ -8,12 +8,11 @@
   'use strict';
   const F = global.MosjesFire;
   const J = () => global.MosjesMarketJobs;
-  const MC = () => global.MosjesMarketConfig;
 
   F.stop = function (why) { const e = new Error(why); e.marketStop = true; throw e; };
   F.clone = (o) => JSON.parse(JSON.stringify(o));
   F.slabOf = (p, id) => (p.slabs || []).find((s) => s.id === id) || null;
-  F.bare = (s) => { const c = F.clone(s); delete c.listing; delete c.isNew; delete c.inAt; delete c.heldUntil; delete c.kind; delete c.price; delete c.owner; delete c.ownerName; delete c.markup; delete c.rival; delete c.rivalName; delete c.takeAt; delete c.pday; return c; };
+  F.bare = (s) => { const c = F.clone(s); delete c.listing; delete c.isNew; delete c.inAt; delete c.heldUntil; delete c.undo; delete c.kind; delete c.price; delete c.owner; delete c.ownerName; delete c.markup; delete c.rival; delete c.rivalName; delete c.takeAt; delete c.pday; return c; };
   /* On the shelf a slab carries no price stamp: whoever buys it gets a new one (js/market/resale.js). */
   F.forShelf = (s) => { const c = F.bare(s); delete c.paid; return c; };
   /* Take a slab out of a vault (clears the showcase if it was that one). */
@@ -35,10 +34,18 @@
     return { id: 's' + c.now.toString(36) + Math.random().toString(36).slice(2, 6), cardId: o.cardId, grade: o.grade, at: c.now,
       scores: o.scores, cert: c.w.cert, finish: o.finish, holo: o.finish !== 'normal' };
   };
-  /* A slab just bought is held for config.holdHours (config.js): not for sale or quick sell until then. */
-  F.held = (c, s) => { if (MC().holdHours) s.heldUntil = c.now + MC().holdHours * 3600000; return s; };
-  F.holdMsg = (c, s) => (s.heldUntil > c.now ? 'You bought this slab recently. You can sell or list it in ' + Math.ceil((s.heldUntil - c.now) / 3600000) + ' h.' : null);
+  /* The resale wait and the 2-minute undo of a bought slab: js/market/buy-hold.js. */
+  F.held = (c, s) => global.MosjesBuyHold.hold(s, c.now);
+  F.holdMsg = (c, s) => global.MosjesBuyHold.holdMsg(s, c.now);
+  /* Add a bought slab to the buyer, with its undo (call before the Heat of this buy is applied to c.w). */
+  F.bought = function (c, got, kind, ref, price, back) {
+    const B = global.MosjesBuyHold, half = kind === 'listing';
+    F.addSlab(c.p, B.open(c.p, got, { kind, ref, price, t: c.now, sales: F.sales, back,
+      fix: B.clamped(c.w.heat, global.MosjesMarketHeat.applySale(c.w.heat, got.cardId, 'buy', half), got.cardId, half) }));
+  };
   F.sale = (c, id, rec) => c.tx.set(F.ref('sales/' + id), Object.assign({ t: c.now }, rec));
+  /* A buy: the sale row also gets the server's time, which firestore.rules use for the 2-minute undo. */
+  F.buySale = (c, id, rec) => F.sale(c, id, Object.assign({ undoFrom: F.fs().serverTimestamp() }, rec));
   F.ledger = (c, delta, reason, refId) => c.tx.set(F.fs().doc(F.col('coinLedger')), { playerId: c.uid, delta, reason, refId: refId || null, t: c.now });
   F.price = (w, cardId, g, finish, now, noBonus) => J().price(w, cardId, g, finish || 'normal', now, noBonus);   // noBonus: what the Market pays
   /* What a Trade offer counts your slab as (no Trending, no Heat above normal), and the offer as it stands now. */

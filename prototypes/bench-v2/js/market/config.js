@@ -84,10 +84,14 @@
        243 coins for a 100-coin pack; 5/10/25 paid 49. This pays about 57 (10 cards ≈ 1 pack). One number to tune: share. */
     rawSell: { share: 0.025, typicalGrade: 8, min: 1, finish: { normal: 1, holo: 3, confetti: 10, vissa: 30 },
       bulkFee: 0.10 },   // "Sell bulk" (7 Dec, js/app/sell-bulk.js): the part of the total you hand in for selling all spares in one tap
-    /* A slab you BUY (Market shelf, Daily Deal, player listing, Trade offer) is on hold for this many hours: you can't quick-sell
-       or list it until then (Gandalf, 6 Dec: stop buy-and-flip and alt-account loops; like Steam's trade hold). Slabs you graded
-       yourself are not held (they already waited a day). 0 = off. */
-    holdHours: 24,
+    /* A slab you BUY (Market shelf, Daily Deal, player listing, Trade offer) waits this long before you can quick-sell or list it
+       (Gandalf, 6 Dec: stop buy-and-flip and alt-account loops; 7 Dec: 1 hour, 24 was too long). Slabs you graded yourself are
+       not held. 0 = off. */
+    resaleWaitMinutes: 60,
+    /* An accidental buy (shelf, Daily Deal, player listing) can be taken back this long: full price back (7 Dec,
+       js/market/buy-hold.js). 0 = off. Online, firestore.rules also stop at 2 minutes. At most buyUndoMax buys at once. */
+    buyUndoMinutes: 2,
+    buyUndoMax: 5,
     dailyQuickSellLimit: 5,                  // at most 5 quick sells per player per day (Gandalf, 6 Dec: slow the Market down); 0 = off
     /* Grading fee (Gandalf, 6 Dec, second call): a small step by rarity, the same for every finish
        (the first try, 200/500/1300 × 1.5 Holo × 3 Confetti, was far too expensive). prices.js gradingFee(). */

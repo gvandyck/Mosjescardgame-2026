@@ -15,7 +15,7 @@
   /* Your slab as it goes on the shelf: its seller (a trader, or the Market) and maybe a rival with a clock. */
   const onShelf = (c, s, trader) => N().listed(Object.assign(F.forShelf(s), { id: null, inAt: c.now }), trader, wallets(c),
     F.price(c.w, s.cardId, s.grade, s.finish, c.now, true), Math.random);
-  const getDoc = (path, key) => async (tx) => { const s = await tx.get(F.ref(path)); return { [key]: s.exists() ? Object.assign({}, s.data(), { id: s.id }) : null }; };
+  const getDoc = (path, key) => async (tx) => { const s = await tx.get(F.ref(path)); return { [key]: s.exists() ? Object.assign({}, s.data(), { id: s.id }) : null, raw: s.exists() ? s.data() : null }; };
   const ok = (v) => Promise.resolve(v);
   const admin = () => global.MosjesSave.cloud.isAdmin();
 
@@ -34,6 +34,7 @@
         const pay = global.MosjesResale.pay(offer.price, s), trader = offer.trader;   // a bought slab: at most its stamp
         if (trader) npcs.coins[trader.id] -= pay;
         F.removeSlab(c.p, slabId);
+        global.MosjesBuyHold.close(c.p);
         c.p.coins += pay;
         const ref = F.fs().doc(F.col('stock'));
         c.tx.set(ref, onShelf(c, s, trader));
@@ -56,8 +57,8 @@
         c.tx.delete(F.ref('stock/' + stockId));
         if (c.x.owner) { const npcs = wallets(c); npcs.coins[c.x.owner] = (npcs.coins[c.x.owner] || 0) + price; }   // the trader gets your coins
         c.p.coins -= price;
-        F.addSlab(c.p, got);
-        F.sale(c, 'S' + stockId, { kind: 'market', cardId: got.cardId, grade: got.grade, finish: got.finish || 'normal', price, buyer: c.uid, buyerName: c.name, seller: c.x.owner || 'market', sellerName: c.x.ownerName || null, ref: stockId });
+        F.bought(c, got, 'market', stockId, price, c.raw);
+        F.buySale(c, 'S' + stockId, { kind: 'market', cardId: got.cardId, grade: got.grade, finish: got.finish || 'normal', price, buyer: c.uid, buyerName: c.name, seller: c.x.owner || 'market', sellerName: c.x.ownerName || null, ref: stockId, shelf: c.raw });
         F.ledger(c, -price, 'market-buy', stockId);
         heat(c, got.cardId, 'buy');
         return { slab: got, price };
@@ -79,6 +80,7 @@
         const ref = F.fs().doc(F.col('listings'));
         const l = { slab: F.bare(s), seller: c.uid, sellerName: c.name, price, at: c.now, ends: c.now + days * C().DAY, status: 'open' };
         c.tx.set(ref, l);
+        global.MosjesBuyHold.close(c.p);
         s.listing = ref.id;
         if (c.p.slabVault && c.p.slabVault.featured === slabId) c.p.slabVault.featured = null;
         F.made.add(ref.id);
@@ -96,8 +98,8 @@
         c.tx.update(F.ref('listings/' + listingId), { status: 'sold', buyer: c.uid, buyerName: c.name, soldAt: c.now });
         const got = F.held(c, F.bare(l.slab)); got.at = c.now;
         c.p.coins -= l.price;
-        F.addSlab(c.p, got);
-        F.sale(c, 'L' + listingId, { kind: 'listing', cardId: got.cardId, grade: got.grade, finish: got.finish || 'normal', price: l.price, buyer: c.uid, buyerName: c.name, seller: l.seller, sellerName: l.sellerName, ref: listingId });
+        F.bought(c, got, 'listing', listingId, l.price);
+        F.buySale(c, 'L' + listingId, { kind: 'listing', cardId: got.cardId, grade: got.grade, finish: got.finish || 'normal', price: l.price, buyer: c.uid, buyerName: c.name, seller: l.seller, sellerName: l.sellerName, ref: listingId });
         F.ledger(c, -l.price, 'listing-buy', listingId);
         heat(c, got.cardId, 'buy', true);
         return { slab: got, price: l.price };
@@ -111,8 +113,8 @@
         const got = F.held(c, F.newSlab(c, d)); got.paid = d.price;
         c.tx.update(F.ref('weeklyDeals/' + dealId), { soldTo: c.uid, soldName: c.name });
         c.p.coins -= d.price;
-        F.addSlab(c.p, got);
-        F.sale(c, 'D' + dealId, { kind: 'deal', cardId: d.cardId, grade: d.grade, finish: d.finish, price: d.price, buyer: c.uid, buyerName: c.name, seller: 'market', ref: dealId });
+        F.bought(c, got, 'deal', dealId, d.price);
+        F.buySale(c, 'D' + dealId, { kind: 'deal', cardId: d.cardId, grade: d.grade, finish: d.finish, price: d.price, buyer: c.uid, buyerName: c.name, seller: 'market', ref: dealId });
         F.ledger(c, -d.price, 'deal-buy', dealId);
         heat(c, d.cardId, 'buy');
         return { slab: got, price: d.price };
@@ -128,6 +130,7 @@
         const deal = F.settle(c.w, c.now, o, s), got = F.held(c, F.newSlab(c, o.get));
         got.paid = deal.paid;
         F.removeSlab(c.p, o.ask);
+        global.MosjesBuyHold.close(c.p);
         F.addSlab(c.p, got);
         c.p.coins += deal.coins;
         const ref = F.fs().doc(F.col('stock'));

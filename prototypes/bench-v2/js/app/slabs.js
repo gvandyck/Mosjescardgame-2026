@@ -189,7 +189,13 @@
   function slabTile(s, featured) {
     const d = card(s.cardId);
     return '<button class="slab-tile" data-open="' + esc(s.id) + '" aria-label="' + esc(title(d) + ', grade ' + s.grade + ' ' + labelOf(s.grade)) + '">' +
-      slab(s, { width: 'var(--tile-w)' }) + (featured ? '<span class="pin">Showcase</span>' : '') + (s.listing ? '<span class="pin sale">For sale</span>' : '') + '</button>';
+      slab(s, { width: 'var(--tile-w)' }) + (featured ? '<span class="pin">Showcase</span>' : '') + (s.listing ? '<span class="pin sale">For sale</span>' : '') +
+      (global.MosjesBuyUI ? global.MosjesBuyUI.wait(s, 'pin wait') : '') + '</button>';
+  }
+  /* A just-bought slab: its tile with the Undo under it (7 Dec). */
+  function slabCell(s, featured) {
+    const undo = global.MosjesBuyUI ? global.MosjesBuyUI.undo(s) : '';
+    return undo ? '<div class="slab-cell">' + slabTile(s, featured) + undo + '</div>' : slabTile(s, featured);
   }
 
   /* "At the grader": each card you sent, with the time left or "Back from grading!" + Reveal grade (6 Dec). */
@@ -345,7 +351,7 @@
       graderShelf(p, now) +
       '<div class="slab-cta">' + cta + '</div>' +
       (list.length ? '<section class="slab-shelf"><h2>Your slabs <small>' + list.length + '</small></h2><div class="slab-grid">' +
-        list.map((s) => slabTile(s, s.id === v.featured)).join('') + '</div></section>' : '') + '</div>';
+        list.map((s) => slabCell(s, s.id === v.featured)).join('') + '</div></section>' : '') + '</div>';
     startTick();
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do],[data-open],[data-reveal]');
@@ -549,7 +555,8 @@
       '<p class="rp-note">The grade is the lowest of the four scores' + (s.grade < 10 ? ' (marked)' : '') + (s.scores && s.scores.v === 3 ? '' : ', plus ½ if the other three are all higher') + '. Slabbed ' + esc(dateText(s.at)) + '.</p></section>' +
       (s.listing ? '<p class="slab-listed"><span class="pin sale">For sale</span> Listed for players: no showcase while it is listed.</p>' : '') +
       '<div class="detail-actions"><button class="btn ' + (on ? '' : 'primary') + ' big" data-do="feature" aria-pressed="' + on + '"' + (s.listing ? ' disabled' : '') + '>' + (on ? 'Your showcase slab' : 'Make it my showcase') + '</button>' +
-      (global.MosjesMarketSell && (s.listing || !Copies.secret(s.finish)) ? '<button class="btn big" data-do="sell">' + (s.listing ? 'Your listing' : 'Sell this slab') + '</button>' : '') +
+      (global.MosjesMarketSell && (s.listing || !Copies.secret(s.finish)) ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="sell"', s.listing ? 'Your listing' : 'Sell this slab') : '') +
+      global.MosjesBuyUI.undo(s, 'big') +
       '<button class="btn big" data-do="how" aria-expanded="false">How grading works</button>' + zoomBtn() + '</div>' +
       '<section class="glass how" hidden><h3>How grading works</h3><ul>' +
       '<li>Every card you own has a secret grade from the moment it is yours. You can’t see it until you slab it.</li>' +
@@ -586,7 +593,8 @@
     const p = Save.me(), s = p && p.slabs.find((x) => x.id === id);
     if (!s) return;
     if (!global.MosjesMarketLook) { open(id); return; }
-    global.MosjesMarketLook.open(s, { title: 'Your Slab Vault', zoom: true, action: { label: 'Open in Slab Vault', run: () => open(id) } });
+    const BU = global.MosjesBuyUI;   // bought just now: the time left and the Undo (7 Dec)
+    global.MosjesMarketLook.open(s, { title: 'Your Slab Vault', zoom: true, note: BU ? BU.wait(s) + ' ' + BU.undo(s) : '', action: { label: 'Open in Slab Vault', run: () => open(id) } });
   }
   /* Open one slab's detail (Collection and Dashboard call this). */
   function open(id) {

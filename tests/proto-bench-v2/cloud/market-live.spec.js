@@ -52,6 +52,8 @@ test.beforeEach(async ({ request }) => {
 });
 
 test('two friends: same board, a live listing, bought in real time, coins and slab move once', async ({ browser, request }) => {
+  // The seller's game waits for the buyer's undo window (2 minutes) before it collects: 3 seconds here.
+  await request.patch(FS + '/v1/projects/' + P + '/databases/(default)/documents/config/market?updateMask.fieldPaths=buyUndoMinutes', { headers: OWNER, data: { fields: { buyUndoMinutes: { doubleValue: 0.05 } } } });
   const anna = await join(browser, 'anna@test.nl', 'Anna', [SLAB('sa1', 'michelle-iron-tuk', 9), SLAB('sa2', 'michelle-iron-tuk', 8)]);
   const bob = await join(browser, 'bob@test.nl', 'Bob', []);
   expect(await anna.evaluate(() => MarketService.kind)).toBe('firestore');
@@ -157,8 +159,8 @@ test('On the shelf (6 + 7 Dec): a slab one friend sold shows live for another, a
   expect(anna.errors.concat(bob.errors)).toEqual([]);
 });
 
-// Gandalf, 6 Dec: a slab you buy is on hold for 24 hours (no buy-and-flip, no alt-account loops), on the live market too.
-test('24h hold (6 Dec): a slab bought from the Market cannot be quick-sold or listed at once; the slab Anna graded herself is free', async ({ browser }) => {
+// Gandalf, 6 Dec: a slab you buy is on hold (no buy-and-flip, no alt-account loops), on the live market too; 7 Dec: 1 hour.
+test('resale wait: a slab bought from the Market cannot be quick-sold or listed at once; the slab Anna graded herself is free', async ({ browser }) => {
   const anna = await join(browser, 'anna@test.nl', 'Anna', [SLAB('sa1', 'michelle-iron-tuk', 7), SLAB('sa2', 'michelle-iron-tuk', 8)]);
   const bob = await join(browser, 'bob@test.nl', 'Bob', []);
   expect((await anna.evaluate(() => MarketService.quickSell('sa1'))).coins).toBeGreaterThan(0);   // her own slab: no hold
@@ -247,5 +249,60 @@ test('rivals online: a 10 one friend sold has a clock the other sees; when it ru
   await expect.poll(async () => (await docs(request, 'stock')).length).toBe(0);
   const sale = (await docs(request, 'sales')).find((x) => x.kind === 'market');
   expect([sale._id, sale.buyer, sale.t]).toEqual(['S' + item._id, item.rival, item.takeAt]);
+  expect(anna.errors.concat(bob.errors)).toEqual([]);
+});
+
+// Coert's playtest (7 Dec): an accidental buy can be taken back for 2 minutes, through the real rules.
+test('undo: a Market slab, a Daily Deal and a friend’s listing go back, with the full price', async ({ browser, request }) => {
+  const anna = await join(browser, 'anna@test.nl', 'Anna', [SLAB('sa1', 'michelle-iron-tuk', 7), SLAB('sa2', 'michelle-iron-tuk', 8)]);
+  const bob = await join(browser, 'bob@test.nl', 'Bob', []);
+  await anna.evaluate(() => MarketService.quickSell('sa1'));
+  await bob.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 100000; }));
+  await bob.waitForFunction(() => MarketService.getCard('michelle-iron-tuk').then((c) => c.stock.length === 1));
+  const coins = () => bob.evaluate(() => MosjesSave.me().coins);
+  const heat = async () => (await docs(request, 'market')).find((d) => d._id === 'world').heat['michelle-iron-tuk'] || 1;
+  const h0 = await heat();
+  const shelved = (await docs(request, 'stock'))[0];   // the trader who bought Anna's slab sells it: with their markup, maybe a rival
+  const wallets = async () => (await docs(request, 'market')).find((d) => d._id === 'world').npcs.coins;
+  const purses = await wallets();
+
+  // Market slab: the Undo in the toast, on the real screen.
+  await bob.goto(URL + '#market');
+  await bob.locator('.mk-shelf [data-stockbuy]').click();
+  await bob.locator('.mk-confirm [data-c=yes]').click();
+  await bob.locator('.bh-toast [data-undo]').click();
+  await expect(bob.locator('.bh-toast')).toContainText('You got');
+  expect(await coins()).toBe(100000);
+  expect((await docs(request, 'stock'))).toEqual([shelved]);   // exactly as it stood
+  expect(await wallets()).toEqual(purses);                       // the trader gave your coins back
+  expect((await docs(request, 'sales')).map((s) => s.kind)).toEqual(['quick']);
+  expect(Math.abs((await heat()) - h0)).toBeLessThan(0.005);
+
+  // It can be bought again.
+  const id = (await docs(request, 'stock'))[0]._id;
+  const again = await bob.evaluate((x) => MarketService.buy(x), id);
+  expect(again.error).toBeUndefined();
+  expect((await bob.evaluate((x) => MarketService.undoBuy(x), again.slab.id)).error).toBeUndefined();
+
+  // A Daily Deal.
+  const deal = await bob.evaluate(() => MarketService.getWeeklyDeals().then((w) => w.deals[0]));
+  const d = await bob.evaluate((x) => MarketService.buyDeal(x), deal.id);
+  expect(d.error).toBeUndefined();
+  expect((await bob.evaluate((x) => MarketService.undoBuy(x), d.slab.id)).error).toBeUndefined();
+  expect(await coins()).toBe(100000);
+  expect((await docs(request, 'weeklyDeals')).find((x) => x._id === deal.id).soldTo).toBe(null);
+
+  // Anna's listing: her game waits, so nothing moved on her side.
+  const listed = await anna.evaluate(() => MarketService.listForPlayers('sa2', 300, 3));
+  const annaCoins = await anna.evaluate(() => MosjesSave.me().coins);
+  const l = await bob.evaluate((x) => MarketService.buyListing(x), listed.listing.id);
+  expect(l.error).toBeUndefined();
+  await anna.waitForTimeout(1500);
+  expect((await bob.evaluate((x) => MarketService.undoBuy(x), l.slab.id)).error).toBeUndefined();
+  expect(await coins()).toBe(100000);
+  expect(await anna.evaluate(() => MosjesSave.me().coins)).toBe(annaCoins);
+  expect(await anna.evaluate(() => MosjesSave.me().slabs.find((s) => s.id === 'sa2').listing)).toBe(listed.listing.id);
+  expect((await docs(request, 'listings'))[0].status).toBe('open');
+  expect((await bob.evaluate((x) => MarketService.buyListing(x), listed.listing.id)).error).toBeUndefined();
   expect(anna.errors.concat(bob.errors)).toEqual([]);
 });
