@@ -73,7 +73,7 @@
       : more ? '<button class="btn primary" data-do="again">Open your next pack</button>'
       : '<button class="btn primary" data-do="shop">Back to the shop</button>';
     const holos = st.res.cards.filter(foil);
-    const slab = holos.length ? '<section class="glass slabcta"><p><b>' + ({ wavey: 'Wavey ', confetti: 'Confetti ' }[holos[0].finish] || 'Holo ') + esc(Store.card(holos[0].id).name) + ' pulled!</b> Every copy has a hidden grade. Slab it to find out.</p>' +
+    const slab = holos.length ? '<section class="glass slabcta"><p><b>' + ({ wavey: 'Wavey ', confetti: 'Confetti ' }[holos[0].finish] || 'Holo ') + esc(Store.card(holos[0].id).name) + ' pulled!</b></p>' +
       '<button class="btn slab" data-do="slabs" data-slab-card="' + esc(holos[0].id) + '" data-slab-uid="' + esc(holos[0].uid || '') + '">Slab it</button></section>' : '';
     return slab + '<div class="haul-act"><button class="btn" data-do="collection">To collection</button>' + again + '</div>';
   }

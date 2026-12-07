@@ -26,8 +26,7 @@
 .pf-name b { display: block; font: 700 15px/1.2 var(--font-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pf-name small { display: block; color: var(--ui-muted); font: 500 12.5px/1.3 var(--font-body); }
 .pf-worth { display: flex; align-items: center; gap: 6px; font: 800 16px/1 var(--font-head); white-space: nowrap; }
-.pf-empty, .pf-note { margin: 0; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
-.pf-note { padding: 0 4px; color: var(--ui-faint); }
+.pf-empty { margin: 0; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
 
 /* The name in the Lobby's top bar opens this page. */
 .dash-top a.who { color: inherit; text-decoration: none; border-radius: 14px; min-height: 44px; }
@@ -60,7 +59,6 @@
 .pf-pick-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .pf-pick-hd h3 { margin: 0; font: 800 17px/1.2 var(--font-head); }
 .pf-pick-hd span { display: flex; gap: 8px; }
-.pf-pick-tip { margin: 0; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
 .pf-pick-grid { display: flex; flex-wrap: wrap; gap: 12px; }
 .pf-pick-one { position: relative; appearance: none; border: 2px solid transparent; border-radius: 14px; background: none; padding: 4px; cursor: pointer; opacity: .55; transition: opacity var(--dur-fast, 150ms), transform var(--dur-fast, 150ms); }
 .pf-pick-one:hover { opacity: .85; }

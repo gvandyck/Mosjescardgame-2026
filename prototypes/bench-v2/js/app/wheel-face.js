@@ -35,13 +35,12 @@
     const w = me.daily && me.daily.wheel, ready = R().ready(w, today);
     const at = ready ? 0 : R().angle(Math.max(0, R().PRIZES.findIndex((p) => p.id === w.prize)), 0, 0.5);
     const side = ready
-      ? '<p class="wheel-msg">One free spin every day.</p><button class="btn primary big wheel-go" data-wheel-spin>Spin</button>'
+      ? '<button class="btn big wheel-go" data-wheel-spin>Spin</button>'
       : '<p class="wheel-msg" data-wheel-won>' + (fresh ? '<b>You won ' + won(w) + '!</b>' : 'Today you won <b>' + won(w) + '</b>.') + more(w) + '</p>' +
         '<p class="wheel-next">Come back tomorrow<br><span>New spin in <b data-wheel-clock>' + R().clock(R().msToMidnight(global.MosjesWheel.now())) + '</b></span></p>';
     return '<section class="glass dpanel dwheel" data-wheel="' + (ready ? 'ready' : 'done') + '">' +
-      '<div class="dpanel-hd"><h3>Daily spin</h3><span class="chip soon-chip">1 free spin a day</span></div>' +
+      '<div class="dpanel-hd"><h3>Daily spin</h3></div>' +
       '<div class="wheel-row">' + disc(at) + '<div class="wheel-side">' + side + '</div></div>' +
-      '<p class="dmuted wheel-odds">Mostly 10 to 50 coins. Sometimes a booster pack. Rarely 200 coins or a Holo card.</p>' +
       (foot || '') + '</section>';
   }
 

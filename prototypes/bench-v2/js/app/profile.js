@@ -17,7 +17,6 @@
   const tile = (key, label, big, sub) => '<div class="glass pf-stat" data-k="' + key + '"><small>' + label + '</small><b>' + big + '</b><span>' + sub + '</span></div>';
   /* Packs opened (7 Dec): not coins. A friend's profile from before that day has no number yet: a dash. */
   const packsTile = (n) => tile('packs', 'Packs opened', Number.isInteger(n) ? num(n) : '–', Number.isInteger(n) ? 'boosters + free packs' : 'not shared yet');
-  const PACKS_NOTE = 'Packs opened before 7 Dec are counted from the cards still owned, so that part can be a bit low.';
   function topRow(x) {
     const d = def(x.cardId), what = [x.kind === 'slab' ? 'Slab · grade ' + esc(x.grade) : 'Card', FIN[x.finish]].filter(Boolean).join(' · ');
     return '<li><span class="pf-thumb">' + (d && d.art ? '<img src="' + ART(d.art) + '" alt="">' : '') + '</span>' +
@@ -42,7 +41,6 @@
     const S = global.MosjesSlabs, ids = picks(me);
     return '<section class="glass pf-pick" aria-label="Choose your showcase slabs"><div class="pf-pick-hd"><h3>Choose up to 3 slabs</h3>' +
       '<span><button class="btn" data-pf="value">By value</button><button class="btn primary" data-pf="done">Done</button></span></div>' +
-      '<p class="pf-pick-tip">Tap a slab to show it on your Profile; tap again to take it off. Your first pick stands in the middle.</p>' +
       '<div class="pf-pick-grid">' + mine(me).map((s) => {
         const n = ids.indexOf(s.id) + 1;
         return '<button class="pf-pick-one' + (n ? ' on' : '') + '" data-pf-pick="' + esc(s.id) + '" aria-pressed="' + !!n + '">' +
@@ -79,7 +77,7 @@
       '<div class="pf-side"><section class="glass pf-top"><h3>Most valuable</h3>' +
       (w.top.length ? '<ol>' + w.top.map(topRow).join('') + '</ol>' : '<p class="pf-empty">Nothing yet. Open a pack!</p>') + '</section>' +
       '<div data-pf-friends></div>' +
-      '<p class="pf-note">Loose cards count at what the shop pays for them now. Slabs count at their Market price for their grade and finish, without today’s Heat or Trending. ' + PACKS_NOTE + '</p></div>' +
+      '</div>' +
       '</div>';
     fillFriends(el, fresh === true);
     el.onclick = (ev) => {
@@ -141,7 +139,7 @@
       (S && show.length ? '<div class="pf-show-hd"><small>Their showcase</small></div><section class="pf-show" aria-label="Their showcase slabs">' + show.map((s, i) =>
         '<button class="pf-slab' + (i === 0 ? ' first' : '') + '" data-pf-fslab="' + i + '" aria-label="' + esc((def(s.cardId) || {}).name || '') + ', grade ' + esc(s.grade) + '">' +
         S.slab(s, { width: 'var(--pf-sw)', holo: true }) + '</button>').join('') + '</section>' : '') +
-      '<p class="pf-note">' + PACKS_NOTE + '</p></div>';
+      '</div>';
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-pf-fslab]');
       if (b && global.MosjesMarketLook) global.MosjesMarketLook.open(show[+b.dataset.pfFslab], { title: f.name + '’s showcase' });

@@ -10,7 +10,6 @@
 
   const toggle = () => '<span class="sell-btns"><button class="btn sell-go" data-do="sellmode">Sell cards</button>' +
     (global.MosjesSellBulk ? '<button class="btn sell-go" data-do="sellbulk">Sell bulk</button>' : '') + '</span>';
-  const hint = () => (!on ? '' : '<p class="sell-hint">Cheapest cards come first. Tap a card to pick a copy to sell (the most worn one goes first; a better condition pays more); tap again for one more. Spare copies go first; after those, copies in your deck and your last copy (you get a warning).</p>');
   const cellCls = (p, id) => (Pick().count(id) ? ' picked' : '') + (Pick().sellable(p, id).length ? '' : ' no-sell');
   function slot(p, id) {
     const n = Pick().count(id), max = Pick().sellable(p, id).length, warn = n > Pick().spare(p, id);   // a deck copy or your last one
@@ -90,5 +89,5 @@
     return h;
   }
 
-  global.MosjesSellPickUI = { isOn: () => on, toggle, hint, doneLine, cellCls, slot, bar, handle, off };
+  global.MosjesSellPickUI = { isOn: () => on, toggle, doneLine, cellCls, slot, bar, handle, off };
 })(globalThis);

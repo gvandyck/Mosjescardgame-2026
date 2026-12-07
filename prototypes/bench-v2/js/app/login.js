@@ -31,7 +31,7 @@
     const who = list.length
       ? '<h2>Who’s playing?</h2><div class="profiles">' + list.map(profileTile).join('') + '</div>' +
         '<p class="or"><span>or a new player</span></p>'
-      : '<h2>What’s your name?</h2><p class="sub">Pick the name your friends know you by.</p>';
+      : '<h2>What’s your name?</h2>';
     el.innerHTML = '<div class="shell-page login">' + hero() +
       '<section class="glass login-panel">' + who +
       '<form class="newplayer" novalidate><label class="fld">' + (list.length ? 'New player' : 'Your name') +

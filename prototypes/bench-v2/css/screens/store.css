@@ -49,7 +49,6 @@
 .booster .what { font-size: 13px; font-weight: 600; }
 .buy { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 .buy .btn { flex: 1 1 120px; min-height: 52px; font-size: 15px; gap: 6px; }
-.buy .buy1 { background: var(--ui-accent-2); color: var(--ui-accent-2-text); border-color: transparent; }
 .buy .btn small { font: 700 11px/1 var(--font-body); padding: 3px 6px; border-radius: 999px; background: var(--ui-coin); color: #0d0b14; }
 .store .err { font-size: 13px; }
 

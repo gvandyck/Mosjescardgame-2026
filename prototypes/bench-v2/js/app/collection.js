@@ -114,7 +114,7 @@
       '<button class="chip' + (k === filter ? ' on' : '') + '" data-filter="' + k + '" aria-pressed="' + (k === filter) + '">' + label + '</button>').join('') + '</div>' +
       (global.MosjesCollSort && !selling() ? '<div class="coll-sort" role="group" aria-label="Sort"><span>Sort</span>' + global.MosjesCollSort.SORTS.map(([k, label]) =>
         '<button class="chip' + (k === sort ? ' on' : '') + '" data-sort="' + k + '" aria-pressed="' + (k === sort) + '"' + (k === 'number' ? ' aria-label="Sort by card number"' : '') + '>' + label + '</button>').join('') + '</div>' : '') +
-      (S && !S.isOn() ? S.toggle() : '') + '</div>' + (S ? S.doneLine() + S.hint() : '');
+      (S && !S.isOn() ? S.toggle() : '') + '</div>' + (S ? S.doneLine() : '');
   }
 
   function grid(p) {
@@ -225,7 +225,7 @@
       (dm ? '<div class="head-act"><button class="btn primary" data-do="done">Done</button></div>' : '') +
       '<div class="coll-side">' + (dm ? global.MosjesDeckUI.panel(p, drawerOpen || wide()) : counts(p, slabs) + vault(slabs)) + '</div>' +
       '<section class="coll-main">' + chips() + grid(p) +
-      (dm || sell ? '' : '<p class="coll-note">Dashed outline = new since you last looked. Tap a card to see it big.</p>') + (sell ? sellUI().bar(p) : '') + '</section></div>';
+      (sell ? sellUI().bar(p) : '') + '</section></div>';
     const list = el.querySelector('.deck-list');
     if (list && top) list.scrollTop = top;
     const det = el.querySelector('.deck-panel');

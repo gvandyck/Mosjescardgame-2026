@@ -30,7 +30,7 @@
       '<p class="st-plan">' + esc(d.plan) + '</p>' +
       '<button class="btn ghost st-all" data-do="all" data-deck="' + d.id + '" aria-expanded="' + open + '">' + (open ? 'Hide the list' : 'See all 30 cards') + '</button>' +
       (open ? '<div class="st-list">' + list(d) + '</div>' : '') +
-      '<button class="btn primary big" data-do="pick" data-deck="' + d.id + '">Pick ' + esc(d.name) + '</button></section>';
+      '<button class="btn big" data-do="pick" data-deck="' + d.id + '">Pick ' + esc(d.name) + '</button></section>';
   }
 
   function render(el) {
@@ -40,7 +40,7 @@
       const d = sure && starters().find((x) => x.id === sure);
       el.innerHTML = '<div class="shell-page starter">' +
         '<header class="st-head"><p class="eyebrow">Welcome, ' + esc(p.name) + '</p><h2>Pick your starter deck</h2>' +
-        '<p class="dmuted">You get one. Its 30 cards go into your collection, and you play with it. The other deck’s cards you can pull from booster packs.</p></header>' +
+        '</header>' +
         '<div class="st-decks">' + starters().map((x) => deckBox(x, open === x.id)).join('') + '</div>' +
         (d ? '<div class="st-sure" role="dialog" aria-modal="true" aria-label="Confirm"><section class="glass"><h3>Pick ' + esc(d.name) + '?</h3>' +
           '<p>You can’t change it later.</p><div class="row"><button class="btn primary" data-do="yes">Yes, ' + esc(d.name) + '</button>' +

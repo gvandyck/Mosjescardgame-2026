@@ -74,10 +74,9 @@
   function shop(s) {
     const packs = s.packs
       ? '<div class="dpacks"><span><b data-k="packs">' + plural(s.packs, 'pack', 'packs') + '</b> to open</span>' +
-        '<a class="btn primary" href="#packs">Open</a></div>'
+        '<a class="btn" href="#packs">Open</a></div>'
       : '<div class="dpacks none"><span data-k="packs">No packs to open yet</span></div>';
     return '<section class="glass dpanel dshop"><div class="dpanel-hd"><h3>Shop</h3><a href="#store">All boosters</a></div>' +
-      '<p class="dmuted">Boosters, and a free pack every week, are in the shop.</p>' +
       '<a class="btn dshop-go" href="#store">' + COIN + 'Go to the shop</a>' + packs + '</section>';
   }
 
@@ -104,7 +103,7 @@
   /* Slab Market (2 Dec): a lobby panel, plus banners for Trending and a Confetti 10 Weekly Deal. Filled when the market answers. */
   function market() {
     return '<section class="glass dpanel dmarket"><div class="dpanel-hd"><h3>Market</h3><a href="#market">Open</a></div>' +
-      '<p class="dmuted" data-market-news>Live slab prices, Daily Deals and Trade offers.</p>' +
+      '<p class="dmuted" data-market-news hidden></p>' +
       '<a class="btn dmarket-go" href="#market">' + COIN + 'Go to the Market</a></section>';
   }
   function fillMarket(el) {
@@ -121,7 +120,7 @@
       if (n.newDeals) bits.push(plural(n.newDeals, 'new Daily Deal', 'new Daily Deals'));
       if (n.newOffers) bits.push(plural(n.newOffers, 'new Trade offer', 'new Trade offers'));
       const news = el.querySelector('[data-market-news]');
-      if (news && bits.length) { news.innerHTML = '<b>' + bits.join(' · ') + '</b>'; news.closest('.dmarket').classList.add('is-new'); }
+      if (news && bits.length) { news.innerHTML = '<b>' + bits.join(' · ') + '</b>'; news.hidden = false; news.closest('.dmarket').classList.add('is-new'); }
       const top = el.querySelector('[data-market-banners]');
       if (!top) return;
       top.innerHTML = hot + (n.grail ? '<a class="glass mk-banner grail" href="#market"><b>✦ OBBY GRAIL DEAL ✦</b><span>A Confetti 10 ' + esc(U.cardName(n.grail.cardId)) + ' is on the Market today. First come, first served!</span></a>' : '') +
@@ -161,7 +160,7 @@
     if (k.ok) { if (global.UI) global.UI.st.deckMode = 'mine'; Shell.go('game/bot'); return; }
     const box = el.querySelector('.deck-note');
     box.innerHTML = '<p><b>Your deck can’t be played yet.</b> ' + k.reasons.map(esc).join(' ') + '</p>' +
-      '<button class="btn primary" data-do="deck">Fix my deck</button><button class="btn" data-do="bot-random">Play with a random deck</button>';
+      '<button class="btn" data-do="deck">Fix my deck</button><button class="btn" data-do="bot-random">Play with a random deck</button>';
   }
 
   Shell.route('dashboard', { render, needsPlayer: true });

@@ -202,6 +202,7 @@
   function graderShelf(p, now) {
     const q = queueOf(p).slice().sort((a, b) => a.back - b.back);
     if (!q.length) return '';
+    const firstBack = (q.find((g) => isBack(g, now)) || {}).id;
     return '<section class="glass grader" aria-label="At the grader"><h2>At the grader <small>' + q.length + ' of ' + GT().slots + '</small></h2><ul class="gr-list">' +
       q.map((g) => {
         const d = card(g.slab.cardId), back = isBack(g, now), fin = g.slab.finish || 'normal';
@@ -210,7 +211,7 @@
           '<div class="gr-text"><b>' + esc(title(d)) + (FIN_MARK[fin] || '') + '</b>' +
           (back ? '<span class="gr-back">Back from grading!</span>' : '<span data-left="' + g.back + '">Back in ' + leftText(g.back - now) + '</span>') +
           (g.express ? '<small class="gr-express">Express</small>' : '') + '</div>' +
-          (back ? '<button class="btn primary" data-reveal="' + esc(g.id) + '">Reveal grade</button>' : '') + '</li>';
+          (back ? '<button class="btn' + (g.id === firstBack ? ' primary' : '') + '" data-reveal="' + esc(g.id) + '">Reveal grade</button>' : '') + '</li>';
       }).join('') + '</ul></section>';
   }
   /* The countdowns tick while you look; when a card comes back the page redraws with its Reveal button. */
@@ -337,8 +338,8 @@
     numberOld(Save.me());
     const p = Save.me(), list = slabsNewestFirst(p), top = featuredSlab(p), v = p.slabVault || {}, now = Date.now();
     const canPay = p.coins >= cheapestFee(), loose = Object.keys(p.collection).some((id) => p.collection[id] > 0);
-    const full = slotsFull(p);
-    const cta = '<button class="btn primary big" data-do="grade"' + (full ? ' disabled' : '') + '>Slab a card · from ' + cheapestFee() + ' coins</button>' +
+    const full = slotsFull(p), anyBack = queueOf(p).some((g) => isBack(g, now));
+    const cta = '<button class="btn' + (anyBack ? '' : ' primary') + ' big" data-do="grade"' + (full ? ' disabled' : '') + '>Slab a card · from ' + cheapestFee() + ' coins</button>' +
       (full ? '<p class="slab-hint">' + esc(fullText(p)) + '</p>'
         : !canPay ? '<p class="slab-hint">You have ' + p.coins + ' coins. Win games to save up.</p>' : !loose ? '<p class="slab-hint">No loose cards yet. Open a pack first.</p>' : '');
     const hero = top
@@ -396,8 +397,6 @@
     const why = full ? fullText(p) : !flow.pick ? 'Pick a card first.' : p.coins < cost ? 'You need ' + cost + ' coins; you have ' + p.coins + '.'
       : 'It comes back in ' + hoursText(t.hours) + ' with its grade. Grades are final.';
     el.innerHTML = '<div class="shell-page slabs-page grade-page">' + bar(p, 'Slab a card', 'vault') +
-      '<p class="slab-intro">Pick a card to send off for grading. Every copy has a secret grade; the grader sends it back in a case in ' + hoursText(t.hours) +
-      ' (Express: ' + hoursText(t.expressHours) + '). The grade is final.</p>' +
       '<div class="grade-cols"><div class="grade-pick">' + grid + '</div>' +
       '<aside class="glass seal-panel"><p class="eyebrow">Seal &amp; grade</p>' +
       '<h2>' + (sel ? esc(title(sel)) : 'No card picked') + '</h2>' +
@@ -430,7 +429,7 @@
       '<section class="glass sent-box" role="status"><div class="sent-card" aria-hidden="true">' +
       R.renderCard(d, { art: global.UI.art(d), width: '108px', finish: fin, anim: fin !== 'normal' }) + '</div>' +
       '<div class="sent-text"><p class="eyebrow">' + (g.express ? 'Express grading' : 'Off to the grader') + '</p><h2>' + esc(title(d)) + '</h2>' +
-      '<p>' + (isBack(g, now) ? 'It is back! Reveal its grade below.' : 'It comes back <b>' + esc(backText(g.back, now)) + '</b>. Then you reveal its grade in your Slab Vault.') + '</p></div></section>' +
+      '<p>' + (isBack(g, now) ? 'It is back! Reveal its grade below.' : 'It comes back <b>' + esc(backText(g.back, now)) + '</b>.') + '</p></div></section>' +
       graderShelf(p, now) +
       '<div class="reveal-actions"><button class="btn primary big" data-do="vault">To the vault</button><button class="btn big" data-do="again">Slab another</button></div></div>';
     startTick();
@@ -520,7 +519,7 @@
     const s = flow.made, d = card(s.cardId), done = flow.step === 'result', g = s.grade;
     const left = p.collection[s.cardId] | 0;
     const head = g === 10 ? 'GEM MINT 10!' : g === 9.5 ? '9.5! One flaw from perfect.' : g >= 9 ? 'Mint ' + g + '. So close.' : g >= 7 ? 'Solid ' + g + '.' : 'Rough one: ' + g + '.';
-    const sub = g === 10 ? (noText(s) ? 'Numbered ' + noText(s) + ': there are never more than ' + s.topper.of + ' of these. ' : '') + 'A perfect copy. It shines at the front of your Slab Vault.'
+    const sub = g === 10 ? (noText(s) ? 'Numbered ' + noText(s) + ': there are never more than ' + s.topper.of + ' of these. ' : '') + 'A perfect copy.'
       : flawText(s.scores) + ' ' + (left > 0 ? 'You have ' + left + ' more loose cop' + (left === 1 ? 'y' : 'ies') + ' of ' + esc(d.name) + ' to try.' : 'Pull another ' + esc(d.name) + ' to chase a 10.');
     el.innerHTML = '<div class="shell-page slabs-page reveal-page">' + bar(p, done ? 'Graded' : 'Sealing', 'vault') +
       '<div class="reveal-stage' + (done && g === 10 ? ' ten' : '') + '"><i class="burst" aria-hidden="true"></i>' +
@@ -554,7 +553,7 @@
       '<p class="sh-grade"><span class="num' + (s.grade === 10 ? ' slab-rainbow' : '') + '">' + s.grade + '</span>' + labelOf(s.grade) + '</p></div>' +
       '<section class="glass report"><div class="rp-head"><h3>Grade report</h3><small>set when it became yours, final</small></div>' +
       '<div class="parts">' + report + '</div>' +
-      '<p class="rp-note">The grade is the lowest of the four scores' + (s.grade < 10 ? ' (marked)' : '') + (s.scores && s.scores.v === 3 ? '' : ', plus ½ if the other three are all higher') + '. Slabbed ' + esc(dateText(s.at)) + '.</p></section>' +
+      '<p class="rp-note">Slabbed ' + esc(dateText(s.at)) + '</p></section>' +
       (s.listing ? '<p class="slab-listed"><span class="pin sale">For sale</span> Listed for players: no showcase while it is listed.</p>' : '') +
       '<div class="detail-actions"><button class="btn ' + (on ? '' : 'primary') + ' big" data-do="feature" aria-pressed="' + on + '"' + (s.listing ? ' disabled' : '') + '>' + (on ? 'Your showcase slab' : 'Make it my showcase') + '</button>' +
       (global.MosjesMarketSell && (s.listing || !Copies.secret(s.finish)) ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="sell"', s.listing ? 'Your listing' : 'Sell this slab') : '') +

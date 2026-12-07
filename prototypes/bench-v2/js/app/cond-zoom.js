@@ -22,8 +22,7 @@
       R.renderCard(d, { art: global.UI.art(d), width: 'var(--cz-w)', finish: list[i].finish, condition: list[i].scores }) + '</div>' +
       '<div class="cz-info"><p class="cond-range">Copy ' + (i + 1) + ' looks like a <b>' + c.lo + '–' + c.hi + '</b></p>' +
       '<ul class="cond-parts">' + c.parts.map((x) => '<li><span class="cp-name">' + x.name + '</span><span class="meter b' + x.band + '" role="img" aria-label="' + x.name + ': roughly ' + x.fill + ' out of 100"><i style="width:' + x.fill + '%"></i></span></li>').join('') + '</ul>' +
-      '<p class="cond-note">A perfect card is a 10. Each part loses points for damage: the picture off-centre, dinged corners, creases (the bigger, the worse), paint scrapes. The worst part sets the grade.' +
-      (list.length > 1 ? ' Switch copies to compare.' : '') + '</p></div></div></div>';
+      '</div></div></div>';
   }
   function draw(focusSel) {
     st.el.innerHTML = markup(st.cardId, st.copy);

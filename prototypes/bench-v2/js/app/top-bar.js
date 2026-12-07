@@ -20,7 +20,7 @@
       coinChip(Save.me().coins) +
       '<a class="who' + (me ? ' here" aria-current="page' : '') + '" href="#profile" aria-label="Your profile: ' + esc(p.name) + '"><span class="avatar you">' + esc(Shell.initials(p.name)) + '</span>' +
       '<span class="who-name"><b>' + esc(p.name) + '</b><small>Profile · collection worth</small></span></a>' +
-      '<button class="btn ghost" data-do="switch">' + (Save.mode === 'cloud' ? 'Sign out' : 'Switch player') + '</button></header>';
+      '<button class="btn link" data-do="switch">' + (Save.mode === 'cloud' ? 'Sign out' : 'Switch player') + '</button></header>';
   }
 
   /* The bar outside the page keeps its coins up to date with every change on the page below it. */

@@ -6,7 +6,5 @@
 .czoom-stage:has(> .mc) { background: var(--ui-card-light); box-shadow: 0 0 12px var(--ui-card-light), 0 0 60px 14px var(--ui-card-light); }
 .czoom-stage.in { transform: scale(var(--zk, 2.5)); cursor: zoom-out; }
 .czoom-x { z-index: 2; }   /* look and corner come from .x-close .x-pin (css/shell.css) */
-.czoom-tip { margin: 0; color: var(--ui-muted); font-size: 13px; }
-.czoom-stage.in ~ .czoom-tip { visibility: hidden; }
 html[data-anim=off] .czoom-stage { transition: none; }
 @media (prefers-reduced-motion: reduce) { .czoom-stage { transition: none; } }

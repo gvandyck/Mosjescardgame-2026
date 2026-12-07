@@ -134,7 +134,7 @@
   function freeBox(me) {
     const fp = Store.pack(FREE_ID);
     if (Store.freeReady(me)) {
-      return '<section class="glass freebox ready"><div><b>Free pack ready</b><small>' + fp.slots.length + ' cards · a new one every ' + ((global.MosjesMarketConfig || {}).cycle === 'week' ? 'Monday' : 'day') + '</small></div>' +
+      return '<section class="glass freebox ready"><div><b>Free pack ready</b><small>' + fp.slots.length + ' cards</small></div>' +
         '<button class="btn primary" data-do="claim">Claim</button></section>';
     }
     const nm = Store.nextFree(Store.now());
@@ -145,8 +145,8 @@
   function mine(me) {
     const n = Store.unopened(me);
     if (!n) return '';
-    return '<section class="glass mypacks"><div><b>' + n + ' unopened ' + (n === 1 ? 'pack' : 'packs') + '</b><small>Open them now or later</small></div>' +
-      '<button class="btn primary" data-do="open">Open</button></section>';
+    return '<section class="glass mypacks"><div><b>' + n + ' unopened ' + (n === 1 ? 'pack' : 'packs') + '</b></div>' +
+      '<button class="btn" data-do="open">Open</button></section>';
   }
 
   function render(el) {
@@ -158,8 +158,8 @@
       '<section class="glass booster">' +
         '<div class="bshow">' + Store.packFace(pk) + '</div>' +
         '<div class="binfo"><p class="eyebrow">Booster</p><h3>' + esc(pk.name) + '</h3><p class="blurb">' + esc(pk.blurb) + '.</p>' +
-        '<p class="what">' + pk.slots.length + ' cards · the last one can be shiny</p>' +
-        '<div class="buy"><button class="btn buy1" data-do="buy1"' + (me.coins < pk.price ? ' disabled' : '') + '>Buy 1 · <i class="coin" aria-hidden="true"></i>' + pk.price + '</button>' +
+        '<p class="what">' + pk.slots.length + ' cards</p>' +
+        '<div class="buy"><button class="btn buy1' + (Store.freeReady(me) ? '' : ' primary') + '" data-do="buy1"' + (me.coins < pk.price ? ' disabled' : '') + '>Buy 1 · <i class="coin" aria-hidden="true"></i>' + pk.price + '</button>' +
         '<button class="btn buy5" data-do="buy5"' + (me.coins < b.price ? ' disabled' : '') + '>Buy ' + b.count + ' · <i class="coin" aria-hidden="true"></i>' + b.price +
         '<small>save ' + (pk.price * b.count - b.price) + '</small></button></div>' +
         '<p class="err" role="alert" hidden></p></div>' +

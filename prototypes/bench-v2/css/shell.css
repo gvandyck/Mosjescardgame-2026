@@ -65,6 +65,10 @@
 }
 
 /* Outside battle the primary button is Obby red with white text (design tokens 30 Nov: brand-red). The game (#app) keeps mint. */
+/* Three button levels (Gandalf, 7 Dec 2026): .btn.primary = filled red, at most ONE per screen or pop-up;
+   .btn = secondary (glass, outlined); .btn.link = third level, a text link. */
+.btn.link { background: transparent; border-color: transparent; box-shadow: none; padding: 0 8px; color: var(--ui-muted); text-decoration: underline; text-underline-offset: 4px; }
+.btn.link:hover { color: var(--ui-text); }
 #screen .btn.primary { background: var(--brand-red); color: var(--brand-red-text); border-color: transparent; box-shadow: 0 0 30px rgba(190,30,44,.45); }
 #screen .btn.primary:disabled { box-shadow: none; }
 /* Obby red outside battle, the leftovers (Gandalf 1 Dec: "answer the questions for me"). Red as a fill or line, never as small text;

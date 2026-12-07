@@ -12,7 +12,7 @@
     const sub = (d.kind === 'friend' ? esc(d.deckName) + ' · ' : 'Starter deck · ') + d.size + ' cards' + (d.kind === 'friend' ? ' · ' + rec(d) : '');
     return '<li><button class="glass ab-opp' + (d.kind === 'friend' ? ' friend' : '') + '" data-do="fight" data-i="' + i + '">' +
       '<span class="avatar">' + esc(Shell.initials(d.kind === 'friend' ? d.name : d.deckName)) + '</span>' +
-      '<span class="ab-who"><b>' + who + '</b><small>' + sub + '</small></span><span class="btn primary ab-go">Fight</span></button></li>';
+      '<span class="ab-who"><b>' + who + '</b><small>' + sub + '</small></span><span class="btn ab-go">Fight</span></button></li>';
   }
 
   const head = (me) => global.MosjesHead.bar({ title: 'Auto battle', cls: 'ab-top', coins: me.coins });   // ‹ Play · title · coins

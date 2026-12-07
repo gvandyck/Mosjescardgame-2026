@@ -220,8 +220,11 @@ test('Clean pages: the explainer texts Gandalf crossed out stay gone (5 Dec)', a
   await page.goto(URL + '#dashboard');
   await page.reload();
   const GONE = ['Earn coins by winning battles', 'Cards come out lowest first', 'Drag along the top', 'Play: pick a mode', 'The bot plays both sides',
-    'Tap + to add a card', 'first come, first served', 'Every copy already has a secret grade'];
-  for (const n of ['dashboard', 'autobattle', 'deck', 'store', 'slabs', 'market']) {
+    'Tap + to add a card', 'first come, first served', 'Every copy already has a secret grade',
+    // 7 Dec: "remove all explanatory texts"
+    'Mostly 10 to 50 coins', 'free spin', 'Live slab prices', 'free pack every week', 'best slab for sale', 'before a rival does', 'Dashed outline',
+    'Open them now or later', 'can be shiny', 'Pick a card to send off', 'Loose cards count at', 'Every day the Market makes'];
+  for (const n of ['dashboard', 'autobattle', 'deck', 'collection', 'store', 'slabs', 'slabs-grade', 'market', 'market-trades', 'profile']) {
     await page.evaluate((x) => window.Shell.showNow(x), n);
     await page.waitForTimeout(300);
     const text = await page.locator('#screen').innerText();

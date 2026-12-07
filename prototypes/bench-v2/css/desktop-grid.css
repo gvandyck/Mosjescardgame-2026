@@ -10,7 +10,6 @@
   .mk-lead > .mk-deals:only-child { grid-column: 1 / -1; }
   .mk-lead > section { display: flex; flex-direction: column; min-width: 0; }
   .mk-lead .mk-prime-card, .mk-lead .mk-deal-row { flex: 1; }
-  .mk-lead .mk-prime .mk-hd small { display: none; }
   .mk-lead .mk-prime-card { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 12px; padding: 12px; text-align: center; }
   .mk-lead .mk-prime-t { align-items: center; }
   .mk-lead .mk-prime-t b { font-size: 18px; }

@@ -101,7 +101,6 @@
 
 /* ===== #slabs-grade: pick a card ===== */
 .grade-page { --pick-w: calc((min(100vw, 430px) - 32px - 20px) / 3); }
-.slabs-page .slab-intro { color: var(--ui-muted); font-size: 14.5px; line-height: 1.5; }
 .slabs-page .grade-cols { display: flex; flex-direction: column; gap: 14px; }
 .slabs-page .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, var(--pick-w)); gap: 14px 10px; justify-content: center; }
 .slabs-page .pick { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; border-radius: 10px; }
@@ -178,7 +177,6 @@
 .cond .meter i { display: block; height: 100%; border-radius: 6px; background: var(--ui-accent); }
 .cond .meter.b1 i { background: var(--ui-coin); }
 .cond .meter.b2 i, .cond .meter.b3 i { background: var(--ui-them); }
-.cond-note { margin: 0; color: var(--ui-muted); font-size: 12.5px; line-height: 1.4; }
 /* The close-up: the picture shifts off-centre and scratches show, as much as the clue says */
 .cond-look { --look-w: 96px; position: relative; flex: none; width: var(--look-w); line-height: 0; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 8px; }   /* the card draws its own corners (condition) */
 .cond-look .cl-zoom { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); white-space: nowrap; padding: 4px 8px; border-radius: 999px;
@@ -240,7 +238,7 @@
   .slab-shelf h2 { font-size: 24px; }
 
   .grade-page { --pick-w: 184px; }
-  .slabs-page .slab-intro { font-size: 16px; }
+  
   .slabs-page .grade-cols { display: grid; grid-template-columns: minmax(0, 1fr) 440px; align-items: start; gap: 28px; }
   .slabs-page .pick-grid { justify-content: start; gap: 22px 16px; }
   .slabs-page .seal-panel { position: sticky; top: 24px; bottom: auto; padding: 22px; gap: 12px; }

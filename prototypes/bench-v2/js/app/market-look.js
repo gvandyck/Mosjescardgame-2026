@@ -40,7 +40,7 @@
       '<h2>' + esc(d.name) + (d.epithet ? ' <span>' + esc(d.epithet) + '</span>' : '') + '</h2>' +
       '<p class="sh-grade"><span class="num' + (s.grade === 10 ? ' slab-rainbow' : '') + '">' + s.grade + '</span>' + esc(S().labelOf(s.grade)) +
       (s.finish !== 'normal' ? ' · ' + esc(U().FIN[s.finish]) : '') + '</p></div>' +
-      '<section class="glass report"><div class="rp-head"><h3>Grade report</h3><small>the lowest score is the grade</small></div>' +
+      '<section class="glass report"><div class="rp-head"><h3>Grade report</h3></div>' +
       '<div class="parts">' + report(s) + '</div></section>' +
       (o.price != null ? '<p class="mk-look-p">' + U().coins(o.price) + (o.live ? '<small>live ' + U().num(o.live) + ' · ' + esc(U().vsLive(o.price, o.live)) + '</small>' : '') + '</p>' : '') +
       (o.note ? '<p class="mk-sub">' + o.note + '</p>' : '') +

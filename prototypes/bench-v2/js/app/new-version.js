@@ -24,7 +24,7 @@
     bar = document.createElement('div');
     bar.className = 'nv-bar glass';
     bar.setAttribute('role', 'status');
-    bar.innerHTML = '<span>New version of the game</span><button type="button" class="btn small primary" data-nv="reload">Reload</button>' +
+    bar.innerHTML = '<span>New version of the game</span><button type="button" class="btn small" data-nv="reload">Reload</button>' +
       '<button type="button" class="nv-x" data-nv="close" aria-label="Close">×</button>';
     bar.onclick = (ev) => {
       const b = ev.target.closest('[data-nv]');

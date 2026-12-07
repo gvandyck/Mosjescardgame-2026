@@ -5,7 +5,6 @@
 .mk-msg { margin: 0; padding: 10px 14px; border-radius: 14px; background: rgba(190,30,44,.22); border: 1px solid rgba(190,30,44,.6); font: 700 14px/1.35 var(--font-body); }
 .mk-sub { color: var(--ui-muted); font-size: 13.5px; line-height: 1.4; margin: 4px 0 0; }
 .mk-warn { color: var(--ui-danger); font-size: 13.5px; margin: 6px 0 0; }
-.mk-intro { color: var(--ui-muted); line-height: 1.45; margin: 0; }
 .mk-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .mk-hd h2 { margin: 0; font: 800 19px/1.2 var(--font-head); }
 .mk-hd small { color: var(--ui-muted); font-size: 13px; }
@@ -25,7 +24,7 @@
 /* tabs and banners */
 .mk-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
 .mk-tabs .chip { min-height: 44px; padding: 0 16px; text-decoration: none; font-size: 14px; cursor: pointer; }
-.mk-tabs .chip.on { background: var(--brand-red); border-color: transparent; color: var(--brand-red-text); }
+.mk-tabs .chip.on { background: var(--ui-panel-strong); border-color: var(--ui-text); color: var(--ui-text); }
 .mk-dot { font-style: normal; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--ui-coin); color: #0d0b14; font: 800 12px/1 var(--font-body); }
 .mk-banner { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 18px; text-decoration: none; color: var(--ui-text); }
 .mk-banner b { font: 800 16px/1.2 var(--font-head); }
@@ -109,7 +108,7 @@
 .mk-pricefld input { font-size: 20px; font-weight: 800; }
 .mk-days { display: flex; gap: 8px; margin-top: 10px; }
 .mk-days .chip { min-height: 44px; padding: 0 16px; cursor: pointer; }
-.mk-days .chip.on { background: var(--brand-red); border-color: transparent; color: var(--brand-red-text); }
+.mk-days .chip.on { background: var(--ui-panel-strong); border-color: var(--ui-text); color: var(--ui-text); }
 .mk-done { text-align: center; }
 .mk-done .row, .mk-trade .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 

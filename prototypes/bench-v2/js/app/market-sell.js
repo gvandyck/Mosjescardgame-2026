@@ -25,13 +25,12 @@
     const BU = global.MosjesBuyUI, hold = global.MosjesBuyHold.waitLeft(s, M().now());   // bought recently (config.resaleWaitMinutes)
     const listed = board
       ? '<section class="glass mk-listed"><p class="eyebrow">For sale</p><p>Listed for players at ' + U().coins(board.price) + ', ' + left + ' left.</p>' +
-        '<p class="mk-sub">While it is listed you can’t sell it to the Market, list it twice or make it your showcase.</p>' +
         '<button class="btn big" data-do="cancel">Cancel listing</button></section>'
       : hold ? '<section class="glass mk-listed"><p class="eyebrow">On hold</p><p>You bought this slab recently. ' + BU.wait(s, 'mk-wait', 'redraw') + '.</p>' +
         BU.button(s, 'class="btn primary big"', 'Sell this slab') + BU.undo(s, 'big') + '</section>'
-      : '<section class="glass mk-quick"><div class="mk-hd"><h2>Quick sell</h2><small>instant, the Market always buys</small></div>' +
-        '<p class="mk-big">' + (q.buyer ? esc(q.buyer) + ' offers ' : 'Market buys at ') + U().coins(q.quick) + '</p><p class="mk-sub">' +
-        (q.buyer ? 'The best offer from a trader right now. Traders only have so many coins.' : 'No trader wants it right now, so the Market pays a low price.') + '</p>' +
+      : '<section class="glass mk-quick"><div class="mk-hd"><h2>Quick sell</h2></div>' +
+        '<p class="mk-big">' + (q.buyer ? esc(q.buyer) + ' offers ' : 'Market buys at ') + U().coins(q.quick) + '</p>' +
+        (q.buyer ? '' : '<p class="mk-sub">No trader wants it right now, so the Market pays a low price.</p>') +
         (q.capped ? '<p class="mk-sub" data-capped>You bought this slab, so the Market pays at most ' + Math.round(CFG().resellShare * 100) + '% of what you paid.</p>' : '') +
         '<button class="btn primary big" data-do="quick"' + (q.quickLeft === 0 ? ' disabled' : '') + '>Quick sell · ' + U().num(q.quick) + '</button>' +
         // Daily limit (Gandalf, 6 Dec: slow the Market down): how many quick sells are left today.
@@ -39,12 +38,12 @@
           ? q.quickLeft + ' of ' + CFG().dailySellLimit + ' quick sells left today.'
           : 'You sold ' + CFG().dailySellLimit + ' slabs to the Market today. Quick sell opens again tomorrow; you can still list it for players.') + '</p>') +
         '</section>' +
-        '<section class="glass mk-list"><div class="mk-hd"><h2>List for players</h2><small>your own price, no fee</small></div>' +
+        '<section class="glass mk-list"><div class="mk-hd"><h2>List for players</h2></div>' +
         '<label class="mk-f mk-pricefld"><span>Your price (' + CFG().minListPrice + ' to ' + U().num(q.maxList) + ')</span><input type="number" inputmode="numeric" min="' + CFG().minListPrice + '" max="' + q.maxList + '" step="1" value="' + esc(st.price) + '" data-price></label>' +
         '<p class="mk-sub" data-youget></p>' +
         '<div class="mk-days" role="radiogroup" aria-label="Time on market">' + CFG().listDays.map((d) => '<button class="chip' + (d === st.days ? ' on' : '') + '" role="radio" aria-checked="' + (d === st.days) + '" data-days="' + d + '">' + d + (d === 1 ? ' day' : ' days') + '</button>').join('') + '</div>' +
         '<button class="btn big" data-do="list">List for players</button>' +
-        '<p class="mk-sub">Listed slabs are locked until they sell, you cancel, or the time runs out (then it comes back to your vault).</p></section>';
+        '</section>';
     el.innerHTML = '<div class="shell-page market-page sell-page">' + X().bar('Sell this slab', 'slab', 'Back to the slab') + X().msg() +
       '<div class="sell-cols"><div class="sell-stage">' + global.MosjesSlabs.slab(s, { width: 'var(--sell-w)', holo: true }) + '</div>' +
       '<div class="sell-side"><section class="glass mk-pricebox"><div class="mk-hd"><h2>Live price</h2><small>' + esc(U().gradeText(s.grade, s.finish || 'normal')) + (q.trending ? ' · 🔥 trending' : '') + '</small></div>' +

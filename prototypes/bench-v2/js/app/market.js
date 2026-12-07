@@ -50,7 +50,7 @@
     const sold = !!d.soldTo, ended = d.ends <= now;
     const btn = sold ? '<p class="mk-sold">Sold to ' + esc(d.soldTo === p.id ? 'you' : d.soldName || 'a player') + '</p>'
       : ended ? '<p class="mk-sold">Ended</p>'
-        : '<button class="btn primary" data-deal="' + esc(d.id) + '">Buy · ' + U().num(d.price) + '</button>';
+        : '<button class="btn" data-deal="' + esc(d.id) + '">Buy · ' + U().num(d.price) + '</button>';
     return '<article class="glass mk-deal' + (d.isNew && !sold ? ' is-new' : '') + (d.finish === 'confetti' && d.grade === 10 ? ' grail' : '') + '">' +
       '<button class="mk-look-btn" data-lookdeal="' + esc(d.id) + '" aria-label="' + esc('Look closer: ' + U().cardName(d.cardId)) + '">' + S().slab(U().asSlab(d, 'Daily Deal'), { width: 'var(--deal-w)' }) + '</button>' +
       '<div class="mk-deal-t"><b>' + esc(U().cardName(d.cardId)) + '</b><small>' + esc(U().gradeText(d.grade, d.finish)) + '</small>' +
@@ -69,10 +69,10 @@
   function shelfBlock(stock, now) {
     if (!stock.length) return '';
     const sorted = stock.slice().sort((a, b) => loud(b) - loud(a)), list = ui.shelfAll ? sorted : sorted.slice(0, SHELF);
-    return '<section class="mk-shelf" aria-label="On the shelf"><div class="mk-hd"><h2>On the shelf</h2><small>' + stock.length + (stock.length === 1 ? ' slab' : ' slabs') + ' · buy before a rival does</small></div><ul>' +
+    return '<section class="mk-shelf" aria-label="On the shelf"><div class="mk-hd"><h2>On the shelf</h2><small>' + stock.length + (stock.length === 1 ? ' slab' : ' slabs') + '</small></div><ul>' +
       list.map((o) => '<li class="glass mk-offer mk-shelf-item"><button class="mk-look-btn" data-lookstock="' + esc(o.id) + '" aria-label="' + esc('Look closer: ' + U().cardName(o.cardId)) + '">' + S().slab(U().asSlab(o), { width: '96px' }) + '</button>' +
         '<span class="mk-li-n"><b>' + (ui.since && o.inAt > ui.since ? '<i class="mk-new">New</i> ' : '') + esc(U().cardName(o.cardId)) + '</b><small>' + esc(U().gradeText(o.grade, o.finish || 'normal')) + ' · ' + esc(o.ownerName || 'The Market') + ', ' + U().ago(now - (o.inAt || o.at || now)) + '</small>' + sub(o, now) + '</span>' +
-        U().coins(o.price) + '<button class="btn primary small" data-stockbuy="' + esc(o.id) + '">Buy · ' + U().num(o.price) + '</button></li>').join('') + '</ul>' +
+        U().coins(o.price) + '<button class="btn small" data-stockbuy="' + esc(o.id) + '">Buy · ' + U().num(o.price) + '</button></li>').join('') + '</ul>' +
       (!ui.shelfAll && stock.length > SHELF ? '<button class="btn mk-more" data-shelfall>Show all ' + stock.length + ' slabs</button>' : '') + '</section>';
   }
   /* The loudest slab for sale now: tap to look and buy. */
@@ -90,7 +90,7 @@
   }
   function myListings(list, now) {
     if (!list.length) return '';
-    return '<section class="glass mk-mine"><div class="mk-hd"><h2>Your listings</h2><small>back in your vault when the time runs out</small></div><ul>' +
+    return '<section class="glass mk-mine"><div class="mk-hd"><h2>Your listings</h2></div><ul>' +
       list.map((l) => '<li><span class="mk-li-n"><b>' + esc(U().cardName(l.slab.cardId)) + '</b><small>' + esc(U().gradeText(l.slab.grade, l.slab.finish)) + ' · ' + U().left(l.ends - now) + ' left</small></span>' +
         U().coins(l.price) + '<button class="btn small" data-cancel="' + esc(l.id) + '">Cancel</button></li>').join('') + '</ul></section>';
   }
@@ -231,7 +231,7 @@
     const row = (o) => {
       const mine = o.kind === 'listing' && o.seller === p.id, s = o.kind === 'listing' ? o.slab : o;
       const who = o.kind === 'stock' ? esc(o.ownerName || 'The Market') : mine ? 'You' : esc(o.sellerName || 'A player');
-      const btn = mine ? '<button class="btn small" data-cancel="' + esc(o.id) + '">Cancel</button>' : '<button class="btn primary small" data-' + (o.kind === 'stock' ? 'stock' : 'listing') + '="' + esc(o.id) + '">Buy · ' + U().num(o.price) + '</button>';
+      const btn = mine ? '<button class="btn small" data-cancel="' + esc(o.id) + '">Cancel</button>' : '<button class="btn small" data-' + (o.kind === 'stock' ? 'stock' : 'listing') + '="' + esc(o.id) + '">Buy · ' + U().num(o.price) + '</button>';
       return '<li class="glass mk-offer"><button class="mk-look-btn" data-lookoffer="' + esc(o.kind + ':' + o.id) + '" aria-label="' + esc('Look closer: grade ' + s.grade) + '">' + S().slab(U().asSlab(s), { width: '96px' }) + '</button>' + '<span class="mk-li-n"><b>' + esc(U().gradeText(s.grade, s.finish || 'normal')) + '</b><small>' + who +
         (o.kind === 'listing' ? ' · ' + U().left(o.ends - now) + ' left' : '') + '</small>' + (o.kind === 'stock' ? sub(o, now) : '') + '</span>' + U().coins(o.price) + btn + '</li>';
     };

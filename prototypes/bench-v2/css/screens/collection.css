@@ -82,7 +82,6 @@
 .miss b { font: 800 24px/1 var(--font-head); }
 .miss small { font-size: 11px; }
 .coll-empty { margin-top: 16px; color: var(--ui-muted); font-size: 15px; }
-.coll-note { margin-top: 14px !important; color: var(--ui-muted); font-size: 12.5px; line-height: 1.5; }
 
 /* Card viewer: tap a card to see it big */
 .coll-view { position: fixed; inset: 0; z-index: 50; background: var(--ui-modal); display: flex; align-items: safe center; justify-content: center; padding: 20px; overflow-y: auto; overscroll-behavior: contain; }

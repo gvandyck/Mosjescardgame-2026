@@ -54,7 +54,7 @@
       (k.reasons.length ? '<ul class="deck-reasons">' + k.reasons.map((r) => '<li>' + esc(r) + '</li>').join('') + '</ul>' : '') +
       '<p class="deck-msg" role="status">' + esc(msg) + '</p>' +
       '<div class="deck-list">' + (groups || '<p class="hint">No cards in your deck. Tap + under a card to add it.</p>') + '</div>' +
-      '<p class="hint">Any size, at least 1 Mosje. Max 2 of each card (some cards say their own max). Basic Energy: as many as you own.</p></div></details>';
+      '</div></details>';
   }
 
   /* Under a grid card in deck mode: − n / max + */

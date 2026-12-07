@@ -43,7 +43,6 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       const worn = await at(7), plain = await at(10);   // the worn 7 goes first, then the plain 10: a better condition pays more
       expect(plain).toBeGreaterThan(worn);
       await page.locator('#screen [data-do=sellmode]').click();
-      await expect(page.locator('#screen .sell-hint')).toBeVisible();
       await expect(page.locator('#screen .sell-bar [data-do=sellnow]')).toBeDisabled();
       await expect(cell(page, ID).locator('.pick-free')).toHaveText('4 to sell');   // every copy can go (6 Dec: "Yes, with a warning")
       await expect(cell(page, lone)).not.toHaveClass(/no-sell/);
