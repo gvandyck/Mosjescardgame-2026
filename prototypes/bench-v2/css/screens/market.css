@@ -71,6 +71,8 @@
 .mk-shelf { margin-top: 18px; }
 .mk-shelf ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .mk-shelf .mk-offer .mk-price { flex: none; }
+/* A narrow phone: the Buy button already says the price, so the row stays inside the screen (7 Dec). */
+@media (max-width: 440px) { .mk-shelf .mk-offer .mk-price { display: none; } .mk-shelf .mk-offer .btn { flex: none; } }
 
 /* the board */
 .mk-filters { display: flex; flex-wrap: wrap; gap: 10px 12px; padding: 12px 14px; border-radius: 20px; margin-bottom: 14px; align-items: flex-end; }
