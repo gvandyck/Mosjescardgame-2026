@@ -33,6 +33,11 @@
 .trk-chip { position: relative; cursor: pointer; }
 .trk-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .trk-chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: var(--r-chip); background: var(--ui-panel); color: var(--ui-faint); font: 700 14px/1 var(--font-body); }
+.trk-chip svg { width: 16px; height: 16px; flex: none; margin-right: 7px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.trk-chip .trk-yes, .trk-chip input:checked + span .trk-no { display: none; }
+.trk-chip input:checked + span .trk-yes { display: block; }
+/* A mouse over a chip that is off only lifts it a little: never the "on" fill. */
+@media (hover: hover) { .trk-chip:hover input:not(:checked) + span { background: var(--ui-panel-strong); color: var(--ui-muted); } }
 .trk-chip input:checked + span { background: var(--ui-text); color: var(--ui-accent-text); }
 .trk-chip input:focus-visible + span { box-shadow: 0 0 0 3px var(--brand-red); }
 .trk-chip.wide input:checked + span { background: var(--brand-red); color: var(--brand-red-text); }

@@ -33,7 +33,7 @@
   function row(state) {
     if (state === 'ios') return '<p class="trk-note">iPhone: add the game to your home screen for phone alerts.</p>';
     if (state === 'blocked') return '<p class="trk-note">Your browser blocks notifications for this game.</p>';
-    return '<div class="trk-row"><label class="trk-chip wide"><input type="checkbox" name="push"' + (state === 'on' ? ' checked' : '') + '><span>Notify my phone</span></label></div>';
+    return '<div class="trk-row"><label class="trk-chip wide"><input type="checkbox" name="push"' + (state === 'on' ? ' checked' : '') + '><span>' + global.MosjesTrackUI.marks + 'Notify my phone</span></label></div>';
   }
 
   const bytes = (s) => Uint8Array.from(global.atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));

@@ -7,7 +7,8 @@
   const esc = Shell.esc;
   const U = () => global.MosjesMarketUI;
   const bell = '<svg class="trk-bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6c0 5-2 6-2 7h16c0-1-2-2-2-7a6 6 0 0 0-6-6Zm-2.2 15a2.3 2.3 0 0 0 4.4 0Z"/></svg>';
-  const finishes = () => global.MosjesCopies.FINISHES;
+  /* The versions a card exists in: a foil-only card has no plain one. */
+  const finishes = (id) => global.MosjesCopies.FINISHES.filter((f) => f !== 'normal' || !(global.MosjesEngine.def(id) || {}).foilOnly);
   const finishName = (f) => global.MosjesCopies.NAMES[f] || f;
 
   const inner = (on) => bell + '<span>' + (on ? 'Tracking' : 'Track') + '</span>';
@@ -51,7 +52,10 @@
   }
 
   /* ---------- the choices ---------- */
-  const chip = (name, value, label, on) => '<label class="trk-chip"><input type="checkbox" name="' + name + '" value="' + esc(value) + '"' + (on ? ' checked' : '') + '><span>' + esc(label) + '</span></label>';
+  /* On = a tick, off = a plus (Gandalf, 7 Dec: "make it easier to see which is on/off"). CSS shows the right one. */
+  const icon = (cls, d) => '<svg class="' + cls + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
+  const marks = icon('trk-yes', 'M4.5 12.5l5 5L19.5 7') + icon('trk-no', 'M12 5.5v13M5.5 12h13');
+  const chip = (name, value, label, on) => '<label class="trk-chip"><input type="checkbox" name="' + name + '" value="' + esc(value) + '"' + (on ? ' checked' : '') + '><span>' + marks + esc(label) + '</span></label>';
   const picked = (box, name) => Array.from(box.querySelectorAll('input[name=' + name + ']:checked')).map((i) => i.value);
 
   async function open(cardId) {
@@ -61,7 +65,7 @@
     const yes = await global.MosjesConfirm.open({
       title: U().cardName(cardId), ok: was ? 'Save' : 'Track',
       html: '<div class="trk-sheet"><div class="trk-row" role="group" aria-label="Slabs or loose">' + chip('kind', 'slabs', 'Slabs', now.slabs) + chip('kind', 'loose', 'Loose cards', now.loose) + '</div>' +
-        '<div class="trk-row" role="group" aria-label="Version">' + finishes().map((f) => chip('finish', f, finishName(f), now.off.indexOf(f) < 0)).join('') + '</div>' +
+        '<div class="trk-row" role="group" aria-label="Version">' + finishes(cardId).map((f) => chip('finish', f, finishName(f), now.off.indexOf(f) < 0)).join('') + '</div>' +
         (push ? P.row(push) : '') +
         (was ? '<button type="button" class="btn ghost trk-stop" data-stop>Stop tracking</button>' : '') + '</div>',
       onOpen(el) {
@@ -78,7 +82,7 @@
     if (stop) await Track.set(cardId, null);
     else {
       const kinds = picked(box, 'kind'), on = picked(box, 'finish');
-      const done = await Track.set(cardId, { slabs: kinds.indexOf('slabs') >= 0, loose: kinds.indexOf('loose') >= 0, off: finishes().filter((f) => on.indexOf(f) < 0) });
+      const done = await Track.set(cardId, { slabs: kinds.indexOf('slabs') >= 0, loose: kinds.indexOf('loose') >= 0, off: finishes(cardId).filter((f) => on.indexOf(f) < 0) });
       if (!done) await global.MosjesConfirm.open({ title: 'You track ' + Track.MAX + ' cards already', ok: 'OK' });
     }
     paint();
@@ -92,5 +96,5 @@
   });
   Track.onChange(paint);
 
-  global.MosjesTrackUI = { button, strip, paint, open, bell };
+  global.MosjesTrackUI = { button, strip, paint, open, bell, marks };
 })(window, window.Shell, window.MosjesSave, window.MosjesTrack);
