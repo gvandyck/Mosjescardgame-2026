@@ -93,6 +93,40 @@ for (const [name, view, where] of [['desktop', VIEWS.desktop, '.dglory-slab'], [
   });
 }
 
+// Gandalf, 7 Dec, on the card pop-up: "add the animatin on the cards here also". Switching copy follows that copy's finish.
+for (const [name, view] of Object.entries(VIEWS)) {
+  test.describe(name, () => {
+    test.use(view);
+    test('Card pop-up and slab Look closer: the foil drifts, a plain copy does not', async ({ page }) => {
+      const errors = await setup(page, 'collection');
+      const id = await page.evaluate(() => {
+        const id = window.MOSJES_DECK.cards[1].id;   // a Holo copy, plus a plain one
+        window.MosjesSave.changeMe((p) => { p.copies[id].push({ finish: 'normal', scores: p.copies[id][0].scores }); p.collection[id] = 2; window.MosjesCopies.ids(p); });
+        return id;
+      });
+      await page.reload();
+      await page.evaluate(() => window.__bench.anim('normal'));
+      const big = () => page.evaluate(() => {
+        const mc = document.querySelector('.coll-view-card .mc'), a = getComputedStyle(mc.querySelector('.art'), '::after');
+        return [(mc.className.match(/fin-\w+/) || ['plain'])[0], a.content === 'none' ? 'still' : a.animationName];
+      });
+      await page.locator('#screen .coll-grid [data-card="' + id + '"]').click();
+      await expect.poll(big).toEqual(['fin-holo', 'foil-drift']);
+      if (SHOTS) { await page.waitForTimeout(1200); await page.screenshot({ path: SHOTS + '/shim-popup-' + name + '.png' }); }
+      await page.locator('.coll-view [data-copy="1"]').click();
+      await expect.poll(big).toEqual(['plain', 'still']);
+      await page.locator('.coll-view [data-copy="0"]').click();
+      await expect.poll(big).toEqual(['fin-holo', 'foil-drift']);
+      await page.keyboard.press('Escape');
+      await page.evaluate(() => window.MosjesSlabs.peek('s0'));
+      expect((await lights(page, '.mk-look .detail-stage'))[0].name).toBe('foil-drift');
+      await page.evaluate(() => window.__bench.anim('off'));
+      expect((await lights(page, '.mk-look .detail-stage'))[0].name).toBe('none');
+      expect(errors).toEqual([]);
+    });
+  });
+}
+
 for (const [name, anim, reducedMotion] of [['Animations Off', 'off', 'no-preference'], ['Reduced motion', 'normal', 'reduce']]) {
   test(name + ': foils stand still', async ({ page }) => {
     await page.emulateMedia({ reducedMotion });
