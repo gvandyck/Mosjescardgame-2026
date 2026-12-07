@@ -16,7 +16,7 @@
     const esc = Shell.esc, p = Save.current(), index = global.MosjesCardIndex;
     const me = route === 'profile' || route === 'friend-profile';
     return '<header class="glass topbar dash-top">' +
-      '<a class="dash-logo" href="#dashboard" aria-label="MOSJES: go to Home">MOSJES</a>' + global.MosjesNav.html(route) + (index ? index.link(route === 'card-index') : '') +
+      '<a class="dash-logo" href="#dashboard" aria-label="MOSJES: go to Home"><img src="img/card/obby-mark.svg" alt="" width="33" height="48"></a>' + global.MosjesNav.html(route) + (index ? index.link(route === 'card-index') : '') +
       coinChip(Save.me().coins) +
       '<a class="who' + (me ? ' here" aria-current="page' : '') + '" href="#profile" aria-label="Your profile: ' + esc(p.name) + '"><span class="avatar you">' + esc(Shell.initials(p.name)) + '</span>' +
       '<span class="who-name"><b>' + esc(p.name) + '</b><small>Profile · collection worth</small></span></a>' +

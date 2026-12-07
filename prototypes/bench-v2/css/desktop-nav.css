@@ -5,7 +5,7 @@
   .dash-top { gap: 12px; padding: 0 16px; }
   .dash-top .dnav-i { padding: 0 10px; }
   .dash-top .who-name small { display: none; }
-  .dash-top .dash-logo { font-size: 22px; }
+  .dash-top .dash-logo { width: 102px; }
   .dash-top [data-do=switch] { padding: 0 10px; }
 }
 @media (min-width: 1100px) and (max-width: 1179px) { .dash-top .who-name { display: none; } }
