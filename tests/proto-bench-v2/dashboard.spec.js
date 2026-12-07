@@ -159,4 +159,28 @@ test.describe('Desktop 1920x1080', () => {
     expect(await botTarget(page)).toBe('#game/bot');
     expect(errors).toEqual([]);
   });
+
+  // The Market's news is random; on 7 Dec two banners under each other made the Lobby 1099 px tall now and then.
+  test('The Lobby still fits the screen when the Market shows all three banners at once', async ({ page }) => {
+    const errors = await loggedIn(page, 'Gandalf van Dyck');
+    await fillSave(page);
+    await page.evaluate(() => {
+      const U = window.MosjesMarketUI;
+      const longest = window.MOSJES_DECK.cards.map((c) => c.id).sort((a, b) => U.cardName(b).length - U.cardName(a).length)[0];
+      window.MarketService.getNews = async () => ({
+        now: 0, fresh: 12, sold: 3, newDeals: 3, newOffers: 2,
+        hot: [{ cardId: longest, grade: 10, finish: 'confetti', price: 38610, ownerName: 'Trader Sem', rivalName: 'Trader Max', takeAt: 36e6 }],
+        grail: { cardId: longest }, trending: { friend: 'Michelle', ends: 108e5 }
+      });
+      window.Shell.go('store');
+    });
+    await expect.poll(() => route(page)).toBe('store');
+    await page.evaluate(() => window.Shell.go('dashboard'));
+    await expect(page.locator('#screen .mk-banners .mk-banner')).toHaveCount(3);
+    await page.evaluate(() => document.fonts.ready);
+    const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/dash2-banners.png', fullPage: true });
+    expect(size).toEqual([1920, 1080]);
+    expect(errors).toEqual([]);
+  });
 });
