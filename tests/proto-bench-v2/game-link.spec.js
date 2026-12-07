@@ -1,6 +1,6 @@
 // Bench v2 screen 4: the game linked into the app shell. Player name in the game, #game/bot · #game/watch · #game/pvp,
 // coins + wins/losses in the save, "Leave this game?" on Back, Bot vs Bot speeds. Phone and desktop.
-// Start coins are 500 (save.js DEFAULTS, Gandalf 29 Nov), so a win shows 550, then a loss 560.
+// Start coins are 500 (save.js DEFAULTS, Gandalf 29 Nov), so a win shows 700 and a loss leaves it there.
 // Run: BENCH_PORT=5523 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs game-link
 import { test, expect } from '@playwright/test';
 
@@ -72,8 +72,8 @@ test('Phone: #game/bot starts at once with your name; a win and a loss add coins
   expect(await finish(page)).toBe(0);
   const end = page.locator('#layer .panel.end');
   await expect(end).toContainText('You win!');
-  await expect(end.locator('.reward')).toContainText('+50 coins');
-  expect(await me(page)).toMatchObject({ coins: 550, stats: { games: 1, wins: 1, losses: 0 } });
+  await expect(end.locator('.reward')).toContainText('+200 coins');
+  expect(await me(page)).toMatchObject({ coins: 700, stats: { games: 1, wins: 1, losses: 0 } });
   if (SHOTS) await page.screenshot({ path: SHOTS + '/end-phone.png' });
   for (const b of await end.locator('.btn').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
 
@@ -84,14 +84,14 @@ test('Phone: #game/bot starts at once with your name; a win and a loss add coins
   await page.evaluate((seed) => window.__bench.start(seed, 'bot'), seeds.loss);
   expect(await finish(page)).toBe(1);
   await expect(end).toContainText('The bot wins');
-  await expect(end.locator('.reward')).toContainText('+10 coins');
-  await expect(end.locator('.reward')).toContainText('560 coins now');
-  expect(await me(page)).toMatchObject({ coins: 560, stats: { games: 2, wins: 1, losses: 1 } });
+  await expect(end.locator('.reward')).toContainText('No coins');
+  await expect(end.locator('.reward')).toContainText('700 coins now');
+  expect(await me(page)).toMatchObject({ coins: 700, stats: { games: 2, wins: 1, losses: 1 } });
   await end.locator('[data-do=home]').click();
   await expect.poll(() => route(page)).toBe('dashboard');
   await expect(page.locator('#app')).toBeHidden();
   await page.reload();
-  expect(await me(page)).toMatchObject({ coins: 560, stats: { games: 2, wins: 1, losses: 1 } });
+  expect(await me(page)).toMatchObject({ coins: 700, stats: { games: 2, wins: 1, losses: 1 } });
   expect(errors).toEqual([]);
 });
 

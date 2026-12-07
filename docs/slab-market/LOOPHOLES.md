@@ -37,7 +37,9 @@ Tests: `tests/proto-bench-v2/market-loops.test.ts` (the greediest possible playe
 - A second account's free coins and packs can be handed over. Rules could allow only invited accounts in the Market.
 
 ## Not a market loop, still unlimited
-A game against the bot pays 50 coins, as often as you play (Auto battle stops at 10 a day).
+A game against the bot pays 200 coins for a win, and a 3-0 win also gives a free booster, as often as you play
+(Gandalf, 7 Dec: his new rewards, no new limit). Auto battle stops at 10 fights a day. The Daily challenge (3 wins: 5
+boosters) is once a day.
 
 ## Left alone
 Existing slabs have no price stamp (nobody's collection is changed).

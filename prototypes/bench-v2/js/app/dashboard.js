@@ -134,14 +134,14 @@
       if (tab && !tab.querySelector('.mk-dot')) { tab.insertAdjacentHTML('beforeend', ' <i class="mk-dot" data-market-news>' + count + '</i>'); tab.title = bits.join(' · '); }
       const top = el.querySelector('[data-market-banners]');
       if (!top) return;
-      top.innerHTML = hot + (n.grail ? U.bar('grail', 'a', 'href="#market"', '✦ OBBY GRAIL DEAL ✦', 'A Confetti 10 ' + esc(U.cardName(n.grail.cardId)) + ' is on the Market today') : '') +
+      top.innerHTML = global.MosjesChallenge.bar(Save.me()) + hot + (n.grail ? U.bar('grail', 'a', 'href="#market"', '✦ OBBY GRAIL DEAL ✦', 'A Confetti 10 ' + esc(U.cardName(n.grail.cardId)) + ' is on the Market today') : '') +
         (n.trending ? U.bar('trend', 'a', 'href="#market"', '🔥 ' + esc(n.trending.friend) + ' is trending', 'Every ' + esc(n.trending.friend) + ' card ×1.5 for ' + left(n.trending.ends)) : '');
     });
   }
 
   function render(el) {
     const p = Save.current(), me = Save.me(), s = summary(me);
-    el.innerHTML = '<div class="shell-page dash dash2">' + global.MosjesTopBar.html('dashboard') + '<div class="mk-banners" data-market-banners></div>' +
+    el.innerHTML = '<div class="shell-page dash dash2">' + global.MosjesTopBar.html('dashboard') + '<div class="mk-banners" data-market-banners>' + global.MosjesChallenge.bar(me) + '</div>' +
       '<div class="dash-main"><div class="dash-left">' + hero(p, s) + (W().on() ? W().worth(me) : tiles(s)) + '</div>' +
       '<div class="dash-right">' + (W().on() ? W().glory(me) : (global.MarketService ? market() : '') + shop(s)) + '<div class="dgoals" data-wheel-box></div></div></div></div>';
     fillMarket(el);

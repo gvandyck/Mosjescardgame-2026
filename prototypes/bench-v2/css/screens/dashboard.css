@@ -90,7 +90,8 @@ a.dtile:focus-visible, .dpanel a:focus-visible { outline: 3px solid var(--ui-acc
   .dash-top [data-do=switch] { order: 3; }
   .dash-main { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; padding: 0 32px; flex: 1; }
   .dash2 > .mk-banners { padding: 0 32px; flex-direction: row; }   /* lined up with the cards below, not the menu (Gandalf, 5 Dec) */
-  .dash2 > .mk-banners > .mk-banner { flex: 1; min-width: 0; }   /* two or three banners share one row: stacked, they pushed the lobby off the screen */
+  .dash2 > .mk-banners > .mk-banner { flex: 1; min-width: 0; padding-block: 12px; }   /* two or three banners share one row: stacked, they pushed the lobby off the screen */
+  .dash2 > .mk-banners > .mk-banner.daily { flex: none; width: auto; flex-direction: column; justify-content: center; align-items: flex-start; }   /* the Daily challenge stays narrow, so the Market's bars keep their room */
   .shell-page.dash2:has(.mk-banner + .mk-banner) { gap: 16px; padding-bottom: 20px; }
   .dash-left, .dash-right { gap: 20px; }
   .dash2 .hero-battle { flex: 1; min-height: 460px; max-width: none; }
