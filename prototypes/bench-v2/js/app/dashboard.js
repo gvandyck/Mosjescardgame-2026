@@ -46,7 +46,7 @@
 
   function topbar(p, s) {
     return '<header class="glass topbar dash-top">' +
-      '<span class="dash-logo">MOSJES</span>' + nav() +
+      '<span class="dash-logo">MOSJES</span>' + nav() + (global.MosjesCardIndex ? global.MosjesCardIndex.link() : '') +
       coinChip(s.coins) +
       '<a class="who" href="#profile" aria-label="Your profile: ' + esc(p.name) + '"><span class="avatar you">' + esc(Shell.initials(p.name)) + '</span>' +
       '<span class="who-name"><b>' + esc(p.name) + '</b><small>Profile · collection worth</small></span></a>' +

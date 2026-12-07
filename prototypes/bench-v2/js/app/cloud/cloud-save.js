@@ -5,8 +5,10 @@
 (function (global, Save) {
   'use strict';
   const q = new URLSearchParams(global.location.search);
-  const emulator = q.has('emulator');
-  Save.mode = !q.has('local') && (emulator || !!global.MosjesCloudConfig) ? 'cloud' : 'local';
+  /* On the real sites ?local and ?emulator do nothing: they would walk around the "Take a break" page. */
+  const live = /(^|\.)eightytwenty\.nl$|^mosjes-bench\.(web\.app|firebaseapp\.com)$/.test(global.location.hostname);
+  const emulator = !live && q.has('emulator');
+  Save.mode = live || (!q.has('local') && (emulator || !!global.MosjesCloudConfig)) ? 'cloud' : 'local';
   if (Save.mode !== 'cloud') return;
 
   /* The fields a player document may have (firestore.rules allows exactly these). */
@@ -16,7 +18,9 @@
   const upgraded = (d) => { global.MosjesFinishNames.upgrade(d); return d; };
   /* state: loading → signed-out | new (signed in, no player yet) | ready; error = Firebase didn't load.
      Anyone with a Google account can play (Gandalf, 2 Dec); the allowlist only marks the admin (godmode). */
-  const st = { api: null, user: null, invite: null, player: null, state: 'loading', pending: 0, failed: false, unwatch: null };
+  const st = { api: null, user: null, invite: null, player: null, state: 'loading', pending: 0, failed: false, unwatch: null, closed: false };
+  /* "Take a break": closed, and this account is not on the allowlist. Such a visitor's save is not even loaded. */
+  const shut = () => st.closed && !st.invite;
 
   function toDoc(p) {
     const d = {};
@@ -59,13 +63,24 @@
     if (st.unwatch) { st.unwatch(); st.unwatch = null; }
     st.user = user; st.player = null; st.invite = null;
     if (!user) { st.state = 'signed-out'; return; }
-    st.invite = await st.api.invite(user.email);   // { admin } or null: everyone may play
+    const invite = () => st.api.invite(user.email);   // { admin } or null: everyone may play (while open)
+    st.invite = await (st.closed ? patient(invite) : invite()).catch(() => null);
+    if (shut()) { st.state = 'closed'; return; }
     const data = await patient(() => st.api.loadPlayer(user.uid));
     if (!data) { st.state = 'new'; return; }
     st.player = Object.assign(upgraded(data), { id: user.uid, lastSeen: Date.now() });
     if (global.MosjesGifts) global.MosjesGifts.announce(global.MosjesGifts.apply(st.player));   // one-time presents (js/app/gifts.js)
     st.state = 'ready';
     write(); watch();
+  }
+
+  /* The switch changed while this page is open. Closing: reload, so nothing of the game keeps running. Opening: load the player. */
+  function siteChanged(closed, go) {
+    if (closed === st.closed) return;
+    st.closed = closed;
+    if (st.invite) return;
+    if (closed) Save.cloud.flush().then(() => global.location.reload());
+    else connectUser(st.user).then(go);
   }
 
   Object.assign(Save, {
@@ -105,14 +120,22 @@
       document.getElementById('screen').innerHTML = '<div class="shell-page login"><p class="cloud-wait">Connecting…</p></div>';
       import(new URL('js/app/cloud/cloud.js', document.baseURI).href)
         .then((m) => m.connect({ config: global.MosjesCloudConfig, emulator }))
-        .then((api) => { st.api = api; api.onAuth((u) => connectUser(u).then(go)); },
-          (e) => { console.error('[cloud] Firebase did not load', e); st.state = 'error'; go(); });
+        .then(async (api) => {
+          st.api = api;
+          /* Not readable = closed: better a break page than a way in. The watcher below corrects it. */
+          st.closed = await patient(api.siteClosed).catch(() => true);
+          api.onAuth((u) => connectUser(u).then(go));
+          api.watchSite((closed) => siteChanged(closed, go));
+        }, (e) => { console.error('[cloud] Firebase did not load', e); st.state = 'error'; go(); });
       global.addEventListener('online', chip); global.addEventListener('offline', chip);
     },
     cloud: {
       state: () => st.state,
+      shut,
       email: () => (st.user ? st.user.email : ''),
       isAdmin: () => !!(st.invite && st.invite.admin),
+      /* On the admin list, switched on or off: only shows the Card index (js/app/card-index.js). Powers need isAdmin(). */
+      onAdminList: () => !!st.invite,
       saving: () => st.pending,
       signIn: () => st.api.signIn(),
       /* "Try again" on the error message: read the save once more, no reload. */

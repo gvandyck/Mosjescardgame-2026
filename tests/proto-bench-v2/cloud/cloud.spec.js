@@ -105,3 +105,21 @@ test('Godmode online only for Gandalf', async ({ page, request }) => {
   await saved(page);
   expect((await serverPlayers(request)).find((p) => p.name === 'Gandalf').coins).toBe(9999);
 });
+
+// Gandalf, 7 Dec: their admin switch is off (they playtest without powers), the Card index must still show for them.
+test('Card index: on the admin list with the switch off shows it, without any powers; friends never see it', async ({ page, request }) => {
+  await request.patch(FS + '/v1/projects/' + P + '/databases/(default)/documents/allowlist/gandalf@test.nl',
+    { headers: OWNER, data: { fields: { admin: { booleanValue: false } } } });
+  await page.goto(URL + '&godmode');
+  await newPlayer(page, 'friend@test.nl', 'Friend');
+  await expect(page.locator('.ci-link')).toHaveCount(0);
+  await page.evaluate(() => { location.hash = '#card-index'; });
+  await expect(page.locator('body')).toHaveAttribute('data-route', 'dashboard');
+
+  await page.evaluate(() => MosjesSave.cloud.signOut());
+  await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
+  await newPlayer(page, 'gandalf@test.nl', 'Gandalf');
+  await page.locator('.dash-top .ci-link').click();
+  await expect(page.locator('.ci-list tbody tr')).toHaveCount(await page.evaluate(() => MOSJES_DECK.cards.length));
+  expect(await page.evaluate(() => [MosjesSave.cloud.isAdmin(), MosjesGodmode.on(), MosjesSave.me().coins])).toEqual([false, false, 500]);
+});
