@@ -30,25 +30,31 @@ describe('creases on a worn surface', () => {
   it('from 3 down a pocket bend runs right across the card', () => {
     expect(creases(5).some((c) => c.length > 90)).toBe(false);
     for (const s of [3, 2, 1]) {
-      const bend = creases(s)[2];
-      expect(Math.abs(bend.end[0] - bend.start[0])).toBeGreaterThan(98);
+      for (let n = 0; n < 40; n++) {
+        const { start, end } = creases(s, 'copy' + n)[2];
+        expect(Math.max(Math.abs(end[0] - start[0]) / 100, Math.abs(end[1] - start[1]) / 140)).toBeGreaterThan(0.98);
+      }
     }
   });
-  it('sits somewhere else on another copy, the same every time on one copy, always inside the card', () => {
-    const edge = ([x, y]: number[]) => (x > 99 ? 'right' : x < 1 ? 'left' : y < 1 ? 'top' : y > 139 ? 'bottom' : 'inside');
-    const edges = new Set<string>();
-    for (let n = 0; n < 200; n++) {
-      const [a, b] = creases(8, 'copy' + n);
-      expect(edge(a.start)).not.toBe(edge(b.start));
-      for (const c of [a, b]) {
-        edges.add(edge(c.start));
+  it('is random per copy: any side or the middle, many lengths, the same every time on one copy, inside the card', () => {
+    const side = ([x, y]: number[]) => (x > 99 ? 'right' : x < 1 ? 'left' : y < 1 ? 'top' : y > 139 ? 'bottom' : 'middle');
+    const seen = [new Set<string>(), new Set<string>()], lengths: number[] = [];
+    let sameSide = 0;
+    for (let n = 0; n < 300; n++) {
+      const two = creases(5, 'copy' + n);
+      if (side(two[0].start) === side(two[1].start)) sameSide++;
+      two.forEach((c, i) => {
+        seen[i].add(side(c.start));
+        lengths.push(c.length);
         expect(c.end[0]).toBeGreaterThan(0);
         expect(c.end[0]).toBeLessThan(100);
         expect(c.end[1]).toBeGreaterThan(0);
         expect(c.end[1]).toBeLessThan(140);
-      }
+      });
     }
-    expect([...edges].sort()).toEqual(['bottom', 'left', 'right', 'top']);
+    for (const s of seen) expect([...s].sort()).toEqual(['bottom', 'left', 'middle', 'right', 'top']);
+    expect(sameSide).toBeGreaterThan(0);   // not forced onto two different sides
+    expect(Math.max(...lengths)).toBeGreaterThan(Math.min(...lengths) * 2);
     expect(win.MosjesCreases(5, win.MosjesWearRandom('x'))).toEqual(win.MosjesCreases(5, win.MosjesWearRandom('x')));
   });
 });
