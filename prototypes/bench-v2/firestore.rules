@@ -372,6 +372,26 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // "Track" a card (Gandalf, 7 Dec 2026, js/app/track.js): the cards you want to hear about, and this device's push
+    // address (js/app/push.js). Only you read or write yours; the push sender (tools/push/send.cjs) reads them with the
+    // project's own key, past these rules. Its memory (pushState) stays closed to every browser.
+    match /benchTracks/{uid} {
+      allow read, delete: if isMe(uid);
+      allow create, update: if isMe(uid) && request.resource.data.keys().hasOnly(['cards', 'mine'])
+        && request.resource.data.cards is map && request.resource.data.cards.size() <= 50
+        && request.resource.data.mine is list && request.resource.data.mine.size() <= 300;
+    }
+    match /benchPush/{uid} {
+      allow read, delete: if isMe(uid);
+      allow create, update: if isMe(uid) && request.resource.data.keys().hasOnly(['subs'])
+        && request.resource.data.subs is map && request.resource.data.subs.size() <= 5;
+    }
+    // The public half of the push key, put here by the sender: the game needs it to ask a phone for an address.
+    match /site/push {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
     match /{document=**} { allow read, write: if false; }   // everything else is closed
   }
 }

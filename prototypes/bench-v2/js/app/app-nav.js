@@ -41,6 +41,8 @@
     host.onclick = desk ? onBar : null;
     doc.body.classList.toggle('has-nav', want || OWN.indexOf(route) >= 0);
     doc.body.classList.toggle('has-top', desk);
+    if (global.MosjesTrackUI) global.MosjesTrackUI.paint();   // tracked cards for sale: a count on Market
+    if (global.MosjesTrack) global.MosjesTrack.onRoute();
   }
   function onBar(ev) {
     if (ev.target.closest('[data-do=switch]')) { global.MosjesSave.logout(); global.Shell.go('login'); return; }
