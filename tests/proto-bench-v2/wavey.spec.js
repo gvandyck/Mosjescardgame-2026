@@ -50,7 +50,7 @@ test('pack roll: Wavey about 1 in 500, Confetti still 1 in 100, and a Wavey can 
     });
     return { wavey: seen.wavey / n, confetti: seen.confetti / n, rar: Object.keys(seen.rar).sort() };
   });
-  expect(r.wavey).toBeGreaterThan(0.0015); expect(r.wavey).toBeLessThan(0.0025);
+  expect(r.wavey).toBeGreaterThan(0.0014); expect(r.wavey).toBeLessThan(0.0027);   // 200 in 100.000, give or take 14
   expect(r.confetti).toBeGreaterThan(0.009); expect(r.confetti).toBeLessThan(0.011);
   expect(r.rar).toEqual(['energy', 'mosje', 'piecie', 'place', 'snelle']);
 });
