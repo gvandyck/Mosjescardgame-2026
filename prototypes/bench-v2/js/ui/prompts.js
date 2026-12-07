@@ -23,7 +23,7 @@
       return t;
     }
     if (r.kind === 'piecie') return att.name + ' plays ' + E.nm(f.card) + ': ' + E.def(f.card).text;
-    if (r.kind === 'dice') return att.name + ' rolled ' + f.dice.join(' · ') + ' (' + E.hits(f) + '× ' + f.need + '+). Je Weet Niet makes them roll all again.';
+    if (r.kind === 'dice') return att.name + ' rolled ' + f.dice.join(' · ') + ' (' + E.hits(f) + '× ' + E.needRaw(f) + '+' + (f.plus ? ' with Dubbele Dosis' : '') + '). Je Weet Niet makes them roll all again.';
     if (r.kind === 'lethal') return 'This attack Knocks Out ' + E.nm(me.active) + '. Nog Niet Klaar keeps it in with 10 HP.';
     if (r.kind === 'damaged') return E.nm(me.active) + ' took ' + (f.calc ? f.calc.total : 0) + ' damage. Aansteker puts 20 damage on ' + E.nm(att.active) + '.';
     return 'Your Active was Knocked Out. Ff Haaltje Nemen lets you draw 2.';
@@ -56,9 +56,9 @@
   UI.rerollSheet = function () {
     const s = UI.st.g, f = s.flow;
     const last = f.dice.length - 1, can = (i) => !f.combo || i === last;
-    const dice = f.dice.map((d, i) => '<button class="die' + (d >= f.need ? ' hit' : '') + '" data-do="die" data-i="' + i + '"' + (can(i) ? '' : ' disabled') + ' aria-label="Roll the ' + d + ' again">' + d + '</button>').join('');
+    const dice = f.dice.map((d, i) => '<button class="die' + (E.isHit(f, d) ? ' hit' : '') + '" data-do="die" data-i="' + i + '"' + (can(i) ? '' : ' disabled') + ' aria-label="Roll the ' + d + ' again">' + d + '</button>').join('');
     const how = f.combo ? 'You can roll the last die again; on a 4+ the combo goes on.' : 'You can roll 1 die again; the new result counts.';
-    const h = '<h2>DJ 80/20</h2><p>You rolled ' + f.dice.join(' · ') + ' (a hit is ' + f.need + '+). ' + how + '</p>' +
+    const h = '<h2>DJ 80/20</h2><p>You rolled ' + f.dice.join(' · ') + ' (a hit is ' + E.needRaw(f) + '+' + (f.plus ? ' with Dubbele Dosis' : '') + '). ' + how + '</p>' +
       '<div class="dice">' + dice + '</div><div class="row"><button class="btn ghost" data-do="keep">Keep them</button></div>';
     UI.openSheet(h, {
       die: (el) => { UI.closeSheet(); UI.dispatch({ type: 'reroll', die: +el.dataset.i }); },
@@ -74,6 +74,7 @@
     stookerino: ['Stookerino', 'Pick 1 card from your hand to discard.'],
     larry: ['Larry / Zegeltje', 'Bad trip. Pick 1 card from your hand to discard.'],
     look: ['Bluf', 'Their hand.'],
+    chefs: ['Chef’s Special', 'Their hand.'],
     sleuteltje: ['Sleuteltje Bijmaken', 'Pick a tool from your deck.'],
     'sleuteltje-mosje': ['Sleuteltje Bijmaken', 'Pick the Mosje that gets the tool.'],
     stepchart: ['Stepchart', 'The top 3 cards of your deck. Pick the one to put on top.'],

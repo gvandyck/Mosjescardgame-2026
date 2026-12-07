@@ -61,10 +61,13 @@
     if (m.cantRetreatOn >= s.turn) out.push(fact('Can’t retreat during this turn', 'Ongevraagd Advies'));
     if (m.shieldOn >= s.turn) out.push(fact('No damage from attacks ' + (m.shieldOn === s.turn ? 'this turn' : 'during the next turn'), 'Over Alle Daken'));
     if (m.chillOn >= s.turn) out.push(fact('Takes 20 less damage from attacks ' + (m.chillOn === s.turn ? 'this turn' : 'next turn'), 'Laat me chillen!'));
-    if (m.hyperOn === s.turn && m.extraAttack) out.push(fact('May attack twice this turn', 'Redbouleh'));
+    if (m.hyperOn === s.turn && m.extraAttack) out.push(fact('May attack twice this turn', 'Energy drink'));
     if (m.crashOn >= s.turn) out.push(fact('Can’t attack ' + (m.crashOn === s.turn ? 'this turn' : 'during its next turn'), 'Redbouleh sugar crash'));
     if (m.tiredOn >= s.turn) out.push(fact('Can’t attack ' + (m.tiredOn === s.turn ? 'this turn' : 'during its next turn'), 'Tikker'));
-    if (m.endDamage) out.push(fact('Takes ' + m.endDamage + ' damage at the end of this turn', 'Sleutelpuntje'));
+    if (m.endDamage) out.push(fact('Takes ' + m.endDamage + ' damage at the end of this turn', m.endFrom));
+    const side = E.findMos(s, m.uid), mine = side && s.players[side.p];
+    if (mine && E.handsOff(s, mine)) out.push(fact('Only attack damage can touch it', 'Afblijven!'));
+    if (mine && mine.dosisOn === s.turn && mine.active === m) out.push(fact('+2 on every die of its next attack roll', 'Dubbele Dosis'));
     if (m.lock && m.lock.turn >= s.turn) out.push(fact('Can’t use ' + m.lock.name + (m.lock.turn === s.turn ? ' this turn' : ' during its next turn'), m.lock.name));
     if (m.movedUp && d.id === 'youri-speedrunner' && s.current === p) out.push(fact('Moved up this turn: World Record Run +30'));
     if (s.place) {

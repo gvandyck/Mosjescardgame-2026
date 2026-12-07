@@ -5,6 +5,7 @@
   const opp = (s, p) => s.players[E.other(p)];
   const tgt = (s, f) => { const x = E.findMos(s, f.a.target); return x && x.mos; };
   const log = (s, f, text) => E.log(s, text, { p: f.p });
+  const HANDS_OFF = 'Afblijven!: their Mosjes can’t be touched';
 
   /* Tools: attach to one of your Mosjes with room (max 2, Jeffrey 3, max 1 Pet). Their effects live in damage.js / legal.js. */
   const tool = {
@@ -26,6 +27,7 @@
     check(s, p, res) {
       const ok = E.mosjesOf(opp(s, p)).filter((m) => m.tools.length);
       if (!ok.length) return 'None of their Mosjes has a tool';
+      if (E.handsOff(s, opp(s, p))) return HANDS_OFF;
       res.targetSide = 'opp'; res.targets = ok.map((m) => m.uid); res.pickTool = true; return '';
     },
     run(s, f) {
@@ -41,6 +43,7 @@
     check(s, p, res) {
       const ok = E.mosjesOf(opp(s, p)).filter((m) => m.tools.some((t) => fits(s, p, t).length));
       if (!ok.length) return 'None of their tools fits one of your Mosjes';
+      if (E.handsOff(s, opp(s, p))) return HANDS_OFF;
       res.targetSide = 'opp'; res.targets = ok.map((m) => m.uid); res.pickTool = true; res.pickDest = true; return '';
     },
     run(s, f) {

@@ -70,7 +70,7 @@
     run(s, f) {
       const a = s.players[f.p].active;
       a.boosts.push(['Sleutelpuntje', 30]);
-      a.endDamage = (a.endDamage || 0) + 20;
+      E.laterDamage(a, 20, 'Sleutelpuntje');
       log(s, f, E.nm(a) + '’s attacks do +30 this turn; it takes ' + a.endDamage + ' damage at the end of the turn.');
     }
   };
