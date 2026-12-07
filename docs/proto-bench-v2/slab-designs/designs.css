@@ -70,3 +70,19 @@
 .mslab.d10c [data-t]::after { color: #00bcd6; clip-path: inset(60% -20% 24% -20%); transform: translateX(.22em); }
 .mslab.d10c .sl-text b, .mslab.d10c .num { width: max-content; }
 .mslab.d10c .num { align-self: center; }
+
+/* Gandalf picked 14A Night, "add a little distort in the black": fine scan lines, and a few slipped slivers, always a red
+   and a cyan one a little apart. They sit between and beside the words, behind them. */
+.mslab.d10a .mslab-label { position: relative; isolation: isolate; }
+.mslab.d10a .mslab-label::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  --r: linear-gradient(90deg, transparent, rgba(255,42,60,.6) 18%, rgba(255,42,60,.6) 82%, transparent);
+  --c: linear-gradient(90deg, transparent, rgba(0,230,255,.6) 18%, rgba(0,230,255,.6) 82%, transparent);
+  background:
+    var(--r) 54% 9% / 34% .16em no-repeat, var(--c) 66% 13% / 34% .16em no-repeat,
+    var(--r) -4% 62% / 9% .24em no-repeat, var(--c) -1% 68% / 7% .1em no-repeat,
+    var(--r) 63% 66% / 13% .08em no-repeat, var(--c) 69% 69% / 15% .08em no-repeat,
+    var(--r) 20% 93% / 30% .13em no-repeat, var(--c) 29% 97% / 30% .13em no-repeat,
+    var(--c) 108% 71% / 16% .34em no-repeat, var(--r) 99% 78% / 12% .1em no-repeat,
+    linear-gradient(90deg, transparent, rgba(0,230,255,.13) 30%, rgba(255,42,60,.13) 70%, transparent) 0 66% / 100% .7em no-repeat,
+    linear-gradient(90deg, transparent, rgba(255,255,255,.1) 50%, transparent) 0 24% / 100% .35em no-repeat,
+    repeating-linear-gradient(0deg, rgba(255,255,255,.075) 0 1px, transparent 1px 3px); }

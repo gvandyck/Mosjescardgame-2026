@@ -76,7 +76,8 @@ server.listen(0, async () => {
     const sheet = document.createElement('div');
     sheet.style.cssText = 'position:fixed;inset:0;z-index:99999;background:var(--ui-bg-base);color:var(--ui-text);display:flex;flex-direction:column;justify-content:space-evenly';
     if (view === 'dubbel') {
-      sheet.appendChild(row('Dubbel zien: pick the perfect 10', [cell('dubbel', 9.5, '13', 'the 9.5'), cell('dubbel', 10, '14A', 'Night', 'a'),
+      sheet.appendChild(row('Dubbel zien: the 9.5 and the 10', [cell('dubbel', 9.5, '13', 'the 9.5'), cell('dubbel', 10, '14', 'Night, now distorted', 'a')]));
+      if (0) sheet.appendChild(row('', [cell('dubbel', 9.5, '13', 'the 9.5'), cell('dubbel', 10, '14A', 'Night', 'a'),
         cell('dubbel', 10, '14B', 'Cyan', 'b'), cell('dubbel', 10, '14C', 'Torn', 'c')]));
     } else {
       sheet.appendChild(row('Perfect 10: each its own design', FINISH.map(([label, fin], i) => cell(fin, 10, ['4', '7', '10', '12', '14A'][i], label, 'a'))));
