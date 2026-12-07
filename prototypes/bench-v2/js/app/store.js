@@ -89,8 +89,8 @@
         taken[c.id] = true;
         return { id: c.id, finish };
       });
-      // Easiest to pull first, so the best comes last; a Confetti or Vissa copy is always last.
-      const top = (c) => ({ confetti: 1, vissa: 2 }[c.finish] || 0);
+      // Easiest to pull first, so the best comes last; the shiny copy (Holo, Confetti, Vissa) is always last.
+      const top = (c) => ({ holo: 1, confetti: 2, vissa: 3 }[c.finish] || 0);
       return cards.map((c, i) => ({ c, i })).sort((a, b) => top(a.c) - top(b.c) || Store.weight(b.c.id) - Store.weight(a.c.id) ||
         a.i - b.i).map((x) => x.c);
     },
