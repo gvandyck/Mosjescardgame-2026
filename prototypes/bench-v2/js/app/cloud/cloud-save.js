@@ -35,8 +35,12 @@
     const text = !global.navigator.onLine ? 'Offline · saved on this device' : st.failed ? 'Not saved · reload to try again' : st.pending ? 'Saving…' : '';
     el.textContent = text; el.hidden = !text; el.className = st.failed ? 'bad' : '';
   }
+  /* Whoever shows your save to others (js/app/profile-share.js) hears about every change of it, however it came in. */
+  const listeners = [];
+  const changed = () => listeners.forEach((fn) => fn());
   function write() {
     if (!st.user || !st.player) return;
+    changed();
     st.pending++; chip();
     st.api.savePlayer(st.user.uid, toDoc(st.player))
       .then(() => { st.failed = false; }, (e) => { st.failed = true; console.error('[cloud] save failed', e); })
@@ -44,7 +48,7 @@
   }
   function watch() {
     if (st.unwatch) st.unwatch();
-    st.unwatch = st.api.watchPlayer(st.user.uid, (data) => { st.player = Object.assign(upgraded(data), { id: st.user.uid }); });
+    st.unwatch = st.api.watchPlayer(st.user.uid, (data) => { st.player = Object.assign(upgraded(data), { id: st.user.uid }); changed(); });
   }
 
   /* The first read after a fresh sign-in can fail while the connection is still coming up (Gandalf, 5 Dec: cleared cookies,
@@ -176,7 +180,9 @@
         return new Promise((res) => { const chk = () => (st.pending && Date.now() < until ? setTimeout(chk, 50) : res()); chk(); });
       },
       /* After a market transaction: take the player document it wrote as the one in memory (no extra write). */
-      adopt(data) { if (st.user && data) st.player = Object.assign(clone(data), { id: st.user.uid }); }
+      adopt(data) { if (st.user && data) { st.player = Object.assign(clone(data), { id: st.user.uid }); changed(); } },
+      /* fn() after every change of the player in memory: loaded, changed here, a market trade, or another device. */
+      onChange(fn) { listeners.push(fn); }
     }
   });
 })(window, window.MosjesSave);
