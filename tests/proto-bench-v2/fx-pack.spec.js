@@ -131,7 +131,7 @@ test('Confetti: glow → shake → shake-hard → rainbow rays → flash → fli
   await noSideScroll(page);
   await stepMoment(page);
   await expect(last(page)).toHaveClass(/up/);
-  expect((await moment(page)).kind).toBeNull();
+  expect((await moment(page)).kind).toBe('pull');   // the foil celebration takes over (fx-pull.spec.js)
   await expect(page.locator('.mfx-rays, .mfx-flash')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -145,6 +145,8 @@ test('A tap during the build-up shows the card at once; the next pack\'s big car
   expect((await moment(page)).stage).toBe('shake');
   await tapPage(page);
   await expect(last(page)).toHaveClass(/up/);
+  expect((await moment(page)).kind).toBe('pull');   // the build-up is over, the celebration starts
+  await tapPage(page);   // a second tap closes it
   expect((await moment(page)).kind).toBeNull();
   await expect(page.locator('.mfx-rays')).toHaveCount(0);
   await expect(page.locator('#screen .open-hd h1')).not.toHaveText('Packs');   // the tap was swallowed, nothing else happened

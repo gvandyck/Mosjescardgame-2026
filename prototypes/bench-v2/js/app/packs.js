@@ -129,10 +129,11 @@
     say(el, c.finish === 'vissa' ? 'A Vissa!!! ✦ Vissa ' + Store.card(c.id).name + '!'
       : c.finish === 'confetti' ? 'Rainbow confetti… the top pull! ✦ Confetti ' + Store.card(c.id).name + '!'
       : c.finish === 'holo' ? '✦ Holo ' + Store.card(c.id).name + '! Worth slabbing.' : n ? n + ' to go.' : '');
+    if (global.MosjesPullFx) global.MosjesPullFx.play(el, i, c);   // a foil: celebrate it (also from Reveal all)
     if (!n) { st.step = 'summary'; refresh(el); }
   }
 
-  const teasing = () => !!global.MomentFx && global.MomentFx.kind === 'tease';
+  const teasing = () => !!global.MomentFx && /^(tease|pull)$/.test(global.MomentFx.kind);   // build-up or celebration
   const dropOld = () => document.querySelectorAll('body > .rip-pack').forEach((w) => w.remove());
   function draw(el) {
     dropOld();
