@@ -1,7 +1,7 @@
 /* Bench v2 Slab Market screens, part 2: #slab-sell, the Sell sheet (from a slab in the Slab Vault: "Sell for X").
-   Slab preview, ONE "Sell for X" button, high / low right now with the 7-day line, and as a separate extra (folded):
-   offer it to a friend at your own price (min 50), for 1, 3 or 7 days.
-   A listed slab shows its listing and Cancel instead. MosjesMarketSell.open(slabId) opens it. */
+   Slab preview, ONE "Sell for X" button, high / low right now with the 7-day line, and "Put up for sale": your own
+   price (min 50), for 1, 3 or 7 days; every player can buy it (open and visible: Gandalf, 7 Dec).
+   A listed slab shows its listing and Cancel instead. MosjesMarketSell.open(slabId, true) opens at "Put up for sale". */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
@@ -9,7 +9,7 @@
   const M = () => global.MarketService;
   const X = () => global.MosjesMarketScreens;
   const CFG = () => global.MosjesMarketConfig;
-  const st = { slab: null, days: 3, price: null, done: null, friend: false };
+  const st = { slab: null, days: 3, price: null, done: null, jump: false };
 
   async function render(el) {
     const p = Save.me(), s = st.done ? null : p.slabs.find((x) => x.id === st.slab);
@@ -32,14 +32,14 @@
         // Daily limit (off by default; config.dailySellLimit)
         (q.quickLeft == null ? '' : '<p class="mk-sub" data-quick-left>' + (q.quickLeft
           ? q.quickLeft + ' of ' + CFG().dailySellLimit + ' sales left today.'
-          : 'You sold ' + CFG().dailySellLimit + ' slabs today. Selling opens again tomorrow; you can still offer it to a friend.') + '</p>') +
+          : 'You sold ' + CFG().dailySellLimit + ' slabs today. Selling opens again tomorrow; you can still put it up for sale.') + '</p>') +
         '</section>' +
-        '<details class="glass mk-list"' + (st.friend ? ' open' : '') + '><summary>Offer it to a friend instead</summary>' +
+        '<section class="glass mk-list"><div class="mk-hd"><h2>Put up for sale</h2></div>' +
         '<label class="mk-f mk-pricefld"><span>Your price (' + CFG().minListPrice + ' to ' + U().num(q.maxList) + ')</span><input type="number" inputmode="numeric" min="' + CFG().minListPrice + '" max="' + q.maxList + '" step="1" value="' + esc(st.price) + '" data-price></label>' +
         '<p class="mk-sub" data-youget></p>' +
         '<div class="mk-days" role="radiogroup" aria-label="Time on market">' + CFG().listDays.map((d) => '<button class="chip' + (d === st.days ? ' on' : '') + '" role="radio" aria-checked="' + (d === st.days) + '" data-days="' + d + '">' + d + (d === 1 ? ' day' : ' days') + '</button>').join('') + '</div>' +
         '<button class="btn big" data-do="list">List for players</button>' +
-        '</details>';
+        '</section>';
     el.innerHTML = '<div class="shell-page market-page sell-page">' + X().bar('Sell this slab', 'slab', 'Back to the slab') + X().msg() +
       '<div class="sell-cols"><div class="sell-stage">' + global.MosjesSlabs.slab(s, { width: 'var(--sell-w)', holo: true }) + '</div>' +
       '<div class="sell-side">' + listed + '<section class="glass mk-pricebox"><div class="mk-hd"><h2>Last 7 days</h2>' + U().markTag(q.mark) + '</div>' +
@@ -52,8 +52,9 @@
         : n >= CFG().minListPrice ? 'You get ' + U().coins(n) + ' when someone buys it' + (n < q.sell ? ' (less than selling it now!)' : '') + '.' : 'The lowest price is ' + CFG().minListPrice + ' coins.';
     };
     youGet();
-    const fold = el.querySelector('details.mk-list');
-    if (fold) fold.addEventListener('toggle', () => { st.friend = fold.open; });
+    const own = st.jump && el.querySelector('.mk-list');
+    st.jump = false;
+    if (own) own.scrollIntoView({ block: 'center' });
     el.oninput = (ev) => { if (ev.target.dataset.price != null) { st.price = ev.target.value; youGet(); } };
     el.onclick = async (ev) => {
       const b = ev.target.closest('[data-go],[data-do],[data-days]');
@@ -93,6 +94,6 @@
     el.onclick = (ev) => { const b = ev.target.closest('[data-go]'); if (b) Shell.go(b.dataset.go); };
   }
 
-  Shell.route('slab-sell', { render, needsPlayer: true, leave() { st.done = null; st.price = null; st.friend = false; } });
-  global.MosjesMarketSell = { open(slabId) { st.slab = slabId; st.done = null; st.price = null; st.friend = false; Shell.go('slab-sell'); } };
+  Shell.route('slab-sell', { render, needsPlayer: true, leave() { st.done = null; st.price = null; st.jump = false; } });
+  global.MosjesMarketSell = { open(slabId, list) { st.slab = slabId; st.done = null; st.price = null; st.jump = !!list; Shell.go('slab-sell'); } };
 })(window, window.Shell, window.MosjesSave);

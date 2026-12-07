@@ -119,7 +119,6 @@ test.describe('desktop 1920x1080', () => {
     await page.locator('#screen [data-do=sell]').click();
     await expect(page.locator('#screen [data-do=quick]')).toBeDisabled();
     await expect(page.locator('#screen [data-quick-left]')).toContainText('You sold 5 slabs today.');
-    await page.locator('#screen .mk-list summary').click();
     await expect(page.locator('#screen [data-do=list]')).toBeEnabled();
     expect(await page.evaluate(() => window.MarketService.quickSell('b'))).toMatchObject({ error: 'You can sell 5 slabs to the Market per day.' });
     expect(errors).toEqual([]);
@@ -127,9 +126,10 @@ test.describe('desktop 1920x1080', () => {
 
   test('list for players locks the slab: For sale tag, no showcase, no quick sell; cancel frees it', async ({ page }) => {
     const errors = await seeded(page);
-    await page.evaluate(() => window.MosjesMarketSell.open('a'));
-    await expect(page.locator('#screen [data-price]')).toBeHidden();   // a separate extra, folded away
-    await page.locator('#screen .mk-list summary').click();
+    await page.evaluate(() => window.MosjesSlabs.open('a'));
+    await page.locator('#screen [data-do=put-up]').click();
+    await expect(page.locator('#screen .mk-list h2')).toHaveText('Put up for sale');
+    await expect(page.locator('#screen [data-price]')).toBeVisible();
     await page.locator('#screen [data-price]').fill('40');
     await expect(page.locator('#screen [data-youget]')).toContainText('lowest price is 50');
     await page.locator('#screen [data-price]').fill('400');
@@ -144,6 +144,8 @@ test.describe('desktop 1920x1080', () => {
     await expect(page.locator('#screen .slab-tile .pin.sale')).toHaveCount(1);
     await page.evaluate(() => window.MosjesSlabs.open('a'));
     await expect(page.locator('#screen [data-do=feature]')).toBeDisabled();
+    await expect(page.locator('#screen [data-do=put-up]')).toHaveCount(0);
+    await expect(page.locator('#screen [data-do=sell]')).toHaveText('Your listing');
     await go(page, 'market');
     await expect(page.locator('#screen .mk-mine li')).toHaveCount(1);
     await page.locator('#screen [data-cancel]').click();
