@@ -1,17 +1,46 @@
 /* Surface damage: creases (Gandalf, 7 Dec 2026: "less heavy, use the size of the crease instead of the amount, match the
    card's colours"). Never more than three, and the same ones grow as the score drops:
-   9.5-8.5 one small (right edge, near the top) · 8 two small · 7-6 two medium · 5 two big · 4.5 down a pocket bend that grows across the
+   9.5-8.5 one small · 8 two small · 7-6 two medium · 5 two big · 4.5 down a pocket bend that grows across the
    card and gets heavier toward 1.
    Edge lit (7 Dec, the first soft ones were "VERY hard to see"): a dark edge on one side of the fold, a lit rim on the other.
    They take the card's own colour because the lit side is blended onto the face (css/condition.css: .rim).
-   MosjesCreases(flaws) with flaws = 10 - surface score (0.5 .. 9) → { crease, rim, ridge }: SVG bodies on a 100 x 140 card. */
+   Where they sit differs per copy (Gandalf, 7 Dec: "not always at the right side"): any edge, its own spot, angle and a bit
+   of length. rnd = MosjesWearRandom(key): the same key always draws the same marks, never Math.random.
+   MosjesCreases(flaws, rnd) with flaws = 10 - surface score (0.5 .. 9) → { crease, rim, ridge }: SVG bodies on a 100 x 140 card. */
 (function (global) {
   'use strict';
-  /* From the card edge inward: [x1, y1, x2, y2] at full size. */
-  var TOP = [100, 36, 50, 4], LEFT = [0, 42, 46, 66], BEND = [0, 76, 100, 94];
+  /* Full length of the first and second crease, and the card's edges: where one starts and which way is inward. */
+  var FIRST = 59, SECOND = 52;
+  var EDGES = [   // right, left, top, bottom: [x at p, y at p, inward x, inward y, along x, along y, edge length]
+    [100, 0, -1, 0, 0, 1, 140], [0, 0, 1, 0, 0, 1, 140], [0, 0, 0, 1, 1, 0, 100], [0, 140, 0, -1, 1, 0, 100]];
+
+  /* A seeded 0..1 generator (FNV-1a into mulberry32): the same key gives the same row of numbers on every device. */
+  function random(key) {
+    var h = 2166136261;
+    for (var i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+    return function () {
+      h = (h + 0x6D2B79F5) | 0;
+      var t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  /* A crease from an edge inward: [x1, y1, x2, y2] at full size, tilted 15-40 degrees, ending inside the card. */
+  function fromEdge(e, full, rnd) {
+    var len = full * (0.88 + 0.24 * rnd()), tilt = (15 + 25 * rnd()) * Math.PI / 180;
+    var p = e[6] * (0.18 + 0.64 * rnd()), way = rnd() < 0.5 ? -1 : 1, end = p + way * len * Math.sin(tilt);
+    if (end < 4 || end > e[6] - 4) way = -way;
+    var x = e[0] + e[4] * p, y = e[1] + e[5] * p, inw = len * Math.cos(tilt), side = way * len * Math.sin(tilt);
+    return [x, y, x + e[2] * inw + e[4] * side, y + e[3] * inw + e[5] * side];
+  }
+  /* The pocket bend: from the left or right edge right across, at its own height, sloping up or down. */
+  function bendLine(rnd) {
+    var y = 40 + 60 * rnd(), slope = (8 + 16 * rnd()) * (rnd() < 0.5 ? -1 : 1), left = rnd() < 0.5;
+    return [left ? 0 : 100, y, left ? 100 : 0, y + slope];
+  }
   /* How far each one reaches, per half step of flaws (index = flaws x 2). */
-  var TOP_LEN = [0, .24, .32, .40, .40, .48, .56, .66, .76, .88, 1];
-  var LEFT_LEN = [0, 0, 0, 0, .32, .39, .47, .56, .68, .84, 1];
+  var FIRST_LEN = [0, .24, .32, .40, .40, .48, .56, .66, .76, .88, 1];
+  var SECOND_LEN = [0, 0, 0, 0, .32, .39, .47, .56, .68, .84, 1];
   var BEND_LEN = [.45, .62, .80, 1];   // from 5.5 flaws (a 4.5)
   var at = function (table, k) { return table[Math.min(k, table.length - 1)]; };
   var n2 = function (n) { return Math.round(n * 100) / 100; };
@@ -52,14 +81,19 @@
     };
   }
 
-  global.MosjesCreases = function (flaws) {
+  global.MosjesWearRandom = random;
+  global.MosjesCreases = function (flaws, rnd) {
+    rnd = rnd || random('');
+    // the first on any edge, the second on one of the other three
+    var a = Math.floor(rnd() * 4), b = (a + 1 + Math.floor(rnd() * 3)) % 4;
+    var first = fromEdge(EDGES[a], FIRST, rnd), second = fromEdge(EDGES[b], SECOND, rnd), bend = bendLine(rnd);
     var k = Math.round(flaws * 2), list = [];
     var small = function (line, reach) { list.push(one(line, reach, 0.95 + 0.7 * reach, 0.85 + 0.15 * reach, false)); };
-    small(TOP, at(TOP_LEN, k));
-    if (at(LEFT_LEN, k)) small(LEFT, at(LEFT_LEN, k));
+    small(first, at(FIRST_LEN, k));
+    if (at(SECOND_LEN, k)) small(second, at(SECOND_LEN, k));
     if (k >= 11) {
       var reach = at(BEND_LEN, k - 11), heavy = 1 + Math.max(0, k - 14) * 0.28;   // k 14 (a 3) = right across
-      list.push(one(BEND, reach, 1.5 * heavy, Math.min(1, 0.7 + (k - 11) * 0.043), reach >= 1));
+      list.push(one(bend, reach, 1.5 * heavy, Math.min(1, 0.7 + (k - 11) * 0.043), reach >= 1));
     }
     var soften = '<filter id="s" filterUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="160"><feGaussianBlur stdDeviation=".55"/></filter>';
     return {
