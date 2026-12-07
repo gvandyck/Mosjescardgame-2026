@@ -110,12 +110,6 @@
 /* sell sheet */
 .mk-quick .btn, .mk-list .btn, .mk-listed .btn { width: 100%; margin-top: 10px; }
 .mk-quick .btn { margin-top: 0; min-height: 64px; font-size: 22px; }
-.mk-list > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: space-between; font: 800 15px/1.2 var(--font-head); list-style: none; }
-.mk-list > summary::-webkit-details-marker { display: none; }
-.mk-list > summary::after { content: '▾'; font-size: 12px; }
-.mk-list[open] > summary::after { content: '▴'; }
-details.mk-list { padding: 8px 16px; }
-details.mk-list[open] { padding-bottom: 14px; }
 .mk-pricefld input { font-size: 20px; font-weight: 800; }
 .mk-days { display: flex; gap: 8px; margin-top: 10px; }
 .mk-days .chip { min-height: 44px; padding: 0 16px; cursor: pointer; }

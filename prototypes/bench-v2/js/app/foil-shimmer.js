@@ -1,4 +1,4 @@
-/* Bench v2 (Gandalf, 7 Dec 2026): every foil card in the Collection and the Slab Vault shimmers gently on its own
+/* Bench v2 (Gandalf, 7 Dec 2026): every foil card in the Collection, the Slab Vault and on Home shimmers gently on its own
    (css/fx-foil.css). This only says WHICH cards: a foil in one of these places gets .shim while it is on screen, and loses
    it when it scrolls away, so off-screen cards cost nothing. Each card starts at its own point, so they never move in step.
    Finish only (fin-holo / fin-confetti / fin-wavey / fin-dubbel): plain copies stay still, the grade is never read.
@@ -6,7 +6,7 @@
 (function (global) {
   'use strict';
   const FOIL = ' .mc:is(.fin-holo, .fin-confetti, .fin-wavey, .fin-dubbel)';
-  const SEL = ['.coll-grid', '.coll .vault', '.slabs-page .sh-slab', '.slabs-page .slab-grid', '.slabs-page .gr-card']
+  const SEL = ['.coll-grid', '.coll .vault', '.slabs-page .sh-slab', '.slabs-page .slab-grid', '.slabs-page .gr-card', '.dash .dglory-slab', '.dash .dslab']
     .map((where) => where + FOIL).join(', ');
   const screen = document.getElementById('screen');
   if (!screen || !global.IntersectionObserver) return;

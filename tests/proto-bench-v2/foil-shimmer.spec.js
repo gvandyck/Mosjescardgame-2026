@@ -11,7 +11,7 @@ const VIEWS = {
 };
 
 /* Forty cards in turn Confetti, Holo, Wavey, Confetti and plain, a few slabs and a foil at the grader. */
-async function setup(page, route, anim = 'normal') {
+async function setup(page, route, anim = 'normal', wait = true) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -23,7 +23,7 @@ async function setup(page, route, anim = 'normal') {
       const fins = ['confetti', 'holo', 'wavey', 'confetti', 'normal'], ids = window.MOSJES_DECK.cards.slice(0, 40).map((c) => c.id);
       Object.assign(p, { starterDeck: { id: 'sterke-jongens', name: 'test', at: 0 }, coins: 100, collection: {}, copies: {} });
       ids.forEach((id, i) => { p.copies[id] = [{ finish: fins[i % fins.length], scores }]; p.collection[id] = 1; });
-      p.slabs = ['confetti', 'holo', 'wavey', 'normal'].map((finish, i) => ({ id: 's' + i, cardId: ids[i + 5], grade: 10 - i, finish, at: i + 1, scores, cert: i + 1 }));
+      p.slabs = ['confetti', 'holo', 'wavey', 'normal'].map((finish, i) => ({ id: 's' + i, cardId: ids[i + 5], grade: 10 - i, finish, at: i ? i + 1 : 9, scores, cert: i + 1 }));
       p.slabVault = { featured: 's0', grading:[{ id: 'g1', slab: { cardId: ids[11], finish: 'holo', grade: 9, scores }, sent: Date.now(), back: Date.now() + 36e5 }] };
       window.MosjesCopies.sync(p);
     });
@@ -31,7 +31,7 @@ async function setup(page, route, anim = 'normal') {
   await page.goto(URL + '#' + route);
   await page.reload();
   await page.evaluate((a) => window.__bench.anim(a), anim);
-  await expect(page.locator('#screen ' + FOIL + '.shim').first()).toBeAttached();
+  if (wait) await expect(page.locator('#screen ' + FOIL + '.shim').first()).toBeAttached();
   return errors;
 }
 /* Per foil in `where`: on screen, the animation of its light layer, and where in the loop it starts. */
@@ -70,6 +70,26 @@ for (const [name, view] of Object.entries(VIEWS)) {
         expect(errors).toEqual([]);
       });
     }
+  });
+}
+
+// Gandalf, 7 Dec: "homepage needs the animation too". Desktop: the showcase slab. Phone: the latest slab under the spin.
+for (const [name, view, where] of [['desktop', VIEWS.desktop, '.dglory-slab'], ['phone', VIEWS.phone, '.dslab']]) {
+  test.describe(name, () => {
+    test.use(view);
+    test('Home: a foil slab drifts', async ({ page }) => {
+      const errors = await setup(page, 'dashboard', 'normal', false);
+      const mc = page.locator('#screen ' + where + ' ' + FOIL);
+      await expect(mc).toHaveCount(1);
+      await mc.scrollIntoViewIfNeeded();
+      await expect(mc).toHaveClass(/\bshim\b/);
+      expect((await lights(page, where))[0].name).toBe('foil-drift');
+      expect(await plain(page)).toBe(0);
+      if (SHOTS) await page.screenshot({ path: SHOTS + '/shim-home-' + name + '.png' });
+      const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+      expect(sw).toBeLessThanOrEqual(cw);
+      expect(errors).toEqual([]);
+    });
   });
 }
 

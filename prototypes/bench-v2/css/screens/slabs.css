@@ -151,8 +151,9 @@
 .slabs-page .part.low { box-shadow: inset 0 0 0 2px var(--ui-coin); }
 .slabs-page .part.low b { color: var(--ui-coin); }
 .slabs-page .rp-note { color: var(--ui-muted); font-size: 13px; line-height: 1.45; }
-.slabs-page .detail-actions { display: flex; gap: 10px; }
-.slabs-page .detail-actions .btn { flex: 1; font-size: 15px; }
+.slabs-page .detail-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.slabs-page .detail-actions .btn { flex: 1 1 auto; white-space: nowrap; font-size: 15px; }
+.slabs-page .detail-actions [data-do=put-up][data-wait] { display: none; }   /* on hold: the sell button already counts down */
 /* Phone: the three buttons one under the other, each on one line (Gandalf, 4 Dec: they wrapped to 3 lines side by side). */
 @media (max-width: 1099px) { .slabs-page .detail-actions { flex-direction: column; } .slabs-page .detail-actions .btn { flex: none; width: 100%; white-space: nowrap; } }
 .slabs-page .how { padding: 14px 16px; }
