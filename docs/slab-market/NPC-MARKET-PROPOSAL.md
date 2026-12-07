@@ -21,9 +21,9 @@ online `js/market/fire-jobs.js` + `npcs-fire.js`). The decisions are in `js/mark
 Together 1,700 new coins a day. A trader starts with 5 days of allowance (rich: 20) and saves up to 30 days.
 
 ## Rules
-1. **Quick sell** goes to the trader with the highest offer who can pay. Nobody: the Market buys at **30%** (was 90%).
+1. **Quick sell** goes to the trader with the highest offer who can pay. Nobody: the Market buys at **10%** (was 90%; see `LOOPHOLES.md`).
 2. A trader holds at most 6 slabs it got in the last 5 days; then it stops buying for a while.
-3. Traders buy **player listings** that are cheap enough (about 3 looks a day each). The seller gets the coins.
+3. Traders do **not** buy player listings (`config.npcs.buyListings`, off: it can't be made cheat-proof without a server).
 4. Traders open **a booster a day**, paid from their wallet, and put the best card on the shelf.
 5. **The shelf:** a trader's slab costs its asking factor; the Market's own slabs cost **120%**. Your coins go to the trader.
 6. The computer never pays the scarcity bonus and never makes a numbered topper.
@@ -48,17 +48,15 @@ creates tension and wanting to login/look at the market"
 Code: `js/market/rivals.js`. A slab nobody can afford gets no rival: it waits for a player.
 
 ## What differs from the first proposal
-- Traders do not buy from the Market's shelf: only quick sells and player listings.
+- Traders do not buy from the Market's shelf: only quick sells (and their rivals take slabs off it).
 - Daily Deals and Trade offers stay the computer's, not named traders.
 - The Market still buys (the cheap fallback), so a sale never fails.
 
 ## Before it goes live
 - Deploy `firestore.rules` **first**, then the code: the old rules refuse a market world with `npcs` in it.
-- Two rules are looser ("friends' honour"): a shelf slab with a trader as owner needs no sale, and anyone signed in may
-  let a trader buy a listing, as long as its wallet pays exactly the price.
+- The rules also close what a cheater could write: `LOOPHOLES.md`.
 - Switch off without a deploy: `config/market { npcs: { on: false } }` (admin).
 
 ## Why this matters
-Slabbing and quick selling everything paid about 1,260 coins on average per 100-coin booster (limited by 3 grading slots
-and 5 quick sells a day). Now the market creates at most 1,700 coins a day through the traders; above that you get 30%
-(about 200 per booster).
+At the old 90% buying, grading and quick selling boosters paid thousands of coins a day. Now the traders are the only ones who
+pay well, with at most 1,700 new coins a day together; the Market's 10% loses coins on a booster.

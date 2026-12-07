@@ -1,0 +1,38 @@
+# Market loopholes (7 Dec 2026)
+
+Gandalf: "i dont want players to cheat the market anymore ... close loopholes pls".
+Tests: `tests/proto-bench-v2/market-loops.test.ts` (the greediest possible player, with the game's own buttons) and
+`tests/proto-bench-v2/cloud/market-tamper.spec.js` (writes straight to the database, past the buttons).
+
+## Closed: with the game's own buttons
+| Loophole | Fix |
+|---|---|
+| Buy from the computer, sell back for more (Heat, Trending, supply, a collector who pays 1.2x) | A bought slab remembers its price; the computer pays at most 90% of it, also after a friend took it over (`js/market/resale.js`) |
+| Push a price up, then sell to the computer (up to 10x) | The computer never pays Heat above normal |
+| Trade offers made while a price was high | No Trending counted; fewer coins if your slab lost value; 85 to 100% (already live) |
+| Cheap Daily Deals | Never below the live price (already live) |
+| Booster, grade, sell: about 6,000 to 9,000 coins a day at the live 90% | Cheap fallback 10% (was 30% with traders, 90% without) |
+| A new account named "Coert" or "Gandoe..." got their presents (7,000 / 10,000) | Presents only for accounts from before 6 Dec |
+| Handing coins to another account with an absurd listing | A listing asks at most 3x the live price (limits it, does not stop it) |
+
+## Closed: writing straight to the database (`firestore.rules`)
+| Loophole | Fix |
+|---|---|
+| Put a made-up trader slab on the shelf, as often and as cheap as you like | One booster slab per trader per day, ordinary markup (the cheater could still pick which card that one is) |
+| Fake a trader buying your listing | Traders buy no listings any more |
+| Sweep slabs off the shelf, or take one for 1 coin | The buyer pays exactly the price; a rival only when its time is up |
+| Vissa on the shelf, in a listing or a deal | Refused |
+
+## Open: only a server can close these (Cloud Functions, Firebase's paid Blaze plan)
+- **Your own save is yours to write**: coins, cards, slabs (and so the price stamp). The big one.
+- The shared price world: Heat, Trending, trader wallets, the list of today's deals.
+- Your own Trade offers and the "5 quick sells a day" counter.
+- Topper numbers can be grabbed with made-up slabs; supply counts can be faked.
+- The sales history can get made-up rows.
+- A second account's free coins and packs can be handed over. Rules could allow only invited accounts in the Market.
+
+## Not a market loop, still unlimited
+A game against the bot pays 50 coins, as often as you play (Auto battle stops at 10 a day).
+
+## Left alone
+Existing slabs have no price stamp (nobody's collection is changed).
