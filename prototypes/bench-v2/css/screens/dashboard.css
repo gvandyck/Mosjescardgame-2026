@@ -72,6 +72,7 @@ a.dtile:focus-visible, .dpanel a:focus-visible { outline: 3px solid var(--ui-acc
 .dslab { display: flex; align-items: center; gap: 12px; min-height: 56px; padding-top: 12px; border-top: 1px solid var(--ui-line);
   font-size: 13px; line-height: 1.4; color: var(--ui-muted); text-decoration: none; }
 .dslab img { width: 34px; height: 48px; border-radius: 4px; object-fit: cover; box-shadow: 0 0 0 2px #C9CEDB; flex: none; }
+.dslab-card { flex: none; line-height: 0; border-radius: 4px; box-shadow: 0 0 0 2px #C9CEDB; }
 .dslab b { color: var(--ui-text); }
 
 .dash-main, .dash-left, .dash-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
