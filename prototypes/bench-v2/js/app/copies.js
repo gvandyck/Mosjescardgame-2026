@@ -11,6 +11,10 @@
   /* What a player reads (Gandalf, 7 Dec: every card comes in every version; the plain copy is "Common"). */
   const NAMES = { normal: 'Common', holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey' };
   const FINISH_RANK = { normal: 0, holo: 1, confetti: 2, wavey: 3 };   // Wavey is the top foil (Gandalf, 7 Dec)
+  /* The whole ladder (Gandalf, 7 Dec): Common, Holo, Confetti, Wavey, and above those the Holo, Confetti and Wavey of a
+     foil-only card, each a tier of its own. For sorting and reveal order. */
+  const foilOnly = (id) => !!(((global.MOSJES_DECK || {}).cards || []).find((c) => c.id === id) || {}).foilOnly;
+  const rank = (cardId, finish) => (FINISH_RANK[finish] || 0) + (FINISH_RANK[finish] && foilOnly(cardId) ? FINISH_RANK.wavey : 0);
   /* A secret version (Gandalf, 7 Dec: "keep any mention of wavey out of the UI/market for now"): only the player who
      pulled it ever sees it. It is never offered, sold, listed, traded or shown to a friend. */
   const secret = (finish) => finish === 'wavey' || finish === 'vissa';   // 'vissa': its name until 7 Dec, still in old records
@@ -143,5 +147,5 @@
   }
   const bestCopy = (p, id) => list(p, id)[bestIndex(p, id)] || null;
 
-  global.MosjesCopies = { secret, like, FINISHES, NAMES, FINISH_RANK, ODDS, PARTS, rollGrade, rollScores, scoresFor, gradeOf, half, flawWord, add, take, sync, list, foil, best, bestIndex, bestCopy, gradeOfCopy, ids, spread, upgrade, upgradeAll, needsUpgrade };
+  global.MosjesCopies = { secret, like, FINISHES, NAMES, FINISH_RANK, rank, ODDS, PARTS, rollGrade, rollScores, scoresFor, gradeOf, half, flawWord, add, take, sync, list, foil, best, bestIndex, bestCopy, gradeOfCopy, ids, spread, upgrade, upgradeAll, needsUpgrade };
 })(window);

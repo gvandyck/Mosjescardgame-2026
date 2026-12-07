@@ -66,7 +66,7 @@
     chance(packId, id) {
       const pk = Store.pack(packId);
       if (!pk || !Store.card(id)) return 0;
-      if (Store.card(id).foilOnly) return pk.slots.some((s) => s.holo || s.confetti) ? 1 / P.foilOnly.oneIn : 0;
+      if (Store.card(id).foilOnly) return pk.slots.some((s) => s.holo || s.confetti) ? Store.foilShare() : 0;
       const w = DECK.cards.filter((c) => !c.foilOnly).map((c) => Store.weight(c.id)), n = pk.slots.length, sum = (t) => w.reduce((s, x) => s + 1 - Math.exp(-x * t), 0);
       let a = 0, b = 1;
       while (sum(b) < n && b < 1e12) b *= 2;
@@ -74,16 +74,19 @@
       return 1 - Math.exp(-Store.weight(id) * a);
     },
 
+    /* The chance a shiny slot holds one given foil-only card, in whatever version. */
+    foilShare: () => Object.values(P.foilOnly.oneIn).reduce((s, n) => s + 1 / n, 0),
+
     /* Roll one pack: one card per slot, any card of the deck, no card twice in one pack.
        Returns [{ id, finish }]: a slot's "holo" / "confetti" (%) is the chance its card comes out in that version, whatever
        the card (only the last slot has them: BUILD-DECISIONS.md). One roll per slot for the card, one for the version. */
     roll(packId) {
       const pk = Store.pack(packId), taken = {};
-      const rare = DECK.cards.filter((c) => c.foilOnly), share = rare.length ? rare.length / P.foilOnly.oneIn : 0;
+      const rare = DECK.cards.filter((c) => c.foilOnly), share = rare.length * Store.foilShare();
       const cards = pk.slots.map((slot) => {
         const shiny = !!(slot.holo || slot.confetti);
         let r = Store.rng(), c = null;
-        /* Foil-only cards (data/packs.json foilOnly): the top of the shiny slot's card roll, each 1 in oneIn. */
+        /* Foil-only cards (data/packs.json foilOnly): the top of the shiny slot's card roll. */
         if (shiny && share) {
           if (r >= 1 - share) c = rare[Math.min(rare.length - 1, Math.floor((r - (1 - share)) / share * rare.length))];
           else r /= 1 - share;
@@ -91,8 +94,8 @@
         if (!c) c = Store.pickWeighted(DECK.cards.filter((x) => !x.foilOnly && !taken[x.id]), r);
         let finish = 'normal';
         if (c.foilOnly) {
-          const S = P.foilOnly.split, f = Store.rng() * (S.holo + S.confetti + S.wavey);
-          finish = f < S.wavey ? 'wavey' : f < S.wavey + S.confetti ? 'confetti' : 'holo';
+          const N = P.foilOnly.oneIn, f = Store.rng() * Store.foilShare();   // which version: each by its own 1 in N
+          finish = f < 1 / N.wavey ? 'wavey' : f < 1 / N.wavey + 1 / N.confetti ? 'confetti' : 'holo';
         } else if (shiny) {
           const f = Store.rng() * 100;
           // One version per card, the rarest first: Wavey (P.waveyPct, not listed in the drop rates), Confetti, Holo.
@@ -103,7 +106,7 @@
         return { id: c.id, finish };
       });
       // Easiest to pull first, so the best comes last; the shiny copy (Holo, Confetti, Wavey) is always last.
-      const top = (c) => ({ holo: 1, confetti: 2, wavey: 3 }[c.finish] || 0);
+      const top = (c) => global.MosjesCopies.rank(c.id, c.finish);
       return cards.map((c, i) => ({ c, i })).sort((a, b) => top(a.c) - top(b.c) || Store.weight(b.c.id) - Store.weight(a.c.id) ||
         a.i - b.i).map((x) => x.c);
     },

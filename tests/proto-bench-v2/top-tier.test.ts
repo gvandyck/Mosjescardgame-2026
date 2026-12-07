@@ -1,5 +1,5 @@
 // Gandalf, 7 Dec 2026: "i want the highest of tier cards to be near 1million coins. like the top TOP cards."
-// config.topTier: only the best copy (grade 10, top foil) of a listed card is dear; everything else keeps its price.
+// config.topTier: a listed card has its own price per foil (grade 10; lower grades follow); other cards keep theirs.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,22 +19,15 @@ describe('Top Tier', () => {
     expect(P.isTopTier(ID)).toBe(true);
     expect(P.isTopTier('ronald-kip')).toBe(false);
   });
-  it('its grade 10 Wavey is about a million, however many exist, and sells for that price', () => {
-    [null, { [ID + '|wavey']: 1 }, { [ID + '|wavey']: 9 }].forEach((counts) => {
-      ctx.MosjesSupply.source = () => counts;
-      expect(P.live(ID, 10, 'wavey', 1, false)).toBe(1000000);
-    });
-    expect(P.sellFor(P.live(ID, 10, 'wavey', 1, false), 10, 'wavey')).toBe(1000000);
-    ctx.MosjesSupply.source = null;
-  });
-  it('leaves every other version and grade as it was', () => {
-    for (const finish of ['normal', 'holo', 'confetti', 'wavey']) {
-      for (const g of [6, 8, 9.5, 10]) {
-        if (finish === 'wavey' && g === 10) continue;
-        const foil = finish === 'normal' ? 'holo' : finish;   // there is no plain copy of it
-        expect(P.live(ID, g, finish, 1, false)).toBe(Math.round(P.gradePrice(ID, g) * P.finishFactor(foil, g)));
-      }
+  it('has its own price per foil, and a grade 10 sells for all of it', () => {
+    for (const [finish, price] of Object.entries(C.topTier.price) as [string, number][]) {
+      expect(P.live(ID, 10, finish, 1, false)).toBe(price);
+      expect(P.sellFor(price, 10, finish)).toBe(price);
+      expect(P.live(ID, 9, finish, 1, false)).toBe(Math.round(price * P.gradePrice(ID, 9) / P.gradePrice(ID, 10)));
     }
+    expect(P.live(ID, 10, 'normal', 1, false)).toBe(C.topTier.price.holo);   // there is no plain copy
+  });
+  it('leaves every other card as it was', () => {
     expect(P.live('ronald-kip', 10, 'wavey', 1, false)).toBe(Math.round(P.gradePrice('ronald-kip', 10) * 15));
   });
 });

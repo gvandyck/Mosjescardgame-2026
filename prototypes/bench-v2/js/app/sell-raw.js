@@ -1,6 +1,6 @@
 /* Bench v2: sell a raw (not slabbed) copy to the shop (Gandalf, 6 Dec 2026; one price since 7 Dec).
-   Price = 8% (config.rawSell.share) of the card's value at the copy's grade and finish (js/market/prices.js gradePrice ×
-   finishFactor, without the market's swings), at least 1. So a better copy never pays less than a worse one; a good one
+   Price = 8% (config.rawSell.share) of the card's value at the copy's grade and finish (js/market/prices.js value(),
+   without the market's swings), at least 1. So a better copy never pays less than a worse one; a good one
    is worth much more slabbed (the hint in js/app/slabs.js).
    Any copy may be sold, even the last one or one in your deck (the deck then misses it). The button lives in the Collection's
    Condition block (js/app/slabs.js). isFresh() stays for old callers and is always false.
@@ -23,7 +23,7 @@
     const c = typeof copyOrFinish === 'object' && copyOrFinish ? copyOrFinish : { finish: copyOrFinish }, k = CFG();
     const g = c.scores && global.MosjesCopies ? global.MosjesCopies.gradeOfCopy(c) : 0, M = global.MosjesMarketPrices;
     const grade = g > 0 ? g : k.typicalGrade;
-    return Math.max(k.min || 1, Math.round(k.share * M.gradePrice(cardId, grade) * M.finishFactor(c.finish || 'normal', grade)));
+    return Math.max(k.min || 1, Math.round(k.share * M.value(cardId, grade, c.finish || 'normal')));
   }
 
   /* Take copy i out of the collection (and the deck), add the coins. Returns { coins } or { error }. */

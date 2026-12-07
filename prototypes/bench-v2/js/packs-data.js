@@ -4,8 +4,8 @@ globalThis.MOSJES_PACKS = {
   "startCoins": 500,
   "waveyPct": 0.2,
   "foilOnly": {
-    "note": "Cards marked foilOnly in deck.json (Gandalf, 7 Dec): never a plain copy. A pack's shiny slot holds each of them 1 time in oneIn, in a version from split; no other slot, deal, trade or deck gives one.",
-    "oneIn": 5000, "split": { "holo": 20, "confetti": 1, "wavey": 0.2 }
+    "note": "Cards marked foilOnly in deck.json (Gandalf, 7 Dec): never a plain copy. A pack's shiny slot holds each version of each of them 1 time in oneIn; no other slot, deal, trade or deck gives one.",
+    "oneIn": { "holo": 25000, "confetti": 100000, "wavey": 1000000 }
   },
   "booster": {
     "note": "Eclipse booster (Gandalf 29 Nov 2026). Placeholders: pack size, set name and price-on-the-pack. cards must match the slots of the obby-crew pack (checked by make-packs-js).",

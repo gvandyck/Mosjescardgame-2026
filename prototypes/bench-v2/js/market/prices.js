@@ -2,7 +2,7 @@
    drop level from the card's rarity (data/packs.json). No state here: Heat and Trending are passed in.
      price(g)   = P6 × (P10/P6)^((g − 6)/4) for g 6–10;  below 6: P6 × 0.7^(6 − g)
      the price  = price(grade) × finish (× 2 for a Confetti 10) × Heat(card) × swing × (1.5 if Trending) × supply
-                  (a Top Tier card's best copy: config.topTier.best in place of price × finish × supply)
+                  (a Top Tier card's foils: config.topTier.price for a 10 in place of price × finish × supply)
      Sell for   = the price × 1 (a 10), × 0.25 (9, 9.5, or Holo / Confetti), × 0.08 (the rest)      (Gandalf, 7 Dec)
      Buy for    = the price × 1.2 */
 (function (global) {
@@ -33,14 +33,19 @@
   }
   /* How many exist (js/market/supply.js; 1 when unknown). */
   const supplyFactor = (cardId, finish) => (global.MosjesSupply ? global.MosjesSupply.factor(cardId, finish) : 1);
-  /* Top Tier (config.topTier): the card itself, and its one dear copy (grade 10, top foil). */
+  /* Top Tier (config.topTier): its own price per foil, for a 10; lower grades follow the card's own curve. 0 = not one. */
   const isTopTier = (cardId) => !!C().topTier && C().topTier.cards.indexOf(cardId) >= 0;
-  const isTopCopy = (cardId, g, finish) => finish === 'wavey' && g >= 10 && isTopTier(cardId);
+  const topPrice = (cardId, g, finish) => {
+    const ten = isTopTier(cardId) && C().topTier.price[finish];
+    return ten ? ten * gradePrice(cardId, g) / gradePrice(cardId, 10) : 0;
+  };
+  /* A copy's own value: no supply, Heat or Trending (a loose card sells for a part of this, js/app/sell-raw.js). */
+  const value = (cardId, g, finish) => topPrice(cardId, g, finish) || gradePrice(cardId, g) * finishFactor(finish, g);
   /* The price on screen in whole coins. heat: this card's Heat × swing (1 = normal); trending: true when its friend is trending. */
   /* What this copy is worth before Heat and Trending (the price charts draw their line from it). */
   function worth(cardId, g, finish) {
     if ((card(cardId) || {}).foilOnly && (!finish || finish === 'normal')) finish = 'holo';   // there is no plain copy
-    return isTopCopy(cardId, g, finish) ? C().topTier.best : gradePrice(cardId, g) * finishFactor(finish, g) * supplyFactor(cardId, finish);
+    return topPrice(cardId, g, finish) || value(cardId, g, finish) * supplyFactor(cardId, finish);
   }
   const live = (cardId, g, finish, heat, trending) => Math.round(worth(cardId, g, finish) * (heat == null ? 1 : heat) * (trending ? C().trendingBonus : 1));
   /* ONE Sell price and ONE Buy price, from the price on screen. */
@@ -71,5 +76,5 @@
     return Math.round(base * ((C().gradingFinish || {})[finish] || 1));
   }
 
-  global.MosjesMarketPrices = { card, cards, isTopTier, levelOf, base, gradePrice, finishFactor, supplyFactor, worth, live, sellPart, sellFor, buyFor, dealFor, gradingFee, friendOf, typeOf, counterOf, bandOf };
+  global.MosjesMarketPrices = { card, cards, isTopTier, levelOf, base, gradePrice, finishFactor, supplyFactor, value, worth, live, sellPart, sellFor, buyFor, dealFor, gradingFee, friendOf, typeOf, counterOf, bandOf };
 })(window);

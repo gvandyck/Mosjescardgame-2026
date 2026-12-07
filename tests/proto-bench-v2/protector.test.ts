@@ -1,5 +1,6 @@
 // Gandalf, 7 Dec 2026: The Protector is made much stronger. Every copy of the old card ('the-protector') leaves every save
-// (kept in a hidden backup), and the new one ('protector') only comes out of 1 in 5.000 boosters, always as a foil.
+// (kept in a hidden backup), and the new one ('protector') only comes out as a foil, each foil a tier above Wavey:
+// Holo 1 in 25.000 boosters, Confetti 1 in 100.000, Wavey 1 in 1.000.000.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +13,7 @@ const noop: any = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPr
 const ctx: any = vm.createContext({ console, Date, Math, JSON, Intl, localStorage, location: { search: '' }, setTimeout, document: noop });
 ctx.window = ctx; ctx.globalThis = ctx; ctx.Shell = noop;
 ['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 'js/packs-data.js', 'js/app/finish-names.js', 'js/app/recall.js', 'js/app/save.js',
-  'js/app/copies.js', 'js/app/deck.js', 'js/app/store.js']
+  'js/app/copies.js', 'js/app/deck.js', 'js/app/store.js', 'js/market/supply.js', 'js/market/prices.js', 'js/app/coll-sort.js']
   .forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
 const Recall = ctx.MosjesRecall, Save = ctx.MosjesSave, Store = ctx.MosjesStore, Deck = ctx.MosjesDeck;
 const OLD = 'the-protector', NEW = 'protector';
@@ -61,13 +62,51 @@ describe('pulling the new card', () => {
   const booster = Store.data.packs.find((p: any) => !p.free);
   /* Every slot: card roll `card`, then version roll `version`. */
   const open = (card: number, version: number) => { let i = 0; Store.rng = () => (i++ % 2 ? version : card); return Array.from(Store.roll(booster.id)) as any[]; };
-  it('is 1 in 5.000 boosters, from the foil slot only, and never a plain copy', () => {
-    expect(Store.chance(booster.id, NEW)).toBe(1 / 5000);
-    for (const [v, finish] of [[0, 'wavey'], [0.02, 'confetti'], [0.5, 'holo'], [0.999999, 'holo']] as const) {
-      const hits = open(0.99999, v).filter((c) => c.id === NEW);
-      expect(hits).toEqual([expect.objectContaining({ finish })]);
+  const share = 1 / 25000 + 1 / 100000 + 1 / 1000000;
+  it('has its three chances, from the foil slot only, and never a plain copy', () => {
+    expect(Store.chance(booster.id, NEW)).toBeCloseTo(share, 12);
+    /* The version roll cuts the share into 1/1.000.000, 1/100.000 and 1/25.000. */
+    for (const [v, finish] of [[0, 'wavey'], [0.99e-6 / share, 'wavey'], [1.01e-6 / share, 'confetti'], [10.9e-6 / share, 'confetti'], [11.1e-6 / share, 'holo'], [0.999999, 'holo']] as const) {
+      const hits = open(0.9999999, v).filter((c) => c.id === NEW);
+      expect(hits, String(v)).toEqual([expect.objectContaining({ finish })]);
     }
-    expect(open(1 - 1.01 / 5000, 0.5).some((c) => c.id === NEW)).toBe(false);
-    expect(open(1 - 0.99 / 5000, 0.5).some((c) => c.id === NEW)).toBe(true);
+    expect(open(1 - share * 1.01, 0.5).some((c) => c.id === NEW)).toBe(false);
+    expect(open(1 - share * 0.99, 0.5).some((c) => c.id === NEW)).toBe(true);
+  });
+  it('ranks each of its foils above every Wavey, in the reveal and in the Collection sort', () => {
+    const C = ctx.MosjesCopies;
+    expect(['normal', 'holo', 'confetti', 'wavey'].map((f) => C.rank('gym', f))).toEqual([0, 1, 2, 3]);
+    expect(['holo', 'confetti', 'wavey'].map((f) => C.rank(NEW, f))).toEqual([4, 5, 6]);
+    const p = { collection: { gym: 1, [NEW]: 1 }, copies: { gym: [copy('g', 'wavey')], [NEW]: [copy('n', 'holo')] } };
+    const cards = ['gym', NEW].map((id) => ctx.MOSJES_DECK.cards.find((c: any) => c.id === id));
+    expect(Array.from(ctx.MosjesCollSort.order(cards, p, 'rarity'), (c: any) => c.id)).toEqual([NEW, 'gym']);
+  });
+});
+
+describe('what the new card is worth', () => {
+  const P = ctx.MosjesMarketPrices;
+  const others = ctx.MOSJES_DECK.cards.filter((c: any) => !c.foilOnly);
+  it('is about 150.000 / 400.000 / 1.000.000 at grade 10, however many exist', () => {
+    [null, { [NEW + '|holo']: 1 }, { [NEW + '|holo']: 99 }].forEach((counts) => {
+      ctx.MosjesSupply.source = () => counts;
+      expect(['holo', 'confetti', 'wavey'].map((f) => P.live(NEW, 10, f, 1, false))).toEqual([150000, 400000, 1000000]);
+    });
+    ctx.MosjesSupply.source = null;
+  });
+  it('beats every ordinary card in any version at the same grade, even one with the only copy', () => {
+    ctx.MosjesSupply.source = () => ({});   // nothing else exists: every ordinary card at its dearest
+    for (let g = 1; g <= 10; g += 0.5) {
+      const dearest = Math.max(...others.flatMap((c: any) => ['normal', 'holo', 'confetti', 'wavey'].map((f) => P.live(c.id, g, f, 1, false))));
+      for (const f of ['holo', 'confetti', 'wavey']) expect(P.live(NEW, g, f, 1, false), f + ' ' + g).toBeGreaterThan(dearest);
+    }
+    ctx.MosjesSupply.source = null;
+  });
+  it('can not be bought and sold straight back for a profit', () => {
+    const bump = ctx.MosjesMarketConfig.heat.boughtFromMarket[0];
+    for (const f of ['holo', 'confetti', 'wavey']) {
+      for (let g = 6; g <= 10; g += 0.5) {
+        expect(P.sellFor(P.live(NEW, g, f, bump, false), g, f)).toBeLessThan(P.buyFor(P.live(NEW, g, f, 1, false)));
+      }
+    }
   });
 });

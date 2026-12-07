@@ -11,7 +11,7 @@
   const foilOnly = (id) => !!(((global.MOSJES_DECK || {}).cards || []).find((c) => c.id === id) || {}).foilOnly;
   const pullRank = (id) => { const v = (global.MosjesCardValues || {})[id]; return v && !foilOnly(id) ? -v.weight : 0; };   // a foil-only card is the hardest of all
   const bestFinish = (p, id) => global.MosjesCopies.best(p, id);
-  const finRank = (p, id) => global.MosjesCopies.FINISH_RANK[bestFinish(p, id)] || 0;
+  const finRank = (p, id) => global.MosjesCopies.rank(id, bestFinish(p, id));   // the ladder (js/app/copies.js)
   const worth = (p, id) => (global.MosjesWorth ? global.MosjesWorth.copy(id, global.MosjesCopies.bestCopy(p, id) || bestFinish(p, id)) : 0);
   const KEYS = {
     value: (p, c) => [worth(p, c.id), pullRank(c.id)],
