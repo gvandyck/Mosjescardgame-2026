@@ -14,6 +14,7 @@
     stop = F.fs().onSnapshot(F.col('benchSupply'), (snap) => {
       others = snap.docs.filter((d) => d.id !== uid).map((d) => d.data().counts || {});
       cache = null;
+      F.changed();   // open market screens redraw with the new prices
     }, (e) => { console.warn('[supply] not readable', e); others = null; cache = null; });
   }
   S.source = () => {
@@ -23,6 +24,7 @@
     if (!cache || Date.now() - at > 1000) {
       cache = S.merge(others.concat(S.countsOf(Save.me() || {}), S.countsOfSlabs(F.stock)));
       at = Date.now();
+      S.publish();   // your own counts go online too, so friends see the same prices (writes only when they changed)
     }
     return cache;
   };

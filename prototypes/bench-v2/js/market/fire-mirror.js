@@ -34,6 +34,7 @@
       F.fns.forEach((fn) => { try { fn(); } catch (e) { console.error('[market]', e); } });
     }, 200);
   }
+  F.changed = changed;   // for copies kept elsewhere (js/market/supply-fire.js)
   F.onChange = (fn) => { F.fns.add(fn); return () => F.fns.delete(fn); };
 
   function stop() {
