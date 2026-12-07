@@ -60,7 +60,7 @@
       ghost = document.createElement('div');
       ghost.className = 'fx-leave shell';
       ghost.setAttribute('aria-hidden', 'true');
-      ghost.style.top = (-global.scrollY) + 'px';
+      ghost.style.top = screen.getBoundingClientRect().top + 'px';
       ghost.style.setProperty('--fx-k', String(k));
       while (screen.firstChild) ghost.appendChild(screen.firstChild); // moved nodes, never re-parsed HTML
       document.body.appendChild(ghost);
@@ -71,6 +71,7 @@
     let last = 0;
     document.querySelectorAll('#screen .shell-page > *').forEach((el) => {
       if (el.classList.contains('dnav')) return;
+      if (el.classList.contains('dash-top') && global.matchMedia('(min-width: 1100px)').matches) return;   // the menu stays put
       const pos = getComputedStyle(el).position;
       if (pos === 'fixed' || pos === 'sticky') return;
       last = Math.min(cur.els.length, 8) * 40 * k;

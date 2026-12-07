@@ -1,6 +1,7 @@
 /* Bench v2: ONE header on every screen (Gandalf, 4 Dec 2026: "fix all of it"): ‹ back · title · coins.
    The home screen is called Play everywhere (like the main menu). Buttons that only repeat the main menu are gone on the phone;
-   desktop has no bottom menu, so a screen may pass them as `wide` (shown from 1100px up). Looks: css/app-head.css. */
+   desktop has the top menu above it (7 Dec: there this is just the page title; css/desktop-nav.css), and a screen may pass
+   page actions as `wide` (shown from 1100px up). Looks: css/app-head.css. */
 (function (global, Shell) {
   'use strict';
   const esc = Shell.esc;
@@ -16,7 +17,7 @@
   function bar(o) {
     const back = o.back || 'dashboard', label = 'Back to ' + (NAMES[back] || back);
     const right = o.right != null ? '<span class="count">' + o.right + '</span>' : coins(o.coins != null ? o.coins : (global.MosjesSave.me() || {}).coins || 0);
-    return '<header class="glass topbar app-head' + (o.cls ? ' ' + o.cls : '') + '">' +
+    return '<header class="glass topbar app-head' + (back === 'dashboard' ? ' at-root' : '') + (o.cls ? ' ' + o.cls : '') + '">' +
       '<a class="btn ghost icon app-back" href="#' + esc(back) + '" aria-label="' + esc(label) + '">' + backIcon + '</a>' +
       '<h1 class="app-title">' + esc(o.title) + '</h1>' +
       '<span class="app-head-r">' + (o.wide ? '<span class="wide-only">' + o.wide + '</span>' : '') + right + '</span></header>';

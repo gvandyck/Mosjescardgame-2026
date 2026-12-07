@@ -136,7 +136,9 @@
     live('market', () => renderBoard(el, true));
     const p = Save.me(), now = board.now, list = shown(board.cards), offersNew = tr.offers.filter((o) => o.isNew).length;
     el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home') + tabs('market', offersNew) + msg() +
-      trendBanner(board.trending, now) + hotBanner(news, now, prime) + (P ? P.block(prime) : '') + dealsBlock(wd.deals, wd.ends, now, p) + shelfBlock(st.stock, now) + awayBlock(news, now) + myListings(board.mine, now) +
+      '<div class="mk-top">' + trendBanner(board.trending, now) + hotBanner(news, now, prime) + '</div>' +
+      '<div class="mk-lead">' + (P ? P.block(prime) : '') + dealsBlock(wd.deals, wd.ends, now, p) + '</div>' + shelfBlock(st.stock, now) +
+      '<div class="mk-pair">' + awayBlock(news, now) + myListings(board.mine, now) + '</div>' +
       '<section class="mk-board"><div class="mk-hd"><h2>All cards</h2><small>live price for a grade ' + esc(ui.grade || 9) + ' slab' + (ui.finish && ui.finish !== 'normal' ? ', ' + esc(U().FIN[ui.finish]) : '') + ' · ' + list.length + ' cards</small></div>' +
       filters(board) + (list.length ? '<div class="mk-grid">' + list.slice(0, ui.all ? list.length : FIRST()).map(tile).join('') + '</div>' +
         (!ui.all && list.length > FIRST() ? '<button class="btn mk-more" data-all>Show all ' + list.length + ' cards</button>' : '') : '<p class="mk-empty">' + (ui.forSale || picked() ? 'Nothing like that is for sale right now.' : 'No cards match these filters.') + '</p>') + '</section></div>';

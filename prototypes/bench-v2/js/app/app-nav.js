@@ -1,6 +1,6 @@
 /* Bench v2: the main menu (Play, Decks, Collection, Shop, Vault, Market) on every screen (Gandalf, 4 Dec 2026:
-   "the bottom menu disappears on all pages except homepage"). Phone: a bar along the bottom. Desktop: the Lobby shows it
-   in its top bar (dashboard.js); the other screens keep their own Back buttons there (css/app-nav.css hides the bar). */
+   "the bottom menu disappears on all pages except homepage"). Phone: a bar along the bottom. Desktop (7 Dec): the whole top
+   bar (top-bar.js) above every screen; the Lobby draws it inside its own page (dashboard.js). */
 (function (global) {
   'use strict';
   const NAV = [
@@ -24,14 +24,31 @@
   /* After a screen is drawn (router.js): the menu in its own #app-nav, outside #screen, so a screen that redraws itself
      (the Market after loading) never wipes it. The Lobby draws its own (in its top bar on desktop). */
   const OWN = ['dashboard'];
+  const wide = global.matchMedia ? global.matchMedia('(min-width: 1100px)') : null;
+  let last = null;
   function mount(route, def) {
+    last = [route, def];
     const doc = global.document;
     let host = doc.getElementById('app-nav');
     if (!host) { host = doc.createElement('div'); host.id = 'app-nav'; doc.body.appendChild(host); }
     const want = !!(def && def.needsPlayer && !def.game && NO_NAV.indexOf(route) < 0 && OWN.indexOf(route) < 0);
-    host.innerHTML = want ? html(route, 'app-nav') : '';
+    const desk = !!(want && wide && wide.matches && global.MosjesTopBar);
+    host.innerHTML = !want ? '' : desk ? global.MosjesTopBar.html(route) : html(route, 'app-nav');
+    /* Desktop: before the page, so it can stick to the top. Phone: at the end, where it always was. */
+    const screen = doc.getElementById('screen');
+    if (desk) { if (host.nextElementSibling !== screen) doc.body.insertBefore(host, screen); }
+    else if (host.nextElementSibling === screen) doc.body.appendChild(host);
+    host.onclick = desk ? onBar : null;
     doc.body.classList.toggle('has-nav', want || OWN.indexOf(route) >= 0);
+    doc.body.classList.toggle('has-top', desk);
   }
+  function onBar(ev) {
+    if (ev.target.closest('[data-do=switch]')) { global.MosjesSave.logout(); global.Shell.go('login'); return; }
+    const a = ev.target.closest('a[href]');
+    if (a && a.getAttribute('href') === global.location.hash) { ev.preventDefault(); global.Shell.showNow(global.location.hash.slice(1)); }   // the page you're on: back to its start
+  }
+  if (wide && wide.addEventListener) wide.addEventListener('change', () => { if (last) mount(last[0], last[1]); });
+  if (global.addEventListener) global.addEventListener('scroll', () => global.document.body.classList.toggle('scrolled', global.scrollY > 4), { passive: true });
 
   global.MosjesNav = { html, mount, NAV };
 })(window);

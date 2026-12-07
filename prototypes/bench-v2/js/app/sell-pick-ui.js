@@ -55,6 +55,7 @@
     else bump(cell, 'nope');   // nothing (more) to sell on this card
     return true;
   }
+  const coinsEl = (el) => (global.MosjesTopBar ? global.MosjesTopBar.counter(el) : el.querySelector('.head-coins'));
   async function sell(el, redraw) {
     const t = Pick().total(Save().me());
     if (!t.copies) return;
@@ -66,7 +67,7 @@
     if (!yes) return;
     el.querySelectorAll('.cell.picked').forEach((c) => c.classList.add('selling'));
     const r = Pick().sellAll();
-    const go = () => { done = r; on = false; redraw(); bump(el.querySelector('.head-coins'), 'pop'); };
+    const go = () => { done = r; on = false; redraw(); bump(coinsEl(el), 'pop'); };
     const still = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) go(); else setTimeout(go, 420);
   }
@@ -76,7 +77,7 @@
     if (!r || !el.querySelector('.shell-page.coll')) return;
     done = r;
     redraw();
-    if (r.copies) bump(el.querySelector('.head-coins'), 'pop');
+    if (r.copies) bump(coinsEl(el), 'pop');
   }
   function off() { on = false; done = null; if (Pick()) Pick().clear(); }
   /* The "Sold …" line shows once, right after the sale. */

@@ -68,18 +68,18 @@
     const st = me.stats || {};
     const record = st.games ? plural(st.wins | 0, 'win', 'wins') + ' · ' + plural(st.losses | 0, 'loss', 'losses') : 'No games played yet';
     el.innerHTML = '<div class="shell-page profile-page">' + global.MosjesHead.bar({ title: 'Profile', cls: 'pf-bar', coins: me.coins }) +
-      '<section class="glass pf-hero"><span class="avatar you pf-avatar">' + esc(Shell.initials(p.name)) + '</span>' +
+      '<div class="pf-main"><section class="glass pf-hero"><span class="avatar you pf-avatar">' + esc(Shell.initials(p.name)) + '</span>' +
       '<div class="pf-who"><h2>' + esc(p.name) + '</h2><p>' + owned + ' / ' + all.length + ' different cards · ' + record + '</p></div>' +
       '<div class="pf-total"><small>Estimated worth</small><b data-k="total">' + coin() + num(w.total) + '</b><span>cards + slabs + coins</span></div></section>' +
       showcase(me) +
       '<div class="pf-stats">' +
       stat('cards', 'Cards', w.cards.coins, plural(w.cards.n, 'loose copy', 'loose copies')) +
       stat('slabs', 'Slabs', w.slabs.coins, plural(w.slabs.n, 'slab', 'slabs')) +
-      stat('coins', 'Coins', w.coins, 'in your wallet') + packsTile(global.MosjesPacksOpened.of(me)) + '</div>' +
-      '<section class="glass pf-top"><h3>Most valuable</h3>' +
+      stat('coins', 'Coins', w.coins, 'in your wallet') + packsTile(global.MosjesPacksOpened.of(me)) + '</div></div>' +
+      '<div class="pf-side"><section class="glass pf-top"><h3>Most valuable</h3>' +
       (w.top.length ? '<ol>' + w.top.map(topRow).join('') + '</ol>' : '<p class="pf-empty">Nothing yet. Open a pack!</p>') + '</section>' +
       '<div data-pf-friends></div>' +
-      '<p class="pf-note">Loose cards count at what the shop pays for them now. Slabs count at their Market price for their grade and finish, without today’s Heat or Trending. ' + PACKS_NOTE + '</p>' +
+      '<p class="pf-note">Loose cards count at what the shop pays for them now. Slabs count at their Market price for their grade and finish, without today’s Heat or Trending. ' + PACKS_NOTE + '</p></div>' +
       '</div>';
     fillFriends(el, fresh === true);
     el.onclick = (ev) => {

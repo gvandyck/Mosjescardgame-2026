@@ -41,7 +41,7 @@
     };
     const steps = [
       { stage: 'coins', ms: M.ms('buy', .45), go() {
-        const counter = rootEl && rootEl.querySelector('.coins');
+        const counter = global.MosjesTopBar ? global.MosjesTopBar.counter(rootEl) : rootEl && rootEl.querySelector('.coins');
         if (!counter) return;
         const n = global.MosjesSave.me().coins, b = counter.querySelector('b');
         if (b) b.textContent = n;

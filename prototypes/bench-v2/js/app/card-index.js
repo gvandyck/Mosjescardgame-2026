@@ -48,8 +48,8 @@
     };
   }
 
-  /* The one way in: a link in the Lobby's top bar (js/app/dashboard.js). */
-  const link = () => (canSee() ? '<a class="btn ghost ci-link" href="#card-index">Card index</a>' : '');
+  /* The one way in: a link in the top bar (js/app/top-bar.js). */
+  const link = (here) => (canSee() ? '<a class="btn ghost ci-link' + (here ? ' here" aria-current="page' : '') + '" href="#card-index">Card index</a>' : '');
 
   global.MosjesCardIndex = { canSee, link };
   Shell.route('card-index', { render, needsPlayer: true });

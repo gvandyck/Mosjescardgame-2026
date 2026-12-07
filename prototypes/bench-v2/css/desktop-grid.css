@@ -1,0 +1,42 @@
+/* Bench v2: wide screens use the width, blocks side by side (Gandalf, 7 Dec 2026: "use multi-grid layouts on big screens,
+   we have enough space for the banners"). The wrappers are invisible below 1100px, so phones are unchanged. */
+.mk-top, .mk-lead, .mk-pair, .pf-main, .pf-side { display: contents; }
+
+@media (min-width: 1100px) {
+  /* Market: the banners share a row; the Prime slab stands beside the 3 Daily Deals; the two lists share a row. */
+  .mk-top { display: flex; gap: 16px; }
+  .mk-top > * { flex: 1; min-width: 0; }
+  .mk-lead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 16px; }
+  .mk-lead > .mk-deals:only-child { grid-column: 1 / -1; }
+  .mk-lead > section { display: flex; flex-direction: column; min-width: 0; }
+  .mk-lead .mk-prime-card, .mk-lead .mk-deal-row { flex: 1; }
+  .mk-lead .mk-prime .mk-hd small { display: none; }
+  .mk-lead .mk-prime-card { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 12px; padding: 12px; text-align: center; }
+  .mk-lead .mk-prime-t { align-items: center; }
+  .mk-lead .mk-prime-t b { font-size: 18px; }
+  .market-page .mk-lead { --prime-w: 168px; }
+  .mk-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .mk-pair > :only-child { grid-column: 1 / -1; }
+  .mk-top:empty, .mk-pair:empty { display: none; }
+  .market-page ul.mk-history { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; padding: 6px 18px; }
+  .market-page ul.mk-history li:nth-child(2) { border-top: 0; }
+  .mk-card-page .mk-forsale ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); }
+
+  /* Slab Vault: the showcase on the left, your slabs on the right. */
+  .shell-page.slabs-page:has(> .slab-hero):has(> .slab-shelf) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto) 1fr; column-gap: 32px; align-content: start; }
+  .slabs-page:has(> .slab-shelf) > * { grid-column: 1; min-width: 0; }
+  .slabs-page:has(> .slab-shelf) > .app-head { grid-column: 1 / -1; }
+  .slabs-page:has(> .slab-hero) > .slab-shelf { grid-column: 2; grid-row: 2 / -1; align-self: start; }
+  .slabs-page:has(> .slab-shelf) > .slab-hero { padding: 32px; gap: 24px; }
+  .slabs-page:has(> .slab-shelf) > .slab-hero h2 { font-size: 40px; }
+
+  /* Auto battle: your deck beside the opponents. */
+  .shell-page.autob:has(> .ab-list) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; align-items: start; }
+  .autob > .app-head { grid-column: 1 / -1; }
+
+  /* Profile: you and your slabs on the left, Most valuable and Friends on the right. */
+  .shell-page.profile-page:has(> .pf-side) { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px 24px; align-content: start; align-items: start; }
+  .profile-page > .app-head { grid-column: 1 / -1; }
+  .pf-main, .pf-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+}

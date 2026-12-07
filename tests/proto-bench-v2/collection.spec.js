@@ -180,7 +180,7 @@ test('Desktop 1920×1080: vault on the left, a wide grid on the right, no sidewa
   await page.goto(URL + '#dashboard');
   await page.goto(URL + '#collection');
   await expect(page.locator('[data-slab=s1] .slab-txt small')).toHaveText('Common');
-  await page.locator('#screen .app-back').click();   // the one header: ‹ back to Play
+  await page.locator('.dash-top .dnav-i', { hasText: 'Play' }).click();   // desktop: the top menu, no Back (7 Dec)
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
   expect(errors).toEqual([]);
   await ctx.close();
@@ -210,8 +210,11 @@ for (const [label, vp] of [['phone 412', { width: 412, height: 915 }], ['phone 3
       });
       const apart = (a, b) => a.r <= b.l + 0.5 || b.r <= a.l + 0.5 || a.b <= b.t + 0.5 || b.b <= a.t + 0.5;
       expect(r.cut, route).toBe(false);
-      expect(r.back.w).toBeGreaterThanOrEqual(44);
-      expect(apart(r.back, r.title), route).toBe(true);
+      if (vp.width >= 1100) expect(r.back.w, route).toBe(0);   // desktop: the top menu instead of Back (7 Dec)
+      else {
+        expect(r.back.w).toBeGreaterThanOrEqual(44);
+        expect(apart(r.back, r.title), route).toBe(true);
+      }
       expect(apart(r.title, r.right), route).toBe(true);
     }
   });

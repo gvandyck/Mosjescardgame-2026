@@ -50,7 +50,8 @@ test.describe('desktop 1920x1080', () => {
     await expect(prime).toContainText('Coert');
     await expect(prime).toContainText('Holo');
     const box = await prime.boundingBox(), deals = await page.locator('.mk-deals').boundingBox();
-    expect(box.y).toBeLessThan(deals.y);   // above the Weekly Deals
+    expect(box.x + box.width).toBeLessThanOrEqual(deals.x);   // desktop (7 Dec): first on the row, the Daily Deals beside it
+    expect(Math.abs(box.y - deals.y)).toBeLessThan(2);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/market-prime.png' });
     await prime.locator('[data-buyprime]').click();
     await yes(page);

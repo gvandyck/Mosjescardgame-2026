@@ -10,11 +10,8 @@
   const cards = () => (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [];
   const cardById = (id) => cards().find((c) => c.id === id) || null;
 
-  const COIN = '<svg class="coin-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
-    '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v10M9 9.5h4.5a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3H15"></path></svg>';
-
-  /* Dutch thousands dot, like the design (1.250). */
-  const num = (n) => String(Math.max(0, Math.floor(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const COIN = global.MosjesTopBar.COIN;
+  const coinChip = global.MosjesTopBar.coinChip;
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
   /* Your deck is named after the starter deck it began as; "edited" once it differs (deck-builder, 2 Dec). */
@@ -38,19 +35,6 @@
       deckSize: Array.isArray(me.deck) && global.MosjesDeck ? global.MosjesDeck.size(me) : 30,
       deckCheck: Array.isArray(me.deck) && global.MosjesDeck ? global.MosjesDeck.check(me) : { ok: true, reasons: [] },
       stats: me.stats };
-  }
-
-  const coinChip = (n) => '<span class="coins" data-k="coins" aria-label="' + num(n) + ' coins">' + COIN + num(n) + '</span>';
-  /* The main menu: one list for every screen (js/app/app-nav.js). */
-  const nav = () => global.MosjesNav.html('dashboard');
-
-  function topbar(p, s) {
-    return '<header class="glass topbar dash-top">' +
-      '<span class="dash-logo">MOSJES</span>' + nav() + (global.MosjesCardIndex ? global.MosjesCardIndex.link() : '') +
-      coinChip(s.coins) +
-      '<a class="who" href="#profile" aria-label="Your profile: ' + esc(p.name) + '"><span class="avatar you">' + esc(Shell.initials(p.name)) + '</span>' +
-      '<span class="who-name"><b>' + esc(p.name) + '</b><small>Profile · collection worth</small></span></a>' +
-      '<button class="btn ghost" data-do="switch">' + (Save.mode === 'cloud' ? 'Sign out' : 'Switch player') + '</button></header>';
   }
 
   function hero(p, s) {
@@ -147,7 +131,7 @@
 
   function render(el) {
     const p = Save.current(), me = Save.me(), s = summary(me);
-    el.innerHTML = '<div class="shell-page dash dash2">' + topbar(p, s) + '<div class="mk-banners" data-market-banners></div>' +
+    el.innerHTML = '<div class="shell-page dash dash2">' + global.MosjesTopBar.html('dashboard') + '<div class="mk-banners" data-market-banners></div>' +
       '<div class="dash-main"><div class="dash-left">' + hero(p, s) + tiles(s) + '</div>' +
       '<div class="dash-right">' + (global.MarketService ? market() : '') + shop(s) + '<div class="dgoals" data-wheel-box></div></div></div></div>';
     fillMarket(el);

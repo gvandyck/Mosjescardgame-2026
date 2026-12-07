@@ -221,7 +221,7 @@
     const sell = sellUI() && sellUI().isOn();
     el.innerHTML = '<div class="shell-page coll' + (dm ? ' deck-mode' : '') + (sell ? ' sell-mode' : '') + '">' +
       global.MosjesHead.bar({ title: dm ? 'Edit deck' : 'Collection', cls: 'coll-top', coins: p.coins,
-        wide: (global.MosjesDeckUI && !dm ? '<button class="btn" data-do="deck" aria-pressed="false">Edit deck</button>' : '') + '<button class="btn" data-do="store">Shop</button>' }) +
+        wide: global.MosjesDeckUI && !dm ? '<button class="btn" data-do="deck" aria-pressed="false">Edit deck</button>' : '' }) +
       (dm ? '<div class="head-act"><button class="btn primary" data-do="done">Done</button></div>' : '') +
       '<div class="coll-side">' + (dm ? global.MosjesDeckUI.panel(p, drawerOpen || wide()) : counts(p, slabs) + vault(slabs)) + '</div>' +
       '<section class="coll-main">' + chips() + grid(p) +
@@ -271,7 +271,6 @@
       /* Done: back where you were. In the desktop Collection that is the Collection; #deck (Decks, the Lobby) goes to Play. */
       if (d && d.dataset.do === 'done') { if (global.MosjesDeckUI) global.MosjesDeckUI.clearMsg(); if (Shell.current() === 'deck') { Shell.go('dashboard'); return; } deckMode = false; draw(el); return; }
       if (d && d.dataset.do === 'home') Shell.go('dashboard');
-      if (d && d.dataset.do === 'store') Shell.go('store');
     };
   }
 

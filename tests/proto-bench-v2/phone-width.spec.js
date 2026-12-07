@@ -195,17 +195,18 @@ test('Long pages are shorter and taps are 44px: Market, Collection, Shop, slab p
 
 test.describe('desktop', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
-  test('Desktop keeps the Lobby menu in its top bar; other screens show no bottom bar', async ({ page }) => {
+  test('Desktop has the menu in a top bar on every screen (7 Dec), no bottom bar', async ({ page }) => {
     await page.goto(URL);
     await page.evaluate(() => { const S = window.MosjesSave; S.reset(); S.create('Gandalf'); window.MosjesCollection.giveStarter('gamekamer'); });
     await page.goto(URL + '#dashboard');
     await page.reload();
     await expect(page.locator('.dash-top nav.dnav')).toBeVisible();
     await page.evaluate(() => window.Shell.showNow('collection'));
-    await expect(page.locator('#app-nav nav.dnav')).toBeHidden();
-    // No bottom menu on desktop, so the Collection keeps Edit deck and Shop in its header; the deck column is always open
+    await expect(page.locator('#app-nav .dash-top nav.dnav')).toBeVisible();
+    expect(await page.locator('#app-nav nav.dnav').evaluate((e) => getComputedStyle(e).position)).toBe('static');
+    // The Collection keeps Edit deck in its header (the Shop is in the menu); the deck column is always open
     await expect(page.locator('#screen .app-head [data-do=deck]')).toBeVisible();
-    await expect(page.locator('#screen .app-head [data-do=store]')).toBeVisible();
+    await expect(page.locator('#screen .app-head [data-do=store]')).toHaveCount(0);
     await page.evaluate(() => window.Shell.showNow('deck'));
     await expect(page.locator('.deck-panel')).toHaveAttribute('open', '');
     await expect(page.locator('.deck-panel .dp-tog')).toBeHidden();

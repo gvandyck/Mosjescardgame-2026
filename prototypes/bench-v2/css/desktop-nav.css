@@ -1,0 +1,47 @@
+/* Bench v2, desktop (1100px and wider): the top menu on every screen (js/app/top-bar.js, Gandalf 7 Dec 2026).
+   The bar itself looks like the Lobby's (.dash-top in screens/dashboard.css). Phones are not touched. */
+/* Small laptops: a tighter bar, so it never pushes the page sideways (with Card index it needs about 1300px). */
+@media (min-width: 1100px) and (max-width: 1359px) {
+  .dash-top { gap: 12px; padding: 0 16px; }
+  .dash-top .dnav-i { padding: 0 10px; }
+  .dash-top .who-name small { display: none; }
+  .dash-top .dash-logo { font-size: 22px; }
+  .dash-top [data-do=switch] { padding: 0 10px; }
+}
+@media (min-width: 1100px) and (max-width: 1179px) { .dash-top .who-name { display: none; } }
+@media (min-width: 1100px) {
+  /* Sticks to the top: above the page and the screen slide (30), under every pop-up (39 and up). */
+  #app-nav { position: sticky; top: 0; z-index: 31; }
+  #app-nav .dash-top { max-width: 1440px; margin: 0 auto; }
+  #app-nav .avatar.you { box-shadow: 0 0 0 2px var(--brand-red); }
+  body.scrolled #app-nav .dash-top { background: var(--ui-bg-base); backdrop-filter: none; -webkit-backdrop-filter: none; }   /* solid over scrolling cards: never blur on cards */
+  .dash-top a.who.here, .dash-top .ci-link.here { background: var(--ui-panel-strong); }
+  .dash-top a.who.here { box-shadow: 0 0 0 6px var(--ui-panel-strong); }
+  .fx-leave .dash-top { visibility: hidden; }   /* the sliding-away Lobby takes no second menu with it */
+
+  /* Under the menu: pages are as wide as the Lobby (packs, Card index and a friend's page keep their own width). */
+  body.has-top { --top-h: 76px; }
+  body.has-top #screen, body.has-top .packs-page { min-height: calc(100vh - var(--top-h)); }   /* a short page does not scroll */
+  body.has-top .shell-page:not(.dash2) { padding-top: 20px; }
+  body.has-top .shell-page:not(.dash2):not(.packs-page):not(.ci-page):not(.friend) { max-width: 1440px; }
+
+  body.has-top .packs-page:not(:has(.rrow)) { max-width: 1440px; }
+
+  /* The page header is now only the page's title and its own buttons: Back stays on pages inside a section, coins are in the menu. */
+  body.has-top #screen .app-head { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0;
+    background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  body.has-top #screen .app-head .app-title { flex: 1; text-align: left; }
+  body.has-top #screen .app-head.at-root .app-back, body.has-top .app-head .head-coins,
+  .fx-leave .app-head.at-root .app-back, .fx-leave .app-head .head-coins { display: none; }
+
+  /* Things that stick while you scroll stay below the menu. */
+  body.has-top .coll-side, body.has-top .mk-card-big, body.has-top .sell-stage,
+  body.has-top .slabs-page .seal-panel { top: calc(var(--top-h) + 16px); }
+
+  /* Edit deck: Done sits beside the title. */
+  body.has-top .shell-page.coll.deck-mode { grid-template-rows: auto 1fr; }
+  body.has-top .coll.deck-mode > .app-head { grid-row: 1; grid-column: 1 / -1; }
+  body.has-top #screen .coll.deck-mode > .head-act { grid-row: 1; grid-column: 2; justify-self: end; margin: 0; }
+  body.has-top .coll.deck-mode > .coll-side { grid-row: 2; grid-column: 1; }
+  body.has-top .coll.deck-mode > .coll-main { grid-row: 2; grid-column: 2; }
+}
