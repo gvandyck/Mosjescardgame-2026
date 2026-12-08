@@ -125,9 +125,10 @@ service cloud.firestore {
       return s is map && s.cardId is string && !recalledCard(s.cardId) && s.grade is number && s.grade >= 1 && s.grade <= 10 && s.get('finish', 'normal') != 'vissa'
         && validCert(s.get('cert', 0)) && (s.get('scores', null) == null || soundScores(s.scores));
     }
-    // The grade report is drawn on the buyer's screen: four numbers from 0 to 10 (text refuses by itself in a comparison).
+    // The grade report is drawn on the buyer's screen: numbers from 0 to 10 (text refuses by itself in a comparison).
+    // A part an old report lacks counts as fine.
     function soundScores(c) {
-      let a = c.centering; let b = c.corners; let s = c.surface; let p = c.print;
+      let a = c.get('centering', 0); let b = c.get('corners', 0); let s = c.get('surface', 0); let p = c.get('print', 0);
       return a >= 0 && a <= 10 && b >= 0 && b <= 10 && s >= 0 && s <= 10 && p >= 0 && p <= 10;
     }
     function validCert(n) { return n is int && n >= 0 && n < 100000000; }
