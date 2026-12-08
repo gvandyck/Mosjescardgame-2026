@@ -4,7 +4,7 @@ Branch `feature/slab-trading`, with origin/bench-live up to f7322786 merged in. 
 without waiting. The release stopped at the rules deploy: the app's safety check refused the command. Nothing was
 deployed or pushed.
 
-Backup taken just before and checked complete: `Documents\Mosjes-backups6-12-08-before-swap`. At that moment the
+Backup taken just before and checked complete: `Documents/Mosjes-backups/2026-12-08-before-swap`. At that moment the
 live rules were the same as on bench-live, and all 38 real slabs passed what Swap needs.
 
 ## What a player gets
