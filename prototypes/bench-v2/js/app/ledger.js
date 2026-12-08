@@ -43,14 +43,17 @@
     return true;
   }
 
+  /* Totals can be another player's own writing (the Coins dev panel reads everyone's): only real numbers count. */
+  const num = (x) => (Number.isFinite(x) ? x : 0);
+
   /* The last n days up to today: { in, out, by, days: [{ day, in, out, by }] }, newest day first. */
   function sum(ledger, n) {
     const out = { in: 0, out: 0, by: {}, days: [] }, from = day(L.now() - (n - 1) * 864e5), all = (ledger && ledger.days) || {};
-    Object.keys(all).sort().reverse().filter((k) => k >= from).forEach((k) => {
-      const t = all[k];
-      out.in += t.in; out.out += t.out;
-      Object.keys(t.by || {}).forEach((r) => { out.by[r] = (out.by[r] || 0) + t.by[r]; });
-      out.days.push(Object.assign({ day: k }, t));
+    Object.keys(all).sort().reverse().filter((k) => k >= from && /^\d{4}-\d\d-\d\d$/.test(k)).forEach((k) => {
+      const t = all[k] || {}, by = {};
+      Object.keys(t.by || {}).forEach((r) => { by[r] = num(t.by[r]); out.by[r] = (out.by[r] || 0) + by[r]; });
+      out.in += num(t.in); out.out += num(t.out);
+      out.days.push({ day: k, in: num(t.in), out: num(t.out), by });
     });
     return out;
   }
