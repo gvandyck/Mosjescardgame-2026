@@ -45,17 +45,17 @@ async function finger(page, from, to, ms) {
 test('the tear follows the finger: faster is louder, holding still and letting go are silent', async ({ page }) => {
   const errors = await player(page, 'on');
   const slow = await finger(page, 0.02, 0.15, 900);
-  expect(slow.loudest).toBeGreaterThan(0.005);
+  expect(slow.loudest).toBeGreaterThan(0.001);
   await page.waitForTimeout(400);                       // finger still down, not moving
   const before = await tear(page);
   await page.waitForTimeout(300);
   const held = await tear(page);
   expect(held.grains).toBe(before.grains);
-  expect(held.level).toBeLessThan(0.002);
+  expect(held.level).toBeLessThan(0.0004);
   await slow.lift();                                    // under 0.55: springs back, silent
   await page.waitForTimeout(300);
   expect((await tear(page)).held).toBe(false);
-  expect((await tear(page)).level).toBeLessThan(0.002);
+  expect((await tear(page)).level).toBeLessThan(0.0004);
   const fast = await finger(page, 0.02, 0.5, 150);
   expect(fast.loudest).toBeGreaterThan(slow.loudest * 1.5);
   await fast.lift();
@@ -68,7 +68,8 @@ test('Rip it open plays the tear too and the pack still opens', async ({ page })
   await page.locator('#screen [data-do=rip]').tap();
   let loudest = 0;
   for (let i = 0; i < 25; i++) { await page.waitForTimeout(30); loudest = Math.max(loudest, (await tear(page)).level); }
-  expect(loudest).toBeGreaterThan(0.03);
+  expect(loudest).toBeGreaterThan(0.006);
+  expect(loudest).toBeLessThan(0.08);   // kept quiet
   await expect.poll(() => page.locator('#screen').getAttribute('data-step')).toBe('reveal');
   expect((await tear(page)).held).toBe(false);
   expect(errors).toEqual([]);
