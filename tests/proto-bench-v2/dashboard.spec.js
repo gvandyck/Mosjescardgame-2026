@@ -148,6 +148,7 @@ test.describe('Desktop 1920x1080', () => {
     await expect(page.locator('#screen a.dash-logo')).toHaveAttribute('href', '#dashboard');   // the logo goes Home (7 Dec)
     const hero = await page.locator('#screen .hero-battle').boundingBox(), glory = await page.locator('#screen .dglory').boundingBox();
     expect(glory.x).toBeGreaterThan(hero.x + hero.width);
+    await expect(page.locator('#screen .dglory-slab + *')).toHaveCount(0);   // no coin value under the slab (Gandalf, 8 Dec)
     const worth = await page.locator('#screen .dworth').boundingBox(), wheel = await page.locator('#screen [data-wheel-box]').boundingBox();
     expect(worth.y).toBeGreaterThan(hero.y + hero.height);   // the account worth line under the Battle panel
     expect(wheel.y).toBeGreaterThan(glory.y + glory.height);   // the wheel under the slab
