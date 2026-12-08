@@ -1,7 +1,7 @@
 // Bench v2 Weekend Trader online (8 Dec 2026): two friends on the Firebase emulator, through the real screens, the real
 // online code (js/market/ruil-fire.js, sign-fire.js) and the real firestore.rules. The admin moves the shared clock to
-// Friday evening; both see the same request; one trades; the weekend's autograph count is shared; what he took reaches the
-// Market a week later; Monday he is gone.
+// an evening he is in town; both see the same request; one trades; the weekend's autograph count is shared; what he took reaches the
+// Market a week later; the day after he is gone.
 // Run: npm run test:bench-cloud. On other emulator ports (when 8080 / 9099 are in use): EMU_FS=8181 EMU_AUTH=9199.
 import { test, expect } from '@playwright/test';
 
@@ -115,7 +115,7 @@ test('a weekend at the Trader, online: trade, shared autograph count, his slabs 
   const again = await a.evaluate(([n]) => MarketService.ruilTrade(0, Array.from({ length: n }, (_, i) => 'gb' + i)), [r.count]);
   expect(again.error).toContain('already');
   await a.evaluate(() => Shell.go('trader'));
-  await expect(a.locator('.tr-who')).toContainText('Done for this weekend');
+  await expect(a.locator('.tr-who')).toContainText('Done for today');
 
   // autographs: gold by Gandalf, silver by Coert, one shared count
   await a.locator('[data-sign]').click();
@@ -123,7 +123,7 @@ test('a weekend at the Trader, online: trade, shared autograph count, his slabs 
   const signedId = await a.locator('.tr-pk.on').getAttribute('data-slab');
   await a.locator('[data-next]').click();
   await a.locator('[data-write]').click();
-  await expect(a.locator('.tr-mid .tr-note')).toHaveText('4 of 5 left this weekend.', { timeout: 20000 });
+  await expect(a.locator('.tr-mid .tr-note')).toHaveText('4 of 5 left today.', { timeout: 20000 });
   await saved(a);
   ga = await mine(request, 'Gandalf');
   expect(ga.coins).toBe(250000);
@@ -135,7 +135,7 @@ test('a weekend at the Trader, online: trade, shared autograph count, his slabs 
   await b.locator('[data-sign]').click();
   await b.locator('[data-next]').click();
   await b.locator('[data-write]').click();
-  await expect(b.locator('.tr-mid .tr-note')).toHaveText('3 of 5 left this weekend.', { timeout: 20000 });
+  await expect(b.locator('.tr-mid .tr-note')).toHaveText('3 of 5 left today.', { timeout: 20000 });
   await saved(b);
   expect((await mine(request, 'Coert')).coins).toBe(300000);
   expect((await docs(request, 'signWeeks'))[0].n).toBe(2);
@@ -155,7 +155,7 @@ test('a weekend at the Trader, online: trade, shared autograph count, his slabs 
   await expect.poll(async () => (await docs(request, 'weekendHold')).length, { timeout: 30000 }).toBe(0);
   expect((await docs(request, 'stock')).filter((s) => s._id.startsWith('w-'))).toHaveLength(r.count);
 
-  // Monday: he is gone, and sells nothing
+  // the day after: he is gone, and sells nothing
   await clock(a, 'monday');
   await a.evaluate(() => Shell.go('trader'));
   await expect(a.locator('.tr-who')).toContainText('He is not in town', { timeout: 20000 });

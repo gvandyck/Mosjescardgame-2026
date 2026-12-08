@@ -140,9 +140,9 @@
       if (n.newOffers) bits.push(plural(n.newOffers, 'new Trade offer', 'new Trade offers'));
       const news = el.querySelector('[data-market-news]');
       if (news && bits.length) { news.innerHTML = '<b>' + bits.join(' · ') + '</b>'; news.hidden = false; news.closest('.dmarket').classList.add('is-new'); }
-      /* The wide Lobby has no Market panel: the news is a gold count on the menu's Market item. */
-      const tab = !news && bits.length && el.querySelector('.dash-top .dnav a[href="#market"]'), count = (n.fresh || 0) + (n.sold || 0) + (n.newDeals || 0) + (n.newOffers || 0);
-      if (tab && !tab.querySelector('.mk-dot')) { tab.insertAdjacentHTML('beforeend', ' <i class="mk-dot" data-market-news>' + count + '</i>'); tab.title = bits.join(' · '); }
+      /* The wide Lobby has no Market panel: new Trade offers are a gold count on the menu's Market item, nothing else (Gandalf, 8 Dec). */
+      const tab = !news && n.newOffers && el.querySelector('.dash-top .dnav a[href="#market"]');
+      if (tab && !tab.querySelector('.mk-dot')) { tab.insertAdjacentHTML('beforeend', ' <i class="mk-dot" data-market-news>' + n.newOffers + '</i>'); tab.title = plural(n.newOffers, 'new Trade offer', 'new Trade offers'); }
       const top = el.querySelector('[data-market-banners]');
       if (!top) return;
       top.innerHTML = global.MosjesChallenge.bar(Save.me()) + traderBar() + hot +

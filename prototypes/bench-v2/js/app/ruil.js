@@ -1,9 +1,10 @@
-/* Bench v2: the Weekend Trader (docs/coin-sinks/PLAN.md phase 4). A trader who visits Friday 18:00 to Sunday 23:59
-   (Amsterdam), takes slabs and gives a Traded Slab: one random card, the same for everyone, as a Wavey graded 10 with the
+/* Bench v2: the Weekend Trader (docs/coin-sinks/PLAN.md phase 4). A trader who visits one evening a week, 18:00 to midnight
+   (Amsterdam), on a random day, takes slabs and gives a Traded Slab: one random card, the same for everyone, as a Wavey graded 10 with the
    ObbyHouse autograph, its own version, never for sale. Nothing is destroyed: he puts the slabs he took on the Market a
-   week later (the market service holds them). Gandalf, 8 Dec: one request a weekend.
+   week later (the market service holds them). Gandalf, 8 Dec: one request a visit; never two days in a row.
    Numbers: js/app/sinks-config.js `ruil`. Pure: clock, cards, prices and dice come in.
-   MosjesRuil.hours(now) → { week, open, opensAt, closesAt }
+   MosjesRuil.hours(now) → { week, open, opensAt, closesAt } (opensAt/closesAt: this visit, or the next one)
+   MosjesRuil.dayOf(week) → his day, 0 = Monday · when(now) → 'today' | 'Thursday' | 'Sunday 20 Dec'
    MosjesRuil.visit(week) → { week, requests: [{ kind, label, count, minGrade, finishes, cards, minValue, prize }] }
    MosjesRuil.clean(requests) → a checked copy of a stored request list, or null (online: strangers can write it)
    MosjesRuil.fits(slab, request) · check(p, request, slabIds, sellOf) → { slabs, value } | { error } · done(p, week) → [slot]
@@ -20,11 +21,36 @@
   const TYPES = ['Physical', 'Digital', 'Creative'];
   const finishOf = (s) => s.finish || (s.holo ? 'holo' : 'normal');
 
+  /* His day in a week, 0 = Monday: random but the same for everyone. A Monday right after a Sunday moves up (never to a
+     Sunday, so one step back is enough). firestore.rules do the same sum (ruilDay). */
+  function roll(week) {
+    const a = (week * 7919) % 1000003;
+    return (((a * a + week) % 1000003) * 7919) % 1000003 % 7;
+  }
+  function dayOf(week) {
+    const fixed = C().fixedDays;
+    if (week in fixed) return fixed[week];
+    const d = roll(week);
+    return d === 0 && !((week - 1) in fixed) && roll(week - 1) === 6 ? 1 + (week % 5) : d;
+  }
+
   function hours(now) {
-    const c = C(), t = T(), at = t.parts(now);
-    const day = t.dayStart(t.weekStart(now) + c.openDay * t.DAY + 12 * t.HOUR);   // that Friday, 00:00
-    return { week: t.weekNo(now), open: at.wd > c.openDay || (at.wd === c.openDay && at.h >= c.openHour),
-      opensAt: day + c.openHour * t.HOUR, closesAt: t.nextMonday(now) };
+    const c = C(), t = T(), week = t.weekNo(now);
+    const inWeek = (n) => {   // the visit n weeks from this one
+      const day = t.dayStart(t.weekStart(now) + (n * 7 + dayOf(week + n)) * t.DAY + 12 * t.HOUR);
+      return { opensAt: day + c.openHour * t.HOUR, closesAt: t.nextDay(day + 12 * t.HOUR) };
+    };
+    let v = inWeek(0);
+    if (now >= v.closesAt) v = inWeek(1);
+    return { week, open: now >= v.opensAt && now < v.closesAt, opensAt: v.opensAt, closesAt: v.closesAt };
+  }
+
+  /* The day he comes next, as a player reads it. A week or more ahead gets the date too. */
+  function when(now) {
+    const t = T(), at = hours(now).opensAt, days = Math.round((t.dayStart(at) - t.dayStart(now)) / t.DAY);
+    if (days === 0) return 'today';
+    const say = (o) => new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'Europe/Amsterdam' }, o)).format(new Date(at));
+    return say({ weekday: 'long' }) + (days >= 7 ? ' ' + say({ day: 'numeric', month: 'short' }) : '');
   }
 
   /* The same week always gives the same visit (mulberry32). */
@@ -107,7 +133,7 @@
   function trade(p, o) {
     const r = o.visit.requests[o.slot];
     if (!r) return { error: 'He asks nothing like that.' };
-    if (done(p, o.visit.week).indexOf(o.slot) >= 0) return { error: 'You already did this one. He is back next Friday.' };
+    if (done(p, o.visit.week).indexOf(o.slot) >= 0) return { error: 'You already did this one.' };
     const ok = check(p, r, o.ids, o.sellOf);
     if (ok.error) return ok;
     const gone = new Set(o.ids);
@@ -135,5 +161,5 @@
 
   const owned = (p) => Array.from(new Set(((p && p.slabs) || []).filter((s) => s.ruil).map((s) => s.cardId)));
 
-  global.MosjesRuil = { hours, visit, clean, fits, check, done, trade, shelved, owned };
+  global.MosjesRuil = { hours, dayOf, when, visit, clean, fits, check, done, trade, shelved, owned };
 })(typeof window !== 'undefined' ? window : globalThis);

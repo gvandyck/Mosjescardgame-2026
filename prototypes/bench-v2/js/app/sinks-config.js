@@ -56,13 +56,13 @@
     sign: { prices: { silver: 100000, gold: 150000 }, perWeek: 5, trader: 'obby', player: 'player' },
 
     /* ---------- Phase 4: Weekend Trader (js/app/ruil.js) ----------
-       Friday openHour:00 to Sunday 23:59, Amsterdam. Gandalf, 8 Dec: one request a weekend; the prize is one random card
+       One evening a week, openHour:00 to midnight, Amsterdam, on a random day, never two days in a row. Gandalf, 8 Dec: one request a visit; the prize is one random card
        (the same for everyone), always a Wavey graded 10 with the ObbyHouse autograph. He keeps what you hand in and puts it
-       on the Market `holdDays` later. firestore.rules repeat the opening time, the hold and the most slabs (5). */
+       on the Market `holdDays` later. firestore.rules repeat the days, the opening time, the hold and the most slabs (5). */
     ruil: {
-      openDay: 4,            // 0 = Monday, so 4 = Friday
+      fixedDays: { 2971: 2 },   // weeks with a chosen day (0 = Monday): his first visit is Wednesday 9 Dec 2026
       openHour: 18,
-      perVisit: 1,           // requests a weekend (at most 3), each with its own prize
+      perVisit: 1,           // requests a visit (at most 3), each with its own prize
       holdDays: 7,           // how long the slabs he took stay off the Market
       prizes: null,          // card ids that can be the prize; null = every card, The Protector too
       /* One of these is asked, picked by the week. minValue = what the slabs must sell for together.

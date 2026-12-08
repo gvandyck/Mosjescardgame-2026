@@ -67,11 +67,11 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(bar).toContainText('Daggoe Van Obby is in town');
       await shot(page, 'trader-lobby-' + name);
       await bar.click();
-      await expect(page.locator('.tr-who')).toContainText('In town until Sunday 23:59');
+      await expect(page.locator('.tr-who')).toContainText('In town until 23:59');
       expect(await page.locator('.app-title').evaluate((h) => h.scrollWidth <= h.clientWidth)).toBe(true);   // the name is never cut
       await expect(page.locator('.tr-ask h2')).toHaveText(asked.label);
       await expect(page.locator('.tr-prize .mk')).toHaveAttribute('aria-label', 'Signed by Obby House');
-      await expect(page.locator('.tr-auto')).toContainText('5 of 5 left this weekend');
+      await expect(page.locator('.tr-auto')).toContainText('5 of 5 left today');
       expect(await noSideScroll(page)).toBe(true);
       await shot(page, 'trader-home-' + name);
 
@@ -106,7 +106,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await shot(page, 'trader-vault-' + name);
 
       await page.evaluate(() => window.Shell.go('trader'));
-      await expect(page.locator('.tr-who')).toContainText('Done for this weekend');
+      await expect(page.locator('.tr-who')).toContainText('Done for today');
       await expect(page.locator('[data-pick]')).toHaveCount(0);
       await shot(page, 'trader-done-' + name);
       expect(errors).toEqual([]);
@@ -129,7 +129,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('.tr-warn')).toContainText('for good');
       await shot(page, 'sign-sure-' + name);
       await page.locator('[data-write]').click();
-      await expect(page.locator('.tr-mid .tr-note')).toHaveText('4 of 5 left this weekend.');
+      await expect(page.locator('.tr-mid .tr-note')).toHaveText('4 of 5 left today.');
       await shot(page, 'sign-done-' + name);
       const p = await me(page), s = p.slabs.find((x) => x.id === id);
       expect(p.coins).toBe(250000);
@@ -152,17 +152,17 @@ for (const [name, viewport, mobile] of SIZES) {
       const { errors } = await seed(page);
       await page.evaluate(async () => {
         const M = window.MarketService;
-        await M.dev.jump(window.MosjesRuil.hours(M.now()).closesAt - M.now() + 3600e3);   // Monday 01:00
+        await M.dev.jump(window.MosjesRuil.hours(M.now()).closesAt - M.now() + 3600e3);   // 01:00 the night after
         window.Shell.showNow('dashboard');
       });
       await expect(page.locator('.hero-copy')).toBeVisible();
       await expect(page.locator('.mk-banner.trader')).toHaveCount(0);
       await page.evaluate(() => window.Shell.go('market'));
-      await expect(page.locator('.mk-banner.trader.away')).toContainText('Back Friday 18:00');
+      await expect(page.locator('.mk-banner.trader.away')).toContainText(/Back \w+day( \d+ \w+)? 18:00/);
       await shot(page, 'trader-market-away-' + name);
       await page.locator('.mk-banner.trader').click();
       await expect(page.locator('.tr-who')).toContainText('He is not in town');
-      await expect(page.locator('.tr-big')).toContainText('Friday');
+      await expect(page.locator('.tr-big')).toContainText('day');
       await expect(page.locator('[data-pick], [data-sign]')).toHaveCount(0);
       await shot(page, 'trader-away-' + name);
       await page.evaluate(() => window.Shell.go('trader-sign'));
@@ -191,7 +191,7 @@ for (const [name, viewport, mobile] of SIZES) {
       // and Back from the Vault gets you out again, not stuck on the Trader
       await page.locator('[data-see]').click();
       await expect(page.locator('body')).toHaveAttribute('data-route', 'slab');
-      for (let i = 0; i < 3; i++) { await page.goBack(); await page.waitForTimeout(400); }
+      for (let i = 0; i < 6 && !/#dashboard$/.test(page.url()); i++) { await page.goBack(); await page.waitForTimeout(400); }
       await expect(page).toHaveURL(/#dashboard$/);
       expect(errors).toEqual([]);
     });

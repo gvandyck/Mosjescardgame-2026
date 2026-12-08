@@ -2,7 +2,7 @@
    this weekend with the slab you get, and "Your name on a slab". Away: when he is back. The trade is js/app/trader-pick.js,
    the autograph js/app/trader-sign.js; the way in is js/app/trader-banner.js.
    MosjesTrader: page(title, back, body), num(n), prizeSlab(cardId), preview(slab, ink) = your name tried on a slab,
-   signable(p, slab) → false when it can't be signed, nameDraws(name), arm(el, selector) = a "Sure?" button wakes late. */
+   signable(p, slab) → false when it can't be signed, nameDraws(name), arm(el, selector) = "Sure?" buttons wake late. */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
@@ -20,18 +20,18 @@
   const preview = (slab, ink) => Object.assign({}, slab, { signedBy: 'player', sign: Object.assign({ x: .5, y: .5, r: 0, at: 0, name: Save.me().name }, ink === 'gold' ? { ink } : {}) });
   const nameDraws = (name) => !!global.MosjesHand.name(String(name || ''));
   const signable = (p, s) => !global.MosjesSigning.blocked(p, s);
-  /* A "Sure?" button wakes up a moment later, so a double tap on the button before it can't pay or hand over. */
+  /* The "Sure?" buttons wake up a moment later, so a double tap on the button before them can't pay, hand over or
+     jump straight back. */
   function arm(el, selector) {
-    const b = el.querySelector(selector);
-    if (!b || b.disabled) return;   // disabled already: busy
-    b.disabled = true;
-    setTimeout(() => { b.disabled = false; }, 600);
+    const list = Array.from(el.querySelectorAll(selector)).filter((b) => !b.disabled);   // disabled already: busy
+    list.forEach((b) => { b.disabled = true; });
+    setTimeout(() => list.forEach((b) => { b.disabled = false; }), 600);
   }
 
   function ask(r, slot, p) {
     const have = p.slabs.filter((s) => global.MosjesRuil.fits(s, r)).length;
     const enough = have >= r.count;
-    return '<section class="glass tr-panel tr-ask" aria-label="His request"><span class="tr-kicker">This weekend he wants</span>' +
+    return '<section class="glass tr-panel tr-ask" aria-label="His request"><span class="tr-kicker">Today he wants</span>' +
       '<h2>' + esc(r.label) + '</h2>' + (r.minValue ? '<p>' + (r.count === 1 ? 'It must' : 'Together they must') + ' sell for at least ' + num(r.minValue) + '.</p>' : '') +
       '<div class="tr-mid"><span class="tr-kicker">You get</span><div class="tr-prize">' + S().slab(prizeSlab(r.prize), { width: 'var(--tr-prize)', holo: true }) + '</div>' +
       '<p class="tr-note">A Traded Slab. Everyone is offered this card. It can never be sold.</p></div>' +
@@ -42,18 +42,18 @@
   function autograph(p, info) {
     const silver = info.prices.silver, free = p.slabs.filter((s) => signable(p, s));
     const shown = free.find((s) => s.id === (p.slabVault || {}).featured) || free[0];
-    const why = !nameDraws(p.name) ? 'You need a name to sign' : !info.left ? 'No autographs left this weekend'
+    const why = !nameDraws(p.name) ? 'You need a name to sign' : !info.left ? 'No autographs left today'
       : !free.length ? 'You have no slab to sign' : p.coins < silver ? 'You need ' + num(silver - p.coins) + ' more' : '';
     return '<section class="glass tr-panel tr-auto" aria-label="Your name on a slab"><div class="tr-mine">' +
       (shown ? '<div class="tr-thumb" aria-hidden="true">' + S().slab(preview(shown), { width: 'var(--tr-thumb)' }) + '</div>' : '') +
       '<div><h3>Your name on a slab</h3><p>Silver ' + num(silver) + '<br>Gold ' + num(info.prices.gold) + '</p>' +
-      '<p>' + info.left + ' of ' + info.perWeek + ' left this weekend, for all players.</p></div></div>' +
+      '<p>' + info.left + ' of ' + info.perWeek + ' left today, for all players.</p></div></div>' +
       '<button class="btn big" data-sign' + (why ? ' disabled' : '') + '>' + (why || 'Sign a slab') + '</button></section>';
   }
 
+  const when = () => global.MosjesRuil.when(M().now ? M().now() : Date.now());
   const away = () => who('He is not in town', 'Even weg.') +
-    '<section class="glass tr-panel tr-mid"><span class="tr-kicker">Back</span><div class="tr-big">Friday<br>18:00</div>' +
-    '<p class="tr-note">What he wants stays a surprise until then.<br>Autographs are only sold while he is here.</p></section>';
+    '<section class="glass tr-panel tr-mid"><span class="tr-kicker">Back</span><div class="tr-big">' + esc(when()).replace(' ', '<br>').replace(' ', '&nbsp;') + '<br>18:00</div></section>';
 
   async function render(el) {
     el.innerHTML = page('Daggoe Van Obby', 'market', '<p class="mk-loading">Looking for him…</p>');
@@ -70,10 +70,10 @@
     if (!v.open) { el.innerHTML = page('Daggoe Van Obby', 'market', away()); return; }
     const p = Save.me(), todo = v.requests.map((r, slot) => ({ r, slot })).filter((x) => v.done.indexOf(x.slot) < 0);
     /* v.broken: the stored request failed MosjesRuil.clean (js/market/ruil-fire.js); autographs still work. */
-    const asks = v.broken ? '<section class="glass tr-panel tr-broken"><p class="tr-note">Something is wrong with what he asks this weekend. Gandalf can reset it.</p></section>'
+    const asks = v.broken ? '<section class="glass tr-panel tr-broken"><p class="tr-note">Something is wrong with what he asks today. Gandalf can reset it.</p></section>'
       : todo.map((x) => ask(x.r, x.slot, p)).join('');
     el.innerHTML = page('Daggoe Van Obby', 'market',
-      (asks ? who('In town until Sunday 23:59', 'Mooie slabs heb je daar.') : who('Done for this weekend', 'Tot vrijdag.')) +
+      (asks ? who('In town until 23:59', 'Mooie slabs heb je daar.') : who('Done for today', 'Tot ziens.')) +
       '<div class="tr-cols' + (asks ? '' : ' one') + '">' + (asks ? '<div class="tr-col">' + asks + '</div>' : '') +
       '<div class="tr-col">' + autograph(p, info) + '</div></div>');
     el.onclick = (ev) => {

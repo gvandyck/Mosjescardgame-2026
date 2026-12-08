@@ -5,7 +5,7 @@
    p is the rip's own 0–1 progress. Loudness follows the screen pixels torn per second. */
 (function (global) {
   'use strict';
-  const VOL = 0.8;                       // 0–1, the level Gandalf picked on the test page
+  const VOL = 0.12;                      // 0–1; 85% under the test page's level (8 Dec, Gandalf: 80% less, then 25% less)
   const PER_PX = 0.62;                   // cracks per torn pixel
   const SLOW = 30, FAST = 1500;          // torn px per second: SLOW and under is a crawl, FAST and over is full strength
   const MAX_PER_S = 520, WINDOW = 0.06, SLEEP_MS = 1500;

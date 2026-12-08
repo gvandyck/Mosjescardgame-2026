@@ -318,7 +318,7 @@
       const s = W.tick(), p = me(), seen = (p && s.seen[p.id]) || {}, now = W.now();
       const t = s.trending && now >= s.trending.starts && now < s.trending.ends ? clone(s.trending) : null;
       const open = s.deals.filter((d) => !d.soldTo && d.ends > now);
-      const offers = p && s.offers[p.id] && s.offers[p.id].week === T().cycleKey(now, cyc()) ? s.offers[p.id].list.filter((o) => !o.done && !seen[o.id]).length : 0;
+      const offers = p && s.offers[p.id] && s.offers[p.id].week === T().cycleKey(now, cyc()) ? s.offers[p.id].list.filter((o) => !o.done && !seen[o.id] && settle(o).ok).length : 0;
       return ok(Object.assign({ now, trending: t, newDeals: open.filter((d) => !seen[d.id]).length, newOffers: offers },
         global.MosjesRivals.news({ shelf: s.stock.map(shelf), sales: s.sales, since: since || 0, now })));
     },

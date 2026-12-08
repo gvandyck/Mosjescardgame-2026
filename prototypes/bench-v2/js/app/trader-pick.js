@@ -71,7 +71,7 @@
     fitting.sort((a, b) => st.values[a.id] - st.values[b.id]);   // the cheapest first: what you would rather lose
     el.innerHTML = T().page(title(), 'trader', st.step === 'sure' ? sureView(p) : st.step === 'done' ? doneView() : pickView(p, fitting));
     el.onclick = (ev) => click(el, ev);
-    if (st.step === 'sure') T().arm(el, '[data-give]');
+    if (st.step === 'sure') T().arm(el, '[data-give], [data-keep]');
   }
 
   async function click(el, ev) {

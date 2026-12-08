@@ -249,9 +249,8 @@ test.describe('desktop 1920x1080', () => {
     await expect(banner).toContainText('Grade 10 is for sale');
     await expect(banner).toContainText('👀 ' + rival.replace(/^Trader /, '') + ' · 2 h left');
     const tab = page.locator('#screen .dash-top .dnav a[href="#market"]');   // the wide Lobby: the news is a count on the menu's Market item
-    await expect(tab.locator('[data-market-news]')).toBeVisible();
-    await expect(tab).toHaveAttribute('title', /1 new on the shelf/);
-    await expect(tab).not.toHaveAttribute('title', /while you were away/);
+    await expect(tab).toHaveAttribute('title', /^\d+ new Trade offers?$/);   // the menu counts Trade offers only (8 Dec): nothing about the new slab on the shelf
+    await expect(tab.locator('[data-market-news]')).toHaveText(/^\d+$/);
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(1080);   // the lobby still fits the screen
     if (SHOTS) await page.screenshot({ path: SHOTS + '/dashboard-hot-1920.png' });
     await go(page, 'market');
@@ -309,7 +308,15 @@ test.describe('desktop 1920x1080', () => {
     expect(await page.evaluate(() => { const T = window.MosjesMarketTime, n = window.MarketService.now(); return n - T.dayStart(n); })).toBeLessThan(5 * 60e3);
     await go(page, 'dashboard');
     await expect(page.locator('#screen .dnav a[href="#market"]')).toHaveCount(1);
-    await expect(page.locator('#screen .dash-top .dnav a[href="#market"]')).toHaveAttribute('title', /new Trade offer/);   // A new day: fresh offers (the board redrew, so the new deals count as seen)
+    await expect(page.locator('#screen .dash-top .dnav a[href="#market"]')).toHaveAttribute('title', /^\d+ new Trade offers?$/);   // A new day: fresh offers (the board redrew, so they are made); the hover names nothing else
+    const dot = page.locator('#screen .dash-top .dnav a[href="#market"] .mk-dot');
+    expect(+(await dot.textContent())).toBe(await page.evaluate(async () => (await window.MarketService.getTradeOffers()).offers.filter((o) => o.isNew).length));
+    await go(page, 'market-trades');
+    await expect(page.locator('#screen .mk-trades')).toBeVisible();
+    await go(page, 'dashboard');
+    await expect(page.locator('#screen .mk-banners')).toBeVisible();
+    await page.waitForTimeout(500);   // the news arrives after the screen
+    await expect(dot).toHaveCount(0);   // seen: no number
     expect(errors).toEqual([]);
   });
 });
