@@ -28,14 +28,17 @@
 
   function tryView(p) {
     const s = p.slabs.find((x) => x.id === st.id), no = why(p, s);
+    /* The pens and the button stick to the top while you scroll a long vault (css .tr-dock). */
     return (st.msg ? '<p class="mk-msg" role="status">' + esc(st.msg) + '</p>' : '') +
       '<div class="tr-sign"><div class="tr-try">' + (s ? S().slab(T().signable(p, s) ? T().preview(s, st.ink) : s, { width: 'var(--tr-big)', holo: true }) : '') + '</div>' +
-      '<div class="tr-side"><div class="tr-pens">' + pen('silver', 'Silver') + pen('gold', 'Gold') + '</div>' +
-      '<button class="btn primary big" data-next' + (no ? ' disabled' : '') + '>' + (no || 'Sign for ' + T().num(price())) + '</button>' +
-      '<section class="glass tr-panel"><div class="tr-vault">' + p.slabs.slice().sort((a, b) => b.at - a.at).map((x) =>
-        '<button class="tr-pk' + (x.id === st.id ? ' on' : '') + (T().signable(p, x) ? '' : ' dim') + '" data-slab="' + esc(x.id) + '" aria-pressed="' + (x.id === st.id) + '" aria-label="' +
-        esc(global.MosjesMarketUI.cardName(x.cardId) + ', grade ' + x.grade + (x.signedBy ? ', already signed' : x.listing ? ', listed for players' : '')) + '">' +
-        S().slab(x, { width: 'var(--tr-pk)' }) + '</button>').join('') + '</div></section></div></div>';
+      '<div class="tr-side"><div class="tr-dock"><div class="tr-pens">' + pen('silver', 'Silver') + pen('gold', 'Gold') + '</div>' +
+      '<button class="btn primary big" data-next' + (no ? ' disabled' : '') + '>' + (no || 'Sign for ' + T().num(price())) + '</button></div>' +
+      '<section class="glass tr-panel"><div class="tr-vault">' + p.slabs.slice().sort((a, b) => b.at - a.at).map((x) => {
+        const not = x.signedBy ? 'Signed' : x.listing ? 'For sale' : '';
+        return '<button class="tr-pk' + (x.id === st.id ? ' on' : '') + (T().signable(p, x) ? '' : ' dim') + '" data-slab="' + esc(x.id) + '" aria-pressed="' + (x.id === st.id) + '" aria-label="' +
+          esc(global.MosjesMarketUI.cardName(x.cardId) + ', grade ' + x.grade + (x.signedBy ? ', already signed' : x.listing ? ', listed for players' : '')) + '">' +
+          S().slab(x, { width: 'var(--tr-pk)' }) + (not ? '<span>' + not + '</span>' : '') + '</button>';
+      }).join('') + '</div></section></div></div>';
   }
 
   function sureView(p) {
@@ -54,6 +57,7 @@
     const p = Save.me();
     el.innerHTML = T().page(TITLE[st.step], 'trader', st.step === 'sure' ? sureView(p) : st.step === 'done' ? doneView() : tryView(p));
     el.onclick = (ev) => click(el, ev);
+    if (st.step === 'sure') T().arm(el, '[data-write], [data-back]');
   };
 
   async function render(el) {
@@ -61,7 +65,7 @@
       el.innerHTML = T().page(TITLE.try, 'trader', '<p class="mk-loading">Loading…</p>');
       const info = await M().signInfo(null);
       if (Shell.current() !== 'trader-sign') return;
-      if (info.error || !info.open) return Shell.go('trader');
+      if (info.error || !info.open) return Shell.showNow('trader');   // replaces: Back never loops
       st.info = info;
       const p = Save.me(), free = p.slabs.filter((s) => T().signable(p, s));
       const first = free.find((s) => s.id === (p.slabVault || {}).featured) || free[0] || p.slabs[0];
@@ -83,8 +87,9 @@
       global.scrollTo(0, scroll);
       return el.querySelector(keep).focus({ preventScroll: true });
     }
-    if (b.hasAttribute('data-next')) { st.step = 'sure'; return draw(el); }
-    if (b.hasAttribute('data-back')) { st.step = 'try'; return draw(el); }
+    /* "Sure?" opens at the top, whole; "Not now" goes back to where you were in your vault. */
+    if (b.hasAttribute('data-next')) { st.step = 'sure'; st.at = global.scrollY; draw(el); return global.scrollTo(0, 0); }
+    if (b.hasAttribute('data-back')) { st.step = 'try'; draw(el); return global.scrollTo(0, st.at || 0); }
     if (b.hasAttribute('data-done')) return Shell.go('trader');
     if (!b.hasAttribute('data-write')) return;
     st.busy = true;
@@ -101,7 +106,7 @@
       st.made = out.slab;
       st.info = Object.assign({}, st.info, { left: out.left });
     }
-    if (Shell.current() === 'trader-sign') draw(el);
+    if (Shell.current() === 'trader-sign') { draw(el); global.scrollTo(0, 0); }
   }
 
   Shell.route('trader-sign', { render, needsPlayer: true, leave() { if (!st.busy) st = FRESH(); } });

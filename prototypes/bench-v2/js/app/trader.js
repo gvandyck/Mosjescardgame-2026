@@ -2,7 +2,7 @@
    this weekend with the slab you get, and "Your name on a slab". Away: when he is back. The trade is js/app/trader-pick.js,
    the autograph js/app/trader-sign.js; the way in is js/app/trader-banner.js.
    MosjesTrader: page(title, back, body), num(n), prizeSlab(cardId), preview(slab, ink) = your name tried on a slab,
-   signable(p, slab) → false when it can't be signed, nameDraws(name). */
+   signable(p, slab) → false when it can't be signed, nameDraws(name), arm(el, selector) = "Sure?" buttons wake late. */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
@@ -20,15 +20,22 @@
   const preview = (slab, ink) => Object.assign({}, slab, { signedBy: 'player', sign: Object.assign({ x: .5, y: .5, r: 0, at: 0, name: Save.me().name }, ink === 'gold' ? { ink } : {}) });
   const nameDraws = (name) => !!global.MosjesHand.name(String(name || ''));
   const signable = (p, s) => !global.MosjesSigning.blocked(p, s);
+  /* The "Sure?" buttons wake up a moment later, so a double tap on the button before them can't pay, hand over or
+     jump straight back. */
+  function arm(el, selector) {
+    const list = Array.from(el.querySelectorAll(selector)).filter((b) => !b.disabled);   // disabled already: busy
+    list.forEach((b) => { b.disabled = true; });
+    setTimeout(() => list.forEach((b) => { b.disabled = false; }), 600);
+  }
 
   function ask(r, slot, p) {
     const have = p.slabs.filter((s) => global.MosjesRuil.fits(s, r)).length;
     const enough = have >= r.count;
     return '<section class="glass tr-panel tr-ask" aria-label="His request"><span class="tr-kicker">Today he wants</span>' +
-      '<h2>' + esc(r.label) + '</h2>' + (r.minValue ? '<p>Together they must sell for at least ' + num(r.minValue) + '.</p>' : '') +
+      '<h2>' + esc(r.label) + '</h2>' + (r.minValue ? '<p>' + (r.count === 1 ? 'It must' : 'Together they must') + ' sell for at least ' + num(r.minValue) + '.</p>' : '') +
       '<div class="tr-mid"><span class="tr-kicker">You get</span><div class="tr-prize">' + S().slab(prizeSlab(r.prize), { width: 'var(--tr-prize)', holo: true }) + '</div></div>' +
       '<button class="btn primary big" data-pick="' + slot + '"' + (enough ? '' : ' disabled') + '>' +
-      (enough ? 'Pick your ' + (r.count === 1 ? 'slab' : 'slabs') : 'You have ' + have + ' of ' + r.count + ' that fit') + '</button></section>';
+      (enough ? 'Pick your ' + (r.count === 1 ? 'slab' : 'slabs') : 'You have ' + have + ' of ' + esc(r.count) + ' that fit') + '</button></section>';
   }
 
   function autograph(p, info) {
@@ -61,9 +68,12 @@
     }
     if (!v.open) { el.innerHTML = page('Daggoe Van Obby', 'market', away()); return; }
     const p = Save.me(), todo = v.requests.map((r, slot) => ({ r, slot })).filter((x) => v.done.indexOf(x.slot) < 0);
+    /* v.broken: the stored request failed MosjesRuil.clean (js/market/ruil-fire.js); autographs still work. */
+    const asks = v.broken ? '<section class="glass tr-panel tr-broken"><p class="tr-note">Something is wrong with what he asks today. Gandalf can reset it.</p></section>'
+      : todo.map((x) => ask(x.r, x.slot, p)).join('');
     el.innerHTML = page('Daggoe Van Obby', 'market',
-      (todo.length ? who('In town until 23:59', 'Mooie slabs heb je daar.') : who('Done for today', 'Tot ziens.')) +
-      '<div class="tr-cols' + (todo.length ? '' : ' one') + '">' + (todo.length ? '<div class="tr-col">' + todo.map((x) => ask(x.r, x.slot, p)).join('') + '</div>' : '') +
+      (asks ? who('In town until 23:59', 'Mooie slabs heb je daar.') : who('Done for today', 'Tot ziens.')) +
+      '<div class="tr-cols' + (asks ? '' : ' one') + '">' + (asks ? '<div class="tr-col">' + asks + '</div>' : '') +
       '<div class="tr-col">' + autograph(p, info) + '</div></div>');
     el.onclick = (ev) => {
       const pick = ev.target.closest('[data-pick]');
@@ -73,5 +83,5 @@
   }
 
   Shell.route('trader', { render, needsPlayer: true });
-  global.MosjesTrader = { page, num, prizeSlab, preview, signable, nameDraws };
+  global.MosjesTrader = { page, num, prizeSlab, preview, signable, nameDraws, arm };
 })(window, window.Shell, window.MosjesSave);

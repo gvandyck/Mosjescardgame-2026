@@ -42,7 +42,10 @@
 .slab.big .slab-txt b { font-size: 12px; }
 .slab.big .slab-grade b { font-size: 28px; }
 .slab.big .slab-grade i { font-size: 7px; }
-.slab-card { display: block; }
+.slab-card { display: block; position: relative; }
+/* The autograph hangs from the card (as wide as the case), so it starts below the label however tall that gets. */
+.slab .slab-card .mk-box { inset: 0 -5px; top: calc(var(--sw) * -.15); }
+.slab.big .slab-card .mk-box { inset: 0 -7px; top: calc(var(--sw) * -.15); }
 .slab-card .mc { --cw: calc(var(--sw) - 14px); margin: 0 auto; }
 .slab.big .slab-card .mc { --cw: calc(var(--sw) - 18px); }
 .slab-add { flex: none; width: 146px; min-height: 200px; border-radius: 12px; border: 2px dashed var(--ui-line); background: transparent; color: var(--ui-muted);

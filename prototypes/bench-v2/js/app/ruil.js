@@ -6,6 +6,7 @@
    MosjesRuil.hours(now) → { week, open, opensAt, closesAt } (opensAt/closesAt: this visit, or the next one)
    MosjesRuil.dayOf(week) → his day, 0 = Monday · when(now) → 'today' | 'Thursday' | 'Sunday 20 Dec'
    MosjesRuil.visit(week) → { week, requests: [{ kind, label, count, minGrade, finishes, cards, minValue, prize }] }
+   MosjesRuil.clean(requests) → a checked copy of a stored request list, or null (online: strangers can write it)
    MosjesRuil.fits(slab, request) · check(p, request, slabIds, sellOf) → { slabs, value } | { error } · done(p, week) → [slot]
    MosjesRuil.trade(p, { visit, slot, ids, sellOf, now, make, rng }) → { slab, given } | { error }   (in a change of the player)
    MosjesRuil.shelved(slab) → a slab as it goes on the shelf later (no owner, price stamp or undo).
@@ -98,6 +99,21 @@
     return { week, requests };
   }
 
+  /* Online, what he asks is a database document that any signed-in player can write first (firestore.rules only count
+     the entries), so no screen or trade uses it unchecked. Anything off: null. Extra fields are dropped. Cards and
+     finishes are only compared with your slabs (fits), so ones newer than this tab are fine. */
+  function clean(list) {
+    if (!Array.isArray(list) || list.length < 1 || list.length > 3) return null;
+    const known = new Set(P().cards().map((c) => c.id));
+    const num = (n, min, max) => typeof n === 'number' && n >= min && n <= max;
+    const words = (a) => Array.isArray(a) && a.length > 0 && a.every((x) => typeof x === 'string' && x.length > 0);
+    const sound = (r) => !!r && typeof r.kind === 'string' && typeof r.label === 'string' && r.label.length <= 80
+      && Number.isInteger(r.count) && num(r.count, 1, 5) && num(r.minGrade, 1, 10) && num(r.minValue, 0, 1e9)
+      && known.has(r.prize) && words(r.cards) && words(r.finishes);
+    return list.every(sound) ? list.map((r) => ({ kind: r.kind, label: r.label, count: r.count, minGrade: r.minGrade,
+      minValue: r.minValue, finishes: r.finishes.slice(), cards: r.cards.slice(), prize: r.prize })) : null;
+  }
+
   const fits = (s, r) => !!s && !s.ruil && !s.listing && r.cards.indexOf(s.cardId) >= 0 && s.grade >= r.minGrade && r.finishes.indexOf(finishOf(s)) >= 0;
 
   function check(p, r, ids, sellOf) {
@@ -146,5 +162,5 @@
 
   const owned = (p) => Array.from(new Set(((p && p.slabs) || []).filter((s) => s.ruil).map((s) => s.cardId)));
 
-  global.MosjesRuil = { hours, dayOf, when, visit, fits, check, done, trade, shelved, owned };
+  global.MosjesRuil = { hours, dayOf, when, visit, clean, fits, check, done, trade, shelved, owned };
 })(typeof window !== 'undefined' ? window : globalThis);

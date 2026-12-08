@@ -9,8 +9,19 @@ const SIZES = [['phone', { width: 395, height: 800 }, true], ['desktop', { width
 const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250); await page.screenshot({ path: SHOTS + '/' + name + '.png' }); } };
 const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-/* A player in the weekend, with one slab more than he asks for, one that doesn't fit, and coins for a gold pen. */
-async function seed(page) {
+/* Two quick taps (clicks on a computer) on the same spot. */
+async function doubleTap(page, locator, mobile) {
+  await locator.scrollIntoViewIfNeeded();
+  const b = await locator.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+  for (let i = 0; i < 2; i++) {
+    if (mobile) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
+    await page.waitForTimeout(100);
+  }
+}
+
+/* A player in the weekend, with one slab more than he asks for (plus `extra` more), one that doesn't fit, and coins
+   for a gold pen. */
+async function seed(page, extra = 0) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -20,7 +31,7 @@ async function seed(page) {
     window.MosjesSave.create('Gandalf');
     window.MosjesCollection.giveStarter('sterke-jongens');
   });
-  const asked = await page.evaluate(async () => {
+  const asked = await page.evaluate(async (more) => {
     const M = window.MarketService;
     await M.dev.reset();
     const h = window.MosjesRuil.hours(M.now());
@@ -33,12 +44,13 @@ async function seed(page) {
     window.MosjesSave.changeMe((p) => {
       for (let i = 0; i <= r.count; i++) p.slabs.push(slab('t' + i, r.cards[i % r.cards.length], 10, finish));
       p.slabs.push(slab('t9', unfit ? unfit.id : r.cards[0], unfit ? 10 : 5, 'normal'));
+      for (let i = 0; i < more; i++) p.slabs.push(slab('x' + i, r.cards[i % r.cards.length], 10, finish));
       p.coins = 400000;
       window.MosjesLevel.settle(p);
       p.xp.seen = window.MosjesLevel.of(p);
     });
     return { label: r.label, count: r.count, prize: r.prize };
-  });
+  }, extra);
   await page.goto(URL + '#dashboard');
   await page.reload();
   return { errors, asked };
@@ -132,6 +144,8 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('[data-next]')).toBeDisabled();
       await page.evaluate(() => window.Shell.go('slabs'));
       await expect(page.locator('.slab-tile[data-open="' + id + '"] .mk')).toBeVisible();
+      await page.evaluate(() => window.Shell.go('collection'));   // and on the Collection page, on the card
+      await expect(page.locator('.vault .slab[data-slab="' + id + '"] .slab-card .mk')).toBeVisible();
       await shot(page, 'sign-vault-' + name);
       expect(errors).toEqual([]);
     });
@@ -155,6 +169,54 @@ for (const [name, viewport, mobile] of SIZES) {
       await shot(page, 'trader-away-' + name);
       await page.evaluate(() => window.Shell.go('trader-sign'));
       await expect(page).toHaveURL(/#trader$/);
+      expect(errors).toEqual([]);
+    });
+
+    test('a double tap does not skip "Sure?": nothing is paid or handed over', async ({ page }) => {
+      const { errors, asked } = await seed(page);
+      await page.evaluate(() => window.Shell.go('trader-sign'));
+      await doubleTap(page, page.locator('[data-next]'), mobile);
+      await expect(page.locator('.tr-warn')).toContainText('for good');
+      await page.waitForTimeout(500);
+      expect((await me(page)).coins).toBe(400000);
+
+      await page.evaluate(() => window.Shell.go('trader'));
+      await page.locator('[data-pick]').click();
+      for (let i = 0; i < asked.count; i++) await page.locator('.tr-pk').nth(i).click();
+      await doubleTap(page, page.locator('[data-next]'), mobile);
+      await expect(page.locator('.tr-warn')).toContainText('You lose');
+      await page.waitForTimeout(500);
+      expect((await me(page)).slabs.filter((s) => s.ruil)).toEqual([]);
+      await page.locator('[data-give]').click();   // a tap a moment later does work
+      await expect(page.locator('.tr-won')).toBeVisible();
+
+      // and Back from the Vault gets you out again, not stuck on the Trader
+      await page.locator('[data-see]').click();
+      await expect(page.locator('body')).toHaveAttribute('data-route', 'slab');
+      for (let i = 0; i < 6 && !/#dashboard$/.test(page.url()); i++) { await page.goBack(); await page.waitForTimeout(400); }
+      await expect(page).toHaveURL(/#dashboard$/);
+      expect(errors).toEqual([]);
+    });
+
+    test('signing with a vault full of slabs: the pens and the button stay in reach', async ({ page }) => {
+      const { errors } = await seed(page, 30);
+      await page.evaluate(() => window.Shell.go('trader-sign'));
+      await page.locator('.tr-pk').last().scrollIntoViewIfNeeded();
+      await page.locator('.tr-pk').last().click();
+      await expect(page.locator('[data-next]')).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('[data-ink=gold]')).toBeInViewport({ ratio: 1 });
+      if (!mobile) await expect(page.locator('.tr-try .mk')).toBeInViewport();   // the preview stays beside the list
+      expect(await noSideScroll(page)).toBe(true);
+      await shot(page, 'sign-many-' + name);
+
+      // from deep in the vault, "Sure?" opens at the top, and "Not now" brings you back where you were
+      const deep = await page.evaluate(() => window.scrollY);
+      expect(deep).toBeGreaterThan(200);
+      await page.locator('[data-next]').click();
+      await expect(page.locator('.tr-warn')).toBeVisible();
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      await page.locator('[data-back]').click();
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(deep);
       expect(errors).toEqual([]);
     });
   });

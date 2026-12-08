@@ -11,7 +11,7 @@
 
   const total = () => st.ids.reduce((a, id) => a + (st.values[id] || 0), 0);
   const slabsOf = (p, ids) => ids.map((id) => p.slabs.find((s) => s.id === id)).filter(Boolean);
-  const these = (n) => (n === 1 ? 'this slab' : 'these ' + n);
+  const these = (n) => (n === 1 ? 'this slab' : 'these ' + esc(n));
 
   function pickView(p, fitting) {
     const r = st.r, sum = total(), short = r.count - st.ids.length;
@@ -23,7 +23,7 @@
           esc(global.MosjesMarketUI.cardName(s.cardId) + ', grade ' + s.grade + ', sells for ' + st.values[s.id]) + '">' +
           S().slab(s, { width: 'var(--tr-pk)' }) + '<span>' + T().num(st.values[s.id]) + '</span></button>';
       }).join('') + '</div>' +
-      '<div class="glass tr-foot"><div class="tr-total"><span>Together they sell for' + (r.minValue ? '<br><small>He wants ' + T().num(r.minValue) + ' or more</small>' : '') +
+      '<div class="glass tr-foot"><div class="tr-total"><span>' + (r.count === 1 ? 'It sells for' : 'Together they sell for') + (r.minValue ? '<br><small>He wants ' + T().num(r.minValue) + ' or more</small>' : '') +
       '</span><b data-total>' + T().num(sum) + '</b></div>' +
       '<button class="btn primary big" data-next' + (why ? ' disabled' : '') + '>' + (why || 'Trade ' + these(r.count)) + '</button></div>';
   }
@@ -55,7 +55,7 @@
       const v = await M().ruilVisit();
       if (Shell.current() !== 'trader-pick') return;
       const slot = !v.error && v.open ? (st.slot != null ? st.slot : v.requests.findIndex((_, i) => v.done.indexOf(i) < 0)) : -1;
-      if (slot < 0 || !v.requests[slot] || v.done.indexOf(slot) >= 0) return Shell.go('trader');
+      if (slot < 0 || !v.requests[slot] || v.done.indexOf(slot) >= 0) return Shell.showNow('trader');   // replaces: Back never loops
       st.slot = slot;
       st.r = v.requests[slot];
     }
@@ -71,6 +71,7 @@
     fitting.sort((a, b) => st.values[a.id] - st.values[b.id]);   // the cheapest first: what you would rather lose
     el.innerHTML = T().page(title(), 'trader', st.step === 'sure' ? sureView(p) : st.step === 'done' ? doneView() : pickView(p, fitting));
     el.onclick = (ev) => click(el, ev);
+    if (st.step === 'sure') T().arm(el, '[data-give], [data-keep]');
   }
 
   async function click(el, ev) {
@@ -86,16 +87,19 @@
       if (again) again.focus({ preventScroll: true });
       return;
     }
-    if (b.hasAttribute('data-next')) { st.step = 'sure'; return render(el); }
-    if (b.hasAttribute('data-keep')) { st.step = 'pick'; return render(el); }
+    /* "Sure?" opens at the top, whole; keeping your slabs goes back to where you were. */
+    if (b.hasAttribute('data-next')) { st.step = 'sure'; st.at = global.scrollY; await render(el); return global.scrollTo(0, 0); }
+    if (b.hasAttribute('data-keep')) { st.step = 'pick'; await render(el); return global.scrollTo(0, st.at || 0); }
     if (b.hasAttribute('data-see')) return S().open(st.made.id);
     if (!b.hasAttribute('data-give')) return;
     st.busy = true;
     render(el);
     const out = await M().ruilTrade(st.slot, st.ids);
+    const now = out.error ? await M().ruilVisit() : null;   // he may have left meanwhile
     st.busy = false;
+    if (now && !now.error && !now.open) { st = FRESH(); if (Shell.current() === 'trader-pick') Shell.showNow('trader'); return; }
     if (out.error) { st.step = 'pick'; st.msg = out.error; st.values = {}; } else { st.step = 'done'; st.made = out.slab; }
-    if (Shell.current() === 'trader-pick') render(el);
+    if (Shell.current() === 'trader-pick') { await render(el); global.scrollTo(0, 0); }
   }
 
   Shell.route('trader-pick', { render, needsPlayer: true, leave() { if (!st.busy) st = FRESH(); } });

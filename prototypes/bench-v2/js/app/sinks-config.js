@@ -29,6 +29,7 @@
         deal: 5, trade: 5, tradeDayMax: 50,                         // selling, deals and trade offers together, a day
         ruil: 50,
         booster: 5, freePack: 2, grade: 5, gradeTen: 15, firstCopy: 10, spin: 5,
+        boosterDayMax: 50,                                          // boosters a day, bought or won (Gandalf, 8 Dec)
         sinkPer: 1000                                               // every coin sink: 1 XP per 1000 coins spent
       },
       /* What play from before the level existed is counted at: the numbers it launched with, so a friend who opens the
