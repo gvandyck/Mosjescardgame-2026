@@ -6,7 +6,7 @@
 (function (global) {
   'use strict';
   const KICKER = 'MOSJES GRADING';
-  const STYLE = { normal: 'Common', holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Dubbel zien' };
+  const STYLE = { normal: 'Common', holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
   const fin = (finish) => (STYLE[finish] ? finish : 'normal');
   const ten = (grade) => grade != null && +grade === 10;   // a grade still rolling is not a 10 yet
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

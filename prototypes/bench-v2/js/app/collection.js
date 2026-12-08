@@ -52,7 +52,7 @@
   const cardLabel = (c) => (c.epithet ? c.name + ' · ' + c.epithet : c.name);
   /* The version of a copy or slab, as a player reads it: Common, Holo, Confetti, Wavey (cards have no rarity of their own, 7 Dec). */
   const version = (finish) => global.MosjesCopies.NAMES[finish] || global.MosjesCopies.NAMES.normal;
-  /* Under the big card. Dubbel zien is never printed (Gandalf, 7 Dec): in a print run these cards are Common. */
+  /* Under the big card. Fuzzy is never printed (Gandalf, 7 Dec): in a print run these cards are Common. */
   const viewerVersion = (finish) => version(finish) + (finish === 'dubbel' ? ' · Digital only' : '');
 
   /* The starter deck the player picked on #starter (Gandalf, 2 Dec: one pick, for good): its 30 cards go into the collection.
@@ -182,9 +182,9 @@
     return Holo ? Holo.card(h, c.id) : h;
   };
   const slabCard = (s, c) => MosjesCards.renderCard(c, { art: art(c), finish: s.finish || (s.holo ? 'holo' : 'normal'), condition: s.scores || null });
-  const FIN_NAME = { holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Dubbel zien' };
+  const FIN_NAME = { holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
   const finTag = (copy) => (copy && FIN_NAME[copy.finish] ? '<span class="fin-tag fin-tag-' + copy.finish + '">' +
-    FIN_NAME[copy.finish].replace(' zien', '<span class="fin-more"> zien</span>') + '</span>' : '');
+    FIN_NAME[copy.finish] + '</span>' : '');
 
   /* The grade guess per copy is the Slabs screen's block (MosjesSlabs.mountCondition, Gandalf 29 Nov); shown when that code is there. */
   const hasCondition = () => !!(global.MosjesSlabs && global.MosjesSlabs.mountCondition);

@@ -23,7 +23,7 @@
     return have[0].id;
   }
   const foil = (c) => c.finish === 'holo' || c.finish === 'confetti' || c.finish === 'wavey' || c.finish === 'dubbel';
-  const FIN_TAG = { holo: '<span class="rtag r-holo">✦ Holo</span>', confetti: '<span class="rtag r-confetti">✦ Confetti</span>', wavey: '<span class="rtag r-wavey">✦ Wavey</span>', dubbel: '<span class="rtag r-dubbel">✦ Dubbel zien</span>' };
+  const FIN_TAG = { holo: '<span class="rtag r-holo">✦ Holo</span>', confetti: '<span class="rtag r-confetti">✦ Confetti</span>', wavey: '<span class="rtag r-wavey">✦ Wavey</span>', dubbel: '<span class="rtag r-dubbel">✦ Fuzzy</span>' };
   // The finish moves on its own once the card is face up (it's big on screen: PACKS-UPDATE "animate their finish after the flip").
   // condition: the pulled copy's own flaws (or none: pristine), like in the Collection (Gandalf, 6 Dec).
   function cardHtml(c) { const card = Store.card(c.id); return Cards.renderCard(card, { art: Store.art(card.art), finish: c.finish, anim: foil(c), condition: c.scores || null }); }
@@ -73,7 +73,7 @@
       : more ? '<button class="btn primary" data-do="again">Open your next pack</button>'
       : '<button class="btn primary" data-do="shop">Back to the shop</button>';
     const holos = st.res.cards.filter(foil);
-    const slab = holos.length ? '<section class="glass slabcta"><p><b>' + ({ dubbel: 'Dubbel zien ', wavey: 'Wavey ', confetti: 'Confetti ' }[holos[0].finish] || 'Holo ') + esc(Store.card(holos[0].id).name) + ' pulled!</b></p>' +
+    const slab = holos.length ? '<section class="glass slabcta"><p><b>' + ({ dubbel: 'Fuzzy ', wavey: 'Wavey ', confetti: 'Confetti ' }[holos[0].finish] || 'Holo ') + esc(Store.card(holos[0].id).name) + ' pulled!</b></p>' +
       '<button class="btn slab" data-do="slabs" data-slab-card="' + esc(holos[0].id) + '" data-slab-uid="' + esc(holos[0].uid || '') + '">Slab it</button></section>' : '';
     return slab + '<div class="haul-act"><button class="btn" data-do="collection">To collection</button>' + again + '</div>';
   }
@@ -83,7 +83,7 @@
       vis = cards.filter((c) => c.finish === 'wavey').length,
       dbl = cards.filter((c) => c.finish === 'dubbel').length;
     /* Only what's worth knowing (Gandalf, 5 Dec: less text): new cards and shiny ones, nothing when there are none. */
-    return [fresh ? fresh + ' new' : '', holos ? holos + ' ✦ Holo' : '', conf ? conf + ' ✦ Confetti' : '', vis ? vis + ' ✦ Wavey' : '', dbl ? dbl + ' ✦ Dubbel zien' : ''].filter(Boolean).join(' · ');
+    return [fresh ? fresh + ' new' : '', holos ? holos + ' ✦ Holo' : '', conf ? conf + ' ✦ Confetti' : '', vis ? vis + ' ✦ Wavey' : '', dbl ? dbl + ' ✦ Fuzzy' : ''].filter(Boolean).join(' · ');
   }
   function refresh(el) {
     el.dataset.step = st.step;
@@ -129,7 +129,7 @@
     const n = st.res.cards.length - Object.keys(st.flipped).length, c = st.res.cards[i];
     // Sound (js/app/sfx.js): the top 3 pulls (rare, holo, confetti) get the flute. Others stay quiet for now.
     if (global.MosjesSfx && c.finish === 'holo') global.MosjesSfx.flute();
-    say(el, c.finish === 'dubbel' ? 'Seeing double… Dubbel zien! ✦ ' + Store.card(c.id).name
+    say(el, c.finish === 'dubbel' ? 'Seeing double… Fuzzy! ✦ ' + Store.card(c.id).name
       : c.finish === 'wavey' ? 'A Wavey!!! ✦ Wavey ' + Store.card(c.id).name + '!'
       : c.finish === 'confetti' ? 'Rainbow confetti… the top pull! ✦ Confetti ' + Store.card(c.id).name + '!'
       : c.finish === 'holo' ? '✦ Holo ' + Store.card(c.id).name + '! Worth slabbing.' : n ? n + ' to go.' : '');

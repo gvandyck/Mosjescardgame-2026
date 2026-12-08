@@ -4,6 +4,7 @@ Status: **design decided by Gandalf on 7 Dec 2026, ready to build.** Branch only
 
 ## Later rulings (7 Dec): these beat the text below
 Built on `feat/finish-dubbel-zien`. Where the sections below say something else, this list is right.
+- **Name (8 Dec): the finish is called Fuzzy** everywhere players see it. The id stays `dubbel` in saves, Firestore rules, CSS and file names.
 - **Nothing shows face down.** The double glow and the "Seeing double…" line come only after the flip, like the other foils.
 - **No drop rates are shown anywhere**, the Store included.
 - **Rank and value:** Holo < Confetti < Wavey < **Dubbel zien** < The Protector's foils. It is the most valuable ordinary finish.
