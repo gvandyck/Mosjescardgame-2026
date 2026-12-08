@@ -42,9 +42,6 @@
       (art ? '<img src="' + esc(art) + '" alt="">' : '<span class="noart" aria-hidden="true"></span>') + '<div><b>' + esc(d.name) + '</b><small>' + esc(d.text) + '</small>' + lock + '</div><span class="tag">PLACE</span></button>';
   }
 
-  /* "Gandalf" → GA, "Bot 2" → B2 (the shell's helper when it is there). */
-  function initials(name) { return window.Shell ? window.Shell.initials(name) : String(name).slice(0, 2).toUpperCase(); }
-
   function banner(s) {
     const st = UI.st, v = st.viewer;
     if (st.pick) {
@@ -138,15 +135,16 @@
     const s = UI.st.g, v = UI.st.viewer, opp = E.other(v), them = s.players[opp], me = s.players[v];
     const myTurn = E.inMain(s, v) && !UI.st.pick && !UI.watching();
     const html =
-      '<header class="bar glass top"><div class="who"><span class="avatar">' + esc(initials(them.name)) + '</span><div><b>' + esc(them.name) + '</b>' +
+      '<header class="bar glass top"><div class="who">' + window.MosjesPics.seat(opp, them.name, 'av-bar them') + '<div><b>' + esc(them.name) + '</b>' +
       '<small>Hand ' + them.hand.length + ' · Deck ' + them.deck.length + ' · Discard ' + them.discard.length + '</small></div></div>' +
       '<div class="ko" aria-label="Their Knock Outs: ' + them.ko.length + ' of 3">' + koTrack(them.ko.length) +
       '<button class="iconbtn" data-do="menu" aria-label="Menu">' + MENU_ICON + '</button></div></header>' +
-      '<section class="zone them" aria-label="Opponent"><div class="bench">' + benchRow(s, opp) + '</div><div class="activeRow">' + activeRow(s, opp) + '</div></section>' +
+      '<section class="zone them" aria-label="Opponent"' + window.MosjesPics.mat(opp) + '><div class="bench">' + benchRow(s, opp) + '</div><div class="activeRow">' + activeRow(s, opp) + '</div></section>' +
       '<section class="mid" aria-label="Place and turn">' + placeStrip(s) + banner(s) + '</section>' +
-      '<section class="zone you" aria-label="You"><div class="activeRow">' + activeRow(s, v) + '</div><div class="bench">' + benchRow(s, v) + '</div></section>' +
+      '<section class="zone you" aria-label="You"' + window.MosjesPics.mat(v) + '><div class="activeRow">' + activeRow(s, v) + '</div><div class="bench">' + benchRow(s, v) + '</div></section>' +
       '<aside class="side">' + actionPanel(s) + sideLog(s) + '</aside>' + hand(s) +
-      '<footer class="bar glass bottom"><div class="ko mine" aria-label="Your Knock Outs: ' + me.ko.length + ' of 3">' + koTrack(me.ko.length, true) + '</div>' +
+      '<footer class="bar glass bottom"><div class="you-side">' + window.MosjesPics.seat(v, me.name, 'av-bar you') +
+      '<div class="ko mine" aria-label="Your Knock Outs: ' + me.ko.length + ' of 3">' + koTrack(me.ko.length, true) + '</div></div>' +
       '<button class="btn" data-do="log">Log</button>' +
       '<button class="btn primary" data-do="endTurn"' + (myTurn ? '' : ' disabled') + '>End turn</button></footer>';
     const app = document.getElementById('app');

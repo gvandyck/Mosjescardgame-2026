@@ -61,14 +61,26 @@ describe('what you can get', () => {
   });
   it('wear only what you have, switching is free, \'\' is the default', () => {
     const p = player({ coins: 300000 });
-    expect(S.equip(p, 'pic', 'pic-gandoe')).toBe(false);
-    S.get(p, 'pic-gandoe', MAX);
-    expect(S.equip(p, 'sleeve', 'pic-gandoe')).toBe(false);
-    expect(S.equip(p, 'pic', 'pic-gandoe')).toBe(true);
-    expect(S.worn(p)).toEqual({ sleeve: '', mat: '', pic: 'pic-gandoe' });
+    expect(S.equip(p, 'pic', 'pic-stormey')).toBe(false);
+    S.get(p, 'pic-stormey', MAX);
+    expect(S.equip(p, 'sleeve', 'pic-stormey')).toBe(false);
+    expect(S.equip(p, 'pic', 'pic-stormey')).toBe(true);
+    expect(S.worn(p)).toEqual({ sleeve: '', mat: '', pic: 'pic-stormey', frame: '' });
     expect(S.equip(p, 'pic', '')).toBe(true);
     expect(S.worn(p).pic).toBe('');
-    expect(p.coins).toBe(50000);
+    expect(p.coins).toBe(250000);
+  });
+  it('a foil frame is worn around your picture, not instead of it, and leaves it when the rent ends', () => {
+    const p = player({ coins: 150000 });
+    S.get(p, 'pic-stormey', MAX); S.get(p, 'frame-holo', MAX);
+    S.equip(p, 'pic', 'pic-stormey');
+    expect(S.equip(p, 'pic', 'frame-holo')).toBe(false);
+    expect(S.equip(p, 'frame', 'frame-holo')).toBe(true);
+    expect(S.worn(p)).toMatchObject({ pic: 'pic-stormey', frame: 'frame-holo' });
+    expect(log.map((x: any) => x.reason)).toEqual(['sink:picture', 'sink:rent']);
+    g.MosjesRent.settle(p, NOW + WEEK, S.rentPrice);
+    expect(S.worn(p)).toMatchObject({ pic: 'pic-stormey', frame: '' });
+    expect(p.flex.gone).toEqual([{ id: 'frame-holo', at: NOW + WEEK, why: 'coins' }]);
   });
 });
 
@@ -128,7 +140,7 @@ describe('no coin printer', () => {
     expect(p.coins).toBe(1e9 + log.reduce((t, x) => t + x.delta, 0));
   };
 
-  it.each([['phase 3: Vitrine slots', ['vitrine']], ['phase 6: sleeves and playmats', ['sleeve', 'mat']], ['phase 8: profile pictures', ['pic']]])(
+  it.each([['phase 3: Vitrine slots', ['vitrine']], ['phase 6: sleeves and playmats', ['sleeve', 'mat']], ['phase 8: profile pictures and frames', ['pic', 'frame']]])(
     '%s', (_name, kinds) => {
       const p = player({ coins: 1e9 });
       const got = buyEverything(p, kinds as string[]);
