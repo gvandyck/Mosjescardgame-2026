@@ -207,6 +207,8 @@ you're battling him or checking the leaderboard." An addition, not a swap for an
 - Shared profile and `benchDecks` carry the picture id (bounded in `firestore.rules`). Only ids from the game's own
   list are allowed: no uploads.
 - Bought once, owned forever; you can switch between the ones you own for free.
+- **Decided (Gandalf, 8 Dec): only a few pictures to pick and buy, to keep it fun.** No own photos, no Discord
+  pictures, no uploads.
 
 ## 4. Dropped, and why
 - **Exclusive cards with new effects from a trader:** pay-to-win, and the rich get richer since coins come from
@@ -224,5 +226,3 @@ you're battling him or checking the leaderboard." An addition, not a swap for an
    design)
 6. Starting XP for old players: counted once from their stats at half value? (Yes)
 7. Play style titles: De Taksert / De Handelaar / De Verzamelaar? (Placeholder names)
-8. Profile pictures: may players also use their own photo or Discord picture? (No: it would make the paid
-   pictures worth less, and uploads need moderation and storage)
