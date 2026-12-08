@@ -42,10 +42,10 @@
   /* The first time: XP for what the save already knows you did, at half value (PLAN.md §5.6). */
   function start(p) {
     if (p.xp) return false;
-    const X = C().xp, st = p.stats || {}, a = st.auto || {}, n = (v) => v || 0;
+    const X = C().xp, P = C().past, st = p.stats || {}, a = st.auto || {}, n = (v) => v || 0;
     const draws = Math.max(0, n(st.games) - n(st.wins) - n(st.losses));
-    const duelist = n(st.wins) * X.botWin + n(st.losses) * X.botLoss + draws * X.botDraw +
-      n(a.wins) * X.autoWin + n(a.losses) * X.autoLoss + n(a.draws) * X.autoDraw;
+    const duelist = n(st.wins) * P.botWin + n(st.losses) * X.botLoss + draws * X.botDraw +
+      n(a.wins) * P.autoWin + n(a.losses) * X.autoLoss + n(a.draws) * X.autoDraw;
     const graded = (p.slabs || []).filter((s) => !s.paid && !s.ruil);   // a price stamp = bought, not graded by you
     const packs = G.MosjesPacksOpened ? G.MosjesPacksOpened.of(p) : n(st.packsOpened);
     const collector = packs * X.booster + graded.length * X.grade + graded.filter((s) => s.grade >= 10).length * X.gradeTen;

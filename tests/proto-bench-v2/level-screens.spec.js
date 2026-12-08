@@ -57,7 +57,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await line.click();
       await expect(page).toHaveURL(/#profile$/);
       await expect(page.locator('.lvl-card b')).toHaveText('Level 23');
-      await expect(page.locator('.lvl-card small')).toHaveText('4.120 of 11.030 XP');
+      await expect(page.locator('.lvl-card small')).toHaveText('4.120 of 11.000 XP');
       await expect(page.locator('.lvl-style > b')).toHaveText('De Taksert');
       await expect(page.locator('.lvl-legend')).toContainText('Duelist 60%');
       const friend = page.locator('#screen .pf-friend');
@@ -101,8 +101,8 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('game');
       const winner = await finish(page);
       const end = page.locator('#layer .panel.end');
-      await expect(end.locator('.lvl-pop').first()).toHaveText(winner === 0 ? '+30 XP win' : winner === 1 ? '+10 XP game played' : '+10 XP draw');
-      await expect(end.locator('.lvl-line small')).toHaveText((winner === 0 ? '4.150' : '4.130') + ' XP');
+      await expect(end.locator('.lvl-pop').first()).toHaveText(winner === 0 ? '+75 XP win' : winner === 1 ? '+10 XP game played' : '+10 XP draw');
+      await expect(end.locator('.lvl-line small')).toHaveText((winner === 0 ? '4.195' : '4.130') + ' XP');
       await shot(page, 'level-after-game-' + name);
       expect(errors).toEqual([]);
     });

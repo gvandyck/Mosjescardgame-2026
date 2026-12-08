@@ -40,14 +40,14 @@ const gained = (p: any, fn: () => void) => { const before = p.xp.total; fn(); re
 const ev = (p: any, kind: string, extra?: any) => gained(p, () => { L.event(p, kind, extra); });
 
 describe('the curve', () => {
-  it('100 × level ^ 1.5, no top level', () => {
+  it('100 × level ^ 1.5 to the nearest 100, no top level', () => {
     expect(R.need(1)).toBe(100);
-    expect(R.need(10)).toBe(3162);
-    expect(R.need(50)).toBe(35355);
+    expect(R.need(10)).toBe(3200);
+    expect(R.need(50)).toBe(35400);
     expect(R.progress(0)).toEqual({ level: 1, into: 0, need: 100 });
     expect(R.progress(99).level).toBe(1);
-    expect(R.progress(100)).toEqual({ level: 2, into: 0, need: 283 });
-    expect(R.progress(100 + 283 + 5)).toMatchObject({ level: 3, into: 5 });
+    expect(R.progress(100)).toEqual({ level: 2, into: 0, need: 300 });
+    expect(R.progress(100 + 300 + 5)).toMatchObject({ level: 3, into: 5 });
   });
   it('the split adds up to 100 and the biggest road names you', () => {
     expect(R.split({ duelist: 1, trader: 1, collector: 1 })).toEqual({ duelist: 34, trader: 33, collector: 33 });
@@ -59,13 +59,13 @@ describe('the curve', () => {
 });
 
 describe('Duelist', () => {
-  it('Vs bot: win 30, loss or draw 10, +20 on every 3rd win in a row', () => {
+  it('Vs bot: win 75, loss or draw 10, +20 on every 3rd win in a row', () => {
     const p = player();
     expect(gained(p, () => game(p, 'loss'))).toBe(10);
     expect(gained(p, () => game(p, 'draw'))).toBe(10);
-    expect([1, 2, 3, 4, 5, 6].map(() => gained(p, () => game(p, 'win')))).toEqual([30, 30, 50, 30, 30, 50]);
+    expect([1, 2, 3, 4, 5, 6].map(() => gained(p, () => game(p, 'win')))).toEqual([75, 75, 95, 75, 75, 95]);
     game(p, 'loss');
-    expect(gained(p, () => game(p, 'win'))).toBe(30);   // the streak started again
+    expect(gained(p, () => game(p, 'win'))).toBe(75);   // the streak started again
     expect(p.xp.road.duelist).toBe(p.xp.total);
   });
   it('only the first 20 games a day; a new day counts again', () => {
@@ -75,9 +75,9 @@ describe('Duelist', () => {
     clock += DAY;
     expect(gained(p, () => game(p, 'loss'))).toBe(10);
   });
-  it('Auto battle: 15 / 5, no streak (it only reports its paid fights: autobattle-rules.js)', () => {
+  it('Auto battle: 20 / 5, no streak (it only reports its paid fights: autobattle-rules.js)', () => {
     const p = player();
-    expect([1, 2, 3].map(() => gained(p, () => game(p, 'win', 'auto')))).toEqual([15, 15, 15]);
+    expect([1, 2, 3].map(() => gained(p, () => game(p, 'win', 'auto')))).toEqual([20, 20, 20]);
     expect(gained(p, () => game(p, 'loss', 'auto'))).toBe(5);
     expect(ev(p, 'game', { mode: 'hot', result: 'win' })).toBe(0);
   });
