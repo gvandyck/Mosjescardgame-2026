@@ -15,8 +15,7 @@
       : q.length ? '<a class="dglory-grader" href="#slabs">' + q.length + ' at the grader</a>' : '';
     if (!s) return '<section class="glass dglory empty"><p class="eyebrow">Your showcase</p><p>No slabs yet.</p><a class="btn" href="#slabs">Slab a card</a>' + grader + '</section>';
     return '<section class="glass dglory"><div class="dglory-hd"><p class="eyebrow">Your showcase</p>' + grader + '</div>' +
-      '<button class="dglory-slab" data-peek="' + esc(s.id) + '" aria-label="Look at your showcase slab">' + S.slab(s, { width: 'var(--glory-w)', holo: true }) + '</button>' +
-      '<p class="dglory-worth">' + global.MosjesTopBar.COIN + num(global.MosjesWorth.slab(s)) + '</p></section>';
+      '<button class="dglory-slab" data-peek="' + esc(s.id) + '" aria-label="Look at your showcase slab">' + S.slab(s, { width: 'var(--glory-w)', holo: true }) + '</button></section>';
   }
 
   /* One point a day: [day, total]. Today's point follows what you do. */

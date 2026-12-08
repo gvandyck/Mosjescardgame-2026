@@ -403,7 +403,9 @@
     resultView(el, p);
   }
   function pickView(el, p) {
-    const ids = Object.keys(E.defs).filter((id) => p.collection[id] > 0);
+    /* Like the Collection (Gandalf, 8 Dec: he couldn't find his Wavey Martin): by card number, each tile your best copy
+       with its foil tag, and a tap picks that copy. */
+    const ids = Object.keys(E.defs).filter((id) => p.collection[id] > 0).sort((a, b) => (card(a).number || 0) - (card(b).number || 0));
     if (flow.pick && !(p.collection[flow.pick] > 0)) flow.pick = null;
     if (flow.pick && flow.copy >= p.collection[flow.pick]) flow.copy = 0;
     const t = GT(), full = slotsFull(p);
@@ -411,9 +413,10 @@
     const can = flow.pick && !full && p.coins >= cost, canFast = flow.pick && !full && p.coins >= fast;
     const grid = ids.length
       ? '<div class="pick-grid">' + ids.map((id) => {
-        const d = card(id), on = id === flow.pick;
+        const d = card(id), on = id === flow.pick, best = Copies.bestCopy(p, id) || {};
         return '<button class="pick' + (on ? ' on' : '') + '" data-pick="' + esc(id) + '" aria-pressed="' + on + '" aria-label="Pick ' + esc(title(d)) + '">' +
-          R.renderCard(d, { art: global.UI.art(d), width: 'var(--pick-w)' }) + '<span class="pk-n">×' + p.collection[id] + ' loose</span></button>';
+          R.renderCard(d, { art: global.UI.art(d), width: 'var(--pick-w)', finish: best.finish || 'normal', condition: best.scores || null }) +
+          global.MosjesCollection.finTag(best) + '<span class="pk-n">×' + p.collection[id] + ' loose</span></button>';
       }).join('') + '</div>'
       : '<section class="glass slab-empty"><h2>No loose cards</h2><p>Open a pack to get cards you can slab.</p></section>';
     const sel = flow.pick ? card(flow.pick) : null;
@@ -426,15 +429,15 @@
       (sel ? '<p class="seal-left">You have ' + p.collection[flow.pick] + ' loose cop' + (p.collection[flow.pick] === 1 ? 'y' : 'ies') + '. After this: ' + (p.collection[flow.pick] - 1) + '.</p>' : '') +
       (sel ? condMarkup(p, flow.pick, flow.copy, false) : '') +
       '<p class="slab-hint" data-why>' + esc(why) + '</p>' +
-      '<button class="btn primary big" data-do="seal"' + (can ? '' : ' disabled') + '>Send to grading · ' + cost + ' coins</button>' +
-      '<button class="btn big seal-fast" data-do="express"' + (canFast ? '' : ' disabled') + '>Express · ' + hoursText(t.expressHours) + ' · ' + fast + ' coins</button></aside></div></div>';
+      '<button class="btn primary big" data-do="seal"' + (can ? '' : ' disabled') + '>Send to grading · ' + (sel ? '' : 'from ') + cost + ' coins</button>' +
+      '<button class="btn big seal-fast" data-do="express"' + (canFast ? '' : ' disabled') + '>Express · ' + hoursText(t.expressHours) + ' · ' + (sel ? '' : 'from ') + fast + ' coins</button></aside></div></div>';
     gradeCheck(el);
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do],[data-pick],[data-copy],[data-zoom]');
       if (!b) return;
       if (b.dataset.zoom != null) return global.MosjesCondZoom.open(flow.pick, +b.dataset.zoom, (n) => { flow.copy = n; renderGrade(el); });
       if (b.dataset.copy != null) { flow.copy = +b.dataset.copy; return renderGrade(el); }
-      if (b.dataset.pick) { flow.pick = b.dataset.pick === flow.pick ? null : b.dataset.pick; flow.copy = 0; return renderGrade(el); }
+      if (b.dataset.pick) { flow.pick = b.dataset.pick === flow.pick ? null : b.dataset.pick; flow.copy = flow.pick ? Math.max(0, Copies.bestIndex(Save.me(), flow.pick)) : 0; return renderGrade(el); }
       if (b.dataset.do === 'vault') Shell.go('slabs');
       if (b.dataset.do === 'seal' || b.dataset.do === 'express') startSend(el, b.dataset.do === 'express');
     };
