@@ -12,7 +12,7 @@ anything else until a `design-<item>.md` says what Gandalf picked.
 | 3 Label foil | A foil frame, B foil letters, C foil end with the Obby mark | A |
 | 3 Engraving | A etched, B metal plate, C full sentence per owner | A |
 | 3 Studio screen | A tabs under a big slab, B one list | A |
-| 4 Vitrine | A shelves, B glass cabinet, C one big | A |
+| 4 Display case (was Vitrine) | **direction set:** a black frame, 12 at most (`design-display-case.md`). Phone: A 4 across, B 3 across | A |
 
 ## Already decided by Gandalf (8 Dec)
 - The design chat draws the signature; it says "Obby House".
@@ -25,7 +25,7 @@ anything else until a `design-<item>.md` says what Gandalf picked.
 - Coins are written with Dutch dots (`1.000.000`), as the game does now. Never "100k".
 - `slab.sign` ranges: see `design-signature.md`.
 - Case, foil and engraving are one purchase (`MosjesStudio.buy`); signing is its own button (`signSlab`).
-- The rent shelf (slots 10 to 12) is rented as **one thing** at 40.000 a week, and only after 9 slots are owned.
+- Slots 10 to 12 (the right column of the case) are rented as **one thing** at 40.000 a week, only after 9 are owned.
 - When rent lapses, the 3 slabs stay in the Vault; they only leave the Vitrine.
 - A friend sees filled Vitrine slots only: no locks, no prices, no rent tags.
 

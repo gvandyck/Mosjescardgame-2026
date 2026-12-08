@@ -32,5 +32,5 @@ Sizes are in the label's `em` (label font size = slab width / 24).
 All 89 card names, options A to D, all label designs, slab widths 108 to 360px, plus 6.000 random builder setups:
 no text cut off, outside the label or broken inside a word.
 
-## Not yet redrawn
-Canvas boards 3 and 4 (Studio, Vitrine) still show the old header. Their own options are still unpicked.
+## Other boards
+Boards 3 (Studio) and 4 (display case) use this header and the picked signature. Their own options are still unpicked.
