@@ -5,9 +5,9 @@
 (function (global) {
   'use strict';
   const KEY = 'mosjes.bench.sound';
-  const SRC = { flute: 'audio/flute-reveal.mp3', cash: 'audio/cash-register.mp3', whoosh: 'audio/whoosh-b.mp3' };
+  const SRC = { flute: 'audio/flute-reveal.mp3', cash: 'audio/cash-register.mp3', whoosh: 'audio/flip.mp3', turn: 'audio/turn.mp3' };
   const NAMES = [['on', 'On'], ['off', 'Off']];
-  const VOL = { flute: 0.35, whoosh: 0.34, cash: 1 };   // 0–1; the reveal sounds sit quieter (8 Dec, Gandalf: too loud)
+  const VOL = { flute: 0.35, whoosh: 0.255, turn: 0.255, cash: 1 };   // whoosh/turn 25% below the old whoosh level (8 Dec)   // 0–1; the reveal sounds sit quieter (8 Dec, Gandalf: too loud)
   let memory = 'on';
   let lastFlute = 0;
 
@@ -40,7 +40,8 @@
     play(SRC.flute, VOL.flute);
   };
   const whoosh = () => play(SRC.whoosh, VOL.whoosh);   // always the same swoosh (8 Dec)
+  const turn = () => play(SRC.turn, VOL.turn);   // each card turned (8 Dec)
   const cash = () => play(SRC.cash, VOL.cash);
 
-  global.MosjesSfx = { NAMES, setting, on, flute, whoosh, cash };
+  global.MosjesSfx = { NAMES, setting, on, flute, whoosh, turn, cash };
 })(window);
