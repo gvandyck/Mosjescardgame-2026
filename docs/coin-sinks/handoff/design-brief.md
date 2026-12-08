@@ -9,10 +9,10 @@ anything else until a `design-<item>.md` says what Gandalf picked.
 |---|---|---|
 | 1 Slab header, round 2 | **picked: A** (name + Cert, grade right, No. under a 10) | done |
 | 2 Signature | **picked:** "Obby House", quick, silver, just under the header (`design-signature.md`) | done |
-| 3 Case colour | A tinted plastic, B coloured rim, C solid shell | A |
-| 3 Label foil | A foil frame, B foil letters, C foil end with the Obby mark | A |
-| 3 Engraving | A etched, B metal plate, C full sentence per owner | A |
-| 3 Studio screen | A tabs under a big slab, B one list | A |
+| 3 Case colour | **picked:** tinted plastic: Current, Frost White, Midnight Black, Obby Red (`design-slab-studio.md`) | done |
+| 3 Label foil | **dropped:** labels are never altered | gone |
+| 3 Engraving | metal plate liked; may be left out (`design-slab-studio.md`) | open |
+| 3 Studio screen | swatches, Pay, Obby signature (`design-slab-studio.md`) | done |
 | 4 Display case (was Vitrine) | **picked:** black frame, 6 / 9 / 12, 4 across at 12 on a phone (`design-display-case.md`) | done |
 
 ## Already decided by Gandalf (8 Dec)
@@ -24,8 +24,8 @@ anything else until a `design-<item>.md` says what Gandalf picked.
 - Cert is shown with **8 digits** ("Cert 00012345"), from Gandalf's design prompt. `certText` pads to 5 today
   (`js/app/slabs.js`, also on `fix/slab-numbers`).
 - Coins are written with Dutch dots (`1.000.000`), as the game does now. Never "100k".
+- A case colour is one purchase (`MosjesStudio.buy`); signing is its own button (`signSlab`).
 - `slab.sign` ranges: see `design-signature.md`.
-- Case, foil and engraving are one purchase (`MosjesStudio.buy`); signing is its own button (`signSlab`).
 - Slots 10 to 12 (the right column of the case) are rented as **one thing** at 40.000 a week, only after 9 are owned.
 - When rent lapses, the 3 slabs stay in the Vault; they only leave the Vitrine.
 - A friend sees filled Vitrine slots only: no locks, no prices, no rent tags.
@@ -53,12 +53,6 @@ anything else until a `design-<item>.md` says what Gandalf picked.
 ## Read so far
 `code-slab-extras.md` (on `feature/slab-extras`). No other `code-*.md` existed on 8 Dec, afternoon.
 
-## CSS notes for the picks (only once signed off)
-Sizes are in the label's `em` (label font size = slab width / 24), so they scale like today's label.
-- **Header and No.:** see `design-slab-label.md`.
-- **Tinted case:** 160deg gradient over `#1b1826` (same in dark and light look). Red rgba(190,30,44,.9) body,
-  Midnight rgba(36,49,122,.92), Smoke rgba(98,98,112,.82). The grade glow stays.
-- **Foil frame:** `.36em` ring over the label (mask: content-box exclude), silver or red metal gradient.
-- **Engraving:** below the card inside the case. First line DM Sans 600 `.92em`, later names `.74em`, letter-spacing
-  `.1em`. Under 200px slab width: one line "Collectie <last name> +2".
-- The exact CSS of every option is in the canvas boards' `<style>` block.
+## CSS notes
+In `design-slab-label.md`, `design-signature.md`, `design-slab-studio.md` and `design-display-case.md`. The exact CSS is
+in the canvas boards' `<style>` block.
