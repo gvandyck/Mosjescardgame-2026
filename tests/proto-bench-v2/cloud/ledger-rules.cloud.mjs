@@ -48,3 +48,22 @@ describe('Coin ledger rules', () => {
     await assertFails(getDoc(doc(as('san'), 'ledgerTotals/san')));
   });
 });
+
+describe('Player level rules', () => {
+  const xp = (o = {}) => ({ total: 120, road: { duelist: 100, trader: 0, collector: 20 }, rewarded: 2, seen: 1, firsts: { 'gym|holo': 1 }, ...o });
+  it('your save may hold XP, within bounds', async () => {
+    const p = doc(as('san'), 'players/san');
+    await assertSucceeds(updateDoc(p, { xp: xp() }));
+    await assertFails(updateDoc(p, { xp: xp({ total: -1 }) }));
+    await assertFails(updateDoc(p, { xp: xp({ total: 1.5 }) }));
+    await assertFails(updateDoc(p, { xp: xp({ rewarded: 0 }) }));
+    await assertFails(updateDoc(p, { xp: 5 }));
+  });
+  it('once a save has XP, a write without it (a tab on the old game) is refused', async () => {
+    const p = doc(as('san'), 'players/san');
+    await assertSucceeds(setDoc(p, player({ coins: 600 })));
+    await assertSucceeds(setDoc(p, player({ xp: xp() })));
+    await assertFails(setDoc(p, player({ coins: 600 })));
+    await assertSucceeds(setDoc(p, player({ coins: 600, xp: xp() })));
+  });
+});

@@ -11,9 +11,15 @@
     .map((r) => Shell.esc(r) + ' ' + (by[r] > 0 ? '+' : '') + by[r]).join(' · ') || 'nothing yet';
   let open = false, everyone = null;
 
+  function level(me) {
+    if (!global.MosjesLevel || !me.xp) return '';
+    const v = global.MosjesLevel.info(me);
+    return '<p class="mk-sub" data-coin-level><b>Level ' + v.level + '</b> · ' + v.into + ' / ' + v.need + ' XP (' + v.total + ' total)<br>' +
+      'Duelist ' + v.split.duelist + '% · Trader ' + v.split.trader + '% · Collector ' + v.split.collector + '%' + (v.title ? ' · ' + Shell.esc(v.title) : '') + '</p>';
+  }
   function body(me) {
     const s = global.MosjesLedger.sum(me.ledger, days());
-    return '<p class="mk-sub">You, last ' + days() + ' days: <b>+' + s.in + '</b> in · <b>−' + s.out + '</b> out</p>' +
+    return level(me) + '<p class="mk-sub">You, last ' + days() + ' days: <b>+' + s.in + '</b> in · <b>−' + s.out + '</b> out</p>' +
       '<table><tr><th>Day</th><th>In</th><th>Out</th></tr>' +
       s.days.map((d) => '<tr><td>' + d.day.slice(5) + '</td><td>' + d.in + '</td><td>' + d.out + '</td></tr>').join('') + '</table>' +
       '<p class="mk-sub">' + reasons(s.by) + '</p>' +

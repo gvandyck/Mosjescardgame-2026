@@ -17,7 +17,7 @@ service cloud.firestore {
 
     function validPlayer(d) {
       return d.keys().hasOnly(['name', 'createdAt', 'lastSeen', 'coins', 'collection', 'copies', 'seen', 'packs',
-                               'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion', 'deck', 'recalled', 'ledger'])
+                               'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion', 'deck', 'recalled', 'ledger', 'xp'])
         && d.keys().hasAll(['name', 'coins', 'saveVersion'])
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
         && d.coins is int && d.coins >= 0
@@ -30,8 +30,15 @@ service cloud.firestore {
         && (!('stats' in d) || d.stats is map)
         && (!('daily' in d) || d.daily is map)
         && (!('recalled' in d) || d.recalled is map)
-        && (!('ledger' in d) || (d.ledger.keys().hasOnly(['days']) && d.ledger.days is map && d.ledger.days.size() <= 31));   // coin totals, 30 days
+        && (!('ledger' in d) || (d.ledger.keys().hasOnly(['days']) && d.ledger.days is map && d.ledger.days.size() <= 31))   // coin totals, 30 days
+        && (!('xp' in d) || validXp(d.xp));
     }
+    // The player level (8 Dec 2026, js/app/level.js). Once a save has XP it keeps it, so a tab still on the old game can't wipe it.
+    function validXp(x) {
+      return x.total is int && x.total >= 0 && x.total <= 1000000000 && x.rewarded is int && x.rewarded >= 1 && x.rewarded <= 10000
+        && x.road is map && x.firsts is map;
+    }
+    function keepsXp() { return !('xp' in resource.data) || 'xp' in request.resource.data; }
     // The first The Protector is out of the game (7 Dec 2026, js/app/recall.js): its backup in a save is never dropped
     // (so a tab still on the old game can't write its copies back), and the Market moves no copy of it.
     function keepsRecalled() { return !('recalled' in resource.data) || 'recalled' in request.resource.data; }
@@ -45,7 +52,7 @@ service cloud.firestore {
     match /players/{uid} {
       allow read: if isMe(uid);
       allow create: if isMe(uid) && validPlayer(request.resource.data) && request.resource.data.coins == 500;
-      allow update: if isMe(uid) && validPlayer(request.resource.data) && keepsRecalled();
+      allow update: if isMe(uid) && validPlayer(request.resource.data) && keepsRecalled() && keepsXp();
       allow delete: if false;
     }
 
@@ -318,9 +325,14 @@ service cloud.firestore {
         && (!('scores' in x) || validScores(x.scores));
     }
     function count(n) { return n is int && n >= 0 && n <= 100000000; }
+    function validSplit(s) {
+      return s.keys().hasOnly(['duelist', 'trader', 'collector']) && count(s.duelist) && count(s.trader) && count(s.collector);
+    }
     function validProfile(d) {
-      return d.keys().hasOnly(['name', 'updatedAt', 'worth', 'owned', 'total', 'slabs', 'wins', 'losses', 'games', 'showcase', 'packsOpened'])
+      return d.keys().hasOnly(['name', 'updatedAt', 'worth', 'owned', 'total', 'slabs', 'wins', 'losses', 'games', 'showcase', 'packsOpened', 'level', 'xpSplit'])
         && (!('packsOpened' in d) || count(d.packsOpened))   // optional: a tab from before 7 Dec publishes without it
+        && (!('level' in d) || (d.level is int && d.level >= 1 && d.level <= 10000))
+        && (!('xpSplit' in d) || validSplit(d.xpSplit))
         && d.keys().hasAll(['name', 'updatedAt', 'worth', 'owned', 'total', 'slabs', 'wins', 'losses', 'games', 'showcase'])
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 20 && d.updatedAt is number
         && d.worth is map && d.worth.keys().hasOnly(['total', 'cards', 'slabs', 'coins']) && d.worth.keys().hasAll(['total', 'cards', 'slabs', 'coins'])

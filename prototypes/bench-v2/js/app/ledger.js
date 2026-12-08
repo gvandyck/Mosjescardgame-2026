@@ -14,7 +14,8 @@
   /* Something happened to p. kind: what; extra: its details. Returns the event the listeners saw. */
   function event(p, kind, extra) {
     const ev = Object.assign({ coins: 0, at: L.now() }, extra, { kind });
-    listeners.forEach((fn) => fn(p, ev));
+    /* A listener that breaks must never undo the coins or stop a Market move. */
+    listeners.forEach((fn) => { try { fn(p, ev); } catch (e) { if (G.console) G.console.error('[ledger]', kind, e); } });
     return ev;
   }
 

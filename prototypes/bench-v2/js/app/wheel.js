@@ -17,7 +17,7 @@
       if (prize.kind === 'pack') p.packs[prize.pack] = (p.packs[prize.pack] || 0) + 1;
       if (prize.kind === 'holo') global.MosjesCopies.add(p, card, 'holo');
       p.daily.wheel = Object.assign({ day: today, prize: prize.id }, card ? { card } : {});
-      global.MosjesLedger.event(p, 'spin');
+      global.MosjesLedger.event(p, 'daily-spin');
     },
     /* Draw the panel into box. o: { foot: html under it, onWon: after the wheel stops (to refresh coins / packs) } */
     mount(box, o) {

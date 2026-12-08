@@ -1,0 +1,32 @@
+/* Bench v2 player level (coin sinks phase 1): the curve and what follows from your XP. Pure; numbers in sinks-config.js. */
+(function (G) {
+  'use strict';
+  const C = () => G.MosjesSinks.level;
+  const ROADS = ['duelist', 'trader', 'collector'];
+  /* XP from this level to the next. */
+  const need = (level) => Math.round(C().curve.base * Math.pow(level, C().curve.power));
+  /* Total XP → { level, into, need }: into = XP already in this level. */
+  function progress(total) {
+    let level = 1, into = total || 0;
+    while (into >= need(level)) { into -= need(level); level += 1; }
+    return { level, into, need: need(level) };
+  }
+  /* The XP per road → whole percentages that add up to 100 (all 0 with no road XP yet). */
+  function split(road) {
+    const sum = ROADS.reduce((a, r) => a + ((road || {})[r] || 0), 0), out = { duelist: 0, trader: 0, collector: 0 };
+    if (!sum) return out;
+    const exact = ROADS.map((r) => ({ r, v: ((road[r] || 0) * 100) / sum }));
+    exact.forEach((x) => { out[x.r] = Math.floor(x.v); });
+    let left = 100 - ROADS.reduce((a, r) => a + out[r], 0);
+    exact.sort((a, b) => (b.v % 1) - (a.v % 1)).forEach((x) => { if (left > 0) { out[x.r] += 1; left -= 1; } });
+    return out;
+  }
+  /* The name for your biggest road, or null. */
+  function title(road) {
+    const best = ROADS.slice().sort((a, b) => ((road || {})[b] || 0) - ((road || {})[a] || 0))[0];
+    return (road || {})[best] ? C().titles[best] : null;
+  }
+  const badge = (level) => Math.floor(level / C().badgeEvery);   // 0 = the first look, 1 from level 10, …
+
+  G.MosjesLevelRules = { ROADS, need, progress, split, title, badge };
+})(typeof window !== 'undefined' ? window : globalThis);

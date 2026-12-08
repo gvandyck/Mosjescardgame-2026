@@ -88,6 +88,8 @@
     if (me && C.needsUpgrade(me)) Save.changeMe((p) => { C.upgradeAll(p); });
     const O = global.MosjesPacksOpened;   // 7 Dec: a save from before the count gets it once, from its cards
     if (me && O && !O.has(me)) Save.changeMe((p) => { O.ensure(p); });
+    const V = global.MosjesLevel;   // 8 Dec: your starting XP once, and XP for a bought card once its undo is over
+    if (me && V && V.pending(Save.me())) Save.changeMe((p) => { V.settle(p); });
   }
 
   global.addEventListener('hashchange', () => show(location.hash.slice(1)));
