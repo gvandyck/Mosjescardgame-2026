@@ -1,0 +1,169 @@
+// Bench v2 Weekend Trader online (8 Dec 2026): two friends on the Firebase emulator, through the real screens, the real
+// online code (js/market/ruil-fire.js, sign-fire.js) and the real firestore.rules. The admin moves the shared clock to
+// Friday evening; both see the same request; one trades; the weekend's autograph count is shared; what he took reaches the
+// Market a week later; Monday he is gone.
+// Run: npm run test:bench-cloud. On other emulator ports (when 8080 / 9099 are in use): EMU_FS=8181 EMU_AUTH=9199.
+import { test, expect } from '@playwright/test';
+
+const URL = '/prototypes/bench-v2/index.html?emulator';
+const FS_PORT = +(process.env.EMU_FS || 8080), AUTH_PORT = +(process.env.EMU_AUTH || 9099);
+const P = 'demo-mosjes-bench', FS = 'http://127.0.0.1:' + FS_PORT, AUTH = 'http://127.0.0.1:' + AUTH_PORT;
+const SKIP = { Authorization: 'Bearer owner', 'Content-Type': 'application/json' };
+const DOCS = FS + '/v1/projects/' + P + '/databases/(default)/documents';
+const SHOTS = process.env.SHOT_DIR;
+const plain = (v) => ('mapValue' in v ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, plain(x)]))
+  : 'arrayValue' in v ? (v.arrayValue.values || []).map(plain) : 'integerValue' in v ? +v.integerValue
+  : 'doubleValue' in v ? v.doubleValue : 'booleanValue' in v ? v.booleanValue : 'nullValue' in v ? null : v.stringValue);
+const docs = async (request, col) => ((await (await request.get(DOCS + '/' + col + '?pageSize=300', { headers: SKIP })).json()).documents || [])
+  .map((d) => Object.assign(plain({ mapValue: { fields: d.fields } }), { _id: d.name.split('/').pop() }));
+
+const open = [];
+test.afterEach(async () => { await Promise.all(open.splice(0).map((c) => c.close())); });
+test.beforeEach(async ({ request }) => {
+  await request.delete(FS + '/emulator/v1/projects/' + P + '/databases/(default)/documents');
+  await request.delete(AUTH + '/emulator/v1/projects/' + P + '/accounts');
+  await request.post(DOCS + '/allowlist?documentId=gandalf@test.nl', { headers: SKIP, data: { fields: { admin: { booleanValue: true } } } });
+});
+
+async function join(browser, email, name) {
+  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  open.push(ctx);
+  await ctx.route('**/js/app/cloud/cloud.js*', async (r) => {
+    const res = await r.fetch();
+    await r.fulfill({ response: res, body: (await res.text()).replace('http://127.0.0.1:9099', AUTH).replace("'127.0.0.1', 8080", "'127.0.0.1', " + FS_PORT) });
+  });
+  const page = await ctx.newPage();
+  page.errors = []; page.refused = [];
+  page.on('pageerror', (e) => page.errors.push(e.message));
+  page.on('console', (m) => { if (/permission|PERMISSION|\[ruil\]|\[sign\]/.test(m.text())) page.refused.push(m.text()); });
+  await page.goto(URL);
+  await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
+  await page.evaluate((e) => MosjesSave.cloud.testSignIn(e), email);
+  await page.fill('#name', name);
+  await page.getByRole('button', { name: 'Let’s go' }).click();
+  await page.locator('#screen [data-do=pick][data-deck=sterke-jongens]').click();
+  await page.locator('#screen [data-do=yes]').click();
+  await expect(page.locator('body')).toHaveAttribute('data-route', 'dashboard');
+  return page;
+}
+const saved = (page) => page.waitForFunction(() => MosjesSave.cloud.saving() === 0);
+const mine = async (request, name) => (await docs(request, 'players')).find((p) => p.name === name);
+
+/* Slabs that fit what he asks (one more than he wants), and coins for a gold pen. */
+async function stock(page, r, prefix) {
+  await page.evaluate(([req, pre]) => {
+    const finish = req.finishes.length > 1 ? 'holo' : req.finishes[0];
+    MosjesSave.changeMe((p) => {
+      for (let i = 0; i <= req.count; i++) {
+        p.slabs.push({ id: pre + i, cardId: req.cards[i % req.cards.length], grade: 10, finish, holo: finish !== 'normal', at: 1 + i, cert: 10 + i,
+          scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 2 } });
+      }
+      p.coins = 400000;
+    });
+  }, [r, prefix]);
+  await saved(page);
+}
+/* The admin's dev button: the shared clock, for everyone. to = 'friday' | 'later' (+8 days) | 'monday'. Waits until this
+   game has heard of the new time, so the next jump starts from it. */
+async function clock(page, to) {
+  await page.evaluate(async (where) => {
+    const M = MarketService, h = MosjesRuil.hours(M.now());
+    const by = where === 'later' ? 8 * 86400e3 : where === 'friday' ? (h.open ? 0 : h.opensAt - M.now() + 3600e3) : h.closesAt - M.now() + 3 * 3600e3;
+    const target = M.now() + by;
+    if (by) await M.dev.jump(by);
+    for (let i = 0; i < 200 && M.now() < target - 60e3; i++) await new Promise((r) => setTimeout(r, 50));
+    if (M.now() < target - 60e3) throw new Error('the clock did not move');
+  }, to);
+}
+const synced = (page) => expect.poll(() => page.evaluate(() => MosjesRuil.hours(MarketService.now()).open), { timeout: 20000 }).toBe(true);
+
+test('a weekend at the Trader, online: trade, shared autograph count, his slabs on the shelf a week later', async ({ browser, request }) => {
+  const a = await join(browser, 'gandalf@test.nl', 'Gandalf');
+  const b = await join(browser, 'coert@test.nl', 'Coert');
+  await a.evaluate(() => MarketService.getWeeklyDeals());   // the market world exists
+  await clock(a, 'friday');
+  await b.evaluate(() => MarketService.getWeeklyDeals());
+  await synced(b);
+
+  const visit = await a.evaluate(() => MarketService.ruilVisit());
+  expect(visit.error).toBeUndefined();
+  expect(visit.open).toBe(true);
+  const r = visit.requests[0];
+  expect((await b.evaluate(() => MarketService.ruilVisit())).requests).toEqual(visit.requests);
+  expect(await docs(request, 'ruilVisits')).toHaveLength(1);
+
+  // Gandalf trades, through the screens
+  await stock(a, r, 'ga');
+  await a.evaluate(() => Shell.go('trader'));
+  await expect(a.locator('.tr-ask h2')).toHaveText(r.label);
+  await a.locator('[data-pick]').click();
+  for (let i = 0; i < r.count; i++) await a.locator('.tr-pk').nth(i).click();
+  const given = await a.locator('.tr-pk.on').evaluateAll((l) => l.map((x) => x.dataset.slab));
+  await a.locator('[data-next]').click();
+  await a.locator('[data-give]').click();
+  await expect(a.locator('.tr-won .mk')).toHaveAttribute('aria-label', 'Signed by Obby House', { timeout: 20000 });
+  if (SHOTS) await a.screenshot({ path: SHOTS + '/live-traded.png' });
+  await saved(a);
+  let ga = await mine(request, 'Gandalf');
+  expect(ga.slabs.filter((s) => given.includes(s.id))).toEqual([]);
+  expect(ga.slabs.filter((s) => s.ruil)).toHaveLength(1);
+  expect((await docs(request, 'ruilTrades'))).toHaveLength(1);
+  expect((await docs(request, 'weekendHold'))[0].slabs).toHaveLength(r.count);
+
+  // once per weekend, also for a stale tab that asks again
+  await stock(a, r, 'gb');
+  const again = await a.evaluate(([n]) => MarketService.ruilTrade(0, Array.from({ length: n }, (_, i) => 'gb' + i)), [r.count]);
+  expect(again.error).toContain('already');
+  await a.evaluate(() => Shell.go('trader'));
+  await expect(a.locator('.tr-who')).toContainText('Done for this weekend');
+
+  // autographs: gold by Gandalf, silver by Coert, one shared count
+  await a.locator('[data-sign]').click();
+  await a.locator('[data-ink=gold]').click();
+  const signedId = await a.locator('.tr-pk.on').getAttribute('data-slab');
+  await a.locator('[data-next]').click();
+  await a.locator('[data-write]').click();
+  await expect(a.locator('.tr-mid .tr-note')).toHaveText('4 of 5 left this weekend.', { timeout: 20000 });
+  await saved(a);
+  ga = await mine(request, 'Gandalf');
+  expect(ga.coins).toBe(250000);
+  expect(ga.slabs.find((s) => s.id === signedId)).toMatchObject({ signedBy: 'player', sign: { name: 'Gandalf', ink: 'gold' } });
+
+  await stock(b, r, 'co');
+  await b.evaluate(() => Shell.go('trader'));
+  await expect(b.locator('.tr-auto')).toContainText('4 of 5 left');
+  await b.locator('[data-sign]').click();
+  await b.locator('[data-next]').click();
+  await b.locator('[data-write]').click();
+  await expect(b.locator('.tr-mid .tr-note')).toHaveText('3 of 5 left this weekend.', { timeout: 20000 });
+  await saved(b);
+  expect((await mine(request, 'Coert')).coins).toBe(300000);
+  expect((await docs(request, 'signWeeks'))[0].n).toBe(2);
+
+  // the real rules are on: an autograph nobody paid for, and a prize without handing anything in, are refused
+  const cheats = await b.evaluate(async ([week, prize]) => {
+    const A = MosjesSave.cloud.api(), ref = (path) => A.fs.doc(A.db, path), no = (job) => job.then(() => 'allowed', (e) => e.code);
+    return [await no(A.fs.setDoc(ref('signWeeks/' + week), { n: 3, by: A.uid() })),
+      await no(A.fs.setDoc(ref('ruilTrades/' + A.uid() + '_' + week + '_0'), { uid: A.uid(), week, slot: 0, give: [], got: { cardId: prize }, at: 1 }))];
+  }, [visit.week, r.prize]);
+  expect(cheats).toEqual(['permission-denied', 'permission-denied']);
+  b.refused.length = 0;   // the browser logs those two refusals itself
+
+  // a week later what he took is on the shelf, once
+  await clock(a, 'later');
+  await a.evaluate(() => Shell.go('market'));
+  await expect.poll(async () => (await docs(request, 'weekendHold')).length, { timeout: 30000 }).toBe(0);
+  expect((await docs(request, 'stock')).filter((s) => s._id.startsWith('w-'))).toHaveLength(r.count);
+
+  // Monday: he is gone, and sells nothing
+  await clock(a, 'monday');
+  await a.evaluate(() => Shell.go('trader'));
+  await expect(a.locator('.tr-who')).toContainText('He is not in town', { timeout: 20000 });
+  expect((await a.evaluate(() => MarketService.signSlab('gb0', 'silver'))).error).toContain('not in town');
+  expect((await a.evaluate(() => MarketService.ruilTrade(0, ['gb0']))).error).toContain('not in town');
+
+  expect(a.errors).toEqual([]);
+  expect(b.errors).toEqual([]);
+  expect(a.refused).toEqual([]);
+  expect(b.refused).toEqual([]);
+});
