@@ -7,7 +7,7 @@
 (function (global) {
   'use strict';
   const WELCOME_BEFORE = Date.UTC(2026, 11, 6, 20, 0);   // 6 Dec 2026, 21:00 in Amsterdam
-  const GOLIVE_BEFORE = Date.UTC(2026, 11, 8, 18, 15);   // 8 Dec 2026, 19:15 in Amsterdam: the opening after the break
+  const GOLIVE_BEFORE = Date.UTC(2026, 11, 8, 18, 30);   // 8 Dec 2026, 19:30 in Amsterdam: the opening after the break
   const GIFTS = [
     { id: 'coert-1000-6dec', coins: 1000, match: (p) => /^coert/i.test(String(p.name || '').trim()),
       text: 'A present from Gandalf: +1000 coins!' },

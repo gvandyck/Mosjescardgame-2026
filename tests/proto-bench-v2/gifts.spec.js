@@ -108,6 +108,6 @@ test('8 Dec: one random Wavey 10 card at the opening, once, with the big message
   await page.reload();
   expect(await give()).toMatchObject({ got: 0, copies: [['wavey', 10]] });
   await expect(pop).toHaveCount(0);
-  const late = await page.evaluate(() => window.MosjesGifts.apply({ name: 'Later', coins: 500, createdAt: Date.UTC(2026, 11, 8, 18, 16) }).length);
+  const late = await page.evaluate(() => window.MosjesGifts.apply({ name: 'Later', coins: 500, createdAt: Date.UTC(2026, 11, 8, 18, 31) }).length);
   expect(late).toBe(0);
 });
