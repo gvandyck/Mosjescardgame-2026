@@ -67,6 +67,7 @@
     el.querySelectorAll('.cell.picked').forEach((c) => c.classList.add('selling'));
     const r = await Pick().sellAll();
     const go = () => { done = r; on = false; redraw(); bump(coinsEl(el), 'pop'); };
+    if (r && !r.error && r.coins > 0 && global.MosjesSfx) global.MosjesSfx.cash();   // js/app/sfx.js
     const still = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) go(); else setTimeout(go, 420);
   }
@@ -76,7 +77,7 @@
     if (!r || !el.querySelector('.shell-page.coll')) return;
     done = r;
     redraw();
-    if (r.copies) bump(coinsEl(el), 'pop');
+    if (r.copies) { bump(coinsEl(el), 'pop'); if (global.MosjesSfx) global.MosjesSfx.cash(); }   // js/app/sfx.js
   }
   function off() { on = false; done = null; if (Pick()) Pick().clear(); }
   /* The "Sold …" line shows once, right after the sale. */

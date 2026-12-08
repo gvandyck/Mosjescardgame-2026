@@ -49,6 +49,13 @@
       el.style.transform = '';
     });
     wrap.classList.add('drop');
+    // Sound (js/app/sfx.js): a whoosh as each card leaves the pack, and another as it lands on the table.
+    cards.forEach((el, i) => {
+      if (global.MosjesSfx) {
+        global.setTimeout(() => global.MosjesSfx.whoosh(), i * T.dealStagger);
+        global.setTimeout(() => global.MosjesSfx.whoosh(), T.dealMs + i * T.dealStagger);
+      }
+    });
     const total = T.dealMs + T.dealStagger * cards.length;
     global.setTimeout(() => { wrap.remove(); cards.forEach((el) => { el.style.transition = ''; el.style.transformOrigin = ''; }); }, total + 50);
   }

@@ -345,6 +345,7 @@
     if (!yes) return;
     const r = await S.sell(cardId, i);
     if (r.error) { toast(r.error); return; }
+    if (global.MosjesSfx) global.MosjesSfx.cash();   // js/app/sfx.js
     if (el._onSold) el._onSold(r.coins);
     else mountCondition(el, cardId, 0);
   }

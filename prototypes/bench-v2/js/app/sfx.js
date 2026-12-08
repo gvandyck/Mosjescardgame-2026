@@ -1,0 +1,44 @@
+/* Bench v2: sound effects (Gandalf, 8 Dec 2026). Flute on a top pull's reveal (rare, holo, confetti), whooshes when cards
+   leave the pack and land on the table (one of two, picked at random), cash register on a sale to the shop.
+   Sound on / off is set on the Profile page (Sound row), saved per device. Files: audio/.
+   window.MosjesSfx: NAMES, setting(v), on(), flute(), whoosh(), cash(). */
+(function (global) {
+  'use strict';
+  const KEY = 'mosjes.bench.sound';
+  const SRC = { flute: 'audio/flute-reveal.mp3', cash: 'audio/cash-register.mp3', whoosh: ['audio/whoosh-a.mp3', 'audio/whoosh-b.mp3'] };
+  const NAMES = [['on', 'On'], ['off', 'Off']];
+  let memory = 'on';
+  let lastFlute = 0;
+
+  function read() {
+    let s = null;
+    try { s = global.localStorage.getItem(KEY); } catch (e) { /* private mode */ }
+    return s === 'on' || s === 'off' ? s : memory;
+  }
+  function setting(v) {
+    if (v === 'on' || v === 'off') {
+      memory = v;
+      try { global.localStorage.setItem(KEY, v); } catch (e) { /* private mode */ }
+    }
+    return read();
+  }
+  const on = () => read() === 'on';
+
+  /* A new Audio each time, so two sounds can overlap. A blocked autoplay is ignored (the next tap works). */
+  function play(src) {
+    if (!on()) return;
+    const a = new global.Audio(src);
+    const p = a.play();
+    if (p && p.catch) p.catch(() => { /* not allowed yet */ });
+  }
+  const flute = () => {
+    const now = Date.now();
+    if (now - lastFlute < 900) return;   // "Reveal all" flips several at once: one fanfare
+    lastFlute = now;
+    play(SRC.flute);
+  };
+  const whoosh = () => play(SRC.whoosh[Math.random() < 0.5 ? 0 : 1]);
+  const cash = () => play(SRC.cash);
+
+  global.MosjesSfx = { NAMES, setting, on, flute, whoosh, cash };
+})(window);
