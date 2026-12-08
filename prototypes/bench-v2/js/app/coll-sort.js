@@ -5,7 +5,11 @@
    - rarity: your best copy's finish first (Wavey > Confetti > Holo > Common), then the card that is hardest to pull.
    A second tap on the chosen sort turns it round (Gandalf, 7 Dec): # goes last card first (missing cards in their places),
    Value and Rarity go low first. Ties stay in card-number order.
-   MosjesCollSort.SORTS = [[key, label]], .order(cards, p, key, turned), .flips(key). */
+   The Slab Vault sorts its slabs with the same chips (Gandalf, 8 Dec), plus Grade (highest first), and New (newest
+   first, its order from before, where it starts). Ties stay in card-number order, then the newest slab first.
+   MosjesCollSort.SORTS = [[key, label]], .order(cards, p, key, turned), .flips(key).
+   .SLAB_SORTS, .orderSlabs(slabs, key, turned). .next(key, now, turned) = does this tap turn the order round?
+   .bar(sorts, now, turned) = the row of chips (a tap: [data-sort]). */
 (function (global) {
   'use strict';
   const SORTS = [['number', '#'], ['value', 'Value'], ['rarity', 'Rarity']];
@@ -26,8 +30,45 @@
     rarity: (p, c) => [finRank(p, c.id), pullRank(c.id), worth(p, c.id)]
   };
 
+  /* The same three for slabs: each one is its own copy, with its own finish and worth. */
+  const SLAB_SORTS = [['new', 'New'], ...SORTS, ['grade', 'Grade']];
+  const slabFinish = (s) => s.finish || (s.holo ? 'holo' : 'normal');
+  const slabRank = (s) => global.MosjesCopies.rank(s.cardId, slabFinish(s));
+  const slabWorth = (s) => (global.MosjesWorth ? global.MosjesWorth.slab(s) : 0);
+  const SLAB_KEYS = {
+    value: (s) => [slabWorth(s), pullRank(s.cardId)],
+    rarity: (s) => [slabRank(s), pullRank(s.cardId), slabWorth(s)],
+    grade: (s) => [+s.grade || 0, slabRank(s), slabWorth(s)]
+  };
+  /* Highest first (turned: lowest first); 0 = a tie. */
+  function compare(sa, sb, turned) {
+    for (let i = 0; i < sa.length; i++) if (sb[i] !== sa[i]) return (turned ? -1 : 1) * (sb[i] - sa[i]);
+    return 0;
+  }
+
+  function orderSlabs(slabs, key, turned) {
+    const k = SLAB_KEYS[key], dir = turned ? -1 : 1;
+    const num = (s) => (((global.MOSJES_DECK || {}).cards || []).find((c) => c.id === s.cardId) || {}).number || 0;
+    const newest = (a, b) => (b.at || 0) - (a.at || 0);
+    if (key === 'number') return slabs.slice().sort((a, b) => dir * (num(a) - num(b)) || newest(a, b));
+    if (!k) return slabs.slice().sort((a, b) => dir * newest(a, b));
+    const score = new Map(slabs.map((s) => [s, k(s)]));
+    return slabs.slice().sort((a, b) => compare(score.get(a), score.get(b), turned) || num(a) - num(b) || newest(a, b));
+  }
+
+  const flips = (key) => key === 'number' || key === 'new' || !!KEYS[key] || !!SLAB_KEYS[key];
+  const next = (key, now, turned) => key === now && flips(key) && !turned;
+  /* The arrow on the chosen chip: # starts low first, the others high (New: newest) first. */
+  function arrow(key, turned) {
+    const low = (key === 'number') !== !!turned;
+    return ' <i class="sort-dir" role="img" aria-label="' + (key === 'new' ? (low ? 'oldest first' : 'newest first') : low ? 'low first' : 'high first') + '">' + (low ? '↑' : '↓') + '</i>';
+  }
+  const bar = (sorts, now, turned) => '<div class="coll-sort" role="group" aria-label="Sort"><span>Sort</span>' + sorts.map(([k, label]) =>
+    '<button class="chip' + (k === now ? ' on' : '') + '" data-sort="' + k + '" aria-pressed="' + (k === now) + '"' + (k === 'number' ? ' aria-label="Sort by card number"' : '') + '>' +
+    label + (k === now && flips(k) ? arrow(k, turned) : '') + '</button>').join('') + '</div>';
+
   function order(cards, p, key, turned) {
-    const k = KEYS[key], dir = turned ? -1 : 1;
+    const k = KEYS[key];
     const own = (c) => global.MosjesOwned.has(p, c.id);
     const num = (c) => c.number || 0;
     if (!k) return turned ? cards.slice().sort((a, b) => num(b) - num(a)) : cards.slice();
@@ -36,10 +77,9 @@
     return cards.slice().sort((a, b) => {
       const sa = score[a.id], sb = score[b.id];
       if (!sa || !sb) return (sa ? -1 : sb ? 1 : 0) || num(a) - num(b);
-      for (let i = 0; i < sa.length; i++) if (sb[i] !== sa[i]) return dir * (sb[i] - sa[i]);
-      return num(a) - num(b);
+      return compare(sa, sb, turned) || num(a) - num(b);
     });
   }
 
-  global.MosjesCollSort = { SORTS, order, pullRank, flips: (key) => key === 'number' || !!KEYS[key] };
+  global.MosjesCollSort = { SORTS, SLAB_SORTS, order, orderSlabs, pullRank, flips, next, bar };
 })(window);
