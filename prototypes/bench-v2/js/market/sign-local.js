@@ -22,7 +22,7 @@
   Local.signSlab = function (slabId, ink) {
     W.tick();
     const h = R().hours(W.now()), signs = week(h.week);
-    if (!h.open) return ok({ error: 'The Weekend Trader is not in town. He comes Friday at 18:00.' });
+    if (!h.open) return ok({ error: 'Daggoe Van Obby is not in town. He comes Friday at 18:00.' });
     if (!G().left(signs.n)) return ok({ error: 'No signatures left this weekend. He is back next Friday.' });
     let r = { error: 'Sign in first.' };
     Save.changeMe((p) => { r = G().apply(p, slabId, W.rng, W.now(), ink); });
