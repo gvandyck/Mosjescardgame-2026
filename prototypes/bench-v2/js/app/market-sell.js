@@ -88,7 +88,7 @@
   function doneView(el, p) {
     const d = st.done;
     el.innerHTML = '<div class="shell-page market-page sell-page">' + X().bar('Sold', 'slabs', 'Back to the Slab Vault') +
-      '<section class="glass mk-done" role="status"><h2>Sold!</h2><p>' + esc(U().cardName(d.cardId)) + ', grade ' + d.grade + ': you got ' + U().coins(d.coins) + '.</p>' +
+      '<section class="glass mk-done" role="status"><h2>Sold!</h2><p>' + esc(U().cardName(d.cardId)) + ', grade ' + esc(d.grade) + ': you got ' + U().coins(d.coins) + '.</p>' +
       '<p class="mk-sub">You now have ' + U().num(p.coins) + ' coins.</p>' +
       '<div class="row"><button class="btn primary big" data-go="slabs">Back to the vault</button><button class="btn big" data-go="market">Open the Market</button></div></section></div>';
     el.onclick = (ev) => { const b = ev.target.closest('[data-go]'); if (b) Shell.go(b.dataset.go); };

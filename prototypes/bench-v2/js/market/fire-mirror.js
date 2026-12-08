@@ -54,9 +54,11 @@
     F.uid = uid;
     const fs = F.fs(), waits = [];
     const named = (o) => { global.MosjesFinishNames.upgrade(o); return o; };
-    /* Records about a card taken out of the game stay unseen (js/app/recall.js); a sold listing still pays its seller. */
-    const list = (snap) => snap.docs.map((d) => named(Object.assign({}, d.data(), { id: d.id })))
-      .filter((x) => x.status === 'sold' || !global.MosjesRecall.about(x));
+    /* Records about a card taken out of the game stay unseen (js/app/recall.js), and so do broken ones (clean.js, `ok`);
+       a sold listing still pays its seller. */
+    const list = (snap, ok) => snap.docs.map((d) => named(Object.assign({}, d.data(), { id: d.id })))
+      .filter((x) => x.status === 'sold' || (ok(x) && !global.MosjesRecall.about(x)));
+    const Clean = global.MosjesClean;
     const sub = (q, apply) => waits.push(new Promise((res, rej) => {
       let first = true;
       F.subs.push(fs.onSnapshot(q, (snap) => { apply(snap); if (first) { first = false; res(); } changed(); },
@@ -72,30 +74,30 @@
       dealKey = key;
       if (dealStop) { dealStop(); dealStop = null; }
       if (!ids.length) { F.deals = []; return; }
-      dealStop = fs.onSnapshot(fs.query(F.col('weeklyDeals'), fs.where(fs.documentId(), 'in', ids)), (snap) => { F.deals = list(snap); changed(); },
+      dealStop = fs.onSnapshot(fs.query(F.col('weeklyDeals'), fs.where(fs.documentId(), 'in', ids)), (snap) => { F.deals = list(snap, Clean.slab); changed(); },
         (e) => console.error('[market] deals stopped', e));
     };
-    sub(F.ref('market/world'), (s) => { F.world = s.exists() ? s.data() : null; followDeals(); });
+    sub(F.ref('market/world'), (s) => { F.world = s.exists() ? Clean.world(s.data()) : null; followDeals(); });
     sub(F.ref('market/history'), (s) => { F.history = F.unpackHistory(s.exists() && s.data().history); });
     sub(F.ref('config/market'), (s) => applyConfig(s.exists() ? s.data() : null));
-    sub(fs.query(F.col('listings'), fs.where('status', '==', 'open')), (s) => { F.open = list(s); });
-    sub(fs.query(F.col('listings'), fs.where('seller', '==', uid)), (s) => { F.myListings = list(s); });
-    sub(F.col('stock'), (s) => { F.stock = list(s); });
+    sub(fs.query(F.col('listings'), fs.where('status', '==', 'open')), (s) => { F.open = list(s, Clean.listing); });
+    sub(fs.query(F.col('listings'), fs.where('seller', '==', uid)), (s) => { F.myListings = list(s, Clean.listing); });
+    sub(F.col('stock'), (s) => { F.stock = list(s, Clean.slab); });
     /* Loose cards (js/market/loose.js). Never blocks the Market: rules without them just leave this part empty. */
     waits.push(new Promise((res) => {
-      F.subs.push(fs.onSnapshot(F.col('loose'), (s) => { F.loose = list(s); res(); changed(); },
+      F.subs.push(fs.onSnapshot(F.col('loose'), (s) => { F.loose = list(s, Clean.loose); res(); changed(); },
         (e) => { console.warn('[market] loose cards not readable', e); F.loose = []; res(); }));
     }));
     /* What the Weekend Trader still holds (js/market/ruil-fire.js). Never blocks the Market either. */
     waits.push(new Promise((res) => {
-      F.subs.push(fs.onSnapshot(F.col('weekendHold'), (s) => { F.holds = list(s); res(); changed(); },
+      F.subs.push(fs.onSnapshot(F.col('weekendHold'), (s) => { F.holds = list(s, Clean.hold); res(); changed(); },
         (e) => { console.warn('[market] trader hold not readable', e); F.holds = []; res(); }));
     }));
     sub(F.ref('marketPlayers/' + uid), (s) => {
       F.me = s.exists() ? named(s.data()) : {};
       if (F.me.offers) F.me.offers.list = global.MosjesRecall.records(F.me.offers.list);
     });
-    sub(fs.query(F.col('sales'), fs.orderBy('t', 'desc'), fs.limit(C().salesKept)), (s) => { F.sales = list(s); });
+    sub(fs.query(F.col('sales'), fs.orderBy('t', 'desc'), fs.limit(C().salesKept)), (s) => { F.sales = list(s, Clean.sale); });
     F.ready = Promise.all(waits).catch((e) => { F.ready = null; throw e; });
     return F.ready;
   };

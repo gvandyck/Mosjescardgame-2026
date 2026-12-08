@@ -54,7 +54,7 @@
         await M().declineTrade(o.id); X().say('Offer declined.'); return renderTrades(el);
       }
       const yes = await global.MosjesConfirm.open({ title: 'Accept this trade?', ok: 'Accept trade',
-        html: '<p>Your ' + esc(U().cardName(o.askCard)) + ' ' + o.askGrade + ' goes to the Market. You get ' + esc(U().cardName(o.get.cardId)) + ' ' + o.get.grade + (o.coins ? ' and ' + U().coins(o.coins) : '') + '.</p>' });
+        html: '<p>Your ' + esc(U().cardName(o.askCard)) + ' ' + esc(o.askGrade) + ' goes to the Market. You get ' + esc(U().cardName(o.get.cardId)) + ' ' + esc(o.get.grade) + (o.coins ? ' and ' + U().coins(o.coins) : '') + '.</p>' });
       if (!yes) return;
       const res = await M().acceptTrade(o.id);
       X().say(res.error || 'Traded! The new slab is in your Slab Vault.');
