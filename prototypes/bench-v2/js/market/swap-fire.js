@@ -32,7 +32,10 @@
   }
   const name = (slab) => global.MosjesMarketUI.cardName(slab.cardId);
   /* Others write these records: one the screens can't draw is left unseen (js/market/clean.js), or it stops the tab. */
-  const drawable = (slab) => global.MosjesClean.slab(slab);
+  /* The grade report as the database checks it on the Market (soundScores): numbers 0..10, a missing part is fine. */
+  const report = (c) => c == null || (typeof c === 'object' && ['centering', 'corners', 'surface', 'print']
+    .every((k) => c[k] === undefined || (typeof c[k] === 'number' && c[k] >= 0 && c[k] <= 10)));
+  const drawable = (slab) => global.MosjesClean.slab(slab) && report(slab.scores) && !global.MosjesRecall.about(slab);
   const dated = (d) => Number.isFinite(d.at) && typeof d.ownerName === 'string';
   const soundPost = (x) => dated(x) && drawable(x.slab);
   const soundOffer = (o) => dated(o) && typeof o.fromName === 'string' && Array.isArray(o.slabs) && o.slabs.every(drawable) && drawable(o.want);

@@ -33,6 +33,8 @@ test.beforeEach(async ({ request }) => {
   await request.delete(FS + '/emulator/v1/projects/' + P + '/databases/(default)/documents');
   await request.delete(AUTH + '/emulator/v1/projects/' + P + '/accounts');
   await request.post(DOCS + '/allowlist?documentId=gandalf@test.nl', { headers: SKIP, data: { fields: { admin: { booleanValue: true } } } });
+  /* As live: the open / closed switch exists, so every rule also reads it (it counts towards a rule's 1000 steps). */
+  await plant(request, 'site/status', { closed: true, shut: false });
 });
 
 const route = (page) => page.locator('body');
@@ -275,4 +277,14 @@ test('a hand-made entry with a card that does not exist is left off: the tab kee
   await expect(b.locator('.sw-tile [data-offer]')).toHaveAttribute('data-offer', real.post.id);
   expect(await b.evaluate(() => window.__pwned || 0)).toBe(0);
   expect(b.errors).toEqual([]);
+
+  /* An offer with a broken grade report is never shown to the owner; a good one beside it is. */
+  const owner = await a.evaluate(() => MosjesSave.cloud.uid());
+  const offered = (scores) => ({ post: real.post.id, owner, ownerName: 'Gandalf', from: 'eve', fromName: 'Eve', at: 4, status: 'open',
+    want: { cardId: 'kannetje-melk', grade: 9, finish: 'holo' }, slabs: [{ id: 'z', cardId: 'kannetje-melk', grade: 9, cert: 8, scores }] });
+  await plant(request, 'swapOffers/' + real.post.id + '_eve', offered({ centering: junk, corners: 9, surface: 9, print: 9 }));
+  expect((await call(b, 'swapOffer', real.post.id, ['a'])).error).toBeUndefined();
+  await go(a, 'market-swap');
+  await expect(a.locator('.sw-offer h3')).toHaveText(['Coert offers'], { timeout: 20000 });
+  expect(a.errors).toEqual([]);
 });

@@ -645,12 +645,15 @@ service cloud.firestore {
     }
     // A Traded Slab (ruil) may be swapped; a listing and the shelf still refuse it (notRuil), so it never sells.
     function swappable(s) { return validSlab(s) && !('listing' in s); }
+    // Offered slabs are read by the two players only, and the game leaves a broken one unseen (swap-fire.js, drawable): a
+    // short check, because five full ones pass the 1000-step limit of a rule. A slab that is up gets the full check.
+    function offerable(s) { return s is map && s.cardId is string && !recalledCard(s.cardId) && s.grade is number && !('listing' in s); }
     function swapOffered(list) {
-      return list is list && list.size() >= 1 && list.size() <= 5 && swappable(list[0])
-        && (list.size() < 2 || swappable(list[1]))
-        && (list.size() < 3 || swappable(list[2]))
-        && (list.size() < 4 || swappable(list[3]))
-        && (list.size() < 5 || swappable(list[4]));
+      return list is list && list.size() >= 1 && list.size() <= 5 && offerable(list[0])
+        && (list.size() < 2 || offerable(list[1]))
+        && (list.size() < 3 || offerable(list[2]))
+        && (list.size() < 4 || offerable(list[3]))
+        && (list.size() < 5 || offerable(list[4]));
     }
     function swapPost(id) { return get(/databases/$(db)/documents/swapPosts/$(id)).data; }
     // The owner says yes: this offer was open, is accepted in this write, and its slabs land in the owner's save.
