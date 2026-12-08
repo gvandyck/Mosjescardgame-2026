@@ -356,10 +356,33 @@
   }
 
   /* ---------- #slabs: the vault ---------- */
+  /* How "Your slabs" is sorted (Gandalf, 8 Dec), remembered on this device. Only the grid's order: the showcase and the
+     grader's list stay as they are. */
+  const SORT_KEY = 'mosjes.bench.vault-sort';
+  function vaultSort() {
+    try {
+      const [key, turned] = String(global.localStorage.getItem(SORT_KEY) || '').split(':');
+      if (global.MosjesCollSort.SLAB_SORTS.some((x) => x[0] === key)) return { key, turned: turned === 'turned' };
+    } catch (e) { /* private mode */ }
+    return picked;
+  }
+  let picked = { key: 'new', turned: false };   // also the choice when the device keeps nothing
+  function pickVaultSort(key) {
+    const now = vaultSort();
+    picked = { key, turned: global.MosjesCollSort.next(key, now.key, now.turned) };
+    try { global.localStorage.setItem(SORT_KEY, key + (picked.turned ? ':turned' : '')); } catch (e) { /* private mode */ }
+  }
+  function shelf(p) {
+    const v = p.slabVault || {}, now = vaultSort(), CS = global.MosjesCollSort;
+    if (!p.slabs.length) return '';
+    return '<section class="slab-shelf"><h2>Your slabs <small>' + p.slabs.length + '</small></h2>' +
+      (p.slabs.length > 1 ? CS.bar(CS.SLAB_SORTS, now.key, now.turned) : '') + '<div class="slab-grid">' +
+      CS.orderSlabs(p.slabs, now.key, now.turned).map((s) => slabCell(s, s.id === v.featured)).join('') + '</div></section>';
+  }
   function renderVault(el) {
     syncHidden();
     numberOld(Save.me());
-    const p = Save.me(), list = slabsNewestFirst(p), top = featuredSlab(p), v = p.slabVault || {}, now = Date.now();
+    const p = Save.me(), top = featuredSlab(p), v = p.slabVault || {}, now = Date.now();
     const canPay = p.coins >= cheapestFee(), loose = Object.keys(p.collection).some((id) => p.collection[id] > 0);
     const full = slotsFull(p), anyBack = queueOf(p).some((g) => isBack(g, now));
     const cta = '<button class="btn' + (anyBack ? '' : ' primary') + ' big" data-do="grade"' + (full ? ' disabled' : '') + '>Slab a card · from ' + cheapestFee() + ' coins</button>' +
@@ -376,12 +399,17 @@
     el.innerHTML = '<div class="shell-page slabs-page">' + bar(p, 'Slab Vault', 'home') + hero +
       graderShelf(p, now) +
       '<div class="slab-cta">' + cta + '</div>' +
-      (list.length ? '<section class="slab-shelf"><h2>Your slabs <small>' + list.length + '</small></h2><div class="slab-grid">' +
-        list.map((s) => slabCell(s, s.id === v.featured)).join('') + '</div></section>' : '') + '</div>';
+      shelf(p) + '</div>';
     startTick();
     el.onclick = (ev) => {
-      const b = ev.target.closest('[data-do],[data-open],[data-reveal]');
+      const b = ev.target.closest('[data-do],[data-open],[data-reveal],[data-sort]');
       if (!b) return;
+      if (b.dataset.sort) {   // only the shelf is drawn again: the rest of the page stays put
+        pickVaultSort(b.dataset.sort);
+        el.querySelector('.slab-shelf').outerHTML = shelf(Save.me());
+        el.querySelector('.slab-shelf [data-sort="' + b.dataset.sort + '"]').focus({ preventScroll: true });
+        return;
+      }
       if (b.dataset.reveal) return reveal(b.dataset.reveal);
       if (b.dataset.open) return open(b.dataset.open);
       if (b.dataset.do === 'home') Shell.go('dashboard');
