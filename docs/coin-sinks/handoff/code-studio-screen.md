@@ -38,3 +38,8 @@ New: `js/app/studio-ui.js`, `css/screens/studio.css`, `css/slab-cases.css`, `tes
 - Unit: slab-sinks, level, ledger, market, market-online, market-loops: 121 passed.
 - Not the full suite. A broader run that was cut short showed one failure in `monsteros.spec.js:61` (a battle test, not looked into).
 - Not run here: the emulator rules tests (no rules change).
+
+## Merged since
+`origin/bench-live` 042eaaae (Weekend Trader) is merged into this branch without conflicts. After that:
+`studio.spec` + `slabs.spec` + `trader.spec` 21 passed, the Collection specs 17 passed.
+Dry-run merges with `ui/shop-screen` fa16e110 and `claude/screen-showcase-179e6f` 7ed4e809 were clean too.
