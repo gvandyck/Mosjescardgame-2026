@@ -589,7 +589,7 @@
       '<div class="parts">' + report + '</div>' +
       '<p class="rp-note">Slabbed ' + esc(dateText(s.at)) + '</p></section>' +
       (s.listing ? '<p class="slab-listed"><span class="pin sale">For sale</span> Listed for players: no showcase while it is listed.</p>' : '') +
-      (s.ruil ? '<p class="slab-listed">A Traded Slab from the Weekend Trader. It can never be sold.</p>' : '') +
+      (s.ruil ? '<p class="slab-listed">A Traded Slab from Daggoe Van Obby. It can never be sold.</p>' : '') +
       '<div class="detail-actions"><button class="btn ' + (on ? '' : 'primary') + ' big" data-do="feature" aria-pressed="' + on + '"' + (s.listing ? ' disabled' : '') + '>' + (on ? 'Your showcase slab' : 'Make it my showcase') + '</button>' +
       (global.MosjesMarketSell && !s.ruil ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="sell"', s.listing ? 'Your listing' : 'Sell this slab') : '') +
       (global.MosjesMarketSell && !s.listing && !s.ruil ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="put-up"', 'Put up for sale') : '') +

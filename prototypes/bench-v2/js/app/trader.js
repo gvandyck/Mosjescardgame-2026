@@ -49,20 +49,20 @@
     '<p class="tr-note">What he wants stays a surprise until then.<br>Autographs are only sold while he is here.</p></section>';
 
   async function render(el) {
-    el.innerHTML = page('Weekend Trader', 'market', '<p class="mk-loading">Looking for him…</p>');
+    el.innerHTML = page('Daggoe Van Obby', 'market', '<p class="mk-loading">Looking for him…</p>');
     el.onclick = null;
     const v = await M().ruilVisit();
     const info = v.open ? await M().signInfo(null) : null;
     if (Shell.current() !== 'trader') return;
     const failed = v.error || (info && info.error);
     if (failed) {
-      el.innerHTML = page('Weekend Trader', 'market', '<p class="mk-msg" role="status">' + esc(failed) + '</p><button class="btn big" data-retry>Try again</button>');
+      el.innerHTML = page('Daggoe Van Obby', 'market', '<p class="mk-msg" role="status">' + esc(failed) + '</p><button class="btn big" data-retry>Try again</button>');
       el.onclick = (ev) => { if (ev.target.closest('[data-retry]')) render(el); };
       return;
     }
-    if (!v.open) { el.innerHTML = page('Weekend Trader', 'market', away()); return; }
+    if (!v.open) { el.innerHTML = page('Daggoe Van Obby', 'market', away()); return; }
     const p = Save.me(), todo = v.requests.map((r, slot) => ({ r, slot })).filter((x) => v.done.indexOf(x.slot) < 0);
-    el.innerHTML = page('Weekend Trader', 'market',
+    el.innerHTML = page('Daggoe Van Obby', 'market',
       (todo.length ? who('In town until Sunday 23:59', 'Mooie slabs heb je daar.') : who('Done for this weekend', 'Tot vrijdag.')) +
       '<div class="tr-cols' + (todo.length ? '' : ' one') + '">' + (todo.length ? '<div class="tr-col">' + todo.map((x) => ask(x.r, x.slot, p)).join('') + '</div>' : '') +
       '<div class="tr-col">' + autograph(p, info) + '</div></div>');

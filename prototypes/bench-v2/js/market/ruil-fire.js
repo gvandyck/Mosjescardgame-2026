@@ -11,7 +11,7 @@
   const F = global.MosjesFire;
   const Fire = global.FirestoreMarketService;
   const R = () => global.MosjesRuil;
-  const UNREACHABLE = 'The Weekend Trader could not be reached. Try again in a moment.';
+  const UNREACHABLE = 'Daggoe Van Obby could not be reached. Try again in a moment.';
 
   /* This weekend's requests: read them, or put them up. */
   async function requests(week) {
@@ -47,7 +47,7 @@
   Fire.ruilTrade = async function (slot, slabIds) {
     const v = await Fire.ruilVisit();
     if (v.error) return v;
-    if (!v.open) return { error: 'The Weekend Trader is not in town. He comes Friday at 18:00.' };
+    if (!v.open) return { error: 'Daggoe Van Obby is not in town. He comes Friday at 18:00.' };
     const doc = () => F.ref('ruilTrades/' + F.uid + '_' + v.week + '_' + slot);
     const read = async (tx) => {
       const me = await tx.get(F.ref('players/' + F.uid)), did = await tx.get(doc());
@@ -57,7 +57,7 @@
     };
     return F.act({ world: true }, read, (c) => {
       const h = R().hours(c.now);
-      if (!h.open || h.week !== v.week) F.stop('The Weekend Trader just left.');
+      if (!h.open || h.week !== v.week) F.stop('Daggoe Van Obby just left.');
       if (c.did) F.stop('You already did this one. He is back next Friday.');
       const make = (spec) => {
         const got = Object.assign(F.newSlab(c, spec), { holo: true, ruil: spec.ruil, signedBy: spec.signedBy, sign: spec.sign });

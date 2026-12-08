@@ -52,7 +52,7 @@ for (const [name, viewport, mobile] of SIZES) {
     test('in town: from Home to him, hand in slabs, get the Traded Slab, which can’t be sold', async ({ page }) => {
       const { errors, asked } = await seed(page);
       const bar = page.locator('.mk-banner.trader');
-      await expect(bar).toContainText('The Weekend Trader is in town');
+      await expect(bar).toContainText('Daggoe Van Obby is in town');
       await shot(page, 'trader-lobby-' + name);
       await bar.click();
       await expect(page.locator('.tr-who')).toContainText('In town until Sunday 23:59');
