@@ -31,6 +31,8 @@
     clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 5000);
   }
   const name = (slab) => global.MosjesMarketUI.cardName(slab.cardId);
+  /* A card this game can't draw (a hand-written entry) is left off the screens; it would stop the whole tab. */
+  const drawable = (slab) => !!(slab && global.MosjesEngine.def(slab.cardId));
 
   /* After a yes: the slab you swapped for comes to you, and both documents go. */
   const collect = (offerId) => move(async (tx) => {
@@ -90,10 +92,10 @@
       const empty = { now: F.now(), posts: [], mine: [], offers: [], news: [], fresh: 0 };
       try { await ready(); } catch (e) { console.error('[swap]', e); return Object.assign({ error: 'Swap is not reachable right now.' }, empty); }
       if (F.swapDown) return Object.assign({ error: 'Swap is not reachable right now.' }, empty);
-      const uid = F.uid, seen = F.me.seen || {}, up = F.swapPosts.filter((x) => x.status === 'open');
+      const uid = F.uid, seen = F.me.seen || {}, up = F.swapPosts.filter((x) => x.status === 'open' && drawable(x.slab));
       const mine = up.filter((x) => x.owner === uid).map((x) => Object.assign(F.clone(x), {
-        offers: F.swapIn.filter((o) => o.post === x.id && o.status === 'open').map((o) => Object.assign(F.clone(o), { isNew: !seen[S().seenKey(o)] })) }));
-      const made = F.swapOut.filter((o) => o.status === 'open').map((o) => Object.assign(F.clone(o), { target: F.clone(up.find((x) => x.id === o.post) || null) }));
+        offers: F.swapIn.filter((o) => o.post === x.id && o.status === 'open' && o.slabs.every(drawable)).map((o) => Object.assign(F.clone(o), { isNew: !seen[S().seenKey(o)] })) }));
+      const made = F.swapOut.filter((o) => o.status === 'open' && o.slabs.every(drawable) && drawable(o.want)).map((o) => Object.assign(F.clone(o), { target: F.clone(up.find((x) => x.id === o.post) || null) }));
       const posts = up.filter((x) => x.owner !== uid).map((x) => Object.assign(F.clone(x), { offered: (made.find((o) => o.post === x.id) || {}).id || null }));
       const news = (F.me.swapNews || []).map((n) => Object.assign(F.clone(n), { isNew: !seen[n.id] }));
       const fresh = mine.reduce((a, x) => a + x.offers.filter((o) => o.isNew).length, 0) + news.filter((n) => n.isNew).length;

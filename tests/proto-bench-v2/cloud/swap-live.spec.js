@@ -3,6 +3,7 @@
 // also when they were away; nothing can be written by hand that would copy or take a slab.
 // Run: npm run test:bench-cloud. On other emulator ports (when 8080 / 9099 are in use): EMU_FS=8686 EMU_AUTH=9699.
 import { test, expect } from '@playwright/test';
+import { plant } from './emu.js';
 
 const URL = '/prototypes/bench-v2/index.html?emulator';
 const FS_PORT = +(process.env.EMU_FS || 8080), AUTH_PORT = +(process.env.EMU_AUTH || 9099);
@@ -255,4 +256,19 @@ test('written by hand, the database refuses to copy, keep or take a slab', async
   expect(rest).toEqual(Object.fromEntries(Object.keys(rest).map((k) => [k, 'permission-denied'])));
   test.info().annotations.push({ type: 'own-save', description: backButKeepOffer });
   if (backButKeepOffer !== 'ALLOWED') expect(await everywhere(request)).toEqual(all);
+});
+
+test('a hand-made entry with a card that does not exist is left off: the tab keeps working and runs nothing', async ({ browser, request }) => {
+  const a = await join(browser, 'gandalf@test.nl', 'Gandalf', MINE);
+  const b = await join(browser, 'coert@test.nl', 'Coert', THEIRS);
+  await call(a, 'getWeeklyDeals');
+  const junk = '<img src=x onerror="window.__pwned=1">';
+  await plant(request, 'swapPosts/junk', { owner: 'someone', ownerName: junk.slice(0, 20), at: 2, status: 'open', slab: { id: 'j', cardId: junk, grade: 9, cert: 5 } });
+  const real = await call(a, 'swapPost', 'a');
+  await saved(a);
+  await go(b, 'market-swap');
+  await expect(b.locator('.sw-tile')).toHaveCount(1, { timeout: 20000 });
+  await expect(b.locator('.sw-tile [data-offer]')).toHaveAttribute('data-offer', real.post.id);
+  expect(await b.evaluate(() => window.__pwned || 0)).toBe(0);
+  expect(b.errors).toEqual([]);
 });

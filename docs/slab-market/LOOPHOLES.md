@@ -36,6 +36,15 @@ Tests: `tests/proto-bench-v2/market-loops.test.ts` (the greediest possible playe
 - The sales history can get made-up rows.
 - A second account's free coins and packs can be handed over. Rules could allow only invited accounts in the Market.
 
+## Swap: slabs for slabs between players (8 Dec, `js/market/swap-fire.js`)
+Closed in `firestore.rules`: a slab leaves your save exactly as it was stored, arrives unchanged, and nobody can take
+another player's slab, say yes for them, or get an offer back twice (`cloud/swap-live.spec.js`).
+Open:
+- A second account can swap good slabs to a main account for junk. There is no cap like the listings' 3x price.
+- Your own save is still yours to write: someone who edits it by hand can also copy a slab they have up or offered.
+- A swapped slab gives no XP, but it counts for the "what you own" trophies, as a bought one does.
+- At most 6 slabs up per player is checked by the game only.
+
 ## Loose cards on the Market (7 Dec, `js/market/loose.js`)
 A card sold loose goes on the Market at its value plus a fifth. Guards: buying and selling back loses; the price is never
 below what grading such a copy pays on average (also for someone who only grades the good ones); a buy moves no price and
