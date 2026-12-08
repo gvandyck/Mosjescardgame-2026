@@ -1,7 +1,11 @@
-# Swap (slabs for slabs between players): built and tested, NOT released (8 Dec 2026)
+# Swap (slabs for slabs between players): ready, NOT released (9 Dec 2026, 00:30)
 
-Branch `feature/slab-trading`, with origin/bench-live up to 02a65612 merged in. Nothing pushed, no rules deployed, no
-live data written. It waits for Gandalf's OK.
+Branch `feature/slab-trading`, with origin/bench-live up to f7322786 merged in. Gandalf said in the main chat to go live
+without waiting. The release stopped at the rules deploy: the app's safety check refused the command. Nothing was
+deployed or pushed.
+
+Backup taken just before and checked complete: `Documents\Mosjes-backups6-12-08-before-swap`. At that moment the
+live rules were the same as on bench-live, and all 38 real slabs passed what Swap needs.
 
 ## What a player gets
 Market tab **Swap**: put a slab up, others offer 1 to 5 slabs for it, the owner says yes or no. No coins.
@@ -20,11 +24,15 @@ collects the slab the next time it is open (also from the Home screen). Cert, No
 the slab. A slab you get is marked `swapped`: no XP, not counted as graded by you.
 
 ## Releasing it
-1. Merge the newest `origin/bench-live` first. Never deploy older `firestore.rules` than the live ones.
-2. Deploy `firestore.rules` before or together with the code. Code without the new rules: the Swap tab says it is not
-   reachable, the rest of the Market works. Rules without the code: nothing changes.
-3. Taking it back out: slabs that are up or offered live only in `swapPosts` / `swapOffers`. Let players take them back
-   first, or move them back by hand; removing the code alone strands them.
+From the worktree, in this order:
+1. `git fetch origin bench-live` and `git merge origin/bench-live`. Never deploy older `firestore.rules` than the live ones.
+2. In `prototypes/bench-v2`: `npx firebase-tools deploy --project mosjes-bench --only firestore:rules` (not `bench:deploy`).
+3. `git push origin HEAD:bench-live` (no force).
+
+Code without the new rules: the Swap tab says it is not reachable, the rest of the Market works. Rules without the code:
+nothing changes.
+Taking it back out: slabs that are up or offered live only in `swapPosts` / `swapOffers`. Let players take them back
+first, or move them back by hand; removing the code alone strands them.
 
 ## Rules change
 One new block, `===== SWAP =====`, before the final catch-all: `swapPosts`, `swapOffers` and their helpers. No existing
@@ -38,14 +46,16 @@ rule changed.
 New: `js/market/swap.js`, `swap-local.js`, `swap-fire.js`, `js/app/swap-screen.js`, `swap-pick.js`,
 `css/screens/swap.css`.
 
-## Tests (8 Dec)
+## Tests (8 and 9 Dec, on the merged version)
 - `tests/proto-bench-v2/swap.spec.js` (two profiles on one device) and `cloud/swap-live.spec.js` (real accounts on the
   emulator: swap while the offerer is away, no, take back, take down, two offers, yes and take back at once, hand-written
-  database attempts).
-- Passed: those, the nearby Market, Vault, Home and Daggoe browser tests, the Bench unit tests, `market-live`,
-  `market-tamper`, `trader-live` and `hostile-slab` on the emulator.
-- Fails with and without this branch: `desktop-nav.spec.js` "Market banners share a row" (3 banners where it expects 2).
-- Not run: the other emulator specs and the rules unit tests (`cloud/*.cloud.mjs`). Not tried on a real phone.
+  database attempts, broken records).
+- Passed: those, all emulator browser specs but one, the rules unit tests but seven, the Bench unit tests (387), and the
+  nearby Market, Vault, Home, Daggoe, level and Auto battle browser tests.
+- Fail with and without Swap: `desktop-nav.spec.js` "Market banners share a row" (3 banners, expects 2),
+  `cloud/economy.spec.js` (8 packs opened, expects 7), and 7 in `cloud/slab-sinks-rules.cloud.mjs` (they still expect
+  Daggoe on Friday).
+- Not tried on a real phone.
 
 ## Limits (see LOOPHOLES.md)
 - A second account can hand good slabs to a main account for junk.
