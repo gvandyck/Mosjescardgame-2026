@@ -196,13 +196,14 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(errors).toEqual([]);
     });
 
-    test('signing with a vault full of slabs: your name and the button stay in sight', async ({ page }) => {
+    test('signing with a vault full of slabs: the pens and the button stay in reach', async ({ page }) => {
       const { errors } = await seed(page, 30);
       await page.evaluate(() => window.Shell.go('trader-sign'));
       await page.locator('.tr-pk').last().scrollIntoViewIfNeeded();
       await page.locator('.tr-pk').last().click();
-      await expect(page.locator('[data-next]')).toBeInViewport();
-      await expect(page.locator(mobile ? '.tr-mini .mk' : '.tr-try .mk')).toBeInViewport();
+      await expect(page.locator('[data-next]')).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('[data-ink=gold]')).toBeInViewport({ ratio: 1 });
+      if (!mobile) await expect(page.locator('.tr-try .mk')).toBeInViewport();   // the preview stays beside the list
       expect(await noSideScroll(page)).toBe(true);
       await shot(page, 'sign-many-' + name);
       expect(errors).toEqual([]);

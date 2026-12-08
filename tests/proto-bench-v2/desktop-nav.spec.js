@@ -74,10 +74,13 @@ test('The coins in the menu follow what happens on the page; Market banners shar
     M.getNews = async (since) => Object.assign(await news(since), { hot: [{ id: 'x', cardId: 'kannetje-melk', grade: 9, finish: 'normal', price: 500, ownerName: 'Trader Max' }] });
     window.Shell.showNow('market');
   });
-  await expect(page.locator('#screen .mk-top > .mk-banner')).toHaveCount(2);
-  const [a, b] = await page.locator('#screen .mk-top > .mk-banner').evaluateAll((l) => l.map((e) => e.getBoundingClientRect().toJSON()));
-  expect(Math.abs(a.y - b.y)).toBeLessThan(2);
-  expect(b.x).toBeGreaterThan(a.x + a.width);
+  const top = page.locator('#screen .mk-top > .mk-banner');
+  await expect(top).toHaveCount(3);   // Daggoe Van Obby (always on the Market), the trending friend, the hot slab
+  const [a, b, c] = await top.evaluateAll((l) => l.map((e) => e.getBoundingClientRect().toJSON()));
+  for (const [left, right] of [[a, b], [b, c]]) {
+    expect(Math.abs(left.y - right.y)).toBeLessThan(2);
+    expect(right.x).toBeGreaterThan(left.x + left.width);
+  }
   if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/desktop-market.png' });
   await page.evaluate(() => window.Shell.showNow('collection'));
   if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/desktop-collection.png' });

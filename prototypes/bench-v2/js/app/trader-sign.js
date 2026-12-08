@@ -28,20 +28,17 @@
 
   function tryView(p) {
     const s = p.slabs.find((x) => x.id === st.id), no = why(p, s);
-    /* Your name tried on the picked slab: big above the list, and small beside the pens, because a phone scrolls the
-       big one away (the pens and the button stay at the bottom of the screen). */
-    const tried = (opts) => (s ? S().slab(T().signable(p, s) ? T().preview(s, st.ink) : s, opts) : '');
+    /* The pens and the button stick to the top while you scroll a long vault (css .tr-dock). */
     return (st.msg ? '<p class="mk-msg" role="status">' + esc(st.msg) + '</p>' : '') +
-      '<div class="tr-sign"><div class="tr-try">' + tried({ width: 'var(--tr-big)', holo: true }) + '</div>' +
-      '<div class="tr-side"><section class="glass tr-panel"><div class="tr-vault">' + p.slabs.slice().sort((a, b) => b.at - a.at).map((x) => {
+      '<div class="tr-sign"><div class="tr-try">' + (s ? S().slab(T().signable(p, s) ? T().preview(s, st.ink) : s, { width: 'var(--tr-big)', holo: true }) : '') + '</div>' +
+      '<div class="tr-side"><div class="tr-dock"><div class="tr-pens">' + pen('silver', 'Silver') + pen('gold', 'Gold') + '</div>' +
+      '<button class="btn primary big" data-next' + (no ? ' disabled' : '') + '>' + (no || 'Sign for ' + T().num(price())) + '</button></div>' +
+      '<section class="glass tr-panel"><div class="tr-vault">' + p.slabs.slice().sort((a, b) => b.at - a.at).map((x) => {
         const not = x.signedBy ? 'Signed' : x.listing ? 'For sale' : '';
         return '<button class="tr-pk' + (x.id === st.id ? ' on' : '') + (T().signable(p, x) ? '' : ' dim') + '" data-slab="' + esc(x.id) + '" aria-pressed="' + (x.id === st.id) + '" aria-label="' +
           esc(global.MosjesMarketUI.cardName(x.cardId) + ', grade ' + x.grade + (x.signedBy ? ', already signed' : x.listing ? ', listed for players' : '')) + '">' +
           S().slab(x, { width: 'var(--tr-pk)' }) + (not ? '<span>' + not + '</span>' : '') + '</button>';
-      }).join('') + '</div></section>' +
-      '<div class="glass tr-foot"><div class="tr-footrow"><div class="tr-mini" aria-hidden="true">' + tried({ width: 'var(--tr-mini)' }) + '</div>' +
-      '<div class="tr-pens">' + pen('silver', 'Silver') + pen('gold', 'Gold') + '</div></div>' +
-      '<button class="btn primary big" data-next' + (no ? ' disabled' : '') + '>' + (no || 'Sign for ' + T().num(price())) + '</button></div></div></div>';
+      }).join('') + '</div></section></div></div>';
   }
 
   function sureView(p) {

@@ -1,5 +1,5 @@
 /* Bench v2: the Weekend Trader (design-weekend-trader.md and the Trader boards, 8 Dec). No borders: fill and glow. */
-.trader-page { --tr-prize: 190px; --tr-thumb: 92px; --tr-pk: calc((min(100vw, 430px) - 92px) / 3); --tr-given: 132px; --tr-big: min(240px, 66vw); --tr-mini: 56px; }
+.trader-page { --tr-prize: 190px; --tr-thumb: 92px; --tr-pk: calc((min(100vw, 430px) - 92px) / 3); --tr-given: 132px; --tr-big: min(240px, 66vw); }
 
 #screen .trader-page .app-head .app-title { white-space: normal; overflow: visible; text-overflow: clip; font-size: 18px; }   /* "Daggoe Van Obby" wraps, never cut */
 @media (min-width: 1100px) { #screen .trader-page .app-head .app-title { font-size: 26px; } }
@@ -54,12 +54,10 @@
 .tr-pen i { flex: none; width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #fff, #c6d0e0 40%, #fdfeff 55%, #8f9bb4); }
 .tr-pen.gold i { background: linear-gradient(135deg, #fff3c4, #e6b24a 40%, #ffe9a0 55%, #a87414); }
 .tr-pen b { display: block; font: 800 15px/1.2 var(--font-head); }
-/* In the footer: your name on the picked slab, small, beside the pens */
-.tr-footrow { display: flex; gap: 10px; align-items: center; }
-.tr-footrow .tr-mini { flex: none; }
-.tr-footrow .tr-pens { flex: 1; min-width: 0; gap: 8px; }
-.tr-footrow .tr-pen { min-height: 56px; gap: 7px; padding: 6px 8px; }
-.tr-footrow .tr-pen i { width: 20px; height: 20px; }
+/* The pens and the button stay in reach: they stick to the top while you scroll a long vault. The shadow in the page's
+   own dark hides the slabs passing behind them. */
+.tr-dock { position: sticky; top: calc(8px + env(safe-area-inset-top)); z-index: 6; display: flex; flex-direction: column; gap: 10px;
+  padding: 8px; margin: 0 -8px; border-radius: 22px; background: var(--ui-modal); }
 
 /* The way in: gold like his autograph; quiet while he is away */
 .mk-banner.trader { background: linear-gradient(100deg, color-mix(in srgb, var(--ui-coin-fill, var(--ui-coin)) 26%, transparent), var(--ui-panel) 70%); }
@@ -76,5 +74,5 @@
   .tr-try { position: sticky; top: 100px; }
   .tr-vault { grid-template-columns: repeat(4, 1fr); }
   .tr-foot { bottom: 16px; }
-  .tr-footrow .tr-mini { display: none; }   /* the big preview stays beside the list */
+  .tr-dock { top: 100px; }   /* under the menu, level with the preview */
 }
