@@ -47,3 +47,4 @@ Dry-run merge with `claude/screen-showcase-179e6f` 7ed4e809: clean. With `ui/sho
 
 Later `origin/bench-live` fb4d1236 (pack rip sound) was merged in, also without conflicts. Re-run on its own `BENCH_PORT`:
 69 browser tests passed (studio, slabs, slab numbers, Trader, profile, Collection, tear sound, monsteros) and the 121 unit tests.
+Then a74098a8 (gift) was merged in: `gifts.spec` + `studio.spec` 13 passed.
