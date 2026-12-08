@@ -9,7 +9,7 @@ let env;
 const as = (uid) => env.authenticatedContext(uid, { email: uid + '@test.nl', email_verified: true }).firestore();
 const seed = (fn) => env.withSecurityRulesDisabled((c) => fn(c.firestore()));
 const player = (o = {}) => ({ name: 'Gandalf', coins: 2000000, saveVersion: 2, ...o });
-const flex = (o = {}) => ({ pic: 'pic-gandoe', picNo: 0, sleeve: '', mat: 'mat-gym', trophies: { packs: 2, 'set-coert': 3 }, mos: 1, slots: 12, updatedAt: 1, ...o });
+const flex = (o = {}) => ({ pic: 'pic-stormey', frame: 'frame-holo', picNo: 0, sleeve: '', mat: 'mat-gym', trophies: { packs: 2, 'set-coert': 3 }, mos: 1, slots: 12, updatedAt: 1, ...o });
 const slab = { cardId: 'gym', grade: 9.5, finish: 'wavey', cert: 58, scores: { centering: 8.5, corners: 9.5, surface: 8.5, print: 9.5, v: 3 } };
 const deck = (o = {}) => ({ name: 'Gandalf', deckName: 'Own deck', cards: { gym: 1 }, size: 1, updatedAt: 1, ...o });
 
@@ -24,7 +24,7 @@ beforeEach(async () => {
 });
 
 describe('player save: p.flex', () => {
-  const full = { own: { 'sleeve-obby': 1 }, rent: { 'pic-holo': { due: 1, auto: true } }, wear: { pic: 'pic-holo' }, trophies: { packs: 1 }, mos: 1, gone: [] };
+  const full = { own: { 'sleeve-obby': 1 }, rent: { 'frame-holo': { due: 1, auto: true } }, wear: { pic: 'pic-stormey', frame: 'frame-holo' }, trophies: { packs: 1 }, mos: 1, gone: [] };
   it('is saved when its shape is right', async () => {
     await assertSucceeds(setDoc(doc(as('gan'), 'players/gan'), player({ flex: full })));
     await assertFails(setDoc(doc(as('gan'), 'players/gan'), player({ flex: { ...full, coins: 5 } })));
@@ -79,7 +79,7 @@ describe('numbered: De Gouden Mos', () => {
 describe('benchDecks carry the look', () => {
   it('with or without it; only known ids', async () => {
     await assertSucceeds(setDoc(doc(as('gan'), 'benchDecks/gan'), deck()));
-    await assertSucceeds(setDoc(doc(as('gan'), 'benchDecks/gan'), deck({ sleeve: 'sleeve-obby', mat: '', pic: 'pic-holo' })));
+    await assertSucceeds(setDoc(doc(as('gan'), 'benchDecks/gan'), deck({ sleeve: 'sleeve-obby', mat: '', pic: 'pic-snow', frame: 'frame-wavey' })));
     await assertFails(setDoc(doc(as('gan'), 'benchDecks/gan'), deck({ sleeve: 'my-own-photo' })));
   });
 });

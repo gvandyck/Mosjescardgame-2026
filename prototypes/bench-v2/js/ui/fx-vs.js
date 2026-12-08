@@ -12,7 +12,8 @@
     const you = next.players[v].active, them = next.players[o].active;
     if (!you || !them) return [];
     const tile = (m, side) => UI.tile(next, m, { width: 'var(--aw)', active: true, them: side !== v });
-    return [{ kind: 'vs', you: tile(you, v), them: tile(them, o) }];
+    const who = (p, side) => (window.MosjesPics ? window.MosjesPics.who(p, next.players[p].name, side) : '');
+    return [{ kind: 'vs', you: tile(you, v) + who(v, 'you'), them: who(o, 'them') + tile(them, o) }];
   });
 
   UI.fxPlayer('vs', (m, fx) => {

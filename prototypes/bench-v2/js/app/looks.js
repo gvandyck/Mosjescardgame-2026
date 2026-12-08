@@ -1,0 +1,144 @@
+/* Bench v2: #looks, the shop for profile pictures, foil frames and playmats (design-pictures.md; playmats: coin sinks
+   PLAN.md phase 6). Opened from the Shop. A tap on a thing opens its own page: buy or rent there, wear it, see the rent.
+   Only things that have art are sold (sleeves have none yet). The rent card is js/app/rent-card.js (shared with the display case).
+   Looks: css/screens/looks.css, css/pics.css. */
+(function (global, Shell, Save) {
+  'use strict';
+  const esc = Shell.esc;
+  const Shop = () => global.MosjesFlexShop;
+  const Pics = () => global.MosjesPics;
+  const Rent = () => global.MosjesRentCard;
+  const num = (n) => String(Math.max(0, Math.round(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const coin = () => global.MosjesHead.coinIcon;
+  const price = (x) => '<span class="lk-price">' + coin() + num(x.rent || x.price) + (x.rent ? '<i>/ week</i>' : '') + '</span>';
+  let open = null, error = '';
+
+  const ctx = (me) => ({ level: global.MosjesLevel.of(me), now: Date.now() });
+  const forSale = (me, kind) => Shop().items(kind).filter((x) => x.kind === 'frame' || Pics().art(x.id)).map((x) => Shop().state(me, x.id, ctx(me)));
+  const name = () => (Save.current() || {}).name || '';
+  const myPic = (me) => Shop().worn(me).pic;
+
+  /* The small preview of a thing: a frame is shown around the picture you wear. */
+  function preview(me, x, size) {
+    if (x.kind === 'mat') return '<span class="lk-mat ' + size + '"><img src="' + encodeURI(Pics().art(x.id)) + '" alt="" draggable="false"></span>';
+    return Pics().html(x.kind === 'frame' ? { pic: myPic(me), frame: x.id } : { pic: x.id }, name(), size);
+  }
+
+  /* The line under a thing: wearing, yours, days left, or what stands between you and it. */
+  function line(me, x) {
+    if (x.worn) return '<small class="on">' + (x.kind === 'mat' ? 'In use' : 'Wearing') + '</small>';
+    if (x.rented) {
+      const r = global.MosjesRent.status(me, Date.now(), Shop().rentPrice).find((y) => y.id === x.id);
+      return '<small>' + r.days + (r.days === 1 ? ' day left' : ' days left') + '</small>';
+    }
+    if (x.owned) return '<small>Yours</small>';
+    if (x.blocked === 'level') return '<small>Level ' + x.minLevel + '</small>';
+    if (x.blocked === 'week') return '<small>Not this week</small>';
+    return '<small class="cost">' + price(x) + '</small>';
+  }
+
+  const ware = (me, x, size) => '<button type="button" class="lk-ware' + (x.worn ? ' on' : '') + '" data-lk="' + esc(x.id) + '">' +
+    preview(me, x, size) + '<span>' + esc(x.kind === 'frame' ? x.name.replace(' frame', '') : x.name) + '</span>' +
+    (x.featured && !x.owned ? '<em>This week only</em>' : '') + line(me, x) + '</button>';
+
+  const letterWare = (me) => '<button type="button" class="lk-ware' + (myPic(me) ? '' : ' on') + '" data-lk-off="pic">' +
+    Pics().html({}, name(), 'av-ware') + '<span>Your letter</span><small' + (myPic(me) ? '>Free' : ' class="on">Wearing') + '</small></button>';
+
+  const section = (title, cls, inner) => (inner ? '<section class="lk-sec"><h2>' + title + '</h2><div class="lk-grid ' + cls + '">' + inner + '</div></section>' : '');
+
+  function rentOpts(me, x) {
+    return { name: x.name, thumb: preview(me, x, x.kind === 'mat' ? 'thumb' : 'av-rent'), after: x.kind === 'frame' ? 'Your picture stays.' : '' };
+  }
+
+  const soon = (me) => global.MosjesRent.status(me, Date.now(), Shop().rentPrice).filter((r) => r.warn).map((r) => r.id);
+  /* The rented frames and mats that need your eye: due soon without the coins, or gone. */
+  function alerts(me) {
+    const gone = ((me.flex && me.flex.gone) || []).map((g) => g.id).filter((id) => !Shop().has(me, id));
+    return [...new Set(soon(me).concat(gone))].filter((id) => /^(frame|mat)-/.test(id));
+  }
+
+  function listPage(me) {
+    const due = alerts(me).map((id) => Shop().item(id)).filter(Boolean);
+    return global.MosjesHead.bar({ title: 'Looks', back: 'store', cls: 'lk-hd', coins: me.coins }) +
+      (due.length ? '<div class="lk-alerts">' + due.map((x) => Rent().html(me, x.id, rentOpts(me, x))).join('') + '</div>' : '') +
+      section('Profile pictures', 'pics', letterWare(me) + forSale(me, 'pic').map((x) => ware(me, x, 'av-ware')).join('')) +
+      section('Foil frames, rented per week', 'frames', forSale(me, 'frame').map((x) => ware(me, x, 'av-ware')).join('')) +
+      section('Playmats', 'mats', forSale(me, 'mat').map((x) => ware(me, x, 'tile')).join(''));
+  }
+
+  const ABOUT = { pic: 'Your friends see it in battle and on your profile.', frame: 'A turning foil frame around your picture.',
+    mat: 'The board under your side in battle.' };
+
+  /* The one button (or two) of a thing's own page. */
+  function actions(me, x) {
+    if (x.owned || x.rented) {
+      return '<button type="button" class="btn big' + (x.worn ? '' : ' primary') + '" data-lk-' + (x.worn ? 'off="' + x.kind : 'wear="' + esc(x.id)) + '">' +
+        (x.worn ? (x.kind === 'pic' ? 'Back to your letter' : 'Take off') : x.kind === 'mat' ? 'Use this playmat' : 'Wear') + '</button>';
+    }
+    if (x.blocked === 'level') return '<button type="button" class="btn big" disabled>Reach level ' + x.minLevel + ' first</button>';
+    if (x.blocked === 'week') return '<button type="button" class="btn big" disabled>Not for sale this week</button>';
+    return '<button type="button" class="btn primary big" data-lk-buy="' + esc(x.id) + '"' + (x.afford ? '' : ' disabled') + '>' +
+      (x.rent ? 'Rent for ' + num(x.rent) + ' a week' : 'Buy for ' + num(x.price)) + '</button>' +
+      (x.afford ? '' : '<p class="lk-note">You need ' + num((x.rent || x.price) - me.coins) + ' more coins.</p>');
+  }
+
+  function itemPage(me, x) {
+    const note = Rent().html(me, x.id, rentOpts(me, x)), gone = note && !x.rented;
+    const about = x.rented ? '' : '<p class="lk-note">' + ABOUT[x.kind] + ' ' +
+      (x.rent ? 'Rent renews by itself; you can switch that off.' : x.owned ? 'Yours forever.' : 'Yours forever once you buy it.') + '</p>';
+    return global.MosjesHead.bar({ title: x.name, back: 'looks', cls: 'lk-hd', coins: me.coins }) +
+      '<div class="lk-one"><div class="lk-stage">' + preview(me, x, x.kind === 'mat' ? 'big' : 'av-big') + '</div>' + note + about +
+      (gone ? '' : actions(me, x)) + '<p class="lk-err" role="alert"' + (error ? '' : ' hidden') + '>' + esc(error) + '</p></div>';
+  }
+
+  /* Your friends see the change: their copy of your look is written again. */
+  function share() {
+    if (global.MosjesFlexShare) global.MosjesFlexShare.soon();
+    if (global.MosjesAutoPool) global.MosjesAutoPool.publish();
+  }
+
+  /* After "Rent again" you wear it again. */
+  function wearAgain(id) {
+    Save.changeMe((p) => { if (Shop().has(p, id)) Shop().equip(p, Shop().item(id).kind, id); });
+  }
+
+  function render(el) {
+    if (global.MosjesFlexRun) global.MosjesFlexRun.tick();
+    const me = Save.me(), x = open && Shop().state(me, open, ctx(me));
+    el.innerHTML = '<div class="shell-page looks' + (x ? ' one' : '') + '">' + (x ? itemPage(me, x) : listPage(me)) + '</div>';
+    el.onclick = (ev) => {
+      const redraw = () => { render(el); };
+      if (open && ev.target.closest('.app-back')) { ev.preventDefault(); open = null; error = ''; redraw(); global.scrollTo(0, 0); return; }
+      const again = ev.target.closest('[data-rent=again]');
+      if (Rent().click(ev, () => { if (again) wearAgain(again.dataset.id); error = ''; share(); redraw(); })) return;
+      const b = ev.target.closest('[data-lk], [data-lk-buy], [data-lk-wear], [data-lk-off]');
+      if (!b || b.disabled) return;
+      error = '';
+      if (b.dataset.lk) { open = b.dataset.lk; redraw(); global.scrollTo(0, 0); return; }
+      Save.changeMe((p) => {
+        if (b.dataset.lkOff) Shop().equip(p, b.dataset.lkOff, '');
+        const id = b.dataset.lkWear || b.dataset.lkBuy;
+        if (!id) return;
+        if (b.dataset.lkBuy) {
+          const r = Shop().get(p, id, ctx(p));
+          if (!r.ok) { error = r.error; return; }
+        }
+        Shop().equip(p, Shop().item(id).kind, id);   // what you just got, you wear
+      });
+      share();
+      redraw();
+    };
+  }
+
+  /* The way in, on the Shop page (js/app/store.js). */
+  function door(me) {
+    const due = alerts(me);
+    const sub = soon(me).some((id) => due.includes(id)) ? 'Rent due soon: not enough coins'
+      : due.length ? 'A rented thing is gone' : 'Profile pictures, frames and playmats';
+    return '<a class="glass lk-door' + (due.length ? ' warn' : '') + '" href="#looks"><div><b>Looks</b><small>' + sub + '</small></div>' +
+      '<span class="btn">Open</span></a>';
+  }
+
+  global.MosjesLooks = { door };
+  Shell.route('looks', { render, needsPlayer: true, leave: () => { open = null; error = ''; } });
+})(window, window.Shell, window.MosjesSave);

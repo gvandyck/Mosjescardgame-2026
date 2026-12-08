@@ -83,8 +83,9 @@ for (const [name, viewport, mobile] of SIZES) {
       const up = page.locator('#lvl-up');
       await expect(up.locator('.lvl-up-n')).toHaveText('Level 20');
       await expect(up).toContainText('Your ring: 2 of 5, in silver.');
-      await expect(up.locator('.lvl-gift')).toHaveCount(1);   // no screen for the unlocks yet: only the booster
-      await expect(up.locator('.lvl-gift')).toContainText('Free Obby Crew Booster');
+      // the booster, and an unlock card only where the screen exists
+      await expect(up.locator('.lvl-gift', { hasText: 'Free Obby Crew Booster' })).toHaveCount(1);
+      await expect(up.locator('.lvl-gift', { hasText: 'Unlocked: the display case' })).toHaveCount(1);
       await shot(page, 'level-up-' + name);
       expect((await up.locator('.lvl-up-ok').boundingBox()).height).toBeGreaterThanOrEqual(44);
       await up.locator('.lvl-up-ok').click();
