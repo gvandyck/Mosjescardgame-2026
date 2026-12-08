@@ -10,9 +10,6 @@ Legend: **[art]** = artwork (image), **[UI]** = screen or component, **[moment]*
 from real life.
 
 ## Start now (long lead time)
-- [ ] **[real] Friends' signatures:** a signature from every friend with a Mosje (Gandoe, Michelle, Coert, West, Chris,
-  Cless, Jeffrey, Ronald, Binti, Ming, Youri, Alyssa, Aad …): black pen on white paper, photo in daylight.
-  Turned into transparent PNGs later. (Phase 5)
 - [ ] **[art] Ruilprint alternate art:** the first 3 to 5 cards for the Ruilmeester catalogue. Pick the cards first.
   (Phase 4; the stamp below is the fallback until art exists)
 
@@ -56,9 +53,11 @@ from real life.
 - [ ] **[UI] Lobby and Market banner:** "De Ruilmeester is in town".
 
 ## Phase 5: Gesigneerd
+- [ ] **[art] The Obby signature** (8 Dec: one signature for now, friends' signatures later): an autograph-style
+  mark based on the Obby mark. It must read on light and dark art and at Vault-tile size.
 - [ ] **[UI] Signature on the card:** ink look, size, where it may land on the art, how it moves with the holo tilt.
-- [ ] **[UI] Signed label line:** "SIGNED · COERT".
-- [ ] **[UI] Sign request screen:** price, the weekly counter ("Coert signs 1 more this week").
+- [ ] **[UI] Signed label line:** "SIGNED · OBBY" (later "SIGNED · COERT" and so on).
+- [ ] **[UI] Sign request screen:** price, the weekly counter ("Obby signs 2 more this week").
 - [ ] **[moment] Signing:** the pen writes the signature on the slab.
 
 ## Phase 6: Sleeves and Playmats
@@ -74,3 +73,7 @@ from real life.
 ## Shared, for all phases
 - [ ] **[UI] One home for all of this in the Shop**, for example a tab next to packs (name to pick).
 - [ ] **[UI] Price tags for big numbers** (100.000, 1.000.000) that stay readable on the phone.
+
+## Later (not needed now)
+- [ ] **[real] Friends' signatures:** a signature from every friend with a Mosje: black pen on white paper, photo in
+  daylight, turned into transparent PNGs. Replaces nothing: Obby-signed slabs stay. (Phase 5, later)

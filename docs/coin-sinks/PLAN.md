@@ -39,7 +39,7 @@ A good sink:
 | 2 | Slab Studio | Coins, repeatable | Yes |
 | 3 | Trofeeënkast and Vitrine | Coins, big one-off steps | Yes |
 | 4 | De Ruilmeester | Slabs (and supply) | Yes, plus art |
-| 5 | Gesigneerd | Coins, very big, limited | Yes, plus real signatures |
+| 5 | Gesigneerd | Coins, very big, limited | Yes (the Obby signature) |
 | 6 | Sleeves and Playmats | Coins, one-off, weekly stock | Yes, plus art |
 | 7 | Gouden Pack | Coins (but adds foils) | Yes; only if phase 0 says so |
 
@@ -151,17 +151,25 @@ A special trader who takes **slabs**, not coins, and gives **Ruilprints** you ca
 - Anti-cheat: the rules check that handed-in slabs existed in your save and match the request.
 
 ### Phase 5: Gesigneerd
-Have a slab signed by the real friend.
-- Gandalf collects a **signature from each friend** (pen on white paper, a photo, made into a transparent PNG in
-  `prototypes/bench-v2/img/signatures/`). This takes time in real life: start now.
-- Only a friend's **own Mosje cards** can carry their signature.
+Have a slab signed.
+
+**For now: one Obby signature** (Gandalf, 8 Dec: "We will make a Obby signature that gets placed on it for now").
+Friends' own signatures come later.
+- **The Obby signature:** one autograph-style mark, designed by Gandalf (see `DESIGN-TODO.md`). A transparent PNG in
+  `prototypes/bench-v2/img/signatures/obby.png`.
+- **Which cards:** any card can be signed with the Obby signature (it is not one friend's, so no friend check).
 - **Price:** the higher of 5,000 coins or 25% of the slab's Sell price.
-- **Limit:** each friend signs at most 3 slabs a week, for all players together (a shared counter in Firestore).
-  The slab page shows "Coert signs 1 more this week".
+- **Limit:** Obby signs at most 5 slabs a week, for all players together (a shared counter in Firestore). The slab
+  page shows "Obby signs 2 more this week".
 - The signature is drawn on the card art, at a slightly different angle and place on every slab, so each autograph
-  is one of a kind. The label gets a line "SIGNED · COERT".
+  is one of a kind. The label gets a line "SIGNED · OBBY".
 - A signature can't be removed. It does not raise the Sell price (pure prestige, so it stays a sink).
-- Later (maybe): if the friend has an account, they get a message and can approve it.
+- Build it so a signature is **data** (`signedBy: 'obby'`), so friends' signatures can be added later without
+  rework.
+
+**Later: friends' signatures.** Each friend signs only their own Mosje cards, at most 3 a week each, with a line like
+"SIGNED · COERT". Maybe: a friend with an account gets a message and can approve it.
+**Obby-signed slabs stay as they are when this comes.** They become the first run, which makes them collectible.
 
 ### Phase 6: Sleeves and Playmats
 Look good in battle, in front of your friends.
@@ -190,7 +198,8 @@ Build this only if the phase 0 ledger shows coins still pile up after phases 1 t
 ## 5. Open choices (defaults in brackets)
 1. Can a Ruilprint be traded to friends? (No, not at all)
 2. Who is De Ruilmeester: a friend, a pet, or a new mystery character? (A new mystery character)
-3. Can a friend sign other cards than their Mosjes, like their personal Piecies and Places? (Mosjes only)
+3. Later, when friends sign: can a friend sign other cards than their Mosjes, like their personal Piecies and Places?
+   (Mosjes only)
 4. Prices: all are first guesses. Tune them after phase 0 numbers.
 5. Gouden Pack name: Gandalf disliked gold as a finish. Keep the name with a black and silver pack? (Yes, decide in
    design)
