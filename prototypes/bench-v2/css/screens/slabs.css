@@ -88,6 +88,9 @@
 .slabs-page .slab-hint { color: var(--ui-muted); font-size: 13.5px; line-height: 1.45; text-align: center; }
 .slab-shelf { display: flex; flex-direction: column; gap: 12px; }
 .slab-shelf h2 small { font: 700 14px/1 var(--font-body); color: var(--ui-muted); margin-left: 6px; }
+/* Sort chips: the Collection's own (css/screens/collection.css .coll-sort), laid out here (Gandalf, 8 Dec). */
+.slab-shelf .coll-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+@media (max-width: 1099px) { .slab-shelf .coll-sort { gap: 6px; } .slab-shelf .coll-sort > span { flex: 0 0 100%; } .slab-shelf .coll-sort .chip { padding: 0 11px; } }
 .slab-grid { display: grid; grid-template-columns: repeat(auto-fill, var(--tile-w)); gap: 18px 12px; justify-content: center; }
 .slab-tile { all: unset; cursor: pointer; position: relative; display: block; border-radius: 12px; }
 .slab-tile .pin { position: absolute; top: -8px; right: -4px; padding: 4px 8px; border-radius: var(--r-chip); background: var(--ui-coin-fill, var(--ui-coin)); color: #0d0b14; font: 800 11px/1 var(--font-body); letter-spacing: .06em; text-transform: uppercase; }

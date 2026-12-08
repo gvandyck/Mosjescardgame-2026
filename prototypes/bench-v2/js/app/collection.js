@@ -27,16 +27,10 @@
   /* Tap the chosen #, Value or Rarity again: the other way round, with an arrow that says which (Gandalf, 7 Dec). */
   let turned = false, sellTurned = true;
   const turnedNow = () => (selling() ? sellTurned : turned);
-  const flips = (k) => !!(global.MosjesCollSort && global.MosjesCollSort.flips(k));
   function pickSort(k) {
-    const to = k === sortNow() && flips(k) && !turnedNow();
+    const to = !!global.MosjesCollSort && global.MosjesCollSort.next(k, sortNow(), turnedNow());
     if (selling()) { sellSort = k; sellTurned = to; } else { sort = k; turned = to; }
   }
-  const arrow = (k) => {
-    if (k !== sortNow() || !flips(k)) return '';
-    const low = (k === 'number') !== turnedNow();   // # starts low first, Value and Rarity high first
-    return ' <i class="sort-dir" role="img" aria-label="' + (low ? 'low first' : 'high first') + '">' + (low ? '↑' : '↓') + '</i>';
-  };
   const sorted = (list, p) => (selling() && sellSort === 'value' ? global.MosjesSellPick.cheapestFirst(list, p, !turnedNow()) : global.MosjesCollSort ? global.MosjesCollSort.order(list, p, sortNow(), turnedNow()) : list);
   let deckMode = false;   // Edit deck (deck-builder, 2 Dec): +/− under the cards, the deck panel instead of the vault
   let drawerOpen = false; // phone: the deck drawer pulled up (it starts folded: Gandalf, 4 Dec)
@@ -131,8 +125,7 @@
     const S = sellUI();
     return '<div class="coll-tools"><div class="coll-chips" role="group" aria-label="Show">' + FILTERS.map(([k, label]) =>
       '<button class="chip' + (k === filter ? ' on' : '') + '" data-filter="' + k + '" aria-pressed="' + (k === filter) + '">' + label + '</button>').join('') + '</div>' +
-      (global.MosjesCollSort ? '<div class="coll-sort" role="group" aria-label="Sort"><span>Sort</span>' + global.MosjesCollSort.SORTS.map(([k, label]) =>
-        '<button class="chip' + (k === sortNow() ? ' on' : '') + '" data-sort="' + k + '" aria-pressed="' + (k === sortNow()) + '"' + (k === 'number' ? ' aria-label="Sort by card number"' : '') + '>' + label + arrow(k) + '</button>').join('') + '</div>' : '') +
+      (global.MosjesCollSort ? global.MosjesCollSort.bar(global.MosjesCollSort.SORTS, sortNow(), turnedNow()) : '') +
       (S && !S.isOn() ? S.toggle() : '') + '</div>' + (S ? S.doneLine() : '');
   }
 
