@@ -14,7 +14,7 @@
   /* Why this slab can't be signed with this pen right now, in the button's words ('' = it can). */
   function why(p, s) {
     if (!st.info.open) return 'He is not in town';
-    if (!st.info.left) return 'No autographs left this weekend';
+    if (!st.info.left) return 'No autographs left today';
     if (!s) return 'Pick a slab';
     if (s.signedBy) return 'This slab is already signed';
     if (s.listing) return 'Cancel the listing first';
@@ -47,7 +47,7 @@
   }
 
   const doneView = () => '<div class="tr-mid"><div class="tr-won">' + S().slab(st.made, { width: 'var(--tr-big)', holo: true }) + '</div>' +
-    '<p class="tr-note">' + st.info.left + ' of ' + st.info.perWeek + ' left this weekend.</p><button class="btn primary big" data-done>Done</button></div>';
+    '<p class="tr-note">' + st.info.left + ' of ' + st.info.perWeek + ' left today.</p><button class="btn primary big" data-done>Done</button></div>';
 
   const TITLE = { try: 'Sign a slab', sure: 'Sure?', done: 'Signed' };
   const draw = (el) => {

@@ -47,7 +47,7 @@
   Fire.ruilTrade = async function (slot, slabIds) {
     const v = await Fire.ruilVisit();
     if (v.error) return v;
-    if (!v.open) return { error: 'Daggoe Van Obby is not in town. He comes Friday at 18:00.' };
+    if (!v.open) return { error: 'Daggoe Van Obby is not in town.' };
     const doc = () => F.ref('ruilTrades/' + F.uid + '_' + v.week + '_' + slot);
     const read = async (tx) => {
       const me = await tx.get(F.ref('players/' + F.uid)), did = await tx.get(doc());
@@ -58,7 +58,7 @@
     return F.act({ world: true }, read, (c) => {
       const h = R().hours(c.now);
       if (!h.open || h.week !== v.week) F.stop('Daggoe Van Obby just left.');
-      if (c.did) F.stop('You already did this one. He is back next Friday.');
+      if (c.did) F.stop('You already did this one.');
       const make = (spec) => {
         const got = Object.assign(F.newSlab(c, spec), { holo: true, ruil: spec.ruil, signedBy: spec.signedBy, sign: spec.sign });
         return c.mint ? c.mint(got) : got;

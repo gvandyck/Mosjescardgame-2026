@@ -24,7 +24,7 @@
   function ask(r, slot, p) {
     const have = p.slabs.filter((s) => global.MosjesRuil.fits(s, r)).length;
     const enough = have >= r.count;
-    return '<section class="glass tr-panel tr-ask" aria-label="His request"><span class="tr-kicker">This weekend he wants</span>' +
+    return '<section class="glass tr-panel tr-ask" aria-label="His request"><span class="tr-kicker">Today he wants</span>' +
       '<h2>' + esc(r.label) + '</h2>' + (r.minValue ? '<p>Together they must sell for at least ' + num(r.minValue) + '.</p>' : '') +
       '<div class="tr-mid"><span class="tr-kicker">You get</span><div class="tr-prize">' + S().slab(prizeSlab(r.prize), { width: 'var(--tr-prize)', holo: true }) + '</div>' +
       '<p class="tr-note">A Traded Slab. Everyone is offered this card. It can never be sold.</p></div>' +
@@ -35,17 +35,18 @@
   function autograph(p, info) {
     const silver = info.prices.silver, free = p.slabs.filter((s) => signable(p, s));
     const shown = free.find((s) => s.id === (p.slabVault || {}).featured) || free[0];
-    const why = !nameDraws(p.name) ? 'You need a name to sign' : !info.left ? 'No autographs left this weekend'
+    const why = !nameDraws(p.name) ? 'You need a name to sign' : !info.left ? 'No autographs left today'
       : !free.length ? 'You have no slab to sign' : p.coins < silver ? 'You need ' + num(silver - p.coins) + ' more' : '';
     return '<section class="glass tr-panel tr-auto" aria-label="Your name on a slab"><div class="tr-mine">' +
       (shown ? '<div class="tr-thumb" aria-hidden="true">' + S().slab(preview(shown), { width: 'var(--tr-thumb)' }) + '</div>' : '') +
       '<div><h3>Your name on a slab</h3><p>Silver ' + num(silver) + '<br>Gold ' + num(info.prices.gold) + '</p>' +
-      '<p>' + info.left + ' of ' + info.perWeek + ' left this weekend, for all players.</p></div></div>' +
+      '<p>' + info.left + ' of ' + info.perWeek + ' left today, for all players.</p></div></div>' +
       '<button class="btn big" data-sign' + (why ? ' disabled' : '') + '>' + (why || 'Sign a slab') + '</button></section>';
   }
 
+  const when = () => global.MosjesRuil.when(M().now ? M().now() : Date.now());
   const away = () => who('He is not in town', 'Even weg.') +
-    '<section class="glass tr-panel tr-mid"><span class="tr-kicker">Back</span><div class="tr-big">Friday<br>18:00</div></section>';
+    '<section class="glass tr-panel tr-mid"><span class="tr-kicker">Back</span><div class="tr-big">' + esc(when()) + '<br>18:00</div></section>';
 
   async function render(el) {
     el.innerHTML = page('Daggoe Van Obby', 'market', '<p class="mk-loading">Looking for him…</p>');
@@ -62,7 +63,7 @@
     if (!v.open) { el.innerHTML = page('Daggoe Van Obby', 'market', away()); return; }
     const p = Save.me(), todo = v.requests.map((r, slot) => ({ r, slot })).filter((x) => v.done.indexOf(x.slot) < 0);
     el.innerHTML = page('Daggoe Van Obby', 'market',
-      (todo.length ? who('In town until Sunday 23:59', 'Mooie slabs heb je daar.') : who('Done for this weekend', 'Tot vrijdag.')) +
+      (todo.length ? who('In town until 23:59', 'Mooie slabs heb je daar.') : who('Done for today', 'Tot ziens.')) +
       '<div class="tr-cols' + (todo.length ? '' : ' one') + '">' + (todo.length ? '<div class="tr-col">' + todo.map((x) => ask(x.r, x.slot, p)).join('') + '</div>' : '') +
       '<div class="tr-col">' + autograph(p, info) + '</div></div>');
     el.onclick = (ev) => {

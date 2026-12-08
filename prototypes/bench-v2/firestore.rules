@@ -475,8 +475,12 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Weekend Trader: Friday 18:00 (410400000 ms after Monday 00:00) to Sunday 23:59.
-    function ruilOpenAt(ms, w) { return weekAt(ms) == w && (ms + 259200000) % 604800000 >= 410400000; }
+    // Daggoe Van Obby: one evening a week, 18:00 (64800000 ms into the day) to midnight, on his day of that week
+    // (0 = Monday; the same sum as js/app/ruil.js dayOf). Week 2971 is fixed on Wednesday.
+    function ruilRoll(w) { return ((((w * 7919) % 1000003) * ((w * 7919) % 1000003) + w) % 1000003) * 7919 % 1000003 % 7; }
+    function ruilDay(w) { return w == 2971 ? 2 : ruilRoll(w) == 0 && w != 2972 && ruilRoll(w - 1) == 6 ? 1 + w % 5 : ruilRoll(w); }
+    function ruilInto(ms, w) { return (ms + 259200000) % 604800000 - ruilDay(w) * 86400000; }
+    function ruilOpenAt(ms, w) { return weekAt(ms) == w && ruilInto(ms, w) >= 64800000 && ruilInto(ms, w) < 86400000; }
     function ruilOpen(w) { return ruilOpenAt(int(marketNow()) + 3600000, w) || ruilOpenAt(int(marketNow()) + 7200000, w); }
     // What he asks this weekend: written once, the same for everyone.
     match /ruilVisits/{week} {

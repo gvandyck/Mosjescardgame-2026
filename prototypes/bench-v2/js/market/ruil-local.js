@@ -33,7 +33,7 @@
   Local.ruilTrade = function (slot, slabIds) {
     W.tick();
     const now = W.now(), h = R().hours(now);
-    if (!h.open) return ok({ error: 'Daggoe Van Obby is not in town. He comes Friday at 18:00.' });
+    if (!h.open) return ok({ error: 'Daggoe Van Obby is not in town.' });
     const make = (spec) => Object.assign({ id: 's' + now.toString(36) + Math.random().toString(36).slice(2, 6), at: now, cert: cert() }, spec);
     let r = { error: 'Sign in first.' };
     let who = null;
