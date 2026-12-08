@@ -16,18 +16,23 @@
         'deal', 'trade', 'undo'],
       uncounted: ['godmode']   // playtest top-ups stay out of the totals
     },
-    /* Phase 1: the player level (js/app/level*.js). XP numbers are first guesses: tune them after the ledger numbers. */
+    /* Phase 1: the player level (js/app/level*.js). Gandalf, 8 Dec: playing earns by far the most XP, because trading
+       already pays well in coins. One Vs bot win is worth twice a whole day of trading. */
     level: {
       curve: { base: 100, power: 1.5 },   // XP from a level to the next = base × level ^ power; no top level
       xp: {
-        botWin: 30, botLoss: 10, botDraw: 10, botGamesPerDay: 20,   // Vs bot: only the first 20 games a day
-        streakWins: 3, streakBonus: 20,                             // Vs bot: extra on every 3rd win in a row
-        autoWin: 15, autoLoss: 5, autoDraw: 5,                      // Auto battle: only its paid fights
-        sellPer: 100, sellMax: 60, sellHeldMs: 24 * 3600e3,         // a slab to the shop: yours, or held 24 h
-        deal: 10, trade: 10, ruil: 100,
-        booster: 5, freePack: 2, grade: 10, gradeTen: 25, firstCopy: 20, spin: 5,
-        sinkPer: 200                                                // every coin sink: 1 XP per 200 coins spent
+        botWin: 100, botLoss: 40, botDraw: 40, botGamesPerDay: 20,  // Vs bot: only the first 20 games a day
+        streakWins: 3, streakBonus: 50,                             // Vs bot: extra on every 3rd win in a row
+        autoWin: 60, autoLoss: 25, autoDraw: 25,                    // Auto battle: only its paid fights
+        sellPer: 500, sellMax: 10, sellHeldMs: 24 * 3600e3,         // a slab to the shop: yours, or held 24 h
+        deal: 5, trade: 5, tradeDayMax: 50,                         // selling, deals and trade offers together, a day
+        ruil: 50,
+        booster: 5, freePack: 2, grade: 5, gradeTen: 15, firstCopy: 10, spin: 5,
+        sinkPer: 1000                                               // every coin sink: 1 XP per 1000 coins spent
       },
+      /* What play from before the level existed is counted at: the numbers it launched with, so a friend who opens the
+         game later does not jump past the ones who were there on the first evening. */
+      before: { botWin: 30, botLoss: 10, botDraw: 10, autoWin: 15, autoLoss: 5, autoDraw: 5, booster: 5, grade: 10, gradeTen: 25 },
       packEvery: 5, pack: 'obby-crew',    // a free booster at level 5, 10, 15, …
       badgeEvery: 10,                     // a new badge look every 10 levels
       oldPlayers: 0.5,                    // XP for what you did before the level existed, at half value

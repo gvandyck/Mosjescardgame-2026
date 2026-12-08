@@ -11,6 +11,13 @@
     if (!x.day || x.day.day !== today) x.day = { day: today, bot: 0 };
     return x.day;
   };
+  /* Trading XP has one pot a day. Returns what still fits of n (whole: all of n or nothing). */
+  const fromPot = (x, ev, n, whole) => {
+    const d = day(x, ev), left = X().tradeDayMax - (d.trade || 0);
+    const got = whole && n > left ? 0 : Math.max(0, Math.min(n, left));
+    d.trade = (d.trade || 0) + got;
+    return got;
+  };
   const pick = (result, win, loss, draw) => (result === 'win' ? win : result === 'loss' ? loss : draw);
 
   const GAINS = {
@@ -27,11 +34,12 @@
     },
     'sell-slab'(x, ev) {
       if (!ev.own && !(ev.held >= X().sellHeldMs)) return [];   // bought and sold on: nothing
-      return [['trader', Math.min(X().sellMax, Math.floor(ev.price / X().sellPer))]];
+      return [['trader', fromPot(x, ev, Math.min(X().sellMax, Math.floor(ev.price / X().sellPer)))]];
     },
     'take-deal'(x, ev) {
-      x.deals = (x.deals || []).concat(ev.ref).slice(-20);   // remembered, so an undo takes the XP back
-      return [['trader', X().deal]];
+      const n = fromPot(x, ev, X().deal, true);
+      if (n) x.deals = (x.deals || []).concat(ev.ref).slice(-20);   // remembered, so an undo takes the XP back
+      return [['trader', n]];
     },
     'undo-buy'(x, ev) {
       const i = ev.how === 'deal' ? (x.deals || []).lastIndexOf(ev.ref) : -1;
@@ -39,7 +47,7 @@
       x.deals = x.deals.filter((_, j) => j !== i);
       return [['trader', -X().deal]];
     },
-    'take-trade': () => [['trader', X().trade]],
+    'take-trade': (x, ev) => [['trader', fromPot(x, ev, X().trade, true)]],
     /* Phase 4: MosjesLedger.event(p, 'ruil-trade', { request }) → once per request. */
     'ruil-trade'(x, ev) {
       if (!ev.request || (x.ruil || []).indexOf(ev.request) >= 0) return [];

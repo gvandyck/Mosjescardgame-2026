@@ -29,12 +29,12 @@ test('coins and XP are written by the game itself and shown in the dev panel', a
   expect(done.bought.ok).toBe(true);
   expect(done.own).toBe(true);
   expect(done.by.pack + done.by.grading).toBe(done.coins - 5000);
-  expect([115, 140]).toContain(done.xp.total);   // 5 new cards × 20, the booster 5, the grading 10 (+25 for a 10)
+  expect([60, 75]).toContain(done.xp.total);   // 5 new cards × 10, the booster 5, the grading 5 (+15 for a 10)
   expect(done.xp.road.collector).toBe(done.xp.total);
 
   await page.evaluate(() => { window.Shell.go('profile'); });
   await page.locator('#coin-dev [data-coin=open]').click();
-  await expect(page.locator('#coin-dev [data-coin-level]')).toContainText('Level 2');
+  await expect(page.locator('#coin-dev [data-coin-level]')).toContainText('Level 1');
   await page.locator('#coin-dev [data-coin=all]').click();
   await expect(page.locator('#coin-dev')).toContainText('Gandalf');
   expect(errors).toEqual([]);
