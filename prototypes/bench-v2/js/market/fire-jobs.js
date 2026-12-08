@@ -16,7 +16,7 @@
   F.blankWorld = (now) => Object.assign(J().blank(now), { v: 1, offset: 0, bots: false, cert: 90000, dealIds: [] });
   /* Firestore has no arrays inside arrays: the price line [[t, f], …] is stored flat [t, f, t, f, …]. */
   F.packHistory = (h) => { const o = {}; Object.keys(h || {}).forEach((k) => { o[k] = [].concat.apply([], h[k]); }); return o; };
-  F.unpackHistory = (h) => { const o = {}; Object.keys(h || {}).forEach((k) => { const a = h[k] || [], l = []; for (let i = 0; i + 1 < a.length; i += 2) l.push([a[i], a[i + 1]]); o[k] = l; }); return o; };
+  F.unpackHistory = (h) => global.MosjesClean.history(h);
   /* The world as it is right now (Heat recovered since the last catch-up). */
   F.view = () => { const w = F.world || F.blankWorld(F.now()); return Object.assign({}, w, { heat: J().heatNow(w, F.now()) }); };
 
@@ -54,7 +54,7 @@
     return fs.runTransaction(F.api().db, async (tx) => {
       const ws = await tx.get(F.ref('market/world')), hs = await tx.get(F.ref('market/history'));
       const cs = pick && ws.exists() && ws.data().bots ? await tx.get(F.ref('stock/' + pick)) : null;
-      const s = ws.exists() ? Object.assign(F.blankWorld(0), ws.data()) : F.blankWorld(Date.now());
+      const s = ws.exists() ? Object.assign(F.blankWorld(0), global.MosjesClean.world(ws.data())) : F.blankWorld(Date.now());
       const now = Date.now() + (s.offset || 0);
       if (ws.exists() && !J().due(s, now)) return false;
       /* Today's deals are the same on every catch-up (catch-up.js rollDay): read the ones that already exist (all reads come

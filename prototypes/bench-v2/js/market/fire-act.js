@@ -70,7 +70,7 @@
         const extra = reads ? await reads(tx) : {};
         if (ps && !ps.exists()) F.stop('Sign in first.');
         if (opts.world && !ws.exists()) F.stop('The Market is still starting. Try again in a moment.');
-        const w = ws ? Object.assign(F.blankWorld(0), ws.data()) : null;
+        const w = ws ? Object.assign(F.blankWorld(0), global.MosjesClean.world(ws.data())) : null;
         const now = Date.now() + ((w || F.world || {}).offset || 0);
         if (w) { w.heat = J().heatNow(w, now); w.lastTick = Math.max(w.lastTick, now); }
         const p = ps ? Object.assign(Save.defaults(), ps.data()) : null;

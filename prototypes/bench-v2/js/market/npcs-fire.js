@@ -43,7 +43,7 @@
   F.npcTake = (stockId) => F.fs().runTransaction(F.api().db, async (tx) => {
     const ws = await tx.get(F.ref('market/world')), xs = await tx.get(F.ref('stock/' + stockId));
     if (!ws.exists() || !xs.exists()) return false;
-    const s = Object.assign(F.blankWorld(0), ws.data()), x = xs.data(), now = Date.now() + (s.offset || 0);
+    const s = Object.assign(F.blankWorld(0), global.MosjesClean.world(ws.data())), x = xs.data(), now = Date.now() + (s.offset || 0);
     if (!global.MosjesRivals.gone(x, now)) return false;
     const price = P().buyFor(worth(s, x, now));
     s.heat = H().applySale(J().heatNow(s, now), x.cardId, 'buy', true);
