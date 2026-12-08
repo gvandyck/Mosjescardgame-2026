@@ -1,0 +1,43 @@
+/* Bench v2: profile pictures, foil frames and playmats (js/app/pics.js; design-pictures.md, board 10). */
+:root {
+  --av-plain: #34303f;
+  --av-plain-text: #f6f4fb;
+  --av-fr-holo: conic-gradient(#ff2fb0, #ffc21a, #22f5a0, #2e7bff, #a34dff, #ff2fb0);
+  --av-fr-confetti: repeating-conic-gradient(#ff5fc4 0 14deg, #14102a 14deg 22deg, #ffd36e 22deg 36deg, #14102a 36deg 44deg, #6dffc9 44deg 58deg, #14102a 58deg 66deg);
+  --av-fr-wavey: conic-gradient(#f6fbff, #97c8f4, #ece7ff, #0c0c11, #a9d3f7, #ffffff, #8aa2bd, #0c0c11, #f6fbff);
+}
+html[data-theme=light] { --av-plain: #dcd9ea; --av-plain-text: #17141f; }
+
+.av { --a: 40px; position: relative; display: inline-block; flex: none; width: var(--a); height: var(--a); border-radius: 28%; overflow: hidden; isolation: isolate; line-height: 1; }
+.av .av-in { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.av .av-plain { display: flex; align-items: center; justify-content: center; background: var(--av-plain); color: var(--av-plain-text); font: 800 calc(var(--a) * .46)/1 var(--font-head); }
+.av.av-bar { --a: 36px; }
+.av.av-rent, .av.av-vs { --a: 56px; }
+.av.av-hero { --a: 64px; }
+.av.av-ware { --a: 74px; }
+.av.av-big { --a: 200px; }
+
+/* A rented foil frame: the picture steps in, the foil turns behind it (transform only). */
+.av.fr .av-in { inset: max(2px, calc(var(--a) * .075)); width: calc(100% - 2 * max(2px, calc(var(--a) * .075))); height: calc(100% - 2 * max(2px, calc(var(--a) * .075))); border-radius: 24%; }
+.av.fr::before { content: ""; position: absolute; inset: -30%; z-index: -1; animation: av-turn 5s linear infinite; }
+.av.fr-holo::before { background: var(--av-fr-holo); }
+.av.fr-confetti::before { background: var(--av-fr-confetti); }
+.av.fr-wavey::before { background: var(--av-fr-wavey); }
+@keyframes av-turn { to { transform: rotate(360deg); } }
+html[data-anim=off] .av.fr::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { .av.fr::before { animation: none; } }
+
+/* The VS splash: who is fighting. */
+#fx .vs-who { display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 60vw; margin: 8px 0; }
+#fx .vs-who b { font: 800 20px/1.15 var(--font-head); text-shadow: 0 0 14px var(--ui-bg-base), 0 2px 4px var(--ui-bg-base); }
+#fx .vs-who.you b { color: var(--ui-accent); }
+#fx .vs-who.them b { color: var(--ui-them); }
+
+/* In battle: the pictures in the two bars, and the playmat under a side. Dimmed, so the cards stay on top of it. */
+.bar .av.av-bar.them { box-shadow: 0 0 0 2px var(--ui-them); }
+.bar .av.av-bar.you { box-shadow: 0 0 0 2px var(--ui-accent); }
+.bar.bottom .you-side { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.phone .zone[data-mat] { position: relative; isolation: isolate; align-self: stretch; }
+.phone .zone[data-mat]::before { content: ""; position: absolute; inset: -6px -4px; z-index: -1; pointer-events: none; border-radius: 24px;
+  background: var(--mat) center / cover no-repeat; opacity: .38;
+  -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent); mask-image: radial-gradient(farthest-side, #000 55%, transparent 100%); }

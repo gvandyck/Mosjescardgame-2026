@@ -1,12 +1,12 @@
 /* Bench v2: the things you get with coins and keep or rent: Vitrine slots (phase 3), sleeves and playmats (phase 6),
-   profile pictures (phase 8). One door for all of them; numbers in js/app/sinks-config.js. Nothing here sells back.
-   Save: p.flex.own { id: 1 | { no } }, p.flex.rent (js/app/rent.js), p.flex.wear { sleeve, mat, pic }.
+   profile pictures and their foil frames (phase 8). One door for all of them; numbers in js/app/sinks-config.js. Nothing here sells back.
+   Save: p.flex.own { id: 1 | { no } }, p.flex.rent (js/app/rent.js), p.flex.wear { sleeve, mat, pic, frame }.
    Pure: ctx = { level, now } comes from the caller (the level from MosjesLevel.of(p)); call get/equip in a changeMe. */
 (function (g) {
   'use strict';
   const S = () => g.MosjesSinks.flex;
   const BASE_SLOTS = 3;
-  const WEARABLE = ['sleeve', 'mat', 'pic'];
+  const WEARABLE = ['sleeve', 'mat', 'pic', 'frame'];
 
   /* An item of the shop, or a limited picture drop (bought through js/app/numbered.js, not here). */
   function item(id) {

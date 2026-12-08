@@ -12,7 +12,7 @@ const quoted = (text: string) => [...text.matchAll(/'([^']*)'/g)].map((m) => m[1
 const lookList = (kind: string) => quoted(rules.match(new RegExp("d\\.get\\('" + kind + "', ''\\) in \\[([^\\]]*)\\]"))![1]).sort();
 
 describe('rules and config stay the same', () => {
-  it.each(['sleeve', 'mat', 'pic'])('%s ids', (kind) => {
+  it.each(['sleeve', 'mat', 'pic', 'frame'])('%s ids', (kind) => {
     const want = g.MosjesFlexShop.items(kind).map((x: any) => x.id).concat(kind === 'pic' ? S.drops.map((d: any) => d.id) : []);
     expect(lookList(kind)).toEqual(want.sort());
   });
