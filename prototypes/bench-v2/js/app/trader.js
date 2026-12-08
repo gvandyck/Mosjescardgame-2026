@@ -26,8 +26,7 @@
     const enough = have >= r.count;
     return '<section class="glass tr-panel tr-ask" aria-label="His request"><span class="tr-kicker">Today he wants</span>' +
       '<h2>' + esc(r.label) + '</h2>' + (r.minValue ? '<p>Together they must sell for at least ' + num(r.minValue) + '.</p>' : '') +
-      '<div class="tr-mid"><span class="tr-kicker">You get</span><div class="tr-prize">' + S().slab(prizeSlab(r.prize), { width: 'var(--tr-prize)', holo: true }) + '</div>' +
-      '<p class="tr-note">A Traded Slab. Everyone is offered this card. It can never be sold.</p></div>' +
+      '<div class="tr-mid"><span class="tr-kicker">You get</span><div class="tr-prize">' + S().slab(prizeSlab(r.prize), { width: 'var(--tr-prize)', holo: true }) + '</div></div>' +
       '<button class="btn primary big" data-pick="' + slot + '"' + (enough ? '' : ' disabled') + '>' +
       (enough ? 'Pick your ' + (r.count === 1 ? 'slab' : 'slabs') : 'You have ' + have + ' of ' + r.count + ' that fit') + '</button></section>';
   }
