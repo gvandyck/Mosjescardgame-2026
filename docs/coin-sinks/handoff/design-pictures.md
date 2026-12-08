@@ -27,4 +27,8 @@ picture **or** a foil. They have to become frames that are worn on top of a pict
 
 ## Art
 The pictures on the canvas are crops of existing game art, as stand-ins (Stormey is a second crop of the Bowie art).
-Real art is still to be made or chosen.
+
+The real art is not on the canvas yet. The profile-art chat saved 10 pictures that Gandalf picked on 8 Dec (desert,
+jungle, water, cave, fire, lava, snow, swirl, burst, stormey) on the local branch `feature/profile-art`, in
+`assets/profile-art/` (not pushed). Only `pic-stormey` matches an id in `sinks-config.js`; new ids, prices and which
+placeholders stay are not decided.
