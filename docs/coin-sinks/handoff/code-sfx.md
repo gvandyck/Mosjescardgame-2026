@@ -6,7 +6,7 @@ For the 8 Dec coin-sink BOSS chat. Branch `feature/bench-sfx`, based on `origin/
 - `prototypes/bench-v2/audio/`: flute-reveal.mp3, cash-register.mp3, whoosh-a.mp3, whoosh-b.mp3 (from Gandalf's Downloads).
 - `js/app/sfx.js` (new): `window.MosjesSfx` with `setting`, `on`, `flute`, `whoosh`, `cash`. Saved per device in `mosjes.bench.sound` (default On).
   Flute is throttled to one per 900 ms (Reveal all).
-- `js/app/reveal.js` `deal()`: a whoosh when each card leaves the pack, and another when it lands on the table (whoosh-a or whoosh-b, random).
+- `js/app/reveal.js` `deal()`: a whoosh when each card leaves the pack, and another when it lands on the table (whoosh-a, always the same one; whoosh-b removed 8 Dec).
 - `js/app/packs.js` `flipped()`: flute for the top 3 pulls: rare, holo, confetti.
 - Sell sounds (cash register) on a successful shop sale: `js/app/slabs.js` (`sellCopy`), `js/app/sell-pick-ui.js` (`go` and `bulk`).
 - `js/app/profile.js` + `css/screens/profile.css`: a **Sound** row (On / Off) under Animations and Look, same styling. Index: `index.html` loads `js/app/sfx.js` before `rip.js`.
