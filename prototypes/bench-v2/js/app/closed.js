@@ -37,7 +37,7 @@
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do]');
       if (!b) return;
-      if (b.dataset.do === 'open') { b.disabled = true; if (global.MosjesParty) global.MosjesParty(); Save.cloud.open(); return; }
+      if (b.dataset.do === 'open') { b.disabled = true; b.textContent = 'Opening…'; Save.cloud.open(); return; }   // confetti on the new page (js/app/open-party.js)
       if (b.dataset.do === 'signout') { Save.cloud.signOut(); return; }
       b.disabled = true;
       Save.cloud.signIn().catch(() => { b.disabled = false; });

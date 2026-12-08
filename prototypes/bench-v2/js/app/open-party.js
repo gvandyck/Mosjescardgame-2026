@@ -1,5 +1,6 @@
 /* Bench v2: confetti when the player presses OPEN (Gandalf, 7 Dec 2026: "add confetti to the opening", "player has to press OPEN").
-   js/app/closed.js calls MosjesParty(); reduced motion gets nothing. */
+   OPEN loads the page afresh (8 Dec: "confetti shooting when you open the new page up"): js/app/cloud/cloud-save.js leaves a
+   note, and the new page bursts once its first screen is there. Reduced motion gets nothing. */
 (function (global) {
   'use strict';
   const COLOURS = ['--ui-coin', '--ui-them', '--ui-accent', '--ui-boost', '--ui-text'];
@@ -25,4 +26,11 @@
   }
 
   global.MosjesParty = burst;
+
+  let due = false;
+  try { due = !!global.sessionStorage.getItem('mosjes.party'); global.sessionStorage.removeItem('mosjes.party'); } catch (e) { /* private mode */ }
+  if (due) {
+    const seen = new MutationObserver(() => { if (document.body.dataset.route) { seen.disconnect(); burst(); } });
+    seen.observe(document.body, { attributes: true, attributeFilter: ['data-route'] });
+  }
 })(window);

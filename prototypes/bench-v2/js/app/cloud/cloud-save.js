@@ -80,17 +80,28 @@
   }
 
   const waiting = () => !!st.counted && !st.pressed && st.site.closed === true && st.site.shut !== true;
-  /* The switch changed while this page is open. Closing: reload, so nothing of the game keeps running. Opening: load the player. */
-  function siteChanged(site, go) {
+  /* Load the page again (once), so it runs the newest game. */
+  function renew(wait) {
+    if (st.renewing) return;
+    st.renewing = true;
+    Save.cloud.flush().then(() => global.setTimeout(() => global.location.reload(), wait || 0));
+  }
+  /* The switch or the clock changed while this page is open. Closing: reload, so nothing of the game keeps running.
+     Opening: reload too, so everyone starts on the new game at the same time (8 Dec 2026). */
+  function siteChanged(site) {
     st.site = site;
     const closed = Launch.isClosed(site);
     if (closed && Launch.left(site) !== null) st.counted = true;
-    if (closed === st.closed) return;
+    if (closed === st.closed) {
+      if (!closed && Launch.behind(site)) renew();
+      return;
+    }
     if (!closed && waiting()) return;   // the countdown is over: the player presses OPEN first (js/app/closed.js)
     st.closed = closed;
     if (st.invite) return;
-    if (closed) Save.cloud.flush().then(() => global.location.reload());
-    else connectUser(st.user).then(go);
+    if (closed) { renew(); return; }
+    if (st.pressed) { try { global.sessionStorage.setItem('mosjes.party', '1'); } catch (e) { /* private mode: no confetti */ } }
+    renew(st.pressed ? 1200 : 0);   // a moment's wait: the new page must agree that it is past the opening time
   }
 
   Object.assign(Save, {
@@ -126,7 +137,6 @@
     start(boot) {
       let booted = false;
       const go = () => { if (!booted) { booted = true; boot(); } else global.Shell.go(global.Shell.home()); };
-      st.go = go;
       document.getElementById('screen').hidden = false;
       document.getElementById('screen').innerHTML = '<div class="shell-page login"><p class="cloud-wait">Connecting…</p></div>';
       import(new URL('js/app/cloud/cloud.js', document.baseURI).href)
@@ -138,13 +148,12 @@
           [st.site] = await Promise.all([read, Launch.sync()]);
           st.closed = Launch.isClosed(st.site);
           api.onAuth((u) => connectUser(u).then(go));
-          api.watchSite((site) => siteChanged(site, go));
-          /* The opening time passes while the page is open: nothing in the database changes, so look at the clock. */
+          api.watchSite(siteChanged);
+          /* A closing or opening time passes while the page is open: nothing in the database changes, so look at the clock. */
           let tries = 0;
           global.setInterval(() => {
-            if (!st.closed) return;
             if (!Launch.known() && ++tries % 20 === 0) Launch.sync();
-            siteChanged(st.site, go);
+            siteChanged(st.site);
           }, 250);
         }, (e) => { console.error('[cloud] Firebase did not load', e); st.state = 'error'; go(); });
       global.addEventListener('online', chip); global.addEventListener('offline', chip);
@@ -154,7 +163,7 @@
       shut,
       countdown: () => Launch.left(st.site),
       ready: () => st.closed && waiting() && !Launch.isClosed(st.site),
-      open() { st.pressed = true; siteChanged(st.site, st.go); },
+      open() { st.pressed = true; siteChanged(st.site); },
       email: () => (st.user ? st.user.email : ''),
       isAdmin: () => !!(st.invite && st.invite.admin),
       /* On the admin list, switched on or off: only shows the Card index (js/app/card-index.js). Powers need isAdmin(). */

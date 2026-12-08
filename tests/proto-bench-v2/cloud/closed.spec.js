@@ -110,16 +110,61 @@ test('closed: the owner signs in on the break page and gets the whole game, Mark
   expect(errors).toEqual([]);
 });
 
-test('closed until 19:45: a countdown on the server clock, then the open page switches over by itself', async ({ page, request }) => {
+/* The planned break (8 Dec 2026): the times are timestamps in site/status. */
+const plan = async (request, fields) => expect((await request.patch(DOCS + '/site/status', { headers: SKIP_RULES, data: { fields } })).ok()).toBe(true);
+const bool = (v) => ({ booleanValue: v });
+const at = (inMs) => ({ timestampValue: new Date(Date.now() + inMs).toISOString() });
+/* A mark that only a reload takes away. */
+const mark = (page) => page.evaluate(() => { window.oldPage = true; });
+const isOld = (page) => page.evaluate(() => window.oldPage === true);
+
+test('a planned break closes by itself, counts down, and OPEN loads the page afresh with confetti', async ({ page, request }) => {
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
-  expect((await request.patch(DOCS + '/site/status', { headers: SKIP_RULES, data: { fields: { closed: { booleanValue: true } } } })).ok()).toBe(true);
-  const start = Date.now(), opens = Date.UTC(2026, 11, 7, 18, 45, 0);
-  await page.route('**/index.html?clock=*', (r) => r.fulfill({ status: 200, headers: { date: new Date(opens - 8000 + Date.now() - start).toUTCString() } }));
   await page.goto(URL);
+  await join(page, 'anna@test.nl', 'Anna');
+  await plan(request, { closed: bool(true), from: at(5000), opens: at(16000) });
+  await expect(page.locator('body')).toHaveAttribute('data-route', 'closed', { timeout: 15000 });   // by itself, at `from`
   await onlyTheBreakPage(page);
-  await expect(page.locator('.closed-count')).toHaveText(/^00:0\d$/);
-  await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.closed-count')).toHaveText(/^00:\d\d$/);
+  await mark(page);
+  const open = page.getByRole('button', { name: 'OPEN' });
+  await expect(open).toBeVisible({ timeout: 25000 });
+  await open.click();
+  await expect(page.locator('.open-party')).toBeAttached({ timeout: 15000 });
+  await route(page, 'dashboard');
+  expect(await isOld(page)).toBe(false);
   expect(errors).toEqual([]);
+});
+
+test('on the day: shut with a countdown; it stays closed past the time until shut goes off, then OPEN', async ({ page, request }) => {
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(URL);
+  await join(page, 'anna@test.nl', 'Anna');
+  await plan(request, { shut: bool(true), closed: bool(true), opens: at(15000) });
+  const t0 = Date.now();
+  await expect(page.locator('body')).toHaveAttribute('data-route', 'closed', { timeout: 15000 });
+  console.log('closed after ' + (Date.now() - t0) + ' ms');
+  await onlyTheBreakPage(page);
+  await expect(page.locator('.closed-count')).toBeVisible();
+  await mark(page);
+  await page.waitForTimeout(Math.max(0, t0 + 17000 - Date.now()));   // the time has passed, the work is not done: still closed, no button
+  await onlyTheBreakPage(page);
+  await expect(page.getByRole('button', { name: 'OPEN' })).toBeHidden();
+  await plan(request, { shut: bool(false), closed: bool(true), opens: at(-1000) });
+  await page.getByRole('button', { name: 'OPEN' }).click();
+  await route(page, 'dashboard');
+  expect(await isOld(page)).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test('a page that missed the whole break loads itself again', async ({ page, request }) => {
+  await page.goto(URL);
+  await join(page, 'anna@test.nl', 'Anna');
+  await mark(page);
+  await page.waitForTimeout(3000);
+  await plan(request, { closed: bool(false), opens: at(0) });   // it never saw the game closed
+  await expect.poll(() => isOld(page).catch(() => true), { timeout: 15000 }).toBe(false);
+  await route(page, 'dashboard');
 });
 
 async function joinOwner(page) {

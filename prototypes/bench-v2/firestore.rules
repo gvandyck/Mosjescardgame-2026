@@ -58,13 +58,15 @@ service cloud.firestore {
       allow read: if true;
       allow write: if false;
     }
-    /* closed = true ends by itself at 19:45 Dutch time on 7 Dec 2026 (Gandalf: "go live at exactly 19.45"; the same moment
-       is in js/app/launch.js). shut = true has no end: that is how to close the game again. */
+    /* closed = true is a planned break, from `from` until `opens` (database timestamps; no `from` = at once, no `opens` =
+       19:45 Dutch time on 7 Dec 2026). shut = true has no end: closed until it goes off. The same as js/app/launch.js. */
+    function closedBy(s) {
+      return s.get('shut', false) == true || (s.get('closed', false) == true
+        && request.time >= s.get('from', timestamp.date(2026, 1, 1))
+        && request.time < s.get('opens', timestamp.date(2026, 12, 7) + duration.time(18, 45, 0, 0)));
+    }
     function closed() {
-      return exists(/databases/$(db)/documents/site/status) && (
-        get(/databases/$(db)/documents/site/status).data.get('shut', false) == true
-        || (get(/databases/$(db)/documents/site/status).data.get('closed', false) == true
-          && request.time < timestamp.date(2026, 12, 7) + duration.time(18, 45, 0, 0)));
+      return exists(/databases/$(db)/documents/site/status) && closedBy(get(/databases/$(db)/documents/site/status).data);
     }
     function owner() {
       return signedIn() && request.auth.token.email_verified == true
