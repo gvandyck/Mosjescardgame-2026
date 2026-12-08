@@ -13,7 +13,7 @@ Canvas, boards 3: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF (private to 
 
 ## No engraving, no signing here (8 Dec, later; relayed by the slab-extras chat)
 - **Slab engraving is dropped.** No name plate anywhere. (This replaces the line design wrote an hour earlier.)
-- A player's name goes on a slab only as the **paid autograph at the weekend trader** (100.000). Not drawn yet.
+- A player's name goes on a slab only as the **paid autograph at the Weekend Trader** (100.000): see design-autograph.md.
 - So the Studio screen has no signature button.
 
 ## Screen

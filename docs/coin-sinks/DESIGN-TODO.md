@@ -10,7 +10,7 @@ Legend: **[art]** = artwork (image), **[UI]** = screen or component, **[moment]*
 from real life.
 
 ## Start now (long lead time)
-- [ ] **[art] Traded Slab alternate art:** the first 3 to 5 cards for the Slab Searcher catalogue. Pick the cards first.
+- [ ] **[art] Traded Slab alternate art:** the first 3 to 5 cards for the Weekend Trader catalogue. Pick the cards first.
   (Phase 4; the stamp below is the fallback until art exists)
 
 ## Phase 1: Player level (XP)
@@ -41,16 +41,17 @@ from real life.
   price. Phone and desktop.
 - [ ] **[moment] Trophy unlocked** and **Trophy placed in the cabinet.**
 
-## Phase 4: Slab Searcher
-- [ ] **[art] The Slab Searcher character:** who he is (open choice) and his look, in the Neon Vintage Anime style.
+## Phase 4: Weekend Trader
+(Newer rules 8 Dec: one request, nothing destroyed, the prize is a Wavey 10 with the Obby House autograph, so no stamp. Screen drawn: handoff/design-weekend-trader.md.)
+- [ ] **[art] The Weekend Trader character:** who he is (open choice) and his look, in the Neon Vintage Anime style.
 - [ ] **[UI] His stall / screen:** the 3 requests, what each wants, progress ("2 of 3 slabs"), the reward, and the
   visit countdown.
-- [ ] **[art] Slab Searcher stamp:** a mark on the card (for example a wax seal with the Obby mark), used until a
+- [ ] **[art] Weekend Trader stamp:** a mark on the card (for example a wax seal with the Obby mark), used until a
   Traded Slab has its own art.
 - [ ] **[UI] Traded Slab label.**
 - [ ] **[UI] Pick slabs to hand in:** reuse the slab picker, show what will be destroyed.
 - [ ] **[moment] The trade:** the slabs go in, the Traded Slab comes out.
-- [ ] **[UI] Lobby and Market banner:** "Slab Searcher is in town".
+- [ ] **[UI] Lobby and Market banner:** "Weekend Trader is in town".
 
 ## Phase 5: Gesigneerd
 - [ ] **[art] The Obby signature** (8 Dec: one signature for now, friends' signatures later): an autograph-style

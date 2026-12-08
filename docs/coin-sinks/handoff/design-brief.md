@@ -14,6 +14,8 @@ anything else until a `design-<item>.md` says what Gandalf picked.
 | 3 Engraving | **dropped** | gone |
 | 3 Studio screen | swatches and Pay only (`design-slab-studio.md`) | done |
 | 4 Display case (was Vitrine) | **picked:** black frame, 6 / 9 / 12, 4 across at 12 on a phone (`design-display-case.md`) | done |
+| 5 Your autograph | silver or gold pen (`design-autograph.md`) | silver |
+| 6 and 7 Weekend Trader | one page or two tabs (`design-weekend-trader.md`) | one page |
 
 ## Already decided by Gandalf (8 Dec)
 - The design chat draws the signature; it says "Obby House".
@@ -24,7 +26,7 @@ anything else until a `design-<item>.md` says what Gandalf picked.
 - Cert is shown with **8 digits** ("Cert 00012345"), from Gandalf's design prompt. `certText` pads to 5 today
   (`js/app/slabs.js`, also on `fix/slab-numbers`).
 - Coins are written with Dutch dots (`1.000.000`), as the game does now. Never "100k".
-- A case colour is one purchase (`MosjesStudio.buy`); signing (`signSlab`) belongs to the weekend trader's screen.
+- A case colour is one purchase (`MosjesStudio.buy`); signing (`signSlab`) belongs to the Weekend Trader's screen.
 - `slab.sign` ranges: see `design-signature.md`.
 - Slots 10 to 12 (the right column of the case) are rented as **one thing** at 40.000 a week, only after 9 are owned.
 - When rent lapses, the 3 slabs stay in the Vault; they only leave the Vitrine.
@@ -36,7 +38,7 @@ anything else until a `design-<item>.md` says what Gandalf picked.
 
 **`feature/slab-extras`**
 - The `blocked` texts `signInfo` can return, and the day the weekly signature counter resets.
-- Priority 2, not drawn: the weekend trader screen (trade and paid signing) and a player's own-name autograph.
+- Drawn, waiting for picks: the Weekend Trader screen (design-weekend-trader.md) and a player's own-name autograph (design-autograph.md).
 
 **`feature/profile-flex`** (Vitrine, trophies, rent)
 - Vitrine save fields, how slot order is chosen, and what happens when a shown slab is sold or listed.

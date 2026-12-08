@@ -34,7 +34,7 @@ Priority 2:
    (Duelist / Trader / Collector), the "+15 XP" pop next to coins, and the level-up moment.
 7. Profile pictures: a frame per price tier (top tier animated or foil), the free default picture, and how a
    picture looks in the battle bar, VS splash and friends list.
-8. Slab Searcher: his stamp on a card (for example a wax seal with the Obby mark) and the Traded Slab label.
+8. Weekend Trader: his stamp on a card (for example a wax seal with the Obby mark) and the Traded Slab label.
    The character art comes later.
 
 Some top items are rented per week: show how a rented item differs from a bought one, "Rent due in 3 days",
