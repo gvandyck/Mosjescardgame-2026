@@ -51,7 +51,7 @@
   async function render(el) {
     const title = () => (st.step === 'sure' ? 'Sure?' : st.step === 'done' ? 'Traded' : 'Pick ' + (st.r.count === 1 ? 'a slab' : st.r.count + ' slabs'));
     if (!st.r) {
-      el.innerHTML = T().page('Weekend Trader', 'trader', '<p class="mk-loading">Loading…</p>');
+      el.innerHTML = T().page('Daggoe Van Obby', 'trader', '<p class="mk-loading">Loading…</p>');
       const v = await M().ruilVisit();
       if (Shell.current() !== 'trader-pick') return;
       const slot = !v.error && v.open ? (st.slot != null ? st.slot : v.requests.findIndex((_, i) => v.done.indexOf(i) < 0)) : -1;

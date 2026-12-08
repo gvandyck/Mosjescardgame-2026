@@ -8,8 +8,8 @@
   const Fire = global.FirestoreMarketService;
   const G = () => global.MosjesSigning;
   const R = () => global.MosjesRuil;
-  const UNREACHABLE = 'The Weekend Trader could not be reached. Try again in a moment.';
-  const AWAY = 'The Weekend Trader is not in town. He comes Friday at 18:00.';
+  const UNREACHABLE = 'Daggoe Van Obby could not be reached. Try again in a moment.';
+  const AWAY = 'Daggoe Van Obby is not in town. He comes Friday at 18:00.';
 
   Fire.signInfo = async function (slabId) {
     try {
