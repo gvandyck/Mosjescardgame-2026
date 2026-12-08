@@ -60,15 +60,13 @@ const REQUEST = { kind: 'finish', label: '2 slabs', count: 2, minGrade: 9, finis
 const SIGNED = { cardId: 'arcade', finish: 'wavey', holo: true, signedBy: 'obby', sign: { x: 0.1, y: 0.2, r: 0.3, at: FRI } };
 const GOT = slab('new', { ...SIGNED, ruil: { week: WEEK, at: FRI } });
 
-describe('ruilVisits: written once, while he is in town', () => {
-  it('only this week, only from Friday 18:00, never changed', async () => {
-    const put = (week = WEEK) => setDoc(doc(as('gan'), 'ruilVisits/' + week), { week, requests: [REQUEST] });
-    await assertFails(put(WEEK + 1));
-    await clockAt(FRI - 2 * DAY);
-    await assertFails(put());
-    await clockAt(FRI);
-    await assertSucceeds(put());
-    await assertFails(setDoc(doc(as('san'), 'ruilVisits/' + WEEK), { week: WEEK, requests: [{ ...REQUEST, count: 1 }] }));
+describe('ruilVisits: written once, by the owner', () => {
+  it('never by a player, never changed (more in hostile-rules.cloud.mjs)', async () => {
+    const put = (who, week = WEEK) => setDoc(doc(as(who), 'ruilVisits/' + week), { week, requests: [REQUEST] });
+    await assertFails(put('gan'));
+    await seed('allowlist/boss@test.nl', { admin: false });
+    await assertSucceeds(put('boss'));
+    await assertFails(setDoc(doc(as('boss'), 'ruilVisits/' + WEEK), { week: WEEK, requests: [{ ...REQUEST, count: 1 }] }));
   });
 });
 

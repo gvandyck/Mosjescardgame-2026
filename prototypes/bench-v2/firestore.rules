@@ -123,7 +123,12 @@ service cloud.firestore {
     // 'vissa' was the Wavey's first name: a tab that still runs that old version must not get one through.
     function validSlab(s) {
       return s is map && s.cardId is string && !recalledCard(s.cardId) && s.grade is number && s.grade >= 1 && s.grade <= 10 && s.get('finish', 'normal') != 'vissa'
-        && validCert(s.get('cert', 0));
+        && validCert(s.get('cert', 0)) && (s.get('scores', null) == null || soundScores(s.scores));
+    }
+    // The grade report is drawn on the buyer's screen: four numbers from 0 to 10 (text refuses by itself in a comparison).
+    function soundScores(c) {
+      let a = c.centering; let b = c.corners; let s = c.surface; let p = c.print;
+      return a >= 0 && a <= 10 && b >= 0 && b <= 10 && s >= 0 && s <= 10 && p >= 0 && p <= 10;
     }
     function validCert(n) { return n is int && n >= 0 && n < 100000000; }
     // The 10 traders (js/market/config.js npcs.traders).
@@ -139,18 +144,25 @@ service cloud.firestore {
       allow create: if marketOpen() && signedIn() && validWorld(request.resource.data)
         && (isAdmin() || (request.resource.data.offset == 0 && request.resource.data.bots == false));
       allow update: if marketOpen() && signedIn() && validWorld(request.resource.data)
-        && (isAdmin() || (!changed().hasAny(['offset', 'bots']) && dealMix(request.resource.data) >= dealMix(resource.data)));
+        && (isAdmin() || (!changed().hasAny(['offset', 'bots']) && mixAllowed(dealMix(request.resource.data))));
     }
+    // Never below the deals the world has, or below the current ones. The second part matters: without it one player could
+    // write a made-up high number (or something broken) and every other player's buy and sell would be refused.
+    function mixAllowed(m) { return m >= mixFloor() || m >= dealMix(resource.data); }
+    // js/market/config.js deals.mix. Raise both together (tests/proto-bench-v2/mix-rules-sync.test.ts).
+    function mixFloor() { return 6; }
     // The deals' version (trendPlan.week = day#mix). A tab still on older code kept writing its own three Daily Deals back
     // over the new ones (7 Dec 2026: "daily deals keep switching"). It may no longer go down; the admin can still reset.
     function dealMix(d) {
-      return d.get('trendPlan', null) != null && d.trendPlan.get('week', '').matches('.*#[0-9]+')
+      return d.get('trendPlan', null) is map && d.trendPlan.get('week', '') is string && d.trendPlan.get('week', '').matches('[^#]*#[0-9]{1,4}')
         ? int(d.trendPlan.week.split('#')[1]) : 0;
     }
     function validWorld(d) {
       return d.keys().hasOnly(['v', 'offset', 'lastTick', 'heat', 'dayKey', 'dayOpen', 'lastSample', 'dealsWeek', 'dealIds',
                                'trending', 'trendPlan', 'bots', 'cert', 'npcs'])
-        && d.heat is map && d.offset is number && d.lastTick is number && d.bots is bool;
+        && d.heat is map && d.offset is number && d.lastTick is number && d.bots is bool
+        && d.get('dealIds', []) is list && d.get('dealIds', []).size() <= 30
+        && (d.get('trendPlan', null) == null || (d.trendPlan.week is string && d.trendPlan.times is list));
     }
     // Cert numbers (8 Dec 2026, js/market/fire-grade.js): one counter for every slab ever made. It only goes up, by exactly
     // 1 per write, so no number is handed out twice. (The once-only renumber of old slabs, tools/renumber-slabs.cjs, writes
@@ -302,7 +314,7 @@ service cloud.firestore {
         && request.resource.data.kind in ['quick', 'market', 'listing', 'deal', 'trade']
         && (request.resource.data.buyer == request.auth.uid || request.resource.data.seller == request.auth.uid
             || bot(request.resource.data.buyer) || bot(request.resource.data.seller))
-        && request.resource.data.ref is string
+        && request.resource.data.ref is string && request.resource.data.t is number
         && (!('undoFrom' in request.resource.data) || request.resource.data.undoFrom == request.time)
         // the copy of the shelf slab a buy carries (for the undo) must be the slab as it is right now
         && (!('shelf' in request.resource.data)
@@ -482,10 +494,11 @@ service cloud.firestore {
     function ruilInto(ms, w) { return (ms + 259200000) % 604800000 - ruilDay(w) * 86400000; }
     function ruilOpenAt(ms, w) { return weekAt(ms) == w && ruilInto(ms, w) >= 64800000 && ruilInto(ms, w) < 86400000; }
     function ruilOpen(w) { return ruilOpenAt(int(marketNow()) + 3600000, w) || ruilOpenAt(int(marketNow()) + 7200000, w); }
-    // What he asks this weekend: written once, the same for everyone.
+    // What he asks and gives this week: written once, by the owner's game only (js/market/ruil-owner.js, days ahead or the
+    // same evening). A player who could write it would pick their own price and prize. Players see it when he is in town.
     match /ruilVisits/{week} {
-      allow read: if signedIn();
-      allow create: if marketOpen() && signedIn() && week == string(int(week)) && ruilOpen(int(week))
+      allow read: if signedIn() && (owner() || ruilOpen(int(week)));
+      allow create: if marketOpen() && owner() && week == string(int(week))
         && request.resource.data.keys().hasOnly(['week', 'requests']) && request.resource.data.week == int(week)
         && request.resource.data.requests is list && request.resource.data.requests.size() >= 1
         && request.resource.data.requests.size() <= 3;
