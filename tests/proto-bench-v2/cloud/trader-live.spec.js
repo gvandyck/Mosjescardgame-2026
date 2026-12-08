@@ -4,6 +4,7 @@
 // Market a week later; the day after he is gone.
 // Run: npm run test:bench-cloud. On other emulator ports (when 8080 / 9099 are in use): EMU_FS=8181 EMU_AUTH=9199.
 import { test, expect } from '@playwright/test';
+import { plant } from './emu.js';
 
 const URL = '/prototypes/bench-v2/index.html?emulator';
 const FS_PORT = +(process.env.EMU_FS || 8080), AUTH_PORT = +(process.env.EMU_AUTH || 9099);
@@ -168,21 +169,15 @@ test('a weekend at the Trader, online: trade, shared autograph count, his slabs 
   expect(b.refused).toEqual([]);
 });
 
-// Any signed-in player can write the weekend's request before a game does (the rules only count the entries).
-test('a request a stranger wrote with a script in it is never run, and autographs still work', async ({ browser }) => {
+// Whatever is in the database (until the rules close it to players, any signed-in player can write it first), the game
+// never runs it. Planted past the rules, so it holds with the live rules and the stricter ones.
+test('a request with a script in it is never run, and autographs still work', async ({ browser, request }) => {
   const a = await join(browser, 'gandalf@test.nl', 'Gandalf');
-  const s = await join(browser, 'stranger@test.nl', 'Stranger');
   await a.evaluate(() => MarketService.getWeeklyDeals());
   await clock(a, 'friday');
-  await s.evaluate(() => MarketService.getWeeklyDeals());
-  await synced(s);
-  const wrote = await s.evaluate(async () => {
-    const A = MosjesSave.cloud.api(), week = MosjesRuil.hours(MarketService.now()).week, card = MosjesMarketPrices.cards()[0].id;
-    await A.fs.setDoc(A.fs.doc(A.db, 'ruilVisits/' + week), { week, requests: [{ kind: 'finish', label: '1 slab', minGrade: 1, minValue: 0,
-      count: '<img src=x onerror="window.__ran=1">', finishes: ['normal'], cards: [card], prize: card }] });
-    return 'written';
-  });
-  expect(wrote).toBe('written');
+  const [week, card] = await a.evaluate(() => [MosjesRuil.hours(MarketService.now()).week, MosjesMarketPrices.cards()[0].id]);
+  await plant(request, 'ruilVisits/' + week, { week, requests: [{ kind: 'finish', label: '1 slab', minGrade: 1, minValue: 0,
+    count: '<img src=x onerror="window.__ran=1">', finishes: ['normal'], cards: [card], prize: card }] });
 
   await a.evaluate(() => Shell.go('trader'));
   await expect(a.locator('.tr-auto')).toBeVisible({ timeout: 20000 });
