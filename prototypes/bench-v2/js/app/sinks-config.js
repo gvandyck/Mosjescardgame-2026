@@ -6,6 +6,7 @@
   const sleeve = (name, o) => Object.assign({ kind: 'sleeve', name }, o);
   const mat = (name, o) => Object.assign({ kind: 'mat', name, minLevel: 30 }, o);
   const pic = (name, o) => Object.assign({ kind: 'pic', name }, o);
+  const frame = (name, look) => ({ kind: 'frame', name: name + ' frame', look, rent: 100000 });   // worn around your picture
   G.MosjesSinks = Object.assign(G.MosjesSinks || {}, {
     /* Phase 0: the coin ledger (js/app/ledger.js). */
     ledger: {
@@ -38,7 +39,7 @@
       oldPlayers: 0.5,                    // XP for what you did before the level existed, at half value
       titles: { duelist: 'De Taksert', trader: 'De Handelaar', collector: 'De Verzamelaar' },   // Gandalf, 8 Dec: they stay
       unlocks: { studioCase: 5, vitrine6: 20, playmats: 30 },   // signing needs no level (Gandalf, 8 Dec)
-      announce: {}   // what the level-up screen says per unlock: add a line only once that screen exists
+      announce: { playmats: 'Unlocked: playmats in the Shop' }   // what the level-up screen says per unlock: add a line only once that screen exists
     },
 
     /* ---------- Phase 2: Slab Studio (js/app/studio.js) ----------
@@ -98,20 +99,26 @@
         'mat-podium': mat('Het Podium', { rent: 4000 }),
         'mat-keuken': mat('Ronnie’s Kitchen', { rent: 5000 }),
 
-        'pic-obby': pic('Obby', { price: 50000 }),
-        'pic-bowie': pic('Bowie', { price: 50000 }),
+        'pic-desert': pic('Desert', { price: 50000 }),
+        'pic-jungle': pic('Jungle', { price: 50000 }),
+        'pic-water': pic('Water', { price: 50000 }),
+        'pic-cave': pic('Cave', { price: 50000 }),
+        'pic-fire': pic('Fire', { price: 50000 }),
+        'pic-lava': pic('Lava', { price: 50000 }),
+        'pic-snow': pic('Snow', { price: 50000 }),
+        'pic-swirl': pic('Swirl', { price: 50000 }),
+        'pic-burst': pic('Burst', { price: 50000 }),
         'pic-stormey': pic('Stormey', { price: 50000 }),
-        'pic-arcade': pic('Arcade', { price: 50000 }),
-        'pic-gandoe': pic('Gandoe', { price: 250000 }),
-        'pic-coert': pic('Coert', { price: 250000 }),
-        'pic-holo': pic('Holo', { rent: 100000, frame: 'holo' }),
-        'pic-confetti': pic('Confetti', { rent: 100000, frame: 'confetti' }),
-        'pic-wavey': pic('Wavey', { rent: 100000, frame: 'wavey' })
+
+        /* Gandalf, 8 Dec: the weekly foils are frames around your own picture, not pictures of their own. */
+        'frame-holo': frame('Holo', 'holo'),
+        'frame-confetti': frame('Confetti', 'confetti'),
+        'frame-wavey': frame('Wavey', 'wavey')
       },
       /* "Uitgelicht": these can only be got in their own week, one per week, going round (Monday 00:00 Amsterdam). */
       featured: ['sleeve-eclipse', 'mat-woonkamer'],
       /* The ledger reason of a bought item; a rent payment is always sink:rent. */
-      reasons: { vitrine: 'sink:vitrine', sleeve: 'sink:sleeve', mat: 'sink:playmat', pic: 'sink:picture' },
+      reasons: { vitrine: 'sink:vitrine', sleeve: 'sink:sleeve', mat: 'sink:playmat', pic: 'sink:picture', frame: 'sink:picture' },
 
       trophies: {
         price: [1000, 10000, 100000],          // Brons, Zilver, Goud

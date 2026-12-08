@@ -48,7 +48,7 @@ service cloud.firestore {
       return f is map && f.keys().hasOnly(['own', 'rent', 'wear', 'trophies', 'mos', 'gone'])
         && (!('own' in f) || (f.own is map && f.own.size() <= 100))
         && (!('rent' in f) || (f.rent is map && f.rent.size() <= 30))
-        && (!('wear' in f) || (f.wear is map && f.wear.keys().hasOnly(['sleeve', 'mat', 'pic'])))
+        && (!('wear' in f) || (f.wear is map && f.wear.keys().hasOnly(['sleeve', 'mat', 'pic', 'frame'])))
         && (!('trophies' in f) || (f.trophies is map && f.trophies.size() <= 40))
         && (!('mos' in f) || (f.mos is int && f.mos >= 1))
         && (!('gone' in f) || (f.gone is list && f.gone.size() <= 10));
@@ -388,7 +388,7 @@ service cloud.firestore {
     // Auto battle (3 Dec 2026): every player's playable deck, for friends to fight. Everyone signed in reads them;
     // you write your own; after a fight a friend may only add exactly 1 to your wins or to your losses (your deck's record).
     function validDeck(d) {
-      return d.keys().hasOnly(['name', 'deckName', 'cards', 'size', 'updatedAt', 'wins', 'losses', 'sleeve', 'mat', 'pic'])
+      return d.keys().hasOnly(['name', 'deckName', 'cards', 'size', 'updatedAt', 'wins', 'losses', 'sleeve', 'mat', 'pic', 'frame'])
         && flexLook(d)   // coin sinks: profile-flex
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
         && d.deckName is string && d.deckName.size() <= 40
@@ -551,7 +551,8 @@ service cloud.firestore {
     function flexLook(d) {
       return d.get('sleeve', '') in ['', 'sleeve-obby', 'sleeve-middernacht', 'sleeve-rook', 'sleeve-eclipse', 'sleeve-confetti']
         && d.get('mat', '') in ['', 'mat-gym', 'mat-arcade', 'mat-bank', 'mat-woonkamer', 'mat-podium', 'mat-keuken']
-        && d.get('pic', '') in ['', 'pic-obby', 'pic-bowie', 'pic-stormey', 'pic-arcade', 'pic-gandoe', 'pic-coert', 'pic-holo', 'pic-confetti', 'pic-wavey'];
+        && d.get('pic', '') in ['', 'pic-desert', 'pic-jungle', 'pic-water', 'pic-cave', 'pic-fire', 'pic-lava', 'pic-snow', 'pic-swirl', 'pic-burst', 'pic-stormey']
+        && d.get('frame', '') in ['', 'frame-holo', 'frame-confetti', 'frame-wavey'];
     }
     function validCabinet(t) {
       return t is map && t.keys().hasOnly(['packs', 'wins', 'graded', 'collection', 'toptier', 'tycoon', 'set-aad', 'set-alyssa',
@@ -563,7 +564,7 @@ service cloud.firestore {
     match /benchFlex/{uid} {
       allow read: if signedIn();
       allow create, update: if isMe(uid) && flexLook(request.resource.data) && validCabinet(request.resource.data.trophies)
-        && request.resource.data.keys().hasOnly(['pic', 'picNo', 'sleeve', 'mat', 'trophies', 'mos', 'slots', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['pic', 'frame', 'picNo', 'sleeve', 'mat', 'trophies', 'mos', 'slots', 'updatedAt'])
         && count(request.resource.data.picNo) && count(request.resource.data.mos)
         && request.resource.data.slots in [3, 6, 9, 12] && request.resource.data.updatedAt is number;
       allow delete: if isMe(uid);

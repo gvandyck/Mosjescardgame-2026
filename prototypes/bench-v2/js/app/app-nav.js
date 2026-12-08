@@ -7,7 +7,7 @@
     { label: 'Home', href: '#dashboard', routes: ['dashboard', 'autobattle'] },
     { label: 'Decks', href: '#deck', routes: ['deck'] },
     { label: 'Collection', href: '#collection', routes: ['collection'] },
-    { label: 'Shop', href: '#store', routes: ['store', 'packs'] },
+    { label: 'Shop', href: '#store', routes: ['store', 'packs', 'looks'] },
     { label: 'Vault', href: '#slabs', routes: ['slabs', 'slab', 'slabs-grade', 'slab-sell'] },
     { label: 'Market', href: '#market', routes: ['market', 'market-card', 'market-trades', 'market-history'] }
   ];

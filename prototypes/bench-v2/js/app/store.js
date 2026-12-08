@@ -188,7 +188,7 @@
         '<small>save ' + (pk.price * b.count - b.price) + '</small></button></div>' +
         '<p class="err" role="alert" hidden></p></div>' +
       '</section>' +
-      '<div class="shop-side">' + freeBox(me) + mine(me) +
+      '<div class="shop-side">' + freeBox(me) + mine(me) + (global.MosjesLooks ? global.MosjesLooks.door(me) : '') +
         '<details class="glass inside"><summary><h3>Cards in this pack</h3><span class="btn small"><span class="see">See all ' + DECK.cards.length + ' cards</span><span class="hide">Hide</span></span></summary>' + inside() + '</details>' +
       '</div></div></div>';
     el.onclick = (ev) => {
