@@ -196,7 +196,7 @@
     const cardHtml = R.renderCard(d, { art: global.UI.art(d), width: 'calc(var(--sw) - 2 * var(--slab-pad))', finish: fin, anim: !!opts.holo && fin !== 'normal',
       condition: s.scores || null });   // the card shows its own condition (SLABS-UPDATE 30 Nov)
     const L = global.MosjesSlabLook;   // which design and which words (7 Dec): js/app/slab-look.js
-    const html = '<div class="mslab ' + (g == null ? 'rolling' : tier(g)) + ' ' + L.cls(fin, g) + (opts.cls ? ' ' + opts.cls : '') + '" style="--sw:' + (opts.width || '240px') + '">' +
+    const html = '<div class="mslab ' + (g == null ? 'rolling' : tier(g)) + ' ' + L.cls(fin, g) + L.caseCls(s) + (opts.cls ? ' ' + opts.cls : '') + '" style="--sw:' + (opts.width || '240px') + '">' +
       '<div class="mslab-label">' + L.mark(fin, g) +
       '<div class="sl-text"><b>' + L.KICKER + '</b><span class="sl-name">' + L.name(d.name, fin) + '</span>' +
       '<small>' + esc(typeof s.cert === 'string' ? s.cert : s.cert ? certText(s.cert) : 'Sealing…') + (g != null && noText(s) ? ' · <span class="sl-no">No. ' + esc(noText(s)) + '</span>' : '') + '</small></div>' +
@@ -531,7 +531,7 @@
       const r = await global.MarketService.claimTopper(s);
       if (r.error) { asked.delete(s.id); toast(r.error); continue; }
       if (!r.no) continue;
-      Save.changeMe((q) => { const x = q.slabs.find((y) => y.id === s.id); if (x) x.topper = Tp().stamp(r.no); });
+      Save.changeMe((q) => { const x = q.slabs.find((y) => y.id === s.id); if (x && x.grade >= 10) x.topper = Tp().stamp(r.no); });
       if (Shell.current() === 'slabs') refresh();
     }
   }
@@ -622,7 +622,7 @@
       (global.MosjesMarketSell && !s.ruil ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="sell"', s.listing ? 'Your listing' : 'Sell this slab') : '') +
       (global.MosjesMarketSell && !s.listing && !s.ruil ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="put-up"', 'Put up for sale') : '') +
       global.MosjesBuyUI.undo(s, 'big') +
-      '<button class="btn big" data-do="how" aria-expanded="false">How grading works</button>' + zoomBtn() + '</div>' +
+      (global.MosjesStudioUI ? global.MosjesStudioUI.button(s) : '') + '<button class="btn big" data-do="how" aria-expanded="false">How grading works</button>' + zoomBtn() + '</div>' +
       '<section class="glass how" hidden><h3>How grading works</h3><ul>' +
       '<li>Every card you own has a secret grade from the moment it is yours. You can’t see it until you slab it.</li>' +
       '<li>Look at a card first: each flaw you can see (off-centre, a dinged corner, a crease, a paint scrape) takes 1 point off that part, a small one (a scuff, a faint crease) ½ point.</li>' +

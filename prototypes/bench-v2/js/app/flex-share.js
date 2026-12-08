@@ -1,6 +1,6 @@
 /* Bench v2: what friends see of your coin sinks, beside the shared profile (js/app/profile-share.js).
    Its own documents, so the profile itself stays as it is (it is close to Firestore's 1000-expression limit):
-   - benchFlex/{uid} { pic, picNo, sleeve, mat, trophies {id: tier}, mos, slots, updatedAt }
+   - benchFlex/{uid} { pic, frame, picNo, sleeve, mat, trophies {id: tier}, mos, slots, updatedAt }
    - benchFlex/{uid}/vitrine/p1..p3 { slabs: [≤3] }: showcase slabs 4-6, 7-9, 10-12 (1-3 are in the profile). One write
      per page: three slabs is what one write can check.
    Only written once you have p.flex, so nobody else depends on the new rules. ?local: read from the other players.
@@ -15,7 +15,7 @@
 
   function summary(p) {
     const w = Shop().worn(p), flex = p.flex || {}, own = (flex.own || {})[w.pic];
-    return { pic: w.pic, picNo: (own && own.no) || 0, sleeve: w.sleeve, mat: w.mat,
+    return { pic: w.pic, frame: w.frame, picNo: (own && own.no) || 0, sleeve: w.sleeve, mat: w.mat,
       trophies: Object.assign({}, flex.trophies), mos: flex.mos || 0, slots: Shop().slots(p), updatedAt: Date.now() };
   }
 
