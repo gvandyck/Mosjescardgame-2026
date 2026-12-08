@@ -36,7 +36,7 @@ const setLevel = (n: number) => {
 };
 const HOUR = 3600e3;
 const WED = Date.UTC(2026, 11, 2, 11, 0, 0);          // Wednesday 12:00 in Amsterdam
-const FRI = Date.UTC(2026, 11, 4, 18, 0, 0);          // Friday 19:00: he is in town
+const IN = Date.UTC(2026, 11, 9, 18, 0, 0);          // Wednesday 9 Dec 19:00: he is in town
 let clock = WED;
 function rng(seed = 1) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
 beforeEach(() => {
@@ -132,7 +132,7 @@ describe('Slab Studio', () => {
 });
 
 describe('Autographs at the Weekend Trader', () => {
-  beforeEach(() => { clock = FRI; coins(1000000); });
+  beforeEach(() => { clock = IN; coins(1000000); });
   it('writes your name for 100000, once, on any slab you own', async () => {
     const id = give({ grade: 8 });
     expect(await M.signInfo(id)).toMatchObject({ open: true, left: 5, price: 100000, blocked: null });
@@ -164,7 +164,7 @@ describe('Autographs at the Weekend Trader', () => {
     expect((await M.signSlab(id)).error).toMatch(/not in town/);
     expect(me().coins).toBe(1000000);
   });
-  it('five a weekend for all players together, again next Friday', async () => {
+  it('five a visit for all players together, again the next visit', async () => {
     for (let i = 0; i < 3; i++) await M.signSlab(give({}));
     Save.create('Coert');
     coins(1000000);
@@ -172,9 +172,9 @@ describe('Autographs at the Weekend Trader', () => {
     for (let i = 0; i < 2; i++) await M.signSlab(give({}));
     const sixth = give({});
     expect((await M.signInfo(sixth)).left).toBe(0);
-    expect((await M.signSlab(sixth)).error).toMatch(/this weekend/);
+    expect((await M.signSlab(sixth)).error).toMatch(/left today/);
     expect(me().coins).toBe(800000);
-    clock += 7 * 24 * HOUR;
+    clock = Ruil.hours(clock + 24 * HOUR).opensAt;
     expect((await M.signSlab(sixth)).left).toBe(4);
   });
   it('needs the coins, not a level', async () => {
@@ -210,10 +210,27 @@ const handIn = (r: any) => {
 };
 
 describe('Weekend Trader', () => {
-  it('is in town from Friday 18:00 to Sunday 23:59, Amsterdam', () => {
+  it('is in town one evening, 18:00 to midnight, Amsterdam: first on Wednesday 9 December', () => {
     const at = (d: number, h: number, m = 0) => Ruil.hours(Date.UTC(2026, 11, d, h - 1, m)).open;
-    expect([at(4, 17, 59), at(4, 18), at(6, 23, 59), at(7, 0)]).toEqual([false, true, true, false]);
-    expect(Ruil.hours(WED).opensAt).toBe(Date.UTC(2026, 11, 4, 17));
+    expect([at(9, 17, 59), at(9, 18), at(9, 23, 59), at(10, 0), at(11, 19)]).toEqual([false, true, true, false, false]);
+    const tue = Date.UTC(2026, 11, 8, 11);
+    expect(Ruil.hours(tue).opensAt).toBe(Date.UTC(2026, 11, 9, 17));
+    expect(Ruil.when(tue)).toBe('Wednesday');
+    expect(Ruil.when(Date.UTC(2026, 11, 9, 8))).toBe('today');
+    const after = Date.UTC(2026, 11, 10, 11);
+    expect(Ruil.hours(after).opensAt).toBeGreaterThan(Date.UTC(2026, 11, 13, 23));
+  });
+  it('comes once a week on a random day, never two days in a row, and the rules agree', () => {
+    const days = new Set<number>();
+    const src = rules().match(/function ruil(Roll|Day)\(w\) \{ return [^}]+\}/g)!.join('\n');
+    const inRules = new Function(src + '; return ruilDay;')() as (w: number) => number;
+    for (let week = 2971; week < 5000; week++) {
+      const d = Ruil.dayOf(week);
+      expect(inRules(week)).toBe(d);
+      expect(d === 6 && Ruil.dayOf(week + 1) === 0).toBe(false);
+      days.add(d);
+    }
+    expect(days.size).toBe(7);
   });
   it('asks one thing a weekend, the same for everyone, and any card can be the prize', () => {
     const kinds = new Set<string>(), prizes = new Set<string>();
@@ -234,7 +251,7 @@ describe('Weekend Trader', () => {
     expect((await M.ruilTrade(0, [])).error).toMatch(/not in town/);
   });
   it('takes the slabs and gives the prize as a signed Wavey 10, once a weekend', async () => {
-    clock = FRI;
+    clock = IN;
     const r = (await M.ruilVisit()).requests[0], ids = handIn(r), keep = give({ cardId: 'gym' }), before = me().coins;
     const got = (await M.ruilTrade(0, ids)).slab;
     expect(got).toMatchObject({ cardId: r.prize, grade: 10, finish: 'wavey', signedBy: 'obby' });
@@ -251,7 +268,7 @@ describe('Weekend Trader', () => {
     expect((await M.ruilVisit()).done).toEqual([]);
   });
   it('puts what he took on the Market a week later, once, with everything still on it', async () => {
-    clock = FRI;
+    clock = IN;
     const r = (await M.ruilVisit()).requests[0], ids = handIn(r);
     Save.changeMe((p: any) => { p.slabs.forEach((s: any) => { s.studio = { case: 'red' }; s.paid = 5; }); });
     const certs = ids.map((id) => slab(id).cert).sort();
@@ -287,7 +304,7 @@ describe('Weekend Trader', () => {
     }
   });
   it('no coin printer: a Traded Slab is never sold, listed, traded, counted as worth or as supply', async () => {
-    clock = FRI;
+    clock = IN;
     const r = (await M.ruilVisit()).requests[0];
     const got = (await M.ruilTrade(0, handIn(r))).slab, before = me().coins;
     expect((await M.quickSell(got.id)).error).toMatch(/not for sale/);
@@ -299,7 +316,7 @@ describe('Weekend Trader', () => {
     expect(me().coins).toBe(before);
   });
   it('no coin printer: a slab you just bought and handed in can not be undone', async () => {
-    clock = FRI;
+    clock = IN;
     const r = (await M.ruilVisit()).requests[0], ids = handIn(r);
     for (const id of ids) await M.quickSell(id);
     const bought: string[] = [];
@@ -313,6 +330,6 @@ describe('Weekend Trader', () => {
     expect(me().coins).toBe(before);
   });
   it('the rules repeat the same opening time', () => {
-    expect(rules()).toContain('>= ' + (Sinks.ruil.openDay * 86400000 + Sinks.ruil.openHour * HOUR));
+    expect(rules()).toContain('>= ' + Sinks.ruil.openHour * HOUR);
   });
 });

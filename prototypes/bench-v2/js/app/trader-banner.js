@@ -5,10 +5,10 @@
   function html(always) {
     const M = global.MarketService, U = global.MosjesMarketUI;
     if (!M || !U || !global.MosjesRuil) return '';
-    const h = global.MosjesRuil.hours(M.now ? M.now() : Date.now());
+    const now = M.now ? M.now() : Date.now(), h = global.MosjesRuil.hours(now);
     if (!h.open && !always) return '';
     return U.bar(h.open ? 'trader' : 'trader away', 'a', 'href="#trader"', h.open ? 'Daggoe Van Obby is in town' : 'Daggoe Van Obby',
-      h.open ? 'Until Sunday 23:59' : 'Back Friday 18:00');
+      h.open ? 'Until 23:59' : 'Back ' + global.MosjesRuil.when(now) + ' 18:00');
   }
   global.MosjesTraderBanner = { html };
 })(window);

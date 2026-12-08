@@ -9,7 +9,7 @@
   const G = () => global.MosjesSigning;
   const R = () => global.MosjesRuil;
   const UNREACHABLE = 'Daggoe Van Obby could not be reached. Try again in a moment.';
-  const AWAY = 'Daggoe Van Obby is not in town. He comes Friday at 18:00.';
+  const AWAY = 'Daggoe Van Obby is not in town.';
 
   Fire.signInfo = async function (slabId) {
     try {
@@ -31,7 +31,7 @@
     return F.act({ world: false }, read, (c) => {
       const h = R().hours(c.now);
       if (!h.open || h.week !== week) F.stop(AWAY);
-      if (!G().left(c.n)) F.stop('No signatures left this weekend. He is back next Friday.');
+      if (!G().left(c.n)) F.stop('No signatures left today.');
       const r = G().apply(c.p, slabId, Math.random, c.now, ink);
       if (r.error) F.stop(r.error);
       c.tx.set(ref(), { n: c.n + 1, by: c.uid });
