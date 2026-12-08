@@ -216,3 +216,10 @@ body[data-route="game"] .mk-dev { display: none; }
 .mk-fold[open] > summary { margin-bottom: 10px; }
 .mk-fold .mk-filters { margin-bottom: 0; }
 .mk-more { display: flex; width: 100%; margin-top: 14px; }
+
+/* A card's name is never cut with "…" on the Market (Gandalf, 8 Dec): it wraps, in the header and on a slab's label. */
+#screen .app-head.mk-bar .app-title,
+:is(.market-page, .mk-look, .mk-confirm) .mslab-label .sl-name,
+:is(.market-page, .mk-look, .mk-confirm) .mslab-label .sl-name .cn { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; }
+:is(.market-page, .mk-look, .mk-confirm) .mslab-label .sl-name { display: block; }   /* the finish follows the name's last word */
+:is(.market-page, .mk-look, .mk-confirm) .mslab-label .sl-name .st { white-space: pre-wrap; }
