@@ -19,8 +19,9 @@ async function seed(page, opts = {}) {
       S.create(name);
       S.changeMe((p) => {
         Object.assign(p, { starterDeck: { id: 'sterke-jongens', name: 'test', at: 0 }, coins: o.coins ?? 2000000, collection: {}, copies: {} });
-        p.slabs = Array.from({ length: 14 }, (_, i) => ({ id: 'sl' + i, cardId: i < 3 ? long[i] : ids[i * 5 % ids.length], grade: i % 3 ? 9 : 10,
-          finish: fins[i % 4], cert: 100 + i, at: i + 1, ...(i % 3 ? {} : { topper: { no: i + 1 } }) }));
+        // the 3 longest names go on the Wavey 10 label, the one with the least room
+        p.slabs = Array.from({ length: 14 }, (_, i) => ({ id: 'sl' + i, cardId: i < 3 ? long[i] : ids[i * 5 % ids.length], grade: i < 3 || !(i % 3) ? 10 : 9,
+          finish: i < 3 ? 'wavey' : fins[i % 4], cert: 100 + i, at: i + 1, ...(i % 3 ? {} : { topper: { no: i + 1 } }) }));
         const xp = o.low ? 0 : 200000;
         p.xp = { total: xp, road: { duelist: xp, trader: 0, collector: 0 }, rewarded: 200, seen: 200, firsts: {} };
         p.stats = { games: 700, wins: 612, losses: 88, packsOpened: 1840, graded: 30, salesCoins: 0, ...(o.stats || {}) };
@@ -78,7 +79,7 @@ for (const [name, viewport, mobile] of SIZES) {
       const boxes = await page.locator('#screen .vf-hole.rent').evaluateAll((h) => h.map((x) => x.getBoundingClientRect().x));
       const others = await page.locator('#screen .vf-hole:not(.rent)').evaluateAll((h) => h.map((x) => x.getBoundingClientRect().x));
       expect(Math.min(...boxes)).toBeGreaterThan(Math.max(...others));
-      expect(await page.locator('#screen .vf .sl-name').evaluateAll((n) => n.filter((x) => x.scrollWidth > x.clientWidth + 1).length)).toBe(0);
+      expect(await page.locator('#screen .vf .sl-name, #screen .vf .sl-name .cn').evaluateAll((n) => n.filter((x) => x.scrollWidth > x.clientWidth + 1).length)).toBe(0);
 
       // pick 12: the picker no longer stops at 3
       await page.locator('#screen [data-pf=pick]').first().click();

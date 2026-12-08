@@ -33,6 +33,9 @@ button.vf-hole { cursor: pointer; }
 .vf-glass { position: absolute; inset: calc(var(--vf-w) * .1); z-index: 8; pointer-events: none;
   background: linear-gradient(112deg, transparent 18%, rgba(255,255,255,.075) 30%, rgba(255,255,255,.02) 40%, transparent 44%, transparent 62%, rgba(255,255,255,.05) 70%, transparent 78%); }
 /* Slabs under 140px wide: the label keeps the name (whole, never cut), the grade and the No. */
+/* a name in the case wraps, it is never cut with … */
+.vf .mslab-label .sl-name { flex-wrap: wrap; white-space: normal; overflow: visible; text-overflow: clip; }
+.vf .mslab-label .sl-name .cn { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
 @container (max-width: 520px) {
   .vf:not(.c4) .mslab-label { font-size: calc(var(--sw) / 20); gap: .4em; padding: .5em; }
   .vf:not(.c4) .mslab-label b, .vf:not(.c4) .mslab-label .sl-name .st, .vf:not(.c4) .mslab-label .sl-grade small { display: none; }
