@@ -202,7 +202,7 @@
       '<small>' + esc(typeof s.cert === 'string' ? s.cert : s.cert ? certText(s.cert) : 'Sealing…') + (g != null && noText(s) ? ' · <span class="sl-no">No. ' + esc(noText(s)) + '</span>' : '') + '</small></div>' +
       '<div class="sl-grade"><span class="num">' + num + '</span><small>' + (g == null ? '&nbsp;' : labelOf(g)) + '</small></div></div>' +
       '<div class="mslab-well"><div class="sfoil">' + (H ? H.layers(cardHtml, d.id, { glare: false }) : cardHtml) + '</div></div>' +
-      (H ? H.caseGlare() : '') + '</div>';
+      (global.MosjesAutograph ? global.MosjesAutograph.html(s) : '') + (H ? H.caseGlare() : '') + '</div>';
     return H ? H.wrap(html, { cls: 'slab-hl' }) : html;
   }
   function slabTile(s, featured) {
@@ -403,7 +403,9 @@
     resultView(el, p);
   }
   function pickView(el, p) {
-    const ids = Object.keys(E.defs).filter((id) => p.collection[id] > 0);
+    /* Like the Collection (Gandalf, 8 Dec: he couldn't find his Wavey Martin): by card number, each tile your best copy
+       with its foil tag, and a tap picks that copy. */
+    const ids = Object.keys(E.defs).filter((id) => p.collection[id] > 0).sort((a, b) => (card(a).number || 0) - (card(b).number || 0));
     if (flow.pick && !(p.collection[flow.pick] > 0)) flow.pick = null;
     if (flow.pick && flow.copy >= p.collection[flow.pick]) flow.copy = 0;
     const t = GT(), full = slotsFull(p);
@@ -411,9 +413,10 @@
     const can = flow.pick && !full && p.coins >= cost, canFast = flow.pick && !full && p.coins >= fast;
     const grid = ids.length
       ? '<div class="pick-grid">' + ids.map((id) => {
-        const d = card(id), on = id === flow.pick;
+        const d = card(id), on = id === flow.pick, best = Copies.bestCopy(p, id) || {};
         return '<button class="pick' + (on ? ' on' : '') + '" data-pick="' + esc(id) + '" aria-pressed="' + on + '" aria-label="Pick ' + esc(title(d)) + '">' +
-          R.renderCard(d, { art: global.UI.art(d), width: 'var(--pick-w)' }) + '<span class="pk-n">×' + p.collection[id] + ' loose</span></button>';
+          R.renderCard(d, { art: global.UI.art(d), width: 'var(--pick-w)', finish: best.finish || 'normal', condition: best.scores || null }) +
+          global.MosjesCollection.finTag(best) + '<span class="pk-n">×' + p.collection[id] + ' loose</span></button>';
       }).join('') + '</div>'
       : '<section class="glass slab-empty"><h2>No loose cards</h2><p>Open a pack to get cards you can slab.</p></section>';
     const sel = flow.pick ? card(flow.pick) : null;
@@ -426,15 +429,15 @@
       (sel ? '<p class="seal-left">You have ' + p.collection[flow.pick] + ' loose cop' + (p.collection[flow.pick] === 1 ? 'y' : 'ies') + '. After this: ' + (p.collection[flow.pick] - 1) + '.</p>' : '') +
       (sel ? condMarkup(p, flow.pick, flow.copy, false) : '') +
       '<p class="slab-hint" data-why>' + esc(why) + '</p>' +
-      '<button class="btn primary big" data-do="seal"' + (can ? '' : ' disabled') + '>Send to grading · ' + cost + ' coins</button>' +
-      '<button class="btn big seal-fast" data-do="express"' + (canFast ? '' : ' disabled') + '>Express · ' + hoursText(t.expressHours) + ' · ' + fast + ' coins</button></aside></div></div>';
+      '<button class="btn primary big" data-do="seal"' + (can ? '' : ' disabled') + '>Send to grading · ' + (sel ? '' : 'from ') + cost + ' coins</button>' +
+      '<button class="btn big seal-fast" data-do="express"' + (canFast ? '' : ' disabled') + '>Express · ' + hoursText(t.expressHours) + ' · ' + (sel ? '' : 'from ') + fast + ' coins</button></aside></div></div>';
     gradeCheck(el);
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do],[data-pick],[data-copy],[data-zoom]');
       if (!b) return;
       if (b.dataset.zoom != null) return global.MosjesCondZoom.open(flow.pick, +b.dataset.zoom, (n) => { flow.copy = n; renderGrade(el); });
       if (b.dataset.copy != null) { flow.copy = +b.dataset.copy; return renderGrade(el); }
-      if (b.dataset.pick) { flow.pick = b.dataset.pick === flow.pick ? null : b.dataset.pick; flow.copy = 0; return renderGrade(el); }
+      if (b.dataset.pick) { flow.pick = b.dataset.pick === flow.pick ? null : b.dataset.pick; flow.copy = flow.pick ? Math.max(0, Copies.bestIndex(Save.me(), flow.pick)) : 0; return renderGrade(el); }
       if (b.dataset.do === 'vault') Shell.go('slabs');
       if (b.dataset.do === 'seal' || b.dataset.do === 'express') startSend(el, b.dataset.do === 'express');
     };
@@ -586,9 +589,10 @@
       '<div class="parts">' + report + '</div>' +
       '<p class="rp-note">Slabbed ' + esc(dateText(s.at)) + '</p></section>' +
       (s.listing ? '<p class="slab-listed"><span class="pin sale">For sale</span> Listed for players: no showcase while it is listed.</p>' : '') +
+      (s.ruil ? '<p class="slab-listed">A Traded Slab from the Weekend Trader. It can never be sold.</p>' : '') +
       '<div class="detail-actions"><button class="btn ' + (on ? '' : 'primary') + ' big" data-do="feature" aria-pressed="' + on + '"' + (s.listing ? ' disabled' : '') + '>' + (on ? 'Your showcase slab' : 'Make it my showcase') + '</button>' +
-      (global.MosjesMarketSell ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="sell"', s.listing ? 'Your listing' : 'Sell this slab') : '') +
-      (global.MosjesMarketSell && !s.listing ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="put-up"', 'Put up for sale') : '') +
+      (global.MosjesMarketSell && !s.ruil ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="sell"', s.listing ? 'Your listing' : 'Sell this slab') : '') +
+      (global.MosjesMarketSell && !s.listing && !s.ruil ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="put-up"', 'Put up for sale') : '') +
       global.MosjesBuyUI.undo(s, 'big') +
       '<button class="btn big" data-do="how" aria-expanded="false">How grading works</button>' + zoomBtn() + '</div>' +
       '<section class="glass how" hidden><h3>How grading works</h3><ul>' +

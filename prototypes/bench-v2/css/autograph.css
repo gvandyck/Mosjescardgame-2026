@@ -1,0 +1,8 @@
+/* Bench v2: the autograph on a slab (js/app/autograph.js). Positions are in cqw = hundredths of the slab's width.
+   The pen is thicker on a small slab, so it stays readable (design-signature.md). */
+.mk-box { position: absolute; inset: 0; z-index: 3; container: mk / inline-size; pointer-events: none; }
+.mk { position: absolute; overflow: visible; --nib: 5.2; filter: drop-shadow(0 0 .8px rgba(0,0,0,.85)) drop-shadow(0 1px 2.5px rgba(0,0,0,.6)); }
+.mk g { stroke-width: calc(var(--nib) * var(--k) * 1px); }
+@container mk (max-width: 299.9px) { .mk { --nib: 5.8; } }
+@container mk (max-width: 199.9px) { .mk { --nib: 6.6; } }
+@container mk (max-width: 139.9px) { .mk { --nib: 8.5; } }

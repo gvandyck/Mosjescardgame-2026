@@ -7,7 +7,7 @@
   const esc = Shell.esc;
   const backIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
   const coinIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="var(--ui-coin-fill, var(--ui-coin))"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#0d0b14" stroke-width="1.6" opacity=".35"/></svg>';
-  const NAMES = { dashboard: 'Home', store: 'the Shop', slabs: 'the Slab Vault', slab: 'the slab', market: 'the Market', collection: 'your Collection' };
+  const NAMES = { dashboard: 'Home', store: 'the Shop', slabs: 'the Slab Vault', slab: 'the slab', market: 'the Market', collection: 'your Collection', trader: 'the Weekend Trader' };
 
   /* Your coins as a chip; <b data-k="coins"> is what a screen updates. */
   const coins = (n) => '<span class="chip coins head-coins" aria-label="' + n + ' coins">' + coinIcon + '<b data-k="coins">' + n + '</b></span>';
