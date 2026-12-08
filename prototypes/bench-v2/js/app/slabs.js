@@ -191,7 +191,7 @@
     opts = opts || {};
     const H = opts.holo && global.MosjesHolo;
     const d = card(s.cardId), g = s.grade;
-    const num = g == null ? '?' : g;
+    const num = g == null ? '?' : esc(g);
     const fin = s.finish || (s.holo ? 'holo' : 'normal');
     const cardHtml = R.renderCard(d, { art: global.UI.art(d), width: 'calc(var(--sw) - 2 * var(--slab-pad))', finish: fin, anim: !!opts.holo && fin !== 'normal',
       condition: s.scores || null });   // the card shows its own condition (SLABS-UPDATE 30 Nov)
@@ -391,7 +391,7 @@
     const hero = top
       ? '<section class="glass slab-hero ' + tier(top.grade) + '"><div class="sh-text"><p class="eyebrow">' + (top.id === v.featured ? 'Your showcase' : 'Newest in your vault') + '</p>' +
         '<h2>' + esc(card(top.cardId).name) + (card(top.cardId).epithet ? ' <span>' + esc(card(top.cardId).epithet) + '</span>' : '') + '</h2>' +
-        '<p class="sh-grade"><span class="num' + (top.grade === 10 ? ' slab-rainbow' : '') + '">' + top.grade + '</span>' + labelOf(top.grade) + '</p>' +
+        '<p class="sh-grade"><span class="num' + (top.grade === 10 ? ' slab-rainbow' : '') + '">' + esc(top.grade) + '</span>' + labelOf(top.grade) + '</p>' +
         '<div class="sh-actions"><button class="btn" data-open="' + esc(top.id) + '">View slab</button></div></div>' +
         '<button class="sh-slab" data-open="' + esc(top.id) + '" aria-label="View this slab">' + slab(top, { width: 'var(--hero-w)' }) + '</button></section>'
       : '<section class="glass slab-hero empty"><div class="sh-text"><h2>No slabs yet</h2>' +
@@ -581,7 +581,7 @@
     const s = flow.made, d = card(s.cardId), done = flow.step === 'result', g = s.grade;
     const left = p.collection[s.cardId] | 0;
     const head = g === 10 ? 'GEM MINT 10!' : g === 9.5 ? '9.5! One flaw from perfect.' : g >= 9 ? 'Mint ' + g + '. So close.' : g >= 7 ? 'Solid ' + g + '.' : 'Rough one: ' + g + '.';
-    const sub = g === 10 ? (noText(s) ? 'No. ' + noText(s) + '. ' : '') + 'A perfect copy.'
+    const sub = g === 10 ? (noText(s) ? 'No. ' + esc(noText(s)) + '. ' : '') + 'A perfect copy.'
       : flawText(s.scores) + ' ' + (left > 0 ? 'You have ' + left + ' more loose cop' + (left === 1 ? 'y' : 'ies') + ' of ' + esc(d.name) + ' to try.' : 'Pull another ' + esc(d.name) + ' to chase a 10.');
     el.innerHTML = '<div class="shell-page slabs-page reveal-page">' + bar(p, done ? 'Graded' : 'Sealing', 'vault') +
       '<div class="reveal-stage' + (done && g === 10 ? ' ten' : '') + '"><i class="burst" aria-hidden="true"></i>' +
@@ -607,12 +607,12 @@
     const p = Save.me(), v = p.slabVault || {}, s = p.slabs.find((x) => x.id === v.open);
     if (!s) { Shell.showNow('slabs'); return; }
     const d = card(s.cardId), on = v.featured === s.id;
-    const scores = s.scores || { centering: s.grade, corners: s.grade, surface: s.grade, print: s.grade };
+    const scores = Copies.report(s.scores, s.grade);   // numbers only: a bought slab carries the seller's report
     const report = PARTS.map(([k, name, what]) => '<div class="part' + (scores[k] < 10 ? ' low' : '') + '"><b>' + scores[k] + '</b><span>' + name + '</span><small>' + (scores[k] < 10 ? Copies.flawWord(10 - scores[k]) + ' · ' : '') + what + '</small></div>').join('');
     el.innerHTML = '<div class="shell-page slabs-page detail-page">' + bar(p, 'Slab Vault', 'vault') +
       '<div class="detail-cols"><div class="detail-stage ' + tier(s.grade) + '">' + slab(s, { width: 'var(--detail-w)', holo: true }) + '</div>' +
       '<div class="detail-side"><div class="detail-head"><p class="eyebrow">' + esc(certText(s.cert) + (noText(s) ? ' · No. ' + noText(s) : '')) + '</p><h2>' + esc(d.name) + (d.epithet ? ' <span>' + esc(d.epithet) + '</span>' : '') + '</h2>' +
-      '<p class="sh-grade"><span class="num' + (s.grade === 10 ? ' slab-rainbow' : '') + '">' + s.grade + '</span>' + labelOf(s.grade) + '</p>' + global.MosjesTopTier.tag(s.cardId) + '</div>' +
+      '<p class="sh-grade"><span class="num' + (s.grade === 10 ? ' slab-rainbow' : '') + '">' + esc(s.grade) + '</span>' + labelOf(s.grade) + '</p>' + global.MosjesTopTier.tag(s.cardId) + '</div>' +
       '<section class="glass report"><div class="rp-head"><h3>Grade report</h3><small>set when it became yours, final</small></div>' +
       '<div class="parts">' + report + '</div>' +
       '<p class="rp-note">Slabbed ' + esc(dateText(s.at)) + '</p></section>' +
