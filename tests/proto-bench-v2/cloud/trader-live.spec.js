@@ -167,3 +167,32 @@ test('a weekend at the Trader, online: trade, shared autograph count, his slabs 
   expect(a.refused).toEqual([]);
   expect(b.refused).toEqual([]);
 });
+
+// Any signed-in player can write the weekend's request before a game does (the rules only count the entries).
+test('a request a stranger wrote with a script in it is never run, and autographs still work', async ({ browser }) => {
+  const a = await join(browser, 'gandalf@test.nl', 'Gandalf');
+  const s = await join(browser, 'stranger@test.nl', 'Stranger');
+  await a.evaluate(() => MarketService.getWeeklyDeals());
+  await clock(a, 'friday');
+  await s.evaluate(() => MarketService.getWeeklyDeals());
+  await synced(s);
+  const wrote = await s.evaluate(async () => {
+    const A = MosjesSave.cloud.api(), week = MosjesRuil.hours(MarketService.now()).week, card = MosjesMarketPrices.cards()[0].id;
+    await A.fs.setDoc(A.fs.doc(A.db, 'ruilVisits/' + week), { week, requests: [{ kind: 'finish', label: '1 slab', minGrade: 1, minValue: 0,
+      count: '<img src=x onerror="window.__ran=1">', finishes: ['normal'], cards: [card], prize: card }] });
+    return 'written';
+  });
+  expect(wrote).toBe('written');
+
+  await a.evaluate(() => Shell.go('trader'));
+  await expect(a.locator('.tr-auto')).toBeVisible({ timeout: 20000 });
+  await a.waitForTimeout(1000);
+  expect(await a.evaluate(() => window.__ran)).toBeUndefined();
+  await expect(a.locator('.tr-broken')).toContainText('Something is wrong');
+  await expect(a.locator('[data-pick]')).toHaveCount(0);
+  expect((await a.evaluate(() => MarketService.ruilTrade(0, ['x']))).error).toBeTruthy();
+  await a.evaluate(() => Shell.go('trader-pick'));
+  await expect(a).toHaveURL(/#trader$/);
+  expect(await a.evaluate(() => window.__ran)).toBeUndefined();
+  expect(a.errors).toEqual([]);
+});

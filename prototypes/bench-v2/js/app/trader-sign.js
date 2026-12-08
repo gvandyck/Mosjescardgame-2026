@@ -28,14 +28,20 @@
 
   function tryView(p) {
     const s = p.slabs.find((x) => x.id === st.id), no = why(p, s);
+    /* Your name tried on the picked slab: big above the list, and small beside the pens, because a phone scrolls the
+       big one away (the pens and the button stay at the bottom of the screen). */
+    const tried = (opts) => (s ? S().slab(T().signable(p, s) ? T().preview(s, st.ink) : s, opts) : '');
     return (st.msg ? '<p class="mk-msg" role="status">' + esc(st.msg) + '</p>' : '') +
-      '<div class="tr-sign"><div class="tr-try">' + (s ? S().slab(T().signable(p, s) ? T().preview(s, st.ink) : s, { width: 'var(--tr-big)', holo: true }) : '') + '</div>' +
-      '<div class="tr-side"><div class="tr-pens">' + pen('silver', 'Silver') + pen('gold', 'Gold') + '</div>' +
-      '<button class="btn primary big" data-next' + (no ? ' disabled' : '') + '>' + (no || 'Sign for ' + T().num(price())) + '</button>' +
-      '<section class="glass tr-panel"><div class="tr-vault">' + p.slabs.slice().sort((a, b) => b.at - a.at).map((x) =>
-        '<button class="tr-pk' + (x.id === st.id ? ' on' : '') + (T().signable(p, x) ? '' : ' dim') + '" data-slab="' + esc(x.id) + '" aria-pressed="' + (x.id === st.id) + '" aria-label="' +
-        esc(global.MosjesMarketUI.cardName(x.cardId) + ', grade ' + x.grade + (x.signedBy ? ', already signed' : x.listing ? ', listed for players' : '')) + '">' +
-        S().slab(x, { width: 'var(--tr-pk)' }) + '</button>').join('') + '</div></section></div></div>';
+      '<div class="tr-sign"><div class="tr-try">' + tried({ width: 'var(--tr-big)', holo: true }) + '</div>' +
+      '<div class="tr-side"><section class="glass tr-panel"><div class="tr-vault">' + p.slabs.slice().sort((a, b) => b.at - a.at).map((x) => {
+        const not = x.signedBy ? 'Signed' : x.listing ? 'For sale' : '';
+        return '<button class="tr-pk' + (x.id === st.id ? ' on' : '') + (T().signable(p, x) ? '' : ' dim') + '" data-slab="' + esc(x.id) + '" aria-pressed="' + (x.id === st.id) + '" aria-label="' +
+          esc(global.MosjesMarketUI.cardName(x.cardId) + ', grade ' + x.grade + (x.signedBy ? ', already signed' : x.listing ? ', listed for players' : '')) + '">' +
+          S().slab(x, { width: 'var(--tr-pk)' }) + (not ? '<span>' + not + '</span>' : '') + '</button>';
+      }).join('') + '</div></section>' +
+      '<div class="glass tr-foot"><div class="tr-footrow"><div class="tr-mini" aria-hidden="true">' + tried({ width: 'var(--tr-mini)' }) + '</div>' +
+      '<div class="tr-pens">' + pen('silver', 'Silver') + pen('gold', 'Gold') + '</div></div>' +
+      '<button class="btn primary big" data-next' + (no ? ' disabled' : '') + '>' + (no || 'Sign for ' + T().num(price())) + '</button></div></div></div>';
   }
 
   function sureView(p) {
@@ -54,6 +60,7 @@
     const p = Save.me();
     el.innerHTML = T().page(TITLE[st.step], 'trader', st.step === 'sure' ? sureView(p) : st.step === 'done' ? doneView() : tryView(p));
     el.onclick = (ev) => click(el, ev);
+    if (st.step === 'sure') T().arm(el, '[data-write]');
   };
 
   async function render(el) {
@@ -61,7 +68,7 @@
       el.innerHTML = T().page(TITLE.try, 'trader', '<p class="mk-loading">Loading…</p>');
       const info = await M().signInfo(null);
       if (Shell.current() !== 'trader-sign') return;
-      if (info.error || !info.open) return Shell.go('trader');
+      if (info.error || !info.open) return Shell.showNow('trader');   // replaces: Back never loops
       st.info = info;
       const p = Save.me(), free = p.slabs.filter((s) => T().signable(p, s));
       const first = free.find((s) => s.id === (p.slabVault || {}).featured) || free[0] || p.slabs[0];

@@ -1,5 +1,5 @@
 /* Bench v2: the Weekend Trader (design-weekend-trader.md and the Trader boards, 8 Dec). No borders: fill and glow. */
-.trader-page { --tr-prize: 190px; --tr-thumb: 92px; --tr-pk: calc((min(100vw, 430px) - 92px) / 3); --tr-given: 132px; --tr-big: min(240px, 66vw); }
+.trader-page { --tr-prize: 190px; --tr-thumb: 92px; --tr-pk: calc((min(100vw, 430px) - 92px) / 3); --tr-given: 132px; --tr-big: min(240px, 66vw); --tr-mini: 56px; }
 
 #screen .trader-page .app-head .app-title { white-space: normal; overflow: visible; text-overflow: clip; font-size: 18px; }   /* "Daggoe Van Obby" wraps, never cut */
 @media (min-width: 1100px) { #screen .trader-page .app-head .app-title { font-size: 26px; } }
@@ -30,7 +30,7 @@
 .tr-pk { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 3px; border: 0; border-radius: 14px;
   background: transparent; color: var(--ui-muted); font: 700 12px/1.3 var(--font-body); cursor: pointer; }
 .tr-pk.on { background: var(--ui-panel-strong); color: var(--ui-text); box-shadow: 0 0 18px rgba(255, 211, 110, .55); }
-.tr-pk.on::after { content: "✓"; position: absolute; top: -6px; right: -2px; z-index: 8; width: 28px; height: 28px; border-radius: 50%;
+.tr-pk.on::after { content: "✓"; position: absolute; top: -6px; right: -2px; z-index: 4;width: 28px; height: 28px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center; background: #ffd36e; color: #17141f; font: 800 16px/1 var(--font-head); box-shadow: 0 3px 8px rgba(0, 0, 0, .45); }
 .tr-pk.dim .mslab { opacity: .4; }
 .tr-pk:focus-visible, .tr-pen:focus-visible { outline: 3px solid var(--brand-red); outline-offset: 2px; }
@@ -54,6 +54,12 @@
 .tr-pen i { flex: none; width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #fff, #c6d0e0 40%, #fdfeff 55%, #8f9bb4); }
 .tr-pen.gold i { background: linear-gradient(135deg, #fff3c4, #e6b24a 40%, #ffe9a0 55%, #a87414); }
 .tr-pen b { display: block; font: 800 15px/1.2 var(--font-head); }
+/* In the footer: your name on the picked slab, small, beside the pens */
+.tr-footrow { display: flex; gap: 10px; align-items: center; }
+.tr-footrow .tr-mini { flex: none; }
+.tr-footrow .tr-pens { flex: 1; min-width: 0; gap: 8px; }
+.tr-footrow .tr-pen { min-height: 56px; gap: 7px; padding: 6px 8px; }
+.tr-footrow .tr-pen i { width: 20px; height: 20px; }
 
 /* The way in: gold like his autograph; quiet while he is away */
 .mk-banner.trader { background: linear-gradient(100deg, color-mix(in srgb, var(--ui-coin-fill, var(--ui-coin)) 26%, transparent), var(--ui-panel) 70%); }
@@ -70,4 +76,5 @@
   .tr-try { position: sticky; top: 100px; }
   .tr-vault { grid-template-columns: repeat(4, 1fr); }
   .tr-foot { bottom: 16px; }
+  .tr-footrow .tr-mini { display: none; }   /* the big preview stays beside the list */
 }

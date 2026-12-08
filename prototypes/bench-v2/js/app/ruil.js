@@ -5,6 +5,7 @@
    Numbers: js/app/sinks-config.js `ruil`. Pure: clock, cards, prices and dice come in.
    MosjesRuil.hours(now) → { week, open, opensAt, closesAt }
    MosjesRuil.visit(week) → { week, requests: [{ kind, label, count, minGrade, finishes, cards, minValue, prize }] }
+   MosjesRuil.clean(requests) → a checked copy of a stored request list, or null (online: strangers can write it)
    MosjesRuil.fits(slab, request) · check(p, request, slabIds, sellOf) → { slabs, value } | { error } · done(p, week) → [slot]
    MosjesRuil.trade(p, { visit, slot, ids, sellOf, now, make, rng }) → { slab, given } | { error }   (in a change of the player)
    MosjesRuil.shelved(slab) → a slab as it goes on the shelf later (no owner, price stamp or undo).
@@ -72,6 +73,20 @@
     return { week, requests };
   }
 
+  /* Online, what he asks is a database document that any signed-in player can write first (firestore.rules only count
+     the entries), so no screen or trade uses it unchecked. Anything off: null. Extra fields are dropped. */
+  function clean(list) {
+    if (!Array.isArray(list) || list.length < 1 || list.length > 3) return null;
+    const known = new Set(P().cards().map((c) => c.id));
+    const num = (n, min, max) => typeof n === 'number' && n >= min && n <= max;
+    const all = (a, ok) => Array.isArray(a) && a.length > 0 && a.every(ok);
+    const sound = (r) => !!r && typeof r.label === 'string' && r.label.length <= 80 && Number.isInteger(r.count) && num(r.count, 1, 5)
+      && num(r.minGrade, 1, 10) && num(r.minValue, 0, 1e9) && known.has(r.prize)
+      && all(r.cards, (id) => known.has(id)) && all(r.finishes, (f) => FINISHES.indexOf(f) >= 0);
+    return list.every(sound) ? list.map((r) => ({ kind: String(r.kind), label: r.label, count: r.count, minGrade: r.minGrade,
+      minValue: r.minValue, finishes: r.finishes.slice(), cards: r.cards.slice(), prize: r.prize })) : null;
+  }
+
   const fits = (s, r) => !!s && !s.ruil && !s.listing && r.cards.indexOf(s.cardId) >= 0 && s.grade >= r.minGrade && r.finishes.indexOf(finishOf(s)) >= 0;
 
   function check(p, r, ids, sellOf) {
@@ -120,5 +135,5 @@
 
   const owned = (p) => Array.from(new Set(((p && p.slabs) || []).filter((s) => s.ruil).map((s) => s.cardId)));
 
-  global.MosjesRuil = { hours, visit, fits, check, done, trade, shelved, owned };
+  global.MosjesRuil = { hours, visit, clean, fits, check, done, trade, shelved, owned };
 })(typeof window !== 'undefined' ? window : globalThis);

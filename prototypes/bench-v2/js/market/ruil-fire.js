@@ -37,7 +37,9 @@
     try {
       await F.start();
       const h = R().hours(F.now()), me = global.MosjesSave.me();
-      return Object.assign(h, { requests: h.open ? await requests(h.week) : [], done: R().done(me, h.week) });
+      /* The stored list is checked here, the one way into the screens and the trade. Broken: no request this weekend. */
+      const asked = h.open ? R().clean(await requests(h.week)) : [];
+      return Object.assign(h, { requests: asked || [], broken: !asked, done: R().done(me, h.week) });
     } catch (e) {
       console.warn('[ruil] visit', e);
       return { error: UNREACHABLE };
