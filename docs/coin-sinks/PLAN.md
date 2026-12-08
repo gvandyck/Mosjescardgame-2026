@@ -82,8 +82,8 @@ about the same speed for an hour of normal play (tune in the config after the le
 
 - **No XP** for hot-seat games (you can play yourself), friend-to-friend sales, or anything taken back with the undo
   of an accidental buy.
-- **Curve:** XP to the next level = `100 × level ^ 1.5` (level 2 at 100 XP, level 10 at about 3,000, level 50 at about
-  35,000). No max level. Numbers in `sinks-config.js`.
+- **Curve:** XP to the next level = `100 × level ^ 1.5` (100 XP from level 1 to 2, about 3,200 from 10 to 11,
+  about 35,000 from 50 to 51). No max level. Numbers in `sinks-config.js`.
 - **Play style split:** the Profile shows how your XP was earned (for example "Duelist 60% · Trader 25% · Collector
   15%") and gives a title by your biggest road: De Taksert, De Handelaar, De Verzamelaar (names to pick).
 - **Level-up rewards: no coins** (that would undo the sinks) and nothing that makes a deck stronger. Instead:
