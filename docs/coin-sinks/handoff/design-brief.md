@@ -1,15 +1,13 @@
 # Design brief: coin sinks screens (design chat, 8 Dec 2026)
 
 Canvas: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF (private to Gandalf).
-Status: **only the slab label number is picked** ("No." under the 10, see `design-slab-label.md`). Don't build screens
-until a `design-<item>.md` in this folder says what Gandalf picked.
+Status: **the slab header is picked** (A, see `design-slab-label.md`); the signature is in round 2
+(`design-signature.md`). Don't build anything else until a `design-<item>.md` says what Gandalf picked.
 
 | Section on the canvas | Options | Design's pick (not signed off) |
 |---|---|---|
-| 1 Slab header, round 2 | No. under the grade is **picked**. Header: A name + Cert, B name only, C stacked, D tiny Obby mark | A |
-| 2 Signature drawing | A the head is the O, B only the head, C written Obby | A |
-| 2 Ink | A silver, B black, C Obby red | A |
-| 2 "SIGNED · OBBY" line | A silver strip under the label, B instead of MOSJES GRADING, C behind the Cert (drawn on the old header) | A |
+| 1 Slab header, round 2 | **picked: A** (name + Cert, grade right, No. under a 10) | done |
+| 2 Signature, round 2 | "TheObbyHouse" across the slab: place, handwriting, ink (`design-signature.md`) | B, A, A |
 | 3 Case colour | A tinted plastic, B coloured rim, C solid shell | A |
 | 3 Label foil | A foil frame, B foil letters, C foil end with the Obby mark | A |
 | 3 Engraving | A etched, B metal plate, C full sentence per owner | A |
@@ -17,7 +15,7 @@ until a `design-<item>.md` in this folder says what Gandalf picked.
 | 4 Vitrine | A shelves, B glass cabinet, C one big | A |
 
 ## Already decided by Gandalf (8 Dec)
-- The design chat draws the Obby signature.
+- The design chat draws the signature; it says "TheObbyHouse".
 - A Wavey 10 keeps its black case: **no case colour for it** (label foil, engraving and signature still work).
   `feature/slab-extras`: please check `MosjesStudio.plan` refuses a case colour on a Wavey 10.
 
@@ -25,8 +23,7 @@ until a `design-<item>.md` in this folder says what Gandalf picked.
 - Cert is shown with **8 digits** ("Cert 00012345"), from Gandalf's design prompt. `certText` pads to 5 today
   (`js/app/slabs.js`, also on `fix/slab-numbers`).
 - Coins are written with Dutch dots (`1.000.000`), as the game does now. Never "100k".
-- `slab.sign`: `x` 0..1 → -6%..+6% of card width, `y` 0..1 → -4%..+4% of card height, `r` -1..1 → -12°..+8°.
-  Base box: left 17%, top 36%, width 66% of the card. It then stays clear of name, HP and attacks.
+- `slab.sign` ranges: see `design-signature.md`.
 - Case, foil and engraving are one purchase (`MosjesStudio.buy`); signing is its own button (`signSlab`).
 - The rent shelf (slots 10 to 12) is rented as **one thing** at 40.000 a week, and only after 9 slots are owned.
 - When rent lapses, the 3 slabs stay in the Vault; they only leave the Vitrine.
@@ -58,11 +55,6 @@ until a `design-<item>.md` in this folder says what Gandalf picked.
 ## CSS notes for the picks (only once signed off)
 Sizes are in the label's `em` (label font size = slab width / 24), so they scale like today's label.
 - **Header and No.:** see `design-slab-label.md`.
-- **Silver signature:** gradient `#fff → #c3cddd → #fdfeff → #9eaac0 → #eef2fb`, edge
-  `drop-shadow(0 0 1.2px rgba(0,0,0,.95)) drop-shadow(0 1px 3px rgba(0,0,0,.65))`. Holo catch: a rainbow band masked
-  to the ink, moved by the same tilt variables as the card; still silver with Animations Off.
-- **Signed strip:** fused under the label (label loses its bottom corners), silver gradient, DM Sans 800, `.22em`
-  letter-spacing.
 - **Tinted case:** 160deg gradient over `#1b1826` (same in dark and light look). Red rgba(190,30,44,.9) body,
   Midnight rgba(36,49,122,.92), Smoke rgba(98,98,112,.82). The grade glow stays.
 - **Foil frame:** `.36em` ring over the label (mask: content-box exclude), silver or red metal gradient.

@@ -4,7 +4,7 @@ Canvas, board 1: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF
 Phone builder (switch and reorder the header lines): https://claude.ai/artifact/6y3XSeK8XFyJfCayRCmgMn
 Both are private to Gandalf.
 
-**Status: two things are decided, the header layout is not. Don't build the header yet.**
+**Status: decided, header A. It can be built.** The signature on it is still open: see `design-signature.md`.
 
 ## Decided by Gandalf (8 Dec)
 - **"No. 3" sits under the 10** (below the grade number, where "GEM MINT" sat).
@@ -12,18 +12,11 @@ Both are private to Gandalf.
   between words.
 - **Less text.** "Obby grade" / MOSJES GRADING is not important ("we know it's obby").
 
-## Open: which header
-Four options on board 1. None says MOSJES GRADING. Gandalf may also send back one line from the builder
-(`Header: name / cert / signed | grade right | …`); that line then wins.
+## Picked: header A
+Name (big), Cert under it, grade on the right with "No." under a 10. No MOSJES GRADING, no version, no "SIGNED · OBBY"
+line, no word under a 9. The other options (B, C, D) are dropped.
 
-| Option | Label shows |
-|---|---|
-| **A (design's pick)** | name, Cert under it, grade right |
-| B | name and grade only; Cert etched on the case under the card |
-| C | name and Cert centred, grade under them (taller) |
-| D | tiny Obby mark, name, version · Cert, "MINT" under a 9 |
-
-## Holds for every option (CSS notes)
+## CSS notes
 Sizes are in the label's `em` (label font size = slab width / 24).
 - Name: DM Sans 800, `1.34em`, line-height `1.1`, `text-wrap: balance`. Never `text-overflow: ellipsis`,
   `white-space: nowrap` or `-webkit-line-clamp` on it.
@@ -40,4 +33,4 @@ All 89 card names, options A to D, all label designs, slab widths 108 to 360px, 
 no text cut off, outside the label or broken inside a word.
 
 ## Not yet redrawn
-Canvas boards 2 to 4 (signature, Studio, Vitrine) still show the old header. Their own options are still unpicked.
+Canvas boards 3 and 4 (Studio, Vitrine) still show the old header. Their own options are still unpicked.
