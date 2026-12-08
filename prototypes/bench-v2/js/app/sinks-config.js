@@ -31,8 +31,9 @@
       packEvery: 5, pack: 'obby-crew',    // a free booster at level 5, 10, 15, …
       badgeEvery: 10,                     // a new badge look every 10 levels
       oldPlayers: 0.5,                    // XP for what you did before the level existed, at half value
-      titles: { duelist: 'De Taksert', trader: 'De Handelaar', collector: 'De Verzamelaar' },   // placeholder names
-      unlocks: { studioCase: 5, engraving: 15, vitrine6: 20, signing: 25, playmats: 30 }       // each phase settles its own
+      titles: { duelist: 'De Taksert', trader: 'De Handelaar', collector: 'De Verzamelaar' },   // Gandalf, 8 Dec: they stay
+      unlocks: { studioCase: 5, vitrine6: 20, playmats: 30 },   // signing needs no level (Gandalf, 8 Dec)
+      announce: {}   // what the level-up screen says per unlock: add a line only once that screen exists
     },
 
     /* ---------- Phase 2: Slab Studio (js/app/studio.js) ----------

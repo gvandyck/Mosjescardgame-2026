@@ -71,12 +71,13 @@
       app.hidden = !r.game;
       document.body.dataset.route = name;
       if (global.MosjesTheme) global.MosjesTheme.apply(name);   // battle and pack opening stay dark (theme.js)
-      if (r.game) { screen.innerHTML = ''; if (global.MosjesNav) global.MosjesNav.mount(name, r); r.enter && r.enter(); return; }
+      if (r.game) { if (global.MosjesLevelUp) global.MosjesLevelUp.check(name); screen.innerHTML = ''; if (global.MosjesNav) global.MosjesNav.mount(name, r); r.enter && r.enter(); return; }
       screen.innerHTML = '';
       screen.onclick = null; screen.onsubmit = null;
       r.render(screen);
       if (global.MosjesNav) global.MosjesNav.mount(name, r);   // the main menu on every screen (app-nav.js)
       global.scrollTo(0, 0);
+      if (global.MosjesLevelUp) global.MosjesLevelUp.check(name);
     }
     if (global.ShellFx) global.ShellFx.run(fromName, name, routes, swap);
     else swap();

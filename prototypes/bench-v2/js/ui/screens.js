@@ -87,7 +87,7 @@
     else head = (stopped ? 'Stopped' : 'Time’s up') + '</h2><p>' + esc(s.reason || 'Stopped before the end.');
     /* Two choices only: Play again, Home (Gandalf, 6 Dec: KISS). */
     const draw = () => {
-      const h = '<p class="eyebrow">Game over</p><h2>' + head + '</p>' + reward() + '<p>' + s.turn + ' turns · ' + mins + ' min · KOs ' + s.players.map((p) => esc(p.name) + ' ' + p.ko.length + '/3').join(' · ') + '</p>' +
+      const h = '<p class="eyebrow">Game over</p><h2>' + head + '</p>' + reward() + xpGain() + '<p>' + s.turn + ' turns · ' + mins + ' min · KOs ' + s.players.map((p) => esc(p.name) + ' ' + p.ko.length + '/3').join(' · ') + '</p>' +
         '<div class="row"><button class="btn primary" data-do="again">Play again</button><button class="btn" data-do="home">Home</button></div>';
       UI.openSheet(h, {
         again: () => { UI.closeSheet(); UI.startGame(''); },
@@ -108,6 +108,11 @@
         w.total + ' coins now · ' + n(w.left, 'paid fight') + ' left today</p>' + wear();
       if (!w) return st.mode === 'watch' ? '<p class="reward none">Bot vs Bot games don’t count for coins or wins.</p>' : wear();
       return '<p class="reward">' + earned(w) + w.total + ' coins now · ' + n(w.wins, 'win') + ', ' + n(w.losses, 'loss', 'losses') + '</p>' + wear();
+    }
+    /* The XP this game gave, and your level line (js/app/level-ui.js). */
+    function xpGain() {
+      const w = st.reward, U = window.MosjesLevelUI;
+      return U && w && w.level ? U.earned(w.xp, w.level) : '';
     }
     /* Cards of yours that got a little damaged this game (js/app/wear.js). */
     const PART = { centering: 'centering', corners: 'corners', surface: 'surface', print: 'print' };

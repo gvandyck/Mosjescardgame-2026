@@ -36,6 +36,22 @@
   --ui-accent-2: var(--brand-red);        /* shop, highlights (was pink #ff5fc4) */
   --ui-accent-2-text: var(--brand-red-text);
   --ui-coin: #ffd36e;
+  /* Player level (design-level.md, 8 Dec): the ring's metals, the three play styles, XP */
+  --lvl-empty: rgba(140,135,163,.32);
+  --lvl-bronze: #e29a5c;
+  --lvl-silver: #e6ebf7;
+  --lvl-gold: #ffd36e;
+  --lvl-c1: #ff5fc4; --lvl-c2: #ffd36e; --lvl-c3: #6dffc9; --lvl-c4: #62a0ff;
+  --lvl-ice: #9fd2ff;
+  --lvl-ice-2: #e8f5ff;
+  --lvl-glow: rgba(230,235,247,.45);
+  --road-duelist: #ff5fc4;
+  --road-trader: #ffd36e;
+  --road-collector: #6dffc9;
+  --xp: #6dffc9;
+  --xp-2: #62a0ff;
+  --xp-fill: rgba(109,255,201,.18);
+  --xp-text: #6dffc9;
   --ui-them: #ffb35c;        /* the opponent's turn, their actions in the log */
   --ui-danger: #ff5a6e;      /* damage counters, KO */
   --ui-boost: #ffd36e;       /* temporary boost tokens */

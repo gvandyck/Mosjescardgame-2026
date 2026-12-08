@@ -79,6 +79,14 @@
     return '<section class="glass pf-sound" aria-label="Sound"><small>Sound</small>' + global.UI.seg('sound', S.NAMES, S.setting()) + '</section>';
   }
 
+  /* Your level and play style (design-level.md). */
+  function levelBox(me) {
+    const U = global.MosjesLevelUI;
+    if (!U) return '';
+    const v = global.MosjesLevel.info(me);
+    return U.card(v.level, v) + U.style(v.split);
+  }
+
   function render(el, fresh) {
     const p = Save.current(), me = Save.me(), w = global.MosjesWorth.of(me);
     const all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [];
@@ -89,7 +97,7 @@
       '<div class="pf-main"><section class="glass pf-hero"><span class="avatar you pf-avatar">' + esc(Shell.initials(p.name)) + '</span>' +
       '<div class="pf-who"><h2>' + esc(p.name) + '</h2><p>' + owned + ' / ' + all.length + ' different cards · ' + record + '</p></div>' +
       '<div class="pf-total"><small>Estimated worth</small><b data-k="total">' + coin() + num(w.total) + '</b><span>cards + slabs + coins</span></div></section>' +
-      showcase(me) +
+      showcase(me) + levelBox(me) +
       '<div class="pf-stats">' +
       stat('cards', 'Cards', w.cards.coins, plural(w.cards.n, 'loose copy', 'loose copies')) +
       stat('slabs', 'Slabs', w.slabs.coins, plural(w.slabs.n, 'slab', 'slabs')) +
@@ -137,11 +145,17 @@
   const SH = () => global.MosjesShare;
   function friendsBox(list) {
     if (!list.length) return '<section class="glass pf-friends"><h3>Friends</h3><p class="pf-empty">No friends’ profiles yet. They show up here once they open the game.</p></section>';
-    return '<section class="glass pf-friends"><h3>Friends</h3><ul>' + list.map((f) =>
-      '<li><button class="pf-friend" data-pf-friend="' + esc(f.key) + '"><span class="avatar pf-fav">' + esc(Shell.initials(f.name)) + '</span>' +
-      '<span class="pf-name"><b>' + esc(f.name) + '</b><small>' + plural(f.slabs | 0, 'slab', 'slabs') + ' · ' + (f.owned | 0) + ' / ' + (f.total | 0) + ' cards' +
+    return '<section class="glass pf-friends"><h3>Friends</h3><ul>' + list.map(friendRow).join('') + '</ul></section>';
+  }
+  /* A friend who has not opened the game since the level exists has no ring and no title. */
+  function friendRow(f) {
+    const U = global.MosjesLevelUI, level = U ? U.friendLevel(f) : 0, title = level && U.titleOf(f.xpSplit);
+    return '<li><button class="pf-friend' + (level ? ' has-level' : '') + '" data-pf-friend="' + esc(f.key) + '"><span class="avatar pf-fav">' + esc(Shell.initials(f.name)) + '</span>' +
+      '<span class="pf-name"><b>' + esc(f.name) + '</b>' + (title ? '<small class="pf-title">' + esc(title) + '</small>' : '') +
+      '<small>' + plural(f.slabs | 0, 'slab', 'slabs') + ' · ' + (f.owned | 0) + ' / ' + (f.total | 0) + ' cards' +
       (Number.isInteger(f.packsOpened) ? ' · ' + plural(f.packsOpened, 'pack', 'packs') + ' opened' : '') + '</small></span>' +
-      '<span class="pf-worth">' + coin() + num(f.worth && f.worth.total) + '</span></button></li>').join('') + '</ul></section>';
+      (level ? U.ring(level, 32) : '') +
+      '<span class="pf-worth">' + coin() + num(f.worth && f.worth.total) + '</span></button></li>';
   }
   let friends = null, friendsOf = null;   // the last list we got: picking a showcase slab re-renders the page, which shows it again at once
   /* The live listener of the page that is open (your friends list, or one friend); gone when you leave it. */
@@ -168,6 +182,10 @@
       if (b && !(same && b.firstChild)) b.innerHTML = friendsBox(l);
     });
   }
+  function friendLevelBox(f) {
+    const U = global.MosjesLevelUI, level = U ? U.friendLevel(f) : 0;
+    return level ? U.card(level) + U.style(f.xpSplit) : '';
+  }
   function friendView(el, f, key) {
     const S = global.MosjesSlabs;
     if (!f) { el.innerHTML = '<div class="shell-page profile-page">' + global.MosjesHead.bar({ title: 'Profile', back: 'profile', cls: 'pf-bar' }) + '<section class="glass pf-top"><p class="pf-empty">That profile isn’t available.</p></section></div>'; return; }
@@ -184,7 +202,7 @@
       (S && show.length ? '<div class="pf-show-hd"><small>Their showcase</small></div><section class="pf-show" aria-label="Their showcase slabs">' + show.map((s, i) =>
         '<button class="pf-slab' + (i === 0 ? ' first' : '') + '" data-pf-fslab="' + i + '" aria-label="' + esc((def(s.cardId) || {}).name || '') + ', grade ' + esc(s.grade) + '">' +
         S.slab(s, { width: 'var(--pf-sw)', holo: true }) + '</button>').join('') + '</section>' : '') +
-      '</div>';
+      friendLevelBox(f) + '</div>';
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-pf-fslab]');
       if (b && global.MosjesMarketLook) global.MosjesMarketLook.open(show[+b.dataset.pfFslab], { title: f.name + '’s showcase' });

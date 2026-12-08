@@ -1,0 +1,58 @@
+/* Bench v2: the player level (design-level.md, picked 8 Dec). Tokens --lvl-*, --road-*, --xp* in mosjes-ui.css
+   (light values in theme-light.css). Sizes from board 9 of the design canvas. No borders. */
+
+/* The ring */
+.lvl-ring { flex: none; display: block; color: var(--ui-text); }
+.profile-page .lvl-ring { width: auto; }   /* the inline size wins over .profile-page svg */
+.lvl-ring circle { fill: none; stroke-dasharray: 48 222.2; }
+.lvl-ring text { fill: currentColor; font: 800 38px var(--font-head); text-anchor: middle; dominant-baseline: central; }
+
+/* The thin line */
+.lvl-bar { display: block; height: 8px; border-radius: 99px; background: var(--ui-panel-strong); overflow: hidden; }
+.lvl-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--xp), var(--xp-2)); }
+.lvl-line { display: flex; align-items: center; gap: 10px; min-height: 32px; color: var(--ui-text); text-decoration: none; }
+.lvl-line .lvl-bar { flex: 1; height: 6px; }
+.lvl-line small { font: 800 12px/1 var(--font-head); color: var(--ui-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lvl-line:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 4px; border-radius: 8px; }
+.hero-copy .lvl-line { max-width: 260px; min-height: 44px; margin: -4px 0; }   /* a 44px tap, without pushing the hero apart */
+@media (min-width: 1100px) { .hero-copy .lvl-line { max-width: 320px; } }
+
+/* Profile: level card and play style */
+.lvl-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+.lvl-card > div { flex: 1; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.lvl-card b { font: 800 20px/1.2 var(--font-head); }
+.lvl-card small { font: 600 12.5px/1.2 var(--font-body); color: var(--ui-muted); font-variant-numeric: tabular-nums; }
+.lvl-style { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.lvl-style > small, .lvl-kicker { font: 800 11px/1 var(--font-head); letter-spacing: .16em; text-transform: uppercase; color: var(--ui-muted); }
+.lvl-style > b { font: 800 28px/1.15 var(--font-head); }
+.lvl-split { display: flex; height: 14px; border-radius: 99px; overflow: hidden; gap: 2px; }
+.lvl-split i { display: block; height: 100%; }
+.lvl-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 600 12.5px/1.3 var(--font-body); color: var(--ui-muted); }
+.lvl-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.lvl-legend i { width: 9px; height: 9px; border-radius: 3px; }
+.r-duelist { background: var(--road-duelist); }
+.r-trader { background: var(--road-trader); }
+.r-collector { background: var(--road-collector); }
+
+/* Friends list: the ring sits before their worth; their name wraps, it is never cut */
+.pf-friend.has-level { grid-template-columns: 40px minmax(0, 1fr) auto auto; }
+.pf-friend .pf-name b { white-space: normal; }
+.pf-friend .pf-title { color: var(--ui-text); font-weight: 700; }
+
+/* After a game (the end sheet) */
+.lvl-earned { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 8px 0 4px; }
+.lvl-earned .lvl-line { align-self: stretch; }
+.lvl-pop { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border-radius: 999px; background: var(--xp-fill); color: var(--xp-text); font: 800 16px/1 var(--font-head); }
+.lvl-pop small { font: 700 12px/1 var(--font-body); opacity: .85; }
+
+/* The level-up screen */
+#lvl-up { position: fixed; inset: 0; z-index: 90; overflow-y: auto; display: flex; padding: 24px 18px calc(24px + env(safe-area-inset-bottom)); background: var(--ui-modal); color: var(--ui-text); }
+.lvl-up-box { margin: auto; width: min(360px, 100%); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; animation: lvl-in calc(var(--dur-move) * var(--fx-k, 1)) var(--ease-land) both; }
+.lvl-up-ring { display: block; filter: drop-shadow(0 0 26px var(--lvl-glow)); }
+.lvl-up-n { font: 800 52px/1 var(--font-head); }
+.lvl-up-box p { margin: 0; color: var(--ui-muted); font: 500 14px/1.45 var(--font-body); }
+.lvl-gift { display: flex; flex-direction: column; gap: 4px; width: 100%; box-sizing: border-box; padding: 14px; border-radius: 18px; background: var(--ui-panel-strong); color: var(--ui-muted); font: 600 13px/1.35 var(--font-body); }
+.lvl-gift b { color: var(--ui-text); font: 800 15px/1.25 var(--font-head); }
+.lvl-up-ok { align-self: stretch; min-height: 52px; margin-top: 12px; border-color: transparent; background: var(--brand-red); color: var(--brand-red-text); }
+@keyframes lvl-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lvl-up-box { animation: none; } }

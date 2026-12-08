@@ -175,7 +175,7 @@ describe('level-ups', () => {
     expect(V.news(p)).toEqual({ from: 1, to: 15, packs: 3 });
     V.markSeen(p);
     expect(V.news(p)).toBe(null);
-    expect([V.unlocked(p, 'engraving'), V.unlocked(p, 'vitrine6')]).toEqual([true, false]);
+    expect([V.unlocked(p, 'studioCase'), V.unlocked(p, 'vitrine6')]).toEqual([true, false]);
   });
   it('an old player starts with half of what the save knows, and gets those boosters', () => {
     const p: any = { coins: 0, packs: {}, daily: {}, copies: {}, collection: {},

@@ -1,5 +1,5 @@
 /* Bench v2 player level: what each event of the ledger is worth (docs/coin-sinks/PLAN.md, phase 1).
-   Each entry: (x = p.xp, ev) → [[road, XP], …]; it may note things in x (daily caps, "once each").
+   Each entry: (x = p.xp, ev) → [[road, XP, why], …] (why: games only, for the game-over screen); it may note things in x (daily caps, "once each").
    An event name is never also a coin reason, or one move would count twice.
    Not here on purpose: hot-seat and Bot vs Bot games (they send no event), friend-to-friend sales, loose cards sold,
    and plain buys. Coin sinks (reason 'sink:…') count for your level but for no road. */
@@ -15,14 +15,14 @@
 
   const GAINS = {
     game(x, ev) {
-      if (ev.mode === 'auto') return [['duelist', pick(ev.result, X().autoWin, X().autoLoss, X().autoDraw)]];
+      if (ev.mode === 'auto') return [['duelist', pick(ev.result, X().autoWin, X().autoLoss, X().autoDraw), 'auto battle']];
       if (ev.mode !== 'bot') return [];
       const d = day(x, ev);
       x.streak = ev.result === 'win' ? (x.streak || 0) + 1 : 0;   // counted past the daily cap too
       if (d.bot >= X().botGamesPerDay) return [];
       d.bot += 1;
-      const out = [['duelist', pick(ev.result, X().botWin, X().botLoss, X().botDraw)]];
-      if (x.streak && x.streak % X().streakWins === 0) out.push(['duelist', X().streakBonus]);
+      const out = [['duelist', pick(ev.result, X().botWin, X().botLoss, X().botDraw), pick(ev.result, 'win', 'game played', 'draw')]];
+      if (x.streak && x.streak % X().streakWins === 0) out.push(['duelist', X().streakBonus, x.streak + ' wins in a row']);
       return out;
     },
     'sell-slab'(x, ev) {

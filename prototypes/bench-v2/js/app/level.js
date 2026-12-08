@@ -1,4 +1,4 @@
-/* Bench v2 player level (coin sinks phase 1, 8 Dec 2026): your XP, listening to the ledger. No screens yet.
+/* Bench v2 player level (coin sinks phase 1, 8 Dec 2026): your XP, listening to the ledger. Screens: level-ui.js, level-up.js.
    Save: p.xp = { total, road: { duelist, trader, collector }, rewarded, seen, firsts: { 'cardId|finish': 1 },
    day, streak, deals, ruil }. rewarded = the highest level whose rewards you got; seen = the highest level the game showed
    you. Level-up pays no coins: a free booster every 5 levels. All calls that change p belong in a changeMe. */
@@ -20,8 +20,10 @@
   }
   const fresh = (p) => owned(p).filter((k) => !p.xp.firsts[k]);
 
-  function gain(p, road, n) {
+  let seen = null;   // what collect() is gathering for the game-over screen
+  function gain(p, road, n, why) {
     if (!n) return;
+    if (seen) seen.push({ xp: n, why: why || '' });
     p.xp.total = Math.max(0, p.xp.total + n);
     if (road) p.xp.road[road] = Math.max(0, p.xp.road[road] + n);
   }
@@ -58,7 +60,7 @@
     if (ev.kind === 'starter') { start(p); firsts(p, true); return; }
     if (!G.MosjesLevelXp.handles(ev.kind)) return;   // e.g. a friend’s sale: no XP, and no XP written
     start(p);
-    G.MosjesLevelXp.of(p.xp, ev).forEach(([road, n]) => gain(p, road, n));
+    G.MosjesLevelXp.of(p.xp, ev).forEach(([road, n, why]) => gain(p, road, n, why));
     firsts(p);
     reward(p);
   });
@@ -73,12 +75,14 @@
 
   G.MosjesLevel = {
     of,
+    /* Runs fn and returns the XP it gave: [{ xp, why }]. */
+    collect(fn) { seen = []; try { fn(); return seen; } finally { seen = null; } },
     info,
     unlocked: (p, what) => of(p) >= (C().unlocks[what] || 1),
     /* Is there something to write down for this player? (router.js) */
     pending: (p) => !p.xp || fresh(p).length > 0,
     settle(p) { if (!start(p)) firsts(p); reward(p); },
-    /* A level-up the player has not been shown yet: { from, to, packs }, or null. The screens come later. */
+    /* A level-up the player has not been shown yet: { from, to, packs }, or null (js/app/level-up.js). */
     news(p) {
       const to = of(p), from = p.xp ? p.xp.seen : to, E = C().packEvery;
       return to > from ? { from, to, packs: Math.floor(to / E) - Math.floor(from / E) } : null;

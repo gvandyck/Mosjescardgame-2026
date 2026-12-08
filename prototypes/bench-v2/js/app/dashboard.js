@@ -43,7 +43,7 @@
     const st = s.stats.games ? plural(s.stats.wins, 'win', 'wins') + ' · ' + plural(s.stats.losses, 'loss', 'losses') : 'No games played yet';
     return '<section class="dash-hero hero-battle">' +
       '<img class="hero-art" src="' + ART(HERO_ART) + '" alt="Gandoe, The Destroyer">' +
-      '<div class="hero-copy"><p class="eyebrow">Battle</p><h2>Hi, ' + esc(p.name) + '</h2>' +
+      '<div class="hero-copy"><p class="eyebrow">Battle</p><h2>Hi, ' + esc(p.name) + '</h2>' + xpLine() +
       '<p class="hero-big">Klaar voor de strijd?</p>' +
       '<p class="hero-sub">Your deck: <b>' + esc(s.deckName) + '</b> · ' + s.deckSize + ' cards' + (s.deckCheck.ok ? '' : ' · <span class="deck-bad">can’t play yet</span>') + '<br><span data-k="record">' + st + '</span></p>' +
       '<div class="hero-btns"><button class="btn primary big" data-do="play" aria-label="Play: pick a game mode">Play</button>' +
@@ -52,6 +52,9 @@
       '<button class="btn hero-ghost" data-do="deck">Edit deck</button>' + (W().on() ? packsBtn(s) : '') + '</div>' +
       '<div class="deck-note" role="status"></div></div></section>';
   }
+
+  /* Your level under your name (design-level.md); a tap opens your Profile. */
+  const xpLine = () => (global.MosjesLevelUI ? global.MosjesLevelUI.line(global.MosjesLevel.info(Save.me()), '#profile') : '');
 
   function tile(href, title, sub, art, key) {
     const tag = href ? 'a' : 'div';
@@ -103,6 +106,8 @@
     global.MosjesWheel.mount(box, { foot: W().on() ? '' : latestSlab(s), onWon() {
       const now = summary(Save.me()), c = el.querySelector('.dash-top [data-k=coins]'), sh = el.querySelector('.dshop');
       if (c) c.outerHTML = coinChip(now.coins);
+      const xp = el.querySelector('[data-lvl-line]');
+      if (xp) xp.outerHTML = xpLine();
       if (W().on()) {   // the wide Lobby: the worth line and the packs button follow the win; the wheel keeps its "You won" message
         const w = el.querySelector('.dworth'), pk = el.querySelector('.dpacks-btn'), row = el.querySelector('.hero-battle [data-do=deck]');
         if (w) w.outerHTML = W().worth(Save.me());

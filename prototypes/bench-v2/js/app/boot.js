@@ -72,19 +72,19 @@
     if (!Save.current() || (mode !== 'bot' && !wears)) return;
     const result = s.winner === 0 ? 'win' : s.winner === 1 ? 'loss' : 'draw';
     const R = global.MosjesRewards;
-    let worn = [], got = null;
+    let worn = [], got = null, xp = [];
     const me = Save.changeMe((p) => {
       if (wears) worn = global.MosjesWear.apply(p, null, s.players[0].deckId === 'my-deck');
       if (mode !== 'bot') return;
       p.stats.games += 1;
       if (result === 'win') p.stats.wins += 1;
       if (result === 'loss') p.stats.losses += 1;
-      got = R.give(p, result, R.perfect(s), R.day(new Date()), 'bot');
+      xp = global.MosjesLevel.collect(() => { got = R.give(p, result, R.perfect(s), R.day(new Date()), 'bot'); });
     });
     UI.st.wear = worn;
     /* Slab Market meta bonus (2 Dec): every card in the winning deck gets a little Heat. */
     heat(s);
-    if (mode === 'bot') UI.st.reward = Object.assign({ result, total: me.coins, wins: me.stats.wins, losses: me.stats.losses }, got);
+    if (mode === 'bot') UI.st.reward = Object.assign({ result, total: me.coins, wins: me.stats.wins, losses: me.stats.losses, xp, level: global.MosjesLevel.info(me) }, got);
   };
 
   function heat(s) { if (global.MarketService && (s.winner === 0 || s.winner === 1)) global.MarketService.battleWon(cardIds(s.players[s.winner])); }
