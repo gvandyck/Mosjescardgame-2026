@@ -1,5 +1,5 @@
 // Bench v2 "Track" online: two friends on the Firebase emulator, through the real game code and rules. Anna tracks a card,
-// Bob puts a copy up, Anna's Market item counts it; her own sale never counts. "Notify my phone" shows once the sender
+// Bob puts a copy up, Anna's Market item counts it; her own sale never counts. "Notify this device" shows once the sender
 // has published its key, and a tapped message opens the card. Run: npm run test:bench-cloud
 import { test, expect } from '@playwright/test';
 
@@ -73,4 +73,20 @@ test('track, a friend sells, the badge; your own sale stays quiet; a message ope
   await cdp.send('ServiceWorker.deliverPushMessage', { origin: new globalThis.URL(anna.url()).origin, registrationId, data: JSON.stringify({ title: 'Michelle is for sale', body: 'Loose Holo', card: ID }) });
   await expect.poll(() => anna.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => n.title + ' / ' + n.body))).toEqual(['Michelle is for sale / Loose Holo']);
   expect(anna.errors.concat(bob.errors)).toEqual([]);
+});
+
+test('before the setup there is no notification choice; once the sender has written its key it is there, no reload', async ({ browser, request }) => {
+  const doc = FS + '/v1/projects/' + P + '/databases/(default)/documents/site/push';
+  await request.delete(doc, { headers: { Authorization: 'Bearer owner' } });
+  const anna = await join(browser, 'anna@test.nl', 'Anna');
+  await anna.setViewportSize({ width: 1920, height: 1080 });
+  await anna.evaluate((id) => { MosjesMarketScreens.open(id); }, ID);
+  await anna.locator('.mk-card-page [data-track]').click();
+  await expect(anna.locator('.mk-confirm [data-c=yes]')).toBeVisible();
+  await expect(anna.locator('.mk-confirm input[name=push]')).toHaveCount(0);
+  await anna.locator('.mk-confirm [data-c=no]').click();
+  await request.patch(doc, { headers: { Authorization: 'Bearer owner' }, data: { fields: { key: { stringValue: KEY } } } });
+  await anna.locator('.mk-card-page [data-track]').click();
+  await expect(anna.locator('.mk-confirm label.wide')).toHaveText('Notify this device');
+  expect(anna.errors).toEqual([]);
 });

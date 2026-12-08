@@ -57,7 +57,28 @@
     return true;
   }
 
-  /* What the market holds right now (the same lists the screens show). */
+  /* The Weekend Trader while he is in town. His requests are read once a weekend; what you did is in your save. */
+  let town = null;
+  async function visit(M, now) {
+    const R = global.MosjesRuil;
+    if (!R || !M.ruilVisit || !R.hours(now).open) return null;
+    const week = R.hours(now).week;
+    if (!town || town.week !== week) {
+      const v = await M.ruilVisit();
+      if (v.error || !v.open) return null;
+      town = { week: v.week, requests: v.requests };
+    }
+    return { week, requests: town.requests, done: R.done(Save.me(), week) };
+  }
+  /* Your Trade offers, only the ones the Market already made today (looking here never makes new ones). */
+  async function offers(M, now) {
+    const had = M.kind === 'firestore' ? global.MosjesFire.me.offers : (global.MosjesMarketWorld.load().offers || {})[owner];
+    const cycle = global.MosjesMarketConfig.cycle || 'week';
+    if (!had || !(had.list || []).length || had.week !== global.MosjesMarketTime.cycleKey(now, cycle)) return [];
+    return [{ uid: owner, list: (await M.getTradeOffers()).offers.filter((o) => !o.gone) }];
+  }
+
+  /* What you can get right now (the same lists the screens show). */
   async function market() {
     const M = global.MarketService;
     await M.getStock();   // online: the live copies are in and caught up
@@ -65,10 +86,12 @@
       const F = global.MosjesFire, ids = (F.world || {}).dealIds || [];
       const by = {};
       F.sales.forEach((s) => { if (s.id && s.id[0] === 'Q') by[s.id.slice(1)] = s.seller; });
-      return { now: F.now(), data: { stock: F.stock, listings: F.open, deals: F.deals.filter((d) => ids.indexOf(d.id) >= 0), loose: F.loose, soldBy: (id) => by[id] } };
+      return { now: F.now(), data: { stock: F.stock, listings: F.open, deals: F.deals.filter((d) => ids.indexOf(d.id) >= 0), loose: F.loose, soldBy: (id) => by[id],
+        visit: await visit(M, F.now()), offers: await offers(M, F.now()) } };
     }
     const W = global.MosjesMarketWorld, s = W.load();
-    return { now: W.now(), data: { stock: s.stock, listings: s.listings, deals: s.deals, loose: Object.values(s.loose || {}) } };
+    return { now: W.now(), data: { stock: s.stock, listings: s.listings, deals: s.deals, loose: Object.values(s.loose || {}),
+      visit: await visit(M, W.now()), offers: await offers(M, W.now()) } };
   }
   let busy = null, again = false, watching = null;
   /* Look again which tracked cards are for sale; tells the listeners when that changed. */
@@ -90,6 +113,7 @@
   }
   /* How many copies of this card you asked about are for sale; and how many tracked cards have one. */
   const count = (cardId) => (found[cardId] || []).length;
+  const rows = (cardId) => (found[cardId] || []).slice();
   const hits = () => Object.keys(found).filter((id) => doc.cards[id] && found[id].length).length;
 
   /* Your own loose sales are remembered first, so neither the badge nor your phone tells you about them. */
@@ -116,6 +140,6 @@
     load().then(() => (list().length ? refresh() : tell()));
   }
 
-  global.MosjesTrack = { MAX, load, get, list, set, count, hits, refresh, noteOwn, onRoute,
+  global.MosjesTrack = { MAX, load, get, list, set, count, rows, hits, refresh, noteOwn, onRoute,
     onChange: (fn) => { listeners.add(fn); return () => listeners.delete(fn); } };
 })(window, window.MosjesSave, window.Shell);

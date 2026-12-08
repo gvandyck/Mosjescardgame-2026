@@ -1,4 +1,4 @@
-/* Bench v2: "Notify my phone" for tracked cards (Gandalf, 7 Dec 2026). Web Push, online only.
+/* Bench v2: "Notify this device" for tracked cards (Gandalf, 7 Dec 2026: phone; 8 Dec: desktop too). Web Push, online only.
    This device's address goes in benchPush/{uid}.subs (only you read it); the sender (tools/push/send.cjs) uses it.
    The public key comes from site/push, which the sender writes: until it has run once, none of this shows.
    The browser's permission is only asked from a tap (choose, called by the Track sheet's button, js/app/track-ui.js). */
@@ -31,9 +31,9 @@
     return off() ? 'off' : 'on';
   }
   function row(state) {
-    if (state === 'ios') return '<p class="trk-note">iPhone: add the game to your home screen for phone alerts.</p>';
+    if (state === 'ios') return '<p class="trk-note">iPhone: add the game to your home screen for alerts.</p>';
     if (state === 'blocked') return '<p class="trk-note">Your browser blocks notifications for this game.</p>';
-    return '<div class="trk-row"><label class="trk-chip wide"><input type="checkbox" name="push"' + (state === 'on' ? ' checked' : '') + '><span>' + global.MosjesTrackUI.marks + 'Notify my phone</span></label></div>';
+    return '<div class="trk-row"><label class="trk-chip wide"><input type="checkbox" name="push"' + (state === 'on' ? ' checked' : '') + '><span>' + global.MosjesTrackUI.marks + 'Notify this device</span></label></div>';
   }
 
   const bytes = (s) => Uint8Array.from(global.atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));

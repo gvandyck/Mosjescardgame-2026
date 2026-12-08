@@ -2,7 +2,8 @@
 // (.github/workflows/track-push.yml on main, which checks out bench-live). Needs two secrets:
 //   FIREBASE_SERVICE_ACCOUNT (the whole key file) and VAPID_PRIVATE_KEY. Set up with tools/setup-push.cjs.
 // THE REPO IS PUBLIC, so are these logs: print counts and error codes only. Never a name, id, card list or address.
-// It reads as little as it can (free plan): only what was put up since last time, and loose cards somebody tracks.
+// It reads as little as it can (free plan): only what was put up since last time, and loose cards somebody tracks; per
+// player their Trade offers of today. A new device first gets one "alerts are on" message, so you can see it all works.
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const Push = require('./webpush.cjs');
@@ -16,12 +17,41 @@ const HOUR = 3600000;
 function game() {
   const ctx = vm.createContext({ console });
   ctx.window = ctx;
-  ['js/deck.js', 'js/app/recall.js', 'js/app/copies.js', 'js/market/track-match.js']
+  ['js/deck.js', 'js/market/config.js', 'js/app/recall.js', 'js/app/sinks-config.js', 'js/app/copies.js', 'js/app/ruil.js',
+    'js/market/time.js', 'js/market/prices.js', 'js/market/track-match.js']
     .forEach((f) => vm.runInContext(fs.readFileSync(path.join(__dirname, '../..', f), 'utf8'), ctx, { filename: f }));
   return ctx;
 }
 
 const plainJson = (s) => { try { return JSON.parse(s); } catch (e) { return null; } };
+
+/* The Weekend Trader while he is in town: what the first game that looked wrote down, or, before anybody looked, the same
+   visit worked out here (js/app/ruil.js: the same week always gives the same one). */
+async function visit(db, g, now) {
+  const h = g.MosjesRuil.hours(now);
+  if (!h.open) return null;
+  const put = await db.get('ruilVisits/' + h.week);
+  return { week: h.week, requests: put ? put.requests : g.MosjesRuil.visit(h.week).requests };
+}
+
+/* A player's own Trade offers of today that they have not looked at. Their game makes them when they open the Market, so
+   there is nothing to tell before that. */
+async function offers(db, g, uid, now) {
+  const mp = (await db.get('marketPlayers/' + uid)) || {}, mine = mp.offers;
+  const cycle = g.MosjesMarketConfig.cycle || 'week';
+  if (!mine || mine.week !== g.MosjesMarketTime.cycleKey(now, cycle)) return null;
+  return { uid, list: (mine.list || []).filter((o) => !o.done && o.ends > now && !(mp.seen || {})[o.id] && !g.MosjesRecall.about(o)) };
+}
+
+/* One message to one device. → true when the push service took it; 'gone' when the device is no more (and forgotten). */
+async function deliver(db, uid, [key, sub], message, privateKey, post) {
+  let status = 0;
+  try { status = await Push.send(sub, JSON.stringify(message), privateKey, SUBJECT, post); } catch (e) { status = 0; }
+  if (status >= 200 && status < 300) return true;
+  if (status !== 404 && status !== 410) return false;
+  await db.remove('benchPush/' + uid, ['subs.`' + key.replace(/[`\\]/g, '') + '`']);
+  return 'gone';
+}
 
 async function run({ db, privateKey, post, now, log }) {
   const g = game(), Match = g.MosjesTrackMatch, cards = new Map(g.MOSJES_DECK.cards.map((c) => [c.id, c]));
@@ -62,27 +92,42 @@ async function run({ db, privateKey, post, now, log }) {
     if (sale) by[s.id] = sale.seller;
   }
 
-  const items = Match.items({ stock, listings, deals, loose: real(loose), soldBy: (id) => by[id] }, marketNow);
+  const own = (await Promise.all(players.map((p) => offers(db, g, p.uid, marketNow)))).filter(Boolean);
+
+  const items = Match.items({ stock, listings, deals, loose: real(loose), soldBy: (id) => by[id], visit: await visit(db, g, marketNow), offers: own }, marketNow);
   const out = plan({ items, state, players, watched, now, match: Match,
     day: new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(now),
     cardName: (id) => { const c = cards.get(id); return c ? c.name + (c.epithet ? ' · ' + c.epithet : '') : id; },
     finishName: (f) => g.MosjesCopies.NAMES[f] || f });
   await save(out.state);   // first: a crash after this loses a message, it never sends one twice
 
-  let sent = 0, failed = 0, gone = 0;
+  /* Which devices already had their "alerts are on" (kept apart from the market state, which is forgotten after a pause). */
+  const greeted = plainJson(((await db.get('pushState/hello')) || {}).devices) || {};
+  const devices = Object.assign({}, greeted);
+  const HELLO = { title: 'Card alerts are on', body: 'You hear it here when a card you track turns up.' };
+
+  let sent = 0, failed = 0, gone = 0, hello = 0;
   for (const p of players) {
-    const mine = out.messages.filter((m) => m.uid === p.uid);
-    for (const [key, sub] of p.subs) {
-      for (const m of mine) {
-        let status = 0;
-        try { status = await Push.send(sub, JSON.stringify({ title: m.title, body: m.body, card: m.cardId }), privateKey, SUBJECT, post); } catch (e) { status = 0; }
-        if (status >= 200 && status < 300) { sent += 1; continue; }
-        if (status === 404 || status === 410) { gone += 1; await db.remove('benchPush/' + p.uid, ['subs.`' + key.replace(/[`\\]/g, '') + '`']); break; }
-        failed += 1;
+    const mine = out.messages.filter((m) => m.uid === p.uid).map((m) => ({ title: m.title, body: m.body, card: m.cardId }));
+    for (const device of p.subs) {
+      const id = p.uid + '/' + device[0];
+      let ok = true;
+      if (!greeted[id]) {
+        ok = await deliver(db, p.uid, device, HELLO, privateKey, post);
+        if (ok === true) { devices[id] = now; hello += 1; }
+        else if (ok === 'gone') gone += 1;
+        else failed += 1;
+      }
+      for (const m of ok === 'gone' ? [] : mine) {
+        const r = await deliver(db, p.uid, device, m, privateKey, post);
+        if (r === true) sent += 1;
+        else if (r === 'gone') { gone += 1; break; }
+        else failed += 1;
       }
     }
   }
-  log('Done. Sent ' + sent + ', failed ' + failed + ', old addresses removed ' + gone + '.');
+  if (JSON.stringify(devices) !== JSON.stringify(greeted)) await db.set('pushState/hello', { devices: JSON.stringify(devices) });
+  log('Done. Sent ' + sent + ', "alerts are on" ' + hello + ', failed ' + failed + ', old addresses removed ' + gone + '.');
 }
 
 async function main() {
@@ -96,4 +141,4 @@ async function main() {
 if (require.main === module) {
   main().catch((e) => { console.log('Failed: ' + (e && (e.code || e.name))); process.exit(1); });
 }
-module.exports = { run };
+module.exports = { run, game };

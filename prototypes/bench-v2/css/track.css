@@ -6,6 +6,10 @@
 .mk-cell .mk-tile { flex: 1; }
 .trk-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .trk-btn.on { background: var(--brand-red); color: var(--brand-red-text); }
+/* A card's page: it is at the Weekend Trader or in your Trade offers. */
+.trk-where { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.trk-where:empty { display: none; }
+.trk-at { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; background: color-mix(in srgb, var(--ui-coin-fill, var(--ui-coin)) 18%, transparent); color: var(--ui-coin); }
 
 /* The "Tracked" row above All cards. */
 .mk-tracked { margin-top: 18px; }
