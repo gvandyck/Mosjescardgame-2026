@@ -20,6 +20,8 @@
     const btn = el.querySelector('.rcard[data-flip="' + i + '"]');
     if (!t || !M || !M.on() || !btn || btn.classList.contains('up')) { flipNow(); return; }
     const slot = btn.closest('.rslot');
+    // Sound (js/app/sfx.js, 8 Dec): the flute starts with the build-up, so a holo / rare / confetti pull hits sooner.
+    if (global.MosjesSfx && (card.rarity === 'rare' || card.finish === 'holo' || card.finish === 'confetti')) global.MosjesSfx.flute();
 
     function cleanup() {
       slot.classList.remove('pfx-shake');

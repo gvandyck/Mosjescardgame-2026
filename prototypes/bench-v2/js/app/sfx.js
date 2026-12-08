@@ -7,7 +7,7 @@
   const KEY = 'mosjes.bench.sound';
   const SRC = { flute: 'audio/flute-reveal.mp3', cash: 'audio/cash-register.mp3', whoosh: 'audio/whoosh-a.mp3' };
   const NAMES = [['on', 'On'], ['off', 'Off']];
-  const VOL = { flute: 0.35, whoosh: 0.45, cash: 1 };   // 0–1; the reveal sounds sit quieter (8 Dec, Gandalf: too loud)
+  const VOL = { flute: 0.35, whoosh: 0.34, cash: 1 };   // 0–1; the reveal sounds sit quieter (8 Dec, Gandalf: too loud)
   let memory = 'on';
   let lastFlute = 0;
 
