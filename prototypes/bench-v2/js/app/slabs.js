@@ -399,9 +399,11 @@
     el.innerHTML = '<div class="shell-page slabs-page">' + bar(p, 'Slab Vault', 'home') + hero +
       graderShelf(p, now) +
       '<div class="slab-cta">' + cta + '</div>' +
-      shelf(p) + '</div>';
+      shelf(p) + '<section class="slab-held" data-swap-held hidden></section></div>';
+    if (global.MosjesSwapUI) global.MosjesSwapUI.fillVault(el);
     startTick();
     el.onclick = (ev) => {
+      if (ev.target.closest('[data-held]')) return Shell.go('market-swap');
       const b = ev.target.closest('[data-do],[data-open],[data-reveal],[data-sort]');
       if (!b) return;
       if (b.dataset.sort) {   // only the shelf is drawn again: the rest of the page stays put
@@ -617,10 +619,11 @@
       '<div class="parts">' + report + '</div>' +
       '<p class="rp-note">Slabbed ' + esc(dateText(s.at)) + '</p></section>' +
       (s.listing ? '<p class="slab-listed"><span class="pin sale">For sale</span> Listed for players: no showcase while it is listed.</p>' : '') +
-      (s.ruil ? '<p class="slab-listed">A Traded Slab from Daggoe Van Obby. It can never be sold.</p>' : '') +
+      (s.ruil ? '<p class="slab-listed">A Traded Slab from Daggoe Van Obby. It can never be sold. You can only swap it.</p>' : '') +
       '<div class="detail-actions"><button class="btn ' + (on ? '' : 'primary') + ' big" data-do="feature" aria-pressed="' + on + '"' + (s.listing ? ' disabled' : '') + '>' + (on ? 'Your showcase slab' : 'Make it my showcase') + '</button>' +
       (global.MosjesMarketSell && !s.ruil ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="sell"', s.listing ? 'Your listing' : 'Sell this slab') : '') +
       (global.MosjesMarketSell && !s.listing && !s.ruil ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="put-up"', 'Put up for sale') : '') +
+      (global.MosjesSwapUI && !s.listing ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="swap"', 'Put up for trade') : '') +
       global.MosjesBuyUI.undo(s, 'big') +
       '<button class="btn big" data-do="how" aria-expanded="false">How grading works</button>' + zoomBtn() + '</div>' +
       '<section class="glass how" hidden><h3>How grading works</h3><ul>' +
@@ -639,6 +642,7 @@
       if (b.dataset.do === 'feature' && !s.listing) { Save.changeMe((q) => { vault(q).featured = s.id; }); renderDetail(el); }
       if (b.dataset.do === 'sell') global.MosjesMarketSell.open(s.id);
       if (b.dataset.do === 'put-up') global.MosjesMarketSell.open(s.id, true);
+      if (b.dataset.do === 'swap') global.MosjesSwapUI.putUp(s.id);
       if (b.dataset.do === 'zoom') zoom(s);
       if (b.dataset.do === 'how') {
         const box = el.querySelector('.how'); box.hidden = !box.hidden;

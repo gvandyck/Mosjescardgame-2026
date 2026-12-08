@@ -606,6 +606,84 @@ service cloud.firestore {
     }
     /* ===== end coin sinks: profile-flex ===== */
 
+    // ===== SWAP: slabs for slabs between players (8 Dec 2026, js/market/swap-fire.js) =====
+    // A slab that is up or offered is in swapPosts / swapOffers and in nobody's save. These rules check both halves of every
+    // move, so a slab never ends up in two places or in none: leaving a save it is there exactly as stored and gone after;
+    // arriving it is added at the end of the save, changed in nothing but the owner's own marks (swapSame).
+    function savedSlabs() { return get(/databases/$(db)/documents/players/$(request.auth.uid)).data.get('slabs', []); }
+    function savedAfter() { return getAfter(/databases/$(db)/documents/players/$(request.auth.uid)).data.get('slabs', []); }
+    function leaves(list) {
+      let a = savedSlabs(); let b = savedAfter();
+      return list.toSet().size() == list.size() && a.hasAll(list) && !b.hasAny(list) && b.size() == a.size() - list.size();
+    }
+    function swapSame(a, s) {
+      return a.diff(s).affectedKeys().hasOnly(['at', 'swapped', 'listing', 'isNew', 'inAt', 'heldUntil', 'undo', 'kind', 'price',
+        'owner', 'ownerName', 'markup', 'rival', 'rivalName', 'takeAt', 'pday', 'paid', 'own']);
+    }
+    function arrives(list) {
+      let b = savedAfter(); let n = savedSlabs().size();
+      return b.size() == n + list.size() && swapSame(b[n], list[0])
+        && (list.size() < 2 || swapSame(b[n + 1], list[1]))
+        && (list.size() < 3 || swapSame(b[n + 2], list[2]))
+        && (list.size() < 4 || swapSame(b[n + 3], list[3]))
+        && (list.size() < 5 || swapSame(b[n + 4], list[4]));
+    }
+    // A Traded Slab (ruil) may be swapped; a listing and the shelf still refuse it (notRuil), so it never sells.
+    function swappable(s) { return validSlab(s) && !('listing' in s); }
+    function swapOffered(list) {
+      return list is list && list.size() >= 1 && list.size() <= 5 && swappable(list[0])
+        && (list.size() < 2 || swappable(list[1]))
+        && (list.size() < 3 || swappable(list[2]))
+        && (list.size() < 4 || swappable(list[3]))
+        && (list.size() < 5 || swappable(list[4]));
+    }
+    function swapPost(id) { return get(/databases/$(db)/documents/swapPosts/$(id)).data; }
+    // The owner says yes: this offer was open, is accepted in this write, and its slabs land in the owner's save.
+    function swapTaken(post, offer) {
+      let o = get(/databases/$(db)/documents/swapOffers/$(offer)).data;
+      return o.post == post && o.status == 'open' && getAfter(/databases/$(db)/documents/swapOffers/$(offer)).data.status == 'accepted'
+        && arrives(o.slabs);
+    }
+    match /swapPosts/{id} {
+      allow read: if signedIn();
+      allow create: if marketOpen() && signedIn() && request.resource.data.keys().hasOnly(['owner', 'ownerName', 'slab', 'at', 'status'])
+        && request.resource.data.owner == request.auth.uid && shortName(request.resource.data.ownerName)
+        && request.resource.data.status == 'open' && swappable(request.resource.data.slab) && leaves([request.resource.data.slab]);
+      allow update: if marketOpen() && signedIn() && resource.data.owner == request.auth.uid && resource.data.status == 'open'
+        && changed().hasOnly(['status', 'offer']) && request.resource.data.status == 'done' && swapTaken(id, request.resource.data.offer);
+      // the owner takes it back; or, after a yes, the one whose offer won collects it
+      allow delete: if marketOpen() && signedIn()
+        && ((resource.data.status == 'open' && resource.data.owner == request.auth.uid)
+          || (resource.data.status == 'done'
+            && get(/databases/$(db)/documents/swapOffers/$(resource.data.offer)).data.from == request.auth.uid))
+        && arrives([resource.data.slab]);
+    }
+    match /swapOffers/{id} {
+      allow get: if signedIn() && (resource == null || resource.data.from == request.auth.uid || resource.data.owner == request.auth.uid);
+      allow list: if signedIn() && (resource.data.from == request.auth.uid || resource.data.owner == request.auth.uid);
+      // one offer per player per slab that is up
+      allow create: if marketOpen() && signedIn()
+        && request.resource.data.keys().hasOnly(['post', 'owner', 'ownerName', 'from', 'fromName', 'slabs', 'want', 'at', 'status'])
+        && request.resource.data.from == request.auth.uid && id == request.resource.data.post + '_' + request.auth.uid
+        && request.resource.data.status == 'open' && shortName(request.resource.data.fromName) && shortName(request.resource.data.ownerName)
+        && swapPost(request.resource.data.post).status == 'open' && swapPost(request.resource.data.post).owner == request.resource.data.owner
+        && request.resource.data.owner != request.auth.uid
+        && swapOffered(request.resource.data.slabs) && leaves(request.resource.data.slabs);
+      // the owner says no, or yes (together with the post)
+      allow update: if marketOpen() && signedIn() && resource.data.owner == request.auth.uid && resource.data.status == 'open'
+        && changed().hasOnly(['status'])
+        && (request.resource.data.status == 'declined'
+          || (request.resource.data.status == 'accepted'
+            && getAfter(/databases/$(db)/documents/swapPosts/$(resource.data.post)).data.status == 'done'
+            && getAfter(/databases/$(db)/documents/swapPosts/$(resource.data.post)).data.offer == id));
+      // your slabs come back (any time before a yes), or after a yes you collect the slab in the same write
+      allow delete: if marketOpen() && signedIn() && resource.data.from == request.auth.uid
+        && ((resource.data.status != 'accepted' && arrives(resource.data.slabs))
+          || (resource.data.status == 'accepted' && exists(/databases/$(db)/documents/swapPosts/$(resource.data.post))
+            && !existsAfter(/databases/$(db)/documents/swapPosts/$(resource.data.post))));
+    }
+    // ===== END SWAP =====
+
     match /{document=**} { allow read, write: if false; }   // everything else is closed
   }
 }

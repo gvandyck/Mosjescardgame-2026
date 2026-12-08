@@ -14,7 +14,7 @@
     try { if (localStorage.getItem(KEY) === '1') return true; } catch (e) { /* ignore */ }
     return !!(global.MosjesGodmode && global.MosjesGodmode.on());
   };
-  const ROUTES = ['market', 'market-card', 'market-trades', 'market-history', 'slabs', 'slab', 'slab-sell', 'dashboard', 'trader'];
+  const ROUTES = ['market', 'market-card', 'market-trades', 'market-history', 'market-swap', 'slabs', 'slab', 'slab-sell', 'dashboard', 'trader'];
   const M = () => global.MarketService;
   let open = false;
 

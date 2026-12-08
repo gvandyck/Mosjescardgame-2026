@@ -1,8 +1,9 @@
 /* Bench v2 Swap: players trade slabs for slabs, no coins (Gandalf, 8 Dec 2026). The rules both markets share
    (js/market/swap-local.js, swap-fire.js). Pure.
-   A slab you put up, or offer, LEAVES your vault and is held by the swap board until a deal or until it comes back. So it
-   can't be sold, listed, graded, signed or handed to Daggoe meanwhile: you don't have it. Everything on it (cert, No.,
-   case colour, autograph) stays on it.
+   A slab you put up, or offer, LEAVES your save and is held by the swap board until a deal or until you take it back
+   (there is no time limit). So it can't be sold, listed, graded, signed or handed to Daggoe meanwhile: you don't have it
+   (the Slab Vault still shows it, tagged "For trade"). Everything on it (cert, No., case colour, autograph) stays on it,
+   also `ruil`: a Traded Slab may be swapped and stays unsellable for its new owner.
    A slab you get in a swap is marked `swapped`: it never gives XP (level.js) and does not count as graded by you. */
 (function (global) {
   'use strict';
@@ -15,7 +16,6 @@
   /* Why this slab can't be swapped now, or null. */
   function why(s, now) {
     if (!s) return 'That slab is not in your vault.';
-    if (s.ruil) return 'A Traded Slab stays with you.';
     if (s.listing) return 'Listed for players. Cancel the listing first.';
     const B = global.MosjesBuyHold, left = B ? B.waitLeft(s, now) : 0;
     if (left) return 'Bought recently. You can swap it in ' + Math.ceil(left / MIN) + ' min.';
@@ -56,7 +56,7 @@
 
   /* A short note of a slab, for the news. */
   const brief = (s) => ({ cardId: s.cardId, grade: s.grade, finish: s.finish || (s.holo ? 'holo' : 'normal') });
-  /* The news list with one more on top. kind: 'swapped' | 'declined' | 'gone' | 'expired'. */
+  /* The news list with one more on top. kind: 'swapped' | 'declined' | 'gone'. */
   const news = (old, entry, now) => [Object.assign({ id: 'sw' + now.toString(36) + Math.random().toString(36).slice(2, 6), t: now }, entry)]
     .concat(old || []).slice(0, C().newsKept);
   /* An offer counts as new again when it is made again. */

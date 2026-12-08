@@ -12,7 +12,7 @@
   F.stop = function (why) { const e = new Error(why); e.marketStop = true; throw e; };
   F.clone = (o) => JSON.parse(JSON.stringify(o));
   F.slabOf = (p, id) => (p.slabs || []).find((s) => s.id === id) || null;
-  F.bare = (s) => { const c = F.clone(s); delete c.listing; delete c.isNew; delete c.inAt; delete c.heldUntil; delete c.undo; delete c.kind; delete c.price; delete c.owner; delete c.ownerName; delete c.markup; delete c.rival; delete c.rivalName; delete c.takeAt; delete c.pday; delete c.own; return c; };
+  F.bare = (s) => { const c = F.clone(s); delete c.listing; delete c.isNew; delete c.inAt; delete c.heldUntil; delete c.undo; delete c.kind; delete c.price; delete c.owner; delete c.ownerName; delete c.markup; delete c.rival; delete c.rivalName; delete c.takeAt; delete c.pday; delete c.own; delete c.swapped; return c; };
   /* On the shelf a slab carries no price stamp: whoever buys it gets a new one (js/market/resale.js). */
   F.forShelf = (s) => { const c = F.bare(s); delete c.paid; return c; };
   /* Take a slab out of a vault (clears the showcase if it was that one). */

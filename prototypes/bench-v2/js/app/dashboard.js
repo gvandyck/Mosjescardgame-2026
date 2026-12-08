@@ -137,12 +137,16 @@
       if (n.fresh) bits.push(n.fresh + ' new on the shelf');
       if (n.sold) bits.push(n.sold + ' sold while you were away');
       if (n.newDeals) bits.push(plural(n.newDeals, 'new Daily Deal', 'new Daily Deals'));
-      if (n.newOffers) bits.push(plural(n.newOffers, 'new Trade offer', 'new Trade offers'));
+      const offers = [];   // what is from a person or for you: also what the menu's gold count says
+      if (n.newOffers) offers.push(plural(n.newOffers, 'new Trade offer', 'new Trade offers'));
+      if (n.newSwaps) offers.push(n.newSwaps + ' new on Swap');
+      bits.push(...offers);
       const news = el.querySelector('[data-market-news]');
       if (news && bits.length) { news.innerHTML = '<b>' + bits.join(' · ') + '</b>'; news.hidden = false; news.closest('.dmarket').classList.add('is-new'); }
-      /* The wide Lobby has no Market panel: new Trade offers are a gold count on the menu's Market item, nothing else (Gandalf, 8 Dec). */
-      const tab = !news && n.newOffers && el.querySelector('.dash-top .dnav a[href="#market"]');
-      if (tab && !tab.querySelector('.mk-dot')) { tab.insertAdjacentHTML('beforeend', ' <i class="mk-dot" data-market-news>' + n.newOffers + '</i>'); tab.title = plural(n.newOffers, 'new Trade offer', 'new Trade offers'); }
+      /* The wide Lobby has no Market panel: new offers are a gold count on the menu's Market item, nothing else (Gandalf, 8 Dec):
+         Trade offers, and on Swap the offers and answers of other players. */
+      const count = (n.newOffers || 0) + (n.newSwaps || 0), tab = !news && count && el.querySelector('.dash-top .dnav a[href="#market"]');
+      if (tab && !tab.querySelector('.mk-dot')) { tab.insertAdjacentHTML('beforeend', ' <i class="mk-dot" data-market-news>' + count + '</i>'); tab.title = offers.join(' · '); }
       const top = el.querySelector('[data-market-banners]');
       if (!top) return;
       top.innerHTML = global.MosjesChallenge.bar(Save.me()) + traderBar() + hot +

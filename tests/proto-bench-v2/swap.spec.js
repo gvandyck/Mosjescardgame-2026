@@ -1,0 +1,209 @@
+// Bench v2 Swap in the real browser, on one device (?local: two profiles are the two players). Slabs for slabs, no coins:
+// put up, offer, take back, say no, swap; the slab keeps its cert, No., case colour and autograph; a Traded Slab can be
+// swapped and still never sold; a swap gives no XP. Phone size (the config's default), one look at the computer.
+// Run: BENCH_PORT=5611 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs swap
+// Screenshots: SHOT_DIR=<folder>.
+import { test, expect } from '@playwright/test';
+
+const URL = '/prototypes/bench-v2/index.html?local';
+const SHOTS = process.env.SHOT_DIR;
+const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: SHOTS + '/' + name + '.png' }); };
+const me = (page) => page.evaluate(() => window.MosjesSave.me());
+const ids = async (page) => (await me(page)).slabs.map((s) => s.id).sort();
+const go = async (page, r) => { await page.evaluate((x) => { location.hash = x; }, r); await expect(page.locator('body')).toHaveAttribute('data-route', r); };
+const yes = (page) => page.locator('.mk-confirm [data-c=yes]').click();
+const as = async (page, name) => {
+  await page.evaluate((n) => { const S = window.MosjesSave; S.use(S.findByName(n).id); location.hash = 'dashboard'; }, name);
+  await page.reload();
+  await expect(page.locator('body')).toHaveAttribute('data-route', 'dashboard');
+};
+
+async function twoPlayers(page) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(URL);
+  await page.evaluate(() => {
+    const S = window.MosjesSave, C = window.MosjesCopies;
+    const mk = (id, cardId, grade, finish, more) => Object.assign({ id, cardId, grade, finish, holo: finish !== 'normal', scores: C.scoresFor(grade, Math.random), cert: 100, at: 1 }, more);
+    const player = (name, slabs) => {
+      S.create(name);
+      S.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 }; p.coins = 3000; p.slabs = slabs; p.slabVault = { featured: slabs[0].id, open: null }; });
+    };
+    S.reset(); window.MosjesMarketWorld.reset();
+    player('Gandalf', [mk('a', 'kannetje-melk', 9, 'holo', { cert: 4711, studio: { case: 'red' }, signedBy: 'player', sign: { x: .5, y: .5, r: 0, at: 1, name: 'Gandalf' } }),
+      mk('b', 'gandoe-cloude-wizard', 8.5, 'normal'),
+      mk('r', 'coert-tech-savant', 10, 'wavey', { cert: 4712, topper: { no: 3 }, signedBy: 'obby', sign: { x: .4, y: .6, r: 0, at: 1 }, ruil: { week: 2971, at: 1 } })]);
+    player('Coert', [mk('c', 'gandoe-destroyer', 7, 'normal', { cert: 800 }), mk('d', 'kannetje-melk', 8, 'normal', { cert: 801 }), mk('e', 'gandoe-cloude-wizard', 6, 'normal', { cert: 802 })]);
+  });
+  await as(page, 'Coert');
+  await as(page, 'Gandalf');
+  return errors;
+}
+async function putUp(page, id) {
+  await page.evaluate((x) => window.MosjesSlabs.open(x), id);
+  await page.locator('#screen [data-do=swap]').click();
+  await yes(page);
+  await expect(page.locator('body')).toHaveAttribute('data-route', 'market-swap');
+  await expect(page.locator('.mk-msg')).toHaveText('It is up for trade.');
+}
+async function offer(page, slabIds) {
+  await go(page, 'market-swap');
+  await page.locator('#screen [data-offer]').first().click();
+  for (const id of slabIds) await page.locator('#screen [data-slab="' + id + '"]').click();
+  await page.locator('#screen [data-go-swap]').click();
+  await yes(page);
+  await expect(page.locator('.mk-msg')).toContainText('Offer sent');
+}
+
+test('put up, offer, swap: both get told, the slabs keep everything, no coins and no XP', async ({ page }) => {
+  const errors = await twoPlayers(page);
+  const xp = { Gandalf: (await me(page)).xp.total };
+  const before = (await me(page)).slabs.find((s) => s.id === 'a');
+
+  await putUp(page, 'a');
+  expect(await ids(page)).toEqual(['b', 'r']);
+  expect((await me(page)).slabVault.featured).not.toBe('a');
+  await go(page, 'slabs');
+  await expect(page.locator('[data-swap-held]')).toContainText('For trade');
+  await expect(page.locator('[data-swap-held] .slab-tile')).toHaveCount(1);
+  await page.locator('[data-swap-held]').scrollIntoViewIfNeeded();
+  await shot(page, 'swap-1-vault-phone');
+
+  await as(page, 'Coert');
+  xp.Coert = (await me(page)).xp.total;
+  await go(page, 'market-swap');
+  await expect(page.locator('#screen .sw-tile')).toContainText('from Gandalf');
+  await shot(page, 'swap-2-board-phone');
+  await page.locator('#screen [data-offer]').click();
+  await page.locator('#screen [data-slab=c]').click();
+  await page.locator('#screen [data-slab=d]').click();
+  await expect(page.locator('#screen [data-go-swap]')).toHaveText('Offer these 2');
+  await shot(page, 'swap-3-pick-phone');
+  await page.locator('#screen [data-go-swap]').click();
+  await yes(page);
+  await expect(page.locator('.mk-msg')).toContainText('Offer sent to Gandalf');
+  expect(await ids(page)).toEqual(['e']);
+  await expect(page.locator('#screen .sw-mine')).toContainText('Your offer to Gandalf');
+  await expect(page.locator('#screen [data-offer]')).toHaveCount(0);   // one offer per slab
+
+  await as(page, 'Gandalf');
+  await go(page, 'market');
+  await expect(page.locator('.mk-tabs a[href="#market-swap"] .mk-dot')).toHaveText('1');
+  await go(page, 'market-swap');
+  await expect(page.locator('#screen .sw-offer')).toContainText('Coert offers');
+  await shot(page, 'swap-4-offer-phone');
+  await page.locator('#screen [data-yes]').click();
+  await expect(page.locator('.mk-confirm')).toContainText('You give');
+  await yes(page);
+  await expect(page.locator('.mk-msg')).toContainText('Swapped!');
+  await expect(page.locator('#screen .sw-news')).toContainText('Swapped with Coert');
+  expect(await ids(page)).toEqual(['b', 'c', 'd', 'r']);
+  let p = await me(page);
+  expect(p.coins).toBe(3000);
+  expect(p.xp.total).toBe(xp.Gandalf);
+  expect(p.slabs.find((s) => s.id === 'c')).toMatchObject({ cert: 800, grade: 7 });
+  await shot(page, 'swap-5-done-phone');
+
+  await as(page, 'Coert');
+  await go(page, 'market-swap');
+  await expect(page.locator('#screen .sw-news')).toContainText('Swapped with Gandalf');
+  expect(await ids(page)).toEqual(['a', 'e']);
+  p = await me(page);
+  expect(p.coins).toBe(3000);
+  expect(p.xp.total).toBe(xp.Coert);
+  const got = p.slabs.find((s) => s.id === 'a');
+  expect(got).toMatchObject({ cert: 4711, grade: 9, finish: 'holo', studio: before.studio, signedBy: 'player', sign: before.sign, scores: before.scores });
+  expect(got.swapped).toBeTruthy();
+  expect(errors).toEqual([]);
+});
+
+test('take back and "no thanks" give every slab back; a Traded Slab swaps but never sells', async ({ page }) => {
+  const errors = await twoPlayers(page);
+  await putUp(page, 'r');
+
+  // an offer, taken back by who made it
+  await as(page, 'Coert');
+  await offer(page, ['c']);
+  await page.locator('#screen [data-withdraw]').click();
+  await expect(page.locator('.mk-msg')).toContainText('back in your vault');
+  expect(await ids(page)).toEqual(['c', 'd', 'e']);
+
+  // an offer, turned down by the owner
+  await offer(page, ['d', 'e']);
+  await as(page, 'Gandalf');
+  await go(page, 'market-swap');
+  await page.locator('#screen [data-no]').click();
+  await yes(page);
+  await expect(page.locator('.mk-msg')).toHaveText('You said no.');
+  await as(page, 'Coert');
+  expect(await ids(page)).toEqual(['c', 'd', 'e']);
+  await go(page, 'market-swap');
+  await expect(page.locator('#screen .sw-news')).toContainText('Gandalf said no');
+
+  // the owner takes the slab back: the offer on it comes home too
+  await offer(page, ['c']);
+  await as(page, 'Gandalf');
+  await go(page, 'market-swap');
+  await page.locator('#screen [data-unpost]').click();
+  await yes(page);
+  expect(await ids(page)).toEqual(['a', 'b', 'r']);
+  await as(page, 'Coert');
+  expect(await ids(page)).toEqual(['c', 'd', 'e']);
+
+  // the Traded Slab changes hands, with its No. and autograph, and still never sells
+  await as(page, 'Gandalf');
+  await putUp(page, 'r');
+  await as(page, 'Coert');
+  await offer(page, ['c']);
+  await as(page, 'Gandalf');
+  await go(page, 'market-swap');
+  await page.locator('#screen [data-yes]').click();
+  await yes(page);
+  await as(page, 'Coert');
+  const r = (await me(page)).slabs.find((s) => s.id === 'r');
+  expect(r).toMatchObject({ cert: 4712, topper: { no: 3 }, signedBy: 'obby', ruil: { week: 2971 } });
+  const tried = await page.evaluate(async () => [(await MarketService.quickSell('r')).error, (await MarketService.listForPlayers('r', 500, 1)).error]);
+  expect(tried).toEqual(['A Traded Slab is not for sale.', 'A Traded Slab is not for sale.']);
+  await page.evaluate(() => window.MosjesSlabs.open('r'));
+  await expect(page.locator('#screen [data-do=sell]')).toHaveCount(0);
+  await expect(page.locator('#screen [data-do=put-up]')).toHaveCount(0);
+  await expect(page.locator('#screen [data-do=swap]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('a listed slab can not be swapped, and a slab that is up can not be sold', async ({ page }) => {
+  const errors = await twoPlayers(page);
+  await page.evaluate(() => MarketService.listForPlayers('b', 100, 1));
+  const listed = await page.evaluate(() => MarketService.swapPost('b'));
+  expect(listed.error).toBe('Listed for players. Cancel the listing first.');
+  await putUp(page, 'a');
+  const tried = await page.evaluate(async () => [(await MarketService.quickSell('a')).error, (await MarketService.listForPlayers('a', 500, 1)).error]);
+  expect(tried).toEqual(['That slab is not in your vault.', 'That slab is not in your vault.']);
+  await go(page, 'market-swap');
+  await page.locator('#screen [data-up]').click();
+  await expect(page.locator('#screen [data-slab=b]')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('#screen [data-slab=b]')).toContainText('Listed for players');
+  expect(errors).toEqual([]);
+});
+
+test.describe('computer 1920x1080', () => {
+  test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
+  test('the Swap tab with an offer on it', async ({ page }) => {
+    const errors = await twoPlayers(page);
+    await putUp(page, 'a');
+    await as(page, 'Coert');
+    await offer(page, ['c', 'd']);
+    await as(page, 'Gandalf');
+    await go(page, 'market-swap');
+    await expect(page.locator('#screen .sw-offer')).toContainText('Coert offers');
+    await shot(page, 'swap-6-computer');
+    // the vault: "For trade" sits under the buttons on the left, your other slabs keep the right-hand side
+    await go(page, 'slabs');
+    await expect(page.locator('[data-swap-held] .slab-tile')).toHaveCount(1);
+    const held = await page.locator('[data-swap-held]').boundingBox(), shelf = await page.locator('.slab-shelf').boundingBox();
+    expect(held.x + held.width).toBeLessThanOrEqual(shelf.x);
+    await shot(page, 'swap-7-computer-vault');
+    expect(errors).toEqual([]);
+  });
+});

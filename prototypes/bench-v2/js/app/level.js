@@ -11,11 +11,12 @@
   /* A Traded Slab (phase 4, s.ruil) is its own version of a card, like a finish. */
   const keyOf = (id, x) => id + '|' + (x.ruil ? 'ruil' : x.finish || (x.holo ? 'holo' : 'normal'));
 
-  /* Every card+finish you have now. A bought slab that can still be undone does not count yet. */
+  /* Every card+finish you have now. A bought slab that can still be undone does not count yet, and a slab you got in a
+     swap never does (js/market/swap.js: trading gives no XP). */
   function owned(p) {
     const now = marketNow(), keys = new Set();
     Object.keys(p.copies || {}).forEach((id) => (p.copies[id] || []).forEach((c) => keys.add(keyOf(id, c))));
-    (p.slabs || []).forEach((s) => { if (!(s.undo && s.undo.until > now)) keys.add(keyOf(s.cardId, s)); });
+    (p.slabs || []).forEach((s) => { if (!s.swapped && !(s.undo && s.undo.until > now)) keys.add(keyOf(s.cardId, s)); });
     return Array.from(keys);
   }
   const fresh = (p) => owned(p).filter((k) => !p.xp.firsts[k]);
@@ -46,7 +47,7 @@
     const draws = Math.max(0, n(st.games) - n(st.wins) - n(st.losses));
     const duelist = n(st.wins) * X.botWin + n(st.losses) * X.botLoss + draws * X.botDraw +
       n(a.wins) * X.autoWin + n(a.losses) * X.autoLoss + n(a.draws) * X.autoDraw;
-    const graded = (p.slabs || []).filter((s) => !s.paid && !s.ruil);   // a price stamp = bought, not graded by you
+    const graded = (p.slabs || []).filter((s) => !s.paid && !s.ruil && !s.swapped);   // bought or swapped = not graded by you
     const packs = G.MosjesPacksOpened ? G.MosjesPacksOpened.of(p) : n(st.packsOpened);
     const collector = packs * X.booster + graded.length * X.grade + graded.filter((s) => s.grade >= 10).length * X.gradeTen;
     const road = { duelist: Math.floor(duelist * C().oldPlayers), trader: 0, collector: Math.floor(collector * C().oldPlayers) };

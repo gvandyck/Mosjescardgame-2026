@@ -137,7 +137,7 @@
     return { slab: made, given: ok.slabs };
   }
 
-  const OWNERS = ['listing', 'isNew', 'inAt', 'heldUntil', 'undo', 'kind', 'price', 'owner', 'ownerName', 'markup', 'rival', 'rivalName', 'takeAt', 'pday', 'paid', 'own'];
+  const OWNERS = ['listing', 'isNew', 'inAt', 'heldUntil', 'undo', 'kind', 'price', 'owner', 'ownerName', 'markup', 'rival', 'rivalName', 'takeAt', 'pday', 'paid', 'own', 'swapped'];
   function shelved(s) {
     const c = JSON.parse(JSON.stringify(s));
     OWNERS.forEach((k) => delete c[k]);

@@ -1,13 +1,13 @@
 /* Bench v2 Swap on this device (?local: other profiles are the other players). Same methods as js/market/swap-fire.js:
      getSwaps() swapPost(slabId) swapUnpost(postId) swapOffer(postId, slabIds) swapWithdraw(offerId)
      swapDecline(offerId) swapAccept(offerId)
-   Everything lives in the device's market world: swapPosts [], swapOffers [], swapNews { playerId: [] }. */
+   Everything lives in the device's market world: swapPosts [], swapOffers [], swapNews { playerId: [] }. Nothing here
+   has a clock, so it never catches the world up (W.tick): the Vault asks for swaps and must not start the Market. */
 (function (global, Save) {
   'use strict';
   const W = global.MosjesMarketWorld;
   const Local = global.LocalMarketService;
   const S = () => global.MosjesSwap;
-  const DAY = () => global.MosjesMarketConfig.DAY;
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const ok = (v) => Promise.resolve(v);
   const fail = (error) => Promise.resolve({ error });
@@ -34,22 +34,15 @@
     edit(o.from, (p) => S().back(p, o.slabs));
     if (kind) tell(o.from, { kind, who: o.ownerName, got: o.slabs.map(S().brief), want: o.want });
   }
-  function endPost(post, kind) {
+  /* The owner takes a slab back: the offers on it go home too. */
+  function endPost(post) {
     drop(posts(), post);
     edit(post.owner, (p) => S().back(p, [post.slab]));
-    if (kind) tell(post.owner, { kind, got: [S().brief(post.slab)] });
     offers().filter((o) => o.post === post.id).forEach((o) => giveBack(o, 'gone'));
-  }
-  /* Slabs that ran out of days go home. */
-  function settle() {
-    W.tick();
-    posts().filter((x) => x.ends <= W.now()).forEach((x) => endPost(x, 'expired'));
-    W.save();
   }
 
   Object.assign(Local, {
     getSwaps() {
-      settle();
       const p = me(), now = W.now();
       if (!p) return ok({ now, posts: [], mine: [], offers: [], news: [], fresh: 0 });
       const seen = W.load().seen[p.id] || {};
@@ -62,7 +55,6 @@
       return ok({ now, posts: open.sort((a, b) => b.at - a.at), mine, offers: made, news, fresh });
     },
     swapPost(slabId) {
-      settle();
       const p = me();
       if (!p) return fail('Sign in first.');
       const r = S().pick(p, [slabId], W.now(), 1);
@@ -70,14 +62,13 @@
       const most = S().cfg().maxUp;
       if (posts().filter((x) => x.owner === p.id).length >= most) return fail('You have ' + most + ' slabs up. Take one back first.');
       const post = { id: 'w' + W.now().toString(36) + Math.random().toString(36).slice(2, 6), owner: p.id, ownerName: p.name, slab: clone(r.slabs[0]),
-        at: W.now(), ends: W.now() + S().cfg().days * DAY(), status: 'open' };
+        at: W.now(), status: 'open' };
       Save.changeMe((x) => S().take(x, [slabId]));
       posts().push(post);
       W.save();
       return ok({ post: clone(post) });
     },
     swapUnpost(postId) {
-      settle();
       const p = me(), post = posts().find((x) => x.id === postId);
       if (!post || !p || post.owner !== p.id) return fail('That slab is not up any more.');
       endPost(post);
@@ -85,7 +76,6 @@
       return ok({ back: true });
     },
     swapOffer(postId, slabIds) {
-      settle();
       const p = me(), post = posts().find((x) => x.id === postId);
       if (!p) return fail('Sign in first.');
       if (!post) return fail('That slab is not up any more.');
@@ -101,7 +91,6 @@
       return ok({ offer: clone(offer) });
     },
     swapWithdraw(offerId) {
-      settle();
       const p = me(), o = offers().find((x) => x.id === offerId);
       if (!o || !p || o.from !== p.id) return fail('That offer is gone.');
       giveBack(o);
@@ -109,7 +98,6 @@
       return ok({ back: true });
     },
     swapDecline(offerId) {
-      settle();
       const p = me(), o = offers().find((x) => x.id === offerId);
       if (!o || !p || o.owner !== p.id) return fail('That offer is gone.');
       giveBack(o, 'declined');
@@ -117,7 +105,6 @@
       return ok({ declined: true });
     },
     swapAccept(offerId) {
-      settle();
       const p = me(), o = offers().find((x) => x.id === offerId), post = o && posts().find((x) => x.id === o.post);
       if (!o || !p || o.owner !== p.id || !post) return fail('That offer is gone.');
       const now = W.now();
