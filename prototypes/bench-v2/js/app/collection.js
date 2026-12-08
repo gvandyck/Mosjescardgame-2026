@@ -201,13 +201,14 @@
   const navRow = () => (navList().length > 1
     ? '<div class="coll-nav">' + stepBtn(-1, 'Previous card', '‹') + zoomBtn() + stepBtn(1, 'Next card', '›') + '</div>'
     : '<div class="coll-nav">' + zoomBtn() + '</div>');
-  /* Super zoom (Gandalf, 6 Dec): the card you're looking at, full screen (js/app/card-zoom.js). */
+  /* Super zoom (Gandalf, 6 Dec): the card you're looking at, full screen (js/app/card-zoom.js). It follows the mouse like the viewer card. */
   const zoomBtn = () => (global.MosjesCardZoom ? '<button class="btn coll-zoom" data-zoom-card aria-label="Zoom in on this card">⤢ Zoom</button>' : '');
   let viewCopy = null;   // the copy the big card shows now (its finish and condition)
   function zoomCard() {
     const c = card(viewId), copy = viewCopy || {};
-    global.MosjesCardZoom.open(MosjesCards.renderCard(c, { art: art(c), width: 'min(94vw, calc(84vh * 5 / 7))', finish: copy.finish || 'normal',
-      anim: !!copy.finish && copy.finish !== 'normal', condition: copy.scores || null }));
+    const h = MosjesCards.renderCard(c, { art: art(c), width: 'min(94vw, calc(84vh * 5 / 7))', finish: copy.finish || 'normal',
+      anim: !!copy.finish && copy.finish !== 'normal', condition: copy.scores || null });
+    global.MosjesCardZoom.open(Holo ? Holo.card(h, c.id) : h);
   }
   let viewId = null;
   /* Phone: swipe left = next card, right = previous (Gandalf, 6 Dec). On the big card a finger also tilts the holo,
