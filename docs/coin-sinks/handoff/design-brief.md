@@ -35,7 +35,7 @@ anything else until a `design-<item>.md` says what Gandalf picked.
 
 **`feature/slab-extras`**
 - The `blocked` texts `signInfo` can return, and the day the weekly signature counter resets.
-- Priority 2: the new Ruilmeester rules (one request a weekend, random card shown, always a 10) are noted.
+- Priority 2: the new Slab Searcher rules (one request a weekend, random card shown, always a 10) are noted.
 
 **`feature/profile-flex`** (Vitrine, trophies, rent)
 - Vitrine save fields, how slot order is chosen, and what happens when a shown slab is sold or listed.

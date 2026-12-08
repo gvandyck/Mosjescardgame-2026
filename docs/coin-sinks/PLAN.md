@@ -38,7 +38,7 @@ A good sink:
 | 1 | Player level (XP) | Progress for every play style; unlocks for later phases | Small (XP bar, badge, level-up) |
 | 2 | Slab Studio | Coins, repeatable | Yes |
 | 3 | Trofeeënkast and Vitrine | Coins, big one-off steps | Yes |
-| 4 | De Ruilmeester | Slabs (and supply) | Yes, plus art |
+| 4 | Slab Searcher | Slabs (and supply) | Yes, plus art |
 | 5 | Gesigneerd | Coins, very big, limited | Yes (the Obby signature) |
 | 6 | Sleeves and Playmats | Coins, one-off, weekly stock | Yes, plus art |
 | 7 | Gouden Pack | Coins (but adds foils) | Yes; only if phase 0 says so |
@@ -94,7 +94,7 @@ about the same speed for an hour of normal play (tune in the config after the le
 | Duelist | Win streak (3 in a row) | +20 | Vs bot only |
 | Trader | Sell a slab | 1 XP per 100 coins of its Sell price, max 60 | Only a slab you graded yourself, or held 24 h or more (so buy-sell loops give nothing) |
 | Trader | Take a Daily Deal or Trade offer | 10 | Once each |
-| Trader | Ruilmeester trade (phase 4) | 100 | Once per request |
+| Trader | Slab Searcher trade (phase 4) | 100 | Once per request |
 | Collector | Open a booster / free pack | 5 / 2 | None needed: packs cost coins |
 | Collector | Grade a slab | 10, +25 for a 10 | None needed: grading costs coins |
 | Collector | First copy of a card (any version) | 20 | Once per card and version |
@@ -150,7 +150,7 @@ On the shared Profile (friends can already open it).
   3 → 6 for 25,000, 6 → 9 for 100,000 (bought). 9 → 12 is **rented**: 40,000 a week.
 - Shared profile summary gets `trophies` (ids + tier) and up to 12 showcase slabs. Firestore rules bound both.
 
-### Phase 4: De Ruilmeester
+### Phase 4: Slab Searcher
 A special trader who takes **slabs**, not coins, and gives **Ruilprints** you can't get anywhere else.
 - **Visits** once a week: Friday 18:00 to Sunday 23:59 (Amsterdam). The Lobby and the Market announce it.
 - Each visit has **3 requests** (the same for every player; each player can do each request once per visit). Examples:
@@ -162,7 +162,7 @@ A special trader who takes **slabs**, not coins, and gives **Ruilprints** you ca
 - You hand in the slabs. **They are destroyed** (they leave the game, so supply and prices of those cards change).
   You get no coins.
 - **Reward: a Ruilprint**, as a slab. The card's effect is the same as the normal card. It has alternate art,
-  or, until the art exists, the normal art with the **Ruilmeester stamp**. Its grade is the lowest grade you handed
+  or, until the art exists, the normal art with the **Slab Searcher stamp**. Its grade is the lowest grade you handed
   in. It has its own Ruilprint slab label.
 - **Catalogue:** 3 to 5 Ruilprints at a time. Each print is available for a few weeks, then retired, so old
   Ruilprints become rare.
@@ -237,7 +237,7 @@ you're battling him or checking the leaderboard." An addition, not a swap for an
 
 ## 5. Open choices (defaults in brackets)
 1. Can a Ruilprint be traded to friends? (No, not at all)
-2. Who is De Ruilmeester: a friend, a pet, or a new mystery character? (A new mystery character)
+2. Who is the Slab Searcher: a friend, a pet, or a new mystery character? (A new mystery character)
 3. Later, when friends sign: can a friend sign other cards than their Mosjes, like their personal Piecies and Places?
    (Mosjes only)
 4. Prices: all are first guesses. Tune them after phase 0 numbers.
