@@ -97,7 +97,7 @@
   function slabHtml(s, cls) {
     const c = card(s.cardId), ten = +s.grade === 10, H = cls === 'big' && global.MosjesHolo;
     const L = global.MosjesSlabLook, fin = s.finish || (s.holo ? 'holo' : 'normal');
-    const html = '<button class="slab ' + cls + (ten ? ' ten' : '') + ' ' + L.cls(fin, +s.grade) + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
+    const html = '<button class="slab ' + cls + (ten ? ' ten' : '') + ' ' + L.cls(fin, +s.grade) + L.caseCls(s) + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
       '<span class="slab-label">' + L.mark(fin, +s.grade) + '<span class="slab-txt"><i>' + L.KICKER + '</i><b>' + L.name(c.name, fin) + '</b>' + numberLine(s) + '</span>' +
       '<span class="slab-grade"><b>' + esc(s.grade) + '</b><i>' + (ten ? 'GEM MINT' : 'GRADE') + '</i></span></span>' +
       '<span class="slab-card">' + (H ? H.layers(slabCard(s, c), c.id, { glare: false }) : slabCard(s, c)) + '</span>' +

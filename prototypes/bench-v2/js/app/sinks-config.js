@@ -43,10 +43,10 @@
 
     /* ---------- Phase 2: Slab Studio (js/app/studio.js) ----------
        Paid per slab. Every change costs the price again, also back to Clear. The first option is the free default.
-       Design, 8 Dec: only the case changes colour (the label is never altered); a Wavey 10 can be recased too (Gandalf, 8 Dec;
-       the screen must first bring the 5% damage risk: docs/proto-bench-v2/RELEASE-coin-sinks.md). */
+       Design, 8 Dec: only the case changes colour (the label is never altered); a Wavey 10 can be recased too (Gandalf, 8 Dec).
+       risk: every swap has this chance the card gets damaged and loses `step` of a grade (js/app/studio.js). */
     studio: {
-      case: { price: 500, level: 5, options: ['clear', 'frost', 'midnight', 'red'], names: { clear: 'Clear', frost: 'Frost White', midnight: 'Midnight Black', red: 'Obby Red' } }
+      case: { price: 500, level: 5, risk: { chance: 0.05, step: 0.5 }, options: ['clear', 'frost', 'midnight', 'red'], names: { clear: 'Clear', frost: 'Frost White', midnight: 'Midnight Black', red: 'Obby Red' } }
     },
 
     /* ---------- Phase 5: autographs (js/app/signing.js) ----------

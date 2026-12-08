@@ -11,7 +11,7 @@ const FILES = ['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 
   'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js', 'js/market/resale.js', 'js/market/heat.js',
   'js/market/buy-hold.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js',
   'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/undo-local.js', 'js/market/service.js',
-  'js/app/profile-worth.js', 'js/app/slab-extras.js', 'js/app/studio.js', 'js/app/signing.js', 'js/app/ruil.js',
+  'js/app/profile-worth.js', 'js/app/slab-look.js', 'js/app/slab-extras.js', 'js/app/studio.js', 'js/app/signing.js', 'js/app/ruil.js',
   'js/market/sign-local.js', 'js/market/ruil-local.js'];
 const store: Record<string, string> = {};
 const localStorage = { getItem: (k: string) => (k in store ? store[k] : null), setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } };
@@ -43,6 +43,7 @@ beforeEach(() => {
   Object.keys(store).forEach((k) => delete store[k]);
   clock = WED; book = []; events = [];
   W.realNow = () => clock; W.rng = rng(7); W.reset(); Save.reset();
+  Studio.rng = () => 0.99;   // no swap damage unless a test asks for it
   Save.create('Gandoe');
   coins(100000);
   setLevel(99);
@@ -128,6 +129,79 @@ describe('Slab Studio', () => {
     expect(Extras.copy({ studio: { case: '"><img>', foil: 'silver', names: ['A'] }, signedBy: 'coert', ruil: null }, {})).toEqual({});
     const signed = { signedBy: 'player', sign: { x: 5, y: 0.5, r: 'x', name: '  A   B  ' + 'x'.repeat(99) } };
     expect(Extras.copy(signed, {})).toEqual({ signedBy: 'player', sign: { x: 0.5, y: 0.5, r: 0, at: 0, name: ('A B ' + 'x'.repeat(99)).slice(0, 20) } });
+  });
+});
+
+describe('Slab Studio: the damage risk (Gandalf, 8 Dec)', () => {
+  const gradeOfSlab = (id: string) => [slab(id).grade, Cp.gradeOf(slab(id).scores)];
+  const number = async (id: string) => {
+    const no = (await M.claimTopper(slab(id))).no;
+    Save.changeMe((p: any) => { p.slabs.find((s: any) => s.id === id).topper = ctx.MosjesToppers.stamp(no); });
+    return no;
+  };
+
+  it('is 5%, told before you pay, also when you go back to Clear', () => {
+    const id = give({});
+    expect(Studio.plan(me(), id, { case: 'red' }).risk).toEqual({ chance: 0.05, from: 10, to: 9.5, no: 0 });
+    Studio.rng = () => 0.05;   // just outside the 5%
+    expect(Studio.buy(id, { case: 'red' }).damaged).toBeNull();
+    expect(slab(id).grade).toBe(10);
+    Studio.rng = () => 0.0499;
+    expect(Studio.buy(id, { case: 'clear' }).damaged).toEqual({ chance: 0.05, from: 10, to: 9.5, no: 0 });
+    expect(gradeOfSlab(id)).toEqual([9.5, 9.5]);
+    expect(slab(id).studio).toBeUndefined();
+    expect(me().coins).toBe(100000 - 1000);
+  });
+  it('hurts only the corners or the surface, and nothing else', () => {
+    const id = give({ grade: 8, scores: { centering: 8, corners: 9, surface: 10, print: 8.5, v: 3 } });
+    Studio.rng = () => 0;
+    Studio.buy(id, { case: 'frost' });
+    expect(slab(id).scores).toEqual({ centering: 8, corners: 9, surface: 7.5, print: 8.5, v: 3 });
+    expect(gradeOfSlab(id)).toEqual([7.5, 7.5]);
+  });
+  it('takes the "No." from a damaged 10, and that number is never given out again', async () => {
+    const a = give({ cardId: 'gym' }), b = give({ cardId: 'gym' });
+    expect([await number(a), await number(b)]).toEqual([1, 2]);
+    expect(Studio.plan(me(), a, { case: 'red' }).risk.no).toBe(1);
+    Studio.rng = () => 0;
+    expect(Studio.buy(a, { case: 'red' }).damaged.no).toBe(1);
+    expect(slab(a).topper).toBeUndefined();
+    expect(ctx.MosjesToppers.numbered(slab(a))).toBe(false);
+    expect(await number(give({ cardId: 'gym' }))).toBe(3);
+  });
+  it('drops a Wavey or Dubbel zien 9.5 to 9, and nothing raises it again', () => {
+    for (const finish of ['wavey', 'dubbel']) {
+      const id = give({ finish, grade: 9.5 });
+      Studio.rng = () => 0;
+      Studio.buy(id, { case: 'midnight' });
+      Save.changeMe((p: any) => { Cp.upgradeAll(p); });
+      expect(gradeOfSlab(id)).toEqual([9, 9]);
+    }
+  });
+  it('also fits slabs from before half grades and slabs without scores', () => {
+    const old = give({ grade: 9.5, scores: { centering: 9, corners: 10, surface: 10, print: 10, v: 2 } });
+    const bare = give({ grade: 7, scores: undefined });
+    Studio.rng = () => 0;
+    Studio.buy(old, { case: 'red' });
+    Studio.buy(bare, { case: 'red' });
+    expect(gradeOfSlab(old)).toEqual([9, 9]);
+    expect(gradeOfSlab(bare)).toEqual([6.5, 6.5]);
+  });
+  it('keeps an autograph on the slab, and a grade 1 can not get worse', () => {
+    const signed = give({ grade: 8, signedBy: 'player', sign: { x: 0.5, y: 0.5, r: 0, at: 1, name: 'Gandoe' } }), poor = give({ grade: 1 });
+    Studio.rng = () => 0;
+    Studio.buy(signed, { case: 'red' });
+    expect(slab(signed)).toMatchObject({ grade: 7.5, signedBy: 'player', sign: { name: 'Gandoe' } });
+    expect(Studio.plan(me(), poor, { case: 'red' }).risk).toBeNull();
+    expect(Studio.buy(poor, { case: 'red' }).damaged).toBeNull();
+    expect(slab(poor).grade).toBe(1);
+  });
+  it('draws only the known case colours', () => {
+    const L = ctx.MosjesSlabLook;
+    expect(L.caseCls({ studio: { case: 'frost' } })).toBe(' cs cs-frost');
+    expect(L.caseCls({ studio: { case: 'clear' } })).toBe('');
+    expect(L.caseCls({ studio: { case: '"><img>' } })).toBe('');
+    expect(L.caseCls({})).toBe('');
   });
 });
 
