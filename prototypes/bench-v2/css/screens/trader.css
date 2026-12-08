@@ -1,7 +1,7 @@
 /* Bench v2: the Weekend Trader (design-weekend-trader.md and the Trader boards, 8 Dec). No borders: fill and glow. */
 .trader-page { --tr-prize: 190px; --tr-thumb: 92px; --tr-pk: calc((min(100vw, 430px) - 92px) / 3); --tr-given: 132px; --tr-big: min(240px, 66vw); }
 
-#screen .trader-page .app-head .app-title { white-space: normal; overflow: visible; text-overflow: clip; font-size: 18px; }   /* "Weekend Trader" wraps, never cut */
+#screen .trader-page .app-head .app-title { white-space: normal; overflow: visible; text-overflow: clip; font-size: 18px; }   /* "Daggoe Van Obby" wraps, never cut */
 @media (min-width: 1100px) { #screen .trader-page .app-head .app-title { font-size: 26px; } }
 
 .tr-who { display: flex; gap: 12px; align-items: center; }
