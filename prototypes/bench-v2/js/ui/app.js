@@ -65,6 +65,8 @@
   /* Leaving the #game route: stop the bot, pop-ups and sheets, and drop the game. */
   UI.leaveGame = function () {
     const st = UI.st;
+    /* Already won or lost, with the last moments still playing (Back, or a menu tap): save the result before it goes. */
+    if (st.g && st.g.phase === 'over' && !st.recorded && !st.ended) { st.recorded = true; if (UI.onGameOver) UI.onGameOver(st.g); }
     UI.clearPopups(); UI.clearFx(); clearTimeout(st.botTimer); st.botTimer = null;
     UI.closeSheet();
     st.g = null; st.pick = null; st.ended = false; st.auto = null;
