@@ -179,7 +179,7 @@
   }
 
   /* Leaving #packs ends a running build-up (never inside dropOld: draw() calls it on every redraw). */
-  function leave() { if (teasing()) MomentFx.cancel(); dropOld(); }
+  function leave() { if (teasing()) MomentFx.cancel(); if (global.MosjesTear) global.MosjesTear.release(); dropOld(); }
 
   Shell.route('packs', { render, needsPlayer: true, leave });
 })(window, window.Shell, window.MosjesSave, window.MosjesStore, window.MosjesCards, window.MosjesRip, window.MosjesReveal);
