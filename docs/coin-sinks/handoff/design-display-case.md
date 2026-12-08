@@ -2,7 +2,7 @@
 
 Canvas, board 4: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF (private to Gandalf).
 
-**Status: the direction is decided, the drawing is not signed off yet.** This replaces the three Vitrine options
+**Status: decided, 4 across on a phone. It can be built.** This replaces the three Vitrine options
 (shelves, glass cabinet, one big).
 
 ## Said by Gandalf (8 Dec)
@@ -10,12 +10,14 @@ Canvas, board 4: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF (private to G
 - The **paid** display shows more slabs, about **12 at most**, in a **case / frame** like a real one: a black shadow box
   with the slabs seated in cut-outs, in a tidy grid (Gandalf sent a photo of a 4 × 3 frame).
 
-## Drawn (design's proposal, not signed off)
+- **On a phone: 4 across**, all 12 on one screen (picked over 3 across).
+
+## As drawn (explained to Gandalf with the phone question; no changes asked)
 - Once bought, the frame takes the place of the 3-slab row. No coin values under the slabs; tap a slab to open it.
 - It grows with the prices already in `PLAN.md`: **6** = 3 × 2 (25.000), **9** = 3 × 3 (100.000), **12** = 4 × 3 by
   adding a **rented column** on the right (40.000 a week).
-- Open question: the phone. **A** (design's pick): 4 across like the photo, slabs about 74px, all on one screen, only
-  the grade really reads. **B**: 3 across, 4 rows, slabs about 100px, the rented 3 are then the bottom row.
+- Phone: the 12-slab case has slabs about 74px wide, so only the grade really reads. 6 and 9 are 3 across and bigger
+  (about 100px). Computer: about 172px.
 - Own view: an empty hole shows "+". A friend sees the frame only: no locks, prices or rent tags.
 - Rented holes are lit gold from below; the days left and the auto-renew switch sit under the case.
 - Rent lapses: the case is 3 × 3 again and the 3 slabs are safe in the Vault.

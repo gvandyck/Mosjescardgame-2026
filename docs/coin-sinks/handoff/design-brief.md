@@ -1,7 +1,8 @@
 # Design brief: coin sinks screens (design chat, 8 Dec 2026)
 
 Canvas: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF (private to Gandalf).
-Status: **the slab header and the signature are picked** (`design-slab-label.md`, `design-signature.md`). Don't build
+Status: **picked: slab header, signature, display case** (`design-slab-label.md`, `design-signature.md`,
+`design-display-case.md`). Don't build
 anything else until a `design-<item>.md` says what Gandalf picked.
 
 | Section on the canvas | Options | Design's pick (not signed off) |
@@ -12,7 +13,7 @@ anything else until a `design-<item>.md` says what Gandalf picked.
 | 3 Label foil | A foil frame, B foil letters, C foil end with the Obby mark | A |
 | 3 Engraving | A etched, B metal plate, C full sentence per owner | A |
 | 3 Studio screen | A tabs under a big slab, B one list | A |
-| 4 Display case (was Vitrine) | **direction set:** a black frame, 12 at most (`design-display-case.md`). Phone: A 4 across, B 3 across | A |
+| 4 Display case (was Vitrine) | **picked:** black frame, 6 / 9 / 12, 4 across at 12 on a phone (`design-display-case.md`) | done |
 
 ## Already decided by Gandalf (8 Dec)
 - The design chat draws the signature; it says "Obby House".
