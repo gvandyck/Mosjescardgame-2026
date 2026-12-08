@@ -2,9 +2,10 @@
 
 Canvas, board 5: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF (private to Gandalf).
 
-**Status: drawn, waiting for Gandalf's pick (pen colour). Don't build it yet.**
+**Status: decided. It can be built.**
 
 ## Said by Gandalf
+- **The player chooses the pen: silver 100.000, gold 150.000** (8 Dec: "player chooses. Silver 100k Gold 150k").
 - The paid autograph at the Weekend Trader (100.000) writes **your own name** on a slab.
 - Draw how any player's name looks as a handwritten autograph (8 Dec).
 
@@ -13,7 +14,7 @@ Canvas, board 5: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF (private to G
 - **No third font.** `signature/hand-name.js` writes any name from its own stroke letters (a to z, A to Z, digits,
   `- . ' _ &`, é è ë ê ñ), with a run-out and a dot at the end.
 - A long name is written smaller, never cut. A short name does not grow past a set size.
-- Pen: **A silver** (design's pick, same as Obby House) or B gold.
+- Pens: silver (same as Obby House) and gold. "Obby House" itself stays silver.
 
 ## CSS / code notes
 - `MosjesHand.svg(name, slabWidth, slab.sign, uniqueId, 'silver' | 'gold')` returns the `<svg>`; put it inside `.mslab`
@@ -24,6 +25,10 @@ Canvas, board 5: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF (private to G
   "You need a name to sign." The name is only used as drawn paths and an escaped `aria-label`.
 
 ## Check with code (`feature/slab-extras`)
+**Price by pen** (replaces the single 100.000): the pen has to be saved with the autograph (suggestion:
+`slab.sign.ink = 'silver' | 'gold'`, absent = silver), `signSlab` takes the pen, and `sinks-config.js` and
+`firestore.rules` need both prices. Design assumes the 5 a weekend count covers both pens together.
+
 `signing.js` trims a name with `.slice(0, 20)`, which can cut it mid-word. Gandalf does not want names cut. Better:
 refuse a name over the limit, or trim at the last whole word.
 

@@ -1,7 +1,7 @@
 # Design brief: coin sinks screens (design chat, 8 Dec 2026)
 
 Canvas: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF (private to Gandalf).
-Status: **all of priority 1 is picked** (`design-slab-label.md`, `design-signature.md`,
+Status: **all of priority 1, and the Weekend Trader with the autograph, are picked** (`design-slab-label.md`, `design-signature.md`,
 `design-slab-studio.md`, `design-display-case.md`). Don't build
 anything else until a `design-<item>.md` says what Gandalf picked.
 
@@ -14,8 +14,8 @@ anything else until a `design-<item>.md` says what Gandalf picked.
 | 3 Engraving | **dropped** | gone |
 | 3 Studio screen | swatches and Pay only (`design-slab-studio.md`) | done |
 | 4 Display case (was Vitrine) | **picked:** black frame, 6 / 9 / 12, 4 across at 12 on a phone (`design-display-case.md`) | done |
-| 5 Your autograph | silver or gold pen (`design-autograph.md`) | silver |
-| 6 and 7 Weekend Trader | one page or two tabs (`design-weekend-trader.md`) | one page |
+| 5 Your autograph | **picked:** the player chooses: silver 100.000, gold 150.000 (`design-autograph.md`) | done |
+| 6 and 7 Weekend Trader | **picked:** one page (`design-weekend-trader.md`) | done |
 
 ## Already decided by Gandalf (8 Dec)
 - The design chat draws the signature; it says "Obby House".
@@ -38,7 +38,7 @@ anything else until a `design-<item>.md` says what Gandalf picked.
 
 **`feature/slab-extras`**
 - The `blocked` texts `signInfo` can return, and the day the weekly signature counter resets.
-- Drawn, waiting for picks: the Weekend Trader screen (design-weekend-trader.md) and a player's own-name autograph (design-autograph.md).
+- Picked: the Weekend Trader screen (design-weekend-trader.md) and a player's own-name autograph (design-autograph.md).
 
 **`feature/profile-flex`** (Vitrine, trophies, rent)
 - Vitrine save fields, how slot order is chosen, and what happens when a shown slab is sold or listed.

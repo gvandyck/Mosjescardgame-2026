@@ -172,6 +172,8 @@ A special trader who takes **slabs**, not coins, and gives **Traded Slabs** you 
 - Anti-cheat: the rules check that handed-in slabs existed in your save and match the request.
 
 ### Phase 5: Gesigneerd
+**Newer rule (Gandalf, 8 Dec):** your own name, at the Weekend Trader only: silver 100.000, gold 150.000
+(`handoff/design-autograph.md`).
 Have a slab signed.
 
 **For now: one Obby signature** (Gandalf, 8 Dec: "We will make a Obby signature that gets placed on it for now").
