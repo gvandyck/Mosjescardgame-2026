@@ -34,11 +34,11 @@ still uncommitted there. **At merge: if the two copies differ, take theirs.** I 
 `vitest run tests/proto-bench-v2` 385 passed; Playwright `looks` and `store` 10 passed at 395px and 1920x1080.
 Before the rent card swap, also Auto battle, profile, level, nav, shell, effects and Home specs (all passed).
 
-## Gandalf has not answered yet (built with these)
-1. Sleeves are not sold: they have no art and the battle shows no card backs.
-2. Only the 4 playmats with Place art are sold (Gym, Arcade, Bank Chilling, Woonkamer). Het Podium and Ronnie's
-   Kitchen (the rented ones) appear by themselves once their card has art.
-3. Pictures cost 50.000 each; the placeholder pictures without art are removed.
+## Gandalf's answers (8 Dec), already built this way
+1. Sleeves: left out until there is art.
+2. Playmats: sell the four with art (Gym, Arcade, Bank Chilling, Woonkamer). Het Podium and Ronnie's Kitchen (the
+   rented ones) appear by themselves once their card has art.
+3. Pictures: all 10 at 50.000; the placeholder pictures without art are removed.
 
 ## Not done
 Home's top bar still shows initials. No Market sales history. The turning frames are not timed on a real phone.
