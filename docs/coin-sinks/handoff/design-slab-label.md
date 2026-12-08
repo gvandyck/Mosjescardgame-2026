@@ -4,7 +4,7 @@ Canvas, board 1: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF
 Phone builder (switch and reorder the header lines): https://claude.ai/artifact/6y3XSeK8XFyJfCayRCmgMn
 Both are private to Gandalf.
 
-**Status: decided, header A. It can be built.** The signature on it is still open: see `design-signature.md`.
+**Status: decided, header A. It can be built.** The signature on a signed slab is in `design-signature.md`.
 
 ## Decided by Gandalf (8 Dec)
 - **"No. 3" sits under the 10** (below the grade number, where "GEM MINT" sat).

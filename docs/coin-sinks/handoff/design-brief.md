@@ -1,13 +1,13 @@
 # Design brief: coin sinks screens (design chat, 8 Dec 2026)
 
 Canvas: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF (private to Gandalf).
-Status: **the slab header is picked** (A, see `design-slab-label.md`); the signature is in round 2
-(`design-signature.md`). Don't build anything else until a `design-<item>.md` says what Gandalf picked.
+Status: **the slab header and the signature are picked** (`design-slab-label.md`, `design-signature.md`). Don't build
+anything else until a `design-<item>.md` says what Gandalf picked.
 
 | Section on the canvas | Options | Design's pick (not signed off) |
 |---|---|---|
 | 1 Slab header, round 2 | **picked: A** (name + Cert, grade right, No. under a 10) | done |
-| 2 Signature, round 2 | "Obby House" across the slab: place, handwriting, ink (`design-signature.md`) | B, A, A |
+| 2 Signature | **picked:** "Obby House", quick, silver, just under the header (`design-signature.md`) | done |
 | 3 Case colour | A tinted plastic, B coloured rim, C solid shell | A |
 | 3 Label foil | A foil frame, B foil letters, C foil end with the Obby mark | A |
 | 3 Engraving | A etched, B metal plate, C full sentence per owner | A |
