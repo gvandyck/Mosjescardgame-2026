@@ -133,7 +133,7 @@
       return read(() => {
         const now = F.now(), t = (F.world || {}).trending, s = seen();
         const open = weekDeals().filter((d) => !d.soldTo && d.ends > now), mine = F.me.offers;
-        return Object.assign({ now, trending: t && now >= t.starts && now < t.ends ? F.clone(t) : null, newDeals: open.filter((d) => !s[d.id]).length, newOffers: mine && mine.week === T().cycleKey(now, cyc()) ? mine.list.filter((o) => !o.done && !s[o.id]).length : 0 },
+        return Object.assign({ now, trending: t && now >= t.starts && now < t.ends ? F.clone(t) : null, newDeals: open.filter((d) => !s[d.id]).length, newOffers: mine && mine.week === T().cycleKey(now, cyc()) ? mine.list.filter((o) => !o.done && !s[o.id] && F.settle(F.view(), now, o).ok).length : 0 },
         R().news({ shelf: F.stock.map(shelf), sales: F.sales, since: since || 0, now }));
       }, { now: F.now(), trending: null, newDeals: 0, newOffers: 0, since: 0, hot: [], away: [], fresh: 0 });
     },
