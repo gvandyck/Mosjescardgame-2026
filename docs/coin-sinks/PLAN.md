@@ -121,12 +121,10 @@ about the same speed for an hour of normal play (tune in the config after the le
 
 ### Phase 2: Slab Studio
 Pay to customise a slab. Paid **per slab**, so it never runs out.
-- **Case colour:** Clear (default, free), Obby red, Midnight, Smoke. 500 coins per slab.
-- **Label foil:** Silver foil, Obby red foil. 2,000 coins per slab. A grade 10's own label design stays. The foil
-  only changes the label's finish (see `DESIGN-TODO.md`).
-- **Engraving:** "Uit de collectie van Gandoe" on the bottom of the case. 5,000 coins. The engraving **stays when the
-  slab is sold**, so a slab shows who owned it before ("ex-Gandoe"). Later owners can add their name under it (max 3
-  lines).
+- **Case colour:** Current (default, free), Frost White, Midnight Black, Obby Red, as tinted plastic. 500 coins per slab.
+  (Gandalf, 8 Dec; a Wavey 10 keeps its black case.)
+- **No label foil** (Gandalf, 8 Dec): the label is the official grade and is never altered.
+- **Engraving is not in Slab Studio** (Gandalf, 8 Dec): the Slab Searcher does it, see phase 4.
 - Changing back or to another colour costs the price again.
 - Customisation does not change the slab's price.
 - Shown everywhere the slab is drawn: Slab Vault, slab page, Market, Profile showcase, a friend's profile.
@@ -151,6 +149,10 @@ On the shared Profile (friends can already open it).
 - Shared profile summary gets `trophies` (ids + tier) and up to 12 showcase slabs. Firestore rules bound both.
 
 ### Phase 4: Slab Searcher
+**Engraving (Gandalf, 8 Dec):** while the Slab Searcher is visiting, he engraves "Uit de collectie van Gandoe" on a metal
+name plate on a slab, for **100,000 coins**. The name **stays when the slab is sold**; later owners can add theirs (3 names,
+then it is full).
+
 A special trader who takes **slabs**, not coins, and gives **Traded Slabs** you can't get anywhere else.
 - **Visits** once a week: Friday 18:00 to Sunday 23:59 (Amsterdam). The Lobby and the Market announce it.
 - Each visit has **3 requests** (the same for every player; each player can do each request once per visit). Examples:

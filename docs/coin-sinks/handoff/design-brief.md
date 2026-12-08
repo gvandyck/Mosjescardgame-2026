@@ -1,8 +1,8 @@
 # Design brief: coin sinks screens (design chat, 8 Dec 2026)
 
 Canvas: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF (private to Gandalf).
-Status: **picked: slab header, signature, display case** (`design-slab-label.md`, `design-signature.md`,
-`design-display-case.md`). Don't build
+Status: **all of priority 1 is picked** (`design-slab-label.md`, `design-signature.md`,
+`design-slab-studio.md`, `design-display-case.md`). Don't build
 anything else until a `design-<item>.md` says what Gandalf picked.
 
 | Section on the canvas | Options | Design's pick (not signed off) |
@@ -11,13 +11,13 @@ anything else until a `design-<item>.md` says what Gandalf picked.
 | 2 Signature | **picked:** "Obby House", quick, silver, just under the header (`design-signature.md`) | done |
 | 3 Case colour | **picked:** tinted plastic: Current, Frost White, Midnight Black, Obby Red (`design-slab-studio.md`) | done |
 | 3 Label foil | **dropped:** labels are never altered | gone |
-| 3 Engraving | metal plate liked; may be left out (`design-slab-studio.md`) | open |
+| 3 Engraving | **picked:** metal name plate, at the Slab Searcher on weekends, 100.000 (`design-slab-studio.md`) | done |
 | 3 Studio screen | swatches, Pay, Obby signature (`design-slab-studio.md`) | done |
 | 4 Display case (was Vitrine) | **picked:** black frame, 6 / 9 / 12, 4 across at 12 on a phone (`design-display-case.md`) | done |
 
 ## Already decided by Gandalf (8 Dec)
 - The design chat draws the signature; it says "Obby House".
-- A Wavey 10 keeps its black case: **no case colour for it** (label foil, engraving and signature still work).
+- A Wavey 10 keeps its black case: **no case colour for it** (engraving and signature still work).
   `feature/slab-extras`: please check `MosjesStudio.plan` refuses a case colour on a Wavey 10.
 
 ## What design assumes (say so in your `code-*.md` if it is wrong)
