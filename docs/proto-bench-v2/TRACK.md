@@ -8,7 +8,7 @@ is on by itself. The Market menu item counts the tracked cards you can get now; 
 | Place | Badge | Message |
 |---|---|---|
 | Shelf (also what traders and Daggoe Van Obby put back), friends' listings, Daily Deals, loose cards | yes | yes |
-| Daggoe Van Obby's prize, Friday 18:00 to Sunday (counts as a Wavey slab) | until you did that trade | once a weekend |
+| Daggoe Van Obby's prize, on his evening from 18:00 (counts as a Wavey slab) | until you did that trade | once a visit |
 | Your own Trade offers | yes | only for an offer you have not opened yet |
 
 Trade offers are made by your own game when you open the Market that day, so the sender can't announce one before that.

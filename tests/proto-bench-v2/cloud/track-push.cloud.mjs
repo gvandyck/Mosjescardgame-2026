@@ -38,8 +38,8 @@ const got = (to) => posts.filter((p) => p.to === to).map((p) => p.card + ' | ' +
 const clear = () => fetch('http://127.0.0.1:8080/emulator/v1/projects/' + PROJECT + '/databases/(default)/documents', { method: 'DELETE' });
 
 const g = game();
-const T = Date.UTC(2026, 11, 11, 16, 45);   // Friday 11 December, 17:45 in Amsterdam: just before the trader's first visit
 const MIN = 60000;
+const T = g.MosjesRuil.hours(Date.UTC(2026, 11, 9, 12)).opensAt - 15 * MIN;   // 15 minutes before the trader's first visit
 const WEEK = g.MosjesRuil.hours(T).week;
 const PRIZE = g.MosjesRuil.visit(WEEK).requests[0].prize;
 const [SHELF, LISTED, DEAL, LOOSE, OFFER, HANDED, QUICK] = g.MOSJES_DECK.cards.map((c) => c.id).filter((id) => id !== PRIZE);
@@ -66,7 +66,7 @@ describe('the push sender', () => {
     expect(Object.keys((await db.get('benchPush/ann')).subs).sort()).toEqual(['a', 'c']);
     expect((await db.get('site/push')).key).toBeTruthy();
 
-    // 18:07. Something new in every place; Daggoe Van Obby is in town and nobody has opened the game yet.
+    // 18:07 on his day. Something new in every place; Daggoe Van Obby is in town and nobody has opened the game yet.
     const now = T + 22 * MIN, ends = T + 30 * 24 * 3600000;
     await db.set('stock/n1', { cardId: SHELF, grade: 10, finish: 'normal', inAt: now });                         // the shelf
     await db.set('listings/l1', { status: 'open', seller: 'cat', at: now, ends, slab: { cardId: LISTED, grade: 8 } });   // a friend's listing

@@ -57,7 +57,7 @@
     return true;
   }
 
-  /* The Weekend Trader while he is in town. His requests are read once a weekend; what you did is in your save. */
+  /* The Weekend Trader while he is in town. His requests are read once a visit; what you did is in your save. */
   let town = null;
   async function visit(M, now) {
     const R = global.MosjesRuil;
