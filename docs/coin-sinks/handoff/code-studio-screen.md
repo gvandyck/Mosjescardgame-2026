@@ -36,7 +36,7 @@ New: `js/app/studio-ui.js`, `css/screens/studio.css`, `css/slab-cases.css`, `tes
 ## Tests run
 - Browser: `studio.spec`, `slabs.spec`, `slab-numbers.spec`, `profile.spec`: 39 passed.
 - Unit: slab-sinks, level, ledger, market, market-online, market-loops: 121 passed.
-- Not the full suite. A broader run that was cut short showed one failure in `monsteros.spec.js:61` (a battle test, not looked into).
+- Not the full suite.
 - Not run here: the emulator rules tests (no rules change).
 
 ## Merged since
@@ -44,3 +44,6 @@ New: `js/app/studio-ui.js`, `css/screens/studio.css`, `css/slab-cases.css`, `tes
 `studio.spec` + `slabs.spec` + `trader.spec` 21 passed, the Collection specs 17 passed.
 Dry-run merge with `claude/screen-showcase-179e6f` 7ed4e809: clean. With `ui/shop-screen` fa16e110: one conflict in
 `index.html`, between the Trader's stylesheet line and the shop's three (it happens against `bench-live` alone too): keep all.
+
+Later `origin/bench-live` fb4d1236 (pack rip sound) was merged in, also without conflicts. Re-run on its own `BENCH_PORT`:
+69 browser tests passed (studio, slabs, slab numbers, Trader, profile, Collection, tear sound, monsteros) and the 121 unit tests.
