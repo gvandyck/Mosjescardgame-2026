@@ -1,7 +1,7 @@
 # Design brief: coin sinks screens (design chat, 8 Dec 2026)
 
 Canvas: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF (private to Gandalf).
-Status: **all of priority 1, and the Weekend Trader with the autograph, are picked** (`design-slab-label.md`, `design-signature.md`,
+Status: **priority 1, the Weekend Trader with the autograph, and trophies, level and pictures are picked** (`design-slab-label.md`, `design-signature.md`,
 `design-slab-studio.md`, `design-display-case.md`). Don't build
 anything else until a `design-<item>.md` says what Gandalf picked.
 
@@ -16,6 +16,10 @@ anything else until a `design-<item>.md` says what Gandalf picked.
 | 4 Display case (was Vitrine) | **picked:** black frame, 6 / 9 / 12, 4 across at 12 on a phone (`design-display-case.md`) | done |
 | 5 Your autograph | **picked:** the player chooses: silver 100.000, gold 150.000 (`design-autograph.md`) | done |
 | 6 and 7 Weekend Trader | **picked:** one page (`design-weekend-trader.md`) | done |
+| 8 Trophy cabinet | **picked:** black cabinet (`design-trophies.md`) | done |
+| 9 Player level | **picked:** ring badge, thin XP line, titles stay (`design-level.md`) | done |
+| 10 Profile pictures | **picked:** rounded square, first letter, foil is a frame (`design-pictures.md`) | done |
+| 11 Rented things | drawn, no options (`design-pictures.md`) | done |
 
 ## Already decided by Gandalf (8 Dec)
 - The design chat draws the signature; it says "Obby House".
