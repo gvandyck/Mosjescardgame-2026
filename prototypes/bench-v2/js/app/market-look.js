@@ -39,7 +39,7 @@
       '<div class="detail-cols"><div class="detail-stage ' + S().tier(s.grade) + '">' + S().slab(s, { width: 'var(--detail-w)', holo: true }) + '</div>' +
       '<div class="detail-side"><div class="detail-head"><p class="eyebrow">' + esc(o.title || 'On the Market') + (o.who ? ' · ' + esc(o.who) : '') + '</p>' +
       '<h2>' + esc(d.name) + (d.epithet ? ' <span>' + esc(d.epithet) + '</span>' : '') + '</h2>' +
-      '<p class="sh-grade"><span class="num' + (s.grade === 10 ? ' slab-rainbow' : '') + '">' + s.grade + '</span>' + esc(S().labelOf(s.grade)) +
+      '<p class="sh-grade"><span class="num' + (s.grade === 10 ? ' slab-rainbow' : '') + '">' + esc(s.grade) + '</span>' + esc(S().labelOf(s.grade)) +
       (s.finish !== 'normal' ? ' · ' + esc(U().FIN[s.finish]) : '') + '</p>' + global.MosjesTopTier.tag(s.cardId) + '</div>' +
       '<section class="glass report"><div class="rp-head"><h3>Grade report</h3></div>' +
       '<div class="parts">' + report(s) + '</div></section>' +

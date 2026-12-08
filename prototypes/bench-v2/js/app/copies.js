@@ -40,6 +40,15 @@
      part scores go in steps of ½ (a half flaw is a smaller mark: a slight shift, a light corner scuff, a faint crease or
      scrape), and the grade is simply the lowest part. Copies from before (v 2, whole scores) keep the rule below. */
   const half = (x) => Math.max(1, Math.min(10, Math.round((+x || 0) * 2) / 2));
+  /* A report can come from another player (a bought copy or slab): only numbers 0..10 are ever kept or shown. A good
+     report is handed back untouched; anything else becomes `fallback` (the printed grade; 1 for a loose copy). */
+  const isScore = (x) => typeof x === 'number' && x >= 0 && x <= 10;
+  function report(s, fallback) {
+    if (s && PARTS.every((k) => isScore(s[k]))) return s;
+    const out = { v: s && s.v === 3 ? 3 : 2 };
+    PARTS.forEach((k) => { out[k] = s && isScore(s[k]) ? s[k] : half(fallback); });
+    return out;
+  }
   function gradeOf(s) {
     if (s && s.v === 3) return Math.min.apply(null, PARTS.map((k) => half(s[k])));
     const v = PARTS.map((k) => Math.max(1, Math.min(10, s[k] | 0))), lo = Math.min.apply(null, v);
@@ -112,6 +121,7 @@
   /* Put an existing copy in (in a changeMe), e.g. a loose card bought on the Market: its scores stay as they are. */
   function put(p, id, copy) {
     const l = ensure(p, id), c = Object.assign({}, copy);
+    c.scores = report(c.scores, 1);
     if (!c.uid || l.some((x) => x.uid === c.uid)) c.uid = newUid();
     l.push(c);
     count(p)(id);
@@ -153,5 +163,5 @@
   }
   const bestCopy = (p, id) => list(p, id)[bestIndex(p, id)] || null;
 
-  global.MosjesCopies = { like, FINISHES, NAMES, FINISH_RANK, rank, ODDS, PARTS, rollGrade, rollScores, scoresFor, gradeOf, half, flawWord, add, put, take, sync, list, foil, best, bestIndex, bestCopy, gradeOfCopy, ids, spread, upgrade, upgradeAll, needsUpgrade };
+  global.MosjesCopies = { like, FINISHES, NAMES, FINISH_RANK, rank, ODDS, PARTS, rollGrade, rollScores, scoresFor, gradeOf, half, report, flawWord, add, put, take, sync, list, foil, best, bestIndex, bestCopy, gradeOfCopy, ids, spread, upgrade, upgradeAll, needsUpgrade };
 })(window);
