@@ -1,0 +1,122 @@
+/* Bench v2: the Trofeeënkast on the Profile (design board 8): the black cabinet with De Gouden Mos on top and the trophies
+   4 across; a tap shows the three tiers and puts it in your cabinet; "All trophies" shows how far you are. A pale shape
+   with its price (reached, not paid) is yours only; friends see placed ones. Rules: js/app/trophy-cabinet.js, numbered.js.
+   MosjesCabinetUI.mount(slot, redraw) on your Profile; MosjesCabinetUI.friend(slot, flex) on a friend's. */
+(function (g, Shell, Save) {
+  'use strict';
+  const num = (n) => String(Math.max(0, Math.round(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const A = () => g.MosjesTrophyArt;
+  const coin = () => g.MosjesHead.coinIcon;
+  const price = (n) => '<span class="sc-price">' + coin() + num(n) + '</span>';
+  const MOS = () => g.MosjesSinks.flex.mos;
+  const mosArt = (cls) => '<span class="cab-mos ' + (cls || '') + '" aria-hidden="true"><i></i><b></b></span>';
+
+  /* ---------- the cabinet ---------- */
+  const cell = (id, tier, extra, tap) => {
+    const inner = A().svg(id, tier) + '<span>' + A().name(id) + '</span>' + (extra || '');
+    const cls = 'cab-cell' + (tier ? '' : ' ghost');
+    return tap ? '<button class="' + cls + '" data-tr="' + id + '">' + inner + '</button>' : '<div class="' + cls + '">' + inner + '</div>';
+  };
+  /* Full rows of 4, so the cabinet is always tidy. */
+  const grid = (cells) => '<div class="cab-grid">' + cells.join('') +
+    '<span class="cab-cell empty" aria-hidden="true"></span>'.repeat(cells.length ? (4 - cells.length % 4) % 4 : 4) + '</div>';
+  const cabinet = (top, cells) => '<div class="cab-wrap"><section class="cab" aria-label="Trophy cabinet">' + (top ? '<div class="cab-top">' + top + '</div>' : '') +
+    (cells.length || top ? grid(cells) : '') + '</section></div>';
+
+  function own(me) {
+    const mos = me.flex && me.flex.mos;
+    const top = mos ? mosArt() + '<span>De Gouden Mos<br>No. ' + (mos | 0) + '</span>'
+      : '<button class="cab-buy" data-tr-mos aria-label="De Gouden Mos, ' + num(MOS().price) + ' coins">' + mosArt('ghost') + '<span>De Gouden Mos</span>' + price(MOS().price) + '</button>';
+    const cells = g.MosjesTrophies.view(me).filter((v) => v.placed || v.reached)
+      .map((v) => cell(v.id, v.placed, v.placed ? '' : '<small>' + price(g.MosjesSinks.flex.trophies.price[v.reached - 1]) + '</small>', true));
+    return '<div class="pf-show-hd"><small>Trophy cabinet</small><button class="btn pf-choose" data-tr-all>All trophies</button></div>' + cabinet(top, cells);
+  }
+
+  /* ---------- the pop-ups (the one shared dialog, js/app/confirm.js) ---------- */
+  function pop(o) {
+    return g.MosjesConfirm.open({ title: o.title, html: o.html, ok: o.ok || 'OK', cancel: 'Close', onOpen: (el) => {
+      el.classList.add('sc-sheet');
+      const yes = el.querySelector('[data-c=yes]');
+      if (!o.ok) yes.hidden = true;
+      if (o.onOpen) o.onOpen(el);
+    } });
+  }
+  const bar = (have, need) => '<span class="sc-prog"><i style="width:' + Math.min(100, need ? have / need * 100 : 0) + '%"></i></span>';
+
+  async function trophy(id, redraw) {
+    const me = Save.me(), v = g.MosjesTrophies.view(me).find((x) => x.id === id);
+    const prices = g.MosjesSinks.flex.trophies.price, ready = v.reached > v.placed ? v.reached : 0;
+    const tiers = '<div class="sc-tiers">' + A().TIERS.map((t, i) => {
+      const tier = i + 1, has = v.placed === tier, got = v.reached >= tier;
+      return '<div class="sc-tier' + (has ? ' on' : '') + '">' + A().svg(id, got || has ? tier : 0) + '<b>' + t + '</b><span>' + A().step(id, tier) + '</span>' +
+        '<em>' + (has ? 'In cabinet' : got && tier > v.placed ? 'Reached' : price(prices[i])) + '</em></div>';
+    }).join('') + '</div>';
+    const next = Math.max(v.reached, v.placed) + 1;
+    const p = next <= 3 ? g.MosjesTrophyRules.progress(me, id, next) : null;
+    const cost = ready ? prices[ready - 1] : 0, short = cost - me.coins;
+    const html = '<p class="sc-about">' + A().about(id) + '</p>' + tiers +
+      (ready ? '<p class="sc-ready">' + A().TIERS[ready - 1] + ' is ready.</p>' : '') +
+      (ready && short > 0 ? '<p class="sc-short">You need ' + num(short) + ' more coins.</p>' : '') +
+      (p ? '<div class="sc-next"><span>Next: ' + A().TIERS[next - 1] + ' · ' + A().count(id, p.have, p.need) + '</span>' + bar(p.have, p.need) + '</div>' : '');
+    const yes = await pop({ title: A().name(id), html, ok: ready && short <= 0 ? 'Put it in my cabinet · ' + num(cost) : '' });
+    if (!yes) return;
+    let out = null;
+    Save.changeMe((q) => { out = g.MosjesTrophies.place(q, id, ready); });
+    if (out && out.error && g.UI) g.UI.toast(out.error);
+    redraw();
+  }
+
+  function all(redraw) {
+    const me = Save.me();
+    const rows = g.MosjesTrophies.view(me).map((v) => {
+      const ready = v.reached > v.placed, n = v.next;
+      const line = ready ? A().TIERS[v.reached - 1] + ' is ready' : n ? A().count(v.id, n.have, n.need) + ' for ' + A().TIERS[n.tier - 1] : 'Goud in your cabinet';
+      return '<button class="sc-row' + (ready ? ' ready' : '') + '" data-tr-row="' + v.id + '">' + A().svg(v.id, v.placed) +
+        '<span><b>' + A().name(v.id) + '</b><small>' + line + '</small>' + (n ? bar(n.have, n.need) : '') + '</span></button>';
+    }).join('');
+    pop({ title: 'All trophies', html: '<div class="sc-list">' + rows + '</div>', onOpen: (el) => {
+      el.querySelector('.sc-list').addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-tr-row]');
+        if (b) trophy(b.dataset.trRow, redraw);   // one dialog at a time: this closes the list
+      });
+    } });
+  }
+
+  async function mos(redraw) {
+    const key = MOS().key, sold = await g.MosjesNumberedStore.sold(key);
+    const me = Save.me();
+    if (!me || Shell.current() !== 'profile' || (me.flex && me.flex.mos)) return;
+    const short = MOS().price - me.coins;
+    const yes = await pop({ title: 'De Gouden Mos', ok: short <= 0 ? 'Buy De Gouden Mos' : '',
+      html: mosArt('big') + '<p class="sc-big">' + price(MOS().price) + '</p><p>Does nothing. Everyone sees it.</p>' +
+        (sold != null ? '<p class="sc-ready">You would be No. ' + (sold + 1) + '.</p>' : '') +
+        (short > 0 ? '<p class="sc-short">You need ' + num(short) + ' more coins.</p>' : '') });
+    if (!yes) return;
+    const out = await g.MosjesNumberedStore.buy(key);
+    if (g.UI) g.UI.toast(out.error || 'De Gouden Mos is yours: No. ' + out.no + '.');
+    if (Shell.current() === 'profile') redraw();
+  }
+
+  function mount(slot, redraw) {
+    if (!slot || !g.MosjesTrophies || !A()) return;
+    slot.innerHTML = own(Save.me());
+    slot.onclick = (ev) => {
+      ev.stopPropagation();
+      const t = ev.target.closest('[data-tr]');
+      if (t) { trophy(t.dataset.tr, redraw); return; }
+      if (ev.target.closest('[data-tr-all]')) { all(redraw); return; }
+      if (ev.target.closest('[data-tr-mos]')) mos(redraw);
+    };
+  }
+
+  /* A friend's cabinet is outside data: only trophies that exist, tiers 1 to 3. Nothing placed = no cabinet. */
+  function friend(slot, flex) {
+    if (!slot || !slot.isConnected || !g.MosjesTrophyRules || !A()) return;
+    const t = (flex && flex.trophies) || {}, no = flex && Number.isInteger(flex.mos) && flex.mos > 0 ? flex.mos : 0;
+    const cells = g.MosjesTrophyRules.ids().filter((id) => [1, 2, 3].includes(t[id])).map((id) => cell(id, t[id], '', false));
+    slot.innerHTML = cells.length || no
+      ? '<div class="pf-show-hd"><small>Trophy cabinet</small></div>' + cabinet(no ? mosArt() + '<span>De Gouden Mos<br>No. ' + no + '</span>' : '', cells) : '';
+  }
+
+  g.MosjesCabinetUI = { mount, friend };
+})(window, window.Shell, window.MosjesSave);
