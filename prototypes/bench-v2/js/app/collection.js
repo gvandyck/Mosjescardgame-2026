@@ -101,6 +101,7 @@
       '<span class="slab-label">' + L.mark(fin, +s.grade) + '<span class="slab-txt"><i>' + L.KICKER + '</i><b>' + L.name(c.name, fin) + '</b>' + numberLine(s) + '</span>' +
       '<span class="slab-grade"><b>' + esc(s.grade) + '</b><i>' + (ten ? 'GEM MINT' : 'GRADE') + '</i></span></span>' +
       '<span class="slab-card">' + (H ? H.layers(slabCard(s, c), c.id, { glare: false }) : slabCard(s, c)) + '</span>' +
+      (global.MosjesAutograph ? global.MosjesAutograph.html(s) : '') +
       (H ? H.caseGlare() : '') + (global.MosjesBuyUI ? global.MosjesBuyUI.wait(s, 'bh-wait') : '') + '</button>';
     return H ? H.wrap(html) : html;
   }
