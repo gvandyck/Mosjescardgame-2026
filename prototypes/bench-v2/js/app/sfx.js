@@ -7,6 +7,7 @@
   const KEY = 'mosjes.bench.sound';
   const SRC = { flute: 'audio/flute-reveal.mp3', cash: 'audio/cash-register.mp3', whoosh: ['audio/whoosh-a.mp3', 'audio/whoosh-b.mp3'] };
   const NAMES = [['on', 'On'], ['off', 'Off']];
+  const VOL = { flute: 0.35, whoosh: 0.45, cash: 1 };   // 0–1; the reveal sounds sit quieter (8 Dec, Gandalf: too loud)
   let memory = 'on';
   let lastFlute = 0;
 
@@ -25,9 +26,10 @@
   const on = () => read() === 'on';
 
   /* A new Audio each time, so two sounds can overlap. A blocked autoplay is ignored (the next tap works). */
-  function play(src) {
+  function play(src, vol) {
     if (!on()) return;
     const a = new global.Audio(src);
+    a.volume = vol == null ? 1 : vol;
     const p = a.play();
     if (p && p.catch) p.catch(() => { /* not allowed yet */ });
   }
@@ -35,10 +37,10 @@
     const now = Date.now();
     if (now - lastFlute < 900) return;   // "Reveal all" flips several at once: one fanfare
     lastFlute = now;
-    play(SRC.flute);
+    play(SRC.flute, VOL.flute);
   };
-  const whoosh = () => play(SRC.whoosh[Math.random() < 0.5 ? 0 : 1]);
-  const cash = () => play(SRC.cash);
+  const whoosh = () => play(SRC.whoosh[Math.random() < 0.5 ? 0 : 1], VOL.whoosh);
+  const cash = () => play(SRC.cash, VOL.cash);
 
   global.MosjesSfx = { NAMES, setting, on, flute, whoosh, cash };
 })(window);
