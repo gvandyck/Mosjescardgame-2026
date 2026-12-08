@@ -264,6 +264,10 @@ test('a hand-made entry with a card that does not exist is left off: the tab kee
   await call(a, 'getWeeklyDeals');
   const junk = '<img src=x onerror="window.__pwned=1">';
   await plant(request, 'swapPosts/junk', { owner: 'someone', ownerName: junk.slice(0, 20), at: 2, status: 'open', slab: { id: 'j', cardId: junk, grade: 9, cert: 5 } });
+  /* A real card with a date that breaks sorting, and a slab with a trap inside. */
+  const trap = { toString: 'x', valueOf: 'x' };
+  await plant(request, 'swapPosts/baddate', { owner: 'someone', ownerName: 'Eve', at: trap, status: 'open', slab: { id: 'k', cardId: 'kannetje-melk', grade: 9, cert: 6 } });
+  await plant(request, 'swapPosts/badslab', { owner: 'someone', ownerName: 'Eve', at: 3, status: 'open', slab: { id: 'l', cardId: 'kannetje-melk', grade: 9, cert: 7, topper: trap } });
   const real = await call(a, 'swapPost', 'a');
   await saved(a);
   await go(b, 'market-swap');

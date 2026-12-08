@@ -648,6 +648,7 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if marketOpen() && signedIn() && request.resource.data.keys().hasOnly(['owner', 'ownerName', 'slab', 'at', 'status'])
         && request.resource.data.owner == request.auth.uid && shortName(request.resource.data.ownerName)
+        && request.resource.data.at is number
         && request.resource.data.status == 'open' && swappable(request.resource.data.slab) && leaves([request.resource.data.slab]);
       allow update: if marketOpen() && signedIn() && resource.data.owner == request.auth.uid && resource.data.status == 'open'
         && changed().hasOnly(['status', 'offer']) && request.resource.data.status == 'done' && swapTaken(id, request.resource.data.offer);
@@ -666,6 +667,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['post', 'owner', 'ownerName', 'from', 'fromName', 'slabs', 'want', 'at', 'status'])
         && request.resource.data.from == request.auth.uid && id == request.resource.data.post + '_' + request.auth.uid
         && request.resource.data.status == 'open' && shortName(request.resource.data.fromName) && shortName(request.resource.data.ownerName)
+        && request.resource.data.at is number && request.resource.data.want is map
         && swapPost(request.resource.data.post).status == 'open' && swapPost(request.resource.data.post).owner == request.resource.data.owner
         && request.resource.data.owner != request.auth.uid
         && swapOffered(request.resource.data.slabs) && leaves(request.resource.data.slabs);
