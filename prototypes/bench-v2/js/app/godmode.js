@@ -19,7 +19,7 @@
   global.MosjesGodmode = { on, COINS };
   if (!on() && Save.mode !== 'cloud') return;   // cloud: the account is only known after sign-in, so check on every use
 
-  const topUp = () => { if (on() && Save.current() && Save.me().coins < COINS) Save.changeMe((p) => { p.coins = COINS; }); };
+  const topUp = () => { if (on() && Save.current() && Save.me().coins < COINS) Save.changeMe((p) => { global.MosjesLedger.change(p, COINS - p.coins, 'godmode'); }); };
   const freeReady = Store.freeReady;
   Store.freeReady = function () { return on() ? true : freeReady.apply(Store, arguments); };
   topUp();

@@ -19,17 +19,18 @@
     /* Today's wins toward the challenge. challenge = p.daily.challenge or undefined. */
     wins: (challenge, today) => (challenge && challenge.day === today ? challenge.wins || 0 : 0),
     /* Pay a finished game into a player copy (in a changeMe) → what it earned, for the game-over screen.
-       result: 'win' | 'loss' | 'draw'; perfect: a 3-0 win. */
-    give(p, result, perfect, today) {
+       result: 'win' | 'loss' | 'draw'; perfect: a 3-0 win; mode: 'bot' (default) | 'auto'. */
+    give(p, result, perfect, today, mode) {
       const before = R.wins(p.daily.challenge, today);
       const wins = Math.min(R.CHALLENGE_WINS, before + (result === 'win' ? 1 : 0));
       const coins = R.COINS[result] || 0;
       const three = result === 'win' && !!perfect;
       const done = before < R.CHALLENGE_WINS && wins === R.CHALLENGE_WINS;
       const packs = (three ? R.PERFECT_PACKS : 0) + (done ? R.CHALLENGE_PACKS : 0);
-      p.coins += coins;
+      G.MosjesLedger.change(p, coins, mode === 'auto' ? 'auto' : 'win');
       if (packs) p.packs[R.PACK] = (p.packs[R.PACK] || 0) + packs;
       if (wins) p.daily.challenge = { day: today, wins };
+      G.MosjesLedger.event(p, 'game', { mode: mode || 'bot', result });
       return { coins, packs, perfect: three, challenge: done };
     }
   };

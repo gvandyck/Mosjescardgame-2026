@@ -48,7 +48,7 @@
         pay = R.payout(p.daily.auto, result, today);
         p.daily.auto = pay.auto;
         const W = global.MosjesRewards;
-        if (!pay.capped) got = W.give(p, result, W.perfect(s), today);
+        if (!pay.capped) got = W.give(p, result, W.perfect(s), today, 'auto');
         const a = Object.assign({ wins: 0, losses: 0, draws: 0 }, p.stats.auto);
         a[result === 'win' ? 'wins' : result === 'loss' ? 'losses' : 'draws'] += 1;
         p.stats.auto = a;

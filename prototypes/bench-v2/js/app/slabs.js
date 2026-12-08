@@ -109,7 +109,7 @@
       if (p.coins < cost) { why = 'You need ' + cost + ' coins.'; return; }
       const c = Copies.take(p, cardId, copy);
       if (global.MosjesDeck && Array.isArray(p.deck)) global.MosjesDeck.ensure(p);   // a slabbed copy leaves your deck
-      p.coins -= cost;
+      global.MosjesLedger.change(p, -cost, express ? 'express' : 'grading');
       v.cert += 1;
       const now = Date.now();
       const made = { id: 's' + now.toString(36) + Math.random().toString(36).slice(2, 6), cardId,
@@ -125,11 +125,12 @@
     Save.changeMe((p) => {
       const q = queue(p), i = q.findIndex((g) => g.id === id);
       if (i < 0 || !isBack(q[i])) return;
-      made = Object.assign({}, q[i].slab, { at: backAt(q[i]) });
+      made = Object.assign({}, q[i].slab, { at: backAt(q[i]), own: true });   // own: graded by you (it leaves with the slab)
       q.splice(i, 1);
       p.slabs.push(made);
       const v = vault(p);
       if (!v.featured) v.featured = made.id;
+      global.MosjesLedger.event(p, 'grade', { grade: made.grade });
     });
     return made;
   }

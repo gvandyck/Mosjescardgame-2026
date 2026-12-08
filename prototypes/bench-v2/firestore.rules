@@ -17,7 +17,7 @@ service cloud.firestore {
 
     function validPlayer(d) {
       return d.keys().hasOnly(['name', 'createdAt', 'lastSeen', 'coins', 'collection', 'copies', 'seen', 'packs',
-                               'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion', 'deck', 'recalled'])
+                               'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion', 'deck', 'recalled', 'ledger'])
         && d.keys().hasAll(['name', 'coins', 'saveVersion'])
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
         && d.coins is int && d.coins >= 0
@@ -29,7 +29,8 @@ service cloud.firestore {
         && (!('slabs' in d) || d.slabs is list)
         && (!('stats' in d) || d.stats is map)
         && (!('daily' in d) || d.daily is map)
-        && (!('recalled' in d) || d.recalled is map);
+        && (!('recalled' in d) || d.recalled is map)
+        && (!('ledger' in d) || (d.ledger.keys().hasOnly(['days']) && d.ledger.days is map && d.ledger.days.size() <= 31));   // coin totals, 30 days
     }
     // The first The Protector is out of the game (7 Dec 2026, js/app/recall.js): its backup in a save is never dropped
     // (so a tab still on the old game can't write its copies back), and the Market moves no copy of it.
@@ -280,6 +281,18 @@ service cloud.firestore {
       allow read: if signedIn() && resource.data.playerId == request.auth.uid;
       allow create: if signedIn() && request.resource.data.playerId == request.auth.uid && request.resource.data.delta is int;
       allow update, delete: if false;
+    }
+    // Coin totals per day (8 Dec 2026, coin sinks phase 0, js/app/ledger-share.js): you write your own last 7 days; only the
+    // accounts on the allowlist (Gandalf) read them, so friends never see each other's numbers. Keep friends off that list.
+    function validTotals(d) {
+      return d.keys().hasOnly(['name', 'updatedAt', 'days'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 20 && d.updatedAt is number
+        && d.days is map && d.days.size() <= 7;
+    }
+    match /ledgerTotals/{uid} {
+      allow read: if owner();
+      allow create, update: if isMe(uid) && validTotals(request.resource.data);
+      allow delete: if isMe(uid);
     }
     // Your own market corner: this week's Trade offers, what you have seen, quick sells today.
     match /marketPlayers/{uid} {

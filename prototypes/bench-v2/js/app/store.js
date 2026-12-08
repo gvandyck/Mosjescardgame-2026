@@ -36,7 +36,7 @@
       const cost = n === 1 ? pk.price : (pk.bundle && pk.bundle.count === n ? pk.bundle.price : null);
       if (cost == null) return { error: 'You can buy 1 or ' + pk.bundle.count + ' packs.' };
       if (me.coins < cost) return { error: 'You need ' + (cost - me.coins) + ' more coins. Win games to earn coins.' };
-      Save.changeMe((p) => { p.coins -= cost; p.packs[packId] = (p.packs[packId] || 0) + n; });
+      Save.changeMe((p) => { if (global.MosjesLedger.change(p, -cost, 'pack')) p.packs[packId] = (p.packs[packId] || 0) + n; });
       return { ok: true, cost };
     },
     /* Claim today's free pack: it goes to your unopened packs. */
@@ -132,6 +132,7 @@
           const copy = global.MosjesCopies.add(p, id, finish);   // its condition is rolled with Math.random, apart from the pack roll
           out.push({ id, uid: copy.uid, kind: Store.card(id).kind, finish, scores: copy.scores, isNew: !mine, count: had + 1 });   // scores: the reveal shows its flaws (Gandalf 6 Dec)
         });
+        global.MosjesLedger.event(p, 'open-pack', { pack: packId, free: packId === FREE_ID });
       });
       return { packId, cards: out };
     },

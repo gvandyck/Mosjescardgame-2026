@@ -79,7 +79,7 @@
       p.stats.games += 1;
       if (result === 'win') p.stats.wins += 1;
       if (result === 'loss') p.stats.losses += 1;
-      got = R.give(p, result, R.perfect(s), R.day(new Date()));
+      got = R.give(p, result, R.perfect(s), R.day(new Date()), 'bot');
     });
     UI.st.wear = worn;
     /* Slab Market meta bonus (2 Dec): every card in the winning deck gets a little Heat. */

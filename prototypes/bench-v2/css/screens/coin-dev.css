@@ -1,0 +1,9 @@
+/* The coin dev panel (js/app/coin-dev.js), above the Market dev button. A playtest tool. */
+.coin-dev { position: fixed; left: 12px; bottom: 64px; z-index: 61; }
+.coin-dev.glass { padding: 12px; border-radius: 18px; width: min(340px, calc(100vw - 24px)); max-height: 70vh; overflow: auto; background: var(--ui-sheet, rgba(20,17,30,.92)); }
+.coin-dev table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.coin-dev td, .coin-dev th { text-align: right; padding: 2px 4px; }
+.coin-dev td:first-child, .coin-dev th:first-child { text-align: left; }
+.coin-dev .btn.small { min-height: 40px; }
+body[data-route="game"] .coin-dev { display: none; }
+@media (max-width: 1099px) { .coin-dev { left: auto; right: 12px; bottom: 132px; } }

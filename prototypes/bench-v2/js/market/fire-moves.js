@@ -32,7 +32,8 @@
         const pay = F.sellOf(c.w, s.cardId, s.grade, s.finish, c.now);
         F.removeSlab(c.p, slabId);
         global.MosjesBuyHold.close(c.p);
-        c.p.coins += pay;
+        global.MosjesLedger.change(c.p, pay, 'sell');
+        global.MosjesLedger.event(c.p, 'sell-slab', { price: pay, own: !!s.own, held: c.now - (s.at || 0) });
         const ref = F.fs().doc(F.col('stock'));
         c.tx.set(ref, onShelf(c, s, N().pick(Math.random)));
         F.sale(c, 'Q' + ref.id, { kind: 'quick', cardId: s.cardId, grade: s.grade, finish: s.finish || 'normal', price: pay, seller: c.uid, sellerName: c.name,
@@ -52,7 +53,7 @@
         if (c.p.coins < price) F.stop('You need ' + price + ' coins.');
         const got = F.held(c, F.bare(c.x)); delete got.id; got.id = stockId; got.at = c.now; got.paid = price;
         c.tx.delete(F.ref('stock/' + stockId));
-        c.p.coins -= price;
+        global.MosjesLedger.change(c.p, -price, 'buy');
         F.bought(c, got, 'market', stockId, price, c.raw);
         F.buySale(c, 'S' + stockId, { kind: 'market', cardId: got.cardId, grade: got.grade, finish: got.finish || 'normal', price, buyer: c.uid, buyerName: c.name, seller: c.x.owner || 'market', sellerName: c.x.ownerName || null, ref: stockId, shelf: c.raw });
         F.ledger(c, -price, 'market-buy', stockId);
@@ -92,7 +93,7 @@
         if (c.p.coins < l.price) F.stop('You need ' + l.price + ' coins.');
         c.tx.update(F.ref('listings/' + listingId), { status: 'sold', buyer: c.uid, buyerName: c.name, soldAt: c.now });
         const got = F.held(c, F.bare(l.slab)); got.at = c.now;
-        c.p.coins -= l.price;
+        global.MosjesLedger.change(c.p, -l.price, 'friend-buy');
         F.bought(c, got, 'listing', listingId, l.price);
         F.buySale(c, 'L' + listingId, { kind: 'listing', cardId: got.cardId, grade: got.grade, finish: got.finish || 'normal', price: l.price, buyer: c.uid, buyerName: c.name, seller: l.seller, sellerName: l.sellerName, ref: listingId });
         F.ledger(c, -l.price, 'listing-buy', listingId);
@@ -107,8 +108,9 @@
         if (c.p.coins < price) F.stop('You need ' + price + ' coins.');
         const got = F.held(c, F.newSlab(c, d)); got.paid = price;
         c.tx.update(F.ref('weeklyDeals/' + dealId), { soldTo: c.uid, soldName: c.name });
-        c.p.coins -= price;
+        global.MosjesLedger.change(c.p, -price, 'deal');
         F.bought(c, got, 'deal', dealId, price);
+        global.MosjesLedger.event(c.p, 'take-deal', { ref: dealId });
         F.buySale(c, 'D' + dealId, { kind: 'deal', cardId: d.cardId, grade: d.grade, finish: d.finish, price, buyer: c.uid, buyerName: c.name, seller: 'market', ref: dealId });
         F.ledger(c, -price, 'deal-buy', dealId);
         heat(c, d.cardId, 'buy');
@@ -129,7 +131,8 @@
         F.removeSlab(c.p, o.ask);
         global.MosjesBuyHold.close(c.p);
         F.addSlab(c.p, got);
-        c.p.coins += deal.coins;
+        global.MosjesLedger.change(c.p, deal.coins, 'trade');
+        global.MosjesLedger.event(c.p, 'take-trade', { ref: offerId });
         const ref = F.fs().doc(F.col('stock'));
         c.tx.set(ref, onShelf(c, s, null));
         F.sale(c, 'Q' + ref.id, { kind: 'trade', cardId: o.askCard, grade: o.askGrade, finish: o.askFinish, price: o.getValue + deal.coins, seller: c.uid, sellerName: c.name, buyer: 'market', got: o.get.cardId, ref: ref.id });

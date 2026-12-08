@@ -43,7 +43,7 @@
       coins += Raw().price(id, copy);
     });
     if (global.MosjesDeck && Array.isArray(p.deck)) global.MosjesDeck.ensure(p);   // a sold copy leaves your deck
-    p.coins = (p.coins | 0) + coins;
+    global.MosjesLedger.change(p, coins, 'sell', { what: 'loose' });
     return { sold, copies: sold.length, coins };
   }
   /* Sold copies per shop record: [{ key, cardId, finish, copies }]. */

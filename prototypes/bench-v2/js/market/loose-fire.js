@@ -41,8 +41,9 @@
       if (c.p.coins < price) F.stop('You need ' + price + ' coins.');
       const d = L.draw(c.rec, Math.random);
       c.tx.set(F.ref('loose/' + k), d.rec);
-      c.p.coins -= price;
+      global.MosjesLedger.change(c.p, -price, 'buy');
       global.MosjesCopies.put(c.p, cardId, Object.assign({}, d.copy, { got: Date.now() }));
+      global.MosjesLedger.event(c.p, 'got-cards');
       F.ledger(c, -price, 'raw-buy', k);
       return { cardId, finish, price };
     });

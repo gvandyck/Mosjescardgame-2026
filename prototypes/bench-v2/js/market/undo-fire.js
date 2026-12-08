@@ -35,7 +35,8 @@
       }
       c.tx.delete(F.ref('sales/' + SALE[u.kind] + u.ref));
       F.removeSlab(c.p, slabId);
-      c.p.coins += u.price;
+      global.MosjesLedger.change(c.p, u.price, 'undo');
+      global.MosjesLedger.event(c.p, 'undo-buy', { how: u.kind, ref: u.ref });
       F.ledger(c, u.price, 'buy-undo', u.ref);
       c.w.heat = B().heatBack(c.w.heat, s.cardId, u);
       return { coins: u.price };
