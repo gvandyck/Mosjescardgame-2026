@@ -1,6 +1,7 @@
 /* Bench v2: "Track" on the screens (Gandalf, 7 Dec 2026: "in 'all cards' make a 'track' button").
    MosjesTrackUI: button(cardId) → the Track button (All cards, a card's Market page); strip() → the "Tracked" row on the
-   board; paint() → the counts, also on the Market item of the main menu. One tap listener for all of it.
+   board; elsewhere(cardId) → the way to the Weekend Trader or your Trade offers when the card is there (a card's page);
+   paint() → the counts, also on the Market item of the main menu. One tap listener for all of it.
    Store: js/app/track.js. Looks: css/track.css. */
 (function (global, Shell, Save, Track) {
   'use strict';
@@ -21,6 +22,19 @@
       esc((on ? 'Tracking ' : 'Track ') + U().cardName(cardId)) + '">' + inner(on) + '</button>';
   }
 
+  /* Not on the card's own page: the Weekend Trader and your Trade offers get a button there. */
+  const AT = [['trader', '#trader', 'At Daggoe Van Obby'], ['offer', '#market-trades', 'In your Trade offers']];
+  function links(cardId) {
+    const found = Track.rows(cardId);
+    return AT.filter((a) => found.some((x) => x.at === a[0])).map((a) => '<a class="btn small trk-at" href="' + a[1] + '">' + bell + '<span>' + a[2] + '</span></a>').join('');
+  }
+  const elsewhere = (cardId) => '<div class="trk-where" data-trk-where="' + esc(cardId) + '">' + links(cardId) + '</div>';
+  const where = (id) => {
+    const n = Track.count(id), at = global.MosjesTrackMatch.place(Track.rows(id));
+    if (!n) return 'none for sale';
+    return at === 'trader' ? 'at Daggoe Van Obby' : at === 'offer' ? 'in your Trade offers' : n + ' for sale';
+  };
+
   /* The tracked cards, the ones for sale first. A tap opens the card's page (market.js, data-card); × stops. */
   function rows() {
     const ids = Track.list().filter((id) => global.MosjesEngine.def(id));
@@ -29,7 +43,7 @@
     return '<div class="mk-hd"><h2>Tracked</h2></div><ul>' + ids.map((id) => {
       const n = Track.count(id);
       return '<li class="glass' + (n ? ' hit' : '') + '"><button type="button" class="trk-go" data-card="' + esc(id) + '">' + bell + '<span><b>' + esc(U().cardName(id)) + '</b><small>' +
-        (n ? n + ' for sale' : 'none for sale') + '</small></span></button>' +
+        where(id) + '</small></span></button>' +
         '<button type="button" class="trk-x" data-untrack="' + esc(id) + '" aria-label="' + esc('Stop tracking ' + U().cardName(id)) + '">×</button></li>';
     }).join('') + '</ul>';
   }
@@ -46,6 +60,7 @@
       dot.setAttribute('aria-label', n + (n === 1 ? ' tracked card is' : ' tracked cards are') + ' for sale');
     });
     doc.querySelectorAll('[data-trk-strip]').forEach((el) => { const html = rows(); if (el.innerHTML !== html) el.innerHTML = html; });
+    doc.querySelectorAll('[data-trk-where]').forEach((el) => { const html = links(el.dataset.trkWhere); if (el.innerHTML !== html) el.innerHTML = html; });
     doc.querySelectorAll('.trk-btn').forEach((b) => {
       const on = !!Track.get(b.dataset.track);
       if (b.classList.contains('on') === on) return;
@@ -99,5 +114,5 @@
   });
   Track.onChange(paint);
 
-  global.MosjesTrackUI = { button, strip, paint, open, bell, marks };
+  global.MosjesTrackUI = { button, strip, elsewhere, paint, open, bell, marks };
 })(window, window.Shell, window.MosjesSave, window.MosjesTrack);

@@ -46,3 +46,24 @@ describe('the player’s choice', () => {
     expect(M.forPlayer({ cards: {} }, M.items(market, NOW), 'me')).toEqual({});
   });
 });
+describe('the Weekend Trader and Trade offers', () => {
+  const extra = {
+    stock: [{ id: 'w-me_2535_0-0', cardId: 'gym', grade: 9 }, { id: 'w-friend_2535_0-1', cardId: 'gym', grade: 9 }],
+    visit: { week: 2536, done: [1], requests: [{ prize: 'gym' }, { prize: 'gym' }] },
+    offers: [{ uid: 'me', list: [{ id: 't1', get: { cardId: 'gym', grade: 9, finish: 'holo' } }] },
+      { uid: 'friend', list: [{ id: 't2', get: { cardId: 'gym', grade: 9, finish: 'holo' } }] }]
+  };
+  const of = (track: object) => Array.from(M.forPlayer({ cards: { gym: track } }, M.items(extra, NOW), 'me').gym || [], (x: any) => x.key).sort();
+  it('his prize (until you did that request), your own offers only, never a slab you handed him yourself', () => {
+    expect(of(ALL)).toEqual(['o:t1', 'r:2536:0', 's:w-friend_2535_0-1']);
+  });
+  it('the prize is a Wavey slab, so the choices count for it too', () => {
+    expect(of({ slabs: true, loose: true, off: ['wavey'] })).toEqual(['o:t1', 's:w-friend_2535_0-1']);
+    expect(of({ slabs: false, loose: true, off: [] })).toEqual([]);
+  });
+  it('says where it is only when that is the only place', () => {
+    expect(M.place([{ at: 'trader' }])).toBe('trader');
+    expect(M.place([{ at: 'offer' }, {}])).toBe('market');
+    expect(M.place([{}])).toBe('market');
+  });
+});

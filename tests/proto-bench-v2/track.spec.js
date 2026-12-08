@@ -1,6 +1,8 @@
 // Bench v2 "Track" a card in the real browser (Gandalf, 7 Dec 2026): track from All cards, the badge when it is for sale,
-// stop from the Tracked row. Screenshots: SHOT_DIR=<folder>.
-import { test, expect } from '@playwright/test';
+// stop from the Tracked row; the Weekend Trader and Trade offers (8 Dec); and what a device does with a message, on desktop
+// Chrome, desktop Edge and Android Chrome. Screenshots: SHOT_DIR=<folder>.
+import { test, expect, chromium, devices } from '@playwright/test';
+import { createRequire } from 'node:module';
 
 const URL = '/prototypes/bench-v2/index.html?local&dev';
 const SHOTS = process.env.SHOT_DIR;
@@ -48,3 +50,96 @@ test('track a card, see it when it is for sale, stop again', async ({ page }) =>
   await expect(page.locator('.dnav a[href="#market"] .trk-dot')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('Daggoe Van Obby’s card and your Trade offers count too; the sender works out the same visit', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(URL);
+  const { prize, other, week } = await page.evaluate(async () => {
+    const S = window.MosjesSave, M = window.MarketService;
+    S.reset(); S.create('Gandalf'); window.MosjesCollection.giveStarter('sterke-jongens');
+    await M.dev.reset();
+    window.MosjesMarketConfig.npcs.boosterEveryDays = 1e9;
+    const h = window.MosjesRuil.hours(M.now());
+    if (!h.open) await M.dev.jump(h.opensAt - M.now() + 3600e3);
+    const prize = (await M.ruilVisit()).requests[0].prize;
+    const other = window.MosjesMarketPrices.cards().find((c) => c.id !== prize && !c.foilOnly).id;
+    const W = window.MosjesMarketWorld, st = W.load(), now = W.now();
+    S.changeMe((p) => { p.slabs.push({ id: 'give', cardId: other, grade: 10, finish: 'holo', holo: true, cert: 7, at: now, scores: window.MosjesCopies.scoresFor(10, Math.random) }); });
+    st.stock = []; st.listings = []; st.deals = []; st.loose = {};
+    st.offers[S.me().id] = { week: window.MosjesMarketTime.cycleKey(now, window.MosjesMarketConfig.cycle), made: true, list: [{ id: 't1', ask: 'give', askCard: other, askGrade: 10, askFinish: 'holo',
+      get: { cardId: other, grade: 9, finish: 'holo', scores: window.MosjesCopies.scoresFor(9, Math.random) }, giveValue: 1, getValue: 1, coins: 0, at: now, ends: now + 3600e3 }] };
+    W.save();
+    await window.MosjesTrack.set(prize, { slabs: true, loose: false, off: [] });
+    await window.MosjesTrack.set(other, { slabs: true, loose: false, off: [] });
+    location.hash = 'market';
+    return { prize, other, week: h.week };
+  });
+  const row = (id) => page.locator('.mk-tracked li:has([data-card="' + id + '"])');
+  await expect(row(prize)).toHaveText(/at Daggoe Van Obby/);
+  await expect(row(other)).toHaveText(/in your Trade offers/);
+  await row(other).locator('[data-card]').click();
+  await expect(page.locator('.trk-at')).toHaveText('In your Trade offers');
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/track-offer.png' });
+  await page.evaluate((id) => { window.MosjesMarketScreens.open(id); }, prize);
+  await expect(page.locator('.trk-at')).toHaveText('At Daggoe Van Obby');
+  await page.locator('.trk-at').click();
+  await expect(page.locator('body')).toHaveAttribute('data-route', 'trader');
+
+  const sender = createRequire(import.meta.url)('../../prototypes/bench-v2/tools/push/send.cjs').game();
+  const weeks = Array.from({ length: 30 }, (_, i) => week + i);
+  const theirs = await page.evaluate((w) => JSON.stringify(w.map((n) => window.MosjesRuil.visit(n))), weeks);
+  expect(JSON.stringify(weeks.map((n) => sender.MosjesRuil.visit(n)))).toBe(theirs);
+  expect(errors).toEqual([]);
+});
+
+/* The service worker with the browser's own "deliver a push" (for developers), then a tap on what it showed: once with the
+   game open, once with it closed. */
+const DEVICES = [
+  ['desktop Chrome', 'chromium', { viewport: { width: 1920, height: 1080 } }],
+  ['desktop Edge', 'msedge', { viewport: { width: 1920, height: 1080 } }],
+  ['Android Chrome', 'chromium', devices['Pixel 7']]
+];
+for (const [name, channel, device] of DEVICES) {
+  test('a message shows and a tap opens the card: ' + name, async ({ baseURL }) => {
+    const browser = await chromium.launch({ channel });
+    const context = await browser.newContext({ ...device, baseURL, permissions: ['notifications'] });
+    const page = await context.newPage();
+    await page.goto(URL);
+    const id = await page.evaluate(() => {
+      window.MosjesSave.reset(); window.MosjesSave.create('Gandalf'); window.MosjesCollection.giveStarter('sterke-jongens');
+      location.hash = 'collection';
+      return window.MosjesMarketPrices.cards()[0].id;
+    });
+    const cdp = await context.newCDPSession(page);
+    let registrationId = null;
+    cdp.on('ServiceWorker.workerRegistrationUpdated', (e) => { const r = e.registrations.find((x) => x.scopeURL.endsWith('/bench-v2/') && !x.isDeleted); if (r) registrationId = r.registrationId; });
+    await cdp.send('ServiceWorker.enable');
+    const started = context.waitForEvent('serviceworker');
+    await page.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; });
+    const worker = context.serviceWorkers()[0] || await started;
+    await expect.poll(() => registrationId).not.toBeNull();
+    await cdp.send('ServiceWorker.deliverPushMessage', { origin: new globalThis.URL(page.url()).origin, registrationId, data: JSON.stringify({ title: 'Gym is for sale', body: 'Slab 9 Holo', card: id }) });
+    const shown = () => worker.evaluate(async () => (await self.registration.getNotifications()).map((n) => [n.title, n.body, n.data.card]));
+    await expect.poll(shown).toEqual([['Gym is for sale', 'Slab 9 Holo', id]]);
+
+    const tap = () => worker.evaluate(async (card) => {
+      await self.registration.showNotification('again', { data: { card } });
+      const list = await self.registration.getNotifications();
+      self.dispatchEvent(new NotificationEvent('notificationclick', { notification: list[list.length - 1] }));
+      await new Promise((r) => setTimeout(r, 500));
+      return self.opened || null;
+    }, id);
+    expect(await tap()).toBe(null);   // the game is open: no new window
+    await expect(page.locator('body')).toHaveAttribute('data-route', 'market-card');
+
+    /* The game is closed: a window opens on the card (a test may not open real windows, so note what is asked). */
+    await worker.evaluate(() => { self.clients.matchAll = async () => []; self.clients.openWindow = async (u) => { self.opened = u; }; });
+    const opened = await tap();
+    expect(opened).toBe('./?card=' + id + '#market');
+    await page.goto(new globalThis.URL(opened, worker.url()).href.replace('?card=', '?local&card='));
+    await expect(page.locator('body')).toHaveAttribute('data-route', 'market-card');
+    await expect(page.locator('.mk-card-page [data-track]')).toBeVisible();
+    await browser.close();
+  });
+}
