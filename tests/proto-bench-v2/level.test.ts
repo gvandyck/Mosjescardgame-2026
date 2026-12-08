@@ -40,14 +40,14 @@ const gained = (p: any, fn: () => void) => { const before = p.xp.total; fn(); re
 const ev = (p: any, kind: string, extra?: any) => gained(p, () => { L.event(p, kind, extra); });
 
 describe('the curve', () => {
-  it('100 × level ^ 1.5, no top level', () => {
+  it('100 × level ^ 1.5 to the nearest 100, no top level', () => {
     expect(R.need(1)).toBe(100);
-    expect(R.need(10)).toBe(3162);
-    expect(R.need(50)).toBe(35355);
+    expect(R.need(10)).toBe(3200);
+    expect(R.need(50)).toBe(35400);
     expect(R.progress(0)).toEqual({ level: 1, into: 0, need: 100 });
     expect(R.progress(99).level).toBe(1);
-    expect(R.progress(100)).toEqual({ level: 2, into: 0, need: 283 });
-    expect(R.progress(100 + 283 + 5)).toMatchObject({ level: 3, into: 5 });
+    expect(R.progress(100)).toEqual({ level: 2, into: 0, need: 300 });
+    expect(R.progress(100 + 300 + 5)).toMatchObject({ level: 3, into: 5 });
   });
   it('the split adds up to 100 and the biggest road names you', () => {
     expect(R.split({ duelist: 1, trader: 1, collector: 1 })).toEqual({ duelist: 34, trader: 33, collector: 33 });
@@ -59,47 +59,58 @@ describe('the curve', () => {
 });
 
 describe('Duelist', () => {
-  it('Vs bot: win 30, loss or draw 10, +20 on every 3rd win in a row', () => {
+  it('Vs bot: win 100, loss or draw 40, +50 on every 3rd win in a row', () => {
     const p = player();
-    expect(gained(p, () => game(p, 'loss'))).toBe(10);
-    expect(gained(p, () => game(p, 'draw'))).toBe(10);
-    expect([1, 2, 3, 4, 5, 6].map(() => gained(p, () => game(p, 'win')))).toEqual([30, 30, 50, 30, 30, 50]);
+    expect(gained(p, () => game(p, 'loss'))).toBe(40);
+    expect(gained(p, () => game(p, 'draw'))).toBe(40);
+    expect([1, 2, 3, 4, 5, 6].map(() => gained(p, () => game(p, 'win')))).toEqual([100, 100, 150, 100, 100, 150]);
     game(p, 'loss');
-    expect(gained(p, () => game(p, 'win'))).toBe(30);   // the streak started again
+    expect(gained(p, () => game(p, 'win'))).toBe(100);   // the streak started again
     expect(p.xp.road.duelist).toBe(p.xp.total);
   });
   it('only the first 20 games a day; a new day counts again', () => {
     const p = player();
-    for (let i = 0; i < 20; i++) expect(gained(p, () => game(p, 'loss'))).toBe(10);
+    for (let i = 0; i < 20; i++) expect(gained(p, () => game(p, 'loss'))).toBe(40);
     expect(gained(p, () => game(p, 'win'))).toBe(0);
     clock += DAY;
-    expect(gained(p, () => game(p, 'loss'))).toBe(10);
+    expect(gained(p, () => game(p, 'loss'))).toBe(40);
   });
-  it('Auto battle: 15 / 5, no streak (it only reports its paid fights: autobattle-rules.js)', () => {
+  it('Auto battle: 60 / 25, no streak (it only reports its paid fights: autobattle-rules.js)', () => {
     const p = player();
-    expect([1, 2, 3].map(() => gained(p, () => game(p, 'win', 'auto')))).toEqual([15, 15, 15]);
-    expect(gained(p, () => game(p, 'loss', 'auto'))).toBe(5);
+    expect([1, 2, 3].map(() => gained(p, () => game(p, 'win', 'auto')))).toEqual([60, 60, 60]);
+    expect(gained(p, () => game(p, 'loss', 'auto'))).toBe(25);
     expect(ev(p, 'game', { mode: 'hot', result: 'win' })).toBe(0);
   });
 });
 
 describe('Trader', () => {
-  it('selling a slab: 1 XP per 100 coins, max 60, only your own grading or held 24 h', () => {
+  it('selling a slab: 1 XP per 500 coins, max 10, only your own grading or held 24 h', () => {
     const p = player();
-    expect(ev(p, 'sell-slab', { price: 2550, own: true, held: 0 })).toBe(25);
-    expect(ev(p, 'sell-slab', { price: 99999, own: true, held: 0 })).toBe(60);
+    expect(ev(p, 'sell-slab', { price: 2550, own: true, held: 0 })).toBe(5);
+    expect(ev(p, 'sell-slab', { price: 99999, own: true, held: 0 })).toBe(10);
     expect(ev(p, 'sell-slab', { price: 2000, own: false, held: DAY - 1 })).toBe(0);
-    expect(ev(p, 'sell-slab', { price: 2000, own: false, held: DAY })).toBe(20);
+    expect(ev(p, 'sell-slab', { price: 2000, own: false, held: DAY })).toBe(4);
   });
-  it('a Daily Deal 10 (an undo takes it back), a Trade offer 10, a Weekend Trader request 100 once', () => {
+  it('a Daily Deal 5 (an undo takes it back), a Trade offer 5, a Weekend Trader request 50 once', () => {
     const p = player();
-    expect(ev(p, 'take-deal', { ref: 'd1' })).toBe(10);
-    expect(ev(p, 'undo-buy', { how: 'deal', ref: 'd1' })).toBe(-10);
+    expect(ev(p, 'take-deal', { ref: 'd1' })).toBe(5);
+    expect(ev(p, 'undo-buy', { how: 'deal', ref: 'd1' })).toBe(-5);
     expect(ev(p, 'undo-buy', { how: 'deal', ref: 'd1' })).toBe(0);
     expect(ev(p, 'undo-buy', { how: 'market', ref: 'x' })).toBe(0);
-    expect(ev(p, 'take-trade', { ref: 't1' })).toBe(10);
-    expect(ev(p, 'ruil-trade', { request: 'w1-a' })).toBe(100);
+    expect(ev(p, 'take-trade', { ref: 't1' })).toBe(5);
+    expect(ev(p, 'ruil-trade', { request: 'w1-a' })).toBe(50);
     expect(ev(p, 'ruil-trade', { request: 'w1-a' })).toBe(0);
+  });
+  it('all trading together stops at 50 XP a day: half a Vs bot win', () => {
+    const p = player();
+    const sales = Array.from({ length: 30 }, () => ev(p, 'sell-slab', { price: 99999, own: true, held: 0 }));
+    expect(sales.reduce((a, b) => a + b, 0)).toBe(50);
+    expect(ev(p, 'take-trade', { ref: 't1' })).toBe(0);
+    expect(ev(p, 'take-deal', { ref: 'd9' })).toBe(0);
+    expect(ev(p, 'undo-buy', { how: 'deal', ref: 'd9' })).toBe(0);   // it gave nothing, so it takes nothing back
+    expect(gained(p, () => game(p, 'win'))).toBe(100);   // playing still pays
+    clock += DAY;
+    expect(ev(p, 'take-trade', { ref: 't2' })).toBe(5);
   });
 });
 
@@ -108,8 +119,8 @@ describe('Collector and sinks', () => {
     const p = player();
     expect(ev(p, 'open-pack', { free: false })).toBe(5);
     expect(ev(p, 'open-pack', { free: true })).toBe(2);
-    expect(ev(p, 'grade', { grade: 9.5 })).toBe(10);
-    expect(ev(p, 'grade', { grade: 10 })).toBe(35);
+    expect(ev(p, 'grade', { grade: 9.5 })).toBe(5);
+    expect(ev(p, 'grade', { grade: 10 })).toBe(20);
     expect(ev(p, 'daily-spin')).toBe(5);
     expect(ev(p, 'daily-spin')).toBe(0);
     clock += DAY;
@@ -120,16 +131,16 @@ describe('Collector and sinks', () => {
     Cp.add(p, 'gym', 'normal');
     ev(p, 'got-cards');
     p.slabs.push({ cardId: 'gym', grade: 10, finish: 'normal', ruil: { week: 'w1' } });
-    expect(ev(p, 'got-cards')).toBe(20);
+    expect(ev(p, 'got-cards')).toBe(10);
   });
   it('the first copy of a card, once per card and version', () => {
     const p = player();
     Cp.add(p, 'gym', 'normal');
-    expect(ev(p, 'got-cards')).toBe(20);
+    expect(ev(p, 'got-cards')).toBe(10);
     Cp.add(p, 'gym', 'normal');
     expect(ev(p, 'got-cards')).toBe(0);
     Cp.add(p, 'gym', 'holo');
-    expect(ev(p, 'got-cards')).toBe(20);
+    expect(ev(p, 'got-cards')).toBe(10);
     p.copies = {};
     ev(p, 'got-cards');
     Cp.add(p, 'gym', 'holo');   // sold and bought back
@@ -141,10 +152,10 @@ describe('Collector and sinks', () => {
     expect(ev(p, 'starter')).toBe(0);
     expect(ev(p, 'got-cards')).toBe(0);
   });
-  it('a coin sink: 1 XP per 200 coins, for the level but no road; other spending nothing', () => {
+  it('a coin sink: 1 XP per 1000 coins, for the level but no road; other spending nothing', () => {
     const p = player({ coins: 100000 });
-    expect(gained(p, () => L.change(p, -5000, 'sink:studio'))).toBe(25);
-    expect(gained(p, () => L.change(p, -40000, 'sink:rent'))).toBe(200);
+    expect(gained(p, () => L.change(p, -5000, 'sink:studio'))).toBe(5);
+    expect(gained(p, () => L.change(p, -40000, 'sink:rent'))).toBe(40);
     expect(gained(p, () => L.change(p, -300, 'pack'))).toBe(0);
     expect(p.xp.road).toEqual({ duelist: 0, trader: 0, collector: 0 });
   });
@@ -156,11 +167,11 @@ describe('Collector and sinks', () => {
 });
 
 describe('level-ups', () => {
-  it('a free booster at every 5th level, never twice, and no coins', () => {
+  it('a free booster at every level, never twice, and no coins', () => {
     const p = player({ coins: 100 });
     const to = (level: number) => { let t = 0; for (let i = 1; i < level; i++) t += R.need(i); return t; };
     p.xp.total = to(5) - 5;
-    p.xp.rewarded = 4;
+    p.xp.rewarded = p.xp.seen = 4;
     ev(p, 'open-pack', {});
     expect(V.of(p)).toBe(5);
     expect(p.packs['obby-crew']).toBe(1);
@@ -171,8 +182,8 @@ describe('level-ups', () => {
     expect(p.packs['obby-crew']).toBe(1);
     p.xp.total = to(15);
     ev(p, 'open-pack', {});
-    expect(p.packs['obby-crew']).toBe(3);
-    expect(V.news(p)).toEqual({ from: 1, to: 15, packs: 3 });
+    expect(p.packs['obby-crew']).toBe(11);
+    expect(V.news(p)).toEqual({ from: 4, to: 15, packs: 11 });
     V.markSeen(p);
     expect(V.news(p)).toBe(null);
     expect([V.unlocked(p, 'studioCase'), V.unlocked(p, 'vitrine6')]).toEqual([true, false]);
@@ -184,7 +195,7 @@ describe('level-ups', () => {
     V.settle(p);
     expect(p.xp.road).toEqual({ duelist: (400 * 30 + 100 * 10 + 20 * 15 + 4 * 5) / 2, trader: 0, collector: Math.floor((300 * 5 + 2 * 10 + 25) / 2) });
     expect(V.of(p)).toBeGreaterThanOrEqual(5);
-    expect(p.packs['obby-crew']).toBe(Math.floor(V.of(p) / 5));
+    expect(p.packs['obby-crew']).toBe(V.of(p) - 1);   // one for every level above 1
     expect(V.info(p)).toMatchObject({ level: V.of(p), title: 'De Taksert' });
     expect(V.pending(p)).toBe(false);   // what they own is remembered, without XP
     const total = p.xp.total;
@@ -217,7 +228,7 @@ describe('with the market’s own buttons', () => {
       const before = xp(), had = cards();
       clock += HOUR;   // past the undo and the resale wait, still the same day
       expect((await M.quickSell(got.id)).coins).toBeGreaterThan(0);
-      expect(xp() - before).toBe(20 * (cards() - had));
+      expect(xp() - before).toBe(10 * (cards() - had));
       expect(cards() - had).toBeLessThanOrEqual(1);
       loops++;
     }
@@ -236,7 +247,7 @@ describe('with the market’s own buttons', () => {
     clock += HOUR;
     expect(V.pending(Save.me())).toBe(true);
     Save.changeMe((p: any) => { V.settle(p); });
-    expect(xp()).toBe(20);
+    expect(xp()).toBe(10);
   });
   it('a slab you graded yourself pays Trader XP at once', async () => {
     start();
@@ -244,7 +255,7 @@ describe('with the market’s own buttons', () => {
     Save.changeMe((p: any) => { p.slabs.push(s); V.settle(p); });
     const before = Save.me().xp.road.trader;
     const pay = (await M.quickSell('s1')).coins;
-    expect(Save.me().xp.road.trader - before).toBe(Math.min(60, Math.floor(pay / 100)));
+    expect(Save.me().xp.road.trader - before).toBe(Math.min(10, Math.floor(pay / 500)));
     expect((await M.getStock()).stock.some((x: any) => 'own' in x)).toBe(false);   // the mark leaves with the slab
   });
   it('a pack from the shop and the daily spin', () => {
@@ -252,7 +263,7 @@ describe('with the market’s own buttons', () => {
     ctx.MosjesStore.buy('obby-crew', 1);
     const had = cards();
     ctx.MosjesStore.open('obby-crew');
-    expect(xp()).toBe(5 + 20 * (cards() - had));
+    expect(xp()).toBe(5 + 10 * (cards() - had));
     const before = xp(), prize = ctx.MosjesWheelRules.PRIZES.find((x: any) => x.kind === 'coins');
     Save.changeMe((p: any) => { ctx.MosjesWheel.give(p, prize, L.day(clock)); });
     expect(xp() - before).toBe(5);
