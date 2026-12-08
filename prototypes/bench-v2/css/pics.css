@@ -2,11 +2,23 @@
 :root {
   --av-plain: #34303f;
   --av-plain-text: #f6f4fb;
-  --av-fr-holo: conic-gradient(#ff2fb0, #ffc21a, #22f5a0, #2e7bff, #a34dff, #ff2fb0);
-  --av-fr-confetti: repeating-conic-gradient(#ff5fc4 0 14deg, #14102a 14deg 22deg, #ffd36e 22deg 36deg, #14102a 36deg 44deg, #6dffc9 44deg 58deg, #14102a 58deg 66deg);
-  --av-fr-wavey: conic-gradient(#f6fbff, #97c8f4, #ece7ff, #0c0c11, #a9d3f7, #ffffff, #8aa2bd, #0c0c11, #f6fbff);
+  --av-fr-holo: conic-gradient(#eeaedb, #f1d9ab, #addfca, #a9c4f2, #c6b0f0, #eeaedb);
+  --av-c0: #c58bff38; --av-c1: #ff8fd3; --av-c2: #ffd36e; --av-c3: #6dffc9; --av-c4: #62a0ff;   /* confetti flecks */
+  --av-fr-wavey: conic-gradient(#f6fbff, #86c9ff, #3f6590, #b4dcff, #ece7ff, #9cf0c2, #3f6590, #86c9ff, #f6fbff);
+  --av-halo-holo: #c6a8f566;
+  --av-halo-confetti: #ff8fd340;
+  --av-halo-wavey: #86c9ff8c;
+  --av-fuzz: linear-gradient(155deg, #f4e4ff, #bd9cf2 45%, #ffcfe4);
+  --av-aura: #a98bff;
+  --av-ember: #ffc46b;
+  --av-ember-glow: #ff8a3d;
+  --av-star: #ffffff;
 }
-html[data-theme=light] { --av-plain: #dcd9ea; --av-plain-text: #17141f; }
+html[data-theme=light] { --av-plain: #dcd9ea; --av-plain-text: #17141f; --av-aura: #7d55e6; --av-ember: #f08a1f;
+  --av-c0: #7d55e640; --av-c1: #e0479f; --av-c2: #d99a12; --av-c3: #17a977; --av-c4: #3d78dc;
+  --av-fr-holo: conic-gradient(#d872b8, #d3a94e, #4fb690, #5f8fe0, #9674de, #d872b8);
+  --av-fr-wavey: conic-gradient(#b9d8f6, #4f94d6, #274a73, #7cb4e6, #b7aee8, #53b994, #274a73, #4f94d6, #b9d8f6);
+  --av-fuzz: linear-gradient(155deg, #a78ae0, #7a52c8 45%, #cc6a9e); }
 
 .av { --a: 40px; position: relative; display: inline-block; flex: none; width: var(--a); height: var(--a); border-radius: 28%; overflow: hidden; isolation: isolate; line-height: 1; }
 .av .av-in { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
@@ -17,15 +29,82 @@ html[data-theme=light] { --av-plain: #dcd9ea; --av-plain-text: #17141f; }
 .av.av-ware { --a: 74px; }
 .av.av-big { --a: 200px; }
 
-/* A rented foil frame: the picture steps in, the foil turns behind it (transform only). */
-.av.fr .av-in { inset: max(2px, calc(var(--a) * .075)); width: calc(100% - 2 * max(2px, calc(var(--a) * .075))); height: calc(100% - 2 * max(2px, calc(var(--a) * .075))); border-radius: 24%; }
-.av.fr::before { content: ""; position: absolute; inset: -30%; z-index: -1; animation: av-turn 5s linear infinite; }
+/* A rented effect around your picture (class fr + fr-<look>). Light and fill, no hard border. Only transform and opacity move. */
+.av.fr { --fw: max(1.5px, calc(var(--a) * .03)); }
+
+/* Holo, Confetti: a hairline of foil that turns slowly behind the picture, with a faint halo. Wavey shares the base. */
+.av:is(.fr-holo, .fr-confetti, .fr-wavey) .av-in { inset: var(--fw); width: calc(100% - 2 * var(--fw)); height: calc(100% - 2 * var(--fw)); border-radius: calc(var(--a) * .28 - var(--fw)); }
+.av:is(.fr-holo, .fr-confetti, .fr-wavey)::before { content: ""; position: absolute; inset: -30%; z-index: -1; animation: av-turn 14s linear infinite; }
+.av.fr-holo { box-shadow: 0 0 calc(var(--a) * .16) var(--av-halo-holo); }
 .av.fr-holo::before { background: var(--av-fr-holo); }
-.av.fr-confetti::before { background: var(--av-fr-confetti); }
-.av.fr-wavey::before { background: var(--av-fr-wavey); }
+.av.fr-confetti { box-shadow: 0 0 calc(var(--a) * .16) var(--av-halo-confetti); }
+.av.fr-confetti::before { animation-duration: 28s; background: conic-gradient(var(--av-c1) 0 5deg, var(--av-c0) 0 17deg, var(--av-c2) 0 20deg, var(--av-c0) 0 34deg, var(--av-c3) 0 40deg, var(--av-c0) 0 49deg,
+    var(--av-c4) 0 52deg, var(--av-c0) 0 68deg, var(--av-c2) 0 74deg, var(--av-c0) 0 86deg, var(--av-c1) 0 89deg, var(--av-c0) 0 103deg, var(--av-c4) 0 109deg, var(--av-c0) 0 121deg,
+    var(--av-c3) 0 124deg, var(--av-c0) 0 138deg, var(--av-c1) 0 144deg, var(--av-c0) 0 158deg, var(--av-c2) 0 161deg, var(--av-c0) 0 172deg, var(--av-c4) 0 178deg, var(--av-c0) 0 193deg,
+    var(--av-c3) 0 196deg, var(--av-c0) 0 207deg, var(--av-c2) 0 213deg, var(--av-c0) 0 226deg, var(--av-c1) 0 229deg, var(--av-c0) 0 243deg, var(--av-c3) 0 249deg, var(--av-c0) 0 258deg,
+    var(--av-c4) 0 261deg, var(--av-c0) 0 277deg, var(--av-c1) 0 283deg, var(--av-c0) 0 295deg, var(--av-c2) 0 298deg, var(--av-c0) 0 312deg, var(--av-c3) 0 318deg, var(--av-c0) 0 329deg,
+    var(--av-c4) 0 332deg, var(--av-c0) 0 346deg, var(--av-c2) 0 352deg, var(--av-c0) 0); }
+
+/* Wavey, the top one: a wider band of ice foil, the picture's edge ripples and a line of light ripples against it. */
+.av.fr-wavey { box-shadow: 0 0 calc(var(--a) * .2) var(--av-halo-wavey), 0 0 calc(var(--a) * .46) #86c9ff3d; }
+.av.fr-wavey::before { background: var(--av-fr-wavey); animation-duration: 9s; }
+.av.fr.fr-wavey .av-in { inset: 0; width: 100%; height: 100%; border-radius: inherit;
+  -webkit-mask: url("../img/frames/wavey-mask.svg") 0 0 / 100% 100% no-repeat; mask: url("../img/frames/wavey-mask.svg") 0 0 / 100% 100% no-repeat; }
+.av.fr-wavey::after { content: ""; position: absolute; inset: 0; background: url("../img/frames/wavey-line.svg") 0 0 / 100% 100% no-repeat;
+  animation: av-glint 2.8s ease-in-out infinite alternate; }
+
+/* Aura: no edge at all, a soft light behind the picture that breathes. */
+.av.fr-aura { overflow: visible; }
+.av.fr-aura::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  box-shadow: 0 0 calc(var(--a) * .16) calc(var(--a) * .025) var(--av-aura), 0 0 calc(var(--a) * .36) var(--av-aura); animation: av-breathe 3.5s ease-in-out infinite alternate; }
+
+/* Sheen: glass over the picture, and now and then a band of light slides across. */
+.av.fr-sheen::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(160deg, #ffffff38, #ffffff0a 34%, #fff0 48%); }
+.av.fr-sheen::after { content: ""; position: absolute; inset: 0; transform: translateX(24%); animation: av-sheen 6s ease-in-out infinite;
+  background: linear-gradient(115deg, #fff0 38%, #ffffff14 43%, #ffffff80 50%, #ffffff14 57%, #fff0 62%); }
+
+/* Embers: a warm light from below and a few sparks rising (one tile of sparks, twice, so the loop has no seam). */
+.av.fr-embers::before { content: ""; position: absolute; inset: 0; z-index: 1; animation: av-breathe-still 2.6s ease-in-out infinite alternate;
+  background: radial-gradient(120% 70% at 50% 108%, var(--av-ember-glow), #ff6a2850 45%, #ff6a2800 75%); }
+.av.fr-embers::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 200%; z-index: 2; animation: av-rise 5s linear infinite;
+  background: radial-gradient(circle calc(var(--a) * .03) at 16% 78%, var(--av-ember) 30%, #fff0) 0 0 / 100% 50%,
+    radial-gradient(circle calc(var(--a) * .02) at 34% 38%, var(--av-ember) 30%, #fff0) 0 0 / 100% 50%,
+    radial-gradient(circle calc(var(--a) * .026) at 61% 92%, #ffe2ad 30%, #fff0) 0 0 / 100% 50%,
+    radial-gradient(circle calc(var(--a) * .018) at 72% 56%, var(--av-ember) 30%, #fff0) 0 0 / 100% 50%,
+    radial-gradient(circle calc(var(--a) * .022) at 87% 20%, var(--av-ember) 30%, #fff0) 0 0 / 100% 50%,
+    radial-gradient(circle calc(var(--a) * .016) at 49% 8%, #ffe2ad 30%, #fff0) 0 0 / 100% 50%; }
+
+/* Starlight: a few small stars that come and go in turn. A star is a flat and a tall sliver of light. */
+.av.fr-stars::before, .av.fr-stars::after { content: ""; position: absolute; inset: 0; z-index: 1; animation: av-twinkle 2.4s ease-in-out infinite alternate; }
+.av.fr-stars::before { background:
+    radial-gradient(calc(var(--a) * .11) calc(var(--a) * .016) at 79% 19%, var(--av-star), #fff0), radial-gradient(calc(var(--a) * .016) calc(var(--a) * .11) at 79% 19%, var(--av-star), #fff0),
+    radial-gradient(calc(var(--a) * .07) calc(var(--a) * .012) at 17% 71%, var(--av-star), #fff0), radial-gradient(calc(var(--a) * .012) calc(var(--a) * .07) at 17% 71%, var(--av-star), #fff0),
+    radial-gradient(circle calc(var(--a) * .022) at 62% 86%, var(--av-star), #fff0); }
+.av.fr-stars::after { animation-delay: -2.4s; background:
+    radial-gradient(calc(var(--a) * .09) calc(var(--a) * .014) at 21% 22%, var(--av-star), #fff0), radial-gradient(calc(var(--a) * .014) calc(var(--a) * .09) at 21% 22%, var(--av-star), #fff0),
+    radial-gradient(calc(var(--a) * .065) calc(var(--a) * .011) at 83% 66%, var(--av-star), #fff0), radial-gradient(calc(var(--a) * .011) calc(var(--a) * .065) at 83% 66%, var(--av-star), #fff0),
+    radial-gradient(circle calc(var(--a) * .02) at 44% 11%, var(--av-star), #fff0); }
+html[data-theme=light] .av.fr-stars::before, html[data-theme=light] .av.fr-stars::after { filter: drop-shadow(0 0 1.5px #17141fb0); }
+html[data-theme=light] .av.fr-stars:has(.av-plain) { --av-star: #6a4fc0; }
+
+/* Fuzzy: soft hair all around the picture, two layers that sway against each other. */
+.av.fr-fuzzy { overflow: visible; }
+.av.fr-fuzzy::before, .av.fr-fuzzy::after { content: ""; position: absolute; inset: -14%; background: var(--av-fuzz);
+  -webkit-mask: url("../img/frames/fuzz.svg") 0 0 / 100% 100% no-repeat; mask: url("../img/frames/fuzz.svg") 0 0 / 100% 100% no-repeat;
+  animation: av-fuzz 3.2s ease-in-out infinite alternate; }
+.av.fr-fuzzy::before { z-index: -1; }
+.av.fr-fuzzy::after { z-index: 1; opacity: .4; scale: -.99 .99; animation-direction: alternate-reverse; }
+
+@keyframes av-glint { from { opacity: .25; } to { opacity: 1; } }
+@keyframes av-fuzz { from { transform: rotate(-1.8deg) scale(.985); } to { transform: rotate(1.8deg) scale(1.025); } }
 @keyframes av-turn { to { transform: rotate(360deg); } }
-html[data-anim=off] .av.fr::before { animation: none; }
-@media (prefers-reduced-motion: reduce) { .av.fr::before { animation: none; } }
+@keyframes av-breathe { from { opacity: .45; transform: scale(.97); } to { opacity: 1; transform: scale(1.03); } }
+@keyframes av-breathe-still { from { opacity: .6; } to { opacity: 1; } }
+@keyframes av-sheen { 0% { transform: translateX(-100%); } 45%, 100% { transform: translateX(100%); } }
+@keyframes av-rise { to { transform: translateY(-50%); } }
+@keyframes av-twinkle { 0%, 15% { opacity: .08; } 85%, 100% { opacity: 1; } }
+html[data-anim=off] .av.fr::before, html[data-anim=off] .av.fr::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { .av.fr::before, .av.fr::after { animation: none; } }
 
 /* The VS splash: who is fighting. */
 #fx .vs-who { display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 60vw; margin: 8px 0; }
