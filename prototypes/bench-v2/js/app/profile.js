@@ -24,11 +24,8 @@
       '<span class="pf-worth">' + coin() + num(x.coins) + '</span></li>';
   }
 
-  /* Your 3 showcase slabs on top, with the holo tilt on hover (Gandalf, 6 Dec 2026: "have the top 3 slabs showcased
-     in the top with the cool hover"). A tap opens the slab as a pop-up (js/app/slabs.js peek).
-     Which 3: the ones you picked (slabVault.profile, "select for showcase … based on user pick"), else the most valuable.
-     Your first pick stands in the middle. */
-  let picking = false;
+  /* Which slabs the shared profile shows (the first 3): the ones you picked (slabVault.profile), else the most valuable.
+     The showcase itself, free row or display case, is js/app/case-ui.js. */
   const mine = (me) => (me.slabs || []).filter((s) => def(s.cardId));
   const picks = (me) => ((me.slabVault && me.slabVault.profile) || []).filter((id) => mine(me).some((s) => s.id === id)).slice(0, 3);
   global.MosjesProfile = { chosen: (me) => chosen(me) };
@@ -37,27 +34,7 @@
     if (ids.length) return ids.map((id) => { const s = mine(me).find((x) => x.id === id); return { s, v: W.slab(s) }; });
     return mine(me).map((s) => ({ s, v: W.slab(s) })).sort((a, b) => b.v - a.v).slice(0, 3);
   }
-  function picker(me) {
-    const S = global.MosjesSlabs, ids = picks(me);
-    return '<section class="glass pf-pick" aria-label="Choose your showcase slabs"><div class="pf-pick-hd"><h3>Choose up to 3 slabs</h3>' +
-      '<span><button class="btn" data-pf="value">By value</button><button class="btn primary" data-pf="done">Done</button></span></div>' +
-      '<div class="pf-pick-grid">' + mine(me).map((s) => {
-        const n = ids.indexOf(s.id) + 1;
-        return '<button class="pf-pick-one' + (n ? ' on' : '') + '" data-pf-pick="' + esc(s.id) + '" aria-pressed="' + !!n + '">' +
-          S.slab(s, { width: '120px' }) + (n ? '<b class="pf-pick-n">' + n + '</b>' : '') + '</button>';
-      }).join('') + '</div></section>';
-  }
-  function showcase(me) {
-    const S = global.MosjesSlabs;
-    if (!S || !mine(me).length) return '';
-    if (picking) return picker(me);
-    const top = chosen(me);
-    return '<div class="pf-show-hd"><small>' + (picks(me).length ? 'Your showcase' : 'Your most valuable slabs') + '</small>' +
-      '<button class="btn pf-choose" data-pf="pick">Choose slabs</button></div>' +
-      '<section class="pf-show" aria-label="Your showcase slabs">' + top.map((x, i) =>
-      '<button class="pf-slab' + (i === 0 ? ' first' : '') + '" data-pf-slab="' + esc(x.s.id) + '" aria-label="' + esc((def(x.s.cardId) || {}).name || '') + ', grade ' + esc(x.s.grade) + '">' +
-      S.slab(x.s, { width: 'var(--pf-sw)', holo: true }) + '<span class="pf-slab-worth">' + coin() + num(x.v) + '</span></button>').join('') + '</section>';
-  }
+  const SLOTS = '<div class="sc-slot" data-sc="case"></div><div class="sc-slot" data-sc="cabinet"></div>';   // display case, trophy cabinet
 
   /* The battle menu's Animations switch (js/ui/fx-settings.js, saved per device), findable without a game (7 Dec).
      Last on the page, so it pushes nothing down. */
@@ -97,7 +74,7 @@
       '<div class="pf-main"><section class="glass pf-hero"><span class="avatar you pf-avatar">' + esc(Shell.initials(p.name)) + '</span>' +
       '<div class="pf-who"><h2>' + esc(p.name) + '</h2><p>' + owned + ' / ' + all.length + ' different cards · ' + record + '</p></div>' +
       '<div class="pf-total"><small>Estimated worth</small><b data-k="total">' + coin() + num(w.total) + '</b><span>cards + slabs + coins</span></div></section>' +
-      showcase(me) + levelBox(me) +
+      SLOTS + levelBox(me) +
       '<div class="pf-stats">' +
       stat('cards', 'Cards', w.cards.coins, plural(w.cards.n, 'loose copy', 'loose copies')) +
       stat('slabs', 'Slabs', w.slabs.coins, plural(w.slabs.n, 'slab', 'slabs')) +
@@ -107,6 +84,8 @@
       '<div data-pf-friends></div>' + animBox() + themeBox() + soundBox() +
       '</div>' +
       '</div>';
+    if (global.MosjesCaseUI) global.MosjesCaseUI.mount(el.querySelector('[data-sc=case]'), () => render(el));
+    if (global.MosjesCabinetUI) global.MosjesCabinetUI.mount(el.querySelector('[data-sc=cabinet]'), () => render(el));
     fillFriends(el, fresh === true);
     el.onclick = (ev) => {
       const an = ev.target.closest('.pf-anim [data-v], .pf-theme [data-v], .pf-sound [data-v]');
@@ -119,25 +98,6 @@
       }
       const fr = ev.target.closest('[data-pf-friend]');
       if (fr) { openFriend(fr.dataset.pfFriend); return; }
-      const b = ev.target.closest('[data-pf-slab]'), act = ev.target.closest('[data-pf]'), pk = ev.target.closest('[data-pf-pick]');
-      if (b && global.MosjesSlabs.peek) { global.MosjesSlabs.peek(b.dataset.pfSlab); return; }
-      if (act) {
-        const a = act.dataset.pf;
-        if (a === 'pick') picking = true;
-        if (a === 'done') picking = false;
-        if (a === 'value') { Save.changeMe((q) => { if (q.slabVault) delete q.slabVault.profile; }); picking = false; }
-        render(el);
-        return;
-      }
-      if (pk) {
-        const id = pk.dataset.pfPick;
-        Save.changeMe((q) => {
-          q.slabVault = Object.assign({ featured: null, open: null }, q.slabVault);
-          const l = picks(q);
-          q.slabVault.profile = l.includes(id) ? l.filter((x) => x !== id) : l.length >= 3 ? l.slice(0, 2).concat(id) : l.concat(id);   // a 4th pick replaces the 3rd
-        });
-        render(el);
-      }
     };
   }
 
@@ -187,26 +147,17 @@
     return level ? U.card(level) + U.style(f.xpSplit) : '';
   }
   function friendView(el, f, key) {
-    const S = global.MosjesSlabs;
     if (!f) { el.innerHTML = '<div class="shell-page profile-page">' + global.MosjesHead.bar({ title: 'Profile', back: 'profile', cls: 'pf-bar' }) + '<section class="glass pf-top"><p class="pf-empty">That profile isn’t available.</p></section></div>'; return; }
     const record = f.games ? plural(f.wins, 'win', 'wins') + ' · ' + plural(f.losses, 'loss', 'losses') : 'No games played yet';
-    // their No. comes as `no` (js/app/profile-share.js); it is outside data, so only a whole number gets through
-    const show = (f.showcase || []).filter((s) => def(s.cardId)).map((s, i) => Object.assign({ id: 'fs' + i }, s,
-      { topper: Number.isInteger(s.no) && s.no > 0 ? { no: s.no } : undefined }));
     el.innerHTML = '<div class="shell-page profile-page friend">' + global.MosjesHead.bar({ title: f.name, back: 'profile', cls: 'pf-bar' }) +
       '<section class="glass pf-hero"><span class="avatar pf-avatar">' + esc(Shell.initials(f.name)) + '</span>' +
       '<div class="pf-who"><h2>' + esc(f.name) + '</h2><p>' + (f.owned | 0) + ' / ' + (f.total | 0) + ' different cards · ' + record + '</p></div>' +
       '<div class="pf-total"><small>Estimated worth</small><b data-k="total">' + coin() + num(f.worth && f.worth.total) + '</b><span>cards + slabs + coins</span></div></section>' +
       '<div class="pf-stats">' + stat('cards', 'Cards', f.worth && f.worth.cards, 'loose copies') + stat('slabs', 'Slabs', f.worth && f.worth.slabs, plural(f.slabs | 0, 'slab', 'slabs')) +
       stat('coins', 'Coins', f.worth && f.worth.coins, 'in their wallet') + packsTile(f.packsOpened) + '</div>' +
-      (S && show.length ? '<div class="pf-show-hd"><small>Their showcase</small></div><section class="pf-show" aria-label="Their showcase slabs">' + show.map((s, i) =>
-        '<button class="pf-slab' + (i === 0 ? ' first' : '') + '" data-pf-fslab="' + i + '" aria-label="' + esc((def(s.cardId) || {}).name || '') + ', grade ' + esc(s.grade) + '">' +
-        S.slab(s, { width: 'var(--pf-sw)', holo: true }) + '</button>').join('') + '</section>' : '') +
-      friendLevelBox(f) + '</div>';
-    el.onclick = (ev) => {
-      const b = ev.target.closest('[data-pf-fslab]');
-      if (b && global.MosjesMarketLook) global.MosjesMarketLook.open(show[+b.dataset.pfFslab], { title: f.name + '’s showcase' });
-    };
+      SLOTS + friendLevelBox(f) + '</div>';
+    el.onclick = null;
+    if (global.MosjesCaseUI) global.MosjesCaseUI.friend(el.querySelector('[data-sc=case]'), el.querySelector('[data-sc=cabinet]'), f, key);
   }
   /* The router has no route parameters: the friend you opened is kept here (and in sessionStorage for a reload). */
   const KEY = 'mosjes.benchv2.friendProfile';

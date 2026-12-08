@@ -1,0 +1,157 @@
+/* Bench v2: the Profile showcase (design board 4): the free row of 3 as it was, or, once bought, the black display case
+   for 6 or 9 slabs, 12 with the rented 4th column; buying it, and picking which slabs show. Friends see the case too,
+   without prices or rent. Rules: js/app/flex-shop.js, vitrine.js, rent.js. Styles: css/screens/showcase.css.
+   MosjesCaseUI.mount(slot, redraw) on your Profile; MosjesCaseUI.friend(slot, cabinetSlot, f, key) on a friend's. */
+(function (g, Shell, Save) {
+  'use strict';
+  const esc = Shell.esc;
+  const num = (n) => String(Math.max(0, Math.round(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const def = (id) => (g.MosjesEngine && g.MosjesEngine.def(id)) || null;
+  const mine = (me) => ((me && me.slabs) || []).filter((s) => def(s.cardId));
+  const Shop = () => g.MosjesFlexShop;
+  const S = () => g.MosjesSlabs;
+  const coin = () => g.MosjesHead.coinIcon;
+  const RENTED = 'vitrine-12';
+  const NEXT = { 3: 'vitrine-6', 6: 'vitrine-9', 9: RENTED };
+  const SELL = { 'vitrine-6': ['Get a display case · 6 slabs', 'A black display case for 6 slabs. Yours forever.'],
+    'vitrine-9': ['3 more slabs', 'Your case grows to 9 slabs. Yours forever.'],
+    [RENTED]: ['Rent a 4th column', 'A 4th column for 3 more slabs. Paid per 7 days, renews by itself.'] };
+  const ctx = (p) => ({ level: g.MosjesLevel ? g.MosjesLevel.of(p) : 0, now: Date.now() });
+  const label = (s) => esc((def(s.cardId) || {}).name || '') + ', grade ' + esc(s.grade);
+  let picking = false;
+
+  if (g.MosjesSinks) g.MosjesSinks.level.announce.vitrine6 = 'Unlocked: the display case';   // the level-up screen says it
+
+  /* ---------- the two looks ---------- */
+  /* The free row: your best slab (or first pick) in the middle. attr(x, i) = the tap. */
+  function row(list, attr, worth, aria) {
+    return '<section class="pf-show" aria-label="' + aria + '">' + list.map((s, i) =>
+      '<button class="pf-slab' + (i === 0 ? ' first' : '') + '" ' + attr(s, i) + ' aria-label="' + label(s) + '">' +
+      S().slab(s, { width: 'var(--pf-sw)', holo: true }) + (worth ? '<span class="pf-slab-worth">' + coin() + num(worth(s)) + '</span>' : '') + '</button>').join('') + '</section>';
+  }
+
+  /* The case. Slots 1-9 are the 3 × 3 you buy; 10-12 are the rented column on the right, so the others never move. */
+  function frame(list, slots, o) {
+    const holes = Array.from({ length: slots }, (_, i) => {
+      const s = list[i], at = i < 9 ? [Math.floor(i / 3) + 1, i % 3 + 1] : [i - 8, 4];
+      const cls = 'vf-hole' + (o.rented && i >= 9 ? ' rent' : ''), style = ' style="grid-area:' + at[0] + '/' + at[1] + '"';
+      if (s) return '<button class="' + cls + ' vf-slab"' + style + ' ' + o.attr(s, i) + ' aria-label="' + label(s) + '">' + S().slab(s, { width: 'var(--vf-w)' }) + '</button>';
+      return o.own ? '<button class="' + cls + ' vf-empty"' + style + ' data-pf="pick" aria-label="Empty spot: choose slabs">+</button>' : '<div class="' + cls + '"' + style + '></div>';
+    }).join('');
+    return '<div class="vf-wrap"><section class="vf' + (slots === 12 ? ' c4' : '') + '" aria-label="' + o.aria + '"><div class="vf-mat">' + holes + '</div>' +
+      '<span class="vf-glass" aria-hidden="true"></span></section></div>';
+  }
+
+  /* ---------- your own ---------- */
+  function picker(me, slots) {
+    const ids = g.MosjesVitrine.picks(me);
+    return '<section class="glass pf-pick sc-pick" aria-label="Choose your showcase slabs"><div class="pf-pick-hd"><h3>Choose up to ' + slots + ' slabs</h3>' +
+      '<span><button class="btn" data-pf="value">By value</button><button class="btn primary" data-pf="done">Done</button></span></div>' +
+      '<div class="pf-pick-grid">' + mine(me).map((s) => {
+        const n = ids.indexOf(s.id) + 1, on = n > 0 && n <= slots;
+        return '<button class="pf-pick-one' + (on ? ' on' : '') + '" data-pf-pick="' + esc(s.id) + '" aria-pressed="' + on + '" aria-label="' + label(s) + '">' +
+          S().slab(s, { width: '120px' }) + (on ? '<b class="pf-pick-n">' + n + '</b>' : '') + '</button>';
+      }).join('') + '</div></section>';
+  }
+
+  function buyButton(me, slots) {
+    const id = NEXT[slots];
+    if (!id) return '';
+    const st = Shop().state(me, id, ctx(me));
+    const locked = st.blocked === 'level';
+    const price = locked ? '<span class="sc-lock">From level ' + st.minLevel + '</span>'
+      : '<span class="sc-price">' + coin() + num(st.rent || st.price) + (st.rent ? '<small>a week</small>' : '') + '</span>';
+    return '<button class="sc-buy" data-pf-buy="' + id + '"' + (locked ? ' disabled' : '') + '><span>' + SELL[id][0] + '</span>' + price + '</button>';
+  }
+
+  function own(me) {
+    const slots = Shop().slots(me), have = mine(me).length;
+    const rent = g.MosjesRentCard.html(me, RENTED, { name: 'Display case · 4th column',
+      thumb: '<span class="sc-col" aria-hidden="true"><i></i><i></i><i></i></span>', after: 'Its 3 slabs are safe in your Vault, and the case is 3 × 3 again.' });
+    if (!have && slots === 3 && !rent) return '';
+    if (picking && have) return picker(me, slots);
+    const list = g.MosjesVitrine.list(me, g.MosjesWorth.slab), tap = (s) => 'data-pf-slab="' + esc(s.id) + '"';
+    const gone = !Shop().rented(me, RENTED) && rent;   // "Rent again" is on the card then
+    return '<div class="pf-show-hd"><small>' + (g.MosjesVitrine.picks(me).length ? 'Your showcase' : 'Your most valuable slabs') + '</small>' +
+      (have ? '<button class="btn pf-choose" data-pf="pick">Choose slabs</button>' : '') + '</div>' +
+      (slots === 3 ? row(list, tap, g.MosjesWorth.slab, 'Your showcase slabs') : frame(list, slots, { own: true, rented: Shop().rented(me, RENTED), attr: tap, aria: 'Your display case' })) +
+      rent + (gone ? '' : buyButton(me, slots));
+  }
+
+  async function buy(id, redraw) {
+    const me = Save.me(), st = Shop().state(me, id, ctx(me)), price = st.rent || st.price;
+    const short = price - me.coins;
+    const yes = await g.MosjesConfirm.open({ title: SELL[id][0] + '?', html: '<p>' + SELL[id][1] + '</p>' +
+      (short > 0 ? '<p class="sc-short">You need ' + num(short) + ' more coins.</p>' : ''), ok: 'Pay ' + num(price) + (st.rent ? ' a week' : ''),
+    cancel: short > 0 ? 'Close' : 'Cancel', onOpen: (el) => { if (short > 0) el.querySelector('[data-c=yes]').hidden = true; } });
+    if (!yes) return;
+    let out = null;
+    Save.changeMe((p) => { out = Shop().get(p, id, ctx(p)); if (out.ok) g.MosjesRentCard.forget(p, id); });
+    if (out && out.error && g.UI) g.UI.toast(out.error);
+    redraw();
+  }
+
+  function mount(slot, redraw) {
+    if (!slot || !S() || !Shop()) return;
+    if (g.MosjesFlexRun && g.MosjesFlexRun.tick()) { redraw(); return; }   // rent that came due is settled first
+    const draw = () => { slot.innerHTML = own(Save.me()); };
+    slot.onclick = (ev) => {
+      ev.stopPropagation();
+      if (g.MosjesRentCard.click(ev, redraw)) return;
+      const slab = ev.target.closest('[data-pf-slab]'), act = ev.target.closest('[data-pf]'), pick = ev.target.closest('[data-pf-pick]'), b = ev.target.closest('[data-pf-buy]');
+      if (slab && S().peek) { S().peek(slab.dataset.pfSlab); return; }
+      if (b) { buy(b.dataset.pfBuy, redraw); return; }
+      if (act) {
+        const a = act.dataset.pf;
+        picking = a === 'pick';
+        if (a === 'value') Save.changeMe((p) => { if (p.slabVault) delete p.slabVault.profile; });
+        draw();
+        return;
+      }
+      if (pick) {
+        Save.changeMe((p) => {
+          const id = pick.dataset.pfPick, at = g.MosjesVitrine.picks(p).indexOf(id);
+          g.MosjesVitrine.toggle(p, id);
+          if (at >= Shop().slots(p)) g.MosjesVitrine.toggle(p, id);   // a pick kept from a lapsed column looks unpicked: pick it
+        });
+        draw();
+      }
+    };
+    draw();
+    if (g.MosjesFlexShare) g.MosjesFlexShare.soon();
+  }
+
+  /* ---------- a friend's ---------- */
+  /* A friend's slab is outside data: only a known card, numbers as numbers. Their No. comes as `no`. */
+  const outside = (s, i) => Object.assign({}, s, { id: 'fs' + i, grade: +s.grade || 0, finish: String(s.finish || 'normal').replace(/[^a-z]/g, ''),
+    cert: Number.isInteger(s.cert) ? s.cert : 0, topper: Number.isInteger(s.no) && s.no > 0 ? { no: s.no } : undefined });
+  const known = (l) => (Array.isArray(l) ? l : []).filter((s) => s && def(s.cardId));
+
+  function friend(slot, cabinet, f, key) {
+    if (!slot || !S()) return;
+    const first = known(f.showcase).slice(0, 3);
+    let shown = [];
+    function draw(raw, slots) {
+      shown = raw.map(outside);
+      if (!shown.length && slots === 3) { slot.innerHTML = ''; return; }
+      const tap = (s, i) => 'data-pf-fslab="' + i + '"';
+      slot.innerHTML = '<div class="pf-show-hd"><small>Their showcase</small></div>' +
+        (slots === 3 ? row(shown, tap, null, 'Their showcase slabs') : frame(shown, slots, { attr: tap, aria: 'Their display case' }));
+    }
+    slot.onclick = (ev) => {
+      ev.stopPropagation();
+      const b = ev.target.closest('[data-pf-fslab]');
+      if (b && g.MosjesMarketLook) g.MosjesMarketLook.open(shown[+b.dataset.pfFslab], { title: f.name + '’s showcase' });
+    };
+    draw(first, 3);
+    if (!g.MosjesFlexShare) return;
+    g.MosjesFlexShare.get(key).then((x) => {
+      if (!x || !slot.isConnected) return;
+      const slots = [6, 9, 12].includes(x.slots) ? x.slots : 3;
+      if (slots > 3) draw(first.concat(known(x.slabs)).slice(0, slots), slots);
+      if (g.MosjesCabinetUI) g.MosjesCabinetUI.friend(cabinet, x);
+    });
+  }
+
+  g.MosjesCaseUI = { mount, friend };
+})(window, window.Shell, window.MosjesSave);

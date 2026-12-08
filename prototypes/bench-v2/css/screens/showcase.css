@@ -1,0 +1,126 @@
+/* Bench v2: the display case (js/app/case-ui.js, design board 4) and the trophy cabinet (js/app/trophy-ui.js, board 8).
+   Both are black on the dark and the light page. No borders. Loaded after profile.css. */
+:root {
+  --case-frame: linear-gradient(145deg, #33313b 0%, #121117 18%, #0a090d 74%, #24232b 100%);
+  --case-mat: #131218;
+  --case-hole: #060509;
+  --case-shelf: #0d0c12;
+  --case-text: #f6f4fb;
+  --case-faint: #8d88a4;
+  --case-gold: #ffd36e;
+}
+.sc-slot { display: contents; }
+
+/* ===== The display case. --vf-w = one slab's width. 3 across: the case is 3.75 slabs wide; 4 across: 4.905. ===== */
+.vf-wrap { container-type: inline-size; display: flex; justify-content: center; }
+.vf { --vf-w: min(172px, calc(100cqw / 3.75)); position: relative; padding: calc(var(--vf-w) * .1); border-radius: 6px; background: var(--case-frame);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 0 rgba(0,0,0,.6), 0 24px 48px rgba(0,0,0,.55), 0 4px 10px rgba(0,0,0,.5); }
+.vf.c4 { --vf-w: min(172px, calc(100cqw / 4.905)); }
+html[data-theme=light] .vf, html[data-theme=light] .cab { box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 22px 40px rgba(46,34,96,.34), 0 4px 10px rgba(46,34,96,.26); }
+.vf-mat { display: grid; grid-auto-rows: 1fr; gap: calc(var(--vf-w) * .085); padding: calc(var(--vf-w) * .085); background: var(--case-mat);
+  box-shadow: inset 0 6px 16px rgba(0,0,0,.85), inset 0 -1px 0 rgba(255,255,255,.07); }
+.vf-hole { appearance: none; border: 0; margin: 0; box-sizing: border-box; width: calc(var(--vf-w) * 1.07); min-height: calc(var(--vf-w) * 1.71); padding: calc(var(--vf-w) * .035);
+  display: flex; align-items: center; justify-content: center; border-radius: calc(var(--vf-w) * .09); background: var(--case-hole); color: var(--case-faint);
+  box-shadow: inset 0 4px 9px rgba(0,0,0,.95), 0 1px 0 rgba(255,255,255,.09); line-height: normal; text-align: left; }
+button.vf-hole { cursor: pointer; }
+.vf-hole.vf-empty { justify-content: center; font: 800 22px/1 var(--font-head); }
+.vf-hole.rent { background: linear-gradient(180deg, #2a1d06, #a8761c); color: #ffe29a;
+  box-shadow: inset 0 3px 8px rgba(0,0,0,.6), inset 0 -3px 0 var(--case-gold), 0 0 18px rgba(255,200,60,.45); }
+.vf-hole:focus-visible { outline: 2px solid var(--case-text); outline-offset: 2px; }
+/* A short shadow, only a small glow on a 10: nothing tilts or drifts in the case. */
+.vf .vf-slab .mslab { box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 2px 5px rgba(0,0,0,.7), var(--vg, 0 0 0 transparent); }
+.vf .vf-slab .mslab.g10 { --vg: 0 0 calc(var(--sw) * .1) rgba(170,150,255,.45); }
+.vf-glass { position: absolute; inset: calc(var(--vf-w) * .1); z-index: 8; pointer-events: none;
+  background: linear-gradient(112deg, transparent 18%, rgba(255,255,255,.075) 30%, rgba(255,255,255,.02) 40%, transparent 44%, transparent 62%, rgba(255,255,255,.05) 70%, transparent 78%); }
+/* Slabs under 140px wide: the label keeps the name (whole, never cut), the grade and the No. */
+@container (max-width: 520px) {
+  .vf:not(.c4) .mslab-label { font-size: calc(var(--sw) / 20); gap: .4em; padding: .5em; }
+  .vf:not(.c4) .mslab-label b, .vf:not(.c4) .mslab-label .sl-name .st, .vf:not(.c4) .mslab-label .sl-grade small { display: none; }
+  .vf:not(.c4) .mslab-label .sl-name { white-space: normal; overflow: visible; text-overflow: clip; text-wrap: balance; line-height: 1.1; }
+  .vf:not(.c4) .mslab-label .sl-text small { font-size: 0; }
+  .vf:not(.c4) .mslab-label .sl-no { font-size: calc(var(--sw) / 24); }
+  .vf:not(.c4) .mslab-label .sl-grade { min-width: 0; padding-left: .4em; }
+}
+@container (max-width: 686px) {
+  .vf.c4 .mslab-label { font-size: calc(var(--sw) / 20); gap: .4em; padding: .5em; }
+  .vf.c4 .mslab-label b, .vf.c4 .mslab-label .sl-name .st, .vf.c4 .mslab-label .sl-grade small { display: none; }
+  .vf.c4 .mslab-label .sl-name { white-space: normal; overflow: visible; text-overflow: clip; text-wrap: balance; line-height: 1.1; }
+  .vf.c4 .mslab-label .sl-text small { font-size: 0; }
+  .vf.c4 .mslab-label .sl-no { font-size: calc(var(--sw) / 24); }
+  .vf.c4 .mslab-label .sl-grade { min-width: 0; padding-left: .4em; }
+}
+
+/* The next step: "Get a display case · 25.000". */
+.sc-buy { appearance: none; border: 0; width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px;
+  border-radius: 14px; background: var(--ui-panel-strong); color: var(--ui-text); font: 700 14px/1.25 var(--font-body); text-align: left; cursor: pointer; }
+.sc-buy:disabled { cursor: default; color: var(--ui-muted); background: var(--ui-panel); }
+.sc-buy:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }
+.sc-price { display: inline-flex; align-items: center; gap: .3em; font: 800 1.1em/1 var(--font-head); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sc-price svg, .profile-page .sc-price svg { width: 1em; height: 1em; flex: none; }
+.sc-price small { font: 700 .72em/1 var(--font-body); opacity: .75; }
+.sc-lock { font: 800 13px/1.2 var(--font-head); white-space: nowrap; }
+.sc-col { flex: none; display: flex; flex-direction: column; gap: 3px; padding: 5px; border-radius: 5px; background: var(--case-mat); }
+.sc-col i { width: 18px; height: 14px; border-radius: 3px; background: linear-gradient(180deg, #2a1d06, #a8761c); box-shadow: inset 0 -2px 0 var(--case-gold); }
+
+/* The picker holds 12 picks: Done stays in reach. */
+.sc-pick .pf-pick-hd { position: sticky; top: 0; z-index: 9; margin: -4px -8px; padding: 8px; border-radius: 14px; background: var(--ui-sheet, rgba(20,17,30,.92)); }
+.sc-pick .pf-pick-grid { justify-content: center; }
+
+/* ===== The trophy cabinet ===== */
+.cab-wrap { container-type: inline-size; }
+.cab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px; border-radius: 8px; background: var(--case-frame); box-shadow: 0 14px 28px rgba(0,0,0,.5); color: var(--case-text); }
+.cab-top { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px 8px 10px; border-radius: 6px; text-align: center;
+  background: radial-gradient(ellipse 60% 90% at 50% 0%, rgba(255,211,110,.3), transparent 75%), var(--case-shelf); box-shadow: inset 0 6px 16px rgba(0,0,0,.8); font: 800 14px/1.3 var(--font-head); }
+.cab-buy { appearance: none; border: 0; background: none; color: inherit; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 12px; cursor: pointer; border-radius: 8px; }
+.cab-buy .sc-price { color: var(--case-gold); font-size: 13px; }
+.cab-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(104px, auto); gap: 8px; }
+.cab-cell { appearance: none; border: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; padding: 10px 3px 7px; border-radius: 6px;
+  background: radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255,236,190,.16), transparent 75%), var(--case-shelf); box-shadow: inset 0 6px 14px rgba(0,0,0,.75);
+  color: var(--case-text); font: 700 11.5px/1.2 var(--font-body); text-align: center; text-wrap: balance; }
+button.cab-cell { cursor: pointer; }
+.cab-cell.ghost { color: var(--case-faint); }
+.cab-cell small { display: inline-flex; font: 800 11px/1 var(--font-head); color: var(--case-gold); }
+.cab-cell:focus-visible, .cab-buy:focus-visible { outline: 2px solid var(--case-text); outline-offset: 2px; }
+.tr-art, .profile-page .cab .tr-art { width: 46px; height: 48px; display: block; flex: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
+.tr-art.ghost { filter: none; fill: rgba(255,255,255,.13); }
+.tr-letter { font: 800 34px var(--font-head); }
+/* De Gouden Mos: the Obby mark in gold on a gold base. */
+.cab-mos { --s: 62px; display: flex; flex-direction: column; align-items: center; gap: 3px; filter: drop-shadow(0 0 14px rgba(255,205,80,.55)); }
+.cab-mos i { width: calc(var(--s) * .68); height: var(--s); background: linear-gradient(135deg, #fff3c4, #e6b24a 25%, #ffe9a0 50%, #a87610 75%, #ffe08a);
+  -webkit-mask: url("../../img/card/obby-mark.svg") center / contain no-repeat; mask: url("../../img/card/obby-mark.svg") center / contain no-repeat; }
+.cab-mos b { width: var(--s); height: calc(var(--s) * .13); border-radius: 4px; background: linear-gradient(180deg, #e6b24a, #6d4a06); }
+.cab-mos.ghost { filter: none; }
+.cab-mos.ghost i, .cab-mos.ghost b { background: rgba(255,255,255,.14); }
+.cab-mos.big { --s: 120px; align-self: center; margin: 8px auto; }
+@container (min-width: 640px) {
+  .cab:has(> .cab-top) { grid-template-columns: 190px minmax(0, 1fr); }
+  .cab-top { grid-row: 1; }
+}
+
+/* ===== The trophy pop-ups (in the shared dialog) ===== */
+.mk-confirm.sc-sheet section { width: 100%; max-width: 420px; max-height: 86dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: var(--ui-modal); }
+.sc-sheet p { margin: 0; color: var(--ui-muted); font: 500 13.5px/1.45 var(--font-body); }
+.sc-sheet .row .btn { white-space: normal; line-height: 1.2; }
+.sc-sheet p.sc-ready { color: var(--ui-text); font: 800 15px/1.3 var(--font-head); }
+.sc-sheet p.sc-short, .mk-confirm p.sc-short { color: var(--ui-them); font-weight: 700; }
+.sc-sheet p.sc-big { color: var(--ui-text); font-size: 28px; }
+.sc-sheet .sc-big svg { width: 1em; height: 1em; }
+.sc-sheet .cab-mos.ghost i, .sc-sheet .cab-mos.ghost b { background: var(--ui-panel-strong); }
+.sc-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sc-tier { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 16px; background: var(--ui-panel); color: var(--ui-muted); font: 700 12px/1.3 var(--font-body); }
+.sc-tier b { color: var(--ui-text); font: 800 13px/1.2 var(--font-head); }
+.sc-tier em { margin-top: auto; font-style: normal; color: var(--ui-text); }
+.sc-tier svg:not(.tr-art), .sc-tier em svg { width: 1em; height: 1em; }
+.sc-tier.on { background: var(--ui-panel-strong); box-shadow: 0 0 18px rgba(255,211,110,.4); }
+html[data-theme=light] .sc-sheet .tr-art.ghost, html[data-theme=light] .sc-list .tr-art.ghost { fill: rgba(34,24,72,.14); }
+.sc-next { display: flex; flex-direction: column; gap: 6px; color: var(--ui-muted); font: 600 12.5px/1.3 var(--font-body); }
+.sc-prog { display: block; height: 8px; border-radius: var(--r-chip); background: var(--ui-panel-strong); overflow: hidden; }
+.sc-prog i { display: block; height: 100%; border-radius: var(--r-chip); background: linear-gradient(90deg, var(--xp), var(--xp-2)); }
+.sc-list { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.sc-row { appearance: none; border: 0; flex: none; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 12px; border-radius: 14px;
+  background: var(--ui-panel); color: var(--ui-text); text-align: left; cursor: pointer; }
+.sc-row.ready { background: var(--ui-panel-strong); box-shadow: 0 0 14px rgba(255,211,110,.35); }
+.sc-row .tr-art { width: 40px; height: 42px; }
+.sc-row b { display: block; font: 700 14px/1.25 var(--font-head); }
+.sc-row small { display: block; margin: 2px 0 5px; color: var(--ui-muted); font: 500 12.5px/1.3 var(--font-body); }
+.sc-row:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }
