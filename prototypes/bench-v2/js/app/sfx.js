@@ -39,8 +39,10 @@
     lastFlute = now;
     play(SRC.flute, VOL.flute);
   };
-  const whoosh = () => play(SRC.whoosh, VOL.whoosh);   // always the same swoosh (8 Dec)
-  const turn = () => play(SRC.turn, VOL.turn);   // each card turned (8 Dec)
+  /* 8 Dec, Gandalf: send (card flies) and turn are switched off for now; only the holo reveal plays. */
+  const QUIET = { whoosh: true, turn: true };
+  const whoosh = () => { if (!QUIET.whoosh) play(SRC.whoosh, VOL.whoosh); };   // always the same swoosh (8 Dec)
+  const turn = () => { if (!QUIET.turn) play(SRC.turn, VOL.turn); };   // each card turned (8 Dec)
   const cash = () => play(SRC.cash, VOL.cash);
 
   global.MosjesSfx = { NAMES, setting, on, flute, whoosh, turn, cash };
