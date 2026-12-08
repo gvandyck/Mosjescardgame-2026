@@ -42,4 +42,5 @@ New: `js/app/studio-ui.js`, `css/screens/studio.css`, `css/slab-cases.css`, `tes
 ## Merged since
 `origin/bench-live` 042eaaae (Weekend Trader) is merged into this branch without conflicts. After that:
 `studio.spec` + `slabs.spec` + `trader.spec` 21 passed, the Collection specs 17 passed.
-Dry-run merges with `ui/shop-screen` fa16e110 and `claude/screen-showcase-179e6f` 7ed4e809 were clean too.
+Dry-run merge with `claude/screen-showcase-179e6f` 7ed4e809: clean. With `ui/shop-screen` fa16e110: one conflict in
+`index.html`, between the Trader's stylesheet line and the shop's three (it happens against `bench-live` alone too): keep all.
