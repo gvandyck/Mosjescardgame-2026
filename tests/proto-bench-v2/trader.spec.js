@@ -1,0 +1,161 @@
+// The Weekend Trader (design-weekend-trader.md and design-autograph.md, 8 Dec 2026): the way in, the trade, the Traded
+// Slab, your autograph and the days he is away. On this device (?local), on the market's own clock. Phone and desktop.
+// Run: BENCH_PORT=5587 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs trader
+import { test, expect } from '@playwright/test';
+
+const URL = '/prototypes/bench-v2/index.html?local';
+const SHOTS = process.env.SHOT_DIR;
+const SIZES = [['phone', { width: 395, height: 800 }, true], ['desktop', { width: 1920, height: 1080 }, false]];
+const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(250); await page.screenshot({ path: SHOTS + '/' + name + '.png' }); } };
+const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+/* A player in the weekend, with one slab more than he asks for, one that doesn't fit, and coins for a gold pen. */
+async function seed(page) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(URL);
+  await page.evaluate(() => {
+    window.MosjesSave.reset();
+    window.MosjesSave.create('Gandalf');
+    window.MosjesCollection.giveStarter('sterke-jongens');
+  });
+  const asked = await page.evaluate(async () => {
+    const M = window.MarketService;
+    await M.dev.reset();
+    const h = window.MosjesRuil.hours(M.now());
+    if (!h.open) await M.dev.jump(h.opensAt - M.now() + 3600e3);
+    const r = (await M.ruilVisit()).requests[0];
+    const slab = (id, cardId, grade, finish) => ({ id, cardId, grade, finish, holo: finish !== 'normal', at: 1000 + id.length, cert: 100 + +id.slice(1),
+      scores: { centering: grade, corners: grade, surface: grade, print: grade, v: 2 } });
+    const finish = r.finishes.length > 1 ? 'holo' : r.finishes[0];
+    const unfit = window.MosjesMarketPrices.cards().find((c) => r.cards.indexOf(c.id) < 0);
+    window.MosjesSave.changeMe((p) => {
+      for (let i = 0; i <= r.count; i++) p.slabs.push(slab('t' + i, r.cards[i % r.cards.length], 10, finish));
+      p.slabs.push(slab('t9', unfit ? unfit.id : r.cards[0], unfit ? 10 : 5, 'normal'));
+      p.coins = 400000;
+      window.MosjesLevel.settle(p);
+      p.xp.seen = window.MosjesLevel.of(p);
+    });
+    return { label: r.label, count: r.count, prize: r.prize };
+  });
+  await page.goto(URL + '#dashboard');
+  await page.reload();
+  return { errors, asked };
+}
+const me = (page) => page.evaluate(() => window.MosjesSave.me());
+
+for (const [name, viewport, mobile] of SIZES) {
+  test.describe(name, () => {
+    test.use({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
+
+    test('in town: from Home to him, hand in slabs, get the Traded Slab, which can’t be sold', async ({ page }) => {
+      const { errors, asked } = await seed(page);
+      const bar = page.locator('.mk-banner.trader');
+      await expect(bar).toContainText('The Weekend Trader is in town');
+      await shot(page, 'trader-lobby-' + name);
+      await bar.click();
+      await expect(page.locator('.tr-who')).toContainText('In town until Sunday 23:59');
+      expect(await page.locator('.app-title').evaluate((h) => h.scrollWidth <= h.clientWidth)).toBe(true);   // the name is never cut
+      await expect(page.locator('.tr-ask h2')).toHaveText(asked.label);
+      await expect(page.locator('.tr-prize .mk')).toHaveAttribute('aria-label', 'Signed by Obby House');
+      await expect(page.locator('.tr-auto')).toContainText('5 of 5 left this weekend');
+      expect(await noSideScroll(page)).toBe(true);
+      await shot(page, 'trader-home-' + name);
+
+      await page.locator('[data-pick]').click();
+      await expect(page.locator('.tr-pk')).toHaveCount(asked.count + 1);   // the one that doesn't fit is not shown
+      await expect(page.locator('[data-next]')).toBeDisabled();
+      for (let i = 0; i < asked.count; i++) await page.locator('.tr-pk').nth(i).click();
+      await expect(page.locator('.tr-pk.on')).toHaveCount(asked.count);
+      await expect(page.locator('[data-next]')).toBeEnabled();
+      await shot(page, 'trader-pick-' + name);
+      const picked = await page.locator('.tr-pk.on').evaluateAll((l) => l.map((b) => b.dataset.slab));
+      await page.locator('[data-next]').click();
+      await expect(page.locator('.tr-warn')).toContainText('You lose');
+      await expect(page.locator('.tr-warn')).toContainText('on your profile');
+      await shot(page, 'trader-sure-' + name);
+      await page.locator('[data-keep]').click();
+      await expect(page.locator('.tr-pk.on')).toHaveCount(asked.count);   // still picked
+      await page.locator('[data-next]').click();
+      await page.locator('[data-give]').click();
+      await expect(page.locator('.tr-won .mk')).toHaveAttribute('aria-label', 'Signed by Obby House');
+      await shot(page, 'trader-traded-' + name);
+      const p = await me(page);
+      expect(picked.filter((id) => p.slabs.some((s) => s.id === id))).toEqual([]);
+      const got = p.slabs.filter((s) => s.ruil);
+      expect(got).toHaveLength(1);
+      expect(got[0]).toMatchObject({ cardId: asked.prize, grade: 10, finish: 'wavey', signedBy: 'obby' });
+
+      await page.locator('[data-see]').click();
+      await expect(page.locator('.detail-stage .mk')).toBeVisible();
+      await expect(page.locator('.slab-listed')).toContainText('It can never be sold.');
+      await expect(page.locator('[data-do=sell], [data-do=put-up]')).toHaveCount(0);
+      await shot(page, 'trader-vault-' + name);
+
+      await page.evaluate(() => window.Shell.go('trader'));
+      await expect(page.locator('.tr-who')).toContainText('Done for this weekend');
+      await expect(page.locator('[data-pick]')).toHaveCount(0);
+      await shot(page, 'trader-done-' + name);
+      expect(errors).toEqual([]);
+    });
+
+    test('your autograph: try it, pick the gold pen, pay once, and it can’t be signed again', async ({ page }) => {
+      const { errors } = await seed(page);
+      await page.evaluate(() => window.Shell.go('trader'));
+      await page.locator('[data-sign]').click();
+      await expect(page.locator('.tr-try .mk')).toHaveAttribute('aria-label', 'Signed by Gandalf');
+      await expect(page.locator('[data-next]')).toHaveText('Sign for 100.000');
+      await shot(page, 'sign-silver-' + name);
+      await page.locator('[data-ink=gold]').click();
+      await expect(page.locator('[data-next]')).toHaveText('Sign for 150.000');
+      expect((await page.locator('[data-next]').boundingBox()).height).toBeGreaterThanOrEqual(44);
+      expect(await noSideScroll(page)).toBe(true);
+      await shot(page, 'sign-gold-' + name);
+      const id = await page.locator('.tr-pk.on').getAttribute('data-slab');
+      await page.locator('[data-next]').click();
+      await expect(page.locator('.tr-warn')).toContainText('for good');
+      await shot(page, 'sign-sure-' + name);
+      await page.locator('[data-write]').click();
+      await expect(page.locator('.tr-mid .tr-note')).toHaveText('4 of 5 left this weekend.');
+      await shot(page, 'sign-done-' + name);
+      const p = await me(page), s = p.slabs.find((x) => x.id === id);
+      expect(p.coins).toBe(250000);
+      expect(s.signedBy).toBe('player');
+      expect(s.sign).toMatchObject({ name: 'Gandalf', ink: 'gold' });
+
+      await page.locator('[data-done]').click();
+      await expect(page.locator('.tr-auto')).toContainText('4 of 5 left');
+      await page.locator('[data-sign]').click();
+      await page.locator('[data-slab="' + id + '"]').click();
+      await expect(page.locator('[data-next]')).toHaveText('This slab is already signed');
+      await expect(page.locator('[data-next]')).toBeDisabled();
+      await page.evaluate(() => window.Shell.go('slabs'));
+      await expect(page.locator('.slab-tile[data-open="' + id + '"] .mk')).toBeVisible();
+      await shot(page, 'sign-vault-' + name);
+      expect(errors).toEqual([]);
+    });
+
+    test('away: no banner on Home, the Market says when he is back, and he sells nothing', async ({ page }) => {
+      const { errors } = await seed(page);
+      await page.evaluate(async () => {
+        const M = window.MarketService;
+        await M.dev.jump(window.MosjesRuil.hours(M.now()).closesAt - M.now() + 3600e3);   // Monday 01:00
+        window.Shell.showNow('dashboard');
+      });
+      await expect(page.locator('.hero-copy')).toBeVisible();
+      await expect(page.locator('.mk-banner.trader')).toHaveCount(0);
+      await page.evaluate(() => window.Shell.go('market'));
+      await expect(page.locator('.mk-banner.trader.away')).toContainText('Back Friday 18:00');
+      await shot(page, 'trader-market-away-' + name);
+      await page.locator('.mk-banner.trader').click();
+      await expect(page.locator('.tr-who')).toContainText('He is not in town');
+      await expect(page.locator('.tr-big')).toContainText('Friday');
+      await expect(page.locator('[data-pick], [data-sign]')).toHaveCount(0);
+      await shot(page, 'trader-away-' + name);
+      await page.evaluate(() => window.Shell.go('trader-sign'));
+      await expect(page).toHaveURL(/#trader$/);
+      expect(errors).toEqual([]);
+    });
+  });
+}

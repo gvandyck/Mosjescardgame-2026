@@ -125,6 +125,7 @@
       '<p class="dmuted" data-market-news hidden></p>' +
       '<a class="btn dmarket-go" href="#market">' + COIN + 'Go to the Market</a></section>';
   }
+  const traderBar = () => (global.MosjesTraderBanner ? global.MosjesTraderBanner.html(false) : '');   // only while he is in town
   function fillMarket(el) {
     if (!global.MarketService) return;
     const U = global.MosjesMarketUI;
@@ -144,14 +145,14 @@
       if (tab && !tab.querySelector('.mk-dot')) { tab.insertAdjacentHTML('beforeend', ' <i class="mk-dot" data-market-news>' + count + '</i>'); tab.title = bits.join(' · '); }
       const top = el.querySelector('[data-market-banners]');
       if (!top) return;
-      top.innerHTML = global.MosjesChallenge.bar(Save.me()) + hot +
+      top.innerHTML = global.MosjesChallenge.bar(Save.me()) + traderBar() + hot +
         (n.trending ? U.bar('trend', 'a', 'href="#market"', '🔥 ' + esc(n.trending.friend) + ' is trending', 'Every ' + esc(n.trending.friend) + ' card ×1.5 for ' + left(n.trending.ends)) : '');
     });
   }
 
   function render(el) {
     const p = Save.current(), me = Save.me(), s = summary(me);
-    el.innerHTML = '<div class="shell-page dash dash2">' + global.MosjesTopBar.html('dashboard') + '<div class="mk-banners" data-market-banners>' + global.MosjesChallenge.bar(me) + '</div>' +
+    el.innerHTML = '<div class="shell-page dash dash2">' + global.MosjesTopBar.html('dashboard') + '<div class="mk-banners" data-market-banners>' + global.MosjesChallenge.bar(me) + traderBar() + '</div>' +
       '<div class="dash-main"><div class="dash-left">' + hero(p, s) + (W().on() ? W().worth(me) : tiles(s)) + '</div>' +
       '<div class="dash-right">' + (W().on() ? W().glory(me) : (global.MarketService ? market() : '') + shop(s)) + '<div class="dgoals" data-wheel-box></div></div></div></div>';
     fillMarket(el);
