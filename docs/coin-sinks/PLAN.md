@@ -42,9 +42,11 @@ A good sink:
 | 5 | Gesigneerd | Coins, very big, limited | Yes (the Obby signature) |
 | 6 | Sleeves and Playmats | Coins, one-off, weekly stock | Yes, plus art |
 | 7 | Gouden Pack | Coins (but adds foils) | Yes; only if phase 0 says so |
+| 8 | Profile pictures | Coins, very big, one-off + limited drops | Yes, plus art |
 
 Order: measure first, then the level (it uses the same events, and later phases unlock by level), then cheap and
-repeatable sinks, then the big ones that need art or real-world input.
+repeatable sinks, then the big ones that need art or real-world input. Phase 8 (profile pictures) stands on its own:
+it can be built any time after phase 1, as soon as its art is ready.
 
 ### Phase 0: Coin ledger (no designs)
 Goal: know if the sinks work.
@@ -189,6 +191,23 @@ Build this only if the phase 0 ledger shows coins still pile up after phases 1 t
 - foilOnly cards and Top Tier odds stay the same as in a normal booster.
 - Risk: more foils in the game, so foil prices drop. Watch the supply factor after launch.
 
+### Phase 8: Profile pictures
+Gandalf, 8 Dec (by voice): Coert talked about connecting Discord so he has his own profile picture. "Maybe we should add
+a selection of profile pictures which can be purchased for like an insane amount of coins … so he stands out when
+you're battling him or checking the leaderboard." An addition, not a swap for anything planned.
+- **A shop of profile pictures** made for the game (Neon Vintage Anime style): Mosje portraits, the pets, Places,
+  Obby marks. No real brand names.
+- **Prices: very high.** First guess: 50,000 · 250,000 · 1,000,000 coins by tier. The top tier gets an animated or
+  foil frame (Holo, Confetti, Wavey look).
+- **Limited drops:** now and then one numbered picture, sold only that week ("No. 3 of 10"), like the toppers.
+- **Free default:** everyone keeps a plain picture (initial or Obby mark), so the paid ones stand out.
+- **Shown where people meet:** your name in battle (VS splash, the player bar), Auto battle opponents, the friends
+  list, a friend's profile, Market sales history. A leaderboard does not exist in Bench v2 yet; if one comes, it
+  shows there too.
+- Shared profile and `benchDecks` carry the picture id (bounded in `firestore.rules`). Only ids from the game's own
+  list are allowed: no uploads.
+- Bought once, owned forever; you can switch between the ones you own for free.
+
 ## 4. Dropped, and why
 - **Exclusive cards with new effects from a trader:** pay-to-win, and the rich get richer since coins come from
   winning. Replaced by Ruilprints (same effect, new look).
@@ -205,3 +224,5 @@ Build this only if the phase 0 ledger shows coins still pile up after phases 1 t
    design)
 6. Starting XP for old players: counted once from their stats at half value? (Yes)
 7. Play style titles: De Taksert / De Handelaar / De Verzamelaar? (Placeholder names)
+8. Profile pictures: may players also use their own photo or Discord picture? (No: it would make the paid
+   pictures worth less, and uploads need moderation and storage)

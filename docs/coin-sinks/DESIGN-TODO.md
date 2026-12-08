@@ -70,6 +70,14 @@ from real life.
 - [ ] **[art] Pack design:** a variant of the Eclipse pack (gold, or black and silver; open choice).
 - [ ] **[moment] Rip:** does it rip like the Eclipse pack, or with something extra?
 
+## Phase 8: Profile pictures
+- [ ] **[art] The first set of profile pictures:** about 6 to 10, square and readable at small size (battle bar,
+  friends list). Mosje portraits, pets, Places, Obby marks.
+- [ ] **[UI] Frames per tier,** including an animated or foil frame for the top tier.
+- [ ] **[UI] The free default picture** (initial or Obby mark).
+- [ ] **[UI] Where it shows:** VS splash, player bar in battle, friends list, profile, Auto battle list.
+- [ ] **[UI] Shop and picker:** buy, preview, and switch between the ones you own.
+
 ## Shared, for all phases
 - [ ] **[UI] One home for all of this in the Shop**, for example a tab next to packs (name to pick).
 - [ ] **[UI] Price tags for big numbers** (100.000, 1.000.000) that stay readable on the phone.
