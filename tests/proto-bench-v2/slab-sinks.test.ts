@@ -250,11 +250,14 @@ describe('Weekend Trader', () => {
     for (let week = 2900; week < 3000; week++) expect(Ruil.clean(Ruil.visit(week).requests)).toEqual(Ruil.visit(week).requests);
     const good = Ruil.visit(2971).requests[0], bad = (change: any) => Ruil.clean([Object.assign({}, good, change)]);
     for (const change of [{ count: '<img src=x onerror=alert(1)>' }, { count: 6 }, { count: 1.5 }, { minGrade: '<b>' }, { minValue: '5' },
-      { label: 5 }, { label: 'x'.repeat(200) }, { prize: 'nobody' }, { cards: ['nobody'] }, { cards: 'all' }, { finishes: [] }, { finishes: ['<i>'] }]) {
+      { label: 5 }, { label: 'x'.repeat(200) }, { prize: 'nobody' }, { cards: [5] }, { cards: [] }, { cards: 'all' }, { finishes: [] }, { finishes: [''] },
+      { kind: undefined }, { kind: { toString: 1 } }]) {
       expect(bad(change), JSON.stringify(change)).toBeNull();
     }
     for (const list of ['x', [], [null], [good, good, good, good], undefined]) expect(Ruil.clean(list)).toBeNull();
     expect(Ruil.clean([Object.assign({ html: '<b>' }, good)])[0]).not.toHaveProperty('html');
+    // a card or finish added after this tab was loaded does not make his request "broken"
+    expect(bad({ cards: good.cards.concat('a-card-from-next-week'), finishes: good.finishes.concat('sparkle') })).not.toBeNull();
   });
   it('shows nothing and takes nothing while he is away', async () => {
     expect((await M.ruilVisit()).requests).toEqual([]);

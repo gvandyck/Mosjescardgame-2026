@@ -87,8 +87,9 @@
       if (again) again.focus({ preventScroll: true });
       return;
     }
-    if (b.hasAttribute('data-next')) { st.step = 'sure'; return render(el); }
-    if (b.hasAttribute('data-keep')) { st.step = 'pick'; return render(el); }
+    /* "Sure?" opens at the top, whole; keeping your slabs goes back to where you were. */
+    if (b.hasAttribute('data-next')) { st.step = 'sure'; st.at = global.scrollY; await render(el); return global.scrollTo(0, 0); }
+    if (b.hasAttribute('data-keep')) { st.step = 'pick'; await render(el); return global.scrollTo(0, st.at || 0); }
     if (b.hasAttribute('data-see')) return S().open(st.made.id);
     if (!b.hasAttribute('data-give')) return;
     st.busy = true;
@@ -98,7 +99,7 @@
     st.busy = false;
     if (now && !now.error && !now.open) { st = FRESH(); if (Shell.current() === 'trader-pick') Shell.showNow('trader'); return; }
     if (out.error) { st.step = 'pick'; st.msg = out.error; st.values = {}; } else { st.step = 'done'; st.made = out.slab; }
-    if (Shell.current() === 'trader-pick') render(el);
+    if (Shell.current() === 'trader-pick') { await render(el); global.scrollTo(0, 0); }
   }
 
   Shell.route('trader-pick', { render, needsPlayer: true, leave() { if (!st.busy) st = FRESH(); } });

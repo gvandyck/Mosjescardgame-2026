@@ -144,6 +144,8 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('[data-next]')).toBeDisabled();
       await page.evaluate(() => window.Shell.go('slabs'));
       await expect(page.locator('.slab-tile[data-open="' + id + '"] .mk')).toBeVisible();
+      await page.evaluate(() => window.Shell.go('collection'));   // and on the Collection page, on the card
+      await expect(page.locator('.vault .slab[data-slab="' + id + '"] .slab-card .mk')).toBeVisible();
       await shot(page, 'sign-vault-' + name);
       expect(errors).toEqual([]);
     });
@@ -206,6 +208,15 @@ for (const [name, viewport, mobile] of SIZES) {
       if (!mobile) await expect(page.locator('.tr-try .mk')).toBeInViewport();   // the preview stays beside the list
       expect(await noSideScroll(page)).toBe(true);
       await shot(page, 'sign-many-' + name);
+
+      // from deep in the vault, "Sure?" opens at the top, and "Not now" brings you back where you were
+      const deep = await page.evaluate(() => window.scrollY);
+      expect(deep).toBeGreaterThan(200);
+      await page.locator('[data-next]').click();
+      await expect(page.locator('.tr-warn')).toBeVisible();
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      await page.locator('[data-back]').click();
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(deep);
       expect(errors).toEqual([]);
     });
   });

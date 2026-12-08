@@ -100,16 +100,17 @@
   }
 
   /* Online, what he asks is a database document that any signed-in player can write first (firestore.rules only count
-     the entries), so no screen or trade uses it unchecked. Anything off: null. Extra fields are dropped. */
+     the entries), so no screen or trade uses it unchecked. Anything off: null. Extra fields are dropped. Cards and
+     finishes are only compared with your slabs (fits), so ones newer than this tab are fine. */
   function clean(list) {
     if (!Array.isArray(list) || list.length < 1 || list.length > 3) return null;
     const known = new Set(P().cards().map((c) => c.id));
     const num = (n, min, max) => typeof n === 'number' && n >= min && n <= max;
-    const all = (a, ok) => Array.isArray(a) && a.length > 0 && a.every(ok);
-    const sound = (r) => !!r && typeof r.label === 'string' && r.label.length <= 80 && Number.isInteger(r.count) && num(r.count, 1, 5)
-      && num(r.minGrade, 1, 10) && num(r.minValue, 0, 1e9) && known.has(r.prize)
-      && all(r.cards, (id) => known.has(id)) && all(r.finishes, (f) => FINISHES.indexOf(f) >= 0);
-    return list.every(sound) ? list.map((r) => ({ kind: String(r.kind), label: r.label, count: r.count, minGrade: r.minGrade,
+    const words = (a) => Array.isArray(a) && a.length > 0 && a.every((x) => typeof x === 'string' && x.length > 0);
+    const sound = (r) => !!r && typeof r.kind === 'string' && typeof r.label === 'string' && r.label.length <= 80
+      && Number.isInteger(r.count) && num(r.count, 1, 5) && num(r.minGrade, 1, 10) && num(r.minValue, 0, 1e9)
+      && known.has(r.prize) && words(r.cards) && words(r.finishes);
+    return list.every(sound) ? list.map((r) => ({ kind: r.kind, label: r.label, count: r.count, minGrade: r.minGrade,
       minValue: r.minValue, finishes: r.finishes.slice(), cards: r.cards.slice(), prize: r.prize })) : null;
   }
 

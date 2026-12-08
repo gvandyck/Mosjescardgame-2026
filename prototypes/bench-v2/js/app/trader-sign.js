@@ -87,8 +87,9 @@
       global.scrollTo(0, scroll);
       return el.querySelector(keep).focus({ preventScroll: true });
     }
-    if (b.hasAttribute('data-next')) { st.step = 'sure'; return draw(el); }
-    if (b.hasAttribute('data-back')) { st.step = 'try'; return draw(el); }
+    /* "Sure?" opens at the top, whole; "Not now" goes back to where you were in your vault. */
+    if (b.hasAttribute('data-next')) { st.step = 'sure'; st.at = global.scrollY; draw(el); return global.scrollTo(0, 0); }
+    if (b.hasAttribute('data-back')) { st.step = 'try'; draw(el); return global.scrollTo(0, st.at || 0); }
     if (b.hasAttribute('data-done')) return Shell.go('trader');
     if (!b.hasAttribute('data-write')) return;
     st.busy = true;
@@ -105,7 +106,7 @@
       st.made = out.slab;
       st.info = Object.assign({}, st.info, { left: out.left });
     }
-    if (Shell.current() === 'trader-sign') draw(el);
+    if (Shell.current() === 'trader-sign') { draw(el); global.scrollTo(0, 0); }
   }
 
   Shell.route('trader-sign', { render, needsPlayer: true, leave() { if (!st.busy) st = FRESH(); } });
