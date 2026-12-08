@@ -16,7 +16,7 @@ doodle with its silver strip.
 
 ## Where it appears (8 Dec, later; relayed by the slab-extras chat)
 - **Obby House** is on the Traded Slab, the weekend trader's prize (`signedBy: 'obby'`). It is not sold in Slab Studio.
-- A paid autograph writes the **player's own name** (`signedBy: 'player'`, `sign.name`). **Drawn in design-autograph.md, waiting for a pick.**
+- A paid autograph writes the **player's own name** (`signedBy: 'player'`, `sign.name`). **Decided in design-autograph.md: silver 100.000 or gold 150.000.**
 
 ## Drawing
 `signature/obbyhouse.svg`, `viewBox="10 -6 740 296"`. One centre line, drawn 9 times along a slanted nib (that gives the

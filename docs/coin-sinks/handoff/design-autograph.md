@@ -6,7 +6,7 @@ Canvas, board 5: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF (private to G
 
 ## Said by Gandalf
 - **The player chooses the pen: silver 100.000, gold 150.000** (8 Dec: "player chooses. Silver 100k Gold 150k").
-- The paid autograph at the Weekend Trader (100.000) writes **your own name** on a slab.
+- The paid autograph at the Weekend Trader writes **your own name** on a slab.
 - Draw how any player's name looks as a handwritten autograph (8 Dec).
 
 ## As drawn
