@@ -142,7 +142,7 @@
     live('market', () => renderBoard(el, true));
     const p = Save.me(), now = board.now, list = shown(board.cards), offersNew = tr.offers.filter((o) => o.isNew).length;
     el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home') + tabs('market', offersNew) + msg() +
-      '<div class="mk-top">' + trendBanner(board.trending, now) + hotBanner(news, now, prime) + '</div>' +
+      '<div class="mk-top">' + global.MosjesTraderBanner.html(true) + trendBanner(board.trending, now) + hotBanner(news, now, prime) + '</div>' +
       '<div class="mk-lead">' + (P ? P.block(prime) : '') + dealsBlock(wd.deals, wd.ends, now, p) + '</div>' + shelfBlock(st.stock, now) + global.MosjesMarketLoose.block(st.loose, true) +
       '<div class="mk-pair">' + awayBlock(news, now) + myListings(board.mine, now) + '</div>' +
       global.MosjesTrackUI.strip() +

@@ -9,7 +9,7 @@
     { label: 'Collection', href: '#collection', routes: ['collection'] },
     { label: 'Shop', href: '#store', routes: ['store', 'packs', 'looks'] },
     { label: 'Vault', href: '#slabs', routes: ['slabs', 'slab', 'slabs-grade', 'slab-sell'] },
-    { label: 'Market', href: '#market', routes: ['market', 'market-card', 'market-trades', 'market-history'] }
+    { label: 'Market', href: '#market', routes: ['market', 'market-card', 'market-trades', 'market-history', 'trader', 'trader-pick', 'trader-sign'] }
   ];
   const NO_NAV = ['game', 'login', 'starter'];
 

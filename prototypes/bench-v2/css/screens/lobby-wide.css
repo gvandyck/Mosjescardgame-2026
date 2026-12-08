@@ -9,7 +9,6 @@
   .dglory-grader { position: relative; font: 700 13px/1 var(--font-head); color: var(--ui-muted); }
   .dglory-grader.back { color: var(--ui-coin); }
   .dglory-slab { position: relative; margin: auto 0; padding: 0; background: none; border: 0; cursor: pointer; color: inherit; }
-  .dglory-worth { position: relative; display: flex; align-items: center; gap: 8px; margin: 0; font: 800 22px/1 var(--font-head); }
   .dglory.empty { justify-content: center; }
   .dash-right > .dgoals { flex: none; }
   .hero-btns a.btn { text-decoration: none; }

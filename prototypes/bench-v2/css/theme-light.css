@@ -29,6 +29,8 @@ html[data-theme=light] {
   --ui-accent-text: #fff;
   --ui-coin: #855500;
   --ui-coin-fill: #ffc83d;
+  --warn-fill: rgba(255,160,50,.24);
+  --warn-text: #6e3600;
   --lvl-silver: #7f8aa3;
   --lvl-gold: #c8901a;
   --lvl-ice-2: #3b6fb0;
