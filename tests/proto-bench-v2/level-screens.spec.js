@@ -57,7 +57,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await line.click();
       await expect(page).toHaveURL(/#profile$/);
       await expect(page.locator('.lvl-card b')).toHaveText('Level 23');
-      await expect(page.locator('.lvl-card small')).toHaveText('4.120 of 11.030 XP');
+      await expect(page.locator('.lvl-card small')).toHaveText('4.120 of 11.000 XP');
       await expect(page.locator('.lvl-style > b')).toHaveText('De Taksert');
       await expect(page.locator('.lvl-legend')).toContainText('Duelist 60%');
       const friend = page.locator('#screen .pf-friend');

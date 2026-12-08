@@ -3,8 +3,8 @@
   'use strict';
   const C = () => G.MosjesSinks.level;
   const ROADS = ['duelist', 'trader', 'collector'];
-  /* XP from this level to the next. */
-  const need = (level) => Math.round(C().curve.base * Math.pow(level, C().curve.power));
+  /* XP from this level to the next, to the nearest 100. */
+  const need = (level) => Math.round(C().curve.base * Math.pow(level, C().curve.power) / 100) * 100;
   /* Total XP → { level, into, need }: into = XP already in this level. */
   function progress(total) {
     let level = 1, into = total || 0;

@@ -40,14 +40,14 @@ const gained = (p: any, fn: () => void) => { const before = p.xp.total; fn(); re
 const ev = (p: any, kind: string, extra?: any) => gained(p, () => { L.event(p, kind, extra); });
 
 describe('the curve', () => {
-  it('100 × level ^ 1.5, no top level', () => {
+  it('100 × level ^ 1.5 to the nearest 100, no top level', () => {
     expect(R.need(1)).toBe(100);
-    expect(R.need(10)).toBe(3162);
-    expect(R.need(50)).toBe(35355);
+    expect(R.need(10)).toBe(3200);
+    expect(R.need(50)).toBe(35400);
     expect(R.progress(0)).toEqual({ level: 1, into: 0, need: 100 });
     expect(R.progress(99).level).toBe(1);
-    expect(R.progress(100)).toEqual({ level: 2, into: 0, need: 283 });
-    expect(R.progress(100 + 283 + 5)).toMatchObject({ level: 3, into: 5 });
+    expect(R.progress(100)).toEqual({ level: 2, into: 0, need: 300 });
+    expect(R.progress(100 + 300 + 5)).toMatchObject({ level: 3, into: 5 });
   });
   it('the split adds up to 100 and the biggest road names you', () => {
     expect(R.split({ duelist: 1, trader: 1, collector: 1 })).toEqual({ duelist: 34, trader: 33, collector: 33 });
