@@ -1,6 +1,7 @@
 # Looks shop: profile pictures, foil frames, playmats (screen-shop chat, 8 Dec)
 
-Branch `ui/shop-screen`, from bench-live a10fb2dc. Local: not pushed, rules not deployed, no live data written.
+Branch `ui/shop-screen`, with bench-live eaced82a merged in (8 Dec, evening). Local: not pushed, rules not deployed,
+no live data written.
 
 ## What is built
 - `#looks`, opened from the Shop: buy, rent, wear and take off. Bought things are worn straight away.
@@ -12,9 +13,9 @@ New files: `js/app/pics.js`, `js/app/looks.js`, `css/pics.css`, `css/screens/loo
 `tests/proto-bench-v2/looks.spec.js`.
 
 ## Rent card: one for both chats
-I use the display case chat's `js/app/rent-card.js` + `css/rent-card.css`, copied unchanged from its worktree while
-still uncommitted there. **At merge: if the two copies differ, take theirs.** I call only
-`MosjesRentCard.html(me, id, { name, thumb, after })` and `MosjesRentCard.click(ev, redraw)`.
+I use the display case chat's `js/app/rent-card.js` + `css/rent-card.css`, an unchanged copy. **At merge: if the two
+copies differ, take theirs.** I call only `MosjesRentCard.html(me, id, { name, thumb, after })` and
+`MosjesRentCard.click(ev, redraw)`.
 
 ## Shared files touched
 - `index.html`: css and script tags (`pics`, `rent-card`, `looks`).
@@ -30,9 +31,11 @@ still uncommitted there. **At merge: if the two copies differ, take theirs.** I 
 `wear`, `benchDecks` and `benchFlex` accept `frame` (`frame-holo|confetti|wavey`); the picture ids are the 10 new ones.
 **Not tested on the emulator** (no `firebase` tool in this worktree). Run `npm run test:bench-cloud` before deploying.
 
-## Tests run
-`vitest run tests/proto-bench-v2` 385 passed; Playwright `looks` and `store` 10 passed at 395px and 1920x1080.
-Before the rent card swap, also Auto battle, profile, level, nav, shell, effects and Home specs (all passed).
+## Tests run (after the merge, own BENCH_PORT)
+`vitest run tests/proto-bench-v2` 385 passed. Playwright, 395px and 1920x1080: 99 of 101 across the related specs, then
+`looks`, `store`, `trader`, `gifts` 23 passed on the newest merge.
+**Two fail on plain bench-live too (checked), not from this branch:** `desktop-nav.spec.js:63` (Market now has 3 banners,
+the test expects 2) and `phone-width.spec.js:159` (Market page 5010px high, limit 5000).
 
 ## Gandalf's answers (8 Dec), already built this way
 1. Sleeves: left out until there is art.
