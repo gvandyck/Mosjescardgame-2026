@@ -126,6 +126,14 @@ describe('Collector and sinks', () => {
     clock += DAY;
     expect(ev(p, 'daily-spin')).toBe(5);
   });
+  it('boosters give XP up to 50 a day; the free daily pack stays outside that', () => {
+    const p = player();
+    for (let i = 0; i < 10; i += 1) expect(ev(p, 'open-pack', { free: false })).toBe(5);
+    expect(ev(p, 'open-pack', { free: false })).toBe(0);
+    expect(ev(p, 'open-pack', { free: true })).toBe(2);
+    clock += DAY;
+    expect(ev(p, 'open-pack', { free: false })).toBe(5);
+  });
   it('a Traded Slab is its own version of a card', () => {
     const p = player();
     Cp.add(p, 'gym', 'normal');

@@ -54,7 +54,13 @@
       x.ruil = (x.ruil || []).concat(ev.request).slice(-60);
       return [['trader', X().ruil]];
     },
-    'open-pack': (x, ev) => [['collector', ev.free ? X().freePack : X().booster]],
+    /* Boosters stop giving XP after the day's limit; the free daily pack (one a day anyway) stays outside it. */
+    'open-pack'(x, ev) {
+      if (ev.free) return [['collector', X().freePack]];
+      const d = day(x, ev), got = Math.max(0, Math.min(X().booster, X().boosterDayMax - (d.booster || 0)));
+      d.booster = (d.booster || 0) + got;
+      return [['collector', got]];
+    },
     grade: (x, ev) => [['collector', X().grade + (ev.grade >= 10 ? X().gradeTen : 0)]],
     'daily-spin'(x, ev) {
       const d = day(x, ev);
