@@ -187,6 +187,15 @@ test('a listed slab can not be swapped, and a slab that is up can not be sold', 
   expect(errors).toEqual([]);
 });
 
+test('the four Market tabs keep to one row on a small phone', async ({ page }) => {
+  await twoPlayers(page);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await go(page, 'market-swap');
+  await expect(page.locator('.mk-tabs .chip')).toHaveText(['Board', 'Swap', 'Trade offers', 'Sales']);
+  const tops = await page.locator('.mk-tabs .chip').evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+});
+
 test.describe('computer 1920x1080', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
   test('the Swap tab with an offer on it', async ({ page }) => {

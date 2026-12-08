@@ -52,3 +52,9 @@
   .swap-page .tr-foot { bottom: 16px; }
   .slab-held h2 { font-size: 24px; }
 }
+
+/* Swap made it four Market tabs: a little tighter on a phone, so they keep to one row. */
+@media (max-width: 430px) {
+  .mk-tabs { gap: 6px; }
+  .mk-tabs .chip { padding: 0 10px; }
+}

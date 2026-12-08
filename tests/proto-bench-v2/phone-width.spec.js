@@ -181,10 +181,10 @@ test('Long pages are shorter and taps are 44px: Market, Collection, Shop, slab p
   await page.locator('#screen .inside summary').click();
   await expect(page.locator('#screen .inside .chip').first()).toBeVisible();
   await expect(page.locator('#screen .inside .hide')).toBeVisible();
-  // A slab’s page: the six buttons (showcase, sell, put up for sale, Slab Studio, how grading works, zoom) one under the other, each on one line
+  // A slab’s page: the seven buttons (showcase, sell, put up for sale, put up for trade, Slab Studio, how grading works, zoom) one under the other, each on one line
   await page.evaluate(() => window.MosjesSlabs.open(window.MosjesSave.me().slabs[0].id));
   const btns = await page.locator('#screen .detail-actions .btn').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return { t: r.top, h: r.height, one: e.scrollWidth <= e.clientWidth + 1 }; }));
-  expect(btns.length).toBe(6);
+  expect(btns.length).toBe(7);
   btns.forEach((b, i) => { expect(b.h).toBeLessThan(64); expect(b.h).toBeGreaterThanOrEqual(44); expect(b.one).toBe(true); if (i) expect(b.t).toBeGreaterThan(btns[i - 1].t + 40); });
   // The Lobby's Market and Shop panels: one way in each (7 Dec: no second link in the heading), a 44px tap
   await page.evaluate(() => window.Shell.showNow('dashboard'));
