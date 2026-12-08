@@ -214,7 +214,9 @@ describe('Slab Market rules: an older version cannot swap the Daily Deals back',
     await assertSucceeds(updateDoc(w(), { heat: { gandoe: 1.02 } }));
     await assertSucceeds(updateDoc(w(), plan('2026-12-08#5')));
     await assertSucceeds(updateDoc(w(), plan('2026-12-08#10')));
-    await assertFails(updateDoc(w(), plan('2026-12-08#9')));
+    // A number above the current mix never locks the others out (hostile-rules.cloud.mjs); below the current one does.
+    await assertSucceeds(updateDoc(w(), plan('2026-12-08#9')));
+    await assertFails(updateDoc(w(), plan('2026-12-08#4')));
   });
   it('the admin can still reset the market', async () => {
     await assertSucceeds(setDoc(doc(as('gandalf', 'gandalf@test.nl'), 'market/world'), world()));

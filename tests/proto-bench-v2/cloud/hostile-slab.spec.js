@@ -2,7 +2,7 @@
 // the grade report of a slab in their own save (the database lets anyone write their own), lists it, and a friend buys it
 // through the real screens. Run: npm run test:bench-cloud
 import { test, expect } from '@playwright/test';
-import { wipe, join, saved, go, bad, pwned } from './emu.js';
+import { wipe, plant, join, saved, go, bad, pwned } from './emu.js';
 
 const open = [];
 test.afterEach(async () => { await Promise.all(open.splice(0).map((c) => c.close())); });
@@ -10,17 +10,20 @@ test.beforeEach(async ({ request }) => { await wipe(request); });
 
 const CARD = 'michelle-iron-tuk';
 
-test('a seller\'s grade report cannot run code on the buyer\'s slab page', async ({ browser }) => {
+test('a seller\'s grade report cannot run code on the buyer\'s slab page', async ({ browser, request }) => {
   const eve = await join(browser, open, 'eve@test.nl', 'Eve');
   await eve.evaluate(([cardId, p]) => MosjesSave.changeMe((me) => {
     me.slabs.push({ id: 'se1', cardId, grade: 9, finish: 'normal', holo: false, at: 1, cert: 1,
       scores: { centering: p.centering, corners: p.corners, surface: p.surface, print: p.print, v: 3 } });
   }), [CARD, { centering: bad('centering'), corners: bad('corners'), surface: bad('surface'), print: bad('print') }]);
   await saved(eve);
-  /* Today the database takes this listing. Once the rules check the four scores it refuses it, which is fine too: then
-     the record is put there by hand below, as an old one would be. */
+  /* Rules that check the scores refuse this listing, older ones take it. Either way the game must cope with one that is
+     there, so when it is refused it is put there by hand, as an old one would be. */
   const listed = await eve.evaluate(async () => { await MarketService.getStock(); return MarketService.listForPlayers('se1', 100, 3); });
-  expect(listed.error).toBeUndefined();
+  if (listed.error) {
+    const mine = await eve.evaluate(() => ({ uid: MosjesSave.cloud.uid(), slab: MosjesSave.me().slabs.find((s) => s.id === 'se1') }));
+    await plant(request, 'listings/old1', { slab: mine.slab, seller: mine.uid, sellerName: 'Eve', price: 100, at: Date.now(), ends: Date.now() + 36e5, status: 'open' });
+  }
 
   const bob = await join(browser, open, 'bob@test.nl', 'Bob');
   const got = await bob.evaluate(async (cardId) => {
