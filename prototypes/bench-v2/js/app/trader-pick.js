@@ -17,7 +17,7 @@
     const r = st.r, sum = total(), short = r.count - st.ids.length;
     const why = short > 0 ? 'Pick ' + short + (st.ids.length ? ' more' : '') : sum < r.minValue ? 'Not enough yet' : '';
     return (st.msg ? '<p class="mk-msg" role="status">' + esc(st.msg) + '</p>' : '') +
-      '<p class="tr-note">Only slabs that fit what he asks are shown.</p><div class="tr-vault">' + fitting.map((s) => {
+      '<div class="tr-vault">' + fitting.map((s) => {
         const on = st.ids.indexOf(s.id) >= 0;
         return '<button class="tr-pk' + (on ? ' on' : '') + '" data-slab="' + esc(s.id) + '" aria-pressed="' + on + '" aria-label="' +
           esc(global.MosjesMarketUI.cardName(s.cardId) + ', grade ' + s.grade + ', sells for ' + st.values[s.id]) + '">' +

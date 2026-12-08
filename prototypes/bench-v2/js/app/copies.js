@@ -9,9 +9,10 @@
   'use strict';
   const FINISHES = ['normal', 'holo', 'confetti', 'wavey', 'dubbel'];
   /* What a player reads (Gandalf, 7 Dec: every card comes in every version; the plain copy is "Common"). */
-  const NAMES = { normal: 'Common', holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Dubbel zien' };
-  const FINISH_RANK = { normal: 0, holo: 1, confetti: 2, wavey: 3, dubbel: 4 };   // Dubbel zien is the top foil (Gandalf, 7 Dec)
-  /* The whole ladder (Gandalf, 7 Dec): Common, Holo, Confetti, Wavey, Dubbel zien (substance cards only), and above those the
+  /* 'dubbel' is shown as "Fuzzy" (renamed from "Dubbel zien", 8 Dec); saves and the online rules keep the id. */
+  const NAMES = { normal: 'Common', holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
+  const FINISH_RANK = { normal: 0, holo: 1, confetti: 2, wavey: 3, dubbel: 4 };   // Fuzzy is the top foil (Gandalf, 7 Dec)
+  /* The whole ladder (Gandalf, 7 Dec): Common, Holo, Confetti, Wavey, Fuzzy (substance cards only), and above those the
      Holo, Confetti and Wavey of a foil-only card, each a tier of its own. For sorting and reveal order. */
   const foilOnly = (id) => !!(((global.MOSJES_DECK || {}).cards || []).find((c) => c.id === id) || {}).foilOnly;
   const rank = (cardId, finish) => (FINISH_RANK[finish] || 0) + (FINISH_RANK[finish] && foilOnly(cardId) ? FINISH_RANK.dubbel : 0);
@@ -139,7 +140,7 @@
   const foil = (p, id) => list(p, id).filter((c) => c.finish !== 'normal').length;
   /* The shiniest finish you own of a card (the Collection grid shows that one). */
   const best = (p, id) => list(p, id).reduce((b, c) => (FINISH_RANK[c.finish] > FINISH_RANK[b] ? c.finish : b), 'normal');
-  /* Your best copy of a card (Gandalf, 6 Dec): the shiniest finish first (Dubbel zien > Wavey > Confetti > Holo > plain), then the highest grade.
+  /* Your best copy of a card (Gandalf, 6 Dec): the shiniest finish first (Fuzzy > Wavey > Confetti > Holo > plain), then the highest grade.
      Returns its index in list(p, id), or -1 if you own none. The Collection tile and its viewer start on this copy. */
   const gradeOfCopy = (c) => (c && c.scores ? gradeOf(upgrade(c.scores)) : 0);
   function bestIndex(p, id) {

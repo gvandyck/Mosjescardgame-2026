@@ -1,4 +1,4 @@
-// The "Dubbel zien" finish on screen (Gandalf, 7 Dec 2026): the doubled art with sharp text, the pack opening (nothing
+// The "Fuzzy" finish on screen (Gandalf, 7 Dec 2026): the doubled art with sharp text, the pack opening (nothing
 // shows face down), the Collection, reduced motion and the Market filter. Odds and value: dubbel-zien.test.ts.
 // Run: BENCH_PORT=5690 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs dubbel-zien
 import { test, expect } from '@playwright/test';
@@ -86,7 +86,7 @@ test('on a phone: the split follows a finger, and settles back when it lifts', a
 test('on a phone: the tag in the grid is short enough to leave the count free', async ({ page }) => {
   const errors = await setup(page, 'collection');
   const cell = page.locator('#screen .coll-grid .cell:has(.fin-tag-dubbel)').first();
-  await expect(cell.locator('.fin-tag-dubbel')).toHaveText('Dubbel', { useInnerText: true, ignoreCase: true });
+  await expect(cell.locator('.fin-tag-dubbel')).toHaveText('Fuzzy', { useInnerText: true, ignoreCase: true });
   const tag = await cell.locator('.fin-tag-dubbel').boundingBox(), count = await cell.locator('.count-badge').boundingBox();
   expect(tag.x + tag.width).toBeLessThanOrEqual(count.x);
   expect(errors).toEqual([]);
@@ -97,20 +97,20 @@ test.describe('on a desktop', () => {
 
   test('pack opening: nothing shows face down; after the flip the double glow, the words and the tag', async ({ page }) => {
     const errors = await setup(page, 'packs');
-    // The version roll lands in the Dubbel zien share (1 in 1000 packs in real life); the card rolls stay in the middle.
+    // The version roll lands in the Fuzzy share (1 in 1000 packs in real life); the card rolls stay in the middle.
     await page.evaluate(() => { let i = 0; window.MosjesStore.rng = () => (i++ % 2 ? 0 : 0.5); });
     await page.locator('#screen [data-do=rip]').click();
     const last = page.locator('#screen .rcard').last();
     await expect(last).toHaveAttribute('data-finish', 'dubbel');
     await expect(page.locator('#screen .pull-aura')).toHaveCount(0);
-    await expect(page.locator('#screen .rip-status')).not.toContainText('Dubbel');
+    await expect(page.locator('#screen .rip-status')).not.toContainText('Fuzzy');
     await expect(last.locator('.rglow')).toHaveCount(0);
     if (SHOTS) { await page.waitForTimeout(1200); await page.screenshot({ path: SHOTS + '/dz-pack-face-down.png' }); }
     await last.click();
-    await expect(page.locator('#screen .rip-status')).toContainText('Seeing double… Dubbel zien!');
+    await expect(page.locator('#screen .rip-status')).toContainText('Seeing double… Fuzzy!');
     const slot = page.locator('#screen .rslot').last();
     await expect(slot.locator('.pull-aura.pull-dubbel .pull-ghost')).toHaveCount(2);
-    await expect(slot.locator('.rinfo .rtag.r-dubbel')).toHaveText('✦ Dubbel zien');
+    await expect(slot.locator('.rinfo .rtag.r-dubbel')).toHaveText('✦ Fuzzy');
     const g = await ghosts(last.locator('.mc.fin-dubbel'));
     expect(g.map((x) => x.anim)).toEqual(['dz-sway, dz-in', 'dz-sway, dz-in']);   // plain first, then it starts to see double
     if (SHOTS) { await page.waitForTimeout(1600); await page.screenshot({ path: SHOTS + '/dz-pack-flipped.png' }); }
@@ -126,18 +126,18 @@ test.describe('on a desktop', () => {
     const tile = page.locator('#screen .coll-grid .mc.fin-dubbel').first();
     await tile.scrollIntoViewIfNeeded();   // only cards on screen move
     await expect(tile).toHaveClass(/shim/);
-    await expect(page.locator('#screen .coll-grid .fin-tag-dubbel').first()).toHaveText('Dubbel zien');
+    await expect(page.locator('#screen .coll-grid .fin-tag-dubbel').first()).toHaveText('Fuzzy');
     const g = await ghosts(tile);
     expect(g.map((x) => x.anim)).toEqual(['dz-sway', 'dz-sway']);
     expect(await tile.evaluate((mc) => getComputedStyle(mc.querySelector('.art'), '::after').content)).toBe('none');   // no drifting light on this one
     await page.locator('#screen .coll-chips [data-filter=energy]').click();
     await page.locator('#screen .coll-chips [data-filter=all]').click();
-    await page.locator('#screen [data-sort=rarity]').click();   // your best versions first: the three Dubbel zien lead
+    await page.locator('#screen [data-sort=rarity]').click();   // your best versions first: the three Fuzzy lead
     await expect(page.locator('#screen .coll-grid .mc').first()).toHaveClass(/fin-dubbel/);
     await page.evaluate(() => window.scrollTo(0, 0));
     if (SHOTS) { await page.waitForTimeout(900); await page.screenshot({ path: SHOTS + '/dz-collection.png' }); }
     await page.locator('#screen .coll-grid .cell-btn:has(.mc.fin-dubbel)').first().click();
-    await expect(page.locator('#screen .coll-view p.rarity')).toHaveText('Dubbel zien · Digital only');
+    await expect(page.locator('#screen .coll-view p.rarity')).toHaveText('Fuzzy · Digital only');
     await expect(page.locator('#screen .coll-view .mc.fin-dubbel.anim .art .dz')).toHaveCount(2);
     if (SHOTS) { await page.waitForTimeout(1200); await page.screenshot({ path: SHOTS + '/dz-collection-view.png' }); }
     expect(errors).toEqual([]);
@@ -172,7 +172,7 @@ test.describe('on a desktop', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Track: Dubbel zien is a choice on a substance card only', async ({ page }) => {
+  test('Track: Fuzzy is a choice on a substance card only', async ({ page }) => {
     const errors = await setup(page, 'market');
     const choices = async (id) => {
       await page.reload();
@@ -187,14 +187,14 @@ test.describe('on a desktop', () => {
       await expect(row).toBeVisible();
       return (await row.locator(':scope > *').allTextContents()).map((t) => t.trim());
     };
-    expect(await choices('kan-het')).toContain('Dubbel zien');
-    expect(await choices('ming-natural')).not.toContain('Dubbel zien');
+    expect(await choices('kan-het')).toContain('Fuzzy');
+    expect(await choices('ming-natural')).not.toContain('Fuzzy');
     expect(errors).toEqual([]);
   });
 
-  test('Market: the finish filter has Dubbel zien', async ({ page }) => {
+  test('Market: the finish filter has Fuzzy', async ({ page }) => {
     const errors = await setup(page, 'market');
-    await expect(page.locator('#screen select option[value=dubbel]').first()).toHaveText('Dubbel zien');
+    await expect(page.locator('#screen select option[value=dubbel]').first()).toHaveText('Fuzzy');
     expect(errors).toEqual([]);
   });
 });

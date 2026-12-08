@@ -77,7 +77,6 @@
 .fin-tag-holo { background: linear-gradient(100deg, #9ee8ff, #c9b6ff 45%, #ffc2ec); }
 .fin-tag-wavey { background: linear-gradient(100deg, #86c9ff, #d6ecff 45%, #9cf0c2); }
 .fin-tag-dubbel { background: linear-gradient(100deg, #ff8d96, #fff 50%, #7ff2ff); }
-@media (max-width: 599px) { .fin-tag .fin-more { display: none; } }   /* a phone's three columns: only "Dubbel" fits beside the count */
 .fin-tag-confetti { background: linear-gradient(100deg, #ff5fc4, #ffd36e 35%, #6dffc9 65%, #62a0ff); }
 .cell.missing .miss { aspect-ratio: 5 / 7; border-radius: 8px; border: 2px solid var(--ui-line); background: var(--ui-well, rgba(0,0,0,.4)); color: var(--ui-faint);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }

@@ -52,7 +52,7 @@
   const cardLabel = (c) => (c.epithet ? c.name + ' · ' + c.epithet : c.name);
   /* The version of a copy or slab, as a player reads it: Common, Holo, Confetti, Wavey (cards have no rarity of their own, 7 Dec). */
   const version = (finish) => global.MosjesCopies.NAMES[finish] || global.MosjesCopies.NAMES.normal;
-  /* Under the big card. Dubbel zien is never printed (Gandalf, 7 Dec): in a print run these cards are Common. */
+  /* Under the big card. Fuzzy is never printed (Gandalf, 7 Dec): in a print run these cards are Common. */
   const viewerVersion = (finish) => version(finish) + (finish === 'dubbel' ? ' · Digital only' : '');
 
   /* The starter deck the player picked on #starter (Gandalf, 2 Dec: one pick, for good): its 30 cards go into the collection.
@@ -182,9 +182,9 @@
     return Holo ? Holo.card(h, c.id) : h;
   };
   const slabCard = (s, c) => MosjesCards.renderCard(c, { art: art(c), finish: s.finish || (s.holo ? 'holo' : 'normal'), condition: s.scores || null });
-  const FIN_NAME = { holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Dubbel zien' };
+  const FIN_NAME = { holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
   const finTag = (copy) => (copy && FIN_NAME[copy.finish] ? '<span class="fin-tag fin-tag-' + copy.finish + '">' +
-    FIN_NAME[copy.finish].replace(' zien', '<span class="fin-more"> zien</span>') + '</span>' : '');
+    FIN_NAME[copy.finish] + '</span>' : '');
 
   /* The grade guess per copy is the Slabs screen's block (MosjesSlabs.mountCondition, Gandalf 29 Nov); shown when that code is there. */
   const hasCondition = () => !!(global.MosjesSlabs && global.MosjesSlabs.mountCondition);
@@ -201,13 +201,14 @@
   const navRow = () => (navList().length > 1
     ? '<div class="coll-nav">' + stepBtn(-1, 'Previous card', '‹') + zoomBtn() + stepBtn(1, 'Next card', '›') + '</div>'
     : '<div class="coll-nav">' + zoomBtn() + '</div>');
-  /* Super zoom (Gandalf, 6 Dec): the card you're looking at, full screen (js/app/card-zoom.js). */
+  /* Super zoom (Gandalf, 6 Dec): the card you're looking at, full screen (js/app/card-zoom.js). It follows the mouse like the viewer card. */
   const zoomBtn = () => (global.MosjesCardZoom ? '<button class="btn coll-zoom" data-zoom-card aria-label="Zoom in on this card">⤢ Zoom</button>' : '');
   let viewCopy = null;   // the copy the big card shows now (its finish and condition)
   function zoomCard() {
     const c = card(viewId), copy = viewCopy || {};
-    global.MosjesCardZoom.open(MosjesCards.renderCard(c, { art: art(c), width: 'min(94vw, calc(84vh * 5 / 7))', finish: copy.finish || 'normal',
-      anim: !!copy.finish && copy.finish !== 'normal', condition: copy.scores || null }));
+    const h = MosjesCards.renderCard(c, { art: art(c), width: 'min(94vw, calc(84vh * 5 / 7))', finish: copy.finish || 'normal',
+      anim: !!copy.finish && copy.finish !== 'normal', condition: copy.scores || null });
+    global.MosjesCardZoom.open(Holo ? Holo.card(h, c.id) : h);
   }
   let viewId = null;
   /* Phone: swipe left = next card, right = previous (Gandalf, 6 Dec). On the big card a finger also tilts the holo,

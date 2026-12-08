@@ -297,7 +297,7 @@
       const [id, lo, hi, fin] = el.dataset.gc.split('|');
       global.MarketService.gradeCheck(id, +lo, +hi, fin).then((r) => {
         if (r.error || !el.isConnected) return;
-        const U = global.MosjesMarketUI, F = { holo: ' Holo', confetti: ' Confetti', wavey: ' Wavey', dubbel: ' Dubbel zien' };
+        const U = global.MosjesMarketUI, F = { holo: ' Holo', confetti: ' Confetti', wavey: ' Wavey', dubbel: ' Fuzzy' };
         el.innerHTML = '<b>Grade check</b> A ' + lo + '–' + hi + (F[fin] || '') + ' slab sells for about ' + U.coins(r.average) + ' on the Market. Grading costs ' + U.coins(r.fee) + '.';
         el.classList.toggle('good', r.average >= r.fee);
       });

@@ -1,4 +1,4 @@
-// The "Dubbel zien" finish (Gandalf, 7 Dec 2026): substance cards only, 1 in 1000 packs, the dearest ordinary version,
+// The "Fuzzy" finish (Gandalf, 7 Dec 2026): substance cards only, 1 in 1000 packs, the dearest ordinary version,
 // under The Protector. Only a player's own pack makes one. Look and screens: dubbel-zien.spec.js.
 import { describe, it, expect, beforeEach } from 'vitest';
 import fs from 'node:fs';
@@ -22,7 +22,7 @@ const booster = Store.data.packs.find((p: any) => !p.free), free = Store.data.pa
 const rng = (seed = 1) => { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; };
 /* One pack: every card roll `c`, every version roll `v` (0..1). */
 const open = (packId: string, c: number, v: number, opts?: any) => { let i = 0; Store.rng = () => (i++ % 2 ? v : c); return Array.from(Store.roll(packId, opts)) as any[]; };
-const hit = Packs.dubbelPct / 100;   // a version roll under this is a Dubbel zien
+const hit = Packs.dubbelPct / 100;   // a version roll under this is a Fuzzy
 
 const SUBSTANCES = ['Dikke Jonko', 'Te Hard Gaan', 'Redbouleh', 'Kan het?!', 'Ff Haaltje Nemen', "Coert's Bong", "Ronald's Fles Fireman",
   'Bong Hit Demolition', 'Malibu Cola', 'Larry / Zegeltje', 'Pot of Weed', 'Stripje Bennies', 'Tikker', 'Grammetje Pieter', 'Sleutelpuntje', 'Blikje Monsteros'];
@@ -44,7 +44,7 @@ describe('the odds', () => {
     expect(Packs.dubbelPct).toBe(0.1);
     expect(Packs.dubbelPct).toBeLessThan(Packs.waveyPct);
   });
-  it('on a hit the last card of the pack is a substance card in Dubbel zien, in both packs', () => {
+  it('on a hit the last card of the pack is a substance card in Fuzzy, in both packs', () => {
     for (const pack of [booster, free]) {
       const cards = open(pack.id, 0.5, 0);
       expect(cards).toHaveLength(pack.slots.length);
@@ -94,10 +94,10 @@ describe('the odds', () => {
 });
 
 describe('rank and value', () => {
-  it('Common < Holo < Confetti < Wavey < Dubbel zien < The Protector foils', () => {
+  it('Common < Holo < Confetti < Wavey < Fuzzy < The Protector foils', () => {
     expect(['normal', 'holo', 'confetti', 'wavey', 'dubbel'].map((f) => Copies.rank('kan-het', f))).toEqual([0, 1, 2, 3, 4]);
     expect(Math.min(...['holo', 'confetti', 'wavey'].map((f) => Copies.rank('protector', f)))).toBeGreaterThan(4);
-    expect(Copies.NAMES.dubbel).toBe('Dubbel zien');
+    expect(Copies.NAMES.dubbel).toBe('Fuzzy');
   });
   it('is worth 30 times the plain card: more than its Wavey, less than any Protector', () => {
     expect(Config.finish.dubbel).toBe(30);

@@ -59,7 +59,7 @@ test('picking a finish or a grade shows only cards with exactly that for sale', 
 test('Wavey is in the Market like every version: filter option, shelf slab and listing', async ({ page }) => {
   const errors = await seeded(page);
   await market(page);
-  expect(await page.locator('#screen select[data-f=finish] option').allTextContents()).toEqual(['Any', 'Common', 'Holo', 'Confetti', 'Wavey', 'Dubbel zien']);
+  expect(await page.locator('#screen select[data-f=finish] option').allTextContents()).toEqual(['Any', 'Common', 'Holo', 'Confetti', 'Wavey', 'Fuzzy']);
   await pick(page, 'finish', 'wavey');
   await expect(tiles(page)).toHaveCount(2);   // Ming on the shelf and Coert's Binti listing
   const seen = await page.evaluate(async () => {
