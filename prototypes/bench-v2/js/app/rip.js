@@ -1,8 +1,9 @@
 /* Bench v2: drag-to-rip for the Eclipse booster (Gandalf's brief, 29 Nov 2026). Geometry: js/eclipse/geom.js. Styles: css/screens/packs.css.
    Two copies of the pack: BODY (below the tear + the strip right of the tip) and FLAP (above the tear, left of the tip).
    Per frame only the two clip-paths, the flap's transform and one stroke offset (--rip-dash) change.
-   window.MosjesRip: markup(pk), start(stage, hooks) → { auto(), p() }. hooks: open() → result or null, opened(res), deal(wrap, stackEls, res). */
-(function (global, G, E) {
+   window.MosjesRip: markup(pk), start(stage, hooks) → { auto(), p() }. hooks: open() → result or null, opened(res), deal(wrap, stackEls, res).
+   The tearing sound follows p: js/app/tear-sound.js. */
+(function (global, G, E, Tear) {
   'use strict';
   const RM = () => !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const T = { flyMs: 800, stackAt: 350, stackMs: 800, dealAt: 1250, autoMs: 450 };
@@ -50,6 +51,7 @@
       try { wrap.setPointerCapture(pid); } catch (_) { /* synthetic events */ }
       e.preventDefault();
       p = G.drag(p, e.clientX, r.left, r.width); kick();
+      Tear.grab(p, r.width);
     });
     wrap.addEventListener('pointermove', (e) => {
       if (mode !== 'drag') {   // the sheen follows the pointer while the pack waits
@@ -57,11 +59,12 @@
         return;
       }
       p = G.drag(p, e.clientX, rect.left, rect.width);
+      Tear.move(p);
       if (G.autoFinish(p)) finish(); else kick();
     });
     const up = () => {
       if (mode !== 'drag') return;
-      if (G.release(p) === 'finish') finish(); else { mode = 'back'; kick(); }
+      if (G.release(p) === 'finish') finish(); else { Tear.release(); mode = 'back'; kick(); }
     };
     wrap.addEventListener('pointerup', up);
     wrap.addEventListener('pointercancel', up);
@@ -72,10 +75,12 @@
       if (mode === 'done' || mode === 'auto') return;
       mode = 'auto';
       const from = p, t0 = global.performance.now();
+      Tear.grab(p, wrap.getBoundingClientRect().width);
       const run = (now) => {
         if (mode !== 'auto') return;
         const k = Math.min(1, (now - t0) / T.autoMs);
         p = from + (1 - from) * k; apply();
+        Tear.move(p);
         if (k < 1) global.requestAnimationFrame(run); else finish();
       };
       global.requestAnimationFrame(run);
@@ -84,7 +89,8 @@
     function finish() {
       if (mode === 'done') return;
       const res = hooks.open();
-      if (!res) { mode = 'idle'; return; }
+      if (!res) { Tear.release(); mode = 'idle'; return; }
+      Tear.snap();
       mode = 'done'; p = 1;
       if (raf) { global.cancelAnimationFrame(raf); raf = 0; }
       const R = G.regions(tear, 101), rm = RM();
@@ -112,4 +118,4 @@
   }
 
   global.MosjesRip = { markup, start, T };
-})(window, window.MosjesRipGeom, window.MosjesEclipse);
+})(window, window.MosjesRipGeom, window.MosjesEclipse, window.MosjesTear);
