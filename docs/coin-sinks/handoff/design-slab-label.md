@@ -16,6 +16,8 @@ Both are private to Gandalf.
 Name (big), Cert under it, grade on the right with "No." under a 10. No MOSJES GRADING, no version, no "SIGNED · OBBY"
 line, no word under a 9. The other options (B, C, D) are dropped.
 
+- A Traded Slab is a 10 without a "No.": nothing under its 10.
+
 ## CSS notes
 Sizes are in the label's `em` (label font size = slab width / 24).
 - Name: DM Sans 800, `1.34em`, line-height `1.1`, `text-wrap: balance`. Never `text-overflow: ellipsis`,

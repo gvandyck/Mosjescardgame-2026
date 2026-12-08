@@ -14,6 +14,10 @@ Canvas, board 2: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF (private to G
 Dropped: the flowing and roofed handwritings, gold and black ink, signing across the header, and round 1's "Obby"
 doodle with its silver strip.
 
+## Where it appears (8 Dec, later; relayed by the slab-extras chat)
+- **Obby House** is on the Traded Slab, the weekend trader's prize (`signedBy: 'obby'`). It is not sold in Slab Studio.
+- A paid autograph writes the **player's own name** (`signedBy: 'player'`, `sign.name`). **Not drawn yet: don't build it.**
+
 ## Drawing
 `signature/obbyhouse.svg`, `viewBox="10 -6 740 296"`. One centre line, drawn 9 times along a slanted nib (that gives the
 thick and thin strokes). Rename the `pen` id per slab if inlined.

@@ -124,7 +124,7 @@ Pay to customise a slab. Paid **per slab**, so it never runs out.
 - **Case colour:** Current (default, free), Frost White, Midnight Black, Obby Red, as tinted plastic. 500 coins per slab.
   (Gandalf, 8 Dec; a Wavey 10 keeps its black case.)
 - **No label foil** (Gandalf, 8 Dec): the label is the official grade and is never altered.
-- **Engraving is not in Slab Studio** (Gandalf, 8 Dec): the Slab Searcher does it, see phase 4.
+- **No engraving** (Gandalf, 8 Dec): a name goes on a slab only as the paid autograph at the weekend trader.
 - Changing back or to another colour costs the price again.
 - Customisation does not change the slab's price.
 - Shown everywhere the slab is drawn: Slab Vault, slab page, Market, Profile showcase, a friend's profile.
@@ -149,9 +149,7 @@ On the shared Profile (friends can already open it).
 - Shared profile summary gets `trophies` (ids + tier) and up to 12 showcase slabs. Firestore rules bound both.
 
 ### Phase 4: Slab Searcher
-**Engraving (Gandalf, 8 Dec):** while the Slab Searcher is visiting, he engraves "Uit de collectie van Gandoe" on a metal
-name plate on a slab, for **100,000 coins**. The name **stays when the slab is sold**; later owners can add theirs (3 names,
-then it is full).
+**Newer rules (Gandalf, 8 Dec):** see `handoff/code-slab-extras.md` on `feature/slab-extras`; they replace parts of this phase.
 
 A special trader who takes **slabs**, not coins, and gives **Traded Slabs** you can't get anywhere else.
 - **Visits** once a week: Friday 18:00 to Sunday 23:59 (Amsterdam). The Lobby and the Market announce it.

@@ -11,20 +11,20 @@ anything else until a `design-<item>.md` says what Gandalf picked.
 | 2 Signature | **picked:** "Obby House", quick, silver, just under the header (`design-signature.md`) | done |
 | 3 Case colour | **picked:** tinted plastic: Current, Frost White, Midnight Black, Obby Red (`design-slab-studio.md`) | done |
 | 3 Label foil | **dropped:** labels are never altered | gone |
-| 3 Engraving | **picked:** metal name plate, at the Slab Searcher on weekends, 100.000 (`design-slab-studio.md`) | done |
-| 3 Studio screen | swatches, Pay, Obby signature (`design-slab-studio.md`) | done |
+| 3 Engraving | **dropped** | gone |
+| 3 Studio screen | swatches and Pay only (`design-slab-studio.md`) | done |
 | 4 Display case (was Vitrine) | **picked:** black frame, 6 / 9 / 12, 4 across at 12 on a phone (`design-display-case.md`) | done |
 
 ## Already decided by Gandalf (8 Dec)
 - The design chat draws the signature; it says "Obby House".
-- A Wavey 10 keeps its black case: **no case colour for it** (engraving and signature still work).
+- A Wavey 10 keeps its black case: **no case colour for it**.
   `feature/slab-extras`: please check `MosjesStudio.plan` refuses a case colour on a Wavey 10.
 
 ## What design assumes (say so in your `code-*.md` if it is wrong)
 - Cert is shown with **8 digits** ("Cert 00012345"), from Gandalf's design prompt. `certText` pads to 5 today
   (`js/app/slabs.js`, also on `fix/slab-numbers`).
 - Coins are written with Dutch dots (`1.000.000`), as the game does now. Never "100k".
-- A case colour is one purchase (`MosjesStudio.buy`); signing is its own button (`signSlab`).
+- A case colour is one purchase (`MosjesStudio.buy`); signing (`signSlab`) belongs to the weekend trader's screen.
 - `slab.sign` ranges: see `design-signature.md`.
 - Slots 10 to 12 (the right column of the case) are rented as **one thing** at 40.000 a week, only after 9 are owned.
 - When rent lapses, the 3 slabs stay in the Vault; they only leave the Vitrine.
@@ -36,7 +36,7 @@ anything else until a `design-<item>.md` says what Gandalf picked.
 
 **`feature/slab-extras`**
 - The `blocked` texts `signInfo` can return, and the day the weekly signature counter resets.
-- Priority 2: the new Slab Searcher rules (one request a weekend, random card shown, always a 10) are noted.
+- Priority 2, not drawn: the weekend trader screen (trade and paid signing) and a player's own-name autograph.
 
 **`feature/profile-flex`** (Vitrine, trophies, rent)
 - Vitrine save fields, how slot order is chosen, and what happens when a shown slab is sold or listed.
