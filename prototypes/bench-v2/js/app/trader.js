@@ -46,7 +46,7 @@
 
   const when = () => global.MosjesRuil.when(M().now ? M().now() : Date.now());
   const away = () => who('He is not in town', 'Even weg.') +
-    '<section class="glass tr-panel tr-mid"><span class="tr-kicker">Back</span><div class="tr-big">' + esc(when()) + '<br>18:00</div></section>';
+    '<section class="glass tr-panel tr-mid"><span class="tr-kicker">Back</span><div class="tr-big">' + esc(when()).replace(' ', '<br>').replace(' ', '&nbsp;') + '<br>18:00</div></section>';
 
   async function render(el) {
     el.innerHTML = page('Daggoe Van Obby', 'market', '<p class="mk-loading">Looking for him…</p>');
