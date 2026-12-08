@@ -7,6 +7,8 @@
 
   function burst() {
     if (global.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try { if (global.localStorage.getItem('mosjes.bench.anim') === 'off') return; } catch (e) { /* private mode */ }
+    if (document.querySelector('.open-party')) return;   // OPEN and a present at once: one burst
     const box = document.createElement('div');
     box.className = 'open-party';
     box.setAttribute('aria-hidden', 'true');

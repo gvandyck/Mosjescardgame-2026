@@ -8,3 +8,14 @@
 .closed-link { background: none; border: 0; padding: 10px; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 .closed-open { align-self: center; margin-top: 14px; padding: 18px 56px; font: 800 24px/1 var(--font-head); letter-spacing: .08em; }
 .closed-open[hidden] { display: none; }
+
+/* The present after a break (js/app/gifts.js): the card itself, big, over a dimmed game, under the confetti. */
+.gift-pop { position: fixed; inset: 0; z-index: 9998; display: flex; overflow: auto; padding: 16px;
+  background: radial-gradient(circle at 50% 50%, rgba(255,211,110,.28), transparent 62%), rgba(8,6,14,.9); }
+.gift-card { margin: auto; width: 100%; max-width: 520px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px;
+  color: #fff; animation: gift-in calc(var(--dur-card) * var(--fx-k)) var(--ease-land) both; }
+.gift-card h2 { margin: 0; font: 800 clamp(30px, 9.5vw, 56px)/1.08 var(--font-head); text-wrap: balance; }
+.gift-unit { margin: 0; font: 800 16px/1 var(--font-head); letter-spacing: .16em; text-transform: uppercase; color: #ffd36e; }
+.gift-card .btn { width: min(100%, 320px); border: 0; }
+@keyframes gift-in { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gift-card { animation: none; } }
