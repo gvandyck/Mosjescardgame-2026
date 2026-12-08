@@ -77,7 +77,6 @@
         '<button type="button" class="btn primary">Thanks!</button></div>';
       el.querySelector('button').onclick = () => el.remove();
       document.body.appendChild(el);
-      el.querySelector('button').focus();
       if (global.MosjesParty) global.MosjesParty();
     };
     if (document.body.dataset.route) { show(); return; }

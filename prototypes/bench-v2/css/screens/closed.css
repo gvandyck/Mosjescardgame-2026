@@ -11,7 +11,7 @@
 
 /* The present after a break (js/app/gifts.js): the card itself, big, over a dimmed game, under the confetti. */
 .gift-pop { position: fixed; inset: 0; z-index: 9998; display: flex; overflow: auto; padding: 16px;
-  background: radial-gradient(circle at 50% 50%, rgba(255,211,110,.28), transparent 62%), rgba(8,6,14,.9); }
+  background: radial-gradient(circle at 50% 50%, rgba(255,211,110,.28), transparent 62%), rgba(8,6,14,.96); }
 .gift-card { margin: auto; width: 100%; max-width: 520px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px;
   color: #fff; animation: gift-in calc(var(--dur-card) * var(--fx-k)) var(--ease-land) both; }
 .gift-card h2 { margin: 0; font: 800 clamp(30px, 9.5vw, 56px)/1.08 var(--font-head); text-wrap: balance; }
