@@ -36,6 +36,8 @@
   --ui-accent-2: var(--brand-red);        /* shop, highlights (was pink #ff5fc4) */
   --ui-accent-2-text: var(--brand-red-text);
   --ui-coin: #ffd36e;
+  --warn-fill: rgba(255,179,92,.2);   /* "you lose this": the Weekend Trader */
+  --warn-text: #ffd6a6;
   /* Player level (design-level.md, 8 Dec): the ring's metals, the three play styles, XP */
   --lvl-empty: rgba(140,135,163,.32);
   --lvl-bronze: #e29a5c;

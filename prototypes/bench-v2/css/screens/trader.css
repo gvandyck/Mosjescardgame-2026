@@ -1,0 +1,73 @@
+/* Bench v2: the Weekend Trader (design-weekend-trader.md and the Trader boards, 8 Dec). No borders: fill and glow. */
+.trader-page { --tr-prize: 190px; --tr-thumb: 92px; --tr-pk: calc((min(100vw, 430px) - 92px) / 3); --tr-given: 132px; --tr-big: min(240px, 66vw); }
+
+#screen .trader-page .app-head .app-title { white-space: normal; overflow: visible; text-overflow: clip; font-size: 18px; }   /* "Weekend Trader" wraps, never cut */
+@media (min-width: 1100px) { #screen .trader-page .app-head .app-title { font-size: 26px; } }
+
+.tr-who { display: flex; gap: 12px; align-items: center; }
+.tr-who b { display: block; font: 800 16px/1.25 var(--font-head); }
+.tr-who i { font: 500 13px/1.35 var(--font-body); color: var(--ui-muted); }
+.tr-ava { flex: none; width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-align: center;
+  background: var(--ui-panel-strong); font: 700 10px/1.25 var(--font-body); color: var(--ui-muted); }
+
+.tr-cols, .tr-col { display: flex; flex-direction: column; gap: 16px; }
+.tr-panel { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.tr-panel p { margin: 0; color: var(--ui-muted); font: 500 13px/1.45 var(--font-body); }
+.tr-ask h2 { margin: 0; font: 800 23px/1.2 var(--font-head); text-wrap: balance; }
+.tr-kicker { font: 800 11px/1 var(--font-head); letter-spacing: .16em; text-transform: uppercase; color: var(--ui-muted); }
+.tr-mid { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.tr-mid > .btn { align-self: stretch; }
+.tr-panel .tr-note, .tr-note { margin: 0; text-align: center; color: var(--ui-muted); font: 600 13px/1.45 var(--font-body); }
+.tr-prize { display: flex; justify-content: center; padding: 6px 0; }
+.tr-big { font: 800 52px/1.05 var(--font-head); }
+.tr-mine { display: flex; gap: 14px; align-items: center; }
+.tr-mine > div:last-child { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.tr-mine h3 { margin: 0; font: 800 16px/1.25 var(--font-head); }
+.tr-thumb { flex: none; }
+
+/* Picking slabs: three across, the picked one filled, glowing and ticked */
+.tr-vault { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 8px; justify-items: center; }
+.tr-pk { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 3px; border: 0; border-radius: 14px;
+  background: transparent; color: var(--ui-muted); font: 700 12px/1.3 var(--font-body); cursor: pointer; }
+.tr-pk.on { background: var(--ui-panel-strong); color: var(--ui-text); box-shadow: 0 0 18px rgba(255, 211, 110, .55); }
+.tr-pk.on::after { content: "✓"; position: absolute; top: -6px; right: -2px; z-index: 8; width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; background: #ffd36e; color: #17141f; font: 800 16px/1 var(--font-head); box-shadow: 0 3px 8px rgba(0, 0, 0, .45); }
+.tr-pk.dim .mslab { opacity: .4; }
+.tr-pk:focus-visible, .tr-pen:focus-visible { outline: 3px solid var(--brand-red); outline-offset: 2px; }
+
+.tr-foot { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 9; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; background: var(--ui-modal); }
+.tr-total { display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 600 13px/1.4 var(--font-body); }
+.tr-total small { color: var(--ui-muted); }
+.tr-total b { font: 800 24px/1 var(--font-head); color: var(--ui-coin); font-variant-numeric: tabular-nums; }
+
+.tr-given { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.tr-warn { margin: 0; align-self: stretch; padding: 12px; border-radius: 14px; background: var(--warn-fill); color: var(--warn-text); font: 700 13px/1.4 var(--font-body); }
+.tr-won { padding: 10px 0; }
+
+/* Signing */
+.tr-sign, .tr-side { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+.tr-try { display: flex; justify-content: center; }
+.tr-pens { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tr-pen { min-height: 64px; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 0; border-radius: 16px; background: var(--ui-panel);
+  color: var(--ui-text); font: 700 13px/1.3 var(--font-body); text-align: left; cursor: pointer; }
+.tr-pen.on { background: var(--ui-panel-strong); box-shadow: 0 0 18px rgba(255, 211, 110, .5); }
+.tr-pen i { flex: none; width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #fff, #c6d0e0 40%, #fdfeff 55%, #8f9bb4); }
+.tr-pen.gold i { background: linear-gradient(135deg, #fff3c4, #e6b24a 40%, #ffe9a0 55%, #a87414); }
+.tr-pen b { display: block; font: 800 15px/1.2 var(--font-head); }
+
+/* The way in: gold like his autograph; quiet while he is away */
+.mk-banner.trader { background: linear-gradient(100deg, color-mix(in srgb, var(--ui-coin-fill, var(--ui-coin)) 26%, transparent), var(--ui-panel) 70%); }
+.mk-banner.trader.away { background: var(--ui-panel); }
+
+/* On a computer: what he asks left, your autograph right (the same for the pens) */
+@media (min-width: 1100px) {
+  .trader-page { --tr-prize: 230px; --tr-thumb: 112px; --tr-pk: 118px; --tr-given: 190px; --tr-big: 300px; }
+  .shell-page.trader-page { max-width: 960px; }
+  .tr-cols { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 24px; }
+  .tr-cols.one { grid-template-columns: minmax(0, 480px); justify-content: center; }
+  .tr-mid { max-width: 480px; width: 100%; align-self: center; }
+  .tr-sign { display: grid; grid-template-columns: var(--tr-big) 1fr; align-items: start; gap: 40px; }
+  .tr-try { position: sticky; top: 100px; }
+  .tr-vault { grid-template-columns: repeat(4, 1fr); }
+  .tr-foot { bottom: 16px; }
+}
