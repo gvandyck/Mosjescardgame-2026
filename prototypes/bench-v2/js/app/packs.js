@@ -128,7 +128,7 @@
     if (global.MosjesSfx) global.MosjesSfx.turn();   // js/app/sfx.js: the Turn sound on every card turned (8 Dec)
     const n = st.res.cards.length - Object.keys(st.flipped).length, c = st.res.cards[i];
     // Sound (js/app/sfx.js): the top 3 pulls (rare, holo, confetti) get the flute. Others stay quiet for now.
-    if (global.MosjesSfx && (c.rarity === 'rare' || c.finish === 'holo' || c.finish === 'confetti')) global.MosjesSfx.flute();
+    if (global.MosjesSfx && c.finish === 'holo') global.MosjesSfx.flute();
     say(el, c.finish === 'dubbel' ? 'Seeing double… Dubbel zien! ✦ ' + Store.card(c.id).name
       : c.finish === 'wavey' ? 'A Wavey!!! ✦ Wavey ' + Store.card(c.id).name + '!'
       : c.finish === 'confetti' ? 'Rainbow confetti… the top pull! ✦ Confetti ' + Store.card(c.id).name + '!'
