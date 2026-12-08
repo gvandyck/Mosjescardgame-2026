@@ -45,8 +45,7 @@
   }
 
   const away = () => who('He is not in town', 'Even weg.') +
-    '<section class="glass tr-panel tr-mid"><span class="tr-kicker">Back</span><div class="tr-big">Friday<br>18:00</div>' +
-    '<p class="tr-note">What he wants stays a surprise until then.<br>Autographs are only sold while he is here.</p></section>';
+    '<section class="glass tr-panel tr-mid"><span class="tr-kicker">Back</span><div class="tr-big">Friday<br>18:00</div></section>';
 
   async function render(el) {
     el.innerHTML = page('Daggoe Van Obby', 'market', '<p class="mk-loading">Looking for him…</p>');
