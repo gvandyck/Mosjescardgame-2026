@@ -167,11 +167,11 @@ describe('Collector and sinks', () => {
 });
 
 describe('level-ups', () => {
-  it('a free booster at every 5th level, never twice, and no coins', () => {
+  it('a free booster at every level, never twice, and no coins', () => {
     const p = player({ coins: 100 });
     const to = (level: number) => { let t = 0; for (let i = 1; i < level; i++) t += R.need(i); return t; };
     p.xp.total = to(5) - 5;
-    p.xp.rewarded = 4;
+    p.xp.rewarded = p.xp.seen = 4;
     ev(p, 'open-pack', {});
     expect(V.of(p)).toBe(5);
     expect(p.packs['obby-crew']).toBe(1);
@@ -182,8 +182,8 @@ describe('level-ups', () => {
     expect(p.packs['obby-crew']).toBe(1);
     p.xp.total = to(15);
     ev(p, 'open-pack', {});
-    expect(p.packs['obby-crew']).toBe(3);
-    expect(V.news(p)).toEqual({ from: 1, to: 15, packs: 3 });
+    expect(p.packs['obby-crew']).toBe(11);
+    expect(V.news(p)).toEqual({ from: 4, to: 15, packs: 11 });
     V.markSeen(p);
     expect(V.news(p)).toBe(null);
     expect([V.unlocked(p, 'studioCase'), V.unlocked(p, 'vitrine6')]).toEqual([true, false]);
@@ -195,7 +195,7 @@ describe('level-ups', () => {
     V.settle(p);
     expect(p.xp.road).toEqual({ duelist: (400 * 30 + 100 * 10 + 20 * 15 + 4 * 5) / 2, trader: 0, collector: Math.floor((300 * 5 + 2 * 10 + 25) / 2) });
     expect(V.of(p)).toBeGreaterThanOrEqual(5);
-    expect(p.packs['obby-crew']).toBe(Math.floor(V.of(p) / 5));
+    expect(p.packs['obby-crew']).toBe(V.of(p) - 1);   // one for every level above 1
     expect(V.info(p)).toMatchObject({ level: V.of(p), title: 'De Taksert' });
     expect(V.pending(p)).toBe(false);   // what they own is remembered, without XP
     const total = p.xp.total;

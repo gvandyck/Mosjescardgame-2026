@@ -1,7 +1,7 @@
 /* Bench v2 player level (coin sinks phase 1, 8 Dec 2026): your XP, listening to the ledger. Screens: level-ui.js, level-up.js.
    Save: p.xp = { total, road: { duelist, trader, collector }, rewarded, seen, firsts: { 'cardId|finish': 1 },
    day, streak, deals, ruil }. rewarded = the highest level whose rewards you got; seen = the highest level the game showed
-   you. Level-up pays no coins: a free booster every 5 levels. All calls that change p belong in a changeMe. */
+   you. Level-up pays no coins: a free booster at every level. All calls that change p belong in a changeMe. */
 (function (G) {
   'use strict';
   const C = () => G.MosjesSinks.level;

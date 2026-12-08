@@ -33,7 +33,7 @@
       /* What play from before the level existed is counted at: the numbers it launched with, so a friend who opens the
          game later does not jump past the ones who were there on the first evening. */
       before: { botWin: 30, botLoss: 10, botDraw: 10, autoWin: 15, autoLoss: 5, autoDraw: 5, booster: 5, grade: 10, gradeTen: 25 },
-      packEvery: 5, pack: 'obby-crew',    // a free booster at level 5, 10, 15, …
+      packEvery: 1, pack: 'obby-crew',    // a free booster at every level-up (Gandalf, 8 Dec)
       badgeEvery: 10,                     // a new badge look every 10 levels
       oldPlayers: 0.5,                    // XP for what you did before the level existed, at half value
       titles: { duelist: 'De Taksert', trader: 'De Handelaar', collector: 'De Verzamelaar' },   // Gandalf, 8 Dec: they stay
