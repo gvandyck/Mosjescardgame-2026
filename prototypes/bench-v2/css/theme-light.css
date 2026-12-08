@@ -74,6 +74,9 @@ html[data-theme=light] {
    the game's toast. Inside them every token is the dark one again, so they look exactly as in dark. ===== */
 html[data-theme=light] :is(.mc, .tile, .slab:not(.btn), .mslab, .pack, .wheel, .hero-battle, .toast) {
   color-scheme: dark;
+  --lvl-silver: #e6ebf7;
+  --lvl-gold: #ffd36e;
+  --lvl-ice-2: #e8f5ff;
   --ui-bg-base: #0c0b11;
   --ui-panel: rgba(255,255,255,.07);
   --ui-panel-strong: rgba(255,255,255,.12);
