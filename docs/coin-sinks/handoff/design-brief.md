@@ -1,15 +1,15 @@
 # Design brief: coin sinks screens (design chat, 8 Dec 2026)
 
 Canvas: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF (private to Gandalf).
-Status: **priority 1 drawn, nothing picked yet.** Don't build screens until a `design-<item>.md` in this folder says
-what Gandalf picked.
+Status: **only the slab label number is picked** ("No." under the 10, see `design-slab-label.md`). Don't build screens
+until a `design-<item>.md` in this folder says what Gandalf picked.
 
 | Section on the canvas | Options | Design's pick (not signed off) |
 |---|---|---|
-| 1 Slab label numbers | A stamp on the top line, B strip along the bottom, C under the grade | A |
+| 1 Slab header, round 2 | No. under the grade is **picked**. Header: A name + Cert, B name only, C stacked, D tiny Obby mark | A |
 | 2 Signature drawing | A the head is the O, B only the head, C written Obby | A |
 | 2 Ink | A silver, B black, C Obby red | A |
-| 2 "SIGNED · OBBY" line | A silver strip under the label, B instead of MOSJES GRADING, C behind the Cert | A |
+| 2 "SIGNED · OBBY" line | A silver strip under the label, B instead of MOSJES GRADING, C behind the Cert (drawn on the old header) | A |
 | 3 Case colour | A tinted plastic, B coloured rim, C solid shell | A |
 | 3 Label foil | A foil frame, B foil letters, C foil end with the Obby mark | A |
 | 3 Engraving | A etched, B metal plate, C full sentence per owner | A |
@@ -57,10 +57,7 @@ what Gandalf picked.
 
 ## CSS notes for the picks (only once signed off)
 Sizes are in the label's `em` (label font size = slab width / 24), so they scale like today's label.
-- **No. stamp:** top line is a flex row, kicker left, stamp right. Sora 800 `.92em`, padding `.22em .42em`, radius
-  `.36em`, solid. Ink/paper per label: white `#0d0b14`/`#f1f0f7`, Common 10 `#1d1403`/`#ffe9a8`, Holo 10
-  `#0d0b14`/`#fff`, Confetti 10 `#fff`/`#14102a`, Wavey 10 `#07101c`/`#dcefff`, Dubbel zien 10 `#fff`/`#07060d`.
-  No text-shadow inside the stamp.
+- **Header and No.:** see `design-slab-label.md`.
 - **Silver signature:** gradient `#fff → #c3cddd → #fdfeff → #9eaac0 → #eef2fb`, edge
   `drop-shadow(0 0 1.2px rgba(0,0,0,.95)) drop-shadow(0 1px 3px rgba(0,0,0,.65))`. Holo catch: a rainbow band masked
   to the ink, moved by the same tilt variables as the card; still silver with Animations Off.
