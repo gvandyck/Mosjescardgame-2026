@@ -79,6 +79,8 @@ from real life.
 - [ ] **[UI] Shop and picker:** buy, preview, and switch between the ones you own.
 
 ## Shared, for all phases
+- [ ] **[UI] Rent:** how a rented item looks next to a bought one, "Rent due in 3 days", the auto-renew switch, the
+  low-coins warning, and the "gone" message.
 - [ ] **[UI] One home for all of this in the Shop**, for example a tab next to packs (name to pick).
 - [ ] **[UI] Price tags for big numbers** (100.000, 1.000.000) that stay readable on the phone.
 

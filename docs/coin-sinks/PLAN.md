@@ -48,6 +48,25 @@ Order: measure first, then the level (it uses the same events, and later phases 
 repeatable sinks, then the big ones that need art or real-world input. Phase 8 (profile pictures) stands on its own:
 it can be built any time after phase 1, as soon as its art is ready.
 
+### Buy or rent (for all phases)
+Gandalf, 8 Dec (by voice): a one-time buy is a big sink but only once; someone who keeps earning just earns it back.
+So the top items are **rented**: "top players can still use it but they have to come back to the game to earn more
+money to keep using it." Losing a rented item is fine: "it's just like a car", some people rent, some don't.
+**The mix:**
+- **Normal items: buy once, keep forever** (most profile pictures, case colours, trophies, sleeves, the first
+  Vitrine slots).
+- **Top flex items: rent per week.** First list: the top tier profile pictures (animated or foil frame), Vitrine
+  slots 10 to 12, the chase Confetti sleeve, the top playmats. Rent is about 10% of what the item would cost to buy,
+  per week (first guess; tune with the phase 0 numbers).
+- **How rent works:**
+  - Paid up front for 7 days. **Auto-renew** is on by default: on the due day the rent comes off your coins by itself.
+  - Not enough coins on the due day: the item is **gone** (back in the shop). Rent it again any time at the normal
+    price. Nothing is refunded.
+  - Works when you are offline: the game settles missed due days the next time you open it (like the Market catch-up).
+  - Shown: "Rent due in 3 days", a warning a day before when your coins are too low, and a message when an item is gone.
+  - The ledger (phase 0) logs every rent payment as `sink:rent`.
+- Rentals are part of the phase that has the item (phases 3, 6 and 8); build the rent logic once and reuse it.
+
 ### Phase 0: Coin ledger (no designs)
 Goal: know if the sinks work.
 - Every coin change gets a **reason**: win, auto battle, daily spin, sell, buy, pack, grading, express, deal, trade,
@@ -128,7 +147,7 @@ On the shared Profile (friends can already open it).
 - **De Gouden Mos:** a trophy that only costs coins, 1,000,000. Numbered in order of purchase ("No. 3"), like the
   toppers. Pure flex.
 - **Vitrine:** the Profile showcase (now 3 slabs) becomes a display case. Extra slots cost coins:
-  3 → 6 for 25,000, 6 → 9 for 100,000, 9 → 12 for 400,000.
+  3 → 6 for 25,000, 6 → 9 for 100,000 (bought). 9 → 12 is **rented**: 40,000 a week.
 - Shared profile summary gets `trophies` (ids + tier) and up to 12 showcase slabs. Firestore rules bound both.
 
 ### Phase 4: De Ruilmeester
@@ -176,9 +195,9 @@ Friends' own signatures come later.
 ### Phase 6: Sleeves and Playmats
 Look good in battle, in front of your friends.
 - **Sleeves:** the back of your deck and your hand in battle. 3,000 to 15,000 coins. One chase sleeve (Confetti
-  look) at 250,000.
+  look), **rented** at 25,000 a week.
 - **Playmats:** the board background on your side, made from Places art (Gym, Arcade, Bank Chilling, Woonkamer,
-  Het Podium, Ronnie's Kitchen …). 10,000 to 50,000 coins. The board must stay readable (dimmed art, glass on top),
+  Het Podium, Ronnie's Kitchen …). 10,000 to 50,000 coins; the top playmats are **rented** (about 10% a week). The board must stay readable (dimmed art, glass on top),
   in the dark and the light look.
 - Bought once, owned forever. To keep it a sink: the shop shows **one featured item a week** ("Uitgelicht") that you
   can only buy that week.
@@ -197,8 +216,8 @@ a selection of profile pictures which can be purchased for like an insane amount
 you're battling him or checking the leaderboard." An addition, not a swap for anything planned.
 - **A shop of profile pictures** made for the game (Neon Vintage Anime style): Mosje portraits, the pets, Places,
   Obby marks. No real brand names.
-- **Prices: very high.** First guess: 50,000 · 250,000 · 1,000,000 coins by tier. The top tier gets an animated or
-  foil frame (Holo, Confetti, Wavey look).
+- **Prices: very high.** First guess: 50,000 · 250,000 coins to buy. The **top tier is rented**: about 100,000 a
+  week, with an animated or foil frame (Holo, Confetti, Wavey look).
 - **Limited drops:** now and then one numbered picture, sold only that week ("No. 3 of 10"), like the toppers.
 - **Free default:** everyone keeps a plain picture (initial or Obby mark), so the paid ones stand out.
 - **Shown where people meet:** your name in battle (VS splash, the player bar), Auto battle opponents, the friends
@@ -206,7 +225,7 @@ you're battling him or checking the leaderboard." An addition, not a swap for an
   shows there too.
 - Shared profile and `benchDecks` carry the picture id (bounded in `firestore.rules`). Only ids from the game's own
   list are allowed: no uploads.
-- Bought once, owned forever; you can switch between the ones you own for free.
+- Bought ones are yours forever; you can switch between the ones you own or rent for free.
 - **Decided (Gandalf, 8 Dec): only a few pictures to pick and buy, to keep it fun.** No own photos, no Discord
   pictures, no uploads.
 

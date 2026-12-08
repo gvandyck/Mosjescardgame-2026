@@ -37,6 +37,7 @@ Priority 2:
 8. De Ruilmeester: his stamp on a card (for example a wax seal with the Obby mark) and the Ruilprint slab label.
    The character art comes later.
 
-Big numbers (100.000, 1.000.000) must stay readable as price tags. Ask me before you start if anything is unclear,
+Some top items are rented per week: show how a rented item differs from a bought one, "Rent due in 3 days",
+auto-renew and the "gone" message. Big numbers (100.000, 1.000.000) must stay readable as price tags. Ask me before you start if anything is unclear,
 then build priority 1 first and show me.
 ```
