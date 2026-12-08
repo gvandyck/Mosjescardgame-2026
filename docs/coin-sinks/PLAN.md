@@ -151,7 +151,7 @@ On the shared Profile (friends can already open it).
 - Shared profile summary gets `trophies` (ids + tier) and up to 12 showcase slabs. Firestore rules bound both.
 
 ### Phase 4: Slab Searcher
-A special trader who takes **slabs**, not coins, and gives **Ruilprints** you can't get anywhere else.
+A special trader who takes **slabs**, not coins, and gives **Traded Slabs** you can't get anywhere else.
 - **Visits** once a week: Friday 18:00 to Sunday 23:59 (Amsterdam). The Lobby and the Market announce it.
 - Each visit has **3 requests** (the same for every player; each player can do each request once per visit). Examples:
   - "3 Coert slabs, grade 9 or better"
@@ -161,12 +161,12 @@ A special trader who takes **slabs**, not coins, and gives **Ruilprints** you ca
   A request also has a minimum total Sell value, so cheap slabs alone can't fill it.
 - You hand in the slabs. **They are destroyed** (they leave the game, so supply and prices of those cards change).
   You get no coins.
-- **Reward: a Ruilprint**, as a slab. The card's effect is the same as the normal card. It has alternate art,
+- **Reward: a Traded Slab**. The card's effect is the same as the normal card. It has alternate art,
   or, until the art exists, the normal art with the **Slab Searcher stamp**. Its grade is the lowest grade you handed
-  in. It has its own Ruilprint slab label.
-- **Catalogue:** 3 to 5 Ruilprints at a time. Each print is available for a few weeks, then retired, so old
-  Ruilprints become rare.
-- **Not for sale:** a Ruilprint can't be sold to the shop or traders and can't be listed (default; see open choices).
+  in. It has its own Traded Slab label.
+- **Catalogue:** 3 to 5 Traded Slabs at a time. Each print is available for a few weeks, then retired, so old
+  Traded Slabs become rare.
+- **Not for sale:** a Traded Slab can't be sold to the shop or traders and can't be listed (default; see open choices).
   So it can never print coins.
 - Counts as its own version in the Collection (like a finish).
 - Anti-cheat: the rules check that handed-in slabs existed in your save and match the request.
@@ -231,12 +231,12 @@ you're battling him or checking the leaderboard." An addition, not a swap for an
 
 ## 4. Dropped, and why
 - **Exclusive cards with new effects from a trader:** pay-to-win, and the rich get richer since coins come from
-  winning. Replaced by Ruilprints (same effect, new look).
+  winning. Replaced by Traded Slabs (same effect, new look).
 - **Crack and regrade:** a grade is now 10 minus the flaws on the card, so a regrade gives the same grade. A random
   re-roll would undo the condition system.
 
 ## 5. Open choices (defaults in brackets)
-1. Can a Ruilprint be traded to friends? (No, not at all)
+1. Can a Traded Slab be traded to friends? (No, not at all)
 2. Who is the Slab Searcher: a friend, a pet, or a new mystery character? (A new mystery character)
 3. Later, when friends sign: can a friend sign other cards than their Mosjes, like their personal Piecies and Places?
    (Mosjes only)

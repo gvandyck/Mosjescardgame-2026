@@ -10,7 +10,7 @@ Legend: **[art]** = artwork (image), **[UI]** = screen or component, **[moment]*
 from real life.
 
 ## Start now (long lead time)
-- [ ] **[art] Ruilprint alternate art:** the first 3 to 5 cards for the Slab Searcher catalogue. Pick the cards first.
+- [ ] **[art] Traded Slab alternate art:** the first 3 to 5 cards for the Slab Searcher catalogue. Pick the cards first.
   (Phase 4; the stamp below is the fallback until art exists)
 
 ## Phase 1: Player level (XP)
@@ -46,10 +46,10 @@ from real life.
 - [ ] **[UI] His stall / screen:** the 3 requests, what each wants, progress ("2 of 3 slabs"), the reward, and the
   visit countdown.
 - [ ] **[art] Slab Searcher stamp:** a mark on the card (for example a wax seal with the Obby mark), used until a
-  Ruilprint has its own art.
-- [ ] **[UI] Ruilprint slab label.**
+  Traded Slab has its own art.
+- [ ] **[UI] Traded Slab label.**
 - [ ] **[UI] Pick slabs to hand in:** reuse the slab picker, show what will be destroyed.
-- [ ] **[moment] The trade:** the slabs go in, the Ruilprint comes out.
+- [ ] **[moment] The trade:** the slabs go in, the Traded Slab comes out.
 - [ ] **[UI] Lobby and Market banner:** "Slab Searcher is in town".
 
 ## Phase 5: Gesigneerd
