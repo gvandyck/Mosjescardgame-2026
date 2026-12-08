@@ -9,17 +9,29 @@ Canvas, boards 3: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF (private to 
 - **Only the case changes colour**, as **tinted plastic**.
 - Colours: **Current** plastic (free), **Frost White**, **Midnight Black** (off-black, almost a dark blue), and maybe an
   **Obby Red** one (drawn, in). Smoke is gone.
-- A Wavey 10 keeps its black case.
+- **A Wavey 10 can get a new case too** (later the same day, relayed by the release chat); "Current" is its black case.
 
 ## No engraving, no signing here (8 Dec, later; relayed by the slab-extras chat)
 - **Slab engraving is dropped.** No name plate anywhere. (This replaces the line design wrote an hour earlier.)
 - A player's name goes on a slab only as the **paid autograph at the Weekend Trader** (silver 100.000, gold 150.000): see design-autograph.md.
 - So the Studio screen has no signature button.
 
+## Damage risk (Gandalf, 8 Dec)
+- **Every case change has a 5% chance the card loses half a grade**, also going back to Current. Signing has no risk.
+  (Relayed by the release chat.)
+- The warning sits in an **extra "Sure?" step** after Pay (picked over a line above Pay).
+- A damaged 10 **loses its "No."** (design assumes that number is never given out again, as the question said).
+- A Wavey or Dubbel zien at 9.5 **can drop to 9**: the usual lowest grade of a shiny does not protect it. Code: check
+  that nothing raises it back to 9.5 later (`finishMinGrade`, old-save upgrades).
+
 ## Screen
-Slab, four swatches, one Pay button (500). Nothing else.
+1. Slab, four swatches, Pay (500).
+2. "Swap the case?" with the warning for this slab ("10 becomes 9.5 and No. 3 is gone"), "Swap it · 500", "Not now".
+3. Result: "Clean swap. Still a 10." or the damaged slab with its new grade on the label.
 
 ## Code that has to change (`studio.js`, `sinks-config.js`, the slab drawing)
+- Add the 5% risk to `studio.js` (not built: the release has no Studio screen yet).
+- Let a Wavey 10 take a case colour (`.mslab.wv` is overridden by the case class).
 - Remove `foil` ('none' | 'silver' | 'red').
 - `case`: `'clear' | 'frost' | 'midnight' | 'red'` (`smoke` becomes `frost`).
 - Remove engraving (done on `feature/slab-extras`, `bf61d685`).

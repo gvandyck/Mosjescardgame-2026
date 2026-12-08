@@ -12,15 +12,14 @@ anything else until a `design-<item>.md` says what Gandalf picked.
 | 3 Case colour | **picked:** tinted plastic: Current, Frost White, Midnight Black, Obby Red (`design-slab-studio.md`) | done |
 | 3 Label foil | **dropped:** labels are never altered | gone |
 | 3 Engraving | **dropped** | gone |
-| 3 Studio screen | swatches and Pay only (`design-slab-studio.md`) | done |
+| 3 Studio screen | swatches, Pay, then "Sure?" with the 5% damage risk (`design-slab-studio.md`) | done |
 | 4 Display case (was Vitrine) | **picked:** black frame, 6 / 9 / 12, 4 across at 12 on a phone (`design-display-case.md`) | done |
 | 5 Your autograph | **picked:** the player chooses: silver 100.000, gold 150.000 (`design-autograph.md`) | done |
 | 6 and 7 Weekend Trader | **picked:** one page (`design-weekend-trader.md`) | done |
 
 ## Already decided by Gandalf (8 Dec)
 - The design chat draws the signature; it says "Obby House".
-- A Wavey 10 keeps its black case: **no case colour for it**.
-  `feature/slab-extras`: please check `MosjesStudio.plan` refuses a case colour on a Wavey 10.
+- A Wavey 10 **can** get a case colour (changed later on 8 Dec).
 
 ## What design assumes (say so in your `code-*.md` if it is wrong)
 - Cert is shown with **8 digits** ("Cert 00012345"), from Gandalf's design prompt. `certText` pads to 5 today

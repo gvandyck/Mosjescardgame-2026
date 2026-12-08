@@ -122,7 +122,8 @@ about the same speed for an hour of normal play (tune in the config after the le
 ### Phase 2: Slab Studio
 Pay to customise a slab. Paid **per slab**, so it never runs out.
 - **Case colour:** Current (default, free), Frost White, Midnight Black, Obby Red, as tinted plastic. 500 coins per slab.
-  (Gandalf, 8 Dec; a Wavey 10 keeps its black case.)
+  (Gandalf, 8 Dec. Later that day: a Wavey 10 can get a case too, and every case change has a 5% chance the card
+  loses half a grade: see `handoff/design-slab-studio.md`.)
 - **No label foil** (Gandalf, 8 Dec): the label is the official grade and is never altered.
 - **No engraving** (Gandalf, 8 Dec): a name goes on a slab only as the paid autograph at the weekend trader.
 - Changing back or to another colour costs the price again.
