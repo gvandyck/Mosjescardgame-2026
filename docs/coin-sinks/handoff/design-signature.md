@@ -1,4 +1,4 @@
-# Design: the signature (design chat, 8 Dec 2026, round 2)
+# Design: the signature (design chat, 8 Dec 2026, round 3)
 
 Canvas, board 2: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF (private to Gandalf).
 
@@ -6,7 +6,7 @@ Canvas, board 2: https://claude.ai/artifact/DvxNEow43TZFELENbxeEYF (private to G
 
 ## Decided by Gandalf (8 Dec)
 - A **hand-drawn pen signature, angled, across the slab**, like someone signing it with a marker.
-- It says **"TheObbyHouse"**, stylish and fast, like a real autograph.
+- It says **"Obby House"** (not "TheObbyHouse", no "The"), stylish and fast, like a real autograph.
 - It **replaces the "SIGNED · OBBY" words** on the header (design's reading of the request; the header stays two lines).
 
 This replaces round 1 (an "Obby" doodle on the card art plus a silver "SIGNED · OBBY" strip).
@@ -15,18 +15,18 @@ This replaces round 1 (an "Obby" doodle on the card art plus a silver "SIGNED ·
 | | Options | Design's pick |
 |---|---|---|
 | Where | A over header and card, B across the card with the end flicking into the header's corner, C on the art only | B |
-| Handwriting | A flowing, B quick, C long T | A |
+| Handwriting | A flowing, B quick, C roofed | A |
 | Ink | A silver, B gold, C black | A |
 
 ## Drawings
-`signature/theobbyhouse-{flow,fast,bar}.svg` (A, B, C). `viewBox="0 10 920 290"`. One centre line, drawn 9 times
+`signature/obbyhouse-{flow,fast,roof}.svg` (A, B, C). `viewBox="10 -6 740 296"`. One centre line, drawn 9 times
 along a slanted nib (that gives the thick and thin strokes). Rename the `pen` id per slab if inlined.
 
 ## CSS notes (for the picks)
 - It lies **on top of the slab** (outside the case): absolute, above label and card, `pointer-events: none`. The card
   face itself is not changed.
-- Place B, in slab widths (`sw`): centre x `.53`, y `.49`, width `1.18`, rotate `-28deg`. A: `.50`, `.43`, `1.34`,
-  `-33deg`. C: `.50`, `.80`, `.98`, `-17deg`. Height = width × 290/920. It sticks out a little past the case, so the
+- Place B, in slab widths (`sw`): centre x `.55`, y `.448`, width `1.12`, rotate `-26deg`. A: `.52`, `.39`, `1.26`,
+  `-33deg`. C: `.50`, `.80`, `.92`, `-17deg`. Height = width × 296/740. It sticks out a little past the case, so the
   slab and its grid cell need `overflow: visible`.
 - Per slab wobble from `slab.sign`: `x` 0..1 → ±1.2% of `sw`, `y` 0..1 → ±1% of `sw`, `r` -1..1 → ±3°. (Replaces the
   ranges in `design-brief.md`.)

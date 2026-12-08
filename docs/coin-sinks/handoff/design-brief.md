@@ -7,7 +7,7 @@ Status: **the slab header is picked** (A, see `design-slab-label.md`); the signa
 | Section on the canvas | Options | Design's pick (not signed off) |
 |---|---|---|
 | 1 Slab header, round 2 | **picked: A** (name + Cert, grade right, No. under a 10) | done |
-| 2 Signature, round 2 | "TheObbyHouse" across the slab: place, handwriting, ink (`design-signature.md`) | B, A, A |
+| 2 Signature, round 2 | "Obby House" across the slab: place, handwriting, ink (`design-signature.md`) | B, A, A |
 | 3 Case colour | A tinted plastic, B coloured rim, C solid shell | A |
 | 3 Label foil | A foil frame, B foil letters, C foil end with the Obby mark | A |
 | 3 Engraving | A etched, B metal plate, C full sentence per owner | A |
@@ -15,7 +15,7 @@ Status: **the slab header is picked** (A, see `design-slab-label.md`); the signa
 | 4 Vitrine | A shelves, B glass cabinet, C one big | A |
 
 ## Already decided by Gandalf (8 Dec)
-- The design chat draws the signature; it says "TheObbyHouse".
+- The design chat draws the signature; it says "Obby House".
 - A Wavey 10 keeps its black case: **no case colour for it** (label foil, engraving and signature still work).
   `feature/slab-extras`: please check `MosjesStudio.plan` refuses a case colour on a Wavey 10.
 
