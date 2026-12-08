@@ -1,0 +1,124 @@
+/* Bench v2: the Weekend Trader (docs/coin-sinks/PLAN.md phase 4). A trader who visits Friday 18:00 to Sunday 23:59
+   (Amsterdam), takes slabs and gives a Traded Slab: one random card, the same for everyone, as a Wavey graded 10 with the
+   ObbyHouse autograph, its own version, never for sale. Nothing is destroyed: he puts the slabs he took on the Market a
+   week later (the market service holds them). Gandalf, 8 Dec: one request a weekend.
+   Numbers: js/app/sinks-config.js `ruil`. Pure: clock, cards, prices and dice come in.
+   MosjesRuil.hours(now) → { week, open, opensAt, closesAt }
+   MosjesRuil.visit(week) → { week, requests: [{ kind, label, count, minGrade, finishes, cards, minValue, prize }] }
+   MosjesRuil.fits(slab, request) · check(p, request, slabIds, sellOf) → { slabs, value } | { error } · done(p, week) → [slot]
+   MosjesRuil.trade(p, { visit, slot, ids, sellOf, now, make, rng }) → { slab, given } | { error }   (in a change of the player)
+   MosjesRuil.shelved(slab) → a slab as it goes on the shelf later (no owner, price stamp or undo).
+   MosjesRuil.owned(p) → the card ids you hold as a Traded Slab. */
+(function (global) {
+  'use strict';
+  const C = () => global.MosjesSinks.ruil;
+  const T = () => global.MosjesMarketTime;
+  const P = () => global.MosjesMarketPrices;
+  const FINISHES = ['normal', 'holo', 'confetti', 'wavey', 'dubbel'];
+  const NAMES = { holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Dubbel zien' };
+  const TYPES = ['Physical', 'Digital', 'Creative'];
+  const finishOf = (s) => s.finish || (s.holo ? 'holo' : 'normal');
+
+  function hours(now) {
+    const c = C(), t = T(), at = t.parts(now);
+    const day = t.dayStart(t.weekStart(now) + c.openDay * t.DAY + 12 * t.HOUR);   // that Friday, 00:00
+    return { week: t.weekNo(now), open: at.wd > c.openDay || (at.wd === c.openDay && at.h >= c.openHour),
+      opensAt: day + c.openHour * t.HOUR, closesAt: t.nextMonday(now) };
+  }
+
+  /* The same week always gives the same visit (mulberry32). */
+  function dice(seed) {
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const one = (list, rng) => list[Math.floor(rng() * list.length)];
+
+  function request(rule, rng) {
+    const all = P().cards(), r = { kind: rule.kind, count: rule.count, minGrade: rule.minGrade || 1, minValue: rule.minValue || 0,
+      finishes: rule.finish ? [rule.finish] : FINISHES.slice() };
+    const slabs = r.count + (rule.finish ? ' ' + (NAMES[rule.finish] || 'Common') : '') + (r.count === 1 ? ' slab' : ' slabs');
+    let of = '';
+    if (rule.kind === 'friend') {
+      const friend = one(Array.from(new Set(all.map((c) => P().friendOf(c.id)).filter(Boolean))), rng);
+      r.cards = all.filter((c) => P().friendOf(c.id) === friend).map((c) => c.id);
+      r.label = r.count + ' ' + friend + (rule.finish ? ' ' + NAMES[rule.finish] : '') + (r.count === 1 ? ' slab' : ' slabs');
+    } else if (rule.kind === 'type') {
+      const type = one(TYPES, rng);
+      r.cards = all.filter((c) => c.kind === 'mosje' && c.type === type).map((c) => c.id);
+      of = ' of ' + type + ' cards';
+      r.label = slabs + of;
+    } else {
+      r.cards = all.map((c) => c.id);
+      r.label = slabs;
+    }
+    if (r.minGrade > 1) r.label += ', grade ' + r.minGrade + (r.minGrade < 10 ? ' or better' : '');
+    return r;
+  }
+
+  function visit(week) {
+    const rng = dice(week), rules = C().requests.slice(), requests = [];
+    const prizes = C().prizes || P().cards().map((c) => c.id);
+    const n = Math.min(C().perVisit, rules.length, 3);
+    for (let i = 0; i < n; i++) {
+      const r = request(rules.splice(Math.floor(rng() * rules.length), 1)[0], rng);
+      r.prize = one(prizes, rng);
+      requests.push(r);
+    }
+    return { week, requests };
+  }
+
+  const fits = (s, r) => !!s && !s.ruil && !s.listing && r.cards.indexOf(s.cardId) >= 0 && s.grade >= r.minGrade && r.finishes.indexOf(finishOf(s)) >= 0;
+
+  function check(p, r, ids, sellOf) {
+    const list = Array.from(new Set(ids || [])).map((id) => ((p && p.slabs) || []).find((s) => s.id === id));
+    if (list.length !== r.count || (ids || []).length !== r.count) return { error: 'He wants ' + r.label + '.' };
+    if (list.some((s) => !s)) return { error: 'One of those slabs is not in your vault.' };
+    if (list.some((s) => s.listing)) return { error: 'One of those slabs is listed for players. Cancel the listing first.' };
+    if (list.some((s) => !fits(s, r))) return { error: 'One of those slabs is not what he asks: ' + r.label + '.' };
+    const value = list.reduce((t, s) => t + sellOf(s), 0);
+    if (value < r.minValue) return { error: 'Together they sell for ' + value + '. He wants at least ' + r.minValue + '.' };
+    return { slabs: list, value };
+  }
+
+  /* Which requests of this week you already did (in slabVault: the save's allowed keys). */
+  const done = (p, week) => { const d = p && p.slabVault && p.slabVault.ruil; return d && d.week === week ? d.done || [] : []; };
+
+  /* make(spec) → the new slab with its id and cert (the market service hands those out). */
+  function trade(p, o) {
+    const r = o.visit.requests[o.slot];
+    if (!r) return { error: 'He asks nothing like that.' };
+    if (done(p, o.visit.week).indexOf(o.slot) >= 0) return { error: 'You already did this one. He is back next Friday.' };
+    const ok = check(p, r, o.ids, o.sellOf);
+    if (ok.error) return ok;
+    const gone = new Set(o.ids);
+    const made = o.make({ cardId: r.prize, grade: 10, finish: 'wavey', holo: true,
+      scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 3 }, ruil: { week: o.visit.week, at: o.now },
+      signedBy: global.MosjesSinks.sign.trader, sign: global.MosjesSigning.spot(o.rng || Math.random, o.now) });
+    if (global.MosjesBuyHold) global.MosjesBuyHold.close(p);   // you traded: every open buy is final
+    p.slabs = p.slabs.filter((s) => !gone.has(s.id));
+    p.slabs.push(made);
+    const v = (p.slabVault = Object.assign({ featured: null, open: null }, p.slabVault));
+    if (gone.has(v.featured) || !v.featured) v.featured = made.id;
+    if (gone.has(v.open)) v.open = null;
+    v.ruil = { week: o.visit.week, done: done(p, o.visit.week).concat(o.slot) };
+    /* XP: once per request (js/app ledger). */
+    if (global.MosjesLedger && global.MosjesLedger.event) global.MosjesLedger.event(p, 'ruil-trade', { request: o.visit.week + '-' + o.slot });
+    return { slab: made, given: ok.slabs };
+  }
+
+  const OWNERS = ['listing', 'isNew', 'inAt', 'heldUntil', 'undo', 'kind', 'price', 'owner', 'ownerName', 'markup', 'rival', 'rivalName', 'takeAt', 'pday', 'paid', 'own'];
+  function shelved(s) {
+    const c = JSON.parse(JSON.stringify(s));
+    OWNERS.forEach((k) => delete c[k]);
+    return c;
+  }
+
+  const owned = (p) => Array.from(new Set(((p && p.slabs) || []).filter((s) => s.ruil).map((s) => s.cardId)));
+
+  global.MosjesRuil = { hours, visit, fits, check, done, trade, shelved, owned };
+})(typeof window !== 'undefined' ? window : globalThis);

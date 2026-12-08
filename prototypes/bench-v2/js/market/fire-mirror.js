@@ -5,7 +5,7 @@
 (function (global, Save) {
   'use strict';
   const C = () => global.MosjesMarketConfig;
-  const F = { uid: null, world: null, history: {}, stock: [], loose: [], open: [], myListings: [], deals: [], me: {}, sales: [],
+  const F = { uid: null, world: null, history: {}, stock: [], loose: [], holds: [], open: [], myListings: [], deals: [], me: {}, sales: [],
     subs: [], ready: null, fns: new Set(), made: new Set(), healed: false };
   const api = () => Save.cloud.api();
   F.api = api;
@@ -40,7 +40,7 @@
 
   function stop() {
     F.subs.forEach((u) => u());
-    Object.assign(F, { subs: [], ready: null, uid: null, world: null, history: {}, stock: [], loose: [], open: [], myListings: [], deals: [], me: {}, sales: [], healed: false });
+    Object.assign(F, { subs: [], ready: null, uid: null, world: null, history: {}, stock: [], loose: [], holds: [], open: [], myListings: [], deals: [], me: {}, sales: [], healed: false });
     F.made.clear();
   }
   F.shutdown = stop;
@@ -85,6 +85,11 @@
     waits.push(new Promise((res) => {
       F.subs.push(fs.onSnapshot(F.col('loose'), (s) => { F.loose = list(s); res(); changed(); },
         (e) => { console.warn('[market] loose cards not readable', e); F.loose = []; res(); }));
+    }));
+    /* What the Weekend Trader still holds (js/market/ruil-fire.js). Never blocks the Market either. */
+    waits.push(new Promise((res) => {
+      F.subs.push(fs.onSnapshot(F.col('weekendHold'), (s) => { F.holds = list(s); res(); changed(); },
+        (e) => { console.warn('[market] trader hold not readable', e); F.holds = []; res(); }));
     }));
     sub(F.ref('marketPlayers/' + uid), (s) => {
       F.me = s.exists() ? named(s.data()) : {};

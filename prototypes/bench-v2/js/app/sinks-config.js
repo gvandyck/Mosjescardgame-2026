@@ -1,0 +1,143 @@
+/* Bench v2: every number of the coin sinks and the player level (docs/coin-sinks/PLAN.md), one section per phase.
+   Each phase adds its own section. No logic here. */
+(function (G) {
+  'use strict';
+  const vitrine = (slots, o) => Object.assign({ kind: 'vitrine', slots, name: 'Vitrine ' + slots }, o);
+  const sleeve = (name, o) => Object.assign({ kind: 'sleeve', name }, o);
+  const mat = (name, o) => Object.assign({ kind: 'mat', name, minLevel: 30 }, o);
+  const pic = (name, o) => Object.assign({ kind: 'pic', name }, o);
+  G.MosjesSinks = Object.assign(G.MosjesSinks || {}, {
+    /* Phase 0: the coin ledger (js/app/ledger.js). */
+    ledger: {
+      days: 30,        // days of totals kept in your save (p.ledger)
+      shareDays: 7,    // days of everyone's totals Gandalf can look at (ledgerTotals/{uid})
+      /* Every reason a coin change may carry. Sinks are 'sink:<name>' (rent is 'sink:rent') and need no line here. */
+      reasons: ['win', 'auto', 'spin', 'gift', 'godmode', 'pack', 'grading', 'express', 'sell', 'buy', 'friend-sell', 'friend-buy',
+        'deal', 'trade', 'undo'],
+      uncounted: ['godmode']   // playtest top-ups stay out of the totals
+    },
+    /* Phase 1: the player level (js/app/level*.js). XP numbers are first guesses: tune them after the ledger numbers. */
+    level: {
+      curve: { base: 100, power: 1.5 },   // XP from a level to the next = base × level ^ power; no top level
+      xp: {
+        botWin: 30, botLoss: 10, botDraw: 10, botGamesPerDay: 20,   // Vs bot: only the first 20 games a day
+        streakWins: 3, streakBonus: 20,                             // Vs bot: extra on every 3rd win in a row
+        autoWin: 15, autoLoss: 5, autoDraw: 5,                      // Auto battle: only its paid fights
+        sellPer: 100, sellMax: 60, sellHeldMs: 24 * 3600e3,         // a slab to the shop: yours, or held 24 h
+        deal: 10, trade: 10, ruil: 100,
+        booster: 5, freePack: 2, grade: 10, gradeTen: 25, firstCopy: 20, spin: 5,
+        sinkPer: 200                                                // every coin sink: 1 XP per 200 coins spent
+      },
+      packEvery: 5, pack: 'obby-crew',    // a free booster at level 5, 10, 15, …
+      badgeEvery: 10,                     // a new badge look every 10 levels
+      oldPlayers: 0.5,                    // XP for what you did before the level existed, at half value
+      titles: { duelist: 'De Taksert', trader: 'De Handelaar', collector: 'De Verzamelaar' },   // placeholder names
+      unlocks: { studioCase: 5, engraving: 15, vitrine6: 20, signing: 25, playmats: 30 }       // each phase settles its own
+    },
+
+    /* ---------- Phase 2: Slab Studio (js/app/studio.js) ----------
+       Paid per slab. Every change costs the price again, also back to Clear. The first option is the free default.
+       Design, 8 Dec: only the case changes colour (the label is never altered); a Wavey 10 can be recased too (Gandalf, 8 Dec;
+       the screen must first bring the 5% damage risk: docs/proto-bench-v2/RELEASE-coin-sinks.md). */
+    studio: {
+      case: { price: 500, level: 5, options: ['clear', 'frost', 'midnight', 'red'], names: { clear: 'Clear', frost: 'Frost White', midnight: 'Midnight Black', red: 'Obby Red' } }
+    },
+
+    /* ---------- Phase 5: autographs (js/app/signing.js) ----------
+       Gandalf, 8 Dec: only at the Weekend Trader. `prices` is what writing your own name on a slab costs, per pen (Gandalf, 8 Dec: you choose); `perWeek` is for all players
+       together; no level needed. `trader` is the autograph on the slab he gives for a trade, `player` a paid one.
+       firestore.rules repeat the silver price and `perWeek` (the gold price is checked by the game only): change both (tests/proto-bench-v2/slab-sinks.test.ts checks). */
+    sign: { prices: { silver: 100000, gold: 150000 }, perWeek: 5, trader: 'obby', player: 'player' },
+
+    /* ---------- Phase 4: Weekend Trader (js/app/ruil.js) ----------
+       Friday openHour:00 to Sunday 23:59, Amsterdam. Gandalf, 8 Dec: one request a weekend; the prize is one random card
+       (the same for everyone), always a Wavey graded 10 with the ObbyHouse autograph. He keeps what you hand in and puts it
+       on the Market `holdDays` later. firestore.rules repeat the opening time, the hold and the most slabs (5). */
+    ruil: {
+      openDay: 4,            // 0 = Monday, so 4 = Friday
+      openHour: 18,
+      perVisit: 1,           // requests a weekend (at most 3), each with its own prize
+      holdDays: 7,           // how long the slabs he took stay off the Market
+      prizes: null,          // card ids that can be the prize; null = every card, The Protector too
+      /* One of these is asked, picked by the week. minValue = what the slabs must sell for together.
+         friend: slabs of one friend's Mosjes · type: Mosjes of one type · finish: any card. */
+      requests: [
+        { kind: 'friend', count: 3, minGrade: 9, minValue: 1000 },
+        { kind: 'type', count: 2, finish: 'holo', minValue: 1000 },
+        { kind: 'finish', count: 1, finish: 'confetti', minGrade: 10, minValue: 5000 }
+      ]
+    },
+
+    /* ---------- Phase 3 (Trofeeënkast + Vitrine), phase 6 (Sleeves + Playmats), phase 8 (Profile pictures), rent ----------
+       Item ids and names are placeholders until the designs are signed off. firestore.rules lists the same ids and the
+       numbered prices: tests/proto-bench-v2/flex-rules-sync.test.ts fails when they differ. */
+    flex: {
+      rent: { days: 7, warnHours: 24, goneKept: 10 },
+      /* price = bought once, kept forever. rent = coins per 7 days. needs = another item you must have first. */
+      items: {
+        'vitrine-6': vitrine(6, { price: 25000, minLevel: 20 }),
+        'vitrine-9': vitrine(9, { price: 100000, needs: 'vitrine-6' }),
+        'vitrine-12': vitrine(12, { rent: 40000, needs: 'vitrine-9' }),
+
+        'sleeve-obby': sleeve('Obby', { price: 3000 }),
+        'sleeve-middernacht': sleeve('Middernacht', { price: 6000 }),
+        'sleeve-rook': sleeve('Rook', { price: 10000 }),
+        'sleeve-eclipse': sleeve('Eclipse', { price: 15000 }),
+        'sleeve-confetti': sleeve('Confetti', { rent: 25000 }),
+
+        'mat-gym': mat('Gym', { price: 10000 }),
+        'mat-arcade': mat('Arcade', { price: 20000 }),
+        'mat-bank': mat('Bank Chilling', { price: 20000 }),
+        'mat-woonkamer': mat('Woonkamer', { price: 30000 }),
+        'mat-podium': mat('Het Podium', { rent: 4000 }),
+        'mat-keuken': mat('Ronnie’s Kitchen', { rent: 5000 }),
+
+        'pic-obby': pic('Obby', { price: 50000 }),
+        'pic-bowie': pic('Bowie', { price: 50000 }),
+        'pic-stormey': pic('Stormey', { price: 50000 }),
+        'pic-arcade': pic('Arcade', { price: 50000 }),
+        'pic-gandoe': pic('Gandoe', { price: 250000 }),
+        'pic-coert': pic('Coert', { price: 250000 }),
+        'pic-holo': pic('Holo', { rent: 100000, frame: 'holo' }),
+        'pic-confetti': pic('Confetti', { rent: 100000, frame: 'confetti' }),
+        'pic-wavey': pic('Wavey', { rent: 100000, frame: 'wavey' })
+      },
+      /* "Uitgelicht": these can only be got in their own week, one per week, going round (Monday 00:00 Amsterdam). */
+      featured: ['sleeve-eclipse', 'mat-woonkamer'],
+      /* The ledger reason of a bought item; a rent payment is always sink:rent. */
+      reasons: { vitrine: 'sink:vitrine', sleeve: 'sink:sleeve', mat: 'sink:playmat', pic: 'sink:picture' },
+
+      trophies: {
+        price: [1000, 10000, 100000],          // Brons, Zilver, Goud
+        at: { packs: [100, 1000, 10000], wins: [50, 500, 5000], graded: [25, 250, 2500], tycoon: [100000, 1000000, 10000000] },
+        /* One set trophy per friend (the friend tags of src/data/mosjes.js: Tuk is Michelle, DJ 80/20 is Gandoe).
+           A test fails when a Mosje card is in no set. */
+        friends: {
+          aad: ['aad-master-key'],
+          alyssa: ['alyssa-bulldozer'],
+          binti: ['binti-sharp-tongue'],
+          chris: ['chris-beatmaker', 'chris-widestance'],
+          cless: ['cless-grinder'],
+          coert: ['coert-tech-savant', 'fps-coert', 'flightsim-coert'],
+          gandoe: ['gandoe-cloude-wizard', 'gandoe-destroyer', 'dj-8020'],
+          jeffrey: ['jeffrey-strongman', 'jeffrey-silent-gambler', 'jeffrey-maple'],
+          martin: ['martin-precision-driver'],
+          michelle: ['michelle-iron-tuk', 'tuk-healing-spirit'],
+          ming: ['ming-natural'],
+          ronald: ['ronald-dr-phill-osoof', 'ronald-master-chef'],
+          west: ['parkour-west'],
+          youri: ['youri-speedrunner']
+        },
+        /* Ledger reasons that count (js/app/trophy-count.js; the ledger's own list is MosjesSinks.ledger.reasons).
+           'sell' is the shop; 'friend-sell' does not count (Gandalf, 8 Dec). An Express grading is paid as 'express'. */
+        saleReasons: ['sell'],
+        gradeReasons: ['grading', 'express']
+      },
+
+      /* Numbered in order of buying, one per player (js/app/numbered.js). */
+      mos: { key: 'gouden-mos', price: 1000000, max: 100000, reason: 'sink:trophy' },
+      /* Limited picture drops: { id: 'pic-…', name, price, max, from (ms), until (ms) }. None until there is art. */
+      drops: []
+    }
+  });
+})(typeof window !== 'undefined' ? window : globalThis);

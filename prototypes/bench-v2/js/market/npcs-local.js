@@ -29,8 +29,7 @@
     s.npcs = N().state(s.npcs);
     if (t < W.now() - global.MosjesMarketConfig.npcs.replayHours * 3600000) return;
     N().pulls(s.npcs, s.stock, value, W.rng, t).forEach((p) => {
-      s.cert += 1;
-      s.stock.push(W.listed(Object.assign(p.slab, { id: 'n' + t.toString(36) + Math.floor(W.rng() * 1e9).toString(36), cert: s.cert }), p.trader));
+      s.stock.push(W.listed(W.mint(Object.assign(p.slab, { id: 'n' + t.toString(36) + Math.floor(W.rng() * 1e9).toString(36) })), p.trader));
     });
     W.takes(t);
   };

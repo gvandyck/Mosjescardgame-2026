@@ -1,0 +1,68 @@
+/* Bench v2 player level: what each event of the ledger is worth (docs/coin-sinks/PLAN.md, phase 1).
+   Each entry: (x = p.xp, ev) → [[road, XP], …]; it may note things in x (daily caps, "once each").
+   An event name is never also a coin reason, or one move would count twice.
+   Not here on purpose: hot-seat and Bot vs Bot games (they send no event), friend-to-friend sales, loose cards sold,
+   and plain buys. Coin sinks (reason 'sink:…') count for your level but for no road. */
+(function (G) {
+  'use strict';
+  const X = () => G.MosjesSinks.level.xp;
+  const day = (x, ev) => {
+    const today = G.MosjesLedger.day(ev.at);
+    if (!x.day || x.day.day !== today) x.day = { day: today, bot: 0 };
+    return x.day;
+  };
+  const pick = (result, win, loss, draw) => (result === 'win' ? win : result === 'loss' ? loss : draw);
+
+  const GAINS = {
+    game(x, ev) {
+      if (ev.mode === 'auto') return [['duelist', pick(ev.result, X().autoWin, X().autoLoss, X().autoDraw)]];
+      if (ev.mode !== 'bot') return [];
+      const d = day(x, ev);
+      x.streak = ev.result === 'win' ? (x.streak || 0) + 1 : 0;   // counted past the daily cap too
+      if (d.bot >= X().botGamesPerDay) return [];
+      d.bot += 1;
+      const out = [['duelist', pick(ev.result, X().botWin, X().botLoss, X().botDraw)]];
+      if (x.streak && x.streak % X().streakWins === 0) out.push(['duelist', X().streakBonus]);
+      return out;
+    },
+    'sell-slab'(x, ev) {
+      if (!ev.own && !(ev.held >= X().sellHeldMs)) return [];   // bought and sold on: nothing
+      return [['trader', Math.min(X().sellMax, Math.floor(ev.price / X().sellPer))]];
+    },
+    'take-deal'(x, ev) {
+      x.deals = (x.deals || []).concat(ev.ref).slice(-20);   // remembered, so an undo takes the XP back
+      return [['trader', X().deal]];
+    },
+    'undo-buy'(x, ev) {
+      const i = ev.how === 'deal' ? (x.deals || []).lastIndexOf(ev.ref) : -1;
+      if (i < 0) return [];
+      x.deals = x.deals.filter((_, j) => j !== i);
+      return [['trader', -X().deal]];
+    },
+    'take-trade': () => [['trader', X().trade]],
+    /* Phase 4: MosjesLedger.event(p, 'ruil-trade', { request }) → once per request. */
+    'ruil-trade'(x, ev) {
+      if (!ev.request || (x.ruil || []).indexOf(ev.request) >= 0) return [];
+      x.ruil = (x.ruil || []).concat(ev.request).slice(-60);
+      return [['trader', X().ruil]];
+    },
+    'open-pack': (x, ev) => [['collector', ev.free ? X().freePack : X().booster]],
+    grade: (x, ev) => [['collector', X().grade + (ev.grade >= 10 ? X().gradeTen : 0)]],
+    'daily-spin'(x, ev) {
+      const d = day(x, ev);
+      if (d.spin) return [];
+      d.spin = true;
+      return [['collector', X().spin]];
+    },
+    'got-cards': () => []   // nothing by itself: level.js looks for first copies after every event
+  };
+
+  const sink = (kind) => /^sink:/.test(kind);
+  const handles = (kind) => sink(kind) || Object.prototype.hasOwnProperty.call(GAINS, kind);
+  function of(x, ev) {
+    if (sink(ev.kind)) return ev.coins < 0 ? [[null, Math.floor(-ev.coins / X().sinkPer)]] : [];
+    return GAINS[ev.kind](x, ev);
+  }
+
+  G.MosjesLevelXp = { handles, of };
+})(typeof window !== 'undefined' ? window : globalThis);

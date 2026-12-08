@@ -36,5 +36,8 @@
   const cycleKey = (ms, c, tz) => dayKey(cycleStart(ms, c, tz), tz);
   const nextCycle = (ms, c, tz) => (c === 'week' ? nextMonday(ms, tz) : nextDay(ms, tz));
 
-  global.MosjesMarketTime = { HOUR, DAY, parts, dayKey, dayStart, weekStart, nextMonday, weekKey, nextDay, cycleStart, cycleKey, nextCycle };
+  /* The Amsterdam week as one number, new on Monday 00:00: firestore.rules can work it out too (coin sinks, 8 Dec). */
+  function weekNo(ms, tz) { const p = parts(ms, tz); return Math.floor((Date.UTC(p.y, p.mo - 1, p.d) / DAY + 3) / 7); }
+
+  global.MosjesMarketTime = { HOUR, DAY, parts, dayKey, dayStart, weekStart, nextMonday, weekKey, weekNo, nextDay, cycleStart, cycleKey, nextCycle };
 })(typeof window !== 'undefined' ? window : globalThis);

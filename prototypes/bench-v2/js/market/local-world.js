@@ -14,7 +14,7 @@
 
   function blank(now) {
     return Object.assign(global.MosjesMarketJobs.blank(now), { v: 1, offset: 0, stock: [], loose: {}, listings: [], offers: {},
-      sales: [], quickSells: {}, bots: !!C().bots.on, cert: 90000, seen: {}, toppers: {} });
+      sales: [], quickSells: {}, bots: !!C().bots.on, cert: 0, seen: {}, toppers: {} });
   }
   const W = { KEY, rng: Math.random, realNow: () => Date.now(), st: null };
 
@@ -51,6 +51,19 @@
   /* Dev panel: move the market clock forward. */
   W.jump = function (ms) { W.tick(); W.load().offset += ms; return W.tick(); };
   W.toNextMonday = function () { W.jump(T().nextCycle(W.now(), C().cycle || 'week') - W.now() + 1000); };   // the next cycle (a day or a Monday)
+
+  /* The two numbers of a slab (online: js/market/fire-grade.js): the next cert of this device, and for a 10 its No.
+     holder = what stands in the card's list (default: the slab's id). */
+  W.cert = () => { const s = W.load(); s.cert += 1; return s.cert; };
+  W.number = function (slab, holder) {
+    const Tp = global.MosjesToppers;
+    if (!Tp || !Tp.numbered(slab)) return null;
+    const s = W.load(), key = Tp.key(slab), r = Tp.claim(s.toppers[key], holder || slab.id);
+    s.toppers[key] = r.ids;
+    slab.topper = Tp.stamp(r.no);
+    return r.no;
+  };
+  W.mint = function (slab, holder) { slab.cert = W.cert(); W.number(slab, holder); return slab; };
 
   W.sale = function (rec) {
     const s = W.load();

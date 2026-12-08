@@ -1,6 +1,6 @@
 /* Bench v2 Daily spin on the Play screen: spin, give the prize, then "Come back tomorrow" with a countdown.
    The prize is saved the moment you tap Spin (a reload mid-spin can't spin twice); the wheel then shows it.
-   Coins and packs are added like the Shop does (p.coins, p.packs); a Holo is a new copy (MosjesCopies.add). */
+   Coins go through the ledger and packs into p.packs, like the Shop does; a Holo is a new copy (MosjesCopies.add). */
 (function (global, Shell, Save) {
   'use strict';
   const R = global.MosjesWheelRules, Face = () => global.MosjesWheelFace;
@@ -13,10 +13,11 @@
     SPIN_MS: 3200,               // tests may shorten it
     /* Give a prize to a player copy (in a changeMe). */
     give(p, prize, today, card) {
-      if (prize.kind === 'coins') p.coins += prize.coins;
+      if (prize.kind === 'coins') global.MosjesLedger.change(p, prize.coins, 'spin');
       if (prize.kind === 'pack') p.packs[prize.pack] = (p.packs[prize.pack] || 0) + 1;
       if (prize.kind === 'holo') global.MosjesCopies.add(p, card, 'holo');
       p.daily.wheel = Object.assign({ day: today, prize: prize.id }, card ? { card } : {});
+      global.MosjesLedger.event(p, 'daily-spin');
     },
     /* Draw the panel into box. o: { foot: html under it, onWon: after the wheel stops (to refresh coins / packs) } */
     mount(box, o) {

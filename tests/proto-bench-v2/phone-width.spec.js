@@ -74,7 +74,7 @@ test('The bottom menu is on every screen, with the right tab lit, and covers not
 async function gandalf(page) {
   await page.goto(URL);
   await page.evaluate(() => { const S = window.MosjesSave; S.reset(); S.create('Gandalf'); window.MosjesCollection.giveStarter('gamekamer');
-    S.changeMe((p) => { p.coins = 2000; }); window.MosjesSlabs.seal('binti-sharp-tongue'); });
+    S.changeMe((p) => { p.coins = 2000; }); return window.MosjesSlabs.seal('binti-sharp-tongue'); });
   await page.goto(URL + '#dashboard');
   await page.reload();
 }

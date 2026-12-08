@@ -1,0 +1,64 @@
+/* Bench v2 Trofeeënkast: which tier of each trophy a player has reached (docs/coin-sinks/PLAN.md phase 3 and Gandalf's
+   answers of 8 Dec). 0 = none, 1 Brons, 2 Zilver, 3 Goud. Numbers in js/app/sinks-config.js. Pure.
+   - packs, wins (Vs bot + Auto battle), graded, tycoon (coins from sales to the shop): a number.
+   - collection: every card (any version) / every card as a Holo / every card as a Confetti.
+   - toptier: you have a Top Tier card as Holo / Confetti / Wavey.
+   - set-<friend>: a grade 10 slab of every Mosje of that friend: any / all shiny / all Confetti or better. */
+(function (g) {
+  'use strict';
+  const C = () => g.MosjesSinks.flex.trophies;
+  const finishOf = (s) => s.finish || (s.holo ? 'holo' : 'normal');
+  const cards = () => (g.MOSJES_DECK && g.MOSJES_DECK.cards) || [];
+  const NUMBERS = {
+    packs: (p) => g.MosjesPacksOpened.of(p),
+    wins: (p) => ((p.stats && p.stats.wins) || 0) + ((p.stats && p.stats.auto && p.stats.auto.wins) || 0),
+    graded: (p) => g.MosjesTrophyCount.graded(p),
+    tycoon: (p) => (p.stats && p.stats.salesCoins) || 0
+  };
+  const SHINE = [() => true, (f) => f !== 'normal', (f) => f === 'confetti' || f === 'wavey' || f === 'dubbel'];
+  const TOP = { holo: 1, confetti: 2, wavey: 3 };
+
+  const ids = () => ['packs', 'wins', 'graded', 'collection', 'toptier', 'tycoon']
+    .concat(Object.keys(C().friends).map((f) => 'set-' + f));
+
+  /* Every card you have, with its finish: loose copies, slabs and cards at the grader. */
+  function holdings(p) {
+    const out = [];
+    Object.keys(p.copies || {}).forEach((id) => (p.copies[id] || []).forEach((c) => out.push({ cardId: id, finish: c.finish || 'normal' })));
+    const away = ((p.slabVault && p.slabVault.grading) || []).map((x) => x.slab).filter(Boolean);
+    (p.slabs || []).concat(away).forEach((s) => out.push({ cardId: s.cardId, finish: finishOf(s) }));
+    return out;
+  }
+
+  /* { have, need } toward one tier (1-3), for the screens' progress bars. */
+  function progress(p, id, tier) {
+    const t = tier - 1;
+    if (NUMBERS[id]) return { have: Math.min(NUMBERS[id](p), C().at[id][t]), need: C().at[id][t] };
+    if (id === 'collection') {
+      const want = [null, 'holo', 'confetti'][t];
+      const got = new Set(holdings(p).filter((x) => !want || x.finish === want).map((x) => x.cardId));
+      const all = cards();
+      return { have: all.filter((c) => got.has(c.id) || (!want && (p.collection || {})[c.id] > 0)).length, need: all.length };
+    }
+    if (id === 'toptier') {
+      const top = g.MosjesMarketConfig.topTier.cards;
+      const best = holdings(p).filter((x) => top.includes(x.cardId)).reduce((n, x) => Math.max(n, TOP[x.finish] || 0), 0);
+      return { have: best >= tier ? 1 : 0, need: 1 };
+    }
+    const mosjes = C().friends[id.replace(/^set-/, '')];
+    if (!mosjes) return { have: 0, need: 1 };
+    const tens = (p.slabs || []).filter((s) => +s.grade === 10 && SHINE[t](finishOf(s)));   // at the grader: the grade is still secret
+    return { have: mosjes.filter((m) => tens.some((s) => s.cardId === m)).length, need: mosjes.length };
+  }
+
+  /* The highest tier reached right now. */
+  function reached(p, id) {
+    for (let tier = 3; tier > 0; tier--) {
+      const x = progress(p, id, tier);
+      if (x.need > 0 && x.have >= x.need) return tier;
+    }
+    return 0;
+  }
+
+  g.MosjesTrophyRules = { ids, progress, reached };
+})(typeof window !== 'undefined' ? window : globalThis);

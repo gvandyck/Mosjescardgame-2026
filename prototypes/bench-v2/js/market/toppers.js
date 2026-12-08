@@ -1,16 +1,20 @@
-/* Bench v2: numbered toppers (Gandalf, 7 Dec 2026). Every grade 10 in a version of config.toppers (Confetti, Wavey) gets
-   the next number for that card: "No. 1", "No. 2"... There is no limit ("remove the 3 limit, drop rate decides it").
+/* Bench v2: numbered 10s (Gandalf, 7 Dec 2026; every version since 8 Dec). Every grade 10 gets the next number for that card
+   in that version: the first Normal 10 of a card is "No. 1", its first Holo 10 is "No. 1" too. There is no limit
+   ("remove the 3 limit, drop rate decides it"). Which versions the computer never makes a 10 of is something else: config.toppers.
    The list of numbered slabs lives in the market (local world, or toppers/{cardId}_{finish} online); this file is the pure part.
-   MosjesToppers: numbered(slab), key(slab), listOf(doc), claim(ids, slabId), text(slab). */
+   MosjesToppers: numbered(slab), finishOf(slab), key(slab), listOf(doc), claim(ids, slabId), stamp(no), text(slab). */
 (function (global) {
   'use strict';
   const T = {
-    /* Does this slab get a number? */
-    numbered: (s) => !!(s && s.grade >= 10 && ((global.MosjesMarketConfig || {}).toppers || {})[s.finish]),
+    /* Does this slab get a number? Every 10, but not a Traded Slab (js/app/ruil.js): it is its own version, and it must not
+       take a "No." from the plain card. */
+    numbered: (s) => !!(s && s.grade >= 10 && !s.ruil),
+    /* A slab from before finishes had names only says `holo`. */
+    finishOf: (s) => s.finish || (s.holo ? 'holo' : 'normal'),
     /* The list is stored under the foil's first name, so a number given out before the rename (7 Dec) stays taken.
        Players never see this. */
     stored: (finish) => (finish === 'wavey' ? 'vissa' : finish),
-    key: (s) => s.cardId + '_' + T.stored(s.finish),
+    key: (s) => s.cardId + '_' + T.stored(T.finishOf(s)),
     /* The online list. It is saved as `list`; `ids` is the field from when there was a limit. A tab from then finds no
        `ids`, and the rules refuse what it writes: it gives no number instead of turning a 10 into a 9.5. */
     listOf: (d) => (d && (d.list || d.ids)) || [],
@@ -21,6 +25,8 @@
       list.push(slabId);
       return { ids: list, no: list.length };
     },
+    /* What a slab keeps. `of` is never shown: it only keeps a tab from before the limit went (7 Dec) from printing "4/undefined". */
+    stamp: (no) => ({ no, of: no }),
     /* "4"; '' for a slab without a number. */
     text: (s) => (s && s.topper && s.topper.no ? String(s.topper.no) : '')
   };

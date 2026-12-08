@@ -9,7 +9,8 @@
    the grader for 12 hours (Express: 30 minutes, for 3× the fee; both halved 7 Dec), at most 3 at once; when it is back you reveal its grade
    (js/market/config.js gradingTime). The grade itself is fixed the moment you send it.
    The case is clear plastic: only the card is foil, with a glow around the case that grows with the grade.
-   Save: `slabs` [{ id, cardId, grade, at, scores, cert, finish }] + `slabVault` { featured, open, cert, grading }:
+   Cert (8 Dec): one counter for every slab in the game, claimed from the market when you send a card (MarketService.claimCert).
+   Save: `slabs` [{ id, cardId, grade, at, scores, cert, finish, topper }] + `slabVault` { featured, open, grading }:
    grading [{ id, slab, sent, back, express, fee }] = the cards at the grader (inside slabVault: the Firestore rules
    only allow the player keys they list, and slabVault is one of them).
    30 Nov: a copy's condition and finish live on the copy itself (js/app/copies.js), rolled when it became yours. */
@@ -77,10 +78,14 @@
   }
 
   /* ---------- save helpers ---------- */
+  /* Fills in the fields in place. It used to hand back a fresh copy each call, so a second call (queue()) threw away what
+     the holder of the first one wrote: that is how one player's slabs all got the same cert (6 to 8 Dec). */
   function vault(p) {
-    p.slabVault = Object.assign({ featured: null, open: null, cert: 0 }, p.slabVault);
-    delete p.slabVault.hidden;   // before 30 Nov the reports were kept here; now on the copies
-    return p.slabVault;
+    const v = p.slabVault || (p.slabVault = {});
+    if (v.featured === undefined) v.featured = null;
+    if (v.open === undefined) v.open = null;
+    delete v.hidden;   // before 30 Nov the reports were kept here; now on the copies
+    return v;
   }
   /* Every loose copy has its report from the moment it is yours; this only fills in copies counted some other way (tests). */
   function syncHidden(rng) { return Save.changeMe((p) => { Copies.sync(p, rng); }); }
@@ -95,26 +100,39 @@
     const next = Math.min.apply(null, queueOf(p).map(backAt));
     return 'All ' + GT().slots + ' grading slots are full. ' + (next <= Date.now() ? 'Reveal a card that is back first.' : 'The next card is back in ' + leftText(next - Date.now()) + '.');
   }
-  /* Send one loose copy (copy = its place in your pile, 0 first) to the grader: pay (Express: × expressFee), take it out of
-     the collection and your deck. Its slab (and grade) is made now and waits in the queue until `back`. */
-  function send(cardId, copy, opts) {
+  const NO_COPY = 'You have no loose copy of that card.';
+  /* Can this copy go to the grader now? { cost } or { error }. */
+  function canSend(p, cardId, copy, express) {
+    if (!(p.collection[cardId] > 0) || !E.def(cardId)) return { error: NO_COPY };
+    if (queueOf(p).length >= GT().slots) return { error: fullText(p) };
+    const base = copyFee(p, cardId, copy), cost = express ? expressCost(base) : base;
+    return p.coins < cost ? { error: 'You need ' + cost + ' coins.' } : { cost };
+  }
+  /* Send one loose copy (copy = its place in your pile, 0 first) to the grader: claim its cert, pay (Express: × expressFee),
+     take it out of the collection and your deck. Its slab (and grade) is made now and waits in the queue until `back`.
+     Resolves to { sent } or { error }; when the market can't be reached nothing is paid and the card stays yours. */
+  async function send(cardId, copy, opts) {
     const express = !!(opts && opts.express), t = GT();
+    syncHidden();
+    const first = Save.me(), ok = canSend(first, cardId, copy, express);
+    if (ok.error) return ok;
+    const list = Copies.list(first, cardId), uid = (list[Math.min(Math.max(0, copy | 0), list.length - 1)] || {}).uid;
+    const claim = await global.MarketService.claimCert();
+    if (claim.error) return claim;
     let sent = null, why = null;
     Save.changeMe((p) => {
-      const v = vault(p), q = queue(p);
+      const q = queue(p);
       Copies.sync(p);
-      if (!(p.collection[cardId] > 0) || !E.def(cardId)) { why = 'You have no loose copy of that card.'; return; }
-      if (q.length >= t.slots) { why = fullText(p); return; }
-      const base = copyFee(p, cardId, copy), cost = express ? expressCost(base) : base;
-      if (p.coins < cost) { why = 'You need ' + cost + ' coins.'; return; }
-      const c = Copies.take(p, cardId, copy);
+      const at = uid ? Copies.list(p, cardId).findIndex((c) => c.uid === uid) : copy;   // the same copy, if your pile moved meanwhile
+      const check = at < 0 ? { error: NO_COPY } : canSend(p, cardId, at, express);
+      if (check.error) { why = check.error; return; }
+      const c = Copies.take(p, cardId, at);
       if (global.MosjesDeck && Array.isArray(p.deck)) global.MosjesDeck.ensure(p);   // a slabbed copy leaves your deck
-      p.coins -= cost;
-      v.cert += 1;
+      global.MosjesLedger.change(p, -check.cost, express ? 'express' : 'grading');
       const now = Date.now();
       const made = { id: 's' + now.toString(36) + Math.random().toString(36).slice(2, 6), cardId,
-        grade: gradeOf(c.scores), at: now, scores: c.scores, cert: v.cert, finish: c.finish, holo: c.finish !== 'normal' };
-      sent = { id: made.id, slab: made, sent: now, back: now + (express ? t.expressHours : t.hours) * HOUR, express, fee: cost };
+        grade: gradeOf(c.scores), at: now, scores: c.scores, cert: claim.cert, finish: c.finish, holo: c.finish !== 'normal' };
+      sent = { id: made.id, slab: made, sent: now, back: now + (express ? t.expressHours : t.hours) * HOUR, express, fee: check.cost };
       q.push(sent);
     });
     return sent ? { sent } : { error: why };
@@ -125,11 +143,12 @@
     Save.changeMe((p) => {
       const q = queue(p), i = q.findIndex((g) => g.id === id);
       if (i < 0 || !isBack(q[i])) return;
-      made = Object.assign({}, q[i].slab, { at: backAt(q[i]) });
+      made = Object.assign({}, q[i].slab, { at: backAt(q[i]), own: true });   // own: graded by you (it leaves with the slab)
       q.splice(i, 1);
       p.slabs.push(made);
       const v = vault(p);
       if (!v.featured) v.featured = made.id;
+      global.MosjesLedger.event(p, 'grade', { grade: made.grade });
     });
     return made;
   }
@@ -140,8 +159,8 @@
     refresh();
   }
   /* Grade at once: send, bring it back, into the vault. For tests and dev tools; the game's buttons use send(). */
-  function seal(cardId, copy) {
-    const r = send(cardId, copy);
+  async function seal(cardId, copy) {
+    const r = await send(cardId, copy);
     if (r.error) return r;
     const now = Date.now();
     Save.changeMe((p) => { const g = queue(p).find((x) => x.id === r.sent.id); if (g) g.back = now; });
@@ -312,6 +331,10 @@
     el.addEventListener('click', el._condTap);
     return el;
   }
+  function toast(text) {
+    const t = document.getElementById('toast');
+    if (t) { t.textContent = text; t.hidden = false; setTimeout(() => { t.hidden = true; }, 5000); }
+  }
   /* Sell a raw copy to the shop (js/app/sell-raw.js), after a yes. el._onSold (Collection) redraws the screen. */
   async function sellCopy(el, cardId, i) {
     const S = global.MosjesSellRaw, c = Copies.list(Save.me(), cardId)[i];
@@ -321,11 +344,7 @@
       html: '<p>The shop pays <b>' + n + ' coins</b> right away.' + (deck ? ' It is in your deck, so your deck misses it.' : '') + '</p>' });
     if (!yes) return;
     const r = await S.sell(cardId, i);
-    if (r.error) {
-      const t = document.getElementById('toast');
-      if (t) { t.textContent = r.error; t.hidden = false; setTimeout(() => { t.hidden = true; }, 5000); }
-      return;
-    }
+    if (r.error) { toast(r.error); return; }
     if (el._onSold) el._onSold(r.coins);
     else mountCondition(el, cardId, 0);
   }
@@ -419,10 +438,17 @@
       if (b.dataset.do === 'seal' || b.dataset.do === 'express') startSend(el, b.dataset.do === 'express');
     };
   }
-  /* Send the picked copy to the grader (paid now), then show when it comes back. */
-  function startSend(el, express) {
-    const r = send(flow.pick, flow.copy, { express });
-    if (r.error) { const w = el.querySelector('[data-why]'); if (w) w.textContent = r.error; return; }
+  /* Send the picked copy to the grader (paid now), then show when it comes back. One at a time: the cert takes a moment. */
+  let sending = false;
+  async function startSend(el, express) {
+    if (sending) return;
+    sending = true;
+    const mine = flow;
+    el.querySelectorAll('[data-do="seal"], [data-do="express"]').forEach((b) => { b.disabled = true; });
+    const r = await send(flow.pick, flow.copy, { express });
+    sending = false;
+    if (flow !== mine || Shell.current() !== 'slabs-grade') { if (!r.error) refresh(); return; }   // you went elsewhere
+    if (r.error) { renderGrade(el); const w = el.querySelector('[data-why]'); if (w) w.textContent = r.error; return; }
     flow = Object.assign(FLOW0(), { step: 'sent', sent: r.sent });
     renderGrade(el);
   }
@@ -444,14 +470,12 @@
       if (b.dataset.do === 'again') { flow = FLOW0(); renderGrade(el); }
     };
   }
-  /* ---------- numbered toppers (7 Dec, js/market/toppers.js) ---------- */
+  /* ---------- numbered 10s (7 Dec, every version since 8 Dec; js/market/toppers.js) ---------- */
   const Tp = () => global.MosjesToppers;
   const noText = (s) => (Tp() ? Tp().text(s) : '');
   const needsNumber = (s) => !!(Tp() && global.MarketService && Tp().numbered(s) && !s.topper);
   const claiming = new Set();
-  /* `of` is not shown: it only keeps a tab from before the limit went (7 Dec) from printing "4/undefined". */
-  const stamp = (no) => ({ no, of: no });
-  /* A Confetti, Wavey or Dubbel zien 10 gets its number when you reveal it. */
+  /* A 10 gets its number when you reveal it. */
   async function numberThenReveal(g) {
     if (claiming.has(g.id)) return null;
     claiming.add(g.id);
@@ -461,21 +485,23 @@
     Save.changeMe((p) => {
       const x = queue(p).find((q) => q.id === g.id);
       if (!x) return;
-      if (r.no) x.slab.topper = stamp(r.no);
+      if (r.no) x.slab.topper = Tp().stamp(r.no);
     });
     return show(g.id);
   }
-  /* 10s without a number (older ones, or bought from a trader) get one when you look at your vault. */
+  /* 10s without a number (older ones, or bought from a trader) get one when you look at your vault: oldest first, one by
+     one. A claim that fails says so, and the slab asks again next time. */
   const asked = new Set();
-  function numberOld(p) {
-    (p.slabs || []).filter((s) => needsNumber(s) && !asked.has(s.id)).forEach((s) => {
-      asked.add(s.id);
-      global.MarketService.claimTopper(s).then((r) => {
-        if (!r.no) return;
-        Save.changeMe((q) => { const x = q.slabs.find((y) => y.id === s.id); if (x) x.topper = stamp(r.no); });
-        if (Shell.current() === 'slabs') refresh();
-      });
-    });
+  async function numberOld(p) {
+    const waiting = (p.slabs || []).filter((s) => needsNumber(s) && !asked.has(s.id)).sort((a, b) => (a.at || 0) - (b.at || 0));
+    waiting.forEach((s) => asked.add(s.id));
+    for (const s of waiting) {
+      const r = await global.MarketService.claimTopper(s);
+      if (r.error) { asked.delete(s.id); toast(r.error); continue; }
+      if (!r.no) continue;
+      Save.changeMe((q) => { const x = q.slabs.find((y) => y.id === s.id); if (x) x.topper = Tp().stamp(r.no); });
+      if (Shell.current() === 'slabs') refresh();
+    }
   }
   /* A card back from the grader: into the vault, then the grade moment plays on #slabs-grade. */
   function reveal(id) {

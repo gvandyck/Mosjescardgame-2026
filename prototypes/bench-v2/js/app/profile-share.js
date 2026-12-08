@@ -3,6 +3,7 @@
    - Signed in (the cloud save): your Profile's summary is published to Firestore benchProfiles/{uid}
      { name, updatedAt, worth {total, cards, slabs, coins}, owned, total, slabs, wins, losses, games, packsOpened, showcase [≤3 slabs] }.
      (packsOpened since 7 Dec: profiles published before that don't have it.)
+     Since 8 Dec also level and xpSplit { duelist, trader, collector } in percent (js/app/level.js), when you have XP.
      Everyone signed in reads them; only you write yours (firestore.rules). Your real save stays private.
    - ?local (one device, the Playwright specs): the other players on this device are the friends.
    It follows your save by itself (7 Dec: friends saw old numbers): a few seconds after a change, one write for the lot.
@@ -21,17 +22,20 @@
   function summary(p) {
     const W = global.MosjesWorth.of(p), all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [], st = p.stats || {};
     const show = global.MosjesProfile ? global.MosjesProfile.chosen(p) : [];
-    return {
+    const lv = global.MosjesLevel && p.xp ? global.MosjesLevel.info(p) : null;
+    return Object.assign(lv ? { level: lv.level, xpSplit: lv.split } : {}, {
       name: String(p.name || '?').slice(0, 20), updatedAt: Date.now(),
       worth: { total: int(W.total), cards: int(W.cards.coins), slabs: int(W.slabs.coins), coins: int(W.coins) },
       owned: global.MosjesOwned.count(p, all), total: all.length, slabs: (p.slabs || []).length,
       wins: int(st.wins), losses: int(st.losses), games: int(st.games), packsOpened: int(global.MosjesPacksOpened.of(p)),
       showcase: show.map((x) => {
         const s = x.s, o = { cardId: s.cardId, grade: +s.grade, finish: s.finish || (s.holo ? 'holo' : 'normal'), cert: Number.isInteger(s.cert) && s.cert >= 0 ? s.cert : 0 };
+        if (s.topper && Number.isInteger(s.topper.no) && s.topper.no > 0) o.no = s.topper.no;   // a 10's "No."
         if (s.scores) { o.scores = {}; ['centering', 'corners', 'surface', 'print', 'v'].forEach((k) => { if (typeof s.scores[k] === 'number') o.scores[k] = s.scores[k]; }); }
+        if (global.MosjesSlabExtras) global.MosjesSlabExtras.copy(s, o);   // Slab Studio, signature, Traded Slab
         return o;
       })
-    };
+    });
   }
   const ref = (uid) => { const a = Save.cloud.api(); return a.fs.doc(a.db, 'benchProfiles', uid); };
   const everyone = () => { const a = Save.cloud.api(); return a.fs.collection(a.db, 'benchProfiles'); };

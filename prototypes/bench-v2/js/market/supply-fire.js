@@ -23,7 +23,7 @@
     if (F.uid !== forUid) listen(F.uid);
     if (!others) return null;
     if (!cache || Date.now() - at > 1000) {
-      cache = S.merge(others.concat(S.countsOf(Save.me() || {}), S.countsOfSlabs(F.stock), S.countsOfLoose(F.loose)));
+      cache = S.merge(others.concat(S.countsOf(Save.me() || {}), S.countsOfSlabs(F.stock), S.countsOfLoose(F.loose), ...(F.holds || []).map((h) => S.countsOfSlabs(h.slabs))));
       at = Date.now();
       S.publish();   // your own counts go online too, so friends see the same prices (writes only when they changed)
     }

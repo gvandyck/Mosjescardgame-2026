@@ -33,7 +33,7 @@
     if (!l || l.seller !== c.uid || l.status !== 'sold' || l.paid) F.stop('Already collected.');
     c.tx.update(F.ref('listings/' + listingId), { paid: true });
     F.removeSlab(c.p, l.slab.id);
-    c.p.coins += l.price;
+    global.MosjesLedger.change(c.p, l.price, 'friend-sell');
     F.ledger(c, l.price, 'listing-sold', listingId);
     return { coins: l.price, buyerName: l.buyerName, cardId: l.slab.cardId };
   });

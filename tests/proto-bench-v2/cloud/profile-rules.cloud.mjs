@@ -49,6 +49,17 @@ describe('Shared profile rules: benchProfiles', () => {
     await assertSucceeds(setDoc(doc(db, 'benchProfiles/gan'), prof({ showcase: [slab(), slab({ finish: 'confetti' }), slab({ grade: 10, scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 3 } })] })));
     await assertFails(setDoc(doc(db, 'benchProfiles/gan'), prof({ showcase: [slab(), slab(), slab(), slab()] })));
   });
+  it('level and the XP split are optional and bounded, also with 3 full slabs', async () => {
+    const full = slab({ finish: 'wavey', cert: 58, scores: { centering: 8.5, corners: 9.5, surface: 8.5, print: 9.5, v: 3 } });
+    const p = (o) => setDoc(doc(as('gan'), 'benchProfiles/gan'), prof({ packsOpened: 128, showcase: [full, full, full], ...o }));
+    const split = { duelist: 60, trader: 25, collector: 15 };
+    await assertSucceeds(p({ level: 12, xpSplit: split }));
+    await assertSucceeds(p({ level: 13, xpSplit: split }));   // and over itself
+    await assertFails(p({ level: 0, xpSplit: split }));
+    await assertFails(p({ level: 2.5 }));
+    await assertFails(p({ level: 3, xpSplit: { duelist: 1, trader: 1, collector: -1 } }));
+    await assertFails(p({ level: 3, xpSplit: { ...split, extra: 1 } }));
+  });
   it('the fullest profile there is fits in one write (7 Dec: 3 scored slabs hit the 1000-expression limit)', async () => {
     const full = slab({ finish: 'wavey', cert: 58, scores: { centering: 8.5, corners: 9.5, surface: 8.5, print: 9.5, v: 3 } });
     const p = prof({ packsOpened: 128, showcase: [full, full, full] });

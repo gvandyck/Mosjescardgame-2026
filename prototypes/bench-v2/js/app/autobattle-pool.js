@@ -19,7 +19,9 @@
   /* A player's deck as published: null when it can't be played. */
   function deckOf(p) {
     if (!p || !Array.isArray(p.deck) || !D() || !D().check(p).ok) return null;
-    return { name: p.name, deckName: deckNameOf(p), cards: D().counts(p) };
+    /* Coin sinks (8 Dec): your sleeve, playmat and picture go with your deck ('' = default). Only once you have p.flex. */
+    const look = p.flex && global.MosjesFlexShop ? global.MosjesFlexShop.worn(p) : null;
+    return Object.assign({ name: p.name, deckName: deckNameOf(p), cards: D().counts(p) }, look);
   }
 
   /* ----- this device ----- */
@@ -35,7 +37,8 @@
   async function cloudFriends() {
     const a = Save.cloud.api(), snap = await a.fs.getDocs(a.fs.collection(a.db, 'benchDecks'));
     const out = [];
-    snap.forEach((x) => { const d = x.data(); out.push({ key: x.id, name: d.name, deckName: d.deckName, cards: global.MosjesRecall.deckList(d.cards || {}), wins: d.wins || 0, losses: d.losses || 0 }); });
+    snap.forEach((x) => { const d = x.data(); out.push({ key: x.id, name: d.name, deckName: d.deckName, cards: global.MosjesRecall.deckList(d.cards || {}), wins: d.wins || 0, losses: d.losses || 0,
+      sleeve: d.sleeve || '', mat: d.mat || '', pic: d.pic || '' }); });
     return out;
   }
 
@@ -51,7 +54,7 @@
     /* Put your deck online (cloud only) when it can be played and changed since the last time. */
     async publish() {
       if (!cloud()) return false;
-      const d = deckOf(Save.me()), sig = d && R.sig(d.cards) + '|' + d.name + '|' + d.deckName;
+      const d = deckOf(Save.me()), sig = d && R.sig(d.cards) + '|' + d.name + '|' + d.deckName + '|' + [d.sleeve, d.mat, d.pic].join(',');
       if (!d || sig === lastSig) return false;
       try {
         await Save.cloud.api().fs.setDoc(ref(Save.cloud.uid()), Object.assign(d, { size: R.size(d.cards), updatedAt: Date.now() }), { merge: true });

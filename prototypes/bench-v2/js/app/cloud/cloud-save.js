@@ -12,7 +12,7 @@
   if (Save.mode !== 'cloud') return;
 
   /* The fields a player document may have (firestore.rules allows exactly these). */
-  const KEYS = ['name', 'createdAt', 'lastSeen', 'coins', 'collection', 'copies', 'seen', 'packs', 'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion', 'deck', 'recalled'];
+  const KEYS = ['name', 'createdAt', 'lastSeen', 'coins', 'collection', 'copies', 'seen', 'packs', 'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion', 'deck', 'recalled', 'ledger', 'xp', 'flex'];
   const clone = (o) => JSON.parse(JSON.stringify(o));
   /* A foil that got a new name (js/app/finish-names.js): carried over whenever the player document comes in. */
   const upgraded = (d) => { global.MosjesFinishNames.upgrade(d); return global.MosjesRecall.mark(d); };   // and old cards out (js/app/recall.js)

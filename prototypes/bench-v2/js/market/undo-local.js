@@ -6,15 +6,17 @@
   const Local = global.LocalMarketService;
   const B = () => global.MosjesBuyHold;
   const fail = (error) => Promise.resolve({ error });
-  const plain = (s) => { const c = JSON.parse(JSON.stringify(s)); delete c.undo; delete c.heldUntil; delete c.listing; delete c.isNew; return c; };
+  const plain = (s) => { const c = JSON.parse(JSON.stringify(s)); delete c.undo; delete c.heldUntil; delete c.listing; delete c.isNew; delete c.own; return c; };
 
   /* The seller gives the coins back and gets the slab back, still listed. false = they can't. */
   function sellerBack(l) {
     if (String(l.seller).indexOf('bot:') === 0) return true;
     const cur = Save.current(), prof = Save.profiles().find((x) => x.id === l.seller);
-    if (!prof || (cur && cur.id === l.seller) || (prof.coins || 0) < l.price) return false;
+    if (!prof || (cur && cur.id === l.seller)) return false;
+    const p = Object.assign(Save.defaults(), JSON.parse(JSON.stringify(prof)));
+    if (!global.MosjesLedger.change(p, -l.price, 'undo')) return false;
     const slabs = (prof.slabs || []).concat([Object.assign(plain(l.slab), { listing: l.id })]);
-    return !!Save.update(l.seller, { coins: prof.coins - l.price, slabs });
+    return !!Save.update(l.seller, { coins: p.coins, ledger: p.ledger, slabs });
   }
 
   Local.undoBuy = function (slabId) {
@@ -37,7 +39,8 @@
     Save.changeMe((x) => {
       x.slabs = x.slabs.filter((y) => y.id !== slabId);
       if (x.slabVault && x.slabVault.featured === slabId) x.slabVault.featured = null;
-      x.coins += u.price;
+      global.MosjesLedger.change(x, u.price, 'undo');
+      global.MosjesLedger.event(x, 'undo-buy', { how: u.kind, ref: u.ref });
     });
     if (i >= 0) st.sales.splice(i, 1);
     st.heat = B().heatBack(st.heat, s.cardId, u);

@@ -41,7 +41,7 @@
   const markTag = (m, quiet) => (m === 'high' ? '<i class="mk-mark high">High right now</i>' : m === 'low' ? '<i class="mk-mark low">Low right now</i>'
     : quiet ? '' : '<i class="mk-mark flat">Normal right now</i>');
   /* A slab object for MosjesSlabs.slab() from a deal / stock / trade "get". */
-  const asSlab = (o, cert) => ({ id: o.id || 'x', cardId: o.cardId, grade: o.grade, finish: o.finish || 'normal', scores: o.scores, cert: o.cert || cert || 0, at: o.at || 0 });
+  const asSlab = (o, cert) => ({ id: o.id || 'x', cardId: o.cardId, grade: o.grade, finish: o.finish || 'normal', scores: o.scores, cert: o.cert || cert || 0, at: o.at || 0, topper: o.topper });
 
   /* A rival's clock on a slab on the shelf (js/market/rivals.js). '' = nobody is after it. */
   const eye = (o, now) => (o.rivalName && o.takeAt > now ? '👀 ' + esc(String(o.rivalName).replace(/^Trader /, '')) + ' · ' + left(o.takeAt - now) + ' left' : '');
@@ -54,5 +54,5 @@
   const lastVisit = (id) => { try { return +global.localStorage.getItem(visitKey(id)) || 0; } catch (e) { return 0; } };
   const visited = (id, t) => { try { global.localStorage.setItem(visitKey(id), String(t)); } catch (e) { /* private mode */ } };
 
-  global.MosjesMarketUI = { num, coins, coinIcon, change, spark, left, ago, gradeText, cardName, markTag, asSlab, eye, bar, hotBar, lastVisit, visited, FIN };
+  global.MosjesMarketUI = { num, coins, coinIcon, change, spark, left, ago, gradeText, cardName, markTag, asSlab: (o, cert) => { const s = asSlab(o, cert); return global.MosjesSlabExtras ? global.MosjesSlabExtras.copy(o, s) : s; }, eye, bar, hotBar, lastVisit, visited, FIN };
 })(window, window.Shell);

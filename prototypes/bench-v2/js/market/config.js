@@ -28,7 +28,8 @@
        that exist → price factor. Rows [up to this many, factor]; 0 = more than that. Suggested numbers: tune after playtests.
        It is part of the price on screen, for buying and for selling. */
     supply: { on: true, normal: [[5, 1.3], [20, 1], [0, 0.8]], foil: [[1, 1.5], [3, 1.2], [0, 1]] },
-    /* Numbered toppers (7 Dec): a grade 10 in these versions (Confetti, Wavey, Dubbel zien) gets a number per card, "No. 4". No limit. */
+    /* Top versions (7 Dec): the computer never makes a 10 in these (a deal, Trade offer or test bot gives a 9.5 instead).
+       This is NOT the list of what gets a "No.": every 10 does (js/market/toppers.js). */
     toppers: { wavey: true, confetti: true, dubbel: true },
     belowSixStep: 0.7,                       // below grade 6: p6 × 0.7^(6 − g)
     finish: { normal: 1, holo: 1.8, confetti: 5, wavey: 15, dubbel: 30 },   // Wavey 15: placeholder (7 Dec). Dubbel zien 30: half as common as Wavey, twice the factor

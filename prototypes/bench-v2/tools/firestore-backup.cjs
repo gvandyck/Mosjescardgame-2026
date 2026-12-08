@@ -120,7 +120,9 @@ async function restore(api, dir, only, yes) {
   console.log(`Done: ${writes.length} changes.`);
 }
 
-(async () => {
+module.exports = { connect };   // tools/renumber-slabs.cjs signs in the same way
+
+if (require.main === module) (async () => {
   const [mode, dir, ...flags] = process.argv.slice(2);
   if (!['backup', 'check', 'restore'].includes(mode) || !dir) throw new Error('Use: backup|check|restore <folder> [--only=a,b] [--yes]');
   const full = path.resolve(dir), repo = path.resolve(__dirname, '..', '..', '..');

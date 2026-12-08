@@ -27,7 +27,7 @@
     if (!p || p.coins < price) return fail('You need ' + price + ' coins.');
     const d = L.draw(rec, W.rng);
     shop()[k] = d.rec;
-    Save.changeMe((x) => { x.coins -= price; global.MosjesCopies.put(x, cardId, Object.assign({}, d.copy, { got: Date.now() })); });
+    Save.changeMe((x) => { global.MosjesLedger.change(x, -price, 'buy'); global.MosjesCopies.put(x, cardId, Object.assign({}, d.copy, { got: Date.now() })); global.MosjesLedger.event(x, 'got-cards'); });
     W.save();
     return ok({ cardId, finish, price });
   };

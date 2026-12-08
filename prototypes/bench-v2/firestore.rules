@@ -17,7 +17,7 @@ service cloud.firestore {
 
     function validPlayer(d) {
       return d.keys().hasOnly(['name', 'createdAt', 'lastSeen', 'coins', 'collection', 'copies', 'seen', 'packs',
-                               'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion', 'deck', 'recalled'])
+                               'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion', 'deck', 'recalled', 'ledger', 'xp', 'flex'])
         && d.keys().hasAll(['name', 'coins', 'saveVersion'])
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
         && d.coins is int && d.coins >= 0
@@ -29,8 +29,32 @@ service cloud.firestore {
         && (!('slabs' in d) || d.slabs is list)
         && (!('stats' in d) || d.stats is map)
         && (!('daily' in d) || d.daily is map)
-        && (!('recalled' in d) || d.recalled is map);
+        && (!('recalled' in d) || d.recalled is map)
+        && (!('ledger' in d) || (d.ledger.keys().hasOnly(['days']) && d.ledger.days is map && d.ledger.days.size() <= 31))   // coin totals, 30 days
+        && (!('xp' in d) || validXp(d.xp))
+        && (!('flex' in d) || validFlex(d.flex));   // coin sinks: profile-flex
     }
+    // The player level (8 Dec 2026, js/app/level.js). Once a save has XP it keeps it, so a tab still on the old game can't wipe it.
+    function validXp(x) {
+      return x.total is int && x.total >= 0 && x.total <= 1000000000 && x.rewarded is int && x.rewarded >= 1 && x.rewarded <= 10000
+        && x.road is map && x.firsts is map;
+    }
+    function keepsXp() { return !('xp' in resource.data) || 'xp' in request.resource.data; }
+    /* ===== coin sinks: profile-flex (player save) =====
+       p.flex: what you bought and rent with coins (js/app/flex-shop.js, rent.js, trophy-cabinet.js, numbered.js). It stays
+       your own document (friends' honour); only the shape is bounded. keepsFlex: a tab from before this can't save over
+       it and wipe your things (its write is refused, and it asks to reload). */
+    function validFlex(f) {
+      return f is map && f.keys().hasOnly(['own', 'rent', 'wear', 'trophies', 'mos', 'gone'])
+        && (!('own' in f) || (f.own is map && f.own.size() <= 100))
+        && (!('rent' in f) || (f.rent is map && f.rent.size() <= 30))
+        && (!('wear' in f) || (f.wear is map && f.wear.keys().hasOnly(['sleeve', 'mat', 'pic'])))
+        && (!('trophies' in f) || (f.trophies is map && f.trophies.size() <= 40))
+        && (!('mos' in f) || (f.mos is int && f.mos >= 1))
+        && (!('gone' in f) || (f.gone is list && f.gone.size() <= 10));
+    }
+    function keepsFlex() { return !('flex' in resource.data) || 'flex' in request.resource.data; }
+    /* ===== end coin sinks: profile-flex ===== */
     // The first The Protector is out of the game (7 Dec 2026, js/app/recall.js): its backup in a save is never dropped
     // (so a tab still on the old game can't write its copies back), and the Market moves no copy of it.
     function keepsRecalled() { return !('recalled' in resource.data) || 'recalled' in request.resource.data; }
@@ -44,7 +68,7 @@ service cloud.firestore {
     match /players/{uid} {
       allow read: if isMe(uid);
       allow create: if isMe(uid) && validPlayer(request.resource.data) && request.resource.data.coins == 500;
-      allow update: if isMe(uid) && validPlayer(request.resource.data) && keepsRecalled();
+      allow update: if isMe(uid) && validPlayer(request.resource.data) && keepsRecalled() && keepsXp() && keepsFlex();
       allow delete: if false;
     }
 
@@ -98,8 +122,10 @@ service cloud.firestore {
     }
     // 'vissa' was the Wavey's first name: a tab that still runs that old version must not get one through.
     function validSlab(s) {
-      return s is map && s.cardId is string && !recalledCard(s.cardId) && s.grade is number && s.grade >= 1 && s.grade <= 10 && s.get('finish', 'normal') != 'vissa';
+      return s is map && s.cardId is string && !recalledCard(s.cardId) && s.grade is number && s.grade >= 1 && s.grade <= 10 && s.get('finish', 'normal') != 'vissa'
+        && validCert(s.get('cert', 0));
     }
+    function validCert(n) { return n is int && n >= 0 && n < 100000000; }
     // The 10 traders (js/market/config.js npcs.traders).
     function trader(who) { return who in ['bot:npc-fleur', 'bot:npc-sem', 'bot:npc-noor', 'bot:npc-bas', 'bot:npc-daan', 'bot:npc-lotte', 'bot:npc-finn', 'bot:npc-sara', 'bot:npc-max', 'bot:npc-evi']; }
     function bot(who) { return who is string && who.matches('bot:.*'); }
@@ -125,6 +151,14 @@ service cloud.firestore {
       return d.keys().hasOnly(['v', 'offset', 'lastTick', 'heat', 'dayKey', 'dayOpen', 'lastSample', 'dealsWeek', 'dealIds',
                                'trending', 'trendPlan', 'bots', 'cert', 'npcs'])
         && d.heat is map && d.offset is number && d.lastTick is number && d.bots is bool;
+    }
+    // Cert numbers (8 Dec 2026, js/market/fire-grade.js): one counter for every slab ever made. It only goes up, by exactly
+    // 1 per write, so no number is handed out twice. (The once-only renumber of old slabs, tools/renumber-slabs.cjs, writes
+    // it past these rules and leaves its own mark in the same document.)
+    match /market/certs {
+      allow read: if signedIn();
+      allow create: if marketOpen() && signedIn() && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if marketOpen() && signedIn() && changed().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
     }
     match /market/history {
       allow read: if signedIn();
@@ -163,7 +197,7 @@ service cloud.firestore {
     // Slabs the Market holds: in with a quick sell / trade (sale 'Q' + id) or a trader's booster, out with a buy (sale 'S' + id).
     // No price stamp on the shelf; a trader's slab is a known trader's, at an ordinary markup (nobody makes a 1-coin bargain).
     function validStock(d) {
-      return validSlab(d) && !('paid' in d)
+      return validSlab(d) && !('paid' in d) && notRuil(d)   // coin sinks: no Traded Slab on the shelf
         && (!('owner' in d) || (trader(d.owner) && d.markup is number && d.markup >= 1 && d.markup <= 2));
     }
     function booster(id, d) {
@@ -174,7 +208,8 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if marketOpen() && signedIn() && validStock(request.resource.data)
         // a quick sell or trade puts it there with its own NEW sale row, under an id that was never sold or bought before
-        && (booster(id, request.resource.data) || (noSaleYet('Q' + id) && noSaleYet('S' + id) && saleAfter('Q' + id)));
+        && (booster(id, request.resource.data) || fromTrader(id, request.resource.data)
+          || (noSaleYet('Q' + id) && noSaleYet('S' + id) && saleAfter('Q' + id)));
       allow delete: if marketOpen() && signedIn() && saleAfter('S' + id) && !recalledCard(resource.data.get('cardId', '')) && (
         // you buy it: your coins drop by exactly the price on the sale
         (saleData('S' + id).buyer == request.auth.uid && saleData('S' + id).price > 0 && coinsAfter() == coinsBefore() - saleData('S' + id).price)
@@ -223,7 +258,8 @@ service cloud.firestore {
       allow create: if marketOpen() && signedIn() && request.resource.data.keys().hasOnly(['slab', 'seller', 'sellerName', 'price', 'at', 'ends', 'status'])
         && request.resource.data.seller == request.auth.uid && request.resource.data.status == 'open'
         && shortName(request.resource.data.sellerName) && request.resource.data.ends is number
-        && request.resource.data.price is int && request.resource.data.price >= 50 && validSlab(request.resource.data.slab);
+        && request.resource.data.price is int && request.resource.data.price >= 50 && validSlab(request.resource.data.slab)
+        && notRuil(request.resource.data.slab);   // coin sinks: a Traded Slab is never listed
       allow update: if marketOpen() && signedIn() && (
         (resource.data.status == 'open' && resource.data.seller != request.auth.uid && !recalledCard(resource.data.slab.cardId)
           && changed().hasOnly(['status', 'buyer', 'buyerName', 'soldAt'])
@@ -283,6 +319,18 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.playerId == request.auth.uid && request.resource.data.delta is int;
       allow update, delete: if false;
     }
+    // Coin totals per day (8 Dec 2026, coin sinks phase 0, js/app/ledger-share.js): you write your own last 7 days; only the
+    // accounts on the allowlist (Gandalf) read them, so friends never see each other's numbers. Keep friends off that list.
+    function validTotals(d) {
+      return d.keys().hasOnly(['name', 'updatedAt', 'days'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 20 && d.updatedAt is number
+        && d.days is map && d.days.size() <= 7;
+    }
+    match /ledgerTotals/{uid} {
+      allow read: if owner();
+      allow create, update: if isMe(uid) && validTotals(request.resource.data);
+      allow delete: if isMe(uid);
+    }
     // Your own market corner: this week's Trade offers, what you have seen, quick sells today.
     match /marketPlayers/{uid} {
       allow read, write: if isMe(uid);
@@ -299,17 +347,28 @@ service cloud.firestore {
         && a >= 0 && a <= 10 && b >= 0 && b <= 10 && s >= 0 && s <= 10 && p >= 0 && p <= 10 && v >= 0 && v <= 9;
     }
     function validShowSlab(x) {
-      let id = x.cardId; let g = x.grade; let cert = x.get('cert', 0);
-      return x.keys().hasOnly(['cardId', 'grade', 'finish', 'cert', 'scores'])
+      let id = x.cardId; let g = x.grade; let c = x.get('cert', 0); let n = x.get('no', 0);
+      return x.keys().hasOnly(['cardId', 'grade', 'finish', 'cert', 'no', 'scores', 'studio', 'signedBy', 'sign', 'ruil'])
         && id is string && id.size() <= 60 && g >= 1 && g <= 10
         && x.finish in ['normal', 'holo', 'confetti', 'wavey', 'dubbel']
-        && cert is int && cert >= 0 && cert < 100000000
+        && c is int && c >= 0 && c < 100000000 && n is int && n >= 0 && n < 100000000
         && (!('scores' in x) || validScores(x.scores));
     }
+    // Coin sinks: slab extras. Checked on the Vitrine pages only: the profile has no room left for it under the 1000
+    // expressions (8 Dec 2026, all features together). Screens clean these values anyway (js/app/slab-extras.js).
+    function validExtras(x) {
+      let sg = x.get('sign', {});
+      return x.get('studio', {}).size() <= 1 && sg.size() <= 6 && sg.get('name', '').size() <= 20;
+    }
     function count(n) { return n is int && n >= 0 && n <= 100000000; }
+    function validSplit(s) {
+      return s.keys().hasOnly(['duelist', 'trader', 'collector']) && s.duelist >= 0 && s.trader >= 0 && s.collector >= 0;
+    }
     function validProfile(d) {
-      return d.keys().hasOnly(['name', 'updatedAt', 'worth', 'owned', 'total', 'slabs', 'wins', 'losses', 'games', 'showcase', 'packsOpened'])
+      return d.keys().hasOnly(['name', 'updatedAt', 'worth', 'owned', 'total', 'slabs', 'wins', 'losses', 'games', 'showcase', 'packsOpened', 'level', 'xpSplit'])
         && (!('packsOpened' in d) || count(d.packsOpened))   // optional: a tab from before 7 Dec publishes without it
+        && (!('level' in d) || (d.level is int && d.level >= 1 && d.level <= 10000))
+        && (!('xpSplit' in d) || validSplit(d.xpSplit))
         && d.keys().hasAll(['name', 'updatedAt', 'worth', 'owned', 'total', 'slabs', 'wins', 'losses', 'games', 'showcase'])
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 20 && d.updatedAt is number
         && d.worth is map && d.worth.keys().hasOnly(['total', 'cards', 'slabs', 'coins']) && d.worth.keys().hasAll(['total', 'cards', 'slabs', 'coins'])
@@ -329,7 +388,8 @@ service cloud.firestore {
     // Auto battle (3 Dec 2026): every player's playable deck, for friends to fight. Everyone signed in reads them;
     // you write your own; after a fight a friend may only add exactly 1 to your wins or to your losses (your deck's record).
     function validDeck(d) {
-      return d.keys().hasOnly(['name', 'deckName', 'cards', 'size', 'updatedAt', 'wins', 'losses'])
+      return d.keys().hasOnly(['name', 'deckName', 'cards', 'size', 'updatedAt', 'wins', 'losses', 'sleeve', 'mat', 'pic'])
+        && flexLook(d)   // coin sinks: profile-flex
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
         && d.deckName is string && d.deckName.size() <= 40
         && d.cards is map && d.size is int && d.size >= 1
@@ -353,15 +413,14 @@ service cloud.firestore {
       allow delete: if isMe(uid);
     }
 
-    // Numbered toppers (7 Dec 2026, js/market/toppers.js): per card the Confetti 10, Wavey 10 and Dubbel zien 10 slabs that have a number,
-    // in order, with no limit. A number is only ever added at the end; nothing is changed or taken away.
+    // Numbered 10s (7 Dec 2026, every version since 8 Dec; js/market/toppers.js): per card and version the 10s that have a
+    // number, in order, with no limit. A number is only ever added at the end; nothing is changed or taken away.
     // Wavey lists keep the foil's first name ('vissa'). The list is saved as `list`; `ids` is the field from when there was a
     // limit of 3. A tab from then writes `ids`, which is refused, so it keeps the 10 and gives no number.
     function validToppers(key) {
       let d = request.resource.data;
       return d.keys().hasOnly(['finish', 'list']) && d.list is list
-        && ((d.finish == 'vissa' && key.matches('.*_vissa')) || (d.finish == 'confetti' && key.matches('.*_confetti'))
-          || (d.finish == 'dubbel' && key.matches('.*_dubbel')));
+        && d.finish in ['normal', 'holo', 'vissa', 'confetti', 'dubbel'] && key.matches('.*_' + d.finish);
     }
     function slabId(x) { return x is string && x.size() <= 60; }
     function onePast(old) {
@@ -394,6 +453,154 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if false;
     }
+
+    // ===== COIN SINKS: slab extras (phases 4 and 5, docs/coin-sinks) =====
+    // The Amsterdam week as a number, new on Monday 00:00 (js/market/time.js weekNo). The rules don't know about summer
+    // time, so they accept both offsets: at most 1 hour of slack at the edges.
+    function weekAt(ms) { return int((int(ms / 86400000) + 3) / 7); }
+    function notRuil(s) { return !('ruil' in s); }
+
+    // Paid signing: signWeeks/{week} { n, by } counts the autographs of all players together. Only while the Weekend
+    // Trader is in town, one up per signature, at most 5 a weekend, and only while the signer pays 100000
+    // (js/app/sinks-config.js `sign`; 100000 is the silver pen, the gold price is checked by the game only).
+    function signed(week) {
+      return week == string(int(week)) && ruilOpen(int(week)) && request.resource.data.keys().hasOnly(['n', 'by'])
+        && request.resource.data.by == request.auth.uid && coinsAfter() <= coinsBefore() - 100000;
+    }
+    match /signWeeks/{week} {
+      allow read: if signedIn();
+      allow create: if marketOpen() && signedIn() && signed(week) && request.resource.data.n == 1;
+      allow update: if marketOpen() && signedIn() && signed(week) && request.resource.data.n == resource.data.n + 1
+        && request.resource.data.n <= 5;
+      allow delete: if isAdmin();
+    }
+
+    // Weekend Trader: Friday 18:00 (410400000 ms after Monday 00:00) to Sunday 23:59.
+    function ruilOpenAt(ms, w) { return weekAt(ms) == w && (ms + 259200000) % 604800000 >= 410400000; }
+    function ruilOpen(w) { return ruilOpenAt(int(marketNow()) + 3600000, w) || ruilOpenAt(int(marketNow()) + 7200000, w); }
+    // What he asks this weekend: written once, the same for everyone.
+    match /ruilVisits/{week} {
+      allow read: if signedIn();
+      allow create: if marketOpen() && signedIn() && week == string(int(week)) && ruilOpen(int(week))
+        && request.resource.data.keys().hasOnly(['week', 'requests']) && request.resource.data.week == int(week)
+        && request.resource.data.requests is list && request.resource.data.requests.size() >= 1
+        && request.resource.data.requests.size() <= 3;
+      allow delete: if isAdmin();
+    }
+    // A trade: one per player per request per weekend. The slabs given were in your save and leave it in this write,
+    // each is what he asked, and what comes back is that weekend's prize as a signed Wavey 10 Traded Slab. (What they sell for
+    // together is only checked by the game: the rules can't work out prices.)
+    function ruilFits(s, r) {
+      return s.cardId in r.cards && s.grade >= r.minGrade
+        && s.get('finish', s.get('holo', false) == true ? 'holo' : 'normal') in r.finishes
+        && notRuil(s) && !('listing' in s);
+    }
+    function ruilDeal(d, r) {
+      let give = d.give; let got = d.got;
+      let before = get(/databases/$(db)/documents/players/$(request.auth.uid)).data.slabs;
+      let after = getAfter(/databases/$(db)/documents/players/$(request.auth.uid)).data.slabs;
+      return give is list && give.size() == r.count && give.size() <= 5
+        && before.hasAll(give) && !after.hasAny(give) && after.size() == before.size() - give.size() + 1
+        && after.hasAll([got]) && got.cardId == r.prize && got.grade == 10 && got.finish == 'wavey' && got.signedBy == 'obby'
+        && 'ruil' in got
+        && ruilFits(give[0], r)
+        && (give.size() < 2 || ruilFits(give[1], r))
+        && (give.size() < 3 || ruilFits(give[2], r))
+        && (give.size() < 4 || ruilFits(give[3], r))
+        && (give.size() < 5 || ruilFits(give[4], r));
+    }
+    match /ruilTrades/{id} {
+      allow get: if signedIn() && id.matches(request.auth.uid + '_.*');
+      allow create: if marketOpen() && signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'week', 'slot', 'give', 'got', 'at'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.week is int
+        && request.resource.data.slot is int && request.resource.data.slot >= 0
+        && id == request.auth.uid + '_' + string(request.resource.data.week) + '_' + string(request.resource.data.slot)
+        && ruilOpen(request.resource.data.week)
+        && ruilDeal(request.resource.data,
+          get(/databases/$(db)/documents/ruilVisits/$(string(request.resource.data.week))).data.requests[request.resource.data.slot]);
+      allow delete: if isAdmin();
+    }
+    // What he took: held for a week (written with the trade), then any player's game puts it on the shelf.
+    match /weekendHold/{id} {
+      allow read: if signedIn();
+      allow create: if marketOpen() && signedIn() && request.resource.data.keys().hasOnly(['from', 'slabs'])
+        && !exists(/databases/$(db)/documents/ruilTrades/$(id))
+        && getAfter(/databases/$(db)/documents/ruilTrades/$(id)).data.uid == request.auth.uid
+        && request.resource.data.slabs == getAfter(/databases/$(db)/documents/ruilTrades/$(id)).data.give
+        && request.resource.data.from is number && request.resource.data.from >= marketNow() + 604800000 - 300000;
+      allow delete: if marketOpen() && signedIn() && (isAdmin() || resource.data.from <= marketNow() + 300000);
+    }
+    // A shelf slab w-{trade}-{n} is the n-th slab of that hold, with nothing added but the time it appeared. The hold goes
+    // in the same write, so it happens once.
+    function fromTrader(id, d) {
+      return id.matches('w-[^-]+-[0-4]')
+        && exists(/databases/$(db)/documents/weekendHold/$(id.split('-')[1]))
+        && !existsAfter(/databases/$(db)/documents/weekendHold/$(id.split('-')[1]))
+        && fromHold(d, get(/databases/$(db)/documents/weekendHold/$(id.split('-')[1])).data, int(id.split('-')[2]));
+    }
+    function fromHold(d, h, n) {
+      let diff = d.diff(h.slabs[n]);
+      return h.from <= marketNow() + 300000 && diff.addedKeys().hasOnly(['inAt']) && diff.changedKeys().hasOnly(['inAt']);
+    }
+    // ===== END COIN SINKS: slab extras =====
+
+    /* ===== coin sinks: profile-flex (what friends see, and the numbered things) =====
+       The ids are the ones in js/app/sinks-config.js (flex-rules-sync.test.ts keeps them the same). '' = the free default.
+       A new picture drop needs its id in flexLook, and its price, size and dates in numberedDef. */
+    function flexLook(d) {
+      return d.get('sleeve', '') in ['', 'sleeve-obby', 'sleeve-middernacht', 'sleeve-rook', 'sleeve-eclipse', 'sleeve-confetti']
+        && d.get('mat', '') in ['', 'mat-gym', 'mat-arcade', 'mat-bank', 'mat-woonkamer', 'mat-podium', 'mat-keuken']
+        && d.get('pic', '') in ['', 'pic-obby', 'pic-bowie', 'pic-stormey', 'pic-arcade', 'pic-gandoe', 'pic-coert', 'pic-holo', 'pic-confetti', 'pic-wavey'];
+    }
+    function validCabinet(t) {
+      return t is map && t.keys().hasOnly(['packs', 'wins', 'graded', 'collection', 'toptier', 'tycoon', 'set-aad', 'set-alyssa',
+          'set-binti', 'set-chris', 'set-cless', 'set-coert', 'set-gandoe', 'set-jeffrey', 'set-martin', 'set-michelle', 'set-ming',
+          'set-ronald', 'set-west', 'set-youri'])
+        && t.values().hasOnly([1, 2, 3]);
+    }
+    // Beside the shared profile (js/app/flex-share.js), in its own documents so the profile stays under the expression limit.
+    match /benchFlex/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isMe(uid) && flexLook(request.resource.data) && validCabinet(request.resource.data.trophies)
+        && request.resource.data.keys().hasOnly(['pic', 'picNo', 'sleeve', 'mat', 'trophies', 'mos', 'slots', 'updatedAt'])
+        && count(request.resource.data.picNo) && count(request.resource.data.mos)
+        && request.resource.data.slots in [3, 6, 9, 12] && request.resource.data.updatedAt is number;
+      allow delete: if isMe(uid);
+      // Showcase slabs 4-12, three per page: three is what one write can check (like the profile's own showcase).
+      match /vitrine/{page} {
+        allow read: if signedIn();
+        allow create, update: if isMe(uid) && page in ['p1', 'p2', 'p3'] && validPage(request.resource.data);
+        allow delete: if isMe(uid);
+      }
+    }
+    function validPage(d) {
+      let s = d.slabs;
+      return d.keys().hasOnly(['slabs']) && s is list && s.size() <= 3
+        && (s.size() < 1 || (validShowSlab(s[0]) && validExtras(s[0])))
+        && (s.size() < 2 || (validShowSlab(s[1]) && validExtras(s[1])))
+        && (s.size() < 3 || (validShowSlab(s[2]) && validExtras(s[2])));
+    }
+    // Numbered in order of buying, one per player (js/app/numbered.js): De Gouden Mos and limited picture drops. Written in
+    // one transaction with your own save: your coins drop by exactly the price. Only added at the end; never changed.
+    // from / until: ms; 0 / 0 = always on sale.
+    function numberedDef(key) {
+      return { 'gouden-mos': { 'price': 1000000, 'max': 100000, 'from': 0, 'until': 0 } }.get(key, null);
+    }
+    function numberedBuy(key, old) {
+      let d = numberedDef(key); let list = request.resource.data.list; let uid = request.auth.uid;
+      return d != null && request.resource.data.keys().hasOnly(['list']) && list == old.concat([uid]) && !(uid in old)
+        && list.size() <= d.max
+        && (d.until == 0 || (request.time.toMillis() >= d.from && request.time.toMillis() < d.until))
+        && coinsAfter() == coinsBefore() - d.price;
+    }
+    match /numbered/{key} {
+      allow read: if signedIn();
+      allow create: if signedIn() && numberedBuy(key, []);
+      allow update: if signedIn() && numberedBuy(key, resource.data.list);
+      allow delete: if isAdmin();
+    }
+    /* ===== end coin sinks: profile-flex ===== */
 
     match /{document=**} { allow read, write: if false; }   // everything else is closed
   }

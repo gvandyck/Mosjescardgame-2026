@@ -11,7 +11,7 @@
 
   function countsOfSlabs(slabs, into) {
     const m = into || {};
-    (slabs || []).forEach((s) => { if (s && s.cardId) bump(m, s.cardId, s.finish || (s.holo ? 'holo' : 'normal')); });
+    (slabs || []).forEach((s) => { if (s && s.cardId && !s.ruil) bump(m, s.cardId, s.finish || (s.holo ? 'holo' : 'normal')); });   // a Traded Slab is its own version
     return m;
   }
   /* The loose cards the Market holds (js/market/loose.js): they still exist. */

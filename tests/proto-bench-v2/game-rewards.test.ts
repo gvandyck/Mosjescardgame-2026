@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const ctx: any = vm.createContext({ Date, Math });
 ctx.globalThis = ctx;
-vm.runInContext(fs.readFileSync(path.resolve(__dirname, '../../prototypes/bench-v2/js/app/game-rewards.js'), 'utf8'), ctx);
+['sinks-config', 'ledger', 'game-rewards'].forEach((f) => vm.runInContext(fs.readFileSync(path.resolve(__dirname, '../../prototypes/bench-v2/js/app/' + f + '.js'), 'utf8'), ctx));
 const R = ctx.MosjesRewards;
 const today = '2026-12-07';
 const player = (): any => ({ coins: 0, packs: {}, daily: {} });

@@ -27,14 +27,15 @@
       at: now, ends: now + D.days * C().DAY, soldTo: null, isNew: true };
   }
 
-  /* The Market never makes a numbered topper itself (7 Dec: "the computer never sells the top cards"; config.toppers). */
+  /* The Market never makes a top-version 10 itself (7 Dec: "the computer never sells the top cards"; config.toppers). */
   const capped = (finish, g) => (g >= 10 && (C().toppers || {})[finish] ? 9.5 : g);
 
-  /* One Trade offer for a slab you own: another card (same finish, a grade near yours, never a numbered topper) that
+  /* One Trade offer for a slab you own: another card (same finish, a grade near yours, never a top-version 10) that
      sells for at most 85%–100% of what yours sells for, plus the rest in coins. It never gives a better-selling kind of
      slab (a 9.5 never becomes a 10). sellOf(cardId, grade, finish) = what the shop pays for that slab now. */
   function makeTrade(slab, rng, sellOf, now) {
     const T = C().trades, fin = slab.finish || 'normal', value = sellOf(slab.cardId, slab.grade, fin);
+    if (slab.ruil) return null;                                        // a Traded Slab (js/app/ruil.js) is not for trade
     if (capped(slab.finish, slab.grade) !== slab.grade) return null;   // a numbered topper: the Market makes no offer for it
     if ((P().card(slab.cardId) || {}).foilOnly) return null;           // nor for a foil-only card, which no offer gives either
     if (fin === 'dubbel') return null;                                 // nor for a Dubbel zien: only packs make one

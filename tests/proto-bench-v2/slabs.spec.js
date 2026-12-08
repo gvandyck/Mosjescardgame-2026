@@ -184,7 +184,7 @@ test.describe('Phone 412', () => {
 
     // A second slab, made the quick way; make it the showcase from its detail page.
     await page.evaluate(() => { window.MosjesSave.changeMe((p) => { p.coins = 1300; p.collection['jeffrey-strongman'] = 1; }); });
-    const second = await page.evaluate(() => window.MosjesSlabs.seal('jeffrey-strongman').slab.id);
+    const second = await page.evaluate(() => window.MosjesSlabs.seal('jeffrey-strongman').then((r) => r.slab.id));
     await page.evaluate((id) => window.MosjesSlabs.open(id), second);
     await expect.poll(() => route(page)).toBe('slab');
     await page.locator('#screen [data-do=feature]').click();
@@ -230,7 +230,7 @@ test.describe('Phone 412', () => {
     await expect(page.locator('#screen [data-do=seal]')).toBeDisabled();
     await expect(page.locator('#screen [data-do=express]')).toBeDisabled();
     await expect(page.locator('#screen [data-why]')).toHaveText(/^All 3 grading slots are full\. The next card is back in ([1-3]?\d min)\.$/);
-    expect(await page.evaluate((id) => window.MosjesSlabs.send(id, 0).error, GANDOE)).toMatch(/^All 3 grading slots are full/);
+    expect(await page.evaluate((id) => window.MosjesSlabs.send(id, 0).then((r) => r.error), GANDOE)).toMatch(/^All 3 grading slots are full/);
     p = await me(page);
     expect(p.coins).toBe(750);   // 1000 − 150 Express − 50 − 50
     expect(p.collection['kannetje-melk']).toBe(1);
@@ -324,7 +324,7 @@ test.describe('Desktop 1920x1080', () => {
       hidden: { 'michelle-iron-tuk': [report(10, 10, 10, 10)], 'binti-sharp-tongue': [report(9, 10, 9, 10)], 'gym': [report(7, 8, 8, 7)] }
     });
     // Three slabs already in the vault.
-    await page.evaluate(() => ['binti-sharp-tongue', 'gym', 'michelle-iron-tuk'].forEach((id) => window.MosjesSlabs.seal(id)));
+    await page.evaluate(() => (async () => { for (const id of ['binti-sharp-tongue', 'gym', 'michelle-iron-tuk']) await window.MosjesSlabs.seal(id); })());
     await page.goto(URL + '#slabs');
     await expect(page.locator('#screen .slab-tile')).toHaveCount(3);
     const text = await page.locator('#screen .slab-hero .sh-text').boundingBox(), hero = await page.locator('#screen .slab-hero .sh-slab').boundingBox();
@@ -396,7 +396,7 @@ test('Condition on the card: flaws show one mark each, a 10 none; every slab rea
 
 test('Numbered toppers (7 Dec): every Wavey 10 gets the next number, with no limit, and stays a 10', async ({ page }) => {
   await page.goto(URL);
-  const send = () => page.evaluate(() => {
+  const send = () => page.evaluate(async () => {
     const S = window.MosjesSave, C = window.MosjesCopies;
     if (!S.me()) { S.create('Gandalf'); S.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 }; }); }
     S.changeMe((p) => {
@@ -406,7 +406,7 @@ test('Numbered toppers (7 Dec): every Wavey 10 gets the next number, with no lim
       list[list.length - 1].scores = C.scoresFor(10, Math.random);
     });
     const at = S.me().copies['kannetje-melk'].length - 1;
-    const r = window.MosjesSlabs.send('kannetje-melk', at);
+    const r = await window.MosjesSlabs.send('kannetje-melk', at);
     window.MosjesSlabs.rush(r.sent.id);
     return r.sent.id;
   });

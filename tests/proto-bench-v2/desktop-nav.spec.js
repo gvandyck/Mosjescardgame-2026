@@ -10,10 +10,10 @@ async function seeded(page) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(URL);
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const S = window.MosjesSave;
     S.reset(); window.MosjesMarketWorld.reset(); S.create('Gandalf'); window.MosjesCollection.giveStarter('gamekamer');
-    S.changeMe((p) => { p.coins = 2000; }); window.MosjesSlabs.seal('binti-sharp-tongue');
+    S.changeMe((p) => { p.coins = 2000; }); await window.MosjesSlabs.seal('binti-sharp-tongue');
     window.Shell.showNow('dashboard');
   });
   return errors;

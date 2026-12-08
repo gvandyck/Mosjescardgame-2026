@@ -10,6 +10,7 @@
   const copy = (cardId, c) => (global.MosjesSellRaw ? global.MosjesSellRaw.price(cardId, c || 'normal') : 0);
   function slab(s) {
     const P = global.MosjesMarketPrices, g = +s.grade;
+    if (s.ruil) return 0;   // a Traded Slab can't be sold
     return P && P.sellFor && g > 0 ? P.sellFor(P.live(s.cardId, g, finishOf(s), 1, false), g, finishOf(s)) : 0;
   }
 

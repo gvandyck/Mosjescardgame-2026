@@ -1,0 +1,83 @@
+/* Bench v2: what friends see of your coin sinks, beside the shared profile (js/app/profile-share.js).
+   Its own documents, so the profile itself stays as it is (it is close to Firestore's 1000-expression limit):
+   - benchFlex/{uid} { pic, picNo, sleeve, mat, trophies {id: tier}, mos, slots, updatedAt }
+   - benchFlex/{uid}/vitrine/p1..p3 { slabs: [≤3] }: showcase slabs 4-6, 7-9, 10-12 (1-3 are in the profile). One write
+     per page: three slabs is what one write can check.
+   Only written once you have p.flex, so nobody else depends on the new rules. ?local: read from the other players.
+   MosjesFlexShare: summary(p), pages(p), publish(), soon(), all() → { key: summary }, get(key) → summary + { slabs: [4th…] }. */
+(function (global, Save) {
+  'use strict';
+  const DELAY = 3000, PAGE = 3, PAGES = 3;
+  const Shop = () => global.MosjesFlexShop;
+  const cloud = () => Save.mode === 'cloud' && Save.cloud && Save.cloud.api() && Save.cloud.uid();
+  let timer = null, lastMain = null;
+  const lastPage = {};
+
+  function summary(p) {
+    const w = Shop().worn(p), flex = p.flex || {}, own = (flex.own || {})[w.pic];
+    return { pic: w.pic, picNo: (own && own.no) || 0, sleeve: w.sleeve, mat: w.mat,
+      trophies: Object.assign({}, flex.trophies), mos: flex.mos || 0, slots: Shop().slots(p), updatedAt: Date.now() };
+  }
+
+  /* Showcase slabs 4 and on, 3 per page, drawn by the profile's own summary so both always have the same shape. */
+  function pages(p) {
+    const worth = (s) => global.MosjesWorth.slab(s);
+    const ids = global.MosjesVitrine.list(p, worth).slice(PAGE).map((s) => s.id);
+    return Array.from({ length: PAGES }, (_, i) => {
+      const page = ids.slice(i * PAGE, (i + 1) * PAGE);
+      return page.length ? global.MosjesShare.summary(Object.assign({}, p, { slabVault: { profile: page } })).showcase : [];
+    });
+  }
+
+  async function publish() {
+    const me = Save.me();
+    if (!cloud() || !me || !me.flex) return false;
+    const a = Save.cloud.api(), uid = Save.cloud.uid();
+    try {
+      const d = summary(me), sig = uid + JSON.stringify(Object.assign({}, d, { updatedAt: 0 }));
+      if (sig !== lastMain) { await a.fs.setDoc(a.fs.doc(a.db, 'benchFlex', uid), d); lastMain = sig; }
+      const list = pages(me);
+      for (let i = 0; i < PAGES; i++) {
+        const key = uid + '/p' + (i + 1), now = JSON.stringify(list[i]);
+        const before = lastPage[key];
+        if (before === now || (before === undefined && !list[i].length && d.slots <= PAGE)) continue;
+        await a.fs.setDoc(a.fs.doc(a.db, 'benchFlex', uid, 'vitrine', 'p' + (i + 1)), { slabs: list[i] });
+        lastPage[key] = now;
+      }
+      return true;
+    } catch (e) { console.warn('[flex] publish failed', e); return false; }
+  }
+  const soon = () => { if (!timer) timer = global.setTimeout(() => { timer = null; publish(); }, DELAY); };
+
+  const local = () => Save.profiles().filter((p) => p.id !== (Save.current() || {}).id).map((p) => Object.assign(Save.defaults(), p));
+
+  /* Everyone else's, by key: for the friends list. */
+  async function all() {
+    try {
+      const out = {};
+      if (!cloud()) { local().forEach((p) => { out[p.id] = summary(p); }); return out; }
+      const a = Save.cloud.api();
+      (await a.fs.getDocs(a.fs.collection(a.db, 'benchFlex'))).forEach((x) => { out[x.id] = x.data(); });
+      return out;
+    } catch (e) { console.warn('[flex] friends did not load', e); return {}; }
+  }
+
+  /* One friend, with the showcase slabs after the first 3 (only as many as their slots). */
+  async function get(key) {
+    try {
+      if (!cloud()) {
+        const p = local().find((x) => x.id === key);
+        return p ? Object.assign(summary(p), { slabs: [].concat(...pages(p)) }) : null;
+      }
+      const a = Save.cloud.api(), s = await a.fs.getDoc(a.fs.doc(a.db, 'benchFlex', key));
+      if (!s.exists()) return null;
+      const d = s.data(), snap = await a.fs.getDocs(a.fs.collection(a.db, 'benchFlex', key, 'vitrine'));
+      const found = {};
+      snap.forEach((x) => { found[x.id] = x.data().slabs || []; });
+      return Object.assign({}, d, { slabs: [].concat(found.p1 || [], found.p2 || [], found.p3 || []).slice(0, Math.max(0, d.slots - PAGE)) });
+    } catch (e) { console.warn('[flex] friend did not load', e); return null; }
+  }
+
+  global.MosjesFlexShare = { summary, pages, publish, soon, all, get };
+  if (Save.cloud && Save.cloud.onChange) Save.cloud.onChange(soon);
+})(window, window.MosjesSave);

@@ -25,6 +25,7 @@
       return F.act({ world: true }, getDoc('marketPlayers/' + F.uid, 'mp'), (c) => {
         const s = F.slabOf(c.p, slabId);
         if (!s) F.stop('That slab is not in your vault.');
+        if (s.ruil) F.stop('A Traded Slab is not for sale.');
         if (s.listing) F.stop('This slab is listed for players. Cancel the listing first.');
         if (F.holdMsg(c, s)) F.stop(F.holdMsg(c, s));
         const day = T().dayKey(c.now), q = c.mp && c.mp.quickSells && c.mp.quickSells.day === day ? c.mp.quickSells : { day, n: 0 };
@@ -32,7 +33,8 @@
         const pay = F.sellOf(c.w, s.cardId, s.grade, s.finish, c.now);
         F.removeSlab(c.p, slabId);
         global.MosjesBuyHold.close(c.p);
-        c.p.coins += pay;
+        global.MosjesLedger.change(c.p, pay, 'sell');
+        global.MosjesLedger.event(c.p, 'sell-slab', { price: pay, own: !!s.own, held: c.now - (s.at || 0) });
         const ref = F.fs().doc(F.col('stock'));
         c.tx.set(ref, onShelf(c, s, N().pick(Math.random)));
         F.sale(c, 'Q' + ref.id, { kind: 'quick', cardId: s.cardId, grade: s.grade, finish: s.finish || 'normal', price: pay, seller: c.uid, sellerName: c.name,
@@ -52,7 +54,7 @@
         if (c.p.coins < price) F.stop('You need ' + price + ' coins.');
         const got = F.held(c, F.bare(c.x)); delete got.id; got.id = stockId; got.at = c.now; got.paid = price;
         c.tx.delete(F.ref('stock/' + stockId));
-        c.p.coins -= price;
+        global.MosjesLedger.change(c.p, -price, 'buy');
         F.bought(c, got, 'market', stockId, price, c.raw);
         F.buySale(c, 'S' + stockId, { kind: 'market', cardId: got.cardId, grade: got.grade, finish: got.finish || 'normal', price, buyer: c.uid, buyerName: c.name, seller: c.x.owner || 'market', sellerName: c.x.ownerName || null, ref: stockId, shelf: c.raw });
         F.ledger(c, -price, 'market-buy', stockId);
@@ -66,6 +68,7 @@
       return F.act({ world: false }, null, (c) => {
         const s = F.slabOf(c.p, slabId);
         if (!s) F.stop('That slab is not in your vault.');
+        if (s.ruil) F.stop('A Traded Slab is not for sale.');
         if (s.listing) F.stop('This slab is already listed.');
         if (F.holdMsg(c, s)) F.stop(F.holdMsg(c, s));
         if (!(price >= C().minListPrice)) F.stop('The lowest price is ' + C().minListPrice + ' coins.');
@@ -92,7 +95,7 @@
         if (c.p.coins < l.price) F.stop('You need ' + l.price + ' coins.');
         c.tx.update(F.ref('listings/' + listingId), { status: 'sold', buyer: c.uid, buyerName: c.name, soldAt: c.now });
         const got = F.held(c, F.bare(l.slab)); got.at = c.now;
-        c.p.coins -= l.price;
+        global.MosjesLedger.change(c.p, -l.price, 'friend-buy');
         F.bought(c, got, 'listing', listingId, l.price);
         F.buySale(c, 'L' + listingId, { kind: 'listing', cardId: got.cardId, grade: got.grade, finish: got.finish || 'normal', price: l.price, buyer: c.uid, buyerName: c.name, seller: l.seller, sellerName: l.sellerName, ref: listingId });
         F.ledger(c, -l.price, 'listing-buy', listingId);
@@ -100,15 +103,17 @@
       });
     },
     buyDeal(dealId) {
-      return F.act({ world: true }, getDoc('weeklyDeals/' + dealId, 'd'), (c) => {
+      const reads = async (tx) => { const r = await getDoc('weeklyDeals/' + dealId, 'd')(tx); if (r.d) r.mint = await F.mint(tx, r.d); return r; };
+      return F.act({ world: true }, reads, (c) => {
         const d = c.d;
         if (!d || d.soldTo || d.ends <= c.now) F.stop('Someone was faster: that deal is gone.');
         const price = P().dealFor(d, F.price(c.w, d.cardId, d.grade, d.finish, c.now));
         if (c.p.coins < price) F.stop('You need ' + price + ' coins.');
-        const got = F.held(c, F.newSlab(c, d)); got.paid = price;
+        const got = F.held(c, c.mint(F.newSlab(c, d), dealId)); got.paid = price;   // the deal holds the No.: undone and bought again, it keeps it
         c.tx.update(F.ref('weeklyDeals/' + dealId), { soldTo: c.uid, soldName: c.name });
-        c.p.coins -= price;
+        global.MosjesLedger.change(c.p, -price, 'deal');
         F.bought(c, got, 'deal', dealId, price);
+        global.MosjesLedger.event(c.p, 'take-deal', { ref: dealId });
         F.buySale(c, 'D' + dealId, { kind: 'deal', cardId: d.cardId, grade: d.grade, finish: d.finish, price, buyer: c.uid, buyerName: c.name, seller: 'market', ref: dealId });
         F.ledger(c, -price, 'deal-buy', dealId);
         heat(c, d.cardId, 'buy');
@@ -116,20 +121,24 @@
       });
     },
     acceptTrade(offerId) {
-      return F.act({ world: true }, getDoc('marketPlayers/' + F.uid, 'mp'), (c) => {
-        const mine = c.mp && c.mp.offers, o = mine && mine.list.find((x) => x.id === offerId && !x.done);
+      const open = (mp) => mp && mp.offers && mp.offers.list.find((x) => x.id === offerId && !x.done);
+      const reads = async (tx) => { const r = await getDoc('marketPlayers/' + F.uid, 'mp')(tx); if (open(r.mp)) r.mint = await F.mint(tx, open(r.mp).get); return r; };
+      return F.act({ world: true }, reads, (c) => {
+        const mine = c.mp && c.mp.offers, o = open(c.mp);
         if (!o) F.stop('That offer is gone.');
         const s = F.slabOf(c.p, o.ask);
         if (!s) F.stop('The slab it asks for is no longer in your vault.');
+        if (s.ruil) F.stop('A Traded Slab is not for sale.');
         if (s.listing) F.stop('That slab is listed for players. Cancel the listing first.');
         const deal = F.settle(c.w, c.now, o);
         if (!deal.ok) F.stop('Prices moved: this offer is off.');
-        const got = F.held(c, F.newSlab(c, o.get));
+        const got = F.held(c, c.mint(F.newSlab(c, o.get)));
         got.paid = F.sellOf(c.w, o.get.cardId, o.get.grade, o.get.finish, c.now);
         F.removeSlab(c.p, o.ask);
         global.MosjesBuyHold.close(c.p);
         F.addSlab(c.p, got);
-        c.p.coins += deal.coins;
+        global.MosjesLedger.change(c.p, deal.coins, 'trade');
+        global.MosjesLedger.event(c.p, 'take-trade', { ref: offerId });
         const ref = F.fs().doc(F.col('stock'));
         c.tx.set(ref, onShelf(c, s, null));
         F.sale(c, 'Q' + ref.id, { kind: 'trade', cardId: o.askCard, grade: o.askGrade, finish: o.askFinish, price: o.getValue + deal.coins, seller: c.uid, sellerName: c.name, buyer: 'market', got: o.get.cardId, ref: ref.id });
@@ -148,21 +157,6 @@
     /* After a won battle: each card in the winning deck gets the meta bonus (shared Heat). */
     battleWon(cardIds) {
       return F.act({ world: true, player: false }, null, (c) => { c.w.heat = H().meta(c.w.heat, cardIds); return {}; });
-    },
-    /* A number for a topper slab: toppers/{cardId_finish} { finish, list }, only ever added to (firestore.rules). */
-    claimTopper(slab) {
-      const Tp = global.MosjesToppers;
-      if (!Tp.numbered(slab)) return ok({});
-      return F.start().then(() => F.fs().runTransaction(F.api().db, async (tx) => {
-        const ref = F.ref('toppers/' + Tp.key(slab)), doc = await tx.get(ref);
-        const had = Tp.listOf(doc.exists() && doc.data()), r = Tp.claim(had, slab.id);
-        if (r.ids.length > had.length) tx.set(ref, { finish: Tp.stored(slab.finish), list: r.ids });
-        return { no: r.no };
-      })).catch((e) => {
-        console.warn('[market] topper', e);
-        if (e && e.code === 'permission-denied') return {};   // rules not deployed yet: no number, the grade stays
-        return { error: 'The grader could not be reached. Try again in a moment.' };
-      });
     },
     /* Admin (Gandalf): start Trending for everyone. friend: a friend's name, or nothing for a random one. */
     startTrending(friend) {

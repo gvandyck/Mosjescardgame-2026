@@ -1,7 +1,8 @@
 /* Bench v2: the traders in the shared online market. There is no server: whoever runs the hourly catch-up
    (js/market/fire-jobs.js) also moves them. What they remember lives in market/world.npcs.
    - Right after the catch-up: each booster slab goes on the shelf in its own transaction, with the day marked in
-     market/npcPacks (firestore.rules: one per trader per day), so a refused one never stops the market.
+     market/npcPacks (firestore.rules: one per trader per day), so a refused one never stops the market. There it also gets
+     its cert and, for a 10, its No. (js/market/fire-grade.js).
    - Any time: a rival whose clock ran out takes its slab from the shelf (js/market/rivals.js), one transaction each. */
 (function (global) {
   'use strict';
@@ -21,8 +22,7 @@
       s.npcs = N().state(s.npcs);
       if (t < Date.now() + (s.offset || 0) - global.MosjesMarketConfig.npcs.replayHours * J().HOUR) return;
       N().pulls(s.npcs, F.stock.concat(added), (id, g, f) => J().price(s, id, g, f, t), Math.random, t).forEach((p) => {
-        s.cert += 1;
-        const slab = N().listed(Object.assign(p.slab, { cert: s.cert }), p.trader, worth(s, p.slab, t), Math.random);
+        const slab = N().listed(p.slab, p.trader, worth(s, p.slab, t), Math.random);
         added.push(Object.assign(slab, { pday: Math.round(Date.parse(T().dayKey(t)) / 86400000) }));
       });
     };
@@ -30,12 +30,13 @@
   /* The booster slabs of the last catch-up, one transaction each. */
   F.npcPulls = async function () {
     for (const slab of (F.pulled || []).splice(0)) {
-      await F.fs().runTransaction(F.api().db, async (tx) => {
+      await F.grading(async (tx) => {
         const ref = F.ref('market/npcPacks'), doc = await tx.get(ref), days = (doc.exists() && doc.data().days) || {};
         if ((days[slab.owner] || 0) >= slab.pday) return;
-        tx.set(F.ref('stock/n-' + slab.owner + '-' + slab.pday), slab);
+        const id = 'n-' + slab.owner + '-' + slab.pday, mint = await F.mint(tx, slab);
+        tx.set(F.ref('stock/' + id), mint(Object.assign({}, slab), id));
         tx.set(ref, { days: Object.assign({}, days, { [slab.owner]: slab.pday }) });
-      }).catch((e) => console.warn('[npcs] booster', e));
+      });
     }
   };
 

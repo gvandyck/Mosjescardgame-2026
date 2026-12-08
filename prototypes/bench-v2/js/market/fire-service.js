@@ -84,6 +84,7 @@
       return read(() => {
         const s = F.slabOf(me(), slabId);
         if (!s) return { error: 'That slab is not in your vault.' };
+        if (s.ruil) return { error: 'A Traded Slab is not for sale.' };
         const live = price(s.cardId, s.grade, s.finish);
         const lim = C().dailySellLimit, qs = F.me && F.me.quickSells, used = qs && qs.day === T().dayKey(F.now()) ? qs.n : 0;   // F.me: marketPlayers/{uid}, live
         const l = line(s.cardId, s.grade, s.finish || 'normal');
@@ -108,7 +109,7 @@
       return read(() => {
         const p = me();
         if (!p) return { offers: [] };
-        const now = F.now(), week = T().cycleKey(now, cyc()), free = p.slabs.filter((s) => !s.listing);
+        const now = F.now(), week = T().cycleKey(now, cyc()), free = p.slabs.filter((s) => !s.listing && !s.ruil);
         let mine = F.me.offers;
         if (!mine || mine.week !== week || (!mine.list.length && !mine.made && free.length)) {
           const [lo, hi] = (C().trades.perCycle || C().trades.perWeek), n = Math.min(free.length, lo + Math.floor(Math.random() * (hi - lo + 1))), pool = free.slice(), list = [];

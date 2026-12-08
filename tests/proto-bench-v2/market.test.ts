@@ -7,7 +7,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
-const FILES = ['js/market/config.js', 'js/deck.js', 'js/packs-data.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js', 'js/market/resale.js',
+const FILES = ['js/market/config.js', 'js/deck.js', 'js/packs-data.js', 'js/app/sinks-config.js', 'js/app/ledger.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js', 'js/market/resale.js',
   'js/market/heat.js', 'js/market/buy-hold.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js', 'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/bots.js', 'js/market/service.js'];
 const store: Record<string, string> = {};
 const localStorage = { getItem: (k: string) => (k in store ? store[k] : null), setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } };
@@ -417,12 +417,13 @@ describe('supply: how many exist moves the price (Gandalf, 7 Dec)', () => {
   });
 });
 
-describe('numbered toppers (Gandalf, 7 Dec): every Confetti or Wavey 10 gets a number, with no limit', () => {
+describe('numbered 10s (Gandalf, 7 and 8 Dec): every 10 gets a number per card and version, with no limit', () => {
   const Tp = () => ctx.MosjesToppers;
   const top = (id: string, finish: string, grade = 10) => ({ id, cardId: 'gym', finish, grade });
   const claim = async (id: string, finish = 'confetti') => JSON.parse(JSON.stringify(await M.claimTopper(top(id, finish))));
-  it('only a 10 in Confetti or Wavey is numbered, and it reads as just the number', () => {
-    expect([top('a', 'wavey'), top('a', 'confetti'), top('a', 'holo'), top('a', 'normal'), top('a', 'wavey', 9.5)].map((s) => Tp().numbered(s))).toEqual([true, true, false, false, false]);
+  it('every 10 is numbered, in its own version’s list, and it reads as just the number', () => {
+    expect([top('a', 'wavey'), top('a', 'confetti'), top('a', 'holo'), top('a', 'normal'), top('a', 'wavey', 9.5)].map((s) => Tp().numbered(s))).toEqual([true, true, true, true, false]);
+    expect([top('a', 'normal'), top('a', 'holo'), top('a', 'wavey'), { cardId: 'gym', holo: true }, { cardId: 'gym' }].map((s) => Tp().key(s))).toEqual(['gym_normal', 'gym_holo', 'gym_vissa', 'gym_holo', 'gym_normal']);
     expect(Tp().text({ topper: { no: 2, of: 3 } })).toBe('2');   // a number given out while there was a limit
     expect(Tp().text({})).toBe('');
   });

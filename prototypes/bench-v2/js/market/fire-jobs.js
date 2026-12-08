@@ -23,6 +23,7 @@
   const NAMES = ['Bot Bas', 'Bot Fleur', 'Bot Sem', 'Bot Noor'];
   /* Bots (admin switch, off by default): sell a fresh slab to the Market, or buy one slab it holds (cand, read in the transaction). */
   function bots(tx, cand) {
+    const sold = F.botSold = [];   // the slabs they sell are written after the catch-up (one cert per write)
     return (s, t, hours) => {
       const B = C().bots, rnd = Math.random;
       if (rnd() >= B.actionsPerDay / 24 * hours) return;
@@ -31,12 +32,11 @@
         const cards = P().cards().filter((x) => !x.foilOnly), c = cards[Math.floor(rnd() * cards.length)];
         const r = rnd(), finish = r < 0.02 ? 'confetti' : r < 0.2 ? 'holo' : 'normal';
         let g = global.MosjesCopies.rollGrade(rnd, finish);
-        if (g >= 10 && (C().toppers || {})[finish]) g = 9.5;   // the test bots make no numbered 10s
+        if (g >= 10 && (C().toppers || {})[finish]) g = 9.5;   // the test bots make no top-version 10s
         const id = 'b' + t.toString(36) + Math.floor(rnd() * 1e6).toString(36);
-        s.cert += 1;
-        tx.set(F.ref('stock/' + id), { cardId: c.id, grade: g, finish, holo: finish !== 'normal', scores: global.MosjesCopies.scoresFor(g, rnd), cert: s.cert, at: t, inAt: t });
-        tx.set(F.ref('sales/Q' + id), { t, kind: 'quick', cardId: c.id, grade: g, finish, price: P().sellFor(J().price(s, c.id, g, finish, t), g, finish),
-          seller: 'bot:' + who, sellerName: who, buyer: 'market', ref: id });
+        sold.push({ id, slab: { cardId: c.id, grade: g, finish, holo: finish !== 'normal', scores: global.MosjesCopies.scoresFor(g, rnd), at: t, inAt: t },
+          sale: { t, kind: 'quick', cardId: c.id, grade: g, finish, price: P().sellFor(J().price(s, c.id, g, finish, t), g, finish),
+            seller: 'bot:' + who, sellerName: who, buyer: 'market', ref: id } });
         s.heat = H().applySale(s.heat, c.id, 'sell');
         return;
       }
@@ -72,11 +72,22 @@
       return true;
     });
   };
+  /* What the test bots sold in the last catch-up, one transaction each. */
+  F.botPuts = async function () {
+    for (const x of (F.botSold || []).splice(0)) {
+      await F.grading(async (tx) => {
+        const mint = await F.mint(tx, x.slab);
+        tx.set(F.ref('stock/' + x.id), mint(Object.assign({}, x.slab), x.id));
+        tx.set(F.ref('sales/Q' + x.id), x.sale);
+      });
+    }
+  };
+
   let ticking = null;
   /* Catch up only when a job is due; one at a time per browser. */
   F.ensureTicked = function () {
     if (F.world && !J().due(F.world, F.now())) return Promise.resolve(false);
-    if (!ticking) ticking = F.tick().then(async (wrote) => { if (wrote && F.npcPulls) await F.npcPulls(); return wrote; })
+    if (!ticking) ticking = F.tick().then(async (wrote) => { if (wrote && F.npcPulls) await F.npcPulls(); if (wrote) await F.botPuts(); return wrote; })
       .finally(() => { ticking = null; });
     return ticking;
   };

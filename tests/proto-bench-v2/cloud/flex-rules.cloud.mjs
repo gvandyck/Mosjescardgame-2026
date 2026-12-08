@@ -1,0 +1,85 @@
+// Bench v2 coin sinks (profile-flex): firestore.rules for p.flex, benchFlex, its Vitrine pages, numbered things and the
+// look on benchDecks. On the emulator. Run: npm run test:bench-cloud
+import { readFileSync } from 'node:fs';
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import { doc, getDoc, setDoc, writeBatch } from 'firebase/firestore';
+import { describe, it, beforeAll, afterAll, beforeEach } from 'vitest';
+
+let env;
+const as = (uid) => env.authenticatedContext(uid, { email: uid + '@test.nl', email_verified: true }).firestore();
+const seed = (fn) => env.withSecurityRulesDisabled((c) => fn(c.firestore()));
+const player = (o = {}) => ({ name: 'Gandalf', coins: 2000000, saveVersion: 2, ...o });
+const flex = (o = {}) => ({ pic: 'pic-gandoe', picNo: 0, sleeve: '', mat: 'mat-gym', trophies: { packs: 2, 'set-coert': 3 }, mos: 1, slots: 12, updatedAt: 1, ...o });
+const slab = { cardId: 'gym', grade: 9.5, finish: 'wavey', cert: 58, scores: { centering: 8.5, corners: 9.5, surface: 8.5, print: 9.5, v: 3 } };
+const deck = (o = {}) => ({ name: 'Gandalf', deckName: 'Own deck', cards: { gym: 1 }, size: 1, updatedAt: 1, ...o });
+
+beforeAll(async () => {
+  env = await initializeTestEnvironment({ projectId: 'demo-mosjes-bench',
+    firestore: { rules: readFileSync('prototypes/bench-v2/firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 } });
+});
+afterAll(() => env && env.cleanup());
+beforeEach(async () => {
+  await env.clearFirestore();
+  await seed(async (db) => { await setDoc(doc(db, 'players/gan'), player()); await setDoc(doc(db, 'players/san'), player({ name: 'Sander' })); });
+});
+
+describe('player save: p.flex', () => {
+  const full = { own: { 'sleeve-obby': 1 }, rent: { 'pic-holo': { due: 1, auto: true } }, wear: { pic: 'pic-holo' }, trophies: { packs: 1 }, mos: 1, gone: [] };
+  it('is saved when its shape is right', async () => {
+    await assertSucceeds(setDoc(doc(as('gan'), 'players/gan'), player({ flex: full })));
+    await assertFails(setDoc(doc(as('gan'), 'players/gan'), player({ flex: { ...full, coins: 5 } })));
+    await assertFails(setDoc(doc(as('gan'), 'players/gan'), player({ flex: { ...full, mos: -1 } })));
+  });
+  it('a tab from before can\'t save over it and drop your things', async () => {
+    await assertSucceeds(setDoc(doc(as('gan'), 'players/gan'), player({ flex: full })));
+    await assertFails(setDoc(doc(as('gan'), 'players/gan'), player()));
+  });
+});
+
+describe('benchFlex and the Vitrine pages', () => {
+  it('you write yours, everyone reads it, only known ids', async () => {
+    await assertSucceeds(setDoc(doc(as('gan'), 'benchFlex/gan'), flex()));
+    await assertSucceeds(getDoc(doc(as('san'), 'benchFlex/gan')));
+    await assertFails(setDoc(doc(as('san'), 'benchFlex/gan'), flex()));
+    await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ pic: 'https://example.com/me.png' })));
+    await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ trophies: { packs: 4 } })));
+    await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ trophies: { cheat: 1 } })));
+    await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ slots: 15 })));
+  });
+  it('three scored slabs fit in one page, no more', async () => {
+    const page = (p, n) => setDoc(doc(as('gan'), 'benchFlex/gan/vitrine/' + p), { slabs: Array(n).fill(slab) });
+    await assertSucceeds(page('p1', 3));
+    await assertSucceeds(page('p3', 0));
+    await assertFails(page('p1', 4));
+    await assertFails(page('p4', 1));
+    await assertFails(setDoc(doc(as('san'), 'benchFlex/gan/vitrine/p2'), { slabs: [] }));
+  });
+});
+
+describe('numbered: De Gouden Mos', () => {
+  const buy = (uid, list, coins) => {
+    const db = as(uid), b = writeBatch(db);
+    b.set(doc(db, 'players/' + uid), player({ coins, flex: { mos: list.length } }));
+    b.set(doc(db, 'numbered/gouden-mos'), { list });
+    return b.commit();
+  };
+  it('only with exactly the price, in order, once each', async () => {
+    await assertFails(buy('gan', ['gan'], 2000000));
+    await assertFails(setDoc(doc(as('gan'), 'numbered/gouden-mos'), { list: ['gan'] }));
+    await assertSucceeds(buy('gan', ['gan'], 1000000));
+    await assertFails(buy('gan', ['gan', 'gan'], 0));
+    await assertFails(buy('san', ['san'], 1000000));
+    await assertSucceeds(buy('san', ['gan', 'san'], 1000000));
+  });
+  it('nothing else can be numbered', async () => {
+    await assertFails(setDoc(doc(as('gan'), 'numbered/free-stuff'), { list: ['gan'] }));
+  });
+});
+
+describe('benchDecks carry the look', () => {
+  it('with or without it; only known ids', async () => {
+    await assertSucceeds(setDoc(doc(as('gan'), 'benchDecks/gan'), deck()));
+    await assertSucceeds(setDoc(doc(as('gan'), 'benchDecks/gan'), deck({ sleeve: 'sleeve-obby', mat: '', pic: 'pic-holo' })));
+    await assertFails(setDoc(doc(as('gan'), 'benchDecks/gan'), deck({ sleeve: 'my-own-photo' })));
+  });
+});

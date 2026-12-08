@@ -59,7 +59,7 @@ describe('toppers: numbers are only ever added, with no limit', () => {
   });
   it('the finish must match the name of the list; signed out nothing', async () => {
     await assertFails(setDoc(doc(as('gan'), 'toppers/gym_vissa'), top('confetti', ['a'])));
-    await assertFails(setDoc(doc(as('gan'), 'toppers/gym_holo'), top('holo', ['a'])));
+    await assertFails(setDoc(doc(as('gan'), 'toppers/gym_holo'), top('normal', ['a'])));
     await assertFails(setDoc(doc(nobody(), 'toppers/gym_vissa'), top('vissa', ['a'])));
   });
 });

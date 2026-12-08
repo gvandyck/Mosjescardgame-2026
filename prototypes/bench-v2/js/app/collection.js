@@ -68,6 +68,7 @@
       });
       me.starterDeck = { id: d.id, name: d.name, at: Date.now() };
       if (global.MosjesDeck) global.MosjesDeck.fromStarter(me);   // your starter deck is your first deck (deck-builder, 2 Dec)
+      global.MosjesLedger.event(me, 'starter');
     });
   }
   const needsStarter = () => { const p = Save.me(); return !!p && !(p.starterDeck && p.starterDeck.id); };

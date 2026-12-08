@@ -18,11 +18,11 @@ for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['ph
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.setViewportSize(viewport);
     await page.goto(URL);
-    await page.evaluate(() => {
+    await page.evaluate(async () => {
       const S = window.MosjesSave;
       S.reset(); window.MosjesMarketWorld.reset(); S.create('Gandalf'); window.MosjesCollection.giveStarter('gamekamer');
       S.changeMe((p) => { p.coins = 90000; });
-      window.MosjesSlabs.seal('binti-sharp-tongue');
+      await window.MosjesSlabs.seal('binti-sharp-tongue');
       S.changeMe((p) => {
         p.packs = { 'obby-crew': 3 };
         (p.slabVault.grading || []).forEach((g) => { g.back = Date.now() - 1000; });   // a card is back from grading

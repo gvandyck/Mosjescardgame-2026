@@ -1,0 +1,38 @@
+/* Bench v2: what a slab can carry besides its card (docs/coin-sinks, phases 2, 4 and 5). They stay with the slab when it is
+   sold, bought or listed.
+     s.studio   { case: 'frost'|'midnight'|'red' }                                                     Slab Studio
+     s.signedBy 'obby' | 'player'  +  s.sign { x: 0..1, y: 0..1, r: -1..1, at, name (player only), ink: 'gold' (else silver) }    autograph
+     s.ruil     { week, at }                                                                            a Traded Slab
+   A slab from the Market or a friend's profile is data from outside: screens read these through here, and still escape
+   a signed name. Pure. MosjesSlabExtras: read(s), copy(from, to), isRuil(s). */
+(function (global) {
+  'use strict';
+  const S = () => global.MosjesSinks;
+  const num = (v, lo, hi) => (typeof v === 'number' && v >= lo && v <= hi ? v : null);
+  const nameOf = (n) => (typeof n === 'string' ? n.replace(/\s+/g, ' ').trim().slice(0, 20) : '');
+  const pick = (v, part) => (part.options.indexOf(v) > 0 ? v : part.options[0]);
+
+  /* Always the full shape, with the defaults filled in: { case, signedBy, sign, ruil }. */
+  function read(s) {
+    const C = S().studio, st = (s && s.studio) || {}, g = (s && s.sign) || {};
+    const by = s && s.signedBy, name = nameOf(g.name), K = S().sign;
+    const signedBy = by === K.trader || (by === K.player && name) ? by : null;
+    const x = num(g.x, 0, 1), y = num(g.y, 0, 1), r = num(g.r, -1, 1);
+    const sign = signedBy ? { x: x == null ? 0.5 : x, y: y == null ? 0.5 : y, r: r == null ? 0 : r, at: +g.at || 0 } : null;
+    if (signedBy === K.player) { sign.name = name; if (g.ink === 'gold') sign.ink = 'gold'; }
+    return {
+      case: pick(st.case, C.case), signedBy, sign,
+      ruil: s && s.ruil ? { week: +s.ruil.week || 0, at: +s.ruil.at || 0 } : null
+    };
+  }
+  /* Put them on another object (a copy for the screen, the shared profile). Defaults are left out. Returns `to`. */
+  function copy(from, to) {
+    const x = read(from);
+    if (x.case !== S().studio.case.options[0]) to.studio = { case: x.case };
+    if (x.signedBy) { to.signedBy = x.signedBy; to.sign = x.sign; }
+    if (x.ruil) to.ruil = x.ruil;
+    return to;
+  }
+
+  global.MosjesSlabExtras = { read, copy, isRuil: (s) => !!(s && s.ruil) };
+})(typeof window !== 'undefined' ? window : globalThis);

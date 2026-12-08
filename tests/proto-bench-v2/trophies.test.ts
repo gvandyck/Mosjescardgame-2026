@@ -1,0 +1,105 @@
+// Bench v2 Trofeeënkast (docs/coin-sinks/PLAN.md phase 3, with Gandalf's answers of 8 Dec).
+import { describe, it, expect, beforeEach } from 'vitest';
+// @ts-ignore: plain .mjs helper
+import { load, player } from './flex-load.mjs';
+
+let g: any, log: any[], R: any, T: any;
+beforeEach(() => { ({ g, log } = load()); R = g.MosjesTrophyRules; T = g.MosjesTrophies; });
+const ten = (cardId: string, finish = 'normal', o: any = {}) => ({ id: cardId + finish, cardId, grade: 10, finish, ...o });
+
+describe('what you reach', () => {
+  it('numbers: packs, wins (Vs bot + Auto battle), graded, sales to the shop', () => {
+    const p = player({ stats: { packsOpened: 1000, wins: 30, auto: { wins: 20 }, graded: 24, salesCoins: 10000000 } });
+    expect(R.reached(p, 'packs')).toBe(2);
+    expect(R.reached(p, 'wins')).toBe(1);
+    expect(R.reached(p, 'graded')).toBe(0);
+    expect(R.reached(p, 'tycoon')).toBe(3);
+    expect(R.progress(p, 'graded', 1)).toEqual({ have: 24, need: 25 });
+  });
+  it('collection: every card, every card as Holo, every card as Confetti', () => {
+    const ids = g.MOSJES_DECK.cards.map((c: any) => c.id);
+    const all = (finish: string) => ids.map((id: string) => ten(id, finish, { grade: 8 }));
+    expect(R.reached(player({ slabs: all('normal') }), 'collection')).toBe(1);
+    expect(R.reached(player({ slabs: all('holo') }), 'collection')).toBe(2);
+    expect(R.reached(player({ slabs: all('confetti') }), 'collection')).toBe(3);
+    expect(R.reached(player({ slabs: all('holo').slice(1) }), 'collection')).toBe(0);
+  });
+  it('Top Tier: Holo, Confetti, Wavey of The Protector', () => {
+    const own = (finish: string) => R.reached(player({ copies: { protector: [{ finish }] } }), 'toptier');
+    expect([own('holo'), own('confetti'), own('wavey')]).toEqual([1, 2, 3]);
+    expect(R.reached(player(), 'toptier')).toBe(0);
+  });
+  it('a friend\'s set: a 10 of every Mosje; Silver all shiny, Gold all Confetti or better', () => {
+    const coert = ['coert-tech-savant', 'fps-coert', 'flightsim-coert'];
+    const at = (finishes: string[]) => R.reached(player({ slabs: coert.map((c, i) => ten(c, finishes[i])) }), 'set-coert');
+    expect(at(['normal', 'normal', 'normal'])).toBe(1);
+    expect(at(['holo', 'wavey', 'confetti'])).toBe(2);
+    expect(at(['confetti', 'wavey', 'confetti'])).toBe(3);
+    expect(R.reached(player({ slabs: [ten(coert[0]), ten(coert[1]), ten(coert[2], 'normal', { grade: 9.5 })] }), 'set-coert')).toBe(0);
+  });
+  it('every Mosje card is in exactly one friend\'s set', () => {
+    const mosjes = g.MOSJES_DECK.cards.filter((c: any) => c.kind === 'mosje').map((c: any) => c.id).sort();
+    expect(Object.values(g.MosjesSinks.flex.trophies.friends).flat().sort()).toEqual(mosjes);
+  });
+});
+
+describe('putting it in your cabinet', () => {
+  it('costs the tier\'s price; a higher tier later costs its full price', () => {
+    const p = player({ coins: 20000, stats: { packsOpened: 100 } });
+    expect(T.place(p, 'packs', 2).why).toBe('locked');
+    expect(T.place(p, 'packs', 1).ok).toBe(true);
+    expect(T.place(p, 'packs', 1).why).toBe('placed');
+    p.stats.packsOpened = 1000;
+    expect(T.place(p, 'packs', 2).ok).toBe(true);
+    expect(p.coins).toBe(20000 - 1000 - 10000);
+    expect(log[1]).toMatchObject({ delta: -10000, reason: 'sink:trophy', extra: { trophy: 'packs', tier: 2 } });
+  });
+  it('without the coins nothing happens', () => {
+    const p = player({ coins: 999, stats: { packsOpened: 100 } });
+    expect(T.place(p, 'packs', 1).why).toBe('coins');
+    expect(p.flex).toBeUndefined();
+  });
+  it('view: the empty outline (reached, not placed) and what comes next', () => {
+    const p = player({ coins: 5000, stats: { packsOpened: 150 } });
+    expect(T.view(p).find((x: any) => x.id === 'packs')).toMatchObject({ placed: 0, reached: 1, next: { tier: 1, price: 1000 } });
+    T.place(p, 'packs', 1);
+    expect(T.view(p).find((x: any) => x.id === 'packs')).toMatchObject({ placed: 1, next: { tier: 2, have: 150, need: 1000 } });
+    expect(T.view(p).length).toBe(20);
+  });
+});
+
+describe('the new counts', () => {
+  it('graded starts from the slabs you still have that you did not buy, plus the grader', () => {
+    const p = player({ slabs: [{ id: 'a' }, { id: 'b', paid: 500 }], slabVault: { grading: [{ slab: {} }] } });
+    expect(g.MosjesTrophyCount.graded(p)).toBe(2);
+    expect(g.MosjesTrophyCount.seed(p)).toBe(true);
+    p.slabs = [];
+    expect(g.MosjesTrophyCount.graded(p)).toBe(2);
+  });
+  it('follows the ledger: shop sales and grading fees count, nothing else', () => {
+    expect(g.MosjesTrophyCount.listen()).toBe(false);   // it hooked onto the ledger when it loaded, and only once
+    const p = player({ coins: 1000 }), L = g.MosjesLedger;
+    L.change(p, 500, 'sell'); L.change(p, 200, 'sell');
+    L.change(p, 900, 'friend-sell'); L.change(p, 50, 'trade');
+    L.change(p, 200, 'win');
+    L.change(p, -400, 'grading'); L.change(p, -100, 'express');
+    expect(L.change(p, -999999, 'grading')).toBe(false);
+    expect(p.stats).toMatchObject({ salesCoins: 700, graded: 2 });
+  });
+});
+
+/* PLAN.md §2.3: a placed trophy can't be sold, traded or taken out again. */
+describe('no coin printer: phase 3 trophies', () => {
+  it('placing every trophy only ever costs coins, and never counts as a sale', () => {
+    g.MosjesTrophyCount.listen();
+    const slabs = g.MOSJES_DECK.cards.flatMap((c: any) => ['normal', 'holo', 'confetti', 'wavey'].map((f) => ten(c.id, f)));
+    const p = player({ coins: 1e9, slabs, stats: { packsOpened: 1e6, wins: 1e6, graded: 1e6, salesCoins: 1e8 } });
+    const n = slabs.length;
+    g.MosjesTrophyRules.ids().forEach((id: string) => [1, 2, 3].forEach((tier) => T.place(p, id, tier)));
+    g.MosjesTrophyRules.ids().forEach((id: string) => { expect(T.placed(p, id)).toBe(3); expect(T.place(p, id, 3).why).toBe('placed'); });
+    expect(p.coins).toBe(1e9 - 20 * 111000);
+    expect(log.every((x) => x.delta < 0 && x.reason === 'sink:trophy')).toBe(true);
+    expect(p.slabs.length).toBe(n);
+    expect(p.stats.salesCoins).toBe(1e8);
+  });
+});

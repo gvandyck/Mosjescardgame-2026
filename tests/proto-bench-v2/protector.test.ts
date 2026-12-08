@@ -12,7 +12,7 @@ const localStorage = { getItem: (k: string) => (k in store ? store[k] : null), s
 const noop: any = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => '' : noop), apply: () => noop });
 const ctx: any = vm.createContext({ console, Date, Math, JSON, Intl, localStorage, location: { search: '' }, setTimeout, document: noop });
 ctx.window = ctx; ctx.globalThis = ctx; ctx.Shell = noop;
-['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 'js/packs-data.js', 'js/app/finish-names.js', 'js/app/recall.js', 'js/app/save.js',
+['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 'js/packs-data.js', 'js/app/finish-names.js', 'js/app/recall.js', 'js/app/sinks-config.js', 'js/app/ledger.js', 'js/app/save.js',
   'js/app/copies.js', 'js/app/deck.js', 'js/app/store.js', 'js/market/supply.js', 'js/market/prices.js', 'js/app/owned.js', 'js/app/coll-sort.js']
   .forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
 const Recall = ctx.MosjesRecall, Save = ctx.MosjesSave, Store = ctx.MosjesStore, Deck = ctx.MosjesDeck;

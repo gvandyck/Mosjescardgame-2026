@@ -1,0 +1,139 @@
+// Bench v2 coin sinks: Vitrine slots (phase 3), sleeves and playmats (phase 6), profile pictures (phase 8), numbered things.
+import { describe, it, expect, beforeEach } from 'vitest';
+// @ts-ignore: plain .mjs helper
+import { load, player } from './flex-load.mjs';
+
+const NOW = Date.UTC(2026, 11, 9, 12), WEEK = 7 * 24 * 3600e3;
+const MAX = { level: 99, now: NOW };
+let g: any, log: any[], S: any, N: any;
+beforeEach(() => { ({ g, log } = load()); S = g.MosjesFlexShop; N = g.MosjesNumbered; });
+const slabs = (n: number) => Array.from({ length: n }, (_, i) => ({ id: 's' + i, cardId: 'gym', grade: 9, v: i }));
+const worth = (s: any) => s.v;
+
+/* Everything that can be got right now, over several weeks so every "Uitgelicht" item comes by. */
+function buyEverything(p: any, kinds: string[]) {
+  const got: string[] = [];
+  for (let w = 0; w < 4; w++) {
+    kinds.forEach((kind) => S.items(kind).forEach((x: any) => {
+      const before = p.coins;
+      if (S.get(p, x.id, { level: 99, now: NOW + w * WEEK }).ok) got.push(x.id);
+      expect(p.coins).toBeLessThanOrEqual(before);
+    }));
+  }
+  return got;
+}
+
+describe('what you can get', () => {
+  it('bought once is yours for good, with its own ledger reason', () => {
+    const p = player({ coins: 10000 });
+    expect(S.get(p, 'sleeve-obby', MAX).ok).toBe(true);
+    expect(p.coins).toBe(7000);
+    expect(log[0]).toMatchObject({ delta: -3000, reason: 'sink:sleeve' });
+    expect(S.owns(p, 'sleeve-obby')).toBe(true);
+    expect(S.get(p, 'sleeve-obby', MAX).why).toBe('owned');
+  });
+  it('unlocks by level (the level is an input)', () => {
+    const p = player({ coins: 1000000 });
+    expect(S.get(p, 'mat-gym', { level: 29, now: NOW }).why).toBe('level');
+    expect(S.get(p, 'mat-gym', { now: NOW }).why).toBe('level');
+    expect(S.get(p, 'mat-gym', { level: 30, now: NOW }).ok).toBe(true);
+    expect(S.get(p, 'vitrine-6', { level: 19, now: NOW }).why).toBe('level');
+  });
+  it('Vitrine: 3, then 6 and 9 bought, 10 to 12 rented', () => {
+    const p = player({ coins: 1000000 });
+    expect(S.slots(p)).toBe(3);
+    expect(S.get(p, 'vitrine-9', MAX).why).toBe('needs');
+    S.get(p, 'vitrine-6', MAX); S.get(p, 'vitrine-9', MAX); S.get(p, 'vitrine-12', MAX);
+    expect(S.slots(p)).toBe(12);
+    expect(p.coins).toBe(1000000 - 25000 - 100000 - 40000);
+    g.MosjesRent.setAuto(p, 'vitrine-12', false);
+    g.MosjesRent.settle(p, NOW + WEEK, S.rentPrice);
+    expect(S.slots(p)).toBe(9);
+  });
+  it('Uitgelicht: only in its own week, one a week, going round', () => {
+    const monday = g.MosjesMarketTime.weekStart(NOW);
+    const a = S.featured(monday), b = S.featured(monday + WEEK + 3600e3);
+    expect([a, b].sort()).toEqual(['mat-woonkamer', 'sleeve-eclipse']);
+    expect(S.featured(monday + 2 * WEEK + 3600e3)).toBe(a);
+    const p = player({ coins: 1000000 });
+    expect(S.get(p, b, { level: 99, now: monday }).why).toBe('week');
+    expect(S.get(p, a, { level: 99, now: monday }).ok).toBe(true);
+  });
+  it('wear only what you have, switching is free, \'\' is the default', () => {
+    const p = player({ coins: 300000 });
+    expect(S.equip(p, 'pic', 'pic-gandoe')).toBe(false);
+    S.get(p, 'pic-gandoe', MAX);
+    expect(S.equip(p, 'sleeve', 'pic-gandoe')).toBe(false);
+    expect(S.equip(p, 'pic', 'pic-gandoe')).toBe(true);
+    expect(S.worn(p)).toEqual({ sleeve: '', mat: '', pic: 'pic-gandoe' });
+    expect(S.equip(p, 'pic', '')).toBe(true);
+    expect(S.worn(p).pic).toBe('');
+    expect(p.coins).toBe(50000);
+  });
+});
+
+describe('Vitrine picks', () => {
+  it('shows your picks, else your most valuable, as many as you have slots', () => {
+    const p = player({ coins: 1000000, slabs: slabs(8) });
+    expect(g.MosjesVitrine.list(p, worth).map((s: any) => s.id)).toEqual(['s7', 's6', 's5']);
+    S.get(p, 'vitrine-6', MAX);
+    expect(g.MosjesVitrine.list(p, worth).length).toBe(6);
+    g.MosjesVitrine.toggle(p, 's2'); g.MosjesVitrine.toggle(p, 's0');
+    expect(g.MosjesVitrine.list(p, worth).map((s: any) => s.id)).toEqual(['s2', 's0']);
+  });
+  it('a full Vitrine swaps the last one; picks beyond your slots are kept', () => {
+    const p = player({ slabs: slabs(8), slabVault: { profile: ['s0', 's1', 's2', 's3', 's4'] } });
+    expect(g.MosjesVitrine.list(p, worth).length).toBe(3);
+    g.MosjesVitrine.toggle(p, 's7');
+    expect(p.slabVault.profile).toEqual(['s0', 's1', 's7', 's3', 's4']);
+  });
+});
+
+describe('numbered: De Gouden Mos and picture drops', () => {
+  it('numbers in order of buying, one per player', () => {
+    const a = player({ coins: 2000000 }), b = player({ coins: 1000000 });
+    const first = N.claim(a, [], 'a', 'gouden-mos', NOW);
+    expect(first.no).toBe(1);
+    expect(N.claim(b, first.list, 'b', 'gouden-mos', NOW).no).toBe(2);
+    expect(a.flex.mos).toBe(1);
+    expect(N.claim(a, first.list, 'a', 'gouden-mos', NOW).error).toBeTruthy();
+    expect(a.coins).toBe(1000000);
+    expect(log[0]).toMatchObject({ delta: -1000000, reason: 'sink:trophy' });
+  });
+  it('a drop sells only in its week and only so many', () => {
+    g.MosjesSinks.flex.drops.push({ id: 'pic-drop', name: 'Drop', price: 300000, max: 1, from: NOW, until: NOW + WEEK });
+    const p = player({ coins: 900000 });
+    expect(S.get(p, 'pic-drop', MAX).why).toBe('drop');
+    expect(N.claim(p, [], 'a', 'pic-drop', NOW - 1).error).toBeTruthy();
+    expect(N.claim(p, ['x'], 'a', 'pic-drop', NOW).error).toBe('Sold out.');
+    expect(N.claim(p, [], 'a', 'pic-drop', NOW).no).toBe(1);
+    expect(p.flex.own['pic-drop']).toEqual({ no: 1 });
+    expect(S.equip(p, 'pic', 'pic-drop')).toBe(true);
+  });
+});
+
+/* PLAN.md §2.3: nothing bought here sells back for more than it cost. There is no way to sell any of it: whatever you do
+   with it, coins only go down, every change is a sink, and nothing you could sell appears in your save. */
+describe('no coin printer', () => {
+  const nothingSellable = (p: any) => { expect(p.slabs).toEqual([]); expect(p.copies).toEqual({}); expect(p.collection).toEqual({}); };
+  const churn = (p: any, ids: string[]) => {
+    for (let w = 1; w <= 8; w++) {
+      const before = p.coins;
+      ids.forEach((id) => { const kind = S.item(id).kind; S.equip(p, kind, id); S.equip(p, kind, ''); g.MosjesRent.setAuto(p, id, w % 3 !== 0); });
+      g.MosjesRent.settle(p, NOW + w * WEEK, S.rentPrice);
+      ids.forEach((id) => S.get(p, id, { level: 99, now: NOW + w * WEEK }));
+      expect(p.coins).toBeLessThanOrEqual(before);
+    }
+    expect(log.every((x) => x.delta < 0 && /^sink:/.test(x.reason))).toBe(true);
+    expect(p.coins).toBe(1e9 + log.reduce((t, x) => t + x.delta, 0));
+  };
+
+  it.each([['phase 3: Vitrine slots', ['vitrine']], ['phase 6: sleeves and playmats', ['sleeve', 'mat']], ['phase 8: profile pictures', ['pic']]])(
+    '%s', (_name, kinds) => {
+      const p = player({ coins: 1e9 });
+      const got = buyEverything(p, kinds as string[]);
+      expect(got.length).toBeGreaterThan(0);
+      churn(p, got);
+      nothingSellable(p);
+    });
+});

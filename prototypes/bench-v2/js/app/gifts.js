@@ -39,7 +39,7 @@
     const had = (p.stats && p.stats.gifts) || {}, given = GIFTS.filter((g) => !had[g.id] && g.match(p));
     if (!given.length) return [];
     p.stats = Object.assign({}, p.stats, { gifts: Object.assign({}, had) });
-    given.forEach((g) => { p.coins = g.set !== undefined ? g.set : (p.coins | 0) + g.coins; p.stats.gifts[g.id] = Date.now(); });
+    given.forEach((g) => { global.MosjesLedger.change(p, g.set !== undefined ? g.set - (p.coins | 0) : g.coins, 'gift'); p.stats.gifts[g.id] = Date.now(); });
     return given;
   }
   /* Show the presents once the game is on screen. */

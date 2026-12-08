@@ -6,11 +6,11 @@ const URL = '/prototypes/bench-v2/index.html?local';
 
 async function fullGrader(page) {
   await page.goto(URL);
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const S = window.MosjesSave;
     S.reset(); S.create('Gandalf');
     S.changeMe((p) => { Object.assign(p, { starterDeck: { id: 'sterke-jongens', name: 'test', at: 0 }, coins: 5000, collection: { 'youri-speedrunner': 5 }, copies: {} }); window.MosjesCopies.sync(p); });
-    for (let i = 0; i < 3; i++) window.MosjesSlabs.send('youri-speedrunner', 0);
+    for (let i = 0; i < 3; i++) await window.MosjesSlabs.send('youri-speedrunner', 0);
   });
 }
 const viewer = (page) => page.evaluate(() => {

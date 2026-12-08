@@ -1,0 +1,88 @@
+/* Bench v2 player level (coin sinks phase 1, 8 Dec 2026): your XP, listening to the ledger. No screens yet.
+   Save: p.xp = { total, road: { duelist, trader, collector }, rewarded, seen, firsts: { 'cardId|finish': 1 },
+   day, streak, deals, ruil }. rewarded = the highest level whose rewards you got; seen = the highest level the game showed
+   you. Level-up pays no coins: a free booster every 5 levels. All calls that change p belong in a changeMe. */
+(function (G) {
+  'use strict';
+  const C = () => G.MosjesSinks.level;
+  const R = () => G.MosjesLevelRules;
+  const L = G.MosjesLedger;
+  const marketNow = () => (G.MarketService && G.MarketService.now ? G.MarketService.now() : L.now());
+  /* A Traded Slab (phase 4, s.ruil) is its own version of a card, like a finish. */
+  const keyOf = (id, x) => id + '|' + (x.ruil ? 'ruil' : x.finish || (x.holo ? 'holo' : 'normal'));
+
+  /* Every card+finish you have now. A bought slab that can still be undone does not count yet. */
+  function owned(p) {
+    const now = marketNow(), keys = new Set();
+    Object.keys(p.copies || {}).forEach((id) => (p.copies[id] || []).forEach((c) => keys.add(keyOf(id, c))));
+    (p.slabs || []).forEach((s) => { if (!(s.undo && s.undo.until > now)) keys.add(keyOf(s.cardId, s)); });
+    return Array.from(keys);
+  }
+  const fresh = (p) => owned(p).filter((k) => !p.xp.firsts[k]);
+
+  function gain(p, road, n) {
+    if (!n) return;
+    p.xp.total = Math.max(0, p.xp.total + n);
+    if (road) p.xp.road[road] = Math.max(0, p.xp.road[road] + n);
+  }
+  function reward(p) {
+    const level = R().progress(p.xp.total).level;
+    while (p.xp.rewarded < level) {
+      p.xp.rewarded += 1;
+      if (p.xp.rewarded % C().packEvery === 0) { p.packs = p.packs || {}; p.packs[C().pack] = (p.packs[C().pack] || 0) + 1; }
+    }
+  }
+  /* First copies: XP once per card and finish. silent: just remember them (starter deck, what you had before). */
+  function firsts(p, silent) {
+    fresh(p).forEach((k) => { p.xp.firsts[k] = 1; if (!silent) gain(p, 'collector', C().xp.firstCopy); });
+  }
+
+  /* The first time: XP for what the save already knows you did, at half value (PLAN.md §5.6). */
+  function start(p) {
+    if (p.xp) return false;
+    const X = C().xp, st = p.stats || {}, a = st.auto || {}, n = (v) => v || 0;
+    const draws = Math.max(0, n(st.games) - n(st.wins) - n(st.losses));
+    const duelist = n(st.wins) * X.botWin + n(st.losses) * X.botLoss + draws * X.botDraw +
+      n(a.wins) * X.autoWin + n(a.losses) * X.autoLoss + n(a.draws) * X.autoDraw;
+    const graded = (p.slabs || []).filter((s) => !s.paid && !s.ruil);   // a price stamp = bought, not graded by you
+    const packs = G.MosjesPacksOpened ? G.MosjesPacksOpened.of(p) : n(st.packsOpened);
+    const collector = packs * X.booster + graded.length * X.grade + graded.filter((s) => s.grade >= 10).length * X.gradeTen;
+    const road = { duelist: Math.floor(duelist * C().oldPlayers), trader: 0, collector: Math.floor(collector * C().oldPlayers) };
+    p.xp = { total: road.duelist + road.collector, road, rewarded: 1, seen: 1, firsts: {} };
+    firsts(p, true);
+    reward(p);
+    return true;
+  }
+
+  L.on((p, ev) => {
+    if (ev.kind === 'starter') { start(p); firsts(p, true); return; }
+    if (!G.MosjesLevelXp.handles(ev.kind)) return;   // e.g. a friend’s sale: no XP, and no XP written
+    start(p);
+    G.MosjesLevelXp.of(p.xp, ev).forEach(([road, n]) => gain(p, road, n));
+    firsts(p);
+    reward(p);
+  });
+
+  /* Your level, a number (1 with no XP yet). */
+  const of = (p) => R().progress((p.xp || {}).total).level;
+  /* Everything the screens show: { level, into, need, total, split, title, badge }. */
+  const info = (p) => {
+    const x = p.xp || { total: 0, road: {} }, at = R().progress(x.total);
+    return Object.assign(at, { total: x.total, split: R().split(x.road), title: R().title(x.road), badge: R().badge(at.level) });
+  };
+
+  G.MosjesLevel = {
+    of,
+    info,
+    unlocked: (p, what) => of(p) >= (C().unlocks[what] || 1),
+    /* Is there something to write down for this player? (router.js) */
+    pending: (p) => !p.xp || fresh(p).length > 0,
+    settle(p) { if (!start(p)) firsts(p); reward(p); },
+    /* A level-up the player has not been shown yet: { from, to, packs }, or null. The screens come later. */
+    news(p) {
+      const to = of(p), from = p.xp ? p.xp.seen : to, E = C().packEvery;
+      return to > from ? { from, to, packs: Math.floor(to / E) - Math.floor(from / E) } : null;
+    },
+    markSeen(p) { if (p.xp) p.xp.seen = of(p); }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,318 @@
+// Coin sinks, phases 2, 4 and 5 (docs/coin-sinks/PLAN.md): Slab Studio, Weekend Trader, autographs. Logic only.
+// Loads the real browser files into a vm, like market-loops.test.ts, with the real coin ledger and player level.
+import { describe, it, expect, beforeEach } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
+const FILES = ['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 'js/packs-data.js', 'js/app/save.js', 'js/app/copies.js',
+  'js/app/sinks-config.js', 'js/app/ledger.js', 'js/app/level-rules.js', 'js/app/level-xp.js', 'js/app/level.js',
+  'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js', 'js/market/resale.js', 'js/market/heat.js',
+  'js/market/buy-hold.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js',
+  'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/undo-local.js', 'js/market/service.js',
+  'js/app/profile-worth.js', 'js/app/slab-extras.js', 'js/app/studio.js', 'js/app/signing.js', 'js/app/ruil.js',
+  'js/market/sign-local.js', 'js/market/ruil-local.js'];
+const store: Record<string, string> = {};
+const localStorage = { getItem: (k: string) => (k in store ? store[k] : null), setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } };
+const ctx: any = vm.createContext({ console, Date, Math, JSON, Intl, localStorage, location: { search: '' }, setTimeout });
+ctx.window = ctx; ctx.globalThis = ctx;
+FILES.forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
+const { MosjesSave: Save, MosjesMarketWorld: W, MosjesMarketPrices: Pr, MosjesMarketTime: T, MosjesCopies: Cp, MosjesStudio: Studio,
+  MosjesRuil: Ruil, MosjesSlabExtras: Extras, MosjesSupply: Supply, MosjesWorth: Worth, MosjesSinks: Sinks } = ctx;
+const M = ctx.MarketService;
+
+/* What the real ledger recorded: coin changes (book) and the Weekend Trader's trades (events). */
+let book: { delta: number; reason: string }[] = [], events: any[] = [];
+ctx.MosjesLedger.on((_p: any, ev: any) => {
+  if (ev.coins) book.push({ delta: ev.coins, reason: ev.kind });
+  if (ev.kind === 'ruil-trade') events.push(ev);
+});
+/* Put the player on level n: the XP the real curve needs for it. */
+const setLevel = (n: number) => {
+  let total = 0;
+  while (ctx.MosjesLevelRules.progress(total).level < n) total += ctx.MosjesLevelRules.progress(total).need - ctx.MosjesLevelRules.progress(total).into;
+  Save.changeMe((p: any) => { p.xp = { total, road: { duelist: 0, trader: 0, collector: 0 }, rewarded: n, seen: n, firsts: {} }; });
+};
+const HOUR = 3600e3;
+const WED = Date.UTC(2026, 11, 2, 11, 0, 0);          // Wednesday 12:00 in Amsterdam
+const FRI = Date.UTC(2026, 11, 4, 18, 0, 0);          // Friday 19:00: he is in town
+let clock = WED;
+function rng(seed = 1) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
+beforeEach(() => {
+  Object.keys(store).forEach((k) => delete store[k]);
+  clock = WED; book = []; events = [];
+  W.realNow = () => clock; W.rng = rng(7); W.reset(); Save.reset();
+  Save.create('Gandoe');
+  coins(100000);
+  setLevel(99);
+});
+
+const me = () => Save.me();
+const coins = (n: number) => Save.changeMe((p: any) => { p.coins = n; });
+const slab = (id: string) => me().slabs.find((s: any) => s.id === id);
+let made = 0;
+const give = (o: any) => {
+  const s = Object.assign({ id: 'g' + (++made), at: 1, cert: made, finish: 'normal', scores: Cp.scoresFor(o.grade || 10, Math.random), grade: 10, cardId: 'gym' }, o);
+  Save.changeMe((p: any) => { p.slabs.push(s); });
+  return s.id as string;
+};
+const rules = () => fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8');
+
+describe('Slab Studio', () => {
+  it('charges per change, also back to Clear, as sink:studio', () => {
+    const id = give({});
+    expect(Studio.buy(id, { case: 'red' }).price).toBe(500);
+    expect(Studio.buy(id, { case: 'frost' }).price).toBe(500);
+    expect(slab(id).studio).toEqual({ case: 'frost' });
+    expect(Studio.buy(id, { case: 'frost' }).error).toMatch(/already/);
+    expect(Studio.buy(id, { case: 'clear' }).price).toBe(500);
+    expect(slab(id).studio).toBeUndefined();
+    expect(me().coins).toBe(100000 - 1500);
+    expect(book.every((x) => x.reason === 'sink:studio')).toBe(true);
+  });
+  it('sells a case colour for a Wavey 10 too (Gandalf, 8 Dec)', () => {
+    const id = give({ finish: 'wavey' });
+    expect(Studio.buy(id, { case: 'red' }).price).toBe(500);
+    expect(slab(id).studio).toEqual({ case: 'red' });
+  });
+  it('changes nothing when you can not pay, the slab is listed or the level is too low', async () => {
+    const id = give({});
+    coins(499);
+    expect(Studio.buy(id, { case: 'midnight' }).error).toMatch(/500 coins/);
+    expect(slab(id).studio).toBeUndefined();
+    expect(me().coins).toBe(499);
+    setLevel(4);
+    expect(Studio.buy(id, { case: 'red' }).error).toMatch(/level 5/);
+    setLevel(99); coins(100000);
+    await M.listForPlayers(id, 100, 1);
+    expect(Studio.buy(id, { case: 'red' }).error).toMatch(/listed/);
+  });
+  it('stays with the slab through the shop, a buy and a friend listing', async () => {
+    const id = give({ cardId: 'gym', grade: 9 });
+    Studio.buy(id, { case: 'midnight' });
+    await M.quickSell(id);
+    const onShelf = (await M.getStock()).stock.find((x: any) => x.studio);
+    expect(onShelf.studio).toEqual({ case: 'midnight' });
+    const seller = me().id;
+    Save.create('Coert');
+    coins(100000);
+    setLevel(99);
+    const got = (await M.buy(onShelf.id)).slab;
+    expect(slab(got.id).studio).toEqual({ case: 'midnight' });
+    Save.changeMe((p: any) => { p.slabs.forEach((s: any) => delete s.undo); });
+    const l = (await M.listForPlayers(got.id, 200, 1)).listing;
+    expect(l.slab.studio.case).toBe('midnight');
+    Save.use(seller);
+    const back = (await M.buyListing(l.id)).slab;
+    expect(back.studio).toEqual({ case: 'midnight' });
+  });
+  it('no coin printer: the slab sells for the same, so the price paid is gone', async () => {
+    const plain = give({ cardId: 'gym' }), fancy = give({ cardId: 'gym' });
+    Studio.buy(fancy, { case: 'red' });
+    expect((await M.quote(fancy)).sell).toBe((await M.quote(plain)).sell);
+    const sell = (await M.quote(fancy)).sell, before = me().coins;
+    expect((await M.quickSell(fancy)).coins).toBe(sell);
+    expect(me().coins).toBe(before + sell);
+    const shelf = (await M.getStock()).stock.find((x: any) => x.studio);
+    expect(shelf.price).toBeGreaterThan(sell);
+  });
+  it('a bought slab you customised can not be undone', async () => {
+    const id = give({ cardId: 'gym' });
+    await M.quickSell(id);
+    const bought = (await M.buy((await M.getStock()).stock.find((x: any) => x.cardId === 'gym').id)).slab;
+    Studio.buy(bought.id, { case: 'red' });
+    expect((await M.undoBuy(bought.id)).error).toBeTruthy();
+  });
+  it('cleans values from outside', () => {
+    expect(Extras.copy({ studio: { case: '"><img>', foil: 'silver', names: ['A'] }, signedBy: 'coert', ruil: null }, {})).toEqual({});
+    const signed = { signedBy: 'player', sign: { x: 5, y: 0.5, r: 'x', name: '  A   B  ' + 'x'.repeat(99) } };
+    expect(Extras.copy(signed, {})).toEqual({ signedBy: 'player', sign: { x: 0.5, y: 0.5, r: 0, at: 0, name: ('A B ' + 'x'.repeat(99)).slice(0, 20) } });
+  });
+});
+
+describe('Autographs at the Weekend Trader', () => {
+  beforeEach(() => { clock = FRI; coins(1000000); });
+  it('writes your name for 100000, once, on any slab you own', async () => {
+    const id = give({ grade: 8 });
+    expect(await M.signInfo(id)).toMatchObject({ open: true, left: 5, price: 100000, blocked: null });
+    expect((await M.signSlab(id)).price).toBe(100000);
+    expect(slab(id)).toMatchObject({ signedBy: 'player', sign: { name: 'Gandoe' } });
+    expect(slab(id).sign.x).toBeGreaterThanOrEqual(0);
+    expect(Math.abs(slab(id).sign.r)).toBeLessThanOrEqual(1);
+    expect((await M.signSlab(id)).error).toMatch(/already signed/);
+    expect(me().coins).toBe(900000);
+    expect(book).toEqual([{ delta: -100000, reason: 'sink:signature' }]);
+  });
+  it('gold costs 150000 and stays on the slab; no other pen exists (Gandalf, 8 Dec)', async () => {
+    const id = give({}), other = give({});
+    expect((await M.signInfo(id)).prices).toEqual({ silver: 100000, gold: 150000 });
+    expect((await M.signSlab(id, 'pink')).error).toMatch(/pens/);
+    expect((await M.signSlab(id, 'gold')).price).toBe(150000);
+    expect(slab(id).sign.ink).toBe('gold');
+    expect(Extras.copy(slab(id), {}).sign.ink).toBe('gold');
+    expect((await M.signSlab(other, 'silver')).price).toBe(100000);
+    expect(slab(other).sign.ink).toBeUndefined();
+    expect(me().coins).toBe(750000);
+    coins(149999);
+    expect((await M.signSlab(give({}), 'gold')).error).toMatch(/150000 coins/);
+  });
+  it('only while he is in town', async () => {
+    clock = WED;
+    const id = give({});
+    expect((await M.signInfo(id)).open).toBe(false);
+    expect((await M.signSlab(id)).error).toMatch(/not in town/);
+    expect(me().coins).toBe(1000000);
+  });
+  it('five a weekend for all players together, again next Friday', async () => {
+    for (let i = 0; i < 3; i++) await M.signSlab(give({}));
+    Save.create('Coert');
+    coins(1000000);
+    setLevel(99);
+    for (let i = 0; i < 2; i++) await M.signSlab(give({}));
+    const sixth = give({});
+    expect((await M.signInfo(sixth)).left).toBe(0);
+    expect((await M.signSlab(sixth)).error).toMatch(/this weekend/);
+    expect(me().coins).toBe(800000);
+    clock += 7 * 24 * HOUR;
+    expect((await M.signSlab(sixth)).left).toBe(4);
+  });
+  it('needs the coins, not a level', async () => {
+    const id = give({});
+    setLevel(1); coins(99999);
+    expect((await M.signSlab(id)).error).toMatch(/100000 coins/);
+    expect(slab(id).signedBy).toBeUndefined();
+    expect((await M.signInfo(id)).left).toBe(5);
+    coins(100000);
+    expect((await M.signSlab(id)).slab.sign.name).toBe('Gandoe');
+  });
+  it('no coin printer: sells for the same, can be sold, and your name stays on it', async () => {
+    const plain = give({ cardId: 'protector', finish: 'holo' }), signed = give({ cardId: 'protector', finish: 'holo' });
+    await M.signSlab(signed);
+    const sell = (await M.quote(signed)).sell, before = me().coins;
+    expect(sell).toBe((await M.quote(plain)).sell);
+    await M.quickSell(signed);
+    expect(me().coins).toBe(before + sell);
+    expect((await M.getStock()).stock.find((x: any) => x.signedBy === 'player').sign.name).toBe('Gandoe');
+  });
+  it('the rules repeat the same numbers', () => {
+    expect(rules()).toContain('coinsAfter() <= coinsBefore() - ' + Sinks.sign.prices.silver);
+    expect(rules()).toContain('request.resource.data.n <= ' + Sinks.sign.perWeek);
+    expect(rules()).toContain('marketNow() + ' + Sinks.ruil.holdDays * 24 * HOUR + ' - 300000');
+  });
+});
+
+/* Slabs that satisfy a request: its dearest card, grade 10. */
+const handIn = (r: any) => {
+  const finish = r.finishes.includes('normal') ? 'normal' : r.finishes[0];
+  const cardId = r.cards.slice().sort((a: string, b: string) => Pr.value(b, 10, finish) - Pr.value(a, 10, finish))[0];
+  return Array.from({ length: r.count }, () => give({ cardId, finish }));
+};
+
+describe('Weekend Trader', () => {
+  it('is in town from Friday 18:00 to Sunday 23:59, Amsterdam', () => {
+    const at = (d: number, h: number, m = 0) => Ruil.hours(Date.UTC(2026, 11, d, h - 1, m)).open;
+    expect([at(4, 17, 59), at(4, 18), at(6, 23, 59), at(7, 0)]).toEqual([false, true, true, false]);
+    expect(Ruil.hours(WED).opensAt).toBe(Date.UTC(2026, 11, 4, 17));
+  });
+  it('asks one thing a weekend, the same for everyone, and any card can be the prize', () => {
+    const kinds = new Set<string>(), prizes = new Set<string>();
+    for (let week = 2900; week < 4900; week++) {
+      const v = Ruil.visit(week);
+      expect(v).toEqual(Ruil.visit(week));
+      expect(v.requests).toHaveLength(1);
+      const r = v.requests[0];
+      expect(r.cards.length).toBeGreaterThan(0);
+      kinds.add(r.kind); prizes.add(r.prize);
+    }
+    expect(kinds.size).toBe(3);
+    expect(prizes.size).toBeGreaterThan(10);
+    expect(prizes.has('protector')).toBe(true);
+  });
+  it('shows nothing and takes nothing while he is away', async () => {
+    expect((await M.ruilVisit()).requests).toEqual([]);
+    expect((await M.ruilTrade(0, [])).error).toMatch(/not in town/);
+  });
+  it('takes the slabs and gives the prize as a signed Wavey 10, once a weekend', async () => {
+    clock = FRI;
+    const r = (await M.ruilVisit()).requests[0], ids = handIn(r), keep = give({ cardId: 'gym' }), before = me().coins;
+    const got = (await M.ruilTrade(0, ids)).slab;
+    expect(got).toMatchObject({ cardId: r.prize, grade: 10, finish: 'wavey', signedBy: 'obby' });
+    expect(Extras.read(got).sign).not.toHaveProperty('name');
+    expect(got.ruil.week).toBe(Ruil.hours(clock).week);
+    expect(me().slabs.map((s: any) => s.id).sort()).toEqual([keep, got.id].sort());
+    expect(me().coins).toBe(before);
+    expect(events.map((x) => x.request)).toEqual([got.ruil.week + '-0']);
+    expect(me().xp.road.trader).toBe(Sinks.level.xp.ruil);
+    expect((await M.ruilVisit()).done).toEqual([0]);
+    expect((await M.ruilTrade(0, handIn(r))).error).toMatch(/already did/);
+    expect(Ruil.owned(me())).toEqual([r.prize]);
+    clock += 7 * 24 * HOUR;
+    expect((await M.ruilVisit()).done).toEqual([]);
+  });
+  it('puts what he took on the Market a week later, once, with everything still on it', async () => {
+    clock = FRI;
+    const r = (await M.ruilVisit()).requests[0], ids = handIn(r);
+    Save.changeMe((p: any) => { p.slabs.forEach((s: any) => { s.studio = { case: 'red' }; s.paid = 5; }); });
+    const certs = ids.map((id) => slab(id).cert).sort();
+    await M.ruilTrade(0, ids);
+    const taken = async () => (await M.getStock()).stock.filter((x: any) => x.id.startsWith('w-'));
+    clock += 6 * 24 * HOUR;
+    expect(await taken()).toEqual([]);
+    clock += 24 * HOUR + 1000;
+    const back = await taken();
+    expect(back.map((x: any) => x.cert).sort()).toEqual(certs);
+    expect(back.every((x: any) => x.studio.case === 'red' && !('paid' in x))).toBe(true);
+    expect(await taken()).toHaveLength(r.count);
+    coins(1000000);
+    expect((await M.buy(back[0].id)).slab.cert).toBe(back[0].cert);
+    expect(await taken()).toHaveLength(r.count - 1);
+  });
+  it('every kind of request can be filled, and only with what he asks', () => {
+    const seen = new Set<string>();
+    for (let week = 2900; seen.size < 3; week++) {
+      const r = Ruil.visit(week).requests[0];
+      if (seen.has(r.kind)) continue;
+      seen.add(r.kind);
+      const ids = handIn(r), sellOf = () => 100000;
+      expect(Ruil.check(me(), r, ids, sellOf).slabs).toHaveLength(r.count);
+      expect(Ruil.check(me(), r, ids, () => 1).error).toMatch(/at least/);
+      expect(Ruil.check(me(), r, ids.slice(1), sellOf).error).toBeTruthy();
+      if (r.count > 1) expect(Ruil.check(me(), r, ids.map(() => ids[0]), sellOf).error).toBeTruthy();
+      const s = slab(ids[0]);
+      expect(Ruil.fits({ ...s, listing: 'l1' }, r)).toBe(false);
+      expect(Ruil.fits({ ...s, ruil: { week: 1 } }, r)).toBe(false);
+      if (r.minGrade > 1) expect(Ruil.fits({ ...s, grade: r.minGrade - 0.5 }, r)).toBe(false);
+      if (r.finishes.length === 1) expect(Ruil.fits({ ...s, finish: 'wavey' }, r)).toBe(false);
+    }
+  });
+  it('no coin printer: a Traded Slab is never sold, listed, traded, counted as worth or as supply', async () => {
+    clock = FRI;
+    const r = (await M.ruilVisit()).requests[0];
+    const got = (await M.ruilTrade(0, handIn(r))).slab, before = me().coins;
+    expect((await M.quickSell(got.id)).error).toMatch(/not for sale/);
+    expect((await M.listForPlayers(got.id, 100, 1)).error).toMatch(/not for sale/);
+    expect((await M.quote(got.id)).error).toMatch(/not for sale/);
+    expect((await M.getTradeOffers()).offers).toEqual([]);
+    expect(Worth.slab(got)).toBe(0);
+    expect(Supply.countsOfSlabs([got])).toEqual({});
+    expect(me().coins).toBe(before);
+  });
+  it('no coin printer: a slab you just bought and handed in can not be undone', async () => {
+    clock = FRI;
+    const r = (await M.ruilVisit()).requests[0], ids = handIn(r);
+    for (const id of ids) await M.quickSell(id);
+    const bought: string[] = [];
+    for (const x of (await M.getStock()).stock.filter((y: any) => r.cards.includes(y.cardId) && y.grade === 10)) {
+      if (bought.length < r.count && Ruil.fits(x, r)) bought.push((await M.buy(x.id)).slab.id);
+    }
+    expect(bought).toHaveLength(r.count);
+    const before = me().coins;
+    expect((await M.ruilTrade(0, bought)).slab).toBeTruthy();
+    for (const id of bought) expect((await M.undoBuy(id)).error).toBeTruthy();
+    expect(me().coins).toBe(before);
+  });
+  it('the rules repeat the same opening time', () => {
+    expect(rules()).toContain('>= ' + (Sinks.ruil.openDay * 86400000 + Sinks.ruil.openHour * HOUR));
+  });
+});

@@ -12,7 +12,7 @@
   F.stop = function (why) { const e = new Error(why); e.marketStop = true; throw e; };
   F.clone = (o) => JSON.parse(JSON.stringify(o));
   F.slabOf = (p, id) => (p.slabs || []).find((s) => s.id === id) || null;
-  F.bare = (s) => { const c = F.clone(s); delete c.listing; delete c.isNew; delete c.inAt; delete c.heldUntil; delete c.undo; delete c.kind; delete c.price; delete c.owner; delete c.ownerName; delete c.markup; delete c.rival; delete c.rivalName; delete c.takeAt; delete c.pday; return c; };
+  F.bare = (s) => { const c = F.clone(s); delete c.listing; delete c.isNew; delete c.inAt; delete c.heldUntil; delete c.undo; delete c.kind; delete c.price; delete c.owner; delete c.ownerName; delete c.markup; delete c.rival; delete c.rivalName; delete c.takeAt; delete c.pday; delete c.own; return c; };
   /* On the shelf a slab carries no price stamp: whoever buys it gets a new one (js/market/resale.js). */
   F.forShelf = (s) => { const c = F.bare(s); delete c.paid; return c; };
   /* Take a slab out of a vault (clears the showcase if it was that one). */
@@ -25,15 +25,12 @@
   };
   F.addSlab = function (p, s) {
     p.slabs.push(s);
-    p.slabVault = Object.assign({ featured: null, open: null, cert: 0 }, p.slabVault);
+    p.slabVault = Object.assign({ featured: null, open: null }, p.slabVault);
     if (!p.slabVault.featured) p.slabVault.featured = s.id;
   };
-  /* A new slab the Market makes (Weekly Deal, Trade offer): the next cert number of the shared world. */
-  F.newSlab = function (c, o) {
-    c.w.cert = (c.w.cert || 90000) + 1;
-    return { id: 's' + c.now.toString(36) + Math.random().toString(36).slice(2, 6), cardId: o.cardId, grade: o.grade, at: c.now,
-      scores: o.scores, cert: c.w.cert, finish: o.finish, holo: o.finish !== 'normal' };
-  };
+  /* A new slab the Market makes (Daily Deal, Trade offer); F.mint (js/market/fire-grade.js) gives it its cert and No. */
+  F.newSlab = (c, o) => ({ id: 's' + c.now.toString(36) + Math.random().toString(36).slice(2, 6), cardId: o.cardId, grade: o.grade, at: c.now,
+    scores: o.scores, finish: o.finish, holo: o.finish !== 'normal' });
   /* The resale wait and the 2-minute undo of a bought slab: js/market/buy-hold.js. */
   F.held = (c, s) => global.MosjesBuyHold.hold(s, c.now);
   F.holdMsg = (c, s) => global.MosjesBuyHold.holdMsg(s, c.now);
