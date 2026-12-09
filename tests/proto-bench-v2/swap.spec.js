@@ -187,6 +187,44 @@ test('a listed slab can not be swapped, and a slab that is up can not be sold', 
   expect(errors).toEqual([]);
 });
 
+test('put several slabs up at once: each is its own post, the room is kept to, and a post can be taken back alone', async ({ page }) => {
+  const errors = await twoPlayers(page);
+  await page.evaluate(() => { window.MosjesMarketConfig.swap.maxUp = 2; });   // room for two, to see the limit
+  await go(page, 'market-swap');
+  await page.locator('#screen [data-up]').click();
+  await expect(page.locator('body')).toHaveAttribute('data-route', 'swap-pick');
+  const go1 = page.locator('#screen [data-go-swap]');
+  await expect(go1).toBeDisabled();
+  await expect(go1).toHaveText('Pick slabs');
+  await page.locator('#screen [data-slab="a"]').click();
+  await page.locator('#screen [data-slab="b"]').click();
+  await expect(go1).toHaveText('Put 2 slabs up');
+  await page.locator('#screen [data-slab="r"]').click();                       // the third one: no room
+  await expect(page.locator('.mk-msg')).toContainText('2 slabs up');
+  await expect(page.locator('#screen [data-slab="r"]')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#screen [data-slab="a"]')).toHaveAttribute('aria-pressed', 'true');
+  await shot(page, 'swap-multi-pick');
+  await go1.click();
+  await yes(page);
+  await expect(page.locator('body')).toHaveAttribute('data-route', 'market-swap');
+  await expect(page.locator('.mk-msg')).toHaveText('2 slabs are up for trade.');
+  expect(await ids(page)).toEqual(['r']);                                       // both left the save, the third stayed
+  const posts = await page.evaluate(() => window.MarketService.getSwaps().then((d) => d.mine.map((x) => x.slab.id).sort()));
+  expect(posts).toEqual(['a', 'b']);
+  // the board is full now: the picker says so and takes no more
+  await page.locator('#screen [data-up]').click();
+  await page.locator('#screen [data-slab="r"]').click();
+  await expect(page.locator('.mk-msg')).toContainText('Take one back first');
+  await expect(page.locator('#screen [data-go-swap]')).toBeDisabled();
+  // one comes back alone, the other stays up
+  await go(page, 'market-swap');
+  const first = await page.evaluate(() => window.MarketService.getSwaps().then((d) => d.mine.find((x) => x.slab.id === 'a').id));
+  await page.evaluate((id) => window.MarketService.swapUnpost(id), first);
+  expect(await ids(page)).toEqual(['a', 'r']);
+  expect(await page.evaluate(() => window.MarketService.getSwaps().then((d) => d.mine.map((x) => x.slab.id)))).toEqual(['b']);
+  expect(errors).toEqual([]);
+});
+
 test('the four Market tabs keep to one row on a small phone', async ({ page }) => {
   await twoPlayers(page);
   await page.setViewportSize({ width: 360, height: 780 });

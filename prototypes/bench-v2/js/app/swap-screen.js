@@ -82,7 +82,7 @@
     if (Shell.current() !== 'market-swap') return;
     X().live('market-swap', () => render(el, true));
     el.innerHTML = page(X().msg() + (d.error ? '<p class="mk-msg">' + esc(d.error) + '</p>' : '') +
-      '<button class="btn big' + (d.mine.length || d.fresh ? '' : ' primary') + '" data-up>Put a slab up</button>' +
+      '<button class="btn big' + (d.mine.length || d.fresh ? '' : ' primary') + '" data-up>Put slabs up</button>' +
       offersBlock(d.mine) + newsBlock(d.news) + upBlock(d.posts) + yoursBlock(d.mine, d.offers), 0);
     const fresh = d.news.filter((n) => n.isNew).map((n) => n.id)
       .concat(...d.mine.map((p) => p.offers.filter((o) => o.isNew).map((o) => global.MosjesSwap.seenKey(o))));
@@ -131,16 +131,26 @@
   }
 
   /* "Put up for trade" (the slab page and the picker). Resolves true when it is up. */
-  async function putUp(slabId) {
-    const s = (Save.me().slabs || []).find((y) => y.id === slabId);
-    if (!s) return false;
-    const yes = await global.MosjesConfirm.open({ title: 'Put it up for trade?', ok: 'Put it up',
-      html: '<p>' + esc(named(s)) + '. Others can offer slabs for it. You can take it back any time.</p>' });
+  /* One slab (an id) or several (a list of ids). Each slab is its own post, put up in its own safe move, one after the other:
+     if one is refused the ones before it stay up and the rest stay in your vault. */
+  async function putUp(slabIds) {
+    const all = [].concat(slabIds), mine = Save.me().slabs || [];
+    const list = all.map((id) => mine.find((y) => y.id === id)).filter(Boolean);
+    if (!list.length) return false;
+    const one = list.length === 1;
+    const yes = await global.MosjesConfirm.open({ title: one ? 'Put it up for trade?' : 'Put ' + list.length + ' slabs up for trade?', ok: 'Put ' + (one ? 'it' : 'them') + ' up',
+      html: '<p>' + esc(list.map(named).join(', ')) + '. Others can offer slabs for ' + (one ? 'it' : 'each one') + '. You can take ' + (one ? 'it' : 'them') + ' back any time.</p>' });
     if (!yes) return false;
-    const r = await M().swapPost(slabId);
-    X().say(r.error || 'It is up for trade.');
+    let up = 0, error = '';
+    for (const s of list) {
+      const r = await M().swapPost(s.id);
+      if (r.error) { error = r.error; break; }
+      up++;
+    }
+    X().say(!error ? (one ? 'It is up for trade.' : list.length + ' slabs are up for trade.')
+      : (up ? up + ' of ' + list.length + ' are up. ' : '') + error);
     Shell.go('market-swap');
-    return !r.error;
+    return !error;
   }
 
   /* The Slab Vault still shows what the board holds for you, tagged "For trade" (Gandalf, 8 Dec). */

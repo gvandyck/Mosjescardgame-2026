@@ -138,6 +138,25 @@ test('two players swap through the screens; the one who offered was away; every 
   expect(a.refused).toEqual([]); expect(b.refused).toEqual([]);
 });
 
+test('put three slabs up in one go through the picker: three posts, every slab in one place, the rules take each move', async ({ browser, request }) => {
+  const a = await join(browser, 'gandalf@test.nl', 'Gandalf', MINE);
+  const all = await everywhere(request);
+  expect(all).toHaveLength(3);
+  await go(a, 'market-swap');
+  await a.locator('#screen [data-up]').click();
+  await expect(route(a)).toHaveAttribute('data-route', 'swap-pick');
+  for (const id of ['a', 'b', 'r']) await a.locator('#screen [data-slab="' + id + '"]').click();
+  await expect(a.locator('#screen [data-go-swap]')).toHaveText('Put 3 slabs up');
+  await a.locator('#screen [data-go-swap]').click();
+  await yes(a);
+  await expect(a.locator('.mk-msg')).toHaveText('3 slabs are up for trade.', { timeout: 30000 });
+  await saved(a);
+  expect(await certs(request, 'Gandalf')).toEqual([]);
+  expect((await docs(request, 'swapPosts')).map((p) => p.slab.cert).sort((x, y) => x - y)).toEqual([4711, 4712, 4713]);
+  expect(await everywhere(request)).toEqual(all);
+  expect(a.errors).toEqual([]); expect(a.refused).toEqual([]);
+});
+
 test('no, take back, take down and a second offer that loses: every slab goes home; five at once; a Traded Slab never sells', async ({ browser, request }) => {
   const a = await join(browser, 'gandalf@test.nl', 'Gandalf', MINE);
   const b = await join(browser, 'coert@test.nl', 'Coert', THEIRS);
