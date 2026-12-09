@@ -38,6 +38,7 @@
 .rrow { list-style: none; margin: 0 auto; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; }
 .rslot { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; container-type: inline-size; }
 .rcard { all: unset; position: relative; z-index: 3; isolation: isolate; display: block; width: 100%; aspect-ratio: 5 / 7; cursor: pointer; perspective: 1100px; border-radius: 5.45% / 3.9%; }
+.rcard.up { cursor: zoom-in; }   /* a flipped card opens the close-up */
 .rcard:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 5px; }
 .rcard .flip { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(180deg); transition: transform .7s cubic-bezier(.34,1.42,.55,1); }
 .rcard.up .flip { transform: rotateY(0deg); }

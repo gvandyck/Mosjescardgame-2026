@@ -122,6 +122,15 @@
     };
   }
 
+  /* Tap a card that is already face up: the big close-up ("Look closer", js/app/cond-zoom.js, card only, no guess) so you can
+     judge by eye whether it could grade a 10 (Gandalf, 9 Dec 2026). A face-down card still just flips. Never touches the reveal. */
+  function look(i) {
+    const c = st.res.cards[i], CZ = global.MosjesCondZoom, list = c && global.MosjesCopies.list(Save.me(), c.id);
+    if (!CZ || !list) return;
+    const n = list.findIndex((x) => x.uid === c.uid);
+    if (n >= 0) CZ.open(c.id, n, null, { bare: true });
+  }
+
   /* After card i flipped: the status line; the summary once all are up. */
   function flipped(el, i) {
     st.flipped[i] = true;
@@ -161,6 +170,7 @@
       if (f) {
         if (global.MomentFx && MomentFx.busy()) return;
         const i = +f.dataset.flip;
+        if (f.classList.contains('up')) return look(i);
         // Phase 76 (D-01..D-03): a big card builds up first; the flip itself is unchanged.
         global.MosjesPackFx.tease(el, i, st.res.cards[i], () => { if (Reveal.flip(el, i)) flipped(el, i); });
         return;

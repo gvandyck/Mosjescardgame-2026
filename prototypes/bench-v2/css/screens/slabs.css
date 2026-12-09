@@ -208,10 +208,14 @@
 .cond-zoom .meter i { display: block; height: 100%; border-radius: 6px; background: var(--ui-accent); }
 .cond-zoom .meter.b1 i { background: var(--ui-coin); }
 .cond-zoom .meter.b2 i, .cond-zoom .meter.b3 i { background: var(--ui-them); }
+/* Card only (the pack reveal): no side panel, so the card gets the width. */
+.cz-bare .cz-body { align-items: center; }
 @media (min-width: 900px) {
   .cz-panel { --cz-w: min(calc(100vw - 420px), calc((100dvh - 190px) * 5 / 7), 640px); padding: 22px 24px; }
   .cz-body { flex-direction: row; align-items: flex-start; gap: 24px; }
   .cz-info { width: 290px; padding-top: 4px; }
+  .cz-panel.cz-bare { --cz-w: min(calc(100vw - 96px), calc((100dvh - 190px) * 5 / 7), 640px); }
+  .cz-bare .cz-body { flex-direction: column; align-items: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {

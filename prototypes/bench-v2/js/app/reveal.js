@@ -62,7 +62,8 @@
     const b = stage.querySelector('.rcard[data-flip="' + i + '"]');
     if (!b || b.classList.contains('up')) return false;
     b.classList.add('up');
-    b.setAttribute('aria-label', b.dataset.name);
+    b.setAttribute('aria-label', b.dataset.name + ', look closer');
+    b.setAttribute('aria-haspopup', 'dialog');
     b.closest('.rslot').querySelector('.rinfo').hidden = false;
     return true;
   }
