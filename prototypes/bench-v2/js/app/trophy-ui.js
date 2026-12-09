@@ -25,7 +25,7 @@
 
   function own(me) {
     const mos = me.flex && me.flex.mos;
-    const top = mos ? mosArt() + '<span>De Gouden Mos<br>No. ' + (mos | 0) + '</span>'
+    const top = mos ? mosArt() + '<span>De Gouden Mos</span>'
       : '<button class="cab-buy" data-tr-mos aria-label="De Gouden Mos, ' + num(MOS().price) + ' coins">' + mosArt('ghost') + '<span>De Gouden Mos</span>' + price(MOS().price) + '</button>';
     const cells = g.MosjesTrophies.view(me).filter((v) => v.placed || v.reached)
       .map((v) => cell(v.id, v.placed, v.placed ? '' : '<small>' + price(g.MosjesSinks.flex.trophies.price[v.reached - 1]) + '</small>', true));
@@ -89,11 +89,10 @@
     const short = MOS().price - me.coins;
     const yes = await pop({ title: 'De Gouden Mos', ok: short <= 0 ? 'Buy De Gouden Mos' : '',
       html: mosArt('big') + '<p class="sc-big">' + price(MOS().price) + '</p><p>Does nothing. Everyone sees it.</p>' +
-        (sold != null ? '<p class="sc-ready">You would be No. ' + (sold + 1) + '.</p>' : '') +
         (short > 0 ? '<p class="sc-short">You need ' + num(short) + ' more coins.</p>' : '') });
     if (!yes) return;
     const out = await g.MosjesNumberedStore.buy(key);
-    if (g.UI) g.UI.toast(out.error || 'De Gouden Mos is yours: No. ' + out.no + '.');
+    if (g.UI) g.UI.toast(out.error || 'De Gouden Mos is yours.');
     if (Shell.current() === 'profile') redraw();
   }
 
@@ -115,7 +114,7 @@
     const t = (flex && flex.trophies) || {}, no = flex && Number.isInteger(flex.mos) && flex.mos > 0 ? flex.mos : 0;
     const cells = g.MosjesTrophyRules.ids().filter((id) => [1, 2, 3].includes(t[id])).map((id) => cell(id, t[id], '', false));
     slot.innerHTML = cells.length || no
-      ? '<div class="pf-show-hd"><small>Trophy cabinet</small></div>' + cabinet(no ? mosArt() + '<span>De Gouden Mos<br>No. ' + no + '</span>' : '', cells) : '';
+      ? '<div class="pf-show-hd"><small>Trophy cabinet</small></div>' + cabinet(no ? mosArt() + '<span>De Gouden Mos</span>' : '', cells) : '';
   }
 
   g.MosjesCabinetUI = { mount, friend };
