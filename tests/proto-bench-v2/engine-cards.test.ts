@@ -224,6 +224,13 @@ describe('New Piecies', () => {
       expect(E.attackInfo(d, 0)[0].calc.total, place + ' + ' + id).toBe(base + plus);
     }
   });
+  it('Tuk is Michelle (Gandalf, 9 Dec): Eendjes Voeren +20 and Bowie & Stormey 20 less work on her too', () => {
+    expect(E.isFriend(mos('tuk-healing-spirit'), ['Michelle'])).toBe(true);
+    const d = board({ active: mos('tuk-healing-spirit', ['C', 'C', 'C', 'C']) }, { active: mos('jeffrey-strongman') });
+    d.place = { id: 'eendjes-voeren', uid: 'pl1', owner: 0 };   // Tuk's attack rolls a die, so check the part, not the total
+    expect(JSON.stringify(E.attackInfo(d, 0)[0].calc)).toContain('Eendjes Voeren');
+    expect(E.petReduction('bowie-stormey', mos('tuk-healing-spirit'))).toBe(20);
+  });
   it('Malibu Cola (6 Dec): a tool for any type; +20 only while the Mosje has damage on it', () => {
     expect(E.def('malibu-cola')).toMatchObject({ kind: 'piecie', cost: 1, number: 67 });
     let s = board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['malibu-cola'] }, { active: mos('jeffrey-strongman') });
