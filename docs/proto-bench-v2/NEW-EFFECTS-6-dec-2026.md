@@ -81,7 +81,7 @@
 - Piecie · Tool · Gear · cost 2. Attach: this Mosje's attacks do +30. It can't attack during the turn you attach this. A Jeffrey can.
 - Test: no attack in the attach turn (except a Jeffrey); +30 from the next turn on.
 
-### Boxing Gloves (built 9 Dec as #005, in the Gandoe, The Destroyer set; placeholder art: De box, shared with the De Box Place #006)
+### Boxing Gloves (built 9 Dec, in the Gandoe, The Destroyer set; placeholder art: De box, shared with the De Box Place)
 - Piecie · Tool · Gear · cost 1. Attach to a Physical Mosje: its attacks do +10. A Gandoe or Michelle does +20 instead.
 - Test: can't attach to a non-Physical Mosje; +10 vs +20 on a Gandoe or Michelle.
 
