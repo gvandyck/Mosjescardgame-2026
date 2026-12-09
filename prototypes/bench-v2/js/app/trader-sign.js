@@ -18,6 +18,7 @@
     if (!s) return 'Pick a slab';
     if (s.signedBy) return 'This slab is already signed';
     if (s.listing) return 'Cancel the listing first';
+    if (global.MosjesObbyName && global.MosjesObbyName.is(p.name)) return 'That name can not be signed';
     if (!T().nameDraws(p.name) || !T().signable(p, s)) return 'You need a name to sign';
     if (p.coins < price()) return 'You need ' + T().num(price() - p.coins) + ' more';
     return '';

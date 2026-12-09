@@ -70,9 +70,7 @@
       /* One of these is asked, picked by the week. minValue = what the slabs must sell for together.
          friend: slabs of one friend's Mosjes · type: Mosjes of one type · finish: any card. */
       requests: [
-        { kind: 'friend', count: 3, minGrade: 9, minValue: 1000 },
-        { kind: 'type', count: 2, finish: 'holo', minValue: 1000 },
-        { kind: 'finish', count: 1, finish: 'confetti', minGrade: 10, minValue: 5000 }
+        { kind: 'value', count: 5, minValue: 150000 }   // 9 Dec (Gandalf): slabs worth 150.000 together (1 to 5 of them, any card): his signed slab is worth that
       ]
     },
 

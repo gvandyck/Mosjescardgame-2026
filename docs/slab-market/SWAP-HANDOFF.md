@@ -8,6 +8,12 @@ two-account emulator tests (19 online incl. 4 Swap), 399 unit tests and the loca
 before and after Swap (not from it): phone-width "Long pages" (Market height), cloud economy.spec (8 packs vs 7),
 slab-sinks rules tests (6, same on plain live rules). Not tried on real phones yet.
 
+Why 4 Swap online tests once failed (9 Dec, looked at after the release): not found, not reproducible. The same code
+and the rules that are live now pass 4 of 4, three times in a row (12 runs), and again after the other online tests ran
+first; no "maximum of 1000" step errors. The failing run was on a private emulator that was gone afterwards, so it was
+most likely that run (a test setup problem), not Swap or the rules. If it comes back: start a fresh emulator
+and run `swap-live` alone first.
+
 Roll back: revert the Swap commits on bench-live and deploy the older `firestore.rules` (backup folder above is only for
 data; slabs up for trade sit in `swapPosts` / `swapOffers`, so take them down first or put them back by hand).
 

@@ -53,10 +53,12 @@ const mine = async (request, name) => (await docs(request, 'players')).find((p) 
 /* Slabs that fit what he asks (one more than he wants), and coins for a gold pen. */
 async function stock(page, r, prefix) {
   await page.evaluate(([req, pre]) => {
-    const finish = req.finishes.length > 1 ? 'holo' : req.finishes[0];
+    /* A sum of slabs (9 Dec): the dearest Fuzzy 10s. */
+    const finish = req.upTo ? 'dubbel' : req.finishes.length > 1 ? 'holo' : req.finishes[0];
+    const dear = req.upTo ? req.cards.slice().sort((a, b) => MosjesMarketPrices.value(b, 10, 'dubbel') - MosjesMarketPrices.value(a, 10, 'dubbel')) : req.cards;
     MosjesSave.changeMe((p) => {
       for (let i = 0; i <= req.count; i++) {
-        p.slabs.push({ id: pre + i, cardId: req.cards[i % req.cards.length], grade: 10, finish, holo: finish !== 'normal', at: 1 + i, cert: 10 + i,
+        p.slabs.push({ id: pre + i, cardId: dear[i % dear.length], grade: 10, finish, holo: finish !== 'normal', at: 1 + i, cert: 10 + i,
           scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 2 } });
       }
       p.coins = 400000;
@@ -98,7 +100,8 @@ test('a weekend at the Trader, online: trade, shared autograph count, his slabs 
   await a.evaluate(() => Shell.go('trader'));
   await expect(a.locator('.tr-ask h2')).toHaveText(r.label);
   await a.locator('[data-pick]').click();
-  for (let i = 0; i < r.count; i++) await a.locator('.tr-pk').nth(i).click();
+  await expect(a.locator('.tr-pk').first()).toBeVisible();
+  for (const id of (await a.locator('.tr-pk').evaluateAll((l) => l.map((x) => x.dataset.slab))).slice(0, r.count)) await a.locator('.tr-pk[data-slab="' + id + '"]').click();
   const given = await a.locator('.tr-pk.on').evaluateAll((l) => l.map((x) => x.dataset.slab));
   await a.locator('[data-next]').click();
   await a.locator('[data-give]').click();

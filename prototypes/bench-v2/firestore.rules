@@ -517,7 +517,8 @@ service cloud.firestore {
       let give = d.give; let got = d.got;
       let before = get(/databases/$(db)/documents/players/$(request.auth.uid)).data.slabs;
       let after = getAfter(/databases/$(db)/documents/players/$(request.auth.uid)).data.slabs;
-      return give is list && give.size() == r.count && give.size() <= 5
+      // upTo: slabs worth a sum together (checked by the game only): any number from 1 to count; else exactly count
+      return give is list && (r.get('upTo', false) == true ? give.size() >= 1 && give.size() <= r.count : give.size() == r.count) && give.size() <= 5
         && before.hasAll(give) && !after.hasAny(give) && after.size() == before.size() - give.size() + 1
         && after.hasAll([got]) && got.cardId == r.prize && got.grade == 10 && got.finish == 'wavey' && got.signedBy == 'obby'
         && 'ruil' in got

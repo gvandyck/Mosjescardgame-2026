@@ -15,6 +15,7 @@
   const find = (p, id) => ((p && p.slabs) || []).find((s) => s.id === id) || null;
   const price = (ink) => (Object.prototype.hasOwnProperty.call(C().prices, ink || 'silver') ? C().prices[ink || 'silver'] : null);
   const left = (n) => Math.max(0, C().perWeek - (n || 0));
+  const isObby = (n) => !!(global.MosjesObbyName && global.MosjesObbyName.is(n));
   const nameOf = (p) => String((p && p.name) || '').replace(/\s+/g, ' ').trim().slice(0, 20);
 
   /* Where this autograph sits. */
@@ -28,6 +29,7 @@
     if (s.listing) return 'This slab is listed for players. Cancel the listing first.';
     if (s.signedBy) return 'This slab is already signed.';
     if (!nameOf(p)) return 'You need a name to sign.';
+    if (isObby(nameOf(p))) return 'That name can not be signed.';   // the ObbyHouse autograph is Daggoe's alone
     return null;
   }
 
