@@ -34,6 +34,8 @@ test.describe('desktop 1920×1080', () => {
 
     // Hover a corner: the card tilts and the light comes up.
     const btn = page.locator('[data-card=alyssa-bulldozer]');
+    await btn.scrollIntoViewIfNeeded();   // #024 since the sets plan (9 Dec): no longer on the first screen
+    await page.waitForTimeout(300);
     const b = await btn.boundingBox();
     await page.mouse.move(b.x + b.width * 0.85, b.y + b.height * 0.15);
     await page.waitForTimeout(600);

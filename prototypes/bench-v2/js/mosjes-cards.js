@@ -48,7 +48,8 @@
   }
 
   function nameBlock(card) {
-    var long = card.name.length > 18 ? ' long xlong xxlong' : card.name.length > 15 ? ' long xlong' : card.name.length > 13 ? ' long' : '';   // xlong: e.g. 'Jammertje Gepakt!' next to a cost (Gandalf 6 Dec: no '…')
+    var len = card.name.length + (card.nameFit || 0);   // nameFit: extra letters for a wide name (Grip-schoenen, 9 Dec)
+    var long = len > 18 ? ' long xlong xxlong' : len > 15 ? ' long xlong' : len > 13 ? ' long' : '';   // xlong: e.g. 'Jammertje Gepakt!' next to a cost (Gandalf 6 Dec: no '…')
     return '<div class="names"><div class="n1' + long + '">' + esc(card.name) + '</div>' +
       (card.epithet ? '<div class="n2">' + esc(card.epithet) + '</div>' : '') + '</div>';
   }

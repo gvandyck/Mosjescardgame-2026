@@ -135,7 +135,7 @@
     {"id": "silverstone", "number": 147, "kind": "place", "name": "Silverstone", "text": "Attacks by a Chris, Cless, West or Gandoe do +10."},
     {"id": "zwoele-ming-power", "number": 56, "kind": "piecie", "subtype": "Trick", "cost": 0, "playWith": ["Ming"], "name": "Zwoele Ming Power", "text": "Play only with a Ming in play. Search your deck for a Place, show it and put it into your hand. Shuffle your deck."},
     {"id": "obby-keuken", "number": 59, "kind": "place", "name": "Obby keuken", "text": "A Ronald takes 10 less damage from attacks."},
-    {"id": "grip-schoenen", "number": 66, "kind": "piecie", "subtype": "Tool · Gear", "cost": 1, "onlyFriend": ["West"], "name": "Grip-schoenen", "text": "Attach to a West. His retreat costs 1 less."},
+    {"id": "grip-schoenen", "number": 66, "kind": "piecie", "subtype": "Tool · Gear", "cost": 1, "onlyFriend": ["West"], "name": "Grip-schoenen", "nameFit": 1, "text": "Attach to a West. His retreat costs 1 less."},
     {"id": "de-daken", "number": 67, "kind": "place", "name": "De Daken", "text": "Attacks by a West do +10."},
     {"id": "racestuur", "number": 69, "kind": "piecie", "subtype": "Tool · Gear", "cost": 1, "onlyFriend": ["West"], "name": "Racestuur", "text": "Attach to a West. His attacks do +10."},
     {"id": "track-highscore", "number": 70, "kind": "piecie", "subtype": "Trick", "cost": 0, "playWith": ["West"], "name": "Track Highscore", "text": "Play only with a West in play. Draw 1."},

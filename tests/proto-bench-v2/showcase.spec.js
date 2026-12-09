@@ -140,7 +140,7 @@ for (const [name, viewport, mobile] of SIZES) {
       expect((await me(page)).coins).toBe(2000000 - 10000);
 
       await page.locator('#screen [data-tr-all]').click();
-      await expect(page.locator('.sc-sheet .sc-row')).toHaveCount(20);
+      await expect(page.locator('.sc-sheet .sc-row')).toHaveCount(21);   // + set-jisca (9 Dec)
       await shot(page, 'trophy-all-' + name, false);
       await page.locator('.sc-sheet [data-tr-row=packs]').click();
       await expect(page.locator('.sc-sheet h3')).toHaveText('Packs opened');
