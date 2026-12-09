@@ -13,7 +13,7 @@ const cards = deck.cards.slice().sort((a: any, b: any) => a.number - b.number);
 const SETS: string[][] = [
   ['protector'],
   ['dj-8020'], ['gandoe-cloude-wizard', 'keyboard'], ['gandoe-destroyer', 'boxing-gloves', 'de-box'],
-  ['michelle-iron-tuk', 'bowie-stormey', 'eendjes-voeren'], ['tuk-healing-spirit'],
+  ['michelle-iron-tuk', 'bowie-stormey'], ['tuk-healing-spirit', 'eendjes-voeren'],
   ['aad-master-key'],
   ['alyssa-bulldozer', 'katten-vogels'],
   ['binti-sharp-tongue', 'varkenspootjes', 'tony'],

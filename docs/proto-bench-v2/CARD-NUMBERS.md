@@ -3,7 +3,7 @@
 Gandalf, 9 Dec 2026: the card numbers go per set, so the index reads by theme.
 
 - **#001** The Protector.
-- **Sets:** one set per Mosje: the Mosje, then its key cards (for example Gandoe, The Destroyer + Boxing Gloves + De Box; Michelle, Iron Tuk + Bowie & Stormey + Eendjes Voeren; Coert, The Hawaiian Tech Savant + Hawaiishirt, Coert's Bong, Texas Pizza). Gandoe's Mosjes first (#002 DJ 80/20), then Michelle's, then the other friends A–Z.
+- **Sets:** one set per Mosje: the Mosje, then its key cards (for example Gandoe, The Destroyer + Boxing Gloves + De Box; Michelle, Iron Tuk + Bowie & Stormey; Tuk + Eendjes Voeren; Coert, The Hawaiian Tech Savant + Hawaiishirt, Coert's Bong, Texas Pizza). Gandoe's Mosjes first (#002 DJ 80/20), then Michelle's, then the other friends A–Z.
 - **Loose cards** (no key card of one Mosje) come after the sets.
 - **New cards:** go at the end of the list as a new set (a Mosje + its key cards). No number moves. A loose card can go anywhere at the end too.
 - Test: `tests/proto-bench-v2/card-numbers-per-set.test.ts`.
@@ -21,8 +21,8 @@ Older docs (before 9 Dec) use the old numbers. The table maps old to new.
 | #007 | new | place | De Box |
 | #008 | #003 | mosje | Michelle, Iron Tuk |
 | #009 | #034 | piecie | Bowie & Stormey |
-| #010 | new | place | Eendjes Voeren |
-| #011 | #013 | mosje | Tuk, The Healing Spirit |
+| #010 | #013 | mosje | Tuk, The Healing Spirit |
+| #011 | new | place | Eendjes Voeren |
 | #012 | #072 | mosje | Aad, The Master Key |
 | #013 | #005 | mosje | Alyssa, The Bulldozer |
 | #014 | #055 | piecie | Katten & Vogels |

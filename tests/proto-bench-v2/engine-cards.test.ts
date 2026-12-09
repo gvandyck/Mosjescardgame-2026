@@ -216,7 +216,7 @@ describe('New Piecies', () => {
   });
   it('De Box and Eendjes Voeren, 9 Dec: Places; attacks by a Gandoe / a Michelle do +20, others nothing', () => {
     expect(E.def('de-box')).toMatchObject({ kind: 'place', number: 7 });
-    expect(E.def('eendjes-voeren')).toMatchObject({ kind: 'place', number: 10 });
+    expect(E.def('eendjes-voeren')).toMatchObject({ kind: 'place', number: 11 });
     for (const [place, id, plus] of [['de-box', 'gandoe-destroyer', 20], ['de-box', 'michelle-iron-tuk', 0], ['eendjes-voeren', 'michelle-iron-tuk', 20], ['eendjes-voeren', 'gandoe-destroyer', 0]] as [string, string, number][]) {
       const d = board({ active: mos(id, ['P', 'P', 'P', 'P']) }, { active: mos('jeffrey-strongman') });
       const base = E.attackInfo(d, 0)[0].calc.total;
