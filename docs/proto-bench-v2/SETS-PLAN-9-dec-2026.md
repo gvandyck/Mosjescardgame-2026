@@ -66,3 +66,16 @@ Legend: `#0xx` = in the game now · **planned** = in NEW-EFFECTS, not built · *
 - Substances (own list now, any Mosje): A Mili (old), Straffoe (old), plus the 9 substances in the game
 - Snelle: Frenssen!, Blensen!, Bijna Welloe, Dubbele Temminks, Gevalletje Klakkeloos (all old)
 - Places: Obby #1, Obby #2 (old)
+
+## Approved effects (Gandalf, 9 Dec)
+### Batch 1
+- **Draaitafels** · Piecie · Tool · Gear · cost 1 · Gandoe set (DJ 80/20). Attach to a Gandoe. Once during your turn, when his attack rolls dice, you may roll 1 of those dice again.
+- **MagicPrompt** · Piecie · Gear · cost 0 · Gandoe set (Cloude Wizard). Play only with a Gandoe in play. Search your deck for a tool, show it and put it into your hand. Shuffle your deck.
+- **Shadowboxen** · Special Energy · Gandoe set (Destroyer). Attach only to a Gandoe. While this is attached to him: his attacks do +10.
+- **Knijpkat** · Piecie · Tool · Gear · cost 1 · Michelle set (Iron Tuk). Attach to a Michelle. At the end of your turn, remove 10 damage from her.
+- **Thuiszorg** · Snelle · cost 1 · Michelle set (Tuk). Your opponent's turn, after one of your Michelles takes damage from an attack: remove 20 damage from her.
+- **Turblow** · Special Energy · Aad set. Attach only to an Aad. When you attach this: search your deck for a tool and attach it to him. Shuffle your deck.
+- **Terras Aad** · Place · Aad set. Tools that players attach to an Aad cost 1 less Energy.
+- **Rugbybal** · Piecie · Tool · Gear · cost 1 · Alyssa set. Attach to an Alyssa. When she attacks, also put 10 damage on 1 of your opponent's Mosjes on de Bank.
+- **Rugby Training** · Place · Alyssa set. An Alyssa takes 10 less damage from attacks.
+- **Roast-boekje** · Piecie · Trick · cost 1 · Binti set. Play only with a Binti in play. Your opponent discards 1 random card from their hand.
