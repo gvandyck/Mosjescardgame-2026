@@ -64,7 +64,7 @@
 .packbtn:disabled { cursor: not-allowed; }
 .packbtn:disabled .bshow { opacity: .55; filter: none; }
 .packbtn:disabled:hover .bshow { --lift: 0px; }
-.tag { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--ui-panel-strong);
+.packbtn .tag { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--ui-panel-strong);
   font: 800 16px/1 var(--font-head); color: var(--ui-text); }
 .packbtn:disabled .tag { color: var(--ui-muted); }
 .five { all: unset; box-sizing: border-box; cursor: pointer; min-height: 40px; padding: 0 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px;
@@ -86,7 +86,7 @@
   .booster:nth-child(1) .bshow { --tx: 22px; --ty: 14px; }
   .booster:nth-child(3) .bshow { --tx: -22px; --ty: 14px; }
   .booster:nth-child(2) .bshow { --ty: -12px; }
-  .tag { min-height: 52px; padding: 0 24px; font-size: 22px; gap: 9px; }
+  .packbtn .tag { min-height: 52px; padding: 0 24px; font-size: 22px; gap: 9px; }
   .five { min-height: 46px; padding: 0 18px; font-size: 15px; gap: 8px; }
   .five small { display: inline-block; }
   .five-gap { min-height: 46px; }
