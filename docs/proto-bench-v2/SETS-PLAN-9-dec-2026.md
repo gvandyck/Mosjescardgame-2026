@@ -36,7 +36,7 @@ Legend: `#0xx` = in the game now · **planned** = in NEW-EFFECTS, not built · *
 - **Alyssa, The Bulldozer:** #014 Katten & Vogels · Rugbybal (old, Piecie) · Rugby Training (old, Place)
 - **Binti, The Sharp Tongue:** #016 Varkenspootjes · #017 Tony · Roast-boekje (old, Piecie)
 - **Chris, The Beatmaker:** Perfect stepchart (idea, Special Energy)
-- **Chris, Widestance:** Silverstone (DDR arcade) (old, Place) · Dancepad (old, Piecie)
+- **Chris, Widestance:** Dancepad (old, Piecie)
 - **Cless, The Grinder:** Late Night clicks (idea, Special Energy)
 - **Coert, The Hawaiian Tech Savant:** #023 Hawaiishirt · #024 Coert's Bong · #025 Texas Pizza
 - **FPS Coert:** #027 Mouse · Night Vision (old, Piecie)
@@ -65,7 +65,7 @@ Legend: `#0xx` = in the game now · **planned** = in NEW-EFFECTS, not built · *
 - Piecies: Bagga of Greed (old)
 - Substances (own list now, any Mosje): A Mili (old), Straffoe (old), plus the 9 substances in the game
 - Snelle: Frenssen!, Blensen!, Bijna Welloe, Dubbele Temminks, Gevalletje Klakkeloos (all old)
-- Places: Obby #1, Obby #2 (old)
+- Places: Obby #1, Obby #2 (old) · Silverstone (DDR arcade) (old; a Place for Chris, Cless, West and Gandoe, not in a set: Gandalf, 9 Dec)
 
 ## Approved effects (Gandalf, 9 Dec)
 ### Batch 1
@@ -79,3 +79,14 @@ Legend: `#0xx` = in the game now · **planned** = in NEW-EFFECTS, not built · *
 - **Rugbybal** · Piecie · Tool · Gear · cost 1 · Alyssa set. Attach to an Alyssa. When she attacks, also put 10 damage on 1 of your opponent's Mosjes on de Bank.
 - **Rugby Training** · Place · Alyssa set. An Alyssa takes 10 less damage from attacks.
 - **Roast-boekje** · Piecie · Trick · cost 1 · Binti set. Play only with a Binti in play. Your opponent discards 1 random card from their hand.
+### Batch 2
+- **Perfect stepchart** · Special Energy · Chris set (Beatmaker). Attach only to a Chris. While this is attached to him: his retreat costs 0.
+- **Dancepad** · Piecie · Tool · Gear · cost 1 · Chris set (Widestance). Attach to a Chris. Once during your turn, while he is your Active: draw 1.
+- **Late Night clicks** · Special Energy · Cless set (Grinder). Attach only to a Cless. When you attach this: draw 1.
+- **Night Vision** · Piecie · Gear · cost 0 · Coert set (FPS Coert). Play only with a Coert in play. Look at your opponent's hand.
+- **De Cockpit** · Place · Coert set (Flightsim). A Coert takes 10 less damage from attacks.
+- **Jeffrey's Plates** · Piecie · Tool · Gear · cost 1 · Jeffrey set (Strongman). Attach to a Jeffrey. His attacks do +20. He can't attack during the turn you attach this. (Replaces the NEW-EFFECTS version: cost 2, +30.)
+- **Punto Banco** · Place · Jeffrey set (Silent Gambler). Once during each player's turn, a player with a Jeffrey in play may discard 1 card. If they do, they draw 1.
+- **Lucky Cóin** · Snelle · cost 0 · Jeffrey set (Silent Gambler). When one of your Jeffreys rolls dice for an attack: roll 1 of those dice again. (Replaces the NEW-EFFECTS Piecie version.)
+- **Autoclicker** · Piecie · Tool · Gear · cost 1 · Jeffrey set (Maple). Attach to a Jeffrey. At the end of your turn, if he did not attack this turn: draw 1.
+- **Silverstone (DDR arcade)** · Place · loose (not a set card). Attacks by a Chris, Cless, West or Gandoe do +10.
