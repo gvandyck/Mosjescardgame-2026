@@ -54,7 +54,7 @@
       "cards": ["chris-beatmaker", "perfect-stepchart", "chris-widestance", "dancepad", "cless-grinder", "late-night-clicks", "coert-tech-savant", "hawaiishirt", "coerts-bong", "texas-pizza", "fps-coert", "mouse", "night-vision", "flightsim-coert", "yoke-pedals", "de-cockpit", "parkour-west", "grip-schoenen", "de-daken", "martin-precision-driver", "racestuur", "track-highscore", "circuit-zandvoort", "youri-speedrunner", "blikje-monsteros", "youris-beta", "youris-woonkamer", "azn-cless-wild-card", "viannapoes", "chestpress", "cless-teacher", "kanji-flashcards", "homeschool", "coert-kasteluck", "tezloezoe", "toploader", "pre-order-market", "boosterpackkie", "martin-senor-west", "senor-wests-sombrero", "those-eyelashes-tho", "fps-west", "minimap", "blaze-grenade", "jisca-maestro", "het-podium", "gekke-vogels", "energy-physical", "energy-digital", "energy-creative", "te-hard-gaan", "kleine-taks", "super-saiyan-mos", "harde-didde", "stookerino", "shhh-popo", "tempiecie", "jantje-jantje", "slecht-gezet", "dikke-taks", "dubbele-dosis", "afblijven", "ff-haaltje-nemen", "jensen", "aansteker", "bodyguard", "nog-niet-klaar", "je-weet-niet", "jammertje-gepakt", "frenssen", "blensen", "bijna-welloe", "dubbele-temminks", "gevalletje-klakkeloos", "arcade", "woonkamer", "silverstone"]
     },
     {
-      "id": "duure", "name": "Duure Booster", "price": 500, "look": "gold", "face": "DUURE", "bestOf": 2,
+      "id": "duure", "name": "Duure Booster", "price": 500, "look": "gold", "face": "DUURE", "bestOf": 2, "perk": "2× CHANCE OF A 10",
       "note": "Every card (no cards list). Each card's hidden grade is rolled twice, the higher counts (Gandalf, 9 Dec).",
       "slots": [
         {}, {}, {},
