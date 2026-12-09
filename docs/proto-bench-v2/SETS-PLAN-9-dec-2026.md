@@ -61,6 +61,8 @@ Legend: `#0xx` = in the game now · **planned** = in NEW-EFFECTS, not built · *
 - **FPS West:** new Mosje; theme as close to FPS Coert as possible, with synergy between the two (Gandalf, 9 Dec). Cards: Minimap, Blaze Grenade (was Smoke Grenade).
 - **Coert, KasteLuck** also gets Boosterpackkie (old, Piecie).
 
+Packs: Black / Frost / Gold split in `PACKS-SPLIT-9-dec-2026.md` (build after this plan).
+
 ## Loose cards (added)
 - Piecies: (Bagga of Greed archived 9 Dec: too close to Pot of Weed)
 - Substances (own list now, any Mosje): A Mili (old), Straffoe (old), plus the 9 substances in the game
