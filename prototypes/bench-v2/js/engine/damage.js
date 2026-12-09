@@ -13,6 +13,7 @@
   E.diceOf = (m, atk) => E.ATTACK_DICE[E.attackKey(E.def(m), atk)];
   const PETS = { 'bowie-stormey': ['Gandoe', 'Michelle'], 'viannapoes': ['Cless'], 'katten-vogels': ['Jisca', 'Alyssa'], 'mings-daggoe': ['Ming'], 'tony': ['Coert', 'Binti'] };
   const TYPE_PLACE = { gym: 'Physical', woonkamer: 'Digital', 'het-podium': 'Creative' };
+  const FRIEND_PLACE = { 'de-box': 'Gandoe', 'eendjes-voeren': 'Michelle' };   // 9 Dec 2026: +20 for that friend's attacks
   E.PETS = PETS;
   E.petReduction = (petId, m) => (E.isFriend(m, PETS[petId]) ? 20 : 10);
   const base = (atk) => (typeof atk.damage === 'number' ? atk.damage : parseInt(atk.damage, 10) || 0);
@@ -50,7 +51,9 @@
     att.tools.forEach((t) => { if (t.id === 'koksmes') add('Koksmes', E.isFriend(att, ['Ronald']) ? 20 : 10); });
     att.tools.forEach((t) => { if (t.id === 'malibu-cola' && att.damage > 0) add('Malibu Cola', 20); });   // 6 Dec 2026: only while it has damage on it
     att.tools.forEach((t) => { if (t.id === 'yoke-pedals') add('Yoke & Pedals', E.isFriend(att, ['Coert']) ? 30 : 20); });   // 6 Dec 2026
+    att.tools.forEach((t) => { if (t.id === 'boxing-gloves') add('Boxing Gloves', E.isFriend(att, ['Gandoe', 'Michelle']) ? 20 : 10); });   // 9 Dec 2026
     if (s.place && TYPE_PLACE[s.place.id] === ad.type) add(E.nm(s.place), 10);
+    if (s.place && FRIEND_PLACE[s.place.id] && E.isFriend(att, [FRIEND_PLACE[s.place.id]])) add(E.nm(s.place), 20);
     if (E.beats(ad.type, dd.type)) add('weak', 20);
     if (dd.id === 'michelle-iron-tuk') sub('Iron Tuk', 10);
     def.tools.forEach((t) => { if (PETS[t.id]) sub(E.nm(t), E.petReduction(t.id, def)); });

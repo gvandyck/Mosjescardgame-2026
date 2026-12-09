@@ -92,12 +92,14 @@
   }
 
   const TYPE_PLACE = { gym: 'Physical', woonkamer: 'Digital', 'het-podium': 'Creative' };
+  const FRIEND_PLACE = { 'de-box': 'Gandoe', 'eendjes-voeren': 'Michelle' };
   function placeHelps(s, p, c) {
     const pl = s.players[p], opp = s.players[E.other(p)];
     if (!pl.active) return false;
     const t = E.def(pl.active).type;
     if (pl.active.id === 'ming-natural' && !pl.placed) return true;   // Zwoele Ming Power +20
     if (TYPE_PLACE[c.id]) return TYPE_PLACE[c.id] === t;
+    if (FRIEND_PLACE[c.id]) return E.isFriend(pl.active, [FRIEND_PLACE[c.id]]);
     if (c.id === 'arcade') return t === 'Digital' || !s.place;
     if (c.id === 'dooie-boel') return opp.hand.length >= 4 && !s.place;
     if (c.id === 'zo-is-natuur') return pl.bench.some((m) => m.damage > 0) || !s.place;

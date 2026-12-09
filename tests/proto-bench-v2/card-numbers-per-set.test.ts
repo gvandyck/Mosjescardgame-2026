@@ -1,7 +1,7 @@
 // Bench v2 card numbers go per set (Gandalf, 9 Dec 2026): #001 The Protector, then one set per Mosje: the Mosje
 // followed by its key cards (e.g. Coert, The Hawaiian Tech Savant + Hawaiishirt). Gandoe's Mosjes first (#002 DJ 80/20),
 // then Michelle's, then the other friends A-Z; then the loose cards. New cards go at the END of the list as a new set
-// (a Mosje + its key cards), so no number moves. Loose cards may sit anywhere after #089.
+// (a Mosje + its key cards), so no number moves. Loose cards may sit anywhere after #092.
 // See docs/proto-bench-v2/CARD-NUMBERS.md.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
@@ -12,8 +12,8 @@ const cards = deck.cards.slice().sort((a: any, b: any) => a.number - b.number);
 
 const SETS: string[][] = [
   ['protector'],
-  ['dj-8020'], ['gandoe-cloude-wizard'], ['gandoe-destroyer'],
-  ['michelle-iron-tuk'], ['tuk-healing-spirit'],
+  ['dj-8020'], ['gandoe-cloude-wizard'], ['gandoe-destroyer', 'boxing-gloves', 'de-box'],
+  ['michelle-iron-tuk', 'bowie-stormey', 'eendjes-voeren'], ['tuk-healing-spirit'],
   ['aad-master-key'],
   ['alyssa-bulldozer'],
   ['binti-sharp-tongue', 'varkenspootjes'],
@@ -35,7 +35,7 @@ describe('Bench card numbers per set', () => {
   it('#001 The Protector, #002 DJ 80/20, then every Mosje with its key cards, in order', () => {
     expect(cards.slice(0, inSets.length).map((c: any) => c.id)).toEqual(inSets);
   });
-  it('every Mosje of the first 89 cards has a set', () => {
-    expect(cards.slice(inSets.length, 89).filter((c: any) => c.kind === 'mosje').map((c: any) => c.id)).toEqual([]);
+  it('every Mosje of the first 92 cards has a set', () => {
+    expect(cards.slice(inSets.length, 92).filter((c: any) => c.kind === 'mosje').map((c: any) => c.id)).toEqual([]);
   });
 });

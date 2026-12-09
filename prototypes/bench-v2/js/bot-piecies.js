@@ -4,7 +4,7 @@
   const hpLeft = (m) => E.hpLeft(m);
   const mos = (s, uid) => E.findMos(s, uid).mos;
   const most = (list, fn) => list.slice().sort((a, b) => fn(b) - fn(a))[0];
-  const TOOLS = ['koksmes', 'dumbbells', 'hawaiishirt', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'yoke-pedals', 'malibu-cola'];
+  const TOOLS = ['koksmes', 'dumbbells', 'hawaiishirt', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'yoke-pedals', 'boxing-gloves', 'malibu-cola'];
 
   /* The target uid for card c (or null = don't play it now). info = E.playInfo. att = the bot's best attack. */
   function plan(s, p, c, info, att) {

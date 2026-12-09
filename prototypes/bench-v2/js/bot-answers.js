@@ -41,7 +41,7 @@
   }
   /* Jensen! answers these (the ones that hurt); not heals, searches or Kan het?!. */
   B.JENSEN = ['harde-didde', 'super-saiyan-mos', 'te-hard-gaan', 'kleine-taks', 'de-belt', 'bong-hit-demolition', 'jantje-jantje', 'stookerino',
-    'koksmes', 'dumbbells', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'slecht-gezet', 'yoke-pedals', 'malibu-cola', 'sleutelpuntje', 'dikke-taks', 'warm-kannetje-melk'];
+    'koksmes', 'dumbbells', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'slecht-gezet', 'yoke-pedals', 'boxing-gloves', 'malibu-cola', 'sleutelpuntje', 'dikke-taks', 'warm-kannetje-melk'];
 
   function choose(s, p, q) {
     if (!q.options.length) return { type: 'choose', uid: null };

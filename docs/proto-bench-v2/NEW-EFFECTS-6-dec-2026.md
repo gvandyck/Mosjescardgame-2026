@@ -81,7 +81,7 @@
 - Piecie · Tool · Gear · cost 2. Attach: this Mosje's attacks do +30. It can't attack during the turn you attach this. A Jeffrey can.
 - Test: no attack in the attach turn (except a Jeffrey); +30 from the next turn on.
 
-### Boxing Gloves
+### Boxing Gloves (built 9 Dec as #005, in the Gandoe, The Destroyer set; placeholder art: De box, shared with the De Box Place #006)
 - Piecie · Tool · Gear · cost 1. Attach to a Physical Mosje: its attacks do +10. A Gandoe or Michelle does +20 instead.
 - Test: can't attach to a non-Physical Mosje; +10 vs +20 on a Gandoe or Michelle.
 
@@ -114,7 +114,7 @@ Add:
 | `place-art/Place- Dierenasiel.jpeg` | **Dierenasiel** (new Place, below) |
 | `place-art/place-bank-ALT.jpeg` | **Bank Chilling**, alt art (print or holo variant, same system as the slabs and print variants) |
 
-**Don't use** (Gandalf's call): `Place The Boxing Ring.jpg`, `De box.jpeg`, `place-Quest Haven.jpeg`, `place-Quest Haven ALT.jpeg`. Leave these files alone.
+**Don't use** (Gandalf's call): `Place The Boxing Ring.jpg`, `place-Quest Haven.jpeg`, `place-Quest Haven ALT.jpeg`. Leave these files alone. (`De box.jpeg` became the Boxing Gloves placeholder art: Gandalf, 9 Dec.)
 
 Everything new without an image in this table is "no art yet" (also Boxing Gloves, Nog Niet Klaar, Dooie Boel).
 

@@ -33,6 +33,7 @@
   }
 
   const TYPE_PLACE = { gym: 'Physical', woonkamer: 'Digital', 'het-podium': 'Creative' };
+  const FRIEND_PLACE = { 'de-box': 'Gandoe', 'eendjes-voeren': 'Michelle' };
   function whatsActive(s, m, p) {
     const d = E.def(m), out = [];
     if (d.ability) {
@@ -43,6 +44,7 @@
       if (E.PETS[t.id]) out.push(fact('Takes ' + E.petReduction(t.id, m) + ' less damage from attacks', E.nm(t)));
       else if (t.id === 'koksmes') out.push(fact('Attacks do +' + (E.isFriend(m, ['Ronald']) ? 20 : 10), 'Koksmes'));
       else if (t.id === 'yoke-pedals') out.push(fact('Attacks do +' + (E.isFriend(m, ['Coert']) ? 30 : 20), 'Yoke & Pedals'));
+      else if (t.id === 'boxing-gloves') out.push(fact('Attacks do +' + (E.isFriend(m, ['Gandoe', 'Michelle']) ? 20 : 10), 'Boxing Gloves'));
       else if (t.id === 'malibu-cola') out.push(fact(m.damage > 0 ? 'Attacks do +20 (it has damage on it)' : 'Attacks do +20 once it has damage', 'Malibu Cola'));
       else if (t.id === 'hawaiishirt') out.push(fact('Retreat costs ' + E.retreatCost(m), 'Hawaiishirt'));
       else if (t.id === 'dumbbells') out.push(fact('+20 HP (' + E.maxHp(m) + ' HP)', 'Dumbbells'));
@@ -73,6 +75,7 @@
     if (s.place) {
       const pl = s.players[p], onBench = pl.bench.indexOf(m) >= 0;
       if (TYPE_PLACE[s.place.id] === d.type) out.push(fact('Attacks do +10', E.nm(s.place)));
+      if (FRIEND_PLACE[s.place.id] && E.isFriend(m, [FRIEND_PLACE[s.place.id]])) out.push(fact('Attacks do +20', E.nm(s.place)));
       if (s.place.id === 'bank-chilling' && onBench) out.push(fact('Heals 10 at the end of each turn', 'Bank Chilling'));
       if (s.place.id === 'zo-is-natuur' && onBench) out.push(fact('No damage can be put on it', 'Zo is Natuur'));
       if (s.place.id === 'arcade' && d.type === 'Digital') out.push(fact('Can retreat for free once per turn', 'Arcade'));

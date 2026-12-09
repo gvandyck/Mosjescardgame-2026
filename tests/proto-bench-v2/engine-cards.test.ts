@@ -45,7 +45,7 @@ function withDice(rolls: number[], fn: () => any) {
 describe('The card pool', () => {
   it('has all 46 new cards with a number, and a rarity in packs.json', () => {
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
-    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(64);   // card numbers per set since 9 Dec: see docs/proto-bench-v2/CARD-NUMBERS.md
+    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(67);   // card numbers per set since 9 Dec: see docs/proto-bench-v2/CARD-NUMBERS.md
     deck.cards.forEach((c: any) => expect(packs.rarity[c.id], c.id).toBeTruthy());
     deck.cards.filter((c: any) => c.kind === 'piecie').forEach((c: any) => expect(E.PIECIES[c.id], c.id).toBeTruthy());
   });
@@ -201,8 +201,31 @@ describe('New Piecies', () => {
     expect(info.total).toBe(without + 30);   // a Coert: +30
     expect(info.parts.some((x: any) => x[0] === 'Yoke & Pedals' && x[1] === 30)).toBe(true);
   });
+  it('Boxing Gloves (9 Dec): #005 in the Destroyer set; only on a Physical Mosje; +10, a Gandoe or Michelle +20', () => {
+    expect(E.def('boxing-gloves')).toMatchObject({ kind: 'piecie', subtype: 'Tool · Gear', cost: 1, onlyType: 'Physical', number: 5 });
+    const s = board({ active: mos('cless-grinder', ['D']), hand: ['boxing-gloves'] }, { active: mos('jeffrey-strongman') });
+    expect(E.playInfo(s, 0, s.players[0].hand[0]).ok).toBe(false);   // Cless is Digital: no Physical Mosje to attach to
+    for (const [id, plus] of [['jeffrey-strongman', 10], ['gandoe-destroyer', 20], ['michelle-iron-tuk', 20]] as [string, number][]) {
+      let d = board({ active: mos(id, ['P', 'P', 'P', 'P']), hand: ['boxing-gloves'] }, { active: mos('jeffrey-strongman') });
+      const base = E.attackInfo(d, 0)[0].calc.total;
+      d = play(d, 'boxing-gloves', { target: d.players[0].active.uid, pay: [d.players[0].active.energy[3].uid] });   // cost 1
+      const info = E.attackInfo(d, 0)[0].calc;
+      expect(info.total, id).toBe(base + plus);
+      expect(info.parts.some((x: any) => x[0] === 'Boxing Gloves' && x[1] === plus)).toBe(true);
+    }
+  });
+  it('De Box (#006) and Eendjes Voeren (#009), 9 Dec: Places; attacks by a Gandoe / a Michelle do +20, others nothing', () => {
+    expect(E.def('de-box')).toMatchObject({ kind: 'place', number: 6 });
+    expect(E.def('eendjes-voeren')).toMatchObject({ kind: 'place', number: 9 });
+    for (const [place, id, plus] of [['de-box', 'gandoe-destroyer', 20], ['de-box', 'michelle-iron-tuk', 0], ['eendjes-voeren', 'michelle-iron-tuk', 20], ['eendjes-voeren', 'gandoe-destroyer', 0]] as [string, string, number][]) {
+      const d = board({ active: mos(id, ['P', 'P', 'P', 'P']) }, { active: mos('jeffrey-strongman') });
+      const base = E.attackInfo(d, 0)[0].calc.total;
+      d.place = { id: place, uid: 'pl1', owner: 0 };
+      expect(E.attackInfo(d, 0)[0].calc.total, place + ' + ' + id).toBe(base + plus);
+    }
+  });
   it('Malibu Cola (6 Dec): a tool for any type; +20 only while the Mosje has damage on it', () => {
-    expect(E.def('malibu-cola')).toMatchObject({ kind: 'piecie', cost: 1, number: 64 });
+    expect(E.def('malibu-cola')).toMatchObject({ kind: 'piecie', cost: 1, number: 67 });
     let s = board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['malibu-cola'] }, { active: mos('jeffrey-strongman') });
     const base = E.attackInfo(s, 0)[0].calc.total;
     s = play(s, 'malibu-cola', { target: s.players[0].active.uid, pay: [s.players[0].active.energy[1].uid] });   // cost 1
@@ -215,7 +238,7 @@ describe('New Piecies', () => {
     expect(E.attackInfo(s, 0)[0].calc.total).toBe(base);
   });
   it('Keyboard (6 Dec): the same effect as Mouse, under its own name', () => {
-    expect(E.def('keyboard')).toMatchObject({ kind: 'piecie', subtype: 'Gear', cost: 0, number: 63, text: E.def('mouse').text });
+    expect(E.def('keyboard')).toMatchObject({ kind: 'piecie', subtype: 'Gear', cost: 0, number: 66, text: E.def('mouse').text });
     let s = board({ active: mos('jeffrey-strongman'), hand: ['keyboard'], deck: ['gym', 'cless-grinder', 'parkour-west'] }, { active: mos('jeffrey-strongman') });
     s = play(s, 'keyboard');
     expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'keyboard' });
@@ -471,9 +494,9 @@ describe('Substance Piecies (7 Dec 2026)', () => {
   const on = (s: any) => s.players[0].active.uid;
   const two = (o: any = {}, opp: any = {}) => board({ active: mos('alyssa-bulldozer', [], o.damage || 0), ...o.board }, { active: mos('michelle-iron-tuk'), ...opp });
 
-  it('are numbers 65 to 70 (per-set numbers, 9 Dec), Substance, with art', () => {
+  it('are numbers 68 to 73 (per-set numbers, 9 Dec), Substance, with art', () => {
     const ids = ['larry-zegeltje', 'pot-of-weed', 'stripje-bennies', 'tikker', 'grammetje-pieter', 'sleutelpuntje'];
-    expect(ids.map((id) => E.def(id).number)).toEqual([65, 66, 67, 68, 69, 70]);
+    expect(ids.map((id) => E.def(id).number)).toEqual([68, 69, 70, 71, 72, 73]);
     ids.forEach((id) => {
       expect(E.def(id).subtype, id).toBe('Substance');
       expect(fs.existsSync(path.resolve(ROOT, '../..', E.def(id).art)), id).toBe(true);
@@ -598,7 +621,7 @@ describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
   };
 
   it('have their per-set numbers (9 Dec) and art', () => {
-    expect(MORE.map((id) => E.def(id).number)).toEqual([37, 71, 31, 72, 73, 74]);
+    expect(MORE.map((id) => E.def(id).number)).toEqual([41, 74, 35, 75, 76, 77]);
     MORE.forEach((id) => expect(fs.existsSync(path.resolve(ROOT, '../..', E.def(id).art)), id).toBe(true));
   });
 
@@ -740,8 +763,8 @@ describe('Warm Kannetje Melk (7 Dec 2026)', () => {
     { active: mos('jeffrey-strongman', ['P', 'P', 'P']), bench: [mos('ming-natural')], ...extra });
   const milk = (s: any) => play(s, 'warm-kannetje-melk', { pay: s.players[0].active.energy.map((e: any) => e.uid) });
 
-  it('is number 75 with art', () => {
-    expect(E.def('warm-kannetje-melk').number).toBe(75);
+  it('is number 78 with art', () => {
+    expect(E.def('warm-kannetje-melk').number).toBe(78);
     expect(fs.existsSync(path.resolve(ROOT, '../..', E.def('warm-kannetje-melk').art))).toBe(true);
   });
   it('costs 2, puts 10 damage on their Active and blocks its most expensive attack for their next turn only', () => {
