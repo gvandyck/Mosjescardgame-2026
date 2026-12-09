@@ -61,7 +61,7 @@ test.afterEach(async ({ page }) => { await page.evaluate(() => window.MomentFx &
 
 test('Buy 1: saved first, coins fly off the counter, then Packs shows at once and the pack drops in', async ({ page }) => {
   const errors = await toStore(page);
-  await page.locator('#screen [data-do=buy1]').click();
+  await page.locator('#screen [data-pack=obby-crew] [data-do=buy1]').click();
   const saved = await me(page);
   expect(saved.coins).toBe(400);
   expect(saved.packs).toEqual({ [PACK]: 1 });
@@ -87,7 +87,7 @@ test('Buy 1: saved first, coins fly off the counter, then Packs shows at once an
 
 test('Buy 5 plays the same moment and saves the bundle first', async ({ page }) => {
   const errors = await toStore(page);
-  await page.locator('#screen [data-do=buy5]').click();
+  await page.locator('#screen [data-pack=obby-crew] [data-do=buy5]').click();
   expect((await me(page)).coins).toBe(100);
   expect((await me(page)).packs).toEqual({ [PACK]: 5 });
   expect((await moment(page)).stage).toBe('coins');
@@ -100,7 +100,7 @@ test('Buy 5 plays the same moment and saves the bundle first', async ({ page }) 
 test('A tap during the coins skips to Packs exactly once (one history entry)', async ({ page }) => {
   const errors = await toStore(page);
   const before = await histLen(page);
-  await page.locator('#screen [data-do=buy1]').click();
+  await page.locator('#screen [data-pack=obby-crew] [data-do=buy1]').click();
   expect((await moment(page)).stage).toBe('coins');
   await page.mouse.click(200, 600);
   expect((await moment(page)).busy).toBe(false);
@@ -114,7 +114,7 @@ test('A tap during the coins skips to Packs exactly once (one history entry)', a
 
 test('During the drop a tap on Rip it open goes through: the rip starts and the moment keeps playing', async ({ page }) => {
   const errors = await toStore(page);
-  await page.locator('#screen [data-do=buy1]').click();
+  await page.locator('#screen [data-pack=obby-crew] [data-do=buy1]').click();
   await stepMoment(page);
   expect(await moment(page)).toEqual({ kind: 'buy', stage: 'drop', busy: true });
   await page.locator('#screen [data-do=rip]').click();
@@ -128,9 +128,9 @@ test('During the drop a tap on Rip it open goes through: the rip starts and the 
 test('Buying with too few coins shows the error and plays no moment', async ({ page }) => {
   const errors = await toStore(page, { coins: 500 });
   await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.coins = 50; }));   // the button is still enabled on screen
-  await page.locator('#screen [data-do=buy1]').click();
-  await expect(page.locator('#screen .err')).toBeVisible();
-  await expect(page.locator('#screen .err')).toContainText('more coins');
+  await page.locator('#screen [data-pack=obby-crew] [data-do=buy1]').click();
+  await expect(page.locator('#screen [data-pack=obby-crew] .err')).toBeVisible();
+  await expect(page.locator('#screen [data-pack=obby-crew] .err')).toContainText('more coins');
   expect((await moment(page)).busy).toBe(false);
   expect(await route(page)).toBe('store');
   expect(await mfxKids(page)).toBe(0);
@@ -176,7 +176,7 @@ test('A tap during the fly ends it: the tile is visible and the ghost is gone', 
 
 test('Animations Off: Buy goes straight to Packs and Put in vault straight to the vault, no moment', async ({ page }) => {
   const errors = await toStore(page, { anim: 'off', hold: false });
-  await page.locator('#screen [data-do=buy1]').click();
+  await page.locator('#screen [data-pack=obby-crew] [data-do=buy1]').click();
   await expect.poll(() => route(page)).toBe('packs');
   expect((await moment(page)).busy).toBe(false);
   expect(await mfxKids(page)).toBe(0);
@@ -196,7 +196,7 @@ test('Animations Off: Buy goes straight to Packs and Put in vault straight to th
 test('Reduced motion: no moment even with Animations Normal', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = await toStore(page, { anim: 'normal', hold: false });
-  await page.locator('#screen [data-do=buy1]').click();
+  await page.locator('#screen [data-pack=obby-crew] [data-do=buy1]').click();
   await expect.poll(() => route(page)).toBe('packs');
   expect((await moment(page)).busy).toBe(false);
   expect(await mfxKids(page)).toBe(0);

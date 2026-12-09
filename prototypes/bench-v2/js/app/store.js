@@ -152,31 +152,22 @@
 
   /* ---------- The Store screen ---------- */
   const BOOSTERS = P.packs.filter((p) => !p.free);   // Eclipse, Frosty, Duure (9 Dec 2026)
-  /* The cards a pack can hold, in card-number order. No chances anywhere in the Shop
-     (Gandalf, 7 Dec: "remove chances of droprates, makes it more exciting"). */
-  const inPack = (pk) => Store.pool(pk).slice().sort((a, b) => a.number - b.number);
-  function inside(pk) {
-    return '<div class="inrow"><div class="chips">' + inPack(pk).map((c) => '<span class="chip">' + esc(c.name) + '</span>').join('') + '</div></div>';
-  }
-  /* One pack tile: face, price, Buy 1 (and the bundle, if it has one), and its own card list. */
+  /* One pack tile (Gandalf, 9 Dec 2026): just the pack, no title (the pack has its own name). Tapping the pack buys 1; its price
+     tag is part of that button. A gold x5 chip buys the bundle. The "Cards in this pack" list is hidden on purpose for now: Gandalf
+     wants to hear whether players like being surprised (the old list is in git history, commit before this one). */
   function tile(pk, me) {
-    const b = pk.bundle, list = inPack(pk);
-    return '<section class="glass booster" data-pack="' + esc(pk.id) + '">' +
-      '<div class="bshow">' + Store.packFace(pk) + '</div>' +
-      '<div class="binfo"><p class="eyebrow">Booster</p><h3>' + esc(pk.name) + '</h3>' +
-      '<p class="what">' + pk.slots.length + ' cards</p>' +
-      '<div class="buy"><button class="btn buy1' + (Store.freeReady(me) ? '' : ' primary') + '" data-do="buy1"' + (me.coins < pk.price ? ' disabled' : '') + '>Buy 1 · <i class="coin" aria-hidden="true"></i>' + pk.price + '</button>' +
-      (b ? '<button class="btn buy5" data-do="buy5"' + (me.coins < b.price ? ' disabled' : '') + '>Buy ' + b.count + ' · <i class="coin" aria-hidden="true"></i>' + b.price +
-        '<small>save ' + (pk.price * b.count - b.price) + '</small></button>' : '') + '</div>' +
-      '<p class="err" role="alert" hidden></p>' +
-      '<details class="inside"><summary><h3>Cards in this pack</h3><span class="btn small"><span class="see">See all ' + list.length + ' cards</span><span class="hide">Hide</span></span></summary>' + inside(pk) + '</details>' +
-      '</div></section>';
+    const b = pk.bundle, coin = '<i class="coin" aria-hidden="true"></i>';
+    return '<section class="booster" data-pack="' + esc(pk.id) + '">' +
+      '<button class="packbtn" data-do="buy1" aria-label="Buy ' + esc(pk.name) + ' for ' + pk.price + ' coins"' + (me.coins < pk.price ? ' disabled' : '') + '>' +
+        '<span class="bshow">' + Store.packFace(pk) + '</span><span class="tag">' + coin + pk.price + '</span></button>' +
+      (b ? '<button class="five" data-do="buy5" aria-label="Buy ' + b.count + ' ' + esc(pk.name) + 's for ' + b.price + ' coins"' + (me.coins < b.price ? ' disabled' : '') + '>×' + b.count + ' · ' + coin + b.price +
+        '<small>save ' + (pk.price * b.count - b.price) + '</small></button>' : '<span class="five-gap"></span>') +
+      '<p class="err" role="alert" hidden></p></section>';
   }
 
   function freeBox(me) {
-    const fp = Store.pack(FREE_ID);
     if (Store.freeReady(me)) {
-      return '<section class="glass freebox ready"><div><b>Free pack ready</b><small>' + fp.slots.length + ' cards</small></div>' +
+      return '<section class="glass freebox ready"><div><b>Free pack ready</b></div>' +
         '<button class="btn primary" data-do="claim">Claim</button></section>';
     }
     const nm = Store.nextFree(Store.now());

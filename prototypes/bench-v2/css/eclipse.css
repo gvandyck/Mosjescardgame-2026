@@ -39,3 +39,6 @@
 .ep-gold .ep-game { color: rgba(255,236,180,.85); }
 .ep-gold .ep-name { color: #ffe9a8; text-shadow: 0 0 6cqw rgba(245,179,1,.55); }
 .ep-gold .ep-kind { color: #e8c25a; }
+/* The perk line on the lower part of a booster (pk.perk; Duure: "2× CHANCE OF A 10", Gandalf 9 Dec 2026: gold outline, option B). */
+.ep-perk { top: 84%; left: 50%; right: auto; transform: translateX(-50%); padding: 1.6cqw 4cqw; border-radius: 99px;
+  font-weight: 800; font-size: 3.2cqw; letter-spacing: .14em; color: #ffe9a8; border: 1.5px solid rgba(255,233,168,.7); }
