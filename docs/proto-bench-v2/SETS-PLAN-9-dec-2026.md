@@ -6,6 +6,19 @@ the new cards get their numbers when they are built, inside their set.
 
 Legend: `#0xx` = in the game now · **planned** = in NEW-EFFECTS, not built · **old** = old 2.0 card to bring back · **idea** = Gandalf's new idea.
 
+## Design rule: set cards work only for their friend (Gandalf, 9 Dec) — read this before building
+- Every key card in a Mosje set works **only for that friend** (any of their Mosjes): e.g. MagicPrompt is Gandoe only,
+  because nobody else in the group knows how to use Claude. "A Gandoe" includes DJ 80/20; "a Michelle" includes Tuk;
+  "a West" includes Martin, The Precision Driver (the `friend` tag in `data/deck.json`, `E.isFriend`).
+- Rewards stay **low** (+10, 10–20 healing, 1 reroll, 1 search): the card is flavour first.
+- Why (Gandalf): two ways to build a deck. A **specific deck** built around a few Mosjes or types uses their set cards;
+  a **generic deck** uses the loose boosts and tools that work for any Mosje. A friend-only card pulled from a pack is a
+  known risk; that is why the loose cards stay generic.
+- Wording: "Attach to a Gandoe." / "Attach only to a Gandoe." (Special Energy) / "Play only with a Gandoe in play." /
+  "A Michelle takes 10 less damage" (Places). One effect per card.
+- Open: the set cards already in the game (Keyboard, Mouse, Hawaiishirt, Koksmes, Dumbbells, Gym, De Belt, Tony,
+  Het Podium …) still work for anyone; Gandalf decides later whether they become friend-only too.
+
 ## Order of work (Gandalf, 9 Dec)
 1. Bench effects for the new cards, in batches of about 10, shown to Gandalf as cards.
 2. The new Mosjes (HP, weakness, retreat, attacks).
