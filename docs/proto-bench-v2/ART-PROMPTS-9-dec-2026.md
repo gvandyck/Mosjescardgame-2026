@@ -69,3 +69,10 @@ No real brand names or logos in any image.
 | Gevalletje Klakkeloos | Snelle | two identical cards copying each other, a parrot on top |
 | Obby #1 | Place | the friends' hangout room: couch, games, snacks, a big "#1" neon sign |
 | Obby #2 | Place | a second hangout spot: gaming chairs, posters, a big "#2" neon sign |
+
+## Picked art (Claude, 9 Dec; Gandalf swaps any he doesn't like)
+In the repo as `.jpeg` (from the full-size Midjourney PNG), named after the card. Image = which of the 4 in that job
+(0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right). Gandalf favourites his own picks in Midjourney; compare later.
+- Piecies (`assets/piecie-art/`): Turblow 1 (the cel-shaded Aad with reddish-white beard, pink vapor), Straffoe 0, A Mili 2, Minimap 2, Gekke Vogels 1, Senor Wests Sombrero 1, Boosterpackkie 0, Toploader 0, ChestPress 3, Youris Beta 0, Track Highscore 2, Racestuur 2, Grip-schoenen 1, Zwoele Ming Power 1, Autoclicker 2, Jeffreys Plates 1, Night Vision 3, Late Night clicks 1, Dancepad 2, Perfect stepchart 2, Roast-boekje 2, Rugbybal 0, Knijpkat 1, Shadowboxen 1, MagicPrompt 2, Draaitafels 2
+- Places (`assets/place-art/`): Obby 2 3, Obby 1 1, Perron 2, Pre-order Market 3, Homeschool 1, Youris Woonkamer 2, Circuit Zandvoort 0, De Daken 2, Obby keuken 2, Silverstone 2, Punto Banco 1, De Cockpit 0, Rugby Training 1, Terras Aad 2
+- Snelle (`assets/snelle-art/`): Gevalletje Klakkeloos 0, Dubbele Temminks 3, Bijna Welloe 0, Blensen 1, Frenssen 0, Blaze Grenade 3, Those Eyelashes Tho 1, Kanji Flashcards 2, Thuiszorg 3
