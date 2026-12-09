@@ -30,12 +30,12 @@
 
   function ask(r, slot, p) {
     const have = p.slabs.filter((s) => global.MosjesRuil.fits(s, r)).length;
-    const enough = have >= r.count;
+    const enough = have >= (r.upTo ? 1 : r.count);
     return '<section class="glass tr-panel tr-ask" aria-label="His request"><span class="tr-kicker">Today he wants</span>' +
       '<h2>' + esc(r.label) + '</h2>' +
       '<div class="tr-mid"><span class="tr-kicker">You get</span><div class="tr-prize">' + S().slab(prizeSlab(r.prize), { width: 'var(--tr-prize)', holo: true }) + '</div></div>' +
       '<button class="btn primary big" data-pick="' + slot + '"' + (enough ? '' : ' disabled') + '>' +
-      (enough ? 'Pick your ' + (r.count === 1 ? 'slab' : 'slabs') : 'You have ' + have + ' of ' + esc(r.count) + ' that fit') + '</button></section>';
+      (enough ? 'Pick your ' + (r.count === 1 && !r.upTo ? 'slab' : 'slabs') : r.upTo ? 'You have no slab to hand in' : 'You have ' + have + ' of ' + esc(r.count) + ' that fit') + '</button></section>';
   }
 
   function autograph(p, info) {

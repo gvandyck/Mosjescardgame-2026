@@ -271,7 +271,7 @@ describe('Autographs at the Weekend Trader', () => {
     expect((await M.signInfo(sixth)).left).toBe(0);
     expect((await M.signSlab(sixth)).error).toMatch(/left today/);
     expect(me().coins).toBe(800000);
-    clock = Ruil.hours(clock + 24 * HOUR).opensAt;
+    clock = Ruil.hours(clock + 24 * HOUR).arrivesAt;
     expect((await M.signSlab(sixth)).left).toBe(4);
   });
   it('needs the coins, not a level', async () => {
@@ -301,6 +301,11 @@ describe('Autographs at the Weekend Trader', () => {
 
 /* Slabs that satisfy a request: its dearest card, grade 10. */
 const handIn = (r: any) => {
+  if (r.upTo) {   // slabs worth the sum together: the dearest Fuzzy 10s, as few as it takes
+    const cardId = r.cards.slice().sort((a: string, b: string) => Pr.value(b, 10, 'dubbel') - Pr.value(a, 10, 'dubbel'))[0];
+    const n = Math.min(r.count, Math.ceil(r.minValue / Pr.value(cardId, 10, 'dubbel')));
+    return Array.from({ length: n }, () => give({ cardId, finish: 'dubbel' }));
+  }
   const finish = r.finishes.includes('normal') ? 'normal' : r.finishes[0];
   const cardId = r.cards.slice().sort((a: string, b: string) => Pr.value(b, 10, finish) - Pr.value(a, 10, finish))[0];
   return Array.from({ length: r.count }, () => give({ cardId, finish }));
@@ -309,13 +314,29 @@ const handIn = (r: any) => {
 describe('Weekend Trader', () => {
   it('is in town one evening, 18:00 to midnight, Amsterdam: first on Wednesday 9 December', () => {
     const at = (d: number, h: number, m = 0) => Ruil.hours(Date.UTC(2026, 11, d, h - 1, m)).open;
-    expect([at(9, 17, 59), at(9, 18), at(9, 23, 59), at(10, 0), at(11, 19)]).toEqual([false, true, true, false, false]);
+    expect([at(9, 17, 59), at(9, 18, 16), at(9, 23, 59), at(10, 0), at(11, 19)]).toEqual([false, true, true, false, false]);   // he is there from 18:16 at the latest
     const tue = Date.UTC(2026, 11, 8, 11);
     expect(Ruil.hours(tue).opensAt).toBe(Date.UTC(2026, 11, 9, 17));
     expect(Ruil.when(tue)).toBe('Wednesday');
     expect(Ruil.when(Date.UTC(2026, 11, 9, 8))).toBe('today');
     const after = Date.UTC(2026, 11, 10, 11);
     expect(Ruil.hours(after).opensAt).toBeGreaterThan(Date.UTC(2026, 11, 13, 23));
+  });
+  it('says 18:00 but comes 1 second to 15 minutes later, a different time each week, the same for everyone (Gandalf, 9 Dec)', () => {
+    const late = new Set<number>();
+    for (let w = 2971; w < 3171; w++) {
+      const base = Date.UTC(2026, 11, 7) + (w - 2971) * 7 * 86400e3 + 12 * HOUR;   // midday on Monday of that week
+      const h = Ruil.hours(base), d = h.arrivesAt - h.opensAt;
+      expect(d).toBeGreaterThanOrEqual(1000);
+      expect(d).toBeLessThanOrEqual(15 * 60 * 1000);
+      expect(Ruil.hours(h.opensAt).open).toBe(false);                      // at the told time he is not there yet
+      expect(Ruil.hours(h.arrivesAt - 1).open).toBe(false);
+      expect(Ruil.hours(h.arrivesAt).open).toBe(true);
+      expect(Ruil.hours(h.opensAt + 15 * 60 * 1000).open).toBe(true);
+      late.add(d);
+    }
+    expect(late.size).toBeGreaterThan(100);                                // not one fixed delay
+    expect(Ruil.hours(Date.UTC(2026, 11, 9, 11)).arrivesAt - Date.UTC(2026, 11, 9, 17)).toBe(Ruil.hours(Date.UTC(2026, 11, 8, 11)).arrivesAt - Date.UTC(2026, 11, 9, 17));
   });
   it('comes once a week on a random day, never two days in a row, and the rules agree', () => {
     const days = new Set<number>();
@@ -339,7 +360,7 @@ describe('Weekend Trader', () => {
       expect(r.cards.length).toBeGreaterThan(0);
       kinds.add(r.kind); prizes.add(r.prize);
     }
-    expect(kinds.size).toBe(3);
+    expect(Array.from(kinds)).toEqual(['value']);   // one kind of ask now: slabs worth 150.000 together (Gandalf, 9 Dec)
     expect(prizes.size).toBeGreaterThan(10);
     expect(prizes.has('protector')).toBe(true);
   });
@@ -390,21 +411,27 @@ describe('Weekend Trader', () => {
     const back = await taken();
     expect(back.map((x: any) => x.cert).sort()).toEqual(certs);
     expect(back.every((x: any) => x.studio.case === 'red' && !('paid' in x))).toBe(true);
-    expect(await taken()).toHaveLength(r.count);
+    expect(await taken()).toHaveLength(ids.length);
     coins(1000000);
     expect((await M.buy(back[0].id)).slab.cert).toBe(back[0].cert);
-    expect(await taken()).toHaveLength(r.count - 1);
+    expect(await taken()).toHaveLength(ids.length - 1);
   });
   it('every kind of request can be filled, and only with what he asks', () => {
     const seen = new Set<string>();
-    for (let week = 2900; seen.size < 3; week++) {
+    for (let week = 2900; seen.size < 1; week++) {
       const r = Ruil.visit(week).requests[0];
       if (seen.has(r.kind)) continue;
       seen.add(r.kind);
       const ids = handIn(r), sellOf = () => 100000;
-      expect(Ruil.check(me(), r, ids, sellOf).slabs).toHaveLength(r.count);
+      expect(Ruil.check(me(), r, ids, sellOf).slabs).toHaveLength(ids.length);
       expect(Ruil.check(me(), r, ids, () => 1).error).toMatch(/at least/);
-      expect(Ruil.check(me(), r, ids.slice(1), sellOf).error).toBeTruthy();
+      expect(Ruil.check(me(), r, r.upTo ? [] : ids.slice(1), sellOf).error).toBeTruthy();
+      if (r.upTo) {   // any number from 1 to count works, one more than count does not, and what they sell for is what counts
+        expect(Ruil.check(me(), r, ids.slice(1), () => 150000).slabs).toHaveLength(ids.length - 1);   // fewer is fine when they are worth enough
+        expect(Ruil.check(me(), r, ids.concat('x'), sellOf).error).toBeTruthy();
+        expect(Ruil.check(me(), r, ids.slice(0, 2), () => 74999).error).toMatch(/at least/);
+        expect(Ruil.check(me(), r, ids.slice(0, 2), () => 75000).slabs).toHaveLength(2);
+      }
       if (r.count > 1) expect(Ruil.check(me(), r, ids.map(() => ids[0]), sellOf).error).toBeTruthy();
       const s = slab(ids[0]);
       expect(Ruil.fits({ ...s, listing: 'l1' }, r)).toBe(false);
@@ -427,17 +454,21 @@ describe('Weekend Trader', () => {
   });
   it('no coin printer: a slab you just bought and handed in can not be undone', async () => {
     clock = IN;
-    const r = (await M.ruilVisit()).requests[0], ids = handIn(r);
-    for (const id of ids) await M.quickSell(id);
-    const bought: string[] = [];
-    for (const x of (await M.getStock()).stock.filter((y: any) => r.cards.includes(y.cardId) && y.grade === 10)) {
-      if (bought.length < r.count && Ruil.fits(x, r)) bought.push((await M.buy(x.id)).slab.id);
-    }
-    expect(bought).toHaveLength(r.count);
-    const before = me().coins;
-    expect((await M.ruilTrade(0, bought)).slab).toBeTruthy();
-    for (const id of bought) expect((await M.undoBuy(id)).error).toBeTruthy();
-    expect(me().coins).toBe(before);
+    const ask = Sinks.ruil.requests[0], was = ask.minValue;
+    ask.minValue = 1000;                                   // only for this test: any grade 10 slab will do
+    try {
+      const r = (await M.ruilVisit()).requests[0], ids = handIn(r);
+      for (const id of ids) await M.quickSell(id);
+      const bought: string[] = [];
+      for (const x of (await M.getStock()).stock.filter((y: any) => r.cards.includes(y.cardId) && y.grade === 10)) {
+        if (bought.length < 1 && Ruil.fits(x, r)) bought.push((await M.buy(x.id)).slab.id);
+      }
+      expect(bought).toHaveLength(1);
+      const before = me().coins;
+      expect((await M.ruilTrade(0, bought)).slab).toBeTruthy();
+      for (const id of bought) expect((await M.undoBuy(id)).error).toBeTruthy();
+      expect(me().coins).toBe(before);
+    } finally { ask.minValue = was; }
   });
   it('the rules repeat the same opening time', () => {
     expect(rules()).toContain('>= ' + Sinks.ruil.openHour * HOUR);

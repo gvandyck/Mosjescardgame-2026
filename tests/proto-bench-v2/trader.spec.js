@@ -39,12 +39,16 @@ async function seed(page, extra = 0) {
     const r = (await M.ruilVisit()).requests[0];
     const slab = (id, cardId, grade, finish) => ({ id, cardId, grade, finish, holo: finish !== 'normal', at: 1000 + id.length, cert: 100 + +id.slice(1),
       scores: { centering: grade, corners: grade, surface: grade, print: grade, v: 2 } });
-    const finish = r.finishes.length > 1 ? 'holo' : r.finishes[0];
-    const unfit = window.MosjesMarketPrices.cards().find((c) => r.cards.indexOf(c.id) < 0);
+    /* A sum of slabs (9 Dec): the dearest Fuzzy 10s reach it at once; the one that does not fit is a listed slab. */
+    const finish = r.upTo ? 'dubbel' : r.finishes.length > 1 ? 'holo' : r.finishes[0];
+    const dear = r.upTo ? r.cards.slice().sort((a, b) => window.MosjesMarketPrices.value(b, 10, 'dubbel') - window.MosjesMarketPrices.value(a, 10, 'dubbel')) : r.cards;
+    const unfit = r.upTo ? null : window.MosjesMarketPrices.cards().find((c) => r.cards.indexOf(c.id) < 0);
     window.MosjesSave.changeMe((p) => {
-      for (let i = 0; i <= r.count; i++) p.slabs.push(slab('t' + i, r.cards[i % r.cards.length], 10, finish));
-      p.slabs.push(slab('t9', unfit ? unfit.id : r.cards[0], unfit ? 10 : 5, 'normal'));
-      for (let i = 0; i < more; i++) p.slabs.push(slab('x' + i, r.cards[i % r.cards.length], 10, finish));
+      for (let i = 0; i <= r.count; i++) p.slabs.push(slab('t' + i, dear[i % dear.length], 10, finish));
+      const odd = slab('t9', unfit ? unfit.id : r.cards[0], unfit ? 10 : 5, 'normal');
+      if (r.upTo) odd.listing = 'l1';
+      p.slabs.push(odd);
+      for (let i = 0; i < more; i++) p.slabs.push(slab('x' + i, dear[i % dear.length], 10, finish));
       p.coins = 400000;
       window.MosjesLevel.settle(p);
       p.xp.seen = window.MosjesLevel.of(p);
@@ -78,7 +82,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await page.locator('[data-pick]').click();
       await expect(page.locator('.tr-pk')).toHaveCount(asked.count + 1);   // the one that doesn't fit is not shown
       await expect(page.locator('[data-next]')).toBeDisabled();
-      for (let i = 0; i < asked.count; i++) await page.locator('.tr-pk').nth(i).click();
+      for (const id of (await page.locator('.tr-pk').evaluateAll((l) => l.map((b) => b.dataset.slab))).slice(0, asked.count)) await page.locator('.tr-pk[data-slab="' + id + '"]').click();
       await expect(page.locator('.tr-pk.on')).toHaveCount(asked.count);
       await expect(page.locator('[data-next]')).toBeEnabled();
       await shot(page, 'trader-pick-' + name);
@@ -182,7 +186,8 @@ for (const [name, viewport, mobile] of SIZES) {
 
       await page.evaluate(() => window.Shell.go('trader'));
       await page.locator('[data-pick]').click();
-      for (let i = 0; i < asked.count; i++) await page.locator('.tr-pk').nth(i).click();
+      await expect(page.locator('.tr-pk').first()).toBeVisible();
+      for (const id of (await page.locator('.tr-pk').evaluateAll((l) => l.map((b) => b.dataset.slab))).slice(0, asked.count)) await page.locator('.tr-pk[data-slab="' + id + '"]').click();
       await doubleTap(page, page.locator('[data-next]'), mobile);
       await expect(page.locator('.tr-warn')).toContainText('You lose');
       await page.waitForTimeout(500);

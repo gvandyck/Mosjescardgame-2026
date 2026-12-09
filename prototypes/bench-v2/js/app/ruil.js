@@ -3,7 +3,8 @@
    ObbyHouse autograph, its own version, never for sale. Nothing is destroyed: he puts the slabs he took on the Market a
    week later (the market service holds them). Gandalf, 8 Dec: one request a visit; never two days in a row.
    Numbers: js/app/sinks-config.js `ruil`. Pure: clock, cards, prices and dice come in.
-   MosjesRuil.hours(now) → { week, open, opensAt, closesAt } (opensAt/closesAt: this visit, or the next one)
+   MosjesRuil.hours(now) → { week, open, opensAt, arrivesAt, closesAt } (opensAt = the time players are told, arrivesAt = when he really
+   is there, 1 s to 15 min later; opensAt/closesAt: this visit, or the next one)
    MosjesRuil.dayOf(week) → his day, 0 = Monday · when(now) → 'today' | 'Thursday' | 'Sunday 20 Dec'
    MosjesRuil.visit(week) → { week, requests: [{ kind, label, count, minGrade, finishes, cards, minValue, prize }] }
    MosjesRuil.clean(requests) → a checked copy of a stored request list, or null (online: strangers can write it)
@@ -34,15 +35,21 @@
     return d === 0 && !((week - 1) in fixed) && roll(week - 1) === 6 ? 1 + (week % 5) : d;
   }
 
+  /* He says 18:00 but always comes a little later: 1 second to 15 minutes, a different time each week, the same for everyone
+     (Gandalf, 9 Dec). Only the game keeps to it: the rules already allow an hour of slack around his opening time. */
+  const LATE_MIN = 1000, LATE_SPAN = 899001;
+  const lateBy = (week) => LATE_MIN + (((week * 7919) % 1000003) * 104729 + 13) % LATE_SPAN;
+
   function hours(now) {
     const c = C(), t = T(), week = t.weekNo(now);
     const inWeek = (n) => {   // the visit n weeks from this one
       const day = t.dayStart(t.weekStart(now) + (n * 7 + dayOf(week + n)) * t.DAY + 12 * t.HOUR);
       return { opensAt: day + c.openHour * t.HOUR, closesAt: t.nextDay(day + 12 * t.HOUR) };
     };
-    let v = inWeek(0);
-    if (now >= v.closesAt) v = inWeek(1);
-    return { week, open: now >= v.opensAt && now < v.closesAt, opensAt: v.opensAt, closesAt: v.closesAt };
+    let v = inWeek(0), n = 0;
+    if (now >= v.closesAt) { v = inWeek(1); n = 1; }
+    const arrivesAt = v.opensAt + lateBy(week + n);   // opensAt is what players are told; he is there from arrivesAt
+    return { week, open: now >= arrivesAt && now < v.closesAt, opensAt: v.opensAt, arrivesAt, closesAt: v.closesAt };
   }
 
   /* The day he comes next, as a player reads it. A week or more ahead gets the date too. */
@@ -79,6 +86,11 @@
       r.cards = all.filter((c) => c.kind === 'mosje' && c.type === type).map((c) => c.id);
       of = ' of ' + type + ' cards';
       r.label = slabs + of;
+    } else if (rule.kind === 'value') {
+      /* 9 Dec (Gandalf): the slabs you hand in must sell for this much TOGETHER: 1 to `count` slabs, any card. */
+      r.cards = all.map((c) => c.id);
+      r.upTo = true;
+      r.label = 'Slabs worth ' + String(r.minValue).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' together';
     } else {
       r.cards = all.map((c) => c.id);
       r.label = slabs;
@@ -109,16 +121,17 @@
     const words = (a) => Array.isArray(a) && a.length > 0 && a.every((x) => typeof x === 'string' && x.length > 0);
     const sound = (r) => !!r && typeof r.kind === 'string' && typeof r.label === 'string' && r.label.length <= 80
       && Number.isInteger(r.count) && num(r.count, 1, 5) && num(r.minGrade, 1, 10) && num(r.minValue, 0, 1e9)
-      && known.has(r.prize) && words(r.cards) && words(r.finishes);
-    return list.every(sound) ? list.map((r) => ({ kind: r.kind, label: r.label, count: r.count, minGrade: r.minGrade,
-      minValue: r.minValue, finishes: r.finishes.slice(), cards: r.cards.slice(), prize: r.prize })) : null;
+      && (r.upTo === undefined || typeof r.upTo === 'boolean') && known.has(r.prize) && words(r.cards) && words(r.finishes);
+    return list.every(sound) ? list.map((r) => Object.assign({ kind: r.kind, label: r.label, count: r.count, minGrade: r.minGrade,
+      minValue: r.minValue, finishes: r.finishes.slice(), cards: r.cards.slice(), prize: r.prize }, r.upTo ? { upTo: true } : {})) : null;
   }
 
   const fits = (s, r) => !!s && !s.ruil && !s.listing && r.cards.indexOf(s.cardId) >= 0 && s.grade >= r.minGrade && r.finishes.indexOf(finishOf(s)) >= 0;
 
   function check(p, r, ids, sellOf) {
     const list = Array.from(new Set(ids || [])).map((id) => ((p && p.slabs) || []).find((s) => s.id === id));
-    if (list.length !== r.count || (ids || []).length !== r.count) return { error: 'He wants ' + r.label + '.' };
+    const wrong = r.upTo ? !list.length || list.length > r.count : list.length !== r.count;   // upTo: any number from 1 to count
+    if (wrong || (ids || []).length !== list.length) return { error: 'He wants ' + r.label + '.' };
     if (list.some((s) => !s)) return { error: 'One of those slabs is not in your vault.' };
     if (list.some((s) => s.listing)) return { error: 'One of those slabs is listed for players. Cancel the listing first.' };
     if (list.some((s) => !fits(s, r))) return { error: 'One of those slabs is not what he asks: ' + r.label + '.' };

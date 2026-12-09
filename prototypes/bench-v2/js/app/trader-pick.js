@@ -14,8 +14,8 @@
   const these = (n) => (n === 1 ? 'this slab' : 'these ' + esc(n));
 
   function pickView(p, fitting) {
-    const r = st.r, sum = total(), short = r.count - st.ids.length;
-    const why = short > 0 ? 'Pick ' + short + (st.ids.length ? ' more' : '') : sum < r.minValue ? 'Not enough yet' : '';
+    const r = st.r, sum = total(), short = r.upTo ? (st.ids.length ? 0 : 1) : r.count - st.ids.length;
+    const why = short > 0 ? (r.upTo ? 'Pick your slabs' : 'Pick ' + short + (st.ids.length ? ' more' : '')) : sum < r.minValue ? 'Not enough yet' : '';
     return (st.msg ? '<p class="mk-msg" role="status">' + esc(st.msg) + '</p>' : '') +
       '<div class="tr-vault">' + fitting.map((s) => {
         const on = st.ids.indexOf(s.id) >= 0;
@@ -23,9 +23,9 @@
           esc(global.MosjesMarketUI.cardName(s.cardId) + ', grade ' + s.grade + ', sells for ' + st.values[s.id]) + '">' +
           S().slab(s, { width: 'var(--tr-pk)' }) + '<span>' + T().num(st.values[s.id]) + '</span></button>';
       }).join('') + '</div>' +
-      '<div class="glass tr-foot"><div class="tr-total"><span>' + (r.count === 1 ? 'It sells for' : 'Together they sell for') +
+      '<div class="glass tr-foot"><div class="tr-total"><span>' + (r.count === 1 && !r.upTo ? 'It sells for' : 'Together they sell for') +
       '</span><b data-total>' + T().num(sum) + '</b></div>' +
-      '<button class="btn primary big" data-next' + (why ? ' disabled' : '') + '>' + (why || 'Trade ' + these(r.count)) + '</button></div>';
+      '<button class="btn primary big" data-next' + (why ? ' disabled' : '') + '>' + (why || 'Trade ' + these(r.upTo ? st.ids.length : r.count)) + '</button></div>';
   }
 
   function sureView(p) {
@@ -49,7 +49,7 @@
   }
 
   async function render(el) {
-    const title = () => (st.step === 'sure' ? 'Sure?' : st.step === 'done' ? 'Traded' : 'Pick ' + (st.r.count === 1 ? 'a slab' : st.r.count + ' slabs'));
+    const title = () => (st.step === 'sure' ? 'Sure?' : st.step === 'done' ? 'Traded' : 'Pick ' + (st.r.upTo ? 'your slabs' : st.r.count === 1 ? 'a slab' : st.r.count + ' slabs'));
     if (!st.r) {
       el.innerHTML = T().page('Daggoe Van Obby', 'trader', '<p class="mk-loading">Loading…</p>');
       const v = await M().ruilVisit();
