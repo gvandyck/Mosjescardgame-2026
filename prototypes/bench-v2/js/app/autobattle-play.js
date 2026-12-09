@@ -34,6 +34,7 @@
         }
         st.actions.push(a);
         if (global.MosjesWear) global.MosjesWear.track(s, next, a, actor);
+        if (global.MosjesBattleRecord) global.MosjesBattleRecord.track(s, next, a, actor);
         s = next;
       }
       st.g = s; st.pick = null;

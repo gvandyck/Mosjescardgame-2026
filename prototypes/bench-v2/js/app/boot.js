@@ -67,6 +67,7 @@
     return out;
   }
   UI.onGameOver = function (s) {
+    if (global.MosjesBattles) global.MosjesBattles.finished(s);   // battle tracking (9 Dec): every kind of fight, never throws, never waits
     if (UI.st.auto && global.MosjesAutoPlay) { global.MosjesAutoPlay.over(s); heat(s); return; }   // Auto battle (3 Dec)
     const mode = UI.st.mode, wears = (mode === 'bot' || mode === 'hot') && global.MosjesWear;
     if (!Save.current() || (mode !== 'bot' && !wears)) return;

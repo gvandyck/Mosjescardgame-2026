@@ -51,6 +51,7 @@
       turnLimit: st.auto ? window.MosjesAutoRules.TURN_LIMIT : st.limit, tieBreak: st.auto ? 'ko' : null });
     st.viewer = 0; st.pick = null; st.ended = false; st.rating = {}; st.actions = []; st.errors = []; st.reward = null; st.recorded = false; st.wear = null; st.fxOverDone = false;
     if (window.MosjesWear) window.MosjesWear.reset();
+    if (window.MosjesBattleRecord) window.MosjesBattleRecord.reset();
     gameView();
     UI.closeSheet();
     UI.render();
@@ -83,6 +84,7 @@
     }
     st.actions.push(action); // with the seed, this replays the game exactly (UI.debugReport)
     if (window.MosjesWear) window.MosjesWear.track(prev, next, action, actor);   // which of your cards were played (wear, 2 Dec)
+    if (window.MosjesBattleRecord) window.MosjesBattleRecord.track(prev, next, action, actor);   // cards played, for the battle record (9 Dec)
     st.g = next;
     st.pick = null;
     UI.queuePopups(prev, next, action, actor);

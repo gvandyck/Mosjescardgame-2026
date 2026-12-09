@@ -417,6 +417,43 @@ service cloud.firestore {
       allow delete: if isMe(uid);
     }
 
+    // Battle records (9 Dec 2026, js/app/battle-store.js + battle-record.js, docs/proto-bench-v2/BATTLES.md): one small document per
+    // finished fight, so Gandalf can see later which decks did well. You write your own, once: create only, never changed or deleted.
+    // Only the accounts on the allowlist (Gandalf) read them, never your friends. The rules can't see the game, so they refuse what
+    // can't be a real fight: made-up fields, a wrong id, a start time that isn't now-ish, a winner that doesn't fit how it ended,
+    // and anything big. A friend can still invent a believable fight (friends' honour, like the rest).
+    function cardText(t, min) { return t is string && t.size() >= min && t.size() <= 1200 && t.matches('[a-z0-9:,-]*'); }
+    function koCount(n) { return n is int && n >= 0 && n <= 9; }
+    function endFits(d) {
+      return (d.end == 'ko' && d.winner != null && d.ko[d.winner] >= 3)
+        || (d.end == 'nomosje' && d.winner != null)
+        || (d.end == 'limit' && (d.winner == null
+             ? (d.mode != 'auto' || d.ko[0] == d.ko[1])
+             : (d.mode == 'auto' && d.ko[d.winner] > d.ko[1 - d.winner])));
+    }
+    function validBattle(d, id) {
+      return d.keys().hasOnly(['v', 'uid', 'name', 'at', 'mode', 'seed', 'n0', 'n1', 'l0', 'l1', 'd0', 'd1', 'winner', 'end', 'turns', 'ko', 'first', 'p0', 'p1'])
+        && d.keys().hasAll(['v', 'uid', 'name', 'at', 'mode', 'seed', 'n0', 'n1', 'l0', 'l1', 'd0', 'd1', 'winner', 'end', 'turns', 'ko', 'first', 'p0', 'p1'])
+        && d.v == 1 && d.uid == request.auth.uid && d.at is int && id == d.uid + '_' + string(d.at)
+        && d.at >= request.time.toMillis() - 2592000000 && d.at <= request.time.toMillis() + 300000   // started within the last 30 days
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
+        && d.mode in ['bot', 'auto', 'watch'] && d.end in ['ko', 'nomosje', 'limit']
+        && d.seed is string && d.seed.size() <= 40
+        && d.n0 is string && d.n0.size() <= 40 && d.n1 is string && d.n1.size() <= 40
+        && d.l0 is string && d.l0.size() <= 60 && d.l1 is string && d.l1.size() <= 60
+        && cardText(d.d0, 5) && cardText(d.d1, 5) && cardText(d.p0, 0) && cardText(d.p1, 0)
+        && (d.winner == null || d.winner == 0 || d.winner == 1)
+        && d.turns is int && d.turns >= 2 && d.turns <= 600 && (d.mode != 'auto' || d.turns <= 61)
+        && d.ko is list && d.ko.size() == 2 && koCount(d.ko[0]) && koCount(d.ko[1])
+        && d.first is int && (d.first == 0 || d.first == 1)
+        && endFits(d);
+    }
+    match /benchBattles/{id} {
+      allow read: if owner();
+      allow create: if signedIn() && validBattle(request.resource.data, id);
+      allow update, delete: if false;
+    }
+
     // Supply (7 Dec 2026, js/market/supply-fire.js): how many of each card and version a player holds, for market prices.
     // Only counts; everyone signed in reads them, you write your own.
     match /benchSupply/{uid} {
