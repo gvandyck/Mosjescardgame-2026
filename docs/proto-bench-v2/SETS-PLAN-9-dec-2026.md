@@ -74,7 +74,7 @@ Legend: `#0xx` = in the game now · **planned** = in NEW-EFFECTS, not built · *
 - **Shadowboxen** · Special Energy · Gandoe set (Destroyer). Attach only to a Gandoe. While this is attached to him: his attacks do +10.
 - **Knijpkat** · Piecie · Tool · Gear · cost 1 · Michelle set (Iron Tuk). Attach to a Michelle. At the end of your turn, remove 10 damage from her.
 - **Thuiszorg** · Snelle · cost 1 · Michelle set (Tuk). Your opponent's turn, after one of your Michelles takes damage from an attack: remove 20 damage from her.
-- **Turblow** · Special Energy · Aad set. Attach only to an Aad. When you attach this: search your deck for a tool and attach it to him. Shuffle your deck.
+- **Turblow** · Special Energy · substance (like Coert's Bong) · Aad set. What it is: the homemade brass bong Aad (Gandalf's dad) built: weed in the bowl on top, a button starts a motor that pulls the vapor into the chamber, cooled vapor comes out of the side mouthpiece (mechanical cooling). Attach only to an Aad. When you attach this: search your deck for a tool and attach it to him. Shuffle your deck.
 - **Terras Aad** · Place · Aad set. Tools that players attach to an Aad cost 1 less Energy.
 - **Rugbybal** · Piecie · Tool · Gear · cost 1 · Alyssa set. Attach to an Alyssa. When she attacks, also put 10 damage on 1 of your opponent's Mosjes on de Bank.
 - **Rugby Training** · Place · Alyssa set. An Alyssa takes 10 less damage from attacks.

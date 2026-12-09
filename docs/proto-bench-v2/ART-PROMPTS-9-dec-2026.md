@@ -21,7 +21,7 @@ No real brand names or logos in any image.
 | Shadowboxen | Special Energy | a neon boxing glove icon throwing a punch, motion lines |
 | Knijpkat | Piecie | a squeezable rubber cat toy being squeezed, little stars popping out, in a cosy living room |
 | Thuiszorg | Snelle | a home care nurse bag with a heart and a cup of tea, by a front door at night |
-| Turblow | Special Energy | **Gandalf: tell me what a Turblow is, then I'll fill this in** |
+| Turblow | Special Energy | a handmade brass cylinder machine with a small bowl on top, a side mouthpiece and a little start button, cool vapor swirling out (Aad's homemade motorised bong) |
 | Terras Aad | Place | a cosy sunny terrace with tables, string lights and a beer on the table, evening |
 | Rugbybal | Piecie | a rugby ball spinning through the air, grass flying, on a floodlit field |
 | Rugby Training | Place | an empty rugby training field with tackle bags and cones, floodlights |
