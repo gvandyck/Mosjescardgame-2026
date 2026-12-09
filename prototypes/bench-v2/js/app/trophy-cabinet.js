@@ -32,5 +32,16 @@
     });
   }
 
-  g.MosjesTrophies = { placed, place, view };
+  /* Hiding De Gouden Mos (9 Dec 2026): a private flag in the trophies map (the database rules bound that map only by size, and
+     the public copy in flex-share.js drops it). Not hidden is the default; nothing is stored until you choose. */
+  const HIDE = 'hideMos';
+  const mosHidden = (p) => !!(p && p.flex && p.flex.trophies && p.flex.trophies[HIDE]);
+  function setMosHidden(p, on) {
+    p.flex = p.flex || {};
+    const t = Object.assign({}, p.flex.trophies);
+    if (on) t[HIDE] = 1; else delete t[HIDE];
+    p.flex.trophies = t;
+  }
+
+  g.MosjesTrophies = { placed, place, view, mosHidden, setMosHidden };
 })(typeof window !== 'undefined' ? window : globalThis);

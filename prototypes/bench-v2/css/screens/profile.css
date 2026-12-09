@@ -83,3 +83,5 @@
 .pf-friend:hover { background: var(--ui-panel-strong); }
 .pf-friend:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }
 .pf-fav { width: 40px; height: 40px; font-size: 14px; }
+.cab-ctl { display: flex; align-items: center; gap: 8px; }
+.cab-ctl .btn { white-space: nowrap; padding-left: 14px; padding-right: 14px; }

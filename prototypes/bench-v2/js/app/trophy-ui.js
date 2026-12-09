@@ -25,11 +25,14 @@
 
   function own(me) {
     const mos = me.flex && me.flex.mos;
-    const top = mos ? mosArt() + '<span>De Gouden Mos</span>'
+    const hid = !!(mos && g.MosjesTrophies.mosHidden(me));
+    const top = hid ? '' : mos ? mosArt() + '<span>De Gouden Mos</span>'
       : '<button class="cab-buy" data-tr-mos aria-label="De Gouden Mos, ' + num(MOS().price) + ' coins">' + mosArt('ghost') + '<span>De Gouden Mos</span>' + price(MOS().price) + '</button>';
     const cells = g.MosjesTrophies.view(me).filter((v) => v.placed || v.reached)
       .map((v) => cell(v.id, v.placed, v.placed ? '' : '<small>' + price(g.MosjesSinks.flex.trophies.price[v.reached - 1]) + '</small>', true));
-    return '<div class="pf-show-hd"><small>Trophy cabinet</small><button class="btn pf-choose" data-tr-all>All trophies</button></div>' + cabinet(top, cells);
+    return '<div class="pf-show-hd"><small>Trophy cabinet</small><span class="cab-ctl">' +
+      (mos ? '<button class="btn pf-choose" data-tr-hide>' + (hid ? 'Show Mos' : 'Hide Mos') + '</button>' : '') +
+      '<button class="btn pf-choose" data-tr-all>All trophies</button></span></div>' + cabinet(top, cells);
   }
 
   /* ---------- the pop-ups (the one shared dialog, js/app/confirm.js) ---------- */
@@ -104,6 +107,10 @@
       const t = ev.target.closest('[data-tr]');
       if (t) { trophy(t.dataset.tr, redraw); return; }
       if (ev.target.closest('[data-tr-all]')) { all(redraw); return; }
+      if (ev.target.closest('[data-tr-hide]')) {
+        Save.changeMe((q) => g.MosjesTrophies.setMosHidden(q, !g.MosjesTrophies.mosHidden(q)));
+        redraw(); return;
+      }
       if (ev.target.closest('[data-tr-mos]')) mos(redraw);
     };
   }

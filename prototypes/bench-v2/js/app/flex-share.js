@@ -15,8 +15,10 @@
 
   function summary(p) {
     const w = Shop().worn(p), flex = p.flex || {}, own = (flex.own || {})[w.pic];
+    const hide = !!(flex.trophies && flex.trophies.hideMos), tro = Object.assign({}, flex.trophies);   // hidden Gouden Mos: friends get no Mos
+    delete tro.hideMos;
     return { pic: w.pic, frame: w.frame, picNo: (own && own.no) || 0, sleeve: w.sleeve, mat: w.mat,
-      trophies: Object.assign({}, flex.trophies), mos: flex.mos || 0, slots: Shop().slots(p), updatedAt: Date.now() };
+      trophies: tro, mos: hide ? 0 : flex.mos || 0, slots: Shop().slots(p), updatedAt: Date.now() };
   }
 
   /* Showcase slabs 4 and on, 3 per page, drawn by the profile's own summary so both always have the same shape. */
