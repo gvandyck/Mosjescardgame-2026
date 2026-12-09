@@ -22,7 +22,7 @@
 
   /* The face only (one clipped layer stack). opts.cls: extra classes.
      9 Dec 2026 (PACKS-SPLIT): a booster shows its own name (ECLIPSE, FROSTY, DUURE) over BOOSTER PACK, in its own colours
-     (pk.look: eclipse / frost / gold); no flavour line, no pill. The free daily pack keeps its own face. */
+     (pk.look: eclipse / frost / gold); no flavour line, no pill. A pack may add pk.perk: one short line on the lower part (Duure: "2× CHANCE OF A 10"). The free daily pack keeps its own face. */
   const ART = { eclipse: '', frost: '-frost', gold: '-gold' };
   function face(pk, opts) {
     opts = opts || {};
@@ -31,7 +31,8 @@
       '<img class="ep-l" src="img/eclipse-art' + sfx + '.svg" alt="" draggable="false">' +
       '<span class="ep-text"><i class="ep-tear">◂ TEAR HERE</i>' +
         '<i class="ep-game">OBBY CARD GAME</i><b class="ep-name">' + esc(pk.free ? 'MOSJES' : pk.face || 'MOSJES') + '</b><i class="ep-kind">' + (pk.free ? 'FREE DAILY PACK' : 'BOOSTER PACK') + '</i>' +
-        (pk.free ? '<span class="ep-pill">' + esc(pill(pk)) + '</span>' : '') + '</span>' +
+        (pk.free ? '<span class="ep-pill">' + esc(pill(pk)) + '</span>' : '') +
+        (!pk.free && pk.perk ? '<span class="ep-perk">' + esc(pk.perk) + '</span>' : '') + '</span>' +
       '<img class="ep-l ep-crinkle" src="img/eclipse-crinkle.svg" alt="" draggable="false">' +
       '<img class="ep-l" src="img/eclipse-top' + sfx + '.svg" alt="" draggable="false">' +
       '<i class="ep-sheen"></i></span>';
