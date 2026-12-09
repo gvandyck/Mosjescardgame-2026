@@ -52,7 +52,7 @@ Legend: `#0xx` = in the game now · **planned** = in NEW-EFFECTS, not built · *
 - **Youri, The Speedrunner:** #047 Blikje Monsteros · Youri's Beta (old, Piecie) · Youri's Woonkamer (old, Place)
 
 ## New Mosje sets (old 2.0 Mosjes, go after Youri)
-- **Alyssa, Fissa Fissa!:** Perron (old, Place)
+- **Alyssa, Fissa Fissa!:** no key cards yet (Perron became a loose Place, 9 Dec)
 - **AZN Cless, The Wild Card:** #021 ViannaPoes (moved from Cless, The Grinder) · ChestPress (old, Piecie)
 - **Cless, The Teacher:** Kanji Flashcards (old, Snelle) · Homeschool (old, Place)
 - **Coert, KasteLuck:** Tesla (planned, Piecie; name open: real brand) · Toploader (old, Piecie) · Pre-order Market (old, Place)
@@ -65,7 +65,7 @@ Legend: `#0xx` = in the game now · **planned** = in NEW-EFFECTS, not built · *
 - Piecies: Bagga of Greed (old)
 - Substances (own list now, any Mosje): A Mili (old), Straffoe (old), plus the 9 substances in the game
 - Snelle: Frenssen!, Blensen!, Bijna Welloe, Dubbele Temminks, Gevalletje Klakkeloos (all old)
-- Places: Obby #1, Obby #2 (old) · Silverstone (DDR arcade) (old; a Place for Chris, Cless, West and Gandoe, not in a set: Gandalf, 9 Dec)
+- Places: Obby #1, Obby #2 (old) · Perron (old; generic, 9 Dec) · Silverstone (DDR arcade) (old; a Place for Chris, Cless, West and Gandoe, not in a set: Gandalf, 9 Dec)
 
 ## Approved effects (Gandalf, 9 Dec)
 ### Batch 1
@@ -90,3 +90,14 @@ Legend: `#0xx` = in the game now · **planned** = in NEW-EFFECTS, not built · *
 - **Lucky Cóin** · Snelle · cost 0 · Jeffrey set (Silent Gambler). When one of your Jeffreys rolls dice for an attack: roll 1 of those dice again. (Replaces the NEW-EFFECTS Piecie version.)
 - **Autoclicker** · Piecie · Tool · Gear · cost 1 · Jeffrey set (Maple). Attach to a Jeffrey. At the end of your turn, if he did not attack this turn: draw 1.
 - **Silverstone (DDR arcade)** · Place · loose (not a set card). Attacks by a Chris, Cless, West or Gandoe do +10.
+### Batch 3
+- **Zwoele Ming Power** · Piecie · Trick · cost 0 · Ming set. Play only with a Ming in play. Search your deck for a Place, show it and put it into your hand. Shuffle your deck. (Same name as Ming's attack: Gandalf keeps it; it combos with that attack's +20 for a Place played.)
+- **Obby keuken** · Place · Ronald set (Dr. Phill-osoof). A Ronald takes 10 less damage from attacks.
+- **Grip-schoenen** · Piecie · Tool · Gear · cost 1 · West set (Parkour West). Attach to a West. His retreat costs 1 less.
+- **De Daken** · Place · West set (Parkour West). Attacks by a West do +10.
+- **Racestuur** · Piecie · Tool · Gear · cost 1 · West set (Martin). Attach to a West. His attacks do +10.
+- **Track Highscore** · Piecie · Trick · cost 0 · West set (Martin). Play only with a West in play. Draw 1.
+- **Circuit Zandvoort** · Place · West set (Martin). Once during each player's turn, they may retreat a West for free.
+- **Youri's Beta** · Piecie · Tool · Gear · cost 1 · Youri set. Attach to a Youri. When he moves from de Bank to Active: draw 1.
+- **Youri's Woonkamer** · Place · Youri set. A Youri that moved from de Bank to Active this turn: his attacks do +10.
+- **Perron** · Place · loose (generic, Gandalf 9 Dec). At the start of each player's turn, remove 10 damage from their Active Mosje.
