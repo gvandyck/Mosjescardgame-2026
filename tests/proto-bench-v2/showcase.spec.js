@@ -147,9 +147,10 @@ for (const [name, viewport, mobile] of SIZES) {
       await page.locator('.sc-sheet [data-c=no]').click();
 
       await page.locator('#screen [data-tr-mos]').click();
+      await expect(page.locator('.sc-sheet')).toContainText('You would be No. 1.');
       await shot(page, 'mos-' + name, false);
       await yes(page).click();
-      await expect(page.locator('#screen .cab-top')).toContainText('De Gouden Mos');
+      await expect(page.locator('#screen .cab-top')).toContainText('No. 1');
       expect((await me(page)).coins).toBe(2000000 - 1010000);
       await noSideScroll(page);
     });
@@ -173,6 +174,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('#screen .vf.c4 .vf-slab')).toHaveCount(12);
       await expect(page.locator('#screen .cab .cab-cell:not(.empty)')).toHaveCount(5);
       await expect(page.locator('#screen .cab-top')).toContainText('De Gouden Mos');
+      await expect(page.locator('#screen .cab-top')).not.toContainText('No.');
       await expect(page.locator('#screen .vf-hole.rent, #screen .vf-empty, #screen .rentcard, #screen .sc-buy, #screen .sc-price, #screen .cab button')).toHaveCount(0);
       await noSideScroll(page);
       await shot(page, 'friend-' + name);
