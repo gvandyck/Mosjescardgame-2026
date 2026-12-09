@@ -218,7 +218,7 @@ Until then players see only "Take a break, people" with a countdown; Gandalf get
 ---
 
 ## 🔜 Bench v2: next up (7 Dec 2026): read this first for Bench v2 work
-Finish the card art and build the "New Effects" cards on the live Bench v2 (branch `bench-live`). Start with `docs/proto-bench-v2/TODO-ART-7-dec-2026.md`, then the card spec `docs/proto-bench-v2/NEW-EFFECTS-6-dec-2026.md`. "Phase 1" there = art + the cheap cards (see the to-do). New cards start at #77. Merge `origin/bench-live` before every push (other chats push to it).
+Finish the card art and build the "New Effects" cards on the live Bench v2 (branch `bench-live`). Start with `docs/proto-bench-v2/TODO-ART-7-dec-2026.md`, then the card spec `docs/proto-bench-v2/NEW-EFFECTS-6-dec-2026.md`. "Phase 1" there = art + the cheap cards (see the to-do). Card numbers go per set since 9 Dec (`docs/proto-bench-v2/CARD-NUMBERS.md`): new cards go at the end as a new set. Merge `origin/bench-live` before every push (other chats push to it).
 
 ---
 

@@ -23,7 +23,7 @@ Unused Mosje art: Binti The Creator, Chris The All-Rounder (+ALT), Cless Teacher
 Do not use (Gandalf's call): `Place The Boxing Ring.jpg`, `De box.jpeg`, `place-Quest Haven.jpeg`, `place-Quest Haven ALT.jpeg`.
 
 ## 4. Cards in the New Effects doc still to build
-Part 1 and 2: Doorschuiven, Roddelen, Naar Huis, Opnieuw delen toch?!, Schetsboek, Lucky Cóin, Tweede Adem, Touwtjespringen, Jeffrey's Plates, Boxing Gloves, Sleutelpuntje, Call of the Welloes, Tesla, Skiffa, Dierenasiel; plus the changed Mosjes (Sample, Te Veel Tokens, Nu even niet!). Numbers start at #77. Gandalf said "just add the cards": no phases.
+Part 1 and 2: Doorschuiven, Roddelen, Naar Huis, Opnieuw delen toch?!, Schetsboek, Lucky Cóin, Tweede Adem, Touwtjespringen, Jeffrey's Plates, Boxing Gloves, Sleutelpuntje, Call of the Welloes, Tesla, Skiffa, Dierenasiel; plus the changed Mosjes (Sample, Te Veel Tokens, Nu even niet!). Numbers: the next free number at the end of the list (per-set numbers since 9 Dec, see `CARD-NUMBERS.md`; the numbers above are the old ones). Gandalf said "just add the cards": no phases.
 
 ## 5. From the "New Effects" chat (claude.ai share, read 6 Dec): what it says
 - **"Phase 1" in that chat's Claude Code prompt = the art plus the cheap cards** (rename, Schetsboek, Tweede Adem, Touwtjespringen, Boxing Gloves, Jeffrey's Plates, Doorschuiven, Opnieuw delen toch?!, Sleutelpuntje). Phase 2 = cards that need a small engine change (Skiffa, Dierenasiel, Tesla, Te Veel Tokens, Nu even niet!, Lucky Cóin, Roddelen, Naar Huis, Call of the Welloes). Phase 3 = Sample (plan first, show Gandalf).

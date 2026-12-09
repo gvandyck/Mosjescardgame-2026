@@ -38,7 +38,7 @@ for (const [name, viewport, mobile] of SIZES) {
 
       await page.fill('.ci-search', 'iron tuk');
       await expect(page.locator('.ci-list tbody tr:visible')).toHaveCount(1);
-      await expect(page.locator('.ci-list tbody tr:visible')).toContainText('#003');
+      await expect(page.locator('.ci-list tbody tr:visible')).toContainText('#005');
       await page.fill('.ci-search', 'zzzz');
       await expect(page.locator('.ci-empty')).toBeVisible();
       expect(errors).toEqual([]);

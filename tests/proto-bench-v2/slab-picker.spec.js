@@ -34,7 +34,8 @@ test('Slab a card: card-number order, the Wavey is shown and a tap picks it', as
 
   const order = await page.$$eval('#screen [data-pick]', (all) => all.map((b) => window.MosjesEngine.def(b.dataset.pick).number));
   expect(order, 'same order as the Collection: by card number').toEqual(order.slice().sort((a, b) => a - b));
-  await expect(tile, 'Martin #011 is on the first screen').toBeInViewport();
+  await tile.scrollIntoViewIfNeeded();   // Martin is #035 since the per-set numbers (9 Dec), not on the first screen any more
+  await expect(tile).toBeInViewport();
   await expect(tile.locator('.fin-tag-wavey')).toHaveText('Wavey');
   await expect(page.locator('#screen [data-do=seal]'), 'nothing picked: no fixed price yet').toHaveText('Send to grading · from 50 coins');
   if (SHOTS) await page.screenshot({ path: SHOTS + '/slab-picker.png' });
