@@ -1,5 +1,7 @@
 # Bench v2: three booster packs (Gandalf, 9 Dec 2026)
 
+Pack face mockups: design canvas "MOSJES booster packs: Eclipse, Frost, Gold" (https://claude.ai/artifact/5rTn2pqqxHGV4aLKbFJK4r): the big name on the face is the pack name (ECLIPSE, FROSTY, DUURE) with "BOOSTER PACK" under it; no flavour line and no "5 CARDS · SET 1".
+
 **For Claude Code.** Build this after the sets plan (`SETS-PLAN-9-dec-2026.md`, branch `card/sets-9-dec`), because it uses
 the new cards. Today there is one booster (`obby-crew`) that holds every card. Make it three packs. Do not go live
 until Gandalf says so.
@@ -9,7 +11,7 @@ until Gandalf says so.
 |---|---|---|---|
 | **Eclipse Booster** (black) | the current Eclipse pack: black, dark grey, Obby red | 100 coins, 5 cards (as now) | the Black list below |
 | **Frost Booster** (white) | the same pack layout in white / silver / grey / frost | 100 coins, 5 cards | the Frost list below |
-| **Gold Booster** | the same pack layout in gold | **500 coins**, 5 cards | every card of both lists |
+| **Duure Booster** (gold) | the same pack layout in gold | **500 coins**, 5 cards | every card of both lists |
 
 - **Black and Frost are even (about 75 cards each), split by friend** (Gandalf chose this): every friend's Mosje sets stay
   whole in one pack, so a set is never split between packs, and both packs hold Mosjes of all three types (each pack
