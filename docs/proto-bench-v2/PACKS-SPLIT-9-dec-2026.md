@@ -10,7 +10,7 @@ until Gandalf says so.
 | Pack | Look | Price | Holds |
 |---|---|---|---|
 | **Eclipse Booster** (black) | the current Eclipse pack: black, dark grey, Obby red | 100 coins, 5 cards (as now) | the Black list below |
-| **Frost Booster** (white) | the same pack layout in white / silver / grey / frost | 100 coins, 5 cards | the Frost list below |
+| **Frosty Booster** (white) | the same pack layout in white / silver / grey / frost | 100 coins, 5 cards | the Frost list below |
 | **Duure Booster** (gold) | the same pack layout in gold | **500 coins**, 5 cards | every card of both lists |
 
 - **Black and Frost are even (about 75 cards each), split by friend** (Gandalf chose this): every friend's Mosje sets stay
@@ -25,8 +25,16 @@ until Gandalf says so.
 - **Remove the "5 CARDS · SET 1" text** from the booster pack face (all packs). The `booster.cards` / `booster.set`
   placeholders in `data/packs.json` then have no text on the pack.
 - Pull weights, price groups and the shiny slot stay as they are; only the pool per pack changes.
-- **Frost and Gold looks are not drawn yet.** Re-colour the Eclipse pack (same layout, `js/eclipse/`) and show Gandalf
-  before it goes live (CLAUDE.md: don't invent a look without him). The black one stays as it is.
+- **Looks: approved by Gandalf (9 Dec)** on the canvas above. Same pack, same layers and rip; only the colours change:
+  - Art layers (recoloured from `img/eclipse-art.svg` / `img/eclipse-top.svg`, already in the repo):
+    Frosty `img/eclipse-art-frost.svg` + `img/eclipse-top-frost.svg`; Duure `img/eclipse-art-gold.svg` + `img/eclipse-top-gold.svg`.
+    Eclipse keeps `img/eclipse-art.svg` + `img/eclipse-top.svg`. The crinkle layer is shared.
+  - Big name on the face = the pack name: **ECLIPSE**, **FROSTY**, **DUURE** (was MOSJES), at 16cqw (was 17.5) so ECLIPSE fits.
+    The line under it is **BOOSTER PACK** on all three. **Remove the flavour line** ("Voor de echte Mosjes") and the pill.
+  - Text colours (css/eclipse.css, per pack class):
+    Eclipse: as now. Frosty: tear rgba(40,62,86,.7), game rgba(34,52,74,.75), name #16263a with text-shadow 0 0 6cqw rgba(255,255,255,.9),
+    kind #4f6f90. Duure: tear rgba(255,233,168,.75), game rgba(255,236,180,.85), name #ffe9a8 with text-shadow 0 0 6cqw rgba(245,179,1,.55), kind #e8c25a.
+  - Pack names in the Store: Eclipse Booster, Frosty Booster, Duure Booster. The free daily pack keeps its own face.
 - Store: three pack tiles; each pack's "Cards in this pack" list shows only its own cards.
 
 ## Black: Eclipse Booster (about 72 cards + 3 Basic Energy)
@@ -46,7 +54,7 @@ until Gandalf says so.
 - Places (6): Bank Chilling · Zo is Natuur · Dooie Boel · Perron · Obby #1 · Obby #2
 - Piecies (5): Protein Shake · Broodje Döner · Warm Kannetje Melk · Laat me chillen! · Malibu Cola
 
-## Frost: Frost Booster (about 74 cards + 3 Basic Energy)
+## Frost: Frosty Booster (about 74 cards + 3 Basic Energy)
 **Mosje sets (47):**
 - Coert: Coert, The Hawaiian Tech Savant · Hawaiishirt · Coert's Bong · Texas Pizza · FPS Coert · Mouse · Night Vision · Flightsim Coert · Yoke & Pedals · De Cockpit · Coert, KasteLuck · Tezloezoe · Toploader · Pre-order Market · Boosterpackkie
 - Cless: Cless, The Grinder · Late Night clicks · AZN Cless, The Wild Card · ViannaPoes · ChestPress · Cless, The Teacher · Kanji Flashcards · Homeschool
