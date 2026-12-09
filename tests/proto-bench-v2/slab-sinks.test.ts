@@ -312,17 +312,20 @@ const handIn = (r: any) => {
 };
 
 describe('Weekend Trader', () => {
-  it('is in town one evening, 18:00 to midnight, Amsterdam: first on Wednesday 9 December', () => {
+  it('is in town one evening, 18:30 to midnight, Amsterdam: first on Wednesday 9 December', () => {
     const at = (d: number, h: number, m = 0) => Ruil.hours(Date.UTC(2026, 11, d, h - 1, m)).open;
-    expect([at(9, 17, 59), at(9, 18, 16), at(9, 23, 59), at(10, 0), at(11, 19)]).toEqual([false, true, true, false, false]);   // he is there from 18:16 at the latest
+    expect([at(9, 17, 59), at(9, 18, 46), at(9, 23, 59), at(10, 0), at(11, 19)]).toEqual([false, true, true, false, false]);   // he is there from 18:46 at the latest
     const tue = Date.UTC(2026, 11, 8, 11);
-    expect(Ruil.hours(tue).opensAt).toBe(Date.UTC(2026, 11, 9, 17));
+    expect(Ruil.hours(tue).opensAt).toBe(Date.UTC(2026, 11, 9, 17, 30));
     expect(Ruil.when(tue)).toBe('Wednesday');
     expect(Ruil.when(Date.UTC(2026, 11, 9, 8))).toBe('today');
+    const h0 = Ruil.hours(tue);
+    expect([Ruil.hours(h0.opensAt - 1).late, Ruil.hours(h0.opensAt).late, Ruil.hours(h0.arrivesAt - 1).late, Ruil.hours(h0.arrivesAt).late]).toEqual([false, true, true, false]);   // "he is running a bit late" only in between
+    expect(Ruil.told(tue)).toBe('18:30');   // only the told time is shown, never the delay
     const after = Date.UTC(2026, 11, 10, 11);
     expect(Ruil.hours(after).opensAt).toBeGreaterThan(Date.UTC(2026, 11, 13, 23));
   });
-  it('says 18:00 but comes 1 second to 15 minutes later, a different time each week, the same for everyone (Gandalf, 9 Dec)', () => {
+  it('says 18:30 but comes 1 second to 15 minutes later, a different time each week, the same for everyone (Gandalf, 9 Dec)', () => {
     const late = new Set<number>();
     for (let w = 2971; w < 3171; w++) {
       const base = Date.UTC(2026, 11, 7) + (w - 2971) * 7 * 86400e3 + 12 * HOUR;   // midday on Monday of that week
@@ -336,7 +339,7 @@ describe('Weekend Trader', () => {
       late.add(d);
     }
     expect(late.size).toBeGreaterThan(100);                                // not one fixed delay
-    expect(Ruil.hours(Date.UTC(2026, 11, 9, 11)).arrivesAt - Date.UTC(2026, 11, 9, 17)).toBe(Ruil.hours(Date.UTC(2026, 11, 8, 11)).arrivesAt - Date.UTC(2026, 11, 9, 17));
+    expect(Ruil.hours(Date.UTC(2026, 11, 9, 11)).arrivesAt - Date.UTC(2026, 11, 9, 17, 30)).toBe(Ruil.hours(Date.UTC(2026, 11, 8, 11)).arrivesAt - Date.UTC(2026, 11, 9, 17, 30));
   });
   it('comes once a week on a random day, never two days in a row, and the rules agree', () => {
     const days = new Set<number>();
@@ -471,6 +474,6 @@ describe('Weekend Trader', () => {
     } finally { ask.minValue = was; }
   });
   it('the rules repeat the same opening time', () => {
-    expect(rules()).toContain('>= ' + Sinks.ruil.openHour * HOUR);
+    expect(rules()).toContain('>= ' + Math.floor(Sinks.ruil.openHour) * HOUR);   // the rules open at 18:00, 30 min before the game: the game is the stricter one
   });
 });
