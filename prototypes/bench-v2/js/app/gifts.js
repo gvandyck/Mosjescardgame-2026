@@ -45,6 +45,9 @@
     // Gandalf, 9 Dec: "Gift me 100k" (his own account, named Gandalf). Added on top, once.
     { id: 'gandalf-100000-9dec', coins: 100000, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
       text: 'Your present: +100000 coins!' },
+    // Gandalf, 9 Dec: "Give me another 200k" (his own account, named Gandalf). Added on top, once.
+    { id: 'gandalf-200000-9dec', coins: 200000, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
+      text: 'Your present: +200000 coins!' },
     // Gandalf, 9 Dec: "Give Gandalf a 10 confetti Dj8020", then "it's a raw card, I'll grade it myself". One loose copy, four 10s.
     { id: 'gandalf-dj8020-raw-confetti10-9dec', loose: { cardId: 'dj-8020', finish: 'confetti' }, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
       text: 'Your present: a loose 10/10 Confetti DJ 80/20 card!' },
