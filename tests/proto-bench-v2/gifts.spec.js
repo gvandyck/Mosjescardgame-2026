@@ -115,7 +115,7 @@ test('8 Dec: one random Wavey 10 card at the opening, once, with the big message
 test('8 Dec evening: Gandalf gets 5000 once, in the coin ledger as a gift; nobody else does', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
-    const G = window.MosjesGifts, done = { 'welcome-5000-6dec': 1, 'gandalf-50000-7dec': 1, 'golive-wavey-8dec': 1, 'gandalf-1000000-9dec': 1 };
+    const G = window.MosjesGifts, done = { 'welcome-5000-6dec': 1, 'gandalf-50000-7dec': 1, 'golive-wavey-8dec': 1, 'gandalf-1000000-9dec': 1, 'gandalf-10000-9dec': 1 };
     const me = { name: 'Gandalf', coins: 3046, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: done } };
     const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
     const day = Object.values(me.ledger.days)[0];
@@ -128,7 +128,7 @@ test('8 Dec evening: Gandalf gets 5000 once, in the coin ledger as a gift; nobod
 test('9 Dec: Gandalf gets 1000000 once, in the coin ledger as a gift; nobody else does', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
-    const G = window.MosjesGifts, done = { 'welcome-5000-6dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1 };
+    const G = window.MosjesGifts, done = { 'welcome-5000-6dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'gandalf-10000-9dec': 1 };
     const me = { name: 'Gandalf', coins: 3046, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: done } };
     const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
     const day = Object.values(me.ledger.days)[0];
@@ -136,4 +136,17 @@ test('9 Dec: Gandalf gets 1000000 once, in the coin ledger as a gift; nobody els
     return { got, again, coins: me.coins, gift: day.by.gift, others };
   });
   expect(r).toEqual({ got: ['gandalf-1000000-9dec'], again: 0, coins: 1003046, gift: 1000000, others: [false, false] });
+});
+
+test('9 Dec: Gandalf gets 10000 once, in the coin ledger as a gift; nobody else does', async ({ page }) => {
+  await page.goto(URL);
+  const r = await page.evaluate(() => {
+    const G = window.MosjesGifts, done = { 'welcome-5000-6dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'gandalf-1000000-9dec': 1 };
+    const me = { name: 'Gandalf', coins: 3046, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: done } };
+    const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
+    const day = Object.values(me.ledger.days)[0];
+    const others = ['Gandoe', 'Coert'].map((name) => G.apply({ name, coins: 0 }).some((g) => g.id === 'gandalf-10000-9dec'));
+    return { got, again, coins: me.coins, gift: day.by.gift, others };
+  });
+  expect(r).toEqual({ got: ['gandalf-10000-9dec'], again: 0, coins: 13046, gift: 10000, others: [false, false] });
 });
