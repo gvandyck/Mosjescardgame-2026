@@ -134,8 +134,8 @@
   function door(me) {
     const due = alerts(me);
     const sub = soon(me).some((id) => due.includes(id)) ? 'Rent due soon: not enough coins'
-      : due.length ? 'A rented thing is gone' : 'Profile pictures, frames and playmats';
-    return '<a class="glass lk-door' + (due.length ? ' warn' : '') + '" href="#looks"><div><b>Looks</b><small>' + sub + '</small></div>' +
+      : due.length ? 'A rented thing is gone' : '';
+    return '<a class="glass lk-door' + (due.length ? ' warn' : '') + '" href="#looks"><div><b>Looks</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' +
       '<span class="btn">Open</span></a>';
   }
 

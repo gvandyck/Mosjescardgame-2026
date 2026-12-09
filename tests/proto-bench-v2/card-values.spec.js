@@ -72,10 +72,9 @@ test('A hand-set price in config.priceOverride wins over the generated one', asy
   expect(p).toEqual({ p6: 77, p10: 777 });
 });
 
-test('Store: Cards in this pack lists every card, with no chances (Gandalf, 7 Dec)', async ({ page }) => {
+test('Store: the card list is hidden for now, and no chances show (Gandalf, 9 Dec)', async ({ page }) => {
   const errors = await store(page);
-  const chips = page.locator('#screen .inside .chip');
-  await expect(chips).toHaveCount(await page.evaluate(() => window.MOSJES_DECK.cards.length));
-  expect((await chips.allTextContents()).join(' ')).not.toContain('%');
+  await expect(page.locator('#screen .inside')).toHaveCount(0);
+  await expect(page.locator('#screen')).not.toContainText('%');
   expect(errors).toEqual([]);
 });
