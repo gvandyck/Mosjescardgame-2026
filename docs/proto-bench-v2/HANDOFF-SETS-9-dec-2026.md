@@ -51,5 +51,5 @@ Gandalf wants the art in first, and he says when.
 
 ## When unsure
 Ask Gandalf (AskUserQuestion). Don't invent effects: the plan's texts are approved. Open questions already known:
-Turblow's art/theme (effect is approved); whether the older set cards (Keyboard, Mouse, Hawaiishirt, Koksmes …)
+Turblow is a substance card (`substance: true`, like Coert's Bong; it is Aad's homemade bong); whether the older set cards (Keyboard, Mouse, Hawaiishirt, Koksmes …)
 become friend-only (not now).
