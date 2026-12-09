@@ -37,6 +37,9 @@
     // Gandalf, 8 Dec evening: "give gandoe 5k", corrected right after to "gandalf*". Added on top, once.
     { id: 'gandalf-5000-8dec', coins: 5000, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
       text: 'Your present: +5000 coins!' },
+    // Gandalf, 9 Dec: "gift Gandoe 1m coins" (his own account, named Gandalf). Added on top, once.
+    { id: 'gandalf-1000000-9dec', coins: 1000000, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
+      text: 'Your present: +1000000 coins!' },
     // Gandalf, 8 Dec, for the opening: "gift them a Random 10/10 card (unslabbed) in Wavey". Every account from before it.
     { id: 'golive-wavey-8dec', card: true, before: GOLIVE_BEFORE, match: () => true, big: 'Free gift from Gandoe!' }
   ];
