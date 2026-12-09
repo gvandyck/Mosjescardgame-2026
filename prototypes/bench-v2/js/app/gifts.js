@@ -42,10 +42,9 @@
       text: 'Your present: +1000000 coins!' },
     { id: 'gandalf-10000-9dec', coins: 10000, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
       text: 'Your present: +10000 coins!' },
-    // Gandalf, 9 Dec: "Give Gandalf a 10 confetti Dj8020". One slab: grade 10, Confetti. `slab`: a sealed slab instead of coins.
-    // Its cert and No. come from the market counters a moment after it is given (settleSlabs), like any slab.
-    { id: 'gandalf-dj8020-confetti10-9dec', slab: { cardId: 'dj-8020', grade: 10, finish: 'confetti' }, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
-      text: 'Your present: a grade 10 Confetti DJ 8020 slab!' },
+    // Gandalf, 9 Dec: "Give Gandalf a 10 confetti Dj8020", then "it's a raw card, I'll grade it myself". One loose copy, four 10s.
+    { id: 'gandalf-dj8020-raw-confetti10-9dec', loose: { cardId: 'dj-8020', finish: 'confetti' }, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
+      text: 'Your present: a loose 10/10 Confetti DJ 80/20 card!' },
     // Gandalf, 8 Dec, for the opening: "gift them a Random 10/10 card (unslabbed) in Wavey". Every account from before it.
     { id: 'golive-wavey-8dec', card: true, before: GOLIVE_BEFORE, match: () => true, big: 'Free gift from Gandoe!' }
   ];
@@ -59,13 +58,11 @@
     return id;
   }
 
-  /* A present slab: straight into the vault, cert 0 (= not numbered yet) and `gift` until settleSlabs gives it its cert and No. */
-  function giveSlab(p, spec) {
-    const now = Date.now(), id = 's' + now.toString(36) + Math.random().toString(36).slice(2, 6);
-    p.slabs = (p.slabs || []).concat([{ id, cardId: spec.cardId, grade: spec.grade, at: now, scores: global.MosjesCopies.scoresFor(spec.grade),
-      cert: 0, finish: spec.finish, holo: spec.finish !== 'normal', gift: true }]);
-    p.slabVault = Object.assign({ featured: null, open: null }, p.slabVault);
-    if (!p.slabVault.featured) p.slabVault.featured = id;
+  /* A named loose copy with four 10s (not graded: the player sends it to the grader). */
+  function giveLoose(p, spec) {
+    const C = global.MosjesCopies;
+    p.collection = Object.assign({}, p.collection);
+    C.put(p, spec.cardId, { finish: spec.finish, scores: C.scoresFor(10), got: Date.now() });
   }
 
   /* In a change of the player (p is changed in place). Returns the presents given now ([] for none). */
@@ -78,7 +75,7 @@
     p.stats = Object.assign({}, p.stats, { gifts: Object.assign({}, had) });
     return given.map((g) => {
       p.stats.gifts[g.id] = Date.now();
-      if (g.slab) { giveSlab(p, g.slab); return g; }
+      if (g.loose) { giveLoose(p, g.loose); return g; }
       if (g.card) return Object.assign({ cardId: giveCard(p) }, g);
       global.MosjesLedger.change(p, g.set !== undefined ? g.set - (p.coins | 0) : g.coins, 'gift');
       return g;
@@ -105,24 +102,8 @@
     const seen = new MutationObserver(() => { if (document.body.dataset.route) { seen.disconnect(); show(); } });
     seen.observe(document.body, { attributes: true, attributeFilter: ['data-route'] });
   }
-  /* Present slabs without a cert yet: claim the cert (and the No. of a 10) from the market, once the save is ready.
-     Runs at every sign-in, so a claim that failed (offline, closed tab) is tried again next time. */
-  function settleSlabs(tries) {
-    const Save = global.MosjesSave, M = global.MarketService, me = Save && Save.me && Save.me();
-    const todo = () => ((Save.me() || {}).slabs || []).filter((s) => s.gift && !s.cert);
-    if (!me || !M) { if (tries > 0) setTimeout(() => settleSlabs(tries - 1), 2000); return; }
-    todo().reduce((chain, s) => chain.then(async () => {
-      const c = await M.claimCert();
-      if (c.error || !c.cert) return;
-      Save.changeMe((q) => { const x = q.slabs.find((y) => y.id === s.id); if (x && !x.cert) { x.cert = c.cert; delete x.gift; } });   // the cert first: never lose it
-      const n = await M.claimTopper(s);   // a 10's No.; if it fails the vault asks again when opened (slabs.js numberOld)
-      if (n.error || !n.no) return;
-      Save.changeMe((q) => { const x = q.slabs.find((y) => y.id === s.id); if (x && !x.topper) x.topper = global.MosjesToppers.stamp(n.no); });
-    }), Promise.resolve());
-  }
   /* Show the presents once the game is on screen. */
   function announce(all) {
-    setTimeout(() => settleSlabs(5), 2500);
     all.filter((g) => g.big).forEach(pop);
     const given = all.filter((g) => !g.big);
     if (!given.length) return;
