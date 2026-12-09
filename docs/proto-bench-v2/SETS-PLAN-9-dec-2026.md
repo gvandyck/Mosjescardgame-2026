@@ -55,7 +55,7 @@ Legend: `#0xx` = in the game now · **planned** = in NEW-EFFECTS, not built · *
 - **Alyssa, Fissa Fissa!:** no key cards yet (Perron became a loose Place, 9 Dec)
 - **AZN Cless, The Wild Card:** #021 ViannaPoes (moved from Cless, The Grinder) · ChestPress (old, Piecie)
 - **Cless, The Teacher:** Kanji Flashcards (old, Snelle) · Homeschool (old, Place)
-- **Coert, KasteLuck:** Tesla (planned, Piecie; name open: real brand) · Toploader (old, Piecie) · Pre-order Market (old, Place)
+- **Coert, KasteLuck:** Tezloezoe (planned as Tesla; renamed 9 Dec, Piecie) · Toploader (old, Piecie) · Pre-order Market (old, Place)
 - **Martin, Señor West:** Señor West's Sombrero (old, Piecie) · Those Eyelashes Tho... (old, Piecie)
 - **Jisca, The Maestro:** #090 Het Podium (moved from loose) · Gekke Vogels (old, Piecie)
 - **FPS West:** new Mosje; theme as close to FPS Coert as possible, with synergy between the two (Gandalf, 9 Dec). Old cards Minimap and Smoke Grenade can join.
@@ -101,3 +101,14 @@ Legend: `#0xx` = in the game now · **planned** = in NEW-EFFECTS, not built · *
 - **Youri's Beta** · Piecie · Tool · Gear · cost 1 · Youri set. Attach to a Youri. When he moves from de Bank to Active: draw 1.
 - **Youri's Woonkamer** · Place · Youri set. A Youri that moved from de Bank to Active this turn: his attacks do +10.
 - **Perron** · Place · loose (generic, Gandalf 9 Dec). At the start of each player's turn, remove 10 damage from their Active Mosje.
+### Batch 4
+- **ChestPress** · Piecie · Tool · Gear · cost 1 · Cless set (AZN Cless). Attach to a Cless. He gets +20 HP.
+- **Kanji Flashcards** · Snelle · cost 0 · Cless set (Teacher). When your opponent plays a Piecie: if you have a Cless in play, draw 1.
+- **Homeschool** · Place · Cless set (Teacher). Once during each player's turn, a player with a Cless in play may look at the top card of their deck. They may put it on the bottom.
+- **Tezloezoe** (was Tesla; no real brand) · Piecie · Tool · Gear · cost 1 · Coert set (KasteLuck). Attach to a Coert. Once during your turn: attach 1 Basic Energy from your discard pile to him.
+- **Toploader** · Piecie · Tool · Gear · cost 1 · Coert set (KasteLuck). Attach to a Coert. Your opponent's Piecies can't put damage on him.
+- **Pre-order Market** · Place · Coert set (KasteLuck). When a player attaches a tool to a Coert: they draw 1.
+- **Boosterpackkie** · Piecie · Trick · cost 0 · Coert set (KasteLuck). Play only with a Coert in play. Draw 1. Then roll 1 die. 5–6: draw 1 more.
+- **Señor West's Sombrero** · Piecie · Tool · Gear · cost 1 · West set (Señor West). Attach to a West. He takes 10 less damage from attacks.
+- **Those Eyelashes Tho...** · Snelle · cost 1 · West set (Señor West). When your opponent plays a Snelle: if you have a West in play, cancel it. (Gandalf, 9 Dec: a Snelle that blocks a Snelle.)
+- **Gekke Vogels** · Piecie · Tool · Pet · cost 1 · Jisca set. Attach to a Jisca. Her retreat costs 0.
