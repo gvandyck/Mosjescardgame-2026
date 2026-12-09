@@ -127,3 +127,19 @@ describe('a sold listing the seller has not collected yet', () => {
     expect(after.listings[0].data.slab.cert).toBe(1);
   });
 });
+
+describe('Traded Slabs from the Weekend Trader (9 Dec)', () => {
+  it('get a No. on their own list, oldest first, never touching the list of the plain card', () => {
+    const traded = (id: string) => slab(id, { cardId: 'jeffrey-maple', finish: 'wavey', holo: true, ruil: { week: 2971, at: T } });
+    const plain = slab(sid(1), { cardId: 'jeffrey-maple', finish: 'wavey', holo: true, topper: { no: 1, of: 1 } });
+    const db = { players: [{ id: 'anna', data: { name: 'A', slabs: [plain, traded(sid(9))] } }, { id: 'bob', data: { name: 'B', slabs: [traded(sid(4))] } }],
+      stock: [], listings: [], sales: [], profiles: [], toppers: [{ id: 'jeffrey-maple_vissa', data: { finish: 'vissa', list: [sid(1)] } }], certs: null as any };
+    const p = plan(db, 1), after: any = apply(db, p);
+    expect(after.players[1].data.slabs[0].topper.no).toBe(1);   // bob's, the older
+    expect(after.players[0].data.slabs[1].topper.no).toBe(2);
+    expect(after.players[0].data.slabs[0].topper.no).toBe(1);   // the plain Wavey keeps its own No. 1
+    expect(after.toppers.find((t: any) => t.id === 'jeffrey-maple_ruil_vissa').data).toEqual({ finish: 'vissa', list: [sid(4), sid(9)] });
+    expect(after.toppers.find((t: any) => t.id === 'jeffrey-maple_vissa').data.list).toEqual([sid(1)]);
+    expect(plan(after, 2).changes).toEqual([]);   // a second run changes nothing
+  });
+});

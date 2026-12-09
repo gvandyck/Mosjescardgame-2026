@@ -54,8 +54,11 @@
     const read = async (tx) => {
       const me = await tx.get(F.ref('players/' + F.uid)), did = await tx.get(doc());
       const stored = (me.exists() && me.data().slabs) || [];
-      /* F.mint (cert numbers, branch fix/slab-numbers): its reads belong here, before any write. No grade = no "No.". */
-      return { raw: stored.filter((s) => (slabIds || []).indexOf(s.id) >= 0), did: did.exists(), mint: F.mint ? await F.mint(tx, {}) : null };
+      /* F.mint (js/market/fire-grade.js): the cert, and the "No." of a 10 (9 Dec: the Traded Slab is a 10, on its own list).
+         Its reads belong here, before any write; the slab is the prize of this request, as R().trade makes it. */
+      const prize = (v.requests[slot] || {}).prize;
+      return { raw: stored.filter((s) => (slabIds || []).indexOf(s.id) >= 0), did: did.exists(),
+        mint: F.mint ? await F.mint(tx, { cardId: prize, grade: 10, finish: 'wavey', ruil: true }) : null };
     };
     return F.act({ world: true }, read, (c) => {
       const h = R().hours(c.now);

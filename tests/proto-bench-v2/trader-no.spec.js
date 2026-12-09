@@ -1,0 +1,80 @@
+// Gandalf, 9 Dec 2026: the Traded Slab from Daggoe Van Obby is a grade 10, so it gets a "No." like any 10: the first
+// Traded Jeffrey is No. 1, the second No. 2 ... Its own list (it is its own version, js/market/toppers.js), so it never
+// takes a number from the plain card and a player's own Wavey 10 of that card never takes one from it.
+// Run: BENCH_PORT=5611 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs trader-no
+import { test, expect } from '@playwright/test';
+
+const URL = '/prototypes/bench-v2/index.html?local';
+test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
+
+/* A new player on this device, in the weekend, trades for his first request and gets the Traded Slab. */
+async function tradeAs(page, name) {
+  return page.evaluate(async (name) => {
+    const S = window.MosjesSave, M = window.MarketService;
+    if (S.me()) S.logout();
+    S.create(name);
+    S.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 }; });
+    const h = window.MosjesRuil.hours(M.now());
+    if (!h.open) await M.dev.jump(h.opensAt - M.now() + 3600e3);
+    const r = (await M.ruilVisit()).requests[0];
+    const finish = r.upTo ? 'dubbel' : r.finishes.length > 1 ? 'holo' : r.finishes[0];
+    const dear = r.upTo ? r.cards.slice().sort((a, b) => window.MosjesMarketPrices.value(b, 10, 'dubbel') - window.MosjesMarketPrices.value(a, 10, 'dubbel')) : r.cards;
+    const ids = [];
+    S.changeMe((p) => {
+      for (let i = 0; i < r.count; i++) {
+        const id = name[0].toLowerCase() + 'g' + i;
+        ids.push(id);
+        p.slabs.push({ id, cardId: dear[i % dear.length], grade: 10, finish, holo: finish !== 'normal', at: 1000 + i, cert: 900 + i, topper: { no: 1, of: 1 },
+          scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 2 } });
+      }
+    });
+    const got = await M.ruilTrade(0, ids);
+    return { error: got.error, prize: r.prize, slab: got.slab && { cardId: got.slab.cardId, grade: got.slab.grade, ruil: !!got.slab.ruil, cert: got.slab.cert, topper: got.slab.topper } };
+  }, name);
+}
+
+/* The same player grades a Wavey 10 of `cardId` with the game's own send → reveal. */
+async function gradeWavey(page, name, cardId) {
+  return page.evaluate(async ([name, id]) => {
+    const S = window.MosjesSave, C = window.MosjesCopies;
+    if (S.me()) S.logout();
+    S.create(name);
+    S.changeMe((p) => {
+      p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 };
+      p.coins = 10000;
+      C.add(p, id, 'wavey');
+      const list = p.copies[id];
+      list[list.length - 1].scores = C.scoresFor(10, Math.random);
+    });
+    const sent = (await window.MosjesSlabs.send(id, S.me().copies[id].length - 1)).sent;
+    window.MosjesSlabs.rush(sent.id);
+    const g = await window.MosjesSlabs.reveal(sent.id);
+    return { grade: g.grade, ruil: !!g.ruil, topper: g.topper };
+  }, [name, cardId]);
+}
+
+test('the Traded Slab of one card: first one No. 1, second No. 2, third No. 3; own certs', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => window.MosjesSave.reset());
+  await page.evaluate(async () => { await window.MarketService.dev.reset(); });
+  const a = await tradeAs(page, 'Gandalf'), b = await tradeAs(page, 'Coert'), c = await tradeAs(page, 'Marloes');
+  for (const t of [a, b, c]) expect(t.error).toBeUndefined();
+  expect([a, b, c].map((t) => t.slab.cardId)).toEqual([a.prize, a.prize, a.prize]);
+  expect([a, b, c].map((t) => t.slab.ruil && t.slab.grade)).toEqual([10, 10, 10]);
+  expect([a, b, c].map((t) => t.slab.topper && t.slab.topper.no)).toEqual([1, 2, 3]);
+  expect(new Set([a, b, c].map((t) => t.slab.cert)).size).toBe(3);
+});
+
+test('a player\'s own Wavey 10 of that card has its own No. 1; the Traded Slab does not take it', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => window.MosjesSave.reset());
+  await page.evaluate(async () => { await window.MarketService.dev.reset(); });
+  const a = await tradeAs(page, 'Gandalf');
+  const own = await gradeWavey(page, 'Coert', a.prize);
+  const b = await tradeAs(page, 'Marloes');
+  expect(a.slab.topper.no).toBe(1);
+  expect(own).toMatchObject({ grade: 10, ruil: false, topper: { no: 1 } });
+  expect(b.slab.topper.no).toBe(2);
+  const again = await gradeWavey(page, 'Jeroen', a.prize);
+  expect(again.topper.no).toBe(2);   // the plain Wavey list went on by itself
+});

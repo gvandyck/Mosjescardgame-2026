@@ -194,3 +194,32 @@ test('a request with a script in it is never run, and autographs still work', as
   expect(await a.evaluate(() => window.__ran)).toBeUndefined();
   expect(a.errors).toEqual([]);
 });
+
+// Gandalf, 9 Dec 2026: the Traded Slab is a 10, so it gets a "No." like any 10: the first of a card No. 1, the second No. 2, kept on
+// its own list (toppers/{card}_ruil_vissa), claimed in the same write as the trade, with the real rules.
+test('the Traded Slab gets a No. online: No. 1, then No. 2, on its own list, both in the saves', async ({ browser, request }) => {
+  const a = await join(browser, 'gandalf@test.nl', 'Gandalf');
+  const b = await join(browser, 'coert@test.nl', 'Coert');
+  await a.evaluate(() => MarketService.getWeeklyDeals());
+  await clock(a, 'friday');
+  await b.evaluate(() => MarketService.getWeeklyDeals());
+  await synced(b);
+  const r = (await a.evaluate(() => MarketService.ruilVisit())).requests[0];
+  const trade = async (page, pre) => {
+    await stock(page, r, pre);
+    const got = await page.evaluate(([n, p]) => MarketService.ruilTrade(0, Array.from({ length: n }, (_, i) => p + i)), [r.count, pre]);
+    expect(got.error).toBeUndefined();
+    await saved(page);
+    return got.slab;
+  };
+  const first = await trade(a, 'ga'), second = await trade(b, 'gb');
+  expect([first.topper && first.topper.no, second.topper && second.topper.no]).toEqual([1, 2]);
+  expect(first.cert).not.toBe(second.cert);
+  expect((await mine(request, 'Gandalf')).slabs.find((s) => s.ruil).topper.no).toBe(1);
+  expect((await mine(request, 'Coert')).slabs.find((s) => s.ruil).topper.no).toBe(2);
+  const lists = await docs(request, 'toppers');
+  expect(lists.find((d) => d._id === r.prize + '_ruil_vissa').list).toEqual([first.id, second.id]);
+  expect(lists.find((d) => d._id === r.prize + '_vissa')).toBeUndefined();   // the plain card's list is untouched
+  expect(a.refused).toEqual([]);
+  expect(b.refused).toEqual([]);
+});
