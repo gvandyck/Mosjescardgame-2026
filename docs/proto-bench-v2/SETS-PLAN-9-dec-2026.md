@@ -6,6 +6,13 @@ the new cards get their numbers when they are built, inside their set.
 
 Legend: `#0xx` = in the game now · **planned** = in NEW-EFFECTS, not built · **old** = old 2.0 card to bring back · **idea** = Gandalf's new idea.
 
+## Order of work (Gandalf, 9 Dec)
+1. Bench effects for the new cards, in batches of about 10, shown to Gandalf as cards.
+2. The new Mosjes (HP, weakness, retreat, attacks).
+3. Gandalf reviews everything.
+4. Art for every card without art.
+5. Build, then the new numbers go live once.
+
 ## Mosje sets
 - **DJ 80/20:** Draaitafels (old, Piecie)
 - **Gandoe, The Cloude Wizard:** #004 Keyboard · MagicPrompt (old, Piecie)
@@ -38,7 +45,8 @@ Legend: `#0xx` = in the game now · **planned** = in NEW-EFFECTS, not built · *
 - **Coert, KasteLuck:** Tesla (planned, Piecie; name open: real brand) · Toploader (old, Piecie) · Pre-order Market (old, Place)
 - **Martin, Señor West:** Señor West's Sombrero (old, Piecie) · Those Eyelashes Tho... (old, Piecie)
 - **Jisca, The Maestro:** #090 Het Podium (moved from loose) · Gekke Vogels (old, Piecie)
-- Open: **FPS West** (picked as a new Mosje, no cards yet) and **Boosterpackkie** (old, Piecie; no Mosje yet)
+- **FPS West:** new Mosje; theme as close to FPS Coert as possible, with synergy between the two (Gandalf, 9 Dec). Old cards Minimap and Smoke Grenade can join.
+- **Coert, KasteLuck** also gets Boosterpackkie (old, Piecie).
 
 ## Loose cards (added)
 - Piecies: Bagga of Greed (old)
