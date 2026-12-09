@@ -319,6 +319,8 @@ describe('Weekend Trader', () => {
     expect(Ruil.hours(tue).opensAt).toBe(Date.UTC(2026, 11, 9, 17, 30));
     expect(Ruil.when(tue)).toBe('Wednesday');
     expect(Ruil.when(Date.UTC(2026, 11, 9, 8))).toBe('today');
+    const h0 = Ruil.hours(tue);
+    expect([Ruil.hours(h0.opensAt - 1).late, Ruil.hours(h0.opensAt).late, Ruil.hours(h0.arrivesAt - 1).late, Ruil.hours(h0.arrivesAt).late]).toEqual([false, true, true, false]);   // "he is running a bit late" only in between
     expect(Ruil.told(tue)).toBe('18:30');   // only the told time is shown, never the delay
     const after = Date.UTC(2026, 11, 10, 11);
     expect(Ruil.hours(after).opensAt).toBeGreaterThan(Date.UTC(2026, 11, 13, 23));

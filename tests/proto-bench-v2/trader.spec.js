@@ -154,6 +154,25 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(errors).toEqual([]);
     });
 
+    test('late: after the told time he is "running a bit late" (no word on how long), then he is in town', async ({ page }) => {
+      const { errors } = await seed(page);
+      await page.evaluate(async () => {
+        const M = window.MarketService, R = window.MosjesRuil;
+        await M.dev.jump(R.hours(M.now()).closesAt - M.now() + 3600e3);   // the night after
+        const h = R.hours(M.now());
+        await M.dev.jump(h.opensAt + 1000 - M.now());                      // 1 s after the told time
+        window.Shell.showNow('dashboard');
+      });
+      await expect(page.locator('.mk-banner.trader')).toContainText('He just called, he’s running a bit late');
+      await page.locator('.mk-banner.trader').click();
+      await expect(page.locator('.tr-who')).toContainText('He is on his way');
+      await expect(page.locator('.tr-big')).toContainText('running a bit late');
+      await expect(page.locator('[data-pick], [data-sign]')).toHaveCount(0);
+      await shot(page, 'trader-late-' + name);
+      await page.evaluate(async () => { const M = window.MarketService; await M.dev.jump(window.MosjesRuil.hours(M.now()).arrivesAt + 1000 - M.now()); window.Shell.showNow('dashboard'); });
+      await expect(page.locator('.mk-banner.trader')).toContainText('in town');
+      expect(errors).toEqual([]);
+    });
     test('away: no banner on Home, the Market says when he is back, and he sells nothing', async ({ page }) => {
       const { errors } = await seed(page);
       await page.evaluate(async () => {

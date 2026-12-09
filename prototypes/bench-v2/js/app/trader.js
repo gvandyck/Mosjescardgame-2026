@@ -51,7 +51,9 @@
   }
 
   const when = () => global.MosjesRuil.when(M().now ? M().now() : Date.now());
-  const away = () => who('He is not in town', 'Even weg.') +
+  const away = () => global.MosjesRuil.hours(M().now ? M().now() : Date.now()).late
+    ? who('He is on his way', 'Even wachten.') + '<section class="glass tr-panel tr-mid"><div class="tr-big">He just called,<br>he’s running a bit late</div></section>'
+    : who('He is not in town', 'Even weg.') +
     '<section class="glass tr-panel tr-mid"><span class="tr-kicker">Back</span><div class="tr-big">' + esc(when()).replace(' ', '<br>').replace(' ', '&nbsp;') + '<br>' + global.MosjesRuil.told(M().now ? M().now() : Date.now()) + '</div></section>';
 
   async function render(el) {

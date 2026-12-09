@@ -3,7 +3,7 @@
    ObbyHouse autograph, its own version, never for sale. Nothing is destroyed: he puts the slabs he took on the Market a
    week later (the market service holds them). Gandalf, 8 Dec: one request a visit; never two days in a row.
    Numbers: js/app/sinks-config.js `ruil`. Pure: clock, cards, prices and dice come in.
-   MosjesRuil.hours(now) → { week, open, opensAt, arrivesAt, closesAt } (opensAt = the time players are told, arrivesAt = when he really
+   MosjesRuil.hours(now) → { week, open, late (told time has passed, he is not there yet), opensAt, arrivesAt, closesAt } (opensAt = the time players are told, arrivesAt = when he really
    is there, 1 s to 15 min later; opensAt/closesAt: this visit, or the next one)
    MosjesRuil.dayOf(week) → his day, 0 = Monday · when(now) → 'today' | 'Thursday' | 'Sunday 20 Dec'
    MosjesRuil.visit(week) → { week, requests: [{ kind, label, count, minGrade, finishes, cards, minValue, prize }] }
@@ -49,7 +49,7 @@
     let v = inWeek(0), n = 0;
     if (now >= v.closesAt) { v = inWeek(1); n = 1; }
     const arrivesAt = v.opensAt + lateBy(week + n);   // opensAt is what players are told; he is there from arrivesAt
-    return { week, open: now >= arrivesAt && now < v.closesAt, opensAt: v.opensAt, arrivesAt, closesAt: v.closesAt };
+    return { week, open: now >= arrivesAt && now < v.closesAt, late: now >= v.opensAt && now < arrivesAt, opensAt: v.opensAt, arrivesAt, closesAt: v.closesAt };
   }
 
   /* The day he comes next, as a player reads it. A week or more ahead gets the date too. */
