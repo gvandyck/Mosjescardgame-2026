@@ -66,7 +66,7 @@
     const d = card(cardId);
     if (!d || d.kind !== 'mosje') return null;
     const alias = { 'FPS Coert': 'Coert', 'Flightsim Coert': 'Coert' };
-    return alias[d.name] || d.name;
+    return d.friend || alias[d.name] || d.name;   // the friend tag: Tuk is Michelle, DJ 80/20 is Gandoe (Gandalf, 9 Dec)
   }
   const typeOf = (cardId) => { const d = card(cardId); return (d && d.type) || null; };
   /* The type that beats this type (Physical > Digital > Creative > Physical): selling Digital pushes Physical up. */
