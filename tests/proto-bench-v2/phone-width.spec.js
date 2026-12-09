@@ -163,7 +163,7 @@ test('Long pages are shorter and taps are 44px: Market, Collection, Shop, slab p
   await expect(page.locator('#screen .mk-tile').first()).toBeVisible();
   expect(await page.locator('#screen .mk-tile').count()).toBeLessThanOrEqual(12);
   await expect(page.locator('#screen .mk-fold')).not.toHaveAttribute('open', '');
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(5000);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(5100);   // 5014 px with the 9 Dec sets (one more friend group: Jisca)
   for (const [, h] of await tall(page.locator('#screen .mk-tabs .chip'))) expect(h).toBeGreaterThanOrEqual(44);
   await page.locator('#screen [data-all]').click();
   await expect(page.locator('#screen .mk-tile')).toHaveCount(await page.evaluate(() => window.MOSJES_DECK.cards.length));
