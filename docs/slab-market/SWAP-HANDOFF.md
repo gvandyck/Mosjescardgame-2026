@@ -1,11 +1,18 @@
-# Swap (slabs for slabs between players): ready, NOT released (9 Dec 2026, 00:30)
+# Swap (slabs for slabs between players): LIVE since 9 Dec 2026 (bench-live a5e4b018)
 
-Branch `feature/slab-trading`, with origin/bench-live up to f7322786 merged in. Gandalf said in the main chat to go live
-without waiting. The release stopped at the rules deploy: the app's safety check refused the command. Nothing was
-deployed or pushed.
+Released after Gandalf said "Yes, deploy Swap" in chat. Order followed: fresh backup
+(`Documents/Mosjes-backups/2026-12-09-before-swap-release`, checked complete; all 42 real slabs pass what Swap needs),
+merge of origin/bench-live (deployed rules were the same as bench-live's; mine only add the SWAP block), rules deployed
+alone (`--only firestore:rules`), push without force, Actions deploy green, Swap files served. Before the release the
+two-account emulator tests (19 online incl. 4 Swap), 399 unit tests and the local Swap/Market/Vault tests passed. Failing
+before and after Swap (not from it): phone-width "Long pages" (Market height), cloud economy.spec (8 packs vs 7),
+slab-sinks rules tests (6, same on plain live rules). Not tried on real phones yet.
 
-Backup taken just before and checked complete: `Documents/Mosjes-backups/2026-12-08-before-swap`. At that moment the
-live rules were the same as on bench-live, and all 38 real slabs passed what Swap needs.
+Roll back: revert the Swap commits on bench-live and deploy the older `firestore.rules` (backup folder above is only for
+data; slabs up for trade sit in `swapPosts` / `swapOffers`, so take them down first or put them back by hand).
+
+Rules limit to remember: one rule may take 1000 steps. An offer of 5 slabs is only lightly checked (`offerable`); the game
+leaves a broken one unseen (`swap-fire.js`, `drawable`). Do not add checks to `validSlab` without testing a 5-slab offer.
 
 ## What a player gets
 Market tab **Swap**: put a slab up, others offer 1 to 5 slabs for it, the owner says yes or no. No coins.
