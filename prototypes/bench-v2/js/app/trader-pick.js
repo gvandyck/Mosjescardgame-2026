@@ -23,7 +23,7 @@
           esc(global.MosjesMarketUI.cardName(s.cardId) + ', grade ' + s.grade + ', sells for ' + st.values[s.id]) + '">' +
           S().slab(s, { width: 'var(--tr-pk)' }) + '<span>' + T().num(st.values[s.id]) + '</span></button>';
       }).join('') + '</div>' +
-      '<div class="glass tr-foot"><div class="tr-total"><span>' + (r.count === 1 ? 'It sells for' : 'Together they sell for') + (r.minValue ? '<br><small>He wants ' + T().num(r.minValue) + ' or more</small>' : '') +
+      '<div class="glass tr-foot"><div class="tr-total"><span>' + (r.count === 1 ? 'It sells for' : 'Together they sell for') +
       '</span><b data-total>' + T().num(sum) + '</b></div>' +
       '<button class="btn primary big" data-next' + (why ? ' disabled' : '') + '>' + (why || 'Trade ' + these(r.count)) + '</button></div>';
   }

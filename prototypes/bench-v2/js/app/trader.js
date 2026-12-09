@@ -32,7 +32,7 @@
     const have = p.slabs.filter((s) => global.MosjesRuil.fits(s, r)).length;
     const enough = have >= r.count;
     return '<section class="glass tr-panel tr-ask" aria-label="His request"><span class="tr-kicker">Today he wants</span>' +
-      '<h2>' + esc(r.label) + '</h2>' + (r.minValue ? '<p>' + (r.count === 1 ? 'It must' : 'Together they must') + ' sell for at least ' + num(r.minValue) + '.</p>' : '') +
+      '<h2>' + esc(r.label) + '</h2>' +
       '<div class="tr-mid"><span class="tr-kicker">You get</span><div class="tr-prize">' + S().slab(prizeSlab(r.prize), { width: 'var(--tr-prize)', holo: true }) + '</div></div>' +
       '<button class="btn primary big" data-pick="' + slot + '"' + (enough ? '' : ' disabled') + '>' +
       (enough ? 'Pick your ' + (r.count === 1 ? 'slab' : 'slabs') : 'You have ' + have + ' of ' + esc(r.count) + ' that fit') + '</button></section>';
