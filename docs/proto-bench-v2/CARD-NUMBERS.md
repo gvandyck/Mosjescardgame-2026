@@ -8,99 +8,163 @@ Gandalf, 9 Dec 2026: the card numbers go per set, so the index reads by theme.
 - **New cards:** go at the end of the list as a new set (a Mosje + its key cards). No number moves. A loose card can go anywhere at the end too.
 - Test: `tests/proto-bench-v2/card-numbers-per-set.test.ts`.
 
-Older docs (before 9 Dec) use the old numbers. The table maps old to new.
+**Renumbered once more on 9 Dec 2026 (the sets plan, `SETS-PLAN-9-dec-2026.md`):** 7 new Mosje sets and 51 new cards. The new
+Mosje sets come after Youri (Alyssa, Fissa Fissa!; AZN Cless; Cless, The Teacher; Coert, KasteLuck; Martin, Señor West; FPS West;
+Jisca, The Maestro). De Belt moved into the Destroyer set, Het Podium into the Jisca set, ViannaPoes into the AZN Cless set.
+The loose cards come last: Energy, Piecies, Substances (own list since 9 Dec), Snelle, Places. Bagga of Greed is archived.
+Tool: `prototypes/bench-v2/tools/renumber-sets.py` (its `SETS` = `tests/proto-bench-v2/card-numbers-per-set.test.ts`).
+
+Older docs use older numbers. The table maps the numbers of the morning of 9 Dec (the first per-set list) to the new ones; "new" = a card added by the sets plan.
 
 | New | Old | Kind | Card |
 |---|---|---|---|
 | #001 | #001 | snelle | The Protector |
 | #002 | #002 | mosje | DJ 80/20, The Lucky Mixer |
-| #003 | #016 | mosje | Gandoe, The Cloude Wizard |
-| #004 | #074 | piecie | Keyboard |
-| #005 | #018 | mosje | Gandoe, The Destroyer |
-| #006 | new | piecie | Boxing Gloves |
-| #007 | new | place | De Box |
-| #008 | #003 | mosje | Michelle, Iron Tuk |
-| #009 | #034 | piecie | Bowie & Stormey |
-| #010 | #013 | mosje | Tuk, The Healing Spirit |
-| #011 | new | place | Eendjes Voeren |
-| #012 | #072 | mosje | Aad, The Master Key |
-| #013 | #005 | mosje | Alyssa, The Bulldozer |
-| #014 | #055 | piecie | Katten & Vogels |
-| #015 | #009 | mosje | Binti, The Sharp Tongue |
-| #016 | #029 | energy | Varkenspootjes |
-| #017 | #057 | piecie | Tony |
-| #018 | #015 | mosje | Chris, The Beatmaker |
-| #019 | #073 | mosje | Chris, Widestance |
-| #020 | #014 | mosje | Cless, The Grinder |
-| #021 | #054 | piecie | ViannaPoes |
-| #022 | #007 | mosje | Coert, The Hawaiian Tech Savant |
-| #023 | #052 | piecie | Hawaiishirt |
-| #024 | #039 | energy | Coert's Bong |
-| #025 | #042 | piecie | Texas Pizza |
-| #026 | #019 | mosje | FPS Coert |
-| #027 | #043 | piecie | Mouse |
-| #028 | #020 | mosje | Flightsim Coert |
-| #029 | #075 | piecie | Yoke & Pedals |
-| #030 | #004 | mosje | Jeffrey, The Strongman |
-| #031 | #053 | piecie | Dumbbells |
-| #032 | #036 | place | Gym |
-| #033 | #021 | mosje | Jeffrey, The Silent Gambler |
-| #034 | #022 | mosje | Jeffrey, The Maple |
-| #035 | #012 | mosje | Ming, The Natural |
-| #036 | #056 | piecie | Ming's Daggoe |
-| #037 | #008 | mosje | Ronald, Dr. Phill-osoof |
-| #038 | #040 | energy | Ronald's Fles Fireman |
-| #039 | #017 | mosje | Ronald, The Master Chef |
-| #040 | #051 | piecie | Koksmes |
-| #041 | #085 | piecie | Chef's Special |
-| #042 | #027 | energy | Ronald Kip |
-| #043 | #069 | place | Ronnie's Kitchen |
-| #044 | #010 | mosje | Parkour West, The Flow Fighter |
-| #045 | #011 | mosje | Martin, The Precision Driver |
-| #046 | #006 | mosje | Youri, The Speedrunner |
-| #047 | #083 | piecie | Blikje Monsteros |
-| #048 | #023 | energy | Physical Energy |
-| #049 | #024 | energy | Digital Energy |
-| #050 | #025 | energy | Creative Energy |
-| #051 | #026 | energy | Kannetje Melk |
-| #052 | #028 | energy | Dikke Jonko |
-| #053 | #030 | piecie | Te Hard Gaan |
-| #054 | #031 | piecie | Kleine Taks |
-| #055 | #032 | piecie | Redbouleh |
-| #056 | #033 | piecie | Kan het?! |
-| #057 | #041 | piecie | Protein Shake |
-| #058 | #044 | piecie | Super Saiyan Mos |
-| #059 | #045 | piecie | Harde Didde |
-| #060 | #046 | piecie | Laat me chillen! |
-| #061 | #047 | piecie | Stookerino |
-| #062 | #048 | piecie | Shhh, popo komt! |
-| #063 | #049 | piecie | TemPiecie |
-| #064 | #050 | piecie | Jantje Jantje... |
-| #065 | #058 | piecie | Bong Hit Demolition |
-| #066 | #059 | piecie | Slecht Gezet |
-| #067 | #060 | piecie | De Belt |
-| #068 | #076 | piecie | Malibu Cola |
-| #069 | #077 | piecie | Larry / Zegeltje |
-| #070 | #078 | piecie | Pot of Weed |
-| #071 | #079 | piecie | Stripje Bennies |
-| #072 | #080 | piecie | Tikker |
-| #073 | #081 | piecie | Grammetje Pieter |
-| #074 | #082 | piecie | Sleutelpuntje |
-| #075 | #084 | piecie | Broodje Döner |
-| #076 | #086 | piecie | Dikke Taks |
-| #077 | #087 | piecie | Dubbele Dosis |
-| #078 | #088 | piecie | Afblijven! |
-| #079 | #089 | piecie | Warm Kannetje Melk |
-| #080 | #035 | snelle | Ff Haaltje Nemen |
-| #081 | #061 | snelle | Jensen! |
-| #082 | #062 | snelle | Aansteker |
-| #083 | #063 | snelle | Bodyguard |
-| #084 | #064 | snelle | Nog Niet Klaar |
-| #085 | #065 | snelle | Je Weet Niet |
-| #086 | #066 | snelle | Jammertje Gepakt! |
-| #087 | #037 | place | Arcade |
-| #088 | #038 | place | Bank Chilling |
-| #089 | #067 | place | #Woonkamer |
-| #090 | #068 | place | Het Podium |
-| #091 | #070 | place | Dooie Boel |
-| #092 | #071 | place | Zo is Natuur |
+| #003 | new | piecie | Draaitafels |
+| #004 | #003 | mosje | Gandoe, The Cloude Wizard |
+| #005 | #004 | piecie | Keyboard |
+| #006 | new | piecie | MagicPrompt |
+| #007 | #005 | mosje | Gandoe, The Destroyer |
+| #008 | #006 | piecie | Boxing Gloves |
+| #009 | #007 | place | De Box |
+| #010 | #067 | piecie | De Belt |
+| #011 | new | energy | Shadowboxen |
+| #012 | #008 | mosje | Michelle, Iron Tuk |
+| #013 | #009 | piecie | Bowie & Stormey |
+| #014 | new | piecie | Knijpkat |
+| #015 | #010 | mosje | Tuk, The Healing Spirit |
+| #016 | #011 | place | Eendjes Voeren |
+| #017 | new | snelle | Thuiszorg |
+| #018 | #012 | mosje | Aad, The Master Key |
+| #019 | new | energy | Turblow |
+| #020 | new | place | Terras Aad |
+| #021 | #013 | mosje | Alyssa, The Bulldozer |
+| #022 | #014 | piecie | Katten & Vogels |
+| #023 | new | piecie | Rugbybal |
+| #024 | new | place | Rugby Training |
+| #025 | #015 | mosje | Binti, The Sharp Tongue |
+| #026 | #016 | energy | Varkenspootjes |
+| #027 | #017 | piecie | Tony |
+| #028 | new | piecie | Roast-boekje |
+| #029 | #018 | mosje | Chris, The Beatmaker |
+| #030 | new | energy | Perfect stepchart |
+| #031 | #019 | mosje | Chris, Widestance |
+| #032 | new | piecie | Dancepad |
+| #033 | #020 | mosje | Cless, The Grinder |
+| #034 | new | energy | Late Night clicks |
+| #035 | #022 | mosje | Coert, The Hawaiian Tech Savant |
+| #036 | #023 | piecie | Hawaiishirt |
+| #037 | #024 | energy | Coert's Bong |
+| #038 | #025 | piecie | Texas Pizza |
+| #039 | #026 | mosje | FPS Coert |
+| #040 | #027 | piecie | Mouse |
+| #041 | new | piecie | Night Vision |
+| #042 | #028 | mosje | Flightsim Coert |
+| #043 | #029 | piecie | Yoke & Pedals |
+| #044 | new | place | De Cockpit |
+| #045 | #030 | mosje | Jeffrey, The Strongman |
+| #046 | #031 | piecie | Dumbbells |
+| #047 | #032 | place | Gym |
+| #048 | new | piecie | Jeffrey's Plates |
+| #049 | #033 | mosje | Jeffrey, The Silent Gambler |
+| #050 | new | snelle | Lucky Cóin |
+| #051 | new | place | Punto Banco |
+| #052 | #034 | mosje | Jeffrey, The Maple |
+| #053 | new | piecie | Autoclicker |
+| #054 | #035 | mosje | Ming, The Natural |
+| #055 | #036 | piecie | Ming's Daggoe |
+| #056 | new | piecie | Zwoele Ming Power |
+| #057 | #037 | mosje | Ronald, Dr. Phill-osoof |
+| #058 | #038 | energy | Ronald's Fles Fireman |
+| #059 | new | place | Obby keuken |
+| #060 | #039 | mosje | Ronald, The Master Chef |
+| #061 | #040 | piecie | Koksmes |
+| #062 | #041 | piecie | Chef's Special |
+| #063 | #042 | energy | Ronald Kip |
+| #064 | #043 | place | Ronnie's Kitchen |
+| #065 | #044 | mosje | Parkour West, The Flow Fighter |
+| #066 | new | piecie | Grip-schoenen |
+| #067 | new | place | De Daken |
+| #068 | #045 | mosje | Martin, The Precision Driver |
+| #069 | new | piecie | Racestuur |
+| #070 | new | piecie | Track Highscore |
+| #071 | new | place | Circuit Zandvoort |
+| #072 | #046 | mosje | Youri, The Speedrunner |
+| #073 | #047 | substance | Blikje Monsteros |
+| #074 | new | piecie | Youri's Beta |
+| #075 | new | place | Youri's Woonkamer |
+| #076 | new | mosje | Alyssa, Fissa Fissa! |
+| #077 | new | mosje | AZN Cless, The Wild Card |
+| #078 | #021 | piecie | ViannaPoes |
+| #079 | new | piecie | ChestPress |
+| #080 | new | mosje | Cless, The Teacher |
+| #081 | new | snelle | Kanji Flashcards |
+| #082 | new | place | Homeschool |
+| #083 | new | mosje | Coert, KasteLuck |
+| #084 | new | piecie | Tezloezoe |
+| #085 | new | piecie | Toploader |
+| #086 | new | place | Pre-order Market |
+| #087 | new | piecie | Boosterpackkie |
+| #088 | new | mosje | Martin, Señor West |
+| #089 | new | piecie | Señor West's Sombrero |
+| #090 | new | snelle | Those Eyelashes Tho... |
+| #091 | new | mosje | FPS West |
+| #092 | new | piecie | Minimap |
+| #093 | new | snelle | Blaze Grenade |
+| #094 | new | mosje | Jisca, The Maestro |
+| #095 | #090 | place | Het Podium |
+| #096 | new | piecie | Gekke Vogels |
+| #097 | #048 | energy | Physical Energy |
+| #098 | #049 | energy | Digital Energy |
+| #099 | #050 | energy | Creative Energy |
+| #100 | #051 | energy | Kannetje Melk |
+| #101 | #052 | energy | Dikke Jonko |
+| #102 | #053 | piecie | Te Hard Gaan |
+| #103 | #054 | piecie | Kleine Taks |
+| #104 | #057 | piecie | Protein Shake |
+| #105 | #058 | piecie | Super Saiyan Mos |
+| #106 | #059 | piecie | Harde Didde |
+| #107 | #060 | piecie | Laat me chillen! |
+| #108 | #061 | piecie | Stookerino |
+| #109 | #062 | piecie | Shhh, popo komt! |
+| #110 | #063 | piecie | TemPiecie |
+| #111 | #064 | piecie | Jantje Jantje... |
+| #112 | #066 | piecie | Slecht Gezet |
+| #113 | #068 | piecie | Malibu Cola |
+| #114 | #075 | piecie | Broodje Döner |
+| #115 | #076 | piecie | Dikke Taks |
+| #116 | #077 | piecie | Dubbele Dosis |
+| #117 | #078 | piecie | Afblijven! |
+| #118 | #079 | piecie | Warm Kannetje Melk |
+| #119 | #055 | substance | Redbouleh |
+| #120 | #056 | substance | Kan het?! |
+| #121 | #065 | substance | Bong Hit Demolition |
+| #122 | #069 | substance | Larry / Zegeltje |
+| #123 | #070 | substance | Pot of Weed |
+| #124 | #071 | substance | Stripje Bennies |
+| #125 | #072 | substance | Tikker |
+| #126 | #073 | substance | Grammetje Pieter |
+| #127 | #074 | substance | Sleutelpuntje |
+| #128 | new | substance | A Mili |
+| #129 | new | substance | Straffoe |
+| #130 | #080 | snelle | Ff Haaltje Nemen |
+| #131 | #081 | snelle | Jensen! |
+| #132 | #082 | snelle | Aansteker |
+| #133 | #083 | snelle | Bodyguard |
+| #134 | #084 | snelle | Nog Niet Klaar |
+| #135 | #085 | snelle | Je Weet Niet |
+| #136 | #086 | snelle | Jammertje Gepakt! |
+| #137 | new | snelle | Frenssen! |
+| #138 | new | snelle | Blensen! |
+| #139 | new | snelle | Bijna Welloe |
+| #140 | new | snelle | Dubbele Temminks |
+| #141 | new | snelle | Gevalletje Klakkeloos |
+| #142 | #087 | place | Arcade |
+| #143 | #088 | place | Bank Chilling |
+| #144 | #089 | place | #Woonkamer |
+| #145 | #091 | place | Dooie Boel |
+| #146 | #092 | place | Zo is Natuur |
+| #147 | new | place | Silverstone |
+| #148 | new | place | Perron |
+| #149 | new | place | Obby #1 |
+| #150 | new | place | Obby #2 |

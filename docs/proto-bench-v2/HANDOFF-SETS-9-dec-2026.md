@@ -53,3 +53,33 @@ Gandalf wants the art in first, and he says when.
 Ask Gandalf (AskUserQuestion). Don't invent effects: the plan's texts are approved. Open questions already known:
 Turblow is a substance card (`substance: true`, like Coert's Bong; it is Aad's homemade bong); whether the older set cards (Keyboard, Mouse, Hawaiishirt, Koksmes …)
 become friend-only (not now).
+
+## Built (9 Dec 2026, branch `card/sets-9-dec`, not live)
+7 Mosjes + 51 cards (150 cards in all). Data: `deck.json` (`onlyFriend` = "Attach (only) to a ...", `playWith` = "Play only with ...
+in play"). Engine: `js/engine/sets.js`, `sets-snelle.js`, `sets-piecies.js`, `sets-abilities.js`, `sets-attacks.js`. Tests:
+`tests/proto-bench-v2/sets-*.test.ts`. Numbers: `CARD-NUMBERS.md`. New trophy `set-jisca` (also in `firestore.rules`: deploy the
+rules with this). Readings picked where the text left room (simplest one that fits the approved text; Gandalf can change any):
+- Tools count per copy (like Koksmes); a Special Energy counts once (Shadowboxen like Coert's Bong).
+- Thuiszorg, Bijna Welloe: the Active that took the attack damage, and only if that attack did not Knock it Out.
+- Draaitafels, Lucky Cóin: only dice of an attack by your Active; you pick the die (the DJ 80/20 screen). Lucky Cóin is played on
+  your own turn, like Dubbele Temminks.
+- Turblow: the tool must fit (max 2, 1 Pet). Pre-order Market counts tools played, Turblow and Sleuteltje Bijmaken (not De Belt).
+- Terras Aad: the cost goes by who gets the tool. Rugbybal: you pick the Benched Mosje when you attack.
+- Buttons (once per turn): Dancepad, Tezloezoe, Punto Banco, Homeschool, Cless's and Coert's abilities. Pressing one uses it,
+  even if you then pick nothing. Tezloezoe's Energy is not your Energy of the turn.
+- Jeffrey's Plates: no attack the turn it goes on. Autoclicker: "did not attack" = declared no attack that turn.
+- Youri's Beta: any move up (after a Knock Out, retreat, Bodyguard, Muurtje Over). Youri's Woonkamer: the same "moved up" as
+  World Record Run. Perron: before the turn's draw.
+- Toploader: blocks damage that an opponent's Piecie puts on him (Kleine Taks, Straffoe, Dikke Taks ...); Harde Didde ("is done")
+  does not put damage and still works.
+- Kanji Flashcards answers the same moment as Jensen!: one Snelle per moment, so not both on one Piecie.
+- Those Eyelashes Tho..., Frenssen!, Blensen!: the only chain. The answer resolves first and cancels the Snelle right below it.
+  Blensen! is in practice always free (it can only answer a Frenssen!, which answers a Jensen!).
+- Dubbele Temminks: asked after the opponent had their chance to Jensen!; the second time checks again (still legal, same
+  target), else nothing. Gevalletje Klakkeloos: the cards they really drew during that Piecie.
+- A Mili: 3–6 counts as a hit for rerolls. Straffoe: not playable under Afblijven!. Minimap: needs 2+ cards in the deck.
+- FPS West: "a Coert in play" = one of your own. Jisca: a plain die (no rerolls); also after a cancelled Piecie (you played it);
+  Crescendo counts every Piecie you played this turn. ¡Olé!: ends when that Mosje leaves the Active spot (like Lichten Uit).
+- God Pack shows cards, it is not a dice roll (no rerolls, no Dubbele Dosis).
+- Names: "Silverstone" (the plan's "(DDR arcade)" read as a note); Coert, KasteLuck's ability text starts "Lucky Pull.".
+- Price groups: Mosjes Rare, Places and Special Energy Uncommon, Piecies/Snelle by cost (0 Common, 1 Uncommon, 2 Rare).
