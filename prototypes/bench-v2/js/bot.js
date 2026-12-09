@@ -6,12 +6,13 @@
   const hpLeft = (m) => E.hpLeft(m);
   /* What an attack is worth: its damage (dice attacks: the middle), plus a guess for attacks that draw, search or hit the Bench. */
   const EXTRA = { 'Checklist': 25, 'Beatje Maken': 25, 'Even Prepjes': 20, 'Scroll Gokken': 15, 'Headshot': 30, 'Grinden': 10, 'Bluf': 5,
-    'Sleuteltje Bijmaken': 20, 'Op Slot': 10, 'Stepchart (Widestance)': 10 };
+    'Sleuteltje Bijmaken': 20, 'Op Slot': 10, 'Stepchart (Widestance)': 10, 'Overhoren': 12, 'Pakje Openen': 25, 'Flank': 10, '¡Olé!': 15 };
   B.attackValue = (s, p, x) => {
     const c = x.calc, dmg = c.total === null ? (c.range[0] + c.range[1]) / 2 : c.total;
     let v = dmg + (EXTRA[E.attackKey(E.def(s.players[p].active), x.atk)] || 0);
     if (x.atk.name === 'Headshot' && !s.players[E.other(p)].bench.length) v -= 30;
-    if ((x.atk.name === 'Checklist' || x.atk.name === 'Beatje Maken') && s.players[p].hand.length > 6) v -= 20;
+    if ((x.atk.name === 'Checklist' || x.atk.name === 'Beatje Maken' || x.atk.name === 'Pakje Openen') && s.players[p].hand.length > 6) v -= 20;
+    if (x.atk.name === 'Siësta') v += Math.min(20, s.players[p].active.damage);
     return v;
   };
   B.bestAttack = (s, p) => E.attackInfo(s, p).filter((x) => x.ok).sort((a, b) => B.attackValue(s, p, b) - B.attackValue(s, p, a))[0];
@@ -28,9 +29,10 @@
   /* Energy plan: the card + target that gets the Active (else a Bench Mosje) closest to its best attack. */
   function attachPlan(s, p) {
     const pl = s.players[p];
-    const energies = pl.hand.filter((c) => E.def(c).kind === 'energy');
-    if (!energies.length || pl.attached) return null;
+    const all = pl.hand.filter((c) => E.def(c).kind === 'energy');
+    if (!all.length || pl.attached) return null;
     for (const m of E.mosjesOf(pl)) {
+      const energies = all.filter((e) => E.friendFits(m, e));   // 9 Dec: some Special Energy go only onto their friend
       const atks = E.def(m).attacks.slice().reverse();
       for (const atk of atks) {
         if (E.canPayAttack(m.energy, atk.cost)) continue;
@@ -40,7 +42,8 @@
         if (pick) return { type: 'attach', uid: pick.uid, target: m.uid };
       }
     }
-    return { type: 'attach', uid: energies[0].uid, target: (pl.active || pl.bench[0]).uid };
+    for (const m of E.mosjesOf(pl)) { const e = all.find((x) => E.friendFits(m, x)); if (e) return { type: 'attach', uid: e.uid, target: m.uid }; }
+    return null;
   }
 
   B.next = function (s, p) {
@@ -66,6 +69,7 @@
     for (const ab of E.abilities(s, p)) {
       if (!ab.ok) continue;
       if (ab.id === 'youri-speedrunner' && pl.deck.length > 6) return { type: 'ability', uid: ab.uid };
+      if (ab.key && B.useAbility(s, p, ab)) return { type: 'ability', uid: ab.uid, key: ab.key };
       if (ab.id === 'tuk-healing-spirit') {
         const t = ab.targets.map((u) => E.findMos(s, u).mos).sort((a, b) => b.damage - a.damage)[0];
         return { type: 'ability', uid: ab.uid, target: t.uid };
@@ -92,14 +96,23 @@
   }
 
   const TYPE_PLACE = { gym: 'Physical', woonkamer: 'Digital', 'het-podium': 'Creative' };
-  const FRIEND_PLACE = { 'de-box': 'Gandoe', 'eendjes-voeren': 'Michelle' };
+  /* 9 Dec set buttons (sets-abilities.js): when the bot presses them. */
+  B.useAbility = function (s, p, ab) {
+    const pl = s.players[p];
+    if (ab.key === 'dancepad') return pl.deck.length > 6;
+    if (ab.key === 'cless-teacher' || ab.key === 'punto-banco') return pl.hand.length >= 4 && pl.deck.length > 6;
+    return true;   // Tezloezoe, Lucky Pull, Homeschool: free
+  };
   function placeHelps(s, p, c) {
     const pl = s.players[p], opp = s.players[E.other(p)];
     if (!pl.active) return false;
     const t = E.def(pl.active).type;
     if (pl.active.id === 'ming-natural' && !pl.placed) return true;   // Zwoele Ming Power +20
     if (TYPE_PLACE[c.id]) return TYPE_PLACE[c.id] === t;
-    if (FRIEND_PLACE[c.id]) return E.isFriend(pl.active, [FRIEND_PLACE[c.id]]);
+    if (E.FRIEND_PLACE[c.id]) return E.isFriend(pl.active, E.FRIEND_PLACE[c.id].who);
+    const fr = E.GUARD_PLACE[c.id] || E.PLACE_FRIENDS[c.id];   // 9 Dec: Places for a friend
+    if (fr) return E.mosjesOf(pl).some((m) => E.isFriend(m, fr));
+    if (c.id === 'perron') return pl.active.damage > 0 || !s.place;
     if (c.id === 'arcade') return t === 'Digital' || !s.place;
     if (c.id === 'dooie-boel') return opp.hand.length >= 4 && !s.place;
     if (c.id === 'zo-is-natuur') return pl.bench.some((m) => m.damage > 0) || !s.place;

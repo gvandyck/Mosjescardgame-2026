@@ -75,6 +75,8 @@
       pl.hand.push(pl.deck.shift());
       drawn++;
     }
+    /* Gevalletje Klakkeloos: count what the player of a Piecie draws while it works. */
+    if (s.flow && s.flow.kind === 'piecie' && s.flow.p === p) s.flow.drew = (s.flow.drew || 0) + drawn;
     return drawn;
   };
 
@@ -85,8 +87,8 @@
   E.isFriend = (m, names) => names.indexOf(E.friend(m)) >= 0;
   E.isTool = (inst) => { const d = E.def(inst); return d.kind === 'piecie' && /^Tool/.test(d.subtype || ''); };
   E.isPet = (inst) => /Pet/.test(E.def(inst).subtype || '');
-  /* HP with Dumbbells (+20 each). "HP left" = that minus the damage. */
-  E.maxHp = (m) => E.def(m).hp + 20 * m.tools.filter((t) => t.id === 'dumbbells').length;
+  /* HP with Dumbbells and ChestPress (+20 each). "HP left" = that minus the damage. */
+  E.maxHp = (m) => E.def(m).hp + 20 * m.tools.filter((t) => t.id === 'dumbbells' || t.id === 'chestpress').length;
   E.hpLeft = (m) => E.maxHp(m) - m.damage;
   E.placeIs = (s, id) => !!(s.place && s.place.id === id);
   E.snelleAllowed = (s) => !E.placeIs(s, 'dooie-boel');
@@ -101,6 +103,10 @@
   E.putDamage = function (s, m, n, p) {
     if (E.handsOffMos(s, m)) {
       E.log(s, 'Afblijven!: no damage on ' + E.nm(m) + '.', { p });
+      return 0;
+    }
+    if (E.toploaded && E.toploaded(s, m)) {
+      E.log(s, 'Toploader: no damage on ' + E.nm(m) + ' from their Piecies.', { p });
       return 0;
     }
     if (E.onBench(s, m) && E.placeIs(s, 'zo-is-natuur')) {

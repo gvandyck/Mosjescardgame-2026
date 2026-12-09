@@ -12,6 +12,7 @@
     E.shuffleDeck(s, p);
     f.stage = 'ko';
     E.log(s, 'Sleuteltje Bijmaken: ' + E.nm(tool) + ' from the deck onto ' + E.nm(mos) + '.', { p });
+    E.toolAttached(s, p, mos, tool);
   }
 
   /* Stepchart (Widestance): put the top 3 back in the order picked (first pick = new top card). */

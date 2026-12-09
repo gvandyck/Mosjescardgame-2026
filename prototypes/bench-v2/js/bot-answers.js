@@ -9,11 +9,14 @@
 
   function react(s, p) {
     const r = E.reactInfo(s), pl = s.players[p], has = (id) => r.options.some((o) => o.id === id);
-    const use = (id, extra) => Object.assign({ type: 'respond', use: id, pay: B.pickPayment(s, p, E.def(id).cost || 0, 'all') }, extra);
+    const use = (id, extra) => Object.assign({ type: 'respond', use: id, pay: B.pickPayment(s, p, E.snelleCost(s, id), 'all') }, extra);
     const no = { type: 'respond', use: false };
     if (r.kind === 'ko') return use('ff-haaltje-nemen');
     if (r.kind === 'lethal') return use('nog-niet-klaar');
-    if (r.kind === 'damaged') return use('aansteker');
+    if (r.kind === 'damaged') return use(['thuiszorg', 'bijna-welloe', 'aansteker'].find(has));
+    if (r.kind === 'snelle' || r.kind === 'drew') return use(r.options[0].id);   // always cancel their Snelle; always draw along
+    if (r.kind === 'ownDice') return s.flow.dice.some((d) => !E.isHit(s.flow, d)) ? use('lucky-coin') : no;
+    if (r.kind === 'ownPiecie') return B.TWICE.indexOf(s.flow.card.id) >= 0 ? use('dubbele-temminks') : no;
     if (r.kind === 'dice') {
       const f = s.flow, hits = E.hits(f);
       return hits * 2 >= f.dice.length && hits > 0 ? use('je-weet-niet') : no;
@@ -21,7 +24,8 @@
     if (r.kind === 'piecie') {
       const id = s.flow.card.id;
       if (has('jammertje-gepakt')) return use('jammertje-gepakt');
-      return B.JENSEN.indexOf(id) >= 0 ? use('jensen') : no;
+      if (has('jensen') && B.JENSEN.indexOf(id) >= 0) return use('jensen');
+      return has('kanji-flashcards') ? use('kanji-flashcards') : no;
     }
     if (r.kind === 'attack') {
       const att = s.players[s.current].active, def = pl.active, i = s.flow.index;
@@ -29,6 +33,7 @@
       const lethal = calc.total === null ? calc.canKo : calc.ko;
       /* The Protector: to save a Mosje, or when hitting it back Knocks Out the attacker. */
       if (has('protector') && !calc.noDamage && (lethal || (calc.total !== null && calc.total >= hpLeft(att)))) return use('protector');
+      if (has('blaze-grenade') && !calc.noDamage) return use('blaze-grenade');
       if (!lethal) return no;
       if (has('bodyguard')) {
         const safe = pl.bench.filter((m) => !E.calcAttack(s, att, m, i, { hits: calc.total === null ? 1 : undefined }).ko)
@@ -41,14 +46,20 @@
   }
   /* Jensen! answers these (the ones that hurt); not heals, searches or Kan het?!. */
   B.JENSEN = ['harde-didde', 'super-saiyan-mos', 'te-hard-gaan', 'kleine-taks', 'de-belt', 'bong-hit-demolition', 'jantje-jantje', 'stookerino',
-    'koksmes', 'dumbbells', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'slecht-gezet', 'yoke-pedals', 'boxing-gloves', 'malibu-cola', 'sleutelpuntje', 'dikke-taks', 'warm-kannetje-melk'];
+    'koksmes', 'dumbbells', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'slecht-gezet', 'yoke-pedals', 'boxing-gloves', 'malibu-cola', 'sleutelpuntje', 'dikke-taks', 'warm-kannetje-melk',
+    'draaitafels', 'rugbybal', 'jeffreys-plates', 'racestuur', 'chestpress', 'toploader', 'senor-wests-sombrero', 'roast-boekje', 'straffoe'];
+  /* Dubbele Temminks: worth doubling these. */
+  B.TWICE = ['pot-of-weed', 'stripje-bennies', 'super-saiyan-mos', 'kleine-taks', 'dikke-taks', 'straffoe', 'track-highscore', 'boosterpackkie', 'roast-boekje'];
 
   function choose(s, p, q) {
     if (!q.options.length) return { type: 'choose', uid: null };
     const cards = q.options.map((u) => findCard(s, u));
     if (q.kind === 'stookerino' || q.kind === 'larry') return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(a) - B.cardValue(b))[0].uid };
     if (q.kind === 'mouse' || q.kind === 'keyboard') return { type: 'choose', uid: cards.slice().sort((a, b) => E.def(b).hp - E.def(a).hp)[0].uid };
-    if (q.kind === 'look' || q.kind === 'chefs') return { type: 'choose', uid: null };
+    if (q.kind === 'look' || q.kind === 'chefs' || q.kind === 'night-vision') return { type: 'choose', uid: null };
+    /* 9 Dec: discard the cheapest card (Cless, Punto Banco); a cheap top card goes to the bottom (Homeschool). */
+    if (q.kind === 'teacher' || q.kind === 'punto') return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(a) - B.cardValue(b))[0].uid };
+    if (q.kind === 'homeschool') return { type: 'choose', uid: B.cardValue(cards[0]) < 25 ? cards[0].uid : null };
     if (q.kind === 'sleuteltje-mosje') { const a = s.players[p].active; return { type: 'choose', uid: a && q.options.indexOf(a.uid) >= 0 ? a.uid : q.options[0] }; }
     return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(b) - B.cardValue(a))[0].uid };
   }

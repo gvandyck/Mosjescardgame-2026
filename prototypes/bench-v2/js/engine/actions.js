@@ -52,6 +52,7 @@
     pl.active.movedUp = true;
     E.log(s, pl.name + ' moves ' + E.nm(pl.active) + ' up to Active.', { p: q.player });
     s.queue.shift();
+    E.movedUp(s, q.player, pl.active);
   };
 
   H.attach = function (s, a) {
@@ -60,7 +61,7 @@
     const info = inst && E.playInfo(s, p, inst);
     if (!info || !info.ok || info.kind !== 'attach') throw new Error(info ? info.reason : 'No such card');
     const f = E.findMos(s, a.target);
-    if (!f || f.p !== p) throw new Error('Attach to one of your Mosjes');
+    if (!f || f.p !== p || info.targets.indexOf(a.target) < 0) throw new Error('Attach to one of your Mosjes' + (E.def(inst).onlyFriend ? ' that is ' + E.aFriend(E.def(inst).onlyFriend[0]) : ''));
     f.mos.energy.push(E.takeFromHand(pl, a.uid));
     pl.attached = true;
     E.log(s, pl.name + ' attaches ' + E.nm(inst) + ' to ' + E.nm(f.mos) + '.', { p });
@@ -86,6 +87,10 @@
     s.place = { uid: c.uid, id: c.id, owner: p };
     pl.placed = true;
     E.log(s, pl.name + ' plays the Place ' + E.nm(c) + '.', { p });
+    E.mosjesOf(pl).filter((m) => m.id === 'alyssa-fissa-fissa').forEach((m) => {   // Alyssa, Fissa Fissa! (9 Dec)
+      const h = E.heal(m, 10);
+      if (h) E.log(s, 'Fissa Fissa!: ' + E.nm(m) + ' heals ' + h + '.', { p });
+    });
   };
 
   H.play = function (s, a) {
@@ -95,7 +100,8 @@
     if (!info || !info.ok || info.kind !== 'piecie') throw new Error(info ? info.reason : 'No such card');
     if (info.targets && info.targets.indexOf(a.target) < 0) throw new Error('Pick a legal target');
     if (info.energyFromHand && info.energyFromHand.indexOf(a.energyUid) < 0) throw new Error('Pick a Basic Energy from your hand');
-    E.pay(s, p, a.pay, info.cost, 'all');
+    E.pay(s, p, a.pay, info.costs ? info.costs[a.target] : info.cost, 'all');
+    pl.piecesPlayed = (pl.piecesPlayed || 0) + 1;   // Jisca's Crescendo
     const card = E.takeFromHand(pl, a.uid);
     E.log(s, pl.name + ' plays ' + E.nm(card) + '.', { p });
     E.startPiecie(s, p, card, a);
@@ -109,16 +115,20 @@
     if (i < 0) throw new Error('Pick a Mosje on de Bank');
     E.pay(s, p, a.pay, info.cost, 'active');
     if (info.arcade) pl.arcadeUsed = true;
+    if (info.circuit) pl.circuitOn = s.turn;
     const old = E.swapActive(pl, a.target);
     pl.retreated = true;
-    E.log(s, pl.name + ' retreats ' + E.nm(old) + ' and moves ' + E.nm(pl.active) + ' up' + (info.arcade ? ' (free at the Arcade).' : '.'), { p });
+    E.log(s, pl.name + ' retreats ' + E.nm(old) + ' and moves ' + E.nm(pl.active) + ' up' + (info.arcade ? ' (free at the Arcade).' : info.circuit ? ' (free at Circuit Zandvoort).' : '.'), { p });
+    E.movedUp(s, p, pl.active);
   };
 
-  /* a: { uid (the Mosje; default Youri), target (Tuk: one of your Mosjes) } */
+  /* a: { uid (the Mosje; default Youri), key (9 Dec set abilities: sets-abilities.js), target (Tuk: one of your Mosjes) } */
   H.ability = function (s, a) {
     const p = mainOnly(s), pl = s.players[p];
-    const list = E.abilities(s, p), info = a.uid ? list.find((x) => x.uid === a.uid) : list.find((x) => x.id === 'youri-speedrunner');
+    const list = E.abilities(s, p);
+    const info = a.key ? list.find((x) => x.key === a.key && (!a.uid || x.uid === a.uid)) : a.uid ? list.find((x) => x.uid === a.uid) : list.find((x) => x.id === 'youri-speedrunner');
     if (!info || !info.ok) throw new Error(info ? info.reason : 'No ability');
+    if (info.key) { E.ABILITY_RUN[info.key](s, p, info, a); return; }
     if (info.id === 'youri-speedrunner') {
       pl.abilityUsed = true;
       E.draw(s, p, 1);

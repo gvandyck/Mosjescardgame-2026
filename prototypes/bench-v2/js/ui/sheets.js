@@ -33,7 +33,6 @@
   }
 
   const TYPE_PLACE = { gym: 'Physical', woonkamer: 'Digital', 'het-podium': 'Creative' };
-  const FRIEND_PLACE = { 'de-box': 'Gandoe', 'eendjes-voeren': 'Michelle' };
   function whatsActive(s, m, p) {
     const d = E.def(m), out = [];
     if (d.ability) {
@@ -47,10 +46,15 @@
       else if (t.id === 'boxing-gloves') out.push(fact('Attacks do +' + (E.isFriend(m, ['Gandoe', 'Michelle']) ? 20 : 10), 'Boxing Gloves'));
       else if (t.id === 'malibu-cola') out.push(fact(m.damage > 0 ? 'Attacks do +20 (it has damage on it)' : 'Attacks do +20 once it has damage', 'Malibu Cola'));
       else if (t.id === 'hawaiishirt') out.push(fact('Retreat costs ' + E.retreatCost(m), 'Hawaiishirt'));
-      else if (t.id === 'dumbbells') out.push(fact('+20 HP (' + E.maxHp(m) + ' HP)', 'Dumbbells'));
+      else if (t.id === 'dumbbells' || t.id === 'chestpress') out.push(fact('+20 HP (' + E.maxHp(m) + ' HP)', E.nm(t)));
+      else if (t.id === 'grip-schoenen' || t.id === 'gekke-vogels') out.push(fact('Retreat costs ' + E.retreatCost(m), E.nm(t)));
       else out.push(fact(E.def(t).text, E.nm(t)));
     });
     if (m.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(m, ['Coert'])) out.push(fact('Takes 20 less damage from attacks', "Coert's Bong"));
+    if (m.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(m, ['Gandoe'])) out.push(fact('Attacks do +10', 'Shadowboxen'));
+    if (m.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(m, ['Chris'])) out.push(fact('Retreat costs 0', 'Perfect stepchart'));
+    if (m.oleOn >= s.turn) out.push(fact('Can’t attack ' + (m.oleOn === s.turn ? 'this turn' : 'during its next turn'), '¡Olé!'));
+    if (m.platesOn === s.turn) out.push(fact('Can’t attack this turn', 'Jeffrey’s Plates'));
     const syms = m.energy.map(E.energySym);
     if (syms.length) {
       const basic = syms.filter((x) => x !== 'S'), sp = syms.length - basic.length;
@@ -75,7 +79,12 @@
     if (s.place) {
       const pl = s.players[p], onBench = pl.bench.indexOf(m) >= 0;
       if (TYPE_PLACE[s.place.id] === d.type) out.push(fact('Attacks do +10', E.nm(s.place)));
-      if (FRIEND_PLACE[s.place.id] && E.isFriend(m, [FRIEND_PLACE[s.place.id]])) out.push(fact('Attacks do +20', E.nm(s.place)));
+      const fp = E.FRIEND_PLACE[s.place.id], guard = E.GUARD_PLACE[s.place.id];
+      if (fp && E.isFriend(m, fp.who)) out.push(fact('Attacks do +' + fp.n, E.nm(s.place)));
+      if (guard && E.isFriend(m, guard)) out.push(fact('Takes 10 less damage from attacks', E.nm(s.place)));
+      if (s.place.id === 'youris-woonkamer' && E.isFriend(m, ['Youri'])) out.push(fact(m.movedUp ? 'Moved up this turn: attacks do +10' : 'Attacks do +10 the turn he moves up', E.nm(s.place)));
+      if (s.place.id === 'circuit-zandvoort' && E.isFriend(m, ['West'])) out.push(fact('Can retreat for free once per turn', 'Circuit Zandvoort'));
+      if (s.place.id === 'perron' && !onBench) out.push(fact('Heals 10 at the start of its player’s turn', 'Perron'));
       if (s.place.id === 'bank-chilling' && onBench) out.push(fact('Heals 10 at the end of each turn', 'Bank Chilling'));
       if (s.place.id === 'zo-is-natuur' && onBench) out.push(fact('No damage can be put on it', 'Zo is Natuur'));
       if (s.place.id === 'arcade' && d.type === 'Digital') out.push(fact('Can retreat for free once per turn', 'Arcade'));
@@ -109,7 +118,7 @@
         else why += ri.reason;
       }
       E.abilities(s, v).filter((ab) => ab.uid === uid).forEach((ab) => {
-        if (ab.ok) btns += '<button class="btn primary" data-do="ability">' + esc(ab.label) + '</button>';
+        if (ab.ok) btns += '<button class="btn primary" data-do="ability"' + (ab.key ? ' data-key="' + ab.key + '"' : '') + '>' + esc(ab.label) + '</button>';
         else why += ab.reason;
       });
     }
@@ -118,7 +127,7 @@
       readCard: (el) => { const id = el.dataset.id; UI.readCard(id, () => UI.inspectMos(uid, true), () => document.querySelector('#layer .pickbtn[data-id="' + id + '"]')); },
       attack: (el) => { UI.closeSheet(); UI.flow.attack(+el.dataset.i); },
       retreat: () => { UI.closeSheet(); UI.flow.retreat(); },
-      ability: () => { UI.closeSheet(); UI.flow.ability(uid); }
+      ability: (el) => { UI.closeSheet(); UI.flow.ability(uid, el.dataset.key); }
     }, { from: () => document.querySelector('#app [data-mos="' + uid + '"]'), quiet });
   };
 

@@ -1,7 +1,8 @@
 // Bench v2 card numbers go per set (Gandalf, 9 Dec 2026): #001 The Protector, then one set per Mosje: the Mosje
 // followed by its key cards (e.g. Coert, The Hawaiian Tech Savant + Hawaiishirt). Gandoe's Mosjes first (#002 DJ 80/20),
 // then Michelle's, then the other friends A-Z; then the loose cards. New cards go at the END of the list as a new set
-// (a Mosje + its key cards), so no number moves. Loose cards may sit anywhere after #092.
+// (a Mosje + its key cards), so no number moves. 9 Dec 2026 (sets plan): renumbered once, with the 7 new Mosje sets after
+// Youri, then the loose cards (Energy, Piecies, Substances, Snelle, Places). Keep SETS the same as tools/renumber-sets.py.
 // See docs/proto-bench-v2/CARD-NUMBERS.md.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
@@ -11,20 +12,37 @@ const deck = JSON.parse(readFileSync(resolve(__dirname, '../../prototypes/bench-
 const cards = deck.cards.slice().sort((a: any, b: any) => a.number - b.number);
 
 const SETS: string[][] = [
-  ['protector'],
-  ['dj-8020'], ['gandoe-cloude-wizard', 'keyboard'], ['gandoe-destroyer', 'boxing-gloves', 'de-box'],
-  ['michelle-iron-tuk', 'bowie-stormey'], ['tuk-healing-spirit', 'eendjes-voeren'],
-  ['aad-master-key'],
-  ['alyssa-bulldozer', 'katten-vogels'],
-  ['binti-sharp-tongue', 'varkenspootjes', 'tony'],
-  ['chris-beatmaker'], ['chris-widestance'],
-  ['cless-grinder', 'viannapoes'],
-  ['coert-tech-savant', 'hawaiishirt', 'coerts-bong', 'texas-pizza'], ['fps-coert', 'mouse'], ['flightsim-coert', 'yoke-pedals'],
-  ['jeffrey-strongman', 'dumbbells', 'gym'], ['jeffrey-silent-gambler'], ['jeffrey-maple'],
-  ['ming-natural', 'mings-daggoe'],
-  ['ronald-dr-phill-osoof', 'fles-fireman'], ['ronald-master-chef', 'koksmes', 'chefs-special', 'ronald-kip', 'ronnies-kitchen'],
-  ['parkour-west'], ['martin-precision-driver'],
-  ['youri-speedrunner', 'blikje-monsteros'],
+  ['protector'],   // The Protector
+  ['dj-8020', 'draaitafels'],   // DJ 80/20
+  ['gandoe-cloude-wizard', 'keyboard', 'magicprompt'],   // Gandoe, The Cloude Wizard
+  ['gandoe-destroyer', 'boxing-gloves', 'de-box', 'de-belt', 'shadowboxen'],   // Gandoe, The Destroyer
+  ['michelle-iron-tuk', 'bowie-stormey', 'knijpkat'],   // Michelle, Iron Tuk
+  ['tuk-healing-spirit', 'eendjes-voeren', 'thuiszorg'],   // Tuk
+  ['aad-master-key', 'turblow', 'terras-aad'],   // Aad
+  ['alyssa-bulldozer', 'katten-vogels', 'rugbybal', 'rugby-training'],   // Alyssa
+  ['binti-sharp-tongue', 'varkenspootjes', 'tony', 'roast-boekje'],   // Binti
+  ['chris-beatmaker', 'perfect-stepchart'],   // Chris, The Beatmaker
+  ['chris-widestance', 'dancepad'],   // Chris, Widestance
+  ['cless-grinder', 'late-night-clicks'],   // Cless
+  ['coert-tech-savant', 'hawaiishirt', 'coerts-bong', 'texas-pizza'],   // Coert, Tech Savant
+  ['fps-coert', 'mouse', 'night-vision'],   // FPS Coert
+  ['flightsim-coert', 'yoke-pedals', 'de-cockpit'],   // Flightsim Coert
+  ['jeffrey-strongman', 'dumbbells', 'gym', 'jeffreys-plates'],   // Jeffrey, The Strongman
+  ['jeffrey-silent-gambler', 'lucky-coin', 'punto-banco'],   // Jeffrey, The Silent Gambler
+  ['jeffrey-maple', 'autoclicker'],   // Jeffrey, The Maple
+  ['ming-natural', 'mings-daggoe', 'zwoele-ming-power'],   // Ming
+  ['ronald-dr-phill-osoof', 'fles-fireman', 'obby-keuken'],   // Ronald, Dr. Phill-osoof
+  ['ronald-master-chef', 'koksmes', 'chefs-special', 'ronald-kip', 'ronnies-kitchen'],   // Ronald, The Master Chef
+  ['parkour-west', 'grip-schoenen', 'de-daken'],   // Parkour West
+  ['martin-precision-driver', 'racestuur', 'track-highscore', 'circuit-zandvoort'],   // Martin
+  ['youri-speedrunner', 'blikje-monsteros', 'youris-beta', 'youris-woonkamer'],   // Youri
+  ['alyssa-fissa-fissa'],   // Alyssa, Fissa Fissa!
+  ['azn-cless-wild-card', 'viannapoes', 'chestpress'],   // AZN Cless
+  ['cless-teacher', 'kanji-flashcards', 'homeschool'],   // Cless, The Teacher
+  ['coert-kasteluck', 'tezloezoe', 'toploader', 'pre-order-market', 'boosterpackkie'],   // Coert, KasteLuck
+  ['martin-senor-west', 'senor-wests-sombrero', 'those-eyelashes-tho'],   // Martin, Senor West
+  ['fps-west', 'minimap', 'blaze-grenade'],   // FPS West
+  ['jisca-maestro', 'het-podium', 'gekke-vogels'],   // Jisca
 ];
 const inSets = SETS.flat();
 
@@ -35,7 +53,13 @@ describe('Bench card numbers per set', () => {
   it('#001 The Protector, #002 DJ 80/20, then every Mosje with its key cards, in order', () => {
     expect(cards.slice(0, inSets.length).map((c: any) => c.id)).toEqual(inSets);
   });
-  it('every Mosje of the first 92 cards has a set', () => {
-    expect(cards.slice(inSets.length, 92).filter((c: any) => c.kind === 'mosje').map((c: any) => c.id)).toEqual([]);
+  it('every Mosje has a set', () => {
+    expect(cards.slice(inSets.length).filter((c: any) => c.kind === 'mosje').map((c: any) => c.id)).toEqual([]);
+  });
+  it('the loose cards follow: Energy, Piecies, Substances, Snelle, Places (9 Dec)', () => {
+    const group = (c: any) => (c.kind === 'piecie' && c.subtype === 'Substance' ? 'substance' : c.kind);
+    const order = ['energy', 'piecie', 'substance', 'snelle', 'place'];
+    const groups = cards.slice(inSets.length).map((c: any) => order.indexOf(group(c)));
+    expect(groups).toEqual(groups.slice().sort((a: number, b: number) => a - b));
   });
 });

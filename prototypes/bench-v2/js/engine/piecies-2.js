@@ -10,18 +10,25 @@
   /* Tools: attach to one of your Mosjes with room (max 2, Jeffrey 3, max 1 Pet). Their effects live in damage.js / legal.js. */
   const tool = {
     check(s, p, res, inst) {
-      const ok = E.mosjesOf(s.players[p]).filter((m) => E.toolFits(m, inst));
-      if (!ok.length) return E.isPet(inst) ? 'No Mosje has room for a Pet' : E.def(inst).onlyType ? 'No ' + E.def(inst).onlyType + ' Mosje has room for it' : 'No Mosje has room for a tool';
-      res.targets = ok.map((m) => m.uid); return '';
+      const d = E.def(inst), en = E.energyCount(s.players[p]);
+      const ok = E.mosjesOf(s.players[p]).filter((m) => E.toolFits(m, inst) && E.toolCost(s, inst, m) <= en);
+      if (!ok.length) return d.onlyFriend ? 'No ' + d.onlyFriend[0] + ' has room for it' : E.isPet(inst) ? 'No Mosje has room for a Pet' : d.onlyType ? 'No ' + d.onlyType + ' Mosje has room for it' : 'No Mosje has room for a tool';
+      res.targets = ok.map((m) => m.uid);
+      res.costs = {};   // Terras Aad: the cost can depend on who gets it
+      ok.forEach((m) => { res.costs[m.uid] = E.toolCost(s, inst, m); });
+      return '';
     },
     run(s, f) {
       const t = tgt(s, f);
       if (!t || !E.toolFits(t, f.card)) throw new Error('That Mosje has no room for it');
       t.tools.push(f.card); f.keep = true;
       log(s, f, E.nm(f.card) + (E.isPet(f.card) ? ' moves in with ' : ' goes onto ') + E.nm(t) + '.');
+      E.toolAttached(s, f.p, t, f.card);
     }
   };
-  ['bowie-stormey', 'koksmes', 'hawaiishirt', 'dumbbells', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'yoke-pedals', 'boxing-gloves', 'malibu-cola'].forEach((id) => { P[id] = tool; });
+  ['bowie-stormey', 'koksmes', 'hawaiishirt', 'dumbbells', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'yoke-pedals', 'boxing-gloves', 'malibu-cola',
+    'draaitafels', 'knijpkat', 'rugbybal', 'dancepad', 'jeffreys-plates', 'autoclicker', 'grip-schoenen', 'racestuur', 'youris-beta',
+    'chestpress', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels'].forEach((id) => { P[id] = tool; });   // 9 Dec: set tools (sets.js)
 
   P['bong-hit-demolition'] = {
     check(s, p, res) {

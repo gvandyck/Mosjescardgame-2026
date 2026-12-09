@@ -1,0 +1,171 @@
+// Bench v2: the data of the sets plan cards (Gandalf, 9 Dec 2026: docs/proto-bench-v2/SETS-PLAN-9-dec-2026.md).
+// Every new card is in the pool with the approved text, kind, cost and friend rule; a price group; set cards only for their friend.
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+// @ts-ignore: plain .mjs helper
+import { E, deck, ROOT, mos, board, mosjesOf, otherMosjes, inst } from './sets-load.mjs';
+
+const card = (id: string) => deck.cards.find((c: any) => c.id === id);
+/* id: [kind, subtype or energy, cost, onlyFriend / playWith, text]. Texts word for word from the plan. */
+const T = 'Tool · Gear';
+const CARDS: Record<string, any[]> = {
+  'draaitafels': ['piecie', T, 1, 'Gandoe', 'Attach to a Gandoe. Once during your turn, when his attack rolls dice, you may roll 1 of those dice again.'],
+  'magicprompt': ['piecie', 'Gear', 0, 'Gandoe', 'Play only with a Gandoe in play. Search your deck for a tool, show it and put it into your hand. Shuffle your deck.'],
+  'shadowboxen': ['energy', 'special', undefined, 'Gandoe', 'Attach only to a Gandoe. While this is attached to him: his attacks do +10.'],
+  'knijpkat': ['piecie', T, 1, 'Michelle', 'Attach to a Michelle. At the end of your turn, remove 10 damage from her.'],
+  'thuiszorg': ['snelle', undefined, 1, null, "Your opponent's turn, after one of your Michelles takes damage from an attack: remove 20 damage from her."],
+  'turblow': ['energy', 'special', undefined, 'Aad', 'Attach only to an Aad. When you attach this: search your deck for a tool and attach it to him. Shuffle your deck.'],
+  'terras-aad': ['place', undefined, undefined, null, 'Tools that players attach to an Aad cost 1 less Energy.'],
+  'rugbybal': ['piecie', T, 1, 'Alyssa', "Attach to an Alyssa. When she attacks, also put 10 damage on 1 of your opponent's Mosjes on de Bank."],
+  'rugby-training': ['place', undefined, undefined, null, 'An Alyssa takes 10 less damage from attacks.'],
+  'roast-boekje': ['piecie', 'Trick', 1, 'Binti', 'Play only with a Binti in play. Your opponent discards 1 random card from their hand.'],
+  'perfect-stepchart': ['energy', 'special', undefined, 'Chris', 'Attach only to a Chris. While this is attached to him: his retreat costs 0.'],
+  'dancepad': ['piecie', T, 1, 'Chris', 'Attach to a Chris. Once during your turn, while he is your Active: draw 1.'],
+  'late-night-clicks': ['energy', 'special', undefined, 'Cless', 'Attach only to a Cless. When you attach this: draw 1.'],
+  'night-vision': ['piecie', 'Gear', 0, 'Coert', "Play only with a Coert in play. Look at your opponent's hand."],
+  'de-cockpit': ['place', undefined, undefined, null, 'A Coert takes 10 less damage from attacks.'],
+  'jeffreys-plates': ['piecie', T, 1, 'Jeffrey', "Attach to a Jeffrey. His attacks do +20. He can't attack during the turn you attach this."],
+  'punto-banco': ['place', undefined, undefined, null, "Once during each player's turn, a player with a Jeffrey in play may discard 1 card. If they do, they draw 1."],
+  'lucky-coin': ['snelle', undefined, 0, null, 'When one of your Jeffreys rolls dice for an attack: roll 1 of those dice again.'],
+  'autoclicker': ['piecie', T, 1, 'Jeffrey', 'Attach to a Jeffrey. At the end of your turn, if he did not attack this turn: draw 1.'],
+  'silverstone': ['place', undefined, undefined, null, 'Attacks by a Chris, Cless, West or Gandoe do +10.'],
+  'zwoele-ming-power': ['piecie', 'Trick', 0, 'Ming', 'Play only with a Ming in play. Search your deck for a Place, show it and put it into your hand. Shuffle your deck.'],
+  'obby-keuken': ['place', undefined, undefined, null, 'A Ronald takes 10 less damage from attacks.'],
+  'grip-schoenen': ['piecie', T, 1, 'West', 'Attach to a West. His retreat costs 1 less.'],
+  'de-daken': ['place', undefined, undefined, null, 'Attacks by a West do +10.'],
+  'racestuur': ['piecie', T, 1, 'West', 'Attach to a West. His attacks do +10.'],
+  'track-highscore': ['piecie', 'Trick', 0, 'West', 'Play only with a West in play. Draw 1.'],
+  'circuit-zandvoort': ['place', undefined, undefined, null, "Once during each player's turn, they may retreat a West for free."],
+  'youris-beta': ['piecie', T, 1, 'Youri', 'Attach to a Youri. When he moves from de Bank to Active: draw 1.'],
+  'youris-woonkamer': ['place', undefined, undefined, null, 'A Youri that moved from de Bank to Active this turn: his attacks do +10.'],
+  'perron': ['place', undefined, undefined, null, "At the start of each player's turn, remove 10 damage from their Active Mosje."],
+  'chestpress': ['piecie', T, 1, 'Cless', 'Attach to a Cless. He gets +20 HP.'],
+  'kanji-flashcards': ['snelle', undefined, 0, null, 'When your opponent plays a Piecie: if you have a Cless in play, draw 1.'],
+  'homeschool': ['place', undefined, undefined, null, "Once during each player's turn, a player with a Cless in play may look at the top card of their deck. They may put it on the bottom."],
+  'tezloezoe': ['piecie', T, 1, 'Coert', 'Attach to a Coert. Once during your turn: attach 1 Basic Energy from your discard pile to him.'],
+  'toploader': ['piecie', T, 1, 'Coert', "Attach to a Coert. Your opponent's Piecies can't put damage on him."],
+  'pre-order-market': ['place', undefined, undefined, null, 'When a player attaches a tool to a Coert: they draw 1.'],
+  'boosterpackkie': ['piecie', 'Trick', 0, 'Coert', 'Play only with a Coert in play. Draw 1. Then roll 1 die. 5–6: draw 1 more.'],
+  'senor-wests-sombrero': ['piecie', T, 1, 'West', 'Attach to a West. He takes 10 less damage from attacks.'],
+  'those-eyelashes-tho': ['snelle', undefined, 1, null, 'When your opponent plays a Snelle: if you have a West in play, cancel it.'],
+  'gekke-vogels': ['piecie', 'Tool · Pet', 1, 'Jisca', 'Attach to a Jisca. Her retreat costs 0.'],
+  'a-mili': ['piecie', 'Substance', 0, null, 'Roll 1 die for your Active. 1–2: put 10 damage on it. 3–6: its attacks do +20 this turn.'],
+  'straffoe': ['piecie', 'Substance', 0, null, "Put 20 damage on your opponent's Active. Put 10 damage on your Active."],
+  'frenssen': ['snelle', undefined, 1, null, 'When your opponent plays Jensen!: cancel it.'],
+  'blensen': ['snelle', undefined, 1, null, 'When your opponent plays Frenssen!: cancel it. If a Jensen! was played this turn, this costs 0.'],
+  'bijna-welloe': ['snelle', undefined, 0, null, "Your opponent's turn, after an attack leaves one of your Mosjes with 30 HP or less: remove 20 damage from it."],
+  'dubbele-temminks': ['snelle', undefined, 2, null, 'When you play a Piecie that is not a tool: its effect happens twice.'],
+  'gevalletje-klakkeloos': ['snelle', undefined, 1, null, 'When your opponent plays a Piecie that makes them draw cards: you draw the same number.'],
+  'obby-1': ['place', undefined, undefined, null, 'Attacks by a West, Ronald or Gandoe do +10.'],
+  'obby-2': ['place', undefined, undefined, null, 'A Chris or Gandoe takes 10 less damage from attacks.'],
+  'minimap': ['piecie', 'Gear', 0, ['West', 'Coert'], 'Play only with a West and a Coert in play. Look at the top 3 cards of your deck and put them back in any order.'],
+  'blaze-grenade': ['snelle', undefined, 1, null, "When an opponent's Mosje attacks a West or a Coert: that attack does 20 less damage."]
+};
+/* id: [type, HP, retreat, friend, ability?, attacks as [name, cost, damage]] */
+const MOSJES: Record<string, any[]> = {
+  'alyssa-fissa-fissa': ['Physical', 90, 1, 'Alyssa', true, [['Feestje', 'P', 20], ['Tot De Ochtend', 'P**', 60]]],
+  'azn-cless-wild-card': ['Physical', 100, 1, 'Cless', false, [['Benchpress', 'P', 20], ['Wild Card', 'P**', '20×']]],
+  'cless-teacher': ['Creative', 90, 1, 'Cless', true, [['Overhoren', 'C', 10], ['Proefwerk', 'C**', 50]]],
+  'martin-senor-west': ['Physical', 100, 1, 'West', false, [['Siësta', 'P', undefined], ['¡Olé!', 'P**', 20]]],
+  'fps-west': ['Digital', 80, 1, 'West', true, [['Flank', 'D*', 20], ['Rush A', 'D**', 60]]],
+  'jisca-maestro': ['Creative', 90, 1, 'Jisca', true, [['Dirigeren', 'C*', 30], ['Crescendo', 'C**', '30+']]],
+  'coert-kasteluck': ['Physical', 100, 2, 'Coert', true, [['Pakje Openen', 'P', undefined], ['God Pack', 'P**', '20+']]]
+};
+const WEAK: any = { Physical: 'Creative', Digital: 'Physical', Creative: 'Digital' };
+
+describe('Sets plan (9 Dec): the cards', () => {
+  it('7 new Mosjes and 51 new cards, 150 in all; Bagga of Greed is not built', () => {
+    expect(Object.keys(MOSJES)).toHaveLength(7);
+    expect(Object.keys(CARDS)).toHaveLength(51);
+    expect(deck.cards).toHaveLength(150);
+    expect(deck.cards.some((c: any) => /bagga/i.test(c.id + c.name))).toBe(false);
+  });
+  it.each(Object.keys(CARDS))('%s: approved text, kind, cost and friend rule', (id) => {
+    const [kind, sub, cost, friend, text] = CARDS[id], c = card(id);
+    expect(c, id).toBeTruthy();
+    expect(c.kind).toBe(kind);
+    expect(c.text).toBe(text);
+    if (kind === 'piecie') { expect(c.subtype).toBe(sub); expect(c.cost).toBe(cost); }
+    if (kind === 'energy') { expect(c.energy).toBe('special'); expect(c.fans).toBe(friend); expect(c.limit).toBe(2); }
+    if (kind === 'snelle') expect(c.cost).toBe(cost);
+    const isTool = /^Tool/.test(c.subtype || '');
+    if (isTool || kind === 'energy') expect(c.onlyFriend).toEqual([friend]);
+    else if (friend) expect(c.playWith).toEqual(Array.isArray(friend) ? friend : [friend]);
+    else { expect(c.onlyFriend).toBeUndefined(); expect(c.playWith).toBeUndefined(); }
+    expect(typeof c.number).toBe('number');
+    if (kind === 'piecie') expect(E.PIECIES[id], id).toBeTruthy();
+  });
+  it.each(Object.keys(MOSJES))('%s: HP, type, weakness (+20 triangle), retreat, friend tag and attacks', (id) => {
+    const [type, hp, retreat, friend, ability, atks] = MOSJES[id], c = card(id);
+    expect([c.kind, c.type, c.hp, c.weakness, c.retreat, c.friend]).toEqual(['mosje', type, hp, WEAK[type], retreat, friend]);
+    expect(!!c.ability).toBe(ability);
+    expect(c.attacks.map((a: any) => [a.name, a.cost.join('').replace(/\*/g, '*'), a.damage])).toEqual(atks);
+    expect(fs.existsSync(path.resolve(ROOT, '../..', c.art)), c.art).toBe(true);
+  });
+  it('art: only Tezloezoe and Lucky Cóin have art yet among the new cards (the rest get none, not null)', () => {
+    Object.keys(CARDS).forEach((id) => {
+      const c = card(id);
+      if (id === 'tezloezoe') expect(c.art).toBe('assets/place-art/Place Tesla.jpeg');
+      else if (id === 'lucky-coin') expect(c.art).toBe('assets/snelle-art/Lucky Coin.jpeg');
+      else expect('art' in c, id).toBe(false);
+    });
+  });
+  it('Dubbele Temminks: max 1 per deck; A Mili, Straffoe and Turblow are substance cards', () => {
+    expect(card('dubbele-temminks').limit).toBe(1);
+    ['a-mili', 'straffoe', 'turblow'].forEach((id) => expect(card(id).substance, id).toBe(true));
+  });
+  it('every new card has a price group: Mosjes rare, cost 0 Common, cost 1 Uncommon, Places and Special Energy Uncommon', () => {
+    const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
+    Object.keys(MOSJES).forEach((id) => expect(packs.rarity[id]).toBe('rare'));
+    Object.keys(CARDS).forEach((id) => {
+      const c = card(id), want = c.kind === 'place' || c.kind === 'energy' ? 'uncommon' : ['common', 'uncommon', 'rare'][c.cost];
+      expect(packs.rarity[id], id).toBe(want);
+    });
+  });
+  it('every new card has a card value (js/market/card-values.js)', () => {
+    const g: any = { window: {} };
+    new Function('window', fs.readFileSync(path.join(ROOT, 'js/market/card-values.js'), 'utf8'))(g.window);
+    [...Object.keys(CARDS), ...Object.keys(MOSJES)].forEach((id) => expect(g.window.MosjesCardValues[id], id).toBeTruthy());
+  });
+});
+
+describe('Sets plan (9 Dec): set cards work only for their friend', () => {
+  const tools = Object.keys(CARDS).filter((id) => card(id).onlyFriend);
+  it.each(tools)('%s goes only onto that friend: every one of their Mosjes, nobody else', (id) => {
+    const who = card(id).onlyFriend;
+    expect(mosjesOf(who).length).toBeGreaterThan(0);
+    mosjesOf(who).forEach((m: string) => expect(E.friendFits(mos(m), inst(id)), m).toBe(true));
+    otherMosjes(who).forEach((m: string) => expect(E.friendFits(mos(m), inst(id)), m).toBe(false));
+  });
+  it.each(tools)('%s can be played or attached only with a Mosje of that friend', (id) => {
+    const who = card(id).onlyFriend, kind = card(id).kind;
+    const other = otherMosjes(who).find((m: string) => m !== 'jeffrey-strongman');
+    const no = board({ active: mos(other, ['P', 'P']), hand: [id] }, { active: mos('jeffrey-strongman') });
+    expect(E.playInfo(no, 0, no.players[0].hand[0]).ok).toBe(false);
+    mosjesOf(who).forEach((m: string) => {
+      const yes = board({ active: mos(m, ['P', 'P']), bench: [mos(other)], hand: [id] }, { active: mos('jeffrey-strongman') });
+      const info = E.playInfo(yes, 0, yes.players[0].hand[0]);
+      expect(info.ok, m).toBe(true);
+      expect(info.targets, m).toEqual([yes.players[0].active.uid]);
+      expect(info.kind).toBe(kind === 'energy' ? 'attach' : 'piecie');
+    });
+  });
+  const playWith = Object.keys(CARDS).filter((id) => card(id).playWith);
+  it.each(playWith)('%s: "Play only with ... in play", for every Mosje of that friend', (id) => {
+    const need = card(id).playWith;
+    const other = otherMosjes(need)[0];
+    const no = board({ active: mos(other, ['P', 'P']), hand: [id] }, { active: mos('jeffrey-strongman'), hand: ['energy-physical', 'energy-physical'] });
+    expect(E.playInfo(no, 0, no.players[0].hand[0]).reason).toMatch(/^Play only with/);
+    need.forEach((f: string, i: number) => mosjesOf([f]).forEach((m: string) => {
+      const rest = need.filter((_: string, j: number) => j !== i).map((g: string) => mos(mosjesOf([g])[0]));
+      const yes = board({ active: mos(m, ['P', 'P']), bench: rest, hand: [id] }, { active: mos('jeffrey-strongman'), hand: ['energy-physical', 'energy-physical'] });
+      expect(E.playInfo(yes, 0, yes.players[0].hand[0]).ok, m).toBe(true);
+    }));
+  });
+  it('a West includes Martin, The Precision Driver and Martin, Señor West and FPS West; a Gandoe includes DJ 80/20; a Michelle includes Tuk', () => {
+    expect(mosjesOf(['West']).sort()).toEqual(['fps-west', 'martin-precision-driver', 'martin-senor-west', 'parkour-west']);
+    expect(mosjesOf(['Gandoe'])).toContain('dj-8020');
+    expect(mosjesOf(['Michelle'])).toContain('tuk-healing-spirit');
+  });
+});

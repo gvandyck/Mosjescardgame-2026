@@ -62,6 +62,7 @@
   /* Ronnie's Kitchen: a Special Energy that removes damage removes 10 more. Ronald's Fles Fireman: a Ronald's attacks +20 this turn.
      Coert's Bong does nothing on attach (its −20 is in the damage maths). */
   E.specialOnAttach = function (s, p, energyInst, mos) {
+    if (E.setEnergyOnAttach && E.setEnergyOnAttach(s, p, energyInst, mos)) return 0;   // Turblow, Late Night clicks (sets-abilities.js)
     if (energyInst.id === 'fles-fireman' && E.isFriend(mos, ['Ronald'])) {
       mos.boosts.push(['Fles Fireman', 20]);
       E.log(s, "Ronald's Fles Fireman: " + E.nm(mos) + "'s attacks do +20 this turn.", { p });

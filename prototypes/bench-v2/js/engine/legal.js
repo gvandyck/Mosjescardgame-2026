@@ -9,7 +9,7 @@
   E.toolLimit = (m) => (m.id === 'jeffrey-strongman' ? 3 : 2);
   /* Can this tool go onto this Mosje? Max 2 tools (Jeffrey 3), max 1 Pet (RULES.md §8); a tool with onlyType (Yoke & Pedals: Digital) only on that type. */
   E.toolFits = (m, tool) => m.tools.length < E.toolLimit(m) && !(E.isPet(tool) && m.tools.some(E.isPet))
-    && (!E.def(tool).onlyType || E.def(m).type === E.def(tool).onlyType);
+    && (!E.def(tool).onlyType || E.def(m).type === E.def(tool).onlyType) && E.friendFits(m, tool);
   E.placeLocked = (s) => (s.lasting || []).some((l) => l.id === 'shhh-popo');
 
   /* Info for playing a hand card. { ok, reason, cost, kind, targets, targetSide, energyFromHand } */
@@ -20,7 +20,9 @@
     if (d.kind === 'mosje') return pl.bench.length < 3 ? { ok: true, kind: 'bench' } : no('De Bank is full');
     if (d.kind === 'energy') {
       if (pl.attached) return no('You already attached Energy this turn');
-      return { ok: true, kind: 'attach', targetSide: 'own', targets: E.mosjesOf(pl).map((m) => m.uid) };
+      const fits = E.mosjesOf(pl).filter((m) => E.friendFits(m, inst));   // 9 Dec: "Attach only to a Gandoe."
+      if (!fits.length) return no('Attach only to ' + E.aFriend(d.onlyFriend[0]));
+      return { ok: true, kind: 'attach', targetSide: 'own', targets: fits.map((m) => m.uid) };
     }
     if (d.kind === 'place') {
       if (E.placeLocked(s)) return no('Shhh, popo komt!: nobody can play a Place right now');
@@ -28,7 +30,9 @@
       return { ok: true, kind: 'place' };
     }
     if (d.kind === 'snelle') return no('Snelle are played on your opponent’s turn');
-    const cost = d.cost || 0;
+    const missing = E.playWithMissing(pl, inst);
+    if (missing) return no(missing);
+    const cost = E.isTool(inst) ? E.toolMinCost(s, p, inst) : d.cost || 0;
     if (E.energyCount(pl) < cost) return no('Needs ' + cost + ' attached Energy to discard');
     const res = { ok: true, kind: 'piecie', cost, targetSide: 'own', targets: null };
     const card = E.PIECIES[d.id];
@@ -38,7 +42,7 @@
   };
 
   /* Which attack needs a Benched target: oppBench = one of theirs, ownBench = one of yours. */
-  const NEEDS = { 'Binti Brandt': 'oppBench', 'Headshot': 'oppBench', 'Aloha Tech Support': 'ownBench', 'Muurtje Over': 'ownBench' };
+  const NEEDS = { 'Binti Brandt': 'oppBench', 'Headshot': 'oppBench', 'Aloha Tech Support': 'ownBench', 'Muurtje Over': 'ownBench', 'Flank': 'oppBench' };
 
   /* The Active's attacks with legality and a damage preview. */
   E.attackInfo = function (s, p) {
@@ -52,10 +56,13 @@
       else if (!opp.active) reason = 'No opponent Active';
       else if (pl.active.crashOn === s.turn) reason = 'Sugar crash (Redbouleh): can’t attack this turn';
       else if (pl.active.tiredOn === s.turn) reason = 'Tikker: can’t attack this turn';
+      else if (pl.active.oleOn === s.turn) reason = '¡Olé!: can’t attack this turn';
+      else if (pl.active.platesOn === s.turn) reason = 'Jeffrey’s Plates: can’t attack the turn they go on';
       else if (pl.active.lock && pl.active.lock.name === atk.name && pl.active.lock.turn === s.turn) reason = 'Can’t use ' + atk.name + ' this turn';
       else if (!E.canPayAttack(pl.active.energy, atk.cost)) reason = 'Not enough Energy attached';
       const calc = opp.active ? E.calcAttack(s, pl.active, opp.active, index) : null;
-      return { index, atk, ok: !reason, reason, calc, needs: NEEDS[atk.name] || null };
+      const needs = NEEDS[atk.name] || (E.needsRugbybal(s, p, pl.active) ? 'oppBench' : null);
+      return { index, atk, ok: !reason, reason, calc, needs };
     });
   };
 
@@ -63,7 +70,7 @@
   E.retreatCost = function (m) {
     let cost = E.def(m).retreat;
     if (m.tools.some((t) => t.id === 'hawaiishirt')) cost = E.isFriend(m, ['Coert']) ? 0 : Math.max(0, cost - 1);
-    return cost;
+    return E.setRetreat(m, cost);
   };
   E.retreatInfo = function (s, p) {
     const pl = s.players[p], m = pl.active;
@@ -75,9 +82,10 @@
     if (m.cantRetreatOn === s.turn) return no(E.nm(m) + ' can’t retreat this turn');
     let cost = E.retreatCost(m);
     const arcade = E.placeIs(s, 'arcade') && E.def(m).type === 'Digital' && !pl.arcadeUsed && cost > 0;
-    if (arcade) cost = 0;
+    const circuit = !arcade && E.placeIs(s, 'circuit-zandvoort') && E.isFriend(m, ['West']) && pl.circuitOn !== s.turn && cost > 0;
+    if (arcade || circuit) cost = 0;
     if (m.energy.length < cost) return no('Needs ' + cost + ' Energy on ' + E.nm(m));
-    return { ok: true, cost, arcade, targets: pl.bench.map((b) => b.uid) };
+    return { ok: true, cost, arcade, circuit, targets: pl.bench.map((b) => b.uid) };
   };
 
   /* Abilities you can press: Youri (on your Bench, draw 1, once per turn) and Tuk (remove 10 damage, once per turn per Tuk). */
@@ -93,7 +101,7 @@
       const reason = !main ? 'Not your turn' : m.abilityOn === s.turn ? 'Already used this turn' : !hurt.length ? 'None of your Mosjes has damage' : '';
       out.push({ uid: m.uid, id: m.id, ok: !reason, reason, label: 'Use ability: remove 10 damage', targets: hurt });
     });
-    return out;
+    return E.moreAbilities ? out.concat(E.moreAbilities(s, p, main)) : out;
   };
   /* Youri's ability (older callers). */
   E.abilityInfo = (s, p) => E.abilities(s, p).find((a) => a.id === 'youri-speedrunner') || null;

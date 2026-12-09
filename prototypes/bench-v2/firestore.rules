@@ -574,7 +574,7 @@ service cloud.firestore {
     }
     function validCabinet(t) {
       return t is map && t.keys().hasOnly(['packs', 'wins', 'graded', 'collection', 'toptier', 'tycoon', 'set-aad', 'set-alyssa',
-          'set-binti', 'set-chris', 'set-cless', 'set-coert', 'set-gandoe', 'set-jeffrey', 'set-martin', 'set-michelle', 'set-ming',
+          'set-binti', 'set-chris', 'set-cless', 'set-coert', 'set-gandoe', 'set-jeffrey', 'set-jisca', 'set-martin', 'set-michelle', 'set-ming',
           'set-ronald', 'set-west', 'set-youri'])
         && t.values().hasOnly([1, 2, 3]);
     }

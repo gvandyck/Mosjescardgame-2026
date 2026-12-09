@@ -30,12 +30,12 @@ describe('what you reach', () => {
     expect(R.reached(player(), 'toptier')).toBe(0);
   });
   it('a friend\'s set: a 10 of every Mosje; Silver all shiny, Gold all Confetti or better', () => {
-    const coert = ['coert-tech-savant', 'fps-coert', 'flightsim-coert'];
+    const coert = ['coert-tech-savant', 'fps-coert', 'flightsim-coert', 'coert-kasteluck'];   // + Coert, KasteLuck (9 Dec)
     const at = (finishes: string[]) => R.reached(player({ slabs: coert.map((c, i) => ten(c, finishes[i])) }), 'set-coert');
-    expect(at(['normal', 'normal', 'normal'])).toBe(1);
-    expect(at(['holo', 'wavey', 'confetti'])).toBe(2);
-    expect(at(['confetti', 'wavey', 'confetti'])).toBe(3);
-    expect(R.reached(player({ slabs: [ten(coert[0]), ten(coert[1]), ten(coert[2], 'normal', { grade: 9.5 })] }), 'set-coert')).toBe(0);
+    expect(at(['normal', 'normal', 'normal', 'normal'])).toBe(1);
+    expect(at(['holo', 'wavey', 'confetti', 'holo'])).toBe(2);
+    expect(at(['confetti', 'wavey', 'confetti', 'wavey'])).toBe(3);
+    expect(R.reached(player({ slabs: [ten(coert[0]), ten(coert[1]), ten(coert[2]), ten(coert[3], 'normal', { grade: 9.5 })] }), 'set-coert')).toBe(0);
   });
   it('every Mosje card is in exactly one friend\'s set', () => {
     const mosjes = g.MOSJES_DECK.cards.filter((c: any) => c.kind === 'mosje').map((c: any) => c.id).sort();
@@ -64,7 +64,7 @@ describe('putting it in your cabinet', () => {
     expect(T.view(p).find((x: any) => x.id === 'packs')).toMatchObject({ placed: 0, reached: 1, next: { tier: 1, price: 1000 } });
     T.place(p, 'packs', 1);
     expect(T.view(p).find((x: any) => x.id === 'packs')).toMatchObject({ placed: 1, next: { tier: 2, have: 150, need: 1000 } });
-    expect(T.view(p).length).toBe(20);
+    expect(T.view(p).length).toBe(21);   // + set-jisca (9 Dec)
   });
 });
 
@@ -97,7 +97,7 @@ describe('no coin printer: phase 3 trophies', () => {
     const n = slabs.length;
     g.MosjesTrophyRules.ids().forEach((id: string) => [1, 2, 3].forEach((tier) => T.place(p, id, tier)));
     g.MosjesTrophyRules.ids().forEach((id: string) => { expect(T.placed(p, id)).toBe(3); expect(T.place(p, id, 3).why).toBe('placed'); });
-    expect(p.coins).toBe(1e9 - 20 * 111000);
+    expect(p.coins).toBe(1e9 - 21 * 111000);
     expect(log.every((x) => x.delta < 0 && x.reason === 'sink:trophy')).toBe(true);
     expect(p.slabs.length).toBe(n);
     expect(p.stats.salesCoins).toBe(1e8);

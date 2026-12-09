@@ -161,7 +161,7 @@
     inspectPlace: () => { if (UI.st.g.place) UI.readCard(UI.st.g.place.id); },
     attack: (el) => UI.flow.attack(+el.dataset.i),
     retreat: () => UI.flow.retreat(),
-    ability: (el) => UI.flow.ability(el.dataset.uid),
+    ability: (el) => UI.flow.ability(el.dataset.uid, el.dataset.key),
     endTurn: () => { if (UI.watching()) return; UI.st.pick = null; UI.dispatch({ type: 'endTurn' }); },
     log: () => UI.logSheet(),
     copyDebug: () => UI.copyDebug(),

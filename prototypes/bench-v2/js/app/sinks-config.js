@@ -128,18 +128,19 @@
            A test fails when a Mosje card is in no set. */
         friends: {
           aad: ['aad-master-key'],
-          alyssa: ['alyssa-bulldozer'],
+          alyssa: ['alyssa-bulldozer', 'alyssa-fissa-fissa'],
           binti: ['binti-sharp-tongue'],
           chris: ['chris-beatmaker', 'chris-widestance'],
-          cless: ['cless-grinder'],
-          coert: ['coert-tech-savant', 'fps-coert', 'flightsim-coert'],
+          cless: ['cless-grinder', 'azn-cless-wild-card', 'cless-teacher'],
+          coert: ['coert-tech-savant', 'fps-coert', 'flightsim-coert', 'coert-kasteluck'],
           gandoe: ['gandoe-cloude-wizard', 'gandoe-destroyer', 'dj-8020'],
           jeffrey: ['jeffrey-strongman', 'jeffrey-silent-gambler', 'jeffrey-maple'],
-          martin: ['martin-precision-driver'],
+          jisca: ['jisca-maestro'],
+          martin: ['martin-precision-driver', 'martin-senor-west'],
           michelle: ['michelle-iron-tuk', 'tuk-healing-spirit'],
           ming: ['ming-natural'],
           ronald: ['ronald-dr-phill-osoof', 'ronald-master-chef'],
-          west: ['parkour-west'],
+          west: ['parkour-west', 'fps-west'],
           youri: ['youri-speedrunner']
         },
         /* Ledger reasons that count (js/app/trophy-count.js; the ledger's own list is MosjesSinks.ledger.reasons).

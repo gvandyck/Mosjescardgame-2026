@@ -59,7 +59,7 @@
     s.turn++;
     s.phase = 'main';
     const pl = s.players[p];
-    pl.attached = false; pl.retreated = false; pl.abilityUsed = false; pl.arcadeUsed = false; pl.placed = false;
+    pl.attached = false; pl.retreated = false; pl.abilityUsed = false; pl.arcadeUsed = false; pl.placed = false; pl.piecesPlayed = 0;
     E.mosjesOf(pl).forEach((m) => {
       m.movedUp = false; m.boosts = [];
       if (m.nextBoost && m.nextBoost.turn === s.turn) m.boosts.push(['Scroll Gokken', m.nextBoost.n]);
@@ -73,6 +73,7 @@
       return;
     }
     E.log(s, 'Turn ' + s.turn + ': ' + pl.name, { p, big: true });
+    E.startOfTurnSets(s, p);
     E.draw(s, p, 1);
   };
 
@@ -91,6 +92,7 @@
       E.log(s, E.nm(l) + ' ends.', { p: l.owner });
       return false;
     });
+    E.endOfTurnSets(s, p);   // Knijpkat, Autoclicker (sets.js)
     /* Sleutelpuntje, Blikje Monsteros: the damage is put on at the end of your turn, and can Knock Out your own Mosje. */
     E.mosjesOf(s.players[p]).forEach((m) => {
       if (m.endDamage && E.putDamage(s, m, m.endDamage, p)) E.log(s, m.endFrom + ': ' + E.nm(m) + ' takes ' + m.endDamage + ' damage.', { p });
@@ -110,5 +112,5 @@
     hyperOn: -1, extraAttack: false, crashOn: -1, tiredOn: -1, endDamage: 0, endFrom: '' });
 
   /* A Mosje leaves the Active spot (retreat, switch): "next turn" locks on itself end. */
-  E.leaveActive = (m) => { m.lock = null; };
+  E.leaveActive = (m) => { m.lock = null; if (m.oleOn !== undefined) m.oleOn = -1; };   // ¡Olé! ends when it leaves the Active spot too
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

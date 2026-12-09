@@ -15,24 +15,32 @@
         const pl = s.players[f.p];
         if (f.cancelled === 'jammertje') { pl.deck.push(f.card); E.log(s, E.nm(f.card) + ' is cancelled and goes to the bottom of the deck.', { p: f.p }); }
         else { pl.discard.push(f.card); E.log(s, E.nm(f.card) + ' is cancelled.', { p: f.p }); }
-        s.flow = null; return;
+        s.flow = null; E.afterPiecie(s, f.p); return;
       }
+      /* Dubbele Temminks (9 Dec): its player may answer their own Piecie that is not a tool. Stay here until answered. */
+      if (!f.askedTwice) { f.askedTwice = true; if (!E.isTool(f.card) && E.offerReact(s, f.p, 'ownPiecie', {})) return; }
       f.stage = 'done';
       E.PIECIES[f.card.id].run(s, f);
     },
     kanhet(s, f) { f.stage = 'done'; E.PIECIES[f.card.id].after(s, f); },
     chosen(s, f) { f.stage = 'done'; E.PIECIES[f.card.id].after(s, f); },
     done(s, f) {
+      if (f.twice && !f.second && !f.keep) { f.second = true; if (E.again(s, f)) return; }
+      /* Gevalletje Klakkeloos: the opponent may answer a Piecie that made its player draw. */
+      if (f.drew && !f.klak) { f.klak = true; if (E.offerReact(s, E.other(f.p), 'drew', { n: f.drew })) return; }
       if (!f.keep) s.players[f.p].discard.push(f.card);
       s.flow = null;
+      E.afterPiecie(s, f.p);
       E.checkKOs(s);
     }
   };
+  /* Other flows (9 Dec: set abilities, Turblow): E.FLOWS[kind] = { stage: fn(s, f) }. */
+  E.FLOWS = E.FLOWS || {};
 
   /* Run one step of the flow. */
   E.advance = function (s) {
     const f = s.flow;
-    const steps = f.kind === 'attack' ? E.ATTACK_STEPS : PIECIE_STEPS;
+    const steps = f.kind === 'attack' ? E.ATTACK_STEPS : f.kind === 'piecie' ? PIECIE_STEPS : E.FLOWS[f.kind];
     const step = steps[f.stage];
     if (!step) throw new Error('Unknown step ' + f.kind + '/' + f.stage);
     step(s, f);

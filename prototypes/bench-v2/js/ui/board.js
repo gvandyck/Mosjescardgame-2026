@@ -97,10 +97,10 @@
     const ri = E.retreatInfo(s, v);
     const rc = ri.ok ? ri.cost : E.def(pl.active).retreat;
     if (!ri.ok) note('Retreat', ri.reason);
-    h += '<button class="btn ghost act" data-do="retreat"' + (ri.ok ? '' : ' disabled') + '>Retreat · ' + (ri.arcade ? 'free (Arcade)' : rc) + '</button>';
+    h += '<button class="btn ghost act" data-do="retreat"' + (ri.ok ? '' : ' disabled') + '>Retreat · ' + (ri.arcade ? 'free (Arcade)' : ri.circuit ? 'free (Circuit Zandvoort)' : rc) + '</button>';
     E.abilities(s, v).forEach((ab) => {
-      const who = E.nm(ab), label = ab.id === 'youri-speedrunner' ? 'draw 1' : 'heal 10';
-      h += '<button class="btn ghost act" data-do="ability" data-uid="' + ab.uid + '"' + (ab.ok ? '' : ' disabled') + '>' + esc(who) + ': ' + label + '</button>';
+      const who = E.nm(ab), label = ab.short || (ab.id === 'youri-speedrunner' ? 'draw 1' : 'heal 10');
+      h += '<button class="btn ghost act" data-do="ability" data-uid="' + ab.uid + '"' + (ab.key ? ' data-key="' + ab.key + '"' : '') + (ab.ok ? '' : ' disabled') + '>' + esc(who) + ': ' + esc(label) + '</button>';
       if (!ab.ok) note(who, ab.reason);
     });
     h += '</div>';

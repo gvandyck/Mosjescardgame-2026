@@ -35,7 +35,7 @@
     if (info.kind === 'place') return UI.dispatch({ type: 'place', uid });
     if (info.kind === 'attach') return F.pick('Attach ' + name + ' to…', info.targets, (t) => UI.dispatch({ type: 'attach', uid, target: t }));
     const a = { type: 'play', uid };
-    const finish = () => F.pay('Pay for ' + name, info.cost, 'all', (pay) => UI.dispatch(Object.assign(a, { pay })));
+    const finish = () => F.pay('Pay for ' + name, info.costs && a.target ? info.costs[a.target] : info.cost, 'all', (pay) => UI.dispatch(Object.assign(a, { pay })));
     /* De Belt: which of your Mosjes gets the tool. */
     const dest = () => {
       if (!info.pickDest) return finish();
@@ -73,21 +73,21 @@
   };
 
   /* Youri (draw 1) or Tuk (remove 10 damage from one of your Mosjes). */
-  F.ability = function (uid) {
+  F.ability = function (uid, key) {
     const s = UI.st.g, v = UI.st.viewer, list = E.abilities(s, v);
-    const ab = list.find((x) => x.uid === uid) || list[0];
+    const ab = list.find((x) => x.uid === uid && (!key || x.key === key)) || list[0];
     if (!ab || !ab.ok) { UI.toast(ab ? ab.reason : 'No ability'); return; }
-    if (!ab.targets) return UI.dispatch({ type: 'ability', uid: ab.uid });
+    if (!ab.targets) return UI.dispatch(Object.assign({ type: 'ability', uid: ab.uid }, ab.key ? { key: ab.key } : {}));
     F.pick('Tuk: who heals 10?', ab.targets, (t) => UI.dispatch({ type: 'ability', uid: ab.uid, target: t }));
   };
 
   const BENCH_PROMPT = { 'Binti Brandt': 'pick their Mosje on de Bank (20 damage)', 'Headshot': 'pick their Mosje on de Bank (30 damage)',
-    'Aloha Tech Support': 'pick a Mosje on de Bank for the Energy', 'Muurtje Over': 'who switches in?' };
+    'Aloha Tech Support': 'pick a Mosje on de Bank for the Energy', 'Muurtje Over': 'who switches in?', 'Flank': 'pick their Mosje on de Bank (10 damage)' };
   F.attack = function (index) {
     const s = UI.st.g, v = UI.st.viewer, x = E.attackInfo(s, v)[index];
     if (!x || !x.ok) { UI.toast(x ? x.reason : 'No attack'); return; }
     const bench = x.needs === 'oppBench' ? s.players[E.other(v)].bench : x.needs === 'ownBench' ? s.players[v].bench : [];
-    if (bench.length > 1) return F.pick(x.atk.name + ': ' + BENCH_PROMPT[x.atk.name], bench.map((m) => m.uid), (t) => UI.dispatch({ type: 'attack', index, target: t }));
+    if (bench.length > 1) return F.pick(x.atk.name + ': ' + (BENCH_PROMPT[x.atk.name] || 'Rugbybal: pick their Mosje on de Bank (10 damage)'), bench.map((m) => m.uid), (t) => UI.dispatch({ type: 'attack', index, target: t }));
     UI.dispatch({ type: 'attack', index, target: bench.length ? bench[0].uid : undefined });
   };
 })(window.UI, window.MosjesEngine);

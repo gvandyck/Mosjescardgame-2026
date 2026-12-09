@@ -5,7 +5,8 @@
   /* Attacks that roll dice: n dice, a hit is need+. per = damage per hit (Hocus Pocus, Stepchart) on top of base, bonus = +n on a hit (Kattenknuffel). */
   E.ATTACK_DICE = {
     'Hocus Pocus': { n: 3, need: 4, per: 20 }, 'Stepchart': { n: 3, need: 4, per: 20 }, 'Kattenknuffel': { n: 1, need: 4, bonus: 20 },
-    'Full Combo': { combo: 5, n: 5, need: 4, per: 20, base: 20 }, 'Over Alle Daken': { n: 1, need: 4 }, 'Dubbel of Niks': { n: 1, need: 4 }, 'Scroll Gokken': { n: 1, need: 4 }
+    'Full Combo': { combo: 5, n: 5, need: 4, per: 20, base: 20 }, 'Over Alle Daken': { n: 1, need: 4 }, 'Dubbel of Niks': { n: 1, need: 4 }, 'Scroll Gokken': { n: 1, need: 4 },
+    'Wild Card': { n: 3, need: 4, per: 20 }, 'God Pack': { n: 3, need: 4, per: 20, base: 20, reveal: true }   // God Pack: shows cards, no dice (sets-attacks.js)
   };
   /* Two attacks share a name but not an effect (Gandalf 5 Dec 2026: keep both names): the card picks which one it is. */
   const SAME_NAME = { 'chris-widestance/Stepchart': 'Stepchart (Widestance)' };
@@ -13,7 +14,6 @@
   E.diceOf = (m, atk) => E.ATTACK_DICE[E.attackKey(E.def(m), atk)];
   const PETS = { 'bowie-stormey': ['Gandoe', 'Michelle'], 'viannapoes': ['Cless'], 'katten-vogels': ['Jisca', 'Alyssa'], 'mings-daggoe': ['Ming'], 'tony': ['Coert', 'Binti'] };
   const TYPE_PLACE = { gym: 'Physical', woonkamer: 'Digital', 'het-podium': 'Creative' };
-  const FRIEND_PLACE = { 'de-box': 'Gandoe', 'eendjes-voeren': 'Michelle' };   // 9 Dec 2026: +20 for that friend's attacks
   E.PETS = PETS;
   E.petReduction = (petId, m) => (E.isFriend(m, PETS[petId]) ? 20 : 10);
   const base = (atk) => (typeof atk.damage === 'number' ? atk.damage : parseInt(atk.damage, 10) || 0);
@@ -53,12 +53,17 @@
     att.tools.forEach((t) => { if (t.id === 'yoke-pedals') add('Yoke & Pedals', E.isFriend(att, ['Coert']) ? 30 : 20); });   // 6 Dec 2026
     att.tools.forEach((t) => { if (t.id === 'boxing-gloves') add('Boxing Gloves', E.isFriend(att, ['Gandoe', 'Michelle']) ? 20 : 10); });   // 9 Dec 2026
     if (s.place && TYPE_PLACE[s.place.id] === ad.type) add(E.nm(s.place), 10);
-    if (s.place && FRIEND_PLACE[s.place.id] && E.isFriend(att, [FRIEND_PLACE[s.place.id]])) add(E.nm(s.place), 20);
+    const fp = s.place && E.FRIEND_PLACE[s.place.id];   // 9 Dec 2026: De Box, Eendjes Voeren +20; Silverstone, De Daken, Obby #1 +10
+    if (fp && E.isFriend(att, fp.who)) add(E.nm(s.place), fp.n);
+    E.setBoosts(s, att, pl, add);
+    if (atk.name === 'Crescendo' && pl && pl.piecesPlayed) add('Piecies played', Math.min(40, 10 * pl.piecesPlayed));
     if (E.beats(ad.type, dd.type)) add('weak', 20);
     if (dd.id === 'michelle-iron-tuk') sub('Iron Tuk', 10);
     def.tools.forEach((t) => { if (PETS[t.id]) sub(E.nm(t), E.petReduction(t.id, def)); });
     if (def.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(def, ['Coert'])) sub("Coert's Bong", 20);
     if (def.chillOn === s.turn) sub('Laat me chillen!', 20);
+    E.setGuards(s, def, sub);
+    if (opts.minus) sub('Blaze Grenade', opts.minus);
     let total = Math.max(0, first + plus - minus);
     if (def.shieldOn === s.turn) { parts.push(['Over Alle Daken: no damage', -total]); total = 0; }
     let back = 0;   // The Protector: your Mosje takes nothing, the attacker takes it instead

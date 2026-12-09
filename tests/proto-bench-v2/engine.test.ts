@@ -7,7 +7,7 @@ import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
 const FILES = ['js/deck.js', 'js/engine/core.js', 'js/engine/setup.js', 'js/engine/costs.js', 'js/engine/damage.js',
-  'js/engine/legal.js', 'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/attack-2.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js', 'js/engine/piecies-3.js', 'js/engine/piecies-4.js',
+  'js/engine/legal.js', 'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/attack-2.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js', 'js/engine/piecies-3.js', 'js/engine/piecies-4.js', 'js/engine/sets.js', 'js/engine/sets-snelle.js', 'js/engine/sets-attacks.js', 'js/engine/sets-piecies.js', 'js/engine/sets-abilities.js',
   'js/engine/effects.js', 'js/bot.js', 'js/bot-answers.js', 'js/bot-piecies.js'];
 
 function load() {
@@ -39,7 +39,7 @@ function board(p0: any, p1: any, extra: any = {}) {
 
 describe('Bench v2 deck', () => {
   it('has 82 cards, three 30-card decks, and art that exists in the repo', () => {
-    expect(deck.cards.length).toBe(92);   // + Boxing Gloves, De Box, Eendjes Voeren (9 Dec)
+    expect(deck.cards.length).toBe(150);   // + Boxing Gloves, De Box, Eendjes Voeren (9 Dec); + the sets plan: 7 Mosjes, 51 cards (9 Dec)
     expect(deck.decks.map((d: any) => d.id)).toEqual(['obby-crew', 'sterke-jongens', 'gamekamer']);
     deck.decks.forEach((d: any) => expect(Object.values(d.cards).reduce((n: number, x: any) => n + x, 0), d.id).toBe(30));
     deck.cards.filter((c: any) => c.art).forEach((c: any) => {

@@ -24,13 +24,17 @@
     if (r.kind === 'piecie') return att.name + ' plays ' + E.nm(f.card) + ': ' + E.def(f.card).text;
     if (r.kind === 'dice') return att.name + ' rolled ' + f.dice.join(' · ') + ' (' + E.hits(f) + '× ' + E.needRaw(f) + '+' + (f.plus ? ' with Dubbele Dosis' : '') + '). Je Weet Niet makes them roll all again.';
     if (r.kind === 'lethal') return 'This attack Knocks Out ' + E.nm(me.active) + '. Nog Niet Klaar keeps it in with 10 HP.';
-    if (r.kind === 'damaged') return E.nm(me.active) + ' took ' + (f.calc ? f.calc.total : 0) + ' damage. Aansteker puts 20 damage on ' + E.nm(att.active) + '.';
+    if (r.kind === 'damaged') return E.nm(me.active) + ' took ' + (f.calc ? f.calc.total : 0) + ' damage.' + (r.options.some((o) => o.id === 'aansteker') ? ' Aansteker puts 20 damage on ' + E.nm(att.active) + '.' : '');
+    if (r.kind === 'snelle') { const top = s.queue[0].chain.slice(-1)[0]; return s.players[top.p].name + ' plays ' + E.def(top.id).name + ': ' + E.def(top.id).text; }
+    if (r.kind === 'ownDice') return 'You rolled ' + f.dice.join(' · ') + ' (' + E.hits(f) + '× ' + E.needRaw(f) + '+). Lucky Cóin lets you roll 1 of them again.';
+    if (r.kind === 'ownPiecie') return 'You play ' + E.nm(f.card) + ': ' + E.def(f.card).text + ' Dubbele Temminks makes it happen twice.';
+    if (r.kind === 'drew') return att.name + ' drew ' + (f.drew || 0) + ' with ' + E.nm(f.card) + '. Gevalletje Klakkeloos lets you draw the same number.';
     return 'Your Active was Knocked Out. Ff Haaltje Nemen lets you draw 2.';
   }
 
   UI.reactSheet = function () {
     const s = UI.st.g, r = E.reactInfo(s), me = s.players[r.player];
-    const shown = r.kind === 'piecie' ? '<div class="cardwrap">' + UI.holoCard(s.flow.card) + '</div>' : '';
+    const shown = r.kind === 'piecie' || r.kind === 'drew' ? '<div class="cardwrap">' + UI.holoCard(s.flow.card) + '</div>' : '';
     const opts = r.options.map((o) => '<button class="pickbtn" data-do="use" data-id="' + o.id + '">' + UI.card(o.card, '120px') +
       '<span class="btn primary small">Play' + (o.cost ? ' · pay ' + o.cost : '') + '</span></button>').join('');
     const h = '<h2>Respond?</h2><p>' + esc(context(s, r)) + '</p>' + shown + '<p class="label">Your Snelle</p><div class="picks">' + opts + '</div>' +
@@ -57,7 +61,7 @@
     const last = f.dice.length - 1, can = (i) => !f.combo || i === last;
     const dice = f.dice.map((d, i) => '<button class="die' + (E.isHit(f, d) ? ' hit' : '') + '" data-do="die" data-i="' + i + '"' + (can(i) ? '' : ' disabled') + ' aria-label="Roll the ' + d + ' again">' + d + '</button>').join('');
     const how = f.combo ? 'You can roll the last die again; on a 4+ the combo goes on.' : 'You can roll 1 die again; the new result counts.';
-    const h = '<h2>DJ 80/20</h2><p>You rolled ' + f.dice.join(' · ') + ' (a hit is ' + E.needRaw(f) + '+' + (f.plus ? ' with Dubbele Dosis' : '') + '). ' + how + '</p>' +
+    const h = '<h2>' + esc(E.rerollName(s.queue[0])) + '</h2><p>You rolled ' + f.dice.join(' · ') + ' (a hit is ' + E.needRaw(f) + '+' + (f.plus ? ' with Dubbele Dosis' : '') + '). ' + how + '</p>' +
       '<div class="dice">' + dice + '</div><div class="row"><button class="btn ghost" data-do="keep">Keep them</button></div>';
     UI.openSheet(h, {
       die: (el) => { UI.closeSheet(); UI.dispatch({ type: 'reroll', die: +el.dataset.i }); },
@@ -77,7 +81,17 @@
     sleuteltje: ['Sleuteltje Bijmaken', 'Pick a tool from your deck.'],
     'sleuteltje-mosje': ['Sleuteltje Bijmaken', 'Pick the Mosje that gets the tool.'],
     stepchart: ['Stepchart', 'The top 3 cards of your deck. Pick the one to put on top.'],
-    stepchart2: ['Stepchart', 'Pick the card to put second.']
+    stepchart2: ['Stepchart', 'Pick the card to put second.'],
+    magicprompt: ['MagicPrompt', 'Pick a tool from your deck. It goes into your hand.'],
+    'zwoele-ming-power': ['Zwoele Ming Power', 'Pick a Place from your deck. It goes into your hand.'],
+    'night-vision': ['Night Vision', 'Their hand.'],
+    minimap: ['Minimap', 'The top 3 cards of your deck. Pick the one to put on top.'],
+    minimap2: ['Minimap', 'Pick the card to put second.'],
+    turblow: ['Turblow', 'Pick a tool from your deck. It goes onto your Aad.'],
+    teacher: ['Cless, The Teacher', 'You may discard 1 card from your hand. If you do, draw 1.'],
+    punto: ['Punto Banco', 'You may discard 1 card from your hand. If you do, draw 1.'],
+    luckypull: ['Lucky Pull', 'The top card of your deck. A Mosje or Special Energy may go into your hand.'],
+    homeschool: ['Homeschool', 'The top card of your deck. Pick it to put it on the bottom, or leave it.']
   };
   UI.chooseSheet = function () {
     const s = UI.st.g, q = s.queue[0], [title, text] = CHOOSE[q.kind];

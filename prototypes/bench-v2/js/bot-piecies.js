@@ -4,7 +4,9 @@
   const hpLeft = (m) => E.hpLeft(m);
   const mos = (s, uid) => E.findMos(s, uid).mos;
   const most = (list, fn) => list.slice().sort((a, b) => fn(b) - fn(a))[0];
-  const TOOLS = ['koksmes', 'dumbbells', 'hawaiishirt', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'yoke-pedals', 'boxing-gloves', 'malibu-cola'];
+  const TOOLS = ['koksmes', 'dumbbells', 'hawaiishirt', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'yoke-pedals', 'boxing-gloves', 'malibu-cola',
+    'draaitafels', 'knijpkat', 'rugbybal', 'dancepad', 'jeffreys-plates', 'autoclicker', 'grip-schoenen', 'racestuur', 'youris-beta',
+    'chestpress', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels'];
 
   /* The target uid for card c (or null = don't play it now). info = E.playInfo. att = the bot's best attack. */
   function plan(s, p, c, info, att) {
@@ -32,7 +34,15 @@
       case 'broodje-doner': { const t = most(ts, (m) => m.damage); return t.damage >= 30 ? { target: t.uid } : null; }
       case 'chefs-special': { const t = most(ts, (m) => m.damage); return { target: t.uid }; }
       case 'dikke-taks': return E.mosjesOf(opp).length >= 2 || E.mosjesOf(opp).some((m) => hpLeft(m) <= 10) ? {} : null;
-      case 'dubbele-dosis': { const d = att && E.diceOf(act, att.atk); return d && !d.combo ? {} : null; }
+      case 'dubbele-dosis': { const d = att && E.diceOf(act, att.atk); return d && !d.combo && !d.reveal ? {} : null; }
+      /* 9 Dec set cards */
+      case 'magicprompt': return pl.deck.some((x) => E.isTool(x) && E.mosjesOf(pl).some((m) => E.toolFits(m, x))) ? {} : null;
+      case 'zwoele-ming-power': return pl.deck.some((x) => E.def(x).kind === 'place') && !pl.hand.some((x) => E.def(x).kind === 'place') ? {} : null;
+      case 'roast-boekje': case 'night-vision': return opp.hand.length >= 2 ? {} : null;
+      case 'track-highscore': case 'minimap': return pl.deck.length >= 3 ? {} : null;
+      case 'boosterpackkie': return pl.deck.length >= 4 && pl.hand.length <= 6 ? {} : null;
+      case 'a-mili': return att && hpLeft(act) > 20 && !att.calc.ko && !att.calc.noDamage ? {} : null;
+      case 'straffoe': return hpLeft(act) > 20 && opp.active ? {} : null;
       /* Only when there is something to protect: a tool, a Mosje that is nearly done, or damage still to come. */
       case 'afblijven': return E.mosjesOf(pl).some((m) => m.tools.length || m.endDamage || hpLeft(m) <= 30) ? {} : null;
       case 'mouse': case 'keyboard': return pl.bench.length < 3 && pl.deck.some((x) => E.def(x).kind === 'mosje' && E.def(x).type === 'Digital') ? {} : null;
@@ -68,7 +78,8 @@
       }
       const extra = plan(s, p, c, info, att);
       if (!extra) continue;
-      return Object.assign({ type: 'play', uid: c.uid, pay }, extra);
+      const paid = info.costs && extra.target ? B.pickPayment(s, p, info.costs[extra.target], 'all') : pay;   // Terras Aad
+      return Object.assign({ type: 'play', uid: c.uid, pay: paid }, extra);
     }
     return null;
   };

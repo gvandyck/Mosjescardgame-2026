@@ -52,7 +52,7 @@
   };
 
   /* Dubbele Dosis: attack.js gives the next attack roll of this turn +2 on every die (not Full Combo). */
-  const helped = (m) => E.def(m).attacks.some((a) => { const d = E.diceOf(m, a); return d && !d.combo; });
+  const helped = (m) => E.def(m).attacks.some((a) => { const d = E.diceOf(m, a); return d && !d.combo && !d.reveal; });
   P['dubbele-dosis'] = {
     check(s, p) {
       if (s.turn === 1) return 'The first player can’t attack on turn 1';

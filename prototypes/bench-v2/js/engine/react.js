@@ -4,7 +4,7 @@
   'use strict';
 
   /* trigger → the Snelle that answer it, with any extra condition. */
-  const TRIGGERS = {
+  const TRIGGERS = E.TRIGGERS = {
     attack: { 'protector': null, 'bodyguard': (s, pl) => pl.bench.length > 0 },
     piecie: { 'jensen': null, 'jammertje-gepakt': (s, pl, ctx) => !!ctx.tool },
     dice: { 'je-weet-niet': null },
@@ -20,21 +20,24 @@
     const pl = s.players[p], set = TRIGGERS[trigger], options = [];
     Object.keys(set).forEach((id) => {
       if (!pl.hand.some((c) => c.id === id)) return;
-      if (E.energyCount(pl) < (E.def(id).cost || 0)) return;
+      if (E.energyCount(pl) < E.snelleCost(s, id)) return;
       if (set[id] && !set[id](s, pl, ctx || {})) return;
       options.push(id);
     });
     if (!options.length) return false;
-    s.queue.push({ type: 'react', kind: trigger, player: p, options });
+    const q = { type: 'react', kind: trigger, player: p, options };
+    if (ctx && ctx.chain) { q.chain = ctx.chain; s.queue.unshift(q); } else s.queue.push(q);   /* a Snelle answering a Snelle goes first */
     return true;
   };
+  /* Blensen!: free when a Jensen! was played this turn (9 Dec). */
+  E.snelleCost = (s, id) => (id === 'blensen' && s.jensenOn === s.turn ? 0 : E.def(id).cost || 0);
 
   /* What the head-of-queue react offers. { player, kind, options: [{ id, card, cost }], card, cost } (card/cost = the first). */
   E.reactInfo = function (s) {
     const q = s.queue[0];
     if (!q || q.type !== 'react') return null;
     const pl = s.players[q.player];
-    const options = q.options.map((id) => ({ id, card: pl.hand.find((c) => c.id === id), cost: E.def(id).cost || 0 }));
+    const options = q.options.map((id) => ({ id, card: pl.hand.find((c) => c.id === id), cost: E.snelleCost(s, id) }));
     return { player: q.player, kind: q.kind, options, card: options[0].card, cost: options[0].cost };
   };
 
@@ -43,25 +46,30 @@
     const q = s.queue[0];
     if (!q || q.type !== 'react') throw new Error('Nothing to respond to');
     const p = q.player, pl = s.players[p];
-    if (!a.use) { s.queue.shift(); E.log(s, pl.name + ' passes.', { p }); return; }
+    if (!a.use) { s.queue.shift(); E.log(s, pl.name + ' passes.', { p }); if (q.chain) E.resolveChain(s, q.chain); return; }
     const id = a.use === true ? q.options[0] : a.use;
     if (q.options.indexOf(id) < 0) throw new Error('You can’t play that now');
     const card = pl.hand.find((c) => c.id === id);
     if (id === 'bodyguard' && a.target && !pl.bench.some((m) => m.uid === a.target)) throw new Error('Pick a Mosje on de Bank');
     s.queue.shift();
-    E.pay(s, p, a.pay, E.def(card).cost || 0, 'all');
+    E.pay(s, p, a.pay, E.snelleCost(s, id), 'all');
     pl.discard.push(E.takeFromHand(pl, card.uid));
     E.log(s, pl.name + ' plays ' + E.nm(card) + (/!$/.test(E.nm(card)) ? '' : '!'), { p, big: true });
-    SNELLE[id](s, p, a);
+    if (id === 'jensen') s.jensenOn = s.turn;
+    /* 9 Dec: a Snelle can be answered by a Snelle (Those Eyelashes Tho..., Frenssen!, Blensen!). chain = the Snelle so far, bottom first. */
+    const chain = (q.chain || []).concat([{ id, p, a: { target: a.target } }]);
+    if (E.offerReact(s, E.other(p), 'snelle', { id, chain })) return;
+    E.resolveChain(s, chain);
   };
 
-  const SNELLE = {
+  const SNELLE = E.SNELLE = {
     'protector': (s) => { s.flow.protector = true; },
     'bodyguard': (s, p, a) => {
       const pl = s.players[p];
       const t = a.target || pl.bench.slice().sort((x, y) => E.hpLeft(y) - E.hpLeft(x))[0].uid;
       const old = E.swapActive(pl, t);
       E.log(s, E.nm(pl.active) + ' jumps in for ' + E.nm(old) + ' and takes the attack.', { p });
+      E.movedUp(s, p, pl.active);
     },
     'jensen': (s) => { s.flow.cancelled = 'jensen'; },
     'jammertje-gepakt': (s) => { s.flow.cancelled = 'jammertje'; },
@@ -95,12 +103,15 @@
     E.offerReact(s, E.other(p), 'dice', {});
     const dj = E.mosjesOf(s.players[p]).find((m) => m.id === 'dj-8020' && m.abilityOn !== s.turn);
     if (dj) s.queue.push({ type: 'reroll', player: p, dj: dj.uid });
+    if (E.setDice) E.setDice(s, p, f);   // Draaitafels, Lucky Cóin (sets-snelle.js)
   };
   /* f.plus: Dubbele Dosis. The dice keep what they showed; needRaw = what a die must show to hit. */
   E.isHit = (f, d) => d + (f.plus || 0) >= f.need;
   E.needRaw = (f) => f.need - (f.plus || 0);
-  E.hits = (f) => (f.dice || []).filter((d) => E.isHit(f, d)).length;
+  E.hits = (f) => (f.fixedHits !== undefined ? f.fixedHits : (f.dice || []).filter((d) => E.isHit(f, d)).length);   // fixedHits: God Pack
 
+  /* Who rolls 1 die again: DJ 80/20, Draaitafels or Lucky Cóin (q.src). */
+  E.rerollName = (q) => (q.src ? E.def(q.src).name : 'DJ 80/20');
   /* DJ 80/20: a: { die: index | null (keep) } */
   E.reroll = function (s, a) {
     const q = s.queue[0];
@@ -110,12 +121,13 @@
     const f = s.flow, i = +a.die;
     if (!(i >= 0 && i < f.dice.length)) throw new Error('No such die');
     if (f.combo && i !== f.dice.length - 1) throw new Error('Full Combo: only the last die can be rolled again');
-    const dj = E.findMos(s, q.dj);
-    if (dj) dj.mos.abilityOn = s.turn;
+    const dj = q.dj && E.findMos(s, q.dj);
+    if (dj && q.src === 'draaitafels') dj.mos.draaiOn = s.turn;
+    else if (dj) dj.mos.abilityOn = s.turn;
     const was = f.dice[i];
     f.dice[i] = E.die(s);
     if (f.combo && f.dice[i] >= f.need) E.comboRoll(s, f.dice, f.comboMax);
-    E.log(s, 'DJ 80/20 rolls the ' + was + ' again: ' + f.dice[i] + (f.combo && f.dice.length > i + 1 ? ', the combo goes on: ' + f.dice.slice(i + 1).join(' · ') : '') + '.', { p: q.player, big: true });
+    E.log(s, E.rerollName(q) + ' rolls the ' + was + ' again: ' + f.dice[i] + (f.combo && f.dice.length > i + 1 ? ', the combo goes on: ' + f.dice.slice(i + 1).join(' · ') : '') + '.', { p: q.player, big: true });
   };
 
   /* A choice for player p (Mouse, TemPiecie, Jantje Jantje..., Stookerino, Bluf). options: card uids to pick from;

@@ -11,6 +11,7 @@
     const side = info.needs === 'oppBench' ? opp.bench : info.needs === 'ownBench' ? pl.bench : [];
     if (side.length && !side.some((m) => m.uid === a.target)) a.target = side[0].uid;
     s.flow = { kind: 'attack', stage: 'trigger', index: a.index, target: a.target || null, attacker: pl.active.uid };
+    pl.active.attackedOn = s.turn;   // Autoclicker
     const hyper = pl.active.hyperOn === s.turn && pl.active.extraAttack;
     if (hyper) pl.active.extraAttack = false;   /* Rebouleh: this attack doesn't end the turn */
     s.afterQueue = hyper ? null : 'endTurn';
@@ -28,6 +29,7 @@
       f.stage = 'damage';
       const atk = atkOf(s, f), dice = E.diceOf(s.players[s.current].active, atk);
       if (!dice) return;
+      if (dice.reveal) { E.revealTop(s, f, atk); return; }   // God Pack (sets-attacks.js)
       const pl = s.players[s.current];
       if (pl.dosisOn === s.turn && !dice.combo) {
         f.plus = 2; pl.dosisOn = -1;
@@ -39,7 +41,7 @@
       f.stage = 'apply';
       const p = s.current, att = s.players[p].active, def = s.players[E.other(p)].active;
       if (!att || !def) { f.calc = null; return; }
-      f.calc = E.calcAttack(s, att, def, f.index, { hits: E.hits(f), protector: f.protector });
+      f.calc = E.calcAttack(s, att, def, f.index, { hits: E.hits(f), protector: f.protector, minus: f.minus });
       if (!f.calc.noDamage && f.calc.total > 0 && f.calc.total >= E.hpLeft(def)) E.offerReact(s, E.other(p), 'lethal', {});
     },
     apply(s, f) {
@@ -64,7 +66,7 @@
     effects(s, f) {
       f.stage = 'ko';
       const p = s.current, att = s.players[p].active;
-      if (att && att.uid === f.attacker) sideEffects(s, p, atkOf(s, f), att, f);
+      if (att && att.uid === f.attacker) { sideEffects(s, p, atkOf(s, f), att, f); E.rugbybal(s, p, att, f.target); }
     },
     look(s, f) { f.stage = 'ko'; },
     ko(s) { s.flow = null; E.checkKOs(s); }
@@ -109,7 +111,7 @@
         E.shuffleDeck(s, p);
         break;
       }
-      case 'Muurtje Over': if (pl.bench.length) { const t = benchT(pl.bench); E.swapActive(pl, t.uid); E.log(s, E.nm(att) + ' switches with ' + E.nm(t) + '.', { p }); } break;
+      case 'Muurtje Over': if (pl.bench.length) { const t = benchT(pl.bench); E.swapActive(pl, t.uid); E.log(s, E.nm(att) + ' switches with ' + E.nm(t) + '.', { p }); E.movedUp(s, p, t); } break;
       case 'Over Alle Daken': if (hit) { att.shieldOn = s.turn + 1; E.log(s, 'Over Alle Daken: no damage from attacks on ' + E.nm(att) + ' next turn.', { p }); } break;
       case 'Lichten Uit': att.lock = { name: 'Lichten Uit', turn: s.turn + 2 }; break;
       case 'Vol Gas': if (att.energy.length) { const en = att.energy.splice(E.worstEnergy(att), 1)[0]; pl.discard.push(en); E.log(s, 'Vol Gas: ' + E.nm(att) + ' discards ' + E.nm(en) + '.', { p }); } break;
