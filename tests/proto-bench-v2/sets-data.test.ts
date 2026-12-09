@@ -103,13 +103,13 @@ describe('Sets plan (9 Dec): the cards', () => {
     expect(c.attacks.map((a: any) => [a.name, a.cost.join('').replace(/\*/g, '*'), a.damage])).toEqual(atks);
     expect(fs.existsSync(path.resolve(ROOT, '../..', c.art)), c.art).toBe(true);
   });
-  it('art: only Tezloezoe and Lucky Cóin have art yet among the new cards (the rest get none, not null)', () => {
+  it('art: every new card has its art file (Midjourney, 9 Dec); Tezloezoe and Lucky Cóin from the handover', () => {
     Object.keys(CARDS).forEach((id) => {
       const c = card(id);
-      if (id === 'tezloezoe') expect(c.art).toBe('assets/place-art/Place Tesla.jpeg');
-      else if (id === 'lucky-coin') expect(c.art).toBe('assets/snelle-art/Lucky Coin.jpeg');
-      else expect('art' in c, id).toBe(false);
+      expect(fs.existsSync(path.resolve(ROOT, '../..', c.art)), id + ' ' + c.art).toBe(true);
     });
+    expect(card('tezloezoe').art).toBe('assets/place-art/Place Tesla.jpeg');
+    expect(card('lucky-coin').art).toBe('assets/snelle-art/Lucky Coin.jpeg');
   });
   it('Dubbele Temminks: max 1 per deck; A Mili, Straffoe and Turblow are substance cards', () => {
     expect(card('dubbele-temminks').limit).toBe(1);
