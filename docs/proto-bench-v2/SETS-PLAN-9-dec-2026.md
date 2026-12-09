@@ -125,3 +125,13 @@ Legend: `#0xx` = in the game now · **planned** = in NEW-EFFECTS, not built · *
 - **Minimap** · Piecie · Gear · cost 0 · FPS West set. Play only with a West and a Coert in play. Look at the top 3 cards of your deck and put them back in any order.
 - **Blaze Grenade** (was Smoke Grenade; "blaze" as in smoking weed, fits Coert's Bong) · Snelle · cost 1 · FPS West set. When an opponent's Mosje attacks a West or a Coert: that attack does 20 less damage.
 - Archived: **Bagga of Greed**.
+
+## Approved new Mosjes (Gandalf, 9 Dec)
+Each gets a `friend` tag so the set cards work for them. Weakness follows the triangle (+20).
+- **Alyssa, Fissa Fissa!** · Physical · 90 HP · weak Creative · retreat 1 · friend Alyssa. Ability: When you play a Place: remove 10 damage from Alyssa. Attacks: Feestje [P] 20 · Tot De Ochtend [P**] 60, put 10 damage on Alyssa.
+- **AZN Cless, The Wild Card** · Physical · 100 HP · weak Creative · retreat 1 · friend Cless. Attacks: Benchpress [P] 20 · Wild Card [P**] 20×: roll 3 dice, 20 damage for each 4+.
+- **Cless, The Teacher** · Creative · 90 HP · weak Digital · retreat 1 · friend Cless. Ability: Once during your turn: you may discard 1 card. If you do, draw 1. Attacks: Overhoren [C] 10, draw 1 · Proefwerk [C**] 50.
+- **Martin, Señor West** · Physical · 100 HP · weak Creative · retreat 1 · friend West. Attacks: Siësta [P] remove 20 damage from this Mosje · ¡Olé! [P**] 20, the Defending Mosje can't attack during your opponent's next turn. (Watch in playtests.)
+- **FPS West** · Digital · 80 HP · weak Physical · retreat 1 · friend West. Ability: While a Coert is in play: this Mosje's attacks do +10. Attacks: Flank [D*] 20, also put 10 damage on 1 of your opponent's Mosjes on de Bank · Rush A [D**] 60 (mirrors FPS Coert's Rush B).
+- **Jisca, The Maestro** · Creative · 90 HP · weak Digital · retreat 1 · friend Jisca. Ability: Once during your turn, after you play a Piecie: roll 1 die. 5–6: draw 1. Attacks: Dirigeren [C*] 30 · Crescendo [C**] 30+, +10 for each Piecie you played this turn (max +40).
+- **Coert, KasteLuck:** redo around pulling cards / opening packs (Gandalf, 9 Dec). See below once approved.
