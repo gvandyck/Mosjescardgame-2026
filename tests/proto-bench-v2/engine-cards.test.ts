@@ -238,6 +238,9 @@ describe('New Piecies', () => {
     expect(JSON.stringify(E.attackInfo(d, 0)[0].calc)).toContain('De Box');
     expect(E.petReduction('bowie-stormey', mos('dj-8020'))).toBe(20);
   });
+  it('Martin is West (Gandalf, 9 Dec): "a West" cards count him', () => {
+    expect(E.isFriend(mos('martin-precision-driver'), ['West'])).toBe(true);
+  });
   it('Malibu Cola (6 Dec): a tool for any type; +20 only while the Mosje has damage on it', () => {
     expect(E.def('malibu-cola')).toMatchObject({ kind: 'piecie', cost: 1, number: 67 });
     let s = board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['malibu-cola'] }, { active: mos('jeffrey-strongman') });
