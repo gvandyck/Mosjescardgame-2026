@@ -10,7 +10,6 @@
   "booster": {
     "note": "Eclipse booster (Gandalf 29 Nov 2026). Placeholders: pack size, set name and price-on-the-pack. cards must match the slots of the obby-crew pack (checked by make-packs-js).",
     "cards": 5, "set": "Set 1", "showPrice": false,
-    "flavour": "Voor de echte Mosjes",
     "hintGlow": { "holo": "holo", "confetti": "rainbow", "wavey": "wavey", "dubbel": "dubbel" },
     "hintGlowNote": "The shake before a flip is only for shiny copies: Holo, Confetti, Wavey, Dubbel zien (Gandalf, 7 Dec). Face-down cards never glow (6 Dec: it ruins the surprise)"
   },
@@ -34,9 +33,29 @@
   },
   "packs": [
     {
-      "id": "obby-crew", "name": "Obby Crew Booster", "price": 100,
+      "id": "obby-crew", "name": "Eclipse Booster", "price": 100, "look": "eclipse", "face": "ECLIPSE",
       "bundle": { "count": 5, "price": 400 },
       "art": "assets/mosje-art/Gandoe The Unpredictable Wizard.jpeg", "artPos": "50% 22%",
+      "slots": [
+        {}, {}, {},
+        {},
+        { "holo": 20, "confetti": 1 }
+      ],
+      "cards": ["dj-8020", "draaitafels", "gandoe-cloude-wizard", "keyboard", "magicprompt", "gandoe-destroyer", "boxing-gloves", "de-box", "de-belt", "shadowboxen", "michelle-iron-tuk", "bowie-stormey", "knijpkat", "tuk-healing-spirit", "eendjes-voeren", "thuiszorg", "aad-master-key", "turblow", "terras-aad", "alyssa-bulldozer", "katten-vogels", "rugbybal", "rugby-training", "binti-sharp-tongue", "varkenspootjes", "tony", "roast-boekje", "jeffrey-strongman", "dumbbells", "gym", "jeffreys-plates", "jeffrey-silent-gambler", "lucky-coin", "punto-banco", "jeffrey-maple", "autoclicker", "ming-natural", "mings-daggoe", "zwoele-ming-power", "ronald-dr-phill-osoof", "fles-fireman", "obby-keuken", "ronald-master-chef", "koksmes", "chefs-special", "ronald-kip", "ronnies-kitchen", "alyssa-fissa-fissa", "energy-physical", "energy-digital", "energy-creative", "kannetje-melk", "dikke-jonko", "protein-shake", "laat-me-chillen", "malibu-cola", "broodje-doner", "warm-kannetje-melk", "rebouleh", "kan-het", "bong-hit-demolition", "larry-zegeltje", "pot-of-weed", "stripje-bennies", "tikker", "grammetje-pieter", "sleutelpuntje", "a-mili", "straffoe", "bank-chilling", "dooie-boel", "zo-is-natuur", "perron", "obby-1", "obby-2"]
+    },
+    {
+      "id": "frosty", "name": "Frosty Booster", "price": 100, "look": "frost", "face": "FROSTY",
+      "bundle": { "count": 5, "price": 400 },
+      "slots": [
+        {}, {}, {},
+        {},
+        { "holo": 20, "confetti": 1 }
+      ],
+      "cards": ["chris-beatmaker", "perfect-stepchart", "chris-widestance", "dancepad", "cless-grinder", "late-night-clicks", "coert-tech-savant", "hawaiishirt", "coerts-bong", "texas-pizza", "fps-coert", "mouse", "night-vision", "flightsim-coert", "yoke-pedals", "de-cockpit", "parkour-west", "grip-schoenen", "de-daken", "martin-precision-driver", "racestuur", "track-highscore", "circuit-zandvoort", "youri-speedrunner", "blikje-monsteros", "youris-beta", "youris-woonkamer", "azn-cless-wild-card", "viannapoes", "chestpress", "cless-teacher", "kanji-flashcards", "homeschool", "coert-kasteluck", "tezloezoe", "toploader", "pre-order-market", "boosterpackkie", "martin-senor-west", "senor-wests-sombrero", "those-eyelashes-tho", "fps-west", "minimap", "blaze-grenade", "jisca-maestro", "het-podium", "gekke-vogels", "energy-physical", "energy-digital", "energy-creative", "te-hard-gaan", "kleine-taks", "super-saiyan-mos", "harde-didde", "stookerino", "shhh-popo", "tempiecie", "jantje-jantje", "slecht-gezet", "dikke-taks", "dubbele-dosis", "afblijven", "ff-haaltje-nemen", "jensen", "aansteker", "bodyguard", "nog-niet-klaar", "je-weet-niet", "jammertje-gepakt", "frenssen", "blensen", "bijna-welloe", "dubbele-temminks", "gevalletje-klakkeloos", "arcade", "woonkamer", "silverstone"]
+    },
+    {
+      "id": "duure", "name": "Duure Booster", "price": 500, "look": "gold", "face": "DUURE", "bestOf": 2,
+      "note": "Every card (no cards list). Each card's hidden grade is rolled twice, the higher counts (Gandalf, 9 Dec).",
       "slots": [
         {}, {}, {},
         {},

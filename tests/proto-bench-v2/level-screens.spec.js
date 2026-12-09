@@ -84,7 +84,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(up.locator('.lvl-up-n')).toHaveText('Level 20');
       await expect(up).toContainText('Your ring: 2 of 5, in silver.');
       // the booster, and an unlock card only where the screen exists
-      await expect(up.locator('.lvl-gift', { hasText: 'Free Obby Crew Booster' })).toHaveCount(1);
+      await expect(up.locator('.lvl-gift', { hasText: 'Free Eclipse Booster' })).toHaveCount(1);
       await expect(up.locator('.lvl-gift', { hasText: 'Unlocked: the display case' })).toHaveCount(1);
       await shot(page, 'level-up-' + name);
       expect((await up.locator('.lvl-up-ok').boundingBox()).height).toBeGreaterThanOrEqual(44);

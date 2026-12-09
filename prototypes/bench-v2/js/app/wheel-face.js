@@ -22,7 +22,7 @@
     const p = R().prize(w.prize);
     if (!p) return '';
     if (p.kind === 'coins') return p.coins + ' coins';
-    if (p.kind === 'pack') return 'a free Obby Crew Booster pack';
+    if (p.kind === 'pack') return 'a free Eclipse Booster pack';
     return 'a Holo ' + esc(cardName(w.card));
   }
   const more = (w) => {

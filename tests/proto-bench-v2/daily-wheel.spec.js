@@ -63,7 +63,7 @@ for (const [name, use] of [['Phone (Pixel 8 Pro)', PIXEL], ['Desktop 1920x1080',
       await page.evaluate(() => { window.MosjesWheel.now = () => new Date('2026-12-05T00:00:01'); });
       await expect(box(page)).toHaveAttribute('data-wheel', 'ready', { timeout: 3000 });
       await page.locator('#screen [data-wheel-spin]').click();
-      await expect(page.locator('#screen [data-wheel-won]')).toContainText('You won a free Obby Crew Booster pack!');
+      await expect(page.locator('#screen [data-wheel-won]')).toContainText('You won a free Eclipse Booster pack!');
       const next = await me(page);
       expect(next.coins).toBe(start + 50);
       expect(next.packs['obby-crew']).toBe(1);

@@ -12,7 +12,7 @@
 
   function rewards(news) {
     const C = G.MosjesSinks.level, out = [];
-    if (news.packs > 0) out.push(gift(news.packs === 1 ? 'Free Obby Crew Booster' : news.packs + ' free Obby Crew Boosters', 'Waiting in your packs.'));
+    if (news.packs > 0) out.push(gift(news.packs === 1 ? 'Free Eclipse Booster' : news.packs + ' free Eclipse Boosters', 'Waiting in your packs.'));
     Object.keys(C.announce || {}).forEach((key) => {
       const at = C.unlocks[key];
       if (at > news.from && at <= news.to) out.push(gift(C.announce[key], 'You can use it now.'));

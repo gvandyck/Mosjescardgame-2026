@@ -15,6 +15,15 @@ for (const p of data.packs) for (const s of p.slots) {
 }
 if (!(data.dubbelPct >= 0 && data.dubbelPct <= data.waveyPct)) throw new Error('dubbelPct must be 0 or more and no more than waveyPct (Dubbel zien is rarer than Wavey)');
 if (!deck.cards.some((c) => c.substance && c.art && !c.foilOnly)) throw new Error('Dubbel zien needs at least one substance card with art');
+/* Pack pools (9 Dec 2026, PACKS-SPLIT-9-dec-2026.md): a pack with a "cards" list holds only those; every card (but Basic
+   Energy and foil-only cards) is in exactly one list, so a new card can't end up in no pack. */
+const lists = data.packs.filter((p) => p.cards);
+for (const p of lists) for (const id of p.cards) if (!deck.cards.some((c) => c.id === id)) throw new Error(p.id + ': not in deck.json: ' + id);
+for (const c of deck.cards) {
+  if (c.foilOnly || c.energy === 'basic') continue;
+  const n = lists.filter((p) => p.cards.indexOf(c.id) >= 0).length;
+  if (lists.length && n !== 1) throw new Error(c.id + ' is in ' + n + ' pack lists; it must be in exactly 1 (Gandalf picks the pack)');
+}
 const booster = data.packs.find((p) => !p.free);
 if (!data.booster || booster.slots.length !== data.booster.cards) throw new Error('booster.cards (' + (data.booster && data.booster.cards) + ') must match the ' + booster.slots.length + ' slots of ' + booster.id);
 for (const k of Object.keys(data.booster.hintGlow || {})) if (k !== 'mosje' && k !== 'holo' && k !== 'confetti' && k !== 'wavey' && k !== 'dubbel') throw new Error('hintGlow: unknown key ' + k);

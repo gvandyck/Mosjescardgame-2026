@@ -13,6 +13,8 @@
     now: () => new Date(),         // tests may swap this to try another week
     pack: (id) => P.packs.find((p) => p.id === id),
     card: (id) => DECK.cards.find((c) => c.id === id),
+    /* The cards a pack can give (9 Dec 2026): its "cards" list, else every card. Foil-only cards keep their own rule (roll). */
+    pool: (pk) => (pk && pk.cards ? DECK.cards.filter((c) => pk.cards.indexOf(c.id) >= 0) : DECK.cards.filter((c) => !c.foilOnly)),
     art: (path) => (path ? '../../' + path : null),
 
     /* Local YYYY-MM-DD, and the Monday that starts the week of a date (the free pack resets then). */
@@ -67,7 +69,8 @@
       const pk = Store.pack(packId);
       if (!pk || !Store.card(id)) return 0;
       if (Store.card(id).foilOnly) return pk.slots.some((s) => s.holo || s.confetti) ? Store.foilShare() : 0;
-      const w = DECK.cards.filter((c) => !c.foilOnly).map((c) => Store.weight(c.id)), n = pk.slots.length, sum = (t) => w.reduce((s, x) => s + 1 - Math.exp(-x * t), 0);
+      if (pk.cards && pk.cards.indexOf(id) < 0) return 0;
+      const w = Store.pool(pk).map((c) => Store.weight(c.id)), n = pk.slots.length, sum = (t) => w.reduce((s, x) => s + 1 - Math.exp(-x * t), 0);
       let a = 0, b = 1;
       while (sum(b) < n && b < 1e12) b *= 2;
       for (let i = 0; i < 60; i++) { const t = (a + b) / 2; if (sum(t) < n) a = t; else b = t; }
@@ -84,7 +87,7 @@
     dubbelCards: () => DECK.cards.filter((c) => c.substance && c.art && !c.foilOnly),
     /* opts.noDubbel: a trader's booster (js/market/npcs.js). Only a player's own pack gives a Dubbel zien. */
     roll(packId, opts) {
-      const pk = Store.pack(packId), taken = {};
+      const pk = Store.pack(packId), taken = {}, pool = Store.pool(pk);
       const rare = DECK.cards.filter((c) => c.foilOnly), share = rare.length * Store.foilShare();
       const cards = pk.slots.map((slot) => {
         const shiny = !!(slot.holo || slot.confetti);
@@ -94,7 +97,7 @@
           if (r >= 1 - share) c = rare[Math.min(rare.length - 1, Math.floor((r - (1 - share)) / share * rare.length))];
           else r /= 1 - share;
         }
-        if (!c) c = Store.pickWeighted(DECK.cards.filter((x) => !x.foilOnly && !taken[x.id]), r);
+        if (!c) c = Store.pickWeighted(pool.filter((x) => !taken[x.id]), r);
         let finish = 'normal';
         if (c.foilOnly) {
           const N = P.foilOnly.oneIn, f = Store.rng() * Store.foilShare();   // which version: each by its own 1 in N
@@ -103,7 +106,7 @@
           const f = Store.rng() * 100;
           // One version per card, the rarest first: Dubbel zien (P.dubbelPct), Wavey (P.waveyPct), Confetti, Holo.
           // A Dubbel zien hit swaps this slot's card for a random substance card: one roll per pack, since only this slot has versions.
-          const subs = slot.confetti && !(opts && opts.noDubbel) ? Store.dubbelCards().filter((x) => !taken[x.id]) : [];
+          const subs = slot.confetti && !(opts && opts.noDubbel) ? Store.dubbelCards().filter((x) => !taken[x.id] && pool.indexOf(x) >= 0) : [];
           const z = subs.length ? P.dubbelPct || 0 : 0;
           const v = z + (slot.confetti ? P.waveyPct || 0 : 0), c1 = v + (slot.confetti || 0);
           finish = f < z ? 'dubbel' : f < v ? 'wavey' : f < c1 ? 'confetti' : f < c1 + (slot.holo || 0) ? 'holo' : 'normal';
@@ -129,7 +132,7 @@
         if (p.packs[packId] <= 0) delete p.packs[packId];
         rolled.forEach(({ id, finish }) => {
           const had = p.collection[id] || 0, mine = global.MosjesOwned.has(p, id);   // a slab counts: not NEW (7 Dec)
-          const copy = global.MosjesCopies.add(p, id, finish);   // its condition is rolled with Math.random, apart from the pack roll
+          const copy = global.MosjesCopies.add(p, id, finish, null, Store.pack(packId).bestOf);   // its condition (Duure: best of 2) is rolled with Math.random, apart from the pack roll
           out.push({ id, uid: copy.uid, kind: Store.card(id).kind, finish, scores: copy.scores, isNew: !mine, count: had + 1 });   // scores: the reveal shows its flaws (Gandalf 6 Dec)
         });
         global.MosjesLedger.event(p, 'open-pack', { pack: packId, free: packId === FREE_ID });
@@ -148,11 +151,26 @@
   };
 
   /* ---------- The Store screen ---------- */
-  const BOOSTER = P.packs.find((p) => !p.free);
+  const BOOSTERS = P.packs.filter((p) => !p.free);   // Eclipse, Frosty, Duure (9 Dec 2026)
   /* The cards a pack can hold, in card-number order. No chances anywhere in the Shop
      (Gandalf, 7 Dec: "remove chances of droprates, makes it more exciting"). */
-  function inside() {
-    return '<div class="inrow"><div class="chips">' + DECK.cards.map((c) => '<span class="chip">' + esc(c.name) + '</span>').join('') + '</div></div>';
+  const inPack = (pk) => Store.pool(pk).slice().sort((a, b) => a.number - b.number);
+  function inside(pk) {
+    return '<div class="inrow"><div class="chips">' + inPack(pk).map((c) => '<span class="chip">' + esc(c.name) + '</span>').join('') + '</div></div>';
+  }
+  /* One pack tile: face, price, Buy 1 (and the bundle, if it has one), and its own card list. */
+  function tile(pk, me) {
+    const b = pk.bundle, list = inPack(pk);
+    return '<section class="glass booster" data-pack="' + esc(pk.id) + '">' +
+      '<div class="bshow">' + Store.packFace(pk) + '</div>' +
+      '<div class="binfo"><p class="eyebrow">Booster</p><h3>' + esc(pk.name) + '</h3>' +
+      '<p class="what">' + pk.slots.length + ' cards</p>' +
+      '<div class="buy"><button class="btn buy1' + (Store.freeReady(me) ? '' : ' primary') + '" data-do="buy1"' + (me.coins < pk.price ? ' disabled' : '') + '>Buy 1 · <i class="coin" aria-hidden="true"></i>' + pk.price + '</button>' +
+      (b ? '<button class="btn buy5" data-do="buy5"' + (me.coins < b.price ? ' disabled' : '') + '>Buy ' + b.count + ' · <i class="coin" aria-hidden="true"></i>' + b.price +
+        '<small>save ' + (pk.price * b.count - b.price) + '</small></button>' : '') + '</div>' +
+      '<p class="err" role="alert" hidden></p>' +
+      '<details class="inside"><summary><h3>Cards in this pack</h3><span class="btn small"><span class="see">See all ' + list.length + ' cards</span><span class="hide">Hide</span></span></summary>' + inside(pk) + '</details>' +
+      '</div></section>';
   }
 
   function freeBox(me) {
@@ -174,27 +192,17 @@
   }
 
   function render(el) {
-    const me = Save.me(), pk = BOOSTER, b = pk.bundle;
+    const me = Save.me();
     el.innerHTML = '<div class="shell-page store">' +
       global.MosjesHead.bar({ title: 'Shop', cls: 'shop-hd', coins: me.coins }) +
-      
-      '<div class="shop-grid">' +
-      '<section class="glass booster">' +
-        '<div class="bshow">' + Store.packFace(pk) + '</div>' +
-        '<div class="binfo"><p class="eyebrow">Booster</p><h3>' + esc(pk.name) + '</h3>' +
-        '<p class="what">' + pk.slots.length + ' cards</p>' +
-        '<div class="buy"><button class="btn buy1' + (Store.freeReady(me) ? '' : ' primary') + '" data-do="buy1"' + (me.coins < pk.price ? ' disabled' : '') + '>Buy 1 · <i class="coin" aria-hidden="true"></i>' + pk.price + '</button>' +
-        '<button class="btn buy5" data-do="buy5"' + (me.coins < b.price ? ' disabled' : '') + '>Buy ' + b.count + ' · <i class="coin" aria-hidden="true"></i>' + b.price +
-        '<small>save ' + (pk.price * b.count - b.price) + '</small></button></div>' +
-        '<p class="err" role="alert" hidden></p></div>' +
-      '</section>' +
+      '<div class="shop-grid"><div class="shop-packs">' + BOOSTERS.map((pk) => tile(pk, me)).join('') + '</div>' +
       '<div class="shop-side">' + freeBox(me) + mine(me) + (global.MosjesLooks ? global.MosjesLooks.door(me) : '') +
-        '<details class="glass inside"><summary><h3>Cards in this pack</h3><span class="btn small"><span class="see">See all ' + DECK.cards.length + ' cards</span><span class="hide">Hide</span></span></summary>' + inside() + '</details>' +
       '</div></div></div>';
     el.onclick = (ev) => {
       const btn = ev.target.closest('[data-do]');
       if (!btn) return;
-      const act = btn.dataset.do, err = el.querySelector('.err');
+      const act = btn.dataset.do, box = btn.closest('[data-pack]'), pk = box ? Store.pack(box.dataset.pack) : BOOSTERS[0];
+      const err = (box || el).querySelector('.err'), b = pk.bundle;
       if (act === 'home') return Shell.go('dashboard');
       if (act === 'open') return Shell.go('packs');
       if (act === 'claim') { Store.claimFree(); global.MosjesPacks.want(FREE_ID); return Shell.go('packs'); }

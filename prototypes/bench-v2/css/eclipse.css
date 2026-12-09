@@ -29,3 +29,13 @@
 /* The free daily pack: the same Eclipse pack with a soft mint glow (PACKS-UPDATE 30 Nov). */
 .pack.free::before { content: ""; position: absolute; z-index: -1; inset: -6% -10%; border-radius: 30%; pointer-events: none;
   background: radial-gradient(closest-side, rgba(124,255,176,.28), rgba(124,255,176,0)); }
+/* The three boosters (9 Dec 2026, PACKS-SPLIT-9-dec-2026.md): the pack name at 16cqw; Frosty and Duure text colours. */
+.ep-booster .ep-name { font-size: 16cqw; }
+.ep-frost .ep-tear { color: rgba(40,62,86,.7); border-bottom-color: rgba(40,62,86,.3); }
+.ep-frost .ep-game { color: rgba(34,52,74,.75); }
+.ep-frost .ep-name { color: #16263a; text-shadow: 0 0 6cqw rgba(255,255,255,.9); }
+.ep-frost .ep-kind { color: #4f6f90; }
+.ep-gold .ep-tear { color: rgba(255,233,168,.75); border-bottom-color: rgba(255,233,168,.3); }
+.ep-gold .ep-game { color: rgba(255,236,180,.85); }
+.ep-gold .ep-name { color: #ffe9a8; text-shadow: 0 0 6cqw rgba(245,179,1,.55); }
+.ep-gold .ep-kind { color: #e8c25a; }

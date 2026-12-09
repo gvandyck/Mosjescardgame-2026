@@ -82,7 +82,12 @@
     const w = Math.floor(n), h = n - w >= 0.5 ? '½' : '';
     return (w || !h ? String(w) : '') + h + ' flaw' + (n > 1 ? 's' : '');
   }
-  function rollScores(rng, finish) { return scoresFor(rollGrade(rng, finish), rng); }
+  /* bestOf (the Duure Booster, 9 Dec 2026): roll the grade that many times, the highest counts. */
+  function rollScores(rng, finish, bestOf) {
+    let g = rollGrade(rng, finish);
+    for (let i = 1; i < (bestOf || 1); i++) g = Math.max(g, rollGrade(rng, finish));
+    return scoresFor(g, rng);
+  }
   /* Scores from before condition v2 (grade = the lowest of four) keep their part scores: under the half-grade rule
      the lowest part still sets the grade (sometimes +0.5). Slabs keep the grade printed on them. */
   function upgrade(s) {
@@ -111,9 +116,9 @@
   const count = (p) => (id) => { p.collection[id] = listOf(p, id).length; if (!p.collection[id]) { delete p.collection[id]; delete p.copies[id]; } };
 
   /* Add one copy (in a changeMe). Returns it. */
-  function add(p, id, finish, rng) {
+  function add(p, id, finish, rng, bestOf) {
     // got: when it became yours (6 Dec): a copy you got in the last 24 hours sells for less (js/app/sell-raw.js)
-    const c = { uid: newUid(), finish: FINISH_RANK[finish] != null ? finish : 'normal', scores: rollScores(rng || Math.random, finish), got: Date.now() };
+    const c = { uid: newUid(), finish: FINISH_RANK[finish] != null ? finish : 'normal', scores: rollScores(rng || Math.random, finish, bestOf), got: Date.now() };
     ensure(p, id, rng).push(c);
     count(p)(id);
     return c;

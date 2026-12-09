@@ -20,17 +20,20 @@
   }
   /* No rarity row on the pack (30 Nov): rarity is never shown on a card or a pack face. */
 
-  /* The face only (one clipped layer stack). opts.cls: extra classes. */
+  /* The face only (one clipped layer stack). opts.cls: extra classes.
+     9 Dec 2026 (PACKS-SPLIT): a booster shows its own name (ECLIPSE, FROSTY, DUURE) over BOOSTER PACK, in its own colours
+     (pk.look: eclipse / frost / gold); no flavour line, no pill. The free daily pack keeps its own face. */
+  const ART = { eclipse: '', frost: '-frost', gold: '-gold' };
   function face(pk, opts) {
     opts = opts || {};
-    return '<span class="ep ep-clip' + (pk.free ? ' ep-free' : '') + (opts.cls ? ' ' + opts.cls : '') + '" data-pack="' + esc(pk.id) + '" aria-hidden="true">' +
-      '<img class="ep-l" src="img/eclipse-art.svg" alt="" draggable="false">' +
+    const look = pk.free ? 'eclipse' : pk.look || 'eclipse', sfx = ART[look] || '';
+    return '<span class="ep ep-clip' + (pk.free ? ' ep-free' : ' ep-booster ep-' + look) + (opts.cls ? ' ' + opts.cls : '') + '" data-pack="' + esc(pk.id) + '" aria-hidden="true">' +
+      '<img class="ep-l" src="img/eclipse-art' + sfx + '.svg" alt="" draggable="false">' +
       '<span class="ep-text"><i class="ep-tear">◂ TEAR HERE</i>' +
-        '<i class="ep-game">OBBY CARD GAME</i><b class="ep-name">MOSJES</b><i class="ep-kind">' + (pk.free ? 'FREE DAILY PACK' : 'BOOSTER PACK') + '</i>' +
-        (B.flavour ? '<i class="ep-flav">' + esc(B.flavour) + '</i>' : '') +
-        '<span class="ep-pill">' + esc(pill(pk)) + '</span></span>' +
+        '<i class="ep-game">OBBY CARD GAME</i><b class="ep-name">' + esc(pk.free ? 'MOSJES' : pk.face || 'MOSJES') + '</b><i class="ep-kind">' + (pk.free ? 'FREE DAILY PACK' : 'BOOSTER PACK') + '</i>' +
+        (pk.free ? '<span class="ep-pill">' + esc(pill(pk)) + '</span>' : '') + '</span>' +
       '<img class="ep-l ep-crinkle" src="img/eclipse-crinkle.svg" alt="" draggable="false">' +
-      '<img class="ep-l" src="img/eclipse-top.svg" alt="" draggable="false">' +
+      '<img class="ep-l" src="img/eclipse-top' + sfx + '.svg" alt="" draggable="false">' +
       '<i class="ep-sheen"></i></span>';
   }
 

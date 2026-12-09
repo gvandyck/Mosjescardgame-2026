@@ -72,3 +72,11 @@ until Gandalf says so.
 - Every card is in exactly one of Black / Frost (except the 3 Basic Energy and The Protector), and Gold holds all.
   Add a test that fails when a new card is in no pack.
 - A new card from now on: Gandalf picks its pack. A new Mosje set goes whole into one pack.
+
+## Built (9 Dec 2026, branch `card/sets-9-dec`, not live)
+`data/packs.json`: `obby-crew` is now the Eclipse Booster (id kept, so level-up, wheel and win rewards still give it), plus
+`frosty` and `duure`. A pack with a `cards` list holds only those (+ the foil-only rule); no list = every card (Duure, free daily).
+`bestOf: 2` on Duure (js/app/copies.js). `tools/make-packs-js.cjs` refuses a card that is in no list or in both.
+Face: js/eclipse/face.js + css/eclipse.css; Store: three tiles, each with its own card list (js/app/store.js).
+Picked: the Duure Booster has no 5-pack bundle (the doc names only 500 coins). A pack's Fuzzy (Dubbel zien) only swaps in a
+substance card from its own pool. Test: tests/proto-bench-v2/packs-split.test.ts.

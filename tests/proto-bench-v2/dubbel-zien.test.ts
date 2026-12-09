@@ -66,9 +66,11 @@ describe('the odds', () => {
     expect(last(hit + w + c + h * 1.001)).toBe('normal');
   });
   it('every substance card with art can come out, about as often as the others', () => {
-    const n = Store.dubbelCards().length, got: Record<string, number> = {};
+    // 9 Dec: a pack only doubles the substance cards in its own pool (Eclipse holds the substances, PACKS-SPLIT-9-dec-2026.md)
+    const pool = Store.pool(booster), mine = (Array.from(Store.dubbelCards()) as any[]).filter((c) => pool.indexOf(c) >= 0);
+    const n = mine.length, got: Record<string, number> = {};
     for (let i = 0; i < n * 20; i++) { const x = open(booster.id, 0, hit * (i + 0.5) / (n * 20)).find((c) => c.finish === 'dubbel'); got[x.id] = (got[x.id] || 0) + 1; }
-    expect(Object.keys(got).sort()).toEqual((Array.from(Store.dubbelCards()) as any[]).map((c) => c.id).sort());
+    expect(Object.keys(got).sort()).toEqual(mine.map((c) => c.id).sort());
     expect(Math.min(...Object.values(got))).toBeGreaterThanOrEqual(19);
   });
   it('a free booster for winning is the same booster as a bought one, so it can hit too', () => {

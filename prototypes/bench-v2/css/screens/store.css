@@ -82,3 +82,6 @@
 .inside .inrow { margin-top: 12px; }
 #screen .inside > summary .btn { color: var(--ui-text); }
 /* Per-card chance per pack in "Cards in this pack" (6 Dec 2026). */
+/* Three boosters (9 Dec 2026): one tile each, stacked; each holds its own card list. */
+.shop-packs { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.booster .inside { padding: 0; margin-top: 10px; }
