@@ -11,7 +11,7 @@ const FILES = ['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 
   'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js', 'js/market/resale.js', 'js/market/heat.js',
   'js/market/buy-hold.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js',
   'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/undo-local.js', 'js/market/service.js',
-  'js/app/profile-worth.js', 'js/app/slab-look.js', 'js/app/slab-extras.js', 'js/app/studio.js', 'js/app/signing.js', 'js/app/ruil.js',
+  'js/app/profile-worth.js', 'js/app/slab-look.js', 'js/app/obby-name.js', 'js/app/slab-extras.js', 'js/app/studio.js', 'js/app/signing.js', 'js/app/ruil.js',
   'js/market/sign-local.js', 'js/market/ruil-local.js'];
 const store: Record<string, string> = {};
 const localStorage = { getItem: (k: string) => (k in store ? store[k] : null), setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } };
@@ -217,6 +217,29 @@ describe('Autographs at the Weekend Trader', () => {
     expect((await M.signSlab(id)).error).toMatch(/already signed/);
     expect(me().coins).toBe(900000);
     expect(book).toEqual([{ delta: -100000, reason: 'sink:signature' }]);
+  });
+  it('the ObbyHouse autograph is Daggoe’s alone: no name that says Obby can be signed, whatever the spelling (Gandalf, 9 Dec)', async () => {
+    const O = ctx.MosjesObbyName;
+    const bad = ['Obby', 'obby house', 'The Obby House', 'ObbyHouse', 'OBBY', 'o b b y', 'O.b.b.y', 'Ob-by', '0bby', 'Obbbby', 'öbby', 'Óbby', 'ＯＢＢＹ',
+      'оbby', 'Obby_House', 'Daggoe Van Obby', 'Big Obby', 'Obbyhuis', 'obby​house', '  Obby   House  ', '08by'];
+    for (const n of bad) expect(O.is(n), n).toBe(true);
+    const fine = ['Gandalf', 'Gandoe', 'Bobby', 'Robby', 'Toby', 'Obi', 'Coert', 'Daggoe', 'Michelle', 'House', 'Ob', ''];
+    for (const n of fine) expect(O.is(n), n).toBe(false);
+    const id = give({ grade: 8 });
+    for (const n of ['Obby House', 'obby', '0bby', 'Daggoe van Obby']) {
+      Save.changeMe((p: any) => { p.name = n; });
+      expect((await M.signInfo(id)).blocked, n).toMatch(/can not be signed/);
+      expect((await M.signSlab(id)).error, n).toMatch(/can not be signed/);
+    }
+    expect(slab(id).signedBy).toBeUndefined();
+    expect(me().coins).toBe(1000000);                       // nothing was paid
+    // a made-up one written into a saved game by hand is not drawn as an autograph either
+    const fake = { cardId: 'kannetje-melk', signedBy: 'player', sign: { x: .5, y: .5, r: 0, at: 1, name: 'Obby House' } };
+    expect(Extras.read(fake).signedBy).toBeNull();
+    expect(Extras.copy(fake, {}).signedBy).toBeUndefined();
+    expect(Extras.read({ signedBy: 'player', sign: { x: .5, y: .5, r: 0, at: 1, name: 'Gandalf' } }).signedBy).toBe('player');
+    expect(Extras.read({ signedBy: 'obby', sign: { x: .5, y: .5, r: 0, at: 1 } }).signedBy).toBe('obby');   // his own still counts
+    Save.changeMe((p: any) => { p.name = 'Gandoe'; });
   });
   it('gold costs 150000 and stays on the slab; no other pen exists (Gandalf, 8 Dec)', async () => {
     const id = give({}), other = give({});

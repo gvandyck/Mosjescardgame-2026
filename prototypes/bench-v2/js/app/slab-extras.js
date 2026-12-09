@@ -16,7 +16,9 @@
   function read(s) {
     const C = S().studio, st = (s && s.studio) || {}, g = (s && s.sign) || {};
     const by = s && s.signedBy, name = nameOf(g.name), K = S().sign;
-    const signedBy = by === K.trader || (by === K.player && name) ? by : null;
+    /* A name that says Obby never counts as an autograph (a made-up one in a saved game is left off): his is Daggoe's alone. */
+    const fake = global.MosjesObbyName && global.MosjesObbyName.is(name);
+    const signedBy = by === K.trader || (by === K.player && name && !fake) ? by : null;
     const x = num(g.x, 0, 1), y = num(g.y, 0, 1), r = num(g.r, -1, 1);
     const sign = signedBy ? { x: x == null ? 0.5 : x, y: y == null ? 0.5 : y, r: r == null ? 0 : r, at: +g.at || 0 } : null;
     if (signedBy === K.player) { sign.name = name; if (g.ink === 'gold') sign.ink = 'gold'; }

@@ -198,6 +198,18 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(errors).toEqual([]);
     });
 
+    test('a name that says Obby can not be signed: the button says so and nothing is paid (Gandalf, 9 Dec)', async ({ page }) => {
+      const { errors } = await seed(page);
+      await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.name = '0bby House'; }));
+      const coins = (await me(page)).coins;
+      await page.evaluate(() => window.Shell.go('trader-sign'));
+      await expect(page.locator('[data-next]')).toHaveText('That name can not be signed');
+      await expect(page.locator('[data-next]')).toBeDisabled();
+      await shot(page, 'sign-obby-' + name);
+      expect((await me(page)).coins).toBe(coins);
+      expect(errors).toEqual([]);
+    });
+
     test('signing with a vault full of slabs: the pens and the button stay in reach', async ({ page }) => {
       const { errors } = await seed(page, 30);
       await page.evaluate(() => window.Shell.go('trader-sign'));
