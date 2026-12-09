@@ -164,7 +164,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('.hero-copy')).toBeVisible();
       await expect(page.locator('.mk-banner.trader')).toHaveCount(0);
       await page.evaluate(() => window.Shell.go('market'));
-      await expect(page.locator('.mk-banner.trader.away')).toContainText(/Back \w+day( \d+ \w+)? 18:00/);
+      await expect(page.locator('.mk-banner.trader.away')).toContainText(/Back \w+day( \d+ \w+)? 18:30/);
       await shot(page, 'trader-market-away-' + name);
       await page.locator('.mk-banner.trader').click();
       await expect(page.locator('.tr-who')).toContainText('He is not in town');

@@ -60,6 +60,11 @@
     return say({ weekday: 'long' }) + (days >= 7 ? ' ' + say({ day: 'numeric', month: 'short' }) : '');
   }
 
+  /* The time players are told he comes (not the random delay), in Amsterdam time: "18:30". */
+  function told(now) {
+    return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(hours(now).opensAt));
+  }
+
   /* The same week always gives the same visit (mulberry32). */
   function dice(seed) {
     let a = (seed * 2654435761) >>> 0;
@@ -175,5 +180,5 @@
 
   const owned = (p) => Array.from(new Set(((p && p.slabs) || []).filter((s) => s.ruil).map((s) => s.cardId)));
 
-  global.MosjesRuil = { hours, dayOf, when, visit, clean, fits, check, done, trade, shelved, owned };
+  global.MosjesRuil = { hours, dayOf, when, told, visit, clean, fits, check, done, trade, shelved, owned };
 })(typeof window !== 'undefined' ? window : globalThis);

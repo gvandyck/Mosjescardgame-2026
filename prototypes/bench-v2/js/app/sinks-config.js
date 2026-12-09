@@ -63,7 +63,7 @@
        on the Market `holdDays` later. firestore.rules repeat the days, the opening time, the hold and the most slabs (5). */
     ruil: {
       fixedDays: { 2971: 2 },   // weeks with a chosen day (0 = Monday): his first visit is Wednesday 9 Dec 2026
-      openHour: 18,
+      openHour: 18.5,   // 18:30 is what players are told (Gandalf, 9 Dec); he is a bit later (ruil.js lateBy). The rules open at 18:00 on purpose: the game is the stricter one.
       perVisit: 1,           // requests a visit (at most 3), each with its own prize
       holdDays: 7,           // how long the slabs he took stay off the Market
       prizes: null,          // card ids that can be the prize; null = every card, The Protector too

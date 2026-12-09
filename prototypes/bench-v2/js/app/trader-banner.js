@@ -8,7 +8,7 @@
     const now = M.now ? M.now() : Date.now(), h = global.MosjesRuil.hours(now);
     if (!h.open && !always) return '';
     return U.bar(h.open ? 'trader' : 'trader away', 'a', 'href="#trader"', h.open ? 'Daggoe Van Obby is in town' : 'Daggoe Van Obby',
-      h.open ? 'Until 23:59' : 'Back ' + global.MosjesRuil.when(now) + ' 18:00');
+      h.open ? 'Until 23:59' : 'Back ' + global.MosjesRuil.when(now) + ' ' + global.MosjesRuil.told(now));
   }
   global.MosjesTraderBanner = { html };
 })(window);
