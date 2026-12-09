@@ -303,6 +303,11 @@
 
     /* The cert for a card you send to grading: { cert }. */
     claimCert() { const cert = W.cert(); W.save(); return ok({ cert }); },
+    /* The No. this slab would get next, nothing claimed (the Trader's "You get" preview): { no } or {}. */
+    nextNo(slab) {
+      const Tp = global.MosjesToppers;
+      return ok(Tp && Tp.numbered(slab) ? { no: ((W.load().toppers || {})[Tp.key(slab)] || []).length + 1 } : {});
+    },
     /* The No. for a 10 (js/market/toppers.js): { no }. */
     claimTopper(slab) {
       const no = W.number(Object.assign({}, slab), slab.id);

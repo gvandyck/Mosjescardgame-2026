@@ -14,8 +14,9 @@
     global.MosjesHead.bar({ title, back, cls: 'slab-bar', coins: Save.me().coins }) + body + '</div>';
   const who = (title, line) => '<div class="tr-who"><span class="tr-ava" aria-hidden="true">art to come</span><div><b>' + title + '</b><i>“' + line + '”</i></div></div>';
 
-  /* What you get, before you have it: the weekend's card as a Traded Slab. */
-  const prizeSlab = (cardId) => ({ id: 'prize', cardId, grade: 10, finish: 'wavey', holo: true, cert: 'Traded Slab',
+  /* What you get, before you have it: the weekend's card as a Traded Slab. Its cert is not made yet ("New cert"); its No.
+     is the next free one of its list, when `no` is known (9 Dec: the label reads like any slab's: cert and No.). */
+  const prizeSlab = (cardId, no) => ({ id: 'prize', cardId, grade: 10, finish: 'wavey', holo: true, cert: 'New cert', topper: no ? { no, of: no } : undefined,
     scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 3 }, ruil: { week: 0, at: 0 }, signedBy: 'obby', sign: { x: .5, y: .5, r: 0, at: 0 } });
   const preview = (slab, ink) => Object.assign({}, slab, { signedBy: 'player', sign: Object.assign({ x: .5, y: .5, r: 0, at: 0, name: Save.me().name }, ink === 'gold' ? { ink } : {}) });
   const nameDraws = (name) => !!global.MosjesHand.name(String(name || ''));
@@ -28,12 +29,12 @@
     setTimeout(() => list.forEach((b) => { b.disabled = false; }), 600);
   }
 
-  function ask(r, slot, p) {
+  function ask(r, slot, p, nos) {
     const have = p.slabs.filter((s) => global.MosjesRuil.fits(s, r)).length;
     const enough = have >= (r.upTo ? 1 : r.count);
     return '<section class="glass tr-panel tr-ask" aria-label="His request"><span class="tr-kicker">Today he wants</span>' +
       '<h2>' + esc(r.label) + '</h2>' +
-      '<div class="tr-mid"><span class="tr-kicker">You get</span><div class="tr-prize">' + S().slab(prizeSlab(r.prize), { width: 'var(--tr-prize)', holo: true }) + '</div></div>' +
+      '<div class="tr-mid"><span class="tr-kicker">You get</span><div class="tr-prize">' + S().slab(prizeSlab(r.prize, nos[r.prize]), { width: 'var(--tr-prize)', holo: true }) + '</div></div>' +
       '<button class="btn primary big" data-pick="' + slot + '"' + (enough ? '' : ' disabled') + '>' +
       (enough ? 'Pick your ' + (r.count === 1 && !r.upTo ? 'slab' : 'slabs') : r.upTo ? 'You have no slab to hand in' : 'You have ' + have + ' of ' + esc(r.count) + ' that fit') + '</button></section>';
   }
@@ -70,9 +71,12 @@
     }
     if (!v.open) { el.innerHTML = page('Daggoe Van Obby', 'market', away()); return; }
     const p = Save.me(), todo = v.requests.map((r, slot) => ({ r, slot })).filter((x) => v.done.indexOf(x.slot) < 0);
+    const nos = {};   // the No. each prize would get now; a failed look just leaves it out
+    if (!v.broken && M().nextNo) await Promise.all(todo.map(async (x) => { const n = await M().nextNo(prizeSlab(x.r.prize)).catch(() => ({})); if (n && n.no) nos[x.r.prize] = n.no; }));
+    if (Shell.current() !== 'trader') return;
     /* v.broken: the stored request failed MosjesRuil.clean (js/market/ruil-fire.js); autographs still work. */
     const asks = v.broken ? '<section class="glass tr-panel tr-broken"><p class="tr-note">Something is wrong with what he asks today. Gandalf can reset it.</p></section>'
-      : todo.map((x) => ask(x.r, x.slot, p)).join('');
+      : todo.map((x) => ask(x.r, x.slot, p, nos)).join('');
     el.innerHTML = page('Daggoe Van Obby', 'market',
       (asks ? who('In town until 23:59', 'Mooie slabs heb je daar.') : who('Done for today', 'Tot ziens.')) +
       '<div class="tr-cols' + (asks ? '' : ' one') + '">' + (asks ? '<div class="tr-col">' + asks + '</div>' : '') +

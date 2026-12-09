@@ -212,7 +212,11 @@ test('the Traded Slab gets a No. online: No. 1, then No. 2, on its own list, bot
     await saved(page);
     return got.slab;
   };
+  const peek = () => a.evaluate((id) => MarketService.nextNo({ cardId: id, grade: 10, finish: 'wavey', ruil: { week: 0, at: 0 } }), r.prize);
+  expect(await peek()).toEqual({ no: 1 });   // the "You get" preview: nothing claimed by looking
+  expect(await peek()).toEqual({ no: 1 });
   const first = await trade(a, 'ga'), second = await trade(b, 'gb');
+  expect(await peek()).toEqual({ no: 3 });
   expect([first.topper && first.topper.no, second.topper && second.topper.no]).toEqual([1, 2]);
   expect(first.cert).not.toBe(second.cert);
   expect((await mine(request, 'Gandalf')).slabs.find((s) => s.ruil).topper.no).toBe(1);

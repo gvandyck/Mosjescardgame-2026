@@ -54,6 +54,15 @@
       if (!global.navigator.onLine) return Promise.resolve({ error: UNREACHABLE });
       return F.grading(async (tx) => ({ cert: (await readCert(tx))() }));
     },
+    /* The No. this slab would get next, nothing claimed (the Trader's "You get" preview). { no } or {}. */
+    async nextNo(slab) {
+      if (!Tp().numbered(slab)) return {};
+      try {
+        await F.start();
+        const d = await F.fs().getDoc(F.ref('toppers/' + Tp().key(slab)));
+        return { no: Tp().listOf(d.exists() && d.data()).length + 1 };
+      } catch (e) { return {}; }
+    },
     /* The No. for a 10 you reveal, or one in your vault without it. Asking twice gives the same number. */
     claimTopper(slab) {
       if (!Tp().numbered(slab)) return Promise.resolve({});

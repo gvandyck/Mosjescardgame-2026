@@ -8,8 +8,8 @@ const URL = '/prototypes/bench-v2/index.html?local';
 test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
 
 /* A new player on this device, in the weekend, trades for his first request and gets the Traded Slab. */
-async function tradeAs(page, name) {
-  return page.evaluate(async (name) => {
+async function tradeAs(page, name, stop) {
+  return page.evaluate(async ([name, stop]) => {
     const S = window.MosjesSave, M = window.MarketService;
     if (S.me()) S.logout();
     S.create(name);
@@ -28,9 +28,10 @@ async function tradeAs(page, name) {
           scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 2 } });
       }
     });
+    if (stop) return { ready: true };   // the player stands ready: he has not traded yet
     const got = await M.ruilTrade(0, ids);
     return { error: got.error, prize: r.prize, slab: got.slab && { cardId: got.slab.cardId, grade: got.slab.grade, ruil: !!got.slab.ruil, cert: got.slab.cert, topper: got.slab.topper } };
-  }, name);
+  }, [name, !!stop]);
 }
 
 /* The same player grades a Wavey 10 of `cardId` with the game's own send → reveal. */
@@ -77,4 +78,21 @@ test('a player\'s own Wavey 10 of that card has its own No. 1; the Traded Slab d
   expect(b.slab.topper.no).toBe(2);
   const again = await gradeWavey(page, 'Jeroen', a.prize);
   expect(again.topper.no).toBe(2);   // the plain Wavey list went on by itself
+});
+
+// Gandalf, 9 Dec (screenshot): the "You get" slab on the Daggoe page read "Traded Slab" where every slab reads "Cert … · No. …".
+test('the slab label of a Traded Slab reads like any slab: the preview says New cert · the next No., the real one Cert · its No.', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => window.MosjesSave.reset());
+  await page.evaluate(async () => { await window.MarketService.dev.reset(); });
+  await tradeAs(page, 'Gandalf');   // takes No. 1
+  await page.evaluate(() => window.Shell.go('slabs'));
+  const mine = page.locator('.mslab').filter({ has: page.locator('.sl-no') }).first();
+  await expect(mine.locator('.sl-text small')).toHaveText(/^Cert \d{5} · No\. 1$/);
+  await page.evaluate(() => window.MosjesSave.logout());
+  await tradeAs(page, 'Coert', true);
+  await page.evaluate(() => window.Shell.go('trader'));
+  await expect(page.locator('.tr-prize .sl-text small')).toHaveText('New cert · No. 2');
+  await expect(page.locator('.tr-prize')).not.toContainText('Traded Slab');
+  if (process.env.SHOT_DIR) { await page.setViewportSize({ width: 395, height: 800 }); await page.locator('.tr-prize').scrollIntoViewIfNeeded(); await page.waitForTimeout(400); await page.screenshot({ path: process.env.SHOT_DIR + '/youget-phone.png' }); }
 });
