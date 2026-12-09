@@ -7,7 +7,7 @@
   'use strict';
   const C = () => g.MosjesSinks.flex.trophies;
   const saved = (p) => { const n = p && p.stats && p.stats.graded; return Number.isInteger(n) && n >= 0 ? n : null; };
-  const fromSlabs = (p) => ((p && p.slabs) || []).filter((s) => !s.paid && !s.ruil).length + ((p && p.slabVault && p.slabVault.grading) || []).length;
+  const fromSlabs = (p) => ((p && p.slabs) || []).filter((s) => !s.paid && !s.ruil && !s.swapped).length + ((p && p.slabVault && p.slabVault.grading) || []).length;
   const graded = (p) => (saved(p) != null ? saved(p) : fromSlabs(p));
 
   /* Write the starting count down once. True when it wrote. */

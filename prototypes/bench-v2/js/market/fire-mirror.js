@@ -6,7 +6,7 @@
   'use strict';
   const C = () => global.MosjesMarketConfig;
   const F = { uid: null, world: null, history: {}, stock: [], loose: [], holds: [], open: [], myListings: [], deals: [], me: {}, sales: [],
-    subs: [], ready: null, fns: new Set(), made: new Set(), healed: false };
+    swapPosts: [], swapIn: [], swapOut: [], swapDown: false, subs: [], ready: null, fns: new Set(), made: new Set(), healed: false };
   const api = () => Save.cloud.api();
   F.api = api;
   F.fs = () => api().fs;
@@ -40,7 +40,7 @@
 
   function stop() {
     F.subs.forEach((u) => u());
-    Object.assign(F, { subs: [], ready: null, uid: null, world: null, history: {}, stock: [], loose: [], holds: [], open: [], myListings: [], deals: [], me: {}, sales: [], healed: false });
+    Object.assign(F, { subs: [], ready: null, uid: null, world: null, history: {}, stock: [], loose: [], holds: [], open: [], myListings: [], deals: [], me: {}, sales: [], healed: false, swapPosts: [], swapIn: [], swapOut: [], swapDown: false });
     F.made.clear();
   }
   F.shutdown = stop;
@@ -93,6 +93,15 @@
       F.subs.push(fs.onSnapshot(F.col('weekendHold'), (s) => { F.holds = list(s, Clean.hold); res(); changed(); },
         (e) => { console.warn('[market] trader hold not readable', e); F.holds = []; res(); }));
     }));
+    /* Swap (js/market/swap-fire.js): what is up, the offers on yours and your own offers. Nothing is filtered out: a
+       held slab must always be able to come back. Never blocks the Market: rules without it just leave Swap closed. */
+    const extra = (q, apply) => waits.push(new Promise((res) => {
+      F.subs.push(fs.onSnapshot(q, (s) => { apply(s.docs.map((d) => named(Object.assign({}, d.data(), { id: d.id })))); res(); changed(); },
+        (e) => { console.warn('[market] swap not readable', e); F.swapDown = true; res(); }));
+    }));
+    extra(F.col('swapPosts'), (l) => { F.swapPosts = l; });
+    extra(fs.query(F.col('swapOffers'), fs.where('owner', '==', uid)), (l) => { F.swapIn = l; });
+    extra(fs.query(F.col('swapOffers'), fs.where('from', '==', uid)), (l) => { F.swapOut = l; });
     sub(F.ref('marketPlayers/' + uid), (s) => {
       F.me = s.exists() ? named(s.data()) : {};
       if (F.me.offers) F.me.offers.list = global.MosjesRecall.records(F.me.offers.list);

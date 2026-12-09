@@ -87,6 +87,9 @@
     },
     minListPrice: 50,
     listDays: [1, 3, 7],
+    /* Swap: slabs for slabs between players (8 Dec, js/market/swap.js). No time limit. An offer holds at most maxSlabs
+       (also in firestore.rules), and you put up at most maxUp at once. */
+    swap: { maxSlabs: 5, maxUp: 6, newsKept: 20 },
     /* A loose card (not slabbed): this part of its value at its grade and finish, without swings (js/app/sell-raw.js).
        A better card never pays less than a worse one; "Sell bulk" is these numbers added up (js/app/sell-bulk.js). */
     rawSell: { share: 0.08, min: 1 },

@@ -1,0 +1,188 @@
+/* Bench v2 Swap online. Same methods as js/market/swap-local.js; shared rules: js/market/swap.js.
+   - swapPosts/{id} { owner, ownerName, slab, at, status: 'open' | 'done', offer }: a slab that is up. Everyone reads them.
+   - swapOffers/{postId}_{from} { post, owner, ownerName, from, fromName, slabs, want, at, status: 'open' | 'accepted' |
+     'declined' }: the slabs offered. Only the two players read it.
+   A held slab is in one of these and in nobody's save. Every move is ONE transaction (js/market/fire-act.js) that takes it
+   out of one place and puts it in the other, and firestore.rules check both halves, so a slab is never in two places or in
+   none. Nobody writes another player's save: after a yes the offerer's own game collects the slab (F.keep, below). */
+(function (global, Save) {
+  'use strict';
+  const F = global.MosjesFire;
+  const Fire = global.FirestoreMarketService;
+  const S = () => global.MosjesSwap;
+  const GONE = 'That offer is gone.';
+  const NOT_UP = 'That slab is not up any more.';
+
+  const postRef = (id) => F.ref('swapPosts/' + id);
+  const offerRef = (id) => F.ref('swapOffers/' + id);
+  const meRef = () => F.ref('marketPlayers/' + F.uid);
+  const doc = async (tx, ref) => { const s = await tx.get(ref); return s.exists() ? Object.assign({}, s.data(), { id: s.id }) : null; };
+  const data = (x) => { const d = Object.assign({}, x); delete d.id; return d; };
+  /* Your slabs exactly as the database has them: what goes on the board must be those (firestore.rules). */
+  const stored = async (tx) => { const s = await tx.get(F.ref('players/' + F.uid)); return (s.exists() && s.data().slabs) || []; };
+  const asStored = (c, ids) => ids.map((id) => c.stored.find((s) => s.id === id)).filter(Boolean);
+  const tell = (c, entry) => c.tx.set(meRef(), { swapNews: S().news(c.mp && c.mp.swapNews, entry, c.now) }, { merge: true });
+  const move = (reads, apply, player) => F.act({ world: false, player }, reads, apply);
+
+  function toast(text) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = text; el.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 5000);
+  }
+  const name = (slab) => global.MosjesMarketUI.cardName(slab.cardId);
+  /* Others write these records: one the screens can't draw is left unseen (js/market/clean.js), or it stops the tab. */
+  /* The grade report as the database checks it on the Market (soundScores): numbers 0..10, a missing part is fine. */
+  const report = (c) => c == null || (typeof c === 'object' && ['centering', 'corners', 'surface', 'print']
+    .every((k) => c[k] === undefined || (typeof c[k] === 'number' && c[k] >= 0 && c[k] <= 10)));
+  const drawable = (slab) => global.MosjesClean.slab(slab) && report(slab.scores) && !global.MosjesRecall.about(slab);
+  const dated = (d) => Number.isFinite(d.at) && typeof d.ownerName === 'string';
+  const soundPost = (x) => dated(x) && drawable(x.slab);
+  const soundOffer = (o) => dated(o) && typeof o.fromName === 'string' && Array.isArray(o.slabs) && o.slabs.every(drawable) && drawable(o.want);
+
+  /* After a yes: the slab you swapped for comes to you, and both documents go. */
+  const collect = (offerId) => move(async (tx) => {
+    const o = await doc(tx, offerRef(offerId));
+    return { o, post: o && await doc(tx, postRef(o.post)), mp: await doc(tx, meRef()) };
+  }, (c) => {
+    if (!c.o || c.o.from !== c.uid || c.o.status !== 'accepted' || !c.post) F.stop(GONE);
+    S().receive(c.p, [c.post.slab], c.now);
+    c.tx.delete(postRef(c.post.id));
+    c.tx.delete(offerRef(offerId));
+    tell(c, { kind: 'swapped', who: c.post.ownerName, got: [S().brief(c.post.slab)], gave: c.o.slabs.map(S().brief) });
+    return { done: 'Swapped! You got ' + name(c.post.slab) + ' from ' + c.post.ownerName + '.' };
+  });
+  /* Your slabs come home: the owner said no, or the slab they were for is not up any more. */
+  const reclaim = (offerId) => move(async (tx) => {
+    const o = await doc(tx, offerRef(offerId));
+    return { o, post: o && await doc(tx, postRef(o.post)), mp: await doc(tx, meRef()) };
+  }, (c) => {
+    const o = c.o;
+    if (!o || o.from !== c.uid) F.stop(GONE);
+    const no = o.status === 'declined';
+    const gone = o.status === 'open' && (!c.post || (c.post.status === 'done' && c.post.offer !== offerId));
+    if (!no && !gone) F.stop(GONE);
+    S().back(c.p, o.slabs);
+    c.tx.delete(offerRef(offerId));
+    tell(c, { kind: no ? 'declined' : 'gone', who: o.ownerName, got: o.slabs.map(S().brief), want: o.want });
+    return { done: (no ? o.ownerName + ' said no' : name(o.want) + ' is not up any more') + ': your ' + (o.slabs.length === 1 ? 'slab is' : 'slabs are') + ' back.' };
+  });
+
+  const busy = new Set();
+  function once(id, run) {
+    if (busy.has(id)) return;
+    busy.add(id);
+    run(id).then((r) => { if (r && r.done) toast(r.done); }).finally(() => busy.delete(id));
+  }
+  /* Your side of what others did while you were away, or just now. Goes along with the Market's other chores. */
+  F.swapSettle = function () {
+    if (!F.uid || !Save.cloud || Save.cloud.uid() !== F.uid || !Save.me()) return;
+    F.swapOut.forEach((o) => {
+      if (o.status === 'accepted') return once(o.id, collect);
+      if (o.status === 'declined') return once(o.id, reclaim);
+      const post = F.swapPosts.find((x) => x.id === o.post);
+      if (!post || (post.status === 'done' && post.offer !== o.id)) once(o.id, reclaim);
+    });
+  };
+  const keep = F.keep;
+  F.keep = function () { keep(); F.swapSettle(); };
+
+  async function ready() {
+    await F.start();
+    try { await F.ensureTicked(); } catch (e) { console.warn('[market] catch-up', e); }
+    F.keep();
+  }
+
+  Object.assign(Fire, {
+    async getSwaps() {
+      const empty = { now: F.now(), posts: [], mine: [], offers: [], news: [], fresh: 0 };
+      try { await ready(); } catch (e) { console.error('[swap]', e); return Object.assign({ error: 'Swap is not reachable right now.' }, empty); }
+      if (F.swapDown) return Object.assign({ error: 'Swap is not reachable right now.' }, empty);
+      const uid = F.uid, seen = F.me.seen || {}, up = F.swapPosts.filter((x) => x.status === 'open' && soundPost(x));
+      const mine = up.filter((x) => x.owner === uid).map((x) => Object.assign(F.clone(x), {
+        offers: F.swapIn.filter((o) => o.post === x.id && o.status === 'open' && soundOffer(o)).map((o) => Object.assign(F.clone(o), { isNew: !seen[S().seenKey(o)] })) }));
+      const made = F.swapOut.filter((o) => o.status === 'open' && soundOffer(o)).map((o) => Object.assign(F.clone(o), { target: F.clone(up.find((x) => x.id === o.post) || null) }));
+      const posts = up.filter((x) => x.owner !== uid).map((x) => Object.assign(F.clone(x), { offered: (made.find((o) => o.post === x.id) || {}).id || null }));
+      const news = (F.me.swapNews || []).map((n) => Object.assign(F.clone(n), { isNew: !seen[n.id] }));
+      const fresh = mine.reduce((a, x) => a + x.offers.filter((o) => o.isNew).length, 0) + news.filter((n) => n.isNew).length;
+      return { now: F.now(), posts: posts.sort((a, b) => b.at - a.at), mine, offers: made, news, fresh };
+    },
+    swapPost(slabId) {
+      return move(async (tx) => ({ stored: await stored(tx) }), (c) => {
+        const r = S().pick(c.p, [slabId], c.now, 1);
+        if (r.error) F.stop(r.error);
+        const most = S().cfg().maxUp;
+        if (F.swapPosts.filter((x) => x.owner === c.uid && x.status === 'open').length >= most) F.stop('You have ' + most + ' slabs up. Take one back first.');
+        const raw = asStored(c, [slabId]);
+        if (!raw.length) F.stop('That slab is not saved yet. Try again.');
+        const ref = F.fs().doc(F.col('swapPosts'));
+        const post = { owner: c.uid, ownerName: c.name, slab: raw[0], at: c.now, status: 'open' };
+        S().take(c.p, [slabId]);
+        c.tx.set(ref, post);
+        return { post: Object.assign({ id: ref.id }, post) };
+      });
+    },
+    swapUnpost(postId) {
+      return move(async (tx) => ({ post: await doc(tx, postRef(postId)) }), (c) => {
+        if (!c.post || c.post.owner !== c.uid || c.post.status !== 'open') F.stop(NOT_UP);
+        S().back(c.p, [c.post.slab]);
+        c.tx.delete(postRef(postId));
+        return { back: true };
+      });
+    },
+    swapOffer(postId, slabIds) {
+      const id = () => postId + '_' + F.uid;
+      return move(async (tx) => ({ post: await doc(tx, postRef(postId)), old: await doc(tx, offerRef(id())), stored: await stored(tx) }), (c) => {
+        if (!c.post || c.post.status !== 'open') F.stop(NOT_UP);
+        if (c.post.owner === c.uid) F.stop('That is your own slab.');
+        if (c.old) F.stop(c.old.status === 'open' ? 'You already made an offer for it.' : 'Your last offer is still on its way back. Try again in a moment.');
+        const r = S().pick(c.p, slabIds, c.now, S().cfg().maxSlabs);
+        if (r.error) F.stop(r.error);
+        const ids = r.slabs.map((s) => s.id), raw = asStored(c, ids);
+        if (raw.length !== ids.length) F.stop('That slab is not saved yet. Try again.');
+        const offer = { post: postId, owner: c.post.owner, ownerName: c.post.ownerName, from: c.uid, fromName: c.name, slabs: raw,
+          want: S().brief(c.post.slab), at: c.now, status: 'open' };
+        S().take(c.p, ids);
+        c.tx.set(offerRef(id()), offer);
+        return { offer: Object.assign({ id: id() }, offer) };
+      });
+    },
+    /* Always possible while it is not accepted: nothing here runs out by itself. */
+    swapWithdraw(offerId) {
+      return move(async (tx) => ({ o: await doc(tx, offerRef(offerId)) }), (c) => {
+        if (!c.o || c.o.from !== c.uid) F.stop(GONE);
+        if (c.o.status === 'accepted') F.stop('Too late: it was just accepted!');
+        S().back(c.p, c.o.slabs);
+        c.tx.delete(offerRef(offerId));
+        return { back: true };
+      });
+    },
+    swapDecline(offerId) {
+      return move(async (tx) => ({ o: await doc(tx, offerRef(offerId)) }), (c) => {
+        if (!c.o || c.o.owner !== c.uid || c.o.status !== 'open') F.stop(GONE);
+        c.tx.set(offerRef(offerId), Object.assign(data(c.o), { status: 'declined' }));
+        return { declined: true };
+      }, false);
+    },
+    swapAccept(offerId) {
+      return move(async (tx) => {
+        const o = await doc(tx, offerRef(offerId));
+        return { o, post: o && await doc(tx, postRef(o.post)), mp: await doc(tx, meRef()) };
+      }, (c) => {
+        const o = c.o;
+        if (!o || o.owner !== c.uid || o.status !== 'open' || !c.post || c.post.status !== 'open') F.stop(GONE);
+        global.MosjesBuyHold.close(c.p);
+        S().receive(c.p, o.slabs, c.now);
+        c.tx.set(postRef(o.post), Object.assign(data(c.post), { status: 'done', offer: offerId }));
+        c.tx.set(offerRef(offerId), Object.assign(data(o), { status: 'accepted' }));
+        tell(c, { kind: 'swapped', who: o.fromName, got: o.slabs.map(S().brief), gave: [S().brief(c.post.slab)] });
+        return { got: o.slabs.map((s) => S().arrived(s, c.now)) };
+      });
+    }
+  });
+
+  const newsBefore = Fire.getNews;
+  Fire.getNews = function (since) {
+    return Promise.all([newsBefore.call(Fire, since), Fire.getSwaps()]).then(([n, s]) => Object.assign(n, { newSwaps: s.fresh }));
+  };
+})(window, window.MosjesSave);

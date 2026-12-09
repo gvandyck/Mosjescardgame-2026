@@ -23,8 +23,8 @@
   function bar(heading, back) {
     return global.MosjesHead.bar({ title: heading, back: back === 'home' ? 'dashboard' : back, cls: 'slab-bar mk-bar', coins: Save.me().coins });
   }
-  function tabs(here, offersNew) {
-    const t = [['market', 'Board'], ['market-trades', 'Trade offers' + (offersNew ? ' <i class="mk-dot">' + offersNew + '</i>' : '')], ['market-history', 'Sales']];
+  function tabs(here, offersNew, swapsNew) {
+    const t = [['market', 'Board'], ['market-swap', 'Swap' + (swapsNew ? ' <i class="mk-dot">' + swapsNew + '</i>' : '')], ['market-trades', 'Trade offers' + (offersNew ? ' <i class="mk-dot">' + offersNew + '</i>' : '')], ['market-history', 'Sales']];
     return '<nav class="mk-tabs" aria-label="Market">' + t.map(([r, l]) => '<a class="chip' + (r === here ? ' on' : '') + '" href="#' + r + '"' + (r === here ? ' aria-current="page"' : '') + '>' + l + '</a>').join('') + '</nav>';
   }
   function trendBanner(t, now) {
@@ -136,12 +136,12 @@
   async function renderBoard(el, quiet) {
     if (!quiet) el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home') + '<p class="mk-loading">Loading the Market…</p></div>';
     if (ui.visit) { ui.since = U().lastVisit(Save.me().id); ui.visit = false; }   // once per visit, not on every redraw
-    const [board, wd, tr, st, news] = await Promise.all([M().getBoard({ grade: +ui.grade || 10, finish: ui.finish || 'normal', onlyGrade: +ui.grade || 0, onlyFinish: ui.finish }), M().getWeeklyDeals(), M().getTradeOffers(), M().getStock(), M().getNews(ui.since)]);
+    const [board, wd, tr, st, news, sw] = await Promise.all([M().getBoard({ grade: +ui.grade || 10, finish: ui.finish || 'normal', onlyGrade: +ui.grade || 0, onlyFinish: ui.finish }), M().getWeeklyDeals(), M().getTradeOffers(), M().getStock(), M().getNews(ui.since), M().getSwaps()]);
     const P = global.MosjesMarketPrime, prime = P ? await P.find(board, Save.me().id) : null;   // js/app/market-prime.js
     if (Shell.current() !== 'market') return;
     live('market', () => renderBoard(el, true));
     const p = Save.me(), now = board.now, list = shown(board.cards), offersNew = tr.offers.filter((o) => o.isNew).length;
-    el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home') + tabs('market', offersNew) + msg() +
+    el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home') + tabs('market', offersNew, sw.fresh) + msg() +
       '<div class="mk-top">' + global.MosjesTraderBanner.html(true) + trendBanner(board.trending, now) + hotBanner(news, now, prime) + '</div>' +
       '<div class="mk-lead">' + (P ? P.block(prime) : '') + dealsBlock(wd.deals, wd.ends, now, p) + '</div>' + shelfBlock(st.stock, now) + global.MosjesMarketLoose.block(st.loose, true) +
       '<div class="mk-pair">' + awayBlock(news, now) + myListings(board.mine, now) + '</div>' +

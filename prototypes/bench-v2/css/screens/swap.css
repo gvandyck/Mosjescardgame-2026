@@ -1,0 +1,60 @@
+/* Bench v2: Swap (slabs for slabs, 8 Dec). Phone first, Midnight Glass; no borders: fill and glow. Names wrap, never cut.
+   The picker reuses the Weekend Trader's grid and sticky foot (css/screens/trader.css). */
+.swap-page { --sw-tile: 116px; --sw-thumb: 64px; --tr-pk: calc((min(100vw, 430px) - 92px) / 3); }
+.swap-page section { min-width: 0; }
+.swap-page .mk-hd { margin-top: 4px; }
+
+.sw-offers, .sw-outs { display: flex; flex-direction: column; gap: 14px; }
+.sw-outs { margin-top: 12px; }
+.sw-offer, .sw-mine { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 22px; }
+.sw-offer h3, .sw-mine h3 { margin: 0; font: 800 18px/1.25 var(--font-head); overflow-wrap: anywhere; }
+.sw-offer.is-new, .sw-news li.is-new { box-shadow: 0 0 18px rgba(255, 211, 110, .45); }
+.sw-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.sw-row figure { display: flex; flex-direction: column; align-items: center; gap: 6px; width: var(--sw-tile); margin: 0; text-align: center; }
+.sw-mine .sw-row figure { width: 100px; }
+.sw-row figcaption { display: flex; flex-direction: column; gap: 2px; max-width: 100%; }
+.swap-page .sw-n { color: var(--ui-text); font: 800 13px/1.25 var(--font-head); overflow-wrap: anywhere; }
+.swap-page .sw-g { color: var(--ui-muted); font: 500 12px/1.3 var(--font-body); }
+
+.sw-for { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 16px; background: var(--ui-panel-strong); }
+.sw-for p { display: flex; flex-direction: column; gap: 3px; min-width: 0; margin: 0; }
+.sw-k { font: 800 11px/1.3 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: var(--ui-muted); }
+.sw-target { justify-content: flex-start; }
+.sw-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sw-want { margin: 0; text-align: center; color: var(--ui-muted); font: 600 13px/1.4 var(--font-body); }
+
+.sw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.sw-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px 12px; border-radius: 20px; text-align: center; }
+.sw-tile > i { font-style: normal; color: var(--ui-muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.sw-tile > .btn { margin-top: auto; align-self: stretch; white-space: normal; line-height: 1.2; }
+
+.sw-news { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.sw-news li { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 16px; }
+.sw-news b { font: 800 14px/1.3 var(--font-head); }
+.sw-news span { color: var(--ui-muted); font-size: 13px; line-height: 1.4; }
+.sw-none { margin: 0; padding: 18px; border-radius: 18px; text-align: center; color: var(--ui-muted); }
+
+.swap-page .tr-pk .sw-n { font-size: 12px; text-align: center; }
+.swap-page .sw-why { color: var(--ui-muted); font: 500 11px/1.3 var(--font-body); text-align: center; }
+.swap-page .tr-pk.dim { cursor: default; }
+
+/* The vault's "For trade" slabs. Not a .slab-shelf: on a computer that one owns the right-hand column. */
+.slab-held { display: flex; flex-direction: column; gap: 12px; }
+.slab-held[hidden] { display: none; }
+.slab-held h2 small { font: 700 14px/1 var(--font-body); color: var(--ui-muted); margin-left: 6px; }
+
+@media (min-width: 1100px) {
+  .market-page.swap-page { --sw-tile: 140px; --sw-thumb: 80px; --tr-pk: 140px; max-width: 1100px; }
+  .sw-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .sw-offers, .sw-outs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .swap-page > .btn.big { align-self: center; min-width: 320px; }
+  .swap-page .tr-vault { grid-template-columns: repeat(6, 1fr); }
+  .swap-page .tr-foot { bottom: 16px; }
+  .slab-held h2 { font-size: 24px; }
+}
+
+/* Swap made it four Market tabs: a little tighter on a phone, so they keep to one row. */
+@media (max-width: 430px) {
+  .mk-tabs { gap: 6px; }
+  .mk-tabs .chip { padding: 0 10px; }
+}

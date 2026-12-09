@@ -6,7 +6,7 @@
   const Local = global.LocalMarketService;
   const B = () => global.MosjesBuyHold;
   const fail = (error) => Promise.resolve({ error });
-  const plain = (s) => { const c = JSON.parse(JSON.stringify(s)); delete c.undo; delete c.heldUntil; delete c.listing; delete c.isNew; delete c.own; return c; };
+  const plain = (s) => { const c = JSON.parse(JSON.stringify(s)); delete c.undo; delete c.heldUntil; delete c.listing; delete c.isNew; delete c.own; delete c.swapped; return c; };
 
   /* The seller gives the coins back and gets the slab back, still listed. false = they can't. */
   function sellerBack(l) {
