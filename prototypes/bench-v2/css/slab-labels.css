@@ -100,3 +100,10 @@
     linear-gradient(90deg, transparent, rgba(0,230,255,.13) 30%, rgba(255,42,60,.13) 70%, transparent) 0 66% / 100% .7em no-repeat,
     linear-gradient(90deg, transparent, rgba(255,255,255,.1) 50%, transparent) 0 24% / 100% .35em no-repeat,
     repeating-linear-gradient(0deg, rgba(255,255,255,.075) 0 1px, transparent 1px 3px); }
+/* The Obby mark on the Fuzzy 10 (Gandalf, 13 Dec): as on the Wavey 10, but white with the same red / cyan split. */
+.lk-dubbel-10 .sl-mark { flex: none; object-fit: contain; opacity: .95;
+  filter: brightness(0) invert(1) drop-shadow(-1px 0 0 var(--slab-dz-red)) drop-shadow(1px 0 0 var(--slab-dz-cyan)); }
+.mslab.lk-dubbel-10 .sl-mark { width: 1.9em; height: 2.8em; }
+.slab.lk-dubbel-10 .sl-mark { width: 11px; height: 18px; }
+.vault .slab.lk-dubbel-10 .slab-label { gap: 4px; padding-left: 6px; padding-right: 6px; }
+.vault .slab.lk-dubbel-10 .slab-grade { padding-left: 4px; }
