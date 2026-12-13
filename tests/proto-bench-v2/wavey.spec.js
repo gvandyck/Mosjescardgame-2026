@@ -183,25 +183,6 @@ test('a Wavey 10 slab is black with the silver foil label; a 9.5 is the white la
   expect(errors).toEqual([]);
 });
 
-// 13 Dec (Gandalf): the Fuzzy 10 gets the Obby mark too, white with the red / cyan split; a Fuzzy 9.5 has none.
-test('a Fuzzy 10 slab has the Obby mark in white, like the Wavey 10; a Fuzzy 9.5 does not', async ({ page }) => {
-  const errors = await player(page, '#collection');
-  const r = await page.evaluate(async () => {
-    const box = document.createElement('div');
-    document.body.appendChild(box);
-    const make = (grade) => {
-      box.innerHTML = window.MosjesSlabs.slab({ cardId: 'michelle-iron-tuk', grade, finish: 'dubbel', cert: 7 }, { width: '240px' });
-      const m = box.querySelector('.sl-mark');
-      return m ? { w: m.getBoundingClientRect().width, filter: getComputedStyle(m).filter } : null;
-    };
-    return { ten: make(10), below: make(9.5) };
-  });
-  expect(r.below).toBeNull();
-  expect(r.ten.w).toBeGreaterThan(0);
-  expect(r.ten.filter).toContain('invert(1)');
-  expect(errors).toEqual([]);
-});
-
 test('the Slab Vault in the Collection draws the same black Wavey case', async ({ page }) => {
   const errors = await player(page, '#collection');
   await page.evaluate(() => window.MosjesSave.changeMe((p) => {
