@@ -174,11 +174,11 @@ test('a Wavey 10 slab is black with the silver foil label; a 9.5 is the white la
   expect(r.ten.label).toContain('wavey-label.png');
   expect(r.ten.case).toContain('rgb(4, 4, 6)');
   r.below.forEach((v) => {
-    expect(v).toMatchObject({ wv: false, mark: false, words: 'MOSJES GRADING', paper: 'rgb(241, 240, 247)' });
+    expect(v).toMatchObject({ wv: false, mark: true, words: 'MOSJES GRADING', paper: 'rgb(241, 240, 247)' });
     expect(v.name).toMatch(/ - Wavey$/);
     expect(v.pattern).toContain('wavey-label.png');
   });
-  r.other.forEach((o) => { expect(o.wv).toBe(false); expect(o.label + o.pattern).not.toContain('wavey'); });
+  r.other.forEach((o) => { expect(o.wv).toBe(false); expect(o.mark).toBe(true); expect(o.label + o.pattern).not.toContain('wavey'); });   // every label has the Obby mark (13 Dec)
   ['wavey-label', 'confetti-label', 'confetti-label-night'].forEach((k) => expect(r[k]).toBeGreaterThan(0));
   expect(errors).toEqual([]);
 });

@@ -387,7 +387,7 @@ test('Condition on the card: flaws show one mark each, a 10 none; every slab rea
   await page.evaluate(() => window.MosjesSlabs.open('c10'));
   await expect(page.locator('#screen .mslab.lk-confetti-10 .mslab-label b')).toHaveText('MOSJES GRADING');
   await expect(page.locator('#screen .mslab-label .sl-name')).toHaveText(/ - Confetti$/);
-  await expect(page.locator('#screen .mslab .sl-mark')).toHaveCount(0);
+  await expect(page.locator('#screen .mslab .sl-mark')).toHaveCount(1);   // every label has the Obby mark (13 Dec)
   expect(await page.locator('#screen .mslab.lk-confetti-10 .mslab-label').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(20, 16, 42)');
   await page.goto(URL + '#collection');
   await expect(page.locator('#screen .vault .featured .slab.lk-confetti-10')).toHaveCount(1);   // the showcase in the Collection too
