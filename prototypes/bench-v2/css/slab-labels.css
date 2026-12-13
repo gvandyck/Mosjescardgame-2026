@@ -14,10 +14,12 @@
 .slab.big.lk .slab-label { font-size: 9px; }
 
 /* ===== The words ===== */
-.mslab-label .sl-name { display: flex; min-width: 0; }
-.mslab-label .sl-name .cn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.mslab-label .sl-name .st { flex: none; white-space: pre; }
-.slab .slab-txt b { white-space: normal; line-height: 1.2; }   /* the small slab is narrow: two lines, never cut */
+.mslab-label .sl-name { display: flex; min-width: 0; overflow: visible; text-overflow: clip; white-space: normal; }
+.mslab-label .sl-name .cn { min-width: 0; overflow-wrap: anywhere; }
+/* Never cut a name (Gandalf, 13 Dec): longer names step down in size (js/app/slab-look.js); a name that still does
+   not fit wraps to a second line instead of ending in "...". */
+.cn.n2 { font-size: .88em; } .cn.n3 { font-size: .78em; } .cn.n4 { font-size: .7em; }
+.slab .slab-txt b { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }   /* the small slab is narrow: two lines, never cut */
 
 /* ===== The Obby mark: at the left of every label, the three lines start right after it (Gandalf, 13 Dec) =====
    Black on the light labels, white on the dark ones (Confetti 10, Fuzzy 10). */

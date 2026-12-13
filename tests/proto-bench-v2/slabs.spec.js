@@ -376,17 +376,16 @@ test('Condition on the card: flaws show one mark each, a 10 none; every slab rea
   await expect(page.locator('#screen .mslab .mc.mc-cond .crease')).toHaveCount(1);
   await expect(page.locator('#screen .mslab .mc.mc-cond .scrape')).toHaveCount(1);
   await expect(page.locator('#screen .mslab .mc.mc-cond .gem')).toHaveCount(0);
-  await expect(page.locator('#screen .mslab.lk-normal .mslab-label .sl-name')).toHaveText('Jeffrey - Common');
+  await expect(page.locator('#screen .mslab.lk-normal .mslab-label .sl-name')).toHaveText('Jeffrey');
+  await expect(page.locator('#screen .mslab.lk-normal .mslab-label b')).toHaveText('COMMON');
   await page.evaluate(() => window.MosjesSlabs.open('h10'));
   expect(await vars('#screen .mslab .mc.mc-cond')).toEqual(['0%', '0em', '0em', '0em']);      // a 10 shows none of it
   await expect(page.locator('#screen .mslab .mc.mc-cond .crease, #screen .mslab .mc.mc-cond .scrape')).toHaveCount(0);
   await expect(page.locator('#screen .mslab .mc.mc-cond .gem')).toHaveCount(1);           // only the Gem Mint shine
   await expect(page.locator('#screen .mslab.lk-holo-10')).toHaveCount(1);
-  await expect(page.locator('#screen .mslab-label b')).toHaveText('MOSJES GRADING');
-  await expect(page.locator('#screen .mslab-label .sl-name')).toHaveText(/ - Holo$/);
+  await expect(page.locator('#screen .mslab-label b')).toHaveText('HOLO');
   await page.evaluate(() => window.MosjesSlabs.open('c10'));
-  await expect(page.locator('#screen .mslab.lk-confetti-10 .mslab-label b')).toHaveText('MOSJES GRADING');
-  await expect(page.locator('#screen .mslab-label .sl-name')).toHaveText(/ - Confetti$/);
+  await expect(page.locator('#screen .mslab.lk-confetti-10 .mslab-label b')).toHaveText('CONFETTI');
   await expect(page.locator('#screen .mslab .sl-mark')).toHaveCount(1);   // every label has the Obby mark (13 Dec)
   expect(await page.locator('#screen .mslab.lk-confetti-10 .mslab-label').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(20, 16, 42)');
   await page.goto(URL + '#collection');

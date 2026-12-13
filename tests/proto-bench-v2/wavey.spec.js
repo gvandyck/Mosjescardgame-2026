@@ -145,7 +145,7 @@ test('card face at 440 px and 88 px (a Mosje and a Piecie), and a Wavey 10 slab'
     return { faces: wrap.querySelectorAll(':scope > .mc.fin-wavey').length, label: wrap.querySelector('.mslab.wv .mslab-label b').textContent };
   });
   expect(r.faces).toBe(4);
-  expect(r.label).toBe('MOSJES GRADING');
+  expect(r.label).toBe('WAVEY');
   if (SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: SHOTS + '/wavey-faces.png' }); }
   expect(errors).toEqual([]);
 });
@@ -169,13 +169,11 @@ test('a Wavey 10 slab is black with the silver foil label; a 9.5 is the white la
     }
     return out;
   });
-  expect(r.ten).toMatchObject({ wv: true, mark: true, words: 'MOSJES GRADING', ink: 'rgb(7, 16, 28)' });
-  expect(r.ten.name).toMatch(/ - Wavey$/);
+  expect(r.ten).toMatchObject({ wv: true, mark: true, words: 'WAVEY', ink: 'rgb(7, 16, 28)' });
   expect(r.ten.label).toContain('wavey-label.png');
   expect(r.ten.case).toContain('rgb(4, 4, 6)');
   r.below.forEach((v) => {
-    expect(v).toMatchObject({ wv: false, mark: true, words: 'MOSJES GRADING', paper: 'rgb(241, 240, 247)' });
-    expect(v.name).toMatch(/ - Wavey$/);
+    expect(v).toMatchObject({ wv: false, mark: true, words: 'WAVEY', paper: 'rgb(241, 240, 247)' });
     expect(v.pattern).toContain('wavey-label.png');
   });
   r.other.forEach((o) => { expect(o.wv).toBe(false); expect(o.mark).toBe(true); expect(o.label + o.pattern).not.toContain('wavey'); });   // every label has the Obby mark (13 Dec)
@@ -192,7 +190,7 @@ test('the Slab Vault in the Collection draws the same black Wavey case', async (
   const v = page.locator('#screen .vault .slab[data-slab=v1]');
   await expect(v).toHaveClass(/\bwv\b/);
   await expect(v.locator('.slab-label')).toHaveCSS('background-image', /wavey-label\.png/);
-  await expect(v.locator('.slab-label')).toContainText(' - Wavey');
+  await expect(v.locator('.slab-label')).toContainText('WAVEY');
   await expect(v.locator('.slab-grade b')).toHaveCSS('color', 'rgb(7, 16, 28)');
   await expect(page.locator('#screen .vault .slab[data-slab=n1]')).not.toHaveClass(/\bwv\b/);
   if (SHOTS) { await page.waitForTimeout(600); await page.locator('#screen .vault').screenshot({ path: SHOTS + '/wavey-vault.png' }); }

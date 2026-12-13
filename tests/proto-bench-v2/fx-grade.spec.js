@@ -146,7 +146,7 @@ test('Confetti 10: white while the number rolls, its own night label arrives wit
   expect(await stepUntil(page, 'slam')).toBe('slam');
   await expect(page.locator('#mfx .mfx-slam.gem')).toHaveText('GEM MINT 10');
   await expect(slab(page)).toHaveClass(/lk-confetti-10/);
-  await expect(slab(page).locator('.mslab-label b')).toHaveText('MOSJES GRADING');
+  await expect(slab(page).locator('.mslab-label b')).toHaveText('CONFETTI');
   await stepMoment(page);
   await expect(page.locator('#screen .reveal-text h2')).toHaveText('GEM MINT 10!');
   await expect(page.locator('#screen .mslab.lk-confetti-10')).toHaveCount(1);
