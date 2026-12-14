@@ -139,7 +139,7 @@ Older docs use older numbers. The table maps the numbers of the morning of 9 Dec
 | #119 | #055 | substance | Redbouleh |
 | #120 | #056 | substance | Kan het?! |
 | #121 | #065 | substance | Bong Hit Demolition |
-| #122 | #069 | substance | Larry / Zegeltje |
+| #122 | #069 | substance | Larry |
 | #123 | #070 | substance | Pot of Weed |
 | #124 | #071 | substance | Stripje Bennies |
 | #125 | #072 | substance | Tikker |
