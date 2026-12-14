@@ -1,48 +1,60 @@
-/* Bench v2 Daily spin: the markup (the wheel, the panel). Rules: wheel-rules.js; spinning and prizes: wheel.js. Looks: css/screens/wheel.css. */
+/* Bench v2 Daily spin: the markup (the wheel, the streak dots, the Home panel, what you won).
+   Rules: wheel-rules.js; saving the prize: wheel.js; the full-screen show: wheel-show.js. Looks: css/screens/wheel.css. */
 (function (global, Shell) {
   'use strict';
   const esc = Shell.esc;
   const R = () => global.MosjesWheelRules;
-  const COLORS = ['#2a2440', '#3a2f5c'];   // two glass purples, turn about
-  const BIG = { holo: 'var(--ui-coin)', pack: 'var(--brand-red)', c200: 'var(--ui-coin)' };
-  const cardName = (id) => { const c = ((global.MOSJES_DECK || {}).cards || []).find((x) => x.id === id); return c ? c.name : id; };
+  /* A colour per prize, so the slices you want stand out. */
+  const FILL = { c50: '#2f2852', c100: '#4a3b85', c200: '#156a86', pack: '#c02f45', pack3: '#a3247c', duure: '#96700f', holo: '#178a68', jackpot: '#ffd36e' };
+  const card = (id) => ((global.MOSJES_DECK || {}).cards || []).find((x) => x.id === id);
+  const cardName = (id) => (card(id) ? card(id).name : id);
 
-  /* The disc: equal slices (the odds are in the rules, not in the slice sizes), the label in each slice. deg = its turn. */
-  function disc(deg) {
-    const P = R().PRIZES, s = 360 / P.length;
-    const stops = P.map((p, i) => (BIG[p.id] ? 'color-mix(in srgb, ' + BIG[p.id] + ' 55%, #2a2440)' : COLORS[i % 2]) + ' ' + (i * s) + 'deg ' + ((i + 1) * s) + 'deg').join(',');
-    const labels = P.map((p, i) => '<span class="wheel-l' + (BIG[p.id] ? ' big' : '') + '" style="--a:' + ((i + 0.5) * s) + 'deg">' + esc(p.label) + '</span>').join('');
-    return '<div class="wheel" aria-hidden="true"><span class="wheel-pin"></span>' +
-      '<div class="wheel-disc" style="background:conic-gradient(' + stops + ');transform:rotate(' + deg + 'deg)">' + labels +
-      '<span class="wheel-hub"></span></div></div>';
+  /* The disc: each slice as wide as its chance. deg = its turn; labels only on the big wheel. */
+  function disc(deg, labels) {
+    const segs = R().segments();
+    const stops = segs.map((s) => FILL[s.id] + ' ' + s.from + '% ' + s.to + '%').join(',');
+    const lines = segs.map((s) => '<i class="wheel-cut" style="--a:' + (s.from * 3.6) + 'deg"></i>').join('');
+    const names = labels ? segs.map((s) => '<span class="wheel-l l-' + s.id + (s.size < 5 ? ' thin' : '') + '" style="--a:' + ((s.from + s.to) * 1.8) + 'deg">' + esc(R().prize(s.id).label) + '</span>').join('') : '';
+    return '<div class="wheel-disc" style="background:conic-gradient(' + stops + ');transform:rotate(' + deg + 'deg)">' + lines + names + '</div>';
+  }
+  const wheel = (deg, labels) => '<div class="wheel" aria-hidden="true">' + disc(deg, labels) + '<span class="wheel-hub"></span><span class="wheel-pin"></span></div>';
+
+  /* The 7 dots of the streak; the last one is the Duure pack. lit = how many are filled. */
+  function dots(lit) {
+    let out = '';
+    for (let i = 1; i <= R().STREAK; i++) out += '<i class="' + (i <= lit ? 'on' : '') + (i === R().STREAK ? ' gift' : '') + '"></i>';
+    return '<div class="wheel-streak" data-wheel-streak="' + lit + '" role="img" aria-label="' + lit + ' of ' + R().STREAK + ' days in a row. Day ' + R().STREAK + ' gives a free Duure pack.">' + out + '<span>Duure pack</span></div>';
   }
 
-  /* What you won, in words. w = p.daily.wheel */
+  /* What you won, in words. w = p.daily.wheel. A spin from before 14 Dec may hold a prize that is gone (c10, c20, c30). */
   function won(w) {
-    const p = R().prize(w.prize);
-    if (!p) return '';
+    const p = R().prize(w.prize), old = /^c(\d+)$/.exec(w.prize || '');
+    if (!p) return old ? old[1] + ' coins' : '';
     if (p.kind === 'coins') return p.coins + ' coins';
-    if (p.kind === 'pack') return 'a free Eclipse Booster pack';
-    return 'a Holo ' + esc(cardName(w.card));
+    if (p.kind === 'holo') return 'a Holo ' + esc(cardName(w.card));
+    if (p.pack === 'duure') return 'a free Duure pack';
+    return p.count === 1 ? 'a free Eclipse Booster pack' : p.count + ' free Eclipse Boosters';
   }
-  const more = (w) => {
+  /* Where the prize went: a link there. */
+  const goTo = (w) => {
     const p = R().prize(w.prize);
-    return p && p.kind === 'pack' ? ' <a href="#packs">Open it</a>' : p && p.kind === 'holo' ? ' <a href="#collection">See it</a>' : '';
+    return (p && p.kind === 'pack') || w.bonus ? 'packs' : p && p.kind === 'holo' ? 'collection' : '';
   };
 
-  /* The whole panel. me = Save.me(); today = 'YYYY-MM-DD'; fresh = you just spun (says "You won"); foot = html under it. */
-  function panel(me, today, fresh, foot) {
-    const w = me.daily && me.daily.wheel, ready = R().ready(w, today);
-    const at = ready ? 0 : R().angle(Math.max(0, R().PRIZES.findIndex((p) => p.id === w.prize)), 0, 0.5);
+  /* The panel on Home. me = Save.me(); today = 'YYYY-MM-DD'; foot = html under it. */
+  function panel(me, today, foot) {
+    const w = me.daily && me.daily.wheel, ready = R().ready(w, today), to = ready ? '' : goTo(w);
+    const at = ready ? 0 : R().angle(R().middle(w.prize), 0);
     const side = ready
       ? '<button class="btn big wheel-go" data-wheel-spin>Spin</button>'
-      : '<p class="wheel-msg" data-wheel-won>' + (fresh ? '<b>You won ' + won(w) + '!</b>' : 'Today you won <b>' + won(w) + '</b>.') + more(w) + '</p>' +
-        '<p class="wheel-next">Come back tomorrow<br><span>New spin in <b data-wheel-clock>' + R().clock(R().msToMidnight(global.MosjesWheel.now())) + '</b></span></p>';
+      : '<p class="wheel-msg" data-wheel-won>Today you won <b>' + won(w) + '</b>' + (w.bonus ? ' and a <b>Duure pack</b>' : '') + '.' +
+          (to ? ' <a href="#' + to + '">' + (to === 'packs' ? 'Open it' : 'See it') + '</a>' : '') + '</p>' +
+        '<p class="wheel-next">New spin in <b data-wheel-clock>' + R().clock(R().msToMidnight(global.MosjesWheel.now())) + '</b></p>';
     return '<section class="glass dpanel dwheel" data-wheel="' + (ready ? 'ready' : 'done') + '">' +
       '<div class="dpanel-hd"><h3>Daily spin</h3></div>' +
-      '<div class="wheel-row">' + disc(at) + '<div class="wheel-side">' + side + '</div></div>' +
-      (foot || '') + '</section>';
+      '<div class="wheel-row"' + (ready ? ' data-wheel-open' : '') + '>' + wheel(at, false) + '<div class="wheel-side">' + side + '</div></div>' +
+      dots(R().lit(w, today)) + (foot || '') + '</section>';
   }
 
-  global.MosjesWheelFace = { disc, panel, won };
+  global.MosjesWheelFace = { wheel, dots, panel, won, goTo, card, FILL };
 })(window, window.Shell);

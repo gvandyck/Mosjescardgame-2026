@@ -1,30 +1,60 @@
-/* Bench v2 Daily spin on the Play screen (js/app/wheel.js, Gandalf 4 Dec 2026). Midnight Glass tokens only. */
+/* Bench v2 Daily spin: the wheel itself (both sizes) and the panel on Home (js/app/wheel.js, wheel-face.js).
+   The full-screen show: wheel-show.css. Only transform and opacity move. */
 [data-wheel-box] { display: flex; flex-direction: column; }
 .dwheel { flex: 1; }
 .wheel-row { display: flex; align-items: center; gap: 18px; }
-.wheel { --wd: 150px; position: relative; flex: none; width: var(--wd); height: var(--wd); }
-.wheel-disc { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--ui-line);
-  box-shadow: var(--ui-panel-shadow), 0 0 0 4px rgba(255,255,255,.05); will-change: transform; }
-.wheel-l { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(var(--wd) * -0.34));
-  font: 800 13px/1 var(--font-head); color: var(--ui-text); text-shadow: 0 1px 2px var(--ink-halo); }
-.wheel-l.big { color: var(--ui-coin); }
-.wheel-hub { position: absolute; left: 50%; top: 50%; width: 22%; height: 22%; transform: translate(-50%, -50%); border-radius: 50%;
-  background: var(--ui-bg-base); border: 2px solid var(--ui-line); }
-.wheel-pin { position: absolute; z-index: 2; left: 50%; top: -6px; transform: translateX(-50%); width: 0; height: 0;
-  border: 11px solid transparent; border-top: 18px solid var(--brand-red); border-bottom: 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+.wheel-row[data-wheel-open] { cursor: pointer; }
+
+/* contain: a turning square sticks out of its box; it must never make the page scroll. */
+.wheel { --wd: 150px; position: relative; flex: none; width: var(--wd); height: var(--wd); contain: layout; }
+.wheel-disc { position: absolute; inset: 0; border-radius: 50%; will-change: transform;
+  box-shadow: 0 0 0 calc(var(--wd) * .022) #ffd36e, 0 0 0 calc(var(--wd) * .034) #8a6a12, 0 14px 34px rgba(0,0,0,.5); }
+.wheel-disc::after { content: ""; position: absolute; inset: 1.5%; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from -1.1deg, rgba(255,255,255,.9) 0 2.2deg, transparent 2.2deg 12deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent 93%, #000 94%); mask: radial-gradient(farthest-side, transparent 93%, #000 94%); }
+.wheel-cut { position: absolute; left: 50%; top: 0; width: 2px; height: 50%; margin-left: -1px; transform-origin: 50% 100%;
+  transform: rotate(var(--a)); background: rgba(255,255,255,.28); }
+.wheel-l { position: absolute; left: 50%; top: 50%; white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(var(--wd) * -0.325)) rotate(-90deg);
+  font: 800 calc(var(--wd) * .056)/1 var(--font-head); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.wheel-l.thin { font-size: calc(var(--wd) * .038); }
+.wheel-l.l-jackpot { color: #2a1c00; text-shadow: none; }
+.wheel-hub { position: absolute; left: 50%; top: 50%; width: 20%; height: 20%; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #ffd36e 45%, #a97b10); box-shadow: 0 3px 10px rgba(0,0,0,.55); }
+.wheel-pin { position: absolute; z-index: 2; left: 50%; top: calc(var(--wd) * -0.045); width: calc(var(--wd) * .11); height: calc(var(--wd) * .14);
+  transform: translateX(-50%); transform-origin: 50% 20%; background: #fff; clip-path: polygon(0 0, 100% 0, 50% 100%);
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+
+/* The 7 days in a row. */
+.wheel-streak { display: flex; align-items: center; gap: 7px; }
+.wheel-streak i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.16); }
+.wheel-streak i.on { background: #ffd36e; box-shadow: 0 0 8px rgba(255,211,110,.7); }
+.wheel-streak i.gift { width: 18px; height: 18px; background: rgba(255,211,110,.35); box-shadow: 0 0 12px rgba(255,211,110,.55); }
+.wheel-streak i.gift.on { background: #ffd36e; }
+.wheel-streak span { font: 600 12px/1 var(--font-body); color: var(--ui-muted); }
+.dwheel .wheel-streak { margin-top: 12px; }
+html[data-theme=light] .dwheel .wheel-streak i:not(.on) { background: rgba(46,34,96,.16); }
+
+/* On Home the wheel turns slowly while a spin is waiting. */
+.dwheel[data-wheel=ready] .wheel-disc { animation: wheel-idle 36s linear infinite; }
+@keyframes wheel-idle { to { transform: rotate(360deg); } }
 .wheel-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 1; }
 .wheel-msg { margin: 0; font-size: 15px; line-height: 1.4; color: var(--ui-text); }
 .wheel-msg b { color: var(--ui-coin); }
 .wheel-msg a { color: var(--ui-text); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap;
   display: inline-flex; align-items: center; min-height: 44px; }
-.wheel-go { align-self: flex-start; min-width: 120px; }
-.wheel-next { margin: 0; font: 700 15px/1.4 var(--font-head); color: var(--ui-text); }
-.wheel-next span { font: 400 13px/1.4 var(--font-body); color: var(--ui-muted); }
+/* Gold, not red: Home has one red button and that is Play. */
+.wheel-go.btn { position: relative; align-self: flex-start; min-width: 120px; background: #ffd36e; color: #2a1c00; }
+.wheel-go::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 22px 4px #ffd36e; animation: wheel-call 1.6s ease-in-out infinite; }
+@keyframes wheel-call { 0%, 100% { opacity: 0; } 50% { opacity: .75; } }
+.wheel-next { margin: 0; font: 400 13px/1.4 var(--font-body); color: var(--ui-muted); }
 .wheel-next b { font-variant-numeric: tabular-nums; color: var(--ui-text); }
-.wheel-odds { margin: 0; font-size: 12px; color: var(--ui-faint); }
-.dwheel[data-wheel=spinning] .wheel-go { opacity: .7; }
 
 @media (min-width: 1100px) {
-  .wheel { --wd: 180px; }
-  .wheel-l { font-size: 15px; }
+  .wheel-row .wheel { --wd: 170px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dwheel[data-wheel=ready] .wheel-disc, .wheel-go::after { animation: none; }
+  .wheel-go::after { opacity: 0; }
 }

@@ -9,7 +9,7 @@
 /* Panels, buttons, chips, fields */
 .glass, .btn, .chip, .coins, .dash-top, .dnav, .hero-battle, .dash2 .hero-battle, .ab-opp, .pf-friend, .cond, .coll-view-in .coll-cond, .mk-look-in,
 .mk-msg, .grade-check, .grade-check.good, .sell-done, .sell-warn, .pick-free, .deck-ctl button, .dr-btn, .mk-f select, .mk-f input[type=number], .mk-dev select,
-.cell.missing .miss, .vault, .dslab, .st-list, .wheel-disc, .cz-close, .coll-tools .sell-go, .x-close, #screen .dpacks, .dpacks.none,
+.cell.missing .miss, .vault, .dslab, .st-list, .cz-close, .coll-tools .sell-go, .x-close, #screen .dpacks, .dpacks.none,
 .coll-chips .chip.on, .coll-sort .chip.on, #screen .pick .chip.on, .pick .chip.on { border-color: transparent; }
 
 /* Buttons that were only an outline get a fill */
