@@ -74,7 +74,7 @@ html[data-theme=light] {
 
 /* ===== The dark things on a light page: card faces, slabs, booster packs, the Daily spin, the battle banner on Home,
    the game's toast. Inside them every token is the dark one again, so they look exactly as in dark. ===== */
-html[data-theme=light] :is(.mc, .tile, .slab:not(.btn), .mslab, .pack, .wheel, .hero-battle, .toast) {
+html[data-theme=light] :is(.mc, .tile, .slab:not(.btn), .mslab, .pack, .wheel, .wspin, .hero-battle, .toast) {
   color-scheme: dark;
   --lvl-silver: #e6ebf7;
   --lvl-gold: #ffd36e;
@@ -97,7 +97,7 @@ html[data-theme=light] :is(.mc, .tile, .slab:not(.btn), .mslab, .pack, .wheel, .
   --ui-wash-2: initial; --ui-float: initial; --ui-float-hover: initial; --ui-veil: initial; --ui-flash: initial; --ui-toast: initial;
   --ui-up: initial; --ui-bad: initial; --ui-warn: initial; --ui-prime: initial; --ui-link: initial;
 }
-html[data-theme=light] :is(.slab:not(.btn), .mslab, .wheel, .toast) { color: var(--ui-text); }
+html[data-theme=light] :is(.slab:not(.btn), .mslab, .wheel, .wspin, .toast) { color: var(--ui-text); }
 
 /* The logo: the white Obby mark turns dark. */
 html[data-theme=light] .dash-logo img { filter: brightness(0); opacity: .88; }
