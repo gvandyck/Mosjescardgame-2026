@@ -146,15 +146,25 @@ test('Profile: friends are listed; tapping one opens their profile (worth, recor
     });
     S.use(S.findByName('Gandalf').id);
   }, ids);
+  // Friends see the collection only (Gandalf, 14 Dec): Sander's cards + slabs, never the 777 coins
+  const collection = await page.evaluate(() => {
+    const w = window.MosjesWorth.of(window.MosjesSave.profiles().find((p) => p.name === 'Sander'));
+    return w.cards.coins + w.slabs.coins;
+  });
   await page.goto(URL + '#profile');
   const friend = page.locator('#screen .pf-friends .pf-friend');
   await expect(friend).toHaveCount(1);
   await expect(friend).toContainText('Sander');
   await expect(friend).toContainText('12 packs opened');
+  await expect(friend.locator('.pf-worth')).toHaveText(num(collection) + 'collection');
   await friend.click();
   await expect(page.locator('#screen .profile-page.friend')).toHaveCount(1);
   await expect(page.locator('#screen .pf-who h2')).toHaveText('Sander');
   await expect(page.locator('#screen .pf-who p')).toContainText('3 wins · 1 loss');
+  await expect(page.locator('#screen .pf-total small')).toHaveText('Collection worth');
+  await expect(page.locator('#screen [data-k=total]')).toHaveText(num(collection));
+  await expect(page.locator('#screen .pf-total span')).toHaveText('cards + slabs');
+  await expect(page.locator('#screen .pf-stat[data-k=coins]')).toHaveCount(0);
   await expect(page.locator('#screen .pf-stat[data-k=packs] b')).toHaveText('12');
   await expect(page.locator('#screen .pf-show .pf-slab')).toHaveCount(1);
   await page.locator('#screen .pf-slab').click();
@@ -168,7 +178,9 @@ test('Profile: the public summary has the right shape and no private numbers', a
   const { ids } = await seed(page);
   const s = await page.evaluate(() => window.MosjesShare.summary(window.MosjesSave.me()));
   expect(Object.keys(s).sort()).toEqual(['games', 'losses', 'name', 'owned', 'packsOpened', 'showcase', 'slabs', 'total', 'updatedAt', 'wins', 'worth']);
-  expect(Object.keys(s.worth).sort()).toEqual(['cards', 'coins', 'slabs', 'total']);
+  expect(Object.keys(s.worth).sort()).toEqual(['cards', 'coins', 'slabs', 'total']);   // the shape older tabs and the rules expect
+  expect(s.worth.coins).toBe(0);   // your wallet is yours (Gandalf, 14 Dec): the 1000 coins are not in it
+  expect(s.worth.total).toBe(s.worth.cards + s.worth.slabs);
   expect(s.showcase).toHaveLength(1);
   expect(Object.keys(s.showcase[0]).every((k) => ['cardId', 'grade', 'finish', 'cert', 'scores'].includes(k))).toBe(true);
   expect(s.showcase[0].cardId).toBe(ids.rare);
@@ -250,7 +262,7 @@ for (const [name, viewport, mobile] of SIZES) {
     test('a friend profile published before the count shows a dash, not a made-up 0', async ({ page }) => {
       await seed(page);
       await page.evaluate(() => {
-        const old = { key: 'old', name: 'Martin', updatedAt: 1, worth: { total: 500, cards: 0, slabs: 0, coins: 500 }, owned: 3, total: 75, slabs: 0, wins: 0, losses: 0, games: 0, showcase: [] };
+        const old = { key: 'old', name: 'Martin', updatedAt: 1, worth: { total: 900, cards: 300, slabs: 100, coins: 500 }, owned: 3, total: 75, slabs: 0, wins: 0, losses: 0, games: 0, showcase: [] };
         window.MosjesShare.publish = async () => false;
         window.MosjesShare.list = async () => [old];
         window.MosjesShare.get = async () => old;
@@ -259,7 +271,10 @@ for (const [name, viewport, mobile] of SIZES) {
       const friend = page.locator('#screen .pf-friend');
       await expect(friend).toContainText('Martin');
       await expect(friend).not.toContainText('opened');
+      await expect(friend.locator('.pf-worth')).toHaveText('400collection');   // published with coins in it: left out
       await friend.click();
+      await expect(page.locator('#screen [data-k=total]')).toHaveText('400');
+      await expect(page.locator('#screen .profile-page.friend')).not.toContainText('500');
       await expect(page.locator('#screen .pf-stat[data-k=packs] b')).toHaveText('–');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/packs-opened-old-friend-' + name + '.png' });

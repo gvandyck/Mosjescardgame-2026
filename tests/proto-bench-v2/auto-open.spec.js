@@ -1,5 +1,5 @@
-// Bench v2: the admin's auto opener (Gandalf, 14 Dec 2026). Buys and opens through Store.buy / Store.open, stops on one tap,
-// pauses on Confetti / Wavey / Fuzzy, stops before the save gets too big, and nobody else gets it.
+// Bench v2: the admin's auto opener (Gandalf, 14 Dec 2026). One Start / Stop button. Buys and opens through Store.buy /
+// Store.open, stops on one tap, stops by itself on Confetti / Wavey / Fuzzy and before the save gets too big; admin only.
 // Run: BENCH_PORT=5677 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs auto-open
 // Who gets it online (the admin list): cloud/auto-open.spec.js.
 import { test, expect } from '@playwright/test';
@@ -30,6 +30,9 @@ const finish = (page, f) => page.evaluate((x) => {
 }, f);
 const open = async (page) => { await page.locator('.ao-door a').click(); await expect(page.locator('body')).toHaveAttribute('data-route', 'auto-open'); };
 const note = (page) => page.locator('.ao-panel .ao-note');
+const button = (page) => page.locator('[data-do=toggle]');
+const why = (page) => page.locator('.ao-count small');
+const packs = (page) => page.locator('.ao-count').evaluate((e) => parseInt(e.textContent, 10));
 
 for (const [name, viewport, mobile] of SIZES) {
   test.describe(name, () => {
@@ -41,44 +44,51 @@ for (const [name, viewport, mobile] of SIZES) {
       await shop(page, true, { packs: { 'obby-crew': 2 } });
       await finish(page, null);
       await open(page);
-      await page.locator('[data-count="10"]').click();
-      await expect(note(page)).toHaveText(/2 unopened first · costs\s+700/);   // 8 to buy: 400 (five) + 3 × 100
-      const before = await me(page);
-      await page.locator('[data-do=start]').click();
-      await expect(page.locator('.ao-count small')).toHaveText('Done', { timeout: 15000 });
-      await expect(page.locator('.ao-count')).toContainText('10 / 10');
-      const after = await me(page), spent = before.coins - after.coins;
-      expect(spent).toBe(700);
-      expect(after.opened - before.opened).toBe(10);
-      expect(after.cards - before.cards).toBe(50);
+      await expect(note(page)).toHaveText('2 unopened first');
+      await expect(button(page)).toHaveText('Start');
+      const before = await me(page), place = await button(page).boundingBox();
+      await button(page).click();
+      await expect(button(page)).toHaveText('Stop');
+      expect(await button(page).boundingBox()).toEqual(place);   // the same button, in the same place
+      await expect.poll(() => packs(page), { timeout: 15000 }).toBeGreaterThanOrEqual(12);
+      await button(page).click();
+      await expect(why(page)).toHaveText('Stopped');
+      await expect(button(page)).toHaveText('Start');
+      expect(await button(page).boundingBox()).toEqual(place);
+      const n = await packs(page), after = await me(page), spent = before.coins - after.coins;
+      expect((n - 2) % 5).toBe(0);
+      expect(spent).toBe((n - 2) / 5 * 400);
+      expect(after.opened - before.opened).toBe(n);
+      expect(after.cards - before.cards).toBe(n * 5);
       expect(after.packs['obby-crew'] || 0).toBe(0);
       expect(-after.out).toBe(spent);   // every coin is in the ledger
-      await expect(note(page)).toContainText('700 coins spent');
+      await expect(note(page)).toContainText(spent + ' coins spent');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-      await page.screenshot({ path: info.outputPath('done.png') });
+      await page.screenshot({ path: info.outputPath('stopped.png') });
       expect(errors).toEqual([]);
     });
 
-    test('pauses on a great pull, goes on, and Stop ends it for good', async ({ page }, info) => {
+    test('stops by itself on a great pull, Start goes on counting, and Stop ends it for good', async ({ page }, info) => {
       await shop(page, true);
       await finish(page, 'wavey');
       await open(page);
       await page.screenshot({ path: info.outputPath('setup.png') });
-      await page.locator('[data-count="50"]').click();
-      await page.locator('[data-do=start]').click();
-      await expect(page.locator('[data-do=go]')).toBeVisible();
+      await button(page).click();
+      await expect(why(page)).toHaveText('Rare card!');
+      await expect(button(page)).toHaveText('Start');
       await expect(page.locator('.ao-hit .ao-card').first()).toContainText('Wavey');
-      await page.screenshot({ path: info.outputPath('paused.png') });
+      await page.screenshot({ path: info.outputPath('rare.png') });
       const paused = await me(page);
       await page.waitForTimeout(1500);
       expect(await me(page)).toEqual(paused);   // nothing happens while it waits for you
 
       await finish(page, null);
-      await page.locator('[data-do=go]').click();
-      await expect(page.locator('.ao-count')).toContainText('10 / 50');
+      await button(page).click();
+      await expect(page.locator('.ao-hit .ao-card')).toHaveCount(0);
+      await expect(page.locator('.ao-count')).toContainText('10 packs');
       await page.screenshot({ path: info.outputPath('running.png') });
-      await page.locator('[data-do=stop]').click();
-      await expect(page.locator('.ao-count small')).toHaveText('Stopped');
+      await button(page).click();
+      await expect(why(page)).toHaveText('Stopped');
       const stopped = await me(page);
       await page.waitForTimeout(2000);
       expect(await me(page)).toEqual(stopped);
@@ -90,8 +100,7 @@ test('leaving the screen stops it', async ({ page }) => {
   await shop(page, true);
   await finish(page, null);
   await open(page);
-  await page.locator('[data-count="500"]').click();
-  await page.locator('[data-do=start]').click();
+  await button(page).click();
   await page.locator('.app-back').click();
   await expect(page.locator('body')).toHaveAttribute('data-route', 'store');
   const left = await me(page);
@@ -104,9 +113,9 @@ test('it stops when the coins are gone, and never spends more than you have', as
   await page.evaluate(() => { window.MosjesCardIndex.canSee = () => true; location.hash = '#auto-open'; });
   await expect(page.locator('body')).toHaveAttribute('data-route', 'auto-open');
   await finish(page, null);
-  await page.locator('[data-count="10"]').click();
-  await page.locator('[data-do=start]').click();
-  await expect(page.locator('.ao-count small')).toHaveText('Not enough coins', { timeout: 15000 });
+  await button(page).click();
+  await expect(why(page)).toHaveText('Not enough coins', { timeout: 15000 });
+  await expect(button(page)).toBeDisabled();
   expect((await me(page)).coins).toBe(50);
   expect((await me(page)).opened).toBe(6);   // 5 for 400, then 1 for 100
 });
@@ -116,10 +125,9 @@ test('it stops before the save gets too big', async ({ page }) => {
   await finish(page, null);
   await page.evaluate(() => { const R = window.MosjesAutoRun; R.saveMax = R.saveSize() + 7 * 5 * 150 + 100; });   // room for 7 packs
   await open(page);
-  await page.locator('[data-count="100"]').click();
-  await expect(note(page)).toContainText('your save has room for 7');
-  await page.locator('[data-do=start]').click();
-  await expect(page.locator('.ao-count small')).toHaveText('Save almost full: sell some cards', { timeout: 15000 });
+  await button(page).click();
+  await expect(why(page)).toHaveText('Save almost full: sell some cards', { timeout: 15000 });
+  await expect(button(page)).toBeDisabled();
   /* A card you never had also adds a few bytes of bookkeeping: small next to the 148 KB under the real limit. */
   const over = await page.evaluate(() => window.MosjesAutoRun.saveSize() - window.MosjesAutoRun.saveMax);
   expect(over).toBeLessThan(4000);

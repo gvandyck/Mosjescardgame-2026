@@ -19,13 +19,6 @@
   /* Worth stopping for (his pick): Confetti, Wavey, Fuzzy, and any shiny foil-only card. Not a Holo. */
   const rare = (c) => global.MosjesCopies.rank(c.id, c.finish) >= global.MosjesCopies.FINISH_RANK.confetti;
 
-  /* What `left` packs would cost now: your unopened ones are used first, the rest bought (in fives, then the last few). */
-  function cost(packId, left) {
-    const pk = Store.pack(packId), buy = Math.max(0, left - (Save.me().packs[packId] || 0));
-    const fives = Math.floor(buy / PER_STEP), rest = buy % PER_STEP;
-    return (fives ? fives * Store.price(pk, PER_STEP) : 0) + (rest ? Store.price(pk, rest) : 0);
-  }
-
   /* → { packs, spent, cards } or { stop: 'full' | 'coins' | 'error' }. Synchronous: stopping never leaves half a step. */
   function step(packId, left) {
     const pk = Store.pack(packId), me = Save.me();
@@ -51,5 +44,5 @@
     return packs ? { packs, spent, cards } : { stop: 'error' };
   }
 
-  const Auto = global.MosjesAutoRun = { PER_STEP, saveMax: SAVE_MAX, saveSize, room, rare, cost, step };   // saveMax: tests lower it
+  const Auto = global.MosjesAutoRun = { PER_STEP, saveMax: SAVE_MAX, saveSize, room, rare, step };   // saveMax: tests lower it
 })(window, window.MosjesSave, window.MosjesStore);

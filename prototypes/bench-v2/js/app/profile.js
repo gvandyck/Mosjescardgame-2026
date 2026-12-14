@@ -133,6 +133,9 @@
 
   /* ---------- Friends' profiles (Gandalf, 6 Dec 2026: "friends can open it"): js/app/profile-share.js ---------- */
   const SH = () => global.MosjesShare;
+  /* A friend's worth is their collection only, cards + slabs, never their coins (Gandalf, 14 Dec). Added up here, so a
+     copy published before that day (coins in its total) shows the same. */
+  const collection = (f) => (+(f.worth && f.worth.cards) || 0) + (+(f.worth && f.worth.slabs) || 0);
   function friendsBox(list) {
     if (!list.length) return '<section class="glass pf-friends"><h3>Friends</h3><p class="pf-empty">No friends’ profiles yet. They show up here once they open the game.</p></section>';
     return '<section class="glass pf-friends"><h3>Friends</h3><ul>' + list.map(friendRow).join('') + '</ul></section>';
@@ -145,7 +148,7 @@
       '<small>' + plural(f.slabs | 0, 'slab', 'slabs') + ' · ' + (f.owned | 0) + ' / ' + (f.total | 0) + ' cards' +
       (Number.isInteger(f.packsOpened) ? ' · ' + plural(f.packsOpened, 'pack', 'packs') + ' opened' : '') + '</small></span>' +
       (level ? U.ring(level, 32) : '') +
-      '<span class="pf-worth">' + coin() + num(f.worth && f.worth.total) + '</span></button></li>';
+      '<span class="pf-worth">' + coin() + num(collection(f)) + '<small>collection</small></span></button></li>';
   }
   let friends = null, friendsOf = null;   // the last list we got: picking a showcase slab re-renders the page, which shows it again at once
   /* The live listener of the page that is open (your friends list, or one friend); gone when you leave it. */
@@ -182,9 +185,9 @@
     el.innerHTML = '<div class="shell-page profile-page friend">' + global.MosjesHead.bar({ title: f.name, back: 'profile', cls: 'pf-bar' }) +
       '<section class="glass pf-hero">' + global.MosjesPics.friend(key, f.name, 'av-hero') +
       '<div class="pf-who"><h2>' + esc(f.name) + '</h2><p>' + (f.owned | 0) + ' / ' + (f.total | 0) + ' different cards · ' + record + '</p></div>' +
-      '<div class="pf-total"><small>Estimated worth</small><b data-k="total">' + coin() + num(f.worth && f.worth.total) + '</b><span>cards + slabs + coins</span></div></section>' +
+      '<div class="pf-total"><small>Collection worth</small><b data-k="total">' + coin() + num(collection(f)) + '</b><span>cards + slabs</span></div></section>' +
       '<div class="pf-stats">' + stat('cards', 'Cards', f.worth && f.worth.cards, 'loose copies') + stat('slabs', 'Slabs', f.worth && f.worth.slabs, plural(f.slabs | 0, 'slab', 'slabs')) +
-      stat('coins', 'Coins', f.worth && f.worth.coins, 'in their wallet') + packsTile(f.packsOpened) + '</div>' +
+      packsTile(f.packsOpened) + '</div>' +
       SLOTS + friendLevelBox(f) + '</div>';
     el.onclick = null;
     if (global.MosjesCaseUI) global.MosjesCaseUI.friend(el.querySelector('[data-sc=case]'), el.querySelector('[data-sc=cabinet]'), f, key);
