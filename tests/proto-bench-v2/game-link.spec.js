@@ -156,25 +156,28 @@ test('Phone: #game/watch is Bot vs Bot: look only, 4 speeds, never counts', asyn
   expect(errors).toEqual([]);
 });
 
-test('Phone: the start screen has Player vs Bot, Bot vs Bot (with speed) and PVP coming soon; #game/pvp says soon', async ({ page }) => {
+test('Phone: there is no start screen: #game and #game/pvp go Home, pvp saying soon; the game menu has How to play and New game', async ({ page }) => {
   const errors = await login(page, 'Gandalf');
   await page.goto(URL + '#game');
-  const start = page.locator('#layer .panel.start');
-  await expect(start.locator('[data-do=mode]')).toHaveText(['Player vs Bot', 'Bot vs Bot', 'PVP · soon']);
-  await expect(start.locator('[data-do=speed]')).toHaveCount(0);
-  await start.locator('[data-do=mode][data-v=pvp]').click();
-  await expect(page.locator('#toast')).toContainText('Coming soon');
-  await expect(start.locator('[data-do=mode][data-v=bot]')).toHaveClass(/on/);
-  await start.locator('[data-do=mode][data-v=watch]').click();
-  await start.locator('[data-do=speed][data-v=slow]').click();
-  await expect(start.locator('[data-do=speed][data-v=slow]')).toHaveClass(/on/);
-  await start.locator('[data-do=start]').click();
-  expect(await page.evaluate(() => [window.__bench.st.mode, window.__bench.st.speed])).toEqual(['watch', 'slow']);
-  await page.evaluate(() => window.Shell.go('dashboard'));
   await expect.poll(() => route(page)).toBe('dashboard');
+  await expect(page.locator('#layer .panel')).toHaveCount(0);
   await page.goto(URL + '#game/pvp');
-  await expect(page.locator('#layer .panel.start')).toBeVisible();
+  await expect.poll(() => route(page)).toBe('dashboard');
   await expect(page.locator('#toast')).toContainText('Coming soon');
+
+  await page.locator('#screen [data-do=bot]').click();
+  await expect(page.locator('#app .bar.top')).toBeVisible();
+  const seed = await page.evaluate(() => window.__bench.st.g.seed);
+  await page.evaluate(() => { window.UI.clearPopups(); window.UI.closeSheet(); window.UI.render(); });
+  await page.locator('#app [data-do=menu]').click();
+  await page.locator('#layer [data-do=rules]').click();
+  await expect(page.locator('#layer .rules li')).toHaveCount(5);
+  await page.locator('#layer [data-do=close]').click();
+  await page.locator('#app [data-do=menu]').click();
+  await page.locator('#layer [data-do=newGame]').click();
+  expect(await page.evaluate(() => [window.__bench.st.mode, !!window.__bench.st.g])).toEqual(['bot', true]);
+  expect(await page.evaluate(() => window.__bench.st.g.seed)).not.toBe(seed);
+  expect(await route(page)).toBe('game');
   expect(errors).toEqual([]);
 });
 

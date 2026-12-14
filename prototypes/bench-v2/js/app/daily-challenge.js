@@ -8,7 +8,7 @@
       const steps = '<i class="mk-steps" aria-hidden="true">' +
         Array.from({ length: R.CHALLENGE_WINS }, (x, i) => '<i' + (i < wins ? ' class="on"' : '') + '></i>').join('') + '</i>';
       const waiting = done && (me.packs[R.PACK] || 0) > 0;
-      const href = waiting ? '#packs' : done ? '' : '#game';
+      const href = waiting ? '#packs' : done ? '' : '#game/bot';
       return global.MosjesMarketUI.bar('daily', href ? 'a' : 'section', 'data-challenge' + (href ? ' href="' + href + '"' : ''), 'Daily challenge',
         steps + (done ? 'Done · <em>' + R.CHALLENGE_PACKS + ' packs</em> won' : wins + ' of ' + R.CHALLENGE_WINS + ' wins · <em>' + R.CHALLENGE_PACKS + ' packs</em>'));
     }

@@ -1,4 +1,8 @@
 /* Bench v2: the main menu on every screen (js/app/app-nav.js, 4 Dec 2026). Looks: .dnav in css/screens/dashboard.css. */
+/* Unopened packs on Shop: in the corner on the phone's bottom bar, after the word in the top bar. */
+.dnav-i { position: relative; }
+.dnav-i .nav-packs { position: absolute; top: 2px; left: calc(50% + 8px); pointer-events: none; }
+@media (min-width: 1100px) { .dnav-i .nav-packs { position: static; } }
 #app-nav .dnav-i.here::after { background: var(--brand-red); }   /* Obby red, like the Lobby's (shell.css) */
 @media (max-width: 1099px) {
   body.has-nav #screen > .shell-page { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }

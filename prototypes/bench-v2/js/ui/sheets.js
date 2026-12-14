@@ -220,6 +220,17 @@
     UI.openSheet(h, { copyDebug: () => UI.copyDebug() });
   };
 
+  UI.rulesSheet = function () {
+    const h = '<h2>How to play</h2><ul class="rules">' +
+      '<li>Knock Out <b>3</b> of their Mosjes to win. Only the Actives fight; up to 3 wait on de Bank.</li>' +
+      '<li>Each turn: draw 1, attach <b>1 Energy</b>, put Mosjes on de Bank, play Piecies and 1 Place, retreat once.</li>' +
+      '<li>Attacks need the Energy pips shown (white = any). Nothing is spent. <b>Attacking ends your turn.</b></li>' +
+      '<li>Piecies and Snelle cost Energy: discard that many attached Energy from your Mosjes.</li>' +
+      '<li>Physical beats Digital beats Creative beats Physical: +20. Tap any card to read it.</li></ul>' +
+      '<div class="row"><button class="btn primary" data-do="close">Close</button></div>';
+    UI.openSheet(h, {});
+  };
+
   UI.menuSheet = function () {
     const s = UI.st.g;
     const h = '<h2>Menu</h2><p>Seed <b class="seed">' + esc(s.seed) + '</b> · ' + UI.modeName(UI.st.mode) + ' · turn ' + s.turn +
@@ -231,7 +242,8 @@
       '<button class="btn primary" data-do="copyDebug">Copy for Claude (board + log)</button>' +
       '<button class="btn" data-do="log">Log</button>' +
       '<button class="btn" data-do="restart">Restart same seed</button>' +
-      '<button class="btn" data-do="newGame">New game</button>' +
+      (UI.st.auto ? '' : '<button class="btn" data-do="newGame">New game</button>') +
+      '<button class="btn" data-do="rules">How to play</button>' +
       '<button class="btn primary" data-do="stop">Stop and rate</button>' +
       (window.Shell ? '<button class="btn" data-do="home">Leave to Home</button>' : '') +
       '<button class="btn ghost" data-do="close">Close</button></div>';
@@ -239,7 +251,8 @@
       log: () => UI.logSheet(),
       copyDebug: () => { UI.closeSheet(); UI.copyDebug(); },
       restart: () => { UI.closeSheet(); UI.startGame(s.seed); },
-      newGame: () => { UI.closeSheet(); UI.showStart(); },
+      newGame: () => { UI.closeSheet(); UI.startGame(''); },
+      rules: () => UI.rulesSheet(),
       stop: () => { UI.closeSheet(); UI.showEnd(true); },
       speed: (el) => { UI.st.speed = el.dataset.v; UI.menuSheet(); },
       popups: (el) => { UI.popWait(el.dataset.v); UI.menuSheet(); },

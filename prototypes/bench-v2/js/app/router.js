@@ -7,7 +7,8 @@
 
   const Shell = global.Shell = {
     /* name → { render(el) for #screen, or game: true; needsPlayer: true → no player = go to Login;
-       guestOnly: true → a logged-in player goes to the dashboard instead; leave() when going away } */
+       guestOnly: true → a logged-in player goes to the dashboard instead; instead() → another route name, or null;
+       leave() when going away } */
     route(name, def) { routes[name] = def; },
     current: () => currentName,
     /* Go to a route (adds a history entry). */
@@ -48,6 +49,8 @@
     if (!r) return Shell.home();
     if (r.needsPlayer && !Save.current()) return 'login';
     if (r.guestOnly && Save.current()) return 'dashboard';
+    const other = r.instead && r.instead();   // a route that may send you elsewhere (js/app/boot.js)
+    if (other) return other;
     /* No starter deck yet: pick one first (Gandalf, 2 Dec), whatever screen was asked for. */
     const pick = Save.current() && global.MosjesCollection && global.MosjesCollection.needsStarter();
     if (r.needsPlayer && pick && name !== 'starter') return 'starter';

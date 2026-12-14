@@ -4,9 +4,9 @@
   E.setDeck(window.MOSJES_DECK);
 
   /* One UI state. The game itself is st.g (E.apply returns the next one). */
-  /* mode: 'bot' (Player vs Bot), 'watch' (Bot vs Bot), 'hot' (one phone, two players: test hook only, not on the start screen).
+  /* mode: 'bot' (Player vs Bot), 'watch' (Bot vs Bot), 'hot' (one phone, two players: test hook only).
      speed: Bot vs Bot pace (UI.SPEEDS). reward: what this game added to the save (set by js/app/boot.js). */
-  UI.st = { mode: 'bot', limit: 0, speed: 'regular', seedText: '', g: null, viewer: 0, pick: null, sheetOpen: null, ended: false, rating: {}, botTimer: null, actions: [], errors: [], reward: null };
+  UI.st = { mode: 'bot', limit: 0, speed: 'regular', g: null, viewer: 0, pick: null, sheetOpen: null, ended: false, rating: {}, botTimer: null, actions: [], errors: [], reward: null };
   const BOT = 1, BOT_DELAY = 650;
   /* Bot vs Bot speeds (Gandalf, 29 Nov): how long each bot move and its pop-up stay, times the normal pace. */
   UI.SPEEDS = { vslow: 2.5, slow: 1.6, regular: 1, fast: 0.3 };
@@ -27,7 +27,7 @@
 
   /* Which deck each side plays: you play your starter deck (picked after sign-up), the other side the other starter.
      No starter yet (or Bot vs Bot): Sterke Jongens vs Gamekamer. A test can set UI.st.decks.
-     Deck "Random" on the start screen (UI.st.deckMode): both sides get their own random deck (Gandalf, 2 Dec). */
+     UI.st.deckMode 'random' (Home's way out of an unplayable deck): both sides get their own random deck (Gandalf, 2 Dec). */
   UI.decks = function (mode) {
     if (UI.st.auto) return UI.st.auto.decks;
     if (UI.st.decks) return UI.st.decks;
@@ -196,5 +196,4 @@
     }
   };
 
-  /* The app shell (js/app/boot.js) opens the start screen when the #game route is entered. */
 })(window.UI, window.MosjesEngine, window.MosjesBot);

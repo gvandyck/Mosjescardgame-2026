@@ -94,7 +94,7 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Every link goes where it says; Play and Vs bot open the game; Switch player goes to Login', async ({ page }) => {
+  test('Every link goes where it says; three play buttons; Play says soon, Vs bot starts; Switch player goes to Login', async ({ page }) => {
     const errors = await loggedIn(page);
     await fillSave(page);
     for (const [sel, to] of [['.dnav a[href="#collection"]', 'collection'], ['.dnav a[href="#store"]', 'store'], ['.dnav a[href="#slabs"]', 'slabs'],
@@ -104,19 +104,16 @@ test.describe('Phone (Pixel 8 Pro)', () => {
       await page.goBack();
       await expect.poll(() => route(page)).toBe('dashboard');
     }
-    // Decks is live since the deck-builder (2 Dec): the nav link, the tile and Edit deck open #deck.
+    // Decks is live since the deck-builder (2 Dec): the nav link and the tile open #deck.
     await expect(page.locator('#screen .dnav .soon')).toHaveCount(0);
-    await page.locator('#screen .hero-btns [data-do=deck]').click();
-    await expect.poll(() => route(page)).toBe('deck');
-    await expect(page.locator('#screen .deck-panel')).toBeVisible();
-    await page.goBack();
-    await expect.poll(() => route(page)).toBe('dashboard');
-    // Play → the game's start screen (pick a mode).
+    // Three buttons on the Battle panel (Gandalf, 14 Dec); Edit deck is the menu's Decks, the packs a count on Shop.
+    await expect(page.locator('#screen .hero-btns .btn')).toHaveText(['Play', 'Vs bot', 'Auto battle']);
+    await expect(page.locator('#screen .dnav a[href="#store"] .nav-packs')).toHaveText('3');
+    // Play = another player, live: not built yet, so it says so and you stay Home.
     await page.locator('#screen [data-do=play]').click();
-    await expect.poll(() => route(page)).toBe('game');
-    await expect(page.locator('#layer .panel.start')).toBeVisible();
-    await page.locator('#layer [data-do=home]').click();
-    await expect.poll(() => route(page)).toBe('dashboard');
+    await expect(page.locator('#toast')).toContainText('Coming soon');
+    expect(await route(page)).toBe('dashboard');
+    await expect(page.locator('#layer .panel')).toHaveCount(0);
     // fillSave left a deck without a Mosje: Vs bot says why instead of starting (deck-builder, 2 Dec). Add one, then it plays.
     await page.locator('#screen [data-do=bot]').click();
     await expect(page.locator('#screen .deck-note')).toContainText('Add at least 1 Mosje.');
@@ -134,6 +131,39 @@ test.describe('Phone (Pixel 8 Pro)', () => {
   });
 });
 
+test.describe('Phone 390: the pack count on Shop', () => {
+  test.use({ ...PIXEL, viewport: { width: 390, height: 844 } });
+  test('follows your packs on every screen; Shop opens them; the Daily challenge bar starts Vs bot', async ({ page }) => {
+    const errors = await loggedIn(page);
+    const badge = page.locator('.dnav a[href="#store"] .nav-packs');
+    await expect(badge).toHaveCount(0);
+    await fillSave(page);
+    await expect(badge).toHaveText('3');
+    await page.locator('#screen .dnav a[href="#store"]').click();
+    await expect(badge).toHaveText('3');
+    await expect(page.locator('#screen .mypacks')).toContainText('3 unopened packs');
+    await expect(page.locator('#screen .mypacks [data-do=open]')).toBeInViewport();
+    await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.packs = { booster: 34 }; }));
+    await page.evaluate(() => window.Shell.showNow('store'));
+    await expect(badge).toHaveText('34');
+    await noSideScroll(page);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/shop-phone-390.png' });
+    await page.evaluate(() => window.Shell.go('dashboard'));
+    await expect(badge).toHaveText('34');
+    await noSideScroll(page);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/home-phone-390.png' });
+    // A deck without a Mosje: the challenge bar warns like the button does; with one it starts the game.
+    await page.evaluate(() => window.MosjesSave.changeMe((p) => { const D = window.MosjesDeck; window.MOSJES_DECK.cards.filter((c) => c.kind === 'mosje').forEach((c) => { while (D.removeOne(p, c.id)); }); }));
+    await page.locator('#screen [data-challenge]').click();
+    await expect(page.locator('#screen .deck-note')).toContainText('Add at least 1 Mosje.');
+    expect(await route(page)).toBe('dashboard');
+    await page.evaluate(() => window.MosjesSave.changeMe((p) => { window.MosjesCopies.add(p, 'ming-natural', 'normal'); window.MosjesDeck.ensure(p); window.MosjesDeck.add(p, 'ming-natural'); p.packs = {}; }));
+    await page.locator('#screen [data-challenge]').click();
+    await expect.poll(() => page.evaluate(() => window.__bench.st.mode + ':' + !!window.__bench.st.g)).toBe('bot:true');
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('Desktop 1920x1080', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
 
@@ -145,6 +175,8 @@ test.describe('Desktop 1920x1080', () => {
     expect(nav.y).toBeGreaterThanOrEqual(top.y);
     expect(nav.y + nav.height).toBeLessThanOrEqual(top.y + top.height);
     await expect(page.locator('#screen .dash-logo')).toBeVisible();
+    await expect(page.locator('#screen .hero-btns .btn')).toHaveText(['Play', 'Vs bot', 'Auto battle']);
+    await expect(page.locator('#screen .dnav a[href="#store"] .nav-packs')).toHaveText('3');
     await expect(page.locator('#screen a.dash-logo')).toHaveAttribute('href', '#dashboard');   // the logo goes Home (7 Dec)
     const hero = await page.locator('#screen .hero-battle').boundingBox(), glory = await page.locator('#screen .dglory').boundingBox();
     expect(glory.x).toBeGreaterThan(hero.x + hero.width);

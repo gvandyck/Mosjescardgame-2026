@@ -38,7 +38,6 @@
   }
 
   const W = () => global.MosjesLobbyWide;
-  const packsBtn = (s) => (s.packs ? '<a class="btn hero-ghost dpacks-btn" href="#packs">Open <span data-k="packs">' + plural(s.packs, 'pack', 'packs') + '</span></a>' : '');
   function hero(p, s) {
     const st = s.stats.games ? plural(s.stats.wins, 'win', 'wins') + ' · ' + plural(s.stats.losses, 'loss', 'losses') : 'No games played yet';
     return '<section class="dash-hero hero-battle">' +
@@ -46,10 +45,9 @@
       '<div class="hero-copy"><p class="eyebrow">Battle</p><h2>Hi, ' + esc(p.name) + '</h2>' + xpLine() +
       '<p class="hero-big">Klaar voor de strijd?</p>' +
       '<p class="hero-sub">Your deck: <b>' + esc(s.deckName) + '</b> · ' + s.deckSize + ' cards' + (s.deckCheck.ok ? '' : ' · <span class="deck-bad">can’t play yet</span>') + '<br><span data-k="record">' + st + '</span></p>' +
-      '<div class="hero-btns"><button class="btn primary big" data-do="play" aria-label="Play: pick a game mode">Play</button>' +
+      '<div class="hero-btns"><button class="btn primary big" data-do="play">Play</button>' +
       '<button class="btn hero-ghost" data-do="bot">Vs bot</button>' +
-      '<button class="btn hero-ghost" data-do="auto">Auto battle</button>' +
-      '<button class="btn hero-ghost" data-do="deck">Edit deck</button>' + (W().on() ? packsBtn(s) : '') + '</div>' +
+      '<button class="btn hero-ghost" data-do="auto">Auto battle</button></div>' +
       '<div class="deck-note" role="status"></div></div></section>';
   }
 
@@ -108,10 +106,9 @@
       if (c) c.outerHTML = coinChip(now.coins);
       const xp = el.querySelector('[data-lvl-line]');
       if (xp) xp.outerHTML = xpLine();
-      if (W().on()) {   // the wide Lobby: the worth line and the packs button follow the win; the wheel keeps its "You won" message
-        const w = el.querySelector('.dworth'), pk = el.querySelector('.dpacks-btn'), row = el.querySelector('.hero-battle [data-do=deck]');
+      if (W().on()) {   // the wide Lobby: the worth line follows the win; the wheel keeps its "You won" message
+        const w = el.querySelector('.dworth');
         if (w) w.outerHTML = W().worth(Save.me());
-        if (pk) pk.outerHTML = packsBtn(now); else if (row) row.insertAdjacentHTML('afterend', packsBtn(now));
         return;
       }
       if (sh) sh.outerHTML = shop(now);
@@ -168,11 +165,13 @@
     el.onclick = (ev) => {
       const peek = ev.target.closest('[data-peek]');
       if (peek) { global.MosjesSlabs.peek(peek.dataset.peek); return; }
+      // The Daily challenge bar is a Vs bot link: same deck warning as the button.
+      if (ev.target.closest('[data-challenge][href="#game/bot"]')) { ev.preventDefault(); vsBot(el); return; }
       const b = ev.target.closest('[data-do]');
       if (!b || b.disabled) return;
-      // Play = the game's start screen, where you pick a mode (Gandalf, 29 Nov; hot-seat was dropped).
+      // Play = another player, live (js/app/play-live.js). Edit deck and the packs are in the main menu (Decks, Shop).
       // Vs bot = #game/bot, which starts Player vs Bot straight away (screen 4's link).
-      if (b.dataset.do === 'play') Shell.go('game');
+      if (b.dataset.do === 'play') global.MosjesPlayLive.start();
       if (b.dataset.do === 'bot') vsBot(el);
       if (b.dataset.do === 'auto') Shell.go('autobattle');
       if (b.dataset.do === 'deck') global.MosjesCollection.editDeck();

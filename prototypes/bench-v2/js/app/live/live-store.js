@@ -34,10 +34,10 @@
   async function join(match, side) {
     await api().fs.updateDoc(ref(match.id), { players: [match.players[0], uid()], guest: side, status: 'playing', joinedAt: now(), updatedAt: now() });
   }
-  /* cb(match | null) on every change; returns a stop function. */
+  /* cb(match) on every change, cb(null) when it's gone, cb(null, why) when watching stopped. Returns a stop function. */
   function watch(id, cb) {
-    return api().fs.onSnapshot(ref(id), (s) => cb(s.exists() ? toMatch(s) : null),
-      (e) => { console.warn('[live] watch', e && e.code); cb(null); });
+    return api().fs.onSnapshot(ref(id), (s) => { if (s.exists()) cb(toMatch(s)); else if (!s.metadata.fromCache) cb(null); },
+      (e) => { console.warn('[live] watch', e && e.code); cb(null, (e && e.code) || 'error'); });
   }
   /* cb([matches]) with every match you are in; returns a stop function. */
   function mine(cb, fail) {

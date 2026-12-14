@@ -53,7 +53,8 @@
     const name = r.them || 'Invite';
     const pic = other && global.MosjesPics ? global.MosjesPics.html(other.look || {}, name, 'av-row') : '<span class="avatar av-row">?</span>';
     const btn = r.kind === 'invite'
-      ? '<button class="btn primary" data-do="send" data-id="' + esc(m.id) + '">Send link</button><button class="btn ghost" data-do="cancel" data-id="' + esc(m.id) + '">Cancel</button>'
+      ? (shown === m.id ? '' : '<button class="btn primary" data-do="send" data-id="' + esc(m.id) + '">Send link</button>') +
+        '<button class="btn ghost" data-do="cancel" data-id="' + esc(m.id) + '">Cancel</button>'
       : '<button class="btn' + (r.kind === 'yours' || r.kind === 'ready' ? ' primary' : '') + '" data-do="open" data-id="' + esc(m.id) + '">' +
         (r.kind === 'yours' || r.kind === 'ready' ? 'Play' : 'Look') + '</button>';
     return '<li class="live-row" data-kind="' + r.kind + '" data-id="' + esc(m.id) + '"><div class="live-line">' + pic +
@@ -113,7 +114,7 @@
     invite: newInvite, join,
     notNow: () => { invite = null; dropParam(); draw(); },
     deck: () => global.MosjesCollection.editDeck(),
-    send: (id) => { shown = shown === id ? '' : id; draw(); },
+    send: (id) => { shown = id; draw(); },
     cancel: (id) => { mine.delete(id); Store.cancel(id).catch(() => global.UI.toast('That did not work.')); },
     share: (id) => { global.navigator.share({ text: 'Play MOSJES with me', url: link(id) }).catch(() => {}); },
     copy,
@@ -161,7 +162,6 @@
   function leave() { if (stop) stop(); stop = null; box = null; shown = ''; }
 
   Shell.route('play', { render, leave, needsPlayer: true });
-  global.MosjesPlayLive = { start() { Shell.go('play'); } };
 
   /* Opened by an invite link: once you're signed in and on Home, go to the invite. */
   let sent = false;

@@ -9,7 +9,8 @@
     move: 'The two phones don’t agree about the last move.',
     deck: 'A deck in this game has a card this phone doesn’t know. Reload the page.',
     state: 'The saved board of this game can’t be read.',
-    gone: 'This game was removed.'
+    gone: 'This game was removed.',
+    lost: 'The connection to this game stopped. Open it again from Friend games.'
   };
   const version = () => global.__liveVersion || (global.document.querySelector('meta[name="build"]') || {}).content || 'dev';
   const esc = (s) => UI.esc(s);
@@ -26,7 +27,8 @@
     if (live.stop) live.stop();
     live = null;
     UI.st.live = null;
-    UI.st.mode = 'bot';
+    delete global.document.body.dataset.live;
+    if (UI.st.mode === 'live') UI.st.mode = 'bot';
   }
 
   /* Show a joined match on the board. → false when it can't be shown. */
@@ -42,6 +44,7 @@
     if (r.g.phase === 'over' || match.status === 'done') { st.recorded = true; st.fxOverDone = true; }   // looking back: no fanfare
     if (global.MosjesWear) global.MosjesWear.reset();
     if (global.MosjesBattleRecord) global.MosjesBattleRecord.reset();
+    global.document.body.dataset.live = '1';   // no "Copy for Claude": it would show your friend's hand (css/screens/live.css)
     if (Shell.current() !== 'game') Shell.showNow('game');
     UI.closeSheet();
     UI.render();
@@ -51,9 +54,9 @@
   }
 
   /* The match changed in the database. */
-  function update(match) {
+  function update(match, lost) {
     if (!live) return;
-    if (!match) { halt('gone'); return; }
+    if (!match) { halt(lost && lost !== 'permission-denied' ? 'lost' : 'gone'); return; }
     if (match.id !== live.id) return;
     live.match = match;
     const same = live.keys.every((k, i) => match.moves[i] && L.moveKey(match.moves[i]) === k);
