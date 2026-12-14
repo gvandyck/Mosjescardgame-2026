@@ -58,6 +58,7 @@
   /* Seat 0 is you (Vs bot, hot-seat, Auto battle). In Auto battle seat 1 carries the friend's look from their deck. */
   function lookOf(i) {
     const st = (global.UI && global.UI.st) || {};
+    if (st.mode === 'live' && st.live) return i === st.viewer ? myLook() : st.live.look || {};   // a friend match
     if (st.auto && i === 1) return st.auto.opp || {};
     if (i === 0 && (st.auto || st.mode === 'bot' || st.mode === 'hot')) return myLook();
     return {};

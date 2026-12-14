@@ -762,6 +762,57 @@ service cloud.firestore {
     }
     // ===== END SWAP =====
 
+    // ===== FRIEND MATCHES (live PvP, 14 Dec 2026) =====
+    // js/app/live/, docs/proto-bench-v2/LIVE-PVP.md: one document per game: who plays, both decks, the moves in order and the
+    // board after the last one. Friends' honour: the rules can't see the game (each phone checks the other's moves with the
+    // engine), they hold the frame: only the two players read it (an open invite: whoever has its id), you take only the free
+    // seat, a move is added at the end only and in your own seat, and giving up hands the other the win.
+    function matchSide(s) {
+      return s is map && s.keys().hasOnly(['name', 'cards', 'finishes', 'look'])
+        && s.name is string && s.name.size() >= 1 && s.name.size() <= 20
+        && s.cards is map && s.cards.size() >= 1 && s.cards.size() <= 120
+        && s.finishes is map && s.finishes.size() <= 120 && s.look is map && s.look.size() <= 4;
+    }
+    function newMatch(d) {
+      return d.keys().hasOnly(['v', 'players', 'host', 'guest', 'status', 'moves', 'state', 'turnOf', 'turn', 'winner', 'end', 'createdAt', 'joinedAt', 'updatedAt'])
+        && d.v == 1 && d.players == [request.auth.uid] && matchSide(d.host) && d.guest == null && d.status == 'open'
+        && d.moves == [] && d.state == '' && d.turnOf == -1 && d.turn == 0 && d.winner == null && d.end == ''
+        && d.createdAt == request.time && d.joinedAt == null && d.updatedAt == request.time;
+    }
+    function joinsMatch(d) {
+      return resource.data.status == 'open' && !(request.auth.uid in resource.data.players)
+        && changed().hasOnly(['players', 'guest', 'status', 'joinedAt', 'updatedAt'])
+        && d.players == [resource.data.players[0], request.auth.uid] && matchSide(d.guest) && d.status == 'playing'
+        && d.joinedAt == request.time && d.updatedAt == request.time;
+    }
+    function matchSeat() { return resource.data.players[0] == request.auth.uid ? 0 : 1; }
+    function addsMove(d) {
+      let old = resource.data.moves; let n = old.size(); let move = d.moves[n];
+      return resource.data.status == 'playing' && request.auth.uid in resource.data.players
+        && changed().hasOnly(['moves', 'state', 'turnOf', 'turn', 'status', 'winner', 'end', 'updatedAt'])
+        && d.moves.size() == n + 1 && n < 3000 && (n == 0 || d.moves[0:n] == old)
+        && move.keys().hasOnly(['p', 'a', 'v']) && move.p == matchSeat()
+        && move.a is string && move.a.size() <= 600 && move.v is string && move.v.size() <= 40
+        && d.state is string && d.state.size() <= 400000 && d.turn is int && d.turnOf in [-1, 0, 1] && d.updatedAt == request.time
+        && ((d.status == 'playing' && d.winner == null && d.end == '')
+          || (d.status == 'done' && d.end in ['ko', 'nomosje', 'limit'] && (d.winner == null || d.winner == 0 || d.winner == 1)));
+    }
+    function givesUp(d) {
+      return resource.data.status == 'playing' && request.auth.uid in resource.data.players
+        && changed().hasOnly(['status', 'end', 'winner', 'turnOf', 'updatedAt'])
+        && d.status == 'done' && d.end == 'giveup' && d.winner == 1 - matchSeat() && d.updatedAt == request.time;
+    }
+    match /benchMatches/{id} {
+      allow get: if signedIn() && (resource.data.status == 'open' || request.auth.uid in resource.data.players);
+      allow list: if signedIn() && request.auth.uid in resource.data.players;
+      allow create: if signedIn() && newMatch(request.resource.data);
+      allow update: if signedIn() && (joinsMatch(request.resource.data) || addsMove(request.resource.data) || givesUp(request.resource.data));
+      // an invite nobody took, or a finished game a week later
+      allow delete: if signedIn() && request.auth.uid in resource.data.players && (resource.data.status == 'open'
+        || (resource.data.status == 'done' && resource.data.updatedAt < request.time - duration.value(7, 'd')));
+    }
+    // ===== END FRIEND MATCHES =====
+
     match /{document=**} { allow read, write: if false; }   // everything else is closed
   }
 }
