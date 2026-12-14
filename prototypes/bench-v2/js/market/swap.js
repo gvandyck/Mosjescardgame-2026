@@ -1,5 +1,6 @@
-/* Bench v2 Swap: players trade slabs for slabs, no coins (Gandalf, 8 Dec 2026). The rules both markets share
-   (js/market/swap-local.js, swap-fire.js). Pure.
+/* Bench v2 Swap: players trade slabs for slabs (Gandalf, 8 Dec 2026), and either side may put coins on top (14 Dec). The
+   rules both markets share (js/market/swap-local.js, swap-fire.js). Pure.
+   The coins leave your save together with the slab and are held on the board; they come back or go across with it.
    A slab you put up, or offer, LEAVES your save and is held by the swap board until a deal or until you take it back
    (there is no time limit). So it can't be sold, listed, graded, signed or handed to Daggoe meanwhile: you don't have it
    (the Slab Vault still shows it, tagged "For trade"). Everything on it (cert, No., case colour, autograph) stays on it,
@@ -29,6 +30,17 @@
     const bad = list.map((s) => why(s, now)).find(Boolean);
     return bad ? { error: bad } : { slabs: list };
   }
+  /* The coins on a post or an offer. Others write these records: anything but a whole number above 0 is none. */
+  const coinsOf = (x) => (x && Number.isInteger(x.coins) && x.coins > 0 ? x.coins : 0);
+  /* Why you can't add this many coins, or null. */
+  function coinsWhy(p, coins) {
+    if (!Number.isInteger(coins) || coins < 0) return 'Coins must be a whole number.';
+    return coins > ((p && p.coins) || 0) ? 'You do not have that many coins.' : null;
+  }
+  /* Coins onto the board (pay) or back into a save (earn). Every coin change goes through the ledger. */
+  const pay = (p, coins) => { if (coins) global.MosjesLedger.change(p, -coins, 'swap-coins'); };
+  const earn = (p, coins) => { if (coins) global.MosjesLedger.change(p, coins, 'swap-coins'); };
+
   /* Take slabs out of a vault. Like a sale: your open buys become final. */
   function take(p, ids) {
     const gone = new Set(ids);
@@ -62,5 +74,5 @@
   /* An offer counts as new again when it is made again. */
   const seenKey = (o) => o.id + ':' + o.at;
 
-  global.MosjesSwap = { cfg: C, why, pick, take, back, receive, arrived, brief, news, seenKey };
+  global.MosjesSwap = { cfg: C, why, pick, take, back, receive, arrived, brief, news, seenKey, coinsOf, coinsWhy, pay, earn };
 })(typeof window !== 'undefined' ? window : globalThis);

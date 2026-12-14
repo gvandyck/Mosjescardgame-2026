@@ -1,7 +1,7 @@
 /* Bench v2 Swap online. Same methods as js/market/swap-local.js; shared rules: js/market/swap.js.
-   - swapPosts/{id} { owner, ownerName, slab, at, status: 'open' | 'done', offer }: a slab that is up. Everyone reads them.
+   - swapPosts/{id} { owner, ownerName, slab, coins?, at, status: 'open' | 'done', offer }: a slab that is up. Everyone reads them.
    - swapOffers/{postId}_{from} { post, owner, ownerName, from, fromName, slabs, want, at, status: 'open' | 'accepted' |
-     'declined' }: the slabs offered. Only the two players read it.
+     'declined', coins? }: the slabs offered. Only the two players read it.
    A held slab is in one of these and in nobody's save. Every move is ONE transaction (js/market/fire-act.js) that takes it
    out of one place and puts it in the other, and firestore.rules check both halves, so a slab is never in two places or in
    none. Nobody writes another player's save: after a yes the offerer's own game collects the slab (F.keep, below). */
@@ -21,6 +21,12 @@
   /* Your slabs exactly as the database has them: what goes on the board must be those (firestore.rules). */
   const stored = async (tx) => { const s = await tx.get(F.ref('players/' + F.uid)); return (s.exists() && s.data().slabs) || []; };
   const asStored = (c, ids) => ids.map((id) => c.stored.find((s) => s.id === id)).filter(Boolean);
+  /* The coins of a move, with their row in the Market's own log. */
+  const coins = (c, delta, ref) => {
+    if (!delta) return;
+    (delta > 0 ? S().earn : S().pay)(c.p, Math.abs(delta));
+    F.ledger(c, delta, 'swap', ref);
+  };
   const tell = (c, entry) => c.tx.set(meRef(), { swapNews: S().news(c.mp && c.mp.swapNews, entry, c.now) }, { merge: true });
   const move = (reads, apply, player) => F.act({ world: false, player }, reads, apply);
 
@@ -46,11 +52,14 @@
     return { o, post: o && await doc(tx, postRef(o.post)), mp: await doc(tx, meRef()) };
   }, (c) => {
     if (!c.o || c.o.from !== c.uid || c.o.status !== 'accepted' || !c.post) F.stop(GONE);
+    const got = S().coinsOf(c.post);
     S().receive(c.p, [c.post.slab], c.now);
+    coins(c, got, c.post.id);
     c.tx.delete(postRef(c.post.id));
     c.tx.delete(offerRef(offerId));
-    tell(c, { kind: 'swapped', who: c.post.ownerName, got: [S().brief(c.post.slab)], gave: c.o.slabs.map(S().brief) });
-    return { done: 'Swapped! You got ' + name(c.post.slab) + ' from ' + c.post.ownerName + '.' };
+    tell(c, { kind: 'swapped', who: c.post.ownerName, got: [S().brief(c.post.slab)], gave: c.o.slabs.map(S().brief),
+      gotCoins: got, gaveCoins: S().coinsOf(c.o) });
+    return { done: 'Swapped! You got ' + name(c.post.slab) + (got ? ' and ' + got + ' coins' : '') + ' from ' + c.post.ownerName + '.' };
   });
   /* Your slabs come home: the owner said no, or the slab they were for is not up any more. */
   const reclaim = (offerId) => move(async (tx) => {
@@ -62,10 +71,12 @@
     const no = o.status === 'declined';
     const gone = o.status === 'open' && (!c.post || (c.post.status === 'done' && c.post.offer !== offerId));
     if (!no && !gone) F.stop(GONE);
+    const home = S().coinsOf(o);
     S().back(c.p, o.slabs);
+    coins(c, home, offerId);
     c.tx.delete(offerRef(offerId));
-    tell(c, { kind: no ? 'declined' : 'gone', who: o.ownerName, got: o.slabs.map(S().brief), want: o.want });
-    return { done: (no ? o.ownerName + ' said no' : name(o.want) + ' is not up any more') + ': your ' + (o.slabs.length === 1 ? 'slab is' : 'slabs are') + ' back.' };
+    tell(c, { kind: no ? 'declined' : 'gone', who: o.ownerName, got: o.slabs.map(S().brief), want: o.want, gotCoins: home });
+    return { done: (no ? o.ownerName + ' said no' : name(o.want) + ' is not up any more') + ': your ' + (o.slabs.length === 1 ? 'slab is' : 'slabs are') + ' back' + (home ? ', and your ' + home + ' coins' : '') + '.' };
   });
 
   const busy = new Set();
@@ -107,7 +118,8 @@
       const fresh = mine.reduce((a, x) => a + x.offers.filter((o) => o.isNew).length, 0) + news.filter((n) => n.isNew).length;
       return { now: F.now(), posts: posts.sort((a, b) => b.at - a.at), mine, offers: made, news, fresh };
     },
-    swapPost(slabId) {
+    swapPost(slabId, extra) {
+      const add = extra || 0;
       return move(async (tx) => ({ stored: await stored(tx) }), (c) => {
         const r = S().pick(c.p, [slabId], c.now, 1);
         if (r.error) F.stop(r.error);
@@ -115,9 +127,12 @@
         if (F.swapPosts.filter((x) => x.owner === c.uid && x.status === 'open').length >= most) F.stop('You have ' + most + ' slabs up. Take one back first.');
         const raw = asStored(c, [slabId]);
         if (!raw.length) F.stop('That slab is not saved yet. Try again.');
+        const poor = S().coinsWhy(c.p, add);
+        if (poor) F.stop(poor);
         const ref = F.fs().doc(F.col('swapPosts'));
-        const post = { owner: c.uid, ownerName: c.name, slab: raw[0], at: c.now, status: 'open' };
+        const post = Object.assign({ owner: c.uid, ownerName: c.name, slab: raw[0], at: c.now, status: 'open' }, add ? { coins: add } : {});
         S().take(c.p, [slabId]);
+        coins(c, -add, ref.id);
         c.tx.set(ref, post);
         return { post: Object.assign({ id: ref.id }, post) };
       });
@@ -126,11 +141,13 @@
       return move(async (tx) => ({ post: await doc(tx, postRef(postId)) }), (c) => {
         if (!c.post || c.post.owner !== c.uid || c.post.status !== 'open') F.stop(NOT_UP);
         S().back(c.p, [c.post.slab]);
+        coins(c, S().coinsOf(c.post), postId);
         c.tx.delete(postRef(postId));
         return { back: true };
       });
     },
-    swapOffer(postId, slabIds) {
+    swapOffer(postId, slabIds, extra) {
+      const add = extra || 0;
       const id = () => postId + '_' + F.uid;
       return move(async (tx) => ({ post: await doc(tx, postRef(postId)), old: await doc(tx, offerRef(id())), stored: await stored(tx) }), (c) => {
         if (!c.post || c.post.status !== 'open') F.stop(NOT_UP);
@@ -140,9 +157,12 @@
         if (r.error) F.stop(r.error);
         const ids = r.slabs.map((s) => s.id), raw = asStored(c, ids);
         if (raw.length !== ids.length) F.stop('That slab is not saved yet. Try again.');
-        const offer = { post: postId, owner: c.post.owner, ownerName: c.post.ownerName, from: c.uid, fromName: c.name, slabs: raw,
-          want: S().brief(c.post.slab), at: c.now, status: 'open' };
+        const poor = S().coinsWhy(c.p, add);
+        if (poor) F.stop(poor);
+        const offer = Object.assign({ post: postId, owner: c.post.owner, ownerName: c.post.ownerName, from: c.uid, fromName: c.name, slabs: raw,
+          want: S().brief(c.post.slab), at: c.now, status: 'open' }, add ? { coins: add } : {});
         S().take(c.p, ids);
+        coins(c, -add, id());
         c.tx.set(offerRef(id()), offer);
         return { offer: Object.assign({ id: id() }, offer) };
       });
@@ -153,6 +173,7 @@
         if (!c.o || c.o.from !== c.uid) F.stop(GONE);
         if (c.o.status === 'accepted') F.stop('Too late: it was just accepted!');
         S().back(c.p, c.o.slabs);
+        coins(c, S().coinsOf(c.o), offerId);
         c.tx.delete(offerRef(offerId));
         return { back: true };
       });
@@ -172,10 +193,13 @@
         const o = c.o;
         if (!o || o.owner !== c.uid || o.status !== 'open' || !c.post || c.post.status !== 'open') F.stop(GONE);
         global.MosjesBuyHold.close(c.p);
+        const got = S().coinsOf(o);
         S().receive(c.p, o.slabs, c.now);
+        coins(c, got, offerId);
         c.tx.set(postRef(o.post), Object.assign(data(c.post), { status: 'done', offer: offerId }));
         c.tx.set(offerRef(offerId), Object.assign(data(o), { status: 'accepted' }));
-        tell(c, { kind: 'swapped', who: o.fromName, got: o.slabs.map(S().brief), gave: [S().brief(c.post.slab)] });
+        tell(c, { kind: 'swapped', who: o.fromName, got: o.slabs.map(S().brief), gave: [S().brief(c.post.slab)],
+          gotCoins: got, gaveCoins: S().coinsOf(c.post) });
         return { got: o.slabs.map((s) => S().arrived(s, c.now)) };
       });
     }

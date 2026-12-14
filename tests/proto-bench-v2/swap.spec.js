@@ -254,3 +254,63 @@ test.describe('computer 1920x1080', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test('coins on top from both sides: held with the slab, back after a no, across after a yes', async ({ page }) => {
+  const errors = await twoPlayers(page);
+  const coins = async () => (await me(page)).coins;
+  const field = page.locator('.mk-confirm [data-swap-coins]');
+  const putUpFor = async (id, n) => {
+    await page.evaluate((x) => window.MosjesSlabs.open(x), id);
+    await page.locator('#screen [data-do=swap]').click();
+    await field.fill(String(n));
+    await yes(page);
+  };
+  const offerFor = async (slab, n) => {
+    await go(page, 'market-swap');
+    await page.locator('#screen [data-offer]').click();
+    await page.locator('#screen [data-slab=' + slab + ']').click();
+    await page.locator('#screen [data-go-swap]').click();
+    await field.fill(String(n));
+    await shot(page, 'swap-coins-offer-phone');
+    await yes(page);
+  };
+
+  // more than you have: nothing is put up
+  await putUpFor('a', 999999);
+  await expect(page.locator('.mk-msg')).toContainText('You do not have that many coins.');
+  expect(await ids(page)).toEqual(['a', 'b', 'r']);
+  await putUpFor('a', 200);
+  await expect(page.locator('.mk-msg')).toHaveText('It is up for trade.');
+  expect(await coins()).toBe(2800);
+
+  await as(page, 'Coert');
+  await go(page, 'market-swap');
+  await expect(page.locator('#screen .sw-tile .sw-coins')).toContainText('200');
+  await offerFor('c', 300);
+  await expect(page.locator('.mk-msg')).toContainText('Offer sent');
+  expect(await coins()).toBe(2700);
+
+  await as(page, 'Gandalf');
+  await go(page, 'market-swap');
+  await expect(page.locator('#screen .sw-offer')).toContainText('300');
+  await shot(page, 'swap-coins-owner-phone');
+  await page.locator('#screen [data-no]').click();
+  await yes(page);
+  await expect(page.locator('.mk-msg')).toContainText('You said no.');
+  await as(page, 'Coert');
+  expect(await coins()).toBe(3000);   // back after a no
+
+  await offerFor('c', 300);
+  await as(page, 'Gandalf');
+  await go(page, 'market-swap');
+  await page.locator('#screen [data-yes]').click();
+  await expect(page.locator('.mk-confirm')).toContainText('300 coins');
+  await expect(page.locator('.mk-confirm')).toContainText('200 coins');
+  await yes(page);
+  await expect(page.locator('#screen .sw-news')).toContainText('300 coins');
+  expect(await coins()).toBe(3100);
+  await as(page, 'Coert');
+  expect(await coins()).toBe(2900);
+  expect((await me(page)).ledger).toBeTruthy();
+  expect(errors).toEqual([]);
+});

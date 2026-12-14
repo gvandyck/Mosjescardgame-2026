@@ -24,7 +24,7 @@
     const p = Save.me(), now = M().now(), W = global.MosjesSwap;
     const slabs = p.slabs.slice().sort((a, b) => !!W.why(a, now) - !!W.why(b, now) || b.at - a.at);
     st.ids = st.ids.filter((id) => slabs.some((s) => s.id === id && !W.why(s, now)));
-    const target = st.post ? '<div class="glass sw-for sw-target">' + UI().slab(st.post.slab, 'var(--sw-thumb)') + '<p><span class="sw-k">' + esc(st.post.ownerName) + '’s</span>' + UI().words(st.post.slab) + '</p></div>' : '';
+    const target = st.post ? '<div class="glass sw-for sw-target">' + UI().slab(st.post.slab, 'var(--sw-thumb)') + '<p><span class="sw-k">' + esc(st.post.ownerName) + '’s</span>' + UI().words(st.post.slab) + global.MosjesSwapCoins.tag(global.MosjesSwap.coinsOf(st.post)) + '</p></div>' : '';
     el.innerHTML = '<div class="shell-page market-page swap-page">' + global.MosjesHead.bar({ title: st.post ? 'Your offer' : 'Put slabs up', back: 'market-swap', cls: 'slab-bar mk-bar', coins: p.coins }) +
       (st.msg ? '<p class="mk-msg" role="status">' + esc(st.msg) + '</p>' : '') + target +
       (slabs.length ? '<div class="tr-vault">' + slabs.map((s) => {
@@ -62,12 +62,12 @@
     if (!st.post) return UI().putUp(st.ids.slice());
     const mine = st.ids.map((id) => Save.me().slabs.find((s) => s.id === id)).filter(Boolean);
     const post = st.post, ids = st.ids.slice();
-    const yes = await global.MosjesConfirm.open({ title: 'Offer to ' + post.ownerName + '?', ok: 'Send offer',
+    const add = await global.MosjesSwapCoins.ask({ title: 'Offer to ' + post.ownerName + '?', ok: 'Send offer', have: Save.me().coins || 0,
       html: '<p>' + esc(mine.map(UI().named).join(', ')) + '</p><p>' + (mine.length === 1 ? 'It is held' : 'They are held') + ' until ' + esc(post.ownerName) + ' answers. You can take your offer back any time.</p>' });
-    if (!yes || !st) return;
+    if (add === null || !st) return;
     st.busy = true;
     render(el);
-    const r = await M().swapOffer(post.id, ids);
+    const r = await M().swapOffer(post.id, ids, add);
     if (r.error) {
       if (!st) return;
       st.busy = false; st.msg = r.error;
