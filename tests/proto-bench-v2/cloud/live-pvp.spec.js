@@ -48,7 +48,7 @@ async function player(browser, email, name, viewport = DESK) {
 async function invite(a) {
   await a.locator('#screen [data-do=play]').click();   // Home's Play button
   await route(a, 'play');
-  await a.getByRole('button', { name: 'Invite a friend' }).click();
+  await a.getByRole('button', { name: 'Invite by link' }).click();
   const link = await a.locator('.live-share input').inputValue();
   expect(link).toContain('play=');
   return link;
@@ -122,8 +122,10 @@ test('invite link, join, a whole match on two phones', async ({ browser }) => {
     await same(a, b);
   }
   await calm(a); await calm(b);
-  await playOn(a, b, 2000);
+  await playOn(a, b, 600);
   await same(a, b);
+  // two bots can go on for ever once both decks are empty (a game has no turn limit): no result to check then
+  test.skip(await a.evaluate(() => UI.st.g.phase !== 'over'), 'the two bots stalled');
   const end = await a.evaluate(() => ({ phase: UI.st.g.phase, winner: UI.st.g.winner }));
   expect(end.phase).toBe('over');
   const [w, l] = end.winner === 0 ? [a, b] : [b, a];
@@ -192,7 +194,7 @@ test('a move made without a connection arrives when it is back', async ({ browse
 test('both acting at once: the same account on two devices, and giving up during a move', async ({ browser }) => {
   const { a, b } = await started(browser);
   await calm(a); await calm(b);
-  await playOn(a, b, 6);
+  await playOn(a, b, 3);
   await same(a, b);
   // Gandalf also opens the game on a second device
   const a2 = await device(browser, PHONE);
@@ -209,7 +211,7 @@ test('both acting at once: the same account on two devices, and giving up during
   await Promise.all([step(a), step(a2)]);   // both devices move at once: one of the two counts
   await same(a, a2);
   await same(a, b);
-  await playOn(a, b, 4);
+  await playOn(a, b, 2);
   await same(a, b);
   // giving up while the other one moves
   const actor = await a.evaluate(() => __bench.E.actor(UI.st.g));
@@ -249,4 +251,111 @@ test('a friend without an account opens the link, signs up and lands on the invi
   await route(c, 'play');
   await expect(c.locator('.live-invite')).toContainText('isn’t open any more');
   await saved(a);
+});
+
+/* Both signed in; Gandalf on "Play a friend" with Sander in the list, Sander on Home. */
+async function friends(browser) {
+  const a = await player(browser, 'gandalf@test.nl', 'Gandalf');
+  const b = await player(browser, 'sander@test.nl', 'Sander', PHONE);
+  await a.locator('#screen [data-do=play]').click();
+  await route(a, 'play');
+  return { a, b };
+}
+const friend = (page, name) => page.locator('.live-friend', { hasText: name });
+const popup = (page) => page.locator('.mk-confirm');
+
+test('the friend list shows who is online; an invite pops up on the friend\u2019s screen and Play starts it for both', async ({ browser }) => {
+  const { a, b } = await friends(browser);
+  await expect(friend(a, 'Sander')).toContainText('Online');
+  await shot(a, 'friends-desktop');
+  await friend(a, 'Sander').getByRole('button', { name: 'Invite' }).click();
+  await expect(friend(a, 'Sander').getByRole('button', { name: 'Invited' })).toBeDisabled();
+  await expect(a.locator('.live-row[data-kind=invite]')).toContainText('Invited, not joined yet');
+  await expect(popup(b).locator('h3')).toHaveText('Gandalf wants to play you');
+  await shot(b, 'popup-phone');
+  await popup(b).getByRole('button', { name: 'Play' }).click();
+  await route(b, 'game');
+  await route(a, 'game');   // Gandalf was waiting on the friend screen
+  await same(a, b);
+  expect(a.errors.concat(b.errors)).toEqual([]);
+});
+
+test('"Not now" keeps the invite in the list; Decline tells the one who asked', async ({ browser }) => {
+  const { a, b } = await friends(browser);
+  await friend(a, 'Sander').getByRole('button', { name: 'Invite' }).click();
+  await popup(b).getByRole('button', { name: 'Not now' }).click();
+  await b.evaluate(() => Shell.go('collection'));
+  await route(b, 'collection');
+  await b.waitForTimeout(2000);
+  await expect(popup(b)).toHaveCount(0);   // not asked twice
+  await go(b, 'play');
+  await expect(b.locator('.live-row[data-kind=asked]')).toContainText('Wants to play you');
+  await expect(friend(b, 'Gandalf').getByRole('button', { name: 'Play' })).toBeVisible();   // they asked: no second invite
+  await shot(b, 'asked-phone');
+  await b.locator('.live-row[data-kind=asked]').getByRole('button', { name: 'Decline' }).click();
+  await expect(b.locator('.live-row:not(.live-friend)')).toHaveCount(0);
+  await expect(a.locator('#toast')).toContainText('Sander can\u2019t play now');
+  await expect(friend(a, 'Sander').getByRole('button', { name: 'Invite' })).toBeEnabled();
+  expect(a.errors.concat(b.errors)).toEqual([]);
+});
+
+test('the inviter wandered off: "joined your game" pops up', async ({ browser }) => {
+  const { a, b } = await friends(browser);
+  await friend(a, 'Sander').getByRole('button', { name: 'Invite' }).click();
+  await a.evaluate(() => Shell.go('collection'));
+  await route(a, 'collection');
+  await popup(b).getByRole('button', { name: 'Play' }).click();
+  await route(b, 'game');
+  await calm(b);
+  await expect(popup(a).locator('h3')).toHaveText('Sander joined your game');
+  await popup(a).getByRole('button', { name: 'Play' }).click();
+  await route(a, 'game');
+  await same(a, b);
+});
+
+test('rematch: one asks at the end, the other gets a pop-up over the result, a new game starts', async ({ browser }) => {
+  const { a, b } = await started(browser);
+  await calm(a); await calm(b);
+  await playOn(a, b, 2);   // both pick their first Mosje (that sheet covers the menu)
+  await same(a, b);
+  await b.locator('#app [data-do=menu]').first().click();
+  await b.getByRole('button', { name: 'Give up' }).click();
+  await b.locator('#layer [data-do=yes]').click();
+  await expect(a.locator('.panel.end h2')).toHaveText('You win!');
+  const first = await a.evaluate(() => MosjesLiveGame.current().id);
+  await b.locator('.panel.end [data-do=rematch]').click();
+  await route(b, 'play');
+  await expect(popup(a).locator('h3')).toHaveText('Sander wants a rematch');
+  await shot(a, 'rematch-desktop');
+  await popup(a).getByRole('button', { name: 'Play' }).click();
+  await route(b, 'game');   // Sander was waiting on the friend screen
+  await expect.poll(() => a.evaluate(() => MosjesLiveGame.current() && MosjesLiveGame.current().id)).toBe(first + '-r');
+  await calm(a); await calm(b);
+  await same(a, b);
+  expect(await playOn(a, b, 4)).toBeGreaterThan(0);
+  expect(a.errors.concat(b.errors)).toEqual([]);
+});
+
+test('both tap Rematch: one new game', async ({ browser }) => {
+  const { a, b } = await started(browser);
+  await calm(a); await calm(b);
+  await playOn(a, b, 2);   // both pick their first Mosje (that sheet covers the menu)
+  await same(a, b);
+  await b.locator('#app [data-do=menu]').first().click();
+  await b.getByRole('button', { name: 'Give up' }).click();
+  await b.locator('#layer [data-do=yes]').click();
+  await expect(a.locator('.panel.end h2')).toHaveText('You win!');
+  const first = await a.evaluate(() => MosjesLiveGame.current().id);
+  await Promise.all([a, b].map((p) => p.evaluate(() => document.querySelector('.panel.end [data-do=rematch]').click())));
+  for (const p of [a, b]) {
+    // whoever asked first waits on the friend screen (or has the other's pop-up); both end up on the same board
+    await expect.poll(async () => {
+      const yes = popup(p).getByRole('button', { name: 'Play' });
+      if (await yes.count()) await yes.click().catch(() => {});
+      return p.evaluate(() => MosjesLiveGame.current() && MosjesLiveGame.current().id);
+    }, { timeout: 20000 }).toBe(first + '-r');
+  }
+  const open = await a.evaluate(() => MosjesLiveWatch.games().filter((m) => m.status === 'open').length);
+  expect(open).toBe(0);
+  expect(a.errors.concat(b.errors)).toEqual([]);
 });

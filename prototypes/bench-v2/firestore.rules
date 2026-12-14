@@ -765,24 +765,33 @@ service cloud.firestore {
     // ===== FRIEND MATCHES (live PvP, 14 Dec 2026) =====
     // js/app/live/, docs/proto-bench-v2/LIVE-PVP.md: one document per game: who plays, both decks, the moves in order and the
     // board after the last one. Friends' honour: the rules can't see the game (each phone checks the other's moves with the
-    // engine), they hold the frame: only the two players read it (an open invite: whoever has its id), you take only the free
-    // seat, a move is added at the end only and in your own seat, and giving up hands the other the win.
+    // engine), they hold the frame: only the two players read it (an open link invite: whoever has its id), you take only the
+    // free seat (an invite by name: only that friend), a move is added at the end only and in your own seat, and giving up hands the other the win.
     function matchSide(s) {
       return s is map && s.keys().hasOnly(['name', 'cards', 'finishes', 'look'])
         && s.name is string && s.name.size() >= 1 && s.name.size() <= 20
         && s.cards is map && s.cards.size() >= 1 && s.cards.size() <= 120
         && s.finishes is map && s.finishes.size() <= 120 && s.look is map && s.look.size() <= 4;
     }
+    // for whoever has the link, or (the friend list) for one friend: their uid is the second player from the start
+    function linkInvite(d) { return d.players == [request.auth.uid] && !('toName' in d); }
+    function friendInvite(d) {
+      return d.players is list && d.players.size() == 2 && d.players[0] == request.auth.uid
+        && d.players[1] is string && d.players[1] != request.auth.uid && d.players[1].size() <= 128
+        && d.toName is string && d.toName.size() >= 1 && d.toName.size() <= 20;
+    }
     function newMatch(d) {
-      return d.keys().hasOnly(['v', 'players', 'host', 'guest', 'status', 'moves', 'state', 'turnOf', 'turn', 'winner', 'end', 'createdAt', 'joinedAt', 'updatedAt'])
-        && d.v == 1 && d.players == [request.auth.uid] && matchSide(d.host) && d.guest == null && d.status == 'open'
+      return d.keys().hasOnly(['v', 'players', 'host', 'guest', 'status', 'moves', 'state', 'turnOf', 'turn', 'winner', 'end', 'createdAt', 'joinedAt', 'updatedAt', 'toName'])
+        && d.v == 1 && (linkInvite(d) || friendInvite(d)) && matchSide(d.host) && d.guest == null && d.status == 'open'
         && d.moves == [] && d.state == '' && d.turnOf == -1 && d.turn == 0 && d.winner == null && d.end == ''
         && d.createdAt == request.time && d.joinedAt == null && d.updatedAt == request.time;
     }
     function joinsMatch(d) {
-      return resource.data.status == 'open' && !(request.auth.uid in resource.data.players)
-        && changed().hasOnly(['players', 'guest', 'status', 'joinedAt', 'updatedAt'])
-        && d.players == [resource.data.players[0], request.auth.uid] && matchSide(d.guest) && d.status == 'playing'
+      let p = resource.data.players;
+      return resource.data.status == 'open' && changed().hasOnly(['players', 'guest', 'status', 'joinedAt', 'updatedAt'])
+        && ((p.size() == 1 && p[0] != request.auth.uid && d.players == [p[0], request.auth.uid])
+          || (p.size() == 2 && p[1] == request.auth.uid && d.players == p))
+        && matchSide(d.guest) && d.status == 'playing'
         && d.joinedAt == request.time && d.updatedAt == request.time;
     }
     function matchSeat() { return resource.data.players[0] == request.auth.uid ? 0 : 1; }
@@ -803,13 +812,21 @@ service cloud.firestore {
         && d.status == 'done' && d.end == 'giveup' && d.winner == 1 - matchSeat() && d.updatedAt == request.time;
     }
     match /benchMatches/{id} {
-      allow get: if signedIn() && (resource.data.status == 'open' || request.auth.uid in resource.data.players);
+      allow get: if signedIn() && ((resource.data.status == 'open' && resource.data.players.size() == 1) || request.auth.uid in resource.data.players);
       allow list: if signedIn() && request.auth.uid in resource.data.players;
       allow create: if signedIn() && newMatch(request.resource.data);
       allow update: if signedIn() && (joinsMatch(request.resource.data) || addsMove(request.resource.data) || givesUp(request.resource.data));
       // an invite nobody took, or a finished game a week later
       allow delete: if signedIn() && request.auth.uid in resource.data.players && (resource.data.status == 'open'
         || (resource.data.status == 'done' && resource.data.updatedAt < request.time - duration.value(7, 'd')));
+    }
+    // Who is online, for the friend list: "I'm here", stamped by the database once a minute while the game is on your screen.
+    function shortText(k) { return request.resource.data.get(k, '') is string && request.resource.data.get(k, '').size() <= 60; }
+    match /benchOnline/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isMe(uid) && request.resource.data.keys().hasOnly(['at', 'pic', 'frame'])
+        && request.resource.data.at == request.time && shortText('pic') && shortText('frame');
+      allow delete: if isMe(uid);
     }
     // ===== END FRIEND MATCHES =====
 
