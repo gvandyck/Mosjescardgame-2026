@@ -10,7 +10,7 @@
   UI.fxOver = function (s) {
     if (UI.animMode() === 'off' || s.winner === null || s.winner === undefined) return false;
     const mode = UI.st.mode;
-    const mine = mode === 'bot' || !!UI.st.auto;   // vs Bot and Auto battle (seat 0 = your deck): your own win or loss
+    const mine = mode === 'bot' || mode === 'live' || !!UI.st.auto;   // vs Bot, a friend match and Auto battle: your own win or loss
     const win = mine ? s.winner === UI.st.viewer : true; // hot seat and Bot vs Bot celebrate the winner
     const reward = UI.st.reward;
     const coins = Number(reward && reward.coins) || 0;

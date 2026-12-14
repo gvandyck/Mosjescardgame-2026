@@ -1,0 +1,21 @@
+/* Bench v2: #play, "Play a friend". Built on mosjes-ui.css + shell.css (Midnight Glass); fill and space, no borders. */
+.live { gap: 16px; max-width: 760px; margin: 0 auto; }
+.live-box { border: 0; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.live-box p { margin: 0; line-height: 1.45; }
+.live-box h2, .live-box h3 { margin: 0; font: 800 18px/1.2 var(--font-head); }
+.live-box .eyebrow { margin: 0; }
+.live-box .dmuted { color: var(--ui-muted); }
+.live-box > .btn { align-self: flex-start; min-height: 44px; }
+.live-invite { box-shadow: 0 0 28px rgba(255, 90, 70, .28); }
+.live-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.live-box ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.live-row { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, .05); }
+.live-row[data-kind="yours"], .live-row[data-kind="ready"] { background: rgba(255, 255, 255, .1); }
+.live-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.live-who { flex: 1; min-width: 110px; }
+.live-who b { display: block; font: 800 16px/1.2 var(--font-head); overflow-wrap: anywhere; }
+.live-who small { display: block; margin-top: 3px; color: var(--ui-muted); font-size: 13px; }
+.live-btns { display: flex; gap: 8px; }
+.live-btns .btn, .live-share .btn, .live-actions .btn { min-height: 44px; }
+.live-share { display: flex; flex-wrap: wrap; gap: 8px; }
+.live-share input { flex: 1 1 100%; min-width: 0; padding: 10px 12px; border: 0; border-radius: 12px; background: rgba(0, 0, 0, .28); color: inherit; font: 13px/1.3 var(--font-body, inherit); }
