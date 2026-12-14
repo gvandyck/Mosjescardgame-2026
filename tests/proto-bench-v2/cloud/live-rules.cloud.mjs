@@ -110,3 +110,47 @@ describe('friend match rules: playing', () => {
     await assertSucceeds(deleteDoc(m('gan', 'm2')));
   });
 });
+
+describe('friend match rules: an invite by name (the friend list)', () => {
+  const byName = (o = {}) => fresh('gan', { players: ['gan', 'san'], toName: 'Sander', ...o });
+  const take = (o = {}) => ({ guest: side('Sander'), status: 'playing', joinedAt: serverTimestamp(), updatedAt: serverTimestamp(), ...o });
+
+  it('you invite one friend: both of you in it, their name with it', async () => {
+    await assertSucceeds(setDoc(m('gan'), byName()));
+    await assertFails(setDoc(m('gan', 'm2'), byName({ players: ['san', 'gan'] })));
+    await assertFails(setDoc(m('gan', 'm3'), byName({ players: ['gan', 'gan'] })));
+    await assertFails(setDoc(m('gan', 'm4'), byName({ players: ['gan', 'san', 'tom'] })));
+    await assertFails(setDoc(m('gan', 'm5'), byName({ toName: 'x'.repeat(21) })));
+    await assertFails(setDoc(m('gan', 'm6'), fresh('gan', { toName: 'Sander' })));   // a link invite has no name on it
+  });
+  it('only that friend reads it, takes it or says no', async () => {
+    await setDoc(m('gan'), byName());
+    await assertSucceeds(getDocs(query(collection(as('san'), 'benchMatches'), where('players', 'array-contains', 'san'))));
+    await assertFails(getDoc(m('tom')));
+    await assertFails(updateDoc(m('tom'), take({ players: ['gan', 'tom'] })));
+    await assertFails(updateDoc(m('gan'), take()));                                  // not your own invite
+    await assertFails(updateDoc(m('san'), take({ players: ['gan', 'tom'] })));
+    await assertFails(deleteDoc(m('tom')));
+    await assertSucceeds(updateDoc(m('san'), take()));
+    await setDoc(m('gan', 'm2'), byName());
+    await assertSucceeds(deleteDoc(m('san', 'm2')));
+  });
+  it('the second one to make the same rematch is refused', async () => {
+    await assertSucceeds(setDoc(m('gan', 'x-r'), byName()));
+    await assertFails(setDoc(m('san', 'x-r'), fresh('san', { players: ['san', 'gan'], toName: 'Gandalf' })));
+  });
+});
+
+describe('friend match rules: who is online', () => {
+  const here = (uid, who = uid) => doc(as(who), 'benchOnline/' + uid);
+  it('you say it for yourself, at the database time; everyone signed in reads it', async () => {
+    await assertSucceeds(setDoc(here('gan'), { at: serverTimestamp(), pic: '', frame: '' }));
+    await assertSucceeds(setDoc(here('gan'), { at: serverTimestamp() }));
+    await assertFails(setDoc(here('gan', 'san'), { at: serverTimestamp() }));
+    await assertFails(setDoc(here('gan'), { at: Timestamp.fromMillis(Date.now() + 86400000) }));
+    await assertFails(setDoc(here('gan'), { at: serverTimestamp(), name: 'x' }));
+    await assertFails(setDoc(here('gan'), { at: serverTimestamp(), pic: 'x'.repeat(61) }));
+    await assertSucceeds(getDocs(collection(as('san'), 'benchOnline')));
+    await assertFails(getDocs(collection(env.unauthenticatedContext().firestore(), 'benchOnline')));
+  });
+});

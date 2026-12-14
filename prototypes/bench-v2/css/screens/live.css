@@ -16,6 +16,9 @@
 .live-who b { display: block; font: 800 16px/1.2 var(--font-head); overflow-wrap: anywhere; }
 .live-who small { display: block; margin-top: 3px; color: var(--ui-muted); font-size: 13px; }
 .live-btns { display: flex; gap: 8px; }
+.live-friend .live-who small::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: rgba(255, 255, 255, .22); }
+.live-friend[data-online] .live-who small { color: var(--ui-accent); }
+.live-friend[data-online] .live-who small::before { background: var(--ui-accent); box-shadow: 0 0 8px var(--ui-accent); }
 .live-btns .btn, .live-share .btn, .live-actions .btn { min-height: 44px; }
 .live-share { display: flex; flex-wrap: wrap; gap: 8px; }
 .live-share a.btn { display: inline-flex; align-items: center; text-decoration: none; }

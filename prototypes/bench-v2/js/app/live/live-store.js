@@ -18,11 +18,14 @@
       pending: !!(snap.metadata && snap.metadata.hasPendingWrites), cached: !!(snap.metadata && snap.metadata.fromCache) });
   }
 
-  /* A new open match with your side in it → its id (also the secret in the invite link). */
-  async function create(side) {
-    const r = api().fs.doc(col());
-    await api().fs.setDoc(r, { v: 1, players: [uid()], host: side, guest: null, status: 'open', moves: [], state: '',
-      turnOf: -1, turn: 0, winner: null, end: '', createdAt: now(), joinedAt: null, updatedAt: now() });
+  const gone = new Set();   // matches taken away from this phone
+  /* A new open match with your side in it → its id. Without `to` it's for whoever has the link (the id is the secret);
+     with to = { uid, name } only that friend can take it. `id` fixes the id (a rematch). */
+  async function create(side, to, id) {
+    const r = id ? ref(id) : api().fs.doc(col());
+    await api().fs.setDoc(r, Object.assign({ v: 1, players: to ? [uid(), to.uid] : [uid()], host: side, guest: null, status: 'open', moves: [],
+      state: '', turnOf: -1, turn: 0, winner: null, end: '', createdAt: now(), joinedAt: null, updatedAt: now() }, to ? { toName: to.name } : null));
+    gone.delete(r.id);
     return r.id;
   }
   /* The match, or null when it isn't there or isn't yours to read. */
@@ -51,7 +54,19 @@
   /* A move (MosjesLiveRules.after). Resolves when the database took it; rejects when it refused. */
   const send = (id, patch) => api().fs.updateDoc(ref(id), Object.assign({ updatedAt: now() }, patch));
   const giveUp = (id, seat) => api().fs.updateDoc(ref(id), { status: 'done', end: 'giveup', winner: 1 - seat, turnOf: -1, updatedAt: now() });
-  const cancel = (id) => api().fs.deleteDoc(ref(id));
+  const cancel = (id) => { gone.add(id); return api().fs.deleteDoc(ref(id)); };
+  const cancelled = (id) => gone.has(id);
 
-  global.MosjesLiveStore = { ready, uid, create, get, join, watch, mine, send, giveUp, cancel };
+  /* "I'm here": benchOnline/{uid}, the time set by the database. */
+  const beat = (look) => api().fs.setDoc(api().fs.doc(api().db, 'benchOnline', uid()), Object.assign({ at: now() }, look));
+  /* cb({ uid: { at, pic, frame } }) on every change; returns a stop function. */
+  function watchOnline(cb) {
+    return api().fs.onSnapshot(api().fs.collection(api().db, 'benchOnline'), (s) => {
+      const map = {};
+      s.docs.forEach((x) => { const d = x.data(); map[x.id] = { at: millis(d.at) || Date.now(), pic: d.pic, frame: d.frame }; });
+      cb(map);
+    }, (e) => console.warn('[live] online', e && e.code));
+  }
+
+  global.MosjesLiveStore = { ready, uid, create, get, join, watch, mine, send, giveUp, cancel, cancelled, beat, watchOnline };
 })(window, window.MosjesSave);
