@@ -307,3 +307,91 @@ test('a hand-made entry with a card that does not exist is left off: the tab kee
   await expect(a.locator('.sw-offer h3')).toHaveText(['Coert offers'], { timeout: 20000 });
   expect(a.errors).toEqual([]);
 });
+
+test('coins on top, online: held on the board, moved by the game with the slabs, and no write may lose or print them', async ({ browser, request }) => {
+  const a = await join(browser, 'gandalf@test.nl', 'Gandalf', MINE);
+  const b = await join(browser, 'coert@test.nl', 'Coert', THEIRS);
+  for (const p of [a, b]) { await p.evaluate(() => MosjesSave.changeMe((s) => { s.coins = 3000; })); await saved(p); }
+  const coins = async (name) => (await player(request, name)).coins;
+  await call(a, 'getWeeklyDeals');
+  const all = await everywhere(request);
+
+  // Gandalf puts a slab up with 500 coins, through the screens
+  await a.evaluate(() => MosjesSlabs.open('a'));
+  await a.locator('#screen [data-do=swap]').click();
+  await a.locator('.mk-confirm [data-swap-coins]').fill('500');
+  await yes(a);
+  await expect(a.locator('.mk-msg')).toHaveText('It is up for trade.', { timeout: 20000 });
+  await saved(a);
+  expect(await coins('Gandalf')).toBe(2500);
+  const [post] = await docs(request, 'swapPosts');
+  expect(post.coins).toBe(500);
+
+  // Coert offers five slabs and 900 coins (the biggest write the rules get)
+  await call(b, 'getSwaps');
+  const id = (await b.evaluate(() => MarketService.getSwaps())).posts[0].id;
+  const off = await call(b, 'swapOffer', id, ['a', 'c1', 'c2', 'c3', 'c4'], 900);
+  expect(off.error).toBeUndefined();
+  await saved(b);
+  expect(await coins('Coert')).toBe(2100);
+
+  // written by hand: a yes that leaves the coins behind (an old tab), and posts that do not pay their coins
+  const hand = await a.evaluate(async ([postId, offerId]) => {
+    const A = MosjesSave.cloud.api(), fs = A.fs, ref = (path) => fs.doc(A.db, path), uid = A.uid();
+    const meRef = ref('players/' + uid), me = (await fs.getDoc(meRef)).data();
+    const post = (await fs.getDoc(ref('swapPosts/' + postId))).data(), offer = (await fs.getDoc(ref('swapOffers/' + offerId))).data();
+    const write = (fn) => { const w = fs.writeBatch(A.db); fn(w); return w.commit().then(() => 'ALLOWED', (e) => e.code); };
+    const got = offer.slabs.map((s) => Object.assign({}, s, { at: 2, swapped: 2 }));
+    const free = me.slabs[0];
+    return {
+      yesWithoutCoins: await write((w) => {
+        w.update(ref('swapOffers/' + offerId), { status: 'accepted' });
+        w.update(ref('swapPosts/' + postId), { status: 'done', offer: offerId });
+        w.update(meRef, { slabs: me.slabs.concat(got) });
+      }),
+      takeDownWithoutCoins: await write((w) => { w.delete(ref('swapPosts/' + postId)); w.update(meRef, { slabs: me.slabs.concat(post.slab) }); }),
+      coinsNotPaid: await write((w) => {
+        w.set(ref('swapPosts/y1'), { owner: uid, ownerName: 'Gandalf', slab: free, at: 1, status: 'open', coins: 100 });
+        w.update(meRef, { slabs: me.slabs.slice(1) });
+      }),
+      lessThanNothing: await write((w) => {
+        w.set(ref('swapPosts/y2'), { owner: uid, ownerName: 'Gandalf', slab: free, at: 1, status: 'open', coins: -100 });
+        w.update(meRef, { slabs: me.slabs.slice(1), coins: me.coins + 100 });
+      })
+    };
+  }, [id, off.offer.id]);
+  expect(hand).toEqual(Object.fromEntries(Object.keys(hand).map((k) => [k, 'permission-denied'])));
+  expect(await everywhere(request)).toEqual(all);
+  a.refused.length = 0;
+
+  // the real yes, through the screens; Coert's game collects the slab and the 500 coins
+  await go(a, 'market-swap');
+  await a.locator('[data-yes]').click({ timeout: 20000 });
+  await expect(a.locator('.mk-confirm')).toContainText('900 coins');
+  await yes(a);
+  await expect(a.locator('.sw-news')).toContainText('900 coins', { timeout: 20000 });
+  await saved(a);
+  expect(await coins('Gandalf')).toBe(3400);
+  await b.goto(URL);
+  await expect.poll(() => coins('Coert'), { timeout: 30000 }).toBe(2600);
+  await expect.poll(async () => (await docs(request, 'swapPosts')).length + (await docs(request, 'swapOffers')).length).toBe(0);
+  expect(await everywhere(request)).toEqual(all);
+
+  // a no sends the coins home, and taking a slab down returns yours
+  const up = await call(a, 'swapPost', 'c1', 250);
+  expect(up.error).toBeUndefined();
+  await saved(a);
+  await call(b, 'getSwaps');
+  const off2 = await call(b, 'swapOffer', up.post.id, ['c5'], 100);
+  expect(off2.error).toBeUndefined();
+  await saved(b);
+  expect([await coins('Gandalf'), await coins('Coert')]).toEqual([3150, 2500]);
+  await expect.poll(async () => (await call(a, 'swapDecline', off2.offer.id)).declined, { timeout: 20000 }).toBe(true);
+  await expect.poll(() => coins('Coert'), { timeout: 30000 }).toBe(2600);
+  expect((await call(a, 'swapUnpost', up.post.id)).back).toBe(true);
+  await saved(a);
+  expect(await coins('Gandalf')).toBe(3400);
+  expect((await call(a, 'swapPost', 'c1', 100000)).error).toBe('You do not have that many coins.');
+  expect(await everywhere(request)).toEqual(all);
+  expect(a.errors).toEqual([]); expect(b.errors).toEqual([]);
+});

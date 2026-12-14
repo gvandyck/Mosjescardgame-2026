@@ -15,6 +15,9 @@
   const grade = (s) => U().gradeText(s.grade, s.finish || 'normal') + (s.ruil ? ' · Traded Slab' : '');
   const named = (s) => U().cardName(s.cardId) + ' ' + s.grade;
   const list = (slabs) => slabs.map(named).join(', ');
+  const coinsOf = (x) => global.MosjesSwap.coinsOf(x);
+  const tag = (n) => global.MosjesSwapCoins.tag(n);
+  const plus = (n) => (n > 0 ? ' + ' + U().num(n) + ' coins' : '');
   const look = (s, where, label, w) => '<button class="mk-look-btn" data-look="' + esc(where) + '" aria-label="' + esc('Look closer: ' + (label || U().cardName(s.cardId))) + '">' + slab(s, w) + '</button>';
   /* The name and grade under a slab. Their own classes: a slab's label has its own <b>, <span> and <small>. */
   const words = (s) => '<b class="sw-n">' + esc(U().cardName(s.cardId)) + '</b><small class="sw-g">' + esc(grade(s)) + '</small>';
@@ -23,8 +26,8 @@
   /* ---------- offers on your slabs ---------- */
   function offerCard(post, o) {
     return '<article class="glass sw-offer' + (o.isNew ? ' is-new' : '') + '"><h3>' + esc(o.fromName) + ' offers</h3>' +
-      '<div class="sw-row">' + o.slabs.map((s, i) => '<figure>' + look(s, 'in:' + o.id + ':' + i) + '<figcaption>' + words(s) + '</figcaption></figure>').join('') + '</div>' +
-      '<div class="sw-for">' + look(post.slab, 'mine:' + post.id, null, 'var(--sw-thumb)') + '<p><span class="sw-k">for your</span>' + words(post.slab) + '</p></div>' +
+      '<div class="sw-row">' + o.slabs.map((s, i) => '<figure>' + look(s, 'in:' + o.id + ':' + i) + '<figcaption>' + words(s) + '</figcaption></figure>').join('') + '</div>' + tag(coinsOf(o)) +
+      '<div class="sw-for">' + look(post.slab, 'mine:' + post.id, null, 'var(--sw-thumb)') + '<p><span class="sw-k">for your</span>' + words(post.slab) + tag(coinsOf(post)) + '</p></div>' +
       '<div class="sw-btns"><button class="btn big" data-no="' + esc(o.id) + '">No thanks</button><button class="btn primary big" data-yes="' + esc(o.id) + '">Swap</button></div></article>';
   }
   function offersBlock(mine) {
@@ -34,10 +37,10 @@
 
   /* ---------- what happened ---------- */
   function line(n) {
-    if (n.kind === 'swapped') return '<b>Swapped with ' + esc(n.who) + '</b><span>You got ' + esc(list(n.got)) + '. You gave ' + esc(list(n.gave || [])) + '.</span>';
+    if (n.kind === 'swapped') return '<b>Swapped with ' + esc(n.who) + '</b><span>You got ' + esc(list(n.got) + plus(n.gotCoins)) + '. You gave ' + esc(list(n.gave || []) + plus(n.gaveCoins)) + '.</span>';
     const want = n.want ? U().cardName(n.want.cardId) : 'that slab';
     return '<b>' + (n.kind === 'declined' ? esc(n.who) + ' said no' : esc(want) + ' is not up any more') + '</b><span>' +
-      (n.kind === 'declined' ? 'Your offer for ' + esc(want) + '. ' : '') + 'Back in your vault: ' + esc(list(n.got)) + '.</span>';
+      (n.kind === 'declined' ? 'Your offer for ' + esc(want) + '. ' : '') + 'Back in your vault: ' + esc(list(n.got) + plus(n.gotCoins)) + '.</span>';
   }
   function newsBlock(news) {
     if (!news.length) return '';
@@ -48,7 +51,7 @@
   /* ---------- what others put up ---------- */
   function upBlock(posts) {
     return '<section aria-label="Up for trade">' + head('Up for trade', posts.length ? String(posts.length) : '') +
-      (posts.length ? '<div class="sw-grid">' + posts.map((p) => '<article class="glass sw-tile">' + look(p.slab, 'up:' + p.id) + words(p.slab) + '<i>from ' + esc(p.ownerName) + '</i>' +
+      (posts.length ? '<div class="sw-grid">' + posts.map((p) => '<article class="glass sw-tile">' + look(p.slab, 'up:' + p.id) + words(p.slab) + tag(coinsOf(p)) + '<i>from ' + esc(p.ownerName) + '</i>' +
         (p.offered ? '<button class="btn small" disabled>You made an offer</button>' : '<button class="btn small primary" data-offer="' + esc(p.id) + '">Offer slabs</button>') + '</article>').join('') + '</div>'
         : '<p class="glass sw-none">No slabs from others yet.</p>') + '</section>';
   }
@@ -56,12 +59,12 @@
   /* ---------- yours ---------- */
   function yoursBlock(mine, offers) {
     if (!mine.length && !offers.length) return '';
-    const up = mine.map((p) => '<article class="glass sw-tile">' + look(p.slab, 'mine:' + p.id) + words(p.slab) +
+    const up = mine.map((p) => '<article class="glass sw-tile">' + look(p.slab, 'mine:' + p.id) + words(p.slab) + tag(coinsOf(p)) +
       '<i>' + (p.offers.length ? p.offers.length + (p.offers.length === 1 ? ' offer' : ' offers') : 'No offers yet') + '</i>' +
       '<button class="btn small" data-unpost="' + esc(p.id) + '">Take back</button></article>').join('');
     const out = offers.map((o) => '<article class="glass sw-mine"><h3>Your offer to ' + esc(o.ownerName) + '</h3>' +
-      '<div class="sw-row">' + o.slabs.map((s, i) => '<figure>' + look(s, 'out:' + o.id + ':' + i, null, 'var(--sw-thumb)') + '<figcaption>' + words(s) + '</figcaption></figure>').join('') + '</div>' +
-      '<p class="sw-want">for ' + esc(U().cardName(o.want.cardId) + ' · ' + grade(o.want)) + '</p>' +
+      '<div class="sw-row">' + o.slabs.map((s, i) => '<figure>' + look(s, 'out:' + o.id + ':' + i, null, 'var(--sw-thumb)') + '<figcaption>' + words(s) + '</figcaption></figure>').join('') + '</div>' + tag(coinsOf(o)) +
+      '<p class="sw-want">for ' + esc(U().cardName(o.want.cardId) + ' · ' + grade(o.want) + plus(coinsOf(o.target))) + '</p>' +
       '<button class="btn small" data-withdraw="' + esc(o.id) + '">Take back</button></article>').join('');
     return '<section aria-label="Yours">' + head('Yours') + (up ? '<div class="sw-grid">' + up + '</div>' : '') + (out ? '<div class="sw-outs">' + out + '</div>' : '') + '</section>';
   }
@@ -126,7 +129,7 @@
     }
     const others = post.offers.length - 1;
     const yes = await global.MosjesConfirm.open({ title: 'Swap with ' + o.fromName + '?', ok: 'Swap', cancel: 'Not yet',
-      html: '<p>You give ' + esc(named(post.slab)) + '.</p><p>You get ' + esc(list(o.slabs)) + '.</p>' + (others ? '<p>The other ' + (others === 1 ? 'offer goes' : 'offers go') + ' back.</p>' : '') });
+      html: '<p>You give ' + esc(named(post.slab) + plus(coinsOf(post))) + '.</p><p>You get ' + esc(list(o.slabs) + plus(coinsOf(o))) + '.</p>' + (others ? '<p>The other ' + (others === 1 ? 'offer goes' : 'offers go') + ' back.</p>' : '') });
     if (yes) run(el, () => M().swapAccept(id), 'Swapped! ' + (o.slabs.length === 1 ? 'The slab is' : 'The slabs are') + ' in your vault.');
   }
 
@@ -138,12 +141,14 @@
     const list = all.map((id) => mine.find((y) => y.id === id)).filter(Boolean);
     if (!list.length) return false;
     const one = list.length === 1;
-    const yes = await global.MosjesConfirm.open({ title: one ? 'Put it up for trade?' : 'Put ' + list.length + ' slabs up for trade?', ok: 'Put ' + (one ? 'it' : 'them') + ' up',
+    const have = Save.me().coins || 0;
+    const add = await global.MosjesSwapCoins.ask({ title: one ? 'Put it up for trade?' : 'Put ' + list.length + ' slabs up for trade?', ok: 'Put ' + (one ? 'it' : 'them') + ' up',
+      label: one ? 'Add coins' : 'Add coins to each', have,
       html: '<p>' + esc(list.map(named).join(', ')) + '. Others can offer slabs for ' + (one ? 'it' : 'each one') + '. You can take ' + (one ? 'it' : 'them') + ' back any time.</p>' });
-    if (!yes) return false;
-    let up = 0, error = '';
-    for (const s of list) {
-      const r = await M().swapPost(s.id);
+    if (add === null) return false;
+    let up = 0, error = add * list.length > have ? 'You do not have that many coins.' : '';
+    for (const s of error ? [] : list) {
+      const r = await M().swapPost(s.id, add);
       if (r.error) { error = r.error; break; }
       up++;
     }

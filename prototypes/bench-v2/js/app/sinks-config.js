@@ -14,7 +14,7 @@
       shareDays: 7,    // days of everyone's totals Gandalf can look at (ledgerTotals/{uid})
       /* Every reason a coin change may carry. Sinks are 'sink:<name>' (rent is 'sink:rent') and need no line here. */
       reasons: ['win', 'auto', 'spin', 'gift', 'godmode', 'pack', 'grading', 'express', 'sell', 'buy', 'friend-sell', 'friend-buy',
-        'deal', 'trade', 'undo'],
+        'deal', 'trade', 'undo', 'swap-coins'],
       uncounted: ['godmode']   // playtest top-ups stay out of the totals
     },
     /* Phase 1: the player level (js/app/level*.js). Gandalf, 8 Dec: playing earns by far the most XP, because trading

@@ -695,14 +695,21 @@ service cloud.firestore {
     }
     function swapPost(id) { return get(/databases/$(db)/documents/swapPosts/$(id)).data; }
     // The owner says yes: this offer was open, is accepted in this write, and its slabs land in the owner's save.
+    // Coins on top (14 Dec 2026): either side may add some. They leave the save with the slab, are held on the post or the
+    // offer, and arrive with it: a tab from before this cannot move such a swap (its save would not gain the coins).
+    function swapCoins(d) { return d.get('coins', 0); }
+    function goodCoins(n) { return n is int && n >= 0; }
+    function coinsOut(n) { return n == 0 || coinsAfter() <= coinsBefore() - n; }
+    function coinsIn(n) { return n == 0 || coinsAfter() >= coinsBefore() + n; }
     function swapTaken(post, offer) {
       let o = get(/databases/$(db)/documents/swapOffers/$(offer)).data;
       return o.post == post && o.status == 'open' && getAfter(/databases/$(db)/documents/swapOffers/$(offer)).data.status == 'accepted'
-        && arrives(o.slabs);
+        && arrives(o.slabs) && coinsIn(swapCoins(o));
     }
     match /swapPosts/{id} {
       allow read: if signedIn();
-      allow create: if marketOpen() && signedIn() && request.resource.data.keys().hasOnly(['owner', 'ownerName', 'slab', 'at', 'status'])
+      allow create: if marketOpen() && signedIn() && request.resource.data.keys().hasOnly(['owner', 'ownerName', 'slab', 'at', 'status', 'coins'])
+        && goodCoins(swapCoins(request.resource.data)) && coinsOut(swapCoins(request.resource.data))
         && request.resource.data.owner == request.auth.uid && shortName(request.resource.data.ownerName)
         && request.resource.data.at is number
         && request.resource.data.status == 'open' && swappable(request.resource.data.slab) && leaves([request.resource.data.slab]);
@@ -713,14 +720,15 @@ service cloud.firestore {
         && ((resource.data.status == 'open' && resource.data.owner == request.auth.uid)
           || (resource.data.status == 'done'
             && get(/databases/$(db)/documents/swapOffers/$(resource.data.offer)).data.from == request.auth.uid))
-        && arrives([resource.data.slab]);
+        && arrives([resource.data.slab]) && coinsIn(swapCoins(resource.data));
     }
     match /swapOffers/{id} {
       allow get: if signedIn() && (resource == null || resource.data.from == request.auth.uid || resource.data.owner == request.auth.uid);
       allow list: if signedIn() && (resource.data.from == request.auth.uid || resource.data.owner == request.auth.uid);
       // one offer per player per slab that is up
       allow create: if marketOpen() && signedIn()
-        && request.resource.data.keys().hasOnly(['post', 'owner', 'ownerName', 'from', 'fromName', 'slabs', 'want', 'at', 'status'])
+        && request.resource.data.keys().hasOnly(['post', 'owner', 'ownerName', 'from', 'fromName', 'slabs', 'want', 'at', 'status', 'coins'])
+        && goodCoins(swapCoins(request.resource.data)) && coinsOut(swapCoins(request.resource.data))
         && request.resource.data.from == request.auth.uid && id == request.resource.data.post + '_' + request.auth.uid
         && request.resource.data.status == 'open' && shortName(request.resource.data.fromName) && shortName(request.resource.data.ownerName)
         && request.resource.data.at is number && request.resource.data.want is map
@@ -736,7 +744,7 @@ service cloud.firestore {
             && getAfter(/databases/$(db)/documents/swapPosts/$(resource.data.post)).data.offer == id));
       // your slabs come back (any time before a yes), or after a yes you collect the slab in the same write
       allow delete: if marketOpen() && signedIn() && resource.data.from == request.auth.uid
-        && ((resource.data.status != 'accepted' && arrives(resource.data.slabs))
+        && ((resource.data.status != 'accepted' && arrives(resource.data.slabs) && coinsIn(swapCoins(resource.data)))
           || (resource.data.status == 'accepted' && exists(/databases/$(db)/documents/swapPosts/$(resource.data.post))
             && !existsAfter(/databases/$(db)/documents/swapPosts/$(resource.data.post))));
     }

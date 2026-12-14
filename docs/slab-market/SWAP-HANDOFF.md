@@ -74,3 +74,9 @@ New: `js/market/swap.js`, `swap-local.js`, `swap-fire.js`, `js/app/swap-screen.j
 - A second account can hand good slabs to a main account for junk.
 - While a slab is up or offered it is not counted in its owner's collection, worth or trophies.
 - At most 6 slabs up per player is checked by the game only, not by the database.
+
+## Coins on a swap (14 Dec 2026)
+
+Both players may add coins (any amount they have). The coins leave the save with the slab, sit on the post or offer
+(`coins`), and come back or go across with it (`js/app/swap-coins.js`, `js/market/swap*.js`, rules `coinsOut`/`coinsIn`).
+Ledger reason `swap-coins`; no XP. A tab older than this release is refused when it tries to move a swap that has coins.

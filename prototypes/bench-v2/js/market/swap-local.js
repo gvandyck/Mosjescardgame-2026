@@ -26,18 +26,18 @@
     if (!prof) return null;
     const p = Object.assign(Save.defaults(), clone(prof));
     fn(p);
-    return Save.update(id, { slabs: p.slabs, slabVault: p.slabVault });
+    return Save.update(id, { slabs: p.slabs, slabVault: p.slabVault, coins: p.coins, ledger: p.ledger });
   }
   /* An offer goes back to who made it, with a word why. */
   function giveBack(o, kind) {
     drop(offers(), o);
-    edit(o.from, (p) => S().back(p, o.slabs));
-    if (kind) tell(o.from, { kind, who: o.ownerName, got: o.slabs.map(S().brief), want: o.want });
+    edit(o.from, (p) => { S().back(p, o.slabs); S().earn(p, S().coinsOf(o)); });
+    if (kind) tell(o.from, { kind, who: o.ownerName, got: o.slabs.map(S().brief), want: o.want, gotCoins: S().coinsOf(o) });
   }
   /* The owner takes a slab back: the offers on it go home too. */
   function endPost(post) {
     drop(posts(), post);
-    edit(post.owner, (p) => S().back(p, [post.slab]));
+    edit(post.owner, (p) => { S().back(p, [post.slab]); S().earn(p, S().coinsOf(post)); });
     offers().filter((o) => o.post === post.id).forEach((o) => giveBack(o, 'gone'));
   }
 
@@ -54,8 +54,8 @@
       const fresh = mine.reduce((a, x) => a + x.offers.filter((o) => o.isNew).length, 0) + news.filter((n) => n.isNew).length;
       return ok({ now, posts: open.sort((a, b) => b.at - a.at), mine, offers: made, news, fresh });
     },
-    swapPost(slabId) {
-      const p = me();
+    swapPost(slabId, extra) {
+      const p = me(), add = extra || 0;
       if (!p) return fail('Sign in first.');
       const r = S().pick(p, [slabId], W.now(), 1);
       if (r.error) return fail(r.error);
@@ -63,7 +63,10 @@
       if (posts().filter((x) => x.owner === p.id).length >= most) return fail('You have ' + most + ' slabs up. Take one back first.');
       const post = { id: 'w' + W.now().toString(36) + Math.random().toString(36).slice(2, 6), owner: p.id, ownerName: p.name, slab: clone(r.slabs[0]),
         at: W.now(), status: 'open' };
-      Save.changeMe((x) => S().take(x, [slabId]));
+      const poor = S().coinsWhy(p, add);
+      if (poor) return fail(poor);
+      if (add) Object.assign(post, { coins: add });
+      Save.changeMe((x) => { S().take(x, [slabId]); S().pay(x, add); });
       posts().push(post);
       W.save();
       return ok({ post: clone(post) });
@@ -75,8 +78,8 @@
       W.save();
       return ok({ back: true });
     },
-    swapOffer(postId, slabIds) {
-      const p = me(), post = posts().find((x) => x.id === postId);
+    swapOffer(postId, slabIds, extra) {
+      const add = extra || 0, p = me(), post = posts().find((x) => x.id === postId);
       if (!p) return fail('Sign in first.');
       if (!post) return fail('That slab is not up any more.');
       if (post.owner === p.id) return fail('That is your own slab.');
@@ -85,7 +88,10 @@
       if (r.error) return fail(r.error);
       const offer = { id: postId + '_' + p.id, post: postId, owner: post.owner, ownerName: post.ownerName, from: p.id, fromName: p.name,
         slabs: clone(r.slabs), want: S().brief(post.slab), at: W.now(), status: 'open' };
-      Save.changeMe((x) => S().take(x, r.slabs.map((s) => s.id)));
+      const poor = S().coinsWhy(p, add);
+      if (poor) return fail(poor);
+      if (add) Object.assign(offer, { coins: add });
+      Save.changeMe((x) => { S().take(x, r.slabs.map((s) => s.id)); S().pay(x, add); });
       offers().push(offer);
       W.save();
       return ok({ offer: clone(offer) });
@@ -110,10 +116,11 @@
       const now = W.now();
       drop(offers(), o);
       drop(posts(), post);
-      Save.changeMe((x) => { global.MosjesBuyHold.close(x); S().receive(x, o.slabs, now); });
-      edit(o.from, (x) => S().receive(x, [post.slab], now));
-      tell(p.id, { kind: 'swapped', who: o.fromName, got: o.slabs.map(S().brief), gave: [S().brief(post.slab)] });
-      tell(o.from, { kind: 'swapped', who: post.ownerName, got: [S().brief(post.slab)], gave: o.slabs.map(S().brief) });
+      const theirs = S().coinsOf(o), mine = S().coinsOf(post);
+      Save.changeMe((x) => { global.MosjesBuyHold.close(x); S().receive(x, o.slabs, now); S().earn(x, theirs); });
+      edit(o.from, (x) => { S().receive(x, [post.slab], now); S().earn(x, mine); });
+      tell(p.id, { kind: 'swapped', who: o.fromName, got: o.slabs.map(S().brief), gave: [S().brief(post.slab)], gotCoins: theirs, gaveCoins: mine });
+      tell(o.from, { kind: 'swapped', who: post.ownerName, got: [S().brief(post.slab)], gave: o.slabs.map(S().brief), gotCoins: mine, gaveCoins: theirs });
       offers().filter((x) => x.post === post.id).forEach((x) => giveBack(x, 'gone'));
       W.save();
       return ok({ got: o.slabs.map((s) => S().arrived(s, now)) });
