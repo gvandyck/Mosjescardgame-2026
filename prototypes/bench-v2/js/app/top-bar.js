@@ -5,8 +5,7 @@
 (function (global, Shell, Save) {
   'use strict';
   const doc = global.document;
-  const COIN = '<svg class="coin-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
-    '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v10M9 9.5h4.5a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3H15"></path></svg>';
+  const COIN = global.MosjesCoin.icon('coin-ico');
   /* Dutch thousands dot, like the design (1.250). */
   const num = (n) => String(Math.max(0, Math.floor(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const coinChip = (n) => '<span class="coins" data-k="coins" aria-label="' + num(n) + ' coins">' + COIN + num(n) + '</span>';

@@ -1,0 +1,4 @@
+/* Bench v2: sizes of the one coin (js/app/coin.js). The drawing fills 3/4 of its box, so a box is 4/3 of the coin you see;
+   the negative margins keep that extra air out of the layout. :where() lets a screen's own size win. */
+:where(.coin-mark) { display: inline-block; width: 18px; height: 18px; flex: none; }
+.coin-mark.coin-s { margin: -2px; vertical-align: -2px; }   /* in a line of text: Shop prices, buy popup, swaps */

@@ -13,7 +13,7 @@
       onOpen: (el) => { el.querySelector('[data-swap-coins]').addEventListener('input', (ev) => { typed = ev.target.value; }); } });
     return yes ? Math.max(0, Math.floor(Number(typed) || 0)) : null;
   }
-  const tag = (n) => (n > 0 ? '<span class="sw-coins" aria-label="plus ' + n + ' coins">+ <i class="coin" aria-hidden="true"></i>' + num(n) + '</span>' : '');
+  const tag = (n) => (n > 0 ? '<span class="sw-coins" aria-label="plus ' + n + ' coins">+ ' + global.MosjesCoin.icon('coin-s') + num(n) + '</span>' : '');
 
   global.MosjesSwapCoins = { ask, tag };
 })(window, window.Shell);

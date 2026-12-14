@@ -10,8 +10,6 @@
 }
 
 /* Coins pill */
-.coin { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--ui-coin-fill, var(--ui-coin));
-  box-shadow: inset 0 0 0 2px rgba(0,0,0,.18), 0 0 8px rgba(255,211,110,.45); vertical-align: -2px; flex: none; }
 .coins { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px 0 11px; border-radius: var(--r-chip);
   background: var(--ui-panel-strong); border: 1px solid var(--ui-line); white-space: nowrap; }
 .coins b { font: 800 16px/1 var(--font-head); color: var(--ui-text); }

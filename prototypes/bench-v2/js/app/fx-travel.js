@@ -22,6 +22,7 @@
       const a = (-150 + i * 30) * Math.PI / 180, d = 70 + (i % 2) * 24;   // -150° .. -30°: up and out
       const c = document.createElement('i');
       c.className = 'tfx-coin';
+      c.innerHTML = global.MosjesCoin.icon();
       c.style.left = x + 'px'; c.style.top = y + 'px';
       c.style.setProperty('--tx', Math.round(Math.cos(a) * d) + 'px');
       c.style.setProperty('--ty', Math.round(Math.sin(a) * d) + 'px');

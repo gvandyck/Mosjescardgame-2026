@@ -23,7 +23,7 @@
         minus.disabled = n <= 1;
         plus.disabled = n >= top;
         yes.disabled = !max;
-        const label = max ? 'Buy · <i class="coin" aria-hidden="true"></i> ' + Store.price(pk, n) : 'Not enough coins';
+        const label = max ? 'Buy · ' + global.MosjesCoin.icon('coin-s') + ' ' + Store.price(pk, n) : 'Not enough coins';
         /* Only on a change: redrawing it as the field loses focus would swallow the tap on Buy. */
         if (label !== shown) yes.innerHTML = shown = label;
         const save = n * pk.price - Store.price(pk, n);

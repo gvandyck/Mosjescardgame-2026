@@ -18,7 +18,7 @@
 .dash-top [data-do=switch] { order: 3; padding: 0 12px; font-size: 14px; }
 .coins { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: var(--r-chip);
   border: 1px solid var(--ui-line); font: 800 14px/1 var(--font-head); color: var(--ui-text); white-space: nowrap; }
-.coin-ico { width: 18px; height: 18px; flex: none; color: var(--ui-coin); }
+.coin-ico { width: 20px; height: 20px; flex: none; margin: -1px; }
 
 /* Nav: a row of buttons along the bottom on the phone (Gandalf, 29 Nov), inline in the top bar on desktop */
 .dnav { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; justify-content: center;

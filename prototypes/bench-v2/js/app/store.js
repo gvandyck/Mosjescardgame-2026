@@ -150,7 +150,7 @@
     },
 
     /* Markup shared by both screens. */
-    coins: (n) => '<span class="coins" aria-label="' + n + ' coins"><i class="coin" aria-hidden="true"></i><b>' + n + '</b><small>coins</small></span>',
+    coins: (n) => '<span class="coins" aria-label="' + n + ' coins">' + global.MosjesCoin.icon('coin-s') + '<b>' + n + '</b><small>coins</small></span>',
     packFace(pk, extra) {
       // The Eclipse booster (js/eclipse/face.js). The Store tile tilts with the holo springs (MosjesHolo.wrap: k .035, d .38, ±10°/±12.5°).
       const face = global.MosjesEclipse.face(pk);
@@ -165,7 +165,7 @@
      tag is part of that button. A gold x5 chip buys the bundle at once. The "Cards in this pack" list is hidden on purpose for now: Gandalf
      wants to hear whether players like being surprised (the old list is in git history, commit before this one). */
   function tile(pk, me) {
-    const b = pk.bundle, coin = '<i class="coin" aria-hidden="true"></i>';
+    const b = pk.bundle, coin = global.MosjesCoin.icon('coin-s');
     return '<section class="booster" data-pack="' + esc(pk.id) + '">' +
       '<button class="packbtn' + (me.coins < pk.price ? ' poor' : '') + '" data-do="buy" aria-label="Buy ' + esc(pk.name) + ', ' + pk.price + ' coins each">' +
         '<span class="bshow">' + Store.packFace(pk) + '</span><span class="tag">' + coin + pk.price + '</span></button>' +
