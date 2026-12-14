@@ -160,6 +160,7 @@
       '<div class="dash-main"><div class="dash-left">' + hero(p, s) + (W().on() ? W().worth(me) : tiles(s)) + '</div>' +
       '<div class="dash-right">' + (W().on() ? W().glory(me) : (global.MarketService ? market() : '') + shop(s)) + '<div class="dgoals" data-wheel-box></div></div></div></div>';
     fillMarket(el);
+    if (W().on()) W().follow(el);
     if (global.MosjesSupply && global.MosjesSupply.publish) global.MosjesSupply.publish();   // 7 Dec: how many of each card you hold, for market prices
     if (global.MosjesShare) global.MosjesShare.publish();   // 6 Dec: friends show up in each other's Profile as soon as they open the Lobby
     mountWheel(el, s);
