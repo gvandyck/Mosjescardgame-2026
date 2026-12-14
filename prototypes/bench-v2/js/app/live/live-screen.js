@@ -62,7 +62,8 @@
     box.innerHTML = '<div class="shell-page live">' + head + inviteCard() +
       '<section class="glass live-box">' +
       (d.reasons ? '<p><b>Your deck can’t be played yet.</b> ' + d.reasons.map(esc).join(' ') + '</p><button class="btn primary" data-do="deck">Fix my deck</button>'
-        : '<h3>Friends</h3><p>You each play on your own phone, with your own deck (' + d.size + ' cards).</p>' + Friends.html(games) +
+        : '<h3>Friends</h3><p>You each play on your own phone, with your own deck (' + d.size + ' cards). A win pays ' +
+          global.MosjesLivePay.COINS.win + ' coins and a pack.</p>' + Friends.html(games) +
           '<button class="btn" data-do="invite"' + (busy ? ' disabled' : '') + '>Invite by link</button>') +
       '</section><section class="glass live-box"><h3>Your games</h3>' +
       (broken ? '<p class="dmuted">Your games did not load. Check your connection.</p>' : !games ? '<p class="dmuted">Loading…</p>'

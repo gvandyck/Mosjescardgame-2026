@@ -18,7 +18,7 @@ const put = (uid, d) => setDoc(doc(as(uid), 'benchBattles/' + idOf(d)), d);
 
 beforeAll(async () => {
   env = await initializeTestEnvironment({ projectId: 'demo-mosjes-bench',
-    firestore: { rules: readFileSync('prototypes/bench-v2/firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 } });
+    firestore: { rules: readFileSync('prototypes/bench-v2/firestore.rules', 'utf8'), host: '127.0.0.1', port: +(process.env.EMU_FS || 8080) } });
 });
 afterAll(() => env && env.cleanup());
 beforeEach(async () => {
@@ -34,6 +34,12 @@ describe('Battle record rules', () => {
     await assertSucceeds(put('san', fight({ at: AT + 3, mode: 'bot', winner: null, end: 'limit', ko: [1, 2], turns: 11 })));   // turn limit on the start screen: no winner
     await assertSucceeds(put('san', fight({ at: AT + 4, mode: 'auto', winner: 0, end: 'limit', ko: [2, 1], turns: 61 })));
     await assertSucceeds(put('san', fight({ at: AT + 5, mode: 'auto', winner: null, end: 'limit', ko: [2, 2], turns: 61 })));
+  });
+  it('a friend match is written too, also one that was given up', async () => {
+    await assertSucceeds(put('san', fight({ mode: 'live', l1: 'my-deck' })));
+    await assertSucceeds(put('san', fight({ at: AT + 1, mode: 'live', end: 'giveup', winner: 1, ko: [1, 0], turns: 8 })));
+    await assertFails(put('san', fight({ at: AT + 2, mode: 'bot', end: 'giveup' })));                     // only a friend match
+    await assertFails(put('san', fight({ at: AT + 3, mode: 'live', end: 'giveup', winner: null })));
   });
   it('it can never be changed, replaced or deleted, not even by its writer', async () => {
     await assertSucceeds(put('san', fight()));

@@ -8,7 +8,7 @@
   'use strict';
   let played = [{}, {}];   // cards each seat played from the hand in this fight: { cardId: times }
   const E = () => G.MosjesEngine;
-  const MODES = ['bot', 'auto', 'watch'];
+  const MODES = ['bot', 'auto', 'watch', 'live'];
 
   /* { b: 2, a: 1 } → 'a:1,b:2' (sorted, so the same deck is always the same text). */
   const text = (cards) => Object.keys(cards || {}).filter((k) => cards[k] > 0).sort().map((k) => k + ':' + cards[k]).join(',');
@@ -21,16 +21,18 @@
 
   /* A new fight starts (UI.startGame). */
   function reset() { played = [{}, {}]; }
-  /* A move was made (UI.dispatch, Auto battle's skip): a card that left the hand for the table is "played". Never throws. */
-  function track(prev, next, a, actor) {
+  /* One move into a pair of lists: a card that left the hand for the table is "played". Never throws. */
+  function count(into, prev, a, actor) {
     try {
       if (!a || !prev || (actor !== 0 && actor !== 1)) return;
       const hand = prev.players[actor].hand;
       let c = a.uid ? hand.find((x) => x.uid === a.uid) : null;
       if (!c && a.type === 'respond' && a.use) c = hand.find((x) => x.id === a.use);
-      if (c) played[actor][c.id] = (played[actor][c.id] || 0) + 1;
+      if (c) into[actor][c.id] = (into[actor][c.id] || 0) + 1;
     } catch (e) { /* a record must never get in the way of a fight */ }
   }
+  /* A move was made (UI.dispatch, Auto battle's skip). */
+  const track = (prev, next, a, actor) => count(played, prev, a, actor);
   const playedNow = () => [Object.assign({}, played[0]), Object.assign({}, played[1])];
 
   /* The 30 cards a seat started with: a starter deck's id, 'random' (made from the seed, as in setup.js) or a card list. */
@@ -42,7 +44,7 @@
   /* How it ended: 'ko' (3 Knock Outs), 'nomosje' (no Mosje left), 'limit' (turn limit). From the engine's reason text. */
   function endOf(s) {
     const r = String(s.reason || '');
-    return /^Turn limit/.test(r) ? 'limit' : /no Mosje left/.test(r) ? 'nomosje' : 'ko';
+    return /^Turn limit/.test(r) ? 'limit' : /no Mosje left/.test(r) ? 'nomosje' : /^gave up/.test(r) ? 'giveup' : 'ko';
   }
 
   /* The record of a finished game s. ctx: { mode: 'bot'|'watch'|…, auto: UI.st.auto or null, decks: UI.st.decksUsed, uid, name }.
@@ -59,9 +61,9 @@
       d0: text(deckCards(ctx.decks[0], seed, 0)), d1: text(deckCards(ctx.decks[1], seed, 1)),
       winner: s.winner === 0 || s.winner === 1 ? s.winner : null, end: endOf(s), turns: s.turn,
       ko: [pl[0].ko.length, pl[1].ko.length], first: s.first === 1 ? 1 : 0,
-      p0: text(played[0]), p1: text(played[1])
+      p0: text((ctx.played || played)[0]), p1: text((ctx.played || played)[1])
     };
   }
 
-  G.MosjesBattleRecord = { reset, track, build, text, parse, played: playedNow, MODES };
+  G.MosjesBattleRecord = { reset, track, count, build, text, parse, played: playedNow, MODES };
 })(typeof window !== 'undefined' ? window : globalThis);

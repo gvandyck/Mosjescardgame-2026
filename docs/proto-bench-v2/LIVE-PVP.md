@@ -9,12 +9,25 @@ Gandalf: "PLAY should be versus another player", both on their own phones at the
 - Rewards (stage 3): a friend match pays **more** than Vs bot and Auto battle ("takes the longest time and is the
   hardest"). Ask him the numbers and the limit against farming before building it.
 
-**Stages 1 and 2 are live since 14 Dec.** Database backups from just before: `Mosjes-backups/2026-12-14-before-live-pvp` and `…-before-live-pvp-friends`.
+**Stages 1, 2 and 3 are live since 14 Dec.** Database backups from just before: `Mosjes-backups/2026-12-14-before-live-pvp` and `…-before-live-pvp-friends`.
 
 ## Stages
 1. **Built:** invite link, join, a whole match, leave and come back, give up. No rewards, no wear, not in battle records.
 2. **Built:** friend list with who is online, invite pop-up, "joined your game" pop-up, decline, rematch.
-3. Coins/XP/packs, card wear (`wear.js` assumes seat 0), battle records (`battle-record.js` and its rule need mode `live`).
+3. **Built:** coins, XP, packs, card wear for both seats, win/loss record, battle record (mode `live`).
+
+## Rewards (stage 3, Gandalf said yes on 14 Dec)
+| | Win | Loss or draw |
+| --- | --- | --- |
+| Coins | 500 | 150 |
+| Booster packs | 1 | 0 |
+| XP | 250 | 100 |
+- Only your first 3 matches a day with the same friend pay (`live-pay.js`).
+- Given up before turn 6: nothing counts for either player.
+- A friend win counts for the Daily challenge. Cards wear as against the bot.
+- Each phone pays its own player, once (`p.daily.live`), when the match ends or the next time the game is opened.
+  Finished matches are therefore kept 30 days. Matches finished before this release stay unpaid.
+- The host's phone writes the battle record.
 
 ## How it works (`js/app/live/`)
 | File | Does |
@@ -33,8 +46,8 @@ Gandalf: "PLAY should be versus another player", both on their own phones at the
 - Every move also stores the board (`state`). Moves made by another build are not replayed: the stored board is taken,
   so a game paused across an update goes on (with the new card numbers from then on).
 - **What can be cheated:** both phones hold the whole board, so browser tools show the other hand, the deck order and
-  coming dice. A changed client could also claim a win on the last move; nothing is paid for it yet (stage 3: compute
-  the reward from the replay, not from the `winner` field).
+  coming dice. Rewards are computed from the replayed moves, not from the `winner` field (after an app update the
+  stored board has to be trusted).
 
 ## Friends, invites, rematch (stage 2)
 - **Friend list** = everyone else with a profile (`benchProfiles`). **Online** = `benchOnline/{uid}` stamped by the

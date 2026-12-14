@@ -3,7 +3,7 @@
 // and two phones on different versions of the game. Run: npm run test:bench-cloud
 // Screenshots: SHOT_DIR=<folder>.
 import { test, expect } from '@playwright/test';
-import { URL, wipe, saved, go, AUTH, FS } from './emu.js';
+import { URL, wipe, saved, go, AUTH, FS, DOCS, OWNER } from './emu.js';
 
 const open = [];
 test.beforeEach(async ({ request }) => { await wipe(request); });
@@ -131,9 +131,31 @@ test('invite link, join, a whole match on two phones', async ({ browser }) => {
   const [w, l] = end.winner === 0 ? [a, b] : [b, a];
   await expect(w.locator('.panel.end h2')).toHaveText('You win!');
   await expect(l.locator('.panel.end h2')).toContainText('wins');
-  await shot(l, 'end-lost');
+  await shot(l, 'end-lost'); await shot(w, 'end-won');
+  // both are paid: the winner 500 and a pack, the loser 150, XP and the record for both
+  await expect(w.locator('.panel.end .reward')).toContainText('+500 coins');
+  await expect(l.locator('.panel.end .reward')).toContainText('+150 coins');
+  const got = (p) => p.evaluate(() => { const me = MosjesSave.me(); return { coins: me.coins, packs: me.packs['obby-crew'] || 0,
+    games: me.stats.games, wins: me.stats.wins, losses: me.stats.losses, xp: me.xp.total, live: me.stats.live }; });
+  const [won, lost] = [await got(w), await got(l)];
+  expect([won.coins, won.games, won.wins, won.losses]).toEqual([1000, 1, 1, 0]);
+  expect([lost.coins, lost.games, lost.wins, lost.losses]).toEqual([650, 1, 0, 1]);
+  expect(won.packs - lost.packs).toBeGreaterThanOrEqual(1);
+  expect(won.xp).toBeGreaterThanOrEqual(250);
+  expect(lost.xp).toBeGreaterThanOrEqual(100);
+  expect(won.live).toEqual({ wins: 1, losses: 0, draws: 0 });
+  // one battle record for the match, written by the host, for Gandalf's deck numbers
+  await expect.poll(async () => ((await (await a.request.get(DOCS + '/benchBattles', { headers: OWNER })).json()).documents || [])
+    .map((d) => d.fields.mode.stringValue)).toEqual(['live']);
   await w.getByRole('button', { name: 'Friend games' }).click();
   await expect(w.locator('.live-row[data-kind=won]')).toHaveCount(1);
+  await w.reload();
+  await expect.poll(() => w.evaluate(() => window.MosjesSave && !!MosjesSave.current())).toBe(true);
+  await go(w, 'play');
+  await w.locator('.live-row[data-kind=won] [data-do=open]').click();
+  await expect(w.locator('.panel.end')).toContainText('already in your record');
+  expect((await got(w)).coins).toBe(1000);
+  await w.locator('.panel.end [data-do=games]').click();
   await l.getByRole('button', { name: 'Friend games' }).click();
   await expect(l.locator('.live-row[data-kind=lost]')).toHaveCount(1);
   expect(a.errors.concat(b.errors)).toEqual([]);
@@ -220,6 +242,7 @@ test('both acting at once: the same account on two devices, and giving up during
   await quitter.getByRole('button', { name: 'Give up' }).click();
   await Promise.all([step(mover), quitter.locator('#layer [data-do=yes]').click()]);
   await expect(quitter.locator('.panel.end h2')).toHaveText('You gave up');
+  await expect(quitter.locator('.panel.end')).toContainText('nothing counts');
   await mover.evaluate(() => { UI.clearPopups(); UI.clearFx(); UI.tick(); });
   await expect(mover.locator('.panel.end h2')).toHaveText('You win!');
   await shot(mover, 'gave-up');
@@ -357,5 +380,29 @@ test('both tap Rematch: one new game', async ({ browser }) => {
   }
   const open = await a.evaluate(() => MosjesLiveWatch.games().filter((m) => m.status === 'open').length);
   expect(open).toBe(0);
+  expect(a.errors.concat(b.errors)).toEqual([]);
+});
+
+test('they give up while you are elsewhere: you are paid when it happens, once', async ({ browser }) => {
+  const { a, b } = await started(browser);
+  await calm(a); await calm(b);
+  await playOn(a, b, 2);
+  // played up to turn 6, without a fight: each ends their turn
+  for (let i = 0; i < 40 && (await a.evaluate(() => UI.st.g.turn)) < 6; i++) {
+    for (const p of [a, b]) await p.evaluate(() => { UI.clearPopups(); UI.clearFx(); UI.tick(); if (UI.st.g.phase !== 'over' && __bench.E.actor(UI.st.g) === UI.st.viewer) { if (UI.st.sheetOpen) UI.closeSheet(); const x = { type: 'endTurn' }; if (!UI.dispatch(x)) UI.dispatch(MosjesBot.next(UI.st.g, UI.st.viewer)); } });
+    await a.waitForTimeout(80);
+  }
+  await same(a, b);
+  expect(await a.evaluate(() => UI.st.g.turn)).toBeGreaterThanOrEqual(6);
+  await a.evaluate(() => Shell.go('dashboard'));
+  await route(a, 'dashboard');
+  await b.locator('#app [data-do=menu]').first().click();
+  await b.getByRole('button', { name: 'Give up' }).click();
+  await b.locator('#layer [data-do=yes]').click();
+  await expect(b.locator('.panel.end .reward')).toContainText('+150 coins');
+  await expect(a.locator('#toast')).toContainText('You beat Sander: +500 coins and a pack');
+  await expect.poll(() => a.evaluate(() => MosjesSave.me().coins)).toBe(1000);
+  await a.waitForTimeout(2000);
+  expect(await a.evaluate(() => [MosjesSave.me().coins, MosjesSave.me().stats.wins])).toEqual([1000, 1]);
   expect(a.errors.concat(b.errors)).toEqual([]);
 });

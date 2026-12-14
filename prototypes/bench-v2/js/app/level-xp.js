@@ -23,6 +23,7 @@
   const GAINS = {
     game(x, ev) {
       if (ev.mode === 'auto') return [['duelist', pick(ev.result, X().autoWin, X().autoLoss, X().autoDraw), 'auto battle']];
+      if (ev.mode === 'live') return [['duelist', pick(ev.result, X().liveWin, X().liveLoss, X().liveDraw), 'friend match']];
       if (ev.mode !== 'bot') return [];
       const d = day(x, ev);
       x.streak = ev.result === 'win' ? (x.streak || 0) + 1 : 0;   // counted past the daily cap too
