@@ -94,7 +94,7 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Every link goes where it says; three play buttons; Play says soon, Vs bot starts; Switch player goes to Login', async ({ page }) => {
+  test('Every link goes where it says; three play buttons; Play opens the friend screen, Vs bot starts; Switch player goes to Login', async ({ page }) => {
     const errors = await loggedIn(page);
     await fillSave(page);
     for (const [sel, to] of [['.dnav a[href="#collection"]', 'collection'], ['.dnav a[href="#store"]', 'store'], ['.dnav a[href="#slabs"]', 'slabs'],
@@ -109,11 +109,12 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     // Three buttons on the Battle panel (Gandalf, 14 Dec); Edit deck is the menu's Decks, the packs a count on Shop.
     await expect(page.locator('#screen .hero-btns .btn')).toHaveText(['Play', 'Vs bot', 'Auto battle']);
     await expect(page.locator('#screen .dnav a[href="#store"] .nav-packs')).toHaveText('3');
-    // Play = another player, live: not built yet, so it says so and you stay Home.
+    // Play = another player, live: the friend screen. On a save without sign-in it says it needs the online game.
     await page.locator('#screen [data-do=play]').click();
-    await expect(page.locator('#toast')).toContainText('Coming soon');
-    expect(await route(page)).toBe('dashboard');
-    await expect(page.locator('#layer .panel')).toHaveCount(0);
+    await expect.poll(() => route(page)).toBe('play');
+    await expect(page.locator('#screen .live')).toContainText('needs the online game');
+    await page.goBack();
+    await expect.poll(() => route(page)).toBe('dashboard');
     // fillSave left a deck without a Mosje: Vs bot says why instead of starting (deck-builder, 2 Dec). Add one, then it plays.
     await page.locator('#screen [data-do=bot]').click();
     await expect(page.locator('#screen .deck-note')).toContainText('Add at least 1 Mosje.');

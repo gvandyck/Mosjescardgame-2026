@@ -27,7 +27,7 @@
     instead: () => (mode === 'bot' && UI.st.deckMode !== 'random' && deckBroken() ? 'dashboard' : null),
     enter: () => { autoStart = mode; Shell.showNow('game'); }
   }));
-  Shell.route('game/pvp', { instead: () => { global.MosjesPlayLive.start(); return Shell.home(); } });
+  Shell.route('game/pvp', { instead: () => (Save.current() ? 'play' : 'login') });   // an old link: the friend screen (js/app/live/)
 
   /* ---------- Back button: ask before dropping a running game ----------
      While a game runs there is one extra history entry with the same address (#game). Back removes it: the address

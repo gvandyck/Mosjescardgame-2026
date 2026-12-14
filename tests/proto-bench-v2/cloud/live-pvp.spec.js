@@ -46,7 +46,8 @@ async function player(browser, email, name, viewport = DESK) {
 
 /* The invite: made on Gandalf's screen, its link opened by Sander. → the match id */
 async function invite(a) {
-  await go(a, 'play');
+  await a.locator('#screen [data-do=play]').click();   // Home's Play button
+  await route(a, 'play');
   await a.getByRole('button', { name: 'Invite a friend' }).click();
   const link = await a.locator('.live-share input').inputValue();
   expect(link).toContain('play=');
@@ -111,6 +112,15 @@ test('invite link, join, a whole match on two phones', async ({ browser }) => {
   }
   await shot(a, 'board-desktop');
   await shot(b, 'board-phone');
+  // End turn by a real tap, on both phones in turn (the waiting one can't)
+  for (let i = 0; i < 2; i++) {
+    const actor = await a.evaluate(() => __bench.E.actor(UI.st.g));
+    const [who, waiter] = actor === 0 ? [a, b] : [b, a];
+    await expect(waiter.locator('#app [data-do=endTurn]:enabled')).toHaveCount(0);
+    await who.locator('#app [data-do=endTurn]').first().click();
+    await expect.poll(() => a.evaluate(() => UI.st.g.turn)).toBe(i + 2);
+    await same(a, b);
+  }
   await calm(a); await calm(b);
   await playOn(a, b, 2000);
   await same(a, b);

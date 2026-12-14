@@ -156,14 +156,15 @@ test('Phone: #game/watch is Bot vs Bot: look only, 4 speeds, never counts', asyn
   expect(errors).toEqual([]);
 });
 
-test('Phone: there is no start screen: #game and #game/pvp go Home, pvp saying soon; the game menu has How to play and New game', async ({ page }) => {
+test('Phone: there is no start screen: #game goes Home, #game/pvp to the friend screen; the game menu has How to play and New game', async ({ page }) => {
   const errors = await login(page, 'Gandalf');
   await page.goto(URL + '#game');
   await expect.poll(() => route(page)).toBe('dashboard');
   await expect(page.locator('#layer .panel')).toHaveCount(0);
   await page.goto(URL + '#game/pvp');
+  await expect.poll(() => route(page)).toBe('play');
+  await page.locator('#screen .app-back').click();
   await expect.poll(() => route(page)).toBe('dashboard');
-  await expect(page.locator('#toast')).toContainText('Coming soon');
 
   await page.locator('#screen [data-do=bot]').click();
   await expect(page.locator('#app .bar.top')).toBeVisible();
