@@ -115,8 +115,7 @@ label.fld { display: flex; flex-direction: column; gap: 6px; font: 700 12px/1 va
 .panel .seed { color: var(--ui-text); }
 .scrim.opaque { background: var(--ui-bg); }
 .panel.cover { gap: 18px; padding: 28px 20px; }
-.panel.start, .panel.end { gap: 10px; }
-.panel.start .btn.primary { min-height: 52px; font-size: 17px; margin-top: 6px; }
+.panel.end { gap: 10px; }
 .summary { width: 100%; font: 12.5px/1.4 ui-monospace, monospace; color: var(--ui-text); background: rgba(255,255,255,.06); border: 1px solid var(--ui-line); border-radius: 12px; padding: 10px; }
 h1.title { color: var(--ui-text); }
 

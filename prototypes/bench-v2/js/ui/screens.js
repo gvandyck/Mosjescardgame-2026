@@ -1,54 +1,7 @@
-/* Bench v2 game screen: start screen and end screen (ratings + Copy summary). */
+/* Bench v2 game screen: end screen (ratings + Copy summary). */
 (function (UI, E) {
   'use strict';
   const esc = UI.esc;
-
-  const seg = UI.seg;
-  /* My deck that can't be played yet: say so (you then play your starter deck). Deck-builder, 2 Dec. */
-  function deckHint(st) {
-    const D = window.MosjesDeck, S = window.MosjesSave, me = S && S.current() && S.me();
-    if (st.mode === 'watch' || !D || !me || !Array.isArray(me.deck)) return '';
-    const k = D.check(me);
-    return k.ok ? '<p class="hint">You play your own deck: ' + k.size + ' cards.</p>'
-      : '<p class="hint">Your deck can’t be played yet (' + esc(k.reasons.join(' ')) + '). You play your starter deck instead. Fix it in the Collection: Edit deck.</p>';
-  }
-
-  UI.showStart = function () {
-    UI.clearPopups();
-    UI.st.g = null; UI.st.pick = null; UI.st.ended = false; UI.st.auto = null;
-    document.getElementById('app').innerHTML = '';
-    const st = UI.st;
-    const draw = () => {
-      const h = '<p class="eyebrow">Bench v2 · playtest prototype</p><h1 class="title">MOSJES</h1>' +
-        '<label class="fld">Mode</label>' + seg('mode', [['bot', 'Player vs Bot'], ['watch', 'Bot vs Bot'], ['pvp', 'PVP · soon']], st.mode) +
-        (st.mode === 'watch' ? '<label class="fld">Speed</label>' + seg('speed', UI.SPEED_NAMES, st.speed) : '') +
-        '<label class="fld">Deck</label>' + seg('deck', [['mine', st.mode === 'watch' ? 'Starter decks' : 'My deck'], ['random', 'Random deck']], st.deckMode || 'mine') +
-        (st.deckMode === 'random' ? '' : deckHint(st)) +
-        '<label class="fld">Seed<input id="seed" inputmode="text" autocomplete="off" placeholder="Empty = random" value="' + esc(st.seedText || '') + '"></label>' +
-        '<label class="fld">Turn limit (each)</label>' + seg('limit', [[0, 'Off'], [5, '5'], [10, '10']], st.limit) +
-        '<button class="btn primary" data-do="start">Start</button>' +
-        (window.Shell ? '<button class="btn ghost" data-do="home">Back to Home</button>' : '') +
-        '<p class="label">How to play</p><ul class="rules">' +
-        '<li>Knock Out <b>3</b> of their Mosjes to win. Only the Actives fight; up to 3 wait on de Bank.</li>' +
-        '<li>Each turn: draw 1, attach <b>1 Energy</b>, put Mosjes on de Bank, play Piecies and 1 Place, retreat once.</li>' +
-        '<li>Attacks need the Energy pips shown (white = any). Nothing is spent. <b>Attacking ends your turn.</b></li>' +
-        '<li>Piecies and Snelle cost Energy: discard that many attached Energy from your Mosjes.</li>' +
-        '<li>Physical beats Digital beats Creative beats Physical: +20. Tap any card to read it.</li></ul>';
-      UI.openSheet(h, {
-        mode: (el) => {
-          st.seedText = document.getElementById('seed').value;
-          if (el.dataset.v === 'pvp') { UI.toast(UI.PVP_SOON); return; }
-          st.mode = el.dataset.v; draw();
-        },
-        speed: (el) => { st.seedText = document.getElementById('seed').value; st.speed = el.dataset.v; draw(); },
-        deck: (el) => { st.seedText = document.getElementById('seed').value; st.deckMode = el.dataset.v; draw(); },
-        limit: (el) => { st.seedText = document.getElementById('seed').value; st.limit = +el.dataset.v; draw(); },
-        home: () => UI.toDashboard(),
-        start: () => { if (st.mode !== 'bot' && st.mode !== 'watch') st.mode = 'bot'; st.seedText = document.getElementById('seed').value.trim(); UI.closeSheet(); UI.startGame(st.seedText); }
-      }, { dismiss: false, center: true, cls: 'start', kind: 'start' });
-    };
-    draw();
-  };
 
   function stats(s) {
     const count = (re) => s.log.filter((l) => re.test(l.text)).length;
@@ -91,7 +44,7 @@
         '<div class="row"><button class="btn primary" data-do="again">Play again</button><button class="btn" data-do="home">Home</button></div>';
       UI.openSheet(h, {
         again: () => { UI.closeSheet(); UI.startGame(''); },
-        home: () => { UI.closeSheet(); if (window.Shell) UI.toDashboard(); else UI.showStart(); }
+        home: () => { UI.closeSheet(); UI.toDashboard(); }
       }, { dismiss: false, center: true, cls: 'end', kind: 'end' });
     };
     /* What this game added to the save (st.reward: js/app/boot.js for Player vs Bot, autobattle-play.js for Auto battle). */

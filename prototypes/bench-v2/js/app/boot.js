@@ -5,26 +5,29 @@
   'use strict';
   let autoStart = null; // 'bot' | 'watch' when the game was opened by #game/bot or #game/watch
 
-  /* #game shows the game's own #app. Entering opens the start screen unless a game is already running
-     (or a #game/<mode> link asked for a game straight away); leaving stops the game (bot, pop-ups, sheets). */
+  /* #game shows the game's own #app. There is no start screen (Gandalf, 14 Dec 2026): with no game running (a reload, an
+     old bookmark) you are sent Home, where the play buttons are. Leaving stops the game (bot, pop-ups, sheets). */
   Shell.route('game', {
     game: true,
-    enter: () => {
-      if (autoStart) { UI.st.mode = autoStart; autoStart = null; UI.startGame(''); return; }
-      if (!UI.st.g && UI.st.sheetOpen !== 'start') UI.showStart();
-    },
+    instead: () => (!autoStart && !UI.st.g ? Shell.home() : null),
+    enter: () => { if (autoStart) { UI.st.mode = autoStart; autoStart = null; UI.startGame(''); } },
     leave: () => { guard = false; UI.leaveGame(); }
   });
-  /* #game/bot and #game/watch start that game at once; #game/pvp opens the start screen with "coming soon".
-     They hand over to #game (the address bar then says #game), so Back and Play again work as usual. */
-  ['bot', 'watch', 'pvp'].forEach((mode) => Shell.route('game/' + mode, {
+  /* A deck that can't be played (empty, no Mosje…): Home says why when you tap Vs bot. */
+  function deckBroken() {
+    const D = global.MosjesDeck;
+    if (!D || !Save.current()) return false;
+    D.sync();
+    return Array.isArray(Save.me().deck) && !D.check(Save.me()).ok;
+  }
+  /* #game/bot and #game/watch (Bot vs Bot, for testing: no button leads there) start that game at once. They hand over to
+     #game (the address bar then says #game), so Back and Play again work as usual. */
+  ['bot', 'watch'].forEach((mode) => Shell.route('game/' + mode, {
     game: true,
-    enter: () => {
-      if (mode !== 'pvp') autoStart = mode;
-      Shell.showNow('game');
-      if (mode === 'pvp') UI.toast(UI.PVP_SOON);
-    }
+    instead: () => (mode === 'bot' && UI.st.deckMode !== 'random' && deckBroken() ? 'dashboard' : null),
+    enter: () => { autoStart = mode; Shell.showNow('game'); }
   }));
+  Shell.route('game/pvp', { instead: () => { global.MosjesPlayLive.start(); return Shell.home(); } });
 
   /* ---------- Back button: ask before dropping a running game ----------
      While a game runs there is one extra history entry with the same address (#game). Back removes it: the address

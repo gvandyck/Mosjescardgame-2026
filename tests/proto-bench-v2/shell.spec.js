@@ -77,27 +77,23 @@ test('Phone: first visit → Login → name → dashboard; reload skips Login; S
   expect(errors).toEqual([]);
 });
 
-test('Phone: dashboard → Play opens the game start screen; Back to the dashboard leaves it', async ({ page }) => {
+test('Phone: dashboard → Vs bot opens the game; leaving it goes Home and Back does not return to a start screen', async ({ page }) => {
   const errors = await fresh(page);
   await addPlayer(page, 'Gandalf');
-  await page.locator('#screen [data-do=play]').click();
-  await expect.poll(() => route(page)).toBe('game');
-  await expect(page.locator('#layer .panel.start')).toBeVisible();
-  await expect(page.locator('#screen')).toBeHidden();
-  await page.locator('#layer [data-do=home]').click();
-  await expect.poll(() => route(page)).toBe('dashboard');
-  await expect(page.locator('#layer .panel')).toHaveCount(0);
 
   // Start a real game, then leave from the menu: the bot stops and the board is gone.
-  await page.locator('#screen [data-do=play]').click();
-  await page.locator('#layer [data-do=start]').click();
+  await page.locator('#screen [data-do=bot]').click();
   await expect(page.locator('#app .bar').first()).toBeVisible();
+  await expect(page.locator('#screen')).toBeHidden();
   await page.evaluate(() => { window.UI.clearPopups(); window.UI.closeSheet(); window.UI.render(); });
   await page.locator('#app [data-do=menu]').click();
   await page.locator('#layer [data-do=home]').click();
   await expect.poll(() => route(page)).toBe('dashboard');
   expect(await page.evaluate(() => window.__bench.st.g)).toBeNull();
   await expect(page.locator('#app')).toBeHidden();
+  await page.goBack();
+  await expect.poll(() => route(page)).toBe('dashboard');
+  await expect(page.locator('#layer .panel')).toHaveCount(0);
   // Unknown routes go home.
   await page.goto(URL + '#nope');
   await expect.poll(() => route(page)).toBe('dashboard');
@@ -153,8 +149,8 @@ test.describe('Desktop 1920x1080', () => {
     await page.locator('#screen .profile').first().click();
     await expect.poll(() => route(page)).toBe('dashboard');
     if (SHOTS) await page.screenshot({ path: SHOTS + '/dashboard-desktop.png' });
-    await page.locator('#screen [data-do=play]').click();
-    await expect(page.locator('#layer .panel.start')).toBeVisible();
+    await page.locator('#screen [data-do=bot]').click();
+    await expect(page.locator('#app .bar').first()).toBeVisible();
     expect(errors).toEqual([]);
   });
 });

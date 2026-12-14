@@ -67,7 +67,8 @@ for (const [name, use] of [['Phone (Pixel 8 Pro)', PIXEL], ['Desktop 1920x1080',
       const next = await me(page);
       expect(next.coins).toBe(start + 50);
       expect(next.packs['obby-crew']).toBe(1);
-      await expect(page.locator('#screen [data-k=packs]')).toHaveText('1 pack');
+      await expect(page.locator('#screen .dnav a[href="#store"] .nav-packs')).toHaveText('1');   // the count on Shop, both sizes (14 Dec)
+      if (name.startsWith('Phone')) await expect(page.locator('#screen [data-k=packs]')).toHaveText('1 pack');
       if (name.startsWith('Phone')) {
         const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
         expect(sw).toBeLessThanOrEqual(cw);

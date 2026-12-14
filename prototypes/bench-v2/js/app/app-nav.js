@@ -13,11 +13,37 @@
   ];
   const NO_NAV = ['game', 'login', 'starter'];
 
+  /* Unopened packs: a gold count on Shop, in both menus (Gandalf, 14 Dec 2026: Home keeps only the play buttons). */
+  function packs() {
+    const S = global.MosjesSave, me = S && S.current() && S.me();
+    return me ? Object.keys(me.packs || {}).reduce((n, k) => n + Math.max(0, +me.packs[k] || 0), 0) : 0;
+  }
+  const count = (n) => (n ? '<i class="mk-dot nav-packs" title="' + n + (n === 1 ? ' pack' : ' packs') + ' to open">' + n + '</i>' : '');
+  /* The count follows the page: a pack bought, opened or won while the menu is up. */
+  function paint() {
+    const n = packs();
+    global.document.querySelectorAll('.dnav a[href="#store"]').forEach((a) => {
+      const dot = a.querySelector('.nav-packs');
+      if ((dot ? +dot.textContent : 0) === n) return;
+      if (dot) dot.remove();
+      a.insertAdjacentHTML('beforeend', count(n));
+    });
+  }
+  let due = false;
+  function later() {
+    if (due) return;
+    due = true;
+    global.setTimeout(() => { due = false; paint(); }, 100);
+  }
+  const page = global.document.getElementById('screen');
+  if (page && global.MutationObserver) new global.MutationObserver(later).observe(page, { childList: true, subtree: true, characterData: true });
+  if (global.MosjesSave && global.MosjesSave.cloud && global.MosjesSave.cloud.onChange) global.MosjesSave.cloud.onChange(later);
+
   /* The menu as HTML, with the tab for this route marked. */
   function html(route, cls) {
     return '<nav class="dnav' + (cls ? ' ' + cls : '') + '" aria-label="Main">' + NAV.map((n) => {
       const here = n.routes.indexOf(route) >= 0;
-      return '<a class="dnav-i' + (here ? ' here' : '') + '" href="' + n.href + '"' + (here ? ' aria-current="page"' : '') + '>' + n.label + '</a>';
+      return '<a class="dnav-i' + (here ? ' here' : '') + '" href="' + n.href + '"' + (here ? ' aria-current="page"' : '') + '>' + n.label + (n.href === '#store' ? count(packs()) : '') + '</a>';
     }).join('') + '</nav>';
   }
 

@@ -364,6 +364,6 @@
   const editDeck = () => Shell.go('deck');
   global.MosjesCollection = { giveStarter, needsStarter, editDeck, finTag, FILTERS: FILTERS.map((f) => f[0]) };   // finTag: also on "Slab a card"
   Shell.route('collection', { render, needsPlayer: true, leave: () => closeViewer(true) });
-  /* #deck: the Collection, straight in Edit deck (dashboard: Decks link and tile, Edit deck). */
+  /* #deck: the Collection, straight in Edit deck (the menu's Decks, the dashboard tile, "Fix my deck"). */
   Shell.route('deck', { render: (el) => { openDeckNext = true; render(el); }, needsPlayer: true, leave: () => closeViewer(true) });
 })(window, window.Shell, window.MosjesSave);
