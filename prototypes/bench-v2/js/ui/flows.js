@@ -81,7 +81,7 @@
     F.pick('Tuk: who heals 10?', ab.targets, (t) => UI.dispatch({ type: 'ability', uid: ab.uid, target: t }));
   };
 
-  const BENCH_PROMPT = { 'Binti Brandt': 'pick their Mosje on de Bank (20 damage)', 'Headshot': 'pick their Mosje on de Bank (30 damage)',
+  const BENCH_PROMPT = { 'Binti Brandt': 'pick their Mosje on de Bank (5 damage)', 'Headshot': 'pick their Mosje on de Bank (30 damage)',
     'Aloha Tech Support': 'pick a Mosje on de Bank for the Energy', 'Muurtje Over': 'who switches in?', 'Flank': 'pick their Mosje on de Bank (10 damage)' };
   F.attack = function (index) {
     const s = UI.st.g, v = UI.st.viewer, x = E.attackInfo(s, v)[index];

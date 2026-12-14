@@ -93,7 +93,7 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 *#8 · Rare · in starter: Gamekamer ×1*
 
 - **Creative** · 100 HP · weak to Digital (+20) · retreat 1
-- **Binti Brandt** [C ★]: 40. Also put 20 damage on one of your opponent's Mosjes on de Bank.
+- **Binti Brandt** [C ★]: 40. Also put 5 damage on one of your opponent's Mosjes on de Bank.
 
 ### Parkour West, The Flow Fighter
 

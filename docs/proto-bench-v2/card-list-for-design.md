@@ -79,7 +79,7 @@ Creative · 100 HP · weak to Digital (+20) · retreat 1 · ★ Rare · 1× in d
 ### Binti, The Sharp Tongue
 Creative · 100 HP *(balance 2 Dec, was 80)* · weak to Digital (+20) · retreat 1 · ★ Rare · 1× in deck
 
-- **Binti Brandt** (C any): 40. Put 20 damage on 1 opponent Benched Mosje. *(balance 2 Dec, was 20)*
+- **Binti Brandt** (C any): 40. Put 5 damage on 1 opponent Benched Mosje. *(balance 14 Dec, was 20)*
 
 ### Ronald, The Master Chef · NEW
 Physical · 100 HP · weak to Creative (+20) · retreat 2 · ★ Rare · draft, not in the deck
@@ -483,7 +483,7 @@ Damage can't be put on Benched Mosjes.
 - **Healing:** almost every Special Energy (10–30), Kan het?!, Bank Chilling.
 - **Extra damage:** Te Hard Gaan (+20, costs 10 self-damage), Gym (+10 Physical), Alyssa (+20 at 50+ damage), Weakness.
 - **Less damage:** Michelle (−10), Bowie & Stormey (−10 / −20), The Protector (−30).
-- **Bench damage:** Kleine Taks (20 to a benched Mosje), Binti Brandt's attack.
+- **Bench damage:** Kleine Taks (20 to a benched Mosje), Binti Brandt's attack (5).
 - **Cards and Energy:** Youri draws 1 from the Bench, Ff Haaltje Nemen draws 2 on a KO, Coert attaches Energy back from the discard pile.
 - **Moving:** retreat (paid in Energy), Arcade (free retreat for Digital), Youri's bonus for moving up this turn, Ronald's "can't retreat" lock.
 - **Luck:** Kan het?! and Hocus Pocus roll a die.
