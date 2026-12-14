@@ -57,6 +57,8 @@
     /* Put your profile online (cloud only) when it changed since the last time. */
     async publish() {
       if (!cloud() || !Save.me()) return false;
+      /* Never a number worked out before the prices are in: fetch them, then publish. */
+      if (!global.MosjesWorth.ready() && global.MosjesSupply.load) { global.MosjesSupply.load().then(() => Share.soon()); return false; }
       const d = summary(Save.me()), sig = JSON.stringify(Object.assign({}, d, { updatedAt: 0 }));
       if (sig === lastSig) return false;
       const was = lastSig; lastSig = sig;   // claim it first: two quick renders must not both write
