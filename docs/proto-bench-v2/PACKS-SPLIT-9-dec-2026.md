@@ -80,3 +80,8 @@ until Gandalf says so.
 Face: js/eclipse/face.js + css/eclipse.css; Store: three tiles, each with its own card list (js/app/store.js).
 Picked: the Duure Booster has no 5-pack bundle (the doc names only 500 coins). A pack's Fuzzy (Dubbel zien) only swaps in a
 substance card from its own pool. Test: tests/proto-bench-v2/packs-split.test.ts.
+
+## Mosjes per pack (Gandalf, 14 Dec 2026)
+With unchanged weights the split gave 49 Mosjes per 100 Eclipse packs and 46 per 100 Frosty packs (before: 50).
+Gandalf chose 50 in both: `mosjesPerPack: 0.5` in `data/packs.json`, the Shop lifts that pack's Mosje weights to match
+(`Store.mosjeBoost`). Duure and the free daily pack are unchanged.

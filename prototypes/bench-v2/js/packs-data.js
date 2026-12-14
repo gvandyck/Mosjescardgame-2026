@@ -1,6 +1,6 @@
 /* Generated from data/packs.json — edit that file, then run: node tools/make-packs-js.cjs */
 globalThis.MOSJES_PACKS = {
-  "status": "Decided by Gandalf 29 Nov 2026 (Store + Pack opening chat), changed 30 Nov: a card's finish (Normal, Holo, Confetti) is per copy, not a rarity. A slot's \"holo\" and \"confetti\" = % chance its card comes out in that finish; only the last card of a pack can (BUILD-DECISIONS.md): Holo 1 in 5 boosters, Confetti 1 in 100 packs. 7 Dec: every card can sit in any slot and comes in every version (Common = the plain copy, Holo, Confetti, Wavey); which card you pull depends only on its strength (weights: tools/make-card-values.cjs). dubbelPct = Dubbel zien (digital only, Gandalf 7 Dec): rolled once per pack in the shiny slot; on a hit that slot becomes a random substance card with art. Never shown to players. \"rarity\" below is only the price group (grading fee, deals, base price), never a label a player sees. Edit here, then run: node tools/make-packs-js.cjs",
+  "status": "Decided by Gandalf 29 Nov 2026 (Store + Pack opening chat), changed 30 Nov: a card's finish (Normal, Holo, Confetti) is per copy, not a rarity. A slot's \"holo\" and \"confetti\" = % chance its card comes out in that finish; only the last card of a pack can (BUILD-DECISIONS.md): Holo 1 in 5 boosters, Confetti 1 in 100 packs. 7 Dec: every card can sit in any slot and comes in every version (Common = the plain copy, Holo, Confetti, Wavey); which card you pull depends only on its strength (weights: tools/make-card-values.cjs). dubbelPct = Dubbel zien (digital only, Gandalf 7 Dec): rolled once per pack in the shiny slot; on a hit that slot becomes a random substance card with art. Never shown to players. 14 Dec: \"mosjesPerPack\" = the Mosjes a pack holds on average; the Shop lifts the Mosje weights of that pack to get there. \"rarity\" below is only the price group (grading fee, deals, base price), never a label a player sees. Edit here, then run: node tools/make-packs-js.cjs",
   "startCoins": 500,
   "waveyPct": 0.2,
   "dubbelPct": 0.1,
@@ -35,6 +35,7 @@ globalThis.MOSJES_PACKS = {
   "packs": [
     {
       "id": "obby-crew", "name": "Eclipse Booster", "price": 100, "look": "eclipse", "face": "ECLIPSE",
+      "mosjesPerPack": 0.5,
       "bundle": { "count": 5, "price": 400 },
       "art": "assets/mosje-art/Gandoe The Unpredictable Wizard.jpeg", "artPos": "50% 22%",
       "slots": [
@@ -46,6 +47,7 @@ globalThis.MOSJES_PACKS = {
     },
     {
       "id": "frosty", "name": "Frosty Booster", "price": 100, "look": "frost", "face": "FROSTY",
+      "mosjesPerPack": 0.5,
       "bundle": { "count": 5, "price": 400 },
       "slots": [
         {}, {}, {},

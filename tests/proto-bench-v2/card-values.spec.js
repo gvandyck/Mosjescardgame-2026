@@ -35,7 +35,7 @@ test('Data: every card has a weight and its own price; inside a rarity a stronge
       bad, odd,
       energy: M.base('energy-physical').p6, cless: M.base('cless-grinder').p6, chris: M.base('chris-beatmaker').p6,
       chanceE: St.chance('obby-crew', 'energy-physical'), chanceK: St.chance('obby-crew', 'kan-het'),
-      chanceCless: St.chance('obby-crew', 'cless-grinder'), chanceChris: St.chance('obby-crew', 'chris-beatmaker')
+      chanceCless: St.chance('frosty', 'cless-grinder'), chanceChris: St.chance('frosty', 'chris-beatmaker')   // both are Frosty cards (9 Dec)
     };
   });
   expect(r.bad).toEqual([]);

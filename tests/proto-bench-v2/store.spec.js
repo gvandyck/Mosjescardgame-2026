@@ -49,13 +49,18 @@ test('Data: any card in any slot (no doubles, easiest to pull first), a Mosje in
       freeMosjes += f.filter((c) => kind(c.id) === 'mosje').length;
       freeHolo += f.filter((c) => c.finish === 'holo').length;
     }
-    const expected = window.MOSJES_DECK.cards.filter((c) => c.kind === 'mosje').reduce((s, c) => s + St.chance('obby-crew', c.id), 0);
-    return { bad: bad.slice(0, 3), packs, mosjes, freeMosjes, holoLast, confLast, shinyElse, freeHolo, holoKind, expected,
+    const perPack = (p) => window.MOSJES_DECK.cards.filter((c) => c.kind === 'mosje').reduce((s, c) => s + St.chance(p, c.id), 0);
+    const expected = perPack('obby-crew'), frosty = perPack('frosty');
+    let frostyMosjes = 0;
+    for (let i = 0; i < packs; i++) frostyMosjes += St.roll('frosty').filter((c) => kind(c.id) === 'mosje').length;
+    return { frosty, frostyMosjes, bad: bad.slice(0, 3), packs, mosjes, freeMosjes, holoLast, confLast, shinyElse, freeHolo, holoKind, expected,
       start: window.MOSJES_PACKS.startCoins, price: St.pack('obby-crew').price, bundle: St.pack('obby-crew').bundle };
   });
   expect(r.bad).toEqual([]);
   expect(r.expected).toBeGreaterThan(0.495); expect(r.expected).toBeLessThan(0.505);               // about 1 Mosje per 2 boosters
   expect(r.mosjes / r.packs).toBeGreaterThan(0.44); expect(r.mosjes / r.packs).toBeLessThan(0.54);
+  expect(r.frosty).toBeGreaterThan(0.495); expect(r.frosty).toBeLessThan(0.505);                   // the same in Frosty (14 Dec)
+  expect(r.frostyMosjes / r.packs).toBeGreaterThan(0.44); expect(r.frostyMosjes / r.packs).toBeLessThan(0.54);
   expect(r.freeMosjes / r.packs).toBeGreaterThan(0.25); expect(r.freeMosjes / r.packs).toBeLessThan(0.36);
   expect(r.holoLast / r.packs).toBeGreaterThan(0.17); expect(r.holoLast / r.packs).toBeLessThan(0.23);   // 1 in 5
   expect(r.confLast / r.packs).toBeLessThan(0.02);                                                  // 1 in 100

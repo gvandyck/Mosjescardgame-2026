@@ -6,6 +6,16 @@
   const esc = Shell.esc;
   const FREE_ID = P.packs.find((p) => p.free).id;
   const MAX_BUY = 99;   // packs in one purchase
+  const boosts = {};    // per pack id: the lift of its Mosjes' weights (Store.mosjeBoost)
+
+  /* The chance per card that a pack of n slots holds it (Rosén): 1 − e^(−weight × t), with the chances adding up to n. */
+  function chances(w, n) {
+    const sum = (t) => w.reduce((s, x) => s + 1 - Math.exp(-x * t), 0);
+    let a = 0, b = 1;
+    while (sum(b) < n && b < 1e12) b *= 2;
+    for (let i = 0; i < 60; i++) { const t = (a + b) / 2; if (sum(t) < n) a = t; else b = t; }
+    return w.map((x) => 1 - Math.exp(-x * a));
+  }
 
   const Store = global.MosjesStore = {
     data: P,
@@ -65,10 +75,27 @@
       const o = global.MosjesMarketConfig && global.MosjesMarketConfig.dropWeightOverride, V = global.MosjesCardValues;
       return (o && o[id]) || (V && V[id] && V[id].weight) || 1;
     },
-    /* Pick one card of a pool by weight; r is a roll in [0, 1). */
-    pickWeighted(pool, r) {
-      let x = r * pool.reduce((s, c) => s + Store.weight(c.id), 0);
-      for (const c of pool) { x -= Store.weight(c.id); if (x < 0) return c; }
+    /* A card's weight inside one pack (Gandalf, 14 Dec 2026): a pack with "mosjesPerPack" lifts its Mosjes so it holds that
+       many on average. The weights were made for one booster with every card; Eclipse and Frosty hold only a part. */
+    packWeight(pk, c) { return Store.weight(c.id) * (c.kind === 'mosje' ? Store.mosjeBoost(pk) : 1); },
+    mosjeBoost(pk) {
+      if (!pk.mosjesPerPack) return 1;
+      if (!boosts[pk.id]) {
+        const pool = Store.pool(pk);
+        let lo = 0.2, hi = 5;
+        for (let i = 0; i < 40; i++) {
+          const k = (lo + hi) / 2, w = pool.map((c) => Store.weight(c.id) * (c.kind === 'mosje' ? k : 1));
+          const mosjes = chances(w, pk.slots.length).reduce((s, p, j) => s + (pool[j].kind === 'mosje' ? p : 0), 0);
+          if (mosjes < pk.mosjesPerPack) lo = k; else hi = k;
+        }
+        boosts[pk.id] = lo;
+      }
+      return boosts[pk.id];
+    },
+    /* Pick one card of a pack's pool by weight; r is a roll in [0, 1). */
+    pickWeighted(pk, pool, r) {
+      let x = r * pool.reduce((s, c) => s + Store.packWeight(pk, c), 0);
+      for (const c of pool) { x -= Store.packWeight(pk, c); if (x < 0) return c; }
       return pool[pool.length - 1];
     },
     /* The chance one pack holds a card (0.02 = about 1 in 50 packs). A card sits in a pack at most once, so it is not simply
@@ -79,11 +106,8 @@
       if (!pk || !Store.card(id)) return 0;
       if (Store.card(id).foilOnly) return pk.slots.some((s) => s.holo || s.confetti) ? Store.foilShare() : 0;
       if (pk.cards && pk.cards.indexOf(id) < 0) return 0;
-      const w = Store.pool(pk).map((c) => Store.weight(c.id)), n = pk.slots.length, sum = (t) => w.reduce((s, x) => s + 1 - Math.exp(-x * t), 0);
-      let a = 0, b = 1;
-      while (sum(b) < n && b < 1e12) b *= 2;
-      for (let i = 0; i < 60; i++) { const t = (a + b) / 2; if (sum(t) < n) a = t; else b = t; }
-      return 1 - Math.exp(-Store.weight(id) * a);
+      const pool = Store.pool(pk), i = pool.findIndex((c) => c.id === id);
+      return chances(pool.map((c) => Store.packWeight(pk, c)), pk.slots.length)[i];
     },
 
     /* The chance a shiny slot holds one given foil-only card, in whatever version. */
@@ -106,7 +130,7 @@
           if (r >= 1 - share) c = rare[Math.min(rare.length - 1, Math.floor((r - (1 - share)) / share * rare.length))];
           else r /= 1 - share;
         }
-        if (!c) c = Store.pickWeighted(pool.filter((x) => !taken[x.id]), r);
+        if (!c) c = Store.pickWeighted(pk, pool.filter((x) => !taken[x.id]), r);
         let finish = 'normal';
         if (c.foilOnly) {
           const N = P.foilOnly.oneIn, f = Store.rng() * Store.foilShare();   // which version: each by its own 1 in N
