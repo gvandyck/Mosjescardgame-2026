@@ -22,7 +22,16 @@ test.beforeEach(async ({ request }) => {
   await request.delete(AUTH + '/emulator/v1/projects/' + P + '/accounts');
 });
 
-test('A friend sees your coins change while their page stays open', async ({ browser }) => {
+/* What friends should see of you: cards + slabs, without the coins (Gandalf, 14 Dec), as the list and the page write it. */
+const collection = (page) => page.evaluate(() => {
+  const w = MosjesWorth.of(MosjesSave.me());
+  return String(w.cards.coins + w.slabs.coins).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+});
+const addSlab = (page, id) => page.evaluate((id) => MosjesSave.changeMe((p) => {
+  p.slabs = (p.slabs || []).concat({ id, cardId: Object.keys(p.copies)[0], grade: 10, finish: 'normal', at: Date.now() });
+}), id);
+
+test('A friend sees your collection worth change while their page stays open, never your coins', async ({ browser }) => {
   const mine = await (await browser.newContext()).newPage(), theirs = await (await browser.newContext()).newPage();
   const errors = [];
   [mine, theirs].forEach((p) => p.on('pageerror', (e) => errors.push(e.message)));
@@ -35,18 +44,28 @@ test('A friend sees your coins change while their page stays open', async ({ bro
   await expect(row).toBeVisible();
 
   // the list on Profile follows by itself
-  await mine.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 90000; }));
-  await expect(row.locator('.pf-worth')).toHaveText(/^9\d\.\d{3}$/, { timeout: 15000 });
+  await mine.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 1000000; }));
+  await addSlab(mine, 's1');
+  const first = await collection(mine);
+  await expect(row.locator('.pf-worth')).toHaveText(first + 'collection', { timeout: 15000 });
 
   // and so does an open friend page, also under an open slab viewer
-  await mine.evaluate(() => MosjesSave.changeMe((p) => { p.slabs = [{ id: 's1', cardId: Object.keys(p.copies)[0], grade: 10, finish: 'normal', at: Date.now() }]; }));
   await row.click();
-  const coins = theirs.locator('.pf-stat[data-k=coins] b');
-  await expect(coins).toHaveText('90.000');
+  const total = theirs.locator('.pf-total [data-k=total]');
+  await expect(total).toHaveText(first);
+  await expect(theirs.locator('.pf-stat[data-k=coins]')).toHaveCount(0);
   await theirs.locator('[data-pf-fslab]').first().click();
   await expect(theirs.locator('.mk-look')).toBeVisible();
-  await mine.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 355; }));
-  await expect(coins).toHaveText('355', { timeout: 15000 });
+  await addSlab(mine, 's2');
+  // a second copy moves the slab price too (supply), so compare with your own number once it has settled
+  await expect.poll(async () => { const now = await total.innerText(); return now !== first && now === (await collection(mine)); }, { timeout: 15000 }).toBe(true);
   await expect(theirs.locator('.mk-look')).toBeVisible();
+
+  // the copy online holds no coins
+  const worth = await theirs.evaluate(async () => (await MosjesShare.list()).find((f) => f.name === 'Gandalf').worth);
+  expect(worth.coins).toBe(0);
+  expect(worth.total).toBe(worth.cards + worth.slabs);
   expect(errors).toEqual([]);
+  await mine.context().close();   // left open they keep writing to the database the next test starts from
+  await theirs.context().close();
 });
