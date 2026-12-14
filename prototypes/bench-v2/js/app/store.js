@@ -83,7 +83,9 @@
       if (me.coins < cost) return { error: 'You need ' + (cost - me.coins) + ' more coins. Win games to earn coins.' };
       const fits = Store.buyRoom(pk);
       if (n > fits) return { error: fits ? 'Your save only has room for ' + fits + ' more.' : FULL };
-      Save.changeMe((p) => { if (global.MosjesLedger.change(p, -cost, 'pack')) p.packs[packId] = (p.packs[packId] || 0) + n; });
+      let paid = false;
+      Save.changeMe((p) => { if ((paid = global.MosjesLedger.change(p, -cost, 'pack'))) p.packs[packId] = (p.packs[packId] || 0) + n; });
+      if (paid && global.MosjesPot) global.MosjesPot.add(cost);   // a share of every bought pack grows the Daily spin's jackpot
       return { ok: true, cost };
     },
     /* Claim today's free pack: it goes to your unopened packs. */

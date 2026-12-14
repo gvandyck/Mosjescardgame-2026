@@ -98,6 +98,19 @@ service cloud.firestore {
     }
     function marketOpen() { return !closed() || owner(); }
 
+    /* ---------- the Daily spin jackpot (14 Dec 2026, js/app/pot-fire.js) ----------
+       One pot for all friends: spinPot/pot { coins }, 5000 when there is none. A bought pack adds its share: only up, at
+       most 5000 at a time (friends' honour). The winner takes it in ONE write with their own save: their coins go up by at
+       least the pot, and it starts again at 5000. Tests: tests/proto-bench-v2/cloud/spin-pot-rules.cloud.mjs. */
+    match /spinPot/pot {
+      function potNow() { return resource == null ? 5000 : resource.data.coins; }
+      function potShape() { return request.resource.data.keys().hasOnly(['coins']) && request.resource.data.coins is int; }
+      function grows() { return request.resource.data.coins > potNow() && request.resource.data.coins <= potNow() + 5000; }
+      function taken() { return request.resource.data.coins == 5000 && coinsAfter() >= coinsBefore() + potNow(); }
+      allow get: if signedIn();
+      allow create, update: if marketOpen() && signedIn() && potShape() && (grows() || taken());
+    }
+
     /* ---------- the shared Slab Market ---------- */
     function isAdmin() {
       return signedIn() && request.auth.token.email_verified == true

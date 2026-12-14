@@ -31,7 +31,7 @@
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Daily spin');
     el.dataset.state = 'ready';
     el.innerHTML = '<button type="button" class="wspin-x" data-wspin="close" aria-label="Close">×</button>' +
-      '<div class="wspin-col"><h2>Daily spin</h2>' + Face().dots(R().lit(me.daily.wheel, today)) +
+      '<div class="wspin-col"><h2>Daily spin</h2>' + Face().potLine('wspin-pot') + Face().dots(R().lit(me.daily.wheel, today)) +
       '<div class="wspin-stage"><span class="wspin-glow"></span>' + Face().wheel(0, true) + '</div>' +
       '<div class="wspin-foot"><button type="button" class="btn primary big wspin-go" data-wspin="spin">SPIN</button></div>' +
       '<p class="wspin-say" role="status" aria-live="polite"></p></div>';
@@ -50,21 +50,28 @@
     el.querySelector('.wspin-go').focus({ preventScroll: true });
   }
 
-  function spin() {
+  async function spin() {
     const c = cur;
-    if (!c || c.spinning) return;
-    const got = global.MosjesWheel.take();   // saved now: a reload mid-spin keeps the prize
+    if (!c || c.spinning || c.busy) return;
+    c.busy = true;
+    if (Snd()) Snd().unlock();   // still inside the tap
+    const go = c.el.querySelector('.wspin-go'), pot = c.el.querySelector('.wspin-pot b');
+    go.disabled = true;
+    go.textContent = 'Spinning…';
+    c.roll = c.roll || global.MosjesWheel.roll();
+    if (c.roll.prize.kind === 'pot') pot.removeAttribute('data-pot');   // don't show it starting again before the wheel stops
+    const got = await global.MosjesWheel.take(c.roll);   // saved now: a reload mid-spin keeps the prize
+    if (cur !== c) return;
+    c.busy = false;
+    if (got && got.failed) { pot.setAttribute('data-pot', ''); go.disabled = false; go.textContent = 'Try again'; return; }
     if (!got) { close(); return; }
     c.spinning = true;
     c.el.dataset.state = 'spinning';
-    const go = c.el.querySelector('.wspin-go');
-    go.disabled = true;
-    go.textContent = 'Spinning…';
     const disc = c.el.querySelector('.wheel-disc'), pin = c.el.querySelector('.wheel-pin');
     const still = reduce(), total = still ? Math.min(global.MosjesWheel.SPIN_MS, 400) : global.MosjesWheel.SPIN_MS;
     const wind = still ? 0 : Math.min(450, total * 0.1), from = still ? 0 : WIND;
     const end = R().angle(got.at, still ? 1 : TURNS);
-    if (Snd()) { Snd().unlock(); if (!still) Snd().whoosh(); }
+    if (Snd() && !still) Snd().whoosh();
     let done = false, t0 = null, peg = 0, lastTick = 0;
     const finish = () => {
       if (done || cur !== c) return;
@@ -113,23 +120,24 @@
     dots.outerHTML = Face().dots(R().lit(w, w.day));
     const to = Face().goTo(w), coin = global.MosjesCoin ? global.MosjesCoin.icon('wspin-coin') : '';
     let big, sub = '';
-    if (p.kind === 'coins') big = coin + '<b data-count="' + p.coins + '">+' + p.coins + '</b>';
-    else if (p.kind === 'holo') {
+    const coins = p.kind === 'pot' ? w.coins : p.coins;
+    if (coins) big = coin + '<b data-count="' + coins + '">+' + coins + '</b>';
+    else if (p.kind === 'card') {
       const k = Face().card(w.card);
-      big = '<b>Holo!</b>';
-      sub = (k && global.MosjesCards ? '<span class="wspin-card">' + global.MosjesCards.renderCard(k, { art: global.MosjesStore.art(k.art), width: '150px', finish: 'holo', anim: true }) + '</span>' : '');
-    } else big = '<b>' + (p.pack === 'duure' ? 'Duure pack!' : p.count === 1 ? 'Free pack!' : p.count + ' packs!') + '</b>';
+      big = '<b>Confetti!</b>';
+      sub = (k && global.MosjesCards ? '<span class="wspin-card">' + global.MosjesCards.renderCard(k, { art: global.MosjesStore.art(k.art), width: '150px', finish: p.finish, anim: true }) + '</span>' : '');
+    } else big = '<b>' + p.count + (p.pack === 'duure' ? ' Duure packs!' : ' packs!') + '</b>';
     const link = to ? '<button type="button" class="btn big" data-wspin="go" data-to="' + to + '"' +
-      (to === 'packs' ? ' data-pack="' + (p.kind === 'pack' ? p.pack : R().BONUS.pack) + '"' : '') + '>' + (to !== 'packs' ? 'See it' : p.kind === 'pack' ? 'Open it' : 'Open Duure pack') + '</button>' : '';
+      (to === 'packs' ? ' data-pack="' + (p.kind === 'pack' ? p.pack : R().BONUS.pack) + '"' : '') + '>' + (to !== 'packs' ? 'See it' : p.kind === 'pack' ? 'Open them' : 'Open Duure packs') + '</button>' : '';
     c.el.querySelector('.wspin-stage').insertAdjacentHTML('beforeend', '<div class="wspin-prize" data-wheel-prize="' + p.id + '">' +
       (p.tier === 4 ? '<p class="wspin-jack">JACKPOT</p>' : '') + '<p class="wspin-big">' + big + '</p>' + sub +
-      (w.bonus ? '<p class="wspin-bonus">7 days in a row<br>+ Duure pack!</p>' : '') + '</div>');
+      (w.bonus ? '<p class="wspin-bonus">7 days in a row<br>+ ' + Face().extra() + '!</p>' : '') + '</div>');
     c.el.querySelector('.wspin-foot').innerHTML = link + '<button type="button" class="btn primary big" data-wspin="close">Nice</button>';
-    c.el.querySelector('.wspin-say').textContent = 'You won ' + plain(Face().won(w)) + (w.bonus ? ' and a Duure pack' : '') + '!';
+    c.el.querySelector('.wspin-say').textContent = 'You won ' + plain(Face().won(w)) + (w.bonus ? ' and ' + Face().extra() : '') + '!';
     if (Snd()) Snd().win(tier);
     if (!still) {
       if (global.MosjesWheelParty) global.MosjesWheelParty.go(c.el, tier);
-      if (p.kind === 'coins') countUp(c, c.el.querySelector('[data-count]'), p.coins);
+      if (coins) countUp(c, c.el.querySelector('[data-count]'), coins);
     }
     c.el.querySelector('.wspin-foot .primary').focus({ preventScroll: true });
     if (c.onWon) c.onWon();

@@ -8,7 +8,7 @@ const SHOTS = process.env.SHOT_DIR;
 const PIXEL = { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true };
 const DESKTOP = { viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
 // A roll is the spot on the wheel (wheel-rules.js SEGMENTS), so these land in the middle of a slice of that prize.
-const ROLL = { c100: 0.05, c50: 0.15, pack: 0.26, c200: 0.33, duure: 0.39, holo: 0.52, pack3: 0.70, jackpot: 0.845 };
+const ROLL = { c250: 0.05, c150: 0.15, pack3: 0.26, c500: 0.33, duure2: 0.39, confetti: 0.52, pack5: 0.70, pot: 0.845 };
 
 const route = (page) => page.evaluate(() => window.Shell.current());
 const me = (page) => page.evaluate(() => window.MosjesSave.me());
@@ -54,49 +54,50 @@ for (const [name, use] of [['Phone (Pixel 8 Pro)', PIXEL], ['Desktop 1920x1080',
   test.describe(name, () => {
     test.use(use);
 
-    test('Spin once: 100 coins, then locked until midnight, then a new spin', async ({ page }) => {
+    test('Spin once: 250 coins, then locked until midnight, then a new spin', async ({ page }) => {
       const errors = await loggedIn(page);
-      await fake(page, '2026-12-04T15:00:00', [ROLL.c100]);
+      await fake(page, '2026-12-04T15:00:00', [ROLL.c250]);
       const start = (await me(page)).coins;
       await expect(box(page)).toHaveAttribute('data-wheel', 'ready');
       await openShow(page);
       await expect(show(page)).toHaveAttribute('data-state', 'ready');
       expect((await me(page)).coins).toBe(start);   // opening it is not spinning
+      await expect(page.locator('.wspin .wspin-pot b')).toHaveText('5.000');
       await throwIt(page);
       await expect(show(page)).toHaveAttribute('data-state', 'spinning');
       await expect(show(page)).toHaveAttribute('data-state', 'won');
-      expect(await underPin(page)).toBe('c100');
-      await expect(page.locator('.wspin [data-wheel-prize=c100] .wspin-big')).toHaveText('+100');
-      await expect(page.locator('.wspin .wspin-say')).toHaveText('You won 100 coins!');
+      expect(await underPin(page)).toBe('c250');
+      await expect(page.locator('.wspin [data-wheel-prize=c250] .wspin-big')).toHaveText('+250');
+      await expect(page.locator('.wspin .wspin-say')).toHaveText('You won 250 coins!');
       expect(await page.evaluate(() => window.MosjesWheelSound.debug().ticks)).toBeGreaterThan(8);
       expect(await page.evaluate(() => window.MosjesWheelSound.debug().wins)).toEqual([1]);
       await noSideways(page);
       await nice(page);
       await expect(show(page)).toHaveCount(0);
       await expect(box(page)).toHaveAttribute('data-wheel', 'done');
-      await expect(page.locator('#screen [data-wheel-won]')).toContainText('Today you won 100 coins.');
+      await expect(page.locator('#screen [data-wheel-won]')).toContainText('Today you won 250 coins.');
       await expect(page.locator('#screen [data-wheel-clock]')).toHaveText('9:00:00');
       const after = await me(page);
-      expect(after.coins).toBe(start + 100);
-      expect(after.daily.wheel).toEqual({ day: '2026-12-04', prize: 'c100', streak: 1 });
-      expect(Object.values(after.ledger.days).map((d) => d.by.spin)).toContain(100);
-      await expect(page.locator('#screen .dash-top [data-k=coins]')).toHaveText(String(start + 100));
+      expect(after.coins).toBe(start + 250);
+      expect(after.daily.wheel).toEqual({ day: '2026-12-04', prize: 'c250', streak: 1 });
+      expect(Object.values(after.ledger.days).map((d) => d.by.spin)).toContain(250);
+      await expect(page.locator('#screen .dash-top [data-k=coins]')).toHaveText(String(start + 250));
       // The same day, later and after drawing the screen again: still locked, no Spin button.
-      await fake(page, '2026-12-04T23:59:58', [ROLL.pack3]);
+      await fake(page, '2026-12-04T23:59:58', [ROLL.pack5]);
       await expect(box(page)).toHaveAttribute('data-wheel', 'done');
       await expect(page.locator('#screen [data-wheel-spin]')).toHaveCount(0);
-      // Past midnight the countdown hands back the Spin button by itself; 3 packs, and straight on to open them.
+      // Past midnight the countdown hands back the Spin button by itself; 5 packs, and straight on to open them.
       await page.evaluate(() => { window.MosjesWheel.now = () => new Date('2026-12-05T00:00:01'); });
       await expect(box(page)).toHaveAttribute('data-wheel', 'ready', { timeout: 3000 });
       await openShow(page);
       await throwIt(page);
-      await expect(page.locator('.wspin [data-wheel-prize=pack3]')).toContainText('3 packs!');
-      expect(await underPin(page)).toBe('pack3');
+      await expect(page.locator('.wspin [data-wheel-prize=pack5]')).toContainText('5 packs!');
+      expect(await underPin(page)).toBe('pack5');
       const next = await me(page);
-      expect(next.coins).toBe(start + 100);
-      expect(next.packs['obby-crew']).toBe(3);
+      expect(next.coins).toBe(start + 250);
+      expect(next.packs['obby-crew']).toBe(5);
       expect(next.daily.wheel.streak).toBe(2);
-      await expect(page.locator('#screen .dnav a[href="#store"] .nav-packs')).toHaveText('3');
+      await expect(page.locator('#screen .dnav a[href="#store"] .nav-packs')).toHaveText('5');
       if (name.startsWith('Desktop')) expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(1080);
       await page.locator('.wspin [data-wspin=go]').click();
       await expect.poll(() => route(page)).toBe('packs');
@@ -104,10 +105,36 @@ for (const [name, use] of [['Phone (Pixel 8 Pro)', PIXEL], ['Desktop 1920x1080',
       expect(errors).toEqual([]);
     });
 
+    test('Every bought pack grows the jackpot; POT takes it all and it starts again', async ({ page }) => {
+      const errors = await loggedIn(page);
+      const bought = await page.evaluate(() => {
+        const S = window.MosjesStore;
+        window.MosjesSave.changeMe((p) => { p.coins = 3000; });
+        return [S.buy('obby-crew', 5).cost, S.buy('duure', 1).cost, S.buy('frosty', 2).cost, S.buy('duure', 50).error !== undefined];
+      });
+      expect(bought).toEqual([400, 500, 200, true]);   // the refused one adds nothing
+      await fake(page, '2026-12-04T15:00:00', [ROLL.pot]);
+      await expect(page.locator('#screen .dwheel [data-pot]')).toHaveText('5.110');
+      const start = (await me(page)).coins;
+      await openShow(page);
+      await throwIt(page);
+      await expect(show(page)).toHaveAttribute('data-state', 'won');
+      expect(await underPin(page)).toBe('pot');
+      await expect(page.locator('.wspin .wspin-jack')).toHaveText('JACKPOT');
+      await expect(page.locator('.wspin .wspin-big')).toHaveText('+5110');
+      const p = await me(page);
+      expect(p.coins).toBe(start + 5110);
+      expect(p.daily.wheel).toEqual({ day: '2026-12-04', prize: 'pot', streak: 1, coins: 5110 });
+      await nice(page);
+      await expect(page.locator('#screen [data-wheel-won]')).toContainText('the jackpot: 5.110 coins');
+      await expect(page.locator('#screen .dwheel [data-pot]')).toHaveText('5.000');   // started again
+      expect(errors).toEqual([]);
+    });
+
     test('A reload in the middle of the spin keeps the prize: no second spin', async ({ page }) => {
       const errors = await loggedIn(page);
       const now = await page.evaluate(() => new Date().toISOString());
-      await fake(page, now, [ROLL.jackpot], 20000);
+      await fake(page, now, [ROLL.c500], 20000);
       const start = (await me(page)).coins;
       await openShow(page);
       await throwIt(page);
@@ -118,30 +145,30 @@ for (const [name, use] of [['Phone (Pixel 8 Pro)', PIXEL], ['Desktop 1920x1080',
       await page.reload();
       await expect.poll(() => route(page)).toBe('dashboard');
       await expect(box(page)).toHaveAttribute('data-wheel', 'done');
-      await expect(page.locator('#screen [data-wheel-won]')).toContainText('Today you won 1000 coins');
-      expect((await me(page)).coins).toBe(start + 1000);
+      await expect(page.locator('#screen [data-wheel-won]')).toContainText('Today you won 500 coins');
+      expect((await me(page)).coins).toBe(start + 500);
       expect(errors).toEqual([]);
     });
 
-    test('A Holo on the 7th day in a row: the card, the Duure pack on top, both yours', async ({ page }) => {
+    test('A Confetti card on the 7th day in a row: the card, 3 Duure packs on top, all yours', async ({ page }) => {
       const errors = await loggedIn(page);
       await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.daily.wheel = { day: '2026-12-09', prize: 'c50', streak: 6 }; }));
-      await fake(page, '2026-12-10T12:00:00', [ROLL.holo, 0]);
+      await fake(page, '2026-12-10T12:00:00', [ROLL.confetti, 0]);
       await expect(page.locator('#screen [data-wheel-streak]')).toHaveAttribute('data-wheel-streak', '6');
       await openShow(page);
       await throwIt(page);
       await expect(show(page)).toHaveAttribute('data-state', 'won');
       await expect(show(page)).toHaveAttribute('data-tier', '3');
       const p = await me(page), first = await page.evaluate(() => window.MOSJES_DECK.cards[0]);
-      expect(p.daily.wheel).toEqual({ day: '2026-12-10', prize: 'holo', streak: 7, card: first.id, bonus: true });
-      expect(p.copies[first.id].some((c) => c.finish === 'holo')).toBe(true);
-      expect(p.packs.duure).toBe(1);
+      expect(p.daily.wheel).toEqual({ day: '2026-12-10', prize: 'confetti', streak: 7, card: first.id, bonus: true });
+      expect(p.copies[first.id].some((c) => c.finish === 'confetti')).toBe(true);
+      expect(p.packs.duure).toBe(3);
       await expect(page.locator('.wspin .wspin-card')).toBeVisible();
-      await expect(page.locator('.wspin .wspin-bonus')).toContainText('Duure pack');
+      await expect(page.locator('.wspin .wspin-bonus')).toContainText('3 Duure packs');
       await expect(page.locator('.wspin [data-wheel-streak]')).toHaveAttribute('data-wheel-streak', '7');
-      if (SHOTS) { await page.waitForTimeout(900); await page.screenshot({ path: SHOTS + '/holo-' + (name.startsWith('Phone') ? 'phone' : 'desktop') + '.png' }); }
+      if (SHOTS) { await page.waitForTimeout(900); await page.screenshot({ path: SHOTS + '/confetti-' + (name.startsWith('Phone') ? 'phone' : 'desktop') + '.png' }); }
       await nice(page);
-      await expect(page.locator('#screen [data-wheel-won]')).toContainText('Today you won a Holo ' + first.name + ' and a Duure pack.');
+      await expect(page.locator('#screen [data-wheel-won]')).toContainText('Today you won a Confetti ' + first.name + ' and 3 Duure packs.');
       expect(errors).toEqual([]);
     });
   });
@@ -152,15 +179,15 @@ test.describe('Less motion', () => {
   test('A short turn, no confetti and no flash, the prize just the same', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const errors = await loggedIn(page);
-    await fake(page, '2026-12-04T15:00:00', [ROLL.jackpot], 7000);
+    await fake(page, '2026-12-04T15:00:00', [ROLL.pot], 7000);
     await openShow(page);
     const t0 = Date.now();
     await throwIt(page);
     await expect(show(page)).toHaveAttribute('data-state', 'won');
     expect(Date.now() - t0).toBeLessThan(3000);
-    expect(await underPin(page)).toBe('jackpot');
+    expect(await underPin(page)).toBe('pot');
     await expect(page.locator('.wspin .wp-layer')).toHaveCount(0);
-    await expect(page.locator('.wspin .wspin-big')).toHaveText('+1000');
+    await expect(page.locator('.wspin .wspin-big')).toHaveText('+5000');
     expect(errors).toEqual([]);
   });
 });
@@ -172,7 +199,7 @@ test.describe('Screenshots for Gandalf', () => {
       test.use(use);
       test('home, wheel, slow-down, jackpot, after', async ({ page }) => {
         const errors = await loggedIn(page);
-        await fake(page, '2026-12-10T12:00:00', [ROLL.jackpot], 5000);
+        await fake(page, '2026-12-10T12:00:00', [ROLL.pot], 5000);
         await page.locator('#screen .dwheel').scrollIntoViewIfNeeded();
         await page.screenshot({ path: SHOTS + '/home-' + size + '.png' });
         await openShow(page);

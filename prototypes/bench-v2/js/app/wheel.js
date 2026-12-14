@@ -10,28 +10,34 @@
     rng: Math.random,            // tests swap this for a fixed roll
     now: () => new Date(),       // tests swap this to try another day
     SPIN_MS: 7000,               // tests may shorten it
-    /* Give a prize to a player copy (in a changeMe). false: already spun today, nothing changes. */
-    give(p, prize, today, card) {
+    /* Give a prize to a player copy (in a changeMe). pot = the jackpot's coins. false: already spun today, nothing changes. */
+    give(p, prize, today, card, pot) {
       const before = p.daily.wheel;
       if (!R.ready(before, today)) return false;
       const streak = R.nextStreak(before, today), bonus = R.bonus(streak);
       const pack = (id, n) => { p.packs[id] = (p.packs[id] || 0) + n; };
       if (prize.kind === 'coins') global.MosjesLedger.change(p, prize.coins, 'spin');
+      if (prize.kind === 'pot') global.MosjesLedger.change(p, pot, 'spin');
       if (prize.kind === 'pack') pack(prize.pack, prize.count);
-      if (prize.kind === 'holo') global.MosjesCopies.add(p, card, 'holo');
+      if (prize.kind === 'card') global.MosjesCopies.add(p, card, prize.finish);
       if (bonus) pack(R.BONUS.pack, R.BONUS.count);
-      p.daily.wheel = Object.assign({ day: today, prize: prize.id, streak }, card ? { card } : {}, bonus ? { bonus: true } : {});
+      p.daily.wheel = Object.assign({ day: today, prize: prize.id, streak }, card ? { card } : {}, prize.kind === 'pot' ? { coins: pot } : {}, bonus ? { bonus: true } : {});
       global.MosjesLedger.event(p, 'daily-spin');
       return true;
     },
-    /* Roll, save the prize. Returns { at, prize, wheel } or null when today's spin is gone. */
-    take() {
-      const me = Save.me(), today = R.day(W.now());
+    /* One roll: { at, prize }. */
+    roll: () => R.roll(W.rng),
+    /* Save the rolled prize. Resolves to { at, prize, wheel }, null when today's spin is gone, or { failed: true } when the
+       jackpot could not be taken (no connection): nothing changed then, and the same roll can be tried again. */
+    async take(roll) {
+      const me = Save.me(), today = R.day(W.now()), prize = roll.prize;
       if (!me || !R.ready(me.daily.wheel, today)) return null;
-      const roll = R.roll(W.rng), prize = roll.prize;
-      const card = prize.kind === 'holo' ? R.holoCard(W.rng, global.MOSJES_DECK.cards.filter((c) => !c.foilOnly), global.MosjesStore && global.MosjesStore.weight) : null;
+      const card = prize.kind === 'card' ? R.holoCard(W.rng, global.MOSJES_DECK.cards.filter((c) => !c.foilOnly), global.MosjesStore && global.MosjesStore.weight) : null;
       let wheel = null;
-      Save.changeMe((p) => { if (W.give(p, prize, today, card)) wheel = p.daily.wheel; });
+      const apply = (p, pot) => { if (!W.give(p, prize, today, card, pot)) return false; wheel = p.daily.wheel; return true; };
+      if (prize.kind === 'pot') {
+        if ((await global.MosjesPot.claim(apply)) === null) return { failed: true };
+      } else Save.changeMe((p) => { apply(p); });
       return wheel ? { at: roll.at, prize, wheel } : null;
     },
     /* Draw the panel into box. o: { foot: html under it, onWon: after the wheel stops (to refresh coins / packs) } */

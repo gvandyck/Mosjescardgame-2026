@@ -5,7 +5,18 @@
   const esc = Shell.esc;
   const R = () => global.MosjesWheelRules;
   /* A colour per prize, so the slices you want stand out. */
-  const FILL = { c50: '#2f2852', c100: '#4a3b85', c200: '#156a86', pack: '#c02f45', pack3: '#a3247c', duure: '#96700f', holo: '#178a68', jackpot: '#ffd36e' };
+  const FILL = { c150: '#2f2852', c250: '#4a3b85', c500: '#156a86', pack3: '#c02f45', pack5: '#a3247c', duure2: '#96700f', confetti: '#178a68', pot: '#ffd36e' };
+  /* Prizes of the first big wheel (14 Dec, a few hours): a spin saved then still reads right that day. */
+  const OLD = { pack: { kind: 'pack', pack: 'obby-crew', count: 1 }, duure: { kind: 'pack', pack: 'duure', count: 1 }, holo: { kind: 'card', finish: 'holo' } };
+  const prizeOf = (id) => {
+    const p = R().prize(id) || OLD[id], c = /^c(\d+)$/.exec(id || '');
+    return p || (c ? { kind: 'coins', coins: +c[1] } : id === 'jackpot' ? { kind: 'coins', coins: 1000 } : null);
+  };
+  const num = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  /* The jackpot's amount, '…' until it is known. */
+  const potText = () => { const n = global.MosjesPot.amount(); return n == null ? '…' : num(n); };
+  const potLine = (cls) => '<p class="' + cls + '">Jackpot ' + (global.MosjesCoin ? global.MosjesCoin.icon('coin-s') : '') + '<b data-pot>' + potText() + '</b></p>';
+  global.MosjesPot.follow(() => global.document.querySelectorAll('[data-pot]').forEach((n) => { n.textContent = potText(); }));
   const card = (id) => ((global.MOSJES_DECK || {}).cards || []).find((x) => x.id === id);
   const cardName = (id) => (card(id) ? card(id).name : id);
 
@@ -23,22 +34,25 @@
   function dots(lit) {
     let out = '';
     for (let i = 1; i <= R().STREAK; i++) out += '<i class="' + (i <= lit ? 'on' : '') + (i === R().STREAK ? ' gift' : '') + '"></i>';
-    return '<div class="wheel-streak" data-wheel-streak="' + lit + '" role="img" aria-label="' + lit + ' of ' + R().STREAK + ' days in a row. Day ' + R().STREAK + ' gives a free Duure pack.">' + out + '<span>Duure pack</span></div>';
+    return '<div class="wheel-streak" data-wheel-streak="' + lit + '" role="img" aria-label="' + lit + ' of ' + R().STREAK + ' days in a row. Day ' + R().STREAK + ' gives ' + R().BONUS.count + ' free Duure packs.">' + out + '<span>' + R().BONUS.count + ' Duure packs</span></div>';
   }
 
-  /* What you won, in words. w = p.daily.wheel. A spin from before 14 Dec may hold a prize that is gone (c10, c20, c30). */
+  /* What you won, in words. w = p.daily.wheel */
   function won(w) {
-    const p = R().prize(w.prize), old = /^c(\d+)$/.exec(w.prize || '');
-    if (!p) return old ? old[1] + ' coins' : '';
+    const p = prizeOf(w.prize);
+    if (!p) return '';
+    if (p.kind === 'pot') return 'the jackpot: ' + num(w.coins) + ' coins';
     if (p.kind === 'coins') return p.coins + ' coins';
-    if (p.kind === 'holo') return 'a Holo ' + esc(cardName(w.card));
-    if (p.pack === 'duure') return 'a free Duure pack';
-    return p.count === 1 ? 'a free Eclipse Booster pack' : p.count + ' free Eclipse Boosters';
+    if (p.kind === 'card') return 'a ' + (p.finish === 'holo' ? 'Holo' : 'Confetti') + ' ' + esc(cardName(w.card));
+    const name = p.pack === 'duure' ? 'Duure pack' : 'Eclipse Booster';
+    return p.count === 1 ? 'a free ' + name : p.count + ' free ' + name + 's';
   }
+  /* The 7th day's extra, in words. */
+  const extra = () => R().BONUS.count + ' Duure packs';
   /* Where the prize went: a link there. */
   const goTo = (w) => {
-    const p = R().prize(w.prize);
-    return (p && p.kind === 'pack') || w.bonus ? 'packs' : p && p.kind === 'holo' ? 'collection' : '';
+    const p = prizeOf(w.prize);
+    return (p && p.kind === 'pack') || w.bonus ? 'packs' : p && p.kind === 'card' ? 'collection' : '';
   };
 
   /* The panel on Home. me = Save.me(); today = 'YYYY-MM-DD'; foot = html under it. */
@@ -47,14 +61,14 @@
     const at = ready ? 0 : R().angle(R().middle(w.prize), 0);
     const side = ready
       ? '<button class="btn big wheel-go" data-wheel-spin>Spin</button>'
-      : '<p class="wheel-msg" data-wheel-won>Today you won <b>' + won(w) + '</b>' + (w.bonus ? ' and a <b>Duure pack</b>' : '') + '.' +
+      : '<p class="wheel-msg" data-wheel-won>Today you won <b>' + won(w) + '</b>' + (w.bonus ? ' and <b>' + extra() + '</b>' : '') + '.' +
           (to ? ' <a href="#' + to + '">' + (to === 'packs' ? 'Open it' : 'See it') + '</a>' : '') + '</p>' +
         '<p class="wheel-next">New spin in <b data-wheel-clock>' + R().clock(R().msToMidnight(global.MosjesWheel.now())) + '</b></p>';
     return '<section class="glass dpanel dwheel" data-wheel="' + (ready ? 'ready' : 'done') + '">' +
-      '<div class="dpanel-hd"><h3>Daily spin</h3></div>' +
+      '<div class="dpanel-hd"><h3>Daily spin</h3>' + potLine('wheel-pot') + '</div>' +
       '<div class="wheel-row"' + (ready ? ' data-wheel-open' : '') + '>' + wheel(at, false) + '<div class="wheel-side">' + side + '</div></div>' +
       dots(R().lit(w, today)) + (foot || '') + '</section>';
   }
 
-  global.MosjesWheelFace = { wheel, dots, panel, won, goTo, card, FILL };
+  global.MosjesWheelFace = { wheel, dots, panel, won, goTo, card, extra, num, potLine, FILL };
 })(window, window.Shell);

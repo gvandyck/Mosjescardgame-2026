@@ -25,6 +25,11 @@
   transform: translateX(-50%); transform-origin: 50% 20%; background: #fff; clip-path: polygon(0 0, 100% 0, 50% 100%);
   filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
 
+/* The shared jackpot's amount. */
+.wheel-pot, .wspin-pot { display: flex; align-items: center; gap: 6px; margin: 0; font: 700 14px/1 var(--font-head); color: #ffd36e; white-space: nowrap; }
+.wheel-pot b, .wspin-pot b { font-variant-numeric: tabular-nums; }
+html[data-theme=light] .wheel-pot { color: var(--ui-text); }
+
 /* The 7 days in a row. */
 .wheel-streak { display: flex; align-items: center; gap: 7px; }
 .wheel-streak i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.16); }

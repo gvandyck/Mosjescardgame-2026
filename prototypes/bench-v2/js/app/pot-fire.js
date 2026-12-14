@@ -1,0 +1,54 @@
+/* Bench v2 Daily spin: the jackpot online, shared by all friends: spinPot/pot { coins } (firestore.rules). Same methods
+   as js/app/pot.js. Winning is ONE transaction with your own save, so two winners can never take the same pot. */
+(function (global, Save) {
+  'use strict';
+  const P = global.MosjesPot;
+  if (!Save || Save.mode !== 'cloud') return;
+  const R = () => global.MosjesWheelRules;
+  const api = () => Save.cloud.api();
+  const ref = (a) => a.fs.doc(a.db, 'spinPot', 'pot');
+  const inPot = (snap) => (snap.exists() ? snap.data().coins : R().POT_START);
+  let value = null, forUid = null, stop = null;
+
+  function listen() {
+    const uid = Save.cloud.uid(), a = api();
+    if (!uid || !a || uid === forUid) return;
+    if (stop) stop();
+    forUid = uid; value = null;
+    stop = a.fs.onSnapshot(ref(a), (s) => { value = inPot(s); P.tell(); },
+      (e) => { console.warn('[pot] not readable', e && e.code); forUid = null; });
+  }
+  P.amount = () => { listen(); return value; };
+  P.add = (cost) => {
+    const share = R().potShare(cost), a = api();
+    if (!(share > 0) || !a) return;
+    a.fs.runTransaction(a.db, async (tx) => { tx.set(ref(a), { coins: inPot(await tx.get(ref(a))) + share }); })
+      .catch((e) => console.warn('[pot] share not added', e && e.code));
+  };
+  P.claim = async (apply) => {
+    const a = api(), uid = Save.cloud.uid();
+    if (!a || !uid) return null;
+    try {
+      await Save.cloud.flush();   // the transaction starts from the latest save
+      let doc = null, coins = 0;
+      await a.fs.runTransaction(a.db, async (tx) => {
+        const mine = a.fs.doc(a.db, 'players', uid);
+        const save = await tx.get(mine), pot = await tx.get(ref(a));
+        doc = null;
+        if (!save.exists()) return;
+        const p = Object.assign(Save.defaults(), save.data(), { id: uid });
+        coins = inPot(pot);
+        if (!apply(p, coins)) return;
+        doc = Save.cloud.toDoc(p);
+        tx.set(mine, doc);
+        tx.set(ref(a), { coins: R().POT_START });
+      });
+      if (!doc) return null;
+      Save.cloud.adopt(doc);
+      return coins;
+    } catch (e) {
+      console.warn('[pot] jackpot not taken', e && e.code);
+      return null;
+    }
+  };
+})(window, window.MosjesSave);

@@ -1,4 +1,4 @@
-// Bench v2 Daily spin (Gandalf, 4 Dec 2026; boosted 14 Dec): the prize table and its odds, the honest wheel, the day, the streak.
+// Bench v2 Daily spin (Gandalf, 4 Dec 2026; boosted twice on 14 Dec): the prize table and its odds, the honest wheel, the day, the streak.
 // Then once a day and the ledger entry: the real give() on a plain player object with the real coin ledger.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -27,15 +27,18 @@ function seeded(seed: number) {
 const under = (deg: number) => { const at = ((((-deg) % 360) + 360) % 360) / 3.6; return W.segments().find((s: any) => at >= s.from && at < s.to); };
 
 describe('Daily spin prize table', () => {
-  it('is the "Fat" table Gandalf picked, and the odds add up to 100%', () => {
+  it('has the prizes of 14 Dec, and the odds add up to 100%', () => {
     const odds = Object.fromEntries(W.PRIZES.map((p: any) => [p.id, p.weight]));
-    expect(inside(odds)).toEqual({ c50: 26, c100: 30, c200: 17, pack: 12, pack3: 6, duure: 3, holo: 4, jackpot: 2 });
+    expect(inside(odds)).toEqual({ c150: 26, c250: 30, c500: 17, pack3: 12, pack5: 6, duure2: 3, confetti: 4, pot: 2 });
     expect(W.PRIZES.reduce((a: number, p: any) => a + p.weight, 0)).toBe(100);
-    expect([W.prize('c50').coins, W.prize('c100').coins, W.prize('c200').coins, W.prize('jackpot').coins]).toEqual([50, 100, 200, 1000]);
-    expect(W.prize('pack')).toMatchObject({ kind: 'pack', pack: 'obby-crew', count: 1 });
+    expect([W.prize('c150').coins, W.prize('c250').coins, W.prize('c500').coins]).toEqual([150, 250, 500]);
     expect(W.prize('pack3')).toMatchObject({ kind: 'pack', pack: 'obby-crew', count: 3 });
-    expect(W.prize('duure')).toMatchObject({ kind: 'pack', pack: 'duure', count: 1 });
-    expect(W.meanValue()).toBeCloseTo(142, 5);
+    expect(W.prize('pack5')).toMatchObject({ kind: 'pack', pack: 'obby-crew', count: 5 });
+    expect(W.prize('duure2')).toMatchObject({ kind: 'pack', pack: 'duure', count: 2 });
+    expect(W.prize('confetti')).toMatchObject({ kind: 'card', finish: 'confetti' });
+    expect(W.prize('pot')).toMatchObject({ kind: 'pot' });
+    expect([W.POT_START, W.potShare(100), W.potShare(400), W.potShare(500), inside(W.BONUS)]).toEqual([5000, 10, 40, 50, { pack: 'duure', count: 3 }]);
+    expect(W.meanValue()).toBeCloseTo(395, 5);
   });
   it('the wheel is honest: the slices of each prize are together exactly as wide as its chance', () => {
     const wide: Record<string, number> = {};
@@ -58,7 +61,7 @@ describe('Daily spin prize table', () => {
     expect(W.clock(W.msToMidnight(new Date(2026, 11, 4, 15, 0, 0)))).toBe('9:00:00');
     expect(W.clock(W.msToMidnight(new Date(2026, 11, 4, 23, 59, 58)))).toBe('0:00:02');
   });
-  it('a Holo card is any card of the deck', () => {
+  it('the card you win is any card of the deck', () => {
     const cards = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
     expect(W.holoCard(() => 0, cards)).toBe('a');
     expect(W.holoCard(() => 0.99, cards)).toBe('c');
@@ -71,49 +74,51 @@ describe('Daily spin prize table', () => {
 describe('Daily spin: once a day, the streak, the ledger', () => {
   it('one spin a day: locked for the rest of the day, free again the next day', () => {
     const p = player();
-    expect(Wheel.give(p, W.prize('c50'), '2026-12-04')).toBe(true);
-    expect(Wheel.give(p, W.prize('jackpot'), '2026-12-04')).toBe(false);
-    expect(p.coins).toBe(150);
-    expect(inside(p.daily.wheel)).toEqual({ day: '2026-12-04', prize: 'c50', streak: 1 });
-    expect(Wheel.give(p, W.prize('c100'), '2026-12-05')).toBe(true);
+    expect(Wheel.give(p, W.prize('c150'), '2026-12-04')).toBe(true);
+    expect(Wheel.give(p, W.prize('c500'), '2026-12-04')).toBe(false);
     expect(p.coins).toBe(250);
+    expect(inside(p.daily.wheel)).toEqual({ day: '2026-12-04', prize: 'c150', streak: 1 });
+    expect(Wheel.give(p, W.prize('c250'), '2026-12-05')).toBe(true);
+    expect(p.coins).toBe(500);
     expect(W.day(new Date(2026, 11, 4, 23, 59))).toBe('2026-12-04');
     expect(W.day(new Date(2026, 11, 5, 0, 0))).toBe('2026-12-05');
     expect([W.before('2027-01-01'), W.before('2026-03-01'), W.before('2026-03-30')]).toEqual(['2026-12-31', '2026-02-28', '2026-03-29']);
   });
-  it('coins go through the ledger as "spin"; packs and Holos are no coin entry', () => {
+  it('coins and the pot go through the ledger as "spin"; packs and cards are no coin entry', () => {
     const p = player(), day = L.day(L.now());
-    Wheel.give(p, W.prize('jackpot'), '2026-12-04');
-    Wheel.give(p, W.prize('pack3'), '2026-12-05');
-    Wheel.give(p, W.prize('duure'), '2026-12-06');
-    Wheel.give(p, W.prize('holo'), '2026-12-07', 'dj-8020');
-    expect(p.coins).toBe(1100);
-    expect(inside(p.ledger.days[day])).toEqual({ in: 1000, out: 0, by: { spin: 1000 } });
-    expect(inside(p.packs)).toEqual({ 'obby-crew': 3, duure: 1 });
-    expect(inside(p.copies)).toEqual({ 'dj-8020': [{ finish: 'holo' }] });
+    Wheel.give(p, W.prize('pot'), '2026-12-04', null, 7350);
+    expect(inside(p.daily.wheel)).toEqual({ day: '2026-12-04', prize: 'pot', streak: 1, coins: 7350 });
+    Wheel.give(p, W.prize('c500'), '2026-12-05');
+    Wheel.give(p, W.prize('pack5'), '2026-12-06');
+    Wheel.give(p, W.prize('duure2'), '2026-12-07');
+    Wheel.give(p, W.prize('confetti'), '2026-12-08', 'dj-8020');
+    expect(p.coins).toBe(100 + 7350 + 500);
+    expect(inside(p.ledger.days[day])).toEqual({ in: 7850, out: 0, by: { spin: 7850 } });
+    expect(inside(p.packs)).toEqual({ 'obby-crew': 5, duure: 2 });
+    expect(inside(p.copies)).toEqual({ 'dj-8020': [{ finish: 'confetti' }] });
   });
-  it('the 7th day in a row gives a free Duure pack on top; a missed day starts again', () => {
+  it('the 7th day in a row gives 3 free Duure packs on top; a missed day starts again', () => {
     const p = player();
-    for (let d = 1; d <= 6; d++) Wheel.give(p, W.prize('c50'), '2026-12-0' + d);
+    for (let d = 1; d <= 6; d++) Wheel.give(p, W.prize('c150'), '2026-12-0' + d);
     expect(p.daily.wheel.streak).toBe(6);
     expect(p.packs.duure).toBeUndefined();
     expect(W.lit(p.daily.wheel, '2026-12-07')).toBe(6);
-    Wheel.give(p, W.prize('c50'), '2026-12-07');
-    expect(inside(p.daily.wheel)).toEqual({ day: '2026-12-07', prize: 'c50', streak: 7, bonus: true });
-    expect(p.packs.duure).toBe(1);
+    Wheel.give(p, W.prize('c150'), '2026-12-07');
+    expect(inside(p.daily.wheel)).toEqual({ day: '2026-12-07', prize: 'c150', streak: 7, bonus: true });
+    expect(p.packs.duure).toBe(3);
     expect(W.lit(p.daily.wheel, '2026-12-07')).toBe(7);
     expect(W.lit(p.daily.wheel, '2026-12-08')).toBe(0);
-    Wheel.give(p, W.prize('c50'), '2026-12-08');
-    expect([p.daily.wheel.streak, W.lit(p.daily.wheel, '2026-12-08'), p.packs.duure]).toEqual([8, 1, 1]);
-    for (let d = 9; d <= 14; d++) Wheel.give(p, W.prize('c50'), '2026-12-' + String(d).padStart(2, '0'));
-    expect(p.packs.duure).toBe(2);
-    Wheel.give(p, W.prize('c50'), '2026-12-16');   // the 15th was missed
+    Wheel.give(p, W.prize('c150'), '2026-12-08');
+    expect([p.daily.wheel.streak, W.lit(p.daily.wheel, '2026-12-08'), p.packs.duure]).toEqual([8, 1, 3]);
+    for (let d = 9; d <= 14; d++) Wheel.give(p, W.prize('c150'), '2026-12-' + String(d).padStart(2, '0'));
+    expect(p.packs.duure).toBe(6);
+    Wheel.give(p, W.prize('c150'), '2026-12-16');   // the 15th was missed
     expect(p.daily.wheel.streak).toBe(1);
   });
   it('a spin saved before the streak counts as one day', () => {
     const p = player();
     p.daily.wheel = { day: '2026-12-13', prize: 'c10' };
-    Wheel.give(p, W.prize('c50'), '2026-12-14');
+    Wheel.give(p, W.prize('c150'), '2026-12-14');
     expect(p.daily.wheel.streak).toBe(2);
   });
 });
