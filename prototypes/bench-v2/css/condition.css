@@ -45,7 +45,5 @@
   background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 45%,rgba(255,255,255,.05) 52%,transparent 60%)}
 /* Hidden on loose copies for now (Gandalf, 7 Dec): the shine gave a 10 away before grading. Only a slab whose grade is out
    shows it. To switch it back on everywhere, delete these two rules. */
-/* On a foil the sweep stays faint: the finish is the shine, a white band over it hid it (Gandalf, 14 Dec). */
-.mc-cond:is(.fin-holo,.fin-confetti,.fin-wavey,.fin-dubbel) .gem{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.09) 45%,rgba(255,255,255,.02) 52%,transparent 60%)}
 .mc-cond .gem{display:none}
 .mslab:not(.rolling) .mc-cond .gem, .slab-card .mc-cond .gem{display:block}
