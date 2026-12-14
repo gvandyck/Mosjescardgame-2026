@@ -27,7 +27,7 @@
   function row(list, attr, worth, aria) {
     return '<section class="pf-show" aria-label="' + aria + '">' + list.map((s, i) =>
       '<button class="pf-slab' + (i === 0 ? ' first' : '') + '" ' + attr(s, i) + ' aria-label="' + label(s) + '">' +
-      S().slab(s, { width: 'var(--pf-sw)', holo: true }) + (worth ? '<span class="pf-slab-worth">' + coin() + num(worth(s)) + '</span>' : '') + '</button>').join('') + '</section>';
+      S().slab(s, { width: 'var(--pf-sw)', holo: true }) + (worth ? '<span class="pf-slab-worth">' + coin() + (g.MosjesWorth.ready() ? num(worth(s)) : '…') + '</span>' : '') + '</button>').join('') + '</section>';
   }
 
   /* The case. Slots 1-9 are the 3 × 3 you buy; 10-12 are the rented column on the right, so the others never move. */

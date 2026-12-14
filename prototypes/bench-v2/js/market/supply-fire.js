@@ -1,23 +1,42 @@
 /* Bench v2: supply in the shared online market. Every player's counts live in benchSupply/{uid} { counts, updatedAt }
    (only counts per card and version: your cards and slabs stay in your own player document). Friends read them all;
    you write yours when it changed. Totals = the friends' documents + your own save as it is now + the Market's slabs.
-   Never blocks the Market: if the documents can't be read (rules not deployed yet), every factor stays 1. */
+   Never blocks the Market: if the documents can't be read (rules not deployed yet), every factor stays 1.
+   The counts arrive after the first screen is drawn: S.ready() says if they are in, S.load() fetches them. */
 (function (global, Save) {
   'use strict';
   const S = global.MosjesSupply, F = global.MosjesFire;
   if (!F || !Save || Save.mode !== 'cloud') return;
   let others = null, stop = null, forUid = null, cache = null, at = 0, lastSig = null;
+  let first = null, loading = null, loadingFor = null, loadedFor = null;   // first: the friends' counts answered
 
   function listen(uid) {
     if (stop) stop();
     forUid = uid; others = null; cache = null;
-    stop = F.fs().onSnapshot(F.col('benchSupply'), (snap) => {
-      others = snap.docs.filter((d) => d.id !== uid).map((d) => d.data().counts || {});
-      cache = null;
-      F.changed();   // open market screens redraw with the new prices
-      if (global.MosjesShare) global.MosjesShare.soon();   // new prices can change what your profile says you are worth
-    }, (e) => { console.warn('[supply] not readable', e); others = null; cache = null; });
+    first = new Promise((res) => {
+      stop = F.fs().onSnapshot(F.col('benchSupply'), (snap) => {
+        others = snap.docs.filter((d) => d.id !== uid).map((d) => d.data().counts || {});
+        cache = null;
+        res();
+        F.changed();   // open market screens redraw with the new prices
+        if (global.MosjesShare) global.MosjesShare.soon();   // new prices can change what your profile says you are worth
+      }, (e) => { console.warn('[supply] not readable', e); others = null; cache = null; res(); });
+    });
   }
+  /* Both halves of the count: what the Market holds (F.start) and the friends' documents. A failure counts as
+     answered (prices without supply), and the next call tries again. */
+  S.load = () => {
+    const uid = Save.cloud && Save.cloud.uid();
+    if (!uid) return Promise.resolve();
+    if (loading && loadingFor === uid) return loading;
+    loadingFor = uid;
+    const done = () => { cache = null; loadedFor = uid; F.changed(); };
+    loading = F.start().then(() => { S.source(); return first; }).then(done, (e) => { console.warn('[supply] market not loaded', e); loading = null; done(); });
+    return loading;
+  };
+  S.ready = () => !!(Save.cloud && Save.cloud.uid()) && loadedFor === Save.cloud.uid();
+  S.watch = (fn) => { const off = F.onChange(fn); S.load(); return off; };
+  F.onChange(() => { cache = null; });   // the Market's copies changed: count again (first in line, before any screen redraws)
   S.source = () => {
     if (!F.uid) return null;
     if (F.uid !== forUid) listen(F.uid);

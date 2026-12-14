@@ -27,19 +27,32 @@
     return kept;
   }
 
+  /* Until the prices are in (js/app/profile-worth.js ready) the slab and total numbers are '…', and no history point. */
+  const sig = (w) => [global.MosjesWorth.ready(), w.total, w.slabs.coins, w.cards.coins, w.coins].join('|');
   function worth(me) {
-    const w = global.MosjesWorth.of(me), log = record(w.total);
+    const w = global.MosjesWorth.of(me), ready = global.MosjesWorth.ready(), log = ready ? record(w.total) : [];
     const diff = log.length > 1 ? w.total - log[0][1] : 0;
+    const price = (n) => (ready ? num(n) : '…');
     const line = global.MosjesMarketUI.spark(log.map((x) => [Date.parse(x[0]), x[1]]), 600, 90);
-    const part = (label, n) => '<span><small>' + label + '</small><b>' + num(n) + '</b></span>';
-    return '<a class="glass dworth" href="#profile"><div class="dworth-n"><p class="eyebrow">Account worth</p>' +
-      '<p class="dworth-big">' + global.MosjesTopBar.COIN + num(w.total) + '</p>' +
+    const part = (label, n) => '<span><small>' + label + '</small><b>' + n + '</b></span>';
+    return '<a class="glass dworth" href="#profile" data-sig="' + sig(w) + '"><div class="dworth-n"><p class="eyebrow">Account worth</p>' +
+      '<p class="dworth-big">' + global.MosjesTopBar.COIN + price(w.total) + '</p>' +
       (diff ? '<p class="dworth-diff ' + (diff > 0 ? 'up' : 'down') + '">' + (diff > 0 ? '▲ ' : '▼ ') + num(Math.abs(diff)) + ' in ' + (log.length - 1) + ' days</p>' : '') + '</div>' +
-      '<div class="dworth-line">' + line + '<div class="dworth-parts">' + part('Slabs', w.slabs.coins) + part('Cards', w.cards.coins) + part('Coins', w.coins) + '</div></div></a>';
+      '<div class="dworth-line">' + line + '<div class="dworth-parts">' + part('Slabs', price(w.slabs.coins)) + part('Cards', num(w.cards.coins)) + part('Coins', num(w.coins)) + '</div></div></a>';
+  }
+
+  /* The panel follows the numbers for as long as you are on the Lobby. */
+  let stop = null;
+  function follow(el) {
+    if (stop) stop();
+    stop = global.MosjesWorth.follow(() => {
+      const box = Shell.current() === 'dashboard' && el.querySelector('.dworth');
+      if (box && box.dataset.sig !== sig(global.MosjesWorth.of(Save.me()))) box.outerHTML = worth(Save.me());
+    });
   }
 
   /* Dragging the window across the desktop width: draw the Lobby that belongs to it. */
   if (wide && wide.addEventListener) wide.addEventListener('change', () => { if (Shell.current() === 'dashboard') Shell.showNow('dashboard'); });
 
-  global.MosjesLobbyWide = { on: () => !!(wide && wide.matches), glory, worth };
+  global.MosjesLobbyWide = { on: () => !!(wide && wide.matches), glory, worth, follow };
 })(window, window.Shell, window.MosjesSave);

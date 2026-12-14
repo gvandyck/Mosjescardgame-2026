@@ -14,6 +14,8 @@
   function stat(key, label, big, sub) {
     return tile(key, label, coin() + num(big), sub);
   }
+  /* Your own numbers that hang on slab prices: '…' until those are in (js/app/profile-worth.js ready). */
+  const priced = (n) => coin() + (global.MosjesWorth.ready() ? num(n) : '…');
   const tile = (key, label, big, sub) => '<div class="glass pf-stat" data-k="' + key + '"><small>' + label + '</small><b>' + big + '</b><span>' + sub + '</span></div>';
   /* Packs opened (7 Dec): not coins. A friend's profile from before that day has no number yet: a dash. */
   const packsTile = (n) => tile('packs', 'Packs opened', Number.isInteger(n) ? num(n) : '–', Number.isInteger(n) ? 'boosters + free packs' : 'not shared yet');
@@ -21,7 +23,34 @@
     const d = def(x.cardId), what = [x.kind === 'slab' ? 'Slab · grade ' + esc(x.grade) : 'Card', FIN[x.finish]].filter(Boolean).join(' · ');
     return '<li><span class="pf-thumb">' + (d && d.art ? '<img src="' + ART(d.art) + '" alt="">' : '') + '</span>' +
       '<span class="pf-name"><b>' + esc(d ? d.name : x.cardId) + '</b><small>' + what + '</small></span>' +
-      '<span class="pf-worth">' + coin() + num(x.coins) + '</span></li>';
+      '<span class="pf-worth">' + (x.kind === 'slab' ? priced(x.coins) : coin() + num(x.coins)) + '</span></li>';
+  }
+  const topList = (w) => (w.top.length ? '<ol>' + w.top.map(topRow).join('') + '</ol>' : '<p class="pf-empty">Nothing yet. Open a pack!</p>');
+
+  /* Prices came in or moved after the page was drawn: the numbers change in place, the slabs keep still. */
+  const sig = (w) => [global.MosjesWorth.ready(), w.total, w.slabs.coins, w.cards.coins, w.coins].join('|');
+  let stopWorth = null;
+  const unfollow = () => { if (stopWorth) { stopWorth(); stopWorth = null; } };
+  function followWorth(el) {
+    unfollow();
+    let shown = sig(global.MosjesWorth.of(Save.me()));
+    stopWorth = global.MosjesWorth.follow(() => {
+      if (Shell.current() !== 'profile') return;
+      const me = Save.me(), w = global.MosjesWorth.of(me), now = sig(w);
+      if (now === shown) return;
+      shown = now;
+      const put = (css, html) => { const x = el.querySelector(css); if (x) x.innerHTML = html; };
+      put('.pf-total [data-k=total]', priced(w.total));
+      put('.pf-stat[data-k=cards] b', coin() + num(w.cards.coins));
+      put('.pf-stat[data-k=slabs] b', priced(w.slabs.coins));
+      put('.pf-stat[data-k=coins] b', coin() + num(w.coins));
+      const list = el.querySelector('.pf-top ol, .pf-top .pf-empty');
+      if (list) list.outerHTML = topList(w);
+      el.querySelectorAll('.pf-slab-worth').forEach((x) => {
+        const b = x.closest('[data-pf-slab]'), s = b && (me.slabs || []).find((y) => y.id === b.dataset.pfSlab);
+        if (s) x.innerHTML = priced(global.MosjesWorth.slab(s));
+      });
+    });
   }
 
   /* Which slabs the shared profile shows (the first 3): the ones you picked (slabVault.profile), else the most valuable.
@@ -73,20 +102,21 @@
     el.innerHTML = '<div class="shell-page profile-page">' + global.MosjesHead.bar({ title: 'Profile', cls: 'pf-bar', coins: me.coins }) +
       '<div class="pf-main"><section class="glass pf-hero"><a href="#looks" aria-label="Change your picture">' + global.MosjesPics.mine(p.name, 'av-hero') + '</a>' +
       '<div class="pf-who"><h2>' + esc(p.name) + '</h2><p>' + owned + ' / ' + all.length + ' different cards · ' + record + '</p></div>' +
-      '<div class="pf-total"><small>Estimated worth</small><b data-k="total">' + coin() + num(w.total) + '</b><span>cards + slabs + coins</span></div></section>' +
+      '<div class="pf-total"><small>Estimated worth</small><b data-k="total">' + priced(w.total) + '</b><span>cards + slabs + coins</span></div></section>' +
       SLOTS + levelBox(me) +
       '<div class="pf-stats">' +
       stat('cards', 'Cards', w.cards.coins, plural(w.cards.n, 'loose copy', 'loose copies')) +
-      stat('slabs', 'Slabs', w.slabs.coins, plural(w.slabs.n, 'slab', 'slabs')) +
+      tile('slabs', 'Slabs', priced(w.slabs.coins), plural(w.slabs.n, 'slab', 'slabs')) +
       stat('coins', 'Coins', w.coins, 'in your wallet') + packsTile(global.MosjesPacksOpened.of(me)) + '</div></div>' +
       '<div class="pf-side"><section class="glass pf-top"><h3>Most valuable</h3>' +
-      (w.top.length ? '<ol>' + w.top.map(topRow).join('') + '</ol>' : '<p class="pf-empty">Nothing yet. Open a pack!</p>') + '</section>' +
+      topList(w) + '</section>' +
       '<div data-pf-friends></div>' + animBox() + themeBox() + soundBox() +
       '</div>' +
       '</div>';
     if (global.MosjesCaseUI) global.MosjesCaseUI.mount(el.querySelector('[data-sc=case]'), () => render(el));
     if (global.MosjesCabinetUI) global.MosjesCabinetUI.mount(el.querySelector('[data-sc=cabinet]'), () => render(el));
     fillFriends(el, fresh === true);
+    followWorth(el);
     el.onclick = (ev) => {
       const an = ev.target.closest('.pf-anim [data-v], .pf-theme [data-v], .pf-sound [data-v]');
       if (an) {   // only the buttons change: redrawing the page would restart the slabs
@@ -177,6 +207,6 @@
     });
   }
 
-  Shell.route('profile', { render: (el) => render(el, true), needsPlayer: true, leave: unwatch });
+  Shell.route('profile', { render: (el) => render(el, true), needsPlayer: true, leave: () => { unwatch(); unfollow(); } });
   Shell.route('friend-profile', { render: renderFriend, needsPlayer: true, leave: unwatch });
 })(window, window.Shell, window.MosjesSave);
