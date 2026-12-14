@@ -77,7 +77,8 @@ test('Phone: coins, no drop chances shown, Buy 1 and Buy 5 spend coins and add p
   if (SHOTS) await page.screenshot({ path: SHOTS + '/store-phone.png', fullPage: true });
   for (const b of await page.locator('#screen .btn').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
 
-  await page.locator('#screen [data-pack=obby-crew] [data-do=buy1]').click();
+  await page.locator('#screen [data-pack=obby-crew] [data-do=buy]').click();
+  await page.locator('.buy-pop [data-c=yes]').click();
   await expect.poll(() => route(page)).toBe('packs');
   expect((await me(page)).coins).toBe(400);
   expect((await me(page)).packs).toEqual({ 'obby-crew': 1 });
@@ -90,7 +91,9 @@ test('Phone: coins, no drop chances shown, Buy 1 and Buy 5 spend coins and add p
   expect((await me(page)).packs).toEqual({ 'obby-crew': 6 });
 
   await page.goto(URL + '#store');
-  await expect(page.locator('#screen [data-pack=obby-crew] [data-do=buy1]')).toBeDisabled();
+  await page.locator('#screen [data-pack=obby-crew] [data-do=buy]').click();
+  await expect(page.locator('.buy-pop [data-c=yes]')).toBeDisabled();
+  await page.locator('.buy-pop [data-c=no]').click();
   await expect(page.locator('#screen [data-pack=obby-crew] [data-do=buy5]')).toBeDisabled();
   await page.reload();
   await expect(page.locator('#screen .mypacks')).toContainText('6 unopened packs');

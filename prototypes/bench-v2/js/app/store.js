@@ -1,14 +1,16 @@
 /* Bench v2 app shell: #store, screen 5 (Store) + the pack logic Pack opening (packs.js) uses.
    Numbers come from data/packs.json (window.MOSJES_PACKS); cards from data/deck.json (window.MOSJES_DECK).
-   window.MosjesStore: pack, buy, claimFree, freeReady, open (roll + save), plus the pack face markup. */
+   window.MosjesStore: pack, price, maxBuy, buy, claimFree, freeReady, open (roll + save), plus the pack face markup. */
 (function (global, Shell, Save, P, DECK) {
   'use strict';
   const esc = Shell.esc;
   const FREE_ID = P.packs.find((p) => p.free).id;
+  const MAX_BUY = 99;   // packs in one purchase
 
   const Store = global.MosjesStore = {
     data: P,
     FREE_ID,
+    MAX_BUY,
     rng: Math.random,              // tests may swap this for a fixed roll
     now: () => new Date(),         // tests may swap this to try another week
     pack: (id) => P.packs.find((p) => p.id === id),
@@ -31,12 +33,19 @@
     },
     unopened(p) { return Object.keys(p.packs || {}).reduce((n, k) => n + (p.packs[k] || 0), 0); },
 
-    /* Buy n packs (1 or the bundle). Returns { ok } or { error }. */
+    /* What n packs cost: the bundle price for exactly its count, else n × one pack (no other discounts: Gandalf, 14 Dec 2026). */
+    price: (pk, n) => (pk.bundle && n === pk.bundle.count ? pk.bundle.price : n * pk.price),
+    /* The most packs these coins buy at once; 0 = not even one. */
+    maxBuy(pk, coins) {
+      for (let n = MAX_BUY; n > 0; n--) if (Store.price(pk, n) <= coins) return n;
+      return 0;
+    },
+    /* Buy n packs (1 to MAX_BUY) in one go: one coin ledger entry. Returns { ok } or { error }. */
     buy(packId, n) {
       const pk = Store.pack(packId), me = Save.me();
       if (!pk || pk.free || !me) return { error: 'That pack isn’t for sale.' };
-      const cost = n === 1 ? pk.price : (pk.bundle && pk.bundle.count === n ? pk.bundle.price : null);
-      if (cost == null) return { error: 'You can buy 1 or ' + pk.bundle.count + ' packs.' };
+      if (!Number.isInteger(n) || n < 1 || n > MAX_BUY) return { error: 'You can buy 1 to ' + MAX_BUY + ' packs at a time.' };
+      const cost = Store.price(pk, n);
       if (me.coins < cost) return { error: 'You need ' + (cost - me.coins) + ' more coins. Win games to earn coins.' };
       Save.changeMe((p) => { if (global.MosjesLedger.change(p, -cost, 'pack')) p.packs[packId] = (p.packs[packId] || 0) + n; });
       return { ok: true, cost };
@@ -152,13 +161,13 @@
 
   /* ---------- The Store screen ---------- */
   const BOOSTERS = P.packs.filter((p) => !p.free);   // Eclipse, Frosty, Duure (9 Dec 2026)
-  /* One pack tile (Gandalf, 9 Dec 2026): just the pack, no title (the pack has its own name). Tapping the pack buys 1; its price
-     tag is part of that button. A gold x5 chip buys the bundle. The "Cards in this pack" list is hidden on purpose for now: Gandalf
+  /* One pack tile (Gandalf, 9 Dec 2026): just the pack, no title (the pack has its own name). Tapping the pack asks how many (js/app/buy-pop.js); its price
+     tag is part of that button. A gold x5 chip buys the bundle at once. The "Cards in this pack" list is hidden on purpose for now: Gandalf
      wants to hear whether players like being surprised (the old list is in git history, commit before this one). */
   function tile(pk, me) {
     const b = pk.bundle, coin = '<i class="coin" aria-hidden="true"></i>';
     return '<section class="booster" data-pack="' + esc(pk.id) + '">' +
-      '<button class="packbtn" data-do="buy1" aria-label="Buy ' + esc(pk.name) + ' for ' + pk.price + ' coins"' + (me.coins < pk.price ? ' disabled' : '') + '>' +
+      '<button class="packbtn' + (me.coins < pk.price ? ' poor' : '') + '" data-do="buy" aria-label="Buy ' + esc(pk.name) + ', ' + pk.price + ' coins each">' +
         '<span class="bshow">' + Store.packFace(pk) + '</span><span class="tag">' + coin + pk.price + '</span></button>' +
       (b ? '<button class="five" data-do="buy5" aria-label="Buy ' + b.count + ' ' + esc(pk.name) + 's for ' + b.price + ' coins"' + (me.coins < b.price ? ' disabled' : '') + '>×' + b.count + ' · ' + coin + b.price +
         '<small>save ' + (pk.price * b.count - b.price) + '</small></button>' : '<span class="five-gap"></span>') +
@@ -189,21 +198,26 @@
       '<div class="shop-grid"><div class="shop-packs">' + BOOSTERS.map((pk) => tile(pk, me)).join('') + '</div>' +
       '<div class="shop-side">' + freeBox(me) + mine(me) + (global.MosjesLooks ? global.MosjesLooks.door(me) : '') +
       '</div></div></div>';
+    const buy = (pk, n) => {
+      const r = Store.buy(pk.id, n);
+      if (r.error) {
+        const err = el.querySelector('[data-pack="' + pk.id + '"] .err');
+        err.textContent = r.error; err.hidden = false;
+        return;
+      }
+      global.MosjesPacks.want(pk.id);
+      // Phase 76 (D-12): coins fly off the counter, then the pack drops in on Packs (js/app/fx-travel.js). Off: plain Shell.go.
+      global.MosjesTravelFx.buy(el, () => { history.pushState(null, '', '#packs'); Shell.showNow('packs'); }, () => Shell.go('packs'));
+    };
     el.onclick = (ev) => {
       const btn = ev.target.closest('[data-do]');
       if (!btn) return;
       const act = btn.dataset.do, box = btn.closest('[data-pack]'), pk = box ? Store.pack(box.dataset.pack) : BOOSTERS[0];
-      const err = (box || el).querySelector('.err'), b = pk.bundle;
       if (act === 'home') return Shell.go('dashboard');
       if (act === 'open') return Shell.go('packs');
       if (act === 'claim') { Store.claimFree(); global.MosjesPacks.want(FREE_ID); return Shell.go('packs'); }
-      if (act === 'buy1' || act === 'buy5') {
-        const r = Store.buy(pk.id, act === 'buy1' ? 1 : b.count);
-        if (r.error) { err.textContent = r.error; err.hidden = false; return; }
-        global.MosjesPacks.want(pk.id);
-        // Phase 76 (D-12): coins fly off the counter, then the pack drops in on Packs (js/app/fx-travel.js). Off: plain Shell.go.
-        global.MosjesTravelFx.buy(el, () => { history.pushState(null, '', '#packs'); Shell.showNow('packs'); }, () => Shell.go('packs'));
-      }
+      if (act === 'buy') global.MosjesBuyPop.open(pk).then((n) => { if (n) buy(pk, n); });
+      if (act === 'buy5') buy(pk, pk.bundle.count);
     };
   }
 
