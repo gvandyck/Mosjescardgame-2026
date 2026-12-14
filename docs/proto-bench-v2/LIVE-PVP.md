@@ -9,7 +9,7 @@ Gandalf: "PLAY should be versus another player", both on their own phones at the
 - Rewards (stage 3): a friend match pays **more** than Vs bot and Auto battle ("takes the longest time and is the
   hardest"). Ask him the numbers and the limit against farming before building it.
 
-**Stage 1 is live since 14 Dec.** Database backup from just before: `Mosjes-backups/2026-12-14-before-live-pvp`.
+**Stages 1 and 2 are live since 14 Dec.** Database backups from just before: `Mosjes-backups/2026-12-14-before-live-pvp` and `…-before-live-pvp-friends`.
 
 ## Stages
 1. **Built:** invite link, join, a whole match, leave and come back, give up. No rewards, no wear, not in battle records.
