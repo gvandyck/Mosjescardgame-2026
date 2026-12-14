@@ -41,6 +41,7 @@
   /* Things that stick while you scroll stay below the menu. */
   body.has-top .coll-side, body.has-top .mk-card-big, body.has-top .sell-stage,
   body.has-top .slabs-page .seal-panel { top: calc(var(--top-h) + 16px); }
+  body.has-top .sc-pick .pf-pick-hd { top: var(--top-h); }   /* the showcase picker's Done */
 
   /* Edit deck: Done sits beside the title. */
   body.has-top .shell-page.coll.deck-mode { grid-template-rows: auto 1fr; }
