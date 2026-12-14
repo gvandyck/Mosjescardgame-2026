@@ -47,14 +47,15 @@
       return header('Packs') + '<section class="glass empty-packs"><h3>No packs to open</h3>' +
         '<p>Buy a pack in the shop, or claim the free daily pack.</p><button class="btn primary big" data-do="shop">To the shop</button></section>';
     }
-    const pk = Store.pack(id), have = owned(me);
+    const pk = Store.pack(id), have = owned(me), full = !Store.room(pk);
     const picker = have.length > 1 ? '<div class="pick" role="group" aria-label="Which pack">' + have.map((p) =>
       '<button class="chip' + (p.id === id ? ' on' : '') + '" data-pick="' + p.id + '" aria-pressed="' + (p.id === id) + '">' + esc(p.name) + ' ×' + me.packs[p.id] + '</button>').join('') + '</div>' : '';
     return header(pk.name, me.packs[id] + ' left') + '<div class="stage sealed rip-stage">' + picker +
       '<div class="rip-area">' + Rip.markup(pk) + '</div>' +
       
-      '<button class="btn primary ripgo" data-do="rip">Rip it open</button>' +
-      '<p class="rip-status" role="status" aria-live="polite"></p></div>';
+      (full ? '<button class="btn primary" data-do="collection">To collection</button>'
+        : '<button class="btn primary ripgo" data-do="rip">Rip it open</button>') +
+      '<p class="rip-status" role="status" aria-live="polite">' + (full ? Store.FULL : '') + '</p></div>';
   }
 
   /* Slab it: straight to "Slab a card" with the copy you just pulled already picked (Gandalf, 2 Dec). */
@@ -155,7 +156,7 @@
     const stage = el.querySelector('.rip-stage');
     const area = global.MosjesPacks.dropIn && el.querySelector('.rip-area');
     if (area) { area.classList.add('tfx-drop'); global.MosjesPacks.dropIn = false; }
-    ctl = stage ? Rip.start(stage, hooksFor(el)) : null;
+    ctl = stage && stage.querySelector('.ripgo') ? Rip.start(stage, hooksFor(el)) : null;   // a full save: the pack stays shut
   }
 
   function render(el) {

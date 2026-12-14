@@ -31,13 +31,12 @@ test('the admin opens packs with it and the server has it; another player does n
   await saved(boss);
   await go(boss, 'store');
   await boss.locator('.ao-door a').click();
-  await boss.locator('[data-count="10"]').click();
   const writes = await boss.evaluate(() => window.__writes);
-  await boss.locator('[data-do=start]').click();
-  await expect(boss.locator('.ao-count small')).toHaveText('Done', { timeout: 30000 });
+  await boss.locator('[data-do=toggle]').click();   // Start: 2000 coins = 25 packs, then it stops by itself
+  await expect(boss.locator('.ao-count small')).toHaveText('Not enough coins', { timeout: 30000 });
   await saved(boss);
-  expect(await serverMe(request, 'Gandalf')).toEqual({ coins: 1200, opened: 10 });   // 2 × 400 for 10 packs
-  expect(await boss.evaluate(() => window.__writes) - writes).toBe(2);   // one upload per 5 packs, not 6
+  expect(await serverMe(request, 'Gandalf')).toEqual({ coins: 0, opened: 25 });
+  expect(await boss.evaluate(() => window.__writes) - writes).toBe(5);   // one upload per 5 packs, not 6
   expect(boss.errors).toEqual([]);
 
   const friend = await join(browser, open, 'coert@test.nl', 'Coert');

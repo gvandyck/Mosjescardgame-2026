@@ -5,14 +5,12 @@
 .ao-page { display: flex; flex-direction: column; gap: 12px; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 .ao-panel { display: flex; flex-direction: column; align-items: stretch; gap: 14px; width: 100%; max-width: 520px; margin: 0 auto; padding: 18px 16px; border-radius: 18px; box-sizing: border-box; text-align: center; }
 .ao-panel .pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.ao-own { display: flex; justify-content: center; align-items: center; gap: 10px; color: var(--ui-muted); font: 500 13px/1.2 var(--font-body); }
-.ao-own input { width: 5em; min-height: 44px; border: 0; border-radius: 12px; background: var(--ui-panel-strong); color: var(--ui-text); text-align: center; font: 700 16px/1 var(--font-head); }
+/* The one button: green = Start, red = Stop. Same size and place in both. */
+.ao-go.btn { width: 100%; min-height: 112px; border: 0; border-radius: 18px; background: var(--ui-up, #6dffb0); color: #07120c; font: 800 34px/1 var(--font-head); letter-spacing: .02em; }
+.ao-go.btn.on { background: #c01f2e; color: #fff; }
 .ao-note { margin: 0; min-height: 1.4em; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
 .ao-count { margin: 0; font: 800 44px/1.1 var(--font-head); font-variant-numeric: tabular-nums; }
 .ao-count small { display: block; margin-top: 6px; color: var(--ui-muted); font: 700 15px/1.3 var(--font-body); }
-.ao-bar { height: 8px; border-radius: 8px; overflow: hidden; background: var(--ui-panel-strong); }
-.ao-bar i { display: block; width: 0; height: 100%; background: var(--ui-accent); transition: width .3s; }
-.ao-act { display: flex; flex-direction: column; gap: 8px; }
 .ao-hit { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .ao-hit:empty { display: none; }
 .ao-hit .ao-card { width: min(240px, 70vw); }

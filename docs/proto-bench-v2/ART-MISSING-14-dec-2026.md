@@ -157,7 +157,7 @@ For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and
 | #119 Redbouleh | has art |
 | #120 Kan het?! | has art |
 | #121 Bong Hit Demolition | has art |
-| #122 Larry / Zegeltje | has art |
+| #122 Larry | has art |
 | #123 Pot of Weed | has art |
 | #124 Stripje Bennies | has art |
 | #125 Tikker | has art |

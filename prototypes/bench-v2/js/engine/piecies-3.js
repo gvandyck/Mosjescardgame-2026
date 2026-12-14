@@ -18,8 +18,8 @@
   /* Dice cards use stage 'kanhet': effects.js then calls after() once the dice are final (rerolls done). */
   const dice = (need, label, after) => ({ check: anyOwn, run(s, f) { f.stage = 'kanhet'; E.rollDice(s, 1, need, label); }, after });
 
-  /* Larry / Zegeltje: 1–2 bad, 3–4 fine, 5–6 great. A "hit" (3+) is what a reroll keeps. */
-  P['larry-zegeltje'] = dice(3, 'Larry / Zegeltje', (s, f) => {
+  /* Larry: 1–2 bad, 3–4 fine, 5–6 great. A "hit" (3+) is what a reroll keeps. */
+  P['larry-zegeltje'] = dice(3, 'Larry', (s, f) => {
     if (f.choice) {
       const pl = s.players[f.p], c = E.takeFromHand(pl, f.choice);
       pl.discard.push(c);

@@ -1,18 +1,19 @@
 /* Bench v2: #auto-open, the auto opener (Gandalf, 14 Dec 2026), for his admin account ONLY (the same check as the Card index:
-   on the admin list, switched on or off). Pick a booster and a number, Start; it buys and opens (js/app/auto-run.js) with no
-   animations, pauses on Confetti / Wavey / Fuzzy, and Stop ends it at once. Nobody else gets the Shop button, the address
+   on the admin list, switched on or off). Pick a booster and tap the one big button: it is Start or Stop, always in the same
+   place. It buys and opens (js/app/auto-run.js) with no animations until you stop it, the coins run out or the save is full,
+   and stops by itself on Confetti / Wavey / Fuzzy; Start goes on counting. Nobody else gets the Shop button, the address
    goes back to the Shop, and there are no keyboard shortcuts. Leaving the screen stops it. Looks: css/screens/auto-open.css. */
 (function (global, Shell, Save, Store, Run) {
   'use strict';
   const esc = Shell.esc;
-  const COUNTS = [10, 50, 100, 500];
-  const MAX = 999, PACE = 900, SHOWN = 24;
-  const STOPPED = { coins: 'Not enough coins', full: 'Save almost full: sell some cards', unsaved: 'Not saved: reload the game', error: 'Something went wrong' };
+  const PACE = 900, SHOWN = 24;
+  const GUARD = 700;   // after it stops by itself the button waits, so a tap meant for Stop does not start it again
+  const STOPPED = { rare: 'Rare card!', you: 'Stopped', coins: 'Not enough coins', full: Store.FULL, unsaved: 'Not saved: reload the game', error: 'Something went wrong' };
   const canSee = () => !!(global.MosjesCardIndex && global.MosjesCardIndex.canSee());
   const boosters = () => Store.data.packs.filter((p) => !p.free);
   const coin = () => global.MosjesCoin.icon('coin-s');
 
-  let pick = { pack: 'obby-crew', count: 50 };   // remembered while the game is open
+  let pick = 'obby-crew';   // the booster, remembered while the game is open
   let run = null, root = null, timer = null, lock = null;
 
   /* The door in the Shop's side column (store.js). */
@@ -30,8 +31,7 @@
   }
 
   const head = () => global.MosjesHead.bar({ title: 'Auto opener', back: 'store', coins: Save.me().coins });
-  const draw = (body) => { root.innerHTML = '<div class="shell-page ao-page">' + head() + body + '</div>'; };
-  const coinsNow = () => { const b = root.querySelector('.app-head [data-k=coins]'); if (b) b.textContent = Save.me().coins; };
+  const $ = (sel) => root.querySelector(sel);
 
   function cardHtml(c) {
     const card = Store.card(c.id), C = global.MosjesCopies;
@@ -39,52 +39,58 @@
       '<figcaption>' + esc((c.finish !== 'normal' ? C.NAMES[c.finish] + ' ' : '') + card.name) + '</figcaption></figure>';
   }
 
-  /* ---------- choose ---------- */
-  function setup() {
-    halt();
-    run = null;
-    const me = Save.me();
-    const chips = (kind, list) => '<div class="pick" role="group" aria-label="' + (kind === 'pack' ? 'Which booster' : 'How many packs') + '">' +
-      list.map(([v, text]) => '<button type="button" class="chip' + (pick[kind] === v ? ' on' : '') + '" data-' + kind + '="' + v + '" aria-pressed="' + (pick[kind] === v) + '">' + esc(text) + '</button>').join('') + '</div>';
-    draw('<section class="glass ao-panel">' + chips('pack', boosters().map((p) => [p.id, p.name.replace(' Booster', '')])) +
-      chips('count', COUNTS.map((n) => [n, String(n)])) +
-      '<label class="ao-own">Or type <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="' + pick.count + '" aria-label="Number of packs"></label>' +
-      '<p class="ao-note"></p><button type="button" class="btn primary big" data-do="start">Start</button></section>');
-    note(me);
+  function draw() {
+    const chips = boosters().map((p) => '<button type="button" class="chip" data-pack="' + esc(p.id) + '">' + esc(p.name.replace(' Booster', '')) + '</button>').join('');
+    root.innerHTML = '<div class="shell-page ao-page">' + head() +
+      '<section class="glass ao-panel"><div class="pick" role="group" aria-label="Which booster">' + chips + '</div>' +
+      '<button type="button" class="btn ao-go" data-do="toggle"></button>' +
+      '<p class="ao-count" role="status"></p><p class="ao-note"></p><div class="ao-hit"></div></section><div class="ao-shelf"></div></div>';
+    paint();
   }
-  /* Under the choice: what it uses and costs, and whether the save has room for it. */
-  function note(me) {
-    const pk = Store.pack(pick.pack), have = me.packs[pk.id] || 0, fit = Run.room(pk);
-    const price = Run.cost(pk.id, pick.count), bits = [have ? Math.min(have, pick.count) + ' unopened first' : '', price ? 'costs ' + coin() + ' ' + price : ''];
-    if (fit < pick.count) bits.push(fit ? 'your save has room for ' + fit : STOPPED.full);
-    root.querySelector('.ao-note').innerHTML = bits.filter(Boolean).join(' · ');
-    root.querySelector('[data-do=start]').disabled = !fit || (!have && !Store.maxBuy(pk, me.coins));
+  /* Why Start would do nothing now, or ''. */
+  function stuck() {
+    const me = Save.me(), pk = Store.pack(pick);
+    if (Save.mode === 'cloud' && Save.cloud.failed()) return 'unsaved';
+    if (!(me.packs[pk.id] ? Store.room(pk) : Store.buyRoom(pk))) return 'full';
+    return me.packs[pk.id] || Store.maxBuy(pk, me.coins) ? '' : 'coins';
+  }
+  /* Before the first pack: what a tap on Start uses and costs. After that: what this visit has done. */
+  function note() {
+    if (run.done) return [run.spent ? run.spent + ' coins spent' : '', run.fresh ? run.fresh + ' new' : '', run.shiny ? run.shiny + ' shiny' : ''].filter(Boolean).join(' · ');
+    const pk = Store.pack(pick), have = Save.me().packs[pk.id] || 0;
+    return have ? have + ' unopened first' : global.MosjesCoin.icon('coin-s') + ' ' + Store.price(pk, Run.PER_STEP) + ' for ' + Run.PER_STEP + ' packs';
+  }
+  /* Everything that changes is painted in place: the button is never rebuilt, so a tap on Stop can't get lost. */
+  function paint(waiting) {
+    const why = run.on ? '' : stuck(), go = $('[data-do=toggle]');
+    go.textContent = run.on ? 'Stop' : 'Start';
+    go.classList.toggle('on', run.on);
+    go.disabled = !!why;
+    root.querySelectorAll('[data-pack]').forEach((c) => {
+      const on = c.dataset.pack === pick;
+      c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); c.disabled = run.on;
+    });
+    const reason = why || run.why;
+    $('.ao-count').innerHTML = run.done + (run.done === 1 ? ' pack' : ' packs') + (reason ? '<small>' + esc(STOPPED[reason]) + '</small>' : '');
+    $('.ao-note').innerHTML = waiting ? 'Saving…' : note();
+    const b = $('.app-head [data-k=coins]');
+    if (b) b.textContent = Save.me().coins;
   }
 
   /* ---------- run ---------- */
   function start() {
-    if (!canSee() || (run && run.on)) return;
-    run = { on: true, pack: pick.pack, target: pick.count, done: 0, spent: 0, fresh: 0, cards: [], shiny: 0 };
-    draw('<section class="glass ao-panel ao-run"><p class="ao-count" role="status"></p><div class="ao-bar"><i></i></div><p class="ao-note"></p>' +
-      '<div class="ao-act"></div><div class="ao-hit"></div></section><div class="ao-shelf"></div>');
-    act('running');
-    progress();
+    if (!canSee() || run.on) return;
+    run.on = true;
+    run.why = '';
+    $('.ao-hit').innerHTML = '';
     keepAwake(true);
+    paint();
     tick();
   }
-  /* The buttons are only redrawn when the state changes, never per step: a tap on Stop can't get lost. */
-  function act(state) {
-    root.querySelector('.ao-act').innerHTML =
-      state === 'running' ? '<button type="button" class="btn primary big" data-do="stop">Stop</button>'
-        : state === 'paused' ? '<button type="button" class="btn primary big" data-do="go">Go on</button><button type="button" class="btn" data-do="stop">Stop</button>'
-          : '<button type="button" class="btn primary big" data-do="setup">Again</button><a class="btn" href="#collection">To collection</a>';
-  }
-  function progress(waiting) {
-    root.querySelector('.ao-count').textContent = run.done + ' / ' + run.target;
-    root.querySelector('.ao-bar i').style.width = (100 * run.done / run.target) + '%';
-    root.querySelector('.ao-note').textContent = waiting ? 'Saving…'
-      : [run.spent ? run.spent + ' coins spent' : '', run.fresh ? run.fresh + ' new' : '', run.shiny ? run.shiny + ' shiny' : ''].filter(Boolean).join(' · ');
-    coinsNow();
+  function stop(why) {
+    halt();
+    run.why = why;
+    paint();
   }
   /* The shiny cards so far, best first. */
   function shelf() {
@@ -95,76 +101,48 @@
     root.querySelector('.ao-shelf').innerHTML = run.cards.map(cardHtml).join('') + (more > 0 ? '<p class="ao-more">+' + more + ' more</p>' : '');
   }
 
-  function finish(reason) {
-    halt();
-    progress();
-    root.querySelector('.ao-hit').innerHTML = '';
-    const why = reason ? STOPPED[reason] : run.done >= run.target ? 'Done' : 'Stopped';
-    root.querySelector('.ao-count').insertAdjacentHTML('beforeend', '<small>' + esc(why) + '</small>');
-    act('done');
-  }
-
   function tick() {
     timer = null;
     if (!run || !run.on) return;
     if (!canSee()) return halt();
     const cloud = Save.mode === 'cloud' ? Save.cloud : null;
-    if (cloud && cloud.failed()) return finish('unsaved');
+    if (cloud && cloud.failed()) return stop('unsaved');
     /* The last step's write is still going (slow or no connection): wait, never pile them up. */
-    if (cloud && cloud.saving()) { progress(true); timer = global.setTimeout(tick, PACE); return; }
-    if (run.done >= run.target) return finish();
-    const r = Run.step(run.pack, run.target - run.done);
-    if (r.stop) return finish(r.stop);
+    if (cloud && cloud.saving()) { paint(true); timer = global.setTimeout(tick, PACE); return; }
+    const r = Run.step(pick, Run.PER_STEP);
+    if (r.stop) return stop(r.stop);
     run.done += r.packs;
     run.spent += r.spent;
     run.fresh += r.cards.filter((c) => c.isNew).length;
     const shiny = r.cards.filter((c) => c.finish !== 'normal');
     if (shiny.length) { run.shiny += shiny.length; run.cards.push(...shiny); shelf(); }
-    progress();
     const hits = shiny.filter(Run.rare);
     if (hits.length) return pause(hits);
-    if (run.done >= run.target) return finish();
+    paint();
     timer = global.setTimeout(tick, PACE);
   }
   function pause(hits) {
-    halt();
-    root.querySelector('.ao-hit').innerHTML = hits.map(cardHtml).join('');
-    act('paused');
+    stop('rare');
+    $('.ao-hit').innerHTML = hits.map(cardHtml).join('');
+    const go = $('[data-do=toggle]');
+    go.disabled = true;
+    global.setTimeout(() => { if (run && root.contains(go)) paint(); }, GUARD);
     if (global.MosjesSfx) global.MosjesSfx.flute();
-  }
-  function resume() {
-    run.on = true;
-    root.querySelector('.ao-hit').innerHTML = '';
-    act('running');
-    keepAwake(true);
-    tick();
   }
 
   function render(el) {
     halt();
     root = el;
-    setup();
+    run = { on: false, why: '', done: 0, spent: 0, fresh: 0, shiny: 0, cards: [] };
+    draw();
     el.onclick = (ev) => {
-      const b = ev.target.closest('[data-pack], [data-count], [data-do]');
+      const b = ev.target.closest('[data-pack], [data-do]');
       if (!b || b.disabled) return;
-      if (b.dataset.pack) { pick.pack = b.dataset.pack; return setup(); }
-      if (b.dataset.count) { pick.count = +b.dataset.count; return setup(); }
-      if (b.dataset.do === 'start') start();
-      else if (b.dataset.do === 'stop') finish();
-      else if (b.dataset.do === 'go') resume();
-      else if (b.dataset.do === 'setup') setup();
-    };
-    el.oninput = (ev) => {
-      const input = ev.target.closest('.ao-own input');
-      if (!input) return;
-      const digits = input.value.replace(/\D/g, '');
-      if (digits !== input.value) input.value = digits;
-      pick.count = Math.min(MAX, Math.max(1, +digits || 1));
-      el.querySelectorAll('[data-count]').forEach((c) => { const on = +c.dataset.count === pick.count; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
-      note(Save.me());
+      if (b.dataset.pack) { pick = b.dataset.pack; run.why = ''; paint(); }
+      else if (b.dataset.do === 'toggle') { if (run.on) stop('you'); else start(); }
     };
   }
-  function leave() { halt(); run = null; if (root) root.oninput = null; }
+  function leave() { halt(); run = null; }
 
   global.MosjesAutoOpen = { canSee, door };
   Shell.route('auto-open', { render, leave, needsPlayer: true, instead: () => (canSee() ? null : 'store') });

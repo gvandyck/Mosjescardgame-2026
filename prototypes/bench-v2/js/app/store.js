@@ -7,6 +7,11 @@
   const FREE_ID = P.packs.find((p) => p.free).id;
   const MAX_BUY = 99;   // packs in one purchase
   const boosts = {};    // per pack id: the lift of its Mosjes' weights (Store.mosjeBoost)
+  /* The online save is one document with a hard size limit (Firestore: 1,048,576 bytes) and every card is in it; past it
+     nothing is saved any more. Buying and opening stop well before that (Gandalf, 14 Dec 2026). */
+  const SAVE_MAX = 900000;    // bytes
+  const CARD_BYTES = 150;     // one card copy in the save, rounded up
+  const FULL = 'Save almost full: sell some cards';
 
   /* The chance per card that a pack of n slots holds it (Rosén): 1 − e^(−weight × t), with the chances adding up to n. */
   function chances(w, n) {
@@ -21,6 +26,8 @@
     data: P,
     FREE_ID,
     MAX_BUY,
+    FULL,
+    saveMax: SAVE_MAX,             // tests lower it
     rng: Math.random,              // tests may swap this for a fixed roll
     now: () => new Date(),         // tests may swap this to try another week
     pack: (id) => P.packs.find((p) => p.id === id),
@@ -55,6 +62,18 @@
       for (let n = MAX_BUY; n > 0; n--) if (Store.price(pk, n) <= coins) return n;
       return 0;
     },
+    saveSize() {
+      const me = Save.me();
+      return JSON.stringify(Save.mode === 'cloud' ? Save.cloud.toDoc(me) : me).length;
+    },
+    /* How many packs of this booster can still be opened before the save is full. */
+    room: (pk) => Math.max(0, Math.floor((Store.saveMax - Store.saveSize()) / (pk.slots.length * CARD_BYTES))),
+    /* How many can still be bought: your unopened packs need their room too. */
+    buyRoom(pk) {
+      const waiting = Object.entries(Save.me().packs || {}).reduce((n, [id, k]) => n + k * ((Store.pack(id) || pk).slots.length), 0);
+      return Math.max(0, Math.floor((Store.saveMax - Store.saveSize() - waiting * CARD_BYTES) / (pk.slots.length * CARD_BYTES)));
+    },
+
     /* Buy n packs (1 to MAX_BUY) in one go: one coin ledger entry. Returns { ok } or { error }. */
     buy(packId, n) {
       const pk = Store.pack(packId), me = Save.me();
@@ -62,6 +81,8 @@
       if (!Number.isInteger(n) || n < 1 || n > MAX_BUY) return { error: 'You can buy 1 to ' + MAX_BUY + ' packs at a time.' };
       const cost = Store.price(pk, n);
       if (me.coins < cost) return { error: 'You need ' + (cost - me.coins) + ' more coins. Win games to earn coins.' };
+      const fits = Store.buyRoom(pk);
+      if (n > fits) return { error: fits ? 'Your save only has room for ' + fits + ' more.' : FULL };
       Save.changeMe((p) => { if (global.MosjesLedger.change(p, -cost, 'pack')) p.packs[packId] = (p.packs[packId] || 0) + n; });
       return { ok: true, cost };
     },
@@ -158,10 +179,10 @@
       return cards.map((c, i) => ({ c, i })).sort((a, b) => top(a.c) - top(b.c) || Store.weight(b.c.id) - Store.weight(a.c.id) ||
         a.i - b.i).map((x) => x.c);
     },
-    /* Open one of your packs: it is removed, its cards go into your collection (saved right away). */
+    /* Open one of your packs: it is removed, its cards go into your collection (saved right away). A full save: nothing. */
     open(packId) {
       const me = Save.me();
-      if (!me || !(me.packs[packId] > 0)) return null;
+      if (!me || !(me.packs[packId] > 0) || !Store.room(Store.pack(packId))) return null;
       const rolled = Store.roll(packId), out = [];
       Save.changeMe((p) => {
         const O = global.MosjesPacksOpened;
