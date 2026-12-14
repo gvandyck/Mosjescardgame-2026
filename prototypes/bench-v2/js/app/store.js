@@ -1,6 +1,6 @@
 /* Bench v2 app shell: #store, screen 5 (Store) + the pack logic Pack opening (packs.js) uses.
    Numbers come from data/packs.json (window.MOSJES_PACKS); cards from data/deck.json (window.MOSJES_DECK).
-   window.MosjesStore: pack, price, maxBuy, buy, claimFree, freeReady, open (roll + save), plus the pack face markup. */
+   window.MosjesStore: pack, cardsIn, price, maxBuy, buy, claimFree, freeReady, open (roll + save), plus the pack face markup. */
 (function (global, Shell, Save, P, DECK) {
   'use strict';
   const esc = Shell.esc;
@@ -28,6 +28,11 @@
     /* The cards a pack can give (9 Dec 2026): its "cards" list, else every card. Foil-only cards keep their own rule (roll). */
     pool: (pk) => (pk && pk.cards ? DECK.cards.filter((c) => pk.cards.indexOf(c.id) >= 0) : DECK.cards.filter((c) => !c.foilOnly)),
     art: (path) => (path ? '../../' + path : null),
+    /* Every card a pack can give, in card-number order: its pool, and the foil-only cards if it has a shiny slot (roll). */
+    cardsIn(pk) {
+      const shiny = pk.slots.some((s) => s.holo || s.confetti);
+      return DECK.cards.filter((c) => (c.foilOnly ? shiny : !pk.cards || pk.cards.indexOf(c.id) >= 0)).sort((a, b) => a.number - b.number);
+    },
 
     /* Local YYYY-MM-DD, and the Monday that starts the week of a date (the free pack resets then). */
     day(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },

@@ -54,6 +54,7 @@
       '<div class="rip-area">' + Rip.markup(pk) + '</div>' +
       
       '<button class="btn primary ripgo" data-do="rip">Rip it open</button>' +
+      '<button class="see-cards" data-do="cards">See the cards</button>' +
       '<p class="rip-status" role="status" aria-live="polite"></p></div>';
   }
 
@@ -106,7 +107,7 @@
         st = Object.assign(st, { step: 'opening', res, flipped: {} });
         el.dataset.step = st.step;
         say(el, hint(res.cards));
-        el.querySelectorAll('.ripgo, .pick .chip').forEach((b) => { b.disabled = true; });
+        el.querySelectorAll('.ripgo, .see-cards, .pick .chip').forEach((b) => { b.disabled = true; });
       },
       deal(wrap, stackEls) {
         const stage = el.querySelector('.stage');
@@ -183,6 +184,7 @@
       if (act === 'collection') return Shell.go('collection');
       if (act === 'slabs') return slabThis(b);
       if (act === 'rip') { if (ctl) ctl.auto(); return; }
+      if (act === 'cards') { global.MosjesPackCards.show(Store.pack(st.packId)); return; }
       if (act === 'all') { if (teasing()) MomentFx.skip(); Reveal.all(el, (i) => flipped(el, i)); return; }
       if (act === 'again') { if (teasing()) MomentFx.cancel(); st = { step: 'sealed', packId: st.res.packId, res: null, flipped: {} }; draw(el); }
     };

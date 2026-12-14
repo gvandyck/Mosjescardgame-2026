@@ -191,7 +191,7 @@ test('Phone: the popup fits, big buttons; 99 packs open one after another', asyn
   await openPop(page);
   await field(page).fill('7');
   await noSideScroll(page);
-  for (const b of await pop(page).locator('button').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  for (const b of await pop(page).locator('button:visible').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/shop-qty-phone.png' });
   await field(page).fill('99');
   await buyBtn(page).click();
@@ -224,6 +224,72 @@ test.describe('Desktop 1920x1080', () => {
     await page.keyboard.press('Escape');
     await expect(pop(page)).toHaveCount(0);
     expect((await me(page)).coins).toBe(5000);
+    expect(errors).toEqual([]);
+  });
+});
+
+/* ---------- "See the cards" (14 Dec 2026): which cards a booster can give ---------- */
+const names = (page) => page.locator('.pc-list li').evaluateAll((els) => els.map((e) => e.dataset.card).sort());
+/* What the game itself can roll from a pack: every card it gives a chance above 0. */
+const canDrop = (page, id) => page.evaluate((p) => window.MOSJES_DECK.cards.filter((c) => window.MosjesStore.chance(p, c.id) > 0).map((c) => c.id).sort(), id);
+const notCut = (page) => page.locator('.pc-list li').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1 || getComputedStyle(e).textOverflow === 'ellipsis').map((e) => e.textContent));
+
+test('See the cards: each booster lists exactly what it can give; Back returns to the same number', async ({ page }) => {
+  const errors = await player(page, 5000);
+  await expect(page.locator('#screen .shop-packs .see-cards')).toHaveCount(0);   // the shelf stays pack + price
+  for (const id of ['obby-crew', 'frosty', 'duure']) {
+    await openPop(page, id);
+    await field(page).fill('3');
+    await page.locator('.buy-pop .see-cards').click();
+    await expect(page.locator('.pc-list')).toBeVisible();
+    await expect(buyBtn(page)).toBeHidden();
+    expect(await names(page)).toEqual(await canDrop(page, id));
+    await expect(page.locator('.pc-list li[data-card=protector]')).toContainText('The Protector ✦ only Holo, Confetti or Wavey');
+    await expect(page.locator('.pc-list')).not.toContainText('%');
+    expect(await notCut(page)).toEqual([]);
+    await noSideScroll(page);
+    if (SHOTS && id === 'obby-crew') await page.screenshot({ path: SHOTS + '/shop-cards-phone.png' });
+    expect(await page.locator('.pc-list').evaluate((l) => { l.scrollTop = l.scrollHeight; return l.scrollTop > 0; })).toBe(true);   // scrolls inside the popup
+    const back = await page.locator('.buy-pop .pc-back').boundingBox();
+    expect(back.y + back.height).toBeLessThanOrEqual(844);
+    await page.locator('.buy-pop .pc-back').click();
+    await expect(field(page)).toHaveValue('3');
+    await expect(page.locator('.pc-list')).toBeHidden();
+    await pop(page).locator('[data-c=no]').click();
+  }
+  expect((await me(page)).coins).toBe(5000);
+  expect(errors).toEqual([]);
+});
+
+test('See the cards on the opening screen: the free daily pack and an unopened booster', async ({ page }) => {
+  const errors = await player(page, 500);
+  await page.locator('#screen [data-do=claim]').click();
+  await expect.poll(() => route(page)).toBe('packs');
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/packs-sealed-phone.png' });
+  await page.locator('#screen .see-cards').click();
+  await expect(page.locator('.cards-pop h3')).toHaveText('Free Daily Pack');
+  expect(await names(page)).toEqual(await canDrop(page, 'free-weekly'));
+  await expect(page.locator('.cards-pop [data-c=no]')).toBeHidden();
+  await page.locator('.cards-pop [data-c=yes]').click();
+  await expect(page.locator('.cards-pop')).toHaveCount(0);
+  await page.locator('#screen [data-do=rip]').click();           // the pack still opens as before
+  await page.locator('#screen [data-do=all]').click();
+  await expect(page.locator('#screen')).toHaveAttribute('data-step', 'summary');
+  expect(errors).toEqual([]);
+});
+
+test.describe('Card list 1920x1080', () => {
+  test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
+  test('Fits the screen and scrolls inside', async ({ page }) => {
+    const errors = await player(page, 500);
+    await openPop(page, 'duure');
+    await page.locator('.buy-pop .see-cards').click();
+    const box = await page.locator('.buy-pop section').boundingBox();
+    expect(box.height).toBeLessThanOrEqual(1080);
+    expect(await notCut(page)).toEqual([]);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/shop-cards-desktop.png' });
+    await page.keyboard.press('Escape');
+    await expect(pop(page)).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 });
