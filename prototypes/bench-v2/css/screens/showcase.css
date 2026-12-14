@@ -68,6 +68,9 @@ button.vf-hole { cursor: pointer; }
 /* The picker holds 12 picks: Done stays in reach. */
 .sc-pick .pf-pick-hd { position: sticky; top: 0; z-index: 9; margin: -4px -8px; padding: 8px; border-radius: 14px; background: var(--ui-sheet, rgba(20,17,30,.92)); }
 .sc-pick .pf-pick-grid { justify-content: center; }
+/* The Collection's sort chips (css/screens/collection.css .coll-sort), laid out like in the Vault. */
+.sc-pick .coll-sort { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+@media (max-width: 1099px) { .sc-pick .coll-sort { gap: 6px; } .sc-pick .coll-sort > span { flex: 0 0 100%; text-align: center; } .sc-pick .coll-sort .chip { padding: 0 11px; } }
 
 /* ===== The trophy cabinet ===== */
 .cab-wrap { container-type: inline-size; }

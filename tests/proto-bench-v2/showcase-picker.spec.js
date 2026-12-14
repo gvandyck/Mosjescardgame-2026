@@ -26,6 +26,44 @@ async function seed(page) {
 }
 
 for (const [name, viewport, mobile] of SIZES) {
+  test.describe(name + ' sort', () => {
+    test.use({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
+
+    test('the Collection sort buttons order the list and keep your picks', async ({ page }) => {
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      await seed(page);
+      await page.locator('#screen [data-pf=pick]').first().click();
+      const chips = page.locator('#screen .sc-pick .coll-sort [data-sort]');
+      await expect(chips).toHaveText([/New/, /#/, /Value/, /Rarity/, /Grade/]);
+      const chip = (key) => page.locator('#screen .sc-pick [data-sort=' + key + ']');
+      const shown = () => page.locator('#screen [data-pf-pick]').evaluateAll((all) => {
+        const slabs = window.MosjesSave.me().slabs;
+        return all.map((b) => slabs.find((s) => s.id === b.dataset.pfPick)).map((s) =>
+          ({ id: s.id, at: s.at, grade: s.grade, worth: window.MosjesWorth.slab(s), no: window.MosjesEngine.def(s.cardId).number }));
+      });
+      const sorted = (list, f) => list.every((x, i) => !i || f(list[i - 1], x));
+      await expect(chip('value')).toHaveAttribute('aria-pressed', 'true');   // best first to start
+      expect(sorted(await shown(), (a, b) => a.worth >= b.worth)).toBe(true);
+      const last = (await shown()).at(-1).id;
+      await page.locator('#screen [data-pf-pick=' + last + ']').click();
+      await chip('value').click();   // turned: cheapest first
+      expect(sorted(await shown(), (a, b) => a.worth <= b.worth)).toBe(true);
+      await chip('grade').click();
+      expect(sorted(await shown(), (a, b) => a.grade >= b.grade)).toBe(true);
+      await chip('number').click();
+      expect(sorted(await shown(), (a, b) => a.no <= b.no)).toBe(true);
+      await chip('new').click();
+      expect(sorted(await shown(), (a, b) => a.at >= b.at)).toBe(true);
+      expect((await shown()).length).toBe(COUNT);
+      await expect(page.locator('#screen [data-pf-pick=' + last + ']')).toHaveAttribute('aria-pressed', 'true');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await chip('value').click();
+      if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/picker-sort-' + name + '.png' });
+      expect(errors).toEqual([]);
+    });
+  });
+
   test.describe(name, () => {
     test.use({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
 

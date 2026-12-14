@@ -19,6 +19,7 @@
   const ctx = (p) => ({ level: g.MosjesLevel ? g.MosjesLevel.of(p) : 0, now: Date.now() });
   const label = (s) => esc((def(s.cardId) || {}).name || '') + ', grade ' + esc(s.grade);
   let picking = false;
+  let sort = 'value', turned = false;   // the picker's order (Gandalf, 14 Dec): the Vault's chips, best first to start
 
   if (g.MosjesSinks) g.MosjesSinks.level.announce.vitrine6 = 'Unlocked: the display case';   // the level-up screen says it
 
@@ -44,10 +45,11 @@
 
   /* ---------- your own ---------- */
   function picker(me, slots) {
-    const ids = g.MosjesVitrine.picks(me);
+    const ids = g.MosjesVitrine.picks(me), CS = g.MosjesCollSort, list = CS.orderSlabs(mine(me), sort, turned);
     return '<section class="glass pf-pick sc-pick" aria-label="Choose your showcase slabs"><div class="pf-pick-hd"><h3>Choose up to ' + slots + ' slabs</h3>' +
       '<span><button class="btn" data-pf="value">By value</button><button class="btn primary" data-pf="done">Done</button></span></div>' +
-      '<div class="pf-pick-grid">' + mine(me).map((s) => {
+      (list.length > 1 ? CS.bar(CS.SLAB_SORTS, sort, turned) : '') +
+      '<div class="pf-pick-grid">' + list.map((s) => {
         const n = ids.indexOf(s.id) + 1, on = n > 0 && n <= slots;
         return '<button class="pf-pick-one' + (on ? ' on' : '') + '" data-pf-pick="' + esc(s.id) + '" aria-pressed="' + on + '" aria-label="' + label(s) + '">' +
           S().slab(s, { width: '120px' }) + (on ? '<b class="pf-pick-n">' + n + '</b>' : '') + '</button>';
@@ -98,6 +100,15 @@
     slot.onclick = (ev) => {
       ev.stopPropagation();
       if (g.MosjesRentCard.click(ev, redraw)) return;
+      const chip = ev.target.closest('[data-sort]');
+      if (chip) {   // a second tap on the chosen one turns the order round, like in the Collection
+        const key = chip.dataset.sort;
+        turned = g.MosjesCollSort.next(key, sort, turned);
+        sort = key;
+        draw();
+        slot.querySelector('[data-sort="' + key + '"]').focus({ preventScroll: true });
+        return;
+      }
       const slab = ev.target.closest('[data-pf-slab]'), act = ev.target.closest('[data-pf]'), pick = ev.target.closest('[data-pf-pick]'), b = ev.target.closest('[data-pf-buy]');
       if (slab && S().peek) { S().peek(slab.dataset.pfSlab); return; }
       if (b) { buy(b.dataset.pfBuy, redraw); return; }
