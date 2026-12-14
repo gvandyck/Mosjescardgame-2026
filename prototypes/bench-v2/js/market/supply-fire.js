@@ -2,13 +2,14 @@
    (only counts per card and version: your cards and slabs stay in your own player document). Friends read them all;
    you write yours when it changed. Totals = the friends' documents + your own save as it is now + the Market's slabs.
    Never blocks the Market: if the documents can't be read (rules not deployed yet), every factor stays 1.
-   The counts arrive after the first screen is drawn: S.ready() says if they are in, S.load() fetches them. */
+   The counts arrive after the first screen is drawn: S.ready() says if they are in, S.load() fetches them,
+   S.complete() that they were really read. */
 (function (global, Save) {
   'use strict';
   const S = global.MosjesSupply, F = global.MosjesFire;
   if (!F || !Save || Save.mode !== 'cloud') return;
   let others = null, stop = null, forUid = null, cache = null, at = 0, lastSig = null;
-  let first = null, loading = null, loadingFor = null, loadedFor = null;   // first: the friends' counts answered
+  let first = null, loading = null, loadingFor = null, loadedFor = null, wholeFor = null;   // first: the friends' counts answered
 
   function listen(uid) {
     if (stop) stop();
@@ -31,10 +32,12 @@
     if (loading && loadingFor === uid) return loading;
     loadingFor = uid;
     const done = () => { cache = null; loadedFor = uid; F.changed(); };
-    loading = F.start().then(() => { S.source(); return first; }).then(done, (e) => { console.warn('[supply] market not loaded', e); loading = null; done(); });
+    loading = F.start().then(() => { S.source(); return first; }).then(() => { wholeFor = uid; done(); },
+      (e) => { console.warn('[supply] market not loaded', e); loading = null; done(); });
     return loading;
   };
   S.ready = () => !!(Save.cloud && Save.cloud.uid()) && loadedFor === Save.cloud.uid();
+  S.complete = () => S.ready() && wholeFor === Save.cloud.uid() && !!others;
   S.watch = (fn) => { const off = F.onChange(fn); S.load(); return off; };
   F.onChange(() => { cache = null; });   // the Market's copies changed: count again (first in line, before any screen redraws)
   S.source = () => {

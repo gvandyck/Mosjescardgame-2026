@@ -4,8 +4,9 @@
    MosjesWorth.of(p) → { cards: { n, coins }, slabs: { n, coins }, coins, total, top: [{ cardId, finish, grade?, coins }] }
    MosjesWorth.copy(cardId, finish) / .slab(s): one item's worth.
    Every screen shows these (14 Dec: Home and Profile differed). Online, slab prices need the friends' card counts, which
-   arrive after the first screen: ready() = they are in (show '…' until then); follow(fn) = call fn() each time a number
-   on screen may be out of date (returns the stop function). */
+   arrive after the first screen: ready() = they are in (show '…' until then); complete() = they really loaded (false
+   when they could not be read: don't keep that number); follow(fn) = call fn() each time a number on screen may be out of
+   date (returns the stop function). */
 (function (global) {
   'use strict';
   const finishOf = (s) => s.finish || (s.holo ? 'holo' : 'normal');
@@ -39,6 +40,7 @@
 
   const supply = () => global.MosjesSupply || {};
   const ready = () => !supply().ready || supply().ready();
+  const complete = () => ready() && (!supply().complete || supply().complete());
 
   const fns = new Set();
   function follow(fn) {
@@ -50,5 +52,5 @@
   const cloud = global.MosjesSave && global.MosjesSave.cloud;
   if (cloud && cloud.onChange) cloud.onChange(() => global.setTimeout(() => fns.forEach((fn) => fn()), 100));
 
-  global.MosjesWorth = { of, copy, slab, ready, follow };
+  global.MosjesWorth = { of, copy, slab, ready, complete, follow };
 })(window);
