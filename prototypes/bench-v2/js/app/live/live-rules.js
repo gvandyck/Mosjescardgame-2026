@@ -95,21 +95,34 @@
     };
   };
 
-  /* One line of "Your games" → { seat, them, kind } with kind 'invite' | 'ready' | 'yours' | 'theirs' | 'won' | 'lost' | 'draw'. */
+  /* The next game of the same two: a fixed id, so both asking ends in one game. */
+  L.rematchId = (id) => id + '-r';
+  L.isRematch = (id) => /-r$/.test(id);
+
+  /* Online: the game was on their screen in the last two and a half minutes (they say so every minute). */
+  const ONLINE = 150000;
+  /* Everyone else (their profiles) with who is online → [{ uid, name, online, look }], online first, then by name. */
+  L.friends = (people, online, now) => people.map((p) => {
+    const o = online[p.key] || {};
+    return { uid: p.key, name: String(p.name || '?'), online: !!o.at && now - o.at < ONLINE, look: { pic: o.pic || '', frame: o.frame || '' } };
+  }).sort((a, b) => b.online - a.online || a.name.localeCompare(b.name));
+
+  /* One line of "Your games" → { seat, them, kind }. kind: 'asked' (a friend invites you) | 'invite' (yours, still open) |
+     'ready' | 'yours' | 'theirs' | 'won' | 'lost' | 'draw'. */
   L.row = function (match, uid) {
     const seat = L.seat(match, uid);
     const other = seat === 0 ? match.guest : match.host;
-    const them = other ? L.clean(other.name) : '';
+    const them = other ? L.clean(other.name) : match.toName ? L.clean(match.toName) : '';
     let kind = 'theirs';
-    if (match.status === 'open') kind = 'invite';
+    if (match.status === 'open') kind = seat === 1 ? 'asked' : 'invite';
     else if (match.status === 'done') kind = match.winner === null || match.winner === undefined ? 'draw' : match.winner === seat ? 'won' : 'lost';
     else if (!(match.moves || []).length) kind = 'ready';
     else if (match.turnOf === seat) kind = 'yours';
     return { seat, them, kind };
   };
 
-  /* "Your games" order: your turn first, then ready, waiting, invites, finished; newest first within each. */
-  const ORDER = { yours: 0, ready: 1, theirs: 2, invite: 3, won: 4, lost: 4, draw: 4 };
+  /* "Your games" order: a friend's invite and your turn first, then ready, waiting, invites, finished; newest first within each. */
+  const ORDER = { asked: -1, yours: 0, ready: 1, theirs: 2, invite: 3, won: 4, lost: 4, draw: 4 };
   L.sort = (matches, uid) => matches.slice().sort((a, b) => ORDER[L.row(a, uid).kind] - ORDER[L.row(b, uid).kind] || (b.updatedAt || 0) - (a.updatedAt || 0));
 
   G.MosjesLiveRules = L;

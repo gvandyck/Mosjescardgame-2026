@@ -528,7 +528,7 @@ describe('Substance Piecies (7 Dec 2026)', () => {
       expect(fs.existsSync(path.resolve(ROOT, '../..', E.def(id).art)), id).toBe(true);
     });
   });
-  it('Larry / Zegeltje 1–2: 30 damage, then you pick 1 card to discard', () => {
+  it('Larry 1–2: 30 damage, then you pick 1 card to discard', () => {
     let s = two({ board: { hand: ['larry-zegeltje', 'energy-physical', 'mouse'] } });
     s = withDice([2], () => play(s, 'larry-zegeltje', { target: on(s) }));
     expect(dmg(s)).toBe(30);
@@ -538,12 +538,12 @@ describe('Substance Piecies (7 Dec 2026)', () => {
     expect(s.players[0].discard.map((c: any) => c.id).sort()).toEqual(['larry-zegeltje', 'mouse']);
     expect(s.flow).toBeNull();
   });
-  it('Larry / Zegeltje with an empty hand: only the damage', () => {
+  it('Larry with an empty hand: only the damage', () => {
     let s = two({ board: { hand: ['larry-zegeltje'] } });
     s = withDice([1], () => play(s, 'larry-zegeltje', { target: on(s) }));
     expect([dmg(s), s.queue.length, s.flow]).toEqual([30, 0, null]);
   });
-  it('Larry / Zegeltje 3–4 heals 20; 5–6 heals 40 and draws 2', () => {
+  it('Larry 3–4 heals 20; 5–6 heals 40 and draws 2', () => {
     let s = two({ damage: 60, board: { hand: ['larry-zegeltje'] } });
     s = withDice([4], () => play(s, 'larry-zegeltje', { target: on(s) }));
     expect([dmg(s), s.players[0].hand.length]).toEqual([40, 0]);
