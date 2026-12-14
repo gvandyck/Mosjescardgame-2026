@@ -40,6 +40,7 @@
   const changed = () => listeners.forEach((fn) => fn());
   function write() {
     if (!st.user || !st.player) return;
+    if (st.held) { st.dirty = true; return; }   // batch() writes once when it is done
     changed();
     st.pending++; chip();
     st.api.savePlayer(st.user.uid, toDoc(st.player))
@@ -169,6 +170,15 @@
       /* On the admin list, switched on or off: only shows the Card index (js/app/card-index.js). Powers need isAdmin(). */
       onAdminList: () => !!st.invite,
       saving: () => st.pending,
+      failed: () => st.failed,
+      /* Several changes in one go, one write at the end (js/app/auto-run.js). fn must not be async. */
+      batch(fn) {
+        st.held = true;
+        try { return fn(); } finally {
+          st.held = false;
+          if (st.dirty) { st.dirty = false; write(); }
+        }
+      },
       signIn: () => st.api.signIn(),
       /* "Try again" on the error message: read the save once more, no reload. */
       retry() {
