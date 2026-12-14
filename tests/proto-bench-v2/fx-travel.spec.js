@@ -88,7 +88,9 @@ test('Buy 1: saved first, coins fly off the counter, then Packs shows at once an
 
 test('Buy 5 plays the same moment and saves the bundle first', async ({ page }) => {
   const errors = await toStore(page);
-  await page.locator('#screen [data-pack=obby-crew] [data-do=buy5]').click();
+  await page.locator('#screen [data-pack=obby-crew] [data-do=buy]').click();
+  await page.locator('.buy-pop .qty-deal').click();
+  await page.locator('.buy-pop [data-c=yes]').click();
   expect((await me(page)).coins).toBe(100);
   expect((await me(page)).packs).toEqual({ [PACK]: 5 });
   expect((await moment(page)).stage).toBe('coins');

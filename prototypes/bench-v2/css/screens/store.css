@@ -46,7 +46,7 @@
 .store .small { color: var(--ui-muted); font-size: 12.5px; line-height: 1.45; }
 
 /* The three boosters (Gandalf, 9 Dec 2026): fanned side by side, the middle one on top. The pack carries its own name,
-   so the tile has no title. Tap the pack to choose how many (the price tag, one pack, is part of that button); a gold x5 chip buys the bundle. */
+   so the tile has no title. Tap the pack to choose how many (the price tag, one pack, is part of that button). Nothing else on the shelf. */
 .shop-packs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 4px; min-width: 0; padding: 26px 6px 18px;
   border-radius: 26px; background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); box-shadow: var(--ui-panel-shadow); }
 .booster { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
@@ -63,14 +63,6 @@
 .packbtn .tag { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--ui-panel-strong);
   font: 800 16px/1 var(--font-head); color: var(--ui-text); }
 .packbtn.poor .tag { color: var(--ui-muted); }
-.five { all: unset; box-sizing: border-box; cursor: pointer; min-height: 40px; padding: 0 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px;
-  font: 800 13px/1 var(--font-head); color: var(--ui-coin); background: color-mix(in srgb, var(--ui-coin) 14%, transparent); box-shadow: 0 0 22px rgba(255,211,110,.14);
-  white-space: nowrap; -webkit-tap-highlight-color: transparent; }
-.five small { display: none; font: 800 11px/1 var(--font-body); padding: 3px 7px; border-radius: 999px; background: var(--ui-coin-fill, var(--ui-coin)); color: var(--ui-on-gold, #17141f); }
-.five:hover, .five:focus-visible { background: color-mix(in srgb, var(--ui-coin) 24%, transparent); }
-.five:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
-.five-gap { min-height: 40px; }
-
 /* The "how many?" popup of a booster (js/app/buy-pop.js). */
 .mk-confirm.buy-pop section { width: 100%; max-width: 340px; background: var(--ui-modal); }
 .mk-confirm.buy-pop .qty-n:focus, .mk-confirm.buy-pop .qty-n:focus-visible { outline: 0; box-shadow: none; background: color-mix(in srgb, var(--ui-coin) 24%, var(--ui-panel-strong)); }   /* no ring: a fill */
@@ -80,8 +72,15 @@
 .qty-b:hover:not(:disabled), .qty-b:focus-visible { background: color-mix(in srgb, var(--ui-coin) 24%, var(--ui-panel-strong)); }
 .qty-b:disabled { opacity: .35; cursor: not-allowed; }
 .qty-n { width: 100px; min-width: 0; padding: 0; border-radius: 16px; }
-.qty-save { min-height: 16px; margin: 8px 0 0; font: 800 13px/16px var(--font-head); color: var(--ui-coin); }
-.mk-confirm.buy-pop .row { flex-wrap: nowrap; margin-top: 10px; }
+/* The pack's x5 deal: one tap sets the number; lit while the number is the deal. Fill and glow, no border. */
+.qty-deal { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; width: fit-content; max-width: 100%;
+  min-height: 46px; margin: 14px auto 0; padding: 0 18px; border-radius: 999px; font: 800 15px/1 var(--font-head); color: var(--ui-coin); white-space: nowrap;
+  background: color-mix(in srgb, var(--ui-coin) 12%, transparent); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.qty-deal small { margin-left: 3px; padding: 4px 8px; border-radius: 999px; font: 800 11px/1 var(--font-body); background: var(--ui-coin-fill, var(--ui-coin)); color: var(--ui-on-gold, #17141f); }
+.qty-deal:hover:not(:disabled), .qty-deal:focus-visible { background: color-mix(in srgb, var(--ui-coin) 22%, transparent); }
+.qty-deal[aria-pressed=true] { background: color-mix(in srgb, var(--ui-coin) 34%, transparent); color: var(--ui-text); box-shadow: 0 0 24px rgba(255,211,110,.3); }
+.qty-deal:disabled { opacity: .4; cursor: not-allowed; }
+.mk-confirm.buy-pop .row { flex-wrap: nowrap; margin-top: 14px; }
 .buy-pop .row .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .buy-pop .row [data-c=yes] { flex: 1; padding-inline: 8px; }
 .buy-pop .row [data-c=yes]:disabled { opacity: .45; cursor: not-allowed; }
@@ -98,8 +97,5 @@
   .booster:nth-child(3) .bshow { --tx: -22px; --ty: 14px; }
   .booster:nth-child(2) .bshow { --ty: -12px; }
   .packbtn .tag { min-height: 52px; padding: 0 24px; font-size: 22px; gap: 9px; }
-  .five { min-height: 46px; padding: 0 18px; font-size: 15px; gap: 8px; }
-  .five small { display: inline-block; }
-  .five-gap { min-height: 46px; }
 }
 @media (min-width: 1500px) { .store { max-width: 1560px; } .booster .bshow .pack { --pw: 250px; } }

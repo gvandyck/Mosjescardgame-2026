@@ -185,16 +185,14 @@
 
   /* ---------- The Store screen ---------- */
   const BOOSTERS = P.packs.filter((p) => !p.free);   // Eclipse, Frosty, Duure (9 Dec 2026)
-  /* One pack tile (Gandalf, 9 Dec 2026): just the pack, no title (the pack has its own name). Tapping the pack asks how many (js/app/buy-pop.js); its price
-     tag is part of that button. A gold x5 chip buys the bundle at once. The "Cards in this pack" list is hidden on purpose for now: Gandalf
+  /* One pack tile (Gandalf, 9 Dec 2026): just the pack, no title (the pack has its own name). Tapping the pack asks how many (js/app/buy-pop.js, the x5 deal is
+     in there too: Gandalf, 14 Dec, "keep the pack UI clean"); its price tag is part of that button. The "Cards in this pack" list is hidden on purpose for now: Gandalf
      wants to hear whether players like being surprised (the old list is in git history, commit before this one). */
   function tile(pk, me) {
-    const b = pk.bundle, coin = global.MosjesCoin.icon('coin-s');
+    const coin = global.MosjesCoin.icon('coin-s');
     return '<section class="booster" data-pack="' + esc(pk.id) + '">' +
       '<button class="packbtn' + (me.coins < pk.price ? ' poor' : '') + '" data-do="buy" aria-label="Buy ' + esc(pk.name) + ', ' + pk.price + ' coins each">' +
         '<span class="bshow">' + Store.packFace(pk) + '</span><span class="tag">' + coin + pk.price + '</span></button>' +
-      (b ? '<button class="five" data-do="buy5" aria-label="Buy ' + b.count + ' ' + esc(pk.name) + 's for ' + b.price + ' coins"' + (me.coins < b.price ? ' disabled' : '') + '>×' + b.count + ' · ' + coin + b.price +
-        '<small>save ' + (pk.price * b.count - b.price) + '</small></button>' : '<span class="five-gap"></span>') +
       '<p class="err" role="alert" hidden></p></section>';
   }
 
@@ -241,7 +239,6 @@
       if (act === 'open') return Shell.go('packs');
       if (act === 'claim') { Store.claimFree(); global.MosjesPacks.want(FREE_ID); return Shell.go('packs'); }
       if (act === 'buy') global.MosjesBuyPop.open(pk).then((n) => { if (n) buy(pk, n); });
-      if (act === 'buy5') buy(pk, pk.bundle.count);
     };
   }
 

@@ -1,4 +1,4 @@
-// Bench v2 Shop: buy any number of packs (Gandalf, 14 Dec 2026). Tap a booster → − / number / + → Buy. Only exactly 5 is cheaper.
+// Bench v2 Shop: buy any number of packs (Gandalf, 14 Dec 2026). Tap a booster → − / number / + (or the x5 deal) → Buy. Only exactly 5 is cheaper.
 // Run: BENCH_PORT=5587 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs shop-quantity
 import { test, expect } from '@playwright/test';
 
@@ -28,6 +28,7 @@ const field = (page) => page.locator('.buy-pop .qty-n');
 const buyBtn = (page) => page.locator('.buy-pop [data-c=yes]');
 const plus = (page) => page.getByRole('button', { name: 'One pack more' });
 const minus = (page) => page.getByRole('button', { name: 'One pack less' });
+const deal = (page) => page.locator('.buy-pop .qty-deal');
 const openPop = async (page, id = 'obby-crew') => { await tile(page, id).locator('[data-do=buy]').click(); await expect(pop(page)).toBeVisible(); };
 /* Count the coin changes with reason 'pack' (the ledger tells every one of them to its listeners). */
 const spy = (page) => page.evaluate(() => { window.__packPays = []; window.MosjesLedger.on((p, ev) => { if (ev.kind === 'pack') window.__packPays.push(ev.coins); }); });
@@ -49,7 +50,7 @@ for (const [n, cost] of [[1, 100], [5, 400], [7, 700], [12, 1200]]) {
     await page.keyboard.type(String(n));
     await expect(field(page)).toHaveValue(String(n));
     await expect(buyBtn(page)).toHaveText('Buy · ' + cost);
-    await expect(page.locator('.buy-pop .qty-save')).toHaveText(n === 5 ? 'save 100' : '');
+    await expect(deal(page)).toHaveAttribute('aria-pressed', String(n === 5));
     await buyBtn(page).click();
     await expect.poll(() => route(page)).toBe('packs');
     const p = await me(page);
@@ -107,13 +108,44 @@ test('Typed numbers are kept between 1 and what you can pay, at most 99', async 
   expect(errors).toEqual([]);
 });
 
+test('The shelf shows only one price per pack; the x5 deal is one tap in the popup', async ({ page }) => {
+  const errors = await player(page, 500);
+  await expect(page.locator('#screen .booster button')).toHaveCount(3);
+  await expect(page.locator('#screen .shop-packs')).not.toContainText('save');
+  await expect(page.locator('#screen .shop-packs')).not.toContainText('400');
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/shop-shelf-phone.png' });
+  await spy(page);
+  await openPop(page, 'frosty');
+  await expect(deal(page)).toContainText('×5');
+  await expect(deal(page)).toContainText('400');
+  await expect(deal(page)).toContainText('save 100');
+  await expect(deal(page)).toHaveAttribute('aria-pressed', 'false');
+  expect((await deal(page).boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await field(page).click();             // with the keyboard up, one tap on the deal still works
+  await deal(page).click();
+  await expect(field(page)).toHaveValue('5');
+  await expect(buyBtn(page)).toHaveText('Buy · 400');
+  await expect(deal(page)).toHaveAttribute('aria-pressed', 'true');
+  await noSideScroll(page);
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/shop-deal-phone.png' });
+  await expect(plus(page)).toBeDisabled();                     // 500 coins: 6 would cost 600
+  await minus(page).click();
+  await expect(deal(page)).toHaveAttribute('aria-pressed', 'false');
+  await deal(page).click();
+  await buyBtn(page).click();
+  await expect.poll(() => route(page)).toBe('packs');
+  expect((await me(page)).coins).toBe(100);
+  expect((await me(page)).packs).toEqual({ frosty: 5 });
+  expect(await pays(page)).toEqual([-400]);
+  expect(errors).toEqual([]);
+});
+
 test('Duure has no 5-deal: 5 costs 2500', async ({ page }) => {
   const errors = await player(page, 3000);
-  await expect(tile(page, 'duure').locator('[data-do=buy5]')).toHaveCount(0);
   await openPop(page, 'duure');
+  await expect(deal(page)).toHaveCount(0);
   await field(page).fill('5');
   await expect(buyBtn(page)).toHaveText('Buy · 2500');
-  await expect(page.locator('.buy-pop .qty-save')).toHaveText('');
   await buyBtn(page).click();
   await expect.poll(() => route(page)).toBe('packs');
   expect((await me(page)).coins).toBe(500);
@@ -121,10 +153,10 @@ test('Duure has no 5-deal: 5 costs 2500', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('Not enough coins: the Buy button is off and says so; the x5 chip is off too', async ({ page }) => {
+test('Not enough coins: the Buy button is off and says so; the x5 deal is off too', async ({ page }) => {
   const errors = await player(page, 50);
-  await expect(tile(page, 'obby-crew').locator('[data-do=buy5]')).toBeDisabled();
   await openPop(page);
+  await expect(deal(page)).toBeDisabled();
   await expect(buyBtn(page)).toHaveText('Not enough coins');
   await expect(buyBtn(page)).toBeDisabled();
   await expect(plus(page)).toBeDisabled();
@@ -185,6 +217,9 @@ test.describe('Desktop 1920x1080', () => {
     await field(page).fill('12');
     await expect(buyBtn(page)).toHaveText('Buy · 1200');
     await noSideScroll(page);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/shop-twelve-desktop.png' });
+    await deal(page).click();
+    await expect(buyBtn(page)).toHaveText('Buy · 400');
     if (SHOTS) await page.screenshot({ path: SHOTS + '/shop-qty-desktop.png' });
     await page.keyboard.press('Escape');
     await expect(pop(page)).toHaveCount(0);

@@ -90,7 +90,9 @@ test('Phone: coins, no drop chances shown, Buy 1 and Buy 5 spend coins and add p
 
   await page.goto(URL + '#store');
   await expect(page.locator('#screen .mypacks')).toContainText('1 unopened pack');
-  await page.locator('#screen [data-pack=obby-crew] [data-do=buy5]').click();
+  await page.locator('#screen [data-pack=obby-crew] [data-do=buy]').click();
+  await page.locator('.buy-pop .qty-deal').click();
+  await page.locator('.buy-pop [data-c=yes]').click();
   await expect.poll(() => route(page)).toBe('packs');
   expect((await me(page)).coins).toBe(0);
   expect((await me(page)).packs).toEqual({ 'obby-crew': 6 });
@@ -98,8 +100,8 @@ test('Phone: coins, no drop chances shown, Buy 1 and Buy 5 spend coins and add p
   await page.goto(URL + '#store');
   await page.locator('#screen [data-pack=obby-crew] [data-do=buy]').click();
   await expect(page.locator('.buy-pop [data-c=yes]')).toBeDisabled();
+  await expect(page.locator('.buy-pop .qty-deal')).toBeDisabled();
   await page.locator('.buy-pop [data-c=no]').click();
-  await expect(page.locator('#screen [data-pack=obby-crew] [data-do=buy5]')).toBeDisabled();
   await page.reload();
   await expect(page.locator('#screen .mypacks')).toContainText('6 unopened packs');
   await page.locator('#screen [data-do=open]').click();
@@ -151,7 +153,9 @@ test.describe('Desktop 1920x1080', () => {
     await expect(page.locator('#screen')).not.toContainText('Tap the pack');
     await noSideScroll(page);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/store-desktop.png' });
-    await page.locator('#screen [data-pack=obby-crew] [data-do=buy5]').click();
+    await page.locator('#screen [data-pack=obby-crew] [data-do=buy]').click();
+    await page.locator('.buy-pop .qty-deal').click();
+    await page.locator('.buy-pop [data-c=yes]').click();
     await expect.poll(() => route(page)).toBe('packs');
     expect((await me(page)).coins).toBe(100);
     expect(errors).toEqual([]);
