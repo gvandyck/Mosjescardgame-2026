@@ -1,31 +1,11 @@
 /* Bench v2 app shell: #play, "Play a friend" (Gandalf, 14 Dec 2026: Play = another player, both on their own phones).
-   Make an invite and send its link; "Your games" lists every match you're in, so a paused one is picked up any time.
-   An invite link is this page with ?play=<id>: after signing in you land here and are asked to join. */
-(function (global, Shell, Save, L, Store, Game) {
+   Invite a friend from the list, or send a link; "Your games" lists every match you're in, so a paused one is picked
+   up any time. An invite link is this page with ?play=<id>: after signing in you land here and are asked to join. */
+(function (global, Shell, Save, L, Store, Game, Side, Actions, Friends) {
   'use strict';
   const esc = Shell.esc, doc = global.document;
   const query = () => new URLSearchParams(global.location.search);
-  let box = null, stop = null, games = null, broken = false, shown = '', invite = null, busy = false;
-  const mine = new Set();   // your invites seen open: when one is taken while you look, the game opens
-
-  /* ----- your deck, as your friend's phone gets it ----- */
-  function deck() {
-    const D = global.MosjesDeck;
-    D.sync();
-    const p = Save.me();
-    if (Array.isArray(p.deck)) {
-      const k = D.check(p);
-      return k.ok ? { cards: D.counts(p), finishes: D.finishes ? D.finishes(p) : {}, size: k.size } : { reasons: k.reasons };
-    }
-    const s = (global.MOSJES_DECK.decks || []).find((d) => p.starterDeck && d.id === p.starterDeck.id);
-    return s ? { cards: s.cards, finishes: {}, size: Object.values(s.cards).reduce((a, b) => a + b, 0) } : { reasons: ['You have no deck yet.'] };
-  }
-  function side() {
-    const p = Save.me(), d = deck(), worn = p.flex && global.MosjesFlexShop ? global.MosjesFlexShop.worn(p) : {};
-    if (d.reasons) return null;
-    return { name: p.name, cards: d.cards, finishes: d.finishes,
-      look: { sleeve: worn.sleeve || '', mat: worn.mat || '', pic: worn.pic || '', frame: worn.frame || '' } };
-  }
+  let box = null, stops = [], games = null, broken = false, shown = '', invite = null, busy = false;
 
   /* ----- the invite link ----- */
   const link = (id) => global.location.origin + global.location.pathname + '?' + (query().has('emulator') ? 'emulator&' : '') + 'play=' + id;
@@ -44,22 +24,25 @@
 
   /* ----- the page ----- */
   const WORDS = {
+    asked: (r, m) => (L.isRematch(m.id) ? 'Wants a rematch' : 'Wants to play you'),
     yours: (r, m) => 'Your turn · turn ' + m.turn, theirs: (r) => 'Waiting for ' + r.them, ready: () => 'Ready to play',
-    invite: () => 'Nobody has joined yet', won: () => 'You won', lost: () => 'You lost', draw: () => 'A draw'
+    invite: (r, m) => (m.toName ? 'Invited, not joined yet' : 'Nobody has joined yet'), won: () => 'You won', lost: () => 'You lost', draw: () => 'A draw'
   };
   function row(m) {
     const r = L.row(m, Store.uid());
     const other = r.seat === 0 ? m.guest : m.host;
-    const name = r.them || 'Invite';
+    const name = r.them || 'Link invite';
     const pic = other && global.MosjesPics ? global.MosjesPics.html(other.look || {}, name, 'av-row') : '<span class="avatar av-row">?</span>';
-    const btn = r.kind === 'invite'
-      ? (shown === m.id ? '' : '<button class="btn primary" data-do="send" data-id="' + esc(m.id) + '">Send link</button>') +
-        '<button class="btn ghost" data-do="cancel" data-id="' + esc(m.id) + '">Cancel</button>'
-      : '<button class="btn' + (r.kind === 'yours' || r.kind === 'ready' ? ' primary' : '') + '" data-do="open" data-id="' + esc(m.id) + '">' +
-        (r.kind === 'yours' || r.kind === 'ready' ? 'Play' : 'Look') + '</button>';
+    const byLink = r.kind === 'invite' && !m.toName;
+    const cancel = (label) => '<button class="btn ghost" data-do="cancel" data-id="' + esc(m.id) + '">' + label + '</button>';
+    const play = r.kind === 'yours' || r.kind === 'ready';
+    const btn = r.kind === 'asked' ? '<button class="btn primary" data-do="take" data-id="' + esc(m.id) + '">Play</button>' + cancel('Decline')
+      : r.kind === 'invite'
+        ? (byLink && shown !== m.id ? '<button class="btn primary" data-do="send" data-id="' + esc(m.id) + '">Send link</button>' : '') + cancel('Cancel')
+        : '<button class="btn' + (play ? ' primary' : '') + '" data-do="open" data-id="' + esc(m.id) + '">' + (play ? 'Play' : 'Look') + '</button>';
     return '<li class="live-row" data-kind="' + r.kind + '" data-id="' + esc(m.id) + '"><div class="live-line">' + pic +
       '<span class="live-who"><b>' + esc(name) + '</b><small>' + esc(WORDS[r.kind](r, m)) + '</small></span><span class="live-btns">' + btn + '</span></div>' +
-      (r.kind === 'invite' && shown === m.id ? shareBox(m.id) : '') + '</li>';
+      (byLink && shown === m.id ? shareBox(m.id) : '') + '</li>';
   }
 
   function inviteCard() {
@@ -73,14 +56,14 @@
 
   function draw() {
     if (!box || Shell.current() !== 'play') return;
-    const me = Save.me(), d = deck(), head = global.MosjesHead.bar({ title: 'Play a friend', coins: me.coins });
+    const me = Save.me(), d = Side.deck(), head = global.MosjesHead.bar({ title: 'Play a friend', coins: me.coins });
     const all = games ? L.sort(games, Store.uid()) : [];
     const open = all.filter((m) => m.status !== 'done'), done = all.filter((m) => m.status === 'done').slice(0, 5);
     box.innerHTML = '<div class="shell-page live">' + head + inviteCard() +
       '<section class="glass live-box">' +
       (d.reasons ? '<p><b>Your deck can’t be played yet.</b> ' + d.reasons.map(esc).join(' ') + '</p><button class="btn primary" data-do="deck">Fix my deck</button>'
-        : '<p>Send a friend a link. You both play on your own phone, with your own deck (' + d.size + ' cards).</p>' +
-          '<button class="btn primary big" data-do="invite"' + (busy ? ' disabled' : '') + '>Invite a friend</button>') +
+        : '<h3>Friends</h3><p>You each play on your own phone, with your own deck (' + d.size + ' cards).</p>' + Friends.html(games) +
+          '<button class="btn" data-do="invite"' + (busy ? ' disabled' : '') + '>Invite by link</button>') +
       '</section><section class="glass live-box"><h3>Your games</h3>' +
       (broken ? '<p class="dmuted">Your games did not load. Check your connection.</p>' : !games ? '<p class="dmuted">Loading…</p>'
         : open.length + done.length ? '<ul>' + open.concat(done).map(row).join('') + '</ul>' : '<p class="dmuted">No games yet.</p>') +
@@ -89,22 +72,20 @@
 
   /* ----- what you tap ----- */
   function newInvite() {
-    const s = side();
+    const s = Side.side();
     if (!s || busy) return;
     busy = true; draw();
-    Store.create(s).then((id) => { shown = id; mine.add(id); })
+    Store.create(s).then((id) => { shown = id; })
       .catch((e) => { console.warn('[live] invite', e && e.code); global.UI.toast('The invite could not be made.'); })
       .then(() => { busy = false; draw(); });
   }
+  /* The invite of the link you opened. */
   function join() {
-    const s = side(), m = invite && invite.match;
+    const m = invite && invite.match;
     if (!m) return;
-    if (!s) { global.UI.toast('Fix your deck first.'); return; }
-    if (busy) return;
-    busy = true;
-    Store.join(m, s).then(() => Store.get(m.id)).then((now) => { invite = null; dropParam(); busy = false; if (!now || !Game.open(now)) draw(); })
-      .catch((e) => { console.warn('[live] join', e && e.code); busy = false; invite = { note: 'That game isn’t open any more.' }; draw(); });
+    Actions.join(m).then((ok) => { invite = null; dropParam(); if (!ok) draw(); });
   }
+  const byId = (id) => (games || []).find((x) => x.id === id);
   function copy(id) {
     const c = global.navigator.clipboard;
     (c ? c.writeText(link(id)) : Promise.reject(new Error('no clipboard')))
@@ -112,32 +93,28 @@
   }
   const ACTIONS = {
     invite: newInvite, join,
+    ask: (uid) => { const f = Friends.find(uid); if (f) Actions.invite({ uid: f.uid, name: f.name.slice(0, 20) }); },
+    take: (id) => { const m = byId(id); if (m) Actions.join(m); },
     notNow: () => { invite = null; dropParam(); draw(); },
     deck: () => global.MosjesCollection.editDeck(),
     send: (id) => { shown = id; draw(); },
-    cancel: (id) => { mine.delete(id); Store.cancel(id).catch(() => global.UI.toast('That did not work.')); },
+    cancel: (id) => { Store.cancel(id).catch(() => global.UI.toast('That did not work.')); },
     share: (id) => { global.navigator.share({ text: 'Play MOSJES with me', url: link(id) }).catch(() => {}); },
     copy,
-    open: (id) => { const m = (games || []).find((x) => x.id === id); if (m) Game.open(m); }
+    open: (id) => { const m = byId(id); if (m) Game.open(m); }
   };
 
-  /* The list changed. An invite of yours that was just taken opens at once. */
-  function arrived(list) {
-    games = list; broken = false;
-    const taken = list.find((m) => mine.has(m.id) && m.status === 'playing' && m.joinedAt);
-    list.forEach((m) => { if (m.status === 'open') mine.add(m.id); });
-    if (taken && Shell.current() === 'play') { mine.delete(taken.id); if (Game.open(taken)) return; }
-    draw();
-  }
+  function arrived(list) { games = list; broken = false; draw(); }
 
   /* An invite link was opened: what is it? */
   function readInvite(id) {
     invite = { id };
     Store.get(id).then((m) => {
       if (!m) invite = { note: 'That game isn’t open any more.' };
-      else if (m.players.indexOf(Store.uid()) >= 0 && m.status === 'open') { invite = null; shown = m.id; dropParam(); }
+      else if (m.players[0] === Store.uid() && m.status === 'open') { invite = null; shown = m.id; dropParam(); }
+      else if (m.status === 'open') invite = { id, match: m };
       else if (m.players.indexOf(Store.uid()) >= 0) { invite = null; dropParam(); if (Game.open(m)) return; }
-      else invite = { id, match: m };
+      else invite = { note: 'That game isn’t open any more.' };
       draw();
     }).catch(() => { invite = { note: 'The invite did not load. Check your connection.' }; draw(); });
   }
@@ -157,9 +134,9 @@
     const id = query().get('play');
     if (id) readInvite(id); else invite = null;
     draw();
-    stop = Store.mine(arrived, () => { broken = true; draw(); });
+    stops = [Friends.watch(draw), Store.mine(arrived, () => { broken = true; draw(); })];
   }
-  function leave() { if (stop) stop(); stop = null; box = null; shown = ''; }
+  function leave() { stops.forEach((s) => s()); stops = []; box = null; shown = ''; }
 
   Shell.route('play', { render, leave, needsPlayer: true });
 
@@ -170,4 +147,5 @@
     sent = true;
     Shell.go('play');
   }).observe(doc.body, { attributes: true, attributeFilter: ['data-route'] });
-})(window, window.Shell, window.MosjesSave, window.MosjesLiveRules, window.MosjesLiveStore, window.MosjesLiveGame);
+})(window, window.Shell, window.MosjesSave, window.MosjesLiveRules, window.MosjesLiveStore, window.MosjesLiveGame,
+  window.MosjesLiveSide, window.MosjesLiveActions, window.MosjesLiveFriends);

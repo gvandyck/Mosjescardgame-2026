@@ -131,3 +131,23 @@ describe('friend match: your games list', () => {
     expect(L.row(rows[4], 'san').kind).toBe('theirs');
   });
 });
+
+describe('friend match: the friend list and invites by name', () => {
+  it('an invite by name is "asked" for the friend and on top; for the asker it carries their name', () => {
+    const m = match({ id: 'n', status: 'open', guest: null, toName: 'Sander', updatedAt: 1 });
+    expect(L.row(m, 'gan')).toEqual({ seat: 0, them: 'Sander', kind: 'invite' });
+    expect(L.row(m, 'san')).toEqual({ seat: 1, them: 'Gandalf', kind: 'asked' });
+    expect(L.sort([match({ id: 'yours', moves: [{}], turnOf: 1, updatedAt: 9 }), m], 'san').map((x: any) => x.id)).toEqual(['n', 'yours']);
+  });
+  it('a rematch has one fixed id', () => {
+    expect(L.rematchId('abc')).toBe('abc-r');
+    expect([L.isRematch('abc-r'), L.isRematch('abc')]).toEqual([true, false]);
+  });
+  it('online first, then by name; quiet for two and a half minutes is offline', () => {
+    const now = 1_000_000;
+    const list = L.friends([{ key: 'z', name: 'Zed' }, { key: 'a', name: 'Anna' }, { key: 'b', name: 'Bo' }],
+      { z: { at: now - 30_000, pic: 'p1' }, b: { at: now - 151_000 } }, now);
+    expect(plain(list.map((f: any) => [f.uid, f.online]))).toEqual([['z', true], ['a', false], ['b', false]]);
+    expect(list[0].look.pic).toBe('p1');
+  });
+});
