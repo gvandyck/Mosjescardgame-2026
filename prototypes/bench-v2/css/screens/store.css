@@ -85,14 +85,13 @@
 .buy-pop .row [data-c=yes] { flex: 1; padding-inline: 8px; }
 .buy-pop .row [data-c=yes]:disabled { opacity: .45; cursor: not-allowed; }
 
-/* "See the cards" (buy popup + pack opening) and the card list (js/app/pack-cards.js). Fill, no borders, names never cut. */
+/* "See the cards" in the buy popup and the card list (js/app/pack-cards.js). Fill, no borders, names never cut. */
 .see-cards { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; width: fit-content; min-height: 44px; margin: 8px auto 0;
   padding: 0 18px; border-radius: 999px; font: 700 14px/1 var(--font-body); color: var(--ui-muted); -webkit-tap-highlight-color: transparent; }
-.see-cards:hover:not(:disabled), .see-cards:focus-visible { background: var(--ui-panel-strong); color: var(--ui-text); }
-.see-cards:disabled { opacity: .4; cursor: default; }
-.mk-confirm.buy-pop.show-list section, .mk-confirm.cards-pop section { display: flex; flex-direction: column; width: 100%; max-width: 560px; max-height: calc(100dvh - 40px);
+.see-cards:hover, .see-cards:focus-visible { background: var(--ui-panel-strong); color: var(--ui-text); }
+.mk-confirm.buy-pop.show-list section { display: flex; flex-direction: column; width: 100%; max-width: 560px; max-height: calc(100dvh - 40px);
   padding: 20px 16px; background: var(--ui-modal); }
-.buy-pop.show-list .qty, .buy-pop.show-list .qty-deal, .buy-pop.show-list .see-cards, .buy-pop.show-list .row, .cards-pop [data-c=no] { display: none; }
+.buy-pop.show-list .qty, .buy-pop.show-list .qty-deal, .buy-pop.show-list .see-cards, .buy-pop.show-list .row { display: none; }
 .buy-pop .pc-view[hidden] { display: none; }
 .buy-pop .pc-view { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
 .pc-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; text-align: left; outline: 0; }

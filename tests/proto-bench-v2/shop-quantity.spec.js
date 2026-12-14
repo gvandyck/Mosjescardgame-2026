@@ -261,20 +261,18 @@ test('See the cards: each booster lists exactly what it can give; Back returns t
   expect(errors).toEqual([]);
 });
 
-test('See the cards on the opening screen: the free daily pack and an unopened booster', async ({ page }) => {
+test('No card list on the unpacking screens, only in the buy popup (Gandalf, 14 Dec)', async ({ page }) => {
   const errors = await player(page, 500);
   await page.locator('#screen [data-do=claim]').click();
   await expect.poll(() => route(page)).toBe('packs');
+  await expect(page.locator('#screen [data-do=rip]')).toBeVisible();
+  const none = () => expect(page.locator('#screen').getByRole('button', { name: /see the cards/i })).toHaveCount(0);
+  await none();                                                   // sealed
   if (SHOTS) await page.screenshot({ path: SHOTS + '/packs-sealed-phone.png' });
-  await page.locator('#screen .see-cards').click();
-  await expect(page.locator('.cards-pop h3')).toHaveText('Free Daily Pack');
-  expect(await names(page)).toEqual(await canDrop(page, 'free-weekly'));
-  await expect(page.locator('.cards-pop [data-c=no]')).toBeHidden();
-  await page.locator('.cards-pop [data-c=yes]').click();
-  await expect(page.locator('.cards-pop')).toHaveCount(0);
-  await page.locator('#screen [data-do=rip]').click();           // the pack still opens as before
+  await page.locator('#screen [data-do=rip]').click();
   await page.locator('#screen [data-do=all]').click();
   await expect(page.locator('#screen')).toHaveAttribute('data-step', 'summary');
+  await none();                                                   // pack haul
   expect(errors).toEqual([]);
 });
 

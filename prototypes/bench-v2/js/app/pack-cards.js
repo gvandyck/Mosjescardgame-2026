@@ -1,7 +1,6 @@
 /* Bench v2: which cards a booster can give (back on 14 Dec 2026, players asked; hidden since the 9 Dec Shop redesign).
    Names only, no chances (Gandalf, 7 Dec), grouped by kind in card-number order. A foil-only card says so.
-   Used by the buy popup (js/app/buy-pop.js) and the pack opening screen (js/app/packs.js, also the free pack).
-   MosjesPackCards: html(pk) → the list; show(pk) → the list in its own popup. */
+   Only in the buy popup (js/app/buy-pop.js): not on the unpacking screens (Gandalf, 14 Dec). MosjesPackCards.html(pk) → the list. */
 (function (global, Shell, Store) {
   'use strict';
   const KINDS = [['mosje', 'Mosjes'], ['piecie', 'Piecies'], ['place', 'Places'], ['snelle', 'Snelle'], ['energy', 'Energy']];
@@ -18,10 +17,5 @@
     }).join('') + '</div>';
   }
 
-  /* One button, Close (the game's confirm popup without its Cancel). */
-  function show(pk) {
-    return global.MosjesConfirm.open({ title: pk.name, html: html(pk), ok: 'Close', onOpen: (el) => el.classList.add('cards-pop') });
-  }
-
-  global.MosjesPackCards = { html, show };
+  global.MosjesPackCards = { html };
 })(window, window.Shell, window.MosjesStore);
