@@ -2,7 +2,9 @@
    Cloud save only. Times come back as milliseconds (null while the database hasn't stamped them yet). */
 (function (global, Save) {
   'use strict';
-  const KEEP_DONE = 7 * 86400000;   // finished matches are tidied away after a week (the rules say the same)
+  /* Finished matches are tidied away after a month: each player collects their reward from it first (live-reward.js).
+     The rules allow it after a week. */
+  const KEEP_DONE = 30 * 86400000;
 
   const api = () => Save.cloud.api();
   const uid = () => Save.cloud.uid();

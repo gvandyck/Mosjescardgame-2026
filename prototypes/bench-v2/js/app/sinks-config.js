@@ -14,7 +14,7 @@
       shareDays: 7,    // days of everyone's totals Gandalf can look at (ledgerTotals/{uid})
       /* Every reason a coin change may carry. Sinks are 'sink:<name>' (rent is 'sink:rent') and need no line here. */
       reasons: ['win', 'auto', 'spin', 'gift', 'godmode', 'pack', 'grading', 'express', 'sell', 'buy', 'friend-sell', 'friend-buy',
-        'deal', 'trade', 'undo', 'swap-coins'],
+        'deal', 'trade', 'undo', 'swap-coins', 'live'],
       uncounted: ['godmode']   // playtest top-ups stay out of the totals
     },
     /* Phase 1: the player level (js/app/level*.js). Gandalf, 8 Dec: playing earns by far the most XP, because trading
@@ -25,6 +25,7 @@
         botWin: 100, botLoss: 40, botDraw: 40, botGamesPerDay: 20,  // Vs bot: only the first 20 games a day
         streakWins: 3, streakBonus: 50,                             // Vs bot: extra on every 3rd win in a row
         autoWin: 60, autoLoss: 25, autoDraw: 25,                    // Auto battle: only its paid fights
+        liveWin: 250, liveLoss: 100, liveDraw: 100,                 // a friend match: only the paid ones (live-pay.js)
         sellPer: 500, sellMax: 10, sellHeldMs: 24 * 3600e3,         // a slab to the shop: yours, or held 24 h
         deal: 5, trade: 5, tradeDayMax: 50,                         // selling, deals and trade offers together, a day
         ruil: 50,

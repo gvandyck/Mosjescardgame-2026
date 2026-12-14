@@ -154,7 +154,7 @@
     st.ended = true;
     UI.openSheet('<p class="eyebrow">Friend match</p><h2>' + head + '</h2><p>' + esc(why) + '</p>' +
       '<p>' + s.turn + ' turns · KOs ' + s.players.map((p) => esc(p.name) + ' ' + p.ko.length + '/3').join(' · ') + '</p>' +
-      '<p class="reward none">Friend matches don’t pay coins yet.</p>' +
+      global.MosjesLiveReward.html(global.MosjesLiveReward.claim(Object.assign({}, match, { status: 'done' })), name) +
       '<div class="row"><button class="btn primary" data-do="rematch">Rematch</button><button class="btn" data-do="games">Friend games</button>' +
       '<button class="btn" data-do="home">Home</button></div>',
     Object.assign({ rematch: () => global.MosjesLiveActions.rematch(match) }, exits()), { dismiss: false, center: true, cls: 'end', kind: 'end' });

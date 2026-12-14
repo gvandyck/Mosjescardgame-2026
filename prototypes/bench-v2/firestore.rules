@@ -427,6 +427,7 @@ service cloud.firestore {
     function endFits(d) {
       return (d.end == 'ko' && d.winner != null && d.ko[d.winner] >= 3)
         || (d.end == 'nomosje' && d.winner != null)
+        || (d.end == 'giveup' && d.mode == 'live' && d.winner != null)
         || (d.end == 'limit' && (d.winner == null
              ? (d.mode != 'auto' || d.ko[0] == d.ko[1])
              : (d.mode == 'auto' && d.ko[d.winner] > d.ko[1 - d.winner])));
@@ -437,7 +438,7 @@ service cloud.firestore {
         && d.v == 1 && d.uid == request.auth.uid && d.at is int && id == d.uid + '_' + string(d.at)
         && d.at >= request.time.toMillis() - 2592000000 && d.at <= request.time.toMillis() + 300000   // started within the last 30 days
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
-        && d.mode in ['bot', 'auto', 'watch'] && d.end in ['ko', 'nomosje', 'limit']
+        && d.mode in ['bot', 'auto', 'watch', 'live'] && d.end in ['ko', 'nomosje', 'limit', 'giveup']
         && d.seed is string && d.seed.size() <= 40
         && d.n0 is string && d.n0.size() <= 40 && d.n1 is string && d.n1.size() <= 40
         && d.l0 is string && d.l0.size() <= 60 && d.l1 is string && d.l1.size() <= 60

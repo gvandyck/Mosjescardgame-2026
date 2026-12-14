@@ -5,8 +5,8 @@
   'use strict';
   const esc = Shell.esc;
   const canSee = () => (Save.mode === 'cloud' ? Save.cloud.onAdminList() : !!(global.MosjesGodmode && global.MosjesGodmode.on()));
-  const MODES = [['', 'All fights'], ['bot', 'Player vs Bot'], ['auto', 'Auto battle'], ['watch', 'Bot vs Bot']];
-  const ENDS = { ko: '3 Knock Outs', nomosje: 'No Mosje left', limit: 'Turn limit' };
+  const MODES = [['', 'All fights'], ['bot', 'Player vs Bot'], ['auto', 'Auto battle'], ['live', 'Friend match'], ['watch', 'Bot vs Bot']];
+  const ENDS = { ko: '3 Knock Outs', nomosje: 'No Mosje left', limit: 'Turn limit', giveup: 'Gave up' };
   const MIN_DECK = 3, MIN_CARD = 5;
   let st = { mode: '', rows: null, error: '' };
 

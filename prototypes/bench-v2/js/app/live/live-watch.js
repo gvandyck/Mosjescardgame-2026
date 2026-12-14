@@ -53,8 +53,22 @@
     return null;
   }
 
+  /* A match that ended while you weren't on its board (they gave up, or made the last move): collect it now. */
+  function collect() {
+    const open = Game.current();
+    (games || []).forEach((m) => {
+      if (m.status !== 'done' || m.pending || (open && open.id === m.id) || doc.body.dataset.route === 'closed') return;
+      const w = global.MosjesLiveReward.claim(m);
+      if (!w || !w.fresh || w.kind !== 'paid') return;
+      const other = L.clean((L.seat(m, who) === 0 ? m.guest : m.host).name);
+      const how = w.result === 'win' ? 'You beat ' + other : w.result === 'loss' ? other + ' won' : 'A draw with ' + other;
+      global.UI.toast(how + ': +' + w.paid + ' coins' + (w.packs ? ' and a pack' : ''));
+    });
+  }
+
   async function check() {
     if (!who || !games) return;
+    collect();
     if (pop) {   // the invite was taken back while you were looking at it
       if (!games.some((m) => m.id === pop.match.id && m.status === pop.match.status)) global.MosjesConfirm.close();
       return;
