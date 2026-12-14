@@ -123,13 +123,13 @@ test('it stops when the coins are gone, and never spends more than you have', as
 test('it stops before the save gets too big', async ({ page }) => {
   await shop(page, true);
   await finish(page, null);
-  await page.evaluate(() => { const R = window.MosjesAutoRun; R.saveMax = R.saveSize() + 7 * 5 * 150 + 100; });   // room for 7 packs
+  await page.evaluate(() => { const S = window.MosjesStore; S.saveMax = S.saveSize() + 7 * 5 * 150 + 100; });   // room for 7 packs
   await open(page);
   await button(page).click();
   await expect(why(page)).toHaveText('Save almost full: sell some cards', { timeout: 15000 });
   await expect(button(page)).toBeDisabled();
   /* A card you never had also adds a few bytes of bookkeeping: small next to the 148 KB under the real limit. */
-  const over = await page.evaluate(() => window.MosjesAutoRun.saveSize() - window.MosjesAutoRun.saveMax);
+  const over = await page.evaluate(() => window.MosjesStore.saveSize() - window.MosjesStore.saveMax);
   expect(over).toBeLessThan(4000);
   expect((await me(page)).opened).toBeLessThan(12);
 });

@@ -8,7 +8,7 @@
   const esc = Shell.esc;
   const PACE = 900, SHOWN = 24;
   const GUARD = 700;   // after it stops by itself the button waits, so a tap meant for Stop does not start it again
-  const STOPPED = { rare: 'Rare card!', you: 'Stopped', coins: 'Not enough coins', full: 'Save almost full: sell some cards', unsaved: 'Not saved: reload the game', error: 'Something went wrong' };
+  const STOPPED = { rare: 'Rare card!', you: 'Stopped', coins: 'Not enough coins', full: Store.FULL, unsaved: 'Not saved: reload the game', error: 'Something went wrong' };
   const canSee = () => !!(global.MosjesCardIndex && global.MosjesCardIndex.canSee());
   const boosters = () => Store.data.packs.filter((p) => !p.free);
   const coin = () => global.MosjesCoin.icon('coin-s');
@@ -51,7 +51,7 @@
   function stuck() {
     const me = Save.me(), pk = Store.pack(pick);
     if (Save.mode === 'cloud' && Save.cloud.failed()) return 'unsaved';
-    if (!Run.room(pk)) return 'full';
+    if (!(me.packs[pk.id] ? Store.room(pk) : Store.buyRoom(pk))) return 'full';
     return me.packs[pk.id] || Store.maxBuy(pk, me.coins) ? '' : 'coins';
   }
   /* Before the first pack: what a tap on Start uses and costs. After that: what this visit has done. */
