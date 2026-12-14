@@ -11,9 +11,12 @@
 .dash-logo { display: none; width: 120px; border-radius: 8px; }   /* the white Obby mark, a link to Home (7 Dec); as wide as the old word, so the menu stays put */
 .dash-logo img { display: block; width: auto; height: 48px; margin: 0 auto; }
 .dash-logo:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 4px; }
-.dash-top .who { order: 1; flex: 1; min-width: 0; }
+/* Your name is never cut (Gandalf, 14 Dec: phones showed "G.."): it keeps its own width, so coins and Sign out move to a
+   second row when they don't fit beside it, and a name longer than the row wraps. */
+.dash-top .who { order: 1; flex: 1 1 auto; min-width: 0; }
 .dash-top .who-name { min-width: 0; }
-.dash-top .who-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-top .who-name b { overflow-wrap: anywhere; }
+@media (max-width: 1099px) { .dash-top [data-do=switch] { margin-left: auto; } }
 .dash-top .coins { order: 2; }
 .dash-top [data-do=switch] { order: 3; padding: 0 12px; font-size: 14px; }
 .coins { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: var(--r-chip);
@@ -88,7 +91,7 @@ a.dtile:focus-visible, .dpanel a:focus-visible { outline: 3px solid var(--ui-acc
   .dnav-i.here::after { display: none; }
   .dnav-i.soon { color: var(--ui-faint); }
   .dash-top .coins { order: 1; }
-  .dash-top .who { order: 2; flex: none; }
+  .dash-top .who { order: 2; flex: 0 1 auto; }
   .dash-top [data-do=switch] { order: 3; }
   .dash-main { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; padding: 0 32px; flex: 1; }
   .dash2 > .mk-banners { padding: 0 32px; flex-direction: row; }   /* lined up with the cards below, not the menu (Gandalf, 5 Dec) */
