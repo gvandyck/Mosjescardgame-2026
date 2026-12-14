@@ -2,6 +2,8 @@
    One door, two backends, like the Auto battle pool (js/app/autobattle-pool.js):
    - Signed in (the cloud save): your Profile's summary is published to Firestore benchProfiles/{uid}
      { name, updatedAt, worth {total, cards, slabs, coins}, owned, total, slabs, wins, losses, games, packsOpened, showcase [≤3 slabs] }.
+     worth is the collection only (14 Dec: friends must not see your wallet): total = cards + slabs, coins always 0. The
+     coins field stays because firestore.rules and tabs opened before that day expect it.
      (packsOpened since 7 Dec: profiles published before that don't have it.)
      Since 8 Dec also level and xpSplit { duelist, trader, collector } in percent (js/app/level.js), when you have XP.
      Everyone signed in reads them; only you write yours (firestore.rules). Your real save stays private.
@@ -18,14 +20,14 @@
   const DELAY = 3000;   // changes within this time are one write (a pack opening, a few sales in a row)
   let timer = null;
 
-  /* The public summary of a player (the same numbers as their Profile page). */
+  /* The public summary of a player: their Profile's numbers, without the coins. */
   function summary(p) {
     const W = global.MosjesWorth.of(p), all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [], st = p.stats || {};
     const show = global.MosjesProfile ? global.MosjesProfile.chosen(p) : [];
     const lv = global.MosjesLevel && p.xp ? global.MosjesLevel.info(p) : null;
     return Object.assign(lv ? { level: lv.level, xpSplit: lv.split } : {}, {
       name: String(p.name || '?').slice(0, 20), updatedAt: Date.now(),
-      worth: { total: int(W.total), cards: int(W.cards.coins), slabs: int(W.slabs.coins), coins: int(W.coins) },
+      worth: { total: int(W.cards.coins) + int(W.slabs.coins), cards: int(W.cards.coins), slabs: int(W.slabs.coins), coins: 0 },
       owned: global.MosjesOwned.count(p, all), total: all.length, slabs: (p.slabs || []).length,
       wins: int(st.wins), losses: int(st.losses), games: int(st.games), packsOpened: int(global.MosjesPacksOpened.of(p)),
       showcase: show.map((x) => {

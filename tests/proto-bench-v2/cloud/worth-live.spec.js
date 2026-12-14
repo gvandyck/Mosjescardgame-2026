@@ -31,7 +31,10 @@ test('A fresh load shows the same worth on Home, on Profile and to friends', asy
 
   const friend = await join(browser, open, 'coert@test.nl', 'Coert');
   await go(friend, 'profile');
-  await expect(friend.locator('.pf-friend', { hasText: 'Gandalf' }).locator('.pf-worth')).toHaveText(onHome, { timeout: 30000 });
+  // friends get the same worth without the coins (Gandalf, 14 Dec)
+  const coins = await me.evaluate(() => MosjesSave.me().coins);
+  const collection = String(Number(onHome.replace(/\./g, '')) - coins).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  await expect(friend.locator('.pf-friend', { hasText: 'Gandalf' }).locator('.pf-worth')).toHaveText(collection + 'collection', { timeout: 30000 });
 
   expect(me.errors).toEqual([]);
   for (const c of open) await c.close();
