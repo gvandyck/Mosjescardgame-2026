@@ -65,8 +65,9 @@
           price: price(c.id, g, fin), sell: sellOf(c.id, g, fin), mark: H().mark(line(c.id, g, fin)), change: change(c.id), heat: factor(c.id), trending: trendingNow(c.id), line: line(c.id, g, fin),
           stock: stock.filter((x) => x.cardId === c.id).length, listings: open.filter((x) => x.slab.cardId === c.id).length,
           match: stock.filter((x) => x.cardId === c.id && like(x, f || {})).length + open.filter((x) => x.slab.cardId === c.id && like(x.slab, f || {})).length }));
-        return { now: F.now(), grade: g, finish: fin, cards, trending: (F.world || {}).trending || null, deals: deals(), mine: F.open.filter((l) => l.ends > F.now() && l.seller === uid).map(F.clone) };
-      }, { now: F.now(), grade: g, finish: fin, cards: [], trending: null, deals: [], mine: [] });
+        return { now: F.now(), grade: g, finish: fin, cards, trending: (F.world || {}).trending || null, deals: deals(), mine: F.open.filter((l) => l.ends > F.now() && l.seller === uid).map(F.clone),
+          players: openListings().filter((l) => l.seller !== uid).map(F.clone).sort((a, b) => (b.at || 0) - (a.at || 0)) };
+      }, { now: F.now(), grade: g, finish: fin, cards: [], trending: null, deals: [], mine: [], players: [] });
     },
     getCard(cardId) {
       return read(() => {

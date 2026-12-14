@@ -99,7 +99,8 @@
         price: W.price(c.id, g, fin), sell: sellOf(c.id, g, fin), mark: H().mark(line(c.id, g, fin)), change: change(c.id), heat: W.factor(c.id), trending: W.trendingNow(c.id), line: line(c.id, g, fin),
         stock: stock.filter((x) => x.cardId === c.id).length, listings: open.filter((x) => x.slab.cardId === c.id).length,
         match: stock.filter((x) => x.cardId === c.id && Cp.like(x, f || {})).length + open.filter((x) => x.slab.cardId === c.id && Cp.like(x.slab, f || {})).length }));
-      return ok({ now: W.now(), grade: g, finish: fin, cards, trending: s.trending, deals: Local._deals(), mine: p ? s.listings.filter((l) => l.seller === p.id).map(clone) : [] });
+      return ok({ now: W.now(), grade: g, finish: fin, cards, trending: s.trending, deals: Local._deals(), mine: p ? s.listings.filter((l) => l.seller === p.id).map(clone) : [],
+        players: s.listings.filter((l) => !p || l.seller !== p.id).map(clone).sort((a, b) => b.at - a.at) });
     },
     /* One card: what the Market holds, player listings, the price line per band. */
     getCard(cardId) {
