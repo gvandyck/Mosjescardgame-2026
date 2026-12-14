@@ -8,6 +8,8 @@
 
 /* Avatar: initials in a circle. .you = your own profile (mint ring); the game's .avatar is the opponent (orange). */
 .avatar.you { box-shadow: 0 0 0 2px var(--ui-accent); }
+.who .avatar { position: relative; }
+.avatar > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 
 /* Login */
 .login { justify-content: center; min-height: 100vh; min-height: 100dvh; }

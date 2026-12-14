@@ -102,7 +102,8 @@ for (const size of ['phone', 'desktop']) {
       await expect.poll(() => route(page)).toBe('store');
       await noSideScroll();
       await shot('store');
-      await page.locator('#screen [data-pack=obby-crew] [data-do=buy1]').click();
+      await page.locator('#screen [data-pack=obby-crew] [data-do=buy]').click();
+      await page.locator('.buy-pop [data-c=yes]').click();
 
       // 6. Pack opening: rip it, show every card, the haul.
       await expect.poll(() => route(page)).toBe('packs');
