@@ -114,3 +114,19 @@ test('Home follows the worth while you stay on it', async ({ page }) => {
   await expect(home(page)).toHaveText(await full(page));
   expect(errors).toEqual([]);
 });
+
+test('With an earlier day in the history, Home draws the line and says how much it moved', async ({ page }) => {
+  const errors = await slowMarket(page, 300);
+  const yesterday = await page.evaluate(() => {
+    const d = new Date(Date.now() - 86400000).toLocaleDateString('en-CA');
+    window.MosjesSave.changeMe((p) => { p.worthLog = [[d, 1000]]; });
+    return d;
+  });
+  await go(page, '#dashboard');
+  await expect(home(page)).not.toHaveText('…', { timeout: 15000 });
+  await expect(page.locator('#screen .dworth-line path')).toHaveCount(1);
+  await expect(page.locator('#screen .dworth-diff')).toContainText('in 1 day');
+  await expect(page.locator('#screen .dworth-diff')).not.toContainText('days');
+  expect(await page.evaluate(() => window.MosjesSave.me().worthLog.map((x) => x[0])[0])).toBe(yesterday);
+  expect(errors).toEqual([]);
+});

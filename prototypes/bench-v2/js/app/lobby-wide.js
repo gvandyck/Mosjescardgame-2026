@@ -1,12 +1,12 @@
 /* Bench v2: the simpler desktop Lobby (Gandalf, 7 Dec 2026: "1 slab showed in glory, and the wheel below it" + an
    account worth "line" for motivation). Live since 7 Dec. Desktop only, phones keep the old Lobby.
-   MosjesLobbyWide.on() · .glory(me) the showcase slab · .worth(me) the worth panel (records one point a day in me.worthLog). */
+   MosjesLobbyWide.on() · .glory(me) the showcase slab · .worth(me) the worth panel, with one point a day
+   (js/app/worth-log.js). */
 (function (global, Shell, Save) {
   'use strict';
-  const esc = Shell.esc, KEEP = 30;
+  const esc = Shell.esc;
   const wide = global.matchMedia ? global.matchMedia('(min-width: 1100px)') : null;
   const num = (n) => String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  const today = () => new Date().toLocaleDateString('en-CA');
 
   function glory(me) {
     const S = global.MosjesSlabs, s = S.featured();
@@ -18,26 +18,22 @@
       '<button class="dglory-slab" data-peek="' + esc(s.id) + '" aria-label="Look at your showcase slab">' + S.slab(s, { width: 'var(--glory-w)', holo: true }) + '</button></section>';
   }
 
-  /* One point a day: [day, total]. Today's point follows what you do. */
-  function record(total) {
-    const log = (Save.me().worthLog || []).slice(), last = log[log.length - 1], day = today();
-    if (last && last[0] === day) { if (last[1] === total) return log; log[log.length - 1] = [day, total]; } else log.push([day, total]);
-    const kept = log.slice(-KEEP);
-    Save.changeMe((p) => { p.worthLog = kept; });
-    return kept;
-  }
-
-  /* Until the prices are in (js/app/profile-worth.js ready) the slab and total numbers are '…', and no history point. */
-  const sig = (w) => [global.MosjesWorth.ready(), w.total, w.slabs.coins, w.cards.coins, w.coins].join('|');
+  /* Until the prices are in (js/app/profile-worth.js ready) the slab and total numbers are '…'. A history point is only
+     written for a complete number. */
+  const Log = () => global.MosjesWorthLog;
+  const sig = (w) => [global.MosjesWorth.ready(), global.MosjesWorth.complete(), w.total, w.slabs.coins, w.cards.coins, w.coins, JSON.stringify(Log().list())].join('|');
+  const daysAgo = (day) => Math.max(1, Math.round((Date.parse(new Date().toLocaleDateString('en-CA')) - Date.parse(day)) / 86400000));
   function worth(me) {
-    const w = global.MosjesWorth.of(me), ready = global.MosjesWorth.ready(), log = ready ? record(w.total) : [];
-    const diff = log.length > 1 ? w.total - log[0][1] : 0;
+    const w = global.MosjesWorth.of(me), ready = global.MosjesWorth.ready(), complete = global.MosjesWorth.complete();
+    if (complete) Log().record(w.total);
+    const log = Log().list();
+    const diff = complete && log.length > 1 ? w.total - log[0][1] : 0, ago = diff ? daysAgo(log[0][0]) : 0;
     const price = (n) => (ready ? num(n) : '…');
     const line = global.MosjesMarketUI.spark(log.map((x) => [Date.parse(x[0]), x[1]]), 600, 90);
     const part = (label, n) => '<span><small>' + label + '</small><b>' + n + '</b></span>';
-    return '<a class="glass dworth" href="#profile" data-sig="' + sig(w) + '"><div class="dworth-n"><p class="eyebrow">Account worth</p>' +
+    return '<a class="glass dworth" href="#profile" data-sig="' + esc(sig(w)) + '"><div class="dworth-n"><p class="eyebrow">Account worth</p>' +
       '<p class="dworth-big">' + global.MosjesTopBar.COIN + price(w.total) + '</p>' +
-      (diff ? '<p class="dworth-diff ' + (diff > 0 ? 'up' : 'down') + '">' + (diff > 0 ? '▲ ' : '▼ ') + num(Math.abs(diff)) + ' in ' + (log.length - 1) + ' days</p>' : '') + '</div>' +
+      (diff ? '<p class="dworth-diff ' + (diff > 0 ? 'up' : 'down') + '">' + (diff > 0 ? '▲ ' : '▼ ') + num(Math.abs(diff)) + ' in ' + ago + (ago === 1 ? ' day' : ' days') + '</p>' : '') + '</div>' +
       '<div class="dworth-line">' + line + '<div class="dworth-parts">' + part('Slabs', price(w.slabs.coins)) + part('Cards', num(w.cards.coins)) + part('Coins', num(w.coins)) + '</div></div></a>';
   }
 
@@ -45,10 +41,12 @@
   let stop = null;
   function follow(el) {
     if (stop) stop();
-    stop = global.MosjesWorth.follow(() => {
+    const again = () => {
       const box = Shell.current() === 'dashboard' && el.querySelector('.dworth');
       if (box && box.dataset.sig !== sig(global.MosjesWorth.of(Save.me()))) box.outerHTML = worth(Save.me());
-    });
+    };
+    const offWorth = global.MosjesWorth.follow(again), offLog = Log().follow(again);
+    stop = () => { offWorth(); offLog(); };
   }
 
   /* Dragging the window across the desktop width: draw the Lobby that belongs to it. */

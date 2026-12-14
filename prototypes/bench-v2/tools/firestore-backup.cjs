@@ -17,7 +17,7 @@ const PROJECT = 'mosjes-bench';
 const ROOT = `projects/${PROJECT}/databases/(default)/documents`;
 /* What a restore puts back. allowlist (who is admin) and site (open or closed) are saved but left alone. */
 const RESTORE = ['players', 'marketPlayers', 'coinLedger', 'market', 'stock', 'listings', 'weeklyDeals', 'sales', 'toppers',
-  'benchProfiles', 'benchDecks', 'benchSupply', 'config'];
+  'benchProfiles', 'benchDecks', 'benchSupply', 'benchWorth', 'config'];
 
 function toolsDir() {
   if (process.env.FIREBASE_TOOLS) return process.env.FIREBASE_TOOLS;
