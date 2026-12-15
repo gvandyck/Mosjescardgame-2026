@@ -35,7 +35,7 @@ For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and
 | #110 TemPiecie | Piecie · Trick | Put 1 Piecie other than TemPiecie from your discard pile into your hand. | `assets/piecie-art/TemPiecie.png` |
 | #111 Jantje Jantje... | Piecie · Trick | Look at your opponent's hand and choose 1 Piecie or Snelle there. They discard it. | `assets/piecie-art/Jantje Jantje.png` |
 | #112 Slecht Gezet | Piecie · Trick | Destroy the Place in play. | `assets/piecie-art/Slecht Gezet.png` |
-| ✅ #113 Malibu Cola | Piecie · Tool · Food | Attach: if this Mosje has damage on it, its attacks do +20. | done 14 Dec: `assets/piecie-art/Malibu Cola.jpeg` |
+| ✅ #113 Malibu Cola | Piecie · Tool · Food · Substance | Attach: if this Mosje has damage on it, its attacks do +20. | done 14 Dec: `assets/piecie-art/Malibu Cola.jpeg` |
 | ✅ #134 Nog Niet Klaar | Snelle | When your Active would be Knocked Out by an attack: it stays in play with 10 HP left. | done 14 Dec: `assets/snelle-art/Nog Niet Klaar.jpeg` |
 | #135 Je Weet Niet | Snelle | When your opponent rolls dice: they roll all of them again. | `assets/snelle-art/Je Weet Niet.png` |
 | #136 Jammertje Gepakt! | Snelle | When your opponent attaches a tool: cancel it. Put it on the bottom of their deck. | `assets/snelle-art/Jammertje Gepakt.png` |

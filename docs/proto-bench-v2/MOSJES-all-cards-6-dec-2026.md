@@ -283,7 +283,7 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 
 *#29 · Uncommon · in starter: Sterke Jongens ×1*
 
-- **Piecie · Attack** · cost 0
+- **Piecie · Attack · Substance** · cost 0
 - Your Active's attacks do +20 this turn. Put 10 damage on it.
 
 ### Kleine Taks

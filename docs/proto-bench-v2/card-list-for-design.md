@@ -237,7 +237,7 @@ When you attach this to a Ronald: that Mosje's attacks do +20 this turn.
 ## Piecies (play from hand, then discard; Tools stay attached)
 
 ### Te Hard Gaan
-Attack · cost 0 · ◆ Uncommon · 1× in deck
+Attack · Substance · cost 0 · ◆ Uncommon · 1× in deck
 
 Put 10 damage on your Active. Its attacks do +20 this turn.
 
