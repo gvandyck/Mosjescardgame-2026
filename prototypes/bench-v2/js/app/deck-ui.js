@@ -6,6 +6,7 @@
   const esc = Shell.esc;
   const D = () => global.MosjesDeck;
   const CARDS = global.MOSJES_DECK.cards;
+  const full = (c) => esc(global.MosjesMarketUI.cardName(c.id));   // "Gandoe · The Destroyer": two Mosjes can share a first name (Gandalf, 15 Dec)
   const GROUPS = [['mosje', 'Mosjes'], ['energy', 'Energy'], ['piecie', 'Piecies'], ['snelle', 'Snelle'], ['place', 'Places']];
   let msg = '';   // why the last + did nothing (shown in the panel)
 
@@ -32,11 +33,11 @@
 
   function row(p, c) {
     const n = D().counts(p)[c.id] || 0, cps = deckCopies(p, c.id);
-    return '<li class="deck-row"><button class="dr-card" data-card="' + esc(c.id) + '" aria-label="' + esc(c.name) + ': pick which copies">' +
-      '<span class="dr-n">' + n + '×</span><span class="dr-name">' + esc(c.name) + '</span>' +
+    return '<li class="deck-row"><button class="dr-card" data-card="' + esc(c.id) + '" aria-label="' + full(c) + ': pick which copies">' +
+      '<span class="dr-n">' + n + '×</span><span class="dr-name">' + esc(c.name) + (c.epithet ? ' <small>' + esc(c.epithet) + '</small>' : '') + '</span>' +
       '<span class="dr-cond">' + esc(condText(cps)) + '</span></button>' +
-      '<button class="dr-btn" data-deck-rm="' + esc(c.id) + '" aria-label="Take one ' + esc(c.name) + ' out">−</button>' +
-      '<button class="dr-btn" data-deck-add="' + esc(c.id) + '" aria-label="Add one ' + esc(c.name) + '"' + (D().blocked(p, c.id) ? ' aria-disabled="true"' : '') + '>+</button></li>';
+      '<button class="dr-btn" data-deck-rm="' + esc(c.id) + '" aria-label="Take one ' + full(c) + ' out">−</button>' +
+      '<button class="dr-btn" data-deck-add="' + esc(c.id) + '" aria-label="Add one ' + full(c) + '"' + (D().blocked(p, c.id) ? ' aria-disabled="true"' : '') + '>+</button></li>';
   }
 
   /* The deck panel. open = the phone drawer is pulled up. */
@@ -60,9 +61,9 @@
   /* Under a grid card in deck mode: − n / max + */
   function cellCtl(p, c) {
     const n = D().counts(p)[c.id] || 0, own = (p.copies[c.id] || []).length, lim = D().limit(c), cap = Math.min(lim, own);
-    return '<span class="deck-ctl' + (n ? ' in' : '') + '"><button data-deck-rm="' + esc(c.id) + '" aria-label="Take one ' + esc(c.name) + ' out"' + (n ? '' : ' aria-disabled="true"') + '>−</button>' +
+    return '<span class="deck-ctl' + (n ? ' in' : '') + '"><button data-deck-rm="' + esc(c.id) + '" aria-label="Take one ' + full(c) + ' out"' + (n ? '' : ' aria-disabled="true"') + '>−</button>' +
       '<b>' + n + '<small> / ' + cap + '</small></b>' +
-      '<button data-deck-add="' + esc(c.id) + '" aria-label="Add one ' + esc(c.name) + '"' + (D().blocked(p, c.id) ? ' aria-disabled="true"' : '') + '>+</button></span>';
+      '<button data-deck-add="' + esc(c.id) + '" aria-label="Add one ' + full(c) + '"' + (D().blocked(p, c.id) ? ' aria-disabled="true"' : '') + '>+</button></span>';
   }
 
   /* A click inside the Collection: true when it was a deck button (then the caller redraws). */
@@ -71,7 +72,7 @@
     if (!a && !r) return false;
     if (a) {
       const id = a.dataset.deckAdd, why = D().blocked(Save.me(), id);
-      msg = why ? (CARDS.find((c) => c.id === id) || {}).name + ': ' + why : '';
+      msg = why ? global.MosjesMarketUI.cardName(id) + ': ' + why : '';
       if (!why) Save.changeMe((p) => { D().ensure(p); D().add(p, id); });
     } else {
       msg = '';

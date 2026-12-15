@@ -102,7 +102,7 @@
   function wearLine(list) {
     if (!list) return '';
     if (!list.length) return '<p class="wear-note">Your cards came through this game without a scratch.</p>';
-    return '<p class="wear-note"><b>Wear:</b> ' + list.map((x) => esc(E().defs[x.id].name) + ' (' + x.part + ' ' + x.from + ' → ' + x.to + ')').join(', ') + '</p>';
+    return '<p class="wear-note"><b>Wear:</b> ' + list.map((x) => esc(global.MosjesMarketUI.cardName(x.id)) + ' (' + x.part + ' ' + x.from + ' → ' + x.to + ')').join(', ') + '</p>';
   }
   /* The lines under "You win!". */
   function html(w, name) {

@@ -20,7 +20,7 @@
   /* Packs opened (7 Dec): not coins. A friend's profile from before that day has no number yet: a dash. */
   const packsTile = (n) => tile('packs', 'Packs opened', Number.isInteger(n) ? num(n) : '–', Number.isInteger(n) ? 'boosters + free packs' : 'not shared yet');
   function topRow(x) {
-    const d = def(x.cardId), what = [x.kind === 'slab' ? 'Slab · grade ' + esc(x.grade) : 'Card', FIN[x.finish]].filter(Boolean).join(' · ');
+    const d = def(x.cardId), what = [d && d.epithet ? esc(d.epithet) : '', x.kind === 'slab' ? 'Slab · grade ' + esc(x.grade) : 'Card', FIN[x.finish]].filter(Boolean).join(' · ');
     return '<li><span class="pf-thumb">' + (d && d.art ? '<img src="' + ART(d.art) + '" alt="">' : '') + '</span>' +
       '<span class="pf-name"><b>' + esc(d ? d.name : x.cardId) + '</b><small>' + what + '</small></span>' +
       '<span class="pf-worth">' + (x.kind === 'slab' ? priced(x.coins) : coin() + num(x.coins)) + '</span></li>';

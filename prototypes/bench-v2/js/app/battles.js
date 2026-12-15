@@ -11,7 +11,7 @@
   let st = { mode: '', rows: null, error: '' };
 
   const starters = () => { const m = {}; (global.MOSJES_DECK.decks || []).forEach((d) => { m[d.id] = d.name; }); return m; };
-  const cardName = (id) => { const c = global.MOSJES_DECK.cards.find((x) => x.id === id); return c ? c.name : id; };
+  const cardName = (id) => global.MosjesMarketUI.cardName(id);   // with its title: two Gandoes are two cards
   const pct = (n) => String(n).replace('.', ',') + '%';
 
   function table(head, rows) {
