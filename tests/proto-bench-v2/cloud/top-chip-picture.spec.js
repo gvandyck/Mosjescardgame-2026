@@ -8,8 +8,8 @@ test.beforeEach(async ({ request }) => { await wipe(request); });
 test('The chip shows the picture of the cloud save after a fresh load', async ({ browser }) => {
   const open = [];
   const page = await join(browser, open, 'coert@test.nl', 'Coert');
-  const chip = page.locator('.dash-top .who .avatar');
-  await expect(chip).toHaveText('CO');
+  const chip = page.locator('.dash-top .who .av');
+  await expect(chip).toHaveText('C');
   await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.flex = Object.assign({}, p.flex, { own: { 'pic-water': 1 }, wear: { pic: 'pic-water' } }); }));
   await saved(page);
   await page.reload();

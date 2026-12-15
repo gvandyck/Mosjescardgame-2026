@@ -35,7 +35,7 @@
 .r-collector { background: var(--road-collector); }
 
 /* Friends list: the ring sits before their worth; their name wraps, it is never cut */
-.pf-friend.has-level { grid-template-columns: 40px minmax(0, 1fr) auto auto; }
+@media (min-width: 481px) { .pf-friend.has-level { grid-template-columns: 40px minmax(0, 1fr) auto auto; } }
 .pf-friend .pf-name b { white-space: normal; }
 .pf-friend .pf-title { color: var(--ui-text); font-weight: 700; }
 

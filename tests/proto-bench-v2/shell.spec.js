@@ -45,7 +45,7 @@ test('Phone: first visit → Login → name → dashboard; reload skips Login; S
   await addPlayer(page, '  Gandalf   van  Dyck ');
   await expect.poll(() => route(page)).toBe('dashboard');
   await expect(page.locator('#screen .topbar')).toContainText('Gandalf van Dyck');
-  await expect(page.locator('#screen .topbar .avatar')).toHaveText('GD');
+  await expect(page.locator('#screen .topbar .av')).toHaveText('G');
 
   await page.reload();
   await expect.poll(() => route(page)).toBe('dashboard');
