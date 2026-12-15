@@ -139,10 +139,10 @@ test('reload: unsent the card is just in the Collection, sent it is at the grade
 
 test('with animations: only there once the card has turned over, also after a skip', async ({ page }) => {
   await opened(page, 5000, { anim: 'normal' });
-  expect(await grade(page).evaluate((b) => b.inert)).toBe(true);
+  expect(await grade(page).evaluate((b) => !!b.closest('[inert]'))).toBe(true);
   await page.locator('.boxm').click({ position: { x: 20, y: 20 } });
   await expect(page.locator('.boxm')).toHaveAttribute('data-stage', 'end');
-  await expect(grade(page)).toHaveCSS('opacity', '1');
+  await expect(grade(page)).toBeEnabled();
   await grade(page).click();
   await expect(pop(page)).toBeVisible();
 });
@@ -150,15 +150,21 @@ test('with animations: only there once the card has turned over, also after a sk
 for (const [w, h] of [[1920, 1080], [412, 780], [360, 640]]) {
   test.describe(w + ' wide', () => {
     test.use({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
-    test('Grade covers neither the card nor the box name, and everything fits', async ({ page }) => {
+    test('Later, Open packs, Grade in one row of equal buttons; sending moves nothing and cuts no text', async ({ page }) => {
       await opened(page, 5000);
       const r = (s) => page.locator(s).first().boundingBox();
+      let first;
       for (const step of ['before', 'sent']) {
-        const g = await r('.boxm-grade'), c = await r('.boxm-card'), pill = await r('.boxm .bx-front em'), act = await r('.boxm-act');
-        expect(g.x).toBeGreaterThanOrEqual(0);
-        expect(g.x + g.width).toBeLessThanOrEqual(c.x);
-        expect(g.y).toBeGreaterThanOrEqual(pill.y + pill.height);
-        expect(act.y + act.height).toBeLessThanOrEqual(h);
+        const row = await page.locator('.boxm-act .btn').evaluateAll((all) => all.map((b) => {
+          const q = b.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(b); const x = t.getBoundingClientRect();
+          return { what: b.dataset.box, x: q.x, y: q.y, w: q.width, h: q.height, fits: x.left >= q.left && x.right <= q.right && x.top >= q.top && x.bottom <= q.bottom };
+        }));
+        expect(row.map((b) => b.what)).toEqual(['done', 'open', 'grade']);
+        for (const b of row) { expect(b.fits, b.what + ' ' + step).toBe(true); expect(b.y).toBe(row[0].y); expect(b.h).toBe(row[0].h); expect(b.w).toBeCloseTo(row[0].w, 1); }
+        expect(row[0].h).toBeGreaterThanOrEqual(48);
+        expect((row[0].x + row[2].x + row[2].w) / 2, 'the row is centred').toBeCloseTo(w / 2, 0);
+        expect(row[2].y + row[2].h).toBeLessThanOrEqual(h);
+        if (step === 'before') first = row; else expect(row).toEqual(first);
         if (step === 'sent') break;
         await grade(page).click();
         const p = await r('.grade-pop section');

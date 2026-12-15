@@ -40,25 +40,23 @@ html.boxm-open { overflow: hidden; }
 .boxm .pull-halo { inset: 26px; opacity: .9; }
 .boxm .pull-swirl { display: none; }
 
-.boxm-foot { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; max-width: 460px; min-height: 124px; opacity: 0;
+.boxm-foot { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; max-width: 540px; min-height: 128px; opacity: 0;
   transition: opacity calc(var(--dur-move) * var(--fx-k)) var(--ease-out); }
 .boxm[data-stage=end] .boxm-foot { opacity: 1; }
 .boxm-say { margin: 0; text-align: center; }
 .boxm-say b { display: block; font: 800 clamp(20px, 2.4vw, 30px)/1.2 var(--font-head); }
 .boxm-say span { display: block; margin-top: 6px; font: 700 16px/1.2 var(--font-head); color: var(--ui-coin); }
 .boxm-act { display: flex; gap: 10px; width: 100%; }
-.boxm-act .btn { flex: 1; min-height: 52px; }
-/* Grade: in the free corner left of the card, on its ground line. */
-.boxm-grade { position: absolute; left: 0; bottom: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  width: calc(var(--bxw) * .7); min-height: 52px; padding: 6px 8px; font-size: 16px; opacity: 0; transition: opacity calc(var(--dur-move) * var(--fx-k)) var(--ease-out); }
+.boxm-act .btn { flex: 1 1 0; min-width: 0; height: 56px; padding-inline: 4px; white-space: nowrap; }   /* three equal buttons: "At the grader" moves nothing */
+.boxm-grade { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.boxm .boxm-grade:disabled { opacity: 1; background: rgba(255,255,255,.06); color: var(--ui-text); font-size: 15px; }   /* it tells you something: keep it readable */
 .boxm-grade small { font: 600 13px/1.2 var(--font-body); color: var(--ui-muted); }
-.boxm[data-stage=end] .boxm-grade { opacity: 1; }
 
 html[data-anim=off] .boxm, html[data-anim=off] .boxm .pull-aura { animation-name: none; }
-html[data-anim=off] .boxm :is(.bx-lid, .bx-pack, .boxm-card, .boxm-flip, .boxm-foot, .boxm-grade) { transition: none; }
+html[data-anim=off] .boxm :is(.bx-lid, .bx-pack, .boxm-card, .boxm-flip, .boxm-foot) { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .boxm, .boxm .pull-aura { animation-name: none; }
-  .boxm :is(.bx-lid, .bx-pack, .boxm-card, .boxm-flip, .boxm-foot, .boxm-grade) { transition: none; }
+  .boxm :is(.bx-lid, .bx-pack, .boxm-card, .boxm-flip, .boxm-foot) { transition: none; }
 }
 /* Phone: the box stays inside the left edge of the screen. */
-@media (max-width: 700px) { .boxm .bbox { left: calc(var(--bxw) * -.055); } }
+@media (max-width: 700px) { .boxm .bbox { left: calc(var(--bxw) * -.055); } .boxm-act { gap: 8px; } .boxm-act .btn { font-size: 15px; } .boxm .boxm-grade:disabled { font-size: 14px; } }

@@ -2,7 +2,7 @@
    'shut' the box stands there with the free card, face down, in front of it → 'open' the lid swings back and the packs come
    up → 'flip' meanwhile the card turns over where it stands (its own glow only now: no spoiler) → the end: its name and the
    buttons. A tap skips to the end; Animations Off / reduced motion start there. Looks: css/fx-box.css.
-   "Grade" next to the card sends exactly this copy to the grader (js/app/grade-pop.js) and comes back here; it is there for
+   "Grade" in the button row sends exactly this copy to the grader (js/app/grade-pop.js) and comes back here; it is there for
    every free card, so it says nothing about the hidden grade (Gandalf, 15 Dec).
    MosjesBoxMoment.open(result of MosjesBox.buy) → Promise<'open' | 'done'>. */
 (function (global, Shell, Store) {
@@ -26,11 +26,11 @@
       '<div class="boxm-card"><div class="pull-aura pull-confetti" aria-hidden="true"><div class="pull-swirl"><i></i></div><div class="pull-halo"></div></div>' +
         '<div class="boxm-flip"><span class="boxm-face">' +
         global.MosjesCards.renderCard(card, { art: Store.art(card.art), finish: r.card.finish, anim: true, condition: r.card.scores }) +
-        '</span><span class="boxm-face boxm-backside"><img src="' + global.MosjesHolo.BACK_SRC + '" alt="" draggable="false"></span></div></div>' +
-      '<button type="button" class="btn boxm-grade" data-box="grade">Grade</button></div>' +
+        '</span><span class="boxm-face boxm-backside"><img src="' + global.MosjesHolo.BACK_SRC + '" alt="" draggable="false"></span></div></div></div>' +
       '<div class="boxm-foot"><p class="boxm-say" role="status" aria-live="polite"></p>' +
       '<div class="boxm-act"><button type="button" class="btn big" data-box="done">Later</button>' +
-      '<button type="button" class="btn primary big" data-box="open">Open packs</button></div></div></div>';
+      '<button type="button" class="btn primary big" data-box="open">Open packs</button>' +
+      '<button type="button" class="btn big boxm-grade" data-box="grade">Grade</button></div></div></div>';
   }
 
   function open(r) {
@@ -41,8 +41,8 @@
       el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', pk.name.replace('Booster', 'Booster Box'));
       el.innerHTML = markup(pk, r);
       const act = el.querySelector('.boxm-act');
-      const gradeBtn = el.querySelector('.boxm-grade');
-      act.inert = gradeBtn.inert = true;
+      const gradeBtn = act.querySelector('.boxm-grade');
+      act.inert = true;
       const playing = () => M.kind === 'box';
       const key = (ev) => {
         if (global.MosjesGradePop.isOpen()) return;   // its own keys
@@ -87,7 +87,7 @@
         el.dataset.stage = 'end';
         light();
         el.querySelector('.boxm-say').innerHTML = '<b>' + global.MosjesCopies.NAMES[r.card.finish] + ' ' + Shell.esc(Store.card(r.card.id).name) + '</b><span>+ ' + r.count + ' packs</span>';
-        act.inert = gradeBtn.inert = false;
+        act.inert = false;
         act.querySelector('[data-box=open]').focus({ preventScroll: true });
       };
       M.run('box', [at('shut', 0.28), at('open', 0.24, 'whoosh', 30), at('flip', 0.48, 'flute', [40, 50, 40, 50, 140])], end);
