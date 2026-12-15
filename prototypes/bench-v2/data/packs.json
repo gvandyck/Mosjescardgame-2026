@@ -59,7 +59,8 @@
     },
     {
       "id": "duure", "name": "Duure Booster", "price": 500, "look": "gold", "face": "DUURE", "bestOf": 2, "perk": "2× CHANCE OF A 10",
-      "note": "Every card (no cards list). Each card's hidden grade is rolled twice, the higher counts (Gandalf, 9 Dec).",
+      "shinyMosjePct": 50, "shinyMosjeTenPct": 50,
+      "note": "Every card (no cards list). Each card's hidden grade is rolled twice, the higher counts (Gandalf, 9 Dec). 15 Dec (Gandalf: \"half are Mosjes\"): when the last card is a Holo, Confetti or Wavey, it is a Mosje shinyMosjePct % of the time, and that Mosje is a 10 at least shinyMosjeTenPct % of the time. Not for Fuzzy or foil-only cards.",
       "slots": [
         {}, {}, {},
         {},

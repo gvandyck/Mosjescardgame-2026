@@ -18,7 +18,8 @@ until Gandalf says so.
   can make a deck).
 - **Gold:** every card's hidden grade is rolled **twice and the higher one counts** ("best of 2"). That is about double
   the chance of a 10 and fewer low grades. Finishes (Holo, Confetti, Wavey, Dubbel zien) and the shiny slot work as in
-  the normal pack. Gold is a coin sink (see `docs/coin-sinks/`).
+  the normal pack. Gold is a coin sink (see `docs/coin-sinks/`). Since 15 Dec half of its shiny cards are Mosjes, and half of
+  those are a 10: `PACK-ECONOMY-15-dec-2026.md`.
 - **The 3 Basic Energy** (Physical, Digital, Creative Energy) are in Black and Frost (and Gold), so each pack can make a deck.
 - **The Protector** (foil only) keeps its current rule: only in a pack's shiny slot, in every pack.
 - **Free Daily Pack:** draws from all cards, as now.
