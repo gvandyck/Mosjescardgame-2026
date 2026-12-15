@@ -151,5 +151,5 @@ Same card data defaults as above: next free numbers, draft, booster pool only. R
 **Built 6 Dec as #76** (Uncommon, booster pool only, no art yet). Gandalf, 6 Dec: "just add the card".
 
 ### Malibu Cola
-- Piecie · Tool · Food · cost 1 · any type. Attach: if this Mosje has damage on it, its attacks do +20.
+- Piecie · Tool · Food · Substance · cost 1 · any type. Attach: if this Mosje has damage on it, its attacks do +20.
 - Test: no bonus at 0 damage; +20 with damage; healed to 0 → no bonus again.
