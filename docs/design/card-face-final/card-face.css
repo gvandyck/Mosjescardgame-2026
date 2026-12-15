@@ -38,7 +38,7 @@
   color: #fff; font-family: var(--font-body); overflow: hidden; isolation: isolate; user-select: none;
 }
 .mc *, .mc *::before, .mc *::after { box-sizing: border-box; }
-.mc.k-mosje   { --line: transparent; }           /* Mosjes: no line in Normal and Holo */
+.mc.k-mosje   { --line: transparent; }           /* Mosjes: no line, in any finish */
 .mc.k-piecie  { --line: var(--t-piecie); }
 .mc.k-snelle  { --line: var(--t-snelle); }
 .mc.k-place   { --line: var(--t-place); }
@@ -180,7 +180,8 @@
    Same layers as Confetti (.pat-base, .pat-glow, .pat-lit, their .b twins, .foil); only tile, size and strength differ. */
 .mc.fin-wavey .art .pat-base, .mc.fin-wavey .art .pat-lit, .mc.fin-wavey .art .pat-glow { background-image: url("assets/wavey.svg"); background-size: 18em 6em; }
 .mc.fin-wavey .art .pat-base { opacity: .22; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-position: 0 0; mask-position: 0 0; }
-/* Confetti and Wavey swap the kind line for a faint rainbow foil line, on every kind (Mosjes included) */
+/* Confetti and Wavey swap the kind line for a faint rainbow foil line. A Mosje has no line in any finish (Gandalf, 15 Dec 2026). */
+.mc.k-mosje .fline { display: none; }   /* reference.html still has the old markup; the game doesn't draw the line at all */
 .mc.fin-confetti .fline, .mc.fin-wavey .fline { border: 0; padding: .125em; opacity: .6;
   background: conic-gradient(from 200deg, #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff, #ff5fc4);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;

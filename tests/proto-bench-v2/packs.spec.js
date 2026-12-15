@@ -149,7 +149,7 @@ test('Phone: a Confetti copy (design 30 Nov) has no glow face down, comes last, 
   await last.click();
   await expect(status(page)).toHaveText(/^Rainbow confetti… the top pull! ✦ Confetti .+!$/);
   await expect(last.locator('.mc.fin-confetti.anim .art .pat-base')).toHaveCount(1);   // the finish moves on its own once face up
-  await expect(last.locator('.mc.fin-confetti .fline')).toHaveCount(1);                // rainbow kind line, Mosjes too
+  await expect(last.locator('.mc.fin-confetti .fline')).toHaveCount(await last.locator('.mc.k-mosje').count() ? 0 : 1);   // rainbow kind line, never on a Mosje
   await expect(last.locator('.elab.r')).toContainText('✦');                              // foil copies get a ✦ after the number
   await expect(page.locator('#screen .rslot').last().locator('.rinfo .rtag.r-confetti')).toHaveText('✦ Confetti');   // the tag under it
   const copies = Object.values((await me(page)).copies || {}).flat();

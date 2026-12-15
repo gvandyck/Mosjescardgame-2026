@@ -114,7 +114,7 @@ test('a forced Wavey pull: last, no glow face down, its own finish and tag, save
   await expect(mc.locator('.art .pat-base')).toHaveCSS('background-image', /wavey\.png/);   // the ready-made tile of wavey.svg
   await expect(mc.locator('.art .pat-base')).toHaveCSS('opacity', '0.22');
   await expect(mc.locator('.art .pat-base')).toHaveCSS('animation-name', 'none');   // Wavey's patches stay still
-  await expect(mc.locator('.fline')).toHaveCount(1);
+  await expect(mc.locator('.fline')).toHaveCount(await last.locator('.mc.k-mosje').count() ? 0 : 1);   // never on a Mosje
   await expect(mc.locator('.elab.r')).toContainText('✦');
   await expect(page.locator('#screen .rslot').last().locator('.rinfo .rtag.r-wavey')).toHaveText('✦ Wavey');
   if (SHOTS) { await page.waitForTimeout(1200); await page.screenshot({ path: SHOTS + '/wavey-pack.png' }); }
