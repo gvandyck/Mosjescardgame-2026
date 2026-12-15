@@ -38,14 +38,14 @@ async function noSideScroll(page) {
   expect(sw).toBeLessThanOrEqual(cw);
 }
 
-for (const [n, cost] of [[1, 200], [5, 900], [7, 1400], [12, 2400]]) {
+for (const [n, cost] of [[1, 300], [5, 1250], [7, 2100], [12, 3600]]) {
   test('Buy ' + n + ': costs ' + cost + ', adds ' + n + ' packs, one ledger entry, no XP yet', async ({ page }) => {
     const errors = await player(page, 5000);
     const xp = (await me(page)).xp?.total || 0;
     await spy(page);
     await openPop(page);
     await expect(field(page)).toHaveValue('1');
-    await expect(buyBtn(page)).toHaveText('Buy · 200');
+    await expect(buyBtn(page)).toHaveText('Buy · 300');
     await field(page).click();
     await page.keyboard.type(String(n));
     await expect(field(page)).toHaveValue(String(n));
@@ -64,28 +64,28 @@ for (const [n, cost] of [[1, 200], [5, 900], [7, 1400], [12, 2400]]) {
   });
 }
 
-test('+ and −: the price follows; 10 costs 2000 (no discount), only 5 is 900', async ({ page }) => {
+test('+ and −: the price follows; 10 costs 3000 (no discount), only 5 is 1250', async ({ page }) => {
   const errors = await player(page, 5000);
   await openPop(page);
   await expect(minus(page)).toBeDisabled();
-  const seen = ['Buy · 200'];
+  const seen = ['Buy · 300'];
   for (let i = 2; i <= 10; i++) { await plus(page).click(); seen.push(await buyBtn(page).innerText()); }
-  expect(seen.map((s) => +s.replace(/\D/g, ''))).toEqual([200, 400, 600, 800, 900, 1200, 1400, 1600, 1800, 2000]);
+  expect(seen.map((s) => +s.replace(/\D/g, ''))).toEqual([300, 600, 900, 1200, 1250, 1800, 2100, 2400, 2700, 3000]);
   await minus(page).click();
   await expect(field(page)).toHaveValue('9');
-  await expect(buyBtn(page)).toHaveText('Buy · 1800');
+  await expect(buyBtn(page)).toHaveText('Buy · 2700');
   expect(errors).toEqual([]);
 });
 
 test('Typed numbers are kept between 1 and what you can pay, at most 99', async ({ page }) => {
-  const errors = await player(page, 1500);
+  const errors = await player(page, 2200);
   await openPop(page);
   await field(page).fill('150');
-  await expect(field(page)).toHaveValue('7');   // 1500 coins
-  await expect(buyBtn(page)).toHaveText('Buy · 1400');
+  await expect(field(page)).toHaveValue('7');   // 2200 coins
+  await expect(buyBtn(page)).toHaveText('Buy · 2100');
   await expect(plus(page)).toBeDisabled();
   await field(page).fill('0');
-  await expect(buyBtn(page)).toHaveText('Buy · 200');
+  await expect(buyBtn(page)).toHaveText('Buy · 300');
   await field(page).fill('');
   await field(page).blur();
   await expect(field(page)).toHaveValue('1');
@@ -95,40 +95,40 @@ test('Typed numbers are kept between 1 and what you can pay, at most 99', async 
   await expect(pop(page)).toBeVisible();
   await pop(page).locator('[data-c=no]').click();
   await expect(pop(page)).toHaveCount(0);
-  expect((await me(page)).coins).toBe(1500);
+  expect((await me(page)).coins).toBe(2200);
   expect((await me(page)).packs).toEqual({});
 
   await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.coins = 100000; }));
   await openPop(page);
   await field(page).fill('500');
   await expect(field(page)).toHaveValue('99');
-  await expect(buyBtn(page)).toHaveText('Buy · 19800');
+  await expect(buyBtn(page)).toHaveText('Buy · 29700');
   expect(await page.evaluate(() => [0, 100, 2.5, -1].map((n) => !!window.MosjesStore.buy('obby-crew', n).error))).toEqual([true, true, true, true]);
   expect((await me(page)).coins).toBe(100000);
   expect(errors).toEqual([]);
 });
 
 test('The shelf shows only one price per pack; the x5 deal is one tap in the popup', async ({ page }) => {
-  const errors = await player(page, 1000);
+  const errors = await player(page, 1350);
   await expect(page.locator('#screen .booster button')).toHaveCount(3);
   await expect(page.locator('#screen .shop-packs')).not.toContainText('save');
-  await expect(page.locator('#screen .shop-packs')).not.toContainText('900');
+  await expect(page.locator('#screen .shop-packs')).not.toContainText('1250');
   if (SHOTS) await page.screenshot({ path: SHOTS + '/shop-shelf-phone.png' });
   await spy(page);
   await openPop(page, 'frosty');
   await expect(deal(page)).toContainText('×5');
-  await expect(deal(page)).toContainText('900');
-  await expect(deal(page)).toContainText('save 100');
+  await expect(deal(page)).toContainText('1250');
+  await expect(deal(page)).toContainText('save 250');
   await expect(deal(page)).toHaveAttribute('aria-pressed', 'false');
   expect((await deal(page).boundingBox()).height).toBeGreaterThanOrEqual(44);
   await field(page).click();             // with the keyboard up, one tap on the deal still works
   await deal(page).click();
   await expect(field(page)).toHaveValue('5');
-  await expect(buyBtn(page)).toHaveText('Buy · 900');
+  await expect(buyBtn(page)).toHaveText('Buy · 1250');
   await expect(deal(page)).toHaveAttribute('aria-pressed', 'true');
   await noSideScroll(page);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/shop-deal-phone.png' });
-  await expect(plus(page)).toBeDisabled();                     // 1000 coins: 6 would cost 1200
+  await expect(plus(page)).toBeDisabled();                     // 1350 coins: 6 would cost 1800
   await minus(page).click();
   await expect(deal(page)).toHaveAttribute('aria-pressed', 'false');
   await deal(page).click();
@@ -136,7 +136,7 @@ test('The shelf shows only one price per pack; the x5 deal is one tap in the pop
   await expect.poll(() => route(page)).toBe('packs');
   expect((await me(page)).coins).toBe(100);
   expect((await me(page)).packs).toEqual({ frosty: 5 });
-  expect(await pays(page)).toEqual([-900]);
+  expect(await pays(page)).toEqual([-1250]);
   expect(errors).toEqual([]);
 });
 
@@ -187,7 +187,7 @@ test('12 bought at once give the same opening XP as 12 bought one by one (daily 
 });
 
 test('Phone: the popup fits, big buttons; 99 packs open one after another', async ({ page }) => {
-  const errors = await player(page, 20000);
+  const errors = await player(page, 30000);
   await openPop(page);
   await field(page).fill('7');
   await noSideScroll(page);
@@ -215,11 +215,11 @@ test.describe('Desktop 1920x1080', () => {
     const errors = await player(page, 5000);
     await openPop(page);
     await field(page).fill('12');
-    await expect(buyBtn(page)).toHaveText('Buy · 2400');
+    await expect(buyBtn(page)).toHaveText('Buy · 3600');
     await noSideScroll(page);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/shop-twelve-desktop.png' });
     await deal(page).click();
-    await expect(buyBtn(page)).toHaveText('Buy · 900');
+    await expect(buyBtn(page)).toHaveText('Buy · 1250');
     if (SHOTS) await page.screenshot({ path: SHOTS + '/shop-qty-desktop.png' });
     await page.keyboard.press('Escape');
     await expect(pop(page)).toHaveCount(0);

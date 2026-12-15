@@ -75,6 +75,7 @@
 .bx-buy:active .bbox { transform: translateY(-2px); }
 .bx-buy .tag { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--ui-panel-strong);
   font: 800 16px/1 var(--font-head); color: var(--ui-text); }
+.bx-save { margin-top: -14px; padding: 4px 9px; border-radius: 999px; font: 800 11px/1 var(--font-body); background: var(--ui-coin-fill, var(--ui-coin)); color: var(--ui-on-gold, #17141f); }   /* like the 5-pack deal */
 .bx-buy:hover .tag, .bx-buy:focus-visible .tag { background: color-mix(in srgb, var(--ui-coin) 24%, var(--ui-panel-strong)); }
 .bx-buy.poor .bbox { opacity: .55; }
 .bx-buy.poor .tag { color: var(--ui-muted); }
@@ -97,6 +98,7 @@
   .bx-buy { gap: 40px; }
   .bx-buy .bbox { --bw: 270px; }
   .bx-buy .tag { min-height: 52px; padding: 0 24px; font-size: 22px; gap: 9px; }
+  .bx-save { margin-top: -30px; padding: 5px 11px; font-size: 14px; }
 }
 html[data-anim=off] .bx-buy .bbox { transition: none; }
 @media (prefers-reduced-motion: reduce) { .bx-buy .bbox { transition: none; } }

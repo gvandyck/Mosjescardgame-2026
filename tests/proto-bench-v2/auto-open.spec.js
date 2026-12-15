@@ -57,7 +57,7 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(await button(page).boundingBox()).toEqual(place);
       const n = await packs(page), after = await me(page), spent = before.coins - after.coins;
       expect((n - 2) % 5).toBe(0);
-      expect(spent).toBe((n - 2) / 5 * 900);
+      expect(spent).toBe((n - 2) / 5 * 1250);
       expect(after.opened - before.opened).toBe(n);
       expect(after.cards - before.cards).toBe(n * 5);
       expect(after.packs['obby-crew'] || 0).toBe(0);
@@ -109,7 +109,7 @@ test('leaving the screen stops it', async ({ page }) => {
 });
 
 test('it stops when the coins are gone, and never spends more than you have', async ({ page }) => {
-  await shop(page, false, { coins: 1150 });   // no godmode: it would top the coins up
+  await shop(page, false, { coins: 1600 });   // no godmode: it would top the coins up
   await page.evaluate(() => { window.MosjesCardIndex.canSee = () => true; location.hash = '#auto-open'; });
   await expect(page.locator('body')).toHaveAttribute('data-route', 'auto-open');
   await finish(page, null);
@@ -117,7 +117,7 @@ test('it stops when the coins are gone, and never spends more than you have', as
   await expect(why(page)).toHaveText('Not enough coins', { timeout: 15000 });
   await expect(button(page)).toBeDisabled();
   expect((await me(page)).coins).toBe(50);
-  expect((await me(page)).opened).toBe(6);   // 5 for 900, then 1 for 200
+  expect((await me(page)).opened).toBe(6);   // 5 for 1250, then 1 for 300
 });
 
 test('it stops before the save gets too big', async ({ page }) => {

@@ -9,8 +9,8 @@ until Gandalf says so.
 ## The three packs
 | Pack | Look | Price | Holds |
 |---|---|---|---|
-| **Eclipse Booster** (black) | the current Eclipse pack: black, dark grey, Obby red | 200 coins since 15 Dec (was 100), 5 cards | the Black list below |
-| **Frosty Booster** (white) | the same pack layout in white / silver / grey / frost | 200 coins since 15 Dec (was 100), 5 cards | the Frost list below |
+| **Eclipse Booster** (black) | the current Eclipse pack: black, dark grey, Obby red | 300 coins since 15 Dec (was 100), 5 cards | the Black list below |
+| **Frosty Booster** (white) | the same pack layout in white / silver / grey / frost | 300 coins since 15 Dec (was 100), 5 cards | the Frost list below |
 | **Duure Booster** (gold) | the same pack layout in gold | **500 coins**, 5 cards | every card of both lists |
 
 - **Black and Frost are even (about 75 cards each), split by friend** (Gandalf chose this): every friend's Mosje sets stay

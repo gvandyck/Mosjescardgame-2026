@@ -67,12 +67,12 @@ test('Data: any card in any slot (no doubles, easiest to pull first), a Mosje in
   expect(r.shinyElse).toBe(0);                                                                      // one shiny card per pack at most
   expect(r.freeHolo / r.packs).toBeLessThan(0.08);                                                  // about 5%
   expect(Object.keys(r.holoKind).sort()).toEqual(['energy', 'mosje', 'piecie', 'place', 'snelle']);  // Holo lands on every kind of card
-  expect(r).toMatchObject({ start: 500, price: 200, bundle: { count: 5, price: 900 } });
+  expect(r).toMatchObject({ start: 500, price: 300, bundle: { count: 5, price: 1250 } });
 });
 
 test('Phone: coins, no drop chances shown, Buy 1 and Buy 5 spend coins and add packs; too few coins disables buying', async ({ page }) => {
-  const errors = await player(page, 1100);
-  await expect(page.locator('#screen .shop-hd .coins b')).toHaveText('1100');
+  const errors = await player(page, 1550);
+  await expect(page.locator('#screen .shop-hd .coins b')).toHaveText('1550');
   await expect(page.locator('#screen .odds')).toHaveCount(0);   // no drop rates (Gandalf, 7 Dec)
   await expect(page.locator('#screen')).not.toContainText('%');
   await expect(page.locator('#screen')).not.toContainText(/1 in \d/);
@@ -85,7 +85,7 @@ test('Phone: coins, no drop chances shown, Buy 1 and Buy 5 spend coins and add p
   await page.locator('#screen [data-pack=obby-crew] [data-do=buy]').click();
   await page.locator('.buy-pop [data-c=yes]').click();
   await expect.poll(() => route(page)).toBe('packs');
-  expect((await me(page)).coins).toBe(900);
+  expect((await me(page)).coins).toBe(1250);
   expect((await me(page)).packs).toEqual({ 'obby-crew': 1 });
 
   await page.goto(URL + '#store');
@@ -141,7 +141,7 @@ test('Phone: the free pack can be claimed once a day; a new one is ready the nex
 test.describe('Desktop 1920x1080', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
   test('Store: three fanned packs side by side, free pack right; no title, no explainer, no card list; no sideways scroll', async ({ page }) => {
-    const errors = await player(page, 1100);
+    const errors = await player(page, 1550);
     const boxes = await page.locator('#screen .booster').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, w: r.width, y: r.y }; }));
     expect(boxes).toHaveLength(3);
     expect(boxes[1].x).toBeGreaterThan(boxes[0].x); expect(boxes[2].x).toBeGreaterThan(boxes[1].x);   // one row
@@ -157,7 +157,7 @@ test.describe('Desktop 1920x1080', () => {
     await page.locator('.buy-pop .qty-deal').click();
     await page.locator('.buy-pop [data-c=yes]').click();
     await expect.poll(() => route(page)).toBe('packs');
-    expect((await me(page)).coins).toBe(200);
+    expect((await me(page)).coins).toBe(300);
     expect(errors).toEqual([]);
   });
 });

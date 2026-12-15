@@ -112,21 +112,21 @@ for (const [name, use] of [['Phone (Pixel 8 Pro)', PIXEL], ['Desktop 1920x1080',
         window.MosjesSave.changeMe((p) => { p.coins = 3000; });
         return [S.buy('obby-crew', 5).cost, S.buy('duure', 1).cost, S.buy('frosty', 2).cost, S.buy('duure', 50).error !== undefined];
       });
-      expect(bought).toEqual([900, 500, 400, true]);   // the refused one adds nothing
+      expect(bought).toEqual([1250, 500, 600, true]);   // the refused one adds nothing
       await fake(page, '2026-12-04T15:00:00', [ROLL.pot]);
-      await expect(page.locator('#screen .dwheel [data-pot]')).toHaveText('5.180');
+      await expect(page.locator('#screen .dwheel [data-pot]')).toHaveText('5.235');
       const start = (await me(page)).coins;
       await openShow(page);
       await throwIt(page);
       await expect(show(page)).toHaveAttribute('data-state', 'won');
       expect(await underPin(page)).toBe('pot');
       await expect(page.locator('.wspin .wspin-jack')).toHaveText('JACKPOT');
-      await expect(page.locator('.wspin .wspin-big')).toHaveText('+5180');
+      await expect(page.locator('.wspin .wspin-big')).toHaveText('+5235');
       const p = await me(page);
-      expect(p.coins).toBe(start + 5180);
-      expect(p.daily.wheel).toEqual({ day: '2026-12-04', prize: 'pot', streak: 1, coins: 5180 });
+      expect(p.coins).toBe(start + 5235);
+      expect(p.daily.wheel).toEqual({ day: '2026-12-04', prize: 'pot', streak: 1, coins: 5235 });
       await nice(page);
-      await expect(page.locator('#screen [data-wheel-won]')).toContainText('the jackpot: 5.180 coins');
+      await expect(page.locator('#screen [data-wheel-won]')).toContainText('the jackpot: 5.235 coins');
       await expect(page.locator('#screen .dwheel [data-pot]')).toHaveText('5.000');   // started again
       expect(errors).toEqual([]);
     });

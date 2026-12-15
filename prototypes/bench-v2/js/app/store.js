@@ -55,7 +55,7 @@
     },
     unopened(p) { return Object.keys(p.packs || {}).reduce((n, k) => n + (p.packs[k] || 0), 0); },
 
-    /* What n packs cost: the bundle price for exactly its count, else n × one pack (no other discounts: Gandalf, 14 Dec 2026). */
+    /* What n packs cost: the bundle price for exactly its count, else n × one pack (a booster box has its own price: js/app/box.js). */
     price: (pk, n) => (pk.bundle && n === pk.bundle.count ? pk.bundle.price : n * pk.price),
     /* The most packs these coins buy at once; 0 = not even one. */
     maxBuy(pk, coins) {

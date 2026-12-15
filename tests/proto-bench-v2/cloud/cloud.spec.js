@@ -67,11 +67,11 @@ test('The save follows you: buy a pack, reload, another device, sign out', async
   await newPlayer(page, 'friend@test.nl', 'Friend');
   expect(await page.evaluate(() => MosjesStore.buy('obby-crew', 1).ok)).toBe(true);
   await saved(page);
-  expect((await serverPlayers(request))[0].coins).toBe(300);
+  expect((await serverPlayers(request))[0].coins).toBe(200);
 
   await page.reload();
   await expect(page.locator('body')).toHaveAttribute('data-route', 'dashboard');   // still signed in
-  expect(await page.evaluate(() => MosjesSave.me().coins)).toBe(300);
+  expect(await page.evaluate(() => MosjesSave.me().coins)).toBe(200);
 
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });
   const other = await ctx.newPage();
@@ -80,7 +80,7 @@ test('The save follows you: buy a pack, reload, another device, sign out', async
   await signIn(other, 'friend@test.nl');
   await expect(other.locator('body')).toHaveAttribute('data-route', 'dashboard');   // no name asked again
   expect(await other.evaluate(() => { const m = MosjesSave.me(); return { name: m.name, coins: m.coins, packs: m.packs['obby-crew'] }; }))
-    .toEqual({ name: 'Friend', coins: 300, packs: 1 });
+    .toEqual({ name: 'Friend', coins: 200, packs: 1 });
   await ctx.close();
 
   await page.getByRole('button', { name: 'Sign out' }).click();

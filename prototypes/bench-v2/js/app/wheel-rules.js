@@ -1,6 +1,6 @@
 /* Bench v2 Daily spin: the rules as pure functions (Gandalf, 4 Dec 2026; boosted 14 Dec 2026: "its rewards suck... boost it").
    One free spin a day; a new day starts at midnight on your own clock (like Auto battle's 10 paid fights).
-   Prizes (14 Dec, "increase money rewards and pack rewards"): about 460 coins of value a spin or more, and a 2% jackpot:
+   Prizes (14 Dec, "increase money rewards and pack rewards"): about 530 coins of value a spin or more, and a 2% jackpot:
    one shared pot that grows with every pack anyone buys (js/app/pot.js). 7 days in a row: 3 free Duure packs on top.
    The wheel is honest: every slice is exactly as wide as its chance, and the roll IS the spot where the wheel stops.
    Save: p.daily.wheel = { day: 'YYYY-MM-DD', prize: prize id, streak: days in a row, card?: cardId, coins?: the pot }.
@@ -24,7 +24,7 @@
   const STREAK = 7;                                          // every 7th day in a row
   const BONUS = { pack: 'duure', count: 3 };                 // ... gives this on top
   const POT_START = 5000, POT_SHARE = 0.1;                   // the pot starts here; a bought pack adds this part of its price
-  const WORTH = { 'obby-crew': 200, duure: 500 };            // what a pack counts as in the average
+  const WORTH = { 'obby-crew': 300, duure: 500 };            // what a pack counts as in the average
   const two = (n) => String(n).padStart(2, '0');
 
   const W = {
