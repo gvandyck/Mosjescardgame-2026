@@ -28,7 +28,7 @@ This folder is the source of truth for the **card face**. It replaces the "rarit
 - Every card is full art in a black frame (18px at 440, `1.125em`). The art has **no coloured edge**.
 - A **2px kind line** runs through the **middle of the black frame** (`inset: .5em`), corners concentric with the card.
   Piecie `#15803D`, Snelle `#2DD4BF`, Place `#6D28D9`, Special Energy `#F59E0B`, Energy its type colour.
-- **Mosjes have no line** in Normal and Holo.
+- **Mosjes have no line**, in any finish (Gandalf, 15 Dec 2026).
 - The line **breaks around the edge labels** (the label paints a black box behind its text, about one frame-width above and below).
 
 ### Edge labels (both edges, one style)
@@ -56,7 +56,7 @@ This folder is the source of truth for the **card face**. It replaces the "rarit
 - Any card can be **Normal**, **Holo**, **Wavey** or **Confetti** (`.fin-holo`, `.fin-wavey`, `.fin-confetti` on `.mc`). All foil layers live **inside `.art`** so `mix-blend-mode` blends with the artwork.
   - **Holo:** base rainbow foil (overlay, saturated) + saturated rainbow prism bands revealed only where the light is + 3 glints. **No white hotspot / sheen.**
   - **Wavey** (added 7 Dec, formerly "Waved"): `assets/wavey.svg` at `18em × 6em` in screen blend, base layer at 22% with three still patches of stronger scales (no drift); two light spots make the scales glow where they pass; base rainbow foil; the same faint rainbow line as Confetti. Same markup as Confetti, only the class differs.
-  - **Confetti** (top finish): `assets/obby-confetti.svg` in screen blend, uneven strength in patches that drift; two light spots make the heads glow where they pass; base rainbow foil; the kind line becomes a **faint rainbow line on every kind, Mosjes included**.
+  - **Confetti** (top finish): `assets/obby-confetti.svg` in screen blend, uneven strength in patches that drift; two light spots make the heads glow where they pass; base rainbow foil; the kind line becomes a **faint rainbow line** on every kind except Mosjes, which have no line in any finish (Gandalf, 15 Dec 2026).
 - Motion (`.anim`): the light drifts on its own. With a pointer, set the tilt / light variables on `.tilt` and add `.live` (see the script at the bottom of `reference.html`). Animate only cards that are zoomed, inspected or hovered, never a full hand. `prefers-reduced-motion` freezes everything at rest.
 - Print: the finish is real foil (holo foil board; Confetti = a foil/texture mask from `obby-confetti.svg`). Ask the printer what they can do before committing to both foils.
 

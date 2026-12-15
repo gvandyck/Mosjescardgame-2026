@@ -70,3 +70,7 @@ These answer the open points in `CLAUDE_CODE_PROMPT.md`, `HANDOFF.md` and `PACKS
 | Labels | Cards have no rarity any more. `data/packs.json` `rarity` is only a hidden price group (grading fee, deals, base price). |
 | Drop chances | Not shown anywhere: no Drop rates box, no percentages in the card list ("remove chances of droprates, makes it more exciting"). |
 | Wavey stays secret (7 Dec) | Only the player who pulled it sees it: no Market filter, stock, listing, trade or sale, and never on a friend's view ("keep any mention of wavey out of the UI/market for now"). Rule in `js/app/copies.js` `secret()`. |
+
+## No frame line on Mosjes (15 Dec 2026): Gandalf's decision, over the 30 Nov design
+"Try remove the colored line from the Mosje slabs, it looks off. The lines are purposefully only for other type cards."
+- A Mosje has the clean black frame in every finish, Confetti and Wavey included, everywhere the card face is drawn (slabs, loose cards, zoom, packs, battle, Market). Piecie, Place, Snelle and Energy keep their line. Check: `tests/proto-bench-v2/mosje-no-line.spec.js`.

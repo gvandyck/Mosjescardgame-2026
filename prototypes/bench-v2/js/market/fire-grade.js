@@ -54,6 +54,15 @@
       if (!global.navigator.onLine) return Promise.resolve({ error: UNREACHABLE });
       return F.grading(async (tx) => ({ cert: (await readCert(tx))() }));
     },
+    /* A card back from the grader, ungraded (js/app/grade-cancel.js): one transaction on the newest save, so a second tab or
+       device finds it gone. Offline: nothing happens. { cardId } or { error }. */
+    cancelGrading(id) {
+      if (!global.navigator.onLine) return Promise.resolve({ error: UNREACHABLE });
+      return F.act({ world: false }, null, (c) => {
+        const r = global.MosjesGradeCancel.take(c.p, id);
+        return r.error ? F.stop(r.error) : r;
+      });
+    },
     /* The No. this slab would get next, nothing claimed (the Trader's "You get" preview). { no } or {}. */
     async nextNo(slab) {
       if (!Tp().numbered(slab)) return {};
