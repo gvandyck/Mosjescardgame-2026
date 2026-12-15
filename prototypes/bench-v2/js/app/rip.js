@@ -1,7 +1,7 @@
 /* Bench v2: drag-to-rip for the Eclipse booster (Gandalf's brief, 29 Nov 2026). Geometry: js/eclipse/geom.js. Styles: css/screens/packs.css.
    Two copies of the pack: BODY (below the tear + the strip right of the tip) and FLAP (above the tear, left of the tip).
    Per frame only the two clip-paths, the flap's transform and one stroke offset (--rip-dash) change.
-   window.MosjesRip: markup(pk), start(stage, hooks) → { auto(), p() }. hooks: open() → result or null, opened(res), deal(wrap, stackEls, res).
+   window.MosjesRip: markup(pk), start(stage, hooks) → { auto(), undo(), p() }. hooks: open() → result or null, opened(res), deal(wrap, stackEls, res).
    The tearing sound follows p: js/app/tear-sound.js. */
 (function (global, G, E, Tear) {
   'use strict';
@@ -86,6 +86,9 @@
       global.requestAnimationFrame(run);
     }
 
+    /* Stop on the Auto button while the button rip runs: the strip springs back, the pack stays shut. */
+    function undo() { if (mode === 'auto') { Tear.release(); mode = 'back'; kick(); } }
+
     function finish() {
       if (mode === 'done') return;
       const res = hooks.open();
@@ -114,7 +117,7 @@
       global.setTimeout(() => hooks.deal(wrap, stackEls, res), T.dealAt);
     }
 
-    return { auto, p: () => p, mode: () => mode, tear: () => tear };
+    return { auto, undo, p: () => p, mode: () => mode, tear: () => tear };
   }
 
   global.MosjesRip = { markup, start, T };

@@ -9,6 +9,7 @@
   // st.res = { packId, cards: [{ id, kind, isNew, count }] } easiest to pull first; st.flipped = { index: true }
   let st = { step: 'sealed', packId: null, res: null, flipped: {} };
   let wanted = null, ctl = null;
+  const Auto = () => global.MosjesPackAuto;   // the Auto button (pack-auto.js)
 
   /* The pack to show first next time #packs opens (Store calls this before going there). tearRng: tests may fix the tear. */
   // dropIn (Phase 76, D-12): set by js/app/fx-travel.js while the buy moment shows #packs; the pack drops in once.
@@ -110,6 +111,7 @@
         el.querySelectorAll('.ripgo, .pick .chip').forEach((b) => { b.disabled = true; });
       },
       deal(wrap, stackEls) {
+        if (!wrap.isConnected) return;   // you left the screen while the cards came out: they are saved
         const stage = el.querySelector('.stage');
         Reveal.deal(stage, wrap, stackEls, () => {
           st.step = 'reveal';
@@ -118,6 +120,7 @@
             '<p class="rip-status" role="status" aria-live="polite">' + esc(flipHint(st.res.cards)) + '</p><div class="reveal-act"></div></div>';
           el.querySelector('.open-hd .count').textContent = st.res.cards.length + ' cards';
           refresh(el);
+          Auto().dealt();
         });
       }
     };
@@ -145,6 +148,7 @@
       : c.finish === 'holo' ? '✦ Holo ' + Store.card(c.id).name + '! Worth slabbing.' : n ? n + ' to go.' : '');
     if (global.MosjesPullFx) global.MosjesPullFx.play(el, i, c);   // a foil: its glow (also from Reveal all)
     if (!n) { st.step = 'summary'; refresh(el); }
+    Auto().flipped(c);
   }
 
   const teasing = () => !!global.MomentFx && global.MomentFx.kind === 'tease';   // the build-up before a foil flips
@@ -152,16 +156,21 @@
   function draw(el) {
     dropOld();
     el.dataset.step = st.step;
-    el.firstElementChild.innerHTML = sealed(Save.me());
+    el.querySelector('.packs-body').innerHTML = sealed(Save.me());
     const stage = el.querySelector('.rip-stage');
     const area = global.MosjesPacks.dropIn && el.querySelector('.rip-area');
     if (area) { area.classList.add('tfx-drop'); global.MosjesPacks.dropIn = false; }
     ctl = stage && stage.querySelector('.ripgo') ? Rip.start(stage, hooksFor(el)) : null;   // a full save: the pack stays shut
+    Auto().sealed();
   }
 
   function render(el) {
     st = { step: 'sealed', packId: null, res: null, flipped: {} };
-    el.innerHTML = '<div class="shell-page packs-page"></div>';
+    el.innerHTML = '<div class="shell-page packs-page"><div class="packs-body"></div><div class="pack-auto"><button type="button" class="btn" data-do="auto"></button></div></div>';
+    Auto().mount(el, {
+      say: (text) => say(el, text),
+      undo() { if (teasing()) MomentFx.cancel(); else if (ctl) ctl.undo(); }
+    });
     draw(el);
     wanted = null;
     el.onclick = (ev) => {
@@ -171,7 +180,7 @@
       if (f) {
         if (global.MomentFx && MomentFx.busy()) return;
         const i = +f.dataset.flip;
-        if (f.classList.contains('up')) return look(i);
+        if (f.classList.contains('up')) return Auto().justTurned() ? undefined : look(i);
         // Phase 76 (D-01..D-03): a big card builds up first; the flip itself is unchanged.
         global.MosjesPackFx.tease(el, i, st.res.cards[i], () => { if (Reveal.flip(el, i)) flipped(el, i); });
         return;
@@ -179,6 +188,8 @@
       const b = ev.target.closest('[data-do]');
       if (!b || b.disabled) return;
       const act = b.dataset.do;
+      if (act === 'auto') return Auto().toggle();
+      if (st.step === 'summary' && Auto().justTurned()) return;   // Auto just turned the last card: that tap was for Reveal all
       if (act === 'shop') return Shell.go('store');
       if (act === 'home') return Shell.go('dashboard');
       if (act === 'collection') return Shell.go('collection');
@@ -190,7 +201,7 @@
   }
 
   /* Leaving #packs ends a running build-up (never inside dropOld: draw() calls it on every redraw). */
-  function leave() { if (teasing()) MomentFx.cancel(); if (global.MosjesTear) global.MosjesTear.release(); dropOld(); }
+  function leave() { Auto().off(); if (teasing()) MomentFx.cancel(); if (global.MosjesTear) global.MosjesTear.release(); dropOld(); }
 
   Shell.route('packs', { render, needsPlayer: true, leave });
 })(window, window.Shell, window.MosjesSave, window.MosjesStore, window.MosjesCards, window.MosjesRip, window.MosjesReveal);
