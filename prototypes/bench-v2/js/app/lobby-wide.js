@@ -1,7 +1,7 @@
 /* Bench v2: the simpler desktop Lobby (Gandalf, 7 Dec 2026: "1 slab showed in glory, and the wheel below it" + an
    account worth "line" for motivation). Live since 7 Dec. Desktop only, phones keep the old Lobby.
-   MosjesLobbyWide.on() · .glory(me) the showcase slab · .worth(me) the worth panel, with one point a day
-   (js/app/worth-log.js). */
+   MosjesLobbyWide.on() · .glory(me) the showcase slab · .worth(me) the worth panel, with its timeline, one
+   point a day (js/app/worth-chart.js, worth-log.js). */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
@@ -29,12 +29,12 @@
     const log = Log().list();
     const diff = complete && log.length > 1 ? w.total - log[0][1] : 0, ago = diff ? daysAgo(log[0][0]) : 0;
     const price = (n) => (ready ? num(n) : '…');
-    const line = global.MosjesMarketUI.spark(log.map((x) => [Date.parse(x[0]), x[1]]), 600, 90);
     const part = (label, n) => '<span><small>' + label + '</small><b>' + n + '</b></span>';
     return '<a class="glass dworth" href="#profile" data-sig="' + esc(sig(w)) + '"><div class="dworth-n"><p class="eyebrow">Account worth</p>' +
       '<p class="dworth-big">' + global.MosjesTopBar.COIN + price(w.total) + '</p>' +
-      (diff ? '<p class="dworth-diff ' + (diff > 0 ? 'up' : 'down') + '">' + (diff > 0 ? '▲ ' : '▼ ') + num(Math.abs(diff)) + ' in ' + ago + (ago === 1 ? ' day' : ' days') + '</p>' : '') + '</div>' +
-      '<div class="dworth-line">' + line + '<div class="dworth-parts">' + part('Slabs', price(w.slabs.coins)) + part('Cards', num(w.cards.coins)) + part('Coins', num(w.coins)) + '</div></div></a>';
+      (diff ? '<p class="dworth-diff ' + (diff > 0 ? 'up' : 'down') + '">' + (diff > 0 ? '▲ ' : '▼ ') + num(Math.abs(diff)) + ' in ' + ago + (ago === 1 ? ' day' : ' days') + '</p>' : '') +
+      '<div class="dworth-parts">' + part('Slabs', price(w.slabs.coins)) + part('Cards', num(w.cards.coins)) + part('Coins', num(w.coins)) + '</div></div>' +
+      '<div class="dworth-line">' + global.MosjesWorthChart.html(log) + '</div></a>';
   }
 
   /* The panel follows the numbers for as long as you are on the Lobby. */
