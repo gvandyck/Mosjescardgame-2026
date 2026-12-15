@@ -10,20 +10,6 @@
   const num = (n) => String(Math.max(0, Math.floor(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const coinChip = (n) => '<span class="coins" data-k="coins" aria-label="' + num(n) + ' coins">' + COIN + num(n) + '</span>';
 
-  /* The picture you chose in Looks (js/app/pics.js), by id; '' = none, so your initials. */
-  function myPic() {
-    const me = Save.me(), Shop = global.MosjesFlexShop;
-    const id = me && Shop && global.MosjesPics ? Shop.worn(me).pic : '';
-    return id && global.MosjesPics.art(id) ? id : '';
-  }
-  /* The picture lies over the initials, so these show while it loads and stay when it does not load. */
-  function face() {
-    const id = myPic();
-    return '<span class="avatar you" data-pic="' + Shell.esc(id) + '">' + Shell.esc(Shell.initials(Save.current().name)) +
-      (id ? '<img src="' + encodeURI(global.MosjesPics.art(id)) + '" alt="" draggable="false">' : '') + '</span>';
-  }
-  doc.addEventListener('error', (ev) => { if (ev.target.matches && ev.target.matches('.avatar > img')) ev.target.remove(); }, true);
-
   /* The bar for this route: the page you are on is marked (a menu tab, your name, or Card index). */
   function html(route) {
     const esc = Shell.esc, p = Save.current(), index = global.MosjesCardIndex;
@@ -31,17 +17,15 @@
     return '<header class="glass topbar dash-top">' +
       '<a class="dash-logo" href="#dashboard" aria-label="MOSJES: go to Home"><img src="img/card/obby-mark.svg" alt="" width="33" height="48"></a>' + global.MosjesNav.html(route) + (index ? index.link(route === 'card-index') : '') + (global.MosjesBattlesPage ? global.MosjesBattlesPage.link(route === 'battles') : '') +
       coinChip(Save.me().coins) +
-      '<a class="who' + (me ? ' here" aria-current="page' : '') + '" href="#profile" aria-label="Your profile: ' + esc(p.name) + '">' + face() +
-      '<span class="who-name"><b>' + esc(p.name) + '</b><small>Profile · collection worth</small></span></a>' +
+      '<a class="who' + (me ? ' here" aria-current="page' : '') + '" href="#profile" aria-label="Your profile: ' + esc(p.name) + '">' + global.MosjesPics.mine(p.name) +
+      '<span class="who-name"><b>' + esc(p.name) + '</b></span></a>' +
       '<button class="btn link" data-do="switch">' + (Save.mode === 'cloud' ? 'Sign out' : 'Switch player') + '</button></header>';
   }
 
   /* The bar outside the page keeps its coins up to date with every change on the page below it. */
   const barChip = () => doc.querySelector('#app-nav .dash-top .coins');
   function sync() {
-    /* Your picture, in either bar, after a change in Looks or on another device. */
-    const av = doc.querySelector('.dash-top .who .avatar');
-    if (av && Save.me() && av.dataset.pic !== myPic()) av.outerHTML = face();
+    global.MosjesPics.refresh();   // your picture, after a change in Looks or on another device
     const chip = barChip(), me = chip && Save.me();
     if (me && chip.getAttribute('aria-label') !== num(me.coins) + ' coins') chip.outerHTML = coinChip(me.coins);
   }

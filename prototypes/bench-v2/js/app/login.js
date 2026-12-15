@@ -18,9 +18,10 @@
     }).join('') + '</div>';
   }
 
+  const lookOf = (p) => global.MosjesFlexShare.look(global.MosjesFlexShare.summary(p));
   function profileTile(p) {
     return '<button class="profile" data-do="use" data-id="' + esc(p.id) + '">' +
-      '<span class="avatar you">' + esc(Shell.initials(p.name)) + '</span>' +
+      global.MosjesPics.html(lookOf(p), p.name) +
       '<span class="pname"><b>' + esc(p.name) + '</b><small>Last here ' + ago(p.lastSeen) + '</small></span>' +
       '<span class="go" aria-hidden="true">›</span></button>';
   }

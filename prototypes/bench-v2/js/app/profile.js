@@ -142,7 +142,7 @@
   /* A friend who has not opened the game since the level exists has no ring and no title. */
   function friendRow(f) {
     const U = global.MosjesLevelUI, level = U ? U.friendLevel(f) : 0, title = level && U.titleOf(f.xpSplit);
-    return '<li><button class="pf-friend' + (level ? ' has-level' : '') + '" data-pf-friend="' + esc(f.key) + '">' + global.MosjesPics.friend(f.key, f.name, 'av-row') +
+    return '<li><button class="pf-friend' + (level ? ' has-level' : '') + '" data-pf-friend="' + esc(f.key) + '">' + global.MosjesPics.friend(f.key, f.name) +
       '<span class="pf-name"><b>' + esc(f.name) + '</b>' + (title ? '<small class="pf-title">' + esc(title) + '</small>' : '') +
       '<small>' + plural(f.slabs | 0, 'slab', 'slabs') + ' · ' + (f.owned | 0) + ' / ' + (f.total | 0) + ' cards' +
       (Number.isInteger(f.packsOpened) ? ' · ' + plural(f.packsOpened, 'pack', 'packs') + ' opened' : '') + '</small></span>' +

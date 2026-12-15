@@ -30,7 +30,7 @@
     const open = games.filter((m) => m.status === 'open' && m.players.length === 2);
     const invited = open.some((m) => m.players[0] === me && m.players[1] === f.uid);
     const asked = open.find((m) => m.players[0] === f.uid && m.players[1] === me);
-    const pic = global.MosjesPics ? global.MosjesPics.html(f.look, name, 'av-row') : '<span class="avatar av-row">' + esc(Shell.initials(name)) + '</span>';
+    const pic = global.MosjesPics.friend(f.uid, name, '', f.look, 60000);
     return '<li class="live-row live-friend" data-friend="' + esc(f.uid) + '"' + (f.online ? ' data-online' : '') + '><div class="live-line">' + pic +
       '<span class="live-who"><b>' + esc(name) + '</b><small>' + (f.online ? 'Online' : 'Offline') + '</small></span><span class="live-btns">' +
       button(f, invited, asked) + '</span></div></li>';

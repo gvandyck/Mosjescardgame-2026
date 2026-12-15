@@ -3,8 +3,11 @@
    - benchFlex/{uid} { pic, frame, picNo, sleeve, mat, trophies {id: tier}, mos, slots, updatedAt }
    - benchFlex/{uid}/vitrine/p1..p3 { slabs: [≤3] }: showcase slabs 4-6, 7-9, 10-12 (1-3 are in the profile). One write
      per page: three slabs is what one write can check.
+   updatedAt is when it was written, but while you wear a rented frame it is the start of the week you paid for: a friend's
+   game then knows by itself when the rent ends (look(), 15 Dec), also when you never open the game again.
    Only written once you have p.flex, so nobody else depends on the new rules. ?local: read from the other players.
-   MosjesFlexShare: summary(p), pages(p), publish(), soon(), all() → { key: summary }, get(key) → summary + { slabs: [4th…] }. */
+   MosjesFlexShare: summary(p), pages(p), publish(), soon(), all() → { key: summary }, get(key) → summary + { slabs: [4th…] },
+   look(summary) → { pic, frame } as it is now: a frame whose rent has ended is ''. */
 (function (global, Save) {
   'use strict';
   const DELAY = 3000, PAGE = 3, PAGES = 3;
@@ -13,12 +16,22 @@
   let timer = null, lastMain = null;
   const lastPage = {};
 
+  const week = () => global.MosjesSinks.flex.rent.days * 24 * 3600 * 1000;
+  const paidFrom = (p, frame) => { const r = frame && ((p.flex || {}).rent || {})[frame]; return r ? r.due - week() : 0; };
+
+  /* What to draw for this player now. */
+  function look(d) {
+    if (!d) return {};
+    const over = d.frame && Shop().rentPrice(d.frame) && !(Date.now() < (+d.updatedAt || 0) + week());
+    return { pic: d.pic || '', frame: over ? '' : d.frame || '' };
+  }
+
   function summary(p) {
     const w = Shop().worn(p), flex = p.flex || {}, own = (flex.own || {})[w.pic];
     const hide = !!(flex.trophies && flex.trophies.hideMos), tro = Object.assign({}, flex.trophies);   // hidden Gouden Mos: friends get no Mos
     delete tro.hideMos;
     return { pic: w.pic, frame: w.frame, picNo: (own && own.no) || 0, sleeve: w.sleeve, mat: w.mat,
-      trophies: tro, mos: hide ? 0 : flex.mos || 0, slots: Shop().slots(p), updatedAt: Date.now() };
+      trophies: tro, mos: hide ? 0 : flex.mos || 0, slots: Shop().slots(p), updatedAt: paidFrom(p, w.frame) || Date.now() };
   }
 
   /* Showcase slabs 4 and on, 3 per page, drawn by the profile's own summary so both always have the same shape. */
@@ -36,7 +49,7 @@
     if (!cloud() || !me || !me.flex) return false;
     const a = Save.cloud.api(), uid = Save.cloud.uid();
     try {
-      const d = summary(me), sig = uid + JSON.stringify(Object.assign({}, d, { updatedAt: 0 }));
+      const d = summary(me), sig = uid + JSON.stringify(Object.assign({}, d, { updatedAt: paidFrom(me, d.frame) }));   // a new paid week is news
       if (sig !== lastMain) { await a.fs.setDoc(a.fs.doc(a.db, 'benchFlex', uid), d); lastMain = sig; }
       const list = pages(me);
       for (let i = 0; i < PAGES; i++) {
@@ -80,6 +93,6 @@
     } catch (e) { console.warn('[flex] friend did not load', e); return null; }
   }
 
-  global.MosjesFlexShare = { summary, pages, publish, soon, all, get };
+  global.MosjesFlexShare = { summary, look, pages, publish, soon, all, get };
   if (Save.cloud && Save.cloud.onChange) Save.cloud.onChange(soon);
 })(window, window.MosjesSave);

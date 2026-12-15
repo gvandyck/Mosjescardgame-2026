@@ -32,7 +32,8 @@
     const r = L.row(m, Store.uid());
     const other = r.seat === 0 ? m.guest : m.host;
     const name = r.them || 'Link invite';
-    const pic = other && global.MosjesPics ? global.MosjesPics.html(other.look || {}, name, 'av-row') : '<span class="avatar av-row">?</span>';
+    const uid = m.players[1 - r.seat], Pics = global.MosjesPics;
+    const pic = uid ? Pics.friend(uid, name, '', other && other.look, 60000) : Pics.html({}, '?');
     const byLink = r.kind === 'invite' && !m.toName;
     const cancel = (label) => '<button class="btn ghost" data-do="cancel" data-id="' + esc(m.id) + '">' + label + '</button>';
     const play = r.kind === 'yours' || r.kind === 'ready';

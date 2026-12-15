@@ -39,7 +39,7 @@
     const st = UI.st, seat = L.seat(match, Store.uid());
     UI.clearPopups(); UI.clearFx(); clearTimeout(st.botTimer); st.botTimer = null;
     live = { id: match.id, match, keys: r.keys, stop: null, replaying: false, halted: '', told: false };
-    Object.assign(st, { mode: 'live', auto: null, live: { id: match.id, look: myLook(seat === 0 ? match.guest : match.host) }, g: r.g, viewer: seat,
+    Object.assign(st, { mode: 'live', auto: null, live: { id: match.id, uid: match.players[1 - seat], look: myLook(seat === 0 ? match.guest : match.host) }, g: r.g, viewer: seat,
       pick: null, ended: false, rating: {}, actions: [], errors: [], reward: null, recorded: false, wear: null, fxOverDone: false, decksUsed: null });
     if (r.g.phase === 'over' || match.status === 'done') { st.recorded = true; st.fxOverDone = true; }   // looking back: no fanfare
     if (global.MosjesWear) global.MosjesWear.reset();

@@ -11,7 +11,7 @@
     const who = d.kind === 'friend' ? esc(d.name) + '’s deck' : esc(d.deckName);
     const sub = (d.kind === 'friend' ? esc(d.deckName) + ' · ' : 'Starter deck · ') + d.size + ' cards' + (d.kind === 'friend' ? ' · ' + rec(d) : '');
     return '<li><button class="glass ab-opp' + (d.kind === 'friend' ? ' friend' : '') + '" data-do="fight" data-i="' + i + '">' +
-      global.MosjesPics.html(d, d.kind === 'friend' ? d.name : d.deckName, 'av-row') +
+      (d.kind === 'friend' ? global.MosjesPics.friend(d.key, d.name, '', d) : global.MosjesPics.html({}, d.deckName)) +
       '<span class="ab-who"><b>' + who + '</b><small>' + sub + '</small></span><span class="btn ab-go">Fight</span></button></li>';
   }
 

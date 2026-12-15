@@ -93,6 +93,7 @@
 
   /* Your friends see the change: their copy of your look is written again. */
   function share() {
+    Pics().refresh();   // the top bar, at once
     if (global.MosjesFlexShare) global.MosjesFlexShare.soon();
     if (global.MosjesAutoPool) global.MosjesAutoPool.publish();
   }

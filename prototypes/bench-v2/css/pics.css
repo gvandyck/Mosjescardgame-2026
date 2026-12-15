@@ -1,4 +1,5 @@
-/* Bench v2: profile pictures, foil frames and playmats (js/app/pics.js; design-pictures.md, board 10). */
+/* Bench v2: profile pictures, foil frames and playmats (js/app/pics.js; design-pictures.md, board 10).
+   One picture for every place (Gandalf, 15 Dec 2026): only --a, the size, differs. The name beside it is always Sora 800. No rings. */
 :root {
   --av-plain: #34303f;
   --av-plain-text: #f6f4fb;
@@ -21,7 +22,7 @@ html[data-theme=light] { --av-plain: #dcd9ea; --av-plain-text: #17141f; --av-aur
   --av-fuzz: linear-gradient(155deg, #a78ae0, #7a52c8 45%, #cc6a9e); }
 
 .av { --a: 40px; position: relative; display: inline-block; flex: none; width: var(--a); height: var(--a); border-radius: 28%; overflow: hidden; isolation: isolate; line-height: 1; }
-.av .av-in { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.av .av-in { position: absolute; inset: 0; background: var(--av-plain); width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .av .av-plain { display: flex; align-items: center; justify-content: center; background: var(--av-plain); color: var(--av-plain-text); font: 800 calc(var(--a) * .46)/1 var(--font-head); }
 .av.av-bar { --a: 36px; }
 .av.av-rent, .av.av-vs { --a: 56px; }
@@ -113,8 +114,6 @@ html[data-anim=off] .av.fr::before, html[data-anim=off] .av.fr::after { animatio
 #fx .vs-who.them b { color: var(--ui-them); }
 
 /* In battle: the pictures in the two bars, and the playmat under a side. Dimmed, so the cards stay on top of it. */
-.bar .av.av-bar.them { box-shadow: 0 0 0 2px var(--ui-them); }
-.bar .av.av-bar.you { box-shadow: 0 0 0 2px var(--ui-accent); }
 .bar.bottom .you-side { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .phone .zone[data-mat] { position: relative; isolation: isolate; align-self: stretch; }
 .phone .zone[data-mat]::before { content: ""; position: absolute; inset: -6px -4px; z-index: -1; pointer-events: none; border-radius: 24px;

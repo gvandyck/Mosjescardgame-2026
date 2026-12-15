@@ -16,9 +16,11 @@
     });
     return out;
   }
+  /* And then the pictures on the page: a frame whose rent has just ended goes, yours and your friends'. */
+  function run() { tick(); if (global.MosjesPics) global.MosjesPics.refresh(); }
   global.MosjesFlexRun = { tick };
-  global.addEventListener('hashchange', tick);
-  global.addEventListener('load', tick);
-  global.document.addEventListener('visibilitychange', () => { if (!global.document.hidden) tick(); });
-  global.setInterval(tick, 60 * 1000);
+  global.addEventListener('hashchange', run);
+  global.addEventListener('load', run);
+  global.document.addEventListener('visibilitychange', () => { if (!global.document.hidden) run(); });
+  global.setInterval(run, 60 * 1000);
 })(window, window.MosjesSave);

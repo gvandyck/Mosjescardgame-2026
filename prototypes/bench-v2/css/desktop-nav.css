@@ -4,7 +4,6 @@
 @media (min-width: 1100px) and (max-width: 1359px) {
   .dash-top { gap: 12px; padding: 0 16px; }
   .dash-top .dnav-i { padding: 0 10px; }
-  .dash-top .who-name small { display: none; }
   .dash-top .dash-logo { width: 102px; }
   .dash-top [data-do=switch] { padding: 0 10px; }
 }
@@ -13,7 +12,6 @@
   /* Sticks to the top: above the page and the screen slide (30), under every pop-up (39 and up). */
   #app-nav { position: sticky; top: 0; z-index: 31; }
   #app-nav .dash-top { max-width: 1440px; margin: 0 auto; }
-  #app-nav .avatar.you { box-shadow: 0 0 0 2px var(--brand-red); }
   /* Scrolled: the page's own background (same gradient, same place as body::before) hides what passes under the menu
      and fades out below it, so there is no edge to see. No blur: never on cards. */
   body.has-top.scrolled #app-nav::before { content: ""; position: absolute; inset: 0 0 -16px; z-index: -1; pointer-events: none;

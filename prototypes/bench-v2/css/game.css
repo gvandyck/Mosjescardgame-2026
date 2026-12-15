@@ -13,7 +13,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .who { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .who b { display: block; font: 800 15px/1.1 var(--font-head); }
 .who small { display: block; color: var(--ui-muted); font-size: 12px; margin-top: 3px; }
-.avatar { width: 36px; height: 36px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 800 13px/1 var(--font-head); background: var(--ui-panel-strong); box-shadow: 0 0 0 2px var(--ui-them); }
 .ko { display: flex; align-items: center; gap: 5px; }
 .ko span { width: 14px; height: 20px; border-radius: 4px; border: 2px dashed var(--ui-line); }
 .ko span.on { border: 0; background: var(--ui-danger); }
