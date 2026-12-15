@@ -80,3 +80,9 @@ p.cond-deck.in { color: var(--ui-accent); }
 .deck-note:empty { display: none; }
 .deck-note { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--ui-sheet, rgba(20, 16, 28, .85)); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .deck-note p { flex: 1 1 100%; margin: 0; font: 600 14px/1.35 var(--font-body); }
+/* Narrow phones: the condition goes under the name, so a long name (Señor West's Sombrero) never breaks inside a word. */
+@media (max-width: 400px) {
+  .dr-card { grid-template-columns: 30px minmax(0, 1fr); row-gap: 2px; }
+  .dr-n { grid-row: span 2; }
+  .dr-cond { grid-column: 2; text-align: left; }
+}
