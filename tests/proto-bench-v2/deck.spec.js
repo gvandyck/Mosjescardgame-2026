@@ -201,3 +201,45 @@ for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['ph
     expect(errors).toEqual([]);
   });
 }
+
+// Gandalf, 15 Dec 2026: "should show what piecietype it is (tool/pet/substance) in the list". The words are the card's own.
+for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['phone-412', { width: 412, height: 915 }], ['phone-360', { width: 360, height: 780 }]]) {
+  test('Deck list, ' + name + ': each Piecie shows the type its card prints', async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const errors = await start(page);
+    const ids = ['jeffreys-plates', 'senor-wests-sombrero', 'bowie-stormey', 'bong-hit-demolition', 'kleine-taks', 'chefs-special', 'magicprompt', 'stookerino'];
+    await page.evaluate((ids) => window.MosjesSave.changeMe((p) => {
+      ids.forEach((id) => { for (let i = 0; i < 2; i++) window.MosjesCopies.add(p, id, 'holo'); window.MosjesDeck.add(p, id); window.MosjesDeck.add(p, id); });
+    }), ids);
+    await page.evaluate(() => window.Shell.go('deck'));
+    if (name !== 'desktop') await page.locator('.deck-panel > summary').click();
+    const type = (id) => page.locator('.deck-panel .dr-card[data-card=' + id + '] .dr-name small');
+    await expect(type('jeffreys-plates')).toHaveText('Tool · Gear');
+    await expect(type('bowie-stormey')).toHaveText('Tool · Pet');
+    await expect(type('bong-hit-demolition')).toHaveText('Substance');
+    // every Piecie row says what its card's tag says
+    const off = await page.evaluate(() => [...document.querySelectorAll('.deck-panel .dr-card')].map((b) => {
+      const c = window.MOSJES_DECK.cards.find((x) => x.id === b.dataset.card); if (c.kind !== 'piecie') return null;
+      const d = document.createElement('div'); d.innerHTML = window.MosjesCards.renderCard(Object.assign({}, c, { art: null }), {});
+      const face = d.querySelector('.tag').textContent, list = 'Piecie · ' + (b.querySelector('.dr-name small') || {}).textContent;
+      return face === list ? null : face + ' / ' + list;
+    }).filter(Boolean));
+    expect(off).toEqual([]);
+    const rows = page.locator('.deck-panel .deck-row');
+    expect(await rows.evaluateAll((l) => l.flatMap((r) => [...r.querySelectorAll('.dr-name, .dr-card')]).filter((e) => e.scrollWidth > e.clientWidth).length)).toBe(0);
+    // no word breaks in the middle: with normal wrapping nothing sticks out either
+    expect(await page.locator('.deck-panel .dr-name').evaluateAll((l) => l.filter((e) => { e.style.overflowWrap = 'normal'; const out = e.scrollWidth > e.clientWidth; e.style.overflowWrap = ''; return out; }).map((e) => e.textContent))).toEqual([]);
+    // − and + each stay in one column, level with each other
+    const pos = await rows.evaluateAll((l) => l.map((r) => [...r.querySelectorAll('.dr-btn')].map((b) => b.getBoundingClientRect())).map(([a, b]) => [Math.round(a.x), Math.round(b.x), Math.round(a.y - b.y)].join()));
+    expect(new Set(pos).size).toBe(1);
+    // the last row can be reached by scrolling
+    const last = rows.last().locator('[data-deck-rm]');
+    await last.scrollIntoViewIfNeeded();
+    const before = await page.locator('[data-n=deck-size]').textContent();
+    await last.click();
+    await expect(page.locator('[data-n=deck-size]')).not.toHaveText(before);
+    if (SHOTS) { await page.locator('.deck-panel .dr-card[data-card=senor-wests-sombrero]').evaluate((e) => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(600); await page.screenshot({ path: SHOTS + '/piecie-types-' + name + '.png' }); }
+    await noSideScroll(page);
+    expect(errors).toEqual([]);
+  });
+}

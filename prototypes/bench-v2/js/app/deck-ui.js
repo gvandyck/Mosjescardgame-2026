@@ -6,6 +6,8 @@
   const esc = Shell.esc;
   const D = () => global.MosjesDeck;
   const CARDS = global.MOSJES_DECK.cards;
+  /* The quiet line under a name: a Mosje's title; a Piecie's type as its card prints it ("Tool · Pet", js/mosjes-cards.js support; Gandalf, 15 Dec). */
+  const line2 = (c) => (c.kind === 'piecie' ? c.subtype : c.epithet) || '';
   const full = (c) => esc(global.MosjesMarketUI.cardName(c.id));   // "Gandoe · The Destroyer": two Mosjes can share a first name (Gandalf, 15 Dec)
   const GROUPS = [['mosje', 'Mosjes'], ['energy', 'Energy'], ['piecie', 'Piecies'], ['snelle', 'Snelle'], ['place', 'Places']];
   let msg = '';   // why the last + did nothing (shown in the panel)
@@ -34,7 +36,7 @@
   function row(p, c) {
     const n = D().counts(p)[c.id] || 0, cps = deckCopies(p, c.id);
     return '<li class="deck-row"><button class="dr-card" data-card="' + esc(c.id) + '" aria-label="' + full(c) + ': pick which copies">' +
-      '<span class="dr-n">' + n + '×</span><span class="dr-name">' + esc(c.name) + (c.epithet ? ' <small>' + esc(c.epithet) + '</small>' : '') + '</span>' +
+      '<span class="dr-n">' + n + '×</span><span class="dr-name">' + esc(c.name) + (line2(c) ? ' <small>' + esc(line2(c)) + '</small>' : '') + '</span>' +
       '<span class="dr-cond">' + esc(condText(cps)) + '</span></button>' +
       '<button class="dr-btn" data-deck-rm="' + esc(c.id) + '" aria-label="Take one ' + full(c) + ' out">−</button>' +
       '<button class="dr-btn" data-deck-add="' + esc(c.id) + '" aria-label="Add one ' + full(c) + '"' + (D().blocked(p, c.id) ? ' aria-disabled="true"' : '') + '>+</button></li>';
