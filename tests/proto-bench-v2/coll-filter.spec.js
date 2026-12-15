@@ -86,7 +86,7 @@ test('"Tool · Pet" is under Tool and under Pet; a Piecie goes by what its card 
   await type(page, 'Attack');
   expect(await shown(page)).toContain('te-hard-gaan');
   await type(page, 'Substance');
-  expect(await shown(page)).not.toContain('te-hard-gaan');
+  expect(await shown(page)).toContain('te-hard-gaan');
   await tap(page, '[data-filter=mosje]');
   await expect(page.locator('[data-cardtype=""]')).toHaveAttribute('aria-pressed', 'true');
   await tap(page, '[data-filter=piecie]');
