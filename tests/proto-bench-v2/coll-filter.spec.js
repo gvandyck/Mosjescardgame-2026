@@ -56,7 +56,7 @@ for (const route of ['deck', 'collection']) {
     await expect(page.locator('.coll-types')).toHaveCount(0);   // the normal view is not busier
     for (const [kind, want, has] of [
       ['mosje', ['Physical', 'Creative', 'Digital'], (c, t) => c.type === t],
-      ['piecie', ['Tool', 'Pet', 'Substance', 'Food', 'Gear', 'Attack', 'Trick'], (c, t) => c.subtype.split(' · ').includes(t)]
+      ['piecie', ['Tool', 'Pet', 'Food', 'Gear', 'Attack', 'Trick'], (c, t) => c.subtype.split(' · ').includes(t)]
     ]) {
       await tap(page, '[data-filter=' + kind + ']');
       expect(await typeChips(page)).toEqual(['All', ...want]);
@@ -85,14 +85,38 @@ test('"Tool · Pet" is under Tool and under Pet; a Piecie goes by what its card 
   for (const t of ['Tool', 'Pet']) { await type(page, t); expect(await shown(page)).toContain('bowie-stormey'); }
   await type(page, 'Attack');
   expect(await shown(page)).toContain('te-hard-gaan');
-  await type(page, 'Substance');
-  expect(await shown(page)).toContain('te-hard-gaan');
   await tap(page, '[data-filter=mosje]');
   await expect(page.locator('[data-cardtype=""]')).toHaveAttribute('aria-pressed', 'true');
   await tap(page, '[data-filter=piecie]');
   await expect(page.locator('[data-cardtype=""]')).toHaveAttribute('aria-pressed', 'true');
   expect(errors).toEqual([]);
 });
+
+for (const route of ['deck', 'collection']) {
+  test(route + ': Substance shows every card with the tag, of any kind', async ({ page }) => {
+    const errors = await start(page, { width: 1920, height: 1080 }, route);
+    const tagged = await page.evaluate(() => window.MOSJES_DECK.cards.filter((c) => c.substance).map((c) => c.id));
+    for (const id of ['fles-fireman', 'dikke-jonko', 'coerts-bong', 'turblow', 'ff-haaltje-nemen', 'te-hard-gaan', 'malibu-cola']) expect(tagged).toContain(id);
+    const own = await owned(page);
+    await tap(page, '[data-filter=substance]');
+    await expect(page.locator('.coll-types')).toHaveCount(0);
+    expect(await cells(page)).toBe(tagged.length);
+    expect((await shown(page)).sort()).toEqual(tagged.filter((id) => own.includes(id)).sort());
+    // own them all: exactly these, and Name and the pop-up go along
+    await page.evaluate((ids) => window.MosjesSave.changeMe((p) => ids.forEach((id) => window.MosjesCopies.add(p, id, 'normal'))), tagged);
+    if (route === 'deck') await tap(page, '[data-owned-only]');
+    await tap(page, '[data-sort=name]');
+    const list = await shown(page);
+    expect(list.slice().sort()).toEqual(tagged.slice().sort());
+    await page.locator('.coll-grid [data-card="' + list[0] + '"]').click();
+    const pop = page.locator('#screen .coll-view');
+    for (const id of list.slice(1).concat(list[0])) {
+      await pop.locator('[data-step="1"]').click();
+      await expect(pop).toHaveAttribute('aria-label', await page.evaluate((id) => window.MosjesMarketUI.cardName(id), id));
+    }
+    expect(errors).toEqual([]);
+  });
+}
 
 test('Owned only: no question marks in Edit deck, and only there; with Missing the last tap wins', async ({ page }) => {
   const errors = await start(page, { width: 1920, height: 1080 });
@@ -139,6 +163,10 @@ for (const [name, size] of [['desktop', { width: 1920, height: 1080 }], ['phone-
     const shot = async (tag) => { if (SHOTS) { await page.waitForTimeout(500); await page.screenshot({ path: SHOTS + '/deck-filters-' + name + '-' + tag + '.png' }); } };
     await tap(page, '[data-owned-only]');
     await tap(page, '[data-sort=name]');
+    await tap(page, '[data-filter=substance]');
+    const lines = await page.locator('.coll-chips:not(.coll-types) .chip').evaluateAll((l) => new Set(l.map((b) => Math.round(b.getBoundingClientRect().top))).size);
+    expect(lines).toBe(name === 'desktop' ? 1 : 2);
+    await shot('substance');
     await tap(page, '[data-filter=piecie]');
     await shot('piecies');
     await type(page, 'Trick');   // the far end of the row
@@ -189,6 +217,18 @@ for (const [name, size] of [['desktop', { width: 1920, height: 1080 }], ['phone-
     }
     await pop.locator('[data-step="-1"]').click();
     await expect(pop).toHaveAttribute('aria-label', await label(list[list.length - 1]));
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const [name, size] of [['412', { width: 412, height: 915 }], ['360', { width: 360, height: 780 }]]) {
+  test('Collection on a phone, ' + name + ': the chips fit beside the sell buttons', async ({ page }) => {
+    const errors = await start(page, size, 'collection');
+    await tap(page, '[data-filter=substance]');
+    expect(await page.locator('.coll-tools .chip').evaluateAll((l) => l.filter((b) => b.getBoundingClientRect().height < 44 || b.scrollWidth > b.clientWidth + 1).length)).toBe(0);
+    const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    expect(sw).toBeLessThanOrEqual(cw);
+    if (SHOTS) { await page.waitForTimeout(500); await page.screenshot({ path: SHOTS + '/collection-phone-' + name + '-substance.png' }); }
     expect(errors).toEqual([]);
   });
 }

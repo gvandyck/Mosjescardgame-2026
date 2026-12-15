@@ -14,6 +14,7 @@
     ['place', 'Places', (c) => c.kind === 'place'],
     ['snelle', 'Snelle', (c) => c.kind === 'snelle'],
     ['energy', 'Energy', (c) => c.kind === 'energy'],
+    ['substance', 'Substance', (c) => !!c.substance],   // every kind of card: the game's own tag, not the printed type (Gandalf, 15 Dec)
     ['missing', 'Missing', null]
   ];
   let filter = 'all';

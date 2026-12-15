@@ -64,6 +64,8 @@
 .coll-sort .chip { min-height: 44px; padding: 0 14px; font-size: 13.5px; cursor: pointer; }
 .coll-sort .chip.on { background: var(--ui-text); color: var(--ui-accent-text); border-color: var(--ui-text); }
 .coll-sort .sort-dir { font-style: normal; }
+/* Narrow phones: nine chips on two lines */
+@media (max-width: 400px) { .coll-chips { gap: 8px 6px; } .coll-chips .chip { padding: 0 9px; } }
 /* The type row under Mosjes / Piecies (js/app/coll-filter.js): its own line. On a phone one line that swipes, up to the screen's edges. */
 #screen .coll-tools .coll-types { flex: 0 0 100%; order: 2; }
 @media (max-width: 1099px) {

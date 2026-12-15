@@ -74,7 +74,7 @@ test('Phone: a new player picks a starter deck first, gets its 30 cards once; co
   await expect(page.locator('.vault.empty')).toBeVisible();
 
   // Chips filter by kind; Energy is the extra chip Gandalf asked for.
-  const chipIds = ['all', 'mosje', 'piecie', 'place', 'snelle', 'energy', 'missing'];
+  const chipIds = ['all', 'mosje', 'piecie', 'place', 'snelle', 'energy', 'substance', 'missing'];
   await expect(page.locator('.coll-chips .chip')).toHaveCount(chipIds.length);
   for (const k of ['mosje', 'piecie', 'place', 'snelle', 'energy']) {
     await page.locator('[data-filter=' + k + ']').click();
