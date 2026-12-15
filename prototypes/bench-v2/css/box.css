@@ -1,0 +1,98 @@
+/* Bench v2: the booster box (js/eclipse/box.js), 15 Dec 2026. A display box in CSS 3D, 100em wide, 82em high, 50em deep;
+   font-size = 1% of --bw. It carries its booster's own art (img/eclipse-art*.svg) and colours. Only transforms move. */
+.bbox {
+  --bw: 150px; --bx-ry: -26deg; --bx-rx: -20deg; --lid: 90deg; --up: 0em;
+  --bx-art: url("../img/eclipse-art.svg"); --bx-edge: #2b2d32; --bx-ink: #fff; --bx-soft: #c3c7cf; --bx-halo: rgba(190,196,208,.4);
+  --bx-seal: #50545c; --bx-well: #0b0c0e; --bx-shade: rgba(0,0,0,.5);
+  position: relative; display: block; flex: none; width: 114em; height: 108em; font-size: calc(var(--bw) / 100); perspective: 420em;
+  user-select: none; -webkit-user-select: none;
+}
+.bbox.bx-frost {
+  --bx-art: url("../img/eclipse-art-frost.svg"); --bx-edge: #dfe8f1; --bx-ink: #16263a; --bx-soft: #3f5f80; --bx-halo: rgba(255,255,255,.95);
+  --bx-seal: #2f5478; --bx-well: #4d6479; --bx-shade: rgba(38,66,96,.42);
+}
+.bbox.topped { margin-top: 36em; }
+.bbox :is(i, em) { font-style: normal; }
+.bx-3d { position: absolute; left: 50%; top: 14em; width: 100em; height: 82em; margin-left: -50em; transform-style: preserve-3d;
+  transform: rotateX(var(--bx-rx)) rotateY(var(--bx-ry)); }
+.bx-3d > *, .bx-lid > * { position: absolute; display: block; }
+.bx-shadow { position: absolute; left: -4%; right: -4%; bottom: -4em; height: 30em; background: radial-gradient(closest-side, rgba(0,0,0,.62), rgba(0,0,0,0)); }
+
+/* Faces: the pack's art, cut so its crimps are out of sight, under a light that differs per side. */
+.bx-f { overflow: hidden; background: linear-gradient(var(--bx-lit, transparent), var(--bx-lit, transparent)), var(--bx-art) 50% var(--bx-at, 34%) / var(--bx-zoom, 100%) auto, var(--bx-edge); }
+.bx-front { inset: 0; --bx-at: 38%; transform: translateZ(25em); text-align: center; }
+.bx-front::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, rgba(255,255,255,.16), transparent 34%, transparent 66%, rgba(0,0,0,.2)); }
+.bx-left, .bx-right { left: 25em; top: 0; width: 50em; height: 82em; --bx-lit: var(--bx-shade); --bx-zoom: 200%; --bx-at: 88%; }
+.bx-left { transform: rotateY(-90deg) translateZ(50em); }
+.bx-right { transform: rotateY(90deg) translateZ(50em); }
+.bx-f b { color: var(--bx-ink); white-space: nowrap; }
+.bx-left b, .bx-right b { position: absolute; left: 50%; top: 57%; font: 800 12em/1 var(--font-head); letter-spacing: .08em; opacity: .85; transform: translate(-50%, -50%) rotate(-90deg); }
+.bx-left b { transform: translate(-50%, -50%) rotate(90deg); }
+.bx-back { inset: 0; transform: translateZ(-25em); background: var(--bx-well); }
+.bx-floor { left: 0; top: 57em; width: 100em; height: 50em; transform: rotateX(90deg); background: var(--bx-well); }
+
+.bx-front b { display: block; margin-top: 2.4em; font: 800 16.5em/1 var(--font-head); letter-spacing: .03em; text-shadow: 0 0 .4em var(--bx-halo), 0 0 .15em var(--bx-halo); }
+.bx-front i { display: block; margin-top: .6em; font: 800 5em/1 var(--font-head); letter-spacing: .3em; padding-left: .3em; color: var(--bx-soft); }
+.bx-front em { position: absolute; left: 50%; bottom: .45em; transform: translateX(-50%); padding: .5em .95em; border-radius: 9em; background: var(--bx-seal); color: #fff;
+  font: 800 4.9em/1 var(--font-head); letter-spacing: .1em; white-space: nowrap; }
+
+/* The lid hangs on the top edge at the back: 90deg = shut, past 180deg = standing up behind the box. */
+.bx-lid { left: -.6em; top: -.5em; width: 101.2em; height: 50.8em; transform-style: preserve-3d; transform-origin: 50% 0; transform: translateZ(-25em) rotateX(var(--lid)); }
+.bx-top, .bx-in { inset: 0; --bx-at: 35%; }
+.bx-top { --bx-lit: rgba(255,255,255,.1); }
+.bx-in { transform: translateZ(-.2em) rotateX(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; --bx-lit: rgba(0,0,0,.12); }
+.bx-lip { left: 0; top: 100%; width: 100%; height: 13em; transform-origin: 50% 0; transform: rotateX(-90deg); --bx-at: 78%; --bx-lit: rgba(255,255,255,.07); }
+.bx-lip-r, .bx-lip-l { top: 0; width: 13em; height: 100%; --bx-lit: var(--bx-shade); --bx-zoom: 500%; --bx-at: 78%; }
+.bx-lip-r { left: 100%; transform-origin: 0 50%; transform: rotateY(90deg); }
+.bx-lip-l { right: 100%; transform-origin: 100% 50%; transform: rotateY(-90deg); }
+.bx-lip, .bx-lip-l, .bx-lip-r { box-shadow: 0 0 1.4em rgba(0,0,0,.35); }
+
+/* Packs stand in two rows behind each other; --up lifts them a little out of the open box. */
+.bx-pack { left: calc(2.6em + var(--c) * 47.4em); top: 2.5em; width: 47.4em;
+  transform: translateZ(calc(18em - var(--r) * 9em)) translateY(calc(var(--up) * -1 - var(--r) * .7em)); }
+
+/* The free Confetti card, face down, standing on the lid. */
+.bx-card { left: 34em; top: -45.6em; width: 32em; height: 44.8em; transform: translateZ(2em) rotateZ(-4deg); }
+.bx-card img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border-radius: 1.8em; }
+.bx-glow { position: absolute; left: 50%; top: -46em; width: 76em; height: 76em; margin-left: -38em; border-radius: 50%; opacity: .75; background: conic-gradient(var(--foil-rainbow), var(--foil-1));
+  -webkit-mask: radial-gradient(closest-side, black 20%, transparent 100%); mask: radial-gradient(closest-side, black 20%, transparent 100%); }
+
+/* ---------- The Shop's shelf (js/app/box-shop.js) ---------- */
+.shop-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.shop-boxes { padding: 18px 8px; border-radius: 26px; background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); box-shadow: var(--ui-panel-shadow); }
+.shop-boxes h2 { margin: 0; text-align: center; font: 800 19px/1.2 var(--font-head); }
+.shop-boxes .bx-free { margin: 6px 0 0; text-align: center; font-size: 14px; line-height: 1.4; color: var(--ui-muted); }
+.bx-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4px; margin-top: 12px; }
+.bx-buy { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 22px; min-width: 0;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.bx-buy .bbox { --bw: clamp(112px, 35vw, 160px); transition: transform .2s var(--ease-out); }
+.bx-buy:nth-child(2) .bbox { --bx-ry: 26deg; }
+.bx-buy:hover .bbox, .bx-buy:focus-visible .bbox { transform: translateY(-8px); }
+.bx-buy:active .bbox { transform: translateY(-2px); }
+.bx-buy .tag { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--ui-panel-strong);
+  font: 800 16px/1 var(--font-head); color: var(--ui-text); }
+.bx-buy:hover .tag, .bx-buy:focus-visible .tag { background: color-mix(in srgb, var(--ui-coin) 24%, var(--ui-panel-strong)); }
+.bx-buy.poor .bbox { opacity: .55; }
+.bx-buy.poor .tag { color: var(--ui-muted); }
+
+/* The question before you pay */
+.mk-confirm.box-pop section { width: 100%; max-width: 360px; background: var(--ui-modal); }
+.box-pop .bbox { --bw: 170px; margin-inline: auto; }
+.box-pop .bx-what { margin: 30px 0 0; font: 800 16px/1.5 var(--font-head); }
+.box-pop .bx-why { margin: 8px 0 0; font-size: 14px; color: var(--ui-muted); }
+.mk-confirm.box-pop .row { flex-wrap: nowrap; margin-top: 18px; }
+.box-pop .row .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.box-pop .row [data-c=yes] { flex: 1; padding-inline: 8px; }
+.box-pop .row [data-c=yes]:disabled { opacity: .45; cursor: not-allowed; }
+
+@media (min-width: 1100px) {
+  .shop-main { gap: 20px; }
+  .shop-boxes { padding: 30px 28px 32px; }
+  .shop-boxes h2 { font-size: 26px; }
+  .shop-boxes .bx-free { font-size: 16px; }
+  .bx-buy { gap: 40px; }
+  .bx-buy .bbox { --bw: 270px; }
+  .bx-buy .tag { min-height: 52px; padding: 0 24px; font-size: 22px; gap: 9px; }
+}
+html[data-anim=off] .bx-buy .bbox { transition: none; }
+@media (prefers-reduced-motion: reduce) { .bx-buy .bbox { transition: none; } }

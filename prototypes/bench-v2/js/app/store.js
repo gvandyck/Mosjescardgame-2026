@@ -245,7 +245,7 @@
     const me = Save.me();
     el.innerHTML = '<div class="shell-page store">' +
       global.MosjesHead.bar({ title: 'Shop', cls: 'shop-hd', coins: me.coins }) +
-      '<div class="shop-grid"><div class="shop-packs">' + BOOSTERS.map((pk) => tile(pk, me)).join('') + '</div>' +
+      '<div class="shop-grid"><div class="shop-main"><div class="shop-packs">' + BOOSTERS.map((pk) => tile(pk, me)).join('') + '</div>' + global.MosjesBoxShop.html(me) + '</div>' +
       '<div class="shop-side">' + freeBox(me) + mine(me) + (global.MosjesLooks ? global.MosjesLooks.door(me) : '') + (global.MosjesAutoOpen ? global.MosjesAutoOpen.door() : '') +
       '</div></div></div>';
     const buy = (pk, n) => {
@@ -259,7 +259,15 @@
       // Phase 76 (D-12): coins fly off the counter, then the pack drops in on Packs (js/app/fx-travel.js). Off: plain Shell.go.
       global.MosjesTravelFx.buy(el, () => { history.pushState(null, '', '#packs'); Shell.showNow('packs'); }, () => Shell.go('packs'));
     };
+    /* A booster box (js/app/box-shop.js): the Shop behind it shows the new coins and packs at once. */
+    const boxed = (id) => (what, error) => {
+      if (what === 'bought') return render(el);
+      if (what === 'open') { global.MosjesPacks.want(id); return Shell.go('packs'); }
+      if (what === 'error') { const err = el.querySelector('.shop-boxes .err'); err.textContent = error; err.hidden = false; }
+    };
     el.onclick = (ev) => {
+      const bx = ev.target.closest('[data-buybox]');
+      if (bx) return global.MosjesBoxShop.tap(bx.dataset.buybox, boxed(bx.dataset.buybox));
       const btn = ev.target.closest('[data-do]');
       if (!btn) return;
       const act = btn.dataset.do, box = btn.closest('[data-pack]'), pk = box ? Store.pack(box.dataset.pack) : BOOSTERS[0];

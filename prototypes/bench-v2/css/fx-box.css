@@ -1,0 +1,52 @@
+/* Bench v2: the moment a booster box opens (js/app/box-moment.js), 15 Dec 2026. Stages on .boxm[data-stage]:
+   shut → lift → open → flip → end. Only transform and opacity move; durations are parts of --dur-box (css/mosjes-ui.css).
+   Always dark, like pack opening. --bxw = the Confetti card's width; the box follows it. */
+.boxm {
+  --bt: calc(var(--dur-box) * var(--fx-k)); --bxw: min(52vw, 26dvh, 300px);
+  --ui-text: #f6f4fb; --ui-muted: #bdb8d2; --ui-coin: #ffd36e; --ui-panel-strong: rgba(255,255,255,.12);
+  position: fixed; inset: 0; z-index: 58; display: flex; justify-content: center; align-items: safe center; overflow: hidden auto;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); color: var(--ui-text);
+  background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(255,70,90,.16), transparent 70%), radial-gradient(ellipse 90% 45% at 50% 100%, rgba(70,130,255,.18), transparent 70%), #0c0b11;
+  animation: boxm-in calc(var(--dur-move) * var(--fx-k)) var(--ease-out);
+}
+@keyframes boxm-in { from { opacity: 0; } }
+html.boxm-open { overflow: hidden; }
+.boxm-col { display: flex; flex-direction: column; align-items: center; gap: calc(var(--bxw) * .2); width: 100%; }
+.boxm-stage { position: relative; width: calc(var(--bxw) * 1.45); height: calc(var(--bxw) * 2.85); isolation: isolate; }
+
+.boxm .bbox { --bw: calc(var(--bxw) * 1.2); --bx-ry: 0deg; --bx-rx: -20deg; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
+.boxm .bx-lid { transition: transform calc(var(--bt) * .3) var(--ease-land); }
+.boxm .bx-pack { transition: transform calc(var(--bt) * .3) var(--ease-land) calc(var(--bt) * .08); }
+.boxm:is([data-stage=open], [data-stage=flip], [data-stage=end]) .bbox { --lid: 194deg; --up: 24em; }
+
+/* The card: it stands on the lid, floats up, turns over. */
+.boxm-card { position: absolute; left: 50%; top: 0; z-index: 2; width: var(--bxw); aspect-ratio: 5 / 7; margin-left: calc(var(--bxw) / -2); perspective: 1200px;
+  transition: transform calc(var(--bt) * .26) var(--ease-out); }
+.boxm[data-stage=shut] .boxm-card { transform: translateY(43%) scale(.62); }
+.boxm-flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform calc(var(--bt) * .25) var(--ease-out); }
+.boxm:not([data-stage=flip], [data-stage=end]) .boxm-flip { transform: rotateY(180deg); }
+.boxm-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.boxm-face .mc { --cw: var(--bxw); }
+.boxm-backside { transform: rotateY(180deg); }
+.boxm-backside img { display: block; width: 100%; height: 100%; border-radius: 5.45% / 3.9%; }
+.boxm .pull-aura { transition: opacity calc(var(--bt) * .2) var(--ease-out); }
+.boxm[data-stage=shut] .pull-aura { opacity: 0; }
+/* A tighter light than in the pack row, so the packs under the card stay clear. */
+.boxm .pull-halo { inset: 26px; opacity: .9; }
+.boxm .pull-swirl { inset: -10% -34% 6%; }
+
+.boxm-foot { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; max-width: 460px; min-height: 124px; opacity: 0;
+  transition: opacity calc(var(--dur-move) * var(--fx-k)) var(--ease-out); }
+.boxm[data-stage=end] .boxm-foot { opacity: 1; }
+.boxm-say { margin: 0; text-align: center; }
+.boxm-say b { display: block; font: 800 clamp(20px, 2.4vw, 30px)/1.2 var(--font-head); }
+.boxm-say span { display: block; margin-top: 6px; font: 700 16px/1.2 var(--font-head); color: var(--ui-coin); }
+.boxm-act { display: flex; gap: 10px; width: 100%; }
+.boxm-act .btn { flex: 1; min-height: 52px; }
+
+html[data-anim=off] .boxm, html[data-anim=off] .boxm .pull-aura { animation-name: none; }
+html[data-anim=off] .boxm :is(.bx-lid, .bx-pack, .boxm-card, .boxm-flip, .pull-aura, .boxm-foot) { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .boxm, .boxm .pull-aura { animation-name: none; }
+  .boxm :is(.bx-lid, .bx-pack, .boxm-card, .boxm-flip, .pull-aura, .boxm-foot) { transition: none; }
+}

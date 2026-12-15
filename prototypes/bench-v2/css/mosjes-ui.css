@@ -115,6 +115,7 @@
   --dur-grail: 1300ms;       /* a 10's own label arriving on the slab */
   --dur-vault: 700ms;        /* fly to the Slab Vault (D-11) */
   --dur-buy: 800ms;          /* buying a pack (D-12) */
+  --dur-box: 3200ms;         /* a booster box opens (15 Dec 2026) */
   --tease-gold: #f5b301;     /* = the gl-gold middle stop in screens/packs.css */
   --tease-holo: #d6ecff;     /* = a gl-holo stop in screens/packs.css */
   --tease-wavey: #86c9ff;    /* a Wavey pull: soft blue (design 7 Dec, PACKS-UPDATE) */

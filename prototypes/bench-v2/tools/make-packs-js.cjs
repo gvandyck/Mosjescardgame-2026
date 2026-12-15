@@ -13,6 +13,7 @@ for (const p of data.packs) for (const s of p.slots) {
   if (s.confetti !== undefined && !(s.confetti >= 0 && s.confetti <= 100)) throw new Error(p.id + ': slot confetti must be 0-100');
   if ((s.holo || 0) + (s.confetti || 0) > 100) throw new Error(p.id + ': slot holo + confetti over 100');
 }
+for (const p of data.packs) if (p.box && !(p.box.count > 0 && p.box.price > 0 && ['holo', 'confetti', 'wavey'].includes(p.box.gift))) throw new Error(p.id + ': box needs a count, a price and a gift finish');
 if (!(data.dubbelPct >= 0 && data.dubbelPct <= data.waveyPct)) throw new Error('dubbelPct must be 0 or more and no more than waveyPct (Dubbel zien is rarer than Wavey)');
 if (!deck.cards.some((c) => c.substance && c.art && !c.foilOnly)) throw new Error('Dubbel zien needs at least one substance card with art');
 /* Pack pools (9 Dec 2026, PACKS-SPLIT-9-dec-2026.md): a pack with a "cards" list holds only those; every card (but Basic
