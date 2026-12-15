@@ -141,7 +141,7 @@
   color: #fff; font-family: var(--font-body); text-align: left; overflow: hidden; isolation: isolate; user-select: none;
 }
 .mc *, .mc *::before, .mc *::after { box-sizing: border-box; }
-.mc.k-mosje   { --line: transparent; }           /* Mosjes: no line in Normal and Holo */
+.mc.k-mosje   { --line: transparent; }           /* Mosjes: no line, in any finish */
 .mc.k-piecie  { --line: var(--t-piecie); }
 .mc.k-snelle  { --line: var(--t-snelle); }
 .mc.k-place   { --line: var(--t-place); }

@@ -74,6 +74,16 @@ describe('weekly rent', () => {
     expect(settle(p, NOW + WEEK).lost).toEqual(['sleeve-confetti']);
     expect(p.coins).toBe(75000);
   });
+  it('foil frames cost 10,000 a week; one rented at the old 100,000 runs to its due day and renews at the new price', () => {
+    const p = player({ coins: 10000 }), due = NOW + 3 * DAY;
+    p.flex = { rent: { 'frame-holo': { due, auto: true } }, wear: { frame: 'frame-holo' } };
+    ['frame-holo', 'frame-confetti', 'frame-wavey'].forEach((id) => expect(S.rentPrice(id)).toBe(10000));
+    expect(settle(p, due - 1)).toEqual({ paid: [], lost: [] });
+    expect(S.worn(p).frame).toBe('frame-holo');
+    expect(settle(p, due)).toEqual({ paid: [{ id: 'frame-holo', price: 10000, at: due }], lost: [] });
+    expect(p.coins).toBe(0);
+    expect(p.flex.rent['frame-holo']).toEqual({ due: due + WEEK, auto: true });
+  });
   it('status: days left, and a warning a day before when the coins are too low', () => {
     const p = player({ coins: 30000 });
     S.get(p, 'sleeve-confetti', { now: NOW });

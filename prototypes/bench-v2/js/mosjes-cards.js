@@ -59,12 +59,12 @@
     return '<div class="cost"><b>' + cost + '</b><i>COST</i></div><div class="sep"></div>';
   }
 
-  /* Kind line (in the black frame; Mosjes have none) and the two edge labels:
+  /* Kind line (in the black frame; a Mosje never has one, in any finish: Gandalf, 15 Dec) and the two edge labels:
      left reading up = kind · subtype, right reading down = OBBY CARD GAME · #number (+ ✦ on a foil copy). */
   function num(card) { return card.number ? ' · #' + String(card.number).padStart(3, '0') : ''; }
   function edges(card, left, opts) {
-    var foil = !!FINISH[opts.finish], line = opts.finish === 'confetti' || opts.finish === 'wavey';
-    return (card.kind !== 'mosje' || line ? '<div class="fline"></div>' : '') +
+    var foil = !!FINISH[opts.finish];
+    return (card.kind !== 'mosje' ? '<div class="fline"></div>' : '') +
       '<div class="elab l"><span>' + esc(left) + '</span></div>' +
       '<div class="elab r"><span>obby card game' + num(card) + (foil ? ' ✦' : '') + '</span></div>';
   }

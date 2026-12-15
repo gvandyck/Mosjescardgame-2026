@@ -304,6 +304,12 @@
 
     /* The cert for a card you send to grading: { cert }. */
     claimCert() { const cert = W.cert(); W.save(); return ok({ cert }); },
+    /* A card back from the grader, ungraded: js/app/grade-cancel.js. { cardId } or { error }. */
+    cancelGrading(id) {
+      let out = fail('No player.');
+      Save.changeMe((p) => { out = ok(global.MosjesGradeCancel.take(p, id)); });
+      return out;
+    },
     /* The No. this slab would get next, nothing claimed (the Trader's "You get" preview): { no } or {}. */
     nextNo(slab) {
       const Tp = global.MosjesToppers;

@@ -34,7 +34,7 @@
     const total = Object.values(n).reduce((a, b) => a + b, 0), m = mosjes(p);
     if (!total) reasons.push('Your deck is empty. Add some cards.');
     else if (!m) reasons.push('Add at least 1 Mosje.');
-    Object.keys(n).forEach((id) => { const d = defOf(id); if (d && n[id] > limit(d)) reasons.push('Too many ' + d.name + ': max ' + limit(d) + '.'); });
+    Object.keys(n).forEach((id) => { const d = defOf(id); if (d && n[id] > limit(d)) reasons.push('Too many ' + d.name + (d.epithet ? ' · ' + d.epithet : '') + ': max ' + limit(d) + '.'); });
     return { ok: !reasons.length, size: total, mosjes: m, reasons };
   }
 

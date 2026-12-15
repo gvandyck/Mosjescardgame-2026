@@ -11,8 +11,9 @@
    The case is clear plastic: only the card is foil, with a glow around the case that grows with the grade.
    Cert (8 Dec): one counter for every slab in the game, claimed from the market when you send a card (MarketService.claimCert).
    Save: `slabs` [{ id, cardId, grade, at, scores, cert, finish, topper }] + `slabVault` { featured, open, grading }:
-   grading [{ id, slab, sent, back, express, fee }] = the cards at the grader (inside slabVault: the Firestore rules
-   only allow the player keys they list, and slabVault is one of them).
+   grading [{ id, slab, sent, back, express, fee, copy }] = the cards at the grader (inside slabVault: the Firestore rules
+   only allow the player keys they list, and slabVault is one of them). copy = the uid and "got" date, for a card you
+   take back (js/app/grade-cancel.js).
    30 Nov: a copy's condition and finish live on the copy itself (js/app/copies.js), rolled when it became yours. */
 (function (global, Shell, Save, E, R) {
   'use strict';
@@ -132,7 +133,7 @@
       const now = Date.now();
       const made = { id: 's' + now.toString(36) + Math.random().toString(36).slice(2, 6), cardId,
         grade: gradeOf(c.scores), at: now, scores: c.scores, cert: claim.cert, finish: c.finish, holo: c.finish !== 'normal' };
-      sent = { id: made.id, slab: made, sent: now, back: now + (express ? t.expressHours : t.hours) * HOUR, express, fee: check.cost };
+      sent = { id: made.id, slab: made, sent: now, back: now + (express ? t.expressHours : t.hours) * HOUR, express, fee: check.cost, copy: { uid: c.uid, got: c.got } };
       q.push(sent);
     });
     return sent ? { sent } : { error: why };
@@ -218,7 +219,7 @@
   }
 
   /* "At the grader": each card you sent, with the time left or "Back from grading!" + Reveal grade (6 Dec). */
-  function graderShelf(p, now) {
+  function graderShelf(p, now, canCancel) {
     const q = queueOf(p).slice().sort((a, b) => backAt(a) - backAt(b));
     if (!q.length) return '';
     const firstBack = (q.find((g) => isBack(g, now)) || {}).id;
@@ -230,7 +231,7 @@
           '<div class="gr-text"><b>' + esc(title(d)) + (FIN_MARK[fin] || '') + '</b>' +
           (back ? '<span class="gr-back">Back from grading!</span>' : '<span data-left="' + backAt(g) + '">Back in ' + leftText(backAt(g) - now) + '</span>') +
           (g.express ? '<small class="gr-express">Express</small>' : '') + '</div>' +
-          (back ? '<button class="btn' + (g.id === firstBack ? ' primary' : '') + '" data-reveal="' + esc(g.id) + '">Reveal grade</button>' : '') + '</li>';
+          (back ? '<button class="btn' + (g.id === firstBack ? ' primary' : '') + '" data-reveal="' + esc(g.id) + '">Reveal grade</button>' : canCancel ? global.MosjesGradeCancel.button(g) : '') + '</li>';
       }).join('') + '</ul></section>';
   }
   /* The countdowns tick while you look; when a card comes back the page redraws with its Reveal button. */
@@ -397,14 +398,14 @@
       : '<section class="glass slab-hero empty"><div class="sh-text"><h2>No slabs yet</h2>' +
         '<p class="sh-sub">' + (queueOf(p).length ? 'Your first card is at the grader.' : 'Send a card to grading to see its grade.') + '</p></div></section>';
     el.innerHTML = '<div class="shell-page slabs-page">' + bar(p, 'Slab Vault', 'home') + hero +
-      graderShelf(p, now) +
+      graderShelf(p, now, true) +
       '<div class="slab-cta">' + cta + '</div>' +
       shelf(p) + '<section class="slab-held" data-swap-held hidden></section></div>';
     if (global.MosjesSwapUI) global.MosjesSwapUI.fillVault(el);
     startTick();
     el.onclick = (ev) => {
       if (ev.target.closest('[data-held]')) return Shell.go('market-swap');
-      const b = ev.target.closest('[data-do],[data-open],[data-reveal],[data-sort]');
+      const b = ev.target.closest('[data-do],[data-open],[data-reveal],[data-cancel],[data-sort]');
       if (!b) return;
       if (b.dataset.sort) {   // only the shelf is drawn again: the rest of the page stays put
         pickVaultSort(b.dataset.sort);
@@ -413,10 +414,19 @@
         return;
       }
       if (b.dataset.reveal) return reveal(b.dataset.reveal);
+      if (b.dataset.cancel) return cancelGrading(b.dataset.cancel);
       if (b.dataset.open) return open(b.dataset.open);
       if (b.dataset.do === 'home') Shell.go('dashboard');
       if (b.dataset.do === 'grade') Shell.go('slabs-grade');
     };
+  }
+
+  /* Take a card back from the grader, after a yes (js/app/grade-cancel.js). */
+  async function cancelGrading(id) {
+    const r = await global.MosjesGradeCancel.ask(id);
+    if (!r) return;
+    toast(r.error || r.text);
+    refresh();
   }
 
   /* ---------- #slabs-grade: pick → sent (at the grader) … back → reveal: sealing → result ---------- */
@@ -432,15 +442,23 @@
     if (flow.step === 'reveal') return playReveal(el);
     resultView(el, p);
   }
+  /* Sending a copy: the price (also Express), whether you can, and why not. cardId null = nothing picked yet. Shared by this
+     page and the pop-up on the opened booster box (js/app/grade-pop.js). */
+  function offer(p, cardId, copy) {
+    const t = GT(), full = slotsFull(p), cost = cardId ? copyFee(p, cardId, copy) : cheapestFee(), fast = expressCost(cost);
+    return { cost, fast, can: !!cardId && !full && p.coins >= cost, canFast: !!cardId && !full && p.coins >= fast,
+      why: full ? fullText(p) : !cardId ? 'Pick a card first.' : p.coins < cost ? 'You need ' + cost + ' coins; you have ' + p.coins + '.'
+        : 'It comes back in ' + hoursText(t.hours) + ' with its grade. Grades are final.' };
+  }
+  const sendButtons = (o, picked) => '<button class="btn primary big" data-do="seal"' + (o.can ? '' : ' disabled') + '>Send to grading · ' + (picked ? '' : 'from ') + o.cost + ' coins</button>' +
+    '<button class="btn big seal-fast" data-do="express"' + (o.canFast ? '' : ' disabled') + '>Express · ' + hoursText(GT().expressHours) + ' · ' + (picked ? '' : 'from ') + o.fast + ' coins</button>';
   function pickView(el, p) {
     /* Like the Collection (Gandalf, 8 Dec: he couldn't find his Wavey Martin): by card number, each tile your best copy
        with its foil tag, and a tap picks that copy. */
     const ids = Object.keys(E.defs).filter((id) => p.collection[id] > 0).sort((a, b) => (card(a).number || 0) - (card(b).number || 0));
     if (flow.pick && !(p.collection[flow.pick] > 0)) flow.pick = null;
     if (flow.pick && flow.copy >= p.collection[flow.pick]) flow.copy = 0;
-    const t = GT(), full = slotsFull(p);
-    const cost = flow.pick ? copyFee(p, flow.pick, flow.copy) : cheapestFee(), fast = expressCost(cost);
-    const can = flow.pick && !full && p.coins >= cost, canFast = flow.pick && !full && p.coins >= fast;
+    const o = offer(p, flow.pick, flow.copy);
     const grid = ids.length
       ? '<div class="pick-grid">' + ids.map((id) => {
         const d = card(id), on = id === flow.pick, best = Copies.bestCopy(p, id) || {};
@@ -450,17 +468,14 @@
       }).join('') + '</div>'
       : '<section class="glass slab-empty"><h2>No loose cards</h2><p>Open a pack to get cards you can slab.</p></section>';
     const sel = flow.pick ? card(flow.pick) : null;
-    const why = full ? fullText(p) : !flow.pick ? 'Pick a card first.' : p.coins < cost ? 'You need ' + cost + ' coins; you have ' + p.coins + '.'
-      : 'It comes back in ' + hoursText(t.hours) + ' with its grade. Grades are final.';
     el.innerHTML = '<div class="shell-page slabs-page grade-page">' + bar(p, 'Slab a card', 'vault') +
       '<div class="grade-cols"><div class="grade-pick">' + grid + '</div>' +
       '<aside class="glass seal-panel"><p class="eyebrow">Seal &amp; grade</p>' +
       '<h2>' + (sel ? esc(title(sel)) : 'No card picked') + '</h2>' +
       (sel ? '<p class="seal-left">You have ' + p.collection[flow.pick] + ' loose cop' + (p.collection[flow.pick] === 1 ? 'y' : 'ies') + '. After this: ' + (p.collection[flow.pick] - 1) + '.</p>' : '') +
       (sel ? condMarkup(p, flow.pick, flow.copy, false) : '') +
-      '<p class="slab-hint" data-why>' + esc(why) + '</p>' +
-      '<button class="btn primary big" data-do="seal"' + (can ? '' : ' disabled') + '>Send to grading · ' + (sel ? '' : 'from ') + cost + ' coins</button>' +
-      '<button class="btn big seal-fast" data-do="express"' + (canFast ? '' : ' disabled') + '>Express · ' + hoursText(t.expressHours) + ' · ' + (sel ? '' : 'from ') + fast + ' coins</button></aside></div></div>';
+      '<p class="slab-hint" data-why>' + esc(o.why) + '</p>' +
+      sendButtons(o, !!sel) + '</aside></div></div>';
     gradeCheck(el);
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do],[data-pick],[data-copy],[data-zoom]');
@@ -690,6 +705,6 @@
   });
   Shell.route('slab', { render: renderDetail, needsPlayer: true });
 
-  global.MosjesSlabs = { backAt, fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, peek, zoom, send, collect, reveal, rush, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf,
+  global.MosjesSlabs = { backAt, fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, peek, zoom, offer, sendButtons, leftText, send, collect, reveal, rush, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf,
     grading: () => queueOf(Save.me()).slice(), featured: () => { const p = Save.me(); return p ? featuredSlab(p) : null; } };
 })(window, window.Shell, window.MosjesSave, window.MosjesEngine, window.MosjesCards);
