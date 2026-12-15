@@ -1,8 +1,8 @@
 /* Generated from data/packs.json — edit that file, then run: node tools/make-packs-js.cjs */
 globalThis.MOSJES_PACKS = {
-  "status": "Decided by Gandalf 29 Nov 2026 (Store + Pack opening chat), changed 30 Nov: a card's finish (Normal, Holo, Confetti) is per copy, not a rarity. A slot's \"holo\" and \"confetti\" = % chance its card comes out in that finish; only the last card of a pack can (BUILD-DECISIONS.md): Holo 1 in 5 boosters, Confetti 1 in 100 packs. 7 Dec: every card can sit in any slot and comes in every version (Common = the plain copy, Holo, Confetti, Wavey); which card you pull depends only on its strength (weights: tools/make-card-values.cjs). dubbelPct = Dubbel zien (digital only, Gandalf 7 Dec): rolled once per pack in the shiny slot; on a hit that slot becomes a random substance card with art. Never shown to players. 14 Dec: \"mosjesPerPack\" = the Mosjes a pack holds on average; the Shop lifts the Mosje weights of that pack to get there. 15 Dec: \"box\" = a booster box: that many packs of this booster for one price (no discount), plus 1 free card of this booster in the \"gift\" finish (or, \"waveyPct\" % of the time, Wavey; never told to players), on top of the box, apart from the packs. \"rarity\" below is only the price group (grading fee, deals, base price), never a label a player sees. Edit here, then run: node tools/make-packs-js.cjs",
+  "status": "Decided by Gandalf 29 Nov 2026 (Store + Pack opening chat), changed 30 Nov: a card's finish (Normal, Holo, Confetti) is per copy, not a rarity. A slot's \"holo\" and \"confetti\" = % chance its card comes out in that finish; only the last card of a pack can (BUILD-DECISIONS.md): Holo 1 in 4 boosters (25%, was 20% until 15 Dec), Confetti 1 in 100 packs, Wavey 3 in 1000 (waveyPct; was 2 until 15 Dec). 7 Dec: every card can sit in any slot and comes in every version (Common = the plain copy, Holo, Confetti, Wavey); which card you pull depends only on its strength (weights: tools/make-card-values.cjs). dubbelPct = Dubbel zien (digital only, Gandalf 7 Dec): rolled once per pack in the shiny slot; on a hit that slot becomes a random substance card with art. Never shown to players. 14 Dec: \"mosjesPerPack\" = the Mosjes a pack holds on average; the Shop lifts the Mosje weights of that pack to get there. 15 Dec: \"box\" = a booster box: that many packs of this booster for one price (no discount), plus 1 free card of this booster in the \"gift\" finish (or, \"waveyPct\" % of the time, Wavey; never told to players), on top of the box, apart from the packs. \"rarity\" below is only the price group (grading fee, deals, base price), never a label a player sees. Edit here, then run: node tools/make-packs-js.cjs",
   "startCoins": 500,
-  "waveyPct": 0.2,
+  "waveyPct": 0.3,
   "dubbelPct": 0.1,
   "foilOnly": {
     "note": "Cards marked foilOnly in deck.json (Gandalf, 7 Dec): never a plain copy. A pack's shiny slot holds each version of each of them 1 time in oneIn; no other slot, deal, trade or deck gives one.",
@@ -34,27 +34,27 @@ globalThis.MOSJES_PACKS = {
   },
   "packs": [
     {
-      "id": "obby-crew", "name": "Eclipse Booster", "price": 100, "look": "eclipse", "face": "ECLIPSE",
+      "id": "obby-crew", "name": "Eclipse Booster", "price": 200, "look": "eclipse", "face": "ECLIPSE",
       "mosjesPerPack": 0.5,
-      "bundle": { "count": 5, "price": 400 },
-      "box": { "count": 50, "price": 5000, "gift": "confetti", "waveyPct": 10 },
+      "bundle": { "count": 5, "price": 900 },
+      "box": { "count": 50, "price": 10000, "gift": "confetti", "waveyPct": 10 },
       "art": "assets/mosje-art/Gandoe The Unpredictable Wizard.jpeg", "artPos": "50% 22%",
       "slots": [
         {}, {}, {},
         {},
-        { "holo": 20, "confetti": 1 }
+        { "holo": 25, "confetti": 1 }
       ],
       "cards": ["dj-8020", "draaitafels", "gandoe-cloude-wizard", "keyboard", "magicprompt", "gandoe-destroyer", "boxing-gloves", "de-box", "de-belt", "shadowboxen", "michelle-iron-tuk", "bowie-stormey", "knijpkat", "tuk-healing-spirit", "eendjes-voeren", "thuiszorg", "aad-master-key", "turblow", "terras-aad", "alyssa-bulldozer", "katten-vogels", "rugbybal", "rugby-training", "binti-sharp-tongue", "varkenspootjes", "tony", "roast-boekje", "jeffrey-strongman", "dumbbells", "gym", "jeffreys-plates", "jeffrey-silent-gambler", "lucky-coin", "punto-banco", "jeffrey-maple", "autoclicker", "ming-natural", "mings-daggoe", "zwoele-ming-power", "ronald-dr-phill-osoof", "fles-fireman", "obby-keuken", "ronald-master-chef", "koksmes", "chefs-special", "ronald-kip", "ronnies-kitchen", "alyssa-fissa-fissa", "energy-physical", "energy-digital", "energy-creative", "kannetje-melk", "dikke-jonko", "protein-shake", "laat-me-chillen", "malibu-cola", "broodje-doner", "warm-kannetje-melk", "rebouleh", "kan-het", "bong-hit-demolition", "larry-zegeltje", "pot-of-weed", "stripje-bennies", "tikker", "grammetje-pieter", "sleutelpuntje", "a-mili", "straffoe", "bank-chilling", "dooie-boel", "zo-is-natuur", "perron", "obby-1", "obby-2"]
     },
     {
-      "id": "frosty", "name": "Frosty Booster", "price": 100, "look": "frost", "face": "FROSTY",
+      "id": "frosty", "name": "Frosty Booster", "price": 200, "look": "frost", "face": "FROSTY",
       "mosjesPerPack": 0.5,
-      "bundle": { "count": 5, "price": 400 },
-      "box": { "count": 50, "price": 5000, "gift": "confetti", "waveyPct": 10 },
+      "bundle": { "count": 5, "price": 900 },
+      "box": { "count": 50, "price": 10000, "gift": "confetti", "waveyPct": 10 },
       "slots": [
         {}, {}, {},
         {},
-        { "holo": 20, "confetti": 1 }
+        { "holo": 25, "confetti": 1 }
       ],
       "cards": ["chris-beatmaker", "perfect-stepchart", "chris-widestance", "dancepad", "cless-grinder", "late-night-clicks", "coert-tech-savant", "hawaiishirt", "coerts-bong", "texas-pizza", "fps-coert", "mouse", "night-vision", "flightsim-coert", "yoke-pedals", "de-cockpit", "parkour-west", "grip-schoenen", "de-daken", "martin-precision-driver", "racestuur", "track-highscore", "circuit-zandvoort", "youri-speedrunner", "blikje-monsteros", "youris-beta", "youris-woonkamer", "azn-cless-wild-card", "viannapoes", "chestpress", "cless-teacher", "kanji-flashcards", "homeschool", "coert-kasteluck", "tezloezoe", "toploader", "pre-order-market", "boosterpackkie", "martin-senor-west", "senor-wests-sombrero", "those-eyelashes-tho", "fps-west", "minimap", "blaze-grenade", "jisca-maestro", "het-podium", "gekke-vogels", "energy-physical", "energy-digital", "energy-creative", "te-hard-gaan", "kleine-taks", "super-saiyan-mos", "harde-didde", "stookerino", "shhh-popo", "tempiecie", "jantje-jantje", "slecht-gezet", "dikke-taks", "dubbele-dosis", "afblijven", "ff-haaltje-nemen", "jensen", "aansteker", "bodyguard", "nog-niet-klaar", "je-weet-niet", "jammertje-gepakt", "frenssen", "blensen", "bijna-welloe", "dubbele-temminks", "gevalletje-klakkeloos", "arcade", "woonkamer", "silverstone"]
     },
@@ -64,7 +64,7 @@ globalThis.MOSJES_PACKS = {
       "slots": [
         {}, {}, {},
         {},
-        { "holo": 20, "confetti": 1 }
+        { "holo": 25, "confetti": 1 }
       ]
     },
     {

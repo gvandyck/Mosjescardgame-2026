@@ -97,7 +97,7 @@ for (const size of ['phone', 'desktop']) {
       await expect.poll(() => route(page)).toBe('dashboard');
       expect(await me(page)).toMatchObject({ coins, stats: { games: 1 } });
 
-      // 5. Store: buy one booster (100 coins).
+      // 5. Store: buy one booster (200 coins).
       await page.locator('#screen .dshop-go, #screen .dnav a[href="#store"]').first().click();   // the wide Lobby (7 Dec) has no Shop panel: the menu
       await expect.poll(() => route(page)).toBe('store');
       await noSideScroll();
@@ -107,7 +107,7 @@ for (const size of ['phone', 'desktop']) {
 
       // 6. Pack opening: rip it, show every card, the haul.
       await expect.poll(() => route(page)).toBe('packs');
-      expect((await me(page)).coins).toBe(coins - 100);
+      expect((await me(page)).coins).toBe(coins - 200);
       await shot('pack-sealed');
       await page.locator('#screen [data-do=rip]').click();
       await page.locator('#screen [data-do=all]').click();
@@ -132,7 +132,7 @@ for (const size of ['phone', 'desktop']) {
       await page.locator('#screen [data-do=view]').click();
       await expect.poll(() => route(page)).toBe('slabs');
       await expect(page.locator('#screen .slab-tile')).toHaveCount(1);
-      { const after = await me(page); expect(after.coins).toBe(coins - 100 - await page.evaluate((sl) => MosjesSlabs.fee(sl.cardId, sl.finish), after.slabs[0])); }
+      { const after = await me(page); expect(after.coins).toBe(coins - 200 - await page.evaluate((sl) => MosjesSlabs.fee(sl.cardId, sl.finish), after.slabs[0])); }
       await shot('slab-vault');
 
       // Back on the dashboard everything adds up after a reload.

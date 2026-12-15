@@ -25,7 +25,7 @@ test('you cannot buy more packs than the save has room for', async ({ page }) =>
   expect(await me(page)).toEqual({ coins: 5000, packs: 2 });
   expect((await buy(page, 5)).ok).toBe(true);
   expect((await buy(page, 1)).error).toBe(FULL);
-  expect(await me(page)).toEqual({ coins: 4600, packs: 7 });
+  expect(await me(page)).toEqual({ coins: 4100, packs: 7 });
 });
 
 test('the Shop says why, under the pack', async ({ page }) => {

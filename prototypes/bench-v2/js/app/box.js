@@ -1,4 +1,4 @@
-/* Bench v2: booster boxes (Gandalf, 15 Dec 2026). A box = "box" in data/packs.json: 50 packs of one booster for 5000 coins
+/* Bench v2: booster boxes (Gandalf, 15 Dec 2026). A box = "box" in data/packs.json: 50 packs of one booster for 10000 coins
    (no discount) and one free card on top, apart from the packs: a Confetti, or a Wavey 1 time in 10 (box.waveyPct). The card comes from that booster's own pool by its
    normal pull weights (never a foil-only card) with a normally rolled condition.
    The payment, the packs and the card are ONE change of the save, made before the box opens on screen (box-moment.js), so a

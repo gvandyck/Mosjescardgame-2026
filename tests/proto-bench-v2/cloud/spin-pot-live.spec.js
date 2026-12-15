@@ -19,11 +19,11 @@ test('Two players, one pot: packs grow it, the winner takes it, it starts again'
   await expect(pot(me)).toHaveText('5.000');
 
   for (const page of [me, friend]) await page.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 1000; }));
-  expect(await me.evaluate(() => MosjesStore.buy('obby-crew', 5).cost)).toBe(400);
-  await expect.poll(() => potInDb(request)).toBe(5040);
-  expect(await friend.evaluate(() => MosjesStore.buy('duure', 1).cost)).toBe(500);
+  expect(await me.evaluate(() => MosjesStore.buy('obby-crew', 5).cost)).toBe(900);
   await expect.poll(() => potInDb(request)).toBe(5090);
-  await expect(pot(me)).toHaveText('5.090');   // the friend's pack, live on my screen
+  expect(await friend.evaluate(() => MosjesStore.buy('duure', 1).cost)).toBe(500);
+  await expect.poll(() => potInDb(request)).toBe(5140);
+  await expect(pot(me)).toHaveText('5.140');   // the friend's pack, live on my screen
   await saved(me);
 
   await friend.evaluate(() => { MosjesWheel.rng = () => 0.845; MosjesWheel.SPIN_MS = 1500; });
@@ -31,14 +31,14 @@ test('Two players, one pot: packs grow it, the winner takes it, it starts again'
   await friend.locator('#screen [data-wheel-spin]').click();
   await friend.locator('.wspin [data-wspin=spin]').click();
   await expect(friend.locator('.wspin')).toHaveAttribute('data-state', 'won', { timeout: 20000 });
-  await expect(friend.locator('.wspin .wspin-big')).toHaveText('+5090');
+  await expect(friend.locator('.wspin .wspin-big')).toHaveText('+5140');
   if (SHOTS) { await friend.waitForTimeout(900); await friend.screenshot({ path: SHOTS + '/live-jackpot.png' }); }
   expect(await potInDb(request)).toBe(5000);
   await saved(friend);
-  expect(await friend.evaluate(() => MosjesSave.me().coins)).toBe(before + 5090);
+  expect(await friend.evaluate(() => MosjesSave.me().coins)).toBe(before + 5140);
   await friend.reload();   // really in the database
-  await expect(friend.locator('#screen [data-wheel-won]')).toContainText('the jackpot: 5.090 coins', { timeout: 30000 });
-  expect(await friend.evaluate(() => MosjesSave.me().coins)).toBe(before + 5090);
+  await expect(friend.locator('#screen [data-wheel-won]')).toContainText('the jackpot: 5.140 coins', { timeout: 30000 });
+  expect(await friend.evaluate(() => MosjesSave.me().coins)).toBe(before + 5140);
   await expect(pot(me)).toHaveText('5.000');
 
   expect(me.errors.concat(friend.errors)).toEqual([]);

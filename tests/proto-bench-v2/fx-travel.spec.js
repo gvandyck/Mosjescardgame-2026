@@ -18,7 +18,7 @@ const mfxKids = (page) => page.evaluate(() => { const l = document.getElementByI
 test.use({ viewport: { width: 412, height: 915 } });
 
 /* A player with coins on #store; anim and hold are set before any tap. */
-async function toStore(page, { coins = 500, anim = 'normal', hold = true } = {}) {
+async function toStore(page, { coins = 1000, anim = 'normal', hold = true } = {}) {
   const errors = await seededShell(page, { coins });
   await page.goto(URL + '#store');
   await expect.poll(() => route(page)).toBe('store');
@@ -64,12 +64,12 @@ test('Buy 1: saved first, coins fly off the counter, then Packs shows at once an
   await page.locator('#screen [data-pack=obby-crew] [data-do=buy]').click();
   await page.locator('.buy-pop [data-c=yes]').click();
   const saved = await me(page);
-  expect(saved.coins).toBe(400);
+  expect(saved.coins).toBe(800);
   expect(saved.packs).toEqual({ [PACK]: 1 });
   expect(await route(page)).toBe('store');
   expect(await moment(page)).toEqual({ kind: 'buy', stage: 'coins', busy: true });
   await expect(page.locator('#mfx .tfx-coin')).toHaveCount(5);
-  await expect(page.locator('#screen .shop-hd .coins b')).toHaveText('400');
+  await expect(page.locator('#screen .shop-hd .coins b')).toHaveText('800');
 
   await stepMoment(page);
   expect(await moment(page)).toEqual({ kind: 'buy', stage: 'drop', busy: true });

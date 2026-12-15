@@ -69,9 +69,9 @@ describe('selling has no wait and no daily limit', () => {
   });
 });
 
-describe('what a 100-coin booster brings with perfect play (every card sold loose, or slabbed first when that pays more)', () => {
+describe('what a 200-coin booster brings with perfect play (every card sold loose, or slabbed first when that pays more)', () => {
   for (const express of [false, true]) {
-    it('about 4 to 8 times its price on average, ' + (express ? 'Express' : 'normal') + ' grading: coins pile up, as agreed', () => {
+    it('about 3 to 5 times its price on average, ' + (express ? 'Express' : 'normal') + ' grading: coins pile up, as agreed', () => {
       const g = game(11), N = 30000;
       let worth = 0, lose = 0;
       for (let i = 0; i < N; i++) {
@@ -85,7 +85,7 @@ describe('what a 100-coin booster brings with perfect play (every card sold loos
       }
       console.log((express ? 'Express' : 'normal') + ': a booster brings ' + Math.round(worth / N) + ' on average; ' + Math.round(lose / N * 100) + '% bring less than it cost');
       expect(worth / N).toBeGreaterThan(g.booster.price * 3);
-      expect(worth / N).toBeLessThan(g.booster.price * 9);
+      expect(worth / N).toBeLessThan(g.booster.price * 6);
     }, 120000);
   }
 });

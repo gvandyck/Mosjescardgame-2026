@@ -8,7 +8,7 @@ These answer the open points in `CLAUDE_CODE_PROMPT.md`, `HANDOFF.md` and `PACKS
 | Which game first | **The Bench v2 prototype** (`prototypes/bench-v2/`). The live 2.0 game (`src/ui`) comes later, if at all. |
 | Card numbers | In the order of `deck.json`, fixed from now on; new cards get #026 and up. Mosjes #001–008: Jeffrey, Michelle, Alyssa, Gandoe, Youri, Coert, Ronald, Binti. Energy #009–011: Physical, Digital, Creative. Special Energy #012–015: Kannetje Melk, Ronald Kip, Dikke Jonko, Varkenspootjes. Piecies #016–020: Te Hard Gaan, Kleine Taks, Rebouleh, Kan het?!, Bowie & Stormey. Snelle #021–022: The Protector, Ff Haaltje Nemen. Places #023–025: Gym, Arcade, Bank Chilling. (`reference.html` shows Kleine Taks #016, The Protector #020, Gym #022: that's a slip; this list wins.) |
 | Which pack slot can be foil | **Only the last card of a pack** can be Holo or Confetti, in boosters and in the free pack. |
-| Holo odds | **1 in 5 packs** (was 1 in 3). Confetti stays **1 in 100 packs** (from `PACKS-UPDATE.md`). |
+| Holo odds | **1 in 4 packs (25%) since 15 Dec** (was 1 in 5, before that 1 in 3). Confetti stays **1 in 100 packs** (from `PACKS-UPDATE.md`). |
 | The save | **Start fresh**: the new save keeps a list of copies, each with its own `finish` and four condition scores. The old local save is not converted. |
 | Board tiles | **Plain for now**: Holo and Confetti show on the full card (hand, inspect, Collection, packs, slabs), not on the 140 px tiles. |
 | Order | Card face → finishes (+ save per copy) → Eclipse pack in black + Obby red (+ brand red in the Shop) → slabs with condition and the Obby grail. Screenshots for Gandalf after each step. |
@@ -53,7 +53,7 @@ These answer the open points in `CLAUDE_CODE_PROMPT.md`, `HANDOFF.md` and `PACKS
 ## Wavey (7 Dec 2026): Gandalf's calls, over WAVEY_PROMPT.md / PACKS-UPDATE.md
 | Question | Decision |
 |---|---|
-| Rank and odds | Wavey is the **top** foil, above Confetti: **1 in 500 packs** (`data/packs.json` `waveyPct`), any card. **Not** listed in the Store's drop rates (the brief's "1 in 20, between Holo and Confetti" does not apply). |
+| Rank and odds | Wavey is the **top** foil, above Confetti: **3 in 1000 packs since 15 Dec** (was 1 in 500; `data/packs.json` `waveyPct`), any card. **Not** listed in the Store's drop rates (the brief's "1 in 20, between Holo and Confetti" does not apply). |
 | Holo odds | Unchanged: 1 in 5 boosters (the brief's "about 1 in 3" is old). |
 | Grade floors | A foil never drops below: Holo 8, Confetti 8.5, Wavey 9.5 (`config.finishMinGrade`). Copies owned before keep their grade. |
 | Face-down glow | None (his 6 Dec call stays). The soft blue `#86c9ff` shows in the flip build-up. |

@@ -37,8 +37,8 @@ describe('Daily spin prize table', () => {
     expect(W.prize('duure2')).toMatchObject({ kind: 'pack', pack: 'duure', count: 2 });
     expect(W.prize('confetti')).toMatchObject({ kind: 'card', finish: 'confetti' });
     expect(W.prize('pot')).toMatchObject({ kind: 'pot' });
-    expect([W.POT_START, W.potShare(100), W.potShare(400), W.potShare(500), inside(W.BONUS)]).toEqual([5000, 10, 40, 50, { pack: 'duure', count: 3 }]);
-    expect(W.meanValue()).toBeCloseTo(395, 5);
+    expect([W.POT_START, W.potShare(200), W.potShare(900), W.potShare(500), inside(W.BONUS)]).toEqual([5000, 20, 90, 50, { pack: 'duure', count: 3 }]);
+    expect(W.meanValue()).toBeCloseTo(461, 5);
   });
   it('the wheel is honest: the slices of each prize are together exactly as wide as its chance', () => {
     const wide: Record<string, number> = {};

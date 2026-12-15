@@ -1,4 +1,4 @@
-// Bench v2: the Wavey finish (Gandalf, 7 Dec 2026). The TOP foil: 1 in 500 packs, any card, not listed in the Store's drop
+// Bench v2: the Wavey finish (Gandalf, 7 Dec 2026). The TOP foil: 3 in 1000 packs (2 until 15 Dec), any card, not listed in the Store's drop
 // rates; ranked above Confetti. Foil grade floors: Holo 8+, Confetti 8.5+, Wavey 9.5+. Look: docs/design/card-face-final.
 // Run: BENCH_PORT=5531 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs wavey
 import { test, expect } from '@playwright/test';
@@ -38,7 +38,7 @@ test('foils never drop below their grade floor; Normal copies still can; Wavey o
   expect(r).toEqual({ normal: 7, holo: 8, confetti: 8.5, wavey: 9.5, rank: true, dearer: true });
 });
 
-test('pack roll: Wavey about 1 in 500, Confetti still 1 in 100, and a Wavey can be any card', async ({ page }) => {
+test('pack roll: Wavey about 3 in 1000, Confetti still 1 in 100, and a Wavey can be any card', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
     let a = 7;   // a fixed stream, so the test never flakes
@@ -50,13 +50,13 @@ test('pack roll: Wavey about 1 in 500, Confetti still 1 in 100, and a Wavey can 
     });
     return { wavey: seen.wavey / n, confetti: seen.confetti / n, rar: Object.keys(seen.rar).sort() };
   });
-  expect(r.wavey).toBeGreaterThan(0.0014); expect(r.wavey).toBeLessThan(0.0027);   // 200 in 100.000, give or take 14
+  expect(r.wavey).toBeGreaterThan(0.0023); expect(r.wavey).toBeLessThan(0.0037);   // 300 in 100.000, give or take 17
   expect(r.confetti).toBeGreaterThan(0.009); expect(r.confetti).toBeLessThan(0.011);
   expect(r.rar).toEqual(['energy', 'mosje', 'piecie', 'place', 'snelle']);
 });
 
 // Gandalf, 7 Dec: "i like the chance of finding a Wavey Energy card ... i still want the chance to pull those too".
-test('every Energy card, the basic ones too, can be pulled as a Wavey (about 1 in 1,450 boosters)', async ({ page }) => {
+test('every Energy card, the basic ones too, can be pulled as a Wavey (about 1 in 1,580 boosters)', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
     const St = window.MosjesStore, DECK = window.MOSJES_DECK.cards, energies = DECK.filter((c) => c.kind === 'energy').map((c) => c.id);
@@ -98,7 +98,7 @@ test('every Energy card, the basic ones too, can be pulled as a Wavey (about 1 i
   expect(r.made).toEqual(r.energies);
   const oneIn = 100 / r.waveyPct / r.share;     // boosters per Wavey Energy
   console.log('Wavey Energy: 1 in ' + Math.round(oneIn) + ' boosters; a basic one 1 in ' + Math.round(100 / r.waveyPct / r.basicShare));
-  expect(oneIn).toBeGreaterThan(2100); expect(oneIn).toBeLessThan(2650);   // about 1 in 1.700 with the cards of 7 Dec; about 1 in 2.370 with the 150 cards of 9 Dec
+  expect(oneIn).toBeGreaterThan(1400); expect(oneIn).toBeLessThan(1770);   // about 1 in 1.700 with the cards of 7 Dec; about 1 in 2.370 with the 150 cards of 9 Dec; about 1 in 1.580 since 15 Dec (Wavey 0.3%)
 });
 
 test('a forced Wavey pull: last, no glow face down, its own finish and tag, saved with a 9.5+ grade; the Store never names it', async ({ page }) => {

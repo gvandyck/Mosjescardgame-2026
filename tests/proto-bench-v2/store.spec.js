@@ -27,7 +27,7 @@ async function noSideScroll(page) {
   expect(sw).toBeLessThanOrEqual(cw);
 }
 
-test('Data: any card in any slot (no doubles, easiest to pull first), a Mosje in about 1 in 2 boosters, Holo on any card (20%, last card only)', async ({ page }) => {
+test('Data: any card in any slot (no doubles, easiest to pull first), a Mosje in about 1 in 2 boosters, Holo on any card (25%, last card only)', async ({ page }) => {
   // Gandalf, 7 Dec: every card comes in every version; which card you pull depends only on its strength.
   await player(page, 0);
   const r = await page.evaluate(() => {
@@ -62,17 +62,17 @@ test('Data: any card in any slot (no doubles, easiest to pull first), a Mosje in
   expect(r.frosty).toBeGreaterThan(0.495); expect(r.frosty).toBeLessThan(0.505);                   // the same in Frosty (14 Dec)
   expect(r.frostyMosjes / r.packs).toBeGreaterThan(0.44); expect(r.frostyMosjes / r.packs).toBeLessThan(0.54);
   expect(r.freeMosjes / r.packs).toBeGreaterThan(0.25); expect(r.freeMosjes / r.packs).toBeLessThan(0.36);
-  expect(r.holoLast / r.packs).toBeGreaterThan(0.17); expect(r.holoLast / r.packs).toBeLessThan(0.23);   // 1 in 5
+  expect(r.holoLast / r.packs).toBeGreaterThan(0.22); expect(r.holoLast / r.packs).toBeLessThan(0.28);   // 1 in 4
   expect(r.confLast / r.packs).toBeLessThan(0.02);                                                  // 1 in 100
   expect(r.shinyElse).toBe(0);                                                                      // one shiny card per pack at most
   expect(r.freeHolo / r.packs).toBeLessThan(0.08);                                                  // about 5%
   expect(Object.keys(r.holoKind).sort()).toEqual(['energy', 'mosje', 'piecie', 'place', 'snelle']);  // Holo lands on every kind of card
-  expect(r).toMatchObject({ start: 500, price: 100, bundle: { count: 5, price: 400 } });
+  expect(r).toMatchObject({ start: 500, price: 200, bundle: { count: 5, price: 900 } });
 });
 
 test('Phone: coins, no drop chances shown, Buy 1 and Buy 5 spend coins and add packs; too few coins disables buying', async ({ page }) => {
-  const errors = await player(page, 500);
-  await expect(page.locator('#screen .shop-hd .coins b')).toHaveText('500');
+  const errors = await player(page, 1100);
+  await expect(page.locator('#screen .shop-hd .coins b')).toHaveText('1100');
   await expect(page.locator('#screen .odds')).toHaveCount(0);   // no drop rates (Gandalf, 7 Dec)
   await expect(page.locator('#screen')).not.toContainText('%');
   await expect(page.locator('#screen')).not.toContainText(/1 in \d/);
@@ -85,7 +85,7 @@ test('Phone: coins, no drop chances shown, Buy 1 and Buy 5 spend coins and add p
   await page.locator('#screen [data-pack=obby-crew] [data-do=buy]').click();
   await page.locator('.buy-pop [data-c=yes]').click();
   await expect.poll(() => route(page)).toBe('packs');
-  expect((await me(page)).coins).toBe(400);
+  expect((await me(page)).coins).toBe(900);
   expect((await me(page)).packs).toEqual({ 'obby-crew': 1 });
 
   await page.goto(URL + '#store');
@@ -141,7 +141,7 @@ test('Phone: the free pack can be claimed once a day; a new one is ready the nex
 test.describe('Desktop 1920x1080', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
   test('Store: three fanned packs side by side, free pack right; no title, no explainer, no card list; no sideways scroll', async ({ page }) => {
-    const errors = await player(page, 500);
+    const errors = await player(page, 1100);
     const boxes = await page.locator('#screen .booster').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, w: r.width, y: r.y }; }));
     expect(boxes).toHaveLength(3);
     expect(boxes[1].x).toBeGreaterThan(boxes[0].x); expect(boxes[2].x).toBeGreaterThan(boxes[1].x);   // one row
@@ -157,7 +157,7 @@ test.describe('Desktop 1920x1080', () => {
     await page.locator('.buy-pop .qty-deal').click();
     await page.locator('.buy-pop [data-c=yes]').click();
     await expect.poll(() => route(page)).toBe('packs');
-    expect((await me(page)).coins).toBe(100);
+    expect((await me(page)).coins).toBe(200);
     expect(errors).toEqual([]);
   });
 });
