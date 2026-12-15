@@ -3,10 +3,10 @@
    Always dark, like pack opening. --bxw = the free card's width; the box behind it follows. */
 .boxm {
   --bt: calc(var(--dur-box) * var(--fx-k)); --bxw: min(52vw, 31dvh, 340px);
-  --ui-text: #f6f4fb; --ui-muted: #bdb8d2; --ui-coin: #ffd36e; --ui-panel-strong: rgba(255,255,255,.12);
+  --ui-text: var(--night-text); --ui-muted: var(--night-muted); --ui-coin: var(--night-coin); --ui-panel-strong: rgba(255,255,255,.12);
   position: fixed; inset: 0; z-index: 58; display: flex; justify-content: center; align-items: safe center; overflow: hidden auto;
   padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); color: var(--ui-text);
-  background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(255,70,90,.16), transparent 70%), radial-gradient(ellipse 90% 45% at 50% 100%, rgba(70,130,255,.18), transparent 70%), #0c0b11;
+  background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(255,70,90,.16), transparent 70%), radial-gradient(ellipse 90% 45% at 50% 100%, rgba(70,130,255,.18), transparent 70%), var(--night-bg);
   animation: boxm-in calc(var(--dur-move) * var(--fx-k)) var(--ease-out);
 }
 @keyframes boxm-in { from { opacity: 0; } }

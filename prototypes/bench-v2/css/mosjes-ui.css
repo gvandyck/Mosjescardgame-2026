@@ -27,6 +27,8 @@
   --ui-text: #f6f4fb;
   --ui-muted: #bdb8d2;
   --ui-faint: #8f8aa8;
+  /* Screens that stay dark in the light look too (css/fx-box.css): theme-light.css never changes these */
+  --night-bg: #0c0b11; --night-text: #f6f4fb; --night-muted: #bdb8d2; --night-coin: #ffd36e;
 
   /* Accents */
   --ui-accent: #7cffb0;      /* battle only: primary battle button, your turn, legal targets (outside battle: brand-red) */
