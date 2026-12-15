@@ -10,6 +10,8 @@
   const canSee = () => (Save.mode === 'cloud' ? Save.cloud.onAdminList() : !!(global.MosjesGodmode && global.MosjesGodmode.on()));
 
   const artUrl = (c) => (global.UI && UI.art ? UI.art(c) : (c.art ? '../../' + c.art : null));   // as in collection.js
+  /* The small picture of an art file, made by tools/make-card-thumbs.cjs (same name rule there). The zoom uses the full art. */
+  const thumbUrl = (c) => (c.art ? 'img/card-thumbs/' + c.art.replace(/^assets\//, '').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.webp' : null);
 
   function rows() {
     const P = global.MOSJES_PACKS;
@@ -21,13 +23,13 @@
       kind: KIND[c.kind] || c.kind,
       type: c.kind === 'mosje' ? c.type : '',
       rarity: group(c.id),
-      art: artUrl(c)
+      art: artUrl(c), thumb: thumbUrl(c)
     }));
   }
   const words = (r) => [r.no, r.name, r.epithet, r.kind, r.type, r.rarity, r.art ? 'has art' : 'no art', global.MosjesTopTier.tag(r.id) ? 'top tier' : ''].join(' ').toLowerCase();
 
   const thumb = (r) => (r.art
-    ? '<button class="ci-thumb" data-card="' + esc(r.id) + '" aria-label="Zoom in on ' + esc(r.name) + '"><img src="' + esc(r.art) + '" alt="" loading="lazy" decoding="async"></button>'
+    ? '<button class="ci-thumb" data-card="' + esc(r.id) + '" aria-label="Zoom in on ' + esc(r.name) + '"><img src="' + esc(r.thumb) + '" data-full="' + esc(r.art) + '" alt="" loading="lazy" decoding="async"></button>'
     : 'No art');
   const row = (r) => '<tr data-words="' + esc(words(r)) + '"><td class="ci-no">' + r.no + '</td>' +
     '<td class="ci-art' + (r.art ? '' : ' none') + '">' + thumb(r) + '</td>' +
@@ -50,8 +52,10 @@
       '<p class="ci-empty" hidden>No card matches.</p></section></div>';
     const body = el.querySelector('.ci-list tbody');
     body.onclick = (ev) => { const b = ev.target.closest('.ci-thumb'); if (b) zoom(b.dataset.card); };
-    /* A picture file that doesn't load says so, instead of an empty spot. */
+    /* No small picture yet (new art): the full art. That doesn't load either: say so, instead of an empty spot. */
     body.addEventListener('error', (ev) => {
+      const full = ev.target.dataset.full;
+      if (full) { delete ev.target.dataset.full; ev.target.src = full; return; }
       const td = ev.target.closest('.ci-art');
       if (td) { td.classList.add('none'); td.textContent = 'Art not found'; }
     }, true);

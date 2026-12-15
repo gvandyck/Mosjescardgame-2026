@@ -2,6 +2,8 @@
 // Run: BENCH_PORT=5577 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs card-index
 // Who sees it online (the admin list): cloud/cloud.spec.js.
 import { test, expect } from '@playwright/test';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const SIZES = [['phone', { width: 412, height: 915 }, true], ['desktop', { width: 1920, height: 1080 }, false]];
@@ -56,6 +58,7 @@ for (const [name, viewport, mobile] of SIZES) {
         return bad;
       });
       expect(broken).toEqual([]);
+      expect(await thumbs.first().getAttribute('src')).toMatch(/^img\/card-thumbs\/.+\.webp$/);   // the small file, not the full art
 
       // A tap opens the card in the game's own zoom
       await thumbs.first().click();
@@ -84,6 +87,26 @@ for (const [name, viewport, mobile] of SIZES) {
     });
   });
 }
+
+test('every small picture is made from the art as it is now', () => {
+  // Fails after new or changed art: run node prototypes/bench-v2/tools/make-card-thumbs.cjs
+  const read = (f) => readFileSync(f), made = JSON.parse(read('prototypes/bench-v2/img/card-thumbs/sources.json'));
+  const arts = JSON.parse(read('prototypes/bench-v2/data/deck.json')).cards.map((c) => c.art).filter(Boolean);
+  expect(Object.values(made).map((m) => m.art).sort()).toEqual([...new Set(arts)].sort());
+  const old = Object.values(made).filter((m) => createHash('sha1').update(read(m.art)).digest('hex') !== m.sha).map((m) => m.art);
+  expect(old).toEqual([]);
+});
+
+test('art without a small picture shows the full art, and a lost file says so', async ({ page }) => {
+  await page.route('**/card-thumbs/**', (r) => r.fulfill({ status: 404 }));
+  await page.route('**/Draaitafels.jpeg', (r) => r.fulfill({ status: 404 }));
+  await lobby(page, true);
+  await page.evaluate(() => { location.hash = '#card-index'; });
+  const rows = page.locator('.ci-list tbody tr');
+  await expect(rows.nth(0).locator('img')).toHaveAttribute('src', /The Protector\.jpeg$/);
+  await expect.poll(() => rows.nth(0).locator('img').evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
+  await expect(rows.nth(2).locator('.ci-art')).toHaveText('Art not found');
+});
 
 test('without admin there is no link, and the address goes back to the Lobby', async ({ page }) => {
   await lobby(page, false);
