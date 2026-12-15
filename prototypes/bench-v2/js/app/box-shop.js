@@ -11,7 +11,7 @@
   function tile(pk, me) {
     return '<button type="button" class="bx-buy' + (me.coins < pk.box.price ? ' poor' : '') + '" data-buybox="' + esc(pk.id) + '" aria-label="Buy ' +
       esc(title(pk)) + ', ' + pk.box.count + ' packs and ' + GIFT + ', ' + pk.box.price + ' coins">' +
-      global.MosjesBoxArt.html(pk, { topper: true }) + '<span class="tag">' + coin() + pk.box.price + '</span></button>';
+      global.MosjesBoxArt.html(pk, { card: true }) + '<span class="tag">' + coin() + pk.box.price + '</span></button>';
   }
   function html(me) {
     const all = Box.list();
@@ -25,7 +25,7 @@
     const yes = await global.MosjesConfirm.open({
       title: title(pk),
       ok: 'Buy',
-      html: global.MosjesBoxArt.html(pk, { topper: true }) + '<p class="bx-what">' + pk.box.count + ' packs<br>+ ' + GIFT + '</p>' +
+      html: global.MosjesBoxArt.html(pk, { card: true }) + '<p class="bx-what">' + pk.box.count + ' packs<br>+ ' + GIFT + '</p>' +
         (why ? '<p class="bx-why" role="alert">' + esc(why) + '</p>' : ''),
       onOpen(el) {
         el.classList.add('box-pop');

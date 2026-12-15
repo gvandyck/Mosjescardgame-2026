@@ -56,11 +56,11 @@ test('pack roll: Wavey about 3 in 1000, Confetti still 1 in 100, and a Wavey can
 });
 
 // Gandalf, 7 Dec: "i like the chance of finding a Wavey Energy card ... i still want the chance to pull those too".
-test('every Energy card, the basic ones too, can be pulled as a Wavey (about 1 in 1,580 boosters)', async ({ page }) => {
+test('every Energy card, the basic ones too, can be pulled as a Wavey (about 1 in 1,170 boosters)', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
-    const St = window.MosjesStore, DECK = window.MOSJES_DECK.cards, energies = DECK.filter((c) => c.kind === 'energy').map((c) => c.id);
-    const pk = St.pack('obby-crew'), rng = St.rng;
+    const St = window.MosjesStore, pk = St.pack('obby-crew'), rng = St.rng;
+    const DECK = St.pool(pk), energies = DECK.filter((c) => c.kind === 'energy').map((c) => c.id), W = (c) => St.packWeight(pk, c);
     // For each Energy card: roll a booster whose last slot lands on it and whose version roll lands on Wavey.
     const made = energies.filter((id) => {
       let call = 0;
@@ -70,8 +70,8 @@ test('every Energy card, the basic ones too, can be pulled as a Wavey (about 1 i
         if (call === pk.slots.length) {                                   // the last card roll: aim at this Energy
           let x = 0, total = 0, before = 0;
           const taken = DECK.slice(-(pk.slots.length - 1)).map((c) => c.id);
-          DECK.forEach((c) => { if (taken.indexOf(c.id) < 0) total += St.weight(c.id); });
-          for (const c of DECK) { if (c.id === id) { x = before + St.weight(id) / 2; break; } if (taken.indexOf(c.id) < 0) before += St.weight(c.id); }
+          DECK.forEach((c) => { if (taken.indexOf(c.id) < 0) total += W(c); });
+          for (const c of DECK) { if (c.id === id) { x = before + W(c) / 2; break; } if (taken.indexOf(c.id) < 0) before += W(c); }
           return x / total;
         }
         const P = window.MOSJES_PACKS;                                     // the version roll: the middle of the Wavey share,
@@ -98,7 +98,7 @@ test('every Energy card, the basic ones too, can be pulled as a Wavey (about 1 i
   expect(r.made).toEqual(r.energies);
   const oneIn = 100 / r.waveyPct / r.share;     // boosters per Wavey Energy
   console.log('Wavey Energy: 1 in ' + Math.round(oneIn) + ' boosters; a basic one 1 in ' + Math.round(100 / r.waveyPct / r.basicShare));
-  expect(oneIn).toBeGreaterThan(1400); expect(oneIn).toBeLessThan(1770);   // about 1 in 1.700 with the cards of 7 Dec; about 1 in 2.370 with the 150 cards of 9 Dec; about 1 in 1.580 since 15 Dec (Wavey 0.3%)
+  expect(oneIn).toBeGreaterThan(1050); expect(oneIn).toBeLessThan(1300);   // about 1 in 1.170 Eclipse boosters (15 Dec, Wavey 0.3%)
 });
 
 test('a forced Wavey pull: last, no glow face down, its own finish and tag, saved with a 9.5+ grade; the Store never names it', async ({ page }) => {
@@ -124,7 +124,7 @@ test('a forced Wavey pull: last, no glow face down, its own finish and tag, save
   expect(copies[0]).toBeGreaterThanOrEqual(9.5);
   await page.goto(URL + '#store');
   await page.reload();
-  await expect(page.locator('#screen')).toContainText('Cards in this pack');
+  await expect(page.locator('#screen .booster')).toHaveCount(3);
   expect(await page.locator('#screen').textContent()).not.toContain('Wavey');
   expect(errors).toEqual([]);
 });

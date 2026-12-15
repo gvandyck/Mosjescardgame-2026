@@ -4,16 +4,15 @@
   --bw: 150px; --bx-ry: -26deg; --bx-rx: -20deg; --lid: 90deg; --up: 0em;
   --bx-art: url("../img/eclipse-art.svg"); --bx-edge: #2b2d32; --bx-ink: #fff; --bx-soft: #c3c7cf; --bx-halo: rgba(190,196,208,.4);
   --bx-seal: #50545c; --bx-well: #0b0c0e; --bx-shade: rgba(0,0,0,.5);
-  position: relative; display: block; flex: none; width: 114em; height: 108em; font-size: calc(var(--bw) / 100); perspective: 420em;
+  position: relative; display: block; flex: none; width: 122em; height: 110em; font-size: calc(var(--bw) / 100); perspective: 420em;
   user-select: none; -webkit-user-select: none;
 }
 .bbox.bx-frost {
   --bx-art: url("../img/eclipse-art-frost.svg"); --bx-edge: #dfe8f1; --bx-ink: #16263a; --bx-soft: #3f5f80; --bx-halo: rgba(255,255,255,.95);
   --bx-seal: #2f5478; --bx-well: #4d6479; --bx-shade: rgba(38,66,96,.42);
 }
-.bbox.topped { margin-top: 36em; }
 .bbox :is(i, em) { font-style: normal; }
-.bx-3d { position: absolute; left: 50%; top: 14em; width: 100em; height: 82em; margin-left: -50em; transform-style: preserve-3d;
+.bx-3d { position: absolute; left: 50%; top: 12em; width: 100em; height: 82em; margin-left: -50em; transform-style: preserve-3d;
   transform: rotateX(var(--bx-rx)) rotateY(var(--bx-ry)); }
 .bx-3d > *, .bx-lid > * { position: absolute; display: block; }
 .bx-shadow { position: absolute; left: -4%; right: -4%; bottom: -4em; height: 30em; background: radial-gradient(closest-side, rgba(0,0,0,.62), rgba(0,0,0,0)); }
@@ -51,11 +50,16 @@
 .bx-pack { left: calc(2.6em + var(--c) * 47.4em); top: 2.5em; width: 47.4em;
   transform: translateZ(calc(18em - var(--r) * 9em)) translateY(calc(var(--up) * -1 - var(--r) * .7em)); }
 
-/* The free card, face down, standing on the lid. */
-.bx-card { left: 34em; top: -45.6em; width: 32em; height: 44.8em; transform: translateZ(2em) rotateZ(-4deg); }
+/* The free card, face down, standing in front of the box (Gandalf, 15 Dec: not on top): on the same ground, nearer to you,
+   at the corner where the narrow side is, so the name and "50 PACKS" stay free. --cs: 1 = right corner, -1 = left corner. */
+.bbox { --cs: 1; }
+.bx-card { position: absolute; left: 50%; bottom: 0; width: 33em; height: 46.2em; margin-left: -16.5em; transform: translateX(calc(var(--cs) * 44em)) perspective(260em) rotateY(calc(var(--cs) * -16deg)); }
+.bx-card::before { content: ""; position: absolute; left: -22%; right: -22%; bottom: -4.5em; height: 10em; background: radial-gradient(closest-side, rgba(0,0,0,.8), rgba(0,0,0,0)); }
 .bx-card img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border-radius: 1.8em; }
-.bx-glow { position: absolute; left: 50%; top: -46em; width: 76em; height: 76em; margin-left: -38em; border-radius: 50%; opacity: .75; background: conic-gradient(var(--foil-rainbow), var(--foil-1));
-  -webkit-mask: radial-gradient(closest-side, black 20%, transparent 100%); mask: radial-gradient(closest-side, black 20%, transparent 100%); }
+/* A small foil light round it: something shiny, not which version. */
+.with-card :is(.bx-left, .bx-right) b { display: none; }   /* half behind the card it only reads as clutter */
+.bx-glow { position: absolute; inset: 1.2em; border-radius: 2em; opacity: .85;
+  box-shadow: -1.5em -1.5em 4.5em 1.6em var(--foil-1), 1.5em -1.5em 4.5em 1.6em var(--foil-2), 1.5em 1.5em 4.5em 1.6em var(--foil-3), -1.5em 1.5em 4.5em 1.6em var(--foil-4); }
 
 /* ---------- The Shop's shelf (js/app/box-shop.js) ---------- */
 .shop-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -65,8 +69,8 @@
 .bx-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4px; margin-top: 12px; }
 .bx-buy { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 22px; min-width: 0;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.bx-buy .bbox { --bw: clamp(112px, 35vw, 160px); transition: transform .2s var(--ease-out); }
-.bx-buy:nth-child(2) .bbox { --bx-ry: 26deg; }
+.bx-buy .bbox { --bw: clamp(104px, 34vw, 160px); transition: transform .2s var(--ease-out); }
+.bx-buy:nth-child(2) .bbox { --bx-ry: 26deg; --cs: -1; }
 .bx-buy:hover .bbox, .bx-buy:focus-visible .bbox { transform: translateY(-8px); }
 .bx-buy:active .bbox { transform: translateY(-2px); }
 .bx-buy .tag { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--ui-panel-strong);
@@ -78,7 +82,7 @@
 /* The question before you pay */
 .mk-confirm.box-pop section { width: 100%; max-width: 360px; background: var(--ui-modal); }
 .box-pop .bbox { --bw: 170px; margin-inline: auto; }
-.box-pop .bx-what { margin: 30px 0 0; font: 800 16px/1.5 var(--font-head); }
+.box-pop .bx-what { margin: 20px 0 0; font: 800 16px/1.5 var(--font-head); }
 .box-pop .bx-why { margin: 8px 0 0; font-size: 14px; color: var(--ui-muted); }
 .mk-confirm.box-pop .row { flex-wrap: nowrap; margin-top: 18px; }
 .box-pop .row .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
