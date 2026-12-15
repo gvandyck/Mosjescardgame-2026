@@ -12,7 +12,7 @@ The full card face for every kind: Mosje, Energy, Special Energy, Piecie, Snelle
 
 ## Anatomy
 - **Every kind:** a 2px kind line centred in the black frame, broken around the two edge labels (left: kind · subtype, reading up; right: OBBY CARD GAME · #number, reading down). All text starts on one 2.5em inset; small text has the black outline + halo.
-- **Mosje:** name + epithet top-left, HP top-right, an optional ABILITY box, 1–2 attacks (cost pips, name, damage, optional effect line), and a footer with Weak (type pip +20) and Retreat (any-pips, or Free). No kind line (only the faint rainbow line in the Confetti finish).
+- **Mosje:** name + epithet top-left, HP top-right, an optional ABILITY box, 1–2 attacks (cost pips, name, damage, optional effect line), and a footer with Weak (type pip +20) and Retreat (any-pips, or Free). No kind line, in any finish (Gandalf, 15 Dec 2026).
 - **Energy:** seigaiha over a glow in its type colour, a big pip, one rules line ("Attach 1 Energy per turn. Pays the … part or the any part of a cost."), the tag ENERGY.
 - **Special Energy:** art, amber kind line, a "Favourite of" line, the effect, the pays-only-any rule and the tag with the deck limit.
 - **Piecie / Snelle / Place:** cost top-left (hidden when 0), name, effect over the art, the kind tag bottom-left as plain text (no pill background).
