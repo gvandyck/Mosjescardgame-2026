@@ -3,6 +3,7 @@
 Exploration, not FINAL. Plain HTML/CSS/JS, no build step. Current state: `docs/proto-bench-v2/STATUS.md`.
 
 - `data/deck.json`: the 30 cards (after editing, run `node tools/make-deck-js.cjs`)
+- `img/card-thumbs/`: small pictures for the Card index (after adding or changing art, run `node tools/make-card-thumbs.cjs`)
 - `css/mosjes-ui.css`, `js/mosjes-cards.js`: the design system (copy, don't restyle)
 - `js/engine/`: rules engine (pure reducer, seeded RNG), `js/bot.js`: the bot
 - `css/game.css`: game screen layout
