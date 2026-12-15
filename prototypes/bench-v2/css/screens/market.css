@@ -38,6 +38,16 @@
 .mk-deal-t b { font: 800 17px/1.25 var(--font-head); }
 .mk-deal-t small { color: var(--ui-muted); font-size: 14px; }
 .mk-deal .btn { align-self: flex-start; margin-top: 8px; }   /* the price is on the button (7 Dec: the price once) */
+/* A phone: the 3 deals in one row you swipe (Gandalf, 15 Dec). Two fit, and a slice of the third shows there is more. */
+@media (max-width: 699px) {
+  .market-page { --deal-w: min(128px, calc(50vw - 54px)); }
+  .mk-deal-row { display: flex; gap: 10px; margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .mk-deal-row::-webkit-scrollbar { display: none; }
+  .mk-deal { flex: 0 0 min(210px, calc(50vw - 38px)); display: flex; flex-direction: column; gap: 10px; padding: 14px 8px; text-align: center; scroll-snap-align: start; box-shadow: none; }   /* the row would cut a shadow off in a straight line */
+  .mk-deal-t { flex: 1; align-self: stretch; align-items: center; }
+  .mk-deal-t b { font-size: 15px; overflow-wrap: anywhere; }
+  .mk-deal .btn { align-self: stretch; margin-top: auto; padding: 0 8px; }
+}
 .mk-sold { margin: 8px 0 0; color: var(--ui-faint); font-weight: 700; }
 
 /* your listings, history, offers on a card */
@@ -82,6 +92,12 @@
 .mk-players-none { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
 @media (min-width: 1100px) { .mk-players { --side-w: 216px; --offer-w: 128px; } }
 .mk-players-none p { margin: 0; color: var(--ui-muted); font-size: 14px; line-height: 1.4; }
+@media (max-width: 699px) {   /* nobody sells: a slim box, the button beside the text */
+  .mk-players:has(.mk-players-none) { margin-top: 0; padding: 12px 16px; }
+  .mk-players:has(.mk-players-none) .mk-hd { margin-bottom: 2px; }
+  .mk-players-none { flex-wrap: nowrap; }
+  .mk-players-none .btn { flex: none; }
+}
 
 /* Loose cards (7 Dec): one tile per card and finish, how many and one price. One sideways row on the board, a grid on a card's page. */
 .mk-loose { margin-top: 18px; min-width: 0; }

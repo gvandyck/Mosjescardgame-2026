@@ -14,7 +14,7 @@
   const E = () => global.MosjesEngine;
   const H = () => global.MosjesMarketHeat;
   const GRADES = [10, 9.5, 9, 8.5, 8, 7.5, 7, 6, 5];
-  const ui = { grade: '', finish: '', friend: '', type: '', forSale: false, sort: 'name', card: null, msg: '', all: false, fold: null, shelfAll: false, since: 0, visit: false, looseX: 0, playersX: 0 };
+  const ui = { grade: '', finish: '', friend: '', type: '', forSale: false, sort: 'name', card: null, msg: '', all: false, fold: null, shelfAll: false, since: 0, visit: false, looseX: 0, playersX: 0, dealsX: 0 };
   /* The board is long (71 cards): show the first few, then "Show all" (Gandalf, 4 Dec). */
   const FIRST = () => (global.matchMedia && global.matchMedia('(min-width: 1100px)').matches ? 24 : 12);
   const DEFAULTS = { grade: '', finish: '', friend: '', type: '', forSale: false, sort: 'name' };
@@ -68,13 +68,14 @@
      Room to read (7 Dec): the name, the grade, the rival's clock and one Buy button with the price on it; no seller, no "x min ago".
      The Daily Deals row is always the 3 house deals and midnight swaps them. Below it: what traders and friends put up. The big
      ones first, then newest. A rival may be after one: buy it before the clock runs out (js/market/rivals.js). */
-  const SHELF = 6;
+  /* A phone starts with 4, then "Show all" (Gandalf, 15 Dec: a shorter page). */
+  const SHELF = () => (global.matchMedia && global.matchMedia('(max-width: 699px)').matches ? 4 : 6);
   const loud = (o) => !!global.MosjesRivals && global.MosjesRivals.big(o, o.price);
   const sub = (o, now) => { const e = U().eye(o, now); return e ? '<small class="mk-eye">' + e + '</small>' : ''; };
   function shelfBlock(stock, now) {
     if (!stock.length) return '';
-    const sorted = stock.slice().sort((a, b) => loud(b) - loud(a)), list = ui.shelfAll ? sorted : sorted.slice(0, SHELF);
-    const long = stock.length > SHELF;   // open and shut from the header; open, also from the bottom (7 Dec)
+    const sorted = stock.slice().sort((a, b) => loud(b) - loud(a)), list = ui.shelfAll ? sorted : sorted.slice(0, SHELF());
+    const long = stock.length > SHELF();   // open and shut from the header; open, also from the bottom (7 Dec)
     const toggle = (cls) => '<button class="btn ' + cls + '" data-shelf aria-expanded="' + ui.shelfAll + '">' + (ui.shelfAll ? 'Show less' : 'Show all ' + stock.length) + '</button>';
     return '<section class="mk-shelf" aria-label="On the shelf"><div class="mk-hd"><h2>On the shelf</h2>' + (long ? toggle('small') : '<small>' + stock.length + (stock.length === 1 ? ' slab' : ' slabs') + '</small>') + '</div><ul>' +
       list.map((o) => '<li class="glass mk-offer mk-shelf-item"><button class="mk-look-btn" data-lookstock="' + esc(o.id) + '" aria-label="' + esc('Look closer: ' + U().cardName(o.cardId)) + '">' + S().slab(U().asSlab(o), { width: 'var(--offer-w)' }) + '</button>' +
@@ -152,6 +153,12 @@
     ui.msg = '';
     global.MosjesSideRow.wire(el.querySelector('.mk-loose'), ui.looseX, (x) => { ui.looseX = x; });
     global.MosjesSideRow.wire(el.querySelector('.mk-players'), ui.playersX, (x) => { ui.playersX = x; });
+    const deals = el.querySelector('.mk-deal-row');   // a phone swipes the deals: a redraw leaves them where they were
+    if (deals) {
+      deals.scrollLeft = ui.dealsX; deals.onscroll = () => { ui.dealsX = deals.scrollLeft; };
+      /* With the keyboard: a deal that is half off the screen slides in. Not on a tap: the button would move away from the finger. */
+      deals.addEventListener('focusin', (ev) => { if (deals.scrollWidth > deals.clientWidth && ev.target.matches(':focus-visible')) ev.target.closest('.mk-deal').scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+    }
     if (!board.error) U().visited(p.id, now);
     tick(el);
     const fresh = wd.deals.filter((d) => d.isNew).map((d) => d.id);
@@ -288,7 +295,7 @@
     };
   }
 
-  Shell.route('market', { render: (el) => { ui.visit = true; ui.all = false; ui.shelfAll = false; ui.looseX = 0; ui.playersX = 0; ui.fold = null; return renderBoard(el); }, needsPlayer: true });
+  Shell.route('market', { render: (el) => { ui.visit = true; ui.all = false; ui.shelfAll = false; ui.looseX = 0; ui.playersX = 0; ui.dealsX = 0; ui.fold = null; return renderBoard(el); }, needsPlayer: true });
   Shell.route('market-card', { render: renderCard, needsPlayer: true });
   global.MosjesMarketScreens = { ui, live, bar, tabs, trendBanner, msg, say, buyBox, confirmBuy, open: (cardId) => { ui.card = cardId; Shell.go('market-card'); } };
 })(window, window.Shell, window.MosjesSave);
