@@ -88,7 +88,8 @@
     UI.st.wear = worn;
     /* Slab Market meta bonus (2 Dec): every card in the winning deck gets a little Heat. */
     heat(s);
-    if (mode === 'bot') UI.st.reward = Object.assign({ result, total: me.coins, wins: me.stats.wins, losses: me.stats.losses, xp, level: global.MosjesLevel.info(me) }, got);
+    const rec = global.MosjesWinRecord.of(me);   // the same total as Home
+    if (mode === 'bot') UI.st.reward = Object.assign({ result, total: me.coins, wins: rec.wins, losses: rec.losses, xp, level: global.MosjesLevel.info(me) }, got);
   };
 
   function heat(s) { if (global.MarketService && (s.winner === 0 || s.winner === 1)) global.MarketService.battleWon(cardIds(s.players[s.winner])); }

@@ -97,8 +97,7 @@
     const p = Save.current(), me = Save.me(), w = global.MosjesWorth.of(me);
     const all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [];
     const owned = global.MosjesOwned.count(me, all);
-    const st = me.stats || {};
-    const record = st.games ? plural(st.wins | 0, 'win', 'wins') + ' · ' + plural(st.losses | 0, 'loss', 'losses') : 'No games played yet';
+    const record = global.MosjesWinRecord.text(global.MosjesWinRecord.of(me));
     el.innerHTML = '<div class="shell-page profile-page">' + global.MosjesHead.bar({ title: 'Profile', cls: 'pf-bar', coins: me.coins }) +
       '<div class="pf-main"><section class="glass pf-hero"><a href="#looks" aria-label="Change your picture">' + global.MosjesPics.mine(p.name, 'av-hero') + '</a>' +
       '<div class="pf-who"><h2>' + esc(p.name) + '</h2><p>' + owned + ' / ' + all.length + ' different cards · ' + record + '</p></div>' +
@@ -181,7 +180,7 @@
   }
   function friendView(el, f, key) {
     if (!f) { el.innerHTML = '<div class="shell-page profile-page">' + global.MosjesHead.bar({ title: 'Profile', back: 'profile', cls: 'pf-bar' }) + '<section class="glass pf-top"><p class="pf-empty">That profile isn’t available.</p></section></div>'; return; }
-    const record = f.games ? plural(f.wins, 'win', 'wins') + ' · ' + plural(f.losses, 'loss', 'losses') : 'No games played yet';
+    const record = global.MosjesWinRecord.text(f);
     el.innerHTML = '<div class="shell-page profile-page friend">' + global.MosjesHead.bar({ title: f.name, back: 'profile', cls: 'pf-bar' }) +
       '<section class="glass pf-hero">' + global.MosjesPics.friend(key, f.name, 'av-hero') +
       '<div class="pf-who"><h2>' + esc(f.name) + '</h2><p>' + (f.owned | 0) + ' / ' + (f.total | 0) + ' different cards · ' + record + '</p></div>' +

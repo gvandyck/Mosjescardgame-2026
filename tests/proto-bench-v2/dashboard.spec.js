@@ -220,3 +220,22 @@ test.describe('Desktop 1920x1080', () => {
     expect(errors).toEqual([]);
   });
 });
+
+// Gandalf, 15 Dec 2026: "Count everything": own games and Auto battles are one record, on Home and on the Profile.
+for (const [name, opt] of [['phone', PIXEL], ['desktop', { viewport: { width: 1920, height: 1080 } }]]) {
+  test.describe('Win record, ' + name, () => {
+    test.use(opt);
+    test('Home and the Profile add the Auto battles', async ({ page }) => {
+      const errors = await loggedIn(page);
+      await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.stats = { games: 1, wins: 0, losses: 1, auto: { wins: 29, losses: 13, draws: 0 } }; }));
+      await page.reload();
+      await expect(k(page, 'record')).toHaveText('29 wins · 14 losses');
+      if (SHOTS) { await page.waitForTimeout(1500); await page.screenshot({ path: SHOTS + '/record-home-' + name + '.png' }); }
+      await page.goto(URL + '#profile');
+      await expect(page.locator('#screen .pf-who p')).toContainText('29 wins · 14 losses');
+      if (SHOTS) { await page.waitForTimeout(1500); await page.screenshot({ path: SHOTS + '/record-profile-' + name + '.png' }); }
+      await noSideScroll(page);
+      expect(errors).toEqual([]);
+    });
+  });
+}

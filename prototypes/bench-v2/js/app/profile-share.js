@@ -4,6 +4,7 @@
      { name, updatedAt, worth {total, cards, slabs, coins}, owned, total, slabs, wins, losses, games, packsOpened, showcase [≤3 slabs] }.
      worth is the collection only (14 Dec: friends must not see your wallet): total = cards + slabs, coins always 0. The
      coins field stays because firestore.rules and tabs opened before that day expect it.
+     wins, losses and games are own games + Auto battles together since 15 Dec (js/app/win-record.js): add nothing to them.
      (packsOpened since 7 Dec: profiles published before that don't have it.)
      Since 8 Dec also level and xpSplit { duelist, trader, collector } in percent (js/app/level.js), when you have XP.
      Everyone signed in reads them; only you write yours (firestore.rules). Your real save stays private.
@@ -22,14 +23,14 @@
 
   /* The public summary of a player: their Profile's numbers, without the coins. */
   function summary(p) {
-    const W = global.MosjesWorth.of(p), all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [], st = p.stats || {};
+    const W = global.MosjesWorth.of(p), all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [], rec = global.MosjesWinRecord.of(p);
     const show = global.MosjesProfile ? global.MosjesProfile.chosen(p) : [];
     const lv = global.MosjesLevel && p.xp ? global.MosjesLevel.info(p) : null;
     return Object.assign(lv ? { level: lv.level, xpSplit: lv.split } : {}, {
       name: String(p.name || '?').slice(0, 20), updatedAt: Date.now(),
       worth: { total: int(W.cards.coins) + int(W.slabs.coins), cards: int(W.cards.coins), slabs: int(W.slabs.coins), coins: 0 },
       owned: global.MosjesOwned.count(p, all), total: all.length, slabs: (p.slabs || []).length,
-      wins: int(st.wins), losses: int(st.losses), games: int(st.games), packsOpened: int(global.MosjesPacksOpened.of(p)),
+      wins: rec.wins, losses: rec.losses, games: rec.games, packsOpened: int(global.MosjesPacksOpened.of(p)),
       showcase: show.map((x) => {
         const s = x.s, o = { cardId: s.cardId, grade: +s.grade, finish: s.finish || (s.holo ? 'holo' : 'normal'), cert: Number.isInteger(s.cert) && s.cert >= 0 ? s.cert : 0 };
         if (s.topper && Number.isInteger(s.topper.no) && s.topper.no > 0) o.no = s.topper.no;   // a 10's "No."

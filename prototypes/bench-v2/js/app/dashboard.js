@@ -34,12 +34,12 @@
       deckName: deckName(me),
       deckSize: Array.isArray(me.deck) && global.MosjesDeck ? global.MosjesDeck.size(me) : 30,
       deckCheck: Array.isArray(me.deck) && global.MosjesDeck ? global.MosjesDeck.check(me) : { ok: true, reasons: [] },
-      stats: me.stats };
+      record: global.MosjesWinRecord.of(me) };
   }
 
   const W = () => global.MosjesLobbyWide;
   function hero(p, s) {
-    const st = s.stats.games ? plural(s.stats.wins, 'win', 'wins') + ' · ' + plural(s.stats.losses, 'loss', 'losses') : 'No games played yet';
+    const st = global.MosjesWinRecord.text(s.record);
     return '<section class="dash-hero hero-battle">' +
       '<img class="hero-art" src="' + ART(HERO_ART) + '" alt="Gandoe, The Destroyer">' +
       '<div class="hero-copy"><p class="eyebrow">Battle</p><h2>Hi, ' + esc(p.name) + '</h2>' + xpLine() +

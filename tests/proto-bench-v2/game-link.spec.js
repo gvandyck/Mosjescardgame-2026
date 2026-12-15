@@ -68,10 +68,12 @@ test('Phone: #game/bot starts at once with your name; a win and a loss add coins
   expect(seeds.win).toBeTruthy();
   expect(seeds.loss).toBeTruthy();
 
+  await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.stats.auto = { wins: 5, losses: 2, draws: 0 }; }));
   await page.evaluate((seed) => window.__bench.start(seed, 'bot'), seeds.win);
   expect(await finish(page)).toBe(0);
   const end = page.locator('#layer .panel.end');
   await expect(end).toContainText('You win!');
+  await expect(end.locator('.reward')).toContainText('6 wins, 2 losses');   // the same total as Home: Auto battles count (15 Dec)
   await expect(end.locator('.reward')).toContainText('+200 coins');
   expect(await me(page)).toMatchObject({ coins: 700, stats: { games: 1, wins: 1, losses: 0 } });
   if (SHOTS) await page.screenshot({ path: SHOTS + '/end-phone.png' });

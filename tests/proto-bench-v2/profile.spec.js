@@ -142,7 +142,7 @@ test('Profile: friends are listed; tapping one opens their profile (worth, recor
       p.copies = { [ids.rare]: [{ finish: 'normal', scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 3 } }] };
       window.MosjesCopies.sync(p);
       p.slabs.push({ id: 'ss1', cardId: ids.rare, grade: 10, finish: 'holo', at: 1, cert: 5 });
-      p.stats = { games: 4, wins: 3, losses: 1, packsOpened: 12 };
+      p.stats = { games: 4, wins: 3, losses: 1, packsOpened: 12, auto: { wins: 10, losses: 5, draws: 0 } };
     });
     S.use(S.findByName('Gandalf').id);
   }, ids);
@@ -160,7 +160,7 @@ test('Profile: friends are listed; tapping one opens their profile (worth, recor
   await friend.click();
   await expect(page.locator('#screen .profile-page.friend')).toHaveCount(1);
   await expect(page.locator('#screen .pf-who h2')).toHaveText('Sander');
-  await expect(page.locator('#screen .pf-who p')).toContainText('3 wins · 1 loss');
+  await expect(page.locator('#screen .pf-who p')).toContainText('13 wins · 6 losses');   // own games + Auto battles (15 Dec)
   await expect(page.locator('#screen .pf-total small')).toHaveText('Collection worth');
   await expect(page.locator('#screen [data-k=total]')).toHaveText(num(collection));
   await expect(page.locator('#screen .pf-total span')).toHaveText('cards + slabs');
