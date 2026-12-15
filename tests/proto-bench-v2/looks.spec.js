@@ -51,7 +51,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page).toHaveURL(/#looks$/);
       await expect(page.locator('.lk-grid.pics .lk-ware')).toHaveCount(11);     // your letter + 10 pictures
       await expect(page.locator('.lk-grid.frames .lk-ware')).toHaveCount(3);
-      await expect(page.locator('.lk-grid.mats .lk-ware')).toHaveCount(4);      // only the Places that have art
+      await expect(page.locator('.lk-grid.mats .lk-ware')).toHaveCount(6);      // only the Places that have art
       await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.looks img')].every((i) => i.complete && i.naturalWidth > 0))).toBe(true);
       expect(await noSideScroll(page)).toBe(true);
       await shot(page, 'looks-shop-' + name, { fullPage: true });
@@ -65,7 +65,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('[data-lk="pic-snow"] small')).toHaveText('Wearing');
 
       await page.locator('[data-lk="frame-holo"]').click();
-      await page.getByRole('button', { name: 'Rent for 100.000 a week' }).click();
+      await page.getByRole('button', { name: 'Rent for 10.000 a week' }).click();
       const card = page.locator('.rentcard');
       await expect(card.locator('.rc-tag')).toHaveText('Rented');
       await expect(card.locator('small')).toHaveText('7 days left');
@@ -76,14 +76,14 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(card.locator('.rc-toggle')).toHaveAttribute('aria-checked', 'false');
       await expect(card).toContainText('Ends on ');
       await card.locator('.rc-toggle').click();
-      await expect(card).toContainText('Next payment: 100.000 on ');
+      await expect(card).toContainText('Next payment: 10.000 on ');
 
       await page.locator('#screen .app-back').click();
       await page.locator('[data-lk="mat-gym"]').click();
       await page.getByRole('button', { name: 'Buy for 10.000' }).click();
       const p = await me(page);
       expect(p.flex.wear).toEqual({ pic: 'pic-snow', frame: 'frame-holo', mat: 'mat-gym' });
-      expect(p.coins).toBe(488250);
+      expect(p.coins).toBe(578250);
       expect(errors).toEqual([]);
     });
 
@@ -92,29 +92,29 @@ for (const [name, viewport, mobile] of SIZES) {
       await page.evaluate(() => window.MosjesSave.changeMe((p) => {
         window.MosjesFlexShop.get(p, 'frame-wavey', { level: 31, now: Date.now() });
         p.flex.rent['frame-wavey'].due = Date.now() + 3600e3;
-        p.coins = 48250;
+        p.coins = 8250;
       }));
       await open(page, 'store');
       await expect(page.locator('.lk-door small')).toHaveText('Rent due soon: not enough coins');
       await open(page, 'looks');
       await expect(page.locator('.rentcard .rc-tag')).toHaveText(/^Rent due (today|tomorrow)$/);
-      await expect(page.locator('.rc-warn')).toHaveText('You have 48.250. The next week costs 100.000.');
+      await expect(page.locator('.rc-warn')).toHaveText('You have 8.250. The next week costs 10.000.');
       await shot(page, 'looks-warn-' + name);
       await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.flex.rent['frame-wavey'].due = Date.now() - 3600e3; }));
       await open(page, 'store'); await open(page, 'looks');
       await expect(page.locator('.rentcard .rc-tag')).toHaveText('Gone');
       await expect(page.locator('.rentcard')).toContainText('Your picture stays.');
-      await expect(page.getByRole('button', { name: 'Rent again · 100.000' })).toBeDisabled();
+      await expect(page.getByRole('button', { name: 'Rent again · 10.000' })).toBeDisabled();
       await shot(page, 'looks-gone-' + name);
       // With the coins back, "Rent again" asks first, and you wear it again.
-      await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.coins = 150000; }));
+      await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.coins = 15000; }));
       await open(page, 'store'); await open(page, 'looks');
-      await page.getByRole('button', { name: 'Rent again · 100.000' }).click();
-      expect((await me(page)).coins).toBe(150000);
-      await page.getByRole('button', { name: 'Pay 100.000' }).click();
+      await page.getByRole('button', { name: 'Rent again · 10.000' }).click();
+      expect((await me(page)).coins).toBe(15000);
+      await page.getByRole('button', { name: 'Pay 10.000' }).click();
       await expect(page.locator('.rentcard')).toHaveCount(0);
       const after = await me(page);
-      expect(after.coins).toBe(50000);
+      expect(after.coins).toBe(5000);
       expect(after.flex.wear.frame).toBe('frame-wavey');
       expect(after.flex.gone).toBeUndefined();
       expect(errors).toEqual([]);
