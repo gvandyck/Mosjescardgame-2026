@@ -93,7 +93,7 @@
     const c = s.latest && cardById(s.latest.cardId);
     const slab = s.latest
       ? slabThumb(c, s.latest.finish) +
-        '<span>Latest slab: <b data-k="latest">' + esc(c ? c.name : s.latest.cardId) + ' · ' + esc(typeof s.latest.grade === 'number' ? 'Grade ' + s.latest.grade : s.latest.grade) + '</b></span>'
+        '<span>Latest slab: <b data-k="latest">' + esc(global.MosjesMarketUI.cardName(s.latest.cardId)) + ' · ' + esc(typeof s.latest.grade === 'number' ? 'Grade ' + s.latest.grade : s.latest.grade) + '</b></span>'
       : '<span data-k="latest">No slabs yet. Grade a card to see it here.</span>';
     return '<a class="dslab" href="#slabs">' + slab + '</a>';
   }

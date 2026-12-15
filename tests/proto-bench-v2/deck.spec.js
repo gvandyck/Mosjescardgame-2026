@@ -173,3 +173,31 @@ test('Phone 412: the deck drawer, no side-scroll', async ({ page }) => {
   if (SHOTS) await page.screenshot({ path: SHOTS + '/deck-phone-closed.png' });
   expect(errors).toEqual([]);
 });
+
+// Gandalf, 15 Dec 2026: two rows both said "Gandoe": one is The Destroyer, one The Cloude Wizard.
+for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['phone', { width: 412, height: 915 }]]) {
+  test('Deck list, ' + name + ': Mosjes with the same first name show their title', async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const errors = await start(page);
+    await page.evaluate(() => window.MosjesSave.changeMe((p) => {
+      ['gandoe-cloude-wizard', 'gandoe-destroyer', 'martin-precision-driver', 'coert-tech-savant', 'dj-8020'].forEach((id) => {
+        for (let i = 0; i < 2; i++) window.MosjesCopies.add(p, id, 'holo');
+        window.MosjesDeck.add(p, id); window.MosjesDeck.add(p, id);
+      });
+    }));
+    await page.evaluate(() => window.Shell.go('deck'));
+    if (name === 'phone') await page.locator('.deck-panel > summary').click();
+    const rows = page.locator('.deck-panel .dr-name');
+    await expect(rows.filter({ hasText: 'Gandoe' })).toHaveText(['Gandoe The Cloude Wizard', 'Gandoe The Destroyer']);
+    const all = await rows.allTextContents();
+    expect(new Set(all).size).toBe(all.length);   // no two rows read the same
+    expect(await rows.evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth).length)).toBe(0);   // nothing cut off
+    await expect(page.locator('.deck-panel [data-deck-rm=gandoe-destroyer]')).toHaveAttribute('aria-label', 'Take one Gandoe · The Destroyer out');
+    if (SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: SHOTS + '/names-deck-' + name + '.png' }); }
+    await page.evaluate(() => window.Shell.go('profile'));
+    await expect(page.locator('#screen .pf-name small', { hasText: 'The Destroyer · Card' }).first()).toBeVisible();
+    if (SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: SHOTS + '/names-profile-' + name + '.png' }); }
+    await noSideScroll(page);
+    expect(errors).toEqual([]);
+  });
+}

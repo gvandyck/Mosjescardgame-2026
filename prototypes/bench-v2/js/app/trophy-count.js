@@ -30,6 +30,11 @@
     }
   }
 
+  /* A card taken back from the grader ungraded (js/app/grade-cancel.js): it was counted when you sent it. */
+  function cancelled(p) {
+    if (saved(p) > 0) p.stats = Object.assign({}, p.stats, { graded: p.stats.graded - 1 });
+  }
+
   /* Once, on MosjesLedger.on: the ledger sends every coin change as an event { kind: reason, coins: delta }. */
   let heard = null;
   function listen() {
@@ -40,6 +45,6 @@
     return true;
   }
 
-  g.MosjesTrophyCount = { graded, seed, seeded, coins, listen };
+  g.MosjesTrophyCount = { graded, seed, seeded, coins, cancelled, listen };
   listen();   // ledger.js is loaded long before this file
 })(typeof window !== 'undefined' ? window : globalThis);

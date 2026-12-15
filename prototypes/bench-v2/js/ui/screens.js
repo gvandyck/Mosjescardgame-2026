@@ -73,7 +73,7 @@
       const list = st.wear;
       if (!list) return '';
       if (!list.length) return '<p class="wear-note">Your cards came through this game without a scratch.</p>';
-      return '<p class="wear-note"><b>Wear:</b> ' + list.map((x) => esc(E.defs[x.id].name) + ' (' + PART[x.part] + ' ' + x.from + ' → ' + x.to + ')').join(', ') + '</p>';
+      return '<p class="wear-note"><b>Wear:</b> ' + list.map((x) => esc(window.MosjesMarketUI.cardName(x.id)) + ' (' + PART[x.part] + ' ' + x.from + ' → ' + x.to + ')').join(', ') + '</p>';
     }
     draw();
   };
