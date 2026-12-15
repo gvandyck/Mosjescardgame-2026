@@ -30,7 +30,8 @@
 .dr-card { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 6px; align-items: baseline; padding: 6px 8px; border: 0; border-radius: 8px; background: var(--ui-wash, rgba(255,255,255,.05)); color: var(--ui-text); text-align: left; cursor: pointer; font: 600 14px/1.2 var(--font-body); }
 .dr-card:hover { background: var(--ui-wash-2, rgba(255,255,255,.1)); }
 .dr-n { font-weight: 800; }
-.dr-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dr-name { overflow-wrap: anywhere; }
+.dr-name small { display: block; color: var(--ui-muted); font: 500 12px/1.3 var(--font-body); }
 .dr-cond { color: var(--ui-faint); font-size: 12px; white-space: nowrap; }
 .dr-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--ui-line); background: var(--ui-panel-strong); color: var(--ui-text); font: 800 18px/1 var(--font-head); cursor: pointer; }
 .dr-btn[aria-disabled="true"] { opacity: .35; }

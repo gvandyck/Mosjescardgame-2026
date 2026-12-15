@@ -25,7 +25,7 @@
     const all = { kinds: has.kinds.map((k) => k[0]) };
     const st = fresh(all);
     const name = {}, number = {};
-    global.MOSJES_DECK.cards.forEach((c) => { name[c.id] = c.name; number[c.id] = c.number || 0; });
+    global.MOSJES_DECK.cards.forEach((c) => { name[c.id] = global.MosjesMarketUI.cardName(c.id); number[c.id] = c.number || 0; });
     let cur = [];   // what the list shows right now: the only thing a yes can sell
 
     const filter = () => ({ maxGrade: st.maxGrade, finishes: st.finishes, kinds: st.kinds.length === all.kinds.length ? null : st.kinds });

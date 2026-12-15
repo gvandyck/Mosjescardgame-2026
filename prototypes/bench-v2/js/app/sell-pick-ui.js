@@ -58,7 +58,7 @@
   async function sell(el, redraw) {
     const t = Pick().total(Save().me());
     if (!t.copies) return;
-    const w = Pick().warnings(Save().me()), name = (id) => { const d = global.MosjesEngine && global.MosjesEngine.def(id); return esc(d ? d.name : id); };
+    const w = Pick().warnings(Save().me()), name = (id) => esc(global.MosjesMarketUI.cardName(id));
     const warn = (w.last.length ? '<p class="sell-warn"><b>⚠ Your last copy:</b> after this you have no ' + w.last.map(name).join(', ') + ' left.</p>' : '') +
       (w.deck.length ? '<p class="sell-warn"><b>⚠ In your deck:</b> ' + w.deck.map(name).join(', ') + ' leave' + (w.deck.length === 1 ? 's' : '') + ' your deck too.</p>' : '');
     const yes = await global.MosjesConfirm.open({ title: 'Sell ' + t.copies + ' cop' + (t.copies === 1 ? 'y' : 'ies') + '?', ok: 'Sell for ' + t.coins,
