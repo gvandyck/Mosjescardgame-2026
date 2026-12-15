@@ -280,6 +280,16 @@ describe('New Piecies', () => {
     c = E.apply(c, { type: 'endTurn' });
     expect(E.attackInfo(c, 1)[1].calc.total).toBe(60 - 20);
   });
+  it('Laat me chillen! stacks: every copy takes off 20 more, for one turn only', () => {
+    let s = board({ active: mos('jeffrey-strongman'), hand: ['laat-me-chillen', 'laat-me-chillen', 'laat-me-chillen'] }, { active: mos('jeffrey-strongman', ['P', 'P', 'P']) });
+    s = play(play(s, 'laat-me-chillen'), 'laat-me-chillen');
+    expect(s.log[s.log.length - 1].text).toContain('takes 40 less damage');
+    s = E.apply(s, { type: 'endTurn' });
+    expect(E.attackInfo(s, 1)[1].calc.total).toBe(60 - 40);
+    s = E.apply(E.apply(s, { type: 'endTurn' }), { type: 'play', uid: hand(s, 0, 'laat-me-chillen'), pay: [] });   // a new turn starts at 20 again
+    s = E.apply(s, { type: 'endTurn' });
+    expect(E.attackInfo(s, 1)[1].calc.total).toBe(60 - 20);
+  });
   it('Harde Didde Knocks Out a Mosje with 30 HP or less left', () => {
     const s = board({ active: mos('jeffrey-strongman', ['P']), hand: ['harde-didde'] }, { active: mos('youri-speedrunner', [], 40), bench: [mos('coert-tech-savant')] });
     expect(E.playInfo(s, 0, s.players[0].hand[0]).targets).toEqual([s.players[1].active.uid]);

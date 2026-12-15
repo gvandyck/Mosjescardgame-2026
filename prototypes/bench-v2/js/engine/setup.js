@@ -105,10 +105,13 @@
     E.startTurn(s, E.other(p));
   };
 
+  /* Laat me chillen! stacks (Gandalf, 15 Dec 2026): 20 less damage per copy played for that turn (chillN copies). */
+  E.chillCut = (m) => 20 * (m.chillN || 1);
+
   /* Put a Mosje card into play. boosts: [[label, n]] for this turn. shieldOn / chillOn: the turn a protection works.
      lock: { name, turn } = can't use that attack on that turn. nextBoost: { turn, n } (Scroll Gokken). */
   E.toPlay = (inst) => ({ uid: inst.uid, id: inst.id, finish: inst.finish, damage: 0, energy: [], tools: [], boosts: [], movedUp: false, cantRetreatOn: -1,
-    shieldOn: -1, chillOn: -1, lock: null, nextBoost: null, abilityOn: -1,
+    shieldOn: -1, chillOn: -1, chillN: 0, lock: null, nextBoost: null, abilityOn: -1,
     hyperOn: -1, extraAttack: false, crashOn: -1, tiredOn: -1, endDamage: 0, endFrom: '' });
 
   /* A Mosje leaves the Active spot (retreat, switch): "next turn" locks on itself end. */

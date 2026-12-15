@@ -61,7 +61,7 @@
     if (dd.id === 'michelle-iron-tuk') sub('Iron Tuk', 10);
     def.tools.forEach((t) => { if (PETS[t.id]) sub(E.nm(t), E.petReduction(t.id, def)); });
     if (def.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(def, ['Coert'])) sub("Coert's Bong", 20);
-    if (def.chillOn === s.turn) sub('Laat me chillen!', 20);
+    if (def.chillOn === s.turn) sub('Laat me chillen!' + (def.chillN > 1 ? ' ×' + def.chillN : ''), E.chillCut(def));
     E.setGuards(s, def, sub);
     if (opts.minus) sub('Blaze Grenade', opts.minus);
     let total = Math.max(0, first + plus - minus);
