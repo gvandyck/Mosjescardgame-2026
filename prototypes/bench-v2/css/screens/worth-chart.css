@@ -1,0 +1,26 @@
+/* Bench v2: the timeline in the Account worth panel on Home (js/app/worth-chart.js). One gold line; the rest stays quiet. */
+.wchart { --wc-gut: 62px; position: relative; display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 124px; padding-left: var(--wc-gut); padding-right: 18px; }
+.wc-plot { position: relative; flex: 1; }
+.wc-row { position: absolute; left: 0; right: 0; height: 1px; background: color-mix(in srgb, var(--ui-text) 9%, transparent); }
+.wc-row b { position: absolute; right: 100%; top: 0; margin-right: 12px; transform: translateY(-50%); white-space: nowrap; }
+.wc-row b, .wc-days i { font: 600 11px/1 var(--font-body); color: var(--ui-muted); }
+.wc-days { position: relative; height: 11px; }
+.wc-days i { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.wc-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.wc-plot path { fill: none; stroke: var(--ui-coin); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.wc-plot stop { stop-color: var(--ui-coin); stop-opacity: .28; }
+.wc-plot stop:last-child { stop-opacity: 0; }
+
+/* A day: its dot, and a column as wide as the day that shows the number when you point at it. */
+.wc-day { position: absolute; top: -10px; bottom: -22px; transform: translateX(-50%); }
+.wc-day > i { position: absolute; left: 50%; top: calc(10px + (100% - 32px) * var(--yn, 0)); width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--ui-coin); }
+.wc-day.now > i { width: 12px; height: 12px; margin: -6px 0 0 -6px; box-shadow: 0 0 14px var(--ui-coin); }
+.wc-day::before { content: ""; position: absolute; left: 50%; top: 10px; bottom: 22px; width: 1px; background: color-mix(in srgb, var(--ui-text) 30%, transparent); opacity: 0; }
+.wc-day em { position: absolute; z-index: 2; left: 50%; bottom: calc(100% + 2px); transform: translateX(-50%); display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; border-radius: 12px;
+  background: var(--ui-solid, #0d0b14); box-shadow: 0 8px 24px rgba(0,0,0,.45); font-style: normal; white-space: nowrap; pointer-events: none; opacity: 0; }
+.wc-day.at-left em { left: 0; transform: none; }
+.wc-day.at-right em { left: auto; right: 0; transform: none; }
+.wc-day em b { font: 800 16px/1 var(--font-head); color: var(--ui-text); }
+.wc-day em small { font: 600 11.5px/1 var(--font-body); color: var(--ui-muted); }
+.wc-day:hover { z-index: 3; }
+.wc-day:hover::before, .wc-day:hover em { opacity: 1; }

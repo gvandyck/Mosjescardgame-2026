@@ -14,15 +14,15 @@
   .dash-right .dwheel .wheel-row { justify-content: center; gap: 32px; }
   .dash-right .dwheel .wheel-side { flex: 0 1 auto; }
 
-  .dworth { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px; align-items: center; padding: 20px 28px; text-decoration: none; color: var(--ui-text); }
+  .dworth { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 40px; align-items: center; padding: 20px 28px; text-decoration: none; color: var(--ui-text); }
   .dworth:hover { background: var(--ui-panel-strong); }
+  .dworth p.dworth-big, .dworth p.dworth-diff { margin-top: 6px; }
   .dworth-big { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; font: 800 46px/1 var(--font-head); white-space: nowrap; }
   .dworth-big .coin-ico { width: 33px; height: 33px; margin: -1.5px; }
   .dworth-diff { margin: 8px 0 0; font: 700 13px/1 var(--font-head); color: var(--ui-muted); }
   .dworth-diff.up { color: var(--ui-coin); }
-  .dworth-line .mk-spark { height: 74px; }
-  .dworth-line .mk-spark path { stroke: var(--ui-coin); stroke-width: 3; }
-  .dworth-parts { display: flex; justify-content: flex-end; gap: 28px; margin-top: 8px; }
-  .dworth-parts small { margin-right: 8px; font: 600 11px/1 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ui-muted); }
+  .dworth-parts { display: flex; gap: 24px; margin-top: 16px; }
+  .dworth-line { align-self: stretch; }
+  .dworth-parts small { display: block; margin-bottom: 5px; font: 600 11px/1 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ui-muted); }
   .dworth-parts b { font: 800 15px/1 var(--font-head); }
 }
