@@ -64,6 +64,14 @@
 .coll-sort .chip { min-height: 44px; padding: 0 14px; font-size: 13.5px; cursor: pointer; }
 .coll-sort .chip.on { background: var(--ui-text); color: var(--ui-accent-text); border-color: var(--ui-text); }
 .coll-sort .sort-dir { font-style: normal; }
+/* The type row under Mosjes / Piecies (js/app/coll-filter.js): its own line. On a phone one line that swipes, up to the screen's edges. */
+#screen .coll-tools .coll-types { flex: 0 0 100%; order: 2; }
+@media (max-width: 1099px) {
+  #screen .coll-tools .coll-types { flex: 0 0 calc(100% + 32px); margin: 0 -16px; padding: 0 16px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .coll-types::-webkit-scrollbar { display: none; }
+  .coll-types .chip { flex: none; }
+  .coll-tools .coll-sort .chip { padding: 0 11px; }   /* # Value Rarity Name on one line at 360 wide */
+}
 .coll-sort > span { color: var(--ui-faint); font: 700 11px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; margin-right: 2px; }
 
 /* The grid: 3 columns on the phone. Each card fills its cell (container query width). */

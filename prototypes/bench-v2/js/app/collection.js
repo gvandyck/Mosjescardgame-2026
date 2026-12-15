@@ -17,6 +17,23 @@
     ['missing', 'Missing', null]
   ];
   let filter = 'all';
+  /* More ways to find a card (Gandalf, 15 Dec). cardType: the second row under Mosjes and Piecies (js/app/coll-filter.js).
+     ownedOnly: in Edit deck, no question marks. Sell cards keeps its own simpler chips: there both wait. */
+  let cardType = '', ownedOnly = false;
+  const typeNow = () => (selling() ? '' : cardType);
+  const ownedNow = () => deckMode && ownedOnly;
+  function pickFilter(k) {
+    if (k !== filter) cardType = '';
+    filter = k;
+    if (k === 'missing') ownedOnly = false;   // the two are opposites
+  }
+  function flipOwned() {
+    ownedOnly = !ownedOnly;
+    if (ownedOnly && filter === 'missing') filter = 'all';
+  }
+  /* Does the grid show this card? The big card's ‹ › goes by the same rule. */
+  const matches = (p, c) => (filter === 'missing' ? !global.MosjesOwned.has(p, c.id) : FILTERS.find((x) => x[0] === filter)[2](c)) &&
+    (!typeNow() || global.MosjesCollFilter.is(c, typeNow())) && (!ownedNow() || global.MosjesOwned.has(p, c.id));
   let sort = 'number';   // js/app/coll-sort.js (Gandalf, 6 Dec): # / Value / Rarity
   const selling = () => !!(sellUI() && sellUI().isOn() && global.MosjesSellPick);
   /* Sell cards has its own sort choice (Gandalf, 7 Dec: "you need to sort while selecting"): the same chips as the
@@ -125,16 +142,17 @@
   function chips() {
     const S = sellUI();
     return '<div class="coll-tools"><div class="coll-chips" role="group" aria-label="Show">' + FILTERS.map(([k, label]) =>
-      '<button class="chip' + (k === filter ? ' on' : '') + '" data-filter="' + k + '" aria-pressed="' + (k === filter) + '">' + label + '</button>').join('') + '</div>' +
-      (global.MosjesCollSort ? global.MosjesCollSort.bar(global.MosjesCollSort.SORTS, sortNow(), turnedNow()) : '') +
+      '<button class="chip' + (k === filter ? ' on' : '') + '" data-filter="' + k + '" aria-pressed="' + (k === filter) + '">' + label + '</button>').join('') +
+      (deckMode ? '<button class="chip' + (ownedOnly ? ' on' : '') + '" data-owned-only aria-pressed="' + ownedOnly + '" aria-label="Owned only">Owned</button>' : '') + '</div>' +
+      (selling() ? '' : global.MosjesCollFilter.bar(global.MosjesCollFilter.types(CARDS, filter), cardType)) +
+      (global.MosjesCollSort ? global.MosjesCollSort.bar(selling() ? global.MosjesCollSort.SORTS : global.MosjesCollSort.CARD_SORTS, sortNow(), turnedNow()) : '') +
       (S && !S.isOn() ? S.toggle() : '') + '</div>' + (S ? S.doneLine() : '');
   }
 
   function grid(p) {
-    const f = FILTERS.find((x) => x[0] === filter);
-    const list = sorted(CARDS.filter((c) => (filter === 'missing' ? !global.MosjesOwned.has(p, c.id) : f[2](c))), p);
+    const list = sorted(CARDS.filter((c) => matches(p, c)), p);
     if (!list.length) {
-      return '<p class="coll-empty">' + (filter === 'missing' ? 'Nothing missing: you have every card.' : 'No cards here yet.') + '</p>';
+      return '<p class="coll-empty">' + (filter === 'missing' ? 'Nothing missing: you have every card.' : ownedNow() ? 'You own none of these yet.' : 'No cards here yet.') + '</p>';
     }
     return '<div class="coll-grid">' + list.map((c) => {
       const n = p.collection[c.id] || 0;
@@ -185,9 +203,9 @@
   /* Previous / next card in the viewer (Gandalf, 6 Dec: "its annoying having to zoom out/in per card"): the cards you own,
      in the grid's order and filter (Missing shows none, so then all you own). Wraps around at the ends. */
   function navList() {
-    const p = Save.me(), f = FILTERS.find((x) => x[0] === filter);
+    const p = Save.me();
     const own = CARDS.filter((c) => p.collection[c.id] > 0);
-    const shown = filter === 'missing' ? own : own.filter((c) => f[2](c));
+    const shown = filter === 'missing' ? own : own.filter((c) => matches(p, c));
     return sorted(shown, p).map((c) => c.id);
   }
   const stepBtn = (d, label, sign) => '<button class="btn nav-step" data-step="' + d + '" aria-label="' + label + '">' + sign + '</button>';
@@ -244,6 +262,7 @@
     const p = Save.me(), slabs = slabList(p), dm = deckMode && global.MosjesDeckUI;
     const keep = el.querySelector('.deck-list'), top = keep ? keep.scrollTop : 0;
     const kp = el.querySelector('.deck-panel'), ptop = kp ? kp.scrollTop : 0;   // phone: the open drawer scrolls itself
+    const types = el.querySelector('.coll-types'), tleft = types ? types.scrollLeft : 0;   // phone: the type row swipes
     const sell = sellUI() && sellUI().isOn();
     if (!sell) { sellSort = 'value'; sellTurned = true; }
     el.innerHTML = '<div class="shell-page coll' + (dm ? ' deck-mode' : '') + (sell ? ' sell-mode' : '') + '">' +
@@ -253,6 +272,8 @@
       '<div class="coll-side">' + (dm ? global.MosjesDeckUI.panel(p, drawerOpen || wide()) : counts(p, slabs) + vault(slabs)) + '</div>' +
       '<section class="coll-main">' + chips() + grid(p) +
       (sell ? sellUI().bar(p) : '') + '</section></div>';
+    const row = el.querySelector('.coll-types');
+    if (row && tleft) row.scrollLeft = tleft;
     const list = el.querySelector('.deck-list');
     if (list && top) list.scrollTop = top;
     const det = el.querySelector('.deck-panel');
@@ -283,7 +304,10 @@
       if (t.closest('.coll-view')) return;
       if (deckMode && global.MosjesDeckUI && global.MosjesDeckUI.handle(t)) { draw(el); return; }
       const f = t.closest('[data-filter]');
-      if (f) { filter = f.dataset.filter; draw(el); return; }
+      if (f) { pickFilter(f.dataset.filter); draw(el); return; }
+      const ty = t.closest('[data-cardtype]');
+      if (ty) { cardType = ty.dataset.cardtype; draw(el); return; }
+      if (t.closest('[data-owned-only]')) { flipOwned(); draw(el); return; }
       const so = t.closest('[data-sort]');
       if (so) { pickSort(so.dataset.sort); draw(el); return; }
       const S = sellUI();

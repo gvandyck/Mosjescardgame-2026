@@ -5,14 +5,16 @@
    - rarity: your best copy's finish first (Wavey > Confetti > Holo > Common), then the card that is hardest to pull.
    A second tap on the chosen sort turns it round (Gandalf, 7 Dec): # goes last card first (missing cards in their places),
    Value and Rarity go low first. Ties stay in card-number order.
+   - name:   A to Z, two cards with one name by their title (the Collection and Edit deck; Gandalf, 15 Dec). Turned: Z to A.
    The Slab Vault sorts its slabs with the same chips (Gandalf, 8 Dec), plus Grade (highest first), and New (newest
    first, its order from before, where it starts). Ties stay in card-number order, then the newest slab first.
-   MosjesCollSort.SORTS = [[key, label]], .order(cards, p, key, turned), .flips(key).
+   MosjesCollSort.SORTS = [[key, label]] (.CARD_SORTS: with Name), .order(cards, p, key, turned), .flips(key).
    .SLAB_SORTS, .orderSlabs(slabs, key, turned). .next(key, now, turned) = does this tap turn the order round?
    .bar(sorts, now, turned) = the row of chips (a tap: [data-sort]). */
 (function (global) {
   'use strict';
   const SORTS = [['number', '#'], ['value', 'Value'], ['rarity', 'Rarity']];
+  const CARD_SORTS = [...SORTS, ['name', 'Name']];
   /* The harder a card is to pull, the higher it ranks (its pull weight, js/market/card-values.js). */
   const foilOnly = (id) => !!(((global.MOSJES_DECK || {}).cards || []).find((c) => c.id === id) || {}).foilOnly;
   const pullRank = (id) => { const v = (global.MosjesCardValues || {})[id]; return v && !foilOnly(id) ? -v.weight : 0; };   // a foil-only card is the hardest of all
@@ -56,12 +58,13 @@
     return slabs.slice().sort((a, b) => compare(score.get(a), score.get(b), turned) || num(a) - num(b) || newest(a, b));
   }
 
-  const flips = (key) => key === 'number' || key === 'new' || !!KEYS[key] || !!SLAB_KEYS[key];
+  const flips = (key) => key === 'number' || key === 'new' || key === 'name' || !!KEYS[key] || !!SLAB_KEYS[key];
   const next = (key, now, turned) => key === now && flips(key) && !turned;
-  /* The arrow on the chosen chip: # starts low first, the others high (New: newest) first. */
+  /* The arrow on the chosen chip: # starts low first, Name with A, the others high (New: newest) first. */
   function arrow(key, turned) {
-    const low = (key === 'number') !== !!turned;
-    return ' <i class="sort-dir" role="img" aria-label="' + (key === 'new' ? (low ? 'oldest first' : 'newest first') : low ? 'low first' : 'high first') + '">' + (low ? '↑' : '↓') + '</i>';
+    const low = (key === 'number' || key === 'name') !== !!turned;
+    const says = key === 'new' ? ['oldest first', 'newest first'] : key === 'name' ? ['A to Z', 'Z to A'] : ['low first', 'high first'];
+    return ' <i class="sort-dir" role="img" aria-label="' + says[low ? 0 : 1] + '">' + (low ? '↑' : '↓') + '</i>';
   }
   const bar = (sorts, now, turned) => '<div class="coll-sort" role="group" aria-label="Sort"><span>Sort</span>' + sorts.map(([k, label]) =>
     '<button class="chip' + (k === now ? ' on' : '') + '" data-sort="' + k + '" aria-pressed="' + (k === now) + '"' + (k === 'number' ? ' aria-label="Sort by card number"' : '') + '>' +
@@ -71,6 +74,11 @@
     const k = KEYS[key];
     const own = (c) => global.MosjesOwned.has(p, c.id);
     const num = (c) => c.number || 0;
+    if (key === 'name') {
+      const abc = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
+      return cards.slice().sort((a, b) => !!own(b) - !!own(a) ||
+        (own(a) ? (turned ? -1 : 1) * (abc(a.name, b.name) || abc(a.epithet || '', b.epithet || '')) : 0) || num(a) - num(b));
+    }
     if (!k) return turned ? cards.slice().sort((a, b) => num(b) - num(a)) : cards.slice();
     const score = {};
     cards.forEach((c) => { score[c.id] = own(c) ? k(p, c) : null; });
@@ -81,5 +89,5 @@
     });
   }
 
-  global.MosjesCollSort = { SORTS, SLAB_SORTS, order, orderSlabs, pullRank, flips, next, bar };
+  global.MosjesCollSort = { SORTS, CARD_SORTS, SLAB_SORTS, order, orderSlabs, pullRank, flips, next, bar };
 })(window);
