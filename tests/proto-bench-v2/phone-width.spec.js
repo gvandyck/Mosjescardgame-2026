@@ -67,8 +67,36 @@ test('The bottom menu is on every screen, with the right tab lit, and covers not
     });
     expect(under, route).toEqual([]);
   }
+  // The game's address with no game running goes Home since 14 Dec (no start screen), with the menu
   await page.evaluate(() => window.Shell.showNow('game'));
-  await expect(page.locator('nav.dnav:visible')).toHaveCount(0);   // never on the board
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
+  await expect(page.locator('nav.dnav:visible')).toHaveCount(1);
+});
+
+test('No menu on the board, and it is back after the battle: Vs bot and Auto battle, 412 and 360 wide', async ({ page }) => {
+  await gandalf(page);
+  const nav = page.locator('nav.dnav:visible');
+  const onBoard = async (what) => {
+    await expect.poll(() => page.evaluate(() => window.Shell.current() + ' ' + !!window.UI.st.g), what).toBe('game true');
+    await expect(page.locator('#app'), what).toBeVisible();
+    await expect(nav, what).toHaveCount(0);
+    expect(await page.evaluate(() => document.body.classList.contains('has-nav')), what + ': no room kept for a menu').toBe(false);
+    if (process.env.SHOT_DIR) { await page.waitForTimeout(400); await page.screenshot({ path: process.env.SHOT_DIR + '/' + what.replace(/ /g, '-') + '.png' }); }
+  };
+  for (const width of [412, 360]) {
+    await page.setViewportSize({ width, height: width === 412 ? 915 : 740 });
+    await page.locator('#screen [data-do=bot]').click();
+    await onBoard('bot game ' + width);
+    await page.evaluate(() => window.UI.toDashboard());
+    await expect(nav).toHaveCount(1);
+    await page.locator('#screen [data-do=auto]').click();
+    await expect(page.locator('#screen .ab-opp').first()).toBeVisible();
+    await expect(nav, 'picking an opponent').toHaveCount(1);
+    await page.locator('#screen .ab-opp').first().click();
+    await onBoard('auto battle ' + width);
+    await page.evaluate(() => window.UI.toDashboard());
+    await expect(nav).toHaveCount(1);
+  }
 });
 
 async function gandalf(page) {

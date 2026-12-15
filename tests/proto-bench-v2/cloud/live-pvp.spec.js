@@ -97,6 +97,10 @@ const calm = (page) => page.evaluate(() => { UI.animSetting('off'); UI.popWait('
 test('invite link, join, a whole match on two phones', async ({ browser }) => {
   test.setTimeout(240000);
   const { a, b } = await started(browser);
+  // the phone's bottom menu is not on the board (and no room is kept for it)
+  await expect(b.locator('nav.dnav:visible')).toHaveCount(0);
+  expect(await b.evaluate(() => document.body.classList.contains('has-nav'))).toBe(false);
+  await shot(b, 'live-match-phone');
   // each sees their own hand only, and the other's name
   const seats = await Promise.all([a, b].map((p) => p.evaluate(() => ({ v: UI.st.viewer, names: UI.st.g.players.map((x) => x.name), seed: UI.st.g.seed }))));
   expect(seats[0].v).toBe(0);
@@ -171,6 +175,7 @@ test('leaving, coming back and a reload: the game waits', async ({ browser }) =>
   await shot(b, 'menu-phone');
   await b.getByRole('button', { name: 'Leave: the game waits for you' }).click();
   await route(b, 'play');
+  await expect(b.locator('nav.dnav:visible')).toHaveCount(1);   // the phone's bottom menu is back
   for (let i = 0; i < 40 && (await step(a)) !== 'wait'; i++) await a.waitForTimeout(50);
   await expect(b.locator('.live-row[data-kind=yours]')).toContainText('Your turn');
   await shot(b, 'list-phone');
