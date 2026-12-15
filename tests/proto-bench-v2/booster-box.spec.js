@@ -97,6 +97,20 @@ test('every roll of the free card is from the pool, never a foil-only card; stro
   expect(r.last).toEqual([false, false]);
 });
 
+/* The free card stands in front of the box, at its side corner (Gandalf, 15 Dec: not on top). */
+test('the free card is in front of the box and leaves the name and 50 PACKS free', async ({ page }) => {
+  await player(page, 5000);
+  for (const id of ['obby-crew', 'frosty']) {
+    const r = await page.locator('[data-buybox=' + id + ']').evaluate((el) => {
+      const b = (s) => { const x = el.querySelector(s).getBoundingClientRect(); return { l: x.left, r: x.right, t: x.top, b: x.bottom }; };
+      return { card: b('.bx-card img'), front: b('.bx-front'), pill: b('.bx-front em'), top: b('.bx-top') };
+    });
+    expect(r.card.t).toBeGreaterThan(r.top.b);                       // not on the lid
+    expect(r.card.b).toBeGreaterThanOrEqual(r.front.b - 1);          // nearer: its foot is lower on the screen
+    expect(r.card.l >= r.pill.r || r.card.r <= r.pill.l).toBe(true); // beside the pill
+  }
+});
+
 test('too few coins: it says how many, nothing can be bought', async ({ page }) => {
   const errors = await player(page, 4999), before = await state(page);
   await ask(page, 'frosty');
@@ -139,14 +153,14 @@ test('a reload while the box opens loses nothing and pays once', async ({ page }
   await expect(page.locator('#screen .mypacks')).toContainText('50 unopened packs');
 });
 
-test('the moment: shut, card up, lid open, card turns; a tap skips to the end; Later stays in the Shop', async ({ page }) => {
+test('the moment: shut, lid open, card turns in front of the box; a tap skips to the end; Later stays in the Shop', async ({ page }) => {
   const errors = await player(page, 10000);
   await page.evaluate(() => { window.UI.animSetting('normal'); window.MomentFx.hold(true); });
   const box = page.locator('.boxm');
   await page.evaluate(() => { window.MosjesStore.rng = () => 0.01; });   // a Wavey
   await ask(page, 'frosty');
   await yes(page).click();
-  for (const s of ['shut', 'lift', 'open', 'flip', 'end']) { await expect(box).toHaveAttribute('data-stage', s); await expect(box.locator('.pull-aura')).toHaveClass('pull-aura pull-' + (s === 'flip' || s === 'end' ? 'wavey' : 'confetti')); if (s !== 'end') await page.evaluate(() => window.MomentFx.step()); }
+  for (const s of ['shut', 'open', 'flip', 'end']) { await expect(box).toHaveAttribute('data-stage', s); await expect(box.locator('.pull-aura')).toHaveClass('pull-aura pull-' + (s === 'flip' || s === 'end' ? 'wavey' : 'confetti')); if (s !== 'end') await page.evaluate(() => window.MomentFx.step()); }
   await page.locator('[data-box=done]').click();
   await expect(box).toHaveCount(0);
   expect(await route(page)).toBe('store');

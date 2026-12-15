@@ -1,7 +1,7 @@
 /* Bench v2: opening a booster box (15 Dec 2026). Everything is already saved (js/app/box.js); this only shows it, on MomentFx:
-   'shut' the box stands there with the face-down card on it → 'lift' the card floats up → 'open' the lid swings back and the
-   packs come up → 'flip' the free card turns over (its own glow only now: no spoiler) → the end: its name and the buttons. A tap skips to the end;
-   Animations Off / reduced motion start there. Looks: css/fx-box.css.
+   'shut' the box stands there with the free card, face down, in front of it → 'open' the lid swings back and the packs come
+   up → 'flip' meanwhile the card turns over where it stands (its own glow only now: no spoiler) → the end: its name and the
+   buttons. A tap skips to the end; Animations Off / reduced motion start there. Looks: css/fx-box.css.
    MosjesBoxMoment.open(result of MosjesBox.buy) → Promise<'open' | 'done'>. */
 (function (global, Shell, Store) {
   'use strict';
@@ -70,7 +70,7 @@
         act.inert = false;
         act.querySelector('[data-box=open]').focus({ preventScroll: true });
       };
-      M.run('box', [at('shut', 0.22), at('lift', 0.16), at('open', 0.34, 'whoosh', 30), at('flip', 0.28, 'flute', [40, 50, 40, 50, 140])], end);
+      M.run('box', [at('shut', 0.28), at('open', 0.24, 'whoosh', 30), at('flip', 0.48, 'flute', [40, 50, 40, 50, 140])], end);
     });
   }
 
