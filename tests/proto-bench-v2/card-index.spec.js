@@ -34,7 +34,46 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(await rows.locator('.ci-no').allTextContents()).toEqual(cards.map((n) => '#' + String(n).padStart(3, '0')));
       await expect(rows.first()).toContainText('The Protector');   // card #001 since 7 Dec
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+      // The real art of every card that has one (whole, lazy); "No art" stays for the rest
+      const art = await page.evaluate(() => window.MOSJES_DECK.cards.filter((c) => c.art).length);
+      const thumbs = rows.locator('.ci-thumb img');
+      await expect(thumbs).toHaveCount(art);
+      await expect(page.locator('.ci-list td.ci-art.none')).toHaveText(Array(cards.length - art).fill('No art'));
+      await expect(page.locator('.ci-bar')).toContainText((cards.length - art) + ' without art');
+      await expect.poll(() => thumbs.first().evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
+      await expect.poll(() => thumbs.evaluateAll((l) => l.every((i) => i.getBoundingClientRect().top > innerHeight || i.naturalWidth > 0))).toBe(true);
+      await thumbs.evaluateAll((l) => Promise.all(l.filter((i) => i.naturalWidth).map((i) => i.decode())));   // drawn, not only fetched
       await page.screenshot({ path: info.outputPath('index.png') });
+      expect((await thumbs.first().boundingBox()).width).toBeGreaterThanOrEqual(64);
+      const crop = await thumbs.first().evaluate((i) => i.clientWidth / i.clientHeight - i.naturalWidth / i.naturalHeight);
+      expect(Math.abs(crop)).toBeLessThan(0.02);   // the whole picture
+      expect(await thumbs.last().evaluate((i) => i.loading)).toBe('lazy');
+      expect(await thumbs.last().evaluate((i) => i.complete)).toBe(false);   // far down: not fetched yet
+      const broken = await thumbs.evaluateAll(async (imgs) => {
+        const bad = [];
+        for (const i of imgs) if (!(await fetch(i.src, { method: 'HEAD' })).ok) bad.push(i.getAttribute('src'));
+        return bad;
+      });
+      expect(broken).toEqual([]);
+
+      // A tap opens the card in the game's own zoom
+      await thumbs.first().click();
+      await expect(page.locator('.czoom .mc')).toContainText('The Protector');
+      await expect.poll(() => page.locator('.czoom .mc .art img').evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
+      await page.screenshot({ path: info.outputPath('zoom.png') });
+      await page.locator('.czoom-x').click();
+      await expect(page.locator('.czoom')).toHaveCount(0);
+
+      // Basic Energy shows its scene; searching on art
+      await page.fill('.ci-search', 'physical energy');
+      await expect.poll(() => page.locator('.ci-list tbody tr:visible .ci-thumb img').first().evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
+      await page.screenshot({ path: info.outputPath('energy.png') });
+      await page.fill('.ci-search', 'no art');
+      await expect(page.locator('.ci-list tbody tr:visible')).toHaveCount(cards.length - art);
+      await page.screenshot({ path: info.outputPath('no-art.png') });
+      await page.fill('.ci-search', 'has art');
+      await expect(page.locator('.ci-list tbody tr:visible')).toHaveCount(art);
 
       await page.fill('.ci-search', 'iron tuk');
       await expect(page.locator('.ci-list tbody tr:visible')).toHaveCount(1);
