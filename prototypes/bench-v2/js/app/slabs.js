@@ -442,15 +442,23 @@
     if (flow.step === 'reveal') return playReveal(el);
     resultView(el, p);
   }
+  /* Sending a copy: the price (also Express), whether you can, and why not. cardId null = nothing picked yet. Shared by this
+     page and the pop-up on the opened booster box (js/app/grade-pop.js). */
+  function offer(p, cardId, copy) {
+    const t = GT(), full = slotsFull(p), cost = cardId ? copyFee(p, cardId, copy) : cheapestFee(), fast = expressCost(cost);
+    return { cost, fast, can: !!cardId && !full && p.coins >= cost, canFast: !!cardId && !full && p.coins >= fast,
+      why: full ? fullText(p) : !cardId ? 'Pick a card first.' : p.coins < cost ? 'You need ' + cost + ' coins; you have ' + p.coins + '.'
+        : 'It comes back in ' + hoursText(t.hours) + ' with its grade. Grades are final.' };
+  }
+  const sendButtons = (o, picked) => '<button class="btn primary big" data-do="seal"' + (o.can ? '' : ' disabled') + '>Send to grading · ' + (picked ? '' : 'from ') + o.cost + ' coins</button>' +
+    '<button class="btn big seal-fast" data-do="express"' + (o.canFast ? '' : ' disabled') + '>Express · ' + hoursText(GT().expressHours) + ' · ' + (picked ? '' : 'from ') + o.fast + ' coins</button>';
   function pickView(el, p) {
     /* Like the Collection (Gandalf, 8 Dec: he couldn't find his Wavey Martin): by card number, each tile your best copy
        with its foil tag, and a tap picks that copy. */
     const ids = Object.keys(E.defs).filter((id) => p.collection[id] > 0).sort((a, b) => (card(a).number || 0) - (card(b).number || 0));
     if (flow.pick && !(p.collection[flow.pick] > 0)) flow.pick = null;
     if (flow.pick && flow.copy >= p.collection[flow.pick]) flow.copy = 0;
-    const t = GT(), full = slotsFull(p);
-    const cost = flow.pick ? copyFee(p, flow.pick, flow.copy) : cheapestFee(), fast = expressCost(cost);
-    const can = flow.pick && !full && p.coins >= cost, canFast = flow.pick && !full && p.coins >= fast;
+    const o = offer(p, flow.pick, flow.copy);
     const grid = ids.length
       ? '<div class="pick-grid">' + ids.map((id) => {
         const d = card(id), on = id === flow.pick, best = Copies.bestCopy(p, id) || {};
@@ -460,17 +468,14 @@
       }).join('') + '</div>'
       : '<section class="glass slab-empty"><h2>No loose cards</h2><p>Open a pack to get cards you can slab.</p></section>';
     const sel = flow.pick ? card(flow.pick) : null;
-    const why = full ? fullText(p) : !flow.pick ? 'Pick a card first.' : p.coins < cost ? 'You need ' + cost + ' coins; you have ' + p.coins + '.'
-      : 'It comes back in ' + hoursText(t.hours) + ' with its grade. Grades are final.';
     el.innerHTML = '<div class="shell-page slabs-page grade-page">' + bar(p, 'Slab a card', 'vault') +
       '<div class="grade-cols"><div class="grade-pick">' + grid + '</div>' +
       '<aside class="glass seal-panel"><p class="eyebrow">Seal &amp; grade</p>' +
       '<h2>' + (sel ? esc(title(sel)) : 'No card picked') + '</h2>' +
       (sel ? '<p class="seal-left">You have ' + p.collection[flow.pick] + ' loose cop' + (p.collection[flow.pick] === 1 ? 'y' : 'ies') + '. After this: ' + (p.collection[flow.pick] - 1) + '.</p>' : '') +
       (sel ? condMarkup(p, flow.pick, flow.copy, false) : '') +
-      '<p class="slab-hint" data-why>' + esc(why) + '</p>' +
-      '<button class="btn primary big" data-do="seal"' + (can ? '' : ' disabled') + '>Send to grading · ' + (sel ? '' : 'from ') + cost + ' coins</button>' +
-      '<button class="btn big seal-fast" data-do="express"' + (canFast ? '' : ' disabled') + '>Express · ' + hoursText(t.expressHours) + ' · ' + (sel ? '' : 'from ') + fast + ' coins</button></aside></div></div>';
+      '<p class="slab-hint" data-why>' + esc(o.why) + '</p>' +
+      sendButtons(o, !!sel) + '</aside></div></div>';
     gradeCheck(el);
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do],[data-pick],[data-copy],[data-zoom]');
@@ -700,6 +705,6 @@
   });
   Shell.route('slab', { render: renderDetail, needsPlayer: true });
 
-  global.MosjesSlabs = { backAt, fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, peek, zoom, send, collect, reveal, rush, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf,
+  global.MosjesSlabs = { backAt, fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, peek, zoom, offer, sendButtons, leftText, send, collect, reveal, rush, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf,
     grading: () => queueOf(Save.me()).slice(), featured: () => { const p = Save.me(); return p ? featuredSlab(p) : null; } };
 })(window, window.Shell, window.MosjesSave, window.MosjesEngine, window.MosjesCards);
