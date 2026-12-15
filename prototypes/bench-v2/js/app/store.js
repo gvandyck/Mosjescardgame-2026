@@ -134,8 +134,20 @@
       if (!pk || !Store.card(id)) return 0;
       if (Store.card(id).foilOnly) return pk.slots.some((s) => s.holo || s.confetti) ? Store.foilShare() : 0;
       if (pk.cards && pk.cards.indexOf(id) < 0) return 0;
-      const pool = Store.pool(pk), i = pool.findIndex((c) => c.id === id);
-      return chances(pool.map((c) => Store.packWeight(pk, c)), pk.slots.length)[i];
+      const pool = Store.pool(pk), i = pool.findIndex((c) => c.id === id), w = pool.map((c) => Store.packWeight(pk, c));
+      const any = chances(w, pk.slots.length)[i], last = pk.slots[pk.slots.length - 1];
+      if (pk.shinyMosjePct === undefined) return any;
+      /* Duure: a shiny last card comes from its group (Mosje or not), the other slots as always. */
+      const mosje = pool[i].kind === 'mosje', group = w.reduce((s, x, j) => s + ((pool[j].kind === 'mosje') === mosje ? x : 0), 0);
+      const shiny = ((last.holo || 0) + (last.confetti || 0) + (last.confetti ? P.waveyPct || 0 : 0)) / 100;
+      const before = chances(w, pk.slots.length - 1)[i], part = (mosje ? pk.shinyMosjePct : 100 - pk.shinyMosjePct) / 100;
+      return (1 - shiny) * any + shiny * (before + (1 - before) * part * w[i] / group);
+    },
+    /* A shiny Mosje from a pack with "shinyMosjeTenPct" (Duure) is a 10 at least that % of the time; 0 = no such rule.
+       Not for a Fuzzy or a foil-only card. */
+    tenPct(pk, id, finish) {
+      const c = Store.card(id);
+      return c.kind === 'mosje' && !c.foilOnly && ['holo', 'confetti', 'wavey'].indexOf(finish) >= 0 ? pk.shinyMosjeTenPct || 0 : 0;
     },
 
     /* The chance a shiny slot holds one given foil-only card, in whatever version. */
@@ -146,7 +158,8 @@
        the card (only the last slot has them: BUILD-DECISIONS.md). One roll per slot for the card, one for the version. */
     /* Dubbel zien (Gandalf, 7 Dec) is only for substance cards, and only once they have art (there is nothing to double without). */
     dubbelCards: () => DECK.cards.filter((c) => c.substance && c.art && !c.foilOnly),
-    /* opts.noDubbel: a trader's booster (js/market/npcs.js). Only a player's own pack gives a Dubbel zien. */
+    /* opts.noDubbel: a trader's booster (js/market/npcs.js). Only a player's own pack gives a Dubbel zien, or follows the
+       Duure rule for shiny Mosjes (data/packs.json shinyMosjePct). */
     roll(packId, opts) {
       const pk = Store.pack(packId), taken = {}, pool = Store.pool(pk);
       const rare = DECK.cards.filter((c) => c.foilOnly), share = rare.length * Store.foilShare();
@@ -172,6 +185,11 @@
           const v = z + (slot.confetti ? P.waveyPct || 0 : 0), c1 = v + (slot.confetti || 0);
           finish = f < z ? 'dubbel' : f < v ? 'wavey' : f < c1 ? 'confetti' : f < c1 + (slot.holo || 0) ? 'holo' : 'normal';
           if (finish === 'dubbel') c = subs[Math.floor(f / z * subs.length)];
+          else if (finish !== 'normal' && pk.shinyMosjePct !== undefined && !(opts && opts.noDubbel)) {
+            // Duure (Gandalf, 15 Dec 2026): a shiny card is a Mosje this often; the same card roll then picks inside that group.
+            const mosje = Store.rng() * 100 < pk.shinyMosjePct;
+            c = Store.pickWeighted(pk, pool.filter((x) => !taken[x.id] && (x.kind === 'mosje') === mosje), r);
+          }
         }
         taken[c.id] = true;
         return { id: c.id, finish };
@@ -193,7 +211,7 @@
         if (p.packs[packId] <= 0) delete p.packs[packId];
         rolled.forEach(({ id, finish }) => {
           const had = p.collection[id] || 0, mine = global.MosjesOwned.has(p, id);   // a slab counts: not NEW (7 Dec)
-          const copy = global.MosjesCopies.add(p, id, finish, null, Store.pack(packId).bestOf);   // its condition (Duure: best of 2) is rolled with Math.random, apart from the pack roll
+          const copy = global.MosjesCopies.add(p, id, finish, null, Store.pack(packId).bestOf, Store.tenPct(Store.pack(packId), id, finish));   // its condition (Duure: best of 2, a shiny Mosje a 10 half the time) is rolled with Math.random, apart from the pack roll
           out.push({ id, uid: copy.uid, kind: Store.card(id).kind, finish, scores: copy.scores, isNew: !mine, count: had + 1 });   // scores: the reveal shows its flaws (Gandalf 6 Dec)
         });
         global.MosjesLedger.event(p, 'open-pack', { pack: packId, free: packId === FREE_ID });

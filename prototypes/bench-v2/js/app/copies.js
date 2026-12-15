@@ -82,10 +82,22 @@
     const w = Math.floor(n), h = n - w >= 0.5 ? '½' : '';
     return (w || !h ? String(w) : '') + h + ' flaw' + (n > 1 ? 's' : '');
   }
-  /* bestOf (the Duure Booster, 9 Dec 2026): roll the grade that many times, the highest counts. */
-  function rollScores(rng, finish, bestOf) {
+  /* The chance (0 to 1) that the best of n grade rolls is a 10. */
+  function tenChance(finish, n) {
+    const min = (CFG.finishMinGrade || {})[finish] || 0, sum = (l) => l.reduce((a, o) => a + o[1], 0);
+    return 1 - Math.pow(1 - sum(ODDS.filter((o) => o[0] === 10)) / sum(ODDS.filter((o) => o[0] >= min)), n);
+  }
+  /* bestOf (the Duure Booster, 9 Dec 2026): roll the grade that many times, the highest counts.
+     tenPct (a shiny Mosje from a Duure, 15 Dec 2026): a 10 at least this % of the time. A roll that missed the 10 gets just
+     enough of a second chance to reach it; else it keeps its grade, so no version is ever worse than without the rule. */
+  function rollScores(rng, finish, bestOf, tenPct) {
+    const n = bestOf || 1;
     let g = rollGrade(rng, finish);
-    for (let i = 1; i < (bestOf || 1); i++) g = Math.max(g, rollGrade(rng, finish));
+    for (let i = 1; i < n; i++) g = Math.max(g, rollGrade(rng, finish));
+    if (tenPct && g < 10) {
+      const now = tenChance(finish, n);
+      if (rng() < (tenPct / 100 - now) / (1 - now)) g = 10;
+    }
     return scoresFor(g, rng);
   }
   /* Scores from before condition v2 (grade = the lowest of four) keep their part scores: under the half-grade rule
@@ -116,9 +128,9 @@
   const count = (p) => (id) => { p.collection[id] = listOf(p, id).length; if (!p.collection[id]) { delete p.collection[id]; delete p.copies[id]; } };
 
   /* Add one copy (in a changeMe). Returns it. */
-  function add(p, id, finish, rng, bestOf) {
+  function add(p, id, finish, rng, bestOf, tenPct) {
     // got: when it became yours (6 Dec): a copy you got in the last 24 hours sells for less (js/app/sell-raw.js)
-    const c = { uid: newUid(), finish: FINISH_RANK[finish] != null ? finish : 'normal', scores: rollScores(rng || Math.random, finish, bestOf), got: Date.now() };
+    const c = { uid: newUid(), finish: FINISH_RANK[finish] != null ? finish : 'normal', scores: rollScores(rng || Math.random, finish, bestOf, tenPct), got: Date.now() };
     ensure(p, id, rng).push(c);
     count(p)(id);
     return c;
