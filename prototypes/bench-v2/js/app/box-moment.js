@@ -1,6 +1,6 @@
 /* Bench v2: opening a booster box (15 Dec 2026). Everything is already saved (js/app/box.js); this only shows it, on MomentFx:
    'shut' the box stands there with the face-down card on it → 'lift' the card floats up → 'open' the lid swings back and the
-   packs come up → 'flip' the Confetti card turns over → the end: its name and the buttons. A tap skips to the end;
+   packs come up → 'flip' the free card turns over (its own glow only now: no spoiler) → the end: its name and the buttons. A tap skips to the end;
    Animations Off / reduced motion start there. Looks: css/fx-box.css.
    MosjesBoxMoment.open(result of MosjesBox.buy) → Promise<'open' | 'done'>. */
 (function (global, Shell, Store) {
@@ -54,15 +54,19 @@
       doc.documentElement.classList.add('boxm-open');
       doc.body.appendChild(el);
       global.addEventListener('keydown', key, true);
+      /* Until the card turns the glow is the rainbow one, whatever it is. */
+      const light = () => { el.querySelector('.pull-aura').className = 'pull-aura pull-' + r.card.finish; };
       const at = (stage, part, sound, buzz) => ({ stage, ms: M.ms('box', part), go() {
         el.dataset.stage = stage;
+        if (stage === 'flip') light();
         if (sound && global.MosjesSfx) global.MosjesSfx[sound]();
         if (buzz && global.UI) global.UI.buzz(buzz);
       } });
       const end = () => {
         if (!cur || cur.el !== el) return;
         el.dataset.stage = 'end';
-        el.querySelector('.boxm-say').innerHTML = '<b>Confetti ' + Shell.esc(Store.card(r.card.id).name) + '</b><span>+ ' + r.count + ' packs</span>';
+        light();
+        el.querySelector('.boxm-say').innerHTML = '<b>' + global.MosjesCopies.NAMES[r.card.finish] + ' ' + Shell.esc(Store.card(r.card.id).name) + '</b><span>+ ' + r.count + ' packs</span>';
         act.inert = false;
         act.querySelector('[data-box=open]').focus({ preventScroll: true });
       };

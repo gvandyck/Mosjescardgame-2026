@@ -51,7 +51,7 @@
 .bx-pack { left: calc(2.6em + var(--c) * 47.4em); top: 2.5em; width: 47.4em;
   transform: translateZ(calc(18em - var(--r) * 9em)) translateY(calc(var(--up) * -1 - var(--r) * .7em)); }
 
-/* The free Confetti card, face down, standing on the lid. */
+/* The free card, face down, standing on the lid. */
 .bx-card { left: 34em; top: -45.6em; width: 32em; height: 44.8em; transform: translateZ(2em) rotateZ(-4deg); }
 .bx-card img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border-radius: 1.8em; }
 .bx-glow { position: absolute; left: 50%; top: -46em; width: 76em; height: 76em; margin-left: -38em; border-radius: 50%; opacity: .75; background: conic-gradient(var(--foil-rainbow), var(--foil-1));

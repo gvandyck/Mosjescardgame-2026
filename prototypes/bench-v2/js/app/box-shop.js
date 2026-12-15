@@ -6,17 +6,17 @@
   'use strict';
   const esc = Shell.esc, coin = () => global.MosjesCoin.icon('coin-s');
   const title = (pk) => pk.name.replace('Booster', 'Booster Box');
-  const gift = (pk) => '1 free ' + global.MosjesCopies.NAMES[pk.box.gift] + ' card';
+  const GIFT = '1 free Card';   // Gandalf, 15 Dec: which version it is stays a surprise
 
   function tile(pk, me) {
     return '<button type="button" class="bx-buy' + (me.coins < pk.box.price ? ' poor' : '') + '" data-buybox="' + esc(pk.id) + '" aria-label="Buy ' +
-      esc(title(pk)) + ', ' + pk.box.count + ' packs and ' + gift(pk) + ', ' + pk.box.price + ' coins">' +
+      esc(title(pk)) + ', ' + pk.box.count + ' packs and ' + GIFT + ', ' + pk.box.price + ' coins">' +
       global.MosjesBoxArt.html(pk, { topper: true }) + '<span class="tag">' + coin() + pk.box.price + '</span></button>';
   }
   function html(me) {
     const all = Box.list();
     if (!all.length) return '';
-    return '<section class="shop-boxes"><h2>Booster boxes</h2><p class="bx-free">' + all[0].box.count + ' packs + ' + gift(all[0]) + '</p>' +
+    return '<section class="shop-boxes"><h2>Booster boxes</h2><p class="bx-free">' + all[0].box.count + ' packs + ' + GIFT + '</p>' +
       '<div class="bx-row">' + all.map((pk) => tile(pk, me)).join('') + '</div><p class="err" role="alert" hidden></p></section>';
   }
 
@@ -25,7 +25,7 @@
     const yes = await global.MosjesConfirm.open({
       title: title(pk),
       ok: 'Buy',
-      html: global.MosjesBoxArt.html(pk, { topper: true }) + '<p class="bx-what">' + pk.box.count + ' packs<br>+ ' + gift(pk) + '</p>' +
+      html: global.MosjesBoxArt.html(pk, { topper: true }) + '<p class="bx-what">' + pk.box.count + ' packs<br>+ ' + GIFT + '</p>' +
         (why ? '<p class="bx-why" role="alert">' + esc(why) + '</p>' : ''),
       onOpen(el) {
         el.classList.add('box-pop');

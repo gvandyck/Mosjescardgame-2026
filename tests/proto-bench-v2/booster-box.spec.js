@@ -1,4 +1,4 @@
-// Bench v2 Shop: booster boxes (Gandalf, 15 Dec 2026). 50 packs + one free Confetti card for 5000 coins, Eclipse and Frosty.
+// Bench v2 Shop: booster boxes (Gandalf, 15 Dec 2026). 50 packs + one free card (Confetti, 1 in 10 a Wavey) for 5000 coins, Eclipse and Frosty.
 // Run: BENCH_PORT=5593 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs booster-box
 import { test, expect } from '@playwright/test';
 
@@ -19,11 +19,11 @@ async function player(page, coins) {
   await expect(page.locator('.shop-boxes')).toBeVisible();
   return errors;
 }
-/* What the player has, and every Confetti copy. */
+/* What the player has, and every Confetti and Wavey copy. */
 const state = (page) => page.evaluate(() => {
   const p = window.MosjesSave.me();
   return { coins: p.coins, packs: p.packs, cards: Object.values(p.copies).flat().length, opened: window.MosjesPacksOpened.of(p), pot: window.MosjesPot.amount(),
-    paid: Object.values(p.ledger.days).map((d) => d.by.pack), foils: Object.entries(p.copies).flatMap(([id, l]) => l.filter((c) => c.finish === 'confetti').map((c) => ({ id, uid: c.uid }))) };
+    paid: Object.values(p.ledger.days).map((d) => d.by.pack), foils: Object.entries(p.copies).flatMap(([id, l]) => l.filter((c) => c.finish === 'confetti' || c.finish === 'wavey').map((c) => ({ id, uid: c.uid, finish: c.finish }))) };
 });
 const ask = async (page, id) => { await page.locator('[data-buybox=' + id + ']').click(); await expect(page.locator('.box-pop')).toBeVisible(); };
 const yes = (page) => page.locator('.box-pop [data-c=yes]');
@@ -33,22 +33,27 @@ const noSideScroll = async (page) => expect(await page.evaluate(() => document.d
 test('only Eclipse and Frosty have a box, 5000 coins each', async ({ page }) => {
   const errors = await player(page, 5000);
   expect(await page.evaluate(() => window.MosjesBox.list().map((p) => [p.id, p.box]))).toEqual(
-    ['obby-crew', 'frosty'].map((id) => [id, { count: 50, price: 5000, gift: 'confetti' }]));
+    ['obby-crew', 'frosty'].map((id) => [id, { count: 50, price: 5000, gift: 'confetti', waveyPct: 10 }]));
   await expect(page.locator('[data-buybox]')).toHaveCount(2);
+  await expect(page.locator('.bx-free')).toHaveText('50 packs + 1 free Card');
+  await expect(page.locator('.shop-boxes')).not.toContainText(/confetti|wavey|10%/i);
   for (const tag of await page.locator('[data-buybox] .tag').all()) await expect(tag).toHaveText('5000');
   await noSideScroll(page);
   expect(errors).toEqual([]);
 });
 
-for (const id of ['obby-crew', 'frosty']) {
-  test(id + ': one payment, 50 packs, exactly one Confetti card from its own pool', async ({ page }) => {
+/* The second roll decides the version: below 0.1 a Wavey. */
+for (const [id, roll, finish, name] of [['obby-crew', 0.0999, 'wavey', 'Wavey'], ['frosty', 0.1, 'confetti', 'Confetti'], ['frosty', 0, 'wavey', 'Wavey'], ['obby-crew', 0.9999, 'confetti', 'Confetti']]) {
+  test(id + ', roll ' + roll + ': one payment, 50 packs, exactly one free card, a ' + name + ' from its own pool', async ({ page }) => {
     const errors = await player(page, 6200), before = await state(page);
     await ask(page, id);
     await expect(page.locator('.box-pop')).toContainText('50 packs');
-    await expect(page.locator('.box-pop')).toContainText('1 free Confetti card');
+    await expect(page.locator('.box-pop')).toContainText('1 free Card');
+    await expect(page.locator('.box-pop')).not.toContainText(/confetti|wavey/i);
     await page.locator('.box-pop [data-c=no]').click();
     expect(await state(page)).toEqual(before);   // asking costs nothing
     await ask(page, id);
+    await page.evaluate((r) => { const rolls = [0.5, r]; window.MosjesStore.rng = () => rolls.shift(); }, roll);
     await yes(page).click();
     await expect(page.locator('.boxm')).toHaveAttribute('data-stage', 'end');   // Animations Off: the result at once
     const s = await state(page);
@@ -56,13 +61,14 @@ for (const id of ['obby-crew', 'frosty']) {
     expect(s.packs).toEqual({ [id]: 50 });
     expect(s.paid).toEqual([-5000]);
     expect(s.cards).toBe(before.cards + 1);
-    expect(s.foils).toHaveLength(1);
+    expect(s.foils.map((c) => c.finish)).toEqual([finish]);
     expect(s.opened).toBe(before.opened);        // the free card is not an opened pack
     expect(s.pot).toBe(before.pot + 500);        // the Daily spin's jackpot
     const card = await page.evaluate(([pack, c]) => { const k = window.MosjesStore.card(c); return { name: k.name, foilOnly: !!k.foilOnly, inPool: window.MosjesStore.pack(pack).cards.includes(c) }; }, [id, s.foils[0].id]);
     expect(card.inPool).toBe(true);
     expect(card.foilOnly).toBe(false);
-    await expect(page.locator('.boxm-say')).toContainText('Confetti ' + card.name);
+    await expect(page.locator('.boxm-say')).toContainText(name + ' ' + card.name);
+    await expect(page.locator('.boxm .pull-aura')).toHaveClass('pull-aura pull-' + finish);
     await expect(page.locator('.boxm-say')).toContainText('50 packs');
     await noSideScroll(page);
     await page.locator('[data-box=open]').click();
@@ -137,9 +143,10 @@ test('the moment: shut, card up, lid open, card turns; a tap skips to the end; L
   const errors = await player(page, 10000);
   await page.evaluate(() => { window.UI.animSetting('normal'); window.MomentFx.hold(true); });
   const box = page.locator('.boxm');
+  await page.evaluate(() => { window.MosjesStore.rng = () => 0.01; });   // a Wavey
   await ask(page, 'frosty');
   await yes(page).click();
-  for (const s of ['shut', 'lift', 'open', 'flip', 'end']) { await expect(box).toHaveAttribute('data-stage', s); if (s !== 'end') await page.evaluate(() => window.MomentFx.step()); }
+  for (const s of ['shut', 'lift', 'open', 'flip', 'end']) { await expect(box).toHaveAttribute('data-stage', s); await expect(box.locator('.pull-aura')).toHaveClass('pull-aura pull-' + (s === 'flip' || s === 'end' ? 'wavey' : 'confetti')); if (s !== 'end') await page.evaluate(() => window.MomentFx.step()); }
   await page.locator('[data-box=done]').click();
   await expect(box).toHaveCount(0);
   expect(await route(page)).toBe('store');

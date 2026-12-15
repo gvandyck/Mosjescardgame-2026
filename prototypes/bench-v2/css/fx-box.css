@@ -1,6 +1,6 @@
 /* Bench v2: the moment a booster box opens (js/app/box-moment.js), 15 Dec 2026. Stages on .boxm[data-stage]:
    shut → lift → open → flip → end. Only transform and opacity move; durations are parts of --dur-box (css/mosjes-ui.css).
-   Always dark, like pack opening. --bxw = the Confetti card's width; the box follows it. */
+   Always dark, like pack opening. --bxw = the free card's width; the box follows it. */
 .boxm {
   --bt: calc(var(--dur-box) * var(--fx-k)); --bxw: min(52vw, 26dvh, 300px);
   --ui-text: #f6f4fb; --ui-muted: #bdb8d2; --ui-coin: #ffd36e; --ui-panel-strong: rgba(255,255,255,.12);
