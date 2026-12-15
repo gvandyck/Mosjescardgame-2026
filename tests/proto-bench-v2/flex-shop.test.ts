@@ -71,7 +71,7 @@ describe('what you can get', () => {
     expect(p.coins).toBe(250000);
   });
   it('a foil frame is worn around your picture, not instead of it, and leaves it when the rent ends', () => {
-    const p = player({ coins: 150000 });
+    const p = player({ coins: 60000 });
     S.get(p, 'pic-stormey', MAX); S.get(p, 'frame-holo', MAX);
     S.equip(p, 'pic', 'pic-stormey');
     expect(S.equip(p, 'pic', 'frame-holo')).toBe(false);

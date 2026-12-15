@@ -6,7 +6,7 @@
   const sleeve = (name, o) => Object.assign({ kind: 'sleeve', name }, o);
   const mat = (name, o) => Object.assign({ kind: 'mat', name, minLevel: 30 }, o);
   const pic = (name, o) => Object.assign({ kind: 'pic', name }, o);
-  const frame = (name, look) => ({ kind: 'frame', name: name + ' frame', look, rent: 100000 });   // worn around your picture
+  const frame = (name, look) => ({ kind: 'frame', name: name + ' frame', look, rent: 10000 });   // worn around your picture (Gandalf, 15 Dec: 10.000 a week, was 100.000)
   G.MosjesSinks = Object.assign(G.MosjesSinks || {}, {
     /* Phase 0: the coin ledger (js/app/ledger.js). */
     ledger: {
