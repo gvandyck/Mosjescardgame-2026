@@ -3,12 +3,11 @@
    normal pull weights (never a foil-only card) with a normally rolled condition.
    The payment, the packs and the card are ONE change of the save, made before the box opens on screen (box-moment.js), so a
    reload can never lose anything. No sealed box is kept.
-   MosjesBox: list(), save(pk) = coins less than loose packs, room(pk), stop(pk) → why you can't buy it or '', pick(pk), finish(pk),
+   MosjesBox: list(), room(pk), stop(pk) → why you can't buy it or '', pick(pk), finish(pk),
    buy(packId) → { ok, cost, packId, count, card } or { error }. */
 (function (global, Save, Store) {
   'use strict';
   const list = () => Store.data.packs.filter((p) => p.box);
-  const save = (pk) => pk.box.count * pk.price - pk.box.price;
 
   /* Does the whole box fit in the save? Store.buyRoom counts the packs as opened; the card on top counts as one more pack
      (a bit too much, so on the safe side). */
@@ -45,5 +44,5 @@
     return { ok: true, cost: box.price, packId, count: box.count, card: got };
   }
 
-  global.MosjesBox = { list, save, room, stop, pick, finish, buy };
+  global.MosjesBox = { list, room, stop, pick, finish, buy };
 })(window, window.MosjesSave, window.MosjesStore);

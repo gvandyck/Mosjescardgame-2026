@@ -38,8 +38,7 @@ test('only Eclipse and Frosty have a box, 10000 coins each', async ({ page }) =>
   await expect(page.locator('.bx-free')).toHaveText('50 packs + 1 free Card');
   await expect(page.locator('.shop-boxes')).not.toContainText(/confetti|wavey|10%/i);
   for (const tag of await page.locator('[data-buybox] .tag').all()) await expect(tag).toHaveText('10000');
-  for (const s of await page.locator('.bx-save').all()) await expect(s).toHaveText('save 5000');   // 50 x 300 - 10000, worked out from the prices
-  await expect(page.locator('.bx-save')).toHaveCount(2);
+  await expect(page.locator('.shop-boxes')).not.toContainText(/save/i);   // Gandalf, 15 Dec: no saving shown at the box
   await noSideScroll(page);
   expect(errors).toEqual([]);
 });

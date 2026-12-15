@@ -9,10 +9,9 @@
   const GIFT = '1 free Card';   // Gandalf, 15 Dec: which version it is stays a surprise
 
   function tile(pk, me) {
-    const save = Box.save(pk);
     return '<button type="button" class="bx-buy' + (me.coins < pk.box.price ? ' poor' : '') + '" data-buybox="' + esc(pk.id) + '" aria-label="Buy ' +
-      esc(title(pk)) + ', ' + pk.box.count + ' packs and ' + GIFT + ', ' + pk.box.price + ' coins' + (save > 0 ? ', save ' + save : '') + '">' +
-      global.MosjesBoxArt.html(pk, { card: true }) + '<span class="tag">' + coin() + pk.box.price + '</span>' + (save > 0 ? '<small class="bx-save">save ' + save + '</small>' : '') + '</button>';
+      esc(title(pk)) + ', ' + pk.box.count + ' packs and ' + GIFT + ', ' + pk.box.price + ' coins">' +
+      global.MosjesBoxArt.html(pk, { card: true }) + '<span class="tag">' + coin() + pk.box.price + '</span></button>';
   }
   function html(me) {
     const all = Box.list();
