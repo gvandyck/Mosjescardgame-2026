@@ -65,6 +65,9 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - **Set cards (9 Dec 2026):** a set card works only for its friend ("Attach to a Gandoe", "Play only with a Gandoe in play"):
   any Mosje with that friend tag (DJ 80/20 is a Gandoe, Tuk a Michelle, Martin and FPS West are Wests).
 
+- **Laat me chillen! stacks (15 Dec 2026):** every copy played in the same turn takes off another 20 (2 copies = 40 less damage per
+  attack during the opponent's next turn). It doesn't carry over to later turns.
+
 ## 10. Abilities
 - **Jeffrey:** can hold 3 tools (always on).
 - **Michelle:** takes 10 less damage from attacks (always on).

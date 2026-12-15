@@ -54,7 +54,7 @@
     if (m.cantRetreatOn >= s.turn) bits.push('Can’t retreat');
     const when = (t) => (t === s.turn ? ' this turn' : ' next turn');
     if (m.shieldOn >= s.turn) bits.push('No damage' + when(m.shieldOn));
-    if (m.chillOn >= s.turn) bits.push('−20' + when(m.chillOn));
+    if (m.chillOn >= s.turn) bits.push('−' + E.chillCut(m) + when(m.chillOn));
     if (hyper) bits.push('Attacks twice' + (boost ? '' : later));
     else if (m.crashOn >= s.turn || m.tiredOn >= s.turn) bits.push('Can’t attack' + when(m.crashOn >= s.turn ? m.crashOn : m.tiredOn));
     if (m.lock && m.lock.turn >= s.turn) bits.push('No ' + m.lock.name + when(m.lock.turn));

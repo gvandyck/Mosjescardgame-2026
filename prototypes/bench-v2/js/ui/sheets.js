@@ -66,7 +66,7 @@
     if (m.nextBoost && m.nextBoost.turn >= s.turn) out.push(fact('Attacks do +' + m.nextBoost.n + (m.nextBoost.turn === s.turn ? ' this turn' : ' next turn'), 'Scroll Gokken'));
     if (m.cantRetreatOn >= s.turn) out.push(fact('Can’t retreat during this turn', 'Ongevraagd Advies'));
     if (m.shieldOn >= s.turn) out.push(fact('No damage from attacks ' + (m.shieldOn === s.turn ? 'this turn' : 'during the next turn'), 'Over Alle Daken'));
-    if (m.chillOn >= s.turn) out.push(fact('Takes 20 less damage from attacks ' + (m.chillOn === s.turn ? 'this turn' : 'next turn'), 'Laat me chillen!'));
+    if (m.chillOn >= s.turn) out.push(fact('Takes ' + E.chillCut(m) + ' less damage from attacks ' + (m.chillOn === s.turn ? 'this turn' : 'next turn'), 'Laat me chillen!'));
     if (m.hyperOn === s.turn && m.extraAttack) out.push(fact('May attack twice this turn', 'Energy drink'));
     if (m.crashOn >= s.turn) out.push(fact('Can’t attack ' + (m.crashOn === s.turn ? 'this turn' : 'during its next turn'), 'Redbouleh sugar crash'));
     if (m.tiredOn >= s.turn) out.push(fact('Can’t attack ' + (m.tiredOn === s.turn ? 'this turn' : 'during its next turn'), 'Tikker'));

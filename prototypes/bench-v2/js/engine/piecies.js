@@ -20,7 +20,7 @@
   };
   P['laat-me-chillen'] = {
     check: (s, p) => (s.players[p].active ? '' : 'No Active'),
-    run(s, f) { const a = s.players[f.p].active; a.chillOn = s.turn + 1; log(s, f, E.nm(a) + ' takes 20 less damage from attacks next turn.'); }
+    run(s, f) { const a = s.players[f.p].active; const on = s.turn + 1; a.chillN = a.chillOn === on ? (a.chillN || 1) + 1 : 1; a.chillOn = on; log(s, f, E.nm(a) + ' takes ' + E.chillCut(a) + ' less damage from attacks next turn.'); }
   };
   P['kleine-taks'] = {
     check(s, p, res) {
