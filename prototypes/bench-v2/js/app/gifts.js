@@ -3,11 +3,12 @@
    signs in (js/app/cloud/cloud-save.js calls MosjesGifts.apply). Each present is given once: its id goes into
    stats.gifts { id: time given }. Add a present: one line in GIFTS, then deploy.
    `before`: only accounts made before that moment (default 6 Dec 21:00). `card`: a random card as a Wavey 10, loose,
-   instead of coins. `big`: its own full-screen message with the confetti (css/screens/closed.css), not the small toast. */
+   instead of coins. `spins`: extra turns on the Daily spin wheel (p.daily.extraSpins, wheel.js). `big`: its own full-screen message with the confetti (css/screens/closed.css), not the small toast. */
 (function (global) {
   'use strict';
   const WELCOME_BEFORE = Date.UTC(2026, 11, 6, 20, 0);   // 6 Dec 2026, 21:00 in Amsterdam
   const GOLIVE_BEFORE = Date.UTC(2026, 11, 8, 18, 30);   // 8 Dec 2026, 19:30 in Amsterdam: the opening after the break
+  const SPIN_BEFORE = Date.UTC(2026, 11, 16, 11, 0);     // 16 Dec 2026, 12:00 in Amsterdam
   const GIFTS = [
     { id: 'coert-1000-6dec', coins: 1000, match: (p) => /^coert/i.test(String(p.name || '').trim()),
       text: 'A present from Gandalf: +1000 coins!' },
@@ -55,7 +56,9 @@
     { id: 'gandalf-1000000-14dec', coins: 1000000, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
       text: 'Your present: +1000000 coins!' },
     // Gandalf, 8 Dec, for the opening: "gift them a Random 10/10 card (unslabbed) in Wavey". Every account from before it.
-    { id: 'golive-wavey-8dec', card: true, before: GOLIVE_BEFORE, match: () => true, big: 'Free gift from Gandoe!' }
+    { id: 'golive-wavey-8dec', card: true, before: GOLIVE_BEFORE, match: () => true, big: 'Free gift from Gandoe!' },
+    // Gandalf, 16 Dec: "give users 1 free fortune spin for the issues" (lost cards). Every account from before it, once.
+    { id: 'spin-16dec', spins: 1, before: SPIN_BEFORE, match: () => true, text: 'Sorry for the trouble! You get 1 extra spin on the wheel.' }
   ];
 
   /* A random card that has art, as a loose Wavey with four 10s. Never a foil-only card (The Protector). Returns its id. */
@@ -84,6 +87,7 @@
     p.stats = Object.assign({}, p.stats, { gifts: Object.assign({}, had) });
     return given.map((g) => {
       p.stats.gifts[g.id] = Date.now();
+      if (g.spins) { p.daily = Object.assign({}, p.daily, { extraSpins: ((p.daily && p.daily.extraSpins) || 0) + g.spins }); return g; }
       if (g.loose) { giveLoose(p, g.loose); return g; }
       if (g.card) return Object.assign({ cardId: giveCard(p) }, g);
       global.MosjesLedger.change(p, g.set !== undefined ? g.set - (p.coins | 0) : g.coins, 'gift');
