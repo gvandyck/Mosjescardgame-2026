@@ -115,6 +115,17 @@ describe('Daily spin: once a day, the streak, the ledger', () => {
     Wheel.give(p, W.prize('c150'), '2026-12-16');   // the 15th was missed
     expect(p.daily.wheel.streak).toBe(1);
   });
+  it('an extra spin from a present: after the own spin, once, and it leaves the streak and its bonus alone', () => {
+    const p = player();
+    p.daily = { extraSpins: 1, wheel: { day: '2026-12-15', prize: 'c150', streak: 6 } };
+    expect(Wheel.give(p, W.prize('c150'), '2026-12-16')).toBe(true);   // the day's own spin first: day 7, the bonus
+    expect([p.daily.extraSpins, p.daily.wheel.streak, p.packs.duure]).toEqual([1, 7, 3]);
+    expect(Wheel.give(p, W.prize('c500'), '2026-12-16')).toBe(true);   // the extra one: only its prize
+    expect([p.daily.extraSpins, p.daily.wheel.streak, p.packs.duure, p.coins]).toEqual([0, 7, 3, 750]);
+    expect(Wheel.give(p, W.prize('c500'), '2026-12-16')).toBe(false);
+    expect(Wheel.give(p, W.prize('c150'), '2026-12-17')).toBe(true);   // tomorrow goes on as day 8
+    expect([p.daily.extraSpins, p.daily.wheel.streak]).toEqual([0, 8]);
+  });
   it('a spin saved before the streak counts as one day', () => {
     const p = player();
     p.daily.wheel = { day: '2026-12-13', prize: 'c10' };

@@ -10,11 +10,14 @@
     rng: Math.random,            // tests swap this for a fixed roll
     now: () => new Date(),       // tests swap this to try another day
     SPIN_MS: 7000,               // tests may shorten it
-    /* Give a prize to a player copy (in a changeMe). pot = the jackpot's coins. false: already spun today, nothing changes. */
+    /* Give a prize to a player copy (in a changeMe). pot = the jackpot's coins. false: already spun today, nothing changes.
+       The day's own spin goes first; an extra one (a present) leaves the streak alone and gives no 7th-day bonus. */
     give(p, prize, today, card, pot) {
       const before = p.daily.wheel;
-      if (!R.ready(before, today)) return false;
-      const streak = R.nextStreak(before, today), bonus = R.bonus(streak);
+      if (!R.canSpin(p.daily, today)) return false;
+      const extra = !R.ready(before, today);
+      const streak = extra ? R.streak(before, today) : R.nextStreak(before, today), bonus = !extra && R.bonus(streak);
+      if (extra) p.daily.extraSpins -= 1;
       const pack = (id, n) => { p.packs[id] = (p.packs[id] || 0) + n; };
       if (prize.kind === 'coins') global.MosjesLedger.change(p, prize.coins, 'spin');
       if (prize.kind === 'pot') global.MosjesLedger.change(p, pot, 'spin');
@@ -31,7 +34,7 @@
        jackpot could not be taken (no connection): nothing changed then, and the same roll can be tried again. */
     async take(roll) {
       const me = Save.me(), today = R.day(W.now()), prize = roll.prize;
-      if (!me || !R.ready(me.daily.wheel, today)) return null;
+      if (!me || !R.canSpin(me.daily, today)) return null;
       const card = prize.kind === 'card' ? R.holoCard(W.rng, global.MOSJES_DECK.cards.filter((c) => !c.foilOnly), global.MosjesStore && global.MosjesStore.weight) : null;
       let wheel = null;
       const apply = (p, pot) => { if (!W.give(p, prize, today, card, pot)) return false; wheel = p.daily.wheel; return true; };
@@ -53,7 +56,7 @@
         if (!ev.target.closest('[data-wheel-spin], [data-wheel-open]')) return;
         ev.stopPropagation();
         const me = Save.me();
-        if (!me || !R.ready(me.daily.wheel, R.day(W.now()))) { draw(); return; }
+        if (!me || !R.canSpin(me.daily, R.day(W.now()))) { draw(); return; }
         global.MosjesWheelShow.open({ onWon() { if (box.isConnected) { draw(); if (o.onWon) o.onWon(); } } });
       };
       draw();

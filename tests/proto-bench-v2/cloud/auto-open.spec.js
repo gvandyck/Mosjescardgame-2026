@@ -21,7 +21,7 @@ test('the admin opens packs with it and the server has it; another player does n
   const boss = await join(browser, open, 'gandalf@test.nl', 'Gandalf');
   await boss.evaluate(() => {
     MosjesSinks.level.packEvery = 100000;
-    MosjesSave.changeMe((p) => { p.coins = 2000; });
+    MosjesSave.changeMe((p) => { p.coins = 6250; });
     const roll = MosjesStore.roll;
     MosjesStore.roll = (id) => roll(id).map((c) => Object.assign(c, { finish: 'normal' }));
     window.__writes = 0;
@@ -32,7 +32,7 @@ test('the admin opens packs with it and the server has it; another player does n
   await go(boss, 'store');
   await boss.locator('.ao-door a').click();
   const writes = await boss.evaluate(() => window.__writes);
-  await boss.locator('[data-do=toggle]').click();   // Start: 2000 coins = 25 packs, then it stops by itself
+  await boss.locator('[data-do=toggle]').click();   // Start: 6250 coins = 5 times the 5-deal (1250) = 25 packs, then it stops by itself
   await expect(boss.locator('.ao-count small')).toHaveText('Not enough coins', { timeout: 30000 });
   await saved(boss);
   expect(await serverMe(request, 'Gandalf')).toEqual({ coins: 0, opened: 25 });

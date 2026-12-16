@@ -3,7 +3,8 @@
    Prizes (14 Dec, "increase money rewards and pack rewards"): about 530 coins of value a spin or more, and a 2% jackpot:
    one shared pot that grows with every pack anyone buys (js/app/pot.js). 7 days in a row: 3 free Duure packs on top.
    The wheel is honest: every slice is exactly as wide as its chance, and the roll IS the spot where the wheel stops.
-   Save: p.daily.wheel = { day: 'YYYY-MM-DD', prize: prize id, streak: days in a row, card?: cardId, coins?: the pot }.
+   Save: p.daily.wheel = { day: 'YYYY-MM-DD', prize: prize id, streak: days in a row, card?: cardId, coins?: the pot },
+   p.daily.extraSpins = spins from a present (gifts.js), used after the day's own spin; they leave the streak alone.
    Loaded in the browser and in the unit tests (vm), so: no DOM, no save, no clock of its own. */
 (function (G) {
   'use strict';
@@ -43,6 +44,8 @@
     before(day) { const [y, m, d] = day.split('-').map(Number); return W.day(new Date(y, m - 1, d - 1, 12)); },
     /* Can you spin today? wheel = p.daily.wheel or undefined. */
     ready: (wheel, today) => !(wheel && wheel.day === today),
+    /* The same, but a present of extra spins counts too. daily = p.daily or undefined. */
+    canSpin: (daily, today) => W.ready(daily && daily.wheel, today) || ((daily && daily.extraSpins) || 0) > 0,
     /* Days in a row, counting today's spin. A save from before the streak counts as 1 day. */
     nextStreak: (wheel, today) => (wheel && wheel.day === W.before(today) ? (wheel.streak || 1) + 1 : 1),
     /* The streak that is still alive today (0: broken or never spun). */

@@ -3,9 +3,14 @@
 // Output: prototypes/bench-v2/dist/ with the repo layout kept (dist/prototypes/bench-v2/ + dist/assets/...),
 // so every '../../assets/...' path in the game works unchanged. Only the assets the game names are copied
 // (found by scanning its js/css/data/html for "assets/<file>"). The site root redirects to the game (firebase.json).
+// Also: prototypes/bench-v2/dist-short/, the folders for the short address eightytwenty.nl/MCG (docs/proto-bench-v2/SHORT-URL-PLAN.md).
+// They are always built and checked, but only uploaded once tools/hosting/short-url.json says so. BENCH_OUT=<folder> builds elsewhere.
 const fs = require('fs'), path = require('path');
-const ROOT = path.resolve(__dirname, '../../..'), BENCH = path.join(ROOT, 'prototypes/bench-v2'), DIST = path.join(BENCH, 'dist');
-const SKIP = new Set(['dist', 'tools', 'firebase.json', '.firebaserc', 'firestore.rules', 'firebase-debug.log', '.firebase']);
+const ROOT = path.resolve(__dirname, '../../..'), BENCH = path.join(ROOT, 'prototypes/bench-v2'), OUT = process.env.BENCH_OUT ? path.resolve(process.env.BENCH_OUT) : BENCH;
+const DIST = path.join(OUT, 'dist'), SHORT = path.join(OUT, 'dist-short');
+const makeFlat = require('./hosting/make-flat.cjs'), htaccess = require('./hosting/htaccess.cjs'), stampVersion = require('./hosting/stamp-version.cjs');
+const { forwardOld } = require('./hosting/short-url.cjs')();
+const SKIP = new Set(['dist', 'dist-short', 'tools', 'firebase.json', '.firebaserc', 'firestore.rules', 'firebase-debug.log', '.firebase']);
 
 fs.rmSync(DIST, { recursive: true, force: true });
 function copyDir(from, to) {
@@ -19,7 +24,7 @@ function copyDir(from, to) {
 copyDir(BENCH, path.join(DIST, 'prototypes/bench-v2'));
 
 /* Every assets/... file the game names. */
-const RE = /assets\/[A-Za-z0-9 _.\/()'!-]+?\.(?:png|jpe?g|webp|svg|woff2|gif)/gi;
+const RE = /assets\/[A-Za-z0-9 _.\/()'!-]+?\.(?:png|jpe?g|webp|avif|svg|woff2|gif)/gi;
 const found = new Set();
 (function scan(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -47,25 +52,20 @@ fs.writeFileSync(path.join(DIST, 'index.html'), '<!doctype html><meta charset="u
   '<meta http-equiv="refresh" content="0; url=prototypes/bench-v2/"><title>MOSJES</title>' + ICONS + '<a href="prototypes/bench-v2/">MOSJES Bench</a>');
 fs.writeFileSync(path.join(DIST, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
 
+if (missing.length) { console.error('MISSING: ' + missing.join(', ')); process.exit(1); }
+
 /* Fresh code on every visit (Gandalf, 5 Dec 2026: his phone kept week-old menu code, so pages looked different).
    eightytwenty.nl sent js/css with "keep 7 days": the .htaccess makes the browser check first (Firebase does this in
-   firebase.json), and a build stamp on every script/style in index.html gets phones past copies they already hold. */
-fs.writeFileSync(path.join(DIST, '.htaccess'), '<IfModule mod_headers.c>\n' +
-  '  <FilesMatch "\\.(html|js|mjs|css|json|webmanifest)$">\n    Header set Cache-Control "no-cache"\n  </FilesMatch>\n</IfModule>\n' +
-  '<IfModule mod_mime.c>\n  AddType application/manifest+json .webmanifest\n</IfModule>\n');
-/* The game's version, in the page and in version.json: an open game compares the two and offers a reload
-   (js/app/new-version.js). Made from what is in the build, not from the clock: a push that changes nothing asks nobody. */
-const hash = require('crypto').createHash('sha1');
-(function walk(dir) {
-  for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) walk(p); else hash.update(path.relative(DIST, p).split(path.sep).join('/')).update(fs.readFileSync(p));
-  }
-})(DIST);
-const VERSION = hash.digest('hex').slice(0, 12);
-fs.writeFileSync(path.join(DIST, 'prototypes/bench-v2/version.json'), JSON.stringify({ v: VERSION }));
-const STAMP = Date.now().toString(36), PAGE = path.join(DIST, 'prototypes/bench-v2/index.html');
-const stamped = fs.readFileSync(PAGE, 'utf8').replace(/((?:src|href)="(?!https?:|\/\/)[^"?#]+\.(?:js|css))"/g, '$1?v=' + STAMP + '"');
-fs.writeFileSync(PAGE, stamped.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="build" content="' + VERSION + '">'));
+   firebase.json), and the build stamp (hosting/stamp-version.cjs) gets phones past copies they already hold. */
+fs.writeFileSync(path.join(DIST, '.htaccess'), forwardOld ? htaccess.oldForward() : htaccess.old());
+
+/* The short address. Folder names here differ from the ones online: Windows sees MCG, mcg and Mcg as one folder. */
+fs.rmSync(SHORT, { recursive: true, force: true });
+try { makeFlat(DIST, path.join(SHORT, 'game')); } catch (e) { console.error(e.message); process.exit(1); }
+for (const [dir, text] of [['other-case', htaccess.otherCase()], ['rehearsal', htaccess.oldForward()]]) {
+  fs.mkdirSync(path.join(SHORT, dir), { recursive: true });
+  fs.writeFileSync(path.join(SHORT, dir, '.htaccess'), text);
+}
+stampVersion(DIST, path.join(DIST, 'prototypes/bench-v2'));
+stampVersion(path.join(SHORT, 'game'), path.join(SHORT, 'game'));
 console.log('Bench hosting build: ' + found.size + ' assets (' + (bytes / 1048576).toFixed(1) + ' MB) → ' + path.relative(ROOT, DIST));
-if (missing.length) { console.error('MISSING: ' + missing.join(', ')); process.exit(1); }

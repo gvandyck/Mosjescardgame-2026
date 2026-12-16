@@ -54,6 +54,26 @@ for (const [name, use] of [['Phone (Pixel 8 Pro)', PIXEL], ['Desktop 1920x1080',
   test.describe(name, () => {
     test.use(use);
 
+    test('A free extra spin (present of 16 Dec): the button after the daily one, then locked', async ({ page }) => {
+      const errors = await loggedIn(page);
+      await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.createdAt = Date.UTC(2026, 11, 9); window.MosjesGifts.apply(p); }));
+      await fake(page, '2026-12-16T15:00:00', [ROLL.c250, ROLL.c500]);
+      const start = (await me(page)).coins;
+      await expect(page.locator('#screen [data-wheel-spin]')).toHaveText('Spin');
+      await openShow(page); await throwIt(page); await nice(page);
+      await expect(page.locator('#screen [data-wheel-spin]')).toHaveText('Extra spin');
+      if (SHOTS) await page.screenshot({ path: SHOTS + '/extra-spin-' + name.split(' ')[0] + '.png' });
+      await openShow(page); await throwIt(page);
+      await expect(page.locator('.wspin [data-wheel-prize=c500]')).toBeVisible();
+      await nice(page);
+      await expect(box(page)).toHaveAttribute('data-wheel', 'done');
+      await expect(page.locator('#screen [data-wheel-spin]')).toHaveCount(0);
+      const after = await me(page);
+      expect([after.coins - start, after.daily.extraSpins, after.daily.wheel.streak]).toEqual([750, 0, 1]);
+      await noSideways(page);
+      expect(errors).toEqual([]);
+    });
+
     test('Spin once: 250 coins, then locked until midnight, then a new spin', async ({ page }) => {
       const errors = await loggedIn(page);
       await fake(page, '2026-12-04T15:00:00', [ROLL.c250]);

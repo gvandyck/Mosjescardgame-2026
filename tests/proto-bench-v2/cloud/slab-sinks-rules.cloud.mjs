@@ -8,9 +8,9 @@ import { describe, it, beforeAll, afterAll, beforeEach } from 'vitest';
 let env;
 const as = (uid) => env.authenticatedContext(uid, { email: uid + '@test.nl', email_verified: true }).firestore();
 
-/* The market clock stands on Friday 4 Dec 2026, 20:00 in Amsterdam, whatever today is. */
-const FRI = Date.UTC(2026, 11, 4, 19), DAY = 86400000;
-const WEEK = Math.floor((Math.floor(FRI / DAY) + 3) / 7);
+/* The market clock stands on Wednesday 2 Dec 2026, 20:00 in Amsterdam (his day changes per week; that week it is Wednesday), whatever today is. */
+const WED = Date.UTC(2026, 11, 2, 19), DAY = 86400000;
+const WEEK = Math.floor((Math.floor(WED / DAY) + 3) / 7);
 const clockAt = (t) => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'market/world'),
   { v: 1, offset: Math.round(t - Date.now()), lastTick: 0, heat: {}, bots: false, cert: 90000 }));
 
@@ -25,7 +25,7 @@ beforeAll(async () => {
 afterAll(() => env && env.cleanup());
 beforeEach(async () => {
   await env.clearFirestore();
-  await clockAt(FRI);
+  await clockAt(WED);
   await seed('players/gan', player());
 });
 
@@ -51,14 +51,14 @@ describe('signWeeks: paid autographs, five a weekend for everyone', () => {
     await assertFails(sign(6, 100000));
   });
   it('not while he is away', async () => {
-    await clockAt(FRI - 2 * DAY);
+    await clockAt(WED - 2 * DAY);
     await assertFails(sign(1, 100000));
   });
 });
 
 const REQUEST = { kind: 'finish', label: '2 slabs', count: 2, minGrade: 9, finishes: ['normal'], cards: ['gym'], minValue: 0, prize: 'arcade' };
-const SIGNED = { cardId: 'arcade', finish: 'wavey', holo: true, signedBy: 'obby', sign: { x: 0.1, y: 0.2, r: 0.3, at: FRI } };
-const GOT = slab('new', { ...SIGNED, ruil: { week: WEEK, at: FRI } });
+const SIGNED = { cardId: 'arcade', finish: 'wavey', holo: true, signedBy: 'obby', sign: { x: 0.1, y: 0.2, r: 0.3, at: WED } };
+const GOT = slab('new', { ...SIGNED, ruil: { week: WEEK, at: WED } });
 
 describe('ruilVisits: written once, by the owner', () => {
   it('never by a player, never changed (more in hostile-rules.cloud.mjs)', async () => {
@@ -75,7 +75,7 @@ describe('ruilTrades: the slabs were yours, leave your save and are what he aske
   const trade = (give, left, got = GOT, extra = {}) => {
     const db = as('gan'), b = writeBatch(db);
     b.set(doc(db, 'players/gan'), player({ slabs: left.concat(got) }));
-    b.set(doc(db, 'ruilTrades/gan_' + WEEK + '_0'), { uid: 'gan', week: WEEK, slot: 0, give, got, at: FRI, ...extra });
+    b.set(doc(db, 'ruilTrades/gan_' + WEEK + '_0'), { uid: 'gan', week: WEEK, slot: 0, give, got, at: WED, ...extra });
     return b.commit();
   };
   const all = player().slabs, [a, b, c, d] = all;
@@ -99,7 +99,7 @@ describe('ruilTrades: the slabs were yours, leave your save and are what he aske
     await assertFails(trade([a, b], [c, d], { ...GOT, signedBy: 'player' }));
   });
   it('refuses outside his weekend', async () => {
-    await clockAt(FRI + 3 * DAY);
+    await clockAt(WED + 3 * DAY);
     await assertFails(trade([a, b], [c, d]));
   });
 });
@@ -109,38 +109,38 @@ describe('weekendHold: what he took comes to the Market a week later, once', () 
   const trade = (hold) => {
     const db = as('gan'), batch = writeBatch(db);
     batch.set(doc(db, 'players/gan'), player({ slabs: [c, d, GOT] }));
-    batch.set(doc(db, 'ruilTrades/' + ID), { uid: 'gan', week: WEEK, slot: 0, give: [a, b], got: GOT, at: FRI });
+    batch.set(doc(db, 'ruilTrades/' + ID), { uid: 'gan', week: WEEK, slot: 0, give: [a, b], got: GOT, at: WED });
     batch.set(doc(db, 'weekendHold/' + ID), hold);
     return batch.commit();
   };
   const release = (slabs) => {
     const db = as('san'), batch = writeBatch(db);
-    slabs.forEach((s, i) => batch.set(doc(db, 'stock/w-' + ID + '-' + i), { ...s, inAt: FRI }));
+    slabs.forEach((s, i) => batch.set(doc(db, 'stock/w-' + ID + '-' + i), { ...s, inAt: WED }));
     batch.delete(doc(db, 'weekendHold/' + ID));
     return batch.commit();
   };
   beforeEach(() => seed('ruilVisits/' + WEEK, { week: WEEK, requests: [REQUEST] }));
   it('is written with the trade, holding exactly what was given, a week long', async () => {
-    await assertFails(trade({ from: FRI + 6 * DAY, slabs: [a, b] }));
-    await assertFails(trade({ from: FRI + 8 * DAY, slabs: [a, c] }));
-    await assertFails(setDoc(doc(as('gan'), 'weekendHold/' + ID), { from: FRI + 8 * DAY, slabs: [a, b] }));
-    await assertSucceeds(trade({ from: FRI + 7 * DAY, slabs: [a, b] }));
+    await assertFails(trade({ from: WED + 6 * DAY, slabs: [a, b] }));
+    await assertFails(trade({ from: WED + 8 * DAY, slabs: [a, c] }));
+    await assertFails(setDoc(doc(as('gan'), 'weekendHold/' + ID), { from: WED + 8 * DAY, slabs: [a, b] }));
+    await assertSucceeds(trade({ from: WED + 7 * DAY, slabs: [a, b] }));
   });
   it('anyone can shelve it after the week, unchanged, only once', async () => {
-    await assertSucceeds(trade({ from: FRI + 7 * DAY, slabs: [a, b] }));
+    await assertSucceeds(trade({ from: WED + 7 * DAY, slabs: [a, b] }));
     await assertFails(release([a, b]));
-    await clockAt(FRI + 7 * DAY + 60000);
+    await clockAt(WED + 7 * DAY + 60000);
     await assertFails(release([{ ...a, grade: 9 }, b]));
     await assertFails(release([a, { ...b, studio: { case: 'red' } }]));
     await assertFails(release([a, b, c]));
     await assertSucceeds(release([a, b]));
-    await assertFails(setDoc(doc(as('san'), 'stock/w-' + ID + '-0'), { ...a, inAt: FRI }));
+    await assertFails(setDoc(doc(as('san'), 'stock/w-' + ID + '-0'), { ...a, inAt: WED }));
   });
 });
 
 describe('the Market and shared profiles', () => {
   it('no Traded Slab can be listed', async () => {
-    const list = (s) => setDoc(doc(as('gan'), 'listings/l1'), { slab: s, seller: 'gan', sellerName: 'Gan', price: 100, at: 1, ends: FRI + DAY, status: 'open' });
+    const list = (s) => setDoc(doc(as('gan'), 'listings/l1'), { slab: s, seller: 'gan', sellerName: 'Gan', price: 100, at: 1, ends: WED + DAY, status: 'open' });
     await assertFails(list(GOT));
     await assertSucceeds(list(slab('a', { studio: { case: 'red' }, signedBy: 'obby', sign: { x: 0.1, y: 0.2, r: -0.3, at: 1 } })));
   });
