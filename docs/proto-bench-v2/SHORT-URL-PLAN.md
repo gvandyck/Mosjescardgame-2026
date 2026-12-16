@@ -124,7 +124,43 @@ anew.
 | 6 | Run the checks; watch for a day. Gandalf tells the players the new address | Everyone | – |
 | 7 | After two quiet weeks: stop uploading the game to the old folder, keep only the forward. Remove `/mcg-test/` | Nobody | Gandalf's go |
 
-Step 5 goes at a quiet hour with time left in the day, not just before the weekend and not while matches are being played.
+### Today, 16 Dec: everything on one day, with the game closed
+
+The game is closed since 12:22 (`site/status.shut`). Only Gandalf's account gets in, so **his own account does the sign-in test**;
+a throwaway account can't. The allowlist stays as it is. This order goes before the table above where they differ.
+
+| Order | Step | Working time | Gandalf |
+| --- | --- | --- | --- |
+| 1 | Release A, then `check-short-url.cjs release` | 10 min | Says go |
+| 2 | Sign-in test at `/MCG/`: PC and Pixel, same cards and coins, buy or open one pack, reload, look on the other device | 10 min | Does it |
+| 3 | Saves quiet: `saves-quiet.cjs` twice, 5 minutes apart, Gandalf not playing | 5 min | Says go, closes the game |
+| 4 | Backup and `check` | 5 to 10 min | Same go |
+| 5 | The switch, then `check-short-url.cjs switched` | 10 min | Says go |
+| 6 | Opens an old bookmark and an old invite link, PC and Pixel | 5 min | Does it |
+| 7 | Reopen (main chat) | 1 min | Says go |
+| 8 | An hour of normal running | 60 min | Plays, tells the players |
+
+About 50 minutes of work plus the time between the go-aheads, then the hour. The backup's time is a guess: it has not been run
+on today's data.
+
+- **Same day is safe**, because the switch has a hard condition: `check-short-url.cjs release` says "All good" first. The server can
+  keep showing WordPress's "not found" on `/MCG/` for at most an hour after somebody last had it made. The last look from here was
+  about 12:20. **Nobody opens `/MCG` before release A.** If it still shows after A: wait, or Gandalf clears the LiteSpeed cache in
+  WordPress. Nobody is hurt meanwhile, the old address still works.
+- **Saves are not locked while closed.** If `saves-quiet.cjs` shows a save that isn't Gandalf's, wait five minutes and look again.
+- **If it runs late**, the auto-opener moves, not a check. Last sensible moment to reopen for a full hour before 16:00 is 15:00.
+
+**The hour of normal running, right after reopening and then every 15 minutes:**
+
+- `check-short-url.cjs switched` says "All good".
+- `saves-quiet.cjs`: new saves come in, the number of players has not dropped, "without a stamp" only goes down.
+- Gandalf, PC and Pixel: still signed in, a pack opened on one shows on the other, one battle pays its coins, a Market buy or sale goes
+  through, a friend invite has the short address and opens.
+- At least one other player gets in and finds their own cards. Ask them; nobody else can see it.
+- Nobody reports "Can't reach the save", "Not saved" or a sign-in that keeps coming back.
+
+**Stop and go back** (`forwardOld: false`, and close the game again if saves are involved) when a player misses cards or coins, when the number of
+players drops, or when signing in fails for more than one person.
 
 ### The backup (step 4)
 

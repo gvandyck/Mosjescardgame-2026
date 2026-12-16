@@ -64,6 +64,15 @@ describe('the switches', () => {
   });
 });
 
+it('the look at the saves before the backup reads every page and gives only counts and times', async () => {
+  const { look } = require('../../prototypes/bench-v2/tools/saves-quiet.cjs');
+  const pages = [{ documents: [{ name: 'secret', updateTime: '2026-12-16T10:00:00Z', fields: { rev: {} } }], nextPageToken: 'b' }, { documents: [{ updateTime: '2026-12-16T11:00:00Z' }] }];
+  const asked: unknown[] = [];
+  const api = { get: async (_: string, o: { queryParams: Record<string, unknown> }) => { asked.push(o.queryParams.pageToken); return { body: pages[asked.length - 1] }; } };
+  expect(await look(api)).toEqual({ players: 2, unstamped: 1, newest: ['2026-12-16T11:00:00Z', '2026-12-16T10:00:00Z'] });
+  expect(asked).toEqual([undefined, 'b']);
+});
+
 describe('the forwards', () => {
   let site: Awaited<ReturnType<typeof serve>>;
   beforeAll(async () => { site = await serve(out, 0); });
