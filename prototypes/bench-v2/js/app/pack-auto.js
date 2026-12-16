@@ -1,13 +1,16 @@
 /* Bench v2: the Auto button on #packs, for every player (Gandalf, 15 Dec 2026: "maybe it just autoplays the current reveals/flips").
-   It presses the screen's own buttons for you: rip, every card, the next pack. So chances, XP, sounds and saving are exactly
+   It presses the screen's own buttons for you: rip, Reveal all (16 Dec: card by card was "TOO slow"), the next pack. So chances, XP, sounds and saving are exactly
    those of a tap, and no animation is skipped. It only opens packs you own, never buys, and waits for the save before the next
    pack. It stops by itself on Confetti / Wavey / Fuzzy (the same check as the admin's auto opener, auto-run.js), when this
    booster is gone, when the save is full or failed; Auto then goes on. A hidden page or an open pop-up pauses it.
    packs.js tells it what happened: mount, sealed, dealt, flipped, off. One timer, always replaced, so nothing runs twice. */
 (function (global, Save, Store) {
   'use strict';
-  /* ms. Not scaled by the Animations setting: with Animations Off every card still gets its readable pause. */
-  const T = { sealed: 700, dealt: 1200, card: 1100, shiny: 2300, haul: 700, poll: 300, guard: 700 };
+  /* ms, about 4 seconds a pack together with the rip, the deal and the flips. dealt: the first card has landed. haul: from the
+     last card turned. shiny: a Holo stays up longer. card: you turned one yourself. still: reduced motion has no deal and no
+     flips one by one, so it waits that long twice instead and is no faster. */
+  const T = { sealed: 150, dealt: 650, card: 700, haul: 1100, shiny: 900, still: 950, poll: 250, guard: 700 };
+  const still = () => (global.matchMedia('(prefers-reduced-motion: reduce)').matches ? T.still : 0);
   const UNSAVED = 'Not saved: reload the game';
   let root = null, hooks = null, btn = null, timer = null, lock = null;
   let on = false, worked = false, mine = false, pressing = false, turnedAt = -1e9, stoppedAt = -1e9;
@@ -48,7 +51,7 @@
     const undo = mine;
     stop();
     stoppedAt = -1e9;
-    if (undo) hooks.undo();   // the rip or build-up it had just started goes back: the pack stays shut, the card face down
+    if (undo) hooks.undo();   // what it was doing goes back: the pack stays shut, the cards not turned yet stay face down
   }
 
   function press(sel) {
@@ -79,7 +82,7 @@
       if (rip.mode() === 'idle' && clear(st.packId)) press('.ripgo');
       if (on) next(T.poll);   // ripping, or your finger is on the pack
     } else if (st.step === 'reveal') {
-      press('.rcard:not(.up)');   // flipped() sets the next pause
+      press('[data-do=all]');   // flipped() sets the next pause
       if (on && !timer) next(T.poll);
     } else if (st.step === 'summary') {
       const me = Save.me(), id = st.res.packId;
@@ -98,16 +101,18 @@
     off() { on = false; mine = false; next(0); awake(false); btn = null; },
     paint,
     sealed() { mine = false; paint(); next(T.sealed); },
-    dealt() { mine = false; paint(); next(T.dealt); },
+    dealt() { mine = false; paint(); next(T.dealt + still()); },
     /* Any card turned, by Auto or by you. */
     flipped(card) {
       if (!on) return paint();
-      mine = false; worked = true; turnedAt = now();
-      if (global.MosjesAutoRun.rare(card)) return stop();
-      next((card.finish !== 'normal' ? T.shiny : T.card) + (state().step === 'summary' ? T.haul : 0));
+      worked = true; turnedAt = now();
+      if (global.MosjesAutoRun.rare(card)) return stop();   // the cards after it still turn: Reveal all goes on
+      const st = state(), done = st.step === 'summary';
+      if (done) mine = false;
+      next(!done ? T.card : T.haul + still() + (st.res.cards.some((c) => c.finish !== 'normal') ? T.shiny : 0));
       paint();
     },
-    /* Auto turned a card a moment ago: your tap was meant for what was there before it (flip, not the close-up). */
+    /* A card turned a moment ago while Auto runs: your tap was meant for what was there before it (flip, not the close-up). */
     justTurned: () => !pressing && now() - turnedAt < T.guard
   };
 

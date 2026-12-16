@@ -1,7 +1,7 @@
 /* Bench v2: deal + reveal row for the Eclipse booster (Gandalf's brief, 29 Nov 2026). Styles: css/screens/packs.css.
    Deal: each card moves from the stack in the pack to its place in the row (FLIP, 650 ms, 90 ms stagger); the pack drops away.
    Row: easiest to pull first, face down, tap to flip (rotateY, 700 ms, slight overshoot). The flip build-up follows data/packs.json booster.hintGlow.
-   window.MosjesReveal: row(cards, hooks) markup, deal(stage, wrap, stackEls, hooks), flip(stage, i), all(stage). */
+   window.MosjesReveal: row(cards, hooks) markup, deal(stage, wrap, stackEls, hooks), flip(stage, i), all(stage), halt(). */
 (function (global, Store, Holo) {
   'use strict';
   const RM = () => !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -68,14 +68,16 @@
     return true;
   }
   /* Reveal all: the rest flip one after another (160 ms apart; at once with reduced motion). */
+  let later = [];
+  function halt() { later.forEach((t) => global.clearTimeout(t)); later = []; }   // Stop on the Auto button: the rest stay face down
   function all(stage, onEach) {
     const left = Array.prototype.filter.call(stage.querySelectorAll('.rcard'), (b) => !b.classList.contains('up'));
     left.forEach((b, k) => {
       const go = () => { if (b.isConnected && flip(stage, +b.dataset.flip)) onEach(+b.dataset.flip); };
-      if (RM() || k === 0) go(); else global.setTimeout(go, k * T.allStagger);
+      if (RM() || k === 0) go(); else later.push(global.setTimeout(go, k * T.allStagger));
     });
     return left.length;
   }
 
-  global.MosjesReveal = { order, row, deal, flip, all, T };
+  global.MosjesReveal = { order, row, deal, flip, all, halt, T };
 })(window, window.MosjesStore, window.MosjesHolo);

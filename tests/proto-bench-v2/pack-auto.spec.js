@@ -1,5 +1,5 @@
 // Bench v2: the Auto button on the pack opening, for every player (Gandalf, 15 Dec 2026). It plays the normal opening by itself:
-// rip, every card, next pack. Never buys, stops on Confetti / Wavey / Fuzzy, out of packs, a full save; one tap on Stop.
+// rip, Reveal all (16 Dec: card by card was too slow), next pack. Never buys, stops on Confetti / Wavey / Fuzzy, out of packs, a full save; one tap on Stop.
 // A slow or failed online save: cloud/pack-auto.spec.js.
 // Run: BENCH_PORT=5688 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs pack-auto
 import { test, expect } from '@playwright/test';
@@ -35,7 +35,7 @@ async function start(page, packs, { quick = true, finishes = [], anim = 'off' } 
     const St = window.MosjesStore, buy = St.buy;
     St.buy = (...a) => { window.__bought += 1; return buy(...a); };
     St.roll = () => { const f = fin[window.__opened++]; return ids.map((id, i) => ({ id, finish: f && i === 4 ? f : 'normal' })); };
-    if (q) Object.assign(window.MosjesPackAuto.T, { sealed: 50, dealt: 50, card: 60, shiny: 60, haul: 60, poll: 40 });
+    if (q) Object.assign(window.MosjesPackAuto.T, { sealed: 50, dealt: 50, card: 60, shiny: 60, haul: 60, still: 0, poll: 40 });
   }, [PLAIN, finishes, quick]);
 }
 
@@ -99,25 +99,27 @@ test('Stop during the rip keeps the pack shut; Stop between cards leaves the res
   await page.waitForTimeout(900);
   expect((await me(page)).opened).toBe(0);
   expect(await page.evaluate(() => [window.MosjesPacks.rip().mode(), window.MosjesPacks.rip().p()])).toEqual(['idle', 0]);
-  await page.evaluate(() => { window.MosjesPackAuto.T.card = 500; });
+  await page.evaluate(() => { window.MosjesReveal.T.allStagger = 400; window.MosjesPackAuto.T.card = 600; });
   await auto(page).click();
   await expect(up(page)).toHaveCount(2, { timeout: 15000 });
-  await auto(page).click();
-  await page.waitForTimeout(900);
-  await expect(up(page)).toHaveCount(2);
+  await auto(page).click();   // halfway through Reveal all
+  await page.waitForTimeout(1500);
+  const turned = await up(page).count();
+  expect(turned).toBeLessThan(5);
   expect((await me(page)).opened).toBe(1);
   await auto(page).click();   // and on: the same pack first, then the next
   await expect.poll(async () => (await me(page)).opened, { timeout: 15000 }).toBe(2);
 });
 
-test('Stop during the build-up of a Holo leaves it face down', async ({ page }) => {
-  await start(page, { 'obby-crew': 1 }, { finishes: ['holo'], anim: 'normal' });
+test('a Confetti in the middle: it stops, and the cards after it are up too', async ({ page }) => {
+  await start(page, { 'obby-crew': 2 }, { finishes: ['confetti'] });
+  await page.evaluate(() => { const r = window.MosjesStore.roll; window.MosjesStore.roll = (id) => r(id).map((c, i) => Object.assign(c, i === 3 ? { finish: 'confetti' } : {})); });
   await auto(page).click();
-  await page.waitForFunction(() => window.MomentFx.kind === 'tease', null, { timeout: 15000 });
-  await auto(page).click();
-  await page.waitForTimeout(1200);
-  await expect(up(page)).toHaveCount(4);
+  await expect(up(page)).toHaveCount(5, { timeout: 15000 });
+  await page.waitForTimeout(900);
   await expect(auto(page)).toHaveText('Auto');
+  expect((await me(page)).opened).toBe(1);
+  await expect(page.locator('#screen [data-do=again]')).toBeVisible();
 });
 
 test('tapping along: every pack once, every card shown, no close-up by accident', async ({ page }) => {
@@ -140,20 +142,20 @@ test('tapping along: every pack once, every card shown, no close-up by accident'
   expect(page.errors).toEqual([]);
 });
 
-test('a tap on the card Auto just turned does not open the close-up; later it does, and Auto waits for it', async ({ page }) => {
-  await start(page, { 'obby-crew': 1 });
-  await page.evaluate(() => { window.MosjesPackAuto.T.card = 1500; });
+test('a tap on a card Auto just turned does not open the close-up; later it does, and Auto waits for it', async ({ page }) => {
+  await start(page, { 'obby-crew': 2 });
+  await page.evaluate(() => { window.MosjesPackAuto.T.haul = 3000; });
   await auto(page).click();
-  await expect(up(page)).toHaveCount(1, { timeout: 15000 });
+  await expect(up(page)).toHaveCount(5, { timeout: 15000 });
   await page.evaluate(() => document.querySelector('.rcard.up').click());
   await expect(page.locator('[aria-modal="true"]')).toHaveCount(0);
   await page.waitForTimeout(800);
   await up(page).first().click();
   await expect(page.locator('[aria-modal="true"]')).toHaveCount(1);
-  await page.waitForTimeout(1800);
-  await expect(up(page)).toHaveCount(1);
+  await page.waitForTimeout(3500);
+  expect((await me(page)).opened).toBe(1);
   await page.keyboard.press('Escape');
-  await expect(up(page)).toHaveCount(5, { timeout: 15000 });
+  await expect.poll(async () => (await me(page)).opened, { timeout: 15000 }).toBe(2);
 });
 
 test('only that booster: the next one starts with a new tap on Auto', async ({ page }) => {
@@ -213,22 +215,22 @@ test('no packs: no Auto button', async ({ page }) => {
 });
 
 for (const [mode, reduced] of [['normal', false], ['off', false], ['off', true]]) {
-  test('the real pace, animations ' + mode + (reduced ? ' + reduced motion' : '') + ': a second or more per card', async ({ page }, info) => {
+  test('the real pace over 10 packs, animations ' + mode + (reduced ? ' + reduced motion' : '') + ': about 4 seconds, with time to look', async ({ page }) => {
     if (reduced) await page.emulateMedia({ reducedMotion: 'reduce' });
-    await start(page, { 'obby-crew': 3 }, { quick: false, anim: mode });
+    await start(page, { 'obby-crew': 11 }, { quick: false, anim: mode });
     await page.evaluate(() => {
-      window.__at = []; window.__packs = [];
+      window.__packs = []; window.__last = [];
       const A = window.MosjesPackAuto, f = A.flipped, o = window.MosjesStore.open;
-      A.flipped = (c) => { window.__at.push(performance.now()); f(c); };
+      A.flipped = (c) => { window.__last[window.__packs.length - 1] = performance.now(); f(c); };
       window.MosjesStore.open = (id) => { window.__packs.push(performance.now()); return o(id); };
     });
     await auto(page).click();
-    await page.waitForFunction(() => window.__packs.length === 3, null, { timeout: 60000 });
-    const { at, packs } = await page.evaluate(() => ({ at: window.__at, packs: window.__packs }));
-    const perPack = (packs[2] - packs[0]) / 2 / 1000;
-    info.annotations.push({ type: 'seconds per pack', description: perPack.toFixed(1) });
-    console.log(mode, reduced, 'seconds per pack', perPack.toFixed(1));
-    for (let i = 1; i < 5; i++) expect(at[i] - at[i - 1]).toBeGreaterThan(1000);
-    expect(perPack).toBeGreaterThan(7);
+    await page.waitForFunction(() => window.__packs.length === 11, null, { timeout: 90000 });
+    const { packs, last } = await page.evaluate(() => ({ packs: window.__packs, last: window.__last }));
+    const perPack = (packs[10] - packs[0]) / 10 / 1000;
+    console.log(mode, reduced, 'seconds per pack', perPack.toFixed(2));
+    expect(perPack).toBeGreaterThan(3.7);
+    expect(perPack).toBeLessThan(5);
+    for (let i = 0; i < 10; i++) expect(packs[i + 1] - last[i]).toBeGreaterThan(1100);
   });
 }

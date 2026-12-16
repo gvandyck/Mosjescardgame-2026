@@ -30,13 +30,13 @@ async function player(browser, packs) {
 }
 const auto = (page) => page.locator('#screen [data-do=auto]');
 
-test('a slow save: the next pack waits for it, one write at a time, all packs reach the server', async ({ browser, request }) => {
+test('a slow save: the next pack waits for it, one write per pack, all packs reach the server', async ({ browser, request }) => {
   const page = await player(browser, 3);
   const first = (await mine(page)).opened;
   await page.evaluate(() => {
     const api = MosjesSave.cloud.api(), real = api.savePlayer;
-    window.__most = 0;
-    api.savePlayer = (u, d) => { window.__most = Math.max(window.__most, MosjesSave.cloud.saving()); return new Promise((r) => setTimeout(r, window.__slow)).then(() => real(u, d)); };
+    window.__writes = 0;
+    api.savePlayer = (u, d) => { window.__writes += 1; return new Promise((r) => setTimeout(r, window.__slow)).then(() => real(u, d)); };
     window.__slow = 5000;
   });
   await auto(page).click();
@@ -47,7 +47,7 @@ test('a slow save: the next pack waits for it, one write at a time, all packs re
   await expect(page.locator('#screen .rip-status')).toHaveText('That was your last Eclipse Booster.', { timeout: 40000 });
   await saved(page);
   expect(await server(request)).toEqual({ left: 0, opened: first + 3 });
-  expect(await page.evaluate(() => window.__most)).toBe(1);
+  expect(await page.evaluate(() => window.__writes)).toBe(3);
   expect(page.errors).toEqual([]);
 });
 

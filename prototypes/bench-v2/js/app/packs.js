@@ -169,7 +169,7 @@
     el.innerHTML = '<div class="shell-page packs-page"><div class="packs-body"></div><div class="pack-auto"><button type="button" class="btn" data-do="auto"></button></div></div>';
     Auto().mount(el, {
       say: (text) => say(el, text),
-      undo() { if (teasing()) MomentFx.cancel(); else if (ctl) ctl.undo(); }
+      undo() { if (st.step === 'reveal') Reveal.halt(); else if (ctl) ctl.undo(); }
     });
     draw(el);
     wanted = null;
