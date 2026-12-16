@@ -12,13 +12,13 @@
   if (Save.mode !== 'cloud') return;
 
   /* The fields a player document may have (firestore.rules allows exactly these). */
-  const KEYS = ['name', 'createdAt', 'lastSeen', 'coins', 'collection', 'copies', 'seen', 'packs', 'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion', 'deck', 'recalled', 'ledger', 'xp', 'flex'];
+  const KEYS = ['name', 'createdAt', 'lastSeen', 'coins', 'collection', 'copies', 'seen', 'packs', 'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion', 'deck', 'recalled', 'ledger', 'xp', 'flex', 'rev'];
   const clone = (o) => JSON.parse(JSON.stringify(o));
   /* A foil that got a new name (js/app/finish-names.js): carried over whenever the player document comes in. */
   const upgraded = (d) => { global.MosjesFinishNames.upgrade(d); return global.MosjesRecall.mark(d); };   // and old cards out (js/app/recall.js)
   /* state: loading → signed-out | new (signed in, no player yet) | ready; error = Firebase didn't load.
      Anyone with a Google account can play (Gandalf, 2 Dec); the allowlist only marks the admin (godmode). */
-  const st = { api: null, user: null, invite: null, player: null, state: 'loading', pending: 0, failed: false, unwatch: null, closed: false, site: {} };
+  const st = { api: null, user: null, invite: null, player: null, state: 'loading', unwatch: null, closed: false, site: {} };
   const Launch = global.MosjesLaunch;
   /* "Take a break": closed, and this account is not on the allowlist. Such a visitor's save is not even loaded. */
   const shut = () => st.closed && !st.invite;
@@ -27,13 +27,14 @@
     const d = {};
     KEYS.forEach((k) => { if (p[k] !== undefined) d[k] = p[k]; });
     d.saveVersion = Save.VERSION;
+    d.rev = global.MosjesSaveSync.stamp(p);   // which save this one was made from (js/app/cloud/save-sync.js)
     return clone(d);
   }
   function chip() {
     let el = document.getElementById('cloud-chip');
     if (!el) { el = document.createElement('div'); el.id = 'cloud-chip'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
-    const text = !global.navigator.onLine ? 'Offline · saved on this device' : st.failed ? 'Not saved · reload to try again' : st.pending ? 'Saving…' : '';
-    el.textContent = text; el.hidden = !text; el.className = st.failed ? 'bad' : '';
+    const text = !global.navigator.onLine ? 'Offline · saved on this device' : sync.failed() ? 'Not saved · reload to try again' : sync.busy() ? 'Saving…' : '';
+    el.textContent = text; el.hidden = !text; el.className = sync.failed() ? 'bad' : '';
   }
   /* Whoever shows your save to others (js/app/profile-share.js) hears about every change of it, however it came in. */
   const listeners = [];
@@ -42,14 +43,24 @@
     if (!st.user || !st.player) return;
     if (st.held) { st.dirty = true; return; }   // batch() writes once when it is done
     changed();
-    st.pending++; chip();
-    st.api.savePlayer(st.user.uid, toDoc(st.player))
-      .then(() => { st.failed = false; }, (e) => { st.failed = true; console.error('[cloud] save failed', e); })
-      .finally(() => { st.pending--; chip(); });
+    sync.put(toDoc(st.player));
   }
+  const own = (data) => { st.player = Object.assign(upgraded(data), { id: st.user.uid }); changed(); };
+  function toast(text) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = text; el.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 8000);
+  }
+  const sync = global.MosjesSaveSync.create({
+    send: (uid, doc) => st.api.savePlayer(uid, doc),
+    read: (uid) => st.api.loadPlayer(uid),
+    onState: chip,
+    onNewer(data) { own(data); toast('The game is open somewhere else too. You now see your newest save.'); }
+  });
   function watch() {
     if (st.unwatch) st.unwatch();
-    st.unwatch = st.api.watchPlayer(st.user.uid, (data) => { st.player = Object.assign(upgraded(data), { id: st.user.uid }); changed(); });
+    st.unwatch = st.api.watchPlayer(st.user.uid, (data) => { if (sync.take(data, true)) own(data); });
   }
 
   /* The first read after a fresh sign-in can fail while the connection is still coming up (Gandalf, 5 Dec: cleared cookies,
@@ -73,8 +84,8 @@
     st.invite = await (st.closed ? patient(invite) : invite()).catch(() => null);
     if (shut()) { st.state = 'closed'; return; }
     const data = await patient(() => st.api.loadPlayer(user.uid));
-    if (!data) { st.state = 'new'; return; }
-    st.player = Object.assign(upgraded(data), { id: user.uid, lastSeen: Date.now() });
+    if (!data) { sync.start(user.uid, null); st.state = 'new'; return; }
+    st.player = Object.assign(upgraded(sync.start(user.uid, data)), { id: user.uid, lastSeen: Date.now() });
     if (global.MosjesGifts) global.MosjesGifts.announce(global.MosjesGifts.apply(st.player));   // one-time presents (js/app/gifts.js)
     st.state = 'ready';
     write(); watch();
@@ -169,8 +180,8 @@
       isAdmin: () => !!(st.invite && st.invite.admin),
       /* On the admin list, switched on or off: only shows the Card index (js/app/card-index.js). Powers need isAdmin(). */
       onAdminList: () => !!st.invite,
-      saving: () => st.pending,
-      failed: () => st.failed,
+      saving: () => (sync.busy() ? 1 : 0),
+      failed: () => sync.failed(),
       /* Several changes in one go, one write at the end (js/app/auto-run.js). fn must not be async. */
       batch(fn) {
         st.held = true;
@@ -196,10 +207,10 @@
       /* Wait (max 8 s) until our own background saves reached the server, so a transaction starts from the latest save. */
       flush() {
         const until = Date.now() + 8000;
-        return new Promise((res) => { const chk = () => (st.pending && Date.now() < until ? setTimeout(chk, 50) : res()); chk(); });
+        return new Promise((res) => { const chk = () => (sync.busy() && Date.now() < until ? setTimeout(chk, 50) : res()); chk(); });
       },
       /* After a market transaction: take the player document it wrote as the one in memory (no extra write). */
-      adopt(data) { if (st.user && data) { st.player = Object.assign(clone(data), { id: st.user.uid }); changed(); } },
+      adopt(data) { if (st.user && data && sync.take(data)) { st.player = Object.assign(clone(data), { id: st.user.uid }); changed(); } },
       /* fn() after every change of the player in memory: loaded, changed here, a market trade, or another device. */
       onChange(fn) { listeners.push(fn); }
     }

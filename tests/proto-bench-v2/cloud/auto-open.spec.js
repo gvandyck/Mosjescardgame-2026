@@ -26,7 +26,7 @@ test('the admin opens packs with it and the server has it; another player does n
     MosjesStore.roll = (id) => roll(id).map((c) => Object.assign(c, { finish: 'normal' }));
     window.__writes = 0;
     const api = MosjesSave.cloud.api(), real = api.savePlayer;
-    api.savePlayer = (u, d) => { window.__writes += 1; return real(u, d); };
+    api.savePlayer = (...a) => { window.__writes += 1; return real(...a); };
   });
   await saved(boss);
   await go(boss, 'store');

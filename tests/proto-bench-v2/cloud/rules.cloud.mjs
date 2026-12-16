@@ -24,6 +24,26 @@ beforeEach(async () => {
   });
 });
 
+describe('Bench v2 rules: a save follows on from the one that is here (16 Dec)', () => {
+  const ref = () => doc(as('friend', 'friend@test.nl'), 'players/friend');
+  const save = (rev, coins) => setDoc(ref(), player({ name: 'Friend', coins, ...(rev ? { rev } : {}) }));
+  it('a save from before rev may be replaced; after that only by one made from it', async () => {
+    await assertSucceeds(save({ id: 'a', was: null }, 1));
+    await assertSucceeds(save({ id: 'b', was: 'a' }, 2));
+    await assertSucceeds(save({ id: 'b', was: 'a' }, 2));   // sent twice: fine
+    await assertFails(save({ id: 'c', was: 'a' }, 3));      // made from an older save
+    await assertFails(save({ id: 'c', was: null }, 3));
+    await assertFails(save({ id: 'c' }, 3));
+    await assertFails(save(null, 3));                       // the old game, which sends no rev
+    await assertSucceeds(save({ id: 'c', was: 'b' }, 4));
+  });
+  it('a strange rev is refused', async () => {
+    await assertFails(save({ id: 5, was: null }, 1));
+    await assertFails(save({ id: 'x'.repeat(41), was: null }, 1));
+    await assertFails(save('a', 1));
+  });
+});
+
 describe('Bench v2 rules: who may play (anyone with a Google account, Gandalf 2 Dec)', () => {
   it('a signed-in player can create their own player with 500 coins', async () => {
     await assertSucceeds(setDoc(doc(as('me', 'gandalf@test.nl'), 'players/me'), player()));
