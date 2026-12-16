@@ -1,0 +1,7 @@
+/* Bench v2: the card counter (js/app/card-room.js): a small line; gold once it is nearly full. The bar itself: alert-bar.css. */
+.card-room { margin: 0; color: var(--ui-muted); font: 400 12px/1.4 var(--font-body); }
+.card-room b { font: 700 13px/1.4 var(--font-head); color: var(--ui-text); white-space: nowrap; }
+.card-room span { white-space: nowrap; }
+.card-room.near b { color: var(--ui-coin); }
+.shop-side .card-room { text-align: center; }
+.coll-counts .mk-banner { grid-column: 1 / -1; }

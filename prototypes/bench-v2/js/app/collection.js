@@ -135,9 +135,9 @@
     const tens = slabs.filter((s) => +s.grade === 10).length;
     return '<div class="coll-counts">' +
       '<div class="glass count"><small>Cards collected</small><b data-n="owned">' + owned + ' <i>/ ' + CARDS.length + '</i></b>' +
-      '<span class="meter" aria-hidden="true"><span style="width:' + pct + '%"></span></span></div>' +
+      '<span class="meter" aria-hidden="true"><span style="width:' + pct + '%"></span></span>' + global.MosjesCardRoom.line() + '</div>' +
       '<div class="glass count"><small>Gem Mint 10s</small><b class="' + (tens ? 'rainbow' : '') + '" data-n="tens">' + tens + '</b>' +
-      '<small>' + slabs.length + ' slab' + (slabs.length === 1 ? '' : 's') + ' in your vault</small></div></div>';
+      '<small>' + slabs.length + ' slab' + (slabs.length === 1 ? '' : 's') + ' in your vault</small></div>' + global.MosjesCardRoom.warn(selling() ? 'selling' : 'collection') + '</div>';
   }
 
   function chips() {

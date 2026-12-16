@@ -55,7 +55,7 @@
       
       (full ? '<button class="btn primary" data-do="collection">To collection</button>'
         : '<button class="btn primary ripgo" data-do="rip">Rip it open</button>') +
-      '<p class="rip-status" role="status" aria-live="polite">' + (full ? Store.FULL : '') + '</p></div>';
+      '<p class="rip-status" role="status" aria-live="polite">' + (full ? Store.FULL : global.MosjesCardRoom.hint()) + '</p></div>';
   }
 
   /* Slab it: straight to "Slab a card" with the copy you just pulled already picked (Gandalf, 2 Dec). */

@@ -20,6 +20,9 @@ a.mk-banner, button.mk-banner { cursor: pointer; }
 .mk-steps i { width: 26px; height: 6px; border-radius: 3px; background: var(--ui-panel-strong); }
 .mk-steps i.on { background: var(--ui-coin-fill, var(--ui-coin)); }
 
+.mk-banner.space { background: border-box linear-gradient(100deg, color-mix(in srgb, var(--ui-coin-fill, var(--ui-coin)) 22%, transparent), var(--ui-panel) 70%); }   /* nearly no room for more cards: gold, then red */
+.mk-banner.space.full { background: border-box linear-gradient(100deg, color-mix(in srgb, var(--ui-danger) 32%, transparent), var(--ui-panel) 70%); }
+
 /* A row of bars */
 .mk-banners { display: flex; flex-direction: column; gap: 10px; }
 .mk-banners:empty { display: none; }

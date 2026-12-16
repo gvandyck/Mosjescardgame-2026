@@ -12,6 +12,10 @@
   const SAVE_MAX = 900000;    // bytes
   const CARD_BYTES = 150;     // one card copy in the save, rounded up
   const FULL = 'Save almost full: sell some cards';
+  const NEAR = 300;           // fewer free places than this: the card counter warns (js/app/card-room.js)
+  /* The cards still inside your unopened packs. */
+  const waiting = (me, pk) => Object.entries(me.packs || {}).reduce((n, [id, k]) => n + k * ((Store.pack(id) || pk).slots.length), 0);
+  let counted = null;         // Store.cards: the last answer and the save it belongs to
 
   /* The chance per card that a pack of n slots holds it (Rosén): 1 − e^(−weight × t), with the chances adding up to n. */
   function chances(w, n) {
@@ -70,8 +74,26 @@
     room: (pk) => Math.max(0, Math.floor((Store.saveMax - Store.saveSize()) / (pk.slots.length * CARD_BYTES))),
     /* How many can still be bought: your unopened packs need their room too. */
     buyRoom(pk) {
-      const waiting = Object.entries(Save.me().packs || {}).reduce((n, [id, k]) => n + k * ((Store.pack(id) || pk).slots.length), 0);
-      return Math.max(0, Math.floor((Store.saveMax - Store.saveSize() - waiting * CARD_BYTES) / (pk.slots.length * CARD_BYTES)));
+      return Math.max(0, Math.floor((Store.saveMax - Store.saveSize() - waiting(Save.me(), pk) * CARD_BYTES) / (pk.slots.length * CARD_BYTES)));
+    },
+    /* The card counter (Gandalf, 16 Dec 2026: "999/1200 so users know how many they can add before needing to sell").
+       { owned: every card you have (loose, slabs, at the grader), max: the most that fit, open: free places for opening,
+         left: free places for buying (your unopened packs need theirs), near, full: no booster can be bought }.
+       Same sum as room() and buyRoom(), so it is full exactly when the Shop says so. max is rounded down to a hundred to stay
+       calm, and exact once it is near. Writing out a big save is slow, so the answer is kept until the save changes. */
+    cards() {
+      const p = Save.current();
+      if (!p) return null;
+      const key = [p, p.collection, p.copies, p.packs, p.slabs, p.slabVault, p.ledger, Store.saveMax];
+      if (counted && key.every((k, i) => k === counted.key[i])) return counted.value;
+      const me = Save.me(), small = P.packs.filter((x) => !x.free).sort((a, b) => a.slots.length - b.slots.length)[0], booster = small.slots.length;
+      const owned = Object.values(me.collection).reduce((n, k) => n + k, 0) + me.slabs.length + ((me.slabVault && me.slabVault.grading) || []).length;
+      const fits = Math.floor((Store.saveMax - Store.saveSize()) / CARD_BYTES);
+      const usable = (n) => (n < booster ? 0 : n);   // a last bit of space no booster fits in is no space
+      const open = usable(fits), left = usable(fits - waiting(me, small)), near = left < NEAR;
+      const value = { owned, open, left, near, full: !left, max: near ? owned + open : Math.floor((owned + open) / 100) * 100 };
+      counted = { key, value };
+      return value;
     },
 
     /* Buy n packs (1 to MAX_BUY) in one go: one coin ledger entry. Returns { ok } or { error }. */
@@ -262,10 +284,10 @@
   function render(el) {
     const me = Save.me();
     el.innerHTML = '<div class="shell-page store">' +
-      global.MosjesHead.bar({ title: 'Shop', cls: 'shop-hd', coins: me.coins }) +
+      global.MosjesHead.bar({ title: 'Shop', cls: 'shop-hd', coins: me.coins }) + global.MosjesCardRoom.warn('shop') +
       '<div class="shop-grid"><div class="shop-main"><div class="shop-packs">' + BOOSTERS.map((pk) => tile(pk, me)).join('') + '</div>' + global.MosjesBoxShop.html(me) + '</div>' +
       '<div class="shop-side">' + freeBox(me) + mine(me) + (global.MosjesLooks ? global.MosjesLooks.door(me) : '') + (global.MosjesAutoOpen ? global.MosjesAutoOpen.door() : '') +
-      '</div></div></div>';
+      global.MosjesCardRoom.line() + '</div></div></div>';
     const buy = (pk, n) => {
       const r = Store.buy(pk.id, n);
       if (r.error) {
