@@ -5,6 +5,9 @@
 #   so the game sits at <folder>/prototypes/bench-v2/ and <folder>/ forwards to it.
 #   Saves and the shared Slab Market stay in Firebase (project mosjes-bench); eightytwenty.nl must be an
 #   authorised domain in Firebase Auth for the Google sign-in to work there.
+# - The short address eightytwenty.nl/MCG (docs/proto-bench-v2/SHORT-URL-PLAN.md): the steps marked "Short address" only run
+#   when prototypes/bench-v2/tools/hosting/short-url.json says "release": true. Until then a push does what it always did.
+#   They come first: when one fails, the old address is left as it was.
 # - FTP login from GitHub secrets FTP_HOST / FTP_USER / FTP_PASS (FTP with explicit TLS, port 21; the host refuses SFTP).
 name: Deploy Bench v2 to eightytwenty.nl
 
@@ -37,6 +40,62 @@ jobs:
 
       - name: Build the static site (same as Firebase Hosting)
         run: node prototypes/bench-v2/tools/build-hosting.cjs
+
+      - name: Read the short address switch
+        id: short
+        run: node -p "'release=' + require('./prototypes/bench-v2/tools/hosting/short-url.cjs')().release" >> "$GITHUB_OUTPUT"
+
+      - name: Short address, the game
+        if: steps.short.outputs.release == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASS }}
+          protocol: ftps
+          port: 21
+          local-dir: prototypes/bench-v2/dist-short/game/
+          server-dir: /domains/eightytwenty.nl/public_html/MCG/
+          state-name: .ftp-deploy-sync-state.json
+
+      - name: Short address, lower case
+        if: steps.short.outputs.release == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASS }}
+          protocol: ftps
+          port: 21
+          local-dir: prototypes/bench-v2/dist-short/other-case/
+          server-dir: /domains/eightytwenty.nl/public_html/mcg/
+          state-name: .ftp-deploy-sync-state.json
+
+      - name: Short address, one capital
+        if: steps.short.outputs.release == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASS }}
+          protocol: ftps
+          port: 21
+          local-dir: prototypes/bench-v2/dist-short/other-case/
+          server-dir: /domains/eightytwenty.nl/public_html/Mcg/
+          state-name: .ftp-deploy-sync-state.json
+
+      - name: Short address, rehearsal of the old address's forward
+        if: steps.short.outputs.release == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASS }}
+          protocol: ftps
+          port: 21
+          local-dir: prototypes/bench-v2/dist-short/rehearsal/
+          server-dir: /domains/eightytwenty.nl/public_html/mcg-test/
+          state-name: .ftp-deploy-sync-state.json
 
       - name: Sync to FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4

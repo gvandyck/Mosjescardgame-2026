@@ -12,6 +12,13 @@ account, data, sync or player. Phase 1 (this page) is the investigation; Phase 2
 - The whole move was tried on this PC with a fake player and the planned forwarding: no save, sign-in, setting or link was
   lost (see "Already tested"). That can't show how the real web server behaves; steps 2 and 3 check it.
 
+## Status
+
+- **16 Dec:** Gandalf chose the game at `/MCG/` with the old address forwarding for good. Step 1 is built and tested on this PC.
+- **Nothing is live.** Release A, the backup and the switch each wait for Gandalf's own go.
+- **The switches** are in `prototypes/bench-v2/tools/hosting/short-url.json`: `release` and `forwardOld`, both `false`. With both
+  off a deploy uploads exactly what it uploaded before, so merging this branch by accident changes nothing online.
+
 ## What was found
 
 | Thing | Depends on the path? | Evidence |
@@ -69,37 +76,33 @@ The move adds no new way for this to happen, and takes one away: the old address
   replaced by a tab from before the fix. It closes the first time that player opens the game. The backup shows how many are
   left (look at the count only).
 
-## What gets built (Phase 2, on this branch, not deployed)
+## What is built (step 1, not deployed)
 
-1. **`tools/build-hosting.cjs`** also writes a flat copy for `/MCG/`: the game at the top, `assets/` beside it, and the `../../`
-   in front of `assets/` (also in `ART_BASE` and its fallbacks) taken off. It stops with an error if such a path is left over or
-   a named file is missing. The old layout is still built, so going back stays one line.
-2. **`.htaccess` in `/MCG/`**: the headers of today, plus `index.html` → `/MCG/`.
-3. **`.htaccess` in the old folder**: the headers of today, plus the forward, only when `FORWARD_OLD = true` in the build:
+| Part | What it does |
+| --- | --- |
+| `tools/build-hosting.cjs` | Makes `dist/` as before, plus `dist-short/`: `game` (for `/MCG/`), `other-case` (for `/mcg/` and `/Mcg/`) and `rehearsal` (for `/mcg-test/`). Always built and checked, also while the switches are off |
+| `tools/hosting/make-flat.cjs` | The copy for `/MCG/`: the game at the top, `assets/` beside it, the `../../` in front of it taken off. The source does not change |
+| `tools/hosting/check-flat.cjs` | Stops the build, naming file and line, when a `../../` is left over or a file is named that isn't there. Card pictures from `deck.json` included, letter for letter (the server minds capitals, Windows doesn't). It can't see names that are only put together while the game runs |
+| `tools/hosting/htaccess.cjs` | All forward rules: 302 and `no-store`, never 301. `sw.js` stays at the old address, because browsers refuse a forwarded service worker |
+| `tools/hosting/short-url.json` | The two switches. The build refuses `forwardOld` without `release` |
+| `.github/workflows/deploy-bench.yml` | Four upload steps that only run when `release` is true, **before** the old folder: if one fails, the old address is left alone |
+| `tools/check-short-url.cjs` | Looks at the real addresses: `before`, `release` (after A) or `switched` (after B). Only opens pages. `before` was run on 16 Dec: all good |
+| Tests | `short-url.test.ts` (in `npm test`) and `cloud/short-url.spec.js` (in `npm run test:bench-cloud`): the whole move with a throwaway player, following the `.htaccess` files the build really wrote |
 
-   ```
-   RewriteEngine On
-   RewriteBase /Mosjescardgame/
-   RewriteRule ^prototypes/bench-v2/sw\.js$ - [L]
-   RewriteRule ^prototypes/bench-v2/?$ /MCG/ [R=302,L]
-   RewriteRule ^prototypes/bench-v2/index\.html$ /MCG/ [R=302,L]
-   RewriteRule ^prototypes/bench-v2/(.+)$ /MCG/$1 [R=302,L]
-   RewriteRule ^(?:index\.html)?$ /MCG/ [R=302,L]
-   RewriteRule ^(assets/.+)$ /MCG/$1 [R=302,L]
-   ```
+Because the check always runs, a picture another chat forgets to commit stops that chat's deploy too, once this is on `bench-live`.
+The old site then stays as it was.
 
-   - The `?…` part goes along by itself and the browser keeps `#…`.
-   - **302 (temporary), never 301**: browsers remember a 301 for a long time, and then going back would not reach everyone.
-     Send the forward with `Cache-Control: no-store`.
-   - `sw.js` is left out because browsers refuse a service worker that is forwarded.
-4. **A folder `/mcg/`** (and `/Mcg/`) with only an `.htaccess` that sends everything to `/MCG/…`. The WordPress `.htaccess` in
-   the site's root is not touched.
-5. **`deploy-bench.yml`**: uploads `/MCG/`, then the lower-case folders, then the old folder, each with its own state file. If one
-   fails, the next does not run. Deploys then take roughly twice as long (about 30 s today). The first `/MCG/` upload is
-   about 73 MB.
-6. **Tests**: the trial of this investigation becomes a spec on the emulator (old address → new address, with the forward
-   rules), plus a check that the flat build has no missing file.
-7. The texts that name the address (table above).
+The WordPress `.htaccess` in the site's root is not touched.
+
+### What each release changes on the server
+
+| Release | Change in `short-url.json` | On the server |
+| --- | --- | --- |
+| A | `release: true` | Four new folders in `public_html`: `MCG/` (the game, about 73 MB), `mcg/` and `Mcg/` (one `.htaccess` each), `mcg-test/` (one `.htaccess`). Each also gets the upload tool's own small state file. The old folder gets its normal deploy: the same game, no forward |
+| B | `forwardOld: true` | The `.htaccess` in `Mosjescardgame/` becomes the forward (plus `index.html` and `version.json`, stamped anew as in every deploy). The forward needs none of them |
+| Back | `forwardOld: false` | The same small files again |
+
+For release B, change nothing else in the same push.
 
 ### If alerts go on first
 
@@ -112,12 +115,12 @@ anew.
 
 | # | Step | Who notices | Needs |
 | --- | --- | --- | --- |
-| 0 | Wait until pack-autoplay is released and no other Bench release is running. Take the newest `bench-live` into this branch | Nobody | Main chat |
-| 1 | Build the parts above; run the trial, the core specs and the cloud specs for saves | Nobody | – |
+| 0 | Right before any release: no other Bench release is running, and the newest `bench-live` is merged into this branch | Nobody | Main chat |
+| 1 | **Done 16 Dec.** Build the parts above; run the trial, the core specs and the cloud specs for saves | Nobody | – |
 | 2 | **Release A (adds only):** `/MCG/`, `/mcg/`, `/Mcg/` go live, plus `/mcg-test/`: the old folder's forward rules, tried on a spare name. The old address does not change. Run the checks | Nobody, unless told | **Gandalf's go** |
 | 3 | Sign in on `/MCG/` on a desktop and on the Pixel (Android Chrome). Throwaway player first, then Gandalf's own | Nobody | Gandalf |
 | 4 | **Backup** of all player data, checked | Nobody | Gandalf's go (read-only) |
-| 5 | **Release B (the switch):** only `FORWARD_OLD = true`. One small file changes, so nobody can get half a game | An open old tab shows the Reload bar | **Gandalf's go** |
+| 5 | **Release B (the switch):** only `forwardOld: true`. Only small files change, so nobody can get half a game | An open old tab shows the Reload bar | **Gandalf's go** |
 | 6 | Run the checks; watch for a day. Gandalf tells the players the new address | Everyone | – |
 | 7 | After two quiet weeks: stop uploading the game to the old folder, keep only the forward. Remove `/mcg-test/` | Nobody | Gandalf's go |
 
@@ -148,6 +151,8 @@ By script, without signing in:
 - Before the switch: the old address is exactly as it was. After: the old page, folder, `index.html` and a picture each arrive
   at their `/MCG/` version with a 302.
 - The eightytwenty.nl home page (WordPress) still works.
+
+This is `node tools/check-short-url.cjs release` (or `switched`), after building the released commit. Only `#` needs a browser.
 
 By hand, desktop and Pixel:
 
@@ -186,7 +191,7 @@ console.
 | When | What to do | Effect |
 | --- | --- | --- |
 | After release A | Nothing has to happen; the old address never changed | `/MCG/` can stay or go |
-| After release B | `FORWARD_OLD = false`, push to `bench-live` | In about a minute the old address serves the current game again. `/MCG/` keeps working, so nobody who already uses it is stranded |
+| After release B | `forwardOld: false`, push to `bench-live` | In about a minute the old address serves the current game again. `/MCG/` keeps working, so nobody who already uses it is stranded |
 | `/MCG/` itself is broken | Same, plus forward `/MCG/` to the old address until it is fixed | Everyone is back on the old address |
 
 No data goes back in any of these: both addresses use the same saves. Until step 7 both folders get every release, so the old one
@@ -208,7 +213,7 @@ never holds an old game. After step 7, going back needs a full upload first.
 
 ## Decisions for Gandalf
 
-1. **Which option?** Recommended: game at `/MCG/`, old address forwards.
-2. **How long does the old address keep working?** Recommended: always. It costs nothing and old links stay alive.
+1. **Which option?** Decided 16 Dec: game at `/MCG/`, old address forwards.
+2. **How long does the old address keep working?** Decided 16 Dec: always.
 3. **Who tests the sign-in?** Recommended: a spare Google account first, then his own.
-4. **When?** Recommended: after pack-autoplay is out; first release on a quiet evening, the switch the next day.
+4. **When?** Recommended: no need to wait for pack-autoplay; first release on a quiet evening, the switch the next day.
