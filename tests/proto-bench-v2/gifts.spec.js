@@ -15,7 +15,7 @@ test('Coert gets his presents once (no welcome bonus); others do not get his', a
     const bob = { name: 'Bob', coins: 500, stats: {} }, bobGot = G.apply(bob).length;
     return { first, afterFirst, second, afterSecond, stats: coert.stats, lower: lower.coins, bobGot, bob: bob.coins };
   });
-  expect(r.first).toEqual(['coert-1000-6dec', 'coert-1000-6dec-2', 'coert-5000-6dec', 'coert-set-1337-7dec', 'golive-wavey-8dec']);
+  expect(r.first).toEqual(['coert-1000-6dec', 'coert-1000-6dec-2', 'coert-5000-6dec', 'coert-set-1337-7dec', 'golive-wavey-8dec', 'spin-16dec']);
   expect(r.afterFirst).toBe(1337);   // 7 Dec: the 1337 comes last and wins
   expect(r.second).toBe(0);
   expect(r.afterSecond).toBe(1337);
@@ -23,7 +23,7 @@ test('Coert gets his presents once (no welcome bonus); others do not get his', a
   expect(typeof r.stats.gifts['coert-1000-6dec']).toBe('number');
   expect(typeof r.stats.gifts['coert-1000-6dec-2']).toBe('number');
   expect(r.lower).toBe(1337);
-  expect(r.bobGot).toBe(2);        // the welcome bonus (6 Dec evening) and the opening card, not Coert's
+  expect(r.bobGot).toBe(3);        // the welcome bonus (6 Dec evening), the opening card and the extra spin, not Coert's
   expect(r.bob).toBe(5500);
 });
 
@@ -34,7 +34,7 @@ test('A Coert who already got the first present gets only the later ones (1000 +
     const got = window.MosjesGifts.apply(coert).map((g) => g.id);
     return { got, coins: coert.coins };
   });
-  expect(r.got).toEqual(['coert-1000-6dec-2', 'coert-5000-6dec', 'coert-set-1337-7dec', 'golive-wavey-8dec']);
+  expect(r.got).toEqual(['coert-1000-6dec-2', 'coert-5000-6dec', 'coert-set-1337-7dec', 'golive-wavey-8dec', 'spin-16dec']);
   expect(r.coins).toBe(1337);
 });
 
@@ -45,22 +45,22 @@ test('6 Dec evening: Gandoe gets 10000 once; every other account but Coert a 500
     const gandoe = { name: 'Gandoe', coins: 100, stats: {} }, alyssa = { name: 'Alyssa', coins: 0 }, coert = { name: 'Coert', coins: 0, stats: { gifts: { 'coert-1000-6dec': 1, 'coert-1000-6dec-2': 1, 'coert-5000-6dec': 1 } } };
     return { gandoe: got(gandoe), gandoeCoins: gandoe.coins, gandoeAgain: got(gandoe), alyssa: got(alyssa), alyssaCoins: alyssa.coins, alyssaAgain: got(alyssa), coert: got(coert), coertCoins: coert.coins };
   });
-  expect(r.gandoe).toEqual(['gandoe-10000-6dec', 'gandoe-10000-7dec', 'golive-wavey-8dec']);
+  expect(r.gandoe).toEqual(['gandoe-10000-6dec', 'gandoe-10000-7dec', 'golive-wavey-8dec', 'spin-16dec']);
   expect(r.gandoeCoins).toBe(20100);
   expect(r.gandoeAgain).toEqual([]);
-  expect(r.alyssa).toEqual(['welcome-5000-6dec', 'golive-wavey-8dec']);
+  expect(r.alyssa).toEqual(['welcome-5000-6dec', 'golive-wavey-8dec', 'spin-16dec']);
   expect(r.alyssaCoins).toBe(5000);
   expect(r.alyssaAgain).toEqual([]);
-  expect(r.coert).toEqual(['coert-set-1337-7dec', 'golive-wavey-8dec']);   // Coert: no welcome bonus
+  expect(r.coert).toEqual(['coert-set-1337-7dec', 'golive-wavey-8dec', 'spin-16dec']);   // Coert: no welcome bonus
   expect(r.coertCoins).toBe(1337);
   // Only accounts that existed on 6 Dec (before 21:00 Amsterdam): a later account starts with the normal coins.
   const late = await page.evaluate(() => {
     const before = { name: 'Old friend', coins: 0, createdAt: Date.UTC(2026, 11, 5) }, after = { name: 'New friend', coins: 500, createdAt: Date.UTC(2026, 11, 6, 21) };
     return { before: window.MosjesGifts.apply(before).length, after: window.MosjesGifts.apply(after).length, coins: after.coins };
   });
-  expect(late).toEqual({ before: 2, after: 1, coins: 500 });   // an account from 6 Dec 22:00 only gets the opening card
+  expect(late).toEqual({ before: 3, after: 2, coins: 500 });   // an account from 6 Dec 22:00 only gets the opening card and the extra spin
   // 7 Dec: a new account named after a friend gets none of their presents either.
-  expect(await page.evaluate(() => ['Coert 2', 'Gandoe!'].map((name) => window.MosjesGifts.apply({ name, coins: 500, createdAt: Date.UTC(2026, 11, 7) }).length))).toEqual([1, 1]);   // only the opening card
+  expect(await page.evaluate(() => ['Coert 2', 'Gandoe!'].map((name) => window.MosjesGifts.apply({ name, coins: 500, createdAt: Date.UTC(2026, 11, 7) }).length))).toEqual([2, 2]);   // only the opening card and the extra spin
 });
 
 test('7 Dec: a Gandoe who already got the first 10000 gets the second one once', async ({ page }) => {
@@ -69,7 +69,7 @@ test('7 Dec: a Gandoe who already got the first 10000 gets the second one once',
     const G = window.MosjesGifts, gandoe = { name: 'Gandoe', coins: 300, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: { 'gandoe-10000-6dec': 1 } } };
     return { got: G.apply(gandoe).map((g) => g.id), again: G.apply(gandoe).length, coins: gandoe.coins };
   });
-  expect(r).toEqual({ got: ['gandoe-10000-7dec', 'golive-wavey-8dec'], again: 0, coins: 10300 });
+  expect(r).toEqual({ got: ['gandoe-10000-7dec', 'golive-wavey-8dec', 'spin-16dec'], again: 0, coins: 10300 });
 });
 
 test('7 Dec: Coert with 60 coins goes to 1337 once; spending afterwards is never overwritten, cards and slabs stay', async ({ page }) => {
@@ -99,7 +99,7 @@ test('8 Dec: one random Wavey 10 card at the opening, once, with the big message
     return { got: given.length, coins: p.coins, slabs: p.slabs.length, copies: copies.map((c) => [c.finish, C.gradeOf(c.scores)]),
       foilOnly: !!(card && card.foilOnly), count: card ? p.collection[card.id] : null };
   });
-  expect(await give()).toEqual({ got: 1, coins: 500, slabs: 0, copies: [['wavey', 10]], foilOnly: false, count: 1 });
+  expect(await give()).toEqual({ got: 2, coins: 500, slabs: 0, copies: [['wavey', 10]], foilOnly: false, count: 1 });
   const pop = page.locator('.gift-pop');
   await expect(pop.locator('h2')).toHaveText('Free gift from Gandoe!');
   await expect(pop.locator('.mc.fin-wavey')).toHaveCount(1);
@@ -108,14 +108,14 @@ test('8 Dec: one random Wavey 10 card at the opening, once, with the big message
   await page.reload();
   expect(await give()).toMatchObject({ got: 0, copies: [['wavey', 10]] });
   await expect(pop).toHaveCount(0);
-  const late = await page.evaluate(() => window.MosjesGifts.apply({ name: 'Later', coins: 500, createdAt: Date.UTC(2026, 11, 8, 18, 31) }).length);
-  expect(late).toBe(0);
+  const late = await page.evaluate(() => window.MosjesGifts.apply({ name: 'Later', coins: 500, createdAt: Date.UTC(2026, 11, 8, 18, 31) }).map((g) => g.id));
+  expect(late).toEqual(['spin-16dec']);
 });
 
 test('8 Dec evening: Gandalf gets 5000 once, in the coin ledger as a gift; nobody else does', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
-    const G = window.MosjesGifts, done = { 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'golive-wavey-8dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1, 'gandalf-1000000-9dec': 1, 'gandalf-10000-9dec': 1 };
+    const G = window.MosjesGifts, done = { 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'golive-wavey-8dec': 1, 'spin-16dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1, 'gandalf-1000000-9dec': 1, 'gandalf-10000-9dec': 1 };
     const me = { name: 'Gandalf', coins: 3046, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: done } };
     const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
     const day = Object.values(me.ledger.days)[0];
@@ -128,7 +128,7 @@ test('8 Dec evening: Gandalf gets 5000 once, in the coin ledger as a gift; nobod
 test('9 Dec: Gandalf gets 1000000 once, in the coin ledger as a gift; nobody else does', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
-    const G = window.MosjesGifts, done = { 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1, 'gandalf-10000-9dec': 1 };
+    const G = window.MosjesGifts, done = { 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'spin-16dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1, 'gandalf-10000-9dec': 1 };
     const me = { name: 'Gandalf', coins: 3046, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: done } };
     const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
     const day = Object.values(me.ledger.days)[0];
@@ -141,7 +141,7 @@ test('9 Dec: Gandalf gets 1000000 once, in the coin ledger as a gift; nobody els
 test('9 Dec: Gandalf gets 10000 once, in the coin ledger as a gift; nobody else does', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
-    const G = window.MosjesGifts, done = { 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1, 'gandalf-1000000-9dec': 1 };
+    const G = window.MosjesGifts, done = { 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'spin-16dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1, 'gandalf-1000000-9dec': 1 };
     const me = { name: 'Gandalf', coins: 3046, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: done } };
     const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
     const day = Object.values(me.ledger.days)[0];
@@ -155,7 +155,7 @@ test('9 Dec: Gandalf gets one loose 10/10 Confetti DJ 80/20 card once (not a sla
   await page.goto(URL);
   const r = await page.evaluate(() => {
     const G = window.MosjesGifts, C = window.MosjesCopies, id = 'gandalf-dj8020-raw-confetti10-9dec';
-    const done = { 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-1000000-9dec': 1, 'gandalf-10000-9dec': 1 };
+    const done = { 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'spin-16dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-1000000-9dec': 1, 'gandalf-10000-9dec': 1 };
     const me = { name: 'Gandalf', coins: 0, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: done } };
     const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
     const copies = (me.copies || {})['dj-8020'] || [];
@@ -168,7 +168,7 @@ test('9 Dec: Gandalf gets one loose 10/10 Confetti DJ 80/20 card once (not a sla
 test('9 Dec: Gandalf gets 100000 once, in the coin ledger as a gift; nobody else does', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
-    const G = window.MosjesGifts, done = { 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'gandalf-1000000-9dec': 1, 'gandalf-10000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1 };
+    const G = window.MosjesGifts, done = { 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'spin-16dec': 1, 'gandalf-1000000-9dec': 1, 'gandalf-10000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1 };
     const me = { name: 'Gandalf', coins: 3046, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: done } };
     const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
     const day = Object.values(me.ledger.days)[0];
@@ -181,7 +181,7 @@ test('9 Dec: Gandalf gets 100000 once, in the coin ledger as a gift; nobody else
 test('9 Dec: Gandalf gets 200000 once, in the coin ledger as a gift; nobody else does', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
-    const G = window.MosjesGifts, done = { 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'gandalf-1000000-9dec': 1, 'gandalf-10000-9dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1 };
+    const G = window.MosjesGifts, done = { 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'spin-16dec': 1, 'gandalf-1000000-9dec': 1, 'gandalf-10000-9dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1 };
     const me = { name: 'Gandalf', coins: 3046, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: done } };
     const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
     const day = Object.values(me.ledger.days)[0];
@@ -203,4 +203,14 @@ test('14 Dec: Gandalf gets 1000000 once, in the coin ledger as a gift; nobody el
     return { got, again, coins: me.coins, gift: day.by.gift, others };
   });
   expect(r).toEqual({ got: ['gandalf-1000000-14dec'], again: 0, coins: 1003046, gift: 1000000, others: [false, false] });
+});
+
+test('16 Dec: every account from before noon gets 1 extra spin, once; a newer account does not', async ({ page }) => {
+  await page.goto(URL);
+  const r = await page.evaluate(() => {
+    const G = window.MosjesGifts, at = (h) => ({ name: 'Friend', coins: 500, createdAt: Date.UTC(2026, 11, 16, h), daily: { packClaimed: '2026-12-16' } });
+    const old = at(10), fresh = at(12), ids = (p) => G.apply(p).map((g) => g.id);
+    return { old: ids(old), again: ids(old), daily: old.daily, coins: old.coins, fresh: ids(fresh), freshDaily: fresh.daily };
+  });
+  expect(r).toEqual({ old: ['spin-16dec'], again: [], daily: { packClaimed: '2026-12-16', extraSpins: 1 }, coins: 500, fresh: [], freshDaily: { packClaimed: '2026-12-16' } });
 });

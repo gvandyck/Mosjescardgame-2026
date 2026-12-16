@@ -1,7 +1,7 @@
 // Bench v2 cloud save: everything a player earns is saved to their account (Gandalf, 2 Dec: "make sure the packs/droprates/game,
 // startdecks are all accounted for"). On the Firebase emulator, through the real game code and the real firestore.rules:
 // starter deck, buying (1 and the bundle), the free weekly pack, opening packs (cards + finishes + condition), the drop rates,
-// grading a slab, coins for a won and a lost bot game. The server copy is checked after every step, and again after a reload.
+// grading a slab, coins for a won bot game. The server copy is checked after every step, and again after a reload.
 // Run: npm run test:bench-cloud
 import { test, expect } from '@playwright/test';
 
@@ -63,7 +63,9 @@ test('Everything a player earns lands in their cloud account', async ({ page, re
   expect(typeof s.daily.packClaimed).toBe('string');
 
   // 3. Open every pack: each card becomes a copy with a finish and four condition scores.
+  //    No boosters for a new level here: how many levels these packs bring depends on the luck of the cards.
   const opened = await page.evaluate(() => {
+    MosjesSinks.level.packEvery = 100000;
     const out = [];
     for (const id of ['obby-crew', 'free-weekly']) while ((MosjesSave.me().packs[id] || 0) > 0) out.push(MosjesStore.open(id));
     return out;
@@ -97,12 +99,12 @@ test('Everything a player earns lands in their cloud account', async ({ page, re
   expect(s.slabs[0].grade).toBeGreaterThanOrEqual(1);
   expect(total(s.collection)).toBe(deckSize + pulled - 1);
 
-  // 5. A won and a lost bot game: +50 and +10 coins, the stats count them.
+  // 5. A won and a lost bot game: +200 and +0 coins (7 Dec), the stats count them.
   const coins = (await me(page)).coins;
-  await page.evaluate(() => { UI.st.mode = 'bot'; const players = [{ deckId: 'starter' }, { deckId: 'bot' }]; UI.onGameOver({ winner: 0, players }); UI.onGameOver({ winner: 1, players }); });
+  await page.evaluate(() => { UI.st.mode = 'bot'; const players = [{ deckId: 'starter', ko: [] }, { deckId: 'bot', ko: [] }]; UI.onGameOver({ winner: 0, players }); UI.onGameOver({ winner: 1, players }); });
   await saved(page);
   s = await server(request);
-  expect(s.coins).toBe(coins + 60);
+  expect(s.coins).toBe(coins + 200);
   expect(s.stats).toMatchObject({ games: 2, wins: 1, losses: 1 });
   expect(s.stats.packsOpened).toBe(7);   // 7 Dec: every opened pack is counted, and it is in the cloud save
 
