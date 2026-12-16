@@ -52,6 +52,9 @@ describe('the build stops when the copy is not whole', () => {
 });
 
 describe('the switches', () => {
+  it('the old folder gets the forward exactly when forwardOld is on', () => {
+    expect(/RewriteRule/.test(readFileSync(path.join(out, 'dist/.htaccess'), 'utf8'))).toBe(shortUrl().forwardOld);
+  });
   it('only take true or false, and never forward to a game that is not there', () => {
     expect(() => shortUrl({ release: 'false', forwardOld: false })).toThrow(/release must be/);
     expect(() => shortUrl({ release: false, forwardOld: true })).toThrow(/can not forward/);

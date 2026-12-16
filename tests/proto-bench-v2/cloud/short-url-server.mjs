@@ -4,6 +4,9 @@
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { createRequire } from 'node:module';
+
+const htaccess = createRequire(import.meta.url)('../../../prototypes/bench-v2/tools/hosting/htaccess.cjs');
 
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json',
   svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', mp3: 'audio/mpeg' };
@@ -28,7 +31,9 @@ export function serve(out, port) {
   const site = { forward: false, missing: [] };
   const short = (d) => join(out, 'dist-short', d);
   const root = (name) => ({ MCG: [short('game')], mcg: [short('other-case')], Mcg: [short('other-case')], 'mcg-test': [short('rehearsal')],
-    Mosjescardgame: [join(out, 'dist'), site.forward ? short('rehearsal') : join(out, 'dist')] })[name];
+    Mosjescardgame: [join(out, 'dist')] })[name];
+  /* The old address as it was before the move, or with its forward, whatever the switch in short-url.json says now. */
+  const rulesOf = (name, dir) => (name === 'Mosjescardgame' ? (site.forward ? htaccess.oldForward() : htaccess.old()) : readFileSync(join(dir, '.htaccess'), 'utf8'));
   const server = createServer((req, res) => {
     const u = new URL(req.url, 'http://x'), [, name, rel] = /^\/([^/]*)(?:\/(.*))?$/.exec(decodeURIComponent(u.pathname));
     const go = (code, to) => { res.writeHead(code, { Location: to + u.search, 'Cache-Control': 'no-store' }); res.end(); };
@@ -36,7 +41,7 @@ export function serve(out, port) {
     const dirs = root(name);
     if (!dirs) return none();
     if (rel === undefined) return go(301, '/' + name + '/');
-    const to = follow(readFileSync(join(dirs[1] || dirs[0], '.htaccess'), 'utf8'), rel, req.method + ' ' + req.url + ' HTTP/1.1');
+    const to = follow(rulesOf(name, dirs[0]), rel, req.method + ' ' + req.url + ' HTTP/1.1');
     if (to && to !== '-') return go(302, to);
     let file = join(dirs[0], rel);
     if (existsSync(file) && statSync(file).isDirectory()) {
