@@ -92,3 +92,24 @@
   .haul-wrap .sub { font-size: 16px; }
   .reveal-act { width: 100%; max-width: 640px; margin: 8px auto 0; }
 }
+
+/* The Auto button (js/app/pack-auto.js): one place on every step. Phone: right under the header, the haul's count line
+   shares its row. Desktop: in the middle of the title row, so it takes no height. */
+.packs-page { position: relative; }
+.packs-body { display: contents; }
+.packs-page .open-hd { order: -2; }
+.pack-auto { order: -1; display: flex; justify-content: flex-end; height: 44px; }
+.pack-auto .btn { min-width: 92px; position: relative; z-index: 4; }
+.pack-auto .btn.on { background: var(--ui-text); color: var(--ui-bg-base); }
+.pack-auto:has(.btn[hidden]) { display: none; }
+@media (max-width: 1099px) {
+  #screen .packs-page .open-hd { min-height: 74px; box-sizing: border-box; }   /* the haul's height: nothing below it jumps */
+  .packs-page .haul-wrap { margin-top: -58px; }
+  .packs-page .haul-wrap .sub { display: flex; align-items: center; min-height: 44px; padding: 0 104px 0 4px; text-align: left; }
+}
+@media (min-width: 1100px) {
+  .pack-auto { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); }
+}
+@media (max-width: 1099px) and (max-height: 800px) {
+  .rip-pack.big { --pw: min(62vw, 240px, 40vh * 300 / 520); }   /* a small phone with every booster: Rip it open stays above the menu */
+}
