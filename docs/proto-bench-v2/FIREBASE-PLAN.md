@@ -238,3 +238,10 @@ Each with a recommended answer. None of them block the plan; they block the buil
 | Sign-in on another domain | Google sign-in redirect is unreliable on a domain that isn't the Firebase one | Firebase Hosting (Q6), or the popup flow |
 | Save format changes later | New fields (design steps, trading) on old cloud documents | Keep `saveVersion`; `save.js` fills defaults (it already does with `DEFAULTS`); a version bump comes with a small upgrade step, not a wipe, once friends have real collections |
 | Emulator needs Java | Firestore emulator won't start without it | Install a JDK once (F3); note it in the handoff |
+
+**16 Dec 2026, an old copy can't overwrite a newer save** (Coert's save was lost that way and put back from a one-hour-old
+version): the game always loads the save from the database itself, never from a copy on the device. Every save carries
+`rev { id, was }`; `followsOn()` in `firestore.rules` refuses one that was not made from the save that is there now
+(`js/app/cloud/save-sync.js`). Changes that have not arrived yet are kept in localStorage and go on at the next start, if nothing
+newer was saved. Tests: `tests/proto-bench-v2/cloud/stale-copy.spec.js`. Old versions stay readable for one hour only
+(`readTime`): on a "my cards are gone" report, read those first.

@@ -12,8 +12,9 @@ export async function connect({ config, emulator }) {
   ]);
   const app = appMod.initializeApp(emulator ? EMULATOR_CONFIG : config, 'mosjes-bench');
   const auth = authMod.getAuth(app);
-  /* Keep a copy on the device: the player opens from it on a bad connection, writes wait until the phone is back online. */
-  const db = fs.initializeFirestore(app, emulator ? {} : { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) });
+  /* No copy of the database on the device (16 Dec 2026): on a bad connection the game opened from that old copy, or sent
+     changes still waiting in it, over a newer save. Unsent changes are kept by js/app/cloud/save-sync.js instead. */
+  const db = fs.initializeFirestore(app, {});
   if (emulator) {
     authMod.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
     fs.connectFirestoreEmulator(db, '127.0.0.1', 8080);
@@ -46,7 +47,8 @@ export async function connect({ config, emulator }) {
     watchSite: (cb) => fs.onSnapshot(siteRef, { includeMetadataChanges: true },
       (s) => { if (!s.metadata.fromCache) cb(s.exists() ? s.data() : {}); },
       (e) => console.warn('[cloud] site status', e && e.code)),
-    async loadPlayer(uid) { const s = await fs.getDoc(playerRef(uid)); return s.exists() ? s.data() : null; },
+    /* Always the database's own answer, never a copy; throws when it can't be reached. */
+    async loadPlayer(uid) { const s = await fs.getDocFromServer(playerRef(uid)); return s.exists() ? s.data() : null; },
     /* The whole player document; resolves when the server has it (stays pending while offline). */
     savePlayer: (uid, data) => fs.setDoc(playerRef(uid), data),
     /* cb(data) when the player changes somewhere else (the other device). Our own pending writes are skipped. */

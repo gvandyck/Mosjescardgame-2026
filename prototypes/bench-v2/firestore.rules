@@ -17,7 +17,8 @@ service cloud.firestore {
 
     function validPlayer(d) {
       return d.keys().hasOnly(['name', 'createdAt', 'lastSeen', 'coins', 'collection', 'copies', 'seen', 'packs',
-                               'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion', 'deck', 'recalled', 'ledger', 'xp', 'flex'])
+                               'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion', 'deck', 'recalled', 'ledger', 'xp', 'flex', 'rev'])
+        && (!('rev' in d) || (d.rev.id is string && d.rev.id.size() <= 40))
         && d.keys().hasAll(['name', 'coins', 'saveVersion'])
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
         && d.coins is int && d.coins >= 0
@@ -65,10 +66,16 @@ service cloud.firestore {
       allow write: if false;                             // only Gandalf, in the Firebase console
     }
 
+    /* A save must be made from the save that is here now (16 Dec 2026, js/app/cloud/save-sync.js): an old copy on another
+       device can't overwrite it. The same save sent twice is fine. A save from before rev existed may still be replaced. */
+    function followsOn() {
+      return !('rev' in resource.data) || ('rev' in request.resource.data
+        && (request.resource.data.rev.get('was', null) == resource.data.rev.id || request.resource.data.rev.id == resource.data.rev.id));
+    }
     match /players/{uid} {
       allow read: if isMe(uid);
       allow create: if isMe(uid) && validPlayer(request.resource.data) && request.resource.data.coins == 500;
-      allow update: if isMe(uid) && validPlayer(request.resource.data) && keepsRecalled() && keepsXp() && keepsFlex();
+      allow update: if isMe(uid) && validPlayer(request.resource.data) && followsOn() && keepsRecalled() && keepsXp() && keepsFlex();
       allow delete: if false;
     }
 
