@@ -286,8 +286,8 @@
     el.innerHTML = '<div class="shell-page store">' +
       global.MosjesHead.bar({ title: 'Shop', cls: 'shop-hd', coins: me.coins }) + global.MosjesCardRoom.warn('shop') +
       '<div class="shop-grid"><div class="shop-main"><div class="shop-packs">' + BOOSTERS.map((pk) => tile(pk, me)).join('') + '</div>' + global.MosjesBoxShop.html(me) + '</div>' +
-      '<div class="shop-side">' + freeBox(me) + mine(me) + (global.MosjesLooks ? global.MosjesLooks.door(me) : '') + (global.MosjesAutoOpen ? global.MosjesAutoOpen.door() : '') +
-      global.MosjesCardRoom.line() + '</div></div></div>';
+      '<div class="shop-side">' + freeBox(me) + mine(me) + global.MosjesCardRoom.line() + (global.MosjesLooks ? global.MosjesLooks.door(me) : '') + (global.MosjesAutoOpen ? global.MosjesAutoOpen.door() : '') +
+      '</div></div></div>';
     const buy = (pk, n) => {
       const r = Store.buy(pk.id, n);
       if (r.error) {
