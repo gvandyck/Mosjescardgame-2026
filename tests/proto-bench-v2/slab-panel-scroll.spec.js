@@ -77,3 +77,63 @@ for (const [name, width, height, isMobile] of SIZES) {
     });
   });
 }
+
+/* Gandalf, 17 Dec, on his Pixel 8 Pro: "There seems no way to close this on mobile." With Chrome's bars the page is about
+   412 x 630: the panel covered the list, so the picked card (the only way to unpick) was behind it. */
+test.describe('phone window with Chrome\'s bars', () => {
+  test.use({ viewport: { width: 412, height: 630 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  test('the panel has a ×, leaves a row of cards in view, and only the copies scroll', async ({ page }) => {
+    test.setTimeout(60000);
+    page.setDefaultTimeout(8000);
+    await page.goto(URL);
+    const [a, b] = await firstTwo(page);
+    const errors = await open(page, [[a, 26], [b, 2]]);
+    await page.evaluate((id) => window.MosjesSave.changeMe((p) => { p.deck = [p.copies[id][0].uid, p.copies[id][2].uid]; }), a);
+    await page.reload();
+    const panel = page.locator('.seal-panel'), close = panel.getByRole('button', { name: 'Close', exact: true });
+    const height = async () => (await panel.boundingBox()).height;
+    const shot = (n) => SHOTS && page.screenshot({ path: SHOTS + '/phone-630-' + n + '.png' });
+    const pick = (id) => page.locator('#screen [data-pick="' + id + '"]');
+    await expect(panel).toBeVisible();
+    await shot('nothing-picked');
+    const idle = await height();
+
+    await pick(a).tap({ position: { x: 40, y: 40 } });
+    await expect(pick(a)).toHaveAttribute('aria-pressed', 'true');
+    await shot('picked');
+    const row = await pick(a).boundingBox(), box = await panel.boundingBox();
+    expect.soft(idle, 'nothing picked: a small panel').toBeLessThan(130);
+    expect.soft(row.y + row.height, 'the first row of cards is whole above the panel').toBeLessThanOrEqual(box.y);
+    await expect(close).toBeInViewport({ ratio: 1 });
+    const x = await close.boundingBox();
+    expect(Math.min(x.width, x.height)).toBeGreaterThanOrEqual(44);
+
+    // Nothing but the list of copies scrolls, for a loose copy and for one in the deck; every button is whole.
+    for (const n of [25, 0]) {
+      await page.locator('.cond-copies [data-copy="' + n + '"]').dispatchEvent('click');
+      await expect(page.locator('.cond-copies [data-copy="' + n + '"]')).toBeInViewport({ ratio: 1 });
+      await shot('copy-' + (n + 1));
+      expect(Math.abs(await height() - box.height), 'the panel keeps its height').toBeLessThan(2);
+      expect(await panel.evaluate((e) => [...e.querySelectorAll('*')].filter((c) => /auto|scroll/.test(getComputedStyle(c).overflowY) && c.scrollHeight > c.clientHeight).map((c) => c.className))).toEqual(['cond-copies']);
+      for (const btn of await panel.locator('.seal-foot button').all()) {
+        await expect(btn).toBeInViewport({ ratio: 1 });
+        expect(await btn.evaluate((e) => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight)).toBe(true);
+      }
+    }
+
+    // Further down the list: tapping another card picks that one, and × gives the list back where it was.
+    await page.evaluate(() => window.scrollTo(0, 900));
+    const other = await page.evaluate(() => [...document.querySelectorAll('.pick')].find((e) => { const r = e.getBoundingClientRect(); return r.top > 10 && r.top < 230; }).dataset.pick);
+    const r = await pick(other).boundingBox();
+    await page.touchscreen.tap(r.x + r.width / 2, r.y + 20);
+    await expect(pick(other)).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.evaluate(() => window.scrollY)).toBe(900);
+    await shot('one-copy');
+    await close.tap();
+    await expect(page.locator('.pick[aria-pressed=true]')).toHaveCount(0);
+    await expect(close).toHaveCount(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(900);
+    expect(Math.abs(await height() - idle)).toBeLessThan(2);
+    expect(errors).toEqual([]);
+  });
+});

@@ -204,7 +204,29 @@
 .seal-panel .cond-simple > .cond-copies { grid-area: 1 / 2; align-content: start; max-height: 136px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .seal-panel .cond-copies + .cond-look { grid-area: 1 / 1; }
 .seal-panel .cond-deck { margin: 0; }
-@media (max-width: 1099px) { .seal-panel .seal-foot .btn { padding-inline: 8px; font-size: 15px; } }   /* the Express price fits on one line */
+.seal-panel .chip.in-deck { box-shadow: none; }   /* no outline (Gandalf, 17 Dec): a calm mint fill */
+.seal-panel .chip.in-deck:not(.on) { background: color-mix(in srgb, var(--ui-accent) 20%, transparent); }
+.sb i { font-style: normal; }
+.seal-panel .seal-x { position: absolute; top: 6px; right: 6px; z-index: 1; width: 44px; height: 44px; box-shadow: none; }
+.seal-panel.picked h2 { padding-right: 40px; }
+/* On a phone (Gandalf, 17 Dec, Pixel 8 Pro; about 412 x 630 between Chrome's bars) the panel is low, so a whole row of cards
+   stays in view above it: the two send buttons side by side with the price on its own line, and two rows of copies. */
+@media (max-width: 1099px) {
+  .slabs-page .seal-panel { padding: 12px 14px; }
+  .seal-panel .eyebrow, .seal-panel:not(.picked) h2, .seal-panel .cond-copies ~ .cond-deck { display: none; }   /* the copies already say "deck" */
+  .seal-panel .cond-look:first-child { grid-area: 1 / 1; }   /* one copy: the deck note sits beside the card */
+  .seal-panel .cond-look:first-child + .cond-deck { grid-area: 1 / 2; align-self: center; }
+  .seal-panel:not(.picked) .seal-body { display: none; }
+  .seal-panel .seal-body { gap: 6px; }
+  .seal-panel .seal-foot { display: grid; grid-template-columns: 1fr 1fr; }
+  .seal-panel .seal-foot .slab-hint { grid-column: 1 / -1; font-size: 12.5px; }
+  .seal-panel .seal-foot .btn { min-height: 48px; padding: 4px 6px; font-size: 14px; line-height: 1.25; }
+  .seal-panel .sb > span { display: block; }
+  .seal-panel .sb > i { display: none; }
+  .seal-panel .cond-look.cond-look-solo { --look-w: 68px; }
+  .seal-panel .cond-simple > .cond-copies { max-height: 94px; }   /* two whole rows: 44 + 6 + 44 */
+  .seal-panel .cond-copies .chip { padding: 0 12px; }
+}
 @media (min-width: 1100px) {
   .slabs-page .seal-panel { --panel-max: calc(100dvh - var(--top-h, 8px) - 96px); }   /* also before it sticks: it starts under the page title */
   .seal-panel .seal-foot { gap: 12px; }

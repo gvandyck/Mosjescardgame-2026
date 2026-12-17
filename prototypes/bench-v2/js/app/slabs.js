@@ -257,10 +257,12 @@
   /* Deck-builder (2 Dec): which copies are in your deck, and buttons to put the picked copy in. */
   const Dk = () => global.MosjesDeck;
   const inDeck = (p, copy) => !!(Dk() && copy.uid && Dk().inDeck(p, copy.uid));
+  /* The swap buttons are in the Collection's viewer only (withSend): here they did nothing, and the panel has no room. */
   function deckBox(p, cardId, list, i, withSend) {
     if (!Dk() || !Array.isArray(p.deck)) return '';
     const c = list[i], mine = Dk().copiesOf(p, cardId), no = (u) => list.findIndex((x) => x.uid === u) + 1;
     if (inDeck(p, c)) return '<p class="cond-deck in">This copy is in your deck.' + (withSend ? ' Grading it takes it out of your deck.' : '') + '</p>';
+    if (!withSend) return '<p class="cond-deck">Not in your deck.</p>';
     const btns = mine.map((u) => '<button class="btn small" data-swap="' + esc(u) + '" data-with="' + esc(c.uid) + '">Swap it in for Copy ' + no(u) + '</button>');
     if (!Dk().blocked(p, cardId)) btns.unshift('<button class="btn small" data-deck-put="' + esc(c.uid) + '">Add this copy to my deck</button>');
     return '<div class="cond-deck"><p>Not in your deck.</p>' + btns.join('') + '</div>';
@@ -450,8 +452,11 @@
       why: full ? fullText(p) : !cardId ? 'Pick a card first.' : p.coins < cost ? 'You need ' + cost + ' coins; you have ' + p.coins + '.'
         : 'It comes back in ' + hoursText(t.hours) + ' with its grade. Grades are final.' };
   }
-  const sendButtons = (o, picked) => '<button class="btn primary big" data-do="seal"' + (o.can ? '' : ' disabled') + '>Send to grading · ' + (picked ? '' : 'from ') + o.cost + ' coins</button>' +
-    '<button class="btn big seal-fast" data-do="express"' + (o.canFast ? '' : ' disabled') + '>Express · ' + hoursText(GT().expressHours) + ' · ' + (picked ? '' : 'from ') + o.fast + ' coins</button>';
+  /* What it does and its price: one line, or two on a phone's "Slab a card" (slabs.css .sb), where the buttons sit side by side. */
+  const sendLabel = (what, coins, picked) => '<span class="sb"><span>' + what + '</span><i> · </i><span>' + (picked ? '' : 'from ') + coins + ' coins</span></span>';
+  const sendButtons = (o, picked) => '<button class="btn primary big" data-do="seal"' + (o.can ? '' : ' disabled') + '>' + sendLabel('Send to grading', o.cost, picked) + '</button>' +
+    '<button class="btn big seal-fast" data-do="express"' + (o.canFast ? '' : ' disabled') + '>' + sendLabel('Express · ' + hoursText(GT().expressHours), o.fast, picked) + '</button>';
+  const X_BTN = '<button type="button" class="x-close seal-x" data-do="unpick" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   function pickView(el, p) {
     /* Like the Collection (Gandalf, 8 Dec: he couldn't find his Wavey Martin): by card number, each tile your best copy
        with its foil tag, and a tap picks that copy. */
@@ -471,7 +476,7 @@
     const was = el.querySelector('.seal-panel .cond-copies'), wasTop = was && was.closest('[data-cond]').dataset.cond === flow.pick ? was.scrollTop : 0;
     el.innerHTML = '<div class="shell-page slabs-page grade-page">' + bar(p, 'Slab a card', 'vault') +
       '<div class="grade-cols"><div class="grade-pick">' + grid + '</div>' +
-      '<aside class="glass seal-panel"><div class="seal-body"><p class="eyebrow">Seal &amp; grade</p>' +
+      '<aside class="glass seal-panel' + (sel ? ' picked' : '') + '">' + (sel ? X_BTN : '') + '<div class="seal-body"><p class="eyebrow">Seal &amp; grade</p>' +
       '<h2>' + (sel ? esc(title(sel)) : 'No card picked') + '</h2>' +
       (sel ? '<p class="seal-left">You have ' + p.collection[flow.pick] + ' loose cop' + (p.collection[flow.pick] === 1 ? 'y' : 'ies') + '. After this: ' + (p.collection[flow.pick] - 1) + '.</p>' : '') +
       (sel ? condMarkup(p, flow.pick, flow.copy, false) : '') +
@@ -485,6 +490,12 @@
       if (b.dataset.zoom != null) return global.MosjesCondZoom.open(flow.pick, +b.dataset.zoom, (n) => { flow.copy = n; renderGrade(el); });
       if (b.dataset.copy != null) { flow.copy = +b.dataset.copy; return renderGrade(el); }
       if (b.dataset.pick) { flow.pick = b.dataset.pick === flow.pick ? null : b.dataset.pick; flow.copy = flow.pick ? Math.max(0, Copies.bestIndex(Save.me(), flow.pick)) : 0; return renderGrade(el); }
+      if (b.dataset.do === 'unpick') {   // the × on the panel (Gandalf, 17 Dec: on a phone the picked card was behind it)
+        const id = flow.pick;
+        flow.pick = null; flow.copy = 0; renderGrade(el);
+        const t = el.querySelector('[data-pick="' + id + '"]');
+        return t && t.focus({ preventScroll: true });
+      }
       if (b.dataset.do === 'vault') Shell.go('slabs');
       if (b.dataset.do === 'seal' || b.dataset.do === 'express') startSend(el, b.dataset.do === 'express');
     };
