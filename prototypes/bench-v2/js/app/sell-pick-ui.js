@@ -84,7 +84,7 @@
   function doneLine() {
     if (!done) return '';
     const h = '<p class="sell-done" role="status">' + (done.error ? esc(done.error) : done.copies
-      ? 'Sold <b>' + done.copies + '</b> cop' + (done.copies === 1 ? 'y' : 'ies') + ' for <b>' + done.coins + ' coins</b>.'
+      ? global.MosjesSellRun.text(done)
       : 'No spare cards to sell: you only have ' + global.MosjesSellBulk.KEEP + '.') + '</p>';
     done = null;
     return h;

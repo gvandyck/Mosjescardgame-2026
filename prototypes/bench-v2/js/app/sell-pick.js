@@ -74,9 +74,9 @@
     Save.changeMe((p) => { C().sync(p); C().ids(p); });
     const p = Save.me(), picks = [];
     Object.keys(pick).forEach((id) => sellable(p, id).slice(0, pick[id]).forEach((i) => picks.push({ id, uid: C().list(p, id)[i].uid })));
-    const r = picks.length ? await global.MarketService.sellRaw(picks) : { copies: 0, coins: 0 };
+    const r = picks.length ? await global.MosjesSellRun.sell(picks) : { copies: 0, coins: 0 };
     pick = {};
-    return r.error ? { copies: 0, coins: 0, ids: [], error: r.error } : { copies: r.copies, coins: r.coins, ids: Array.from(new Set(picks.map((x) => x.id))) };
+    return r.error ? { copies: 0, coins: 0, ids: [], error: r.error } : { copies: r.copies, coins: r.coins, left: r.left, ids: Array.from(new Set(picks.map((x) => x.id))) };
   }
 
   global.MosjesSellPick = { cheapestFirst, sellable, spare, warnings, add, drop, count, clear, total, sellAll };

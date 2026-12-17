@@ -5,32 +5,48 @@
   'use strict';
   const F = global.MosjesFire, L = global.MosjesLoose, Fire = global.FirestoreMarketService;
   const PER = 20;   // records written in one transaction
+  const AGAIN = [1000, 3000];   // a part that failed (connection, two writes at once) is tried again after these waits
+  const NONE = 'You have no copy like that to sell.';
   const liveAt = (cardId, g, finish) => F.price(F.view(), cardId, g, finish, F.now());
   L.reads(Fire, () => F.loose, liveAt);
   const getRec = async (tx, k) => { const s = await tx.get(F.ref('loose/' + k)); return s.exists() ? s.data() : null; };
 
-  Fire.sellRaw = async function (picks) {
+  /* onPart({ copies, coins }) after every part. What could not be sold after trying again is `left`: those cards stay yours. */
+  Fire.sellRaw = async function (picks, onPart) {
     const mine = Save.me(), byRec = {};
     picks.forEach((x) => {
       const copy = global.MosjesCopies.list(mine, x.id).find((c) => c.uid === x.uid);
       if (copy) { const k = L.key(x.id, copy.finish); (byRec[k] || (byRec[k] = [])).push(x); }
     });
     const keys = Object.keys(byRec), total = { copies: 0, coins: 0 };
-    if (!keys.length) return { error: 'You have no copy like that to sell.' };
+    if (!keys.length) return { error: NONE };
     for (let i = 0; i < keys.length; i += PER) {
       const part = keys.slice(i, i + PER);
       const reads = async (tx) => { const loose = {}; for (const k of part) loose[k] = await getRec(tx, k); return { loose }; };
-      const r = await F.act({ world: false }, reads, (c) => {
+      const once = () => F.act({ world: false }, reads, (c) => {
         const out = L.take(c.p, [].concat(...part.map((k) => byRec[k])));
-        if (!out.copies) F.stop('You have no copy like that to sell.');
+        if (!out.copies) F.stop(NONE);
         L.byKey(out.sold).forEach((g) => { const next = L.shelve(c.loose[g.key], g); if (next) c.tx.set(F.ref('loose/' + g.key), next); });
         F.ledger(c, out.coins, 'raw-sell', null);
         return { copies: out.copies, coins: out.coins };
       });
-      if (r.error) return total.copies ? total : r;   // what already went stays sold
+      let r = await once();
+      for (const wait of AGAIN) {
+        if (!r.error || r.error === NONE) break;
+        await new Promise((go) => setTimeout(go, wait));
+        r = await once();
+      }
+      if (r.error === NONE) continue;   // these already went (another tab, or a try that did arrive)
+      if (r.error) {   // what already went stays sold
+        if (!total.copies) return r;
+        const now = Save.me();
+        total.left = picks.filter((x) => global.MosjesCopies.list(now, x.id).some((c) => c.uid === x.uid)).length;
+        return total;
+      }
       total.copies += r.copies; total.coins += r.coins;
+      if (onPart) onPart(total);
     }
-    return total;
+    return total.copies ? total : { error: NONE };
   };
   Fire.buyRaw = function (cardId, finish, seen) {
     const k = L.key(cardId, finish);
