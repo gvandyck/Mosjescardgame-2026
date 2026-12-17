@@ -16,20 +16,34 @@
 .ci-list td.ci-art.none { color: var(--ui-text); font-weight: 700; }
 .ci-empty { margin: 0; padding: 12px 6px; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
 
+/* "Needs changes" (17 Dec 2026): the whole pill is the tap target; ticked = filled Obby red with a white check */
+.ci-list td.ci-check { width: 1%; }
+.ci-tick { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 10px; border: 0; border-radius: var(--r-btn);
+  background: var(--ui-panel-strong); color: var(--ui-text); font: 700 13px/1.2 var(--font-body); white-space: nowrap; cursor: pointer; }
+.ci-tick i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: color-mix(in srgb, var(--ui-text) 20%, transparent); }
+.ci-tick svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.ci-tick[aria-pressed=true] { background: var(--brand-red); color: var(--brand-red-text); }
+.ci-tick[aria-pressed=true] i { background: color-mix(in srgb, var(--brand-red-text) 24%, transparent); }
+.ci-tick[aria-pressed=true] svg { opacity: 1; }
+.ci-tick:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; }
+.ci-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; }
+
 @media (max-width: 699px) {
   .ci-list thead { display: none; }
   .ci-list tbody tr { display: grid; grid-template-columns: 42px 72px auto auto minmax(0, 1fr); column-gap: 8px; align-items: start; padding: 8px 0; border-top: 1px solid var(--ui-line); }
   .ci-list tbody tr:first-child { border-top: 0; }
   .ci-list tbody tr[hidden] { display: none; }
-  .ci-list tbody tr:has(.ci-thumb) { grid-template-rows: auto 1fr; }
+  .ci-list tbody tr:has(.ci-thumb) { grid-template-rows: auto auto 1fr; }
   .ci-list td, .ci-list td.ci-art { padding: 0; border: 0; }
-  .ci-no { grid-column: 1; grid-row: 1 / span 2; }
-  .ci-list td.ci-art { grid-column: 2; grid-row: 1 / span 2; }
+  .ci-no { grid-column: 1; grid-row: 1 / span 3; }
+  .ci-list td.ci-art { grid-column: 2; grid-row: 1 / span 3; }
   .ci-name { grid-column: 3 / -1; grid-row: 1; }
   .ci-list td.ci-kind, .ci-list td.ci-type, .ci-list td.ci-rarity { grid-row: 2; font-size: 12.5px; }
   .ci-list td.ci-kind { grid-column: 3; }
   .ci-list td.ci-type { grid-column: 4; }
   .ci-list td.ci-rarity { grid-column: 5; }
+  .ci-list td.ci-check { grid-column: 3 / -1; grid-row: 3; width: auto; padding-top: 8px; align-self: end; }
+  .ci-copy { width: 100%; }
 }
 
 /* The link in the Lobby's top bar: its own row on the phone, a button beside the coins on desktop. */
