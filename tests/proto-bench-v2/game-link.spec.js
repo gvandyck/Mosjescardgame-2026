@@ -173,10 +173,12 @@ test('Phone: there is no start screen: #game goes Home, #game/pvp to the friend 
   const seed = await page.evaluate(() => window.__bench.st.g.seed);
   await page.evaluate(() => { window.UI.clearPopups(); window.UI.closeSheet(); window.UI.render(); });
   await page.locator('#app [data-do=menu]').click();
+  await page.locator('#layer summary', { hasText: 'More' }).click();
   await page.locator('#layer [data-do=rules]').click();
   await expect(page.locator('#layer .rules li')).toHaveCount(5);
   await page.locator('#layer [data-do=close]').click();
   await page.locator('#app [data-do=menu]').click();
+  await page.locator('#layer summary', { hasText: 'More' }).click();
   await page.locator('#layer [data-do=newGame]').click();
   expect(await page.evaluate(() => [window.__bench.st.mode, !!window.__bench.st.g])).toEqual(['bot', true]);
   expect(await page.evaluate(() => window.__bench.st.g.seed)).not.toBe(seed);

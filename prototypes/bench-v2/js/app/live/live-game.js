@@ -152,11 +152,12 @@
     const head = winner === null || winner === undefined ? 'A draw' : winner === st.viewer ? 'You win!' : gave ? 'You gave up' : esc(name) + ' wins';
     const why = gave ? (winner === st.viewer ? name + ' gave up.' : name + ' wins.') : s.reason;
     st.ended = true;
-    UI.openSheet('<p class="eyebrow">Friend match</p><h2>' + head + '</h2><p>' + esc(why) + '</p>' +
-      '<p>' + s.turn + ' turns · KOs ' + s.players.map((p) => esc(p.name) + ' ' + p.ko.length + '/3').join(' · ') + '</p>' +
-      global.MosjesLiveReward.html(global.MosjesLiveReward.claim(Object.assign({}, match, { status: 'done' })), name) +
-      '<div class="row"><button class="btn primary" data-do="rematch">Rematch</button><button class="btn" data-do="games">Friend games</button>' +
-      '<button class="btn" data-do="home">Home</button></div>',
+    UI.openSheet(UI.endPanel({
+      eyebrow: 'Friend match', title: head, why: esc(why),
+      got: global.MosjesLiveReward.view(global.MosjesLiveReward.claim(Object.assign({}, match, { status: 'done' })), name),
+      facts: s.turn + ' turns · KOs ' + s.players.map((p) => esc(p.name) + ' ' + p.ko.length + '/3').join(' · '),
+      buttons: '<button class="btn primary" data-do="rematch">Rematch</button><button class="btn" data-do="games">Friend games</button><button class="btn" data-do="home">Home</button>'
+    }),
     Object.assign({ rematch: () => global.MosjesLiveActions.rematch(match) }, exits()), { dismiss: false, center: true, cls: 'end', kind: 'end' });
   }
   UI.showEnd = function (stopped) { if (live) endSheet(); else base.end(stopped); };
@@ -174,8 +175,8 @@
     const s = UI.st.g, over = live.match.status !== 'playing';
     const h = UI.menuPanel({
       line: 'Friend match vs <b>' + esc(them()) + '</b> · turn ' + s.turn,
-      quiet: over ? '' : '<button class="btn" data-do="giveUp">Give up</button>',
-      leave: '<button class="btn" data-do="games">Leave: the game waits for you</button>'
+      leave: '<button class="btn" data-do="games">Leave: the game waits for you</button>' +
+        (over ? '' : '<button class="btn" data-do="giveUp">Give up</button>')
     });
     UI.openSheet(h, Object.assign({
       log: () => UI.logSheet(), rules: () => UI.rulesSheet(), giveUp: giveUpSheet,

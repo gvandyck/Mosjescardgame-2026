@@ -39,11 +39,6 @@
 .pf-friend .pf-name b { white-space: normal; }
 .pf-friend .pf-title { color: var(--ui-text); font-weight: 700; }
 
-/* After a game (the end sheet) */
-.lvl-earned { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 8px 0 4px; }
-.lvl-earned .lvl-line { align-self: stretch; }
-.lvl-pop { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border-radius: 999px; background: var(--xp-fill); color: var(--xp-text); font: 800 16px/1 var(--font-head); }
-.lvl-pop small { font: 700 12px/1 var(--font-body); opacity: .85; }
 
 /* The level-up screen */
 #lvl-up { position: fixed; inset: 0; z-index: 90; overflow-y: auto; display: flex; padding: 24px 18px calc(24px + env(safe-area-inset-bottom)); background: var(--ui-modal); color: var(--ui-text); }

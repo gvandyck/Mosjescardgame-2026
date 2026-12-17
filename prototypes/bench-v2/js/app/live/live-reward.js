@@ -98,26 +98,18 @@
   }
 
   const esc = (s) => global.UI.esc(s);
-  const PACKS = (n) => '+' + n + (n === 1 ? ' pack' : ' packs');
-  function wearLine(list) {
-    if (!list) return '';
-    if (!list.length) return '<p class="wear-note">Your cards came through this game without a scratch.</p>';
-    return '<p class="wear-note"><b>Wear:</b> ' + list.map((x) => esc(global.MosjesMarketUI.cardName(x.id)) + ' (' + x.part + ' ' + x.from + ' → ' + x.to + ')').join(', ') + '</p>';
-  }
-  /* The lines under "You win!". */
-  function html(w, name) {
-    if (!w) return '';
-    if (w.kind === 'done') return '<p class="reward none">This match is already in your record.</p>';
-    if (w.kind === 'early') return '<p class="reward none">Given up before turn ' + Pay.EARLY_TURN + ': nothing counts.</p>';
-    const xp = global.MosjesLevelUI && w.level ? global.MosjesLevelUI.earned(w.xp, w.level) : '';
-    if (w.kind === 'limit') {
-      return '<p class="reward none">No coins: you had your ' + Pay.PER_FRIEND + ' paid matches with ' + esc(name) + ' today.</p>' + xp + wearLine(w.wear);
-    }
-    const bits = ['<b>+' + w.paid + ' coins</b>'];
-    if (w.packs) bits.push('<b>' + PACKS(w.packs) + '</b>');
-    if (w.challenge) bits.push('<b>' + PACKS(global.MosjesRewards.CHALLENGE_PACKS) + '</b> Daily challenge');
-    return '<p class="reward">' + bits.join(' · ') + ' · ' + w.total + ' coins now</p>' + xp + wearLine(w.wear);
+  /* What the end pop-up shows for it (UI.endPanel's "got"). */
+  function view(w, name) {
+    if (!w) return null;
+    if (w.kind === 'done') return { none: true, notes: ['This match is already in your record.'] };
+    if (w.kind === 'early') return { none: true, notes: ['Given up before turn ' + Pay.EARLY_TURN + ': nothing counts.'] };
+    const rest = { xp: w.xp, level: w.level, wear: w.wear };
+    if (w.kind === 'limit') return Object.assign(rest, { none: true, notes: ['No coins: you had your ' + Pay.PER_FRIEND + ' paid matches with ' + esc(name) + ' today.'] });
+    const tiles = [['+' + global.UI.num(w.paid), 'coins']], pack = (n, why) => ['+' + n, (n === 1 ? 'pack' : 'packs') + (why || '')];
+    if (w.packs) tiles.push(pack(w.packs));
+    if (w.challenge) tiles.push(pack(global.MosjesRewards.CHALLENGE_PACKS, ' Daily challenge'));
+    return Object.assign(rest, { tiles, notes: [global.UI.num(w.total) + ' coins now'] });
   }
 
-  global.MosjesLiveReward = { claim, html };
+  global.MosjesLiveReward = { claim, view };
 })(window, window.MosjesSave, window.MosjesLiveRules, window.MosjesLivePay, window.MosjesLiveStore);

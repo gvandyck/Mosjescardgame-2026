@@ -41,6 +41,16 @@ If something you need isn't drawn there, ask Gandalf instead of inventing it.
 - Keep it cheap: CSS gradients and box-shadows only, no large background images, and no per-frame JavaScript for backgrounds.
 - **No borders or outlines on the UI, or as few as possible** (Gandalf, 7 Dec 2026: they feel very 1990's). Tell things apart with fill, space and type; show a state with a fill or a soft glow. Only the keyboard focus ring and thin dividers between list rows remain (Bench v2: `css/borderless.css`; card faces and slabs keep their own). The alert bar on Home and the Market has one stylesheet (`css/alert-bar.css`), and so does the hover: a faint light that fades in on plain glass buttons, nothing moves, and never on a tinted fill such as the alert bar (`css/hover-light.css`).
 
+### Pop-ups in battle (Gandalf, 17 Dec 2026)
+
+`css/screens/battle-panels.css`, with `js/ui/menu-panel.js` (Menu) and `js/ui/end-panel.js` (Game over) as the examples:
+
+- **Show what you use, hide the rest.** In sight: the few things a player wants mid-game (how fast it goes, the way out). Rarely used buttons and playtest tools sit behind one quiet "More" line, closed every time the pop-up opens. Nothing is removed.
+- **Solid panel:** no board text shows through, no border.
+- **One mint thing to press at most.** A chosen setting is a mint tint inside one shared track; every other button is neutral glass.
+- **Result first:** title in Sora 800 at 34–42 px, then what you got as big numbers (32 px) in equal tiles, then the rest as quiet 14 px lines. Everything starts on the same left edge.
+- **Spacing:** 24 px between groups, 8–10 px inside one. Tap targets at least 44 px.
+
 ## 5. Motion: a few big moments, choreographed
 
 The cookbook's key point is that one well-orchestrated moment beats many scattered micro-interactions. The packs, holo and slabs already work this way (rip, reveal, tilt, slab drop). **The battle screen is where motion was missing.** Gandalf's direction (5 Dec 2026): **"Its a game we can go bold and big!"** These are the moments, as decided in Phase 75 (`.planning/phases/75-battle-motion-and-depth-midnight-glass/75-CONTEXT.md`):

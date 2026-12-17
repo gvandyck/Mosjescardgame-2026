@@ -32,49 +32,34 @@
     st.ended = true;
     st.rating = st.rating || {};
     const mins = Math.max(1, Math.round((Date.now() - s.startedAt) / 60000));
-    let head;
+    let title, why = s.reason;
     if (s.phase === 'over' && s.winner !== null && s.winner !== undefined) {
       const youWon = st.mode === 'bot' || st.auto ? s.winner === 0 : null;
-      head = (youWon === null ? esc(s.players[s.winner].name) + ' wins!' : st.auto ? (youWon ? 'Your deck wins!' : 'Your deck lost') : youWon ? 'You win!' : 'The bot wins') + '</h2><p>' + esc(s.reason);
-    } else if (st.auto && s.phase === 'over') head = 'A draw</h2><p>' + esc(s.reason);
-    else head = (stopped ? 'Stopped' : 'Time’s up') + '</h2><p>' + esc(s.reason || 'Stopped before the end.');
-    /* Two choices only: Play again, Home (Gandalf, 6 Dec: KISS). */
-    const draw = () => {
-      const h = '<p class="eyebrow">Game over</p><h2>' + head + '</p>' + reward() + xpGain() + '<p>' + s.turn + ' turns · ' + mins + ' min · KOs ' + s.players.map((p) => esc(p.name) + ' ' + p.ko.length + '/3').join(' · ') + '</p>' +
-        '<div class="row"><button class="btn primary" data-do="again">Play again</button><button class="btn" data-do="home">Home</button></div>';
-      UI.openSheet(h, {
-        again: () => { UI.closeSheet(); UI.startGame(''); },
-        home: () => { UI.closeSheet(); UI.toDashboard(); }
-      }, { dismiss: false, center: true, cls: 'end', kind: 'end' });
-    };
+      title = youWon === null ? s.players[s.winner].name + ' wins!' : st.auto ? (youWon ? 'Your deck wins!' : 'Your deck lost') : youWon ? 'You win!' : 'The bot wins';
+    } else if (st.auto && s.phase === 'over') title = 'A draw';
+    else { title = stopped ? 'Stopped' : 'Time’s up'; why = s.reason || 'Stopped before the end.'; }
     /* What this game added to the save (st.reward: js/app/boot.js for Player vs Bot, autobattle-play.js for Auto battle). */
     const n = (k, one, many) => k + ' ' + (k === 1 ? one : many || one + 's');
-    function earned(w) {
-      const bits = [w.coins ? '<b>+' + w.coins + ' coins</b>' : 'No coins'];
-      if (w.perfect) bits.push('<b>+1 pack</b> for 3-0');
-      if (w.challenge) bits.push('<b>+5 packs</b> Daily challenge');
-      return bits.join(' · ') + ' · ';
-    }
-    function reward() {
+    function got() {
       const w = st.reward;
-      if (w && w.auto) return '<p class="reward">' + (w.capped ? 'No coins: you had your 10 paid fights today. ' : earned(w)) +
-        w.total + ' coins now · ' + n(w.left, 'paid fight') + ' left today</p>' + wear();
-      if (!w) return st.mode === 'watch' ? '<p class="reward none">Bot vs Bot games don’t count for coins or wins.</p>' : wear();
-      return '<p class="reward">' + earned(w) + w.total + ' coins now · ' + n(w.wins, 'win') + ', ' + n(w.losses, 'loss', 'losses') + '</p>' + wear();
+      if (!w) return st.mode === 'watch' ? { none: true, notes: ['Bot vs Bot games don’t count for coins or wins.'] } : { wear: st.wear };
+      const tiles = [], notes = [];
+      if (w.coins) tiles.push(['+' + UI.num(w.coins), 'coins']);
+      if (w.perfect) tiles.push(['+1', 'pack for 3-0']);
+      if (w.challenge) tiles.push(['+5', 'packs Daily challenge']);
+      if (w.auto && w.capped) notes.push('No coins: you had your 10 paid fights today.');
+      notes.push((w.coins || w.capped ? '' : 'No coins · ') + UI.num(w.total) + ' coins now · ' +
+        (w.auto ? n(w.left, 'paid fight') + ' left today' : n(w.wins, 'win') + ', ' + n(w.losses, 'loss', 'losses')));
+      return { tiles, notes, xp: w.xp, level: w.level, wear: st.wear };
     }
-    /* The XP this game gave, and your level line (js/app/level-ui.js). */
-    function xpGain() {
-      const w = st.reward, U = window.MosjesLevelUI;
-      return U && w && w.level ? U.earned(w.xp, w.level) : '';
-    }
-    /* Cards of yours that got a little damaged this game (js/app/wear.js). */
-    const PART = { centering: 'centering', corners: 'corners', surface: 'surface', print: 'print' };
-    function wear() {
-      const list = st.wear;
-      if (!list) return '';
-      if (!list.length) return '<p class="wear-note">Your cards came through this game without a scratch.</p>';
-      return '<p class="wear-note"><b>Wear:</b> ' + list.map((x) => esc(window.MosjesMarketUI.cardName(x.id)) + ' (' + PART[x.part] + ' ' + x.from + ' → ' + x.to + ')').join(', ') + '</p>';
-    }
-    draw();
+    /* Two choices only: Play again, Home (Gandalf, 6 Dec: KISS). */
+    UI.openSheet(UI.endPanel({
+      eyebrow: 'Game over', title: esc(title), why: esc(why), got: got(),
+      facts: s.turn + ' turns · ' + mins + ' min · KOs ' + s.players.map((p) => esc(p.name) + ' ' + p.ko.length + '/3').join(' · '),
+      buttons: '<button class="btn primary" data-do="again">Play again</button><button class="btn" data-do="home">Home</button>'
+    }), {
+      again: () => { UI.closeSheet(); UI.startGame(''); },
+      home: () => { UI.closeSheet(); UI.toDashboard(); }
+    }, { dismiss: false, center: true, cls: 'end', kind: 'end' });
   };
 })(window.UI, window.MosjesEngine);

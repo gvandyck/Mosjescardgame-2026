@@ -216,8 +216,8 @@
     const s = UI.st.g, v = UI.st.viewer;
     const h = '<h2>Log</h2><div class="log">' + s.log.slice().reverse().map((l) =>
       '<div class="' + (l.p === v ? 'me' : 'them') + (l.big ? ' big' : '') + '">' + esc(l.text) + '</div>').join('') + '</div>' +
-      '<div class="row"><button class="btn primary" data-do="copyDebug">Copy for Claude</button><button class="btn ghost" data-do="close">Close</button></div>';
-    UI.openSheet(h, { copyDebug: () => UI.copyDebug() });
+      '<div class="row"><button class="btn ghost" data-do="close">Close</button></div>';
+    UI.openSheet(h, {});
   };
 
   UI.rulesSheet = function () {
@@ -236,11 +236,10 @@
     const h = UI.menuPanel({
       line: UI.modeName(UI.st.mode) + ' · turn ' + s.turn + (s.turnLimit ? ' of ' + s.turnLimit * 2 : ''),
       speed: UI.watching(),
-      quiet: '<p>Seed <b class="seed">' + esc(s.seed) + '</b></p>' +
-        '<button class="btn" data-do="copyDebug">Copy for Claude (board + log)</button>' +
-        '<div class="row"><button class="btn" data-do="restart">Restart same seed</button><button class="btn" data-do="stop">Stop and rate</button></div>',
-      leave: (UI.st.auto ? '' : '<button class="btn" data-do="newGame">New game</button>') +
-        (window.Shell ? '<button class="btn" data-do="home">Leave to Home</button>' : '')
+      leave: '<button class="btn" data-do="home">Stop and go Home</button>',
+      more: (UI.st.auto ? '' : '<button class="btn" data-do="newGame">New game</button>') +
+        '<button class="btn" data-do="restart">Restart same seed</button><button class="btn" data-do="stop">Stop and rate</button>' +
+        '<button class="btn" data-do="copyDebug">Copy for Claude</button><p>Seed <b class="seed">' + esc(s.seed) + '</b></p>'
     });
     UI.openSheet(h, {
       log: () => UI.logSheet(),
