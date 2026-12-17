@@ -137,3 +137,80 @@ test.describe('phone window with Chrome\'s bars', () => {
     expect(errors).toEqual([]);
   });
 });
+
+/* Gandalf, 17 Dec: Android's Back button closes the panel first; only the next Back leaves the page. */
+test.describe('the Back button', () => {
+  const start = async (page) => {
+    page.setDefaultTimeout(8000);
+    await page.goto(URL);
+    const [a, b] = await firstTwo(page);
+    const errors = await open(page, [[a, 3], [b, 2]]);
+    await page.goto(URL + '#slabs');
+    await page.locator('#screen [data-do=grade]').first().click();
+    await expect(page.locator('.seal-panel')).toBeVisible();
+    return { a, b, errors, pick: (id) => page.locator('#screen [data-pick="' + id + '"]') };
+  };
+  const none = (page) => expect(page.locator('.pick[aria-pressed=true]')).toHaveCount(0);
+  const at = (page, hash) => expect.poll(() => page.evaluate(() => location.hash)).toBe(hash);
+  const back = (page) => page.evaluate(() => history.back());
+
+  test.describe('on a phone', () => {
+    test.use({ viewport: { width: 412, height: 630 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    test('closes the panel at the same scroll position, then leaves', async ({ page }) => {
+      const { a, b, pick, errors } = await start(page);
+      await pick(a).click();
+      await pick(b).click({ position: { x: 40, y: 40 } });   // another card: still one Back to close
+      await page.evaluate(() => window.scrollTo(0, 700));
+      await back(page);
+      await none(page);
+      await at(page, '#slabs-grade');
+      await page.waitForTimeout(200);
+      expect(await page.evaluate(() => window.scrollY)).toBe(700);
+      await back(page);
+      await at(page, '#slabs');
+      expect(errors).toEqual([]);
+    });
+    test('after ×, sending, or going away with the panel open, no Back press does nothing', async ({ page }) => {
+      const { a, b, pick, errors } = await start(page);
+      const closed = () => expect.poll(() => page.evaluate(() => !(history.state && history.state.backClose))).toBe(true);
+      // ×, with the list scrolled since the pick
+      await pick(a).click();
+      await page.evaluate(() => window.scrollTo(0, 700));
+      await page.locator('.seal-x').click();
+      await none(page); await closed();
+      await page.waitForTimeout(200);
+      expect(await page.evaluate(() => window.scrollY)).toBe(700);
+      // × and at once another card: that one stays picked, and Back still closes it
+      await page.evaluate(([x, y]) => { const q = (s) => document.querySelector(s); q('[data-pick="' + x + '"]').click(); q('.seal-x').click(); q('[data-pick="' + y + '"]').click(); }, [a, b]);
+      await page.waitForTimeout(300);
+      await expect(pick(b)).toHaveAttribute('aria-pressed', 'true');
+      await back(page);
+      await none(page);
+      await at(page, '#slabs-grade');
+      // away by the menu and Back: nothing is picked, and the next Back leaves
+      await pick(a).click({ position: { x: 40, y: 40 } });
+      await page.evaluate(() => { location.hash = 'collection'; });
+      await at(page, '#collection');
+      await back(page);
+      await at(page, '#slabs-grade');
+      await none(page); await closed();
+      // sent to grading: Back leaves the page at once
+      await pick(a).click({ position: { x: 40, y: 40 } });
+      await page.locator('[data-do=seal]').click();
+      await expect(page.locator('.sent-page')).toBeVisible();
+      await closed();
+      await back(page);
+      await at(page, '#slabs');
+      expect(errors).toEqual([]);
+    });
+  });
+  test.describe('on a desktop', () => {
+    test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
+    test('leaves the page as before: the panel covers nothing there', async ({ page }) => {
+      const { a, pick } = await start(page);
+      await pick(a).click();
+      await back(page);
+      await at(page, '#slabs');
+    });
+  });
+});

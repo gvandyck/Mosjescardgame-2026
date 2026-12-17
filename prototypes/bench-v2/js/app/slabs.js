@@ -439,6 +439,7 @@
   function renderGrade(el) {
     syncHidden();
     const p = Save.me();
+    if (flow.step !== 'pick' || !flow.pick) global.MosjesBack.drop();   // no panel open: Back leaves the page again
     if (flow.step === 'pick') return pickView(el, p);
     if (flow.step === 'sent') return sentView(el, p);
     if (flow.step === 'reveal') return playReveal(el);
@@ -489,16 +490,23 @@
       if (!b) return;
       if (b.dataset.zoom != null) return global.MosjesCondZoom.open(flow.pick, +b.dataset.zoom, (n) => { flow.copy = n; renderGrade(el); });
       if (b.dataset.copy != null) { flow.copy = +b.dataset.copy; return renderGrade(el); }
-      if (b.dataset.pick) { flow.pick = b.dataset.pick === flow.pick ? null : b.dataset.pick; flow.copy = flow.pick ? Math.max(0, Copies.bestIndex(Save.me(), flow.pick)) : 0; return renderGrade(el); }
-      if (b.dataset.do === 'unpick') {   // the × on the panel (Gandalf, 17 Dec: on a phone the picked card was behind it)
-        const id = flow.pick;
-        flow.pick = null; flow.copy = 0; renderGrade(el);
-        const t = el.querySelector('[data-pick="' + id + '"]');
-        return t && t.focus({ preventScroll: true });
+      if (b.dataset.pick) {
+        if (!flow.pick && global.matchMedia('(max-width: 1099px)').matches) global.MosjesBack.arm(() => unpick(el));   // Back closes the panel (phones)
+        flow.pick = b.dataset.pick === flow.pick ? null : b.dataset.pick; flow.copy = flow.pick ? Math.max(0, Copies.bestIndex(Save.me(), flow.pick)) : 0;
+        return renderGrade(el);
       }
+      if (b.dataset.do === 'unpick') return unpick(el);
       if (b.dataset.do === 'vault') Shell.go('slabs');
       if (b.dataset.do === 'seal' || b.dataset.do === 'express') startSend(el, b.dataset.do === 'express');
     };
+  }
+  /* The × on the panel, or Back (Gandalf, 17 Dec: on a phone the picked card was behind it). */
+  function unpick(el) {
+    if (flow.step !== 'pick' || !flow.pick) return;
+    const id = flow.pick;
+    flow.pick = null; flow.copy = 0; renderGrade(el);
+    const t = el.querySelector('[data-pick="' + id + '"]');
+    if (t) t.focus({ preventScroll: true });
   }
   /* Many copies scroll in their own box: keep it where it was, and the picked copy in view (only this box moves, not the page). */
   function showCopy(el, top) {
