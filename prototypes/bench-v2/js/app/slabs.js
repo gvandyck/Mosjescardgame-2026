@@ -468,14 +468,16 @@
       }).join('') + '</div>'
       : '<section class="glass slab-empty"><h2>No loose cards</h2><p>Open a pack to get cards you can slab.</p></section>';
     const sel = flow.pick ? card(flow.pick) : null;
+    const was = el.querySelector('.seal-panel .cond-copies'), wasTop = was && was.closest('[data-cond]').dataset.cond === flow.pick ? was.scrollTop : 0;
     el.innerHTML = '<div class="shell-page slabs-page grade-page">' + bar(p, 'Slab a card', 'vault') +
       '<div class="grade-cols"><div class="grade-pick">' + grid + '</div>' +
-      '<aside class="glass seal-panel"><p class="eyebrow">Seal &amp; grade</p>' +
+      '<aside class="glass seal-panel"><div class="seal-body"><p class="eyebrow">Seal &amp; grade</p>' +
       '<h2>' + (sel ? esc(title(sel)) : 'No card picked') + '</h2>' +
       (sel ? '<p class="seal-left">You have ' + p.collection[flow.pick] + ' loose cop' + (p.collection[flow.pick] === 1 ? 'y' : 'ies') + '. After this: ' + (p.collection[flow.pick] - 1) + '.</p>' : '') +
       (sel ? condMarkup(p, flow.pick, flow.copy, false) : '') +
-      '<p class="slab-hint" data-why>' + esc(o.why) + '</p>' +
-      sendButtons(o, !!sel) + '</aside></div></div>';
+      '</div><div class="seal-foot"><p class="slab-hint" data-why>' + esc(o.why) + '</p>' +
+      sendButtons(o, !!sel) + '</div></aside></div></div>';
+    showCopy(el, wasTop);
     gradeCheck(el);
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do],[data-pick],[data-copy],[data-zoom]');
@@ -486,6 +488,15 @@
       if (b.dataset.do === 'vault') Shell.go('slabs');
       if (b.dataset.do === 'seal' || b.dataset.do === 'express') startSend(el, b.dataset.do === 'express');
     };
+  }
+  /* Many copies scroll in their own box: keep it where it was, and the picked copy in view (only this box moves, not the page). */
+  function showCopy(el, top) {
+    const box = el.querySelector('.seal-panel .cond-copies'), on = box && box.querySelector('.chip.on');
+    if (!on) return;
+    box.scrollTop = top;
+    const b = box.getBoundingClientRect(), c = on.getBoundingClientRect();
+    if (c.top < b.top) box.scrollTop -= b.top - c.top;
+    else if (c.bottom > b.bottom) box.scrollTop += c.bottom - b.bottom;
   }
   /* Send the picked copy to the grader (paid now), then show when it comes back. One at a time: the cert takes a moment. */
   let sending = false;

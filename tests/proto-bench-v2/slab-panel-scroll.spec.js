@@ -1,0 +1,79 @@
+// Bench v2 "Slab a card": the send buttons are always on screen (Gandalf, 17 Dec: with 13 copies the panel was taller than
+// the window, so he had to scroll the whole card list to its end before the buttons came into view).
+// Run: BENCH_PORT=5583 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs slab-panel-scroll
+import { test, expect } from '@playwright/test';
+
+const URL = '/prototypes/bench-v2/index.html?local';
+const SHOTS = process.env.SHOT_DIR;
+
+/* One of every card, and many copies of one Mosje (13, like his) and of one Piecie (41). */
+async function open(page, ids) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(URL);
+  await page.evaluate((list) => {
+    const S = window.MosjesSave;
+    S.reset(); S.create('Gandalf');
+    S.changeMe((p) => {
+      Object.assign(p, { starterDeck: { id: 'sterke-jongens', name: 'test', at: 0 }, coins: 5000, collection: {}, copies: {} });
+      window.MOSJES_DECK.cards.forEach((c) => { if (!c.foilOnly) window.MosjesCopies.add(p, c.id, 'normal'); });
+      list.forEach(([id, n]) => { for (let i = 1; i < n; i++) window.MosjesCopies.add(p, id, i === n - 1 ? 'holo' : 'normal'); });
+      p.deck = p.copies[list[0][0]].slice(0, 3).map((c) => c.uid);   // like a real save: the deck note and its swap buttons show too
+    });
+  }, ids);
+  await page.goto(URL + '#slabs-grade');
+  return errors;
+}
+const firstTwo = (page) => page.evaluate(() => Object.keys(window.MosjesEngine.defs).map((id) => window.MosjesEngine.def(id))
+  .filter((d) => !d.foilOnly).sort((a, b) => a.number - b.number).slice(0, 2).map((d) => d.id));
+
+const SIZES = [['full-hd', 1920, 1080, false], ['browser-window', 1920, 900, false], ['laptop', 1366, 700, false], ['phone', 412, 820, true]];
+for (const [name, width, height, isMobile] of SIZES) {
+  test.describe(name, () => {
+    test.use({ viewport: { width, height }, deviceScaleFactor: 1, isMobile, hasTouch: isMobile });
+    test('the send buttons and the picked copy are on screen without scrolling', async ({ page }) => {
+      await page.goto(URL);
+      const [a, b] = await firstTwo(page);
+      const errors = await open(page, [[a, 13], [b, 41]]);
+      for (const [id, last] of [[a, 12], [b, 40]]) {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.locator('#screen [data-pick="' + id + '"]').dispatchEvent('click');
+        await page.waitForTimeout(400);
+        if (SHOTS) await page.screenshot({ path: SHOTS + '/' + name + '-' + (last + 1) + '.png' });
+        await expect(page.locator('[data-do=seal]')).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('[data-do=express]')).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('.cond-look')).toBeInViewport({ ratio: 1 });
+        const chip = (n) => page.locator('.cond-copies [data-copy="' + n + '"]');
+        await expect(chip(last), 'the best copy is picked and in view').toHaveAttribute('aria-pressed', 'true');
+        await expect(chip(last)).toBeInViewport({ ratio: 0.9 });
+
+        // Picking another copy keeps the list of copies where it was.
+        const top = () => page.locator('.cond-copies').evaluate((e) => e.scrollTop);
+        const was = await top();
+        await chip(last - 1).click();
+        await expect(chip(last - 1)).toHaveAttribute('aria-pressed', 'true');
+        expect(Math.abs(await top() - was)).toBeLessThan(2);
+
+        // Nothing hides the buttons (the phone's menu sits under them), and half-way down the list they are still there.
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+        for (const what of ['seal', 'express']) {
+          await expect(page.locator('[data-do=' + what + ']')).toBeInViewport({ ratio: 1 });
+          expect(await page.locator('[data-do=' + what + ']').evaluate((e) => {
+            const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.bottom - 4));
+          })).toBe(true);
+        }
+      }
+      // The foil tags of the cards behind the panel stay behind it (Gandalf, 17 Dec, on his phone).
+      const peeking = await page.evaluate(() => {
+        const panel = document.querySelector('.seal-panel'), r = panel.getBoundingClientRect();
+        const tag = document.querySelector('.pick .fin-tag');
+        tag.style.cssText = 'position:fixed;left:' + (r.x + 40) + 'px;top:' + (r.y + 40) + 'px;pointer-events:auto';
+        const b = tag.getBoundingClientRect();
+        const hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+        return tag === hit || tag.contains(hit);
+      });
+      expect(peeking, 'a foil tag on top of the panel').toBe(false);
+      expect(errors).toEqual([]);
+    });
+  });
+}
