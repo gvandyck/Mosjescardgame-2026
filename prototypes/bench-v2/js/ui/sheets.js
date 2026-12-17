@@ -233,20 +233,15 @@
 
   UI.menuSheet = function () {
     const s = UI.st.g;
-    const h = '<h2>Menu</h2><p>Seed <b class="seed">' + esc(s.seed) + '</b> · ' + UI.modeName(UI.st.mode) + ' · turn ' + s.turn +
-      (s.turnLimit ? ' of ' + s.turnLimit * 2 : '') + '</p>' +
-      '<label class="fld">Pop-ups</label>' + UI.seg('popups', UI.POPUP_NAMES, UI.popWait()) +
-      '<label class="fld">Animations</label>' + UI.seg('anim', UI.ANIM_NAMES, UI.animSetting()) +
-      (UI.reducedMotion() ? '<p class="hint">Your device asks for reduced motion, so animations stay off.</p>' : '') +
-      (UI.watching() ? '<label class="fld">Speed</label>' + UI.seg('speed', UI.SPEED_NAMES, UI.st.speed) : '') + '<div class="row col">' +
-      '<button class="btn primary" data-do="copyDebug">Copy for Claude (board + log)</button>' +
-      '<button class="btn" data-do="log">Log</button>' +
-      '<button class="btn" data-do="restart">Restart same seed</button>' +
-      (UI.st.auto ? '' : '<button class="btn" data-do="newGame">New game</button>') +
-      '<button class="btn" data-do="rules">How to play</button>' +
-      '<button class="btn primary" data-do="stop">Stop and rate</button>' +
-      (window.Shell ? '<button class="btn" data-do="home">Leave to Home</button>' : '') +
-      '<button class="btn ghost" data-do="close">Close</button></div>';
+    const h = UI.menuPanel({
+      line: UI.modeName(UI.st.mode) + ' · turn ' + s.turn + (s.turnLimit ? ' of ' + s.turnLimit * 2 : ''),
+      speed: UI.watching(),
+      quiet: '<p>Seed <b class="seed">' + esc(s.seed) + '</b></p>' +
+        '<button class="btn" data-do="copyDebug">Copy for Claude (board + log)</button>' +
+        '<div class="row"><button class="btn" data-do="restart">Restart same seed</button><button class="btn" data-do="stop">Stop and rate</button></div>',
+      leave: (UI.st.auto ? '' : '<button class="btn" data-do="newGame">New game</button>') +
+        (window.Shell ? '<button class="btn" data-do="home">Leave to Home</button>' : '')
+    });
     UI.openSheet(h, {
       log: () => UI.logSheet(),
       copyDebug: () => { UI.closeSheet(); UI.copyDebug(); },
@@ -258,6 +253,6 @@
       popups: (el) => { UI.popWait(el.dataset.v); UI.menuSheet(); },
       anim: (el) => { UI.animSetting(el.dataset.v); UI.menuSheet(); },
       home: () => UI.toDashboard()
-    });
+    }, { cls: 'menu-panel' });
   };
 })(window.UI, window.MosjesEngine, window.MosjesCards);

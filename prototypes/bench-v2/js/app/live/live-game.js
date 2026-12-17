@@ -172,19 +172,16 @@
   UI.menuSheet = function () {
     if (!live) { base.menu(); return; }
     const s = UI.st.g, over = live.match.status !== 'playing';
-    const h = '<h2>Menu</h2><p>Friend match vs <b>' + esc(them()) + '</b> · turn ' + s.turn + '</p>' +
-      '<label class="fld">Pop-ups</label>' + UI.seg('popups', UI.POPUP_NAMES, UI.popWait()) +
-      '<label class="fld">Animations</label>' + UI.seg('anim', UI.ANIM_NAMES, UI.animSetting()) +
-      '<div class="row col"><button class="btn" data-do="log">Log</button>' +
-      (UI.rulesSheet ? '<button class="btn" data-do="rules">How to play</button>' : '') +
-      (over ? '' : '<button class="btn" data-do="giveUp">Give up</button>') +
-      '<button class="btn primary" data-do="games">Leave: the game waits for you</button>' +
-      '<button class="btn ghost" data-do="close">Close</button></div>';
+    const h = UI.menuPanel({
+      line: 'Friend match vs <b>' + esc(them()) + '</b> · turn ' + s.turn,
+      quiet: over ? '' : '<button class="btn" data-do="giveUp">Give up</button>',
+      leave: '<button class="btn" data-do="games">Leave: the game waits for you</button>'
+    });
     UI.openSheet(h, Object.assign({
       log: () => UI.logSheet(), rules: () => UI.rulesSheet(), giveUp: giveUpSheet,
       popups: (el) => { UI.popWait(el.dataset.v); UI.menuSheet(); },
       anim: (el) => { UI.animSetting(el.dataset.v); UI.menuSheet(); }
-    }, exits()));
+    }, exits()), { cls: 'menu-panel' });
   };
 
   global.MosjesLiveGame = { open, version, current: () => (live ? { id: live.id, moves: live.keys.length, halted: live.halted } : null) };
