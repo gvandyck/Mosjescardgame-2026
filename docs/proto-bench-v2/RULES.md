@@ -77,7 +77,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 ## 11. Places in this deck
 - **Gym:** attacks by Physical Mosjes do +10.
 - **Arcade:** once during each player's turn, they may retreat a Digital Mosje for free.
-- **Bank Chilling:** at the end of each turn, remove 10 damage from every Benched Mosje (both players).
+- **Bank Chilling:** at the end of each turn, remove 30 damage from every Benched Mosje (both players).
 
 ## 12. Why these rules (fixes from the first Bench playtest)
 | Problem seen | Fix in v2 |

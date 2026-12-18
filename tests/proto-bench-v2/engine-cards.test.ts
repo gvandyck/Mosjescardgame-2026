@@ -149,7 +149,7 @@ describe('New Mosjes', () => {
     expect(g.players[0].active.energy).toHaveLength(2);
   });
   it('Ronald, The Master Chef: Even Prepjes attaches Ronald Kip from the deck and heals', () => {
-    const s = attack(board({ active: mos('ronald-master-chef', ['P'], 30), deck: ['gym', 'ronald-kip'] }, { active: mos('jeffrey-strongman') }), 0);
+    const s = attack(board({ active: mos('ronald-master-chef', ['P'], 70), deck: ['gym', 'ronald-kip'] }, { active: mos('jeffrey-strongman') }), 0);
     expect(s.players[0].active.energy.map((e: any) => e.id)).toContain('ronald-kip');
     expect(s.players[0].active.damage).toBe(10);
   });
@@ -163,12 +163,12 @@ describe('New Energy and Places', () => {
     f = E.apply(f, { type: 'attach', uid: hand(f, 0, 'fles-fireman'), target: f.players[0].active.uid });
     expect(E.attackInfo(f, 0)[0].calc.total).toBe(20 + 20 + 20);
   });
-  it("#Woonkamer / Het Podium +10 by type; Ronnie's Kitchen +10 healing; Dooie Boel: no Snelle", () => {
+  it("#Woonkamer / Het Podium +10 by type; Ronnie's Kitchen +30 healing (18 Dec); Dooie Boel: no Snelle", () => {
     const w = board({ active: mos('coert-tech-savant', ['D', 'D']) }, { active: mos('binti-sharp-tongue') }, { place: { uid: 'w', id: 'woonkamer', owner: 0 } });
     expect(E.attackInfo(w, 0)[0].calc.total).toBe(50 + 10 + 20);   // Aloha 50 (balance 2 Dec)
     const pd = board({ active: mos('binti-sharp-tongue', ['C', 'C']) }, { active: mos('jeffrey-strongman') }, { place: { uid: 'h', id: 'het-podium', owner: 0 } });
     expect(E.attackInfo(pd, 0)[0].calc.total).toBe(40 + 10 + 20);   // Binti Brandt 40 (balance 2 Dec)
-    let k = board({ active: mos('binti-sharp-tongue', [], 50), hand: ['kannetje-melk'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'k', id: 'ronnies-kitchen', owner: 0 } });
+    let k = board({ active: mos('binti-sharp-tongue', [], 90), hand: ['kannetje-melk'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'k', id: 'ronnies-kitchen', owner: 0 } });
     k = E.apply(k, { type: 'attach', uid: hand(k, 0, 'kannetje-melk'), target: k.players[0].active.uid });
     expect(k.players[0].active.damage).toBe(30);
     const d = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-cloude-wizard', ['D']), hand: ['protector'] }, { place: { uid: 'd', id: 'dooie-boel', owner: 0 } });
@@ -177,11 +177,11 @@ describe('New Energy and Places', () => {
 });
 
 describe('New Piecies', () => {
-  it('Protein Shake heals 30 on a Physical Mosje; Texas Pizza 20, a Coert 40', () => {
-    const p = board({ active: mos('alyssa-bulldozer', [], 40), hand: ['protein-shake'] }, { active: mos('jeffrey-strongman') });
+  it('Protein Shake heals 90 on a Physical Mosje; Texas Pizza 60, a Coert 120 (18 Dec)', () => {
+    const p = board({ active: mos('jeffrey-strongman', [], 100), hand: ['protein-shake'] }, { active: mos('jeffrey-strongman') });
     expect(play(p, 'protein-shake', { target: p.players[0].active.uid }).players[0].active.damage).toBe(10);
-    const s = board({ active: mos('coert-tech-savant', [], 50), hand: ['texas-pizza'] }, { active: mos('jeffrey-strongman') });
-    expect(play(s, 'texas-pizza', { target: s.players[0].active.uid }).players[0].active.damage).toBe(10);
+    const s = board({ active: mos('coert-tech-savant', [], 100), hand: ['texas-pizza'] }, { active: mos('jeffrey-strongman') });
+    expect(play(s, 'texas-pizza', { target: s.players[0].active.uid }).players[0].active.damage).toBe(0);
   });
   it('Mouse finds a Digital Mosje; TemPiecie returns a Piecie from the discard', () => {
     let s = board({ active: mos('jeffrey-strongman'), hand: ['mouse'], deck: ['gym', 'cless-grinder'] }, { active: mos('jeffrey-strongman') });
@@ -553,13 +553,13 @@ describe('Substance Piecies (7 Dec 2026)', () => {
     s = withDice([1], () => play(s, 'larry-zegeltje', { target: on(s) }));
     expect([dmg(s), s.queue.length, s.flow]).toEqual([30, 0, null]);
   });
-  it('Larry 3–4 heals 20; 5–6 heals 40 and draws 2', () => {
-    let s = two({ damage: 60, board: { hand: ['larry-zegeltje'] } });
+  it('Larry 3–4 heals 60; 5–6 heals 120 and draws 2 (18 Dec)', () => {
+    let s = two({ damage: 90, board: { hand: ['larry-zegeltje'] } });
     s = withDice([4], () => play(s, 'larry-zegeltje', { target: on(s) }));
-    expect([dmg(s), s.players[0].hand.length]).toEqual([40, 0]);
-    s = two({ damage: 60, board: { hand: ['larry-zegeltje'] } });
+    expect([dmg(s), s.players[0].hand.length]).toEqual([30, 0]);
+    s = two({ damage: 90, board: { hand: ['larry-zegeltje'] } });
     s = withDice([5], () => play(s, 'larry-zegeltje', { target: on(s) }));
-    expect([dmg(s), s.players[0].hand.length]).toEqual([20, 2]);
+    expect([dmg(s), s.players[0].hand.length]).toEqual([0, 2]);
   });
   it('Pot of Weed costs 1 Energy and draws 2', () => {
     const s0 = board({ active: mos('alyssa-bulldozer', ['P']), hand: ['pot-of-weed'] }, { active: mos('michelle-iron-tuk') });
@@ -571,10 +571,10 @@ describe('Substance Piecies (7 Dec 2026)', () => {
     s = play(s, 'stripje-bennies', { target: on(s) });
     expect([dmg(s), s.players[0].hand.length]).toEqual([20, 3]);
   });
-  it('Tikker heals 40 and blocks that Mosje’s attacks during your next turn only', () => {
+  it('Tikker heals 120 (18 Dec) and blocks that Mosje’s attacks during your next turn only', () => {
     let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P'], 50), hand: ['tikker'] }, { active: mos('michelle-iron-tuk') });
     s = play(s, 'tikker', { target: on(s) });
-    expect(dmg(s)).toBe(10);
+    expect(dmg(s)).toBe(0);
     expect(E.attackInfo(s, 0)[0].ok).toBe(true);                        // still this turn
     s = E.apply(E.apply(s, { type: 'endTurn' }), { type: 'endTurn' });
     expect(E.attackInfo(s, 0)[0].reason).toContain('Tikker');
@@ -589,13 +589,13 @@ describe('Substance Piecies (7 Dec 2026)', () => {
     const healthy = two({ board: { hand: ['tikker'] } });
     expect(E.playInfo(healthy, 0, healthy.players[0].hand[0]).ok).toBe(false);
   });
-  it('Grammetje Pieter: 1–3 puts 20 damage, 4–6 removes 30', () => {
+  it('Grammetje Pieter: 1–3 puts 20 damage, 4–6 removes 90 (18 Dec)', () => {
     let s = two({ damage: 40, board: { hand: ['grammetje-pieter'] } });
     s = withDice([3], () => play(s, 'grammetje-pieter', { target: on(s) }));
     expect(dmg(s)).toBe(60);
-    s = two({ damage: 40, board: { hand: ['grammetje-pieter'] } });
+    s = two({ damage: 90, board: { hand: ['grammetje-pieter'] } });
     s = withDice([4], () => play(s, 'grammetje-pieter', { target: on(s) }));
-    expect(dmg(s)).toBe(10);
+    expect(dmg(s)).toBe(0);
   });
   it('Sleutelpuntje: +30 this turn, 20 damage at the end of your turn, then it is over', () => {
     let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P']), hand: ['sleutelpuntje'] }, { active: mos('michelle-iron-tuk') });
@@ -681,22 +681,22 @@ describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
     expect(can(s, 0, 'rebouleh').ok).toBe(false);
   });
 
-  it('Broodje Döner heals 40, only a Mosje with 3 Energy', () => {
+  it('Broodje Döner heals 120 (18 Dec), only a Mosje with 3 Energy', () => {
     const hungry = board({ active: mos('alyssa-bulldozer', ['P', 'P'], 50), hand: ['broodje-doner'] }, { active: mos('michelle-iron-tuk') });
     expect(can(hungry, 0, 'broodje-doner').ok).toBe(false);
     let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P'], 50), hand: ['broodje-doner'] }, { active: mos('michelle-iron-tuk') });
     s = play(s, 'broodje-doner', { target: on(s) });
-    expect(s.players[0].active.damage).toBe(10);
+    expect(s.players[0].active.damage).toBe(0);
   });
 
-  it('Chef’s Special: 10 without a Ronald', () => {
+  it('Chef’s Special: 30 without a Ronald (18 Dec)', () => {
     let s = board({ active: mos('alyssa-bulldozer', [], 60), hand: ['chefs-special'] }, { active: mos('michelle-iron-tuk'), hand: ['mouse', 'mouse'] });
     s = play(s, 'chefs-special', { target: on(s) });
-    expect([s.players[0].active.damage, s.queue.length, s.flow]).toEqual([50, 0, null]);
+    expect([s.players[0].active.damage, s.queue.length, s.flow]).toEqual([30, 0, null]);
   });
-  it('Chef’s Special with a Ronald: see their hand, 10 per Piecie, at least 10, at most 50', () => {
+  it('Chef’s Special with a Ronald: see their hand, 30 per Piecie, at least 30, at most 150 (18 Dec)', () => {
     const run = (theirs: string[]) => {
-      let s = board({ active: mos('alyssa-bulldozer', [], 80), bench: [mos('ronald-master-chef')], hand: ['chefs-special'] }, { active: mos('michelle-iron-tuk'), hand: theirs });
+      let s = board({ active: mos('alyssa-bulldozer', [], 90), bench: [mos('ronald-master-chef')], hand: ['chefs-special'] }, { active: mos('michelle-iron-tuk'), hand: theirs });
       s = play(s, 'chefs-special', { target: on(s) });
       if (theirs.length) {
         expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'chefs', player: 0 });
@@ -705,12 +705,12 @@ describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
       }
       expect(s.flow).toBeNull();
       expect(s.players[1].hand).toHaveLength(theirs.length);
-      return 80 - s.players[0].active.damage;
+      return 90 - s.players[0].active.damage;
     };
-    expect(run(['mouse', 'energy-physical', 'tikker', 'koksmes'])).toBe(30);
-    expect(run(['energy-physical'])).toBe(10);
-    expect(run([])).toBe(10);
-    expect(run(['mouse', 'mouse', 'mouse', 'mouse', 'mouse', 'mouse', 'mouse'])).toBe(50);
+    expect(run(['mouse', 'energy-physical', 'tikker', 'koksmes'])).toBe(90);
+    expect(run(['energy-physical'])).toBe(30);
+    expect(run([])).toBe(30);
+    expect(run(['mouse', 'mouse', 'mouse', 'mouse', 'mouse', 'mouse', 'mouse'])).toBe(90);   // 7 × 30 caps at 150, more than any Mosje has (heal-triple.test.ts checks the cap)
   });
 
   it('Dikke Taks costs 2: 10 damage on each of their Mosjes, draw 1', () => {

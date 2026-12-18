@@ -56,7 +56,7 @@
     after(s, f) {
       const t = tgt(s, f);
       if (!t) return;
-      if (E.hits(f)) { const h = E.heal(t, 40); log(s, f, 'KAN HET! ' + E.nm(t) + ' heals ' + h + '.'); }
+      if (E.hits(f)) { const h = E.heal(t, 120); log(s, f, 'KAN HET! ' + E.nm(t) + ' heals ' + h + '.'); }
       else if (E.putDamage(s, t, 10, f.p)) log(s, f, 'Nope. ' + E.nm(t) + ' takes 10 damage.');
     }
   };
@@ -68,8 +68,8 @@
     },
     run(s, f) { const t = tgt(s, f), h = E.heal(t, coert && E.isFriend(t, ['Coert']) ? coert : n); log(s, f, E.nm(t) + ' heals ' + h + '.'); }
   });
-  P['protein-shake'] = heal(30);
-  P['texas-pizza'] = heal(20, 40);
+  P['protein-shake'] = heal(90);
+  P['texas-pizza'] = heal(60, 120);
   P['harde-didde'] = {
     check(s, p, res) {
       const ok = E.mosjesOf(opp(s, p)).filter((m) => E.hpLeft(m) <= 30);

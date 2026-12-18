@@ -28,8 +28,8 @@
     }
     const t = tgt(s, f), d = f.dice[0], hand = s.players[f.p].hand;
     if (!t) return;
-    if (d >= 5) { heals(s, f, t, 40); draws(s, f, 2); return; }
-    if (d >= 3) { heals(s, f, t, 20); return; }
+    if (d >= 5) { heals(s, f, t, 120); draws(s, f, 2); return; }
+    if (d >= 3) { heals(s, f, t, 60); return; }
     hurts(s, f, t, 30);
     if (!hand.length) return;
     f.stage = 'chosen';
@@ -52,7 +52,7 @@
     check: hurtOwn,
     run(s, f) {
       const t = tgt(s, f);
-      heals(s, f, t, 40);
+      heals(s, f, t, 120);
       t.tiredOn = s.turn + 2;
       log(s, f, E.nm(t) + ' can’t attack during your next turn.');
     }
@@ -61,7 +61,7 @@
   P['grammetje-pieter'] = dice(4, 'Grammetje Pieter', (s, f) => {
     const t = tgt(s, f);
     if (!t) return;
-    if (E.hits(f)) heals(s, f, t, 30); else hurts(s, f, t, 20);
+    if (E.hits(f)) heals(s, f, t, 90); else hurts(s, f, t, 20);
   });
 
   /* Sleutelpuntje: +30 now; the 20 lands in finishTurn (setup.js), on that Mosje wherever it is by then. */

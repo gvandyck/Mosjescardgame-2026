@@ -54,12 +54,12 @@
 
   /* Special Energy bonus when attached (RULES.md §5, deck.json). Returns damage healed. */
   const FANS = {
-    'kannetje-melk': { heal: 10 },
-    'ronald-kip': { heal: 20 },
-    'dikke-jonko': { heal: 20, only: ['Gandoe', 'West', 'Michelle', 'Chris', 'Cless'] },
-    'varkenspootjes': { heal: 30, only: ['Binti'] }
+    'kannetje-melk': { heal: 30 },
+    'ronald-kip': { heal: 60 },
+    'dikke-jonko': { heal: 60, only: ['Gandoe', 'West', 'Michelle', 'Chris', 'Cless'] },
+    'varkenspootjes': { heal: 90, only: ['Binti'] }
   };
-  /* Ronnie's Kitchen: a Special Energy that removes damage removes 10 more. Ronald's Fles Fireman: a Ronald's attacks +20 this turn.
+  /* Ronnie's Kitchen: a Special Energy that removes damage removes 30 more. Ronald's Fles Fireman: a Ronald's attacks +20 this turn.
      Coert's Bong does nothing on attach (its −20 is in the damage maths). */
   E.specialOnAttach = function (s, p, energyInst, mos) {
     if (E.setEnergyOnAttach && E.setEnergyOnAttach(s, p, energyInst, mos)) return 0;   // Turblow, Late Night clicks (sets-abilities.js)
@@ -71,9 +71,9 @@
     const f = FANS[energyInst.id];
     if (!f) return 0;
     if (f.only && !E.isFriend(mos, f.only)) return 0;
-    const heal = f.heal + (E.placeIs(s, 'ronnies-kitchen') ? 10 : 0);
+    const heal = f.heal + (E.placeIs(s, 'ronnies-kitchen') ? 30 : 0);
     const healed = E.heal(mos, heal);
-    if (healed) E.log(s, E.nm(energyInst) + ': ' + E.nm(mos) + ' heals ' + healed + (heal > f.heal ? " (Ronnie's Kitchen +10)" : '') + '.', { p });
+    if (healed) E.log(s, E.nm(energyInst) + ': ' + E.nm(mos) + ' heals ' + healed + (heal > f.heal ? " (Ronnie's Kitchen +30)" : '') + '.', { p });
     return healed;
   };
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

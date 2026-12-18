@@ -78,7 +78,7 @@
     if (!item) return;
     const at = global.location.hash;
     pop = item;
-    const yes = await global.MosjesConfirm.open({ title: item.title, html: '<p>Each on your own phone, with your own deck.</p>', ok: item.ok, cancel: 'Not now' });
+    const yes = await global.MosjesConfirm.open({ title: item.title, ok: item.ok, cancel: 'Not now' });
     pop = null;
     if (!yes && global.location.hash !== at) return;   // you left the screen: ask again on the next one
     markSeen(item.key);

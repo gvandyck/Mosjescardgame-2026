@@ -295,11 +295,14 @@ const popup = (page) => page.locator('.mk-confirm');
 test('the friend list shows who is online; an invite pops up on the friend\u2019s screen and Play starts it for both', async ({ browser }) => {
   const { a, b } = await friends(browser);
   await expect(friend(a, 'Sander')).toContainText('Online');
+  await expect(a.locator('#screen')).not.toContainText('own phone');   // no helper texts (Gandalf, 18 Dec)
+  await expect(a.locator('#screen')).toContainText('A win pays');      // the reward stays
   await shot(a, 'friends-desktop');
   await friend(a, 'Sander').getByRole('button', { name: 'Invite' }).click();
   await expect(friend(a, 'Sander').getByRole('button', { name: 'Invited' })).toBeDisabled();
   await expect(a.locator('.live-row[data-kind=invite]')).toContainText('Invited, not joined yet');
   await expect(popup(b).locator('h3')).toHaveText('Gandalf wants to play you');
+  await expect(popup(b).locator('p')).toHaveCount(0);   // just the title and the buttons (18 Dec)
   await shot(b, 'popup-phone');
   await popup(b).getByRole('button', { name: 'Play' }).click();
   await route(b, 'game');
