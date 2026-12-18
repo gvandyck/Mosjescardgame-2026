@@ -3,7 +3,7 @@
    js/ui/desk-stage.js scales with one factor. Tokens only; no borders; blur only on panels that never sit over cards. */
 #app.desk {
   position: fixed; inset: 0; display: block; max-width: none; height: auto; min-height: 0; padding: 0; overflow: clip;   /* clip: cards that hang off the edge never make it scroll */
-  --aw: 196px; --bw: 140px; --hw: 176px;
+  --aw: 196px; --bw: 140px; --hw: 230px;   /* hand cards 230 (Gandalf, 18 Dec: bigger) */
 }
 #app.desk > .stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: clip; text-align: left; }
 
@@ -27,8 +27,8 @@
 .dlast-x { color: var(--ui-muted); }
 
 /* ---------- Board: three columns, the Actives face each other in the middle ---------- */
-.dboard { position: absolute; top: 104px; left: 0; right: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--aw) minmax(0, 1fr);
-  grid-template-rows: auto 56px auto; column-gap: 36px; align-items: center; }
+.dboard { position: absolute; top: 96px; left: 0; right: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--aw) minmax(0, 1fr);
+  grid-template-rows: auto 44px auto;   /* a little less height: room for the bigger hand */ column-gap: 36px; align-items: center; }
 .dbench { grid-column: 1; justify-self: end; display: flex; flex-direction: row-reverse; gap: 14px; }   /* Benched Mosjes nearest the Actives */
 .dbench.them, .dact.them, .dplace { grid-row: 1; }
 .dbench.you, .dact.you, .dside { grid-row: 3; }
@@ -60,7 +60,7 @@
 .dat-d em { font: 800 10px/1 var(--font-head); font-style: normal; letter-spacing: .1em; padding: 4px 6px; border-radius: 6px; background: var(--ui-danger); color: var(--ui-text); }
 
 /* ---------- Bottom corners ---------- */
-#app.desk .dbl { position: absolute; left: 32px; bottom: 28px; max-width: 440px; padding: 0; border-radius: 0; background: none; flex-direction: column; align-items: flex-start; gap: 12px; }
+#app.desk .dbl { position: absolute; left: 32px; bottom: 28px; max-width: 320px; padding: 0; border-radius: 0; background: none; flex-direction: column; align-items: flex-start; gap: 12px; }
 .dturn { display: flex; flex-direction: column; gap: 6px; }
 .dturn b { display: flex; align-items: center; gap: 10px; font: 800 22px/1.15 var(--font-head); color: var(--ui-accent); }
 .dturn b i { width: 10px; height: 10px; border-radius: 50%; flex: none; background: currentColor; box-shadow: 0 0 12px currentColor; }
@@ -83,14 +83,14 @@
   transition: transform calc(var(--dur-micro) * var(--fx-k, 1)) var(--ease-out);
 }
 .dcard .mc { box-shadow: 0 14px 30px rgba(0,0,0,.55); }
-/* Lifted: straight up out of the fan, bigger (176 → 220), on top; the neighbours slide 40 px apart. */
-.dcard.lift, .dcard:focus-visible { transform: translate(calc(-50% + var(--x)), -6px) rotate(0deg) scale(1.25); z-index: 100 !important; }
-.dcard:is(.lift, :focus-visible) ~ .dcard { --nudge: 40px; }
-.dcard:has(~ .dcard:is(.lift, :focus-visible)) { --nudge: -40px; }
+/* Lifted: straight up out of the fan, bigger (230 → 280), on top; the neighbours slide 52 px apart. */
+.dcard.lift, .dcard:focus-visible { transform: translate(calc(-50% + var(--x)), -6px) rotate(0deg) scale(1.2174); z-index: 100 !important; }
+.dcard:is(.lift, :focus-visible) ~ .dcard { --nudge: 52px; }
+.dcard:has(~ .dcard:is(.lift, :focus-visible)) { --nudge: -52px; }
 @media (hover: hover) {
-  .dcard:hover { transform: translate(calc(-50% + var(--x)), -6px) rotate(0deg) scale(1.25); z-index: 100 !important; }
-  .dcard:hover ~ .dcard { --nudge: 40px; }
-  .dcard:has(~ .dcard:hover) { --nudge: -40px; }
+  .dcard:hover { transform: translate(calc(-50% + var(--x)), -6px) rotate(0deg) scale(1.2174); z-index: 100 !important; }
+  .dcard:hover ~ .dcard { --nudge: 52px; }
+  .dcard:has(~ .dcard:hover) { --nudge: -52px; }
 }
 #app.desk .dhand .handbtn.dim:is(.lift, :focus-visible, :hover) { opacity: .9; }
 html[data-anim=off] .dcard { transition: none; }

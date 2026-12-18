@@ -42,7 +42,7 @@
   });
 
   UI.fxPlayer('card', (m, fx) => {
-    const el = m.target.place ? (fx.app && fx.app.querySelector('.place')) : fx.tile(m.target.uid);
+    const el = m.target.place ? (fx.app && fx.app.querySelector('.place, .dplacecard')) : fx.tile(m.target.uid);
     if (!el) { fx.done(); return; }
     const tr = fx.rect(el);
     const tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;

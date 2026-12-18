@@ -14,7 +14,7 @@
     app.querySelectorAll('[data-mos]').forEach((el) => { cap.tiles[el.dataset.mos] = el.getBoundingClientRect(); });
     app.querySelectorAll('.hand [data-uid]').forEach((el) => { cap.hand[el.dataset.uid] = el.getBoundingClientRect(); });
     cap.avatarThem = rectOf(app.querySelector('.bar.top .av'));
-    cap.place = rectOf(app.querySelector('.place'));
+    cap.place = rectOf(app.querySelector('.place, .dplacecard, .dplace .tile.empty'));   // phone strip / desktop slot
     return cap;
   };
 
@@ -45,7 +45,7 @@
       tile: (uid) => (app ? app.querySelector('[data-mos="' + uid + '"]') : null),
       slot: (p, where) => {
         const side = p === UI.st.viewer ? 'you' : 'them';
-        return rectOf(app && app.querySelector('.zone.' + side + ' .' + (where === 'bench' ? 'bench' : 'activeRow')));
+        return rectOf(app && app.querySelector(where === 'bench' ? '.zone.' + side + ' .bench, .dbench.' + side : '.zone.' + side + ' .activeRow, .dact.' + side));   // phone / desktop board
       },
       rect: rectOf,
       add: (cls, html, rect) => { const el = make(cls, rect); el.innerHTML = html || ''; return el; },

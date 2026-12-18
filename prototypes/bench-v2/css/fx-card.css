@@ -40,7 +40,7 @@
 }
 
 /* The slam starts when the card lands (no backwards fill, so the target does not swell while the card is in the air). */
-#app .tile.fx-slam, #app .place.fx-slam {
+#app .tile.fx-slam, #app .place.fx-slam, #app .dplacecard.fx-slam {
   animation: fx-slam calc(var(--dur-card) * var(--fx-k) * .45) var(--ease-land) calc(var(--dur-card) * var(--fx-k) * .55) none;
 }
 @keyframes fx-slam {

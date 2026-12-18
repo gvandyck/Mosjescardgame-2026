@@ -95,6 +95,8 @@ test.describe('desktop 1920×1080', () => {
     });
     const hb = page.locator('#app .handbtn[data-holo]').first();
     await expect(hb).toBeVisible();
+    await hb.hover();                       // desktop fan (18 Dec): the card lifts out first; then tilt it from its corner
+    await page.waitForTimeout(200);
     const b = await hb.boundingBox();
     await page.mouse.move(b.x + b.width * 0.2, b.y + b.height * 0.8);
     await page.waitForTimeout(500);

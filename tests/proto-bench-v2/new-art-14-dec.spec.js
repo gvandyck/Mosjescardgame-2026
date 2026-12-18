@@ -67,7 +67,7 @@ test('the new pictures show in the hand, the pop-up, on the board and as the Pla
   }
   for (const id of PLACES) {
     await page.evaluate((id) => { window.UI.st.g.place = { uid: 'pl', id }; window.UI.render(); }, id);
-    await artLoaded(page.locator('#app .place'));
+    await artLoaded(page.locator('#app .place, #app .dplacecard'));
   }
   expect(bad).toEqual([]);
 });

@@ -73,6 +73,14 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
       expect(panel.width).toBeCloseTo(420 * k, 0);
       await expect(page.locator('#app .dattacks [data-do=attack]').first()).toBeVisible();
 
+      /* The resting hand covers neither your Active, the attacks panel nor the bottom corners */
+      const hand = await page.evaluate(() => Array.from(document.querySelectorAll('#app .dcard')).map((el) => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.right]; }));
+      const corner = await box(page, '#app .dbl .dturn'), endB = await box(page, '#app [data-do=endTurn]');
+      for (const [l, t, r] of hand) {
+        expect(t).toBeGreaterThan(Math.max(you.y + you.height, panel.y + panel.height));
+        expect(l).toBeGreaterThan(corner.x + corner.width);
+        expect(r).toBeLessThan(endB.x);
+      }
       const end = await box(page, '#app [data-do=endTurn]');
       expect(w - (end.x + end.width)).toBeCloseTo(32 * k, 0);
       expect(h - (end.y + end.height)).toBeCloseTo(32 * k, 0);
@@ -103,11 +111,11 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
       await cards.nth(1).hover();
       const up = await read();
       expect(up[1].rot).toBe(0);
-      expect(up[1].scale).toBeCloseTo(1.25, 2);                         // 176 → 220
+      expect(up[1].scale).toBeCloseTo(280 / 230, 2);                    // 230 → 280
       expect(up[1].z).toBe(100);
       expect(h - up[1].bottom).toBeCloseTo(6 * k, 0);                   // 6 px from the bottom edge
-      expect(up[0].cx - rest[0].cx).toBeCloseTo(-40 * k, 0);           // neighbours slide 40 px apart
-      expect(up[2].cx - rest[2].cx).toBeCloseTo(40 * k, 0);
+      expect(up[0].cx - rest[0].cx).toBeCloseTo(-52 * k, 0);           // neighbours slide 52 px apart
+      expect(up[2].cx - rest[2].cx).toBeCloseTo(52 * k, 0);
 
       /* Keyboard: focus lifts the card */
       await page.mouse.move(5, 5);
