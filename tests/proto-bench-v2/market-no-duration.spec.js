@@ -65,6 +65,20 @@ for (const [label, use] of [['phone', PHONE], ['desktop', DESK]]) {
       expect(errors).toEqual([]);
     });
 
+    test('the Vault page of a listed slab has its own Cancel listing (Gandalf, 18 Dec: "i cant seem to cancel this")', async ({ page }) => {
+      const errors = await seeded(page);
+      await page.evaluate(() => window.MosjesSlabs.open('g2'));
+      await expect(page.locator('#screen .slab-listed')).toContainText('For sale');
+      if (SHOTS) await page.screenshot({ path: SHOTS + '/vault-cancel-' + label + '.png', style: NO_DEV });
+      await page.locator('#screen [data-do=unlist]').click();
+      await page.locator('.mk-confirm [data-c=yes]').click();
+      await expect(page.locator('#screen .slab-listed')).toHaveCount(0);
+      await expect(page.locator('#screen [data-do=put-up]')).toBeVisible();
+      expect(await page.evaluate(() => window.MosjesSave.me().slabs.find((s) => s.id === 'g2').listing)).toBeUndefined();
+      expect(await page.evaluate(() => window.MosjesMarketWorld.load().listings.map((l) => l.id))).toEqual(['old1']);
+      expect(errors).toEqual([]);
+    });
+
     test('old listings with an end time in the past stay up, and say nothing about time', async ({ page }) => {
       const errors = await seeded(page);
       await page.evaluate(() => window.MosjesMarketWorld.tick());

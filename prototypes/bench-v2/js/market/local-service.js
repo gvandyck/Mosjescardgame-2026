@@ -198,9 +198,9 @@
     cancelListing(listingId) {
       W.tick();
       const st = W.load(), p = me(), l = st.listings.find((x) => x.id === listingId);
-      if (!l || !p || l.seller !== p.id) return fail('That listing is not yours or is gone.');
-      st.listings = st.listings.filter((x) => x !== l);
-      Save.changeMe((x) => { const y = slabOf(x, l.slab.id); if (y) delete y.listing; });
+      if (!p || (l && l.seller !== p.id)) return fail('That listing is not yours.');
+      st.listings = st.listings.filter((x) => x !== l);   // already gone: only unlock the slab, so it is never stuck
+      Save.changeMe((x) => { x.slabs.forEach((y) => { if (y.listing === listingId) delete y.listing; }); });
       W.save();
       return ok({ cancelled: true });
     },
