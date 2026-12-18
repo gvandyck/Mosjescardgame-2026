@@ -150,7 +150,11 @@
       let booted = false;
       const go = () => { if (!booted) { booted = true; boot(); } else global.Shell.go(global.Shell.home()); };
       document.getElementById('screen').hidden = false;
-      document.getElementById('screen').innerHTML = '<div class="shell-page login"><p class="cloud-wait">Connecting…</p></div>';
+      /* The start-up loader (18 Dec 2026): the Obby mark in the middle of the window, whatever the page column does (css/shell.css). */
+      document.getElementById('screen').innerHTML = '<div class="boot-wait" role="status"><span class="boot-mark"><img src="img/card/obby-mark.svg" alt="" width="44" height="64"></span>' +
+        '<span class="boot-bar"></span><p>Connecting…</p></div>';
+      /* Still here after 8 seconds: say so. The error page ("Can't reach the save" + Try again) still comes as before. */
+      global.setTimeout(() => { const p = document.querySelector('#screen .boot-wait p'); if (p) p.textContent = 'Still connecting…'; }, 8000);
       import(new URL('js/app/cloud/cloud.js', document.baseURI).href)
         .then((m) => m.connect({ config: global.MosjesCloudConfig, emulator }))
         .then(async (api) => {
