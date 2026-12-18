@@ -102,6 +102,10 @@ describe('Slab Market rules: player listings', () => {
     await assertFails(setDoc(doc(as('two'), 'listings/x'), { slab, seller: 'sel', sellerName: 'S', price: 100, at: 1, ends: 2, status: 'open' }));
     await assertSucceeds(setDoc(doc(as('two'), 'listings/x'), { slab, seller: 'two', sellerName: 'T', price: 100, at: 1, ends: 2, status: 'open' }));
     await assertFails(setDoc(doc(as('two'), 'listings/y'), { slab, seller: 'two', sellerName: 'T', price: 10, at: 1, ends: 2, status: 'open' }));
+    // 18 Dec: no end time any more (up until cancelled); an end time, if sent, is still a number
+    await assertSucceeds(setDoc(doc(as('two'), 'listings/z'), { slab, seller: 'two', sellerName: 'T', price: 100, at: 1, status: 'open' }));
+    await assertFails(setDoc(doc(as('two'), 'listings/w'), { slab, seller: 'two', sellerName: 'T', price: 100, at: 1, ends: 'never', status: 'open' }));
+    await assertFails(setDoc(doc(as('two'), 'listings/v'), { slab, seller: 'two', sellerName: 'T', price: 100, at: 1, status: 'open', days: 3 }));
     await assertFails(deleteDoc(doc(as('buy'), 'listings/L1')));
     await assertSucceeds(deleteDoc(doc(as('sel'), 'listings/L1')));
   });

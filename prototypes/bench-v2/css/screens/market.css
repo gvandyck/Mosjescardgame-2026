@@ -149,9 +149,6 @@
 .mk-quick .btn, .mk-list .btn, .mk-listed .btn { width: 100%; margin-top: 10px; }
 .mk-quick .btn { margin-top: 0; min-height: 64px; font-size: 22px; }
 .mk-pricefld input { font-size: 20px; font-weight: 800; }
-.mk-days { display: flex; gap: 8px; margin-top: 10px; }
-.mk-days .chip { min-height: 44px; padding: 0 16px; cursor: pointer; }
-.mk-days .chip.on { background: var(--ui-panel-strong); border-color: var(--ui-text); color: var(--ui-text); }
 .mk-done { text-align: center; }
 .mk-done .row, .mk-trade .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 

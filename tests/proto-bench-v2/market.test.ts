@@ -205,7 +205,7 @@ describe('selling and buying', () => {
       expect((await M.quickSell(b.id)).error).toMatch(/per day/);
     } finally { CFG.dailySellLimit = 0; }
   });
-  it('a listed slab is locked: no quick sell, no second listing, no trade; the showcase drops it; cancel frees it; time ends → back in the vault', async () => {
+  it('a listed slab is locked: no quick sell, no second listing, no trade; the showcase drops it; cancel frees it; no end: still listed a month later (18 Dec)', async () => {
     const s = giveSlab({ cardId: 'kannetje-melk', grade: 9 });
     Save.changeMe((p: any) => { p.slabVault = { featured: s.id, open: null, cert: 1 }; });
     expect((await M.listForPlayers(s.id, 49, 3)).error).toMatch(/lowest price/);
@@ -217,10 +217,11 @@ describe('selling and buying', () => {
     await M.cancelListing(l.id);
     expect(me().slabs[0].listing).toBeUndefined();
     await M.listForPlayers(s.id, 300, 1);
-    clock += 25 * 3600e3;
+    clock += 30 * 24 * 3600e3;
     await M.getBoard();
-    expect(me().slabs[0].listing).toBeUndefined();
-    expect(W.load().listings.length).toBe(0);
+    expect(me().slabs[0].listing).toBeTruthy();
+    expect(W.load().listings.length).toBe(1);
+    expect(W.load().listings[0].ends).toBeUndefined();
   });
   it('another player on this device buys a listing: coins move, the slab moves, no price moves', async () => {
     const s = giveSlab({ cardId: 'kannetje-melk', grade: 9 });

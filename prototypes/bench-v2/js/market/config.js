@@ -86,7 +86,6 @@
       ]
     },
     minListPrice: 50,
-    listDays: [1, 3, 7],
     /* Swap: slabs for slabs between players (8 Dec, js/market/swap.js). No time limit. An offer holds at most maxSlabs
        (also in firestore.rules), and you put up at most maxUp at once. */
     swap: { maxSlabs: 5, maxUp: 6, newsKept: 20 },
