@@ -37,10 +37,10 @@
   const quote = (p, filter) => sum(picks(p, filter));
 
   /* Sell the copies the player said yes to (only those that are still spare: never more than the popup showed). Resolves to
-     { copies, coins } or, when nothing went, { copies: 0, coins: 0, error }. */
+     { copies, coins, left? (js/app/sell-run.js) } or, when nothing went, { copies: 0, coins: 0, error }. */
   async function sell(uids) {
     const go = spare(global.MosjesSave.me()).filter((x) => uids.indexOf(x.uid) >= 0);
-    const r = go.length ? await global.MarketService.sellRaw(go) : sum([]);
+    const r = go.length ? await global.MosjesSellRun.sell(go) : sum([]);
     return r.error ? Object.assign(sum([]), r) : r;
   }
 

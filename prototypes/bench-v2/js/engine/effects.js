@@ -17,7 +17,7 @@
         else { pl.discard.push(f.card); E.log(s, E.nm(f.card) + ' is cancelled.', { p: f.p }); }
         s.flow = null; E.afterPiecie(s, f.p); return;
       }
-      /* Dubbele Temminks (9 Dec): its player may answer their own Piecie that is not a tool. Stay here until answered. */
+      /* Dubbele Temmings (9 Dec): its player may answer their own Piecie that is not a tool. Stay here until answered. */
       if (!f.askedTwice) { f.askedTwice = true; if (!E.isTool(f.card) && E.offerReact(s, f.p, 'ownPiecie', {})) return; }
       f.stage = 'done';
       E.PIECIES[f.card.id].run(s, f);

@@ -27,7 +27,7 @@
     if (r.kind === 'damaged') return E.nm(me.active) + ' took ' + (f.calc ? f.calc.total : 0) + ' damage.' + (r.options.some((o) => o.id === 'aansteker') ? ' Aansteker puts 20 damage on ' + E.nm(att.active) + '.' : '');
     if (r.kind === 'snelle') { const top = s.queue[0].chain.slice(-1)[0]; return s.players[top.p].name + ' plays ' + E.def(top.id).name + ': ' + E.def(top.id).text; }
     if (r.kind === 'ownDice') return 'You rolled ' + f.dice.join(' · ') + ' (' + E.hits(f) + '× ' + E.needRaw(f) + '+). Lucky Cóin lets you roll 1 of them again.';
-    if (r.kind === 'ownPiecie') return 'You play ' + E.nm(f.card) + ': ' + E.def(f.card).text + ' Dubbele Temminks makes it happen twice.';
+    if (r.kind === 'ownPiecie') return 'You play ' + E.nm(f.card) + ': ' + E.def(f.card).text + ' Dubbele Temmings makes it happen twice.';
     if (r.kind === 'drew') return att.name + ' drew ' + (f.drew || 0) + ' with ' + E.nm(f.card) + '. Gevalletje Klakkeloos lets you draw the same number.';
     return 'Your Active was Knocked Out. Ff Haaltje Nemen lets you draw 2.';
   }

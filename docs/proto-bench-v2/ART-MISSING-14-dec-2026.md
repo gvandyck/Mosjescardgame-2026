@@ -186,7 +186,7 @@ For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and
 | #137 Frenssen! | has art |
 | #138 Blensen! | has art |
 | #139 Bijna Welloe | has art |
-| #140 Dubbele Temminks | has art |
+| #140 Dubbele Temmings | has art |
 | #141 Gevalletje Klakkeloos | has art |
 
 ### Places (24, all have art)

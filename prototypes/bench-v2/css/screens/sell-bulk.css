@@ -32,3 +32,10 @@
 .bulk-sure b { color: var(--ui-coin); }
 @media (min-width: 1100px) { .st-sure.bulk-pop section { max-width: 520px; } .bulk-list { max-height: 300px; } }
 @media (prefers-reduced-motion: reduce) { .bulk-chip { transition: none; } }
+/* The panel while a sale runs (js/app/sell-run.js). */
+.sell-run section { width: 100%; max-width: 380px; padding: 24px 20px; text-align: center; outline: none; }
+.sr-bar { height: 10px; margin: 18px 0 14px; border-radius: 999px; background: var(--ui-wash-2, rgba(255,255,255,.08)); overflow: hidden; }
+.sr-bar i { display: block; height: 100%; border-radius: inherit; background: var(--ui-coin); transform: scaleX(0); transform-origin: left; transition: transform .3s ease-out; }
+.sr-n { margin: 0 0 8px; font: 600 15px/1.4 var(--font-body); font-variant-numeric: tabular-nums; }
+.sr-n b { color: var(--ui-coin); }
+@media (prefers-reduced-motion: reduce) { .sr-bar i { transition: none; } }

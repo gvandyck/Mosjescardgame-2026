@@ -65,7 +65,7 @@ until Gandalf says so.
 - Jisca: Jisca, The Maestro · Het Podium · Gekke Vogels
 
 **Loose (27):**
-- Snelle (12, the whole counter chain stays together): Ff Haaltje Nemen · Jensen! · Frenssen! · Blensen! · Aansteker · Bodyguard · Nog Niet Klaar · Je Weet Niet · Jammertje Gepakt! · Bijna Welloe · Dubbele Temminks · Gevalletje Klakkeloos
+- Snelle (12, the whole counter chain stays together): Ff Haaltje Nemen · Jensen! · Frenssen! · Blensen! · Aansteker · Bodyguard · Nog Niet Klaar · Je Weet Niet · Jammertje Gepakt! · Bijna Welloe · Dubbele Temmings · Gevalletje Klakkeloos
 - Places (3): Arcade · #Woonkamer · Silverstone (DDR arcade)
 - Piecies (12): Te Hard Gaan · Kleine Taks · Super Saiyan Mos · Harde Didde · Stookerino · Shhh, popo komt! · TemPiecie · Jantje Jantje... · Slecht Gezet · Dikke Taks · Dubbele Dosis · Afblijven!
 

@@ -44,7 +44,7 @@ Gandalf wants the art in first, and he says when.
 - Every new card: a data test and an effect test in `tests/proto-bench-v2/engine-cards.test.ts` (or a new file per batch).
 - Friend-only: test that a card does nothing (or can't be played/attached) without that friend, and works for every
   Mosje of that friend (e.g. Tuk for a Michelle card, DJ 80/20 for a Gandoe card, Martin and FPS West for a West card).
-- Frenssen! / Blensen! / Jensen! chain, Dubbele Temminks (max 1 per deck), Those Eyelashes Tho... (cancels a Snelle).
+- Frenssen! / Blensen! / Jensen! chain, Dubbele Temmings (max 1 per deck), Those Eyelashes Tho... (cancels a Snelle).
 - Run: `node --check` (CLAUDE.md list + changed bench js files), `npm test`, and the bench Playwright specs
   (`npx playwright test -c tests/proto-bench-v2/playwright.config.cjs`). Cloud specs need the emulator; skip if not available.
 - Fix tests that pin card numbers (`engine-cards.test.ts`, `card-index.spec.js`, `slab-picker.spec.js`, dashboard counts).
@@ -62,7 +62,7 @@ rules with this). Readings picked where the text left room (simplest one that fi
 - Tools count per copy (like Koksmes); a Special Energy counts once (Shadowboxen like Coert's Bong).
 - Thuiszorg, Bijna Welloe: the Active that took the attack damage, and only if that attack did not Knock it Out.
 - Draaitafels, Lucky Cóin: only dice of an attack by your Active; you pick the die (the DJ 80/20 screen). Lucky Cóin is played on
-  your own turn, like Dubbele Temminks.
+  your own turn, like Dubbele Temmings.
 - Turblow: the tool must fit (max 2, 1 Pet). Pre-order Market counts tools played, Turblow and Sleuteltje Bijmaken (not De Belt).
 - Terras Aad: the cost goes by who gets the tool. Rugbybal: you pick the Benched Mosje when you attack.
 - Buttons (once per turn): Dancepad, Tezloezoe, Punto Banco, Homeschool, Cless's and Coert's abilities. Pressing one uses it,
@@ -75,7 +75,7 @@ rules with this). Readings picked where the text left room (simplest one that fi
 - Kanji Flashcards answers the same moment as Jensen!: one Snelle per moment, so not both on one Piecie.
 - Those Eyelashes Tho..., Frenssen!, Blensen!: the only chain. The answer resolves first and cancels the Snelle right below it.
   Blensen! is in practice always free (it can only answer a Frenssen!, which answers a Jensen!).
-- Dubbele Temminks: asked after the opponent had their chance to Jensen!; the second time checks again (still legal, same
+- Dubbele Temmings: asked after the opponent had their chance to Jensen!; the second time checks again (still legal, same
   target), else nothing. Gevalletje Klakkeloos: the cards they really drew during that Piecie.
 - A Mili: 3–6 counts as a hit for rerolls. Straffoe: not playable under Afblijven!. Minimap: needs 2+ cards in the deck.
 - FPS West: "a Coert in play" = one of your own. Jisca: a plain die (no rerolls); also after a cancelled Piecie (you played it);
