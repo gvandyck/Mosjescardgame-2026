@@ -38,7 +38,7 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 
 - **Creative** · 90 HP · weak to Digital (+20) · retreat 1
 - **Ability:** Once during your turn, after you roll dice: you can roll 1 of them again.
-- **Drop de Beat** [C ★ ★]: 50
+- **Drop de Beat** [C ★ ★]: 10/90. Roll 3 dice. If 2 or more are 4+: 90 damage. Otherwise 10.
 
 ### Michelle, Iron Tuk
 

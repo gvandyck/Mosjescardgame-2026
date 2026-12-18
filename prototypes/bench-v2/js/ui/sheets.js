@@ -108,7 +108,7 @@
       if (f.where === 'active') {
         /* Your Active's attacks, so the card you're reading also offers them (same as the action panel). */
         E.attackInfo(s, v).forEach((x) => {
-          const c = x.calc, dmg = c ? (c.total === null ? c.range[0] + '–' + c.range[1] : c.total) : '';
+          const c = x.calc, dmg = c ? (c.total === null ? c.range[0] + (c.either ? '/' : '–') + c.range[1] : c.total) : '';
           btns += '<button class="btn primary act" data-do="attack" data-i="' + x.index + '"' + (x.ok ? '' : ' disabled') + '>' +
             '<span class="pips">' + UI.pips(x.atk.cost) + '</span><span>' + esc(x.atk.name) + '</span><b>' + dmg + '</b></button>';
           if (!x.ok) why += x.atk.name + ': ' + x.reason + '. ';

@@ -112,7 +112,8 @@ describe('Batch 5: Places and Minimap', () => {
   it('Obby #1: a West, Ronald or Gandoe does +30 (18 Dec: was +10)', () => {
     expect(dmg(board({ active: mos('ronald-master-chef', ['P', 'P', 'P']) }, { active: JEFF() }, at('obby-1')))).toBe(0);
     expect(E.calcAttack(board({ active: mos('ronald-master-chef', ['P', 'P', 'P']) }, { active: JEFF() }, at('obby-1')), mos('ronald-master-chef'), JEFF(), 1).total).toBe(90);
-    expect(dmg(board({ active: mos('dj-8020', ['C', 'C', 'C']) }, { active: mos('ming-natural') }, at('obby-1')))).toBe(80);
+    const dj = board({ active: mos('dj-8020', ['C', 'C', 'C']) }, { active: mos('ming-natural') }, at('obby-1'));   // Drop de Beat 10/90 (19 Dec)
+    expect(E.calcAttack(dj, dj.players[0].active, dj.players[1].active, 0).range).toEqual([40, 120]);
     expect(dmg(board({ active: mos('jeffrey-strongman', ['P']) }, { active: JEFF() }, at('obby-1')))).toBe(20);
   });
   it('Obby #2: a Chris or Gandoe takes 30 less (18 Dec: was 10)', () => {
