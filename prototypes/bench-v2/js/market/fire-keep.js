@@ -1,7 +1,7 @@
 /* Bench v2 shared Slab Market, part 6: the seller's side, run by the seller's own game (nobody writes another player's save).
    - A friend bought your listing → collect: the slab leaves your vault, the coins come in (one transaction; right away when you
      are online, else the next time you open the game). A small toast tells you.
-   - Your listing ran out → it is taken off the board and the slab is unlocked.
+   - A listing never runs out (Gandalf, 18 Dec): it stays until you cancel it or a friend buys it; an old `ends` is ignored.
    - Cancel → the same, by hand (F.unlist).
    - Once per sign-in (the move from the old one-device market, Gandalf 3 Dec: "start fresh"): a slab marked "For sale" whose
      listing is not on the shared board is unlocked. */
@@ -53,7 +53,6 @@
       else if (l.status === 'sold' && !l.paid) once(l.id, () => F.collect(l.id).then((r) => {
         if (r.coins) toast((r.buyerName || 'A friend') + ' bought your ' + global.MosjesMarketUI.cardName(r.cardId) + ': +' + r.coins + ' coins');
       }));
-      else if (l.status === 'open' && l.ends <= now) once(l.id, () => F.unlist(l.id, true));
     });
     if (!F.healed) {
       F.healed = true;

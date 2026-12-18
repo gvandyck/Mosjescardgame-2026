@@ -65,7 +65,6 @@
   const settle = (o) => global.MosjesResale.settle(o, sellOf(o.askCard, o.askGrade, o.askFinish), sellOf(o.get.cardId, o.get.grade, o.get.finish));
   /* A slab on the shelf, at the one Buy price. */
   const shelf = (x) => Object.assign(clone(x), { kind: 'stock', price: P().buyFor(quote(x)), live: quote(x) });
-  W.onListingEnd = (l) => { editPlayer(l.seller, (p) => { const s = slabOf(p, l.slab.id); if (s) delete s.listing; }); };
 
   /* A card's price line (7 days) for one grade and finish. */
   function line(cardId, g, finish) {
@@ -180,7 +179,7 @@
       W.save();
       return ok({ slab: got, price });
     },
-    listForPlayers(slabId, price, days) {
+    listForPlayers(slabId, price) {
       W.tick();
       const st = W.load(), p = me(), s = p && slabOf(p, slabId);
       price = Math.floor(+price);
@@ -190,8 +189,7 @@
       if (holdMsg(s)) return fail(holdMsg(s));
       if (!(price >= C().minListPrice)) return fail('The lowest price is ' + C().minListPrice + ' coins.');
       if (price > global.MosjesResale.maxList(quote(s))) return fail('The highest price for this slab is ' + global.MosjesResale.maxList(quote(s)) + ' coins.');
-      if (C().listDays.indexOf(+days) < 0) return fail('Pick 1, 3 or 7 days.');
-      const l = { id: 'l' + W.now().toString(36) + Math.random().toString(36).slice(2, 6), slab: bare(s), seller: p.id, sellerName: p.name, price, at: W.now(), ends: W.now() + days * C().DAY };
+      const l = { id: 'l' + W.now().toString(36) + Math.random().toString(36).slice(2, 6), slab: bare(s), seller: p.id, sellerName: p.name, price, at: W.now() };
       Save.changeMe((x) => { const y = slabOf(x, slabId); B().close(x); y.listing = l.id; if (x.slabVault && x.slabVault.featured === slabId) x.slabVault.featured = null; });
       st.listings.push(l);
       W.save();

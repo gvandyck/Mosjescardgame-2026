@@ -63,7 +63,7 @@
       });
     },
     /* Put a slab on the board for friends. It stays in your vault, locked, with a "For sale" tag (Gandalf, 3 Dec). */
-    listForPlayers(slabId, price, days) {
+    listForPlayers(slabId, price) {
       price = Math.floor(+price);
       return F.act({ world: false }, null, (c) => {
         const s = F.slabOf(c.p, slabId);
@@ -74,9 +74,8 @@
         if (!(price >= C().minListPrice)) F.stop('The lowest price is ' + C().minListPrice + ' coins.');
         const most = global.MosjesResale.maxList(F.price(F.view(), s.cardId, s.grade, s.finish, c.now));
         if (price > most) F.stop('The highest price for this slab is ' + most + ' coins.');
-        if (C().listDays.indexOf(+days) < 0) F.stop('Pick 1, 3 or 7 days.');
         const ref = F.fs().doc(F.col('listings'));
-        const l = { slab: F.bare(s), seller: c.uid, sellerName: c.name, price, at: c.now, ends: c.now + days * C().DAY, status: 'open' };
+        const l = { slab: F.bare(s), seller: c.uid, sellerName: c.name, price, at: c.now, status: 'open' };   // no end: up until cancelled or bought (18 Dec)
         c.tx.set(ref, l);
         global.MosjesBuyHold.close(c.p);
         s.listing = ref.id;
@@ -90,7 +89,7 @@
     buyListing(listingId) {
       return F.act({ world: true }, getDoc('listings/' + listingId, 'l'), (c) => {
         const l = c.l;
-        if (!l || l.status !== 'open' || l.ends <= c.now) F.stop('Someone was faster: that listing is gone.');
+        if (!l || l.status !== 'open') F.stop('Someone was faster: that listing is gone.');
         if (l.seller === c.uid) F.stop('That is your own listing.');
         if (c.p.coins < l.price) F.stop('You need ' + l.price + ' coins.');
         c.tx.update(F.ref('listings/' + listingId), { status: 'sold', buyer: c.uid, buyerName: c.name, soldAt: c.now });

@@ -19,7 +19,7 @@
 .coll-tools .sell-go { background: color-mix(in srgb, var(--ui-coin-fill, var(--ui-coin)) 16%, transparent); }
 
 /* Selected: a solid fill */
-.mk-tabs .chip.on, .mk-days .chip.on { background: var(--ui-text); border-color: transparent; color: var(--ui-accent-text); }
+.mk-tabs .chip.on { background: var(--ui-text); border-color: transparent; color: var(--ui-accent-text); }
 .pf-pick-one.on { border-color: transparent; background: color-mix(in srgb, var(--brand-red) 45%, transparent); }
 .deck-mode .cell:has(.deck-ctl.in) .cell-btn { outline: 0; box-shadow: 0 0 18px 2px color-mix(in srgb, var(--ui-accent) 55%, transparent); }
 
