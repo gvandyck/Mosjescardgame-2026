@@ -40,7 +40,7 @@
     if (!people) return '<p class="dmuted">Loading…</p>';
     const all = list();
     return all.length ? '<ul>' + all.map((f) => row(f, games || [])).join('') + '</ul>'
-      : '<p class="dmuted">Nobody else plays yet. Send a link.</p>';
+      : '<p class="dmuted">Nobody else plays yet.</p>';
   }
 
   global.MosjesLiveFriends = { watch, html, find };
