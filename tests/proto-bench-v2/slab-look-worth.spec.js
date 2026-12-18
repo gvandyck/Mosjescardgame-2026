@@ -48,6 +48,9 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(worth).toHaveCount(1);
       await expect(worth).toContainText('Worth');
       await expect(worth).toContainText(dots(v));
+      // under the grade line, above the Grade report (Gandalf's screenshot, 18 Dec)
+      expect(await page.evaluate(() => { const w = document.querySelector('.mk-look .mk-look-worth'), r = document.querySelector('.mk-look .report');
+        return !!(w.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING); })).toBe(true);
       await worth.scrollIntoViewIfNeeded();
       if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/friend-look-' + name + '.png' });
     });
