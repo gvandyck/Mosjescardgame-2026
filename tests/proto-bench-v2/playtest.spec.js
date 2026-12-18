@@ -268,9 +268,10 @@ test('Copy for Claude: the debug report has the board, the log and a replay line
   }
   await page.evaluate(() => { window.UI.clearPopups(); window.UI.closeSheet(); window.UI.render(); });
   await page.locator('#app [data-do=menu]').click();
+  await page.locator('#layer summary', { hasText: 'More' }).click();   // behind More since 17 Dec
   await expect(page.locator('#layer [data-do=copyDebug]')).toBeVisible();
   await page.locator('#layer [data-do=log]').click();
-  await expect(page.locator('#layer [data-do=copyDebug]')).toBeVisible();
+  await expect(page.locator('#layer .log > div').first()).toBeVisible();
   const r = await page.evaluate(() => {
     const rep = window.UI.debugReport(), before = window.__bench.st.g;
     const replay = JSON.parse(rep.split('\n').pop());

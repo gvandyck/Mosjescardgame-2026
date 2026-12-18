@@ -1,0 +1,48 @@
+/* Bench v2: the in-battle Menu and the Game over pop-up (Gandalf, 17 Dec 2026: "ui fix here pls", "same for this one").
+   Markup: js/ui/menu-panel.js and js/ui/end-panel.js. Solid, so no board text shows through; no borders. */
+.panel:is(.menu-panel, .end) { gap: 24px; padding: 20px; border: 0; background: linear-gradient(var(--ui-panel), var(--ui-panel)), var(--ui-bg-base); }
+
+/* ---------- Menu: mint = the chosen setting and nothing else ---------- */
+.menu-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.menu-head h2 { font-size: 24px; }
+.menu-head p { margin-top: 6px; }
+.menu-head .x-close { width: 44px; height: 44px; margin: -4px -4px 0 0; }
+
+.menu-sets { display: flex; flex-direction: column; gap: 18px; }
+.menu-set { display: flex; flex-direction: column; gap: 10px; }
+.menu-set label.fld { letter-spacing: .14em; }
+/* One track per setting; the chosen part lights up */
+.menu-set .seg { flex-wrap: nowrap; gap: 4px; padding: 4px; border-radius: 16px; background: var(--ui-panel); }
+.menu-set .seg button { padding: 0 6px; border: 0; color: var(--ui-muted); }
+.menu-set .seg button.on { background: color-mix(in srgb, var(--ui-accent) 20%, transparent); color: var(--ui-accent); }
+
+/* More: a quiet line that opens the rest, two by two */
+.menu-more { margin: -12px 0 -8px; }
+.menu-more summary { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 16px; color: var(--ui-muted); font: 700 14px/1 var(--font-head); cursor: pointer; list-style: none; }
+.menu-more summary::-webkit-details-marker { display: none; }
+.menu-more summary::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.menu-more[open] summary::after { margin-top: 4px; transform: rotate(225deg); }
+.menu-more summary:hover { color: var(--ui-text); }
+.menu-more summary:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: -3px; }
+.menu-more .row { padding: 8px 0; }
+.menu-more .row .btn { flex-basis: 40%; }
+.menu-panel .row [data-do=games] { flex-basis: 240px; }   /* a long label: its own line on a phone */
+.menu-more .btn { background: var(--ui-panel); color: var(--ui-muted); font-size: 14px; }
+.menu-more .row p { flex: 1 1 100%; padding-top: 4px; text-align: center; font-size: 13px; }
+
+/* ---------- Game over: the result, what you got, the rest ---------- */
+.end-head { display: flex; flex-direction: column; gap: 10px; }
+.end-head h2 { font-size: clamp(34px, 9vw, 42px); line-height: 1.05; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.panel.end .reward { display: flex; flex-direction: column; gap: 14px; }
+.panel.end .reward p + p { margin-top: -8px; }
+.end-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+@media (max-width: 1099px) { .end-tiles:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr; } }   /* four: two by two on a phone */
+.end-tile { display: flex; flex-direction: column; gap: 8px; padding: 16px 14px; border-radius: 16px; background: var(--ui-panel); color: var(--ui-coin); }
+.end-tile b { font: 800 32px/1 var(--font-head); font-variant-numeric: tabular-nums; }
+.end-tile small { font: 600 13px/1.3 var(--font-body); color: var(--ui-muted); }
+.end-tile.lvl-pop { color: var(--xp-text); }
+.end-facts { display: flex; flex-direction: column; gap: 6px; }
+.reward + .end-facts { margin-top: -18px; }   /* one quiet group with the line above it */
+.end-facts b { color: var(--ui-text); }
+/* Three buttons (friend match): the main one on its own line */
+.panel.end .row .btn:first-child:nth-last-child(3) { flex-basis: 100%; }

@@ -57,11 +57,5 @@
   /* A friend's level, or 0 when they have not shared one yet. */
   const friendLevel = (f) => (f && Number.isInteger(f.level) && f.level > 0 && f.level < 1000 ? f.level : 0);
 
-  /* After a game: "+30 XP" pills with their reason, then the line. gains = MosjesLevel.collect(). */
-  function earned(gains, v) {
-    return '<div class="lvl-earned">' + (gains || []).filter((g) => g.xp > 0).map((g) =>
-      '<span class="lvl-pop">+' + num(g.xp) + ' XP' + (g.why ? ' <small>' + esc(g.why) + '</small>' : '') + '</span>').join('') + line(v) + '</div>';
-  }
-
-  G.MosjesLevelUI = { ring, line, card, style, titleOf, friendLevel, earned, band, BANDS };
+  G.MosjesLevelUI = { ring, line, card, style, titleOf, friendLevel, band, BANDS };
 })(window);

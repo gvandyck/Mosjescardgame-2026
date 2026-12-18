@@ -8,6 +8,8 @@
   UI.esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   UI.art = (d) => (d.art ? UI.ART_BASE + d.art : null);
 
+  UI.num = (n) => String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');   // 41.500: a dot per thousand, like the rest of the game
+
   /* A row of toggle buttons: options [[value, label], ...], the current value gets .on. */
   UI.seg = (name, options, current) => '<div class="seg" role="group">' + options.map(([val, label]) =>
     '<button data-do="' + name + '" data-v="' + val + '" class="' + (String(val) === String(current) ? 'on' : '') + '" aria-pressed="' + (String(val) === String(current)) + '">' + UI.esc(label) + '</button>').join('') + '</div>';
