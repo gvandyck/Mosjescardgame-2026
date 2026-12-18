@@ -1,4 +1,4 @@
-// Bench v2: the 12 pictures linked on 14 Dec 2026, in the real game: hand and pop-up (all 12), board tile (Chris), the Place
+// Bench v2: the 12 pictures linked on 14 Dec 2026 (+ TemPiecie, 18 Dec), in the real game: hand and pop-up (all 12), board tile (Chris), the Place
 // strip (the 3 Places), the pack reveal with its close-up. SHOT_DIR=<folder> saves screenshots for a look by eye.
 // Run: BENCH_PORT=5538 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs new-art-14-dec
 import { test, expect } from '@playwright/test';
@@ -7,7 +7,7 @@ const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
 test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
 const NEW = ['chris-beatmaker', 'mings-daggoe', 'viannapoes', 'het-podium', 'keyboard', 'boxing-gloves', 'stookerino', 'malibu-cola',
-  'nog-niet-klaar', 'ronnies-kitchen', 'dooie-boel', 'fles-fireman'];
+  'nog-niet-klaar', 'ronnies-kitchen', 'dooie-boel', 'fles-fireman', 'tempiecie'];
 const PLACES = ['het-podium', 'ronnies-kitchen', 'dooie-boel'];
 
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: SHOTS + '/' + name + '.png' }); };
@@ -51,7 +51,7 @@ test('the new pictures show in the hand, the pop-up, on the board and as the Pla
   }
   await artLoaded(page.locator('#app [data-mos="act"]'));
   /* Six in hand at a time: more would not fit on the screen. */
-  for (const six of [NEW.slice(0, 6), NEW.slice(6)]) {
+  for (const six of [NEW.slice(0, 6), NEW.slice(6, 12), NEW.slice(12)]) {
     await page.evaluate((six) => {
       const UI = window.UI;
       UI.st.g.players[0].hand = six.map((id) => ({ uid: 'h-' + id, id }));
@@ -82,7 +82,7 @@ test('the new pictures show on the pack reveal and in its close-up', async ({ pa
   });
   await page.goto(URL + '#packs');
   await page.reload();
-  await page.evaluate(() => { window.MosjesStore.roll = () => ['mings-daggoe', 'keyboard', 'boxing-gloves', 'het-podium', 'chris-beatmaker'].map((id) => ({ id, finish: 'normal' })); });
+  await page.evaluate(() => { window.MosjesStore.roll = () => ['mings-daggoe', 'keyboard', 'tempiecie', 'het-podium', 'chris-beatmaker'].map((id) => ({ id, finish: 'normal' })); });
   await page.locator('#screen [data-do=rip]').click();
   const cards = page.locator('#screen .rcard');
   await expect(cards).toHaveCount(5);
