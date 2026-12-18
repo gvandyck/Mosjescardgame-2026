@@ -25,7 +25,7 @@
 
   P['broodje-doner'] = {
     check: (s, p, res) => pick(own(s, p).filter((m) => m.damage > 0 && m.energy.length >= 3), res, 'None of your Mosjes has damage and 3 Energy'),
-    run(s, f) { heals(s, f, tgt(s, f), 40); }
+    run(s, f) { heals(s, f, tgt(s, f), 120); }
   };
 
   /* Chef's Special: with a Ronald of your own in play you also see their hand. */
@@ -34,7 +34,7 @@
     run(s, f) {
       const o = opp(s, f.p), chef = own(s, f.p).some((m) => E.isFriend(m, ['Ronald']));
       const piecies = o.hand.filter((c) => E.def(c).kind === 'piecie').length;
-      heals(s, f, tgt(s, f), chef ? Math.min(50, Math.max(10, 10 * piecies)) : 10);
+      heals(s, f, tgt(s, f), chef ? Math.min(150, Math.max(30, 30 * piecies)) : 30);
       if (!chef || !o.hand.length) return;
       log(s, f, s.players[f.p].name + ' looks at ' + o.name + '’s hand.');
       f.stage = 'chosen';

@@ -84,8 +84,8 @@
       if (guard && E.isFriend(m, guard)) out.push(fact('Takes 10 less damage from attacks', E.nm(s.place)));
       if (s.place.id === 'youris-woonkamer' && E.isFriend(m, ['Youri'])) out.push(fact(m.movedUp ? 'Moved up this turn: attacks do +10' : 'Attacks do +10 the turn he moves up', E.nm(s.place)));
       if (s.place.id === 'circuit-zandvoort' && E.isFriend(m, ['West'])) out.push(fact('Can retreat for free once per turn', 'Circuit Zandvoort'));
-      if (s.place.id === 'perron' && !onBench) out.push(fact('Heals 10 at the start of its player’s turn', 'Perron'));
-      if (s.place.id === 'bank-chilling' && onBench) out.push(fact('Heals 10 at the end of each turn', 'Bank Chilling'));
+      if (s.place.id === 'perron' && !onBench) out.push(fact('Heals 30 at the start of its player’s turn', 'Perron'));
+      if (s.place.id === 'bank-chilling' && onBench) out.push(fact('Heals 30 at the end of each turn', 'Bank Chilling'));
       if (s.place.id === 'zo-is-natuur' && onBench) out.push(fact('No damage can be put on it', 'Zo is Natuur'));
       if (s.place.id === 'arcade' && d.type === 'Digital') out.push(fact('Can retreat for free once per turn', 'Arcade'));
     }

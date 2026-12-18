@@ -56,7 +56,7 @@ describe('Energy (RULES.md §5)', () => {
     expect(E.canPayAttack([inst(EN.P), inst(EN.C), inst(EN.D)], ['P', '*', '*'])).toBe(true);
   });
   it('attaches once per turn and Special Energy heals its friends only', () => {
-    const s = board({ active: mos('binti-sharp-tongue', [], 40), hand: ['varkenspootjes', EN.C] }, { active: mos('jeffrey-strongman') });
+    const s = board({ active: mos('binti-sharp-tongue', [], 100), hand: ['varkenspootjes', EN.C] }, { active: mos('jeffrey-strongman') });
     const t = s.players[0].active.uid;
     const s2 = E.apply(s, { type: 'attach', uid: s.players[0].hand[0].uid, target: t });
     expect(s2.players[0].active.damage).toBe(10);

@@ -81,8 +81,8 @@
     const p = s.current;
     if (E.placeIs(s, 'bank-chilling')) {
       s.players.forEach((pl, q) => pl.bench.forEach((m) => {
-        const h = E.heal(m, 10);
-        if (h) E.log(s, 'Bank Chilling: ' + E.nm(m) + ' heals 10.', { p: q });
+        const h = E.heal(m, 30);
+        if (h) E.log(s, 'Bank Chilling: ' + E.nm(m) + ' heals ' + h + '.', { p: q });
       }));
     }
     /* Lasting Piecies (Shhh, popo komt!) end "at the end of your next turn" and go to their owner's discard pile. */

@@ -33,12 +33,12 @@ describe('Batch 1', () => {
     const s = board({ active: mos('gandoe-destroyer', ['P', 'shadowboxen']) }, { active: JEFF() });
     expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total).toBe(30);
   });
-  it('Knijpkat: a Michelle heals 10 at the end of your turn', () => {
-    let s = board({ active: mos('tuk-healing-spirit', [], 30, ['knijpkat']) }, { active: JEFF() });
+  it('Knijpkat: a Michelle heals 30 at the end of your turn (18 Dec)', () => {
+    let s = board({ active: mos('tuk-healing-spirit', [], 60, ['knijpkat']) }, { active: JEFF() });
     s = E.apply(s, { type: 'endTurn' });
-    expect(s.players[0].active.damage).toBe(20);
+    expect(s.players[0].active.damage).toBe(30);
   });
-  it('Thuiszorg: after a Michelle takes attack damage, remove 20 from her; not for anyone else', () => {
+  it('Thuiszorg: after a Michelle takes attack damage, remove 60 from her (18 Dec); not for anyone else', () => {
     const turn = (active: any) => board({ active, hand: ['thuiszorg'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 });
     let s = attack(turn(mos('michelle-iron-tuk', ['P'])), 0);   // Opdrukken 20 − Iron Tuk 10 = 10
     expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'damaged', options: ['thuiszorg'] });

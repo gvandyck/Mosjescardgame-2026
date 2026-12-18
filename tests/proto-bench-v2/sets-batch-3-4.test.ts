@@ -66,10 +66,10 @@ describe('Batch 3', () => {
     s.players[0].active.movedUp = true;
     expect(dmg(s)).toBe(20 + 30 + 10);   // World Record Run +30 for moving up, Woonkamer +10
   });
-  it('Perron: at the start of each player’s turn their Active heals 10', () => {
-    let s = board({ active: JEFF() }, { active: mos('ming-natural', [], 30) }, at('perron'));
+  it('Perron: at the start of each player’s turn their Active heals 30 (18 Dec)', () => {
+    let s = board({ active: JEFF() }, { active: mos('ming-natural', [], 60) }, at('perron'));
     s = E.apply(s, { type: 'endTurn' });
-    expect(s.players[1].active.damage).toBe(20);
+    expect(s.players[1].active.damage).toBe(30);
   });
 });
 

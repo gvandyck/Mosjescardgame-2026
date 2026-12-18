@@ -27,8 +27,8 @@
 
   S['blaze-grenade'] = (s) => { s.flow.minus = (s.flow.minus || 0) + 20; };
   S['kanji-flashcards'] = (s, p) => draws(s, p, 1, 'Kanji Flashcards');
-  S['thuiszorg'] = (s, p) => healActive(s, p, 20, 'Thuiszorg');
-  S['bijna-welloe'] = (s, p) => healActive(s, p, 20, 'Bijna Welloe');
+  S['thuiszorg'] = (s, p) => healActive(s, p, 60, 'Thuiszorg');
+  S['bijna-welloe'] = (s, p) => healActive(s, p, 60, 'Bijna Welloe');
   /* Lucky Cóin: pick 1 die to roll again (the same question as DJ 80/20). */
   S['lucky-coin'] = (s, p) => { s.queue.unshift({ type: 'reroll', player: p, src: 'lucky-coin' }); };
   S['dubbele-temminks'] = (s) => { s.flow.twice = true; };

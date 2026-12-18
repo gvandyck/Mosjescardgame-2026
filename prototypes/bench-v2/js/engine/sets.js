@@ -74,11 +74,11 @@
   /* Start of a turn: Perron. End of your turn: Knijpkat, Autoclicker. */
   E.startOfTurnSets = function (s, p) {
     const a = s.players[p].active;
-    if (E.placeIs(s, 'perron') && a) { const h = E.heal(a, 10); if (h) E.log(s, 'Perron: ' + E.nm(a) + ' heals ' + h + '.', { p }); }
+    if (E.placeIs(s, 'perron') && a) { const h = E.heal(a, 30); if (h) E.log(s, 'Perron: ' + E.nm(a) + ' heals ' + h + '.', { p }); }
   };
   E.endOfTurnSets = function (s, p) {
     E.mosjesOf(s.players[p]).forEach((m) => {
-      for (let i = 0; i < has(m, 'knijpkat') && E.isFriend(m, ['Michelle']); i++) { const h = E.heal(m, 10); if (h) E.log(s, 'Knijpkat: ' + E.nm(m) + ' heals ' + h + '.', { p }); }
+      for (let i = 0; i < has(m, 'knijpkat') && E.isFriend(m, ['Michelle']); i++) { const h = E.heal(m, 30); if (h) E.log(s, 'Knijpkat: ' + E.nm(m) + ' heals ' + h + '.', { p }); }
       if (m.attackedOn !== s.turn && E.isFriend(m, ['Jeffrey'])) for (let i = 0; i < has(m, 'autoclicker'); i++) draws(s, p, 1, 'Autoclicker');
     });
   };
