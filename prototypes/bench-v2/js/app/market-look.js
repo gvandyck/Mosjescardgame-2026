@@ -42,9 +42,9 @@
       '<h2>' + esc(d.name) + (d.epithet ? ' <span>' + esc(d.epithet) + '</span>' : '') + '</h2>' +
       '<p class="sh-grade"><span class="num' + (s.grade === 10 ? ' slab-rainbow' : '') + '">' + esc(s.grade) + '</span>' + esc(S().labelOf(s.grade)) +
       (s.finish !== 'normal' ? ' · ' + esc(U().FIN[s.finish]) : '') + '</p>' + global.MosjesTopTier.tag(s.cardId) + '</div>' +
+      (o.worth > 0 ? '<p class="mk-look-p mk-look-worth"><small>Worth</small>' + U().coins(o.worth) + '</p>' : '') +
       '<section class="glass report"><div class="rp-head"><h3>Grade report</h3></div>' +
       '<div class="parts">' + report(s) + '</div></section>' +
-      (o.worth > 0 ? '<p class="mk-look-p mk-look-worth"><small>Worth</small>' + U().coins(o.worth) + '</p>' : '') +
       (o.price != null && !o.action ? '<p class="mk-look-p">' + (o.priceLabel ? '<small>' + esc(o.priceLabel) + '</small>' : '') + U().coins(o.price) + '</p>' : '') +
       (o.note ? '<p class="mk-sub">' + o.note + '</p>' : '') +
       '<div class="detail-actions">' + (o.action ? '<button class="btn primary big" data-look="go">' + esc(o.action.label) + '</button>' : '') +
