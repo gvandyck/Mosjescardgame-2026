@@ -59,7 +59,9 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('.lvl-card b')).toHaveText('Level 23');
       await expect(page.locator('.lvl-card small')).toHaveText('4.120 of 11.000 XP');
       await expect(page.locator('.lvl-style > b')).toHaveText('De Taksert');
-      await expect(page.locator('.lvl-legend')).toContainText('Duelist 60%');
+      // Gandalf, 18 Dec: nobody trades, so Trader is gone from the play style; 600 duelist + 150 collector XP → 80/20.
+      await expect(page.locator('.lvl-legend')).toHaveText('Duelist 80%Collector 20%');
+      await expect(page.locator('.lvl-style .r-trader')).toHaveCount(0);
       const friend = page.locator('#screen .pf-friend');
       await expect(friend.locator('.pf-title')).toHaveText('De Verzamelaar');
       await expect(friend.locator('.lvl-ring')).toHaveAttribute('aria-label', 'Level 12');
@@ -70,6 +72,13 @@ for (const [name, viewport, mobile] of SIZES) {
       await friend.click();
       await expect(page.locator('.friend .lvl-card b')).toHaveText('Level 12');
       await expect(page.locator('.friend .lvl-style > b')).toHaveText('De Verzamelaar');
+      await expect(page.locator('.friend .lvl-legend')).not.toContainText('Trader');
+      // A friend's older public profile may still carry trader numbers: ignored, the other two fill 100.
+      const old = await page.evaluate(() => window.MosjesLevelUI.style({ duelist: 10, trader: 80, collector: 30 }));
+      expect(old).not.toContain('Trader');
+      expect(old).toContain('Duelist 25%');
+      expect(old).toContain('Collector 75%');
+      expect(old).toContain('De Verzamelaar');
       expect(errors).toEqual([]);
     });
 

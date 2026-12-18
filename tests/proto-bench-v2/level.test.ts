@@ -50,9 +50,13 @@ describe('the curve', () => {
     expect(R.progress(100 + 300 + 5)).toMatchObject({ level: 3, into: 5 });
   });
   it('the split adds up to 100 and the biggest road names you', () => {
-    expect(R.split({ duelist: 1, trader: 1, collector: 1 })).toEqual({ duelist: 34, trader: 33, collector: 33 });
+    // Gandalf, 18 Dec: Trader no longer counts toward a play style (trader stays 0 so the shared profile shape holds).
+    expect(R.split({ duelist: 1, trader: 1, collector: 1 })).toEqual({ duelist: 50, trader: 0, collector: 50 });
+    expect(R.split({ duelist: 600, trader: 250, collector: 150 })).toEqual({ duelist: 80, trader: 0, collector: 20 });
+    expect(R.split({ trader: 9 })).toEqual({ duelist: 0, trader: 0, collector: 0 });
     expect(R.split({})).toEqual({ duelist: 0, trader: 0, collector: 0 });
-    expect(R.title({ duelist: 5, trader: 9, collector: 2 })).toBe('De Handelaar');
+    expect(R.title({ duelist: 5, trader: 9, collector: 2 })).toBe('De Taksert');
+    expect(R.title({ trader: 9 })).toBe(null);
     expect(R.title({})).toBe(null);
     expect([R.badge(9), R.badge(10), R.badge(25)]).toEqual([0, 1, 2]);
   });

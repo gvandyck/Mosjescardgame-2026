@@ -15,7 +15,7 @@
     if (!global.MosjesLevel || !me.xp) return '';
     const v = global.MosjesLevel.info(me);
     return '<p class="mk-sub" data-coin-level><b>Level ' + v.level + '</b> · ' + v.into + ' / ' + v.need + ' XP (' + v.total + ' total)<br>' +
-      'Duelist ' + v.split.duelist + '% · Trader ' + v.split.trader + '% · Collector ' + v.split.collector + '%' + (v.title ? ' · ' + Shell.esc(v.title) : '') + '</p>';
+      'Duelist ' + v.split.duelist + '% · Collector ' + v.split.collector + '%' + (v.title ? ' · ' + Shell.esc(v.title) : '') + '</p>';
   }
   function body(me) {
     const s = global.MosjesLedger.sum(me.ledger, days());

@@ -6,7 +6,7 @@
   'use strict';
   const esc = (s) => G.Shell.esc(s);
   const num = (n) => String(Math.max(0, Math.round(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  const ROADS = [['duelist', 'Duelist'], ['trader', 'Trader'], ['collector', 'Collector']];
+  const ROADS = [['duelist', 'Duelist'], ['collector', 'Collector']];   // Gandalf, 18 Dec: no Trader in the play style
   const BANDS = [null, 'bronze', 'silver', 'gold', 'colours', 'ice'];
   const band = (level) => Math.min(5, G.MosjesLevelRules.badge(level));
 
@@ -52,7 +52,11 @@
       '<span class="lvl-legend">' + ROADS.map(([k, name]) => '<span><i class="r-' + k + '"></i>' + name + ' ' + s[k] + '%</span>').join('') + '</span></section>';
   }
 
-  const clean = (split) => ROADS.reduce((o, [k]) => { o[k] = Math.max(0, Math.min(100, Math.round(+(split || {})[k] || 0))); return o; }, {});
+  /* Duelist + Collector only, back to 100 together: a friend's older profile may still carry trader numbers. */
+  const clean = (split) => {
+    const raw = ROADS.reduce((o, [k]) => { o[k] = Math.max(0, Math.min(100, +(split || {})[k] || 0)); return o; }, {});
+    return G.MosjesLevelRules.split(raw);
+  };
   const titleOf = (split) => G.MosjesLevelRules.title(clean(split));
   /* A friend's level, or 0 when they have not shared one yet. */
   const friendLevel = (f) => (f && Number.isInteger(f.level) && f.level > 0 && f.level < 1000 ? f.level : 0);
