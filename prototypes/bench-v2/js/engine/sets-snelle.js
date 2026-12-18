@@ -1,5 +1,5 @@
 /* Bench v2 engine: the Snelle of 9 Dec 2026 (texts: deck.json). Loads after react.js. New triggers: snelle (a Snelle that answers
-   a Snelle), ownDice (Lucky Cóin, your own attack roll), ownPiecie (Dubbele Temminks), drew (Gevalletje Klakkeloos). */
+   a Snelle), ownDice (Lucky Cóin, your own attack roll), ownPiecie (Dubbele Temmings), drew (Gevalletje Klakkeloos). */
 (function (E) {
   'use strict';
   const T = E.TRIGGERS, S = E.SNELLE;
@@ -59,15 +59,15 @@
     E.offerReact(s, p, 'ownDice', {});
   };
 
-  /* Dubbele Temminks: the Piecie works a second time, if it still can (its check, the same target). */
+  /* Dubbele Temmings: the Piecie works a second time, if it still can (its check, the same target). */
   E.again = function (s, f) {
     const card = E.PIECIES[f.card.id], res = { targets: null };
     const why = card.check(s, f.p, res, f.card);
     if (why || (res.targets && f.a.target && res.targets.indexOf(f.a.target) < 0)) {
-      E.log(s, 'Dubbele Temminks: ' + E.nm(f.card) + ' can’t work a second time' + (why ? ' (' + why + ').' : '.'), { p: f.p });
+      E.log(s, 'Dubbele Temmings: ' + E.nm(f.card) + ' can’t work a second time' + (why ? ' (' + why + ').' : '.'), { p: f.p });
       return false;
     }
-    E.log(s, 'Dubbele Temminks: ' + E.nm(f.card) + ' works again!', { p: f.p, big: true });
+    E.log(s, 'Dubbele Temmings: ' + E.nm(f.card) + ' works again!', { p: f.p, big: true });
     f.stage = 'done'; f.choice = null; f.dice = null;
     card.run(s, f);
     return true;

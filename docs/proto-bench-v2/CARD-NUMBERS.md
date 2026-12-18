@@ -157,7 +157,7 @@ Older docs use older numbers. The table maps the numbers of the morning of 9 Dec
 | #137 | new | snelle | Frenssen! |
 | #138 | new | snelle | Blensen! |
 | #139 | new | snelle | Bijna Welloe |
-| #140 | new | snelle | Dubbele Temminks |
+| #140 | new | snelle | Dubbele Temmings |
 | #141 | new | snelle | Gevalletje Klakkeloos |
 | #142 | #087 | place | Arcade |
 | #143 | #088 | place | Bank Chilling |

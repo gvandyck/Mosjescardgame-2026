@@ -70,15 +70,15 @@ describe('Batch 5: Snelle', () => {
     const s = attack(board({ active: mos('ming-natural', [], 80), bench: [JEFF()], hand: ['bijna-welloe'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 }), 0);
     expect(s.queue.some((q: any) => q.kind === 'damaged')).toBe(false);
   });
-  it('Dubbele Temminks: your Piecie (not a tool) works twice', () => {
+  it('Dubbele Temmings: your Piecie (not a tool) works twice', () => {
     let s = board({ active: mos('ming-natural', en(3)), hand: ['pot-of-weed', 'dubbele-temminks'], deck: en(6).map(() => 'energy-creative') }, { active: JEFF() });
     s = play(s, 'pot-of-weed', { pay: [s.players[0].active.energy[0].uid] });
     expect(s.queue[0]).toMatchObject({ kind: 'ownPiecie', player: 0, options: ['dubbele-temminks'] });
     s = respond(s, 'dubbele-temminks');
     expect(s.players[0].hand).toHaveLength(4);
-    expect(log(s)).toMatch(/Dubbele Temminks: Pot of Weed works again/);
+    expect(log(s)).toMatch(/Dubbele Temmings: Pot of Weed works again/);
   });
-  it('Dubbele Temminks: not offered for a tool; a Piecie that can’t work again does nothing the second time', () => {
+  it('Dubbele Temmings: not offered for a tool; a Piecie that can’t work again does nothing the second time', () => {
     let t = board({ active: mos('ming-natural', en(3)), hand: ['koksmes', 'dubbele-temminks'] }, { active: JEFF() });
     t = play(t, 'koksmes', { target: t.players[0].active.uid, pay: [t.players[0].active.energy[0].uid] });
     expect(t.queue).toHaveLength(0);

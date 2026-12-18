@@ -66,7 +66,7 @@ Packs: Black / Frost / Gold split in `PACKS-SPLIT-9-dec-2026.md` (build after th
 ## Loose cards (added)
 - Piecies: (Bagga of Greed archived 9 Dec: too close to Pot of Weed)
 - Substances (own list now, any Mosje): A Mili (old), Straffoe (old), plus the 9 substances in the game
-- Snelle: Frenssen!, Blensen!, Bijna Welloe, Dubbele Temminks, Gevalletje Klakkeloos (all old)
+- Snelle: Frenssen!, Blensen!, Bijna Welloe, Dubbele Temmings, Gevalletje Klakkeloos (all old)
 - Places: Obby #1, Obby #2 (old) · Perron (old; generic, 9 Dec) · Silverstone (DDR arcade) (old; a Place for Chris, Cless, West and Gandoe, not in a set: Gandalf, 9 Dec)
 
 ## Approved effects (Gandalf, 9 Dec)
@@ -120,7 +120,7 @@ Packs: Black / Frost / Gold split in `PACKS-SPLIT-9-dec-2026.md` (build after th
 - **Frenssen!** · Snelle · cost 1 · loose. When your opponent plays Jensen!: cancel it.
 - **Blensen!** · Snelle · cost 1 · loose. When your opponent plays Frenssen!: cancel it. If a Jensen! was played this turn, this costs 0.
 - **Bijna Welloe** · Snelle · cost 0 · loose. Your opponent's turn, after an attack leaves one of your Mosjes with 30 HP or less: remove 20 damage from it.
-- **Dubbele Temminks** · Snelle · cost 2 · max 1 per deck · loose. When you play a Piecie that is not a tool: its effect happens twice.
+- **Dubbele Temmings** · Snelle · cost 2 · max 1 per deck · loose. When you play a Piecie that is not a tool: its effect happens twice.
 - **Gevalletje Klakkeloos** · Snelle · cost 1 · loose. When your opponent plays a Piecie that makes them draw cards: you draw the same number.
 - **Obby #1** · Place · loose (group). Attacks by a West, Ronald or Gandoe do +10.
 - **Obby #2** · Place · loose (group). A Chris or Gandoe takes 10 less damage from attacks.
