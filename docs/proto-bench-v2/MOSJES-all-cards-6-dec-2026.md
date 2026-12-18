@@ -172,6 +172,7 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 *#18 · Rare · in starter: —*
 
 - **Digital** · 80 HP · weak to Physical (+20) · retreat 1 · counts as a Coert (for Special Energy)
+- **Ability:** While a West is in play: Headshot puts 50 damage instead of 30. (19 Dec 2026)
 - **Headshot** [D ★]. Put 30 damage on 1 of your opponent's Mosjes on de Bank.
 - **Rush B** [D ★ ★]: 60
 

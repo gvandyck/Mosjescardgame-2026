@@ -61,13 +61,13 @@ describe('Martin, Señor West', () => {
 });
 
 describe('FPS West', () => {
-  it('+10 while a Coert is in play; Flank 20 + 10 on de Bank; Rush A 60', () => {
+  it('+30 while a Coert is in play (19 Dec 2026, was +10); Flank 20 + 10 on de Bank; Rush A 60', () => {
     const s = board({ active: mos('fps-west', ['D', 'D', 'D']) }, { active: JEFF(), bench: [mos('youri-speedrunner')] });
     expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total).toBe(60);
     s.players[0].bench = [mos('fps-coert')];
-    expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total).toBe(70);
+    expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total).toBe(90);
     const f = attack(s, 0, { target: s.players[1].bench[0].uid });
-    expect([f.players[1].active.damage, f.players[1].bench[0].damage]).toEqual([30, 10]);
+    expect([f.players[1].active.damage, f.players[1].bench[0].damage]).toEqual([50, 10]);
   });
 });
 

@@ -98,7 +98,7 @@
       case 'Charge!': if (E.putDamage(s, att, 10, p)) E.log(s, 'Alyssa takes 10 damage from her own Charge!', { p }); break;
       case 'Ongevraagd Advies': if (def) { def.cantRetreatOn = s.turn + 1; E.log(s, E.nm(def) + " can't retreat next turn.", { p }); } break;
       case 'Binti Brandt': case 'Headshot': {
-        const n = atk.name === 'Headshot' ? 30 : 5, t = benchT(opp.bench);
+        const n = atk.name === 'Headshot' ? E.headshotN(s, p) : 5, t = benchT(opp.bench);
         if (t && E.putDamage(s, t, n, p)) E.log(s, E.nm(t) + ' (de Bank) takes ' + n + ' damage.', { p });
         break;
       }
