@@ -1,6 +1,7 @@
 // Bench v2 desktop battle, "A + fanned hand" (Gandalf, 18 Dec 2026): docs/proto-bench-v2/BATTLE-FACE-OFF.md.
 // Real game screen at 1920x1080 and 1366x768: nothing between the two Actives but the VS line, attacks next to your Active,
-// the fanned hand with a lifted card, End turn bottom right, the log a closed drawer. Plus a full game vs the bot by clicks.
+// the fanned hand with a lifted card, End turn bottom right, the log a closed drawer. Plus a full game vs the bot by clicks
+// (a hand card is played from its pop-up's Play button, as on the phone).
 import { test, expect } from '@playwright/test';
 
 const URL = '/prototypes/bench-v2/index.html?local';
@@ -117,21 +118,25 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
       expect(kb[3].z).toBe(100);
     });
 
-    test('click plays a card, right-click inspects, a card you can’t play explains why', async ({ page }) => {
+    test('a hand card: click opens its pop-up and Play is there (as on the phone); right-click too', async ({ page }) => {
       await midGame(page, 'desk-play', 5, ['energy-physical', 'energy-digital']);
       await page.evaluate(() => { window.UI.st.g.players[0].attached = false; window.UI.render(); });
       const card = page.locator('#app .dcard[data-uid=h0]');
       await card.click({ button: 'right' });
-      await expect(page.locator('#layer .panel [data-do=play]')).toBeVisible();   // the inspect pop-up, not played
+      await expect(page.locator('#layer .panel [data-do=play]')).toBeVisible();
       await page.locator('#layer [data-do=close]').click();
       await card.hover(); await card.click();
-      await expect(page.locator('#app .dturn.pick')).toContainText('Attach');      // straight to the target pick
+      await expect(page.locator('#layer .panel [data-do=play]')).toBeVisible();   // a click: the pop-up, nothing played yet
+      expect(await page.evaluate(() => window.UI.st.g.players[0].attached)).toBe(false);
+      await page.locator('#layer [data-do=play]').click();
+      await expect(page.locator('#app .dturn.pick')).toContainText('Attach');      // the target prompt, bottom left
       await page.locator('#app .dact.you .tile').click();
       await skipPopups(page);
       expect(await page.evaluate(() => window.UI.st.g.players[0].attached)).toBe(true);
       const other = page.locator('#app .dcard[data-uid=h1]');
-      await other.hover(); await other.click();                                    // second Energy this turn: not allowed
+      await other.hover(); await other.click();                                    // second Energy this turn: the reason, no Play
       await expect(page.locator('#layer .panel .why')).toBeVisible();
+      await expect(page.locator('#layer .panel [data-do=play]')).toHaveCount(0);
     });
 
     test('the log drawer: tab and button open it, filters, Esc closes; LAST TURN opens it at that turn', async ({ page }) => {
@@ -175,6 +180,18 @@ test.describe('1920x1080 selection', () => {
     await expect(page.locator('#layer .panel')).toHaveCount(0);
     await page.locator('#app .dbench.you .tile[data-mos]').first().click();
     await expect(page.locator('#layer .panel')).toBeVisible();
+    await page.locator('#layer [data-do=close]').first().click();
+    await expect(page.locator('#layer .panel')).toHaveCount(0);
+    /* Right-click opens your Active's pop-up without selecting it first */
+    await page.locator('#app .dact.you .tile').click({ button: 'right' });
+    await expect(page.locator('#layer .panel')).toBeVisible();
+    await page.locator('#layer [data-do=close]').first().click();
+    /* Keyboard: Enter selects, Enter again opens the pop-up */
+    const active = page.locator('#app .dact.you .tile');
+    await active.focus(); await page.keyboard.press('Enter');
+    await expect(page.locator('#app .dattacks header')).not.toContainText(bench + ' attacks');
+    await page.locator('#app .dact.you .tile').focus(); await page.keyboard.press('Enter');
+    await expect(page.locator('#layer .panel')).toBeVisible();
   });
 });
 
@@ -208,6 +225,7 @@ async function perform(page, a) {
       const card = page.locator('#app .dcard[data-uid="' + a.uid + '"]');
       await card.hover({ force: true });
       await card.click();
+      await layer.locator('[data-do=play]').click();   // the pop-up's Play button
       if (a.type === 'attach') return tapTile(page, a.target);
       if (a.type !== 'play') return;
       await page.waitForTimeout(60);

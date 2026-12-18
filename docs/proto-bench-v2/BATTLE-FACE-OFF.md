@@ -4,8 +4,8 @@ Gandalf's design for the battle screen on screens **1100 px and wider** (the sam
 The phone layout (below 1100 px) is unchanged. Game logic is unchanged: only layout, the hand and where things sit.
 
 ## Decisions (main chat, 18 Dec)
-1. **Hand click plays** a card you can play; a card you can't play opens its pop-up with the reason. Right-click or long-press = the inspect pop-up. Touch: first tap lifts, second tap plays.
-2. **Selected Mosje:** clicking your own Mosje selects it (the Attacks panel shows it; a benched one shows its attacks greyed, "On de Bank"). Clicking it again, right-click or long-press = inspect. Their Mosjes: a click inspects. Targeting is unchanged (a click picks).
+1. **Hand click opens the card pop-up** (Play is there), as on the phone (Gandalf: B). Hover or keyboard focus lifts the card; on touch the first tap lifts, the second opens the pop-up.
+2. **Selected Mosje:** clicking your own Mosje selects it (the Attacks panel shows it; a benched one shows its attacks greyed, "On de Bank"). Its pop-up: click it again once selected, right-click, long-press, or by keyboard Tab to it and press Enter twice (or Shift+F10 / the menu key). Their Mosjes: a click opens the pop-up. Targeting is unchanged (a click picks).
 3. **Where the old bars' contents went:** abilities = buttons under Retreat; pick-a-target prompt + Cancel, Setup and Game over = the bottom-left turn spot; Auto battle "Skip to the result" = the End turn spot; Op Slot / Shhh popo notes = under the PLACE label.
 4. **Switch point 1100 px.** Everything is drawn on a 1920x1080 stage and scaled with one factor, `k = min(width/1920, height/1080)`; the stage grows to fill other aspect ratios.
 5. **No borders:** the LAST TURN chip gets a soft orange glow, KO circles are fills. The empty "De Bank" / "No Place" slot keeps the design system's `.tile.empty`.

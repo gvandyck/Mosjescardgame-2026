@@ -1,7 +1,8 @@
 /* Bench v2 desktop battle: how the hand and the tiles answer (BATTLE-FACE-OFF.md).
-   Hand: hover / first tap lifts a card, a click / second tap plays it (a card you can't play opens its pop-up with the reason).
-   Your Mosje: a click selects it for the Attacks panel, a second click inspects it. Their Mosje: a click inspects.
-   Everywhere: right-click or long-press inspects. Targeting is unchanged (a click picks). */
+   Hand: hover / keyboard focus / first tap lifts a card; a click / Enter / second tap opens its pop-up (Play is there).
+   Your Mosje: a click (or Enter) selects it for the Attacks panel; a second click (Enter) on the selected one opens its pop-up.
+   Their Mosje: a click opens its pop-up. Everywhere: right-click, the keyboard's menu key (Shift+F10) or a long-press opens
+   the pop-up. Targeting is unchanged (a click picks). */
 (function (UI, E) {
   'use strict';
   const app = document.getElementById('app');
@@ -12,14 +13,12 @@
   const target = (ev) => (ev.target.closest ? ev.target.closest('#app.desk .dcard, #app.desk [data-mos]') : null);
   const dropLift = () => app.querySelectorAll('.dcard.lift').forEach((c) => c.classList.remove('lift'));
 
+  /* A click (or the second tap) opens the card pop-up, where Play is, as on the phone (Gandalf, 18 Dec: B). */
   UI.deskHandClick = function (el, ev) {
     if (UI.st.pick) return;
-    const touch = (ev && 'pointerType' in ev ? ev.pointerType : pointer) === 'touch';   // a keyboard Enter has no pointer: it plays
+    const touch = (ev && 'pointerType' in ev ? ev.pointerType : pointer) === 'touch';
     if (touch && !el.classList.contains('lift')) { dropLift(); el.classList.add('lift'); return; }
-    const s = UI.st.g, v = UI.st.viewer, c = E.handCard(s.players[v], el.dataset.uid);
-    if (!c) return;
-    if (E.inMain(s, v) && !UI.watching() && E.playInfo(s, v, c).ok) UI.flow.playHand(c.uid);
-    else UI.inspectHand(c.uid);
+    UI.inspectHand(el.dataset.uid);
   };
 
   UI.deskTile = function (uid) {

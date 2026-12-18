@@ -161,7 +161,7 @@
     },
     cancelPick: () => UI.flow.cancelPick(),
     inspectHand: (el) => { if (!UI.st.pick) UI.inspectHand(el.dataset.uid); },
-    handCard: (el, ev) => UI.deskHandClick(el, ev),   // desktop fan: click plays, right-click inspects
+    handCard: (el, ev) => UI.deskHandClick(el, ev),   // desktop fan: a tap lifts first on touch, then the pop-up
     logOpen: () => UI.deskLogOpen(),
     logClose: () => UI.deskLogClose(),
     logFilter: (el) => UI.deskLogFilter(el.dataset.v),
