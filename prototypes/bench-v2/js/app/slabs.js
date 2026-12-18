@@ -668,6 +668,7 @@
       '<div class="detail-actions"><button class="btn ' + (on ? '' : 'primary') + ' big" data-do="feature" aria-pressed="' + on + '"' + (s.listing ? ' disabled' : '') + '>' + (on ? 'Your showcase slab' : 'Make it my showcase') + '</button>' +
       (global.MosjesMarketSell && !s.ruil ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="sell"', s.listing ? 'Your listing' : 'Sell this slab') : '') +
       (global.MosjesMarketSell && !s.listing && !s.ruil ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="put-up"', 'Put up for sale') : '') +
+      (s.listing && global.MarketService ? '<button class="btn big" data-do="unlist">Cancel listing</button>' : '') +   // Gandalf, 18 Dec: cancel right here
       (global.MosjesSwapUI && !s.listing ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="swap"', 'Put up for trade') : '') +
       global.MosjesBuyUI.undo(s, 'big') +
       (global.MosjesStudioUI ? global.MosjesStudioUI.button(s) : '') + '<button class="btn big" data-do="how" aria-expanded="false">How grading works</button>' + zoomBtn() + '</div>' +
@@ -687,6 +688,7 @@
       if (b.dataset.do === 'feature' && !s.listing) { Save.changeMe((q) => { vault(q).featured = s.id; }); renderDetail(el); }
       if (b.dataset.do === 'sell') global.MosjesMarketSell.open(s.id);
       if (b.dataset.do === 'put-up') global.MosjesMarketSell.open(s.id, true);
+      if (b.dataset.do === 'unlist') unlist(el, s, b);
       if (b.dataset.do === 'swap') global.MosjesSwapUI.putUp(s.id);
       if (b.dataset.do === 'zoom') zoom(s);
       if (b.dataset.do === 'how') {
@@ -697,6 +699,16 @@
     };
   }
 
+  /* Cancel a listing right from the Vault page: the slab is yours to use again (Gandalf, 18 Dec 2026). */
+  async function unlist(el, s, b) {
+    const yes = await global.MosjesConfirm.open({ title: 'Cancel this listing?', html: '<p>The slab stays in your vault and is no longer for sale.</p>', ok: 'Cancel listing' });
+    if (!yes) return;
+    b.disabled = true;
+    const r = await global.MarketService.cancelListing(s.listing);
+    if (!el.isConnected) return;
+    if (r.error) { b.disabled = false; const note = el.querySelector('.slab-listed'); if (note) note.textContent = r.error; return; }
+    renderDetail(el);
+  }
   /* "Sell this slab" becomes "Sell for X" once the Market answers (one number, Gandalf 7 Dec). */
   function sellPrice(el, s) {
     const b = el.querySelector('[data-do="sell"]');

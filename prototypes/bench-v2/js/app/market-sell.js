@@ -1,6 +1,6 @@
 /* Bench v2 Slab Market screens, part 2: #slab-sell, the Sell sheet (from a slab in the Slab Vault: "Sell for X").
    Slab preview, ONE "Sell for X" button, high / low right now with the 7-day line, and "Put up for sale": your own
-   price (min 50), up until you cancel it or someone buys it (Gandalf, 18 Dec: no "how long"); every player can buy it (open and visible: Gandalf, 7 Dec).
+   price (min 1), up until you cancel it or someone buys it (Gandalf, 18 Dec: no "how long"); every player can buy it (open and visible: Gandalf, 7 Dec).
    A listed slab shows its listing and Cancel instead. MosjesMarketSell.open(slabId, true) opens at "Put up for sale". */
 (function (global, Shell, Save) {
   'use strict';
@@ -18,12 +18,14 @@
     el.innerHTML = '<div class="shell-page market-page sell-page">' + X().bar('Sell this slab', 'slab', 'Back to the slab') + '<p class="mk-loading">Loading…</p></div>';
     const q = await M().quote(s.id);
     if (Shell.current() !== 'slab-sell') return;
-    if (q.error) { X().say(q.error); return Shell.showNow('slabs'); }
-    const board = s.listing ? (await M().getBoard({ grade: s.grade, finish: s.finish || 'normal' })).mine.find((l) => l.id === s.listing) : null;
+    // A listed slab always gets its Cancel, even when the Market answers slowly or not at all (Gandalf, 18 Dec).
+    if (q.error && !s.listing) { X().say(q.error); return Shell.showNow('slabs'); }
+    const board = s.listing ? ((await M().getBoard({ grade: s.grade, finish: s.finish || 'normal' })).mine || []).find((l) => l.id === s.listing) || { price: null } : null;
+    if (Shell.current() !== 'slab-sell') return;
     if (st.price == null) st.price = Math.max(CFG().minListPrice, q.live);
     const BU = global.MosjesBuyUI, hold = global.MosjesBuyHold.waitLeft(s, M().now());   // bought recently (config.resaleWaitMinutes)
     const listed = board
-      ? '<section class="glass mk-listed"><p class="eyebrow">For sale</p><p>Listed for players at ' + U().coins(board.price) + '.</p>' +
+      ? '<section class="glass mk-listed"><p class="eyebrow">For sale</p><p>Listed for players' + (board.price != null ? ' at ' + U().coins(board.price) : '') + '.</p>' +
         '<button class="btn big" data-do="cancel">Cancel listing</button></section>'
       : hold ? '<section class="glass mk-listed"><p class="eyebrow">On hold</p><p>You bought this slab recently. ' + BU.wait(s, 'mk-wait', 'redraw') + '.</p>' +
         BU.button(s, 'class="btn primary big"', 'Sell this slab') + BU.undo(s, 'big') + '</section>'
@@ -40,14 +42,14 @@
         '</section>';
     el.innerHTML = '<div class="shell-page market-page sell-page">' + X().bar('Sell this slab', 'slab', 'Back to the slab') + X().msg() +
       '<div class="sell-cols"><div class="sell-stage">' + global.MosjesSlabs.slab(s, { width: 'var(--sell-w)', holo: true }) + '</div>' +
-      '<div class="sell-side">' + listed + '<section class="glass mk-pricebox"><div class="mk-hd"><h2>Last 7 days</h2>' + U().markTag(q.mark) + '</div>' +
-      '<div class="mk-graph">' + U().spark(q.line, 320, 72) + '</div><p class="mk-sub">' + esc(U().gradeText(s.grade, s.finish || 'normal')) + ' · ' + U().change(q.change) + ' today' + (q.trending ? ' · 🔥 trending' : '') + '</p></section></div></div></div>';
+      '<div class="sell-side">' + listed + (q.error ? '</div></div></div>' : '<section class="glass mk-pricebox"><div class="mk-hd"><h2>Last 7 days</h2>' + U().markTag(q.mark) + '</div>' +
+      '<div class="mk-graph">' + U().spark(q.line, 320, 72) + '</div><p class="mk-sub">' + esc(U().gradeText(s.grade, s.finish || 'normal')) + ' · ' + U().change(q.change) + ' today' + (q.trending ? ' · 🔥 trending' : '') + '</p></section></div></div></div>');
     X().ui.msg = '';
     const youGet = () => {
       const n = Math.floor(+st.price || 0), out = el.querySelector('[data-youget]');
       if (!out) return;
       out.innerHTML = n > q.maxList ? 'The highest price for this slab is ' + U().num(q.maxList) + ' coins.'
-        : n >= CFG().minListPrice ? 'You get ' + U().coins(n) + ' when someone buys it' + (n < q.sell ? ' (less than selling it now!)' : '') + '.' : 'The lowest price is ' + CFG().minListPrice + ' coins.';
+        : n >= CFG().minListPrice ? 'You get ' + U().coins(n) + ' when someone buys it' + (n < q.sell ? ' (less than selling it now!)' : '') + '.' : 'The lowest price is ' + CFG().minListPrice + (CFG().minListPrice === 1 ? ' coin.' : ' coins.');
     };
     youGet();
     const own = st.jump && el.querySelector('.mk-list');
@@ -68,7 +70,7 @@
       }
       if (b.dataset.do === 'list') {
         const n = Math.floor(+st.price || 0);
-        if (!(n >= CFG().minListPrice)) { X().say('The lowest price is ' + CFG().minListPrice + ' coins.'); return render(el); }
+        if (!(n >= CFG().minListPrice)) { X().say('The lowest price is ' + CFG().minListPrice + (CFG().minListPrice === 1 ? ' coin.' : ' coins.')); return render(el); }
         const yes = await global.MosjesConfirm.open({ title: 'List it for ' + U().num(n) + ' coins?', html: '<p>Cancel any time, no fee.</p>', ok: 'List for players' });
         if (!yes) return;
         const r = await M().listForPlayers(s.id, n);

@@ -85,7 +85,7 @@
         ['bot:npc-max', 'Trader Max', 'rich'], ['bot:npc-evi', 'Trader Evi', 'rich']
       ]
     },
-    minListPrice: 50,
+    minListPrice: 1,   // Gandalf, 18 Dec: "make 1 the minimum" (was 50)
     /* Swap: slabs for slabs between players (8 Dec, js/market/swap.js). No time limit. An offer holds at most maxSlabs
        (also in firestore.rules), and you put up at most maxUp at once. */
     swap: { maxSlabs: 5, maxUp: 6, newsKept: 20 },

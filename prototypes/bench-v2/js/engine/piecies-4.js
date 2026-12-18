@@ -43,10 +43,11 @@
     after() {}
   };
 
+  E.DIKKE_TAKS_N = 30;   // 18 Dec 2026: tripled (was 10); the bot reads it
   P['dikke-taks'] = {
     check: (s, p) => (E.mosjesOf(opp(s, p)).length ? '' : 'Your opponent has no Mosjes'),
     run(s, f) {
-      E.mosjesOf(opp(s, f.p)).forEach((m) => { if (E.putDamage(s, m, 10, f.p)) log(s, f, E.nm(m) + ' takes 10 damage.'); });
+      E.mosjesOf(opp(s, f.p)).forEach((m) => { if (E.putDamage(s, m, E.DIKKE_TAKS_N, f.p)) log(s, f, E.nm(m) + ' takes ' + E.DIKKE_TAKS_N + ' damage.'); });
       draws(s, f, 1);
     }
   };
@@ -66,6 +67,7 @@
   /* Warm Kannetje Melk, the sour twin of Kannetje Melk (Gandalf, 7 Dec 2026). The same attack lock as Lichten Uit,
      so retreating gets rid of it. No two Mosjes have attacks of equal cost; on a tie the later one counts. */
   E.dearestAttack = (m) => E.def(m).attacks.reduce((best, a) => (a.cost.length >= best.cost.length ? a : best));
+  E.WARM_MELK_N = 30;   // 18 Dec 2026: tripled (was 10); the bot reads it
   P['warm-kannetje-melk'] = {
     check(s, p) {
       const m = opp(s, p).active;
@@ -76,7 +78,7 @@
     },
     run(s, f) {
       const m = opp(s, f.p).active, name = E.dearestAttack(m).name;
-      if (E.putDamage(s, m, 10, f.p)) log(s, f, E.nm(m) + ' takes 10 damage.');
+      if (E.putDamage(s, m, E.WARM_MELK_N, f.p)) log(s, f, E.nm(m) + ' takes ' + E.WARM_MELK_N + ' damage.');
       m.lock = { name, turn: s.turn + 1, from: 'Warm Kannetje Melk' };
       log(s, f, E.nm(m) + ' can’t use ' + name + ' during its next turn.');
     }

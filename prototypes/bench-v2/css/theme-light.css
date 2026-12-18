@@ -124,10 +124,6 @@ html[data-theme=light] :is(.mk-look-in, .bh-toast, .nv-bar, .deck-mode .deck-pan
 html[data-theme=light] .st-card { filter: drop-shadow(0 8px 16px rgba(46,34,96,.25)); }
 html[data-theme=light] .fan .mc { box-shadow: 0 10px 24px rgba(46,34,96,.25); }
 
-/* Profile's switches (Animations, Look): both choices are a button you can see; the chosen one is solid. */
-html[data-theme=light] :is(.pf-anim, .pf-theme) .seg button:not(.on) { background: var(--ui-wash); }
-html[data-theme=light] :is(.pf-anim, .pf-theme) .seg button.on { background: var(--ui-text); color: #fff; }
-
 /* The Daily challenge's empty steps. */
 html[data-theme=light] .mk-steps i:not(.on) { background: rgba(34,24,72,.18); }
 

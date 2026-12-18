@@ -101,7 +101,9 @@ describe('Slab Market rules: player listings', () => {
   it('only the seller lists, cancels; never for someone else', async () => {
     await assertFails(setDoc(doc(as('two'), 'listings/x'), { slab, seller: 'sel', sellerName: 'S', price: 100, at: 1, ends: 2, status: 'open' }));
     await assertSucceeds(setDoc(doc(as('two'), 'listings/x'), { slab, seller: 'two', sellerName: 'T', price: 100, at: 1, ends: 2, status: 'open' }));
-    await assertFails(setDoc(doc(as('two'), 'listings/y'), { slab, seller: 'two', sellerName: 'T', price: 10, at: 1, ends: 2, status: 'open' }));
+    await assertFails(setDoc(doc(as('two'), 'listings/y'), { slab, seller: 'two', sellerName: 'T', price: 0, at: 1, ends: 2, status: 'open' }));
+    await assertFails(setDoc(doc(as('two'), 'listings/u'), { slab, seller: 'two', sellerName: 'T', price: -5, at: 1, status: 'open' }));
+    await assertSucceeds(setDoc(doc(as('two'), 'listings/t'), { slab, seller: 'two', sellerName: 'T', price: 1, at: 1, status: 'open' }));   // 18 Dec: 1 is the lowest
     // 18 Dec: no end time any more (up until cancelled); an end time, if sent, is still a number
     await assertSucceeds(setDoc(doc(as('two'), 'listings/z'), { slab, seller: 'two', sellerName: 'T', price: 100, at: 1, status: 'open' }));
     await assertFails(setDoc(doc(as('two'), 'listings/w'), { slab, seller: 'two', sellerName: 'T', price: 100, at: 1, ends: 'never', status: 'open' }));

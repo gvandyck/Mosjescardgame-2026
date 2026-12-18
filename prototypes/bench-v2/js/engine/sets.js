@@ -22,9 +22,10 @@
     return fits.length ? Math.min.apply(null, fits.map((m) => E.toolCost(s, inst, m))) : E.def(inst).cost || 0;
   };
 
-  /* Places for a friend. Boost: their attacks do +n. Guard: they take 10 less damage from attacks. */
-  E.FRIEND_PLACE = { 'de-box': { who: ['Gandoe'], n: 20 }, 'eendjes-voeren': { who: ['Michelle'], n: 20 },
-    'silverstone': { who: ['Chris', 'Cless', 'West', 'Gandoe'], n: 10 }, 'de-daken': { who: ['West'], n: 10 }, 'obby-1': { who: ['West', 'Ronald', 'Gandoe'], n: 10 } };
+  /* Places for a friend. Boost: their attacks do +n. Guard: they take 30 less damage from attacks. */
+  E.FRIEND_PLACE = { 'de-box': { who: ['Gandoe'], n: 60 }, 'eendjes-voeren': { who: ['Michelle'], n: 60 },
+    'silverstone': { who: ['Chris', 'Cless', 'West', 'Gandoe', 'Ronald'], n: 30 }, 'de-daken': { who: ['West'], n: 30 }, 'obby-1': { who: ['West', 'Ronald', 'Gandoe'], n: 30 } };
+  E.GUARD_N = 30;   // 18 Dec 2026: tripled (was 10)
   E.GUARD_PLACE = { 'rugby-training': ['Alyssa'], 'de-cockpit': ['Coert'], 'obby-keuken': ['Ronald'], 'obby-2': ['Chris', 'Gandoe'] };
   /* Places that only help a player with that friend in play (the bot reads this). */
   E.PLACE_FRIENDS = { 'terras-aad': ['Aad'], 'punto-banco': ['Jeffrey'], 'homeschool': ['Cless'], 'circuit-zandvoort': ['West'],
@@ -33,16 +34,16 @@
   /* Damage maths (damage.js calls these). add / sub: (label, n). */
   E.setBoosts = function (s, att, pl, add) {
     att.tools.forEach((t) => {
-      if (t.id === 'racestuur' && E.isFriend(att, ['West'])) add('Racestuur', 10);
-      if (t.id === 'jeffreys-plates' && E.isFriend(att, ['Jeffrey'])) add("Jeffrey's Plates", 20);
+      if (t.id === 'racestuur' && E.isFriend(att, ['West'])) add('Racestuur', 30);
+      if (t.id === 'jeffreys-plates' && E.isFriend(att, ['Jeffrey'])) add("Jeffrey's Plates", 60);
     });
-    if (att.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(att, ['Gandoe'])) add('Shadowboxen', 10);
+    if (att.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(att, ['Gandoe'])) add('Shadowboxen', 30);
     if (E.def(att).id === 'fps-west' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Coert']))) add('Coert in play', 10);
-    if (E.placeIs(s, 'youris-woonkamer') && E.isFriend(att, ['Youri']) && att.movedUp) add("Youri's Woonkamer", 10);
+    if (E.placeIs(s, 'youris-woonkamer') && E.isFriend(att, ['Youri']) && att.movedUp) add("Youri's Woonkamer", 30);
   };
   E.setGuards = function (s, def, sub) {
-    def.tools.forEach((t) => { if (t.id === 'senor-wests-sombrero' && E.isFriend(def, ['West'])) sub("Señor West's Sombrero", 10); });
-    if (s.place && E.GUARD_PLACE[s.place.id] && E.isFriend(def, E.GUARD_PLACE[s.place.id])) sub(E.nm(s.place), 10);
+    def.tools.forEach((t) => { if (t.id === 'senor-wests-sombrero' && E.isFriend(def, ['West'])) sub("Señor West's Sombrero", 30); });
+    if (s.place && E.GUARD_PLACE[s.place.id] && E.isFriend(def, E.GUARD_PLACE[s.place.id])) sub(E.nm(s.place), E.GUARD_N);
   };
 
   /* Retreat: Perfect stepchart (a Chris: 0), Gekke Vogels (a Jisca: 0), Grip-schoenen (a West: 1 less each). */
@@ -83,13 +84,13 @@
     });
   };
 
-  /* Rugbybal: when an Alyssa attacks, 10 damage on 1 of their Mosjes on de Bank (attack.js, after the attack's own effects). */
+  /* Rugbybal: when an Alyssa attacks, 30 damage on 1 of their Mosjes on de Bank (attack.js, after the attack's own effects). */
   E.rugbybal = function (s, p, att, target) {
     const bench = s.players[E.other(p)].bench;
     if (!E.isFriend(att, ['Alyssa']) || !bench.length) return;
     for (let i = 0; i < has(att, 'rugbybal'); i++) {
       const t = bench.find((m) => m.uid === target) || bench[0];
-      if (E.putDamage(s, t, 10, p)) E.log(s, 'Rugbybal: ' + E.nm(t) + ' (de Bank) takes 10 damage.', { p });
+      if (E.putDamage(s, t, 30, p)) E.log(s, 'Rugbybal: ' + E.nm(t) + ' (de Bank) takes 30 damage.', { p });
     }
   };
   E.needsRugbybal = (s, p, m) => has(m, 'rugbybal') > 0 && E.isFriend(m, ['Alyssa']) && s.players[E.other(p)].bench.length > 0;

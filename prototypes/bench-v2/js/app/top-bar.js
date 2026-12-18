@@ -1,6 +1,6 @@
 /* Bench v2: the desktop top bar, the same on every main screen (Gandalf, 7 Dec 2026: "on desktop when clicking on the
-   top menu, it disappears on other pages"): logo, main menu, Card index, coins, you, Sign out. The Lobby draws it inside
-   its own page (dashboard.js); every other screen gets it in #app-nav (app-nav.js). Phones keep the bottom menu.
+   top menu, it disappears on other pages"): logo, main menu, Card index, coins, you (your menu: Profile, settings, Sign out;
+   me-menu.js). The Lobby draws it inside its own page (dashboard.js); every other screen gets it in #app-nav (app-nav.js). Phones keep the bottom menu.
    Looks: .dash-top in css/screens/dashboard.css, plus css/desktop-nav.css. */
 (function (global, Shell, Save) {
   'use strict';
@@ -12,14 +12,12 @@
 
   /* The bar for this route: the page you are on is marked (a menu tab, your name, or Card index). */
   function html(route) {
-    const esc = Shell.esc, p = Save.current(), index = global.MosjesCardIndex;
+    const p = Save.current(), index = global.MosjesCardIndex;
     const me = route === 'profile' || route === 'friend-profile';
     return '<header class="glass topbar dash-top">' +
       '<a class="dash-logo" href="#dashboard" aria-label="MOSJES: go to Home"><img src="img/card/obby-mark.svg" alt="" width="33" height="48"></a>' + global.MosjesNav.html(route) + (index ? index.link(route === 'card-index') : '') + (global.MosjesBattlesPage ? global.MosjesBattlesPage.link(route === 'battles') : '') +
       coinChip(Save.me().coins) +
-      '<a class="who' + (me ? ' here" aria-current="page' : '') + '" href="#profile" aria-label="Your profile: ' + esc(p.name) + '">' + global.MosjesPics.mine(p.name) +
-      '<span class="who-name"><b>' + esc(p.name) + '</b></span></a>' +
-      '<button class="btn link" data-do="switch">' + (Save.mode === 'cloud' ? 'Sign out' : 'Switch player') + '</button></header>';
+      global.MosjesMeMenu.chip(p.name, global.MosjesPics.mine(p.name), me) + '</header>';   // Profile, settings and Sign out: js/app/me-menu.js
   }
 
   /* The bar outside the page keeps its coins up to date with every change on the page below it. */

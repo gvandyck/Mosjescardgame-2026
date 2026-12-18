@@ -15,9 +15,10 @@ describe('Batch 3', () => {
     s = choose(s, s.queue[0].options[0]);
     expect(s.players[0].hand.map((c: any) => c.id)).toEqual(['gym']);
   });
-  it('Obby keuken: a Ronald takes 10 less damage from attacks', () => {
-    expect(dmg(board({ active: mos('jeffrey-strongman', ['P']) }, { active: mos('ronald-master-chef') }, at('obby-keuken')))).toBe(10);
-    expect(dmg(board({ active: mos('jeffrey-strongman', ['P']) }, { active: mos('alyssa-bulldozer') }, at('obby-keuken')))).toBe(20);
+  it('Obby keuken: a Ronald takes 30 less damage from attacks (18 Dec: was 10)', () => {
+    const big = (s: any) => E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total;   // Deadlift 60
+    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('ronald-master-chef') }, at('obby-keuken')))).toBe(30);
+    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('alyssa-bulldozer') }, at('obby-keuken')))).toBe(60);
   });
   it('Grip-schoenen: a West’s retreat costs 1 less', () => {
     const s = board({ active: mos('coert-kasteluck', []), bench: [JEFF()] }, { active: JEFF() });
@@ -25,14 +26,14 @@ describe('Batch 3', () => {
     expect(E.retreatCost(mos('fps-west', [], 0, ['grip-schoenen']))).toBe(0);
     expect(E.retreatCost(s.players[0].active)).toBe(2);
   });
-  it('De Daken: attacks by a West do +10', () => {
+  it('De Daken: attacks by a West do +30 (18 Dec: was +10)', () => {
     expect(dmg(board({ active: mos('martin-senor-west', ['P', 'P', 'P']) }, { active: JEFF() }, at('de-daken')))).toBe(0);   // Siësta: no damage
     const s = board({ active: mos('parkour-west', ['P']) }, { active: JEFF() }, at('de-daken'));
-    expect(dmg(s)).toBe(20);
+    expect(dmg(s)).toBe(40);
     expect(dmg(board({ active: mos('gandoe-destroyer', ['P']) }, { active: JEFF() }, at('de-daken')))).toBe(20);
   });
-  it('Racestuur: a West’s attacks do +10', () => {
-    expect(dmg(board({ active: mos('martin-precision-driver', ['D'], 0, ['racestuur']) }, { active: JEFF() }))).toBe(30);
+  it('Racestuur: a West’s attacks do +30 (18 Dec: was +10)', () => {
+    expect(dmg(board({ active: mos('martin-precision-driver', ['D'], 0, ['racestuur']) }, { active: JEFF() }))).toBe(50);
   });
   it('Track Highscore: with a West in play, draw 1', () => {
     let s = board({ active: mos('fps-west'), hand: ['track-highscore'] }, { active: JEFF() });
@@ -60,11 +61,11 @@ describe('Batch 3', () => {
     k = E.apply(k, { type: 'promote', uid: k.players[1].bench[0].uid });
     expect(k.players[1].hand.length).toBe(before + 2);   // Youri's Beta + the turn draw
   });
-  it('Youri’s Woonkamer: a Youri that moved up this turn does +10', () => {
+  it('Youri’s Woonkamer: a Youri that moved up this turn does +30 (18 Dec: was +10)', () => {
     const s = board({ active: mos('youri-speedrunner', ['D']) }, { active: JEFF() }, at('youris-woonkamer'));
     expect(dmg(s)).toBe(20);
     s.players[0].active.movedUp = true;
-    expect(dmg(s)).toBe(20 + 30 + 10);   // World Record Run +30 for moving up, Woonkamer +10
+    expect(dmg(s)).toBe(20 + 30 + 30);   // World Record Run +30 for moving up, Woonkamer +30
   });
   it('Perron: at the start of each player’s turn their Active heals 30 (18 Dec)', () => {
     let s = board({ active: JEFF() }, { active: mos('ming-natural', [], 60) }, at('perron'));
@@ -84,7 +85,7 @@ describe('Batch 4', () => {
     expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'piecie', player: 1, options: ['kanji-flashcards'] });
     s = respond(s, 'kanji-flashcards');
     expect(s.players[1].hand).toHaveLength(1);
-    expect(s.players[0].active.boosts).toEqual([['Super Saiyan Mos', 30]]);
+    expect(s.players[0].active.boosts).toEqual([['Super Saiyan Mos', 60]]);
     const none = board({ active: JEFF(), hand: ['super-saiyan-mos'] }, { active: mos('ming-natural'), hand: ['kanji-flashcards'] });
     none.players[0].active.energy = [{ uid: 'e1', id: 'energy-physical' }];
     expect(play(none, 'super-saiyan-mos').queue).toHaveLength(0);
@@ -130,8 +131,9 @@ describe('Batch 4', () => {
     expect(go(5)).toBe(2);
     expect(go(4)).toBe(1);
   });
-  it('Señor West’s Sombrero: a West takes 10 less damage from attacks', () => {
-    expect(dmg(board({ active: mos('jeffrey-strongman', ['P']) }, { active: mos('parkour-west', [], 0, ['senor-wests-sombrero']) }))).toBe(10);
+  it('Señor West’s Sombrero: a West takes 30 less damage from attacks (18 Dec: was 10)', () => {
+    const s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('parkour-west', [], 0, ['senor-wests-sombrero']) });
+    expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total).toBe(30);   // Deadlift 60 − 30
   });
   it('Those Eyelashes Tho...: with a West in play, cancel their Snelle (their Jensen! is cancelled, your Piecie works)', () => {
     let s = board({ active: mos('martin-senor-west', ['P', 'P']), hand: ['super-saiyan-mos', 'those-eyelashes-tho'] }, { active: mos('ming-natural', ['C']), hand: ['jensen'] });
@@ -139,7 +141,7 @@ describe('Batch 4', () => {
     s = respond(s, 'jensen');
     expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'snelle', player: 0, options: ['those-eyelashes-tho'] });
     s = respond(s, 'those-eyelashes-tho');
-    expect(s.players[0].active.boosts).toEqual([['Super Saiyan Mos', 30]]);
+    expect(s.players[0].active.boosts).toEqual([['Super Saiyan Mos', 60]]);
     expect(log(s)).toMatch(/Those Eyelashes Tho\.\.\.: Jensen! is cancelled/);
     let n = board({ active: mos('ming-natural', ['C', 'C']), hand: ['super-saiyan-mos', 'those-eyelashes-tho'] }, { active: mos('ming-natural', ['C']), hand: ['jensen'] });
     n = respond(play(n, 'super-saiyan-mos', { pay: [n.players[0].active.energy[0].uid] }), 'jensen');

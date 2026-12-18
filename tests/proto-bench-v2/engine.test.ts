@@ -72,16 +72,16 @@ describe('Paying costs with attached Energy (RULES.md §6)', () => {
     const target = s.players[1].bench[0].uid;
     const s2 = E.apply(s, { type: 'play', uid: s.players[0].hand[0].uid, target, pay: [] });
     expect(s2.players[0].active.energy.length).toBe(0);
-    expect(s2.players[1].bench[0].damage).toBe(20);
+    expect(s2.players[1].bench[0].damage).toBe(60);   // Kleine Taks (18 Dec: was 20)
     expect(s2.players[0].discard.map((c: any) => c.id).sort()).toEqual([EN.P, 'kleine-taks'].sort());
   });
 });
 
 describe('Damage maths (RULES.md §7)', () => {
-  it('adds Gym and Weakness, then subtracts Iron Tuk', () => {
+  it('adds Gym (+30 since 18 Dec) and Weakness, then subtracts Iron Tuk', () => {
     const s = board({ active: mos('jeffrey-strongman', [EN.P]) }, { active: mos('gandoe-cloude-wizard') }, { place: { uid: 'x', id: 'gym', owner: 0 } });
     const c = E.calcAttack(s, s.players[0].active, s.players[1].active, 0);
-    expect(c.total).toBe(20 + 10 + 20);
+    expect(c.total).toBe(20 + 30 + 20);
     const s2 = board({ active: mos('ronald-dr-phill-osoof', [EN.C]) }, { active: mos('michelle-iron-tuk') });
     expect(E.calcAttack(s2, s2.players[0].active, s2.players[1].active, 0).total).toBe(20 + 20 - 10);
   });

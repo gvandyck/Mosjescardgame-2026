@@ -187,7 +187,7 @@
       if (s.ruil) return fail('A Traded Slab is not for sale.');
       if (s.listing) return fail('This slab is already listed.');
       if (holdMsg(s)) return fail(holdMsg(s));
-      if (!(price >= C().minListPrice)) return fail('The lowest price is ' + C().minListPrice + ' coins.');
+      if (!(price >= C().minListPrice)) return fail('The lowest price is ' + C().minListPrice + (C().minListPrice === 1 ? ' coin.' : ' coins.'));
       if (price > global.MosjesResale.maxList(quote(s))) return fail('The highest price for this slab is ' + global.MosjesResale.maxList(quote(s)) + ' coins.');
       const l = { id: 'l' + W.now().toString(36) + Math.random().toString(36).slice(2, 6), slab: bare(s), seller: p.id, sellerName: p.name, price, at: W.now() };
       Save.changeMe((x) => { const y = slabOf(x, slabId); B().close(x); y.listing = l.id; if (x.slabVault && x.slabVault.featured === slabId) x.slabVault.featured = null; });
@@ -198,9 +198,9 @@
     cancelListing(listingId) {
       W.tick();
       const st = W.load(), p = me(), l = st.listings.find((x) => x.id === listingId);
-      if (!l || !p || l.seller !== p.id) return fail('That listing is not yours or is gone.');
-      st.listings = st.listings.filter((x) => x !== l);
-      Save.changeMe((x) => { const y = slabOf(x, l.slab.id); if (y) delete y.listing; });
+      if (!p || (l && l.seller !== p.id)) return fail('That listing is not yours.');
+      st.listings = st.listings.filter((x) => x !== l);   // already gone: only unlock the slab, so it is never stuck
+      Save.changeMe((x) => { x.slabs.forEach((y) => { if (y.listing === listingId) delete y.listing; }); });
       W.save();
       return ok({ cancelled: true });
     },

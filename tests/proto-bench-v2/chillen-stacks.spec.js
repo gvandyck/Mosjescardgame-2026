@@ -1,10 +1,11 @@
-// Laat me chillen! stacks (Gandalf, 15 Dec 2026): two copies in one turn = 40 less damage, and the board says so.
+// Laat me chillen! stacks (Gandalf, 15 Dec 2026): two copies in one turn = 120 less damage
+// (60 each since 18 Dec 2026, was 20), and the board says so.
 // Until then the second copy did nothing (debug report of 9 Dec, seed 78190).
 import { test, expect } from '@playwright/test';
 
 test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
 
-test('two Laat me chillen! in one turn: the Active shows −40, and the attack does 40 less', async ({ page }) => {
+test('two Laat me chillen! in one turn: the Active shows −120, and the attack does 120 less', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('/prototypes/bench-v2/index.html?local');
@@ -30,10 +31,10 @@ test('two Laat me chillen! in one turn: the Active shows −40, and the attack d
     return { ok, before, after: calc.total, line: E.mathLine(calc), status: String(UI.status(UI.st.g, UI.st.g.players[0].active)) };
   });
   expect(out.ok).toEqual([true, true]);
-  expect(out.before - out.after).toBe(40);
-  expect(out.line).toContain('− Laat me chillen! ×2 40');
-  expect(out.status).toContain('−40 next turn');
-  await expect(page.locator('#app')).toContainText('−40 next turn');
+  expect(out.after).toBe(Math.max(0, out.before - 120));   // Deadlift 60: nothing gets through
+  expect(out.line).toContain('− Laat me chillen! ×2 120');
+  expect(out.status).toContain('−120 next turn');
+  await expect(page.locator('#app')).toContainText('−120 next turn');
   expect(errors).toEqual([]);
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
 });
