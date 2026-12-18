@@ -9,10 +9,10 @@ const dmg = (s: any) => E.calcAttack(s, s.players[0].active, s.players[1].active
 const en = (n: number) => Array.from({ length: n }, () => 'P');
 
 describe('Batch 5: Substances', () => {
-  it('A Mili: 1–2 puts 10 damage on your Active, 3–6 gives +20 this turn', () => {
+  it('Dubbeltje: 1–2 puts 10 damage on your Active, 3–6 gives +20 this turn', () => {
     const go = (d: number) => withDice([d], () => play(board({ active: JEFF(), hand: ['a-mili'] }, { active: JEFF() }), 'a-mili')).players[0].active;
     expect(go(2)).toMatchObject({ damage: 10, boosts: [] });
-    expect(go(3)).toMatchObject({ damage: 0, boosts: [['A Mili', 20]] });
+    expect(go(3)).toMatchObject({ damage: 0, boosts: [['Dubbeltje', 20]] });
   });
   it('Straffoe: 20 on their Active, 10 on yours', () => {
     const s = play(board({ active: JEFF(), hand: ['straffoe'] }, { active: JEFF() }), 'straffoe');

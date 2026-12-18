@@ -48,14 +48,14 @@
     after(s, f) { if (E.hits(f)) draws(s, f, 1); else log(s, f, 'Boosterpackkie: no extra card.'); }
   };
 
-  /* A Mili: 1–2 bad, 3–6 good (a "hit" is 3+, so a reroll keeps the good side). */
+  /* Dubbeltje: 1–2 bad, 3–6 good (a "hit" is 3+, so a reroll keeps the good side). */
   P['a-mili'] = {
     check: (s, p) => (s.players[p].active ? '' : 'No Active'),
-    run(s, f) { f.stage = 'kanhet'; E.rollDice(s, 1, 3, 'A Mili'); },
+    run(s, f) { f.stage = 'kanhet'; E.rollDice(s, 1, 3, 'Dubbeltje'); },
     after(s, f) {
       const a = s.players[f.p].active;
       if (!a) return;
-      if (E.hits(f)) { a.boosts.push(['A Mili', 20]); log(s, f, E.nm(a) + '’s attacks do +20 this turn.'); }
+      if (E.hits(f)) { a.boosts.push(['Dubbeltje', 20]); log(s, f, E.nm(a) + '’s attacks do +20 this turn.'); }
       else if (E.putDamage(s, a, 10, f.p)) log(s, f, E.nm(a) + ' takes 10 damage.');
     }
   };
