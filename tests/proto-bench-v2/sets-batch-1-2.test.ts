@@ -165,7 +165,7 @@ describe('Batch 2', () => {
     t = attack(t, 1);
     expect(t.players[0].hand).toHaveLength(0);
   });
-  it('Silverstone: a Chris, Cless, West or Gandoe does +30 (18 Dec: was +10); others don’t', () => {
+  it('Silverstone: a Chris, Cless, West, Gandoe or Ronald does +30 (18 Dec: was +10); others don’t', () => {
     const place = { place: { uid: 'pl', id: 'silverstone', owner: 1 } };
     const calc = (id: string, en: string[]) => { const s = board({ active: mos(id, en) }, { active: JEFF() }, place); return E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total; };
     expect(calc('gandoe-destroyer', ['P'])).toBe(50);
@@ -173,6 +173,10 @@ describe('Batch 2', () => {
     expect(calc('cless-grinder', ['D'])).toBe(60);
     expect(calc('azn-cless-wild-card', ['P'])).toBe(50);
     expect(calc('jeffrey-strongman', ['P'])).toBe(20);
+  });
+  it('Silverstone: a Ronald does +30 too (Gandalf, 18 Dec: "he was there a lot too")', () => {
+    const at = (pl: object) => { const s = board({ active: mos('ronald-master-chef', ['P', 'P', 'P']) }, { active: JEFF() }, pl); return E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total; };
+    expect(at({ place: { uid: 'pl', id: 'silverstone', owner: 1 } }) - at({})).toBe(30);
   });
 });
 

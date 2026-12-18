@@ -29,7 +29,7 @@ const CARDS: Record<string, any[]> = {
   'punto-banco': ['place', undefined, undefined, null, "Once during each player's turn, a player with a Jeffrey in play may discard 1 card. If they do, they draw 1."],
   'lucky-coin': ['snelle', undefined, 0, null, 'When one of your Jeffreys rolls dice for an attack: roll 1 of those dice again.'],
   'autoclicker': ['piecie', T, 1, 'Jeffrey', 'Attach to a Jeffrey. At the end of your turn, if he did not attack this turn: draw 1.'],
-  'silverstone': ['place', undefined, undefined, null, 'Attacks by a Chris, Cless, West or Gandoe do +30.'],
+  'silverstone': ['place', undefined, undefined, null, 'Attacks by a Chris, Cless, West, Gandoe or Ronald do +30.'],
   'zwoele-ming-power': ['piecie', 'Trick', 0, 'Ming', 'Play only with a Ming in play. Search your deck for a Place, show it and put it into your hand. Shuffle your deck.'],
   'obby-keuken': ['place', undefined, undefined, null, 'A Ronald takes 30 less damage from attacks.'],
   'grip-schoenen': ['piecie', T, 1, 'West', 'Attach to a West. His retreat costs 1 less.'],
