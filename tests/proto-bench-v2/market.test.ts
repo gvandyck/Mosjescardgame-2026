@@ -208,7 +208,7 @@ describe('selling and buying', () => {
   it('a listed slab is locked: no quick sell, no second listing, no trade; the showcase drops it; cancel frees it; no end: still listed a month later (18 Dec)', async () => {
     const s = giveSlab({ cardId: 'kannetje-melk', grade: 9 });
     Save.changeMe((p: any) => { p.slabVault = { featured: s.id, open: null, cert: 1 }; });
-    expect((await M.listForPlayers(s.id, 49, 3)).error).toMatch(/lowest price/);
+    expect((await M.listForPlayers(s.id, 0, 3)).error).toMatch(/lowest price is 1 coin\./);   // 18 Dec: 1 is the lowest price
     const l = (await M.listForPlayers(s.id, 300, 3)).listing;
     expect(me().slabs[0].listing).toBe(l.id);
     expect(me().slabVault.featured).toBe(null);

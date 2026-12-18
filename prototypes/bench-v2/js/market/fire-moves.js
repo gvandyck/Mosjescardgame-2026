@@ -71,7 +71,7 @@
         if (s.ruil) F.stop('A Traded Slab is not for sale.');
         if (s.listing) F.stop('This slab is already listed.');
         if (F.holdMsg(c, s)) F.stop(F.holdMsg(c, s));
-        if (!(price >= C().minListPrice)) F.stop('The lowest price is ' + C().minListPrice + ' coins.');
+        if (!(price >= C().minListPrice)) F.stop('The lowest price is ' + C().minListPrice + (C().minListPrice === 1 ? ' coin.' : ' coins.'));
         const most = global.MosjesResale.maxList(F.price(F.view(), s.cardId, s.grade, s.finish, c.now));
         if (price > most) F.stop('The highest price for this slab is ' + most + ' coins.');
         const ref = F.fs().doc(F.col('listings'));

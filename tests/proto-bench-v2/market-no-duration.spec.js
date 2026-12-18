@@ -65,6 +65,26 @@ for (const [label, use] of [['phone', PHONE], ['desktop', DESK]]) {
       expect(errors).toEqual([]);
     });
 
+    test('the lowest price is 1 coin (Gandalf, 18 Dec: "make 1 the minimum"): 0 is refused, 1 is listed', async ({ page }) => {
+      const errors = await seeded(page);
+      await page.evaluate(() => window.MosjesSlabs.open('g1'));
+      await page.locator('#screen [data-do=put-up]').click();
+      await expect(page.locator('#screen .mk-pricefld span')).toContainText('Your price (1 to');
+      await page.locator('#screen [data-price]').fill('0');
+      await expect(page.locator('#screen [data-youget]')).toContainText('The lowest price is 1 coin.');
+      await page.locator('#screen [data-do=list]').click();
+      await expect(page.locator('#screen .mk-msg')).toContainText('The lowest price is 1 coin.');
+      expect((await page.evaluate(() => window.MarketService.listForPlayers('g1', 0))).error).toMatch(/lowest price is 1 coin\./);
+      await page.locator('#screen [data-price]').fill('1');
+      await expect(page.locator('#screen [data-youget]')).toContainText('when someone buys it');
+      await page.locator('#screen [data-do=list]').click();
+      await page.locator('.mk-confirm [data-c=yes]').click();
+      await expect(page.locator('#screen .mk-listed')).toContainText('Listed for players at');
+      const l = await page.evaluate(() => window.MosjesMarketWorld.load().listings.find((x) => x.slab.id === 'g1'));
+      expect(l.price).toBe(1);
+      expect(errors).toEqual([]);
+    });
+
     test('the Vault page of a listed slab has its own Cancel listing (Gandalf, 18 Dec: "i cant seem to cancel this")', async ({ page }) => {
       const errors = await seeded(page);
       await page.evaluate(() => window.MosjesSlabs.open('g2'));

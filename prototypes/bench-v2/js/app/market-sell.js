@@ -1,6 +1,6 @@
 /* Bench v2 Slab Market screens, part 2: #slab-sell, the Sell sheet (from a slab in the Slab Vault: "Sell for X").
    Slab preview, ONE "Sell for X" button, high / low right now with the 7-day line, and "Put up for sale": your own
-   price (min 50), up until you cancel it or someone buys it (Gandalf, 18 Dec: no "how long"); every player can buy it (open and visible: Gandalf, 7 Dec).
+   price (min 1), up until you cancel it or someone buys it (Gandalf, 18 Dec: no "how long"); every player can buy it (open and visible: Gandalf, 7 Dec).
    A listed slab shows its listing and Cancel instead. MosjesMarketSell.open(slabId, true) opens at "Put up for sale". */
 (function (global, Shell, Save) {
   'use strict';
@@ -49,7 +49,7 @@
       const n = Math.floor(+st.price || 0), out = el.querySelector('[data-youget]');
       if (!out) return;
       out.innerHTML = n > q.maxList ? 'The highest price for this slab is ' + U().num(q.maxList) + ' coins.'
-        : n >= CFG().minListPrice ? 'You get ' + U().coins(n) + ' when someone buys it' + (n < q.sell ? ' (less than selling it now!)' : '') + '.' : 'The lowest price is ' + CFG().minListPrice + ' coins.';
+        : n >= CFG().minListPrice ? 'You get ' + U().coins(n) + ' when someone buys it' + (n < q.sell ? ' (less than selling it now!)' : '') + '.' : 'The lowest price is ' + CFG().minListPrice + (CFG().minListPrice === 1 ? ' coin.' : ' coins.');
     };
     youGet();
     const own = st.jump && el.querySelector('.mk-list');
@@ -70,7 +70,7 @@
       }
       if (b.dataset.do === 'list') {
         const n = Math.floor(+st.price || 0);
-        if (!(n >= CFG().minListPrice)) { X().say('The lowest price is ' + CFG().minListPrice + ' coins.'); return render(el); }
+        if (!(n >= CFG().minListPrice)) { X().say('The lowest price is ' + CFG().minListPrice + (CFG().minListPrice === 1 ? ' coin.' : ' coins.')); return render(el); }
         const yes = await global.MosjesConfirm.open({ title: 'List it for ' + U().num(n) + ' coins?', html: '<p>Cancel any time, no fee.</p>', ok: 'List for players' });
         if (!yes) return;
         const r = await M().listForPlayers(s.id, n);

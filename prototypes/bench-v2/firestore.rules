@@ -292,7 +292,7 @@ service cloud.firestore {
         && request.resource.data.seller == request.auth.uid && request.resource.data.status == 'open'
         && shortName(request.resource.data.sellerName)
         && (!('ends' in request.resource.data) || request.resource.data.ends is number)   // 18 Dec: no end time any more; old games still send one
-        && request.resource.data.price is int && request.resource.data.price >= 50 && validSlab(request.resource.data.slab)
+        && request.resource.data.price is int && request.resource.data.price >= 1 && validSlab(request.resource.data.slab)   // 18 Dec: lowest price 1 (was 50)
         && notRuil(request.resource.data.slab);   // coin sinks: a Traded Slab is never listed
       allow update: if marketOpen() && signedIn() && (
         (resource.data.status == 'open' && resource.data.seller != request.auth.uid && !recalledCard(resource.data.slab.cardId)

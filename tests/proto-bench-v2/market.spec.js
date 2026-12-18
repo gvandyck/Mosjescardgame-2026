@@ -130,8 +130,8 @@ test.describe('desktop 1920x1080', () => {
     await page.locator('#screen [data-do=put-up]').click();
     await expect(page.locator('#screen .mk-list h2')).toHaveText('Put up for sale');
     await expect(page.locator('#screen [data-price]')).toBeVisible();
-    await page.locator('#screen [data-price]').fill('40');
-    await expect(page.locator('#screen [data-youget]')).toContainText('lowest price is 50');
+    await page.locator('#screen [data-price]').fill('0');
+    await expect(page.locator('#screen [data-youget]')).toContainText('lowest price is 1 coin.');
     await page.locator('#screen [data-price]').fill('400');
     await expect(page.locator('#screen [data-youget]')).toContainText('You get');
     await page.locator('#screen [data-do=list]').click();
