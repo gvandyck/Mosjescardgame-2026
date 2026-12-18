@@ -719,7 +719,8 @@
     if (!s) return;
     if (!global.MosjesMarketLook) { open(id); return; }
     const BU = global.MosjesBuyUI;   // bought just now: the time left and the Undo (7 Dec)
-    global.MosjesMarketLook.open(s, { title: 'Your Slab Vault', zoom: true, note: BU ? BU.wait(s) + ' ' + BU.undo(s) : '', action: { label: 'Open in Slab Vault', run: () => open(id) } });
+    const W = global.MosjesWorth, worth = W && W.ready() ? W.slab(s) : 0;   // the Profile's number for it (18 Dec)
+    global.MosjesMarketLook.open(s, { title: 'Your Slab Vault', zoom: true, worth, note: BU ? BU.wait(s) + ' ' + BU.undo(s) : '', action: { label: 'Open in Slab Vault', run: () => open(id) } });
   }
   /* Open one slab's detail (Collection and Dashboard call this). */
   function open(id) {
