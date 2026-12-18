@@ -6,7 +6,8 @@
   E.ATTACK_DICE = {
     'Hocus Pocus': { n: 3, need: 4, per: 20 }, 'Stepchart': { n: 3, need: 4, per: 20 }, 'Kattenknuffel': { n: 1, need: 4, bonus: 20 },
     'Full Combo': { combo: 5, n: 5, need: 4, per: 20, base: 20 }, 'Over Alle Daken': { n: 1, need: 4 }, 'Dubbel of Niks': { n: 1, need: 4 }, 'Scroll Gokken': { n: 1, need: 4 },
-    'Wild Card': { n: 3, need: 4, per: 20 }, 'God Pack': { n: 3, need: 4, per: 20, base: 20, reveal: true }   // God Pack: shows cards, no dice (sets-attacks.js)
+    'Wild Card': { n: 3, need: 4, per: 20 }, 'God Pack': { n: 3, need: 4, per: 20, base: 20, reveal: true },   // God Pack: shows cards, no dice (sets-attacks.js)
+    'Drop de Beat': { n: 3, need: 4, atLeast: 2, big: 90, small: 10 }   // DJ 80/20 (Gandalf 19 Dec 2026): 2+ hits = 90, otherwise 10
   };
   /* Two attacks share a name but not an effect (Gandalf 5 Dec 2026: keep both names): the card picks which one it is. */
   const SAME_NAME = { 'chris-widestance/Stepchart': 'Stepchart (Widestance)' };
@@ -18,6 +19,8 @@
   E.TYPE_PLACE_N = 30;   // Gym, Woonkamer, Het Podium: +30 (18 Dec 2026, was +10)
   E.PET_CUT = { base: 20, fan: 30 };   // 18 Dec 2026: was 10 / 20 (not 3×: the sim made Sterke Jongens too strong)
   E.petReduction = (petId, m) => (E.isFriend(m, PETS[petId]) ? E.PET_CUT.fan : E.PET_CUT.base);
+  /* Is a Michelle, Iron Tuk in play on the same side as Mosje m? */
+  const hasTuk = (s, m) => { const o = E.findMos(s, m.uid); return !!o && E.mosjesOf(s.players[o.p]).some((x) => x.id === 'michelle-iron-tuk'); };
   const base = (atk) => (typeof atk.damage === 'number' ? atk.damage : parseInt(atk.damage, 10) || 0);
 
   /* Damage maths for one attack, in RULES.md §7 order. opts: { hits (dice hits; undefined = preview), protector }.
@@ -25,10 +28,11 @@
   E.calcAttack = function (s, att, def, atkIndex, opts) {
     opts = opts || {};
     const atk = E.def(att).attacks[atkIndex], dice = E.diceOf(att, atk);
-    const rolls = dice && (dice.per || dice.bonus);
+    const rolls = dice && (dice.per || dice.bonus || dice.atLeast);
     if (rolls && (opts.hits === undefined || opts.hits === null)) {
       const lo = calc(s, att, def, atkIndex, 0, opts), hi = calc(s, att, def, atkIndex, dice.n, opts);
-      return Object.assign(lo, { total: null, range: [lo.total, hi.total], ko: lo.ko, canKo: hi.ko });
+      /* either: one of two numbers, not a range (Drop de Beat shows "10/90"). */
+      return Object.assign(lo, { total: null, range: [lo.total, hi.total], either: !!dice.atLeast, ko: lo.ko, canKo: hi.ko });
     }
     return calc(s, att, def, atkIndex, opts.hits || 0, opts);
   };
@@ -38,8 +42,9 @@
     const hp = E.hpLeft(def);
     if (atk.damage === undefined) return { total: 0, parts: [[atk.name, 0]], ko: false, canKo: false, hpLeft: hp, noDamage: true };
     const parts = [];
-    const first = dice && dice.per ? (dice.base || 0) + hits * dice.per : base(atk);
-    parts.push([atk.name, first]);
+    const first = dice && dice.per ? (dice.base || 0) + hits * dice.per : dice && dice.atLeast ? (hits >= dice.atLeast ? dice.big : dice.small) : base(atk);
+    const rolled = opts.hits !== undefined && opts.hits !== null;   // a real roll, not a preview: say how many hit
+    parts.push([dice && dice.atLeast && rolled ? atk.name + ' (' + hits + '× ' + dice.need + '+)' : atk.name, first]);
     let plus = 0, minus = 0;
     const add = (label, n) => { parts.push([label, n]); plus += n; };
     const sub = (label, n) => { parts.push([label, -n]); minus += n; };
@@ -48,6 +53,7 @@
     if (atk.name === 'World Record Run' && att.movedUp) add('moved up', 30);
     if (atk.name === 'Charge!' && ad.id === 'alyssa-bulldozer' && att.damage >= 50) add('Alyssa', 20);
     if (atk.name === 'Op Slot' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Gandoe']))) add('Gandoe in play', 20);
+    if (atk.name === 'Ironman' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Gandoe']))) add('Gandoe in play', 30);   // 19 Dec 2026
     if (atk.name === 'Zwoele Ming Power' && pl && pl.placed) add('Place played', 20);
     (att.boosts || []).forEach(([label, n]) => add(label, n));
     att.tools.forEach((t) => { if (t.id === 'koksmes') add('Koksmes', E.isFriend(att, ['Ronald']) ? 40 : 20); });
@@ -60,7 +66,7 @@
     E.setBoosts(s, att, pl, add);
     if (atk.name === 'Crescendo' && pl && pl.piecesPlayed) add('Piecies played', Math.min(40, 10 * pl.piecesPlayed));
     if (E.beats(ad.type, dd.type)) add('weak', 20);
-    if (dd.id === 'michelle-iron-tuk') sub('Iron Tuk', 10);
+    if (dd.id === 'michelle-iron-tuk' || (E.isFriend(def, ['Gandoe']) && hasTuk(s, def))) sub('Iron Tuk', 10);   // 19 Dec 2026: shields your Gandoes too, once
     def.tools.forEach((t) => { if (PETS[t.id]) sub(E.nm(t), E.petReduction(t.id, def)); });
     if (def.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(def, ['Coert'])) sub("Coert's Bong", 40);
     if (def.chillOn === s.turn) sub('Laat me chillen!' + (def.chillN > 1 ? ' ×' + def.chillN : ''), E.chillCut(def));
@@ -75,7 +81,7 @@
 
   E.mathLine = function (calc) {
     const bits = calc.parts.map(([l, n], i) => (i === 0 ? l + ' ' + (n === null ? '20×' : n) : (n < 0 ? '− ' + l + ' ' + (-n) : '+ ' + l + ' ' + n)));
-    const total = calc.total === null ? calc.range[0] + '–' + calc.range[1] : calc.total;
+    const total = calc.total === null ? calc.range[0] + (calc.either ? '/' : '–') + calc.range[1] : calc.total;
     return bits.join(' ') + ' = ' + total;
   };
 

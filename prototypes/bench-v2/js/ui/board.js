@@ -87,7 +87,7 @@
     if (s.phase !== 'main' || !pl.active || UI.watching()) return h ? '<section class="sheet glass" aria-label="Actions">' + h + '</section>' : '';
     const mine = E.inMain(s, v);
     const atks = E.attackInfo(s, v);
-    const dmg = (c) => (c ? (c.total === null ? c.range[0] + '–' + c.range[1] : c.total) : '');
+    const dmg = (c) => (c ? (c.total === null ? c.range[0] + (c.either ? '/' : '–') + c.range[1] : c.total) : '');
     const score = (x) => (x.calc ? (x.calc.total === null ? x.calc.range[1] / 2 : x.calc.total) : 0);
     const best = atks.filter((x) => x.ok).sort((a, b) => score(b) - score(a))[0];
     const why = [];

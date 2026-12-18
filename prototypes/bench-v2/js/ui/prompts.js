@@ -3,7 +3,7 @@
 (function (UI, E) {
   'use strict';
   const esc = UI.esc;
-  const show = (x) => (x.total === null ? x.range[0] + '–' + x.range[1] : x.total);
+  const show = (x) => (x.total === null ? x.range[0] + (x.either ? '/' : '–') + x.range[1] : x.total);
   const findCard = (s, uid) => {
     for (const pl of s.players) for (const z of [pl.hand, pl.deck, pl.discard, E.mosjesOf(pl)]) { const c = z.find((x) => x.uid === uid); if (c) return c; }
     return null;

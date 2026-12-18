@@ -10,7 +10,7 @@
     return (uid && E.mosjesOf(pl).find((m) => m.uid === uid)) || pl.active;
   };
 
-  const dmgOf = (c) => (c ? (c.total === null ? c.range[0] + '–' + c.range[1] : c.total) : '');
+  const dmgOf = (c) => (c ? (c.total === null ? c.range[0] + (c.either ? '/' : '–') + c.range[1] : c.total) : '');
   function why(x, m) {
     if (x.reason !== 'Not enough Energy attached') return x.reason;
     const short = x.atk.cost.length - m.energy.length;
@@ -26,7 +26,7 @@
   }
 
   /* "50 + Gandoe 20": the damage maths without the attack's own name and the total. */
-  const maths = (c) => (c ? c.parts.map(([l, n], i) => (i === 0 ? (n === null ? '20×' : String(n)) : (n < 0 ? '− ' + l + ' ' + (-n) : '+ ' + l + ' ' + n))).join(' ') : '');
+  const maths = (c) => (c ? c.parts.map(([l, n], i) => (i === 0 ? (n === null ? '20×' : c.either ? n + '/' + (n + c.range[1] - c.range[0]) : String(n)) : (n < 0 ? '− ' + l + ' ' + (-n) : '+ ' + l + ' ' + n))).join(' ') : '');
   function attackBtn(x, m) {
     const c = x.calc, math = c && c.parts.length > 1 ? maths(c) : '';
     const line = [math, x.ok ? '' : why(x, m)].filter(Boolean).join(' · ');
