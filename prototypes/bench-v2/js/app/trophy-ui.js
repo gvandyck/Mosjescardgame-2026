@@ -119,7 +119,7 @@
   /* A friend's cabinet is outside data: only trophies that exist, tiers 1 to 3. Nothing placed = no cabinet. */
   function friend(slot, flex) {
     if (!slot || !slot.isConnected || !g.MosjesTrophyRules || !A()) return;
-    const t = (flex && flex.trophies) || {}, no = flex && Number.isInteger(flex.mos) && flex.mos > 0 ? flex.mos : 0;
+    const t = g.MosjesTrophies.fold((flex && flex.trophies) || {}), no = flex && Number.isInteger(flex.mos) && flex.mos > 0 ? flex.mos : 0;
     const cells = g.MosjesTrophyRules.ids().filter((id) => [1, 2, 3].includes(t[id])).map((id) => cell(id, t[id], '', false));
     slot.innerHTML = cells.length || no
       ? '<div class="pf-show-hd"><small>Trophy cabinet</small></div>' + cabinet(no ? mosArt() + '<span>De Gouden Mos' + (no === 1 ? '<br>No. 1' : '') + '</span>' : '', cells) : '';

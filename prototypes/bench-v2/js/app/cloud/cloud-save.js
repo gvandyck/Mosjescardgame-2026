@@ -15,7 +15,11 @@
   const KEYS = ['name', 'createdAt', 'lastSeen', 'coins', 'collection', 'copies', 'seen', 'packs', 'slabs', 'stats', 'daily', 'starterDeck', 'slabVault', 'saveVersion', 'deck', 'recalled', 'ledger', 'xp', 'flex', 'rev'];
   const clone = (o) => JSON.parse(JSON.stringify(o));
   /* A foil that got a new name (js/app/finish-names.js): carried over whenever the player document comes in. */
-  const upgraded = (d) => { global.MosjesFinishNames.upgrade(d); return global.MosjesRecall.mark(d); };   // and old cards out (js/app/recall.js)
+  const upgraded = (d) => {   // and old cards out (js/app/recall.js), a placed Martin set into the West set (trophy-cabinet.js)
+    global.MosjesFinishNames.upgrade(d);
+    if (global.MosjesTrophies) global.MosjesTrophies.upgrade(d);
+    return global.MosjesRecall.mark(d);
+  };
   /* state: loading → signed-out | new (signed in, no player yet) | ready; error = Firebase didn't load.
      Anyone with a Google account can play (Gandalf, 2 Dec); the allowlist only marks the admin (godmode). */
   const st = { api: null, user: null, invite: null, player: null, state: 'loading', unwatch: null, closed: false, site: {} };

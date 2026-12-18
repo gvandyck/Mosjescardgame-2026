@@ -43,6 +43,35 @@ describe('what you reach', () => {
   });
 });
 
+describe('West set: Martin and West are the same friend (Gandalf, 18 Dec)', () => {
+  const west = ['martin-precision-driver', 'martin-senor-west', 'parkour-west', 'fps-west'];
+  it('set-west needs all four West Mosjes; set-martin is gone', () => {
+    expect(g.MosjesSinks.flex.trophies.friends.west.slice().sort()).toEqual(west.slice().sort());
+    expect(R.ids()).not.toContain('set-martin');
+    expect(R.reached(player({ slabs: west.map((c) => ten(c)) }), 'set-west')).toBe(1);
+    expect(R.reached(player({ slabs: west.slice(2).map((c) => ten(c)) }), 'set-west')).toBe(0);
+  });
+  it('a placed set-martin moves to set-west at that tier; nothing refunded or charged', () => {
+    const p = player({ coins: 7, flex: { trophies: { 'set-martin': 2, packs: 1 } } });
+    expect(T.upgrade(p)).toBe(true);
+    expect(p.flex.trophies).toEqual({ 'set-west': 2, packs: 1 });
+    expect(p.coins).toBe(7);
+    expect(log).toEqual([]);
+    expect(T.upgrade(p)).toBe(false);
+  });
+  it('both placed: the higher tier stays', () => {
+    const a = player({ flex: { trophies: { 'set-martin': 3, 'set-west': 1 } } });
+    const b = player({ flex: { trophies: { 'set-martin': 1, 'set-west': 2 } } });
+    T.upgrade(a); T.upgrade(b);
+    expect(a.flex.trophies).toEqual({ 'set-west': 3 });
+    expect(b.flex.trophies).toEqual({ 'set-west': 2 });
+  });
+  it('a friend\'s old profile with set-martin still shows it as the West set', () => {
+    expect(T.fold({ 'set-martin': 2, hideMos: 1 })).toEqual({ 'set-west': 2, hideMos: 1 });
+    expect(T.upgrade(player())).toBe(false);
+  });
+});
+
 describe('putting it in your cabinet', () => {
   it('costs the tier\'s price; a higher tier later costs its full price', () => {
     const p = player({ coins: 20000, stats: { packsOpened: 100 } });
@@ -64,7 +93,7 @@ describe('putting it in your cabinet', () => {
     expect(T.view(p).find((x: any) => x.id === 'packs')).toMatchObject({ placed: 0, reached: 1, next: { tier: 1, price: 1000 } });
     T.place(p, 'packs', 1);
     expect(T.view(p).find((x: any) => x.id === 'packs')).toMatchObject({ placed: 1, next: { tier: 2, have: 150, need: 1000 } });
-    expect(T.view(p).length).toBe(21);   // + set-jisca (9 Dec)
+    expect(T.view(p).length).toBe(20);   // + set-jisca (9 Dec); Martin + West = one West set (18 Dec)
   });
 });
 
@@ -97,7 +126,7 @@ describe('no coin printer: phase 3 trophies', () => {
     const n = slabs.length;
     g.MosjesTrophyRules.ids().forEach((id: string) => [1, 2, 3].forEach((tier) => T.place(p, id, tier)));
     g.MosjesTrophyRules.ids().forEach((id: string) => { expect(T.placed(p, id)).toBe(3); expect(T.place(p, id, 3).why).toBe('placed'); });
-    expect(p.coins).toBe(1e9 - 21 * 111000);
+    expect(p.coins).toBe(1e9 - 20 * 111000);
     expect(log.every((x) => x.delta < 0 && x.reason === 'sink:trophy')).toBe(true);
     expect(p.slabs.length).toBe(n);
     expect(p.stats.salesCoins).toBe(1e8);
