@@ -33,11 +33,6 @@
 .pf-worth small { grid-column: 1 / -1; flex-basis: 100%; text-align: right; color: var(--ui-faint); font: 700 9.5px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
 .pf-empty { margin: 0; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
 
-/* The name in the Lobby's top bar opens this page. */
-.dash-top a.who { color: inherit; text-decoration: none; border-radius: 14px; min-height: 44px; }
-.dash-top a.who:hover b { text-decoration: underline; }
-.dash-top a.who:focus-visible { outline: 3px solid var(--brand-red); outline-offset: 3px; }
-
 @media (min-width: 640px) { .pf-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } .friend .pf-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .friend .pf-stat[data-k=packs] { grid-column: auto; } }
 @media (max-width: 420px) { .pf-total b { font-size: 38px; } }
 @media (min-width: 1100px) {
@@ -72,12 +67,6 @@
   background: var(--brand-red); color: var(--brand-red-text); font: 800 14px/1 var(--font-head); }
 @media (prefers-reduced-motion: reduce) { .pf-pick-one { transition: none; } }
 
-/* Animations, and Look: Dark / Light (7 Dec 2026): quiet, no borders; the choice is a light fill (mint is battle only, red would shout). */
-:is(.pf-anim, .pf-theme, .pf-sound) { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; }
-:is(.pf-anim, .pf-theme, .pf-sound) small { color: var(--ui-faint); font: 700 11px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
-:is(.pf-anim, .pf-theme, .pf-sound) .seg button { border-color: transparent; background: var(--ui-panel); color: var(--ui-muted); }
-:is(.pf-anim, .pf-theme, .pf-sound) .seg button.on { background: color-mix(in srgb, var(--ui-text) 22%, transparent); color: var(--ui-text); }
-:is(.pf-anim, .pf-theme, .pf-sound) p { margin: 0; color: var(--ui-muted); font: 500 12.5px/1.3 var(--font-body); }
 
 /* Friends' profiles (6 Dec 2026). */
 .pf-friends { padding: 16px; }

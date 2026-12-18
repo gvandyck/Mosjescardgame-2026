@@ -34,7 +34,7 @@ for (const [width, height, mobile] of SIZES) {
         await expect(b).toHaveText(name);
         const m = await page.evaluate(() => {
           const el = document.querySelector('.dash-top .who-name b'), bar = document.querySelector('.dash-top').getBoundingClientRect();
-          const r = el.getBoundingClientRect(), parts = [...document.querySelectorAll('.dash-top .who, .dash-top .coins, .dash-top [data-do=switch]')].map((x) => x.getBoundingClientRect());
+          const r = el.getBoundingClientRect(), parts = [...document.querySelectorAll('.dash-top .who, .dash-top .coins')].map((x) => x.getBoundingClientRect());
           return {
             cut: el.scrollWidth > el.clientWidth + 1 || getComputedStyle(el).textOverflow === 'ellipsis',
             inside: parts.concat(r).every((p) => p.left >= bar.left - 1 && p.right <= bar.right + 1),

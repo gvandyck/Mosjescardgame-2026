@@ -56,7 +56,9 @@ test('Sign in with Google makes your account: the name once', async ({ page, req
   await page.locator('#screen [data-do=pick][data-deck=sterke-jongens]').click();
   await page.locator('#screen [data-do=yes]').click();
   await expect(page.locator('body')).toHaveAttribute('data-route', 'dashboard');
+  await page.locator('[data-me-menu]').click();   // Sign out is in your menu (js/app/me-menu.js)
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await page.keyboard.press('Escape');
   await saved(page);
   expect(await serverPlayers(request)).toEqual([{ name: 'Gandalf', coins: 500, starter: true }]);   // start fresh: 500 + the starter deck
   expect(errors).toEqual([]);
@@ -83,6 +85,7 @@ test('The save follows you: buy a pack, reload, another device, sign out', async
     .toEqual({ name: 'Friend', coins: 200, packs: 1 });
   await ctx.close();
 
+  await page.locator('[data-me-menu]').click();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
   await page.goto(URL + '#collection');

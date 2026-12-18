@@ -51,6 +51,7 @@ test('Phone: first visit → Login → name → dashboard; reload skips Login; S
   await expect.poll(() => route(page)).toBe('dashboard');
   await expect(page.locator('#screen .dash-hero h2')).toHaveText('Hi, Gandalf van Dyck');
 
+  await page.locator('#screen [data-me-menu]').click();   // Switch player is in your menu (js/app/me-menu.js)
   await page.locator('#screen [data-do=switch]').click();
   await expect.poll(() => route(page)).toBe('login');
   await expect(page.locator('#screen h2')).toHaveText('Who’s playing?');
@@ -60,6 +61,7 @@ test('Phone: first visit → Login → name → dashboard; reload skips Login; S
   await expect(page.locator('#screen .err')).toContainText('already on this device');
   await addPlayer(page, 'Jeffrey');
   await expect.poll(() => route(page)).toBe('dashboard');
+  await page.locator('#screen [data-me-menu]').click();   // Switch player is in your menu (js/app/me-menu.js)
   await page.locator('#screen [data-do=switch]').click();
   await expect(page.locator('#screen .profile')).toHaveCount(2);
   await expect(page.locator('#screen .profile').first()).toContainText('Jeffrey'); // last played first
@@ -139,8 +141,10 @@ test.describe('Desktop 1920x1080', () => {
     const hero = await page.locator('#screen .login-hero').boundingBox(), panel = await page.locator('#screen .login-panel').boundingBox();
     expect(panel.x).toBeGreaterThan(hero.x + hero.width);
     await addPlayer(page, 'Gandalf');
+    await page.locator('#screen [data-me-menu]').click();   // Switch player is in your menu (js/app/me-menu.js)
     await page.locator('#screen [data-do=switch]').click();
     await addPlayer(page, 'Jeffrey');
+    await page.locator('#screen [data-me-menu]').click();   // Switch player is in your menu (js/app/me-menu.js)
     await page.locator('#screen [data-do=switch]').click();
     await expect(page.locator('#screen .profile')).toHaveCount(2);
     const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);

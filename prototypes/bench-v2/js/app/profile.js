@@ -65,26 +65,6 @@
   }
   const SLOTS = '<div class="sc-slot" data-sc="case"></div><div class="sc-slot" data-sc="cabinet"></div>';   // display case, trophy cabinet
 
-  /* The battle menu's Animations switch (js/ui/fx-settings.js, saved per device), findable without a game (7 Dec).
-     Last on the page, so it pushes nothing down. */
-  function animBox() {
-    const U = global.UI;
-    return '<section class="glass pf-anim" aria-label="Animations"><small>Animations</small>' + U.seg('anim', U.ANIM_NAMES, U.animSetting()) +
-      (U.reducedMotion() ? '<p>Stays off: your device asks for reduced motion.</p>' : '') + '</section>';
-  }
-
-  /* Dark or Light (js/app/theme.js, 7 Dec). Beside Animations, saved per device. */
-  function themeBox() {
-    const T = global.MosjesTheme;
-    return '<section class="glass pf-theme" aria-label="Look"><small>Look</small>' + global.UI.seg('theme', T.NAMES, T.setting()) + '</section>';
-  }
-
-  /* Sound on / off (js/app/sfx.js, 8 Dec). Under Animations and Look, same styling. */
-  function soundBox() {
-    const S = global.MosjesSfx;
-    return '<section class="glass pf-sound" aria-label="Sound"><small>Sound</small>' + global.UI.seg('sound', S.NAMES, S.setting()) + '</section>';
-  }
-
   /* Your level and play style (design-level.md). */
   function levelBox(me) {
     const U = global.MosjesLevelUI;
@@ -109,7 +89,7 @@
       stat('coins', 'Coins', w.coins, 'in your wallet') + packsTile(global.MosjesPacksOpened.of(me)) + '</div></div>' +
       '<div class="pf-side"><section class="glass pf-top"><h3>Most valuable</h3>' +
       topList(w) + '</section>' +
-      '<div data-pf-friends></div>' + animBox() + themeBox() + soundBox() +
+      '<div data-pf-friends></div>' +   // the settings are in your menu in the top bar (js/app/me-menu.js, 18 Dec)
       '</div>' +
       '</div>';
     if (global.MosjesCaseUI) global.MosjesCaseUI.mount(el.querySelector('[data-sc=case]'), () => render(el));
@@ -117,14 +97,6 @@
     fillFriends(el, fresh === true);
     followWorth(el);
     el.onclick = (ev) => {
-      const an = ev.target.closest('.pf-anim [data-v], .pf-theme [data-v], .pf-sound [data-v]');
-      if (an) {   // only the buttons change: redrawing the page would restart the slabs
-        if (an.closest('.pf-theme')) global.MosjesTheme.setting(an.dataset.v);
-        else if (an.closest('.pf-sound')) global.MosjesSfx.setting(an.dataset.v);
-        else global.UI.animSetting(an.dataset.v);
-        an.parentNode.querySelectorAll('button').forEach((x) => { x.classList.toggle('on', x === an); x.setAttribute('aria-pressed', String(x === an)); });
-        return;
-      }
       const fr = ev.target.closest('[data-pf-friend]');
       if (fr) { openFriend(fr.dataset.pfFriend); return; }
     };

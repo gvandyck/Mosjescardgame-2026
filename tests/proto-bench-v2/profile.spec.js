@@ -41,7 +41,8 @@ for (const [name, viewport, mobile] of SIZES) {
       page.on('pageerror', (e) => errors.push(String(e)));
       const s = await seed(page);
       await page.goto(URL + '#dashboard');
-      await page.locator('.dash-top a.who').click();
+      await page.locator('.dash-top [data-me-menu]').click();   // your menu (js/app/me-menu.js): Profile is its first line
+      await page.locator('#me-menu').getByRole('link', { name: 'Profile' }).click();
       await expect(page).toHaveURL(/#profile$/);
       await expect(page.locator('.pf-total [data-k=total]')).toHaveText(num(s.total));
       await expect(page.locator('.pf-stat[data-k=cards] b')).toHaveText(num(s.cards));
@@ -283,26 +284,4 @@ for (const [name, viewport, mobile] of SIZES) {
   });
 }
 
-// Gandalf, 7 Dec 2026: "how do players set off/on animations?" → the battle menu's switch, also on your own Profile.
-test('Profile: the Animations switch is the battle menu setting, applied at once and kept', async ({ page }) => {
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
-  await page.setViewportSize({ width: 412, height: 915 });
-  await seed(page);
-  await page.goto(URL + '#profile');
-  const anim = () => page.evaluate(() => [window.UI.animSetting(), document.documentElement.dataset.anim]);
-  for (const v of ['normal', 'fast', 'off']) {
-    await page.locator('#screen .pf-anim [data-v=' + v + ']').click();
-    await expect(page.locator('#screen .pf-anim [data-v=' + v + ']')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#screen .pf-anim [aria-pressed=true]')).toHaveCount(1);
-    expect(await anim()).toEqual([v, v]);
-  }
-  await page.reload();
-  await expect(page.locator('#screen .pf-anim [data-v=off]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#screen .pf-anim p')).toHaveCount(0);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.reload();
-  await expect(page.locator('#screen .pf-anim p')).toHaveText('Stays off: your device asks for reduced motion.');
-  if (process.env.SHOT_DIR) await page.locator('#screen .pf-anim').scrollIntoViewIfNeeded().then(() => page.screenshot({ path: process.env.SHOT_DIR + '/profile-anim.png' }));
-  expect(errors).toEqual([]);
-});
+// The Animations, Look and Sound switches moved from Profile to your menu in the top bar (18 Dec): me-menu.spec.js.

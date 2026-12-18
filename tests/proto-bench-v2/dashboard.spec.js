@@ -125,6 +125,7 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     await expect.poll(() => page.evaluate(() => window.__bench.st.mode + ':' + !!window.__bench.st.g)).toBe('bot:true');
     await page.evaluate(() => window.Shell.go('dashboard'));
     await expect.poll(() => route(page)).toBe('dashboard');
+    await page.locator('#screen [data-me-menu]').click();   // Switch player is in your menu (js/app/me-menu.js)
     await page.locator('#screen [data-do=switch]').click();
     await expect.poll(() => route(page)).toBe('login');
     await expect(page.locator('#screen .profile')).toHaveCount(1);
