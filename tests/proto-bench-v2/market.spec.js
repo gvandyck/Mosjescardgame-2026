@@ -134,7 +134,6 @@ test.describe('desktop 1920x1080', () => {
     await expect(page.locator('#screen [data-youget]')).toContainText('lowest price is 50');
     await page.locator('#screen [data-price]').fill('400');
     await expect(page.locator('#screen [data-youget]')).toContainText('You get');
-    await page.locator('#screen [data-days="7"]').click();
     await page.locator('#screen [data-do=list]').click();
     await yes(page);
     await expect(page.locator('#screen .mk-listed')).toContainText('Listed for players');

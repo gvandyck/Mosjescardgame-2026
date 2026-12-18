@@ -1,9 +1,8 @@
 # Cards that still need art (14 Dec 2026)
 
-Taken from the live game (branch bench-live, commit 9485e01d). There were 19 pictures to make. **12 are done** (14 Dec, on branch `art/14-dec`, not live yet). **8 are still open:**
+Taken from the live game (branch bench-live, commit 9485e01d). There were 19 pictures to make. **12 are done** (14 Dec, on branch `art/14-dec`, not live yet); TemPiecie followed on 18 Dec. **7 are still open:**
 
 - De Belt
-- TemPiecie
 - Yoke & Pedals
 - Those Eyelashes Tho... (a new one: the current picture stays until then)
 - Parked by Gandalf: Slecht Gezet, Je Weet Niet, Jammertje Gepakt!, Jantje Jantje...
@@ -32,7 +31,7 @@ For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and
 | ✅ #078 ViannaPoes | Piecie · Tool · Pet | Attach: this Mosje takes 10 less damage from attacks. A Cless takes 20 less instead. | done 14 Dec: `assets/piecie-art/ViannaPoes.jpeg` |
 | ✅ #095 Het Podium | Place | Attacks by Creative Mosjes do +10. | done 14 Dec: `assets/place-art/Het Podium.jpeg` |
 | ✅ #108 Stookerino | Piecie · Trick | Your opponent chooses 1 card from their hand. They discard it. | done 14 Dec: `assets/piecie-art/Stookerino.jpeg` |
-| #110 TemPiecie | Piecie · Trick | Put 1 Piecie other than TemPiecie from your discard pile into your hand. | `assets/piecie-art/TemPiecie.png` |
+| ✅ #110 TemPiecie | Piecie · Trick | Put 1 Piecie other than TemPiecie from your discard pile into your hand. | done 18 Dec: `assets/piecie-art/TemPiecie.jpeg` |
 | #111 Jantje Jantje... | Piecie · Trick | Look at your opponent's hand and choose 1 Piecie or Snelle there. They discard it. | `assets/piecie-art/Jantje Jantje.png` |
 | #112 Slecht Gezet | Piecie · Trick | Destroy the Place in play. | `assets/piecie-art/Slecht Gezet.png` |
 | ✅ #113 Malibu Cola | Piecie · Tool · Food · Substance | Attach: if this Mosje has damage on it, its attacks do +20. | done 14 Dec: `assets/piecie-art/Malibu Cola.jpeg` |
@@ -145,7 +144,7 @@ For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and
 | #107 Laat me chillen! | has art |
 | #108 Stookerino | has art |
 | #109 Shhh, popo komt! | has art |
-| #110 TemPiecie | **MISSING** |
+| #110 TemPiecie | has art |
 | #111 Jantje Jantje... | **MISSING** |
 | #112 Slecht Gezet | **MISSING** |
 | #113 Malibu Cola | has art |

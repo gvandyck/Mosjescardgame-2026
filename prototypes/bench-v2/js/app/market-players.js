@@ -15,7 +15,7 @@
     const s = l.slab, name = U().cardName(s.cardId);
     return '<li><button class="mk-look-btn" data-lookplayer="' + esc(l.id) + '" aria-label="' + esc('Look closer: ' + name) + '">' + global.MosjesSlabs.slab(U().asSlab(s), { width: 'var(--offer-w)' }) + '</button>' +
       global.MosjesTopTier.tag(s.cardId) + '<b>' + esc(name) + '</b><small>' + esc(U().gradeText(s.grade, s.finish || 'normal')) + '</small>' +
-      '<small class="mk-player-who">' + esc(who(l)) + ' · ' + U().left(l.ends - now) + ' left</small>' +
+      '<small class="mk-player-who">' + esc(who(l)) + '</small>' +
       '<button class="btn small" data-buyplayer="' + esc(l.id) + '"' + short(l.price) + '>Buy for ' + U().num(l.price) + '</button></li>';
   }
   function block(list, now) {
@@ -27,12 +27,12 @@
 
   function buy(l, redraw) {
     return global.MosjesMarketScreens.confirmBuy('Buy from ' + who(l) + '?', U().asSlab(l.slab), l.price,
-      '<p class="mk-sub">Listed until ' + esc(new Date(l.ends).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' })) + '.</p>', () => M().buyListing(l.id), redraw);
+      '', () => M().buyListing(l.id), redraw);
   }
   function look(l, now, redraw) {
     const mine = l.seller === (Save.me() || {}).id;
     return global.MosjesMarketLook.open(l.slab, { title: 'Player listing', who: mine ? 'You' : who(l), price: l.price,
-      note: esc(U().left(l.ends - now)) + ' left.', action: mine ? null : { label: 'Buy for ' + U().num(l.price), run: () => buy(l, redraw) } });
+      note: '', action: mine ? null : { label: 'Buy for ' + U().num(l.price), run: () => buy(l, redraw) } });
   }
 
   global.MosjesMarketPlayers = { block, buy, look };
