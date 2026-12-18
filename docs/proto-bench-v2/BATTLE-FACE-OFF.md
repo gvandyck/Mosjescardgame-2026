@@ -16,6 +16,6 @@ The phone layout (below 1100 px) is unchanged. Game logic is unchanged: only lay
 - Board grid from top 104: columns `1fr 196px 1fr`, gap 36. Centre: their Active / VS line / your Active (`--aw` 196). Left: their Bench row, your Bench row, right-aligned (`--bw` 140, gap 14). Right: Place slot + "PLACE / SHARED" label; Attacks panel (glass, 420, radius 24, padding 18) next to your Active.
 - Hand fan: real cards at `--hw` 176. Card i of N: `t = i - (N-1)/2`, scaled by `f = step/118` where `step = min(118, (900-176)/(N-1))`; x = t·f·118, rotate = t·f·7deg, drop = 44 + 9·(t·f)² px, origin bottom centre, z-index rises left to right. Lifted: rotate 0, scale 220/176, 6 px from the bottom, neighbours 40 px apart. Transform only, 150 ms, none with reduced motion.
 - Bottom left: turn line (mint dot + Sora 800 22), what's still allowed, your KO + Deck/Discard. Bottom right: End turn 260x64, 32 from the corner.
-- Log drawer: 360 wide from the right over `--ui-scrim`; turns as caps headers, 3 px bar per line (orange = them, mint = you); filters All / Damage / Their moves; close 44.
+- Log drawer: 360 wide from the right over `--ui-scrim`; turns as caps headers, 3 px bar per line (orange = them, mint = you); filters All / Damage / "Bot only" (the opponent's name + only); close 44.
 
 Code: `js/ui/desk-*.js`, `css/battle-desk.css`. Tests: `tests/proto-bench-v2/desk-fan.test.ts`, `desk-board.spec.js`.
