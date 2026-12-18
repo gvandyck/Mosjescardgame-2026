@@ -1,6 +1,8 @@
 // Bench v2: every small number on a non-Mosje card is 3× (Gandalf, 18 Dec 2026: "any card adding 10 is so useless when
 // attacks do 50"). Extra attack damage, less damage taken and direct damage from Tools, Special Energy, Places, Piecies,
 // Substances and Snelle: +10 → +30, +20 → +60, 10 less → 30 less, 20 damage → 60. Self-damage, costs and limits stay.
+// Tuned after the 1,000-game sim (Gandalf, 18 Dec): Te Hard Gaan, Super Saiyan Mos, Koksmes and Coert's Bong 2×,
+// the Pets 2× (their friend 30 less), Aansteker unchanged (20) — all-3× made Sterke Jongens win 77% vs Obby Crew.
 // Mosjes' own attacks and abilities are not touched. Each card runs on the real engine and its text names the same number.
 import { describe, it, expect } from 'vitest';
 // @ts-ignore: plain .mjs helper
@@ -24,16 +26,16 @@ const place = (id: string) => ({ place: { uid: 'pl', id, owner: 0 } });
 /* Play a Piecie and pay its cost with the Active's attached Energy (costs stay what they were). */
 const paid = (s: any, id: string, extra = {}) => play(s, id, { pay: s.players[s.current].active.energy.slice(0, E.def(id).cost).map((e: any) => e.uid), ...extra });
 
-describe('(a) extra attack damage is 3× (18 Dec 2026)', () => {
-  it('Te Hard Gaan: +60 this turn, still 10 on itself', () => {
+describe('(a) extra attack damage is 3× (18 Dec 2026), a few 2×', () => {
+  it('Te Hard Gaan: +40 this turn (2×), still 10 on itself', () => {
     const s = play(board({ active: mos('gandoe-destroyer'), hand: ['te-hard-gaan'] }, { active: FOE() }), 'te-hard-gaan');
-    expect([part(s, 'Te Hard Gaan'), s.players[0].active.damage]).toEqual([60, 10]);
-    expect(text('te-hard-gaan')).toBe("Your Active's attacks do +60 this turn. Put 10 damage on it.");
+    expect([part(s, 'Te Hard Gaan'), s.players[0].active.damage]).toEqual([40, 10]);
+    expect(text('te-hard-gaan')).toBe("Your Active's attacks do +40 this turn. Put 10 damage on it.");
   });
-  it('Super Saiyan Mos: +90', () => {
+  it('Super Saiyan Mos: +60 (2×)', () => {
     const s = paid(board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']), hand: ['super-saiyan-mos'] }, { active: FOE() }), 'super-saiyan-mos');
-    expect(part(s, 'Super Saiyan Mos')).toBe(90);
-    expect(text('super-saiyan-mos')).toBe("Your Active's attacks do +90 this turn.");
+    expect(part(s, 'Super Saiyan Mos')).toBe(60);
+    expect(text('super-saiyan-mos')).toBe("Your Active's attacks do +60 this turn.");
   });
   it('Sleutelpuntje: +90, still 20 on itself at the end of the turn', () => {
     const s = play(board({ active: mos('gandoe-destroyer'), hand: ['sleutelpuntje'] }, { active: FOE() }), 'sleutelpuntje');
@@ -58,10 +60,10 @@ describe('(a) extra attack damage is 3× (18 Dec 2026)', () => {
     expect(part(s, 'Shadowboxen')).toBe(30);
     expect(text('shadowboxen')).toContain('his attacks do +30');
   });
-  it('Koksmes: +30, a Ronald +60', () => {
-    expect(part(board({ active: mos('gandoe-destroyer', [], 0, ['koksmes']) }, { active: FOE() }), 'Koksmes')).toBe(30);
-    expect(part(board({ active: mos('ronald-master-chef', [], 0, ['koksmes']) }, { active: FOE() }), 'Koksmes', 1)).toBe(60);
-    expect(text('koksmes')).toBe("Attach: this Mosje's attacks do +30. A Ronald's attacks do +60 instead.");
+  it('Koksmes: +20, a Ronald +40 (2×)', () => {
+    expect(part(board({ active: mos('gandoe-destroyer', [], 0, ['koksmes']) }, { active: FOE() }), 'Koksmes')).toBe(20);
+    expect(part(board({ active: mos('ronald-master-chef', [], 0, ['koksmes']) }, { active: FOE() }), 'Koksmes', 1)).toBe(40);
+    expect(text('koksmes')).toBe("Attach: this Mosje's attacks do +20. A Ronald's attacks do +40 instead.");
   });
   it('Yoke & Pedals: +60, a Coert +90', () => {
     expect(part(board({ active: mos('cless-grinder', [], 0, ['yoke-pedals']) }, { active: FOE() }), 'Yoke')).toBe(60);
@@ -106,17 +108,17 @@ describe('(a) extra attack damage is 3× (18 Dec 2026)', () => {
   });
 });
 
-describe('(b) less damage taken is 3×', () => {
+describe('(b) less damage taken is 3× (Pets and Coert\'s Bong 2×)', () => {
   const pets: [string, string, string][] = [['bowie-stormey', 'jeffrey-strongman', 'gandoe-destroyer'], ['viannapoes', 'jeffrey-strongman', 'cless-grinder'],
     ['katten-vogels', 'jeffrey-strongman', 'alyssa-bulldozer'], ['mings-daggoe', 'jeffrey-strongman', 'ming-natural'], ['tony', 'jeffrey-strongman', 'binti-sharp-tongue']];
-  pets.forEach(([pet, plain, fan]) => it(E.nm({ id: pet }) + ': 30 less, its friend 60 less', () => {
-    expect(hitBy(board({ active: mos(plain, [], 0, [pet]) }, { active: mos('gandoe-destroyer') }), E.nm({ id: pet }))).toBe(-30);
-    expect(hitBy(board({ active: mos(fan, [], 0, [pet]) }, { active: mos('gandoe-destroyer') }), E.nm({ id: pet }))).toBe(-60);
-    expect(text(pet)).toMatch(/takes 30 less damage from attacks\. .* takes 60 less instead\./);
+  pets.forEach(([pet, plain, fan]) => it(E.nm({ id: pet }) + ': 20 less, its friend 30 less', () => {
+    expect(hitBy(board({ active: mos(plain, [], 0, [pet]) }, { active: mos('gandoe-destroyer') }), E.nm({ id: pet }))).toBe(-20);
+    expect(hitBy(board({ active: mos(fan, [], 0, [pet]) }, { active: mos('gandoe-destroyer') }), E.nm({ id: pet }))).toBe(-30);
+    expect(text(pet)).toMatch(/takes 20 less damage from attacks\. .* takes 30 less instead\./);
   }));
-  it("Coert's Bong: a Coert takes 60 less", () => {
-    expect(hitBy(board({ active: mos('coert-tech-savant', ['coerts-bong']) }, { active: mos('gandoe-destroyer') }), "Coert's Bong")).toBe(-60);
-    expect(text('coerts-bong')).toContain('that Mosje takes 60 less damage from attacks');
+  it("Coert's Bong: a Coert takes 40 less (2×)", () => {
+    expect(hitBy(board({ active: mos('coert-tech-savant', ['coerts-bong']) }, { active: mos('gandoe-destroyer') }), "Coert's Bong")).toBe(-40);
+    expect(text('coerts-bong')).toContain('that Mosje takes 40 less damage from attacks');
   });
   it('Laat me chillen!: 60 less next turn (two copies: 120)', () => {
     let s = play(board({ active: mos('jeffrey-strongman'), hand: ['laat-me-chillen', 'laat-me-chillen'] }, { active: mos('gandoe-destroyer') }), 'laat-me-chillen');
@@ -167,11 +169,11 @@ describe('(c) direct damage on the opponent is 3×', () => {
     expect([s.players[1].active.damage, s.players[0].active.damage]).toEqual([60, 10]);
     expect(text('straffoe')).toBe("Put 60 damage on your opponent's Active. Put 10 damage on your Active.");
   });
-  it('Aansteker: 60 on the attacking Mosje', () => {
+  it('Aansteker: still 20 on the attacking Mosje (kept, for balance)', () => {
     let s = attack(board({ active: mos('jeffrey-strongman'), hand: ['aansteker'] }, { active: mos('gandoe-destroyer', ['P']) }, { current: 1 }), 0);
     s = respond(s, 'aansteker');
-    expect(s.players[1].active.damage).toBe(60);
-    expect(text('aansteker')).toContain('put 60 damage on the attacking Mosje');
+    expect(s.players[1].active.damage).toBe(20);
+    expect(text('aansteker')).toContain('put 20 damage on the attacking Mosje');
   });
   it('Rugbybal: an attacking Alyssa puts 30 on their Bank', () => {
     const s0 = board({ active: mos('alyssa-bulldozer', ['P', 'P'], 0, ['rugbybal']) }, { active: FOE(), bench: [mos('cless-grinder')] });

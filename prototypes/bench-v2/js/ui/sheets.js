@@ -41,7 +41,7 @@
     }
     m.tools.forEach((t) => {
       if (E.PETS[t.id]) out.push(fact('Takes ' + E.petReduction(t.id, m) + ' less damage from attacks', E.nm(t)));
-      else if (t.id === 'koksmes') out.push(fact('Attacks do +' + (E.isFriend(m, ['Ronald']) ? 60 : 30), 'Koksmes'));
+      else if (t.id === 'koksmes') out.push(fact('Attacks do +' + (E.isFriend(m, ['Ronald']) ? 40 : 20), 'Koksmes'));
       else if (t.id === 'yoke-pedals') out.push(fact('Attacks do +' + (E.isFriend(m, ['Coert']) ? 90 : 60), 'Yoke & Pedals'));
       else if (t.id === 'boxing-gloves') out.push(fact('Attacks do +' + (E.isFriend(m, ['Gandoe', 'Michelle']) ? 60 : 30), 'Boxing Gloves'));
       else if (t.id === 'malibu-cola') out.push(fact(m.damage > 0 ? 'Attacks do +60 (it has damage on it)' : 'Attacks do +60 once it has damage', 'Malibu Cola'));
@@ -50,7 +50,7 @@
       else if (t.id === 'grip-schoenen' || t.id === 'gekke-vogels') out.push(fact('Retreat costs ' + E.retreatCost(m), E.nm(t)));
       else out.push(fact(E.def(t).text, E.nm(t)));
     });
-    if (m.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(m, ['Coert'])) out.push(fact('Takes 60 less damage from attacks', "Coert's Bong"));
+    if (m.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(m, ['Coert'])) out.push(fact('Takes 40 less damage from attacks', "Coert's Bong"));
     if (m.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(m, ['Gandoe'])) out.push(fact('Attacks do +30', 'Shadowboxen'));
     if (m.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(m, ['Chris'])) out.push(fact('Retreat costs 0', 'Perfect stepchart'));
     if (m.oleOn >= s.turn) out.push(fact('Can’t attack ' + (m.oleOn === s.turn ? 'this turn' : 'during its next turn'), '¡Olé!'));

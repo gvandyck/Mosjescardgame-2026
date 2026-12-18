@@ -192,7 +192,7 @@ test('Inspect a Mosje: attached cards and What is active', async ({ page }) => {
   await page.locator('#app [data-mos=x1]').click();
   const panel = page.locator('#layer .panel');
   await expect(panel).toContainText('Attached to Jeffrey');
-  await expect(panel).toContainText('Takes 30 less damage from attacks');   // Bowie & Stormey, 18 Dec: was 10
+  await expect(panel).toContainText('Takes 20 less damage from attacks');   // Bowie & Stormey, 18 Dec: was 10
   await expect(panel).toContainText('pays Opdrukken, Deadlift');
   await expect(panel).toContainText('40 damage · 80 HP left');
   await expect(panel.locator('.picks.small .pickbtn')).toHaveCount(4);

@@ -12,11 +12,11 @@
 
   P['te-hard-gaan'] = {
     check: (s, p) => (s.players[p].active ? '' : 'No Active'),
-    run(s, f) { const a = s.players[f.p].active; a.boosts.push(['Te Hard Gaan', 60]); const hurt = E.putDamage(s, a, 10, f.p); log(s, f, E.nm(a) + "'s attacks do +60 this turn" + (hurt ? '; it takes 10 damage.' : '.')); }
+    run(s, f) { const a = s.players[f.p].active; a.boosts.push(['Te Hard Gaan', 40]); const hurt = E.putDamage(s, a, 10, f.p); log(s, f, E.nm(a) + "'s attacks do +40 this turn" + (hurt ? '; it takes 10 damage.' : '.')); }
   };
   P['super-saiyan-mos'] = {
     check: (s, p) => (s.players[p].active ? '' : 'No Active'),
-    run(s, f) { const a = s.players[f.p].active; a.boosts.push(['Super Saiyan Mos', 90]); log(s, f, E.nm(a) + "'s attacks do +90 this turn."); }
+    run(s, f) { const a = s.players[f.p].active; a.boosts.push(['Super Saiyan Mos', 60]); log(s, f, E.nm(a) + "'s attacks do +60 this turn."); }
   };
   P['laat-me-chillen'] = {
     check: (s, p) => (s.players[p].active ? '' : 'No Active'),

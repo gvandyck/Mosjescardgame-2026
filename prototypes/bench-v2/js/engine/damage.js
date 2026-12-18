@@ -16,7 +16,7 @@
   const TYPE_PLACE = { gym: 'Physical', woonkamer: 'Digital', 'het-podium': 'Creative' };
   E.PETS = PETS;
   E.TYPE_PLACE_N = 30;   // Gym, Woonkamer, Het Podium: +30 (18 Dec 2026, was +10)
-  E.PET_CUT = { base: 30, fan: 60 };   // 18 Dec 2026: tripled (was 10 / 20)
+  E.PET_CUT = { base: 20, fan: 30 };   // 18 Dec 2026: was 10 / 20 (not 3×: the sim made Sterke Jongens too strong)
   E.petReduction = (petId, m) => (E.isFriend(m, PETS[petId]) ? E.PET_CUT.fan : E.PET_CUT.base);
   const base = (atk) => (typeof atk.damage === 'number' ? atk.damage : parseInt(atk.damage, 10) || 0);
 
@@ -50,7 +50,7 @@
     if (atk.name === 'Op Slot' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Gandoe']))) add('Gandoe in play', 20);
     if (atk.name === 'Zwoele Ming Power' && pl && pl.placed) add('Place played', 20);
     (att.boosts || []).forEach(([label, n]) => add(label, n));
-    att.tools.forEach((t) => { if (t.id === 'koksmes') add('Koksmes', E.isFriend(att, ['Ronald']) ? 60 : 30); });
+    att.tools.forEach((t) => { if (t.id === 'koksmes') add('Koksmes', E.isFriend(att, ['Ronald']) ? 40 : 20); });
     att.tools.forEach((t) => { if (t.id === 'malibu-cola' && att.damage > 0) add('Malibu Cola', 60); });   // 6 Dec 2026: only while it has damage on it
     att.tools.forEach((t) => { if (t.id === 'yoke-pedals') add('Yoke & Pedals', E.isFriend(att, ['Coert']) ? 90 : 60); });   // 6 Dec 2026
     att.tools.forEach((t) => { if (t.id === 'boxing-gloves') add('Boxing Gloves', E.isFriend(att, ['Gandoe', 'Michelle']) ? 60 : 30); });   // 9 Dec 2026
@@ -62,7 +62,7 @@
     if (E.beats(ad.type, dd.type)) add('weak', 20);
     if (dd.id === 'michelle-iron-tuk') sub('Iron Tuk', 10);
     def.tools.forEach((t) => { if (PETS[t.id]) sub(E.nm(t), E.petReduction(t.id, def)); });
-    if (def.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(def, ['Coert'])) sub("Coert's Bong", 60);
+    if (def.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(def, ['Coert'])) sub("Coert's Bong", 40);
     if (def.chillOn === s.turn) sub('Laat me chillen!' + (def.chillN > 1 ? ' ×' + def.chillN : ''), E.chillCut(def));
     E.setGuards(s, def, sub);
     if (opts.minus) sub('Blaze Grenade', opts.minus);

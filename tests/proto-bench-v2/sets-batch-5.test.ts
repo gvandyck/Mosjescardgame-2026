@@ -30,7 +30,7 @@ describe('Batch 5: the Jensen! chain', () => {
     let s = start(['frenssen'], []);
     expect(s.queue[0]).toMatchObject({ kind: 'snelle', player: 0, options: ['frenssen'] });
     s = respond(s, 'frenssen');
-    expect(s.players[0].active.boosts).toEqual([['Super Saiyan Mos', 90]]);
+    expect(s.players[0].active.boosts).toEqual([['Super Saiyan Mos', 60]]);
   });
   it('Blensen! cancels their Frenssen!, and costs 0 after a Jensen! this turn: the Jensen! works', () => {
     let s = start(['frenssen'], ['blensen']);

@@ -85,7 +85,7 @@ describe('Batch 4', () => {
     expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'piecie', player: 1, options: ['kanji-flashcards'] });
     s = respond(s, 'kanji-flashcards');
     expect(s.players[1].hand).toHaveLength(1);
-    expect(s.players[0].active.boosts).toEqual([['Super Saiyan Mos', 90]]);
+    expect(s.players[0].active.boosts).toEqual([['Super Saiyan Mos', 60]]);
     const none = board({ active: JEFF(), hand: ['super-saiyan-mos'] }, { active: mos('ming-natural'), hand: ['kanji-flashcards'] });
     none.players[0].active.energy = [{ uid: 'e1', id: 'energy-physical' }];
     expect(play(none, 'super-saiyan-mos').queue).toHaveLength(0);
@@ -141,7 +141,7 @@ describe('Batch 4', () => {
     s = respond(s, 'jensen');
     expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'snelle', player: 0, options: ['those-eyelashes-tho'] });
     s = respond(s, 'those-eyelashes-tho');
-    expect(s.players[0].active.boosts).toEqual([['Super Saiyan Mos', 90]]);
+    expect(s.players[0].active.boosts).toEqual([['Super Saiyan Mos', 60]]);
     expect(log(s)).toMatch(/Those Eyelashes Tho\.\.\.: Jensen! is cancelled/);
     let n = board({ active: mos('ming-natural', ['C', 'C']), hand: ['super-saiyan-mos', 'those-eyelashes-tho'] }, { active: mos('ming-natural', ['C']), hand: ['jensen'] });
     n = respond(play(n, 'super-saiyan-mos', { pay: [n.players[0].active.energy[0].uid] }), 'jensen');

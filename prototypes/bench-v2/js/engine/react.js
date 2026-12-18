@@ -82,7 +82,7 @@
     'aansteker': (s, p) => {
       const att = s.players[s.current].active;
       if (!att) return;
-      if (E.putDamage(s, att, 60, p)) E.log(s, 'Aansteker: 60 damage on ' + E.nm(att) + '.', { p });
+      if (E.putDamage(s, att, 20, p)) E.log(s, 'Aansteker: 20 damage on ' + E.nm(att) + '.', { p });
     },
     'ff-haaltje-nemen': (s, p) => { E.draw(s, p, 2); E.log(s, s.players[p].name + ' draws 2.', { p }); }
   };

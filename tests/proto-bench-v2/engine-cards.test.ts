@@ -156,9 +156,9 @@ describe('New Mosjes', () => {
 });
 
 describe('New Energy and Places', () => {
-  it("Coert's Bong: a Coert takes 60 less; Fles Fireman: a Ronald +60 this turn (18 Dec: both were 20)", () => {
+  it("Coert's Bong: a Coert takes 40 less; Fles Fireman: a Ronald +60 this turn (18 Dec: both were 20)", () => {
     const s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('coert-tech-savant', ['coerts-bong']) });
-    expect(E.attackInfo(s, 0)[1].calc.total).toBe(60 + 20 - 60);
+    expect(E.attackInfo(s, 0)[1].calc.total).toBe(60 + 20 - 40);
     let f = board({ active: mos('ronald-dr-phill-osoof', ['C']), hand: ['fles-fireman'] }, { active: mos('jeffrey-strongman') });
     f = E.apply(f, { type: 'attach', uid: hand(f, 0, 'fles-fireman'), target: f.players[0].active.uid });
     expect(E.attackInfo(f, 0)[0].calc.total).toBe(20 + 60 + 20);
@@ -233,19 +233,19 @@ describe('New Piecies', () => {
       expect(E.attackInfo(d, 0)[0].calc.total, place + ' + ' + id).toBe(base + plus);
     }
   });
-  it('Tuk is Michelle (Gandalf, 9 Dec): Eendjes Voeren +60 and Bowie & Stormey 60 less work on her too', () => {
+  it('Tuk is Michelle (Gandalf, 9 Dec): Eendjes Voeren +60 and Bowie & Stormey 30 less work on her too', () => {
     expect(E.isFriend(mos('tuk-healing-spirit'), ['Michelle'])).toBe(true);
     const d = board({ active: mos('tuk-healing-spirit', ['C', 'C', 'C', 'C']) }, { active: mos('jeffrey-strongman') });
     d.place = { id: 'eendjes-voeren', uid: 'pl1', owner: 0 };   // Tuk's attack rolls a die, so check the part, not the total
     expect(JSON.stringify(E.attackInfo(d, 0)[0].calc)).toContain('Eendjes Voeren');
-    expect(E.petReduction('bowie-stormey', mos('tuk-healing-spirit'))).toBe(60);
+    expect(E.petReduction('bowie-stormey', mos('tuk-healing-spirit'))).toBe(30);
   });
   it('DJ 80/20 is Gandoe (Gandalf, 9 Dec): De Box and Bowie & Stormey work on him too', () => {
     expect(E.isFriend(mos('dj-8020'), ['Gandoe'])).toBe(true);
     const d = board({ active: mos('dj-8020', ['C', 'C', 'C', 'C']) }, { active: mos('jeffrey-strongman') });
     d.place = { id: 'de-box', uid: 'pl1', owner: 0 };
     expect(JSON.stringify(E.attackInfo(d, 0)[0].calc)).toContain('De Box');
-    expect(E.petReduction('bowie-stormey', mos('dj-8020'))).toBe(60);
+    expect(E.petReduction('bowie-stormey', mos('dj-8020'))).toBe(30);
   });
   it('Martin is West (Gandalf, 9 Dec): "a West" cards count him', () => {
     expect(E.isFriend(mos('martin-precision-driver'), ['West'])).toBe(true);
@@ -273,9 +273,9 @@ describe('New Piecies', () => {
     expect(s.players[0].hand.map((c: any) => c.id)).toEqual(['cless-grinder']);
     expect(JSON.stringify(s.log)).toContain('Keyboard finds');
   });
-  it('Super Saiyan Mos +90; Laat me chillen! −60 on their next attack (18 Dec: were +30 / −20)', () => {
+  it('Super Saiyan Mos +60; Laat me chillen! −60 on their next attack (18 Dec: were +30 / −20)', () => {
     const s = play(board({ active: mos('jeffrey-strongman', ['P']), hand: ['super-saiyan-mos'] }, { active: mos('jeffrey-strongman') }), 'super-saiyan-mos');
-    expect(E.attackInfo(s, 0)[0].calc.total).toBe(20 + 90);
+    expect(E.attackInfo(s, 0)[0].calc.total).toBe(20 + 60);
     let c = play(board({ active: mos('jeffrey-strongman'), hand: ['laat-me-chillen'] }, { active: mos('gandoe-destroyer', ['P', 'P', 'P']) }), 'laat-me-chillen');
     c = E.apply(c, { type: 'endTurn' });
     expect(E.attackInfo(c, 1)[1].calc.total).toBe(90 - 60);   // Lichten Uit 90
@@ -319,20 +319,20 @@ describe('New Piecies', () => {
     s = E.apply(s, { type: 'play', uid: hand(s, 1, 'slecht-gezet'), pay: [] });
     expect(s.place).toBe(null);
   });
-  it('Tools: Koksmes +30 (a Ronald +60; 18 Dec: was +10 / +20), Hawaiishirt retreat −1 (a Coert 0), Dumbbells +20 HP, max 1 Pet', () => {
+  it('Tools: Koksmes +20 (a Ronald +40; 18 Dec: was +10 / +20), Hawaiishirt retreat −1 (a Coert 0), Dumbbells +20 HP, max 1 Pet', () => {
     const k = board({ active: mos('ronald-dr-phill-osoof', ['C'], 0, ['koksmes']) }, { active: mos('michelle-iron-tuk') });
-    expect(E.attackInfo(k, 0)[0].calc.total).toBe(20 + 60 + 20 - 10);
+    expect(E.attackInfo(k, 0)[0].calc.total).toBe(20 + 40 + 20 - 10);
     const h = board({ active: mos('coert-tech-savant', [], 0, ['hawaiishirt']), bench: [mos('youri-speedrunner')] }, { active: mos('jeffrey-strongman') });
     expect(E.retreatInfo(h, 0).cost).toBe(0);
     expect(E.maxHp(mos('youri-speedrunner', [], 0, ['dumbbells']))).toBe(90);
     const p = board({ active: mos('jeffrey-strongman', ['P'], 0, ['tony']), hand: ['katten-vogels'] }, { active: mos('jeffrey-strongman') });
     expect(E.playInfo(p, 0, p.players[0].hand[0]).ok).toBe(false);
   });
-  it('Pets: 30 less, their friends 60 less (18 Dec: was 10 / 20)', () => {
+  it('Pets: 20 less, their friends 30 less (18 Dec: was 10 / 20)', () => {
     const s = board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']) }, { active: mos('ming-natural', [], 0, ['mings-daggoe']) });
-    expect(E.attackInfo(s, 0)[1].calc.total).toBe(90 - 60);   // Lichten Uit 90
+    expect(E.attackInfo(s, 0)[1].calc.total).toBe(90 - 30);   // Lichten Uit 90
     const v = board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']) }, { active: mos('michelle-iron-tuk', [], 0, ['viannapoes']) });
-    expect(E.attackInfo(v, 0)[1].calc.total).toBe(90 - 30 - 10);
+    expect(E.attackInfo(v, 0)[1].calc.total).toBe(90 - 20 - 10);
   });
   it('Bong Hit Demolition destroys a tool; De Belt moves one to your Mosje', () => {
     const b = board({ active: mos('jeffrey-strongman', ['P']), hand: ['bong-hit-demolition'] }, { active: mos('jeffrey-strongman', [], 0, ['koksmes']) });
@@ -495,14 +495,14 @@ describe('New Snelle', () => {
     expect(s.players[1].active.damage).toBe(60 - 10);
     expect(s.players[1].bench[0].damage).toBe(0);
   });
-  it('Nog Niet Klaar keeps the Active in with 10 HP; Aansteker hits back for 60 (18 Dec: was 20)', () => {
+  it('Nog Niet Klaar keeps the Active in with 10 HP; Aansteker hits back for 20', () => {
     let s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('youri-speedrunner', ['D', 'D']), hand: ['nog-niet-klaar', 'aansteker'] });
     s = attack(s, 1);
     s = E.apply(s, { type: 'respond', use: 'nog-niet-klaar', pay: B.pickPayment(s, 1, 2, 'all') });
     expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'damaged' });
     s = E.apply(s, { type: 'respond', use: 'aansteker', pay: [] });
     expect(E.hpLeft(s.players[1].active)).toBe(10);
-    expect(s.players[0].active.damage).toBe(60);
+    expect(s.players[0].active.damage).toBe(20);
   });
   it('Je Weet Niet: the opponent rolls all dice again', () => {
     let s = board({ active: mos('gandoe-cloude-wizard', ['D', 'D', 'D']) }, { active: mos('jeffrey-strongman'), hand: ['je-weet-niet'] });
@@ -610,7 +610,7 @@ describe('Substance Piecies (7 Dec 2026)', () => {
   });
   it('Sleutelpuntje after an attack too, and a self Knock Out counts for the opponent', () => {
     let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P'], E.def('alyssa-bulldozer').hp - 20), bench: [mos('ming-natural')], hand: ['sleutelpuntje'] },
-      { active: mos('gandoe-destroyer', [], 0, ['bowie-stormey']) });   // Bowie & Stormey keeps Gandoe in: Charge! 40 + 90 − 60
+      { active: mos('coert-tech-savant', ['coerts-bong'], 0, ['tony', 'dumbbells']) });   // 18 Dec: shielded so the boosted Charge! doesn't Knock it Out
     s = play(s, 'sleutelpuntje');
     s = attack(s, 0);
     while (s.queue.length && s.queue[0].type === 'react') s = pass(s);
@@ -765,7 +765,7 @@ describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
   });
   it('Afblijven! blocks your own damage too (Te Hard Gaan, Charge!, Sleutelpuntje, Monsteros)', () => {
     let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P']), hand: ['afblijven', 'te-hard-gaan', 'sleutelpuntje', 'blikje-monsteros'] },
-      { active: mos('coert-tech-savant', ['coerts-bong'], 0, ['tony']) });   // 18 Dec: the tripled boosts would Knock Out a bare Jeffrey
+      { active: mos('coert-tech-savant', ['coerts-bong'], 0, ['tony', 'dumbbells']) });   // 18 Dec: the bigger boosts would Knock Out a bare Jeffrey
     ['afblijven', 'te-hard-gaan', 'sleutelpuntje', 'blikje-monsteros'].forEach((id) => { s = play(s, id); });
     s = answer(attack(s, 0));                        // Charge! hits itself for 10
     expect(s.players[0].active.damage).toBe(0);
