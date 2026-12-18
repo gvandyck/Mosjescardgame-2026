@@ -77,7 +77,7 @@ rules with this). Readings picked where the text left room (simplest one that fi
   Blensen! is in practice always free (it can only answer a Frenssen!, which answers a Jensen!).
 - Dubbele Temmings: asked after the opponent had their chance to Jensen!; the second time checks again (still legal, same
   target), else nothing. Gevalletje Klakkeloos: the cards they really drew during that Piecie.
-- Dubbeltje: 3–6 counts as a hit for rerolls. Straffoe: not playable under Afblijven!. Minimap: needs 2+ cards in the deck.
+- Dobbeltje: 3–6 counts as a hit for rerolls. Straffoe: not playable under Afblijven!. Minimap: needs 2+ cards in the deck.
 - FPS West: "a Coert in play" = one of your own. Jisca: a plain die (no rerolls); also after a cancelled Piecie (you played it);
   Crescendo counts every Piecie you played this turn. ¡Olé!: ends when that Mosje leaves the Active spot (like Lichten Uit).
 - God Pack shows cards, it is not a dice roll (no rerolls, no Dubbele Dosis).

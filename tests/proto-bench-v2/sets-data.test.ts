@@ -111,7 +111,7 @@ describe('Sets plan (9 Dec): the cards', () => {
     expect(card('tezloezoe').art).toBe('assets/place-art/Place Tesla.jpeg');
     expect(card('lucky-coin').art).toBe('assets/snelle-art/Lucky Coin.jpeg');
   });
-  it('Dubbele Temmings: max 1 per deck; Dubbeltje, Straffoe and Turblow are substance cards', () => {
+  it('Dubbele Temmings: max 1 per deck; Dobbeltje, Straffoe and Turblow are substance cards', () => {
     expect(card('dubbele-temminks').limit).toBe(1);
     ['a-mili', 'straffoe', 'turblow'].forEach((id) => expect(card(id).substance, id).toBe(true));
   });

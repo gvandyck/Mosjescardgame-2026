@@ -65,7 +65,7 @@ Packs: Black / Frost / Gold split in `PACKS-SPLIT-9-dec-2026.md` (build after th
 
 ## Loose cards (added)
 - Piecies: (Bagga of Greed archived 9 Dec: too close to Pot of Weed)
-- Substances (own list now, any Mosje): Dubbeltje (old), Straffoe (old), plus the 9 substances in the game
+- Substances (own list now, any Mosje): Dobbeltje (old), Straffoe (old), plus the 9 substances in the game
 - Snelle: Frenssen!, Blensen!, Bijna Welloe, Dubbele Temmings, Gevalletje Klakkeloos (all old)
 - Places: Obby #1, Obby #2 (old) · Perron (old; generic, 9 Dec) · Silverstone (DDR arcade) (old; a Place for Chris, Cless, West and Gandoe, not in a set: Gandalf, 9 Dec)
 
@@ -115,7 +115,7 @@ Packs: Black / Frost / Gold split in `PACKS-SPLIT-9-dec-2026.md` (build after th
 - **Those Eyelashes Tho...** · Snelle · cost 1 · West set (Señor West). When your opponent plays a Snelle: if you have a West in play, cancel it. (Gandalf, 9 Dec: a Snelle that blocks a Snelle.)
 - **Gekke Vogels** · Piecie · Tool · Pet · cost 1 · Jisca set. Attach to a Jisca. Her retreat costs 0.
 ### Batch 5
-- **Dubbeltje** · Piecie · Substance · cost 0 · loose. Roll 1 die for your Active. 1–2: put 10 damage on it. 3–6: its attacks do +20 this turn.
+- **Dobbeltje** · Piecie · Substance · cost 0 · loose. Roll 1 die for your Active. 1–2: put 10 damage on it. 3–6: its attacks do +20 this turn.
 - **Straffoe** · Piecie · Substance · cost 0 · loose. Put 20 damage on your opponent's Active. Put 10 damage on your Active.
 - **Frenssen!** · Snelle · cost 1 · loose. When your opponent plays Jensen!: cancel it.
 - **Blensen!** · Snelle · cost 1 · loose. When your opponent plays Frenssen!: cancel it. If a Jensen! was played this turn, this costs 0.

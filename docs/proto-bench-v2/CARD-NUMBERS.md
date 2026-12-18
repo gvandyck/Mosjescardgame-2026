@@ -145,7 +145,7 @@ Older docs use older numbers. The table maps the numbers of the morning of 9 Dec
 | #125 | #072 | substance | Tikker |
 | #126 | #073 | substance | Grammetje Pieter |
 | #127 | #074 | substance | Sleutelpuntje |
-| #128 | new | substance | Dubbeltje |
+| #128 | new | substance | Dobbeltje |
 | #129 | new | substance | Straffoe |
 | #130 | #080 | snelle | Ff Haaltje Nemen |
 | #131 | #081 | snelle | Jensen! |
