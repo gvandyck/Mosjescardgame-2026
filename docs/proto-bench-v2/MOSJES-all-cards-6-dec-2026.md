@@ -45,8 +45,8 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 *#2 · Rare · in starter: Sterke Jongens ×1*
 
 - **Physical** · 110 HP · weak to Creative (+20) · retreat 2
-- **Ability:** Michelle takes 10 less damage from attacks.
-- **Ironman** [P ★]: 30
+- **Ability:** Michelle and your Gandoes take 10 less damage from attacks.
+- **Ironman** [P ★]: 30+ — If you have a Gandoe in play: +30.
 
 ### Jeffrey, The Strongman
 
