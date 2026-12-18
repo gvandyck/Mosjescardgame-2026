@@ -75,7 +75,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - **Youri:** once during your turn, while he's on your Bench: draw 1 (a button on his tile).
 
 ## 11. Places in this deck
-- **Gym:** attacks by Physical Mosjes do +10.
+- **Gym:** attacks by Physical Mosjes do +30.
 - **Arcade:** once during each player's turn, they may retreat a Digital Mosje for free.
 - **Bank Chilling:** at the end of each turn, remove 30 damage from every Benched Mosje (both players).
 
@@ -83,13 +83,13 @@ The **first player can't attack on their first turn** (they can still attach Ene
 | Problem seen | Fix in v2 |
 |---|---|
 | Free, stackable heals undid every attack | Most heals are now Special Energy, so you get at most **1 heal per turn** (1 attach). Kan het?! is a gamble. |
-| A 20-damage attack hit for 70–90 with stacked boosts | Only **Te Hard Gaan** (+20, costs 10 self-damage) and **Gym** (+10) boost. No other stacking. |
+| A 20-damage attack hit for 70–90 with stacked boosts | Only **Te Hard Gaan** (+60 since 18 Dec, costs 10 self-damage) and **Gym** (+30 since 18 Dec) boost. No other stacking. |
 | Draw emptied a 16-card deck by turn 4 | **30 cards**. Youri draws only from the Bench. |
 | The Bench was a waiting room (0 retreats) | Bench damage (Kleine Taks, Binti), Bench Energy (Coert), Bench healing (Bank Chilling), free Digital retreat (Arcade) and Youri's +30 after moving up all make the Bench and retreating matter. |
 | Players lost track of whose turn it was | Turn banner, a recap of the opponent's last turn, and an attack preview with the maths (see `board-phone.html`). |
 
 ## 13. Watch in the playtest
-- Michelle + Bowie & Stormey takes 30 less: too tanky?
+- Michelle + Bowie & Stormey takes 70 less (10 + 60 since 18 Dec): too tanky?
 - Is Hocus Pocus (3 dice, 20 per 4+) fun or too swingy?
 - Does paying Piecies with Energy feel too slow, or is it a good choice?
 - Is 12 Energy in 30 cards right (dead hands vs flooding)?

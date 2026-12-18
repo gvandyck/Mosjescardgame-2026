@@ -9,14 +9,14 @@ const dmg = (s: any) => E.calcAttack(s, s.players[0].active, s.players[1].active
 const en = (n: number) => Array.from({ length: n }, () => 'P');
 
 describe('Batch 5: Substances', () => {
-  it('Dobbeltje: 1–2 puts 10 damage on your Active, 3–6 gives +20 this turn', () => {
+  it('Dobbeltje: 1–2 puts 10 damage on your Active, 3–6 gives +60 this turn (18 Dec: was +20)', () => {
     const go = (d: number) => withDice([d], () => play(board({ active: JEFF(), hand: ['a-mili'] }, { active: JEFF() }), 'a-mili')).players[0].active;
     expect(go(2)).toMatchObject({ damage: 10, boosts: [] });
-    expect(go(3)).toMatchObject({ damage: 0, boosts: [['Dobbeltje', 20]] });
+    expect(go(3)).toMatchObject({ damage: 0, boosts: [['Dobbeltje', 60]] });
   });
-  it('Straffoe: 20 on their Active, 10 on yours', () => {
+  it('Straffoe: 60 on their Active (18 Dec: was 20), 10 on yours', () => {
     const s = play(board({ active: JEFF(), hand: ['straffoe'] }, { active: JEFF() }), 'straffoe');
-    expect([s.players[1].active.damage, s.players[0].active.damage]).toEqual([20, 10]);
+    expect([s.players[1].active.damage, s.players[0].active.damage]).toEqual([60, 10]);
   });
 });
 
@@ -30,7 +30,7 @@ describe('Batch 5: the Jensen! chain', () => {
     let s = start(['frenssen'], []);
     expect(s.queue[0]).toMatchObject({ kind: 'snelle', player: 0, options: ['frenssen'] });
     s = respond(s, 'frenssen');
-    expect(s.players[0].active.boosts).toEqual([['Super Saiyan Mos', 30]]);
+    expect(s.players[0].active.boosts).toEqual([['Super Saiyan Mos', 90]]);
   });
   it('Blensen! cancels their Frenssen!, and costs 0 after a Jensen! this turn: the Jensen! works', () => {
     let s = start(['frenssen'], ['blensen']);
@@ -98,27 +98,28 @@ describe('Batch 5: Snelle', () => {
     n = play(n, 'super-saiyan-mos');
     expect(n.queue).toHaveLength(0);
   });
-  it('Blaze Grenade: an attack on a West or a Coert does 20 less; not on others', () => {
+  it('Blaze Grenade: an attack on a West or a Coert does 60 less (18 Dec: was 20); not on others', () => {
     let s = attack(board({ active: mos('parkour-west', ['P']), hand: ['blaze-grenade'] }, { active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { current: 1 }), 1);
     expect(s.queue[0]).toMatchObject({ kind: 'attack', options: ['blaze-grenade'] });
     s = respond(s, 'blaze-grenade');
-    expect(s.players[0].active.damage).toBe(40);
+    expect(s.players[0].active.damage).toBe(0);   // Deadlift 60 − 60
     const n = attack(board({ active: mos('ming-natural', ['C']), hand: ['blaze-grenade'] }, { active: mos('jeffrey-strongman', ['P']) }, { current: 1 }), 0);
     expect(n.queue).toHaveLength(0);
   });
 });
 
 describe('Batch 5: Places and Minimap', () => {
-  it('Obby #1: a West, Ronald or Gandoe does +10', () => {
+  it('Obby #1: a West, Ronald or Gandoe does +30 (18 Dec: was +10)', () => {
     expect(dmg(board({ active: mos('ronald-master-chef', ['P', 'P', 'P']) }, { active: JEFF() }, at('obby-1')))).toBe(0);
-    expect(E.calcAttack(board({ active: mos('ronald-master-chef', ['P', 'P', 'P']) }, { active: JEFF() }, at('obby-1')), mos('ronald-master-chef'), JEFF(), 1).total).toBe(70);
-    expect(dmg(board({ active: mos('dj-8020', ['C', 'C', 'C']) }, { active: mos('ming-natural') }, at('obby-1')))).toBe(60);
+    expect(E.calcAttack(board({ active: mos('ronald-master-chef', ['P', 'P', 'P']) }, { active: JEFF() }, at('obby-1')), mos('ronald-master-chef'), JEFF(), 1).total).toBe(90);
+    expect(dmg(board({ active: mos('dj-8020', ['C', 'C', 'C']) }, { active: mos('ming-natural') }, at('obby-1')))).toBe(80);
     expect(dmg(board({ active: mos('jeffrey-strongman', ['P']) }, { active: JEFF() }, at('obby-1')))).toBe(20);
   });
-  it('Obby #2: a Chris or Gandoe takes 10 less', () => {
-    expect(dmg(board({ active: mos('jeffrey-strongman', ['P']) }, { active: mos('chris-widestance') }, at('obby-2')))).toBe(10);
-    expect(dmg(board({ active: mos('jeffrey-strongman', ['P']) }, { active: mos('gandoe-destroyer') }, at('obby-2')))).toBe(10);
-    expect(dmg(board({ active: mos('jeffrey-strongman', ['P']) }, { active: mos('alyssa-bulldozer') }, at('obby-2')))).toBe(20);
+  it('Obby #2: a Chris or Gandoe takes 30 less (18 Dec: was 10)', () => {
+    const big = (s: any) => E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total;   // Deadlift 60
+    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('chris-widestance') }, at('obby-2')))).toBe(30);
+    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-destroyer') }, at('obby-2')))).toBe(30);
+    expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('alyssa-bulldozer') }, at('obby-2')))).toBe(60);
   });
   it('Minimap: with a West and a Coert, put the top 3 back in any order', () => {
     let s = board({ active: mos('fps-west'), bench: [mos('fps-coert')], hand: ['minimap'], deck: ['gym', 'koksmes', 'jensen', 'energy-physical'] }, { active: JEFF() });

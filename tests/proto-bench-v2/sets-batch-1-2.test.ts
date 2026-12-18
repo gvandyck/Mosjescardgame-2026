@@ -29,9 +29,9 @@ describe('Batch 1', () => {
     expect(s.players[0].hand.map((c: any) => c.id)).toEqual(['koksmes']);
     expect(s.players[0].deck).toHaveLength(2);
   });
-  it('Shadowboxen: a Gandoe’s attacks +10 while attached', () => {
+  it('Shadowboxen: a Gandoe’s attacks +30 while attached (18 Dec: was +10)', () => {
     const s = board({ active: mos('gandoe-destroyer', ['P', 'shadowboxen']) }, { active: JEFF() });
-    expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total).toBe(30);
+    expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total).toBe(50);
   });
   it('Knijpkat: a Michelle heals 30 at the end of your turn (18 Dec)', () => {
     let s = board({ active: mos('tuk-healing-spirit', [], 60, ['knijpkat']) }, { active: JEFF() });
@@ -70,19 +70,19 @@ describe('Batch 1', () => {
     const none = board({ active: mos('aad-master-key'), hand: ['koksmes'] }, { active: JEFF() });
     expect(E.playInfo(none, 0, none.players[0].hand[0]).ok).toBe(false);
   });
-  it('Rugbybal: when an Alyssa attacks, 10 damage on 1 of their Mosjes on de Bank', () => {
+  it('Rugbybal: when an Alyssa attacks, 30 damage (18 Dec: was 10) on 1 of their Mosjes on de Bank', () => {
     const s = board({ active: mos('alyssa-bulldozer', ['P', 'P'], 0, ['rugbybal']) }, { active: JEFF(), bench: [mos('youri-speedrunner'), mos('binti-sharp-tongue')] });
     expect(E.attackInfo(s, 0)[0].needs).toBe('oppBench');
     const t = s.players[1].bench[1].uid, s2 = attack(s, 0, { target: t });
-    expect(s2.players[1].bench.find((m: any) => m.uid === t).damage).toBe(10);
+    expect(s2.players[1].bench.find((m: any) => m.uid === t).damage).toBe(30);
     expect(s2.players[1].active.damage).toBe(40);
   });
-  it('Rugby Training: an Alyssa takes 10 less damage from attacks; others don’t', () => {
+  it('Rugby Training: an Alyssa takes 30 less damage from attacks (18 Dec: was 10); others don’t', () => {
     const place = { place: { uid: 'pl', id: 'rugby-training', owner: 1 } };
-    const s = board({ active: mos('jeffrey-strongman', ['P']) }, { active: mos('alyssa-fissa-fissa') }, place);
-    expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total).toBe(10);
-    const t = board({ active: mos('jeffrey-strongman', ['P']) }, { active: mos('gandoe-destroyer') }, place);
-    expect(E.calcAttack(t, t.players[0].active, t.players[1].active, 0).total).toBe(20);
+    const s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('alyssa-fissa-fissa') }, place);
+    expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total).toBe(30);   // Deadlift 60 − 30
+    const t = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-destroyer') }, place);
+    expect(E.calcAttack(t, t.players[0].active, t.players[1].active, 1).total).toBe(60);
   });
   it('Roast-boekje: the opponent discards 1 random card', () => {
     let s = board({ active: mos('binti-sharp-tongue', ['C']), hand: ['roast-boekje'] }, { active: JEFF(), hand: ['gym', 'jensen', 'koksmes'] });
@@ -120,17 +120,17 @@ describe('Batch 2', () => {
     s = choose(s, null);
     expect(s.players[1].hand).toHaveLength(2);
   });
-  it('De Cockpit: a Coert takes 10 less damage from attacks', () => {
-    const s = board({ active: mos('jeffrey-strongman', ['P']) }, { active: mos('coert-kasteluck') }, { place: { uid: 'pl', id: 'de-cockpit', owner: 1 } });
-    expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total).toBe(10);
+  it('De Cockpit: a Coert takes 30 less damage from attacks (18 Dec: was 10)', () => {
+    const s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('coert-kasteluck') }, { place: { uid: 'pl', id: 'de-cockpit', owner: 1 } });
+    expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total).toBe(30);   // Deadlift 60 − 30
   });
-  it('Jeffrey’s Plates: +20, but not during the turn it goes on', () => {
+  it('Jeffrey’s Plates: +60 (18 Dec: was +20), but not during the turn it goes on', () => {
     let s = board({ active: mos('jeffrey-maple', ['D'], 0), hand: ['jeffreys-plates'] }, { active: JEFF() });
     s = play(s, 'jeffreys-plates', { target: s.players[0].active.uid, pay: [s.players[0].active.energy[0].uid] });
     expect(E.attackInfo(s, 0).every((x: any) => !x.ok)).toBe(true);
     s.turn += 2;
     s.players[0].active.energy.push({ uid: 'x1', id: 'energy-digital' }, { uid: 'x2', id: 'energy-digital' }, { uid: 'x3', id: 'energy-digital' });
-    expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total).toBe(100);
+    expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total).toBe(140);
     expect(E.attackInfo(s, 0)[1].ok).toBe(true);
   });
   it('Punto Banco: with a Jeffrey, once per turn: discard 1, draw 1; not without a Jeffrey', () => {
@@ -165,13 +165,13 @@ describe('Batch 2', () => {
     t = attack(t, 1);
     expect(t.players[0].hand).toHaveLength(0);
   });
-  it('Silverstone: a Chris, Cless, West or Gandoe does +10; others don’t', () => {
+  it('Silverstone: a Chris, Cless, West or Gandoe does +30 (18 Dec: was +10); others don’t', () => {
     const place = { place: { uid: 'pl', id: 'silverstone', owner: 1 } };
     const calc = (id: string, en: string[]) => { const s = board({ active: mos(id, en) }, { active: JEFF() }, place); return E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total; };
-    expect(calc('gandoe-destroyer', ['P'])).toBe(30);
-    expect(calc('parkour-west', ['P'])).toBe(20);
-    expect(calc('cless-grinder', ['D'])).toBe(40);
-    expect(calc('azn-cless-wild-card', ['P'])).toBe(30);
+    expect(calc('gandoe-destroyer', ['P'])).toBe(50);
+    expect(calc('parkour-west', ['P'])).toBe(40);
+    expect(calc('cless-grinder', ['D'])).toBe(60);
+    expect(calc('azn-cless-wild-card', ['P'])).toBe(50);
     expect(calc('jeffrey-strongman', ['P'])).toBe(20);
   });
 });

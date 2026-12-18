@@ -25,7 +25,7 @@
   T.ownPiecie = { 'dubbele-temminks': null };
   T.drew = { 'gevalletje-klakkeloos': null };
 
-  S['blaze-grenade'] = (s) => { s.flow.minus = (s.flow.minus || 0) + 20; };
+  S['blaze-grenade'] = (s) => { s.flow.minus = (s.flow.minus || 0) + 60; };   // 18 Dec 2026: tripled (was 20)
   S['kanji-flashcards'] = (s, p) => draws(s, p, 1, 'Kanji Flashcards');
   S['thuiszorg'] = (s, p) => healActive(s, p, 60, 'Thuiszorg');
   S['bijna-welloe'] = (s, p) => healActive(s, p, 60, 'Bijna Welloe');

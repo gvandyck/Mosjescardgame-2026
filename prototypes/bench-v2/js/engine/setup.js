@@ -105,8 +105,8 @@
     E.startTurn(s, E.other(p));
   };
 
-  /* Laat me chillen! stacks (Gandalf, 15 Dec 2026): 20 less damage per copy played for that turn (chillN copies). */
-  E.chillCut = (m) => 20 * (m.chillN || 1);
+  /* Laat me chillen! stacks (Gandalf, 15 Dec 2026): 60 less damage per copy played for that turn (18 Dec: was 20) (chillN copies). */
+  E.chillCut = (m) => 60 * (m.chillN || 1);   // 18 Dec 2026: tripled (was 20 per copy)
 
   /* Put a Mosje card into play. boosts: [[label, n]] for this turn. shieldOn / chillOn: the turn a protection works.
      lock: { name, turn } = can't use that attack on that turn. nextBoost: { turn, n } (Scroll Gokken). */

@@ -21,7 +21,7 @@
 
   /* The banner prompt for a Piecie's target. */
   const PROMPT = {
-    'kleine-taks': 'Kleine Taks: pick their Mosje on de Bank (20 damage)',
+    'kleine-taks': 'Kleine Taks: pick their Mosje on de Bank (60 damage)',
     'harde-didde': 'Harde Didde: pick their Mosje (30 HP or less left)', 'bong-hit-demolition': 'Bong Hit Demolition: pick their Mosje with a tool',
     'de-belt': 'De Belt: pick their Mosje with a tool', 'tikker': 'Tikker: who heals 120 (and can’t attack next turn)?', 'stripje-bennies': 'Stripje Bennies: who takes the 20 damage?', 'protein-shake': 'Protein Shake: pick a Physical Mosje', 'texas-pizza': 'Texas Pizza: who eats?', 'broodje-doner': 'Broodje Döner: who eats?', 'chefs-special': 'Chef’s Special: who eats?'
   };

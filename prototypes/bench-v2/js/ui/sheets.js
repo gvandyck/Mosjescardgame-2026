@@ -41,17 +41,17 @@
     }
     m.tools.forEach((t) => {
       if (E.PETS[t.id]) out.push(fact('Takes ' + E.petReduction(t.id, m) + ' less damage from attacks', E.nm(t)));
-      else if (t.id === 'koksmes') out.push(fact('Attacks do +' + (E.isFriend(m, ['Ronald']) ? 20 : 10), 'Koksmes'));
-      else if (t.id === 'yoke-pedals') out.push(fact('Attacks do +' + (E.isFriend(m, ['Coert']) ? 30 : 20), 'Yoke & Pedals'));
-      else if (t.id === 'boxing-gloves') out.push(fact('Attacks do +' + (E.isFriend(m, ['Gandoe', 'Michelle']) ? 20 : 10), 'Boxing Gloves'));
-      else if (t.id === 'malibu-cola') out.push(fact(m.damage > 0 ? 'Attacks do +20 (it has damage on it)' : 'Attacks do +20 once it has damage', 'Malibu Cola'));
+      else if (t.id === 'koksmes') out.push(fact('Attacks do +' + (E.isFriend(m, ['Ronald']) ? 60 : 30), 'Koksmes'));
+      else if (t.id === 'yoke-pedals') out.push(fact('Attacks do +' + (E.isFriend(m, ['Coert']) ? 90 : 60), 'Yoke & Pedals'));
+      else if (t.id === 'boxing-gloves') out.push(fact('Attacks do +' + (E.isFriend(m, ['Gandoe', 'Michelle']) ? 60 : 30), 'Boxing Gloves'));
+      else if (t.id === 'malibu-cola') out.push(fact(m.damage > 0 ? 'Attacks do +60 (it has damage on it)' : 'Attacks do +60 once it has damage', 'Malibu Cola'));
       else if (t.id === 'hawaiishirt') out.push(fact('Retreat costs ' + E.retreatCost(m), 'Hawaiishirt'));
       else if (t.id === 'dumbbells' || t.id === 'chestpress') out.push(fact('+20 HP (' + E.maxHp(m) + ' HP)', E.nm(t)));
       else if (t.id === 'grip-schoenen' || t.id === 'gekke-vogels') out.push(fact('Retreat costs ' + E.retreatCost(m), E.nm(t)));
       else out.push(fact(E.def(t).text, E.nm(t)));
     });
-    if (m.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(m, ['Coert'])) out.push(fact('Takes 20 less damage from attacks', "Coert's Bong"));
-    if (m.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(m, ['Gandoe'])) out.push(fact('Attacks do +10', 'Shadowboxen'));
+    if (m.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(m, ['Coert'])) out.push(fact('Takes 60 less damage from attacks', "Coert's Bong"));
+    if (m.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(m, ['Gandoe'])) out.push(fact('Attacks do +30', 'Shadowboxen'));
     if (m.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(m, ['Chris'])) out.push(fact('Retreat costs 0', 'Perfect stepchart'));
     if (m.oleOn >= s.turn) out.push(fact('Can’t attack ' + (m.oleOn === s.turn ? 'this turn' : 'during its next turn'), '¡Olé!'));
     if (m.platesOn === s.turn) out.push(fact('Can’t attack this turn', 'Jeffrey’s Plates'));
@@ -78,11 +78,11 @@
     if (m.movedUp && d.id === 'youri-speedrunner' && s.current === p) out.push(fact('Moved up this turn: World Record Run +30'));
     if (s.place) {
       const pl = s.players[p], onBench = pl.bench.indexOf(m) >= 0;
-      if (TYPE_PLACE[s.place.id] === d.type) out.push(fact('Attacks do +10', E.nm(s.place)));
+      if (TYPE_PLACE[s.place.id] === d.type) out.push(fact('Attacks do +' + E.TYPE_PLACE_N, E.nm(s.place)));
       const fp = E.FRIEND_PLACE[s.place.id], guard = E.GUARD_PLACE[s.place.id];
       if (fp && E.isFriend(m, fp.who)) out.push(fact('Attacks do +' + fp.n, E.nm(s.place)));
-      if (guard && E.isFriend(m, guard)) out.push(fact('Takes 10 less damage from attacks', E.nm(s.place)));
-      if (s.place.id === 'youris-woonkamer' && E.isFriend(m, ['Youri'])) out.push(fact(m.movedUp ? 'Moved up this turn: attacks do +10' : 'Attacks do +10 the turn he moves up', E.nm(s.place)));
+      if (guard && E.isFriend(m, guard)) out.push(fact('Takes ' + E.GUARD_N + ' less damage from attacks', E.nm(s.place)));
+      if (s.place.id === 'youris-woonkamer' && E.isFriend(m, ['Youri'])) out.push(fact(m.movedUp ? 'Moved up this turn: attacks do +30' : 'Attacks do +30 the turn he moves up', E.nm(s.place)));
       if (s.place.id === 'circuit-zandvoort' && E.isFriend(m, ['West'])) out.push(fact('Can retreat for free once per turn', 'Circuit Zandvoort'));
       if (s.place.id === 'perron' && !onBench) out.push(fact('Heals 30 at the start of its player’s turn', 'Perron'));
       if (s.place.id === 'bank-chilling' && onBench) out.push(fact('Heals 30 at the end of each turn', 'Bank Chilling'));
