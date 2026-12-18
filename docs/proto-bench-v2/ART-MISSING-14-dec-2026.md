@@ -163,7 +163,7 @@ For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and
 | #125 Tikker | has art |
 | #126 Grammetje Pieter | has art |
 | #127 Sleutelpuntje | has art |
-| #128 A Mili | has art |
+| #128 Dubbeltje | has art |
 | #129 Straffoe | has art |
 
 ### Snelle (18, 2 need art)
