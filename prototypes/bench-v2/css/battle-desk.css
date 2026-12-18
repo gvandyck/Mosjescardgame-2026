@@ -19,12 +19,18 @@
 .dtools { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
 /* LAST TURN: a glass pill with a soft orange glow (no border) */
-.dlast { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; max-width: 1080px; padding: 0 20px; border: 0; border-radius: 999px; cursor: pointer;
+.dlast { display: inline-flex; align-items: center; gap: 12px; min-width: 0; flex: 0 1 auto; min-height: 44px; max-height: 56px; max-width: 1080px; padding: 0 20px; overflow: hidden; text-align: left; border: 0; border-radius: 999px; cursor: pointer;
   background: color-mix(in srgb, var(--ui-them) 8%, var(--ui-panel)); backdrop-filter: var(--ui-blur); -webkit-backdrop-filter: var(--ui-blur);
   box-shadow: 0 0 22px color-mix(in srgb, var(--ui-them) 28%, transparent); font: 600 14px/1.2 var(--font-body); color: var(--ui-text); white-space: nowrap; }
 .dlast-k { font: 800 11px/1 var(--font-head); letter-spacing: .16em; text-transform: uppercase; color: var(--ui-them); }
 .dlast .dmg { font: 800 15px/1 var(--font-head); color: var(--ui-danger); }
-.dlast-x { color: var(--ui-muted); }
+.dlast-k { flex: none; }
+/* The attack line may wrap to a second line (never cut); the events are whole pieces, separated by a dot. */
+.dlast-main { flex: none; }
+.dlast.wrap .dlast-main { flex: 0 1 auto; min-width: 0; white-space: normal; }
+.dlast-x { color: var(--ui-muted); display: flex; flex: none; gap: 0; }
+.dlast-i:not([hidden]) ~ .dlast-i:not([hidden])::before, .dlast-i:not([hidden]) ~ .dlast-more:not([hidden])::before { content: "·"; padding: 0 8px; }
+.dlast-more:first-child::before { content: none; }
 
 /* ---------- Board: three columns, the Actives face each other in the middle ---------- */
 .dboard { position: absolute; top: 96px; left: 0; right: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--aw) minmax(0, 1fr);

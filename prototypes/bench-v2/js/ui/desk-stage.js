@@ -14,7 +14,7 @@
     const w = window.innerWidth, h = window.innerHeight, k = UI.deskScale(w, h);
     stage.style.width = (w / k) + 'px'; stage.style.height = (h / k) + 'px'; stage.style.transform = 'scale(' + k + ')';
   };
-  window.addEventListener('resize', UI.deskFit);
+  window.addEventListener('resize', () => { UI.deskFit(); UI.deskFitLast(document.getElementById('app')); });
 
   function placeSlot(s) {
     const B = UI.board, card = s.place
@@ -45,5 +45,6 @@
     if (sel && sel !== pl.active) { const el = app.querySelector('[data-mos="' + sel.uid + '"]'); if (el) el.classList.add('sel'); }
     UI.deskFit();
     UI.deskLogPlace(app, keep);
+    UI.deskFitLast(app);
   };
 })(window.UI, window.MosjesEngine);

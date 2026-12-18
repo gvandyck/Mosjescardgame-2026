@@ -174,6 +174,56 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
   });
 }
 
+/* Gandalf, 18 Dec: "no truncated text anywhere". A long last turn: the chip shows what matters first, never cuts a name,
+   never overflows, and ends with "+N more" (the log drawer has the rest). */
+for (const [w, h] of [[1920, 1080], [1366, 768]]) {
+  test.describe('LAST TURN chip ' + w + 'x' + h, () => {
+    test.use({ viewport: { width: w, height: h }, ...DESK });
+    test('a long last turn: attack and damage first, whole names only, "+N more", nothing cut or overflowing', async ({ page }) => {
+      await midGame(page, 'desk-fan', 5);
+      await page.evaluate(() => {
+        const UI = window.UI, s = UI.st.g, opp = 1, t = s.turn - 1, add = (text, big) => s.log.push({ n: s.log.length, t, p: opp, text, big: !!big });
+        s.log = s.log.filter((l) => l.t !== t);
+        add('Turn ' + t + ': Bot', true);
+        add('Bot attaches Digital Energy to Jeffrey.');
+        add('Bot puts Jeffrey, The Maple Syrup Strongman Of The North on de Bank.');
+        add('Bot puts Jantje Jantje..., The Endless Storyteller on de Bank.');
+        add('Bot plays the Place Circuit Zandvoort.');
+        add('Bot plays Broodje Döner Met Extra Knoflooksaus.');
+        add('Bot plays Kleine Taks.');
+        add('Bot retreats Coert and moves Gandoe, The Cloude Wizard Of Everything up.');
+        add('Gandoe attacks with Ongevraagd Advies!');
+        add('Ongevraagd Advies 50 + Koksmes 20 + weak 20 = 90 damage to Ronald.', true);
+        add('Bot ends the turn.');
+        UI.render();
+      });
+      const chip = page.locator('#app .dlast');
+      await expect(chip).toBeVisible();
+      await expect(chip).toContainText('Ongevraagd Advies');
+      await expect(chip.locator('.dmg')).toHaveText('90');
+      await expect(chip).toContainText(/\+\d+ more/);
+      const r = await chip.evaluate((el) => {
+        const all = [el, ...el.querySelectorAll('*')];
+        return {
+          overflow: el.scrollWidth - el.clientWidth,
+          ellipsis: all.some((e) => getComputedStyle(e).textOverflow === 'ellipsis'),
+          text: el.innerText,
+          board: el.getBoundingClientRect().bottom <= document.querySelector('#app .dboard').getBoundingClientRect().top
+        };
+      });
+      if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/last-turn-' + w + '.png' });
+      expect(r.overflow).toBeLessThanOrEqual(0);           // everything shown fits inside the chip
+      expect(r.ellipsis).toBe(false);
+      expect(r.text).not.toMatch(/…/);                      // no cut word (the card named "Jantje Jantje..." keeps its own dots)
+      expect(r.text).not.toMatch(/The Maple Syrup/);
+      expect(r.text.split('Ongevraagd Advies').length - 1).toBe(1);   // the attack's name once, not "X: X 50 + …"        // the chip uses the short name, the log has the full one
+      expect(r.board).toBe(true);                           // never grows into the board
+      await chip.click();
+      await expect(page.locator('#app .ddrawer')).toContainText('Jeffrey, The Maple Syrup Strongman Of The North');
+    });
+  });
+}
+
 test.describe('1920x1080 selection', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, ...DESK });
   test('clicking your benched Mosje shows its attacks (greyed, on de Bank); a second click inspects it', async ({ page }) => {
