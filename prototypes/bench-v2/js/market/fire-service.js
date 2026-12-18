@@ -30,7 +30,7 @@
   /* A slab on the shelf, at the one Buy price. */
   const shelf = (x) => { const live = price(x.cardId, x.grade, x.finish); return Object.assign(F.clone(x), { kind: 'stock', price: P().buyFor(live), live }); };
   const R = () => global.MosjesRivals;
-  const openListings = () => F.open.filter((l) => l.ends > F.now());
+  const openListings = () => F.open;   // a listing never runs out; an old `ends` is ignored (18 Dec)
   /* What is for sale: not the slabs whose rival's time is up (written down a moment later). */
   const onShelf = () => F.stock.filter((x) => !R().gone(x, F.now()));
   const seen = () => F.me.seen || {};
@@ -65,7 +65,7 @@
           price: price(c.id, g, fin), sell: sellOf(c.id, g, fin), mark: H().mark(line(c.id, g, fin)), change: change(c.id), heat: factor(c.id), trending: trendingNow(c.id), line: line(c.id, g, fin),
           stock: stock.filter((x) => x.cardId === c.id).length, listings: open.filter((x) => x.slab.cardId === c.id).length,
           match: stock.filter((x) => x.cardId === c.id && like(x, f || {})).length + open.filter((x) => x.slab.cardId === c.id && like(x.slab, f || {})).length }));
-        return { now: F.now(), grade: g, finish: fin, cards, trending: (F.world || {}).trending || null, deals: deals(), mine: F.open.filter((l) => l.ends > F.now() && l.seller === uid).map(F.clone),
+        return { now: F.now(), grade: g, finish: fin, cards, trending: (F.world || {}).trending || null, deals: deals(), mine: F.open.filter((l) => l.seller === uid).map(F.clone),
           players: openListings().filter((l) => l.seller !== uid).map(F.clone).sort((a, b) => (b.at || 0) - (a.at || 0)) };
       }, { now: F.now(), grade: g, finish: fin, cards: [], trending: null, deals: [], mine: [], players: [] });
     },

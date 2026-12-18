@@ -29,11 +29,11 @@
       case 'tikker': { const t = most(ts.filter((m) => m !== act && m.damage >= 30), (m) => m.damage); return t ? { target: t.uid } : null; }
       case 'rebouleh': return E.attackInfo(s, p).some((x) => x.ok) ? {} : null;
       case 'blikje-monsteros': return E.attackInfo(s, p).some((x) => x.ok) && hpLeft(act) > 20 ? {} : null;
-      /* Worth it when they are about to be able to use that attack, or the 10 damage finishes the Mosje. */
-      case 'warm-kannetje-melk': return hpLeft(opp.active) <= 10 || opp.active.energy.length >= E.dearestAttack(opp.active).cost.length - 1 ? {} : null;
+      /* Worth it when they are about to be able to use that attack, or its damage (E.WARM_MELK_N) finishes the Mosje. */
+      case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N || opp.active.energy.length >= E.dearestAttack(opp.active).cost.length - 1 ? {} : null;
       case 'broodje-doner': { const t = most(ts, (m) => m.damage); return t.damage >= 30 ? { target: t.uid } : null; }
       case 'chefs-special': { const t = most(ts, (m) => m.damage); return { target: t.uid }; }
-      case 'dikke-taks': return E.mosjesOf(opp).length >= 2 || E.mosjesOf(opp).some((m) => hpLeft(m) <= 10) ? {} : null;
+      case 'dikke-taks': return E.mosjesOf(opp).length >= 2 || E.mosjesOf(opp).some((m) => hpLeft(m) <= E.DIKKE_TAKS_N) ? {} : null;
       case 'dubbele-dosis': { const d = att && E.diceOf(act, att.atk); return d && !d.combo && !d.reveal ? {} : null; }
       /* 9 Dec set cards */
       case 'magicprompt': return pl.deck.some((x) => E.isTool(x) && E.mosjesOf(pl).some((m) => E.toolFits(m, x))) ? {} : null;
@@ -54,7 +54,7 @@
       case 'shhh-popo': return s.place && s.place.owner === p ? {} : null;
       default:
         if (TOOLS.indexOf(c.id) >= 0) {
-          const fan = ts.find((m) => E.PETS[c.id] && E.petReduction(c.id, m) === 20);
+          const fan = ts.find((m) => E.PETS[c.id] && E.petReduction(c.id, m) === E.PET_CUT.fan);
           const t = c.id === 'hawaiishirt' ? most(ts, (m) => E.retreatCost(m) + (E.isFriend(m, ['Coert']) ? 2 : 0)) : fan || ts.find((m) => m === act) || ts[0];
           if (c.id === 'hawaiishirt' && E.retreatCost(t) === 0) return null;
           return { target: t.uid };

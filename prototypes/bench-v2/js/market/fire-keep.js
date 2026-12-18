@@ -1,7 +1,7 @@
 /* Bench v2 shared Slab Market, part 6: the seller's side, run by the seller's own game (nobody writes another player's save).
    - A friend bought your listing → collect: the slab leaves your vault, the coins come in (one transaction; right away when you
      are online, else the next time you open the game). A small toast tells you.
-   - Your listing ran out → it is taken off the board and the slab is unlocked.
+   - A listing never runs out (Gandalf, 18 Dec): it stays until you cancel it or a friend buys it; an old `ends` is ignored.
    - Cancel → the same, by hand (F.unlist).
    - Once per sign-in (the move from the old one-device market, Gandalf 3 Dec: "start fresh"): a slab marked "For sale" whose
      listing is not on the shared board is unlocked. */
@@ -20,11 +20,10 @@
   /* Take a listing off the board (cancel, or it ran out): delete it and unlock the slab. */
   F.unlist = (listingId, ranOut) => F.act({ world: false }, getDoc('listings/' + listingId, 'l'), (c) => {
     const l = c.l;
-    if (!l || l.seller !== c.uid) F.stop('That listing is not yours or is gone.');
-    if (l.status === 'sold') F.stop('Too late: it just sold!');
-    c.tx.delete(F.ref('listings/' + listingId));
-    const s = F.slabOf(c.p, l.slab.id);
-    if (s && s.listing === listingId) delete s.listing;
+    if (l && l.seller !== c.uid) F.stop('That listing is not yours.');
+    if (l && l.status === 'sold') F.stop('Too late: it just sold!');
+    if (l) c.tx.delete(F.ref('listings/' + listingId));   // already gone: only unlock the slab below, so it is never stuck
+    (c.p.slabs || []).forEach((s) => { if (s.listing === listingId) delete s.listing; });
     return { cancelled: true, ranOut: !!ranOut };
   });
   /* A friend bought it: collect the coins, the slab leaves your vault. */
@@ -53,13 +52,20 @@
       else if (l.status === 'sold' && !l.paid) once(l.id, () => F.collect(l.id).then((r) => {
         if (r.coins) toast((r.buyerName || 'A friend') + ' bought your ' + global.MosjesMarketUI.cardName(r.cardId) + ': +' + r.coins + ' coins');
       }));
-      else if (l.status === 'open' && l.ends <= now) once(l.id, () => F.unlist(l.id, true));
     });
     if (!F.healed) {
       F.healed = true;
       const live = new Set(F.myListings.filter((l) => l.status === 'open' || (l.status === 'sold' && !l.paid)).map((l) => l.id));
-      const stale = Save.me().slabs.filter((s) => s.listing && !live.has(s.listing) && !F.made.has(s.listing));
-      if (stale.length) Save.changeMe((p) => { p.slabs.forEach((s) => { if (s.listing && !live.has(s.listing) && !F.made.has(s.listing)) delete s.listing; }); });
+      const ids = [...new Set(Save.me().slabs.filter((s) => s.listing && !live.has(s.listing) && !F.made.has(s.listing)).map((s) => s.listing))];
+      /* Ask the server about each one first: the live copy can lag behind a listing made a moment ago (or on another
+         device), and unlocking a slab that is still listed is how a slab got "For sale" twice (18 Dec 2026). */
+      if (ids.length) Promise.all(ids.map((id) => (F.fs().getDocFromServer || F.fs().getDoc)(F.ref('listings/' + id)).then((d) => {
+        const l = d.exists() ? d.data() : null;
+        return l && l.seller === F.uid && (l.status === 'open' || (l.status === 'sold' && !l.paid)) ? null : id;
+      }, () => null))).then((out) => {
+        const gone = new Set(out.filter(Boolean));
+        if (gone.size) Save.changeMe((p) => { p.slabs.forEach((s) => { if (s.listing && gone.has(s.listing)) delete s.listing; }); });
+      });
     }
   };
   /* Every change in the live copies: settle what is ours. */

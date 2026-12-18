@@ -32,6 +32,8 @@
       if (raw.indexOf('"vissa"') >= 0 && global.MosjesFinishNames && global.MosjesFinishNames.upgrade(data.profiles)) write(data);
       // A card taken back out of the game (js/app/recall.js): old copies move to the hidden backup.
       if (raw.indexOf('"the-protector"') >= 0 && global.MosjesRecall && Object.values(data.profiles).map((p) => global.MosjesRecall.player(p)).some(Boolean)) write(data);
+      // A placed Martin set → the West set (js/app/trophy-cabinet.js, 18 Dec 2026).
+      if (raw.indexOf('"set-martin"') >= 0 && global.MosjesTrophies && Object.values(data.profiles).map((p) => global.MosjesTrophies.upgrade(p)).some(Boolean)) write(data);
       if (data.current && !data.profiles[data.current]) data.current = null;
       return data;
     } catch (e) { return blank(); }

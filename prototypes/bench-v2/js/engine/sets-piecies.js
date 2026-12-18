@@ -55,7 +55,7 @@
     after(s, f) {
       const a = s.players[f.p].active;
       if (!a) return;
-      if (E.hits(f)) { a.boosts.push(['Dobbeltje', 20]); log(s, f, E.nm(a) + '’s attacks do +20 this turn.'); }
+      if (E.hits(f)) { a.boosts.push(['Dobbeltje', 60]); log(s, f, E.nm(a) + '’s attacks do +60 this turn.'); }
       else if (E.putDamage(s, a, 10, f.p)) log(s, f, E.nm(a) + ' takes 10 damage.');
     }
   };
@@ -67,7 +67,7 @@
     },
     run(s, f) {
       const t = opp(s, f.p).active, a = s.players[f.p].active;
-      if (E.putDamage(s, t, 20, f.p)) log(s, f, E.nm(t) + ' takes 20 damage.');
+      if (E.putDamage(s, t, 60, f.p)) log(s, f, E.nm(t) + ' takes 60 damage.');
       if (E.putDamage(s, a, 10, f.p)) log(s, f, E.nm(a) + ' takes 10 damage.');
     }
   };
