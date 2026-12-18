@@ -100,7 +100,7 @@
   --dur-turn-block: 400ms;
   --dur-hit: 900ms;
   --dur-ko: 1500ms;
-  --dur-vs: 2000ms;
+  --dur-vs: 2800ms;   /* 19 Dec: longer, more of a moment (Gandalf) */
   --dur-win: 2200ms;
   --dur-screen: 500ms;
   --dur-wipe: 600ms;

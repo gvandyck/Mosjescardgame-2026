@@ -21,6 +21,7 @@
       '<div class="fx-vs-glow"></div>' +
       '<div class="fx-vs-them">' + m.them + '</div>' +
       '<div class="fx-vs-you">' + m.you + '</div>' +
+      '<span class="fx-vs-flash"></span><span class="fx-vs-burst"></span>' +
       '<span class="fx-vs-word">VS</span>' +
       '<span class="fx-vs-skip">Tap to skip</span>');
     splash.querySelectorAll('[data-mos]').forEach((el) => el.removeAttribute('data-mos'));
