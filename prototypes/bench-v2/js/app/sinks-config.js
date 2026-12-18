@@ -135,11 +135,10 @@
           gandoe: ['gandoe-cloude-wizard', 'gandoe-destroyer', 'dj-8020'],
           jeffrey: ['jeffrey-strongman', 'jeffrey-silent-gambler', 'jeffrey-maple'],
           jisca: ['jisca-maestro'],
-          martin: ['martin-precision-driver', 'martin-senor-west'],
           michelle: ['michelle-iron-tuk', 'tuk-healing-spirit'],
           ming: ['ming-natural'],
           ronald: ['ronald-dr-phill-osoof', 'ronald-master-chef'],
-          west: ['parkour-west', 'fps-west'],
+          west: ['martin-precision-driver', 'martin-senor-west', 'parkour-west', 'fps-west'],   // Martin is West: one set (18 Dec)
           youri: ['youri-speedrunner']
         },
         /* Ledger reasons that count (js/app/trophy-count.js; the ledger's own list is MosjesSinks.ledger.reasons).

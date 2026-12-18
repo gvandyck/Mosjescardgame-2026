@@ -43,5 +43,26 @@
     p.flex.trophies = t;
   }
 
-  g.MosjesTrophies = { placed, place, view, mosHidden, setMosHidden };
+  /* A set trophy that became part of another (18 Dec 2026: Martin and West are one friend, the West set). A placed old one
+     moves to the new id at its tier; with both placed the higher tier stays. Nothing is refunded or charged.
+     fold(map) → a new map; upgrade(p) on load, true = changed. firestore.rules keep allowing the old ids for old data. */
+  const RENAMED = { 'set-martin': 'set-west' };
+  function fold(t) {
+    const out = Object.assign({}, t);
+    Object.keys(RENAMED).forEach((old) => {
+      if (!(old in out)) return;
+      const to = RENAMED[old], tier = Math.max(+out[old] || 0, +out[to] || 0);
+      delete out[old];
+      if ([1, 2, 3].includes(tier)) out[to] = tier;
+    });
+    return out;
+  }
+  function upgrade(p) {
+    const t = p && p.flex && p.flex.trophies;
+    if (!t || !Object.keys(RENAMED).some((old) => old in t)) return false;
+    p.flex.trophies = fold(t);
+    return true;
+  }
+
+  g.MosjesTrophies = { placed, place, view, mosHidden, setMosHidden, fold, upgrade, renamed: RENAMED };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -20,7 +20,7 @@
     const out = [];
     const slab = (key, s, seller) => out.push({ key, kind: 'slab', cardId: s.cardId, finish: finishOf(s.finish), grade: s.grade, seller: seller || null });
     (m.stock || []).forEach((s) => { if (!(s.takeAt && s.takeAt <= now)) slab('s:' + s.id, s, (m.soldBy && m.soldBy(s.id)) || handedIn(s.id)); });
-    (m.listings || []).forEach((l) => { if ((l.status || 'open') === 'open' && l.ends > now && l.slab) slab('l:' + l.id, l.slab, l.seller); });
+    (m.listings || []).forEach((l) => { if ((l.status || 'open') === 'open' && l.slab) slab('l:' + l.id, l.slab, l.seller); });
     (m.deals || []).forEach((d) => { if (!d.soldTo && d.ends > now) slab('d:' + d.id, d, null); });
     (m.loose || []).forEach((r) => (r.list || []).forEach((c) => {
       if (c.uid) out.push({ key: 'c:' + c.uid, kind: 'loose', cardId: r.cardId, finish: finishOf(r.finish), seller: null, copy: c.uid });

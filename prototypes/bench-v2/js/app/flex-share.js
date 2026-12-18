@@ -28,7 +28,7 @@
 
   function summary(p) {
     const w = Shop().worn(p), flex = p.flex || {}, own = (flex.own || {})[w.pic];
-    const hide = !!(flex.trophies && flex.trophies.hideMos), tro = Object.assign({}, flex.trophies);   // hidden Gouden Mos: friends get no Mos
+    const hide = !!(flex.trophies && flex.trophies.hideMos), tro = global.MosjesTrophies ? global.MosjesTrophies.fold(flex.trophies) : Object.assign({}, flex.trophies);   // hidden Gouden Mos: friends get no Mos
     delete tro.hideMos;
     return { pic: w.pic, frame: w.frame, picNo: (own && own.no) || 0, sleeve: w.sleeve, mat: w.mat,
       trophies: tro, mos: hide ? 0 : flex.mos || 0, slots: Shop().slots(p), updatedAt: paidFrom(p, w.frame) || Date.now() };

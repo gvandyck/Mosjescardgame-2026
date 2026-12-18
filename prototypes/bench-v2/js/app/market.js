@@ -98,7 +98,7 @@
   function myListings(list, now) {
     if (!list.length) return '';
     return '<section class="glass mk-mine"><div class="mk-hd"><h2>Your listings</h2></div><ul>' +
-      list.map((l) => '<li><span class="mk-li-n"><b>' + esc(U().cardName(l.slab.cardId)) + '</b><small>' + esc(U().gradeText(l.slab.grade, l.slab.finish)) + ' · ' + U().left(l.ends - now) + ' left</small></span>' +
+      list.map((l) => '<li><span class="mk-li-n"><b>' + esc(U().cardName(l.slab.cardId)) + '</b><small>' + esc(U().gradeText(l.slab.grade, l.slab.finish)) + '</small></span>' +
         U().coins(l.price) + '<button class="btn small" data-cancel="' + esc(l.id) + '">Cancel</button></li>').join('') + '</ul></section>';
   }
 
@@ -262,7 +262,7 @@
       const who = mine ? 'You' : esc(o.sellerName || 'A player');
       const btn = mine ? '<button class="btn small" data-cancel="' + esc(o.id) + '">Cancel</button>' : '<button class="btn small" data-' + (o.kind === 'stock' ? 'stock' : 'listing') + '="' + esc(o.id) + '"' + short(o.price) + '>Buy for ' + U().num(o.price) + '</button>';
       return '<li class="glass mk-offer"><button class="mk-look-btn" data-lookoffer="' + esc(o.kind + ':' + o.id) + '" aria-label="' + esc('Look closer: grade ' + s.grade) + '">' + S().slab(U().asSlab(s), { width: 'var(--offer-w)' }) + '</button>' + '<span class="mk-li-n"><b>' + esc(U().gradeText(s.grade, s.finish || 'normal')) + '</b>' +
-        (o.kind === 'listing' ? '<small>' + who + ' · ' + U().left(o.ends - now) + ' left</small>' : sub(o, now)) + '</span>' + (mine ? U().coins(o.price) : '') + btn + '</li>';
+        (o.kind === 'listing' ? '<small>' + who + '</small>' : sub(o, now)) + '</span>' + (mine ? U().coins(o.price) : '') + btn + '</li>';
     };
     const all = c.stock.map((x) => row(x)).concat(c.listings.map((l) => row(Object.assign({ kind: 'listing' }, l))));
     el.innerHTML = '<div class="shell-page market-page mk-card-page">' + bar(U().cardName(id), 'market') + msg() +

@@ -1,5 +1,5 @@
 /* Bench v2: the Profile showcase (design board 4): the free row of 3 as it was, or, once bought, the black display case
-   for 6 or 9 slabs, 12 with the rented 4th column; buying it, and picking which slabs show. Friends see the case too,
+   for 6 or 9 slabs, 12 with the rented 4th column; buying it, and picking which slabs show. Friends see the case too (a tapped slab says its worth, 18 Dec),
    without prices or rent. Rules: js/app/flex-shop.js, vitrine.js, rent.js. Styles: css/screens/showcase.css.
    MosjesCaseUI.mount(slot, redraw) on your Profile; MosjesCaseUI.friend(slot, cabinetSlot, f, key) on a friend's. */
 (function (g, Shell, Save) {
@@ -152,7 +152,8 @@
     slot.onclick = (ev) => {
       ev.stopPropagation();
       const b = ev.target.closest('[data-pf-fslab]');
-      if (b && g.MosjesMarketLook) g.MosjesMarketLook.open(shown[+b.dataset.pfFslab], { title: f.name + '’s showcase' });
+      const s = b && shown[+b.dataset.pfFslab];
+      if (s && g.MosjesMarketLook) g.MosjesMarketLook.open(s, { title: f.name + '’s showcase', worth: g.MosjesWorth.ready() ? g.MosjesWorth.slab(s) : 0 });
     };
     draw(first, 3);
     if (!g.MosjesFlexShare) return;

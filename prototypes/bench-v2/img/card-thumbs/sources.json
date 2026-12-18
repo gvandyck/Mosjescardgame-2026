@@ -351,6 +351,10 @@
   "art": "assets/piecie-art/Te hard gaan.jpeg",
   "sha": "8078e4f1d7cb5707f127d8a01cd91839d2793e48"
  },
+ "piecie-art-tempiecie-jpeg.webp": {
+  "art": "assets/piecie-art/TemPiecie.jpeg",
+  "sha": "643ac8b1e27cc55b2bf6d0391d3caecc72fc803c"
+ },
  "piecie-art-texas-pizza-png.webp": {
   "art": "assets/piecie-art/Texas Pizza.png",
   "sha": "59a4051aebac8b9c2cf9d017ac43b7014cb85b2d"
