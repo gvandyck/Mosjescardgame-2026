@@ -49,7 +49,7 @@
     st.decksUsed = UI.decks(st.mode);   // kept for the debug report's Replay line (your own deck is a card list)
     st.g = E.newGame({ seed: seed || undefined, names: UI.names(st.mode), decks: st.decksUsed,
       turnLimit: st.auto ? window.MosjesAutoRules.TURN_LIMIT : st.limit, tieBreak: st.auto ? 'ko' : null });
-    st.viewer = 0; st.pick = null; st.ended = false; st.rating = {}; st.actions = []; st.errors = []; st.reward = null; st.recorded = false; st.wear = null; st.fxOverDone = false;
+    st.viewer = 0; st.pick = null; st.sel = null; st.logOpen = false; st.ended = false; st.rating = {}; st.actions = []; st.errors = []; st.reward = null; st.recorded = false; st.wear = null; st.fxOverDone = false;
     if (window.MosjesWear) window.MosjesWear.reset();
     if (window.MosjesBattleRecord) window.MosjesBattleRecord.reset();
     gameView();
@@ -156,10 +156,16 @@
         p.done(uid);
         return;
       }
+      if (UI.isDesk()) { UI.deskTile(uid); return; }   // desktop: your Mosje is selected first (js/ui/desk-input.js)
       UI.inspectMos(uid);
     },
     cancelPick: () => UI.flow.cancelPick(),
     inspectHand: (el) => { if (!UI.st.pick) UI.inspectHand(el.dataset.uid); },
+    handCard: (el, ev) => UI.deskHandClick(el, ev),   // desktop fan: click plays, right-click inspects
+    logOpen: () => UI.deskLogOpen(),
+    logClose: () => UI.deskLogClose(),
+    logFilter: (el) => UI.deskLogFilter(el.dataset.v),
+    lastTurn: (el) => UI.deskLogOpen(+el.dataset.t),
     inspectPlace: () => { if (UI.st.g.place) UI.readCard(UI.st.g.place.id); },
     attack: (el) => UI.flow.attack(+el.dataset.i),
     retreat: () => UI.flow.retreat(),

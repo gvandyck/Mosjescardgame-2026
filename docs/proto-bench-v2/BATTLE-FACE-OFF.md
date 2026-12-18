@@ -1,0 +1,21 @@
+# Battle screen, desktop: "A + fanned hand" (UI spec, 18 Dec 2026)
+
+Gandalf's design for the battle screen on screens **1100 px and wider** (the same switch point as the rest of the app).
+The phone layout (below 1100 px) is unchanged. Game logic is unchanged: only layout, the hand and where things sit.
+
+## Decisions (main chat, 18 Dec)
+1. **Hand click plays** a card you can play; a card you can't play opens its pop-up with the reason. Right-click or long-press = the inspect pop-up. Touch: first tap lifts, second tap plays.
+2. **Selected Mosje:** clicking your own Mosje selects it (the Attacks panel shows it; a benched one shows its attacks greyed, "On de Bank"). Clicking it again, right-click or long-press = inspect. Their Mosjes: a click inspects. Targeting is unchanged (a click picks).
+3. **Where the old bars' contents went:** abilities = buttons under Retreat; pick-a-target prompt + Cancel, Setup and Game over = the bottom-left turn spot; Auto battle "Skip to the result" = the End turn spot; Op Slot / Shhh popo notes = under the PLACE label.
+4. **Switch point 1100 px.** Everything is drawn on a 1920x1080 stage and scaled with one factor, `k = min(width/1920, height/1080)`; the stage grows to fill other aspect ratios.
+5. **No borders:** the LAST TURN chip gets a soft orange glow, KO circles are fills. The empty "De Bank" / "No Place" slot keeps the design system's `.tile.empty`.
+6. **Log:** the Log button and the LOG edge tab both open the same drawer.
+
+## Layout (stage px)
+- Top bar (no panel): top 20, sides 32, 64 tall. Left: avatar 44, name Sora 800 17, "Hand · Deck · Discard", KO circles. Right: LAST TURN chip, Log, Menu (44).
+- Board grid from top 104: columns `1fr 196px 1fr`, gap 36. Centre: their Active / VS line / your Active (`--aw` 196). Left: their Bench row, your Bench row, right-aligned (`--bw` 140, gap 14). Right: Place slot + "PLACE / SHARED" label; Attacks panel (glass, 420, radius 24, padding 18) next to your Active.
+- Hand fan: real cards at `--hw` 176. Card i of N: `t = i - (N-1)/2`, scaled by `f = step/118` where `step = min(118, (900-176)/(N-1))`; x = t·f·118, rotate = t·f·7deg, drop = 44 + 9·(t·f)² px, origin bottom centre, z-index rises left to right. Lifted: rotate 0, scale 220/176, 6 px from the bottom, neighbours 40 px apart. Transform only, 150 ms, none with reduced motion.
+- Bottom left: turn line (mint dot + Sora 800 22), what's still allowed, your KO + Deck/Discard. Bottom right: End turn 260x64, 32 from the corner.
+- Log drawer: 360 wide from the right over `--ui-scrim`; turns as caps headers, 3 px bar per line (orange = them, mint = you); filters All / Damage / Their moves; close 44.
+
+Code: `js/ui/desk-*.js`, `css/battle-desk.css`. Tests: `tests/proto-bench-v2/desk-fan.test.ts`, `desk-board.spec.js`.

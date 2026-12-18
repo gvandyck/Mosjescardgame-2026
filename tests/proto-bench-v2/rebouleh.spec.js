@@ -44,7 +44,7 @@ test('Rebouleh: tap it, attack twice in one turn, then the Active can’t attack
   const g = () => page.evaluate(() => { const s = window.__bench.st.g, E = window.__bench.E; return { current: s.current, turn: s.turn, phase: s.phase,
     oppDamage: s.players[1 - s.current].active ? s.players[1 - s.current].active.damage : null, myDamage: s.players[s.current].active.damage }; });
 
-  await page.locator('#app .handbtn[data-uid="rb1"]').click();
+  await page.locator('#app .handbtn[data-uid="rb1"]').click({ button: 'right' });   // desktop fan: right-click inspects (a click plays)
   await expect(page.locator('#layer')).toContainText('attack twice');
   await page.locator('#layer [data-do=play]').click();
   await skipPopups(page);

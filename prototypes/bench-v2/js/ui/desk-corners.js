@@ -1,0 +1,35 @@
+/* Bench v2 desktop battle: the bottom corners. Left: whose turn and what's still allowed, your KO and pile counts.
+   Right: End turn (Auto battle: Skip to the result). BATTLE-FACE-OFF.md. */
+(function (UI, E) {
+  'use strict';
+  const esc = UI.esc;
+
+  function turnLine(s) {
+    const st = UI.st, v = st.viewer, line = (cls, main, sub) => '<div class="dturn ' + cls + '"><b><i aria-hidden="true"></i>' + esc(main) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>';
+    if (st.pick) return '<div class="dturn pick" role="status"><b><i aria-hidden="true"></i>' + esc(st.pick.prompt) + '</b><button class="btn" data-do="cancelPick">Cancel</button></div>';
+    if (s.phase === 'setup') return line('them', 'Setup', 'Choosing Actives');
+    if (s.phase === 'over') return line('you', 'Game over', '');
+    const actor = E.actor(s), name = s.players[actor].name + '’s turn';
+    if (st.auto) return line('them', name, 'Turn ' + s.turn + ' of ' + s.turnLimit * 2 + ' · Auto battle');
+    if (UI.watching()) return line('them', name, 'Turn ' + s.turn + ' · Bot vs Bot');
+    if (s.current === v && actor === v) {
+      const pl = s.players[v], bits = ['Turn ' + s.turn];
+      if (!pl.attached) bits.push('Attach 1 Energy');
+      if (!pl.retreated && pl.bench.length) bits.push('Retreat');
+      if (s.turn > 1) bits.push('Attack');
+      return line('you', 'Your turn', bits.join(' · '));
+    }
+    if (actor === v) return line('you', 'Your answer', s.players[s.current].name + '’s turn');
+    return line('them', name, 'Turn ' + s.turn);
+  }
+
+  UI.deskCorners = function (s) {
+    const v = UI.st.viewer, me = s.players[v];
+    const myTurn = E.inMain(s, v) && !UI.st.pick && !UI.watching();
+    const left = '<footer class="bar bottom dbl">' + turnLine(s) + '<div class="dme">' + window.MosjesPics.seat(v, me.name, 'av-bar you') +
+      UI.deskKo(me.ko.length, 'Your') + '<small>Deck ' + me.deck.length + ' · Discard ' + me.discard.length + '</small></div></footer>';
+    const right = UI.st.auto ? '<button class="btn primary dend" data-do="skip">Skip to the result</button>'
+      : '<button class="btn primary dend" data-do="endTurn"' + (myTurn ? '' : ' disabled') + '>End turn</button>';
+    return left + right;
+  };
+})(window.UI, window.MosjesEngine);

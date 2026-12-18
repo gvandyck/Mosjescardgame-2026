@@ -33,9 +33,14 @@
     return m ? tileFor(s, m, side, true) : '<div class="tile empty" style="--tw:var(--aw)">Active</div>';
   }
 
-  function placeStrip(s) {
+  /* Lasting notes about Places and Snelle (Op Slot, Shhh popo komt!). */
+  function lastingNotes(s) {
     const opSlot = s.players.filter((pl) => pl.noSnelleUntil >= s.turn).map((pl) => '<small class="lasting">Op Slot: ' + esc(pl.name) + ' can’t play Snelle</small>').join('');
-    const lock = ((s.lasting || []).filter((l) => l.id === 'shhh-popo').length ? '<small class="lasting">Shhh, popo komt!: no Places played or destroyed</small>' : '') + opSlot;
+    return ((s.lasting || []).filter((l) => l.id === 'shhh-popo').length ? '<small class="lasting">Shhh, popo komt!: no Places played or destroyed</small>' : '') + opSlot;
+  }
+
+  function placeStrip(s) {
+    const lock = lastingNotes(s);
     if (!s.place) return '<div class="place glass none">No Place in play' + lock + '</div>';
     const d = E.def(s.place), art = UI.art(d);
     return '<button class="place glass" data-do="inspectPlace" aria-label="Place: ' + esc(d.name) + '">' +
@@ -130,7 +135,12 @@
     }).join('') + '</section>';
   }
 
+  /* Shared with the desktop layout (js/ui/desk-*.js). */
+  UI.board = { koTrack, benchRow, activeRow, lastingNotes, MENU_ICON };
+
   UI.renderBoard = function () {
+    if (UI.isDesk && UI.isDesk()) { UI.renderDesk(); return; }
+    document.getElementById('app').classList.remove('desk');
     const s = UI.st.g, v = UI.st.viewer, opp = E.other(v), them = s.players[opp], me = s.players[v];
     const myTurn = E.inMain(s, v) && !UI.st.pick && !UI.watching();
     const html =

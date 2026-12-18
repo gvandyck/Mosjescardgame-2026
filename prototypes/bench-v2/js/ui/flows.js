@@ -8,7 +8,7 @@
     UI.st.pick = { prompt, targets, done };
     UI.render();
     const first = document.querySelector('.tile.target');
-    if (first) first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (first && !UI.isDesk()) first.scrollIntoView({ block: 'center', behavior: 'smooth' });
   };
   F.cancelPick = function () { UI.st.pick = null; UI.render(); };
 

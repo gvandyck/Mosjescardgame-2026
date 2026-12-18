@@ -203,7 +203,7 @@ test('Inspect a Mosje: attached cards and What is active', async ({ page }) => {
 
 test.describe('Desktop 1920x1080', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false });
-  test('board left, actions + log right, everything fits without scrolling', async ({ page }) => {
+  test('desktop board (18 Dec, A + fanned hand): Actives face off, attacks beside yours, log a closed drawer, no scrolling', async ({ page }) => {
     await page.goto(URL);
     await page.evaluate(() => {
       const B = window.__bench, E = B.E;
@@ -214,12 +214,13 @@ test.describe('Desktop 1920x1080', () => {
       }
       B.st.viewer = E.actor(B.st.g); window.UI.clearPopups(); window.UI.closeSheet(); window.UI.render();
     });
-    await expect(page.locator('#app .sidelog')).toBeVisible();
-    await expect(page.locator('#app [data-do=log]')).toBeHidden();
+    await expect(page.locator('#app .sidelog')).toHaveCount(0);
+    await expect(page.locator('#app .ddrawer')).toHaveCount(0);
+    await expect(page.locator('#app .dlogtab')).toBeVisible();
     const box = (sel) => page.locator(sel).first().boundingBox();
-    const side = await box('#app .side'), board = await box('#app .zone.them');
-    expect(side.x).toBeGreaterThan(board.x + board.width);
-    for (const sel of ['#app .bottom', '#app .hand', '#app [data-do=attack]']) {
+    const side = await box('#app .dattacks'), you = await box('#app .dact.you .tile');
+    expect(side.x).toBeGreaterThan(you.x + you.width);
+    for (const sel of ['#app .dbl', '#app [data-do=endTurn]', '#app [data-do=attack]']) {
       const b = await box(sel);
       expect(b.y + b.height).toBeLessThanOrEqual(1080);
     }
