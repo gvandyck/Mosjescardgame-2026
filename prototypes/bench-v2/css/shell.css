@@ -84,6 +84,25 @@
 #cloud-chip.bad { background: var(--brand-red); border-color: transparent; }
 #cloud-chip[hidden] { display: none; }
 .cloud-wait { text-align: center; opacity: .75; padding: 24px 0; }
+/* The start-up loader (js/app/cloud/cloud-save.js start()): pinned to the middle of the window, not the page column.
+   The Obby mark breathes on a soft red glow, a thin light runs along a short bar. Transform/opacity only. */
+.boot-wait { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 18px; pointer-events: none; }
+.boot-mark { position: relative; display: grid; place-items: center; width: 96px; height: 96px; }
+.boot-mark::before { content: ""; position: absolute; inset: -18px; border-radius: 50%; background: radial-gradient(circle, rgba(190,30,44,.55), rgba(190,30,44,0) 65%);
+  animation: boot-glow 2.4s ease-in-out infinite; }
+.boot-mark img { position: relative; width: 44px; height: auto; animation: boot-breathe 2.4s ease-in-out infinite; }
+.boot-bar { position: relative; width: 72px; height: 2px; border-radius: 2px; overflow: hidden; background: rgba(255,255,255,.12); }
+.boot-bar::after { content: ""; position: absolute; inset: 0; width: 40%; border-radius: inherit; background: linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent);
+  animation: boot-run 1.4s ease-in-out infinite; }
+.boot-wait p { color: var(--ui-muted); font: 500 13px/1 var(--font-body); letter-spacing: .06em; }
+@keyframes boot-glow { 0%, 100% { opacity: .45; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.05); } }
+@keyframes boot-breathe { 0%, 100% { opacity: .8; transform: scale(.96); } 50% { opacity: 1; transform: scale(1); } }
+@keyframes boot-run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) {
+  .boot-mark::before, .boot-mark img, .boot-bar::after { animation: none; }
+  .boot-mark::before { opacity: .7; }
+  .boot-bar::after { left: 30%; }
+}
 .login-panel .link { background: none; border: 0; padding: 0; color: var(--ui-link, #fff); text-decoration: underline; font: inherit; cursor: pointer; }
 
 /* The close X for modals and full-screen views (Gandalf, 6 Dec 2026: "make the modal more obvious, a nice X"):

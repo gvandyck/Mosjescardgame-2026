@@ -59,13 +59,13 @@
     'dikke-jonko': { heal: 60, only: ['Gandoe', 'West', 'Michelle', 'Chris', 'Cless'] },
     'varkenspootjes': { heal: 90, only: ['Binti'] }
   };
-  /* Ronnie's Kitchen: a Special Energy that removes damage removes 30 more. Ronald's Fles Fireman: a Ronald's attacks +20 this turn.
-     Coert's Bong does nothing on attach (its −20 is in the damage maths). */
+  /* Ronnie's Kitchen: a Special Energy that removes damage removes 30 more. Ronald's Fles Fireman: a Ronald's attacks +60 this turn.
+     Coert's Bong does nothing on attach (its −40 is in the damage maths). */
   E.specialOnAttach = function (s, p, energyInst, mos) {
     if (E.setEnergyOnAttach && E.setEnergyOnAttach(s, p, energyInst, mos)) return 0;   // Turblow, Late Night clicks (sets-abilities.js)
     if (energyInst.id === 'fles-fireman' && E.isFriend(mos, ['Ronald'])) {
-      mos.boosts.push(['Fles Fireman', 20]);
-      E.log(s, "Ronald's Fles Fireman: " + E.nm(mos) + "'s attacks do +20 this turn.", { p });
+      mos.boosts.push(['Fles Fireman', 60]);
+      E.log(s, "Ronald's Fles Fireman: " + E.nm(mos) + "'s attacks do +60 this turn.", { p });
       return 0;
     }
     const f = FANS[energyInst.id];

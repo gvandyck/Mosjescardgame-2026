@@ -64,17 +64,18 @@ test('the six new cards can be played by tapping and do what they say', async ({
   const me = await setUp(page);
 
   await playCard(page, 'broodje-doner', { target: me });
-  await expect.poll(async () => (await state(page)).damage).toBe(30);
+  await expect.poll(async () => (await state(page)).damage).toBe(0);   // heals 120 since 18 Dec (heal-triple)
+  await page.evaluate(() => { window.UI.st.g.players[0].active.damage = 70; window.UI.render(); });   // hurt again, so Chef's Special has work
 
   await playCard(page, 'chefs-special', { target: me });
   await expect(page.locator('#layer')).toContainText('Their hand.');
   await page.screenshot({ path: test.info().outputPath('1-chefs-their-hand.png') });
   await page.locator('#layer [data-do=none]').click();
   await skipPopups(page);
-  expect((await state(page)).damage).toBe(10);          // 2 Piecies in their hand
+  expect((await state(page)).damage).toBe(10);          // 2 Piecies in their hand: 2 × 30
 
   await playCard(page, 'dikke-taks', { pay: ['e1', 'e2'] });
-  await expect.poll(async () => (await state(page)).them).toEqual([10, 10]);
+  await expect.poll(async () => (await state(page)).them).toEqual([30, 30]);   // Dikke Taks 30 each since 18 Dec
   expect((await state(page)).energy).toBe(4);
 
   await playCard(page, 'blikje-monsteros');
@@ -123,7 +124,7 @@ test('Warm Kannetje Melk: tap it, their Active is hurt and its big attack is blo
     UI.render();
   });
   await playCard(page, 'milk', { pay: ['e1', 'e2'] });
-  await expect.poll(async () => (await state(page)).them[0]).toBe(10);
+  await expect.poll(async () => (await state(page)).them[0]).toBe(30);   // 18 Dec: 30 (was 10)
   await expect(page.locator('#app')).toContainText('next turn');
   await page.screenshot({ path: test.info().outputPath('milk-played.png') });
   await page.evaluate(() => {

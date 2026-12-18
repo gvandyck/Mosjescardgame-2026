@@ -3,7 +3,8 @@
    the slab with its finish moving (holo tilt), the grade and the four scores of its grade report, who sells it and the price.
    The action button (Buy · X, Accept…) runs the same flow as the button on the screen behind. Esc, × or the backdrop close it.
    The price shows once: on the button, or (no button) on its own line.
-   MosjesMarketLook.open(slab, { title, who, price, priceLabel, note, action: { label, run } }). */
+   MosjesMarketLook.open(slab, { title, who, price, priceLabel, worth, note, action: { label, run } }).
+   worth (Gandalf, 18 Dec: a player's slab shows its value): the Profile's number for it (MosjesWorth.slab); none when 0. */
 (function (global, Shell) {
   'use strict';
   const esc = Shell.esc;
@@ -41,6 +42,7 @@
       '<h2>' + esc(d.name) + (d.epithet ? ' <span>' + esc(d.epithet) + '</span>' : '') + '</h2>' +
       '<p class="sh-grade"><span class="num' + (s.grade === 10 ? ' slab-rainbow' : '') + '">' + esc(s.grade) + '</span>' + esc(S().labelOf(s.grade)) +
       (s.finish !== 'normal' ? ' · ' + esc(U().FIN[s.finish]) : '') + '</p>' + global.MosjesTopTier.tag(s.cardId) + '</div>' +
+      (o.worth > 0 ? '<p class="mk-look-p mk-look-worth"><small>Worth</small>' + U().coins(o.worth) + '</p>' : '') +
       '<section class="glass report"><div class="rp-head"><h3>Grade report</h3></div>' +
       '<div class="parts">' + report(s) + '</div></section>' +
       (o.price != null && !o.action ? '<p class="mk-look-p">' + (o.priceLabel ? '<small>' + esc(o.priceLabel) + '</small>' : '') + U().coins(o.price) + '</p>' : '') +

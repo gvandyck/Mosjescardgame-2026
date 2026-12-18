@@ -64,14 +64,14 @@
     if (E.hits(f)) heals(s, f, t, 90); else hurts(s, f, t, 20);
   });
 
-  /* Sleutelpuntje: +30 now; the 20 lands in finishTurn (setup.js), on that Mosje wherever it is by then. */
+  /* Sleutelpuntje: +90 now (18 Dec: was +30); the 20 lands in finishTurn (setup.js), on that Mosje wherever it is by then. */
   P['sleutelpuntje'] = {
     check: (s, p) => (s.players[p].active ? '' : 'No Active'),
     run(s, f) {
       const a = s.players[f.p].active;
-      a.boosts.push(['Sleutelpuntje', 30]);
+      a.boosts.push(['Sleutelpuntje', 90]);
       E.laterDamage(a, 20, 'Sleutelpuntje');
-      log(s, f, E.nm(a) + '’s attacks do +30 this turn; it takes ' + a.endDamage + ' damage at the end of the turn.');
+      log(s, f, E.nm(a) + '’s attacks do +90 this turn; it takes ' + a.endDamage + ' damage at the end of the turn.');
     }
   };
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

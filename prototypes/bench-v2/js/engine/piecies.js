@@ -12,11 +12,11 @@
 
   P['te-hard-gaan'] = {
     check: (s, p) => (s.players[p].active ? '' : 'No Active'),
-    run(s, f) { const a = s.players[f.p].active; a.boosts.push(['Te Hard Gaan', 20]); const hurt = E.putDamage(s, a, 10, f.p); log(s, f, E.nm(a) + "'s attacks do +20 this turn" + (hurt ? '; it takes 10 damage.' : '.')); }
+    run(s, f) { const a = s.players[f.p].active; a.boosts.push(['Te Hard Gaan', 40]); const hurt = E.putDamage(s, a, 10, f.p); log(s, f, E.nm(a) + "'s attacks do +40 this turn" + (hurt ? '; it takes 10 damage.' : '.')); }
   };
   P['super-saiyan-mos'] = {
     check: (s, p) => (s.players[p].active ? '' : 'No Active'),
-    run(s, f) { const a = s.players[f.p].active; a.boosts.push(['Super Saiyan Mos', 30]); log(s, f, E.nm(a) + "'s attacks do +30 this turn."); }
+    run(s, f) { const a = s.players[f.p].active; a.boosts.push(['Super Saiyan Mos', 60]); log(s, f, E.nm(a) + "'s attacks do +60 this turn."); }
   };
   P['laat-me-chillen'] = {
     check: (s, p) => (s.players[p].active ? '' : 'No Active'),
@@ -29,7 +29,7 @@
       if (E.handsOff(s, opp(s, p))) return HANDS_OFF;
       res.targetSide = 'opp'; res.targets = opp(s, p).bench.map((m) => m.uid); return '';
     },
-    run(s, f) { const t = tgt(s, f); E.putDamage(s, t, 20, f.p); log(s, f, E.nm(t) + ' (de Bank) takes 20 damage.'); }
+    run(s, f) { const t = tgt(s, f); E.putDamage(s, t, 60, f.p); log(s, f, E.nm(t) + ' (de Bank) takes 60 damage.'); }
   };
   /* Rebouleh (Gandalf 5 Dec 2026, "hyper" like a Red Bull): your Active may attack twice this turn; sugar crash: it can't attack
      during your next turn. Any attack, the same one twice too. */

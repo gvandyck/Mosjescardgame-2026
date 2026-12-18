@@ -60,7 +60,7 @@ test('each Substance Piecie can be played by tapping and does what it says', asy
   await die(page, 6);
   let was = await state(page);
   await playCard(page, 'grammetje-pieter', me);
-  await expect.poll(async () => (await state(page)).damage).toBe(was.damage - 30);
+  await expect.poll(async () => (await state(page)).damage).toBe(Math.max(0, was.damage - 90));   // heals 90 since 18 Dec
 
   await die(page, 1);
   was = await state(page);
@@ -89,7 +89,7 @@ test('each Substance Piecie can be played by tapping and does what it says', asy
 
   was = await state(page);
   await playCard(page, 'tikker', me);
-  await expect.poll(async () => (await state(page)).damage).toBe(Math.max(0, was.damage - 40));
+  await expect.poll(async () => (await state(page)).damage).toBe(Math.max(0, was.damage - 120));   // Tikker heals 120 since 18 Dec
   await expect(page.locator('#app')).toContainText('Can’t attack next turn');
 
   await playCard(page, 'sleutelpuntje');
@@ -104,7 +104,7 @@ test('each Substance Piecie can be played by tapping and does what it says', asy
 test('Sleutelpuntje on its own: the tile stays readable', async ({ page }) => {
   await setUp(page);
   await playCard(page, 'sleutelpuntje');
-  await expect(page.locator('#app')).toContainText('+30, then 20 dmg');
+  await expect(page.locator('#app')).toContainText('+90, then 20 dmg');   // 18 Dec: +90 (was +30)
   await page.screenshot({ path: test.info().outputPath('sleutelpuntje.png') });
 });
 
