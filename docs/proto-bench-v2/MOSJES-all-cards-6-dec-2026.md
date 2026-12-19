@@ -38,15 +38,15 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 
 - **Creative** · 90 HP · weak to Digital (+20) · retreat 1
 - **Ability:** Once during your turn, after you roll dice: you can roll 1 of them again.
-- **Drop de Beat** [C ★ ★]: 50
+- **Drop de Beat** [C ★ ★]: 10/90. Roll 3 dice. If 2 or more are 4+: 90 damage. Otherwise 10.
 
 ### Michelle, Iron Tuk
 
 *#2 · Rare · in starter: Sterke Jongens ×1*
 
 - **Physical** · 110 HP · weak to Creative (+20) · retreat 2
-- **Ability:** Michelle takes 10 less damage from attacks.
-- **Ironman** [P ★]: 30
+- **Ability:** Michelle and your Gandoes take 10 less damage from attacks.
+- **Ironman** [P ★]: 30+ — If you have a Gandoe in play: +30.
 
 ### Jeffrey, The Strongman
 
@@ -172,6 +172,7 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 *#18 · Rare · in starter: —*
 
 - **Digital** · 80 HP · weak to Physical (+20) · retreat 1 · counts as a Coert (for Special Energy)
+- **Ability:** While a West is in play: Headshot puts 50 damage instead of 30. (19 Dec 2026)
 - **Headshot** [D ★]. Put 30 damage on 1 of your opponent's Mosjes on de Bank.
 - **Rush B** [D ★ ★]: 60
 

@@ -155,7 +155,7 @@ Creative · 90 HP · weak to Digital (+20) · retreat 1 · ★ Rare · draft, no
 *Was: Mosje ability (reroll).*
 
 - **Ability:** Once per turn, after you roll dice: you can roll 1 of them again.
-- **Drop de Beat** (C any any): 50
+- **Drop de Beat** (C any any): 10/90. Roll 3 dice: if 2 or more are 4+, 90 damage. Otherwise 10.
 
 ### Jeffrey, The Maple · NEW
 Digital · 130 HP *(balance 2 Dec, was 110)* · weak to Physical (+20) · retreat 2 · ★ Rare · draft, not in the deck

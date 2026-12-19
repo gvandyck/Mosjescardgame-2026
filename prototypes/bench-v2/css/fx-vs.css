@@ -7,11 +7,13 @@
   --aw: 132px; --bw: 96px; --hw: 88px;
   inset: 0; z-index: 3; display: grid; place-items: center; overflow: hidden;
   will-change: opacity;
-  animation: fx-vs-out calc(var(--dur-vs) * var(--fx-k) * .2) var(--ease-in) calc(var(--dur-vs) * var(--fx-k) * .7) both;
+  animation: fx-vs-out calc(var(--dur-vs) * var(--fx-k) * .17) var(--ease-in) calc(var(--dur-vs) * var(--fx-k) * .75) both;
 }
 @media (min-width: 1100px) {
-  #fx .fx-vs { --aw: clamp(150px, 19vh, 210px); --bw: calc(var(--aw) * .74); --hw: clamp(104px, 12vh, 132px); }
+  #fx .fx-vs { --aw: clamp(190px, 26vh, 290px); --bw: calc(var(--aw) * .74); --hw: clamp(104px, 12vh, 132px); }
+  #fx .fx-vs .vs-who b { font-size: 30px; }
 }
+#fx .fx-vs .vs-who b { font-size: 24px; }
 #fx .fx-vs::before { content: ""; position: absolute; inset: 0; background: var(--ui-scrim); }
 #fx .fx-vs-glow {
   position: absolute; inset: -10%; background: var(--ui-bg);
@@ -19,14 +21,28 @@
   animation: fx-vs-flare calc(var(--dur-vs) * var(--fx-k) * .7) var(--ease-out) both;
 }
 #fx .fx-vs-them, #fx .fx-vs-you { position: absolute; z-index: 1; will-change: transform, opacity; }
-#fx .fx-vs-them { top: 10%; right: 12%; animation: fx-vs-in-right calc(var(--dur-vs) * var(--fx-k) * .3) var(--ease-land) both; }
-#fx .fx-vs-you { bottom: 14%; left: 12%; animation: fx-vs-in-left calc(var(--dur-vs) * var(--fx-k) * .3) var(--ease-land) both; }
+/* The Actives slide in, then both jolt when VS lands (the shake overrides only while it runs). */
+#fx .fx-vs-them { top: 8%; right: 12%;
+  animation: fx-vs-in-right calc(var(--dur-vs) * var(--fx-k) * .28) var(--ease-land) both,
+    fx-vs-jolt calc(var(--dur-vs) * var(--fx-k) * .1) var(--ease-out) calc(var(--dur-vs) * var(--fx-k) * .5) none; }
+#fx .fx-vs-you { bottom: 12%; left: 12%;
+  animation: fx-vs-in-left calc(var(--dur-vs) * var(--fx-k) * .28) var(--ease-land) both,
+    fx-vs-jolt calc(var(--dur-vs) * var(--fx-k) * .1) var(--ease-out) calc(var(--dur-vs) * var(--fx-k) * .5) none; }
+/* The impact when VS lands: a quick flash, then a shockwave ring, mint on your side and orange on theirs. */
+#fx .fx-vs-burst { position: absolute; z-index: 1; width: 64vmin; height: 64vmin; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: conic-gradient(from 225deg, var(--ui-them), var(--ui-text) 25%, var(--ui-accent) 50%, var(--ui-text) 75%, var(--ui-them));
+  -webkit-mask-image: radial-gradient(closest-side, transparent 72%, #000 80%, #000 86%, transparent 100%);
+  mask-image: radial-gradient(closest-side, transparent 72%, #000 80%, #000 86%, transparent 100%);
+  will-change: transform, opacity;
+  animation: fx-vs-burst calc(var(--dur-vs) * var(--fx-k) * .3) var(--ease-out) calc(var(--dur-vs) * var(--fx-k) * .48) both; }
+#fx .fx-vs-flash { position: absolute; inset: 0; z-index: 1; background: var(--ui-text); opacity: 0; pointer-events: none; will-change: opacity;
+  animation: fx-vs-flash calc(var(--dur-vs) * var(--fx-k) * .14) var(--ease-out) calc(var(--dur-vs) * var(--fx-k) * .47) both; }
 #fx .fx-vs-word {
   position: relative; z-index: 2;
-  font: 800 clamp(72px, 26vw, 180px)/1 var(--font-head); letter-spacing: .02em; color: var(--ui-text);
-  text-shadow: 0 0 40px var(--ui-bg-base);
+  font: 800 clamp(110px, 36vw, 320px)/1 var(--font-head); letter-spacing: .02em; color: var(--ui-text);
+  text-shadow: -.035em .015em .1em color-mix(in srgb, var(--ui-accent) 75%, transparent), .035em -.015em .1em color-mix(in srgb, var(--ui-them) 75%, transparent);
   opacity: 0; will-change: transform, opacity;
-  animation: fx-vs-crash calc(var(--dur-vs) * var(--fx-k) * .25) var(--ease-land) calc(var(--dur-vs) * var(--fx-k) * .3) both;
+  animation: fx-vs-crash calc(var(--dur-vs) * var(--fx-k) * .2) var(--ease-land) calc(var(--dur-vs) * var(--fx-k) * .3) both;
 }
 #fx .fx-vs-skip {
   position: absolute; bottom: 8%; z-index: 2;
@@ -52,14 +68,33 @@
   to { transform: none; opacity: 1; }
 }
 @keyframes fx-vs-crash {
-  from { transform: scale(4) rotate(-12deg); opacity: 0; }
-  to { transform: none; opacity: 1; }
+  0% { transform: scale(5) rotate(-14deg); opacity: 0; }
+  70% { transform: scale(.92) rotate(1deg); opacity: 1; }
+  85% { transform: scale(1.06); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes fx-vs-burst {
+  0% { opacity: 0; transform: scale(.35); }
+  15% { opacity: .95; }
+  100% { opacity: 0; transform: scale(2.6); }
+}
+@keyframes fx-vs-flash {
+  0% { opacity: 0; }
+  25% { opacity: .28; }
+  100% { opacity: 0; }
+}
+@keyframes fx-vs-jolt {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-10px, 6px); }
+  50% { transform: translate(8px, -5px); }
+  75% { transform: translate(-4px, 3px); }
+  100% { transform: translate(0, 0); }
 }
 
 /* The board deals in card by card while the splash fades (a tap removes the class, so the board is simply there). */
 #app .fx-deal {
   will-change: transform, opacity;
-  animation: fx-deal calc(var(--dur-move) * var(--fx-k)) var(--ease-land) calc(var(--dur-vs) * var(--fx-k) * .7 + var(--delay, 0ms)) both;
+  animation: fx-deal calc(var(--dur-move) * var(--fx-k)) var(--ease-land) calc(var(--dur-vs) * var(--fx-k) * .75 + var(--delay, 0ms)) both;
 }
 @keyframes fx-deal {
   from { transform: translateY(-40px) scale(.85) rotate(-3deg); opacity: 0; }
