@@ -680,19 +680,50 @@
       '<div class="reveal-stage' + (done && g === 10 ? ' ten' : '') + '"><i class="burst" aria-hidden="true"></i>' +
       slab(done ? s : Object.assign({}, s, { grade: null }), { width: 'var(--reveal-w)', cls: done ? '' : 'sfx-open', holo: true }) +
       global.MosjesGradeFx.barsHtml(s, { final: done }) + '</div>' +   // D-16: the score strip under the slab
-      (done ? '<div class="reveal-text" role="status"><h2>' + head + '</h2><p>' + sub + '</p></div>' +
-        '<div class="reveal-actions"><button class="btn primary big" data-do="view">Put in vault</button><button class="btn big" data-do="again">Slab another</button></div>'
+      (done && flow.sold ? '<div class="reveal-text" role="status"><h2>Sold for ' + num(flow.sold) + ' coins.</h2><p>You now have ' + num(p.coins) + ' coins.</p></div>' +
+        '<div class="reveal-actions"><button class="btn primary big" data-do="again">Slab another</button><button class="btn big" data-do="vault">To the vault</button></div>'
+      : done ? '<div class="reveal-text" role="status"><h2>' + head + '</h2><p>' + sub + '</p></div>' +
+        '<div class="reveal-actions"><button class="btn primary big" data-do="view">Put in vault</button>' +
+        (global.MarketService ? '<button class="btn big" data-do="sell" disabled>Sell</button>' : '') + '<button class="btn big" data-do="again">Slab another</button></div>'
         : '<div class="reveal-text" role="status"><h2>Grading…</h2><p>Checking centering, corners, surface and print.</p></div>') + '</div>';
+    if (done && !flow.sold) priceSell(el);
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do]');
       if (!b) return;
       if (b.dataset.do === 'vault') return Shell.go('slabs');
       if (flow.step !== 'result') return;
+      if (b.dataset.do === 'sell') return sellMade(el, b);
       // Phase 76 (D-11): the slab flies to its tile in the vault (js/app/fx-travel.js). Off: plain Shell.go.
       if (b.dataset.do === 'view') global.MosjesTravelFx.vault(el.querySelector('.reveal-stage .holo-host') || el.querySelector('.reveal-stage .mslab'), flow.made.id,
         () => { history.pushState(null, '', '#slabs'); Shell.showNow('slabs'); }, () => Shell.go('slabs'));
       if (b.dataset.do === 'again') { flow = FLOW0(); renderGrade(el); }
     };
+  }
+
+  /* Sell the slab you just graded, right on the result (Gandalf, 19 Dec): the Slab Vault's own instant sale
+     (MarketService.quote / quickSell, js/app/market-sell.js): same price, same yes, same daily limit. */
+  const num = (n) => (global.MosjesMarketUI ? global.MosjesMarketUI.num(n) : String(n));
+  async function priceSell(el) {
+    const b = el.querySelector('.reveal-actions [data-do=sell]'), made = flow.made;
+    if (!b) return;
+    const q = await global.MarketService.quote(made.id);
+    if (!b.isConnected || flow.made !== made || q.error) return;
+    b.dataset.price = q.sell;
+    b.textContent = 'Sell for ' + num(q.sell);
+    b.disabled = q.quickLeft === 0;   // the daily limit (config.dailySellLimit, off by default)
+  }
+  async function sellMade(el, b) {
+    const n = +b.dataset.price, made = flow.made;
+    if (!n) return;
+    const yes = await global.MosjesConfirm.open({ title: 'Sell this slab?', html: '<p>You get <b>' + num(n) + ' coins</b> right away. The slab does not go to your vault.</p>', ok: 'Sell for ' + num(n) });
+    if (!yes || flow.made !== made) return;
+    b.disabled = true;
+    const r = await global.MarketService.quickSell(made.id);
+    if (flow.made !== made) return;
+    if (r.error) { toast(r.error); b.disabled = false; return; }
+    flow.sold = r.coins != null ? r.coins : n;
+    if (global.MosjesSfx) global.MosjesSfx.cash();
+    renderGrade(el);
   }
 
   /* ---------- #slab: one slab ---------- */

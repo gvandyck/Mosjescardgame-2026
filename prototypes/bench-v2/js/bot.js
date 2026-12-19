@@ -92,6 +92,7 @@
     const a = { type: 'attack', index: x.index };
     if (x.needs === 'oppBench' && opp.bench.length) a.target = opp.bench.slice().sort((m, n) => hpLeft(m) - hpLeft(n))[0].uid;
     if (x.needs === 'ownBench' && pl.bench.length) a.target = pl.bench.slice().sort((m, n) => hpLeft(n) - hpLeft(m))[0].uid;
+    if (x.needs === 'ownAny') a.target = E.mostHurtFirst(pl)[0].uid;
     return a;
   }
 
