@@ -24,6 +24,8 @@
       row('Animations', U.seg('anim', U.ANIM_NAMES, U.animSetting()), U.reducedMotion() ? '<p>Stays off: your device asks for reduced motion.</p>' : '') +
       row('Look', U.seg('theme', T.NAMES, T.setting())) +
       (S ? row('Sound', U.seg('sound', S.NAMES, S.setting())) : '') +
+      (mosOwned() ? row('De Gouden Mos', U.seg('mos', [['show', 'Show'], ['hide', 'Hide']],   // was Hide Mos on the Profile (19 Dec)
+        global.MosjesTrophies.mosHidden(global.MosjesSave.me()) ? 'hide' : 'show')) : '') +
       (global.MosjesShare ? row('Friends see my prices', U.seg('prices', [['show', 'Show'], ['hide', 'Hide']],   // 19 Dec, from the Profile
         global.MosjesShare.hidesPrices(global.MosjesSave.me()) ? 'hide' : 'show')) : '') +
       '<button type="button" class="me-item" data-do="switch">' + (cloud ? 'Sign out' : 'Switch player') + '</button></div>';
@@ -51,10 +53,18 @@
     if (global.MosjesShare) global.MosjesShare.publish();
   }
 
+  /* De Gouden Mos in your cabinet, shown or hidden (9 Dec; in this menu since 19 Dec). Only once you own it. */
+  const mosOwned = () => { const me = global.MosjesSave.me(); return !!(global.MosjesTrophies && me && me.flex && me.flex.mos); };
+  function mosShown(show) {
+    global.MosjesSave.changeMe((q) => global.MosjesTrophies.setMosHidden(q, !show));
+    if (global.MosjesProfile && global.MosjesProfile.redraw) global.MosjesProfile.redraw();   // the cabinet on an open Profile
+  }
+
   /* A setting: saved and applied at once; the menu stays open. */
   function pick(btn) {
     const v = btn.dataset.v, what = btn.dataset.do;
     if (what === 'prices') prices(v === 'hide');
+    else if (what === 'mos') mosShown(v === 'show');
     else if (what === 'theme') global.MosjesTheme.setting(v);
     else if (what === 'sound') global.MosjesSfx.setting(v);
     else global.UI.animSetting(v);

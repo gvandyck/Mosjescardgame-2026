@@ -29,9 +29,14 @@
 .pf-fact b { font: 800 15px/1.25 var(--font-head); text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Level and play style as compact lines inside the panel (js/app/level-ui.js, bare). */
-.pf-panel .lvl-card { padding: 0; gap: 12px; }
+.pf-panel .lvl-card { padding: 0; gap: 12px; align-items: flex-start; }
+/* Level and Play style line up (19 Dec): the same small label, the same big line, the same bar, the same line under it. */
+.pf-panel .lvl-card > div { gap: 8px; }
+.pf-panel .lvl-card .lvl-kicker { font: 800 11px/1 var(--font-head); letter-spacing: .16em; text-transform: uppercase; color: var(--ui-faint); }
+.pf-panel .lvl-card b { font: 800 20px/1.15 var(--font-head); }
+.pf-panel .lvl-card .lvl-bar { height: 10px; }
+.pf-panel .lvl-card small { font: 600 12.5px/1.3 var(--font-body); }
 .pf-panel .lvl-card .lvl-ring { display: none; }   /* the ring is next to your name, above the slabs */
-.pf-panel .lvl-card b { font-size: 17px; }
 .pf-panel .lvl-style { padding: 0; gap: 8px; }
 .pf-panel .lvl-style > small { font-size: 11px; color: var(--ui-faint); }
 .pf-panel .lvl-style > b { font-size: 20px; }
@@ -46,7 +51,12 @@
 .pf-top { padding: 16px; }
 .pf-top h3 { margin: 0 0 10px; font: 800 17px/1.2 var(--font-head); }
 .pf-top ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.pf-top li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.pf-top li { display: block; }
+/* A row is a button (19 Dec): a tap shows the slab or the card. */
+.pf-top-row { appearance: none; border: 0; width: 100%; min-height: 48px; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  margin: 0 -8px; width: calc(100% + 16px); padding: 4px 8px; border-radius: 12px; background: none; color: var(--ui-text); text-align: left; font: inherit; cursor: pointer; }
+.pf-top-row:hover { background: var(--ui-panel-strong); }
+.pf-top-row:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }
 .pf-thumb { width: 44px; height: 44px; border-radius: 10px; overflow: hidden; background: var(--ui-panel-strong); }
 .pf-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pf-name { min-width: 0; }
@@ -93,6 +103,7 @@
 @media (min-width: 1100px) {
   .pf-show { --pf-sw: clamp(170px, calc((100vh - 400px) / 1.95), 260px); gap: 40px; padding-top: 4px; }
   .pf-slab.first { --pf-sw: clamp(200px, calc((100vh - 400px) / 1.65), 310px); }
+  .pf-slab-worth { font-size: 19px; }   /* the worth under each slab reads at a glance (19 Dec) */
 }
 /* Phone: one swipe row, the best slab first and big, the next one peeking in. */
 @media (max-width: 639px) {

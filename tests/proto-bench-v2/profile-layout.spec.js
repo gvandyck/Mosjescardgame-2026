@@ -146,3 +146,32 @@ test('Prices for friends: Show by default; Hide keeps every coin number off your
   expect(await page.evaluate(() => window.MosjesShare.summary(window.MosjesSave.me()).worth.total)).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
+
+// Gandalf, 19 Dec 2026: "better alignment here. the cards should be clickable to show details. these cards need to
+// show their worth below it".
+test('Profile: worth under each showcase slab, Most valuable rows open the slab or the card, Level lines up with Play style', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await seed(page);
+  await expect(page.locator('#screen .pf-show .pf-slab .pf-slab-worth')).toHaveCount(3);
+  await expect(page.locator('#screen .pf-slab-worth').first()).toHaveText(/^[\d.]+$/);
+  // a slab row opens the slab pop-up
+  await page.locator('#screen [data-pf-top-slab]').first().click();
+  await expect(page.locator('.mk-look')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.mk-look')).toHaveCount(0);
+  // a loose card row opens the card big
+  await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.slabs = p.slabs.slice(0, 1); }));
+  await page.evaluate(() => { window.Shell.go('dashboard'); window.Shell.go('profile'); });
+  await page.locator('#screen [data-pf-top-card]').first().click();
+  await expect(page.locator('.czoom .czoom-stage')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  // Level and Play style: same label line, same title line, same bar line
+  const tops = await page.evaluate(() => ['.lvl-card .lvl-kicker', '.lvl-style > small', '.lvl-card b', '.lvl-style > b', '.lvl-card .lvl-bar', '.lvl-style .lvl-split']
+    .map((c) => Math.round(document.querySelector('#screen .pf-panel ' + c).getBoundingClientRect().top)));
+  expect(Math.abs(tops[0] - tops[1])).toBeLessThanOrEqual(2);
+  expect(Math.abs(tops[2] - tops[3])).toBeLessThanOrEqual(2);
+  expect(Math.abs(tops[4] - tops[5])).toBeLessThanOrEqual(2);
+  expect(errors).toEqual([]);
+});

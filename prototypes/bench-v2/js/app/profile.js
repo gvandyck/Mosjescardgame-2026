@@ -18,11 +18,22 @@
   const priced = (n) => coin() + (global.MosjesWorth.ready() ? num(n) : '…');
   function topRow(x) {
     const d = def(x.cardId), what = [d && d.epithet ? esc(d.epithet) : '', x.kind === 'slab' ? 'Slab · grade ' + esc(x.grade) : 'Card', FIN[x.finish]].filter(Boolean).join(' · ');
-    return '<li><span class="pf-thumb">' + (d && d.art ? '<img src="' + ART(d.art) + '" alt="">' : '') + '</span>' +
+    /* A tap shows it (Gandalf, 19 Dec: "should be clickable to show details"): a slab its pop-up, a card the card big. */
+    const tap = x.kind === 'slab' ? 'data-pf-top-slab="' + esc(x.id) + '"' : 'data-pf-top-card="' + esc(x.cardId) + '" data-finish="' + esc(x.finish) + '"';
+    return '<li><button type="button" class="pf-top-row" ' + tap + ' aria-label="Show ' + esc(d ? d.name : x.cardId) + '"><span class="pf-thumb">' + (d && d.art ? '<img src="' + ART(d.art) + '" alt="">' : '') + '</span>' +
       '<span class="pf-name"><b>' + esc(d ? d.name : x.cardId) + '</b><small>' + what + '</small></span>' +
-      '<span class="pf-worth">' + (x.kind === 'slab' ? priced(x.coins) : coin() + num(x.coins)) + '</span></li>';
+      '<span class="pf-worth">' + (x.kind === 'slab' ? priced(x.coins) : coin() + num(x.coins)) + '</span></button></li>';
   }
   const topList = (w) => (w.top.length ? '<ol>' + w.top.map(topRow).join('') + '</ol>' : '<p class="pf-empty">Nothing yet. Open a pack!</p>');
+
+  /* A loose card from Most valuable, big (the Collection's zoom, js/app/card-zoom.js). */
+  function showCard(id, finish) {
+    const c = ((global.MOSJES_DECK && global.MOSJES_DECK.cards) || []).find((x) => x.id === id);
+    if (!c || !global.MosjesCards || !global.MosjesCardZoom) return;
+    const fin = finish || 'normal', art = global.UI && global.UI.art ? global.UI.art(c) : (c.art ? ART(c.art) : null);
+    const h = global.MosjesCards.renderCard(c, { art, width: 'min(94vw, calc(84vh * 5 / 7))', finish: fin, anim: fin !== 'normal' });
+    global.MosjesCardZoom.open(global.MosjesHolo ? global.MosjesHolo.card(h, c.id) : h, c.name);
+  }
 
   /* Prices came in or moved after the page was drawn: the numbers change in place, the slabs keep still. */
   const sig = (w) => [global.MosjesWorth.ready(), w.total, w.slabs.coins, w.cards.coins, w.coins].join('|');
@@ -43,6 +54,10 @@
       put('.pf-stat[data-k=coins] b', coin() + num(w.coins));
       const list = el.querySelector('.pf-top ol, .pf-top .pf-empty');
       if (list) list.outerHTML = topList(w);
+      el.querySelectorAll('.pf-slab-worth').forEach((x) => {
+        const b = x.closest('[data-pf-slab]'), s = b && (Save.me().slabs || []).find((y) => y.id === b.dataset.pfSlab);
+        if (s) x.innerHTML = priced(global.MosjesWorth.slab(s));
+      });
     });
   }
 
@@ -50,7 +65,9 @@
      The showcase itself, free row or display case, is js/app/case-ui.js. */
   const mine = (me) => (me.slabs || []).filter((s) => def(s.cardId));
   const picks = (me) => ((me.slabVault && me.slabVault.profile) || []).filter((id) => mine(me).some((s) => s.id === id)).slice(0, 3);
-  global.MosjesProfile = { chosen: (me) => chosen(me), openFriend: (key) => openFriend(key) };
+  /* redraw(): your open Profile's cabinet again, after a setting in your menu changed it (js/app/me-menu.js). */
+  global.MosjesProfile = { chosen: (me) => chosen(me), openFriend: (key) => openFriend(key),
+    redraw: () => { const slot = document.querySelector('#screen .profile-page.own [data-sc=cabinet]'); if (slot && global.MosjesCabinetUI) global.MosjesCabinetUI.mount(slot, () => render(document.getElementById('screen'))); } };
   function chosen(me) {
     const W = global.MosjesWorth, ids = picks(me);
     if (ids.length) return ids.map((id) => { const s = mine(me).find((x) => x.id === id); return { s, v: W.slab(s) }; });
@@ -88,7 +105,11 @@
     if (global.MosjesCabinetUI) global.MosjesCabinetUI.mount(at('cabinet'), () => render(el));
     if (global.MosjesShare) global.MosjesShare.publish();   // friends see your newest numbers
     followWorth(el);
-    el.onclick = null;   // Friends see my prices: in your menu in the top bar (js/app/me-menu.js, 19 Dec)
+    el.onclick = (ev) => {   // Friends see my prices: in your menu in the top bar (js/app/me-menu.js, 19 Dec)
+      const s = ev.target.closest('[data-pf-top-slab]'), c = ev.target.closest('[data-pf-top-card]');
+      if (s && global.MosjesSlabs && global.MosjesSlabs.peek) global.MosjesSlabs.peek(s.dataset.pfTopSlab);
+      else if (c) showCard(c.dataset.pfTopCard, c.dataset.finish);
+    };
   }
 
   /* ---------- Friends' profiles (Gandalf, 6 Dec 2026: "friends can open it"): js/app/profile-share.js; the list is js/app/friends.js ---------- */
