@@ -159,3 +159,11 @@
 .pf-friend:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }
 .cab-ctl { display: flex; align-items: center; gap: 8px; }
 .cab-ctl .btn { white-space: nowrap; padding-left: 14px; padding-right: 14px; }
+
+/* The display case on your Profile spans the same width as the panels under it (Gandalf, 19 Dec: "align this again to 1 width").
+   The holes spread over the full mat; the slabs grow a little, capped so 3 rows still fit on a laptop. */
+.profile-page .vf-wrap { display: block; }
+.profile-page .vf { width: 100%; box-sizing: border-box; --vf-w: min(220px, calc(100cqw / 3.75)); }
+.profile-page .vf.c4 { --vf-w: min(220px, calc(100cqw / 4.905)); }
+.profile-page .vf-mat { grid-template-columns: repeat(3, 1fr); justify-items: center; }
+.profile-page .vf.c4 .vf-mat { grid-template-columns: repeat(4, 1fr); }
