@@ -51,13 +51,14 @@ test('Slab a card: card-number order, the Wavey is shown and a tap picks it', as
   expect(errors).toEqual([]);
 });
 
-test('Collection pop-up → Send this copy to grading: that copy is picked on Slab a card', async ({ page }) => {
+test('Collection pop-up → Grade (19 Dec: the speeds are right there): that copy goes to the grader at once', async ({ page }) => {
   const errors = await seeded(page);
   await page.goto(URL + '#collection');
   await page.locator('#screen [data-card="' + MARTIN + '"]').click();
-  await page.locator('#screen .coll-view [data-send]').click();
-  await expect(page.locator('#screen .grade-page')).toBeVisible();
-  await expect(page.locator('#screen [data-pick="' + MARTIN + '"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#screen .cond-copies [data-copy="2"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#screen .coll-view .cond-copies [data-copy="2"]')).toHaveAttribute('aria-pressed', 'true');
+  const uid = await page.evaluate((id) => window.MosjesSave.me().copies[id][2].uid, MARTIN);
+  await page.locator('#screen .coll-view [data-send][data-speed=regular]').click();
+  await expect(page.locator('#screen .sent-page')).toBeVisible();
+  expect(await page.evaluate(() => window.MosjesSlabs.grading()[0].copy.uid)).toBe(uid);
   expect(errors).toEqual([]);
 });

@@ -1,5 +1,5 @@
 /* Bench v2: what a roll of dice is for, for the reroll pop-up (Gandalf, 19 Dec 2026: "now i have to remember or guess").
-   UI.diceHelp(s) → { name, text, rows: [{ from, to, what, now }] | null, now: 'Now: …', perDie: [hint | ''] }.
+   UI.diceHelp(s) → { name, text, rows: [{ from, to, what, now }] | null, why: '1 hit', what: '10 damage', perDie: [hint | ''] }.
    Attacks use the real damage maths (E.calcAttack with a number of hits); cards read their own "1–2: …" / "4+: …" rows. */
 (function (UI, E) {
   'use strict';
@@ -32,14 +32,14 @@
     const f = s.flow, src = f && source(s, f);
     if (!src) return null;
     const hits = E.hits(f), one = f.dice.length === 1, hit = (d) => E.isHit(f, d);
-    const out = { name: src.name, text: src.text, rows: null, now: '', perDie: f.dice.map(() => '') };
+    const out = { name: src.name, text: src.text, rows: null, why: '', what: '', perDie: f.dice.map(() => '') };
     const dmg = damageFor(s, f, src, hits);
     if (dmg !== null) {
-      out.now = 'Now: ' + plural(hits) + ' → ' + dmg;
+      out.why = plural(hits); out.what = dmg;
       out.perDie = f.dice.map((d, i) => {
         if (f.combo) return i === f.dice.length - 1 ? 'a ' + E.needRaw(f) + '+ adds one and the combo goes on' : '';
         const other = damageFor(s, f, src, hit(d) ? hits - 1 : hits + 1);
-        if (hit(d)) return other === dmg ? 'safe: a miss here changes nothing' : 'rerolling could lose it (' + other + ')';
+        if (hit(d)) return other === dmg ? 'it can’t get worse' : 'a miss drops it to ' + other;
         return other === dmg ? 'a hit changes nothing' : 'a hit makes it ' + other;
       });
       return out;
@@ -51,16 +51,16 @@
       const cur = rows.find((r) => d >= r.from && d <= r.to);
       if (rows.length > 1) {
         out.rows = rows.map((r) => Object.assign({ now: r === cur }, r));
-        out.now = 'Now: ' + f.dice[0] + ' → ' + (cur ? cur.what : 'nothing');
-        out.perDie = ['a new roll can land on any row'];
+        out.why = 'rolled ' + f.dice[0]; out.what = cur ? cur.what : 'nothing';
+        out.perDie = ['any row can come up'];
       } else {
-        out.now = 'Now: ' + (cur ? 'a hit → ' + cur.what : 'no hit → nothing');
-        out.perDie = [cur ? 'rerolling could lose it' : 'a ' + E.needRaw(f) + '+ gives: ' + rows[0].what];
+        out.why = cur ? 'a hit' : 'no hit'; out.what = cur ? cur.what : 'nothing';
+        out.perDie = [cur ? 'a miss loses it' : 'a ' + E.needRaw(f) + '+ means ' + rows[0].what];
       }
       return out;
     }
-    out.now = 'Now: ' + plural(hits) + ' (a hit is ' + E.needRaw(f) + '+)';
-    out.perDie = f.dice.map((x) => (hit(x) ? 'rerolling could lose this hit' : 'could become a hit'));
+    out.why = 'a hit is ' + E.needRaw(f) + '+'; out.what = plural(hits);
+    out.perDie = f.dice.map((x) => (hit(x) ? 'a miss loses this hit' : 'it could become a hit'));
     return out;
   };
 })(window.UI, window.MosjesEngine);

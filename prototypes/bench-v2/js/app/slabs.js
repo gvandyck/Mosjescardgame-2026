@@ -266,7 +266,11 @@
     const c = list[i], mine = Dk().copiesOf(p, cardId), no = (u) => list.findIndex((x) => x.uid === u) + 1;
     if (inDeck(p, c)) return '<p class="cond-deck in">This copy is in your deck.' + (withSend ? ' Grading it takes it out of your deck.' : '') + '</p>';
     if (!withSend) return '<p class="cond-deck">Not in your deck.</p>';
-    const btns = mine.map((u) => '<button class="btn small" data-swap="' + esc(u) + '" data-with="' + esc(c.uid) + '">Swap it in for Copy ' + no(u) + '</button>');
+    const many = mine.length > 2;   // many deck copies (19 Dec): one line of small number tiles, not a wall of "Swap it in for Copy N"
+    const btns = mine.map((u) => '<button class="' + (many ? 'chip' : 'btn small') + '" data-swap="' + esc(u) + '" data-with="' + esc(c.uid) + '"' +
+      (many ? ' aria-label="Swap it in for Copy ' + no(u) + '">' + no(u) : '>Swap it in for Copy ' + no(u)) + '</button>');
+    if (many) return '<div class="cond-deck cd-many"><p>Not in your deck. Swap it in for deck copy:</p><div class="cc-row">' + btns.join('') + '</div>' +
+      (Dk().blocked(p, cardId) ? '' : '<button class="btn small" data-deck-put="' + esc(c.uid) + '">Add this copy to my deck</button>') + '</div>';
     if (!Dk().blocked(p, cardId)) btns.unshift('<button class="btn small" data-deck-put="' + esc(c.uid) + '">Add this copy to my deck</button>');
     return '<div class="cond-deck"><p>Not in your deck.</p>' + btns.join('') + '</div>';
   }
@@ -277,16 +281,44 @@
     const list = Copies.list(p, cardId);
     if (!list.length) return '';
     const i = Math.min(copy | 0, list.length - 1), d = card(cardId), full = withSend && slotsFull(p);   // no spot: Send is off (7 Dec)
-    const tabs = list.length > 1 ? '<div class="cond-copies" role="group" aria-label="Your copies">' + list.map((s, n) =>
+    const CL = global.MosjesCopyList;   // the Collection's viewer: many copies scroll in their own box, grouped (19 Dec)
+    const tabs = withSend && CL ? CL.markup(list, i, (s) => inDeck(p, s)) : list.length > 1 ? '<div class="cond-copies" role="group" aria-label="Your copies">' + list.map((s, n) =>
       '<button class="chip' + (n === i ? ' on' : '') + (inDeck(p, s) ? ' in-deck' : '') + '" data-copy="' + n + '" aria-pressed="' + (n === i) + '">Copy ' + (n + 1) + (FIN_MARK[s.finish] || '') + (inDeck(p, s) ? ' · deck' : '') + '</button>').join('') + '</div>' : '';
     const look = withSend ? '' : '<div class="cond-look cond-look-solo" aria-hidden="true">' +
       R.renderCard(d, { art: global.UI.art(d), width: 'var(--look-w, 160px)', finish: list[i].finish, anim: list[i].finish !== 'normal', condition: list[i].scores }) + '</div>';
     return '<section class="cond cond-simple" data-cond="' + esc(cardId) + '">' + tabs + look +
       deckBox(p, cardId, list, i, withSend) +
-      (withSend ? '<button class="btn primary big" data-send="' + i + '"' + (full ? ' disabled' : '') + '>Send this copy to grading · ' + fee(cardId, list[i].finish) + ' coins</button>' : '') +
-      (full ? '<p class="slab-hint">' + esc(fullText(p)) + '</p>' : '') +
+      (withSend ? speedButtons(p, cardId, i) : '') +
       (withSend && global.MosjesSellRaw ? '<button class="btn big sell-raw" data-sell="' + i + '">Sell for ' + global.MosjesSellRaw.price(cardId, list[i]) + '</button>' : '') +
       (withSend ? worthLine(cardId, list[i].finish) : '') + '</section>';
+  }
+  /* Collection's viewer (Gandalf, 19 Dec: "Send to grading [FAST/REGULAR] options direct there as buttons"): one button per
+     speed, the cheapest one white. A tap sends this copy at once (sendNow); off with a short reason when you can't. */
+  function speedButtons(p, cardId, i) {
+    const o = offer(p, cardId, i), t = GT(), full = slotsFull(p);
+    const b = (speed, cls, what, coins, on) => '<button class="btn big' + cls + '" data-send="' + i + '" data-speed="' + speed + '"' + (on ? '' : ' disabled') + '>' +
+      what + ' · ' + coins + ' coins</button>';
+    const why = full ? fullText(p) : !o.can ? 'You need ' + o.cost + ' coins to grade it.' : !o.canFast ? 'Express needs ' + o.fast + ' coins.' : '';
+    return '<div class="grade-speeds">' + b('regular', ' primary', 'Grade · ' + hoursText(t.hours), o.cost, o.can) +
+      b('express', '', 'Express · ' + hoursText(t.expressHours), o.fast, o.canFast) + '</div>' +
+      '<p class="slab-hint" data-send-why' + (why ? '' : ' hidden') + '>' + esc(why) + '</p>';
+  }
+  /* One tap in the viewer: send the copy at that speed, then "Sent to grading" (as from Slab a card). */
+  async function sendNow(el, cardId, copy, express) {
+    if (sending) return;
+    sending = true;
+    el.querySelectorAll('[data-send]').forEach((x) => { x.disabled = true; });
+    const r = await send(cardId, copy, { express });
+    sending = false;
+    if (r.error) {
+      if (!el.isConnected) return toast(r.error);
+      mountCondition(el, cardId, copy);
+      const w = el.querySelector('[data-send-why]');
+      if (w) { w.textContent = r.error; w.hidden = false; }
+      return;
+    }
+    flow = Object.assign(FLOW0(), { step: 'sent', sent: r.sent });
+    Shell.go('slabs-grade');
   }
   /* Projected worth (Gandalf, 6 Dec): what this card sells for as a slab, from a 7 (the lowest a pulled copy can be) to a
      perfect 10, in this copy's finish (without today's swings). Its own grade stays a secret. */
@@ -315,7 +347,9 @@
     syncHidden();
     if (onCopy) el._onCopy = onCopy;
     const list = Copies.list(Save.me(), cardId), i = Math.min(copy | 0, Math.max(0, list.length - 1));
+    const was = el.querySelector('.cond-copies'), top = was ? was.scrollTop : null;
     el.innerHTML = condMarkup(Save.me(), cardId, i, true);
+    if (global.MosjesCopyList) global.MosjesCopyList.keep(el.querySelector('.cond-copies'), top);
     gradeCheck(el);
     if (el._onCopy && list[i]) el._onCopy(i, list[i]);
     if (el._condTap) el.removeEventListener('click', el._condTap);
@@ -332,6 +366,7 @@
       if (b.dataset.sell != null) return sellCopy(el, cardId, +b.dataset.sell);
       if (b.dataset.zoom != null) global.MosjesCondZoom.open(cardId, +b.dataset.zoom, (n) => mountCondition(el, cardId, n));
       else if (b.dataset.copy != null) mountCondition(el, cardId, +b.dataset.copy);
+      else if (b.dataset.speed) sendNow(el, cardId, +b.dataset.send, b.dataset.speed === 'express');
       else gradeCopy(cardId, +b.dataset.send);
     };
     el.addEventListener('click', el._condTap);

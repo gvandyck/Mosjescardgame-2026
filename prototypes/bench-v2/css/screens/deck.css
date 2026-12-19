@@ -38,7 +38,7 @@
 .deck-panel .hint { margin: 10px 0 0; font-size: 13px; }
 
 /* Copy picker (the viewer's Condition block) */
-.cond-copies .chip.in-deck { box-shadow: inset 0 0 0 2px var(--ui-accent); }
+.cond-copies .chip.in-deck:not(.on) { background: color-mix(in srgb, var(--ui-accent) 20%, transparent); }   /* a calm mint fill, no outline (19 Dec) */
 .cond-deck { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
 .cond-deck p, p.cond-deck { margin: 0; font: 600 14px/1.3 var(--font-body); }
 p.cond-deck.in { color: var(--ui-accent); }

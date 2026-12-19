@@ -163,6 +163,22 @@
 .cond-head small { color: var(--ui-muted); font-size: 12px; }
 .cond-copies { display: flex; flex-wrap: wrap; gap: 6px; }
 .cond-copies .chip { min-height: 44px; padding: 0 14px; cursor: pointer; }
+/* Many copies (Collection's viewer, 19 Dec): their own scroll box, in groups (In your deck, Special finish, Plain), each copy a
+   small number tile. The box is as tall as the window allows; the card and the buttons stay in view. */
+.cond-copies.cc-many { position: relative; display: block; max-height: min(300px, 36dvh); overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; padding: 10px; border-radius: var(--r-btn); background: var(--ui-well, rgba(0,0,0,.28)); }
+.cc-many .cc-h { margin: 0 0 8px; font: 700 12px/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ui-muted); }
+.cc-many .cc-h span { color: var(--ui-text); }
+.cc-many .cc-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.cc-many .cc-row + .cc-h { margin-top: 16px; }
+.cd-many .cc-row { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
+.cd-many .chip { min-height: 44px; cursor: pointer; }
+.cc-many .chip, .cd-many .chip { min-width: 52px; justify-content: center; padding: 0 10px; font-variant-numeric: tabular-nums; }
+/* Grading speeds right in the Collection's viewer (19 Dec): stacked, full width; one line each from a tablet up. */
+.grade-speeds { display: flex; flex-direction: column; gap: 10px; }
+.grade-speeds .btn { width: 100%; }
+@media (min-width: 600px) { .grade-speeds .btn { white-space: nowrap; } }
+.slab-hint[hidden] { display: none; }
 .cond-body { display: flex; gap: 12px; align-items: flex-start; }
 .cond-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .cond-range { margin: 0; font: 700 14px/1.2 var(--font-body); color: var(--ui-muted); }
