@@ -60,7 +60,7 @@ No real brand names or logos in any image.
 |---|---|---|
 | Silverstone (DDR arcade) | Place | an arcade at night with a dance-game cabinet and other machines, nobody there |
 | Perron | Place | an empty train platform at night, a train arriving, station lights |
-| Dobbeltje | Piecie (Substance) | a small dice-themed party pill shape tumbling, a die beside it |
+| Dobbeltje | Piecie (Trick) | a small dice-themed party pill shape tumbling, a die beside it |
 | Straffoe | Piecie (Substance) | a strong drink glass with flames on top, sliding across a bar |
 | Frenssen! | Snelle | a hand stopping another hand from slapping a card down, a red "no" spark |
 | Blensen! | Snelle | three cards in a chain, the last one breaking the second, sparks |

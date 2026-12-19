@@ -73,7 +73,7 @@ test('Phone: #game/bot starts at once with your name; a win and a loss add coins
   expect(await finish(page)).toBe(0);
   const end = page.locator('#layer .panel.end');
   await expect(end).toContainText('You win!');
-  await expect(end.locator('.reward')).toContainText('6 wins, 2 losses');   // the same total as Home: Auto battles count (15 Dec)
+  await expect(end.locator('.end-stats')).toContainText('Record 6–2');   // the same total as Home: Auto battles count (15 Dec)
   await expect(end.locator('.reward')).toContainText('+200 coins');
   expect(await me(page)).toMatchObject({ coins: 700, stats: { games: 1, wins: 1, losses: 0 } });
   if (SHOTS) await page.screenshot({ path: SHOTS + '/end-phone.png' });
@@ -86,8 +86,8 @@ test('Phone: #game/bot starts at once with your name; a win and a loss add coins
   await page.evaluate((seed) => window.__bench.start(seed, 'bot'), seeds.loss);
   expect(await finish(page)).toBe(1);
   await expect(end).toContainText('The bot wins');
-  await expect(end.locator('.reward')).toContainText('No coins');
-  await expect(end.locator('.reward')).toContainText('700 coins now');
+  await expect(end.locator('.reward')).toContainText('+0 coins');
+  await expect(end.locator('.reward')).toContainText('700 now');
   expect(await me(page)).toMatchObject({ coins: 700, stats: { games: 2, wins: 1, losses: 1 } });
   await end.locator('[data-do=home]').click();
   await expect.poll(() => route(page)).toBe('dashboard');

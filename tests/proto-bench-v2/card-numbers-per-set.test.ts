@@ -57,7 +57,9 @@ describe('Bench card numbers per set', () => {
     expect(cards.slice(inSets.length).filter((c: any) => c.kind === 'mosje').map((c: any) => c.id)).toEqual([]);
   });
   it('the loose cards follow: Energy, Piecies, Substances, Snelle, Places (9 Dec)', () => {
-    const group = (c: any) => (c.kind === 'piecie' && c.subtype === 'Substance' ? 'substance' : c.kind);
+    // Dobbeltje (a-mili, #128) stopped being a Substance on 19 Dec but keeps its number among them (numbers are on slabs).
+    const KEPT = ['a-mili'];
+    const group = (c: any) => (c.kind === 'piecie' && (c.subtype === 'Substance' || KEPT.includes(c.id)) ? 'substance' : c.kind);
     const order = ['energy', 'piecie', 'substance', 'snelle', 'place'];
     const groups = cards.slice(inSets.length).filter((c: any) => c.number <= 150).map(   // #151+ = loose cards added later, at the end (CARD-NUMBERS.md)
       (c: any) => order.indexOf(group(c)));

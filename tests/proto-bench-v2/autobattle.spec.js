@@ -53,8 +53,8 @@ test('From the lobby: the opponent list, a fight against a friend, Skip, coins a
   const r = await page.evaluate(() => window.UI.st.reward);
   expect(r.auto).toBe(true);
   expect(r.coins).toBe(r.result === 'win' ? 200 : 0);
-  await expect(end.locator('.reward')).toContainText(r.coins ? '+' + r.coins + ' coins' : 'No coins');
-  await expect(end.locator('.reward')).toContainText('9 paid fights left today');
+  await expect(end.locator('.reward')).toContainText('+' + r.coins + ' coins');
+  await expect(end.locator('.end-stats')).toContainText('Paid fights left 9');
   await expect(end.locator('h2')).toContainText(r.result === 'win' ? 'Your deck wins!' : r.result === 'loss' ? 'Your deck lost' : 'A draw');
   expect(await page.evaluate(() => window.UI.summaryText())).toContain('Mode: Auto battle ·');   // not "Bot vs Bot" (Gandalf, 3 Dec)
   const after = await me(page);
@@ -97,7 +97,7 @@ test('After 10 paid fights a day a fight pays nothing; your cards can wear', asy
   const end = page.locator('#layer .panel.end');
   await expect(end.locator('.reward')).toContainText('No coins: you had your 10 paid fights today.');
   expect((await me(page)).coins).toBe(before);
-  await expect(end.locator('.wear-note')).toContainText('Wear:');
+  await expect(end.locator('.wear-note')).toContainText('Wear');
   expect((await page.evaluate(() => window.UI.st.wear)).length).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });

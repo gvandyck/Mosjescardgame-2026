@@ -105,10 +105,10 @@
     if (w.kind === 'early') return { none: true, notes: ['Given up before turn ' + Pay.EARLY_TURN + ': nothing counts.'] };
     const rest = { xp: w.xp, level: w.level, wear: w.wear };
     if (w.kind === 'limit') return Object.assign(rest, { none: true, notes: ['No coins: you had your ' + Pay.PER_FRIEND + ' paid matches with ' + esc(name) + ' today.'] });
-    const tiles = [['+' + global.UI.num(w.paid), 'coins']], pack = (n, why) => ['+' + n, (n === 1 ? 'pack' : 'packs') + (why || '')];
+    const tiles = [['+' + global.UI.num(w.paid), 'coins', global.UI.num(w.total) + ' now']], pack = (n, why) => ['+' + n, (n === 1 ? 'pack' : 'packs') + (why || '')];
     if (w.packs) tiles.push(pack(w.packs));
     if (w.challenge) tiles.push(pack(global.MosjesRewards.CHALLENGE_PACKS, ' Daily challenge'));
-    return Object.assign(rest, { tiles, notes: [global.UI.num(w.total) + ' coins now'] });
+    return Object.assign(rest, { tiles });
   }
 
   global.MosjesLiveReward = { claim, view };
