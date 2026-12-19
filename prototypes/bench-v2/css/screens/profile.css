@@ -106,15 +106,13 @@
   .pf-slab-worth { font-size: 19px; }   /* the worth under each slab reads at a glance (19 Dec) */
   .pf-slab { gap: 18px; }   /* a bit more air between the slab and its worth (Gandalf, 19 Dec) */
 }
-/* Phone: one swipe row, the best slab first and big, the next one peeking in. */
+/* Phone: all slabs side by side, sized to fit the width; no side scroll (Gandalf, 19 Dec: "just resize slabs to fit width").
+   Best one in the middle and a bit bigger, as on desktop. 100vw - 32px = the page's width inside its side padding. */
 @media (max-width: 639px) {
-  .pf-show { --pf-sw: 54vw; justify-content: safe center; align-items: flex-end; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
-    margin: 0 -16px; padding: 8px 16px 12px; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .pf-show::-webkit-scrollbar { display: none; }
-  .pf-slab { flex: none; scroll-snap-align: center; }
-  .pf-slab.first { --pf-sw: 62vw; }
-  .pf-slab.first, .pf-slab:nth-child(2), .pf-slab:nth-child(3) { order: 0; }
-  .pf-slab { gap: 14px; }
+  .pf-show { --pf-fit: calc(100vw - 32px - 2 * 8px); --pf-sw: calc(var(--pf-fit) * .31); justify-content: center; gap: 8px; padding: 8px 0 12px; }
+  .pf-slab { flex: none; gap: 10px; }
+  .pf-slab.first { --pf-sw: calc(var(--pf-fit) * .38); }
+  .pf-slab-worth { font-size: 13px; }
 }
 /* The trophy cabinet: as wide as the stats panel above it (Gandalf, 19 Dec: "make it fit the same width"). */
 .profile-page .sc-slot[data-sc=cabinet] { display: flex; flex-direction: column; gap: 12px; width: 100%; }
@@ -159,11 +157,18 @@
 .pf-friend:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }
 .cab-ctl { display: flex; align-items: center; gap: 8px; }
 .cab-ctl .btn { white-space: nowrap; padding-left: 14px; padding-right: 14px; }
+
+/* The display case on your Profile spans the same width as the panels under it (Gandalf, 19 Dec: "align this again to 1 width").
+   The holes spread over the full mat; the slabs grow a little, capped so 3 rows still fit on a laptop. */
+.profile-page .vf-wrap { display: block; }
+.profile-page .vf { width: 100%; box-sizing: border-box; --vf-w: min(220px, calc(100cqw / 3.75)); }
+.profile-page .vf.c4 { --vf-w: min(220px, calc(100cqw / 4.905)); }
+.profile-page .vf-mat { grid-template-columns: repeat(3, 1fr); justify-items: center; }
+.profile-page .vf.c4 .vf-mat { grid-template-columns: repeat(4, 1fr); }
 /* Phone (Gandalf, 19 Dec, Pixel 8 Pro: "cant see slabs and can't scroll down"). Chrome's bars leave about 630 px of page:
    the slabs size to the height that is left, so the first one ends above the menu, and a swipe on a slab scrolls
    (the finger tilt stays on the Vault's own slab pages). */
 @media (max-width: 639px) {
-  .pf-show { --pf-sw: clamp(120px, min(46vw, calc((100svh - 400px) / 1.95)), 220px); }
-  .pf-slab.first { --pf-sw: clamp(130px, min(62vw, calc((100svh - 380px) / 1.95)), 260px); }
-  .pf-show .slab-hl { touch-action: pan-x pan-y; }
+  .pf-show .slab-hl { touch-action: pan-x pan-y; }   /* a swipe on a slab scrolls the page */
 }
+

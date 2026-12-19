@@ -36,6 +36,12 @@ for (const [name, w, h] of [['pixel-chrome', 412, 630], ['pixel-full', 412, 820]
       const nav = await page.locator('#app-nav').boundingBox(), b = await slab.boundingBox(), wb = await worth.boundingBox();
       expect(wb.y + wb.height, 'its worth too').toBeLessThanOrEqual(nav.y);
       expect(b.y + b.height, 'the first slab ends above the menu').toBeLessThanOrEqual(nav.y);
+      // no side scroll: all three slabs sit whole inside the screen width (Gandalf, 19 Dec: "just resize slabs to fit width")
+      const row = await page.locator('#screen .pf-show').evaluate((el) => ({ sw: el.scrollWidth, cw: el.clientWidth,
+        boxes: [...el.querySelectorAll('.pf-slab')].map((x) => x.getBoundingClientRect()).map((r) => [r.left, r.right]) }));
+      expect(row.sw, 'no side scroll').toBeLessThanOrEqual(row.cw + 1);
+      expect(row.boxes.length).toBe(3);
+      for (const [l, r] of row.boxes) { expect(l).toBeGreaterThanOrEqual(0); expect(r).toBeLessThanOrEqual(w); }
       // a finger swipe up from the middle of the slab scrolls the page down
       const cdp = await page.context().newCDPSession(page);
       const swipe = async (x, y, up) => {   // real touch events (synthesizeScrollGesture ignores touch-action)
