@@ -104,6 +104,7 @@
   .pf-show { --pf-sw: clamp(170px, calc((100vh - 400px) / 1.95), 260px); gap: 40px; padding-top: 4px; }
   .pf-slab.first { --pf-sw: clamp(200px, calc((100vh - 400px) / 1.65), 310px); }
   .pf-slab-worth { font-size: 19px; }   /* the worth under each slab reads at a glance (19 Dec) */
+  .pf-slab { gap: 18px; }   /* a bit more air between the slab and its worth (Gandalf, 19 Dec) */
 }
 /* Phone: one swipe row, the best slab first and big, the next one peeking in. */
 @media (max-width: 639px) {
@@ -113,6 +114,7 @@
   .pf-slab { flex: none; scroll-snap-align: center; }
   .pf-slab.first { --pf-sw: 62vw; }
   .pf-slab.first, .pf-slab:nth-child(2), .pf-slab:nth-child(3) { order: 0; }
+  .pf-slab { gap: 14px; }
 }
 /* The trophy cabinet: as wide as the stats panel above it (Gandalf, 19 Dec: "make it fit the same width"). */
 .profile-page .sc-slot[data-sc=cabinet] { display: flex; flex-direction: column; gap: 12px; width: 100%; }
