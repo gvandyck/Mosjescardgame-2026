@@ -45,13 +45,12 @@
     '<button class="btn' + (st.on ? ' on' : '') + '" data-do="select" aria-pressed="' + st.on + '">' + (st.on ? 'Done' : 'Select') + '</button></div>';
   function barIn(p) {
     const list = ticked(p), n = list.length, free = p.slabs.filter((s) => !why(s)).length;
-    return '<p class="vs-sum" aria-live="polite"><b class="vs-n">' + plural(n, 'slab', 'slabs') + '</b>' +
+    return '<div class="vs-left"><p class="vs-sum" aria-live="polite"><b class="vs-n">' + plural(n, 'slab', 'slabs') + '</b>' +
       (n ? '<span class="vs-coins">worth <b>' + num(worth(list)) + '</b> coins</span>' : '<span class="vs-coins">Tap slabs to pick them</span>') + '</p>' +
-      '<div class="vs-acts"><div class="vs-quick">' +
-      '<button class="btn link" data-vs="all"' + (n < free ? '' : ' disabled') + '>Select all</button>' +
-      '<button class="btn link" data-vs="clear"' + (n ? '' : ' disabled') + '>Clear</button></div>' +
+      '<div class="vs-quick"><button class="btn link" data-vs="all"' + (n < free ? '' : ' disabled') + '>Select all</button>' +
+      '<button class="btn link" data-vs="clear"' + (n ? '' : ' disabled') + '>Clear</button></div></div>' +
       '<div class="vs-go"><button class="btn" data-vs="market"' + (n ? '' : ' disabled') + '>List on the Market</button>' +
-      '<button class="btn primary" data-vs="shop"' + (n ? '' : ' disabled') + '>Sell to the shop</button></div></div>';
+      '<button class="btn primary" data-vs="shop"' + (n ? '' : ' disabled') + '>Sell to the shop</button></div>';
   }
   const bar = (p) => (st.on && p.slabs.length ? '<div class="vs-bar" role="region" aria-label="Picked slabs">' + barIn(p) + '</div>' : '');
   /* The line after a sale or listing, shown once above the slabs. */

@@ -84,7 +84,11 @@
 
   function handle(el, t, redraw, shelf) {
     const d = t.closest('[data-do="select"]');
-    if (d) { K().toggle(); shelf(); const b = el.querySelector('[data-do="select"]'); if (b) b.focus({ preventScroll: true }); return true; }
+    if (d) { K().toggle(); shelf(); const b = el.querySelector('[data-do="select"]'); if (b) b.focus({ preventScroll: true });
+      /* Phone: bring the slabs up, so the bar sits above the menu from the first tap (it can't rise above "Your slabs"). */
+      const sh = el.querySelector('.slab-shelf');
+      if (K().on() && sh && global.matchMedia('(max-width: 1099px)').matches) sh.scrollIntoView({ block: 'start' });
+      return true; }
     if (!K().on()) return false;
     const v = t.closest('[data-vs]');
     if (v) {

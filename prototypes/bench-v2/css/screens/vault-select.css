@@ -17,26 +17,38 @@
 .vs-no { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 12px); padding: 5px 9px; border-radius: var(--r-chip, 999px);
   background: var(--ui-sheet, rgba(20,17,30,.9)); color: var(--ui-text); font: 700 12px/1.2 var(--font-body); text-align: center; }
 
-/* The bar */
-.vs-bar { position: sticky; bottom: 12px; z-index: 6; margin-top: 18px; display: flex; flex-direction: column; gap: 8px; padding: 12px;
-  border-radius: 16px; background: var(--ui-sheet, rgba(20,16,32,.9)); -webkit-backdrop-filter: var(--ui-blur); backdrop-filter: var(--ui-blur);
+/* The bar: three groups (Gandalf, 19 Dec: "clean up selector bar, better spacing"). Left the count with its worth under it
+   and the small Select all / Clear pair beside it; right the two actions. When the row is too narrow the actions move to
+   their own row (full width, side by side): a label never wraps. */
+.vs-bar { position: sticky; bottom: 16px; z-index: 6; box-sizing: border-box; width: 100%; max-width: 1080px; margin: 24px auto 0;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 16px 20px;
+  border-radius: 20px; background: var(--ui-sheet, rgba(20,16,32,.9)); -webkit-backdrop-filter: var(--ui-blur); backdrop-filter: var(--ui-blur);
   box-shadow: var(--ui-panel-shadow); animation: vs-up calc(var(--dur-move, 400ms) * var(--fx-k, 1)) var(--ease-out, ease-out) both; }
-.vs-sum { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; color: var(--ui-muted); font: 600 14px/1.3 var(--font-body); }
+.vs-bar .btn { white-space: nowrap; }
+.vs-left { flex: 1 1 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px 20px; min-width: 0; }
+.vs-sum { margin: 0; display: flex; flex-direction: column; gap: 4px; color: var(--ui-muted); font: 600 13px/1.25 var(--font-body); }
+.vs-sum .vs-n { color: var(--ui-text); font: 800 24px/1 var(--font-head); white-space: nowrap; }
 .vs-sum .vs-coins { white-space: nowrap; }
-.vs-sum .vs-n { color: var(--ui-text); font: 800 20px/1.1 var(--font-head); }
-.vs-sum .vs-coins b { color: var(--ui-coin); font: 800 16px/1 var(--font-head); font-variant-numeric: tabular-nums; }
-.vs-acts { display: flex; flex-direction: column; gap: 8px; }
-.vs-quick { display: flex; gap: 4px; }
-.vs-go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.vs-go .btn { white-space: normal; line-height: 1.15; padding: 6px 12px; text-align: center; }
-@media (max-width: 1099px) { body.has-nav .vs-bar { bottom: calc(80px + env(safe-area-inset-bottom)); } }
-@media (min-width: 1100px) {
-  .vs-bar { flex-direction: row; align-items: center; gap: 16px; padding: 12px 12px 12px 20px; }
-  .vs-sum { flex: 1; }
-  .vs-acts { flex-direction: row; align-items: center; gap: 12px; }
-  .vs-go { display: flex; }
-  .vs-go .btn { white-space: nowrap; padding: 0 22px; }
+.vs-sum .vs-coins b { color: var(--ui-coin); font: 800 14px/1 var(--font-head); font-variant-numeric: tabular-nums; }
+.vs-quick { display: flex; gap: 2px; flex: none; }
+.vs-quick .btn { font-size: 13px; padding: 0 12px; }
+.vs-go { display: flex; gap: 12px; flex: none; margin-left: auto; }
+.vs-go .btn { padding: 0 24px; }
+@media (max-width: 1099px) {
+  body.has-nav .vs-bar { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .vs-bar { padding: 14px 16px; gap: 12px; }
+  .vs-go { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-left: 0; }
+  .vs-go .btn { padding: 0 10px; }
 }
+@media (min-width: 1100px) { .vs-left { flex: 0 1 auto; justify-content: flex-start; gap: 8px 28px; } }
+/* Too narrow for one row (the Vault's slab column at 1366, a phone): count + Select all/Clear on top, the two actions full width. */
+.vs-mode { container-type: inline-size; }
+@container (max-width: 820px) {
+  .vs-left { flex: 1 1 100%; justify-content: space-between; }
+  .vs-go { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-left: 0; }
+  .vs-go .btn { padding: 0 10px; }
+}
+@media (max-width: 380px) { .vs-go .btn { font-size: 14px; padding: 0 6px; } }
 @keyframes vs-up { from { transform: translateY(16px); opacity: 0; } }
 
 /* The confirm: one row per slab */

@@ -90,3 +90,35 @@ test('phone: list 2 on the Market with edited prices; a listed slab can not be t
   await expect(page.locator('#screen .slab-tile[data-tick-no]')).toHaveCount(3);   // 2 listed + the Traded Slab
   expect(errors).toEqual([]);
 });
+
+/* Gandalf, 19 Dec: "clean up selector bar" ("Select all" wrapped onto two lines at a laptop width). 48 slabs picked, as in
+   his screenshot: no label wraps or is cut, every tap at least 44 px, the bar inside the screen. */
+for (const [name, size] of [['1920', { width: 1920, height: 1080 }], ['1366', { width: 1366, height: 768 }], ['phone', { width: 412, height: 915 }]]) {
+  test('bar at ' + name + ': no label wraps with 48 slabs picked', async ({ page }) => {
+    await page.setViewportSize(size);
+    const errors = await seeded(page);
+    await page.evaluate(() => MosjesSave.changeMe((p) => {
+      const base = p.slabs.filter((s) => !s.ruil);
+      for (let i = 0; p.slabs.length < 49; i++) p.slabs.push(Object.assign({}, base[i % base.length], { id: 'x' + i, at: 7000 + i, grade: 10 }));
+    }));
+    await page.goto('/prototypes/bench-v2/index.html?local#dashboard');
+    await page.goto('/prototypes/bench-v2/index.html?local#slabs');
+    await page.locator('#screen [data-do=select]').click();
+    await page.locator('.vs-bar [data-vs=all]').click();
+    await expect(page.locator('.vs-bar .vs-n')).toHaveText('48 slabs');
+    if (name === 'phone') {   // above the bottom menu from the first tap
+      const gap = await page.evaluate(() => innerHeight - document.querySelector('.vs-bar').getBoundingClientRect().bottom);
+      expect(gap).toBeGreaterThanOrEqual(76);
+    }
+    const bad = await page.locator('.vs-bar .btn, .vs-bar .vs-n, .vs-bar .vs-coins').evaluateAll((l) => l.map((e) => {
+      const r = e.getBoundingClientRect(), range = document.createRange();
+      range.selectNodeContents(e);
+      const tops = [...range.getClientRects()].map((x) => x.top).sort((a, b) => a - b);
+      const rows = tops.length ? 1 + tops.filter((t, k) => k && t - tops[k - 1] > 10).length : 1;   // a new line starts 10+ px lower
+      return { t: e.textContent, rows, cut: e.scrollWidth > e.clientWidth + 1, h: r.height, btn: e.classList.contains('btn'), out: r.right > innerWidth || r.left < 0 };
+    }).filter((x) => x.rows > 1 || x.cut || x.out || (x.btn && x.h < 44)));
+    expect(bad).toEqual([]);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/vault-bar-' + name + '.png' });
+    expect(errors).toEqual([]);
+  });
+}
