@@ -159,3 +159,11 @@
 .pf-friend:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }
 .cab-ctl { display: flex; align-items: center; gap: 8px; }
 .cab-ctl .btn { white-space: nowrap; padding-left: 14px; padding-right: 14px; }
+/* Phone (Gandalf, 19 Dec, Pixel 8 Pro: "cant see slabs and can't scroll down"). Chrome's bars leave about 630 px of page:
+   the slabs size to the height that is left, so the first one ends above the menu, and a swipe on a slab scrolls
+   (the finger tilt stays on the Vault's own slab pages). */
+@media (max-width: 639px) {
+  .pf-show { --pf-sw: clamp(120px, min(46vw, calc((100svh - 400px) / 1.95)), 220px); }
+  .pf-slab.first { --pf-sw: clamp(130px, min(62vw, calc((100svh - 380px) / 1.95)), 260px); }
+  .pf-show .slab-hl { touch-action: pan-x pan-y; }
+}
