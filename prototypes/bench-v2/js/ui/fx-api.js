@@ -12,7 +12,7 @@
     const cap = { tiles: {}, hand: {}, avatarThem: null, place: null, viewer: UI.st ? UI.st.viewer : 0 };
     if (!app) return cap;
     app.querySelectorAll('[data-mos]').forEach((el) => { cap.tiles[el.dataset.mos] = el.getBoundingClientRect(); });
-    app.querySelectorAll('.hand [data-uid]').forEach((el) => { cap.hand[el.dataset.uid] = el.getBoundingClientRect(); });
+    app.querySelectorAll('.hand [data-uid], .ddrag[data-uid]').forEach((el) => { cap.hand[el.dataset.uid] = el.getBoundingClientRect(); });
     cap.avatarThem = rectOf(app.querySelector('.bar.top .av'));
     cap.place = rectOf(app.querySelector('.place, .dplacecard, .dplace .tile.empty'));   // phone strip / desktop slot
     return cap;

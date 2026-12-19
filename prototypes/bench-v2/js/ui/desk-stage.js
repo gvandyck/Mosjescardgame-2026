@@ -46,5 +46,7 @@
     UI.deskFit();
     UI.deskLogPlace(app, keep);
     UI.deskFitLast(app);
+    UI.deskHoverApply();
+    UI.deskDragRender();
   };
 })(window.UI, window.MosjesEngine);
