@@ -5,7 +5,7 @@
    MosjesSellRun.sell(picks [{ id, uid }]) → { copies, coins, left?, error? }; .text(result) = the "Sold …" line; .resume(). */
 (function (global) {
   'use strict';
-  const KEY = 'mosjes.selling', FRESH = 15 * 60 * 1000;   // an older, forgotten sale is dropped: the cards are still yours
+  const KEY = 'mosjes.selling', FRESH = 15 * 60 * 1000, SLOW = 8000;   // an older, forgotten sale is dropped: the cards are still yours
   const Save = () => global.MosjesSave;
   const me = () => { const p = Save().current && Save().current(); return p ? p.id : null; };
   const n = (x, one, many) => '<b>' + x + '</b> ' + (x === 1 ? one : many);
@@ -22,12 +22,17 @@
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Selling your cards');
     el.innerHTML = '<section class="glass" tabindex="-1"><h3>Selling your cards…</h3><div class="sr-bar"><i></i></div>' +
       '<p class="sr-n"></p><p class="bulk-note">Keep the game open.</p></section>';
+    /* No part in for a while (a slow or busy server): say that it is waiting, so the empty bar does not look broken. */
+    const note = el.querySelector('.bulk-note');
+    let slow = null;
+    const wait = () => { clearTimeout(slow); slow = setTimeout(() => { note.textContent = 'Still waiting for the server… Keep the game open.'; }, SLOW); };
     const show = (done) => {
+      note.textContent = 'Keep the game open.'; wait();
       el.querySelector('i').style.transform = 'scaleX(' + (total ? done.copies / total : 0) + ')';
       el.querySelector('.sr-n').innerHTML = '<b>' + done.copies + '</b> of ' + total + ' cards · <b>' + done.coins + '</b> coins';
     };
     show({ copies: 0, coins: 0 });
-    return { el, show };
+    return { el, show, stop: () => clearTimeout(slow) };
   }
 
   async function run(picks) {
@@ -40,7 +45,7 @@
     finally {
       drop();
       global.removeEventListener('beforeunload', hold);
-      clearTimeout(late); ui.el.remove();
+      clearTimeout(late); ui.stop(); ui.el.remove();
     }
   }
   function sell(picks) {
