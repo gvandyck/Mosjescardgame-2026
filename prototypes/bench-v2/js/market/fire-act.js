@@ -50,10 +50,14 @@
   F.settle = (w, now, o) => global.MosjesResale.settle(o, F.sellOf(w, o.askCard, o.askGrade, o.askFinish, now), F.sellOf(w, o.get.cardId, o.get.grade, o.get.finish, now));
 
   const offline = () => !global.navigator.onLine;
+  F.FULL = 'The game’s server is too busy right now (its daily limit is used up). Nothing happened: your cards and coins are safe. Try again later.';
+  const REST = 2 * 60 * 1000;   // after a "too busy": no new tries for this long, so a full server is not asked again and again
   /* Two friends at the same moment: the slower commit can be refused by the rules (its sale row already exists) before
      Firestore's own retry kicks in. Then try once more with fresh reads: it ends in "Someone was faster" or a clean retry. */
   F.act = async function (opts, reads, apply) {
+    if (Date.now() < (F.restUntil || 0)) return { full: true, error: F.FULL };
     let r = await once(opts, reads, apply);
+    if (r && r.full) F.restUntil = Date.now() + REST;
     if (r && r.denied) r = await once(opts, reads, apply);
     if (r && r.denied) delete r.denied;
     return r;
@@ -87,6 +91,9 @@
     } catch (e) {
       if (e && e.marketStop) return { error: e.message };
       if (e && e.code === 'permission-denied') return { denied: true, error: 'That did not work (no permission). Try again.' };
+      /* The database's daily limit is used up (19 Dec 2026: "Quota exceeded", a bulk sale stood still at 0). Trying again
+         does not help until the limit resets, so say so at once. Nothing of this move happened. */
+      if (e && e.code === 'resource-exhausted') return { full: true, error: F.FULL };
       console.error('[market]', e);
       return { error: offline() ? 'You are offline. Buying and selling need a connection.' : 'That did not work (' + (e.code || e.message) + '). Try again.' };
     }
