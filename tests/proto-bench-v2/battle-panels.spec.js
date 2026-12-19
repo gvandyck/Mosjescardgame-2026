@@ -73,31 +73,35 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   });
 }
 
-/* The Game over pop-up, with the numbers of Gandalf's screenshot. → what the spec expects to read. */
-const LEVEL = { level: 8, into: 820, need: 2300 }, WORN = [{ id: 'energy-physical', part: 'print', from: 10, to: 9 }];
+/* The Game over pop-up (17 Dec; a reward moment since 19 Dec), with the numbers of Gandalf's screenshots. → what it must show. */
+const LEVEL = { level: 8, into: 1833, need: 2300 }, WORN = [{ id: 'energy-physical', part: 'print', from: 10, to: 9 }];
+const MANY = ['energy-physical', 'gym', 'michelle-iron-tuk', 'alyssa-bulldozer', 'energy-physical'].map((id, i) => ({ id, part: 'corners', from: 9 - i * .5, to: 8.5 - i * .5 }));
 const ENDS = {
-  'auto-win': { mode: 'watch', auto: true, winner: 0, title: 'Your deck wins!', reward: { auto: true, coins: 200, perfect: true, packs: 1, left: 8, total: 41500, xp: [{ xp: 60, why: 'auto battle' }], level: LEVEL }, wear: WORN,
-    tiles: ['+200 coins', '+1 pack for 3-0', '+60 XP auto battle'], text: ['41.500 coins now · 8 paid fights left today', 'Wear:', '820 XP', 'KOs'] },
-  'auto-capped': { mode: 'watch', auto: true, winner: 1, title: 'Your deck lost', reward: { auto: true, coins: 0, capped: true, left: 0, total: 41500, xp: [], level: LEVEL }, wear: [],
-    tiles: [], text: ['No coins: you had your 10 paid fights today.', '0 paid fights left today', 'without a scratch'] },
-  'auto-draw': { mode: 'watch', auto: true, winner: null, title: 'A draw', reward: { auto: true, coins: 0, left: 1, total: 900, xp: [{ xp: 40, why: 'draw' }], level: LEVEL }, wear: [],
-    tiles: ['+40 XP draw'], text: ['No coins · 900 coins now · 1 paid fight left today'] },
-  'bot-challenge': { mode: 'bot', winner: 0, title: 'You win!', reward: { coins: 200, perfect: true, challenge: true, packs: 6, wins: 6, losses: 2, total: 1700, xp: [{ xp: 100, why: 'win' }], level: LEVEL }, wear: WORN,
-    tiles: ['+200 coins', '+1 pack for 3-0', '+5 packs Daily challenge', '+100 XP win'], text: ['1.700 coins now · 6 wins, 2 losses'] },
-  'bot-loss': { mode: 'bot', winner: 1, title: 'The bot wins', reward: { coins: 0, wins: 6, losses: 3, total: 700, xp: [{ xp: 40, why: 'game played' }], level: LEVEL }, wear: [],
-    tiles: ['+40 XP game played'], text: ['No coins · 700 coins now · 6 wins, 3 losses'] },
-  watch: { mode: 'watch', winner: 1, title: 'Bot 2 wins!', reward: null, wear: null, tiles: [], text: ['Bot vs Bot games don’t count for coins or wins.'] },
-  stopped: { mode: 'bot', stopped: true, winner: null, title: 'Stopped', reward: null, wear: null, tiles: [], text: ['Stopped before the end.'] },
-  'live-win': { mode: 'live', winner: 0, title: 'You win!', claim: { kind: 'paid', paid: 500, packs: 1, total: 41500, xp: [{ xp: 100, why: 'win' }], level: LEVEL, wear: WORN },
-    tiles: ['+500 coins', '+1 pack', '+100 XP win'], text: ['41.500 coins now', 'Wear:'], main: 'Rematch' },
-  'live-limit': { mode: 'live', winner: 1, title: 'Sander wins', claim: { kind: 'limit', total: 900, xp: [], level: LEVEL, wear: [] }, tiles: [], text: ['No coins: you had your', 'paid matches with Sander today.'], main: 'Rematch' }
+  'auto-win': { mode: 'watch', auto: true, winner: 0, mood: 'win', title: 'Your deck wins!', reward: { auto: true, coins: 200, perfect: true, packs: 1, left: 8, total: 41500, xp: [{ xp: 60, why: 'auto battle' }], level: LEVEL }, wear: WORN,
+    tiles: ['+200 coins 41.500 now', '+1 pack for 3-0', '+60 XP auto battle'], xp: 'Level 8 · 1.833 / 2.300 XP', stats: ['Turns 22', 'Time 1 min', 'KOs 3–0', 'Paid fights left 8'], chips: 1 },
+  'auto-capped': { mode: 'watch', auto: true, winner: 1, mood: 'loss', title: 'Your deck lost', reward: { auto: true, coins: 0, capped: true, left: 0, total: 41500, xp: [], level: LEVEL }, wear: [],
+    tiles: [], text: ['No coins: you had your 10 paid fights today. You have 41.500 coins.', 'without a scratch'], stats: ['KOs 0–3', 'Paid fights left 0'] },
+  'auto-draw': { mode: 'watch', auto: true, winner: null, mood: '', title: 'A draw', reward: { auto: true, coins: 0, left: 1, total: 900, xp: [{ xp: 40, why: 'draw' }], level: LEVEL }, wear: [],
+    tiles: ['+0 coins 900 now', '+40 XP draw'], stats: ['Paid fights left 1'] },
+  'bot-win-many-worn': { mode: 'bot', winner: 0, mood: 'win', title: 'You win!', reward: { coins: 200, perfect: true, challenge: true, packs: 6, wins: 37, losses: 23, total: 64252, xp: [{ xp: 100, why: 'win' }], level: LEVEL }, wear: MANY,
+    tiles: ['+200 coins 64.252 now', '+1 pack for 3-0', '+5 packs Daily challenge', '+100 XP win'], stats: ['Record 37–23'], chips: 3, more: '+2 more' },
+  'bot-level-up': { mode: 'bot', winner: 0, mood: 'win', title: 'You win!', reward: { coins: 200, wins: 38, losses: 23, total: 64452, xp: [{ xp: 100, why: 'win' }], level: { level: 9, into: 40, need: 2400 } }, wear: [],
+    tiles: ['+200 coins 64.452 now', '+100 XP win'], xp: 'Level up! Level 9 · 40 / 2.400 XP' },
+  'bot-loss': { mode: 'bot', winner: 1, mood: 'loss', title: 'The bot wins', reward: { coins: 0, wins: 6, losses: 3, total: 700, xp: [{ xp: 40, why: 'game played' }], level: LEVEL }, wear: WORN,
+    tiles: ['+0 coins 700 now', '+40 XP game played'], stats: ['KOs 0–3', 'Record 6–3'], chips: 1 },
+  watch: { mode: 'watch', winner: 1, mood: 'win', title: 'Bot 2 wins!', reward: null, wear: null, tiles: [], text: ['Bot vs Bot games don’t count for coins or wins.'] },
+  stopped: { mode: 'bot', stopped: true, winner: null, mood: '', title: 'Stopped', reward: null, wear: null, tiles: [], text: ['Stopped before the end.'] },
+  'live-win': { mode: 'live', winner: 0, mood: 'win', title: 'You win!', claim: { kind: 'paid', paid: 500, packs: 1, total: 41500, xp: [{ xp: 100, why: 'win' }], level: LEVEL, wear: WORN },
+    tiles: ['+500 coins 41.500 now', '+1 pack', '+100 XP win'], stats: ['Turns 22', 'KOs 3–0'], chips: 1, main: 'Rematch' },
+  'live-limit': { mode: 'live', winner: 1, mood: 'loss', title: 'Sander wins', claim: { kind: 'limit', total: 900, xp: [], level: LEVEL, wear: [] }, tiles: [], text: ['No coins: you had your', 'paid matches with Sander today.'], main: 'Rematch' }
 };
 
 async function openEnd(page, o) {
   const errors = await openMenu(page, o.mode === 'live' ? 'live' : o.mode === 'bot' ? 'bot' : o.auto ? 'auto' : 'watch');
   await page.evaluate((o) => {
-    const st = window.UI.st, g = st.g;
+    const st = window.UI.st, g = st.g, E = window.__bench.E;
     window.UI.closeSheet();
+    g.players.forEach((p, i) => { if (!p.active) p.active = p.hand.find((c) => E.def(c).kind === 'mosje'); p.ko = new Array(o.winner === i ? 3 : 0).fill('x'); });
     if (!o.stopped) Object.assign(g, { phase: 'over', winner: o.winner, reason: o.winner === null ? 'Turn limit: a draw.' : g.players[o.winner].name + ' Knocked Out 3 Mosjes.' });
     g.turn = 22; g.startedAt = Date.now();
     Object.assign(st, { reward: o.reward || null, wear: o.wear || null });
@@ -111,24 +115,47 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   test.describe('Game over, ' + size, () => {
     test.use({ viewport, deviceScaleFactor: 1, isMobile: size === 'phone', hasTouch: size === 'phone' });
     for (const [kind, o] of Object.entries(ENDS)) {
-      test(kind + ': the result big, rewards as numbers, one main button', async ({ page }) => {
+      test(kind + ': a reward moment that reads at a glance, one main button', async ({ page }) => {
         const errors = await openEnd(page, o), end = page.locator('#layer .panel.end');
+        await page.waitForTimeout(50);
         if (SHOTS) await page.screenshot({ path: SHOTS + '/end-' + kind + '-' + size + '.png' });
         await expect(end.locator('h2')).toHaveText(o.title);
         expect(await look(page)).toEqual({ solid: 255, mintActions: [o.main || 'Play again'], edges: [], small: [], cut: [], scrolls: false });
-        expect((await end.locator('.end-tile').allTextContents()).map((t) => t.trim())).toEqual(o.tiles);
-        for (const t of o.text) await expect(end).toContainText(t);
+        const flat = (list) => list.map((t) => t.replace(/\s+/g, ' ').trim());
+        expect(flat(await end.locator('.end-tile').allTextContents())).toEqual(o.tiles);
+        for (const t of o.text || []) await expect(end).toContainText(t);
+        if (o.xp) expect(flat([await end.locator('.end-xp p').textContent()])[0]).toBe(o.xp);
+        const stats = flat(await end.locator('.end-stats > div').allTextContents());
+        for (const t of o.stats || []) expect(stats).toContain(t);
+        expect(stats.join(' ')).not.toMatch(/coins now/);
+        await expect(end.locator('.wear-note > .wear-chips li')).toHaveCount(o.chips || 0);
+        if (o.more) await expect(end.locator('.wear-more summary')).toHaveText(o.more);
         const shape = await end.evaluate((el) => {
           const px = (n) => parseFloat(getComputedStyle(n).fontSize), all = (q) => Array.from(el.querySelectorAll(q)), x = (n) => Math.round(n.getBoundingClientRect().left);
           const wide = (n) => n.scrollWidth > n.clientWidth + 1;
-          return { title: px(el.querySelector('h2')), numbers: all('.end-tile b').map(px), lefts: new Set(all('h2, p, .end-tiles, .lvl-line, .row').map(x)).size, spill: all('.end-tile').filter(wide).length,
-            wearBox: all('.wear-note').some((n) => getComputedStyle(n).boxShadow !== 'none') };
+          return { mood: ['win', 'loss'].filter((c) => el.classList.contains(c)).join(''), art: !!el.querySelector('.end-art'), title: px(el.querySelector('h2')),
+            numbers: all('.end-tile b').map(px), lefts: new Set(all('.end-title, .end-tiles, .end-xp, .end-stats, .wear-note, .row').map(x)).size,
+            spill: all('.end-tile, .wear-chips li').filter(wide).length };
         });
+        expect(shape.mood).toBe(o.mood);
+        expect(shape.art).toBe(!!o.mood);
         expect(shape.title).toBeGreaterThanOrEqual(34);
         for (const n of shape.numbers) expect(n).toBeGreaterThanOrEqual(30);
-        expect([shape.lefts, shape.spill, shape.wearBox]).toEqual([1, 0, false]);
+        expect([shape.lefts, shape.spill]).toEqual([1, 0]);
         expect(errors).toEqual([]);
       });
     }
   });
 }
+
+test('Game over: the XP bar fills from before to after, and stands still with reduced motion', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => window.UI.animSetting('normal'));
+  await openEnd(page, ENDS['bot-loss']);
+  const bar = page.locator('#layer .end-xp .lvl-bar i');
+  const anim = () => bar.evaluate((el) => getComputedStyle(el).animationName);
+  expect(await anim()).toBe('end-xp-fill');
+  expect(await page.locator('#layer .end-xp').evaluate((el) => [el.style.getPropertyValue('--from'), el.style.getPropertyValue('--to')])).toEqual([(1793 / 2300).toFixed(3), (1833 / 2300).toFixed(3)]);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await anim()).toBe('none');
+});

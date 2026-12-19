@@ -30,19 +30,58 @@
 .menu-more .btn { background: var(--ui-panel); color: var(--ui-muted); font-size: 14px; }
 .menu-more .row p { flex: 1 1 100%; padding-top: 4px; text-align: center; font-size: 13px; }
 
-/* ---------- Game over: the result, what you got, the rest ---------- */
-.end-head { display: flex; flex-direction: column; gap: 10px; }
+/* ---------- Game over: a reward moment (19 Dec). The result, what you got, the bar filling, a stats row, worn cards ---------- */
+.panel.end.win { background: radial-gradient(ellipse 90% 55% at 20% 0%, color-mix(in srgb, var(--ui-accent) 16%, transparent), transparent 70%), linear-gradient(var(--ui-panel), var(--ui-panel)), var(--ui-bg-base);
+  box-shadow: var(--ui-panel-shadow), 0 0 80px color-mix(in srgb, var(--ui-accent) 22%, transparent); }
+.end-head { display: flex; align-items: flex-start; gap: 16px; }
+.end-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.panel.end .eyebrow { color: var(--ui-muted); }
+.panel.end.win .eyebrow { color: var(--ui-accent); }
 .end-head h2 { font-size: clamp(34px, 9vw, 42px); line-height: 1.05; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.panel.end .reward { display: flex; flex-direction: column; gap: 14px; }
+.end-art { flex: none; width: 92px; height: 92px; border-radius: 20px; object-fit: cover; }
+.panel.end.win .end-art { box-shadow: 0 0 0 3px var(--ui-accent), 0 0 32px color-mix(in srgb, var(--ui-accent) 55%, transparent); }
+.panel.end.loss .end-art { opacity: .75; }
+
+.panel.end .reward { display: flex; flex-direction: column; gap: 16px; }
 .panel.end .reward p + p { margin-top: -8px; }
 .end-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
 @media (max-width: 1099px) { .end-tiles:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr; } }   /* four: two by two on a phone */
-.end-tile { display: flex; flex-direction: column; gap: 8px; padding: 16px 14px; border-radius: 16px; background: var(--ui-panel); color: var(--ui-coin); }
-.end-tile b { font: 800 32px/1 var(--font-head); font-variant-numeric: tabular-nums; }
+.end-tile { display: flex; flex-direction: column; gap: 6px; padding: 16px 14px; border-radius: 16px; background: var(--ui-panel); color: var(--ui-coin); }
+.end-tile b { margin-bottom: 2px; font: 800 32px/1 var(--font-head); font-variant-numeric: tabular-nums; }
 .end-tile small { font: 600 13px/1.3 var(--font-body); color: var(--ui-muted); }
+.end-tile .end-sub { font: 700 12px/1.2 var(--font-head); color: var(--ui-faint); font-variant-numeric: tabular-nums; }
 .end-tile.lvl-pop { color: var(--xp-text); }
-.end-facts { display: flex; flex-direction: column; gap: 6px; }
-.reward + .end-facts { margin-top: -18px; }   /* one quiet group with the line above it */
-.end-facts b { color: var(--ui-text); }
+.end-tile.zero { color: var(--ui-muted); }   /* nothing won: no gold */
+
+/* The level bar says what it means; this game's XP fills in (transform only) */
+.end-xp { display: flex; align-items: center; gap: 12px; }
+.end-xp-in { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.panel .end-xp-in p { font: 700 13px/1.3 var(--font-head); color: var(--ui-muted); font-variant-numeric: tabular-nums; }
+.end-xp-in p b { color: var(--ui-text); }
+.end-xp-in p .end-up { margin-right: 4px; padding: 3px 8px; border-radius: 99px; background: var(--xp-fill); color: var(--xp-text); }
+.end-xp .lvl-bar { height: 10px; }
+.end-xp .lvl-bar i { width: 100%; transform-origin: left; transform: scaleX(var(--to)); animation: end-xp-fill calc(var(--dur-card) * var(--fx-k, 1) * 1.6) var(--ease-out) calc(var(--dur-move) * var(--fx-k, 1)) both; }
+@keyframes end-xp-fill { from { transform: scaleX(var(--from)); } to { transform: scaleX(var(--to)); } }
+@media (prefers-reduced-motion: reduce) { .end-xp .lvl-bar i { animation: none; } }
+
+/* Stats: one small row */
+.end-stats { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; }
+.end-stats div { display: flex; flex-direction: column; gap: 4px; }
+.end-stats dt { font: 800 11px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: var(--ui-faint); }
+.end-stats dd { margin: 0; font: 800 17px/1 var(--font-head); color: var(--ui-text); font-variant-numeric: tabular-nums; }
+
+/* Worn cards: chips with the art */
+.wear-note { display: flex; flex-direction: column; gap: 8px; }
+.panel .end-label { font: 800 11px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: var(--ui-faint); }
+.wear-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.wear-chips li { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 12px; background: var(--ui-panel); }
+.wear-chips img, .wear-chips .no-art { flex: none; width: 34px; height: 34px; border-radius: 8px; object-fit: cover; background: var(--ui-panel-strong); }
+.wear-chips span { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.wear-chips b { font: 700 13px/1.2 var(--font-head); color: var(--ui-text); overflow-wrap: anywhere; }
+.wear-chips small { font: 600 12px/1.2 var(--font-body); color: var(--ui-muted); }
+.wear-chips small i { font-style: normal; color: color-mix(in srgb, var(--ui-danger) 75%, var(--ui-muted)); }
+.wear-more summary { display: inline-flex; align-items: center; min-height: 44px; font: 700 13px/1 var(--font-head); color: var(--ui-muted); cursor: pointer; }
+.wear-more summary:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 2px; border-radius: 8px; }
+.wear-more .wear-chips { margin-top: 2px; }
 /* Three buttons (friend match): the main one on its own line */
 .panel.end .row .btn:first-child:nth-last-child(3) { flex-basis: 100%; }

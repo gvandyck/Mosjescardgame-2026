@@ -112,7 +112,7 @@ for (const [name, viewport, mobile] of SIZES) {
       const winner = await finish(page);
       const end = page.locator('#layer .panel.end');
       await expect(end.locator('.lvl-pop').first()).toHaveText(winner === 0 ? '+100 XP win' : winner === 1 ? '+40 XP game played' : '+40 XP draw');
-      await expect(end.locator('.lvl-line small')).toHaveText((winner === 0 ? '4.220' : '4.160') + ' XP');
+      await expect(end.locator('.end-xp p')).toContainText((winner === 0 ? '4.220' : '4.160') + ' / ');
       await shot(page, 'level-after-game-' + name);
       expect(errors).toEqual([]);
     });
