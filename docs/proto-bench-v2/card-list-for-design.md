@@ -124,7 +124,7 @@ Digital · 100 HP · weak to Physical (+20) · retreat 2 · ★ Rare · draft, n
 *Was: Mosje ability (shield after a failed Quest).*
 
 - **Checklist** (D): Draw 2.
-- **Butter Landing** (D any any): 40. Remove 20 damage from this Mosje.
+- **Butter Landing** (D any any): 40. Remove 20 damage from one of your Mosjes.
 
 ### Jeffrey, The Silent Gambler · NEW
 Creative · 80 HP · weak to Digital (+20) · retreat 1 · ★ Rare · draft, not in the deck
@@ -147,7 +147,7 @@ Creative · 70 HP · weak to Digital (+20) · retreat free · ★ Rare · draft,
 *Was: Mosje ability (pay Energy, gain MP); Kattenknuffel attack idea (29 Nov).*
 
 - **Ability:** Once per turn: remove 10 damage from one of your Mosjes.
-- **Kattenknuffel** (C any): 20+. Roll 1 die. 4+: +20, and remove 20 damage from this Mosje.
+- **Kattenknuffel** (C any): 20+. Roll 1 die. 4+: +20, and remove 20 damage from one of your Mosjes.
 
 ### DJ 80/20, The Lucky Mixer · NEW
 Creative · 90 HP · weak to Digital (+20) · retreat 1 · ★ Rare · draft, not in the deck

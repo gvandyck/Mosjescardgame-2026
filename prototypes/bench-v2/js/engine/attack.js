@@ -8,7 +8,7 @@
     const info = E.attackInfo(s, p)[a.index];
     if (!info || !info.ok) throw new Error(info ? info.reason : 'No such attack');
     const pl = s.players[p], opp = s.players[E.other(p)];
-    const side = info.needs === 'oppBench' ? opp.bench : info.needs === 'ownBench' ? pl.bench : [];
+    const side = info.needs === 'oppBench' ? opp.bench : info.needs === 'ownBench' ? pl.bench : info.needs === 'ownAny' ? E.mostHurtFirst(pl) : [];
     if (side.length && !side.some((m) => m.uid === a.target)) a.target = side[0].uid;
     s.flow = { kind: 'attack', stage: 'trigger', index: a.index, target: a.target || null, attacker: pl.active.uid };
     pl.active.attackedOn = s.turn;   // Autoclicker
@@ -116,8 +116,12 @@
       case 'Lichten Uit': att.lock = { name: 'Lichten Uit', turn: s.turn + 2 }; break;
       case 'Vol Gas': if (att.energy.length) { const en = att.energy.splice(E.worstEnergy(att), 1)[0]; pl.discard.push(en); E.log(s, 'Vol Gas: ' + E.nm(att) + ' discards ' + E.nm(en) + '.', { p }); } break;
       case 'Checklist': case 'Beatje Maken': { const n = E.draw(s, p, 2); E.log(s, pl.name + ' draws ' + n + '.', { p }); break; }
-      case 'Butter Landing': { const h = E.heal(att, 20); if (h) E.log(s, E.nm(att) + ' heals ' + h + '.', { p }); break; }
-      case 'Kattenknuffel': if (hit) { const h = E.heal(att, 20); if (h) E.log(s, E.nm(att) + ' heals ' + h + '.', { p }); } break;
+      case 'Butter Landing': case 'Kattenknuffel': {   // heal one of your Mosjes, the one picked (Gandalf, 20 Dec)
+        if (key === 'Kattenknuffel' && !hit) break;
+        const t = E.mosjesOf(pl).find((m) => m.uid === f.target) || att, h = E.heal(t, 20);
+        if (h) E.log(s, E.nm(t) + ' heals ' + h + '.', { p });
+        break;
+      }
       case 'Scroll Gokken': if (hit) { att.nextBoost = { turn: s.turn + 2, n: 30 }; E.log(s, 'Scroll Gokken: ' + E.nm(att) + "'s attacks do +30 next turn.", { p }); } break;
       case 'Dubbel of Niks':
         if (hit && def && def.energy.length) { const en = def.energy.splice(E.worstEnergy(def), 1)[0]; opp.discard.push(en); E.log(s, 'Dubbel of Niks: ' + E.nm(def) + ' loses ' + E.nm(en) + '.', { p }); }

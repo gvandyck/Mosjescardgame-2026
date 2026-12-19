@@ -44,8 +44,10 @@
     return why ? no(why) : res;
   };
 
-  /* Which attack needs a Benched target: oppBench = one of theirs, ownBench = one of yours. */
-  const NEEDS = { 'Binti Brandt': 'oppBench', 'Headshot': 'oppBench', 'Aloha Tech Support': 'ownBench', 'Muurtje Over': 'ownBench', 'Flank': 'oppBench' };
+  /* Which attack needs a target: oppBench = one of theirs on de Bank, ownBench = one of yours on de Bank,
+     ownAny = any of your Mosjes, the attacker too (the heal attacks, Gandalf 20 Dec). */
+  const NEEDS = { 'Binti Brandt': 'oppBench', 'Headshot': 'oppBench', 'Aloha Tech Support': 'ownBench', 'Muurtje Over': 'ownBench', 'Flank': 'oppBench',
+    'Butter Landing': 'ownAny', 'Kattenknuffel': 'ownAny' };
 
   /* The Active's attacks with legality and a damage preview. */
   E.attackInfo = function (s, p) {
