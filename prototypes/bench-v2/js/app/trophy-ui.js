@@ -30,8 +30,8 @@
       : '<button class="cab-buy" data-tr-mos aria-label="De Gouden Mos, ' + num(MOS().price) + ' coins">' + mosArt('ghost') + '<span>De Gouden Mos</span>' + price(MOS().price) + '</button>';
     const cells = g.MosjesTrophies.view(me).filter((v) => v.placed || v.reached)
       .map((v) => cell(v.id, v.placed, v.placed ? '' : '<small>' + price(g.MosjesSinks.flex.trophies.price[v.reached - 1]) + '</small>', true));
+    // Show / hide De Gouden Mos is a setting in your top-bar menu (js/app/me-menu.js, Gandalf 19 Dec: "all options in the menu").
     return '<div class="pf-show-hd"><small>Trophy cabinet</small><span class="cab-ctl">' +
-      (mos ? '<button class="btn pf-choose" data-tr-hide>' + (hid ? 'Show Mos' : 'Hide Mos') + '</button>' : '') +
       '<button class="btn pf-choose" data-tr-all>All trophies</button></span></div>' + cabinet(top, cells);
   }
 
@@ -108,10 +108,6 @@
       const t = ev.target.closest('[data-tr]');
       if (t) { trophy(t.dataset.tr, redraw); return; }
       if (ev.target.closest('[data-tr-all]')) { all(redraw); return; }
-      if (ev.target.closest('[data-tr-hide]')) {
-        Save.changeMe((q) => g.MosjesTrophies.setMosHidden(q, !g.MosjesTrophies.mosHidden(q)));
-        redraw(); return;
-      }
       if (ev.target.closest('[data-tr-mos]')) mos(redraw);
     };
   }

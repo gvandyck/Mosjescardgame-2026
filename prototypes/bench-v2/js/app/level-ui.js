@@ -39,7 +39,7 @@
 
   /* The Profile card. A friend shares no XP, only the level: no bar then. */
   function card(level, v, bare) {   // bare: no panel of its own (inside the Profile's stats panel)
-    return '<section class="' + (bare ? '' : 'glass ') + 'lvl-card" aria-label="Level">' + ring(level, 64) + '<div><b>Level ' + level + '</b>' +
+    return '<section class="' + (bare ? '' : 'glass ') + 'lvl-card" aria-label="Level">' + ring(level, 64) + '<div>' + (bare ? '<span class="lvl-kicker">Level</span>' : '') + '<b>Level ' + level + '</b>' +
       (v ? bar(v.into, v.need) + '<small>' + num(v.into) + ' of ' + num(v.need) + ' XP</small>' : '') + '</div></section>';
   }
 
