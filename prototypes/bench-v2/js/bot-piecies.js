@@ -6,7 +6,7 @@
   const most = (list, fn) => list.slice().sort((a, b) => fn(b) - fn(a))[0];
   const TOOLS = ['koksmes', 'dumbbells', 'hawaiishirt', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'yoke-pedals', 'boxing-gloves', 'malibu-cola',
     'draaitafels', 'knijpkat', 'rugbybal', 'dancepad', 'jeffreys-plates', 'autoclicker', 'grip-schoenen', 'racestuur', 'youris-beta',
-    'chestpress', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels'];
+    'chestpress', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall'];
 
   /* The target uid for card c (or null = don't play it now). info = E.playInfo. att = the bot's best attack. */
   function plan(s, p, c, info, att) {
