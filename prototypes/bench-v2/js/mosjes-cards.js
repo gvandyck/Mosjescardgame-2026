@@ -213,10 +213,11 @@
     var style = state.width ? ' style="--tw:' + esc(state.width) + '"' : '';
     var artUrl = state.art !== undefined ? state.art : card.art;
     var tools = state.tools || 0;
-    var label = card.name + (card.epithet ? ', ' + card.epithet : '') + ' (' + card.type + '), ' + hpLeft + ' of ' + card.hp + ' HP, ' + (state.energy || []).length + ' Energy' + (tools ? ', ' + tools + ' tool' + (tools > 1 ? 's' : '') : '');
+    var label = card.name + (card.epithet ? ', ' + card.epithet : '') + ' (' + card.type + '), ' + hpLeft + ' of ' + card.hp + ' HP, ' + (state.energy || []).length + ' Energy' + (tools ? ', ' + tools + ' tool' + (tools > 1 ? 's' : '') : '') + (state.subs ? ', a Substance works ' + state.subs + ' more turn' + (state.subs > 1 ? 's' : '') : '');
     return '<button class="' + cls + '"' + style + (state.uid ? ' data-mos="' + esc(state.uid) + '"' : '') + ' aria-label="' + esc(label) + '">' +
       (state.damage ? '<span class="dmgc">' + state.damage + '</span>' : '') +
       (tools ? '<span class="toolbadge" title="Tools attached">' + TOOL_ICON + tools + '</span>' : '') +
+      (state.subs ? '<span class="subbadge' + (tools ? ' below' : '') + '" title="A Substance works on it: turns left">' + CLOCK_ICON + state.subs + '</span>' : '') +
       (state.status ? '<span class="status">' + esc(state.status) + '</span>' : '') +
       '<span class="tart">' + (artUrl ? '<img src="' + esc(artUrl) + '" alt="" style="object-position:' + esc(card.artPos || '50% 25%') + tileFit(card) + '">' : '<span class="noart t-' + card.type + '"></span>') + '</span>' +
       '<span class="tbar"><span class="tname" style="--tc:var(--t-' + card.type.toLowerCase() + ')">' + esc(card.name) + '</span><span class="hpline"><span>' + hpLeft + '</span><i>/ ' + card.hp + ' HP</i></span>' +
@@ -232,6 +233,8 @@
     up = Math.min(up, (z - 1) / 2 * 100);   // never past the zoomed edge (no empty strip at the bottom)
     return ';transform:translateY(-' + up + '%) scale(' + z + ')';
   }
+  /* 19 Dec 2026: an hourglass with the turns a Substance still works on this Mosje (substance-ticks.js). */
+  var CLOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9"/></svg>';
   var TOOL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><path d="M21 12l-9 9-7-7 9-9h7z"/><circle cx="16" cy="8" r="1.6" fill="#fff"/></svg>';
 
   global.MosjesCards = { renderCard: renderCard, renderTile: renderTile, pip: pip };

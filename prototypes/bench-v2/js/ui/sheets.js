@@ -44,12 +44,15 @@
       else if (t.id === 'koksmes') out.push(fact('Attacks do +' + (E.isFriend(m, ['Ronald']) ? 40 : 20), 'Koksmes'));
       else if (t.id === 'yoke-pedals') out.push(fact('Attacks do +' + (E.isFriend(m, ['Coert']) ? 90 : 60), 'Yoke & Pedals'));
       else if (t.id === 'boxing-gloves') out.push(fact('Attacks do +' + (E.isFriend(m, ['Gandoe', 'Michelle']) ? 60 : 30), 'Boxing Gloves'));
-      else if (t.id === 'malibu-cola') out.push(fact(m.damage > 0 ? 'Attacks do +60 (it has damage on it)' : 'Attacks do +60 once it has damage', 'Malibu Cola'));
+      else if (t.id === 'malibu-cola') out.push(fact((t.onTurn === s.turn ? (m.damage > 0 ? 'Attacks do +30 this turn' : 'Attacks do +30 this turn once it has damage') : 'Attacks do +30 on your next turns while damaged') + (t.left ? ' · ' + t.left + ' turn' + (t.left > 1 ? 's' : '') + ' left' : ''), 'Malibu Cola'));
       else if (t.id === 'hawaiishirt') out.push(fact('Retreat costs ' + E.retreatCost(m), 'Hawaiishirt'));
       else if (t.id === 'dumbbells' || t.id === 'chestpress') out.push(fact('+20 HP (' + E.maxHp(m) + ' HP)', E.nm(t)));
       else if (t.id === 'grip-schoenen' || t.id === 'gekke-vogels') out.push(fact('Retreat costs ' + E.retreatCost(m), E.nm(t)));
       else out.push(fact(E.def(t).text, E.nm(t)));
     });
+    /* 19 Dec 2026: Substances working over 3 turns (substance-ticks.js). */
+    (m.subs || []).forEach((c) => out.push(fact(E.def(c).text.replace(/^Put this on one of your Mosjes\. /, '') + ' · ' + c.left + ' turn' + (c.left > 1 ? 's' : '') + ' left', E.nm(c))));
+    m.energy.forEach((e) => { if (e.id === 'dikke-jonko' && e.left) out.push(fact('Heals 30 at the start of your turn · ' + e.left + ' turn' + (e.left > 1 ? 's' : '') + ' left', 'Dikke Jonko')); });
     if (m.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(m, ['Coert'])) out.push(fact('Takes 40 less damage from attacks', "Coert's Bong"));
     if (m.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(m, ['Gandoe'])) out.push(fact('Attacks do +30', 'Shadowboxen'));
     if (m.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(m, ['Chris'])) out.push(fact('Retreat costs 0', 'Perfect stepchart'));
@@ -96,7 +99,7 @@
     const s = UI.st.g, f = E.findMos(s, uid);
     if (!f) return;
     const m = f.mos, v = UI.st.viewer, mine = f.p === v;
-    const attached = m.energy.concat(m.tools);
+    const attached = m.energy.concat(m.tools, m.subs || []);
     let h = '<div class="cardwrap">' + UI.holoCard(m) + '</div>';
     if (attached.length) {
       h += '<p class="label">Attached to ' + esc(E.nm(m)) + ' · tap to read</p><div class="picks small">' +

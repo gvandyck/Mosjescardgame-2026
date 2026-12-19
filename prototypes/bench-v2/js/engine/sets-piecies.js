@@ -67,7 +67,7 @@
     },
     run(s, f) {
       const t = opp(s, f.p).active, a = s.players[f.p].active;
-      if (E.putDamage(s, t, 60, f.p)) log(s, f, E.nm(t) + ' takes 60 damage.');
+      if (E.putDamage(s, t, 40, f.p)) log(s, f, E.nm(t) + ' takes 40 damage.');   // 19 Dec 2026: was 60
       if (E.putDamage(s, a, 10, f.p)) log(s, f, E.nm(a) + ' takes 10 damage.');
     }
   };

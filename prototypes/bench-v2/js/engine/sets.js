@@ -63,6 +63,7 @@
   /* A tool went onto a Mosje (played, Turblow, Sleuteltje Bijmaken). */
   E.toolAttached = function (s, p, m, tool) {
     if (tool.id === 'jeffreys-plates') m.platesOn = s.turn;
+    if (tool.id === 'malibu-cola') { tool.left = E.SUB_TURNS; delete tool.onTurn; }   // 19 Dec 2026: works during your next 3 turns
     if (E.placeIs(s, 'pre-order-market') && E.isFriend(m, ['Coert'])) draws(s, p, 1, 'Pre-order Market');
   };
 

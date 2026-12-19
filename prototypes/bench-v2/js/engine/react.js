@@ -84,7 +84,7 @@
       if (!att) return;
       if (E.putDamage(s, att, 20, p)) E.log(s, 'Aansteker: 20 damage on ' + E.nm(att) + '.', { p });
     },
-    'ff-haaltje-nemen': (s, p) => { E.draw(s, p, 2); E.log(s, s.players[p].name + ' draws 2.', { p }); }
+    'ff-haaltje-nemen': (s, p) => { E.draw(s, p, 1); E.log(s, s.players[p].name + ' draws 1.', { p }); }   // 19 Dec 2026: was 2
   };
 
   /* Roll n dice for the current player's flow (hit = need+). The opponent may answer with Je Weet Niet, then DJ 80/20 may roll 1 again. */

@@ -56,7 +56,6 @@
   const FANS = {
     'kannetje-melk': { heal: 30 },
     'ronald-kip': { heal: 60 },
-    'dikke-jonko': { heal: 60, only: ['Gandoe', 'West', 'Michelle', 'Chris', 'Cless'] },
     'varkenspootjes': { heal: 90, only: ['Binti'] }
   };
   /* Ronnie's Kitchen: a Special Energy that removes damage removes 30 more. Ronald's Fles Fireman: a Ronald's attacks +60 this turn.
@@ -66,6 +65,12 @@
     if (energyInst.id === 'fles-fireman' && E.isFriend(mos, ['Ronald'])) {
       mos.boosts.push(['Fles Fireman', 60]);
       E.log(s, "Ronald's Fles Fireman: " + E.nm(mos) + "'s attacks do +60 this turn.", { p });
+      return 0;
+    }
+    /* Dikke Jonko (19 Dec 2026): no heal now; 30 at the start of your next 3 turns (substance-ticks.js). */
+    if (energyInst.id === 'dikke-jonko' && E.isFriend(mos, ['Gandoe', 'West', 'Michelle', 'Chris', 'Cless'])) {
+      energyInst.left = E.SUB_TURNS;
+      E.log(s, 'Dikke Jonko: ' + E.nm(mos) + ' heals 30 at the start of your next ' + E.SUB_TURNS + ' turns.', { p });
       return 0;
     }
     const f = FANS[energyInst.id];
