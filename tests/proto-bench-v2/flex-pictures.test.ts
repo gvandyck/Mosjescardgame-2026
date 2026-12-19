@@ -1,5 +1,5 @@
-// Bench v2: the 10 profile pictures (Midjourney set, 8 Dec) are all in the shop at 50.000, can be bought and worn,
-// have a small web picture each, and the pictures the rules allow are exactly these 10.
+// Bench v2: the 12 profile pictures (Midjourney set, 8 Dec; 2 cats, 19 Dec) are all in the shop at 50.000, can be bought and worn,
+// have a small web picture each, and the pictures the rules allow are exactly these 12.
 import { describe, it, expect, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,14 +8,15 @@ import { load, player } from './flex-load.mjs';
 
 const NOW = Date.UTC(2026, 11, 9, 12), MAX = { level: 99, now: NOW };
 const NAMES: Record<string, string> = { desert: 'Desert', jungle: 'Jungle', water: 'Water', cave: 'Cave', fire: 'Fire',
-  lava: 'Lava', snow: 'Snow', swirl: 'Swirl', burst: 'Burst', stormey: 'Stormey' };
+  lava: 'Lava', snow: 'Snow', swirl: 'Swirl', burst: 'Burst', stormey: 'Stormey',
+  chagrijn: 'Chagrijn', bliksem: 'Bliksem' };
 const IDS = Object.keys(NAMES).map((k) => 'pic-' + k);
 const BENCH = path.resolve(__dirname, '../../prototypes/bench-v2');
 let g: any, log: any[], S: any;
 beforeEach(() => { ({ g, log } = load()); S = g.MosjesFlexShop; });
 
 describe('profile pictures', () => {
-  it('the shop sells exactly these 10, each at 50.000 with a short plain name', () => {
+  it('the shop sells exactly these 12, each at 50.000 with a short plain name', () => {
     const pics = S.items('pic').filter((x: any) => !x.drop);
     expect(pics.map((x: any) => x.id).sort()).toEqual([...IDS].sort());
     pics.forEach((x: any) => {

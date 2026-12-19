@@ -1,10 +1,9 @@
 # Cards that still need art (14 Dec 2026)
 
-Taken from the live game (branch bench-live, commit 9485e01d). There were 19 pictures to make. **12 are done** (14 Dec, on branch `art/14-dec`, not live yet); TemPiecie followed on 18 Dec. **7 are still open:**
+Taken from the live game (branch bench-live, commit 9485e01d). There were 19 pictures to make. **12 are done** (14 Dec, on branch `art/14-dec`, not live yet); TemPiecie followed on 18 Dec, Those Eyelashes Tho... on 19 Dec. **6 are still open:**
 
 - De Belt
 - Yoke & Pedals
-- Those Eyelashes Tho... (a new one: the current picture stays until then)
 - Parked by Gandalf: Slecht Gezet, Je Weet Niet, Jammertje Gepakt!, Jantje Jantje...
 
 For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and Alyssa cards (ink hatching, gritty print texture, warm colours).

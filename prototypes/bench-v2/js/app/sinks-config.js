@@ -109,6 +109,8 @@
         'pic-swirl': pic('Swirl', { price: 50000 }),
         'pic-burst': pic('Burst', { price: 50000 }),
         'pic-stormey': pic('Stormey', { price: 50000 }),
+        'pic-chagrijn': pic('Chagrijn', { price: 50000 }),   // grumpy tabby cats (Gandalf, 19 Dec)
+        'pic-bliksem': pic('Bliksem', { price: 50000 }),
 
         /* Gandalf, 8 Dec: the weekly foils are frames around your own picture, not pictures of their own. */
         'frame-holo': frame('Holo', 'holo'),
