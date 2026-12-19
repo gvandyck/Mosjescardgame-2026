@@ -37,10 +37,10 @@ describe('(a) extra attack damage is 3× (18 Dec 2026), a few 2×', () => {
     expect(part(s, 'Super Saiyan Mos')).toBe(60);
     expect(text('super-saiyan-mos')).toBe("Your Active's attacks do +60 this turn.");
   });
-  it('Sleutelpuntje: +90, still 20 on itself at the end of the turn', () => {
+  it('Sleutelpuntje: +60 (19 Dec), still 20 on itself at the end of the turn', () => {
     const s = play(board({ active: mos('gandoe-destroyer'), hand: ['sleutelpuntje'] }, { active: FOE() }), 'sleutelpuntje');
-    expect([part(s, 'Sleutelpuntje'), s.players[0].active.endDamage]).toEqual([90, 20]);
-    expect(text('sleutelpuntje')).toBe("Your Active's attacks do +90 this turn. At the end of your turn, put 20 damage on it.");
+    expect([part(s, 'Sleutelpuntje'), s.players[0].active.endDamage]).toEqual([60, 20]);
+    expect(text('sleutelpuntje')).toBe("Your Active's attacks do +60 this turn. At the end of your turn, put 20 damage on it.");
   });
   it('Dobbeltje: 3–6 gives +60; 1–2 still 10 on itself', () => {
     const good = withDice([5], () => play(board({ active: mos('gandoe-destroyer'), hand: ['a-mili'] }, { active: FOE() }), 'a-mili'));
@@ -75,10 +75,11 @@ describe('(a) extra attack damage is 3× (18 Dec 2026), a few 2×', () => {
     expect(part(board({ active: mos('gandoe-destroyer', [], 0, ['boxing-gloves']) }, { active: FOE() }), 'Boxing')).toBe(60);
     expect(text('boxing-gloves')).toContain('its attacks do +30. A Gandoe or Michelle does +60 instead.');
   });
-  it('Malibu Cola: +60 once it has damage', () => {
-    expect(part(board({ active: mos('gandoe-destroyer', [], 10, ['malibu-cola']) }, { active: FOE() }), 'Malibu')).toBe(60);
-    expect(part(board({ active: mos('gandoe-destroyer', [], 0, ['malibu-cola']) }, { active: FOE() }), 'Malibu')).toBe(undefined);
-    expect(text('malibu-cola')).toContain('its attacks do +60');
+  it('Malibu Cola (19 Dec): +30 during one of its 3 turns, once it has damage', () => {
+    const on = (dmg: number) => { const m = mos('gandoe-destroyer', [], dmg, ['malibu-cola']); m.tools[0].onTurn = 3; return m; };
+    expect(part(board({ active: on(10) }, { active: FOE() }), 'Malibu')).toBe(30);
+    expect(part(board({ active: on(0) }, { active: FOE() }), 'Malibu')).toBe(undefined);
+    expect(text('malibu-cola')).toContain('its attacks do +30');
   });
   it("Jeffrey's Plates +60, Racestuur +30", () => {
     expect(part(board({ active: mos('jeffrey-strongman', [], 0, ['jeffreys-plates']) }, { active: FOE() }), 'Jeffrey')).toBe(60);
@@ -164,10 +165,10 @@ describe('(c) direct damage on the opponent is 3×', () => {
     expect(s.players[1].active.damage).toBe(30);
     expect(text('warm-kannetje-melk')).toContain("Put 30 damage on your opponent's Active.");
   });
-  it('Straffoe: 60 on their Active, still 10 on yours', () => {
+  it('Straffoe: 40 on their Active (19 Dec), still 10 on yours', () => {
     const s = play(board({ active: mos('jeffrey-strongman'), hand: ['straffoe'] }, { active: FOE() }), 'straffoe');
-    expect([s.players[1].active.damage, s.players[0].active.damage]).toEqual([60, 10]);
-    expect(text('straffoe')).toBe("Put 60 damage on your opponent's Active. Put 10 damage on your Active.");
+    expect([s.players[1].active.damage, s.players[0].active.damage]).toEqual([40, 10]);
+    expect(text('straffoe')).toBe("Put 40 damage on your opponent's Active. Put 10 damage on your Active.");
   });
   it('Aansteker: still 20 on the attacking Mosje (kept, for balance)', () => {
     let s = attack(board({ active: mos('jeffrey-strongman'), hand: ['aansteker'] }, { active: mos('gandoe-destroyer', ['P']) }, { current: 1 }), 0);
@@ -190,7 +191,6 @@ describe('kept as they were', () => {
   });
   it('self-damage, HP and Mosje abilities', () => {
     expect(text('dumbbells')).toBe('Attach: this Mosje gets +20 HP.');
-    expect(text('stripje-bennies')).toBe('Put 20 damage on one of your Mosjes. Draw 3.');
-    expect(hitBy(board({ active: mos('michelle-iron-tuk') }, { active: mos('gandoe-destroyer') }), 'Iron Tuk')).toBe(-10);
+        expect(hitBy(board({ active: mos('michelle-iron-tuk') }, { active: mos('gandoe-destroyer') }), 'Iron Tuk')).toBe(-10);
   });
 });

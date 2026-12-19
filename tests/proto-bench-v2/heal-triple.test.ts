@@ -22,10 +22,10 @@ describe('Heal cards heal 3× (18 Dec 2026)', () => {
     expect(dmg(s)).toBe(20);
     expect(text('ronald-kip')).toContain('remove 60 damage');
   });
-  it('Dikke Jonko: attach to a Gandoe, remove 60', () => {
+  it('Dikke Jonko (19 Dec): no heal on attach; 30 at the start of your next 3 turns (substance-rework.test.ts)', () => {
     const s = attach(board({ active: mos('gandoe-destroyer', [], 80), hand: ['dikke-jonko'] }, { active: JEFF() }), 'dikke-jonko');
-    expect(dmg(s)).toBe(20);
-    expect(text('dikke-jonko')).toContain('remove 60 damage');
+    expect(dmg(s)).toBe(80);
+    expect(text('dikke-jonko')).toContain('remove 30 damage');
   });
   it('Varkenspootjes: attach to a Binti, remove 90', () => {
     const s = attach(board({ active: mos('binti-sharp-tongue', [], 90), hand: ['varkenspootjes'] }, { active: JEFF() }), 'varkenspootjes');
@@ -84,27 +84,11 @@ describe('Heal cards heal 3× (18 Dec 2026)', () => {
     expect(dmg(b)).toBe(60);
     expect(text('kan-het')).toBe('Roll 1 die for one of your Mosjes. 1–4: it takes 10 damage. 5–6: remove 120 damage from it.');
   });
-  it('Larry: 3–4 removes 60, 5–6 removes 120 and draws 2 (1–2 still 30 damage)', () => {
-    let s = board({ active: mos('jeffrey-maple', [], 80), hand: ['larry-zegeltje'] }, { active: JEFF() });
-    s = withDice([3], () => play(s, 'larry-zegeltje', { target: on(s) }));
-    expect(dmg(s)).toBe(20);
-    s = board({ active: mos('jeffrey-maple', [], 120), hand: ['larry-zegeltje'] }, { active: JEFF() });
-    s = withDice([5], () => play(s, 'larry-zegeltje', { target: on(s) }));
-    expect([dmg(s), s.players[0].hand.length]).toEqual([0, 2]);
-    expect(text('larry-zegeltje')).toBe('Roll 1 die for one of your Mosjes. 1–2: put 30 damage on it and discard 1 card. 3–4: remove 60 damage from it. 5–6: remove 120 damage from it and draw 2.');
-  });
   it('Tikker: remove 120', () => {
     const s = board({ active: mos('jeffrey-maple', [], 120), hand: ['tikker'] }, { active: JEFF() });
     expect(dmg(play(s, 'tikker', { target: on(s) }))).toBe(0);         // old: 80
     expect(text('tikker')).toContain('Remove 120 damage');
   });
-  it('Grammetje Pieter: 4–6 removes 90 (1–3 still 20 damage)', () => {
-    let s = board({ active: mos('jeffrey-strongman', [], 100), hand: ['grammetje-pieter'] }, { active: JEFF() });
-    s = withDice([4], () => play(s, 'grammetje-pieter', { target: on(s) }));
-    expect(dmg(s)).toBe(10);
-    expect(text('grammetje-pieter')).toBe('Roll 1 die for one of your Mosjes. 1–3: put 20 damage on it. 4–6: remove 90 damage from it.');
-  });
-
   it('Knijpkat: a Michelle heals 30 at the end of your turn', () => {
     const s = E.apply(board({ active: mos('michelle-iron-tuk', [], 60, ['knijpkat']) }, { active: JEFF() }), { type: 'endTurn' });
     expect(dmg(s)).toBe(30);

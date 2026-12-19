@@ -57,25 +57,14 @@ test('each Substance Piecie can be played by tapping and does what it says', asy
   const me = await setUp(page);
   await page.screenshot({ path: test.info().outputPath('1-hand.png') });
 
-  await die(page, 6);
+  /* 19 Dec 2026: Grammetje Pieter, Larry and Stripje Bennies go onto the Mosje and work at the start of your next 3 turns. */
   let was = await state(page);
   await playCard(page, 'grammetje-pieter', me);
-  await expect.poll(async () => (await state(page)).damage).toBe(Math.max(0, was.damage - 90));   // heals 90 since 18 Dec
-
-  await die(page, 1);
-  was = await state(page);
+  await expect(page.locator('#app .tile[data-mos="' + me + '"] .subbadge')).toHaveText('3');
   await playCard(page, 'larry-zegeltje', me);
-  await expect(page.locator('#layer')).toContainText('Pick 1 card from your hand to discard');
-  await page.screenshot({ path: test.info().outputPath('2-larry-discard.png') });
-  await page.locator('#layer .pickbtn[data-uid="spare"]').click();
-  await skipPopups(page);
-  await expect.poll(async () => (await state(page)).hand.includes('energy-digital')).toBe(false);
-  expect((await state(page)).damage).toBe(was.damage + 30);
-
-  was = await state(page);
   await playCard(page, 'stripje-bennies', me);
-  await expect.poll(async () => (await state(page)).deck).toBe(was.deck - 3);
-  expect((await state(page)).damage).toBe(was.damage + 20);
+  expect((await state(page)).damage).toBe(was.damage);   // nothing yet
+  await page.screenshot({ path: test.info().outputPath('2-three-on-it.png') });
 
   was = await state(page);
   await playCard(page, 'pot-of-weed');
@@ -98,13 +87,19 @@ test('each Substance Piecie can be played by tapping and does what it says', asy
   was = await state(page);
   await page.evaluate(() => window.UI.dispatch({ type: 'endTurn' }));
   expect((await state(page)).damage).toBe(was.damage + 20);
+  /* Back at our turn: each of the three works once (Larry and Grammetje roll), then 2 turns are left. */
+  await page.evaluate(() => { window.__bench.E.die = () => 6; });
+  await expect.poll(async () => { await skipPopups(page); return page.evaluate(() => { const s = window.__bench.st.g; return s.current === 0 && s.phase === 'main' && !s.flow ? s.log.map((l) => l.text).join('\n') : ''; }); }, { timeout: 30000 })
+    .toMatch(/Larry die: 6[\s\S]*Stripje Bennies: |Stripje Bennies: [\s\S]*Larry die: 6/);
+  await skipPopups(page);
+  await expect(page.locator('#app .tile[data-mos="' + me + '"] .subbadge')).toHaveText('2');
   expect(errors).toEqual([]);
 });
 
 test('Sleutelpuntje on its own: the tile stays readable', async ({ page }) => {
   await setUp(page);
   await playCard(page, 'sleutelpuntje');
-  await expect(page.locator('#app')).toContainText('+90, then 20 dmg');   // 18 Dec: +90 (was +30)
+  await expect(page.locator('#app')).toContainText('+60, then 20 dmg');   // 19 Dec: +60 (18 Dec: +90)
   await page.screenshot({ path: test.info().outputPath('sleutelpuntje.png') });
 });
 

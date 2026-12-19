@@ -40,7 +40,7 @@
     run(s, f) {
       const t = tgt(s, f), i = Math.max(0, t.tools.findIndex((x) => x.uid === f.a.toolUid));
       const gone = t.tools.splice(i, 1)[0];
-      opp(s, f.p).discard.push(gone);
+      opp(s, f.p).discard.push(E.plain ? E.plain(gone) : gone);
       log(s, f, E.nm(gone) + ' on ' + E.nm(t) + ' is destroyed.');
     }
   };

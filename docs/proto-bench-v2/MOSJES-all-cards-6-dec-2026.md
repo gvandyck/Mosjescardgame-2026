@@ -255,7 +255,7 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 *#27 · Uncommon · in starter: Sterke Jongens ×1*
 
 - **Special Energy** (max 2 per deck) · friends: Gandoe, West, Michelle, Chris, Cless
-- When you attach this to a Gandoe, West, Michelle, Chris or Cless: remove 20 damage from it.
+- When you attach this to a Gandoe, West, Michelle, Chris or Cless: at the start of your next 3 turns, remove 30 damage from it.
 
 ### Varkenspootjes
 
@@ -473,7 +473,7 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 *#35 · Uncommon · in starter: Gamekamer ×1*
 
 - **Snelle** · cost 0
-- Your opponent's turn, when your Active is Knocked Out: draw 2.
+- Your opponent's turn, when your Active is Knocked Out: draw 1.
 
 ### Jensen!
 

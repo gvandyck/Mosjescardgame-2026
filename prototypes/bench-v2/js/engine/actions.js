@@ -19,8 +19,8 @@
     for (let guard = 0; guard < 200; guard++) {
       if (s.phase === 'over' || s.queue.length) return;
       if (s.flow) { E.advance(s); continue; }
-      if (s.phase === 'setup') { E.startTurn(s, s.first); return; }
-      if (s.afterQueue === 'endTurn') E.finishTurn(s);
+      if (s.phase === 'setup') { E.startTurn(s, s.first); continue; }   // continue: a new turn may start a flow (substance-ticks.js)
+      if (s.afterQueue === 'endTurn') { E.finishTurn(s); continue; }
       return;
     }
     throw new Error('The game got stuck in a loop');

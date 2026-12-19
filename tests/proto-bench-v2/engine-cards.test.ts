@@ -7,7 +7,7 @@ import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
 const FILES = ['js/deck.js', 'js/engine/core.js', 'js/engine/setup.js', 'js/engine/costs.js', 'js/engine/damage.js',
-  'js/engine/legal.js', 'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/attack-2.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js', 'js/engine/piecies-3.js', 'js/engine/piecies-4.js', 'js/engine/sets.js', 'js/engine/sets-snelle.js', 'js/engine/sets-attacks.js', 'js/engine/sets-piecies.js', 'js/engine/sets-abilities.js',
+  'js/engine/legal.js', 'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/attack-2.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js', 'js/engine/piecies-3.js', 'js/engine/piecies-4.js', 'js/engine/substance-ticks.js', 'js/engine/sets.js', 'js/engine/sets-snelle.js', 'js/engine/sets-attacks.js', 'js/engine/sets-piecies.js', 'js/engine/sets-abilities.js',
   'js/engine/effects.js', 'js/bot.js', 'js/bot-answers.js', 'js/bot-piecies.js'];
 const ctx: any = vm.createContext({ console, Date, Math, JSON });
 ctx.globalThis = ctx;
@@ -250,16 +250,17 @@ describe('New Piecies', () => {
   it('Martin is West (Gandalf, 9 Dec): "a West" cards count him', () => {
     expect(E.isFriend(mos('martin-precision-driver'), ['West'])).toBe(true);
   });
-  it('Malibu Cola (6 Dec): a tool for any type; +60 (18 Dec: was +20) only while the Mosje has damage on it', () => {
+  it('Malibu Cola (6 Dec): a tool for any type; 19 Dec: +30 during your next 3 turns, only while the Mosje has damage on it', () => {
     expect(E.def('malibu-cola')).toMatchObject({ kind: 'piecie', cost: 1, number: 113 });
     let s = board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['malibu-cola'] }, { active: mos('jeffrey-strongman') });
     const base = E.attackInfo(s, 0)[0].calc.total;
     s = play(s, 'malibu-cola', { target: s.players[0].active.uid, pay: [s.players[0].active.energy[1].uid] });   // cost 1
-    expect(E.attackInfo(s, 0)[0].calc.total).toBe(base);   // no damage on it: no bonus
+    expect(s.players[0].active.tools[0].left).toBe(3);
     s.players[0].active.damage = 20;
+    expect(E.attackInfo(s, 0)[0].calc.total).toBe(base);   // not on the turn you play it
+    s.players[0].active.tools[0].onTurn = s.turn;          // one of its 3 turns (substance-rework.test.ts plays them out)
     const hurt = E.attackInfo(s, 0)[0].calc;
-    expect(hurt.total).toBe(base + 60);
-    expect(hurt.parts.some((x: any) => x[0] === 'Malibu Cola' && x[1] === 60)).toBe(true);
+    expect(hurt.total).toBe(base + 30);
     s.players[0].active.damage = 0;   // healed to 0: no bonus again
     expect(E.attackInfo(s, 0)[0].calc.total).toBe(base);
   });
@@ -538,38 +539,20 @@ describe('Substance Piecies (7 Dec 2026)', () => {
       expect(fs.existsSync(path.resolve(ROOT, '../..', E.def(id).art)), id).toBe(true);
     });
   });
-  it('Larry 1–2: 30 damage, then you pick 1 card to discard', () => {
-    let s = two({ board: { hand: ['larry-zegeltje', 'energy-physical', 'mouse'] } });
-    s = withDice([2], () => play(s, 'larry-zegeltje', { target: on(s) }));
-    expect(dmg(s)).toBe(30);
-    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'larry', player: 0 });
-    s = E.apply(s, { type: 'choose', uid: hand(s, 0, 'mouse') });
-    expect(s.players[0].hand.map((c: any) => c.id)).toEqual(['energy-physical']);
-    expect(s.players[0].discard.map((c: any) => c.id).sort()).toEqual(['larry-zegeltje', 'mouse']);
-    expect(s.flow).toBeNull();
-  });
-  it('Larry with an empty hand: only the damage', () => {
-    let s = two({ board: { hand: ['larry-zegeltje'] } });
-    s = withDice([1], () => play(s, 'larry-zegeltje', { target: on(s) }));
-    expect([dmg(s), s.queue.length, s.flow]).toEqual([30, 0, null]);
-  });
-  it('Larry 3–4 heals 60; 5–6 heals 120 and draws 2 (18 Dec)', () => {
+  it('Larry (19 Dec): goes onto your Mosje, nothing now; it rolls at the start of your next 3 turns', () => {
     let s = two({ damage: 90, board: { hand: ['larry-zegeltje'] } });
-    s = withDice([4], () => play(s, 'larry-zegeltje', { target: on(s) }));
-    expect([dmg(s), s.players[0].hand.length]).toEqual([30, 0]);
-    s = two({ damage: 90, board: { hand: ['larry-zegeltje'] } });
-    s = withDice([5], () => play(s, 'larry-zegeltje', { target: on(s) }));
-    expect([dmg(s), s.players[0].hand.length]).toEqual([0, 2]);
+    s = play(s, 'larry-zegeltje', { target: on(s) });
+    expect([dmg(s), s.players[0].active.subs.map((c: any) => c.id + ':' + c.left), s.flow]).toEqual([90, ['larry-zegeltje:3'], null]);
   });
   it('Pot of Weed costs 1 Energy and draws 2', () => {
     const s0 = board({ active: mos('alyssa-bulldozer', ['P']), hand: ['pot-of-weed'] }, { active: mos('michelle-iron-tuk') });
     const s = play(s0, 'pot-of-weed');
     expect([s.players[0].hand.length, s.players[0].active.energy.length]).toEqual([2, 0]);
   });
-  it('Stripje Bennies: 20 damage on your Mosje, draw 3', () => {
+  it('Stripje Bennies (19 Dec): goes onto your Mosje, nothing now', () => {
     let s = two({ board: { hand: ['stripje-bennies'] } });
     s = play(s, 'stripje-bennies', { target: on(s) });
-    expect([dmg(s), s.players[0].hand.length]).toEqual([20, 3]);
+    expect([dmg(s), s.players[0].hand.length, s.players[0].active.subs.length]).toEqual([0, 0, 1]);
   });
   it('Tikker heals 120 (18 Dec) and blocks that Mosje’s attacks during your next turn only', () => {
     let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P'], 50), hand: ['tikker'] }, { active: mos('michelle-iron-tuk') });
@@ -589,19 +572,16 @@ describe('Substance Piecies (7 Dec 2026)', () => {
     const healthy = two({ board: { hand: ['tikker'] } });
     expect(E.playInfo(healthy, 0, healthy.players[0].hand[0]).ok).toBe(false);
   });
-  it('Grammetje Pieter: 1–3 puts 20 damage, 4–6 removes 90 (18 Dec)', () => {
+  it('Grammetje Pieter (19 Dec): goes onto your Mosje, nothing now', () => {
     let s = two({ damage: 40, board: { hand: ['grammetje-pieter'] } });
-    s = withDice([3], () => play(s, 'grammetje-pieter', { target: on(s) }));
-    expect(dmg(s)).toBe(60);
-    s = two({ damage: 90, board: { hand: ['grammetje-pieter'] } });
-    s = withDice([4], () => play(s, 'grammetje-pieter', { target: on(s) }));
-    expect(dmg(s)).toBe(0);
+    s = play(s, 'grammetje-pieter', { target: on(s) });
+    expect([dmg(s), s.players[0].active.subs.length]).toEqual([40, 1]);
   });
-  it('Sleutelpuntje: +90 this turn (18 Dec: was +30), 20 damage at the end of your turn, then it is over', () => {
+  it('Sleutelpuntje: +60 this turn (19 Dec: was +90), 20 damage at the end of your turn, then it is over', () => {
     let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P']), hand: ['sleutelpuntje'] }, { active: mos('michelle-iron-tuk') });
     const before = E.attackInfo(s, 0)[0].calc.total;
     s = play(s, 'sleutelpuntje');
-    expect(E.attackInfo(s, 0)[0].calc.total).toBe(before + 90);
+    expect(E.attackInfo(s, 0)[0].calc.total).toBe(before + 60);
     expect(dmg(s)).toBe(0);
     s = E.apply(s, { type: 'endTurn' });
     expect([s.players[0].active.damage, s.players[0].active.boosts.length]).toEqual([20, 0]);

@@ -59,7 +59,7 @@
     if (atk.name === 'Zwoele Ming Power' && pl && pl.placed) add('Place played', 20);
     (att.boosts || []).forEach(([label, n]) => add(label, n));
     att.tools.forEach((t) => { if (t.id === 'koksmes') add('Koksmes', E.isFriend(att, ['Ronald']) ? 40 : 20); });
-    att.tools.forEach((t) => { if (t.id === 'malibu-cola' && att.damage > 0) add('Malibu Cola', 60); });   // 6 Dec 2026: only while it has damage on it
+    att.tools.forEach((t) => { if (t.id === 'malibu-cola' && t.onTurn === s.turn && att.damage > 0) add('Malibu Cola', 30); });   // 19 Dec 2026: +30 during its 3 turns, while damaged
     att.tools.forEach((t) => { if (t.id === 'yoke-pedals') add('Yoke & Pedals', E.isFriend(att, ['Coert']) ? 90 : 60); });   // 6 Dec 2026
     att.tools.forEach((t) => { if (t.id === 'boxing-gloves') add('Boxing Gloves', E.isFriend(att, ['Gandoe', 'Michelle']) ? 60 : 30); });   // 9 Dec 2026
     if (s.place && TYPE_PLACE[s.place.id] === ad.type) add(E.nm(s.place), E.TYPE_PLACE_N);
@@ -95,7 +95,7 @@
         if (m.damage < E.maxHp(m)) return;
         const wasActive = pl.active === m;
         if (wasActive) pl.active = null; else pl.bench.splice(pl.bench.indexOf(m), 1);
-        pl.discard.push(...m.energy, ...m.tools);
+        pl.discard.push(...m.energy.concat(m.tools, m.subs || []).map(E.plain || ((c) => c)));   // 19 Dec: and Substances working on it
         s.players[E.other(p)].ko.push({ uid: m.uid, id: m.id, finish: m.finish });
         knocked.push({ p, m, wasActive });
         E.log(s, E.nm(m) + ' is Knocked Out! (' + s.players[E.other(p)].name + ': ' + s.players[E.other(p)].ko.length + '/3)', { p, big: true });

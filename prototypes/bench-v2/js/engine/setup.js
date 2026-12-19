@@ -75,6 +75,7 @@
     E.log(s, 'Turn ' + s.turn + ': ' + pl.name, { p, big: true });
     E.startOfTurnSets(s, p);
     E.draw(s, p, 1);
+    if (E.startTicks) E.startTicks(s, p);   // 19 Dec 2026: Substances that work over 3 turns (substance-ticks.js)
   };
 
   E.finishTurn = function (s) {
@@ -93,6 +94,7 @@
       return false;
     });
     E.endOfTurnSets(s, p);   // Knijpkat, Autoclicker (sets.js)
+    if (E.endTicks) E.endTicks(s, p);   // a used-up Malibu Cola goes to the discard pile
     /* Sleutelpuntje, Blikje Monsteros: the damage is put on at the end of your turn, and can Knock Out your own Mosje. */
     E.mosjesOf(s.players[p]).forEach((m) => {
       if (m.endDamage && E.putDamage(s, m, m.endDamage, p)) E.log(s, m.endFrom + ': ' + E.nm(m) + ' takes ' + m.endDamage + ' damage.', { p });
@@ -110,7 +112,7 @@
 
   /* Put a Mosje card into play. boosts: [[label, n]] for this turn. shieldOn / chillOn: the turn a protection works.
      lock: { name, turn } = can't use that attack on that turn. nextBoost: { turn, n } (Scroll Gokken). */
-  E.toPlay = (inst) => ({ uid: inst.uid, id: inst.id, finish: inst.finish, damage: 0, energy: [], tools: [], boosts: [], movedUp: false, cantRetreatOn: -1,
+  E.toPlay = (inst) => ({ uid: inst.uid, id: inst.id, finish: inst.finish, damage: 0, energy: [], tools: [], subs: [], boosts: [], movedUp: false, cantRetreatOn: -1,
     shieldOn: -1, chillOn: -1, chillN: 0, lock: null, nextBoost: null, abilityOn: -1,
     hyperOn: -1, extraAttack: false, crashOn: -1, tiredOn: -1, endDamage: 0, endFrom: '' });
 

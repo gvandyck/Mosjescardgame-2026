@@ -211,7 +211,7 @@ When you attach this: remove 20 damage from that Mosje.
 Special Energy · deck max 2 · ◆ Uncommon · 1× in deck
 
 Favourite of: Gandoe, West, Michelle, Chris, Cless.
-When you attach this to a Gandoe, West, Michelle, Chris or Cless: remove 20 damage from that Mosje.
+When you attach this to a Gandoe, West, Michelle, Chris or Cless: at the start of your next 3 turns, remove 30 damage from it.
 
 ### Varkenspootjes
 Special Energy · deck max 2 · ◆ Uncommon · 1× in deck
@@ -386,7 +386,7 @@ When one of your Mosjes would take damage from an attack: it takes 30 less.
 ### Ff Haaltje Nemen
 cost 0 · ◆ Uncommon · 1× in deck
 
-When your Active is Knocked Out: draw 2.
+When your Active is Knocked Out: draw 1.
 
 ### Jensen! · NEW
 cost 1 · deck max 2 · ◆ Uncommon · draft, not in the deck
@@ -484,7 +484,7 @@ Damage can't be put on Benched Mosjes.
 - **Extra damage:** Te Hard Gaan (+20, costs 10 self-damage), Gym (+10 Physical), Alyssa (+20 at 50+ damage), Weakness.
 - **Less damage:** Michelle (−10), Bowie & Stormey (−10 / −20), The Protector (−30).
 - **Bench damage:** Kleine Taks (20 to a benched Mosje), Binti Brandt's attack (5).
-- **Cards and Energy:** Youri draws 1 from the Bench, Ff Haaltje Nemen draws 2 on a KO, Coert attaches Energy back from the discard pile.
+- **Cards and Energy:** Youri draws 1 from the Bench, Ff Haaltje Nemen draws 1 on a KO, Coert attaches Energy back from the discard pile.
 - **Moving:** retreat (paid in Energy), Arcade (free retreat for Digital), Youri's bonus for moving up this turn, Ronald's "can't retreat" lock.
 - **Luck:** Kan het?! and Hocus Pocus roll a die.
 - **Friend links:** Special Energies that favour named friends (Dikke Jonko, Varkenspootjes), Bowie & Stormey extra for Gandoe or Michelle.

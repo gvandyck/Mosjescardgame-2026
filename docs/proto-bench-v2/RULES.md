@@ -56,6 +56,12 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - Tool Piecies (Bowie & Stormey) attach face-up to a Mosje. Max **2** tools per Mosje (**Jeffrey 3**), of which max **1 Pet** (decided 1 Dec).
 - Tools stay through retreat and go to the discard pile when the Mosje is Knocked Out.
 
+## 8b. Substances that work over 3 turns (19 Dec 2026)
+- **Larry, Stripje Bennies, Grammetje Pieter** go onto one of your Mosjes in their own spot (not a tool: no tool limit, Bong Hit Demolition can't hit them). **Malibu Cola** is a tool. **Dikke Jonko** is a Special Energy.
+- At the **start of each of your next 3 turns** (after your draw) each one works once, on whatever spot its Mosje is (Active or Bank). Larry and Grammetje roll 1 die each time: DJ 80/20, Draaitafels-style rerolls and Je Weet Niet work on that die like on any dice. The tile shows an hourglass with the turns left.
+- After its 3rd turn: Larry, Stripje and Grammetje go to the discard pile; Malibu Cola at the end of that turn; Dikke Jonko stays as Energy and just stops healing (paid away earlier = its heal stops).
+- The Mosje is Knocked Out: all of them go to the discard pile with its Energy and tools. Retreat: they stay.
+
 ## 9. Snelle (reactions)
 - Played from the hand **on the opponent's turn**, at the moment the card says. Pay the cost the same way (section 6).
 - In hot-seat: when a Snelle is legal, show the pass cover, then a **"Respond?"** box with the playable Snelle plus **Pass**. Vs the bot: the bot uses The Protector when the attack would Knock Out its Mosje.

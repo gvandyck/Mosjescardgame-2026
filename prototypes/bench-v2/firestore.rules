@@ -641,7 +641,7 @@ service cloud.firestore {
     function flexLook(d) {
       return d.get('sleeve', '') in ['', 'sleeve-obby', 'sleeve-middernacht', 'sleeve-rook', 'sleeve-eclipse', 'sleeve-confetti']
         && d.get('mat', '') in ['', 'mat-gym', 'mat-arcade', 'mat-bank', 'mat-woonkamer', 'mat-podium', 'mat-keuken']
-        && d.get('pic', '') in ['', 'pic-desert', 'pic-jungle', 'pic-water', 'pic-cave', 'pic-fire', 'pic-lava', 'pic-snow', 'pic-swirl', 'pic-burst', 'pic-stormey']
+        && d.get('pic', '') in ['', 'pic-desert', 'pic-jungle', 'pic-water', 'pic-cave', 'pic-fire', 'pic-lava', 'pic-snow', 'pic-swirl', 'pic-burst', 'pic-stormey', 'pic-chagrijn', 'pic-bliksem']
         && d.get('frame', '') in ['', 'frame-holo', 'frame-confetti', 'frame-wavey'];
     }
     function validCabinet(t) {
