@@ -1,0 +1,67 @@
+/* Bench v2: "Select" in the Slab Vault (Gandalf, 19 Dec 2026: "add a 'sell multiple' multi select for vault slab sales").
+   Select turns the "Your slabs" tiles into ticks; a bar at the bottom shows how many and what they are worth, with
+   "Sell to the shop" and "List on the Market" (js/app/vault-sell-ui.js), "Select all" and "Clear". The sorts keep working.
+   No guarding (Gandalf): the showcase slab, 10s and special finishes can all be ticked. Only a slab the Market itself can't
+   take is not tickable: one already listed, a Traded Slab (never for sale), or one bought minutes ago (its resale wait).
+   MosjesVaultPick: on() / toggle() / off(), ticked(p) the picked slabs, tile(s) the attributes of a tile, head(p), bar(p). */
+(function (global) {
+  'use strict';
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const st = { on: false, ids: new Set(), done: null };
+  const num = (n) => (global.MosjesMarketUI ? global.MosjesMarketUI.num(n) : String(n));
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+
+  /* Why this slab can't be ticked ('' = it can). */
+  function why(s) {
+    if (s.listing) return 'Already for sale';
+    if (s.ruil) return 'Traded Slab: swap only';
+    const B = global.MosjesBuyHold, now = global.MarketService && global.MarketService.now ? global.MarketService.now() : Date.now();
+    return B && B.waitLeft(s, now) ? 'Bought just now' : '';
+  }
+  /* The picked slabs that are still in the vault and still tickable, in the vault's order. */
+  const ticked = (p) => ((p && p.slabs) || []).filter((s) => st.ids.has(s.id) && !why(s));
+  const worth = (list) => list.reduce((a, s) => a + (global.MosjesWorth ? global.MosjesWorth.slab(s) : 0), 0);
+
+  function tap(p, id) {
+    const s = ((p && p.slabs) || []).find((x) => x.id === id);
+    if (!s || why(s)) return false;
+    if (st.ids.has(id)) st.ids.delete(id); else st.ids.add(id);
+    return true;
+  }
+  const all = (p) => { p.slabs.forEach((s) => { if (!why(s)) st.ids.add(s.id); }); };
+  const clear = () => { st.ids.clear(); };
+  const off = () => { st.on = false; st.ids.clear(); };
+  const toggle = () => { st.on = !st.on; st.ids.clear(); st.done = null; };
+
+  /* A tile while Select is on: a tick instead of "open". */
+  function tile(s) {
+    const no = why(s), on = st.ids.has(s.id) && !no;
+    return no ? ' data-tick-no aria-disabled="true" title="' + esc(no) + '"' : ' data-tick="' + esc(s.id) + '" aria-pressed="' + on + '"';
+  }
+  const mark = (s) => (why(s) ? '<span class="vs-no">' + esc(why(s)) + '</span>' : '<span class="vs-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>');
+
+  /* "Your slabs 92" with the Select button beside it. */
+  const head = (p) => '<div class="vs-head"><h2>Your slabs <small>' + p.slabs.length + '</small></h2>' +
+    '<button class="btn' + (st.on ? ' on' : '') + '" data-do="select" aria-pressed="' + st.on + '">' + (st.on ? 'Done' : 'Select') + '</button></div>';
+  function barIn(p) {
+    const list = ticked(p), n = list.length, free = p.slabs.filter((s) => !why(s)).length;
+    return '<p class="vs-sum" aria-live="polite"><b class="vs-n">' + plural(n, 'slab', 'slabs') + '</b>' +
+      (n ? '<span class="vs-coins">worth <b>' + num(worth(list)) + '</b> coins</span>' : '<span class="vs-coins">Tap slabs to pick them</span>') + '</p>' +
+      '<div class="vs-acts"><div class="vs-quick">' +
+      '<button class="btn link" data-vs="all"' + (n < free ? '' : ' disabled') + '>Select all</button>' +
+      '<button class="btn link" data-vs="clear"' + (n ? '' : ' disabled') + '>Clear</button></div>' +
+      '<div class="vs-go"><button class="btn" data-vs="market"' + (n ? '' : ' disabled') + '>List on the Market</button>' +
+      '<button class="btn primary" data-vs="shop"' + (n ? '' : ' disabled') + '>Sell to the shop</button></div></div>';
+  }
+  const bar = (p) => (st.on && p.slabs.length ? '<div class="vs-bar" role="region" aria-label="Picked slabs">' + barIn(p) + '</div>' : '');
+  /* The line after a sale or listing, shown once above the slabs. */
+  function doneLine() {
+    if (!st.done) return '';
+    const h = '<p class="sell-done vs-done" role="status">' + st.done + '</p>';
+    st.done = null;
+    return h;
+  }
+
+  global.MosjesVaultPick = { on: () => st.on, toggle, off, tap, all, clear, ticked, why, worth, tile, mark, head, bar, barIn, doneLine,
+    say: (html) => { st.done = html; } };
+})(window);

@@ -206,10 +206,13 @@
       (global.MosjesAutograph ? global.MosjesAutograph.html(s) : '') + (H ? H.caseGlare() : '') + '</div>';
     return H ? H.wrap(html, { cls: 'slab-hl' }) : html;
   }
+  /* Select on (js/app/vault-pick.js, 19 Dec): the tile ticks instead of opening. */
+  const Pk = () => global.MosjesVaultPick;
+  const picking = () => !!(Pk() && Pk().on());
   function slabTile(s, featured) {
-    const d = card(s.cardId);
-    return '<button class="slab-tile" data-open="' + esc(s.id) + '" aria-label="' + esc(title(d) + ', grade ' + s.grade + ' ' + labelOf(s.grade)) + '">' +
-      slab(s, { width: 'var(--tile-w)' }) + (featured ? '<span class="pin">Showcase</span>' : '') + (s.listing ? '<span class="pin sale">For sale</span>' : '') +
+    const d = card(s.cardId), pick = picking();
+    return '<button class="slab-tile' + (pick ? ' vs-pick' : '') + '"' + (pick ? Pk().tile(s) : ' data-open="' + esc(s.id) + '"') + ' aria-label="' + esc(title(d) + ', grade ' + s.grade + ' ' + labelOf(s.grade)) + '">' +
+      slab(s, { width: 'var(--tile-w)' }) + (pick ? Pk().mark(s) : '') + (featured ? '<span class="pin">Showcase</span>' : '') + (s.listing ? '<span class="pin sale">For sale</span>' : '') +
       (global.MosjesBuyUI ? global.MosjesBuyUI.wait(s, 'pin wait') : '') + '</button>';
   }
   /* A just-bought slab: its tile with the Undo under it (7 Dec). */
@@ -413,9 +416,9 @@
   function shelf(p) {
     const v = p.slabVault || {}, now = vaultSort(), CS = global.MosjesCollSort;
     if (!p.slabs.length) return '';
-    return '<section class="slab-shelf"><h2>Your slabs <small>' + p.slabs.length + '</small></h2>' +
+    return '<section class="slab-shelf' + (picking() ? ' vs-mode' : '') + '">' + (Pk() ? Pk().head(p) : '<h2>Your slabs <small>' + p.slabs.length + '</small></h2>') +
       (p.slabs.length > 1 ? CS.bar(CS.SLAB_SORTS, now.key, now.turned) : '') + '<div class="slab-grid">' +
-      CS.orderSlabs(p.slabs, now.key, now.turned).map((s) => slabCell(s, s.id === v.featured)).join('') + '</div></section>';
+      CS.orderSlabs(p.slabs, now.key, now.turned).map((s) => slabCell(s, s.id === v.featured)).join('') + '</div>' + (Pk() ? Pk().bar(p) : '') + '</section>';
   }
   function renderVault(el) {
     syncHidden();
@@ -437,11 +440,13 @@
     el.innerHTML = '<div class="shell-page slabs-page">' + bar(p, 'Slab Vault', 'home') + hero +
       graderShelf(p, now, true) +
       '<div class="slab-cta">' + cta + '</div>' +
-      shelf(p) + '<section class="slab-held" data-swap-held hidden></section></div>';
+      (Pk() ? Pk().doneLine() : '') + shelf(p) + '<section class="slab-held" data-swap-held hidden></section></div>';
     if (global.MosjesSwapUI) global.MosjesSwapUI.fillVault(el);
     startTick();
     el.onclick = (ev) => {
       if (ev.target.closest('[data-held]')) return Shell.go('market-swap');
+      const redrawShelf = () => { const sh = el.querySelector('.slab-shelf'); if (sh) sh.outerHTML = shelf(Save.me()); };
+      if (global.MosjesVaultSellUI && global.MosjesVaultSellUI.handle(el, ev.target, () => renderVault(el), redrawShelf)) return;
       const b = ev.target.closest('[data-do],[data-open],[data-reveal],[data-cancel],[data-sort]');
       if (!b) return;
       if (b.dataset.sort) {   // only the shelf is drawn again: the rest of the page stays put
@@ -780,7 +785,7 @@
     Shell.go('slab');
   }
 
-  Shell.route('slabs', { render: renderVault, needsPlayer: true, leave() { stopTick(); } });
+  Shell.route('slabs', { render: renderVault, needsPlayer: true, leave() { stopTick(); if (Pk()) Pk().off(); } });
   Shell.route('slabs-grade', {
     render(el) { if (flow.step !== 'pick' && !flow.made && !flow.sent) flow.step = 'pick'; renderGrade(el); },
     needsPlayer: true,
