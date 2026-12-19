@@ -20,14 +20,16 @@
     let pick = suggest(f, help, can);
     const dice = f.dice.map((d, i) => '<button class="die' + (E.isHit(f, d) ? ' hit' : '') + '" data-do="die" data-i="' + i + '"' +
       (can(i) ? '' : ' disabled') + ' aria-label="' + d + (E.isHit(f, d) ? ', a hit' : ', a miss') + '">' + d + '</button>').join('');
-    const h = '<h2 class="rr-title">' + esc(help.name || 'Your roll') + '</h2>' + '<div class="dice rr-dice">' + dice + '</div>' +
+    const h = '<h2 class="rr-title">' + esc(help.name || 'Your roll') + '</h2>' + (several ? '<p class="rr-ask">Pick 1 die to roll again</p>' : '') + '<div class="dice rr-dice">' + dice + '</div>' +
       (help.text ? '<p class="rr-src">' + esc(help.text) + '</p>' : '') +
       '<div class="row rr-btns"><button class="btn" data-do="keep">Cancel</button><button class="btn primary" data-do="roll">Roll again</button></div>';
     let busy = false;
     const layer = document.getElementById('layer');
     const show = () => {
       layer.querySelectorAll('.die[data-i]').forEach((b) => { if (!b.disabled && several) b.setAttribute('aria-pressed', String(+b.dataset.i === pick)); });
-      layer.querySelector('[data-do=roll]').disabled = pick === null;
+      const roll = layer.querySelector('[data-do=roll]');   // 19 Dec: "make more obvious how many die you re-roll/which ones"
+      roll.disabled = pick === null;
+      roll.textContent = pick === null ? 'Pick a die' : 'Roll the ' + f.dice[pick] + ' again';
     };
     UI.openSheet(h, {
       die: (el) => { if (busy) return; pick = +el.dataset.i; show(); },

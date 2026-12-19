@@ -42,17 +42,21 @@ test.describe('reroll pop-up', () => {
     await expect(sheet.locator('.die')).toHaveCount(3);
     await expect(sheet.locator('.die.hit')).toHaveCount(1);
     await expect(sheet.locator('.rr-src')).toHaveText('Roll 3 dice. If 2 or more are 4+: 90 damage. Otherwise 10.');
-    await expect(sheet.locator('p')).toHaveCount(1);   // no other lines
-    await expect(sheet.locator('button.btn')).toHaveText(['Cancel', 'Roll again']);
+    await expect(sheet.locator('p')).toHaveCount(2);   // the card text + "Pick 1 die to roll again", nothing else
+    // Gandalf 19 Dec: "make more obvious how many die you re-roll/which ones": 1 die, named on the button, marked ↻.
+    await expect(sheet.locator('.rr-ask')).toHaveText('Pick 1 die to roll again');
+    await expect(sheet.locator('.die[aria-pressed=true]')).toHaveCount(1);
     await expect(sheet.locator('.die[aria-pressed=true]')).toHaveText('2');   // the useful miss is picked
+    await expect(sheet.locator('button.btn')).toHaveText(['Cancel', 'Roll the 2 again']);
     // Your own attacks panel: not "Not your turn" while the pop-up is open on your turn.
     await expect(page.locator('.dattacks')).not.toContainText('Not your turn');
     await expect(page.locator('.dattacks')).toContainText('Finish the pop-up first');
     if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
     await sheet.locator('.die').nth(2).click();
     await expect(sheet.locator('.die[aria-pressed=true]')).toHaveText('1');
+    await expect(sheet.getByRole('button', { name: 'Roll the 1 again' })).toBeVisible();
     await sheet.locator('.die').nth(1).click();
-    await sheet.getByRole('button', { name: 'Roll again' }).click();   // the 2 becomes a 5 → 90
+    await sheet.getByRole('button', { name: 'Roll the 2 again' }).click();   // the 2 becomes a 5 → 90
     await expect(page.getByText('DJ 80/20 rolls the 2 again: 5.')).toBeVisible();
     expect(await page.evaluate(() => window.UI.st.g.log.map((l) => l.text).join('\n'))).toMatch(/rolls the 2 again: 5[\s\S]*Drop de Beat \(2× 4\+\) 90/);
     expect(errors).toEqual([]);
@@ -75,7 +79,8 @@ test.describe('reroll pop-up', () => {
     await expect(sheet.locator('.die')).toHaveCount(1);
     await expect(sheet.locator('.rr-src')).toContainText('5–6: remove 120 damage from it.');
     await expect(sheet.locator('.die[aria-pressed]')).toHaveCount(0);   // one die: nothing to pick
-    await expect(sheet.getByRole('button', { name: 'Roll again' })).toBeEnabled();
+    await expect(sheet.locator('.rr-ask')).toHaveCount(0);
+    await expect(sheet.getByRole('button', { name: 'Roll the 5 again' })).toBeEnabled();
   });
 
   test('Larry: its name and text', async ({ page }) => {

@@ -198,7 +198,11 @@ html[data-anim=off] #popup .popup { animation: none; }
 .rr-sheet .die { position: relative; width: 64px; height: 64px; border: 0; border-radius: 14px; background: var(--ui-panel); color: var(--ui-faint); font: 800 30px/1 var(--font-head); cursor: pointer; transition: background var(--dur-fast, .15s) ease, transform var(--dur-fast, .15s) ease; }
 .rr-sheet .die.hit { color: var(--ui-accent); }
 .rr-sheet .die:not(:disabled):hover { background: var(--ui-panel-strong); }
-.rr-sheet .die[aria-pressed="true"] { background: var(--seg-on-bg); color: var(--seg-on-text); transform: translateY(-4px); }
+.rr-sheet .die[aria-pressed="true"] { background: var(--btn-1-bg); color: var(--btn-1-text); transform: translateY(-4px); }
+.rr-sheet .rr-ask { margin: 20px 0 0; font: 800 12px/1.2 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: var(--ui-muted); }
+.rr-sheet .rr-ask + .rr-dice { margin-top: 10px; }
+.rr-sheet .die[aria-pressed="true"]::after { content: "↻"; position: absolute; top: -10px; right: -10px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 15px/1 var(--font-head); background: var(--ui-bg-base); color: var(--ui-text); box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.rr-sheet .rr-dice:has([aria-pressed="true"]) .die:not([aria-pressed="true"]) { transform: scale(.9); }
 .rr-sheet .die:disabled { cursor: default; background: transparent; }
 .rr-sheet .rr-btns { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
 .rr-sheet .rr-btns .btn { width: 100%; white-space: normal; }
