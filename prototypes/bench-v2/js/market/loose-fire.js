@@ -32,7 +32,7 @@
       });
       let r = await once();
       for (const wait of AGAIN) {
-        if (!r.error || r.error === NONE) break;
+        if (!r.error || r.error === NONE || r.full) break;   // a used-up daily limit does not come back in seconds
         await new Promise((go) => setTimeout(go, wait));
         r = await once();
       }
