@@ -41,14 +41,14 @@
   });
 
   /* Before every read: the live copies are in, the jobs are caught up, the seller's side is settled. */
-  async function prep() {
-    await F.start();
+  async function prep(fresh) {
+    await (fresh ? F.fresh() : F.start());   // fresh: a screen that lists what the Market holds (js/market/fire-live.js)
     try { await F.ensureTicked(); } catch (e) { console.warn('[market] catch-up', e); }
     if (F.keep) F.keep();
     if (F.takeDue) F.takeDue();
   }
   /* A read that cannot reach the Market resolves to an empty answer with { error }, like a failed action. */
-  const read = (fn, empty) => prep().then(fn, (e) => { console.error('[market]', e); return Object.assign({ error: 'The Market is not reachable right now.' }, empty); });
+  const read = (fn, empty, fresh) => prep(fresh).then(fn, (e) => { console.error('[market]', e); return Object.assign({ error: 'The Market is not reachable right now.' }, empty); });
 
   const Fire = {
     kind: 'firestore',
@@ -67,7 +67,7 @@
           match: stock.filter((x) => x.cardId === c.id && like(x, f || {})).length + open.filter((x) => x.slab.cardId === c.id && like(x.slab, f || {})).length }));
         return { now: F.now(), grade: g, finish: fin, cards, trending: (F.world || {}).trending || null, deals: deals(), mine: F.open.filter((l) => l.seller === uid).map(F.clone),
           players: openListings().filter((l) => l.seller !== uid).map(F.clone).sort((a, b) => (b.at || 0) - (a.at || 0)) };
-      }, { now: F.now(), grade: g, finish: fin, cards: [], trending: null, deals: [], mine: [], players: [] });
+      }, { now: F.now(), grade: g, finish: fin, cards: [], trending: null, deals: [], mine: [], players: [] }, true);
     },
     getCard(cardId) {
       return read(() => {
@@ -75,11 +75,11 @@
         const listings = openListings().filter((l) => l.slab.cardId === cardId).map((l) => Object.assign(F.clone(l), { live: price(l.slab.cardId, l.slab.grade, l.slab.finish) }));
         return { cardId, stock, listings, change: change(cardId), trending: trendingNow(cardId),
           bands: C().bands.map(([g, label]) => ({ label, grade: g, line: line(cardId, g === 1 ? 6 : g, 'normal'), price: price(cardId, g === 1 ? 6 : g, 'normal'), sell: sellOf(cardId, g === 1 ? 6 : g, 'normal') })) };
-      }, { cardId, stock: [], listings: [], change: 0, trending: false, bands: [] });
+      }, { cardId, stock: [], listings: [], change: 0, trending: false, bands: [] }, true);
     },
     /* Every slab the Market holds (sold to it by friends or by a trade), newest first, each at its Buy price. The daily refresh never touches these. */
     getStock() {
-      return read(() => ({ stock: onShelf().map(shelf).sort((a, b) => (b.inAt || b.at || 0) - (a.inAt || a.at || 0)) }), { stock: [] });
+      return read(() => ({ stock: onShelf().map(shelf).sort((a, b) => (b.inAt || b.at || 0) - (a.inAt || a.at || 0)) }), { stock: [] }, true);
     },
     quote(slabId) {
       return read(() => {

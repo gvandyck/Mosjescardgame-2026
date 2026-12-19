@@ -99,6 +99,10 @@
     if (busy) { again = true; return busy; }
     busy = (async () => {
       await load();
+      /* Online the whole live Market is only read on the Market screens (js/market/fire-live.js, 19 Dec 2026 "read less"):
+         elsewhere the last count stays. */
+      const F = global.MosjesFire;
+      if (cloud() && F && F.onMarket && !F.onMarket()) { tell(); return; }
       let next = {};
       if (owner && list().length && global.MarketService) {
         const m = await market();

@@ -63,7 +63,7 @@
     return r;
   };
   async function once(opts, reads, apply) {
-    try { await F.start(); } catch (e) { return { error: offline() ? 'You are offline. Buying and selling need a connection.' : 'The Market is not reachable right now.' }; }
+    try { await F.fresh(); } catch (e) { return { error: offline() ? 'You are offline. Buying and selling need a connection.' : 'The Market is not reachable right now.' }; }
     if (opts.player !== false) await Save.cloud.flush();
     try { await F.ensureTicked(); } catch (e) { console.warn('[market] catch-up', e); }
     const fs = F.fs(), uid = F.uid;

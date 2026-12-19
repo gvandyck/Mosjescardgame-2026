@@ -50,6 +50,9 @@
     if (global.MosjesDeck) global.MosjesDeck.sync();   // old saves: every copy needs its id before we can tell deck copies apart
     const p = global.MosjesSave.me();
     if (!spare(p).length) return sum([]);
+    /* Online: the popup's prices count the Market as it is now, like the sale itself (js/market/fire-live.js F.fresh). */
+    const F = global.MosjesFire;
+    if (global.MosjesSave.mode === 'cloud' && F && F.fresh) await F.fresh().catch((e) => console.warn('[sell] market', e));
     const sold = await global.MosjesSellBulkUI.open();
     return sold ? sell(sold.uids) : null;
   }

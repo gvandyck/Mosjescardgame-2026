@@ -45,12 +45,22 @@
     if (F.uid !== forUid) listen(F.uid);
     if (!others) return null;
     if (!cache || Date.now() - at > 1000) {
-      cache = S.merge(others.concat(S.countsOf(Save.me() || {}), S.countsOfSlabs(F.stock), S.countsOfLoose(F.loose), ...(F.holds || []).map((h) => S.countsOfSlabs(h.slabs))));
+      cache = S.merge(others.concat(S.countsOf(Save.me() || {}), market(), ...(F.holds || []).map((h) => S.countsOfSlabs(h.slabs))));
       at = Date.now();
       S.publish();   // your own counts go online too, so friends see the same prices (writes only when they changed)
     }
     return cache;
   };
+  /* What the Market itself holds (its slabs and loose cards). Those are only read on the Market screens or before a move
+     (js/market/fire-live.js): until then this device's last count stands in, so prices elsewhere stay as they were. */
+  const KEPT = 'mosjes.marketCounts';
+  let keptSig = null;
+  function market() {
+    if (!F.gotAt) { try { return JSON.parse(global.localStorage.getItem(KEPT)) || {}; } catch (e) { return {}; } }
+    const c = S.merge([S.countsOfSlabs(F.stock), S.countsOfLoose(F.loose)]), sig = JSON.stringify(c);
+    if (sig !== keptSig) { keptSig = sig; try { global.localStorage.setItem(KEPT, sig); } catch (e) { /* private mode */ } }
+    return c;
+  }
   /* Put your counts online when they changed. */
   S.publish = async () => {
     const uid = Save.cloud && Save.cloud.uid(), p = Save.me();
