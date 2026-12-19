@@ -125,7 +125,7 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 
 - **Creative** · 70 HP · weak to Digital (+20) · retreat 0
 - **Ability:** Once during your turn: remove 10 damage from one of your Mosjes.
-- **Kattenknuffel** [C ★]: 20+. Roll 1 die. 4+: +20, and remove 20 damage from this Mosje.
+- **Kattenknuffel** [C ★]: 20+. Roll 1 die. 4+: +20, and remove 20 damage from one of your Mosjes.
 
 ### Cless, The Grinder
 
@@ -182,7 +182,7 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 
 - **Digital** · 100 HP · weak to Physical (+20) · retreat 2 · counts as a Coert (for Special Energy)
 - **Checklist** [D]. Draw 2.
-- **Butter Landing** [D ★ ★]: 40. Remove 20 damage from this Mosje.
+- **Butter Landing** [D ★ ★]: 40. Remove 20 damage from one of your Mosjes.
 
 ### Jeffrey, The Silent Gambler
 

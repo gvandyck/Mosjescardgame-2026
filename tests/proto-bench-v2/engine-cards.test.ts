@@ -96,11 +96,18 @@ describe('New Mosjes', () => {
     expect(s.players[1].active.damage).toBe(80);
     expect(s.players[0].active.energy).toHaveLength(2);
   });
-  it('Flightsim Coert, Chris: draw 2; Butter Landing heals 20', () => {
+  it('Flightsim Coert, Chris: draw 2; Butter Landing heals 20 on one of your Mosjes (20 Dec)', () => {
     expect(attack(board({ active: mos('flightsim-coert', ['D']) }, { active: mos('jeffrey-strongman') }), 0).players[0].hand).toHaveLength(2);
     expect(attack(board({ active: mos('chris-beatmaker', ['C']) }, { active: mos('jeffrey-strongman') }), 0).players[0].hand).toHaveLength(2);
     const s = attack(board({ active: mos('flightsim-coert', ['D', 'D', 'D'], 30) }, { active: mos('jeffrey-strongman') }), 1);
     expect(s.players[0].active.damage).toBe(10);
+    const b = board({ active: mos('flightsim-coert', ['D', 'D', 'D'], 30), bench: [mos('youri-speedrunner', [], 40)] }, { active: mos('jeffrey-strongman') });
+    expect(E.attackInfo(b, 0)[1].needs).toBe('ownAny');
+    const t = attack(b, 1, { target: b.players[0].bench[0].uid });
+    expect(t.players[0].bench[0].damage).toBe(20);   // the picked Bench Mosje heals
+    expect(t.players[0].active.damage).toBe(30);     // not Coert
+    const auto = attack(board({ active: mos('flightsim-coert', ['D', 'D', 'D'], 10), bench: [mos('youri-speedrunner', [], 40)] }, { active: mos('jeffrey-strongman') }), 1);
+    expect(auto.players[0].bench[0].damage).toBe(20);   // no pick: the most hurt one
   });
   it('Chris: Stepchart does 20 per 4+ on 3 dice', () => {
     const b = board({ active: mos('chris-beatmaker', ['C', 'C', 'C']) }, { active: mos('jeffrey-strongman') });
@@ -131,6 +138,13 @@ describe('New Mosjes', () => {
     s = withDice([6], () => attack(s, 0));
     expect(s.players[1].active.damage).toBe(20 + 20 + 20);
     expect(s.players[0].active.damage).toBe(0);
+  });
+  it('Tuk: Kattenknuffel heals the picked Mosje on a 4+, nobody on a miss (20 Dec)', () => {
+    const b = () => board({ active: mos('tuk-healing-spirit', ['C', 'C']), bench: [mos('youri-speedrunner', [], 40)] }, { active: mos('jeffrey-strongman') });
+    const hit = b(); const h = withDice([4], () => attack(hit, 0, { target: hit.players[0].bench[0].uid }));
+    expect(h.players[0].bench[0].damage).toBe(20);
+    const miss = b(); const m = withDice([3], () => attack(miss, 0, { target: miss.players[0].bench[0].uid }));
+    expect(m.players[0].bench[0].damage).toBe(40);
   });
   it('DJ 80/20: after a roll the owner may roll 1 die again (once per turn)', () => {
     let s = board({ active: mos('gandoe-cloude-wizard', ['D', 'D', 'D']), bench: [mos('dj-8020')] }, { active: mos('jeffrey-strongman') });
