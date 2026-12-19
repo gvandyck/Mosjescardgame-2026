@@ -293,6 +293,14 @@
     // Looking counts as seeing: next visit they're no longer new.
     if (Object.keys(newIds).length) Save.changeMe((me) => { Object.keys(newIds).forEach((id) => { me.seen[id] = true; }); });
     draw(el);
+    if (comeBack) {   // back from "Sent to grading" (19 Dec): where you were, with that card open again (after the router's scroll to top)
+      const b = comeBack; comeBack = null;
+      setTimeout(() => {
+        if (Shell.current() !== 'collection') return;
+        global.scrollTo(0, b.y);
+        if (Save.me().collection[b.id] > 0) openViewer(el, b.id, el.querySelector('[data-card="' + b.id + '"]'));
+      }, 0);
+    }
     el.onclick = (ev) => {
       const t = ev.target;
       const close = t.closest('[data-do=close]');
@@ -387,7 +395,10 @@
   }
 
   const editDeck = () => Shell.go('deck');
-  global.MosjesCollection = { giveStarter, needsStarter, editDeck, finTag, FILTERS: FILTERS.map((f) => f[0]) };   // finTag: also on "Slab a card"
+  /* "Back to Collection" on "Sent to grading" (js/app/slabs.js, 19 Dec): open the Collection at scroll y with card id's pop-up. */
+  let comeBack = null;
+  function backTo(id, y) { comeBack = { id, y: y || 0 }; Shell.go('collection'); }
+  global.MosjesCollection = { backTo, giveStarter, needsStarter, editDeck, finTag, FILTERS: FILTERS.map((f) => f[0]) };   // finTag: also on "Slab a card"
   Shell.route('collection', { render, needsPlayer: true, leave: () => closeViewer(true) });
   /* #deck: the Collection, straight in Edit deck (the menu's Decks, the dashboard tile, "Fix my deck"). */
   Shell.route('deck', { render: (el) => { openDeckNext = true; render(el); }, needsPlayer: true, leave: () => closeViewer(true) });

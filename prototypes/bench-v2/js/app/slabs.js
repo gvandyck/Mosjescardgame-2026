@@ -314,7 +314,7 @@
       if (w) { w.textContent = r.error; w.hidden = false; }
       return;
     }
-    flow = Object.assign(FLOW0(), { step: 'sent', sent: r.sent });
+    flow = Object.assign(FLOW0(), { step: 'sent', sent: r.sent, from: { id: cardId, y: global.scrollY } });   // "Back to Collection" (19 Dec)
     Shell.go('slabs-grade');
   }
   /* Projected worth (Gandalf, 6 Dec): what this card sells for as a slab, from a 7 (the lowest a pulled copy can be) to a
@@ -568,17 +568,22 @@
   }
   function sentView(el, p) {
     const g = flow.sent, d = card(g.slab.cardId), now = Date.now(), fin = g.slab.finish || 'normal';
-    el.innerHTML = '<div class="shell-page slabs-page sent-page">' + bar(p, 'Sent to grading', 'vault') +
+    const from = flow.from && global.MosjesCollection && global.MosjesCollection.backTo ? flow.from : null;   // sent from the Collection's pop-up
+    const head = from ? global.MosjesHead.bar({ title: 'Sent to grading', back: 'collection', cls: 'slab-bar', coins: p.coins }) : bar(p, 'Sent to grading', 'vault');
+    el.innerHTML = '<div class="shell-page slabs-page sent-page">' + head +
       '<section class="glass sent-box" role="status"><div class="sent-card" aria-hidden="true">' +
       R.renderCard(d, { art: global.UI.art(d), width: '108px', finish: fin, anim: fin !== 'normal' }) + '</div>' +
       '<div class="sent-text"><p class="eyebrow">' + (g.express ? 'Express grading' : 'Off to the grader') + '</p><h2>' + esc(title(d)) + '</h2>' +
       '<p>' + (isBack(g, now) ? 'It is back! Reveal its grade below.' : 'It comes back <b>' + esc(backText(backAt(g), now)) + '</b>.') + '</p></div></section>' +
       graderShelf(p, now) +
-      '<div class="reveal-actions"><button class="btn primary big" data-do="vault">To the vault</button><button class="btn big" data-do="again">Slab another</button></div></div>';
+      '<div class="reveal-actions">' + (from ? '<button class="btn primary big" data-do="coll">Back to Collection</button>' : '') +
+      '<button class="btn' + (from ? '' : ' primary') + ' big" data-do="vault">To the vault</button><button class="btn big" data-do="again">Slab another</button></div></div>';
     startTick();
     el.onclick = (ev) => {
+      if (from && ev.target.closest('.app-back')) { ev.preventDefault(); return global.MosjesCollection.backTo(from.id, from.y); }   // the arrow too
       const b = ev.target.closest('[data-do],[data-reveal]');
       if (!b) return;
+      if (b.dataset.do === 'coll') return global.MosjesCollection.backTo(from.id, from.y);
       if (b.dataset.reveal) return reveal(b.dataset.reveal);
       if (b.dataset.do === 'vault') return Shell.go('slabs');
       if (b.dataset.do === 'again') { flow = FLOW0(); renderGrade(el); }

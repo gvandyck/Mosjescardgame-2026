@@ -353,3 +353,8 @@
   .slabs-page .grader, .slabs-page .sent-box { max-width: 720px; }
   .slabs-page .sent-page .reveal-actions { max-width: 720px; }
 }
+/* "Sent to grading" (19 Dec): three buttons when you came from the Collection; each label on one line from a tablet up. */
+@media (min-width: 600px) {
+  .slabs-page.sent-page .reveal-actions { max-width: 720px; align-self: flex-start; }   /* in line with the boxes above */
+  .slabs-page.sent-page .reveal-actions .btn { white-space: nowrap; }
+}
