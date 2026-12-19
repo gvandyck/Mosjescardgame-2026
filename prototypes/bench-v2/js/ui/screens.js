@@ -39,27 +39,27 @@
     } else if (st.auto && s.phase === 'over') title = 'A draw';
     else { title = stopped ? 'Stopped' : 'Time’s up'; why = s.reason || 'Stopped before the end.'; }
     /* What this game added to the save (st.reward: js/app/boot.js for Player vs Bot, autobattle-play.js for Auto battle). */
-    const n = (k, one, many) => k + ' ' + (k === 1 ? one : many || one + 's');
     function got() {
       const w = st.reward;
       if (!w) return st.mode === 'watch' ? { none: true, notes: ['Bot vs Bot games don’t count for coins or wins.'] } : { wear: st.wear };
-      const tiles = [], notes = [];
-      if (w.coins) tiles.push(['+' + UI.num(w.coins), 'coins']);
+      const tiles = [], notes = [], now = UI.num(w.total) + ' now';
+      if (w.auto && w.capped) notes.push('No coins: you had your 10 paid fights today. You have ' + UI.num(w.total) + ' coins.');
+      else tiles.push(['+' + UI.num(w.coins || 0), 'coins', now]);
       if (w.perfect) tiles.push(['+1', 'pack for 3-0']);
       if (w.challenge) tiles.push(['+5', 'packs Daily challenge']);
-      if (w.auto && w.capped) notes.push('No coins: you had your 10 paid fights today.');
-      notes.push((w.coins || w.capped ? '' : 'No coins · ') + UI.num(w.total) + ' coins now · ' +
-        (w.auto ? n(w.left, 'paid fight') + ' left today' : n(w.wins, 'win') + ', ' + n(w.losses, 'loss', 'losses')));
       return { tiles, notes, xp: w.xp, level: w.level, wear: st.wear };
     }
+    const w = st.reward, look = UI.endLook(s, st.mode === 'bot' || st.auto ? 0 : null);
+    const facts = [['Turns', String(s.turn)], ['Time', mins + ' min'], ['KOs', s.players[0].ko.length + '–' + s.players[1].ko.length]];
+    if (w && w.auto) facts.push(['Paid fights left', String(w.left)]);
+    else if (w) facts.push(['Record', w.wins + '–' + w.losses]);
     /* Two choices only: Play again, Home (Gandalf, 6 Dec: KISS). */
     UI.openSheet(UI.endPanel({
-      eyebrow: 'Game over', title: esc(title), why: esc(why), got: got(),
-      facts: s.turn + ' turns · ' + mins + ' min · KOs ' + s.players.map((p) => esc(p.name) + ' ' + p.ko.length + '/3').join(' · '),
+      eyebrow: 'Game over', title: esc(title), why: esc(why), got: got(), mood: look.mood, art: look.art, stats: facts,
       buttons: '<button class="btn primary" data-do="again">Play again</button><button class="btn" data-do="home">Home</button>'
     }), {
       again: () => { UI.closeSheet(); UI.startGame(''); },
       home: () => { UI.closeSheet(); UI.toDashboard(); }
-    }, { dismiss: false, center: true, cls: 'end', kind: 'end' });
+    }, { dismiss: false, center: true, cls: 'end ' + look.mood, kind: 'end' });
   };
 })(window.UI, window.MosjesEngine);

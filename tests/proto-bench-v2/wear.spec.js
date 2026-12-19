@@ -68,7 +68,7 @@ test('Every played card gets hurt when the dice say so; cards not played keep th
     expect(grades[al.copy]).toBe(Math.min(...grades));
   }
   const note = page.locator('#layer .panel.end .wear-note');
-  await expect(note).toContainText('Wear:');
+  await expect(note).toContainText('Wear');
   await expect(note).toContainText('centering');
   expect(errors).toEqual([]);
 });
