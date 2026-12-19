@@ -80,6 +80,7 @@
     "chris-widestance":        {strength: 29.5, weight: 536, p6: 220, p10: 3520},
     "keyboard":                {strength: 11, weight: 1292, p6: 55, p10: 830},   // = Mouse (6 Dec)
     "yoke-pedals":             {strength: 18, weight: 833, p6: 105, p10: 1540},   // = Koksmes, a +damage tool (6 Dec; placeholder)
+    "firewall":                {strength: 18, weight: 833, p6: 105, p10: 1540},   // = Dumbbells, a defence tool (19 Dec; the formula would say 8: it cannot read "no Weakness")
     "boxing-gloves":           {strength: 18, weight: 833, p6: 105, p10: 1540},
     "de-box":                  {strength: 27, weight: 580, p6: 170, p10: 2560},
     "eendjes-voeren":          {strength: 27, weight: 580, p6: 170, p10: 2560},
