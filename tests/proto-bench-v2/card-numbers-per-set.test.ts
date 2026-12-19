@@ -59,7 +59,8 @@ describe('Bench card numbers per set', () => {
   it('the loose cards follow: Energy, Piecies, Substances, Snelle, Places (9 Dec)', () => {
     const group = (c: any) => (c.kind === 'piecie' && c.subtype === 'Substance' ? 'substance' : c.kind);
     const order = ['energy', 'piecie', 'substance', 'snelle', 'place'];
-    const groups = cards.slice(inSets.length).map((c: any) => order.indexOf(group(c)));
+    const groups = cards.slice(inSets.length).filter((c: any) => c.number <= 150).map(   // #151+ = loose cards added later, at the end (CARD-NUMBERS.md)
+      (c: any) => order.indexOf(group(c)));
     expect(groups).toEqual(groups.slice().sort((a: number, b: number) => a - b));
   });
 });

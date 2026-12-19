@@ -43,6 +43,7 @@
       if (E.PETS[t.id]) out.push(fact('Takes ' + E.petReduction(t.id, m) + ' less damage from attacks', E.nm(t)));
       else if (t.id === 'koksmes') out.push(fact('Attacks do +' + (E.isFriend(m, ['Ronald']) ? 40 : 20), 'Koksmes'));
       else if (t.id === 'yoke-pedals') out.push(fact('Attacks do +' + (E.isFriend(m, ['Coert']) ? 90 : 60), 'Yoke & Pedals'));
+      else if (t.id === 'firewall') out.push(fact('No Weakness: Physical attacks do not get +20', 'Firewall'));   // 19 Dec 2026
       else if (t.id === 'boxing-gloves') out.push(fact('Attacks do +' + (E.isFriend(m, ['Gandoe', 'Michelle']) ? 60 : 30), 'Boxing Gloves'));
       else if (t.id === 'malibu-cola') out.push(fact((t.onTurn === s.turn ? (m.damage > 0 ? 'Attacks do +30 this turn' : 'Attacks do +30 this turn once it has damage') : 'Attacks do +30 on your next turns while damaged') + (t.left ? ' · ' + t.left + ' turn' + (t.left > 1 ? 's' : '') + ' left' : ''), 'Malibu Cola'));
       else if (t.id === 'hawaiishirt') out.push(fact('Retreat costs ' + E.retreatCost(m), 'Hawaiishirt'));

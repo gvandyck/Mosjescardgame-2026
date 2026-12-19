@@ -78,7 +78,7 @@ describe('Sets plan (9 Dec): the cards', () => {
   it('7 new Mosjes and 51 new cards, 150 in all; Bagga of Greed is not built', () => {
     expect(Object.keys(MOSJES)).toHaveLength(7);
     expect(Object.keys(CARDS)).toHaveLength(51);
-    expect(deck.cards).toHaveLength(150);
+    expect(deck.cards).toHaveLength(151);   // + #151 Firewall (19 Dec)
     expect(deck.cards.some((c: any) => /bagga/i.test(c.id + c.name))).toBe(false);
   });
   it.each(Object.keys(CARDS))('%s: approved text, kind, cost and friend rule', (id) => {

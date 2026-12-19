@@ -203,6 +203,10 @@
   "art": "assets/piecie-art/FF Haaltje Nemen.jpeg",
   "sha": "9a792aa66c8077e91350190c37817d48738de335"
  },
+ "piecie-art-firewall-webp.webp": {
+  "art": "assets/piecie-art/Firewall.webp",
+  "sha": "22429c8c55cbc82feb466e046fbb491f6ec29c5f"
+ },
  "piecie-art-gekke-vogels-jpeg.webp": {
   "art": "assets/piecie-art/Gekke Vogels.jpeg",
   "sha": "79cb94a7835c57a64306181f5b71a8153db0d428"

@@ -39,7 +39,7 @@ function board(p0: any, p1: any, extra: any = {}) {
 
 describe('Bench v2 deck', () => {
   it('has 82 cards, three 30-card decks, and art that exists in the repo', () => {
-    expect(deck.cards.length).toBe(150);   // + Boxing Gloves, De Box, Eendjes Voeren (9 Dec); + the sets plan: 7 Mosjes, 51 cards (9 Dec)
+    expect(deck.cards.length).toBe(151);   // + Firewall (19 Dec); + Boxing Gloves, De Box, Eendjes Voeren (9 Dec); + the sets plan: 7 Mosjes, 51 cards (9 Dec)
     expect(deck.decks.map((d: any) => d.id)).toEqual(['obby-crew', 'sterke-jongens', 'gamekamer']);
     deck.decks.forEach((d: any) => expect(Object.values(d.cards).reduce((n: number, x: any) => n + x, 0), d.id).toBe(30));
     deck.cards.filter((c: any) => c.art).forEach((c: any) => {
