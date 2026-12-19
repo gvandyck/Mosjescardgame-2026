@@ -49,7 +49,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await open(page, 'store');
       await page.locator('.lk-door').click();
       await expect(page).toHaveURL(/#looks$/);
-      await expect(page.locator('.lk-grid.pics .lk-ware')).toHaveCount(11);     // your letter + 10 pictures
+      await expect(page.locator('.lk-grid.pics .lk-ware')).toHaveCount(13);     // your letter + 12 pictures
       await expect(page.locator('.lk-grid.frames .lk-ware')).toHaveCount(3);
       await expect(page.locator('.lk-grid.mats .lk-ware')).toHaveCount(6);      // only the Places that have art
       await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.looks img')].every((i) => i.complete && i.naturalWidth > 0))).toBe(true);

@@ -491,9 +491,9 @@
   "art": "assets/place-art/Rugby Training.jpeg",
   "sha": "37d381c1dd7874dae8ec0e52792015ef731b9e4c"
  },
- "place-art-silverstone-jpeg.webp": {
-  "art": "assets/place-art/Silverstone.jpeg",
-  "sha": "8de0c66296ae84ee024aa9deabe1217d29c2c6f6"
+ "place-art-silverstone-arcade-jpeg.webp": {
+  "art": "assets/place-art/Silverstone arcade.jpeg",
+  "sha": "b7611c3ce5776c12729342248f7e305eb8cae1b6"
  },
  "place-art-terras-aad-jpeg.webp": {
   "art": "assets/place-art/Terras Aad.jpeg",
@@ -567,9 +567,9 @@
   "art": "assets/snelle-art/Sleutelpuntje.jpeg",
   "sha": "dd761b05cf4ce049d6b9a80ffef0bdab646eb301"
  },
- "snelle-art-those-eyelashes-tho-jpeg.webp": {
-  "art": "assets/snelle-art/Those Eyelashes Tho.jpeg",
-  "sha": "944f3f5c57b26dd349c8b78304260b0c72fb9dc8"
+ "snelle-art-those-eyelashes-tho-eye-jpeg.webp": {
+  "art": "assets/snelle-art/Those Eyelashes Tho eye.jpeg",
+  "sha": "b3ea4ddeba0b0f43531a6249a4314c32d38ac99c"
  },
  "snelle-art-thuiszorg-jpeg.webp": {
   "art": "assets/snelle-art/Thuiszorg.jpeg",

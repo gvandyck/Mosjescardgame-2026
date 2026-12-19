@@ -1,4 +1,4 @@
-// Bench v2: the 10 profile pictures. In the Looks shop each shows at 50.000, can be bought, chosen (also from the
+// Bench v2: the 12 profile pictures. In the Looks shop each shows at 50.000, can be bought, chosen (also from the
 // Profile page's picture), and the picture drawn is the small web file. Phone and desktop.
 // Run: BENCH_PORT=5611 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs pictures
 import { test, expect } from '@playwright/test';
@@ -6,7 +6,8 @@ import { test, expect } from '@playwright/test';
 const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
 const SIZES = [['phone', { width: 390, height: 844 }, true], ['desktop', { width: 1920, height: 1080 }, false]];
-const NAMES = { desert: 'Desert', jungle: 'Jungle', water: 'Water', cave: 'Cave', fire: 'Fire', lava: 'Lava', snow: 'Snow', swirl: 'Swirl', burst: 'Burst', stormey: 'Stormey' };
+const NAMES = { desert: 'Desert', jungle: 'Jungle', water: 'Water', cave: 'Cave', fire: 'Fire', lava: 'Lava', snow: 'Snow', swirl: 'Swirl', burst: 'Burst', stormey: 'Stormey',
+  chagrijn: 'Chagrijn', bliksem: 'Bliksem' };
 const shot = (page, name, opts) => (SHOTS ? page.screenshot(Object.assign({ path: SHOTS + '/' + name + '.png' }, opts)) : null);
 const me = (page) => page.evaluate(() => window.MosjesSave.me());
 
@@ -32,10 +33,10 @@ for (const [size, viewport, mobile] of SIZES) {
   test.describe(size, () => {
     test.use({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
 
-    test('all 10 are in the shop at 50.000, with their small picture', async ({ page }) => {
+    test('all 12 are in the shop at 50.000, with their small picture', async ({ page }) => {
       const errors = await seed(page, 1000000);
       const wares = page.locator('.lk-grid.pics .lk-ware[data-lk]');
-      await expect(wares).toHaveCount(10);
+      await expect(wares).toHaveCount(12);
       for (const [key, name] of Object.entries(NAMES)) {
         const w = page.locator('[data-lk="pic-' + key + '"]');
         await expect(w.locator(':scope > span').nth(1)).toHaveText(name);
@@ -49,9 +50,9 @@ for (const [size, viewport, mobile] of SIZES) {
       expect(errors).toEqual([]);
     });
 
-    test('buy and wear each of the 10, one after the other; the Profile shows the chosen one', async ({ page }) => {
-      const errors = await seed(page, 500000);
-      let coins = 500000;
+    test('buy and wear each of the 12, one after the other; the Profile shows the chosen one', async ({ page }) => {
+      const errors = await seed(page, 600000);
+      let coins = 600000;
       for (const key of Object.keys(NAMES)) {
         await page.locator('[data-lk="pic-' + key + '"]').click();
         await expect(page.locator('#screen .app-title')).toHaveText(NAMES[key]);
@@ -78,7 +79,7 @@ for (const [size, viewport, mobile] of SIZES) {
       await page.locator('[data-lk-off="pic"]').click();
       const p = await me(page);
       expect(p.flex.wear.pic || '').toBe('');
-      expect(Object.keys(p.flex.own).filter((id) => id.startsWith('pic-')).length).toBe(10);
+      expect(Object.keys(p.flex.own).filter((id) => id.startsWith('pic-')).length).toBe(12);
       expect(errors).toEqual([]);
     });
 
