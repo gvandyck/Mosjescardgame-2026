@@ -58,13 +58,19 @@ describe('The card pool', () => {
 });
 
 describe('New Mosjes', () => {
-  it('Gandoe, The Destroyer: Lichten Uit 90, then not during his next turn', () => {
-    let s = board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']) }, { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner')] });
+  it('Gandoe, The Destroyer: Lichten Uit 90 and discards 1 Energy from Gandoe, no cooldown (20 Dec)', () => {
+    let s = board({ active: mos('gandoe-destroyer', ['P', 'P', 'P', 'P']) }, { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner')] });
     s = attack(s, 1);
     expect(s.players[1].active.damage).toBe(90);
+    expect(s.players[0].active.energy).toHaveLength(3);
+    expect(s.players[0].discard.some((c: any) => c.id === 'energy-physical')).toBe(true);
     s.current = 0; s.turn += 1; s.queue = [];
-    expect(E.attackInfo(s, 0)[1].ok).toBe(false);
-    expect(E.attackInfo(s, 0)[0].ok).toBe(true);   // Prikje still works
+    expect(E.attackInfo(s, 0)[1].ok).toBe(true);   // still P P + 1: can use it again
+    const t = attack(board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']) }, { active: mos('jeffrey-strongman') }), 1);
+    t.current = 0; t.turn += 1; t.queue = [];
+    expect(t.players[0].active.energy).toHaveLength(2);
+    expect(E.attackInfo(t, 0)[1].ok).toBe(false);   // 2 Energy left: not enough
+    expect(E.attackInfo(t, 0)[0].ok).toBe(true);   // Prikje still works
   });
   it('Parkour West: Muurtje Over switches; Over Alle Daken on a 4+ blocks the next attack', () => {
     let s = board({ active: mos('parkour-west', ['P', 'P']), bench: [mos('alyssa-bulldozer')] }, { active: mos('jeffrey-strongman', ['P']) });

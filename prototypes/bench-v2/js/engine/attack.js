@@ -113,8 +113,9 @@
       }
       case 'Muurtje Over': if (pl.bench.length) { const t = benchT(pl.bench); E.swapActive(pl, t.uid); E.log(s, E.nm(att) + ' switches with ' + E.nm(t) + '.', { p }); E.movedUp(s, p, t); } break;
       case 'Over Alle Daken': if (hit) { att.shieldOn = s.turn + 1; E.log(s, 'Over Alle Daken: no damage from attacks on ' + E.nm(att) + ' next turn.', { p }); } break;
-      case 'Lichten Uit': att.lock = { name: 'Lichten Uit', turn: s.turn + 2 }; break;
-      case 'Vol Gas': if (att.energy.length) { const en = att.energy.splice(E.worstEnergy(att), 1)[0]; pl.discard.push(en); E.log(s, 'Vol Gas: ' + E.nm(att) + ' discards ' + E.nm(en) + '.', { p }); } break;
+      case 'Vol Gas': case 'Lichten Uit':   // discard 1 Energy from this Mosje (Lichten Uit: was a 1-turn lock, Gandalf 20 Dec)
+        if (att.energy.length) { const en = att.energy.splice(E.worstEnergy(att), 1)[0]; pl.discard.push(en); E.log(s, key + ': ' + E.nm(att) + ' discards ' + E.nm(en) + '.', { p }); }
+        break;
       case 'Checklist': case 'Beatje Maken': { const n = E.draw(s, p, 2); E.log(s, pl.name + ' draws ' + n + '.', { p }); break; }
       case 'Butter Landing': case 'Kattenknuffel': {   // heal one of your Mosjes, the one picked (Gandalf, 20 Dec)
         if (key === 'Kattenknuffel' && !hit) break;

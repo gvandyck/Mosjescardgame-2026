@@ -36,6 +36,7 @@ html.wspin-open { overflow: hidden; }
 .wspin-prize p { margin: 0; }
 .wspin-big { display: flex; align-items: center; justify-content: center; gap: 10px; font: 800 52px/1.05 var(--font-head); color: #ffd36e; }
 .wspin-big b { font-variant-numeric: tabular-nums; }
+.wspin-mint { font: 800 15px/1 var(--font-head); color: #1b1300; background: #ffd36e; border-radius: 999px; padding: 6px 10px; letter-spacing: .02em; white-space: nowrap; }   /* a wheel card is always Mint 10 (20 Dec) */
 .wspin-coin { width: .85em; height: .85em; }
 .wspin[data-tier="1"] .wspin-big { font-size: 46px; }
 .wspin[data-tier="3"] .wspin-big { font-size: 56px; }

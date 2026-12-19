@@ -22,7 +22,8 @@
       if (prize.kind === 'coins') global.MosjesLedger.change(p, prize.coins, 'spin');
       if (prize.kind === 'pot') global.MosjesLedger.change(p, pot, 'spin');
       if (prize.kind === 'pack') pack(prize.pack, prize.count);
-      if (prize.kind === 'card') global.MosjesCopies.add(p, card, prize.finish);
+      // A wheel card always comes perfect (Gandalf, 20 Dec 2026): all four parts 10, so it grades Gem Mint 10.
+      if (prize.kind === 'card') global.MosjesCopies.add(p, card, prize.finish).scores = global.MosjesCopies.scoresFor(10);
       if (bonus) pack(R.BONUS.pack, R.BONUS.count);
       p.daily.wheel = Object.assign({ day: today, prize: prize.id, streak }, card ? { card } : {}, prize.kind === 'pot' ? { coins: pot } : {}, bonus ? { bonus: true } : {});
       global.MosjesLedger.event(p, 'daily-spin');

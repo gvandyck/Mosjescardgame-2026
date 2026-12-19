@@ -1,0 +1,22 @@
+.w4-card .print{position:absolute;inset:0}
+.w4-card .w4-layer{position:absolute;inset:0;z-index:8;pointer-events:none}
+.w4-card .w4-layer svg{width:100%;height:100%;display:block}
+.w4-card .l-fade{mix-blend-mode:saturation}
+.w4-card .l-lit{mix-blend-mode:screen}
+.w4-card .l-scr{mix-blend-mode:screen;opacity:.18;transition:opacity .25s}
+.w4-card .l-scrdodge{mix-blend-mode:color-dodge;opacity:.45;transition:opacity .25s}
+.w4-card:hover .l-scr{opacity:.3}.w4-card:hover .l-scrdodge{opacity:.75}
+/* rubbed ink (v4.5, 19 Dec: "work with the card colours"): colour drains a little, the art's own colour lifts, only a touch of grey on black */
+.w4-card .l-rubsat{mix-blend-mode:saturation;opacity:.45}
+.w4-card .l-rubdodge{mix-blend-mode:color-dodge;opacity:.5}
+.w4-card .l-rub{mix-blend-mode:screen;opacity:.22}
+.w4-card .w4-light{position:absolute;inset:0;z-index:9;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .25s;
+  background:radial-gradient(circle at var(--lx,30%) var(--ly,20%),rgba(255,255,255,.2),rgba(255,255,255,.05) 30%,transparent 55%);mix-blend-mode:screen}
+.w4-card:hover .w4-light{opacity:1}
+.w4-card .l-tint{mix-blend-mode:multiply}
+.w4-card .l-grime{mix-blend-mode:multiply}
+.w4-card .l-spark{mix-blend-mode:screen;z-index:9}
+.w4-card .w4-crease,.w4-card .w4-rim{position:absolute;inset:0;z-index:8;pointer-events:none;background-size:100% 100%}
+.w4-card .w4-rim{mix-blend-mode:color-dodge}
+.w4-card .l-edge{mix-blend-mode:screen}
+.w4-card .l-dodge{mix-blend-mode:color-dodge}

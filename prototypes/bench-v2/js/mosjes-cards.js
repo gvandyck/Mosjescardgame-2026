@@ -113,62 +113,7 @@
       '<div class="tag">' + esc(tag) + '</div>' + edges(card, left, opts);
   }
 
-  /* Condition v3 (Gandalf, 2 Dec: "less dramatic"): a perfect 10 is clean; every flaw costs 1 point and shows as ONE clear mark.
-     n = 10 - part score = that part's flaws. Centering: the print sits n steps off-centre.
-     Corners: n dinged corners (white chip), past 4 a bent corner (.fold). Surface: creases that grow with n (js/mosjes-creases.js).
-     Print: paint scraped off, more with n.
-     A perfect 10 gets the Gem Mint shine (.gem). Styles: css/condition.css.
-     WHERE the marks sit (direction, which corners, which edge, which scrapes) differs per copy (Gandalf, 7 Dec). The seed is
-     the card and its four part scores: those travel with a copy into its slab, the Market and a friend's profile (a copy's
-     uid does not). So new wear from playing can move the marks. */
-  var DIRS = [[1, -0.2], [-1, 0.25], [-0.25, 1], [0.2, -1]];   // right, left, down, up
-  /* 20 steps (6 Dec 2026): a part score can end in ½; that half flaw is a smaller mark (a slight shift, a light corner scuff,
-     a shorter crease, a thin scrape). */
-  function flaws(score) { return Math.max(0, Math.min(9, 10 - Math.round((+score || 0) * 2) / 2)); }
-  function r3(n) { return Math.round(n * 1000) / 1000; }
-  function wearKey(card, sc) { return [card.id, flaws(sc.centering), flaws(sc.corners), flaws(sc.surface), flaws(sc.print)].join('|'); }
-  function pick(key, part, n) { return Math.floor(global.MosjesWearRandom(key + '|' + part)() * n); }
-  /* Which corner dings first, second, ...: 0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left. */
-  function cornerOrder(key) {
-    var rnd = global.MosjesWearRandom(key + '|corners'), o = [0, 1, 2, 3];
-    for (var i = 3; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = o[i]; o[i] = o[j]; o[j] = t; }
-    return o;
-  }
-  function conditionVars(sc, key) {
-    var d = DIRS[pick(key, 'centering', 4)];
-    var nc = Math.min(6, flaws(sc.centering)), nw = flaws(sc.corners), out = '--cx:' + r3(d[0] * nc * 1.5) + '%;--cy:' + r3(d[1] * nc * 1.2) + '%;';
-    var whole = Math.floor(nw), part = nw - whole;   // part = .5: the next corner only gets a light scuff
-    cornerOrder(key).forEach(function (c, i) {
-      var k = i < whole ? (nw > 4 + i ? 0.9 : 0.55) : i === whole && part ? 0.3 : 0, o = i < whole ? 1 : i === whole && part ? 0.6 : 0;
-      out += '--k' + c + ':' + k + 'em;--o' + c + ':' + o + ';';
-    });
-    return out + '--fold:' + (nw > 4 ? r3((nw - 4) * 0.45) : 0) + 'em;';
-  }
-  function svgBg(body) {
-    return "background-image:url('data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140" preserveAspectRatio="none">' + body + '</svg>') + "')";
-  }
-  /* Paint scrapes: blotchy noise cut into rubbed-off patches, broken up by a fine grain so the edges fray into the card
-     (Gandalf, 7 Dec: "better blending"); cover 0..1 = how much. */
-  function scrape(seed, cover) {
-    var k = 15, off = r3(-k * (0.78 - cover * 0.15));
-    return '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".06 .2" numOctaves="3" seed="' + seed + '"/>' +
-      '<feColorMatrix values="0 0 0 0 .78  0 0 0 0 .74  0 0 0 0 .68  ' + k + ' 0 0 0 ' + off + '" result="patch"/>' +
-      '<feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="' + (seed + 4) + '"/>' +
-      '<feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.2 0 0 0 -.35" result="grain"/>' +
-      '<feComposite in="patch" in2="grain" operator="in"/></filter><rect width="100" height="140" filter="url(#n)"/>';
-  }
-  var MIRRORS = ['', 'scaleX(-1)', 'scaleY(-1)', 'scale(-1,-1)'];   // same scrapes, other spots: never more or less paint gone
-  function conditionLayers(sc, key) {
-    var i = function (cls, style) { return '<i class="' + cls + '" aria-hidden="true"' + (style ? ' style="' + style + '"' : '') + '></i>'; };
-    var out = i('wear') + i('fold f' + cornerOrder(key)[0]), ns = flaws(sc.surface), np = flaws(sc.print);
-    if (ns) { var c = global.MosjesCreases(ns, global.MosjesWearRandom(key + '|surface')); out += i('crease', svgBg(c.crease + c.ridge)) + i('rim', svgBg(c.rim)); }
-    var turn = MIRRORS[pick(key, 'print', 4)], flip = turn ? ';transform:' + turn : '';
-    if (np) out += i('scrape', svgBg(scrape(7, (np + 1) / 9)) + flip);
-    if (np >= 6) out += i('scrape mid', svgBg(scrape(19, (np - 6) / 8)) + flip);
-    if (!flaws(sc.centering) && !flaws(sc.corners) && !ns && !np) out += i('gem');
-    return out;
-  }
-
+  /* A copy's condition (centering, corners, surface, print) is drawn by js/mosjes-wear-look.js (look v4, 19 Dec 2026). */
 
   /* renderCard(card, { art: url-or-null, width: '220px', draft: bool, finish: 'normal'|'holo'|'confetti'|'wavey'|'dubbel', anim: bool,
                         condition: { centering, corners, surface, print } }) — condition only for a single copy (slabs, close-ups)
@@ -185,10 +130,10 @@
     if (FINISH[opts.finish]) cls += ' fin-' + opts.finish;
     if (opts.anim) cls += ' anim';   // the finish moves on its own: only for a card that is zoomed or inspected, never a whole hand
     if (opts.draft) cls += ' draft';
-    var key = opts.condition ? wearKey(card, opts.condition) : '';
-    var vars = (opts.width ? '--cw:' + esc(opts.width) + ';' : '') + (opts.condition ? conditionVars(opts.condition, key) : '');
+    var worn = opts.condition ? global.MosjesWearLook.draw(card, opts.condition, opts.finish) : null;
+    var vars = (opts.width ? '--cw:' + esc(opts.width) + ';' : '') + (worn ? worn.style : '');
     var style = vars ? ' style="' + vars + '"' : '';
-    if (opts.condition) { cls += ' mc-cond' + (flaws(opts.condition.corners) ? ' mc-chip' : ''); inner = '<div class="print">' + inner + '</div>' + conditionLayers(opts.condition, key); }
+    if (worn) { cls += ' mc-cond'; inner = '<div class="print">' + inner + '</div>' + worn.layers; }
     var label = card.kind === 'mosje' && card.epithet ? card.name + ', ' + card.epithet : card.name;
     return '<article class="' + cls + '"' + style + ' aria-label="' + esc(label) + '">' + inner + '</article>';
   }

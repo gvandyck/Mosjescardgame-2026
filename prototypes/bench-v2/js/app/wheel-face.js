@@ -43,7 +43,7 @@
     if (!p) return '';
     if (p.kind === 'pot') return 'the jackpot: ' + num(w.coins) + ' coins';
     if (p.kind === 'coins') return p.coins + ' coins';
-    if (p.kind === 'card') return 'a ' + (p.finish === 'holo' ? 'Holo' : 'Confetti') + ' ' + esc(cardName(w.card));
+    if (p.kind === 'card') return 'a Mint 10 ' + (p.finish === 'holo' ? 'Holo' : 'Confetti') + ' ' + esc(cardName(w.card));
     const name = p.pack === 'duure' ? 'Duure pack' : 'Eclipse Booster';
     return p.count === 1 ? 'a free ' + name : p.count + ' free ' + name + 's';
   }
