@@ -260,7 +260,7 @@ test.describe('Phone 412', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Collection hook: mountCondition shows the copies of a card in any box; Send this copy opens Slab a card with that copy picked', async ({ page }) => {
+  test('Collection hook: mountCondition shows the copies of a card in any box; Grade sends that copy at once (19 Dec)', async ({ page }) => {
     const errors = await seeded(page, { coins: 2000, collection: { 'youri-speedrunner': 3 },
       hidden: { 'youri-speedrunner': [report(7, 8, 7, 9), report(10, 10, 10, 10), report(6, 9, 9, 9)] } });
     await page.goto(URL + '#dashboard');
@@ -276,12 +276,12 @@ test.describe('Phone 412', () => {
     // Simple since 6 Dec: no guess, no meters, no small close-up (the viewer's big card shows the copy).
     await expect(page.locator('#viewer .cond-range, #viewer .cond-parts, #viewer .cond-look, #viewer .grade-check')).toHaveCount(0);
     if (SHOTS) await page.locator('#viewer').screenshot({ path: SHOTS + '/slabs-condition-box.png' });
-    await page.locator('#viewer [data-send]').click();
-    await page.evaluate(() => document.getElementById('viewer').remove()); // the test box, not part of the app
+    await page.locator('#viewer [data-send][data-speed=regular]').click();
     await expect.poll(() => route(page)).toBe('slabs-grade');
-    await expect(page.locator('#screen [data-pick=youri-speedrunner]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#screen .cond-copies [data-copy="1"]')).toHaveAttribute('aria-pressed', 'true');
-    await sendAndReveal(page);
+    await page.evaluate(() => document.getElementById('viewer').remove()); // the test box, not part of the app
+    await page.locator('#screen .sent-box').waitFor();
+    await page.evaluate(() => window.MosjesSlabs.rush());
+    await page.locator('#screen [data-reveal]').first().click();
     await expect(page.locator('#screen .reveal-text h2')).toHaveText('GEM MINT 10!', { timeout: 5000 });
     expect(errors).toEqual([]);
   });

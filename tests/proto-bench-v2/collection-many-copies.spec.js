@@ -50,7 +50,7 @@ for (const [name, width, height, isMobile] of SIZES) {
         // Desktop: the whole pop-up fits the window; card, Send and Sell are all on screen.
         const pop = await page.locator('#screen .coll-view-in').boundingBox();
         expect(pop.height).toBeLessThanOrEqual(height);
-        for (const s of ['.coll-view-card .mc', '.coll-cond [data-send]', '.coll-cond [data-sell]']) await expect(page.locator('#screen ' + s).first()).toBeInViewport({ ratio: 1 });
+        for (const s of ['.coll-view-card .mc', '.coll-cond [data-send][data-speed=regular]', '.coll-cond [data-sell]']) await expect(page.locator('#screen ' + s).first()).toBeInViewport({ ratio: 1 });
       } else {
         // Phone: the viewer is the whole screen and scrolls; it is about as long as with a few copies (card + one box).
         const total = await page.locator('#screen .coll-view').evaluate((e) => e.scrollHeight);

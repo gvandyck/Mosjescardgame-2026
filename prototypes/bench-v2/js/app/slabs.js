@@ -285,10 +285,37 @@
       R.renderCard(d, { art: global.UI.art(d), width: 'var(--look-w, 160px)', finish: list[i].finish, anim: list[i].finish !== 'normal', condition: list[i].scores }) + '</div>';
     return '<section class="cond cond-simple" data-cond="' + esc(cardId) + '">' + tabs + look +
       deckBox(p, cardId, list, i, withSend) +
-      (withSend ? '<button class="btn primary big" data-send="' + i + '"' + (full ? ' disabled' : '') + '>Send this copy to grading · ' + fee(cardId, list[i].finish) + ' coins</button>' : '') +
-      (full ? '<p class="slab-hint">' + esc(fullText(p)) + '</p>' : '') +
+      (withSend ? speedButtons(p, cardId, i) : '') +
       (withSend && global.MosjesSellRaw ? '<button class="btn big sell-raw" data-sell="' + i + '">Sell for ' + global.MosjesSellRaw.price(cardId, list[i]) + '</button>' : '') +
       (withSend ? worthLine(cardId, list[i].finish) : '') + '</section>';
+  }
+  /* Collection's viewer (Gandalf, 19 Dec: "Send to grading [FAST/REGULAR] options direct there as buttons"): one button per
+     speed, the cheapest one white. A tap sends this copy at once (sendNow); off with a short reason when you can't. */
+  function speedButtons(p, cardId, i) {
+    const o = offer(p, cardId, i), t = GT(), full = slotsFull(p);
+    const b = (speed, cls, what, coins, on) => '<button class="btn big' + cls + '" data-send="' + i + '" data-speed="' + speed + '"' + (on ? '' : ' disabled') + '>' +
+      what + ' · ' + coins + ' coins</button>';
+    const why = full ? fullText(p) : !o.can ? 'You need ' + o.cost + ' coins to grade it.' : !o.canFast ? 'Express needs ' + o.fast + ' coins.' : '';
+    return '<div class="grade-speeds">' + b('regular', ' primary', 'Grade · ' + hoursText(t.hours), o.cost, o.can) +
+      b('express', '', 'Express · ' + hoursText(t.expressHours), o.fast, o.canFast) + '</div>' +
+      '<p class="slab-hint" data-send-why' + (why ? '' : ' hidden') + '>' + esc(why) + '</p>';
+  }
+  /* One tap in the viewer: send the copy at that speed, then "Sent to grading" (as from Slab a card). */
+  async function sendNow(el, cardId, copy, express) {
+    if (sending) return;
+    sending = true;
+    el.querySelectorAll('[data-send]').forEach((x) => { x.disabled = true; });
+    const r = await send(cardId, copy, { express });
+    sending = false;
+    if (r.error) {
+      if (!el.isConnected) return toast(r.error);
+      mountCondition(el, cardId, copy);
+      const w = el.querySelector('[data-send-why]');
+      if (w) { w.textContent = r.error; w.hidden = false; }
+      return;
+    }
+    flow = Object.assign(FLOW0(), { step: 'sent', sent: r.sent });
+    Shell.go('slabs-grade');
   }
   /* Projected worth (Gandalf, 6 Dec): what this card sells for as a slab, from a 7 (the lowest a pulled copy can be) to a
      perfect 10, in this copy's finish (without today's swings). Its own grade stays a secret. */
@@ -336,6 +363,7 @@
       if (b.dataset.sell != null) return sellCopy(el, cardId, +b.dataset.sell);
       if (b.dataset.zoom != null) global.MosjesCondZoom.open(cardId, +b.dataset.zoom, (n) => mountCondition(el, cardId, n));
       else if (b.dataset.copy != null) mountCondition(el, cardId, +b.dataset.copy);
+      else if (b.dataset.speed) sendNow(el, cardId, +b.dataset.send, b.dataset.speed === 'express');
       else gradeCopy(cardId, +b.dataset.send);
     };
     el.addEventListener('click', el._condTap);

@@ -44,6 +44,6 @@ test('the big card follows the copy you pick: condition and finish', async ({ pa
   expect(c2.cls).toMatch(/holo/);
   expect(c1.cls).not.toMatch(/holo/);
   await expect(page.locator('#screen .coll-cond .cond-look, #screen .coll-cond .cond-range, #screen .coll-cond .cond-parts')).toHaveCount(0);
-  await expect(page.locator('#screen .coll-cond [data-send]')).toBeVisible();
+  await expect(page.locator('#screen .coll-cond [data-send][data-speed=regular]')).toBeVisible();
   expect(errors).toEqual([]);
 });

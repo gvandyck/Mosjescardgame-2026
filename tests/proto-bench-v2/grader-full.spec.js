@@ -26,13 +26,13 @@ test('with a full grader both buttons are off; a free spot turns them on again',
   await expect(page.locator('#screen')).toContainText('All 3 grading slots are full.');
   await expect(cta).toBeDisabled();
   await viewer(page);
-  await expect(page.locator('#viewer [data-send]')).toBeDisabled();
+  for (const b of await page.locator('#viewer [data-send]').all()) await expect(b).toBeDisabled();   // both speeds
   await expect(page.locator('#viewer')).toContainText('All 3 grading slots are full.');
   await expect(page.locator('#viewer [data-sell]')).toBeEnabled();   // selling still works
 
   await page.evaluate(() => { const S = window.MosjesSlabs, g = S.grading()[0]; S.rush(g.id); S.collect(g.id); });
   await viewer(page);
-  await expect(page.locator('#viewer [data-send]')).toBeEnabled();
+  for (const b of await page.locator('#viewer [data-send]').all()) await expect(b).toBeEnabled();
   await expect(page.locator('#viewer')).not.toContainText('slots are full');
   await page.evaluate(() => document.getElementById('viewer').remove());
   await page.goto(URL + '#dashboard');

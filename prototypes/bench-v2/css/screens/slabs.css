@@ -174,6 +174,11 @@
 .cd-many .cc-row { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
 .cd-many .chip { min-height: 44px; cursor: pointer; }
 .cc-many .chip, .cd-many .chip { min-width: 52px; justify-content: center; padding: 0 10px; font-variant-numeric: tabular-nums; }
+/* Grading speeds right in the Collection's viewer (19 Dec): stacked, full width; one line each from a tablet up. */
+.grade-speeds { display: flex; flex-direction: column; gap: 10px; }
+.grade-speeds .btn { width: 100%; }
+@media (min-width: 600px) { .grade-speeds .btn { white-space: nowrap; } }
+.slab-hint[hidden] { display: none; }
 .cond-body { display: flex; gap: 12px; align-items: flex-start; }
 .cond-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .cond-range { margin: 0; font: 700 14px/1.2 var(--font-body); color: var(--ui-muted); }
