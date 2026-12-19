@@ -270,7 +270,7 @@ test.describe('Phone 412', () => {
       document.body.appendChild(box);
       window.MosjesSlabs.mountCondition(box, 'youri-speedrunner');
     });
-    await expect(page.locator('#viewer .cond-copies .chip')).toHaveCount(3);
+    await expect(page.locator('#viewer .cc-strip .cc-tile')).toHaveCount(3);   // 20 Dec: one strip, no copy numbers
     await page.locator('#viewer [data-copy="1"]').click();
     await expect(page.locator('#viewer [data-copy="1"]')).toHaveAttribute('aria-pressed', 'true');
     // Simple since 6 Dec: no guess, no meters, no small close-up (the viewer's big card shows the copy).

@@ -263,16 +263,23 @@
   /* The swap buttons are in the Collection's viewer only (withSend): here they did nothing, and the panel has no room. */
   function deckBox(p, cardId, list, i, withSend) {
     if (!Dk() || !Array.isArray(p.deck)) return '';
-    const c = list[i], mine = Dk().copiesOf(p, cardId), no = (u) => list.findIndex((x) => x.uid === u) + 1;
+    const c = list[i], mine = Dk().copiesOf(p, cardId);
     if (inDeck(p, c)) return '<p class="cond-deck in">This copy is in your deck.' + (withSend ? ' Grading it takes it out of your deck.' : '') + '</p>';
     if (!withSend) return '<p class="cond-deck">Not in your deck.</p>';
-    const many = mine.length > 2;   // many deck copies (19 Dec): one line of small number tiles, not a wall of "Swap it in for Copy N"
-    const btns = mine.map((u) => '<button class="' + (many ? 'chip' : 'btn small') + '" data-swap="' + esc(u) + '" data-with="' + esc(c.uid) + '"' +
-      (many ? ' aria-label="Swap it in for Copy ' + no(u) + '">' + no(u) : '>Swap it in for Copy ' + no(u)) + '</button>');
-    if (many) return '<div class="cond-deck cd-many"><p>Not in your deck. Swap it in for deck copy:</p><div class="cc-row">' + btns.join('') + '</div>' +
-      (Dk().blocked(p, cardId) ? '' : '<button class="btn small" data-deck-put="' + esc(c.uid) + '">Add this copy to my deck</button>') + '</div>';
-    if (!Dk().blocked(p, cardId)) btns.unshift('<button class="btn small" data-deck-put="' + esc(c.uid) + '">Add this copy to my deck</button>');
-    return '<div class="cond-deck"><p>Not in your deck.</p>' + btns.join('') + '</div>';
+    /* No copy numbers (20 Dec): "Swap it into my deck" swaps out your plainest, worst looking deck copy; with room left, also "Add". */
+    const add = Dk().blocked(p, cardId) ? '' : '<button class="btn small" data-deck-put="' + esc(c.uid) + '">Add this copy to my deck</button>';
+    if (!mine.length) return add ? '<div class="cond-deck"><p>Not in your deck.</p>' + add + '</div>' : '<p class="cond-deck">Not in your deck.</p>';
+    const L = looks(), score = (u) => { const s = list.find((x) => x.uid === u) || {}; const g = s.scores ? L(s) : { lo: 0, hi: 0 }; return (Copies.FINISH_RANK[s.finish] || 0) * 1000 + g.lo * 10 + g.hi; };
+    const out = mine.slice().sort((a, b) => score(a) - score(b))[0], o = list.find((x) => x.uid === out) || {};
+    return '<div class="cond-deck"><p>Not in your deck.</p><button class="btn small" data-swap="' + esc(out) + '" data-with="' + esc(c.uid) + '">Swap it into my deck</button>' + add +
+      '<small class="cd-out">' + esc(articled(FIN_NAME[o.finish] || 'Plain')) + ' copy goes back to your collection.</small></div>';
+  }
+  const FIN_NAME = { holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy', normal: 'Plain' };
+  const articled = (w) => (/^[AEIOU]/.test(w) ? 'An ' : 'A ') + w;
+  /* The "looks like 8–10" guess per copy, the same one the Look closer view shows; memoised per draw. */
+  function looks() {
+    const memo = new Map();
+    return (s) => { if (!memo.has(s)) { const r = s.scores ? guessRange(s.scores) : [7, 9]; memo.set(s, { lo: r[0], hi: r[1] }); } return memo.get(s); };
   }
   /* Copy block (Gandalf, 6 Dec: no grade guess, no meters, no Market price check: just the card, its look, and what you can do).
      Copy tabs; on the Slab page (no big card there) the picked copy with its finish; the deck note; withSend adds
@@ -281,8 +288,8 @@
     const list = Copies.list(p, cardId);
     if (!list.length) return '';
     const i = Math.min(copy | 0, list.length - 1), d = card(cardId), full = withSend && slotsFull(p);   // no spot: Send is off (7 Dec)
-    const CL = global.MosjesCopyList;   // the Collection's viewer: many copies scroll in their own box, grouped (19 Dec)
-    const tabs = withSend && CL ? CL.markup(list, i, (s) => inDeck(p, s)) : list.length > 1 ? '<div class="cond-copies" role="group" aria-label="Your copies">' + list.map((s, n) =>
+    const CL = global.MosjesCopyList;   // the Collection's viewer: Which foil + a strip of copies, no numbers (20 Dec)
+    const tabs = withSend && CL ? CL.markup(list, i, (s) => inDeck(p, s), looks(), (s) => R.renderCard(d, { art: global.UI.art(d), width: '52px', finish: s.finish, condition: s.scores })) : list.length > 1 ? '<div class="cond-copies" role="group" aria-label="Your copies">' + list.map((s, n) =>
       '<button class="chip' + (n === i ? ' on' : '') + (inDeck(p, s) ? ' in-deck' : '') + '" data-copy="' + n + '" aria-pressed="' + (n === i) + '">Copy ' + (n + 1) + (FIN_MARK[s.finish] || '') + (inDeck(p, s) ? ' · deck' : '') + '</button>').join('') + '</div>' : '';
     const look = withSend ? '' : '<div class="cond-look cond-look-solo" aria-hidden="true">' +
       R.renderCard(d, { art: global.UI.art(d), width: 'var(--look-w, 160px)', finish: list[i].finish, anim: list[i].finish !== 'normal', condition: list[i].scores }) + '</div>';
@@ -347,16 +354,17 @@
     syncHidden();
     if (onCopy) el._onCopy = onCopy;
     const list = Copies.list(Save.me(), cardId), i = Math.min(copy | 0, Math.max(0, list.length - 1));
-    const was = el.querySelector('.cond-copies'), top = was ? was.scrollTop : null;
+    const was = el.querySelector('.cc-strip'), left = was && list[i] && was.dataset.fin === (list[i].finish || 'normal') ? was.scrollLeft : null;
     el.innerHTML = condMarkup(Save.me(), cardId, i, true);
-    if (global.MosjesCopyList) global.MosjesCopyList.keep(el.querySelector('.cond-copies'), top);
+    if (global.MosjesCopyList) global.MosjesCopyList.mount(el.querySelector('.cc-strip'), left);
     gradeCheck(el);
     if (el._onCopy && list[i]) el._onCopy(i, list[i]);
     if (el._condTap) el.removeEventListener('click', el._condTap);
     el._condTap = (ev) => {
-      const b = ev.target.closest('[data-copy],[data-send],[data-sell],[data-zoom],[data-swap],[data-deck-put]');
+      const b = ev.target.closest('[data-copy],[data-foil],[data-send],[data-sell],[data-zoom],[data-swap],[data-deck-put]');
       if (!b || !el.contains(b)) return;
       ev.stopPropagation();
+      if (b.dataset.foil) { const l = Copies.list(Save.me(), cardId); return mountCondition(el, cardId, global.MosjesCopyList.bestIndex(l, b.dataset.foil, (s) => inDeck(Save.me(), s), looks())); }
       if (b.dataset.swap || b.dataset.deckPut) {
         Save.changeMe((p) => { Dk().ensure(p); if (b.dataset.swap) Dk().swap(p, b.dataset.swap, b.dataset.with); else Dk().addCopy(p, b.dataset.deckPut); });
         mountCondition(el, cardId, copy);

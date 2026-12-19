@@ -150,7 +150,6 @@
   /* Many copies (19 Dec): the panel never outgrows the window; only the box of copies gives way, and scrolls. */
   .coll-view-in .coll-cond { display: flex; flex-direction: column; max-height: calc(100dvh - 136px); box-sizing: border-box; }
   .coll-cond .cond-simple { min-height: 0; }
-  .coll-cond .cond-copies.cc-many { flex: 0 1 auto; min-height: 140px; max-height: 460px; }
 }
 
 /* Phone: the card starts under the round X, so the X never covers its top corner. */
