@@ -155,7 +155,7 @@
       '<footer class="bar glass bottom"><div class="you-side">' + window.MosjesPics.seat(v, me.name, 'av-bar you') +
       '<div class="ko mine" aria-label="Your Knock Outs: ' + me.ko.length + ' of 3">' + koTrack(me.ko.length, true) + '</div></div>' +
       '<button class="btn" data-do="log">Log</button>' +
-      '<button class="btn primary" data-do="endTurn"' + (myTurn ? '' : ' disabled') + '>End turn</button></footer>';
+      '<button class="btn' + (myTurn && E.attackInfo(s, v).some((x) => x.ok) ? '' : ' primary') + '" data-do="endTurn"' + (myTurn ? '' : ' disabled') + '>End turn</button></footer>';   // one main button: the best attack while you can attack (19 Dec)
     const app = document.getElementById('app');
     const scroll = app.querySelector('.hand') ? app.querySelector('.hand').scrollLeft : 0;
     app.innerHTML = html;

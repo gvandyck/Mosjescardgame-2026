@@ -111,9 +111,10 @@
     if (mine && E.inMain(s, v) && !UI.watching()) {
       if (f.where === 'active') {
         /* Your Active's attacks, so the card you're reading also offers them (same as the action panel). */
-        E.attackInfo(s, v).forEach((x) => {
+        const info = E.attackInfo(s, v), best = UI.bestAttack ? UI.bestAttack(info) : null;
+        info.forEach((x) => {
           const c = x.calc, dmg = c ? (c.total === null ? c.range[0] + (c.either ? '/' : '–') + c.range[1] : c.total) : '';
-          btns += '<button class="btn primary act" data-do="attack" data-i="' + x.index + '"' + (x.ok ? '' : ' disabled') + '>' +
+          btns += '<button class="btn act' + (x === best ? ' primary' : '') + '" data-do="attack" data-i="' + x.index + '"' + (x.ok ? '' : ' disabled') + '>' +
             '<span class="pips">' + UI.pips(x.atk.cost) + '</span><span>' + esc(x.atk.name) + '</span><b>' + dmg + '</b></button>';
           if (!x.ok) why += x.atk.name + ': ' + x.reason + '. ';
         });
@@ -122,7 +123,7 @@
         else why += ri.reason;
       }
       E.abilities(s, v).filter((ab) => ab.uid === uid).forEach((ab) => {
-        if (ab.ok) btns += '<button class="btn primary" data-do="ability"' + (ab.key ? ' data-key="' + ab.key + '"' : '') + '>' + esc(ab.label) + '</button>';
+        if (ab.ok) btns += '<button class="btn' + (btns.indexOf('primary') < 0 ? ' primary' : '') + '" data-do="ability"' + (ab.key ? ' data-key="' + ab.key + '"' : '') + '>' + esc(ab.label) + '</button>';
         else why += ab.reason;
       });
     }

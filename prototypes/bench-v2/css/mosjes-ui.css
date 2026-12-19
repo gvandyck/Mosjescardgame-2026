@@ -82,6 +82,19 @@
   --font-head: "Sora", system-ui, sans-serif;
   --font-body: "DM Sans", system-ui, sans-serif;
 
+  /* Buttons (Gandalf, 19 Dec 2026: "go with B", ONE set everywhere, battle included; board: tools/button-board/).
+     Named by job, not colour, so css/theme-light.css swaps the values and no screen ever types a button colour.
+     Hierarchy on every screen and pop-up: 1 = primary (bright white, at most ONE), 2 = secondary (glass), 3 = tertiary (text only).
+     Red is never a main button: it means damage/destroy, so only .btn.danger uses it. */
+  --btn-1-bg: #f6f4fb;   --btn-1-text: #0d0b14;   --btn-1-glow: 0 6px 24px rgba(246,244,251,.18);
+  --btn-2-bg: rgba(255,255,255,.14);   --btn-2-hover: rgba(255,255,255,.2);   --btn-2-text: var(--ui-text);   --btn-2-solid: #2c2a35;   /* solid: round icons over art */
+  --btn-3-text: var(--ui-muted);   --btn-3-hover: rgba(255,255,255,.07);
+  --btn-danger-bg: color-mix(in srgb, var(--ui-danger) 18%, transparent);   --btn-danger-text: #ffb8c1;
+  --btn-off-bg: rgba(255,255,255,.04);   --btn-off-text: var(--ui-faint);   /* switched off: no colour, faint text */
+  --seg-track: rgba(255,255,255,.06);   --seg-on-bg: rgba(255,255,255,.22);   --seg-on-text: var(--ui-text);   /* chosen option / filter */
+  --btn-focus: var(--ui-text);
+  --btn-h-l: 56px; --btn-h-m: 44px; --btn-h-s: 36px;
+
   /* Radius and spacing */
   --r-panel: 24px;
   --r-btn: 16px;
@@ -305,12 +318,40 @@
 
 /* ============ GLASS UI ============ */
 .glass { background: var(--ui-panel); border: 1px solid var(--ui-line); border-radius: var(--r-panel); backdrop-filter: var(--ui-blur); -webkit-backdrop-filter: var(--ui-blur); box-shadow: var(--ui-panel-shadow); color: var(--ui-text); }
-.btn { font: 700 15px/1 var(--font-head); min-height: 44px; padding: 0 18px; border-radius: var(--r-btn); border: 1px solid var(--ui-line); background: var(--ui-panel-strong); color: var(--ui-text); display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
-.btn.primary { background: var(--ui-accent); color: var(--ui-accent-text); border-color: transparent; box-shadow: var(--ui-glow); }
-.btn.ghost { background: transparent; }
-.btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
-.btn:focus-visible, .tile:focus-visible, .mc:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; }
-.chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--r-chip); border: 1px solid var(--ui-line); background: var(--ui-panel); font: 700 13px/1 var(--font-body); color: var(--ui-text); }
+/* ============ BUTTONS ============ The ONE button set (19 Dec 2026). Colours only from the --btn-* / --seg-* tokens above.
+   .btn = secondary · .btn.primary = primary (one per screen) · .btn.link / .btn.quiet = tertiary · .btn.danger = destroy/give up
+   Sizes: .btn.big (56) · .btn (44) · .btn.small (36). Chosen: .btn.on / [aria-pressed=true], .seg button.on, .chip.on.
+   Round icons: .iconbtn, .x-close. Off: :disabled / [aria-disabled=true] / .off. Busy: .busy. A screen's CSS may set size and
+   layout, never a button's colours (tests/proto-bench-v2/button-colours.test.ts). */
+.btn { font: 800 15px/1 var(--font-head); min-height: var(--btn-h-m); padding: 0 20px; border-radius: var(--r-btn); border: 0; background: var(--btn-2-bg); color: var(--btn-2-text); display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; box-shadow: none; text-decoration: none; }
+.btn.big { min-height: var(--btn-h-l); padding: 0 28px; font-size: 18px; }
+.btn.small { min-height: var(--btn-h-s); padding: 0 14px; font-size: 13px; }
+.btn.ghost { background: var(--btn-2-bg); color: var(--btn-2-text); }   /* old name for secondary */
+.btn.on, .btn[aria-pressed=true] { background: var(--seg-on-bg); color: var(--seg-on-text); box-shadow: none; }
+.btn.primary { background: var(--btn-1-bg); color: var(--btn-1-text); box-shadow: var(--btn-1-glow); }
+.btn.link, .btn.quiet { background: transparent; color: var(--btn-3-text); box-shadow: none; padding-left: 12px; padding-right: 12px; text-decoration: none; }
+.btn.danger { background: var(--btn-danger-bg); color: var(--btn-danger-text); box-shadow: none; }
+.btn:disabled, .btn[aria-disabled=true], .btn.off { background: var(--btn-off-bg); color: var(--btn-off-text); box-shadow: none; cursor: not-allowed; opacity: 1; }
+.btn.link:disabled, .btn.quiet:disabled { background: transparent; }
+@media (hover: hover) { .btn.link:not(:disabled):hover, .btn.quiet:not(:disabled):hover { background: var(--btn-3-hover); color: var(--ui-text); } }
+.btn:not(:disabled):active, .iconbtn:active, .x-close:active { transform: scale(.97); }
+.btn.busy { color: transparent; pointer-events: none; position: relative; }
+.btn.busy::after { content: ""; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 3px solid var(--btn-2-text); border-right-color: transparent; animation: btn-busy .8s linear infinite; }
+.btn.primary.busy::after { border-color: var(--btn-1-text); border-right-color: transparent; }
+@keyframes btn-busy { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .btn.busy::after { animation: none; } .btn:not(:disabled):active, .iconbtn:active, .x-close:active { transform: none; } }
+.btn:focus-visible, .iconbtn:focus-visible, .x-close:focus-visible, .seg button:focus-visible, .chip:focus-visible, .tile:focus-visible, .mc:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 3px; }
+/* Round icon buttons: secondary, solid so they stay clear over art */
+.iconbtn, .x-close { min-width: var(--btn-h-m); min-height: var(--btn-h-m); padding: 0; border: 0; border-radius: 50%; background: var(--btn-2-solid); color: var(--btn-2-text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+/* Segmented control: one track, the chosen part filled */
+.seg { background: var(--seg-track); border-radius: calc(var(--r-btn) + 4px); padding: 4px; gap: 4px; }
+.seg button { border: 0; background: transparent; color: var(--ui-muted); font: 800 14px/1 var(--font-head); cursor: pointer; }
+.seg button.on, .seg button[aria-pressed=true] { background: var(--seg-on-bg); color: var(--seg-on-text); }
+.seg button:disabled { color: var(--btn-off-text); cursor: not-allowed; }
+/* Chips (filters, tabs, small toggles): a small segmented control */
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--r-chip); border: 0; background: var(--seg-track); font: 700 13px/1 var(--font-body); color: var(--ui-text); }
+button.chip, a.chip { cursor: pointer; color: var(--ui-muted); }
+.chip.on, .chip[aria-pressed=true], .chip[aria-selected=true] { background: var(--seg-on-bg); color: var(--seg-on-text); }
 .banner { display: flex; align-items: baseline; gap: 10px; padding: 10px 16px; border-radius: var(--r-btn); font-family: var(--font-head); font-weight: 800; font-size: 17px; }
 .banner.you { background: var(--ui-accent); color: var(--ui-accent-text); }
 .banner.them { background: transparent; color: var(--ui-them); box-shadow: inset 0 0 0 2px var(--ui-them); }

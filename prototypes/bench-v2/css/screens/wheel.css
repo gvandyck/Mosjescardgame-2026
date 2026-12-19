@@ -49,7 +49,7 @@ html[data-theme=light] .dwheel .wheel-streak i:not(.on) { background: rgba(46,34
 .wheel-msg a { color: var(--ui-text); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap;
   display: inline-flex; align-items: center; min-height: 44px; }
 /* Gold, not red: Home has one red button and that is Play. */
-.wheel-go.btn { position: relative; align-self: flex-start; min-width: 120px; background: #ffd36e; color: #2a1c00; }
+.wheel-go.btn { position: relative; align-self: flex-start; min-width: 120px; }
 .wheel-go::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   box-shadow: 0 0 22px 4px #ffd36e; animation: wheel-call 1.6s ease-in-out infinite; }
 @keyframes wheel-call { 0%, 100% { opacity: 0; } 50% { opacity: .75; } }

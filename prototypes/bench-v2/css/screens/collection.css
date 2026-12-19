@@ -48,21 +48,18 @@
 .slab.big .slab-card .mk-box { inset: 0 -7px; top: calc(var(--sw) * -.15); }
 .slab-card .mc { --cw: calc(var(--sw) - 14px); margin: 0 auto; }
 .slab.big .slab-card .mc { --cw: calc(var(--sw) - 18px); }
-.slab-add { flex: none; width: 146px; min-height: 200px; border-radius: 12px; border: 2px dashed var(--ui-line); background: transparent; color: var(--ui-muted);
+.slab-add { flex: none; width: 146px; min-height: 200px; border-radius: 12px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font: 600 13px/1.3 var(--font-body); cursor: pointer; }
 .vault.empty .slab-add { min-height: 64px; width: 100%; flex-direction: row; }
 .slab-add svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; }
-.slab-add:hover { border-color: var(--ui-accent); color: var(--ui-text); }
 
 /* Filter chips: the .chip from mosjes-ui.css, 44px tall here; .on = selected */
 .coll-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .coll-chips .chip { min-height: 44px; padding: 0 14px; font-size: 13.5px; cursor: pointer; }
-.coll-chips .chip.on { background: var(--ui-text); color: var(--ui-accent-text); border-color: var(--ui-text); }
 /* Sort (js/app/coll-sort.js): a second, smaller row with a label */
 .coll-tools { flex-wrap: wrap; }
 #screen .coll-tools .coll-sort { flex: 0 0 100%; order: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .coll-sort .chip { min-height: 44px; padding: 0 14px; font-size: 13.5px; cursor: pointer; }
-.coll-sort .chip.on { background: var(--ui-text); color: var(--ui-accent-text); border-color: var(--ui-text); }
 .coll-sort .sort-dir { font-style: normal; }
 /* Narrow phones: nine chips on two lines */
 @media (max-width: 400px) { .coll-chips { gap: 8px 6px; } .coll-chips .chip { padding: 0 9px; } }

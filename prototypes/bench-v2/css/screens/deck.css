@@ -2,8 +2,8 @@
 
 /* +/− under a grid card */
 .deck-ctl { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 6px; }
-.deck-ctl button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--ui-line); background: var(--ui-panel-strong); color: var(--ui-text); font: 800 20px/1 var(--font-head); cursor: pointer; }
-.deck-ctl button[aria-disabled="true"] { opacity: .35; }
+.deck-ctl button { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--btn-2-solid); color: var(--btn-2-text); font: 800 20px/1 var(--font-head); cursor: pointer; }
+.deck-ctl button[aria-disabled="true"] { background: var(--btn-off-bg); color: var(--btn-off-text); }
 .deck-ctl b { font: 800 16px/1 var(--font-head); }
 .deck-ctl b small { font: 600 12px/1 var(--font-body); color: var(--ui-faint); }
 .deck-ctl.in b { color: var(--ui-accent); }
@@ -33,8 +33,8 @@
 .dr-name { overflow-wrap: anywhere; }
 .dr-name small { display: block; color: var(--ui-muted); font: 500 12px/1.3 var(--font-body); }
 .dr-cond { color: var(--ui-faint); font-size: 12px; white-space: nowrap; }
-.dr-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--ui-line); background: var(--ui-panel-strong); color: var(--ui-text); font: 800 18px/1 var(--font-head); cursor: pointer; }
-.dr-btn[aria-disabled="true"] { opacity: .35; }
+.dr-btn { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--btn-2-bg); color: var(--btn-2-text); font: 800 18px/1 var(--font-head); cursor: pointer; }
+.dr-btn[aria-disabled="true"] { background: var(--btn-off-bg); color: var(--btn-off-text); }
 .deck-panel .hint { margin: 10px 0 0; font-size: 13px; }
 
 /* Copy picker (the viewer's Condition block) */

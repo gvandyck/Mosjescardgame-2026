@@ -64,7 +64,7 @@
   function paint(waiting) {
     const why = run.on ? '' : stuck(), go = $('[data-do=toggle]');
     go.textContent = run.on ? 'Stop' : 'Start';
-    go.classList.toggle('on', run.on);
+    go.classList.toggle('primary', !run.on); go.classList.toggle('danger', run.on);   // Start = main button, Stop = danger
     go.disabled = !!why;
     root.querySelectorAll('[data-pack]').forEach((c) => {
       const on = c.dataset.pack === pick;

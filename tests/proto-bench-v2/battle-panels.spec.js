@@ -1,4 +1,4 @@
-// Bench v2 (Gandalf, 17 Dec 2026, "ui fix here pls", "same for this one"): the in-battle Menu and the Game over pop-up. Nothing shows through it, mint is only for the
+// Bench v2 (Gandalf, 17 Dec 2026, "ui fix here pls", "same for this one"): the in-battle Menu and the Game over pop-up. Nothing shows through it, one white main button at most (19 Dec), the
 // chosen settings, no borders, big enough buttons, and it fits without scrolling on Full HD and on a Pixel 8 Pro.
 // Run: BENCH_PORT=5591 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs battle-panels.spec
 import { test, expect } from '@playwright/test';
@@ -29,12 +29,12 @@ async function openMenu(page, kind) {
 const look = (page) => page.evaluate(() => {
   const panel = document.querySelector('#layer .panel'), px = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   const rgba = (c) => { px.clearRect(0, 0, 1, 1); px.fillStyle = c; px.fillRect(0, 0, 1, 1); return Array.from(px.getImageData(0, 0, 1, 1).data); };
-  const green = (c) => { const [r, g, b, a] = rgba(c); return a > 20 && g > r + 30 && g > b + 10; };
+  const main = (c) => rgba(c).join() === '246,244,251,255';   // the white main button (--btn-1-bg, 19 Dec: one button set)
   const edge = (el) => { const s = getComputedStyle(el); return parseFloat(s.borderTopWidth) > 0 && rgba(s.borderTopColor)[3] > 0; };
   const buttons = Array.from(panel.querySelectorAll('button, summary')).filter((b) => b.checkVisibility()), name = (b) => (b.textContent || b.getAttribute('aria-label')).trim();
   return {
     solid: rgba(getComputedStyle(panel).backgroundColor)[3],
-    mintActions: buttons.filter((b) => !b.hasAttribute('aria-pressed') && green(getComputedStyle(b).backgroundColor)).map(name),
+    mainActions: buttons.filter((b) => !b.hasAttribute('aria-pressed') && main(getComputedStyle(b).backgroundColor)).map(name),
     edges: [panel].concat(buttons).filter(edge).map((e) => (e === panel ? 'panel' : name(e))),
     small: buttons.filter((b) => { const r = b.getBoundingClientRect(); return r.height < 44 || r.width < 44; }).map(name),
     cut: buttons.filter((b) => b.scrollWidth > b.clientWidth + 1).map(name),
@@ -53,14 +53,14 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       test('Menu (' + kind + '): solid, calm, nothing missing, fits', async ({ page }) => {
         const errors = await openMenu(page, kind);
         if (SHOTS) await page.screenshot({ path: SHOTS + '/menu-' + kind + '-' + size + '.png' });
-        expect(await look(page)).toEqual({ solid: 255, mintActions: [], edges: [], small: [], cut: [], scrolls: false });
+        expect(await look(page)).toEqual({ solid: 255, mainActions: [], edges: [], small: [], cut: [], scrolls: false });
         const shown = (d) => page.locator('#layer [data-do=' + d + ']');
         for (const d of OUT[kind]) await expect(shown(d)).toBeVisible();
         for (const d of MORE[kind]) await expect(shown(d)).toBeHidden();
         await page.locator('#layer summary').click();
         for (const d of MORE[kind]) await expect(shown(d)).toBeVisible();
         if (SHOTS) await page.screenshot({ path: SHOTS + '/menu-' + kind + '-more-' + size + '.png' });
-        expect(await look(page)).toEqual({ solid: 255, mintActions: [], edges: [], small: [], cut: [], scrolls: false });
+        expect(await look(page)).toEqual({ solid: 255, mainActions: [], edges: [], small: [], cut: [], scrolls: false });
         await page.locator('#layer [data-do=anim][data-v=fast]').click();   // drawn again: More stays open
         await expect(shown('rules')).toBeVisible();
         await expect(page.locator('#layer [data-do=speed]')).toHaveCount(kind === 'bot' || kind === 'live' ? 0 : 4);
@@ -120,7 +120,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
         await page.waitForTimeout(50);
         if (SHOTS) await page.screenshot({ path: SHOTS + '/end-' + kind + '-' + size + '.png' });
         await expect(end.locator('h2')).toHaveText(o.title);
-        expect(await look(page)).toEqual({ solid: 255, mintActions: [o.main || 'Play again'], edges: [], small: [], cut: [], scrolls: false });
+        expect(await look(page)).toEqual({ solid: 255, mainActions: [o.main || 'Play again'], edges: [], small: [], cut: [], scrolls: false });
         const flat = (list) => list.map((t) => t.replace(/\s+/g, ' ').trim());
         expect(flat(await end.locator('.end-tile').allTextContents())).toEqual(o.tiles);
         for (const t of o.text || []) await expect(end).toContainText(t);

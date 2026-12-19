@@ -1,7 +1,6 @@
 /* Bench v2: #battles (js/app/battles.js, owner only). Midnight Glass tokens only (mosjes-ui.css). No borders: fills and spacing. */
 .bt-page { gap: 12px; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 .bt-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-.bt-tabs .btn.on { background: var(--ui-accent); color: var(--ui-on-accent, #fff); }
 .bt-body { display: grid; gap: 12px; }
 .bt-card { padding: 12px 16px; }
 .bt-card h3 { margin: 0 0 4px; font: 800 16px/1.2 var(--font-head); color: var(--ui-text); }

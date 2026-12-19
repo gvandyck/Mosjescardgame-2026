@@ -81,7 +81,7 @@
 .dme { display: flex; align-items: center; gap: 12px; }
 .dme .dkos { margin-left: 0; }
 .dme small { margin-top: 0; }
-#app.desk .dend { position: absolute; right: 32px; bottom: 32px; width: 260px; min-height: 64px; height: 64px; font: 700 18px/1 var(--font-head); border-radius: 20px; }
+#app.desk .dend { position: absolute; right: 32px; bottom: 32px; width: 260px; min-height: 64px; height: 64px; font: 800 18px/1 var(--font-head); }
 
 /* ---------- The hand: a fan along the bottom edge ---------- */
 #app.desk .dhand { position: absolute; left: 50%; bottom: 0; width: 0; height: 0; display: block; padding: 0; overflow: visible; min-height: 0; z-index: 20; }
@@ -104,16 +104,15 @@ html[data-anim=off] .dcard { transition: none; }
 
 /* ---------- Log: an edge tab and a drawer from the right ---------- */
 .dlogtab { position: absolute; right: 0; top: 50%; transform: translateY(-50%); z-index: 30; min-width: 44px; padding: 20px 12px; border: 0; border-radius: 16px 0 0 16px;
-  writing-mode: vertical-rl; font: 800 12px/1 var(--font-head); letter-spacing: .2em; text-transform: uppercase; color: var(--ui-muted); cursor: pointer; }
+  writing-mode: vertical-rl; font: 800 12px/1 var(--font-head); letter-spacing: .2em; text-transform: uppercase; background: var(--btn-2-bg); color: var(--btn-2-text); cursor: pointer; }
 .dscrim { position: absolute; inset: 0; z-index: 40; background: var(--ui-scrim); }
 /* Over the board: a solid panel, so no blur sits on top of cards. */
 .ddrawer { position: absolute; top: 0; right: 0; bottom: 0; width: 360px; z-index: 41; display: flex; flex-direction: column; gap: 14px; padding: 20px;
   border: 0; border-radius: 24px 0 0 24px; background: linear-gradient(var(--ui-panel), var(--ui-panel)), var(--ui-bg-base); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .ddrawer header { display: flex; align-items: center; justify-content: space-between; }
 .ddrawer header b { font: 800 20px/1 var(--font-head); }
-.ddrawer .seg { flex-wrap: nowrap; gap: 4px; padding: 4px; border-radius: 16px; background: var(--ui-panel); }
-.ddrawer .seg button { border: 0; padding: 0 8px; font-size: 13px; color: var(--ui-muted); }
-.ddrawer .seg button.on { background: color-mix(in srgb, var(--ui-accent) 20%, transparent); color: var(--ui-accent); }
+.ddrawer .seg { flex-wrap: nowrap; }
+.ddrawer .seg button { padding: 0 8px; font-size: 13px; }
 .ddrawer .dlog { position: relative; flex: 1; min-height: 0; overflow-y: auto; gap: 4px; }
 .ddrawer .dlog section { display: flex; flex-direction: column; gap: 4px; }
 .dlog-h { margin: 14px 0 4px; font: 800 11px/1 var(--font-head); letter-spacing: .16em; text-transform: uppercase; color: var(--ui-faint); }

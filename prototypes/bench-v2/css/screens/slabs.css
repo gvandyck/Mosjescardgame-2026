@@ -163,7 +163,6 @@
 .cond-head small { color: var(--ui-muted); font-size: 12px; }
 .cond-copies { display: flex; flex-wrap: wrap; gap: 6px; }
 .cond-copies .chip { min-height: 44px; padding: 0 14px; cursor: pointer; }
-.cond-copies .chip.on { background: var(--ui-text); color: var(--ui-accent-text); border-color: transparent; }
 /* Many copies (Collection's viewer, 19 Dec): their own scroll box, in groups (In your deck, Special finish, Plain), each copy a
    small number tile. The box is as tall as the window allows; the card and the buttons stay in view. */
 .cond-copies.cc-many { position: relative; display: block; max-height: min(300px, 36dvh); overflow-y: auto; overscroll-behavior: contain;

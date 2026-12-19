@@ -65,6 +65,14 @@ html[data-theme=light] {
   --ui-prime: #855500;
   --ui-link: #17141f;
 
+  /* Buttons (19 Dec): the same names as mosjes-ui.css, light values. Main button = ink black (the white one's mirror). */
+  --btn-1-bg: #17141f; --btn-1-text: #fff; --btn-1-glow: 0 6px 20px rgba(23,20,31,.2);
+  --btn-2-bg: rgba(34,24,72,.08); --btn-2-hover: rgba(34,24,72,.13); --btn-2-text: #17141f; --btn-2-solid: #fff;
+  --btn-3-text: #4d4864; --btn-3-hover: rgba(34,24,72,.06);
+  --btn-danger-bg: rgba(192,16,42,.1); --btn-danger-text: #a3162d;
+  --btn-off-bg: rgba(34,24,72,.04); --btn-off-text: #9a96ad;
+  --seg-track: rgba(34,24,72,.06); --seg-on-bg: #fff; --seg-on-text: #17141f; --btn-focus: #17141f;
+
   /* Slab glows: coloured light that still reads on white, no grey smudge */
   --slab-glow-10: 0 0 26px rgba(255,95,196,.45), 0 0 60px rgba(98,160,255,.32);
   --slab-glow-9: 0 0 28px rgba(240,170,20,.42);
@@ -96,6 +104,10 @@ html[data-theme=light] :is(.mc, .tile, .slab:not(.btn), .mslab, .pack, .wheel, .
   --ui-coin-fill: initial; --ui-on-gold: initial; --ui-sheet: initial; --ui-solid: initial; --ui-well: initial; --ui-wash: initial;
   --ui-wash-2: initial; --ui-float: initial; --ui-float-hover: initial; --ui-veil: initial; --ui-flash: initial; --ui-toast: initial;
   --ui-up: initial; --ui-bad: initial; --ui-warn: initial; --ui-prime: initial; --ui-link: initial;
+  --btn-1-bg: #f6f4fb; --btn-1-text: #0d0b14; --btn-1-glow: 0 6px 24px rgba(246,244,251,.18);
+  --btn-2-bg: rgba(255,255,255,.14); --btn-2-hover: rgba(255,255,255,.2); --btn-2-text: #f6f4fb; --btn-2-solid: #2c2a35;
+  --btn-3-text: #bdb8d2; --btn-3-hover: rgba(255,255,255,.07); --btn-danger-bg: rgba(255,90,110,.18); --btn-danger-text: #ffb8c1;
+  --btn-off-bg: rgba(255,255,255,.04); --btn-off-text: #8f8aa8; --seg-track: rgba(255,255,255,.06); --seg-on-bg: rgba(255,255,255,.22); --seg-on-text: #f6f4fb; --btn-focus: #f6f4fb;
 }
 html[data-theme=light] :is(.slab:not(.btn), .mslab, .wheel, .wspin, .toast) { color: var(--ui-text); }
 

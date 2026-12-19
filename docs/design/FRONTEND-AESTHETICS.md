@@ -30,9 +30,19 @@ If something you need isn't drawn there, ask Gandalf instead of inventing it.
 
 - Every colour comes from a token. Don't add raw hex values in components. If you need a new colour, add a token in `mosjes-ui.css` (and the styleguide) first, named after its meaning.
 - **In battle:** mint `--ui-accent` means you, your turn and legal targets. Orange `--ui-them` means the opponent's turn and actions. `--ui-danger` is for damage and KO only. Gold `--ui-boost`/`--ui-coin` is for boosts and coins.
-- **Outside battle:** Obby red `--brand-red` is the main colour (logo, Shop, Collection, headers, primary buttons). Use it as a fill with white text, never as small text on the dark ground, and **never in battle**.
+- **Outside battle:** Obby red `--brand-red` is the main colour (logo, Shop, Collection, headers, packs), but **not on buttons** (see below). Use it as a fill with white text, never as small text on the dark ground, and **never in battle**.
 - The only saturated colours on a card are the type and kind colours (`--t-*`). The foil rainbow (`--foil-rainbow`) is for Holo and Confetti finishes only.
 - Avoid purple-on-white, rainbow gradients without a meaning, and evenly spread pastel accents.
+
+### Buttons: one set, always a hierarchy (Gandalf, 19 Dec 2026)
+
+"Go with B": the same buttons on every screen, battle included. Tokens (`--btn-*`, `--seg-*`) and classes live in `css/mosjes-ui.css` (BUTTONS), their light values in `css/theme-light.css`. The board with the old mess and the chosen set is `tools/button-board/`.
+
+- **Every screen and pop-up has a button hierarchy:** primary `.btn.primary` (bright white, dark text, at most ONE), secondary `.btn` (glass, full white text), tertiary `.btn.link` / `.btn.quiet` (text only). If two actions look equally important, decide which one is the main one.
+- In battle the main button is the best attack while you can still attack, otherwise End turn.
+- Red is never a main button (it reads as cancel/destroy). Only `.btn.danger` (a red tint) for destroy / give up. Mint, orange and gold are meanings, never button fills.
+- Switched off = no colour and faint text, never see-through. Chosen = a soft white fill in a quiet track (`.seg`, `.chip.on`, `.btn.on`). Round icon buttons: `.iconbtn`, `.x-close`. Sizes: `.big` 56 px, normal 44 px, `.small` 36 px.
+- A screen's CSS sets a button's size and place, never its colours: `tests/proto-bench-v2/button-colours.test.ts` fails otherwise.
 
 ## 4. Depth: layers, not flat fills
 
@@ -47,7 +57,7 @@ If something you need isn't drawn there, ask Gandalf instead of inventing it.
 
 - **Show what you use, hide the rest.** In sight: the few things a player wants mid-game (how fast it goes, the way out). Rarely used buttons and playtest tools sit behind one quiet "More" line, closed every time the pop-up opens. Nothing is removed.
 - **Solid panel:** no board text shows through, no border.
-- **One mint thing to press at most.** A chosen setting is a mint tint inside one shared track; every other button is neutral glass.
+- **One main (white) button at most.** A chosen setting is a soft white fill inside one shared track; every other button is neutral glass.
 - **Result first:** title in Sora 800 at 34–42 px, then what you got as big numbers (32 px) in equal tiles, then the rest as quiet 14 px lines. Everything starts on the same left edge.
 - **Spacing:** 24 px between groups, 8–10 px inside one. Tap targets at least 44 px.
 
