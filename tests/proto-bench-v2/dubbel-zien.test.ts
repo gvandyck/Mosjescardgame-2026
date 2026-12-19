@@ -26,10 +26,10 @@ const hit = Packs.dubbelPct / 100;   // a version roll under this is a Fuzzy
 
 const SUBSTANCES = ['Dikke Jonko', 'Te Hard Gaan', 'Redbouleh', 'Kan het?!', 'Ff Haaltje Nemen', "Coert's Bong", "Ronald's Fles Fireman",
   'Bong Hit Demolition', 'Malibu Cola', 'Larry', 'Pot of Weed', 'Stripje Bennies', 'Tikker', 'Grammetje Pieter', 'Sleutelpuntje', 'Blikje Monsteros',
-  'Dobbeltje', 'Straffoe', 'Turblow'];   // 9 Dec: the two new Substances, and Turblow (Aad's dad's homemade bong)
+  'Straffoe', 'Turblow'];   // 9 Dec: Straffoe, and Turblow (Aad's dad's homemade bong); 19 Dec: Dobbeltje is no Substance any more
 
 describe('the substance tag', () => {
-  it('is on exactly the 19 cards Gandalf approved', () => {
+  it('is on exactly the 18 cards Gandalf approved', () => {
     expect(DECK.filter((c) => c.substance).map((c) => c.name).sort()).toEqual([...SUBSTANCES].sort());
   });
   it('a card without art yet cannot get the finish: there is nothing to double', () => {

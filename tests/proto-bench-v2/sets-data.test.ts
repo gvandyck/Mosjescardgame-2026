@@ -50,7 +50,7 @@ const CARDS: Record<string, any[]> = {
   'senor-wests-sombrero': ['piecie', T, 1, 'West', 'Attach to a West. He takes 30 less damage from attacks.'],
   'those-eyelashes-tho': ['snelle', undefined, 1, null, 'When your opponent plays a Snelle: if you have a West in play, cancel it.'],
   'gekke-vogels': ['piecie', 'Tool · Pet', 1, 'Jisca', 'Attach to a Jisca. Her retreat costs 0.'],
-  'a-mili': ['piecie', 'Substance', 0, null, 'Roll 1 die for your Active. 1–2: put 10 damage on it. 3–6: its attacks do +60 this turn.'],
+  'a-mili': ['piecie', 'Trick', 0, null, 'Roll 1 die for your Active. 1–2: put 10 damage on it. 3–6: its attacks do +60 this turn.'],
   'straffoe': ['piecie', 'Substance', 0, null, "Put 40 damage on your opponent's Active. Put 10 damage on your Active."],
   'frenssen': ['snelle', undefined, 1, null, 'When your opponent plays Jensen!: cancel it.'],
   'blensen': ['snelle', undefined, 1, null, 'When your opponent plays Frenssen!: cancel it. If a Jensen! was played this turn, this costs 0.'],
@@ -111,9 +111,11 @@ describe('Sets plan (9 Dec): the cards', () => {
     expect(card('tezloezoe').art).toBe('assets/place-art/Place Tesla.jpeg');
     expect(card('lucky-coin').art).toBe('assets/snelle-art/Lucky Coin.jpeg');
   });
-  it('Dubbele Temmings: max 1 per deck; Dobbeltje, Straffoe and Turblow are substance cards', () => {
+  it('Dubbele Temmings: max 1 per deck; Straffoe and Turblow are substance cards; Dobbeltje is not (Gandalf, 19 Dec)', () => {
     expect(card('dubbele-temminks').limit).toBe(1);
-    ['a-mili', 'straffoe', 'turblow'].forEach((id) => expect(card(id).substance, id).toBe(true));
+    ['straffoe', 'turblow'].forEach((id) => expect(card(id).substance, id).toBe(true));
+    expect(card('a-mili').substance).toBeFalsy();
+    expect(card('a-mili').subtype).toBe('Trick');
   });
   it('every new card has a price group: Mosjes rare, cost 0 Common, cost 1 Uncommon, Places and Special Energy Uncommon', () => {
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
