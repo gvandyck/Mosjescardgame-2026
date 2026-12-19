@@ -55,19 +55,7 @@
     }, { dismiss: false, kind: 'queue' });
   };
 
-  /* DJ 80/20: tap a die to roll it again, or keep them. */
-  UI.rerollSheet = function () {
-    const s = UI.st.g, f = s.flow;
-    const last = f.dice.length - 1, can = (i) => !f.combo || i === last;
-    const dice = f.dice.map((d, i) => '<button class="die' + (E.isHit(f, d) ? ' hit' : '') + '" data-do="die" data-i="' + i + '"' + (can(i) ? '' : ' disabled') + ' aria-label="Roll the ' + d + ' again">' + d + '</button>').join('');
-    const how = f.combo ? 'You can roll the last die again; on a 4+ the combo goes on.' : 'You can roll 1 die again; the new result counts.';
-    const h = '<h2>' + esc(E.rerollName(s.queue[0])) + '</h2><p>You rolled ' + f.dice.join(' · ') + ' (a hit is ' + E.needRaw(f) + '+' + (f.plus ? ' with Dubbele Dosis' : '') + '). ' + how + '</p>' +
-      '<div class="dice">' + dice + '</div><div class="row"><button class="btn ghost" data-do="keep">Keep them</button></div>';
-    UI.openSheet(h, {
-      die: (el) => { UI.closeSheet(); UI.dispatch({ type: 'reroll', die: +el.dataset.i }); },
-      keep: () => { UI.closeSheet(); UI.dispatch({ type: 'reroll', die: null }); }
-    }, { dismiss: false, kind: 'queue' });
-  };
+  /* The reroll pop-up ("Roll again?") lives in reroll-sheet.js. */
 
   const CHOOSE = {
     mouse: ['Mouse', 'Pick a Digital Mosje from your deck. It goes into your hand.'],
