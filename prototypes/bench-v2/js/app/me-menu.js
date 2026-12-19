@@ -19,6 +19,7 @@
     const U = global.UI, T = global.MosjesTheme, S = global.MosjesSfx, cloud = global.MosjesSave.mode === 'cloud';
     return '<div class="glass me-menu" id="' + ID + '" role="group" aria-label="Your menu">' +
       '<a class="me-item" href="#profile" data-me-close>Profile</a>' +
+      '<a class="me-item" href="#friends" data-me-close>Friends</a>' +   // their profiles (js/app/friends.js); was a box on Profile until 19 Dec
       row('Animations', U.seg('anim', U.ANIM_NAMES, U.animSetting()), U.reducedMotion() ? '<p>Stays off: your device asks for reduced motion.</p>' : '') +
       row('Look', U.seg('theme', T.NAMES, T.setting())) +
       (S ? row('Sound', U.seg('sound', S.NAMES, S.setting())) : '') +

@@ -128,8 +128,9 @@ for (const [name, viewport, mobile] of SIZES) {
       }));
       await open(page, 'profile');
       await expect(page.locator('.pf-hero .av.fr-holo img')).toHaveAttribute('src', /swirl\.webp$/);
-      await expect(page.locator('.pf-friend .av.fr-confetti img')).toHaveAttribute('src', /stormey\.webp$/);
       await shot(page, 'looks-profile-' + name, { fullPage: true });
+      await open(page, 'friends');   // friends have their own page since the Profile redesign (19 Dec)
+      await expect(page.locator('.pf-friend .av.fr-confetti img')).toHaveAttribute('src', /stormey\.webp$/);
       await page.locator('.pf-friend').click();
       await expect(page.locator('.pf-hero .av.fr-confetti img')).toHaveAttribute('src', /stormey\.webp$/);
 

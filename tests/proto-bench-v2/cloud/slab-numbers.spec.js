@@ -74,7 +74,7 @@ test('two accounts share one cert counter and one No. list per version', async (
   await bob.goto(URL + '#market');
   await expect(bob.locator('.mk-shelf-item .sl-no').first()).toHaveText('No. 1');
   await expect.poll(async () => (await docs(request, 'benchProfiles')).flatMap((p) => p.showcase.map((s) => s.no)).length).toBeGreaterThanOrEqual(4);
-  await anna.goto(URL + '#profile');
+  await anna.goto(URL + '#friends');
   await anna.locator('#screen [data-pf-friend]').first().click();
   await expect(anna.locator('#screen .pf-show .sl-no').first()).toBeVisible();
   expect(anna.errors.concat(bob.errors)).toEqual([]);

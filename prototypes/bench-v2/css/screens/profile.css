@@ -1,20 +1,55 @@
 /* Bench v2: #profile (js/app/profile.js, Gandalf 6 Dec 2026). Midnight Glass tokens only (mosjes-ui.css).
    Phone first; desktop from 1100px. Big Sora 800 numbers, small wide-spaced labels. */
-.profile-page { gap: 14px; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+.profile-page { gap: 20px; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 .profile-page svg { width: 1em; height: 1em; flex: none; }
 
-.pf-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px 16px; align-items: center; padding: 18px; }
-.pf-who h2 { margin: 0; font: 800 24px/1.1 var(--font-head); overflow-wrap: anywhere; }
-.pf-who p { margin: 4px 0 0; color: var(--ui-muted); font: 500 13px/1.35 var(--font-body); }
-.pf-total { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid var(--ui-line); }
-.pf-total small, .pf-stat small { color: var(--ui-faint); font: 700 11px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
-.pf-total b { display: flex; align-items: center; gap: 10px; font: 800 44px/1 var(--font-head); color: var(--ui-text); }
+/* Who: picture, name and level ring, right above the slabs (redesign, Gandalf 19 Dec 2026). No panel: the slabs are the star. */
+.pf-hero { display: flex; align-items: center; gap: 14px; padding: 0 4px; }
+.pf-pic { display: block; border-radius: 50%; flex: none; }
+.pf-pic:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 3px; }
+.pf-who { flex: 0 1 auto; min-width: 0; }
+.pf-who h2 { margin: 0; font: 800 26px/1.1 var(--font-head); overflow-wrap: anywhere; }
+
+/* The one stats panel: every number on the page lives here. */
+.pf-panel { display: grid; gap: 24px; padding: 20px; }
+.pf-panel-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.pf-total { display: flex; flex-direction: column; gap: 6px; }
+.pf-total small, .pf-stat small, .pf-fact small { color: var(--ui-faint); font: 700 11px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; }
+.pf-total b { display: flex; align-items: center; gap: 10px; font: 800 44px/1 var(--font-head); color: var(--ui-text); font-variant-numeric: tabular-nums; }
 .pf-total span, .pf-stat span { color: var(--ui-muted); font: 500 12.5px/1.3 var(--font-body); }
 
-.pf-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }   /* 4 tiles: 2×2 on a phone */
-.pf-stat { display: flex; flex-direction: column; gap: 6px; padding: 14px 12px; min-width: 0; }
-.friend .pf-stat[data-k=packs] { grid-column: 1 / -1; }   /* a friend has 3 tiles (no coins): 2 + 1 on a phone */
-.pf-stat b { display: flex; align-items: center; gap: 6px; font: 800 22px/1 var(--font-head); color: var(--ui-text); white-space: nowrap; }
+.pf-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }   /* 4 numbers: 2 x 2 on a phone */
+.pf-stat { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; min-width: 0; border-radius: 14px; background: var(--ui-panel); }
+.friend .pf-stat[data-k=packs] { grid-column: 1 / -1; }   /* a friend has 3 (no coins): 2 + 1 on a phone */
+.pf-stat b { display: flex; align-items: center; gap: 6px; font: 800 21px/1 var(--font-head); color: var(--ui-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Short lines: cards collected and the record. */
+.pf-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.pf-fact { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 14px; border-radius: 12px; background: var(--ui-panel); }
+.pf-fact b { font: 800 15px/1.25 var(--font-head); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Level and play style as compact lines inside the panel (js/app/level-ui.js, bare). */
+.pf-panel .lvl-card { padding: 0; gap: 12px; }
+.pf-panel .lvl-card .lvl-ring { display: none; }   /* the ring is next to your name, above the slabs */
+.pf-panel .lvl-card b { font-size: 17px; }
+.pf-panel .lvl-style { padding: 0; gap: 8px; }
+.pf-panel .lvl-style > small { font-size: 11px; color: var(--ui-faint); }
+.pf-panel .lvl-style > b { font-size: 20px; }
+.pf-panel .lvl-split { height: 10px; }
+
+/* Your switch: friends see your prices, or not (19 Dec). */
+.pf-prices { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pf-prices small { color: var(--ui-faint); font: 700 11px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; }
+.pf-prices .seg { flex-wrap: nowrap; gap: 4px; padding: 4px; border-radius: 14px; background: var(--ui-panel); }
+.pf-prices .seg button { min-height: 44px; min-width: 76px; padding: 0 16px; border: 0; border-radius: 10px; background: none; color: var(--ui-muted); font: 700 14px/1 var(--font-head); cursor: pointer; }
+.pf-prices .seg button.on { background: color-mix(in srgb, var(--ui-text) 22%, transparent); color: var(--ui-text); }
+.pf-prices .seg button:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }
+html[data-theme=light] .pf-prices .seg button.on { background: var(--ui-text); color: #fff; }
+.friend.no-prices .pf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.friend.no-prices .pf-stat[data-k=packs] { grid-column: auto; }
+
+/* Most valuable: inside the panel, on its own fill. */
+.pf-panel .pf-top { padding: 16px; border-radius: 16px; background: var(--ui-panel); align-self: start; }
 
 .pf-top { padding: 16px; }
 .pf-top h3 { margin: 0 0 10px; font: 800 17px/1.2 var(--font-head); }
@@ -33,15 +68,26 @@
 .pf-worth small { grid-column: 1 / -1; flex-basis: 100%; text-align: right; color: var(--ui-faint); font: 700 9.5px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
 .pf-empty { margin: 0; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
 
-@media (min-width: 640px) { .pf-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } .friend .pf-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .friend .pf-stat[data-k=packs] { grid-column: auto; } }
-@media (max-width: 420px) { .pf-total b { font-size: 38px; } }
-@media (min-width: 1100px) {
-  .profile-page { max-width: 880px; margin: 0 auto; width: 100%; padding-bottom: 24px; }
-  .pf-hero { grid-template-columns: auto minmax(0, 1fr) auto; padding: 24px; }
-  .pf-total { grid-column: auto; padding: 0 0 0 24px; border-top: 0; border-left: 1px solid var(--ui-line); text-align: right; align-items: flex-end; }
-  .pf-total b { font-size: 56px; }
-  .pf-stat b { font-size: 28px; }
+@media (min-width: 640px) {
+  .pf-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .friend .pf-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .friend .pf-stat[data-k=packs] { grid-column: auto; }
 }
+@media (max-width: 420px) { .pf-total b { font-size: 38px; } .pf-panel { padding: 16px; } }
+@media (min-width: 1100px) {
+  .profile-page { max-width: 1120px; margin: 0 auto; width: 100%; padding-bottom: 32px; gap: 24px; }
+  .pf-who h2 { font-size: 32px; }
+  .pf-panel { padding: 28px; gap: 28px; }
+  .pf-panel.has-top { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  .pf-panel-main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 28px; }
+  .pf-panel-main > .pf-total, .pf-panel-main > .pf-stats, .pf-panel-main > .pf-facts { grid-column: 1 / -1; }
+  .pf-panel-main > .lvl-card { align-self: start; }
+  .pf-panel-main > .pf-prices { grid-column: 1 / -1; }
+  .pf-total b { font-size: 60px; }
+  .pf-stat b { font-size: 24px; }
+}
+/* Friends: its own page since 19 Dec (js/app/friends.js). */
+.friends-page { max-width: 760px; margin: 0 auto; width: 100%; }
 
 /* The top 3 slabs (6 Dec 2026): the best one in the middle, a bit bigger; the holo tilt comes from js/holo.js. */
 .pf-show { --pf-sw: min(200px, 27vw); display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 2.5vw, 28px); padding: 8px 0 4px; }
@@ -51,6 +97,23 @@
 .pf-slab:nth-child(3) { order: 3; }
 .pf-slab-worth { display: flex; align-items: center; gap: 6px; font: 800 15px/1 var(--font-head); }
 .pf-slab:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 6px; border-radius: 16px; }
+
+/* Redesign (19 Dec): the slabs are the star. Desktop: as big as the screen height allows, the panel's top still in view. */
+@media (min-width: 1100px) {
+  .pf-show { --pf-sw: clamp(170px, calc((100vh - 400px) / 1.95), 260px); gap: 40px; padding-top: 4px; }
+  .pf-slab.first { --pf-sw: clamp(200px, calc((100vh - 400px) / 1.65), 310px); }
+}
+/* Phone: one swipe row, the best slab first and big, the next one peeking in. */
+@media (max-width: 639px) {
+  .pf-show { --pf-sw: 54vw; justify-content: safe center; align-items: flex-end; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
+    margin: 0 -16px; padding: 8px 16px 12px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .pf-show::-webkit-scrollbar { display: none; }
+  .pf-slab { flex: none; scroll-snap-align: center; }
+  .pf-slab.first { --pf-sw: 62vw; }
+  .pf-slab.first, .pf-slab:nth-child(2), .pf-slab:nth-child(3) { order: 0; }
+}
+/* The trophy cabinet, a bit smaller than the page. */
+.profile-page .sc-slot[data-sc=cabinet] { display: flex; flex-direction: column; gap: 12px; width: min(100%, 820px); align-self: center; }
 
 /* Choose your showcase slabs (6 Dec 2026). */
 .pf-show-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px; }

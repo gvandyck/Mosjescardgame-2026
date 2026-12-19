@@ -62,15 +62,15 @@ for (const [name, viewport, mobile] of SIZES) {
       // Gandalf, 18 Dec: nobody trades, so Trader is gone from the play style; 600 duelist + 150 collector XP → 80/20.
       await expect(page.locator('.lvl-legend')).toHaveText('Duelist 80%Collector 20%');
       await expect(page.locator('.lvl-style .r-trader')).toHaveCount(0);
+      expect(await noSideScroll(page)).toBe(true);
+      await shot(page, 'level-profile-' + name);
+      await page.evaluate(() => window.Shell.go('friends'));   // friends have their own page since the Profile redesign (19 Dec)
       const friend = page.locator('#screen .pf-friend');
       await expect(friend.locator('.pf-title')).toHaveText('De Verzamelaar');
       await expect(friend.locator('.lvl-ring')).toHaveAttribute('aria-label', 'Level 12');
-      expect(await noSideScroll(page)).toBe(true);
-      await shot(page, 'level-profile-' + name);
-      await friend.scrollIntoViewIfNeeded();
       await shot(page, 'level-friends-' + name);
       await friend.click();
-      await expect(page.locator('.friend .lvl-card b')).toHaveText('Level 12');
+      await expect(page.locator('.friend .pf-panel .lvl-card b')).toHaveText('Level 12');
       await expect(page.locator('.friend .lvl-style > b')).toHaveText('De Verzamelaar');
       await expect(page.locator('.friend .lvl-legend')).not.toContainText('Trader');
       // A friend's older public profile may still carry trader numbers: ignored, the other two fill 100.

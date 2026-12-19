@@ -152,7 +152,7 @@ test('Profile: friends are listed; tapping one opens their profile (worth, recor
     const w = window.MosjesWorth.of(window.MosjesSave.profiles().find((p) => p.name === 'Sander'));
     return w.cards.coins + w.slabs.coins;
   });
-  await page.goto(URL + '#profile');
+  await page.goto(URL + '#friends');   // your menu > Friends (Profile redesign, 19 Dec)
   const friend = page.locator('#screen .pf-friends .pf-friend');
   await expect(friend).toHaveCount(1);
   await expect(friend).toContainText('Sander');
@@ -161,7 +161,7 @@ test('Profile: friends are listed; tapping one opens their profile (worth, recor
   await friend.click();
   await expect(page.locator('#screen .profile-page.friend')).toHaveCount(1);
   await expect(page.locator('#screen .pf-who h2')).toHaveText('Sander');
-  await expect(page.locator('#screen .pf-who p')).toContainText('13 wins · 6 losses');   // own games + Auto battles (15 Dec)
+  await expect(page.locator('#screen .pf-fact[data-k=record] b')).toHaveText('13 wins · 6 losses');   // own games + Auto battles (15 Dec)
   await expect(page.locator('#screen .pf-total small')).toHaveText('Collection worth');
   await expect(page.locator('#screen [data-k=total]')).toHaveText(num(collection));
   await expect(page.locator('#screen .pf-total span')).toHaveText('cards + slabs');
@@ -172,7 +172,7 @@ test('Profile: friends are listed; tapping one opens their profile (worth, recor
   await expect(page.locator('.mk-look')).toHaveCount(1);
   await page.keyboard.press('Escape');
   await page.locator('#screen .app-back').click();
-  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('profile');
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('friends');
 });
 
 test('Profile: the public summary has the right shape and no private numbers', async ({ page }) => {
@@ -269,7 +269,7 @@ for (const [name, viewport, mobile] of SIZES) {
         window.MosjesShare.list = async () => [old];
         window.MosjesShare.get = async () => old;
       });
-      await page.evaluate(() => window.Shell.go('profile'));
+      await page.evaluate(() => window.Shell.go('friends'));
       const friend = page.locator('#screen .pf-friend');
       await expect(friend).toContainText('Martin');
       await expect(friend).not.toContainText('opened');

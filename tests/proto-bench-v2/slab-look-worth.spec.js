@@ -42,6 +42,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await seed(page);
       const v = await best(page);
       expect(v).toBeGreaterThan(999);
+      await page.evaluate(() => window.Shell.go('friends'));   // friends have their own page since the Profile redesign (19 Dec)
       await page.locator('#screen .pf-friend', { hasText: 'Coert' }).click();
       await page.locator('#screen .pf-slab.first').click();
       const worth = page.locator('.mk-look .mk-look-worth');

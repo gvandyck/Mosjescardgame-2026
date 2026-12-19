@@ -38,16 +38,16 @@
   }
 
   /* The Profile card. A friend shares no XP, only the level: no bar then. */
-  function card(level, v) {
-    return '<section class="glass lvl-card" aria-label="Level">' + ring(level, 64) + '<div><b>Level ' + level + '</b>' +
+  function card(level, v, bare) {   // bare: no panel of its own (inside the Profile's stats panel)
+    return '<section class="' + (bare ? '' : 'glass ') + 'lvl-card" aria-label="Level">' + ring(level, 64) + '<div><b>Level ' + level + '</b>' +
       (v ? bar(v.into, v.need) + '<small>' + num(v.into) + ' of ' + num(v.need) + ' XP</small>' : '') + '</div></section>';
   }
 
   /* The play style: your title big, one three-colour bar. Nothing without road XP. */
-  function style(split) {
+  function style(split, bare) {
     const s = clean(split), title = titleOf(split);
     if (!title) return '';
-    return '<section class="glass lvl-style" aria-label="Play style"><small>Play style</small><b>' + esc(title) + '</b>' +
+    return '<section class="' + (bare ? '' : 'glass ') + 'lvl-style" aria-label="Play style"><small>Play style</small><b>' + esc(title) + '</b>' +
       '<span class="lvl-split">' + ROADS.filter(([k]) => s[k]).map(([k]) => '<i class="r-' + k + '" style="width:' + s[k] + '%"></i>').join('') + '</span>' +
       '<span class="lvl-legend">' + ROADS.map(([k, name]) => '<span><i class="r-' + k + '"></i>' + name + ' ' + s[k] + '%</span>').join('') + '</span></section>';
   }

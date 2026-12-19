@@ -39,11 +39,11 @@ test('A friend sees your collection worth change while their page stays open, ne
   await mine.evaluate(() => Shell.go('store'));   // away from Home and Profile: the two screens that used to publish
   await newPlayer(theirs, 'coert@test.nl', 'Coert');
 
-  await theirs.evaluate(() => Shell.go('profile'));
+  await theirs.evaluate(() => Shell.go('friends'));
   const row = theirs.locator('.pf-friend', { hasText: 'Gandalf' });
   await expect(row).toBeVisible();
 
-  // the list on Profile follows by itself
+  // the Friends list follows by itself
   await mine.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 1000000; }));
   await addSlab(mine, 's1');
   const first = await collection(mine);

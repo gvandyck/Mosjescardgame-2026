@@ -67,7 +67,7 @@ test('buy the case, place a trophy and De Gouden Mos: the rules take it and a fr
   await expect(mine.locator('#screen .cab-top')).toContainText('No. 1');
   await mine.evaluate(async () => { await MosjesSave.cloud.flush(); await MosjesShare.publish(); await MosjesFlexShare.publish(); });
 
-  await theirs.evaluate(() => Shell.go('profile'));
+  await theirs.evaluate(() => Shell.go('friends'));
   await theirs.locator('.pf-friend', { hasText: 'Gandalf' }).click();
   await expect(theirs.locator('#screen .vf.c4 .vf-slab')).toHaveCount(12, { timeout: 20000 });
   await expect(theirs.locator('#screen .cab-top')).toContainText('No. 1');

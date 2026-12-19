@@ -19,11 +19,11 @@
   .dash-top .ci-link.here { background: var(--ui-panel-strong); }   /* your name: css/me-menu.css */
   .fx-leave .dash-top { visibility: hidden; }   /* the sliding-away Lobby takes no second menu with it */
 
-  /* Under the menu: pages are as wide as the Lobby (packs, Card index and a friend's page keep their own width). */
+  /* Under the menu: pages are as wide as the Lobby (packs, Card index and the Friends list keep their own width). */
   body.has-top { --top-h: 76px; }
   body.has-top #screen, body.has-top .packs-page { min-height: calc(100vh - var(--top-h)); }   /* a short page does not scroll */
   body.has-top .shell-page:not(.dash2) { padding-top: 20px; }
-  body.has-top .shell-page:not(.dash2):not(.packs-page):not(.ci-page):not(.friend) { max-width: 1440px; }
+  body.has-top .shell-page:not(.dash2):not(.packs-page):not(.ci-page):not(.friends-page) { max-width: 1440px; }
 
   body.has-top .packs-page:not(:has(.rrow)) { max-width: 1440px; }
 

@@ -98,7 +98,7 @@ test('A fresh load straight on Profile fills in the numbers when they arrive', a
   const dot = (x) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   await expect(page.locator('#screen .pf-stat[data-k=slabs] b')).toHaveText(dot(n.slabs));
   await expect(page.locator('#screen .pf-top li .pf-worth').first()).toHaveText(dot(n.top));
-  await expect(page.locator('#screen .pf-slab-worth').first()).toHaveText(dot(n.show));
+  await expect(page.locator('#screen .pf-slab-worth')).toHaveCount(0);   // every number in the stats panel since 19 Dec; a tap says it
   expect(errors).toEqual([]);
 });
 

@@ -51,14 +51,15 @@ for (const [size, viewport, mobile] of SIZES) {
       if (SHOTS) { await page.evaluate(() => window.__bench.anim('normal')); await page.waitForTimeout(600); await page.screenshot({ path: SHOTS + '/home-' + size + '.png' }); }
 
       await go(page, 'profile');
+      expect(await make(page.locator('.pf-hero .av'))).toEqual(top);
+      expect(await nameStyle(page.locator('.pf-hero h2'))).toEqual(topName);
+      await go(page, 'friends');   // their own page since the Profile redesign (19 Dec)
       const coert = page.locator('.pf-friend', { hasText: 'Coert' }), west = page.locator('.pf-friend', { hasText: 'w3st' });
       await expect(coert.locator('.av.fr-wavey img')).toHaveAttribute('src', /stormey\.webp$/);   // seen by another player
-      expect(await make(page.locator('.pf-hero .av'))).toEqual(top);
       expect(await make(coert.locator('.av'))).toEqual(top);
       await expect(west.locator('.av.fr-holo .av-plain')).toHaveText('W');                         // a letter, and still the effect
       expect((await make(west.locator('.av'))).round).toBe('28%');
       expect(await nameStyle(coert.locator('.pf-name b'))).toEqual(topName);
-      expect(await nameStyle(page.locator('.pf-hero h2'))).toEqual(topName);
       expect((await coert.locator('.pf-name b').boundingBox()).height).toBeLessThan(30);           // one line, also on a phone
       if (SHOTS) { await page.locator('.pf-friends').scrollIntoViewIfNeeded(); await page.waitForTimeout(600); await page.locator('.pf-friends').screenshot({ path: SHOTS + '/friends-' + size + '.png' }); }
 
@@ -102,7 +103,7 @@ test.describe('what changes while you look', () => {
       flex.rent['frame-wavey'].due = Date.now() + 3600e3;   // an hour to go
       window.MosjesSave.update(c.id, { flex });
     });
-    await go(page, 'profile');
+    await go(page, 'friends');
     const pic = page.locator('.pf-friend', { hasText: 'Coert' }).locator('.av');
     await expect(pic).toHaveClass(/fr-wavey/);
     // Coert never opens the game again; the clock passes the due time while you look at the list.

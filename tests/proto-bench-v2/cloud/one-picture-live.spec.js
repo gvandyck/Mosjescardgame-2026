@@ -28,7 +28,7 @@ test('Coert’s Wavey shows to Gandalf, and goes when the rent ends', async ({ b
   await expect.poll(async () => (await flexOf(coert, uid)).updatedAt, { timeout: 20000 }).toBe(due + 1000 - WEEK);
 
   const gandalf = await join(browser, open, 'gandalf@test.nl', 'Gandalf');
-  await go(gandalf, 'profile');
+  await go(gandalf, 'friends');
   const row = gandalf.locator('.pf-friend', { hasText: 'Coert' });
   await expect(row.locator('.av.fr-wavey .av-plain')).toHaveText('C', { timeout: 20000 });
   await row.click();
@@ -42,7 +42,7 @@ test('Coert’s Wavey shows to Gandalf, and goes when the rent ends', async ({ b
   await gandalf.reload();
   await expect(gandalf.locator('body')).toHaveAttribute('data-route', 'play', { timeout: 20000 });   // signed in again, same page
   await expect(gandalf.locator('.live-friend', { hasText: 'Coert' }).locator('.av')).not.toHaveClass(/fr-/, { timeout: 20000 });
-  await go(gandalf, 'profile');
+  await go(gandalf, 'friends');
   await expect(row.locator('.av .av-plain')).toHaveText('C', { timeout: 20000 });
   await expect(row.locator('.av')).not.toHaveClass(/fr-/);
   expect(gandalf.errors).toEqual([]);

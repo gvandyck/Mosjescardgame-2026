@@ -30,7 +30,7 @@ test('A fresh load shows the same worth on Home, on Profile and to friends', asy
   await expect(onProfile).toHaveText(onHome);
 
   const friend = await join(browser, open, 'coert@test.nl', 'Coert');
-  await go(friend, 'profile');
+  await go(friend, 'friends');
   // friends get the same worth without the coins (Gandalf, 14 Dec)
   const coins = await me.evaluate(() => MosjesSave.me().coins);
   const collection = String(Number(onHome.replace(/\./g, '')) - coins).replace(/\B(?=(\d{3})+(?!\d))/g, '.');

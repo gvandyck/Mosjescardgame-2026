@@ -98,7 +98,7 @@ test('the No. shows on the Market shelf and on a friend’s profile', async ({ p
   await page.evaluate((id) => window.MarketService.quickSell(id), slab.id);
   await page.evaluate(() => window.Shell.go('market'));
   await expect(page.locator('#screen .mk-shelf-item .sl-no').first()).toHaveText('No. 1');
-  await page.evaluate(() => { window.MosjesSave.logout(); window.MosjesSave.create('Coert'); window.MosjesSave.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 }; }); window.Shell.go('profile'); });
+  await page.evaluate(() => { window.MosjesSave.logout(); window.MosjesSave.create('Coert'); window.MosjesSave.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 }; }); window.Shell.go('friends'); });
   expect(kept.topper?.no).toBe(1);
   await page.locator('#screen [data-pf-friend]').first().click();
   await expect(page.locator('#screen .pf-show .sl-no')).toHaveText('No. 1');

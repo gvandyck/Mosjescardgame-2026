@@ -1,6 +1,6 @@
 /* Bench v2: wide screens use the width, blocks side by side (Gandalf, 7 Dec 2026: "use multi-grid layouts on big screens,
    we have enough space for the banners"). The wrappers are invisible below 1100px, so phones are unchanged. */
-.mk-top, .mk-lead, .mk-pair, .pf-main, .pf-side { display: contents; }
+.mk-top, .mk-lead, .mk-pair { display: contents; }
 
 @media (min-width: 1100px) {
   /* Market: the banners share a row; the Prime slab stands beside the 3 Daily Deals; the two lists share a row. */
@@ -34,8 +34,5 @@
   .shell-page.autob:has(> .ab-list) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; align-items: start; }
   .autob > .app-head { grid-column: 1 / -1; }
 
-  /* Profile: you and your slabs on the left, Most valuable and Friends on the right. */
-  .shell-page.profile-page:has(> .pf-side) { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px 24px; align-content: start; align-items: start; }
-  .profile-page > .app-head { grid-column: 1 / -1; }
-  .pf-main, .pf-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  /* Profile: one column since the redesign (19 Dec); its wide layout is in css/screens/profile.css. */
 }

@@ -170,6 +170,7 @@ for (const [name, viewport, mobile] of SIZES) {
     test('a friend sees the case and the placed trophies, no prices and no rent', async ({ page }) => {
       await seed(page, { friend: { own: { 'vitrine-6': 1, 'vitrine-9': 1 }, rent: { 'vitrine-12': { due: Date.now() + 3 * 864e5, auto: true } },
         trophies: { wins: 3, packs: 1, 'set-coert': 2, toptier: 1, tycoon: 2 }, mos: 3 } });
+      await page.evaluate(() => window.Shell.go('friends'));   // friends have their own page since the Profile redesign (19 Dec)
       await page.locator('#screen .pf-friend', { hasText: 'Coert' }).click();
       await expect(page.locator('#screen .vf.c4 .vf-slab')).toHaveCount(12);
       await expect(page.locator('#screen .cab .cab-cell:not(.empty)')).toHaveCount(5);

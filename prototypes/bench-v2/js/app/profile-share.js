@@ -21,6 +21,14 @@
   const DELAY = 3000;   // changes within this time are one write (a pack opening, a few sales in a row)
   let timer = null;
 
+  /* Prices hidden from friends (Gandalf, 19 Dec 2026: "you can hide it from people if you want"; p.stats.hidePrices, off by
+     default). firestore.rules allow no new field without a rules deploy, so it travels in the worth itself: every coin
+     number 0 and coins 1, a combination no real profile has (coins has always been 0 since 14 Dec). The numbers are not
+     sent at all then, not just hidden on the screen. */
+  const HIDDEN = { total: 0, cards: 0, slabs: 0, coins: 1 };
+  const hidesPrices = (p) => !!(p && p.stats && p.stats.hidePrices);
+  const pricesHidden = (f) => !!(f && f.worth && f.worth.coins === 1 && !f.worth.total && !f.worth.cards && !f.worth.slabs);
+
   /* The public summary of a player: their Profile's numbers, without the coins. */
   function summary(p) {
     const W = global.MosjesWorth.of(p), all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [], rec = global.MosjesWinRecord.of(p);
@@ -28,7 +36,7 @@
     const lv = global.MosjesLevel && p.xp ? global.MosjesLevel.info(p) : null;
     return Object.assign(lv ? { level: lv.level, xpSplit: lv.split } : {}, {
       name: String(p.name || '?').slice(0, 20), updatedAt: Date.now(),
-      worth: { total: int(W.cards.coins) + int(W.slabs.coins), cards: int(W.cards.coins), slabs: int(W.slabs.coins), coins: 0 },
+      worth: hidesPrices(p) ? Object.assign({}, HIDDEN) : { total: int(W.cards.coins) + int(W.slabs.coins), cards: int(W.cards.coins), slabs: int(W.slabs.coins), coins: 0 },
       owned: global.MosjesOwned.count(p, all), total: all.length, slabs: (p.slabs || []).length,
       wins: rec.wins, losses: rec.losses, games: rec.games, packsOpened: int(global.MosjesPacksOpened.of(p)),
       showcase: show.map((x) => {
@@ -56,7 +64,7 @@
   }
 
   const Share = {
-    summary,
+    summary, hidesPrices, pricesHidden,
     /* Put your profile online (cloud only) when it changed since the last time. */
     async publish() {
       if (!cloud() || !Save.me()) return false;

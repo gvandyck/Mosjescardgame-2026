@@ -70,14 +70,14 @@
     const slots = Shop().slots(me), have = mine(me).length;
     const rent = g.MosjesRentCard.html(me, RENTED, { name: 'Display case · 4th column',
       thumb: '<span class="sc-col" aria-hidden="true"><i></i><i></i><i></i></span>', after: 'Its 3 slabs are safe in your Vault, and the case is 3 × 3 again.' });
-    if (!have && slots === 3 && !rent) return '';
-    if (picking && have) return picker(me, slots);
+    if (!have && slots === 3 && !rent) return ['', ''];
+    if (picking && have) return [picker(me, slots), ''];
     const list = g.MosjesVitrine.list(me, g.MosjesWorth.slab), tap = (s) => 'data-pf-slab="' + esc(s.id) + '"';
     const gone = !Shop().rented(me, RENTED) && rent;   // "Rent again" is on the card then
-    return '<div class="pf-show-hd"><small>' + (g.MosjesVitrine.picks(me).length ? 'Your showcase' : 'Your most valuable slabs') + '</small>' +
+    return ['<div class="pf-show-hd"><small>' + (g.MosjesVitrine.picks(me).length ? 'Your showcase' : 'Your most valuable slabs') + '</small>' +
       (have ? '<button class="btn pf-choose" data-pf="pick">Choose slabs</button>' : '') + '</div>' +
-      (slots === 3 ? row(list, tap, g.MosjesWorth.slab, 'Your showcase slabs') : frame(list, slots, { own: true, rented: Shop().rented(me, RENTED), attr: tap, aria: 'Your display case' })) +
-      rent + (gone ? '' : buyButton(me, slots));
+      (slots === 3 ? row(list, tap, null, 'Your showcase slabs') : frame(list, slots, { own: true, rented: Shop().rented(me, RENTED), attr: tap, aria: 'Your display case' })),
+      rent + (gone ? '' : buyButton(me, slots))];
   }
 
   async function buy(id, redraw) {
@@ -93,11 +93,15 @@
     redraw();
   }
 
-  function mount(slot, redraw) {
+  /* more: where the next step goes ("Get a display case", the rented column's card); without it, under the slabs. */
+  function mount(slot, redraw, more) {
     if (!slot || !S() || !Shop()) return;
     if (g.MosjesFlexRun && g.MosjesFlexRun.tick()) { redraw(); return; }   // rent that came due is settled first
-    const draw = () => { slot.innerHTML = own(Save.me()); };
-    slot.onclick = (ev) => {
+    const draw = () => {
+      const [show, next] = own(Save.me());
+      if (more) { slot.innerHTML = show; more.innerHTML = next; } else slot.innerHTML = show + next;
+    };
+    const click = (ev) => {
       ev.stopPropagation();
       if (g.MosjesRentCard.click(ev, redraw)) return;
       const chip = ev.target.closest('[data-sort]');
@@ -128,6 +132,8 @@
         draw();
       }
     };
+    slot.onclick = click;
+    if (more) more.onclick = click;
     draw();
     if (g.MosjesFlexShare) g.MosjesFlexShare.soon();
   }
@@ -153,7 +159,8 @@
       ev.stopPropagation();
       const b = ev.target.closest('[data-pf-fslab]');
       const s = b && shown[+b.dataset.pfFslab];
-      if (s && g.MosjesMarketLook) g.MosjesMarketLook.open(s, { title: f.name + '’s showcase', worth: g.MosjesWorth.ready() ? g.MosjesWorth.slab(s) : 0 });
+      const hide = g.MosjesShare && g.MosjesShare.pricesHidden(f);   // they hide their prices (19 Dec)
+      if (s && g.MosjesMarketLook) g.MosjesMarketLook.open(s, { title: f.name + '’s showcase', worth: !hide && g.MosjesWorth.ready() ? g.MosjesWorth.slab(s) : 0 });
     };
     draw(first, 3);
     if (!g.MosjesFlexShare) return;
