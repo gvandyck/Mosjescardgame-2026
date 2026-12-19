@@ -26,3 +26,12 @@
   .dworth-parts small { display: block; margin-bottom: 5px; font: 600 11px/1 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ui-muted); }
   .dworth-parts b { font: 800 15px/1 var(--font-head); }
 }
+
+/* Tall windows (portrait PC monitors): the Lobby fills a landscape screen, but on a tall one that stretched the showcase and
+   the Battle panel to ~1,600 px with one small slab floating in the middle (Gandalf, 19 Dec: "make the container fit the slab").
+   Here every panel sizes to its content; the Battle panel keeps a landscape-like height. Wider-than-5:4 screens are unchanged. */
+@media (min-width: 1100px) and (max-aspect-ratio: 5/4) {
+  .dash2 .dash-main { flex: none; align-items: start; }
+  .dash2 .hero-battle { flex: none; aspect-ratio: 1; min-height: 460px; max-height: 720px; }
+  .dglory { flex: none; }
+}
