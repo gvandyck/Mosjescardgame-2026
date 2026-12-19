@@ -80,8 +80,7 @@
         P().stat('slabs', 'Slabs', priced(w.slabs.coins), plural(w.slabs.n, 'slab', 'slabs')),
         P().stat('coins', 'Coins', coin() + num(w.coins), 'in your wallet'), P().packs(global.MosjesPacksOpened.of(me))],
       owned: global.MosjesOwned.count(me, all), all: all.length, record: global.MosjesWinRecord.text(global.MosjesWinRecord.of(me)),
-      level: levelBox(me), top: '<div class="pf-top"><h3>Most valuable</h3>' + topList(w) + '</div>',
-      after: P().prices(!!(global.MosjesShare && global.MosjesShare.hidesPrices(me))) });
+      level: levelBox(me), top: '<div class="pf-top"><h3>Most valuable</h3>' + topList(w) + '</div>' });
     el.innerHTML = page('own', global.MosjesHead.bar({ title: 'Profile', cls: 'pf-bar', coins: me.coins }),
       hero('<a href="#looks" class="pf-pic" aria-label="Change your picture">' + global.MosjesPics.mine(p.name, 'av-hero') + '</a>', p.name, lvl), panel);
     const at = (k) => el.querySelector('[data-sc=' + k + ']');
@@ -89,14 +88,7 @@
     if (global.MosjesCabinetUI) global.MosjesCabinetUI.mount(at('cabinet'), () => render(el));
     if (global.MosjesShare) global.MosjesShare.publish();   // friends see your newest numbers
     followWorth(el);
-    el.onclick = (ev) => {
-      const b = ev.target.closest('[data-pf-prices]');
-      if (!b) return;
-      const hide = b.dataset.pfPrices === 'hide';
-      Save.changeMe((x) => { x.stats = x.stats || {}; if (hide) x.stats.hidePrices = true; else delete x.stats.hidePrices; });
-      el.querySelectorAll('[data-pf-prices]').forEach((y) => { const on = y === b; y.classList.toggle('on', on); y.setAttribute('aria-pressed', String(on)); });
-      if (global.MosjesShare) global.MosjesShare.publish();
-    };
+    el.onclick = null;   // Friends see my prices: in your menu in the top bar (js/app/me-menu.js, 19 Dec)
   }
 
   /* ---------- Friends' profiles (Gandalf, 6 Dec 2026: "friends can open it"): js/app/profile-share.js; the list is js/app/friends.js ---------- */

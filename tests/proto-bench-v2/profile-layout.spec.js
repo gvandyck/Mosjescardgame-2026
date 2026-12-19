@@ -102,12 +102,17 @@ for (const [name, viewport, mobile] of SIZES) {
 
 // Gandalf, 19 Dec 2026: "include option to show card prices on your profile (for others to see - you can hide it from
 // people if you want)". On by default; Hide sends no coin number at all, and a friend sees none.
+// Gandalf, 19 Dec: the switch lives in your menu in the top bar ("move to profile click settings screen"), not on Profile.
 test('Prices for friends: Show by default; Hide keeps every coin number off your shared profile', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await seed(page);
-  const show = page.locator('#screen [data-pf-prices=show]'), hide = page.locator('#screen [data-pf-prices=hide]');
+  await expect(page.locator('#screen .profile-page [data-do=prices], #screen .profile-page .pf-prices')).toHaveCount(0);
+  const openMenu = async () => { if (!(await page.locator('#me-menu').count())) await page.locator('[data-me-menu]').first().click(); };
+  const show = page.locator('#me-menu [data-do=prices][data-v=show]'), hide = page.locator('#me-menu [data-do=prices][data-v=hide]');
+  await openMenu();
+  await expect(page.locator('#me-menu .me-set', { hasText: 'Friends see my prices' })).toBeVisible();
   await expect(show).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(() => window.MosjesShare.summary(window.MosjesSave.me()).worth.total)).toBeGreaterThan(0);
   await hide.click();
@@ -115,8 +120,11 @@ test('Prices for friends: Show by default; Hide keeps every coin number off your
   await expect(page.locator('#screen .pf-panel [data-k=total]')).toHaveCount(1);   // you still see your own numbers
   const w = await page.evaluate(() => window.MosjesShare.summary(window.MosjesSave.me()).worth);
   expect(w).toEqual({ total: 0, cards: 0, slabs: 0, coins: 1 });                 // nothing to read in the shared copy
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/me-menu-prices-desktop.png' });
   await page.reload();
+  await openMenu();
   await expect(hide).toHaveAttribute('aria-pressed', 'true');                     // saved
+  await page.keyboard.press('Escape');
   // Coert looks at Gandalf
   await page.evaluate(() => { const S = window.MosjesSave; S.use(S.findByName('Coert').id); window.Shell.go('friends'); });
   const row = page.locator('#screen .pf-friend', { hasText: 'Gandalf' });
@@ -133,6 +141,7 @@ test('Prices for friends: Show by default; Hide keeps every coin number off your
   if (SHOTS) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); await page.screenshot({ path: SHOTS + '/profile-friend-hidden-prices.png' }); }
   // and Show brings them back
   await page.evaluate(() => { const S = window.MosjesSave; S.use(S.findByName('Gandalf').id); window.Shell.go('profile'); });
+  await openMenu();
   await show.click();
   expect(await page.evaluate(() => window.MosjesShare.summary(window.MosjesSave.me()).worth.total)).toBeGreaterThan(0);
   expect(errors).toEqual([]);

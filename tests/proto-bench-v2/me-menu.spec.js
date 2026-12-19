@@ -39,7 +39,7 @@ for (const [name, viewport, mobile, start] of SIZES) {
       await expect(chip(page)).toHaveAttribute('aria-expanded', 'true');
       await expect(menu(page)).toBeVisible();
       await expect(page.locator('#me-menu .me-item').first()).toBeFocused();
-      await expect(menu(page).locator('.me-set small')).toHaveText(['Animations', 'Look', 'Sound']);
+      await expect(menu(page).locator('.me-set small')).toHaveText(['Animations', 'Look', 'Sound', 'Friends see my prices']);
       await expect(menu(page).getByRole('button', { name: 'Switch player' })).toBeVisible();
       if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/me-menu-' + name + '.png' });
 
@@ -59,8 +59,8 @@ for (const [name, viewport, mobile, start] of SIZES) {
       await expect(chip(page)).toHaveAttribute('aria-expanded', 'false');
       await expect(chip(page)).toBeFocused();
       await chip(page).click();
-      const box = await menu(page).boundingBox();   // just under the menu (it grew a Friends line, 19 Dec)
-      await page.mouse.click(viewport.width / 2, box.y + box.height + 24);
+      // a click on the page outside it (the menu grew Friends + a prices row on 19 Dec: on a phone it reaches the bottom)
+      await page.evaluate(() => document.body.dispatchEvent(new MouseEvent('click', { bubbles: true })));
       await expect(menu(page)).toHaveCount(0);
 
       // Profile opens your profile and closes the menu.
@@ -85,7 +85,7 @@ test('Animations and Sound from the menu are applied at once and kept', async ({
   }
   await menu(page).locator('[data-do=anim][data-v=off]').click();
   await menu(page).locator('[data-do=sound][data-v=off]').click();
-  await expect(menu(page).locator('[aria-pressed=true]')).toHaveCount(3);
+  await expect(menu(page).locator('[aria-pressed=true]')).toHaveCount(4);   // + Friends see my prices (19 Dec)
   await page.reload();
   await chip(page).click();
   await expect(menu(page).locator('[data-do=anim][data-v=off]')).toHaveAttribute('aria-pressed', 'true');

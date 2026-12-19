@@ -37,14 +37,6 @@
 .pf-panel .lvl-style > b { font-size: 20px; }
 .pf-panel .lvl-split { height: 10px; }
 
-/* Your switch: friends see your prices, or not (19 Dec). */
-.pf-prices { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.pf-prices small { color: var(--ui-faint); font: 700 11px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; }
-.pf-prices .seg { flex-wrap: nowrap; gap: 4px; padding: 4px; border-radius: 14px; background: var(--ui-panel); }
-.pf-prices .seg button { min-height: 44px; min-width: 76px; padding: 0 16px; border: 0; border-radius: 10px; background: none; color: var(--ui-muted); font: 700 14px/1 var(--font-head); cursor: pointer; }
-.pf-prices .seg button.on { background: color-mix(in srgb, var(--ui-text) 22%, transparent); color: var(--ui-text); }
-.pf-prices .seg button:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }
-html[data-theme=light] .pf-prices .seg button.on { background: var(--ui-text); color: #fff; }
 .friend.no-prices .pf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .friend.no-prices .pf-stat[data-k=packs] { grid-column: auto; }
 
@@ -82,7 +74,6 @@ html[data-theme=light] .pf-prices .seg button.on { background: var(--ui-text); c
   .pf-panel-main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 28px; }
   .pf-panel-main > .pf-total, .pf-panel-main > .pf-stats, .pf-panel-main > .pf-facts { grid-column: 1 / -1; }
   .pf-panel-main > .lvl-card { align-self: start; }
-  .pf-panel-main > .pf-prices { grid-column: 1 / -1; }
   .pf-total b { font-size: 60px; }
   .pf-stat b { font-size: 24px; }
 }

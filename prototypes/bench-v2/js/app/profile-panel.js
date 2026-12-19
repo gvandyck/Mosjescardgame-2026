@@ -23,10 +23,5 @@
     return '<section class="glass pf-panel' + (o.top ? ' has-top' : '') + '" aria-label="Stats">' + main + (o.top || '') + '</section>';
   }
 
-  /* Your switch: do friends see your prices? (19 Dec) Show = on, the default. */
-  const prices = (hide) => '<div class="pf-prices" role="group" aria-label="Prices for friends"><small>Friends see my prices</small><span class="seg">' +
-    '<button type="button" data-pf-prices="show" aria-pressed="' + !hide + '"' + (hide ? '' : ' class="on"') + '>Show</button>' +
-    '<button type="button" data-pf-prices="hide" aria-pressed="' + hide + '"' + (hide ? ' class="on"' : '') + '>Hide</button></span></div>';
-
-  global.MosjesProfilePanel = { html, stat, packs, coin, num, prices };
+  global.MosjesProfilePanel = { html, stat, packs, coin, num };
 })(window);

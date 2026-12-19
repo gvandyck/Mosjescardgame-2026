@@ -1,5 +1,6 @@
 /* Bench v2: your menu under your picture and name in the top bar (Gandalf, 18 Dec 2026: "remove the settings and move them
-   to the top Profile icon, like a simple menu"). Profile, the settings (Animations, Look, Sound) and Sign out.
+   to the top Profile icon, like a simple menu"). Profile, Friends, the settings (Animations, Look, Sound, Friends see my
+   prices) and Sign out.
    Desktop: the top bar on every screen (top-bar.js). Phone: the Lobby's top bar, the only one with your picture.
    The settings save as they always did (js/ui/fx-settings.js, js/app/theme.js, js/app/sfx.js). Looks: css/me-menu.css. */
 (function (global) {
@@ -23,6 +24,8 @@
       row('Animations', U.seg('anim', U.ANIM_NAMES, U.animSetting()), U.reducedMotion() ? '<p>Stays off: your device asks for reduced motion.</p>' : '') +
       row('Look', U.seg('theme', T.NAMES, T.setting())) +
       (S ? row('Sound', U.seg('sound', S.NAMES, S.setting())) : '') +
+      (global.MosjesShare ? row('Friends see my prices', U.seg('prices', [['show', 'Show'], ['hide', 'Hide']],   // 19 Dec, from the Profile
+        global.MosjesShare.hidesPrices(global.MosjesSave.me()) ? 'hide' : 'show')) : '') +
       '<button type="button" class="me-item" data-do="switch">' + (cloud ? 'Sign out' : 'Switch player') + '</button></div>';
   }
 
@@ -42,10 +45,17 @@
     if (first) first.focus();
   }
 
+  /* Friends see my prices (Gandalf, 19 Dec): p.stats.hidePrices; your shared profile is published again at once. */
+  function prices(hide) {
+    global.MosjesSave.changeMe((x) => { x.stats = x.stats || {}; if (hide) x.stats.hidePrices = true; else delete x.stats.hidePrices; });
+    if (global.MosjesShare) global.MosjesShare.publish();
+  }
+
   /* A setting: saved and applied at once; the menu stays open. */
   function pick(btn) {
     const v = btn.dataset.v, what = btn.dataset.do;
-    if (what === 'theme') global.MosjesTheme.setting(v);
+    if (what === 'prices') prices(v === 'hide');
+    else if (what === 'theme') global.MosjesTheme.setting(v);
     else if (what === 'sound') global.MosjesSfx.setting(v);
     else global.UI.animSetting(v);
     btn.parentNode.querySelectorAll('button').forEach((x) => { x.classList.toggle('on', x === btn); x.setAttribute('aria-pressed', String(x === btn)); });
