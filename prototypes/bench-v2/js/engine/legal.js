@@ -5,6 +5,9 @@
   /* Who has to act: the head of the queue (choose Active, promote, react, choose, reroll), else the current player. */
   E.actor = (s) => (s.queue.length ? s.queue[0].player : s.current);
   E.inMain = (s, p) => s.phase === 'main' && !s.queue.length && !s.flow && s.current === p;
+  /* Why p can't act now (19 Dec 2026: "Not your turn" showed on your own turn while a reroll pop-up was open). */
+  E.notMain = (s, p) => (s.phase !== 'main' || s.current !== p ? 'Not your turn'
+    : s.queue[0] && s.queue[0].player !== p ? 'Waiting for ' + s.players[s.queue[0].player].name : 'Finish the pop-up first');
 
   E.toolLimit = (m) => (m.id === 'jeffrey-strongman' ? 3 : 2);
   /* Can this tool go onto this Mosje? Max 2 tools (Jeffrey 3), max 1 Pet (RULES.md §8); a tool with onlyType (Yoke & Pedals: Digital) only on that type. */
@@ -16,7 +19,7 @@
   E.playInfo = function (s, p, inst) {
     const pl = s.players[p], d = E.def(inst);
     const no = (reason) => ({ ok: false, reason });
-    if (!E.inMain(s, p)) return no('Not your turn');
+    if (!E.inMain(s, p)) return no(E.notMain(s, p));
     if (d.kind === 'mosje') return pl.bench.length < 3 ? { ok: true, kind: 'bench' } : no('De Bank is full');
     if (d.kind === 'energy') {
       if (pl.attached) return no('You already attached Energy this turn');
@@ -51,7 +54,7 @@
     const d = E.def(pl.active);
     return d.attacks.map((atk, index) => {
       let reason = '';
-      if (!E.inMain(s, p)) reason = 'Not your turn';
+      if (!E.inMain(s, p)) reason = E.notMain(s, p);
       else if (s.turn === 1) reason = 'The first player can’t attack on turn 1';
       else if (!opp.active) reason = 'No opponent Active';
       else if (pl.active.crashOn === s.turn) reason = 'Sugar crash (Redbouleh): can’t attack this turn';
@@ -75,7 +78,7 @@
   E.retreatInfo = function (s, p) {
     const pl = s.players[p], m = pl.active;
     const no = (reason) => ({ ok: false, reason });
-    if (!E.inMain(s, p)) return no('Not your turn');
+    if (!E.inMain(s, p)) return no(E.notMain(s, p));
     if (!m) return no('No Active');
     if (pl.retreated) return no('You already retreated this turn');
     if (!pl.bench.length) return no('Nobody on de Bank');
@@ -93,12 +96,12 @@
     const pl = s.players[p], out = [];
     const main = E.inMain(s, p);
     pl.bench.filter((m) => m.id === 'youri-speedrunner').slice(0, 1).forEach((m) => {
-      const reason = !main ? 'Not your turn' : pl.abilityUsed ? 'Already used this turn' : '';
+      const reason = !main ? E.notMain(s, p) : pl.abilityUsed ? 'Already used this turn' : '';
       out.push({ uid: m.uid, id: m.id, ok: !reason, reason, label: 'Use ability: draw 1' });
     });
     E.mosjesOf(pl).filter((m) => m.id === 'tuk-healing-spirit').forEach((m) => {
       const hurt = E.mosjesOf(pl).filter((x) => x.damage > 0).map((x) => x.uid);
-      const reason = !main ? 'Not your turn' : m.abilityOn === s.turn ? 'Already used this turn' : !hurt.length ? 'None of your Mosjes has damage' : '';
+      const reason = !main ? E.notMain(s, p) : m.abilityOn === s.turn ? 'Already used this turn' : !hurt.length ? 'None of your Mosjes has damage' : '';
       out.push({ uid: m.uid, id: m.id, ok: !reason, reason, label: 'Use ability: remove 10 damage', targets: hurt });
     });
     return E.moreAbilities ? out.concat(E.moreAbilities(s, p, main)) : out;

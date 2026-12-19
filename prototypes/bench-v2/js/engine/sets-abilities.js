@@ -12,7 +12,7 @@
   E.moreAbilities = function (s, p, main) {
     const pl = s.players[p], out = [];
     const add = (m, key, label, short, why) => {
-      const reason = !main ? 'Not your turn' : why || '';
+      const reason = !main ? E.notMain(s, p) : why || '';
       out.push({ uid: m.uid, id: m.id, key, ok: !reason, reason, label, short });
     };
     const a = pl.active;

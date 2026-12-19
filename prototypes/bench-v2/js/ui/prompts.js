@@ -55,23 +55,7 @@
     }, { dismiss: false, kind: 'queue' });
   };
 
-  /* DJ 80/20, Draaitafels, Lucky Cóin: what the dice are for, what they give now, and per die what a reroll could change
-     (Gandalf, 19 Dec 2026). Tap a die to roll it again, or keep them. */
-  UI.rerollSheet = function () {
-    const s = UI.st.g, f = s.flow, help = UI.diceHelp(s) || { perDie: [] };
-    const last = f.dice.length - 1, can = (i) => !f.combo || i === last;
-    const dice = f.dice.map((d, i) => '<div class="rr-die"><button class="die' + (E.isHit(f, d) ? ' hit' : '') + '" data-do="die" data-i="' + i + '"' + (can(i) ? '' : ' disabled') +
-      ' aria-label="Roll the ' + d + ' again">' + d + '</button>' + (help.perDie[i] && can(i) ? '<small>' + esc(help.perDie[i]) + '</small>' : '') + '</div>').join('');
-    const src = help.name ? '<p class="rr-src"><b>' + esc(help.name) + '</b> ' + esc(help.text) + '</p>' : '';
-    const rows = help.rows ? '<ul class="rr-rows">' + help.rows.map((r) => '<li class="rr-row' + (r.now ? ' now' : '') + '"><b>' + r.from + (r.to !== r.from ? '–' + r.to : '') + '</b> ' + esc(r.what) + '</li>').join('') + '</ul>' : '';
-    const how = f.combo ? 'Tap the last die to roll it again.' : 'Tap a die to roll it again; the new result counts.' + (f.plus ? ' Dubbele Dosis: +' + f.plus + ' on every die.' : '');
-    const h = '<h2>' + esc(E.rerollName(s.queue[0])) + '</h2>' + src + rows + (help.now ? '<p class="rr-now">' + esc(help.now) + '</p>' : '') +
-      '<div class="dice">' + dice + '</div><p class="rr-how">' + esc(how) + '</p><div class="row"><button class="btn ghost" data-do="keep">Keep them</button></div>';
-    UI.openSheet(h, {
-      die: (el) => { UI.closeSheet(); UI.dispatch({ type: 'reroll', die: +el.dataset.i }); },
-      keep: () => { UI.closeSheet(); UI.dispatch({ type: 'reroll', die: null }); }
-    }, { dismiss: false, kind: 'queue' });
-  };
+  /* The reroll pop-up ("Roll again?") lives in reroll-sheet.js. */
 
   const CHOOSE = {
     mouse: ['Mouse', 'Pick a Digital Mosje from your deck. It goes into your hand.'],
