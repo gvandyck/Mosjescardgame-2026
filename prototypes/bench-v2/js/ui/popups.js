@@ -67,7 +67,10 @@
     const ms = (p.lines.length > 2 ? 3500 : 2500) * UI.pace(); // Bot vs Bot: slower or faster
     const mine = p.who === UI.st.viewer;
     const el = document.getElementById('popup');
-    el.innerHTML = '<div class="popup ' + (mine ? 'you' : 'them') + (p.ko ? ' isko' : '') + '" data-do="skip" role="status" aria-live="assertive">' +
+    /* Desktop: the happening shows in the zone right of the Actives, the board stays in view (19 Dec, Gandalf's sketch). */
+    const side = !!(UI.isDesk && UI.isDesk());
+    el.style.setProperty('--k', side ? UI.deskScale(window.innerWidth, window.innerHeight) : 1);
+    el.innerHTML = '<div class="popup ' + (mine ? 'you' : 'them') + (p.ko ? ' isko' : '') + (side ? ' side' : '') + '" data-do="skip" role="status" aria-live="assertive">' +
       (p.id ? '<div class="pcard">' + UI.card(p.id, undefined, true) + (p.ko ? '<span class="kostamp">Knocked Out</span>' : '') + '</div>' : '') +
       '<div class="pcap"><b>' + esc(p.lines[0]) + '</b>' + p.lines.slice(1).map((t) => '<span>' + esc(t) + '</span>').join('') +
       '<small>' + (auto ? 'Tap to skip' : 'Tap to continue') + '</small></div></div>';

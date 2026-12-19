@@ -106,6 +106,7 @@
   --ease-in: cubic-bezier(.4,0,1,1);
   --ease-land: cubic-bezier(.34,1.56,.64,1);
   --dur-micro: 150ms;
+  --dur-lift: 200ms;   /* a hand card lifting out of the fan and back (19 Dec: calm, not jittery) */
   --dur-move: 400ms;
   --dur-shake: 360ms;
   --dur-card: 600ms;

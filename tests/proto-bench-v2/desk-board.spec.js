@@ -51,6 +51,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
       for (const gone of ['.mid', '.banner', '.sidelog', '.sheet']) await expect(page.locator('#app ' + gone)).toHaveCount(0);
       await expect(page.locator('#app .ddrawer')).toHaveCount(0);   // the log is closed by default
       await expect(page.locator('#app .dlogtab')).toBeVisible();
+      await expect(page.locator('#app [data-do=logOpen]')).toHaveCount(1);   // one Log opener: the edge tab (19 Dec)
 
       const them = await box(page, '#app .dact.them .tile'), you = await box(page, '#app .dact.you .tile'), vs = await box(page, '#app .dvs');
       expect(Math.abs((them.x + them.width / 2) - w / 2)).toBeLessThan(2);   // both Actives in the middle column

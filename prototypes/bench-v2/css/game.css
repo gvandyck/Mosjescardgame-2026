@@ -221,3 +221,12 @@ html[data-anim=off] #popup .popup { animation: none; }
 .dice .die.hit { border-color: #ffd166; box-shadow: 0 0 14px rgba(255,209,102,.5); }
 .pickbtn.dim { opacity: .45; }
 .pickbtn .btn.small { display: block; margin: 6px auto 0; }
+
+/* Desktop face-off: the pop-up sits in the zone right of the Actives (between them and the LOG tab), the board stays in
+   view under a light dim. The stage is always >= 1920 stage px wide, so the zone's centre is 75vw + 27 px·k
+   (padding-left 50vw + 54 px·k, centred in what is left); sizes scale with the board (--k from js/ui/popups.js). */
+#popup .popup.side { background: rgba(8,6,14,.2); padding: 0 0 calc(120px * var(--k)) calc(50vw + 54px * var(--k)); gap: calc(16px * var(--k)); }
+#popup .popup.side .pcard { border-radius: calc(300px * var(--k) / 27.5 * 1.5); }
+#popup .popup.side .pcard .mc { --cw: calc(300px * var(--k)); }
+#popup .popup.side .pcap { max-width: calc(400px * var(--k)); padding: 16px 22px 12px; }
+#popup .popup.side .pcap b { font-size: 17px; }

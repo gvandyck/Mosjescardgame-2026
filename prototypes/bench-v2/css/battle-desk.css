@@ -90,19 +90,15 @@
   position: absolute; left: 0; bottom: 0; padding: 0; border: 0; background: none; border-radius: 10px; cursor: pointer;
   transform-origin: 50% 100%;
   transform: translate(calc(-50% + var(--x) + var(--nudge, 0px)), var(--d)) rotate(var(--r));
-  transition: transform calc(var(--dur-micro) * var(--fx-k, 1)) var(--ease-out);
+  transition: transform calc(var(--dur-lift) * var(--fx-k, 1)) var(--ease-out);
 }
 .dcard .mc { box-shadow: 0 14px 30px rgba(0,0,0,.55); }
 /* Lifted: straight up out of the fan, bigger (230 → 280), on top; the neighbours slide 52 px apart. */
 .dcard.lift, .dcard:focus-visible { transform: translate(calc(-50% + var(--x)), -6px) rotate(0deg) scale(1.2174); z-index: 100 !important; }
 .dcard:is(.lift, :focus-visible) ~ .dcard { --nudge: 52px; }
 .dcard:has(~ .dcard:is(.lift, :focus-visible)) { --nudge: -52px; }
-@media (hover: hover) {
-  .dcard:hover { transform: translate(calc(-50% + var(--x)), -6px) rotate(0deg) scale(1.2174); z-index: 100 !important; }
-  .dcard:hover ~ .dcard { --nudge: 52px; }
-  .dcard:has(~ .dcard:hover) { --nudge: -52px; }
-}
-#app.desk .dhand .handbtn.dim:is(.lift, :focus-visible, :hover) { opacity: .9; }
+/* The mouse lift is .lift too, set by js/ui/desk-hover.js from the fan's resting layout (no :hover: it followed the moving card and flickered). */
+#app.desk .dhand .handbtn.dim:is(.lift, :focus-visible) { opacity: .9; }
 html[data-anim=off] .dcard { transition: none; }
 @media (prefers-reduced-motion: reduce) { .dcard { transition: none; } }
 
@@ -122,3 +118,17 @@ html[data-anim=off] .dcard { transition: none; }
 .dlog-h { margin: 14px 0 4px; font: 800 11px/1 var(--font-head); letter-spacing: .16em; text-transform: uppercase; color: var(--ui-faint); }
 .ddrawer .dlog section:first-child .dlog-h { margin-top: 0; }
 .dlog-none { margin: 0; color: var(--ui-faint); font-size: 14px; }
+
+/* ---------- Drag a Mosje from the hand onto de Bank (js/ui/desk-drag.js) ---------- */
+#app.desk .dcard { touch-action: none; }
+#app.desk .dcard.dragsrc { opacity: .25; }
+#app.dragging, #app.dragging * { cursor: grabbing; }
+#app .ddrag { position: fixed; z-index: 60; pointer-events: none; --hw: 230px;
+  transform: translate(-50%, -55%) scale(calc(var(--k, 1) * 1.05)) rotate(-3deg); }
+#app .ddrag .mc { box-shadow: 0 24px 48px rgba(0,0,0,.6); }
+#app .ddrag.back { transition: translate var(--dur-lift) var(--ease-out), opacity var(--dur-lift) var(--ease-out); opacity: .6; }
+/* An empty slot it may go to: the same pulsing mint ring as a target; brighter while the card is over it. */
+#app.desk .tile.empty.target { border-color: transparent; color: var(--ui-accent); box-shadow: 0 0 0 .2em var(--ui-accent); animation: pulse 1.4s ease-in-out infinite; }
+#app.desk .tile.empty.target.over { background: color-mix(in srgb, var(--ui-accent) 16%, transparent); }
+@media (prefers-reduced-motion: reduce) { #app.desk .tile.empty.target { animation: none; } }
+html[data-anim=off] #app.desk .tile.empty.target { animation: none; }
