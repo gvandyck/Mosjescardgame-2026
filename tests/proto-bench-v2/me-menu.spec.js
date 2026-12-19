@@ -59,7 +59,8 @@ for (const [name, viewport, mobile, start] of SIZES) {
       await expect(chip(page)).toHaveAttribute('aria-expanded', 'false');
       await expect(chip(page)).toBeFocused();
       await chip(page).click();
-      await page.mouse.click(viewport.width / 2, viewport.height - 200);
+      const box = await menu(page).boundingBox();   // just under the menu (it grew a Friends line, 19 Dec)
+      await page.mouse.click(viewport.width / 2, box.y + box.height + 24);
       await expect(menu(page)).toHaveCount(0);
 
       // Profile opens your profile and closes the menu.
