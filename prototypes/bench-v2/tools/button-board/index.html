@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bench v2 buttons: one set (proposal)</title>
+<link rel="stylesheet" href="../../css/mosjes-ui.css">
+<link rel="stylesheet" href="buttons-proposal.css">
+<style>
+  html { background: var(--ui-bg-base); }
+  body { margin: 0; background: var(--ui-bg); background-attachment: fixed; color: var(--ui-text); font-family: var(--font-body); }
+  main { max-width: 1760px; margin: 0 auto; padding: 48px 40px 80px; }
+  h1 { font: 800 42px/1.05 var(--font-head); margin: 0 0 10px; }
+  h2 { font: 800 30px/1.1 var(--font-head); margin: 0 0 6px; }
+  h3 { font: 800 12px/1 var(--font-head); letter-spacing: .16em; text-transform: uppercase; color: var(--ui-faint); margin: 0 0 12px; }
+  p.lead { font-size: 17px; line-height: 1.5; color: var(--ui-muted); max-width: 900px; margin: 0 0 8px; }
+  section { margin-top: 56px; }
+  .tag { display: inline-block; padding: 6px 12px; border-radius: 999px; background: var(--ui-panel-strong); font: 800 12px/1 var(--font-head); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 14px; }
+  .tag.rec { background: color-mix(in srgb, var(--ui-accent) 22%, transparent); color: var(--ui-accent); }
+
+  /* the mess */
+  .mess { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-top: 20px; }
+  .mess figure { margin: 0; padding: 14px; border-radius: 18px; background: rgba(255,255,255,.04); display: flex; flex-direction: column; gap: 10px; }
+  .mess .im { min-height: 70px; display: flex; align-items: center; justify-content: flex-start; }
+  .mess img { max-width: 100%; max-height: 90px; display: block; }
+  .mess figcaption { font-size: 13px; line-height: 1.4; color: var(--ui-muted); }
+  .mess figcaption b { color: var(--ui-text); font-family: var(--font-head); }
+  .live3 { display: grid; grid-template-columns: 1.4fr 1fr 1.1fr; gap: 14px; margin-top: 18px; }
+  .live3 img { width: 100%; border-radius: 14px; display: block; }
+  .count { display: flex; gap: 14px; margin-top: 18px; flex-wrap: wrap; }
+  .count div { padding: 16px 20px; border-radius: 18px; background: rgba(255,255,255,.05); min-width: 160px; }
+  .count b { display: block; font: 800 40px/1 var(--font-head); }
+  .count span { font-size: 13px; color: var(--ui-muted); }
+
+  /* an option */
+  .opt { margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .world { padding: 26px; border-radius: 24px; background: rgba(255,255,255,.04); display: flex; flex-direction: column; gap: 22px; }
+  .world.battle { background: radial-gradient(ellipse 120% 60% at 50% 100%, rgba(70,130,255,.12), transparent 70%), rgba(255,255,255,.03); }
+  .world.light { background: linear-gradient(180deg, #ffffff, #eeedf5); color: #17141f; }
+  .world.light h3 { color: #6a6582; }
+  .world h4 { font: 800 20px/1 var(--font-head); margin: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .lab { width: 100%; font: 700 12px/1.3 var(--font-body); color: var(--ui-faint); margin-top: -4px; }
+  .world.light .lab { color: #6a6582; }
+
+  /* in-context mocks */
+  .ctx { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 18px; margin-top: 18px; }
+  .hero { position: relative; height: 300px; border-radius: 24px; overflow: hidden; background: #000; }
+  .hero img { position: absolute; right: 0; top: -40%; width: 70%; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #000 30%, transparent 70%); }
+  .hero .in { position: absolute; z-index: 1; left: 28px; bottom: 26px; display: flex; flex-direction: column; gap: 14px; }
+  .hero .in b { font: 800 34px/1 var(--font-head); }
+  .corner { position: relative; height: 300px; border-radius: 24px; background: radial-gradient(ellipse 100% 70% at 50% 100%, rgba(70,130,255,.18), transparent 70%), #0c0b11; display: flex; align-items: flex-end; justify-content: flex-end; padding: 26px; box-sizing: border-box; gap: 12px; }
+  .corner .who { position: absolute; left: 26px; bottom: 30px; font: 800 22px/1 var(--font-head); color: var(--ui-accent); }
+  .menu { border-radius: 24px; background: #16131f; padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+  .menu .top { display: flex; justify-content: space-between; align-items: center; }
+  .menu .top b { font: 800 26px/1 var(--font-head); }
+  .menu .seg { display: flex; } .menu .seg button { flex: 1; }
+  .menu .b.full { width: 100%; }
+
+  @media (max-width: 700px) {
+    main { padding: 28px 16px 60px; }
+    h1 { font-size: 30px; } h2 { font-size: 24px; }
+    .opt, .ctx, .live3 { grid-template-columns: 1fr; }
+    .mess { grid-template-columns: 1fr 1fr; }
+    .world { padding: 18px; }
+    .corner { height: 200px; } .corner .who { top: 26px; bottom: auto; } .hero { height: 260px; } .hero img { width: 100%; top: -10%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>One button set for Bench v2</h1>
+  <p class="lead">Proposal, 19 December. Nothing in the game has changed yet. Top: how the buttons look live today. Below: two ways to make them one set. Pick one, and it goes into every screen.</p>
+
+  <section>
+    <span class="tag">Live today</span>
+    <h2>31 different button looks</h2>
+    <p class="lead">I opened every screen at 1920×1080 and on a phone and measured each button's colour, shape and size. Many screens gave their buttons their own colour instead of using the shared one, so they drifted apart.</p>
+    <div class="count">
+      <div><b>31</b><span>different looks</span></div>
+      <div><b>7</b><span>colours for the main button<br>(red, mint, gold, pale gold, white, green, rare gold)</span></div>
+      <div><b>4</b><span>ways to show "chosen"<br>(mint, pale mint, white, grey)</span></div>
+      <div><b>10</b><span>places with a colour typed in<br>by hand instead of a shared name</span></div>
+    </div>
+    <div class="live3">
+      <img src="current/home-play.png" alt="Home: red Play, dark Vs bot and Auto battle">
+      <img src="current/end-turn.png" alt="Battle: bright mint End turn with glow">
+      <img src="current/battle-menu.png" alt="Battle menu: pale mint chosen parts, grey Stop and go Home">
+    </div>
+    <div class="mess">
+      <figure><div class="im"><img src="current/play.png"></div><figcaption><b>Play</b> · Home. Obby red with a red glow.</figcaption></figure>
+      <figure><div class="im"><img src="current/spin.png"></div><figcaption><b>Spin</b> · Home, Level. Its own gold, typed in by hand.</figcaption></figure>
+      <figure><div class="im"><img src="current/vs-bot.png"></div><figcaption><b>Vs bot</b> · Home. Pure white text, a different grey than other secondaries.</figcaption></figure>
+      <figure><div class="im"><img src="current/edit-deck.png"></div><figcaption><b>Edit deck</b> · the normal secondary.</figcaption></figure>
+      <figure><div class="im"><img src="current/sell-cards.png"></div><figcaption><b>Sell cards</b> · Collection. Gold text on a gold tint.</figcaption></figure>
+      <figure><div class="im"><img src="current/slab-raw.png"></div><figcaption><b>Slab a raw card</b> · fainter fill and grey text: looks switched off.</figcaption></figure>
+      <figure><div class="im"><img src="current/display-case.png"></div><figcaption><b>Get a display case</b> · Profile. Grey text again.</figcaption></figure>
+      <figure><div class="im"><img src="current/decline.png"></div><figcaption><b>Decline</b> · Market. No fill, grey text.</figcaption></figure>
+      <figure><div class="im"><img src="current/send-disabled.png"></div><figcaption><b>Send to grading</b>, switched off · a see-through red: still looks red.</figcaption></figure>
+      <figure><div class="im"><img src="current/express-disabled.png"></div><figcaption><b>Express</b>, switched off · almost the same as an "on" grey button.</figcaption></figure>
+      <figure><div class="im"><img src="current/chip-on.png"></div><figcaption><b>All</b> (chosen filter) · solid white pill.</figcaption></figure>
+      <figure><div class="im"><img src="current/seg-mint.png"></div><figcaption><b>Wait for a tap</b> (chosen) · battle menu: pale mint.</figcaption></figure>
+      <figure><div class="im"><img src="current/menu-icon.png"></div><figcaption><b>Menu</b> · battle. The only button with an outline.</figcaption></figure>
+      <figure><div class="im"><img src="current/close-x.png"></div><figcaption><b>Close ×</b> · darker than everything else, with a shadow.</figcaption></figure>
+      <figure><div class="im"><img src="current/back.png"></div><figcaption><b>Back to the Shop</b> · ghost button with an arrow.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="opt-a">
+    <span class="tag">Option A · the styleguide as written</span>
+    <h2>Two colours, one button</h2>
+    <p class="lead">The main button is Obby red outside battle and mint in battle, as the styleguide says (red means damage in battle). Everything else is exactly the same everywhere: shape, sizes, glow, the grey of the second button, how "chosen" and "off" look. Gold, white and green main buttons go away.</p>
+    <div class="bs opt-a" data-set></div>
+  </section>
+
+  <section id="opt-b">
+    <span class="tag rec">Option B · recommended</span>
+    <h2>One white main button, everywhere</h2>
+    <p class="lead">The main button is bright white with dark text on every screen, battle included. Colours only ever mean something: mint = you, orange = them, red = damage, gold = coins, and Obby red stays on the logo, headers and packs. The cards stay the brightest, most colourful thing on screen. This changes one styleguide rule ("primary buttons are Obby red").</p>
+    <div class="bs opt-b" data-set></div>
+  </section>
+</main>
+<template id="set">
+  <div class="opt">
+    <div class="world">
+      <h4>Outside battle</h4>
+      <div><h3>Main · large / normal / small</h3><div class="row"><button class="b primary l">Play</button><button class="b primary">Buy 1 pack</button><button class="b primary s">Claim</button></div></div>
+      <div><h3>Second · quiet · danger</h3><div class="row"><button class="b">Vs bot</button><button class="b">Edit deck</button><button class="b quiet">Decline</button><button class="b danger">Remove listing</button></div></div>
+      <div><h3>Off (can't press yet)</h3><div class="row"><button class="b primary l" disabled>Send to grading</button><button class="b" disabled>Express</button></div><div class="lab">One look for every switched-off button: no colour, faint text. Never confused with a grey "on" button.</div></div>
+      <div><h3>Chosen · filters · round icons</h3><div class="row"><div class="seg"><button aria-pressed="true">Dark</button><button>Light</button></div><div class="chips"><button aria-pressed="true">All</button><button>Mosjes</button><button>Piecies</button></div><button class="b icon" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="b icon" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div></div>
+      <div><h3>States: normal · hover · pressed · keyboard · busy</h3><div class="row"><button class="b primary">Buy</button><button class="b primary is-hover">Buy</button><button class="b primary is-press">Buy</button><button class="b primary is-focus">Buy</button><button class="b primary is-load">Buy</button></div><div class="row" style="margin-top:12px"><button class="b">Open</button><button class="b is-hover">Open</button><button class="b is-press">Open</button><button class="b is-focus">Open</button><button class="b is-load">Open</button></div></div>
+      <div class="light" style="margin:6px -26px -26px; padding:22px 26px 26px; border-radius:0 0 24px 24px; background:linear-gradient(180deg,#fff,#eeedf5); color:#17141f; display:flex; flex-direction:column; gap:14px">
+        <h3 style="color:#6a6582;margin:0">Light look (outside battle, same names, light values)</h3>
+        <div class="row"><button class="b primary">Buy 1 pack</button><button class="b">Edit deck</button><button class="b quiet">Decline</button><button class="b" disabled>Express</button><div class="seg"><button aria-pressed="true">Light</button><button>Dark</button></div></div>
+      </div>
+    </div>
+    <div class="world battle">
+      <h4>In battle</h4>
+      <div><h3>Main · large / normal / small</h3><div class="row"><button class="b primary l">End turn</button><button class="b primary">Attack · 60</button><button class="b primary s">Attach</button></div></div>
+      <div><h3>Second · quiet · danger</h3><div class="row"><button class="b">Log</button><button class="b">Retreat</button><button class="b quiet">More</button><button class="b danger">Give up</button></div></div>
+      <div><h3>Off (can't press yet)</h3><div class="row"><button class="b primary l" disabled>End turn</button><button class="b" disabled>Retreat</button></div></div>
+      <div><h3>Chosen · round icons</h3><div class="row"><div class="seg"><button>Normal</button><button aria-pressed="true">Fast</button><button>Off</button></div><button class="b icon" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div></div>
+    </div>
+  </div>
+  <div class="ctx">
+    <div class="hero"><img src="../../../../assets/mosje-art/gandoe-the-destroyer.jpg" alt=""><div class="in"><b>Battle</b><div class="row"><button class="b primary l">Play</button><button class="b l">Vs bot</button><button class="b l">Auto battle</button></div></div></div>
+    <div class="corner battle"><span class="who">Your turn</span><button class="b icon" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button><button class="b primary l" style="min-width:220px">End turn</button></div>
+    <div class="menu battle"><div class="top"><b>Menu</b><button class="b icon" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div><h3>Pop-ups</h3><div class="seg"><button>Wait for a tap</button><button aria-pressed="true">Close by themselves</button></div></div>
+      <div><h3>Animations</h3><div class="seg"><button>Normal</button><button aria-pressed="true">Fast</button><button>Off</button></div></div>
+      <button class="b full">Stop and go Home</button><button class="b quiet full s">More</button></div>
+  </div>
+</template>
+<script>
+  for (const host of document.querySelectorAll('[data-set]')) host.append(document.getElementById('set').content.cloneNode(true));
+  document.querySelectorAll('.world.battle, .corner.battle, .menu.battle').forEach((e) => e.classList.add('battle'));
+</script>
+</body>
+</html>

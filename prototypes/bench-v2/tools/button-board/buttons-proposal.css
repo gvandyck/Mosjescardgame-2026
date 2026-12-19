@@ -1,0 +1,73 @@
+/* Bench v2 button set: PROPOSAL (19 Dec 2026, not live). One component, colours only from named tokens.
+   Named by job, not by colour (Apple's dark-mode rule: "semantic colours"), so light mode and battle swap the values, never the classes.
+   Option A: primary = Obby red outside battle, mint in battle (the styleguide as written), same shape everywhere.
+   Option B: primary = bright white everywhere; colour is kept for meaning (mint you, orange them, red damage, gold coins). */
+
+/* ---------- shared: shape, sizes, the non-primary levels ---------- */
+.bs {
+  --b-h-l: 56px; --b-h-m: 44px; --b-h-s: 36px;
+  --b-r: 14px;
+  --b-pad-l: 28px; --b-pad-m: 20px; --b-pad-s: 14px;
+  --b-font-l: 800 18px/1 var(--font-head); --b-font-m: 800 15px/1 var(--font-head); --b-font-s: 700 13px/1 var(--font-head);
+
+  --b-2nd-bg: rgba(255,255,255,.14);   --b-2nd-text: var(--ui-text);      /* secondary: clearly ON, full white text */
+  --b-2nd-hover: rgba(255,255,255,.2);
+  --b-quiet-text: var(--ui-muted);     --b-quiet-hover: rgba(255,255,255,.07);
+  --b-danger-bg: color-mix(in srgb, var(--ui-danger) 18%, transparent); --b-danger-text: #ffb8c1;
+  --b-off-bg: rgba(255,255,255,.04);   --b-off-text: var(--ui-faint);     /* disabled: no colour at all, flat, faint text */
+  --b-seg-track: rgba(255,255,255,.06);
+  --b-focus: var(--ui-text);
+}
+/* Option A */
+.bs.opt-a { --b-1st-bg: var(--brand-red); --b-1st-text: #fff; --b-1st-glow: 0 6px 24px rgba(190,30,44,.38);
+  --b-seg-on-bg: color-mix(in srgb, var(--brand-red) 70%, transparent); --b-seg-on-text: #fff; }
+.bs.opt-a .battle, .bs.opt-a.battle { --b-1st-bg: var(--ui-accent); --b-1st-text: var(--ui-accent-text); --b-1st-glow: 0 6px 24px rgba(124,255,176,.32);
+  --b-seg-on-bg: color-mix(in srgb, var(--ui-accent) 22%, transparent); --b-seg-on-text: var(--ui-accent); }
+/* Option B */
+.bs.opt-b { --b-1st-bg: #f6f4fb; --b-1st-text: #0d0b14; --b-1st-glow: 0 6px 24px rgba(246,244,251,.18);
+  --b-seg-on-bg: rgba(255,255,255,.22); --b-seg-on-text: var(--ui-text); }
+
+/* Light look (outside battle only): the same names get light values */
+.bs .light { --ui-text: #17141f; --ui-muted: #4d4864; --ui-faint: #6a6582; --ui-danger: #c4213a;
+  --b-2nd-text: #17141f; --b-quiet-text: #4d4864; --b-off-text: #9a96ad; --b-focus: #17141f;
+  --b-2nd-bg: rgba(34,24,72,.08); --b-2nd-hover: rgba(34,24,72,.13); --b-quiet-hover: rgba(34,24,72,.06);
+  --b-danger-bg: rgba(196,33,58,.1); --b-danger-text: #a3162d; --b-off-bg: rgba(34,24,72,.04); --b-seg-track: rgba(34,24,72,.06); }
+.bs.opt-a .light { --b-seg-on-bg: var(--brand-red); }
+.bs.opt-b .light { --b-1st-bg: #17141f; --b-1st-text: #fff; --b-1st-glow: 0 6px 20px rgba(23,20,31,.2); --b-seg-on-bg: #fff; --b-seg-on-text: #17141f; }
+
+/* ---------- the button ---------- */
+.bs .b { appearance: none; border: 0; margin: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--b-h-m); padding: 0 var(--b-pad-m); border-radius: var(--b-r); font: var(--b-font-m); letter-spacing: .01em;
+  background: var(--b-2nd-bg); color: var(--b-2nd-text); cursor: pointer; white-space: nowrap; position: relative;
+  transition: background-color calc(var(--dur-micro) * var(--fx-k, 1)) var(--ease-out), transform calc(var(--dur-micro) * var(--fx-k, 1)) var(--ease-out); }
+.bs .b.l { min-height: var(--b-h-l); padding: 0 var(--b-pad-l); font: var(--b-font-l); }
+.bs .b.s { min-height: var(--b-h-s); padding: 0 var(--b-pad-s); font: var(--b-font-s); }
+.bs .b small { font: 700 11px/1 var(--font-body); opacity: .8; letter-spacing: .02em; }
+.bs .b.primary { background: var(--b-1st-bg); color: var(--b-1st-text); box-shadow: var(--b-1st-glow); }
+.bs .b.quiet { background: transparent; color: var(--b-quiet-text); }
+.bs .b.danger { background: var(--b-danger-bg); color: var(--b-danger-text); }
+.bs .b:disabled, .bs .b.is-off { background: var(--b-off-bg); color: var(--b-off-text); box-shadow: none; cursor: not-allowed; }
+.bs .b.icon { width: var(--b-h-m); padding: 0; border-radius: 50%; }
+.bs .b.icon svg { width: 18px; height: 18px; }
+
+/* states (also forced with .is-* so the board can show them side by side) */
+.bs .b:not(:disabled):hover, .bs .b.is-hover { background: var(--b-2nd-hover); }
+.bs .b.primary:not(:disabled):hover, .bs .b.primary.is-hover { background: color-mix(in srgb, var(--b-1st-bg) 88%, #fff); }
+.bs .b.quiet:not(:disabled):hover, .bs .b.quiet.is-hover { background: var(--b-quiet-hover); color: var(--ui-text); }
+.bs .b.danger:not(:disabled):hover, .bs .b.danger.is-hover { background: color-mix(in srgb, var(--ui-danger) 26%, transparent); }
+.bs .b:not(:disabled):active, .bs .b.is-press { transform: scale(.97); filter: brightness(.92); }
+.bs .b:focus-visible, .bs .b.is-focus { outline: 3px solid var(--b-focus); outline-offset: 3px; }
+.bs .b.is-load { color: transparent; pointer-events: none; }
+.bs .b.is-load::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--b-1st-text); border-right-color: transparent; animation: bspin .8s linear infinite; }
+.bs .b:not(.primary).is-load::after { border-color: var(--b-2nd-text); border-right-color: transparent; }
+@keyframes bspin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .bs .b.is-load::after { animation: none; border-right-color: var(--b-1st-text); } .bs .b { transition: none; } }
+
+/* segmented control: one track, the chosen part filled */
+.bs .seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: calc(var(--b-r) + 4px); background: var(--b-seg-track); }
+.bs .seg button { appearance: none; border: 0; min-height: var(--b-h-m); padding: 0 18px; border-radius: var(--b-r); background: transparent; color: var(--ui-muted); font: var(--b-font-m); cursor: pointer; }
+.bs .seg button[aria-pressed=true] { background: var(--b-seg-on-bg); color: var(--b-seg-on-text); }
+/* filter chips are a small segmented control that wraps */
+.bs .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.bs .chips button { appearance: none; border: 0; min-height: var(--b-h-s); padding: 0 14px; border-radius: 999px; background: var(--b-seg-track); color: var(--ui-muted); font: var(--b-font-s); cursor: pointer; }
+.bs .chips button[aria-pressed=true] { background: var(--b-seg-on-bg); color: var(--b-seg-on-text); }
