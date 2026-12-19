@@ -263,7 +263,11 @@
     const c = list[i], mine = Dk().copiesOf(p, cardId), no = (u) => list.findIndex((x) => x.uid === u) + 1;
     if (inDeck(p, c)) return '<p class="cond-deck in">This copy is in your deck.' + (withSend ? ' Grading it takes it out of your deck.' : '') + '</p>';
     if (!withSend) return '<p class="cond-deck">Not in your deck.</p>';
-    const btns = mine.map((u) => '<button class="btn small" data-swap="' + esc(u) + '" data-with="' + esc(c.uid) + '">Swap it in for Copy ' + no(u) + '</button>');
+    const many = mine.length > 2;   // many deck copies (19 Dec): one line of small number tiles, not a wall of "Swap it in for Copy N"
+    const btns = mine.map((u) => '<button class="' + (many ? 'chip' : 'btn small') + '" data-swap="' + esc(u) + '" data-with="' + esc(c.uid) + '"' +
+      (many ? ' aria-label="Swap it in for Copy ' + no(u) + '">' + no(u) : '>Swap it in for Copy ' + no(u)) + '</button>');
+    if (many) return '<div class="cond-deck cd-many"><p>Not in your deck. Swap it in for deck copy:</p><div class="cc-row">' + btns.join('') + '</div>' +
+      (Dk().blocked(p, cardId) ? '' : '<button class="btn small" data-deck-put="' + esc(c.uid) + '">Add this copy to my deck</button>') + '</div>';
     if (!Dk().blocked(p, cardId)) btns.unshift('<button class="btn small" data-deck-put="' + esc(c.uid) + '">Add this copy to my deck</button>');
     return '<div class="cond-deck"><p>Not in your deck.</p>' + btns.join('') + '</div>';
   }
@@ -274,7 +278,8 @@
     const list = Copies.list(p, cardId);
     if (!list.length) return '';
     const i = Math.min(copy | 0, list.length - 1), d = card(cardId), full = withSend && slotsFull(p);   // no spot: Send is off (7 Dec)
-    const tabs = list.length > 1 ? '<div class="cond-copies" role="group" aria-label="Your copies">' + list.map((s, n) =>
+    const CL = global.MosjesCopyList;   // the Collection's viewer: many copies scroll in their own box, grouped (19 Dec)
+    const tabs = withSend && CL ? CL.markup(list, i, (s) => inDeck(p, s)) : list.length > 1 ? '<div class="cond-copies" role="group" aria-label="Your copies">' + list.map((s, n) =>
       '<button class="chip' + (n === i ? ' on' : '') + (inDeck(p, s) ? ' in-deck' : '') + '" data-copy="' + n + '" aria-pressed="' + (n === i) + '">Copy ' + (n + 1) + (FIN_MARK[s.finish] || '') + (inDeck(p, s) ? ' · deck' : '') + '</button>').join('') + '</div>' : '';
     const look = withSend ? '' : '<div class="cond-look cond-look-solo" aria-hidden="true">' +
       R.renderCard(d, { art: global.UI.art(d), width: 'var(--look-w, 160px)', finish: list[i].finish, anim: list[i].finish !== 'normal', condition: list[i].scores }) + '</div>';
@@ -312,7 +317,9 @@
     syncHidden();
     if (onCopy) el._onCopy = onCopy;
     const list = Copies.list(Save.me(), cardId), i = Math.min(copy | 0, Math.max(0, list.length - 1));
+    const was = el.querySelector('.cond-copies'), top = was ? was.scrollTop : null;
     el.innerHTML = condMarkup(Save.me(), cardId, i, true);
+    if (global.MosjesCopyList) global.MosjesCopyList.keep(el.querySelector('.cond-copies'), top);
     gradeCheck(el);
     if (el._onCopy && list[i]) el._onCopy(i, list[i]);
     if (el._condTap) el.removeEventListener('click', el._condTap);
