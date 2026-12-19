@@ -10,7 +10,7 @@
   B.attackValue = (s, p, x) => {
     const c = x.calc, dmg = c.total === null ? (c.range[0] + c.range[1]) / 2 : c.total;
     let v = dmg + (EXTRA[E.attackKey(E.def(s.players[p].active), x.atk)] || 0);
-    if (x.atk.name === 'Headshot' && !s.players[E.other(p)].bench.length) v -= 30;
+    if (x.atk.name === 'Headshot') v += s.players[E.other(p)].bench.length ? E.headshotN(s, p) - 30 : -30;   // 50 with a West in play
     if ((x.atk.name === 'Checklist' || x.atk.name === 'Beatje Maken' || x.atk.name === 'Pakje Openen') && s.players[p].hand.length > 6) v -= 20;
     if (x.atk.name === 'Siësta') v += Math.min(20, s.players[p].active.damage);
     return v;
