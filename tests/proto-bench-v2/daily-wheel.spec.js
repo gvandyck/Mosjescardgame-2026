@@ -182,13 +182,18 @@ for (const [name, use] of [['Phone (Pixel 8 Pro)', PIXEL], ['Desktop 1920x1080',
       const p = await me(page), first = await page.evaluate(() => window.MOSJES_DECK.cards[0]);
       expect(p.daily.wheel).toEqual({ day: '2026-12-10', prize: 'confetti', streak: 7, card: first.id, bonus: true });
       expect(p.copies[first.id].some((c) => c.finish === 'confetti')).toBe(true);
+      // A wheel card is always perfect (Gandalf, 20 Dec): all four parts 10, so it grades Gem Mint 10.
+      const won = p.copies[first.id].filter((c) => c.finish === 'confetti').pop();
+      expect([won.scores.centering, won.scores.corners, won.scores.surface, won.scores.print]).toEqual([10, 10, 10, 10]);
+      expect(await page.evaluate((s) => window.MosjesCopies.gradeOf(s), won.scores)).toBe(10);
+      await expect(page.locator('.wspin .wspin-mint')).toHaveText('Mint 10');
       expect(p.packs.duure).toBe(3);
       await expect(page.locator('.wspin .wspin-card')).toBeVisible();
       await expect(page.locator('.wspin .wspin-bonus')).toContainText('3 Duure packs');
       await expect(page.locator('.wspin [data-wheel-streak]')).toHaveAttribute('data-wheel-streak', '7');
       if (SHOTS) { await page.waitForTimeout(900); await page.screenshot({ path: SHOTS + '/confetti-' + (name.startsWith('Phone') ? 'phone' : 'desktop') + '.png' }); }
       await nice(page);
-      await expect(page.locator('#screen [data-wheel-won]')).toContainText('Today you won a Confetti ' + first.name + ' and 3 Duure packs.');
+      await expect(page.locator('#screen [data-wheel-won]')).toContainText('Today you won a Mint 10 Confetti ' + first.name + ' and 3 Duure packs.');
       expect(errors).toEqual([]);
     });
   });

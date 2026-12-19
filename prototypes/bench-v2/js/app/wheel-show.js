@@ -124,7 +124,7 @@
     if (coins) big = coin + '<b data-count="' + coins + '">+' + coins + '</b>';
     else if (p.kind === 'card') {
       const k = Face().card(w.card);
-      big = '<b>Confetti!</b>';
+      big = '<b>Confetti!</b><span class="wspin-mint">Mint 10</span>';
       sub = (k && global.MosjesCards ? '<span class="wspin-card">' + global.MosjesCards.renderCard(k, { art: global.MosjesStore.art(k.art), width: '150px', finish: p.finish, anim: true }) + '</span>' : '');
     } else big = '<b>' + p.count + (p.pack === 'duure' ? ' Duure packs!' : ' packs!') + '</b>';
     const link = to ? '<button type="button" class="btn big" data-wspin="go" data-to="' + to + '"' +
