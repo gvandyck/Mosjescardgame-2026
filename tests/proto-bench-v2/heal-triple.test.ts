@@ -22,11 +22,7 @@ describe('Heal cards heal 3× (18 Dec 2026)', () => {
     expect(dmg(s)).toBe(20);
     expect(text('ronald-kip')).toContain('remove 60 damage');
   });
-  it('Dikke Jonko (19 Dec): no heal on attach; 30 at the start of your next 3 turns (substance-rework.test.ts)', () => {
-    const s = attach(board({ active: mos('gandoe-destroyer', [], 80), hand: ['dikke-jonko'] }, { active: JEFF() }), 'dikke-jonko');
-    expect(dmg(s)).toBe(80);
-    expect(text('dikke-jonko')).toContain('remove 30 damage');
-  });
+  // Dikke Jonko is a Piecie since 20 Dec 2026 (Doorroken): doorroken.test.ts.
   it('Varkenspootjes: attach to a Binti, remove 90', () => {
     const s = attach(board({ active: mos('binti-sharp-tongue', [], 90), hand: ['varkenspootjes'] }, { active: JEFF() }), 'varkenspootjes');
     expect(dmg(s)).toBe(0);

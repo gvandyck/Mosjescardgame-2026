@@ -107,15 +107,13 @@ describe('Batch 4', () => {
     expect(E.abilities(s, 0).find((a: any) => a.key === 'tezloezoe').ok).toBe(false);
   });
   it('Toploader: your opponent’s Piecies can’t put damage on that Coert; your own still can, and attacks still hit', () => {
-    let s = board({ active: JEFF(), hand: ['straffoe', 'kleine-taks'] }, { active: mos('coert-kasteluck', [], 0, ['toploader']), bench: [mos('flightsim-coert', [], 0, ['toploader'])] });
+    // 20 Dec 2026: Straffoe no longer hurts the opponent (Doorroken); Kleine Taks and Te Hard Gaan test the same rule.
+    let s = board({ active: JEFF(), hand: ['kleine-taks'] }, { active: mos('coert-kasteluck', [], 0, ['toploader']), bench: [mos('flightsim-coert', [], 0, ['toploader'])] });
     s.players[0].active.energy = [{ uid: 'e1', id: 'energy-physical' }];
-    s = play(s, 'straffoe');
-    expect(s.players[1].active.damage).toBe(0);
-    expect(s.players[0].active.damage).toBe(10);
     s = play(s, 'kleine-taks', { target: s.players[1].bench[0].uid });
     expect(s.players[1].bench[0].damage).toBe(0);
-    let own = board({ active: mos('coert-kasteluck', [], 0, ['toploader']), hand: ['straffoe'] }, { active: JEFF() });
-    own = play(own, 'straffoe');
+    let own = board({ active: mos('coert-kasteluck', [], 0, ['toploader']), hand: ['te-hard-gaan'] }, { active: JEFF() });
+    own = play(own, 'te-hard-gaan');
     expect(own.players[0].active.damage).toBe(10);
   });
   it('Pre-order Market: a tool onto a Coert: that player draws 1', () => {

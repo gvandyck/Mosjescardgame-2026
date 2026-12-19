@@ -252,10 +252,24 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 
 ### Dikke Jonko
 
-*#27 · Uncommon · in starter: Sterke Jongens ×1*
+*#152 · Common · in starter: — (20 Dec 2026: "Doorroken", Dikke Jonko → Affoe → Straffoe)*
 
-- **Special Energy** (max 2 per deck) · friends: Gandoe, West, Michelle, Chris, Cless
-- When you attach this to a Gandoe, West, Michelle, Chris or Cless: at the start of your next 3 turns, remove 30 damage from it.
+- **Piecie · Substance** · cost 2 (max 2 per deck) · anyone can play it
+- Remove 40 damage from one of your Mosjes. Search your deck for an Affoe and put it in your hand. Shuffle your deck.
+
+### Affoe
+
+*#153 · Common · new 20 Dec 2026 · no picture yet*
+
+- **Piecie · Substance** · cost 1 (max 2 per deck)
+- Remove 20 damage from one of your Mosjes. Search your deck for a Straffoe and put it in your hand. Shuffle your deck.
+
+### Straffoe
+
+*#154 · Common · changed 20 Dec 2026*
+
+- **Piecie · Substance** · cost 0 (max 2 per deck)
+- Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 10 damage from one of your Mosjes.
 
 ### Varkenspootjes
 

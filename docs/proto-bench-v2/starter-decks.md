@@ -30,8 +30,7 @@ Weakness (+20) follows Physical > Digital > Creative > Physical. Counted over al
 **Energy (13)**
 - 8× Physical Energy (Lichten Uit needs P P)
 - 3× Creative Energy
-- 1× Kannetje Melk
-- 1× Dikke Jonko (Gandoe or Michelle)
+- 2× Kannetje Melk (20 Dec 2026: was 1× Kannetje Melk + 1× Dikke Jonko; Jonko is a Piecie now)
 
 **Piecies (7)**
 - 1× Protein Shake

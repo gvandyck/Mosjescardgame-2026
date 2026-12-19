@@ -208,10 +208,19 @@ Favourite of: Everyone (Ronald cooks).
 When you attach this: remove 20 damage from that Mosje.
 
 ### Dikke Jonko
-Special Energy · deck max 2 · ◆ Uncommon · 1× in deck
+Piecie · Substance · cost 2 · deck max 2 · ● Common (20 Dec 2026: Doorroken, stage 1 of 3)
 
-Favourite of: Gandoe, West, Michelle, Chris, Cless.
-When you attach this to a Gandoe, West, Michelle, Chris or Cless: at the start of your next 3 turns, remove 30 damage from it.
+Remove 40 damage from one of your Mosjes. Search your deck for an Affoe and put it in your hand. Shuffle your deck.
+
+### Affoe
+Piecie · Substance · cost 1 · deck max 2 · ● Common · new 20 Dec 2026, no picture yet (stage 2 of 3)
+
+Remove 20 damage from one of your Mosjes. Search your deck for a Straffoe and put it in your hand. Shuffle your deck.
+
+### Straffoe
+Piecie · Substance · cost 0 · deck max 2 · ● Common · changed 20 Dec 2026 (stage 3 of 3)
+
+Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 10 damage from one of your Mosjes.
 
 ### Varkenspootjes
 Special Energy · deck max 2 · ◆ Uncommon · 1× in deck
@@ -487,7 +496,7 @@ Damage can't be put on Benched Mosjes.
 - **Cards and Energy:** Youri draws 1 from the Bench, Ff Haaltje Nemen draws 1 on a KO, Coert attaches Energy back from the discard pile.
 - **Moving:** retreat (paid in Energy), Arcade (free retreat for Digital), Youri's bonus for moving up this turn, Ronald's "can't retreat" lock.
 - **Luck:** Kan het?! and Hocus Pocus roll a die.
-- **Friend links:** Special Energies that favour named friends (Dikke Jonko, Varkenspootjes), Bowie & Stormey extra for Gandoe or Michelle.
+- **Friend links:** Special Energies that favour named friends (Varkenspootjes; Dikke Jonko is a Piecie for anyone since 20 Dec 2026), Bowie & Stormey extra for Gandoe or Michelle.
 - Not in the game yet: status effects like sleep or poison (the only lock is Ronald's can't-retreat), discard or hand disruption, searching the deck, switching the opponent's Active, evolutions or levels, more than one Place effect at a time.
 
 ## What the 46 NEW cards add

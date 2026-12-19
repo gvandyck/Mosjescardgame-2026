@@ -48,7 +48,10 @@ const inSets = SETS.flat();
 
 describe('Bench card numbers per set', () => {
   it('numbers run #1 to the last card with no gaps or doubles', () => {
-    expect(cards.map((c: any) => c.number)).toEqual(cards.map((_: any, i: number) => i + 1));
+    // 20 Dec 2026 (Doorroken): Dikke Jonko (#101) and Straffoe (#129) moved to the end next to Affoe; their old numbers stay empty.
+    const EMPTY = [101, 129];
+    const all = Array.from({ length: cards[cards.length - 1].number }, (_: any, i: number) => i + 1).filter((n) => !EMPTY.includes(n));
+    expect(cards.map((c: any) => c.number)).toEqual(all);
   });
   it('#001 The Protector, #002 DJ 80/20, then every Mosje with its key cards, in order', () => {
     expect(cards.slice(0, inSets.length).map((c: any) => c.id)).toEqual(inSets);

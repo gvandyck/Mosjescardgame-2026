@@ -15,7 +15,7 @@ test('a Mosje with Larry on it shows the turns left; with a tool too, both badge
     const a = E.toPlay({ uid: 'm1', id: 'gandoe-destroyer' }), b = E.toPlay({ uid: 'm2', id: 'michelle-iron-tuk' });
     a.damage = 40; a.subs = [{ uid: 'c1', id: 'larry-zegeltje', left: 2 }];
     b.tools = [{ uid: 'c2', id: 'malibu-cola', left: 3 }];
-    b.energy = [{ uid: 'c3', id: 'dikke-jonko', left: 1 }, { uid: 'c4', id: 'energy-physical' }];
+    b.energy = [{ uid: 'c3', id: 'energy-physical' }, { uid: 'c4', id: 'energy-physical' }];
     s.players[0].active = a; s.players[0].bench = [b];
     document.body.innerHTML = '<div id="t" style="position:fixed;inset:0;z-index:9999;background:#15131a;display:flex;gap:40px;align-items:center;justify-content:center">' +
       UI.tile(s, a, { width: '300px' }) + UI.tile(s, b, { width: '300px' }) + '</div>';

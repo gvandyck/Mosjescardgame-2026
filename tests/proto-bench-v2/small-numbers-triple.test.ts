@@ -165,11 +165,7 @@ describe('(c) direct damage on the opponent is 3×', () => {
     expect(s.players[1].active.damage).toBe(30);
     expect(text('warm-kannetje-melk')).toContain("Put 30 damage on your opponent's Active.");
   });
-  it('Straffoe: 40 on their Active (19 Dec), still 10 on yours', () => {
-    const s = play(board({ active: mos('jeffrey-strongman'), hand: ['straffoe'] }, { active: FOE() }), 'straffoe');
-    expect([s.players[1].active.damage, s.players[0].active.damage]).toEqual([40, 10]);
-    expect(text('straffoe')).toBe("Put 40 damage on your opponent's Active. Put 10 damage on your Active.");
-  });
+  // Straffoe changed on 20 Dec 2026 (Doorroken): doorroken.test.ts.
   it('Aansteker: still 20 on the attacking Mosje (kept, for balance)', () => {
     let s = attack(board({ active: mos('jeffrey-strongman'), hand: ['aansteker'] }, { active: mos('gandoe-destroyer', ['P']) }, { current: 1 }), 0);
     s = respond(s, 'aansteker');

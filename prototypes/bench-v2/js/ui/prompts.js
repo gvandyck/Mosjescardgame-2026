@@ -71,6 +71,8 @@
     stepchart: ['Stepchart', 'The top 3 cards of your deck. Pick the one to put on top.'],
     stepchart2: ['Stepchart', 'Pick the card to put second.'],
     magicprompt: ['MagicPrompt', 'Pick a tool from your deck. It goes into your hand.'],
+    'dikke-jonko': ['Dikke Jonko', 'Pick an Affoe from your deck. It goes into your hand.'],
+    affoe: ['Affoe', 'Pick a Straffoe from your deck. It goes into your hand.'],
     'zwoele-ming-power': ['Zwoele Ming Power', 'Pick a Place from your deck. It goes into your hand.'],
     'night-vision': ['Night Vision', 'Their hand.'],
     minimap: ['Minimap', 'The top 3 cards of your deck. Pick the one to put on top.'],

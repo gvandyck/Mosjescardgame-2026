@@ -19,40 +19,15 @@ const bd = (p0: any, p1: any) => board({ deck: DECK, ...p0 }, { deck: DECK, ...p
 
 describe('Substance rework: card texts', () => {
   const t = (id: string) => E.def(id).text;
-  it('the multi-turn five say "next 3 turns"', () => {
-    expect(t('dikke-jonko')).toBe('When you attach this to a Gandoe, West, Michelle, Chris or Cless: at the start of your next 3 turns, remove 30 damage from it.');
+  it('the multi-turn four say "next 3 turns" (Dikke Jonko is a one-off Piecie since 20 Dec: doorroken.test.ts)', () => {
     expect(t('malibu-cola')).toBe('Attach. During your next 3 turns, if this Mosje has damage on it, its attacks do +30. Then discard this.');
     expect(t('larry-zegeltje')).toBe('Put this on one of your Mosjes. At the start of your next 3 turns, roll 1 die for it. 1–2: put 10 damage on it. 3–4: remove 30 damage from it. 5–6: remove 50 damage from it and draw 1. Then discard this.');
     expect(t('stripje-bennies')).toBe('Put this on one of your Mosjes. At the start of your next 3 turns: put 10 damage on it and draw 1 (the first time: draw 2). Then discard this.');
     expect(t('grammetje-pieter')).toBe('Put this on one of your Mosjes. At the start of your next 3 turns, roll 1 die for it. 1–3: put 10 damage on it. 4–6: remove 40 damage from it. Then discard this.');
   });
-  it('the one-off three are smaller', () => {
-    expect(t('straffoe')).toBe('Put 40 damage on your opponent\'s Active. Put 10 damage on your Active.');
+  it('the one-offs are smaller (Straffoe changed on 20 Dec: doorroken.test.ts)', () => {
     expect(t('ff-haaltje-nemen')).toBe('Your opponent\'s turn, when your Active is Knocked Out: draw 1.');
     expect(t('sleutelpuntje')).toBe('Your Active\'s attacks do +60 this turn. At the end of your turn, put 20 damage on it.');
-  });
-});
-
-describe('Dikke Jonko: heals 30 at the start of your next 3 turns, the Energy stays', () => {
-  it('no heal on attach; 30 on each of the next 3 turns; then it is plain Energy', () => {
-    const g = GANDOE(); g.damage = 100;
-    let s = bd({ active: g, hand: ['dikke-jonko'] }, { active: MING() });
-    s = E.apply(s, { type: 'attach', uid: s.players[0].hand[0].uid, target: g.uid });
-    expect(s.players[0].active.damage).toBe(100);
-    expect(s.players[0].active.energy.find((e: any) => e.id === 'dikke-jonko').left).toBe(3);
-    s = nextTurn(s); expect(s.players[0].active.damage).toBe(70);
-    s = nextTurn(s); expect(s.players[0].active.damage).toBe(40);
-    s = nextTurn(s); expect(s.players[0].active.damage).toBe(10);
-    s = nextTurn(s); expect(s.players[0].active.damage).toBe(10);
-    expect(ids(s.players[0].active.energy)).toContain('dikke-jonko');   // the Energy stays
-    expect(log(s)).toMatch(/Dikke Jonko: .* heals 30 \(2 turns left\)/);
-  });
-  it('a non-fan gets no heal', () => {
-    const m = MING(); m.damage = 50;
-    let s = bd({ active: m, hand: ['dikke-jonko'] }, { active: GANDOE() });
-    s = E.apply(s, { type: 'attach', uid: s.players[0].hand[0].uid, target: m.uid });
-    s = nextTurn(s);
-    expect(s.players[0].active.damage).toBe(50);
   });
 });
 
@@ -143,12 +118,6 @@ describe('Grammetje Pieter: roll each turn, 3 turns', () => {
 });
 
 describe('One-off Substances, smaller', () => {
-  it('Straffoe: 40 on their Active, 10 on yours', () => {
-    let s = bd({ active: GANDOE(), hand: ['straffoe'] }, { active: MING() });
-    s = play(s, 'straffoe');
-    expect(s.players[1].active.damage).toBe(40);
-    expect(s.players[0].active.damage).toBe(10);
-  });
   it('Sleutelpuntje: +60 this turn, then 20', () => {
     let s = bd({ active: GANDOE(), hand: ['sleutelpuntje'] }, { active: MING() });
     s = play(s, 'sleutelpuntje');
