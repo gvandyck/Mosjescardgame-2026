@@ -190,29 +190,16 @@ html[data-anim=off] #popup .popup { animation: none; }
 .panel.leave { gap: 12px; max-width: 420px; }
 
 /* DJ 80/20's reroll: the dice as big buttons (a hit glows). */
-/* "Roll again?" (DJ 80/20, Draaitafels, Lucky Cóin), redone 19 Dec 2026 ("whats selected, what to pick... too much").
-   Order: small label · title · rules (quiet) · NOW + big result · dice · one line about the picked die · Keep / Roll. Buttons: mosjes-ui.css. */
+/* The reroll pop-up (DJ 80/20, Draaitafels, Lucky Cóin), 19 Dec 2026 "keep it SIMPLE": name · dice · card text · Cancel / Roll again. Buttons: mosjes-ui.css. */
 .panel.rr-sheet { gap: 0; padding: 24px; }
-.rr-sheet .rr-by { margin: 0 0 6px; font: 800 12px/1.2 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: var(--ui-faint); }
-.rr-sheet .rr-title { margin: 0 0 12px; font: 800 36px/1.05 var(--font-head); color: var(--ui-text); }
-.rr-sheet .rr-src { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ui-muted); }
-.rr-sheet .rr-src b { font-family: var(--font-head); font-weight: 700; color: var(--ui-text); margin-right: 4px; }
-.rr-sheet .rr-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.rr-sheet .rr-row { padding: 6px 10px; border-radius: 10px; font-size: 14px; color: var(--ui-muted); }
-.rr-sheet .rr-row b { font-family: var(--font-head); font-weight: 800; color: var(--ui-text); margin-right: 8px; }
-.rr-sheet .rr-row.now { background: var(--ui-panel-strong); color: var(--ui-text); }
-.rr-sheet .rr-result { margin-top: 24px; display: flex; flex-direction: column; gap: 4px; }
-.rr-sheet .rr-result-why { font: 800 12px/1.2 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: var(--ui-faint); }
-.rr-sheet .rr-result-what { font: 800 22px/1.2 var(--font-head); color: var(--ui-text); }
-.rr-sheet .rr-result-what.num { font-size: 32px; line-height: 1.05; }
-.rr-sheet .rr-dice { display: flex; gap: 10px; margin: 24px 0 10px; }
+.rr-sheet .rr-title { margin: 0; font: 800 36px/1.05 var(--font-head); color: var(--ui-text); }
+.rr-sheet .rr-src { margin: 0 0 24px; font-size: 14px; line-height: 1.45; color: var(--ui-muted); }
+.rr-sheet .rr-dice { display: flex; gap: 10px; margin: 24px 0 16px; }
 .rr-sheet .die { position: relative; width: 64px; height: 64px; border: 0; border-radius: 14px; background: var(--ui-panel); color: var(--ui-faint); font: 800 30px/1 var(--font-head); cursor: pointer; transition: background var(--dur-fast, .15s) ease, transform var(--dur-fast, .15s) ease; }
 .rr-sheet .die.hit { color: var(--ui-accent); }
 .rr-sheet .die:not(:disabled):hover { background: var(--ui-panel-strong); }
 .rr-sheet .die[aria-pressed="true"] { background: var(--seg-on-bg); color: var(--seg-on-text); transform: translateY(-4px); }
-.rr-sheet .die[aria-pressed="true"]::after { content: "↻"; position: absolute; top: -10px; right: -10px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 800 14px/1 var(--font-head); background: var(--ui-bg-base); color: var(--ui-text); }
 .rr-sheet .die:disabled { cursor: default; background: transparent; }
-.rr-sheet .rr-pick { margin: 0 0 24px; font-size: 14px; line-height: 1.45; color: var(--ui-muted); }
 .rr-sheet .rr-btns { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
 .rr-sheet .rr-btns .btn { width: 100%; white-space: normal; }
 @media (prefers-reduced-motion: reduce) { .rr-sheet .die { transition: none; } }
