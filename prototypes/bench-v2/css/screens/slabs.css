@@ -163,7 +163,6 @@
 .cond-head small { color: var(--ui-muted); font-size: 12px; }
 .cond-copies { display: flex; flex-wrap: wrap; gap: 6px; }
 .cond-copies .chip { min-height: 44px; padding: 0 14px; cursor: pointer; }
-.cond-copies .chip.on { background: var(--ui-text); color: var(--ui-accent-text); border-color: transparent; }
 .cond-body { display: flex; gap: 12px; align-items: flex-start; }
 .cond-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .cond-range { margin: 0; font: 700 14px/1.2 var(--font-body); color: var(--ui-muted); }

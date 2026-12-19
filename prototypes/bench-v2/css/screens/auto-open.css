@@ -5,9 +5,8 @@
 .ao-page { display: flex; flex-direction: column; gap: 12px; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 .ao-panel { display: flex; flex-direction: column; align-items: stretch; gap: 14px; width: 100%; max-width: 520px; margin: 0 auto; padding: 18px 16px; border-radius: 18px; box-sizing: border-box; text-align: center; }
 .ao-panel .pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-/* The one button: green = Start, red = Stop. Same size and place in both. */
-.ao-go.btn { width: 100%; min-height: 112px; border: 0; border-radius: 18px; background: var(--ui-up, #6dffb0); color: #07120c; font: 800 34px/1 var(--font-head); letter-spacing: .02em; }
-.ao-go.btn.on { background: #c01f2e; color: #fff; }
+/* The one button: Start = primary (white), Stop = danger. Same size and place in both. Colours: mosjes-ui.css. */
+.ao-go.btn { width: 100%; min-height: 112px; font: 800 34px/1 var(--font-head); letter-spacing: .02em; }
 .ao-note { margin: 0; min-height: 1.4em; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
 .ao-count { margin: 0; font: 800 44px/1.1 var(--font-head); font-variant-numeric: tabular-nums; }
 .ao-count small { display: block; margin-top: 6px; color: var(--ui-muted); font: 700 15px/1.3 var(--font-body); }

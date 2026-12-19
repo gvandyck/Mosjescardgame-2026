@@ -9,10 +9,9 @@
 .bulk-filters { display: flex; flex-direction: column; gap: 10px; flex: none; }
 .bulk-label { margin: 0 0 6px; color: var(--ui-muted); font: 700 11px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
 .bulk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.bulk-chip { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(255,255,255,.07); color: var(--ui-muted);
+.bulk-chip { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--seg-track); color: var(--btn-3-text);
   font: 700 14px/1 var(--font-body); cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
-.bulk-chip:hover { background: rgba(255,255,255,.12); color: var(--ui-text); }
-.bulk-chip.on { background: var(--ui-text); color: var(--ui-accent-text, #14101f); }
+.bulk-chip.on { background: var(--seg-on-bg); color: var(--seg-on-text); }
 .bulk-chip:focus-visible { outline: 2px solid var(--ui-text); outline-offset: 2px; }
 .bulk-pop .bulk-sum { margin: 0; flex: none; padding: 4px 14px; border-radius: 14px; background: rgba(255,255,255,.05); }
 .bulk-pop .bulk-sum div { padding: 9px 0; border-bottom: 0; }

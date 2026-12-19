@@ -27,11 +27,14 @@
 
   /* "50 + Gandoe 20": the damage maths without the attack's own name and the total. */
   const maths = (c) => (c ? c.parts.map(([l, n], i) => (i === 0 ? (n === null ? '20×' : c.either ? n + '/' + (n + c.range[1] - c.range[0]) : String(n)) : (n < 0 ? '− ' + l + ' ' + (-n) : '+ ' + l + ' ' + n))).join(' ') : '');
-  function attackBtn(x, m) {
+  /* Button hierarchy (Gandalf, 19 Dec): only the strongest attack you can use is the main (white) button. */
+  const score = (x) => (x.calc ? (x.calc.total === null ? x.calc.range[1] / 2 : x.calc.total) : 0);
+  UI.bestAttack = (list) => list.filter((x) => x.ok).sort((a, b) => score(b) - score(a))[0] || null;
+  function attackBtn(x, m, best) {
     const c = x.calc, math = c && c.parts.length > 1 ? maths(c) : '';
     const line = [math, x.ok ? '' : why(x, m)].filter(Boolean).join(' · ');
     const ko = c && (c.ko ? '<em>KO</em>' : c.canKo ? '<em>KO?</em>' : '');
-    return '<button class="btn dat' + (x.ok ? ' primary' : '') + '" data-do="attack" data-i="' + x.index + '"' + (x.ok ? '' : ' disabled') + '>' +
+    return '<button class="btn dat' + (x === best ? ' primary' : '') + '" data-do="attack" data-i="' + x.index + '"' + (x.ok ? '' : ' disabled') + '>' +
       '<span class="pips">' + UI.pips(x.atk.cost) + '</span><span class="dat-t"><b>' + esc(x.atk.name) + '</b>' + (line ? '<small>' + esc(line) + '</small>' : '') + '</span>' +
       '<span class="dat-d">' + dmgOf(c) + (ko || '') + '</span></button>';
   }
@@ -44,7 +47,8 @@
     const isActive = m === pl.active;
     const list = isActive ? E.attackInfo(s, v) : benchInfo(s, m, foe);
     let h = '<header><b>' + esc(E.nm(m)) + ' attacks</b>' + (foe ? '<small>vs ' + esc(E.nm(foe)) + ' · ' + E.hpLeft(foe) + ' HP left</small>' : '') + '</header>';
-    h += list.map((x) => attackBtn(x, m)).join('');
+    const best = UI.bestAttack(list);
+    h += list.map((x) => attackBtn(x, m, best)).join('');
     if (isActive) {
       const ri = E.retreatInfo(s, v), rc = ri.ok ? ri.cost : E.retreatCost(m);
       const cost = ri.arcade ? 'free (Arcade)' : ri.circuit ? 'free (Circuit Zandvoort)' : rc + ' Energy';

@@ -7,7 +7,6 @@
 .stage .hint small { display: block; margin-top: 4px; color: var(--ui-muted); font-size: 13px; }
 .pick { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .pick .chip { min-height: 44px; cursor: pointer; }
-.pick .chip.on { border-color: var(--ui-accent); color: var(--ui-accent); }
 .rip-status { margin: 0; min-height: 1.4em; font: 700 14px/1.4 var(--font-head); color: var(--ui-text); }
 .ripgo { min-width: 200px; min-height: 48px; }
 
@@ -63,7 +62,6 @@
 .slabcta { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; border-color: var(--rar-rare); }
 .slabcta p { flex: 1; font-size: 13px; line-height: 1.4; text-align: left; }
 .slabcta p b { color: var(--rar-rare); }
-.btn.slab { background: var(--rar-rare); color: #0d0b14; border-color: transparent; }
 .haul-act { display: flex; gap: 10px; }
 .haul-act .btn { flex: 1; min-height: 54px; font-size: 16px; flex-direction: column; gap: 4px; }
 .haul-act .btn small { font: 600 12px/1 var(--font-body); opacity: .75; }
@@ -100,7 +98,6 @@
 .packs-page .open-hd { order: -2; }
 .pack-auto { order: -1; display: flex; justify-content: flex-end; height: 44px; }
 .pack-auto .btn { min-width: 92px; position: relative; z-index: 4; }
-.pack-auto .btn.on { background: var(--ui-text); color: var(--ui-bg-base); }
 .pack-auto:has(.btn[hidden]) { display: none; }
 @media (max-width: 1099px) {
   #screen .packs-page .open-hd { min-height: 74px; box-sizing: border-box; }   /* the haul's height: nothing below it jumps */

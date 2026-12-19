@@ -13,13 +13,9 @@
 .coll-chips .chip.on, .coll-sort .chip.on, #screen .pick .chip.on, .pick .chip.on { border-color: transparent; }
 
 /* Buttons that were only an outline get a fill */
-.btn.ghost, .hero-ghost { background: var(--ui-panel-strong); }
-.btn.link, .btn.ghost.link { background: transparent; }
 .cz-close { background: var(--ui-panel-strong); }
-.coll-tools .sell-go { background: color-mix(in srgb, var(--ui-coin-fill, var(--ui-coin)) 16%, transparent); }
 
 /* Selected: a solid fill */
-.mk-tabs .chip.on { background: var(--ui-text); border-color: transparent; color: var(--ui-accent-text); }
 .pf-pick-one.on { border-color: transparent; background: color-mix(in srgb, var(--brand-red) 45%, transparent); }
 .deck-mode .cell:has(.deck-ctl.in) .cell-btn { outline: 0; box-shadow: 0 0 18px 2px color-mix(in srgb, var(--ui-accent) 55%, transparent); }
 
@@ -36,6 +32,5 @@ a.dtile:hover, .profile:hover, .mk-tile:hover, .ab-opp:hover { border-color: tra
 /* Something is waiting for you: fill and glow, no striped lines */
 .freebox.ready, .dpacks, #screen .dpacks { border-color: transparent; background: color-mix(in srgb, var(--brand-red) 20%, transparent); }
 .dpacks.none, #screen .dpacks.none { background: var(--ui-panel); }
-.slab-add { border-color: transparent; background: var(--ui-panel); }
-.slab-add:hover { border-color: transparent; background: var(--ui-panel-strong); }
+.slab-add { border-color: transparent; background: var(--btn-2-bg); color: var(--btn-2-text); }
 .cell.new { outline: 0; border-radius: 12px; box-shadow: 0 0 22px 3px color-mix(in srgb, var(--ui-coin-fill, var(--ui-coin)) 50%, transparent); }

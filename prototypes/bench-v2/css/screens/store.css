@@ -67,10 +67,10 @@
 .mk-confirm.buy-pop section { width: 100%; max-width: 340px; background: var(--ui-modal); }
 .mk-confirm.buy-pop .qty-n:focus, .mk-confirm.buy-pop .qty-n:focus-visible { outline: 0; box-shadow: none; background: color-mix(in srgb, var(--ui-coin) 24%, var(--ui-panel-strong)); }   /* no ring: a fill */
 .qty { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; }
-.qty-b, .qty-n { height: 56px; border: 0; background: var(--ui-panel-strong); color: var(--ui-text); font: 800 26px/1 var(--font-head); text-align: center; }
+.qty-b, .qty-n { height: 56px; border: 0; background: var(--btn-2-bg); color: var(--btn-2-text); font: 800 26px/1 var(--font-head); text-align: center; }
 .qty-b { width: 56px; flex: none; border-radius: 50%; cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; }
-.qty-b:hover:not(:disabled), .qty-b:focus-visible { background: color-mix(in srgb, var(--ui-coin) 24%, var(--ui-panel-strong)); }
-.qty-b:disabled { opacity: .35; cursor: not-allowed; }
+.qty-b:hover:not(:disabled), .qty-b:focus-visible { background: var(--btn-2-hover); }
+.qty-b:disabled { background: var(--btn-off-bg); color: var(--btn-off-text); cursor: not-allowed; }
 .qty-n { width: 100px; min-width: 0; padding: 0; border-radius: 16px; }
 /* The pack's x5 deal: one tap sets the number; lit while the number is the deal. Fill and glow, no border. */
 .qty-deal { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; width: fit-content; max-width: 100%;

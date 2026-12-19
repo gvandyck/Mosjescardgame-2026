@@ -23,13 +23,16 @@
     return line('them', name, 'Turn ' + s.turn);
   }
 
+  /* One main button at a time (19 Dec): while an attack can still be used, the attack is the white button and End turn is second. */
+  const canAttack = (s, v) => { try { return E.attackInfo(s, v).some((x) => x.ok); } catch (e) { return false; } };
+
   UI.deskCorners = function (s) {
     const v = UI.st.viewer, me = s.players[v];
     const myTurn = E.inMain(s, v) && !UI.st.pick && !UI.watching();
     const left = '<footer class="bar bottom dbl">' + turnLine(s) + '<div class="dme">' + window.MosjesPics.seat(v, me.name, 'av-bar you') +
       UI.deskKo(me.ko.length, 'Your') + '<small>Deck ' + me.deck.length + ' · Discard ' + me.discard.length + '</small></div></footer>';
     const right = UI.st.auto ? '<button class="btn primary dend" data-do="skip">Skip to the result</button>'
-      : '<button class="btn primary dend" data-do="endTurn"' + (myTurn ? '' : ' disabled') + '>End turn</button>';
+      : '<button class="btn ' + (myTurn && canAttack(s, v) ? '' : 'primary ') + 'dend" data-do="endTurn"' + (myTurn ? '' : ' disabled') + '>End turn</button>';
     return left + right;
   };
 })(window.UI, window.MosjesEngine);

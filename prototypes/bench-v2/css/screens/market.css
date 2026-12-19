@@ -24,7 +24,6 @@
 /* tabs and banners */
 .mk-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
 .mk-tabs .chip { min-height: 44px; padding: 0 16px; text-decoration: none; font-size: 14px; cursor: pointer; }
-.mk-tabs .chip.on { background: var(--ui-panel-strong); border-color: var(--ui-text); color: var(--ui-text); }
 .mk-dot { font-style: normal; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--ui-coin-fill, var(--ui-coin)); color: #0d0b14; font: 800 12px/1 var(--font-body); }
 /* The alert bar (.mk-banner) lives in css/alert-bar.css. A rival's clock (7 Dec): gold, the coin colour. */
 .mk-eye { display: block; color: var(--ui-coin) !important; font-weight: 700; }
@@ -169,7 +168,6 @@
 .mk-confirm section { max-width: 440px; }
 .mk-buybox { display: flex; gap: 16px; align-items: center; text-align: left; margin-top: 10px; }
 .mk-buybox .mk-price { font-size: 22px; }
-.btn.danger { background: var(--ui-danger); }
 
 /* Slab Vault + Condition panel additions */
 .pin.sale { background: var(--brand-red); color: var(--brand-red-text); }

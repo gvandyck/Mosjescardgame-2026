@@ -12,9 +12,8 @@
 .menu-set { display: flex; flex-direction: column; gap: 10px; }
 .menu-set label.fld { letter-spacing: .14em; }
 /* One track per setting; the chosen part lights up */
-.menu-set .seg { flex-wrap: nowrap; gap: 4px; padding: 4px; border-radius: 16px; background: var(--ui-panel); }
-.menu-set .seg button { padding: 0 6px; border: 0; color: var(--ui-muted); }
-.menu-set .seg button.on { background: color-mix(in srgb, var(--ui-accent) 20%, transparent); color: var(--ui-accent); }
+.menu-set .seg { flex-wrap: nowrap; }
+.menu-set .seg button { padding: 0 6px; }
 
 /* More: a quiet line that opens the rest, two by two */
 .menu-more { margin: -12px 0 -8px; }
@@ -27,7 +26,7 @@
 .menu-more .row { padding: 8px 0; }
 .menu-more .row .btn { flex-basis: 40%; }
 .menu-panel .row [data-do=games] { flex-basis: 240px; }   /* a long label: its own line on a phone */
-.menu-more .btn { background: var(--ui-panel); color: var(--ui-muted); font-size: 14px; }
+.menu-more .btn { font-size: 14px; }
 .menu-more .row p { flex: 1 1 100%; padding-top: 4px; text-align: center; font-size: 13px; }
 
 /* ---------- Game over: a reward moment (19 Dec). The result, what you got, the bar filling, a stats row, worn cards ---------- */
