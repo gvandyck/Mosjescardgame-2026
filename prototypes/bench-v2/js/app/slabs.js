@@ -50,7 +50,7 @@
   /* Half grades (Slab Market, 2 Dec): 8.5 is 'NM-MT+'. */
   const labelOf = (g) => (LABEL[g] || (LABEL[Math.floor(g)] ? LABEL[Math.floor(g)] + '+' : ''));
   const PARTS = [['centering', 'Centering', 'is the picture in the middle'], ['corners', 'Corners', 'sharp, no dings'],
-    ['surface', 'Surface', 'no creases'], ['print', 'Print', 'no paint scrapes']];
+    ['surface', 'Surface', 'no scratches or creases'], ['print', 'Print', 'no ink flaws']];
 
   /* ---------- the numbers: a copy's secret report (four scores, the lowest is the grade), in js/app/copies.js ---------- */
   const rollGrade = Copies.rollGrade, rollScores = Copies.rollScores, gradeOf = Copies.gradeOf;
@@ -657,11 +657,12 @@
       finalSlabHtml: slab(made, { width: 'var(--reveal-w)', holo: true }) }));
     MomentFx.run('grade', steps, toResult, { tapSkip: true, passThrough: '[data-do=vault], .app-back' });
   }
-  /* "2 flaws: off-centre, a crease." Every flaw costs 1 point (condition v2, 2 Dec). */
-  const FLAW_WORD = { centering: ['off-centre', 'off-centre'], corners: ['a dinged corner', 'dinged corners'], print: ['a paint scrape', 'paint scrapes'] };
-  const creaseText = (n) => (n < 2 ? 'a small crease' : n < 3 ? 'two small creases' : n < 5 ? 'two creases' : n < 5.5 ? 'two big creases' : 'a bad bend');
+  /* "2 flaws: off-centre, a crease." Every flaw costs 1 point (condition v2, 2 Dec). Words match look v4 (19 Dec):
+     surface 9.5-9 is scratches, creases from 8.5; print is ink flaws. */
+  const FLAW_WORD = { centering: ['off-centre', 'off-centre'], corners: ['a dinged corner', 'dinged corners'], print: ['an ink flaw', 'ink flaws'] };
+  const creaseText = (n) => (n < 1.5 ? 'light scratches' : n < 2 ? 'a small crease' : n < 3 ? 'two small creases' : n < 5 ? 'two creases' : n < 5.5 ? 'two big creases' : 'a bad bend');
   function flawText(sc) {
-    const LIGHT = { corners: 'a scuffed corner', print: 'a thin scrape' };   // a half flaw (20 steps, 6 Dec)
+    const LIGHT = { corners: 'a scuffed corner', print: 'a faint ink speck' };   // a half flaw (20 steps, 6 Dec)
     const bits = Copies.PARTS.map((k) => [k, 10 - Copies.half(sc[k])]).filter((x) => x[1] > 0)
       .map(([k, n]) => (k === 'centering' ? (n > 1 ? 'clearly ' : n < 1 ? 'a hair ' : 'a bit ') + 'off-centre'
         : k === 'surface' ? creaseText(n)   // the size of the creases, not their number (7 Dec)
@@ -719,7 +720,7 @@
       (global.MosjesStudioUI ? global.MosjesStudioUI.button(s) : '') + '<button class="btn big" data-do="how" aria-expanded="false">How grading works</button>' + zoomBtn() + '</div>' +
       '<section class="glass how" hidden><h3>How grading works</h3><ul>' +
       '<li>Every card you own has a secret grade from the moment it is yours. You can’t see it until you slab it.</li>' +
-      '<li>Look at a card first: each flaw you can see (off-centre, a dinged corner, a crease, a paint scrape) takes 1 point off that part, a small one (a scuff, a faint crease) ½ point.</li>' +
+      '<li>Look at a card first: each flaw you can see (off-centre, a dinged corner, a scratch or crease, an ink flaw) takes 1 point off that part, a small one (a scuff, a faint crease) ½ point.</li>' +
       '<li>Sending a card to grading costs from ' + cheapestFee() + ' coins: more for rarer cards (Holo and Confetti cost the same). The copy goes into a clear case, so it leaves your loose cards.</li>' +
       '<li>Grading takes ' + hoursText(GT().hours) + '. Express takes ' + hoursText(GT().expressHours) + ' for ' + GT().expressFee + '× the fee. At most ' + GT().slots + ' cards can be at the grader at once.</li>' +
       '<li>The card is checked on four things: centering, corners, surface and print, each in steps of ½. The lowest score is the grade (9.5·10·10·10 is a 9.5).</li>' +

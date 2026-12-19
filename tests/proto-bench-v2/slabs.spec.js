@@ -364,23 +364,25 @@ test('Condition on the card: flaws show one mark each, a 10 none; every slab rea
     { id: 'h10', cardId: GANDOE, grade: 10, at: 2, cert: 2, finish: 'holo', scores: report(10, 10, 10, 10) },
     { id: 'c10', cardId: 'binti-sharp-tongue', grade: 10, at: 3, cert: 3, finish: 'confetti', scores: report(10, 10, 10, 10) }
   ], slabVault: { featured: 'c10', cert: 3 } });
-  const vars = (sel) => page.locator(sel).first().evaluate((e) => { const c = getComputedStyle(e); return ['--cx', '--k0', '--k1', '--fold'].map((k) => c.getPropertyValue(k).trim()); });
+  // look v4 (19 Dec): centering shift, rounded dinged corners (their own border-radius), creases, ink flaws
+  const look = (sel) => page.locator(sel).first().evaluate((e) => ({ cx: e.style.getPropertyValue('--cx').trim(), cy: e.style.getPropertyValue('--cy').trim(),
+    radius: e.style.borderRadius, fold: !!e.querySelector('.w-dark line') }));
   await page.evaluate(() => window.MosjesSlabs.open('g3'));
   await expect(page.locator('#screen .mslab .mc.mc-cond .print')).toHaveCount(1);
-  const v3 = await vars('#screen .mslab .mc.mc-cond');   // look v3 (2 Dec): 1 flaw off-centre, 2 dinged corners, then a crease and a paint scrape
-  expect(v3[0]).not.toBe('0%');
-  // two corners dinged (which two differs per copy, 7 Dec), no bent corner
-  const corners = await page.locator('#screen .mslab .mc.mc-cond').first().evaluate((e) => [0, 1, 2, 3].map((i) => getComputedStyle(e).getPropertyValue('--k' + i).trim()));
-  expect(corners.sort()).toEqual(['0.55em', '0.55em', '0em', '0em']);
-  expect(v3[3]).toBe('0em');
-  await expect(page.locator('#screen .mslab .mc.mc-cond .crease')).toHaveCount(1);
-  await expect(page.locator('#screen .mslab .mc.mc-cond .scrape')).toHaveCount(1);
+  const v4 = await look('#screen .mslab .mc.mc-cond');   // 1 flaw off-centre, 2 dinged corners, then a crease and ink flaws
+  expect(v4.cx + v4.cy).not.toBe('0%0%');
+  // two corners dinged (which two differs per copy), no bent corner
+  expect([...v4.radius.matchAll(/calc\(([\d.]+)em\)/g)].map((m) => +m[1] > 1.5)).toEqual(expect.arrayContaining([true, true, false, false]));
+  expect([...v4.radius.matchAll(/calc\(([\d.]+)em\)/g)].filter((m) => +m[1] > 1.5)).toHaveLength(2);
+  expect(v4.fold).toBe(false);
+  await expect(page.locator('#screen .mslab .mc.mc-cond .w-crease')).toHaveCount(1);
+  await expect(page.locator('#screen .mslab .mc.mc-cond .w-dodge')).toHaveCount(1);   // roller lines
   await expect(page.locator('#screen .mslab .mc.mc-cond .gem')).toHaveCount(0);
   await expect(page.locator('#screen .mslab.lk-normal .mslab-label .sl-name')).toHaveText('Jeffrey');
   await expect(page.locator('#screen .mslab.lk-normal .mslab-label b')).toHaveText('COMMON');
   await page.evaluate(() => window.MosjesSlabs.open('h10'));
-  expect(await vars('#screen .mslab .mc.mc-cond')).toEqual(['0%', '0em', '0em', '0em']);      // a 10 shows none of it
-  await expect(page.locator('#screen .mslab .mc.mc-cond .crease, #screen .mslab .mc.mc-cond .scrape')).toHaveCount(0);
+  expect(await look('#screen .mslab .mc.mc-cond')).toEqual({ cx: '0%', cy: '0%', radius: '', fold: false });      // a 10 shows none of it
+  await expect(page.locator('#screen .mslab .mc.mc-cond .mw, #screen .mslab .mc.mc-cond .w-crease')).toHaveCount(0);
   await expect(page.locator('#screen .mslab .mc.mc-cond .gem')).toHaveCount(1);           // only the Gem Mint shine
   await expect(page.locator('#screen .mslab.lk-holo-10')).toHaveCount(1);
   await expect(page.locator('#screen .mslab-label b')).toHaveText('HOLO');

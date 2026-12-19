@@ -6,6 +6,7 @@
    They take the card's own colour because the lit side is blended onto the face (css/condition.css: .rim).
    Every crease is random per copy (Gandalf, 7 Dec: "very fun to spot bad marks"): from any side or loose in the middle,
    its own height, angle, length, width and bow. rnd = MosjesWearRandom(key): the same key always draws the same marks, never Math.random.
+   v4 (19 Dec): each crease has a character (long+thin, short+thick or in between) and the pocket bend its own width.
    MosjesCreases(flaws, rnd) with flaws = 10 - surface score (0.5 .. 9) → { crease, rim, ridge }: SVG bodies on a 100 x 140 card. */
 (function (global) {
   'use strict';
@@ -39,7 +40,12 @@
   }
   /* One small crease of this copy; `other` = the one it should not sit on top of. */
   function pick(usual, rnd, other) {
-    var len = usual * (0.7 + 0.8 * rnd()), loose, line;
+    // v4 (Gandalf, 19 Dec: "small, big, thick, thin but long etc"): each crease gets a character
+    var kind = rnd(), lenM, wide;
+    if (kind < 0.3) { lenM = 1.25 + 0.5 * rnd(); wide = 0.4 + 0.4 * rnd(); }          // long and thin: a sharp fold line
+    else if (kind < 0.6) { lenM = 0.5 + 0.35 * rnd(); wide = 1.35 + 0.75 * rnd(); }   // short and thick: a dent or pinch
+    else { lenM = 0.8 + 0.45 * rnd(); wide = 0.7 + 0.65 * rnd(); }                   // in between
+    var len = usual * lenM, loose, line;
     for (var tries = 0; tries < 60; tries++) {
       loose = rnd() < 0.3;
       line = loose ? inMiddle(len, rnd) : fromSide(len, rnd);
@@ -47,14 +53,14 @@
       if (other && Math.hypot((line[0] + line[2] - other.line[0] - other.line[2]) / 2, (line[1] + line[3] - other.line[1] - other.line[3]) / 2) < 30) continue;
       break;
     }
-    return { line: line, loose: loose, wide: 0.75 + 0.65 * rnd(), bow: rnd() * 7 - 3.5, phase: rnd() * 6.28 };
+    return { line: line, loose: loose, len: len, wide: wide, bow: (rnd() * 7 - 3.5) * (wide < 0.8 ? 0.5 : 1), phase: rnd() * 6.28 };
   }
   /* The pocket bend: right across, from any of the four sides, at its own height and slant. */
   function pickBend(rnd) {
     var upright = rnd() < 0.3, back = rnd() < 0.5, slant = (4 + 22 * rnd()) * (rnd() < 0.5 ? -1 : 1);
     var at0 = upright ? 28 + 44 * rnd() : 32 + 76 * rnd(), line = upright ? [at0, 0, at0 + slant, 140] : [0, at0, 100, at0 + slant];
     if (back) line = [line[2], line[3], line[0], line[1]];
-    return { line: line, loose: false, wide: 0.85 + 0.4 * rnd(), bow: rnd() * 5 - 2.5, phase: rnd() * 6.28 };
+    return { line: line, loose: false, wide: 0.55 + 1.0 * rnd(), bow: rnd() * 5 - 2.5, phase: rnd() * 6.28 };
   }
   /* How far each one reaches, per half step of flaws (index = flaws x 2). */
   var FIRST_LEN = [0, .24, .32, .40, .40, .48, .56, .66, .76, .88, 1];
@@ -120,4 +126,6 @@
       rim: soften + list.map(function (c) { return c.rim; }).join('')
     };
   };
+  global.MosjesCreases.pick = pick;           // for tests: one crease's character
+  global.MosjesCreases.pickBend = pickBend;
 })(window);
