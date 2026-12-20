@@ -1,0 +1,8 @@
+# eightytwenty.nl/mcg-refs/: only upload.php answers; key.php (the key's hash) and the deploy's sync record are never served.
+Options -Indexes
+<FilesMatch ".">
+  Require all denied
+</FilesMatch>
+<Files "upload.php">
+  Require all granted
+</Files>

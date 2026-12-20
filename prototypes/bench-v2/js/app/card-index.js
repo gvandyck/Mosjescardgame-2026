@@ -5,7 +5,8 @@
    reads card data, the powers (godmode, Market tools) still need the switch. Local (tests, playtests): with ?godmode.
    17 Dec: a "Needs changes" tick per card (js/app/card-ticks.js). 20 Dec: a note per card, also from the zoom, a "With notes"
    filter, and "Copy notes" under the list: every ticked or noted card as text for a Claude chat (js/app/card-notes.js).
-   20 Dec: a "Needs changes" filter too (both on = either), and "Marked first": ticked or noted cards on top, each part by number. */
+   20 Dec: a "Needs changes" filter too (both on = either), and "Marked first": ticked or noted cards on top, each part by number.
+   20 Dec: reference pictures in a note; the note pop-up is js/app/card-note-pop.js. */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
@@ -38,42 +39,23 @@
   const TICK = '<i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.4 3.4L13 4.8"/></svg></i>Needs changes';
   const PEN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l.6-2.8L10.8 3a1.4 1.4 0 012 2l-7.2 7.2z"/></svg>';
   const full = (r) => r.no + ' ' + r.name + (r.epithet ? ' · ' + r.epithet : '');
-  const noteBtn = (r) => '<button class="btn ci-note-btn" data-note="' + esc(r.id) + '" aria-pressed="' + !!Notes.get(r.id) + '" aria-label="' +
-    esc(full(r)) + ': note">' + PEN + '<span>' + (Notes.get(r.id) ? 'Edit note' : 'Note') + '</span></button>';
+  const noteBtn = (r) => '<button class="btn ci-note-btn" data-note="' + esc(r.id) + '" aria-pressed="' + Notes.has(r.id) + '" aria-label="' +
+    esc(full(r)) + ': note">' + PEN + '<span>' + (Notes.has(r.id) ? 'Edit note' : 'Note') + '</span></button>';
   const check = (r) => '<div class="ci-acts"><button class="btn ci-tick" data-tick="' + esc(r.id) + '" aria-pressed="' + Ticks.has(r.id) + '" aria-label="' +
     esc(full(r)) + ': Needs changes">' + TICK + '</button>' + noteBtn(r) + '</div>';
-  const noteText = (r) => '<p class="ci-note"' + (Notes.get(r.id) ? '' : ' hidden') + '>' + esc(Notes.get(r.id)) + '</p>';
+  const noteText = (r) => '<p class="ci-note"' + (Notes.has(r.id) ? '' : ' hidden') + '>' + global.MosjesCardNotePop.rowHtml(r.id) + '</p>';
   const row = (r) => '<tr data-id="' + esc(r.id) + '" data-words="' + esc(words(r)) + '"><td class="ci-no">' + r.no + '</td>' +
     '<td class="ci-art' + (r.art ? '' : ' none') + '">' + thumb(r) + '</td>' +
     '<td class="ci-name"><b>' + esc(r.name) + '</b>' + (r.epithet ? ' <span>' + esc(r.epithet) + '</span>' : '') + global.MosjesTopTier.tag(r.id) + noteText(r) + '</td>' +
     '<td class="ci-kind">' + r.kind + '</td><td class="ci-type">' + esc(r.type) + '</td><td class="ci-rarity">' + r.rarity + '</td><td class="ci-check">' + check(r) + '</td></tr>';
 
-  /* The note of one card in a pop-up: Save, Clear note (empties it), Cancel. after(text) redraws the row. */
-  async function editNote(r, after) {
-    const had = Notes.get(r.id);
-    const yes = await global.MosjesConfirm.open({
-      title: full(r), ok: 'Save note',
-      html: '<label class="ci-note-lbl" for="ci-note-in">What should change on this card?</label>' +
-        '<textarea id="ci-note-in" class="ci-note-in" rows="4" maxlength="1000" placeholder="e.g. new art, attack too weak">' + esc(had) + '</textarea>' +
-        (had ? '<button class="btn link ci-note-clear">Clear note</button>' : ''),
-      onOpen(el) {
-        el.classList.add('ci-note-pop');
-        const ta = el.querySelector('textarea'), clr = el.querySelector('.ci-note-clear');
-        const save = () => el.querySelector('[data-c=yes]').click();
-        if (clr) clr.addEventListener('click', () => { ta.value = ''; save(); });
-        ta.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) save(); });
-        setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); });   // after the dialog focused Save
-        noteBox = ta;
-      }
-    });
-    if (yes) after(Notes.set(r.id, noteBox.value));
-  }
-  let noteBox = null;
+  /* The note of one card in its pop-up (js/app/card-note-pop.js); after() redraws the row once it is saved. */
+  const editNote = (r, after) => global.MosjesCardNotePop.open(r.id, full(r)).then((yes) => { if (yes) after(); });
 
   function zoom(r, after) {
     const c = global.MOSJES_DECK.cards.find((x) => x.id === r.id);
     global.MosjesCardZoom.open(global.MosjesCards.renderCard(c, { art: artUrl(c), width: 'min(94vw, calc(76vh * 5 / 7))' }), c.name + ', zoomed in',
-      { label: PEN + (Notes.get(r.id) ? 'Edit note' : 'Add note'), run: () => editNote(r, after) });
+      { label: PEN + (Notes.has(r.id) ? 'Edit note' : 'Add note'), run: () => editNote(r, after) });
   }
 
   function render(el) {
@@ -92,7 +74,7 @@
     const copy = el.querySelector('.ci-copy'), clear = el.querySelector('.ci-clear');
     const only = el.querySelector('.ci-only'), ticked = el.querySelector('.ci-ticked'), first = el.querySelector('.ci-first'), byId = (id) => list.find((r) => r.id === id);
     const count = () => {   // every ticked or noted card counts, also the ones the search hides
-      const n = Notes.of(list).length, notes = list.filter((r) => Notes.get(r.id)).length;
+      const n = Notes.of(list).length, notes = list.filter((r) => Notes.has(r.id)).length;
       copy.textContent = 'Copy notes (' + n + ')';
       copy.disabled = !n;
       clear.disabled = !Ticks.of(list).length;
@@ -100,11 +82,11 @@
       ticked.textContent = 'Needs changes (' + Ticks.of(list).length + ')';
     };
     /* A note changed: its row shows it (marker + text), and search and the filter know it. */
-    const noted = (r) => (t) => {
-      const tr = body.querySelector('tr[data-id="' + CSS.escape(r.id) + '"]');
-      tr.querySelector('.ci-note-btn').setAttribute('aria-pressed', !!t);
+    const noted = (r) => () => {
+      const tr = body.querySelector('tr[data-id="' + CSS.escape(r.id) + '"]'), t = Notes.has(r.id);
+      tr.querySelector('.ci-note-btn').setAttribute('aria-pressed', t);
       tr.querySelector('.ci-note-btn span').textContent = t ? 'Edit note' : 'Note';
-      const p = tr.querySelector('.ci-note'); p.textContent = t; p.hidden = !t;
+      const p = tr.querySelector('.ci-note'); p.innerHTML = global.MosjesCardNotePop.rowHtml(r.id); p.hidden = !t;
       tr.dataset.words = words(r).toLowerCase();
       count(); filter();
     };
@@ -118,7 +100,7 @@
     const on = (b) => b.getAttribute('aria-pressed') === 'true';
     const flip = (b) => () => { b.setAttribute('aria-pressed', !on(b)); filter(); };
     only.onclick = flip(only); ticked.onclick = flip(ticked); first.onclick = flip(first);
-    const marked = (id) => Ticks.has(id) || !!Notes.get(id);
+    const marked = (id) => Ticks.has(id) || Notes.has(id);
     clear.onclick = async () => {
       if (!(await global.MosjesConfirm.open({ title: 'Clear all ' + Ticks.of(list).length + ' ticks?', ok: 'Clear', cancel: 'Keep' }))) return;
       Ticks.clear();
@@ -144,7 +126,7 @@
       let shown = 0;
       el.querySelectorAll('.ci-list tbody tr').forEach((tr) => {
         const id = tr.dataset.id, any = on(only) || on(ticked);
-        tr.hidden = !q.every((w) => tr.dataset.words.includes(w)) || (any && !((on(only) && Notes.get(id)) || (on(ticked) && Ticks.has(id))));
+        tr.hidden = !q.every((w) => tr.dataset.words.includes(w)) || (any && !((on(only) && Notes.has(id)) || (on(ticked) && Ticks.has(id))));
         if (!tr.hidden) shown++;
       });
       el.querySelector('.ci-empty').hidden = shown > 0;

@@ -20,7 +20,7 @@
     if (!cards.length || global.MosjesSellRun.busy()) return null;
     const n = cards.length, coins = total(cards);
     const what = n === 1 ? 'this card' : 'these ' + n + ' cards';
-    const yes = await global.MosjesConfirm.open({ title: 'Sell ' + what + ' for ' + coins + ' coins?', ok: 'Sell for ' + coins,
+    const yes = await global.MosjesConfirm.open({ title: 'Sell ' + what + ' for ' + global.MosjesMarketUI.num(coins) + ' coins?', ok: 'Sell for ' + global.MosjesMarketUI.num(coins) + ' coins',
       html: '<p>The shop pays right away. The cards leave your collection.</p>' });
     if (!yes) return null;
     const r = await global.MosjesSellRun.sell(cards.map((c) => ({ id: c.id, uid: c.uid })));

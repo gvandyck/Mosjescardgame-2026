@@ -67,7 +67,7 @@ for (const vp of [{ name: 'Phone 390', size: { width: 390, height: 844 } }, { na
       await expect(box.locator('h3')).toHaveText('Sell 4 spare cards?');
       expect(await listed(box)).toBe(4);
       await expect(box.locator('.bulk-sum .get dd')).toHaveText(String(pay));
-      await expect(box.locator('[data-c=yes]')).toHaveText('Sell for ' + pay);
+      await expect(box.locator('[data-c=yes]')).toHaveText('Sell for ' + pay + ' coins');   // the coins, not the count (Gandalf, 20 Dec)
       if (SHOTS) await page.screenshot({ path: SHOTS + '/sell-bulk-popup-' + vp.size.width + '.png' });
       expect((await me(page)).coins).toBe(100);   // nothing happens before the yes
 
@@ -131,6 +131,10 @@ for (const vp of [{ name: 'Phone 390', size: { width: 390, height: 844 } }, { na
       await box.locator('[data-c=yes]').click();
       const sure = page.locator('.mk-confirm');
       await expect(sure).toContainText('You sell 3 cards that are 9 or better, for ' + high + ' coins');
+      // the main button says what the whole sale pays, as a plain white main button (no red: js/app/confirm.js, button set)
+      await expect(sure.locator('[data-c=yes]')).toHaveText('Sell for ' + pay + ' coins');
+      await expect(sure.locator('[data-c=yes]')).toHaveClass(/primary/);
+      await expect(sure.locator('[data-c=yes]')).not.toHaveClass(/danger/);
       if (SHOTS) await page.screenshot({ path: SHOTS + '/sell-bulk-sure-' + vp.size.width + '.png' });
       expect((await me(page)).coins).toBe(100);
       // No -> back in the popup with the same choices, nothing sold

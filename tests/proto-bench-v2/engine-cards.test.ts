@@ -604,7 +604,7 @@ describe('Substance Piecies (7 Dec 2026)', () => {
     s = play(s, 'grammetje-pieter', { target: on(s) });
     expect([dmg(s), s.players[0].active.subs.length]).toEqual([40, 1]);
   });
-  it('Sleutelpuntje: +60 this turn (19 Dec: was +90), 20 damage at the end of your turn, then it is over', () => {
+  it('Sloepoe: +60 this turn (19 Dec: was +90), 20 damage at the end of your turn, then it is over', () => {
     let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P']), hand: ['sleutelpuntje'] }, { active: mos('michelle-iron-tuk') });
     const before = E.attackInfo(s, 0)[0].calc.total;
     s = play(s, 'sleutelpuntje');
@@ -615,7 +615,7 @@ describe('Substance Piecies (7 Dec 2026)', () => {
     s = E.apply(E.apply(s, { type: 'endTurn' }), { type: 'endTurn' });
     expect(s.players[0].active.damage).toBe(20);
   });
-  it('Sleutelpuntje after an attack too, and a self Knock Out counts for the opponent', () => {
+  it('Sloepoe after an attack too, and a self Knock Out counts for the opponent', () => {
     let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P'], E.def('alyssa-bulldozer').hp - 20), bench: [mos('ming-natural')], hand: ['sleutelpuntje'] },
       { active: mos('coert-tech-savant', ['coerts-bong'], 0, ['tony', 'dumbbells']) });   // 18 Dec: shielded so the boosted Charge! doesn't Knock it Out
     s = play(s, 'sleutelpuntje');
@@ -626,7 +626,7 @@ describe('Substance Piecies (7 Dec 2026)', () => {
     s = E.apply(s, { type: 'promote', uid: s.players[0].bench[0].uid });
     expect([s.current, s.players[0].active.id, s.queue.length]).toEqual([1, 'ming-natural', 0]);
   });
-  it('Sleutelpuntje: the self Knock Out can end the game', () => {
+  it('Sloepoe: the self Knock Out can end the game', () => {
     let s = board({ active: mos('alyssa-bulldozer', [], E.def('alyssa-bulldozer').hp - 10), hand: ['sleutelpuntje'] }, { active: mos('michelle-iron-tuk') });
     s = E.apply(play(s, 'sleutelpuntje'), { type: 'endTurn' });
     expect([s.phase, s.winner]).toEqual(['over', 1]);
@@ -770,13 +770,13 @@ describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
     expect(can(s, 1, 'kleine-taks').ok).toBe(true);
     expect(can(s, 1, 'bong-hit-demolition').ok).toBe(true);
   });
-  it('Afblijven! blocks your own damage too (Te Hard Gaan, Charge!, Sleutelpuntje, Monsteros)', () => {
+  it('Afblijven! blocks your own damage too (Te Hard Gaan, Charge!, Sloepoe, Monsteros)', () => {
     let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P']), hand: ['afblijven', 'te-hard-gaan', 'sleutelpuntje', 'blikje-monsteros'] },
       { active: mos('coert-tech-savant', ['coerts-bong'], 0, ['tony', 'dumbbells']) });   // 18 Dec: the bigger boosts would Knock Out a bare Jeffrey
     ['afblijven', 'te-hard-gaan', 'sleutelpuntje', 'blikje-monsteros'].forEach((id) => { s = play(s, id); });
     s = answer(attack(s, 0));                        // Charge! hits itself for 10
     expect(s.players[0].active.damage).toBe(0);
-    s = E.apply(s, { type: 'endTurn' });             // Sleutelpuntje + Monsteros: 40 would land now
+    s = E.apply(s, { type: 'endTurn' });             // Sloepoe + Monsteros: 40 would land now
     expect([s.current, s.players[0].active.damage]).toEqual([1, 0]);
     expect(s.players[1].active.damage).toBeGreaterThan(0);   // attack damage still lands
   });

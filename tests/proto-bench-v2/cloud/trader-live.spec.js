@@ -119,7 +119,7 @@ test('a weekend at the Trader, online: trade, shared autograph count, his slabs 
   const again = await a.evaluate(([n]) => MarketService.ruilTrade(0, Array.from({ length: n }, (_, i) => 'gb' + i)), [r.count]);
   expect(again.error).toContain('already');
   await a.evaluate(() => Shell.go('trader'));
-  await expect(a.locator('.tr-who')).toContainText('Done for today');
+  await expect(a.locator('.tr-who')).toContainText('Done for this weekend');
 
   // autographs: gold by Gandalf, silver by Coert, one shared count
   await a.locator('[data-sign]').click();
@@ -127,7 +127,7 @@ test('a weekend at the Trader, online: trade, shared autograph count, his slabs 
   const signedId = await a.locator('.tr-pk.on').getAttribute('data-slab');
   await a.locator('[data-next]').click();
   await a.locator('[data-write]').click();
-  await expect(a.locator('.tr-mid .tr-note')).toHaveText('4 of 5 left today.', { timeout: 20000 });
+  await expect(a.locator('.tr-mid .tr-note')).toHaveText('4 of 5 left this weekend.', { timeout: 20000 });
   await saved(a);
   ga = await mine(request, 'Gandalf');
   expect(ga.coins).toBe(250000);
@@ -139,7 +139,7 @@ test('a weekend at the Trader, online: trade, shared autograph count, his slabs 
   await b.locator('[data-sign]').click();
   await b.locator('[data-next]').click();
   await b.locator('[data-write]').click();
-  await expect(b.locator('.tr-mid .tr-note')).toHaveText('3 of 5 left today.', { timeout: 20000 });
+  await expect(b.locator('.tr-mid .tr-note')).toHaveText('3 of 5 left this weekend.', { timeout: 20000 });
   await saved(b);
   expect((await mine(request, 'Coert')).coins).toBe(300000);
   expect((await docs(request, 'signWeeks'))[0].n).toBe(2);

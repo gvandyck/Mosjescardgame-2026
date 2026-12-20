@@ -29,7 +29,7 @@
     const q = await quotes(list);
     if (q.error) return { error: q.error };
     const total = q.qs.reduce((a, x) => a + x.sell, 0);
-    const yes = await global.MosjesConfirm.open({ title: 'Sell ' + plural(list.length, 'slab', 'slabs') + ' to the shop?', ok: 'Sell for ' + num(total),
+    const yes = await global.MosjesConfirm.open({ title: 'Sell ' + plural(list.length, 'slab', 'slabs') + ' to the shop?', ok: 'Sell for ' + num(total) + ' coins',
       onOpen: (el) => el.classList.add('vs-pop'),
       html: '<ul class="vs-list">' + list.map((s, i) => '<li><span class="vl-name">' + label(s) + '</span><b class="vl-coins">' + num(q.qs[i].sell) + '</b></li>').join('') + '</ul>' +
         '<p class="vs-total" data-coins="' + total + '">You get <b>' + num(total) + ' coins</b> right away. The slabs leave your vault.</p>' +

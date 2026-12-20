@@ -36,7 +36,7 @@ const setLevel = (n: number) => {
 };
 const HOUR = 3600e3;
 const WED = Date.UTC(2026, 11, 2, 11, 0, 0);          // Wednesday 12:00 in Amsterdam
-const IN = Date.UTC(2026, 11, 9, 18, 0, 0);          // Wednesday 9 Dec 19:00: he is in town
+const IN = Date.UTC(2026, 11, 12, 13, 0, 0);         // Saturday 12 Dec 14:00: he is in town (all weekend since 20 Dec)
 let clock = WED;
 function rng(seed = 1) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
 beforeEach(() => {
@@ -269,9 +269,11 @@ describe('Autographs at the Weekend Trader', () => {
     for (let i = 0; i < 2; i++) await M.signSlab(give({}));
     const sixth = give({});
     expect((await M.signInfo(sixth)).left).toBe(0);
-    expect((await M.signSlab(sixth)).error).toMatch(/left today/);
+    expect((await M.signSlab(sixth)).error).toMatch(/left this weekend/);
     expect(me().coins).toBe(800000);
-    clock = Ruil.hours(clock + 24 * HOUR).arrivesAt;
+    clock += 24 * HOUR;                                     // Sunday: still the same five
+    expect((await M.signInfo(sixth)).left).toBe(0);
+    clock = Ruil.hours(Ruil.hours(clock).closesAt).arrivesAt;   // the next weekend
     expect((await M.signSlab(sixth)).left).toBe(4);
   });
   it('needs the coins, not a level', async () => {
@@ -312,18 +314,26 @@ const handIn = (r: any) => {
 };
 
 describe('Weekend Trader', () => {
-  it('is in town one evening, 18:30 to midnight, Amsterdam: first on Wednesday 9 December', () => {
-    const at = (d: number, h: number, m = 0) => Ruil.hours(Date.UTC(2026, 11, d, h - 1, m)).open;
-    expect([at(9, 17, 59), at(9, 18, 46), at(9, 23, 59), at(10, 0), at(11, 19)]).toEqual([false, true, true, false, false]);   // he is there from 18:46 at the latest
-    const tue = Date.UTC(2026, 11, 8, 11);
-    expect(Ruil.hours(tue).opensAt).toBe(Date.UTC(2026, 11, 9, 17, 30));
-    expect(Ruil.when(tue)).toBe('Wednesday');
-    expect(Ruil.when(Date.UTC(2026, 11, 9, 8))).toBe('today');
-    const h0 = Ruil.hours(tue);
+  it('is in town the whole weekend, Friday 18:30 to Sunday 23:59, Amsterdam (Gandalf, 20 Dec)', () => {
+    const at = (d: number, h: number, m = 0) => Ruil.hours(Date.UTC(2026, 11, d, h - 1, m)).open;   // December: Amsterdam = UTC+1
+    // Fri 11 Dec .. Mon 14 Dec, then Wed 16 and the next Friday
+    expect([at(10, 20), at(11, 17, 59), at(11, 18, 46), at(12, 3), at(12, 14), at(13, 12), at(13, 23, 59), at(14, 0), at(14, 9), at(16, 19), at(18, 18, 46)])
+      .toEqual([false, false, true, true, true, true, true, false, false, false, true]);   // he is there from 18:46 at the latest
+    const thu = Date.UTC(2026, 11, 10, 11);
+    expect(Ruil.hours(thu).opensAt).toBe(Date.UTC(2026, 11, 11, 17, 30));
+    expect(Ruil.hours(thu).closesAt).toBe(Date.UTC(2026, 11, 13, 23));   // Monday 00:00
+    expect(Ruil.hours(Date.UTC(2026, 11, 13, 12)).week).toBe(Ruil.hours(Date.UTC(2026, 11, 11, 20)).week);   // one visit, one week
+    expect(Ruil.when(thu)).toBe('Friday');
+    expect(Ruil.when(Date.UTC(2026, 11, 11, 8))).toBe('today');
+    const h0 = Ruil.hours(thu);
     expect([Ruil.hours(h0.opensAt - 1).late, Ruil.hours(h0.opensAt).late, Ruil.hours(h0.arrivesAt - 1).late, Ruil.hours(h0.arrivesAt).late]).toEqual([false, true, true, false]);   // "he is running a bit late" only in between
-    expect(Ruil.told(tue)).toBe('18:30');   // only the told time is shown, never the delay
-    const after = Date.UTC(2026, 11, 10, 11);
-    expect(Ruil.hours(after).opensAt).toBeGreaterThan(Date.UTC(2026, 11, 13, 23));
+    expect(Ruil.told(thu)).toBe('18:30');   // only the told time is shown, never the delay
+    expect(Ruil.hours(Date.UTC(2026, 11, 14, 11)).opensAt).toBe(Date.UTC(2026, 11, 18, 17, 30));   // Monday: back on Friday
+    // summer time too: a June weekend closes at Monday 00:00 Amsterdam
+    const june = Ruil.hours(Date.UTC(2027, 5, 9, 10));
+    const local = (ms: number) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
+    expect([local(june.opensAt), local(june.closesAt), local(june.closesAt - 60000)]).toEqual(['Fri 18:30', 'Mon 00:00', 'Sun 23:59']);
+    expect([Ruil.hours(june.closesAt - 60000).open, Ruil.hours(june.closesAt).open]).toEqual([true, false]);
   });
   it('says 18:30 but comes 1 second to 15 minutes later, a different time each week, the same for everyone (Gandalf, 9 Dec)', () => {
     const late = new Set<number>();
@@ -339,19 +349,19 @@ describe('Weekend Trader', () => {
       late.add(d);
     }
     expect(late.size).toBeGreaterThan(100);                                // not one fixed delay
-    expect(Ruil.hours(Date.UTC(2026, 11, 9, 11)).arrivesAt - Date.UTC(2026, 11, 9, 17, 30)).toBe(Ruil.hours(Date.UTC(2026, 11, 8, 11)).arrivesAt - Date.UTC(2026, 11, 9, 17, 30));
+    expect(Ruil.hours(Date.UTC(2026, 11, 11, 11)).arrivesAt - Date.UTC(2026, 11, 11, 17, 30)).toBe(Ruil.hours(Date.UTC(2026, 11, 8, 11)).arrivesAt - Date.UTC(2026, 11, 11, 17, 30));
   });
-  it('comes once a week on a random day, never two days in a row, and the rules agree', () => {
-    const days = new Set<number>();
-    const src = rules().match(/function ruil(Roll|Day)\(w\) \{ return [^}]+\}/g)!.join('\n');
-    const inRules = new Function(src + '; return ruilDay;')() as (w: number) => number;
-    for (let week = 2971; week < 5000; week++) {
-      const d = Ruil.dayOf(week);
-      expect(inRules(week)).toBe(d);
-      expect(d === 6 && Ruil.dayOf(week + 1) === 0).toBe(false);
-      days.add(d);
+  it('the rules let him in whenever the game does, and at most an hour or so around the weekend', () => {
+    const src = rules().match(/function (weekAt|ruilOpenAt)\(ms(, w)?\) \{ return [^}]+\}/g)!;
+    expect(src).toHaveLength(2);
+    const [, openAt] = new Function('int', src.join('\n') + '; return [weekAt, ruilOpenAt];')(Math.trunc) as ((...a: number[]) => any)[];
+    const inRules = (ms: number, w: number) => openAt(ms + HOUR, w) || openAt(ms + 2 * HOUR, w);   // firestore.rules ruilOpen
+    const local = (ms: number) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
+    for (let ms = Date.UTC(2026, 11, 7); ms < Date.UTC(2028, 11, 7); ms += 15 * 60e3) {
+      const h = Ruil.hours(ms);
+      if (h.open) expect(inRules(ms, h.week), local(ms)).toBe(true);                   // never "not in town" while the game says he is
+      if (inRules(ms, h.week) || inRules(ms, h.week - 1)) expect(local(ms), String(ms)).toMatch(/^(Fri (1[7-9]|2\d)|Sat|Sun|Mon 00)/);
     }
-    expect(days.size).toBe(7);
   });
   it('asks one thing a weekend, the same for everyone, and any card can be the prize', () => {
     const kinds = new Set<string>(), prizes = new Set<string>();
@@ -474,6 +484,6 @@ describe('Weekend Trader', () => {
     } finally { ask.minValue = was; }
   });
   it('the rules repeat the same opening time', () => {
-    expect(rules()).toContain('>= ' + Math.floor(Sinks.ruil.openHour) * HOUR);   // the rules open at 18:00, 30 min before the game: the game is the stricter one
+    expect(rules()).toContain('>= ' + (Sinks.ruil.day * 24 + Math.floor(Sinks.ruil.openHour)) * HOUR);   // the rules open Friday 18:00, 30 min before the game: the game is the stricter one
   });
 });

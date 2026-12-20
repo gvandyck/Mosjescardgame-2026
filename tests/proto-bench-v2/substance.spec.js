@@ -96,7 +96,7 @@ test('each Substance Piecie can be played by tapping and does what it says', asy
   expect(errors).toEqual([]);
 });
 
-test('Sleutelpuntje on its own: the tile stays readable', async ({ page }) => {
+test('Sloepoe on its own: the tile stays readable', async ({ page }) => {
   await setUp(page);
   await playCard(page, 'sleutelpuntje');
   await expect(page.locator('#app')).toContainText('+60, then 20 dmg');   // 19 Dec: +60 (18 Dec: +90)

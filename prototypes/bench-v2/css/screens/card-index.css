@@ -37,7 +37,22 @@
 .ci-note-in { width: 100%; box-sizing: border-box; min-height: 110px; padding: 10px 12px; border: 0; border-radius: 12px; resize: vertical;
   background: var(--ui-panel-strong); color: var(--ui-text); font: 500 16px/1.4 var(--font-body); }
 .ci-note-in:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 2px; }
-.ci-note-clear { margin-top: 6px; }
+.ci-note-clear { margin-left: auto; }
+/* Reference pictures (20 Dec): small and whole in the row, bigger in the pop-up, each with a round × */
+.ci-row-refs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ci-row-refs img { display: block; height: 56px; width: auto; max-width: 112px; object-fit: contain; border-radius: 6px; background: var(--card-black); }
+.ci-refs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.ci-refs:empty { display: none; }
+.ci-ref { position: relative; margin: 0; }
+.ci-ref img { display: block; height: 96px; width: auto; max-width: 160px; object-fit: contain; border-radius: 8px; background: var(--card-black); }
+.ci-ref-x { position: absolute; top: -10px; right: -10px; }
+.ci-ref-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.ci-ref-busy { margin: 0; align-self: center; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
+.ci-ref-row, .ci-key { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.ci-key[hidden] { display: none; }
+.ci-key-in { flex: 1 1 180px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--ui-panel-strong); color: var(--ui-text); font: 500 16px/1.2 var(--font-body); }
+.ci-ref-msg { margin: 8px 0 0; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
+.ci-ref-msg:empty { display: none; }
 .ci-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; }
 
 @media (max-width: 699px) {

@@ -71,11 +71,11 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(bar).toContainText('Daggoe Van Obby is in town');
       await shot(page, 'trader-lobby-' + name);
       await bar.click();
-      await expect(page.locator('.tr-who')).toContainText('In town until 23:59');
+      await expect(page.locator('.tr-who')).toContainText('In town until Sunday 23:59');
       expect(await page.locator('.app-title').evaluate((h) => h.scrollWidth <= h.clientWidth)).toBe(true);   // the name is never cut
       await expect(page.locator('.tr-ask h2')).toHaveText(asked.label);
       await expect(page.locator('.tr-prize .mk')).toHaveAttribute('aria-label', 'Signed by Obby House');
-      await expect(page.locator('.tr-auto')).toContainText('5 of 5 left today');
+      await expect(page.locator('.tr-auto')).toContainText('5 of 5 left this weekend');
       expect(await noSideScroll(page)).toBe(true);
       await shot(page, 'trader-home-' + name);
 
@@ -110,7 +110,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await shot(page, 'trader-vault-' + name);
 
       await page.evaluate(() => window.Shell.go('trader'));
-      await expect(page.locator('.tr-who')).toContainText('Done for today');
+      await expect(page.locator('.tr-who')).toContainText('Done for this weekend');
       await expect(page.locator('[data-pick]')).toHaveCount(0);
       await shot(page, 'trader-done-' + name);
       expect(errors).toEqual([]);
@@ -133,7 +133,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('.tr-warn')).toContainText('for good');
       await shot(page, 'sign-sure-' + name);
       await page.locator('[data-write]').click();
-      await expect(page.locator('.tr-mid .tr-note')).toHaveText('4 of 5 left today.');
+      await expect(page.locator('.tr-mid .tr-note')).toHaveText('4 of 5 left this weekend.');
       await shot(page, 'sign-done-' + name);
       const p = await me(page), s = p.slabs.find((x) => x.id === id);
       expect(p.coins).toBe(250000);
@@ -173,6 +173,40 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('.mk-banner.trader')).toContainText('in town');
       expect(errors).toEqual([]);
     });
+    test('the whole weekend: in town Friday evening, Saturday and Sunday night; gone on Monday (Gandalf, 20 Dec)', async ({ page }) => {
+      const { errors } = await seed(page);
+      // from after this visit to the next one, then through that weekend (the market clock only goes forward)
+      const friday = await page.evaluate(async () => {
+        const M = window.MarketService, R = window.MosjesRuil;
+        await M.dev.jump(R.hours(M.now()).closesAt - M.now() + 3600e3);
+        return R.hours(M.now());
+      });
+      const local = (ms) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
+      const stops = [
+        [friday.opensAt + 45 * 60e3, 'Fri 19:15', true],
+        [friday.opensAt + 19.5 * 3600e3, 'Sat 14:00', true],
+        [friday.closesAt - 30 * 60e3, 'Sun 23:30', true],
+        [friday.closesAt + 9 * 3600e3, 'Mon 09:00', false]
+      ];
+      for (const [at, when, open] of stops) {
+        expect(local(at)).toBe(when);
+        await page.evaluate(async (t) => { const M = window.MarketService; await M.dev.jump(t - M.now()); window.Shell.showNow('dashboard'); }, at);
+        await expect(page.locator('.hero-copy')).toBeVisible();
+        if (open) {
+          await expect(page.locator('.mk-banner.trader'), when).toContainText('Until Sunday 23:59');
+          await page.locator('.mk-banner.trader').click();
+          await expect(page.locator('.tr-who'), when).toContainText('In town until Sunday 23:59');
+          await expect(page.locator('[data-pick]'), when).toHaveCount(1);
+        } else {
+          await expect(page.locator('.mk-banner.trader'), when).toHaveCount(0);
+          await page.evaluate(() => window.Shell.go('trader'));
+          await expect(page.locator('.tr-who'), when).toContainText('He is not in town');
+          await expect(page.locator('.tr-big'), when).toContainText('Friday');
+        }
+        await shot(page, 'trader-weekend-' + when.replace(/\W+/g, '-') + '-' + name);
+      }
+      expect(errors).toEqual([]);
+    });
     test('away: no banner on Home, the Market says when he is back, and he sells nothing', async ({ page }) => {
       const { errors } = await seed(page);
       await page.evaluate(async () => {
@@ -183,7 +217,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('.hero-copy')).toBeVisible();
       await expect(page.locator('.mk-banner.trader')).toHaveCount(0);
       await page.evaluate(() => window.Shell.go('market'));
-      await expect(page.locator('.mk-banner.trader.away')).toContainText(/Back \w+day( \d+ \w+)? 18:30/);
+      await expect(page.locator('.mk-banner.trader.away')).toContainText(/Back Friday( \d+ \w+)? 18:30/);
       await shot(page, 'trader-market-away-' + name);
       await page.locator('.mk-banner.trader').click();
       await expect(page.locator('.tr-who')).toContainText('He is not in town');

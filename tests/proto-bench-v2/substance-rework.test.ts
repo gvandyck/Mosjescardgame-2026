@@ -1,6 +1,6 @@
 // Bench v2: Substance rework (Gandalf, 19 Dec 2026). Five Substances work over 3 turns instead of once:
 // Dikke Jonko, Malibu Cola, Larry, Stripje Bennies, Grammetje Pieter sit on one Mosje and work at the start of each
-// of your next 3 turns, then go to the discard pile. Straffoe, Ff Haaltje Nemen and Sleutelpuntje stay one-off, smaller.
+// of your next 3 turns, then go to the discard pile. Straffoe, Ff Haaltje Nemen and Sloepoe stay one-off, smaller.
 // Through the real engine, dice forced.
 import { describe, it, expect } from 'vitest';
 // @ts-ignore: plain .mjs helper
@@ -118,10 +118,10 @@ describe('Grammetje Pieter: roll each turn, 3 turns', () => {
 });
 
 describe('One-off Substances, smaller', () => {
-  it('Sleutelpuntje: +60 this turn, then 20', () => {
+  it('Sloepoe: +60 this turn, then 20', () => {
     let s = bd({ active: GANDOE(), hand: ['sleutelpuntje'] }, { active: MING() });
     s = play(s, 'sleutelpuntje');
-    expect(s.players[0].active.boosts).toContainEqual(['Sleutelpuntje', 60]);
+    expect(s.players[0].active.boosts).toContainEqual(['Sloepoe', 60]);
   });
   it('Ff Haaltje Nemen: draw 1', () => {
     const a = mos('alyssa-bulldozer', ['P', 'P', 'P']), m = MING();

@@ -50,7 +50,7 @@ until Gandalf says so.
 - Alyssa: Alyssa, The Bulldozer · Katten & Vogels · Rugbybal · Rugby Training · Alyssa, Fissa Fissa!
 
 **Loose (24):**
-- Substances (11): Redbouleh · Kan het?! · Bong Hit Demolition · Larry · Pot of Weed · Stripje Bennies · Tikker · Grammetje Pieter · Sleutelpuntje · Straffoe (Dobbeltje dropped 19 Dec)
+- Substances (11): Redbouleh · Kan het?! · Bong Hit Demolition · Larry · Pot of Weed · Stripje Bennies · Tikker · Grammetje Pieter · Sloepoe · Straffoe (Dobbeltje dropped 19 Dec)
 - Special Energy (2): Kannetje Melk · Dikke Jonko
 - Places (6): Bank Chilling · Zo is Natuur · Dooie Boel · Perron · Obby #1 · Obby #2
 - Piecies (5): Protein Shake · Broodje Döner · Warm Kannetje Melk · Laat me chillen! · Malibu Cola

@@ -107,7 +107,7 @@ Add:
 |---|---|
 | `snelle-art/Lucky Coin.jpeg` | **Lucky Cóin** (new Piecie, above). The file has no accent; the card name keeps it. |
 | `snelle-art/affoe.jpeg` | **Ff Haaltje Nemen** (#35, existing Snelle, had no art) |
-| `snelle-art/Sleutelpuntje.jpeg` | **Sleutelpuntje** (new Piecie, below) |
+| `snelle-art/Sleutelpuntje.jpeg` | **Sloepoe** (new Piecie, below) |
 | `place-art/Place- Welloe Graveyard.jpeg` | **Call of the Welloes** (new Piecie, below) |
 | `place-art/Place Tesla.jpeg` | **Tesla** (new tool for Coert, below; name still open because it's a real brand) |
 | `place-art/Place-Skiffa.jpeg` | **Skiffa** (new Place, below) |
@@ -120,9 +120,9 @@ Everything new without an image in this table is "no art yet" (also Boxing Glove
 
 ## More new cards (from the art round)
 
-Same card data defaults as above: next free numbers, draft, booster pool only. Rarity: Sleutelpuntje Common, Tesla Uncommon, Call of the Welloes Rare, the Places Uncommon.
+Same card data defaults as above: next free numbers, draft, booster pool only. Rarity: Sloepoe Common, Tesla Uncommon, Call of the Welloes Rare, the Places Uncommon.
 
-### Sleutelpuntje
+### Sloepoe
 - Piecie · Substance · cost 0. Your Active's attacks do +30 this turn. At the end of your turn, put 20 damage on it.
 - Rules: the 20 is damage put on, not an attack (no reductions). If it Knocks Out your own Mosje, it goes to your opponent's Knock Out row like any Knock Out.
 - Watch: with Te Hard Gaan (+20) that's +50 in one turn. The first Bench playtest cut stacking boosts, so check this in the bot run.

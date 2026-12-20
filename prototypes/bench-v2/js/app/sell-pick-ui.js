@@ -61,8 +61,8 @@
     const w = Pick().warnings(Save().me()), name = (id) => esc(global.MosjesMarketUI.cardName(id));
     const warn = (w.last.length ? '<p class="sell-warn"><b>⚠ Your last copy:</b> after this you have no ' + w.last.map(name).join(', ') + ' left.</p>' : '') +
       (w.deck.length ? '<p class="sell-warn"><b>⚠ In your deck:</b> ' + w.deck.map(name).join(', ') + ' leave' + (w.deck.length === 1 ? 's' : '') + ' your deck too.</p>' : '');
-    const yes = await global.MosjesConfirm.open({ title: 'Sell ' + t.copies + ' cop' + (t.copies === 1 ? 'y' : 'ies') + '?', ok: 'Sell for ' + t.coins,
-      html: warn + '<p>The shop pays <b>' + t.coins + ' coins</b> right away.</p>' });
+    const yes = await global.MosjesConfirm.open({ title: 'Sell ' + t.copies + ' cop' + (t.copies === 1 ? 'y' : 'ies') + '?', ok: 'Sell for ' + global.MosjesMarketUI.num(t.coins) + ' coins',
+      html: warn + '<p>The shop pays <b>' + global.MosjesMarketUI.num(t.coins) + ' coins</b> right away.</p>' });
     if (!yes) return;
     el.querySelectorAll('.cell.picked').forEach((c) => c.classList.add('selling'));
     const r = await Pick().sellAll();

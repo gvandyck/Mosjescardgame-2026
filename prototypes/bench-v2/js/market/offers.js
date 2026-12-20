@@ -31,7 +31,8 @@
   const capped = (finish, g) => (g >= 10 && (C().toppers || {})[finish] ? 9.5 : g);
 
   /* One Trade offer for a slab you own: another card (same finish, a grade near yours, never a top-version 10) that
-     sells for at most 85%–100% of what yours sells for, plus the rest in coins. It never gives a better-selling kind of
+     sells for at most 85%–100% of what yours sells for, plus coins so the two together come to 5–10% more than yours
+     (20 Dec; o.bonus keeps that share, js/market/resale.js settle). It never gives a better-selling kind of
      slab (a 9.5 never becomes a 10). sellOf(cardId, grade, finish) = what the shop pays for that slab now. */
   function makeTrade(slab, rng, sellOf, now) {
     const T = C().trades, fin = slab.finish || 'normal', value = sellOf(slab.cardId, slab.grade, fin);
@@ -49,9 +50,11 @@
       const fits = [].concat(...grades.map(at)).filter((x) => x.v <= target).sort((a, b) => b.v - a.v).slice(0, T.nearestCards);
       if (!fits.length) continue;
       const pick = fits[Math.floor(rng() * fits.length)], g = pick.g;
+      const [blo, bhi] = T.bonus || [0, 0], bonus = blo + rng() * (bhi - blo);
+      const coins = Math.max(0, Math.ceil(value * (1 + blo) - pick.v), Math.min(Math.floor(value * (1 + bhi) - pick.v), Math.round(value * (1 + bonus) - pick.v)));
       return { id: uid(rng, 't'), ask: slab.id, askCard: slab.cardId, askGrade: slab.grade, askFinish: fin, giveValue: value,
         get: { cardId: pick.id, grade: g, finish: fin, scores: scores(g, rng) }, getValue: pick.v,
-        coins: Math.max(0, Math.floor(target - pick.v)), at: now, ends: now + T.days * C().DAY, isNew: true };
+        coins, bonus, at: now, ends: now + T.days * C().DAY, isNew: true };
     }
     return null;
   }

@@ -144,7 +144,7 @@ Older docs use older numbers. The table maps the numbers of the morning of 9 Dec
 | #123 | #071 | substance | Stripje Bennies |
 | #124 | #072 | substance | Tikker |
 | #125 | #073 | substance | Grammetje Pieter |
-| #126 | #074 | substance | Sleutelpuntje |
+| #126 | #074 | substance | Sloepoe |
 | #127 | new | substance | Dobbeltje (a Trick since 19 Dec; number kept) |
 | #129 | new | substance | Straffoe |
 | #128 | #080 | snelle | Ff Haaltje Nemen |

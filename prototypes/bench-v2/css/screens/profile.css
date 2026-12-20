@@ -12,16 +12,20 @@
 
 /* The one stats panel: every number on the page lives here. */
 .pf-panel { display: grid; gap: 24px; padding: 20px; }
-.pf-panel-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.pf-panel-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; container: pfmain / inline-size; }
 .pf-total { display: flex; flex-direction: column; gap: 6px; }
 .pf-total small, .pf-stat small, .pf-fact small { color: var(--ui-faint); font: 700 11px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; }
 .pf-total b { display: flex; align-items: center; gap: 10px; font: 800 44px/1 var(--font-head); color: var(--ui-text); font-variant-numeric: tabular-nums; }
 .pf-total span, .pf-stat span { color: var(--ui-muted); font: 500 12.5px/1.3 var(--font-body); }
 
 .pf-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }   /* 4 numbers: 2 x 2 on a phone */
-.pf-stat { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; min-width: 0; border-radius: 14px; background: var(--ui-panel); }
+.pf-stat { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; min-width: 0; border-radius: 14px; background: var(--ui-panel); container-type: inline-size; }
 .friend .pf-stat[data-k=packs] { grid-column: 1 / -1; }   /* a friend has 3 (no coins): 2 + 1 on a phone */
-.pf-stat b { display: flex; align-items: center; gap: 6px; font: 800 21px/1 var(--font-head); color: var(--ui-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* The number scales with its own tile, so millions always fit (Gandalf, 20 Dec: "scale issue with numbers"): about 9 em
+   holds a coin and "12.345.678". Never cut, never into the next tile. */
+.pf-stat b { display: flex; align-items: center; gap: .28em; font: 800 min(21px, 100cqi / 8.6)/1 var(--font-head); color: var(--ui-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pf-stat b svg, .pf-stat b .coin { flex: none; }
+.pf-stat small { line-height: 1.25; overflow-wrap: normal; }
 
 /* Short lines: cards collected and the record. */
 .pf-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
@@ -70,7 +74,8 @@
 .pf-worth small { grid-column: 1 / -1; flex-basis: 100%; text-align: right; color: var(--ui-faint); font: 700 9.5px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
 .pf-empty { margin: 0; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
 
-@media (min-width: 640px) {
+/* 4 in a row only when the stats part itself is wide enough; a narrow window keeps 2 x 2 (20 Dec). */
+@container pfmain (min-width: 600px) {
   .pf-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .friend .pf-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .friend .pf-stat[data-k=packs] { grid-column: auto; }
@@ -85,7 +90,7 @@
   .pf-panel-main > .pf-total, .pf-panel-main > .pf-stats, .pf-panel-main > .pf-facts { grid-column: 1 / -1; }
   .pf-panel-main > .lvl-card { align-self: start; }
   .pf-total b { font-size: 60px; }
-  .pf-stat b { font-size: 24px; }
+  .pf-stat b { font-size: min(24px, 100cqi / 8.6); }
 }
 /* Friends: its own page since 19 Dec (js/app/friends.js). */
 .friends-page { max-width: 760px; margin: 0 auto; width: 100%; }

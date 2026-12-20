@@ -37,9 +37,9 @@ describe('(a) extra attack damage is 3× (18 Dec 2026), a few 2×', () => {
     expect(part(s, 'Super Saiyan Mos')).toBe(60);
     expect(text('super-saiyan-mos')).toBe("Your Active's attacks do +60 this turn.");
   });
-  it('Sleutelpuntje: +60 (19 Dec), still 20 on itself at the end of the turn', () => {
+  it('Sloepoe: +60 (19 Dec), still 20 on itself at the end of the turn', () => {
     const s = play(board({ active: mos('gandoe-destroyer'), hand: ['sleutelpuntje'] }, { active: FOE() }), 'sleutelpuntje');
-    expect([part(s, 'Sleutelpuntje'), s.players[0].active.endDamage]).toEqual([60, 20]);
+    expect([part(s, 'Sloepoe'), s.players[0].active.endDamage]).toEqual([60, 20]);
     expect(text('sleutelpuntje')).toBe("Your Active's attacks do +60 this turn. At the end of your turn, put 20 damage on it.");
   });
   it('Dobbeltje: 3–6 gives +60; 1–2 still 10 on itself', () => {
