@@ -1,10 +1,11 @@
-/* Bench v2: the Slab Studio, #slab-studio (js/app/studio-ui.js). Your slab, four case swatches, one button.
+/* Bench v2: the Slab Studio, #slab-studio (js/app/studio-ui.js). Your slab, five case swatches, one button.
    The case colours themselves are css/slab-cases.css; the swatches are small samples of them. */
 :root {
   --swatch-clear: linear-gradient(160deg, rgba(255,255,255,.5), rgba(255,255,255,.12) 45%, rgba(255,255,255,.3)), #4a465c;
   --swatch-frost: linear-gradient(160deg, #fff, #cdd6e8 45%, #aab6d0);
   --swatch-midnight: linear-gradient(160deg, #35426f, #0d1228 40%, #05070f);
   --swatch-red: linear-gradient(160deg, #ff96a0, var(--brand-red) 40%, #7a0c1a);
+  --swatch-gold: var(--slab-case-gold);
 }
 /* The slab shrinks on a short phone, so the swatches and the button stay on screen. */
 .studio-page { --studio-w: clamp(156px, min(58vw, calc((100dvh - 410px) / 1.66)), 232px); }
@@ -12,7 +13,7 @@
 .studio-page .studio-cols { display: flex; flex-direction: column; gap: 14px; }
 .studio-page .studio-side { display: flex; flex-direction: column; gap: 12px; }
 
-.studio-page .studio-swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 10px; }
+.studio-page .studio-swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 10px 8px; }
 .studio-page .studio-swatch { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; min-height: 108px; padding: 10px 2px 8px;
   border: 0; border-radius: 16px; background: transparent; color: var(--ui-text); font: 700 12.5px/1.2 var(--font-body); cursor: pointer; }
 .studio-page .studio-swatch.on { background: var(--ui-panel-strong); box-shadow: 0 0 18px color-mix(in srgb, var(--ui-coin-fill, var(--ui-coin)) 40%, transparent); }
@@ -23,6 +24,7 @@
 .studio-page .studio-swatch i.k-frost { background: var(--swatch-frost); }
 .studio-page .studio-swatch i.k-midnight { background: var(--swatch-midnight); }
 .studio-page .studio-swatch i.k-red { background: var(--swatch-red); }
+.studio-page .studio-swatch i.k-gold { background: var(--swatch-gold); }
 .studio-page .studio-swatch small { margin-top: auto; font: 800 12px/1 var(--font-head); color: var(--ui-muted); }
 .studio-page .studio-swatch small svg { display: block; width: 14px; height: 14px; }
 .studio-page .studio-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

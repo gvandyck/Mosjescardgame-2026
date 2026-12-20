@@ -7,6 +7,7 @@
   const esc = Shell.esc;
   const C = () => global.MosjesSinks.studio.case;
   const num = (n) => global.MosjesMarketUI.num(n);
+  const cost = (c) => global.MosjesStudio.price(c);   // Geborsteld Goud has its own price (20 Dec)
   const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
   let view = null;   // { id, pick, step: 'pick' | 'sure' | 'done', damaged, error }
@@ -25,14 +26,14 @@
   function swatches(p, s) {
     return '<div class="glass studio-swatches" role="group" aria-label="Case colour">' + C().options.map((c) => {
       const mine = c === caseOf(s), on = c === view.pick;
-      const sub = mine ? 'Now' : locked(p) ? LOCK + '<span class="studio-sr">Locked</span>' : num(C().price);
+      const sub = mine ? 'Now' : locked(p) ? LOCK + '<span class="studio-sr">Locked</span>' : num(cost(c));
       return '<button class="studio-swatch' + (on ? ' on' : '') + '" data-case="' + c + '" aria-pressed="' + on + '">' +
         '<i class="k-' + c + (c === C().options[0] && blackGlass(s) ? ' black' : '') + '" aria-hidden="true"></i>' +
         '<span>' + esc(nameOf(s, c)) + '</span><small>' + sub + '</small></button>';
     }).join('') + '</div>';
   }
   function payButton(p, s) {
-    const price = C().price;
+    const price = cost(view.pick);
     const off = locked(p) ? 'Opens at level ' + C().level : view.pick === caseOf(s) ? 'Nothing picked' : p.coins < price ? 'You need ' + num(price - p.coins) + ' more' : '';
     return '<button class="btn primary big" data-do="pay"' + (off ? ' disabled' : '') + '>' + (off || 'Pay ' + num(price)) + '</button>';
   }
@@ -44,7 +45,7 @@
     return '<section class="glass studio-panel" aria-labelledby="studio-ask"><h2 id="studio-ask">Swap the case?</h2>' +
       (r ? '<p class="studio-warn">' + esc(riskText(r)) + '</p>' : '') +
       (undo ? '<p class="studio-note">This also ends the Undo of your buy.</p>' : '') +
-      '<button class="btn primary big" data-do="swap">Swap it · ' + num(C().price) + '</button>' +
+      '<button class="btn primary big" data-do="swap">Swap it · ' + num(cost(view.pick)) + '</button>' +
       '<button class="btn big" data-do="back">Not now</button></section>';
   }
   function done(s) {

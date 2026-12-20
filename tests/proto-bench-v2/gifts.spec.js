@@ -165,6 +165,25 @@ test('9 Dec: Gandalf gets one loose 10/10 Confetti DJ 80/20 card once (not a sla
   expect(r).toEqual({ got: ['gandalf-dj8020-raw-confetti10-9dec'], again: 0, count: 1, copies: [['confetti', 10]], slabs: 0, others: [false, false] });
 });
 
+test('20 Dec: the Wavey Flightsim Coert present was taken back: given once, then removed once; never given again', async ({ page }) => {
+  await page.goto(URL);
+  const r = await page.evaluate(() => {
+    const G = window.MosjesGifts, C = window.MosjesCopies, gift = 'gandalf-flightsim-coert-raw-wavey10-20dec', back = 'gandalf-flightsim-coert-takeback-20dec';
+    const done = {};
+    G.GIFTS.forEach((g) => { if (g.id !== back) done[g.id] = 1; });
+    // An account that got the present: its copy goes, a Wavey 10 it already had stays.
+    const had = { name: 'Gandalf', coins: 0, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: Object.assign({}, done, { [gift]: Date.now() - 1000 }) }, collection: {} };
+    C.put(had, 'flightsim-coert', { finish: 'wavey', scores: C.scoresFor(10), got: Date.now() - 86400e3 });   // an older copy of his own
+    C.put(had, 'flightsim-coert', { finish: 'wavey', scores: C.scoresFor(10), got: Date.now() - 900 });      // the present
+    const got = G.apply(had).map((g) => g.id), again = G.apply(had).length;
+    // An account that never got it: nothing given, nothing taken.
+    const fresh = { name: 'Gandalf', coins: 0, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: Object.assign({}, done) } };
+    delete fresh.stats.gifts[gift];
+    return { gifts: G.GIFTS.some((g) => g.id === gift), got, again, left: C.list(had, 'flightsim-coert').length, count: had.collection['flightsim-coert'], fresh: G.apply(fresh).map((g) => g.id) };
+  });
+  expect(r).toEqual({ gifts: false, got: ['gandalf-flightsim-coert-takeback-20dec'], again: 0, left: 1, count: 1, fresh: [] });
+});
+
 test('9 Dec: Gandalf gets 100000 once, in the coin ledger as a gift; nobody else does', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {

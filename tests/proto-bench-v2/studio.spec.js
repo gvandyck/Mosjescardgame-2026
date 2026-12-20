@@ -66,7 +66,8 @@ for (const [name, viewport, mobile] of SIZES) {
       await open(page, 'a');
       await expect(page.locator('.app-title')).toHaveText('Slab Studio');
       await expect(page.locator('.dnav-i.here')).toHaveText('Vault');
-      await expect(page.locator('.studio-swatch span:not(.studio-sr)')).toHaveText(['Clear', 'Frost White', 'Midnight Black', 'Obby Red']);
+      await expect(page.locator('.studio-swatch span:not(.studio-sr)')).toHaveText(['Clear', 'Frost White', 'Midnight Black', 'Obby Red', 'Geborsteld Goud']);
+      await expect(swatch(page, 'gold').locator('small')).toHaveText('2.000');
       await expect(swatch(page, 'clear').locator('small')).toHaveText('Now');
       await expect(swatch(page, 'red').locator('small')).toHaveText('500');
       await expect(pay(page)).toBeDisabled();
@@ -138,6 +139,40 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(errors).toEqual([]);
     });
 
+    test('Geborsteld Goud: 2,000 coins, gold in the Studio, the Vault, the Collection and the Profile (20 Dec)', async ({ page }) => {
+      const errors = await seed(page, { coins: 2500 });
+      await open(page, 'c');
+      await swatch(page, 'gold').click();
+      await expect(big(page)).toHaveClass(/cs-gold/);
+      await expect(pay(page)).toHaveText('Pay 2.000');
+      expect(await clear(pay(page))).toBe(true);
+      expect(await noSideScroll(page)).toBe(true);
+      await shot(page, 'studio-gold-' + name);
+      await dice(page, 0.99);
+      await pay(page).click();
+      await expect(page.locator('[data-do=swap]')).toHaveText('Swap it · 2.000');
+      await page.locator('[data-do=swap]').click();
+      expect(await coins(page)).toBe(500);
+      expect(await slabData(page, 'c')).toMatchObject({ studio: { case: 'gold' } });
+      /* the case is gold (the coin colour), the label stays */
+      const looks = await big(page).evaluate((el) => [getComputedStyle(el).backgroundImage, getComputedStyle(el.querySelector('.mslab-label')).backgroundImage]);
+      expect(looks[0]).toContain('217, 166, 64');
+      expect(looks[1]).not.toContain('217, 166, 64');
+      await page.locator('[data-do=done]').click();
+      /* back to another case: that case's normal price */
+      await page.locator('a.studio-open').click();
+      await swatch(page, 'red').click();
+      await expect(pay(page)).toHaveText('Pay 500');
+      await page.goto(URL + '#slabs');
+      await expect(page.locator('.slab-tile[data-open=c] .mslab')).toHaveClass(/cs-gold/);
+      await page.evaluate(() => { window.MosjesSave.changeMe((p) => { p.slabVault.featured = 'c'; }); });
+      await page.reload();
+      await shot(page, 'vault-gold-' + name);
+      await page.goto(URL + '#collection');
+      expect(await page.locator('.slab[data-slab=c]').evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('217, 166, 64');
+      expect(errors).toEqual([]);
+    });
+
     test('light theme, not enough coins, and locked below level 5', async ({ page }) => {
       let errors = await seed(page, { coins: 250 });
       await page.evaluate(() => { localStorage.setItem('mosjes.bench.theme', 'light'); });
@@ -155,7 +190,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await page.evaluate(() => { localStorage.removeItem('mosjes.bench.theme'); });
       errors = await seed(page, { level: 4 });
       await open(page, 'c');
-      await expect(page.locator('.studio-swatch small svg')).toHaveCount(3);
+      await expect(page.locator('.studio-swatch small svg')).toHaveCount(4);
       await swatch(page, 'red').click();
       await expect(pay(page)).toHaveText('Opens at level 5');
       await expect(pay(page)).toBeDisabled();
