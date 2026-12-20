@@ -26,8 +26,8 @@
   function own(me) {
     const mos = me.flex && me.flex.mos;
     const hid = !!(mos && g.MosjesTrophies.mosHidden(me));
-    const top = hid ? '' : mos ? mosArt() + '<span>De Gouden Mos' + ((mos | 0) === 1 ? '<br>No. 1' : '') + '</span>'
-      : '<button class="cab-buy" data-tr-mos aria-label="De Gouden Mos, ' + num(MOS().price) + ' coins">' + mosArt('ghost') + '<span>De Gouden Mos</span>' + price(MOS().price) + '</button>';
+    // Not owned: no slot at all; you buy it from All trophies (Gandalf, 20 Dec: "remove the gouden mos when you dont have it").
+    const top = hid || !mos ? '' : mosArt() + '<span>De Gouden Mos' + ((mos | 0) === 1 ? '<br>No. 1' : '') + '</span>';
     const cells = g.MosjesTrophies.view(me).filter((v) => v.placed || v.reached)
       .map((v) => cell(v.id, v.placed, v.placed ? '' : '<small>' + price(g.MosjesSinks.flex.trophies.price[v.reached - 1]) + '</small>', true));
     // Show / hide De Gouden Mos is a setting in your top-bar menu (js/app/me-menu.js, Gandalf 19 Dec: "all options in the menu").
@@ -78,10 +78,14 @@
       return '<button class="sc-row' + (ready ? ' ready' : '') + '" data-tr-row="' + v.id + '">' + A().svg(v.id, v.placed) +
         '<span><b>' + A().name(v.id) + '</b><small>' + line + '</small>' + (n ? bar(n.have, n.need) : '') + '</span></button>';
     }).join('');
-    pop({ title: 'All trophies', html: '<div class="sc-list">' + rows + '</div>', onOpen: (el) => {
+    const mine = Save.me().flex && Save.me().flex.mos;
+    const mosRow = mine ? '' : '<button class="sc-row sc-mos" data-tr-mos aria-label="De Gouden Mos, ' + num(MOS().price) + ' coins">' + mosArt('ghost') +
+      '<span><b>De Gouden Mos</b><small>' + price(MOS().price) + '</small></span></button>';
+    pop({ title: 'All trophies', html: '<div class="sc-list">' + mosRow + rows + '</div>', onOpen: (el) => {
       el.querySelector('.sc-list').addEventListener('click', (ev) => {
         const b = ev.target.closest('[data-tr-row]');
-        if (b) trophy(b.dataset.trRow, redraw);   // one dialog at a time: this closes the list
+        if (b) trophy(b.dataset.trRow, redraw);
+        else if (ev.target.closest('[data-tr-mos]')) mos(redraw);   // one dialog at a time: this closes the list
       });
     } });
   }

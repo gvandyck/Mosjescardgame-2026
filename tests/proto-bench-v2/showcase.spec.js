@@ -139,19 +139,26 @@ for (const [name, viewport, mobile] of SIZES) {
       expect((await me(page)).flex.trophies).toEqual({ wins: 2 });
       expect((await me(page)).coins).toBe(2000000 - 10000);
 
+      // Not owned: no big Gouden Mos slot in the cabinet; it is bought from All trophies (Gandalf, 20 Dec)
+      await expect(page.locator('#screen .cab-top, #screen [data-tr-mos]')).toHaveCount(0);
       await page.locator('#screen [data-tr-all]').click();
-      await expect(page.locator('.sc-sheet .sc-row')).toHaveCount(20);   // + set-jisca (9 Dec); Martin + West = one West set (18 Dec)
+      await expect(page.locator('.sc-sheet .sc-row')).toHaveCount(21);   // De Gouden Mos + 20 (set-jisca 9 Dec; one West set 18 Dec)
+      await expect(page.locator('.sc-sheet .sc-row').first()).toContainText('De Gouden Mos');
       await shot(page, 'trophy-all-' + name, false);
       await page.locator('.sc-sheet [data-tr-row=packs]').click();
       await expect(page.locator('.sc-sheet h3')).toHaveText('Packs opened');
       await page.locator('.sc-sheet [data-c=no]').click();
 
-      await page.locator('#screen [data-tr-mos]').click();
+      await page.locator('#screen [data-tr-all]').click();
+      await page.locator('.sc-sheet [data-tr-mos]').click();
       await expect(page.locator('.sc-sheet')).toContainText('You would be No. 1.');
       await shot(page, 'mos-' + name, false);
       await yes(page).click();
       await expect(page.locator('#screen .cab-top')).toContainText('No. 1');
       expect((await me(page)).coins).toBe(2000000 - 1010000);
+      await page.locator('#screen [data-tr-all]').click();
+      await expect(page.locator('.sc-sheet [data-tr-mos]')).toHaveCount(0);   // owned: no longer for sale in the list
+      await page.locator('.sc-sheet [data-c=no]').click();
       await noSideScroll(page);
     });
 
