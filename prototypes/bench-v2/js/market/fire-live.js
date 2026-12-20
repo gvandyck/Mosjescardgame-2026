@@ -36,11 +36,12 @@
       /* soft(): this part may be missing (rules without it): it never blocks the Market. */
       const sub = (q, apply, soft) => waits.push(new Promise((res, rej) => {
         let first = true;
-        subs.push(fs.onSnapshot(q, (snap) => { apply(snap); F.gotAt = Date.now(); if (first) { first = false; res(); } F.changed(); }, (e) => {
+        const u = fs.onSnapshot(q, (snap) => { apply(snap); F.gotAt = Date.now(); if (first) { first = false; res(); } F.changed(); }, (e) => {
           if (soft) { console.warn('[market] not readable', e); soft(); res(); return; }
           console.error('[market] live copy stopped', e);
           if (first) { first = false; rej(e); }
-        }));
+        });
+        subs.push(() => { u(); if (first) { first = false; res(); } });   // stopped by a pause: nobody waits for ever
       }));
       sub(F.col('loose'), put.loose, () => { F.loose = []; });
       sub(F.col('stock'), put.stock);
@@ -76,6 +77,12 @@
   function routed() {
     if (!F.onMarket()) { F.dropLive(); return; }
     if (Save && Save.cloud && Save.cloud.uid && Save.cloud.uid()) F.live().catch((e) => console.warn('[market] live', e));
+  }
+  /* A tab nobody looks at stops listening (js/app/cloud/tab-pause.js); looked at again, it listens again. */
+  const T = global.MosjesTabPause;
+  if (T) {
+    T.add('market', F.pause, () => { if (F.uid && Save && Save.cloud && Save.cloud.uid && Save.cloud.uid() === F.uid) F.start().catch((e) => console.warn('[market] back', e)); });
+    T.busy(() => F.acting > 0);
   }
   if (global.document && global.MutationObserver) {
     new global.MutationObserver(routed).observe(global.document.body, { attributes: true, attributeFilter: ['data-route'] });

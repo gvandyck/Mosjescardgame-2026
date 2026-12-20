@@ -8,13 +8,16 @@
   const api = () => Save.cloud.api();
   const ref = (a) => a.fs.doc(a.db, 'spinPot', 'pot');
   const inPot = (snap) => (snap.exists() ? snap.data().coins : R().POT_START);
-  let value = null, forUid = null, stop = null;
+  let value = null, forUid = null, stop = null, heldFor = null;
+  /* A hidden tab stops listening (js/app/cloud/tab-pause.js); the next look at the amount listens again. */
+  if (global.MosjesTabPause) global.MosjesTabPause.add('pot', () => { if (stop) stop(); stop = null; forUid = null; }, () => { if (heldFor) listen(); });
 
   function listen() {
     const uid = Save.cloud.uid(), a = api();
     if (!uid || !a || uid === forUid) return;
     if (stop) stop();
-    forUid = uid; value = null;
+    if (uid !== heldFor) value = null;   // back from a pause: the last amount stands in until the answer
+    forUid = uid; heldFor = uid;
     stop = a.fs.onSnapshot(ref(a), (s) => { value = inPot(s); P.tell(); },
       (e) => { console.warn('[pot] not readable', e && e.code); forUid = null; });
   }

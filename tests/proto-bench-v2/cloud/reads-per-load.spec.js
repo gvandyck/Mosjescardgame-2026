@@ -59,3 +59,28 @@ test('reads per page load: the big live market only on the Market screen', async
   expect(n.profile).toBeLessThan(150);
   expect(n.market).toBeLessThan(560);   // 300 loose + 100 stock + 50 sales + the rest; was ~760
 });
+
+/* 20 Dec (the quota ran out again): leaving the Market stops its live copy (fire-live.js F.dropLive). Coming back within
+   30 minutes must listen again WITH a resume token: Google then bills only what changed, not the whole Market (~480).
+   Guards that a change to the Firestore set-up (cache, persistence) does not turn every return into a full read. */
+test('back on the Market after a short trip away: listens again with a resume token', async ({ page, request }) => {
+  test.setTimeout(120000);
+  await bigMarket(request);
+  await player(page);
+  await load(page, 'market');
+  const go = async (route) => {
+    await page.evaluate((r) => Shell.go(r), route);
+    await expect(page.locator('body')).toHaveAttribute('data-route', route);
+    await page.waitForTimeout(1500);
+  };
+  const targets = [];   // every query the Listen channel starts after the first Market visit
+  page.on('request', (q) => {
+    const b = decodeURIComponent(q.postData() || '');
+    if (q.url().indexOf('/Listen/') >= 0 && b.indexOf('addTarget') >= 0) targets.push(...b.split('"addTarget"').slice(1));
+  });
+  for (let i = 0; i < 2; i++) { await go('slabs'); await go('collection'); await go('market'); }
+  const big = targets.filter((t) => /"collectionId":"(loose|stock)"/.test(t));
+  if (process.env.READS) console.log('re-listens', big.length, big.filter((t) => t.indexOf('resumeToken') >= 0).length);
+  expect(big.length).toBeGreaterThanOrEqual(4);   // loose + stock, twice
+  expect(big.filter((t) => t.indexOf('resumeToken') < 0)).toEqual([]);
+});
