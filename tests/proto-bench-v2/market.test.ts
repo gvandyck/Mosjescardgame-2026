@@ -330,7 +330,8 @@ describe('Trade offers', () => {
       if (slab.finish === 'confetti' && slab.grade === 10) { expect(o).toBeNull(); continue; }
       expect(o).toBeTruthy();
       const give = sellOf(slab.cardId, slab.grade, slab.finish);
-      expect(o.getValue + o.coins).toBeLessThanOrEqual(give);
+      expect(o.getValue).toBeLessThanOrEqual(give);                          // the slab itself never sells for more
+      expect(o.getValue + o.coins).toBeLessThanOrEqual(Math.ceil(give * 1.10));   // with the coins: at most +10% (20 Dec)
       expect(Pr.sellPart(o.get.grade, o.get.finish)).toBeLessThanOrEqual(Pr.sellPart(slab.grade, slab.finish));
       offers++; if (o.getValue + o.coins >= give * 0.8) close++;
       expect(o.get.cardId).not.toBe(slab.cardId);
@@ -339,6 +340,33 @@ describe('Trade offers', () => {
       expect(o.get.finish === 'confetti' && o.get.grade === 10).toBe(false);
     }
     expect(close / offers).toBeGreaterThan(0.9);   // still a fair swap
+  });
+  it('every offer is worth 5–10% more to you than what you give (20 Dec: "at least make a small dime"), spread over that range', () => {
+    const r = rng(77), pool = ctx.MOSJES_DECK.cards.filter((c: any) => !c.foilOnly).map((c: any) => c.id), fins = ['normal', 'holo', 'confetti'];
+    const shares: number[] = [];
+    for (let i = 0; i < 3000; i++) {
+      const slab = { id: 'x', cardId: pool[Math.floor(r() * pool.length)], grade: 7 + Math.floor(r() * 6) * 0.5, finish: fins[Math.floor(r() * 3)] };
+      const o = Of.makeTrade(slab, r, sellOf, 0);
+      if (!o) continue;
+      const give = sellOf(slab.cardId, slab.grade, slab.finish), get = sellOf(o.get.cardId, o.get.grade, o.get.finish);
+      const shown = get + ctx.MosjesResale.settle(o, give, get).coins;   // what the screen shows: sells for + coins
+      expect(shown).toBeGreaterThanOrEqual(give * 1.05);
+      expect(shown).toBeLessThanOrEqual(Math.ceil(give * 1.10));
+      shares.push(shown / give - 1);
+    }
+    expect(shares.length).toBeGreaterThan(2000);
+    expect(Math.min(...shares)).toBeLessThan(0.06);   // random within the range, not always the same
+    expect(Math.max(...shares)).toBeGreaterThan(0.09);
+  });
+  it('the offers on the Trade offers screen show +5–10%; an offer made before 20 Dec keeps its own coins', async () => {
+    giveSlab({ cardId: 'kannetje-melk', grade: 9 }); giveSlab({ cardId: 'kleine-taks', grade: 8 });
+    for (const o of (await M.getTradeOffers()).offers) {
+      expect(o.getNow + o.coins).toBeGreaterThanOrEqual(o.askNow * 1.05);
+      expect(o.getNow + o.coins).toBeLessThanOrEqual(Math.ceil(o.askNow * 1.10));
+    }
+    const old = { coins: 65, askGrade: 9, askFinish: 'confetti', get: { grade: 8.5, finish: 'confetti' } };   // no bonus: an old offer
+    expect(ctx.MosjesResale.settle(old, 2719, 2639)).toEqual({ ok: true, coins: 65 });
+    expect(ctx.MosjesResale.settle(old, 2700, 2639)).toEqual({ ok: true, coins: 61 });
   });
   it('1–2 offers a week from your vault; accept swaps the slabs and pays the coins; a listed slab can\'t be traded', async () => {
     const a = giveSlab({ cardId: 'kannetje-melk', grade: 9 }), b = giveSlab({ cardId: 'kleine-taks', grade: 8 });
