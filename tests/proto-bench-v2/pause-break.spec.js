@@ -54,3 +54,18 @@ test('after 09:00: the game starts as normal, no break page', async ({ page }) =
   await expect.poll(() => firebase.length, { timeout: 10000 }).toBeGreaterThan(0);
   await expect(page.getByRole('heading', { name: 'Take a break, people.' })).toHaveCount(0);
 });
+
+test('the break page shows The Protector, then the Rare cards one by one, by itself and on a tap', async ({ page }) => {
+  const firebase = await setup(page, () => OPENS - 3600 * 1000);
+  await page.goto(URL);
+  const on = page.locator('.bc-card.on');
+  await expect(page.locator('.bc-card')).toHaveCount(34);
+  await expect(on.locator('article')).toHaveAttribute('aria-label', /^The Protector/);
+  await expect(on.locator('article')).not.toHaveAttribute('aria-label', /^The Protector/, { timeout: 5000 });   // slid on by itself
+  const now = await on.locator('article').getAttribute('aria-label');
+  await page.locator('.bc').click();
+  await expect(on.locator('article')).not.toHaveAttribute('aria-label', now);
+  const box = await page.locator('.closed-count').boundingBox();
+  expect(box.y + box.height).toBeLessThan(page.viewportSize().height);   // the countdown stays on screen
+  expect(firebase).toEqual([]);
+});

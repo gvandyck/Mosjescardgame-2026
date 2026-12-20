@@ -20,15 +20,16 @@
 @keyframes gift-in { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .gift-card { animation: none; } }
 
-/* The strip of rarest cards under the panel (js/app/break-carousel.js): moves slowly to the left and loops; edges fade out. */
-.bc { --bc-w: clamp(118px, 30vw, 168px); width: 100vw; overflow: hidden; margin: 22px calc(50% - 50vw) 0; padding: 6px 0;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-.bc-track { display: flex; gap: 14px; width: max-content; margin: 0; padding: 0; list-style: none; animation: bc-roll var(--bc-s, 99s) linear infinite; }
-.bc-card { flex: none; width: var(--bc-w); }
-.bc:hover .bc-track { animation-play-state: paused; }
-@keyframes bc-roll { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 7px)); } }
-@media (prefers-reduced-motion: reduce) {
-  .bc { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
-  .bc-track { animation: none; }
-  .bc-card[aria-hidden] { display: none; }
-}
+/* One big card at a time under the panel (js/app/break-carousel.js): the next slides in from the right every 3 s.
+   As big as fits under the countdown: never taller than the space left on a 1920x1080 screen or a phone. */
+.closed-page:has(.bc) { padding-top: 16px; padding-bottom: 16px; gap: 0; }
+.closed-page:has(.bc) .closed-card { padding: 22px 24px; gap: 8px; }
+.bc { --bc-w: clamp(150px, min(64vw, calc((100dvh - 470px) * 5 / 7)), 330px); margin-top: 18px; width: 100%; overflow-x: clip; overflow-y: visible; touch-action: pan-y; cursor: pointer; user-select: none; }
+.bc-stage { position: relative; width: var(--bc-w); aspect-ratio: 5 / 7; margin: 0 auto; padding: 0; list-style: none; }
+.bc-card { position: absolute; inset: 0; opacity: 0; transform: translateX(45%) scale(.92); pointer-events: none;
+  transition: transform .6s var(--ease-land, cubic-bezier(.2, .8, .2, 1)), opacity .6s ease; }
+.bc-card.back { transform: translateX(-45%) scale(.92); }
+.bc-card.on { opacity: 1; transform: none; }
+.bc-card.out { opacity: 0; transform: translateX(-45%) scale(.92); }
+.bc-card.out.back { transform: translateX(45%) scale(.92); }
+@media (prefers-reduced-motion: reduce) { .bc-card { transition: none; } }

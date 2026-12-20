@@ -36,6 +36,7 @@
     global.clearInterval(timer);
     timer = global.setInterval(() => tick(el), 200);
     tick(el);
+    if (global.MosjesBreakCarousel) global.MosjesBreakCarousel.mount(el);
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do]');
       if (!b) return;
