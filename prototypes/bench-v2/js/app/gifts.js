@@ -61,6 +61,9 @@
     // Gandalf, 20 Dec: "add 1m to gandoe" (his own account, named Gandalf). Added on top, once.
     { id: 'gandalf-1000000-20dec', coins: 1000000, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
       text: 'Your present: +1000000 coins!' },
+    // Gandalf, 20 Dec: "give me a wavey 10 flightsim coert", then "loose card". One loose copy, four 10s.
+    { id: 'gandalf-flightsim-coert-raw-wavey10-20dec', loose: { cardId: 'flightsim-coert', finish: 'wavey' }, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
+      text: 'Your present: a loose 10/10 Wavey Flightsim Coert card!' },
     // Gandalf, 8 Dec, for the opening: "gift them a Random 10/10 card (unslabbed) in Wavey". Every account from before it.
     { id: 'golive-wavey-8dec', card: true, before: GOLIVE_BEFORE, match: () => true, big: 'Free gift from Gandoe!' },
     // Gandalf, 16 Dec: "give users 1 free fortune spin for the issues" (lost cards). Every account from before it, once.
