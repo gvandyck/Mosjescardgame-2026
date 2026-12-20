@@ -1,25 +1,12 @@
-/* Bench v2: the population report (js/app/pop-ui.js). Lives inside the Slab Vault page and the Market's "Look closer"
-   (both .slabs-page, so it takes the grade report's glass box), and as one line in the Collection's card pop-up.
-   Tokens only, no borders: wells and fill. Big Sora numbers, small spaced labels. */
+/* Bench v2: the population report (js/app/pop-ui.js): how many grade 10s of a card exist, per finish (Gandalf, 20 Dec).
+   Inside the Slab Vault page and the Market's "Look closer" (.slabs-page, the grade report's glass box), and one line in the
+   Collection's card pop-up. Tokens only, no borders: wells and fill. Chips wrap, never cut. */
 .pop-box .pop-wait { margin: 0; color: var(--ui-muted); font-size: 13px; line-height: 1.45; }
-.pop-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.pop-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border-radius: 12px; background: var(--ui-well, rgba(0,0,0,.28)); text-align: center; }
-.pop-tile b { font: 800 24px/1 var(--font-head); color: var(--ui-text); }
-.pop-tile span { font: 700 10.5px/1.15 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ui-muted); }
-.pop-tile.gem b { color: var(--ui-coin); }
-.pop-rows { display: flex; flex-direction: column; gap: 4px; }
-.pop-row { display: grid; grid-template-columns: 44px 1fr 56px; align-items: center; gap: 10px; min-height: 30px; padding: 0 10px; border-radius: 10px; }
-.pop-row:nth-child(odd) { background: var(--ui-well, rgba(0,0,0,.28)); }
-.pop-row .pop-g { font: 800 15px/1 var(--font-head); color: var(--ui-text); }
-.pop-row b { font: 700 14px/1 var(--font-body); color: var(--ui-text); text-align: right; font-variant-numeric: tabular-nums; }
-.pop-bar { height: 8px; border-radius: 99px; background: var(--ui-panel, rgba(255,255,255,.06)); overflow: hidden; }
-.pop-bar i { display: block; height: 100%; width: var(--w, 0%); border-radius: inherit; background: var(--ui-muted); opacity: .55; }
-.pop-row.here { background: var(--ui-panel-strong, rgba(255,255,255,.12)); }
-.pop-row.here .pop-g, .pop-row.here b { color: var(--ui-coin); }
-.pop-row.here .pop-bar i { background: var(--ui-coin); opacity: 1; }
+.pop-tens { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pop-tens li { display: flex; align-items: baseline; gap: 8px; min-height: 40px; padding: 8px 14px; border-radius: 12px; background: var(--ui-well, rgba(0,0,0,.28)); }
+.pop-tens li span { font: 700 11px/1.2 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ui-muted); }
+.pop-tens li b { font: 800 20px/1 var(--font-head); color: var(--ui-text); font-variant-numeric: tabular-nums; }
+.pop-tens li.here { background: var(--ui-panel-strong, rgba(255,255,255,.12)); }
+.pop-tens li.here span, .pop-tens li.here b { color: var(--ui-coin); }
 .coll-view-card p.pop-line { margin-top: 6px; font-size: 13px; line-height: 1.5; }
 .coll-view-card p.pop-line:empty { display: none; }
-@media (max-width: 420px) {
-  .pop-tile b { font-size: 20px; }
-  .pop-tile span { font-size: 9.5px; letter-spacing: .06em; }
-}

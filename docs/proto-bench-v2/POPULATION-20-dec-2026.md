@@ -2,7 +2,7 @@
 
 Gandalf asked for PSA-style population numbers: how many slabs of a card exist across all players, how many 10s, per grade.
 
-**Gandalf's choices:** a running tally; shown on the Slab page, in the Collection card pop-up and in the Market's "Look closer";
+**Gandalf's choices:** a running tally; old slabs counted once. Shown: ONLY the number of grade 10s per finish (Gandalf, later 20 Dec: "too confusing, just keep amount of 10s per foil"), on the Slab page, Market "Look closer" (this slab's finish marked) and the Collection pop-up (one line, finishes with none left out). The per-grade data stays in the doc.
 old slabs counted once; both the card's total and the version's (Normal, Holo, Wavey, Confetti, Fuzzy; a Traded Slab is its own version).
 
 ## How it works

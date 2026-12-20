@@ -254,7 +254,7 @@
     return '<div class="coll-view" role="dialog" aria-modal="true" aria-label="' + esc(cardLabel(c)) + '" data-do="close">' +
       '<div class="coll-view-in' + (cond ? ' has-cond' : '') + '">' + X_BTN + '<div class="coll-view-card">' + viewCard(c, Copies.best(p, c.id)) +
       '<p class="rarity">' + esc(viewerVersion(Copies.best(p, c.id))) + '</p>' + global.MosjesTopTier.tag(c.id) + '<p>You own <b>' + n + '</b> cop' + (n === 1 ? 'y' : 'ies') + (fins.length ? ' (' + fins.map((x) => x[1] + ' ✦ ' + FIN_NAME[x[0]]).join(', ') + ')' : '') + ' · #' + no(c) + '</p>' +
-      (global.MosjesPopUI ? global.MosjesPopUI.line(c.id, Copies.best(p, c.id)) : '') +   // slabbed by everyone (js/app/pop-ui.js)
+      (global.MosjesPopUI ? global.MosjesPopUI.line(c.id) : '') +   // slabbed by everyone (js/app/pop-ui.js)
       navRow() + '</div>' +
       (cond ? '<div class="coll-cond"></div>' : '') + '</div></div>';
   }
@@ -371,8 +371,6 @@
     viewCopy = copy || null;
     const tag = v.querySelector('.coll-view-card p.rarity');
     if (tag) tag.textContent = viewerVersion((copy && copy.finish) || 'normal');
-    const pl = v.querySelector('[data-pop-line]');   // the population line follows the version you look at
-    if (pl && global.MosjesPopUI) { pl.dataset.popVer = (copy && copy.finish) || 'normal'; global.MosjesPopUI.fill(v); }
     const host = v.querySelector('.coll-view-card > .holo-host') || v.querySelector('.coll-view-card > .mc');
     if (!host) return;
     const t = document.createElement('div');

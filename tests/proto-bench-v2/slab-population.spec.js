@@ -37,23 +37,25 @@ test('a grade counts when it is revealed, not when it is sent', async ({ page })
   expect(await pop(page, 'normal')).toEqual({ total: 1, tens: 0, rows: [{ grade: 8, n: 1 }] });
 });
 
-test('the slab page shows the population of its version, with its own grade marked', async ({ page }) => {
+test('the slab page shows only the grade 10s per finish, its own finish marked', async ({ page }) => {
   await page.goto(URL);
   await reveal(page, await send(page, 10, 'holo'));
   await reveal(page, await send(page, 9, 'holo'));
-  const last = await reveal(page, await send(page, 8, 'normal'));
+  await reveal(page, await send(page, 10, 'normal'));
+  await reveal(page, await send(page, 10, 'normal'));
   const ten = await page.evaluate(() => window.MosjesSave.me().slabs.find((s) => s.grade === 10 && s.finish === 'holo').id);
   await page.evaluate((id) => window.MosjesSlabs.open(id), ten);
   const box = page.locator('.pop-box');
-  await expect(box.locator('.pop-tile')).toHaveCount(4);
-  await expect(box.locator('.rp-head small')).toContainText('Holo');
-  const tiles = await box.locator('.pop-tile').evaluateAll((l) => l.map((t) => t.innerText.replace(/\s+/g, ' ').trim()));
-  expect(tiles).toEqual(['2 SLABBED', '1 GRADE 10', '0 GRADED HIGHER', '3 ALL VERSIONS']);
-  await expect(box.locator('.pop-row')).toHaveCount(2);
-  await expect(box.locator('.pop-row.here .pop-g')).toHaveText('10');
-  await expect(box.locator('.rp-note')).toContainText('All versions together: 3 slabbed, 1 ten');
+  await expect(box.locator('h3')).toHaveText('Grade 10s');
+  const chips = await box.locator('.pop-tens li').evaluateAll((l) => l.map((t) => t.innerText.replace(/\s+/g, ' ').trim()));
+  expect(chips).toEqual(['COMMON 2', 'HOLO 1', 'CONFETTI 0', 'WAVEY 0', 'FUZZY 0']);
+  await expect(box.locator('li.here')).toContainText('Holo');
+  await expect(box.locator('.pop-tile, .pop-row')).toHaveCount(0);   // no tiles or bars any more (Gandalf: too confusing)
   if (SHOTS) { await page.waitForTimeout(800); await box.scrollIntoViewIfNeeded(); await page.screenshot({ path: SHOTS + '/slab-population-1920.png' }); }
-  expect(last.grade).toBe(8);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const fits = await box.evaluate((el) => el.scrollWidth <= el.clientWidth);
+  expect(fits).toBe(true);
+  if (SHOTS) { await box.scrollIntoViewIfNeeded(); await page.screenshot({ path: SHOTS + '/slab-population-phone.png' }); }
 });
 
 test('a slab the Market makes is counted too', async ({ page }) => {
@@ -75,15 +77,14 @@ test('the Collection card pop-up says how many are slabbed by all players', asyn
   await reveal(page, await send(page, 9, 'normal'));
   await page.evaluate((id) => { window.MosjesSave.changeMe((p) => { window.MosjesCopies.add(p, id, 'normal'); }); window.Shell.go('collection'); }, ID);
   await page.locator('#screen [data-card="' + ID + '"]').first().click();
-  await expect(page.locator('.coll-view .pop-line')).toContainText('Slabbed by all players: 2 · 1 ten');
+  await expect(page.locator('.coll-view .pop-line')).toHaveText('Grade 10s: Common 1');
 });
 
 test('the Market\'s Look closer shows the population', async ({ page }) => {
   await page.goto(URL);
   await reveal(page, await send(page, 9, 'normal'));
   await page.evaluate(() => window.MosjesMarketLook.open(window.MosjesSave.me().slabs[0], { title: 'Market' }));
-  await expect(page.locator('.mk-look .pop-box .pop-tile').first()).toContainText('1');
-  await expect(page.locator('.mk-look .pop-box .pop-row.here .pop-g')).toHaveText('9');
+  await expect(page.locator('.mk-look .pop-box li.here')).toHaveText(/Common\s*0/);
 });
 
 test('a slab the one-time recount already counted is never counted again', async ({ page }) => {
