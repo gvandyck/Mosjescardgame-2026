@@ -3,11 +3,12 @@
    fits the name; a tap opens the card in the super zoom, js/app/card-zoom.js). No pull chances. Looks: css/screens/card-index.css.
    Online it shows for an account on the admin list, also when its admin switch is off (Gandalf playtests that way): it only
    reads card data, the powers (godmode, Market tools) still need the switch. Local (tests, playtests): with ?godmode.
-   17 Dec: a "Needs changes" tick per card, and "Copy to Claude" under the list (js/app/card-ticks.js). */
+   17 Dec: a "Needs changes" tick per card (js/app/card-ticks.js). 20 Dec: a note per card, also from the zoom, a "With notes"
+   filter, and "Copy notes" under the list: every ticked or noted card as text for a Claude chat (js/app/card-notes.js). */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
-  const Ticks = global.MosjesCardTicks;
+  const Ticks = global.MosjesCardTicks, Notes = global.MosjesCardNotes;
   const KIND = { mosje: 'Mosje', piecie: 'Piecie', place: 'Place', snelle: 'Snelle', energy: 'Energy' };
   const canSee = () => (Save.mode === 'cloud' ? Save.cloud.onAdminList() : !!(global.MosjesGodmode && global.MosjesGodmode.on()));
 
@@ -28,22 +29,50 @@
       art: artUrl(c), thumb: thumbUrl(c)
     }));
   }
-  const words = (r) => [r.no, r.name, r.epithet, r.kind, r.type, r.rarity, r.art ? 'has art' : 'no art', global.MosjesTopTier.tag(r.id) ? 'top tier' : ''].join(' ').toLowerCase();
+  const words = (r) => [Notes.get(r.id), r.no, r.name, r.epithet, r.kind, r.type, r.rarity, r.art ? 'has art' : 'no art', global.MosjesTopTier.tag(r.id) ? 'top tier' : ''].join(' ').toLowerCase();
 
   const thumb = (r) => (r.art
     ? '<button class="ci-thumb" data-card="' + esc(r.id) + '" aria-label="Zoom in on ' + esc(r.name) + '"><img src="' + esc(r.thumb) + '" data-full="' + esc(r.art) + '" alt="" loading="lazy" decoding="async"></button>'
     : 'No art');
   const TICK = '<i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.4 3.4L13 4.8"/></svg></i>Needs changes';
-  const check = (r) => '<button class="ci-tick" data-tick="' + esc(r.id) + '" aria-pressed="' + Ticks.has(r.id) + '" aria-label="' +
-    esc(r.no + ' ' + r.name + (r.epithet ? ', ' + r.epithet : '')) + ': Needs changes">' + TICK + '</button>';
-  const row = (r) => '<tr data-words="' + esc(words(r)) + '"><td class="ci-no">' + r.no + '</td>' +
+  const PEN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l.6-2.8L10.8 3a1.4 1.4 0 012 2l-7.2 7.2z"/></svg>';
+  const full = (r) => r.no + ' ' + r.name + (r.epithet ? ' · ' + r.epithet : '');
+  const noteBtn = (r) => '<button class="btn ci-note-btn" data-note="' + esc(r.id) + '" aria-pressed="' + !!Notes.get(r.id) + '" aria-label="' +
+    esc(full(r)) + ': note">' + PEN + '<span>' + (Notes.get(r.id) ? 'Edit note' : 'Note') + '</span></button>';
+  const check = (r) => '<div class="ci-acts"><button class="btn ci-tick" data-tick="' + esc(r.id) + '" aria-pressed="' + Ticks.has(r.id) + '" aria-label="' +
+    esc(full(r)) + ': Needs changes">' + TICK + '</button>' + noteBtn(r) + '</div>';
+  const noteText = (r) => '<p class="ci-note"' + (Notes.get(r.id) ? '' : ' hidden') + '>' + esc(Notes.get(r.id)) + '</p>';
+  const row = (r) => '<tr data-id="' + esc(r.id) + '" data-words="' + esc(words(r)) + '"><td class="ci-no">' + r.no + '</td>' +
     '<td class="ci-art' + (r.art ? '' : ' none') + '">' + thumb(r) + '</td>' +
-    '<td class="ci-name"><b>' + esc(r.name) + '</b>' + (r.epithet ? ' <span>' + esc(r.epithet) + '</span>' : '') + global.MosjesTopTier.tag(r.id) + '</td>' +
+    '<td class="ci-name"><b>' + esc(r.name) + '</b>' + (r.epithet ? ' <span>' + esc(r.epithet) + '</span>' : '') + global.MosjesTopTier.tag(r.id) + noteText(r) + '</td>' +
     '<td class="ci-kind">' + r.kind + '</td><td class="ci-type">' + esc(r.type) + '</td><td class="ci-rarity">' + r.rarity + '</td><td class="ci-check">' + check(r) + '</td></tr>';
 
-  function zoom(id) {
-    const c = global.MOSJES_DECK.cards.find((x) => x.id === id);
-    global.MosjesCardZoom.open(global.MosjesCards.renderCard(c, { art: artUrl(c), width: 'min(94vw, calc(84vh * 5 / 7))' }), c.name + ', zoomed in');
+  /* The note of one card in a pop-up: Save, Clear note (empties it), Cancel. after(text) redraws the row. */
+  async function editNote(r, after) {
+    const had = Notes.get(r.id);
+    const yes = await global.MosjesConfirm.open({
+      title: full(r), ok: 'Save note',
+      html: '<label class="ci-note-lbl" for="ci-note-in">What should change on this card?</label>' +
+        '<textarea id="ci-note-in" class="ci-note-in" rows="4" maxlength="1000" placeholder="e.g. new art, attack too weak">' + esc(had) + '</textarea>' +
+        (had ? '<button class="btn link ci-note-clear">Clear note</button>' : ''),
+      onOpen(el) {
+        el.classList.add('ci-note-pop');
+        const ta = el.querySelector('textarea'), clr = el.querySelector('.ci-note-clear');
+        const save = () => el.querySelector('[data-c=yes]').click();
+        if (clr) clr.addEventListener('click', () => { ta.value = ''; save(); });
+        ta.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) save(); });
+        setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); });   // after the dialog focused Save
+        noteBox = ta;
+      }
+    });
+    if (yes) after(Notes.set(r.id, noteBox.value));
+  }
+  let noteBox = null;
+
+  function zoom(r, after) {
+    const c = global.MOSJES_DECK.cards.find((x) => x.id === r.id);
+    global.MosjesCardZoom.open(global.MosjesCards.renderCard(c, { art: artUrl(c), width: 'min(94vw, calc(76vh * 5 / 7))' }), c.name + ', zoomed in',
+      { label: PEN + (Notes.get(r.id) ? 'Edit note' : 'Add note'), run: () => editNote(r, after) });
   }
 
   function render(el) {
@@ -51,24 +80,39 @@
     const list = rows(), noArt = list.filter((r) => !r.art).length;
     el.innerHTML = '<div class="shell-page ci-page">' +
       global.MosjesHead.bar({ title: 'Card index', cls: 'ci-bar', right: list.length + ' cards · ' + noArt + ' without art' }) +
-      '<input class="ci-search" type="search" placeholder="Search name, number, kind…" aria-label="Search the cards" autocomplete="off">' +
+      '<div class="ci-find"><input class="ci-search" type="search" placeholder="Search name, number, kind, note…" aria-label="Search the cards" autocomplete="off">' +
+      '<button class="chip ci-only" aria-pressed="false"></button></div>' +
       '<section class="glass ci-list"><table><thead><tr><th>#</th><th class="ci-art">Art</th><th>Name</th><th class="ci-kind">Kind</th><th class="ci-type">Type</th>' +
       '<th class="ci-rarity">Rarity</th><th class="ci-check">Changes</th></tr></thead><tbody>' + list.map(row).join('') + '</tbody></table>' +
       '<p class="ci-empty" hidden>No card matches.</p></section>' +
       '<div class="ci-end"><button class="btn big primary ci-copy"></button><button class="btn link ci-clear">Clear all ticks</button></div></div>';
     const body = el.querySelector('.ci-list tbody');
     const copy = el.querySelector('.ci-copy'), clear = el.querySelector('.ci-clear');
-    const count = () => {   // every ticked card counts, also the ones the search hides
-      const n = Ticks.of(list).length;
-      copy.textContent = 'Copy to Claude (' + n + ')';
-      copy.disabled = clear.disabled = !n;
+    const only = el.querySelector('.ci-only'), byId = (id) => list.find((r) => r.id === id);
+    const count = () => {   // every ticked or noted card counts, also the ones the search hides
+      const n = Notes.of(list).length, notes = list.filter((r) => Notes.get(r.id)).length;
+      copy.textContent = 'Copy notes (' + n + ')';
+      copy.disabled = !n;
+      clear.disabled = !Ticks.of(list).length;
+      only.textContent = 'With notes (' + notes + ')';
     };
-    count();
+    /* A note changed: its row shows it (marker + text), and search and the filter know it. */
+    const noted = (r) => (t) => {
+      const tr = body.querySelector('tr[data-id="' + CSS.escape(r.id) + '"]');
+      tr.querySelector('.ci-note-btn').setAttribute('aria-pressed', !!t);
+      tr.querySelector('.ci-note-btn span').textContent = t ? 'Edit note' : 'Note';
+      const p = tr.querySelector('.ci-note'); p.textContent = t; p.hidden = !t;
+      tr.dataset.words = words(r).toLowerCase();
+      count(); filter();
+    };
     body.onclick = (ev) => {
-      const t = ev.target.closest('.ci-tick'), b = ev.target.closest('.ci-thumb');
-      if (t) { t.setAttribute('aria-pressed', Ticks.toggle(t.dataset.tick)); count(); } else if (b) zoom(b.dataset.card);
+      const t = ev.target.closest('.ci-tick'), n = ev.target.closest('.ci-note-btn'), b = ev.target.closest('.ci-thumb');
+      if (t) { t.setAttribute('aria-pressed', Ticks.toggle(t.dataset.tick)); count(); }
+      else if (n) editNote(byId(n.dataset.note), noted(byId(n.dataset.note)));
+      else if (b) zoom(byId(b.dataset.card), noted(byId(b.dataset.card)));
     };
-    copy.onclick = () => global.UI.copyText(Ticks.text(Ticks.of(list)));   // says "Copied", or shows the text to copy by hand
+    copy.onclick = () => global.UI.copyText(Notes.text(Notes.of(list)));   // says "Copied", or shows the text to copy by hand
+    only.onclick = () => { only.setAttribute('aria-pressed', only.getAttribute('aria-pressed') !== 'true'); filter(); };
     clear.onclick = async () => {
       if (!(await global.MosjesConfirm.open({ title: 'Clear all ' + Ticks.of(list).length + ' ticks?', ok: 'Clear', cancel: 'Keep' }))) return;
       Ticks.clear();
@@ -83,15 +127,17 @@
       if (td) { td.classList.add('none'); td.textContent = 'Art not found'; }
     }, true);
     const box = el.querySelector('.ci-search');
-    box.oninput = () => {
+    const filter = () => {
       const q = box.value.toLowerCase().match(/\b(?:no|has) art\b|\S+/g) || [];   // "no art" is one term: "no" alone is in card names too
       let shown = 0;
       el.querySelectorAll('.ci-list tbody tr').forEach((tr) => {
-        tr.hidden = !q.every((w) => tr.dataset.words.includes(w));
+        tr.hidden = !q.every((w) => tr.dataset.words.includes(w)) || (only.getAttribute('aria-pressed') === 'true' && !Notes.get(tr.dataset.id));
         if (!tr.hidden) shown++;
       });
       el.querySelector('.ci-empty').hidden = shown > 0;
     };
+    box.oninput = filter;
+    count();
   }
 
   /* The one way in: a link in the top bar (js/app/top-bar.js). */

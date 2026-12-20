@@ -23,11 +23,8 @@
     return ids.has(id);
   }
   function clear() { ids = new Set(); store(); }
-  /* The ticked cards out of the index's rows, in the rows' own order (by number). A card that no longer exists drops out. */
+  /* The ticked cards out of the index's rows, in the rows' own order (by number). The copied text: js/app/card-notes.js. */
   const of = (rows) => rows.filter((r) => has(r.id));
-  /* One line per card, ending in ": " so what is wrong can be typed after it. */
-  const text = (rows) => 'MOSJES cards that need changes (' + rows.length + '):\n\n' +
-    rows.map((r) => r.no + ' ' + r.name + (r.epithet ? ', ' + r.epithet : '') + ' (' + r.id + '): ').join('\n');
 
-  global.MosjesCardTicks = { KEY, has, toggle, clear, of, text };
+  global.MosjesCardTicks = { KEY, has, toggle, clear, of };
 })(window);

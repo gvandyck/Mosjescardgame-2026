@@ -4,8 +4,12 @@ import { test, expect } from '@playwright/test';
 
 const URL = '/prototypes/bench-v2/index.html?local&godmode';
 const SIZES = [['phone', { width: 412, height: 630 }, true], ['desktop', { width: 1920, height: 1080 }, false]];
-const TEXT = 'MOSJES cards that need changes (3):\n\n' +
-  '#001 The Protector (ID1): \n#012 Michelle, Iron Tuk (michelle-iron-tuk): \n#045 Jeffrey, The Strongman (jeffrey-strongman): ';
+// The copied lines (format since the notes, 20 Dec: js/app/card-notes.js), by card number
+const TEXT = (page) => page.evaluate(() => {
+  const l = ['michelle-iron-tuk', 'jeffrey-strongman'].map((id) => MOSJES_DECK.cards.find((c) => c.id === id)).concat(MOSJES_DECK.cards.find((c) => c.number === 1))
+    .sort((a, b) => a.number - b.number).map((c) => '#' + String(c.number).padStart(3, '0') + ' ' + c.name + (c.epithet ? ' · ' + c.epithet : '') + ' (id ' + c.id + '): ');
+  return 'MOSJES cards that need changes (3):\n\n' + l.join('\n');
+});
 
 async function index(page) {
   await page.goto(URL);
@@ -30,7 +34,7 @@ for (const [name, viewport, mobile] of SIZES) {
       const copy = page.locator('.ci-copy'), clear = page.locator('.ci-clear'), on = page.locator('.ci-tick[aria-pressed=true]');
       const n = await page.evaluate(() => window.MOSJES_DECK.cards.length);
       await expect(page.locator('.ci-tick')).toHaveCount(n);
-      await expect(copy).toHaveText('Copy to Claude (0)');
+      await expect(copy).toHaveText('Copy notes (0)');
       await expect(copy).toBeDisabled();
       await expect(clear).toBeDisabled();
 
@@ -59,7 +63,7 @@ for (const [name, viewport, mobile] of SIZES) {
       // In a search: the tick stays, and the count holds the hidden ones too
       await page.fill('.ci-search', 'iron tuk');
       await tick(page, 'michelle-iron-tuk').click();
-      await expect(copy).toHaveText('Copy to Claude (3)');
+      await expect(copy).toHaveText('Copy notes (3)');
       await page.fill('.ci-search', '');
       await expect(on).toHaveCount(3);
 
@@ -72,7 +76,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await copy.scrollIntoViewIfNeeded();
       await copy.click();
       await expect(page.locator('#toast')).toContainText('Copied');
-      expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n')).toBe(TEXT.replace('ID1', first));
+      expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n')).toBe(await TEXT(page));
       await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
       await page.screenshot({ path: info.outputPath('end.png') });
 
@@ -82,7 +86,7 @@ for (const [name, viewport, mobile] of SIZES) {
         document.execCommand = () => false;
       });
       await copy.click();
-      await expect(page.locator('#layer textarea')).toHaveValue(TEXT.replace('ID1', first));
+      await expect(page.locator('#layer textarea')).toHaveValue(await TEXT(page));
       await page.screenshot({ path: info.outputPath('by-hand.png') });
       await page.locator('#layer [data-do=close]').click();
 
@@ -102,7 +106,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(on).toHaveCount(0);
       await expect(copy).toBeDisabled();
       await page.reload();
-      await expect(copy).toHaveText('Copy to Claude (0)');
+      await expect(copy).toHaveText('Copy notes (0)');
       await expect(on).toHaveCount(0);
       expect(errors).toEqual([]);
     });

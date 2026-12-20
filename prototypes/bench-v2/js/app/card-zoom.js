@@ -23,7 +23,8 @@
     layer.remove();
     layer = null;
   }
-  function open(cardHtml, label) {
+  /* act (optional): { label, run } adds one button under the card; it closes the zoom and then runs (the Card index's note). */
+  function open(cardHtml, label, act) {
     close();
     layer = document.createElement('div');
     layer.className = 'czoom';
@@ -31,11 +32,13 @@
     layer.setAttribute('aria-modal', 'true');
     layer.setAttribute('aria-label', label || 'Card, zoomed in');
     layer.innerHTML = '<button class="x-close x-pin czoom-x" aria-label="Close zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-      '<div class="czoom-stage" style="--zk:' + ZOOM + '">' + cardHtml + '</div>';
+      '<div class="czoom-stage" style="--zk:' + ZOOM + '">' + cardHtml + '</div>' +
+      (act ? '<button class="btn czoom-act">' + act.label + '</button>' : '');
     document.body.appendChild(layer);
     const stage = layer.querySelector('.czoom-stage');
     layer.addEventListener('click', (ev) => {
       ev.stopPropagation();
+      if (act && ev.target.closest('.czoom-act')) { close(); act.run(); return; }
       if (ev.target.closest('.czoom-x') || !ev.target.closest('.czoom-stage')) { close(); return; }
       aim(stage, ev.clientX, ev.clientY);
       stage.classList.toggle('in');
