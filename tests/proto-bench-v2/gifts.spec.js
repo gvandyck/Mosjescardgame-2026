@@ -115,7 +115,7 @@ test('8 Dec: one random Wavey 10 card at the opening, once, with the big message
 test('8 Dec evening: Gandalf gets 5000 once, in the coin ledger as a gift; nobody else does', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
-    const G = window.MosjesGifts, done = { 'gandalf-flightsim-coert-raw-wavey10-20dec': 1, 'gandalf-1000000-20dec': 1, 'gandalf-200000-18dec': 1, 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'golive-wavey-8dec': 1, 'spin-16dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1, 'gandalf-1000000-9dec': 1, 'gandalf-10000-9dec': 1 };
+    const G = window.MosjesGifts, done = { 'gandalf-1000000-20dec': 1, 'gandalf-200000-18dec': 1, 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'golive-wavey-8dec': 1, 'spin-16dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1, 'gandalf-1000000-9dec': 1, 'gandalf-10000-9dec': 1 };
     const me = { name: 'Gandalf', coins: 3046, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: done } };
     const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
     const day = Object.values(me.ledger.days)[0];
@@ -128,7 +128,7 @@ test('8 Dec evening: Gandalf gets 5000 once, in the coin ledger as a gift; nobod
 test('9 Dec: Gandalf gets 1000000 once, in the coin ledger as a gift; nobody else does', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
-    const G = window.MosjesGifts, done = { 'gandalf-flightsim-coert-raw-wavey10-20dec': 1, 'gandalf-1000000-20dec': 1, 'gandalf-200000-18dec': 1, 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'spin-16dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1, 'gandalf-10000-9dec': 1 };
+    const G = window.MosjesGifts, done = { 'gandalf-1000000-20dec': 1, 'gandalf-200000-18dec': 1, 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'spin-16dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1, 'gandalf-10000-9dec': 1 };
     const me = { name: 'Gandalf', coins: 3046, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: done } };
     const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
     const day = Object.values(me.ledger.days)[0];
@@ -141,7 +141,7 @@ test('9 Dec: Gandalf gets 1000000 once, in the coin ledger as a gift; nobody els
 test('9 Dec: Gandalf gets 10000 once, in the coin ledger as a gift; nobody else does', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
-    const G = window.MosjesGifts, done = { 'gandalf-flightsim-coert-raw-wavey10-20dec': 1, 'gandalf-1000000-20dec': 1, 'gandalf-200000-18dec': 1, 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'spin-16dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1, 'gandalf-1000000-9dec': 1 };
+    const G = window.MosjesGifts, done = { 'gandalf-1000000-20dec': 1, 'gandalf-200000-18dec': 1, 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'spin-16dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1, 'gandalf-1000000-9dec': 1 };
     const me = { name: 'Gandalf', coins: 3046, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: done } };
     const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
     const day = Object.values(me.ledger.days)[0];
@@ -155,7 +155,7 @@ test('9 Dec: Gandalf gets one loose 10/10 Confetti DJ 80/20 card once (not a sla
   await page.goto(URL);
   const r = await page.evaluate(() => {
     const G = window.MosjesGifts, C = window.MosjesCopies, id = 'gandalf-dj8020-raw-confetti10-9dec';
-    const done = { 'gandalf-flightsim-coert-raw-wavey10-20dec': 1, 'gandalf-1000000-20dec': 1, 'gandalf-200000-18dec': 1, 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'spin-16dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-1000000-9dec': 1, 'gandalf-10000-9dec': 1 };
+    const done = { 'gandalf-1000000-20dec': 1, 'gandalf-200000-18dec': 1, 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'spin-16dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-1000000-9dec': 1, 'gandalf-10000-9dec': 1 };
     const me = { name: 'Gandalf', coins: 0, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: done } };
     const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
     const copies = (me.copies || {})['dj-8020'] || [];
@@ -165,25 +165,29 @@ test('9 Dec: Gandalf gets one loose 10/10 Confetti DJ 80/20 card once (not a sla
   expect(r).toEqual({ got: ['gandalf-dj8020-raw-confetti10-9dec'], again: 0, count: 1, copies: [['confetti', 10]], slabs: 0, others: [false, false] });
 });
 
-test('20 Dec: Gandalf gets one loose 10/10 Wavey Flightsim Coert once (not a slab); nobody else does', async ({ page }) => {
+test('20 Dec: the Wavey Flightsim Coert present was taken back: given once, then removed once; never given again', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
-    const G = window.MosjesGifts, C = window.MosjesCopies, id = 'gandalf-flightsim-coert-raw-wavey10-20dec';
+    const G = window.MosjesGifts, C = window.MosjesCopies, gift = 'gandalf-flightsim-coert-raw-wavey10-20dec', back = 'gandalf-flightsim-coert-takeback-20dec';
     const done = {};
-    G.GIFTS.forEach((g) => { if (g.id !== id) done[g.id] = 1; });
-    const me = { name: 'Gandalf', coins: 0, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: done } };
-    const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
-    const copies = (me.copies || {})['flightsim-coert'] || [];
-    const others = ['Gandoe', 'Coert'].map((name) => G.apply({ name, coins: 0 }).some((g) => g.id === id));
-    return { got, again, count: me.collection['flightsim-coert'], copies: copies.map((c) => [c.finish, C.gradeOf(c.scores)]), slabs: (me.slabs || []).length, coins: me.coins, others };
+    G.GIFTS.forEach((g) => { if (g.id !== back) done[g.id] = 1; });
+    // An account that got the present: its copy goes, a Wavey 10 it already had stays.
+    const had = { name: 'Gandalf', coins: 0, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: Object.assign({}, done, { [gift]: Date.now() - 1000 }) }, collection: {} };
+    C.put(had, 'flightsim-coert', { finish: 'wavey', scores: C.scoresFor(10), got: Date.now() - 86400e3 });   // an older copy of his own
+    C.put(had, 'flightsim-coert', { finish: 'wavey', scores: C.scoresFor(10), got: Date.now() - 900 });      // the present
+    const got = G.apply(had).map((g) => g.id), again = G.apply(had).length;
+    // An account that never got it: nothing given, nothing taken.
+    const fresh = { name: 'Gandalf', coins: 0, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: Object.assign({}, done) } };
+    delete fresh.stats.gifts[gift];
+    return { gifts: G.GIFTS.some((g) => g.id === gift), got, again, left: C.list(had, 'flightsim-coert').length, count: had.collection['flightsim-coert'], fresh: G.apply(fresh).map((g) => g.id) };
   });
-  expect(r).toEqual({ got: ['gandalf-flightsim-coert-raw-wavey10-20dec'], again: 0, count: 1, copies: [['wavey', 10]], slabs: 0, coins: 0, others: [false, false] });
+  expect(r).toEqual({ gifts: false, got: ['gandalf-flightsim-coert-takeback-20dec'], again: 0, left: 1, count: 1, fresh: [] });
 });
 
 test('9 Dec: Gandalf gets 100000 once, in the coin ledger as a gift; nobody else does', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
-    const G = window.MosjesGifts, done = { 'gandalf-flightsim-coert-raw-wavey10-20dec': 1, 'gandalf-1000000-20dec': 1, 'gandalf-200000-18dec': 1, 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'spin-16dec': 1, 'gandalf-1000000-9dec': 1, 'gandalf-10000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1 };
+    const G = window.MosjesGifts, done = { 'gandalf-1000000-20dec': 1, 'gandalf-200000-18dec': 1, 'gandalf-200000-9dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'spin-16dec': 1, 'gandalf-1000000-9dec': 1, 'gandalf-10000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1 };
     const me = { name: 'Gandalf', coins: 3046, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: done } };
     const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
     const day = Object.values(me.ledger.days)[0];
@@ -196,7 +200,7 @@ test('9 Dec: Gandalf gets 100000 once, in the coin ledger as a gift; nobody else
 test('9 Dec: Gandalf gets 200000 once, in the coin ledger as a gift; nobody else does', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
-    const G = window.MosjesGifts, done = { 'gandalf-flightsim-coert-raw-wavey10-20dec': 1, 'gandalf-1000000-20dec': 1, 'gandalf-200000-18dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'spin-16dec': 1, 'gandalf-1000000-9dec': 1, 'gandalf-10000-9dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1 };
+    const G = window.MosjesGifts, done = { 'gandalf-1000000-20dec': 1, 'gandalf-200000-18dec': 1, 'welcome-5000-6dec': 1, 'gandalf-1000000-14dec': 1, 'gandalf-50000-7dec': 1, 'gandalf-5000-8dec': 1, 'golive-wavey-8dec': 1, 'spin-16dec': 1, 'gandalf-1000000-9dec': 1, 'gandalf-10000-9dec': 1, 'gandalf-100000-9dec': 1, 'gandalf-dj8020-raw-confetti10-9dec': 1 };
     const me = { name: 'Gandalf', coins: 3046, createdAt: Date.UTC(2026, 11, 2), stats: { gifts: done } };
     const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
     const day = Object.values(me.ledger.days)[0];

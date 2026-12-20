@@ -61,9 +61,11 @@
     // Gandalf, 20 Dec: "add 1m to gandoe" (his own account, named Gandalf). Added on top, once.
     { id: 'gandalf-1000000-20dec', coins: 1000000, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
       text: 'Your present: +1000000 coins!' },
-    // Gandalf, 20 Dec: "give me a wavey 10 flightsim coert", then "loose card". One loose copy, four 10s.
-    { id: 'gandalf-flightsim-coert-raw-wavey10-20dec', loose: { cardId: 'flightsim-coert', finish: 'wavey' }, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
-      text: 'Your present: a loose 10/10 Wavey Flightsim Coert card!' },
+    // Gandalf, 20 Dec: "give me a wavey 10 flightsim coert" (a loose copy, four 10s), and a little later "remove the flightsim
+    // coert from my account again". The present is gone; an account that already got it gives that copy back, once.
+    { id: 'gandalf-flightsim-coert-takeback-20dec', takeLoose: { cardId: 'flightsim-coert', finish: 'wavey', gift: 'gandalf-flightsim-coert-raw-wavey10-20dec' },
+      match: (p) => /^gandalf/i.test(String(p.name || '').trim()) && !!(p.stats && p.stats.gifts && p.stats.gifts['gandalf-flightsim-coert-raw-wavey10-20dec']),
+      text: 'The Wavey Flightsim Coert present was taken back.' },
     // Gandalf, 8 Dec, for the opening: "gift them a Random 10/10 card (unslabbed) in Wavey". Every account from before it.
     { id: 'golive-wavey-8dec', card: true, before: GOLIVE_BEFORE, match: () => true, big: 'Free gift from Gandoe!' },
     // Gandalf, 16 Dec: "give users 1 free fortune spin for the issues" (lost cards). Every account from before it, once.
@@ -86,6 +88,15 @@
     C.put(p, spec.cardId, { finish: spec.finish, scores: C.scoresFor(10), got: Date.now() });
   }
 
+  /* Take a gifted loose copy back: the one with that finish and four 10s that came with (or after) the present. */
+  function takeLoose(p, spec) {
+    const C = global.MosjesCopies, at = ((p.stats && p.stats.gifts) || {})[spec.gift] || 0;
+    const i = C.list(p, spec.cardId).findIndex((c) => c.finish === spec.finish && C.gradeOf(c.scores) === 10 && (c.got || 0) >= at - 60e3);
+    if (i < 0) return;
+    p.collection = Object.assign({}, p.collection);
+    C.take(p, spec.cardId, i);
+  }
+
   /* In a change of the player (p is changed in place). Returns the presents given now ([] for none). */
   function apply(p) {
     if (!p) return [];
@@ -98,6 +109,7 @@
       p.stats.gifts[g.id] = Date.now();
       if (g.spins) { p.daily = Object.assign({}, p.daily, { extraSpins: ((p.daily && p.daily.extraSpins) || 0) + g.spins }); return g; }
       if (g.loose) { giveLoose(p, g.loose); return g; }
+      if (g.takeLoose) { takeLoose(p, g.takeLoose); return g; }
       if (g.card) return Object.assign({ cardId: giveCard(p) }, g);
       global.MosjesLedger.change(p, g.set !== undefined ? g.set - (p.coins | 0) : g.coins, 'gift');
       return g;
