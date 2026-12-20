@@ -85,7 +85,8 @@ describe('bench-v2 motion CSS', () => {
         // a literal time outside var(...) or no --dur- token at all → not driven by the motion tokens
         if (/\d(?:ms|s)\b/.test(v.replace(/var\([^)]*\)/g, '')) || !v.includes('var(--dur-')) bad.push(rel(p) + ': ' + d[0].trim());
       }
-      for (const h of s.matchAll(/#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b/g)) bad.push(rel(p) + ': hex ' + h[0]);
+      // a mask's #000 only says "show this part" (alpha), it is not a colour
+      for (const h of s.replace(/(?:-webkit-)?mask(?:-image)?\s*:[^;}]+/g, '').matchAll(/#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b/g)) bad.push(rel(p) + ': hex ' + h[0]);
     }
     expect(bad).toEqual([]);
   });

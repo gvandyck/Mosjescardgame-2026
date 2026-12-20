@@ -15,7 +15,7 @@ const market = {
   listings: [{ id: 'l1', seller: 'me', status: 'open', ends: 2000, slab: { cardId: 'gym', grade: 9 } },
     { id: 'l2', seller: 'friend', status: 'open', ends: 2000, slab: { cardId: 'gym', grade: 7, finish: 'confetti' } },
     { id: 'l3', seller: 'friend', status: 'sold', ends: 2000, slab: { cardId: 'gym', grade: 7 } },
-    { id: 'l4', seller: 'friend', status: 'open', ends: 999, slab: { cardId: 'gym', grade: 7 } }],
+    { id: 'l4', seller: 'friend', status: 'open', ends: 999, slab: { cardId: 'gym', grade: 7 } }],   // an old end time: listings no longer end (849c0d3a), so it still shows
   deals: [{ id: 'd1', cardId: 'gym', finish: 'normal', grade: 9, ends: 2000, soldTo: null }, { id: 'd2', cardId: 'gym', grade: 9, ends: 2000, soldTo: 'x' }],
   loose: [{ cardId: 'gym', finish: 'holo', list: [{ uid: 'c1', scores: { print: 3 } }, { uid: 'c2' }] }],
   soldBy: (id: string) => (id === 'mine' ? 'me' : undefined)
@@ -26,7 +26,7 @@ const ALL = { slabs: true, loose: true, off: [] };
 
 describe('what is for sale', () => {
   it('shelf, friends’ listings, Daily Deals and loose copies; never your own sale, nothing sold, ended or taken', () => {
-    expect(keys(ALL, ['c2'])).toEqual(['c:c1', 'd:d1', 'l:l2', 's:a', 's:old']);
+    expect(keys(ALL, ['c2'])).toEqual(['c:c1', 'd:d1', 'l:l2', 'l:l4', 's:a', 's:old']);
   });
   it('a loose copy never carries a grade or a score', () => {
     const loose = M.items(market, NOW).filter((x: any) => x.kind === 'loose');
@@ -36,9 +36,9 @@ describe('what is for sale', () => {
 });
 describe('the player’s choice', () => {
   it('slabs only, loose only, and versions switched off', () => {
-    expect(keys({ slabs: true, loose: false, off: [] })).toEqual(['d:d1', 'l:l2', 's:a', 's:old']);
+    expect(keys({ slabs: true, loose: false, off: [] })).toEqual(['d:d1', 'l:l2', 'l:l4', 's:a', 's:old']);
     expect(keys({ slabs: false, loose: true, off: [] })).toEqual(['c:c1', 'c:c2']);
-    expect(keys({ slabs: true, loose: true, off: ['holo'] })).toEqual(['d:d1', 'l:l2', 's:old']);
+    expect(keys({ slabs: true, loose: true, off: ['holo'] })).toEqual(['d:d1', 'l:l2', 'l:l4', 's:old']);
     expect(keys({ slabs: true, loose: false, off: ['normal', 'holo', 'confetti'] })).toEqual(['s:old']);   // old name of Wavey
   });
   it('a new version is on by itself, and untracked cards say nothing', () => {

@@ -131,7 +131,7 @@ For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and
 | #079 ChestPress | has art |
 | #084 Tezloezoe | has art |
 | #085 Toploader | has art |
-| #087 Boosterpackkie | has art |
+| #087 Boosterpekkie | has art |
 | #089 Señor West's Sombrero | has art |
 | #092 Minimap | has art |
 | #096 Gekke Vogels | has art |

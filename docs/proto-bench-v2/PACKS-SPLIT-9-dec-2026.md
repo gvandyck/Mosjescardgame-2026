@@ -57,7 +57,7 @@ until Gandalf says so.
 
 ## Frost: Frosty Booster (about 74 cards + 3 Basic Energy)
 **Mosje sets (47):**
-- Coert: Coert, The Hawaiian Tech Savant · Hawaiishirt · Coert's Bong · Texas Pizza · FPS Coert · Mouse · Night Vision · Flightsim Coert · Yoke & Pedals · De Cockpit · Coert, KasteLuck · Tezloezoe · Toploader · Pre-order Market · Boosterpackkie
+- Coert: Coert, The Hawaiian Tech Savant · Hawaiishirt · Coert's Bong · Texas Pizza · FPS Coert · Mouse · Night Vision · Flightsim Coert · Yoke & Pedals · De Cockpit · Coert, KasteLuck · Tezloezoe · Toploader · Pre-order Market · Boosterpekkie
 - Cless: Cless, The Grinder · Late Night clicks · AZN Cless, The Wild Card · ViannaPoes · ChestPress · Cless, The Teacher · Kanji Flashcards · Homeschool
 - West: Parkour West · Grip-schoenen · De Daken · Martin, The Precision Driver · Racestuur · Track Highscore · Circuit Zandvoort · Martin, Señor West · Señor West's Sombrero · Those Eyelashes Tho... · FPS West · Minimap · Blaze Grenade
 - Chris: Chris, The Beatmaker · Perfect stepchart · Chris, Widestance · Dancepad

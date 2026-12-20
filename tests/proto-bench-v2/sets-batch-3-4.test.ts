@@ -124,7 +124,7 @@ describe('Batch 4', () => {
     t = play(t, 'mings-daggoe', { target: t.players[0].active.uid });
     expect(t.players[0].hand).toHaveLength(0);
   });
-  it('Boosterpackkie: draw 1, then a 5–6 draws 1 more', () => {
+  it('Boosterpekkie: draw 1, then a 5–6 draws 1 more', () => {
     const go = (d: number) => { const s = board({ active: mos('coert-tech-savant'), hand: ['boosterpackkie'] }, { active: JEFF() }); return withDice([d], () => play(s, 'boosterpackkie')).players[0].hand.length; };
     expect(go(5)).toBe(2);
     expect(go(4)).toBe(1);
