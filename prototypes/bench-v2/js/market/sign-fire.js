@@ -31,7 +31,7 @@
     return F.act({ world: false }, read, (c) => {
       const h = R().hours(c.now);
       if (!h.open || h.week !== week) F.stop(AWAY);
-      if (!G().left(c.n)) F.stop('No signatures left today.');
+      if (!G().left(c.n)) F.stop('No signatures left this weekend.');
       const r = G().apply(c.p, slabId, Math.random, c.now, ink);
       if (r.error) F.stop(r.error);
       c.tx.set(ref(), { n: c.n + 1, by: c.uid });

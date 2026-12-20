@@ -32,7 +32,7 @@
   function ask(r, slot, p, nos) {
     const have = p.slabs.filter((s) => global.MosjesRuil.fits(s, r)).length;
     const enough = have >= (r.upTo ? 1 : r.count);
-    return '<section class="glass tr-panel tr-ask" aria-label="His request"><span class="tr-kicker">Today he wants</span>' +
+    return '<section class="glass tr-panel tr-ask" aria-label="His request"><span class="tr-kicker">This weekend he wants</span>' +
       '<h2>' + esc(r.label) + '</h2>' +
       '<div class="tr-mid"><span class="tr-kicker">You get</span><div class="tr-prize">' + S().slab(prizeSlab(r.prize, nos[r.prize]), { width: 'var(--tr-prize)', holo: true }) + '</div></div>' +
       '<button class="btn primary big" data-pick="' + slot + '"' + (enough ? '' : ' disabled') + '>' +
@@ -42,12 +42,12 @@
   function autograph(p, info) {
     const silver = info.prices.silver, free = p.slabs.filter((s) => signable(p, s));
     const shown = free.find((s) => s.id === (p.slabVault || {}).featured) || free[0];
-    const why = !nameDraws(p.name) ? 'You need a name to sign' : !info.left ? 'No autographs left today'
+    const why = !nameDraws(p.name) ? 'You need a name to sign' : !info.left ? 'No autographs left this weekend'
       : !free.length ? 'You have no slab to sign' : p.coins < silver ? 'You need ' + num(silver - p.coins) + ' more' : '';
     return '<section class="glass tr-panel tr-auto" aria-label="Your name on a slab"><div class="tr-mine">' +
       (shown ? '<div class="tr-thumb" aria-hidden="true">' + S().slab(preview(shown), { width: 'var(--tr-thumb)' }) + '</div>' : '') +
       '<div><h3>Your name on a slab</h3><p>Silver ' + num(silver) + '<br>Gold ' + num(info.prices.gold) + '</p>' +
-      '<p>' + info.left + ' of ' + info.perWeek + ' left today, for all players.</p></div></div>' +
+      '<p>' + info.left + ' of ' + info.perWeek + ' left this weekend, for all players.</p></div></div>' +
       '<button class="btn big" data-sign' + (why ? ' disabled' : '') + '>' + (why || 'Sign a slab') + '</button></section>';
   }
 
@@ -75,10 +75,10 @@
     if (!v.broken && M().nextNo) await Promise.all(todo.map(async (x) => { const n = await M().nextNo(prizeSlab(x.r.prize)).catch(() => ({})); if (n && n.no) nos[x.r.prize] = n.no; }));
     if (Shell.current() !== 'trader') return;
     /* v.broken: the stored request failed MosjesRuil.clean (js/market/ruil-fire.js); autographs still work. */
-    const asks = v.broken ? '<section class="glass tr-panel tr-broken"><p class="tr-note">Something is wrong with what he asks today. Gandalf can reset it.</p></section>'
+    const asks = v.broken ? '<section class="glass tr-panel tr-broken"><p class="tr-note">Something is wrong with what he asks this weekend. Gandalf can reset it.</p></section>'
       : todo.map((x) => ask(x.r, x.slot, p, nos)).join('');
     el.innerHTML = page('Daggoe Van Obby', 'market',
-      (asks ? who('In town until 23:59', 'Mooie slabs heb je daar.') : who('Done for today', 'Tot ziens.')) +
+      (asks ? who('In town until Sunday 23:59', 'Mooie slabs heb je daar.') : who('Done for this weekend', 'Tot ziens.')) +
       '<div class="tr-cols' + (asks ? '' : ' one') + '">' + (asks ? '<div class="tr-col">' + asks + '</div>' : '') +
       '<div class="tr-col">' + autograph(p, info) + '</div></div>');
     el.onclick = (ev) => {

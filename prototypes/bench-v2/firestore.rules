@@ -572,12 +572,9 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Daggoe Van Obby: one evening a week, 18:00 (64800000 ms into the day) to midnight, on his day of that week
-    // (0 = Monday; the same sum as js/app/ruil.js dayOf). Week 2971 is fixed on Wednesday.
-    function ruilRoll(w) { return ((((w * 7919) % 1000003) * ((w * 7919) % 1000003) + w) % 1000003) * 7919 % 1000003 % 7; }
-    function ruilDay(w) { return w == 2971 ? 2 : ruilRoll(w) == 0 && w != 2972 && ruilRoll(w - 1) == 6 ? 1 + w % 5 : ruilRoll(w); }
-    function ruilInto(ms, w) { return (ms + 259200000) % 604800000 - ruilDay(w) * 86400000; }
-    function ruilOpenAt(ms, w) { return weekAt(ms) == w && ruilInto(ms, w) >= 64800000 && ruilInto(ms, w) < 86400000; }
+    // Daggoe Van Obby: every weekend, Friday 18:00 (4 days + 18 hours = 410400000 ms into the week) until Monday 00:00
+    // (js/app/ruil.js hours; Gandalf, 20 Dec: "the entire weekend"; before, one random evening).
+    function ruilOpenAt(ms, w) { return weekAt(ms) == w && (ms + 259200000) % 604800000 >= 410400000; }
     function ruilOpen(w) { return ruilOpenAt(int(marketNow()) + 3600000, w) || ruilOpenAt(int(marketNow()) + 7200000, w); }
     // What he asks and gives this week: written once, by the owner's game only (js/market/ruil-owner.js, days ahead or the
     // same evening). A player who could write it would pick their own price and prize. Players see it when he is in town.

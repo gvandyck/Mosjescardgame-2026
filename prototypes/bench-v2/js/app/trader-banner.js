@@ -9,7 +9,7 @@
     if (!h.open && !h.late && !always) return '';
     /* After the told time he is still on his way: no word on how long (Gandalf, 9 Dec). */
     return U.bar(h.open ? 'trader' : 'trader away', 'a', 'href="#trader"', h.open ? 'Daggoe Van Obby is in town' : 'Daggoe Van Obby',
-      h.open ? 'Until 23:59' : h.late ? 'He just called, he’s running a bit late' : 'Back ' + global.MosjesRuil.when(now) + ' ' + global.MosjesRuil.told(now));
+      h.open ? 'Until Sunday 23:59' : h.late ? 'He just called, he’s running a bit late' : 'Back ' + global.MosjesRuil.when(now) + ' ' + global.MosjesRuil.told(now));
   }
   global.MosjesTraderBanner = { html };
 })(window);

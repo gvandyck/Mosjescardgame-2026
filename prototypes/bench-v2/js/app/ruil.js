@@ -1,11 +1,11 @@
-/* Bench v2: the Weekend Trader (docs/coin-sinks/PLAN.md phase 4). A trader who visits one evening a week, 18:00 to midnight
-   (Amsterdam), on a random day, takes slabs and gives a Traded Slab: one random card, the same for everyone, as a Wavey graded 10 with the
+/* Bench v2: the Weekend Trader (docs/coin-sinks/PLAN.md phase 4). A trader who visits every weekend, Friday 18:30 to Sunday
+   23:59 (Amsterdam; until 20 Dec it was one random evening), takes slabs and gives a Traded Slab: one random card, the same for everyone, as a Wavey graded 10 with the
    ObbyHouse autograph, its own version, never for sale. Nothing is destroyed: he puts the slabs he took on the Market a
-   week later (the market service holds them). Gandalf, 8 Dec: one request a visit; never two days in a row.
+   week later (the market service holds them). Gandalf, 8 Dec: one request a visit (so one a weekend).
    Numbers: js/app/sinks-config.js `ruil`. Pure: clock, cards, prices and dice come in.
    MosjesRuil.hours(now) → { week, open, late (told time has passed, he is not there yet), opensAt, arrivesAt, closesAt } (opensAt = the time players are told, arrivesAt = when he really
    is there, 1 s to 15 min later; opensAt/closesAt: this visit, or the next one)
-   MosjesRuil.dayOf(week) → his day, 0 = Monday · when(now) → 'today' | 'Thursday' | 'Sunday 20 Dec'
+   MosjesRuil.dayOf(week) → the day he comes, 0 = Monday (always 4, Friday) · when(now) → 'today' | 'Thursday' | 'Sunday 20 Dec'
    MosjesRuil.visit(week) → { week, requests: [{ kind, label, count, minGrade, finishes, cards, minValue, prize }] }
    MosjesRuil.clean(requests) → a checked copy of a stored request list, or null (online: strangers can write it)
    MosjesRuil.fits(slab, request) · check(p, request, slabIds, sellOf) → { slabs, value } | { error } · done(p, week) → [slot]
@@ -22,18 +22,9 @@
   const TYPES = ['Physical', 'Digital', 'Creative'];
   const finishOf = (s) => s.finish || (s.holo ? 'holo' : 'normal');
 
-  /* His day in a week, 0 = Monday: random but the same for everyone. A Monday right after a Sunday moves up (never to a
-     Sunday, so one step back is enough). firestore.rules do the same sum (ruilDay). */
-  function roll(week) {
-    const a = (week * 7919) % 1000003;
-    return (((a * a + week) % 1000003) * 7919) % 1000003 % 7;
-  }
-  function dayOf(week) {
-    const fixed = C().fixedDays;
-    if (week in fixed) return fixed[week];
-    const d = roll(week);
-    return d === 0 && !((week - 1) in fixed) && roll(week - 1) === 6 ? 1 + (week % 5) : d;
-  }
+  /* The day he comes, 0 = Monday: Friday, every week, and he stays until Sunday night (Gandalf, 20 Dec: "the entire
+     weekend"). firestore.rules open from Friday 18:00 to Monday 00:00 (ruilOpenAt). */
+  const dayOf = () => C().day;
 
   /* He says 18:00 but always comes a little later: 1 second to 15 minutes, a different time each week, the same for everyone
      (Gandalf, 9 Dec). Only the game keeps to it: the rules already allow an hour of slack around his opening time. */
@@ -44,7 +35,7 @@
     const c = C(), t = T(), week = t.weekNo(now);
     const inWeek = (n) => {   // the visit n weeks from this one
       const day = t.dayStart(t.weekStart(now) + (n * 7 + dayOf(week + n)) * t.DAY + 12 * t.HOUR);
-      return { opensAt: day + c.openHour * t.HOUR, closesAt: t.nextDay(day + 12 * t.HOUR) };
+      return { opensAt: day + c.openHour * t.HOUR, closesAt: t.nextMonday(day + 12 * t.HOUR) };   // Monday 00:00: Sunday until 23:59
     };
     let v = inWeek(0), n = 0;
     if (now >= v.closesAt) { v = inWeek(1); n = 1; }
