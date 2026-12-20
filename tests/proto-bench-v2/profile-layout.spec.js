@@ -175,3 +175,29 @@ test('Profile: worth under each showcase slab, Most valuable rows open the slab 
   expect(Math.abs(tops[4] - tops[5])).toBeLessThanOrEqual(2);
   expect(errors).toEqual([]);
 });
+
+// Gandalf, 20 Dec 2026: "scale issue with numbers, pls fix" - in a narrow window the four stat numbers (millions) ran into
+// the next tile. Every number must fit inside its own tile at any width; no "…", no overlap.
+for (const vw of [412, 560, 700, 900, 1100, 1280, 1920]) {
+  test('Profile stats: big numbers fit their tiles at ' + vw + ' px', async ({ page }) => {
+    await page.setViewportSize({ width: vw, height: 1000 });
+    await seed(page);
+    await page.evaluate(() => {   // Gandalf-size numbers in all four tiles (keeps the coin icon)
+      const big = ['157.201', '1.710.231', '12.327.444', '13.558'];
+      document.querySelectorAll('#screen .pf-stat b').forEach((b, i) => {
+        const t = [...b.childNodes].reverse().find((n) => n.nodeType === 3 && n.textContent.trim());
+        if (t) t.textContent = big[i]; else b.append(big[i]);
+      });
+    });
+    const bad = await page.evaluate(() => [...document.querySelectorAll('#screen .pf-stat')].flatMap((tile, i, all) => {
+      const r = tile.getBoundingClientRect(), b = tile.querySelector('b'), br = b.getBoundingClientRect();
+      const out = [];
+      if (b.scrollWidth > b.clientWidth + 1 || br.right > r.right - 4 || br.left < r.left) out.push('number ' + i + ' spills');
+      for (const s of tile.querySelectorAll('small')) if (s.getBoundingClientRect().right > r.right) out.push('label ' + i + ' spills');
+      all.forEach((o, j) => { if (j > i) { const q = o.getBoundingClientRect(); if (r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom) out.push('tiles ' + i + '/' + j + ' overlap'); } });
+      return out;
+    }));
+    if (SHOTS) await page.locator('#screen .pf-panel').screenshot({ path: SHOTS + '/stats-big-' + vw + '.png' });
+    expect(bad).toEqual([]);
+  });
+}
