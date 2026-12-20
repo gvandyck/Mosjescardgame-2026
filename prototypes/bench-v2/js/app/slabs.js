@@ -151,6 +151,8 @@
       if (!v.featured) v.featured = made.id;
       global.MosjesLedger.event(p, 'grade', { grade: made.grade });
     });
+    // the population report (js/market/pop.js): counted now that the grade is out, never when it was sent
+    if (made && global.MarketService && global.MarketService.countPop) global.MarketService.countPop(made);
     return made;
   }
   /* Bring cards back from the grader now (tests and dev tools): one id, or all. */
@@ -765,6 +767,7 @@
       '<section class="glass report"><div class="rp-head"><h3>Grade report</h3><small>set when it became yours, final</small></div>' +
       '<div class="parts">' + report + '</div>' +
       '<p class="rp-note">Slabbed ' + esc(dateText(s.at)) + '</p></section>' +
+      (global.MosjesPopUI ? global.MosjesPopUI.box(s) : '') +   // how many exist, like PSA (js/app/pop-ui.js)
       (s.listing ? '<p class="slab-listed"><span class="pin sale">For sale</span> Listed for players: no showcase while it is listed.</p>' : '') +
       (s.ruil ? '<p class="slab-listed">A Traded Slab from Daggoe Van Obby. It can never be sold. You can only swap it.</p>' : '') +
       '<div class="detail-actions"><button class="btn ' + (on ? '' : 'primary') + ' big" data-do="feature" aria-pressed="' + on + '"' + (s.listing ? ' disabled' : '') + '>' + (on ? 'Your showcase slab' : 'Make it my showcase') + '</button>' +
@@ -783,6 +786,7 @@
       '<li>Grades go up to 10 (Gem Mint) in steps of ½. A 10 needs four perfect parts; most copies are a 7 to 8.5.</li>' +
       '<li>Grades are final. Want a better one? Slab another copy.</li></ul></section></div></div></div>';
     sellPrice(el, s);
+    if (global.MosjesPopUI) global.MosjesPopUI.fill(el);
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do]');
       if (!b) return;

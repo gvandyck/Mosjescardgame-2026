@@ -45,6 +45,7 @@
       (o.worth > 0 ? '<p class="mk-look-p mk-look-worth"><small>Worth</small>' + U().coins(o.worth) + '</p>' : '') +
       '<section class="glass report"><div class="rp-head"><h3>Grade report</h3></div>' +
       '<div class="parts">' + report(s) + '</div></section>' +
+      (global.MosjesPopUI ? global.MosjesPopUI.box(s) : '') +   // how many exist, like PSA (js/app/pop-ui.js)
       (o.price != null && !o.action ? '<p class="mk-look-p">' + (o.priceLabel ? '<small>' + esc(o.priceLabel) + '</small>' : '') + U().coins(o.price) + '</p>' : '') +
       (o.note ? '<p class="mk-sub">' + o.note + '</p>' : '') +
       '<div class="detail-actions">' + (o.action ? '<button class="btn primary big" data-look="go">' + esc(o.action.label) + '</button>' : '') +
@@ -61,6 +62,7 @@
     });
     cur = { el, key, back: document.activeElement };
     document.body.appendChild(el);
+    if (global.MosjesPopUI) global.MosjesPopUI.fill(el);
     global.addEventListener('keydown', key, true);
     el.querySelector('[data-look]').focus({ preventScroll: true });
   }

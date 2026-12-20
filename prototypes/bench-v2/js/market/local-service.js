@@ -304,6 +304,9 @@
 
     /* The cert for a card you send to grading: { cert }. */
     claimCert() { const cert = W.cert(); W.save(); return ok({ cert }); },
+    /* The population report (js/market/pop.js): your own slab on the tally when you reveal it; pop() → { cards }. */
+    countPop(slab) { W.popAdd(slab); W.save(); return ok({}); },
+    pop() { return ok({ cards: clone((W.load().pop || {}).cards || {}) }); },
     /* A card back from the grader, ungraded: js/app/grade-cancel.js. { cardId } or { error }. */
     cancelGrading(id) {
       let out = fail('No player.');
@@ -343,7 +346,7 @@
       jump: (ms) => { W.jump(ms); return ok({ now: W.now() }); },
       nextMonday: () => { W.toNextMonday(); return ok({ now: W.now() }); },
       bots: (on) => { W.load().bots = !!on; W.save(); return ok({ bots: !!on }); },
-      reset: () => { const { toppers, cert } = W.load(); W.reset(); Object.assign(W.load(), { toppers, cert }); W.save(); heal(); return ok({}); },   // numbers stay
+      reset: () => { const { toppers, cert, pop } = W.load(); W.reset(); Object.assign(W.load(), { toppers, cert, pop }); W.save(); heal(); return ok({}); },   // numbers stay
       state: () => W.load()
     }
   };

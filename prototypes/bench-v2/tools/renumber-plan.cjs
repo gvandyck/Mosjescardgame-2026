@@ -148,4 +148,4 @@ function plan(db, now) {
   return { changes, toppers: grown, certs: certsChange ? { n: counter, renumberedAt: done ? db.certs.renumberedAt : now } : null, report };
 }
 
-module.exports = { plan, idTime, madeAt };
+module.exports = { plan, idTime, madeAt, places, follow };
