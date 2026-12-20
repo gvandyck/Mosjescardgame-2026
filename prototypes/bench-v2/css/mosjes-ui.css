@@ -238,7 +238,7 @@
 .mc .tag { position: absolute; left: calc(2.5em / .8125); bottom: calc(2.75em / .8125); z-index: 2; font-family: var(--font-head); font-weight: 800; font-size: .8125em; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; color: var(--tag); }
 
 /* Pokémon-style outline on the small text: crisp black outline behind the letters + soft halo */
-.mc .body p, .mc .atk .at, .mc .atk .an, .mc .mft, .mc .cost i, .mc .hp i, .mc .names .n2, .mc .tag {
+.mc .body p, .mc .ability p, .mc .ability .lab, .mc .atk .at, .mc .atk .an, .mc .mft, .mc .cost i, .mc .hp i, .mc .names .n2, .mc .tag {   /* + the ability box (20 Dec: it had no outline) */
   -webkit-text-stroke: .14em var(--ink-outline); paint-order: stroke fill; text-shadow: 0 0 .35em var(--ink-halo);
 }
 
