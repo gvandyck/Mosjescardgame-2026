@@ -193,6 +193,17 @@ service cloud.firestore {
       allow create: if marketOpen() && signedIn() && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
       allow update: if marketOpen() && signedIn() && changed().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
     }
+    // The population report (Gandalf, 20 Dec 2026, js/market/pop.js + fire-pop.js): how many slabs of each card exist, per
+    // version and grade. Every write changes ONE card's entry (one slab revealed or made); upTo is the one-time recount's mark
+    // (tools/count-pop.cjs writes it past these rules) and no browser changes it. Still friends' honour on the numbers.
+    function validPopCards(c) { return c is map && c.size() <= 600; }
+    match /market/pop {
+      allow read: if signedIn();
+      allow create: if marketOpen() && signedIn() && request.resource.data.keys().hasOnly(['cards']) && validPopCards(request.resource.data.cards)
+        && request.resource.data.cards.size() == 1;
+      allow update: if marketOpen() && signedIn() && changed().hasOnly(['cards']) && validPopCards(request.resource.data.cards)
+        && request.resource.data.cards.diff(resource.data.get('cards', {})).affectedKeys().size() == 1;
+    }
     match /market/history {
       allow read: if signedIn();
       allow write: if marketOpen() && signedIn() && request.resource.data.keys().hasOnly(['history']) && request.resource.data.history is map;

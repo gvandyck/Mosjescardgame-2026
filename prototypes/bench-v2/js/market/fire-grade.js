@@ -29,8 +29,8 @@
   }
   /* For a new slab of this kind { cardId, grade, finish }: mint(slab, holder) gives it its cert and, for a 10, its No. */
   F.mint = async function (tx, kind) {
-    const cert = await readCert(tx), number = await readNumber(tx, kind);
-    return (slab, holder) => { slab.cert = cert(); number(slab, holder); return slab; };
+    const cert = await readCert(tx), number = await readNumber(tx, kind), pop = F.popRead ? await F.popRead(tx) : null;   // the population (js/market/fire-pop.js)
+    return (slab, holder) => { slab.cert = cert(); number(slab, holder); if (pop) pop(slab); return slab; };
   };
 
   /* One transaction of its own. Two at the same moment: the rules can refuse the slower one before Firestore's own retry

@@ -63,7 +63,13 @@
     slab.topper = Tp.stamp(r.no);
     return r.no;
   };
-  W.mint = function (slab, holder) { slab.cert = W.cert(); W.number(slab, holder); return slab; };
+  W.mint = function (slab, holder) { slab.cert = W.cert(); W.number(slab, holder); W.popAdd(slab); return slab; };
+  /* The population tally of this device (online: js/market/fire-pop.js): { cards }. */
+  W.popAdd = function (slab) {
+    const P = global.MosjesPop, s = W.load(), doc = s.pop || (s.pop = { cards: {} });
+    if (!P || !P.counts(doc, slab)) return;
+    doc.cards = Object.assign({}, doc.cards, { [slab.cardId]: P.added((doc.cards || {})[slab.cardId], slab) });
+  };
 
   W.sale = function (rec) {
     const s = W.load();

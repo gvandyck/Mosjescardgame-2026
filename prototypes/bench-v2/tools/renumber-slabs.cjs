@@ -123,4 +123,5 @@ async function main(yes) {
   console.log(`Done: ${w.length} documents written.`);
 }
 
-main(process.argv.includes('--yes')).catch((e) => { console.error(e.message || e); process.exit(1); });
+if (require.main === module) main(process.argv.includes('--yes')).catch((e) => { console.error(e.message || e); process.exit(1); });
+module.exports = { read, emulator, fields, int, ROOT, PROJECT, EMULATOR };   // tools/count-pop.cjs reads the same way
