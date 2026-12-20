@@ -125,3 +125,8 @@
   .mk-t-slab, .market-page .mk-tile-card, .mk-face img { transition: none; }
   .mk-t-prime:hover .mk-t-slab, .mk-t-deal:hover .mk-t-slab, .market-page .mk-tile:hover .mk-tile-card { transform: none; }
 }
+
+/* The Market tab row (Board · Swap · Trade offers · Sales · Daggoe): one row that scrolls sideways on a phone, never two lines */
+.mk-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.mk-tabs::-webkit-scrollbar { display: none; }
+.mk-tabs .chip { flex: none; white-space: nowrap; }

@@ -19,7 +19,7 @@
     return global.MosjesHead.bar({ title: heading, back: back === 'home' ? 'dashboard' : back, cls: 'slab-bar mk-bar', coins: Save.me().coins });
   }
   function tabs(here, offersNew, swapsNew) {
-    const t = [['market', 'Board'], ['market-swap', 'Swap' + (swapsNew ? ' <i class="mk-dot">' + swapsNew + '</i>' : '')], ['market-trades', 'Trade offers' + (offersNew ? ' <i class="mk-dot">' + offersNew + '</i>' : '')], ['market-history', 'Sales']];
+    const t = [['market', 'Board'], ['market-swap', 'Swap' + (swapsNew ? ' <i class="mk-dot">' + swapsNew + '</i>' : '')], ['market-trades', 'Trade offers' + (offersNew ? ' <i class="mk-dot">' + offersNew + '</i>' : '')], ['market-history', 'Sales'], ['trader', 'Daggoe']];   // Daggoe Van Obby, the Weekend Trader (#trader): a tab too (Gandalf, 20 Dec)
     return '<nav class="mk-tabs" aria-label="Market">' + t.map(([r, l]) => '<a class="chip' + (r === here ? ' on' : '') + '" href="#' + r + '"' + (r === here ? ' aria-current="page"' : '') + '>' + l + '</a>').join('') + '</nav>';
   }
   function trendBanner(t, now) {

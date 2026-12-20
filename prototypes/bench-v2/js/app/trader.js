@@ -11,7 +11,8 @@
   const num = (n) => global.MosjesMarketUI.num(n);
 
   const page = (title, back, body) => '<div class="shell-page trader-page">' +
-    global.MosjesHead.bar({ title, back, cls: 'slab-bar', coins: Save.me().coins }) + body + '</div>';
+    global.MosjesHead.bar({ title, back, cls: 'slab-bar', coins: Save.me().coins }) +
+    (back === 'market' && global.MosjesMarketScreens ? global.MosjesMarketScreens.tabs('trader', 0) : '') + body + '</div>';   // his own tab in the Market row (20 Dec)
   const who = (title, line) => '<div class="tr-who"><span class="tr-ava" aria-hidden="true">art to come</span><div><b>' + title + '</b><i>“' + line + '”</i></div></div>';
 
   /* What you get, before you have it: the weekend's card as a Traded Slab. Its cert is not made yet ("New cert"); its No.
