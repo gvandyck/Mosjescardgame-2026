@@ -23,14 +23,15 @@
 
   function render(el) {
     const email = Save.cloud.email();
+    const paused = Save.cloud.paused();   // 20 Dec: no Firebase at all until 09:00, so no sign-in either (cloud-save.js)
     el.innerHTML = '<div class="shell-page closed-page">' +
       '<section class="glass closed-card"><p class="eyebrow">MOSJES</p>' +
-      '<h1 class="title">Take a break, people.</h1><p class="closed-sub">We will be back shortly.</p>' +
+      '<h1 class="title">Take a break, people.</h1><p class="closed-sub">' + (paused ? 'We’re back at 09:00.' : 'We will be back shortly.') + '</p>' +
       '<p class="closed-count" role="timer" hidden></p>' +
       '<button type="button" class="btn primary closed-open" data-do="open" hidden>OPEN</button></section>' +
-      '<p class="closed-way">' + (email
+      (paused ? '' : '<p class="closed-way">' + (email
         ? 'Signed in as ' + Shell.esc(email) + ' · <button type="button" class="closed-link" data-do="signout">Use another account</button>'
-        : '<button type="button" class="closed-link" data-do="google">Owner sign-in</button>') + '</p></div>';
+        : '<button type="button" class="closed-link" data-do="google">Owner sign-in</button>') + '</p>') + '</div>';
     global.clearInterval(timer);
     timer = global.setInterval(() => tick(el), 200);
     tick(el);
