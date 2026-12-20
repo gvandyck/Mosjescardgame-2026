@@ -277,10 +277,23 @@ service cloud.firestore {
       return list.size() == old.size() - 1 && old.hasAll(list) && request.resource.data.ask == resource.data.ask
         && coinsAfter() <= coinsBefore() - resource.data.ask;
     }
+    // The loose cards' summary (20 Dec 2026, js/market/loose-index.js): the Market screens read this one document instead of
+    // every record. A record is only written with its entry in the same write, matching it exactly; the summary must exist
+    // already (made once from the records), so a move can never start a summary that misses the other records.
+    function looseIndex() { return /databases/$(db)/documents/market/looseIndex; }
+    function indexed(id) {
+      let d = request.resource.data;
+      return exists(looseIndex()) && getAfter(looseIndex()).data.recs.get(id, null) == { 'c': d.cardId, 'f': d.finish, 'n': d.list.size(), 'ask': d.ask };
+    }
+    match /market/looseIndex {
+      allow read: if signedIn();
+      allow create, update: if marketOpen() && signedIn() && request.resource.data.keys().hasOnly(['recs']) && request.resource.data.recs is map
+        && request.resource.data.recs.size() <= 3000;
+    }
     match /loose/{id} {
       allow read: if signedIn();
-      allow create: if marketOpen() && signedIn() && validLoose(id) && looseIn([]);
-      allow update: if marketOpen() && signedIn() && validLoose(id) && (looseIn(resource.data.list) || looseOut());
+      allow create: if marketOpen() && signedIn() && validLoose(id) && looseIn([]) && indexed(id);
+      allow update: if marketOpen() && signedIn() && validLoose(id) && (looseIn(resource.data.list) || looseOut()) && indexed(id);
       allow delete: if isAdmin();
     }
 

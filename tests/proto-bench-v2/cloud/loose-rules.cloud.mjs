@@ -18,14 +18,23 @@ beforeEach(() => env.clearFirestore());
 const copy = (uid, g = 9) => ({ uid, finish: 'normal', scores: { centering: g, corners: 9.5, surface: 10, print: 10, v: 3 }, got: 1 });
 const player = (coins, copies) => ({ name: 'P', saveVersion: 2, coins, copies });
 const rec = (cardId, list, ask = 100) => ({ cardId, finish: 'normal', ask, list });
-const seed = (docs) => env.withSecurityRulesDisabled(async (c) => { for (const [p, d] of Object.entries(docs)) await setDoc(doc(c.firestore(), p), d); });
-/* One transaction that writes your save and the shop's records, like js/market/loose-fire.js. */
-const move = (uid, me, recs) => {
+/* The loose cards' summary (20 Dec 2026, js/market/loose-index.js) is there from the start, as on the live site. */
+const seed = (docs, summary = true) => env.withSecurityRulesDisabled(async (c) => {
+  const all = Object.assign(summary ? { 'market/looseIndex': { recs: {} } } : {}, docs);
+  for (const [p, d] of Object.entries(all)) await setDoc(doc(c.firestore(), p), d);
+});
+const entry = (d) => ({ c: d.cardId, f: d.finish, n: d.list.length, ask: d.ask });
+/* One transaction that writes your save, the shop's records and their summary entries, like js/market/loose-fire.js.
+   sum(id, d) → the entry written (default: the right one; null: none). */
+const move = (uid, me, recs, sum = (id, d) => entry(d)) => {
   const db = as(uid);
   return runTransaction(db, async (tx) => {
     await tx.get(doc(db, 'players/' + uid));
     for (const id of Object.keys(recs)) await tx.get(doc(db, 'loose/' + id));
     for (const [id, d] of Object.entries(recs)) tx.set(doc(db, 'loose/' + id), d);
+    const recsOut = {};
+    for (const [id, d] of Object.entries(recs)) { const e = sum(id, d); if (e) recsOut[id] = e; }
+    if (Object.keys(recsOut).length) tx.set(doc(db, 'market/looseIndex'), { recs: recsOut }, { merge: true });
     if (me) tx.set(doc(db, 'players/' + uid), me);
   });
 };
@@ -69,5 +78,24 @@ describe('buying a loose card', () => {
     await assertSucceeds(move('gan', got, { gym_normal: rec('gym', [two[1]]) }));
     await assertFails(move('san', got, { gym_normal: rec('gym', [two[1]]) }));                            // that one is gone
     await assertSucceeds(move('san', player(400, { gym: [two[1]] }), { gym_normal: rec('gym', []) }));
+  });
+});
+
+describe('the loose cards\' summary', () => {
+  const had = { gym: [copy('a')] }, paid = player(15, {}), shop = { gym_normal: rec('gym', [copy('a')]) };
+  it('a record is only written with its own entry, exactly as it is', async () => {
+    await seed({ 'players/san': player(10, had) });
+    await assertFails(move('san', paid, shop, () => null));                                                   // no entry
+    await assertFails(move('san', paid, shop, (id, d) => Object.assign(entry(d), { n: 5 })));                 // a wrong count
+    await assertFails(move('san', paid, shop, (id, d) => Object.assign(entry(d), { ask: 1 })));               // a wrong price
+    await assertSucceeds(move('san', paid, shop));
+    await assertSucceeds(getDoc(doc(as('gan'), 'market/looseIndex')));
+  });
+  it('a move cannot start the summary: it is made once, from all the records', async () => {
+    await seed({ 'players/san': player(10, had) }, false);
+    await assertFails(move('san', paid, shop));
+    await assertSucceeds(setDoc(doc(as('san'), 'market/looseIndex'), { recs: {} }));
+    await assertFails(setDoc(doc(as('san'), 'market/looseIndex'), { recs: {}, extra: 1 }));
+    await assertSucceeds(move('san', paid, shop));
   });
 });

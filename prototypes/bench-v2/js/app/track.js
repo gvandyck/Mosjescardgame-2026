@@ -86,7 +86,8 @@
       const F = global.MosjesFire, ids = (F.world || {}).dealIds || [];
       const by = {};
       F.sales.forEach((s) => { if (s.id && s.id[0] === 'Q') by[s.id.slice(1)] = s.seller; });
-      return { now: F.now(), data: { stock: F.stock, listings: F.open, deals: F.deals.filter((d) => ids.indexOf(d.id) >= 0), loose: F.loose, soldBy: (id) => by[id],
+      /* Loose copies: only the tracked cards' records are read in full (js/market/loose-index.js). */
+      return { now: F.now(), data: { stock: F.stock, listings: F.open, deals: F.deals.filter((d) => ids.indexOf(d.id) >= 0), loose: await F.looseFull((id) => !!doc.cards[id]), soldBy: (id) => by[id],
         visit: await visit(M, F.now()), offers: await offers(M, F.now()) } };
     }
     const W = global.MosjesMarketWorld, s = W.load();

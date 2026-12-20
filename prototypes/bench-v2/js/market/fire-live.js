@@ -1,6 +1,6 @@
 /* Bench v2 shared Slab Market, part 1b: the whole live Market, only where it is shown (19 Dec 2026, "read less": the free
    daily quota ran out; every page load read the whole Market, ~730 documents, on every screen).
-   - On the Market screens (ROUTES) every loose card, Market slab, open listing and the 50 newest sales stay live,
+   - On the Market screens (ROUTES) the loose cards' summary (js/market/loose-index.js), every Market slab, open listing and the 50 newest sales stay live,
      as before. Leaving them stops that; what was read stays in memory.
    - A move made from another screen (F.act → F.fresh) first reads loose cards, Market slabs, open listings and the newest
      sales once
@@ -20,7 +20,11 @@
   const openQ = (fs) => fs.query(F.col('listings'), fs.where('status', '==', 'open'));
   const put = {
     open: (s) => { F.open = F.list(s, Clean().listing); },
-    loose: (s) => { F.loose = F.list(s, Clean().loose); },
+    /* The loose cards: their summary (js/market/loose-index.js), one document instead of ~300. Built once if missing. */
+    index: (s) => {
+      F.loose = s && s.exists() ? F.looseFromIndex(s.data()) : [];
+      if (s && !s.exists()) F.seedLooseIndex().catch((e) => console.warn('[market] loose summary', e));
+    },
     stock: (s) => { F.stock = F.list(s, Clean().slab); },
     sales: (s) => { F.sales = F.list(s, Clean().sale); }
   };
@@ -43,7 +47,7 @@
         });
         subs.push(() => { u(); if (first) { first = false; res(); } });   // stopped by a pause: nobody waits for ever
       }));
-      sub(F.col('loose'), put.loose, () => { F.loose = []; });
+      sub(F.ref(F.INDEX), put.index, () => { F.loose = []; });
       sub(F.col('stock'), put.stock);
       sub(openQ(fs), put.open);
       sub(salesQ(fs), put.sales);
@@ -60,9 +64,14 @@
     if (!fetching) {
       fetching = (async () => {
         const fs = F.fs();
-        const [l, s, x, o] = await Promise.all([fs.getDocs(F.col('loose')).catch(() => null), fs.getDocs(F.col('stock')), fs.getDocs(salesQ(fs)),
+        const index = async () => {
+          let d = await fs.getDoc(F.ref(F.INDEX));
+          if (!d.exists()) { await F.seedLooseIndex(); d = await fs.getDoc(F.ref(F.INDEX)); }
+          return d;
+        };
+        const [l, s, x, o] = await Promise.all([index().catch(() => null), fs.getDocs(F.col('stock')), fs.getDocs(salesQ(fs)),
           fs.getDocs(openQ(fs))]);
-        if (l) put.loose(l);
+        if (l) put.index(l);
         put.stock(s); put.sales(x); put.open(o);
         F.gotAt = Date.now();
         F.changed();

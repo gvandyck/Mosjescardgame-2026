@@ -21,16 +21,16 @@ async function commit(request, writes) {
   const r = await request.post(DOCS + ':commit', { headers: OWNER, data: { writes } });
   expect(r.ok()).toBe(true);
 }
-/* A market of 100 loose-card records. */
+/* A market of 100 Market slabs (the records need not be playable: a read is a read). */
 async function market(request) {
   const w = [];
-  for (let i = 0; i < 100; i++) w.push({ update: { name: name('loose/x' + i + '_normal'), fields: { list: { arrayValue: { values: [] } } } } });
+  for (let i = 0; i < 100; i++) w.push({ update: { name: name('stock/s' + i), fields: { cardId: { stringValue: 'x' + i } } } });
   await commit(request, w);
 }
-/* What friends do meanwhile: 40 loose cards change, 10 sales, and the market clock document. */
+/* What friends do meanwhile: 40 Market slabs change, 10 sales, and the market clock document. */
 async function busyFriends(request, tag) {
   const w = [];
-  for (let i = 0; i < 40; i++) w.push({ update: { name: name('loose/x' + i + '_normal'), fields: { list: { arrayValue: { values: [] } }, v: { stringValue: tag } } } });
+  for (let i = 0; i < 40; i++) w.push({ update: { name: name('stock/s' + i), fields: { cardId: { stringValue: 'x' + i }, v: { stringValue: tag } } } });
   for (let i = 0; i < 10; i++) w.push({ update: { name: name('sales/' + tag + i), fields: { t: { integerValue: String(Date.now() + i) }, kind: { stringValue: 'quick' } } } });
   w.push({ update: { name: name('market/world'), fields: { poke: { stringValue: tag } } }, updateMask: { fieldPaths: ['poke'] } });
   await commit(request, w);
@@ -68,7 +68,7 @@ test('a hidden Market tab stops listening, and catches up when it is looked at a
   await market(request);
   await player(page);
   await go(page, 'market');
-  await expect.poll(async () => (await count(page)).open.loose || 0).toBe(1);
+  await expect.poll(async () => (await count(page)).open.stock || 0).toBe(1);
 
   await hide(page, true);
   await page.waitForTimeout(8000);   // past PAUSE_AFTER and the check after it
@@ -78,10 +78,10 @@ test('a hidden Market tab stops listening, and catches up when it is looked at a
   const hidden = (await reads(page)) - before, c = await count(page);
   say('hidden tab: reads while friends played', hidden, 'listeners left', c.live, JSON.stringify(c.open));
   expect(hidden).toBeLessThan(5);   // was 51: every change, in every open tab
-  expect(c.open.loose || 0).toBe(0);
+  expect(c.open.stock || 0).toBe(0);
 
   await hide(page, false);
-  await expect.poll(async () => (await count(page)).open.loose || 0).toBe(1);
+  await expect.poll(async () => (await count(page)).open.stock || 0).toBe(1);
   await page.waitForTimeout(2000);
   const back = await reads(page);
   await busyFriends(request, 'b');
@@ -118,7 +118,7 @@ test('two tabs of one player: the hidden one costs nothing', async ({ page, cont
   await install(two);
   await two.goto(URL + '#market');
   await expect(two.locator('body')).toHaveAttribute('data-route', 'market', { timeout: 20000 });
-  await expect.poll(async () => (await count(two)).open.loose || 0).toBe(1);
+  await expect.poll(async () => (await count(two)).open.stock || 0).toBe(1);
 
   await hide(page, true);
   await page.waitForTimeout(8000);

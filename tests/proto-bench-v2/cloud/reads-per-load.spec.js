@@ -19,6 +19,10 @@ async function bigMarket(request) {
   const w = [];
   const doc = (path, fields) => w.push({ update: { name: 'projects/' + P + '/databases/(default)/documents/' + path, fields } });
   for (let i = 0; i < 300; i++) doc('loose/x' + i + '_normal', { list: { arrayValue: { values: [] } } });
+  /* ...and their summary, as the game keeps it since 20 Dec (js/market/loose-index.js). */
+  const recs = {};
+  for (let i = 0; i < 300; i++) recs['x' + i + '_normal'] = { mapValue: { fields: { c: { stringValue: 'x' + i }, f: { stringValue: 'normal' }, n: { integerValue: '0' }, ask: { integerValue: '5' } } } };
+  doc('market/looseIndex', { recs: { mapValue: { fields: recs } } });
   for (let i = 0; i < 100; i++) doc('stock/s' + i, { cardId: { stringValue: 'x' + i }, grade: { integerValue: '9' } });
   for (let i = 0; i < 300; i++) doc('sales/S' + i, { t: { integerValue: String(1000 + i) }, kind: { stringValue: 'quick' } });
   for (let i = 0; i < w.length; i += 400) {
@@ -57,7 +61,7 @@ test('reads per page load: the big live market only on the Market screen', async
   expect(n.dashboard).toBeLessThan(150);
   expect(n.collection).toBeLessThan(150);
   expect(n.profile).toBeLessThan(150);
-  expect(n.market).toBeLessThan(560);   // 300 loose + 100 stock + 50 sales + the rest; was ~760
+  expect(n.market).toBeLessThan(250);   // 100 stock + 50 sales + the loose summary + the rest; was ~760, then ~480 (300 loose records)
 });
 
 /* 20 Dec (the quota ran out again): leaving the Market stops its live copy (fire-live.js F.dropLive). Coming back within
@@ -79,8 +83,8 @@ test('back on the Market after a short trip away: listens again with a resume to
     if (q.url().indexOf('/Listen/') >= 0 && b.indexOf('addTarget') >= 0) targets.push(...b.split('"addTarget"').slice(1));
   });
   for (let i = 0; i < 2; i++) { await go('slabs'); await go('collection'); await go('market'); }
-  const big = targets.filter((t) => /"collectionId":"(loose|stock)"/.test(t));
+  const big = targets.filter((t) => /"collectionId":"(stock|sales)"/.test(t));
   if (process.env.READS) console.log('re-listens', big.length, big.filter((t) => t.indexOf('resumeToken') >= 0).length);
-  expect(big.length).toBeGreaterThanOrEqual(4);   // loose + stock, twice
+  expect(big.length).toBeGreaterThanOrEqual(4);   // stock + sales, twice
   expect(big.filter((t) => t.indexOf('resumeToken') < 0)).toEqual([]);
 });

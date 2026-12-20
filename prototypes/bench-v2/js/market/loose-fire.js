@@ -26,7 +26,9 @@
       const once = () => F.act({ world: false }, reads, (c) => {
         const out = L.take(c.p, [].concat(...part.map((k) => byRec[k])));
         if (!out.copies) F.stop(NONE);
-        L.byKey(out.sold).forEach((g) => { const next = L.shelve(c.loose[g.key], g); if (next) c.tx.set(F.ref('loose/' + g.key), next); });
+        const sum = {};   // the summary's entries, in the same write (js/market/loose-index.js, firestore.rules)
+        L.byKey(out.sold).forEach((g) => { const next = L.shelve(c.loose[g.key], g); if (next) { c.tx.set(F.ref('loose/' + g.key), next); sum[g.key] = F.looseEntry(next); } });
+        if (Object.keys(sum).length) c.tx.set(F.ref(F.INDEX), { recs: sum }, { merge: true });
         F.ledger(c, out.coins, 'raw-sell', null);
         return { copies: out.copies, coins: out.coins };
       });
@@ -57,6 +59,7 @@
       if (c.p.coins < price) F.stop('You need ' + price + ' coins.');
       const d = L.draw(c.rec, Math.random);
       c.tx.set(F.ref('loose/' + k), d.rec);
+      c.tx.set(F.ref(F.INDEX), { recs: { [k]: F.looseEntry(d.rec) } }, { merge: true });
       global.MosjesLedger.change(c.p, -price, 'buy');
       global.MosjesCopies.put(c.p, cardId, Object.assign({}, d.copy, { got: Date.now() }));
       global.MosjesLedger.event(c.p, 'got-cards');
