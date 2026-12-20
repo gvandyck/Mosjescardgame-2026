@@ -25,7 +25,7 @@
   const worth = (p, id) => {
     const W = global.MosjesWorth, x = cased(p, id);
     if (!W) return 0;
-    return x && x.slab ? W.slab(x.slab) : W.copy(id, global.MosjesCopies.bestCopy(p, id) || bestFinish(p, id));
+    return x && x.slab ? W.slabNow(x.slab) : W.copy(id, global.MosjesCopies.bestCopy(p, id) || bestFinish(p, id));
   };
   const KEYS = {
     value: (p, c) => [worth(p, c.id), pullRank(c.id)],
@@ -36,7 +36,7 @@
   const SLAB_SORTS = [['new', 'New'], ...SORTS, ['grade', 'Grade']];
   const slabFinish = (s) => s.finish || (s.holo ? 'holo' : 'normal');
   const slabRank = (s) => global.MosjesCopies.rank(s.cardId, slabFinish(s));
-  const slabWorth = (s) => (global.MosjesWorth ? global.MosjesWorth.slab(s) : 0);
+  const slabWorth = (s) => (global.MosjesWorth ? global.MosjesWorth.slabNow(s) : 0);   // the Sell price now (20 Dec)
   const SLAB_KEYS = {
     value: (s) => [slabWorth(s), pullRank(s.cardId)],
     rarity: (s) => [slabRank(s), pullRank(s.cardId), slabWorth(s)],

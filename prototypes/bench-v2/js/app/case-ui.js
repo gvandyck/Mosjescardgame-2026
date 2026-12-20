@@ -76,7 +76,7 @@
     const gone = !Shop().rented(me, RENTED) && rent;   // "Rent again" is on the card then
     return ['<div class="pf-show-hd"><small>' + (g.MosjesVitrine.picks(me).length ? 'Your showcase' : 'Your most valuable slabs') + '</small>' +
       (have ? '<button class="btn pf-choose" data-pf="pick">Choose slabs</button>' : '') + '</div>' +
-      (slots === 3 ? row(list, tap, g.MosjesWorth.slab, 'Your showcase slabs') : frame(list, slots, { own: true, rented: Shop().rented(me, RENTED), attr: tap, aria: 'Your display case' })),
+      (slots === 3 ? row(list, tap, g.MosjesWorth.slabNow, 'Your showcase slabs') : frame(list, slots, { own: true, rented: Shop().rented(me, RENTED), attr: tap, aria: 'Your display case' })),
       rent + (gone ? '' : buyButton(me, slots))];
   }
 
@@ -154,13 +154,13 @@
       if (!shown.length && slots === 3) { slot.innerHTML = ''; return; }
       const tap = (s, i) => 'data-pf-fslab="' + i + '"';
       slot.innerHTML = '<div class="pf-show-hd"><small>Their showcase</small></div>' +
-        (slots === 3 ? row(shown, tap, hide ? null : g.MosjesWorth.slab, 'Their showcase slabs') : frame(shown, slots, { attr: tap, aria: 'Their display case' }));
+        (slots === 3 ? row(shown, tap, hide ? null : g.MosjesWorth.slabNow, 'Their showcase slabs') : frame(shown, slots, { attr: tap, aria: 'Their display case' }));
     }
     slot.onclick = (ev) => {
       ev.stopPropagation();
       const b = ev.target.closest('[data-pf-fslab]');
       const s = b && shown[+b.dataset.pfFslab];
-      if (s && g.MosjesMarketLook) g.MosjesMarketLook.open(s, { title: f.name + '’s showcase', worth: !hide && g.MosjesWorth.ready() ? g.MosjesWorth.slab(s) : 0 });
+      if (s && g.MosjesMarketLook) g.MosjesMarketLook.open(s, { title: f.name + '’s showcase', worth: !hide && g.MosjesWorth.ready() ? g.MosjesWorth.slabNow(s) : 0 });
     };
     draw(first, 3);
     if (!g.MosjesFlexShare) return;

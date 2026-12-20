@@ -56,7 +56,7 @@
       if (list) list.outerHTML = topList(w);
       el.querySelectorAll('.pf-slab-worth').forEach((x) => {
         const b = x.closest('[data-pf-slab]'), s = b && (Save.me().slabs || []).find((y) => y.id === b.dataset.pfSlab);
-        if (s) x.innerHTML = priced(global.MosjesWorth.slab(s));
+        if (s) x.innerHTML = priced(global.MosjesWorth.slabNow(s));   // one slab: its Sell price now (20 Dec)
       });
     });
   }

@@ -18,6 +18,14 @@
     return P && P.sellFor && g > 0 ? P.sellFor(P.live(s.cardId, g, finishOf(s), 1, false), g, finishOf(s)) : 0;
   }
 
+  /* A slab in the Vault, its pop-up and Sell multiple (Gandalf, 20 Dec: "martin is 90k, but te hard gaan is 110k.. but it's
+     sorted on value"): what the shop pays for it right now, with today's Heat, swing and Trending, the same number as
+     "Sell for" on its page. Until the Market is known: slab(s). The Profile keeps slab(s), without today's swings. */
+  function slabNow(s) {
+    const M = global.MarketService, v = M && M.sellNow ? M.sellNow(s) : null;
+    return v == null ? slab(s) : v;
+  }
+
   function of(p) {
     const items = [];
     const copies = (p && p.copies) || {};
@@ -52,5 +60,5 @@
   const cloud = global.MosjesSave && global.MosjesSave.cloud;
   if (cloud && cloud.onChange) cloud.onChange(() => global.setTimeout(() => fns.forEach((fn) => fn()), 100));
 
-  global.MosjesWorth = { of, copy, slab, ready, complete, follow };
+  global.MosjesWorth = { of, copy, slab, slabNow, ready, complete, follow };
 })(window);

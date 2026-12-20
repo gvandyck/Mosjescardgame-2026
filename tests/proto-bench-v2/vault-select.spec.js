@@ -38,7 +38,7 @@ for (const [name, size] of [['desktop', { width: 1920, height: 1080 }], ['phone'
     await expect(page.locator('#screen .slab-tile[data-tick-no] .vs-no')).toHaveText('Traded Slab: swap only');
     for (const id of ['c', 'b', 'e']) await tick(page, id);   // the showcase 10, a Wavey: no guarding
     await expect(page.locator('.vs-bar .vs-n')).toHaveText('3 slabs');
-    const worth = await page.evaluate(() => ['c', 'b', 'e'].reduce((a, id) => a + MosjesWorth.slab(MosjesSave.me().slabs.find((s) => s.id === id)), 0));
+    const worth = await page.evaluate(() => ['c', 'b', 'e'].reduce((a, id) => a + MosjesWorth.slabNow(MosjesSave.me().slabs.find((s) => s.id === id)), 0));
     await expect(page.locator('.vs-bar .vs-coins b')).toHaveText(await page.evaluate((n) => MosjesMarketUI.num(n), worth));
     await page.locator('#screen .slab-shelf [data-sort=grade]').click();   // sorting keeps the ticks
     await expect(page.locator('#screen .slab-tile[data-tick="c"]')).toHaveAttribute('aria-pressed', 'true');
@@ -62,7 +62,8 @@ for (const [name, size] of [['desktop', { width: 1920, height: 1080 }], ['phone'
     await pop.locator('[data-c=yes]').click();
     await expect(page.locator('#screen .vs-done')).toContainText('Sold 2 slabs');
     const p = await page.evaluate(() => ({ coins: MosjesSave.me().coins, ids: MosjesSave.me().slabs.map((s) => s.id).sort() }));
-    expect(p).toEqual({ coins: 500 + total, ids: ['b', 'd', 'e', 'f'] });
+    expect(p.ids).toEqual(['b', 'd', 'e', 'f']);
+    expect(Math.abs(p.coins - 500 - total)).toBeLessThanOrEqual(Math.ceil(total * 0.01));   // the price moves a little between the yes and the sale
     await expect(page.locator('#screen [data-do=select]')).toHaveText('Select');   // back to normal afterwards
     await expect(page.locator('.vs-bar')).toHaveCount(0);
     expect(errors).toEqual([]);

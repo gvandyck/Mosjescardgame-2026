@@ -115,6 +115,8 @@
         .map((p) => shelf(p[0])) });
     },
     /* For the Sell sheet: what you get, the 7-day line and whether that is high or low right now. */
+    /* What the shop pays for this slab right now, at once (no Promise): the number "Sell for" shows. */
+    sellNow(s) { return s && !s.ruil ? sellSlab(s) : 0; },
     quote(slabId) {
       W.tick(); heal();
       const s = slabOf(me(), slabId);

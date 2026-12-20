@@ -451,6 +451,7 @@
       (Pk() ? Pk().doneLine() : '') + shelf(p) + '<section class="slab-held" data-swap-held hidden></section></div>';
     if (global.MosjesSwapUI) global.MosjesSwapUI.fillVault(el);
     startTick();
+    followPrices(el);
     el.onclick = (ev) => {
       if (ev.target.closest('[data-held]')) return Shell.go('market-swap');
       const redrawShelf = () => { const sh = el.querySelector('.slab-shelf'); if (sh) sh.outerHTML = shelf(Save.me()); };
@@ -469,6 +470,22 @@
       if (b.dataset.do === 'home') Shell.go('dashboard');
       if (b.dataset.do === 'grade') Shell.go('slabs-grade');
     };
+  }
+
+  /* Online, today's prices (the Market's Heat) can come in after the vault is drawn, and they change while you look: the
+     Value sort then goes by the new Sell prices (20 Dec). Only the shelf, and only when its order changed. No extra reads:
+     the Market's own change callback. */
+  let stopPrices = null;
+  function followPrices(el) {
+    if (stopPrices) stopPrices();
+    const M = global.MarketService;
+    stopPrices = M && M.watch ? M.watch(() => {
+      const sh = el.querySelector('.slab-shelf');
+      if (Shell.current() !== 'slabs' || !sh) return;
+      const now = vaultSort(), want = global.MosjesCollSort.orderSlabs(Save.me().slabs, now.key, now.turned).map((s) => s.id).join();
+      const has = Array.from(sh.querySelectorAll('.slab-tile')).map((t) => t.dataset.open || t.dataset.tick || '').join();
+      if (want !== has) sh.outerHTML = shelf(Save.me());
+    }) : null;
   }
 
   /* Take a card back from the grader, after a yes (js/app/grade-cancel.js). */
@@ -816,7 +833,7 @@
     if (!s) return;
     if (!global.MosjesMarketLook) { open(id); return; }
     const BU = global.MosjesBuyUI;   // bought just now: the time left and the Undo (7 Dec)
-    const W = global.MosjesWorth, worth = W && W.ready() ? W.slab(s) : 0;   // the Profile's number for it (18 Dec)
+    const W = global.MosjesWorth, worth = W && W.ready() ? W.slabNow(s) : 0;   // what the shop pays now, as "Sell for" (20 Dec)
     global.MosjesMarketLook.open(s, { title: 'Your Slab Vault', zoom: true, worth, note: BU ? BU.wait(s) + ' ' + BU.undo(s) : '', action: { label: 'Open in Slab Vault', run: () => open(id) } });
   }
   /* Open one slab's detail (Collection and Dashboard call this). */
@@ -825,7 +842,7 @@
     Shell.go('slab');
   }
 
-  Shell.route('slabs', { render: renderVault, needsPlayer: true, leave() { stopTick(); if (Pk()) Pk().off(); } });
+  Shell.route('slabs', { render: renderVault, needsPlayer: true, leave() { stopTick(); if (stopPrices) stopPrices(); stopPrices = null; if (Pk()) Pk().off(); } });
   Shell.route('slabs-grade', {
     render(el) { if (flow.step !== 'pick' && !flow.made && !flow.sent) flow.step = 'pick'; renderGrade(el); },
     needsPlayer: true,

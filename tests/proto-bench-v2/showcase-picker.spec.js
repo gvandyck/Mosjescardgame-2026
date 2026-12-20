@@ -40,7 +40,7 @@ for (const [name, viewport, mobile] of SIZES) {
       const shown = () => page.locator('#screen [data-pf-pick]').evaluateAll((all) => {
         const slabs = window.MosjesSave.me().slabs;
         return all.map((b) => slabs.find((s) => s.id === b.dataset.pfPick)).map((s) =>
-          ({ id: s.id, at: s.at, grade: s.grade, worth: window.MosjesWorth.slab(s), no: window.MosjesEngine.def(s.cardId).number }));
+          ({ id: s.id, at: s.at, grade: s.grade, worth: window.MosjesWorth.slabNow(s), no: window.MosjesEngine.def(s.cardId).number }));
       });
       const sorted = (list, f) => list.every((x, i) => !i || f(list[i - 1], x));
       await expect(chip('value')).toHaveAttribute('aria-pressed', 'true');   // best first to start

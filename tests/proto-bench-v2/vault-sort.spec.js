@@ -35,7 +35,7 @@ const expected = (page, by) => page.evaluate((by) => {
   const no = (s) => window.MOSJES_DECK.cards.find((c) => c.id === s.cardId).number;
   const l = window.MosjesSave.me().slabs.slice();
   if (by === 'number') l.sort((a, b) => no(a) - no(b) || b.at - a.at);
-  if (by === 'value') l.sort((a, b) => window.MosjesWorth.slab(b) - window.MosjesWorth.slab(a));
+  if (by === 'value') l.sort((a, b) => window.MosjesWorth.slabNow(b) - window.MosjesWorth.slabNow(a));
   return l.map((s) => s.id);
 }, by);
 

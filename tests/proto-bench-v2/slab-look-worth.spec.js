@@ -1,5 +1,6 @@
 // Bench v2: a slab's pop-up says what it is worth (Gandalf, 18 Dec 2026: "show the card value in the pop up when you click
-// on the slabs of players"). The same number as the Profile's Slabs total (MosjesWorth.slab), on a friend's showcase,
+// on the slabs of players"). Since 20 Dec ("sorted on value. something doesn't add up") one slab's number is what the shop
+// pays for it now, as "Sell for" on its page (MosjesWorth.slabNow), on a friend's showcase,
 // your own showcase and a Vault slab; nothing at all when the slab has no price.
 // Run: BENCH_PORT=5596 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs slab-look-worth
 // Screenshots: SHOT_DIR=<folder>
@@ -28,8 +29,8 @@ async function seed(page) {
   await page.goto(URL + '#profile');
 }
 const dots = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-// the best slab's worth, as the Profile counts it
-const best = (page) => page.evaluate(() => Math.max(...window.MosjesSave.me().slabs.map(window.MosjesWorth.slab)));
+// the best slab's worth: its Sell price now
+const best = (page) => page.evaluate(() => Math.max(...window.MosjesSave.me().slabs.map(window.MosjesWorth.slabNow)));
 
 for (const [name, viewport, mobile] of SIZES) {
   test.describe(name, () => {
@@ -64,7 +65,7 @@ for (const [name, viewport, mobile] of SIZES) {
       if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/own-look-' + name + '.png' });
       await page.keyboard.press('Escape');
       await page.evaluate(() => window.MosjesSlabs.peek('sl1'));
-      const v1 = await page.evaluate(() => window.MosjesWorth.slab(window.MosjesSave.me().slabs[1]));
+      const v1 = await page.evaluate(() => window.MosjesWorth.slabNow(window.MosjesSave.me().slabs[1]));
       await expect(page.locator('.mk-look .mk-look-worth')).toContainText(dots(v1));
     });
 

@@ -81,6 +81,9 @@
     getStock() {
       return read(() => ({ stock: onShelf().map(shelf).sort((a, b) => (b.inAt || b.at || 0) - (a.inAt || a.at || 0)) }), { stock: [] }, true);
     },
+    /* What the shop pays for this slab right now, at once (no Promise, no read): the number "Sell for" shows. null until the
+       Market's world (today's Heat) is in; it comes with the light listeners every screen already has. */
+    sellNow(s) { if (!s || s.ruil) return 0; return F.world ? sellOf(s.cardId, s.grade, s.finish) : null; },
     quote(slabId) {
       return read(() => {
         const s = F.slabOf(me(), slabId);

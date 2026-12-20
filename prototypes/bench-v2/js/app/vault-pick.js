@@ -20,7 +20,7 @@
   }
   /* The picked slabs that are still in the vault and still tickable, in the vault's order. */
   const ticked = (p) => ((p && p.slabs) || []).filter((s) => st.ids.has(s.id) && !why(s));
-  const worth = (list) => list.reduce((a, s) => a + (global.MosjesWorth ? global.MosjesWorth.slab(s) : 0), 0);
+  const worth = (list) => list.reduce((a, s) => a + (global.MosjesWorth ? global.MosjesWorth.slabNow(s) : 0), 0);
 
   function tap(p, id) {
     const s = ((p && p.slabs) || []).find((x) => x.id === id);
