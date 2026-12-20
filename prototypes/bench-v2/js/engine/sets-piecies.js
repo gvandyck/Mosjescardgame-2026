@@ -44,8 +44,8 @@
   P['track-highscore'] = { check: deckOk, run(s, f) { draws(s, f, 1); } };
   P['boosterpackkie'] = {
     check: deckOk,
-    run(s, f) { draws(s, f, 1); f.stage = 'kanhet'; E.rollDice(s, 1, 5, 'Boosterpackkie'); },
-    after(s, f) { if (E.hits(f)) draws(s, f, 1); else log(s, f, 'Boosterpackkie: no extra card.'); }
+    run(s, f) { draws(s, f, 1); f.stage = 'kanhet'; E.rollDice(s, 1, 5, 'Boosterpekkie'); },
+    after(s, f) { if (E.hits(f)) draws(s, f, 1); else log(s, f, 'Boosterpekkie: no extra card.'); }
   };
 
   /* Dobbeltje: 1–2 bad, 3–6 good (a "hit" is 3+, so a reroll keeps the good side). */

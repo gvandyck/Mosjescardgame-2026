@@ -104,7 +104,7 @@ Older docs use older numbers. The table maps the numbers of the morning of 9 Dec
 | #084 | new | piecie | Tezloezoe |
 | #085 | new | piecie | Toploader |
 | #086 | new | place | Pre-order Market |
-| #087 | new | piecie | Boosterpackkie |
+| #087 | new | piecie | Boosterpekkie |
 | #088 | new | mosje | Martin, Señor West |
 | #089 | new | piecie | Señor West's Sombrero |
 | #090 | new | snelle | Those Eyelashes Tho... |

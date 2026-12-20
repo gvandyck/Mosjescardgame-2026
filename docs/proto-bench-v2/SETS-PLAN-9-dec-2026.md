@@ -59,7 +59,7 @@ Legend: `#0xx` = in the game now · **planned** = in NEW-EFFECTS, not built · *
 - **Martin, Señor West:** Señor West's Sombrero (old, Piecie) · Those Eyelashes Tho... (old, Piecie)
 - **Jisca, The Maestro:** #090 Het Podium (moved from loose) · Gekke Vogels (old, Piecie)
 - **FPS West:** new Mosje; theme as close to FPS Coert as possible, with synergy between the two (Gandalf, 9 Dec). Cards: Minimap, Blaze Grenade (was Smoke Grenade).
-- **Coert, KasteLuck** also gets Boosterpackkie (old, Piecie).
+- **Coert, KasteLuck** also gets Boosterpekkie (old, Piecie).
 
 Packs: Black / Frost / Gold split in `PACKS-SPLIT-9-dec-2026.md` (build after this plan).
 
@@ -110,7 +110,7 @@ Packs: Black / Frost / Gold split in `PACKS-SPLIT-9-dec-2026.md` (build after th
 - **Tezloezoe** (was Tesla; no real brand) · Piecie · Tool · Gear · cost 1 · Coert set (KasteLuck). Attach to a Coert. Once during your turn: attach 1 Basic Energy from your discard pile to him.
 - **Toploader** · Piecie · Tool · Gear · cost 1 · Coert set (KasteLuck). Attach to a Coert. Your opponent's Piecies can't put damage on him.
 - **Pre-order Market** · Place · Coert set (KasteLuck). When a player attaches a tool to a Coert: they draw 1.
-- **Boosterpackkie** · Piecie · Trick · cost 0 · Coert set (KasteLuck). Play only with a Coert in play. Draw 1. Then roll 1 die. 5–6: draw 1 more.
+- **Boosterpekkie** · Piecie · Trick · cost 0 · Coert set (KasteLuck). Play only with a Coert in play. Draw 1. Then roll 1 die. 5–6: draw 1 more.
 - **Señor West's Sombrero** · Piecie · Tool · Gear · cost 1 · West set (Señor West). Attach to a West. He takes 10 less damage from attacks.
 - **Those Eyelashes Tho...** · Snelle · cost 1 · West set (Señor West). When your opponent plays a Snelle: if you have a West in play, cancel it. (Gandalf, 9 Dec: a Snelle that blocks a Snelle.)
 - **Gekke Vogels** · Piecie · Tool · Pet · cost 1 · Jisca set. Attach to a Jisca. Her retreat costs 0.
