@@ -60,7 +60,7 @@
     const st = UI.st, s = st.g;
     if (!s) return 'No game running.';
     const v = st.viewer;
-    const lines = ['MOSJES Bench v2 · debug report · ' + new Date().toISOString(),
+    const lines = ['Mosjes Card Game · debug report · ' + new Date().toISOString(),
       'Screen ' + window.innerWidth + 'x' + window.innerHeight + ' · ' + navigator.userAgent];
     if (note) lines.push('Note: ' + note);
     lines.push('Mode: ' + UI.modeName(st.mode) + ' · Seed: ' + s.seed + ' · Turn limit: ' + (s.turnLimit || 'off') +

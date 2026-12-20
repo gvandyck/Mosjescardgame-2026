@@ -28,10 +28,10 @@
     /* The playmats you and they wear (Looks shop), dimmed under each side's row: css/pics.css draws .zone[data-mat]. */
     const mat = (side, p) => { const a = window.MosjesPics.mat(p); return a ? '<div class="zone ' + side + ' dmat" aria-hidden="true"' + a + '></div>' : ''; };
     return '<section class="dboard" aria-label="Board">' + mat('them', opp) + mat('you', v) +
-      '<div class="dbench them" aria-label="Their Bench">' + B.benchRow(s, opp) + '</div>' +
+      '<div class="dbench them" aria-label="Their Bank">' + B.benchRow(s, opp) + '</div>' +
       '<div class="dact them" aria-label="Their Active">' + B.activeRow(s, opp) + '</div>' + placeSlot(s) +
       '<div class="dvs" aria-hidden="true"><i></i><span>VS</span><i></i></div>' +
-      '<div class="dbench you" aria-label="Your Bench">' + B.benchRow(s, v) + '</div>' +
+      '<div class="dbench you" aria-label="Your Bank">' + B.benchRow(s, v) + '</div>' +
       '<div class="dact you" aria-label="Your Active">' + B.activeRow(s, v) + '</div>' +
       '<div class="dside">' + UI.deskAttacks(s) + '</div></section>';
   }

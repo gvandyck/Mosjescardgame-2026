@@ -65,7 +65,7 @@
     global.MosjesSigninPanel.render(el, el.querySelector('.login-panel'));
   }
   function hero() {
-    return '<section class="login-hero"><p class="eyebrow">Bench v2 · playtest prototype</p><h1 class="title">MOSJES</h1>' +
+    return '<section class="login-hero"><p class="eyebrow">Mosjes Card Game · playtest</p><h1 class="title">MOSJES</h1>' +
       '<p class="tagline">The card game about one real friend group.</p>' + fan() + '</section>';
   }
 

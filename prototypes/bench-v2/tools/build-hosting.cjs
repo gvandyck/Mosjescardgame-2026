@@ -49,7 +49,7 @@ const ICONS = (fs.readFileSync(path.join(BENCH, 'index.html'), 'utf8')
   .match(/<(?:link rel="(?:icon|apple-touch-icon|manifest)"|meta name="apple-mobile-web-app-title")[^>]*>/g) || [])
   .join('').replace(/href="/g, 'href="prototypes/bench-v2/');
 fs.writeFileSync(path.join(DIST, 'index.html'), '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex">' +
-  '<meta http-equiv="refresh" content="0; url=prototypes/bench-v2/"><title>MOSJES</title>' + ICONS + '<a href="prototypes/bench-v2/">MOSJES Bench</a>');
+  '<meta http-equiv="refresh" content="0; url=prototypes/bench-v2/"><title>Mosjes Card Game</title>' + ICONS + '<a href="prototypes/bench-v2/">Mosjes Card Game</a>');
 fs.writeFileSync(path.join(DIST, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
 
 if (missing.length) { console.error('MISSING: ' + missing.join(', ')); process.exit(1); }

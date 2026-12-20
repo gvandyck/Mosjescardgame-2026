@@ -15,7 +15,7 @@
     const st = UI.st, s = st.g, r = st.rating, x = stats(s);
     const mins = Math.max(1, Math.round((Date.now() - s.startedAt) / 60000));
     const result = s.winner === null || s.winner === undefined ? (s.reason || 'Stopped before the end') : s.players[s.winner].name + ' won: ' + s.reason;
-    return ['MOSJES Bench v2 playtest · ' + new Date().toISOString().slice(0, 10),
+    return ['Mosjes Card Game playtest · ' + new Date().toISOString().slice(0, 10),
       'Mode: ' + UI.modeName(st.mode) + ' · Seed: ' + s.seed + ' · Turn limit: ' + (s.turnLimit ? s.turnLimit + ' each' : 'off'),
       'Result: ' + result,
       'Turns: ' + s.turn + ' · Minutes: ' + mins + ' · KOs: ' + s.players.map((p) => p.name + ' ' + p.ko.length + '/3').join(', '),
