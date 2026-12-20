@@ -95,7 +95,7 @@
     });
     E.endOfTurnSets(s, p);   // Knijpkat, Autoclicker (sets.js)
     if (E.endTicks) E.endTicks(s, p);   // a used-up Malibu Cola goes to the discard pile
-    /* Sleutelpuntje, Blikje Monsteros: the damage is put on at the end of your turn, and can Knock Out your own Mosje. */
+    /* Sloepoe, Blikje Monsteros: the damage is put on at the end of your turn, and can Knock Out your own Mosje. */
     E.mosjesOf(s.players[p]).forEach((m) => {
       if (m.endDamage && E.putDamage(s, m, m.endDamage, p)) E.log(s, m.endFrom + ': ' + E.nm(m) + ' takes ' + m.endDamage + ' damage.', { p });
       m.endDamage = 0;

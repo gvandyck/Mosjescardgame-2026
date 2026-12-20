@@ -98,7 +98,7 @@
      them (not by their own cards either) and no tool is destroyed or taken. */
   E.handsOff = (s, pl) => pl.handsOffUntil >= s.turn;
   E.handsOffMos = (s, m) => s.players.some((pl) => E.handsOff(s, pl) && E.mosjesOf(pl).indexOf(m) >= 0);
-  /* Damage that lands at the end of the turn (Sleutelpuntje, Blikje Monsteros). */
+  /* Damage that lands at the end of the turn (Sloepoe, Blikje Monsteros). */
   E.laterDamage = (m, n, from) => { m.endFrom = m.endDamage ? m.endFrom + ' + ' + from : from; m.endDamage = (m.endDamage || 0) + n; };
   /* Put damage on a Mosje (not an attack). Zo is Natuur: none on Benched Mosjes. Returns the damage put on. */
   E.putDamage = function (s, m, n, p) {

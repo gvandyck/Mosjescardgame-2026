@@ -41,13 +41,13 @@
 
   P['grammetje-pieter'] = lasting(anyOwn);
 
-  /* Sleutelpuntje: +60 now (18 Dec: +90, 19 Dec: +60); the 20 lands in finishTurn (setup.js), on that Mosje wherever it is by then. */
+  /* Sloepoe: +60 now (18 Dec: +90, 19 Dec: +60); the 20 lands in finishTurn (setup.js), on that Mosje wherever it is by then. */
   P['sleutelpuntje'] = {
     check: (s, p) => (s.players[p].active ? '' : 'No Active'),
     run(s, f) {
       const a = s.players[f.p].active;
-      a.boosts.push(['Sleutelpuntje', 60]);
-      E.laterDamage(a, 20, 'Sleutelpuntje');
+      a.boosts.push(['Sloepoe', 60]);
+      E.laterDamage(a, 20, 'Sloepoe');
       log(s, f, E.nm(a) + '’s attacks do +60 this turn; it takes ' + a.endDamage + ' damage at the end of the turn.');
     }
   };

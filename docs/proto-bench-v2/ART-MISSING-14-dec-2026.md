@@ -160,7 +160,7 @@ For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and
 | #124 Stripje Bennies | has art |
 | #125 Tikker | has art |
 | #126 Grammetje Pieter | has art |
-| #127 Sleutelpuntje | has art |
+| #127 Sloepoe | has art |
 | #128 Dobbeltje | has art |
 | #129 Straffoe | has art |
 

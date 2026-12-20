@@ -25,7 +25,7 @@ const open = (packId: string, c: number, v: number, opts?: any) => { let i = 0; 
 const hit = Packs.dubbelPct / 100;   // a version roll under this is a Fuzzy
 
 const SUBSTANCES = ['Dikke Jonko', 'Te Hard Gaan', 'Redbouleh', 'Kan het?!', 'Ff Haaltje Nemen', "Coert's Bong", "Ronald's Fles Fireman",
-  'Bong Hit Demolition', 'Malibu Cola', 'Larry', 'Pot of Weed', 'Stripje Bennies', 'Tikker', 'Grammetje Pieter', 'Sleutelpuntje', 'Blikje Monsteros',
+  'Bong Hit Demolition', 'Malibu Cola', 'Larry', 'Pot of Weed', 'Stripje Bennies', 'Tikker', 'Grammetje Pieter', 'Sloepoe', 'Blikje Monsteros',
   'Straffoe', 'Turblow', 'Affoe'];   // 20 Dec: Affoe (Doorroken); 9 Dec: Straffoe, and Turblow (Aad's dad's homemade bong); 19 Dec: Dobbeltje is no Substance any more
 
 describe('the substance tag', () => {

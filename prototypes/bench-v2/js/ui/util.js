@@ -51,7 +51,7 @@
     const off = !!pl && E.handsOff(s, pl);   /* Afblijven! */
     const later = m.endDamage && !off ? ', then ' + m.endDamage + ' dmg' : '';
     const hyper = m.hyperOn === s.turn && m.extraAttack;
-    /* Sleutelpuntje, Monsteros: kept to two lines on a phone tile, so it doesn't cover the name. */
+    /* Sloepoe, Monsteros: kept to two lines on a phone tile, so it doesn't cover the name. */
     if (boost) bits.push('+' + boost + (later || ' this turn'));
     if (m.cantRetreatOn >= s.turn) bits.push('Can’t retreat');
     const when = (t) => (t === s.turn ? ' this turn' : ' next turn');
