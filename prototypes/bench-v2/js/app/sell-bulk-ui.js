@@ -9,6 +9,8 @@
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const KINDS = [['mosje', 'Mosje'], ['piecie', 'Piecie'], ['place', 'Place'], ['snelle', 'Snelle'], ['energy', 'Energy']];
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  const num = (n) => global.MosjesMarketUI.num(n);   // 150.616: the Dutch thousands dot, like everywhere
+  const sellFor = (n) => 'Sell for ' + num(n) + ' coins';   // the main button says what you get (Gandalf, 20 Dec)
   const cap = (g) => (g === Infinity ? 'Any grade' : 'Up to ' + g);
 
   /* The player's choice while the popup is open: a grade cap and the finishes and card types that are ticked. */
@@ -46,12 +48,12 @@
       el.querySelector('h3').textContent = title;
       el.setAttribute('aria-label', title);
       el.querySelector('.bulk-n').textContent = cur.length;
-      el.querySelector('.bulk-coins').textContent = coins;
+      el.querySelector('.bulk-coins').textContent = num(coins);
       const warn = el.querySelector('.bulk-high');
       warn.hidden = !high.length;
       warn.textContent = high.length ? plural(high.length, 'card is', 'cards are') + ' 9 or better. You will be asked once more.' : '';
       const yes = el.querySelector('[data-c=yes]');
-      yes.textContent = cur.length ? 'Sell for ' + coins : 'Sell';
+      yes.textContent = cur.length ? sellFor(coins) : 'Sell';
       yes.disabled = !cur.length;
       const rows = cur.slice().sort((a, b) => (number[a.id] - number[b.id]) || (C().FINISH_RANK[a.finish] - C().FINISH_RANK[b.finish]) || (a.grade - b.grade));
       el.querySelector('.bulk-list').innerHTML = rows.length ? rows.map((x) => '<li' + (x.grade >= 9 ? ' class="high"' : '') + '><span class="bl-name">' + esc(name[x.id] || x.id) +
@@ -78,11 +80,11 @@
         if (!yes) return null;
         const high = cur.filter((x) => x.grade >= 9);
         if (high.length) {
-          const worth = high.reduce((a, x) => a + x.coins, 0);
-          const sure = await Confirm.open({ title: 'Sell ' + plural(high.length, 'card', 'cards') + ' of 9 or better?', ok: 'Yes, sell all ' + cur.length, danger: true,
+          const worth = high.reduce((a, x) => a + x.coins, 0), all = cur.reduce((a, x) => a + x.coins, 0);
+          const sure = await Confirm.open({ title: 'Sell ' + plural(high.length, 'card', 'cards') + ' of 9 or better?', ok: sellFor(all),
             html: '<p class="bulk-sure">You sell <b>' + high.length + '</b> ' + (high.length === 1 ? 'card' : 'cards') + ' that ' + (high.length === 1 ? 'is' : 'are') +
-              ' 9 or better, for <b class="bulk-sure-coins">' + worth + '</b> coins.</p><p class="bulk-note">Good cards are worth slabbing. In total you sell ' +
-              plural(cur.length, 'card', 'cards') + ' for <b>' + cur.reduce((a, x) => a + x.coins, 0) + '</b> coins.</p>' });
+              ' 9 or better, for <b class="bulk-sure-coins">' + num(worth) + '</b> coins.</p><p class="bulk-note">Good cards are worth slabbing. In total you sell ' +
+              plural(cur.length, 'card', 'cards') + ' for <b>' + num(all) + '</b> coins.</p>' });
           if (!sure) continue;   // back to the popup with the same choices
         }
         return { uids: cur.map((x) => x.uid) };

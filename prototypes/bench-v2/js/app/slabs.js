@@ -389,8 +389,8 @@
     const S = global.MosjesSellRaw, c = Copies.list(Save.me(), cardId)[i];
     if (!c) return;
     const n = S.price(cardId, c), deck = inDeck(Save.me(), c);
-    const yes = await global.MosjesConfirm.open({ title: 'Sell Copy ' + (i + 1) + '?', ok: 'Sell for ' + n,
-      html: '<p>The shop pays <b>' + n + ' coins</b> right away.' + (deck ? ' It is in your deck, so your deck misses it.' : '') + '</p>' });
+    const yes = await global.MosjesConfirm.open({ title: 'Sell Copy ' + (i + 1) + '?', ok: 'Sell for ' + num(n) + ' coins',
+      html: '<p>The shop pays <b>' + num(n) + ' coins</b> right away.' + (deck ? ' It is in your deck, so your deck misses it.' : '') + '</p>' });
     if (!yes) return;
     const r = await S.sell(cardId, i);
     if (r.error) { toast(r.error); return; }
@@ -723,7 +723,7 @@
   async function sellMade(el, b) {
     const n = +b.dataset.price, made = flow.made;
     if (!n) return;
-    const yes = await global.MosjesConfirm.open({ title: 'Sell this slab?', html: '<p>You get <b>' + num(n) + ' coins</b> right away. The slab does not go to your vault.</p>', ok: 'Sell for ' + num(n) });
+    const yes = await global.MosjesConfirm.open({ title: 'Sell this slab?', html: '<p>You get <b>' + num(n) + ' coins</b> right away. The slab does not go to your vault.</p>', ok: 'Sell for ' + num(n) + ' coins' });
     if (!yes || flow.made !== made) return;
     b.disabled = true;
     const r = await global.MarketService.quickSell(made.id);
