@@ -28,10 +28,10 @@ const me = (page) => page.evaluate(() => window.MosjesSave.me());
 const go = (page, r) => page.evaluate((x) => { location.hash = x; }, r);
 const jump = (page, ms) => page.evaluate((x) => window.MarketService.dev.jump(x), ms);
 async function buy(page) {
-  await go(page, 'market');
-  // Pressed without aiming: what traders put on the shelf is random, and a long row there can be wider than a 390 px phone,
-  // which throws the pointer off. That is a shelf layout matter, not what this spec is about.
-  await page.locator('#screen [data-stockbuy="shop1"]').dispatchEvent('click');
+  // 20 Dec: no shelf row on the board; a Market slab is bought on its card's own page.
+  const cardId = await page.evaluate(async () => (await window.MarketService.getStock()).stock.find((x) => x.id === 'shop1').cardId);
+  await page.evaluate((id) => window.MosjesMarketScreens.open(id), cardId);
+  await page.locator('#screen [data-stock="shop1"]').dispatchEvent('click');
   await page.locator('.mk-confirm [data-c=yes]').click();
 }
 
@@ -46,7 +46,7 @@ test('buy → Undo in the toast gives the full price back', async ({ page }) => 
   const p = await me(page);
   expect(p.coins).toBe(20000);
   expect(p.slabs).toHaveLength(0);
-  await expect(page.locator('#screen [data-stockbuy="shop1"]')).toBeVisible();   // back on the shelf
+  expect(await page.evaluate(async () => (await window.MarketService.getStock()).stock.some((x) => x.id === 'shop1'))).toBe(true);   // back in the Market
   expect(errors).toEqual([]);
 });
 

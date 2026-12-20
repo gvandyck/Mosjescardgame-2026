@@ -32,34 +32,43 @@ async function seeded(page) {
 }
 async function market(page) {
   await page.evaluate(() => { location.hash = 'market'; });
-  await page.locator('#screen .mk-fold summary').click();
+  await expect(page.locator('#screen .mk-today')).toBeVisible();   // 20 Dec: the filters are in a sheet (pick)
 }
-const pick = (page, f, v) => page.locator('#screen select[data-f=' + f + ']').selectOption(v);
+// The Filters sheet (20 Dec): one option per group, then "Show N cards". '' = Any.
+async function pick(page, f, v) {
+  await page.locator('#screen [data-filters]').click();
+  await page.locator('.mk-fsheet [data-opt="' + f + '|' + (v || 'any') + '"]').click();
+  await page.locator('.mk-fsheet [data-fs=show]').click();
+}
 const tiles = (page) => page.locator('#screen .mk-tile');
 
-test('picking a finish or a grade shows only cards with exactly that for sale', async ({ page }) => {
+test('picking a finish or a grade shows only cards with that for sale (grade: 9 and up, 9.5 and up, only 10)', async ({ page }) => {
   const errors = await seeded(page);
   await market(page);
   await pick(page, 'finish', 'holo');
   await expect(tiles(page)).toHaveCount(1);
   await expect(tiles(page)).toHaveAttribute('data-card', 'coert-tech-savant');
-  await expect(tiles(page)).toContainText('1 for sale');
+  await expect(tiles(page).locator('xpath=..').locator('.mk-tags')).toContainText('1 slab');
   await pick(page, 'finish', 'confetti');
   await expect(tiles(page)).toHaveCount(0);
-  await expect(page.locator('#screen .mk-board')).toContainText('Nothing like that is for sale');
+  await expect(page.locator('#screen .mk-board')).toContainText('No cards match these filters');
   await pick(page, 'finish', '');
-  await pick(page, 'grade', '9');
-  await expect(tiles(page)).toHaveCount(1);
-  await expect(tiles(page)).toHaveAttribute('data-card', 'gandoe-destroyer');
+  await pick(page, 'grade', '9');   // 20 Dec: "9 and up"
+  await expect(tiles(page)).toHaveCount(4);
+  await pick(page, 'grade', '10');   // "Only 10": the plain 9 drops out
+  await expect(tiles(page)).toHaveCount(3);
+  await expect(page.locator('#screen .mk-tile[data-card=gandoe-destroyer]')).toHaveCount(0);
   await pick(page, 'grade', '');
-  await expect(page.locator('#screen [data-all]')).toContainText('Show all');   // Any + Any: every card again
+  await expect(page.locator('#screen [data-more]')).toContainText('Show');   // Any + Any: every card again
   expect(errors).toEqual([]);
 });
 
 test('Wavey is in the Market like every version: filter option, shelf slab and listing', async ({ page }) => {
   const errors = await seeded(page);
   await market(page);
-  expect(await page.locator('#screen select[data-f=finish] option').allTextContents()).toEqual(['Any', 'Common', 'Holo', 'Confetti', 'Wavey', 'Fuzzy']);
+  await page.locator('#screen [data-filters]').click();
+  expect(await page.locator('.mk-fsheet [data-opt^="finish|"]').allTextContents()).toEqual(['Any', 'Common', 'Holo', 'Confetti', 'Wavey', 'Fuzzy']);
+  await page.keyboard.press('Escape');
   await pick(page, 'finish', 'wavey');
   await expect(tiles(page)).toHaveCount(2);   // Ming on the shelf and Coert's Binti listing
   const seen = await page.evaluate(async () => {

@@ -27,7 +27,7 @@ async function seeded(page) {
 test('a Daily Deal opens big with its grade report; Buy inside goes to the same confirm; Esc closes', async ({ page }) => {
   const errors = await seeded(page);
   await page.evaluate(() => { location.hash = 'market'; });
-  const deal = page.locator('#screen [data-lookdeal]').first();
+  const deal = page.locator('#screen .mk-t-deal').first();   // the Today card (20 Dec)
   await deal.click();
   const look = page.locator('.mk-look');
   await expect(look).toBeVisible();

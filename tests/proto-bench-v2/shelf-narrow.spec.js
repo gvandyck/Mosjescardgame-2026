@@ -1,4 +1,5 @@
 // 7 Dec 2026: on a 390 px phone an "On the shelf" row could be wider than the screen (name squeezed, price twice + Buy).
+// 20 Dec: the shelf row is gone from the board; these slabs are now listed on each card's page, which must fit just the same.
 import { test, expect } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 } });
@@ -17,14 +18,18 @@ test('a shelf row with a long name and a big price stays inside a 390 px phone',
     W.save();
     location.hash = 'market';
   });
-  await expect(page.locator('#screen .mk-shelf .mk-offer')).toHaveCount(4);
-  const wide = await page.evaluate(() => {
-    const rows = [...document.querySelectorAll('#screen .mk-shelf .mk-offer')];
-    return { rows: rows.map((r) => r.scrollWidth - r.clientWidth).filter((d) => d > 0), page: document.documentElement.scrollWidth,
-      buttonsOut: rows.filter((r) => r.querySelector('[data-stockbuy]').getBoundingClientRect().right > r.getBoundingClientRect().right).length };
-  });
-  expect(wide.rows).toEqual([]);
-  expect(wide.buttonsOut).toBe(0);
-  expect(wide.page).toBeLessThanOrEqual(390);
-  await expect(page.locator('#screen .mk-shelf [data-stockbuy]').first()).toContainText(/Buy for [\d.,\s]+/);
+  await expect(page.locator('#screen .mk-today')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  for (const id of ['gandoe-cloude-wizard', 'martin-precision-driver']) {
+    await page.evaluate((x) => window.MosjesMarketScreens.open(x), id);
+    await expect(page.locator('#screen .mk-forsale .mk-offer')).toHaveCount(1);
+    const wide = await page.evaluate(() => {
+      const r = document.querySelector('#screen .mk-forsale .mk-offer');
+      return { row: r.scrollWidth - r.clientWidth, out: r.querySelector('[data-stock]').getBoundingClientRect().right > r.getBoundingClientRect().right, page: document.documentElement.scrollWidth };
+    });
+    expect(wide.row).toBeLessThanOrEqual(0);
+    expect(wide.out).toBe(false);
+    expect(wide.page).toBeLessThanOrEqual(390);
+    await expect(page.locator('#screen .mk-forsale [data-stock]')).toContainText(/Buy for [\d.,\s]+/);
+  }
 });

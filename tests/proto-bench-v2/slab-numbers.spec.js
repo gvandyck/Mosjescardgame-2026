@@ -91,13 +91,13 @@ test('a Normal 10 Daily Deal gets the next No., and keeps it when undone and bou
   expect(r).toEqual([2, 2]);
 });
 
-test('the No. shows on the Market shelf and on a friend’s profile', async ({ page }) => {
+test('the No. shows on the Market (the card’s page) and on a friend’s profile', async ({ page }) => {
   await page.goto(URL);
   const slab = await gradeTen(page, 'Gandalf', 'normal');
   const kept = await gradeTen(page, 'Gandalf', 'holo');
   await page.evaluate((id) => window.MarketService.quickSell(id), slab.id);
-  await page.evaluate(() => window.Shell.go('market'));
-  await expect(page.locator('#screen .mk-shelf-item .sl-no').first()).toHaveText('No. 1');
+  await page.evaluate((id) => window.MosjesMarketScreens.open(id), slab.cardId);   // 20 Dec: no shelf row on the board
+  await expect(page.locator('#screen .mk-forsale .sl-no').first()).toHaveText('No. 1');
   await page.evaluate(() => { window.MosjesSave.logout(); window.MosjesSave.create('Coert'); window.MosjesSave.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 }; }); window.Shell.go('friends'); });
   expect(kept.topper?.no).toBe(1);
   await page.locator('#screen [data-pf-friend]').first().click();

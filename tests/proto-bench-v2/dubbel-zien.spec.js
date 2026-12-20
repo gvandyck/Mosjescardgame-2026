@@ -176,7 +176,7 @@ test.describe('on a desktop', () => {
     const errors = await setup(page, 'market');
     const choices = async (id) => {
       await page.reload();
-      await expect(page.locator('#screen select[data-f=finish]').first()).toBeAttached();   // the Market is drawn (its filters are folded away)
+      await expect(page.locator('#screen [data-filters]').first()).toBeAttached();   // the Market is drawn
       await page.evaluate((id) => {
         const b = document.createElement('div');
         b.innerHTML = window.MosjesTrackUI.button(id);
@@ -194,7 +194,8 @@ test.describe('on a desktop', () => {
 
   test('Market: the finish filter has Fuzzy', async ({ page }) => {
     const errors = await setup(page, 'market');
-    await expect(page.locator('#screen select option[value=dubbel]').first()).toHaveText('Fuzzy');
+    await page.locator('#screen [data-filters]').click();
+    await expect(page.locator('.mk-fsheet [data-opt="finish|dubbel"]')).toHaveText('Fuzzy');
     expect(errors).toEqual([]);
   });
 });

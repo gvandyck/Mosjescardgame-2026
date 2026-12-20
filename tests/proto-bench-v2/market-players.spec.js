@@ -1,5 +1,5 @@
-// Gandalf, 14 Dec 2026: "player offered slabs for sale should get its own highlight section on market somewhere just
-// below the top cards". The "From players" section on #market: only other players' listings, look and buy from there.
+// Gandalf, 14 Dec 2026: players' slabs for sale had their own row on #market. 20 Dec (direction B): that row is gone;
+// a friend's slab shows on its card's tile ("1 slab", the "Slab for sale" filter) and is looked at and bought on the card's page.
 // Run: BENCH_PORT=5591 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs market-players
 // Screenshots: SHOT_DIR=<folder>.
 import { test, expect } from '@playwright/test';
@@ -32,11 +32,11 @@ async function seeded(page, { listings = true } = {}) {
     W.save();
   }, listings);
   await page.evaluate(() => { location.hash = 'market'; });
-  await expect(page.locator('#screen .mk-players')).toBeVisible();
+  await expect(page.locator('#screen .mk-today')).toBeVisible();
   return errors;
 }
-const section = (page) => page.locator('#screen .mk-players');
-const middle = (page) => section(page).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+const tags = (page, id) => page.locator('#screen .mk-cell:has([data-card="' + id + '"]) .mk-tags');
+const slabsOnly = async (page) => { await page.locator('#screen [data-filters]').click(); await page.locator('.mk-fsheet [data-opt="sale|slab"]').click(); await page.locator('.mk-fsheet [data-fs=show]').click(); };
 const NO_DEV = '#coin-dev, #mk-dev { display: none !important; }';   // the dev buttons stay out of the screenshots
 const noSideScroll = async (page) => {
   const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
@@ -47,46 +47,39 @@ for (const [label, use] of [['phone', {}], ['desktop', DESK]]) {
   test.describe(label, () => {
     test.use(use);
 
-    test("lists only players' slabs, newest first, between the top cards and the shelf; look, then buy", async ({ page }) => {
+    test("friends' slabs: no row of their own; the tile counts them, the card page shows who sells; look, then buy", async ({ page }) => {
       const errors = await seeded(page);
-      const tiles = section(page).locator('li');
-      await expect(tiles).toHaveCount(2);   // not the Market's own slab
-      await expect(tiles.first()).toContainText('Binti Langenaam');
-      await expect(tiles.nth(1)).toContainText('Coert');
-      await expect(tiles.nth(1)).toContainText('Buy for 1.200');
-      const top = await page.locator('#screen .mk-lead').evaluate((el) => Math.max(...[el, ...el.children].map((x) => x.getBoundingClientRect().bottom)));
-      const mine = await section(page).boundingBox(), shelf = await page.locator('#screen .mk-shelf').boundingBox();
-      expect(mine.y).toBeGreaterThanOrEqual(top - 1);
-      expect(shelf.y).toBeGreaterThanOrEqual(mine.y + mine.height);
+      await expect(page.locator('#screen .mk-players')).toHaveCount(0);
+      await slabsOnly(page);
+      await expect(page.locator('#screen .mk-count')).toHaveText('3 cards');   // Coert's, Binti's and the Market's own slab
+      await expect(tags(page, 'coert-tech-savant')).toContainText('1 slab');
       await noSideScroll(page);
-      if (SHOTS) { await middle(page); await page.screenshot({ path: SHOTS + '/market-players-' + label + '.png', style: NO_DEV }); }
-
-      await tiles.nth(1).locator('[data-lookplayer]').click();
+      if (SHOTS) await page.screenshot({ path: SHOTS + '/market-players-' + label + '.png', style: NO_DEV });
+      await page.locator('#screen .mk-tile[data-card=coert-tech-savant]').click();
+      const row = page.locator('#screen .mk-forsale li', { hasText: 'Coert' });
+      await expect(row).toContainText('Buy for 1.200');
+      await row.locator('[data-lookoffer]').click();
       await expect(page.locator('.mk-look')).toContainText('Coert');
       await page.keyboard.press('Escape');
       await expect(page.locator('.mk-look')).toHaveCount(0);
-
-      await tiles.nth(1).locator('[data-buyplayer]').click();
+      await row.locator('[data-listing]').click();
       await expect(page.locator('.mk-confirm')).toContainText('Buy from Coert?');
       await page.locator('.mk-confirm [data-c=yes]').click();
       await expect(page.locator('#screen .mk-msg')).toContainText('Bought');
-      await expect(tiles).toHaveCount(1);
       expect(await page.evaluate(() => window.MosjesSave.me().slabs.some((s) => s.cardId === 'coert-tech-savant'))).toBe(true);
       expect(errors).toEqual([]);
     });
 
-    test('nobody is selling: one line and a way to the Slab Vault; your own listing is not in it', async ({ page }) => {
+    test('nobody else is selling: your own listing is under Your listings and never counts as a slab for sale on its tile', async ({ page }) => {
       const errors = await seeded(page, { listings: false });
       await page.evaluate(() => window.MarketService.listForPlayers('g1', 500, 1));
       await page.evaluate(() => { location.hash = 'dashboard'; });
       await page.evaluate(() => { location.hash = 'market'; });
       await expect(page.locator('#screen .mk-mine li')).toHaveCount(1);
-      await expect(section(page)).toContainText('No other player is selling a slab right now.');
-      await expect(section(page).locator('li')).toHaveCount(0);
+      await slabsOnly(page);
+      await expect(page.locator('#screen .mk-count')).toHaveText('1 card');   // only the Market's Ming
+      await expect(page.locator('#screen .mk-tile[data-card=kannetje-melk]')).toHaveCount(0);
       await noSideScroll(page);
-      if (SHOTS) { await middle(page); await page.screenshot({ path: SHOTS + '/market-players-empty-' + label + '.png', style: NO_DEV }); }
-      await section(page).locator('[data-go=slabs]').click();
-      await expect(page).toHaveURL(/#slabs/);
       expect(errors).toEqual([]);
     });
   });

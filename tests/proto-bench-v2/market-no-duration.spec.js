@@ -103,19 +103,20 @@ for (const [label, use] of [['phone', PHONE], ['desktop', DESK]]) {
       const errors = await seeded(page);
       await page.evaluate(() => window.MosjesMarketWorld.tick());
       await page.evaluate(() => { location.hash = 'market'; });
-      const theirs = page.locator('#screen .mk-players li');
-      await expect(theirs).toHaveCount(1);
-      await expect(theirs.first()).toContainText('Coert');
-      await expect(theirs.first()).not.toContainText(TIME_WORDS);
       const mine = page.locator('#screen .mk-mine li');
       await expect(mine).toHaveCount(1);
       await expect(mine.first()).not.toContainText(TIME_WORDS);
+      await page.evaluate(() => window.MosjesMarketScreens.open('coert-tech-savant'));   // a friend's listing: on the card's own page (20 Dec)
+      const theirs = page.locator('#screen .mk-forsale li', { hasText: 'Coert' });
+      await expect(theirs).toHaveCount(1);
+      await expect(theirs.first()).toContainText('Coert');
+      await expect(theirs.first()).not.toContainText(TIME_WORDS);
       expect(await page.evaluate(() => window.MosjesSave.me().slabs.find((s) => s.id === 'g2').listing)).toBe('old2');
 
-      await theirs.first().locator('[data-lookplayer]').click();
+      await theirs.first().locator('[data-lookoffer]').click();
       await expect(page.locator('.mk-look')).not.toContainText(TIME_WORDS);
       await page.keyboard.press('Escape');
-      await theirs.first().locator('[data-buyplayer]').click();
+      await theirs.first().locator('[data-listing]').click();
       await expect(page.locator('.mk-confirm')).toContainText('Buy from Coert?');
       await expect(page.locator('.mk-confirm')).not.toContainText(TIME_WORDS);
       await page.locator('.mk-confirm [data-c=yes]').click();
