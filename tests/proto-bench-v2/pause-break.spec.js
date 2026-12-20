@@ -55,11 +55,11 @@ test('after 09:00: the game starts as normal, no break page', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Take a break, people.' })).toHaveCount(0);
 });
 
-test('the break page shows The Protector, then the Rare cards one by one, by itself and on a tap', async ({ page }) => {
+test('the break page shows every card one by one, #1 The Protector first, by itself and on a tap', async ({ page }) => {
   const firebase = await setup(page, () => OPENS - 3600 * 1000);
   await page.goto(URL);
   const on = page.locator('.bc-card.on');
-  await expect(page.locator('.bc-card')).toHaveCount(34);
+  await expect(page.locator('.bc-card')).toHaveCount(await page.evaluate(() => MOSJES_DECK.cards.length));
   await expect(on.locator('article')).toHaveAttribute('aria-label', /^The Protector/);
   await expect(on.locator('article')).not.toHaveAttribute('aria-label', /^The Protector/, { timeout: 5000 });   // slid on by itself
   const now = await on.locator('article').getAttribute('aria-label');

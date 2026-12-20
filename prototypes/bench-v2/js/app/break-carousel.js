@@ -1,21 +1,18 @@
 /* Bench v2: one big card at a time on the "Take a break" page (Gandalf, 20 Dec 2026: "a small carousel that auto rotates
    between all the highest tier cards from #1 to the last one"; then: #1 The Protector first, one card in the middle).
-   Cards: The Protector, then every card of the highest price group (Rare, data/packs.json), in card-number order. Local card
+   Cards: every card of the game, in card-number order (#1 The Protector first). Local card
    data only, no Firestore. Every 3 seconds the next card slides in and it loops; the mouse on it pauses it (desktop). Tap or
    swipe goes to the next (or, swiping right, the previous) card. Reduced motion: it never moves by itself.
    Looks: css/screens/closed.css (.bc-*). html() goes into the page, mount(el) starts it on that page. */
 (function (global) {
   'use strict';
-  const EVERY = 3000, FIRST = 'protector';
+  const EVERY = 3000;
   /* Gandalf, 20 Dec: "make them wavey/confetti etc, random! more fun": every card a random shiny finish, new on every visit. */
   const FINISHES = ['holo', 'confetti', 'wavey', 'dubbel'];
   const finish = () => FINISHES[Math.floor(Math.random() * FINISHES.length)];
 
-  function cards() {
-    const P = global.MOSJES_PACKS, top = P.rarities.slice().sort((a, b) => b.rank - a.rank)[0].id;
-    return global.MOSJES_DECK.cards.filter((c) => c.id === FIRST || P.rarity[c.id] === top)
-      .sort((a, b) => (b.id === FIRST) - (a.id === FIRST) || a.number - b.number);
-  }
+  /* 20 Dec, later: "i want all!": every card of the game, #1 to the last. */
+  const cards = () => global.MOSJES_DECK.cards.slice().sort((a, b) => a.number - b.number);
   function html() {
     const list = cards();
     if (!list.length || !global.MosjesCards) return '';
