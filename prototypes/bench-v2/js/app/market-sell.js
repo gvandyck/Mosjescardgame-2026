@@ -61,7 +61,7 @@
       if (!b) return;
       if (b.dataset.go) return Shell.go(b.dataset.go);
       if (b.dataset.do === 'quick') {
-        const yes = await global.MosjesConfirm.open({ title: 'Sell this slab?', html: '<p>You get ' + U().coins(q.sell) + ' right away. The slab is gone from your vault.</p>', ok: 'Sell for ' + U().num(q.sell) });
+        const yes = await global.MosjesConfirm.open({ title: 'Sell this slab?', html: '<p>You get ' + U().coins(q.sell) + ' right away. The slab is gone from your vault.</p>', ok: 'Sell for ' + U().num(q.sell) + ' coins' });
         if (!yes) return;
         const r = await M().quickSell(s.id);
         if (r.error) { X().say(r.error); return render(el); }
