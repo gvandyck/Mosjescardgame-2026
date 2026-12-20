@@ -49,13 +49,14 @@
   async function trophy(id, redraw) {
     const me = Save.me(), v = g.MosjesTrophies.view(me).find((x) => x.id === id);
     const prices = g.MosjesSinks.flex.trophies.price, ready = v.reached > v.placed ? v.reached : 0;
-    const tiers = '<div class="sc-tiers">' + A().TIERS.map((t, i) => {
+    const top = g.MosjesTrophyRules.top(id);
+    const tiers = '<div class="sc-tiers' + (top > 3 ? ' four' : '') + '">' + A().TIERS.slice(0, top).map((t, i) => {
       const tier = i + 1, has = v.placed === tier, got = v.reached >= tier;
       return '<div class="sc-tier' + (has ? ' on' : '') + '">' + A().svg(id, got || has ? tier : 0) + '<b>' + t + '</b><span>' + A().step(id, tier) + '</span>' +
         '<em>' + (has ? 'In cabinet' : got && tier > v.placed ? 'Reached' : price(prices[i])) + '</em></div>';
     }).join('') + '</div>';
     const next = Math.max(v.reached, v.placed) + 1;
-    const p = next <= 3 ? g.MosjesTrophyRules.progress(me, id, next) : null;
+    const p = next <= top ? g.MosjesTrophyRules.progress(me, id, next) : null;
     const cost = ready ? prices[ready - 1] : 0, short = cost - me.coins;
     const html = '<p class="sc-about">' + A().about(id) + '</p>' + tiers +
       (ready ? '<p class="sc-ready">' + A().TIERS[ready - 1] + ' is ready.</p>' : '') +
@@ -73,7 +74,7 @@
     const me = Save.me();
     const rows = g.MosjesTrophies.view(me).map((v) => {
       const ready = v.reached > v.placed, n = v.next;
-      const line = ready ? A().TIERS[v.reached - 1] + ' is ready' : n ? A().count(v.id, n.have, n.need) + ' for ' + A().TIERS[n.tier - 1] : 'Goud in your cabinet';
+      const line = ready ? A().TIERS[v.reached - 1] + ' is ready' : n ? A().count(v.id, n.have, n.need) + ' for ' + A().TIERS[n.tier - 1] : A().TIERS[g.MosjesTrophyRules.top(v.id) - 1] + ' in your cabinet';
       return '<button class="sc-row' + (ready ? ' ready' : '') + '" data-tr-row="' + v.id + '">' + A().svg(v.id, v.placed) +
         '<span><b>' + A().name(v.id) + '</b><small>' + line + '</small>' + (n ? bar(n.have, n.need) : '') + '</span></button>';
     }).join('');
@@ -112,11 +113,11 @@
     };
   }
 
-  /* A friend's cabinet is outside data: only trophies that exist, tiers 1 to 3. Nothing placed = no cabinet. */
+  /* A friend's cabinet is outside data: only trophies that exist, tiers 1 to that trophy's top. Nothing placed = no cabinet. */
   function friend(slot, flex) {
     if (!slot || !slot.isConnected || !g.MosjesTrophyRules || !A()) return;
     const t = g.MosjesTrophies.fold((flex && flex.trophies) || {}), no = flex && Number.isInteger(flex.mos) && flex.mos > 0 ? flex.mos : 0;
-    const cells = g.MosjesTrophyRules.ids().filter((id) => [1, 2, 3].includes(t[id])).map((id) => cell(id, t[id], '', false));
+    const cells = g.MosjesTrophyRules.ids().filter((id) => Number.isInteger(t[id]) && t[id] >= 1 && t[id] <= g.MosjesTrophyRules.top(id)).map((id) => cell(id, t[id], '', false));
     slot.innerHTML = cells.length || no
       ? '<div class="pf-show-hd"><small>Trophy cabinet</small></div>' + cabinet(no ? mosArt() + '<span>De Gouden Mos' + (no === 1 ? '<br>No. 1' : '') + '</span>' : '', cells) : '';
   }

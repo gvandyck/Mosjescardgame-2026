@@ -123,7 +123,7 @@
       reasons: { vitrine: 'sink:vitrine', sleeve: 'sink:sleeve', mat: 'sink:playmat', pic: 'sink:picture', frame: 'sink:picture' },
 
       trophies: {
-        price: [1000, 10000, 100000],          // Brons, Zilver, Goud
+        price: [1000, 10000, 100000, 250000],   // Brons, Zilver, Goud, Platina (set trophies only, Gandalf 20 Dec)
         at: { packs: [100, 1000, 10000], wins: [50, 500, 5000], graded: [25, 250, 2500], tycoon: [100000, 1000000, 10000000] },
         /* One set trophy per friend (the friend tags of src/data/mosjes.js: Tuk is Michelle, DJ 80/20 is Gandoe).
            A test fails when a Mosje card is in no set. */

@@ -72,6 +72,33 @@ describe('West set: Martin and West are the same friend (Gandalf, 18 Dec)', () =
   });
 });
 
+describe('Platina: every Mosje of a set as a Wavey 10 (Gandalf, 20 Dec)', () => {
+  const west = ['martin-precision-driver', 'martin-senor-west', 'parkour-west', 'fps-west'];
+  const at = (finishes: string[], o: any = {}) => player({ coins: 1e6, slabs: west.map((c, i) => ten(c, finishes[i])), ...o });
+  it('set trophies have 4 tiers, the others 3; Platina costs 250.000', () => {
+    expect(R.top('set-west')).toBe(4);
+    expect(R.top('packs')).toBe(3);
+    expect(g.MosjesSinks.flex.trophies.price[3]).toBe(250000);
+  });
+  it('all four West Mosjes as Wavey 10s reach Platina; one Confetti among them stays at Goud', () => {
+    expect(R.reached(at(['wavey', 'wavey', 'wavey', 'wavey']), 'set-west')).toBe(4);
+    expect(R.reached(at(['wavey', 'wavey', 'wavey', 'confetti']), 'set-west')).toBe(3);
+    expect(R.progress(at(['wavey', 'wavey', 'wavey', 'confetti']), 'set-west', 4)).toEqual({ have: 3, need: 4 });
+    expect(R.reached(player({ slabs: west.slice(1).map((c) => ten(c, 'wavey')) }), 'set-west')).toBe(0);
+  });
+  it('placing Platina pays 250.000; a non-set trophy has no Platina', () => {
+    const p = at(['wavey', 'wavey', 'wavey', 'wavey'], { flex: { trophies: { 'set-west': 3 } } });
+    expect(T.view(p).find((x: any) => x.id === 'set-west')).toMatchObject({ placed: 3, reached: 4, next: { tier: 4, price: 250000, have: 4, need: 4 } });
+    expect(T.place(p, 'set-west', 4).ok).toBe(true);
+    expect(p.coins).toBe(1e6 - 250000);
+    expect(T.view(p).find((x: any) => x.id === 'set-west').next).toBeNull();
+    expect(T.place(player({ coins: 1e6, stats: { packsOpened: 1e6 } }), 'packs', 4).why).toBe('unknown');
+  });
+  it('a placed Platina survives the Martin to West fold', () => {
+    expect(T.fold({ 'set-martin': 4, 'set-west': 3 })).toEqual({ 'set-west': 4 });
+  });
+});
+
 describe('putting it in your cabinet', () => {
   it('costs the tier\'s price; a higher tier later costs its full price', () => {
     const p = player({ coins: 20000, stats: { packsOpened: 100 } });
@@ -124,9 +151,11 @@ describe('no coin printer: phase 3 trophies', () => {
     const slabs = g.MOSJES_DECK.cards.flatMap((c: any) => ['normal', 'holo', 'confetti', 'wavey'].map((f) => ten(c.id, f)));
     const p = player({ coins: 1e9, slabs, stats: { packsOpened: 1e6, wins: 1e6, graded: 1e6, salesCoins: 1e8 } });
     const n = slabs.length;
-    g.MosjesTrophyRules.ids().forEach((id: string) => [1, 2, 3].forEach((tier) => T.place(p, id, tier)));
-    g.MosjesTrophyRules.ids().forEach((id: string) => { expect(T.placed(p, id)).toBe(3); expect(T.place(p, id, 3).why).toBe('placed'); });
-    expect(p.coins).toBe(1e9 - 20 * 111000);
+    const ids = g.MosjesTrophyRules.ids(), top = (id: string) => g.MosjesTrophyRules.top(id);
+    ids.forEach((id: string) => [1, 2, 3, 4].forEach((tier) => T.place(p, id, tier)));
+    ids.forEach((id: string) => { expect(T.placed(p, id)).toBe(top(id)); expect(T.place(p, id, top(id)).why).toBe('placed'); });
+    const sets = ids.filter((id: string) => id.startsWith('set-')).length;   // 14 sets with Platina (20 Dec), 6 without
+    expect(p.coins).toBe(1e9 - (ids.length - sets) * 111000 - sets * 361000);
     expect(log.every((x) => x.delta < 0 && x.reason === 'sink:trophy')).toBe(true);
     expect(p.slabs.length).toBe(n);
     expect(p.stats.salesCoins).toBe(1e8);

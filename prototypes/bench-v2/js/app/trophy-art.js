@@ -3,7 +3,7 @@
    mark in gold). MosjesTrophyArt: TIERS, name(id), about(id), step(id, tier), count(id, have, need), svg(id, tier). */
 (function (g) {
   'use strict';
-  const TIERS = ['Brons', 'Zilver', 'Goud'];
+  const TIERS = ['Brons', 'Zilver', 'Goud', 'Platina'];   // Platina: set trophies only (20 Dec)
   const num = (n) => String(Math.max(0, Math.round(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const friend = (id) => (id.indexOf('set-') === 0 ? id.slice(4, 5).toUpperCase() + id.slice(5) : '');
   const NAME = { packs: 'Packs opened', wins: 'Wins', graded: 'Slabs graded', collection: 'Collection', toptier: 'Top Tier', tycoon: 'Market tycoon' };
@@ -11,7 +11,7 @@
     collection: 'Every card in the game.', toptier: 'Own a Top Tier card.', tycoon: 'Coins from selling to the shop.' };
   const UNIT = { packs: 'packs', wins: 'wins', graded: 'slabs', tycoon: 'coins', collection: 'cards', toptier: '' };
   const WORDS = { collection: ['Every card', 'All as Holo', 'All as Confetti'], toptier: ['In Holo', 'In Confetti', 'In Wavey'] };
-  const SET = ['All 10s', 'All shiny 10s', 'All Confetti 10s'];
+  const SET = ['All 10s', 'All shiny 10s', 'All Confetti 10s', 'All Wavey 10s'];
 
   const name = (id) => NAME[id] || friend(id) + ' set';
   const about = (id) => ABOUT[id] || 'A grade 10 of every ' + friend(id) + ' Mosje.';
@@ -33,7 +33,7 @@
     set: 'M50 6a34 34 0 1 1 0 68 34 34 0 0 1 0-68ZM34 70l-8 24 16-6 8 12 8-12 16 6-8-24c-5 3-10 4-16 4s-11-1-16-4Z'
   };
   const METAL = [['#ffd9b0', '#c9773a', '#f0aa6a', '#7e411a', '#e29a5c'], ['#ffffff', '#b9c3d6', '#f4f7ff', '#7f8aa3', '#e6ebf7'],
-    ['#fff3c4', '#e6b24a', '#ffe9a0', '#a87610', '#ffe08a']];
+    ['#fff3c4', '#e6b24a', '#ffe9a0', '#a87610', '#ffe08a'], ['#f2f8ff', '#86c0dd', '#f1e8ff', '#3f5a73', '#c3aef0']];   // Platina: pearl white with a Wavey blue-lilac sheen
   let n = 0;
 
   function svg(id, tier) {

@@ -113,6 +113,7 @@ button.cab-cell { cursor: pointer; }
 .sc-sheet .sc-big svg { width: 1em; height: 1em; }
 .sc-sheet .cab-mos.ghost i, .sc-sheet .cab-mos.ghost b { background: var(--ui-panel-strong); }
 .sc-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sc-tiers.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }   /* a set trophy: + Platina (20 Dec) */
 .sc-tier { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 16px; background: var(--ui-panel); color: var(--ui-muted); font: 700 12px/1.3 var(--font-body); }
 .sc-tier b { color: var(--ui-text); font: 800 13px/1.2 var(--font-head); }
 .sc-tier em { margin-top: auto; font-style: normal; color: var(--ui-text); }

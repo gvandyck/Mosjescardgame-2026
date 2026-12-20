@@ -1,4 +1,4 @@
-/* Bench v2 Trofeeënkast: putting a reached trophy in your cabinet costs coins (Brons, Zilver, Goud). Placing a higher tier
+/* Bench v2 Trofeeënkast: putting a reached trophy in your cabinet costs coins (Brons, Zilver, Goud, and Platina for a set). Placing a higher tier
    later pays that tier's full price. Once placed it stays, also if you sell what earned it.
    Save: p.flex.trophies { id: tier }, p.flex.mos (De Gouden Mos' number, js/app/numbered.js). Pure; place() in a changeMe. */
 (function (g) {
@@ -8,7 +8,7 @@
 
   function place(p, id, tier) {
     const R = g.MosjesTrophyRules;
-    if (!R.ids().includes(id) || ![1, 2, 3].includes(tier)) return { error: 'There is no such trophy.', why: 'unknown' };
+    if (!R.ids().includes(id) || !(Number.isInteger(tier) && tier >= 1 && tier <= R.top(id))) return { error: 'There is no such trophy.', why: 'unknown' };
     if (tier <= placed(p, id)) return { error: 'It is in your cabinet already.', why: 'placed' };
     if (tier > R.reached(p, id)) return { error: 'You have not earned this yet.', why: 'locked' };
     const price = C().price[tier - 1];
@@ -21,14 +21,14 @@
   }
 
   /* For your own profile: every trophy. placed < reached = the empty outline you can fill (friends don't see those).
-     next = the tier you would get next: { tier, price, have, need }, null at Goud. */
+     next = the tier you would get next: { tier, price, have, need }, null at the top tier. */
   function view(p) {
     const R = g.MosjesTrophyRules;
     return R.ids().map((id) => {
       const have = placed(p, id), got = R.reached(p, id);
       const tier = got > have ? got : have + 1;
       return { id, placed: have, reached: got,
-        next: tier > 3 ? null : Object.assign({ tier, price: C().price[tier - 1] }, R.progress(p, id, tier)) };
+        next: tier > R.top(id) ? null : Object.assign({ tier, price: C().price[tier - 1] }, R.progress(p, id, tier)) };
     });
   }
 
@@ -53,7 +53,7 @@
       if (!(old in out)) return;
       const to = RENAMED[old], tier = Math.max(+out[old] || 0, +out[to] || 0);
       delete out[old];
-      if ([1, 2, 3].includes(tier)) out[to] = tier;
+      if ([1, 2, 3, 4].includes(tier)) out[to] = tier;
     });
     return out;
   }

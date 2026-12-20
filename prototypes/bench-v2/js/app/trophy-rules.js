@@ -3,7 +3,8 @@
    - packs, wins (Vs bot + Auto battle), graded, tycoon (coins from sales to the shop): a number.
    - collection: every card (any version) / every card as a Holo / every card as a Confetti.
    - toptier: you have a Top Tier card as Holo / Confetti / Wavey.
-   - set-<friend>: a grade 10 slab of every Mosje of that friend: any / all shiny / all Confetti or better. */
+   - set-<friend>: a grade 10 slab of every Mosje of that friend: any / all shiny / all Confetti or better /
+     all Wavey or better (Platina, tier 4: set trophies only, Gandalf 20 Dec). */
 (function (g) {
   'use strict';
   const C = () => g.MosjesSinks.flex.trophies;
@@ -15,9 +16,11 @@
     graded: (p) => g.MosjesTrophyCount.graded(p),
     tycoon: (p) => (p.stats && p.stats.salesCoins) || 0
   };
-  const SHINE = [() => true, (f) => f !== 'normal', (f) => f === 'confetti' || f === 'wavey' || f === 'dubbel'];
+  const SHINE = [() => true, (f) => f !== 'normal', (f) => f === 'confetti' || f === 'wavey' || f === 'dubbel', (f) => f === 'wavey' || f === 'dubbel'];
   const TOP = { holo: 1, confetti: 2, wavey: 3 };
 
+  /* The highest tier a trophy has: 4 (Platina) for a set, 3 (Goud) for the rest. */
+  const top = (id) => (String(id).indexOf('set-') === 0 ? 4 : 3);
   const ids = () => ['packs', 'wins', 'graded', 'collection', 'toptier', 'tycoon']
     .concat(Object.keys(C().friends).map((f) => 'set-' + f));
 
@@ -30,7 +33,7 @@
     return out;
   }
 
-  /* { have, need } toward one tier (1-3), for the screens' progress bars. */
+  /* { have, need } toward one tier (1 to top(id)), for the screens' progress bars. */
   function progress(p, id, tier) {
     const t = tier - 1;
     if (NUMBERS[id]) return { have: Math.min(NUMBERS[id](p), C().at[id][t]), need: C().at[id][t] };
@@ -53,12 +56,12 @@
 
   /* The highest tier reached right now. */
   function reached(p, id) {
-    for (let tier = 3; tier > 0; tier--) {
+    for (let tier = top(id); tier > 0; tier--) {
       const x = progress(p, id, tier);
       if (x.need > 0 && x.have >= x.need) return tier;
     }
     return 0;
   }
 
-  g.MosjesTrophyRules = { ids, progress, reached };
+  g.MosjesTrophyRules = { ids, top, progress, reached };
 })(typeof window !== 'undefined' ? window : globalThis);
