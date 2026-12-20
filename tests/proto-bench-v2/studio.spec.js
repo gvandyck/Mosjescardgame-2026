@@ -66,7 +66,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await open(page, 'a');
       await expect(page.locator('.app-title')).toHaveText('Slab Studio');
       await expect(page.locator('.dnav-i.here')).toHaveText('Vault');
-      await expect(page.locator('.studio-swatch span:not(.studio-sr)')).toHaveText(['Clear', 'Frost White', 'Midnight Black', 'Obby Red', 'Geborsteld Goud']);
+      await expect(page.locator('.studio-swatch span:not(.studio-sr)')).toHaveText(['Clear', 'Frost White', 'Midnight Black', 'Obby Red', 'Spiegelgoud']);
       await expect(swatch(page, 'gold').locator('small')).toHaveText('2.000');
       await expect(swatch(page, 'clear').locator('small')).toHaveText('Now');
       await expect(swatch(page, 'red').locator('small')).toHaveText('500');
@@ -139,7 +139,7 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(errors).toEqual([]);
     });
 
-    test('Geborsteld Goud: 2,000 coins, gold in the Studio, the Vault, the Collection and the Profile (20 Dec)', async ({ page }) => {
+    test('Spiegelgoud: 2,000 coins, gold in the Studio, the Vault, the Collection and the Profile (20 Dec)', async ({ page }) => {
       const errors = await seed(page, { coins: 2500 });
       await open(page, 'c');
       await swatch(page, 'gold').click();
@@ -154,22 +154,46 @@ for (const [name, viewport, mobile] of SIZES) {
       await page.locator('[data-do=swap]').click();
       expect(await coins(page)).toBe(500);
       expect(await slabData(page, 'c')).toMatchObject({ studio: { case: 'gold' } });
-      /* the case is gold (the coin colour), the label stays */
+      /* the case is mirror gold, the label stays */
       const looks = await big(page).evaluate((el) => [getComputedStyle(el).backgroundImage, getComputedStyle(el.querySelector('.mslab-label')).backgroundImage]);
-      expect(looks[0]).toContain('217, 166, 64');
-      expect(looks[1]).not.toContain('217, 166, 64');
+      expect(looks[0]).toContain('110, 76, 18');
+      expect(looks[1]).not.toContain('110, 76, 18');
       await page.locator('[data-do=done]').click();
       /* back to another case: that case's normal price */
       await page.locator('a.studio-open').click();
       await swatch(page, 'red').click();
       await expect(pay(page)).toHaveText('Pay 500');
+      /* the Common 10 (gold label) gets Spiegelgoud too: its label sits on a dark backing */
+      await page.evaluate(() => { window.MosjesSave.changeMe((p) => { p.slabVault.featured = 'c'; p.slabs.find((s) => s.id === 'a').studio = { case: 'gold' }; }); });
       await page.goto(URL + '#slabs');
-      await expect(page.locator('.slab-tile[data-open=c] .mslab')).toHaveClass(/cs-gold/);
-      await page.evaluate(() => { window.MosjesSave.changeMe((p) => { p.slabVault.featured = 'c'; }); });
       await page.reload();
+      const tileA = page.locator('.slab-tile[data-open=a] .mslab'), tileC = page.locator('.slab-tile[data-open=c] .mslab');
+      await expect(tileC).toHaveClass(/cs-gold/);
+      expect(await tileA.locator('.mslab-label').evaluate((el) => getComputedStyle(el).boxShadow)).toContain('45, 28, 3');
+      /* still: no light band anywhere, the resting sheen is in the case itself */
+      await expect(page.locator('.gold-band')).toHaveCount(0);
       await shot(page, 'vault-gold-' + name);
+      if (!mobile) {
+        /* animations off (Playwright's default): no band */
+        await tileC.hover({ position: { x: 20, y: 120 } });
+        await expect(page.locator('.gold-band')).toHaveCount(0);
+        /* the light band: only on the slab under the pointer, and it moves with transform only */
+        await page.evaluate(() => { localStorage.setItem('mosjes.bench.anim', 'normal'); });
+        await page.reload();
+        await page.mouse.move(5, 5);
+        await tileC.hover({ position: { x: 20, y: 120 } });
+        await expect(page.locator('.gold-band.on')).toHaveCount(1);
+        await expect(tileC.locator('.gold-band.on')).toHaveCount(1);
+        const t1 = await tileC.locator('.gold-band i').evaluate((el) => el.style.transform);
+        await tileC.hover({ position: { x: 150, y: 120 } });
+        await expect.poll(() => tileC.locator('.gold-band i').evaluate((el) => el.style.transform)).not.toBe(t1);
+        await tileA.hover();
+        await expect(page.locator('.gold-band.on')).toHaveCount(1);
+        await expect(tileA.locator('.gold-band.on')).toHaveCount(1);
+        await shot(page, 'vault-gold-lit-' + name);
+      }
       await page.goto(URL + '#collection');
-      expect(await page.locator('.slab[data-slab=c]').evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('217, 166, 64');
+      expect(await page.locator('.slab[data-slab=c]').evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('110, 76, 18');
       expect(errors).toEqual([]);
     });
 

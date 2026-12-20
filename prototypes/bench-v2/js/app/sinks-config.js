@@ -49,9 +49,9 @@
        Design, 8 Dec: only the case changes colour (the label is never altered); a Wavey 10 can be recased too (Gandalf, 8 Dec).
        risk: every swap has this chance the card gets damaged and loses `step` of a grade (js/app/studio.js). */
     studio: {
-      /* prices: a case with its own price; the rest cost `price`. Geborsteld Goud = 4x, looks only (Gandalf, 20 Dec). */
+      /* prices: a case with its own price; the rest cost `price`. Spiegelgoud (id gold) = 4x, looks only (Gandalf, 20 Dec). */
       case: { price: 500, prices: { gold: 2000 }, level: 5, risk: { chance: 0.05, step: 0.5 }, options: ['clear', 'frost', 'midnight', 'red', 'gold'],
-        names: { clear: 'Clear', frost: 'Frost White', midnight: 'Midnight Black', red: 'Obby Red', gold: 'Geborsteld Goud' } }
+        names: { clear: 'Clear', frost: 'Frost White', midnight: 'Midnight Black', red: 'Obby Red', gold: 'Spiegelgoud' } }
     },
 
     /* ---------- Phase 5: autographs (js/app/signing.js) ----------
