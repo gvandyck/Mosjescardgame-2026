@@ -9,10 +9,15 @@
   --case-midnight-edge: rgba(120,142,220,.36);
   --case-red: linear-gradient(160deg, rgba(255,150,160,.55), rgba(190,30,44,.9) 34%, rgba(122,12,26,.92) 70%, rgba(236,76,92,.7)), #1b1826;
   --case-red-edge: rgba(255,178,186,.6);
+  /* Geborsteld Goud (20 Dec): the coin gold, with fine brushed lines across it. No edge line: the gold runs to the rim. */
+  --slab-case-gold-lines: repeating-linear-gradient(0deg, rgba(255,250,225,.16) 0 1px, rgba(90,56,0,.10) 1px 2px, transparent 2px 3px);
+  --slab-case-gold: var(--slab-case-gold-lines),
+    linear-gradient(160deg, #fff4c8, var(--ui-coin, #ffd36e) 20%, #d9a640 48%, #a8771f 74%, #f0c968), #8a6116;
 }
 html body :is(.mslab, .slab).cs.cs.cs-frost { background: var(--case-frost); border-color: var(--case-frost-edge); }
 html body :is(.mslab, .slab).cs.cs.cs-midnight { background: var(--case-midnight); border-color: var(--case-midnight-edge); }
 html body :is(.mslab, .slab).cs.cs.cs-red { background: var(--case-red); border-color: var(--case-red-edge); }
+html body :is(.mslab, .slab).cs.cs.cs-gold { background: var(--slab-case-gold); border-color: transparent; }
 
 /* The big slab: the clear case's aqua rim would tint a coloured one, so a plain white edge light. */
 html body .mslab.cs.cs {

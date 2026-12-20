@@ -2,7 +2,8 @@
    A coin sink. Numbers: js/app/sinks-config.js `studio`. The screen: js/app/studio-ui.js.
    Every swap, also back to Clear, has a chance the card gets damaged: half a grade lower, and a 10 loses its "No."
    (Gandalf, 8 Dec). The number stays taken: the Market's list of numbers (js/market/toppers.js) is only added to.
-   order = { case: 'clear'|'frost'|'midnight'|'red' }
+   order = { case: 'clear'|'frost'|'midnight'|'red'|'gold' }
+   MosjesStudio.price(case)             → coins for a swap to that case (gold 2,000, the rest 500: sinks-config `prices`)
    MosjesStudio.risk(slab)              → { chance, from, to, no } | null  (what a swap could cost; no = the "No." or 0)
    MosjesStudio.plan(p, slabId, order)  → { case, price, risk } | { error }          (pure, for the preview)
    MosjesStudio.apply(p, slabId, order) → { price, slab, damaged } | { error }       (in a change of the player)
@@ -15,6 +16,9 @@
   const X = () => global.MosjesSlabExtras;
   const locked = (p, level) => !!(level && global.MosjesLevel && global.MosjesLevel.of(p) < level);
   const find = (p, id) => ((p && p.slabs) || []).find((s) => s.id === id) || null;
+
+  /* What a swap to this case costs: its own price (Geborsteld Goud), else the normal one. */
+  const price = (value) => { const c = C(), own = c.prices && c.prices[value]; return own > 0 ? own : c.price; };
 
   function risk(s) {
     const r = C().risk, from = +(s && s.grade) || 0, to = Math.max(1, from - r.step);
@@ -40,7 +44,7 @@
     if (c.options.indexOf(value) < 0) return { error: 'That is not one of the choices.' };
     if (value === X().read(s).case) return { error: 'This slab already has ' + c.names[value] + '.' };
     if (locked(p, c.level)) return { error: 'Case colours open at level ' + c.level + '.' };
-    return { case: value, price: c.price, risk: risk(s) };
+    return { case: value, price: price(value), risk: risk(s) };
   }
 
   function apply(p, slabId, order) {
@@ -61,5 +65,5 @@
     return r;
   }
 
-  global.MosjesStudio = { risk, plan, apply, buy, rng: Math.random };
+  global.MosjesStudio = { price, risk, plan, apply, buy, rng: Math.random };
 })(typeof window !== 'undefined' ? window : globalThis);

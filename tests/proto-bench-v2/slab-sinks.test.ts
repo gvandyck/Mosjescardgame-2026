@@ -118,6 +118,28 @@ describe('Slab Studio', () => {
     const shelf = (await M.getStock()).stock.find((x: any) => x.studio);
     expect(shelf.price).toBeGreaterThan(sell);
   });
+  it('Geborsteld Goud costs 4x (2,000), the way back costs the normal 500 (Gandalf, 20 Dec)', () => {
+    expect(Sinks.studio.case.names.gold).toBe('Geborsteld Goud');
+    expect([Studio.price('gold'), Studio.price('red'), Studio.price('clear')]).toEqual([2000, 500, 500]);
+    const id = give({});
+    expect(Studio.plan(me(), id, { case: 'gold' }).price).toBe(2000);
+    expect(Studio.buy(id, { case: 'gold' }).price).toBe(2000);
+    expect(slab(id).studio).toEqual({ case: 'gold' });
+    expect(ctx.MosjesSlabLook.caseCls(slab(id))).toBe(' cs cs-gold');
+    expect(Studio.buy(id, { case: 'frost' }).price).toBe(500);
+    expect(Studio.buy(id, { case: 'clear' }).price).toBe(500);
+    expect(me().coins).toBe(100000 - 3000);
+    coins(1999);
+    expect(Studio.buy(id, { case: 'gold' }).error).toMatch(/2000 coins/);
+    setLevel(4); coins(100000);
+    expect(Studio.buy(id, { case: 'gold' }).error).toMatch(/level 5/);
+  });
+  it('gold is looks only: it sells for the same', async () => {
+    const plain = give({ cardId: 'gym' }), gold = give({ cardId: 'gym' });
+    Studio.buy(gold, { case: 'gold' });
+    expect((await M.quote(gold)).sell).toBe((await M.quote(plain)).sell);
+    expect(Extras.copy(slab(gold), {})).toEqual({ studio: { case: 'gold' } });
+  });
   it('a bought slab you customised can not be undone', async () => {
     const id = give({ cardId: 'gym' });
     await M.quickSell(id);

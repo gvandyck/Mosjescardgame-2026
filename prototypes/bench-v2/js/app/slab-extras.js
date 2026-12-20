@@ -1,6 +1,6 @@
 /* Bench v2: what a slab can carry besides its card (docs/coin-sinks, phases 2, 4 and 5). They stay with the slab when it is
    sold, bought or listed.
-     s.studio   { case: 'frost'|'midnight'|'red' }                                                     Slab Studio
+     s.studio   { case: 'frost'|'midnight'|'red'|'gold' }                                              Slab Studio
      s.signedBy 'obby' | 'player'  +  s.sign { x: 0..1, y: 0..1, r: -1..1, at, name (player only), ink: 'gold' (else silver) }    autograph
      s.ruil     { week, at }                                                                            a Traded Slab
    A slab from the Market or a friend's profile is data from outside: screens read these through here, and still escape
