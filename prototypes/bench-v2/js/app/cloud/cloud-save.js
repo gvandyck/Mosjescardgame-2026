@@ -26,6 +26,23 @@
   const Launch = global.MosjesLaunch;
   /* "Take a break": closed, and this account is not on the allowlist. Such a visitor's save is not even loaded. */
   const shut = () => st.closed && !st.invite;
+  /* 20 Dec 2026 (Gandalf: "set the game to 'take a break' until the firebase opens"): the free Firestore reads ran out at night
+     and come back at 09:00 Dutch time. Until then every visitor gets the break page and Firebase is not even loaded (no read,
+     no write, no sign-in). The clock is the web server's (js/app/launch.js), so this needs no database. At 09:00 the countdown
+     ends, OPEN appears and the game loads as normal: nothing to undo. Only on the real sites (or ?pause, for the tests). */
+  const PAUSE_UNTIL = Date.UTC(2026, 11, 20, 8, 0, 0);
+  const PAUSED = { closed: true, opens: { toMillis: () => PAUSE_UNTIL } };
+  const pausable = (live || q.has('pause')) && Date.now() < PAUSE_UNTIL + 24 * 3600 * 1000;
+  /* The break page without Firebase: the same countdown and OPEN as a planned break (siteChanged below). */
+  function pause(go) {
+    st.paused = true; st.site = PAUSED; st.closed = true; st.counted = true; st.state = 'closed';
+    go();
+    let tries = 0;
+    global.setInterval(() => {
+      if (!Launch.known() && ++tries % 20 === 0) Launch.sync();
+      siteChanged(st.site);
+    }, 250);
+  }
 
   function toDoc(p) {
     const d = {};
@@ -120,6 +137,27 @@
     renew(st.pressed ? 1200 : 0);   // a moment's wait: the new page must agree that it is past the opening time
   }
 
+  /* Load Firebase, read the switch, then the signed-in player. */
+  function connect(go) {
+    import(new URL('js/app/cloud/cloud.js', document.baseURI).href)
+      .then((m) => m.connect({ config: global.MosjesCloudConfig, emulator }))
+      .then(async (api) => {
+        st.api = api;
+        /* Not readable = closed: better a break page than a way in. The watcher below corrects it. */
+        const read = patient(api.siteStatus).catch(() => ({ shut: true }));
+        [st.site] = await Promise.all([read, Launch.sync()]);
+        st.closed = Launch.isClosed(st.site);
+        api.onAuth((u) => connectUser(u).then(go));
+        api.watchSite(siteChanged);
+        /* A closing or opening time passes while the page is open: nothing in the database changes, so look at the clock. */
+        let tries = 0;
+        global.setInterval(() => {
+          if (!Launch.known() && ++tries % 20 === 0) Launch.sync();
+          siteChanged(st.site);
+        }, 250);
+      }, (e) => { console.error('[cloud] Firebase did not load', e); st.state = 'error'; go(); });
+  }
+
   Object.assign(Save, {
     profiles: () => [],
     current: () => st.player,
@@ -159,26 +197,12 @@
         '<span class="boot-bar"></span><p>Connecting…</p></div>';
       /* Still here after 8 seconds: say so. The error page ("Can't reach the save" + Try again) still comes as before. */
       global.setTimeout(() => { const p = document.querySelector('#screen .boot-wait p'); if (p) p.textContent = 'Still connecting…'; }, 8000);
-      import(new URL('js/app/cloud/cloud.js', document.baseURI).href)
-        .then((m) => m.connect({ config: global.MosjesCloudConfig, emulator }))
-        .then(async (api) => {
-          st.api = api;
-          /* Not readable = closed: better a break page than a way in. The watcher below corrects it. */
-          const read = patient(api.siteStatus).catch(() => ({ shut: true }));
-          [st.site] = await Promise.all([read, Launch.sync()]);
-          st.closed = Launch.isClosed(st.site);
-          api.onAuth((u) => connectUser(u).then(go));
-          api.watchSite(siteChanged);
-          /* A closing or opening time passes while the page is open: nothing in the database changes, so look at the clock. */
-          let tries = 0;
-          global.setInterval(() => {
-            if (!Launch.known() && ++tries % 20 === 0) Launch.sync();
-            siteChanged(st.site);
-          }, 250);
-        }, (e) => { console.error('[cloud] Firebase did not load', e); st.state = 'error'; go(); });
       global.addEventListener('online', chip); global.addEventListener('offline', chip);
+      if (!pausable) { connect(go); return; }
+      Launch.sync().then(() => (Launch.isClosed(PAUSED) ? pause(go) : connect(go)));
     },
     cloud: {
+      paused: () => !!st.paused,
       state: () => st.state,
       shut,
       countdown: () => Launch.left(st.site),
