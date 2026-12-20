@@ -4,7 +4,8 @@
    Online it shows for an account on the admin list, also when its admin switch is off (Gandalf playtests that way): it only
    reads card data, the powers (godmode, Market tools) still need the switch. Local (tests, playtests): with ?godmode.
    17 Dec: a "Needs changes" tick per card (js/app/card-ticks.js). 20 Dec: a note per card, also from the zoom, a "With notes"
-   filter, and "Copy notes" under the list: every ticked or noted card as text for a Claude chat (js/app/card-notes.js). */
+   filter, and "Copy notes" under the list: every ticked or noted card as text for a Claude chat (js/app/card-notes.js).
+   20 Dec: a "Needs changes" filter too (both on = either), and "Marked first": ticked or noted cards on top, each part by number. */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
@@ -81,20 +82,22 @@
     el.innerHTML = '<div class="shell-page ci-page">' +
       global.MosjesHead.bar({ title: 'Card index', cls: 'ci-bar', right: list.length + ' cards · ' + noArt + ' without art' }) +
       '<div class="ci-find"><input class="ci-search" type="search" placeholder="Search name, number, kind, note…" aria-label="Search the cards" autocomplete="off">' +
-      '<button class="chip ci-only" aria-pressed="false"></button></div>' +
+      '<div class="ci-chips"><button class="chip ci-ticked" aria-pressed="false"></button><button class="chip ci-only" aria-pressed="false"></button>' +
+      '<button class="chip ci-first" aria-pressed="false">Marked first</button></div></div>' +
       '<section class="glass ci-list"><table><thead><tr><th>#</th><th class="ci-art">Art</th><th>Name</th><th class="ci-kind">Kind</th><th class="ci-type">Type</th>' +
       '<th class="ci-rarity">Rarity</th><th class="ci-check">Changes</th></tr></thead><tbody>' + list.map(row).join('') + '</tbody></table>' +
       '<p class="ci-empty" hidden>No card matches.</p></section>' +
       '<div class="ci-end"><button class="btn big primary ci-copy"></button><button class="btn link ci-clear">Clear all ticks</button></div></div>';
     const body = el.querySelector('.ci-list tbody');
     const copy = el.querySelector('.ci-copy'), clear = el.querySelector('.ci-clear');
-    const only = el.querySelector('.ci-only'), byId = (id) => list.find((r) => r.id === id);
+    const only = el.querySelector('.ci-only'), ticked = el.querySelector('.ci-ticked'), first = el.querySelector('.ci-first'), byId = (id) => list.find((r) => r.id === id);
     const count = () => {   // every ticked or noted card counts, also the ones the search hides
       const n = Notes.of(list).length, notes = list.filter((r) => Notes.get(r.id)).length;
       copy.textContent = 'Copy notes (' + n + ')';
       copy.disabled = !n;
       clear.disabled = !Ticks.of(list).length;
       only.textContent = 'With notes (' + notes + ')';
+      ticked.textContent = 'Needs changes (' + Ticks.of(list).length + ')';
     };
     /* A note changed: its row shows it (marker + text), and search and the filter know it. */
     const noted = (r) => (t) => {
@@ -112,7 +115,10 @@
       else if (b) zoom(byId(b.dataset.card), noted(byId(b.dataset.card)));
     };
     copy.onclick = () => global.UI.copyText(Notes.text(Notes.of(list)));   // says "Copied", or shows the text to copy by hand
-    only.onclick = () => { only.setAttribute('aria-pressed', only.getAttribute('aria-pressed') !== 'true'); filter(); };
+    const on = (b) => b.getAttribute('aria-pressed') === 'true';
+    const flip = (b) => () => { b.setAttribute('aria-pressed', !on(b)); filter(); };
+    only.onclick = flip(only); ticked.onclick = flip(ticked); first.onclick = flip(first);
+    const marked = (id) => Ticks.has(id) || !!Notes.get(id);
     clear.onclick = async () => {
       if (!(await global.MosjesConfirm.open({ title: 'Clear all ' + Ticks.of(list).length + ' ticks?', ok: 'Clear', cancel: 'Keep' }))) return;
       Ticks.clear();
@@ -127,11 +133,18 @@
       if (td) { td.classList.add('none'); td.textContent = 'Art not found'; }
     }, true);
     const box = el.querySelector('.ci-search');
+    /* The order: by number, or the marked cards first (each part by number). Rows are moved, not redrawn. */
+    const order = () => {
+      const want = on(first) ? list.filter((r) => marked(r.id)).concat(list.filter((r) => !marked(r.id))) : list;
+      want.forEach((r) => body.appendChild(body.querySelector('tr[data-id="' + CSS.escape(r.id) + '"]')));
+    };
     const filter = () => {
+      order();
       const q = box.value.toLowerCase().match(/\b(?:no|has) art\b|\S+/g) || [];   // "no art" is one term: "no" alone is in card names too
       let shown = 0;
       el.querySelectorAll('.ci-list tbody tr').forEach((tr) => {
-        tr.hidden = !q.every((w) => tr.dataset.words.includes(w)) || (only.getAttribute('aria-pressed') === 'true' && !Notes.get(tr.dataset.id));
+        const id = tr.dataset.id, any = on(only) || on(ticked);
+        tr.hidden = !q.every((w) => tr.dataset.words.includes(w)) || (any && !((on(only) && Notes.get(id)) || (on(ticked) && Ticks.has(id))));
         if (!tr.hidden) shown++;
       });
       el.querySelector('.ci-empty').hidden = shown > 0;
