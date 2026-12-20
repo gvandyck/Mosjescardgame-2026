@@ -34,13 +34,17 @@
 
   /* The same three for slabs: each one is its own copy, with its own finish and worth. */
   const SLAB_SORTS = [['new', 'New'], ...SORTS, ['grade', 'Grade']];
+  /* The Slab Vault also sorts by Finish (Gandalf, 20 Dec): Fuzzy, Wavey, Confetti, Holo, Common, the most valuable first within. */
+  const VAULT_SORTS = [...SLAB_SORTS, ['finish', 'Finish']];
+  const FIN_ORDER = ['normal', 'holo', 'confetti', 'wavey', 'dubbel'];
   const slabFinish = (s) => s.finish || (s.holo ? 'holo' : 'normal');
   const slabRank = (s) => global.MosjesCopies.rank(s.cardId, slabFinish(s));
   const slabWorth = (s) => (global.MosjesWorth ? global.MosjesWorth.slabNow(s) : 0);   // the Sell price now (20 Dec)
   const SLAB_KEYS = {
     value: (s) => [slabWorth(s), pullRank(s.cardId)],
     rarity: (s) => [slabRank(s), pullRank(s.cardId), slabWorth(s)],
-    grade: (s) => [+s.grade || 0, slabRank(s), slabWorth(s)]
+    grade: (s) => [+s.grade || 0, slabRank(s), slabWorth(s)],
+    finish: (s) => [FIN_ORDER.indexOf(slabFinish(s)), slabWorth(s)]
   };
   /* Highest first (turned: lowest first); 0 = a tie. */
   function compare(sa, sb, turned) {
@@ -89,5 +93,5 @@
     });
   }
 
-  global.MosjesCollSort = { SORTS, CARD_SORTS, SLAB_SORTS, order, orderSlabs, pullRank, flips, next, bar };
+  global.MosjesCollSort = { SORTS, CARD_SORTS, SLAB_SORTS, VAULT_SORTS, order, orderSlabs, pullRank, flips, next, bar };
 })(window);

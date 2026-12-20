@@ -41,7 +41,7 @@ const expected = (page, by) => page.evaluate((by) => {
 
 async function walk(page) {
   const before = await saved(page);
-  await expect(page.locator('#screen .slab-shelf .coll-sort .chip')).toHaveText(['New ↓', '#', 'Value', 'Rarity', 'Grade']);
+  await expect(page.locator('#screen .slab-shelf .coll-sort:not(.vault-show) .chip')).toHaveText(['New ↓', '#', 'Value', 'Rarity', 'Grade', 'Finish']);
   expect(await order(page)).toEqual(['d', 'c', 'b', 'a']);   // newest first, as before
 
   await chip(page, 'grade').click();

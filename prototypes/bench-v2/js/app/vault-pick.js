@@ -19,7 +19,9 @@
     return B && B.waitLeft(s, now) ? 'Bought just now' : '';
   }
   /* The picked slabs that are still in the vault and still tickable, in the vault's order. */
-  const ticked = (p) => ((p && p.slabs) || []).filter((s) => st.ids.has(s.id) && !why(s));
+  /* Only what the Show row lets through (js/app/vault-filter.js): a hidden slab is never sold by a tick you can't see. */
+  const visible = (p) => { const l = (p && p.slabs) || []; return global.MosjesVaultFilter ? global.MosjesVaultFilter.shown(l) : l; };
+  const ticked = (p) => visible(p).filter((s) => st.ids.has(s.id) && !why(s));
   const worth = (list) => list.reduce((a, s) => a + (global.MosjesWorth ? global.MosjesWorth.slabNow(s) : 0), 0);
 
   function tap(p, id) {
@@ -28,7 +30,7 @@
     if (st.ids.has(id)) st.ids.delete(id); else st.ids.add(id);
     return true;
   }
-  const all = (p) => { p.slabs.forEach((s) => { if (!why(s)) st.ids.add(s.id); }); };
+  const all = (p) => { visible(p).forEach((s) => { if (!why(s)) st.ids.add(s.id); }); };
   const clear = () => { st.ids.clear(); };
   const off = () => { st.on = false; st.ids.clear(); };
   const toggle = () => { st.on = !st.on; st.ids.clear(); st.done = null; };
@@ -41,10 +43,10 @@
   const mark = (s) => (why(s) ? '<span class="vs-no">' + esc(why(s)) + '</span>' : '<span class="vs-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>');
 
   /* "Your slabs 92" with the Select button beside it. */
-  const head = (p) => '<div class="vs-head"><h2>Your slabs <small>' + p.slabs.length + '</small></h2>' +
+  const head = (p, n) => '<div class="vs-head"><h2>Your slabs <small>' + (n != null && n !== p.slabs.length ? n + ' of ' + p.slabs.length : p.slabs.length) + '</small></h2>' +
     '<button class="btn' + (st.on ? ' on' : '') + '" data-do="select" aria-pressed="' + st.on + '">' + (st.on ? 'Done' : 'Select') + '</button></div>';
   function barIn(p) {
-    const list = ticked(p), n = list.length, free = p.slabs.filter((s) => !why(s)).length;
+    const list = ticked(p), n = list.length, free = visible(p).filter((s) => !why(s)).length;
     return '<div class="vs-left"><p class="vs-sum" aria-live="polite"><b class="vs-n">' + plural(n, 'slab', 'slabs') + '</b>' +
       (n ? '<span class="vs-coins">worth <b>' + num(worth(list)) + '</b> coins</span>' : '<span class="vs-coins">Tap slabs to pick them</span>') + '</p>' +
       '<div class="vs-quick"><button class="btn link" data-vs="all"' + (n < free ? '' : ' disabled') + '>Select all</button>' +

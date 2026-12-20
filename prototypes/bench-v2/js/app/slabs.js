@@ -413,7 +413,7 @@
   function vaultSort() {
     try {
       const [key, turned] = String(global.localStorage.getItem(SORT_KEY) || '').split(':');
-      if (global.MosjesCollSort.SLAB_SORTS.some((x) => x[0] === key)) return { key, turned: turned === 'turned' };
+      if (global.MosjesCollSort.VAULT_SORTS.some((x) => x[0] === key)) return { key, turned: turned === 'turned' };
     } catch (e) { /* private mode */ }
     return picked;
   }
@@ -423,12 +423,16 @@
     picked = { key, turned: global.MosjesCollSort.next(key, now.key, now.turned) };
     try { global.localStorage.setItem(SORT_KEY, key + (picked.turned ? ':turned' : '')); } catch (e) { /* private mode */ }
   }
+  const VF = () => global.MosjesVaultFilter;
+  const shown = (p) => (VF() ? VF().shown(p.slabs) : p.slabs);
   function shelf(p) {
     const v = p.slabVault || {}, now = vaultSort(), CS = global.MosjesCollSort;
     if (!p.slabs.length) return '';
-    return '<section class="slab-shelf' + (picking() ? ' vs-mode' : '') + '">' + (Pk() ? Pk().head(p) : '<h2>Your slabs <small>' + p.slabs.length + '</small></h2>') +
-      (p.slabs.length > 1 ? CS.bar(CS.SLAB_SORTS, now.key, now.turned) : '') + '<div class="slab-grid">' +
-      CS.orderSlabs(p.slabs, now.key, now.turned).map((s) => slabCell(s, s.id === v.featured)).join('') + '</div>' + (Pk() ? Pk().bar(p) : '') + '</section>';
+    const list = shown(p);   // the Show row (js/app/vault-filter.js, 20 Dec)
+    return '<section class="slab-shelf' + (picking() ? ' vs-mode' : '') + '">' + (Pk() ? Pk().head(p, list.length) : '<h2>Your slabs <small>' + p.slabs.length + '</small></h2>') +
+      (p.slabs.length > 1 ? CS.bar(CS.VAULT_SORTS, now.key, now.turned) : '') + (VF() ? VF().bar(p.slabs) : '') +
+      (list.length ? '<div class="slab-grid">' + CS.orderSlabs(list, now.key, now.turned).map((s) => slabCell(s, s.id === v.featured)).join('') + '</div>'
+        : '<p class="slab-hint vf-none">No slabs match. Tap All to see them all.</p>') + (Pk() ? Pk().bar(p) : '') + '</section>';
   }
   function renderVault(el) {
     syncHidden();
@@ -458,6 +462,13 @@
       if (ev.target.closest('[data-held]')) return Shell.go('market-swap');
       const redrawShelf = () => { const sh = el.querySelector('.slab-shelf'); if (sh) sh.outerHTML = shelf(Save.me()); };
       if (global.MosjesVaultSellUI && global.MosjesVaultSellUI.handle(el, ev.target, () => renderVault(el), redrawShelf)) return;
+      const f = ev.target.closest('.vault-show [data-fin], .vault-show [data-ten]');
+      if (f && VF() && VF().tap(f)) {   // only the shelf again, the tapped chip keeps the focus
+        el.querySelector('.slab-shelf').outerHTML = shelf(Save.me());
+        const again = el.querySelector(f.dataset.fin != null ? '.vault-show [data-fin="' + f.dataset.fin + '"]' : '.vault-show [data-ten]');
+        if (again) again.focus({ preventScroll: true });
+        return;
+      }
       const b = ev.target.closest('[data-do],[data-open],[data-reveal],[data-cancel],[data-sort]');
       if (!b) return;
       if (b.dataset.sort) {   // only the shelf is drawn again: the rest of the page stays put
@@ -484,7 +495,7 @@
     stopPrices = M && M.watch ? M.watch(() => {
       const sh = el.querySelector('.slab-shelf');
       if (Shell.current() !== 'slabs' || !sh) return;
-      const now = vaultSort(), want = global.MosjesCollSort.orderSlabs(Save.me().slabs, now.key, now.turned).map((s) => s.id).join();
+      const now = vaultSort(), want = global.MosjesCollSort.orderSlabs(shown(Save.me()), now.key, now.turned).map((s) => s.id).join();
       const has = Array.from(sh.querySelectorAll('.slab-tile')).map((t) => t.dataset.open || t.dataset.tick || '').join();
       if (want !== has) sh.outerHTML = shelf(Save.me());
     }) : null;

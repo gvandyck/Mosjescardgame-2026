@@ -71,3 +71,12 @@
   .vs-mode .slab-tile.vs-pick { transition: none; }
   .vs-mode .slab-tile.vs-pick[aria-pressed=true] { transform: none; }
 }
+
+/* The Show row (js/app/vault-filter.js, 20 Dec): the Sort row's chips, each with its count. */
+.slab-shelf .vault-show { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -4px 0 8px; }
+.slab-shelf .vault-show .chip { min-height: 44px; padding: 0 14px; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+.vault-show .vf-n { margin-left: 2px; font: 700 12px/1 var(--font-body); opacity: .7; }
+.vault-show > span { min-width: 46px; }
+.slab-shelf .coll-sort > span { min-width: 46px; }
+@media (max-width: 1099px) { .slab-shelf .vault-show { gap: 6px; } .slab-shelf .vault-show > span { flex: 0 0 100%; } .slab-shelf .vault-show .chip { padding: 0 11px; } }
+.vf-none { margin: 12px 0; text-align: left; }
