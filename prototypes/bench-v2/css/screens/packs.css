@@ -65,6 +65,10 @@
 .haul-act { display: flex; gap: 10px; }
 .haul-act .btn { flex: 1; min-height: 54px; font-size: 16px; flex-direction: column; gap: 4px; }
 .haul-act .btn small { font: 600 12px/1 var(--font-body); opacity: .75; }
+.haul-wrap.sold .rcard, .haul-wrap.sold .rinfo { opacity: .35; filter: grayscale(.6); transition: opacity .4s, filter .4s; }
+/* Three buttons since "Sell cards" (20 Dec): on a phone each label stays on one line. */
+@media (max-width: 520px) { .haul-act { gap: 8px; } .haul-act .btn { flex: 1 1 auto; font-size: 14px; padding: 0 8px; white-space: nowrap; } }
+@media (max-width: 380px) { .haul-act { gap: 6px; } .haul-act .btn { font-size: 13px; padding: 0 6px; } }
 .empty-packs { padding: 24px 18px; display: flex; flex-direction: column; gap: 12px; text-align: center; margin: auto 0; }
 .empty-packs p { color: var(--ui-muted); }
 

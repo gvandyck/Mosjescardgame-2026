@@ -102,7 +102,7 @@ Physical · 110 HP *(balance 2 Dec, was 130)* · weak to Creative (+20) · retre
 *Was: Mosje ability (drop a level, once per game). Now a no-ability heavy hitter.*
 
 - **Prikje** (P): 20
-- **Lichten Uit** (P P any): 90. This Mosje can't use Lichten Uit during your next turn.
+- **Lichten Uit** (P P any): 90. Discard 1 Energy from this Mosje.
 
 ### FPS Coert · NEW
 Digital · 80 HP · weak to Physical (+20) · retreat 1 · ★ Rare · draft, not in the deck

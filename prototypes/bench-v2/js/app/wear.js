@@ -1,6 +1,8 @@
 /* Bench v2: cards wear when you play them (Gandalf, 2 Dec 2026).
    - Every card of YOURS that went onto the table in a match (Mosje on the field, Energy or tool attached, Piecie, Snelle or Place used)
-     has a 1 in 10 chance to lose 1 point on one part (centering, corners, surface or print). Cards you didn't play keep their condition.
+     has a 1 in 10 chance to lose 1 point on one part (corners, surface or print). Cards you didn't play keep their condition.
+   - Centering never gets worse after printing (card wear v4, Gandalf 19 Dec 2026): the 1 in 10 stays, so each of the
+     other three parts is a bit more likely than before.
    - Counts in any game that uses your deck or your cards: Player vs Bot and hot-seat (you are seat 0), also with a Random deck
      (only cards you own). Bot vs Bot never. A game you leave early doesn't count.
    - Which copy plays: with your own deck (deck-builder, 2 Dec) the copies in your deck; otherwise (a Random deck) your most worn loose copy.
@@ -9,8 +11,9 @@
 (function (global) {
   'use strict';
   const CHANCE = 0.1;
+  const WEARS = ['corners', 'surface', 'print'];   // never centering: that is set when the card is printed
   let played = {};   // uid → card id, for seat 0
-  const W = { CHANCE, rng: Math.random };
+  const W = { CHANCE, WEARS, rng: Math.random };
 
   W.reset = function () { played = {}; };
   W.played = () => Object.assign({}, played);
@@ -51,7 +54,7 @@
       if (i === undefined) return;   // you don't own (enough of) this card: a random deck, nothing to wear
       (used[id] = used[id] || []).push(i);
       if (rng() >= CHANCE) return;
-      const part = Copies.PARTS[Math.floor(rng() * 4)], s = list[i].scores;
+      const part = WEARS[Math.floor(rng() * WEARS.length)], s = list[i].scores;
       if (s[part] <= 1) return;
       out.push({ id, copy: i, part, from: s[part], to: s[part] - 1 });
       s[part] -= 1;

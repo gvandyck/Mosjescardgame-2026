@@ -165,7 +165,7 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 
 - **Physical** · 110 HP · weak to Creative (+20) · retreat 3
 - **Prikje** [P]: 20
-- **Lichten Uit** [P P ★]: 90. This Mosje can't use Lichten Uit during your next turn.
+- **Lichten Uit** [P P ★]: 90. Discard 1 Energy from this Mosje.
 
 ### FPS Coert
 

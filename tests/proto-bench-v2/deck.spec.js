@@ -107,10 +107,13 @@ test('Pick the copy: the most worn goes in first, swap a better one in from the 
   expect(before).toEqual([all[0]]);
   await page.locator('.deck-panel [data-card="gandoe-destroyer"]').click();
   await expect(page.locator('.coll-view .cond')).toBeVisible();
-  await expect(page.locator('.cond-copies .chip.in-deck')).toHaveCount(1);
+  // 20 Dec: Which foil + strip. From the deck the viewer opens on the deck copy: the worn Plain.
+  await expect(page.locator('.cc-foils [data-foil]')).toHaveCount(2);
+  await expect(page.locator('.cc-foils [data-foil="normal"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.cc-strip .cc-tile.in-deck')).toHaveCount(1);
   await expect(page.locator('.cond-deck.in')).toContainText('in your deck');
-  await page.click('.cond-copies [data-copy="1"]');
-  await expect(page.locator('[data-swap]')).toContainText('Swap it in for Copy 1');
+  await page.click('[data-foil="holo"]');
+  await expect(page.locator('[data-swap]')).toHaveText('Swap it into my deck');
   if (SHOTS) await page.screenshot({ path: SHOTS + '/deck-copy-picker.png' });
   await page.click('[data-swap]');
   expect(await page.evaluate(() => window.MosjesDeck.copiesOf(window.MosjesSave.me(), 'gandoe-destroyer'))).toEqual([all[1]]);

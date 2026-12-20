@@ -1,47 +1,40 @@
-/* A copy's condition on the card itself, look v3 (2 Dec: one mark per flaw); before: look v2 (Gandalf, 2 Dec 2026; first version SLABS-UPDATE 30 Nov).
-   Scoped to cards drawn with renderCard(card, { condition }) (class mc-cond). js/mosjes-cards.js sets the variables and the layers:
-   --cx/--cy centering shift (any direction), --k0..--k3 + --o0..--o3 dinged corners, --fold the size of the bent corner (.f0..f3 which one); scores are flaws (10 = none).
-   Crease and scrape layers carry their own SVG; .gem only on a perfect 10. */
-.mc-cond .print{position:absolute;inset:0;transform:translate(var(--cx,0),var(--cy,0))}
-.mc-cond .wear, .mc-cond .scr, .mc-cond .band, .mc-cond .hair, .mc-cond .scuff, .mc-cond .fold, .mc-cond .crease, .mc-cond .rim, .mc-cond .scrape, .mc-cond .gem{display:block;position:absolute;pointer-events:none}
-.mc-cond .scr, .mc-cond .band, .mc-cond .hair, .mc-cond .scuff{display:none}   /* older layers, kept hidden for markup that still has them */
+/* A copy's condition on the card itself, look v4 (Gandalf signed off 19 Dec 2026; spec docs/proto-bench-v2/card-wear-v4/README.md).
+   Scoped to cards drawn with renderCard(card, { condition }) (class mc-cond). js/mosjes-wear-look.js sets on the card:
+   --cx/--cy centering shift (any angle), border-radius per corner (rounded dings), --ghost (colour ghost of a bad print);
+   and adds the layers below. Every layer is an SVG (or the crease pictures); they blend so the marks take the card's own
+   colour. No sepia anywhere.
+   Foils: every blended layer costs a phone frames on a moving foil (see foil-cost.spec). Measured 19 Dec (raster time on a
+   moving Holo/Confetti/Wavey at 10, 8, 4, 1): v4 costs the same as v3 or less, so foils keep the full look. If a phone
+   stutters, drop the w-rub* layers on .fin-* cards first. */
+.mc-cond .print{position:absolute;inset:0;transform:translate(var(--cx,0),var(--cy,0));filter:var(--ghost,none)}
+.mc-cond .mw, .mc-cond .w-crease, .mc-cond .w-rim, .mc-cond .w-light, .mc-cond .gem{display:block;position:absolute;inset:0;z-index:8;pointer-events:none}
+.mc-cond .mw svg{width:100%;height:100%;display:block}
 
-/* Corners (v3, 2 Dec): each flaw dings one more corner (--k0 top-left, --k1 top-right, --k2 bottom-right, --k3 bottom-left; --oN 0/1 shows its white chip);
-   past 4 flaws the first dinged corner bends (.fold; which corners comes from the copy, js/mosjes-cards.js) */
-.mc.mc-cond.mc-chip{clip-path:polygon(var(--k0,0em) 0,calc(100% - var(--k1,0em)) 0,100% var(--k1,0em),100% calc(100% - var(--k2,0em)),calc(100% - var(--k2,0em)) 100%,var(--k3,0em) 100%,0 calc(100% - var(--k3,0em)),0 var(--k0,0em))}
-.mc-cond .wear{inset:0;z-index:7;border-radius:inherit;background:
-  radial-gradient(circle at 0 0,rgba(222,214,199,calc(var(--o0,0)*.85)),rgba(205,197,183,calc(var(--o0,0)*.45)) .85em,transparent 1.9em),
-  radial-gradient(circle at 100% 0,rgba(222,214,199,calc(var(--o1,0)*.85)),rgba(205,197,183,calc(var(--o1,0)*.45)) .85em,transparent 1.9em),
-  radial-gradient(circle at 100% 100%,rgba(222,214,199,calc(var(--o2,0)*.85)),rgba(205,197,183,calc(var(--o2,0)*.45)) .85em,transparent 1.9em),
-  radial-gradient(circle at 0 100%,rgba(222,214,199,calc(var(--o3,0)*.85)),rgba(205,197,183,calc(var(--o3,0)*.45)) .85em,transparent 1.9em);
-  /* frayed, not a smooth white glow (7 Dec) */
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='168'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.2 0 0 0 -.35'/%3E%3C/filter%3E%3Crect width='120' height='168' filter='url(%23g)'/%3E%3C/svg%3E") center/100% 100%;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='168'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.2 0 0 0 -.35'/%3E%3C/filter%3E%3Crect width='120' height='168' filter='url(%23g)'/%3E%3C/svg%3E") center/100% 100%}
-.mc-cond .fold{top:0;right:0;z-index:8;width:var(--fold,0em);height:var(--fold,0em);
-  background:linear-gradient(225deg,#0d0b12 0 49%,rgba(222,214,199,.85) 50%,rgba(170,162,148,.35) 70%,transparent 90%)}
-.mc-cond .fold.f0, .mc-cond .fold.f3{right:auto;left:0}
-.mc-cond .fold.f2, .mc-cond .fold.f3{top:auto;bottom:0}
-.mc-cond .fold.f0{transform:scaleX(-1)}
-.mc-cond .fold.f2{transform:scaleY(-1)}
-.mc-cond .fold.f3{transform:scale(-1,-1)}
-
-/* Surface: creases (SVG, js/mosjes-creases.js). .crease is the shade and dark edge (plus a faint line of cracked ink that also
-   shows on the black frame); .rim lights up the card's own colour along the other edge (green on green art, like a real card).
-   On a foil only .rim is blended, on purpose: every blended layer costs a phone frames on a moving foil. */
-.mc-cond .crease, .mc-cond .rim{inset:0;z-index:8;background-size:100% 100%}
-.mc-cond .rim{mix-blend-mode:color-dodge}
-
-/* Print: paint scraped off (the grey card shows through), from the edges in; at a 3 or lower some on the picture too */
-.mc-cond .scrape{inset:0;z-index:7;opacity:.85;background-size:100% 100%;
-  -webkit-mask-image:radial-gradient(ellipse 72% 78% at 50% 50%,transparent 55%,#000 82%);mask-image:radial-gradient(ellipse 72% 78% at 50% 50%,transparent 55%,#000 82%)}
-.mc-cond .scrape.mid{-webkit-mask-image:none;mask-image:none}
-/* Corner whitening and scrapes lighten the card's own colour instead of lying on top of it. Not on a foil: its light moves,
-   and every blended layer costs a phone frames (see foil-cost.spec). */
-.mc-cond:not(.fin-holo):not(.fin-confetti):not(.fin-wavey) .wear,
-.mc-cond:not(.fin-holo):not(.fin-confetti):not(.fin-wavey) .scrape{mix-blend-mode:screen}
+/* Print: a washed-out patch (colour drains), roller lines that lift the art's own colour, grey grime at 4 and lower */
+.mc-cond .w-sat{mix-blend-mode:saturation}
+.mc-cond .w-dodge{mix-blend-mode:color-dodge}
+.mc-cond .w-grime{mix-blend-mode:multiply}
+/* Surface at 4 and lower: ink rubbed off; colour drains a little, the art's own colour lifts, only a touch of grey */
+.mc-cond .w-rubsat{mix-blend-mode:saturation;opacity:.45}
+.mc-cond .w-rubdodge{mix-blend-mode:color-dodge;opacity:.5}
+.mc-cond .w-rub{mix-blend-mode:screen;opacity:.22}
+/* Light marks (ink specks, fold light, foil glints, edge chips, corner fibres): screen, so they lighten the card */
+.mc-cond .w-lit{mix-blend-mode:screen}
+/* Creases (js/mosjes-creases.js): the shade plain, the lit rim colour-dodged so it takes the card's own colour */
+.mc-cond .w-crease, .mc-cond .w-rim{background-size:100% 100%}
+.mc-cond .w-rim{mix-blend-mode:color-dodge}
+/* Scratches: colour-dodge plus a little screen; they catch more light on hover */
+.mc-cond .w-scrdodge{mix-blend-mode:color-dodge;opacity:.45;transition:opacity .25s}
+.mc-cond .w-scr{mix-blend-mode:screen;opacity:.18;transition:opacity .25s}
+.mc-cond:hover .w-scrdodge{opacity:.75}
+.mc-cond:hover .w-scr{opacity:.3}
+/* Hover light: follows the pointer (--wx/--wy from js/mosjes-wear-look.js) */
+.mc-cond .w-light{z-index:9;border-radius:inherit;opacity:0;transition:opacity .25s;mix-blend-mode:screen;
+  background:radial-gradient(circle at var(--wx,30%) var(--wy,20%),rgba(255,255,255,.2),rgba(255,255,255,.05) 30%,transparent 55%)}
+.mc-cond:hover .w-light{opacity:1}
 
 /* Gem Mint 10: a clean light sweep and a soft golden glow */
-.mc-cond .gem{inset:0;z-index:8;border-radius:inherit;box-shadow:inset 0 0 0 .08em rgba(255,255,255,.5),0 0 1.4em rgba(255,230,150,.35);
+.mc-cond .gem{border-radius:inherit;box-shadow:inset 0 0 0 .08em rgba(255,255,255,.5),0 0 1.4em rgba(255,230,150,.35);
   background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 45%,rgba(255,255,255,.05) 52%,transparent 60%)}
 /* Hidden on loose copies for now (Gandalf, 7 Dec): the shine gave a 10 away before grading. Only a slab whose grade is out
    shows it. To switch it back on everywhere, delete these two rules. */

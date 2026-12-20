@@ -33,7 +33,7 @@
     return odds[odds.length - 1][0];
   }
   /* Condition v2 (2 Dec): every part score is 10 minus that part's flaws, and each flaw is one mark on the card
-     (a bit off-centre, a dinged corner, a crease, a paint scrape).
+     (a bit off-centre, a dinged corner, a scratch or crease, an ink flaw).
      Half grades (Slab Market plan, 2 Dec): grade = the lowest part score, +0.5 if the other three are all higher.
      A 10 needs four 10s; 9·10·10·10 = 9.5; 8·9·9·9 = 8.5; 8·8·9·9 = 8. */
   /* Condition v3, 20 steps (Gandalf, 6 Dec 2026: "make the damages 20 step instead of 10, more fine detail"):

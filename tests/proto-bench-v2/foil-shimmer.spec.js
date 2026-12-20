@@ -113,9 +113,9 @@ for (const [name, view] of Object.entries(VIEWS)) {
       await page.locator('#screen .coll-grid [data-card="' + id + '"]').click();
       await expect.poll(big).toEqual(['fin-holo', 'foil-drift']);
       if (SHOTS) { await page.waitForTimeout(1200); await page.screenshot({ path: SHOTS + '/shim-popup-' + name + '.png' }); }
-      await page.locator('.coll-view [data-copy="1"]').click();
+      await page.locator('.coll-view [data-foil="normal"]').click();   // 20 Dec: Which foil
       await expect.poll(big).toEqual(['plain', 'still']);
-      await page.locator('.coll-view [data-copy="0"]').click();
+      await page.locator('.coll-view [data-foil="holo"]').click();
       await expect.poll(big).toEqual(['fin-holo', 'foil-drift']);
       await page.keyboard.press('Escape');
       await page.evaluate(() => window.MosjesSlabs.peek('s0'));

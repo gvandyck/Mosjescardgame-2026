@@ -42,7 +42,7 @@ test('A starter deck and pack pulls are always a 7 or better', async ({ page }) 
 
 test('Every played card gets hurt when the dice say so; cards not played keep their condition; the end screen lists it', async ({ page }) => {
   const errors = await login(page);
-  await page.evaluate(() => { window.MosjesWear.rng = () => 0; });   // the 1-in-10 always hits, part = centering
+  await page.evaluate(() => { window.MosjesWear.rng = () => 0; });   // the 1-in-10 always hits, part = corners (centering never wears, 19 Dec)
   await page.evaluate(() => window.__bench.start('wear-1', 'bot'));
   const before = await copies(page);
   await finish(page);
@@ -51,14 +51,14 @@ test('Every played card gets hurt when the dice say so; cards not played keep th
   expect(ids.length).toBeGreaterThan(5);
   const after = await copies(page);
   const wear = await page.evaluate(() => window.UI.st.wear);
-  // every played card instance wore exactly 1 centering point on one copy; nothing else changed
+  // every played card instance wore exactly 1 corners point on one copy; nothing else changed
   const n = {};
   ids.forEach((id) => { n[id] = (n[id] || 0) + 1; });
   expect(wear.length).toBe(ids.length);
   Object.keys(before).forEach((id) => {
-    const lost = before[id].reduce((sum, c, i) => sum + (c.scores.centering - after[id][i].scores.centering), 0);
+    const lost = before[id].reduce((sum, c, i) => sum + (c.scores.corners - after[id][i].scores.corners), 0);
     expect(lost).toBe(n[id] || 0);
-    before[id].forEach((c, i) => ['corners', 'surface', 'print'].forEach((k) => expect(after[id][i].scores[k]).toBe(c.scores[k])));
+    before[id].forEach((c, i) => ['centering', 'surface', 'print'].forEach((k) => expect(after[id][i].scores[k]).toBe(c.scores[k])));
   });
   // the most worn copy was the one that played
   const al = wear.find((x) => x.id === 'alyssa-bulldozer');
@@ -69,7 +69,26 @@ test('Every played card gets hurt when the dice say so; cards not played keep th
   }
   const note = page.locator('#layer .panel.end .wear-note');
   await expect(note).toContainText('Wear');
-  await expect(note).toContainText('centering');
+  await expect(note).toContainText('corners');
+  expect(errors).toEqual([]);
+});
+
+test('Centering never drops from play: every hit lands on corners, surface or print (card wear v4, 19 Dec)', async ({ page }) => {
+  const errors = await login(page);
+  const res = await page.evaluate(() => {
+    const p = window.MosjesSave.me(), W = window.MosjesWear, cards = {}, ids = Object.keys(p.copies);
+    ids.forEach((id, i) => { cards['u' + i] = id; });
+    const before = JSON.stringify(Object.values(p.copies).flat().map((c) => c.scores.centering));
+    // every other draw: 0 = the 1-in-10 hits, then the part draw walks through low, middle and high values
+    let n = 0, k = 0;
+    const rng = () => (n++ % 2 === 0 ? 0 : [0.05, 0.4, 0.75, 0.99][k++ % 4]);
+    const hits = W.apply(p, rng, false, cards);
+    return { hits: hits.map((h) => h.part), before, after: JSON.stringify(Object.values(p.copies).flat().map((c) => c.scores.centering)) };
+  });
+  expect(res.hits.length).toBeGreaterThan(5);
+  expect(res.hits).not.toContain('centering');
+  expect([...new Set(res.hits)].sort()).toEqual(['corners', 'print', 'surface']);
+  expect(res.after).toBe(res.before);
   expect(errors).toEqual([]);
 });
 

@@ -163,17 +163,30 @@
 .cond-head small { color: var(--ui-muted); font-size: 12px; }
 .cond-copies { display: flex; flex-wrap: wrap; gap: 6px; }
 .cond-copies .chip { min-height: 44px; padding: 0 14px; cursor: pointer; }
-/* Many copies (Collection's viewer, 19 Dec): their own scroll box, in groups (In your deck, Special finish, Plain), each copy a
-   small number tile. The box is as tall as the window allows; the card and the buttons stay in view. */
-.cond-copies.cc-many { position: relative; display: block; max-height: min(300px, 36dvh); overflow-y: auto; overscroll-behavior: contain;
-  scrollbar-width: thin; padding: 10px; border-radius: var(--r-btn); background: var(--ui-well, rgba(0,0,0,.28)); }
-.cc-many .cc-h { margin: 0 0 8px; font: 700 12px/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ui-muted); }
-.cc-many .cc-h span { color: var(--ui-text); }
-.cc-many .cc-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.cc-many .cc-row + .cc-h { margin-top: 16px; }
-.cd-many .cc-row { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
-.cd-many .chip { min-height: 44px; cursor: pointer; }
-.cc-many .chip, .cd-many .chip { min-width: 52px; justify-content: center; padding: 0 10px; font-variant-numeric: tabular-nums; }
+/* Copies in the Collection's viewer (20 Dec, mock-up B): "Which foil" buttons, then one sideways strip of that foil's
+   copies (small card, "looks like" range, "In deck"). No copy numbers. Mouse: drag the strip; finger: swipe it. */
+.cc-pick { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cond-simple:has(.cc-pick), .coll-cond:has(.cc-pick) { min-width: 0; max-width: 100%; }   /* the strip scrolls; it never widens the pop-up */
+.cc-strip { max-width: 100%; }
+.cc-pick .cc-h { margin: 4px 0 0; font: 700 12px/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ui-muted); }
+.cc-pick .cc-h span { margin-left: 4px; letter-spacing: 0; text-transform: none; color: var(--ui-text); }
+.cc-foils { display: flex; flex-wrap: wrap; gap: 6px; }
+.cc-foils .chip { min-height: 44px; padding: 0 12px; font-size: 14px; cursor: pointer; }
+.cc-foils .chip span { font-family: var(--font-head); font-variant-numeric: tabular-nums; opacity: .8; }
+.cc-strip { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; padding: 2px 2px 10px; cursor: grab;
+  user-select: none; -webkit-user-select: none; scrollbar-width: auto; scrollbar-color: rgba(255,255,255,.5) rgba(255,255,255,.08); }
+.cc-strip.dragging { cursor: grabbing; }
+.cc-strip::-webkit-scrollbar { height: 14px; }
+.cc-strip::-webkit-scrollbar-track { background: rgba(255,255,255,.08); border-radius: 8px; }
+.cc-strip::-webkit-scrollbar-thumb { background: rgba(255,255,255,.5); border-radius: 8px; }
+.cc-tile { flex: none; width: 76px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border: 0; border-radius: 12px;
+  background: var(--seg-track); color: var(--ui-text); font: 700 13px/1.1 var(--font-body); cursor: inherit; }
+.cc-tile.on { background: var(--seg-on-bg); }
+.cc-tile .cc-thumb { display: block; width: 52px; pointer-events: none; }
+.cc-tile b { font: 700 13px/1 var(--font-head); font-variant-numeric: tabular-nums; }
+.cc-tile small { font-size: 11px; font-weight: 700; color: var(--ui-accent); }
+.cc-tile:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 2px; }
+.cond-deck .cd-out { flex-basis: 100%; color: var(--ui-muted); font-size: 13px; }
 /* Grading speeds right in the Collection's viewer (19 Dec): stacked, full width; one line each from a tablet up. */
 .grade-speeds { display: flex; flex-direction: column; gap: 10px; }
 .grade-speeds .btn { width: 100%; }

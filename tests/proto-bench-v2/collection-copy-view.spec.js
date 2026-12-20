@@ -34,10 +34,14 @@ test('the big card follows the copy you pick: condition and finish', async ({ pa
   await expect(page.locator('#screen .coll-cond .cond')).toBeVisible();
   const c2first = await same();   // the viewer opens on your best copy (Gandalf, 6 Dec): the Holo
   expect(c2first.cls).toMatch(/holo/);
+  // 20 Dec: Which foil first, then the copy in that foil's strip.
+  await page.locator('#screen .coll-cond [data-foil="normal"]').click();
   await page.locator('#screen .coll-cond [data-copy="0"]').click();
   const c1 = await same();
-  await page.locator('#screen .coll-cond [data-copy="1"]').click();
+  await page.locator('#screen .coll-cond [data-foil="holo"]').click();
+  await expect(page.locator('#screen .coll-cond [data-copy="1"]')).toHaveAttribute('aria-pressed', 'true');
   const c2 = await same();
+  await page.locator('#screen .coll-cond [data-foil="normal"]').click();
   await page.locator('#screen .coll-cond [data-copy="2"]').click();
   const c3 = await same();
   expect(new Set([c1.style, c2.style, c3.style]).size).toBe(3);   // three copies, three different-looking big cards

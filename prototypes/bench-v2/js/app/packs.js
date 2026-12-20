@@ -77,7 +77,8 @@
     const holos = st.res.cards.filter(foil);
     const slab = holos.length ? '<section class="glass slabcta"><p><b>' + ({ dubbel: 'Fuzzy ', wavey: 'Wavey ', confetti: 'Confetti ' }[holos[0].finish] || 'Holo ') + esc(Store.card(holos[0].id).name) + ' pulled!</b></p>' +
       '<button class="btn slab" data-do="slabs" data-slab-card="' + esc(holos[0].id) + '" data-slab-uid="' + esc(holos[0].uid || '') + '">Slab it</button></section>' : '';
-    return slab + '<div class="haul-act"><button class="btn" data-do="collection">To collection</button>' + again + '</div>';
+    const sell = global.MosjesPackSell ? global.MosjesPackSell.button(st.res) : '';   // js/app/pack-sell.js (20 Dec)
+    return slab + '<div class="haul-act"><button class="btn" data-do="collection">To collection</button>' + sell + again + '</div>';
   }
   function sub() {
     const cards = st.res.cards, fresh = cards.filter((c) => c.isNew).length, holos = cards.filter((c) => c.finish === 'holo').length,
@@ -98,6 +99,16 @@
     }
   }
   const say = (el, text) => { const s = el.querySelector('.rip-status'); if (s) s.textContent = text; };
+
+  /* "Sell cards" (js/app/pack-sell.js): after the sale, the new coins, the "Sold …" line, and no Sell button any more. */
+  async function sellPack(el) {
+    const res = st.res, r = await global.MosjesPackSell.sell(res);
+    if (!r || st.res !== res || !el.isConnected) return;
+    refresh(el);
+    if (res.sold) el.querySelector('.haul-wrap').classList.add('sold');   // the cards are gone: dimmed
+    const s = el.querySelector('.rip-status');
+    if (s) s.innerHTML = r.error && !r.copies ? Shell.esc(r.error) : global.MosjesSellRun.text(r);
+  }
 
   function hooksFor(el) {
     return {
@@ -194,6 +205,7 @@
       if (act === 'home') return Shell.go('dashboard');
       if (act === 'collection') return Shell.go('collection');
       if (act === 'slabs') return slabThis(b);
+      if (act === 'packsell') return sellPack(el);
       if (act === 'rip') { if (ctl) ctl.auto(); return; }
       if (act === 'all') { if (teasing()) MomentFx.skip(); Reveal.all(el, (i) => flipped(el, i)); return; }
       if (act === 'again') { if (teasing()) MomentFx.cancel(); st = { step: 'sealed', packId: st.res.packId, res: null, flipped: {} }; draw(el); }
