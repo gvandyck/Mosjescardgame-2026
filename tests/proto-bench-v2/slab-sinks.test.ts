@@ -118,8 +118,8 @@ describe('Slab Studio', () => {
     const shelf = (await M.getStock()).stock.find((x: any) => x.studio);
     expect(shelf.price).toBeGreaterThan(sell);
   });
-  it('Geborsteld Goud costs 4x (2,000), the way back costs the normal 500 (Gandalf, 20 Dec)', () => {
-    expect(Sinks.studio.case.names.gold).toBe('Geborsteld Goud');
+  it('Spiegelgoud (id gold) costs 4x (2,000), the way back costs the normal 500 (Gandalf, 20 Dec)', () => {
+    expect(Sinks.studio.case.names.gold).toBe('Spiegelgoud');
     expect([Studio.price('gold'), Studio.price('red'), Studio.price('clear')]).toEqual([2000, 500, 500]);
     const id = give({});
     expect(Studio.plan(me(), id, { case: 'gold' }).price).toBe(2000);

@@ -7,7 +7,7 @@
   const esc = Shell.esc;
   const C = () => global.MosjesSinks.studio.case;
   const num = (n) => global.MosjesMarketUI.num(n);
-  const cost = (c) => global.MosjesStudio.price(c);   // Geborsteld Goud has its own price (20 Dec)
+  const cost = (c) => global.MosjesStudio.price(c);   // Spiegelgoud has its own price (20 Dec)
   const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
   let view = null;   // { id, pick, step: 'pick' | 'sure' | 'done', damaged, error }

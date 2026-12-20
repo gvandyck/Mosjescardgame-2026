@@ -9,10 +9,10 @@
   --case-midnight-edge: rgba(120,142,220,.36);
   --case-red: linear-gradient(160deg, rgba(255,150,160,.55), rgba(190,30,44,.9) 34%, rgba(122,12,26,.92) 70%, rgba(236,76,92,.7)), #1b1826;
   --case-red-edge: rgba(255,178,186,.6);
-  /* Geborsteld Goud (20 Dec): the coin gold, with fine brushed lines across it. No edge line: the gold runs to the rim. */
-  --slab-case-gold-lines: repeating-linear-gradient(0deg, rgba(255,250,225,.16) 0 1px, rgba(90,56,0,.10) 1px 2px, transparent 2px 3px);
-  --slab-case-gold: var(--slab-case-gold-lines),
-    linear-gradient(160deg, #fff4c8, var(--ui-coin, #ffd36e) 20%, #d9a640 48%, #a8771f 74%, #f0c968), #8a6116;
+  /* Spiegelgoud (Gandalf, 20 Dec; from the "Gold slab" design page): polished mirror gold. The first layer is a soft resting
+     sheen, so a still slab (a grid, reduced motion, a phone without a finger on it) still reads as gold. No edge line. */
+  --slab-case-gold: linear-gradient(115deg, transparent 12%, rgba(255,250,228,.5) 28%, transparent 44%),
+    linear-gradient(160deg, #fff3c9 0%, #e3b44a 16%, #6e4c12 32%, #f6d77a 48%, #8d6418 64%, #ffeeb8 80%, #b98a2e 100%), #8d6418;
 }
 html body :is(.mslab, .slab).cs.cs.cs-frost { background: var(--case-frost); border-color: var(--case-frost-edge); }
 html body :is(.mslab, .slab).cs.cs.cs-midnight { background: var(--case-midnight); border-color: var(--case-midnight-edge); }
@@ -28,3 +28,23 @@ html[data-theme=light] body .mslab.cs.cs {
   box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 calc(var(--slab-pad) * .5) rgba(255,255,255,.07),
     0 10px 24px rgba(46,34,96,.24), var(--glow, 0 0 0 transparent);
 }
+
+/* ---- Spiegelgoud: depth, the label's backing and the light band ---- */
+html body .mslab.cs.cs.cs-gold { box-shadow: inset 0 1.5px 0 #fffbe8, inset 0 -3px 10px rgba(70,40,0,.5), 0 18px 40px rgba(0,0,0,.5), var(--glow, 0 0 0 transparent); }
+html[data-theme=light] body .mslab.cs.cs.cs-gold { box-shadow: inset 0 1.5px 0 #fffbe8, inset 0 -3px 10px rgba(70,40,0,.5), 0 10px 24px rgba(46,34,96,.24), var(--glow, 0 0 0 transparent); }
+html body .mslab.cs-gold::after { mix-blend-mode: soft-light; }
+html body .mslab.cs-gold:not(.g10) { --glow: 0 0 26px rgba(245,179,1,.32); }   /* a 10 keeps its own glow */
+/* The label is never changed, but on gold it sits on a dark backing, so a gold label (Common 10) does not melt into the case. */
+html body :is(.mslab, .slab).cs.cs.cs-gold :is(.mslab-label, .slab-label) { box-shadow: 0 0 0 2px rgba(45,28,3,.55), 0 4px 12px rgba(40,24,0,.5); }
+html body :is(.mslab, .slab).cs.cs.cs-gold.lk-normal-10 :is(.mslab-label, .slab-label) {
+  box-shadow: inset 0 0 0 1px rgba(255,248,220,.9), inset 0 -2px 6px rgba(110,75,10,.4), 0 0 0 2px rgba(45,28,3,.7), 0 4px 12px rgba(40,24,0,.55);
+}
+/* The light band (js/app/gold-shine.js): only in the slab under the pointer. It lies on the case, under the label and the
+   card, and moves by transform; it fades by opacity. Nothing is blurred. */
+.mslab.cs-gold > :is(.mslab-label, .mslab-well) { position: relative; z-index: 1; }
+.mslab .gold-band { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.mslab .gold-band.on { opacity: 1; }
+.mslab .gold-band i { position: absolute; top: 0; bottom: 0; left: -50%; width: 200%; will-change: transform;
+  background: linear-gradient(115deg, transparent 43%, rgba(255,252,236,.9) 50%, transparent 57%); }
+@media (prefers-reduced-motion: reduce) { .mslab .gold-band { display: none; } }
+html[data-anim=off] .mslab .gold-band { display: none; }
