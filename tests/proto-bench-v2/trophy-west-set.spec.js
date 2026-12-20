@@ -53,7 +53,7 @@ test('a set trophy at Platina', async ({ page }) => {
   await page.locator('.sc-sheet [data-c=yes]').click();
   await expect.poll(() => page.evaluate(() => window.MosjesSave.me().flex.trophies['set-west'])).toBe(4);
   expect(await page.evaluate(() => window.MosjesSave.me().coins)).toBe(50000);
-  expect(await page.evaluate(() => window.MosjesFlexShare.summary(window.MosjesSave.me()).trophies['set-west'])).toBe(3);   // friends: Goud until the rules allow 4
+  expect(await page.evaluate(() => window.MosjesFlexShare.summary(window.MosjesSave.me()).trophies['set-west'])).toBe(4);   // friends see Platina too (rules allow 4 since 20 Dec)
   if (process.env.SHOT_DIR) await page.locator('#screen .cab-wrap').screenshot({ path: process.env.SHOT_DIR + '/west-set-platina-cabinet.png' });
   expect(errors).toEqual([]);
 });

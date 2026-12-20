@@ -648,7 +648,7 @@ service cloud.firestore {
       return t is map && t.keys().hasOnly(['packs', 'wins', 'graded', 'collection', 'toptier', 'tycoon', 'set-aad', 'set-alyssa',
           'set-binti', 'set-chris', 'set-cless', 'set-coert', 'set-gandoe', 'set-jeffrey', 'set-jisca', 'set-martin', 'set-michelle', 'set-ming',
           'set-ronald', 'set-west', 'set-youri'])
-        && t.values().hasOnly([1, 2, 3]);
+        && t.values().hasOnly([1, 2, 3, 4]);
     }
     // Beside the shared profile (js/app/flex-share.js), in its own documents so the profile stays under the expression limit.
     match /benchFlex/{uid} {

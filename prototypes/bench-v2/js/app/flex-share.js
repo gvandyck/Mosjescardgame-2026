@@ -26,13 +26,12 @@
     return { pic: d.pic || '', frame: over ? '' : d.frame || '' };
   }
 
-  const PUBLIC_TOP = 3;
+  const PUBLIC_TOP = 4;   // Platina: firestore.rules validCabinet allows tier 4 since 20 Dec
   function summary(p) {
     const w = Shop().worn(p), flex = p.flex || {}, own = (flex.own || {})[w.pic];
     const hide = !!(flex.trophies && flex.trophies.hideMos), tro = global.MosjesTrophies ? global.MosjesTrophies.fold(flex.trophies) : Object.assign({}, flex.trophies);   // hidden Gouden Mos: friends get no Mos
     delete tro.hideMos;
-    // The database rules let friends' copies hold tiers 1-3 only (firestore.rules validCabinet), so a Platina shows them
-    // Goud until those rules allow 4 (20 Dec). Raise PUBLIC_TOP to 4 together with that rules deploy.
+    // Never more than the database rules let friends' copies hold (firestore.rules validCabinet).
     Object.keys(tro).forEach((k) => { if (tro[k] > PUBLIC_TOP) tro[k] = PUBLIC_TOP; });
     return { pic: w.pic, frame: w.frame, picNo: (own && own.no) || 0, sleeve: w.sleeve, mat: w.mat,
       trophies: tro, mos: hide ? 0 : flex.mos || 0, slots: Shop().slots(p), updatedAt: paidFrom(p, w.frame) || Date.now() };
