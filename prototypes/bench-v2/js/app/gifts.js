@@ -58,6 +58,9 @@
     // Gandalf, 18 Dec: "give gandalf 200k" (his own account, named Gandalf). Added on top, once.
     { id: 'gandalf-200000-18dec', coins: 200000, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
       text: 'Your present: +200000 coins!' },
+    // Gandalf, 20 Dec: "add 1m to gandoe" (his own account, named Gandalf). Added on top, once.
+    { id: 'gandalf-1000000-20dec', coins: 1000000, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
+      text: 'Your present: +1000000 coins!' },
     // Gandalf, 8 Dec, for the opening: "gift them a Random 10/10 card (unslabbed) in Wavey". Every account from before it.
     { id: 'golive-wavey-8dec', card: true, before: GOLIVE_BEFORE, match: () => true, big: 'Free gift from Gandoe!' },
     // Gandalf, 16 Dec: "give users 1 free fortune spin for the issues" (lost cards). Every account from before it, once.
