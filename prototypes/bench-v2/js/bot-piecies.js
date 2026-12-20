@@ -43,7 +43,9 @@
       case 'track-highscore': case 'minimap': return pl.deck.length >= 3 ? {} : null;
       case 'boosterpackkie': return pl.deck.length >= 4 && pl.hand.length <= 6 ? {} : null;
       case 'a-mili': return att && hpLeft(act) > 20 && !att.calc.ko && !att.calc.noDamage ? {} : null;
-      case 'straffoe': return hpLeft(act) > 20 && opp.active ? {} : null;
+      /* Doorroken (20 Dec 2026): heal the most hurt Mosje; the search keeps the chain going, so play even at low damage. */
+      case 'dikke-jonko': case 'affoe': return { target: most(ts, (m) => m.damage).uid };
+      case 'straffoe': { const t = most(ts, (m) => m.damage); return t && t.damage >= 10 && hpLeft(act) > 10 ? { target: t.uid } : null; }
       /* Only when there is something to protect: a tool, a Mosje that is nearly done, or damage still to come. */
       case 'afblijven': return E.mosjesOf(pl).some((m) => m.tools.length || m.endDamage || hpLeft(m) <= 30) ? {} : null;
       case 'mouse': case 'keyboard': return pl.bench.length < 3 && pl.deck.some((x) => E.def(x).kind === 'mosje' && E.def(x).type === 'Digital') ? {} : null;

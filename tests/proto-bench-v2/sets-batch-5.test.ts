@@ -14,10 +14,7 @@ describe('Batch 5: Substances', () => {
     expect(go(2)).toMatchObject({ damage: 10, boosts: [] });
     expect(go(3)).toMatchObject({ damage: 0, boosts: [['Dobbeltje', 60]] });
   });
-  it('Straffoe: 40 on their Active (19 Dec: was 60), 10 on yours', () => {
-    const s = play(board({ active: JEFF(), hand: ['straffoe'] }, { active: JEFF() }), 'straffoe');
-    expect([s.players[1].active.damage, s.players[0].active.damage]).toEqual([40, 10]);
-  });
+  // Straffoe changed on 20 Dec 2026 (Doorroken): doorroken.test.ts.
 });
 
 describe('Batch 5: the Jensen! chain', () => {

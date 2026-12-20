@@ -168,3 +168,10 @@ Older docs use older numbers. The table maps the numbers of the morning of 9 Dec
 | #148 | new | place | Perron |
 | #149 | new | place | Obby #1 |
 | #150 | new | place | Obby #2 |
+| #151 | new | piecie | Firewall |
+| #152 | #101 | substance | Dikke Jonko (moved 20 Dec: Doorroken) |
+| #153 | new | substance | Affoe (20 Dec: Doorroken) |
+| #154 | #129 | substance | Straffoe (moved 20 Dec: Doorroken) |
+
+**20 Dec 2026 (Doorroken, Gandalf's pick):** Dikke Jonko, Affoe and Straffoe sit together at the end (#152–154). #101 and
+#129 stay empty; no other number moved. The test allows those two gaps.

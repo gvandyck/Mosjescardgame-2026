@@ -59,16 +59,31 @@
       else if (E.putDamage(s, a, 10, f.p)) log(s, f, E.nm(a) + ' takes 10 damage.');
     }
   };
+  /* Doorroken (Gandalf, 20 Dec 2026): one joint in three stages. Dikke Jonko → Affoe → Straffoe; each heals less and fetches
+     the next stage from the deck (the search above, filtered to one card name). Straffoe, the last bit: a die (like Kan het?!). */
+  const own = (s, p) => E.mosjesOf(s.players[p]);
+  const tgt = (s, f) => { const x = E.findMos(s, f.a.target); return x && x.mos; };
+  const healThenFetch = (label, n, next, nextName) => {
+    const fetch = search(nextName, label, (c) => c.id === next);
+    return {
+      check(s, p, res) { res.targets = own(s, p).map((m) => m.uid); return ''; },
+      run(s, f) {
+        const t = tgt(s, f);
+        if (t) log(s, f, E.nm(t) + ' heals ' + E.heal(t, n) + '.');
+        fetch.run(s, f);
+      },
+      after: fetch.after
+    };
+  };
+  P['dikke-jonko'] = healThenFetch('Dikke Jonko', 40, 'affoe', 'Affoe');
+  P['affoe'] = healThenFetch('Affoe', 20, 'straffoe', 'Straffoe');
   P['straffoe'] = {
-    check(s, p) {
-      if (!s.players[p].active) return 'No Active';
-      if (!opp(s, p).active) return 'Your opponent has no Active';
-      return E.handsOff(s, opp(s, p)) ? 'Afblijven!: their Mosjes can’t be touched' : '';
-    },
-    run(s, f) {
-      const t = opp(s, f.p).active, a = s.players[f.p].active;
-      if (E.putDamage(s, t, 40, f.p)) log(s, f, E.nm(t) + ' takes 40 damage.');   // 19 Dec 2026: was 60
-      if (E.putDamage(s, a, 10, f.p)) log(s, f, E.nm(a) + ' takes 10 damage.');
+    check(s, p, res) { if (!s.players[p].active) return 'No Active'; res.targets = own(s, p).map((m) => m.uid); return ''; },
+    run(s, f) { f.stage = 'kanhet'; E.rollDice(s, 1, 4, 'Straffoe'); },
+    after(s, f) {
+      const t = tgt(s, f), a = s.players[f.p].active;
+      if (E.hits(f)) { if (t) log(s, f, E.nm(t) + ' heals ' + E.heal(t, 10) + '.'); }
+      else if (a && E.putDamage(s, a, 10, f.p)) log(s, f, E.nm(a) + ' takes 10 damage.');
     }
   };
 

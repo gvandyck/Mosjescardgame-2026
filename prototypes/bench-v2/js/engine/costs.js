@@ -67,12 +67,7 @@
       E.log(s, "Ronald's Fles Fireman: " + E.nm(mos) + "'s attacks do +60 this turn.", { p });
       return 0;
     }
-    /* Dikke Jonko (19 Dec 2026): no heal now; 30 at the start of your next 3 turns (substance-ticks.js). */
-    if (energyInst.id === 'dikke-jonko' && E.isFriend(mos, ['Gandoe', 'West', 'Michelle', 'Chris', 'Cless'])) {
-      energyInst.left = E.SUB_TURNS;
-      E.log(s, 'Dikke Jonko: ' + E.nm(mos) + ' heals 30 at the start of your next ' + E.SUB_TURNS + ' turns.', { p });
-      return 0;
-    }
+    /* Dikke Jonko is a Piecie since 20 Dec 2026 (Doorroken, sets-piecies.js): no Energy code here. */
     const f = FANS[energyInst.id];
     if (!f) return 0;
     if (f.only && !E.isFriend(mos, f.only)) return 0;

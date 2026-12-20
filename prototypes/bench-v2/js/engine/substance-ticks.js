@@ -1,9 +1,9 @@
 /* Bench v2 engine: Substances that work over 3 turns (Gandalf, 19 Dec 2026).
    Larry, Stripje Bennies, Grammetje Pieter sit in m.subs (their own slot: not a tool, no limit); Malibu Cola is a tool;
-   Dikke Jonko is an Energy. Each card carries left = turns to go. At the start of your turn (after the draw) every one
+   (Dikke Jonko was an Energy here until 20 Dec 2026; now a one-off Piecie, sets-piecies.js.) Each card carries left = turns to go. At the start of your turn (after the draw) every one
    on your Mosjes works once (s.flow kind 'tick', one card at a time, dice through E.rollDice so DJ 80/20, Draaitafels-free
    rerolls and Je Weet Niet work like on any dice). After the 3rd time: Larry, Stripje, Grammetje go to the discard pile;
-   Malibu Cola at the end of that turn; Dikke Jonko stays as Energy and just stops healing. KO: everything to the discard pile. */
+   Malibu Cola at the end of that turn. KO: everything to the discard pile. */
 (function (E) {
   'use strict';
   E.SUB_TURNS = 3;
@@ -15,10 +15,6 @@
 
   /* What each one does per turn. dice: { need, label }; then run(s, p, m, c, f) uses f.dice. */
   const T = E.TICKS = {
-    'dikke-jonko': { run(s, p, m, c) {
-      if (!E.isFriend(m, ['Gandoe', 'West', 'Michelle', 'Chris', 'Cless'])) return;
-      heal(s, p, m, 30 + (E.placeIs(s, 'ronnies-kitchen') ? 30 : 0), c);
-    } },
     'malibu-cola': { run(s, p, m, c) { c.onTurn = s.turn; log(s, p, 'Malibu Cola: ' + E.nm(m) + '’s attacks do +30 this turn while it has damage' + left(c) + '.'); } },
     'stripje-bennies': { run(s, p, m, c) { hurt(s, p, m, 10, c); draw(s, p, c.left === E.SUB_TURNS ? 2 : 1, c); } },
     'larry-zegeltje': { dice: { need: 3, label: 'Larry' }, run(s, p, m, c, f) {

@@ -53,7 +53,6 @@
     });
     /* 19 Dec 2026: Substances working over 3 turns (substance-ticks.js). */
     (m.subs || []).forEach((c) => out.push(fact(E.def(c).text.replace(/^Put this on one of your Mosjes\. /, '') + ' · ' + c.left + ' turn' + (c.left > 1 ? 's' : '') + ' left', E.nm(c))));
-    m.energy.forEach((e) => { if (e.id === 'dikke-jonko' && e.left) out.push(fact('Heals 30 at the start of your turn · ' + e.left + ' turn' + (e.left > 1 ? 's' : '') + ' left', 'Dikke Jonko')); });
     if (m.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(m, ['Coert'])) out.push(fact('Takes 40 less damage from attacks', "Coert's Bong"));
     if (m.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(m, ['Gandoe'])) out.push(fact('Attacks do +30', 'Shadowboxen'));
     if (m.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(m, ['Chris'])) out.push(fact('Retreat costs 0', 'Perfect stepchart'));

@@ -57,10 +57,17 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - Tools stay through retreat and go to the discard pile when the Mosje is Knocked Out.
 
 ## 8b. Substances that work over 3 turns (19 Dec 2026)
-- **Larry, Stripje Bennies, Grammetje Pieter** go onto one of your Mosjes in their own spot (not a tool: no tool limit, Bong Hit Demolition can't hit them). **Malibu Cola** is a tool. **Dikke Jonko** is a Special Energy.
+- **Larry, Stripje Bennies, Grammetje Pieter** go onto one of your Mosjes in their own spot (not a tool: no tool limit, Bong Hit Demolition can't hit them). **Malibu Cola** is a tool. (Dikke Jonko was a Special Energy here until 20 Dec 2026; now a one-off Piecie, see 8c.)
 - At the **start of each of your next 3 turns** (after your draw) each one works once, on whatever spot its Mosje is (Active or Bank). Larry and Grammetje roll 1 die each time: DJ 80/20, Draaitafels-style rerolls and Je Weet Niet work on that die like on any dice. The tile shows an hourglass with the turns left.
-- After its 3rd turn: Larry, Stripje and Grammetje go to the discard pile; Malibu Cola at the end of that turn; Dikke Jonko stays as Energy and just stops healing (paid away earlier = its heal stops).
+- After its 3rd turn: Larry, Stripje and Grammetje go to the discard pile; Malibu Cola at the end of that turn.
 - The Mosje is Knocked Out: all of them go to the discard pile with its Energy and tools. Retreat: they stay.
+
+## 8c. Doorroken: one joint in three stages (20 Dec 2026)
+- **Dikke Jonko** (cost 2): Remove 40 damage from one of your Mosjes. Search your deck for an Affoe and put it in your hand. Shuffle your deck.
+- **Affoe** (cost 1): Remove 20 damage from one of your Mosjes. Search your deck for a Straffoe and put it in your hand. Shuffle your deck.
+- **Straffoe** (cost 0): Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 10 damage from one of your Mosjes.
+- Anyone can play them (no friend rule). Each is a one-off Piecie · Substance, max 2 per deck. The deck search shows only the named card; none left = nothing found, the deck is still shuffled.
+- Baffoe (from the 15 Dec "Blunt Set" plan) is dropped; it was never built.
 
 ## 9. Snelle (reactions)
 - Played from the hand **on the opponent's turn**, at the moment the card says. Pay the cost the same way (section 6).
