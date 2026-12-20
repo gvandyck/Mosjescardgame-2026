@@ -118,6 +118,45 @@ for (const [name, viewport, mobile] of SIZES) {
   });
 }
 
+// Gandalf, 20 Dec: "sort on 'needs changes' / 'has comments'"
+for (const [name, viewport, mobile] of SIZES) {
+  test(name + ': Needs changes and With notes filters (either), and Marked first', async ({ page }, info) => {
+    await page.setViewportSize(viewport);
+    await index(page);
+    const shown = () => page.locator('.ci-list tbody tr:visible').evaluateAll((l) => l.map((tr) => tr.dataset.id));
+    const nums = () => page.locator('.ci-list tbody tr').evaluateAll((l) => l.map((tr) => tr.querySelector('.ci-no').textContent));
+    const ticked = page.locator('.ci-ticked'), only = page.locator('.ci-only'), first = page.locator('.ci-first');
+    const all = await nums();
+    await row(page, 'jeffrey-strongman').locator('.ci-tick').click();
+    await row(page, 'protector').locator('.ci-tick').click();
+    await row(page, 'michelle-iron-tuk').locator('.ci-note-btn').click();
+    await page.locator('.ci-note-pop textarea').fill('attack too weak');
+    await page.locator('.ci-note-pop [data-c=yes]').click();
+    await expect(ticked).toHaveText('Needs changes (2)');
+    await expect(only).toHaveText('With notes (1)');
+
+    await ticked.click();
+    expect(await shown()).toEqual(['protector', 'jeffrey-strongman']);
+    await only.click();   // both on: either
+    expect(await shown()).toEqual(['protector', 'michelle-iron-tuk', 'jeffrey-strongman']);
+    await ticked.click();
+    expect(await shown()).toEqual(['michelle-iron-tuk']);
+    await only.click();
+    expect((await shown()).length).toBe(all.length);
+
+    await first.click();
+    const sorted = await nums();
+    expect(sorted.slice(0, 3)).toEqual(['#001', '#012', '#045']);
+    expect(sorted.slice(3)).toEqual(all.filter((n) => !['#001', '#012', '#045'].includes(n)));
+    await expect(first).toHaveAttribute('aria-pressed', 'true');
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.screenshot({ path: info.outputPath('marked-first.png') });
+    await first.click();
+    expect(await nums()).toEqual(all);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+}
+
 test('a normal player has no Card index, so no notes', async ({ page }) => {
   await page.evaluate(() => 0);
   await index(page, false);

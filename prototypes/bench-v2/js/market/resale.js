@@ -7,11 +7,14 @@
   const C = () => global.MosjesMarketConfig;
   /* The highest price you may ask a friend, so a listing can't be used to hand over a pile of coins. */
   const maxList = (price) => Math.max(C().minListPrice, Math.ceil(price * C().maxListShare));
-  /* A Trade offer at this moment. give / get: what each side sells for now. ok: it still stands; coins: what comes with it. */
+  /* A Trade offer at this moment. give / get: what each side sells for now. ok: it still stands; coins: what comes with it.
+     An offer made since 20 Dec carries its bonus (5–10%): card + coins may come to that much more than yours, never more
+     (so a price drop on your side doesn't hand out extra). An older offer has none: it keeps its old terms. */
   function settle(o, give, get) {
     const P = global.MosjesMarketPrices;
     const ok = get <= give && P.sellPart(o.get.grade, o.get.finish) <= P.sellPart(o.askGrade, o.askFinish);
-    return { ok, coins: ok ? Math.max(0, Math.min(o.coins, give - get)) : 0 };
+    const most = o.bonus ? Math.ceil(give * (1 + o.bonus)) : give;
+    return { ok, coins: ok ? Math.max(0, Math.min(o.coins, most - get)) : 0 };
   }
 
   global.MosjesResale = { maxList, settle };

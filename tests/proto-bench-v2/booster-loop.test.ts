@@ -112,7 +112,7 @@ describe('no free coins', () => {
       }
     })));
   });
-  it('Trade offers are no way around it: trading a slab on and on, then selling it, brings no more coins', () => {
+  it('Trade offers pay a small dime, never more: each one at most +10%, and the slab you end with never sells for more than the one you began with', () => {
     const g = game(21), O = g.ctx.MosjesMarketOffers, R = g.ctx.MosjesResale;
     const cards = g.Pr.cards(), value = (id: string, gr: number, f: string) => sellOf(g, id, gr, f);
     let traded = 0;
@@ -125,10 +125,12 @@ describe('no free coins', () => {
         if (!o) break;
         const deal = R.settle(o, value(slab.cardId, slab.grade, slab.finish), value(o.get.cardId, o.get.grade, o.get.finish));
         expect(deal.ok).toBe(true);
+        const give = value(slab.cardId, slab.grade, slab.finish), get = value(o.get.cardId, o.get.grade, o.get.finish);
+        expect(get + deal.coins).toBeLessThanOrEqual(Math.ceil(give * 1.10));   // 20 Dec: 5–10% more, no more than that
         coins += deal.coins; traded++;
         slab = { id: 'b' + i, cardId: o.get.cardId, grade: o.get.grade, finish: o.get.finish };
       }
-      expect(coins + value(slab.cardId, slab.grade, slab.finish)).toBeLessThanOrEqual(worth);
+      expect(value(slab.cardId, slab.grade, slab.finish)).toBeLessThanOrEqual(worth);
     }
     expect(traded).toBeGreaterThan(500);
   });

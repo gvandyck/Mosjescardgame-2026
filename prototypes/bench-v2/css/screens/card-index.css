@@ -2,7 +2,8 @@
    The art keeps its own shape, so it shows whole (2:3 until it has loaded). Phone: art left, kind, type and rarity on a second line under the name. */
 .ci-page { gap: 12px; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 .ci-find { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.ci-find .ci-only { min-height: 44px; padding: 0 16px; font-size: 14px; white-space: nowrap; }
+.ci-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ci-chips .chip { min-height: 44px; padding: 0 16px; font-size: 14px; white-space: nowrap; }
 .ci-search { flex: 1 1 240px; width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 14px; border: 1px solid var(--ui-line); border-radius: 12px;
   background: var(--ui-panel-strong); color: var(--ui-text); font: 500 16px/1.2 var(--font-body); }
 .ci-list { padding: 6px 12px; }
@@ -21,7 +22,7 @@
 /* "Needs changes" (17 Dec) and "Note" (20 Dec): buttons of the one button set (.btn; on = [aria-pressed=true], css/mosjes-ui.css),
    only sized here. The box gets its check when ticked; a card with a note shows it under its name. */
 .ci-list td.ci-check { width: 1%; }
-.ci-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ci-acts { display: flex; flex-wrap: nowrap; gap: 8px; }
 .ci-tick, .ci-note-btn { padding: 0 14px 0 10px; font-size: 13px; white-space: nowrap; }
 .ci-tick i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--seg-track); }
 .ci-tick svg, .ci-note-btn svg, .czoom-act svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -56,8 +57,9 @@
   .ci-list td.ci-check { grid-column: 2 / -1; grid-row: 4; width: auto; padding-top: 8px; }   /* under the picture: both buttons on one line */
   .ci-copy { width: 100%; }
   .ci-search { flex-basis: 100%; }
-  .ci-find .ci-only { flex: 1; }
-  .ci-acts { gap: 6px; }
+  .ci-chips { flex: 1 1 100%; }
+  .ci-chips .chip { flex: 1 1 auto; justify-content: center; padding: 0 12px; }
+  .ci-acts { flex-wrap: wrap; gap: 6px; }
   .ci-tick, .ci-note-btn { padding: 0 10px 0 8px; gap: 6px; }
 }
 

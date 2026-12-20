@@ -66,7 +66,8 @@ async function greedy(days: number, seed: number) {
     if (mine.length && h % 9 === 0 && (await M.undoBuy(mine[mine.length - 1].id)).coins != null) { seen.undone++; mine.pop(); }
     for (const s of mine) if ((await M.quickSell(s.id)).coins != null) seen.sold++;
     seen.worst = Math.max(seen.worst, me().coins - coins);
-    /* Trade offers, from a vault of four: what you get (slab + coins) never sells for more than what you give. */
+    /* Trade offers, from a vault of four: what you get (slab + coins) sells for at most 10% more than what you give
+       (20 Dec: offers pay a small dime; only 1–2 a week, so no money machine). */
     if (h % 24 === 0) {
       for (let i = me().slabs.length; i < 4; i++) give({ cardId: Pr.cards()[(h + i * 7) % Pr.cards().length].id, grade: [8, 9, 9.5, 10][i % 4] });
       for (const o of (await M.getTradeOffers()).offers) {
@@ -75,7 +76,7 @@ async function greedy(days: number, seed: number) {
         const r = await M.acceptTrade(o.id);
         if (!r.slab) continue;
         seen.traded++;
-        expect(me().coins - before + (await M.quote(r.slab.id)).sell).toBeLessThanOrEqual(had);
+        expect(me().coins - before + (await M.quote(r.slab.id)).sell).toBeLessThanOrEqual(Math.ceil(had * 1.10));
       }
     }
   }

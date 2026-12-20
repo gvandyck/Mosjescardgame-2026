@@ -129,8 +129,9 @@
     },
 
     /* ---------- Trade offers (section 7) ---------- */
-    // valueRange: what you get (card + coins) sells for this part of what yours sells for
-    trades: { perCycle: [1, 2], days: 1, valueRange: [0.85, 1.0], gradeSteps: [-0.5, 0, 0.5], nearestCards: 5 },
+    // valueRange: the card you get sells for this part of what yours sells for; bonus: card + coins come to 5–10% MORE than
+    // yours (Gandalf, 20 Dec: "boost the profits a bit so you at least make a small dime"), random per offer
+    trades: { perCycle: [1, 2], days: 1, valueRange: [0.85, 1.0], bonus: [0.05, 0.10], gradeSteps: [-0.5, 0, 0.5], nearestCards: 5 },
 
     /* ---------- history ---------- */
     historyEveryHours: 6,                    // one point of the 7-day line every 6 hours
