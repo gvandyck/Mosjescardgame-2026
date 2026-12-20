@@ -162,14 +162,14 @@ Digital · 130 HP *(balance 2 Dec, was 110)* · weak to Physical (+20) · retrea
 *Art: none yet. New 1 Dec: Jeffrey plays MapleStory.*
 
 - **Scroll Gokken** (D): Roll 1 die. 4+: this Mosje's attacks do +30 during your next turn.
-- **Bossen** (D any any): 80 *(balance 2 Dec, was 60)*
+- **Bossen** (D any any): 80. Discard 1 Energy from this Mosje. *(balance 2 Dec, was 60; discard 20 Dec)*
 
 ### Cless, The Grinder · NEW
 Digital · 110 HP *(balance 2 Dec, was 90)* · weak to Physical (+20) · retreat 2 · ★ Rare · draft, not in the deck
 *Art: none yet. New 1 Dec: Cless is the highest level of the group in MapleStory.*
 
-- **Grinden** (D): 30. Attach 1 Basic Energy from your discard pile to this Mosje.
-- **Hoogste Level** (D any any): 90 *(balance 2 Dec, was 70 and Grinden 10)*
+- **Grinden** (D): 20. Attach 1 Basic Energy from your discard pile to this Mosje. *(was 30, 20 Dec)*
+- **Hoogste Level** (D any any): 90. Discard 1 Energy from this Mosje. *(balance 2 Dec, was 70 and Grinden 10; discard 20 Dec)*
 
 ### Chris, The Beatmaker · NEW
 Creative · 100 HP *(balance 2 Dec, was 80)* · weak to Digital (+20) · retreat 1 · ★ Rare · draft, not in the deck

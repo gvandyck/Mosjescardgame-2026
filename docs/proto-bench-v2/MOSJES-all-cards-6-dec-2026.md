@@ -132,8 +132,8 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 *#13 · Rare · in starter: Gamekamer ×1*
 
 - **Digital** · 110 HP · weak to Physical (+20) · retreat 2
-- **Grinden** [D]: 30. Attach 1 Basic Energy from your discard pile to this Mosje.
-- **Hoogste Level** [D ★ ★]: 90
+- **Grinden** [D]: 20. Attach 1 Basic Energy from your discard pile to this Mosje.
+- **Hoogste Level** [D ★ ★]: 90. Discard 1 Energy from this Mosje.
 
 ### Chris, The Beatmaker
 
@@ -198,7 +198,7 @@ Rarity in boosters: 18 Common, 32 Uncommon, 23 Rare. Starter decks: Sterke Jonge
 
 - **Digital** · 130 HP · weak to Physical (+20) · retreat 2
 - **Scroll Gokken** [D]. Roll 1 die. 4+: this Mosje's attacks do +30 during your next turn.
-- **Bossen** [D ★ ★]: 80
+- **Bossen** [D ★ ★]: 80. Discard 1 Energy from this Mosje.
 
 ### Aad, The Master Key
 

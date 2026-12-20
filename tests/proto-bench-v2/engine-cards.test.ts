@@ -97,6 +97,12 @@ describe('New Mosjes', () => {
     expect(k.players[1].bench).toHaveLength(0);   // 65 + 5 = 70: Knocked Out
     expect(k.players[0].ko).toHaveLength(1);
   });
+  it('Cless, The Grinder: Hoogste Level 90; Jeffrey, The Maple: Bossen 80; both discard 1 Energy from themselves (20 Dec)', () => {
+    const c = attack(board({ active: mos('cless-grinder', ['D', 'D', 'D']) }, { active: mos('jeffrey-strongman') }), 1);
+    expect([c.players[1].active.damage, c.players[0].active.energy.length]).toEqual([90, 2]);
+    const j = attack(board({ active: mos('jeffrey-maple', ['D', 'D', 'D', 'D']) }, { active: mos('jeffrey-strongman') }), 1);
+    expect([j.players[1].active.damage, j.players[0].active.energy.length]).toEqual([80, 3]);
+  });
   it('Martin: Vol Gas does 80 and discards 1 Energy from Martin', () => {
     const s = attack(board({ active: mos('martin-precision-driver', ['D', 'D', 'D']) }, { active: mos('jeffrey-strongman') }), 1);
     expect(s.players[1].active.damage).toBe(80);
@@ -167,6 +173,7 @@ describe('New Mosjes', () => {
     expect(E.attackInfo(s, 0)[1].calc.total).toBe(80 + 30);   // Bossen 80 (balance 2 Dec)
     const g = attack(board({ active: mos('cless-grinder', ['D']), discard: ['energy-digital'] }, { active: mos('jeffrey-strongman') }), 0);
     expect(g.players[0].active.energy).toHaveLength(2);
+    expect(g.players[1].active.damage).toBe(20);   // Grinden 20 (was 30, 20 Dec)
   });
   it('Ronald, The Master Chef: Even Prepjes attaches Ronald Kip from the deck and heals', () => {
     const s = attack(board({ active: mos('ronald-master-chef', ['P'], 70), deck: ['gym', 'ronald-kip'] }, { active: mos('jeffrey-strongman') }), 0);

@@ -113,7 +113,7 @@
       }
       case 'Muurtje Over': if (pl.bench.length) { const t = benchT(pl.bench); E.swapActive(pl, t.uid); E.log(s, E.nm(att) + ' switches with ' + E.nm(t) + '.', { p }); E.movedUp(s, p, t); } break;
       case 'Over Alle Daken': if (hit) { att.shieldOn = s.turn + 1; E.log(s, 'Over Alle Daken: no damage from attacks on ' + E.nm(att) + ' next turn.', { p }); } break;
-      case 'Vol Gas': case 'Lichten Uit':   // discard 1 Energy from this Mosje (Lichten Uit: was a 1-turn lock, Gandalf 20 Dec)
+      case 'Vol Gas': case 'Lichten Uit': case 'Hoogste Level': case 'Bossen':   // discard 1 Energy from this Mosje (Gandalf, 20 Dec: the big hits)
         if (att.energy.length) { const en = att.energy.splice(E.worstEnergy(att), 1)[0]; pl.discard.push(en); E.log(s, key + ': ' + E.nm(att) + ' discards ' + E.nm(en) + '.', { p }); }
         break;
       case 'Checklist': case 'Beatje Maken': { const n = E.draw(s, p, 2); E.log(s, pl.name + ' draws ' + n + '.', { p }); break; }
