@@ -10,7 +10,10 @@ const ctx: any = vm.createContext({ Date, Math });
 ctx.globalThis = ctx;
 ctx.window = ctx;
 ctx.MosjesSave = {};
-ctx.MosjesCopies = { add: (p: any, id: string, finish: string) => { (p.copies[id] ||= []).push({ finish }); } };
+ctx.MosjesCopies = {
+  add: (p: any, id: string, finish: string) => { const c: any = { finish }; (p.copies[id] ||= []).push(c); return c; },
+  scoresFor: (g: number) => ({ print: g, edges: g, corners: g, surface: g })   // a wheel card is always Mint 10 (20 Dec)
+};
 for (const f of ['sinks-config', 'ledger', 'wheel-rules', 'wheel']) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/app/' + f + '.js'), 'utf8'), ctx, { filename: f + '.js' });
 }
@@ -95,7 +98,7 @@ describe('Daily spin: once a day, the streak, the ledger', () => {
     expect(p.coins).toBe(100 + 7350 + 500);
     expect(inside(p.ledger.days[day])).toEqual({ in: 7850, out: 0, by: { spin: 7850 } });
     expect(inside(p.packs)).toEqual({ 'obby-crew': 5, duure: 2 });
-    expect(inside(p.copies)).toEqual({ 'dj-8020': [{ finish: 'confetti' }] });
+    expect(inside(p.copies)).toEqual({ 'dj-8020': [{ finish: 'confetti', scores: { print: 10, edges: 10, corners: 10, surface: 10 } }] });
   });
   it('the 7th day in a row gives 3 free Duure packs on top; a missed day starts again', () => {
     const p = player();

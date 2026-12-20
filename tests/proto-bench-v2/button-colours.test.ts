@@ -59,7 +59,8 @@ const isButton = (sel: string) => splitTop(sel, /,/).some((one) => {
 /* Not a button colour but a meaning, on purpose (keep this list short, and say why). */
 const ALLOW = [
   'screens/deck.css | .cond-copies .chip.in-deck | box-shadow',            // mint ring = this copy is in your deck (a marker, not the button)
-  'screens/slabs.css | .seal-panel .chip.in-deck:not(.on) | background',   // the same "in your deck" marker as a mint fill (Gandalf, 17 Dec)
+  'screens/slabs.css | .seal-panel .chip.in-deck:not(.on) | background',
+  'screens/deck.css | .cond-copies .chip.in-deck:not(.on) | background',   // the same mint fill on the deck screen, no outline (19 Dec)   // the same "in your deck" marker as a mint fill (Gandalf, 17 Dec)
 ];
 const PROPS = /(?:^|;)\s*(background(?:-color)?|color|border(?:-color)?|box-shadow)\s*:\s*([^;]+)/g;
 const OK = /^(none|transparent|inherit|initial|unset|currentColor|0)$|^var\(--(btn|seg)-[\w-]+\)$/i;

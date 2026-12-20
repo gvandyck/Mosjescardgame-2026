@@ -44,7 +44,7 @@ describe('the web manifest', () => {
 
   it('is called Mosjes, opens the game and keeps the normal browser (Google sign-in uses a pop-up)', () => {
     const m = read();
-    expect([m.name, m.short_name, m.display]).toEqual(['Mosjes', 'Mosjes', 'browser']);
+    expect([m.name, m.short_name, m.display]).toEqual(['Mosjes Card Game', 'Mosjes', 'browser'])   // full name since 20 Dec (the game is called Mosjes Card Game); the home-screen label stays Mosjes;
     expect(path.resolve(path.dirname(at), m.start_url, 'index.html')).toBe(path.join(GAME, 'index.html'));
   });
   it('has 192 and 512 icons plus a maskable one, each the size it says', () => {

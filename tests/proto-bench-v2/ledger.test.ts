@@ -74,7 +74,8 @@ describe('every coin change goes through the ledger', () => {
     const bad: string[] = [];
     files(path.join(ROOT, 'js')).filter((f) => f.endsWith('.js') && !f.endsWith('ledger.js')).forEach((f) => {
       fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
-        const text = line.replace('total.coins += r.coins;', '');   // loose-fire.js: a tally for the screen, not a player
+        const text = line.replace('total.coins += r.coins;', '')   // loose-fire.js: a tally for the screen, not a player
+          .replace('r.coins += a.coins || 0;', '');               // vault-sell-run.js: the same, a run's tally (the market wrote the coins)
         const direct = /(\.coins|\[['"]coins['"]\])\s*([-+*/]?=)(?!=)/.test(text);
         const saved = /Save\.update\(.*\bcoins:(?!\s*p\.coins\b)/.test(text);
         if (direct || saved) bad.push(path.relative(ROOT, f) + ':' + (i + 1) + '  ' + line.trim());
