@@ -69,6 +69,11 @@ until Gandalf says so.
 - Places (3): Arcade · #Woonkamer · Silverstone (DDR arcade)
 - Piecies (12): Te Hard Gaan · Kleine Taks · Super Saiyan Mos · Harde Didde · Stookerino · Shhh, popo komt! · TemPiecie · Jantje Jantje... · Slecht Gezet · Dikke Taks · Dubbele Dosis · Afblijven!
 
+## Even again (Gandalf, 20 Dec 2026)
+After Affoe (Doorroken) went into Eclipse and other cards into Frosty, the packs were 76 vs 78. **Ff Haaltje Nemen** (a
+Substance Snelle) moved from Frosty to Eclipse, next to the other Substances: now **77 and 77**, 15 Mosjes each. Frosty
+keeps the whole counter chain. A test keeps the two packs at most 1 card apart with the same number of Mosjes.
+
 ## Checks
 - Every card is in exactly one of Black / Frost (except the 3 Basic Energy and The Protector), and Gold holds all.
   Add a test that fails when a new card is in no pack.

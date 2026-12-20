@@ -28,6 +28,13 @@ describe('Three boosters', () => {
     });
     expect(Math.abs(e.length - f.length)).toBeLessThanOrEqual(5);
   });
+  it('Eclipse and Frosty are even (Gandalf, 20 Dec 2026): same size (at most 1 apart), same number of Mosjes', () => {
+    const e = pack('obby-crew').cards, f = pack('frosty').cards;
+    expect(Math.abs(e.length - f.length)).toBeLessThanOrEqual(1);
+    const mosjes = (l: string[]) => deck.cards.filter((c: any) => c.kind === 'mosje' && l.includes(c.id)).length;
+    expect(mosjes(e)).toBe(mosjes(f));
+    expect(e).toContain('ff-haaltje-nemen');   // moved from Frosty on 20 Dec: a Substance, so with the Substances in Eclipse
+  });
   it('Duure holds all cards (no list); a Mosje set stays whole in one pack', () => {
     expect(pack('duure').cards).toBeUndefined();
     const e = pack('obby-crew').cards;
