@@ -7,6 +7,9 @@
 (function (global) {
   'use strict';
   const EVERY = 3000, FIRST = 'protector';
+  /* Gandalf, 20 Dec: "make them wavey/confetti etc, random! more fun": every card a random shiny finish, new on every visit. */
+  const FINISHES = ['holo', 'confetti', 'wavey', 'dubbel'];
+  const finish = () => FINISHES[Math.floor(Math.random() * FINISHES.length)];
 
   function cards() {
     const P = global.MOSJES_PACKS, top = P.rarities.slice().sort((a, b) => b.rank - a.rank)[0].id;
@@ -19,7 +22,7 @@
     const art = (c) => (global.UI && global.UI.art ? global.UI.art(c) : c.art);
     return '<div class="bc" role="region" aria-roledescription="carousel" aria-label="The rarest cards"><ul class="bc-stage">' +
       list.map((c, i) => '<li class="bc-card' + (i ? '' : ' on') + '"' + (i ? ' aria-hidden="true"' : '') + '>' +
-        global.MosjesCards.renderCard(c, { art: art(c), width: 'var(--bc-w)' }) + '</li>').join('') + '</ul></div>';
+        global.MosjesCards.renderCard(c, { art: art(c), width: 'var(--bc-w)', finish: finish() }) + '</li>').join('') + '</ul></div>';
   }
   function mount(root) {
     const box = root.querySelector('.bc');
@@ -38,6 +41,7 @@
         li.style.setProperty('--ad', Math.abs(d));
         li.style.setProperty('--sd', Math.sign(d));
         li.classList.toggle('on', d === 0);
+        li.firstElementChild.classList.toggle('anim', d === 0 && !still);   // only the big card's shine moves by itself
         li.classList.toggle('far', Math.abs(d) > 5);
         li.setAttribute('aria-hidden', String(d !== 0));
       });
