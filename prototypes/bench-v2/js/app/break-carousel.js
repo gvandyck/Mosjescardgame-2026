@@ -27,16 +27,22 @@
     const items = Array.from(box.querySelectorAll('.bc-card'));
     const still = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let at = 0, hover = false, x0 = null, timer = 0;
-    function show(to, back) {
-      const was = at;
-      at = (to + items.length) % items.length;
+    /* Every card gets its place in the row: 0 = the big one in the middle, -1/1 its smaller neighbours, and so on. */
+    const n = items.length;
+    function show(to) {
+      at = (to + n) % n;
       items.forEach((li, i) => {
-        li.classList.toggle('on', i === at);
-        li.classList.toggle('out', i === was && was !== at);
-        li.classList.toggle('back', !!back);
-        li.setAttribute('aria-hidden', String(i !== at));
+        let d = (i - at + n) % n;
+        if (d > n / 2) d -= n;
+        li.style.setProperty('--d', d);
+        li.style.setProperty('--ad', Math.abs(d));
+        li.style.setProperty('--sd', Math.sign(d));
+        li.classList.toggle('on', d === 0);
+        li.classList.toggle('far', Math.abs(d) > 5);
+        li.setAttribute('aria-hidden', String(d !== 0));
       });
     }
+    show(0);
     const restart = () => {
       global.clearInterval(timer);
       if (still) return;
@@ -50,9 +56,9 @@
     box.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
     box.addEventListener('pointerup', (e) => {
       if (x0 === null) return;
-      const dx = e.clientX - x0;
+      const dx = e.clientX - x0, side = e.target.closest('.bc-card:not(.on)');
       x0 = null;
-      show(dx > 40 ? at - 1 : at + 1, dx > 40);
+      show(Math.abs(dx) > 40 ? at - Math.sign(dx) : side ? items.indexOf(side) : at + 1);   // a tap on a small card brings that one
       restart();
     });
     restart();

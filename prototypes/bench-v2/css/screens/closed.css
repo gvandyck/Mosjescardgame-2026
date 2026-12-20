@@ -24,12 +24,12 @@
    As big as fits under the countdown: never taller than the space left on a 1920x1080 screen or a phone. */
 .closed-page:has(.bc) { padding-top: 16px; padding-bottom: 16px; gap: 0; }
 .closed-page:has(.bc) .closed-card { padding: 22px 24px; gap: 8px; }
-.bc { --bc-w: clamp(150px, min(64vw, calc((100dvh - 470px) * 5 / 7)), 330px); margin-top: 18px; width: 100%; overflow-x: clip; overflow-y: visible; touch-action: pan-y; cursor: pointer; user-select: none; }
+.bc { --bc-w: clamp(150px, min(64vw, calc((100dvh - 470px) * 5 / 7)), 330px); margin: 18px calc(50% - 50vw) 0; width: 100vw; overflow-x: clip; overflow-y: visible; touch-action: pan-y; cursor: pointer; user-select: none; }
 .bc-stage { position: relative; width: var(--bc-w); aspect-ratio: 5 / 7; margin: 0 auto; padding: 0; list-style: none; }
-.bc-card { position: absolute; inset: 0; opacity: 0; transform: translateX(45%) scale(.92); pointer-events: none;
-  transition: transform .6s var(--ease-land, cubic-bezier(.2, .8, .2, 1)), opacity .6s ease; }
-.bc-card.back { transform: translateX(-45%) scale(.92); }
-.bc-card.on { opacity: 1; transform: none; }
-.bc-card.out { opacity: 0; transform: translateX(-45%) scale(.92); }
-.bc-card.out.back { transform: translateX(45%) scale(.92); }
+/* The row: the big card in the middle, smaller ones on both sides (Gandalf, 20 Dec: "add the row of smaller cards to the
+   sides"). --d is the place in the row (js/app/break-carousel.js); far-away cards are invisible, so the loop never jumps in view. */
+.bc-card { position: absolute; inset: 0; z-index: calc(20 - var(--ad, 0));
+  transform: translateX(calc(var(--sd, 0) * (0.85 + (var(--ad, 0) - 1) * 0.64) * var(--bc-w))) scale(calc(1 - min(var(--ad, 0), 1) * .42));
+  opacity: calc(1 - var(--ad, 0) * .15); transition: transform .6s var(--ease-land, cubic-bezier(.2, .8, .2, 1)), opacity .6s ease; }
+.bc-card.far { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .bc-card { transition: none; } }
