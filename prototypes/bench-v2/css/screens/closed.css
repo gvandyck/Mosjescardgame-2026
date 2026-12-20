@@ -19,3 +19,16 @@
 .gift-card .btn { width: min(100%, 320px); border: 0; }
 @keyframes gift-in { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .gift-card { animation: none; } }
+
+/* The strip of rarest cards under the panel (js/app/break-carousel.js): moves slowly to the left and loops; edges fade out. */
+.bc { --bc-w: clamp(118px, 30vw, 168px); width: 100vw; overflow: hidden; margin: 22px calc(50% - 50vw) 0; padding: 6px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.bc-track { display: flex; gap: 14px; width: max-content; margin: 0; padding: 0; list-style: none; animation: bc-roll var(--bc-s, 99s) linear infinite; }
+.bc-card { flex: none; width: var(--bc-w); }
+.bc:hover .bc-track { animation-play-state: paused; }
+@keyframes bc-roll { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 7px)); } }
+@media (prefers-reduced-motion: reduce) {
+  .bc { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .bc-track { animation: none; }
+  .bc-card[aria-hidden] { display: none; }
+}

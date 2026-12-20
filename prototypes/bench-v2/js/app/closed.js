@@ -29,6 +29,7 @@
       '<h1 class="title">Take a break, people.</h1><p class="closed-sub">' + (paused ? 'We’re back at 09:00.' : 'We will be back shortly.') + '</p>' +
       '<p class="closed-count" role="timer" hidden></p>' +
       '<button type="button" class="btn primary closed-open" data-do="open" hidden>OPEN</button></section>' +
+      (global.MosjesBreakCarousel ? global.MosjesBreakCarousel.html() : '') +
       (paused ? '' : '<p class="closed-way">' + (email
         ? 'Signed in as ' + Shell.esc(email) + ' · <button type="button" class="closed-link" data-do="signout">Use another account</button>'
         : '<button type="button" class="closed-link" data-do="google">Owner sign-in</button>') + '</p>') + '</div>';
