@@ -45,7 +45,7 @@ function withDice(rolls: number[], fn: () => any) {
 describe('The card pool', () => {
   it('has all 46 new cards with a number, and a rarity in packs.json', () => {
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
-    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(127);   // + #153 Affoe (20 Dec)   // + #151 Firewall (19 Dec);   // card numbers per set since 9 Dec: see docs/proto-bench-v2/CARD-NUMBERS.md
+    expect(deck.cards.filter((c: any) => c.number > 25)).toHaveLength(127);   // + Affoe (20 Dec)   // + Firewall (19 Dec);   // card numbers per set since 9 Dec: see docs/proto-bench-v2/CARD-NUMBERS.md
     deck.cards.forEach((c: any) => expect(packs.rarity[c.id], c.id).toBeTruthy());
     deck.cards.filter((c: any) => c.kind === 'piecie').forEach((c: any) => expect(E.PIECIES[c.id], c.id).toBeTruthy());
   });
@@ -278,7 +278,7 @@ describe('New Piecies', () => {
     expect(E.isFriend(mos('martin-precision-driver'), ['West'])).toBe(true);
   });
   it('Malibu Cola (6 Dec): a tool for any type; 19 Dec: +30 during your next 3 turns, only while the Mosje has damage on it', () => {
-    expect(E.def('malibu-cola')).toMatchObject({ kind: 'piecie', cost: 1, number: 113 });
+    expect(E.def('malibu-cola')).toMatchObject({ kind: 'piecie', cost: 1, number: 112 });   // 112 since 20 Dec (no empty numbers)
     let s = board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['malibu-cola'] }, { active: mos('jeffrey-strongman') });
     const base = E.attackInfo(s, 0)[0].calc.total;
     s = play(s, 'malibu-cola', { target: s.players[0].active.uid, pay: [s.players[0].active.energy[1].uid] });   // cost 1
@@ -560,7 +560,7 @@ describe('Substance Piecies (7 Dec 2026)', () => {
 
   it('have their per-set numbers (9 Dec), Substance, with art', () => {
     const ids = ['larry-zegeltje', 'pot-of-weed', 'stripje-bennies', 'tikker', 'grammetje-pieter', 'sleutelpuntje'];
-    expect(ids.map((id) => E.def(id).number)).toEqual([122, 123, 124, 125, 126, 127]);   // 9 Dec sets plan: Substances are their own list
+    expect(ids.map((id) => E.def(id).number)).toEqual([121, 122, 123, 124, 125, 126]);   // -1 since 20 Dec (no empty numbers). 9 Dec sets plan: Substances are their own list
     ids.forEach((id) => {
       expect(E.def(id).subtype, id).toBe('Substance');
       expect(fs.existsSync(path.resolve(ROOT, '../..', E.def(id).art)), id).toBe(true);
@@ -664,7 +664,7 @@ describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
   };
 
   it('have their per-set numbers (9 Dec) and art', () => {
-    expect(MORE.map((id) => E.def(id).number)).toEqual([73, 114, 62, 115, 116, 117]);
+    expect(MORE.map((id) => E.def(id).number)).toEqual([73, 113, 62, 114, 115, 116]);   // 20 Dec: no empty numbers
     MORE.forEach((id) => expect(fs.existsSync(path.resolve(ROOT, '../..', E.def(id).art)), id).toBe(true));
   });
 
@@ -807,8 +807,8 @@ describe('Warm Kannetje Melk (7 Dec 2026)', () => {
     { active: mos('jeffrey-strongman', ['P', 'P', 'P']), bench: [mos('ming-natural')], ...extra });
   const milk = (s: any) => play(s, 'warm-kannetje-melk', { pay: s.players[0].active.energy.map((e: any) => e.uid) });
 
-  it('is number 118 with art', () => {
-    expect(E.def('warm-kannetje-melk').number).toBe(118);
+  it('is number 117 with art', () => {
+    expect(E.def('warm-kannetje-melk').number).toBe(117);   // 117 since 20 Dec (no empty numbers)
     expect(fs.existsSync(path.resolve(ROOT, '../..', E.def('warm-kannetje-melk').art))).toBe(true);
   });
   it('costs 2, puts 30 damage (18 Dec: was 10) on their Active and blocks its most expensive attack for their next turn only', () => {

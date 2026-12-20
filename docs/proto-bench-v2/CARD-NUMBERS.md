@@ -119,59 +119,63 @@ Older docs use older numbers. The table maps the numbers of the morning of 9 Dec
 | #099 | #050 | energy | Creative Energy |
 | #100 | #051 | energy | Kannetje Melk |
 | #101 | #052 | energy | Dikke Jonko |
-| #102 | #053 | piecie | Te Hard Gaan |
-| #103 | #054 | piecie | Kleine Taks |
-| #104 | #057 | piecie | Protein Shake |
-| #105 | #058 | piecie | Super Saiyan Mos |
-| #106 | #059 | piecie | Harde Didde |
-| #107 | #060 | piecie | Laat me chillen! |
-| #108 | #061 | piecie | Stookerino |
-| #109 | #062 | piecie | Shhh, popo komt! |
-| #110 | #063 | piecie | TemPiecie |
-| #111 | #064 | piecie | Jantje Jantje... |
-| #112 | #066 | piecie | Slecht Gezet |
-| #113 | #068 | piecie | Malibu Cola |
-| #114 | #075 | piecie | Broodje Döner |
-| #115 | #076 | piecie | Dikke Taks |
-| #116 | #077 | piecie | Dubbele Dosis |
-| #117 | #078 | piecie | Afblijven! |
-| #118 | #079 | piecie | Warm Kannetje Melk |
-| #119 | #055 | substance | Redbouleh |
-| #120 | #056 | substance | Kan het?! |
-| #121 | #065 | substance | Bong Hit Demolition |
-| #122 | #069 | substance | Larry |
-| #123 | #070 | substance | Pot of Weed |
-| #124 | #071 | substance | Stripje Bennies |
-| #125 | #072 | substance | Tikker |
-| #126 | #073 | substance | Grammetje Pieter |
-| #127 | #074 | substance | Sleutelpuntje |
-| #128 | new | substance | Dobbeltje (a Trick since 19 Dec; number kept) |
+| #101 | #053 | piecie | Te Hard Gaan |
+| #102 | #054 | piecie | Kleine Taks |
+| #103 | #057 | piecie | Protein Shake |
+| #104 | #058 | piecie | Super Saiyan Mos |
+| #105 | #059 | piecie | Harde Didde |
+| #106 | #060 | piecie | Laat me chillen! |
+| #107 | #061 | piecie | Stookerino |
+| #108 | #062 | piecie | Shhh, popo komt! |
+| #109 | #063 | piecie | TemPiecie |
+| #110 | #064 | piecie | Jantje Jantje... |
+| #111 | #066 | piecie | Slecht Gezet |
+| #112 | #068 | piecie | Malibu Cola |
+| #113 | #075 | piecie | Broodje Döner |
+| #114 | #076 | piecie | Dikke Taks |
+| #115 | #077 | piecie | Dubbele Dosis |
+| #116 | #078 | piecie | Afblijven! |
+| #117 | #079 | piecie | Warm Kannetje Melk |
+| #118 | #055 | substance | Redbouleh |
+| #119 | #056 | substance | Kan het?! |
+| #120 | #065 | substance | Bong Hit Demolition |
+| #121 | #069 | substance | Larry |
+| #122 | #070 | substance | Pot of Weed |
+| #123 | #071 | substance | Stripje Bennies |
+| #124 | #072 | substance | Tikker |
+| #125 | #073 | substance | Grammetje Pieter |
+| #126 | #074 | substance | Sleutelpuntje |
+| #127 | new | substance | Dobbeltje (a Trick since 19 Dec; number kept) |
 | #129 | new | substance | Straffoe |
-| #130 | #080 | snelle | Ff Haaltje Nemen |
-| #131 | #081 | snelle | Jensen! |
-| #132 | #082 | snelle | Aansteker |
-| #133 | #083 | snelle | Bodyguard |
-| #134 | #084 | snelle | Nog Niet Klaar |
-| #135 | #085 | snelle | Je Weet Niet |
-| #136 | #086 | snelle | Jammertje Gepakt! |
-| #137 | new | snelle | Frenssen! |
-| #138 | new | snelle | Blensen! |
-| #139 | new | snelle | Bijna Welloe |
-| #140 | new | snelle | Dubbele Temmings |
-| #141 | new | snelle | Gevalletje Klakkeloos |
-| #142 | #087 | place | Arcade |
-| #143 | #088 | place | Bank Chilling |
-| #144 | #089 | place | #Woonkamer |
-| #145 | #091 | place | Dooie Boel |
-| #146 | #092 | place | Zo is Natuur |
-| #147 | new | place | Silverstone |
-| #148 | new | place | Perron |
-| #149 | new | place | Obby #1 |
-| #150 | new | place | Obby #2 |
-| #151 | new | piecie | Firewall |
-| #152 | #101 | substance | Dikke Jonko (moved 20 Dec: Doorroken) |
-| #153 | new | substance | Affoe (20 Dec: Doorroken) |
-| #154 | #129 | substance | Straffoe (moved 20 Dec: Doorroken) |
+| #128 | #080 | snelle | Ff Haaltje Nemen |
+| #129 | #081 | snelle | Jensen! |
+| #130 | #082 | snelle | Aansteker |
+| #131 | #083 | snelle | Bodyguard |
+| #132 | #084 | snelle | Nog Niet Klaar |
+| #133 | #085 | snelle | Je Weet Niet |
+| #134 | #086 | snelle | Jammertje Gepakt! |
+| #135 | new | snelle | Frenssen! |
+| #136 | new | snelle | Blensen! |
+| #137 | new | snelle | Bijna Welloe |
+| #138 | new | snelle | Dubbele Temmings |
+| #139 | new | snelle | Gevalletje Klakkeloos |
+| #140 | #087 | place | Arcade |
+| #141 | #088 | place | Bank Chilling |
+| #142 | #089 | place | #Woonkamer |
+| #143 | #091 | place | Dooie Boel |
+| #144 | #092 | place | Zo is Natuur |
+| #145 | new | place | Silverstone |
+| #146 | new | place | Perron |
+| #147 | new | place | Obby #1 |
+| #148 | new | place | Obby #2 |
+| #149 | new | piecie | Firewall |
+| #150 | #101 | substance | Dikke Jonko (moved 20 Dec: Doorroken) |
+| #151 | new | substance | Affoe (20 Dec: Doorroken) |
+| #152 | #129 | substance | Straffoe (moved 20 Dec: Doorroken) |
 
-**20 Dec 2026 (Doorroken, Gandalf's pick):** Dikke Jonko, Affoe and Straffoe sit together at the end (#152–154). #101 and
-#129 stay empty; no other number moved. The test allows those two gaps.
+**20 Dec 2026 (Doorroken, Gandalf's pick):** Dikke Jonko, Affoe and Straffoe sit together at the end.
+
+**20 Dec 2026, later (Gandalf: "i dont want empty numbers in the count"):** the two empty numbers (#101 and #129) are closed.
+Every card after #101 moved up one, after #129 up two; the order did not change. So the numbers run #001–#152 with no gaps,
+the same as the 152 cards in "Cards collected". The table above shows the numbers after this change. No number gaps, ever:
+the test checks it.

@@ -48,9 +48,8 @@ const inSets = SETS.flat();
 
 describe('Bench card numbers per set', () => {
   it('numbers run #1 to the last card with no gaps or doubles', () => {
-    // 20 Dec 2026 (Doorroken): Dikke Jonko (#101) and Straffoe (#129) moved to the end next to Affoe; their old numbers stay empty.
-    const EMPTY = [101, 129];
-    const all = Array.from({ length: cards[cards.length - 1].number }, (_: any, i: number) => i + 1).filter((n) => !EMPTY.includes(n));
+    // 20 Dec 2026: no empty numbers, ever (Gandalf: "i dont want empty numbers in the count"). The last number = how many cards.
+    const all = Array.from({ length: cards.length }, (_: any, i: number) => i + 1);
     expect(cards.map((c: any) => c.number)).toEqual(all);
   });
   it('#001 The Protector, #002 DJ 80/20, then every Mosje with its key cards, in order', () => {
@@ -60,11 +59,11 @@ describe('Bench card numbers per set', () => {
     expect(cards.slice(inSets.length).filter((c: any) => c.kind === 'mosje').map((c: any) => c.id)).toEqual([]);
   });
   it('the loose cards follow: Energy, Piecies, Substances, Snelle, Places (9 Dec)', () => {
-    // Dobbeltje (a-mili, #128) stopped being a Substance on 19 Dec but keeps its number among them (numbers are on slabs).
+    // Dobbeltje (a-mili, #127) stopped being a Substance on 19 Dec but keeps its number among them (numbers are on slabs).
     const KEPT = ['a-mili'];
     const group = (c: any) => (c.kind === 'piecie' && (c.subtype === 'Substance' || KEPT.includes(c.id)) ? 'substance' : c.kind);
     const order = ['energy', 'piecie', 'substance', 'snelle', 'place'];
-    const groups = cards.slice(inSets.length).filter((c: any) => c.number <= 150).map(   // #151+ = loose cards added later, at the end (CARD-NUMBERS.md)
+    const groups = cards.slice(inSets.length).filter((c: any) => c.number <= 148).map(   // #149+ = loose cards added later, at the end (CARD-NUMBERS.md)
       (c: any) => order.indexOf(group(c)));
     expect(groups).toEqual(groups.slice().sort((a: number, b: number) => a - b));
   });

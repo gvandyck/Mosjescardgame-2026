@@ -23,8 +23,8 @@ describe('Doorroken: the cards', () => {
     expect(c('affoe').text).toBe('Remove 20 damage from one of your Mosjes. Search your deck for a Straffoe and put it in your hand. Shuffle your deck.');
     expect(c('straffoe').text).toBe('Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 10 damage from one of your Mosjes.');
   });
-  it('numbers #152–154 at the end, next to each other; all Common; Jonko and Straffoe keep their art, Affoe has none yet', () => {
-    expect(['dikke-jonko', 'affoe', 'straffoe'].map((id) => c(id).number)).toEqual([152, 153, 154]);
+  it('numbers #150–152 at the end (no empty numbers since 20 Dec), next to each other; all Common; Jonko and Straffoe keep their art, Affoe has none yet', () => {
+    expect(['dikke-jonko', 'affoe', 'straffoe'].map((id) => c(id).number)).toEqual([150, 151, 152]);
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
     expect(['dikke-jonko', 'affoe', 'straffoe'].map((id) => packs.rarity[id])).toEqual(['common', 'common', 'common']);
     expect(c('dikke-jonko').art).toBe('assets/piecie-art/Dikke Jonko.jpeg');
