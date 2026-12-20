@@ -7,11 +7,11 @@ import { describe, it, beforeAll, afterAll, beforeEach } from 'vitest';
 
 let env;
 const as = (uid) => env.authenticatedContext(uid, { email: uid + '@test.nl', email_verified: true }).firestore();
-/* The market clock stands on Wednesday 9 Dec 2026, 20:00 in Amsterdam (Daggoe's first evening), whatever today is. */
-const WED = Date.UTC(2026, 11, 9, 19), DAY = 86400000;
-const WEEK = Math.floor((Math.floor(WED / DAY) + 3) / 7);
+/* The market clock stands on Saturday 12 Dec 2026, 20:00 in Amsterdam (Daggoe is in town all weekend), whatever today is. */
+const SAT = Date.UTC(2026, 11, 12, 19), DAY = 86400000;
+const WEEK = Math.floor((Math.floor(SAT / DAY) + 3) / 7);
 const seed = (path, data) => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), path), data));
-const OFFSET = Math.round(WED - Date.now());   // one value: a player's write may not change the clock
+const OFFSET = Math.round(SAT - Date.now());   // one value: a player's write may not change the clock
 const world = (extra) => ({ v: 1, offset: OFFSET, lastTick: 1, heat: {}, bots: false, cert: 90000,
   dealIds: ['a', 'b'], trendPlan: { week: '2026-12-09#6', times: [] }, ...extra });
 const put = (uid, path, data) => setDoc(doc(as(uid), path), data);
@@ -73,7 +73,7 @@ describe('one player cannot stop the Market through the shared world', () => {
 
 describe('grade reports are numbers', () => {
   const SCORES = { centering: 9, corners: 9.5, surface: 10, print: 8, v: 3 };
-  const list = (id, scores) => put('mal', 'listings/' + id, { seller: 'mal', sellerName: 'Mal', price: 100, at: 1, ends: WED + DAY, status: 'open',
+  const list = (id, scores) => put('mal', 'listings/' + id, { seller: 'mal', sellerName: 'Mal', price: 100, at: 1, ends: SAT + DAY, status: 'open',
     slab: { id: 's', cardId: 'gym', grade: 9, finish: 'normal', ...(scores === undefined ? {} : { scores }) } });
   it('a listing with text or an impossible number in it is refused', async () => {
     await assertFails(list('a', { ...SCORES, corners: '<b>x</b>' }));
@@ -89,6 +89,6 @@ describe('grade reports are numbers', () => {
       return b.commit();
     };
     await assertFails(sale('zzzzzzzz'));
-    await assertSucceeds(sale(WED));
+    await assertSucceeds(sale(SAT));
   });
 });
