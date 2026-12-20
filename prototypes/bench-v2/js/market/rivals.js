@@ -23,7 +23,8 @@
     const after = N().list().filter((t) => t.id !== x.owner &&
       (t.type === 'flipper' || (t.type === 'rich' ? loud : t.type === 'collector' && N().wants(t, x.cardId, o.value))));
     if (!after.length) return null;
-    const t = after[Math.floor(o.rng() * after.length)], [lo, hi] = cfg().takeHours[loud ? 'big' : 'other'];
+    const ten = x.grade >= 10 && N().list().some((s) => s.id === x.owner) && cfg().takeHours.ten;   // a trader's 10 stays a while (20 Dec)
+    const t = after[Math.floor(o.rng() * after.length)], [lo, hi] = cfg().takeHours[ten ? 'ten' : loud ? 'big' : 'other'];
     return { rival: t.id, rivalName: t.name, takeAt: Math.round(o.from + (lo + o.rng() * (hi - lo)) * HOUR) };
   }
 

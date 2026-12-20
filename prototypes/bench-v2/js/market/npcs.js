@@ -43,9 +43,11 @@
       st.packed[t.id] = day;
       const best = Store.roll(pack.id, { noDubbel: true }).map((c) => ({ cardId: c.id, finish: c.finish, v: valueOf(c.id, 8, c.finish) })).sort((a, b) => b.v - a.v)[0];
       if (!best) return;
-      const g = Copies.rollGrade(rng, best.finish);   // a 10 stays a 10 (7 Dec: drop rates decide how rare it is)
+      /* A 10 about tenChance of the time (20 Dec: players hardly ever saw one): a roll that missed gets just enough of a second
+         chance, as a shiny Mosje from a Duure does (js/app/copies.js); foil minimum grades still hold. */
+      const scores = Copies.rollScores(rng, best.finish, 1, (cfg().tenChance || 0) * 100), g = Copies.gradeOf(scores);
       const inAt = Math.round(now - rng() * 2700000);   // some time in the last 45 minutes
-      out.push({ trader: t, slab: { cardId: best.cardId, finish: best.finish, grade: g, holo: best.finish !== 'normal', scores: Copies.scoresFor(g, rng), at: inAt, inAt } });
+      out.push({ trader: t, slab: { cardId: best.cardId, finish: best.finish, grade: g, holo: best.finish !== 'normal', scores, at: inAt, inAt } });
     });
     return out;
   }

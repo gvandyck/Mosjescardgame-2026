@@ -70,11 +70,12 @@
       on: true,
       holds: 6, keepDays: 5,                 // a trader opens no booster while it holds 6 slabs from the last 5 days
       boosterEveryDays: 1,                   // each opens a booster a day, at its own hour, and sells the best card
+      tenChance: 0.2,                        // that slab is a 10 about 1 in 5 (20 Dec, Gandalf: "a nice change to see a 10")
       replayHours: 48,                       // after a long quiet spell only the last 48 hours of boosters are played out
       /* A lively shelf (7 Dec, js/market/rivals.js): a rival eyes a slab and takes it when its time is up. */
       bigPrice: 1500,                        // "big" = grade 10, Confetti, Wavey, or this price: announced, always eyed
       eyeChance: 0.7,                        // other slabs get a rival this often
-      takeHours: { big: [2, 12], other: [6, 48] },
+      takeHours: { big: [2, 12], other: [6, 48], ten: [48, 96] },   // ten: a trader's 10 stays 2–4 days (20 Dec), so players see it
       topValue: 2000,                        // "rich" traders only eye slabs worth at least this
       /* [id, name, type, favourite friend]. The ids are also listed in firestore.rules. */
       traders: [

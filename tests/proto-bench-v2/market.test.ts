@@ -509,6 +509,30 @@ describe('the traders (Gandalf, 7 Dec): all pay the same and never run out of co
       expect(early.every((p: any) => p.slab.inAt <= morning && p.slab.inAt > morning - 3600e3)).toBe(true);
     } finally { delete ctx.MosjesStore; }
   });
+  it('a trader\'s booster slab is a 10 about 1 in 5 (20 Dec: "a nice change to see a 10"); foil minimum grades still hold', () => {
+    const fins = ['normal', 'holo', 'confetti', 'wavey'];
+    for (const fin of fins) {
+      let n = 0, tens = 0;
+      ctx.MosjesStore = { data: { packs: [{ id: 'booster', price: 100 }] }, roll: () => [{ id: 'gym', finish: fin }] };
+      const dice = rng(fins.indexOf(fin) + 5);   // one dice for all days (fresh seeds a day apart roll alike)
+      try {
+        for (let d = 0; d < 300; d++) {
+          const day = Date.parse('2026-12-02') + d * 86400e3 + 22.5 * 3600e3;
+          for (const p of N().pulls(N().state(null), [], (id: string, g: number, f: string) => Pr.live(id, g, f, 1, false), dice, day)) {
+            n++; if (p.slab.grade === 10) tens++;
+            expect(p.slab.grade).toBeGreaterThanOrEqual((CFG.finishMinGrade || {})[fin] || 1);
+            expect(ctx.MosjesCopies.gradeOf(p.slab.scores)).toBe(p.slab.grade);
+          }
+        }
+      } finally { delete ctx.MosjesStore; }
+      expect(n).toBeGreaterThan(1000);
+      const min = (CFG.finishMinGrade || {})[fin] || 0, odds = ctx.MosjesCopies.ODDS.filter((o: any) => o[0] >= min);
+      const own = odds.filter((o: any) => o[0] === 10)[0][1] / odds.reduce((a: number, o: any) => a + o[1], 0);   // a Wavey is a 10 more often already
+      const want = Math.max(0.2, own);
+      expect([fin, Math.abs(tens / n - want) < 0.03, tens / n]).toEqual([fin, true, expect.any(Number)]);
+    }
+    expect(CFG.npcs.tenChance).toBe(0.2);
+  });
   it('switched off: selling pays the same, the slab goes to the Market\'s own shelf', async () => {
     CFG.npcs.on = false;
     try {
@@ -555,9 +579,20 @@ describe('the swing (7 Dec: "bigger price swings, medium"), and the 7-day line',
 describe('rivals (Gandalf, 7 Dec: "suddenly another NPC maybe bought it"): a clock on the shelf', () => {
   const R = () => ctx.MosjesRivals;
   const slab = (o: any) => Object.assign({ cardId: 'kannetje-melk', grade: 10, finish: 'normal' }, o);
+  it('a trader\'s 10 stays on the shelf 2 to 4 days before a rival takes it (20 Dec: so players get to see one)', () => {
+    const left: number[] = [];
+    for (let i = 1; i < 60; i++) {
+      const e = R().eye(slab({ owner: 'bot:npc-finn', finish: ['normal', 'confetti', 'wavey'][i % 3] }), { value: 600, price: 720, from: 1000, rng: rng(i) });
+      expect(e.rival).not.toBe('bot:npc-finn');
+      left.push((e.takeAt - 1000) / 3600e3);
+    }
+    expect(Math.min(...left)).toBeGreaterThanOrEqual(48);
+    expect(Math.max(...left)).toBeLessThanOrEqual(96);
+    expect(CFG.npcs.takeHours.ten).toEqual([48, 96]);
+  });
   it('a big slab always gets a rival who is not its seller, 2 to 12 hours from now', () => {
     for (let i = 1; i < 40; i++) {
-      const e = R().eye(slab({ owner: 'bot:npc-finn' }), { value: 600, price: 720, from: 1000, rng: rng(i) });
+      const e = R().eye(slab({ owner: 'bot:npc-finn', grade: 9.5, finish: 'confetti' }), { value: 600, price: 720, from: 1000, rng: rng(i) });
       expect(e.rival).not.toBe('bot:npc-finn');
       expect(e.takeAt - 1000).toBeGreaterThanOrEqual(2 * 3600e3);
       expect(e.takeAt - 1000).toBeLessThanOrEqual(12 * 3600e3);
@@ -579,7 +614,9 @@ describe('rivals (Gandalf, 7 Dec: "suddenly another NPC maybe bought it"): a clo
     const before = await M.getNews(since);
     expect(before.hot.map((x: any) => x.id)).toEqual([it.id]);
     expect([before.sold, before.away.length]).toEqual([0, 0]);
-    await M.dev.jump(13 * 3600e3);
+    await M.dev.jump(47 * 3600e3);
+    expect((await M.getStock()).stock.length).toBe(1);   // a trader now sells it: a 10 stays at least 2 days (20 Dec)
+    await M.dev.jump(50 * 3600e3);
     expect((await M.getStock()).stock.length).toBe(0);
     const after = await M.getNews(since);
     expect([after.sold, after.away[0].buyerName, after.away[0].t]).toEqual([1, it.rivalName, it.takeAt]);
