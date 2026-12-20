@@ -9,12 +9,17 @@
   const S = global.MosjesSupply, F = global.MosjesFire;
   if (!F || !Save || Save.mode !== 'cloud') return;
   let others = null, stop = null, forUid = null, cache = null, at = 0, lastSig = null;
+  let paused = false, pausedFor = null;   // a hidden tab stops listening (js/app/cloud/tab-pause.js)
   let first = null, loading = null, loadingFor = null, loadedFor = null, wholeFor = null;   // first: the friends' counts answered
 
   function listen(uid) {
     if (stop) stop();
-    forUid = uid; others = null; cache = null;
+    const back = paused && pausedFor === uid;   // back from a pause: the friends' counts as last read stand in meanwhile
+    paused = false;
+    forUid = uid; cache = null;
+    if (!back) others = null;
     first = new Promise((res) => {
+      if (back) res();
       stop = F.fs().onSnapshot(F.col('benchSupply'), (snap) => {
         others = snap.docs.filter((d) => d.id !== uid).map((d) => d.data().counts || {});
         cache = null;
@@ -36,6 +41,10 @@
       (e) => { console.warn('[supply] market not loaded', e); loading = null; done(); });
     return loading;
   };
+  if (global.MosjesTabPause) {
+    global.MosjesTabPause.add('supply', () => { if (!stop) return; stop(); stop = null; paused = true; pausedFor = forUid; forUid = null; },
+      () => { if (paused && F.uid) listen(F.uid); });
+  }
   S.ready = () => !!(Save.cloud && Save.cloud.uid()) && loadedFor === Save.cloud.uid();
   S.complete = () => S.ready() && wholeFor === Save.cloud.uid() && !!others;
   S.watch = (fn) => { const off = F.onChange(fn); S.load(); return off; };

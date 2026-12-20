@@ -1,13 +1,13 @@
 // Counts Firestore document reads in a page, the way Google bills them (19 Dec 2026, "read less"): a test-only wrapper
 // around the Firebase Firestore module. Every document a snapshot delivers (the first answer: all of them; later: the changed
 // ones), every get, and every get inside a transaction is one read; an empty query answer is one read too.
-// count(page) → { n, by: { path: reads } } since the page loaded.
+// count(page) → { n, by: { path: reads }, live: listeners open now, open: { path: listeners } } since the page loaded.
 const V = '11.10.0', REAL = 'https://www.gstatic.com/firebasejs/' + V + '/firebase-firestore.js';
 
 const WRAP = `
 import * as R from '${REAL}?real';
 export * from '${REAL}?real';
-const c = (globalThis.__reads = globalThis.__reads || { n: 0, by: {} });
+const c = (globalThis.__reads = globalThis.__reads || { n: 0, by: {}, live: 0, open: {} });
 const add = (k, n) => { c.n += n; c.by[k] = (c.by[k] || 0) + n; };
 const name = (r) => (r && r.path) || (r && r._query && r._query.path && r._query.path.segments ? 'query:' + r._query.path.segments.join('/') : 'query:?');
 export function onSnapshot(ref, ...a) {
@@ -23,7 +23,10 @@ export function onSnapshot(ref, ...a) {
       return cb(s);
     };
   }
-  return R.onSnapshot(ref, ...a);
+  const k = name(ref), stop = R.onSnapshot(ref, ...a);
+  let on = true;
+  c.live++; c.open[k] = (c.open[k] || 0) + 1;
+  return () => { if (on) { on = false; c.live--; c.open[k]--; if (!c.open[k]) delete c.open[k]; } return stop(); };
 }
 export async function getDoc(r) { add(name(r), 1); return R.getDoc(r); }
 export async function getDocFromServer(r) { add(name(r), 1); return R.getDocFromServer(r); }
@@ -39,5 +42,5 @@ export function runTransaction(db, fn, o) {
 async function install(page) {
   await page.route(REAL, (route) => route.fulfill({ status: 200, contentType: 'application/javascript', body: WRAP }));
 }
-const count = (page) => page.evaluate(() => JSON.parse(JSON.stringify(globalThis.__reads || { n: 0, by: {} })));
+const count = (page) => page.evaluate(() => JSON.parse(JSON.stringify(globalThis.__reads || { n: 0, by: {}, live: 0, open: {} })));
 export { install, count };

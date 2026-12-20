@@ -56,11 +56,14 @@
      Firestore's own retry kicks in. Then try once more with fresh reads: it ends in "Someone was faster" or a clean retry. */
   F.act = async function (opts, reads, apply) {
     if (Date.now() < (F.restUntil || 0)) return { full: true, error: F.FULL };
-    let r = await once(opts, reads, apply);
-    if (r && r.full) F.restUntil = Date.now() + REST;
-    if (r && r.denied) r = await once(opts, reads, apply);
-    if (r && r.denied) delete r.denied;
-    return r;
+    F.acting = (F.acting || 0) + 1;   // a hidden tab does not pause meanwhile (js/app/cloud/tab-pause.js)
+    try {
+      let r = await once(opts, reads, apply);
+      if (r && r.full) F.restUntil = Date.now() + REST;
+      if (r && r.denied) r = await once(opts, reads, apply);
+      if (r && r.denied) delete r.denied;
+      return r;
+    } finally { F.acting--; }
   };
   async function once(opts, reads, apply) {
     try { await F.fresh(); } catch (e) { return { error: offline() ? 'You are offline. Buying and selling need a connection.' : 'The Market is not reachable right now.' }; }

@@ -60,13 +60,17 @@
     const uid = Save.cloud && Save.cloud.uid();
     if (!uid || !api()) return Promise.reject(new Error('Sign in first.'));
     if (F.ready && F.uid === uid) return F.ready;
-    stop();
+    if (F.paused && F.uid === uid) F.subs = [];   // back from a pause (js/app/cloud/tab-pause.js): keep what was read
+    else stop();
+    F.paused = false;
     F.uid = uid;
     const fs = F.fs(), waits = [];
+    /* Stopped before its first answer (a pause): it counts as answered, so nobody waits for ever. */
     const sub = (q, apply) => waits.push(new Promise((res, rej) => {
       let first = true;
-      F.subs.push(fs.onSnapshot(q, (snap) => { apply(snap); if (first) { first = false; res(); } changed(); },
-        (e) => { console.error('[market] live copy stopped', e); if (first) { first = false; rej(e); } }));
+      const u = fs.onSnapshot(q, (snap) => { apply(snap); if (first) { first = false; res(); } changed(); },
+        (e) => { console.error('[market] live copy stopped', e); if (first) { first = false; rej(e); } });
+      F.subs.push(() => { u(); if (first) { first = false; res(); } });
     }));
     /* The current deals, fetched by their ids in the world (6 Dec 2026: 5 a day; the newest-12-by-time query lost them
        after admin clock jumps + a Reset, when future-dated old deals filled the window). Re-listens when the ids change. */
@@ -87,14 +91,16 @@
     sub(fs.query(F.col('listings'), fs.where('seller', '==', uid)), (s) => { F.myListings = F.list(s, Clean().listing); });
     /* What the Weekend Trader still holds (js/market/ruil-fire.js). Never blocks the Market. */
     waits.push(new Promise((res) => {
-      F.subs.push(fs.onSnapshot(F.col('weekendHold'), (s) => { F.holds = F.list(s, Clean().hold); res(); changed(); },
-        (e) => { console.warn('[market] trader hold not readable', e); F.holds = []; res(); }));
+      const u = fs.onSnapshot(F.col('weekendHold'), (s) => { F.holds = F.list(s, Clean().hold); res(); changed(); },
+        (e) => { console.warn('[market] trader hold not readable', e); F.holds = []; res(); });
+      F.subs.push(() => { u(); res(); });
     }));
     /* Swap (js/market/swap-fire.js): what is up, the offers on yours and your own offers. Few documents, so always live.
        Nothing is filtered out: a held slab must always be able to come back. Never blocks the Market. */
     const extra = (q, apply) => waits.push(new Promise((res) => {
-      F.subs.push(fs.onSnapshot(q, (s) => { apply(s.docs.map((d) => F.named(Object.assign({}, d.data(), { id: d.id })))); res(); changed(); },
-        (e) => { console.warn('[market] swap not readable', e); F.swapDown = true; res(); }));
+      const u = fs.onSnapshot(q, (s) => { apply(s.docs.map((d) => F.named(Object.assign({}, d.data(), { id: d.id })))); res(); changed(); },
+        (e) => { console.warn('[market] swap not readable', e); F.swapDown = true; res(); });
+      F.subs.push(() => { u(); res(); });
     }));
     extra(F.col('swapPosts'), (l) => { F.swapPosts = l; });
     extra(fs.query(F.col('swapOffers'), fs.where('owner', '==', uid)), (l) => { F.swapIn = l; });
@@ -105,6 +111,15 @@
     });
     F.ready = Promise.all(waits).catch((e) => { F.ready = null; throw e; });
     return F.ready;
+  };
+  /* A hidden tab stops listening (js/app/cloud/tab-pause.js); what was read stays, F.start() listens again. */
+  F.pause = function () {
+    if (F.dropLive) F.dropLive();
+    if (!F.subs.length) return;
+    F.subs.forEach((u) => u());
+    F.subs = [];
+    F.ready = null;
+    F.paused = true;
   };
   F.start = F.light;   // js/market/fire-live.js: the whole live Market on the Market screens
 
