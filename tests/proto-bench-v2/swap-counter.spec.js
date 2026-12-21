@@ -230,3 +230,32 @@ test('both sides in a counter: he adds his own slab, I say yes', async ({ page }
   expect(s.c.slabs).toEqual([101, 102]);
   expect(errors).toEqual([]);
 });
+
+// Sort chips on both tabs (Gandalf, 21 Dec): Grade puts the highest grade first, a second tap turns it round.
+test('sort chips on the offer screen and the counter screen', async ({ page }) => {
+  const errors = await twoPlayers(page);
+  await page.evaluate(() => MarketService.swapPost('c1'));
+  await as(page, 'Gandalf');
+  await go(page, 'market-swap');
+  await page.locator('#screen [data-offer]').click();
+  const first = () => page.locator('#screen .tr-vault [data-slab]').first();
+  await page.locator('#screen [data-sort=grade]').click();
+  await expect(first()).toHaveAttribute('data-slab', 'g1');   // grade 9
+  await page.locator('#screen [data-sort=grade]').click();
+  await expect(first()).toHaveAttribute('data-slab', 'g4');   // grade 6, turned round
+  await page.locator('#screen [data-slab=g1]').click();
+  await page.locator('#screen [data-go-swap]').click();
+  await yes(page);
+  await expect(page.locator('.mk-msg')).toContainText('Offer sent');
+
+  await as(page, 'Coert');
+  await go(page, 'market-swap');
+  await page.locator('#screen [data-counter]').click();
+  await page.locator('#screen [data-sort=grade]').click();
+  await page.locator('#screen [data-sort=grade]').click();
+  // the slab already in the offer stays first; the rest lowest grade first
+  await expect(page.locator('#screen .tr-vault [data-slab]').nth(1)).toHaveAttribute('data-slab', 'g4');
+  await page.locator('#screen [data-tab=give]').click();
+  await expect(page.locator('#screen [data-sort]').first()).toBeVisible();
+  expect(errors).toEqual([]);
+});

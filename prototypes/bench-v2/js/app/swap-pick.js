@@ -71,11 +71,15 @@
   /* Both sides (21 Dec): making an offer, you may also ask for more of their slabs (the post's vault). */
   const sides = () => '<div class="seg sw-seg" role="tablist" aria-label="Which side">' + [['give', 'You give', st.ids.length], ['get', 'You get', st.more.length + 1]].map(([k, t, n]) =>
     '<button role="tab" data-side="' + k + '" aria-selected="' + (st.side === k) + '"' + (st.side === k ? ' class="on"' : '') + '>' + t + ' · ' + n + '</button>').join('') + '</div>';
-  const theirVault = () => (st.post.vault || []).filter((s) => global.MosjesClean.slab(s));
+  /* Sort (Gandalf, 21 Dec: "sorting buttons for the trade offer tabs, both of them"): the Vault's chips, on both sides. */
+  const CS = () => global.MosjesCollSort;
+  const sortBar = () => CS().bar(CS().VAULT_SORTS, st.sort.key, st.sort.turned);
+  const sortSlabs = (list) => CS().orderSlabs(list, st.sort.key, st.sort.turned);
+  const theirVault = () => sortSlabs((st.post.vault || []).filter((s) => global.MosjesClean.slab(s)));
   function theirs() {
     const list = theirVault();
     if (!list.length) return '<p class="glass sw-none">' + esc(st.post.ownerName) + ' has no other slabs to trade.</p>';
-    return '<p class="sw-want">' + esc('Ask for more of ' + st.post.ownerName + '’s slabs on top.') + '</p><div class="tr-vault">' + list.map((s) => {
+    return '<p class="sw-want">' + esc('Ask for more of ' + st.post.ownerName + '’s slabs on top.') + '</p>' + sortBar() + '<div class="tr-vault">' + list.map((s) => {
       const on = st.more.indexOf(s.id) >= 0;
       return '<button class="tr-pk' + (on ? ' on' : '') + '" data-more="' + esc(s.id) + '" aria-pressed="' + on + '" aria-label="' + esc(U().cardName(s.cardId) + ', grade ' + s.grade) + '">' +
         UI().slab(s, 'var(--tr-pk)') + '<span class="sw-n">' + esc(U().cardName(s.cardId)) + '</span><small class="sw-why">' + esc(UI().grade(s)) + '</small></button>';
@@ -93,13 +97,13 @@
     if (!st) return Shell.go('market-swap');
     st.el = el;
     const p = Save.me(), now = M().now(), W = global.MosjesSwap;
-    const slabs = p.slabs.slice().sort((a, b) => !!W.why(a, now) - !!W.why(b, now) || b.at - a.at);
+    const sortedMine = sortSlabs(p.slabs), slabs = sortedMine.filter((s) => !W.why(s, now)).concat(sortedMine.filter((s) => W.why(s, now)));
     st.ids = st.ids.filter((id) => (String(id).indexOf(W.RAW) === 0 ? !W.whyCard(p, id.split('|')[1], id.split('|')[2]) : isUp(id) ? !!upOf(id) : slabs.some((s) => s.id === id && !W.why(s, now))));
     const up = W.thing(st.post);
     const target = st.post ? '<div class="glass sw-for sw-target">' + UI().slab(up, 'var(--sw-thumb)') + '<p><span class="sw-k">' + esc(st.post.ownerName) + '’s</span>' + UI().words(up) + global.MosjesSwapCoins.tag(W.coinsOf(st.post)) + '</p></div>' : '';
     el.innerHTML = '<div class="shell-page market-page swap-page">' + global.MosjesHead.bar({ title: st.post ? 'Your offer' : 'Put up for trade', back: 'market-swap', cls: 'slab-bar mk-bar', coins: p.coins }) +
       (st.msg ? '<p class="mk-msg" role="status">' + esc(st.msg) + '</p>' : '') + target + (st.post ? sides() : '') +
-      (st.post && st.side === 'get' ? theirs() : seg() + (st.tab === 'raw' ? rawList(p) : slabs.length || ups().length ? '<div class="tr-vault">' + ups().map(upTile).join('') + slabs.map((s) => {
+      (st.post && st.side === 'get' ? theirs() : seg() + (st.tab === 'raw' ? rawList(p) : slabs.length || ups().length ? sortBar() + '<div class="tr-vault">' + ups().map(upTile).join('') + slabs.map((s) => {
         const no = W.why(s, now), on = st.ids.indexOf(s.id) >= 0;
         return '<button class="tr-pk' + (on ? ' on' : '') + (no ? ' dim' : '') + '" data-slab="' + esc(s.id) + '" aria-pressed="' + on + '"' + (no ? ' aria-disabled="true"' : '') +
           ' aria-label="' + esc(U().cardName(s.cardId) + ', grade ' + s.grade + (no ? ', ' + no : '')) + '">' + UI().slab(s, 'var(--tr-pk)') +
@@ -141,6 +145,11 @@
     const b = ev.target.closest('button');
     if (!b || b.disabled || !st || st.busy) return;
     if (b.dataset.tab) { st.tab = b.dataset.tab; return redraw(el, '[data-tab="' + st.tab + '"]'); }
+    if (b.dataset.sort) {
+      const key = b.dataset.sort;
+      st.sort = { key, turned: CS().next(key, st.sort.key, st.sort.turned) };
+      return redraw(el, '[data-sort="' + key + '"]');
+    }
     if (b.dataset.side) { st.side = b.dataset.side; return redraw(el, '[data-side="' + st.side + '"]'); }
     if (b.dataset.more) {
       const id = b.dataset.more, at = st.more.indexOf(id);
@@ -203,7 +212,7 @@
     if (st === me && !d.error) { st.mine = d.mine || []; if (st.el && st.el.isConnected) render(st.el); }
   }
   const open = (post) => {
-    st = { post, ids: [], busy: false, msg: '', room: W().cfg().maxUp, tab: 'slabs', find: '', side: 'give', more: [], mine: [] };
+    st = { sort: { key: 'new', turned: false }, post, ids: [], busy: false, msg: '', room: W().cfg().maxUp, tab: 'slabs', find: '', side: 'give', more: [], mine: [] };
     Shell.go('swap-pick');
     if (!post) room(st); else mineUp(st);
   };
