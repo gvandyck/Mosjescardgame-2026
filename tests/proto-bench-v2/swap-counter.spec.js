@@ -69,7 +69,7 @@ test('his Gandoe for 3 of my slabs + 500 coins: he counters, I say yes, everythi
   await expect(page.locator('#screen [data-slab=g4]')).toBeVisible();
   await page.locator('#screen [data-slab=g2]').click();
   await page.locator('#screen [data-slab=g3]').click();
-  await expect(page.locator('#screen [data-go-counter]')).toHaveText('Ask for these 3');
+  await expect(page.locator('#screen [data-go-counter]')).toHaveText('Send: 1 for 3');
   if (SHOTS) { await page.setViewportSize({ width: 1920, height: 1080 }); await shot(page, 'swap-counter-0-pick'); await page.setViewportSize({ width: 390, height: 844 }); }
   await page.locator('#screen [data-go-counter]').click();
   await coinsField(page, 'theirs').fill('500');
@@ -165,5 +165,68 @@ test('back and forth: I counter back, he says no, he counters again adding coins
   expect(s.g.coins).toBe(3300);   // his 100 came back, and Coert's 300 on top
   expect(s.c.coins).toBe(2700);
   expect(s.posts + s.offers).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+// Both sides (Gandalf, 21 Dec: "pick from my collection AND theirs"): Coert puts DJ 8020 up, Gandalf offers 3 of his slabs
+// and asks for Coert's other slab (c2) on top. Coert says yes: c1 + c2 go to Gandalf, the 3 go to Coert.
+test('both sides: I offer 3 of mine for his DJ 8020 + his other slab, he says yes', async ({ page }) => {
+  const errors = await twoPlayers(page);
+  await page.evaluate(() => MarketService.swapPost('c1'));
+  await as(page, 'Gandalf');
+  await go(page, 'market-swap');
+  await page.locator('#screen [data-offer]').click();
+  for (const id of ['g1', 'g2', 'g3']) await page.locator('#screen [data-slab=' + id + ']').click();
+  await page.locator('#screen [data-side=get]').click();
+  await expect(page.locator('#screen [data-more=c2]')).toBeVisible();
+  await page.locator('#screen [data-more=c2]').click();
+  await expect(page.locator('#screen [data-go-swap]')).toHaveText('Offer 3 for 2');
+  if (SHOTS) { await page.setViewportSize({ width: 1920, height: 1080 }); await shot(page, 'swap-both-0-ask'); await page.setViewportSize({ width: 390, height: 844 }); }
+  await page.locator('#screen [data-go-swap]').click();
+  await expect(page.locator('.mk-confirm')).toContainText('You want');
+  await yes(page);
+  await expect(page.locator('.mk-msg')).toContainText('Offer sent');
+  await expect(page.locator('#screen .sw-mine')).toContainText('and Coert’s');
+
+  await as(page, 'Coert');
+  await go(page, 'market-swap');
+  const card = page.locator('#screen .sw-offer', { hasText: 'Gandalf offers' });
+  await expect(card).toContainText('and your');
+  await page.locator('#screen [data-yes]').click();
+  await yes(page);
+  const s = await state(page);
+  expect(s.g.slabs).toEqual([104, 201, 8020]);
+  expect(s.c.slabs).toEqual([101, 102, 103]);
+  expect(s.g.coins).toBe(3000);
+  expect(s.c.coins).toBe(3000);
+  expect(s.offers).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+// The owner counters by adding one of his own (You give tab), the offerer says yes: it finishes at once on one device.
+test('both sides in a counter: he adds his own slab, I say yes', async ({ page }) => {
+  const errors = await twoPlayers(page);
+  await upAndOffer(page);
+  await as(page, 'Coert');
+  await go(page, 'market-swap');
+  await page.locator('#screen [data-counter]').click();
+  await page.locator('#screen [data-slab=g2]').click();
+  await page.locator('#screen [data-tab=give]').click();
+  await page.locator('#screen [data-more=c2]').click();
+  await expect(page.locator('#screen [data-go-counter]')).toHaveText('Send: 2 for 2');
+  await page.locator('#screen [data-go-counter]').click();
+  await yes(page);
+  await expect(page.locator('.mk-msg')).toHaveText('Counter sent to Gandalf.');
+
+  await as(page, 'Gandalf');
+  await go(page, 'market-swap');
+  const card = page.locator('#screen .sw-mine', { hasText: 'Coert counters' });
+  await expect(card).toContainText('and Coert’s');
+  await page.locator('#screen [data-ask-yes]').click();
+  await yes(page);
+  await expect(page.locator('.mk-msg')).toHaveText('Swapped! It is in your vault.');
+  const s = await state(page);
+  expect(s.g.slabs).toEqual([103, 104, 201, 8020]);
+  expect(s.c.slabs).toEqual([101, 102]);
   expect(errors).toEqual([]);
 });

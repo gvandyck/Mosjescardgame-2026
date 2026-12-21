@@ -243,3 +243,65 @@ test('the owner with 0 coins counters through the screens on a full vault; the o
   await expect(g.locator('#screen .sw-mine', { hasText: 'Coert counters' })).toBeVisible({ timeout: 20000 });
   expect(g.errors).toEqual([]); expect(c.errors).toEqual([]);
 });
+
+/* Both sides (Gandalf, 21 Dec: "pick from my collection AND theirs"): Gandalf offers g1 + g2 for Coert's Gandoe and asks
+   for Coert's other slab (c1) on top. Coert says yes: c1 leaves his save on the yes, Gandalf collects the Gandoe and c1. */
+test('both sides online: I ask for his post + another slab of his, he says yes, every slab in one place', async ({ browser, request }) => {
+  const a = await join(browser, 'gandalf@test.nl', 'Gandalf', MINE);
+  const b = await join(browser, 'coert@test.nl', 'Coert', THEIRS);
+  const up = await call(b, 'swapPost', 'c0');
+  expect(up.error).toBeUndefined();
+  await saved(b);
+  const all = await everywhere(request);
+  expect((await docs(request, 'swapPosts'))[0].vault.map((s) => s.id)).toEqual(['c1']);
+
+  // a made-up extra and too many extras are refused, by the game and by the rules
+  await call(a, 'getSwaps');
+  expect((await call(a, 'swapOffer', up.post.id, ['g1'], 0, ['nope'])).error).toContain('Pick from their slabs');
+  const tooMany = await a.evaluate(async (postId) => {
+    const A = MosjesSave.cloud.api(), fs = A.fs;
+    return fs.setDoc(fs.doc(A.db, 'swapOffers/hand1'), { post: postId, from: A.uid(), more: ['a', 'b', 'c', 'd', 'e'] }).then(() => 'ALLOWED', (e) => e.code);
+  }, up.post.id);
+  expect(tooMany).toBe('permission-denied');
+
+  // through the screens: You give g1 + g2, You get the Gandoe + c1
+  await go(a, 'market-swap');
+  await a.locator('#screen [data-offer]').click({ timeout: 20000 });
+  await a.locator('#screen [data-slab=g1]').click();
+  await a.locator('#screen [data-slab=g2]').click();
+  await a.locator('#screen [data-side=get]').click();
+  await a.locator('#screen [data-more=c1]').click();
+  await expect(a.locator('#screen [data-go-swap]')).toHaveText('Offer 2 for 2');
+  await a.locator('#screen [data-go-swap]').click();
+  await yes(a);
+  await expect(a.locator('.mk-msg')).toContainText('Offer sent', { timeout: 20000 });
+  expect((await docs(request, 'swapOffers'))[0].more).toEqual(['c1']);
+
+  await go(b, 'market-swap');
+  const card = b.locator('#screen .sw-offer', { hasText: 'Gandalf offers' });
+  await expect(card).toContainText('and your', { timeout: 20000 });
+  await b.locator('#screen [data-yes]').click();
+  await yes(b);
+  await expect.poll(() => certs(request, 'Coert'), { timeout: 40000 }).toEqual([101, 102]);
+  await expect.poll(() => certs(request, 'Gandalf'), { timeout: 40000 }).toEqual([103, 104, 201, 8020]);
+  await expect.poll(async () => (await docs(request, 'swapPosts')).length + (await docs(request, 'swapOffers')).length, { timeout: 30000 }).toBe(0);
+  expect(await everywhere(request)).toEqual(all);
+  expect(a.errors).toEqual([]); expect(b.errors).toEqual([]);
+  expect(a.refused).toEqual([]); expect(b.refused).toEqual([]);
+});
+
+/* The owner counters with one of his own on top (ask.more); the offerer says yes; the owner's game finishes it. */
+test('both sides in an online counter: he adds his own slab, I say yes, his game finishes it', async ({ browser, request }) => {
+  const { a, b, offer } = await setUp(browser, request);
+  const all = await everywhere(request);
+  expect((await call(b, 'swapCounter', offer, { slabs: ['g1', 'g2'], cards: false, coins: 0, topUp: 0, more: ['c1'] })).countered).toBe(true);
+  await go(a, 'market-swap');
+  await expect(a.locator('#screen .sw-mine', { hasText: 'Coert counters' })).toContainText('and Coert’s', { timeout: 20000 });
+  await a.locator('#screen [data-ask-yes]').click();
+  await yes(a);
+  await expect(a.locator('.mk-msg')).toContainText('You said yes', { timeout: 20000 });
+  await expect.poll(() => certs(request, 'Gandalf'), { timeout: 40000 }).toEqual([103, 104, 201, 8020]);
+  await expect.poll(() => certs(request, 'Coert'), { timeout: 40000 }).toEqual([101, 102]);
+  expect(await everywhere(request)).toEqual(all);
+  expect(a.errors).toEqual([]); expect(b.errors).toEqual([]);
+});

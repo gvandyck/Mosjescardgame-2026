@@ -44,18 +44,23 @@
     return '<div class="sw-row">' + all.map((s) => '<figure>' + slab(s, 'var(--sw-thumb)') + '<figcaption>' + words(s) + '</figcaption></figure>').join('') + '</div>' +
       coin(a.coins, who === 'owner' ? them + ' adds' : 'You add') + coin(a.topUp, who === 'owner' ? 'You add' : them + ' adds');
   }
+  /* Both sides (21 Dec): the owner's extra slabs on top of the post, as the owner (own save) or the offerer (the vault shown) sees them. */
+  const yourMore = (ids) => ids.map((id) => ((Save.me() && Save.me().slabs) || []).find((s) => s.id === id)).filter(Boolean);
+  const theirMore = (o, ids) => ids.map((id) => K().ownerVault(o, o.target).find((s) => s.id === id)).filter(Boolean);
+  const moreRow = (list, label) => (list.length ? '<p class="sw-want">' + esc(label) + '</p><div class="sw-row">' +
+    list.map((s) => '<figure>' + slab(s, 'var(--sw-thumb)') + '<figcaption>' + words(s) + '</figcaption></figure>').join('') + '</div>' : '');
   function offerCard(post, o) {
-    const a = K().askOf(o), top = K().topUpOf(o);
+    const a = K().askOf(o), top = K().topUpOf(o), more = yourMore(a ? a.more : K().moreOf(o));
     const theirs = '<div class="sw-row">' + W().things(o).map((s, i) => '<figure>' + look(s, 'in:' + o.id + ':' + i) + '<figcaption>' + words(s) + '</figcaption></figure>').join('') + '</div>' + tag(coinsOf(o)) +
       (top ? '<p class="sw-want">and you add ' + esc(U().num(top)) + ' coins</p>' : '');
     const forYours = '<div class="sw-for">' + look(W().thing(post), 'mine:' + post.id, null, 'var(--sw-thumb)') + '<p><span class="sw-k">for your</span>' + words(W().thing(post)) + tag(coinsOf(post)) + '</p></div>';
     if (a) {
-      return '<article class="glass sw-offer"><h3>Your counter to ' + esc(o.fromName) + '</h3>' + askBox(o, K().askSlabs(o, a), 'owner') + forYours +
-        worth([[W().thing(post)], coinsOf(post) + a.topUp], [K().askSlabs(o, a).concat(a.cards ? (o.cards || []) : []), a.coins]) +
+      return '<article class="glass sw-offer"><h3>Your counter to ' + esc(o.fromName) + '</h3>' + askBox(o, K().askSlabs(o, a), 'owner') + forYours + moreRow(more, 'and your') +
+        worth([[W().thing(post)].concat(more), coinsOf(post) + a.topUp], [K().askSlabs(o, a).concat(a.cards ? (o.cards || []) : []), a.coins]) +
         '<p class="sw-want">Waiting for ' + esc(o.fromName) + '.</p><div class="sw-btns sw-one"><button class="btn big" data-no="' + esc(o.id) + '">No thanks</button></div></article>';
     }
-    return '<article class="glass sw-offer' + (o.isNew ? ' is-new' : '') + '"><h3>' + esc(o.fromName) + ' offers</h3>' + theirs + forYours +
-      worth([[W().thing(post)], coinsOf(post) + top], [W().things(o), coinsOf(o)]) +
+    return '<article class="glass sw-offer' + (o.isNew ? ' is-new' : '') + '"><h3>' + esc(o.fromName) + ' offers</h3>' + theirs + forYours + moreRow(more, 'and your') +
+      worth([[W().thing(post)].concat(more), coinsOf(post) + top], [W().things(o), coinsOf(o)]) +
       '<div class="sw-btns sw-three"><button class="btn big" data-no="' + esc(o.id) + '">No thanks</button><button class="btn big" data-counter="' + esc(o.id) + '">Counter</button>' +
       '<button class="btn primary big" data-yes="' + esc(o.id) + '">Swap</button></div></article>';
   }
@@ -92,18 +97,19 @@
       '<i>' + (p.offers.length ? p.offers.length + (p.offers.length === 1 ? ' offer' : ' offers') : 'No offers yet') + '</i>' +
       '<button class="btn small" data-unpost="' + esc(p.id) + '">Take back</button></article>').join('');
     const out = offers.map((o) => {
-      const a = K().askOf(o), forWhat = '<p class="sw-want">for ' + esc(U().cardName(o.want.cardId) + ' · ' + grade(o.want) + plus(coinsOf(o.target))) + '</p>';
+      const a = K().askOf(o), more = theirMore(o, a && !o.agreed ? a.more : K().moreOf(o)), get = [W().thing(o.target) || o.want].concat(more);
+      const forWhat = '<p class="sw-want">for ' + esc(U().cardName(o.want.cardId) + ' · ' + grade(o.want) + plus(coinsOf(o.target))) + '</p>' + moreRow(more, 'and ' + o.ownerName + '’s');
       if (a && !o.agreed) {
         return '<article class="glass sw-mine' + (o.askNew ? ' is-new' : '') + '"><h3>' + esc(o.ownerName) + ' counters</h3><p class="sw-want">' + esc(o.ownerName) + ' asks for</p>' +
           askBox(o, askMine(o, a), 'from') + forWhat +
-          worth([askMine(o, a).concat(a.cards ? (o.cards || []) : []), a.coins], [[W().thing(o.target) || o.want], coinsOf(o.target) + a.topUp]) + '<div class="sw-btns sw-three"><button class="btn big" data-ask-no="' + esc(o.id) + '">No</button>' +
+          worth([askMine(o, a).concat(a.cards ? (o.cards || []) : []), a.coins], [get, coinsOf(o.target) + a.topUp]) + '<div class="sw-btns sw-three"><button class="btn big" data-ask-no="' + esc(o.id) + '">No</button>' +
           '<button class="btn big" data-recounter="' + esc(o.id) + '">Counter</button><button class="btn primary big" data-ask-yes="' + esc(o.id) + '">Yes</button></div></article>';
       }
       const top = K().topUpOf(o);
       return '<article class="glass sw-mine"><h3>Your offer to ' + esc(o.ownerName) + '</h3>' +
         '<div class="sw-row">' + W().things(o).map((s, i) => '<figure>' + look(s, 'out:' + o.id + ':' + i, null, 'var(--sw-thumb)') + '<figcaption>' + words(s) + '</figcaption></figure>').join('') + '</div>' + tag(coinsOf(o)) +
         (top ? '<p class="sw-want">and ' + esc(o.ownerName) + ' adds ' + esc(U().num(top)) + ' coins</p>' : '') + forWhat +
-        worth([W().things(o), coinsOf(o)], [[W().thing(o.target) || o.want], coinsOf(o.target) + top]) +
+        worth([W().things(o), coinsOf(o)], [get, coinsOf(o.target) + top]) +
         (o.agreed ? '<p class="sw-want">You said yes. It is done as soon as ' + esc(o.ownerName) + ' opens the game.</p>' : '') +
         '<div class="sw-btns">' + (o.agreed || !o.target ? '' : '<button class="btn small" data-recounter="' + esc(o.id) + '">Change</button>') +
         '<button class="btn small" data-withdraw="' + esc(o.id) + '">Take back</button></div></article>';
@@ -184,7 +190,7 @@
     }
     const others = post.offers.length - 1;
     const yes = await global.MosjesConfirm.open({ title: 'Swap with ' + o.fromName + '?', ok: 'Swap', cancel: 'Not yet',
-      html: '<p>You give ' + esc(named(W().thing(post)) + plus(coinsOf(post) + K().topUpOf(o))) + '.</p><p>You get ' + esc(list(W().things(o)) + plus(coinsOf(o))) + '.</p>' + (others ? '<p>The other ' + (others === 1 ? 'offer goes' : 'offers go') + ' back.</p>' : '') });
+      html: '<p>You give ' + esc(list([W().thing(post)].concat(yourMore(K().moreOf(o)))) + plus(coinsOf(post) + K().topUpOf(o))) + '.</p><p>You get ' + esc(list(W().things(o)) + plus(coinsOf(o))) + '.</p>' + (others ? '<p>The other ' + (others === 1 ? 'offer goes' : 'offers go') + ' back.</p>' : '') });
     if (yes) run(el, () => M().swapAccept(id, o.at), 'Swapped! ' + (o.cards && o.cards.length ? 'It is all in your collection and vault.' : o.slabs.length === 1 ? 'The slab is in your vault.' : 'The slabs are in your vault.'));
   }
 
@@ -198,7 +204,7 @@
     }
     const give = askMine(o, a).concat(a.cards ? (o.cards || []) : []);
     const sure = await global.MosjesConfirm.open({ title: 'Swap with ' + o.ownerName + '?', ok: 'Swap', cancel: 'Not yet',
-      html: '<p>You give ' + esc(list(give) + plus(a.coins)) + '.</p><p>You get ' + esc(named(W().thing(o.target)) + plus(coinsOf(o.target) + a.topUp)) + '.</p>' });
+      html: '<p>You give ' + esc(list(give) + plus(a.coins)) + '.</p><p>You get ' + esc(list([W().thing(o.target)].concat(theirMore(o, a.more))) + plus(coinsOf(o.target) + a.topUp)) + '.</p>' });
     if (!sure) return;
     if (busy) return;
     busy = true;

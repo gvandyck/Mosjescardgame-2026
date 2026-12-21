@@ -63,15 +63,16 @@
     return { o, post: o && await doc(tx, postRef(o.post)), mp: await doc(tx, meRef()) };
   }, (c) => {
     if (!c.o || c.o.from !== c.uid || c.o.status !== 'accepted' || !c.post) F.stop(GONE);
-    const got = S().coinsOf(c.post) + K().topUpOf(c.o), up = S().thing(c.post);
+    const got = S().coinsOf(c.post) + K().topUpOf(c.o), up = S().thing(c.post), extra = c.o.moreSlabs || [];
     if (c.post.slab) S().receive(c.p, [c.post.slab], c.now);
+    S().receive(c.p, extra, c.now);
     S().addCards(c.p, c.post.card ? [c.post.card] : []);
     coins(c, got, c.post.id);
     c.tx.delete(postRef(c.post.id));
     c.tx.delete(offerRef(offerId));
-    tell(c, { kind: 'swapped', who: c.post.ownerName, got: [S().brief(up)], gave: S().things(c.o).map(S().brief),
+    tell(c, { kind: 'swapped', who: c.post.ownerName, got: [S().brief(up)].concat(extra.map(S().brief)), gave: S().things(c.o).map(S().brief),
       gotCoins: got, gaveCoins: S().coinsOf(c.o) });
-    return { done: 'Swapped! You got ' + nameOf(up) + (got ? ' and ' + got + ' coins' : '') + ' from ' + c.post.ownerName + '.' };
+    return { done: 'Swapped! You got ' + [up].concat(extra).map(nameOf).join(', ') + (got ? ' and ' + got + ' coins' : '') + ' from ' + c.post.ownerName + '.' };
   });
   /* Your slabs come home: the owner said no, or the slab they were for is not up any more. */
   const reclaim = (offerId) => move(async (tx) => {
@@ -140,6 +141,9 @@
       const news = (F.me.swapNews || []).map((n) => Object.assign(F.clone(n), { isNew: !seen[n.id] }));
       made.forEach((o) => { o.askNew = o.turn === 'from' && !seen[K().askKey(o)]; });
       mine.forEach((x) => x.offers.forEach((o) => { o.vault = (o.vault || []).filter(drawable); }));
+      const shown = (l) => (Array.isArray(l) ? l.filter(drawable) : []);
+      posts.forEach((x) => { x.vault = shown(x.vault); });
+      made.forEach((o) => { if (o.target) o.target.vault = shown(o.target.vault); if (o.ownerVault) o.ownerVault = shown(o.ownerVault); });
       const fresh = mine.reduce((a, x) => a + x.offers.filter((o) => o.isNew).length, 0) + news.filter((n) => n.isNew).length + made.filter((o) => o.askNew).length;
       return { now: F.now(), posts: posts.sort((a, b) => b.at - a.at), mine, offers: made, news, fresh };
     },
@@ -159,6 +163,7 @@
         S().take(c.p, raw.map((s) => s.id));
         S().takeCards(c.p, r.cards);
         coins(c, -add, ref.id);
+        post.vault = K().vaultOf(c.p, c.now);
         c.tx.set(ref, post);
         return { post: Object.assign({ id: ref.id }, post) };
       });
@@ -173,8 +178,8 @@
         return { back: true };
       });
     },
-    swapOffer(postId, slabIds, extra) {
-      const add = extra || 0;
+    swapOffer(postId, slabIds, extra, more) {
+      const add = extra || 0, want = K().ids(more);
       const id = () => postId + '_' + F.uid;
       return move(async (tx) => ({ post: await doc(tx, postRef(postId)), old: await doc(tx, offerRef(id())), stored: await stored(tx) }), (c) => {
         if (!c.post || c.post.status !== 'open') F.stop(NOT_UP);
@@ -192,6 +197,9 @@
         S().takeCards(c.p, r.cards);
         coins(c, -add, id());
         Object.assign(offer, { turn: 'owner', vault: K().vaultOf(c.p, c.now) });
+        const seen = (c.post.vault || []).map((s) => s.id);
+        if (want.some((x) => seen.indexOf(x) < 0)) F.stop('Pick from their slabs.');
+        if (want.length) offer.more = want;
         c.tx.set(offerRef(id()), offer);
         return { offer: Object.assign({ id: id() }, offer) };
       });
@@ -224,13 +232,15 @@
         const a = K().askOf({ turn: 'from', ask }), known = (o.slabs || []).concat(o.vault || []).map((s) => s.id);
         if (!a || a.slabs.some((id) => known.indexOf(id) < 0)) F.stop('Pick from their slabs.');
         if (!a.slabs.length && !(a.cards && (o.cards || []).length)) F.stop('Pick a slab first.');
-        if (a.topUp > ((Save.me() && Save.me().coins) || 0)) F.stop('You do not have that many coins.');
-        c.tx.set(offerRef(offerId), Object.assign(data(o), { ask: a, turn: 'from', askAt: c.now }));
+        const mine = Save.me() || {};
+        if (a.topUp > (mine.coins || 0)) F.stop('You do not have that many coins.');
+        if (a.more.some((id) => !(mine.slabs || []).some((s) => s.id === id))) F.stop('Pick from your own slabs.');
+        c.tx.set(offerRef(offerId), Object.assign(data(o), { ask: a, turn: 'from', askAt: c.now, ownerVault: K().vaultOf(mine, c.now) }));
         return { countered: true };
       }, false);
     },
     /* The one who offered changes what they hold: a counter back, No to a counter (same slabs), or Yes (agree). */
-    swapReoffer(offerId, slabIds, extra, topUp, keepCards, agree) {
+    swapReoffer(offerId, slabIds, extra, topUp, keepCards, agree, more) {
       const coinsNow = extra || 0, top = topUp || 0;
       return move(async (tx) => {
         const o = await doc(tx, offerRef(offerId));
@@ -243,10 +253,13 @@
         if (r.error) F.stop(r.error);
         const held = S().coinsOf(o);
         if (coinsNow - held > (c.p.coins || 0)) F.stop('You do not have that many coins.');
+        const want = agree ? K().askOf(o).more : K().ids(more !== undefined ? more : o.more), seen = K().ownerVault(o, c.post).map((s) => s.id);
+        if (!agree && want.some((x) => seen.indexOf(x) < 0)) F.stop('Pick from their slabs.');
         K().applyReshape(c.p, r, 0, 0);
         coins(c, held - coinsNow, offerId);
         const next = Object.assign(data(o), { slabs: r.slabs, at: c.now, turn: 'owner', vault: K().vaultOf(c.p, c.now) });
-        ['cards', 'coins', 'topUp', 'ask', 'askAt', 'agreed'].forEach((k) => { delete next[k]; });
+        ['cards', 'coins', 'topUp', 'ask', 'askAt', 'agreed', 'more'].forEach((k) => { delete next[k]; });
+        if (want.length) next.more = want;
         if (r.cards.length) next.cards = r.cards;
         if (coinsNow) next.coins = coinsNow;
         if (top) next.topUp = top;
@@ -259,21 +272,24 @@
     swapAccept(offerId, at) {
       return move(async (tx) => {
         const o = await doc(tx, offerRef(offerId));
-        return { o, post: o && await doc(tx, postRef(o.post)), mp: await doc(tx, meRef()) };
+        return { o, post: o && await doc(tx, postRef(o.post)), mp: await doc(tx, meRef()), stored: await stored(tx) };
       }, (c) => {
         const o = c.o;
         if (!o || o.owner !== c.uid || o.status !== 'open' || !c.post || c.post.status !== 'open') F.stop(GONE);
+        const m = K().giveMore(c.p, o, c.now, (id) => asStored(c, [id])[0] || null);
+        if (m.error) F.stop(m.error);
         if (o.turn === 'from') F.stop('Wait for ' + o.fromName + '’s answer to your counter.');
         if (at && o.at !== at) F.stop('The offer just changed. Look again.');
         const got = S().coinsOf(o), top = K().topUpOf(o);
         if (top > (c.p.coins || 0) + got) F.stop('You do not have that many coins.');
         global.MosjesBuyHold.close(c.p);
+        S().take(c.p, m.slabs.map((s) => s.id));
         S().receive(c.p, o.slabs, c.now);
         S().addCards(c.p, o.cards);
         coins(c, got - top, offerId);
         c.tx.set(postRef(o.post), Object.assign(data(c.post), { status: 'done', offer: offerId }));
-        c.tx.set(offerRef(offerId), Object.assign(data(o), { status: 'accepted' }));
-        tell(c, { kind: 'swapped', who: o.fromName, got: S().things(o).map(S().brief), gave: [S().brief(S().thing(c.post))],
+        c.tx.set(offerRef(offerId), Object.assign(data(o), { status: 'accepted' }, m.slabs.length ? { moreSlabs: m.slabs } : {}));
+        tell(c, { kind: 'swapped', who: o.fromName, got: S().things(o).map(S().brief), gave: [S().brief(S().thing(c.post))].concat(m.slabs.map(S().brief)),
           gotCoins: got, gaveCoins: S().coinsOf(c.post) + top });
         return { got: o.slabs.map((s) => S().arrived(s, c.now)).concat(o.cards || []) };
       });
