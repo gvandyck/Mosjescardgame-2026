@@ -87,7 +87,7 @@
 @media (min-width: 900px) { .market-page .mk-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (min-width: 1180px) { .market-page .mk-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .market-page .mk-cell { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-.market-page .mk-tile { all: unset; box-sizing: border-box; display: block; cursor: pointer; border-radius: 12px; container-type: inline-size; }
+.market-page .mk-tile { all: unset; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; cursor: pointer; border-radius: 12px; container-type: inline-size; }   /* flex: a button centres its content; the card stays at the top (Gandalf, 21 Dec: "the cards are misaligned") */
 .market-page .mk-tile:hover { background: none; }
 .market-page .mk-tile:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 3px; }
 .market-page .mk-tile-card { display: block; transition: transform .15s var(--ease-out, ease-out); }
