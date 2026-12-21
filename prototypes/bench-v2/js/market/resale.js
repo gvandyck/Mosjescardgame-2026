@@ -5,8 +5,10 @@
 (function (global) {
   'use strict';
   const C = () => global.MosjesMarketConfig;
-  /* The highest price you may ask a friend, so a listing can't be used to hand over a pile of coins. */
-  const maxList = (price) => Math.max(C().minListPrice, Math.ceil(price * C().maxListShare));
+  /* The highest price you may ask a friend. Since 21 Dec there is no cap (config maxListShare 0, Gandalf: "set its price,
+     like 100k, no limits"): only a ceiling of a billion, so a typo can't make a number the screens can't show. */
+  const CEILING = 1e9;
+  const maxList = (price) => (C().maxListShare ? Math.max(C().minListPrice, Math.ceil(price * C().maxListShare)) : CEILING);
   /* A Trade offer at this moment. give / get: what each side sells for now. ok: it still stands; coins: what comes with it.
      An offer made since 20 Dec carries its bonus (5–10%): card + coins may come to that much more than yours, never more
      (so a price drop on your side doesn't hand out extra). An older offer has none: it keeps its old terms. */
@@ -17,5 +19,5 @@
     return { ok, coins: ok ? Math.max(0, Math.min(o.coins, most - get)) : 0 };
   }
 
-  global.MosjesResale = { maxList, settle };
+  global.MosjesResale = { maxList, settle, CEILING };
 })(typeof window !== 'undefined' ? window : globalThis);

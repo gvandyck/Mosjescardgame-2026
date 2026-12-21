@@ -36,7 +36,7 @@
           : 'You sold ' + CFG().dailySellLimit + ' slabs today. Selling opens again tomorrow; you can still put it up for sale.') + '</p>') +
         '</section>' +
         '<section class="glass mk-list"><div class="mk-hd"><h2>Put up for sale</h2></div>' +
-        '<label class="mk-f mk-pricefld"><span>Your price (' + CFG().minListPrice + ' to ' + U().num(q.maxList) + ')</span><input type="number" inputmode="numeric" min="' + CFG().minListPrice + '" max="' + q.maxList + '" step="1" value="' + esc(st.price) + '" data-price></label>' +
+        '<label class="mk-f mk-pricefld"><span>Your price (' + (q.maxList >= global.MosjesResale.CEILING ? 'any price, from ' + CFG().minListPrice : CFG().minListPrice + ' to ' + U().num(q.maxList)) + ')</span><input type="number" inputmode="numeric" min="' + CFG().minListPrice + '" max="' + q.maxList + '" step="1" value="' + esc(st.price) + '" data-price></label>' +
         '<p class="mk-sub" data-youget></p>' +
         '<button class="btn big" data-do="list">List for players</button>' +
         '</section>';

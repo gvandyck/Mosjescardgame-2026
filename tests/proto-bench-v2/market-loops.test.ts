@@ -133,12 +133,13 @@ describe('buying low and selling high earns (that is the game now)', () => {
 });
 
 describe('moving coins to another account', () => {
-  it('a listing can ask at most 3× the price', async () => {
+  // 21 Dec 2026 (Gandalf: "set its price, like 100k, no limits"): the 3× cap is gone; only a ceiling of a billion is left.
+  it('a listing can ask any price (no 3× cap), up to a billion', async () => {
     const s = give({ cardId: 'kannetje-melk', grade: 9 });
     const q = await M.quote(s.id);
-    expect(q.maxList).toBe(Math.ceil(q.live * 3));
-    expect((await M.listForPlayers(s.id, q.maxList + 1, 1)).error).toMatch(/highest price/);
-    expect((await M.listForPlayers(s.id, q.maxList, 1)).listing).toBeTruthy();
+    expect(q.maxList).toBe(1e9);
+    expect((await M.listForPlayers(s.id, 1e9 + 1, 1)).error).toMatch(/highest price/);
+    expect((await M.listForPlayers(s.id, 100000, 1)).listing).toBeTruthy();
   });
 });
 

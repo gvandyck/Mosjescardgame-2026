@@ -59,7 +59,7 @@
        Buying and selling straight back never earns (tests/proto-bench-v2/market-loops.test.ts). */
     shopMarkup: 1.2,                         // keep between 1 and 2 (firestore.rules)
     sellPart: { ten: 1, top: 0.5, half: ['wavey', 'dubbel'], good: 0.25, rest: 0.08 },
-    maxListShare: 3,                         // you may ask a friend at most 3× the price
+    maxListShare: 0,                         // 0 = no cap (Gandalf, 21 Dec: "set its price, like 100k, no limits"); was 3× the price
     /* The swing (the market's mood): every card slowly rises and falls on its own, the same for everyone.
        amount 0.22 = between about 0.80× and 1.25×, a new high or low every knotHours. 0 = off. */
     swing: { amount: 0.22, knotHours: 36 },
