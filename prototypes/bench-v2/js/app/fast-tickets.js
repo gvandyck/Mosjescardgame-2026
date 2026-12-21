@@ -23,7 +23,8 @@
     show();
     return r;
   }
-  /* "Buy tickets": the pay link opens in a new tab and the request goes to Gandalf in the same tap. */
+  /* "Buy tickets": Pay opens the bank link in a new tab and already sends the request; Done ("I paid", 21 Dec: it did nothing
+     when the player paid in the bank app without Pay) sends it too, waits until it is saved and says so. Close: nothing. */
   async function buy() {
     const link = url(), t = T();
     if (!link) return { error: 'Fast tickets are not for sale yet.' };
@@ -32,7 +33,9 @@
       html: '<p class="ft-how">Pay €' + t.euros + ', then Gandalf adds your tickets.</p>' +
         '<a class="btn primary big ft-pay" href="' + esc(link) + '" target="_blank" rel="noopener" data-ft-pay>Pay €' + t.euros + '</a>',
       onOpen: (el) => el.querySelector('[data-ft-pay]').addEventListener('click', () => { filed = true; St().ask(Save.me().name, t.euros); }) });
-    return yes || filed ? { asked: filed } : null;
+    if (!yes) return filed ? { asked: true } : null;
+    const r = await St().ask(Save.me().name, t.euros);
+    return r && r.error ? r : { asked: true, done: true };
   }
   /* The vault's row, inside the "Slab a card" row (no card of its own: 21 Dec, it stretched on wide screens): your tickets + Buy; for Gandalf, the requests waiting for his Paid. */
   const row = () => '<div class="ft-row" data-ft><p class="ft-have"><span class="ft-num" data-tickets-left>' + (left == null ? '' : left) + '</span>' +
@@ -46,6 +49,10 @@
     box.innerHTML = list.map((a) => '<li><span>' + esc(a.name) + ' · €' + a.euros + '</span><button class="btn small primary" data-ft-paid="' + esc(a.uid) + '" data-euros="' + a.euros + '">Paid</button></li>').join('');
     box.hidden = !list.length;
   }
+  function toast(text) {
+    const t = document.getElementById('toast');
+    if (t) { t.textContent = text; t.hidden = false; setTimeout(() => { t.hidden = true; }, 5000); }
+  }
   function mount(el) {
     const sec = el.querySelector('[data-ft]');
     if (!sec) return;
@@ -53,7 +60,12 @@
     sec.onclick = async (ev) => {
       const b = ev.target.closest('[data-ft-buy],[data-ft-paid]');
       if (!b) return;
-      if (b.dataset.ftBuy != null) { const r = await buy(); if (r && r.asked) asks(el); return; }
+      if (b.dataset.ftBuy != null) {
+        const r = await buy();
+        if (r && (r.error || r.done)) toast(r.error || 'Sent. Gandalf adds your tickets once he sees your €' + T().euros + '.');
+        if (r && r.asked) asks(el);
+        return;
+      }
       b.disabled = true;
       const r = await St().paid(b.dataset.ftPaid, +b.dataset.euros);
       if (r.error) b.disabled = false;

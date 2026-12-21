@@ -72,6 +72,17 @@ test('the Collection pop-up has Fast too; with no tickets nothing is sent and it
   expect(errors).toEqual([]);
 });
 
+test('Done after paying in the bank app: the request is sent, it says so, and it is on the Paid list (Gandalf, 21 Dec: "pressing done does nothing")', async ({ page }) => {
+  const { errors } = await start(page, 0);
+  await page.evaluate(() => { window.MosjesMarketConfig.tickets.url = 'https://example.com/pay'; localStorage.setItem('mosjes.market.dev', '1'); });
+  await page.evaluate(() => window.Shell.go('slabs'));
+  await page.locator('#screen [data-ft-buy]').click();
+  await page.locator('.mk-confirm [data-c="yes"]').click();   // paid on the phone's bank app, never tapped Pay here
+  await expect(page.locator('#toast')).toContainText('Gandalf adds your tickets');
+  await expect(page.locator('#screen .ft-asks li')).toHaveText(/Gandalf · €1/);
+  expect(errors).toEqual([]);
+});
+
 test('buying: Pay files a request; Gandalf presses Paid and 25 tickets arrive', async ({ page, context }) => {
   const { errors } = await start(page, 0);
   await page.evaluate(() => { window.MosjesMarketConfig.tickets.url = 'https://example.com/pay'; localStorage.setItem('mosjes.market.dev', '1'); });
