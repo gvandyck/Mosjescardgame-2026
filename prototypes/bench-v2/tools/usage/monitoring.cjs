@@ -39,7 +39,10 @@ async function open(account, fetchFn) {
       'aggregation.alignmentPeriod': secs + 's', 'aggregation.perSeriesAligner': 'ALIGN_SUM', 'aggregation.crossSeriesReducer': 'REDUCE_SUM'
     });
     const r = await get('https://monitoring.googleapis.com/v3/projects/' + account.project_id + '/timeSeries?' + q, { headers: { Authorization: auth }, signal: AbortSignal.timeout(30000) });
-    if (!r.ok) throw Object.assign(new Error('monitoring call failed'), { code: 'monitoring-' + r.status });
+    if (!r.ok) {   // Google's short reason (e.g. PERMISSION_DENIED / SERVICE_DISABLED), never its message
+      const e = r.json ? await r.json().catch(() => null) : null, why = e && e.error ? [e.error.status].concat((e.error.details || []).map((d) => d.reason)).filter((x) => /^[A-Z_]{3,40}$/.test(x || '')) : [];
+      throw Object.assign(new Error('monitoring call failed'), { code: 'monitoring-' + r.status + (why.length ? ' ' + why.join(' ') : '') });
+    }
     return total(await r.json());
   };
 }
