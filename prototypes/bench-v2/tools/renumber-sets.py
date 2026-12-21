@@ -25,7 +25,7 @@ SETS = [
   ('Jeffrey, The Silent Gambler', ['jeffrey-silent-gambler', 'lucky-coin', 'punto-banco']),
   ('Jeffrey, The Maple', ['jeffrey-maple', 'autoclicker']),
   ('Ming', ['ming-natural', 'mings-daggoe', 'zwoele-ming-power']),
-  ('Ronald, Dr. Phill-osoof', ['ronald-dr-phill-osoof', 'fles-fireman', 'obby-keuken']),
+  ('Ronald, Dr. Phil-osoof', ['ronald-dr-phill-osoof', 'fles-fireman', 'obby-keuken']),
   ('Ronald, The Master Chef', ['ronald-master-chef', 'koksmes', 'chefs-special', 'ronald-kip', 'ronnies-kitchen']),
   ('Parkour West', ['parkour-west', 'grip-schoenen', 'de-daken']),
   ('Martin', ['martin-precision-driver', 'racestuur', 'track-highscore', 'circuit-zandvoort']),

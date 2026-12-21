@@ -31,7 +31,7 @@ const SETS: string[][] = [
   ['jeffrey-silent-gambler', 'lucky-coin', 'punto-banco'],   // Jeffrey, The Silent Gambler
   ['jeffrey-maple', 'autoclicker'],   // Jeffrey, The Maple
   ['ming-natural', 'mings-daggoe', 'zwoele-ming-power'],   // Ming
-  ['ronald-dr-phill-osoof', 'fles-fireman', 'obby-keuken'],   // Ronald, Dr. Phill-osoof
+  ['ronald-dr-phill-osoof', 'fles-fireman', 'obby-keuken'],   // Ronald, Dr. Phil-osoof
   ['ronald-master-chef', 'koksmes', 'chefs-special', 'ronald-kip', 'ronnies-kitchen'],   // Ronald, The Master Chef
   ['parkour-west', 'grip-schoenen', 'de-daken'],   // Parkour West
   ['martin-precision-driver', 'racestuur', 'track-highscore', 'circuit-zandvoort'],   // Martin
