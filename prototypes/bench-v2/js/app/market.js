@@ -72,7 +72,7 @@
     if (ui.visit) { ui.since = U().lastVisit(Save.me().id); ui.visit = false; }   // once per visit, not on every redraw
     const st = AF().st;
     const [board, wd, tr, stock, sw] = await Promise.all([M().getBoard({ grade: +st.show || 10, finish: 'normal' }), M().getWeeklyDeals(), M().getTradeOffers(), M().getStock(), M().getSwaps()]);
-    const P = global.MosjesMarketPrime, prime = P ? await P.find(board, Save.me().id) : null;   // js/app/market-prime.js
+    const P = global.MosjesMarketPrime, prime = P ? await P.find(board, Save.me().id, sw) : null;   // js/app/market-prime.js
     if (Shell.current() !== 'market') return;
     live('market', () => renderBoard(el, true));
     const p = Save.me(), now = board.now, offersNew = tr.offers.filter((o) => o.isNew).length;
@@ -101,7 +101,7 @@
     const fresh = wd.deals.filter((d) => d.isNew).map((d) => d.id);
     if (fresh.length) M().markSeen(fresh);
     const redraw = () => renderBoard(el);
-    const buy = { prime: (pr) => P.buy(pr, redraw), deal: (d) => buyDeal(d, redraw) };
+    const buy = { prime: (pr) => (pr.kind === 'trade' ? P.offer(pr) : P.buy(pr, redraw)), deal: (d) => buyDeal(d, redraw) };
     let typing = null;
     el.oninput = (ev) => {
       if (!ev.target.matches('[data-q]')) return;
@@ -179,7 +179,7 @@
     if (!id || !E().def(id)) return Shell.showNow('market');
     const d = E().def(id);
     if (!quiet) el.innerHTML = '<div class="shell-page market-page">' + bar(U().cardName(id), 'market') + '<p class="mk-loading">Loading…</p></div>';
-    const c = await M().getCard(id);
+    const [c, sw] = await Promise.all([M().getCard(id), M().getSwaps ? M().getSwaps() : null]);   // sw: this card's Swap posts, "For trade" (21 Dec)
     if (Shell.current() !== 'market-card') return;
     live('market-card', () => renderCard(el, true));
     const p = Save.me(), now = M().now();
@@ -208,12 +208,13 @@
       '<div class="mk-graph">' + U().spark(top.line, 320, 72) + '</div>' + bands + '</section>' +
       (all.length || !(c.loose || []).length ? '<section class="mk-forsale"><div class="mk-hd"><h2>For sale</h2><small>' + all.length + '</small></div>' +
       (all.length ? '<ul>' + all.join('') + '</ul>' : '<p class="mk-empty">Nobody is selling this card right now. Sell one of yours from the Slab Vault.</p>') + '</section>' : '') +
-      global.MosjesMarketLoose.block(c.loose) + '</div></div></div>';
+      global.MosjesMarketCardTrade.html(sw, id) + global.MosjesMarketLoose.block(c.loose) + '</div></div></div>';
     ui.msg = '';
     el.onclick = (ev) => {
-      const b = ev.target.closest('[data-go],[data-stock],[data-listing],[data-cancel],[data-lookoffer],[data-loosebuy]');
+      const b = ev.target.closest('[data-go],[data-stock],[data-listing],[data-cancel],[data-lookoffer],[data-loosebuy],[data-tradeoffer],[data-tradedown],[data-tradelook]');
       if (!b) return;
       const redraw = () => renderCard(el);
+      if ((b.dataset.tradeoffer || b.dataset.tradedown || b.dataset.tradelook) && global.MosjesMarketCardTrade.click(b, sw, redraw)) return;
       if (b.dataset.loosebuy) return global.MosjesMarketLoose.buy(global.MosjesMarketLoose.find(c.loose, b.dataset.loosebuy), redraw);
       if (b.dataset.lookoffer) {
         const [kind, oid] = b.dataset.lookoffer.split(':');

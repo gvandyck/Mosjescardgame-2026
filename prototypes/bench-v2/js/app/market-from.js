@@ -74,5 +74,5 @@
     return global.MosjesMarketLook.open(x.thing, { title: x.trade ? 'Up for trade' : 'From players', who: x.mine ? 'You' : x.who || 'A player', price: x.price, note: esc(note), action });
   }
 
-  global.MosjesMarketFrom = { items, html, look };
+  global.MosjesMarketFrom = { items, html, look, unpost };
 })(window, window.Shell, window.MosjesSave);

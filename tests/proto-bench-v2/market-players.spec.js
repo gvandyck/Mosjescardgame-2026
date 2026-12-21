@@ -120,3 +120,55 @@ for (const [label, use] of [['phone', {}], ['desktop', DESK]]) {
     });
   });
 }
+
+/* 21 Dec (Gandalf): trade posts on a card's own page, and a trade post may be the Prime slab (ranked by worth, never yours). */
+const postUp = (page, who, slab) => page.evaluate(([w, s]) => {
+  const S = window.MosjesSave, W = window.MosjesMarketWorld, st = W.load(), owner = w === 'me' ? S.current().id : S.profiles().find((p) => p.name === w).id;
+  st.swapPosts = (st.swapPosts || []).concat([{ id: 'w-' + s.id, owner, ownerName: w === 'me' ? 'Gandalf' : w, slab: Object.assign({ holo: s.finish !== 'normal', scores: window.MosjesCopies.scoresFor(s.grade, Math.random), cert: 1, at: 1, inAt: 1 }, s), at: W.now(), status: 'open' }]);
+  W.save();
+}, [who, slab]);
+const reopen = async (page) => { await page.evaluate(() => { location.hash = 'dashboard'; }); await page.evaluate(() => { location.hash = 'market'; }); await expect(page.locator('#screen .mk-today')).toBeVisible(); };
+
+test("a card's Market page lists its trade posts under For trade; Offer a trade opens the Swap picker", async ({ page }) => {
+  const errors = await seeded(page, { trade: true });
+  await page.evaluate(() => window.MosjesMarketScreens.open('jisca-maestro'));
+  const box = page.locator('#screen .mk-fortrade');
+  await expect(box.locator('h2')).toHaveText('For trade');
+  await expect(box.locator('li')).toHaveCount(1);
+  await expect(box).toContainText('Binti Langenaam');
+  await box.locator('[data-tradeoffer]').click();
+  await expect(page.locator('#screen .sw-target')).toContainText('Binti Langenaam');
+  await page.evaluate(() => window.MosjesMarketScreens.open('coert-tech-savant'));
+  await expect(page.locator('#screen .mk-forsale h2', { hasText: 'For sale' })).toBeVisible();
+  await expect(page.locator('#screen .mk-fortrade')).toHaveCount(0);   // nothing up for trade: no section
+  expect(errors).toEqual([]);
+});
+
+test('your own trade post: For trade on its page says You, Take down brings it back', async ({ page }) => {
+  const errors = await seeded(page);
+  await postUp(page, 'me', { id: 'g9', cardId: 'dikke-jonko', grade: 10, finish: 'dubbel' });
+  await page.evaluate(() => window.MosjesMarketScreens.open('dikke-jonko'));
+  const box = page.locator('#screen .mk-fortrade');
+  await expect(box).toContainText('You');
+  await box.locator('[data-tradedown]').click();
+  await page.locator('.mk-confirm [data-c=yes]').click();
+  await expect(page.locator('#screen .mk-fortrade')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("a friend's trade post worth more than any slab for sale is the Prime slab: Trade tag, Look → Offer a trade; yours never is", async ({ page }) => {
+  const errors = await seeded(page);
+  await postUp(page, 'me', { id: 'g9', cardId: 'dikke-jonko', grade: 10, finish: 'dubbel' });   // the dearest slab of all, but yours
+  await reopen(page);
+  await expect(page.locator('#screen .mk-t-prime .mk-from-tag')).toHaveCount(0);   // your own post never takes the spot
+  await postUp(page, 'Coert', { id: 'c9', cardId: 'gandoe-destroyer', grade: 10, finish: 'wavey' });
+  await reopen(page);
+  const prime = page.locator('#screen .mk-t-prime');
+  await expect(prime).toContainText('Gandoe');
+  await expect(prime.locator('.mk-from-tag')).toHaveText('Trade');
+  await prime.click();
+  await expect(page.locator('.mk-look')).toContainText('Coert');
+  await page.locator('.mk-look [data-look=go]', { hasText: 'Offer a trade' }).click();
+  await expect(page.locator('#screen .sw-target')).toContainText('Coert');
+  expect(errors).toEqual([]);
+});
