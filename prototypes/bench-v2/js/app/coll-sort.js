@@ -34,8 +34,9 @@
 
   /* The same three for slabs: each one is its own copy, with its own finish and worth. */
   const SLAB_SORTS = [['new', 'New'], ...SORTS, ['grade', 'Grade']];
-  /* The Slab Vault also sorts by Finish (Gandalf, 20 Dec): Fuzzy, Wavey, Confetti, Holo, Common, the most valuable first within. */
-  const VAULT_SORTS = [...SLAB_SORTS, ['finish', 'Finish']];
+  /* The Slab Vault and Swap use these. Finish was one too (20 Dec) and is gone again (Gandalf, 21 Dec: "remove finish, since
+     grading is kind of the same"); orderSlabs still knows it. */
+  const VAULT_SORTS = SLAB_SORTS;
   const FIN_ORDER = ['normal', 'holo', 'confetti', 'wavey', 'dubbel'];
   const slabFinish = (s) => s.finish || (s.holo ? 'holo' : 'normal');
   const slabRank = (s) => global.MosjesCopies.rank(s.cardId, slabFinish(s));
