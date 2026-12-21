@@ -451,3 +451,47 @@ test('raw cards: one up, a raw card and a slab offered for it, swapped; the rule
   expect(a.errors).toEqual([]); expect(b.errors).toEqual([]);
   expect(a.refused).toEqual([]); expect(b.refused).toEqual([]);
 });
+
+// A slab that is up, in an offer on another post (21 Dec 2026): the yes takes it off its own post in the same write (the
+// real rules check it), the offers on that post go home, its coins come home, and every slab stays in one place.
+test('a slab that is up goes into an offer: on the yes its own post closes, its offers go home, every slab in one place', async ({ browser, request }) => {
+  const a = await join(browser, 'gandalf@test.nl', 'Gandalf', MINE);
+  const b = await join(browser, 'coert@test.nl', 'Coert', THEIRS);
+  const m = await join(browser, 'mil@test.nl', 'Mil', [{ id: 'm1', cardId: 'kannetje-melk', cert: 901 }]);
+  const all = await everywhere(request);
+  const coins = (await player(request, 'Coert')).coins;
+  const ok = (r) => { expect(r.error).toBeUndefined(); return r; };
+  const target = ok(await call(a, 'swapPost', 'b')).post.id;
+  await saved(a);
+  const own = ok(await call(b, 'swapPost', 'c1', 40)).post.id;   // Coert's own post, 40 coins on it
+  await saved(b);
+  await call(m, 'getSwaps');
+  ok(await call(m, 'swapOffer', own, ['m1']));
+  await saved(m);
+  await call(b, 'getSwaps');
+  const off = ok(await call(b, 'swapOffer', target, ['post|' + own, 'c2'])).offer;
+  await saved(b);
+  expect(off.postIds).toEqual([own]);
+  expect(await everywhere(request)).toEqual(all);
+
+  // Gandalf says yes through the screen
+  await go(a, 'market-swap');
+  await expect(a.locator('.sw-offer')).toContainText('Coert offers', { timeout: 20000 });
+  await a.locator('[data-yes]').click();
+  await yes(a);
+  await expect(a.locator('.sw-news')).toContainText('Coert', { timeout: 20000 });
+  await saved(a);
+  expect(await certs(request, 'Gandalf')).toEqual([802, 803, 4711, 4713]);   // c1 from Coert's own post, c2 from the offer
+  const left = (await docs(request, 'swapPosts')).find((p) => p._id === own);   // closed by this offer, or already cleared by Coert's open tab
+  if (left) expect(left).toMatchObject({ status: 'done', offer: off.id });
+
+  // everyone's game settles: Coert collects b and his own post goes (40 coins home), Mil's offer comes home
+  await b.goto(URL);
+  await expect.poll(async () => certs(request, 'Coert'), { timeout: 30000 }).toEqual([801, 804, 805, 806, 4712]);
+  await m.goto(URL);
+  await expect.poll(async () => certs(request, 'Mil'), { timeout: 30000 }).toEqual([901]);
+  await expect.poll(async () => (await docs(request, 'swapPosts')).length + (await docs(request, 'swapOffers')).length, { timeout: 30000 }).toBe(0);
+  expect((await player(request, 'Coert')).coins).toBe(coins);
+  expect(await everywhere(request)).toEqual(all);
+  for (const p of [a, b, m]) { expect(p.errors).toEqual([]); expect(p.refused).toEqual([]); }
+});

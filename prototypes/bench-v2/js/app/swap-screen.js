@@ -47,19 +47,20 @@
   /* Both sides (21 Dec): the owner's extra slabs on top of the post, as the owner (own save) or the offerer (the vault shown) sees them. */
   const yourMore = (ids) => ids.map((id) => ((Save.me() && Save.me().slabs) || []).find((s) => s.id === id)).filter(Boolean);
   const theirMore = (o, ids) => ids.map((id) => K().ownerVault(o, o.target).find((s) => s.id === id)).filter(Boolean);
-  const moreRow = (list, label) => (list.length ? '<p class="sw-want">' + esc(label) + '</p><div class="sw-row">' +
-    list.map((s) => '<figure>' + slab(s, 'var(--sw-thumb)') + '<figcaption>' + words(s) + '</figcaption></figure>').join('') + '</div>' : '');
+  /* One side of a swap as full cards (Gandalf, 21 Dec: "I want to see ALL cards offered"); where: look-closer key per card. */
+  const side = (label, list, coins, where) => '<p class="sw-want">' + esc(label) + '</p><div class="sw-row">' +
+    list.map((s, i) => '<figure>' + (where && i === 0 ? look(s, where, null, 'var(--sw-thumb)') : slab(s, 'var(--sw-thumb)')) + '<figcaption>' + words(s) + '</figcaption></figure>').join('') + '</div>' + tag(coins);
   function offerCard(post, o) {
     const a = K().askOf(o), top = K().topUpOf(o), more = yourMore(a ? a.more : K().moreOf(o));
     const theirs = '<div class="sw-row">' + W().things(o).map((s, i) => '<figure>' + look(s, 'in:' + o.id + ':' + i) + '<figcaption>' + words(s) + '</figcaption></figure>').join('') + '</div>' + tag(coinsOf(o)) +
       (top ? '<p class="sw-want">and you add ' + esc(U().num(top)) + ' coins</p>' : '');
-    const forYours = '<div class="sw-for">' + look(W().thing(post), 'mine:' + post.id, null, 'var(--sw-thumb)') + '<p><span class="sw-k">for your</span>' + words(W().thing(post)) + tag(coinsOf(post)) + '</p></div>';
+    const forYours = side('You give', [W().thing(post)].concat(more), coinsOf(post), 'mine:' + post.id);
     if (a) {
-      return '<article class="glass sw-offer"><h3>Your counter to ' + esc(o.fromName) + '</h3>' + askBox(o, K().askSlabs(o, a), 'owner') + forYours + moreRow(more, 'and your') +
+      return '<article class="glass sw-offer"><h3>Your counter to ' + esc(o.fromName) + '</h3>' + askBox(o, K().askSlabs(o, a), 'owner') + forYours +
         worth([[W().thing(post)].concat(more), coinsOf(post) + a.topUp], [K().askSlabs(o, a).concat(a.cards ? (o.cards || []) : []), a.coins]) +
         '<p class="sw-want">Waiting for ' + esc(o.fromName) + '.</p><div class="sw-btns sw-one"><button class="btn big" data-no="' + esc(o.id) + '">No thanks</button></div></article>';
     }
-    return '<article class="glass sw-offer' + (o.isNew ? ' is-new' : '') + '"><h3>' + esc(o.fromName) + ' offers</h3>' + theirs + forYours + moreRow(more, 'and your') +
+    return '<article class="glass sw-offer' + (o.isNew ? ' is-new' : '') + '"><h3>' + esc(o.fromName) + ' offers</h3>' + theirs + forYours +
       worth([[W().thing(post)].concat(more), coinsOf(post) + top], [W().things(o), coinsOf(o)]) +
       '<div class="sw-btns sw-three"><button class="btn big" data-no="' + esc(o.id) + '">No thanks</button><button class="btn big" data-counter="' + esc(o.id) + '">Counter</button>' +
       '<button class="btn primary big" data-yes="' + esc(o.id) + '">Swap</button></div></article>';
@@ -97,13 +98,16 @@
       '<i>' + (p.offers.length ? p.offers.length + (p.offers.length === 1 ? ' offer' : ' offers') : 'No offers yet') + '</i>' +
       '<button class="btn small" data-unpost="' + esc(p.id) + '">Take back</button></article>').join('');
     const out = offers.map((o) => {
-      const a = K().askOf(o), more = theirMore(o, a && !o.agreed ? a.more : K().moreOf(o)), get = [W().thing(o.target) || o.want].concat(more);
-      const forWhat = '<p class="sw-want">for ' + esc(U().cardName(o.want.cardId) + ' · ' + grade(o.want) + plus(coinsOf(o.target))) + '</p>' + moreRow(more, 'and ' + o.ownerName + '’s');
+      const a = K().askOf(o), wanted = a && !o.agreed ? a.more : K().moreOf(o), more = theirMore(o, wanted), get = [W().thing(o.target) || o.want].concat(more);
+      /* A counter sent before 21 Dec's fix may name an old slab of theirs that was not sent along: say so, never drop it. */
+      const unseen = wanted.length - more.length;
+      const forWhat = side('You get', get, coinsOf(o.target), o.target ? 'up:' + o.target.id : null) +
+        (unseen > 0 ? '<p class="sw-want">' + esc('+ ' + unseen + ' more of ' + o.ownerName + '’s slabs, not shown yet. They show up as soon as ' + o.ownerName + ' opens the game; Yes waits until then.') + '</p>' : '');
       if (a && !o.agreed) {
         return '<article class="glass sw-mine' + (o.askNew ? ' is-new' : '') + '"><h3>' + esc(o.ownerName) + ' counters</h3><p class="sw-want">' + esc(o.ownerName) + ' asks for</p>' +
           askBox(o, askMine(o, a), 'from') + forWhat +
           worth([askMine(o, a).concat(a.cards ? (o.cards || []) : []), a.coins], [get, coinsOf(o.target) + a.topUp]) + '<div class="sw-btns sw-three"><button class="btn big" data-ask-no="' + esc(o.id) + '">No</button>' +
-          '<button class="btn big" data-recounter="' + esc(o.id) + '">Counter</button><button class="btn primary big" data-ask-yes="' + esc(o.id) + '">Yes</button></div></article>';
+          '<button class="btn big" data-recounter="' + esc(o.id) + '">Counter</button><button class="btn primary big" data-ask-yes="' + esc(o.id) + '"' + (unseen > 0 ? ' disabled' : '') + '>Yes</button></div></article>';
       }
       const top = K().topUpOf(o);
       return '<article class="glass sw-mine"><h3>Your offer to ' + esc(o.ownerName) + '</h3>' +
@@ -118,7 +122,7 @@
   }
 
   /* The slabs asked of you: in your offer or in your vault. */
-  const askMine = (o, a) => a.slabs.map((id) => (o.slabs || []).find((s) => s.id === id) || (Save.me().slabs || []).find((s) => s.id === id)).filter(Boolean);
+  const askMine = (o, a) => a.slabs.map((id) => (o.slabs || []).concat(W().postSlabs(o), Save.me().slabs || [], o.vault || []).find((s) => s && s.id === id)).filter(Boolean);
 
   function slabAt(d, where) {
     const [kind, id, i] = where.split(':');
@@ -166,9 +170,10 @@
       return at.s && global.MosjesMarketLook.open(at.s, { title: 'Swap', who: at.who });
     }
     if (x.unpost) {
-      const p = d.mine.find((y) => y.id === x.unpost);
-      if (p.offers.length && !(await global.MosjesConfirm.open({ title: 'Take it back?', ok: 'Take back', cancel: 'Leave it up',
-        html: '<p>The ' + (p.offers.length === 1 ? 'offer' : 'offers') + ' on it will be sent back.</p>' }))) return;
+      const p = d.mine.find((y) => y.id === x.unpost), inMine = d.offers.filter((o) => W().postIds(o).indexOf(p.id) >= 0);
+      if ((p.offers.length || inMine.length) && !(await global.MosjesConfirm.open({ title: 'Take it back?', ok: 'Take back', cancel: 'Leave it up',
+        html: (p.offers.length ? '<p>The ' + (p.offers.length === 1 ? 'offer' : 'offers') + ' on it will be sent back.</p>' : '') +
+          (inMine.length ? '<p>It is in your offer to ' + esc(inMine.map((o) => o.ownerName).join(', ')) + ': that offer comes back too.</p>' : '') }))) return;
       return run(el, () => M().swapUnpost(p.id), 'It is back in your vault.');
     }
     if (x.withdraw) {
@@ -179,7 +184,7 @@
       const post = d.mine.find((p) => p.offers.some((o) => o.id === x.counter));
       return global.MosjesSwapCounterUI.owner(post, post.offers.find((o) => o.id === x.counter));
     }
-    if (x.recounter) return global.MosjesSwapCounterUI.from(d.offers.find((o) => o.id === x.recounter));
+    if (x.recounter) return global.MosjesSwapCounterUI.from(d.offers.find((o) => o.id === x.recounter), d.mine);
     if (x.askNo || x.askYes) return answer(el, d.offers.find((o) => o.id === (x.askNo || x.askYes)), !!x.askYes);
     const id = x.yes || x.no;
     if (!id) return;
@@ -200,7 +205,7 @@
     const a = K().askOf(o);
     if (!yes) {
       const sure = await global.MosjesConfirm.open({ title: 'Say no to the counter?', ok: 'Say no', cancel: 'Not yet', html: '<p>Your offer stays as it was.</p>' });
-      return sure && run(el, () => M().swapReoffer(o.id, (o.slabs || []).map((s) => s.id), coinsOf(o), K().topUpOf(o), true, false), 'You said no. Your offer stays.');
+      return sure && run(el, () => M().swapReoffer(o.id, (o.slabs || []).concat(W().postSlabs(o)).map((s) => s.id), coinsOf(o), K().topUpOf(o), true, false), 'You said no. Your offer stays.');
     }
     const give = askMine(o, a).concat(a.cards ? (o.cards || []) : []);
     const sure = await global.MosjesConfirm.open({ title: 'Swap with ' + o.ownerName + '?', ok: 'Swap', cancel: 'Not yet',

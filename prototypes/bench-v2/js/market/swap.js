@@ -39,21 +39,40 @@
     if (global.MosjesDeck && global.MosjesDeck.inDeck(p, uid)) return 'In your deck. Take it out first.';
     return null;
   }
+  /* ---------- slabs you have up, in an offer (Gandalf, 21 Dec: "pick from your current slabs up for swap") ----------
+     A slab of yours that is up can go into an offer on someone else's post too. It stays in its own post (and in nobody's
+     save) while the offer is open: the offer names it in postIds / postSlabs (side by side, the slab exactly as the post
+     holds it). On a yes it leaves its own post in the same move: that post is done (offer: the winning offer) and the
+     offers on it go home. Taking the offer back leaves it up. A pick is 'post|<postId>'. */
+  const POST = 'post|';
+  const MAX_POSTED = 3;   // firestore.rules checks each one on a yes
+  const postPick = (postId) => POST + postId;
+  const postSlabs = (o) => (o && Array.isArray(o.postSlabs) ? o.postSlabs : []);
+  const postIds = (o) => (o && Array.isArray(o.postIds) ? o.postIds : []);
+  /* Is this slab (by id) held in one of the offer's posts? */
+  const isPosted = (o, slabId) => postSlabs(o).some((s) => s && s.id === slabId);
+  /* Your open posts that can go into an offer: a slab, not a raw card, still open. */
+  const upSlabs = (posts, uid) => (posts || []).filter((x) => x && x.owner === uid && x.slab && (x.status || 'open') === 'open');
   /* What is up (a post) or offered, slabs and raw cards in one list. */
   const thing = (post) => (post && (post.slab || post.card)) || null;
-  const things = (o) => ((o && o.slabs) || []).concat((o && o.cards) || []);
+  const things = (o) => ((o && o.slabs) || []).concat(postSlabs(o), (o && o.cards) || []);
   const finishOf = (x) => (isCard(x) ? x.copy.finish : x.finish) || 'normal';
 
-  /* The slabs and raw cards of these picks, or { error }. most: how many are allowed. */
-  function pick(p, ids, now, most) {
+  /* The slabs and raw cards of these picks, or { error }. most: how many are allowed. mine: your own open posts (for 'post|' picks). */
+  function pick(p, ids, now, most, mine) {
     const all = Array.from(new Set(ids || []));
-    const raws = all.filter((id) => String(id).indexOf(RAW) === 0), slabIds = all.filter((id) => raws.indexOf(id) < 0);
+    const ups = all.filter((id) => String(id).indexOf(POST) === 0);
+    const raws = all.filter((id) => String(id).indexOf(RAW) === 0), slabIds = all.filter((id) => raws.indexOf(id) < 0 && ups.indexOf(id) < 0);
+    const posted = ups.map((id) => (mine || []).find((x) => x && x.slab && (x.status || 'open') === 'open' && POST + x.id === id) || null);
+    if (posted.some((x) => !x)) return { error: 'That slab is not up any more.' };
+    if (posted.length > MAX_POSTED) return { error: 'At most ' + MAX_POSTED + ' slabs that are up in one offer.' };
     const list = slabIds.map((id) => ((p && p.slabs) || []).find((s) => s.id === id) || null);
     if (!all.length) return { error: 'Pick a slab or a card first.' };
     if (all.length > most) return { error: 'You can offer at most ' + most + ' things.' };
     const bad = list.map((s) => why(s, now)).find(Boolean) || raws.map((id) => { const r = parse(id); return whyCard(p, r.cardId, r.uid); }).find(Boolean);
     if (bad) return { error: bad };
-    return { slabs: list, cards: raws.map((id) => { const r = parse(id); return { cardId: r.cardId, copy: clone(copyOf(p, r.cardId, r.uid)) }; }) };
+    return { slabs: list, cards: raws.map((id) => { const r = parse(id); return { cardId: r.cardId, copy: clone(copyOf(p, r.cardId, r.uid)) }; }),
+      postSlabs: posted.map((x) => clone(x.slab)), postIds: posted.map((x) => x.id) };
   }
   /* Raw copies out of a save (by uid), or back in, exactly as they are. */
   function takeCards(p, cards) {
@@ -114,5 +133,5 @@
   const seenKey = (o) => o.id + ':' + o.at;
 
   global.MosjesSwap = { cfg: C, why, pick, take, back, receive, arrived, brief, news, seenKey, coinsOf, coinsWhy, pay, earn,
-    RAW, isCard, rawPick, whyCard, thing, things, finishOf, takeCards, addCards };
+    RAW, isCard, rawPick, whyCard, thing, things, finishOf, takeCards, addCards, POST, MAX_POSTED, postPick, postSlabs, postIds, isPosted, upSlabs };
 })(typeof window !== 'undefined' ? window : globalThis);

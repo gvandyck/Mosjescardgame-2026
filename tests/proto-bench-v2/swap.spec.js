@@ -354,3 +354,62 @@ test('the worth meter: the picker updates as you tap, a fair and a lopsided trad
   await expect(page.locator('#screen .sw-worth')).toHaveAttribute('data-worth', 'You get more');
   expect(errors).toEqual([]);
 });
+
+// A slab you have up can go into an offer too (Gandalf, 21 Dec: "pick from your current slabs up for swap to add to a deal").
+// On the yes it leaves its own post in the same move: the post is gone and the offers on it go home.
+test('a slab that is up goes into an offer; on the yes its own post comes down and the offers on it go home', async ({ page }) => {
+  const errors = await twoPlayers(page);
+  await page.evaluate(() => {
+    const S = window.MosjesSave, C = window.MosjesCopies;
+    S.create('Martin');
+    S.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 }; p.coins = 3000;
+      p.slabs = [{ id: 'm', cardId: 'kannetje-melk', grade: 7, finish: 'normal', holo: false, scores: C.scoresFor(7, Math.random), cert: 900, at: 1 }]; });
+  });
+  await as(page, 'Gandalf');
+  await putUp(page, 'a');                       // Gandalf's slab up
+  await as(page, 'Coert');
+  await page.evaluate(() => MarketService.swapPost('c', 25));   // Coert's own slab up, with 25 coins on it
+  const coertPost = await page.evaluate(async () => (await MarketService.getSwaps()).mine[0].id);
+  await as(page, 'Martin');
+  await go(page, 'market-swap');
+  await page.locator('#screen .sw-tile', { hasText: 'from Coert' }).locator('[data-offer]').click();
+  await page.locator('#screen [data-slab=m]').click();
+  await page.locator('#screen [data-go-swap]').click();
+  await yes(page);
+  await expect(page.locator('.mk-msg')).toContainText('Offer sent to Coert');
+
+  await as(page, 'Coert');
+  await go(page, 'market-swap');
+  await page.locator('#screen .sw-tile', { hasText: 'from Gandalf' }).locator('[data-offer]').click();
+  const up = page.locator('#screen [data-slab="post|' + coertPost + '"]');
+  await expect(up).toContainText('Up for trade');
+  await up.click();
+  await page.locator('#screen [data-slab=d]').click();
+  await expect(page.locator('#screen [data-go-swap]')).toHaveText('Offer these 2');
+  await page.locator('#screen [data-go-swap]').click();
+  await yes(page);
+  await expect(page.locator('.mk-msg')).toContainText('Offer sent to Gandalf');
+  expect(await ids(page)).toEqual(['e']);                                     // c is still in its post, d is held
+  await expect(page.locator('#screen .sw-tile', { hasText: 'Take back' })).toHaveCount(1);   // Coert's post is still up
+
+  await as(page, 'Gandalf');
+  await go(page, 'market-swap');
+  await expect(page.locator('#screen .sw-offer')).toContainText('Gandoe');      // the slab that is up shows in the offer
+  await page.locator('#screen [data-yes]').click();
+  await yes(page);
+  await expect(page.locator('.mk-msg')).toContainText('Swapped!');
+  expect(await ids(page)).toEqual(['b', 'c', 'd', 'r']);
+
+  await as(page, 'Coert');
+  expect(await ids(page)).toEqual(['a', 'e']);
+  expect((await me(page)).coins).toBe(3000);                                 // the 25 coins on the post came home
+  const board = await page.evaluate(() => MarketService.getSwaps());
+  expect(board.mine).toEqual([]);                                             // its own post is gone
+  await as(page, 'Martin');
+  expect(await ids(page)).toEqual(['m']);                                     // Martin's offer on it came home
+  await go(page, 'market-swap');
+  await expect(page.locator('#screen .sw-news')).toContainText('is not up any more');
+  const left = await page.evaluate(() => { const w = window.MosjesMarketWorld.load(); return { posts: w.swapPosts.length, offers: w.swapOffers.length }; });
+  expect(left).toEqual({ posts: 0, offers: 0 });
+  expect(errors).toEqual([]);
+});

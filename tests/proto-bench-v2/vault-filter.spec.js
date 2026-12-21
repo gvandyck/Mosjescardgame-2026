@@ -49,22 +49,17 @@ for (const [name, size] of [['desktop', { width: 1920, height: 1080 }], ['phone'
     await chip(page, '[data-ten]').click();
     expect(await shown(page)).toHaveLength(8);
 
-    // Finish sort: rarest first, the most valuable first within a finish.
-    await page.locator('#screen .slab-shelf [data-sort=finish]').click();
-    await expect(page.locator('#screen .slab-shelf [data-sort=finish]')).toContainText('Finish');
-    const order = await page.locator('#screen .slab-grid .slab-tile').evaluateAll((l) => l.map((e) => e.dataset.open));
-    const fins = await page.evaluate((ids) => ids.map((id) => MosjesSave.me().slabs.find((s) => s.id === id).finish), order);
-    expect(fins).toEqual(['dubbel', 'dubbel', 'wavey', 'wavey', 'holo', 'normal', 'normal', 'normal']);
-    const worth = await page.evaluate((ids) => ids.map((id) => MosjesWorth.slabNow(MosjesSave.me().slabs.find((s) => s.id === id))), order);
-    expect(worth[0]).toBeGreaterThanOrEqual(worth[1]);
-    expect(worth[5]).toBeGreaterThanOrEqual(worth[6]);
+    // No Finish sort (Gandalf, 21 Dec: "remove finish, since grading is kind of the same"); Grade sorts highest first.
+    await expect(page.locator('#screen .slab-shelf [data-sort=finish]')).toHaveCount(0);
+    await page.locator('#screen .slab-shelf [data-sort=grade]').click();
+    await expect(page.locator('#screen .slab-shelf [data-sort=grade]')).toHaveAttribute('aria-pressed', 'true');
 
     // Remembered after a reload.
     await chip(page, '[data-fin=dubbel]').click();
     await page.reload();
     await page.locator('#screen .slab-grid').waitFor();
     expect(await shown(page)).toEqual(['f10', 'f95']);
-    await expect(page.locator('#screen .slab-shelf [data-sort=finish]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#screen .slab-shelf [data-sort=grade]')).toHaveAttribute('aria-pressed', 'true');
 
     // Select all picks only what is shown.
     await page.locator('#screen [data-do=select]').click();

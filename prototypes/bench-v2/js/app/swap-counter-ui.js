@@ -18,29 +18,39 @@
   let st = null;
 
   const owner = () => st.role === 'owner';
-  /* The offerer's slabs to pick from: [{ s, held, no }]. Held ones first. */
+  /* The offerer's slabs to pick from: [{ s, held, no, up }]. Held ones first. up: a slab of the offerer's that is up (21 Dec:
+     it can go in too; a yes takes it off its own post). The offer's vault lists those first, marked up: <postId>. */
+  /* Sort (Gandalf, 21 Dec: "sorting buttons for the trade offer tabs, both of them"): the Vault's chips. Slabs you can't
+     swap now stay last. */
+  const CS = () => global.MosjesCollSort;
+  function ord(xs) {
+    const by = new Map(xs.map((x) => [x.s, x]));
+    const list = CS().orderSlabs(xs.map((x) => x.s), st.sort.key, st.sort.turned).map((s) => by.get(s));
+    return list.filter((x) => !x.no).concat(list.filter((x) => x.no));
+  }
   function offered() {
     const o = st.offer, now = M().now();
-    const held = (o.slabs || []).map((s) => ({ s, held: true, no: null }));
+    const held = (o.slabs || []).map((s) => ({ s, held: true, no: null })).concat(W().postSlabs(o).map((s) => ({ s, held: true, no: null, up: true })));
     const ids = held.map((x) => x.s.id);
-    const rest = owner() ? (o.vault || []).filter((s) => ids.indexOf(s.id) < 0).map((s) => ({ s, held: false, no: null }))
-      : (Save.me().slabs || []).filter((s) => ids.indexOf(s.id) < 0).map((s) => ({ s, held: false, no: W().why(s, now) }))
-        .sort((a, b) => !!a.no - !!b.no || (b.s.at || 0) - (a.s.at || 0));
-    return held.concat(rest);
+    const mineUp = (st.mine || []).filter((x) => x.slab && ids.indexOf(x.slab.id) < 0).map((x) => ({ s: x.slab, held: false, no: null, up: true }));
+    const rest = owner() ? (o.vault || []).filter((s) => ids.indexOf(s.id) < 0).map((s) => ({ s, held: false, no: null, up: !!s.up }))
+      : mineUp.concat((Save.me().slabs || []).filter((s) => ids.indexOf(s.id) < 0).map((s) => ({ s, held: false, no: W().why(s, now) }))
+        .sort((a, b) => !!a.no - !!b.no || (b.s.at || 0) - (a.s.at || 0)));
+    return held.concat(ord(rest));
   }
   /* The owner's other slabs, to go on top of the post: your own (owner), or the ones they showed (offerer). */
   function extras() {
     const now = M().now(), up = W().thing(st.post), upId = up && up.id;
     const list = owner() ? (Save.me().slabs || []).map((s) => ({ s, no: W().why(s, now) })).sort((a, b) => !!a.no - !!b.no || (b.s.at || 0) - (a.s.at || 0))
       : K().ownerVault(st.offer, st.post).filter((s) => global.MosjesClean.slab(s)).map((s) => ({ s, no: null }));
-    return list.filter((x) => x.s.id !== upId || owner());
+    return ord(list.filter((x) => x.s.id !== upId || owner()));
   }
   const count = () => st.ids.length + (st.cards ? (st.offer.cards || []).length : 0);
   const most = () => W().cfg().maxSlabs;
   const giveTab = () => (owner() ? 'more' : 'offered');   // which list is "You give"
   function tile(x, kind) {
     const list = kind === 'more' ? st.more : st.ids, on = list.indexOf(x.s.id) >= 0;
-    const why = x.no || (x.held ? (owner() ? 'In their offer' : 'In your offer') : '');
+    const why = [x.no || (x.held ? (owner() ? 'In their offer' : 'In your offer') : ''), x.up ? 'Up for trade' : ''].filter(Boolean).join(' · ');
     return '<button class="tr-pk' + (on ? ' on' : '') + (x.no ? ' dim' : '') + '" data-' + (kind === 'more' ? 'more' : 'slab') + '="' + esc(x.s.id) + '" aria-pressed="' + on + '"' + (x.no ? ' aria-disabled="true"' : '') +
       ' aria-label="' + esc(U().cardName(x.s.cardId) + ', grade ' + x.s.grade + (why ? ', ' + why : '')) + '">' + UI().slab(x.s, 'var(--tr-pk)') +
       '<span class="sw-n">' + esc(U().cardName(x.s.cardId)) + '</span><small class="sw-why">' + esc(U().gradeText(x.s.grade, x.s.finish || 'normal') + (why ? ' · ' + why : '')) + '</small></button>';
@@ -65,9 +75,10 @@
   }).join('') + '</div>';
   function list() {
     const kind = st.tab === 'give' ? giveTab() : (giveTab() === 'more' ? 'offered' : 'more');
-    if (kind === 'offered') return '<div class="tr-vault">' + cardTiles() + offered().map((x) => tile(x, 'offered')).join('') + '</div>';
+    const bar = CS().bar(CS().VAULT_SORTS, st.sort.key, st.sort.turned);
+    if (kind === 'offered') return bar + '<div class="tr-vault">' + cardTiles() + offered().map((x) => tile(x, 'offered')).join('') + '</div>';
     const up = W().thing(st.post), all = extras();
-    return '<p class="sw-want">' + esc(UI().named(up) + ' is always in. ' + (owner() ? 'Add more of yours:' : 'Ask for more of ' + st.offer.ownerName + '’s:')) + '</p>' +
+    return '<p class="sw-want">' + esc(UI().named(up) + ' is always in. ' + (owner() ? 'Add more of yours:' : 'Ask for more of ' + st.offer.ownerName + '’s:')) + '</p>' + bar +
       (all.length ? '<div class="tr-vault">' + all.map((x) => tile(x, 'more')).join('') + '</div>' : '<p class="glass sw-none">No other slabs.</p>');
   }
   function render(el) {
@@ -99,6 +110,11 @@
   async function click(el, ev) {
     const b = ev.target.closest('button');
     if (!b || b.disabled || !st || st.busy) return;
+    if (b.dataset.sort) {
+      const key = b.dataset.sort;
+      st.sort = { key, turned: CS().next(key, st.sort.key, st.sort.turned) };
+      return redraw(el, '[data-sort="' + key + '"]');
+    }
     if (b.dataset.tab) { st.tab = b.dataset.tab; return redraw(el, '[data-tab="' + st.tab + '"]'); }
     if (b.hasAttribute('data-cards')) { st.cards = !st.cards; return redraw(el, '[data-cards]'); }
     if (b.hasAttribute('aria-disabled')) return;
@@ -120,11 +136,11 @@
     X().say('Counter sent to ' + them + '.');
     Shell.go('market-swap');
   }
-  const open = (role, post, offer) => {
-    st = { role, post, offer, ids: (offer.slabs || []).map((s) => s.id), more: K().moreOf(offer), cards: !!(offer.cards || []).length,
-      busy: false, msg: '', tab: role === 'owner' ? 'get' : 'give' };
+  const open = (role, post, offer, mine) => {
+    st = { sort: { key: 'new', turned: false }, role, post, offer, ids: (offer.slabs || []).concat(W().postSlabs(offer)).map((s) => s.id), more: K().moreOf(offer), cards: !!(offer.cards || []).length,
+      busy: false, msg: '', tab: role === 'owner' ? 'get' : 'give', mine: role === 'from' ? mine || [] : [] };
     Shell.go('swap-counter');
   };
   Shell.route('swap-counter', { render, needsPlayer: true, leave() { st = null; } });
-  global.MosjesSwapCounterUI = { owner: (post, offer) => open('owner', post, offer), from: (offer) => offer.target && open('from', offer.target, offer) };
+  global.MosjesSwapCounterUI = { owner: (post, offer) => open('owner', post, offer), from: (offer, mine) => offer.target && open('from', offer.target, offer, mine) };
 })(window, window.Shell, window.MosjesSave);

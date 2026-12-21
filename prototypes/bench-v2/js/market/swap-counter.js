@@ -18,15 +18,22 @@
   const S = () => global.MosjesSwap;
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const OWNERS = ['listing', 'isNew', 'inAt', 'heldUntil', 'undo', 'kind', 'price', 'owner', 'ownerName', 'markup', 'rival', 'rivalName', 'takeAt', 'pday', 'paid', 'own'];
-  const SHOWN = 60;   // firestore.rules: vault.size() <= 60
+  const SHOWN = 400;   // the whole vault (Gandalf, 21 Dec: "see someone's entire collection"); firestore.rules: <= 400
   const whole = (n) => (Number.isInteger(n) && n > 0 ? n : 0);
 
   /* What the owner adds on top when they say yes. */
   const topUpOf = (o) => whole(o && o.topUp);
-  /* Your slabs that could go into a swap now, to show the owner. */
-  function vaultOf(p, now) {
-    return ((p && p.slabs) || []).filter((s) => !S().why(s, now)).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, SHOWN)
-      .map((s) => { const c = clone(s); OWNERS.forEach((k) => { delete c[k]; }); return c; });
+  /* Your slabs that could go into a swap now, to show the owner. ups: your own open posts; their slabs come first, marked
+     up: <postId> (21 Dec: a slab that is up can be asked for too). */
+  /* keep: ids that must be in it whatever their age (Gandalf, 21 Dec: "I'm missing the Gym": the slabs a counter gives went
+     past the 60 newest, so the other side never saw them). They come first. */
+  function vaultOf(p, now, ups, keep) {
+    const bare = (s) => { const c = clone(s); OWNERS.forEach((k) => { delete c[k]; }); return c; };
+    const up = (ups || []).filter((x) => x && x.slab && (x.status || 'open') === 'open').map((x) => Object.assign(bare(x.slab), { up: x.id }));
+    const must = keep || [], free = ((p && p.slabs) || []).filter((s) => !S().why(s, now));
+    const first = must.map((id) => free.find((s) => s.id === id)).filter(Boolean);
+    const rest = free.filter((s) => must.indexOf(s.id) < 0).sort((a, b) => (b.at || 0) - (a.at || 0));
+    return first.map(bare).concat(up, rest.map(bare)).slice(0, SHOWN);
   }
   /* The owner's extra slabs wanted on top of the post: ids, at most maxSlabs - 1 (the post is one thing). */
   const ids = (l) => (Array.isArray(l) ? Array.from(new Set(l.filter((id) => typeof id === 'string'))).slice(0, S().cfg().maxSlabs - 1) : []);
@@ -43,7 +50,7 @@
   const has = (o) => !!((o && o.cards) || []).length;
   /* Is the offer now exactly what the owner asked for? */
   function matches(o) {
-    const a = askOf(o), ids = ((o && o.slabs) || []).map((s) => s.id).sort();
+    const a = askOf(o), ids = ((o && o.slabs) || []).concat(S().postSlabs(o)).map((s) => s.id).sort();
     return !!a && JSON.stringify(ids) === JSON.stringify(a.slabs.slice().sort()) && has(o) === (a.cards && has(o))
       && S().coinsOf(o) === a.coins && topUpOf(o) === a.topUp && JSON.stringify(moreOf(o).slice().sort()) === JSON.stringify(a.more.slice().sort());
   }
@@ -64,14 +71,18 @@
   /* What the offerer gets: the post and the owner's extras (from the vault they saw, or as held after a yes). */
   const moreSlabs = (o, post) => (o && o.moreSlabs) || moreOf(o).map((id) => ownerVault(o, post).find((s) => s.id === id)).filter(Boolean);
   /* The slabs of an ask, found in the offer or in the offerer's vault (as the owner sees them). */
-  const askSlabs = (o, a) => (a ? a.slabs : []).map((id) => (o.slabs || []).find((s) => s.id === id) || (o.vault || []).find((s) => s.id === id)).filter(Boolean);
+  const askSlabs = (o, a) => (a ? a.slabs : []).map((id) => (o.slabs || []).concat(S().postSlabs(o), o.vault || []).find((s) => s && s.id === id)).filter(Boolean);
 
   /* The offerer's offer changes to these slab ids (held now or from the vault), raw cards kept or sent home.
-     stored(id): the slab exactly as the database has it (online), or from the save. → { slabs, cards, add, back, cardsBack } | { error } */
-  function reshape(p, o, ids, now, keepCards, stored) {
+     stored(id): the slab exactly as the database has it (online), or from the save. ups: your own open posts (a slab that is
+     up joins the offer by name, it stays in its post). → { slabs, cards, add, back, cardsBack, postSlabs, postIds } | { error } */
+  function reshape(p, o, ids, now, keepCards, stored, ups) {
     const want = Array.from(new Set(ids || [])), held = o.slabs || [], heldIds = held.map((s) => s.id);
-    const add = [];
+    const add = [], postSlabs = [], postIds = [];
+    const open = (ups || []).filter((x) => x && x.slab && (x.status || 'open') === 'open');
     for (const id of want.filter((x) => heldIds.indexOf(x) < 0)) {
+      const up = open.find((x) => x.slab.id === id);
+      if (up) { postSlabs.push(clone(up.slab)); postIds.push(up.id); continue; }
       const s = ((p && p.slabs) || []).find((x) => x.id === id);
       if (!s) return { error: 'One of those slabs is not in your vault any more.' };
       const no = S().why(s, now);
@@ -82,10 +93,11 @@
     }
     const cards = keepCards ? (o.cards || []) : [];
     const slabs = held.filter((s) => want.indexOf(s.id) >= 0).concat(add);
-    const n = slabs.length + cards.length, most = S().cfg().maxSlabs;
+    const n = slabs.length + cards.length + postSlabs.length, most = S().cfg().maxSlabs;
     if (!n) return { error: 'Pick a slab first.' };
     if (n > most) return { error: 'An offer holds at most ' + most + ' things.' };
-    return { slabs, cards, add, back: held.filter((s) => want.indexOf(s.id) < 0), cardsBack: keepCards ? [] : (o.cards || []) };
+    if (postSlabs.length > S().MAX_POSTED) return { error: 'At most ' + S().MAX_POSTED + ' slabs that are up in one offer.' };
+    return { slabs, cards, add, back: held.filter((s) => want.indexOf(s.id) < 0), cardsBack: keepCards ? [] : (o.cards || []), postSlabs, postIds };
   }
   /* Your save after a reshape: the new slabs leave it; the ones no longer offered come back exactly as they were held
      (firestore.rules find them by their exact contents); coins: the difference. */

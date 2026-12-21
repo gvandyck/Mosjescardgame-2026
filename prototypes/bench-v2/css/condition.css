@@ -33,8 +33,8 @@
   background:radial-gradient(circle at var(--wx,30%) var(--wy,20%),rgba(255,255,255,.2),rgba(255,255,255,.05) 30%,transparent 55%)}
 .mc-cond:hover .w-light{opacity:1}
 
-/* Gem Mint 10: a clean light sweep and a soft golden glow */
-.mc-cond .gem{border-radius:inherit;box-shadow:inset 0 0 0 .08em rgba(255,255,255,.5),0 0 1.4em rgba(255,230,150,.35);
+/* Gem Mint 10: a clean light sweep. No ring or glow on the card's edge (Gandalf, 21 Dec: "remove that white line fx on the edge") */
+.mc-cond .gem{border-radius:inherit;
   background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 45%,rgba(255,255,255,.05) 52%,transparent 60%)}
 /* Hidden on loose copies for now (Gandalf, 7 Dec): the shine gave a 10 away before grading. Only a slab whose grade is out
    shows it. To switch it back on everywhere, delete these two rules. */
