@@ -106,10 +106,10 @@ test.describe('desktop 1920x1080', () => {
     expect(errors).toEqual([]);
   });
 
-  test('The link that ships is empty for now (it goes live when Gandalf sends his paypal.me address)', async ({ page }) => {
+  test('The link that ships is Gandalf\'s own payment page (ING request or PayPal.me), or empty', async ({ page }) => {
     await page.goto(URL);
     const u = await page.evaluate(() => window.MosjesCoffee.URL);
-    expect(u === '' || /^https:\/\/(www\.)?paypal\.me\//.test(u)).toBe(true);
+    expect(u === '' || /^https:\/\/(www\.ing\.nl\/payreq\/|(www\.)?paypal\.me\/)/.test(u)).toBe(true);
   });
 });
 
