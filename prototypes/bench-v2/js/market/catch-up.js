@@ -61,6 +61,8 @@
       const last = i === C().deals.count - 1 && C().deals.confetti;   // the day's one Confetti deal
       out.push(O().rollDeal(r, priceOf, t, last || undefined));
     }
+    const top = C().deals.topTen, dice = top && seeded('top10:' + key);   // the rare top 10 (21 Dec) has its own dice
+    if (dice && dice() < top.chance) out[out.length - 1] = O().rollDeal(dice, priceOf, t, top.table, true);
     return out;
   }
   /* The ids of the deals for the cycle of time t (fire-jobs.js reads those first). */

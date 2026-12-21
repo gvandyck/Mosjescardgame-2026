@@ -269,7 +269,7 @@ test('rivals online: a 10 one friend sold has a clock the other sees; when it ru
   await bob.goto(URL + '#dashboard');
   await expect(bob.locator('body')).toHaveAttribute('data-route', 'dashboard');
   await bob.goto(URL + '#market');
-  await expect(bob.locator('.mk-away')).toContainText(item.rivalName + ' bought it');
+  await expect.poll(async () => (await bob.evaluate(() => window.MarketService.getNews(1))).away.map((s) => s.buyerName)).toContain(item.rivalName);   // "While you were away" is hidden on the board (21 Dec)
   await expect.poll(async () => (await docs(request, 'stock')).length).toBe(0);
   const sale = (await docs(request, 'sales')).find((x) => x.kind === 'market');
   expect([sale._id, sale.buyer, sale.t]).toEqual(['S' + item._id, item.rival, item.takeAt]);

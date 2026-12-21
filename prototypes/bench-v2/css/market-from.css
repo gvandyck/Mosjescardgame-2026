@@ -1,0 +1,32 @@
+/* Bench v2 Market board, "From players" (Gandalf, 21 Dec 2026, option A · Rij): one glass panel with a soft blue glow
+   (Today is red), no border; one row of equal columns that swipes sideways when it is full (scroll-snap).
+   Yours first on a soft mint fill. Tokens from mosjes-ui.css only. js/app/market-from.js. */
+.mk-from { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.mk-from .mk-hd { margin-bottom: 0; }
+.mk-from-panel { --from-w: clamp(96px, 26vw, 118px); padding: 14px 16px; border-radius: var(--r-panel); overflow: hidden;
+  background: radial-gradient(ellipse 80% 70% at 85% 0%, rgba(70, 130, 255, .26), transparent 70%), var(--ui-panel);
+  box-shadow: var(--ui-panel-shadow), 0 24px 60px rgba(70, 130, 255, .12); backdrop-filter: var(--ui-blur); -webkit-backdrop-filter: var(--ui-blur); }
+.mk-from-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(128px, 40%); grid-template-rows: repeat(4, auto); gap: 8px 12px; overflow-x: auto;
+  scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; margin: 0 -16px; padding: 4px 16px 6px; scroll-padding: 0 16px; }
+.mk-from-row::-webkit-scrollbar { display: none; }
+@media (min-width: 700px) { .mk-from-row { grid-auto-columns: minmax(150px, 1fr); } }
+@media (min-width: 1100px) { .mk-from-panel { --from-w: 128px; } .mk-from-row { grid-auto-columns: minmax(170px, 1fr); } }
+/* subgrid: who, slab, name and price each on one shared row, so a name on two lines never pushes one price out of line */
+.mk-from-it { all: unset; box-sizing: border-box; cursor: pointer; scroll-snap-align: start; min-width: 0; display: grid; grid-row: span 4; grid-template-rows: subgrid;
+  justify-items: center; align-content: start; gap: 8px; text-align: center; padding: 10px 6px 8px; border-radius: 16px; color: var(--ui-text); }
+.mk-from-it.mine { background: color-mix(in srgb, var(--ui-accent) 12%, transparent); }
+.mk-from-it:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 3px; }
+.mk-from-who { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; font: 700 12px/1.2 var(--font-body); color: var(--ui-muted); }
+.mk-from-who > span:last-child { overflow-wrap: anywhere; text-align: left; }
+.mk-from-it.mine .mk-from-who { color: var(--ui-accent); }
+.av.av-from { --a: 22px; flex: none; }
+.mk-from-face { display: block; transition: transform .18s var(--ease-out, ease-out); }
+@media (hover: hover) { .mk-from-it:hover .mk-from-face { transform: translateY(-3px); } }
+.mk-from-name { font: 800 13.5px/1.2 var(--font-head); max-width: 100%; overflow-wrap: anywhere; text-wrap: balance; }   /* wrap, never cut (Gandalf, 8 Dec) */
+.mk-from-p { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.mk-from-p .mk-price { font-size: 15px; } .mk-from-p .mk-coin { width: 15px; height: 15px; }
+.mk-from-tag { font: 800 11px/1 var(--font-head); font-style: normal; padding: 6px 9px; border-radius: var(--r-chip); background: color-mix(in srgb, var(--ui-coin) 18%, transparent); color: var(--ui-coin); }
+@media (prefers-reduced-motion: reduce) {
+  .mk-from-face { transition: none; }
+  .mk-from-it:hover .mk-from-face { transform: none; }
+}

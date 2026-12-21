@@ -35,7 +35,7 @@
   }
   function html(t) {
     const f = flags(t);
-    return '<section class="mk-today" aria-labelledby="mk-today-h"><div class="mk-today-hd"><h2 id="mk-today-h">Today</h2><small>the highlights of the day</small>' +
+    return '<section class="mk-today" aria-labelledby="mk-today-h"><div class="mk-today-hd"><h2 id="mk-today-h">Today</h2>' +
       '<i class="mk-pill mk-today-clock">New deals in ' + U().left(t.ends - t.now) + '</i></div>' +
       '<div class="mk-today-body' + (t.prime ? '' : ' no-prime') + '">' + prime(t.prime, t.now) +
       '<div class="mk-t-deals">' +   // no Daily Deals heading: "Today" is the card's only title (Gandalf, 21 Dec)
