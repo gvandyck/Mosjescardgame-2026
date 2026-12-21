@@ -38,6 +38,8 @@ test('A friend sees your collection worth change while their page stays open, ne
   await newPlayer(mine, 'gandalf@test.nl', 'Gandalf');
   await mine.evaluate(() => Shell.go('store'));   // away from Home and Profile: the two screens that used to publish
   await newPlayer(theirs, 'coert@test.nl', 'Coert');
+  // 21 Dec: a half hour between writes and between looks, not live (js/app/profile-poll.js); 2 s here to keep the test short
+  for (const p of [mine, theirs]) await p.evaluate(() => { MosjesShare.every = 2000; });
 
   await theirs.evaluate(() => Shell.go('friends'));
   const row = theirs.locator('.pf-friend', { hasText: 'Gandalf' });

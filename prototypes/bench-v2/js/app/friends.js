@@ -43,7 +43,7 @@
     if (!SH()) return;
     unwatch();
     let order = null;   // rows stay where they are while you look: a friend who plays must not jump under your finger
-    SH().publish();
+    SH().soon();   // your own numbers go out when the half hour allows (21 Dec), not on every visit
     stop = SH().watchList((l) => {
       if (Shell.current() !== 'friends') return;
       if (order) l.sort((x, y) => order.indexOf(x.key) - order.indexOf(y.key));

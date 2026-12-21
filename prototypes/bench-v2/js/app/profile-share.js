@@ -9,9 +9,11 @@
      Since 8 Dec also level and xpSplit { duelist, trader, collector } in percent (js/app/level.js), when you have XP.
      Everyone signed in reads them; only you write yours (firestore.rules). Your real save stays private.
    - ?local (one device, the Playwright specs): the other players on this device are the friends.
-   It follows your save by itself (7 Dec: friends saw old numbers): a few seconds after a change, one write for the lot.
-   MosjesShare: summary(p), publish(), soon(), list() → [{ key, ...summary }], get(key). Never rejects.
-   watch(key, cb) / watchList(cb): the same answers as get / list, now and on every change; they return the stop function. */
+   It follows your save by itself (7 Dec: friends saw old numbers), but every half hour, not live (21 Dec, js/app/profile-poll.js):
+   the first change after a quiet half hour goes out a few seconds later, the next ones wait for the half hour; leaving the
+   tab sends what is waiting (at most once per 10 minutes).
+   MosjesShare: summary(p), publish(), soon(), list() → [{ key, ...summary }], get(key). Never rejects. every = the half hour (ms).
+   watch(key, cb) / watchList(cb): the same answers as get / list, now and then every half hour; they return the stop function. */
 (function (global, Save) {
   'use strict';
   let lastSig = null;   // what we published last, so an unchanged profile is not written again
@@ -19,7 +21,9 @@
   const myKey = () => (Save.mode === 'cloud' ? Save.cloud && Save.cloud.uid() : Save.current() && Save.current().id);
   const int = (n) => Math.max(0, Math.round(+n || 0));
   const DELAY = 3000;   // changes within this time are one write (a pack opening, a few sales in a row)
-  let timer = null;
+  const LEAVE = 10 * 60 * 1000;   // leaving the tab sends what waits, but not more often than this
+  const Poll = () => global.MosjesProfilePoll;
+  let timer = null, lastAt = 0;
 
   /* Prices hidden from friends (Gandalf, 19 Dec 2026: "you can hide it from people if you want"; p.stats.hidePrices, off by
      default). firestore.rules allow no new field without a rules deploy, so it travels in the worth itself: every coin
@@ -56,15 +60,8 @@
     snap.forEach((x) => { if (x.id !== me) out.push(Object.assign({ key: x.id }, x.data())); });
     return out.sort((x, y) => (y.updatedAt || 0) - (x.updatedAt || 0));
   }
-  /* Firestore's live listener; `none` is the answer when it fails before anything came in. */
-  function listen(target, read, none, cb) {
-    let had = false;
-    return Save.cloud.api().fs.onSnapshot(target, (s) => { had = true; cb(read(s)); },
-      (e) => { console.warn('[profile] live update stopped', e); if (!had) cb(none); });
-  }
-
   const Share = {
-    summary, hidesPrices, pricesHidden,
+    summary, hidesPrices, pricesHidden, every: 30 * 60 * 1000,
     /* Put your profile online (cloud only) when it changed since the last time. */
     async publish() {
       if (!cloud() || !Save.me()) return false;
@@ -73,19 +70,24 @@
       const d = summary(Save.me()), sig = JSON.stringify(Object.assign({}, d, { updatedAt: 0 }));
       if (sig === lastSig) return false;
       const was = lastSig; lastSig = sig;   // claim it first: two quick renders must not both write
-      try { await Save.cloud.api().fs.setDoc(ref(Save.cloud.uid()), d); return true; }
+      try { await Save.cloud.api().fs.setDoc(ref(Save.cloud.uid()), d); lastAt = Date.now(); return true; }
       catch (e) { lastSig = was; console.warn('[profile] publish failed', e); return false; }
     },
-    /* Publish shortly. A change while one is already waiting rides along with it. */
-    soon() { if (!timer) timer = global.setTimeout(() => { timer = null; Share.publish(); }, DELAY); },
-    /* On one device (?local) nothing changes under your eyes: one answer is all. */
+    /* Publish when the half hour allows. A change while one is already waiting rides along with it. */
+    soon() { if (!timer) timer = global.setTimeout(() => { timer = null; Share.publish(); }, Poll().wait(lastAt, Date.now(), Share.every, DELAY)); },
+    /* Leaving the tab: what waits goes now, if the last write is 10 minutes old. */
+    leave() {
+      if (!timer || Date.now() - lastAt < LEAVE) return;
+      global.clearTimeout(timer); timer = null; Share.publish();
+    },
+    /* On one device (?local) nothing changes under your eyes: one answer is all. Online: now, then every half hour. */
     watch(key, cb) {
       if (!cloud()) { Share.get(key).then(cb); return () => {}; }
-      return listen(ref(key), (s) => (s.exists() ? Object.assign({ key }, s.data()) : null), null, cb);
+      return Poll().every(() => Share.get(key), cb, Share.every);
     },
     watchList(cb) {
       if (!cloud()) { Share.list().then(cb); return () => {}; }
-      return listen(everyone(), others, [], cb);
+      return Poll().every(() => Share.list(), cb, Share.every);
     },
     /* Everyone else's profile, newest first. */
     async list() {
@@ -103,8 +105,9 @@
       } catch (e) { console.warn('[profile] friend did not load', e); return null; }
     },
     /* Tests only. */
-    reset() { lastSig = null; }
+    reset() { lastSig = null; lastAt = 0; }
   };
   global.MosjesShare = Share;
   if (Save.cloud && Save.cloud.onChange) Save.cloud.onChange(Share.soon);
+  if (global.document) global.document.addEventListener('visibilitychange', () => { if (global.document.hidden) Share.leave(); });
 })(window, window.MosjesSave);
