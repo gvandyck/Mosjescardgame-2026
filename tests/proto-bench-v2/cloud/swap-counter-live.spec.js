@@ -180,3 +180,128 @@ test('back and forth online: a counter back with coins, the owner adds coins him
   expect(await coins(request, 'Coert')).toBe(before.c - 200);
   expect(a.errors).toEqual([]); expect(b.errors).toEqual([]);
 });
+
+/* 21 Dec bug report ("coert just sent a counter but its not showing"): a real vault is big (75 slabs with toppers, studio
+   cases, own marks). The offer carries the vault for the owner's counter: it must still go through, and the counter too. */
+test('a big real-looking vault: the offer, a counter and the answer all go through and show up', async ({ browser, request }) => {
+  const big = Array.from({ length: 75 }, (_, i) => ({ id: 's' + i, cardId: ['kannetje-melk', 'coert-tech-savant', 'gandoe-cloude-wizard', 'ming-natural'][i % 4],
+    cert: 300 + i, grade: 10, finish: ['confetti', 'wavey', 'dubbel'][i % 3], holo: true, own: true, topper: { no: 1, of: 1 },
+    scores: { centering: 10, corners: 10, surface: 10, print: 9.5, v: 3 }, studio: i % 5 ? undefined : { case: 'midnight' }, at: 1797000000000 + i }))
+    .map((s) => JSON.parse(JSON.stringify(s)));
+  const g = await join(browser, 'gandalf@test.nl', 'Gandalf', [{ id: 'r', cardId: 'gandoe-destroyer', cert: 8020, grade: 10 }]);
+  const c = await join(browser, 'coert@test.nl', 'Coert', big);
+  const up = await call(g, 'swapPost', 'r');
+  expect(up.error).toBeUndefined();
+  await saved(g);
+  await call(c, 'getSwaps');
+  const off = await call(c, 'swapOffer', up.post.id, ['s1']);
+  expect(off.error).toBeUndefined();
+  await saved(c);
+  await go(g, 'market-swap');
+  await expect(g.locator('#screen .sw-offer')).toContainText('Coert offers', { timeout: 20000 });
+  const ctr = await call(g, 'swapCounter', off.offer.id, { slabs: ['s1', 's73', 's74'], cards: false, coins: 0, topUp: 0 });
+  expect(ctr).toEqual({ countered: true });
+  await go(c, 'market-swap');
+  await expect(c.locator('#screen .sw-mine', { hasText: 'Gandalf counters' })).toBeVisible({ timeout: 20000 });
+  const back = await call(c, 'swapReoffer', off.offer.id, ['s1', 's72'], 0, 0, true, false);
+  expect(back.error).toBeUndefined();
+  await go(g, 'market-swap');
+  await expect(g.locator('#screen .sw-offer')).toContainText('Coert offers', { timeout: 20000 });
+  await expect(g.locator('#screen .sw-offer figure')).toHaveCount(2);
+  expect(g.errors).toEqual([]); expect(c.errors).toEqual([]);
+});
+
+/* 21 Dec, Coert's case: he owns the post, has 0 coins, and counters through the screens on an offer that carries a full
+   60-slab vault (signed slabs, half grades). The counter must reach the database and show up for the one who offered. */
+test('the owner with 0 coins counters through the screens on a full vault; the offerer sees it', async ({ browser, request }) => {
+  const vault = Array.from({ length: 70 }, (_, i) => JSON.parse(JSON.stringify({ id: 'v' + i, cardId: ['kannetje-melk', 'coert-tech-savant', 'gandoe-cloude-wizard', 'ming-natural'][i % 4],
+    cert: 500 + i, grade: i % 7 ? 10 : 9.5, finish: ['confetti', 'wavey', 'dubbel', 'holo'][i % 4], holo: true, topper: { no: 1, of: 1 },
+    scores: { centering: 10, corners: i % 3 ? 10 : 9.5, surface: 10, print: 10, v: 3 }, at: 1797000000000 + i,
+    sign: i % 9 ? undefined : { at: 1796840015536, name: 'Gandalf', r: -0.036, x: 0.96, y: 0.605 }, signedBy: i % 9 ? undefined : 'player' })));
+  const g = await join(browser, 'gandalf@test.nl', 'Gandalf', vault);
+  const c = await join(browser, 'coert@test.nl', 'Coert', [{ id: 'dj', cardId: 'gandoe-destroyer', cert: 133, grade: 10 }]);
+  await c.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 0; }));
+  await saved(c);
+  const up = await call(c, 'swapPost', 'dj');
+  expect(up.error).toBeUndefined();
+  await saved(c);
+  await call(g, 'getSwaps');
+  const off = await call(g, 'swapOffer', up.post.id, ['v69']);
+  expect(off.error).toBeUndefined();
+  await saved(g);
+
+  await go(c, 'market-swap');
+  await c.locator('#screen [data-counter]').click({ timeout: 20000 });
+  await c.locator('#screen [data-slab=v68]').click();
+  await c.locator('#screen [data-slab=v67]').click();
+  await c.locator('#screen [data-go-counter]').click();
+  await c.locator('.mk-confirm [data-swap-theirs]').fill('500');
+  await yes(c);
+  await expect(c.locator('.mk-msg')).toHaveText('Counter sent to Gandalf.', { timeout: 20000 });
+  expect((await docs(request, 'swapOffers'))[0]).toMatchObject({ turn: 'from', ask: { slabs: ['v69', 'v68', 'v67'], coins: 500 } });
+  await go(g, 'market-swap');
+  await expect(g.locator('#screen .sw-mine', { hasText: 'Coert counters' })).toBeVisible({ timeout: 20000 });
+  expect(g.errors).toEqual([]); expect(c.errors).toEqual([]);
+});
+
+/* Both sides (Gandalf, 21 Dec: "pick from my collection AND theirs"): Gandalf offers g1 + g2 for Coert's Gandoe and asks
+   for Coert's other slab (c1) on top. Coert says yes: c1 leaves his save on the yes, Gandalf collects the Gandoe and c1. */
+test('both sides online: I ask for his post + another slab of his, he says yes, every slab in one place', async ({ browser, request }) => {
+  const a = await join(browser, 'gandalf@test.nl', 'Gandalf', MINE);
+  const b = await join(browser, 'coert@test.nl', 'Coert', THEIRS);
+  const up = await call(b, 'swapPost', 'c0');
+  expect(up.error).toBeUndefined();
+  await saved(b);
+  const all = await everywhere(request);
+  expect((await docs(request, 'swapPosts'))[0].vault.map((s) => s.id)).toEqual(['c1']);
+
+  // a made-up extra and too many extras are refused, by the game and by the rules
+  await call(a, 'getSwaps');
+  expect((await call(a, 'swapOffer', up.post.id, ['g1'], 0, ['nope'])).error).toContain('Pick from their slabs');
+  const tooMany = await a.evaluate(async (postId) => {
+    const A = MosjesSave.cloud.api(), fs = A.fs;
+    return fs.setDoc(fs.doc(A.db, 'swapOffers/hand1'), { post: postId, from: A.uid(), more: ['a', 'b', 'c', 'd', 'e'] }).then(() => 'ALLOWED', (e) => e.code);
+  }, up.post.id);
+  expect(tooMany).toBe('permission-denied');
+
+  // through the screens: You give g1 + g2, You get the Gandoe + c1
+  await go(a, 'market-swap');
+  await a.locator('#screen [data-offer]').click({ timeout: 20000 });
+  await a.locator('#screen [data-slab=g1]').click();
+  await a.locator('#screen [data-slab=g2]').click();
+  await a.locator('#screen [data-side=get]').click();
+  await a.locator('#screen [data-more=c1]').click();
+  await expect(a.locator('#screen [data-go-swap]')).toHaveText('Offer 2 for 2');
+  await a.locator('#screen [data-go-swap]').click();
+  await yes(a);
+  await expect(a.locator('.mk-msg')).toContainText('Offer sent', { timeout: 20000 });
+  expect((await docs(request, 'swapOffers'))[0].more).toEqual(['c1']);
+
+  await go(b, 'market-swap');
+  const card = b.locator('#screen .sw-offer', { hasText: 'Gandalf offers' });
+  await expect(card).toContainText('and your', { timeout: 20000 });
+  await b.locator('#screen [data-yes]').click();
+  await yes(b);
+  await expect.poll(() => certs(request, 'Coert'), { timeout: 40000 }).toEqual([101, 102]);
+  await expect.poll(() => certs(request, 'Gandalf'), { timeout: 40000 }).toEqual([103, 104, 201, 8020]);
+  await expect.poll(async () => (await docs(request, 'swapPosts')).length + (await docs(request, 'swapOffers')).length, { timeout: 30000 }).toBe(0);
+  expect(await everywhere(request)).toEqual(all);
+  expect(a.errors).toEqual([]); expect(b.errors).toEqual([]);
+  expect(a.refused).toEqual([]); expect(b.refused).toEqual([]);
+});
+
+/* The owner counters with one of his own on top (ask.more); the offerer says yes; the owner's game finishes it. */
+test('both sides in an online counter: he adds his own slab, I say yes, his game finishes it', async ({ browser, request }) => {
+  const { a, b, offer } = await setUp(browser, request);
+  const all = await everywhere(request);
+  expect((await call(b, 'swapCounter', offer, { slabs: ['g1', 'g2'], cards: false, coins: 0, topUp: 0, more: ['c1'] })).countered).toBe(true);
+  await go(a, 'market-swap');
+  await expect(a.locator('#screen .sw-mine', { hasText: 'Coert counters' })).toContainText('and Coert’s', { timeout: 20000 });
+  await a.locator('#screen [data-ask-yes]').click();
+  await yes(a);
+  await expect(a.locator('.mk-msg')).toContainText('You said yes', { timeout: 20000 });
+  await expect.poll(() => certs(request, 'Gandalf'), { timeout: 40000 }).toEqual([103, 104, 201, 8020]);
+  await expect.poll(() => certs(request, 'Coert'), { timeout: 40000 }).toEqual([101, 102]);
+  expect(await everywhere(request)).toEqual(all);
+  expect(a.errors).toEqual([]); expect(b.errors).toEqual([]);
+});

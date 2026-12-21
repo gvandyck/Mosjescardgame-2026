@@ -80,3 +80,4 @@
 /* The worth meter (21 Dec): one muted line under a trade, numbers in Sora. */
 .sw-worth { margin: 0; text-align: center; color: var(--ui-muted); font: 600 13px/1.4 var(--font-body); }
 .sw-worth b { font: 800 14px/1 var(--font-head); color: var(--ui-text); }
+.sw-seg button { white-space: nowrap; }

@@ -20,6 +20,7 @@
     const raws = st.ids.filter((id) => String(id).indexOf(W().RAW) === 0).length;
     const noun = !raws ? ' slabs' : raws === n ? ' cards' : ' things';
     if (!st.post) return n ? 'Put ' + (n === 1 ? 'it' : n + noun) + ' up' : 'Pick what to put up';
+    if (n && st.more.length) return 'Offer ' + n + ' for ' + (st.more.length + 1);
     return n ? 'Offer ' + (n === 1 ? 'this' : 'these ' + n) : 'Pick 1 to ' + most();
   }
   /* Your raw copies per card and finish: { key, cardId, finish, spare: [uid] (not in a deck), all }. By card number. */
@@ -67,12 +68,26 @@
     return '<button class="tr-pk' + (on ? ' on' : '') + '" data-slab="' + esc(id) + '" aria-pressed="' + on + '" aria-label="' + esc(U().cardName(s.cardId) + ', grade ' + s.grade + ', up for trade') + '">' +
       UI().slab(s, 'var(--tr-pk)') + '<span class="sw-n">' + esc(U().cardName(s.cardId)) + '</span><small class="sw-why">Up for trade</small></button>';
   }
+  /* Both sides (21 Dec): making an offer, you may also ask for more of their slabs (the post's vault). */
+  const sides = () => '<div class="seg sw-seg" role="tablist" aria-label="Which side">' + [['give', 'You give', st.ids.length], ['get', 'You get', st.more.length + 1]].map(([k, t, n]) =>
+    '<button role="tab" data-side="' + k + '" aria-selected="' + (st.side === k) + '"' + (st.side === k ? ' class="on"' : '') + '>' + t + ' · ' + n + '</button>').join('') + '</div>';
+  const theirVault = () => (st.post.vault || []).filter((s) => global.MosjesClean.slab(s));
+  function theirs() {
+    const list = theirVault();
+    if (!list.length) return '<p class="glass sw-none">' + esc(st.post.ownerName) + ' has no other slabs to trade.</p>';
+    return '<p class="sw-want">' + esc('Ask for more of ' + st.post.ownerName + '’s slabs on top.') + '</p><div class="tr-vault">' + list.map((s) => {
+      const on = st.more.indexOf(s.id) >= 0;
+      return '<button class="tr-pk' + (on ? ' on' : '') + '" data-more="' + esc(s.id) + '" aria-pressed="' + on + '" aria-label="' + esc(U().cardName(s.cardId) + ', grade ' + s.grade) + '">' +
+        UI().slab(s, 'var(--tr-pk)') + '<span class="sw-n">' + esc(U().cardName(s.cardId)) + '</span><small class="sw-why">' + esc(UI().grade(s)) + '</small></button>';
+    }).join('') + '</div>';
+  }
+  const moreList = () => st.more.map((id) => theirVault().find((s) => s.id === id)).filter(Boolean);
   /* Making an offer: what your picks are worth next to theirs (js/app/swap-worth.js). Putting up: nothing. */
   function worth(p) {
     if (!st.post) return '';
     const mine = st.ids.map((id) => thingOf(p, id)).filter(Boolean);
     const V = global.MosjesSwapWorth;
-    return V.line(V.sum(mine, 0), V.sum([W().thing(st.post)], W().coinsOf(st.post)));
+    return V.line(V.sum(mine, 0), V.sum([W().thing(st.post)].concat(moreList()), W().coinsOf(st.post)));
   }
   function render(el) {
     if (!st) return Shell.go('market-swap');
@@ -83,13 +98,13 @@
     const up = W.thing(st.post);
     const target = st.post ? '<div class="glass sw-for sw-target">' + UI().slab(up, 'var(--sw-thumb)') + '<p><span class="sw-k">' + esc(st.post.ownerName) + '’s</span>' + UI().words(up) + global.MosjesSwapCoins.tag(W.coinsOf(st.post)) + '</p></div>' : '';
     el.innerHTML = '<div class="shell-page market-page swap-page">' + global.MosjesHead.bar({ title: st.post ? 'Your offer' : 'Put up for trade', back: 'market-swap', cls: 'slab-bar mk-bar', coins: p.coins }) +
-      (st.msg ? '<p class="mk-msg" role="status">' + esc(st.msg) + '</p>' : '') + target + seg() +
-      (st.tab === 'raw' ? rawList(p) : slabs.length || ups().length ? '<div class="tr-vault">' + ups().map(upTile).join('') + slabs.map((s) => {
+      (st.msg ? '<p class="mk-msg" role="status">' + esc(st.msg) + '</p>' : '') + target + (st.post ? sides() : '') +
+      (st.post && st.side === 'get' ? theirs() : seg() + (st.tab === 'raw' ? rawList(p) : slabs.length || ups().length ? '<div class="tr-vault">' + ups().map(upTile).join('') + slabs.map((s) => {
         const no = W.why(s, now), on = st.ids.indexOf(s.id) >= 0;
         return '<button class="tr-pk' + (on ? ' on' : '') + (no ? ' dim' : '') + '" data-slab="' + esc(s.id) + '" aria-pressed="' + on + '"' + (no ? ' aria-disabled="true"' : '') +
           ' aria-label="' + esc(U().cardName(s.cardId) + ', grade ' + s.grade + (no ? ', ' + no : '')) + '">' + UI().slab(s, 'var(--tr-pk)') +
           '<span class="sw-n">' + esc(U().cardName(s.cardId)) + '</span>' + (no ? '<small class="sw-why">' + esc(no) + '</small>' : '') + '</button>';
-      }).join('') + '</div>' : '<p class="glass sw-none">You have no slabs. Look under Raw cards.</p>') +
+      }).join('') + '</div>' : '<p class="glass sw-none">You have no slabs. Look under Raw cards.</p>')) +
       '<div class="glass tr-foot">' + worth(p) + '<button class="btn primary big" data-go-swap' + (st.ids.length && !st.busy ? '' : ' disabled') + '>' + label() + '</button></div></div>';
     el.onclick = (ev) => click(el, ev);
     const find = el.querySelector('[data-find]');
@@ -126,6 +141,14 @@
     const b = ev.target.closest('button');
     if (!b || b.disabled || !st || st.busy) return;
     if (b.dataset.tab) { st.tab = b.dataset.tab; return redraw(el, '[data-tab="' + st.tab + '"]'); }
+    if (b.dataset.side) { st.side = b.dataset.side; return redraw(el, '[data-side="' + st.side + '"]'); }
+    if (b.dataset.more) {
+      const id = b.dataset.more, at = st.more.indexOf(id);
+      if (at >= 0) st.more.splice(at, 1);
+      else if (st.more.length + 1 >= most()) st.msg = 'At most ' + most() + ' things on their side.';
+      else { st.more.push(id); st.msg = ''; }
+      return redraw(el, '[data-more="' + id + '"]');
+    }
     if (b.dataset.raw) {
       if (b.hasAttribute('aria-disabled')) return;
       tapRaw(b.dataset.raw);
@@ -152,13 +175,13 @@
     if (!b.hasAttribute('data-go-swap')) return;
     if (!st.post) return UI().putUp(st.ids.slice());
     const mine = st.ids.map((id) => thingOf(Save.me(), id)).filter(Boolean);
-    const post = st.post, ids = st.ids.slice();
+    const post = st.post, ids = st.ids.slice(), more = st.more.slice();
     const add = await global.MosjesSwapCoins.ask({ title: 'Offer to ' + post.ownerName + '?', ok: 'Send offer', have: Save.me().coins || 0,
-      html: '<p>' + esc(mine.map(UI().named).join(', ')) + '</p><p>' + (mine.length === 1 ? 'It is held' : 'They are held') + ' until ' + esc(post.ownerName) + ' answers. You can take your offer back any time.</p>' });
+      html: '<p>' + esc(mine.map(UI().named).join(', ')) + '</p>' + (st.more.length ? '<p>' + esc('You want ' + [W().thing(post)].concat(moreList()).map(UI().named).join(', ')) + '.</p>' : '') + '<p>' + (mine.length === 1 ? 'It is held' : 'They are held') + ' until ' + esc(post.ownerName) + ' answers. You can take your offer back any time.</p>' });
     if (add === null || !st) return;
     st.busy = true;
     render(el);
-    const r = await M().swapOffer(post.id, ids, add);
+    const r = await M().swapOffer(post.id, ids, add, more);
     if (r.error) {
       if (!st) return;
       st.busy = false; st.msg = r.error;
@@ -180,7 +203,7 @@
     if (st === me && !d.error) { st.mine = d.mine || []; if (st.el && st.el.isConnected) render(st.el); }
   }
   const open = (post) => {
-    st = { post, ids: [], busy: false, msg: '', room: W().cfg().maxUp, tab: 'slabs', find: '', mine: [] };
+    st = { post, ids: [], busy: false, msg: '', room: W().cfg().maxUp, tab: 'slabs', find: '', side: 'give', more: [], mine: [] };
     Shell.go('swap-pick');
     if (!post) room(st); else mineUp(st);
   };

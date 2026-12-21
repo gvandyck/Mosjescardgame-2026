@@ -8,7 +8,11 @@
    (reshape, below). "Yes" to the owner's counter is the same move, shaped exactly like the ask and marked agreed: the
    owner's own game then finishes the swap at once (the owner pays topUp then; only you write your own save).
    So the owner can pick from the offerer's slabs, an offer carries offer.vault: the offerer's slabs that can be swapped now
-   (most recent first, owner marks left out). It is only shown; every move checks the real save. */
+   (most recent first, owner marks left out). It is only shown; every move checks the real save.
+   Both sides (Gandalf, 21 Dec: "pick from my collection AND theirs"): a post carries post.vault (the owner's slabs, seen by
+   everyone who offers), a counter of the owner refreshes it as offer.ownerVault. offer.more = ids of the owner's slabs the
+   offerer wants on top of the post; ask.more = the same in the owner's counter. Nothing of the owner's moves until the
+   owner's yes: then those slabs leave the owner's save onto the offer (offer.moreSlabs) and the offerer collects them. */
 (function (global) {
   'use strict';
   const S = () => global.MosjesSwap;
@@ -26,20 +30,41 @@
     const up = (ups || []).filter((x) => x && x.slab && (x.status || 'open') === 'open').map((x) => Object.assign(bare(x.slab), { up: x.id }));
     return up.concat(((p && p.slabs) || []).filter((s) => !S().why(s, now)).sort((a, b) => (b.at || 0) - (a.at || 0)).map(bare)).slice(0, SHOWN);
   }
+  /* The owner's extra slabs wanted on top of the post: ids, at most maxSlabs - 1 (the post is one thing). */
+  const ids = (l) => (Array.isArray(l) ? Array.from(new Set(l.filter((id) => typeof id === 'string'))).slice(0, S().cfg().maxSlabs - 1) : []);
+  const moreOf = (o) => ids(o && o.more);
+  /* The owner's slabs as the offerer may pick from them. */
+  const ownerVault = (o, post) => (o && o.ownerVault) || (post && post.vault) || [];
   /* The owner's counter as the screens may trust it, or null. Others write these records. */
   function askOf(o) {
     const a = o && o.turn === 'from' && o.ask;
     if (!a || typeof a !== 'object' || !Array.isArray(a.slabs)) return null;
     const slabs = Array.from(new Set(a.slabs.filter((id) => typeof id === 'string'))).slice(0, S().cfg().maxSlabs);
-    return { slabs, cards: a.cards === true, coins: whole(a.coins), topUp: whole(a.topUp) };
+    return { slabs, cards: a.cards === true, coins: whole(a.coins), topUp: whole(a.topUp), more: ids(a.more) };
   }
   const has = (o) => !!((o && o.cards) || []).length;
   /* Is the offer now exactly what the owner asked for? */
   function matches(o) {
     const a = askOf(o), ids = ((o && o.slabs) || []).concat(S().postSlabs(o)).map((s) => s.id).sort();
     return !!a && JSON.stringify(ids) === JSON.stringify(a.slabs.slice().sort()) && has(o) === (a.cards && has(o))
-      && S().coinsOf(o) === a.coins && topUpOf(o) === a.topUp;
+      && S().coinsOf(o) === a.coins && topUpOf(o) === a.topUp && JSON.stringify(moreOf(o).slice().sort()) === JSON.stringify(a.more.slice().sort());
   }
+  /* The owner's extra slabs out of their save, for a yes: { slabs } or { error }. stored(id) as in reshape. */
+  function giveMore(p, o, now, stored) {
+    const out = [];
+    for (const id of moreOf(o)) {
+      const s = ((p && p.slabs) || []).find((x) => x.id === id);
+      if (!s) return { error: 'One of your slabs they asked for is not in your vault any more. Counter instead.' };
+      const no = S().why(s, now);
+      if (no) return { error: no };
+      const copy = stored ? stored(id) : clone(s);
+      if (!copy) return { error: 'That slab is not saved yet. Try again.' };
+      out.push(copy);
+    }
+    return { slabs: out };
+  }
+  /* What the offerer gets: the post and the owner's extras (from the vault they saw, or as held after a yes). */
+  const moreSlabs = (o, post) => (o && o.moreSlabs) || moreOf(o).map((id) => ownerVault(o, post).find((s) => s.id === id)).filter(Boolean);
   /* The slabs of an ask, found in the offer or in the offerer's vault (as the owner sees them). */
   const askSlabs = (o, a) => (a ? a.slabs : []).map((id) => (o.slabs || []).concat(S().postSlabs(o), o.vault || []).find((s) => s && s.id === id)).filter(Boolean);
 
@@ -85,5 +110,5 @@
   /* Seen-marks: a counter counts as new for the offerer until they look. */
   const askKey = (o) => 'c:' + o.id + ':' + (o.askAt || 0);
 
-  global.MosjesSwapCounter = { topUpOf, vaultOf, askOf, matches, askSlabs, reshape, applyReshape, askKey, SHOWN };
+  global.MosjesSwapCounter = { topUpOf, vaultOf, askOf, matches, askSlabs, reshape, applyReshape, askKey, SHOWN, moreOf, ownerVault, giveMore, moreSlabs, ids };
 })(typeof window !== 'undefined' ? window : globalThis);
