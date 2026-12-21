@@ -225,11 +225,11 @@ test('put several slabs up at once: each is its own post, the room is kept to, a
   expect(errors).toEqual([]);
 });
 
-test('the four Market tabs keep to one row on a small phone', async ({ page }) => {
+test('the five Market tabs (Daggoe since 20 Dec) keep to one row on a small phone', async ({ page }) => {
   await twoPlayers(page);
   await page.setViewportSize({ width: 360, height: 780 });
   await go(page, 'market-swap');
-  await expect(page.locator('.mk-tabs .chip')).toHaveText(['Board', 'Swap', 'Trade offers', 'Sales']);
+  await expect(page.locator('.mk-tabs .chip')).toHaveText(['Board', 'Swap', 'Trade offers', 'Sales', 'Daggoe']);
   const tops = await page.locator('.mk-tabs .chip').evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(1);
 });
