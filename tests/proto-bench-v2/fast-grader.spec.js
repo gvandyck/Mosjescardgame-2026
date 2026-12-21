@@ -46,6 +46,21 @@ test('Slab a card shows Fast next to the others; a ticket sends it back in 10 mi
   expect(errors).toEqual([]);
 });
 
+test('Vault at 1920 with many slabs: the tickets sit in the Slab a card row, no stretched card (Gandalf, 21 Dec)', async ({ page }) => {
+  const { id, errors } = await start(page, 25);
+  await page.evaluate((id) => window.MosjesSave.changeMe((p) => {
+    for (let i = 0; i < 8; i++) p.slabs.push({ id: 's' + i, cardId: id, grade: 9, at: i, cert: 100 + i, finish: 'normal', scores: { centering: 9, corners: 9, surface: 9, print: 9 } });
+  }), id);
+  await page.evaluate(() => { localStorage.setItem('mosjes.market.dev', '1'); return window.MosjesTicketStore.ask('Coert', 1); });
+  await page.goto(URL + '#slabs');
+  await expect(page.locator('#screen .slab-cta .ft-row [data-tickets-left]')).toHaveText('25');
+  await expect(page.locator('#screen .ft-asks li')).toHaveText(/Coert · €1/);
+  const box = await page.locator('#screen .ft-row').boundingBox();
+  expect(box.height).toBeLessThan(140);
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/fast-tickets-vault.png' });
+  expect(errors).toEqual([]);
+});
+
 test('the Collection pop-up has Fast too; with no tickets nothing is sent and it says why', async ({ page }) => {
   const { id, errors } = await start(page, 0);
   await page.goto(URL + '#collection');

@@ -34,10 +34,10 @@
       onOpen: (el) => el.querySelector('[data-ft-pay]').addEventListener('click', () => { filed = true; St().ask(Save.me().name, t.euros); }) });
     return yes || filed ? { asked: filed } : null;
   }
-  /* The vault's row: your tickets + Buy; for Gandalf, the requests waiting for his Paid. */
-  const row = () => '<section class="glass ft-row" data-ft><p class="ft-have"><span class="ft-num" data-tickets-left>' + (left == null ? '' : left) + '</span>' +
+  /* The vault's row, inside the "Slab a card" row (no card of its own: 21 Dec, it stretched on wide screens): your tickets + Buy; for Gandalf, the requests waiting for his Paid. */
+  const row = () => '<div class="ft-row" data-ft><p class="ft-have"><span class="ft-num" data-tickets-left>' + (left == null ? '' : left) + '</span>' +
     '<span class="ft-label">Fast tickets</span></p>' + (url() ? '<button class="btn" data-ft-buy>Buy ' + T().per + ' for €' + T().euros + '</button>' : '') +
-    '<ul class="ft-asks" data-ft-asks hidden></ul></section>';
+    '<ul class="ft-asks" data-ft-asks hidden></ul></div>';
   async function asks(el) {
     const box = el.querySelector('[data-ft-asks]');
     if (!box || !admin()) return;

@@ -483,7 +483,7 @@
         '<p class="sh-sub">' + (queueOf(p).length ? 'Your first card is at the grader.' : 'Send a card to grading to see its grade.') + '</p></div></section>';
     el.innerHTML = '<div class="shell-page slabs-page">' + bar(p, 'Slab Vault', 'home') + hero +
       graderShelf(p, now, true) +
-      '<div class="slab-cta">' + cta + '</div>' + (Tk() ? Tk().row() : '') +
+      '<div class="slab-cta">' + cta + (Tk() ? Tk().row() : '') + '</div>' +
       (Pk() ? Pk().doneLine() : '') + shelf(p) + '<section class="slab-held" data-swap-held hidden></section></div>';
     if (global.MosjesSwapUI) global.MosjesSwapUI.fillVault(el);
     startTick();

@@ -1,5 +1,7 @@
 /* Bench v2: fast tickets on the Slab Vault and the Fast grading button (js/app/fast-tickets.js, 21 Dec 2026). Midnight Glass: no borders. */
-.slabs-page .ft-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 18px; }
+.slabs-page .slab-cta { flex-wrap: wrap; }
+.slabs-page .ft-row { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.slabs-page .slab-cta .ft-row .btn { min-width: 0; }
 .ft-row .ft-have { display: flex; align-items: baseline; gap: 10px; margin: 0; }
 .ft-row .ft-num { font: 800 32px/1 var(--font-head); }
 .ft-row .ft-num:empty::before { content: '·'; opacity: .4; }
