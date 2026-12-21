@@ -7,3 +7,5 @@
 .grade-pop .btn:disabled { opacity: .45; cursor: not-allowed; }
 @media (min-width: 1100px) { .mk-confirm.grade-pop section { --gp-w: 260px; max-width: 420px; } }
 @media (max-width: 700px) { .mk-confirm.grade-pop section { padding-inline: 16px; } .grade-pop .btn { font-size: 15px; line-height: 1.25; padding-inline: 6px; text-wrap: balance; } .gp-why { text-wrap: balance; } }
+/* Three speeds since 21 Dec (Fast tickets): on a short phone the card gives up a little room so the pop-up still fits. */
+@media (max-height: 700px) and (max-width: 1099px) { .mk-confirm.grade-pop section { --gp-w: min(200px, 20dvh); } }

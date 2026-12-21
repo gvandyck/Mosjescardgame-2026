@@ -101,6 +101,31 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow write: if false;
     }
+    /* Fast tickets (Gandalf, 21 Dec 2026, js/app/ticket-store.js): €1 = 25 tickets, 1 ticket = one card graded in 10 minutes.
+       Paid with a free bank link the game can't see, so only the admin adds tickets (Paid, after he sees the money); a player
+       can only use them, one at a time. ticketAsks/{uid}: "I paid", one per player, for the admin's list.
+       Tests: tests/proto-bench-v2/cloud/tickets-rules.cloud.mjs. */
+    match /tickets/{uid} {
+      function tk() { return request.resource.data; }
+      function tkShape() {
+        return tk().keys().hasOnly(['bought', 'used']) && tk().bought is int && tk().used is int && tk().used >= 0 && tk().used <= tk().bought;
+      }
+      allow get: if isMe(uid) || isAdmin();
+      allow create: if isAdmin() && tkShape() && tk().used == 0 && tk().bought > 0 && tk().bought <= 2500;
+      allow update: if tkShape() && (
+        (isAdmin() && tk().used == resource.data.used && tk().bought > resource.data.bought && tk().bought <= resource.data.bought + 2500)
+        || (isMe(uid) && tk().bought == resource.data.bought && tk().used == resource.data.used + 1));
+      allow delete: if false;
+    }
+    match /ticketAsks/{uid} {
+      function ask() { return request.resource.data; }
+      allow get: if isMe(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isMe(uid) && ask().keys().hasOnly(['name', 'euros', 'at'])
+        && ask().name is string && ask().name.size() >= 1 && ask().name.size() <= 20
+        && ask().euros is int && ask().euros >= 1 && ask().euros <= 100 && ask().at == request.time;
+      allow delete: if isMe(uid) || isAdmin();
+    }
     /* closed = true is a planned break, from `from` until `opens` (database timestamps; no `from` = at once, no `opens` =
        19:45 Dutch time on 7 Dec 2026). shut = true has no end: closed until it goes off. The same as js/app/launch.js. */
     function closedBy(s) {

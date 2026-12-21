@@ -27,11 +27,16 @@
   }
   const cheapestFee = () => fee('', 'normal');   // a Common, Normal copy: "Slab a card · from 50"
   /* How long grading takes (js/market/config.js gradingTime; these are the fallbacks). */
-  const GT = () => Object.assign({ hours: 12, expressHours: 0.5, expressFee: 3, slots: 3 }, global.MosjesMarketConfig && global.MosjesMarketConfig.gradingTime);
+  const GT = () => Object.assign({ hours: 12, expressHours: 0.5, expressFee: 3, fastMinutes: 10, slots: 3 }, global.MosjesMarketConfig && global.MosjesMarketConfig.gradingTime);
   const HOUR = 3600e3;
   /* When a sent card is back. The times were halved (Gandalf, 7 Dec), also for cards already waiting: counted from when
      they were sent, and never later than first said. */
-  const backAt = (g) => Math.min(g.back, g.sent + (g.express ? GT().expressHours : GT().hours) * HOUR);
+  const speedHours = (sp) => (sp === 'fast' ? GT().fastMinutes / 60 : sp === 'express' ? GT().expressHours : GT().hours);
+  const speedOf = (g) => (g.fast ? 'fast' : g.express ? 'express' : 'regular');
+  const backAt = (g) => Math.min(g.back, g.sent + speedHours(speedOf(g)) * HOUR);
+  /* A speed from a button or an old call: true = Express (the old { express } option), 'fast' = a fast ticket (21 Dec). */
+  const speedFrom = (o) => (o === true || (o && o.express) ? 'express' : o === 'fast' || (o && o.fast) ? 'fast' : typeof o === 'string' ? o : 'regular');
+  const Tk = () => global.MosjesTickets;
   const expressCost = (cost) => Math.round(cost * GT().expressFee);
   const hoursText = (h) => (h < 1 ? Math.round(h * 60) + ' minutes' : h === 1 ? '1 hour' : h + ' hours');
   /* "5 h 12 min", "40 min" */
@@ -101,39 +106,45 @@
     const next = Math.min.apply(null, queueOf(p).map(backAt));
     return 'All ' + GT().slots + ' grading slots are full. ' + (next <= Date.now() ? 'Reveal a card that is back first.' : 'The next card is back in ' + leftText(next - Date.now()) + '.');
   }
-  const NO_COPY = 'You have no loose copy of that card.';
+  const NO_COPY = 'You have no loose copy of that card.', NO_TICKET = 'You have no fast tickets.';
+  /* No ticket left: with a pay link the Buy pop-up opens (js/app/fast-tickets.js); the button still says why. */
+  function noTicket() { if (Tk().url()) Tk().buy(); return { error: NO_TICKET }; }
   /* Can this copy go to the grader now? { cost } or { error }. */
-  function canSend(p, cardId, copy, express) {
+  function canSend(p, cardId, copy, speed) {
     if (!(p.collection[cardId] > 0) || !E.def(cardId)) return { error: NO_COPY };
     if (queueOf(p).length >= GT().slots) return { error: fullText(p) };
-    const base = copyFee(p, cardId, copy), cost = express ? expressCost(base) : base;
+    if (speed === 'fast') return { cost: 0 };   // a fast ticket pays for it (checked when it is used)
+    const base = copyFee(p, cardId, copy), cost = speed === 'express' ? expressCost(base) : base;
     return p.coins < cost ? { error: 'You need ' + cost + ' coins.' } : { cost };
   }
   /* Send one loose copy (copy = its place in your pile, 0 first) to the grader: claim its cert, pay (Express: × expressFee),
      take it out of the collection and your deck. Its slab (and grade) is made now and waits in the queue until `back`.
      Resolves to { sent } or { error }; when the market can't be reached nothing is paid and the card stays yours. */
   async function send(cardId, copy, opts) {
-    const express = !!(opts && opts.express), t = GT();
+    const speed = speedFrom(opts && (opts.speed || opts)), express = speed === 'express', fast = speed === 'fast';
     syncHidden();
-    const first = Save.me(), ok = canSend(first, cardId, copy, express);
+    const first = Save.me(), ok = canSend(first, cardId, copy, speed);
     if (ok.error) return ok;
+    if (fast && Tk().left() === 0) return noTicket();
     const list = Copies.list(first, cardId), uid = (list[Math.min(Math.max(0, copy | 0), list.length - 1)] || {}).uid;
     const claim = await global.MarketService.claimCert();
     if (claim.error) return claim;
+    if (fast) { const u = await Tk().use(); if (u.error) return u.error === NO_TICKET ? noTicket() : u; }
     let sent = null, why = null;
     Save.changeMe((p) => {
       const q = queue(p);
       Copies.sync(p);
       const at = uid ? Copies.list(p, cardId).findIndex((c) => c.uid === uid) : copy;   // the same copy, if your pile moved meanwhile
-      const check = at < 0 ? { error: NO_COPY } : canSend(p, cardId, at, express);
+      const check = at < 0 ? { error: NO_COPY } : canSend(p, cardId, at, speed);
       if (check.error) { why = check.error; return; }
       const c = Copies.take(p, cardId, at);
       if (global.MosjesDeck && Array.isArray(p.deck)) global.MosjesDeck.ensure(p);   // a slabbed copy leaves your deck
-      global.MosjesLedger.change(p, -check.cost, express ? 'express' : 'grading');
+      if (check.cost) global.MosjesLedger.change(p, -check.cost, express ? 'express' : 'grading');
       const now = Date.now();
       const made = { id: 's' + now.toString(36) + Math.random().toString(36).slice(2, 6), cardId,
         grade: gradeOf(c.scores), at: now, scores: c.scores, cert: claim.cert, finish: c.finish, holo: c.finish !== 'normal' };
-      sent = { id: made.id, slab: made, sent: now, back: now + (express ? t.expressHours : t.hours) * HOUR, express, fee: check.cost, copy: { uid: c.uid, got: c.got } };
+      sent = { id: made.id, slab: made, sent: now, back: now + speedHours(speed) * HOUR, express, fee: check.cost, copy: { uid: c.uid, got: c.got } };
+      if (fast) sent.fast = true;
       q.push(sent);
     });
     return sent ? { sent } : { error: why };
@@ -235,7 +246,7 @@
           R.renderCard(d, { art: global.UI.art(d), width: '64px', finish: fin }) + '</div>' +
           '<div class="gr-text"><b>' + esc(title(d)) + (FIN_MARK[fin] || '') + '</b>' +
           (back ? '<span class="gr-back">Back from grading!</span>' : '<span data-left="' + backAt(g) + '">Back in ' + leftText(backAt(g) - now) + '</span>') +
-          (g.express ? '<small class="gr-express">Express</small>' : '') + '</div>' +
+          (g.fast ? '<small class="gr-express">Fast</small>' : g.express ? '<small class="gr-express">Express</small>' : '') + '</div>' +
           (back ? '<button class="btn' + (g.id === firstBack ? ' primary' : '') + '" data-reveal="' + esc(g.id) + '">Reveal grade</button>' : canCancel ? global.MosjesGradeCancel.button(g) : '') + '</li>';
       }).join('') + '</ul></section>';
   }
@@ -313,19 +324,20 @@
      speed, the cheapest one white. A tap sends this copy at once (sendNow); off with a short reason when you can't. */
   function speedButtons(p, cardId, i) {
     const o = offer(p, cardId, i), t = GT(), full = slotsFull(p);
-    const b = (speed, cls, what, coins, on) => '<button class="btn big' + cls + '" data-send="' + i + '" data-speed="' + speed + '"' + (on ? '' : ' disabled') + '>' +
-      what + ' · ' + coins + ' coins</button>';
+    const b = (speed, cls, what, price, on) => '<button class="btn big' + cls + '" data-send="' + i + '" data-speed="' + speed + '"' + (on ? '' : ' disabled') + '>' +
+      what + ' · ' + price + '</button>';
     const why = full ? fullText(p) : !o.can ? 'You need ' + o.cost + ' coins to grade it.' : !o.canFast ? 'Express needs ' + o.fast + ' coins.' : '';
-    return '<div class="grade-speeds">' + b('regular', ' primary', 'Grade · ' + hoursText(t.hours), o.cost, o.can) +
-      b('express', '', 'Express · ' + hoursText(t.expressHours), o.fast, o.canFast) + '</div>' +
+    return '<div class="grade-speeds">' + b('regular', ' primary', 'Grade · ' + hoursText(t.hours), o.cost + ' coins', o.can) +
+      b('express', '', 'Express · ' + hoursText(t.expressHours), o.fast + ' coins', o.canFast) +
+      b('fast', ' seal-ticket', 'Fast · ' + hoursText(t.fastMinutes / 60), '1 ticket', o.canTicket) + '</div>' +
       '<p class="slab-hint" data-send-why' + (why ? '' : ' hidden') + '>' + esc(why) + '</p>';
   }
   /* One tap in the viewer: send the copy at that speed, then "Sent to grading" (as from Slab a card). */
-  async function sendNow(el, cardId, copy, express) {
+  async function sendNow(el, cardId, copy, speed) {
     if (sending) return;
     sending = true;
     el.querySelectorAll('[data-send]').forEach((x) => { x.disabled = true; });
-    const r = await send(cardId, copy, { express });
+    const r = await send(cardId, copy, { speed });
     sending = false;
     if (r.error) {
       if (!el.isConnected) return toast(r.error);
@@ -385,7 +397,7 @@
       if (b.dataset.listRaw != null) return listCopy(el, cardId, +b.dataset.listRaw);
       if (b.dataset.zoom != null) global.MosjesCondZoom.open(cardId, +b.dataset.zoom, (n) => mountCondition(el, cardId, n));
       else if (b.dataset.copy != null) mountCondition(el, cardId, +b.dataset.copy);
-      else if (b.dataset.speed) sendNow(el, cardId, +b.dataset.send, b.dataset.speed === 'express');
+      else if (b.dataset.speed) sendNow(el, cardId, +b.dataset.send, b.dataset.speed);
       else gradeCopy(cardId, +b.dataset.send);
     };
     el.addEventListener('click', el._condTap);
@@ -471,11 +483,12 @@
         '<p class="sh-sub">' + (queueOf(p).length ? 'Your first card is at the grader.' : 'Send a card to grading to see its grade.') + '</p></div></section>';
     el.innerHTML = '<div class="shell-page slabs-page">' + bar(p, 'Slab Vault', 'home') + hero +
       graderShelf(p, now, true) +
-      '<div class="slab-cta">' + cta + '</div>' +
+      '<div class="slab-cta">' + cta + '</div>' + (Tk() ? Tk().row() : '') +
       (Pk() ? Pk().doneLine() : '') + shelf(p) + '<section class="slab-held" data-swap-held hidden></section></div>';
     if (global.MosjesSwapUI) global.MosjesSwapUI.fillVault(el);
     startTick();
     followPrices(el);
+    if (Tk()) Tk().mount(el);
     el.onclick = (ev) => {
       if (ev.target.closest('[data-held]')) return Shell.go('market-swap');
       const redrawShelf = () => { const sh = el.querySelector('.slab-shelf'); if (sh) sh.outerHTML = shelf(Save.me()); };
@@ -545,14 +558,18 @@
      page and the pop-up on the opened booster box (js/app/grade-pop.js). */
   function offer(p, cardId, copy) {
     const t = GT(), full = slotsFull(p), cost = cardId ? copyFee(p, cardId, copy) : cheapestFee(), fast = expressCost(cost);
-    return { cost, fast, can: !!cardId && !full && p.coins >= cost, canFast: !!cardId && !full && p.coins >= fast,
+    return { cost, fast, can: !!cardId && !full && p.coins >= cost, canFast: !!cardId && !full && p.coins >= fast, canTicket: !!cardId && !full,
       why: full ? fullText(p) : !cardId ? 'Pick a card first.' : p.coins < cost ? 'You need ' + cost + ' coins; you have ' + p.coins + '.'
         : 'It comes back in ' + hoursText(t.hours) + ' with its grade. Grades are final.' };
   }
   /* What it does and its price: one line, or two on a phone's "Slab a card" (slabs.css .sb), where the buttons sit side by side. */
   const sendLabel = (what, coins, picked) => '<span class="sb"><span>' + what + '</span><i> · </i><span>' + (picked ? '' : 'from ') + coins + ' coins</span></span>';
   const sendButtons = (o, picked) => '<button class="btn primary big" data-do="seal"' + (o.can ? '' : ' disabled') + '>' + sendLabel('Send to grading', o.cost, picked) + '</button>' +
-    '<button class="btn big seal-fast" data-do="express"' + (o.canFast ? '' : ' disabled') + '>' + sendLabel('Express · ' + hoursText(GT().expressHours), o.fast, picked) + '</button>';
+    '<button class="btn big seal-fast" data-do="express"' + (o.canFast ? '' : ' disabled') + '>' + sendLabel('Express · ' + hoursText(GT().expressHours), o.fast, picked) + '</button>' +
+    '<button class="btn big seal-ticket" data-do="fast"' + (o.canTicket ? '' : ' disabled') + '>' + ticketLabel(picked) + '</button>';
+  /* The 10-minute grader (21 Dec): paid with one fast ticket, no coins. */
+  const ticketLabel = () => '<span class="sb"><span>Fast · ' + hoursText(GT().fastMinutes / 60) + '</span><i> · </i><span>1 ticket</span></span>';
+  const SPEED_OF_DO = { seal: 'regular', express: 'express', fast: 'fast' };
   const X_BTN = '<button type="button" class="x-close seal-x" data-do="unpick" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   function pickView(el, p) {
     /* Like the Collection (Gandalf, 8 Dec: he couldn't find his Wavey Martin): by card number, each tile your best copy
@@ -593,7 +610,7 @@
       }
       if (b.dataset.do === 'unpick') return unpick(el);
       if (b.dataset.do === 'vault') Shell.go('slabs');
-      if (b.dataset.do === 'seal' || b.dataset.do === 'express') startSend(el, b.dataset.do === 'express');
+      if (SPEED_OF_DO[b.dataset.do]) startSend(el, SPEED_OF_DO[b.dataset.do]);
     };
   }
   /* The × on the panel, or Back (Gandalf, 17 Dec: on a phone the picked card was behind it). */
@@ -615,12 +632,12 @@
   }
   /* Send the picked copy to the grader (paid now), then show when it comes back. One at a time: the cert takes a moment. */
   let sending = false;
-  async function startSend(el, express) {
+  async function startSend(el, speed) {
     if (sending) return;
     sending = true;
     const mine = flow;
-    el.querySelectorAll('[data-do="seal"], [data-do="express"]').forEach((b) => { b.disabled = true; });
-    const r = await send(flow.pick, flow.copy, { express });
+    el.querySelectorAll('[data-do="seal"], [data-do="express"], [data-do="fast"]').forEach((b) => { b.disabled = true; });
+    const r = await send(flow.pick, flow.copy, { speed });
     sending = false;
     if (flow !== mine || Shell.current() !== 'slabs-grade') { if (!r.error) refresh(); return; }   // you went elsewhere
     if (r.error) { renderGrade(el); const w = el.querySelector('[data-why]'); if (w) w.textContent = r.error; return; }
@@ -634,7 +651,7 @@
     el.innerHTML = '<div class="shell-page slabs-page sent-page">' + head +
       '<section class="glass sent-box" role="status"><div class="sent-card" aria-hidden="true">' +
       R.renderCard(d, { art: global.UI.art(d), width: '108px', finish: fin, anim: fin !== 'normal' }) + '</div>' +
-      '<div class="sent-text"><p class="eyebrow">' + (g.express ? 'Express grading' : 'Off to the grader') + '</p><h2>' + esc(title(d)) + '</h2>' +
+      '<div class="sent-text"><p class="eyebrow">' + (g.fast ? 'Fast grading' : g.express ? 'Express grading' : 'Off to the grader') + '</p><h2>' + esc(title(d)) + '</h2>' +
       '<p>' + (isBack(g, now) ? 'It is back! Reveal its grade below.' : 'It comes back <b>' + esc(backText(backAt(g), now)) + '</b>.') + '</p></div></section>' +
       graderShelf(p, now) +
       '<div class="reveal-actions">' + (from ? '<button class="btn primary big" data-do="coll">Back to Collection</button>' : '') +
@@ -810,7 +827,7 @@
       '<li>Every card you own has a secret grade from the moment it is yours. You can’t see it until you slab it.</li>' +
       '<li>Look at a card first: each flaw you can see (off-centre, a dinged corner, a scratch or crease, an ink flaw) takes 1 point off that part, a small one (a scuff, a faint crease) ½ point.</li>' +
       '<li>Sending a card to grading costs from ' + cheapestFee() + ' coins: more for rarer cards (Holo and Confetti cost the same). The copy goes into a clear case, so it leaves your loose cards.</li>' +
-      '<li>Grading takes ' + hoursText(GT().hours) + '. Express takes ' + hoursText(GT().expressHours) + ' for ' + GT().expressFee + '× the fee. At most ' + GT().slots + ' cards can be at the grader at once.</li>' +
+      '<li>Grading takes ' + hoursText(GT().hours) + '. Express takes ' + hoursText(GT().expressHours) + ' for ' + GT().expressFee + '× the fee. Fast takes ' + hoursText(GT().fastMinutes / 60) + ' for 1 fast ticket (no coins). At most ' + GT().slots + ' cards can be at the grader at once.</li>' +
       '<li>The card is checked on four things: centering, corners, surface and print, each in steps of ½. The lowest score is the grade (9.5·10·10·10 is a 9.5).</li>' +
       '<li>Grades go up to 10 (Gem Mint) in steps of ½. A 10 needs four perfect parts; most copies are a 7 to 8.5.</li>' +
       '<li>Grades are final. Want a better one? Slab another copy.</li></ul></section></div></div></div>';
@@ -883,6 +900,6 @@
   });
   Shell.route('slab', { render: renderDetail, needsPlayer: true });
 
-  global.MosjesSlabs = { backAt, fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, peek, zoom, offer, sendButtons, leftText, send, collect, reveal, rush, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf,
+  global.MosjesSlabs = { backAt, SPEED_OF_DO, fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, peek, zoom, offer, sendButtons, leftText, send, collect, reveal, rush, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf,
     grading: () => queueOf(Save.me()).slice(), featured: () => { const p = Save.me(); return p ? featuredSlab(p) : null; } };
 })(window, window.Shell, window.MosjesSave, window.MosjesEngine, window.MosjesCards);

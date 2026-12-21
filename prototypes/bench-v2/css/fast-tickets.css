@@ -1,0 +1,12 @@
+/* Bench v2: fast tickets on the Slab Vault and the Fast grading button (js/app/fast-tickets.js, 21 Dec 2026). Midnight Glass: no borders. */
+.slabs-page .ft-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 18px; }
+.ft-row .ft-have { display: flex; align-items: baseline; gap: 10px; margin: 0; }
+.ft-row .ft-num { font: 800 32px/1 var(--font-head); }
+.ft-row .ft-num:empty::before { content: '·'; opacity: .4; }
+.ft-row .ft-label { font: 700 12px/1 var(--font-body); text-transform: uppercase; letter-spacing: .14em; color: var(--ui-muted); }
+.ft-row .ft-asks { flex-basis: 100%; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ft-row .ft-asks li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: var(--r-chip); background: rgba(255, 255, 255, .05); }
+.mk-confirm .ft-pay { display: flex; justify-content: center; text-decoration: none; margin-top: 4px; }
+.mk-confirm .ft-how { margin: 0 0 8px; }
+/* Phone "Slab a card": Grade and Express side by side, Fast under them on its own row. */
+@media (max-width: 1099px) { .seal-panel .seal-foot .seal-ticket { grid-column: 1 / -1; } }

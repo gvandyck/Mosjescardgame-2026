@@ -26,11 +26,11 @@
       '<p class="gp-why" data-why role="status">' + Shell.esc(error || (o ? o.why : 'You have no loose copy of that card.')) + '</p>' +
       (o ? S.sendButtons(o, true) : '') + '<button type="button" class="btn big" data-gp="no">Cancel</button></section>';
   }
-  async function send(c, express) {
+  async function send(c, speed) {
     if (c.busy) return;
     c.busy = true;
     c.el.querySelectorAll('.btn').forEach((b) => { b.disabled = true; });
-    const i = at(c), r = i < 0 ? { error: 'You have no loose copy of that card.' } : await global.MosjesSlabs.send(c.cardId, i, { express });
+    const i = at(c), r = i < 0 ? { error: 'You have no loose copy of that card.' } : await global.MosjesSlabs.send(c.cardId, i, { speed });
     c.busy = false;
     if (cur !== c) return;   // you left the screen
     if (r.error) { draw(c, r.error); c.el.querySelector('[data-gp=no]').focus({ preventScroll: true }); return; }
@@ -53,7 +53,7 @@
         if (c.busy || (!b && ev.target !== el)) return;
         if (!b || b.dataset.gp === 'no') return close();
         if (b.dataset.gp === 'look') return global.MosjesCondZoom.open(cardId, at(c), null, { bare: true });
-        send(c, b.dataset.do === 'express');
+        send(c, global.MosjesSlabs.SPEED_OF_DO[b.dataset.do] || 'regular');
       });
       cur = c;
       draw(c);

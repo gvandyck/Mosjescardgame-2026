@@ -108,7 +108,10 @@
     gradingFinish: { normal: 1, holo: 1, confetti: 1, wavey: 1, dubbel: 1 },
     /* Grading takes time (Gandalf, 6 Dec: "slabbing takes a day, like IRL"; 7 Dec: half that): a sent card comes back after `hours`;
        Express: after `expressHours`, for `expressFee` × the fee. At most `slots` cards at the grader at once. js/app/slabs.js. */
-    gradingTime: { hours: 12, expressHours: 0.5, expressFee: 3, slots: 3 },
+    gradingTime: { hours: 12, expressHours: 0.5, expressFee: 3, fastMinutes: 10, slots: 3 },
+    /* Fast tickets (Gandalf, 21 Dec: "1 eu = 25 grades"): 1 ticket = 1 card back in `fastMinutes`, no coins. Paid with a free
+       ING/Tikkie link (url; empty = not for sale yet); Gandalf presses Paid by hand (js/app/fast-tickets.js). */
+    tickets: { per: 25, euros: 1, url: '' },
 
     /* ---------- events (section 5) ---------- */
     /* The market's cycle (Gandalf, 6 Dec 2026: "make the /week /day (daily, faster gameplay)"): 'day' = new deals,
