@@ -5,12 +5,15 @@
 // (found by scanning its js/css/data/html for "assets/<file>"). The site root redirects to the game (firebase.json).
 // Also: prototypes/bench-v2/dist-short/, the folders for the short address eightytwenty.nl/MCG (docs/proto-bench-v2/SHORT-URL-PLAN.md).
 // They are always built and checked, but only uploaded once tools/hosting/short-url.json says so. BENCH_OUT=<folder> builds elsewhere.
+// And prototypes/bench-v2/dist-domain/site/, the copy for mosjes.nl (docs/proto-bench-v2/MOSJES-NL-PLAN.md): always built, uploaded
+// once tools/hosting/domain.json says "release": true; with "move": true the /MCG/ copy hands players over to it.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../../..'), BENCH = path.join(ROOT, 'prototypes/bench-v2'), OUT = process.env.BENCH_OUT ? path.resolve(process.env.BENCH_OUT) : BENCH;
-const DIST = path.join(OUT, 'dist'), SHORT = path.join(OUT, 'dist-short');
+const DIST = path.join(OUT, 'dist'), SHORT = path.join(OUT, 'dist-short'), DOMAIN = path.join(OUT, 'dist-domain');
 const makeFlat = require('./hosting/make-flat.cjs'), htaccess = require('./hosting/htaccess.cjs'), stampVersion = require('./hosting/stamp-version.cjs');
+const makeDomain = require('./hosting/make-domain.cjs'), domain = require('./hosting/domain.cjs')();
 const { forwardOld } = require('./hosting/short-url.cjs')();
-const SKIP = new Set(['dist', 'dist-short', 'tools', 'firebase.json', '.firebaserc', 'firestore.rules', 'firebase-debug.log', '.firebase']);
+const SKIP = new Set(['dist', 'dist-short', 'dist-domain', 'tools', 'firebase.json', '.firebaserc', 'firestore.rules', 'firebase-debug.log', '.firebase']);
 
 fs.rmSync(DIST, { recursive: true, force: true });
 function copyDir(from, to) {
@@ -66,6 +69,11 @@ for (const [dir, text] of [['other-case', htaccess.otherCase()], ['rehearsal', h
   fs.mkdirSync(path.join(SHORT, dir), { recursive: true });
   fs.writeFileSync(path.join(SHORT, dir, '.htaccess'), text);
 }
+/* mosjes.nl: made from the /MCG/ copy before that one gets its hand-over script. */
+fs.rmSync(DOMAIN, { recursive: true, force: true });
+makeDomain.site(path.join(SHORT, 'game'), path.join(DOMAIN, 'site'));
+if (domain.move) makeDomain.handOver(path.join(SHORT, 'game'), domain);
 stampVersion(DIST, path.join(DIST, 'prototypes/bench-v2'));
+stampVersion(path.join(DOMAIN, 'site'), path.join(DOMAIN, 'site'));
 stampVersion(path.join(SHORT, 'game'), path.join(SHORT, 'game'));
 console.log('Bench hosting build: ' + found.size + ' assets (' + (bytes / 1048576).toFixed(1) + ' MB) → ' + path.relative(ROOT, DIST));

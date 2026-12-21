@@ -4,7 +4,7 @@
 (function (global) {
   'use strict';
   const KEY = 'mosjes.bench.refKey';
-  const URL = '/mcg-refs/upload.php';   // same site as the game: eightytwenty.nl
+  const URL = '/mcg-refs/upload.php';   // same site as the game (eightytwenty.nl, later mosjes.nl: both get the upload page). Older pictures keep their full eightytwenty.nl address
   const MAX = 8 * 1024 * 1024;
   const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 

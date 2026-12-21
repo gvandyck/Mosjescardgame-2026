@@ -50,4 +50,5 @@ remote-finances-backup-*/
 # Bench v2 Firebase Hosting build (prototypes/bench-v2/tools/build-hosting.cjs)
 prototypes/bench-v2/dist/
 prototypes/bench-v2/dist-short/
+prototypes/bench-v2/dist-domain/
 prototypes/bench-v2/.firebase/

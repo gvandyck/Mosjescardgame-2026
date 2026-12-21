@@ -10,7 +10,8 @@ const Push = require('./webpush.cjs');
 const { open } = require('./firestore.cjs');
 const { plan } = require('./plan.cjs');
 
-const SUBJECT = 'https://eightytwenty.nl/Mosjescardgame/';
+/* The contact address in every message: mosjes.nl once players are handed over (tools/hosting/domain.json). */
+const SUBJECT = require('../hosting/domain.cjs')().move ? 'https://mosjes.nl/' : 'https://eightytwenty.nl/Mosjescardgame/';
 const HOUR = 3600000;
 
 /* The game's own matching rule and names, straight from its files. */

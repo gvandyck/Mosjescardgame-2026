@@ -6,7 +6,7 @@
   'use strict';
   const q = new URLSearchParams(global.location.search);
   /* On the real sites ?local and ?emulator do nothing: they would walk around the "Take a break" page. */
-  const live = /(^|\.)eightytwenty\.nl$|^mosjes-bench\.(web\.app|firebaseapp\.com)$/.test(global.location.hostname);
+  const live = /(^|\.)(eightytwenty|mosjes)\.nl$|^mosjes-bench\.(web\.app|firebaseapp\.com)$/.test(global.location.hostname);   // mosjes.nl: 21 Dec 2026
   const emulator = !live && q.has('emulator');
   Save.mode = live || (!q.has('local') && (emulator || !!global.MosjesCloudConfig)) ? 'cloud' : 'local';
   if (Save.mode !== 'cloud') return;

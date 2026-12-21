@@ -25,5 +25,14 @@ module.exports = {
     'RewriteRule ^(?:index\\.html)?$ /MCG/ [R=302,L]',
     'RewriteRule ^(assets/.+)$ /MCG/$1 [R=302,L]']),
   /* /mcg/ and /Mcg/. */
-  otherCase: () => NO_STORE + rules(['RewriteRule ^(.*)$ /MCG/$1 [R=302,L]'])
+  otherCase: () => NO_STORE + rules(['RewriteRule ^(.*)$ /MCG/$1 [R=302,L]']),
+  /* mosjes.nl (docs/proto-bench-v2/MOSJES-NL-PLAN.md): one site only, so www and http:// go to https://mosjes.nl (a browser keeps
+     sign-in and settings per site), and /index.html shows as /. Needs the SSL certificate first (step 1 of the plan). */
+  site: () => FRESH + rules([
+    'RewriteCond %{HTTP_HOST} ^www\\. [NC]',
+    'RewriteRule ^(.*)$ https://mosjes.nl/$1 [R=302,L]',
+    'RewriteCond %{HTTPS} !=on',
+    'RewriteRule ^(.*)$ https://mosjes.nl/$1 [R=302,L]',
+    'RewriteCond %{THE_REQUEST} \\s/index\\.html[?\\s]',
+    'RewriteRule ^index\\.html$ / [R=302,L]'])
 };
