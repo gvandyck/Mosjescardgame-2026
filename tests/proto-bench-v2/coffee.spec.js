@@ -1,5 +1,5 @@
 // Bench v2 "Buy me a coffee" (Gandalf, 21 Dec 2026: "everywhere but consistent and it must be like one small button").
-// One small button in the top bar, at the bottom of Home and on your Profile; same text and link; hidden while the link
+// 21 Dec later: only the cup (no words), in the top bar and on your Profile; nothing on Home. Hidden while the link
 // in js/app/coffee.js is empty. Nothing in the top bar overlaps or wraps, at 1920x1080 and on a 390 px phone.
 // Run: npx playwright test -c tests/proto-bench-v2/playwright.config.cjs coffee
 import { test, expect } from '@playwright/test';
@@ -45,18 +45,17 @@ async function checkButton(b) {
 test.describe('desktop 1920x1080', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
 
-  test('The coffee button is in the top bar, at the bottom of Home and on the Profile, the same everywhere', async ({ page }) => {
+  test('The coffee cup is in the top bar and on the Profile, not on Home, no words', async ({ page }) => {
     const errors = await seeded(page, LINK, { cost: 24, raised: 9 });
     const top = page.locator('.dash-top a[data-coffee=top]');
     await expect(top).toBeVisible();
     await checkButton(top);
-    await expect(top).toHaveText('☕Buy me a coffee');
-    const home = page.locator('#screen a[data-coffee=home]');
-    await home.scrollIntoViewIfNeeded();
-    await expect(home).toBeVisible();
-    await checkButton(home);
-    await expect(home).toHaveText('☕Buy me a coffee');
+    await expect(top.locator('.coffee-word')).toBeHidden();
+    await expect(page.locator('#screen [data-coffee-box=home]')).toHaveCount(0);
+    await expect(buttons(page)).toHaveCount(1);
     expect(await topBarClash(page)).toEqual([]);
+    const tw = await top.evaluate((e) => e.getBoundingClientRect().width);
+    expect(tw).toBeLessThanOrEqual(48);   // just the cup
     const h = await top.evaluate((e) => e.getBoundingClientRect().height);
     expect(h).toBeLessThanOrEqual(48);   // one small button (--btn-h-s), one line
     if (SHOTS) { await page.evaluate(() => window.scrollTo(0, 0)); await page.screenshot({ path: SHOTS + '/coffee-1920-home.png' }); }
@@ -67,7 +66,8 @@ test.describe('desktop 1920x1080', () => {
     await prof.scrollIntoViewIfNeeded();
     await expect(prof).toBeVisible();
     await checkButton(prof);
-    await expect(prof).toHaveText('☕Buy me a coffee');
+    await expect(prof.locator('.coffee-word')).toBeHidden();
+    await expect(page.locator('#screen [data-coffee-box=profile] .coffee-fund-t')).toBeHidden();   // no money words
     // Other screens: only the one in the top bar
     for (const r of ['collection', 'store', 'market']) {
       await show(page, r);
@@ -84,11 +84,9 @@ test.describe('desktop 1920x1080', () => {
     for (const [raised, level, text] of [[6, 'low', '€6 of €24 this year'], [12, 'mid', '€12 of €24 this year'], [30, 'ok', '€30 of €24 this year · covered, thank you!']]) {
       await page.evaluate((x) => window.MosjesCoffeeFund.set({ cost: 24, raised: x }), raised);   // the numbers come in after the page is drawn
       await expect(page.locator('.dash-top [data-coffee=top] .coffee-fund')).toHaveAttribute('data-fund', level);
-      await expect(page.locator('#screen [data-coffee-box=home] .coffee-fund')).toHaveAttribute('data-fund', level);
-      await expect(page.locator('#screen [data-coffee-box=home] .coffee-fund-t')).toHaveText(text);
       await expect(page.locator('.dash-top [data-coffee=top]')).toHaveAttribute('title', 'Running costs: ' + text);
     }
-    const w = await page.locator('#screen [data-coffee-box=home] .coffee-fill').evaluate((e) => e.style.width);
+    const w = await page.locator('.dash-top [data-coffee=top] .coffee-fill').evaluate((e) => e.style.width);
     expect(w).toBe('100%');   // more than the cost: a full bar, not past its end
     await show(page, 'profile');
     await expect(page.locator('#screen [data-coffee-box=profile] .coffee-fund')).toHaveAttribute('data-fund', 'ok');
@@ -113,7 +111,7 @@ test.describe('desktop 1920x1080', () => {
   });
 });
 
-test('Phone 390 px: just the cup in the top bar, the full button at the bottom of Home and Profile', async ({ page }) => {
+test('Phone 390 px: just the cup in the top bar and on the Profile, nothing on Home', async ({ page }) => {
   const errors = await seeded(page, LINK, { cost: 24, raised: 9 });
   const top = page.locator('.dash-top a[data-coffee=top]');
   await expect(top).toBeVisible();
@@ -122,10 +120,7 @@ test('Phone 390 px: just the cup in the top bar, the full button at the bottom o
   expect(await topBarClash(page)).toEqual([]);
   const w = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(w).toBeLessThanOrEqual(0);
-  const home = page.locator('#screen a[data-coffee=home]');
-  await home.scrollIntoViewIfNeeded();
-  await expect(home).toBeVisible();
-  await expect(home.locator('.coffee-word')).toBeVisible();
+  await expect(page.locator('#screen [data-coffee-box=home]')).toHaveCount(0);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/coffee-390-home.png' });
   await show(page, 'profile');
   const prof = page.locator('#screen a[data-coffee=profile]');

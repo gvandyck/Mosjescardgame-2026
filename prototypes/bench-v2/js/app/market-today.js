@@ -10,7 +10,6 @@
   const U = () => global.MosjesMarketUI;
   const S = () => global.MosjesSlabs;
   const me = () => (global.MosjesSave.me() || {}).id;
-  const changeOf = (t, id) => ((t.cards.find((c) => c.cardId === id) || {}).change || 0);
   const soldText = (d) => 'Sold to ' + (d.soldTo === me() ? 'you' : d.soldName || 'a player');
 
   function prime(pr, now) {
@@ -26,7 +25,7 @@
     const name = U().cardName(d.cardId), out = d.soldTo ? soldText(d) : d.ends <= t.now ? 'Ended' : '';
     return '<button class="mk-t-deal' + (d.isNew && !d.soldTo ? ' is-new' : '') + '" data-today="deal:' + esc(d.id) + '" aria-label="' + esc('Daily Deal: ' + name + ', grade ' + d.grade + ', ' + (out || d.price + ' coins')) + '">' +
       '<span class="mk-t-slab">' + S().slab(U().asSlab(d, 'Daily Deal'), { width: 'var(--deal-w)' }) + '</span>' +
-      '<b class="mk-t-dname">' + esc(name) + '</b>' + (out ? '<span class="mk-t-sold">' + esc(out) + '</span>' : '<span class="mk-t-dp">' + U().coins(d.price) + U().change(changeOf(t, d.cardId)) + '</span>') + '</button>';
+      '<b class="mk-t-dname">' + esc(name) + '</b>' + (out ? '<span class="mk-t-sold">' + esc(out) + '</span>' : '<span class="mk-t-dp">' + U().coins(d.price) + '</span>') + '</button>';
   }
   function flags(t) {
     const tr = t.trending, on = tr && t.now >= tr.starts && t.now < tr.ends;

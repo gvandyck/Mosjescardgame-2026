@@ -155,8 +155,7 @@
     const p = Save.current(), me = Save.me(), s = summary(me);
     el.innerHTML = '<div class="shell-page dash dash2">' + global.MosjesTopBar.html('dashboard') + '<div class="mk-banners" data-market-banners>' + global.MosjesChallenge.bar(me) + traderBar() + '</div>' +
       '<div class="dash-main"><div class="dash-left">' + hero(p, s) + (W().on() ? W().worth(me) : tiles(s)) + '</div>' +
-      '<div class="dash-right">' + (W().on() ? W().glory(me) : (global.MarketService ? market() : '') + shop(s)) + '<div class="dgoals" data-wheel-box></div></div></div>' +
-      (global.MosjesCoffee ? global.MosjesCoffee.row('home') : '') + '</div>';   // Buy me a coffee: js/app/coffee.js (21 Dec)
+      '<div class="dash-right">' + (W().on() ? W().glory(me) : (global.MarketService ? market() : '') + shop(s)) + '<div class="dgoals" data-wheel-box></div></div></div></div>';   // Buy me a coffee: only in the top bar (Gandalf, 21 Dec)
     fillMarket(el);
     if (W().on()) W().follow(el);
     if (global.MosjesSupply && global.MosjesSupply.publish) global.MosjesSupply.publish();   // 7 Dec: how many of each card you hold, for market prices
