@@ -102,12 +102,12 @@
       /* A counter sent before 21 Dec's fix may name an old slab of theirs that was not sent along: say so, never drop it. */
       const unseen = wanted.length - more.length;
       const forWhat = side('You get', get, coinsOf(o.target), o.target ? 'up:' + o.target.id : null) +
-        (unseen > 0 ? '<p class="sw-want">' + esc('+ ' + unseen + ' more of ' + o.ownerName + '’s slabs that can’t be shown here. Ask ' + o.ownerName + ' which, or Counter.') + '</p>' : '');
+        (unseen > 0 ? '<p class="sw-want">' + esc('+ ' + unseen + ' more of ' + o.ownerName + '’s slabs, not shown yet. They show up as soon as ' + o.ownerName + ' opens the game; Yes waits until then.') + '</p>' : '');
       if (a && !o.agreed) {
         return '<article class="glass sw-mine' + (o.askNew ? ' is-new' : '') + '"><h3>' + esc(o.ownerName) + ' counters</h3><p class="sw-want">' + esc(o.ownerName) + ' asks for</p>' +
           askBox(o, askMine(o, a), 'from') + forWhat +
           worth([askMine(o, a).concat(a.cards ? (o.cards || []) : []), a.coins], [get, coinsOf(o.target) + a.topUp]) + '<div class="sw-btns sw-three"><button class="btn big" data-ask-no="' + esc(o.id) + '">No</button>' +
-          '<button class="btn big" data-recounter="' + esc(o.id) + '">Counter</button><button class="btn primary big" data-ask-yes="' + esc(o.id) + '">Yes</button></div></article>';
+          '<button class="btn big" data-recounter="' + esc(o.id) + '">Counter</button><button class="btn primary big" data-ask-yes="' + esc(o.id) + '"' + (unseen > 0 ? ' disabled' : '') + '>Yes</button></div></article>';
       }
       const top = K().topUpOf(o);
       return '<article class="glass sw-mine"><h3>Your offer to ' + esc(o.ownerName) + '</h3>' +

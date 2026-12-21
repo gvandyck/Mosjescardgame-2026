@@ -124,6 +124,15 @@
       once(o.id, (id) => Fire.swapAccept(id, o.at).then((r) => (r && r.error ? { done: 'The swap with ' + o.fromName + ' did not go through: ' + r.error }
         : { done: 'Swapped! ' + o.fromName + ' said yes to your counter.' })));
     });
+    /* Your counters whose slab list misses a slab you put in: send it again, once. */
+    F.swapIn.forEach((o) => {
+      const a = o.status === 'open' && K().askOf(o);
+      if (!a || !a.more.length || tried.has('ov:' + o.id + ':' + o.askAt)) return;
+      const seen = (o.ownerVault || []).map((s) => s.id);
+      if (a.more.every((id) => seen.indexOf(id) >= 0)) return;
+      tried.add('ov:' + o.id + ':' + o.askAt);
+      once('ov:' + o.id, () => Fire.swapFillOwnerVault(o.id).catch(() => null));
+    });
     /* Your open posts from before 21 Dec get your vault, once. */
     F.swapPosts.forEach((p) => {
       if (p.owner !== F.uid || p.status !== 'open' || p.vault || tried.has('v:' + p.id)) return;
@@ -253,6 +262,17 @@
         const post = c.post;
         if (!post || post.owner !== c.uid || post.status !== 'open' || post.vault) return { same: true };
         c.tx.set(postRef(postId), Object.assign(data(post), { vault: K().vaultOf(Save.me() || {}, c.now) }));
+        return { filled: true };
+      }, false);
+    },
+    /* A counter of yours whose slab list misses a slab you put in (sent before 21 Dec's fix): send the list again. */
+    swapFillOwnerVault(offerId) {
+      return move(async (tx) => ({ o: await doc(tx, offerRef(offerId)) }), (c) => {
+        const o = c.o, a = o && K().askOf(o);
+        if (!o || o.owner !== c.uid || o.status !== 'open' || !a) return { same: true };
+        const seen = (o.ownerVault || []).map((s) => s.id);
+        if (a.more.every((id) => seen.indexOf(id) >= 0)) return { same: true };
+        c.tx.set(offerRef(offerId), Object.assign(data(o), { ownerVault: K().vaultOf(Save.me() || {}, c.now, null, a.more) }));
         return { filled: true };
       }, false);
     },

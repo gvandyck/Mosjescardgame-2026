@@ -892,7 +892,7 @@ service cloud.firestore {
     // topUp: coins the owner adds; they leave the owner's save on the yes (swapTaken) and the offerer collects them.
     function swapTop(d) { return d.get('topUp', 0); }
     function swapTurn(d) { return d.get('turn', 'owner'); }
-    function swapVault(d) { return d.get('vault', []) is list && d.get('vault', []).size() <= 60; }
+    function swapVault(d) { return d.get('vault', []) is list && d.get('vault', []).size() <= 400; }
     function swapReshaped(o, n) {
       let outs = n.slabs.toSet().difference(o.slabs.toSet()); let ins = o.slabs.toSet().difference(n.slabs.toSet());
       let a = savedSlabs(); let b = savedAfter(); let c0 = swapCoins(o); let c1 = swapCoins(n);
@@ -960,13 +960,17 @@ service cloud.firestore {
             && getAfter(/databases/$(db)/documents/swapPosts/$(resource.data.post)).data.offer == id
             && swapAllAlong(resource.data, id)));
       // the owner counters: only the ask changes, and it is the offerer's turn
+      // or, while it waits, the owner's game fills in the counter's slab list (only shown; the yes checks the real save):
+      // 21 Dec, an old slab put in on top fell off the list and the other side could not see it
       allow update: if marketOpen() && signedIn() && resource.data.owner == request.auth.uid && resource.data.status == 'open'
-        && swapTurn(resource.data) != 'from' && changed().hasOnly(['ask', 'turn', 'askAt', 'ownerVault'])
+        && ((swapTurn(resource.data) == 'from' && changed().hasOnly(['ownerVault'])
+          && request.resource.data.ownerVault is list && request.resource.data.ownerVault.size() <= 400) || (
+        swapTurn(resource.data) != 'from' && changed().hasOnly(['ask', 'turn', 'askAt', 'ownerVault'])
         && request.resource.data.turn == 'from' && request.resource.data.ask is map && request.resource.data.ask.size() <= 5
         && request.resource.data.ask.get('more', []) is list && request.resource.data.ask.get('more', []).size() <= 4
-        && request.resource.data.get('ownerVault', []) is list && request.resource.data.get('ownerVault', []).size() <= 60
+        && request.resource.data.get('ownerVault', []) is list && request.resource.data.get('ownerVault', []).size() <= 400
         && request.resource.data.ask.get('slabs', []) is list && request.resource.data.ask.get('slabs', []).size() <= 5
-        && request.resource.data.askAt is number;
+        && request.resource.data.askAt is number));
       // the offerer changes what the offer holds (a counter back, no, or yes to a counter); then it is the owner's turn
       allow update: if marketOpen() && signedIn() && resource.data.from == request.auth.uid && resource.data.status == 'open'
         && changed().hasOnly(['slabs', 'cards', 'coins', 'topUp', 'vault', 'ask', 'askAt', 'turn', 'agreed', 'at', 'more', 'postIds', 'postSlabs']) && swapMore(request.resource.data)

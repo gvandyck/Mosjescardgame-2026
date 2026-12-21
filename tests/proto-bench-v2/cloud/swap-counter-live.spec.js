@@ -207,7 +207,7 @@ test('a big real-looking vault: the offer, a counter and the answer all go throu
   expect(back.error).toBeUndefined();
   await go(g, 'market-swap');
   await expect(g.locator('#screen .sw-offer')).toContainText('Coert offers', { timeout: 20000 });
-  await expect(g.locator('#screen .sw-offer figure')).toHaveCount(2);
+  await expect(g.locator('#screen .sw-offer figure')).toHaveCount(3);   // every card shows, his own slab that is up too
   expect(g.errors).toEqual([]); expect(c.errors).toEqual([]);
 });
 
@@ -321,4 +321,25 @@ test('a post from before the release gets the owner vault from his own game', as
   await a.evaluate(() => window.MosjesFire && MosjesFire.keep ? MosjesFire.keep() : null);
   await expect.poll(async () => ((await docs(request, 'swapPosts'))[0].vault || []).map((s) => s.id).sort(), { timeout: 30000 }).toEqual(['g2', 'g3', 'g4']);
   expect(a.errors).toEqual([]); expect(a.refused).toEqual([]);
+});
+
+/* 21 Dec: a counter sent before the fix named an old slab of Coert's that was not in its slab list. Coert's open game sends
+   the list again; then Gandalf sees it and Yes is on. Only the owner may write that list, and only the list. */
+test('a counter slab list that misses a slab he gives is filled in by his own game', async ({ browser, request }) => {
+  const { a, b, offer } = await setUp(browser, request);
+  expect((await call(b, 'swapCounter', offer, { slabs: ['g1'], cards: false, coins: 0, topUp: 0, more: ['c1'] })).countered).toBe(true);
+  const path = DOCS + '/swapOffers/' + offer;
+  expect((await request.patch(path + '?updateMask.fieldPaths=ownerVault', { headers: SKIP, data: { fields: { ownerVault: { arrayValue: {} } } } })).ok()).toBe(true);
+  await expect.poll(async () => ((await docs(request, 'swapOffers'))[0].ownerVault || []).map((s) => s.id), { timeout: 30000 }).toContain('c1');
+  // Gandalf may not write it
+  const denied = await a.evaluate(async (id) => {
+    const A = MosjesSave.cloud.api(), fs = A.fs;
+    return fs.updateDoc(fs.doc(A.db, 'swapOffers/' + id), { ownerVault: [] }).then(() => 'ALLOWED', (e) => e.code);
+  }, offer);
+  expect(denied).toBe('permission-denied');
+  await go(a, 'market-swap');
+  const card = a.locator('#screen .sw-mine', { hasText: 'Coert counters' });
+  await expect(card.locator('figure')).toHaveCount(3, { timeout: 20000 });   // g1, and his Gandoe + c1
+  await expect(card.locator('[data-ask-yes]')).toBeEnabled();
+  expect(a.errors).toEqual([]); expect(b.errors).toEqual([]);
 });

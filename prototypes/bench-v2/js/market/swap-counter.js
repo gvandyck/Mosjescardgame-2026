@@ -18,7 +18,7 @@
   const S = () => global.MosjesSwap;
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const OWNERS = ['listing', 'isNew', 'inAt', 'heldUntil', 'undo', 'kind', 'price', 'owner', 'ownerName', 'markup', 'rival', 'rivalName', 'takeAt', 'pday', 'paid', 'own'];
-  const SHOWN = 60;   // firestore.rules: vault.size() <= 60
+  const SHOWN = 400;   // the whole vault (Gandalf, 21 Dec: "see someone's entire collection"); firestore.rules: <= 400
   const whole = (n) => (Number.isInteger(n) && n > 0 ? n : 0);
 
   /* What the owner adds on top when they say yes. */

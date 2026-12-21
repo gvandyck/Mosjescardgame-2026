@@ -294,3 +294,19 @@ test('a counter gives an old slab of a big vault: the other side sees it too, an
   expect(s.g.slabs).toEqual([102, 103, 104, 201, 8020]);
   expect(errors).toEqual([]);
 });
+
+// 21 Dec ("how am I supposed to agree if I can't see?"): a counter whose slab list misses a slab he gives (sent before the
+// fix) keeps Yes off, with a note, until his game sends the list again.
+test('a counter naming a slab of his that can not be shown: Yes stays off', async ({ page }) => {
+  const errors = await twoPlayers(page);
+  await upAndOffer(page);
+  await as(page, 'Coert');
+  expect((await page.evaluate(() => { const o = MosjesMarketWorld.load().swapOffers[0]; return MarketService.swapCounter(o.id, { slabs: ['g1'], cards: false, coins: 0, topUp: 0, more: ['c2'] }); })).countered).toBe(true);
+  await page.evaluate(() => { const w = MosjesMarketWorld.load(); w.swapOffers[0].ownerVault = []; MosjesMarketWorld.save(); });   // as before the fix
+  await as(page, 'Gandalf');
+  await go(page, 'market-swap');
+  const card = page.locator('#screen .sw-mine', { hasText: 'Coert counters' });
+  await expect(card).toContainText('not shown yet');
+  await expect(card.locator('[data-ask-yes]')).toBeDisabled();
+  expect(errors).toEqual([]);
+});
