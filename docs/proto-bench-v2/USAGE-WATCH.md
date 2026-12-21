@@ -4,8 +4,17 @@
 I want our OWN."
 
 ## What it does
-Every 12 hours (06:13 and 18:13 Amsterdam, GitHub is often a bit later) a GitHub job asks Google Cloud Monitoring for the
-real Firestore counts: the numbers the bill is made from.
+Every 15 minutes (GitHub is often a bit later) a GitHub job asks Google Cloud Monitoring for the real Firestore counts: the
+numbers the bill is made from. **Google only gives them out when billing (Blaze) is on**; reading them costs nothing.
+
+## The brake (Gandalf, 21 Dec: "max spending per day ... admin gets popup 'do you want to pay as you go?'")
+When today's reads, writes or deletes pass the **free amount**, the check closes the game for players with the
+"Take a break" switch (`site/status`: closed until the next free day, 09:00 Amsterdam, plus `brake: true`). You (admin) keep
+playing and get a pop-up **"Pay as you go?"**:
+- **Yes**: written to `site/brake`; the next run (within 15 minutes) opens the game again. It allows one more step today
+  (`EXTRA` in `limits.cjs`: 300.000 reads / 100.000 writes / 100.000 deletes, about 10 cents); past that it closes and asks again.
+- **Not now**: nothing changes; it stays closed until 09:00 and asks again on your next visit.
+A new free day opens the game by itself. A break you set yourself (shut, or closed with a time that is running) is never touched.
 
 | Wrong when (his pick: "only near the free limit") | Free per day |
 |---|---|
@@ -13,10 +22,10 @@ real Firestore counts: the numbers the bill is made from.
 
 The free day starts at midnight Pacific time (09:00 in Amsterdam in winter). Change the numbers in `tools/usage/limits.cjs`.
 
-When it is wrong, or the check could not run at all:
+Each new event (near the limit, the brake, or the check failing: at most once per 6 hours) is told once:
 1. **Email**: the run fails and GitHub emails you (GitHub → Settings → Notifications → Actions: "failed workflows only").
 2. **In the game**: a warning only the admin sees (`js/app/usage-watch.js`, reads `site/usage`). It also says when the check
-   itself has not run for 26 hours, so a broken watchdog is never silent.
+   itself has not run for 2 hours, so a broken watchdog is never silent.
 3. **Phone**: a push message to the devices in the database document `pushState/usage { to: [your uid] }`, once the
    card-alert push is set up (TRACK.md) and you allowed notifications on that device.
 
@@ -24,7 +33,8 @@ When it is wrong, or the check could not run at all:
 |---|---|
 | The check | `tools/usage/watch.cjs` (Monitoring: `monitoring.cjs`, rules: `limits.cjs`) |
 | Schedule | `.github/workflows/bench-usage-watch.yml`, **only on `main`**; it runs the code on `bench-live` |
-| Last verdict | `site/usage { at, alert, title, lines }`: admin reads, no browser writes |
+| Last verdict | `site/usage { at, day, alert, title, lines, ask }`: admin reads, no browser writes |
+| Your Yes | `site/brake { day, allow, level, at }`: only the admin reads and writes |
 | Tests | `tests/proto-bench-v2/usage-watch.test.ts`, `usage-watch.spec.js` |
 
 ## One-time setup (Gandalf)

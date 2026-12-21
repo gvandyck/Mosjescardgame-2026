@@ -101,6 +101,14 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow write: if false;
     }
+    /* The brake's question (21 Dec 2026): the admin's "pay as you go" Yes for one free day, read by the check at its next run. */
+    match /site/brake {
+      allow read: if isAdmin();
+      allow write: if isAdmin() && request.resource.data.keys().hasOnly(['day', 'allow', 'level', 'at'])
+        && request.resource.data.day is string && request.resource.data.day.size() == 10
+        && request.resource.data.allow is bool && request.resource.data.level is int
+        && request.resource.data.level >= 1 && request.resource.data.level <= 50 && request.resource.data.at is number;
+    }
     /* closed = true is a planned break, from `from` until `opens` (database timestamps; no `from` = at once, no `opens` =
        19:45 Dutch time on 7 Dec 2026). shut = true has no end: closed until it goes off. The same as js/app/launch.js. */
     function closedBy(s) {

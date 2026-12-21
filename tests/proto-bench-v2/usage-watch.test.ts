@@ -57,24 +57,74 @@ describe('Monitoring', () => {
   });
 });
 
-describe('one run', () => {
-  const fakeDb = (docs: Record<string, any>) => ({ written: {} as Record<string, any>,
-    async get(p: string) { return docs[p] || null; }, async set(p: string, d: any) { (this as any).written[p] = d; } });
-  it('writes the verdict for the banner; a calm day sends nothing', async () => {
-    const db = fakeDb({}), log: string[] = [];
-    const v = await run({ db, count: async (k: string) => (calm as any)[k], privateKey: '', now: 1e12, log: (t: string) => log.push(t) });
-    expect(v.alert).toBe(false);
-    expect(db.written['site/usage']).toMatchObject({ at: 1e12, alert: false, title: 'Firebase use is normal' });
-    expect(log.join('\n')).not.toMatch(/Phone/);
+describe('one run (every 15 minutes) and the brake', () => {
+  const NOW = Date.parse('2026-12-21T17:30:00Z'), DAY = '2026-12-21';
+  const fakeDb = (docs: Record<string, any>) => ({ docs,
+    async get(p: string) { return docs[p] || null; },
+    async set(p: string, d: any) { docs[p] = d; },
+    async merge(p: string, d: any) { docs[p] = { ...(docs[p] || {}), ...d }; } });
+  const go = (db: any, today: any, extra: any = {}) => run({ db, count: async (k: string, from: number) => (from === NOW - 12 * 3600000 ? 0 : today[k]),
+    privateKey: '', now: NOW, log: () => {}, ...extra });
+  const SUB = { endpoint: 'https://fcm.googleapis.com/fcm/send/x', keys: { p256dh: 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4', auth: 'BTBZMqHH6r4Tts7J_aSIgg' } };
+
+  it('a calm day: the verdict for the banner, nothing closed, no email', async () => {
+    const db = fakeDb({});
+    const r = await go(db, { reads: 7000, writes: 900, deletes: 5 });
+    expect(r.events).toEqual([]);
+    expect(db.docs['site/usage']).toMatchObject({ at: NOW, day: DAY, alert: false, ask: null });
+    expect(db.docs['site/status']).toBeUndefined();
   });
-  it('a warning goes to the admin\'s phone when it is set up, and only counts are logged', async () => {
-    const sub = { endpoint: 'https://fcm.googleapis.com/fcm/send/x', keys: { p256dh: 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4', auth: 'BTBZMqHH6r4Tts7J_aSIgg' } };
-    const db = fakeDb({ 'pushState/usage': { to: ['u1'] }, 'benchPush/u1': { subs: { a: sub } } }), log: string[] = [], posts: any[] = [];
-    const v = await run({ db, count: async (k: string) => (k === 'reads' ? 45000 : 10), privateKey: 'yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw',
-      now: 1e12, log: (t: string) => log.push(t), post: async (...a: any[]) => { posts.push(a); return { status: 201 }; } });
-    expect(v.alert).toBe(true);
-    expect(db.written['site/usage'].alert).toBe(true);
+  it('80% of the free day: a warning (email + phone) once a day, not every 15 minutes', async () => {
+    const db = fakeDb({ 'pushState/usage': { to: ['u1'] }, 'benchPush/u1': { subs: { a: SUB } } }), log: string[] = [];
+    const posts: any[] = [], post = async (...a: any[]) => { posts.push(a); return { status: 201 }; };
+    const r = await go(db, { reads: 41000, writes: 10, deletes: 0 }, { privateKey: 'yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw', post, log: (t: string) => log.push(t) });
+    expect(r.events).toEqual(['near']);
     expect(log).toContain('Phone messages: sent 1, failed 0.');
-    expect(log.join('\n')).not.toContain('u1');
+    expect(log.join('\n')).not.toContain('u1');   // public logs: counts only
+    expect((await go(db, { reads: 42000, writes: 10, deletes: 0 })).events).toEqual([]);
+    expect(db.docs['pushState/usage'].to).toEqual(['u1']);   // who to tell is kept
+  });
+  it('past the free day: the game closes for players until the next free day, and the admin is asked', async () => {
+    const db = fakeDb({ 'site/status': { shut: false } });
+    const r = await go(db, { reads: 50000, writes: 10, deletes: 0 });
+    expect(r.events).toContain('brake');
+    const st = db.docs['site/status'];
+    expect(st).toMatchObject({ closed: true, brake: true, shut: false });
+    expect(st.from).toEqual(new Date(NOW));
+    expect(st.opens).toEqual(new Date('2026-12-22T08:00:00Z'));   // 09:00 in Amsterdam
+    expect(db.docs['site/usage'].ask).toEqual({ day: DAY, level: 1, opens: Date.parse('2026-12-22T08:00:00Z') });
+    expect((await go(db, { reads: 52000, writes: 10, deletes: 0 })).events).toEqual([]);   // already closed: no second email
+  });
+  it('his Yes opens it again at the next run; one more step later it closes and asks again', async () => {
+    const db = fakeDb({});
+    await go(db, { reads: 51000, writes: 0, deletes: 0 });
+    db.docs['site/brake'] = { day: DAY, allow: true, level: 1, at: NOW };
+    expect((await go(db, { reads: 52000, writes: 0, deletes: 0 })).events).toEqual([]);
+    expect(db.docs['site/status']).toMatchObject({ closed: false, brake: false });
+    expect(db.docs['site/usage'].ask).toBeNull();
+    const r = await go(db, { reads: 350000, writes: 0, deletes: 0 });
+    expect(r.events).toContain('brake');
+    expect(db.docs['site/usage'].ask.level).toBe(2);
+    expect(r.title).toBe('Reads passed the amount you allowed for today: the game is closed for players');
+  });
+  it('a Yes from yesterday does not count; a new free day opens the game again', async () => {
+    const db = fakeDb({ 'site/brake': { day: '2026-12-20', allow: true, level: 3, at: 0 } });
+    expect((await go(db, { reads: 60000, writes: 0, deletes: 0 })).events).toContain('brake');
+    expect((await go(db, { reads: 10, writes: 0, deletes: 0 })).events).toEqual([]);   // the counts start again at 09:00
+    expect(db.docs['site/status'].closed).toBe(false);
+  });
+  it('an old break whose time is over (closed: true left behind, as on the live site) does not stop the brake', async () => {
+    const db = fakeDb({ 'site/status': { closed: true, from: Date.parse('2026-12-09T17:12:36Z'), opens: Date.parse('2026-12-09T17:30:00Z'), shut: false } });
+    expect((await go(db, { reads: 60000, writes: 0, deletes: 0 })).events).toContain('brake');
+    expect(db.docs['site/status']).toMatchObject({ closed: true, brake: true, shut: false, opens: new Date('2026-12-22T08:00:00Z') });
+  });
+  it('never touches a break Gandalf set by hand', async () => {
+    for (const st of [{ shut: true }, { closed: true, opens: new Date(NOW + 3600000) }]) {
+      const db = fakeDb({ 'site/status': { ...st } });
+      await go(db, { reads: 90000, writes: 0, deletes: 0 });
+      expect(db.docs['site/status']).toEqual(st);
+      await go(db, { reads: 10, writes: 0, deletes: 0 });
+      expect(db.docs['site/status']).toEqual(st);
+    }
   });
 });
