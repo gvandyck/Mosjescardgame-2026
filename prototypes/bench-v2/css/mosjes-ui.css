@@ -59,6 +59,8 @@
   --ui-them: #ffb35c;        /* the opponent's turn, their actions in the log */
   --ui-danger: #ff5a6e;      /* damage counters, KO */
   --ui-boost: #ffd36e;       /* temporary boost tokens */
+  /* Buy me a coffee: how much of the year's running cost is covered (js/app/coffee-fund.js, Gandalf 21 Dec) */
+  --fund-ok: #6dffc9; --fund-mid: #ffb35c; --fund-low: #ff5a6e; --fund-track: rgba(255,255,255,.14);
   --ui-glow: 0 0 30px rgba(124,255,176,.45);
 
   /* Card types (frame lines, pips, badges) */
