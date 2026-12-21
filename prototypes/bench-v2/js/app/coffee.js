@@ -10,7 +10,7 @@
   const api = {
     /* Gandalf's ING / Wero payment request (21 Dec 2026): a fixed €1 a time. It EXPIRES about 21 Dec 2027: make a new one in
        the ING app before then (~Nov 2027) and paste it here. Empty = no button anywhere. */
-    URL: 'https://www.ing.nl/payreq/m/qYyYOMg6l6jMBu2dBUCSatOBfvpzZMxE',
+    URL: '',   // off since 21 Dec (Gandalf: "remove the coffee button, only keep the fast ticket payment"); his ING link was https://www.ing.nl/payreq/m/qYyYOMg6l6jMBu2dBUCSatOBfvpzZMxE
     LABEL: 'Buy me a coffee',
     /* where: 'top' (the top bar), 'home' or 'profile'. Same button everywhere; the top bar on a phone shows only the cup.
        noLoad: a redraw after the numbers came in (no second read). */
