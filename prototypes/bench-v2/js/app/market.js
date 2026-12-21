@@ -94,7 +94,7 @@
       const row = el.querySelector(sel);
       if (!row) return;
       row.scrollLeft = ui[k] || 0; row.onscroll = () => { ui[k] = row.scrollLeft; };
-      if (sel === '.mk-from-row' && global.MosjesDragScroll) global.MosjesDragScroll.attach(row);   // grab + drag, < > (21 Dec)
+      if (global.MosjesDragScroll) global.MosjesDragScroll.attach(row);   // grab + drag, < > (Gandalf, 21 Dec): From players and the Today deals
       row.addEventListener('focusin', (ev) => { if (row.scrollWidth > row.clientWidth && ev.target.matches(':focus-visible')) ev.target.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
     });
     if (!board.error) U().visited(p.id, now);
