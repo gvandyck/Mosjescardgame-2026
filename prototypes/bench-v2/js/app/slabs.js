@@ -36,7 +36,7 @@
   const backAt = (g) => Math.min(g.back, g.sent + speedHours(speedOf(g)) * HOUR);
   /* A speed from a button or an old call: true = Express (the old { express } option), 'fast' = a fast ticket (21 Dec). */
   const speedFrom = (o) => (o === true || (o && o.express) ? 'express' : o === 'fast' || (o && o.fast) ? 'fast' : typeof o === 'string' ? o : 'regular');
-  const Tk = () => global.MosjesTickets;
+  const Tk = () => (global.MosjesTickets && global.MosjesTickets.on() ? global.MosjesTickets : null);   // null while fast tickets are off
   const expressCost = (cost) => Math.round(cost * GT().expressFee);
   const hoursText = (h) => (h < 1 ? Math.round(h * 60) + ' minutes' : h === 1 ? '1 hour' : h + ' hours');
   /* "5 h 12 min", "40 min" */
@@ -125,6 +125,7 @@
     syncHidden();
     const first = Save.me(), ok = canSend(first, cardId, copy, speed);
     if (ok.error) return ok;
+    if (fast && !Tk()) return { error: 'Fast grading is not open.' };
     if (fast && Tk().left() === 0) return noTicket();
     const list = Copies.list(first, cardId), uid = (list[Math.min(Math.max(0, copy | 0), list.length - 1)] || {}).uid;
     const claim = await global.MarketService.claimCert();
@@ -329,7 +330,7 @@
     const why = full ? fullText(p) : !o.can ? 'You need ' + o.cost + ' coins to grade it.' : !o.canFast ? 'Express needs ' + o.fast + ' coins.' : '';
     return '<div class="grade-speeds">' + b('regular', ' primary', 'Grade · ' + hoursText(t.hours), o.cost + ' coins', o.can) +
       b('express', '', 'Express · ' + hoursText(t.expressHours), o.fast + ' coins', o.canFast) +
-      b('fast', ' seal-ticket', 'Fast · ' + hoursText(t.fastMinutes / 60), '1 ticket', o.canTicket) + '</div>' +
+      (Tk() ? b('fast', ' seal-ticket', 'Fast · ' + hoursText(t.fastMinutes / 60), '1 ticket', o.canTicket) : '') + '</div>' +
       '<p class="slab-hint" data-send-why' + (why ? '' : ' hidden') + '>' + esc(why) + '</p>';
   }
   /* One tap in the viewer: send the copy at that speed, then "Sent to grading" (as from Slab a card). */
@@ -566,7 +567,7 @@
   const sendLabel = (what, coins, picked) => '<span class="sb"><span>' + what + '</span><i> · </i><span>' + (picked ? '' : 'from ') + coins + ' coins</span></span>';
   const sendButtons = (o, picked) => '<button class="btn primary big" data-do="seal"' + (o.can ? '' : ' disabled') + '>' + sendLabel('Send to grading', o.cost, picked) + '</button>' +
     '<button class="btn big seal-fast" data-do="express"' + (o.canFast ? '' : ' disabled') + '>' + sendLabel('Express · ' + hoursText(GT().expressHours), o.fast, picked) + '</button>' +
-    '<button class="btn big seal-ticket" data-do="fast"' + (o.canTicket ? '' : ' disabled') + '>' + ticketLabel(picked) + '</button>';
+    (Tk() ? '<button class="btn big seal-ticket" data-do="fast"' + (o.canTicket ? '' : ' disabled') + '>' + ticketLabel(picked) + '</button>' : '');
   /* The 10-minute grader (21 Dec): paid with one fast ticket, no coins. */
   const ticketLabel = () => '<span class="sb"><span>Fast · ' + hoursText(GT().fastMinutes / 60) + '</span><i> · </i><span>1 ticket</span></span>';
   const SPEED_OF_DO = { seal: 'regular', express: 'express', fast: 'fast' };
@@ -827,7 +828,7 @@
       '<li>Every card you own has a secret grade from the moment it is yours. You can’t see it until you slab it.</li>' +
       '<li>Look at a card first: each flaw you can see (off-centre, a dinged corner, a scratch or crease, an ink flaw) takes 1 point off that part, a small one (a scuff, a faint crease) ½ point.</li>' +
       '<li>Sending a card to grading costs from ' + cheapestFee() + ' coins: more for rarer cards (Holo and Confetti cost the same). The copy goes into a clear case, so it leaves your loose cards.</li>' +
-      '<li>Grading takes ' + hoursText(GT().hours) + '. Express takes ' + hoursText(GT().expressHours) + ' for ' + GT().expressFee + '× the fee. Fast takes ' + hoursText(GT().fastMinutes / 60) + ' for 1 fast ticket (no coins). At most ' + GT().slots + ' cards can be at the grader at once.</li>' +
+      '<li>Grading takes ' + hoursText(GT().hours) + '. Express takes ' + hoursText(GT().expressHours) + ' for ' + GT().expressFee + '× the fee.' + (Tk() ? ' Fast takes ' + hoursText(GT().fastMinutes / 60) + ' for 1 fast ticket (no coins).' : '') + ' At most ' + GT().slots + ' cards can be at the grader at once.</li>' +
       '<li>The card is checked on four things: centering, corners, surface and print, each in steps of ½. The lowest score is the grade (9.5·10·10·10 is a 9.5).</li>' +
       '<li>Grades go up to 10 (Gem Mint) in steps of ½. A 10 needs four perfect parts; most copies are a 7 to 8.5.</li>' +
       '<li>Grades are final. Want a better one? Slab another copy.</li></ul></section></div></div></div>';

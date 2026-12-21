@@ -7,8 +7,10 @@ const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
 test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
 
-async function start(page, tickets) {
+async function start(page, tickets, off) {
   const errors = [];
+  // Hidden for everyone since 21 Dec (config tickets.on: false); these tests switch it on before the app boots.
+  if (!off) await page.addInitScript(() => window.addEventListener('DOMContentLoaded', () => { window.MosjesMarketConfig.tickets.on = true; }));
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(URL);
   const id = await page.evaluate((tickets) => {
@@ -24,6 +26,20 @@ async function start(page, tickets) {
   return { id, errors };
 }
 const fastIn = (page, where) => page.locator('#screen ' + where + ' [data-speed="fast"], #screen ' + where + ' [data-do="fast"]');
+
+test('Off for everyone (Gandalf, 21 Dec: "hide it for now"): no Fast button, no tickets row', async ({ page }) => {
+  const { id, errors } = await start(page, 25, true);
+  await page.goto(URL + '#slabs');
+  await expect(page.locator('#screen .slab-cta [data-do="grade"]')).toBeVisible();
+  await expect(page.locator('#screen [data-ft]')).toHaveCount(0);
+  await page.goto(URL + '#slabs-grade');
+  await page.locator('#screen [data-pick="' + id + '"]').click();
+  await expect(page.locator('#screen .seal-foot .btn')).toHaveCount(2);
+  await page.goto(URL + '#collection');
+  await page.locator('#screen [data-card="' + id + '"]').first().click();
+  await expect(page.locator('#screen .coll-cond [data-speed]')).toHaveCount(2);
+  expect(errors).toEqual([]);
+});
 
 test('Slab a card shows Fast next to the others; a ticket sends it back in 10 minutes for 0 coins', async ({ page }) => {
   const { id, errors } = await start(page, 25);

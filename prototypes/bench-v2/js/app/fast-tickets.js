@@ -7,6 +7,7 @@
   'use strict';
   const St = () => global.MosjesTicketStore, T = () => global.MosjesMarketConfig.tickets, esc = Shell.esc;
   let left = null;
+  const on = () => !!T().on;   // off: no Fast button and no tickets row anywhere (21 Dec)
   const url = () => (/^https:\/\//.test(String(T().url || '').trim()) ? T().url.trim() : '');
   const admin = () => (Save.mode === 'cloud' ? !!(Save.cloud && Save.cloud.isAdmin && Save.cloud.isAdmin())
     : !!((global.MosjesMarketDev && global.MosjesMarketDev.on()) || (global.MosjesGodmode && global.MosjesGodmode.on())));
@@ -72,5 +73,5 @@
       load(); asks(el);
     };
   }
-  global.MosjesTickets = { left: () => left, load, use, buy, row, mount, url, admin, word, reset: () => { left = null; } };
+  global.MosjesTickets = { on, left: () => left, load, use, buy, row, mount, url, admin, word, reset: () => { left = null; } };
 })(window, window.Shell, window.MosjesSave);
