@@ -111,7 +111,7 @@
     gradingTime: { hours: 12, expressHours: 0.5, expressFee: 3, fastMinutes: 10, slots: 3 },
     /* Fast tickets (Gandalf, 21 Dec: "1 eu = 25 grades"): 1 ticket = 1 card back in `fastMinutes`, no coins. Paid with a free
        ING/Tikkie link (url; empty = not for sale yet); Gandalf presses Paid by hand (js/app/fast-tickets.js). */
-    tickets: { per: 25, euros: 1, url: '' },
+    tickets: { per: 25, euros: 1, url: 'https://www.ing.nl/payreq/m/qYyYOMg6l6jMBu2dBUCSatOBfvpzZMxE' },   // the coffee button's link too (Gandalf, 21 Dec)
 
     /* ---------- events (section 5) ---------- */
     /* The market's cycle (Gandalf, 6 Dec 2026: "make the /week /day (daily, faster gameplay)"): 'day' = new deals,
