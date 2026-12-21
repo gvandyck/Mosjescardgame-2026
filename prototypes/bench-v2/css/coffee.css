@@ -12,7 +12,8 @@
 .coffee-fund.ok .coffee-fill { background: var(--fund-ok); }
 .coffee-fund-t { font: 600 12px/1.3 var(--font-body); color: var(--ui-muted); text-align: center; }
 .coffee .coffee-fund { position: absolute; left: 8px; right: 8px; bottom: 3px; width: auto; height: 3px; }
-/* Phone and small desktop: in the top bar only the cup (its name stays in aria-label). */
-@media (max-width: 1399px) {
-  .dash-top .coffee { width: var(--btn-h-s); padding: 0; }
-  .dash-top .coffee .coffee-word { display: none; } }
+/* 21 Dec (Gandalf: "remove buy me a coffee text, keep it small, less text is better"): everywhere only the cup and its
+   bar; the name stays in aria-label, the money words only in the top bar's tooltip. */
+.coffee { width: var(--btn-h-s); padding: 0; justify-content: center; }
+.coffee .coffee-word, .coffee-fund-t { display: none; }
+.coffee-row .coffee-fund { width: 60px; height: 4px; }
