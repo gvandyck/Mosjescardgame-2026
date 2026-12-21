@@ -43,8 +43,15 @@
     .every((k) => c[k] === undefined || (typeof c[k] === 'number' && c[k] >= 0 && c[k] <= 10)));
   const drawable = (slab) => global.MosjesClean.slab(slab) && report(slab.scores) && !global.MosjesRecall.about(slab);
   const dated = (d) => Number.isFinite(d.at) && typeof d.ownerName === 'string';
-  const soundPost = (x) => dated(x) && drawable(x.slab);
-  const soundOffer = (o) => dated(o) && typeof o.fromName === 'string' && Array.isArray(o.slabs) && o.slabs.every(drawable) && drawable(o.want);
+  /* A raw card (20 Dec): a card we know, its copy a map with a text finish. Its scores are never shown. */
+  const drawableCard = (x) => !!x && global.MosjesClean.card(x.cardId) && !!x.copy && typeof x.copy === 'object' && !Array.isArray(x.copy)
+    && (x.copy.finish == null || typeof x.copy.finish === 'string') && x.cardId !== 'the-protector';
+  const drawableAny = (x) => (S().isCard(x) ? drawableCard(x) : drawable(x));
+  const drawableWant = (w) => !!w && (w.raw ? global.MosjesClean.card(w.cardId) : drawable(w));
+  const soundPost = (x) => dated(x) && !!S().thing(x) && drawableAny(S().thing(x));
+  const soundOffer = (o) => dated(o) && typeof o.fromName === 'string' && Array.isArray(o.slabs) && (o.cards == null || Array.isArray(o.cards))
+    && S().things(o).length >= 1 && S().things(o).every(drawableAny) && drawableWant(o.want);
+  const nameOf = (x) => name(x) + (S().isCard(x) ? ' (raw)' : '');
 
   /* After a yes: the slab you swapped for comes to you, and both documents go. */
   const collect = (offerId) => move(async (tx) => {
@@ -52,14 +59,15 @@
     return { o, post: o && await doc(tx, postRef(o.post)), mp: await doc(tx, meRef()) };
   }, (c) => {
     if (!c.o || c.o.from !== c.uid || c.o.status !== 'accepted' || !c.post) F.stop(GONE);
-    const got = S().coinsOf(c.post);
-    S().receive(c.p, [c.post.slab], c.now);
+    const got = S().coinsOf(c.post), up = S().thing(c.post);
+    if (c.post.slab) S().receive(c.p, [c.post.slab], c.now);
+    S().addCards(c.p, c.post.card ? [c.post.card] : []);
     coins(c, got, c.post.id);
     c.tx.delete(postRef(c.post.id));
     c.tx.delete(offerRef(offerId));
-    tell(c, { kind: 'swapped', who: c.post.ownerName, got: [S().brief(c.post.slab)], gave: c.o.slabs.map(S().brief),
+    tell(c, { kind: 'swapped', who: c.post.ownerName, got: [S().brief(up)], gave: S().things(c.o).map(S().brief),
       gotCoins: got, gaveCoins: S().coinsOf(c.o) });
-    return { done: 'Swapped! You got ' + name(c.post.slab) + (got ? ' and ' + got + ' coins' : '') + ' from ' + c.post.ownerName + '.' };
+    return { done: 'Swapped! You got ' + nameOf(up) + (got ? ' and ' + got + ' coins' : '') + ' from ' + c.post.ownerName + '.' };
   });
   /* Your slabs come home: the owner said no, or the slab they were for is not up any more. */
   const reclaim = (offerId) => move(async (tx) => {
@@ -71,12 +79,13 @@
     const no = o.status === 'declined';
     const gone = o.status === 'open' && (!c.post || (c.post.status === 'done' && c.post.offer !== offerId));
     if (!no && !gone) F.stop(GONE);
-    const home = S().coinsOf(o);
+    const home = S().coinsOf(o), n = S().things(o).length;
     S().back(c.p, o.slabs);
+    S().addCards(c.p, o.cards);
     coins(c, home, offerId);
     c.tx.delete(offerRef(offerId));
-    tell(c, { kind: no ? 'declined' : 'gone', who: o.ownerName, got: o.slabs.map(S().brief), want: o.want, gotCoins: home });
-    return { done: (no ? o.ownerName + ' said no' : name(o.want) + ' is not up any more') + ': your ' + (o.slabs.length === 1 ? 'slab is' : 'slabs are') + ' back' + (home ? ', and your ' + home + ' coins' : '') + '.' };
+    tell(c, { kind: no ? 'declined' : 'gone', who: o.ownerName, got: S().things(o).map(S().brief), want: o.want, gotCoins: home });
+    return { done: (no ? o.ownerName + ' said no' : name(o.want) + ' is not up any more') + ': your offer ' + (n === 1 ? 'is' : 'is all') + ' back' + (home ? ', and your ' + home + ' coins' : '') + '.' };
   });
 
   const busy = new Set();
@@ -124,14 +133,15 @@
         const r = S().pick(c.p, [slabId], c.now, 1);
         if (r.error) F.stop(r.error);
         const most = S().cfg().maxUp;
-        if (F.swapPosts.filter((x) => x.owner === c.uid && x.status === 'open').length >= most) F.stop('You have ' + most + ' slabs up. Take one back first.');
-        const raw = asStored(c, [slabId]);
-        if (!raw.length) F.stop('That slab is not saved yet. Try again.');
+        if (F.swapPosts.filter((x) => x.owner === c.uid && x.status === 'open').length >= most) F.stop('You have ' + most + ' things up. Take one back first.');
+        const raw = asStored(c, r.slabs.map((s) => s.id));
+        if (r.slabs.length && !raw.length) F.stop('That slab is not saved yet. Try again.');
         const poor = S().coinsWhy(c.p, add);
         if (poor) F.stop(poor);
         const ref = F.fs().doc(F.col('swapPosts'));
-        const post = Object.assign({ owner: c.uid, ownerName: c.name, slab: raw[0], at: c.now, status: 'open' }, add ? { coins: add } : {});
-        S().take(c.p, [slabId]);
+        const post = Object.assign({ owner: c.uid, ownerName: c.name }, raw.length ? { slab: raw[0] } : { card: r.cards[0] }, { at: c.now, status: 'open' }, add ? { coins: add } : {});
+        S().take(c.p, raw.map((s) => s.id));
+        S().takeCards(c.p, r.cards);
         coins(c, -add, ref.id);
         c.tx.set(ref, post);
         return { post: Object.assign({ id: ref.id }, post) };
@@ -140,7 +150,8 @@
     swapUnpost(postId) {
       return move(async (tx) => ({ post: await doc(tx, postRef(postId)) }), (c) => {
         if (!c.post || c.post.owner !== c.uid || c.post.status !== 'open') F.stop(NOT_UP);
-        S().back(c.p, [c.post.slab]);
+        if (c.post.slab) S().back(c.p, [c.post.slab]);
+        S().addCards(c.p, c.post.card ? [c.post.card] : []);
         coins(c, S().coinsOf(c.post), postId);
         c.tx.delete(postRef(postId));
         return { back: true };
@@ -159,9 +170,10 @@
         if (raw.length !== ids.length) F.stop('That slab is not saved yet. Try again.');
         const poor = S().coinsWhy(c.p, add);
         if (poor) F.stop(poor);
-        const offer = Object.assign({ post: postId, owner: c.post.owner, ownerName: c.post.ownerName, from: c.uid, fromName: c.name, slabs: raw,
-          want: S().brief(c.post.slab), at: c.now, status: 'open' }, add ? { coins: add } : {});
+        const offer = Object.assign({ post: postId, owner: c.post.owner, ownerName: c.post.ownerName, from: c.uid, fromName: c.name, slabs: raw },
+          r.cards.length ? { cards: r.cards } : {}, { want: S().brief(S().thing(c.post)), at: c.now, status: 'open' }, add ? { coins: add } : {});
         S().take(c.p, ids);
+        S().takeCards(c.p, r.cards);
         coins(c, -add, id());
         c.tx.set(offerRef(id()), offer);
         return { offer: Object.assign({ id: id() }, offer) };
@@ -173,6 +185,7 @@
         if (!c.o || c.o.from !== c.uid) F.stop(GONE);
         if (c.o.status === 'accepted') F.stop('Too late: it was just accepted!');
         S().back(c.p, c.o.slabs);
+        S().addCards(c.p, c.o.cards);
         coins(c, S().coinsOf(c.o), offerId);
         c.tx.delete(offerRef(offerId));
         return { back: true };
@@ -195,12 +208,13 @@
         global.MosjesBuyHold.close(c.p);
         const got = S().coinsOf(o);
         S().receive(c.p, o.slabs, c.now);
+        S().addCards(c.p, o.cards);
         coins(c, got, offerId);
         c.tx.set(postRef(o.post), Object.assign(data(c.post), { status: 'done', offer: offerId }));
         c.tx.set(offerRef(offerId), Object.assign(data(o), { status: 'accepted' }));
-        tell(c, { kind: 'swapped', who: o.fromName, got: o.slabs.map(S().brief), gave: [S().brief(c.post.slab)],
+        tell(c, { kind: 'swapped', who: o.fromName, got: S().things(o).map(S().brief), gave: [S().brief(S().thing(c.post))],
           gotCoins: got, gaveCoins: S().coinsOf(c.post) });
-        return { got: o.slabs.map((s) => S().arrived(s, c.now)) };
+        return { got: o.slabs.map((s) => S().arrived(s, c.now)).concat(o.cards || []) };
       });
     }
   });

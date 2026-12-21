@@ -5,7 +5,11 @@
    (there is no time limit). So it can't be sold, listed, graded, signed or handed to Daggoe meanwhile: you don't have it
    (the Slab Vault still shows it, tagged "For trade"). Everything on it (cert, No., case colour, autograph) stays on it,
    also `ruil`: a Traded Slab may be swapped and stays unsellable for its new owner.
-   A slab you get in a swap is marked `swapped`: it never gives XP (level.js) and does not count as graded by you. */
+   A slab you get in a swap is marked `swapped`: it never gives XP (level.js) and does not count as graded by you.
+   Raw cards too (Gandalf, 20 Dec: "i wanna be able to offer a raw card up for trade"): a loose copy goes up or into an offer
+   the same way, as { cardId, copy } (post.card, offer.cards next to offer.slabs). Others see the card and its finish, never
+   its scores. A copy in your deck can't go (take it out first). It arrives exactly as it left (firestore.rules compare it).
+   A pick is a slab id, or 'raw|<cardId>|<uid>' for a copy. */
 (function (global) {
   'use strict';
   const C = () => global.MosjesMarketConfig.swap;
@@ -22,13 +26,48 @@
     if (left) return 'Bought recently. You can swap it in ' + Math.ceil(left / MIN) + ' min.';
     return null;
   }
-  /* The slabs with these ids, or { error }. n: how many are allowed. */
+  /* ---------- raw cards ---------- */
+  const RAW = 'raw|';
+  const isCard = (x) => !!(x && x.copy && typeof x.copy === 'object');
+  const rawPick = (cardId, uid) => RAW + cardId + '|' + uid;
+  const parse = (id) => { const [, cardId, uid] = String(id).split('|'); return { cardId, uid }; };
+  const copyOf = (p, cardId, uid) => (global.MosjesCopies.list(p || {}, cardId) || []).find((c) => c.uid === uid) || null;
+  /* Why this copy can't be swapped now, or null. */
+  function whyCard(p, cardId, uid) {
+    if (!copyOf(p, cardId, uid)) return 'That card is not in your collection.';
+    if (cardId === 'the-protector') return 'This card is out of the game.';
+    if (global.MosjesDeck && global.MosjesDeck.inDeck(p, uid)) return 'In your deck. Take it out first.';
+    return null;
+  }
+  /* What is up (a post) or offered, slabs and raw cards in one list. */
+  const thing = (post) => (post && (post.slab || post.card)) || null;
+  const things = (o) => ((o && o.slabs) || []).concat((o && o.cards) || []);
+  const finishOf = (x) => (isCard(x) ? x.copy.finish : x.finish) || 'normal';
+
+  /* The slabs and raw cards of these picks, or { error }. most: how many are allowed. */
   function pick(p, ids, now, most) {
-    const list = Array.from(new Set(ids || [])).map((id) => ((p && p.slabs) || []).find((s) => s.id === id) || null);
-    if (!list.length) return { error: 'Pick a slab first.' };
-    if (list.length > most) return { error: 'You can offer at most ' + most + ' slabs.' };
-    const bad = list.map((s) => why(s, now)).find(Boolean);
-    return bad ? { error: bad } : { slabs: list };
+    const all = Array.from(new Set(ids || []));
+    const raws = all.filter((id) => String(id).indexOf(RAW) === 0), slabIds = all.filter((id) => raws.indexOf(id) < 0);
+    const list = slabIds.map((id) => ((p && p.slabs) || []).find((s) => s.id === id) || null);
+    if (!all.length) return { error: 'Pick a slab or a card first.' };
+    if (all.length > most) return { error: 'You can offer at most ' + most + ' things.' };
+    const bad = list.map((s) => why(s, now)).find(Boolean) || raws.map((id) => { const r = parse(id); return whyCard(p, r.cardId, r.uid); }).find(Boolean);
+    if (bad) return { error: bad };
+    return { slabs: list, cards: raws.map((id) => { const r = parse(id); return { cardId: r.cardId, copy: clone(copyOf(p, r.cardId, r.uid)) }; }) };
+  }
+  /* Raw copies out of a save (by uid), or back in, exactly as they are. */
+  function takeCards(p, cards) {
+    (cards || []).forEach((x) => {
+      const i = global.MosjesCopies.list(p, x.cardId).findIndex((c) => c.uid === x.copy.uid);
+      if (i >= 0) { p.collection = Object.assign({}, p.collection); global.MosjesCopies.take(p, x.cardId, i); }
+    });
+  }
+  function addCards(p, cards) {
+    (cards || []).forEach((x) => {
+      p.copies = Object.assign({}, p.copies);
+      p.copies[x.cardId] = (p.copies[x.cardId] || []).concat([clone(x.copy)]);
+      p.collection = Object.assign({}, p.collection, { [x.cardId]: p.copies[x.cardId].length });
+    });
   }
   /* The coins on a post or an offer. Others write these records: anything but a whole number above 0 is none. */
   const coinsOf = (x) => (x && Number.isInteger(x.coins) && x.coins > 0 ? x.coins : 0);
@@ -66,13 +105,14 @@
   }
   const receive = (p, slabs, now) => add(p, slabs.map((s) => arrived(s, now)));
 
-  /* A short note of a slab, for the news. */
-  const brief = (s) => ({ cardId: s.cardId, grade: s.grade, finish: s.finish || (s.holo ? 'holo' : 'normal') });
+  /* A short note of a slab or a raw card, for the news. */
+  const brief = (s) => (isCard(s) ? { cardId: s.cardId, finish: finishOf(s), raw: true } : { cardId: s.cardId, grade: s.grade, finish: s.finish || (s.holo ? 'holo' : 'normal') });
   /* The news list with one more on top. kind: 'swapped' | 'declined' | 'gone'. */
   const news = (old, entry, now) => [Object.assign({ id: 'sw' + now.toString(36) + Math.random().toString(36).slice(2, 6), t: now }, entry)]
     .concat(old || []).slice(0, C().newsKept);
   /* An offer counts as new again when it is made again. */
   const seenKey = (o) => o.id + ':' + o.at;
 
-  global.MosjesSwap = { cfg: C, why, pick, take, back, receive, arrived, brief, news, seenKey, coinsOf, coinsWhy, pay, earn };
+  global.MosjesSwap = { cfg: C, why, pick, take, back, receive, arrived, brief, news, seenKey, coinsOf, coinsWhy, pay, earn,
+    RAW, isCard, rawPick, whyCard, thing, things, finishOf, takeCards, addCards };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,6 +1,8 @@
 /* Bench v2: picking slabs for a swap, #swap-pick. Two uses of one screen: put slabs up (MosjesSwapPick.up(): as many as
    you have room for, each its own post), or offer up to 5 slabs for another player's slab (MosjesSwapPick.offer(post)).
-   Slabs you can't swap are dimmed with why. */
+   Slabs you can't swap are dimmed with why.
+   Raw cards too (20 Dec): the Raw cards tab groups your loose copies per card and finish; each tap adds one more copy of
+   that group (the deck's copies stay out), and a tap on a full group takes them all off again. */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
@@ -10,42 +12,113 @@
   const U = () => global.MosjesMarketUI;
   let st = null;
 
-  const most = () => (st.post ? global.MosjesSwap.cfg().maxSlabs : st.room);
+  const W = () => global.MosjesSwap;
+  const most = () => (st.post ? W().cfg().maxSlabs : st.room);
   function label() {
     const n = st.ids.length;
     if (st.busy) return 'One moment…';
-    if (!st.post) return n ? 'Put ' + (n === 1 ? 'it' : n + ' slabs') + ' up' : 'Pick slabs';
-    return n ? 'Offer ' + (n === 1 ? 'this slab' : 'these ' + n) : 'Pick 1 to ' + most() + ' slabs';
+    const raws = st.ids.filter((id) => String(id).indexOf(W().RAW) === 0).length;
+    const noun = !raws ? ' slabs' : raws === n ? ' cards' : ' things';
+    if (!st.post) return n ? 'Put ' + (n === 1 ? 'it' : n + noun) + ' up' : 'Pick what to put up';
+    return n ? 'Offer ' + (n === 1 ? 'this' : 'these ' + n) : 'Pick 1 to ' + most();
   }
+  /* Your raw copies per card and finish: { key, cardId, finish, spare: [uid] (not in a deck), all }. By card number. */
+  function groups(p) {
+    const out = {}, D = global.MosjesDeck, E = global.MosjesEngine;
+    Object.keys(p.copies || {}).forEach((cardId) => {
+      if (!E.def(cardId) || cardId === 'the-protector') return;
+      global.MosjesCopies.list(p, cardId).forEach((c) => {
+        const f = c.finish || 'normal', k = cardId + '_' + f, g = out[k] || (out[k] = { key: k, cardId, finish: f, spare: [], all: 0 });
+        g.all++;
+        if (!(D && D.inDeck(p, c.uid))) g.spare.push(c.uid);
+      });
+    });
+    const no = (g) => (E.def(g.cardId).number || 999);
+    return Object.values(out).sort((a, b) => no(a) - no(b) || global.MosjesCopies.FINISH_RANK[b.finish] - global.MosjesCopies.FINISH_RANK[a.finish]);
+  }
+  const picked = (g) => st.ids.filter((id) => g.spare.some((u) => id === W().rawPick(g.cardId, u)));
+  function rawTile(g) {
+    const n = picked(g).length, fin = U().FIN[g.finish], name = U().cardName(g.cardId), none = !g.spare.length;
+    const say = none ? 'In your deck' : g.spare.length + (g.spare.length === 1 ? ' spare' : ' spare') + (g.all > g.spare.length ? ' · ' + (g.all - g.spare.length) + ' in deck' : '');
+    return '<button class="tr-pk sw-pk-raw' + (n ? ' on' : '') + (none ? ' dim' : '') + '" data-raw="' + esc(g.key) + '" aria-pressed="' + !!n + '"' + (none ? ' aria-disabled="true"' : '') +
+      ' data-name="' + esc(name.toLowerCase()) + '" aria-label="' + esc(name + ', raw' + (fin ? ', ' + fin : '') + ', ' + say + (n ? ', ' + n + ' picked' : '')) + '">' +
+      UI().slab({ cardId: g.cardId, copy: { finish: g.finish } }, 'var(--tr-pk)') + (n ? '<b class="sw-count">' + (n > 1 ? '×' + n : '✓') + '</b>' : '') +
+      '<span class="sw-n">' + esc(name) + '</span><small class="sw-why">' + esc((fin ? fin + ' · ' : '') + say) + '</small></button>';
+  }
+  function rawList(p) {
+    const all = groups(p);
+    if (!all.length) return '<p class="glass sw-none">You have no raw cards.</p>';
+    return '<input class="sw-find" type="search" data-find placeholder="Find a card" aria-label="Find a card" value="' + esc(st.find || '') + '">' +
+      '<div class="tr-vault sw-raws">' + all.map(rawTile).join('') + '</div>';
+  }
+  const seg = () => '<div class="seg sw-seg" role="tablist" aria-label="What to pick">' + [['slabs', 'Slabs'], ['raw', 'Raw cards']].map(([k, t]) => {
+    const n = st.ids.filter((id) => (String(id).indexOf(W().RAW) === 0) === (k === 'raw')).length;
+    return '<button role="tab" data-tab="' + k + '" aria-selected="' + (st.tab === k) + '"' + (st.tab === k ? ' class="on"' : '') + '>' + t + (n ? ' · ' + n : '') + '</button>';
+  }).join('') + '</div>';
 
   function render(el) {
     if (!st) return Shell.go('market-swap');
     st.el = el;
     const p = Save.me(), now = M().now(), W = global.MosjesSwap;
     const slabs = p.slabs.slice().sort((a, b) => !!W.why(a, now) - !!W.why(b, now) || b.at - a.at);
-    st.ids = st.ids.filter((id) => slabs.some((s) => s.id === id && !W.why(s, now)));
-    const target = st.post ? '<div class="glass sw-for sw-target">' + UI().slab(st.post.slab, 'var(--sw-thumb)') + '<p><span class="sw-k">' + esc(st.post.ownerName) + '’s</span>' + UI().words(st.post.slab) + global.MosjesSwapCoins.tag(global.MosjesSwap.coinsOf(st.post)) + '</p></div>' : '';
-    el.innerHTML = '<div class="shell-page market-page swap-page">' + global.MosjesHead.bar({ title: st.post ? 'Your offer' : 'Put slabs up', back: 'market-swap', cls: 'slab-bar mk-bar', coins: p.coins }) +
-      (st.msg ? '<p class="mk-msg" role="status">' + esc(st.msg) + '</p>' : '') + target +
-      (slabs.length ? '<div class="tr-vault">' + slabs.map((s) => {
+    st.ids = st.ids.filter((id) => (String(id).indexOf(W.RAW) === 0 ? !W.whyCard(p, id.split('|')[1], id.split('|')[2]) : slabs.some((s) => s.id === id && !W.why(s, now))));
+    const up = W.thing(st.post);
+    const target = st.post ? '<div class="glass sw-for sw-target">' + UI().slab(up, 'var(--sw-thumb)') + '<p><span class="sw-k">' + esc(st.post.ownerName) + '’s</span>' + UI().words(up) + global.MosjesSwapCoins.tag(W.coinsOf(st.post)) + '</p></div>' : '';
+    el.innerHTML = '<div class="shell-page market-page swap-page">' + global.MosjesHead.bar({ title: st.post ? 'Your offer' : 'Put up for trade', back: 'market-swap', cls: 'slab-bar mk-bar', coins: p.coins }) +
+      (st.msg ? '<p class="mk-msg" role="status">' + esc(st.msg) + '</p>' : '') + target + seg() +
+      (st.tab === 'raw' ? rawList(p) : slabs.length ? '<div class="tr-vault">' + slabs.map((s) => {
         const no = W.why(s, now), on = st.ids.indexOf(s.id) >= 0;
         return '<button class="tr-pk' + (on ? ' on' : '') + (no ? ' dim' : '') + '" data-slab="' + esc(s.id) + '" aria-pressed="' + on + '"' + (no ? ' aria-disabled="true"' : '') +
           ' aria-label="' + esc(U().cardName(s.cardId) + ', grade ' + s.grade + (no ? ', ' + no : '')) + '">' + UI().slab(s, 'var(--tr-pk)') +
           '<span class="sw-n">' + esc(U().cardName(s.cardId)) + '</span>' + (no ? '<small class="sw-why">' + esc(no) + '</small>' : '') + '</button>';
-      }).join('') + '</div>' : '<p class="glass sw-none">You have no slabs. Slab a card first.</p>') +
+      }).join('') + '</div>' : '<p class="glass sw-none">You have no slabs. Look under Raw cards.</p>') +
       '<div class="glass tr-foot"><button class="btn primary big" data-go-swap' + (st.ids.length && !st.busy ? '' : ' disabled') + '>' + label() + '</button></div></div>';
     el.onclick = (ev) => click(el, ev);
+    const find = el.querySelector('[data-find]');
+    if (find) { find.oninput = () => { st.find = find.value; filter(el); }; filter(el); }
+  }
+  /* The search hides tiles; no redraw, so typing goes on. */
+  function filter(el) {
+    const q = (st.find || '').trim().toLowerCase();
+    el.querySelectorAll('[data-raw]').forEach((b) => { b.hidden = !!q && b.dataset.name.indexOf(q) < 0; });
+  }
+  /* A tap on a raw group: one more copy, or (all picked) none. */
+  function tapRaw(key) {
+    const g = groups(Save.me()).find((x) => x.key === key);
+    if (!g || !g.spare.length) return;
+    const have = picked(g);
+    if (have.length >= g.spare.length) { st.ids = st.ids.filter((id) => have.indexOf(id) < 0); st.msg = ''; return; }
+    if (!st.post && st.ids.length >= most()) {
+      st.msg = most() ? 'You can have ' + W().cfg().maxUp + ' things up at once.' : 'You have ' + W().cfg().maxUp + ' things up. Take one back first.';
+      return;
+    }
+    st.ids.push(W().rawPick(g.cardId, g.spare.find((u) => have.indexOf(W().rawPick(g.cardId, u)) < 0)));
+    if (st.ids.length > most()) st.ids.shift();   // an offer is full: the first pick makes room
+    st.msg = '';
+  }
+  function redraw(el, sel) {
+    const y = global.scrollY;
+    render(el);
+    global.scrollTo(0, y);
+    const again = el.querySelector(sel);
+    if (again) again.focus({ preventScroll: true });
   }
 
   async function click(el, ev) {
     const b = ev.target.closest('button');
     if (!b || b.disabled || !st || st.busy) return;
+    if (b.dataset.tab) { st.tab = b.dataset.tab; return redraw(el, '[data-tab="' + st.tab + '"]'); }
+    if (b.dataset.raw) {
+      if (b.hasAttribute('aria-disabled')) return;
+      tapRaw(b.dataset.raw);
+      return redraw(el, '[data-raw="' + b.dataset.raw + '"]');
+    }
     if (b.dataset.slab) {
       if (b.hasAttribute('aria-disabled')) return;
       const id = b.dataset.slab, at = st.ids.indexOf(id);
       if (at >= 0) st.ids.splice(at, 1);
       else if (!st.post && st.ids.length >= most()) {   // putting up: no more room for posts
-        st.msg = most() ? 'You can have ' + global.MosjesSwap.cfg().maxUp + ' slabs up at once.' : 'You have ' + global.MosjesSwap.cfg().maxUp + ' slabs up. Take one back first.';
+        st.msg = most() ? 'You can have ' + W().cfg().maxUp + ' things up at once.' : 'You have ' + W().cfg().maxUp + ' things up. Take one back first.';
       } else {
         st.ids.push(id);
         if (st.ids.length > most()) st.ids.shift();   // an offer is full: the first pick makes room
@@ -60,7 +133,7 @@
     }
     if (!b.hasAttribute('data-go-swap')) return;
     if (!st.post) return UI().putUp(st.ids.slice());
-    const mine = st.ids.map((id) => Save.me().slabs.find((s) => s.id === id)).filter(Boolean);
+    const mine = st.ids.map((id) => (String(id).indexOf(W().RAW) === 0 ? UI().rawFor(id) : Save.me().slabs.find((s) => s.id === id))).filter(Boolean);
     const post = st.post, ids = st.ids.slice();
     const add = await global.MosjesSwapCoins.ask({ title: 'Offer to ' + post.ownerName + '?', ok: 'Send offer', have: Save.me().coins || 0,
       html: '<p>' + esc(mine.map(UI().named).join(', ')) + '</p><p>' + (mine.length === 1 ? 'It is held' : 'They are held') + ' until ' + esc(post.ownerName) + ' answers. You can take your offer back any time.</p>' });
@@ -84,7 +157,7 @@
     if (st === me && !d.error) { st.room = left(d); if (st.el && st.el.isConnected) render(st.el); }
   }
   const open = (post) => {
-    st = { post, ids: [], busy: false, msg: '', room: global.MosjesSwap.cfg().maxUp };
+    st = { post, ids: [], busy: false, msg: '', room: W().cfg().maxUp, tab: 'slabs', find: '' };
     Shell.go('swap-pick');
     if (!post) room(st);
   };

@@ -195,12 +195,12 @@ test('put several slabs up at once: each is its own post, the room is kept to, a
   await expect(page.locator('body')).toHaveAttribute('data-route', 'swap-pick');
   const go1 = page.locator('#screen [data-go-swap]');
   await expect(go1).toBeDisabled();
-  await expect(go1).toHaveText('Pick slabs');
+  await expect(go1).toHaveText('Pick what to put up');
   await page.locator('#screen [data-slab="a"]').click();
   await page.locator('#screen [data-slab="b"]').click();
   await expect(go1).toHaveText('Put 2 slabs up');
   await page.locator('#screen [data-slab="r"]').click();                       // the third one: no room
-  await expect(page.locator('.mk-msg')).toContainText('2 slabs up');
+  await expect(page.locator('.mk-msg')).toContainText('2 things up');
   await expect(page.locator('#screen [data-slab="r"]')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#screen [data-slab="a"]')).toHaveAttribute('aria-pressed', 'true');
   await shot(page, 'swap-multi-pick');

@@ -42,6 +42,16 @@
 .swap-page .sw-why { color: var(--ui-muted); font: 500 11px/1.3 var(--font-body); text-align: center; }
 .swap-page .tr-pk.dim { cursor: default; }
 
+/* Raw cards (20 Dec): the card itself in its finish, no slab; a picked group shows how many copies (×2) instead of the ✓. */
+.sw-raw { display: block; line-height: 0; }
+.sw-seg { align-self: center; margin: 4px 0 2px; }
+.sw-find { width: 100%; box-sizing: border-box; margin: 2px 0 8px; }
+.swap-page .tr-pk.sw-pk-raw.on::after { content: none; }
+.sw-count { position: absolute; top: -6px; right: -2px; z-index: 4; min-width: 28px; height: 28px; padding: 0 6px; box-sizing: border-box; border-radius: 14px;
+  display: grid; place-items: center; background: #ffd36e; color: #17141f; font: 800 14px/1 var(--font-head); box-shadow: 0 3px 8px rgba(0, 0, 0, .45); }
+.swap-page .tr-pk.dim .sw-raw { opacity: .4; }
+.swap-page .tr-pk[hidden] { display: none; }
+
 /* The vault's "For trade" slabs. Not a .slab-shelf: on a computer that one owns the right-hand column. */
 .slab-held { display: flex; flex-direction: column; gap: 12px; }
 .slab-held[hidden] { display: none; }
