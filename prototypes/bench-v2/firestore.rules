@@ -916,6 +916,9 @@ service cloud.firestore {
       allow update: if marketOpen() && signedIn() && resource.data.status == 'open' && 'slab' in resource.data
         && changed().hasOnly(['status', 'offer']) && request.resource.data.status == 'done'
         && swapAlong(id, request.resource.data.offer, resource.data);
+      // a post from before 21 Dec gets the owner's vault, once (only shown; every move checks the real save)
+      allow update: if marketOpen() && signedIn() && resource.data.owner == request.auth.uid && resource.data.status == 'open'
+        && !('vault' in resource.data) && changed().hasOnly(['vault']) && swapVault(request.resource.data);
       // the owner takes it back
       allow delete: if marketOpen() && signedIn() && resource.data.status == 'open' && resource.data.owner == request.auth.uid
         && postArrives(resource.data) && coinsIn(swapCoins(resource.data));

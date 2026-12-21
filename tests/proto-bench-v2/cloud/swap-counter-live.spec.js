@@ -305,3 +305,20 @@ test('both sides in an online counter: he adds his own slab, I say yes, his game
   expect(await everywhere(request)).toEqual(all);
   expect(a.errors).toEqual([]); expect(b.errors).toEqual([]);
 });
+
+/* 21 Dec: Coert's DJ 80/20 was put up before the both-sides release, so it had no vault ("Coert has no other slabs").
+   The owner's game fills it in once; then the offerer can ask for more. Anyone else may not write it. */
+test('a post from before the release gets the owner vault from his own game', async ({ browser, request }) => {
+  const a = await join(browser, 'gandalf@test.nl', 'Gandalf', MINE);
+  const b = await join(browser, 'coert@test.nl', 'Coert', THEIRS);
+  await b.close();
+  const up = await call(a, 'swapPost', 'g1');   // a stand-in: Gandalf's own post, made old by hand
+  expect(up.error).toBeUndefined();
+  const path = DOCS + '/swapPosts/' + up.post.id;
+  expect((await request.patch(path + '?updateMask.fieldPaths=vault', { headers: SKIP, data: { fields: {} } })).ok()).toBe(true);
+  expect((await docs(request, 'swapPosts'))[0].vault).toBeUndefined();
+  // the owner's open game fills it once
+  await a.evaluate(() => window.MosjesFire && MosjesFire.keep ? MosjesFire.keep() : null);
+  await expect.poll(async () => ((await docs(request, 'swapPosts'))[0].vault || []).map((s) => s.id).sort(), { timeout: 30000 }).toEqual(['g2', 'g3', 'g4']);
+  expect(a.errors).toEqual([]); expect(a.refused).toEqual([]);
+});

@@ -124,6 +124,12 @@
       once(o.id, (id) => Fire.swapAccept(id, o.at).then((r) => (r && r.error ? { done: 'The swap with ' + o.fromName + ' did not go through: ' + r.error }
         : { done: 'Swapped! ' + o.fromName + ' said yes to your counter.' })));
     });
+    /* Your open posts from before 21 Dec get your vault, once. */
+    F.swapPosts.forEach((p) => {
+      if (p.owner !== F.uid || p.status !== 'open' || p.vault || tried.has('v:' + p.id)) return;
+      tried.add('v:' + p.id);
+      once('v:' + p.id, (id) => Fire.swapFillVault(p.id).catch(() => null));
+    });
     F.swapOut.forEach((o) => {
       if (o.status === 'accepted') return once(o.id, collect);
       if (o.status === 'declined') return once(o.id, reclaim);
@@ -241,6 +247,15 @@
       }, false);
     },
     /* The owner asks for something else (only the offer changes; nothing moves until a yes). */
+    /* A post from before 21 Dec has no vault: the owner's game adds it, so others can ask for more of their slabs. */
+    swapFillVault(postId) {
+      return move(async (tx) => ({ post: await doc(tx, postRef(postId)) }), (c) => {
+        const post = c.post;
+        if (!post || post.owner !== c.uid || post.status !== 'open' || post.vault) return { same: true };
+        c.tx.set(postRef(postId), Object.assign(data(post), { vault: K().vaultOf(Save.me() || {}, c.now) }));
+        return { filled: true };
+      }, false);
+    },
     swapCounter(offerId, ask) {
       return move(async (tx) => ({ o: await doc(tx, offerRef(offerId)) }), (c) => {
         const o = c.o;
