@@ -1,0 +1,82 @@
+/* Bench v2 Swap: counter offers, back and forth (Gandalf, 21 Dec 2026: "a friend wants to trade his Gandoe 8020 for 3 slabs
+   of mine + money. Make that possible."). Pure; used by js/market/swap-local.js and swap-fire.js.
+   An offer is a conversation between the one who put a slab up (the owner) and the one who offered (from). Whose turn it is:
+   - offer.turn 'owner' (or none): the offer as it is waits for the owner: Swap, Counter or No thanks.
+   - offer.turn 'from': the owner countered. offer.ask = { slabs: [slab ids of the offerer's], cards: keep the offered raw
+     cards?, coins: what the offerer puts in, topUp: what the owner adds }. The offerer says Yes, No or counters back.
+   The offerer's side is always held on the offer (slabs, cards, coins). A counter from the offerer changes what is held
+   (reshape, below). "Yes" to the owner's counter is the same move, shaped exactly like the ask and marked agreed: the
+   owner's own game then finishes the swap at once (the owner pays topUp then; only you write your own save).
+   So the owner can pick from the offerer's slabs, an offer carries offer.vault: the offerer's slabs that can be swapped now
+   (most recent first, owner marks left out). It is only shown; every move checks the real save. */
+(function (global) {
+  'use strict';
+  const S = () => global.MosjesSwap;
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const OWNERS = ['listing', 'isNew', 'inAt', 'heldUntil', 'undo', 'kind', 'price', 'owner', 'ownerName', 'markup', 'rival', 'rivalName', 'takeAt', 'pday', 'paid', 'own'];
+  const SHOWN = 60;   // firestore.rules: vault.size() <= 60
+  const whole = (n) => (Number.isInteger(n) && n > 0 ? n : 0);
+
+  /* What the owner adds on top when they say yes. */
+  const topUpOf = (o) => whole(o && o.topUp);
+  /* Your slabs that could go into a swap now, to show the owner. */
+  function vaultOf(p, now) {
+    return ((p && p.slabs) || []).filter((s) => !S().why(s, now)).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, SHOWN)
+      .map((s) => { const c = clone(s); OWNERS.forEach((k) => { delete c[k]; }); return c; });
+  }
+  /* The owner's counter as the screens may trust it, or null. Others write these records. */
+  function askOf(o) {
+    const a = o && o.turn === 'from' && o.ask;
+    if (!a || typeof a !== 'object' || !Array.isArray(a.slabs)) return null;
+    const slabs = Array.from(new Set(a.slabs.filter((id) => typeof id === 'string'))).slice(0, S().cfg().maxSlabs);
+    return { slabs, cards: a.cards === true, coins: whole(a.coins), topUp: whole(a.topUp) };
+  }
+  const has = (o) => !!((o && o.cards) || []).length;
+  /* Is the offer now exactly what the owner asked for? */
+  function matches(o) {
+    const a = askOf(o), ids = ((o && o.slabs) || []).map((s) => s.id).sort();
+    return !!a && JSON.stringify(ids) === JSON.stringify(a.slabs.slice().sort()) && has(o) === (a.cards && has(o))
+      && S().coinsOf(o) === a.coins && topUpOf(o) === a.topUp;
+  }
+  /* The slabs of an ask, found in the offer or in the offerer's vault (as the owner sees them). */
+  const askSlabs = (o, a) => (a ? a.slabs : []).map((id) => (o.slabs || []).find((s) => s.id === id) || (o.vault || []).find((s) => s.id === id)).filter(Boolean);
+
+  /* The offerer's offer changes to these slab ids (held now or from the vault), raw cards kept or sent home.
+     stored(id): the slab exactly as the database has it (online), or from the save. → { slabs, cards, add, back, cardsBack } | { error } */
+  function reshape(p, o, ids, now, keepCards, stored) {
+    const want = Array.from(new Set(ids || [])), held = o.slabs || [], heldIds = held.map((s) => s.id);
+    const add = [];
+    for (const id of want.filter((x) => heldIds.indexOf(x) < 0)) {
+      const s = ((p && p.slabs) || []).find((x) => x.id === id);
+      if (!s) return { error: 'One of those slabs is not in your vault any more.' };
+      const no = S().why(s, now);
+      if (no) return { error: global.MosjesMarketUI ? global.MosjesMarketUI.cardName(s.cardId) + ': ' + no : no };
+      const copy = stored ? stored(id) : clone(s);
+      if (!copy) return { error: 'That slab is not saved yet. Try again.' };
+      add.push(copy);
+    }
+    const cards = keepCards ? (o.cards || []) : [];
+    const slabs = held.filter((s) => want.indexOf(s.id) >= 0).concat(add);
+    const n = slabs.length + cards.length, most = S().cfg().maxSlabs;
+    if (!n) return { error: 'Pick a slab first.' };
+    if (n > most) return { error: 'An offer holds at most ' + most + ' things.' };
+    return { slabs, cards, add, back: held.filter((s) => want.indexOf(s.id) < 0), cardsBack: keepCards ? [] : (o.cards || []) };
+  }
+  /* Your save after a reshape: the new slabs leave it; the ones no longer offered come back exactly as they were held
+     (firestore.rules find them by their exact contents); coins: the difference. */
+  function applyReshape(p, r, coinsBefore, coinsAfter) {
+    S().take(p, r.add.map((s) => s.id));
+    if (r.back.length) {
+      p.slabs = (p.slabs || []).concat(r.back.map(clone));
+      const v = (p.slabVault = Object.assign({ featured: null, open: null }, p.slabVault));
+      if (!v.featured) v.featured = r.back[0].id;
+    }
+    S().addCards(p, r.cardsBack);
+    const d = coinsAfter - coinsBefore;
+    if (d > 0) S().pay(p, d); else if (d < 0) S().earn(p, -d);
+  }
+  /* Seen-marks: a counter counts as new for the offerer until they look. */
+  const askKey = (o) => 'c:' + o.id + ':' + (o.askAt || 0);
+
+  global.MosjesSwapCounter = { topUpOf, vaultOf, askOf, matches, askSlabs, reshape, applyReshape, askKey, SHOWN };
+})(typeof window !== 'undefined' ? window : globalThis);

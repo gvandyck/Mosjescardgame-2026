@@ -839,8 +839,24 @@ service cloud.firestore {
     function swapTaken(post, offer) {
       let o = get(/databases/$(db)/documents/swapOffers/$(offer)).data;
       return o.post == post && o.status == 'open' && getAfter(/databases/$(db)/documents/swapOffers/$(offer)).data.status == 'accepted'
-        && arrives(o.slabs) && cardsArrive(cardsOf(o)) && coinsIn(swapCoins(o));
+        && arrives(o.slabs) && cardsArrive(cardsOf(o)) && coinsIn(swapCoins(o) - swapTop(o));
     }
+    // Counter offers (21 Dec 2026, js/market/swap-counter.js): back and forth between the two. turn 'from' = the owner
+    // countered (ask: what they want; nothing moves). The offerer answers by changing what the offer holds (swapReshaped):
+    // new slabs leave the save exactly as stored, slabs no longer offered come back exactly as held, coins the difference.
+    // topUp: coins the owner adds; they leave the owner's save on the yes (swapTaken) and the offerer collects them.
+    function swapTop(d) { return d.get('topUp', 0); }
+    function swapTurn(d) { return d.get('turn', 'owner'); }
+    function swapVault(d) { return d.get('vault', []) is list && d.get('vault', []).size() <= 60; }
+    function swapReshaped(o, n) {
+      let outs = n.slabs.toSet().difference(o.slabs.toSet()); let ins = o.slabs.toSet().difference(n.slabs.toSet());
+      let a = savedSlabs(); let b = savedAfter(); let c0 = swapCoins(o); let c1 = swapCoins(n);
+      return n.slabs.toSet().size() == n.slabs.size() && a.toSet().hasAll(outs) && !b.toSet().hasAny(outs)
+        && b.toSet().hasAll(ins) && !a.toSet().hasAny(ins) && b.size() == a.size() - outs.size() + ins.size()
+        && ((c1 >= c0 && coinsOut(c1 - c0)) || (c1 < c0 && coinsIn(c0 - c1)));
+    }
+    // raw cards in a counter: kept as they are, or all sent home
+    function swapCardsKept(o, n) { return cardsOf(n) == cardsOf(o) || (cardsOf(n).size() == 0 && cardsArrive(cardsOf(o))); }
     match /swapPosts/{id} {
       allow read: if signedIn();
       allow create: if marketOpen() && signedIn() && request.resource.data.keys().hasOnly(['owner', 'ownerName', 'slab', 'card', 'at', 'status', 'coins'])
@@ -855,14 +871,16 @@ service cloud.firestore {
         && ((resource.data.status == 'open' && resource.data.owner == request.auth.uid)
           || (resource.data.status == 'done'
             && get(/databases/$(db)/documents/swapOffers/$(resource.data.offer)).data.from == request.auth.uid))
-        && postArrives(resource.data) && coinsIn(swapCoins(resource.data));
+        && postArrives(resource.data)
+        && coinsIn(swapCoins(resource.data) + (resource.data.status == 'done' ? swapTop(get(/databases/$(db)/documents/swapOffers/$(resource.data.offer)).data) : 0));
     }
     match /swapOffers/{id} {
       allow get: if signedIn() && (resource == null || resource.data.from == request.auth.uid || resource.data.owner == request.auth.uid);
       allow list: if signedIn() && (resource.data.from == request.auth.uid || resource.data.owner == request.auth.uid);
       // one offer per player per slab that is up
       allow create: if marketOpen() && signedIn()
-        && request.resource.data.keys().hasOnly(['post', 'owner', 'ownerName', 'from', 'fromName', 'slabs', 'cards', 'want', 'at', 'status', 'coins'])
+        && request.resource.data.keys().hasOnly(['post', 'owner', 'ownerName', 'from', 'fromName', 'slabs', 'cards', 'want', 'at', 'status', 'coins', 'turn', 'vault'])
+        && swapTurn(request.resource.data) == 'owner' && swapVault(request.resource.data)
         && goodCoins(swapCoins(request.resource.data)) && coinsOut(swapCoins(request.resource.data))
         && request.resource.data.from == request.auth.uid && id == request.resource.data.post + '_' + request.auth.uid
         && request.resource.data.status == 'open' && shortName(request.resource.data.fromName) && shortName(request.resource.data.ownerName)
@@ -877,9 +895,25 @@ service cloud.firestore {
       allow update: if marketOpen() && signedIn() && resource.data.owner == request.auth.uid && resource.data.status == 'open'
         && changed().hasOnly(['status'])
         && (request.resource.data.status == 'declined'
-          || (request.resource.data.status == 'accepted'
+          || (request.resource.data.status == 'accepted' && swapTurn(resource.data) != 'from'
             && getAfter(/databases/$(db)/documents/swapPosts/$(resource.data.post)).data.status == 'done'
             && getAfter(/databases/$(db)/documents/swapPosts/$(resource.data.post)).data.offer == id));
+      // the owner counters: only the ask changes, and it is the offerer's turn
+      allow update: if marketOpen() && signedIn() && resource.data.owner == request.auth.uid && resource.data.status == 'open'
+        && swapTurn(resource.data) != 'from' && changed().hasOnly(['ask', 'turn', 'askAt'])
+        && request.resource.data.turn == 'from' && request.resource.data.ask is map && request.resource.data.ask.size() <= 4
+        && request.resource.data.ask.get('slabs', []) is list && request.resource.data.ask.get('slabs', []).size() <= 5
+        && request.resource.data.askAt is number;
+      // the offerer changes what the offer holds (a counter back, no, or yes to a counter); then it is the owner's turn
+      allow update: if marketOpen() && signedIn() && resource.data.from == request.auth.uid && resource.data.status == 'open'
+        && changed().hasOnly(['slabs', 'cards', 'coins', 'topUp', 'vault', 'ask', 'askAt', 'turn', 'agreed', 'at'])
+        && request.resource.data.status == 'open' && request.resource.data.turn == 'owner' && request.resource.data.at is number
+        && swapPost(resource.data.post).status == 'open'
+        && goodCoins(swapCoins(request.resource.data)) && goodCoins(swapTop(request.resource.data)) && swapVault(request.resource.data)
+        && swapOffered(request.resource.data.slabs) && swapCardsKept(resource.data, request.resource.data)
+        && request.resource.data.slabs.size() + cardsOf(request.resource.data).size() >= 1
+        && request.resource.data.slabs.size() + cardsOf(request.resource.data).size() <= 5
+        && swapReshaped(resource.data, request.resource.data);
       // your slabs come back (any time before a yes), or after a yes you collect the slab in the same write
       allow delete: if marketOpen() && signedIn() && resource.data.from == request.auth.uid
         && ((resource.data.status != 'accepted' && arrives(resource.data.slabs) && cardsArrive(cardsOf(resource.data)) && coinsIn(swapCoins(resource.data)))

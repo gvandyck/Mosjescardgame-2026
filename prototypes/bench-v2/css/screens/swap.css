@@ -21,6 +21,11 @@
 .sw-k { font: 800 11px/1.3 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: var(--ui-muted); }
 .sw-target { justify-content: flex-start; }
 .sw-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sw-btns.sw-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sw-btns.sw-three .btn { padding-left: 8px; padding-right: 8px; white-space: normal; }
+.sw-btns.sw-one { grid-template-columns: 1fr; }
+.sw-mine .sw-btns:has(> :only-child) { grid-template-columns: 1fr; }
+.sw-mine.is-new { box-shadow: 0 0 18px rgba(255, 211, 110, .45); }
 .sw-coins { display: inline-flex; align-items: center; justify-content: center; gap: 5px; align-self: center; color: var(--ui-text); font: 800 16px/1.2 var(--font-head); }
 .sw-for .sw-coins { align-self: flex-start; }
 .sw-coinfld { display: flex; flex-direction: column; gap: 6px; text-align: left; }

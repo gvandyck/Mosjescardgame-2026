@@ -4,12 +4,16 @@
      'declined', coins? }: the slabs offered. Only the two players read it.
    A held slab is in one of these and in nobody's save. Every move is ONE transaction (js/market/fire-act.js) that takes it
    out of one place and puts it in the other, and firestore.rules check both halves, so a slab is never in two places or in
-   none. Nobody writes another player's save: after a yes the offerer's own game collects the slab (F.keep, below). */
+   none. Nobody writes another player's save: after a yes the offerer's own game collects the slab (F.keep, below).
+   Counter offers (21 Dec, js/market/swap-counter.js): offer.turn / ask / askAt / vault / topUp / agreed. The owner counters
+   (only the offer changes), the offerer answers by reshaping what they hold; with agreed the owner's own game says yes
+   by itself as soon as it sees it (F.swapSettle). */
 (function (global, Save) {
   'use strict';
   const F = global.MosjesFire;
   const Fire = global.FirestoreMarketService;
   const S = () => global.MosjesSwap;
+  const K = () => global.MosjesSwapCounter;
   const GONE = 'That offer is gone.';
   const NOT_UP = 'That slab is not up any more.';
 
@@ -59,7 +63,7 @@
     return { o, post: o && await doc(tx, postRef(o.post)), mp: await doc(tx, meRef()) };
   }, (c) => {
     if (!c.o || c.o.from !== c.uid || c.o.status !== 'accepted' || !c.post) F.stop(GONE);
-    const got = S().coinsOf(c.post), up = S().thing(c.post);
+    const got = S().coinsOf(c.post) + K().topUpOf(c.o), up = S().thing(c.post);
     if (c.post.slab) S().receive(c.p, [c.post.slab], c.now);
     S().addCards(c.p, c.post.card ? [c.post.card] : []);
     coins(c, got, c.post.id);
@@ -95,8 +99,18 @@
     run(id).then((r) => { if (r && r.done) toast(r.done); }).finally(() => busy.delete(id));
   }
   /* Your side of what others did while you were away, or just now. Goes along with the Market's other chores. */
+  const tried = new Set();
   F.swapSettle = function () {
     if (!F.uid || !Save.cloud || Save.cloud.uid() !== F.uid || !Save.me()) return;
+    /* The offerer said yes to your counter: your game finishes the swap (once per version of the offer). */
+    F.swapIn.forEach((o) => {
+      if (o.status !== 'open' || !o.agreed || o.turn === 'from' || !K().matches(Object.assign({}, o, { turn: 'from' }))) return;
+      const key = o.id + ':' + o.at;
+      if (tried.has(key)) return;
+      tried.add(key);
+      once(o.id, (id) => Fire.swapAccept(id, o.at).then((r) => (r && r.error ? { done: 'The swap with ' + o.fromName + ' did not go through: ' + r.error }
+        : { done: 'Swapped! ' + o.fromName + ' said yes to your counter.' })));
+    });
     F.swapOut.forEach((o) => {
       if (o.status === 'accepted') return once(o.id, collect);
       if (o.status === 'declined') return once(o.id, reclaim);
@@ -124,7 +138,9 @@
       const made = F.swapOut.filter((o) => o.status === 'open' && soundOffer(o)).map((o) => Object.assign(F.clone(o), { target: F.clone(up.find((x) => x.id === o.post) || null) }));
       const posts = up.filter((x) => x.owner !== uid).map((x) => Object.assign(F.clone(x), { offered: (made.find((o) => o.post === x.id) || {}).id || null }));
       const news = (F.me.swapNews || []).map((n) => Object.assign(F.clone(n), { isNew: !seen[n.id] }));
-      const fresh = mine.reduce((a, x) => a + x.offers.filter((o) => o.isNew).length, 0) + news.filter((n) => n.isNew).length;
+      made.forEach((o) => { o.askNew = o.turn === 'from' && !seen[K().askKey(o)]; });
+      mine.forEach((x) => x.offers.forEach((o) => { o.vault = (o.vault || []).filter(drawable); }));
+      const fresh = mine.reduce((a, x) => a + x.offers.filter((o) => o.isNew).length, 0) + news.filter((n) => n.isNew).length + made.filter((o) => o.askNew).length;
       return { now: F.now(), posts: posts.sort((a, b) => b.at - a.at), mine, offers: made, news, fresh };
     },
     swapPost(slabId, extra) {
@@ -175,6 +191,7 @@
         S().take(c.p, ids);
         S().takeCards(c.p, r.cards);
         coins(c, -add, id());
+        Object.assign(offer, { turn: 'owner', vault: K().vaultOf(c.p, c.now) });
         c.tx.set(offerRef(id()), offer);
         return { offer: Object.assign({ id: id() }, offer) };
       });
@@ -198,22 +215,66 @@
         return { declined: true };
       }, false);
     },
-    swapAccept(offerId) {
+    /* The owner asks for something else (only the offer changes; nothing moves until a yes). */
+    swapCounter(offerId, ask) {
+      return move(async (tx) => ({ o: await doc(tx, offerRef(offerId)) }), (c) => {
+        const o = c.o;
+        if (!o || o.owner !== c.uid || o.status !== 'open') F.stop(GONE);
+        if (o.turn === 'from') F.stop('You already countered. Wait for ' + o.fromName + '.');
+        const a = K().askOf({ turn: 'from', ask }), known = (o.slabs || []).concat(o.vault || []).map((s) => s.id);
+        if (!a || a.slabs.some((id) => known.indexOf(id) < 0)) F.stop('Pick from their slabs.');
+        if (!a.slabs.length && !(a.cards && (o.cards || []).length)) F.stop('Pick a slab first.');
+        if (a.topUp > ((Save.me() && Save.me().coins) || 0)) F.stop('You do not have that many coins.');
+        c.tx.set(offerRef(offerId), Object.assign(data(o), { ask: a, turn: 'from', askAt: c.now }));
+        return { countered: true };
+      }, false);
+    },
+    /* The one who offered changes what they hold: a counter back, No to a counter (same slabs), or Yes (agree). */
+    swapReoffer(offerId, slabIds, extra, topUp, keepCards, agree) {
+      const coinsNow = extra || 0, top = topUp || 0;
+      return move(async (tx) => {
+        const o = await doc(tx, offerRef(offerId));
+        return { o, post: o && await doc(tx, postRef(o.post)), stored: await stored(tx) };
+      }, (c) => {
+        const o = c.o;
+        if (!o || o.from !== c.uid || o.status !== 'open' || !c.post || c.post.status !== 'open') F.stop(GONE);
+        if (agree && !(o.turn === 'from' && o.ask)) F.stop('There is no counter to say yes to.');
+        const r = K().reshape(c.p, o, slabIds, c.now, keepCards !== false, (id) => asStored(c, [id])[0] || null);
+        if (r.error) F.stop(r.error);
+        const held = S().coinsOf(o);
+        if (coinsNow - held > (c.p.coins || 0)) F.stop('You do not have that many coins.');
+        K().applyReshape(c.p, r, 0, 0);
+        coins(c, held - coinsNow, offerId);
+        const next = Object.assign(data(o), { slabs: r.slabs, at: c.now, turn: 'owner', vault: K().vaultOf(c.p, c.now) });
+        ['cards', 'coins', 'topUp', 'ask', 'askAt', 'agreed'].forEach((k) => { delete next[k]; });
+        if (r.cards.length) next.cards = r.cards;
+        if (coinsNow) next.coins = coinsNow;
+        if (top) next.topUp = top;
+        if (agree) Object.assign(next, { ask: o.ask, askAt: o.askAt, agreed: true });
+        if (agree && !K().matches(Object.assign({}, next, { turn: 'from' }))) F.stop('That is not what was asked. Try again.');
+        c.tx.set(offerRef(offerId), next);
+        return agree ? { agreed: true } : { countered: true };
+      });
+    },
+    swapAccept(offerId, at) {
       return move(async (tx) => {
         const o = await doc(tx, offerRef(offerId));
         return { o, post: o && await doc(tx, postRef(o.post)), mp: await doc(tx, meRef()) };
       }, (c) => {
         const o = c.o;
         if (!o || o.owner !== c.uid || o.status !== 'open' || !c.post || c.post.status !== 'open') F.stop(GONE);
+        if (o.turn === 'from') F.stop('Wait for ' + o.fromName + '’s answer to your counter.');
+        if (at && o.at !== at) F.stop('The offer just changed. Look again.');
+        const got = S().coinsOf(o), top = K().topUpOf(o);
+        if (top > (c.p.coins || 0) + got) F.stop('You do not have that many coins.');
         global.MosjesBuyHold.close(c.p);
-        const got = S().coinsOf(o);
         S().receive(c.p, o.slabs, c.now);
         S().addCards(c.p, o.cards);
-        coins(c, got, offerId);
+        coins(c, got - top, offerId);
         c.tx.set(postRef(o.post), Object.assign(data(c.post), { status: 'done', offer: offerId }));
         c.tx.set(offerRef(offerId), Object.assign(data(o), { status: 'accepted' }));
         tell(c, { kind: 'swapped', who: o.fromName, got: S().things(o).map(S().brief), gave: [S().brief(S().thing(c.post))],
-          gotCoins: got, gaveCoins: S().coinsOf(c.post) });
+          gotCoins: got, gaveCoins: S().coinsOf(c.post) + top });
         return { got: o.slabs.map((s) => S().arrived(s, c.now)).concat(o.cards || []) };
       });
     }
