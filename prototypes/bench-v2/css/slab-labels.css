@@ -86,7 +86,7 @@
 .wv :is(.mslab-label, .slab-label) { background: url("../img/card/wavey-label.png") 0 0 / 15em 5em, var(--slab-label-wavey); color: #07101c;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.85), inset 0 -2px 6px rgba(30,60,100,.35); }
 .wv :is(.sl-grade, .slab-grade) { border-left-color: rgba(7,16,28,.35); }
-.mslab.wv .sfoil { border-radius: 5.45% / 3.9%; box-shadow: 0 0 0 1px rgba(160,208,255,.7); }
+/* No ring around the card in the case (Gandalf, 21 Dec: "remove that white line fx on the edge"). */
 
 /* Dubbel zien 10 ("Night"): black, the letters split red and cyan with a faint second echo, and a little distortion in
    the black: fine scan lines and a few slipped slivers, a red and a cyan one a little apart, clear of the words. */
