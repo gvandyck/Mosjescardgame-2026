@@ -53,11 +53,13 @@
       news.away.map((s) => '<li><span class="mk-li-n"><b>' + esc(U().cardName(s.cardId)) + '</b><small>' + esc(U().gradeText(s.grade, s.finish || 'normal')) + ' · ' + esc(s.buyerName || 'A trader') + ' bought it, ' + U().ago(now - s.t) + '</small></span>' +
         U().coins(s.price) + '</li>').join('') + '</ul></section>';
   }
+  const RL = () => global.MosjesRawListing;   // a raw card for sale (21 Dec): js/market/raw-listing.js, js/app/raw-list.js
+  const RW = () => global.MosjesRawList;
   function myListings(list) {
     if (!list.length) return '';
     return '<section class="glass mk-mine"><div class="mk-hd"><h2>Your listings</h2></div><ul>' +
-      list.map((l) => '<li><span class="mk-li-n"><b>' + esc(U().cardName(l.slab.cardId)) + '</b><small>' + esc(U().gradeText(l.slab.grade, l.slab.finish)) + '</small></span>' +
-        U().coins(l.price) + '<button class="btn small" data-cancel="' + esc(l.id) + '">Cancel</button></li>').join('') + '</ul></section>';
+      list.map((l) => '<li><span class="mk-li-n"><b>' + esc(U().cardName(RL().cardIdOf(l))) + '</b><small>' + esc(l.slab ? U().gradeText(l.slab.grade, l.slab.finish) : RW().text(l)) + '</small></span>' +
+        U().coins(l.price) + '<button class="btn small" data-cancel="' + esc(l.id) + '"' + (l.slab ? '' : ' data-raw="1"') + '>Cancel</button></li>').join('') + '</ul></section>';
   }
 
   /* ---------- the board (Gandalf, 20 Dec 2026, direction B: kind tabs + chips, a bigger Today card) ----------
@@ -129,7 +131,7 @@
       if (b.hasAttribute('data-more')) { st.shown += AL().PAGE(); return paintAll(el); }
       if (d.go === 'home') return Shell.go('dashboard');
       if (d.card) { ui.card = d.card; return Shell.go('market-card'); }
-      if (d.cancel) return cancel(d.cancel, redraw);
+      if (d.cancel) return cancel(d.cancel, redraw, !!d.raw);
     };
   }
   /* A chip ✕ or "Clear all" (kind, subtype and sort stay). Clearing the grade the tiles price fetches the board again. */
@@ -156,7 +158,7 @@
   /* ---------- buying (shared confirm dialog) ---------- */
   function buyBox(slab, price, extra) {
     const p = Save.me();
-    return '<div class="mk-buybox">' + S().slab(slab, { width: '150px' }) + '<div><p>' + U().coins(price) + '</p>' + (extra || '') +
+    return '<div class="mk-buybox">' + (slab.rawFace || S().slab(slab, { width: '150px' })) + '<div><p>' + U().coins(price) + '</p>' + (extra || '') +
       '<p class="mk-sub">You have ' + U().num(p.coins) + ' → ' + U().num(p.coins - price) + ' after.</p></div></div>';
   }
   async function confirmBuy(title, slab, price, extra, run, redraw) {
@@ -164,17 +166,17 @@
     const yes = await global.MosjesConfirm.open({ title, html: buyBox(slab, price, extra), ok: 'Buy for ' + U().num(price) });
     if (!yes) return;
     const r = await run();
-    say(r.error ? r.error : 'Bought! It is in your Slab Vault.');
+    say(r.error ? r.error : r.card ? 'Bought! It is in your Collection.' : 'Bought! It is in your Slab Vault.');
     redraw();
     if (r.slab && global.MosjesBuyUI) global.MosjesBuyUI.bought(r.slab);   // "Undo" for 2 minutes (7 Dec)
   }
   const buyStock = (o, redraw) => confirmBuy('Buy from ' + (o.ownerName || 'the Market') + '?', U().asSlab(o), o.price, sub(o, M().now()), () => M().buy(o.id), redraw);
   const buyDeal = (d, redraw) => confirmBuy('Buy this Daily Deal?', U().asSlab(d, 'Daily Deal'), d.price, '', () => M().buyDeal(d.id), redraw);
-  async function cancel(id, redraw) {
-    const yes = await global.MosjesConfirm.open({ title: 'Cancel this listing?', html: '<p>The slab goes back to your vault. No fee.</p>', ok: 'Cancel listing', cancel: 'Keep it listed' });
+  async function cancel(id, redraw, raw) {
+    const yes = await global.MosjesConfirm.open({ title: 'Cancel this listing?', html: '<p>' + (raw ? 'The card goes back to your collection.' : 'The slab goes back to your vault.') + ' No fee.</p>', ok: 'Cancel listing', cancel: 'Keep it listed' });
     if (!yes) return;
     const r = await M().cancelListing(id);
-    say(r.error || 'Listing cancelled. The slab is back in your vault.');
+    say(r.error || (raw ? 'Listing cancelled. The card is back in your collection.' : 'Listing cancelled. The slab is back in your vault.'));
     redraw();
   }
 
@@ -191,11 +193,19 @@
     const top = c.bands[0] || { line: [] };
     const bands = '<ul class="mk-bands">' + c.bands.map((b) => '<li><span>' + esc(b.label === 'under 7' ? 'Grade 6' : 'Grade ' + b.grade) + ' sells for</span>' + U().coins(b.sell) + '</li>').join('') + '</ul>';
     const row = (o) => {
+      if (o.kind === 'listing' && RL().isRaw(o)) return rawRow(o);
       const mine = o.kind === 'listing' && o.seller === p.id, s = o.kind === 'listing' ? o.slab : o;
       const who = mine ? 'You' : esc(o.sellerName || 'A player');
       const btn = mine ? '<button class="btn small" data-cancel="' + esc(o.id) + '">Cancel</button>' : '<button class="btn small" data-' + (o.kind === 'stock' ? 'stock' : 'listing') + '="' + esc(o.id) + '"' + short(o.price) + '>Buy for ' + U().num(o.price) + '</button>';
       return '<li class="glass mk-offer"><button class="mk-look-btn" data-lookoffer="' + esc(o.kind + ':' + o.id) + '" aria-label="' + esc('Look closer: grade ' + s.grade) + '">' + S().slab(U().asSlab(s), { width: 'var(--offer-w)' }) + '</button>' + '<span class="mk-li-n"><b>' + esc(U().gradeText(s.grade, s.finish || 'normal')) + '</b>' +
         (o.kind === 'listing' ? '<small>' + who + '</small>' : sub(o, now)) + '</span>' + (mine ? U().coins(o.price) : '') + btn + '</li>';
+    };
+    /* A raw card a player sells (21 Dec): the card in its finish, who sells it, Buy (or Cancel when it is yours). */
+    const rawRow = (o) => {
+      const mine = o.seller === p.id, who = mine ? 'You' : esc(o.sellerName || 'A player');
+      const btn = mine ? '<button class="btn small" data-cancel="' + esc(o.id) + '" data-raw="1">Cancel</button>' : '<button class="btn small" data-listing="' + esc(o.id) + '"' + short(o.price) + '>Buy for ' + U().num(o.price) + '</button>';
+      return '<li class="glass mk-offer mk-raw-offer"><button class="mk-look-btn" data-lookoffer="' + esc('listing:' + o.id) + '" aria-label="' + esc('Look closer: raw card') + '">' + RW().face(o, 'var(--offer-w)') + '</button>' +
+        '<span class="mk-li-n"><b>' + esc(RW().text(o)) + '</b><small>' + who + '</small></span>' + (mine ? U().coins(o.price) : '') + btn + '</li>';
     };
     const all = c.stock.map((x) => row(x)).concat(c.listings.map((l) => row(Object.assign({ kind: 'listing' }, l))));
     el.innerHTML = '<div class="shell-page market-page mk-card-page">' + bar(U().cardName(id), 'market') + msg() +
@@ -222,7 +232,7 @@
         return global.MosjesMarketPlayers.look(c.listings.find((x) => x.id === oid), now, redraw);
       }
       if (b.dataset.go) return Shell.go(b.dataset.go === 'home' ? 'dashboard' : b.dataset.go);
-      if (b.dataset.cancel) return cancel(b.dataset.cancel, redraw);
+      if (b.dataset.cancel) return cancel(b.dataset.cancel, redraw, !!b.dataset.raw);
       if (b.dataset.stock) return buyStock(c.stock.find((x) => x.id === b.dataset.stock), redraw);
       return global.MosjesMarketPlayers.buy(c.listings.find((x) => x.id === b.dataset.listing), redraw);
     };

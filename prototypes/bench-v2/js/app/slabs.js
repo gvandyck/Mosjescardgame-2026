@@ -298,8 +298,16 @@
     return '<section class="cond cond-simple" data-cond="' + esc(cardId) + '">' + tabs + look +
       deckBox(p, cardId, list, i, withSend) +
       (withSend ? speedButtons(p, cardId, i) : '') +
-      (withSend && global.MosjesSellRaw ? '<button class="btn big sell-raw" data-sell="' + i + '">Sell for ' + global.MosjesSellRaw.price(cardId, list[i]) + '</button>' : '') +
+      (withSend && global.MosjesSellRaw ? sellRow(p, cardId, list, i) : '') +
       (withSend ? worthLine(cardId, list[i].finish) : '') + '</section>';
+  }
+  /* Sell to the shop now, or to players at your own price (Gandalf, 21 Dec: js/app/raw-list.js), side by side. */
+  function sellRow(p, cardId, list, i) {
+    const shop = '<button class="btn big sell-raw" data-sell="' + i + '">Sell for ' + global.MosjesSellRaw.price(cardId, list[i]) + '</button>';
+    if (!global.MosjesRawList || !global.MarketService || !global.MarketService.listCard) return shop;
+    const deck = inDeck(p, list[i]);
+    return '<div class="sell-two">' + shop + global.MosjesRawList.button(cardId, i, deck) + '</div>' +
+      (deck ? '<p class="slab-hint">This copy is in your deck: take it out first to sell it to players.</p>' : '');
   }
   /* Collection's viewer (Gandalf, 19 Dec: "Send to grading [FAST/REGULAR] options direct there as buttons"): one button per
      speed, the cheapest one white. A tap sends this copy at once (sendNow); off with a short reason when you can't. */
@@ -363,7 +371,7 @@
     if (el._onCopy && list[i]) el._onCopy(i, list[i]);
     if (el._condTap) el.removeEventListener('click', el._condTap);
     el._condTap = (ev) => {
-      const b = ev.target.closest('[data-copy],[data-foil],[data-send],[data-sell],[data-zoom],[data-swap],[data-deck-put]');
+      const b = ev.target.closest('[data-copy],[data-foil],[data-send],[data-sell],[data-list-raw],[data-zoom],[data-swap],[data-deck-put]');
       if (!b || !el.contains(b)) return;
       ev.stopPropagation();
       if (b.dataset.foil) { const l = Copies.list(Save.me(), cardId); return mountCondition(el, cardId, global.MosjesCopyList.bestIndex(l, b.dataset.foil, (s) => inDeck(Save.me(), s), looks())); }
@@ -374,6 +382,7 @@
         return;
       }
       if (b.dataset.sell != null) return sellCopy(el, cardId, +b.dataset.sell);
+      if (b.dataset.listRaw != null) return listCopy(el, cardId, +b.dataset.listRaw);
       if (b.dataset.zoom != null) global.MosjesCondZoom.open(cardId, +b.dataset.zoom, (n) => mountCondition(el, cardId, n));
       else if (b.dataset.copy != null) mountCondition(el, cardId, +b.dataset.copy);
       else if (b.dataset.speed) sendNow(el, cardId, +b.dataset.send, b.dataset.speed === 'express');
@@ -398,6 +407,15 @@
     if (r.error) { toast(r.error); return; }
     if (global.MosjesSfx) global.MosjesSfx.cash();   // js/app/sfx.js
     if (el._onSold) el._onSold(r.coins);
+    else mountCondition(el, cardId, 0);
+  }
+  /* Put a raw copy up for players at your own price (js/app/raw-list.js). It leaves the collection, like a sold one. */
+  async function listCopy(el, cardId, i) {
+    const r = await global.MosjesRawList.ask(cardId, i);
+    if (!r) return;
+    if (r.error) { toast(r.error); return; }
+    toast('Listed for ' + num(r.price) + ' coins. Players see it on the Market; cancel it under Your listings.');
+    if (el._onSold) el._onSold(0);
     else mountCondition(el, cardId, 0);
   }
   /* Open "Slab a card" with this card and copy already picked. */

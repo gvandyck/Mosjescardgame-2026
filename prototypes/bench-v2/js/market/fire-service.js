@@ -30,7 +30,8 @@
   /* A slab on the shelf, at the one Buy price. */
   const shelf = (x) => { const live = price(x.cardId, x.grade, x.finish); return Object.assign(F.clone(x), { kind: 'stock', price: P().buyFor(live), live }); };
   const R = () => global.MosjesRivals;
-  const openListings = () => F.open;   // a listing never runs out; an old `ends` is ignored (18 Dec)
+  const openListings = () => F.open;
+  const lc = (l) => global.MosjesRawListing.cardIdOf(l);   // slab or raw card (21 Dec)   // a listing never runs out; an old `ends` is ignored (18 Dec)
   /* What is for sale: not the slabs whose rival's time is up (written down a moment later). */
   const onShelf = () => F.stock.filter((x) => !R().gone(x, F.now()));
   const seen = () => F.me.seen || {};
@@ -63,8 +64,8 @@
         const cards = P().cards().map((c) => ({
           cardId: c.id, name: c.name, epithet: c.epithet || '', kind: c.kind, type: c.type || null, friend: P().friendOf(c.id), level: P().levelOf(c.id),
           price: price(c.id, g, fin), sell: sellOf(c.id, g, fin), mark: H().mark(line(c.id, g, fin)), change: change(c.id), heat: factor(c.id), trending: trendingNow(c.id), line: line(c.id, g, fin),
-          stock: stock.filter((x) => x.cardId === c.id).length, listings: open.filter((x) => x.slab.cardId === c.id).length,
-          match: stock.filter((x) => x.cardId === c.id && like(x, f || {})).length + open.filter((x) => x.slab.cardId === c.id && like(x.slab, f || {})).length }));
+          stock: stock.filter((x) => x.cardId === c.id).length, listings: open.filter((x) => lc(x) === c.id).length,
+          match: stock.filter((x) => x.cardId === c.id && like(x, f || {})).length + open.filter((x) => x.slab && x.slab.cardId === c.id && like(x.slab, f || {})).length }));
         return { now: F.now(), grade: g, finish: fin, cards, trending: (F.world || {}).trending || null, deals: deals(), mine: F.open.filter((l) => l.seller === uid).map(F.clone),
           players: openListings().filter((l) => l.seller !== uid).map(F.clone).sort((a, b) => (b.at || 0) - (a.at || 0)) };
       }, { now: F.now(), grade: g, finish: fin, cards: [], trending: null, deals: [], mine: [], players: [] }, true);
@@ -72,7 +73,7 @@
     getCard(cardId) {
       return read(() => {
         const stock = onShelf().filter((x) => x.cardId === cardId).map(shelf).sort((a, b) => b.grade - a.grade);
-        const listings = openListings().filter((l) => l.slab.cardId === cardId).map((l) => Object.assign(F.clone(l), { live: price(l.slab.cardId, l.slab.grade, l.slab.finish) }));
+        const listings = openListings().filter((l) => lc(l) === cardId).map((l) => Object.assign(F.clone(l), l.slab ? { live: price(l.slab.cardId, l.slab.grade, l.slab.finish) } : {}));
         return { cardId, stock, listings, change: change(cardId), trending: trendingNow(cardId),
           bands: C().bands.map(([g, label]) => ({ label, grade: g, line: line(cardId, g === 1 ? 6 : g, 'normal'), price: price(cardId, g === 1 ? 6 : g, 'normal'), sell: sellOf(cardId, g === 1 ? 6 : g, 'normal') })) };
       }, { cardId, stock: [], listings: [], change: 0, trending: false, bands: [] }, true);

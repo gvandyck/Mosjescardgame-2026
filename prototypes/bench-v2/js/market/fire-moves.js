@@ -18,6 +18,7 @@
   const getDoc = (path, key) => async (tx) => { const s = await tx.get(F.ref(path)); return { [key]: s.exists() ? Object.assign({}, s.data(), { id: s.id }) : null, raw: s.exists() ? s.data() : null }; };
   const ok = (v) => Promise.resolve(v);
   const admin = () => global.MosjesSave.cloud.isAdmin();
+  const RAW = 'raw card listing';
 
   Object.assign(Fire, {
     /* Sell a slab to the shop for the one Sell price (js/market/prices.js sellFor). */
@@ -84,14 +85,34 @@
         return { listing: Object.assign({ id: ref.id }, l) };
       });
     },
+    /* A raw copy for sale to players at your own price (21 Dec, js/market/raw-listing.js): it leaves your save in this same
+       write and is held by the listing until it sells or you cancel. */
+    listCard(cardId, uid, price) {
+      price = Math.floor(+price);
+      return F.act({ world: false }, null, (c) => {
+        const r = global.MosjesRawListing.pick(c.p, cardId, uid);
+        if (r.error) F.stop(r.error);
+        if (!(price >= C().minListPrice)) F.stop('The lowest price is ' + C().minListPrice + (C().minListPrice === 1 ? ' coin.' : ' coins.'));
+        if (price > global.MosjesResale.CEILING) F.stop('The highest price is ' + global.MosjesResale.CEILING + ' coins.');
+        const ref = F.fs().doc(F.col('listings'));
+        const l = { card: r.card, seller: c.uid, sellerName: c.name, price, at: c.now, status: 'open' };
+        global.MosjesSwap.takeCards(c.p, [r.card]);
+        c.tx.set(ref, l);
+        F.made.add(ref.id);
+        return { listing: Object.assign({ id: ref.id }, l) };
+      });
+    },
     cancelListing(listingId) { return F.unlist(listingId, false); },
     /* Buy a friend's listing: your coins go down, the listing is marked sold to you; the seller's game collects the coins (fire-keep.js). */
     buyListing(listingId) {
+      const known = F.open.find((x) => x.id === listingId);
+      if (known && global.MosjesRawListing.isRaw(known)) return Fire.buyCardListing(listingId);
       return F.act({ world: true }, getDoc('listings/' + listingId, 'l'), (c) => {
         const l = c.l;
         if (!l || l.status !== 'open') F.stop('Someone was faster: that listing is gone.');
         if (l.seller === c.uid) F.stop('That is your own listing.');
         if (c.p.coins < l.price) F.stop('You need ' + l.price + ' coins.');
+        if (!l.slab) F.stop(RAW);   // a raw card listing the live copy did not have yet: bought below
         c.tx.update(F.ref('listings/' + listingId), { status: 'sold', buyer: c.uid, buyerName: c.name, soldAt: c.now });
         const got = F.held(c, F.bare(l.slab)); got.at = c.now;
         global.MosjesLedger.change(c.p, -l.price, 'friend-buy');
@@ -99,6 +120,23 @@
         F.buySale(c, 'L' + listingId, { kind: 'listing', cardId: got.cardId, grade: got.grade, finish: got.finish || 'normal', price: l.price, buyer: c.uid, buyerName: c.name, seller: l.seller, sellerName: l.sellerName, ref: listingId });
         F.ledger(c, -l.price, 'listing-buy', listingId);
         return { slab: got, price: l.price };
+      }).then((r) => (r && r.error === RAW ? Fire.buyCardListing(listingId) : r));
+    },
+    /* A raw card listing: the copy comes into your collection exactly as listed, your coins go down by the price. No undo,
+       no Heat (a raw card is not a slab). */
+    buyCardListing(listingId) {
+      return F.act({ world: false }, getDoc('listings/' + listingId, 'l'), (c) => {
+        const l = c.l;
+        if (!l || l.status !== 'open') F.stop('Someone was faster: that listing is gone.');
+        if (l.seller === c.uid) F.stop('That is your own listing.');
+        if (!global.MosjesRawListing.isRaw(l)) F.stop('That listing changed. Try again.');
+        if (c.p.coins < l.price) F.stop('You need ' + l.price + ' coins.');
+        c.tx.update(F.ref('listings/' + listingId), { status: 'sold', buyer: c.uid, buyerName: c.name, soldAt: c.now });
+        global.MosjesLedger.change(c.p, -l.price, 'friend-buy');
+        global.MosjesSwap.addCards(c.p, [l.card]);
+        F.sale(c, 'L' + listingId, Object.assign(global.MosjesRawListing.saleRow(l), { price: l.price, buyer: c.uid, buyerName: c.name, seller: l.seller, sellerName: l.sellerName, ref: listingId }));
+        F.ledger(c, -l.price, 'listing-buy', listingId);
+        return { card: F.clone(l.card), price: l.price };
       });
     },
     buyDeal(dealId) {

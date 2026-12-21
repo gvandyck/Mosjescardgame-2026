@@ -74,7 +74,7 @@
       '<div class="mk-tabs sub" role="group" aria-label="Show"><button class="chip' + (!mineOnly ? ' on' : '') + '" data-mine="0" aria-pressed="' + !mineOnly + '">All sales</button>' +
       '<button class="chip' + (mineOnly ? ' on' : '') + '" data-mine="1" aria-pressed="' + mineOnly + '">Only mine</button></div>' +
       (list.length ? '<ul class="glass mk-history">' + list.map((x) => '<li><time>' + esc(new Date(x.t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</time>' +
-        '<span class="mk-li-n"><b>' + esc(U().cardName(x.cardId)) + '</b><small>' + esc(U().gradeText(x.grade, x.finish)) + ' · ' + KIND[x.kind] + (who(x) ? ' · ' + who(x) : '') + '</small></span>' + U().coins(x.price) + '</li>').join('') + '</ul>'
+        '<span class="mk-li-n"><b>' + esc(U().cardName(x.cardId)) + '</b><small>' + esc(x.raw ? 'Raw card' + (U().FIN[x.finish] ? ' · ' + U().FIN[x.finish] : '') : U().gradeText(x.grade, x.finish)) + ' · ' + KIND[x.kind] + (who(x) ? ' · ' + who(x) : '') + '</small></span>' + U().coins(x.price) + '</li>').join('') + '</ul>'
         : '<section class="glass mk-empty-box"><h2>No sales yet</h2><p>Every sale on the Market shows up here.</p></section>') + '</div>';
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-go],[data-mine]');

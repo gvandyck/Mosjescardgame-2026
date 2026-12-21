@@ -192,6 +192,9 @@
 .grade-speeds .btn { width: 100%; }
 @media (min-width: 600px) { .grade-speeds .btn { white-space: nowrap; } }
 .slab-hint[hidden] { display: none; }
+/* Sell to the shop or to players (21 Dec): two buttons side by side, each its whole text on one line where it fits. */
+.sell-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sell-two .btn { width: 100%; min-width: 0; }
 .cond-body { display: flex; gap: 12px; align-items: flex-start; }
 .cond-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .cond-range { margin: 0; font: 700 14px/1.2 var(--font-body); color: var(--ui-muted); }

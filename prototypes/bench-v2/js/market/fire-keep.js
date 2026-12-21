@@ -23,6 +23,7 @@
     if (l && l.seller !== c.uid) F.stop('That listing is not yours.');
     if (l && l.status === 'sold') F.stop('Too late: it just sold!');
     if (l) c.tx.delete(F.ref('listings/' + listingId));   // already gone: only unlock the slab below, so it is never stuck
+    if (l && global.MosjesRawListing.isRaw(l)) global.MosjesSwap.addCards(c.p, [l.card]);   // a raw card comes back (21 Dec)
     (c.p.slabs || []).forEach((s) => { if (s.listing === listingId) delete s.listing; });
     return { cancelled: true, ranOut: !!ranOut };
   });
@@ -31,10 +32,10 @@
     const l = c.l;
     if (!l || l.seller !== c.uid || l.status !== 'sold' || l.paid) F.stop('Already collected.');
     c.tx.update(F.ref('listings/' + listingId), { paid: true });
-    F.removeSlab(c.p, l.slab.id);
+    if (l.slab) F.removeSlab(c.p, l.slab.id);   // a raw card already left the save when it was listed
     global.MosjesLedger.change(c.p, l.price, 'friend-sell');
     F.ledger(c, l.price, 'listing-sold', listingId);
-    return { coins: l.price, buyerName: l.buyerName, cardId: l.slab.cardId };
+    return { coins: l.price, buyerName: l.buyerName, cardId: global.MosjesRawListing.cardIdOf(l) };
   });
 
   function once(id, run) {
@@ -47,7 +48,7 @@
     const now = F.now();
     F.myListings.forEach((l) => {
       /* A buyer has 2 minutes to undo (js/market/buy-hold.js): collect after that. */
-      const undo = global.MosjesBuyHold.undoMs(), wait = l.status === 'sold' && !l.paid ? (l.soldAt || 0) + undo - now : 0;
+      const undo = global.MosjesBuyHold.undoMs(), wait = l.status === 'sold' && !l.paid && l.slab ? (l.soldAt || 0) + undo - now : 0;
       if (wait > 0 && wait <= undo + 60000) { clearTimeout(F.keepTimer); F.keepTimer = setTimeout(F.afterChange, wait + 500); }
       else if (l.status === 'sold' && !l.paid) once(l.id, () => F.collect(l.id).then((r) => {
         if (r.coins) toast((r.buyerName || 'A friend') + ' bought your ' + global.MosjesMarketUI.cardName(r.cardId) + ': +' + r.coins + ' coins');

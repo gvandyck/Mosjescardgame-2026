@@ -69,7 +69,7 @@ for (const [label, use] of [['phone', PHONE], ['desktop', DESK]]) {
       const errors = await seeded(page);
       await page.evaluate(() => window.MosjesSlabs.open('g1'));
       await page.locator('#screen [data-do=put-up]').click();
-      await expect(page.locator('#screen .mk-pricefld span')).toContainText('Your price (1 to');
+      await expect(page.locator('#screen .mk-pricefld span')).toContainText('Your price (any price, from 1)');   // 21 Dec: no highest price any more
       await page.locator('#screen [data-price]').fill('0');
       await expect(page.locator('#screen [data-youget]')).toContainText('The lowest price is 1 coin.');
       await page.locator('#screen [data-do=list]').click();

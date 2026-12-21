@@ -24,7 +24,11 @@
   function forSale(stock, players, loose) {
     const ix = {}, at = (id) => ix[id] || (ix[id] = { slabs: [], loose: 0, looseAt: 0, looseFin: [] });
     (stock || []).forEach((o) => at(o.cardId).slabs.push({ grade: +o.grade, finish: o.finish || 'normal' }));
-    (players || []).forEach((l) => at(l.slab.cardId).slabs.push({ grade: +l.slab.grade, finish: l.slab.finish || 'normal' }));
+    (players || []).forEach((l) => {
+      if (l.slab) return at(l.slab.cardId).slabs.push({ grade: +l.slab.grade, finish: l.slab.finish || 'normal' });
+      const R = global.MosjesRawListing, e = at(R.cardIdOf(l));   // a raw card a player sells (21 Dec) counts as a loose card
+      e.loose += 1; e.looseAt = e.looseAt ? Math.min(e.looseAt, l.price) : l.price; e.looseFin.push(R.finishOf(l));
+    });
     (loose || []).forEach((x) => { const e = at(x.cardId); e.loose += x.count; e.looseAt = e.looseAt ? Math.min(e.looseAt, x.price) : x.price; e.looseFin.push(x.finish || 'normal'); });
     return ix;
   }

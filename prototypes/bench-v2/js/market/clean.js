@@ -24,8 +24,10 @@
   /* A card at a grade: a slab on the shelf, in a listing or a deal, or the row of a sale. */
   const slab = (x) => sound(x) && card(x.cardId) && num(x.grade) && x.grade >= 1 && x.grade <= 10;
 
-  const listing = (x) => sound(x) && num(x.price) && slab(x.slab);   // no `ends` needed (18 Dec); an old one is ignored
-  const sale = (x) => slab(x) && num(x.t) && num(x.price);
+  /* A raw card for sale (21 Dec, js/market/raw-listing.js): { cardId, copy } with the copy's finish as text. */
+  const raw = (c) => map(c) && !trap(c) && card(c.cardId) && map(c.copy) && typeof c.copy.uid === 'string' && (c.copy.finish == null || typeof c.copy.finish === 'string');
+  const listing = (x) => sound(x) && num(x.price) && (x.slab != null ? !x.card && slab(x.slab) : raw(x.card));   // no `ends` needed (18 Dec); an old one is ignored
+  const sale = (x) => (x.raw === true ? sound(x) && card(x.cardId) : slab(x)) && num(x.t) && num(x.price);
   const loose = (x) => sound(x) && card(x.cardId) && Array.isArray(x.list) && x.list.every(map);
   const hold = (x) => sound(x) && Array.isArray(x.slabs) && x.slabs.every(map);
 

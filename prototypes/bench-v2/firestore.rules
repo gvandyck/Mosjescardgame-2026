@@ -310,26 +310,37 @@ service cloud.firestore {
 
     // Player listings: only the seller makes or removes one; a buyer only marks it sold to themself, paying exactly the price;
     // the seller only marks it paid while taking exactly the price.
+    // A raw card (21 Dec 2026, js/market/raw-listing.js): `card` { cardId, copy } instead of `slab`, never both. The copy leaves
+    // the seller's save in the same write (cardLeaves, SWAP section below), comes back on cancel (cardArrives), and arrives
+    // in the buyer's save exactly as listed when bought. No undo for a raw card.
+    function listedCard(d) { return 'slab' in d ? d.slab.cardId : d.card.cardId; }
+    function listingThing(d) {
+      return ('slab' in d && !('card' in d) && validSlab(d.slab) && notRuil(d.slab))   // coin sinks: a Traded Slab is never listed
+        || ('card' in d && !('slab' in d) && cardLeaves(d.card) && leaves([]));
+    }
     match /listings/{id} {
       allow read: if signedIn();
-      allow create: if marketOpen() && signedIn() && request.resource.data.keys().hasOnly(['slab', 'seller', 'sellerName', 'price', 'at', 'ends', 'status'])
+      allow create: if marketOpen() && signedIn() && request.resource.data.keys().hasOnly(['slab', 'card', 'seller', 'sellerName', 'price', 'at', 'ends', 'status'])
         && request.resource.data.seller == request.auth.uid && request.resource.data.status == 'open'
         && shortName(request.resource.data.sellerName)
         && (!('ends' in request.resource.data) || request.resource.data.ends is number)   // 18 Dec: no end time any more; old games still send one
-        && request.resource.data.price is int && request.resource.data.price >= 1 && validSlab(request.resource.data.slab)   // 18 Dec: lowest price 1 (was 50)
-        && notRuil(request.resource.data.slab);   // coin sinks: a Traded Slab is never listed
+        && request.resource.data.price is int && request.resource.data.price >= 1   // 18 Dec: lowest price 1 (was 50)
+        && listingThing(request.resource.data);
       allow update: if marketOpen() && signedIn() && (
-        (resource.data.status == 'open' && resource.data.seller != request.auth.uid && !recalledCard(resource.data.slab.cardId)
+        (resource.data.status == 'open' && resource.data.seller != request.auth.uid && !recalledCard(listedCard(resource.data))
           && changed().hasOnly(['status', 'buyer', 'buyerName', 'soldAt'])
           && request.resource.data.status == 'sold' && request.resource.data.buyer == request.auth.uid
           && shortName(request.resource.data.buyerName)
-          && saleAfter('L' + id) && coinsAfter() == coinsBefore() - resource.data.price)
+          && saleAfter('L' + id) && coinsAfter() == coinsBefore() - resource.data.price
+          && (!('card' in resource.data) || (cardArrives(resource.data.card) && !('undoFrom' in saleData('L' + id)))))
         || (resource.data.seller == request.auth.uid && resource.data.status == 'sold' && resource.data.get('paid', false) != true
           && changed().hasOnly(['paid']) && request.resource.data.paid == true
           && coinsAfter() == coinsBefore() + resource.data.price));
-      allow delete: if marketOpen() && signedIn() && resource.data.seller == request.auth.uid && resource.data.status == 'open';
-      // the buyer takes it back within 2 minutes, before the seller collected
+      allow delete: if marketOpen() && signedIn() && resource.data.seller == request.auth.uid && resource.data.status == 'open'
+        && (!('card' in resource.data) || cardArrives(resource.data.card));
+      // the buyer takes it back within 2 minutes, before the seller collected (a slab only)
       allow update: if marketOpen() && signedIn() && resource.data.status == 'sold' && resource.data.buyer == request.auth.uid
+        && 'slab' in resource.data
         && resource.data.get('paid', false) != true && changed().hasOnly(['status', 'buyer', 'buyerName', 'soldAt'])
         && request.resource.data.status == 'open' && undone('L' + id);
     }

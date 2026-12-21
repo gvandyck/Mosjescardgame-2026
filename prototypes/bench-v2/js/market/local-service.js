@@ -13,6 +13,9 @@
   const cyc = () => C().cycle || 'week';   // the market's cycle: 'day' or 'week' (js/market/config.js)
   const O = () => global.MosjesMarketOffers;
   const N = () => global.MosjesNpcs;
+  const NO_RAW = { isRaw: () => false, cardIdOf: (l) => l.slab.cardId };
+  const RL = () => global.MosjesRawListing || NO_RAW;   // a raw card for sale to players (21 Dec): js/market/raw-listing.js
+  const lc = (l) => RL().cardIdOf(l);
 
   const me = () => Save.me();
   const ok = (v) => Promise.resolve(v);
@@ -83,6 +86,19 @@
     if (p && p.slabs.some((x) => x.listing && ids.indexOf(x.listing) < 0)) Save.changeMe((x) => { x.slabs.forEach((y) => { if (y.listing && ids.indexOf(y.listing) < 0) delete y.listing; }); });
   }
 
+  /* Before the dev reset drops every listing: each raw card listed goes back to its seller. */
+  function giveCardsBack() {
+    W.load().listings.filter((l) => RL().isRaw(l)).forEach((l) => {
+      const cur = Save.current();
+      if (cur && cur.id === l.seller) return Save.changeMe((x) => global.MosjesSwap.addCards(x, [l.card]));
+      const prof = Save.mode === 'local' && Save.profiles().find((x) => x.id === l.seller);
+      if (!prof) return;
+      const p = Object.assign(Save.defaults(), clone(prof));
+      global.MosjesSwap.addCards(p, [l.card]);
+      Save.update(l.seller, { copies: p.copies, collection: p.collection });
+    });
+  }
+
   const Local = {
     kind: 'local',
     now: () => W.now(),
@@ -96,8 +112,8 @@
       const cards = P().cards().map((c) => ({
         cardId: c.id, name: c.name, epithet: c.epithet || '', kind: c.kind, type: c.type || null, friend: P().friendOf(c.id), level: P().levelOf(c.id),
         price: W.price(c.id, g, fin), sell: sellOf(c.id, g, fin), mark: H().mark(line(c.id, g, fin)), change: change(c.id), heat: W.factor(c.id), trending: W.trendingNow(c.id), line: line(c.id, g, fin),
-        stock: stock.filter((x) => x.cardId === c.id).length, listings: open.filter((x) => x.slab.cardId === c.id).length,
-        match: stock.filter((x) => x.cardId === c.id && Cp.like(x, f || {})).length + open.filter((x) => x.slab.cardId === c.id && Cp.like(x.slab, f || {})).length }));
+        stock: stock.filter((x) => x.cardId === c.id).length, listings: open.filter((x) => lc(x) === c.id).length,
+        match: stock.filter((x) => x.cardId === c.id && Cp.like(x, f || {})).length + open.filter((x) => x.slab && x.slab.cardId === c.id && Cp.like(x.slab, f || {})).length }));
       return ok({ now: W.now(), grade: g, finish: fin, cards, trending: s.trending, deals: Local._deals(), mine: p ? s.listings.filter((l) => l.seller === p.id).map(clone) : [],
         players: s.listings.filter((l) => !p || l.seller !== p.id).map(clone).sort((a, b) => b.at - a.at) });
     },
@@ -105,7 +121,7 @@
     getCard(cardId) {
       const s = W.tick();
       return ok({ cardId, stock: s.stock.filter((x) => x.cardId === cardId).map(shelf).sort((a, b) => b.grade - a.grade),
-        listings: s.listings.filter((l) => l.slab.cardId === cardId).map((l) => Object.assign(clone(l), { live: W.price(l.slab.cardId, l.slab.grade, l.slab.finish || 'normal') })), change: change(cardId), trending: W.trendingNow(cardId),
+        listings: s.listings.filter((l) => lc(l) === cardId).map((l) => Object.assign(clone(l), l.slab ? { live: W.price(l.slab.cardId, l.slab.grade, l.slab.finish || 'normal') } : {})), change: change(cardId), trending: W.trendingNow(cardId),
         bands: C().bands.map(([g, label]) => ({ label, grade: g, line: line(cardId, g === 1 ? 6 : g, 'normal'), price: W.price(cardId, g === 1 ? 6 : g, 'normal'), sell: sellOf(cardId, g === 1 ? 6 : g, 'normal') })) });
     },
     /* Every slab the Market holds, newest first, each at its Buy price (same as the online getStock). */
@@ -197,12 +213,28 @@
       W.save();
       return ok({ listing: clone(l) });
     },
+    /* A raw copy for sale to players at your own price (21 Dec): it leaves your collection until it sells or you cancel. */
+    listCard(cardId, uid, price) {
+      W.tick();
+      const st = W.load(), p = me();
+      price = Math.floor(+price);
+      if (!p) return fail('Sign in first.');
+      const r = RL().pick(p, cardId, uid);
+      if (r.error) return fail(r.error);
+      if (!(price >= C().minListPrice)) return fail('The lowest price is ' + C().minListPrice + (C().minListPrice === 1 ? ' coin.' : ' coins.'));
+      if (price > global.MosjesResale.CEILING) return fail('The highest price is ' + global.MosjesResale.CEILING + ' coins.');
+      const l = { id: 'l' + W.now().toString(36) + Math.random().toString(36).slice(2, 6), card: r.card, seller: p.id, sellerName: p.name, price, at: W.now() };
+      Save.changeMe((x) => { global.MosjesSwap.takeCards(x, [r.card]); });
+      st.listings.push(l);
+      W.save();
+      return ok({ listing: clone(l) });
+    },
     cancelListing(listingId) {
       W.tick();
       const st = W.load(), p = me(), l = st.listings.find((x) => x.id === listingId);
       if (!p || (l && l.seller !== p.id)) return fail('That listing is not yours.');
       st.listings = st.listings.filter((x) => x !== l);   // already gone: only unlock the slab, so it is never stuck
-      Save.changeMe((x) => { x.slabs.forEach((y) => { if (y.listing === listingId) delete y.listing; }); });
+      Save.changeMe((x) => { x.slabs.forEach((y) => { if (y.listing === listingId) delete y.listing; }); if (RL().isRaw(l)) global.MosjesSwap.addCards(x, [l.card]); });
       W.save();
       return ok({ cancelled: true });
     },
@@ -218,6 +250,7 @@
     _settleListing(l, buyerId, buyerName, editBuyer) { return Promise.resolve(Local._move(l, buyerId, buyerName, editBuyer)); },
     _move(l, buyerId, buyerName, editBuyer) {
       const st = W.load();
+      if (RL().isRaw(l)) return Local._moveCard(l, buyerId, buyerName, editBuyer);
       let moved = null;
       if (String(l.seller).indexOf('bot:') === 0) moved = clone(l.slab);
       else editPlayer(l.seller, (x) => { moved = removeSlab(x, l.slab.id); if (moved) global.MosjesLedger.change(x, l.price, 'friend-sell'); });
@@ -229,6 +262,17 @@
       W.sale({ kind: 'listing', cardId: got.cardId, grade: got.grade, finish: got.finish || 'normal', price: l.price, buyer: buyerId, buyerName, seller: l.seller, sellerName: l.sellerName });
       W.save();
       return { slab: got, price: l.price };
+    },
+
+    /* A raw card listing sold: the seller gets the coins (the copy left their save when listed), the buyer gets the copy. No undo. */
+    _moveCard(l, buyerId, buyerName, editBuyer) {
+      const st = W.load();
+      st.listings = st.listings.filter((x) => x !== l);
+      editPlayer(l.seller, (x) => { global.MosjesLedger.change(x, l.price, 'friend-sell'); });
+      if (editBuyer) editBuyer((x) => { global.MosjesLedger.change(x, -l.price, 'friend-buy'); global.MosjesSwap.addCards(x, [l.card]); });
+      W.sale(Object.assign(RL().saleRow(l), { price: l.price, buyer: buyerId, buyerName, seller: l.seller, sellerName: l.sellerName }));
+      W.save();
+      return { card: clone(l.card), price: l.price };
     },
 
     _deals() {
@@ -346,7 +390,7 @@
       jump: (ms) => { W.jump(ms); return ok({ now: W.now() }); },
       nextMonday: () => { W.toNextMonday(); return ok({ now: W.now() }); },
       bots: (on) => { W.load().bots = !!on; W.save(); return ok({ bots: !!on }); },
-      reset: () => { const { toppers, cert, pop } = W.load(); W.reset(); Object.assign(W.load(), { toppers, cert, pop }); W.save(); heal(); return ok({}); },   // numbers stay
+      reset: () => { const { toppers, cert, pop } = W.load(); giveCardsBack(); W.reset(); Object.assign(W.load(), { toppers, cert, pop }); W.save(); heal(); return ok({}); },   // numbers stay
       state: () => W.load()
     }
   };

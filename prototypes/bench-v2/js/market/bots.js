@@ -24,7 +24,7 @@
       W.heatSale(c.id, 'sell');
       return;
     }
-    const fair = s.listings.filter((l) => l.price <= W.price(l.slab.cardId, l.slab.grade, l.slab.finish || 'normal') * (0.95 + W.rng() * 0.15));
+    const fair = s.listings.filter((l) => l.slab && l.price <= W.price(l.slab.cardId, l.slab.grade, l.slab.finish || 'normal') * (0.95 + W.rng() * 0.15));
     if (fair.length && W.rng() < 0.5) { global.LocalMarketService._settleListing(fair[0], 'bot:' + who, who, null); return; }
     if (!s.stock.length) return;
     const i = Math.floor(W.rng() * s.stock.length), x = s.stock.splice(i, 1)[0];

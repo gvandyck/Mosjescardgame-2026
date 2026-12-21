@@ -15,7 +15,7 @@
     const all = [];
     cards.forEach((c) => {
       c.stock.forEach((o) => all.push({ kind: 'stock', id: o.id, slab: o, price: o.price, who: o.ownerName || 'The Market' }));
-      c.listings.filter((l) => l.seller !== me).forEach((l) => all.push({ kind: 'listing', id: l.id, slab: l.slab, price: l.price, who: l.sellerName || 'A player' }));
+      c.listings.filter((l) => l.seller !== me && l.slab).forEach((l) => all.push({ kind: 'listing', id: l.id, slab: l.slab, price: l.price, who: l.sellerName || 'A player' }));
     });
     return all.sort((a, b) => b.price - a.price)[0] || null;
   }
