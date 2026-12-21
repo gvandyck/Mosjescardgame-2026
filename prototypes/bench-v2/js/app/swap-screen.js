@@ -112,7 +112,7 @@
   }
 
   /* The slabs asked of you: in your offer or in your vault. */
-  const askMine = (o, a) => a.slabs.map((id) => (o.slabs || []).find((s) => s.id === id) || (Save.me().slabs || []).find((s) => s.id === id)).filter(Boolean);
+  const askMine = (o, a) => a.slabs.map((id) => (o.slabs || []).concat(W().postSlabs(o), Save.me().slabs || [], o.vault || []).find((s) => s && s.id === id)).filter(Boolean);
 
   function slabAt(d, where) {
     const [kind, id, i] = where.split(':');
@@ -160,9 +160,10 @@
       return at.s && global.MosjesMarketLook.open(at.s, { title: 'Swap', who: at.who });
     }
     if (x.unpost) {
-      const p = d.mine.find((y) => y.id === x.unpost);
-      if (p.offers.length && !(await global.MosjesConfirm.open({ title: 'Take it back?', ok: 'Take back', cancel: 'Leave it up',
-        html: '<p>The ' + (p.offers.length === 1 ? 'offer' : 'offers') + ' on it will be sent back.</p>' }))) return;
+      const p = d.mine.find((y) => y.id === x.unpost), inMine = d.offers.filter((o) => W().postIds(o).indexOf(p.id) >= 0);
+      if ((p.offers.length || inMine.length) && !(await global.MosjesConfirm.open({ title: 'Take it back?', ok: 'Take back', cancel: 'Leave it up',
+        html: (p.offers.length ? '<p>The ' + (p.offers.length === 1 ? 'offer' : 'offers') + ' on it will be sent back.</p>' : '') +
+          (inMine.length ? '<p>It is in your offer to ' + esc(inMine.map((o) => o.ownerName).join(', ')) + ': that offer comes back too.</p>' : '') }))) return;
       return run(el, () => M().swapUnpost(p.id), 'It is back in your vault.');
     }
     if (x.withdraw) {
@@ -173,7 +174,7 @@
       const post = d.mine.find((p) => p.offers.some((o) => o.id === x.counter));
       return global.MosjesSwapCounterUI.owner(post, post.offers.find((o) => o.id === x.counter));
     }
-    if (x.recounter) return global.MosjesSwapCounterUI.from(d.offers.find((o) => o.id === x.recounter));
+    if (x.recounter) return global.MosjesSwapCounterUI.from(d.offers.find((o) => o.id === x.recounter), d.mine);
     if (x.askNo || x.askYes) return answer(el, d.offers.find((o) => o.id === (x.askNo || x.askYes)), !!x.askYes);
     const id = x.yes || x.no;
     if (!id) return;
@@ -194,7 +195,7 @@
     const a = K().askOf(o);
     if (!yes) {
       const sure = await global.MosjesConfirm.open({ title: 'Say no to the counter?', ok: 'Say no', cancel: 'Not yet', html: '<p>Your offer stays as it was.</p>' });
-      return sure && run(el, () => M().swapReoffer(o.id, (o.slabs || []).map((s) => s.id), coinsOf(o), K().topUpOf(o), true, false), 'You said no. Your offer stays.');
+      return sure && run(el, () => M().swapReoffer(o.id, (o.slabs || []).concat(W().postSlabs(o)).map((s) => s.id), coinsOf(o), K().topUpOf(o), true, false), 'You said no. Your offer stays.');
     }
     const give = askMine(o, a).concat(a.cards ? (o.cards || []) : []);
     const sure = await global.MosjesConfirm.open({ title: 'Swap with ' + o.ownerName + '?', ok: 'Swap', cancel: 'Not yet',

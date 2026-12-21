@@ -56,10 +56,21 @@
     return '<button role="tab" data-tab="' + k + '" aria-selected="' + (st.tab === k) + '"' + (st.tab === k ? ' class="on"' : '') + '>' + t + (n ? ' · ' + n : '') + '</button>';
   }).join('') + '</div>';
 
+  /* Your slabs that are up (21 Dec: they can go into an offer too; a yes takes them off their own post). Offers only. */
+  const ups = () => (st.post ? (st.mine || []).filter((x) => x.slab) : []);   // getSwaps().mine: your open posts
+  const isUp = (id) => String(id).indexOf(W().POST) === 0;
+  const upOf = (id) => ups().find((x) => W().postPick(x.id) === id);
+  /* A pick as the thing it is: a slab, a raw card or a slab that is up. */
+  const thingOf = (p, id) => (String(id).indexOf(W().RAW) === 0 ? UI().rawFor(id) : isUp(id) ? (upOf(id) || {}).slab : p.slabs.find((s) => s.id === id));
+  function upTile(x) {
+    const id = W().postPick(x.id), on = st.ids.indexOf(id) >= 0, s = x.slab;
+    return '<button class="tr-pk' + (on ? ' on' : '') + '" data-slab="' + esc(id) + '" aria-pressed="' + on + '" aria-label="' + esc(U().cardName(s.cardId) + ', grade ' + s.grade + ', up for trade') + '">' +
+      UI().slab(s, 'var(--tr-pk)') + '<span class="sw-n">' + esc(U().cardName(s.cardId)) + '</span><small class="sw-why">Up for trade</small></button>';
+  }
   /* Making an offer: what your picks are worth next to theirs (js/app/swap-worth.js). Putting up: nothing. */
   function worth(p) {
     if (!st.post) return '';
-    const mine = st.ids.map((id) => (String(id).indexOf(W().RAW) === 0 ? UI().rawFor(id) : p.slabs.find((s) => s.id === id))).filter(Boolean);
+    const mine = st.ids.map((id) => thingOf(p, id)).filter(Boolean);
     const V = global.MosjesSwapWorth;
     return V.line(V.sum(mine, 0), V.sum([W().thing(st.post)], W().coinsOf(st.post)));
   }
@@ -68,12 +79,12 @@
     st.el = el;
     const p = Save.me(), now = M().now(), W = global.MosjesSwap;
     const slabs = p.slabs.slice().sort((a, b) => !!W.why(a, now) - !!W.why(b, now) || b.at - a.at);
-    st.ids = st.ids.filter((id) => (String(id).indexOf(W.RAW) === 0 ? !W.whyCard(p, id.split('|')[1], id.split('|')[2]) : slabs.some((s) => s.id === id && !W.why(s, now))));
+    st.ids = st.ids.filter((id) => (String(id).indexOf(W.RAW) === 0 ? !W.whyCard(p, id.split('|')[1], id.split('|')[2]) : isUp(id) ? !!upOf(id) : slabs.some((s) => s.id === id && !W.why(s, now))));
     const up = W.thing(st.post);
     const target = st.post ? '<div class="glass sw-for sw-target">' + UI().slab(up, 'var(--sw-thumb)') + '<p><span class="sw-k">' + esc(st.post.ownerName) + '’s</span>' + UI().words(up) + global.MosjesSwapCoins.tag(W.coinsOf(st.post)) + '</p></div>' : '';
     el.innerHTML = '<div class="shell-page market-page swap-page">' + global.MosjesHead.bar({ title: st.post ? 'Your offer' : 'Put up for trade', back: 'market-swap', cls: 'slab-bar mk-bar', coins: p.coins }) +
       (st.msg ? '<p class="mk-msg" role="status">' + esc(st.msg) + '</p>' : '') + target + seg() +
-      (st.tab === 'raw' ? rawList(p) : slabs.length ? '<div class="tr-vault">' + slabs.map((s) => {
+      (st.tab === 'raw' ? rawList(p) : slabs.length || ups().length ? '<div class="tr-vault">' + ups().map(upTile).join('') + slabs.map((s) => {
         const no = W.why(s, now), on = st.ids.indexOf(s.id) >= 0;
         return '<button class="tr-pk' + (on ? ' on' : '') + (no ? ' dim' : '') + '" data-slab="' + esc(s.id) + '" aria-pressed="' + on + '"' + (no ? ' aria-disabled="true"' : '') +
           ' aria-label="' + esc(U().cardName(s.cardId) + ', grade ' + s.grade + (no ? ', ' + no : '')) + '">' + UI().slab(s, 'var(--tr-pk)') +
@@ -140,7 +151,7 @@
     }
     if (!b.hasAttribute('data-go-swap')) return;
     if (!st.post) return UI().putUp(st.ids.slice());
-    const mine = st.ids.map((id) => (String(id).indexOf(W().RAW) === 0 ? UI().rawFor(id) : Save.me().slabs.find((s) => s.id === id))).filter(Boolean);
+    const mine = st.ids.map((id) => thingOf(Save.me(), id)).filter(Boolean);
     const post = st.post, ids = st.ids.slice();
     const add = await global.MosjesSwapCoins.ask({ title: 'Offer to ' + post.ownerName + '?', ok: 'Send offer', have: Save.me().coins || 0,
       html: '<p>' + esc(mine.map(UI().named).join(', ')) + '</p><p>' + (mine.length === 1 ? 'It is held' : 'They are held') + ' until ' + esc(post.ownerName) + ' answers. You can take your offer back any time.</p>' });
@@ -163,10 +174,15 @@
     const d = await M().getSwaps();
     if (st === me && !d.error) { st.room = left(d); if (st.el && st.el.isConnected) render(st.el); }
   }
+  /* Making an offer: your own posts, so a slab that is up can go in too. */
+  async function mineUp(me) {
+    const d = await M().getSwaps();
+    if (st === me && !d.error) { st.mine = d.mine || []; if (st.el && st.el.isConnected) render(st.el); }
+  }
   const open = (post) => {
-    st = { post, ids: [], busy: false, msg: '', room: W().cfg().maxUp, tab: 'slabs', find: '' };
+    st = { post, ids: [], busy: false, msg: '', room: W().cfg().maxUp, tab: 'slabs', find: '', mine: [] };
     Shell.go('swap-pick');
-    if (!post) room(st);
+    if (!post) room(st); else mineUp(st);
   };
   Shell.route('swap-pick', { render, needsPlayer: true, leave() { st = null; } });
   global.MosjesSwapPick = { up: () => open(null), offer: (post) => post && open(post) };

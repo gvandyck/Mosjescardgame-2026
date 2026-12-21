@@ -839,7 +839,38 @@ service cloud.firestore {
     function swapTaken(post, offer) {
       let o = get(/databases/$(db)/documents/swapOffers/$(offer)).data;
       return o.post == post && o.status == 'open' && getAfter(/databases/$(db)/documents/swapOffers/$(offer)).data.status == 'accepted'
-        && arrives(o.slabs) && cardsArrive(cardsOf(o)) && coinsIn(swapCoins(o) - swapTop(o));
+        && arrives(o.slabs.concat(postSlabsOf(o))) && cardsArrive(cardsOf(o)) && coinsIn(swapCoins(o) - swapTop(o));
+    }
+    // Slabs that are up, in an offer (21 Dec 2026, "pick from your current slabs up for swap"): postIds / postSlabs side by
+    // side, at most 3. Such a slab stays in its own post (in nobody's save) while the offer is open; nothing is checked when
+    // it is named, all on the yes: in that one write each named post is open, the offerer's, holds one of the named slabs
+    // exactly, and is closed by this offer (swapAlong); the offer is accepted only with every named post closed by it
+    // (swapAllAlong), and the named slabs land in the owner's save with the rest (swapTaken). Distinct posts, distinct slabs,
+    // the same count: so each named slab is exactly one real post's slab.
+    function postIdsOf(d) { return d.get('postIds', []); }
+    function postSlabsOf(d) { return d.get('postSlabs', []); }
+    function swapPostedShape(d) {
+      let ids = postIdsOf(d); let ps = postSlabsOf(d);
+      return ids is list && ps is list && ids.size() <= 3 && ids.size() == ps.size() && ids.toSet().size() == ids.size()
+        && ps.toSet().size() == ps.size() && swapOffered(ps)
+        && (ids.size() < 1 || ids[0] is string) && (ids.size() < 2 || ids[1] is string) && (ids.size() < 3 || ids[2] is string);
+    }
+    function swapCount(d) { return d.slabs.size() + cardsOf(d).size() + postSlabsOf(d).size(); }
+    function swapPostClosedBy(pid, offer) {
+      let a = getAfter(/databases/$(db)/documents/swapPosts/$(pid)).data;
+      return a.status == 'done' && a.offer == offer;
+    }
+    function swapAllAlong(o, offer) {
+      let ids = postIdsOf(o);
+      return ids.size() <= 3 && (ids.size() < 1 || swapPostClosedBy(ids[0], offer)) && (ids.size() < 2 || swapPostClosedBy(ids[1], offer))
+        && (ids.size() < 3 || swapPostClosedBy(ids[2], offer));
+    }
+    // The owner of another post says yes to an offer that names this (open) post of the offerer's: it closes with that offer.
+    function swapAlong(id, offer, post) {
+      let o = get(/databases/$(db)/documents/swapOffers/$(offer)).data;
+      return o.owner == request.auth.uid && o.from == post.owner && o.post != id && o.status == 'open'
+        && getAfter(/databases/$(db)/documents/swapOffers/$(offer)).data.status == 'accepted'
+        && id in postIdsOf(o) && post.slab in postSlabsOf(o);
     }
     // Counter offers (21 Dec 2026, js/market/swap-counter.js): back and forth between the two. turn 'from' = the owner
     // countered (ask: what they want; nothing moves). The offerer answers by changing what the offer holds (swapReshaped):
@@ -866,20 +897,31 @@ service cloud.firestore {
         && request.resource.data.status == 'open' && postLeaves(request.resource.data);
       allow update: if marketOpen() && signedIn() && resource.data.owner == request.auth.uid && resource.data.status == 'open'
         && changed().hasOnly(['status', 'offer']) && request.resource.data.status == 'done' && swapTaken(id, request.resource.data.offer);
+      // its slab went along in the owner's offer on another post: the yes there closes it too (swapAlong)
+      allow update: if marketOpen() && signedIn() && resource.data.status == 'open' && 'slab' in resource.data
+        && changed().hasOnly(['status', 'offer']) && request.resource.data.status == 'done'
+        && swapAlong(id, request.resource.data.offer, resource.data);
       // the owner takes it back; or, after a yes, the one whose offer won collects it
       allow delete: if marketOpen() && signedIn()
         && ((resource.data.status == 'open' && resource.data.owner == request.auth.uid)
           || (resource.data.status == 'done'
-            && get(/databases/$(db)/documents/swapOffers/$(resource.data.offer)).data.from == request.auth.uid))
+            && get(/databases/$(db)/documents/swapOffers/$(resource.data.offer)).data.from == request.auth.uid
+            && get(/databases/$(db)/documents/swapOffers/$(resource.data.offer)).data.post == id))
         && postArrives(resource.data)
         && coinsIn(swapCoins(resource.data) + (resource.data.status == 'done' ? swapTop(get(/databases/$(db)/documents/swapOffers/$(resource.data.offer)).data) : 0));
+      // its slab went along in your own offer elsewhere (now accepted): the post goes, its coins come home, the slab does not
+      allow delete: if marketOpen() && signedIn() && resource.data.status == 'done' && resource.data.owner == request.auth.uid
+        && get(/databases/$(db)/documents/swapOffers/$(resource.data.offer)).data.post != id
+        && get(/databases/$(db)/documents/swapOffers/$(resource.data.offer)).data.from == request.auth.uid
+        && get(/databases/$(db)/documents/swapOffers/$(resource.data.offer)).data.status == 'accepted'
+        && coinsIn(swapCoins(resource.data));
     }
     match /swapOffers/{id} {
       allow get: if signedIn() && (resource == null || resource.data.from == request.auth.uid || resource.data.owner == request.auth.uid);
       allow list: if signedIn() && (resource.data.from == request.auth.uid || resource.data.owner == request.auth.uid);
       // one offer per player per slab that is up
       allow create: if marketOpen() && signedIn()
-        && request.resource.data.keys().hasOnly(['post', 'owner', 'ownerName', 'from', 'fromName', 'slabs', 'cards', 'want', 'at', 'status', 'coins', 'turn', 'vault'])
+        && request.resource.data.keys().hasOnly(['post', 'owner', 'ownerName', 'from', 'fromName', 'slabs', 'cards', 'want', 'at', 'status', 'coins', 'turn', 'vault', 'postIds', 'postSlabs'])
         && swapTurn(request.resource.data) == 'owner' && swapVault(request.resource.data)
         && goodCoins(swapCoins(request.resource.data)) && coinsOut(swapCoins(request.resource.data))
         && request.resource.data.from == request.auth.uid && id == request.resource.data.post + '_' + request.auth.uid
@@ -888,16 +930,16 @@ service cloud.firestore {
         && swapPost(request.resource.data.post).status == 'open' && swapPost(request.resource.data.post).owner == request.resource.data.owner
         && request.resource.data.owner != request.auth.uid
         && swapOffered(request.resource.data.slabs) && leaves(request.resource.data.slabs)
-        && cardsLeave(cardsOf(request.resource.data))
-        && request.resource.data.slabs.size() + cardsOf(request.resource.data).size() >= 1
-        && request.resource.data.slabs.size() + cardsOf(request.resource.data).size() <= 5;
+        && cardsLeave(cardsOf(request.resource.data)) && swapPostedShape(request.resource.data)
+        && swapCount(request.resource.data) >= 1 && swapCount(request.resource.data) <= 5;
       // the owner says no, or yes (together with the post)
       allow update: if marketOpen() && signedIn() && resource.data.owner == request.auth.uid && resource.data.status == 'open'
         && changed().hasOnly(['status'])
         && (request.resource.data.status == 'declined'
           || (request.resource.data.status == 'accepted' && swapTurn(resource.data) != 'from'
             && getAfter(/databases/$(db)/documents/swapPosts/$(resource.data.post)).data.status == 'done'
-            && getAfter(/databases/$(db)/documents/swapPosts/$(resource.data.post)).data.offer == id));
+            && getAfter(/databases/$(db)/documents/swapPosts/$(resource.data.post)).data.offer == id
+            && swapAllAlong(resource.data, id)));
       // the owner counters: only the ask changes, and it is the offerer's turn
       allow update: if marketOpen() && signedIn() && resource.data.owner == request.auth.uid && resource.data.status == 'open'
         && swapTurn(resource.data) != 'from' && changed().hasOnly(['ask', 'turn', 'askAt'])
@@ -906,13 +948,13 @@ service cloud.firestore {
         && request.resource.data.askAt is number;
       // the offerer changes what the offer holds (a counter back, no, or yes to a counter); then it is the owner's turn
       allow update: if marketOpen() && signedIn() && resource.data.from == request.auth.uid && resource.data.status == 'open'
-        && changed().hasOnly(['slabs', 'cards', 'coins', 'topUp', 'vault', 'ask', 'askAt', 'turn', 'agreed', 'at'])
+        && changed().hasOnly(['slabs', 'cards', 'coins', 'topUp', 'vault', 'ask', 'askAt', 'turn', 'agreed', 'at', 'postIds', 'postSlabs'])
         && request.resource.data.status == 'open' && request.resource.data.turn == 'owner' && request.resource.data.at is number
         && swapPost(resource.data.post).status == 'open'
         && goodCoins(swapCoins(request.resource.data)) && goodCoins(swapTop(request.resource.data)) && swapVault(request.resource.data)
         && swapOffered(request.resource.data.slabs) && swapCardsKept(resource.data, request.resource.data)
-        && request.resource.data.slabs.size() + cardsOf(request.resource.data).size() >= 1
-        && request.resource.data.slabs.size() + cardsOf(request.resource.data).size() <= 5
+        && swapPostedShape(request.resource.data)
+        && swapCount(request.resource.data) >= 1 && swapCount(request.resource.data) <= 5
         && swapReshaped(resource.data, request.resource.data);
       // your slabs come back (any time before a yes), or after a yes you collect the slab in the same write
       allow delete: if marketOpen() && signedIn() && resource.data.from == request.auth.uid

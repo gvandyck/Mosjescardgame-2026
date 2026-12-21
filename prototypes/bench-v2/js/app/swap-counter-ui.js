@@ -16,20 +16,22 @@
   const K = () => global.MosjesSwapCounter;
   let st = null;
 
-  /* The slabs to pick from: [{ s, held, no }]. Held ones first. */
+  /* The slabs to pick from: [{ s, held, no, up }]. Held ones first. up: a slab that is up (21 Dec: it can go in too; a yes
+     takes it off its own post). Online the offer's vault lists the offerer's, marked up: <postId>. */
   function choices() {
     const o = st.offer, now = M().now();
-    const held = (o.slabs || []).map((s) => ({ s, held: true, no: null }));
+    const held = (o.slabs || []).map((s) => ({ s, held: true, no: null })).concat(W().postSlabs(o).map((s) => ({ s, held: true, no: null, up: true })));
     const ids = held.map((x) => x.s.id);
-    const rest = st.side === 'owner' ? (o.vault || []).filter((s) => ids.indexOf(s.id) < 0).map((s) => ({ s, held: false, no: null }))
-      : (Save.me().slabs || []).filter((s) => ids.indexOf(s.id) < 0).map((s) => ({ s, held: false, no: W().why(s, now) }))
-        .sort((a, b) => !!a.no - !!b.no || (b.s.at || 0) - (a.s.at || 0));
+    const mineUp = (st.mine || []).filter((x) => x.slab && ids.indexOf(x.slab.id) < 0).map((x) => ({ s: x.slab, held: false, no: null, up: true }));
+    const rest = st.side === 'owner' ? (o.vault || []).filter((s) => ids.indexOf(s.id) < 0).map((s) => ({ s, held: false, no: null, up: !!s.up }))
+      : mineUp.concat((Save.me().slabs || []).filter((s) => ids.indexOf(s.id) < 0).map((s) => ({ s, held: false, no: W().why(s, now) }))
+        .sort((a, b) => !!a.no - !!b.no || (b.s.at || 0) - (a.s.at || 0)));
     return held.concat(rest);
   }
   const count = () => st.ids.length + (st.cards ? (st.offer.cards || []).length : 0);
   const most = () => W().cfg().maxSlabs;
   function tile(x) {
-    const on = st.ids.indexOf(x.s.id) >= 0, why = x.no || (x.held ? (st.side === 'owner' ? 'In their offer' : 'In your offer') : '');
+    const on = st.ids.indexOf(x.s.id) >= 0, why = [x.no || (x.held ? (st.side === 'owner' ? 'In their offer' : 'In your offer') : ''), x.up ? 'Up for trade' : ''].filter(Boolean).join(' · ');
     return '<button class="tr-pk' + (on ? ' on' : '') + (x.no ? ' dim' : '') + '" data-slab="' + esc(x.s.id) + '" aria-pressed="' + on + '"' + (x.no ? ' aria-disabled="true"' : '') +
       ' aria-label="' + esc(U().cardName(x.s.cardId) + ', grade ' + x.s.grade + (why ? ', ' + why : '')) + '">' + UI().slab(x.s, 'var(--tr-pk)') +
       '<span class="sw-n">' + esc(U().cardName(x.s.cardId)) + '</span><small class="sw-why">' + esc(U().gradeText(x.s.grade, x.s.finish || 'normal') + (why ? ' · ' + why : '')) + '</small></button>';
@@ -96,10 +98,10 @@
     X().say('Counter sent to ' + them + '.');
     Shell.go('market-swap');
   }
-  const open = (side, post, offer) => {
-    st = { side, post, offer, ids: (offer.slabs || []).map((s) => s.id), cards: !!(offer.cards || []).length, busy: false, msg: '' };
+  const open = (side, post, offer, mine) => {
+    st = { side, post, offer, ids: (offer.slabs || []).concat(W().postSlabs(offer)).map((s) => s.id), cards: !!(offer.cards || []).length, busy: false, msg: '', mine: side === 'from' ? mine || [] : [] };
     Shell.go('swap-counter');
   };
   Shell.route('swap-counter', { render, needsPlayer: true, leave() { st = null; } });
-  global.MosjesSwapCounterUI = { owner: (post, offer) => open('owner', post, offer), from: (offer) => offer.target && open('from', offer.target, offer) };
+  global.MosjesSwapCounterUI = { owner: (post, offer) => open('owner', post, offer), from: (offer, mine) => offer.target && open('from', offer.target, offer, mine) };
 })(window, window.Shell, window.MosjesSave);
