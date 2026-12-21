@@ -14,12 +14,12 @@
 
   function prime(pr, now) {
     if (!pr) return '';
-    const s = pr.slab, name = U().cardName(s.cardId), eye = U().eye(s, now);
-    return '<button class="mk-t-prime" data-today="prime" aria-label="' + esc('Prime slab: ' + name + ', grade ' + s.grade + ', ' + pr.price + ' coins') + '">' +
+    const s = pr.slab, name = U().cardName(s.cardId), eye = U().eye(s, now), trade = pr.kind === 'trade';   // a Swap post (21 Dec): a Trade tag, no price
+    return '<button class="mk-t-prime" data-today="prime" aria-label="' + esc('Prime slab: ' + name + ', grade ' + s.grade + ', ' + (trade ? 'up for trade from ' + pr.who : pr.price + ' coins')) + '">' +
       '<span class="mk-t-slab">' + S().slab(U().asSlab(s, 'Prime slab'), { width: 'var(--prime-w)' }) + '</span>' +
       '<span class="mk-t-info"><i class="mk-kicker">PRIME SLAB</i>' + global.MosjesTopTier.tag(s.cardId) + '<b class="mk-t-name">' + esc(name) + '</b>' +
       '<small>The only one today · ' + esc(U().gradeText(s.grade, s.finish || 'normal')) + '</small>' + (eye ? '<i class="mk-pill">' + eye + '</i>' : '') +
-      '<span class="mk-t-big">' + U().coins(pr.price) + '</span></span></button>';
+      (trade ? '<i class="mk-from-tag">Trade</i>' : '<span class="mk-t-big">' + U().coins(pr.price) + '</span>') + '</span></button>';
   }
   function deal(d, t) {
     const name = U().cardName(d.cardId), out = d.soldTo ? soldText(d) : d.ends <= t.now ? 'Ended' : '';
@@ -46,6 +46,7 @@
   function look(what, t, buy) {
     if (what === 'prime') {
       const pr = t.prime;
+      if (pr && pr.kind === 'trade') return global.MosjesMarketPrime.look(pr);
       return pr && global.MosjesMarketLook.open(pr.slab, { title: 'Prime slab', who: pr.who, price: pr.price, note: 'The only one today.',
         action: { label: 'Buy for ' + U().num(pr.price), run: () => buy.prime(pr) } });
     }

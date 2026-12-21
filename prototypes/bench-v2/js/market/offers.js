@@ -14,14 +14,15 @@
   const scores = (g, rng) => global.MosjesCopies.scoresFor(g, rng);
 
   /* One Daily Deal: card by drop level (Common 60 / Rare 30 / Chase 10), grade + finish from config.deals.gradeFinish,
-     price = what every shop seller asks (price + a fifth), fixed when the deal is made. */
-  function rollDeal(rng, priceOf, now, table) {
+     price = what every shop seller asks (price + a fifth), fixed when the deal is made. top: the rare top 10 (config.deals.topTen),
+     the one deal that may be a top-version 10. */
+  function rollDeal(rng, priceOf, now, table, top) {
     const D = C().deals;
     const level = pickWeighted(D.level, (r) => r[1], rng)[0];
     const pool = P().cards().filter((c) => !c.foilOnly && P().levelOf(c.id) === level);
     const cardId = pool[Math.floor(rng() * pool.length)].id;
     const [finish, rolled] = pickWeighted(table || D.gradeFinish, (r) => r[2], rng);
-    const grade = capped(finish, rolled);
+    const grade = top ? rolled : capped(finish, rolled);
     rng();   // one draw kept from the old price roll, so every version of the game rolls the same deals with the same ids
     return { id: uid(rng, 'd'), cardId, grade, finish, scores: scores(grade, rng), price: P().buyFor(priceOf(cardId, grade, finish)),
       at: now, ends: now + D.days * C().DAY, soldTo: null, isNew: true };

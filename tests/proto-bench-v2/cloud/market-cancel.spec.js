@@ -108,15 +108,16 @@ test('"Your listing" leads to the sell sheet with Cancel listing, for both', asy
   expect(g.errors).toEqual([]);
 });
 
-test('the Market: Your listings has a Cancel for both', async ({ browser, request }) => {
+test('the Market: both your listings lead From players, and Take down works for both', async ({ browser, request }) => {
   const g = await two(browser);
   await listBoth(request, g);
   await g.evaluate(() => { location.hash = 'market'; });
-  const mine = g.locator('#screen .mk-mine li');
+  const mine = g.locator('#screen .mk-from .mine');   // From players, yours first (21 Dec)
+  const down = async () => { await mine.first().click(); await g.locator('.mk-look [data-look=go]', { hasText: 'Take down' }).click(); await yes(g); };
   await expect(mine).toHaveCount(2);
-  await mine.first().locator('[data-cancel]').click(); await yes(g);
+  await down();
   await expect(mine).toHaveCount(1);
-  await mine.first().locator('[data-cancel]').click(); await yes(g);
+  await down();
   await expect(mine).toHaveCount(0);
   await allBack(request, g);
   expect(g.errors).toEqual([]);
@@ -126,7 +127,7 @@ test('a slab whose listing is already gone is never stuck "For sale": Cancel jus
   const g = await two(browser);
   const id = await oldListing(request, g, SLAB('coert', 'flightsim-coert', 7, 'holo'), 1337);
   await g.evaluate(() => { location.hash = 'market'; });   // the Market starts and settles first: the listing is still there
-  await expect(g.locator('#screen .mk-mine li')).toHaveCount(1);
+  await expect(g.locator('#screen .mk-from .mine')).toHaveCount(1);
   expect((await request.delete(DOCS + '/listings/' + id, { headers: OWNER })).ok()).toBe(true);
   await cancelOnVaultPage(g, 'coert');
   expect((await slabOf(g, 'coert')).listing).toBeUndefined();

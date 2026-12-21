@@ -147,11 +147,12 @@ test.describe('desktop 1920x1080', () => {
     await expect(page.locator('#screen [data-do=put-up]')).toHaveCount(0);
     await expect(page.locator('#screen [data-do=sell]')).toHaveText('Your listing');
     await go(page, 'market');
-    await expect(page.locator('#screen .mk-mine li')).toHaveCount(1);
-    await page.locator('#screen [data-cancel]').click();
+    await expect(page.locator('#screen .mk-from .mine')).toHaveCount(1);   // From players, yours first (21 Dec)
+    await page.locator('#screen .mk-from .mine').click();
+    await page.locator('.mk-look [data-look=go]', { hasText: 'Take down' }).click();
     await yes(page);
     expect((await me(page)).slabs.find((s) => s.id === 'a').listing).toBeUndefined();
-    await expect(page.locator('#screen .mk-mine')).toHaveCount(0);
+    await expect(page.locator('#screen .mk-from .mine')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
@@ -163,7 +164,7 @@ test.describe('desktop 1920x1080', () => {
     await expect(deal).toHaveCount(3);
     await expect(page.locator('#screen .mk-today .btn:not([data-trendshow]):not([data-card])')).toHaveCount(0);
     await expect(deal.first().locator('.mk-price')).toHaveCount(1);
-    await expect(deal.first().locator('.mk-chg')).toHaveCount(1);
+    await expect(deal.first().locator('.mk-chg')).toHaveCount(0);   // only the price, no arrow or % (Gandalf, 21 Dec)
     expect(await deal.first().evaluate((e) => getComputedStyle(e).outlineStyle)).toBe('none');
     await expect(page.locator('#screen .market-page')).not.toContainText(/live price|% over|% under|−\d+%/);
     await deal.first().click();   // not enough coins: the Buy in the dialog says so
@@ -235,7 +236,7 @@ test.describe('desktop 1920x1080', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Rivals (7 Dec): a 10 for sale is announced with a clock; wait too long and "while you were away" says who took it', async ({ page }) => {
+  test('Rivals (7 Dec): a 10 for sale is announced with a clock; wait too long and the news says who took it (hidden on the board since 21 Dec)', async ({ page }) => {
     const errors = await seeded(page);
     await go(page, 'market');
     await expect(page.locator('#screen .mk-t-deal')).toHaveCount(3);
@@ -262,7 +263,8 @@ test.describe('desktop 1920x1080', () => {
     await go(page, 'dashboard');
     await page.evaluate(() => window.MarketService.dev.jump(3 * 3600e3));
     await go(page, 'market');
-    await expect(page.locator('#screen .mk-away')).toContainText(rival + ' bought it');
+    await expect(page.locator('#screen .mk-away')).toHaveCount(0);   // "While you were away" is hidden (Gandalf, 21 Dec)
+    expect((await page.evaluate(() => window.MarketService.getNews(1))).away.map((s) => s.buyerName)).toContain(rival);
     await expect(page.locator('#screen .mk-shelf')).toHaveCount(0);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/market-away-1920.png', fullPage: true });
     expect(errors).toEqual([]);

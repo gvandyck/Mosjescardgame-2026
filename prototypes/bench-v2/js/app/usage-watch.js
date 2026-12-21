@@ -1,14 +1,18 @@
-/* Bench v2: the admin's warning from our own Firebase usage check (Gandalf, 21 Dec 2026: "checked each 12 hours if we see
-   any abnormalities so we can catch them in time"). The check itself runs on GitHub every 12 hours (tools/usage/watch.cjs)
-   and writes site/usage { at, alert, title, lines }; only the admin may read it (firestore.rules).
-   Shown to the admin only, on top of any screen: when the last check found something, and when the check itself stopped
-   (no run for 26 hours), so a broken watchdog is never silent. One read per visit, again every 6 hours.
-   Looks: css/usage-watch.css. Test: tests/proto-bench-v2/usage-watch.spec.js (show() with made-up data). */
+/* Bench v2: the admin's side of our own Firebase usage check and brake (Gandalf, 21 Dec 2026: "checked ... so we can catch
+   them in time"; "admin gets popup 'do you want to pay as you go?' and i can click yes/no").
+   The check runs on GitHub every 15 minutes (tools/usage/watch.cjs) and writes site/usage { at, alert, title, lines, ask };
+   only the admin may read it (firestore.rules). Shown to the admin only, on top of any screen:
+   - a warning when the check found something, and when the check itself stopped (no run for 2 hours: never silent);
+   - when the brake closed the game: "Pay as you go?" (the one confirm dialog). Yes = site/brake { day, allow, level, at },
+     and the check opens the game again at its next run. Not now = nothing is written; it asks again on your next visit.
+   The admin's game listens to site/usage (one read per change). Looks: css/usage-watch.css.
+   Test: tests/proto-bench-v2/usage-watch.spec.js (show() and ask() with made-up data). */
 (function (global) {
   'use strict';
-  const doc = global.document, HOUR = 3600000, STALE = 26 * HOUR;
+  const doc = global.document, HOUR = 3600000, STALE = 2 * HOUR;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  let closed = false;
+  const clock = (t) => new Date(t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
+  let closed = false, asked = '';
 
   /* site/usage (or null: never ran) → what to say, or null when all is well (pure). */
   function message(u, now) {
@@ -29,25 +33,42 @@
     box.querySelector('[data-uw-close]').onclick = () => { closed = true; box.remove(); };
   }
 
-  async function load() {
-    const S = global.MosjesSave, api = S && S.cloud && S.cloud.api && S.cloud.api();
-    if (!api) return;
-    try {
-      const s = await api.fs.getDoc(api.fs.doc(api.db, 'site', 'usage'));
-      show(s.exists() ? s.data() : null);
-    } catch (e) { console.warn('[usage] check', e && e.code); }
+  /* The brake closed the game: ask once per visit. save(answer) writes site/brake (the test passes its own). */
+  async function ask(u, save) {
+    const q = u && u.ask, C = global.MosjesConfirm;
+    if (!q || !C || asked === q.day + '/' + q.level) return null;
+    asked = q.day + '/' + q.level;
+    const first = q.level === 1;
+    const yes = await C.open({ title: 'Pay as you go?', ok: 'Yes, open the game', cancel: 'Not now',
+      html: '<p>' + esc(u.title || 'Firebase use is past the limit') + ' until ' + clock(q.opens) + '.</p>' +
+        '<p>' + (first ? 'Keep it open and pay for what goes over the free amount: about 3 cents per 100.000 reads.'
+          : 'Allow one more step today: up to about 10 cents more.') + ' It opens again within 15 minutes.</p>' });
+    if (!yes) return false;   // Not now: nothing written, asked again next visit
+    await save({ day: q.day, allow: true, level: q.level, at: Date.now() });
+    show({ at: Date.now(), alert: true, title: 'You said Yes: the game opens again within 15 minutes', lines: [] });
+    return true;
   }
 
-  /* Wait until the game knows it is the admin (cloud only), then read; again every 6 hours. */
+  function follow() {
+    const S = global.MosjesSave, api = S && S.cloud && S.cloud.api && S.cloud.api();
+    if (!api) return;
+    const save = (d) => api.fs.setDoc(api.fs.doc(api.db, 'site', 'brake'), d).catch((e) => console.warn('[usage] answer', e && e.code));
+    api.fs.onSnapshot(api.fs.doc(api.db, 'site', 'usage'), (s) => {
+      const u = s.exists() ? s.data() : null;
+      show(u);
+      ask(u, save);
+    }, (e) => console.warn('[usage] check', e && e.code));
+  }
+
+  /* Wait until the game knows it is the admin (cloud only), then listen. */
   let tries = 0;
   const wait = global.setInterval(() => {
     const S = global.MosjesSave;
     if (++tries > 120 || !S || S.mode !== 'cloud') { global.clearInterval(wait); return; }
     if (!S.cloud || !S.cloud.isAdmin || !S.cloud.isAdmin() || !S.cloud.api || !S.cloud.api()) return;
     global.clearInterval(wait);
-    load();
-    global.setInterval(load, 6 * HOUR);
+    follow();
   }, 2000);
 
-  global.MosjesUsageWatch = { message, show };
+  global.MosjesUsageWatch = { message, show, ask };
 })(window);

@@ -48,3 +48,30 @@ for (const [name, vp] of [['desktop 1920x1080', { width: 1920, height: 1080 }], 
     expect(errors).toEqual([]);
   });
 }
+
+test('The brake asks the admin "Pay as you go?": Yes saves the answer for today, Not now saves nothing', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const errors = await open(page);
+  const U = { at: NOW, alert: true, title: 'Reads passed the free amount for today: the game is closed for players', lines: [],
+    ask: { day: '2026-12-21', level: 1, opens: Date.parse('2026-12-22T08:00:00Z') } };
+  const start = (u) => page.evaluate((x) => { window.__saved = null; window.__asked = window.MosjesUsageWatch.ask(x, async (d) => { window.__saved = d; }); }, u);
+  await start(U);
+  const box = page.locator('.mk-confirm');
+  await expect(box.locator('h3')).toHaveText('Pay as you go?');
+  await expect(box).toContainText('until 09:00');
+  await expect(box).toContainText('about 3 cents per 100.000 reads');
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/brake-ask-1920.png' });
+  await box.locator('[data-c=no]').click();   // Not now
+  expect(await page.evaluate(() => window.__asked)).toBe(false);
+  expect(await page.evaluate(() => window.__saved)).toBeNull();
+
+  await start({ ...U, ask: { ...U.ask, level: 2 } });   // a new question (one more step): asked again
+  await expect(box).toContainText('up to about 10 cents more');
+  await box.locator('[data-c=yes]').click();
+  expect(await page.evaluate(() => window.__asked)).toBe(true);
+  expect(await page.evaluate(() => window.__saved)).toMatchObject({ day: '2026-12-21', allow: true, level: 2 });
+  await expect(page.locator('#usage-watch b')).toHaveText('⚠ You said Yes: the game opens again within 15 minutes');
+  await start({ ...U, ask: { ...U.ask, level: 2 } });   // the same question is not asked twice in one visit
+  await expect(box).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

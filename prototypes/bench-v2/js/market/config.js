@@ -129,7 +129,11 @@
       // [finish, grade, weight out of 100]
       gradeFinish: [['normal', 8.5, 12], ['normal', 9, 28], ['normal', 9.5, 10], ['normal', 10, 4],
         ['holo', 8.5, 12], ['holo', 9, 20], ['holo', 9.5, 9], ['holo', 10, 5]],
-      confetti: [['confetti', 9, 70], ['confetti', 9.5, 30]]   // never a 10: those are numbered toppers (7 Dec)
+      confetti: [['confetti', 9, 70], ['confetti', 9.5, 30]],   // never a 10: those are numbered toppers (7 Dec)
+      // ...except now and then (Gandalf, 21 Dec: "allow it, but rarely", about once a week): on about 1 day in 7 the Confetti
+      // deal is a top-version 10 instead, Wavey, Confetti or Fuzzy, any card. Its own dice (js/market/catch-up.js rollDay),
+      // so on the other days the deals and their ids stay exactly as before.
+      topTen: { chance: 1 / 7, table: [['wavey', 10, 1], ['confetti', 10, 1], ['dubbel', 10, 1]] }
     },
 
     /* ---------- Trade offers (section 7) ---------- */

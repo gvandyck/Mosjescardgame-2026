@@ -1,6 +1,9 @@
 /* Bench v2 Slab Market: the Prime slab spot (Gandalf, 3 Dec: "make it prime slab spot").
    The most expensive slab anyone can buy right now (the Market's stock or a friend's listing) sits on top of the board,
-   big, above the Weekly Deals. Your own listings never take the spot. Nothing for sale: no spot. */
+   big, above the Weekly Deals. Your own listings never take the spot. Nothing for sale: no spot.
+   21 Dec (Gandalf): a slab a player put up on Swap may take the spot too (kind 'trade': Offer a trade instead of Buy), so
+   every slab is ranked by what it is worth (MosjesWorth.slabNow, what the shop pays now), not by its asking price; the
+   price breaks a tie. Still never yours. */
 (function (global) {
   'use strict';
   const M = () => global.MarketService;
@@ -8,8 +11,10 @@
   const S = () => global.MosjesSlabs;
   const esc = (s) => global.Shell.esc(s);
 
-  /* board = MarketService.getBoard(); me = your player id. → { kind: 'stock'|'listing', id, slab, price, who } or null */
-  async function find(board, me) {
+  /* board = MarketService.getBoard(); me = your player id; swaps = MarketService.getSwaps() (optional).
+     → { kind: 'stock'|'listing'|'trade', id, slab, price (null for a trade), who, worth, post? } or null */
+  const worth = (s) => (global.MosjesWorth ? global.MosjesWorth.slabNow(s) : 0) || 0;
+  async function find(board, me, swaps) {
     const ids = board.cards.filter((c) => c.stock + c.listings > 0).map((c) => c.cardId);
     const cards = await Promise.all(ids.map((id) => M().getCard(id)));
     const all = [];
@@ -17,7 +22,10 @@
       c.stock.forEach((o) => all.push({ kind: 'stock', id: o.id, slab: o, price: o.price, who: o.ownerName || 'The Market' }));
       c.listings.filter((l) => l.seller !== me && l.slab).forEach((l) => all.push({ kind: 'listing', id: l.id, slab: l.slab, price: l.price, who: l.sellerName || 'A player' }));
     });
-    return all.sort((a, b) => b.price - a.price)[0] || null;
+    ((swaps && swaps.posts) || []).filter((p) => p.owner !== me && p.slab && p.slab.cardId).forEach((p) =>
+      all.push({ kind: 'trade', id: p.id, slab: p.slab, price: null, who: p.ownerName || 'A player', post: p }));
+    all.forEach((x) => { x.worth = worth(x.slab); });
+    return all.sort((a, b) => b.worth - a.worth || (b.price || 0) - (a.price || 0))[0] || null;
   }
 
   function block(pr) {
@@ -37,10 +45,13 @@
     if (pr.kind === 'stock') return X.confirmBuy('Buy the Prime slab?', s, pr.price, '', () => M().buy(pr.id), redraw);
     return X.confirmBuy('Buy the Prime slab from ' + pr.who + '?', s, pr.price, '', () => M().buyListing(pr.id), redraw);
   }
+  const offer = (pr) => (pr.post.offered ? global.Shell.go('market-swap') : global.MosjesSwapPick.offer(pr.post));
   function look(pr, redraw) {
+    if (pr.kind === 'trade') return global.MosjesMarketLook.open(pr.slab, { title: 'Prime slab · up for trade', who: pr.who, worth: pr.worth, note: 'Open to offers.',
+      action: { label: pr.post.offered ? 'See your offer' : 'Offer a trade', run: () => offer(pr) } });
     return global.MosjesMarketLook.open(pr.slab, { title: 'Prime slab', who: pr.who, price: pr.price,
       action: { label: 'Buy for ' + U().num(pr.price), run: () => buy(pr, redraw) } });
   }
 
-  global.MosjesMarketPrime = { find, block, buy, look };
+  global.MosjesMarketPrime = { find, block, buy, look, offer };
 })(window);

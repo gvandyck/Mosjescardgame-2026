@@ -37,8 +37,11 @@ test('the board has Today and All cards; no loose, shelf or players rows and no 
   await expect(page.locator('.mk-t-dhd, .mk-flag-ic.up')).toHaveCount(0);   // 21 Dec: no Daily Deals heading, no riser row
   await expect(page.locator('.mk-t-deal')).toHaveCount(3);
   await expect(page.locator('.mk-t-deal .btn, .mk-t-prime .btn')).toHaveCount(0);   // no Buy buttons on the Today card
-  for (const gone of ['.mk-loose', '.mk-shelf', '.mk-players', '.mk-banner.trend', '.mk-banner.hot', '.mk-banner.trader', '.mk-fold'])
+  for (const gone of ['.mk-loose', '.mk-shelf', '.mk-players', '.mk-banner.trend', '.mk-banner.hot', '.mk-banner.trader', '.mk-fold', '.mk-mine', '.mk-away'])
     await expect(page.locator('.market-page ' + gone)).toHaveCount(0);
+  // no help text under or beside a section title (Gandalf, 21 Dec), except Today's: "the highlights of the day" is its only subtitle
+  await expect(page.locator('.mk-today-hd small')).toHaveText('the highlights of the day');
+  await expect(page.locator('.mk-board > .mk-hd small, .mk-from .mk-hd small')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

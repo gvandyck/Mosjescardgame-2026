@@ -9,6 +9,7 @@ function value(v) {
   if (typeof v === 'number') return Number.isSafeInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
   if (typeof v === 'string') return { stringValue: v };
   if (Array.isArray(v)) return { arrayValue: { values: v.map(value) } };
+  if (v instanceof Date) return { timestampValue: v.toISOString() };   // a database timestamp (site/status from/opens)
   return { mapValue: { fields: fields(v) } };
 }
 const fields = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, value(v)]));
@@ -18,6 +19,7 @@ function plain(v) {
   if ('mapValue' in v) return object(v.mapValue.fields);
   if ('arrayValue' in v) return (v.arrayValue.values || []).map(plain);
   if ('nullValue' in v) return null;
+  if ('timestampValue' in v) return Date.parse(v.timestampValue);
   return Object.values(v)[0];
 }
 const object = (f) => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, plain(v)]));
@@ -32,7 +34,7 @@ async function token(account) {
   return (await r.json()).access_token;
 }
 
-/* → { get(path), list(collection), where(collection, field, op, value), set(path, data), remove(path, [field paths]) }.
+/* → { get(path), list(collection), where(collection, field, op, value), set(path, data), merge(path, data), remove(path, [field paths]) }.
    Documents come back as { id, ...fields }; get gives null when there is none. */
 async function open(account) {
   const emulator = process.env.FIRESTORE_EMULATOR_HOST;
@@ -64,6 +66,8 @@ async function open(account) {
       return r.filter((x) => x.document).map((x) => doc(x.document));
     },
     set: (path, data) => call(root + '/' + path, 'PATCH', { fields: fields(data) }),
+    /* Only these fields; the rest of the document stays as it is (site/status: the brake never touches shut). */
+    merge: (path, data) => call(root + '/' + path + '?' + mask(Object.keys(data)), 'PATCH', { fields: fields(data) }),
     /* Fields to take out, e.g. 'subs.`k1`'. */
     remove: (path, paths) => call(root + '/' + path + '?' + mask(paths), 'PATCH', { fields: {} })
   };

@@ -1,6 +1,6 @@
 /* Bench v2 Slab Market screens (Gandalf's prompt, 2 Dec 2026), part 1:
-   #market        the Market board (20 Dec, direction B): the Today card (Prime slab, Daily Deals, trending, riser), then All cards
-                  with kind tabs, subtype chips, friend faces, search, sort and a Filters sheet; your listings, while you were away
+   #market        the Market board (20 Dec, direction B): the Today card (Prime slab, Daily Deals, trending, riser), From players
+                  (21 Dec), then All cards with kind tabs, subtype chips, friend faces, search, sort and a Filters sheet
    #market-card   one card: its 7-day line, what each grade sells for, the slabs for sale; Buy (shared confirm dialog)
    One number to sell, one number to buy (Gandalf, 7 Dec): no offers to compare, no small print about other prices.
    Everything goes through window.MarketService (js/market/service.js). Other market screens: market-sell.js, market-trades.js. */
@@ -13,7 +13,7 @@
   const R = () => global.MosjesCards;
   const E = () => global.MosjesEngine;
   const H = () => global.MosjesMarketHeat;
-  const ui = { card: null, msg: '', since: 0, visit: false, dealsX: 0 };
+  const ui = { card: null, msg: '', since: 0, visit: false, dealsX: 0, fromX: 0 };
   /* The one header (js/app/app-head.js): ‹ back · title · coins. back 'home' = Play. */
   function bar(heading, back) {
     return global.MosjesHead.bar({ title: heading, back: back === 'home' ? 'dashboard' : back, cls: 'slab-bar mk-bar', coins: Save.me().coins });
@@ -47,24 +47,14 @@
   /* A rival's clock under a slab (js/market/rivals.js). */
   const sub = (o, now) => { const e = U().eye(o, now); return e ? '<small class="mk-eye">' + e + '</small>' : ''; };
 
-  function awayBlock(news, now) {
-    if (!news.away || !news.away.length) return '';
-    return '<section class="glass mk-mine mk-away" aria-label="While you were away"><div class="mk-hd"><h2>While you were away</h2><small>' + news.sold + ' sold to traders' + (news.fresh ? ' · ' + news.fresh + ' new on the shelf' : '') + '</small></div><ul>' +
-      news.away.map((s) => '<li><span class="mk-li-n"><b>' + esc(U().cardName(s.cardId)) + '</b><small>' + esc(U().gradeText(s.grade, s.finish || 'normal')) + ' · ' + esc(s.buyerName || 'A trader') + ' bought it, ' + U().ago(now - s.t) + '</small></span>' +
-        U().coins(s.price) + '</li>').join('') + '</ul></section>';
-  }
   const RL = () => global.MosjesRawListing;   // a raw card for sale (21 Dec): js/market/raw-listing.js, js/app/raw-list.js
   const RW = () => global.MosjesRawList;
-  function myListings(list) {
-    if (!list.length) return '';
-    return '<section class="glass mk-mine"><div class="mk-hd"><h2>Your listings</h2></div><ul>' +
-      list.map((l) => '<li><span class="mk-li-n"><b>' + esc(U().cardName(RL().cardIdOf(l))) + '</b><small>' + esc(l.slab ? U().gradeText(l.slab.grade, l.slab.finish) : RW().text(l)) + '</small></span>' +
-        U().coins(l.price) + '<button class="btn small" data-cancel="' + esc(l.id) + '"' + (l.slab ? '' : ' data-raw="1"') + '>Cancel</button></li>').join('') + '</ul></section>';
-  }
 
   /* ---------- the board (Gandalf, 20 Dec 2026, direction B: kind tabs + chips, a bigger Today card) ----------
-     Today (Prime slab, Daily Deals, trending friend, riser) · All cards (js/app/market-all.js, -filters.js, -sheet.js) ·
-     your listings and while you were away · Track. Loose copies and slabs for sale are on each card's own page. */
+     Today (Prime slab, Daily Deals, trending friend, riser) · From players (js/app/market-from.js: every slab or raw card a
+     player put up for coins or for a trade, yours first) · All cards (js/app/market-all.js, -filters.js, -sheet.js) · Track.
+     Loose copies and slabs for sale are on each card's own page. "While you were away" is hidden (Gandalf, 21 Dec: "sounds
+     useless, hide it for now"); it was awayBlock() here, see git history. */
   const AF = () => global.MosjesMarketFilters;
   const AL = () => global.MosjesMarketAll;
   let rows = [];   // the last board's rows, for the filters (no fetch on a tap)
@@ -81,34 +71,37 @@
     if (!quiet) el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home') + '<p class="mk-loading">Loading the Market…</p></div>';
     if (ui.visit) { ui.since = U().lastVisit(Save.me().id); ui.visit = false; }   // once per visit, not on every redraw
     const st = AF().st;
-    const [board, wd, tr, stock, news, sw] = await Promise.all([M().getBoard({ grade: +st.show || 10, finish: 'normal' }), M().getWeeklyDeals(), M().getTradeOffers(), M().getStock(), M().getNews(ui.since), M().getSwaps()]);
-    const P = global.MosjesMarketPrime, prime = P ? await P.find(board, Save.me().id) : null;   // js/app/market-prime.js
+    const [board, wd, tr, stock, sw] = await Promise.all([M().getBoard({ grade: +st.show || 10, finish: 'normal' }), M().getWeeklyDeals(), M().getTradeOffers(), M().getStock(), M().getSwaps()]);
+    const P = global.MosjesMarketPrime, prime = P ? await P.find(board, Save.me().id, sw) : null;   // js/app/market-prime.js
     if (Shell.current() !== 'market') return;
     live('market', () => renderBoard(el, true));
     const p = Save.me(), now = board.now, offersNew = tr.offers.filter((o) => o.isNew).length;
     const today = { prime, deals: wd.deals, ends: wd.ends, now, cards: board.cards, trending: board.trending };
+    const from = global.MosjesMarketFrom.items(board, sw);
     rows = AF().rows(board.cards, AF().forSale(stock.stock, board.players, stock.loose));
     const keepY = global.scrollY;
     el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home') + tabs('market', offersNew, sw.fresh) + msg() +
-      global.MosjesMarketToday.html(today) +   // no Daggoe banner: he has his own Market tab (Gandalf, 21 Dec)
-      '<section class="mk-board" aria-labelledby="mk-all-h"><div class="mk-hd"><h2 id="mk-all-h">All cards</h2><small>every card in the game, slabs and loose copies on one tile</small></div>' +
+      global.MosjesMarketToday.html(today) + global.MosjesMarketFrom.html(from) +   // no Daggoe banner: he has his own Market tab (Gandalf, 21 Dec)
+      '<section class="mk-board" aria-labelledby="mk-all-h"><div class="mk-hd"><h2 id="mk-all-h">All cards</h2></div>' +
       '<div class="mk-all-a"></div><div class="mk-all-t">' + AL().tools() + '</div><div class="mk-all-b"></div></section>' +
-      '<div class="mk-pair">' + myListings(board.mine) + awayBlock(news, now) + '</div>' + global.MosjesTrackUI.strip() + '</div>';
+      global.MosjesTrackUI.strip() + '</div>';
     paintAll(el);
     if (quiet) global.scrollTo(0, keepY);
     ui.msg = '';
-    const row = el.querySelector('.mk-t-row');   // a phone swipes the deals: a redraw leaves them where they were
-    if (row) {
-      row.scrollLeft = ui.dealsX; row.onscroll = () => { ui.dealsX = row.scrollLeft; };
-      /* With the keyboard: a deal half off the screen slides in. Not on a tap: the tile would move away from the finger. */
+    /* A phone swipes the deals and From players: a redraw leaves each row where it was. With the keyboard a tile half off
+       the screen slides in; not on a tap (the tile would move away from the finger). */
+    [['.mk-t-row', 'dealsX'], ['.mk-from-row', 'fromX']].forEach(([sel, k]) => {
+      const row = el.querySelector(sel);
+      if (!row) return;
+      row.scrollLeft = ui[k] || 0; row.onscroll = () => { ui[k] = row.scrollLeft; };
       row.addEventListener('focusin', (ev) => { if (row.scrollWidth > row.clientWidth && ev.target.matches(':focus-visible')) ev.target.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
-    }
+    });
     if (!board.error) U().visited(p.id, now);
     tick(el);
     const fresh = wd.deals.filter((d) => d.isNew).map((d) => d.id);
     if (fresh.length) M().markSeen(fresh);
     const redraw = () => renderBoard(el);
-    const buy = { prime: (pr) => P.buy(pr, redraw), deal: (d) => buyDeal(d, redraw) };
+    const buy = { prime: (pr) => (pr.kind === 'trade' ? P.offer(pr) : P.buy(pr, redraw)), deal: (d) => buyDeal(d, redraw) };
     let typing = null;
     el.oninput = (ev) => {
       if (!ev.target.matches('[data-q]')) return;
@@ -117,9 +110,10 @@
     };
     el.onchange = (ev) => { if (ev.target.matches('[data-sort]')) { st.sort = ev.target.value; st.shown = 0; paintAll(el); } };
     el.onclick = (ev) => {
-      const b = ev.target.closest('[data-today],[data-trendshow],[data-kind],[data-sub],[data-tool],[data-friend],[data-clear],[data-filters],[data-more],[data-card],[data-cancel],[data-go]');
+      const b = ev.target.closest('[data-from],[data-today],[data-trendshow],[data-kind],[data-sub],[data-tool],[data-friend],[data-clear],[data-filters],[data-more],[data-card],[data-go]');
       if (!b) return;
       const d = b.dataset;
+      if (d.from) return global.MosjesMarketFrom.look(d.from, from, now, { redraw, cancel: (id, raw) => cancel(id, redraw, raw) });
       if (d.today) return global.MosjesMarketToday.look(d.today, today, buy);
       if (d.trendshow) { AF().reset({ show: st.show, sort: st.sort, friend: d.trendshow }); el.querySelector('[data-q]').value = ''; paintAll(el); return scrollToAll(el); }
       if (d.kind != null) { st.kind = d.kind; st.sub = ''; st.tool = ''; st.shown = 0; if (!AL().friendIn(rows, st.friend)) st.friend = ''; return paintAll(el); }
@@ -131,7 +125,6 @@
       if (b.hasAttribute('data-more')) { st.shown += AL().PAGE(); return paintAll(el); }
       if (d.go === 'home') return Shell.go('dashboard');
       if (d.card) { ui.card = d.card; return Shell.go('market-card'); }
-      if (d.cancel) return cancel(d.cancel, redraw, !!d.raw);
     };
   }
   /* A chip ✕ or "Clear all" (kind, subtype and sort stay). Clearing the grade the tiles price fetches the board again. */
@@ -186,7 +179,7 @@
     if (!id || !E().def(id)) return Shell.showNow('market');
     const d = E().def(id);
     if (!quiet) el.innerHTML = '<div class="shell-page market-page">' + bar(U().cardName(id), 'market') + '<p class="mk-loading">Loading…</p></div>';
-    const c = await M().getCard(id);
+    const [c, sw] = await Promise.all([M().getCard(id), M().getSwaps ? M().getSwaps() : null]);   // sw: this card's Swap posts, "For trade" (21 Dec)
     if (Shell.current() !== 'market-card') return;
     live('market-card', () => renderCard(el, true));
     const p = Save.me(), now = M().now();
@@ -215,12 +208,13 @@
       '<div class="mk-graph">' + U().spark(top.line, 320, 72) + '</div>' + bands + '</section>' +
       (all.length || !(c.loose || []).length ? '<section class="mk-forsale"><div class="mk-hd"><h2>For sale</h2><small>' + all.length + '</small></div>' +
       (all.length ? '<ul>' + all.join('') + '</ul>' : '<p class="mk-empty">Nobody is selling this card right now. Sell one of yours from the Slab Vault.</p>') + '</section>' : '') +
-      global.MosjesMarketLoose.block(c.loose) + '</div></div></div>';
+      global.MosjesMarketCardTrade.html(sw, id) + global.MosjesMarketLoose.block(c.loose) + '</div></div></div>';
     ui.msg = '';
     el.onclick = (ev) => {
-      const b = ev.target.closest('[data-go],[data-stock],[data-listing],[data-cancel],[data-lookoffer],[data-loosebuy]');
+      const b = ev.target.closest('[data-go],[data-stock],[data-listing],[data-cancel],[data-lookoffer],[data-loosebuy],[data-tradeoffer],[data-tradedown],[data-tradelook]');
       if (!b) return;
       const redraw = () => renderCard(el);
+      if ((b.dataset.tradeoffer || b.dataset.tradedown || b.dataset.tradelook) && global.MosjesMarketCardTrade.click(b, sw, redraw)) return;
       if (b.dataset.loosebuy) return global.MosjesMarketLoose.buy(global.MosjesMarketLoose.find(c.loose, b.dataset.loosebuy), redraw);
       if (b.dataset.lookoffer) {
         const [kind, oid] = b.dataset.lookoffer.split(':');
@@ -238,7 +232,7 @@
     };
   }
 
-  Shell.route('market', { render: (el) => { ui.visit = true; ui.dealsX = 0; global.MosjesMarketFilters.st.shown = 0; return renderBoard(el); }, needsPlayer: true });
+  Shell.route('market', { render: (el) => { ui.visit = true; ui.dealsX = 0; ui.fromX = 0; global.MosjesMarketFilters.st.shown = 0; return renderBoard(el); }, needsPlayer: true });
   Shell.route('market-card', { render: renderCard, needsPlayer: true });
   global.MosjesMarketScreens = { ui, live, bar, tabs, trendBanner, msg, say, buyBox, confirmBuy, open: (cardId) => { ui.card = cardId; Shell.go('market-card'); } };
 })(window, window.Shell, window.MosjesSave);
