@@ -34,9 +34,10 @@ test('the board has Today and All cards; no loose, shelf or players rows and no 
   const errors = await seeded(page);
   await expect(page.locator('.mk-today h2')).toHaveText('Today');
   await expect(page.locator('.mk-today-clock')).toContainText('New deals in');
+  await expect(page.locator('.mk-t-dhd, .mk-flag-ic.up')).toHaveCount(0);   // 21 Dec: no Daily Deals heading, no riser row
   await expect(page.locator('.mk-t-deal')).toHaveCount(3);
   await expect(page.locator('.mk-t-deal .btn, .mk-t-prime .btn')).toHaveCount(0);   // no Buy buttons on the Today card
-  for (const gone of ['.mk-loose', '.mk-shelf', '.mk-players', '.mk-banner.trend', '.mk-banner.hot', '.mk-fold'])
+  for (const gone of ['.mk-loose', '.mk-shelf', '.mk-players', '.mk-banner.trend', '.mk-banner.hot', '.mk-banner.trader', '.mk-fold'])
     await expect(page.locator('.market-page ' + gone)).toHaveCount(0);
   expect(errors).toEqual([]);
 });

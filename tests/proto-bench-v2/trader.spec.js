@@ -207,7 +207,7 @@ for (const [name, viewport, mobile] of SIZES) {
       }
       expect(errors).toEqual([]);
     });
-    test('away: no banner on Home, the Market says when he is back, and he sells nothing', async ({ page }) => {
+    test('away: no banner on Home or the Market, his tab says he is away, and he sells nothing', async ({ page }) => {
       const { errors } = await seed(page);
       await page.evaluate(async () => {
         const M = window.MarketService;
@@ -217,9 +217,10 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('.hero-copy')).toBeVisible();
       await expect(page.locator('.mk-banner.trader')).toHaveCount(0);
       await page.evaluate(() => window.Shell.go('market'));
-      await expect(page.locator('.mk-banner.trader.away')).toContainText(/Back Friday( \d+ \w+)? 18:30/);
+      await expect(page.locator('.mk-tabs')).toBeVisible();
+      await expect(page.locator('.mk-banner.trader')).toHaveCount(0);   // 21 Dec: his own tab, no banner
       await shot(page, 'trader-market-away-' + name);
-      await page.locator('.mk-banner.trader').click();
+      await page.locator('.mk-tabs a[href="#trader"]').click();
       await expect(page.locator('.tr-who')).toContainText('He is not in town');
       await expect(page.locator('.tr-big')).toContainText('day');
       await expect(page.locator('[data-pick], [data-sign]')).toHaveCount(0);
