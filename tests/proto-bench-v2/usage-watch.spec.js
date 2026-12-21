@@ -1,0 +1,50 @@
+// Bench v2: the admin's Firebase usage warning (js/app/usage-watch.js), with made-up check results. The check itself:
+// usage-watch.test.ts. Run: npx playwright test -c tests/proto-bench-v2/playwright.config.cjs proto-bench-v2/usage-watch.spec
+import { test, expect } from '@playwright/test';
+
+const URL = '/prototypes/bench-v2/index.html?local';
+const H = 3600000;
+const SHOTS = process.env.COFFEE_SHOTS;
+
+async function open(page) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(URL);
+  await page.evaluate(() => { const S = window.MosjesSave; S.reset(); S.create('Gandalf'); window.MosjesCollection.giveStarter('gamekamer'); window.Shell.showNow('dashboard'); });
+  return errors;
+}
+const show = (page, u, now) => page.evaluate(([x, n]) => window.MosjesUsageWatch.show(x, n), [u, now]);
+const NOW = Date.parse('2026-12-21T18:00:00Z');
+const ALERT = { at: NOW - 2 * H, alert: true, title: 'Reads are near the free Firebase limit',
+  lines: ['⚠ Reads: 31.000 in 12 h (62% of a free day), 33.000 today (66%)', 'Writes: 900 in 12 h (5% of a free day), 1.200 today (6%)'] };
+
+for (const [name, vp] of [['desktop 1920x1080', { width: 1920, height: 1080 }], ['phone 390', { width: 390, height: 844 }]]) {
+  test('The warning: shown when the check found something, quiet when all is well, and it says when the check stopped (' + name + ')', async ({ page }) => {
+    await page.setViewportSize(vp);
+    const errors = await open(page);
+    await show(page, { at: NOW - 2 * H, alert: false, title: 'Firebase use is normal', lines: [] }, NOW);
+    await expect(page.locator('#usage-watch')).toHaveCount(0);
+
+    await show(page, ALERT, NOW);
+    const box = page.locator('#usage-watch');
+    await expect(box).toHaveClass(/alert/);
+    await expect(box.locator('b')).toHaveText('⚠ Reads are near the free Firebase limit');
+    await expect(box.locator('small')).toHaveText(['Reads: 31.000 in 12 h (62% of a free day), 33.000 today (66%)']);   // only what is wrong
+    const r = await box.boundingBox();
+    expect(r.x).toBeGreaterThanOrEqual(0);
+    expect(r.x + r.width).toBeLessThanOrEqual(vp.width);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/usage-' + vp.width + '.png' });
+
+    await show(page, { ...ALERT, alert: false, at: NOW - 30 * H }, NOW);   // the check stopped: never silent
+    await expect(box).toHaveClass(/stale/);
+    await expect(box.locator('b')).toHaveText('The Firebase usage check last ran 30 hours ago');
+    await show(page, null, NOW);
+    await expect(box.locator('b')).toHaveText('The Firebase usage check has not run yet');
+
+    await box.locator('[data-uw-close]').click();   // OK: gone for this visit
+    await expect(box).toHaveCount(0);
+    await show(page, ALERT, NOW);
+    await expect(page.locator('#usage-watch')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+}

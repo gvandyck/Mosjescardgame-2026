@@ -95,6 +95,12 @@ service cloud.firestore {
       allow read: if true;
       allow write: if false;
     }
+    /* Our own Firebase usage check (21 Dec 2026, tools/usage/watch.cjs, every 12 hours): its last verdict, for the admin's
+       warning in the game (js/app/usage-watch.js). Only the admin reads it; only the check (a service account) writes it. */
+    match /site/usage {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
     /* closed = true is a planned break, from `from` until `opens` (database timestamps; no `from` = at once, no `opens` =
        19:45 Dutch time on 7 Dec 2026). shut = true has no end: closed until it goes off. The same as js/app/launch.js. */
     function closedBy(s) {
