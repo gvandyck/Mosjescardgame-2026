@@ -267,7 +267,7 @@
         const mine = Save.me() || {};
         if (a.topUp > (mine.coins || 0)) F.stop('You do not have that many coins.');
         if (a.more.some((id) => !(mine.slabs || []).some((s) => s.id === id))) F.stop('Pick from your own slabs.');
-        c.tx.set(offerRef(offerId), Object.assign(data(o), { ask: a, turn: 'from', askAt: c.now, ownerVault: K().vaultOf(mine, c.now) }));
+        c.tx.set(offerRef(offerId), Object.assign(data(o), { ask: a, turn: 'from', askAt: c.now, ownerVault: K().vaultOf(mine, c.now, null, a.more) }));
         return { countered: true };
       }, false);
     },

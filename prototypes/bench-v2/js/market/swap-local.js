@@ -172,7 +172,7 @@
       if (!a.slabs.length && !(a.cards && (o.cards || []).length)) return fail('Pick a slab first.');
       if (a.topUp > (p.coins || 0)) return fail('You do not have that many coins.');
       if (a.more.some((id) => !(p.slabs || []).some((s) => s.id === id))) return fail('Pick from your own slabs.');
-      Object.assign(o, { ask: a, turn: 'from', askAt: W.now(), ownerVault: K().vaultOf(p, W.now()) });
+      Object.assign(o, { ask: a, turn: 'from', askAt: W.now(), ownerVault: K().vaultOf(p, W.now(), null, a.more) });
       W.save();
       return ok({ countered: true });
     },

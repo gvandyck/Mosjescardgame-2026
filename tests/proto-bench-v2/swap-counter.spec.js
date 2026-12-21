@@ -259,3 +259,38 @@ test('sort chips on the offer screen and the counter screen', async ({ page }) =
   await expect(page.locator('#screen [data-sort]').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+// Gandalf, 21 Dec: "I'm missing the Gym". Coert has more than 60 slabs; the counter asks Gandalf's slab and gives Coert's OLDEST
+// slab on top. The list of Coert's slabs sent along with a counter holds 60, newest first: the asked one fell off, so Gandalf's
+// screen showed only the post. The slabs a counter gives must always be in it.
+test('a counter gives an old slab of a big vault: the other side sees it too, and gets it', async ({ page }) => {
+  const errors = await twoPlayers(page);
+  await page.evaluate(() => {
+    const C = window.MosjesCopies;
+    window.MosjesSave.changeMe((p) => {
+      for (let i = 0; i < 65; i++) p.slabs.push({ id: 'f' + i, cardId: 'kannetje-melk', grade: 4, finish: 'normal', holo: false, scores: C.scoresFor(4, Math.random), cert: 300 + i, at: 300 + i });
+    });
+  });
+  await upAndOffer(page);
+  await as(page, 'Coert');
+  await go(page, 'market-swap');
+  await page.locator('#screen [data-counter]').click();
+  await page.locator('#screen [data-tab=give]').click();
+  await page.locator('#screen [data-more=c2]').click();
+  await expect(page.locator('#screen [data-go-counter]')).toHaveText('Send: 2 for 1');
+  await page.locator('#screen [data-go-counter]').click();
+  await yes(page);
+  await expect(page.locator('.mk-msg')).toHaveText('Counter sent to Gandalf.');
+  await expect(page.locator('#screen .sw-offer', { hasText: 'Your counter' }).locator('figure')).toHaveCount(3);   // Coert: g1 for Gandoe + c2
+
+  await as(page, 'Gandalf');
+  await go(page, 'market-swap');
+  const card = page.locator('#screen .sw-mine', { hasText: 'Coert counters' });
+  await expect(card.locator('figure')).toHaveCount(3);   // Gandalf sees the same: g1 for Gandoe + c2
+  await page.locator('#screen [data-ask-yes]').click();
+  await yes(page);
+  await expect(page.locator('.mk-msg')).toHaveText('Swapped! It is in your vault.');
+  const s = await state(page);
+  expect(s.g.slabs).toEqual([102, 103, 104, 201, 8020]);
+  expect(errors).toEqual([]);
+});

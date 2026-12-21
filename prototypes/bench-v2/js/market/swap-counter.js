@@ -25,10 +25,15 @@
   const topUpOf = (o) => whole(o && o.topUp);
   /* Your slabs that could go into a swap now, to show the owner. ups: your own open posts; their slabs come first, marked
      up: <postId> (21 Dec: a slab that is up can be asked for too). */
-  function vaultOf(p, now, ups) {
+  /* keep: ids that must be in it whatever their age (Gandalf, 21 Dec: "I'm missing the Gym": the slabs a counter gives went
+     past the 60 newest, so the other side never saw them). They come first. */
+  function vaultOf(p, now, ups, keep) {
     const bare = (s) => { const c = clone(s); OWNERS.forEach((k) => { delete c[k]; }); return c; };
     const up = (ups || []).filter((x) => x && x.slab && (x.status || 'open') === 'open').map((x) => Object.assign(bare(x.slab), { up: x.id }));
-    return up.concat(((p && p.slabs) || []).filter((s) => !S().why(s, now)).sort((a, b) => (b.at || 0) - (a.at || 0)).map(bare)).slice(0, SHOWN);
+    const must = keep || [], free = ((p && p.slabs) || []).filter((s) => !S().why(s, now));
+    const first = must.map((id) => free.find((s) => s.id === id)).filter(Boolean);
+    const rest = free.filter((s) => must.indexOf(s.id) < 0).sort((a, b) => (b.at || 0) - (a.at || 0));
+    return first.map(bare).concat(up, rest.map(bare)).slice(0, SHOWN);
   }
   /* The owner's extra slabs wanted on top of the post: ids, at most maxSlabs - 1 (the post is one thing). */
   const ids = (l) => (Array.isArray(l) ? Array.from(new Set(l.filter((id) => typeof id === 'string'))).slice(0, S().cfg().maxSlabs - 1) : []);

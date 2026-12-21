@@ -98,8 +98,11 @@
       '<i>' + (p.offers.length ? p.offers.length + (p.offers.length === 1 ? ' offer' : ' offers') : 'No offers yet') + '</i>' +
       '<button class="btn small" data-unpost="' + esc(p.id) + '">Take back</button></article>').join('');
     const out = offers.map((o) => {
-      const a = K().askOf(o), more = theirMore(o, a && !o.agreed ? a.more : K().moreOf(o)), get = [W().thing(o.target) || o.want].concat(more);
-      const forWhat = side('You get', get, coinsOf(o.target), o.target ? 'up:' + o.target.id : null);
+      const a = K().askOf(o), wanted = a && !o.agreed ? a.more : K().moreOf(o), more = theirMore(o, wanted), get = [W().thing(o.target) || o.want].concat(more);
+      /* A counter sent before 21 Dec's fix may name an old slab of theirs that was not sent along: say so, never drop it. */
+      const unseen = wanted.length - more.length;
+      const forWhat = side('You get', get, coinsOf(o.target), o.target ? 'up:' + o.target.id : null) +
+        (unseen > 0 ? '<p class="sw-want">' + esc('+ ' + unseen + ' more of ' + o.ownerName + '’s slabs that can’t be shown here. Ask ' + o.ownerName + ' which, or Counter.') + '</p>' : '');
       if (a && !o.agreed) {
         return '<article class="glass sw-mine' + (o.askNew ? ' is-new' : '') + '"><h3>' + esc(o.ownerName) + ' counters</h3><p class="sw-want">' + esc(o.ownerName) + ' asks for</p>' +
           askBox(o, askMine(o, a), 'from') + forWhat +
