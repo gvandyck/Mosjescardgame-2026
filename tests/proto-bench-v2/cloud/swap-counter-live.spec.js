@@ -279,7 +279,7 @@ test('both sides online: I ask for his post + another slab of his, he says yes, 
 
   await go(b, 'market-swap');
   const card = b.locator('#screen .sw-offer', { hasText: 'Gandalf offers' });
-  await expect(card).toContainText('and your', { timeout: 20000 });
+  await expect(card.locator('figure')).toHaveCount(4, { timeout: 20000 });
   await b.locator('#screen [data-yes]').click();
   await yes(b);
   await expect.poll(() => certs(request, 'Coert'), { timeout: 40000 }).toEqual([101, 102]);
@@ -296,7 +296,7 @@ test('both sides in an online counter: he adds his own slab, I say yes, his game
   const all = await everywhere(request);
   expect((await call(b, 'swapCounter', offer, { slabs: ['g1', 'g2'], cards: false, coins: 0, topUp: 0, more: ['c1'] })).countered).toBe(true);
   await go(a, 'market-swap');
-  await expect(a.locator('#screen .sw-mine', { hasText: 'Coert counters' })).toContainText('and Coert’s', { timeout: 20000 });
+  await expect(a.locator('#screen .sw-mine', { hasText: 'Coert counters' }).locator('figure')).toHaveCount(4, { timeout: 20000 });
   await a.locator('#screen [data-ask-yes]').click();
   await yes(a);
   await expect(a.locator('.mk-msg')).toContainText('You said yes', { timeout: 20000 });

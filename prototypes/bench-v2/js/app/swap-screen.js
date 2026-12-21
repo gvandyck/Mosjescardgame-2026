@@ -47,19 +47,20 @@
   /* Both sides (21 Dec): the owner's extra slabs on top of the post, as the owner (own save) or the offerer (the vault shown) sees them. */
   const yourMore = (ids) => ids.map((id) => ((Save.me() && Save.me().slabs) || []).find((s) => s.id === id)).filter(Boolean);
   const theirMore = (o, ids) => ids.map((id) => K().ownerVault(o, o.target).find((s) => s.id === id)).filter(Boolean);
-  const moreRow = (list, label) => (list.length ? '<p class="sw-want">' + esc(label) + '</p><div class="sw-row">' +
-    list.map((s) => '<figure>' + slab(s, 'var(--sw-thumb)') + '<figcaption>' + words(s) + '</figcaption></figure>').join('') + '</div>' : '');
+  /* One side of a swap as full cards (Gandalf, 21 Dec: "I want to see ALL cards offered"); where: look-closer key per card. */
+  const side = (label, list, coins, where) => '<p class="sw-want">' + esc(label) + '</p><div class="sw-row">' +
+    list.map((s, i) => '<figure>' + (where && i === 0 ? look(s, where, null, 'var(--sw-thumb)') : slab(s, 'var(--sw-thumb)')) + '<figcaption>' + words(s) + '</figcaption></figure>').join('') + '</div>' + tag(coins);
   function offerCard(post, o) {
     const a = K().askOf(o), top = K().topUpOf(o), more = yourMore(a ? a.more : K().moreOf(o));
     const theirs = '<div class="sw-row">' + W().things(o).map((s, i) => '<figure>' + look(s, 'in:' + o.id + ':' + i) + '<figcaption>' + words(s) + '</figcaption></figure>').join('') + '</div>' + tag(coinsOf(o)) +
       (top ? '<p class="sw-want">and you add ' + esc(U().num(top)) + ' coins</p>' : '');
-    const forYours = '<div class="sw-for">' + look(W().thing(post), 'mine:' + post.id, null, 'var(--sw-thumb)') + '<p><span class="sw-k">for your</span>' + words(W().thing(post)) + tag(coinsOf(post)) + '</p></div>';
+    const forYours = side('You give', [W().thing(post)].concat(more), coinsOf(post), 'mine:' + post.id);
     if (a) {
-      return '<article class="glass sw-offer"><h3>Your counter to ' + esc(o.fromName) + '</h3>' + askBox(o, K().askSlabs(o, a), 'owner') + forYours + moreRow(more, 'and your') +
+      return '<article class="glass sw-offer"><h3>Your counter to ' + esc(o.fromName) + '</h3>' + askBox(o, K().askSlabs(o, a), 'owner') + forYours +
         worth([[W().thing(post)].concat(more), coinsOf(post) + a.topUp], [K().askSlabs(o, a).concat(a.cards ? (o.cards || []) : []), a.coins]) +
         '<p class="sw-want">Waiting for ' + esc(o.fromName) + '.</p><div class="sw-btns sw-one"><button class="btn big" data-no="' + esc(o.id) + '">No thanks</button></div></article>';
     }
-    return '<article class="glass sw-offer' + (o.isNew ? ' is-new' : '') + '"><h3>' + esc(o.fromName) + ' offers</h3>' + theirs + forYours + moreRow(more, 'and your') +
+    return '<article class="glass sw-offer' + (o.isNew ? ' is-new' : '') + '"><h3>' + esc(o.fromName) + ' offers</h3>' + theirs + forYours +
       worth([[W().thing(post)].concat(more), coinsOf(post) + top], [W().things(o), coinsOf(o)]) +
       '<div class="sw-btns sw-three"><button class="btn big" data-no="' + esc(o.id) + '">No thanks</button><button class="btn big" data-counter="' + esc(o.id) + '">Counter</button>' +
       '<button class="btn primary big" data-yes="' + esc(o.id) + '">Swap</button></div></article>';
@@ -98,7 +99,7 @@
       '<button class="btn small" data-unpost="' + esc(p.id) + '">Take back</button></article>').join('');
     const out = offers.map((o) => {
       const a = K().askOf(o), more = theirMore(o, a && !o.agreed ? a.more : K().moreOf(o)), get = [W().thing(o.target) || o.want].concat(more);
-      const forWhat = '<p class="sw-want">for ' + esc(U().cardName(o.want.cardId) + ' · ' + grade(o.want) + plus(coinsOf(o.target))) + '</p>' + moreRow(more, 'and ' + o.ownerName + '’s');
+      const forWhat = side('You get', get, coinsOf(o.target), o.target ? 'up:' + o.target.id : null);
       if (a && !o.agreed) {
         return '<article class="glass sw-mine' + (o.askNew ? ' is-new' : '') + '"><h3>' + esc(o.ownerName) + ' counters</h3><p class="sw-want">' + esc(o.ownerName) + ' asks for</p>' +
           askBox(o, askMine(o, a), 'from') + forWhat +

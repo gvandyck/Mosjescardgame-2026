@@ -86,7 +86,7 @@ test('his Gandoe for 3 of my slabs + 500 coins: he counters, I say yes, everythi
   await go(page, 'market-swap');
   const card = page.locator('#screen .sw-mine', { hasText: 'Coert counters' });
   await expect(card).toContainText('You add 500 coins');
-  await expect(card.locator('figure')).toHaveCount(3);
+  await expect(card.locator('figure')).toHaveCount(4);   // the 3 asked + his Gandoe: every card shows
   if (SHOTS) { await page.setViewportSize({ width: 1920, height: 1080 }); await card.scrollIntoViewIfNeeded(); await shot(page, 'swap-counter-1-asked'); await page.setViewportSize({ width: 390, height: 844 }); }
   await page.locator('#screen [data-ask-yes]').click();
   await expect(page.locator('.mk-confirm')).toContainText('You give');
@@ -186,12 +186,12 @@ test('both sides: I offer 3 of mine for his DJ 8020 + his other slab, he says ye
   await expect(page.locator('.mk-confirm')).toContainText('You want');
   await yes(page);
   await expect(page.locator('.mk-msg')).toContainText('Offer sent');
-  await expect(page.locator('#screen .sw-mine')).toContainText('and Coert’s');
+  await expect(page.locator('#screen .sw-mine figure')).toHaveCount(5);   // my 3 + his 2, all as cards
 
   await as(page, 'Coert');
   await go(page, 'market-swap');
   const card = page.locator('#screen .sw-offer', { hasText: 'Gandalf offers' });
-  await expect(card).toContainText('and your');
+  await expect(card.locator('figure')).toHaveCount(5);
   await page.locator('#screen [data-yes]').click();
   await yes(page);
   const s = await state(page);
@@ -221,7 +221,7 @@ test('both sides in a counter: he adds his own slab, I say yes', async ({ page }
   await as(page, 'Gandalf');
   await go(page, 'market-swap');
   const card = page.locator('#screen .sw-mine', { hasText: 'Coert counters' });
-  await expect(card).toContainText('and Coert’s');
+  await expect(card.locator('figure')).toHaveCount(4);   // asked g1 + g2, you get his Gandoe + c2
   await page.locator('#screen [data-ask-yes]').click();
   await yes(page);
   await expect(page.locator('.mk-msg')).toHaveText('Swapped! It is in your vault.');
