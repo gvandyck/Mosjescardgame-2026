@@ -12,7 +12,6 @@
 .mk-today-hd { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .mk-today-hd h2 { margin: 0; font: 800 24px/1.1 var(--font-head); }
 .mk-today-hd small { color: var(--ui-muted); font-size: 13.5px; }
-.mk-today-clock { margin-left: auto; align-self: center !important; }
 .mk-today-body { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .mk-today-body { grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr); gap: 30px; align-items: center; } .mk-today-body.no-prime { grid-template-columns: minmax(0, 1fr); } }
 .mk-t-prime, .mk-t-deal { all: unset; box-sizing: border-box; cursor: pointer; border-radius: var(--r-panel); color: var(--ui-text); }
@@ -27,9 +26,8 @@
 .mk-t-info small { color: var(--ui-muted); font-size: 13.5px; }
 .mk-t-big .mk-price { font-size: 26px; } .mk-t-big .mk-coin { width: 24px; height: 24px; }
 /* Daily Deals: three equal columns, the same rows, so everything lines up; a phone swipes (the third peeks in) */
+.mk-today-clock { margin-left: auto; align-self: center !important; }
 .mk-t-deals { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.mk-t-dhd { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0; }
-.mk-t-dhd small { color: var(--ui-muted); font-size: 12.5px; }
 .mk-t-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(124px, 41%); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
   overscroll-behavior-x: contain; margin: 0 -18px; padding: 4px 18px 8px; scroll-padding: 0 18px; }
 .mk-t-row::-webkit-scrollbar { display: none; }

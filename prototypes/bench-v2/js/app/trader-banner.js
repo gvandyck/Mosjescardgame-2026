@@ -1,5 +1,5 @@
 /* Bench v2: the way in to the Weekend Trader (#trader): the alert bar (css/alert-bar.css) on Home while he is in town,
-   and on the Market always (away: when he is back). MosjesTraderBanner.html(always) → the bar, or ''. */
+   (not on the Market since 21 Dec: he has his own Market tab). MosjesTraderBanner.html(always) → the bar, or ''. */
 (function (global) {
   'use strict';
   function html(always) {

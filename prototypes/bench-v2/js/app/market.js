@@ -90,7 +90,7 @@
     rows = AF().rows(board.cards, AF().forSale(stock.stock, board.players, stock.loose));
     const keepY = global.scrollY;
     el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home') + tabs('market', offersNew, sw.fresh) + msg() +
-      global.MosjesTraderBanner.html(true) + global.MosjesMarketToday.html(today) +
+      global.MosjesMarketToday.html(today) +   // no Daggoe banner: he has his own Market tab (Gandalf, 21 Dec)
       '<section class="mk-board" aria-labelledby="mk-all-h"><div class="mk-hd"><h2 id="mk-all-h">All cards</h2><small>every card in the game, slabs and loose copies on one tile</small></div>' +
       '<div class="mk-all-a"></div><div class="mk-all-t">' + AL().tools() + '</div><div class="mk-all-b"></div></section>' +
       '<div class="mk-pair">' + myListings(board.mine) + awayBlock(news, now) + '</div>' + global.MosjesTrackUI.strip() + '</div>';
