@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOSJES: Two new finishes</title>
+<meta name="claude:search" content="Prototype of two new card finishes for the MOSJES card game, Frosty and Bolle Kijk, on the live game's own card code. Tilt a big card, turn over a pulled card to see its glow, and see both finishes in a collection row and as graded slabs. Dark game look.">
+<link rel="stylesheet" href="css/mosjes-ui.css">
+<link rel="stylesheet" href="css/screens/packs.css">
+<link rel="stylesheet" href="css/screens/slabs.css">
+<link rel="stylesheet" href="css/finish.css">
+<link rel="stylesheet" href="css/holo.css">
+<link rel="stylesheet" href="css/fx-core.css">
+<link rel="stylesheet" href="css/fx-pull.css">
+<link rel="stylesheet" href="css/fx-foil.css">
+<link rel="stylesheet" href="css/finish-dubbel.css">
+<link rel="stylesheet" href="css/slab-labels.css">
+<link rel="stylesheet" href="css/borderless.css">
+<link rel="stylesheet" href="css/finish-frosty.css">
+<link rel="stylesheet" href="css/finish-bolle.css">
+<link rel="stylesheet" href="css/finish-new-extras.css">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:auto;overflow-x:clip}
+body{display:block;margin:0;background:radial-gradient(ellipse 90% 420px at 50% 0,rgba(190,30,44,.24),transparent 75%),var(--ui-bg-base);color:var(--ui-text);font:16px/1.55 var(--font-body)}
+h1,h2,h3{font-family:var(--font-head);margin:0;line-height:1.1}
+.wrap{max-width:1200px;margin:0 auto;padding:30px 20px}
+.fin{padding-block:34px 44px}
+.f-frosty{background:linear-gradient(180deg,rgba(40,110,180,.34),rgba(20,50,95,.12))}
+.f-bolle{background:linear-gradient(180deg,rgba(110,55,210,.32),rgba(60,30,110,.12))}
+.sg button{box-shadow:none}
+.top{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:26px 48px;align-items:start}
+.top h2{font-size:clamp(30px,4.6vw,44px)}
+.big{--cw:100cqi;container-type:inline-size;touch-action:pan-y}
+.big .holo-host,.big .holo-3d,.cell .holo-host{width:100%}
+.side{display:flex;flex-direction:column;gap:20px}
+.side p{margin:0;color:var(--ui-muted);max-width:60ch}
+.sg{display:flex;flex-wrap:wrap;gap:8px}
+.sg button,.th button{border:0;cursor:pointer;color:var(--ui-text);background:rgba(255,255,255,.1)}
+.sg button{font:700 14.5px/1 var(--font-head);min-height:44px;padding:0 16px;border-radius:14px}
+.sg [aria-pressed=true]{background:var(--ui-accent);color:#08110c}
+.sg [aria-pressed=true]::before{content:"✓ "}
+.th{display:grid;grid-template-columns:repeat(6,minmax(0,56px));gap:8px}
+.th button{padding:0;aspect-ratio:5/7;border-radius:7px;overflow:hidden;opacity:.6}
+.th [aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px var(--ui-accent)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.two{display:grid;grid-template-columns:200px minmax(0,1fr);gap:30px;align-items:center}
+.pull{position:relative;isolation:isolate;list-style:none;margin:0;padding:0}
+.pull .rcard{width:100%}
+.lines{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.say{font:700 17px/1.3 var(--font-head);min-height:1.3em;color:var(--ui-text)!important}
+.more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:36px;align-items:start}
+.more h3{font-size:17px;margin-bottom:14px}
+.cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cell{container-type:inline-size}
+.slabs{display:flex;gap:26px;flex-wrap:wrap}
+@media(max-width:860px){.top,.more{grid-template-columns:minmax(0,1fr)}.top>.big{width:min(100%,320px);justify-self:center}.top h2{order:-1}.two{grid-template-columns:150px minmax(0,1fr);gap:22px}.slabs{gap:14px}}
+</style>
+</head>
+<body>
+<!-- For index.html and cards.html, once, right after <body>. Used by css/finish-bolle.css. It never changes, so a phone draws it once. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bolle-wobble" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="4" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G" result="d"/>
+  <feColorMatrix in="d" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset in="r" dx="1.5" result="ro"/>
+  <feColorMatrix in="d" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="c"/><feOffset in="c" dx="-1.5" result="co"/>
+  <feBlend in="ro" in2="co" mode="screen"/></filter></svg>
+<header class="wrap"><h1 style="font-size:clamp(26px,4vw,36px)">Two new finishes</h1></header>
+<main id="out"></main>
+<script src="js/data.js"></script>
+<script src="js/mosjes-cards.js"></script>
+<script src="js/holo.js"></script>
+<script src="js/slab-look.js"></script>
+<script>
+{
+  const H = window.MosjesHolo, R = window.MosjesCards, L = window.MosjesSlabLook, C = window.CARDS;
+  const FINS = [
+    { id: 'frosty', name: 'Frosty', note: 'Ice grows in from the edges. Each ice plate flashes at its own tilt. Frosty Booster only.', say: (n) => 'Brrr… Frosty! ✦ ' + n,
+      cards: ['chris-beatmaker', 'coert-tech-savant', 'cless-grinder', 'jisca-maestro', 'parkour-west', 'viannapoes'] },
+    { id: 'bolle', name: 'Bolle Kijk', note: 'One patch of the art swells and shrinks, and follows your finger. Substance cards only, digital only.', say: (n) => 'Wait… is that card growing? Bolle Kijk! ✦ ' + n,
+      cards: ['dikke-jonko', 'tikker', 'malibu-cola', 'pot-of-weed', 'grammetje-pieter', 'coerts-bong'] }
+  ];
+  const face = (d, fin, anim, w) => R.renderCard(d, { art: d.art, width: w || '100cqi', finish: fin, anim });
+  const AURA = '<div class="pull-swirl"><i></i></div><div class="pull-halo"></div>';
+  const slab = (d, fin, g, cert) => '<div class="mslab ' + (g === 10 ? 'g10' : 'g7') + ' ' + L.cls(fin, g) + '" style="--sw:min(215px,40vw)"><div class="mslab-label">' + L.mark() +
+    '<div class="sl-text"><b>' + L.kicker(fin) + '</b><span class="sl-name">' + L.name(d.name) + '</span><small>' + cert + '</small></div>' +
+    '<div class="sl-grade"><span class="num">' + g + '</span><small>' + (g === 10 ? 'PERFECT' : 'NEAR MINT') + '</small></div></div>' +
+    '<div class="mslab-well"><div class="sfoil">' + face(d, fin, true, 'calc(var(--sw) - 2 * var(--slab-pad))') + '</div></div>' + H.caseGlare() + '</div>';
+
+  FINS.forEach((f) => {
+    const el = document.createElement('section'); el.className = 'fin f-' + f.id;
+    el.innerHTML = '<div class="wrap" style="padding-block:0"><div class="top"><div class="big"></div><div class="side"><h2>' + f.name + '</h2><p>' + f.note + '</p>' +
+      '<div class="sg"><button data-n="0" aria-pressed="true">' + f.name + '</button><button data-n="1" aria-pressed="false">Normal</button></div>' +
+      '<div class="th">' + f.cards.map((id, i) => '<button data-c="' + i + '" aria-label="' + C[id].name + '" aria-pressed="' + !i + '"><img src="' + C[id].art + '" alt=""></button>').join('') + '</div>' +
+      '<div class="two"><div class="rslot pull"></div><div class="lines"><h3>Pull it from a pack</h3><p class="say" aria-live="polite"></p><div class="sg"><button data-again>Turn it over</button></div></div></div></div></div>' +
+      '<div class="more"><div><h3>In your collection</h3><div class="cells">' + f.cards.slice(1, 5).map((id, i) => '<div class="cell">' + H.card(face(C[id], f.id).replace('class="mc', 'style="--shim-delay:-' + i * 1.7 + 's" class="mc shim').replace(/style="(--shim[^"]*)" class="([^"]*)" style="/, 'class="$2" style="$1;'), id) + '</div>').join('') + '</div></div>' +
+      '<div><h3>As a slab</h3><div class="slabs">' + H.wrap(slab(C[f.cards[0]], f.id, 8, 'OBBY-SAMPLE'), { cls: 'slab-hl' }) + H.wrap(slab(C[f.cards[1]], f.id, 10, 'OBBY-SAMPLE'), { cls: 'slab-hl' }) + '</div></div></div></div>';
+    document.getElementById('out').append(el);
+    const q = (s) => el.querySelector(s); let cur = 0, normal = false;
+    const press = (sel, b) => el.querySelectorAll(sel).forEach((x) => x.setAttribute('aria-pressed', x === b));
+    const big = () => { q('.big').innerHTML = H.card(face(C[f.cards[cur]], normal ? 'normal' : f.id, !normal), 'big'); };
+    function reset() {
+      const d = C[f.cards[cur]];
+      q('.pull').className = 'rslot pull'; q('.say').textContent = ''; q('[data-again]').textContent = 'Turn it over';
+      q('.pull').innerHTML = '<button class="rcard" aria-label="Face-down card"><span class="flip"><span class="face front">' + H.card(face(d, f.id, true), 'p') + '</span><span class="face back"><img src="' + H.BACK_SRC + '" alt=""></span></span></button>';
+      q('.rcard').onclick = turn;
+    }
+    function turn() {
+      const s = q('.pull'); if (q('.rcard').classList.contains('up')) return;
+      q('.rcard').classList.add('up'); s.classList.add('pfx-lit');
+      const a = document.createElement('div'); a.className = 'pull-aura pull-' + f.id; a.innerHTML = AURA; s.prepend(a);
+      q('.say').textContent = f.say(C[f.cards[cur]].name); q('[data-again]').textContent = 'Again';
+    }
+    el.addEventListener('click', (e) => {
+      const n = e.target.closest('[data-n]'), c = e.target.closest('[data-c]');
+      if (n) { normal = n.dataset.n === '1'; press('[data-n]', n); big(); }
+      if (c) { cur = +c.dataset.c; press('[data-c]', c); big(); reset(); }
+      if (e.target.closest('[data-again]')) { if (q('.rcard').classList.contains('up')) reset(); else turn(); }
+    });
+    big(); reset();
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+/* The "Bolle Kijk" finish (metamorphopsia: things look the wrong size in one patch). Digital only, substance cards only.
+   One round patch of the art swells up, then shrinks, and follows the light. Three rings of the same art, each a bit more
+   zoomed, make a lens; an SVG filter (#bolle-wobble, in the page) bends its lines and splits red and cyan a little.
+   Drawn by js/mosjes-cards.js (FINISH.bolle) inside .art, under the fades: text stays sharp. Uses --dzx / --dzy (js/holo.js). */
+:root {
+  --bk-up: .26;            /* how much the middle swells (.26 = 126%): strength "Medium" */
+  --bk-down: -.2;          /* how much it shrinks */
+  --dur-bk: 2600ms;        /* big to small */
+  --dur-bk-in: 500ms; --bk-in-delay: 450ms;
+}
+.mc .art .bk { --x: calc((var(--dzx, .1) + 1) * 50%); --y: calc((var(--dzy, -.2) + 1) * 50%);
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  -webkit-mask: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) - 1.5em), transparent var(--r));
+          mask: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) - 1.5em), transparent var(--r)); }
+.mc .art .bk b { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat;
+  transform-origin: var(--x) var(--y); scale: calc(1 + var(--bk-up) * var(--p)); }
+.bk-1 { --r: 9em; --p: .34; } .bk-2 { --r: 7.4em; --p: .68; } .bk-3 { --r: 5.8em; --p: 1; }   /* em: a card is 27.5em wide */
+
+:is(.mc.anim, .mc.shim, .holo-3d.live .mc).fin-bolle .bk b { animation: bk-breathe var(--dur-bk) ease-in-out var(--shim-delay, 0s) infinite alternate; }
+@keyframes bk-breathe { from { scale: calc(1 + var(--bk-up) * var(--p)); } to { scale: calc(1 + var(--bk-down) * var(--p)); } }
+/* the bent lines + colour split: only on the one card you look at (a filter costs too much on a whole grid) */
+:is(.mc.anim, .holo-3d.live .mc).fin-bolle .bk b { filter: url(#bolle-wobble); }
+.mc.shim.fin-bolle .art::after { content: none; }
+
+/* Pack opening: the card turns over normal, then the patch comes up. */
+.rcard.up .mc.fin-bolle .bk { animation: bk-in var(--dur-bk-in) ease-out var(--bk-in-delay) backwards; }
+@keyframes bk-in { from { opacity: 0; } }
+
+html[data-anim=off] .mc .art :is(.bk, .bk b) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .mc .art :is(.bk, .bk b) { animation: none !important; } }

@@ -1,0 +1,116 @@
+/* Bench v2: styles for screen 6 (Pack opening), the Eclipse booster rip (Gandalf's brief, 29 Nov 2026). In the style guide as component "PackOpening".
+   Uses the pack face (css/eclipse.css), coins and rarity tags (store.css) and the holo effect (css/holo.css). */
+.packs-page { gap: 14px; min-height: 100vh; min-height: 100dvh; }
+
+.stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; position: relative; text-align: center; }
+.stage .hint b { display: block; font: 700 16px/1.3 var(--font-head); }
+.stage .hint small { display: block; margin-top: 4px; color: var(--ui-muted); font-size: 13px; }
+.pick { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.pick .chip { min-height: 44px; cursor: pointer; }
+.rip-status { margin: 0; min-height: 1.4em; font: 700 14px/1.4 var(--font-head); color: var(--ui-text); }
+.ripgo { min-width: 200px; min-height: 48px; }
+
+/* Sealed: two copies of the pack (body + flap), the face-down stack inside. Dragging must not scroll the page. */
+.rip-stage { touch-action: none; }
+.rip-pack.big { --pw: min(62vw, 240px, 47vh * 300 / 520); aspect-ratio: 300 / 520; cursor: grab; }
+.rip-pack.dragging { cursor: grabbing; }
+.rip-piece { position: absolute; inset: 0; will-change: clip-path, transform; }
+.rip-body { z-index: 2; }
+.rip-flap { z-index: 3; }
+.rip-piece .ep { position: absolute; inset: 0; height: 100%; }
+.rip-edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.rip-edge path { fill: none; stroke: #e9eaf6; stroke-width: 1.5; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: var(--rip-dash, 100); }
+.rip-edge path.glow { stroke: #C3C7CF; stroke-opacity: .5; stroke-width: 4.5; }
+.rip-stack { position: absolute; z-index: 1; left: 8%; width: 84%; top: 14%; aspect-ratio: 5 / 7; transition: transform .8s ease-out; }
+.rip-stack.up { transform: translateY(-46%); }
+.rip-stack.now { transition: none; }
+.rip-sc { position: absolute; inset: 0; transform: translate(calc(var(--i) * .5%), calc(var(--i) * -.6%)); border-radius: 5.45% / 3.9%; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.55); }
+.rip-sc img { display: block; width: 100%; height: 100%; }
+.rip-flap.fly { transition: transform .8s cubic-bezier(.2,.7,.3,1), opacity .65s linear .15s; opacity: 0; }
+.rip-pack.drop { transition: transform .65s cubic-bezier(.5,0,.75,0), opacity .65s ease-in; transform: translateY(80%) rotate(-4deg); opacity: 0; pointer-events: none; }
+
+/* Reveal row: lowest rarity first, face down; tap to flip. Glows while face down (PACKS-UPDATE 30 Nov): none for Common and Uncommon,
+   gold for a Rare, a pastel shimmer for a Holo copy, a rainbow for a Confetti copy (the finish wins over the rarity). */
+.stage.reveal { justify-content: flex-start; }
+.haul-wrap { display: flex; flex-direction: column; gap: 14px; flex: 1; width: 100%; }
+.haul-wrap .sub { color: var(--ui-muted); font-size: 13px; text-align: center; min-height: 1.2em; margin: 0; }
+.rrow { list-style: none; margin: 0 auto; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; }
+.rslot { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; container-type: inline-size; }
+.rcard { all: unset; position: relative; z-index: 3; isolation: isolate; display: block; width: 100%; aspect-ratio: 5 / 7; cursor: pointer; perspective: 1100px; border-radius: 5.45% / 3.9%; }
+.rcard.up { cursor: zoom-in; }   /* a flipped card opens the close-up */
+.rcard:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 5px; }
+.rcard .flip { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(180deg); transition: transform .7s cubic-bezier(.34,1.42,.55,1); }
+.rcard.up .flip { transform: rotateY(0deg); }
+.rcard .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.rcard .face.back { transform: rotateY(180deg); border-radius: 5.45% / 3.9%; overflow: hidden; }
+.rcard .face.back img { display: block; width: 100%; height: 100%; }
+.rcard .face.front .holo-host { width: 100%; }
+.rcard .mc { --cw: 100cqi; }
+@keyframes glowpulse { 50% { transform: scale(1.06); } }
+@keyframes glowhue { from { filter: blur(14px) hue-rotate(0deg); } to { filter: blur(14px) hue-rotate(360deg); } }
+/* Gandalf, 30 Nov: the glow was too much, so these stay at about half the design's strength (Rare ~75, Holo ~70, Confetti ~85 %),
+   tighter round the card. Colours and motion are the design's. */
+.rglow { position: absolute; z-index: -1; inset: -4%; border-radius: 10%; filter: blur(10px); pointer-events: none; transition: opacity .5s ease-out; }
+.gl-rainbow .rglow { background: conic-gradient(#ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff, #ff5fc4); opacity: .43; animation: glowhue 8s linear infinite, glowpulse 2.4s ease-in-out infinite; }
+.gl-gold .rglow { background: linear-gradient(160deg, #ffe9a8, #f5b301 50%, #d97706); opacity: .38; animation: glowpulse 2.4s ease-in-out infinite; }
+.gl-holo .rglow { background: conic-gradient(#ffffff, #ffd6f0, #d6ecff, #e2ffe0, #f0dcff, #fff4cf, #ffffff); opacity: .35; animation: glowhue 6s linear infinite, glowpulse 2.4s ease-in-out infinite; }
+.rcard.up .rglow { opacity: 0; animation: none; }
+.rinfo { margin: 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: 12.5px; }
+.newtag { font: 800 12px/1 var(--font-head); letter-spacing: .08em; color: var(--ui-accent); }
+.dupe { font: 800 12px/1 var(--font-head); color: var(--ui-muted); }
+.reveal-act { display: flex; flex-direction: column; gap: 12px; margin-top: auto; }
+.slabcta { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; border-color: var(--rar-rare); }
+.slabcta p { flex: 1; font-size: 13px; line-height: 1.4; text-align: left; }
+.slabcta p b { color: var(--rar-rare); }
+.haul-act { display: flex; gap: 10px; }
+.haul-act .btn { flex: 1; min-height: 54px; font-size: 16px; flex-direction: column; gap: 4px; }
+.haul-act .btn small { font: 600 12px/1 var(--font-body); opacity: .75; }
+.haul-wrap.sold .rcard, .haul-wrap.sold .rinfo { opacity: .35; filter: grayscale(.6); transition: opacity .4s, filter .4s; }
+/* Three buttons since "Sell cards" (20 Dec): on a phone each label stays on one line. */
+@media (max-width: 520px) { .haul-act { gap: 8px; } .haul-act .btn { flex: 1 1 auto; font-size: 14px; padding: 0 8px; white-space: nowrap; } }
+@media (max-width: 380px) { .haul-act { gap: 6px; } .haul-act .btn { font-size: 13px; padding: 0 6px; } }
+.empty-packs { padding: 24px 18px; display: flex; flex-direction: column; gap: 12px; text-align: center; margin: auto 0; }
+.empty-packs p { color: var(--ui-muted); }
+
+/* Reduced motion: no hint animation; the finish, deal and flips are instant; glows are static. */
+@media (prefers-reduced-motion: reduce) {
+  .rglow, .gl-holo .rglow, .gl-gold .rglow, .gl-rainbow .rglow { animation: none; }
+  .rcard .flip, .rip-stack, .rip-flap.fly, .rip-pack.drop, .rglow { transition: none; }
+}
+
+@media (min-width: 1100px) {
+  .packs-page { max-width: 1240px; }
+  .rip-pack.big { --pw: min(320px, 58vh * 300 / 520); }
+  .stage .hint b { font-size: 20px; }
+  .rip-status { font-size: 16px; }
+  /* Gandalf, 30 Nov: card text was too small to read. The row now fills the screen width, capped so a card is
+     at most ~60% of the screen height (5 cards: at 1920x1080 each is ~330 px wide instead of ~190 px). */
+  .packs-page:has(.rrow) { max-width: 1840px; }
+  /* --n = cards in this pack (5 booster, 3 free daily): the row is n cards wide and centred. */
+  .rrow { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 24px; width: 100%; max-width: min(1800px, calc(60vh * 5 / 7 * var(--n, 5) + 24px * (var(--n, 5) - 1))); }
+  .rrow + * { margin-top: 18px; } /* keep the status line clear of the last card's glow */
+  .rinfo { font-size: 15px; }
+  .haul-wrap { justify-content: center; }
+  .haul-wrap .sub { font-size: 16px; }
+  .reveal-act { width: 100%; max-width: 640px; margin: 8px auto 0; }
+}
+
+/* The Auto button (js/app/pack-auto.js): one place on every step. Phone: right under the header, the haul's count line
+   shares its row. Desktop: in the middle of the title row, so it takes no height. */
+.packs-page { position: relative; }
+.packs-body { display: contents; }
+.packs-page .open-hd { order: -2; }
+.pack-auto { order: -1; display: flex; justify-content: flex-end; height: 44px; }
+.pack-auto .btn { min-width: 92px; position: relative; z-index: 4; }
+.pack-auto:has(.btn[hidden]) { display: none; }
+@media (max-width: 1099px) {
+  #screen .packs-page .open-hd { min-height: 74px; box-sizing: border-box; }   /* the haul's height: nothing below it jumps */
+  .packs-page .haul-wrap { margin-top: -58px; }
+  .packs-page .haul-wrap .sub { display: flex; align-items: center; min-height: 44px; padding: 0 104px 0 4px; text-align: left; }
+}
+@media (min-width: 1100px) {
+  .pack-auto { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); }
+}
+@media (max-width: 1099px) and (max-height: 800px) {
+  .rip-pack.big { --pw: min(62vw, 240px, 40vh * 300 / 520); }   /* a small phone with every booster: Rip it open stays above the menu */
+}

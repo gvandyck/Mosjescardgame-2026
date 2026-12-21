@@ -1,0 +1,23 @@
+/* Bench v2: holo inspect effect (js/holo.js). Light layers read the CSS variables the springs set:
+   --mx --my light position, --bx --by holo position, --sx sweep position, --o light opacity; --holo-k = HOLO_STRENGTH. */
+.holo-host { display: block; width: fit-content; position: relative; }
+.holo-3d { display: block; position: relative; transform-style: preserve-3d; will-change: transform; }
+.holo-3d > .mc { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+
+/* Glare: every card, follows the pointer. Soft, no white hotspot (design package 30 Nov: the .glare in card-face.css). */
+.mc .hl-glare, .hl-glare.hl-case { position: absolute; inset: 0; z-index: 6; border-radius: inherit; pointer-events: none; mix-blend-mode: soft-light; opacity: var(--o, 0);
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.08), rgba(255,255,255,0) 45%); }
+/* A slab's clear case keeps the stronger plastic glare (29 Nov); the soft one is for the printed card. */
+.hl-glare.hl-case { mix-blend-mode: overlay; background: radial-gradient(farthest-corner circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.8) 0, rgba(255,255,255,.25) 22%, rgba(0,0,0,.45) 95%); }
+/* The finishes themselves (Holo, Confetti) are in css/finish.css. */
+
+/* Slabs tilt as one object (case + label + card); the glare sits on the case, above everything in it. */
+.hl-glare.hl-case { z-index: 8; }
+.holo-3d > .slab { position: relative; }
+.slab-hl { touch-action: none; }   /* a finger on the slab tilts it; scroll beside it */
+
+/* Where cards tilt. The hand scrolls sideways with a finger, so it only tilts with a mouse;
+   the sheet card tilts with a sideways finger drag and still scrolls up and down. */
+.panel .cardwrap .holo-host { touch-action: pan-y; }
+.coll-view .holo-host { touch-action: none; cursor: pointer; }
+.coll-grid .cell-btn.hl-away { visibility: hidden; }
