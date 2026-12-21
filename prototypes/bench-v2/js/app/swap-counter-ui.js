@@ -39,6 +39,13 @@
       esc(U().cardName(c.cardId) + ', raw card, ' + (st.cards ? 'in' : 'left out')) + '">' + UI().slab(c, 'var(--tr-pk)') + (st.cards ? '<b class="sw-count">✓</b>' : '') +
       '<span class="sw-n">' + esc(U().cardName(c.cardId)) + '</span><small class="sw-why">' + esc(UI().grade(c)) + '</small></button>').join('');
   }
+  /* What the picks are worth next to the slab up, with the coins as they stand (js/app/swap-worth.js). */
+  function worth() {
+    const o = st.offer, V = global.MosjesSwapWorth, owner = st.side === 'owner';
+    const picks = st.ids.map((id) => choices().find((x) => x.s.id === id)).filter(Boolean).map((x) => x.s).concat(st.cards ? (o.cards || []) : []);
+    const picked = V.sum(picks, W().coinsOf(o)), up = V.sum([W().thing(st.post)], W().coinsOf(st.post) + K().topUpOf(o));
+    return owner ? V.line(up, picked) : V.line(picked, up);
+  }
   function render(el) {
     if (!st) return Shell.go('market-swap');
     st.el = el;
@@ -49,7 +56,7 @@
     el.innerHTML = '<div class="shell-page market-page swap-page">' + global.MosjesHead.bar({ title: 'Counter offer', back: 'market-swap', cls: 'slab-bar mk-bar', coins: Save.me().coins }) +
       (st.msg ? '<p class="mk-msg" role="status">' + esc(st.msg) + '</p>' : '') + target + '<p class="sw-want">' + esc(intro) + '</p>' +
       '<div class="tr-vault">' + cardTiles() + choices().map(tile).join('') + '</div>' +
-      '<div class="glass tr-foot"><button class="btn primary big" data-go-counter' + (n && !st.busy ? '' : ' disabled') + '>' +
+      '<div class="glass tr-foot">' + worth() + '<button class="btn primary big" data-go-counter' + (n && !st.busy ? '' : ' disabled') + '>' +
       (st.busy ? 'One moment…' : n ? 'Ask for ' + (n === 1 ? 'this' : 'these ' + n) : 'Pick 1 to ' + most()) + '</button></div></div>';
     el.onclick = (ev) => click(el, ev);
   }

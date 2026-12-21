@@ -30,6 +30,9 @@
   const look = (s, where, label, w) => (raw(s) ? slab(s, w) : '<button class="mk-look-btn" data-look="' + esc(where) + '" aria-label="' + esc('Look closer: ' + (label || U().cardName(s.cardId))) + '">' + slab(s, w) + '</button>');
   /* The name and grade under a slab. Their own classes: a slab's label has its own <b>, <span> and <small>. */
   const words = (s) => '<b class="sw-n">' + esc(U().cardName(s.cardId)) + '</b><small class="sw-g">' + esc(grade(s)) + '</small>';
+  const V = () => global.MosjesSwapWorth;
+  /* The worth meter (js/app/swap-worth.js): give and get are [things, coins]. */
+  const worth = (give, get) => V().line(V().sum(give[0], give[1]), V().sum(get[0], get[1]));
   const head = (title, small) => '<div class="mk-hd"><h2>' + title + '</h2>' + (small ? '<small>' + small + '</small>' : '') + '</div>';
 
   /* ---------- offers on your slabs ---------- */
@@ -48,9 +51,11 @@
     const forYours = '<div class="sw-for">' + look(W().thing(post), 'mine:' + post.id, null, 'var(--sw-thumb)') + '<p><span class="sw-k">for your</span>' + words(W().thing(post)) + tag(coinsOf(post)) + '</p></div>';
     if (a) {
       return '<article class="glass sw-offer"><h3>Your counter to ' + esc(o.fromName) + '</h3>' + askBox(o, K().askSlabs(o, a), 'owner') + forYours +
+        worth([[W().thing(post)], coinsOf(post) + a.topUp], [K().askSlabs(o, a).concat(a.cards ? (o.cards || []) : []), a.coins]) +
         '<p class="sw-want">Waiting for ' + esc(o.fromName) + '.</p><div class="sw-btns sw-one"><button class="btn big" data-no="' + esc(o.id) + '">No thanks</button></div></article>';
     }
     return '<article class="glass sw-offer' + (o.isNew ? ' is-new' : '') + '"><h3>' + esc(o.fromName) + ' offers</h3>' + theirs + forYours +
+      worth([[W().thing(post)], coinsOf(post) + top], [W().things(o), coinsOf(o)]) +
       '<div class="sw-btns sw-three"><button class="btn big" data-no="' + esc(o.id) + '">No thanks</button><button class="btn big" data-counter="' + esc(o.id) + '">Counter</button>' +
       '<button class="btn primary big" data-yes="' + esc(o.id) + '">Swap</button></div></article>';
   }
@@ -90,13 +95,15 @@
       const a = K().askOf(o), forWhat = '<p class="sw-want">for ' + esc(U().cardName(o.want.cardId) + ' · ' + grade(o.want) + plus(coinsOf(o.target))) + '</p>';
       if (a && !o.agreed) {
         return '<article class="glass sw-mine' + (o.askNew ? ' is-new' : '') + '"><h3>' + esc(o.ownerName) + ' counters</h3><p class="sw-want">' + esc(o.ownerName) + ' asks for</p>' +
-          askBox(o, askMine(o, a), 'from') + forWhat + '<div class="sw-btns sw-three"><button class="btn big" data-ask-no="' + esc(o.id) + '">No</button>' +
+          askBox(o, askMine(o, a), 'from') + forWhat +
+          worth([askMine(o, a).concat(a.cards ? (o.cards || []) : []), a.coins], [[W().thing(o.target) || o.want], coinsOf(o.target) + a.topUp]) + '<div class="sw-btns sw-three"><button class="btn big" data-ask-no="' + esc(o.id) + '">No</button>' +
           '<button class="btn big" data-recounter="' + esc(o.id) + '">Counter</button><button class="btn primary big" data-ask-yes="' + esc(o.id) + '">Yes</button></div></article>';
       }
       const top = K().topUpOf(o);
       return '<article class="glass sw-mine"><h3>Your offer to ' + esc(o.ownerName) + '</h3>' +
         '<div class="sw-row">' + W().things(o).map((s, i) => '<figure>' + look(s, 'out:' + o.id + ':' + i, null, 'var(--sw-thumb)') + '<figcaption>' + words(s) + '</figcaption></figure>').join('') + '</div>' + tag(coinsOf(o)) +
         (top ? '<p class="sw-want">and ' + esc(o.ownerName) + ' adds ' + esc(U().num(top)) + ' coins</p>' : '') + forWhat +
+        worth([W().things(o), coinsOf(o)], [[W().thing(o.target) || o.want], coinsOf(o.target) + top]) +
         (o.agreed ? '<p class="sw-want">You said yes. It is done as soon as ' + esc(o.ownerName) + ' opens the game.</p>' : '') +
         '<div class="sw-btns">' + (o.agreed || !o.target ? '' : '<button class="btn small" data-recounter="' + esc(o.id) + '">Change</button>') +
         '<button class="btn small" data-withdraw="' + esc(o.id) + '">Take back</button></div></article>';

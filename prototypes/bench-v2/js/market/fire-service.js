@@ -85,6 +85,8 @@
     /* What the shop pays for this slab right now, at once (no Promise, no read): the number "Sell for" shows. null until the
        Market's world (today's Heat) is in; it comes with the light listeners every screen already has. */
     sellNow(s) { if (!s || s.ruil) return 0; return F.world ? sellOf(s.cardId, s.grade, s.finish) : null; },
+    /* The Market's price for a slab like this right now, at once: the number its tile shows. null until the world is in. */
+    priceNow(s) { return s && F.world ? price(s.cardId, +s.grade, s.finish || 'normal') : null; },
     quote(slabId) {
       return read(() => {
         const s = F.slabOf(me(), slabId);

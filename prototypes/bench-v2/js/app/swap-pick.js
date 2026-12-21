@@ -56,6 +56,13 @@
     return '<button role="tab" data-tab="' + k + '" aria-selected="' + (st.tab === k) + '"' + (st.tab === k ? ' class="on"' : '') + '>' + t + (n ? ' · ' + n : '') + '</button>';
   }).join('') + '</div>';
 
+  /* Making an offer: what your picks are worth next to theirs (js/app/swap-worth.js). Putting up: nothing. */
+  function worth(p) {
+    if (!st.post) return '';
+    const mine = st.ids.map((id) => (String(id).indexOf(W().RAW) === 0 ? UI().rawFor(id) : p.slabs.find((s) => s.id === id))).filter(Boolean);
+    const V = global.MosjesSwapWorth;
+    return V.line(V.sum(mine, 0), V.sum([W().thing(st.post)], W().coinsOf(st.post)));
+  }
   function render(el) {
     if (!st) return Shell.go('market-swap');
     st.el = el;
@@ -72,7 +79,7 @@
           ' aria-label="' + esc(U().cardName(s.cardId) + ', grade ' + s.grade + (no ? ', ' + no : '')) + '">' + UI().slab(s, 'var(--tr-pk)') +
           '<span class="sw-n">' + esc(U().cardName(s.cardId)) + '</span>' + (no ? '<small class="sw-why">' + esc(no) + '</small>' : '') + '</button>';
       }).join('') + '</div>' : '<p class="glass sw-none">You have no slabs. Look under Raw cards.</p>') +
-      '<div class="glass tr-foot"><button class="btn primary big" data-go-swap' + (st.ids.length && !st.busy ? '' : ' disabled') + '>' + label() + '</button></div></div>';
+      '<div class="glass tr-foot">' + worth(p) + '<button class="btn primary big" data-go-swap' + (st.ids.length && !st.busy ? '' : ' disabled') + '>' + label() + '</button></div></div>';
     el.onclick = (ev) => click(el, ev);
     const find = el.querySelector('[data-find]');
     if (find) { find.oninput = () => { st.find = find.value; filter(el); }; filter(el); }

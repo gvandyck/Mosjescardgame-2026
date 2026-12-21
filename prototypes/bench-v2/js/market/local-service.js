@@ -133,6 +133,8 @@
     /* For the Sell sheet: what you get, the 7-day line and whether that is high or low right now. */
     /* What the shop pays for this slab right now, at once (no Promise): the number "Sell for" shows. */
     sellNow(s) { return s && !s.ruil ? sellSlab(s) : 0; },
+    /* The Market's price for a slab like this right now, at once: the number its tile shows. */
+    priceNow(s) { return s ? W.price(s.cardId, +s.grade, s.finish || 'normal') : null; },
     quote(slabId) {
       W.tick(); heal();
       const s = slabOf(me(), slabId);

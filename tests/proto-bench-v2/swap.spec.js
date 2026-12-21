@@ -314,3 +314,43 @@ test('coins on top from both sides: held with the slab, back after a no, across 
   expect((await me(page)).ledger).toBeTruthy();
   expect(errors).toEqual([]);
 });
+
+// The worth meter (Gandalf, 21 Dec: "add a worth meter for cards when swapping, simple text"): one line under the trade,
+// slabs at the Market's price, updated as you tap.
+test('the worth meter: the picker updates as you tap, a fair and a lopsided trade say so, the owner sees it too', async ({ page }) => {
+  const errors = await twoPlayers(page);
+  await putUp(page, 'a');
+  await as(page, 'Coert');
+  await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.slabs.push(Object.assign({}, p.slabs[0], { id: 'f', cardId: 'kannetje-melk', grade: 9, finish: 'holo', holo: true, cert: 803 })); }));
+  const price = (id) => page.evaluate((x) => { const s = window.MosjesSave.me().slabs.find((y) => y.id === x); return MarketService.priceNow(s); }, id);
+  const num = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const up = await page.evaluate(() => MarketService.priceNow({ cardId: 'kannetje-melk', grade: 9, finish: 'holo' }));
+  const e = await price('e');
+  expect(up).toBeGreaterThan(e * 1.2);   // the test's lopsided pick really is
+  await go(page, 'market-swap');
+  await page.locator('#screen [data-offer]').click();
+  const line = page.locator('#screen .sw-worth');
+  await expect(line).toHaveText('You give ≈ 0 · You get ≈ ' + num(up) + ' · You get more');
+  await page.locator('#screen [data-slab=e]').click();
+  await expect(line).toHaveText('You give ≈ ' + num(e) + ' · You get ≈ ' + num(up) + ' · You get more');
+  await page.locator('#screen [data-slab=e]').click();
+  await page.locator('#screen [data-slab=f]').click();
+  await expect(line).toHaveText('You give ≈ ' + num(up) + ' · You get ≈ ' + num(up) + ' · Fair');
+  await expect(line.locator('b')).toHaveCount(2);
+  await page.locator('#screen [data-slab=d]').click();
+  await expect(line).toHaveAttribute('data-worth', 'You give more');
+  await page.locator('#screen [data-slab=d]').click();
+  await page.locator('#screen [data-go-swap]').click();
+  await yes(page);
+  await expect(page.locator('#screen .sw-mine .sw-worth')).toHaveText('You give ≈ ' + num(up) + ' · You get ≈ ' + num(up) + ' · Fair');
+
+  await as(page, 'Gandalf');
+  await go(page, 'market-swap');
+  await expect(page.locator('#screen .sw-offer .sw-worth')).toHaveAttribute('data-worth', 'Fair');
+  await page.locator('#screen [data-counter]').click();
+  await expect(page.locator('body')).toHaveAttribute('data-route', 'swap-counter');
+  await expect(page.locator('#screen .sw-worth')).toHaveAttribute('data-worth', 'Fair');
+  await page.locator('#screen [data-slab=c]').click();   // ask for more: they give more, so you get more
+  await expect(page.locator('#screen .sw-worth')).toHaveAttribute('data-worth', 'You get more');
+  expect(errors).toEqual([]);
+});
