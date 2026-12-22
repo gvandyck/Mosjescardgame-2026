@@ -48,10 +48,6 @@
 .dlabel small { font: inherit; color: var(--ui-faint); }
 .dlabel small.lasting { font: 600 13px/1.35 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--ui-boost); }
 .dside { grid-column: 3; justify-self: start; align-self: start; }
-/* Playmats: one per side behind its row (under the cards, never clickable) */
-#app.desk .dmat { grid-column: 1 / -1; justify-self: center; align-self: stretch; width: 1240px; min-height: 0; pointer-events: none; }
-#app.desk .dmat.them { grid-row: 1; }
-#app.desk .dmat.you { grid-row: 3; }
 #app.desk .tile.sel { box-shadow: var(--light-you), var(--card-lift); }
 
 /* ---------- Attacks panel (only for the selected Mosje) ---------- */
@@ -132,3 +128,53 @@ html[data-anim=off] .dcard { transition: none; }
 #app.desk .tile.empty.target.over { background: color-mix(in srgb, var(--ui-accent) 24%, transparent); }
 @media (prefers-reduced-motion: reduce) { #app.desk .tile.empty.target { animation: none; } }
 html[data-anim=off] #app.desk .tile.empty.target { animation: none; }
+
+/* ---------- Tilted playmats (docs/mats-and-levels/LAYOUT.md and HANDOFF.md, 22 Dec 2026) ----------
+   The table and the two mats: px on the 1920 x 1080 stage. Only the mats tilt; cards, panels and the hand stay flat on top. */
+/* the table and the two mats, px on the 1920 x 1080 stage */
+.mats { position: absolute; inset: 70px 0 auto; height: 700px; perspective: 1700px; perspective-origin: 50% 30%; pointer-events: none; z-index: 0; }
+.mats .plane { position: absolute; left: 50%; top: 0; width: 1400px; height: 100%; margin-left: -700px; transform: rotateX(24deg); transform-origin: 50% 504px; }
+.mat { position: absolute; left: 0; right: 0; height: 408px; border-radius: 18px;
+  background: linear-gradient(115deg, rgba(8,6,14,.3), rgba(8,6,14,.55) 60%, rgba(8,6,14,.4)), var(--mat) 50% 50% / cover no-repeat;
+  box-shadow: 0 8px 5px -1px #1d2030, 0 20px 18px -4px rgba(0,0,0,.85), 0 54px 60px -14px #000; }
+.mat.them { top: -65px; background: #08060e; }
+.mat.you { top: 374px; }
+/* the opponent's art faces them; the dark layer is turned back so the light comes from the same side */
+.mat.them::before { content: ""; position: absolute; inset: 0; border-radius: inherit; transform: rotate(180deg);
+  background: linear-gradient(295deg, rgba(8,6,14,.3), rgba(8,6,14,.55) 60%, rgba(8,6,14,.4)), var(--mat) 50% 50% / cover no-repeat; }
+/* one soft shine */
+.mat::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(115deg, transparent 28%, rgba(255,255,255,.13) 38%, transparent 50%); }
+
+/* where the rows stand */
+.dboard { z-index: 1; }
+.dbench.them, .dact.them, .dplace { position: relative; top: 18px; }
+.dbench.you, .dact.you, .dside { position: relative; top: 107px; }
+.dvs { position: relative; top: 46px; }
+.dvs i { opacity: 0; }
+#app.desk .dside { align-self: center; }
+#app.desk .dhand { bottom: -24px; }
+#app.desk .dcard:is(.lift, :focus-visible) { transform: translate(calc(-50% + var(--x)), -30px) rotate(0deg) scale(1.2174); }  /* the lifted card still ends 6 px above the screen edge */
+
+/* blue is you, red is them */
+#app.desk { --side-you: #4682ff; --side-them: #ff465a; --ui-them: var(--side-them);
+  --light-you: 0 0 1em color-mix(in srgb, var(--side-you) 95%, transparent), 0 0 3em .4em color-mix(in srgb, var(--side-you) 65%, transparent);
+  --light-them: 0 0 1em color-mix(in srgb, var(--side-them) 92%, transparent), 0 0 3em .4em color-mix(in srgb, var(--side-them) 60%, transparent);
+  --light-card: 0 0 calc(var(--bw) * .08) rgba(246,244,251,.5), 0 0 calc(var(--bw) * .22) rgba(246,244,251,.26); }
+#app.desk, #app.desk .tile { --ui-accent: #78a5ff; --ui-glow: 0 0 30px rgba(70,130,255,.45); }
+#app.desk .tile { --side: var(--side-you); --light-target: 0 0 1.1em var(--side), 0 0 3em .6em color-mix(in srgb, var(--side) 82%, transparent); }
+#app.desk .tile.them { --side: var(--side-them); }
+#app.desk .tile:not(.active, .empty, .target, .dim),
+#app.desk .stage:not(:has(.tile.target)) .dplacecard .mc { box-shadow: var(--light-card), var(--card-lift); }
+
+/* choosing a target */
+@keyframes pulse-mat { 50% { box-shadow: 0 0 1em color-mix(in srgb, var(--side) 76%, transparent), 0 0 2.4em .3em color-mix(in srgb, var(--side) 52%, transparent); } }
+#app.desk .stage:has(.tile.target) .mat { filter: brightness(.5) saturate(.55); }
+#app.desk .tile.dim { opacity: 1; filter: brightness(.42) saturate(.7); }
+
+/* HP number: green #3fc950 when full, yellow #ffd36e in between, var(--ui-danger) at 30% or less */
+/* ability or synergy on a Bank tile */
+#app.desk .tile .trait { font: 600 13px/1.2 var(--font-body); color: var(--ui-text); text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+#app.desk .tile .trait b { display: block; margin-bottom: 2px; font: 800 10px/1.2 var(--font-head); letter-spacing: .12em; text-transform: uppercase; }
+#app.desk .tile .trait.off, #app.desk .tile .trait.off b { color: var(--ui-muted); }
+#app.desk .tile:has(.trait) .tart::after { background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, transparent 18%, transparent 30%, rgba(0,0,0,.72) 52%, rgba(0,0,0,.94) 100%); }

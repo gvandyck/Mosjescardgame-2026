@@ -62,7 +62,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
       /* Nothing else in the band between the two Actives */
       const between = await page.evaluate(([x0, y0, x1, y1]) => Array.from(document.querySelectorAll('#app .stage *')).filter((el) => {
         const r = el.getBoundingClientRect();
-        if (!r.width || !r.height || el.closest('.dvs') || el.closest('.dbench') || el.closest('.dside') || el.closest('.dplace')) return false;
+        if (!r.width || !r.height || el.closest('.mats') || el.closest('.dvs') || el.closest('.dbench') || el.closest('.dside') || el.closest('.dplace')) return false;
         return r.left < x1 && r.right > x0 && r.top < y1 && r.bottom > y0 && !el.contains(document.querySelector('.dvs'));
       }).map((el) => el.className), [them.x, them.y + them.height + 1, them.x + them.width, you.y - 1]);
       expect(between).toEqual([]);
@@ -70,7 +70,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
       const panel = await box(page, '#app .dattacks');
       expect(panel.x).toBeGreaterThan(you.x + you.width);           // attacks right next to your Active
       expect(panel.x - (you.x + you.width)).toBeCloseTo(36 * k, 0);
-      expect(panel.y).toBeCloseTo(you.y, 0);
+      expect(panel.y + panel.height / 2).toBeCloseTo(you.y + you.height / 2, 0);   // the middle of the panel is level with the middle of your Active (LAYOUT: mats)
       expect(panel.width).toBeCloseTo(420 * k, 0);
       await expect(page.locator('#app .dattacks [data-do=attack]').first()).toBeVisible();
 
