@@ -222,7 +222,7 @@ test('the comets move only with animations on, and stand still for reduced motio
    and runs the donor's flow; the slab's own page then offers the comets as an extra while a boost waits. */
 test.describe('test run without paying', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
-  test('?comets-test: a boost without paying, the same flow, and the extra on the slab page', async ({ page }) => {
+  test('?comets-test: a boost without paying, the same flow, and no comets button on the slab page', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(URL);
@@ -243,18 +243,13 @@ test.describe('test run without paying', () => {
     await page.evaluate(() => { document.documentElement.dataset.anim = 'normal'; });
     if (SHOTS) await page.waitForTimeout(1200);
     await shot(page, 'comets-test-4-slab-on');
-    /* opening the address again gives a second boost only because none waits; now the slab's own page offers it */
+    /* the slab's own page has no comets button (Gandalf, 22 Dec: "remove the button ... just add the option to the slab studio") */
     await page.goto(URL + '&comets-test');
     await pop(page).locator('[data-c=no]').click();   // Later
     expect(await count(page)).toEqual({ got: 2, used: 1 });
     await page.evaluate(() => window.MosjesSlabs.open('cmt-a'));
-    await expect(page.locator('#screen .detail-actions [data-cmt=on]')).toBeVisible();
-    await shot(page, 'comets-test-5-slab-page-button');
-    await page.locator('#screen .detail-actions [data-cmt=on]').click();
-    await pop(page).locator('[data-c=yes]').click();
-    await expect(page.locator('#screen .detail-stage .mc.cmt .cmt-line')).toBeVisible();
-    await expect(page.locator('#screen .detail-actions [data-cmt=on]')).toHaveCount(0);   // used: the button is gone
-    expect(await count(page)).toEqual({ got: 2, used: 2 });
+    await expect(page.locator('#screen .detail-actions')).toBeVisible();
+    await expect(page.locator('#screen [data-cmt=on]')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 });
