@@ -133,7 +133,8 @@
   .hm-spin .wheel-row { position: absolute; inset: 0; z-index: 0; display: block; }
   .hm-spin .wheel-row .wheel { position: absolute; left: 245px; top: 50%; margin: -200px 0 0 0; --wd: 400px; }
   .hm-spin .wheel-pin { left: calc(var(--wd) * -.025); top: 50%; width: calc(var(--wd) * .085); height: calc(var(--wd) * .1);
-    margin-top: calc(var(--wd) * -.05); transform: none; transform-origin: 50% 50%; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+    margin-top: calc(var(--wd) * -.05); transform: none; transform-origin: 50% 50%; clip-path: polygon(0 0, 100% 50%, 0 100%);
+    background: linear-gradient(90deg, #fff3c4, #ffd36e 55%, #c98f1f); filter: drop-shadow(0 0 8px rgba(255,211,110,.55)) drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
   .hm-spin .wheel-streak, .hm-spin .wheel-side .wheel-msg { display: none; }
   .hm-spin .wheel-side { position: absolute; left: var(--home-pad, 24px); bottom: var(--home-pad, 24px); z-index: 1; }
   .hm-spin .wheel-go { height: 46px; width: 112px; min-width: 0; padding: 0; border: 0; border-radius: 14px; background: var(--ui-coin); color: var(--btn-1-text); font: 800 15px/1 var(--font-head); }
