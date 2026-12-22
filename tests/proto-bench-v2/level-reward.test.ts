@@ -55,8 +55,8 @@ describe('the curve against the old one', () => {
   it('nobody loses a level: the new level is never below the old one, for every XP total', () => {
     for (let t = 0; t <= 800000; t += 137) expect(R.progress(t).level).toBeGreaterThanOrEqual(oldLevel(t));
   });
-  it('the real saves (22 Dec copy): Coert 11 → 23, w3st 7 → 13, Wastum 2 → 3', () => {
-    expect([14419, 4716, 242].map((t) => [oldLevel(t), R.progress(t).level])).toEqual([[11, 23], [7, 13], [2, 3]]);
+  it('the real saves (22 Dec copy): Coert 11 → 28, w3st 7 → 15, Wastum 2 → 3 (curve base 50)', () => {
+    expect([14419, 4716, 242].map((t) => [oldLevel(t), R.progress(t).level])).toEqual([[11, 28], [7, 15], [2, 3]]);
   });
 });
 
