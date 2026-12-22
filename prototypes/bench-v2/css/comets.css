@@ -24,7 +24,7 @@
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 /* No resting line (Gandalf, 22 Dec: "still seeing grey line"): only the comets. The card's own kind line makes room for
    them; a Confetti or Wavey card keeps its rainbow foil line. */
-.mc.cmt:not(.fin-confetti, .fin-wavey) .fline { display: none; }
+.mc.cmt:not(.fin-confetti) .fline { display: none; }
 
 /* The edge words stay readable on every card kind, Mosjes too: a solid black box a little narrower than the frame (it never touches the art, at any size), above the line, so a
    comet and its glow slide in behind the box and come out the other side. */
