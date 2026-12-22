@@ -14,7 +14,6 @@
 /* subgrid: who, slab, name and price each on one shared row, so a name on two lines never pushes one price out of line */
 .mk-from-it { all: unset; box-sizing: border-box; cursor: pointer; scroll-snap-align: start; min-width: 0; display: grid; grid-row: span 4; grid-template-rows: subgrid;
   justify-items: center; align-content: start; gap: 8px; text-align: center; padding: 10px 6px 8px; border-radius: 16px; color: var(--ui-text); }
-.mk-from-it.mine { background: color-mix(in srgb, var(--ui-accent) 12%, transparent); }
 .mk-from-it:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 3px; }
 .mk-from-who { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; font: 700 12px/1.2 var(--font-body); color: var(--ui-muted); }
 .mk-from-who > span:last-child { overflow-wrap: anywhere; text-align: left; }
