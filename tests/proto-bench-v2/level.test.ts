@@ -40,7 +40,7 @@ const gained = (p: any, fn: () => void) => { const before = p.xp.total; fn(); re
 const ev = (p: any, kind: string, extra?: any) => gained(p, () => { L.event(p, kind, extra); });
 
 describe('the curve', () => {
-  it('72 × level ^ 0.9 to the nearest 10, no top level (22 Dec: proposed, waits for Gandalf’s OK)', () => {
+  it('72 × level ^ 0.9 to the nearest 10, no top level (22 Dec: Gandalf said yes)', () => {
     expect(R.need(1)).toBe(70);
     expect(R.need(10)).toBe(570);
     expect(R.need(50)).toBe(2430);

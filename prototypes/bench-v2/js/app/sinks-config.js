@@ -20,7 +20,7 @@
     /* Phase 1: the player level (js/app/level*.js). Gandalf, 8 Dec: playing earns by far the most XP, because trading
        already pays well in coins. One Vs bot win is worth twice a whole day of trading. */
     level: {
-      curve: { base: 72, power: 0.9 },    // XP from a level to the next = base × level ^ power, to the nearest 10; no top level. 22 Dec: PROPOSED (chat D), waits for Gandalf's OK
+      curve: { base: 72, power: 0.9 },    // XP from a level to the next = base × level ^ power, to the nearest 10; no top level. 22 Dec: Gandalf OK'd it
       xp: {
         botWin: 100, botLoss: 40, botDraw: 40, botGamesPerDay: 20,  // Vs bot: only the first 20 games a day
         streakWins: 3, streakBonus: 50,                             // Vs bot: extra on every 3rd win in a row
