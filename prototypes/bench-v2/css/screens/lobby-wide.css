@@ -47,3 +47,26 @@
   .dash2 .hero-battle { flex: none; aspect-ratio: 1; min-height: 460px; max-height: 720px; }
   .dglory { flex: none; }
 }
+
+/* The Daily challenge chip in the Battle card (22 Dec trial). Three setups, picked with ?deal=a|b|c; the picked one stays. */
+@media (min-width: 1100px) {
+  .dchal { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: var(--r-btn);
+    border: 1px solid rgba(255,255,255,.18); background: rgba(5,5,5,.5); color: #fff; text-decoration: none; white-space: nowrap; min-width: 0; }
+  a.dchal:hover { border-color: var(--ui-accent); }
+  .dchal-t { font: 800 13px/1 var(--font-head); letter-spacing: .04em; }
+  .dchal-steps { display: flex; gap: 4px; flex: none; }
+  .dchal-steps i { width: 16px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.2); }
+  .dchal-steps i.on { background: var(--ui-coin); }
+  .dchal-s { font-size: 13px; color: rgba(255,255,255,.72); }
+  .dchal-s em { font-style: normal; font-weight: 700; color: var(--ui-coin); }
+  .dchal.done { border-color: var(--ui-coin); }
+
+  /* a: beside the buttons, on the right of the row */
+  .deal-a .hero-btns { flex-wrap: wrap; align-items: center; }
+  .deal-a .dchal { flex: 0 1 260px; margin-left: auto; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 16px; white-space: normal; }
+  /* b: a full-width line under the buttons */
+  .deal-b .hero-btns { flex-wrap: wrap; }
+  .deal-b .dchal { flex: 1 1 100%; min-height: 56px; }
+  /* c: a small chip in the top-right corner, over the art */
+  .deal-c .dchal { position: absolute; top: 24px; right: 24px; width: 260px; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 16px; white-space: normal; background: rgba(5,5,5,.6); }
+}
