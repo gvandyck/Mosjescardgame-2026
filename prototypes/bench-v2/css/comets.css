@@ -1,0 +1,75 @@
+/* Bench v2: the Comets boost on a slab's card (Gandalf, 22 Dec 2026; the approved draft "Two comets, opposite").
+   Markup: js/app/comet-look.js, inside the card (<article class="mc cmt">), on top of whatever foil the card has.
+   - .cmt-line   a dim line round the card frame, where the kind line is.
+   - .cmt-run    the two comets. Each is a row of short strokes <s> that travel ALONG the rounded line (offset-path), so
+                 they take the corners like a train on a track. --j is a stroke's place in the tail (0 = head, up to 36):
+                 each one follows the one before it .03 s later, is thinner and fades out (squared), and goes from
+                 white-hot at the head to the full colour. One steady speed, 11 s a round, the second comet always half
+                 the line further on. One colour per 8 s: pink, orange, yellow, mint, blue, violet.
+   - .cmt-tails  the still build for lists: the two tails as one gradient cut to the line. Nothing moves there.
+   offset-distance is not transform or opacity, so the moving build is only drawn on a big view (comet-look.js says which).
+   Reduced motion and Animations Off: the comets stand still on the line, in the first colour. */
+@property --cmt-c { syntax: "<color>"; inherits: true; initial-value: #ff5fa8; }
+:root {
+  --cmt-dim: #3a3744;   /* the resting line */
+  --cmt-1: #ff5fa8; --cmt-2: #ffb340; --cmt-3: #ffe95e; --cmt-4: #5cf0a6; --cmt-5: #58b8ff; --cmt-6: #b98cff;
+  --cmt-round: 11s;     /* one round of the line */
+  --cmt-gap: .03s;      /* between two strokes of a tail */
+}
+
+/* ---- the line ---- */
+.mc .cmt-line, .mc .cmt-tails { position: absolute; inset: .5em; border-radius: 1em; z-index: 2; pointer-events: none; padding: .16em;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.mc .cmt-line { background: var(--cmt-dim); }
+/* The dim line takes the place of the kind line. A Confetti or Wavey card keeps its own rainbow foil line instead. */
+.mc.cmt:not(.fin-confetti, .fin-wavey) .fline { display: none; }
+.mc.cmt:is(.fin-confetti, .fin-wavey):not(.k-mosje) .cmt-line { display: none; }
+
+/* The edge words stay readable on every card kind, Mosjes too: a solid black box as wide as the frame, above the line, so a
+   comet and its glow slide in behind the box and come out the other side. */
+.mc.cmt .elab span { background: var(--card-black); padding-left: .9em; padding-right: .9em; text-shadow: none; }
+
+/* ---- the comets ---- */
+.mc .cmt-run { position: absolute; inset: .5em; border-radius: 1em; z-index: 2; pointer-events: none; animation: cmt-colour 48s linear infinite; }
+.mc .cmt-run s { position: absolute; left: 0; top: 0; width: 1.1em; border-radius: 1em; text-decoration: none;
+  offset-path: inset(.08em round .92em); offset-rotate: auto;
+  height: calc(.24em - var(--j) * .0052em); opacity: calc((1 - var(--j) / 36) * (1 - var(--j) / 36));
+  background: color-mix(in srgb, #fff clamp(0%, calc((70 - var(--j) * 9) * 1%), 100%), var(--cmt-c));
+  animation: cmt-a var(--cmt-round) linear infinite; animation-delay: calc(var(--j) * var(--cmt-gap) - var(--cmt-round)); }
+.mc .cmt-run s.b { animation-name: cmt-b; }
+.mc .cmt-run s.g { box-shadow: 0 0 .3em .02em color-mix(in srgb, var(--cmt-c) 55%, transparent); }
+@keyframes cmt-a { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes cmt-b { from { offset-distance: 50%; } to { offset-distance: 150%; } }
+@keyframes cmt-colour { 0%, 15.4% { --cmt-c: var(--cmt-1); } 16.67%, 32% { --cmt-c: var(--cmt-2); } 33.33%, 48.7% { --cmt-c: var(--cmt-3); }
+  50%, 65.4% { --cmt-c: var(--cmt-4); } 66.67%, 82% { --cmt-c: var(--cmt-5); } 83.33%, 98.7% { --cmt-c: var(--cmt-6); } 100% { --cmt-c: var(--cmt-1); } }
+
+/* The head: a white-hot core, a tight glow with a soft halo, and a small four-point flare. Glow and flare flicker like a
+   spark, each at its own rhythm (transform and opacity only). Soft gradients, no blur. */
+.mc .cmt-run s.h { height: .3em; width: .5em; background: #fff; opacity: 1; }
+.mc .cmt-run s.h::after, .mc .cmt-run s.h::before { content: ""; position: absolute; right: -.75em; top: 50%; width: 2em; height: 2em; translate: 0 -50%; border-radius: 50%; }
+.mc .cmt-run s.h::after { background: radial-gradient(circle, #fff 0 7%, color-mix(in srgb, var(--cmt-c) 80%, #fff) 14%, color-mix(in srgb, var(--cmt-c) 55%, transparent) 26%, color-mix(in srgb, var(--cmt-c) 18%, transparent) 46%, transparent 70%);
+  animation: cmt-flicker 1.3s linear infinite; }
+.mc .cmt-run s.h::before { background: linear-gradient(90deg, transparent 8%, rgba(255,255,255,.95) 50%, transparent 92%) center / 100% .055em no-repeat,
+    linear-gradient(0deg, transparent 22%, rgba(255,255,255,.9) 50%, transparent 78%) center / .055em 100% no-repeat;
+  animation: cmt-flare .9s linear infinite; }
+.mc .cmt-run s.b.h::after { animation-duration: 1.7s; } .mc .cmt-run s.b.h::before { animation-duration: 1.15s; }
+@keyframes cmt-flicker { 0%, 100% { opacity: 1; transform: scale(1); } 12% { opacity: .55; transform: scale(.8); } 20% { opacity: 1; transform: scale(1.16); } 37% { opacity: .72; transform: scale(.9); }
+  50% { opacity: 1; transform: scale(1.06); } 63% { opacity: .5; transform: scale(.76); } 71% { opacity: .95; transform: scale(1.12); } 86% { opacity: .65; transform: scale(.86); } }
+@keyframes cmt-flare { 0%, 100% { opacity: .9; transform: scale(1); } 25% { opacity: .35; transform: scale(.6); } 45% { opacity: 1; transform: scale(1.2); } 70% { opacity: .5; transform: scale(.75); } }
+
+/* ---- the still build (lists) ---- */
+/* Where the two heads stand: 22% and 72% of the line, just past the top right and the bottom left corner. On a 5:7 card that
+   is 39.4deg and 219.4deg seen from the middle; a tail reaches back to 9deg and 189deg. */
+.mc .cmt-tails { background: conic-gradient(transparent 9deg, color-mix(in srgb, var(--cmt-c) 30%, transparent) 22deg, var(--cmt-c) 35deg, #fff 39.4deg, transparent 39.5deg 189deg,
+  color-mix(in srgb, var(--cmt-c) 30%, transparent) 202deg, var(--cmt-c) 215deg, #fff 219.4deg, transparent 219.5deg); }
+.mc .cmt-run.still, .mc .cmt-run.still s, .mc .cmt-run.still s::before, .mc .cmt-run.still s::after { animation: none; }
+.mc .cmt-run s.a { offset-distance: calc(22% - var(--j) * .27%); }
+.mc .cmt-run s.b { offset-distance: calc(72% - var(--j) * .27%); }
+
+/* A browser that can't lay a stroke on the rounded line shows the line (and the still tails) only. */
+@supports not (offset-path: inset(1px round 1px)) { .mc .cmt-run { display: none; } }
+
+/* Reduced motion / Animations Off: the comets stand still on the line. */
+@media (prefers-reduced-motion: reduce) { .mc .cmt-run, .mc .cmt-run s, .mc .cmt-run s::before, .mc .cmt-run s::after { animation: none !important; } }
+html[data-anim=off] .mc .cmt-run, html[data-anim=off] .mc .cmt-run s, html[data-anim=off] .mc .cmt-run s::before, html[data-anim=off] .mc .cmt-run s::after { animation: none !important; }

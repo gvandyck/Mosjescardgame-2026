@@ -112,7 +112,7 @@
     const html = '<button class="slab ' + cls + (ten ? ' ten' : '') + ' ' + L.cls(fin, +s.grade) + L.caseCls(s) + '" style="--g:' + Math.max(0, Math.min(10, +s.grade || 0)) / 10 + '" data-slab="' + esc(s.id) + '" aria-label="Slab: ' + esc(cardLabel(c)) + ', grade ' + esc(s.grade) + '">' +
       '<span class="slab-label">' + L.mark(fin, +s.grade) + '<span class="slab-txt"><i>' + L.kicker(fin) + '</i><b>' + L.name(c.name) + '</b>' + numberLine(s) + '</span>' +
       '<span class="slab-grade"><b>' + esc(s.grade) + '</b><i>' + (ten ? 'GEM MINT' : 'GRADE') + '</i></span></span>' +
-      '<span class="slab-card">' + (H ? H.layers(slabCard(s, c), c.id, { glare: false }) : slabCard(s, c)) +
+      '<span class="slab-card">' + (H ? H.layers(slabCard(s, c, true), c.id, { glare: false }) : slabCard(s, c)) +
       (global.MosjesAutograph ? global.MosjesAutograph.html(s) : '') + '</span>' +
       (H ? H.caseGlare() : '') + (global.MosjesBuyUI ? global.MosjesBuyUI.wait(s, 'bh-wait') : '') + '</button>';
     return H ? H.wrap(html) : html;
@@ -194,7 +194,9 @@
     const h = MosjesCards.renderCard(c, { art: art(c), finish, anim: finish !== 'normal', condition: condition || null });
     return Holo ? Holo.card(h, c.id) : h;
   };
-  const slabCard = (s, c) => MosjesCards.renderCard(c, { art: art(c), finish: s.finish || (s.holo ? 'holo' : 'normal'), condition: s.scores || null });
+  const slabFace = (s, c) => MosjesCards.renderCard(c, { art: art(c), finish: s.finish || (s.holo ? 'holo' : 'normal'), condition: s.scores || null });
+  /* big: the showcase slab, the only one that tilts here. The Comets boost moves there and stands still in the rows (js/app/comet-look.js). */
+  const slabCard = (s, c, big) => (global.MosjesCometLook ? global.MosjesCometLook.on(slabFace(s, c), s, !!big) : slabFace(s, c));
   const FIN_NAME = { holo: 'Holo', confetti: 'Confetti', wavey: 'Wavey', dubbel: 'Fuzzy' };
   const finTag = (copy) => (copy && FIN_NAME[copy.finish] ? '<span class="fin-tag fin-tag-' + copy.finish + '">' +
     FIN_NAME[copy.finish] + '</span>' : '');

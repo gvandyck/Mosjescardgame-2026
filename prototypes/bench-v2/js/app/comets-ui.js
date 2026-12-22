@@ -1,0 +1,149 @@
+/* Bench v2: the screens of the Comets boost (Gandalf, 22 Dec 2026; rules and count: js/app/comets.js). Looks: css/comets-ui.css.
+   - check(): "You got a Comets boost" → Pick a slab / Later. Shown once per new boost; the spliff screen calls it when a
+     payment was confirmed, and the game calls it once after it opens (a payment is confirmed up to 15 minutes later).
+   - open(): the picker of your own slabs → "Put the comets on this slab?" → done, and the slab opens.
+   - Later, at any time: the row on the Slab Vault (row + mount) and the button in Slab Studio (studio + click).
+   - Slab Studio also takes them off: "Take the comets off?" says it is final.
+   All pop-ups are the shared MosjesConfirm. MosjesCometsUI: check(opts), open(slabId), row(), mount(el), studio(slab), click(ev, redraw). */
+(function (global, Shell, Save) {
+  'use strict';
+  const C = () => global.MosjesComets, S = () => global.MosjesSlabs, Ask = (o) => global.MosjesConfirm.open(o), esc = Shell.esc;
+  const SEEN = 'mosjes.bench.comets.seen.';
+  const FINAL = 'They stay on this slab, also when you sell or swap it. You can’t move them. You can only take them off, and then the boost is gone.';
+  const word = (n) => n + ' Comets boost' + (n === 1 ? '' : 's');
+  const cardName = (s) => { const d = global.MosjesEngine.defs[s.cardId]; return d ? d.name : ''; };
+
+  /* The boosts this player was already told about (on this device). */
+  const key = () => SEEN + ((Save.me() || {}).id || 'me');
+  const told = () => { try { return +global.localStorage.getItem(key()) || 0; } catch (e) { return 0; } };
+  const tell = (n) => { try { global.localStorage.setItem(key(), String(n)); } catch (e) { /* private mode */ } };
+
+  function toast(text) {
+    const t = document.getElementById('toast');
+    if (t) { t.textContent = text; t.hidden = false; setTimeout(() => { t.hidden = true; }, 5000); }
+  }
+
+  /* ---------- pick a slab ---------- */
+  const byGrade = (a, b) => (b.grade - a.grade) || ((b.at || 0) - (a.at || 0));
+  function grid(list) {
+    return '<div class="pf-pick-grid cmt-grid">' + list.map((s) =>
+      '<button class="pf-pick-one" data-cmt-pick="' + esc(s.id) + '" aria-pressed="false" aria-label="' + esc(cardName(s) + ', grade ' + s.grade) + '">' +
+      S().slab(s, { width: 'var(--cmt-pick)' }) + '</button>').join('') + '</div>';
+  }
+  async function pick() {
+    const p = Save.me(), list = C().free(p).sort(byGrade), hidden = p.slabs.length - list.length;
+    let id = null;
+    const yes = await Ask({ title: 'Pick a slab for your comets', ok: 'Next', cancel: 'Later',
+      html: '<p class="cmt-how">Two comets fly round the card, on top of its foil.</p>' + grid(list) +
+        (hidden ? '<p class="cmt-note">A slab that is for sale or already has comets is not in this list.</p>' : ''),
+      onOpen: (el) => {
+        el.classList.add('cmt-pop');
+        const next = el.querySelector('[data-c=yes]');
+        next.disabled = true;
+        el.querySelector('.cmt-grid').addEventListener('click', (ev) => {
+          const b = ev.target.closest('[data-cmt-pick]');
+          if (!b) return;
+          ev.stopPropagation();
+          id = b.dataset.cmtPick;
+          el.querySelectorAll('[data-cmt-pick]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+          next.disabled = false;
+        });
+      } });
+    return yes ? id : null;
+  }
+  /* "Put the comets on this slab?": the slab as it will look, and what it means. */
+  function sure(s) {
+    return Ask({ title: 'Put the comets on this slab?', ok: 'Put them on', cancel: 'Back',
+      html: '<div class="cmt-try">' + S().slab(Object.assign({}, s, { comets: 1 }), { width: 'var(--cmt-try)', comets: true }) + '</div><p class="cmt-how">' + FINAL + '</p>',
+      onOpen: (el) => el.classList.add('cmt-pop', 'cmt-sure') });
+  }
+  async function put(s) {
+    const r = await C().place(s.id);
+    if (r.error) { toast(r.error); return false; }
+    if (global.MosjesSfx && global.MosjesSfx.cash) global.MosjesSfx.cash();
+    toast('The comets are on your ' + cardName(s) + '.');
+    if (Shell.current() !== 'slab-studio') S().open(s.id);   // Slab Studio draws itself again (click)
+    return true;
+  }
+  /* The whole way: picker (skipped for a slab you chose already) → sure → on. Back in "sure" returns to the picker. */
+  async function open(slabId) {
+    if (!(await C().load())) { toast('You have no Comets boost to place.'); return false; }
+    for (;;) {
+      const p = Save.me(), id = slabId || await pick();
+      if (!id) return false;
+      const s = p.slabs.find((x) => x.id === id);
+      if (!s || C().why(s)) { toast(s ? C().why(s) : 'That slab is not in your vault.'); return false; }
+      if (await sure(s)) return put(s);
+      if (slabId) return false;
+    }
+  }
+
+  /* ---------- the message ---------- */
+  async function check(opts) {
+    const n = await C().load(true);
+    if (!n || !Save.me() || global.MosjesConfirm.isOpen()) return false;
+    if (C().got() <= told() && !(opts && opts.again)) return false;
+    tell(C().got());
+    document.querySelectorAll('[data-cmt-row]').forEach(fill);
+    const any = C().free(Save.me()).length > 0;
+    const yes = await Ask({ title: 'You got a Comets boost', ok: any ? 'Pick a slab' : 'OK', cancel: 'Later',
+      html: '<p class="cmt-how">Thank you for the spliff. Two comets fly round one of your slabs, on top of its foil.</p>' +
+        '<p class="cmt-note">' + (any ? 'No rush: it waits for you in the Slab Vault and in Slab Studio.' : 'You have no slab for it yet. It waits for you in the Slab Vault until you do.') + '</p>',
+      onOpen: (el) => { el.classList.add('cmt-pop'); if (!any) el.querySelector('[data-c=no]').hidden = true; } });
+    return yes && any ? open() : false;
+  }
+
+  /* ---------- Slab Vault: the row while a boost waits ---------- */
+  const row = () => '<div class="cmt-row" data-cmt-row hidden></div>';
+  function fill(box) {
+    const n = C().left();
+    box.hidden = !n;
+    box.innerHTML = n ? '<p class="cmt-have"><span class="cmt-num">' + n + '</span><span class="cmt-label">' + esc(word(n).replace(/^\d+ /, '')) + ' to place</span></p>' +
+      '<button class="btn" data-cmt-open>Pick a slab</button>' : '';
+  }
+  function mount(el) {
+    const box = el.querySelector('[data-cmt-row]');
+    if (!box) return;
+    C().load().then(() => { if (box.isConnected) fill(box); });
+    box.onclick = (ev) => { if (ev.target.closest('[data-cmt-open]')) { ev.stopPropagation(); open(); } };
+  }
+
+  /* ---------- Slab Studio: put them on this slab, or take them off ---------- */
+  function studio(s) {
+    const has = global.MosjesSlabExtras.read(s).comets, n = C().left();
+    if (!has && !n) return '';
+    return '<section class="glass studio-panel cmt-studio" aria-labelledby="cmt-h"><h2 id="cmt-h">Comets</h2>' + (has
+      ? '<p class="studio-note">This slab has the Comets boost. It stays when you sell or swap the slab.</p><button class="btn danger" data-cmt="off">Take the comets off</button>'
+      : '<p class="studio-note">You have ' + esc(word(n)) + ' to place. A thank-you for your spliff.</p><button class="btn" data-cmt="on">Put comets on this slab</button>') + '</section>';
+  }
+  async function takeOff(s) {
+    const yes = await Ask({ title: 'Take the comets off?', ok: 'Take them off', cancel: 'Keep them', danger: true, safe: true,
+      html: '<p class="cmt-how"><b>This is final.</b> The boost does not come back, and it can’t go on another slab.</p>',
+      onOpen: (el) => el.classList.add('cmt-pop') });
+    if (!yes) return false;
+    const r = C().remove(s.id);
+    toast(r.error || 'The comets are off this slab.');
+    return !r.error;
+  }
+  /* A tap in Slab Studio. true = it was ours. */
+  function click(ev, slab, redraw) {
+    const b = ev.target.closest('[data-cmt]');
+    if (!b || !slab) return false;
+    (b.dataset.cmt === 'off' ? takeOff(slab) : open(slab.id)).then((done) => { if (done) redraw(); });
+    return true;
+  }
+
+  /* Once after the game opens, on a quiet screen: a boost may have come in while you were away. Online only where a
+     spliff can be bought (one small read); on this device always. */
+  let looked = false;
+  function look() {
+    if (looked || !Save.current() || ['dashboard', 'slabs', 'collection', 'profile'].indexOf(Shell.current()) < 0) return;
+    if (Save.mode === 'cloud' && !(global.MosjesSpliff && global.MosjesSpliff.on())) return;
+    looked = true;
+    check();
+  }
+  global.addEventListener('hashchange', () => setTimeout(look, 600));
+  global.addEventListener('load', () => setTimeout(look, 1200));
+
+  global.MosjesCometsUI = { check, open, row, mount, studio, click };
+})(window, window.Shell, window.MosjesSave);

@@ -10,6 +10,7 @@
   const cost = (c) => global.MosjesStudio.price(c);   // Spiegelgoud has its own price (20 Dec)
   const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
+  const Cm = () => global.MosjesCometsUI;   // the Comets boost: put it on this slab, or take it off (js/app/comets-ui.js)
   let view = null;   // { id, pick, step: 'pick' | 'sure' | 'done', damaged, error }
 
   const slabOf = (p) => (p ? p.slabs.find((x) => x.id === (p.slabVault || {}).open) : null);
@@ -59,7 +60,7 @@
   function draw(el, focus) {
     const p = Save.me(), s = slabOf(p);
     const side = view.step === 'sure' ? sure(s) : view.step === 'done' ? done(s)
-      : swatches(p, s) + (view.error ? '<p class="studio-warn" role="alert">' + esc(view.error) + '</p>' : '') + payButton(p, s);
+      : swatches(p, s) + (view.error ? '<p class="studio-warn" role="alert">' + esc(view.error) + '</p>' : '') + payButton(p, s) + (Cm() ? Cm().studio(s) : '');
     el.innerHTML = '<div class="shell-page slabs-page studio-page" data-step="' + view.step + '">' +
       global.MosjesHead.bar({ title: 'Slab Studio', back: 'slab', cls: 'slab-bar', coins: p.coins }) +
       '<div class="studio-cols">' + stage(s, view.step === 'done' ? caseOf(s) : view.pick) + '<div class="studio-side">' + side + '</div></div></div>';
@@ -80,7 +81,10 @@
     if (!s || s.listing) { Shell.showNow(s ? 'slab' : 'slabs'); return; }
     if (!view || view.id !== s.id) view = { id: s.id, pick: caseOf(s), step: 'pick' };
     draw(el);
+    /* A boost that waits is read once; the Comets panel then appears by itself. */
+    if (Cm() && global.MosjesComets.left() == null) global.MosjesComets.load().then((n) => { if (n && view && view.step === 'pick' && el.querySelector('.studio-page')) draw(el); });
     el.onclick = (ev) => {
+      if (Cm() && view.step === 'pick' && Cm().click(ev, slabOf(Save.me()), () => { if (view) draw(el); })) return;
       const c = ev.target.closest('[data-case]');
       if (c) { view.pick = c.dataset.case; view.error = ''; return draw(el, '[data-case="' + view.pick + '"]'); }
       const b = ev.target.closest('[data-do]');

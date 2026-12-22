@@ -211,15 +211,18 @@
   }
   /* The slab: clear case, white grade label, the card (foil) inside. grade null = still rolling ("?").
      opts.holo: the whole slab tilts toward the pointer as one object (js/holo.js; Gandalf 29 Nov): glare on the case,
-     the card shows its copy's finish (Holo, Confetti). */
+     the card shows its copy's finish (Holo, Confetti).
+     opts.comets: true = the Comets boost moves, false = it stands still; left out = it moves when the slab tilts (opts.holo). */
   function slab(s, opts) {
     opts = opts || {};
     const H = opts.holo && global.MosjesHolo;
     const d = card(s.cardId), g = s.grade;
     const num = g == null ? '?' : esc(g);
     const fin = s.finish || (s.holo ? 'holo' : 'normal');
-    const cardHtml = R.renderCard(d, { art: global.UI.art(d), width: 'calc(var(--sw) - 2 * var(--slab-pad))', finish: fin, anim: !!opts.holo && fin !== 'normal',
+    const CL = global.MosjesCometLook;   // the Comets boost, on top of the foil (js/app/comet-look.js)
+    const face = R.renderCard(d, { art: global.UI.art(d), width: 'calc(var(--sw) - 2 * var(--slab-pad))', finish: fin, anim: !!opts.holo && fin !== 'normal',
       condition: s.scores || null });   // the card shows its own condition (SLABS-UPDATE 30 Nov)
+    const cardHtml = CL ? CL.on(face, s, opts.comets != null ? !!opts.comets : !!opts.holo) : face;
     const L = global.MosjesSlabLook;   // which design and which words (7 Dec): js/app/slab-look.js
     const html = '<div class="mslab ' + (g == null ? 'rolling' : tier(g)) + ' ' + L.cls(fin, g) + L.caseCls(s) + (opts.cls ? ' ' + opts.cls : '') + '" style="--sw:' + (opts.width || '240px') + '">' +
       '<div class="mslab-label">' + L.mark(fin, g) +
@@ -500,12 +503,13 @@
         '<p class="sh-sub">' + (queueOf(p).length ? 'Your first card is at the grader.' : 'Send a card to grading to see its grade.') + '</p></div></section>';
     el.innerHTML = '<div class="shell-page slabs-page">' + bar(p, 'Slab Vault', 'home') + hero +
       graderShelf(p, now, true) +
-      '<div class="slab-cta">' + cta + (Tk() ? Tk().row() : '') + '</div>' +
+      '<div class="slab-cta">' + cta + (Tk() ? Tk().row() : '') + (global.MosjesCometsUI ? global.MosjesCometsUI.row() : '') + '</div>' +
       (Pk() ? Pk().doneLine() : '') + shelf(p) + '<section class="slab-held" data-swap-held hidden></section></div>';
     if (global.MosjesSwapUI) global.MosjesSwapUI.fillVault(el);
     startTick();
     followPrices(el);
     if (Tk()) Tk().mount(el);
+    if (global.MosjesCometsUI) global.MosjesCometsUI.mount(el);
     el.onclick = (ev) => {
       if (ev.target.closest('[data-held]')) return Shell.go('market-swap');
       const redrawShelf = () => { const sh = el.querySelector('.slab-shelf'); if (sh) sh.outerHTML = shelf(Save.me()); };

@@ -108,13 +108,22 @@ service cloud.firestore {
     match /tickets/{uid} {
       function tk() { return request.resource.data; }
       function tkShape() {
-        return tk().keys().hasOnly(['bought', 'used']) && tk().bought is int && tk().used is int && tk().used >= 0 && tk().used <= tk().bought;
+        return tk().keys().hasOnly(['bought', 'used', 'comets', 'cometsUsed']) && tk().bought is int && tk().used is int && tk().used >= 0 && tk().used <= tk().bought
+          && cm(tk()) is int && cmUsed(tk()) is int && cmUsed(tk()) >= 0 && cmUsed(tk()) <= cm(tk());
       }
+      /* Comets boosts (22 Dec 2026, js/app/comet-store.js): `comets` = boosts received, one per paid spliff. No browser can
+         change it, the admin's neither: only the PayPal check (tools/paypal/spliffs.cjs, a service account) adds one.
+         `cometsUsed` = boosts put on a slab: the player adds 1 at a time, never more than `comets`, and never takes one back.
+         Tests: tests/proto-bench-v2/cloud/comets-rules.cloud.mjs. */
+      function cm(d) { return d.get('comets', 0); }
+      function cmUsed(d) { return d.get('cometsUsed', 0); }
       allow get: if isMe(uid) || isAdmin();
-      allow create: if isAdmin() && tkShape() && tk().used == 0 && tk().bought > 0 && tk().bought <= 2500;
-      allow update: if tkShape() && (
-        (isAdmin() && tk().used == resource.data.used && tk().bought > resource.data.bought && tk().bought <= resource.data.bought + 2500)
-        || (isMe(uid) && tk().bought == resource.data.bought && tk().used == resource.data.used + 1));
+      allow create: if isAdmin() && tkShape() && tk().used == 0 && tk().bought > 0 && tk().bought <= 2500 && cm(tk()) == 0;
+      allow update: if tkShape() && cm(tk()) == cm(resource.data) && (
+        (isAdmin() && tk().used == resource.data.used && cmUsed(tk()) == cmUsed(resource.data) && tk().bought > resource.data.bought && tk().bought <= resource.data.bought + 2500)
+        || (isMe(uid) && tk().bought == resource.data.bought && (
+          (tk().used == resource.data.used + 1 && cmUsed(tk()) == cmUsed(resource.data))
+          || (tk().used == resource.data.used && cmUsed(tk()) == cmUsed(resource.data) + 1))));
       allow delete: if false;
     }
     match /ticketAsks/{uid} {
@@ -472,7 +481,7 @@ service cloud.firestore {
     }
     function validShowSlab(x) {
       let id = x.cardId; let g = x.grade; let c = x.get('cert', 0); let n = x.get('no', 0);
-      return x.keys().hasOnly(['cardId', 'grade', 'finish', 'cert', 'no', 'scores', 'studio', 'signedBy', 'sign', 'ruil'])
+      return x.keys().hasOnly(['cardId', 'grade', 'finish', 'cert', 'no', 'scores', 'studio', 'signedBy', 'sign', 'ruil', 'comets'])   // comets: the Comets boost (js/app/comets.js)
         && id is string && id.size() <= 60 && g >= 1 && g <= 10
         && x.finish in ['normal', 'holo', 'confetti', 'wavey', 'dubbel']
         && c is int && c >= 0 && c < 100000000 && n is int && n >= 0 && n < 100000000
