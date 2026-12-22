@@ -15,7 +15,7 @@
   const num = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   /* The jackpot's amount, '…' until it is known. */
   const potText = () => { const n = global.MosjesPot.amount(); return n == null ? '…' : num(n); };
-  const potLine = (cls) => '<p class="' + cls + '"><span class="pot-lbl">Jackpot</span><span class="pot-amt">' + (global.MosjesCoin ? global.MosjesCoin.icon('coin-s') : '') + '<b data-pot>' + potText() + '</b></span></p>';
+  const potLine = (cls) => '<p class="' + cls + '"><span class="pot-amt"><b data-pot>' + potText() + '</b></span><span class="pot-lbl">Jackpot</span></p>';
   global.MosjesPot.follow(() => global.document.querySelectorAll('[data-pot]').forEach((n) => { n.textContent = potText(); }));
   const card = (id) => ((global.MOSJES_DECK || {}).cards || []).find((x) => x.id === id);
   const cardName = (id) => (card(id) ? card(id).name : id);

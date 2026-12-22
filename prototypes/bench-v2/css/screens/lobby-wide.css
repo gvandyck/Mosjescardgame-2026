@@ -127,7 +127,7 @@
   .hm-spin .dwheel .dpanel-hd { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
   .hm-spin .dwheel .dpanel-hd h3 { margin: 0; font: 800 20px/24px var(--font-head); color: var(--ui-text); }
   .hm-spin .wheel-pot { flex-direction: column; align-items: flex-start; gap: 2px; font: 800 36px/40px var(--font-head); letter-spacing: -.02em; color: var(--ui-coin); }
-  .hm-spin .wheel-pot .pot-lbl { font: 800 22px/26px var(--font-head); letter-spacing: 0; color: var(--ui-text); }
+  .hm-spin .wheel-pot .pot-lbl { font: 400 14px/18px var(--font-body); letter-spacing: 0; color: var(--ui-muted); }
   .hm-spin .wheel-row { position: absolute; inset: 0; z-index: 0; display: block; }
   .hm-spin .wheel-row .wheel { position: absolute; left: 185px; top: 50%; margin: -200px 0 0 0; --wd: 400px; }
   .hm-spin .wheel-pin { left: calc(var(--wd) * -.025); top: 50%; width: calc(var(--wd) * .085); height: calc(var(--wd) * .1);
