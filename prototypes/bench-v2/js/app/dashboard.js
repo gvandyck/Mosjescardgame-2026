@@ -38,19 +38,17 @@
   }
 
   const W = () => global.MosjesLobbyWide;
-  /* Trial (22 Dec): where the Daily challenge sits on the wide Lobby, ?deal=a|b|c (default a). The one picked stays; the rest go. */
-  const DEAL = ['a', 'b', 'c'].includes(new URLSearchParams(global.location.search).get('deal')) ? new URLSearchParams(global.location.search).get('deal') : 'a';
   function hero(p, s) {
     const st = global.MosjesWinRecord.text(s.record);
-    return '<section class="dash-hero hero-battle deal-' + DEAL + '">' +
+    return '<section class="dash-hero hero-battle">' +
       '<img class="hero-art" src="' + ART(HERO_ART) + '" alt="Gandoe, The Destroyer">' +
-      '<div class="hero-copy"><p class="eyebrow">Battle</p><h2>Hi, ' + esc(p.name) + '</h2>' + xpLine() +
+      '<div class="hero-copy">' + (W().on() ? global.MosjesChallenge.mini(Save.me()) : '') + '<p class="eyebrow">Battle</p><h2>Hi, ' + esc(p.name) + '</h2>' + xpLine() +
       '<p class="hero-big">Klaar voor de strijd?</p>' +
       '<p class="hero-sub">Your deck: <b>' + esc(s.deckName) + '</b> · ' + s.deckSize + ' cards' + (s.deckCheck.ok ? '' : ' · <span class="deck-bad">can’t play yet</span>') + '<br><span data-k="record">' + st + '</span></p>' +
       '<div class="hero-btns"><button class="btn primary big" data-do="play">Play</button>' +
       '<button class="btn hero-ghost" data-do="bot">Vs bot</button>' +
       '<button class="btn hero-ghost" data-do="auto">Auto battle</button>' +
-      (W().on() ? global.MosjesChallenge.mini(Save.me()) : '') + '</div>' +
+      '</div>' +
       '<div class="deck-note" role="status"></div></div></section>';
   }
 
