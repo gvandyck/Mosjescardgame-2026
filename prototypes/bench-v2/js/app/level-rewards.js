@@ -55,8 +55,9 @@
     el.onkeydown = (ev) => { if (ev.key === 'Escape') shut(); };
     doc.body.appendChild(el);
     const now = el.querySelector('.lvr-now');
-    if (now && now.scrollIntoView) now.scrollIntoView({ block: 'center' });
-    el.querySelector('.lvr-close').focus();
+    /* Your level goes to the middle of the screen (the overlay is the scroll box, so scroll it directly). */
+    if (now) el.scrollTop = now.offsetTop - (el.clientHeight - now.offsetHeight) / 2;
+    el.querySelector('.lvr-close').focus({ preventScroll: true });
   }
 
   /* One click listener for every level line and card on the page. */
