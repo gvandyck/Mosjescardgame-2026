@@ -1,0 +1,41 @@
+# Bench v2: the PayPal check for "Buy me a spliff", on its own (Gandalf, 22 Dec 2026: the first donor waited 4.5 hours, because
+# GitHub skips most runs of a free schedule). An outside timer (cron-job.org) starts it every 5 minutes with workflow_dispatch;
+# the schedule below is only the backup. On main because GitHub needs it there; the code it runs is on bench-live.
+# This is the ONLY job that runs spliffs.cjs: the concurrency group keeps two checks from paying one spliff out twice.
+name: Bench v2 spliff check
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '9,24,39,54 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-spliffs
+  cancel-in-progress: false
+
+jobs:
+  spliffs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bench-live
+          persist-credentials: false
+          sparse-checkout: prototypes/bench-v2/tools
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # A failure started by the timer stays green (else PayPal being down = an email every 5 minutes); the backup schedule still emails.
+      - name: Spliffs
+        continue-on-error: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PAYPAL_CLIENT_ID: ${{ secrets.PAYPAL_CLIENT_ID }}
+          PAYPAL_SECRET: ${{ secrets.PAYPAL_SECRET }}
+        run: node prototypes/bench-v2/tools/paypal/spliffs.cjs

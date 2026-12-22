@@ -31,15 +31,6 @@ jobs:
         with:
           node-version: 22
 
-      # Buy me a spliff (22 Dec 2026): ask PayPal about new payments and add the 50 Instant gradings (tools/paypal/spliffs.cjs).
-      # First, so the usage check failing never stops it. No PayPal secret yet = "not set up", green.
-      - name: Spliffs
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          PAYPAL_CLIENT_ID: ${{ secrets.PAYPAL_CLIENT_ID }}
-          PAYPAL_SECRET: ${{ secrets.PAYPAL_SECRET }}
-        run: node prototypes/bench-v2/tools/paypal/spliffs.cjs
-
       - name: Check
         if: always()
         env:
