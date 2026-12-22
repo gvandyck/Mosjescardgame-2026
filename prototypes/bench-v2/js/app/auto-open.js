@@ -35,8 +35,16 @@
 
   function cardHtml(c) {
     const card = Store.card(c.id), C = global.MosjesCopies;
-    return '<figure class="ao-card">' + global.MosjesCards.renderCard(card, { art: Store.art(card.art), finish: c.finish, anim: false, condition: c.scores || null }) +
-      '<figcaption>' + esc((c.finish !== 'normal' ? C.NAMES[c.finish] + ' ' : '') + card.name) + '</figcaption></figure>';
+    const name = (c.finish !== 'normal' ? C.NAMES[c.finish] + ' ' : '') + card.name;
+    return '<button type="button" class="ao-card" data-look="' + esc(c.id) + '" data-uid="' + esc(c.uid || '') + '" aria-label="' + esc(name + ', look closer') + '">' +
+      global.MosjesCards.renderCard(card, { art: Store.art(card.art), finish: c.finish, anim: false, condition: c.scores || null }) +
+      '<span class="ao-name">' + esc(name) + '</span></button>';
+  }
+  /* Tap a card: the same big close-up as the pack reveal (js/app/cond-zoom.js, bare). A copy that is gone (sold, slabbed) does nothing. */
+  function look(b) {
+    const CZ = global.MosjesCondZoom, list = global.MosjesCopies.list(Save.me(), b.dataset.look);
+    const n = list ? list.findIndex((x) => x.uid === b.dataset.uid) : -1;
+    if (CZ && n >= 0) CZ.open(b.dataset.look, n, null, { bare: true });
   }
 
   function draw() {
@@ -136,6 +144,8 @@
     run = { on: false, why: '', done: 0, spent: 0, fresh: 0, shiny: 0, cards: [] };
     draw();
     el.onclick = (ev) => {
+      const card = ev.target.closest('[data-look]');
+      if (card) return look(card);
       const b = ev.target.closest('[data-pack], [data-do]');
       if (!b || b.disabled) return;
       if (b.dataset.pack) { pick = b.dataset.pack; run.why = ''; paint(); }

@@ -78,6 +78,15 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(button(page)).toHaveText('Start');
       await expect(page.locator('.ao-hit .ao-card').first()).toContainText('Wavey');
       await page.screenshot({ path: info.outputPath('rare.png') });
+      // Tap a card: the same "Look closer" view as the pack reveal (cond-zoom.js, bare: the card only).
+      await page.locator('.ao-hit .ao-card').first().click();
+      await expect(page.locator('.cond-zoom .cz-panel.cz-bare')).toBeVisible();
+      await expect(page.locator('.cond-zoom .eyebrow')).toHaveText('Look closer');
+      await expect(page.locator('.cond-zoom .cz-card .mc')).toBeVisible();
+      await page.screenshot({ path: info.outputPath('look.png') });
+      await page.locator('.cond-zoom [data-zclose]').click();
+      await expect(page.locator('.cond-zoom')).toHaveCount(0);
+      await expect(button(page)).toHaveText('Start');
       const paused = await me(page);
       await page.waitForTimeout(1500);
       expect(await me(page)).toEqual(paused);   // nothing happens while it waits for you

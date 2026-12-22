@@ -14,7 +14,8 @@
 .ao-hit:empty { display: none; }
 .ao-hit .ao-card { width: min(240px, 70vw); }
 .ao-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px 10px; align-content: start; }
-.ao-card { margin: 0; min-width: 0; container-type: inline-size; }
+.ao-card { display: block; margin: 0; padding: 0; min-width: 0; width: 100%; container-type: inline-size; background: none; border: 0; color: inherit; cursor: zoom-in; text-align: inherit; }
 .ao-card .mc { --cw: 100cqi; }
-.ao-card figcaption { margin-top: 6px; text-align: center; color: var(--ui-muted); font: 600 11.5px/1.3 var(--font-body); overflow-wrap: anywhere; }
+.ao-card:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 3px; border-radius: 12px; }
+.ao-card .ao-name { display: block; margin-top: 6px; text-align: center; color: var(--ui-muted); font: 600 11.5px/1.3 var(--font-body); overflow-wrap: anywhere; }
 .ao-more { margin: 0; align-self: center; text-align: center; color: var(--ui-muted); font: 700 13px/1.3 var(--font-body); }
