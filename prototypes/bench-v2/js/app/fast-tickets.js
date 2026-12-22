@@ -43,7 +43,7 @@
   }
   /* The vault's row, inside the "Slab a card" row (no card of its own: 21 Dec, it stretched on wide screens): your tickets + Buy; for Gandalf, the requests waiting for his Paid. */
   const row = () => '<div class="ft-row" data-ft><p class="ft-have"><span class="ft-num" data-tickets-left>' + (left == null ? '' : left) + '</span>' +
-    '<span class="ft-label">Fast tickets</span></p>' + (Sp() && Sp().on() ? '<button class="btn" data-ft-buy>🌿 ' + (global.MosjesMarketConfig.spliff || {}).tickets + ' for a spliff</button>' : url() ? '<button class="btn" data-ft-buy>Buy ' + T().per + ' for €' + T().euros + '</button>' : '') +
+    '<span class="ft-label">instant</span></p>' + (Sp() && Sp().on() ? '<button class="btn small" data-ft-buy title="' + (global.MosjesMarketConfig.spliff || {}).tickets + ' Instant gradings for a spliff">🌿 +' + (global.MosjesMarketConfig.spliff || {}).tickets + '</button>' : url() ? '<button class="btn" data-ft-buy>Buy ' + T().per + ' for €' + T().euros + '</button>' : '') +
     '<ul class="ft-asks" data-ft-asks hidden></ul></div>';
   async function asks(el) {
     const box = el.querySelector('[data-ft-asks]');

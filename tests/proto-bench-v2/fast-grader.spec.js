@@ -148,7 +148,7 @@ test('A spliff: the leaf opens PayPal in the game, a paid order is filed for the
     } }) };
     window.Shell.showNow('slabs');
   });
-  await expect(page.locator('#screen .ft-row [data-ft-buy]')).toHaveText('🌿 50 for a spliff');
+  await expect(page.locator('#screen .ft-row [data-ft-buy]')).toHaveText('🌿 +50');
   await page.locator('.dash-top a[data-coffee=top]').click();
   await expect(page.locator('.mk-confirm h3')).toHaveText('🌿 Buy me a spliff');
   await expect(page.locator('.mk-confirm')).toContainText('€4,20');
