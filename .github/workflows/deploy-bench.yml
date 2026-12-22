@@ -106,21 +106,6 @@ jobs:
           server-dir: /domains/eightytwenty.nl/public_html/Mcg/
           state-name: .ftp-deploy-sync-state.json
 
-      - name: Short address, rehearsal of the old address's forward
-        if: steps.short.outputs.release == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
-        with:
-          server: ${{ secrets.FTP_HOST }}
-          username: ${{ secrets.FTP_USER }}
-          password: ${{ secrets.FTP_PASS }}
-          protocol: ftps
-          port: 21
-          local-dir: prototypes/bench-v2/dist-short/rehearsal/
-          server-dir: /domains/eightytwenty.nl/public_html/mcg-test/
-          state-name: .ftp-deploy-sync-state.json
-
-      # Reference images for the Card index notes (20 Dec 2026): prototypes/bench-v2/tools/hosting/mcg-refs/README.md.
-      # Only the key's SHA-256 goes to the server; img/ is never part of this sync, so a deploy never removes an image.
       - name: Reference images, build the upload folder
         id: refs
         env:
