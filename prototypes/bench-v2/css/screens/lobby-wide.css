@@ -14,7 +14,7 @@
   .dash-right .dwheel .wheel-row { justify-content: center; gap: 32px; }
   .dash-right .dwheel .wheel-side { flex: 0 1 auto; }
 
-  .dworth { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 40px; align-items: center; padding: 20px 28px; text-decoration: none; color: var(--ui-text); }
+  .dworth { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 40px; align-items: end; padding: 20px 28px; text-decoration: none; color: var(--ui-text); }
   .dworth:hover { background: var(--ui-panel-strong); }
   .dworth p.dworth-big, .dworth p.dworth-diff { margin-top: 6px; }
   .dworth-big { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; font: 800 46px/1 var(--font-head); white-space: nowrap; }
@@ -64,4 +64,7 @@
   /* Fill and hug (Gandalf 22 Dec): the Battle card takes the height left over; the bottom row is only as tall as its content. */
   .dash2 .dash-main.lobby-wide { grid-template-rows: minmax(0, 1fr) auto; flex: 1; }
   .dash2 .dash-main.lobby-wide .dworth .wc-plot { flex: none; height: 180px; }
+  /* Bottom aligned (Gandalf 22 Dec): the worth numbers sit on the card's bottom edge, not floating in the middle. */
+  /* Daily spin: a little air between its title and the wheel. */
+  .dash-right > .dgoals { gap: 24px; }
 }
