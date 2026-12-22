@@ -51,7 +51,7 @@ async function slowMarket(page, ms = 1500) {
 const go = (page, hash) => page.evaluate((h) => { location.hash = h; }, hash);
 /* What the Lobby's Market news does online (MarketService.getNews): it starts the market, then works out prices. */
 const lobbyNews = (page) => page.evaluate(() => { window.MosjesFire.start().then(() => window.MosjesMarketPrices.worth('gym', 10, 'holo')); });
-const home = (page) => page.locator('#screen .hm-big');
+const home = (page) => page.locator('#screen .hm-worth .hm-big');
 const profile = (page) => page.locator('#screen [data-k=total]');
 const full = (page) => page.evaluate(() => String(window.MosjesWorth.of(window.MosjesSave.me()).total).replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
 
