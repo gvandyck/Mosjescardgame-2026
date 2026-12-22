@@ -155,7 +155,7 @@
   function render(el) {
     const p = Save.current(), me = Save.me(), s = summary(me);
     el.innerHTML = '<div class="shell-page dash dash2">' + global.MosjesTopBar.html('dashboard') + '<div class="mk-banners" data-market-banners>' + global.MosjesChallenge.bar(me) + traderBar() + '</div>' +
-      '<div class="dash-main"><div class="dash-left">' + hero(p, s) + (W().on() ? W().worth(me) : tiles(s)) + '</div>' +
+      '<div class="dash-main' + (W().on() ? ' lobby-wide' : '') + '"><div class="dash-left">' + hero(p, s) + (W().on() ? W().worth(me) : tiles(s)) + '</div>' +
       '<div class="dash-right">' + (W().on() ? W().glory(me) : (global.MarketService ? market() : '') + shop(s)) + '<div class="dgoals" data-wheel-box></div></div></div></div>';   // Buy me a coffee: only in the top bar (Gandalf, 21 Dec)
     fillMarket(el);
     if (W().on()) W().follow(el);

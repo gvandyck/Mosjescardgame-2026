@@ -27,6 +27,18 @@
   .dworth-parts b { font: 800 15px/1 var(--font-head); }
 }
 
+/* Equal spacing (Gandalf, 22 Dec): every gap on the wide Lobby is 20 px, and the two columns share their rows, so the
+   Battle panel and the showcase end on one line, and the worth panel and the wheel start on one line. */
+@media (min-width: 1100px) {
+  .dash2 > .mk-banners { gap: 20px; }
+  .dash2 .dash-main.lobby-wide { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: auto auto; align-items: stretch; gap: 20px; }
+  .dash2 .dash-main.lobby-wide > .dash-left, .dash2 .dash-main.lobby-wide > .dash-right { display: contents; }
+  .dash2 .dash-main.lobby-wide .hero-battle { grid-area: 1 / 1; }
+  .dash2 .dash-main.lobby-wide .dworth { grid-area: 2 / 1; }
+  .dash2 .dash-main.lobby-wide .dglory { grid-area: 1 / 2; }
+  .dash2 .dash-main.lobby-wide .dgoals { grid-area: 2 / 2; }
+}
+
 /* Tall windows (portrait PC monitors): the Lobby fills a landscape screen, but on a tall one that stretched the showcase and
    the Battle panel to ~1,600 px with one small slab floating in the middle (Gandalf, 19 Dec: "make the container fit the slab").
    Here every panel sizes to its content; the Battle panel keeps a landscape-like height. Wider-than-5:4 screens are unchanged. */
