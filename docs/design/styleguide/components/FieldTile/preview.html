@@ -370,15 +370,37 @@ window.MOSJES_DECK = {"meta": {"name": "Obby Crew (Bench v2 test deck)", "versio
 window.MOSJES_ART = (function (m) { return function (p) { return m[p] || null; }; })({"assets/mosje-art/Jeffrey-The-Strongman.JPG": "../../../../../assets/mosje-art/Jeffrey-The-Strongman.JPG", "assets/mosje-art/Michelle-Iron-Tuk.jpeg": "../../../../../assets/mosje-art/Michelle-Iron-Tuk.jpeg", "assets/mosje-art/Alyssa The Bulldozer.png": "../../../../../assets/mosje-art/Alyssa%20The%20Bulldozer.png", "assets/mosje-art/Gandoe The Unpredictable Wizard.jpeg": "../../../../../assets/mosje-art/Gandoe%20The%20Unpredictable%20Wizard.jpeg", "assets/mosje-art/Youri The Speedrunner.jpg": "../../../../../assets/mosje-art/Youri%20The%20Speedrunner.jpg", "assets/mosje-art/coert-hawaiian-tech-savant.jpg": "../../../../../assets/mosje-art/coert-hawaiian-tech-savant.jpg", "assets/mosje-art/Ronald The Master Mind.jpeg": "../../../../../assets/mosje-art/Ronald%20The%20Master%20Mind.jpeg", "assets/mosje-art/binti-the-sharp-tongue.jpg": "../../../../../assets/mosje-art/binti-the-sharp-tongue.jpg", "assets/piecie-art/kannetje-melk.jpeg": "../../../../../assets/piecie-art/kannetje-melk.jpeg", "assets/piecie-art/Ronald Kip.jpeg": "../../../../../assets/piecie-art/Ronald%20Kip.jpeg", "assets/piecie-art/Dikke Jonko.jpeg": "../../../../../assets/piecie-art/Dikke%20Jonko.jpeg", "assets/piecie-art/varkenspootjes.jpeg": "../../../../../assets/piecie-art/varkenspootjes.jpeg", "assets/piecie-art/Te hard gaan.jpeg": "../../../../../assets/piecie-art/Te%20hard%20gaan.jpeg", "assets/piecie-art/Kleine Taks.jpeg": "../../../../../assets/piecie-art/Kleine%20Taks.jpeg", "assets/piecie-art/Redbull.jpeg": "../../../../../assets/piecie-art/Redbull.jpeg", "assets/piecie-art/Piecie Animal Bowie.jpg": "../../../../../assets/piecie-art/Piecie%20Animal%20Bowie.jpg", "assets/piecie-art/Kan het.jpeg": "../../../../../assets/piecie-art/Kan%20het.jpeg", "assets/piecie-art/The Protector.jpeg": "../../../../../assets/piecie-art/The%20Protector.jpeg", "assets/piecie-art/FF Haaltje Nemen.jpeg": "../../../../../assets/piecie-art/FF%20Haaltje%20Nemen.jpeg", "assets/place-art/Place The Gym.jpeg": "../../../../../assets/place-art/Place%20The%20Gym.jpeg", "assets/place-art/Place-Arcade.jpeg": "../../../../../assets/place-art/Place-Arcade.jpeg", "assets/place-art/place-bank.jpeg": "../../../../../assets/place-art/place-bank.jpeg"});
 
 </script>
+<style>
+/* 22 Dec 2026: light instead of rings, blue = you, red = them, the HP number carries the colour. No HP bar, no "No Energy". */
+:root { --side-you: #4682ff; --side-them: #ff465a; --hp-full: #3fc950; --hp-mid: #ffd36e; --card-lift: 0 .5em 1.3em rgba(0,0,0,.6);
+  --light-card: 0 0 8px rgba(246,244,251,.5), 0 0 22px rgba(246,244,251,.26); }
+.tile { --side: var(--side-you); --tr: calc(var(--tw) * .0545); border-radius: var(--tr); box-shadow: var(--light-card), var(--card-lift); }
+.tile.them { --side: var(--side-them); }
+.tile .tart { border-radius: var(--tr); }
+.tile.active, .tile.active.them { box-shadow: 0 0 1em color-mix(in srgb, var(--side) 95%, transparent), 0 0 3em .4em color-mix(in srgb, var(--side) 65%, transparent), var(--card-lift); }
+.tile.target, .tile.target.them { box-shadow: 0 0 1.1em var(--side), 0 0 3em .6em color-mix(in srgb, var(--side) 82%, transparent); animation: pulse-side 1.4s ease-in-out infinite; }
+@keyframes pulse-side { 50% { box-shadow: 0 0 1em color-mix(in srgb, var(--side) 76%, transparent), 0 0 2.4em .3em color-mix(in srgb, var(--side) 52%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .tile.target, .tile.target.them { animation: none; } }
+.tile.dim { opacity: 1; filter: brightness(.42) saturate(.7); }
+.tile.empty { box-shadow: none; }
+.tile .hpbar, .tile .ebar.none { display: none; }
+.tile .hpline { justify-content: flex-start; gap: .3em; }
+.tile .hpline > span { color: var(--hp-mid); }
+.tile:has(.hpbar > span[style="width:100%"]) .hpline > span { color: var(--hp-full); }
+.tile:has(.hpbar.low) .hpline > span { color: var(--ui-danger); }
+.row { gap: 26px; flex-wrap: nowrap; }
+figcaption { max-width: 130px; text-align: center; line-height: 1.25; min-height: 2.5em; }
+</style>
 <div class="row" id="r"></div>
 <script>
 (function(){var D=MOSJES_DECK,R=MosjesCards;var by={};D.cards.forEach(function(c){by[c.id]=c});
 var t=function(id,st,cap){var c=by[id];st.art=MOSJES_ART(c.art);st.width=st.width||'132px';return '<figure>'+R.renderTile(c,st)+'<figcaption>'+cap+'</figcaption></figure>'};
 document.getElementById('r').innerHTML=
- t('youri-speedrunner',{width:'104px'},'Bench, fresh')+
- t('michelle-iron-tuk',{width:'104px',energy:['P','S'],damage:30},'Bench, damaged')+
+ t('youri-speedrunner',{width:'104px'},'Bank, full HP, no Energy')+
+ t('michelle-iron-tuk',{width:'104px',energy:['P','S'],damage:30},'Bank, damaged')+
  t('jeffrey-strongman',{energy:['P','P','S'],damage:40,tools:1,active:true},'Your Active')+
  t('gandoe-cloude-wizard',{energy:['D'],damage:70,active:true,them:true},'Their Active, low HP')+
- t('ronald-dr-phill-osoof',{energy:['C'],target:true,status:'Can\u2019t retreat'},'Legal target + status')+
- '<figure><div class="tile empty" style="--tw:104px">Bench</div><figcaption>Empty slot</figcaption></figure>';})();
+ t('ronald-dr-phill-osoof',{width:'104px',energy:['C'],target:true,them:true,status:'Can\u2019t retreat'},'Their Bank, legal target')+
+ t('binti-sharp-tongue',{width:'104px',energy:['C']},'While choosing: not a target').replace('class="tile','class="tile dim')+
+ '<figure><div class="tile empty" style="--tw:104px">De Bank</div><figcaption>Empty slot</figcaption></figure>';})();
 </script>
