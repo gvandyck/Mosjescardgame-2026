@@ -27,6 +27,8 @@
   .slabs-page:has(> .slab-shelf) > * { grid-column: 1; min-width: 0; }
   .slabs-page:has(> .slab-shelf) > .app-head { grid-column: 1 / -1; }
   .slabs-page:has(> .slab-hero) > .slab-shelf { grid-column: 2; grid-row: 2 / -1; align-self: start; }
+  /* The "Sold …" line after a sale lands in the 1fr row above; keep it its own height (it was stretched, 22 Dec). */
+  .slabs-page:has(> .slab-shelf) > .sell-done, .slabs-page:has(> .slab-shelf) > .vs-done { align-self: start; }
   .slabs-page:has(> .slab-shelf) > .slab-hero { padding: 32px; gap: 24px; }
   .slabs-page:has(> .slab-shelf) > .slab-hero h2 { font-size: 40px; }
 
