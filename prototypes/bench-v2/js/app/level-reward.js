@@ -1,0 +1,90 @@
+/* Bench v2: the reward track (22 Dec 2026). One place that pays what you have reached, once:
+   a free booster at every level-up (as before), then the line of js/app/level-track-config.js for each level you reached.
+   p.xp.given = { 'boost:7': 1, 'coins:6': 1, 'packs:10': 1, 'mat:mat-daken': 1 } — a reward is never paid twice.
+   A mat with no art yet (MosjesPics.matReady) is not given: it stays due and is given by itself once the art is there.
+   Coins at a level-up go through MosjesLedger.change with the reason 'level'.
+   Old saves (p.xp.rewarded, no p.xp.given yet) keep their boosters and get the rest of the track now.
+   Pure data in, no DOM. The one caller is js/app/level.js (reward()). */
+(function (G) {
+  'use strict';
+  const C = () => G.MosjesSinks.level;
+  const R = () => G.MosjesLevelRules;
+  const track = () => G.MosjesSinks.levelTrack || [];
+  const ready = (id) => !!(G.MosjesPics && G.MosjesPics.matReady && G.MosjesPics.matReady(id));
+
+  /* p.xp.given. A save from before this change has no given yet: its boosters up to xp.rewarded were paid by the old code
+     (one per level, and nothing else), so those are marked now. Idempotent. */
+  function givenOf(p) {
+    const given = p.xp.given || (p.xp.given = {}), old = p.xp.rewarded || 1, every = C().packEvery;
+    for (let L = 2; L <= old; L++) if (L % every === 0) given['boost:' + L] = given['boost:' + L] || 1;
+    return given;
+  }
+
+  /* What is due for the level you have now (not yet paid, mats not ready included as waiting). */
+  function due(p) {
+    const level = R().progress((p.xp || {}).total).level, given = givenOf(p || { xp: {} });
+    const out = { level, boosters: [], coins: [], packs: [], mats: [] };
+    for (let L = 2; L <= level; L++) if (L % C().packEvery === 0 && !given['boost:' + L]) out.boosters.push(L);
+    track().forEach((e) => {
+      if (e.level > level) return;
+      if (e.coins && !given['coins:' + e.level]) out.coins.push({ level: e.level, coins: e.coins });
+      if (e.packs && !given['packs:' + e.level]) out.packs.push({ level: e.level, packs: e.packs });
+      if (e.mat && !given['mat:' + e.mat]) out.mats.push({ level: e.level, mat: e.mat, ready: ready(e.mat) });
+    });
+    return out;
+  }
+
+  /* Pays everything due. Returns what was paid now: { boosters, coins, packs, mats: [id] }. Safe to call again. */
+  function pay(p) {
+    const level = R().progress(p.xp.total).level, given = givenOf(p), paid = { boosters: 0, coinSum: 0, packs: 0, mats: [] };
+    p.xp.rewarded = Math.max(p.xp.rewarded || 1, level);
+    for (let L = 2; L <= level; L++) {
+      if (L % C().packEvery !== 0 || given['boost:' + L]) continue;
+      given['boost:' + L] = 1;
+      p.packs = p.packs || {};
+      p.packs[C().pack] = (p.packs[C().pack] || 0) + 1;
+      paid.boosters += 1;
+    }
+    track().forEach((e) => {
+      if (e.level > level) return;
+      if (e.coins && !given['coins:' + e.level]) {
+        given['coins:' + e.level] = 1;
+        G.MosjesLedger.change(p, e.coins, 'level', { level: e.level });
+        paid.coinSum += e.coins;
+      }
+      if (e.packs && !given['packs:' + e.level]) {
+        given['packs:' + e.level] = 1;
+        p.packs = p.packs || {};
+        p.packs[C().trackPack] = (p.packs[C().trackPack] || 0) + e.packs;
+        paid.packs += e.packs;
+      }
+      if (e.mat && !given['mat:' + e.mat] && ready(e.mat) && G.MosjesFlexShop && G.MosjesFlexShop.grant(p, e.mat)) {
+        given['mat:' + e.mat] = 1;
+        paid.mats.push(e.mat);
+      }
+    });
+    return paid;
+  }
+
+  /* The next line of the track above your level: { level, text } or null when you have it all. */
+  function next(p) {
+    const level = R().progress((p.xp || {}).total).level;
+    const e = track().find((x) => x.level > level);
+    if (!e) return null;
+    return { level: e.level, text: 'Level ' + e.level + ': ' + label(e) };
+  }
+
+  /* How a track line reads: the mat's name, or "500 coins", or "2 Duure packs". */
+  function label(e) {
+    if (e.mat) return e.name || e.mat;
+    if (e.coins) return num(e.coins) + ' coins';
+    if (e.packs) return e.packs + (e.packs === 1 ? ' Duure pack' : ' Duure packs');
+    return '';
+  }
+  const num = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+  /* Track lines for levels from < L <= to, for the level-up screen. */
+  function between(from, to) { return track().filter((e) => e.level > from && e.level <= to); }
+
+  G.MosjesLevelReward = { pay, due, next, label, between, givenOf };
+})(typeof window !== 'undefined' ? window : globalThis);

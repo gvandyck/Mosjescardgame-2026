@@ -14,13 +14,13 @@
       shareDays: 7,    // days of everyone's totals Gandalf can look at (ledgerTotals/{uid})
       /* Every reason a coin change may carry. Sinks are 'sink:<name>' (rent is 'sink:rent') and need no line here. */
       reasons: ['win', 'auto', 'spin', 'gift', 'godmode', 'pack', 'grading', 'express', 'sell', 'buy', 'friend-sell', 'friend-buy',
-        'deal', 'trade', 'undo', 'swap-coins', 'live'],
+        'deal', 'trade', 'undo', 'swap-coins', 'live', 'level'],   // 'level': coins from the reward track at a level-up (22 Dec)
       uncounted: ['godmode']   // playtest top-ups stay out of the totals
     },
     /* Phase 1: the player level (js/app/level*.js). Gandalf, 8 Dec: playing earns by far the most XP, because trading
        already pays well in coins. One Vs bot win is worth twice a whole day of trading. */
     level: {
-      curve: { base: 100, power: 1.5 },   // XP from a level to the next = base × level ^ power, to the nearest 100; no top level
+      curve: { base: 72, power: 0.9 },    // XP from a level to the next = base × level ^ power, to the nearest 10; no top level. 22 Dec: PROPOSED (chat D), waits for Gandalf's OK
       xp: {
         botWin: 100, botLoss: 40, botDraw: 40, botGamesPerDay: 20,  // Vs bot: only the first 20 games a day
         streakWins: 3, streakBonus: 50,                             // Vs bot: extra on every 3rd win in a row
@@ -37,6 +37,7 @@
          game later does not jump past the ones who were there on the first evening. */
       before: { botWin: 30, botLoss: 10, botDraw: 10, autoWin: 15, autoLoss: 5, autoDraw: 5, booster: 5, grade: 10, gradeTen: 25 },
       packEvery: 1, pack: 'obby-crew',    // a free booster at every level-up (Gandalf, 8 Dec)
+      trackPack: 'duure',                 // the Duure packs of the reward track (js/app/level-track-config.js)
       badgeEvery: 10,                     // a new badge look every 10 levels
       oldPlayers: 0.5,                    // XP for what you did before the level existed, at half value
       titles: { duelist: 'De Taksert', trader: 'De Handelaar', collector: 'De Verzamelaar' },   // Gandalf, 8 Dec: they stay

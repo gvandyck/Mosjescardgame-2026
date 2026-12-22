@@ -5,8 +5,10 @@
   const ROADS = ['duelist', 'trader', 'collector'];   // what a save keeps XP for (road.trader stays, so this can be undone)
   /* Gandalf, 18 Dec: nobody trades, so Trader no longer counts toward a play style. Add 'trader' back here to undo. */
   const STYLE = ['duelist', 'collector'];
-  /* XP from this level to the next, to the nearest 100. */
-  const need = (level) => Math.round(C().curve.base * Math.pow(level, C().curve.power) / 100) * 100;
+  /* XP from this level to the next, to the nearest 10 (22 Dec: was 100, which is too coarse for the new curve). */
+  const need = (level) => Math.round(C().curve.base * Math.pow(level, C().curve.power) / 10) * 10;
+  /* The total XP you need to stand at this level (level 1 = 0). */
+  const toReach = (level) => { let s = 0; for (let l = 1; l < level; l++) s += need(l); return s; };
   /* Total XP → { level, into, need }: into = XP already in this level. */
   function progress(total) {
     let level = 1, into = total || 0;
@@ -31,5 +33,5 @@
   }
   const badge = (level) => Math.floor(level / C().badgeEvery);   // 0 = the first look, 1 from level 10, …
 
-  G.MosjesLevelRules = { ROADS, STYLE, need, progress, split, title, badge };
+  G.MosjesLevelRules = { ROADS, STYLE, need, toReach, progress, split, title, badge };
 })(typeof window !== 'undefined' ? window : globalThis);
