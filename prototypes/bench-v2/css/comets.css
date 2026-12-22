@@ -2,8 +2,8 @@
    Markup: js/app/comet-look.js, inside the card (<article class="mc cmt">), on top of whatever foil the card has.
    - .cmt-run    the two comets. Each is a row of short strokes <s> that travel ALONG the rounded line (offset-path), so
                  they take the corners like a train on a track. --j is a stroke's place in the tail (0 = head, up to 36):
-                 each one follows the one before it .03 s later, is thinner and fades out (squared), and goes from
-                 white-hot at the head to the full colour. One steady speed, 11 s a round, the second comet always half
+                 each one follows the one before it .06 s later, is thinner and fades out (squared), and goes from
+                 white-hot at the head to the full colour. One steady speed, 22 s a round, the second comet always half
                  the line further on. A Mosje: one colour per round, pink, orange, yellow, mint, blue, violet; the change happens under the edge words.
    - .cmt-tails  the still build for lists: the two tails as one gradient cut to the line. Nothing moves there.
    offset-distance is not transform or opacity, so the moving build is only drawn on a big view (comet-look.js says which).
@@ -13,8 +13,8 @@
 :root {
   --cmt-dim: #3a3744;   /* the resting line */
   --cmt-1: #ff5fa8; --cmt-2: #ffb340; --cmt-3: #ffe95e; --cmt-4: #5cf0a6; --cmt-5: #58b8ff; --cmt-6: #b98cff;
-  --cmt-round: 11s;     /* one round of the line */
-  --cmt-gap: .03s;      /* between two strokes of a tail */
+  --cmt-round: 22s;     /* one round of the line (half speed: Gandalf, 22 Dec) */
+  --cmt-gap: .06s;      /* between two strokes of a tail: as long a tail as before */
   --cmt-hide: .354;     /* how far along the line the edge words are: there a stroke takes the next colour */
 }
 
