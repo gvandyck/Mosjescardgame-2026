@@ -155,7 +155,7 @@ test('A spliff: the leaf opens PayPal in the game, a paid order is filed for the
   await expect(page.locator('.mk-confirm [data-c]')).toHaveCount(1);   // only Close: PayPal's buttons pay
   if (SHOTS) await page.screenshot({ path: SHOTS + '/spliff-pop-1920.png' });
   await page.locator('.mk-confirm [data-fake-pp]').click();
-  await expect(page.locator('#toast')).toContainText('50 Instant gradings arrive within 15 minutes');
+  await expect(page.locator('#toast')).toContainText('50 Instant gradings and a Comets boost arrive soon');
   await expect(page.locator('.mk-confirm')).toHaveCount(0);
   expect(await page.evaluate(() => window.__claims)).toEqual(['ORDER12345678']);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem(window.MosjesTicketStore.KEY)).bought)).toBe(0);

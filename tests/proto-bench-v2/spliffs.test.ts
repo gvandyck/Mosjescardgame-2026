@@ -51,6 +51,8 @@ describe('one run', () => {
     expect(mark.currentDocument).toEqual({ exists: true });
     expect(add.transform.document).toBe('N/tickets/u1');
     expect(add.transform.fieldTransforms[0]).toEqual({ fieldPath: 'bought', increment: { integerValue: '50' } });
+    expect(add.transform.fieldTransforms[2]).toEqual({ fieldPath: 'comets', increment: { integerValue: '1' } });   // + one Comets boost
+    expect(mark.update.fields.comets).toBe(1);
   });
   it('a fake claim: marked refused, no tickets', async () => {
     const db = fakeDb([{ id: 'FAKE123456', uid: 'u1', at: new Date(now), done: false }]);

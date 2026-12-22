@@ -35,7 +35,7 @@
   async function open() {
     const c = C(), money = '€' + String(c.euros).replace('.', ',');
     const shown = global.MosjesConfirm.open({ title: '🌿 Buy me a spliff', cancel: 'Close', safe: true,
-      html: '<p class="sp-how">' + esc(money) + ' keeps the game running. Thank you: you get <b>' + c.tickets + ' Instant gradings</b>.</p>' +
+      html: '<p class="sp-how">' + esc(money) + ' keeps the game running. Thank you: you get <b>' + c.tickets + ' Instant gradings</b> and <b>a Comets boost</b> for one of your slabs.</p>' +
         '<div class="sp-pay" data-sp-pay><p class="sp-wait">Loading PayPal…</p></div>',
       onOpen: (el) => {
         const yes = el.querySelector('[data-c=yes]'); if (yes) yes.remove();   // one button: Close (PayPal's own buttons pay)
@@ -50,7 +50,7 @@
             if (!done || done.status !== 'COMPLETED') { toast('PayPal did not finish the payment. Nothing was paid.'); return; }
             try { await global.MosjesSpliff.claim(d.orderID); } catch (e) { console.warn('[spliff]', e); }
             global.MosjesConfirm.close(false);
-            toast('Thank you! Your ' + c.tickets + ' Instant gradings arrive within 15 minutes.');
+            toast('Thank you! Your ' + c.tickets + ' Instant gradings and a Comets boost arrive soon, mostly within 15 minutes.');
           },
           onError: () => toast('PayPal did not work. Nothing was paid; try again later.')
         }).render(box).then(() => { const w = box.querySelector('.sp-wait'); if (w) w.remove(); }))
