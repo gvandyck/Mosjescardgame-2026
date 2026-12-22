@@ -14,8 +14,9 @@ let g: any, log: any[], S: any;
 beforeEach(() => {
   ({ g, log } = load());
   S = g.MosjesFlexShop;
-  // Chat B fills matReady in; here the mats with art are the two we test with.
-  g.MosjesPics = { matReady: (id: string) => id === 'mat-daken' || id === 'mat-gym' };
+  // Every real mat id is ready (chat B, 22 Dec: Place art as fallback). A made-up id stands in for a mat with no art yet.
+  g.MosjesPics = { matReady: (id: string) => id !== 'mat-test-missing' };
+  g.MosjesSinks.flex.items['mat-test-missing'] = { kind: 'mat', name: 'No art yet', minLevel: 5, reward: true };
 });
 
 /* What a friend's game gets from your save: the same flex-share.js the game runs, with a local save stub. */
@@ -81,20 +82,26 @@ describe('reward playmats are not for sale', () => {
 describe('a playmat that is not ready cannot be worn', () => {
   it('equip and worn wait for the art (MosjesPics.matReady)', () => {
     const p = player({ coins: 0 });
-    S.grant(p, 'mat-daken');
-    g.MosjesPics = { matReady: () => false };
-    expect(S.state(p, 'mat-daken', MAX).ready).toBe(false);
-    expect(S.equip(p, 'mat', 'mat-daken')).toBe(false);
+    S.grant(p, 'mat-test-missing');
+    expect(S.state(p, 'mat-test-missing', MAX).ready).toBe(false);
+    expect(S.equip(p, 'mat', 'mat-test-missing')).toBe(false);
     expect(S.worn(p).mat).toBe('');
     g.MosjesPics = { matReady: () => true };
+    expect(S.state(p, 'mat-test-missing', MAX).ready).toBe(true);
+    expect(S.equip(p, 'mat', 'mat-test-missing')).toBe(true);
+    expect(S.worn(p).mat).toBe('mat-test-missing');
+  });
+  it('a real playmat is ready and can be worn', () => {
+    const p = player({ coins: 0 });
+    S.grant(p, 'mat-daken');
     expect(S.state(p, 'mat-daken', MAX).ready).toBe(true);
     expect(S.equip(p, 'mat', 'mat-daken')).toBe(true);
-    expect(S.worn(p).mat).toBe('mat-daken');
   });
   it('a mat worn before its art went missing shows as no mat', () => {
     const p = player({ coins: 0 });
-    S.grant(p, 'mat-daken');
-    S.equip(p, 'mat', 'mat-daken');
+    S.grant(p, 'mat-test-missing');
+    g.MosjesPics = { matReady: () => true };
+    S.equip(p, 'mat', 'mat-test-missing');
     g.MosjesPics = { matReady: () => false };
     expect(S.worn(p).mat).toBe('');
   });
@@ -107,7 +114,7 @@ describe('a friend sees your playmat', () => {
     S.equip(p, 'mat', 'mat-daken');
     const share = shareFor(p);
     expect(share.summary(p).mat).toBe('mat-daken');
-    g.MosjesPics = { matReady: () => false };
+    g.MosjesPics = { matReady: (id: string) => id !== 'mat-daken' };
     expect(share.summary(p).mat).toBe('');
   });
 });
