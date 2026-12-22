@@ -107,7 +107,7 @@ The exact values are in the CSS at the bottom of this file. In words:
 - Tiles: no HP bar. The HP number has the colour: green when full, yellow in between, red at 30% or less. "90 / 90 HP" close together. No "No Energy" text.
 - Bank tiles show one line for ability or synergy (ability first). Grey when its condition isn't met. Real game text and real conditions, not the mockup's words.
 - While choosing a target: both mats go darker, tiles you can't pick go darker but not see-through.
-- Put new colours in tokens in `mosjes-ui.css`.
+- Put new colours in tokens in `mosjes-ui.css`, with the names in `docs/design/styleguide/tokens.json`. The styleguide pages for this are **BoardDesktop** and **FieldTile**.
 
 The mat art is in `assets/mat-art/`. The pictures on the canvas pages with nature, city and dragon mats are **not** in this plan. Check: 1920x1080 and 1280x800, a real target pick, dragging to an empty Bank slot,
 2 attacks + ability + Retreat (the Attacks panel must not go behind the hand), reduced motion, `no-card-rings.spec.js`.
