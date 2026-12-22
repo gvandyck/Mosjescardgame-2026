@@ -79,11 +79,11 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(card).toContainText('Next payment: 10.000 on ');
 
       await page.locator('#screen .app-back').click();
-      await page.locator('[data-lk="mat-gym"]').click();
-      await page.getByRole('button', { name: 'Buy for 10.000' }).click();
+      await page.locator('[data-lk="mat-arcade"]').click();
+      await page.getByRole('button', { name: 'Buy for 20.000' }).click();
       const p = await me(page);
-      expect(p.flex.wear).toEqual({ pic: 'pic-snow', frame: 'frame-holo', mat: 'mat-gym' });
-      expect(p.coins).toBe(578250);
+      expect(p.flex.wear).toEqual({ pic: 'pic-snow', frame: 'frame-holo', mat: 'mat-arcade' });
+      expect(p.coins).toBe(568250);
       expect(errors).toEqual([]);
     });
 
@@ -124,7 +124,7 @@ for (const [name, viewport, mobile] of SIZES) {
       const errors = await seed(page);
       await page.evaluate(() => window.MosjesSave.changeMe((p) => {
         const Shop = window.MosjesFlexShop;
-        ['pic-swirl', 'frame-holo', 'mat-gym'].forEach((id) => { Shop.get(p, id, { level: 31, now: Date.now() }); Shop.equip(p, Shop.item(id).kind, id); });
+        ['pic-swirl', 'frame-holo', 'mat-arcade'].forEach((id) => { Shop.get(p, id, { level: 31, now: Date.now() }); Shop.equip(p, Shop.item(id).kind, id); });
       }));
       await open(page, 'profile');
       await expect(page.locator('.pf-hero .av.fr-holo img')).toHaveAttribute('src', /swirl\.webp$/);

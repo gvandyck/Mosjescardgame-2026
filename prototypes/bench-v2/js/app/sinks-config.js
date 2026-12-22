@@ -4,7 +4,9 @@
   'use strict';
   const vitrine = (slots, o) => Object.assign({ kind: 'vitrine', slots, name: 'Vitrine ' + slots }, o);
   const sleeve = (name, o) => Object.assign({ kind: 'sleeve', name }, o);
-  const mat = (name, o) => Object.assign({ kind: 'mat', name, minLevel: 30 }, o);
+  const mat = (name, o) => Object.assign({ kind: 'mat', name, minLevel: 5 }, o);   // playmats open at level 5 (Gandalf, 22 Dec)
+  /* A playmat you get with your level (level-track-config.js): never for sale, no price. Looks shows "Level N" until you have it. */
+  const reward = (name, level) => ({ kind: 'mat', name, minLevel: level, reward: true });
   const pic = (name, o) => Object.assign({ kind: 'pic', name }, o);
   const frame = (name, look) => ({ kind: 'frame', name: name + ' frame', look, rent: 10000 });   // worn around your picture (Gandalf, 15 Dec: 10.000 a week, was 100.000)
   G.MosjesSinks = Object.assign(G.MosjesSinks || {}, {
@@ -40,7 +42,7 @@
       badgeEvery: 10,                     // a new badge look every 10 levels
       oldPlayers: 0.5,                    // XP for what you did before the level existed, at half value
       titles: { duelist: 'De Taksert', trader: 'De Handelaar', collector: 'De Verzamelaar' },   // Gandalf, 8 Dec: they stay
-      unlocks: { studioCase: 5, vitrine6: 20, playmats: 30 },   // signing needs no level (Gandalf, 8 Dec)
+      unlocks: { studioCase: 5, vitrine6: 20, playmats: 5 },   // signing needs no level (Gandalf, 8 Dec); playmats from 5 (Gandalf, 22 Dec)
       announce: { playmats: 'Unlocked: playmats in the Shop' }   // what the level-up screen says per unlock: add a line only once that screen exists
     },
 
@@ -94,12 +96,36 @@
         'sleeve-eclipse': sleeve('Eclipse', { price: 15000 }),
         'sleeve-confetti': sleeve('Confetti', { rent: 25000 }),
 
-        'mat-gym': mat('Gym', { price: 10000 }),
         'mat-arcade': mat('Arcade', { price: 20000 }),
         'mat-bank': mat('Bank Chilling', { price: 20000 }),
         'mat-woonkamer': mat('Woonkamer', { price: 30000 }),
         'mat-podium': mat('Het Podium', { rent: 4000 }),
-        'mat-keuken': mat('Ronnie’s Kitchen', { rent: 5000 }),
+
+        /* The 24 playmats you get with your level (docs/proto-bench-v2/mats-and-levels/HANDOFF.md). Odd levels 5 to 49, and 50. */
+        'mat-daken': reward('De Daken', 5),
+        'mat-zandvoort': reward('Circuit Zandvoort', 7),
+        'mat-punto-banco': reward('Punto Banco', 9),
+        'mat-natuur': reward('Zo is Natuur', 11),
+        'mat-keuken': reward('Ronnie’s Kitchen', 13),
+        'mat-youri': reward('Youri’s Woonkamer', 15),
+        'mat-gym': reward('Gym', 17),
+        'mat-cockpit': reward('De Cockpit', 19),
+        'mat-silverstone': reward('Silverstone', 21),
+        'mat-roots': reward('Orange Roots', 23),
+        'mat-glowing-sea': reward('Glowing Sea', 25),
+        'mat-burning-sky': reward('Burning Sky', 27),
+        'mat-crystals': reward('Crystals', 29),
+        'mat-snow-valley': reward('Snow Valley', 31),
+        'mat-star-valley': reward('Star Valley', 33),
+        'mat-fire-swirl': reward('Fire Swirl', 35),
+        'mat-red-tree': reward('Red Tree', 37),
+        'mat-manta-sea': reward('Manta Sea', 39),
+        'mat-lightning': reward('Lightning', 41),
+        'mat-red-skyline': reward('Red Skyline', 43),
+        'mat-night-wave': reward('Night Wave', 45),
+        'mat-dragon-waves': reward('Dragon in Waves', 47),
+        'mat-leaf-dragon': reward('Red Leaf Dragon', 49),
+        'mat-overgrown-city': reward('Overgrown City', 50),
 
         'pic-desert': pic('Desert', { price: 50000 }),
         'pic-jungle': pic('Jungle', { price: 50000 }),
@@ -119,6 +145,9 @@
         'frame-confetti': frame('Confetti', 'confetti'),
         'frame-wavey': frame('Wavey', 'wavey')
       },
+      /* Bought before the playmat went to the level track (Gandalf, 22 Dec): whoever bought it gets the coins back once they reach
+         the level. Only a bought one: a playmat given with your level (grant) has no refund. flex-shop.js refund(). */
+      refunds: { 'mat-gym': { level: 17, coins: 10000 } },
       /* "Uitgelicht": these can only be got in their own week, one per week, going round (Monday 00:00 Amsterdam). */
       featured: ['sleeve-eclipse', 'mat-woonkamer'],
       /* The ledger reason of a bought item; a rent payment is always sink:rent. */
