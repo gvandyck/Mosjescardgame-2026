@@ -119,17 +119,29 @@ for (const [name, viewport, mobile] of SIZES) {
       /* from Slab Studio, on the slab you have open: straight to "sure" */
       await page.evaluate(() => window.MosjesSlabs.open('c'));
       await page.locator('a.studio-open').click();
+      /* the Studio's second option row, under the case colours: pick Comets, see it on the slab, nothing changed yet */
+      await expect(page.locator('#screen .cmt-opts [data-cmt-opt]')).toHaveCount(2);
+      await expect(page.locator('#screen .cmt-opts [data-cmt-opt=off]')).toHaveAttribute('aria-pressed', 'true');
+      await page.locator('#screen .cmt-opts [data-cmt-opt=on]').click();
+      await expect(page.locator('#screen .studio-stage .mc.cmt .cmt-line')).toBeVisible();
+      expect((await slabData(page, 'c')).comets).toBeUndefined();
       await expect(page.locator('#screen .cmt-studio [data-cmt=on]')).toBeVisible();
       await shot(page, 'comets-studio-' + name);
       await page.locator('#screen .cmt-studio [data-cmt=on]').click();
       await expect(pop(page).locator('h3')).toHaveText('Put the comets on this slab?');
       await pop(page).locator('[data-c=yes]').click();
-      await expect(page.locator('#screen .cmt-studio [data-cmt=off]')).toBeVisible();
+      await expect(page.locator('#screen .cmt-opts [data-cmt-opt=on] small')).toHaveText('Now');
+      await expect(page.locator('#screen .cmt-studio [data-cmt]')).toHaveCount(0);   // nothing to do until you pick the other one
       expect((await slabData(page, 'c')).comets).toBe(1);
       expect(await count(page)).toEqual({ got: 2, used: 1 });
       /* a card that is not a Mosje: its kind line makes way for the comets' line, the edge words keep their black box */
       const card = page.locator('#screen .studio-stage .mc.cmt');
       await expect(card.locator('.fline')).toBeHidden();
+      /* apart from the case colour: a gold case and the comets go together */
+      await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.slabs.find((x) => x.id === 'c').studio = { case: 'gold' }; }));
+      await page.reload();
+      await expect(page.locator('#screen .studio-stage .mslab.cs-gold .mc.cmt .cmt-line')).toBeVisible();
+      await shot(page, 'comets-studio-gold-' + name);
       await expect(card.locator('.cmt-line')).toBeVisible();
       expect(await card.locator('.elab.r span').evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
       await shot(page, 'comets-studio-on-' + name);
@@ -159,6 +171,8 @@ for (const [name, viewport, mobile] of SIZES) {
       /* Slab Studio: take them off, after a clear warning */
       await page.evaluate(() => window.MosjesSlabs.open('c'));
       await page.locator('a.studio-open').click();
+      await page.locator('#screen .cmt-opts [data-cmt-opt=off]').click();
+      await expect(page.locator('#screen .studio-stage .mc .cmt-line')).toHaveCount(0);   // the preview: without
       await page.locator('#screen .cmt-studio [data-cmt=off]').click();
       await expect(pop(page).locator('h3')).toHaveText('Take the comets off?');
       await expect(pop(page).locator('.cmt-how')).toContainText('This is final');
@@ -168,9 +182,16 @@ for (const [name, viewport, mobile] of SIZES) {
       expect((await slabData(page, 'c')).comets).toBe(1);   // Keep them: nothing happened
       await page.locator('#screen .cmt-studio [data-cmt=off]').click();
       await pop(page).locator('[data-c=yes]').click();
-      await expect(page.locator('#screen .cmt-studio')).toHaveCount(0);   // off, and no boost to place: the panel is gone
+      await expect(page.locator('#screen .cmt-opts [data-cmt-opt=off] small')).toHaveText('Now');
       expect((await slabData(page, 'c')).comets).toBeUndefined();
       await expect(page.locator('#screen .studio-stage .mc .cmt-line')).toHaveCount(0);
+      /* the option stays in the Studio: without a boost you can still see it, and it says where one comes from */
+      await page.locator('#screen .cmt-opts [data-cmt-opt=on]').click();
+      await expect(page.locator('#screen .studio-stage .mc.cmt .cmt-line')).toBeVisible();
+      await expect(page.locator('#screen .cmt-studio .cmt-get')).toContainText('with every spliff');
+      await expect(page.locator('#screen .cmt-studio [data-cmt=on]')).toHaveCount(0);
+      expect((await slabData(page, 'c')).comets).toBeUndefined();
+      await shot(page, 'comets-studio-no-boost-' + name);
       /* final: the boost stays used, nothing can be placed */
       expect(await count(page)).toEqual({ got: 1, used: 1 });
       expect((await page.evaluate(() => window.MosjesComets.place('a'))).error).toMatch(/no Comets boost left/);

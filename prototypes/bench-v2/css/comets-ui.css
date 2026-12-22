@@ -23,3 +23,17 @@
 .cmt-row .cmt-have { display: flex; align-items: baseline; gap: 10px; margin: 0; }
 .cmt-row .cmt-num { font: 800 32px/1 var(--font-head); }
 .cmt-row .cmt-label { font: 700 12px/1 var(--font-body); text-transform: uppercase; letter-spacing: .14em; color: var(--ui-muted); }
+
+/* Slab Studio: the second option row, under the case colours. Same swatches (css/screens/studio.css), two of them. */
+.studio-page .cmt-studio { display: flex; flex-direction: column; gap: 12px; }
+.studio-page .cmt-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.studio-page .cmt-opts .studio-swatch { min-height: 96px; }
+/* the swatch: a small black card with the dim line and the two comets, still */
+.studio-page .studio-swatch i.k-comets { position: relative; background: var(--card-black);
+  box-shadow: inset 0 0 0 3px var(--card-black), inset 0 0 0 4.5px var(--cmt-dim), 0 3px 8px rgba(0,0,0,.35); }
+.studio-page .studio-swatch i.k-comets::before, .studio-page .studio-swatch i.k-comets::after { content: ""; position: absolute; width: 14px; height: 2px; border-radius: 2px; }
+.studio-page .studio-swatch i.k-comets::before { top: 3px; right: 5px; background: linear-gradient(90deg, transparent, var(--cmt-1) 70%, #fff); }
+.studio-page .studio-swatch i.k-comets::after { bottom: 3px; left: 5px; background: linear-gradient(270deg, transparent, var(--cmt-5) 70%, #fff); }
+.studio-page .studio-swatch i.k-comets.none::before, .studio-page .studio-swatch i.k-comets.none::after { display: none; }
+.studio-page .studio-swatch i.k-comets.none { box-shadow: inset 0 0 0 3px var(--card-black), inset 0 0 0 4.5px var(--cmt-dim), 0 3px 8px rgba(0,0,0,.35); opacity: .7; }
+.studio-page .cmt-get { text-align: center; }

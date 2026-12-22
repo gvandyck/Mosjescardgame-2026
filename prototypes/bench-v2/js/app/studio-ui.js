@@ -22,7 +22,7 @@
   const aGrade = (g) => (String(g).charAt(0) === '8' ? 'an ' : 'a ') + g;
 
   const stage = (s, c) => '<div class="detail-stage studio-stage ' + global.MosjesSlabs.tier(s.grade) + '">' +
-    global.MosjesSlabs.slab(Object.assign({}, s, { studio: { case: c } }), { width: 'var(--studio-w)', holo: true }) + '</div>';
+    global.MosjesSlabs.slab(Object.assign({}, s, { studio: { case: c } }, Cm() ? { comets: Cm().shown(s) ? 1 : 0 } : null), { width: 'var(--studio-w)', holo: true }) + '</div>';
 
   function swatches(p, s) {
     return '<div class="glass studio-swatches" role="group" aria-label="Case colour">' + C().options.map((c) => {
@@ -84,7 +84,7 @@
     /* A boost that waits is read once; the Comets panel then appears by itself. */
     if (Cm() && global.MosjesComets.left() == null) global.MosjesComets.load().then((n) => { if (n && view && view.step === 'pick' && el.querySelector('.studio-page')) draw(el); });
     el.onclick = (ev) => {
-      if (Cm() && view.step === 'pick' && Cm().click(ev, slabOf(Save.me()), () => { if (view) draw(el); })) return;
+      if (Cm() && view.step === 'pick' && Cm().click(ev, slabOf(Save.me()), (focus) => { if (view) draw(el, focus); })) return;
       const c = ev.target.closest('[data-case]');
       if (c) { view.pick = c.dataset.case; view.error = ''; return draw(el, '[data-case="' + view.pick + '"]'); }
       const b = ev.target.closest('[data-do]');
@@ -98,7 +98,7 @@
 
   const button = (s) => (s.listing ? '<button class="btn big" disabled>Slab Studio</button>' : '<a class="btn big studio-open" href="#slab-studio">Slab Studio</a>');
 
-  Shell.route('slab-studio', { render, needsPlayer: true, leave() { view = null; } });
+  Shell.route('slab-studio', { render, needsPlayer: true, leave() { view = null; if (Cm()) Cm().forget(); } });
   /* Added from here, so the shared files stay as they are: the Vault tab stays lit, and the level-up screen announces it. */
   const vault = global.MosjesNav && global.MosjesNav.NAV.find((n) => n.label === 'Vault');
   if (vault) vault.routes.push('slab-studio');

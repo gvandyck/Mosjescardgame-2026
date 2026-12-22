@@ -4,7 +4,8 @@
    - open(): the picker of your own slabs → "Put the comets on this slab?" → done, and the slab opens.
    - Later, at any time: the row on the Slab Vault (row + mount), the button on the slab's own page (button + watch)
      and the panel in Slab Studio (studio + click).
-   - Slab Studio also takes them off: "Take the comets off?" says it is final.
+   - Slab Studio has them as its second option, under the case colours: pick Comets or No comets, see it on the slab,
+     then put them on or take them off ("Take the comets off?" says it is final).
    All pop-ups are the shared MosjesConfirm. MosjesCometsUI: check(opts), open(slabId), row(), mount(el), studio(slab), button(slab), watch(el, redraw), click(ev, slab, redraw). */
 (function (global, Shell, Save) {
   'use strict';
@@ -110,12 +111,28 @@
   }
 
   /* ---------- Slab Studio: put them on this slab, or take them off ---------- */
+  /* The Studio's second option (Gandalf, 22 Dec: "add a second option with Comets ... so you can have Gold slab + comet,
+     or Midnight black + comet"): its own row under the case colours, always there and apart from the case. Pick one to
+     see it on the big slab; the button under the row does it. With the comets on → take them off; a boost waits → put
+     them on; no boost → where one comes from. */
+  let picked = null;   // { id, on }: what the row shows for the slab in the Studio, until it is done or you leave
+  const hasIt = (s) => global.MosjesSlabExtras.read(s).comets;
+  const shown = (s) => (picked && s && picked.id === s.id ? picked.on : hasIt(s));
+  function option(s, on, name, sub) {
+    const sel = shown(s) === on;
+    return '<button class="studio-swatch' + (sel ? ' on' : '') + '" data-cmt-opt="' + (on ? 'on' : 'off') + '" aria-pressed="' + sel + '">' +
+      '<i class="k-comets' + (on ? '' : ' none') + '" aria-hidden="true"></i><span>' + name + '</span><small>' + sub + '</small></button>';
+  }
   function studio(s) {
-    const has = global.MosjesSlabExtras.read(s).comets, n = C().left();
-    if (!has && !n) return '';
-    return '<section class="glass studio-panel cmt-studio" aria-labelledby="cmt-h"><h2 id="cmt-h">Comets</h2>' + (has
-      ? '<p class="studio-note">This slab has the Comets boost. It stays when you sell or swap the slab.</p><button class="btn danger" data-cmt="off">Take the comets off</button>'
-      : '<p class="studio-note">You have ' + esc(word(n)) + ' to place. A thank-you for your spliff.</p><button class="btn" data-cmt="on">Put comets on this slab</button>') + '</section>';
+    const has = hasIt(s), n = C().left(), want = shown(s), Sp = global.MosjesSpliff;
+    const row = '<div class="glass studio-swatches cmt-opts" role="group" aria-label="Comets">' +
+      option(s, false, 'No comets', has ? '' : 'Now') + option(s, true, 'Comets', has ? 'Now' : n ? esc(n + (n === 1 ? ' boost' : ' boosts')) : '🌿 spliff') + '</div>';
+    const act = want === has ? ''
+      : want ? (n ? '<button class="btn primary big" data-cmt="on">Put the comets on</button>'
+        : '<p class="studio-note cmt-get">You get one Comets boost with every spliff. Then you can put it on one slab.</p>' +
+          (Sp && Sp.on() ? '<button class="btn big" data-cmt="spliff">🌿 Buy me a spliff</button>' : ''))
+        : '<button class="btn danger big" data-cmt="off">Take the comets off</button>';
+    return '<section class="cmt-studio" aria-label="Comets">' + row + act + '</section>';
   }
   async function takeOff(s) {
     const yes = await Ask({ title: 'Take the comets off?', ok: 'Take them off', cancel: 'Keep them', danger: true, safe: true,
@@ -134,9 +151,13 @@
   }
   /* A tap in Slab Studio or on the slab's page. true = it was ours. */
   function click(ev, slab, redraw) {
+    const o = ev.target.closest('[data-cmt-opt]');
+    if (o && slab) { picked = { id: slab.id, on: o.dataset.cmtOpt === 'on' }; redraw('[data-cmt-opt="' + o.dataset.cmtOpt + '"]'); return true; }
     const b = ev.target.closest('[data-cmt]');
     if (!b || !slab) return false;
-    (b.dataset.cmt === 'off' ? takeOff(slab) : open(slab.id)).then((done) => { if (done) redraw(); });
+    const what = b.dataset.cmt;
+    if (what === 'spliff') { global.MosjesSpliff.open(); return true; }
+    (what === 'off' ? takeOff(slab) : open(slab.id)).then((done) => { if (done) { picked = null; redraw('[data-cmt-opt].on'); } });
     return true;
   }
 
@@ -152,5 +173,5 @@
   global.addEventListener('hashchange', () => setTimeout(look, 600));
   global.addEventListener('load', () => setTimeout(look, 1200));
 
-  global.MosjesCometsUI = { check, open, row, mount, studio, button, watch, click };
+  global.MosjesCometsUI = { check, open, row, mount, studio, shown, forget: () => { picked = null; }, button, watch, click };
 })(window, window.Shell, window.MosjesSave);

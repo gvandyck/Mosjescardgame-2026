@@ -66,7 +66,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await open(page, 'a');
       await expect(page.locator('.app-title')).toHaveText('Slab Studio');
       await expect(page.locator('.dnav-i.here')).toHaveText('Vault');
-      await expect(page.locator('.studio-swatch span:not(.studio-sr)')).toHaveText(['Clear', 'Frost White', 'Midnight Black', 'Obby Red', 'Spiegelgoud']);
+      await expect(page.locator('.studio-swatch[data-case] span:not(.studio-sr)')).toHaveText(['Clear', 'Frost White', 'Midnight Black', 'Obby Red', 'Spiegelgoud']);
       await expect(swatch(page, 'gold').locator('small')).toHaveText('2.000');
       await expect(swatch(page, 'clear').locator('small')).toHaveText('Now');
       await expect(swatch(page, 'red').locator('small')).toHaveText('500');
