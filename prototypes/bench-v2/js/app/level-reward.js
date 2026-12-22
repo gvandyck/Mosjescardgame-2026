@@ -11,6 +11,7 @@
   const R = () => G.MosjesLevelRules;
   const track = () => G.MosjesSinks.levelTrack || [];
   const ready = (id) => !!(G.MosjesPics && G.MosjesPics.matReady && G.MosjesPics.matReady(id));
+  const owns = (p, id) => !!(G.MosjesFlexShop && G.MosjesFlexShop.has && G.MosjesFlexShop.has(p, id));
 
   /* p.xp.given. A save from before this change has no given yet: its boosters up to xp.rewarded were paid by the old code
      (one per level, and nothing else), so those are marked now. Idempotent. */
@@ -58,7 +59,8 @@
         p.packs[C().trackPack] = (p.packs[C().trackPack] || 0) + e.packs;
         paid.packs += e.packs;
       }
-      if (e.mat && !given['mat:' + e.mat] && ready(e.mat) && G.MosjesFlexShop && G.MosjesFlexShop.grant(p, e.mat)) {
+      /* A mat you already own (bought before it became a reward, e.g. Gym) counts as given: nothing is granted twice. */
+      if (e.mat && !given['mat:' + e.mat] && ready(e.mat) && (owns(p, e.mat) || G.MosjesFlexShop.grant(p, e.mat))) {
         given['mat:' + e.mat] = 1;
         paid.mats.push(e.mat);
       }

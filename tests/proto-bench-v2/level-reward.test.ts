@@ -18,6 +18,7 @@ const { MosjesLedger: L, MosjesLevel: V, MosjesLevelRules: R, MosjesLevelReward:
 let ready = new Set<string>();
 ctx.MosjesPics = { matReady: (id: string) => ready.has(id), art: (id: string) => 'assets/mat-art/' + id + '.webp' };
 ctx.MosjesFlexShop = {
+  has: (p: any, id: string) => !!(p.flex && p.flex.own && p.flex.own[id]),
   grant(p: any, id: string) { p.flex = p.flex || {}; p.flex.own = p.flex.own || {}; if (p.flex.own[id]) return false; p.flex.own[id] = 1; return true; }
 };
 const PLACE = ['mat-daken', 'mat-zandvoort', 'mat-punto-banco', 'mat-natuur', 'mat-keuken', 'mat-youri', 'mat-gym', 'mat-cockpit', 'mat-silverstone'];
@@ -132,6 +133,15 @@ describe('a save from before this change', () => {
     expect(sum(p, 'coins')).toBe(500 * 3);            // levels 6, 8 and 12
     expect(sum(p, 'duure')).toBe(1);                  // level 10
     expect(p.xp.given['boost:12']).toBe(1);
+  });
+  it('a mat you already own (bought before it became a reward) is not granted again, and counts as given', () => {
+    ready = new Set(PLACE);
+    const p = player({ flex: { own: { 'mat-gym': 1 } } });   // Gym was for sale: the buyer keeps it
+    setXp(p, total(17) + 1);
+    V.settle(p);
+    expect(p.flex.own['mat-gym']).toBe(1);
+    expect(p.xp.given['mat:mat-gym']).toBe(1);
+    expect(Object.keys(p.flex.own).length).toBe(7);   // levels 5 to 17: seven mats, Gym among them, once each
   });
   it('a save with no xp yet starts at level 1 and gets nothing', () => {
     const p = player();
