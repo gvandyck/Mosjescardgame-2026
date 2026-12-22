@@ -14,13 +14,17 @@
   let open = null, error = '';
 
   const ctx = (me) => ({ level: global.MosjesLevel.of(me), now: Date.now() });
-  const forSale = (me, kind) => Shop().items(kind).filter((x) => x.kind === 'frame' || Pics().art(x.id)).map((x) => Shop().state(me, x.id, ctx(me)));
+  /* What the page lists: frames, the playmats you get with your level (shown as "Level N" until you have them), and the rest once they have art. */
+  const forSale = (me, kind) => Shop().items(kind).filter((x) => x.kind === 'frame' || x.reward || Pics().art(x.id)).map((x) => Shop().state(me, x.id, ctx(me)));
   const name = () => (Save.current() || {}).name || '';
   const myPic = (me) => Shop().worn(me).pic;
 
   /* The small preview of a thing: a frame is shown around the picture you wear. */
   function preview(me, x, size) {
-    if (x.kind === 'mat') return '<span class="lk-mat ' + size + '"><img src="' + encodeURI(Pics().art(x.id)) + '" alt="" draggable="false"></span>';
+    if (x.kind === 'mat') {
+      const src = Pics().art(x.id);   // a playmat with no art yet: an empty square
+      return '<span class="lk-mat ' + size + '">' + (src ? '<img src="' + encodeURI(src) + '" alt="" draggable="false">' : '') + '</span>';
+    }
     return Pics().html(x.kind === 'frame' ? { pic: myPic(me), frame: x.id } : { pic: x.id }, name(), size);
   }
 
@@ -31,7 +35,8 @@
       const r = global.MosjesRent.status(me, Date.now(), Shop().rentPrice).find((y) => y.id === x.id);
       return '<small>' + r.days + (r.days === 1 ? ' day left' : ' days left') + '</small>';
     }
-    if (x.owned) return '<small>Yours</small>';
+    if (x.owned) return '<small>' + (x.kind === 'mat' && !x.ready ? 'Coming soon' : 'Yours') + '</small>';
+    if (x.blocked === 'reward') return '<small>Level ' + x.minLevel + '</small>';
     if (x.blocked === 'level') return '<small>Level ' + x.minLevel + '</small>';
     if (x.blocked === 'week') return '<small>Not this week</small>';
     return '<small class="cost">' + price(x) + '</small>';
@@ -71,6 +76,8 @@
 
   /* The one button (or two) of a thing's own page. */
   function actions(me, x) {
+    if (x.blocked === 'reward') return '<button type="button" class="btn big" disabled>Comes at level ' + x.minLevel + '</button>';
+    if ((x.owned || x.rented) && x.kind === 'mat' && !x.ready) return '<button type="button" class="btn big" disabled>Coming soon</button>';
     if (x.owned || x.rented) {
       return '<button type="button" class="btn big' + (x.worn ? '' : ' primary') + '" data-lk-' + (x.worn ? 'off="' + x.kind : 'wear="' + esc(x.id)) + '">' +
         (x.worn ? (x.kind === 'pic' ? 'Back to your letter' : 'Take off') : x.kind === 'mat' ? 'Use this playmat' : 'Wear') + '</button>';
@@ -85,7 +92,7 @@
   function itemPage(me, x) {
     const note = Rent().html(me, x.id, rentOpts(me, x)), gone = note && !x.rented;
     const about = x.rented ? '' : '<p class="lk-note">' + ABOUT[x.kind] + ' ' +
-      (x.rent ? 'Rent renews by itself; you can switch that off.' : x.owned ? 'Yours forever.' : 'Yours forever once you buy it.') + '</p>';
+      (x.rent ? 'Rent renews by itself; you can switch that off.' : x.owned ? 'Yours forever.' : x.reward ? 'You get it when you reach level ' + x.minLevel + '.' : 'Yours forever once you buy it.') + '</p>';
     return global.MosjesHead.bar({ title: x.name, back: 'looks', cls: 'lk-hd', coins: me.coins }) +
       '<div class="lk-one"><div class="lk-stage">' + preview(me, x, x.kind === 'mat' ? 'big' : 'av-big') + '</div>' + note + about +
       (gone ? '' : actions(me, x)) + '<p class="lk-err" role="alert"' + (error ? '' : ' hidden') + '>' + esc(error) + '</p></div>';

@@ -21,6 +21,8 @@
   const rented = (p, id) => !!(p && p.flex && p.flex.rent && p.flex.rent[id]);
   const has = (p, id) => owns(p, id) || rented(p, id);
   const rentPrice = (id) => { const x = item(id); return (x && x.rent) || null; };
+  /* A playmat is worn only once its art file is there (MosjesPics.matReady, chat B). Everything else is always ready. */
+  const ready = (id) => { const x = item(id); return !x || x.kind !== 'mat' || !!(g.MosjesPics && g.MosjesPics.matReady && g.MosjesPics.matReady(id)); };
 
   /* This week's "Uitgelicht" item (Monday to Monday, Amsterdam), or null. */
   function featured(now) {
@@ -30,16 +32,18 @@
     return list[((weeks % list.length) + list.length) % list.length];
   }
 
-  /* Why you can't get it now: 'owned' | 'level' | 'needs' | 'week' | 'drop', or null. */
+  /* Why you can't get it now: 'owned' | 'reward' | 'level' | 'needs' | 'week' | 'drop', or null. */
   function blocked(p, x, ctx) {
     if (has(p, x.id)) return 'owned';
     if (x.drop) return 'drop';
+    if (x.reward) return 'reward';
     if (x.minLevel && !((ctx.level || 0) >= x.minLevel)) return 'level';
     if (x.needs && !has(p, x.needs)) return 'needs';
     if (S().featured.includes(x.id) && featured(ctx.now) !== x.id) return 'week';
     return null;
   }
-  const WHY = { owned: 'You already have this.', level: 'Your level is too low for this.', needs: 'Get the one before it first.',
+  const WHY = { owned: 'You already have this.', reward: 'You get this with your level. It is not for sale.',
+    level: 'Your level is too low for this.', needs: 'Get the one before it first.',
     week: 'Only in the week it is Uitgelicht.', drop: 'This one is numbered.' };
 
   /* Buy it, or pay the first week of rent. { ok } or { error, why }. */
@@ -63,13 +67,13 @@
     if (!x) return null;
     const why = blocked(p, x, ctx);
     return Object.assign(x, { owned: owns(p, id), rented: rented(p, id), blocked: why === 'owned' ? null : why,
-      featured: featured(ctx.now) === id, afford: p.coins >= (x.rent || x.price), worn: worn(p)[x.kind] === id });
+      featured: featured(ctx.now) === id, afford: p.coins >= (x.rent || x.price), worn: worn(p)[x.kind] === id, ready: ready(id) });
   }
 
-  /* Wear one you have ('' = the free default). Switching is free. */
+  /* Wear one you have ('' = the free default). Switching is free. A playmat with no art yet cannot be worn. */
   function equip(p, kind, id) {
     if (!WEARABLE.includes(kind)) return false;
-    if (id && (!has(p, id) || (item(id) || {}).kind !== kind)) return false;
+    if (id && (!has(p, id) || (item(id) || {}).kind !== kind || !ready(id))) return false;
     p.flex = p.flex || {};
     p.flex.wear = Object.assign({}, p.flex.wear);
     if (id) p.flex.wear[kind] = id; else delete p.flex.wear[kind];
@@ -79,14 +83,41 @@
   /* What you wear now: '' = the default. */
   function worn(p) {
     const w = (p && p.flex && p.flex.wear) || {}, out = {};
-    WEARABLE.forEach((k) => { out[k] = w[k] && has(p, w[k]) ? w[k] : ''; });
+    WEARABLE.forEach((k) => { out[k] = w[k] && has(p, w[k]) && ready(w[k]) ? w[k] : ''; });
     return out;
   }
 
   /* How many slabs your Vitrine holds: 3, 6, 9 or 12. */
   const slots = (p) => items('vitrine').reduce((n, x) => (has(p, x.id) ? Math.max(n, x.slots) : n), BASE_SLOTS);
 
-  g.MosjesFlexShop = { item, items, owns, rented, has, rentPrice, featured, state, get, equip, worn, slots };
-  /* STUB (lead, step 0): chat C fills this in. Gives a reward item free, once. Returns false until built. */
-  g.MosjesFlexShop.grant = function grant() { return false; };
+  /* A reward (level track, js/app/level-track-config.js): given free, once, into p.flex.own. No ledger line: no coins move.
+     p.flex.granted marks it as given, so the Gym refund (below) never pays for it. false when you already have it. */
+  function grant(p, id) {
+    const x = item(id);
+    if (!x || x.drop || has(p, id)) return false;
+    p.flex = p.flex || {};
+    p.flex.own = Object.assign({}, p.flex.own, { [id]: 1 });
+    p.flex.granted = Object.assign({}, p.flex.granted, { [id]: true });
+    return true;
+  }
+
+  /* Coins back for a bought item once you reach its level (sinks-config flex.refunds; Gym: 10.000 at level 17). Only bought ones:
+     not granted, and once. refundsDue → [{ id, coins }] for this player now; refund() pays them (inside a Save.changeMe). */
+  function refundsDue(p, level) {
+    const flex = (p && p.flex) || {}, done = flex.refunded || {}, granted = flex.granted || {};
+    return Object.keys(S().refunds || {}).filter((id) => {
+      const r = S().refunds[id];
+      return owns(p, id) && !granted[id] && !done[id] && (level || 0) >= r.level;
+    }).map((id) => ({ id, coins: S().refunds[id].coins }));
+  }
+  function refund(p, level) {
+    const due = refundsDue(p, level);
+    due.forEach(({ id, coins }) => {
+      if (!g.MosjesLedger || !g.MosjesLedger.change(p, coins, S().reasons.mat, { item: id, refund: true })) return;
+      p.flex.refunded = Object.assign({}, p.flex.refunded, { [id]: true });
+    });
+    return due;
+  }
+
+  g.MosjesFlexShop = { item, items, owns, rented, has, rentPrice, featured, state, get, equip, worn, slots, grant, refundsDue, refund };
 })(typeof window !== 'undefined' ? window : globalThis);

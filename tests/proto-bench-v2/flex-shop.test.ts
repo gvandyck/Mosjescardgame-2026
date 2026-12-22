@@ -34,9 +34,9 @@ describe('what you can get', () => {
   });
   it('unlocks by level (the level is an input)', () => {
     const p = player({ coins: 1000000 });
-    expect(S.get(p, 'mat-gym', { level: 29, now: NOW }).why).toBe('level');
-    expect(S.get(p, 'mat-gym', { now: NOW }).why).toBe('level');
-    expect(S.get(p, 'mat-gym', { level: 30, now: NOW }).ok).toBe(true);
+    expect(S.get(p, 'mat-arcade', { level: 4, now: NOW }).why).toBe('level');
+    expect(S.get(p, 'mat-arcade', { now: NOW }).why).toBe('level');
+    expect(S.get(p, 'mat-arcade', { level: 5, now: NOW }).ok).toBe(true);   // playmats open at level 5 (Gandalf, 22 Dec)
     expect(S.get(p, 'vitrine-6', { level: 19, now: NOW }).why).toBe('level');
   });
   it('Vitrine: 3, then 6 and 9 bought, 10 to 12 rented', () => {

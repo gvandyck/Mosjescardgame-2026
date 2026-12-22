@@ -3,16 +3,19 @@
    Does nothing until the coin ledger is there. MosjesFlexRun.tick() → what rent did, or null. */
 (function (global, Save) {
   'use strict';
+  const level = (p) => (global.MosjesLevel ? global.MosjesLevel.of(p) : 0);
   function tick() {
     if (!global.MosjesLedger) return null;
     const me = Save.me(), now = Date.now();
     if (!me) return null;
-    const rent = global.MosjesRent.due(me, now);
-    if (!rent && global.MosjesTrophyCount.seeded(me)) return null;
+    const rent = global.MosjesRent.due(me, now), lvl = level(me);
+    const refunds = global.MosjesFlexShop.refundsDue(me, lvl).length > 0;   // Gym's coins back at level 17 (flex-shop.js refund)
+    if (!rent && !refunds && global.MosjesTrophyCount.seeded(me)) return null;
     let out = null;
     Save.changeMe((p) => {
       global.MosjesTrophyCount.seed(p);
       if (rent) out = global.MosjesRent.settle(p, now, global.MosjesFlexShop.rentPrice);
+      global.MosjesFlexShop.refund(p, level(p));
     });
     return out;
   }
