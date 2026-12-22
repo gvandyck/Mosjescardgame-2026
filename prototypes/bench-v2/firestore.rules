@@ -126,6 +126,16 @@ service cloud.firestore {
         && ask().euros is int && ask().euros >= 1 && ask().euros <= 100 && ask().at == request.time;
       allow delete: if isMe(uid) || isAdmin();
     }
+    /* Buy me a spliff (Gandalf, 22 Dec 2026, js/app/spliff.js): after PayPal says paid, the player files the PayPal order id
+       here. Only the 15-minute check (tools/paypal/spliffs.cjs, service account) asks PayPal and adds the fast tickets; a player
+       can only file a new one for themself, never change one. */
+    match /spliffs/{order} {
+      function sp() { return request.resource.data; }
+      allow get: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if signedIn() && order.matches('^[A-Za-z0-9]{10,40}$') && sp().keys().hasOnly(['uid', 'at', 'done'])
+        && sp().uid == request.auth.uid && sp().at == request.time && sp().done == false;
+      allow update, delete: if false;
+    }
     /* The brake's question (21 Dec 2026): the admin's "pay as you go" Yes for one free day, read by the check at its next run. */
     match /site/brake {
       allow read: if isAdmin();

@@ -1,4 +1,5 @@
-// Bench v2 fast grader (Gandalf, 21 Dec 2026): a third speed, Fast · 10 minutes, paid with 1 fast ticket and no coins.
+// Bench v2 fast grader (Gandalf, 21 Dec 2026): a third speed paid with 1 fast ticket and no coins. Since 22 Dec it is Instant
+// ("the fast tickets but 0min"), never takes a grading spot, and the tickets come from a spliff (js/app/spliff.js).
 // €1 = 25 tickets, paid with a free bank link; Gandalf presses Paid on his Slab Vault (js/app/fast-tickets.js).
 // Run: BENCH_PORT=5591 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs proto-bench-v2/fast-grader.spec
 import { test, expect } from '@playwright/test';
@@ -41,24 +42,24 @@ test('Off for everyone (Gandalf, 21 Dec: "hide it for now"): no Fast button, no 
   expect(errors).toEqual([]);
 });
 
-test('Slab a card shows Fast next to the others; a ticket sends it back in 10 minutes for 0 coins', async ({ page }) => {
+test('Slab a card shows Instant next to the others; a ticket sends it back at once for 0 coins', async ({ page }) => {
   const { id, errors } = await start(page, 25);
   await page.goto(URL + '#slabs-grade');
   await page.locator('#screen [data-pick="' + id + '"]').click();
   await expect(page.locator('#screen .seal-foot .btn')).toHaveCount(3);
-  await expect(fastIn(page, '.seal-foot')).toHaveText(/Fast · 10 minutes · 1 ticket/);
+  await expect(fastIn(page, '.seal-foot')).toHaveText(/Instant · 1 ticket/);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/fast-grader-options.png' });
   await fastIn(page, '.seal-foot').click();
-  await expect(page.locator('#screen .sent-text .eyebrow')).toHaveText('Fast grading');
+  await expect(page.locator('#screen .sent-text .eyebrow')).toHaveText('Instant grading');
   const after = await page.evaluate((key) => ({ coins: window.MosjesSave.me().coins, g: window.MosjesSlabs.grading(), t: JSON.parse(localStorage.getItem(key)) }), await page.evaluate(() => window.MosjesTicketStore.KEY));
   expect(after.coins).toBe(5000);
   expect(after.g[0].fast).toBe(true);
   expect(after.g[0].fee).toBe(0);
-  expect(Math.round((after.g[0].back - after.g[0].sent) / 60000)).toBe(10);
+  expect(after.g[0].back - after.g[0].sent).toBe(0);
   expect(after.t.used).toBe(1);
   await page.goto(URL + '#slabs');
   await expect(page.locator('#screen .ft-row [data-tickets-left]')).toHaveText('24');
-  await expect(page.locator('#screen .gr-express')).toHaveText('Fast');
+  await expect(page.locator('#screen .gr-express')).toHaveText('Instant');
   expect(errors).toEqual([]);
 });
 
@@ -77,11 +78,11 @@ test('Vault at 1920 with many slabs: the tickets sit in the Slab a card row, no 
   expect(errors).toEqual([]);
 });
 
-test('the Collection pop-up has Fast too; with no tickets nothing is sent and it says why', async ({ page }) => {
+test('the Collection pop-up has Instant too; with no tickets nothing is sent and it says why', async ({ page }) => {
   const { id, errors } = await start(page, 0);
   await page.goto(URL + '#collection');
   await page.locator('#screen [data-card="' + id + '"]').first().click();
-  await expect(fastIn(page, '.coll-cond')).toHaveText(/Fast · 10 minutes · 1 ticket/);
+  await expect(fastIn(page, '.coll-cond')).toHaveText(/Instant · 1 ticket/);
   await fastIn(page, '.coll-cond').click();
   await expect(page.locator('#screen .coll-cond [data-send-why]')).toHaveText('You have no fast tickets.');
   expect(await page.evaluate(() => window.MosjesSlabs.grading().length)).toBe(0);
@@ -114,5 +115,49 @@ test('buying: Pay files a request; Gandalf presses Paid and 25 tickets arrive', 
   await page.locator('#screen [data-ft-paid]').click();
   await expect(page.locator('#screen .ft-row [data-tickets-left]')).toHaveText('25');
   await expect(page.locator('#screen .ft-asks')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('Instant never takes a grading spot: with 3 cards at the grader a ticket still sends (Gandalf, 22 Dec)', async ({ page }) => {
+  const { id, errors } = await start(page, 5);
+  const r = await page.evaluate(async (id) => {
+    const S = window.MosjesSlabs, out = [];
+    window.MosjesSave.changeMe((p) => { for (let i = 0; i < 3; i++) window.MosjesCopies.add(p, id, 'normal'); });
+    for (let i = 0; i < 3; i++) out.push(!!(await S.send(id, 0, { speed: 'regular' })).error);
+    out.push((await S.send(id, 0, { speed: 'regular' })).error || '');
+    out.push((await S.send(id, 0, { speed: 'fast' })).error || 'sent');
+    return out;
+  }, id);
+  expect(r.slice(0, 3)).toEqual([false, false, false]);
+  expect(r[3]).toMatch(/grading slots are full/);
+  expect(r[4]).toBe('sent');
+  expect(errors).toEqual([]);
+});
+
+test('A spliff: the leaf opens PayPal in the game, a paid order is filed for the check, never tickets by itself', async ({ page }) => {
+  const { errors } = await start(page, 0, true);
+  await page.evaluate(() => {
+    window.__claims = [];
+    window.MosjesCoffee.PAYPAL = 'test-spliff';
+    window.MosjesSpliff.on = () => true;
+    window.MosjesSpliff.claim = async (id) => { window.__claims.push(id); };
+    window.paypal = { Buttons: (o) => ({ render: async (el) => {
+      el.insertAdjacentHTML('beforeend', '<button class="btn" data-fake-pp>PayPal</button>');
+      el.querySelector('[data-fake-pp]').addEventListener('click', () => o.onApprove({ orderID: 'ORDER12345678' }, { order: { capture: async () => ({ status: 'COMPLETED' }) } }));
+    } }) };
+    window.Shell.showNow('slabs');
+  });
+  await expect(page.locator('#screen .ft-row [data-ft-buy]')).toHaveText('🌿 50 for a spliff');
+  await page.locator('.dash-top a[data-coffee=top]').click();
+  await expect(page.locator('.mk-confirm h3')).toHaveText('🌿 Buy me a spliff');
+  await expect(page.locator('.mk-confirm')).toContainText('€4,20');
+  await expect(page.locator('.mk-confirm')).toContainText('50 Instant gradings');
+  await expect(page.locator('.mk-confirm [data-c]')).toHaveCount(1);   // only Close: PayPal's buttons pay
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/spliff-pop-1920.png' });
+  await page.locator('.mk-confirm [data-fake-pp]').click();
+  await expect(page.locator('#toast')).toContainText('50 Instant gradings arrive within 15 minutes');
+  await expect(page.locator('.mk-confirm')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__claims)).toEqual(['ORDER12345678']);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem(window.MosjesTicketStore.KEY)).bought)).toBe(0);
   expect(errors).toEqual([]);
 });

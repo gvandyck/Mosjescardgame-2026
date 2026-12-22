@@ -41,6 +41,8 @@
   const speedFrom = (o) => (o === true || (o && o.express) ? 'express' : o === 'fast' || (o && o.fast) ? 'fast' : typeof o === 'string' ? o : 'regular');
   const Tk = () => (global.MosjesTickets && global.MosjesTickets.on() ? global.MosjesTickets : null);   // null while fast tickets are off
   const expressCost = (cost) => Math.round(cost * GT().expressFee);
+  /* The ticket speed's name: "Instant" at 0 minutes (22 Dec), else "Fast · 10 minutes". */
+  const fastName = () => (GT().fastMinutes > 0 ? 'Fast · ' + hoursText(GT().fastMinutes / 60) : 'Instant');
   const hoursText = (h) => (h < 1 ? Math.round(h * 60) + ' minutes' : h === 1 ? '1 hour' : h + ' hours');
   /* "5 h 12 min", "40 min" */
   function leftText(ms) {
@@ -107,19 +109,20 @@
   /* No grading-slot limit for the owner only, for now (Gandalf, 22 Dec: "unlimited amount of grades for me now only"); the
      same check as instant grading above. Everyone else keeps `slots` (3) at the grader at once. */
   const slotCap = () => (instant() ? Infinity : GT().slots);
-  const slotsFull = (p) => queueOf(p).length >= slotCap();
+  /* A ticket card never takes a spot (22 Dec: Instant is back at once). */
+  const slotsFull = (p) => queueOf(p).filter((g) => !g.fast).length >= slotCap();
   function fullText(p) {
     const next = Math.min.apply(null, queueOf(p).map(backAt));
     return 'All ' + GT().slots + ' grading slots are full. ' + (next <= Date.now() ? 'Reveal a card that is back first.' : 'The next card is back in ' + leftText(next - Date.now()) + '.');
   }
   const NO_COPY = 'You have no loose copy of that card.', NO_TICKET = 'You have no fast tickets.';
   /* No ticket left: with a pay link the Buy pop-up opens (js/app/fast-tickets.js); the button still says why. */
-  function noTicket() { if (Tk().url()) Tk().buy(); return { error: NO_TICKET }; }
+  function noTicket() { if (Tk().url() || (global.MosjesSpliff && global.MosjesSpliff.on())) Tk().buy(); return { error: NO_TICKET }; }
   /* Can this copy go to the grader now? { cost } or { error }. */
   function canSend(p, cardId, copy, speed) {
     if (!(p.collection[cardId] > 0) || !E.def(cardId)) return { error: NO_COPY };
-    if (slotsFull(p)) return { error: fullText(p) };
-    if (speed === 'fast') return { cost: 0 };   // a fast ticket pays for it (checked when it is used)
+    if (speed === 'fast') return { cost: 0 };   // never needs a spot (22 Dec)
+    if (slotsFull(p)) return { error: fullText(p) };   // a fast ticket pays for it (checked when it is used)
     const base = copyFee(p, cardId, copy), cost = speed === 'express' ? expressCost(base) : base;
     return p.coins < cost ? { error: 'You need ' + cost + ' coins.' } : { cost };
   }
@@ -253,7 +256,7 @@
           R.renderCard(d, { art: global.UI.art(d), width: '64px', finish: fin }) + '</div>' +
           '<div class="gr-text"><b>' + esc(title(d)) + (FIN_MARK[fin] || '') + '</b>' +
           (back ? '<span class="gr-back">Back from grading!</span>' : '<span data-left="' + backAt(g) + '">Back in ' + leftText(backAt(g) - now) + '</span>') +
-          (g.fast ? '<small class="gr-express">Fast</small>' : g.express ? '<small class="gr-express">Express</small>' : '') + '</div>' +
+          (g.fast ? '<small class="gr-express">' + (GT().fastMinutes > 0 ? 'Fast' : 'Instant') + '</small>' : g.express ? '<small class="gr-express">Express</small>' : '') + '</div>' +
           (back ? '<button class="btn' + (g.id === firstBack ? ' primary' : '') + '" data-reveal="' + esc(g.id) + '">Reveal grade</button>' : canCancel ? global.MosjesGradeCancel.button(g) : '') + '</li>';
       }).join('') + '</ul></section>';
   }
@@ -336,7 +339,7 @@
     const why = full ? fullText(p) : !o.can ? 'You need ' + o.cost + ' coins to grade it.' : !o.canFast ? 'Express needs ' + o.fast + ' coins.' : '';
     return '<div class="grade-speeds">' + b('regular', ' primary', 'Grade · ' + hoursText(t.hours), o.cost + ' coins', o.can) +
       b('express', '', 'Express · ' + hoursText(t.expressHours), o.fast + ' coins', o.canFast) +
-      (Tk() ? b('fast', ' seal-ticket', 'Fast · ' + hoursText(t.fastMinutes / 60), '1 ticket', o.canTicket) : '') + '</div>' +
+      (Tk() ? b('fast', ' seal-ticket', fastName(), '1 ticket', o.canTicket) : '') + '</div>' +
       '<p class="slab-hint" data-send-why' + (why ? '' : ' hidden') + '>' + esc(why) + '</p>';
   }
   /* One tap in the viewer: send the copy at that speed, then "Sent to grading" (as from Slab a card). */
@@ -571,7 +574,7 @@
      page and the pop-up on the opened booster box (js/app/grade-pop.js). */
   function offer(p, cardId, copy) {
     const t = GT(), full = slotsFull(p), cost = cardId ? copyFee(p, cardId, copy) : cheapestFee(), fast = expressCost(cost);
-    return { cost, fast, can: !!cardId && !full && p.coins >= cost, canFast: !!cardId && !full && p.coins >= fast, canTicket: !!cardId && !full,
+    return { cost, fast, can: !!cardId && !full && p.coins >= cost, canFast: !!cardId && !full && p.coins >= fast, canTicket: !!cardId,
       why: full ? fullText(p) : !cardId ? 'Pick a card first.' : p.coins < cost ? 'You need ' + cost + ' coins; you have ' + p.coins + '.'
         : instant() ? 'Instant for you: it comes back right away. Grades are final.'
         : 'It comes back in ' + hoursText(t.hours) + ' with its grade. Grades are final.' };
@@ -584,7 +587,7 @@
     '<button class="btn big seal-fast" data-do="express"' + (o.canFast ? '' : ' disabled') + '>' + sendLabel('Express · ' + hoursText(GT().expressHours), o.fast, picked) + '</button>' +
     (Tk() ? '<button class="btn big seal-ticket" data-do="fast"' + (o.canTicket ? '' : ' disabled') + '>' + ticketLabel(picked) + '</button>' : '');
   /* The 10-minute grader (21 Dec): paid with one fast ticket, no coins. */
-  const ticketLabel = () => '<span class="sb"><span>Fast · ' + hoursText(GT().fastMinutes / 60) + '</span><i> · </i><span>1 ticket</span></span>';
+  const ticketLabel = () => '<span class="sb"><span>' + fastName() + '</span><i> · </i><span>1 ticket</span></span>';
   const SPEED_OF_DO = { seal: 'regular', express: 'express', fast: 'fast' };
   const X_BTN = '<button type="button" class="x-close seal-x" data-do="unpick" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   function pickView(el, p) {
@@ -667,7 +670,7 @@
     el.innerHTML = '<div class="shell-page slabs-page sent-page">' + head +
       '<section class="glass sent-box" role="status"><div class="sent-card" aria-hidden="true">' +
       R.renderCard(d, { art: global.UI.art(d), width: '108px', finish: fin, anim: fin !== 'normal' }) + '</div>' +
-      '<div class="sent-text"><p class="eyebrow">' + (g.fast ? 'Fast grading' : g.express ? 'Express grading' : 'Off to the grader') + '</p><h2>' + esc(title(d)) + '</h2>' +
+      '<div class="sent-text"><p class="eyebrow">' + (g.fast ? (GT().fastMinutes > 0 ? 'Fast grading' : 'Instant grading') : g.express ? 'Express grading' : 'Off to the grader') + '</p><h2>' + esc(title(d)) + '</h2>' +
       '<p>' + (isBack(g, now) ? 'It is back! Reveal its grade below.' : 'It comes back <b>' + esc(backText(backAt(g), now)) + '</b>.') + '</p></div></section>' +
       graderShelf(p, now) +
       '<div class="reveal-actions">' + (from ? '<button class="btn primary big" data-do="coll">Back to Collection</button>' : '') +
@@ -843,7 +846,7 @@
       '<li>Every card you own has a secret grade from the moment it is yours. You can’t see it until you slab it.</li>' +
       '<li>Look at a card first: each flaw you can see (off-centre, a dinged corner, a scratch or crease, an ink flaw) takes 1 point off that part, a small one (a scuff, a faint crease) ½ point.</li>' +
       '<li>Sending a card to grading costs from ' + cheapestFee() + ' coins: more for rarer cards (Holo and Confetti cost the same). The copy goes into a clear case, so it leaves your loose cards.</li>' +
-      '<li>Grading takes ' + hoursText(GT().hours) + '. Express takes ' + hoursText(GT().expressHours) + ' for ' + GT().expressFee + '× the fee.' + (Tk() ? ' Fast takes ' + hoursText(GT().fastMinutes / 60) + ' for 1 fast ticket (no coins).' : '') + (instant() ? ' You can send as many cards to the grader as you like.' : ' At most ' + GT().slots + ' cards can be at the grader at once.') + '</li>' +
+      '<li>Grading takes ' + hoursText(GT().hours) + '. Express takes ' + hoursText(GT().expressHours) + ' for ' + GT().expressFee + '× the fee.' + (Tk() ? (GT().fastMinutes > 0 ? ' Fast takes ' + hoursText(GT().fastMinutes / 60) : ' Instant is back at once') + ' for 1 fast ticket (no coins, no grading spot).' : '') + (instant() ? ' You can send as many cards to the grader as you like.' : ' At most ' + GT().slots + ' cards can be at the grader at once.') + '</li>' +
       '<li>The card is checked on four things: centering, corners, surface and print, each in steps of ½. The lowest score is the grade (9.5·10·10·10 is a 9.5).</li>' +
       '<li>Grades go up to 10 (Gem Mint) in steps of ½. A 10 needs four perfect parts; most copies are a 7 to 8.5.</li>' +
       '<li>Grades are final. Want a better one? Slab another copy.</li></ul></section></div></div></div>';

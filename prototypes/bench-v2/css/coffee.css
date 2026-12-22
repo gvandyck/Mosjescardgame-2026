@@ -8,3 +8,7 @@
 /* 21 Dec (Gandalf: "remove buy me a coffee text, keep it small, less text is better"): everywhere only the icon;
    the name stays in aria-label and the tooltip. */
 .coffee { width: var(--btn-h-s); padding: 0; justify-content: center; }
+/* The spliff pop-up (js/app/spliff.js): PayPal draws its own buttons in the box. */
+.sp-how { margin: 0 0 12px; }
+.sp-pay { min-height: 150px; padding: 4px 0; }
+.sp-wait { color: var(--ui-muted); text-align: center; margin: 40px 0; }

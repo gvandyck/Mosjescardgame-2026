@@ -108,11 +108,16 @@
     gradingFinish: { normal: 1, holo: 1, confetti: 1, wavey: 1, dubbel: 1 },
     /* Grading takes time (Gandalf, 6 Dec: "slabbing takes a day, like IRL"; 7 Dec: half that): a sent card comes back after `hours`;
        Express: after `expressHours`, for `expressFee` × the fee. At most `slots` cards at the grader at once. js/app/slabs.js. */
-    gradingTime: { hours: 12, expressHours: 0.5, expressFee: 3, fastMinutes: 10, slots: 3 },
+    gradingTime: { hours: 12, expressHours: 0.5, expressFee: 3, fastMinutes: 0, slots: 3 },   // fastMinutes 0 = Instant (Gandalf, 22 Dec: "the fast tickets but 0min")
     /* Fast tickets (Gandalf, 21 Dec: "1 eu = 25 grades"): 1 ticket = 1 card back in `fastMinutes`, no coins. Paid with a free
        ING/Tikkie link (url; empty = not for sale yet); Gandalf presses Paid by hand (js/app/fast-tickets.js).
        on: false = hidden for everyone (Gandalf, 21 Dec: "hide it for now, we'll make a real working link later"). */
-    tickets: { on: false, per: 25, euros: 1, url: 'https://www.ing.nl/payreq/m/qYyYOMg6l6jMBu2dBUCSatOBfvpzZMxE' },   // Gandalf's ING payment request (21 Dec; the coffee button is off)
+    tickets: { on: false, per: 25, euros: 1, url: '' },   // 22 Dec: no more €1 bank link (it was his ING request); tickets now come from a spliff
+    /* Buy me a spliff (Gandalf, 22 Dec: "i want to give some free gradings for donating"): €4,20 through PayPal inside the game,
+       with the player's account on the payment; the 15-minute check (tools/paypal/spliffs.cjs) asks PayPal if it is real and then
+       adds `tickets` fast tickets (Instant). clientId: the PUBLIC id of his PayPal app (the secret is a GitHub secret only).
+       Empty = the leaf only opens his PayPal.me page and the tickets stay hidden. js/app/spliff.js. */
+    spliff: { clientId: '', euros: '4.20', tickets: 50 },
 
     /* ---------- events (section 5) ---------- */
     /* The market's cycle (Gandalf, 6 Dec 2026: "make the /week /day (daily, faster gameplay)"): 'day' = new deals,

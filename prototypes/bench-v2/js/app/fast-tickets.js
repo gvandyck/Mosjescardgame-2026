@@ -7,7 +7,9 @@
   'use strict';
   const St = () => global.MosjesTicketStore, T = () => global.MosjesMarketConfig.tickets, esc = Shell.esc;
   let left = null;
-  const on = () => !!T().on;   // off: no Fast button and no tickets row anywhere (21 Dec)
+  const Sp = () => global.MosjesSpliff;
+  /* Off: no ticket button and no tickets row anywhere (21 Dec). On with T().on, or once a spliff can be bought (22 Dec). */
+  const on = () => !!T().on || !!(Sp() && Sp().on());
   const url = () => (/^https:\/\//.test(String(T().url || '').trim()) ? T().url.trim() : '');
   const admin = () => (Save.mode === 'cloud' ? !!(Save.cloud && Save.cloud.isAdmin && Save.cloud.isAdmin())
     : !!((global.MosjesMarketDev && global.MosjesMarketDev.on()) || (global.MosjesGodmode && global.MosjesGodmode.on())));
@@ -27,6 +29,7 @@
   /* "Buy tickets": Pay opens the bank link in a new tab and already sends the request; Done ("I paid", 21 Dec: it did nothing
      when the player paid in the bank app without Pay) sends it too, waits until it is saved and says so. Close: nothing. */
   async function buy() {
+    if (Sp() && Sp().on()) { Sp().open(); return { spliff: true }; }   // 22 Dec: tickets come from a spliff
     const link = url(), t = T();
     if (!link) return { error: 'Fast tickets are not for sale yet.' };
     let filed = false;
@@ -40,7 +43,7 @@
   }
   /* The vault's row, inside the "Slab a card" row (no card of its own: 21 Dec, it stretched on wide screens): your tickets + Buy; for Gandalf, the requests waiting for his Paid. */
   const row = () => '<div class="ft-row" data-ft><p class="ft-have"><span class="ft-num" data-tickets-left>' + (left == null ? '' : left) + '</span>' +
-    '<span class="ft-label">Fast tickets</span></p>' + (url() ? '<button class="btn" data-ft-buy>Buy ' + T().per + ' for €' + T().euros + '</button>' : '') +
+    '<span class="ft-label">Fast tickets</span></p>' + (Sp() && Sp().on() ? '<button class="btn" data-ft-buy>🌿 ' + (global.MosjesMarketConfig.spliff || {}).tickets + ' for a spliff</button>' : url() ? '<button class="btn" data-ft-buy>Buy ' + T().per + ' for €' + T().euros + '</button>' : '') +
     '<ul class="ft-asks" data-ft-asks hidden></ul></div>';
   async function asks(el) {
     const box = el.querySelector('[data-ft-asks]');

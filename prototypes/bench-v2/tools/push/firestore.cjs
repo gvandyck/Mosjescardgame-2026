@@ -68,6 +68,10 @@ async function open(account) {
     set: (path, data) => call(root + '/' + path, 'PATCH', { fields: fields(data) }),
     /* Only these fields; the rest of the document stays as it is (site/status: the brake never touches shut). */
     merge: (path, data) => call(root + '/' + path + '?' + mask(Object.keys(data)), 'PATCH', { fields: fields(data) }),
+    /* Several writes at once, all or nothing (the spliff check: mark the payment done AND add the tickets). */
+    commit: (writes) => call(root + ':commit', 'POST', { writes }),
+    name: (path) => root + '/' + path,
+    fields,
     /* Fields to take out, e.g. 'subs.`k1`'. */
     remove: (path, paths) => call(root + '/' + path + '?' + mask(paths), 'PATCH', { fields: {} })
   };
