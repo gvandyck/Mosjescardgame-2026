@@ -154,8 +154,8 @@ for (const [name, viewport, mobile] of SIZES) {
       await page.evaluate(() => { window.__bench.fxHold(false); window.__bench.fxSkip(); window.__bench.anim('off'); clearTimeout(window.UI.st.botTimer); window.UI.render(); clearTimeout(window.UI.st.botTimer); });
       await expect(page.locator('#app .bar.top .av.fr-confetti img')).toHaveAttribute('src', /stormey\.webp$/);
       await expect(page.locator('#app .bar.bottom .av.fr-holo img')).toHaveAttribute('src', /swirl\.webp$/);
-      await expect(page.locator('#app .zone.you')).toHaveAttribute('style', /Gym/);
-      await expect(page.locator('#app .zone.them')).toHaveAttribute('style', /Arcade/);
+      await expect(page.locator('#app .zone.you, #app .mat.you')).toHaveAttribute('style', /mat-art\/mat-gym\.webp/)   /* desktop: .mat on the tilted table */;
+      await expect(page.locator('#app .zone.them, #app .mat.them')).toHaveAttribute('style', /mat-art\/mat-arcade\.webp/);
       expect(await noSideScroll(page)).toBe(true);
       await shot(page, 'looks-battle-' + name);
       expect(errors).toEqual([]);
