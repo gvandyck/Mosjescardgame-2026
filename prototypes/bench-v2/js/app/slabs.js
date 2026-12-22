@@ -31,7 +31,10 @@
   const HOUR = 3600e3;
   /* When a sent card is back. The times were halved (Gandalf, 7 Dec), also for cards already waiting: counted from when
      they were sent, and never later than first said. */
-  const speedHours = (sp) => (sp === 'fast' ? GT().fastMinutes / 60 : sp === 'express' ? GT().expressHours : GT().hours);
+  /* Instant grading for the owner only, for now (Gandalf, 22 Dec): his account, on the admin list (switched on or off; the
+     same check as the Card index). Everyone else, and every local save, waits as usual. */
+  const instant = () => Save.mode === 'cloud' && !!(Save.cloud && Save.cloud.onAdminList());
+  const speedHours = (sp) => instant() ? 0 : (sp === 'fast' ? GT().fastMinutes / 60 : sp === 'express' ? GT().expressHours : GT().hours);
   const speedOf = (g) => (g.fast ? 'fast' : g.express ? 'express' : 'regular');
   const backAt = (g) => Math.min(g.back, g.sent + speedHours(speedOf(g)) * HOUR);
   /* A speed from a button or an old call: true = Express (the old { express } option), 'fast' = a fast ticket (21 Dec). */
