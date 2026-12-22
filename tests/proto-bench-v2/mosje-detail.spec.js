@@ -1,0 +1,89 @@
+// Bench v2: the Mosje detail pop-up in battle (inspectMos), rebuilt to the design in artifact a9931ce4
+// (card + HP/Energy on the left; attached row and grouped "What's active" on the right; action bar at the bottom).
+// Run: BENCH_PORT=5561 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs mosje-detail
+import { test, expect } from '@playwright/test';
+
+const URL = '/prototypes/bench-v2/index.html?local';
+const SHOTS = process.env.SHOT_DIR;
+
+/* Jeffrey on the Active with 40 damage, 3 Energy, 1 Tool (Bowie & Stormey). Same board as playtest.spec.js. */
+async function openJeffrey(page) {
+  await page.goto(URL);
+  await page.evaluate(() => {
+    const b = window.__bench, E = b.E;
+    b.start('mosje-detail', 'hot');
+    const s = b.st.g;
+    s.queue = []; s.phase = 'main'; s.turn = 3; s.current = 0;
+    const mk = (id, n) => ({ uid: 'x' + n, id });
+    const m = E.toPlay(mk('jeffrey-strongman', 1));
+    m.energy = [mk('energy-physical', 2), mk('energy-physical', 3), mk('ronald-kip', 4)];
+    m.tools = [mk('bowie-stormey', 5)]; m.damage = 40;
+    s.players[0].active = m; s.players[0].bench = [];
+    s.players[1].active = E.toPlay(mk('gandoe-cloude-wizard', 6));
+    s.place = { uid: 'x7', id: 'gym', owner: 0 };
+    window.UI.closeSheet(); b.st.viewer = 0; window.UI.render();
+  });
+  await page.locator('#app [data-mos=x1]').click();
+  await expect(page.locator('#layer .panel.md')).toBeVisible();
+}
+
+test.describe('Mosje detail, desktop 1920x1080', () => {
+  test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false });
+
+  test('layout: card and state on the left, attached row and grouped effects on the right, action bar below', async ({ page }) => {
+    await openJeffrey(page);
+    const panel = page.locator('#layer .panel.md');
+    await expect(panel.locator('.md-left .mc')).toBeVisible();
+    await expect(panel.locator('.md-left .md-now .big')).toHaveText('80HP');
+    await expect(panel.locator('.md-now p').first()).toHaveText('40 damage · 80 HP left');
+    await expect(panel.locator('.md-now.en')).toContainText('pays Opdrukken, Deadlift');
+    await expect(panel.locator('.md-att h2')).toContainText('Attached to Jeffrey');
+    await expect(panel.locator('.md-att h2')).toContainText('3 Energy');
+    await expect(panel.locator('.md-pick')).toHaveCount(4);
+    await expect(panel.locator('.md-grp h3', { hasText: 'Taking damage' })).toBeVisible();
+    await expect(panel.locator('.md-line', { hasText: 'Takes 20 less damage from attacks' })).toBeVisible();
+    await expect(panel.locator('.md-foot [data-do=close]')).toBeVisible();
+    // The whole sheet fits the 1080 px window: no scrolling of the page or the panel.
+    const box = await panel.boundingBox();
+    expect(box.height).toBeLessThanOrEqual(1080);
+    expect(box.width).toBeLessThanOrEqual(1920);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/mosje-detail-1920.png' });
+  });
+
+  test('Close and Escape still shut it; tapping an attached card reads it with Back', async ({ page }) => {
+    await openJeffrey(page);
+    await page.locator('#layer .panel.md [data-do=close]').click();
+    await expect(page.locator('#layer .panel')).toHaveCount(0);
+    await page.locator('#app [data-mos=x1]').click();
+    await expect(page.locator('#layer .panel.md')).toBeVisible();
+    await page.locator('#layer .panel.md .md-pick').first().click();
+    await expect(page.locator('#layer [data-do=back]')).toBeVisible();
+  });
+});
+
+test.describe('Mosje detail, phone 390 wide', () => {
+  test('the pop-up fits the phone width and the action bar is still there', async ({ page }) => {
+    await openJeffrey(page);
+    const panel = page.locator('#layer .panel.md');
+    const box = await panel.boundingBox();
+    expect(box.width).toBeLessThanOrEqual(390);
+    await expect(panel.locator('.md-foot [data-do=close]')).toBeVisible();
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/mosje-detail-390.png' });
+  });
+});
+
+test('effects sort into Attacking, Moving, Taking damage, Other', async ({ page }) => {
+  await page.goto(URL);
+  const groups = await page.evaluate(() => {
+    const g = window.UI.factGroup;
+    return {
+      attack: g('Attacks do +10 this turn'),
+      cantAttack: g('Can’t attack this turn'),
+      retreat: g('Can retreat for free once per turn'),
+      taking: g('Takes 20 less damage from attacks'),
+      noDamage: g('No damage from attacks this turn'),
+      other: g('Heals 30 at the start of its player’s turn')
+    };
+  });
+  expect(groups).toEqual({ attack: 'Attacking', cantAttack: 'Attacking', retreat: 'Moving', taking: 'Taking damage', noDamage: 'Taking damage', other: 'Other' });
+});
