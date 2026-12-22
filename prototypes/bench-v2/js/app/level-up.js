@@ -61,7 +61,7 @@
     if (useBtn) useBtn.onclick = use;
     el.onkeydown = (ev) => { if (ev.key === 'Escape') ok(); };
     doc.body.appendChild(el);
-    (useBtn || el.querySelector('.lvl-up-ok')).focus();
+    (useBtn || el.querySelector('.lvl-up-ok')).focus({ preventScroll: true });
   }
 
   const LevelUp = {
