@@ -490,9 +490,7 @@
     const p = Save.me(), top = featuredSlab(p), v = p.slabVault || {}, now = Date.now();
     const canPay = p.coins >= cheapestFee(), loose = Object.keys(p.collection).some((id) => p.collection[id] > 0);
     const full = slotsFull(p), anyBack = queueOf(p).some((g) => isBack(g, now));
-    const cta = '<button class="btn' + (anyBack ? '' : ' primary') + ' big" data-do="grade"' + (full ? ' disabled' : '') + '>Slab a card · from ' + cheapestFee() + ' coins</button>' +
-      (full ? '<p class="slab-hint">' + esc(fullText(p)) + '</p>'
-        : !canPay ? '<p class="slab-hint">You have ' + p.coins + ' coins. Win games to save up.</p>' : !loose ? '<p class="slab-hint">No loose cards yet. Open a pack first.</p>' : '');
+    const cta = '';   // no "Slab a card" in the vault (Gandalf, 22 Dec): you grade from a card in the Collection
     const hero = top
       ? '<section class="glass slab-hero ' + tier(top.grade) + '"><div class="sh-text"><p class="eyebrow">' + (top.id === v.featured ? 'Your showcase' : 'Newest in your vault') + '</p>' +
         '<h2>' + esc(card(top.cardId).name) + (card(top.cardId).epithet ? ' <span>' + esc(card(top.cardId).epithet) + '</span>' : '') + '</h2>' +
