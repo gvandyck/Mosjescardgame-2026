@@ -1,5 +1,4 @@
-/* Bench v2: the Comets boost on a slab's card (Gandalf, 22 Dec 2026, the approved "Two comets, opposite" draft). A dim line
-   round the card frame and two comets that travel along it, always opposite each other, on top of the card's own foil.
+/* Bench v2: the Comets boost on a slab's card (Gandalf, 22 Dec 2026, the approved "Two comets, opposite" draft). Two comets that travel round the card frame, always opposite each other, on top of the card's own foil.
    Looks: css/comets.css. Only markup here; nothing is animated by JavaScript.
    Three builds, so a list of slabs stays cheap (most of all on a phone):
      full   the big views (a slab drawn with its tilt: slab page, zoom, Studio, Look closer, showcase): each comet is a row
@@ -22,11 +21,14 @@
   }
   const moving = (step) => '<i class="cmt-run' + (step > 1 ? ' lite' : '') + '" aria-hidden="true">' + comet('a', step) + comet('b', step) + '</i>';
   const still = () => '<i class="cmt-tails" aria-hidden="true"></i><i class="cmt-run still" aria-hidden="true"><s class="a h" style="--j:0"></s><s class="b h" style="--j:0"></s></i>';
-  const layer = (big) => '<i class="cmt-line" aria-hidden="true"></i>' + (big ? moving(lite() ? 2 : 1) : still());
+  const layer = (big) => (big ? moving(lite() ? 2 : 1) : still());   // no resting line (Gandalf, 22 Dec): only the comets
 
   function on(cardHtml, slab, big) {
     if (!has(slab)) return cardHtml;
-    return cardHtml.replace('<article class="mc ', '<article class="mc cmt ').replace(/<\/article>\s*$/, layer(big) + '</article>');
+    /* Just before the edge words, in the same layer as they are (a slabbed card's print is its own layer): the words'
+       black box lies above the line, so a comet slides in behind the text and comes out the other side. */
+    const html = cardHtml.replace('<article class="mc ', '<article class="mc cmt '), words = '<div class="elab l">';
+    return html.indexOf(words) >= 0 ? html.replace(words, layer(big) + words) : html.replace(/<\/article>\s*$/, layer(big) + '</article>');
   }
 
   global.MosjesCometLook = { on, has, layer };

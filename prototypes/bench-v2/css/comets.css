@@ -1,52 +1,66 @@
 /* Bench v2: the Comets boost on a slab's card (Gandalf, 22 Dec 2026; the approved draft "Two comets, opposite").
    Markup: js/app/comet-look.js, inside the card (<article class="mc cmt">), on top of whatever foil the card has.
-   - .cmt-line   a dim line round the card frame, where the kind line is.
    - .cmt-run    the two comets. Each is a row of short strokes <s> that travel ALONG the rounded line (offset-path), so
                  they take the corners like a train on a track. --j is a stroke's place in the tail (0 = head, up to 36):
                  each one follows the one before it .03 s later, is thinner and fades out (squared), and goes from
                  white-hot at the head to the full colour. One steady speed, 11 s a round, the second comet always half
-                 the line further on. One colour per 8 s: pink, orange, yellow, mint, blue, violet.
+                 the line further on. One colour per round: pink, orange, yellow, mint, blue, violet; the change happens under the edge words.
    - .cmt-tails  the still build for lists: the two tails as one gradient cut to the line. Nothing moves there.
    offset-distance is not transform or opacity, so the moving build is only drawn on a big view (comet-look.js says which).
    Reduced motion and Animations Off: the comets stand still on the line, in the first colour. */
 @property --cmt-c { syntax: "<color>"; inherits: true; initial-value: #ff5fa8; }
+@property --cmt-g { syntax: "<number>"; inherits: true; initial-value: 1; }
 :root {
   --cmt-dim: #3a3744;   /* the resting line */
   --cmt-1: #ff5fa8; --cmt-2: #ffb340; --cmt-3: #ffe95e; --cmt-4: #5cf0a6; --cmt-5: #58b8ff; --cmt-6: #b98cff;
   --cmt-round: 11s;     /* one round of the line */
   --cmt-gap: .03s;      /* between two strokes of a tail */
+  --cmt-hide: .354;     /* how far along the line the edge words are: there a stroke takes the next colour */
 }
 
 /* ---- the line ---- */
-.mc .cmt-line, .mc .cmt-tails { position: absolute; inset: .5em; border-radius: 1em; z-index: 2; pointer-events: none; padding: .16em;
+.mc .cmt-tails { position: absolute; inset: .5em; border-radius: 1em; z-index: 2; pointer-events: none; padding: .16em;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.mc .cmt-line { background: var(--cmt-dim); }
-/* The dim line takes the place of the kind line. A Confetti or Wavey card keeps its own rainbow foil line instead. */
+/* No resting line (Gandalf, 22 Dec: "still seeing grey line"): only the comets. The card's own kind line makes room for
+   them; a Confetti or Wavey card keeps its rainbow foil line. */
 .mc.cmt:not(.fin-confetti, .fin-wavey) .fline { display: none; }
-.mc.cmt:is(.fin-confetti, .fin-wavey):not(.k-mosje) .cmt-line { display: none; }
 
-/* The edge words stay readable on every card kind, Mosjes too: a solid black box as wide as the frame, above the line, so a
+/* The edge words stay readable on every card kind, Mosjes too: a solid black box a little narrower than the frame (it never touches the art, at any size), above the line, so a
    comet and its glow slide in behind the box and come out the other side. */
-.mc.cmt .elab span { background: var(--card-black); padding-left: .9em; padding-right: .9em; text-shadow: none; }
+/* Its two ends fade out (Gandalf, 22 Dec), so a comet sinks into the black instead of being cut off at a hard edge. */
+.mc.cmt .elab span { background: linear-gradient(to bottom, transparent, var(--card-black) 22%, var(--card-black) 78%, transparent);
+  padding: 3.6em .7em 3.3em; text-shadow: none; }
 
 /* ---- the comets ---- */
-.mc .cmt-run { position: absolute; inset: .5em; border-radius: 1em; z-index: 2; pointer-events: none; animation: cmt-colour 48s linear infinite; }
+.mc .cmt-run { position: absolute; inset: .5em; border-radius: 1em; z-index: 2; pointer-events: none; }
 .mc .cmt-run s { position: absolute; left: 0; top: 0; width: 1.1em; border-radius: 1em; text-decoration: none;
   offset-path: inset(.08em round .92em); offset-rotate: auto;
   height: calc(.24em - var(--j) * .0052em); opacity: calc((1 - var(--j) / 36) * (1 - var(--j) / 36));
   background: color-mix(in srgb, #fff clamp(0%, calc((70 - var(--j) * 9) * 1%), 100%), var(--cmt-c));
-  animation: cmt-a var(--cmt-round) linear infinite; animation-delay: calc(var(--j) * var(--cmt-gap) - var(--cmt-round)); }
-.mc .cmt-run s.b { animation-name: cmt-b; }
+  animation: cmt-a var(--cmt-round) linear infinite, cmt-colour calc(var(--cmt-round) * 6) step-end infinite;
+  animation-delay: calc(var(--j) * var(--cmt-gap) - var(--cmt-round)), calc(var(--j) * var(--cmt-gap) - var(--cmt-round) * (1 - var(--cmt-hide))); }
+.mc .cmt-run s.b { animation-name: cmt-b, cmt-colour; }
 .mc .cmt-run s.g { box-shadow: 0 0 .3em .02em color-mix(in srgb, var(--cmt-c) 55%, transparent); }
 @keyframes cmt-a { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 @keyframes cmt-b { from { offset-distance: 50%; } to { offset-distance: 150%; } }
-@keyframes cmt-colour { 0%, 15.4% { --cmt-c: var(--cmt-1); } 16.67%, 32% { --cmt-c: var(--cmt-2); } 33.33%, 48.7% { --cmt-c: var(--cmt-3); }
-  50%, 65.4% { --cmt-c: var(--cmt-4); } 66.67%, 82% { --cmt-c: var(--cmt-5); } 83.33%, 98.7% { --cmt-c: var(--cmt-6); } 100% { --cmt-c: var(--cmt-1); } }
+/* The next colour, once a round, at the moment a stroke is under the edge words (--cmt-hide of the line: the middle of the
+   right side for the first comet, of the left side for the second), so the change itself is never seen. Every stroke
+   switches by itself, at its own place in the tail. */
+@keyframes cmt-colour { 0% { --cmt-c: var(--cmt-1); } 16.667% { --cmt-c: var(--cmt-2); } 33.333% { --cmt-c: var(--cmt-3); }
+  50% { --cmt-c: var(--cmt-4); } 66.667% { --cmt-c: var(--cmt-5); } 83.333% { --cmt-c: var(--cmt-6); } }
 
 /* The head: a white-hot core, a tight glow with a soft halo, and a small four-point flare. Glow and flare flicker like a
    spark, each at its own rhythm (transform and opacity only). Soft gradients, no blur. */
 .mc .cmt-run s.h { height: .3em; width: .5em; background: #fff; opacity: 1; }
+/* Under the edge words the glow and the flare shrink to nothing (Gandalf, 22 Dec: "the glow clips underneath"), so nothing
+   peeks out beside the black box; they grow back as the head comes out. --cmt-g is their size, 0 to 1. */
+.mc .cmt-run s.h { animation-name: cmt-a, cmt-colour, cmt-glow; animation-duration: var(--cmt-round), calc(var(--cmt-round) * 6), var(--cmt-round);
+  animation-timing-function: linear, step-end, linear;
+  animation-delay: calc(0s - var(--cmt-round)), calc(0s - var(--cmt-round) * (1 - var(--cmt-hide))), calc(0s - var(--cmt-round) * (1.5 - var(--cmt-hide))); }
+.mc .cmt-run s.b.h { animation-name: cmt-b, cmt-colour, cmt-glow; }
+.mc .cmt-run s.h::after, .mc .cmt-run s.h::before { scale: var(--cmt-g); }
+@keyframes cmt-glow { 0%, 43.5% { --cmt-g: 1; } 46.5%, 53.5% { --cmt-g: 0; } 56.5%, 100% { --cmt-g: 1; } }
 .mc .cmt-run s.h::after, .mc .cmt-run s.h::before { content: ""; position: absolute; right: -.75em; top: 50%; width: 2em; height: 2em; translate: 0 -50%; border-radius: 50%; }
 .mc .cmt-run s.h::after { background: radial-gradient(circle, #fff 0 7%, color-mix(in srgb, var(--cmt-c) 80%, #fff) 14%, color-mix(in srgb, var(--cmt-c) 55%, transparent) 26%, color-mix(in srgb, var(--cmt-c) 18%, transparent) 46%, transparent 70%);
   animation: cmt-flicker 1.3s linear infinite; }

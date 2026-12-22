@@ -80,19 +80,20 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(await count(page)).toEqual({ got: 1, used: 1 });
       const big = page.locator('#screen .detail-stage .mc.cmt');
       await expect(big).toHaveClass(/fin-wavey/);
-      await expect(big.locator('.cmt-line')).toBeVisible();
+      await expect(big.locator('.cmt-line')).toHaveCount(0);   // no resting line, only the comets
+      await expect(big.locator('.print > .cmt-run + .elab')).toHaveCount(1);   // under the edge words, in their layer
       await expect(big.locator('.cmt-run s')).toHaveCount(mobile ? 36 : 72);   // a phone gets the lighter build
       await shot(page, 'comets-big-' + name);
       /* the list: it stands still there (4 small elements), and only on that slab */
       await page.goto(URL + '#slabs');
       await expect(tile(page, 'b').locator('.mc.cmt .cmt-tails')).toBeVisible();
       await expect(tile(page, 'b').locator('.cmt-run s')).toHaveCount(2);
-      await expect(tile(page, 'a').locator('.cmt-line')).toHaveCount(0);
+      await expect(tile(page, 'a').locator('.cmt-run')).toHaveCount(0);
       await expect(page.locator('#screen [data-cmt-row]')).toBeHidden();   // nothing left to place
       await shot(page, 'comets-vault-' + name);
       /* the Collection draws it too */
       await page.goto(URL + '#collection');
-      await expect(page.locator('#screen .slab[data-slab="b"] .mc.cmt .cmt-line').first()).toBeAttached();
+      await expect(page.locator('#screen .slab[data-slab="b"] .mc.cmt .cmt-run').first()).toBeAttached();
       await page.locator('#screen .slab[data-slab="b"]').first().scrollIntoViewIfNeeded();
       await shot(page, 'comets-collection-' + name);
       expect(await noSideScroll(page)).toBe(true);
@@ -123,7 +124,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('#screen .cmt-opts [data-cmt-opt]')).toHaveCount(2);
       await expect(page.locator('#screen .cmt-opts [data-cmt-opt=off]')).toHaveAttribute('aria-pressed', 'true');
       await page.locator('#screen .cmt-opts [data-cmt-opt=on]').click();
-      await expect(page.locator('#screen .studio-stage .mc.cmt .cmt-line')).toBeVisible();
+      await expect(page.locator('#screen .studio-stage .mc.cmt .cmt-run')).toBeVisible();
       expect((await slabData(page, 'c')).comets).toBeUndefined();
       await expect(page.locator('#screen .cmt-studio [data-cmt=on]')).toBeVisible();
       await shot(page, 'comets-studio-' + name);
@@ -140,10 +141,10 @@ for (const [name, viewport, mobile] of SIZES) {
       /* apart from the case colour: a gold case and the comets go together */
       await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.slabs.find((x) => x.id === 'c').studio = { case: 'gold' }; }));
       await page.reload();
-      await expect(page.locator('#screen .studio-stage .mslab.cs-gold .mc.cmt .cmt-line')).toBeVisible();
+      await expect(page.locator('#screen .studio-stage .mslab.cs-gold .mc.cmt .cmt-run')).toBeVisible();
       await shot(page, 'comets-studio-gold-' + name);
-      await expect(card.locator('.cmt-line')).toBeVisible();
-      expect(await card.locator('.elab.r span').evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+      await expect(card.locator('.cmt-run')).toBeVisible();
+      expect(await card.locator('.elab.r span').evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('gradient');   // the black box, its ends fading out
       await shot(page, 'comets-studio-on-' + name);
       expect(errors).toEqual([]);
     });
@@ -172,7 +173,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await page.evaluate(() => window.MosjesSlabs.open('c'));
       await page.locator('a.studio-open').click();
       await page.locator('#screen .cmt-opts [data-cmt-opt=off]').click();
-      await expect(page.locator('#screen .studio-stage .mc .cmt-line')).toHaveCount(0);   // the preview: without
+      await expect(page.locator('#screen .studio-stage .mc .cmt-run')).toHaveCount(0);   // the preview: without
       await page.locator('#screen .cmt-studio [data-cmt=off]').click();
       await expect(pop(page).locator('h3')).toHaveText('Take the comets off?');
       await expect(pop(page).locator('.cmt-how')).toContainText('This is final');
@@ -184,10 +185,10 @@ for (const [name, viewport, mobile] of SIZES) {
       await pop(page).locator('[data-c=yes]').click();
       await expect(page.locator('#screen .cmt-opts [data-cmt-opt=off] small')).toHaveText('Now');
       expect((await slabData(page, 'c')).comets).toBeUndefined();
-      await expect(page.locator('#screen .studio-stage .mc .cmt-line')).toHaveCount(0);
+      await expect(page.locator('#screen .studio-stage .mc .cmt-run')).toHaveCount(0);
       /* the option stays in the Studio: without a boost you can still see it, and it says where one comes from */
       await page.locator('#screen .cmt-opts [data-cmt-opt=on]').click();
-      await expect(page.locator('#screen .studio-stage .mc.cmt .cmt-line')).toBeVisible();
+      await expect(page.locator('#screen .studio-stage .mc.cmt .cmt-run')).toBeVisible();
       await expect(page.locator('#screen .cmt-studio .cmt-get')).toContainText('with every spliff');
       await expect(page.locator('#screen .cmt-studio [data-cmt=on]')).toHaveCount(0);
       expect((await slabData(page, 'c')).comets).toBeUndefined();
@@ -212,7 +213,7 @@ test('the comets move only with animations on, and stand still for reduced motio
   const anim = () => head.evaluate((el) => getComputedStyle(el).animationName);
   expect(await anim()).toBe('none');   // Playwright runs with Animations Off
   await page.evaluate(() => { document.documentElement.dataset.anim = 'normal'; });
-  expect(await anim()).toBe('cmt-a');
+  expect(await anim()).toBe('cmt-a, cmt-colour, cmt-glow');
   if (SHOTS) { await page.waitForTimeout(1500); await page.screenshot({ path: SHOTS + '/comets-big-moving-desktop.png' }); }
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await anim()).toBe('none');
@@ -239,7 +240,7 @@ test.describe('test run without paying', () => {
     await pop(page).locator('[data-c=yes]').click();
     await shot(page, 'comets-test-3-sure');
     await pop(page).locator('[data-c=yes]').click();
-    await expect(page.locator('#screen .detail-stage .mc.cmt .cmt-line')).toBeVisible();
+    await expect(page.locator('#screen .detail-stage .mc.cmt .cmt-run')).toBeVisible();
     await page.evaluate(() => { document.documentElement.dataset.anim = 'normal'; });
     if (SHOTS) await page.waitForTimeout(1200);
     await shot(page, 'comets-test-4-slab-on');
