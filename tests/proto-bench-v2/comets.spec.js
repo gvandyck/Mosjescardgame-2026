@@ -258,3 +258,48 @@ test.describe('test run without paying', () => {
     expect(errors).toEqual([]);
   });
 });
+
+/* Gandalf, 22 Dec: "We need a easier way to select which slab you want the comet on ... a row of filter/sorts in this
+   pop-up ... just like vault". With many slabs: Sort and Show narrow the list down, the pick is kept clear. */
+for (const [name, viewport, mobile] of SIZES) {
+  test('the picker sorts and filters like the Vault · ' + name, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile });
+    const page = await ctx.newPage();
+    const errors = await seed(page, 1);
+    await page.evaluate(() => {
+      const defs = window.MosjesEngine.defs, ids = Object.keys(defs).filter((id) => defs[id].art), fins = ['normal', 'holo', 'confetti', 'wavey', 'dubbel'];
+      window.MosjesSave.changeMe((p) => {
+        p.slabs = ids.slice(0, 40).map((cardId, i) => ({ id: 's' + i, cardId, grade: i % 4 ? 8 + (i % 3) * 0.5 : 10, finish: fins[i % 5], cert: 500 + i, at: 1000 + i,
+          scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 3 } }));
+      });
+    });
+    await page.goto(URL + '#slabs');
+    await page.reload();
+    await pop(page).locator('[data-c=yes]').click();
+    const picks = pop(page).locator('[data-cmt-pick]');
+    await expect(picks).toHaveCount(40);
+    await expect(picks.first()).toHaveAttribute('data-cmt-pick', 's39');   // New: the newest first
+    /* Show: one finish, then also 10s only */
+    await pop(page).locator('[data-cmt-fin="wavey"]').click();
+    await expect(picks).toHaveCount(8);
+    await pop(page).locator('[data-cmt-ten]').click();
+    await expect(picks).toHaveCount(2);
+    await pop(page).locator('[data-cmt-ten]').click();
+    await pop(page).locator('[data-cmt-fin=""]').click();
+    await expect(picks).toHaveCount(40);
+    /* Sort: by grade, the 10s first; a second tap turns it round */
+    await pop(page).locator('[data-sort="grade"]').click();
+    expect(await picks.first().getAttribute('aria-label')).toMatch(/grade 10$/);
+    await pop(page).locator('[data-sort="grade"]').click();
+    expect(await picks.first().getAttribute('aria-label')).toMatch(/grade 8$/);
+    await pop(page).locator('[data-sort="#"], [data-sort="number"], [data-sort="num"]').first().click();
+    await picks.nth(3).click();
+    await expect(pop(page).locator('[data-c=yes]')).toBeEnabled();
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/comets-picker-many-' + name + '.png' });
+    expect(await noSideScroll(page)).toBe(true);
+    await pop(page).locator('[data-c=yes]').click();
+    await expect(pop(page).locator('h3')).toHaveText('Put the comets on this slab?');
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
+}

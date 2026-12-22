@@ -6,14 +6,18 @@
 .mk-confirm.cmt-pop .row { margin-top: 2px; }
 .cmt-pop .cmt-how { margin: 0; font: 400 15px/1.45 var(--font-body); }
 .cmt-pop .cmt-note { margin: 0; color: var(--ui-muted); font: 400 13.5px/1.45 var(--font-body); }
-/* the picker: your slabs, scrolling inside the pop-up */
-.cmt-pop .cmt-grid { justify-content: center; gap: 8px; overflow-y: auto; min-height: 120px; padding: 4px 0; overscroll-behavior: contain; }
-.cmt-pop .cmt-grid .pf-pick-one { opacity: .7; }
+/* the picker: the Vault's Sort and Show rows, then your slabs, scrolling inside the pop-up */
+.cmt-pop .cmt-body { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.cmt-pop .coll-sort { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+.cmt-pop .coll-sort .chip { min-height: 40px; padding: 0 12px; }
+.cmt-pop .cmt-grid { justify-content: center; gap: 8px; overflow-y: auto; min-height: 160px; padding: 4px 0; overscroll-behavior: contain; }
+.cmt-pop .cmt-grid .pf-pick-one { display: flex; flex-direction: column; align-items: center; gap: 4px; width: calc(var(--cmt-pick) + 8px); opacity: .8; color: var(--ui-text); }
 .cmt-pop .cmt-grid .pf-pick-one.on { opacity: 1; }
+.cmt-pop .cmt-name { font: 700 12px/1.2 var(--font-body); text-align: center; overflow-wrap: anywhere; }
 .cmt-pop .cmt-try { display: grid; place-items: center; padding: 6px 0; }
 @media (min-width: 1100px) {
   .mk-confirm.cmt-pop { --cmt-pick: 132px; --cmt-try: 240px; }
-  .mk-confirm.cmt-pop:has(.cmt-grid) section { max-width: 760px; }
+  .mk-confirm.cmt-pop.cmt-picker section { max-width: 980px; }
 }
 
 /* Slab Vault: "1 Comets boost to place" beside the fast tickets */
@@ -37,3 +41,12 @@
 .studio-page .studio-swatch i.k-comets.none::before, .studio-page .studio-swatch i.k-comets.none::after { display: none; }
 .studio-page .studio-swatch i.k-comets.none { box-shadow: inset 0 0 0 3px var(--card-black), inset 0 0 0 4.5px var(--cmt-dim), 0 3px 8px rgba(0,0,0,.35); opacity: .7; }
 .studio-page .cmt-get { text-align: center; }
+/* On a phone the two rows stay one line each and slide sideways, so the slabs keep the room. */
+@media (max-width: 700px) {
+  .mk-confirm.cmt-picker section { max-width: min(440px, calc(100vw - 24px)); }
+  .cmt-picker section > *, .cmt-picker .cmt-body { min-width: 0; max-width: 100%; }
+  .cmt-picker .coll-sort { flex: none; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .cmt-picker .coll-sort::-webkit-scrollbar { display: none; }
+  .cmt-picker .coll-sort .chip { flex: none; white-space: nowrap; }
+  .cmt-picker .cmt-how { display: none; }
+}

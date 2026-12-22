@@ -26,32 +26,54 @@
   }
 
   /* ---------- pick a slab ---------- */
-  const byGrade = (a, b) => (b.grade - a.grade) || ((b.at || 0) - (a.at || 0));
-  function grid(list) {
-    return '<div class="pf-pick-grid cmt-grid">' + list.map((s) =>
-      '<button class="pf-pick-one" data-cmt-pick="' + esc(s.id) + '" aria-pressed="false" aria-label="' + esc(cardName(s) + ', grade ' + s.grade) + '">' +
-      S().slab(s, { width: 'var(--cmt-pick)' }) + '</button>').join('') + '</div>';
+  /* Easy to find one slab among many (Gandalf, 22 Dec: "a row of filter/sorts in this pop-up ... just like vault"): the
+     Vault's Sort row (New, #, Value, Rarity, Grade; a second tap turns it round) and its Show row (one finish, 10s only).
+     The choice is the picker's own: the Vault keeps its own. */
+  const CS = () => global.MosjesCollSort, VF = () => global.MosjesVaultFilter;
+  const isTen = (s) => +s.grade >= 10;
+  const chip = (attr, label, n, on) => '<button class="chip' + (on ? ' on' : '') + '" ' + attr + ' aria-pressed="' + on + '">' + label + ' <small class="vf-n">' + n + '</small></button>';
+  function showRow(list, st) {
+    const fin = VF().finOf, have = VF().FINS.filter((x) => list.some((s) => fin(s) === x)), tens = list.filter(isTen).length, names = global.MosjesCopies.NAMES;
+    if (have.length < 2 && !tens) return '';
+    return '<div class="coll-sort cmt-show" role="group" aria-label="Show"><span>Show</span>' +
+      (have.length > 1 ? chip('data-cmt-fin=""', 'All', list.length, !st.fin) + have.map((x) => chip('data-cmt-fin="' + x + '"', names[x], list.filter((s) => fin(s) === x).length, st.fin === x)).join('') : '') +
+      (tens ? chip('data-cmt-ten', '10s only', tens, st.ten) : '') + '</div>';
   }
+  function pickBody(list, st) {
+    const some = list.filter((s) => (!st.fin || VF().finOf(s) === st.fin) && (!st.ten || isTen(s)));
+    return (list.length > 1 ? CS().bar(CS().SLAB_SORTS, st.sort, st.turned) + showRow(list, st) : '') +
+      '<div class="pf-pick-grid cmt-grid">' + CS().orderSlabs(some, st.sort, st.turned).map((s) => {
+        const on = s.id === st.id;
+        return '<button class="pf-pick-one' + (on ? ' on' : '') + '" data-cmt-pick="' + esc(s.id) + '" aria-pressed="' + on + '" aria-label="' + esc(cardName(s) + ', grade ' + s.grade) + '">' +
+          S().slab(s, { width: 'var(--cmt-pick)' }) + '<span class="cmt-name">' + esc(cardName(s)) + '</span></button>';
+      }).join('') + '</div>';
+  }
+  const pickState = { sort: 'new', turned: false, fin: '', ten: false, id: null };
   async function pick() {
-    const p = Save.me(), list = C().free(p).sort(byGrade), hidden = p.slabs.length - list.length;
-    let id = null;
+    const p = Save.me(), list = C().free(p), hidden = p.slabs.length - list.length, st = pickState;
+    st.id = null;
+    if (st.fin && !list.some((s) => VF().finOf(s) === st.fin)) st.fin = '';
     const yes = await Ask({ title: 'Pick a slab for your comets', ok: 'Next', cancel: 'Later',
-      html: '<p class="cmt-how">Two comets fly round the card, on top of its foil.</p>' + grid(list) +
+      html: '<p class="cmt-how">Two comets fly round the card, on top of its foil.</p><div class="cmt-body">' + pickBody(list, st) + '</div>' +
         (hidden ? '<p class="cmt-note">A slab that is for sale or already has comets is not in this list.</p>' : ''),
       onOpen: (el) => {
-        el.classList.add('cmt-pop');
-        const next = el.querySelector('[data-c=yes]');
+        el.classList.add('cmt-pop', 'cmt-picker');
+        const next = el.querySelector('[data-c=yes]'), body = el.querySelector('.cmt-body');
         next.disabled = true;
-        el.querySelector('.cmt-grid').addEventListener('click', (ev) => {
-          const b = ev.target.closest('[data-cmt-pick]');
+        const redraw = (focus) => { body.innerHTML = pickBody(list, st); const f = focus && body.querySelector(focus); if (f) f.focus({ preventScroll: true }); };
+        body.addEventListener('click', (ev) => {
+          const b = ev.target.closest('[data-cmt-pick],[data-sort],[data-cmt-fin],[data-cmt-ten]');
           if (!b) return;
           ev.stopPropagation();
-          id = b.dataset.cmtPick;
-          el.querySelectorAll('[data-cmt-pick]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+          if (b.dataset.sort) { st.turned = CS().next(b.dataset.sort, st.sort, st.turned); st.sort = b.dataset.sort; return redraw('[data-sort="' + st.sort + '"]'); }
+          if (b.dataset.cmtFin != null) { st.fin = b.dataset.cmtFin; return redraw('[data-cmt-fin="' + st.fin + '"]'); }
+          if (b.hasAttribute('data-cmt-ten')) { st.ten = !st.ten; return redraw('[data-cmt-ten]'); }
+          st.id = b.dataset.cmtPick;
+          body.querySelectorAll('[data-cmt-pick]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
           next.disabled = false;
         });
       } });
-    return yes ? id : null;
+    return yes ? st.id : null;
   }
   /* "Put the comets on this slab?": the slab as it will look, and what it means. */
   function sure(s) {
