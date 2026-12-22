@@ -33,7 +33,8 @@
      they were sent, and never later than first said. */
   /* Instant grading for the owner only, for now (Gandalf, 22 Dec): his account, on the admin list (switched on or off; the
      same check as the Card index). Everyone else, and every local save, waits as usual. */
-  const instant = () => Save.mode === 'cloud' && !!(Save.cloud && Save.cloud.onAdminList());
+  const INSTANT_ON = false;   // switched off again (Gandalf, 22 Dec: "turn off instant grading for me"); true = on for the owner
+  const instant = () => INSTANT_ON && Save.mode === 'cloud' && !!(Save.cloud && Save.cloud.onAdminList());
   const speedHours = (sp) => instant() ? 0 : (sp === 'fast' ? GT().fastMinutes / 60 : sp === 'express' ? GT().expressHours : GT().hours);
   const speedOf = (g) => (g.fast ? 'fast' : g.express ? 'express' : 'regular');
   const backAt = (g) => Math.min(g.back, g.sent + speedHours(speedOf(g)) * HOUR);
