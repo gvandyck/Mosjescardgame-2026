@@ -70,7 +70,7 @@ test('Desktop 1920: Edit deck, add and take out, the limits, at least 1 Mosje', 
   for (let i = 0; i < 7; i++) await cell(page, 'energy-physical').locator('[data-deck-add]').click({ force: true });   // a greyed-out + still says why
   expect((await counts(page))['energy-physical']).toBe(14);
   await expect(page.locator('.deck-msg')).toContainText('All your copies are already in the deck');
-  await expect(page.locator('[data-n=deck-size]')).toHaveText('40 cards');   // 30 + 3 Kannetje + 1 Nog Niet Klaar + 6 Energy
+  await expect(page.locator('[data-n=deck-size]')).toHaveText('39 cards');   // 30 + 3 Kannetje + 1 Nog Niet Klaar + 6 Energy; 39 on the 152-card set (was 40)
 
   // Take every Mosje out: the deck can't be played, and says why.
   await page.click('[data-filter=mosje]');

@@ -6,7 +6,7 @@
 (function (global) {
   'use strict';
   const FOIL = ' .mc:is(.fin-holo, .fin-confetti, .fin-wavey, .fin-dubbel)';
-  const SEL = ['.coll-grid', '.coll .vault', '.slabs-page .sh-slab', '.slabs-page .slab-grid', '.slabs-page .gr-card', '.dash .dglory-slab', '.dash .dslab', '.pf-show']
+  const SEL = ['.coll-grid', '.coll .vault', '.slabs-page .sh-slab', '.slabs-page .slab-grid', '.slabs-page .gr-card', '.hm-slab', '.dash .dslab', '.pf-show']
     .map((where) => where + FOIL).join(', ');
   const screen = document.getElementById('screen');
   if (!screen || !global.IntersectionObserver) return;

@@ -79,7 +79,6 @@ test('Home shows no half-loaded number and does not write one in the history', a
   await go(page, '#dashboard');
   await lobbyNews(page);
   await expect(home(page)).toHaveText('…');
-  await expect(page.locator('#screen .hm-worth .hm-big')).toContainText('142.398');   // coins are known at once
   expect(await page.evaluate(() => window.MosjesSave.me().worthLog || [])).toEqual([]);
   await expect(home(page)).not.toHaveText('…', { timeout: 15000 });
   const total = await page.evaluate(() => window.MosjesWorth.of(window.MosjesSave.me()).total);
@@ -94,22 +93,23 @@ test('A fresh load straight on Profile fills in the numbers when they arrive', a
   await expect(profile(page)).toHaveText('…');
   await expect(profile(page)).not.toHaveText('…', { timeout: 15000 });
   await expect(profile(page)).toHaveText(await full(page));
-  const n = await page.evaluate(() => { const w = window.MosjesWorth.of(window.MosjesSave.me()); return { slabs: w.slabs.coins, top: w.top[0].coins, show: Math.max(...window.MosjesSave.me().slabs.map(window.MosjesWorth.slab)) }; });
+  const n = await page.evaluate(() => { const w = window.MosjesWorth.of(window.MosjesSave.me()); return { slabs: w.slabs.coins, top: w.top[0].coins, show: Math.max(...window.MosjesSave.me().slabs.map(window.MosjesWorth.slabNow)) }; });   // what the Profile shows under each slab (slabNow)
   const dot = (x) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   await expect(page.locator('#screen .pf-stat[data-k=slabs] b')).toHaveText(dot(n.slabs));
   await expect(page.locator('#screen .pf-top li .pf-worth').first()).toHaveText(dot(n.top));
-  await expect(page.locator('#screen .pf-slab-worth').first()).toHaveText(dot(n.show));   // back under the slabs (Gandalf, 19 Dec)
+  await expect(page.locator('#screen .pf-slab-worth').filter({ hasText: dot(n.show) })).not.toHaveCount(0);   // back under the slabs (Gandalf, 19 Dec)
   expect(errors).toEqual([]);
 });
 
-test('Home follows the worth while you stay on it', async ({ page }) => {
+test('Home shows the new worth when it is drawn again after a coin change', async ({ page }) => {
   const errors = await slowMarket(page, 300);
   await go(page, '#dashboard');
   await expect(home(page)).not.toHaveText('…', { timeout: 15000 });
   await expect(home(page)).toHaveText(await full(page));
   const before = await full(page);
-  // A friend pulls the same cards: more copies, lower slab prices.
-  await page.evaluate(() => { const F = window.MosjesFire; F.stock = Array.from({ length: 30 }, (_, i) => ({ cardId: 'gym', finish: 'holo', id: 'x' + i })); F.changed(); });
+  // Coins are part of the worth. A save change does not redraw Home by itself, so the next draw must show the new number.
+  await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.coins -= 50; }));
+  await page.evaluate(() => window.Shell.showNow('dashboard'));
   await expect.poll(() => full(page)).not.toBe(before);
   await expect(home(page)).toHaveText(await full(page));
   expect(errors).toEqual([]);

@@ -16,7 +16,7 @@ const box = (page) => page.locator('#screen [data-wheel]');
 const show = (page) => page.locator('.wspin');
 const openShow = (page) => page.locator('#screen [data-wheel-spin]').click();
 const throwIt = (page) => page.locator('.wspin [data-wspin=spin]').click();
-const nice = (page) => page.locator('.wspin .wspin-foot .primary[data-wspin=close]').click();
+const nice = (page) => page.locator('.wspin .wspin-foot [data-wspin=close]').first().click();   // Nice, or Later when a prize link replaces it
 /* Which prize's slice is under the pointer, read from the disc's own turn. */
 const underPin = async (page) => {
   const wide = await page.evaluate(() => document.querySelector('.wspin').classList.contains('wspin-wide'));

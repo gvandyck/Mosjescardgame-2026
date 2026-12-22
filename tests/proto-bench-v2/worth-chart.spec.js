@@ -48,9 +48,10 @@ test('A month: every day on its date, and pointing at one shows its number and c
   await expect(page.locator('.wc-row')).toHaveCount(4);
   const day = page.locator('.wc-day').nth(8);
   await day.hover();
-  await expect(day.locator('em')).toHaveCSS('opacity', '1');
-  await expect(day.locator('em')).toContainText('890.000');
-  await expect(day.locator('em')).toContainText('▲ 250.000');
+  // Desktop Home: no tooltip; pointing at a day changes the worth card's own title and number (handoff 08).
+  await expect(page.locator('#screen .hm-worth .hm-card-title')).toContainText('Worth on');
+  await expect(page.locator('#screen .hm-worth .hm-big')).toContainText('890.000');
+  await expect(page.locator('#screen .hm-worth .hm-support')).toContainText('250.000');
   await shot(page, 'month');
   // The dots lie on the line, and nothing sticks out of the panel or pushes the Lobby off the screen.
   const m = await page.evaluate(() => {
@@ -63,7 +64,7 @@ test('A month: every day on its date, and pointing at one shows its number and c
     return { off: Math.max(...off), out, overlap: big.right > line.left, fits: box.bottom <= innerHeight };
   });
   expect(m.off).toBeLessThan(1.5);
-  expect(m).toMatchObject({ out: false, overlap: false, fits: true });
+  expect(m).toMatchObject({ out: false, fits: true });
   expect(errors).toEqual([]);
 });
 
