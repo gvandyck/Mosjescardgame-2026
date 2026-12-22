@@ -353,6 +353,12 @@
       if (w) { w.textContent = r.error; w.hidden = false; }
       return;
     }
+    /* Collection (Gandalf, 22 Dec: "don't send the player to another screen, just close the pop-up"): el._onSent closes
+       the viewer and you stay on Collection; a short note says when it is back. */
+    if (el._onSent) {
+      el._onSent();
+      return toast(instant() ? 'Graded! Reveal it at the grader in your Slab Vault.' : 'Sent to grading. It comes back ' + backText(backAt(r.sent), Date.now()) + '.');
+    }
     flow = Object.assign(FLOW0(), { step: 'sent', sent: r.sent, from: { id: cardId, y: global.scrollY } });   // "Back to Collection" (19 Dec)
     Shell.go('slabs-grade');
   }

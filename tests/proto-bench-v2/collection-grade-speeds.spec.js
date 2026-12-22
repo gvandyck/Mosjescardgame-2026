@@ -47,8 +47,10 @@ for (const [name, width, height, isMobile] of SIZES) {
         else { expect(Math.abs(r.width - x.width)).toBeLessThan(2); expect(x.y).toBeGreaterThan(r.y + r.height - 1); }
 
         await btn(page, speed).click();
-        await expect(page.locator('#screen .sent-page')).toBeVisible();
-        await expect(page.locator('#screen .sent-text .eyebrow')).toHaveText(speed === 'express' ? 'Express grading' : 'Off to the grader');
+        // Gandalf, 22 Dec: the pop-up closes and you stay on Collection; a short note says when it is back.
+        await expect(page.locator('#screen .coll-view')).toHaveCount(0);
+        expect(await page.evaluate(() => location.hash)).toBe('#collection');
+        await expect(page.locator('#toast')).toContainText('Sent to grading. It comes back');
         const after = await page.evaluate(() => ({ coins: window.MosjesSave.me().coins, g: window.MosjesSlabs.grading() }));
         expect(after.coins).toBe(5000 - want);
         expect(after.g.length).toBe(1);

@@ -1,5 +1,5 @@
-// Bench v2 "Sent to grading" (Gandalf, 19 Dec: "have a button to go back to your collection"). Opened from the Collection
-// pop-up's grading buttons it leads back there: same scroll, the same card's pop-up open again. From the Vault: as before.
+// Bench v2 grading from the Collection pop-up (Gandalf, 22 Dec: "when clicking on the express/grade dont send the player to
+// another screen, keep this screen, just close the pop-up"). Before (19 Dec) it went to "Sent to grading" with a Back button.
 // Run: BENCH_PORT=5591 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs sent-back-to-collection
 import { test, expect } from '@playwright/test';
 
@@ -25,47 +25,31 @@ async function seed(page) {
   });
   return { id, errors };
 }
-async function sendFromCollection(page, id) {
-  await page.goto(URL + '#collection');
-  const tile = page.locator('#screen [data-card="' + id + '"]').first();
-  await tile.scrollIntoViewIfNeeded();
-  const y = await page.evaluate(() => window.scrollY);
-  expect(y).toBeGreaterThan(200);
-  await tile.click();
-  await page.locator('#screen .coll-cond [data-send][data-speed=regular]').click();
-  await expect(page.locator('#screen .sent-page')).toBeVisible();
-  return y;
+
+for (const speed of ['regular', 'express']) {
+  test(speed + ' from the Collection: the pop-up closes and you stay on Collection, same scroll', async ({ page }) => {
+    const { id, errors } = await seed(page);
+    await page.goto(URL + '#collection');
+    const tile = page.locator('#screen [data-card="' + id + '"]').first();
+    await tile.scrollIntoViewIfNeeded();
+    const y = await page.evaluate(() => window.scrollY);
+    expect(y).toBeGreaterThan(200);
+    await tile.click();
+    await page.locator('#screen .coll-cond [data-send][data-speed=' + speed + ']').click();
+    await expect(page.locator('#screen .coll-view')).toHaveCount(0);
+    await expect(page.locator('#screen .sent-page')).toHaveCount(0);
+    expect(await page.evaluate(() => location.hash)).toBe('#collection');
+    await expect(page.locator('#toast')).toBeVisible();
+    await expect(page.locator('#toast')).toContainText('Sent to grading. It comes back');
+    expect(await page.evaluate(() => window.MosjesSlabs.grading().length)).toBe(1);
+    expect(Math.abs(await page.evaluate(() => window.scrollY) - y)).toBeLessThan(40);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/sent-stay-on-collection-' + speed + '.png' });
+    // Open it again: one copy fewer (it is at the grader).
+    await page.locator('#screen [data-card="' + id + '"]').first().click();
+    await expect(page.locator('#screen .coll-cond .cond-copies [data-copy]')).toHaveCount(2);
+    expect(errors).toEqual([]);
+  });
 }
-const backAt = async (page, id, y) => {
-  await expect(page.locator('#screen .coll-view')).toBeVisible();
-  expect(await page.evaluate(() => location.hash)).toBe('#collection');
-  await expect(page.locator('#screen .coll-view')).toHaveAttribute('aria-label', new RegExp('.'));
-  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(y - 40);
-  expect(await page.evaluate(() => window.scrollY)).toBeLessThan(y + 40);
-  await expect(page.locator('#screen .coll-cond .cond-copies [data-copy]')).toHaveCount(2);   // that card: 3 copies, one at the grader
-};
-
-test('from the Collection: "Back to Collection" is the main button and brings the card back', async ({ page }) => {
-  const { id, errors } = await seed(page);
-  const y = await sendFromCollection(page, id);
-  const back = page.getByRole('button', { name: 'Back to Collection' });
-  await expect(back).toHaveClass(/primary/);
-  await expect(page.locator('#screen [data-do=vault]')).not.toHaveClass(/primary/);
-  await expect(page.locator('#screen [data-do=again]')).toBeVisible();
-  await expect(page.locator('#screen .app-back')).toHaveAttribute('aria-label', 'Back to your Collection');
-  if (SHOTS) await page.screenshot({ path: SHOTS + '/sent-back-to-collection.png' });
-  await back.click();
-  await backAt(page, id, y);
-  expect(errors).toEqual([]);
-});
-
-test('from the Collection: the back arrow goes back there too', async ({ page }) => {
-  const { id, errors } = await seed(page);
-  const y = await sendFromCollection(page, id);
-  await page.locator('#screen .app-back').click();
-  await backAt(page, id, y);
-  expect(errors).toEqual([]);
-});
 
 test('from Slab a card: the buttons stay as they were', async ({ page }) => {
   const { id, errors } = await seed(page);
