@@ -195,9 +195,9 @@ test('Inspect a Mosje: attached cards and What is active', async ({ page }) => {
   await expect(panel).toContainText('Takes 20 less damage from attacks');   // Bowie & Stormey, 18 Dec: was 10
   await expect(panel).toContainText('pays Opdrukken, Deadlift');
   await expect(panel).toContainText('40 damage · 80 HP left');
-  await expect(panel.locator('.picks.small .pickbtn')).toHaveCount(4);
+  await expect(panel.locator('.md-pick')).toHaveCount(4);
   await snap(page, 'inspect-mosje');
-  await panel.locator('.picks.small .pickbtn').first().click();
+  await panel.locator('.md-pick').first().click();
   await expect(page.locator('#layer [data-do=back]')).toBeVisible();
 });
 

@@ -28,8 +28,9 @@
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && UI.leaveCard) { ev.preventDefault(); UI.leaveCard(); } });
 
   /* ---------- Inspect ---------- */
+  /* One "What's active" line: its group (Attacking, Moving, Taking damage, Other) and its two parts. */
   function fact(left, right) {
-    return '<div class="fact"><span>' + esc(left) + '</span>' + (right ? '<b>' + esc(right) + '</b>' : '') + '</div>';
+    return { g: UI.factGroup(left), left: left, right: right || '' };
   }
 
   const TYPE_PLACE = { gym: 'Physical', woonkamer: 'Digital', 'het-podium': 'Creative' };
@@ -58,13 +59,6 @@
     if (m.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(m, ['Chris'])) out.push(fact('Retreat costs 0', 'Perfect stepchart'));
     if (m.oleOn >= s.turn) out.push(fact('Can’t attack ' + (m.oleOn === s.turn ? 'this turn' : 'during its next turn'), '¡Olé!'));
     if (m.platesOn === s.turn) out.push(fact('Can’t attack this turn', 'Jeffrey’s Plates'));
-    const syms = m.energy.map(E.energySym);
-    if (syms.length) {
-      const basic = syms.filter((x) => x !== 'S'), sp = syms.length - basic.length;
-      const pays = d.attacks.filter((a) => E.canPayAttack(m.energy, a.cost)).map((a) => a.name);
-      out.push(fact('Energy: ' + basic.join(' ') + (sp ? (basic.length ? ' + ' : '') + sp + ' any' : '') + ' (' + (pays.length ? 'pays ' + pays.join(', ') : 'pays no attack yet') + ')', syms.length + ' attached'));
-    } else out.push(fact('No Energy attached'));
-    out.push(fact(m.damage ? m.damage + ' damage · ' + UI.hpLeft(m) + ' HP left' : 'No damage · ' + E.maxHp(m) + ' HP'));
     (m.boosts || []).forEach(([label, n]) => out.push(fact('Attacks do +' + n + ' this turn', label)));
     if (m.nextBoost && m.nextBoost.turn >= s.turn) out.push(fact('Attacks do +' + m.nextBoost.n + (m.nextBoost.turn === s.turn ? ' this turn' : ' next turn'), 'Scroll Gokken'));
     if (m.cantRetreatOn >= s.turn) out.push(fact('Can’t retreat during this turn', 'Ongevraagd Advies'));
@@ -92,7 +86,7 @@
       if (s.place.id === 'zo-is-natuur' && onBench) out.push(fact('No damage can be put on it', 'Zo is Natuur'));
       if (s.place.id === 'arcade' && d.type === 'Digital') out.push(fact('Can retreat for free once per turn', 'Arcade'));
     }
-    return out.join('');
+    return out;
   }
 
   UI.inspectMos = function (uid, quiet) {
@@ -100,12 +94,7 @@
     if (!f) return;
     const m = f.mos, v = UI.st.viewer, mine = f.p === v;
     const attached = m.energy.concat(m.tools, m.subs || []);
-    let h = '<div class="cardwrap">' + UI.holoCard(m) + '</div>';
-    if (attached.length) {
-      h += '<p class="label">Attached to ' + esc(E.nm(m)) + ' · tap to read</p><div class="picks small">' +
-        attached.map((c) => '<button class="pickbtn" data-do="readCard" data-id="' + c.id + '">' + UI.card(c, '72px') + '</button>').join('') + '</div>';
-    }
-    h += '<p class="label">What’s active</p><div class="facts">' + whatsActive(s, m, f.p) + '</div>';
+    const facts = whatsActive(s, m, f.p);
     let btns = '', why = '';
     if (mine && E.inMain(s, v) && !UI.watching()) {
       if (f.where === 'active') {
@@ -126,13 +115,15 @@
         else why += ab.reason;
       });
     }
-    h += (why ? '<p class="why">' + esc(why) + '</p>' : '') + '<div class="row">' + btns + '<button class="btn ghost" data-do="close">Close</button></div>';
+    const tone = f.p === v ? 'you' : 'them';
+    const few = facts.length <= 7;
+    const h = UI.mosjeDetail({ m, attached, now: UI.mosjeNow(s, m), groups: UI.factGroups(facts, tone), count: facts.length, btns, why });
     UI.openSheet(h, {
       readCard: (el) => { const id = el.dataset.id; UI.readCard(id, () => UI.inspectMos(uid, true), () => document.querySelector('#layer .pickbtn[data-id="' + id + '"]')); },
       attack: (el) => { UI.closeSheet(); UI.flow.attack(+el.dataset.i); },
       retreat: () => { UI.closeSheet(); UI.flow.retreat(); },
       ability: (el) => { UI.closeSheet(); UI.flow.ability(uid, el.dataset.key); }
-    }, { from: () => document.querySelector('#app [data-mos="' + uid + '"]'), quiet });
+    }, { from: () => document.querySelector('#app [data-mos="' + uid + '"]'), quiet, center: true, cls: 'md' + (few ? ' few' : '') + (window.innerWidth < 1600 ? ' sm' : '') });
   };
 
   /* Just a card, full size, with Back (or Close). */
