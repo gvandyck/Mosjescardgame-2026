@@ -22,15 +22,15 @@
     level: {
       curve: { base: 100, power: 1.5 },   // XP from a level to the next = base × level ^ power, to the nearest 100; no top level
       xp: {
-        botWin: 100, botLoss: 40, botDraw: 40, botGamesPerDay: 20,  // Vs bot: only the first 20 games a day
+        botWin: 100, botLoss: 40, botDraw: 40, botGamesPerDay: Infinity,  // Vs bot: no daily cap (Gandalf, 23 Dec)
         streakWins: 3, streakBonus: 50,                             // Vs bot: extra on every 3rd win in a row
         autoWin: 60, autoLoss: 25, autoDraw: 25,                    // Auto battle: only its paid fights
         liveWin: 250, liveLoss: 100, liveDraw: 100,                 // a friend match: only the paid ones (live-pay.js)
         sellPer: 500, sellMax: 10, sellHeldMs: 24 * 3600e3,         // a slab to the shop: yours, or held 24 h
-        deal: 5, trade: 5, tradeDayMax: 50,                         // selling, deals and trade offers together, a day
+        deal: 5, trade: 5, tradeDayMax: Infinity,                    // selling, deals and trade offers: no daily cap (Gandalf, 23 Dec)
         ruil: 50,
         booster: 2, freePack: 2, grade: 5, gradeTen: 15, firstCopy: 10, spin: 5,
-        boosterDayMax: 30,                                          // boosters a day, bought or won (Gandalf, 8 Dec; 30 from 23 Dec: battles first, packs still count)
+        boosterDayMax: Infinity,                                     // boosters: no daily cap (Gandalf, 23 Dec)
         sinkPer: 1000                                               // every coin sink: 1 XP per 1000 coins spent
       },
       /* What play from before the level existed is counted at: the numbers it launched with, so a friend who opens the
