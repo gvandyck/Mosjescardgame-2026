@@ -1,7 +1,7 @@
 // The reward track (22 Dec 2026, docs/proto-bench-v2/mats-and-levels/HANDOFF.md, chat D): the new curve never takes a level away,
 // every reward is paid once, catching up over several levels pays them all, a mat without art waits, and a save from before
 // the change keeps its boosters. Real browser files in a vm, like level.test.ts. Mats and art are stubs here (chat B and C own them).
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -107,19 +107,27 @@ describe('catching up', () => {
 });
 
 describe('a mat that is not ready yet', () => {
+  /* Chat B makes every reward id ready (lead, 22 Dec), so this uses a made-up id: the code path stays, the test stays. */
+  const MISSING = 'mat-test-missing';
+  let savedTrack: any[];
+  beforeEach(() => {
+    savedTrack = ctx.MosjesSinks.levelTrack;
+    ctx.MosjesSinks.levelTrack = savedTrack.map((e: any) => (e.mat === 'mat-roots' ? Object.assign({}, e, { mat: MISSING, name: 'Test' }) : e));
+  });
+  afterEach(() => { ctx.MosjesSinks.levelTrack = savedTrack; });
   it('stays due and shows as Coming soon; it is given by itself once the art is there, and only once', () => {
-    ready = new Set(PLACE);                           // Roots (level 23) has no art yet
+    ready = new Set(PLACE);                           // the made-up mat at level 23 has no art
     const p = player();
     setXp(p, total(23) + 1);
     V.settle(p);
-    expect(p.flex.own['mat-roots']).toBeUndefined();
-    expect(Rw.due(p).mats).toEqual([{ level: 23, mat: 'mat-roots', ready: false }]);
+    expect(p.flex.own[MISSING]).toBeUndefined();
+    expect(Rw.due(p).mats).toEqual([{ level: 23, mat: MISSING, ready: false }]);
     expect(V.pending(p)).toBe(false);                 // nothing to write down yet
-    ready.add('mat-roots');
+    ready.add(MISSING);
     expect(V.pending(p)).toBe(true);                  // the next settle gives it
     V.settle(p);
     V.settle(p);
-    expect(p.flex.own['mat-roots']).toBe(1);
+    expect(p.flex.own[MISSING]).toBe(1);
     expect(Rw.due(p).mats).toEqual([]);
   });
 });
