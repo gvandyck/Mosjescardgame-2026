@@ -87,7 +87,7 @@
   /* The order is the same for you and a friend: who, slabs, the stats panel, the next step, the trophy cabinet. */
   const page = (cls, bar, top, panel) => '<div class="shell-page profile-page ' + cls + '">' + bar + top +
     '<div class="sc-slot" data-sc="case"></div>' + panel + '<div class="sc-slot" data-sc="more"></div><div class="sc-slot" data-sc="cabinet"></div>' +
-    (cls === 'own' && global.MosjesCoffee ? global.MosjesCoffee.row('profile') : '') + '</div>';   // Buy me a coffee, on your own Profile (js/app/coffee.js)
+    (cls === 'own' && global.MosjesCoffee ? global.MosjesCoffee.row('profile') : '') + '</div>';   // Buy me a spliff, on your own Profile (js/app/coffee.js)
 
   function render(el) {
     const p = Save.current(), me = Save.me(), w = global.MosjesWorth.of(me);

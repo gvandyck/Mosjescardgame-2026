@@ -16,7 +16,7 @@
     const me = route === 'profile' || route === 'friend-profile' || route === 'friends';
     return '<header class="glass topbar dash-top">' +
       '<a class="dash-logo" href="#dashboard" aria-label="MOSJES: go to Home"><img src="img/card/obby-mark.svg" alt="" width="33" height="48"></a>' + global.MosjesNav.html(route) + (index ? index.link(route === 'card-index') : '') + (global.MosjesBattlesPage ? global.MosjesBattlesPage.link(route === 'battles') : '') +
-      (global.MosjesCoffee ? global.MosjesCoffee.html('top') : '') + coinChip(Save.me().coins) +   // js/app/coffee.js (21 Dec)
+      (global.MosjesCoffee ? global.MosjesCoffee.html('top') : '') + coinChip(Save.me().coins) +   // Buy me a spliff: js/app/coffee.js (22 Dec)
       global.MosjesMeMenu.chip(p.name, global.MosjesPics.mine(p.name), me) + '</header>';   // Profile, settings and Sign out: js/app/me-menu.js
   }
 

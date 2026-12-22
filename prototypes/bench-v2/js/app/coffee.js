@@ -1,29 +1,34 @@
-/* Bench v2: the "Buy me a coffee" button (Gandalf, 21 Dec 2026: "everywhere but consistent and it must be like one small
-   button"). One small button, the same in three places: the top bar (top-bar.js), the bottom of Home (dashboard.js) and the
-   Profile page (profile.js). It opens Gandalf's PayPal.me page in a new tab. With it, a small bar: how much of the year's
-   running cost the coffees cover (js/app/coffee-fund.js; green covered, orange half, red less).
-   The link lives HERE only. While URL is empty the button is shown nowhere.
+/* Bench v2: the "Buy me a spliff" button (Gandalf, 22 Dec 2026: "instead of doing the bar and coffee, can we make it 'buy me
+   a spliff' with a weed emoji? and the pay will be 4,20"). It was "Buy me a coffee" with a running-costs bar (21 Dec); the
+   bar is gone (js/app/coffee-fund.js is no longer loaded). The file keeps its old name, like the Fuzzy finish kept "dubbel".
+   One small button, just the leaf: the top bar (top-bar.js) and your own Profile (profile.js). It opens Gandalf's PayPal.me
+   page in a new tab with €4,20 already filled in (PayPal.me/<name>/4.20EUR).
+   The link lives HERE only: while PAYPAL is empty the button is shown nowhere.
    Looks: css/coffee.css. Test: tests/proto-bench-v2/coffee.spec.js. */
 (function (global) {
   'use strict';
-  const F = () => global.MosjesCoffeeFund;
   const api = {
-    /* Gandalf's ING / Wero payment request (21 Dec 2026): a fixed €1 a time. It EXPIRES about 21 Dec 2027: make a new one in
-       the ING app before then (~Nov 2027) and paste it here. Empty = no button anywhere. */
-    URL: '',   // off since 21 Dec (Gandalf: "remove the coffee button, only keep the fast ticket payment"); his ING link was https://www.ing.nl/payreq/m/qYyYOMg6l6jMBu2dBUCSatOBfvpzZMxE
-    LABEL: 'Buy me a coffee',
-    /* where: 'top' (the top bar), 'home' or 'profile'. Same button everywhere; the top bar on a phone shows only the cup.
-       noLoad: a redraw after the numbers came in (no second read). */
-    html(where, noLoad) {
-      const url = String(api.URL || '').trim();
-      if (!/^https:\/\//.test(url)) return '';
-      if (F() && !noLoad) F().load();
-      const esc = global.Shell ? global.Shell.esc : (s) => s, fund = F() ? F().bar(where) : '', said = F() ? F().text() : '';
-      const btn = '<a class="btn small coffee" data-coffee="' + esc(where) + '" href="' + esc(url) + '" target="_blank" rel="noopener" aria-label="' + api.LABEL + '"' +
-        (said && where === 'top' ? ' title="Running costs: ' + esc(said) + '"' : '') + '>' +
-        '<span class="coffee-cup" aria-hidden="true">☕</span><span class="coffee-word">' + api.LABEL + '</span>' + (where === 'top' ? fund : '') + '</a>';
+    /* Gandalf's PayPal.me name: the part after paypal.me/ (e.g. 'GandalfVanDyck'). Empty = no button anywhere. */
+    PAYPAL: '',
+    AMOUNT: '4.20',
+    LABEL: 'Buy me a spliff',
+    /* Test hook: a whole link instead of the PayPal.me name. */
+    URL: '',
+    link() {
+      const own = String(api.URL || '').trim();
+      if (own) return /^https:\/\//.test(own) ? own : '';
+      const name = String(api.PAYPAL || '').trim();
+      return /^[A-Za-z0-9_-]{1,40}$/.test(name) ? 'https://paypal.me/' + name + '/' + api.AMOUNT + 'EUR' : '';
+    },
+    /* where: 'top' (the top bar) or 'profile'. Same button everywhere. */
+    html(where) {
+      const url = api.link();
+      if (!url) return '';
+      const esc = global.Shell ? global.Shell.esc : (s) => s;
+      const btn = '<a class="btn small coffee" data-coffee="' + esc(where) + '" href="' + esc(url) + '" target="_blank" rel="noopener" aria-label="' +
+        api.LABEL + '" title="' + api.LABEL + ' (€4,20)"><span class="coffee-cup" aria-hidden="true">🌿</span></a>';
       return where === 'top' ? '<span class="coffee-box top" data-coffee-box="top">' + btn + '</span>'
-        : '<div class="coffee-box coffee-row" data-coffee-box="' + esc(where) + '">' + btn + fund + '</div>';
+        : '<div class="coffee-box coffee-row" data-coffee-box="' + esc(where) + '">' + btn + '</div>';
     }
   };
   api.row = (where) => api.html(where);
