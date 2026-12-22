@@ -177,13 +177,13 @@ test.describe('Desktop 1920x1080', () => {
     expect(nav.y).toBeGreaterThanOrEqual(top.y);
     expect(nav.y + nav.height).toBeLessThanOrEqual(top.y + top.height);
     await expect(page.locator('#screen .dash-logo')).toBeVisible();
-    await expect(page.locator('#screen .hero-btns .btn')).toHaveText(['Play', 'Vs bot', 'Auto battle']);
+    await expect(page.locator('#screen .hm-btns .btn')).toHaveText(['Play', 'Vs bot', 'Auto battle']);
     await expect(page.locator('#screen .dnav a[href="#store"] .nav-packs')).toHaveText('3');
     await expect(page.locator('#screen a.dash-logo')).toHaveAttribute('href', '#dashboard');   // the logo goes Home (7 Dec)
-    const hero = await page.locator('#screen .hero-battle').boundingBox(), glory = await page.locator('#screen .dglory').boundingBox();
+    const hero = await page.locator('#screen .hm-hero').boundingBox(), glory = await page.locator('#screen .hm-show').boundingBox();
     expect(glory.x).toBeGreaterThan(hero.x + hero.width);
-    await expect(page.locator('#screen .dglory-slab + *')).toHaveCount(0);   // no coin value under the slab (Gandalf, 8 Dec)
-    const worth = await page.locator('#screen .dworth').boundingBox(), wheel = await page.locator('#screen [data-wheel-box]').boundingBox();
+    await expect(page.locator('#screen .hm-slab + *')).toHaveCount(0);   // no coin value under the slab (Gandalf, 8 Dec)
+    const worth = await page.locator('#screen .hm-worth').boundingBox(), wheel = await page.locator('#screen [data-wheel-box]').boundingBox();
     expect(worth.y).toBeGreaterThan(hero.y + hero.height);   // the account worth line under the Battle panel
     expect(wheel.y).toBeGreaterThan(glory.y + glory.height);   // the wheel under the slab
     await expect(page.locator('#screen .dmarket, #screen .dshop, #screen .dtiles')).toHaveCount(0);   // Market and Shop are in the top menu
@@ -213,7 +213,7 @@ test.describe('Desktop 1920x1080', () => {
     });
     await expect.poll(() => route(page)).toBe('store');
     await page.evaluate(() => window.Shell.go('dashboard'));
-    await expect(page.locator('#screen .mk-banners .mk-banner')).toHaveCount(3);   // Daily challenge + 2 from the Market
+    await expect(page.locator('#screen .hm-chal')).toHaveCount(1);   // desktop Home: the Daily challenge card (22 Dec); no Market bars up top
     await page.evaluate(() => document.fonts.ready);
     const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/dash2-banners.png', fullPage: true });

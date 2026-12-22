@@ -51,7 +51,7 @@ async function slowMarket(page, ms = 1500) {
 const go = (page, hash) => page.evaluate((h) => { location.hash = h; }, hash);
 /* What the Lobby's Market news does online (MarketService.getNews): it starts the market, then works out prices. */
 const lobbyNews = (page) => page.evaluate(() => { window.MosjesFire.start().then(() => window.MosjesMarketPrices.worth('gym', 10, 'holo')); });
-const home = (page) => page.locator('#screen .dworth-big');
+const home = (page) => page.locator('#screen .hm-big');
 const profile = (page) => page.locator('#screen [data-k=total]');
 const full = (page) => page.evaluate(() => String(window.MosjesWorth.of(window.MosjesSave.me()).total).replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
 
@@ -60,7 +60,7 @@ test('Home and Profile show the same worth after a fresh load', async ({ page })
   const early = await full(page);              // worked out before the counts are in
   await go(page, '#dashboard');
   await lobbyNews(page);
-  await expect(page.locator('#screen .dworth')).toBeVisible();
+  await expect(page.locator('#screen .hm-worth')).toBeVisible();
   await page.waitForTimeout(5000);             // the counts have long arrived
   const onHome = (await home(page).innerText()).trim();
   if (SHOTS) await page.screenshot({ path: SHOTS + '/worth-home.png' });
@@ -79,7 +79,7 @@ test('Home shows no half-loaded number and does not write one in the history', a
   await go(page, '#dashboard');
   await lobbyNews(page);
   await expect(home(page)).toHaveText('…');
-  await expect(page.locator('#screen .dworth-parts')).toContainText('142.398');   // coins are known at once
+  await expect(page.locator('#screen .hm-worth-parts')).toContainText('142.398');   // coins are known at once
   expect(await page.evaluate(() => window.MosjesSave.me().worthLog || [])).toEqual([]);
   await expect(home(page)).not.toHaveText('…', { timeout: 15000 });
   const total = await page.evaluate(() => window.MosjesWorth.of(window.MosjesSave.me()).total);
@@ -124,9 +124,9 @@ test('With an earlier day in the history, Home draws the line and says how much 
   });
   await go(page, '#dashboard');
   await expect(home(page)).not.toHaveText('…', { timeout: 15000 });
-  await expect(page.locator('#screen .dworth-line path')).toHaveCount(1);
-  await expect(page.locator('#screen .dworth-diff')).toContainText('in 1 day');
-  await expect(page.locator('#screen .dworth-diff')).not.toContainText('days');
+  await expect(page.locator('#screen .hm-worth-line path')).toHaveCount(1);
+  await expect(page.locator('#screen .hm-worth .hm-support')).toContainText('in 1 day');
+  await expect(page.locator('#screen .hm-worth .hm-support')).not.toContainText('days');
   expect(await page.evaluate(() => window.MosjesSave.me().worthLog.map((x) => x[0])[0])).toBe(yesterday);
   expect(errors).toEqual([]);
 });

@@ -74,7 +74,7 @@ for (const [name, view] of Object.entries(VIEWS)) {
 }
 
 // Gandalf, 7 Dec: "homepage needs the animation too". Desktop: the showcase slab. Phone: the latest slab under the spin.
-for (const [name, view, where] of [['desktop', VIEWS.desktop, '.dglory-slab'], ['phone', VIEWS.phone, '.dslab']]) {
+for (const [name, view, where] of [['desktop', VIEWS.desktop, '.hm-slab'], ['phone', VIEWS.phone, '.dslab']]) {
   test.describe(name, () => {
     test.use(view);
     test('Home: a foil slab drifts', async ({ page }) => {

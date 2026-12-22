@@ -19,13 +19,13 @@ async function home(page, history) {
   }, history);
   await page.goto(URL + '#dashboard');
   await page.reload();
-  await expect(page.locator('.dworth .wc-day.now')).toHaveCount(1);
+  await expect(page.locator('.hm-worth .wc-day.now')).toHaveCount(1);
   return errors;
 }
 const shot = async (page, name) => {
   if (!SHOTS) return;
   await page.screenshot({ path: SHOTS + '/worth-' + name + '-home.png' });
-  await page.locator('.dworth').screenshot({ path: SHOTS + '/worth-' + name + '.png' });
+  await page.locator('.hm-worth').screenshot({ path: SHOTS + '/worth-' + name + '.png' });
 };
 const MONTH = [[29, 210000], [28, 260000], [27, 255000], [25, 340000], [23, 420000], [22, 400000], [20, 610000], [18, 640000], [17, 890000], [15, 870000],
   [13, 1010000], [12, 1180000], [10, 1120000], [8, 1290000], [6, 1350000], [5, 1300000], [3, 1417762], [2, 1380000], [1, 1417762]];
@@ -57,9 +57,9 @@ test('A month: every day on its date, and pointing at one shows its number and c
     const p = document.querySelector('.wc-plot').getBoundingClientRect(), pts = document.querySelector('.wc-plot path').getAttribute('d').slice(1).split('L').map((s) => s.split(' ').map(Number));
     const off = [...document.querySelectorAll('.wc-day > i')].map((e, i) => { const r = e.getBoundingClientRect();
       return Math.hypot(r.x + r.width / 2 - p.x - p.width * pts[i][0] / 100, r.y + r.height / 2 - p.y - p.height * pts[i][1] / 100); });
-    const box = document.querySelector('.dworth').getBoundingClientRect();
+    const box = document.querySelector('.hm-worth').getBoundingClientRect();
     const out = [...document.querySelectorAll('.wc-row b, .wc-days i')].some((e) => { const r = e.getBoundingClientRect(); return r.left < box.left || r.right > box.right || r.bottom > box.bottom; });
-    const big = document.querySelector('.dworth-n').getBoundingClientRect(), line = document.querySelector('.dworth-line').getBoundingClientRect();
+    const big = document.querySelector('.hm-worth .hm-card-title').getBoundingClientRect(), line = document.querySelector('.hm-worth-line').getBoundingClientRect();
     return { off: Math.max(...off), out, overlap: big.right > line.left, fits: box.bottom <= innerHeight };
   });
   expect(m.off).toBeLessThan(1.5);
