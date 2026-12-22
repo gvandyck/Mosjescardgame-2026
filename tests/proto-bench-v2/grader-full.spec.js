@@ -54,3 +54,25 @@ test('a card sent under the old 24 h comes back 12 h after it was sent', async (
   await expect(page.locator('#screen .gr-item.back')).toHaveCount(2);
   await expect(page.locator('#screen [data-left]')).toHaveText(/^Back in (10 h|9 h 59 min)$/);
 });
+
+// Gandalf, 22 Dec 2026: "unlimited amount of grades for me now only". The owner's account (on the admin list, the same
+// check as instant grading) has no slot limit; every other player still stops at 3.
+test('the owner has no grading-slot limit; a normal player still stops at 3', async ({ page }) => {
+  await page.goto(URL);
+  const sent = (owner) => page.evaluate(async (owner) => {
+    const S = window.MosjesSave;
+    S.reset(); S.create('Gandalf');
+    S.changeMe((p) => { Object.assign(p, { starterDeck: { id: 'sterke-jongens', name: 'test', at: 0 }, coins: 50000, collection: { 'youri-speedrunner': 8 }, copies: {} }); window.MosjesCopies.sync(p); });
+    const was = { mode: S.mode, cloud: S.cloud };
+    if (owner) { S.mode = 'cloud'; S.cloud = Object.assign({}, S.cloud, { onAdminList: () => true }); }
+    const out = [];
+    try { for (let i = 0; i < 6; i++) out.push(await window.MosjesSlabs.send('youri-speedrunner', 0)); }
+    finally { S.mode = was.mode; S.cloud = was.cloud; }
+    return { ok: out.filter((r) => r && r.sent).length, err: (out.find((r) => r && r.error) || {}).error || '' };
+  }, owner);
+  const normal = await sent(false);
+  expect(normal.ok).toBe(3);
+  expect(normal.err).toContain('All 3 grading slots are full.');
+  const owner = await sent(true);
+  expect(owner).toEqual({ ok: 6, err: '' });
+});

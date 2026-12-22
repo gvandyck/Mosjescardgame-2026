@@ -104,7 +104,10 @@
   function queue(p) { const v = vault(p); if (!Array.isArray(v.grading)) v.grading = []; return v.grading; }   // inside Save.changeMe
   const queueOf = (p) => (p && p.slabVault && Array.isArray(p.slabVault.grading) ? p.slabVault.grading : []);   // read only
   const isBack = (g, now) => (now || Date.now()) >= backAt(g);
-  const slotsFull = (p) => queueOf(p).length >= GT().slots;
+  /* No grading-slot limit for the owner only, for now (Gandalf, 22 Dec: "unlimited amount of grades for me now only"); the
+     same check as instant grading above. Everyone else keeps `slots` (3) at the grader at once. */
+  const slotCap = () => (instant() ? Infinity : GT().slots);
+  const slotsFull = (p) => queueOf(p).length >= slotCap();
   function fullText(p) {
     const next = Math.min.apply(null, queueOf(p).map(backAt));
     return 'All ' + GT().slots + ' grading slots are full. ' + (next <= Date.now() ? 'Reveal a card that is back first.' : 'The next card is back in ' + leftText(next - Date.now()) + '.');
@@ -115,7 +118,7 @@
   /* Can this copy go to the grader now? { cost } or { error }. */
   function canSend(p, cardId, copy, speed) {
     if (!(p.collection[cardId] > 0) || !E.def(cardId)) return { error: NO_COPY };
-    if (queueOf(p).length >= GT().slots) return { error: fullText(p) };
+    if (slotsFull(p)) return { error: fullText(p) };
     if (speed === 'fast') return { cost: 0 };   // a fast ticket pays for it (checked when it is used)
     const base = copyFee(p, cardId, copy), cost = speed === 'express' ? expressCost(base) : base;
     return p.coins < cost ? { error: 'You need ' + cost + ' coins.' } : { cost };
@@ -243,7 +246,7 @@
     const q = queueOf(p).slice().sort((a, b) => backAt(a) - backAt(b));
     if (!q.length) return '';
     const firstBack = (q.find((g) => isBack(g, now)) || {}).id;
-    return '<section class="glass grader" aria-label="At the grader"><h2>At the grader <small>' + q.length + ' of ' + GT().slots + '</small></h2><ul class="gr-list">' +
+    return '<section class="glass grader" aria-label="At the grader"><h2>At the grader <small>' + q.length + (instant() ? '' : ' of ' + GT().slots) + '</small></h2><ul class="gr-list">' +
       q.map((g) => {
         const d = card(g.slab.cardId), back = isBack(g, now), fin = g.slab.finish || 'normal';
         return '<li class="gr-item' + (back ? ' back' : '') + '"><div class="gr-card" aria-hidden="true">' +
@@ -834,7 +837,7 @@
       '<li>Every card you own has a secret grade from the moment it is yours. You can’t see it until you slab it.</li>' +
       '<li>Look at a card first: each flaw you can see (off-centre, a dinged corner, a scratch or crease, an ink flaw) takes 1 point off that part, a small one (a scuff, a faint crease) ½ point.</li>' +
       '<li>Sending a card to grading costs from ' + cheapestFee() + ' coins: more for rarer cards (Holo and Confetti cost the same). The copy goes into a clear case, so it leaves your loose cards.</li>' +
-      '<li>Grading takes ' + hoursText(GT().hours) + '. Express takes ' + hoursText(GT().expressHours) + ' for ' + GT().expressFee + '× the fee.' + (Tk() ? ' Fast takes ' + hoursText(GT().fastMinutes / 60) + ' for 1 fast ticket (no coins).' : '') + ' At most ' + GT().slots + ' cards can be at the grader at once.</li>' +
+      '<li>Grading takes ' + hoursText(GT().hours) + '. Express takes ' + hoursText(GT().expressHours) + ' for ' + GT().expressFee + '× the fee.' + (Tk() ? ' Fast takes ' + hoursText(GT().fastMinutes / 60) + ' for 1 fast ticket (no coins).' : '') + (instant() ? ' You can send as many cards to the grader as you like.' : ' At most ' + GT().slots + ' cards can be at the grader at once.') + '</li>' +
       '<li>The card is checked on four things: centering, corners, surface and print, each in steps of ½. The lowest score is the grade (9.5·10·10·10 is a 9.5).</li>' +
       '<li>Grades go up to 10 (Gem Mint) in steps of ½. A 10 needs four perfect parts; most copies are a 7 to 8.5.</li>' +
       '<li>Grades are final. Want a better one? Slab another copy.</li></ul></section></div></div></div>';
