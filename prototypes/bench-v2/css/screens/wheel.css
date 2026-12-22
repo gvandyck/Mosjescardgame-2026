@@ -18,6 +18,8 @@
   transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(var(--wd) * -0.325)) rotate(-90deg);
   font: 800 calc(var(--wd) * .056)/1 var(--font-head); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
 .wheel-l.thin { font-size: calc(var(--wd) * .038); }
+/* Labels on the left half would read upside down: turn them round in place so they read upright. */
+.wheel-l.flip { transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(var(--wd) * -0.325)) rotate(-90deg) rotate(180deg); }
 .wheel-l.l-jackpot { color: #2a1c00; text-shadow: none; }
 .wheel-hub { position: absolute; left: 50%; top: 50%; width: 20%; height: 20%; transform: translate(-50%, -50%); border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fff3c4, #ffd36e 45%, #a97b10); box-shadow: 0 3px 10px rgba(0,0,0,.55); }

@@ -25,7 +25,7 @@
     const segs = R().segments();
     const stops = segs.map((s) => FILL[s.id] + ' ' + s.from + '% ' + s.to + '%').join(',');
     const lines = segs.map((s) => '<i class="wheel-cut" style="--a:' + (s.from * 3.6) + 'deg"></i>').join('');
-    const names = labels ? segs.map((s) => '<span class="wheel-l l-' + s.id + (s.size < 5 ? ' thin' : '') + '" style="--a:' + ((s.from + s.to) * 1.8) + 'deg">' + esc(R().prize(s.id).label) + '</span>').join('') : '';
+    const names = labels ? segs.map((s) => '<span class="wheel-l l-' + s.id + (s.size < 5 ? ' thin' : '') + (((s.from + s.to) * 1.8) % 360 > 180 ? ' flip' : '') + '" style="--a:' + ((s.from + s.to) * 1.8) + 'deg">' + esc(R().prize(s.id).label) + '</span>').join('') : '';
     return '<div class="wheel-disc" style="background:conic-gradient(' + stops + ');transform:rotate(' + deg + 'deg)">' + lines + names + '</div>';
   }
   const wheel = (deg, labels) => '<div class="wheel" aria-hidden="true">' + disc(deg, labels) + '<span class="wheel-hub"></span><span class="wheel-pin"></span></div>';
