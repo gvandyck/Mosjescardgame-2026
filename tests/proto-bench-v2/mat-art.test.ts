@@ -71,14 +71,38 @@ describe('matReady (js/app/pics.js)', () => {
     }
   });
 
-  it('is true for the cut mats and false for the 15 Gandalf mats until their sources are there', () => {
+  it('is true for all 24 reward mats and the 4 shop mats (28 files), false for anything else', () => {
     const pics = loadPics();
-    expect(pics.matReady('mat-daken')).toBe(true);
-    expect(pics.matReady('mat-gym')).toBe(true);
-    expect(pics.matReady('mat-bank')).toBe(true);
-    expect(pics.matReady('mat-roots')).toBe(existsSync(join(ART, 'mat-roots.webp')));
+    const reward = ['mat-daken', 'mat-zandvoort', 'mat-punto-banco', 'mat-natuur', 'mat-keuken', 'mat-youri', 'mat-gym',
+      'mat-cockpit', 'mat-silverstone', 'mat-roots', 'mat-glowing-sea', 'mat-burning-sky', 'mat-crystals', 'mat-snow-valley',
+      'mat-star-valley', 'mat-fire-swirl', 'mat-red-tree', 'mat-manta-sea', 'mat-lightning', 'mat-red-skyline', 'mat-night-wave',
+      'mat-dragon-waves', 'mat-leaf-dragon', 'mat-overgrown-city'];
+    expect(reward).toHaveLength(24);
+    for (const id of reward) expect(pics.matReady(id), id).toBe(true);
+    for (const id of ['mat-arcade', 'mat-woonkamer', 'mat-podium', 'mat-bank']) expect(pics.matReady(id), id).toBe(true);
+    expect(tool.readyIds(ART)).toHaveLength(28);
     expect(pics.matReady('mat-not-a-mat')).toBe(false);
     expect(pics.matReady('')).toBe(false);
+  });
+
+  it('has a fallback for each of the 15 mats without a Gandalf picture, from a ready source', () => {
+    const fallbackIds = tool.FALLBACK.map((f: any) => f.id);
+    expect(fallbackIds).toHaveLength(15);
+    for (const f of tool.FALLBACK) {
+      expect(tool.MAT_IDS).toContain(f.from);
+      expect(f.middle).toBeGreaterThan(0);
+      expect(f.middle).toBeLessThan(1);
+    }
+  });
+
+  it('a Gandalf picture at source/<id>.png wins over the fallback; without it the fallback is used', () => {
+    const m = tool.MATS.find((x: any) => x.id === 'mat-roots');
+    const onlyFallback = tool.chooseSource(m, () => false);
+    expect(onlyFallback.from).toBe('fallback from mat-daken');
+    expect(onlyFallback.file).toBe('assets/place-art/De Daken.jpeg');
+    const withOwn = tool.chooseSource(m, (p: string) => p === m.own);
+    expect(withOwn.from).toBe('own picture');
+    expect(withOwn.file).toBe('assets/mat-art/source/mat-roots.png');
   });
 
   it('is the list the tool writes: pics.js is up to date with the folder', () => {
