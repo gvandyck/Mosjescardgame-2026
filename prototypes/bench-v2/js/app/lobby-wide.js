@@ -67,10 +67,28 @@
       '<section class="hm-card hm-spin" data-wheel-box></section>' + worth(me) + '</div>';
   }
 
+  /* Hover, focus or tap a day on the timeline: the card's title and number show that day (handoff 08: no tooltip).
+     Leaving goes back to today. The day's text comes from its own tooltip markup (worth-chart.js). */
+  function pointDay(el, ev) {
+    const card = el.querySelector('.hm-worth'); if (!card) return;
+    const day = ev.target.closest && ev.target.closest('.wc-day');
+    const title = card.querySelector('.hm-card-title'), big = card.querySelector('.hm-big'), sub = card.querySelector('.hm-support');
+    if (!card.dataset.today) card.dataset.today = JSON.stringify([title.textContent, big.textContent, sub ? sub.textContent : '']);
+    const now = JSON.parse(card.dataset.today);
+    if (!day) { title.textContent = now[0]; big.textContent = now[1]; if (sub) sub.textContent = now[2]; return; }
+    const [date, value, change] = [...day.querySelectorAll('em small, em b')].map((n) => n.textContent);
+    title.textContent = 'Worth on ' + (date === 'Today' ? 'today' : date);
+    big.textContent = value;
+    if (sub) sub.textContent = change || '';
+  }
+
   /* The panel follows the numbers for as long as you are on the Home. */
   let stop = null;
   function follow(el) {
     if (stop) stop();
+    el.onmouseover = (ev) => pointDay(el, ev);
+    el.onmouseout = (ev) => { if (!ev.relatedTarget || !ev.relatedTarget.closest || !ev.relatedTarget.closest('.wc-day')) pointDay(el, ev); };
+    el.onfocusin = (ev) => pointDay(el, ev);
     const again = () => {
       const box = Shell.current() === 'dashboard' && el.querySelector('.hm-worth');
       if (box && box.dataset.sig !== sig(global.MosjesWorth.of(Save.me()))) box.outerHTML = worth(Save.me());

@@ -65,3 +65,39 @@ html.wspin-open { overflow: hidden; }
   .wspin, .wspin-prize, .wspin-jack, .wheel-hit, .wspin .wspin-glow, .wspin[data-state=ready] .wspin-go::after { animation: none; }
   .wheel-hit { opacity: .4; }
 }
+
+/* Desktop (handoff 08, 22 Dec 2026): the Daily spin screen. Left column 488 px at 64 px in; the wheel 1240 px, its centre
+   1250 px from the left, cut off on the right and top and bottom; the pointer on the left (9 o'clock). Phones are unchanged. */
+@media (min-width: 1100px) {
+  .wspin-wide { justify-content: flex-start; padding-left: 64px; overflow: hidden; }
+  .wspin-wide .wspin-col { width: 488px; max-width: none; align-items: flex-start; gap: 18px; align-self: center; }
+  .wspin-wide .wspin-col h2 { font-size: 32px; line-height: 1.1; }
+  .wspin-wide .wspin-stage { position: absolute; left: 630px; top: 50%; width: 1240px; height: 1240px; margin: -620px 0 0 0; }
+  .wspin-wide .wheel { --wd: 1240px; }
+  .wspin-wide .wheel-pin { left: calc(var(--wd) * -.025); top: 50%; width: calc(var(--wd) * .085); height: calc(var(--wd) * .1);
+    margin-top: calc(var(--wd) * -.05); transform: none; transform-origin: 50% 50%; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .wspin-wide .wheel-hub { width: 68px; height: 68px; }
+  .wspin-wide .wheel-dim { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
+  .wspin-wide[data-state=won] .wheel { opacity: 1; }
+  .wspin-wide .wspin-x { top: 24px; right: 24px; }
+
+  /* The streak: one card, seven steps, the Duure packs on its right. */
+  .wspin-wide .wheel-streak { width: 100%; box-sizing: border-box; padding: 16px 20px; border-radius: 18px; background: var(--ui-panel); box-shadow: var(--sh-home); }
+  .wspin-wide .wheel-streak span { flex-basis: 100%; font: 400 14px/20px var(--font-body); color: var(--ui-support); }
+
+  /* The win: "You won", the prize, its packs, and the buttons, all on the left. */
+  .wspin-wide .wspin-prize { position: static; transform: none; width: auto; max-width: none; align-items: flex-start; text-align: left; gap: 12px; animation: wspin-prize-in .5s ease-out both; }
+  @keyframes wspin-prize-in { from { opacity: 0; transform: translateY(12px); } }
+  .wspin-wide .wspin-said { margin: 0; font: 800 20px/24px var(--font-head); color: var(--ui-text); }
+  .wspin-wide .wspin-big { justify-content: flex-start; font: 800 64px/1 var(--font-head); color: var(--ui-coin); letter-spacing: -.02em; }
+  .wspin-wide .wspin-fan { display: flex; align-items: flex-end; }
+  .wspin-wide .wspin-fan > span { flex: none; width: 150px; margin-left: -70px; }
+  .wspin-wide .wspin-fan > span:first-child { margin-left: 0; }
+
+  .wspin-wide .wspin-foot { justify-content: flex-start; min-height: 0; margin-top: 8px; width: 100%; gap: 12px; }
+  .wspin-wide .wspin-foot .btn { min-width: 0; }
+  .wspin-wide .wspin-foot .btn.primary { flex: 1; height: 64px; font: 800 20px/1 var(--font-head); }
+  .wspin-wide .wspin-foot .btn.quiet { flex: none; width: 115px; height: 64px; border: 0; border-radius: 16px; background: var(--ui-btn-over-art); color: var(--ui-text); font: 700 15px/1 var(--font-head); }
+  .wspin-wide .wspin-go { height: 88px; width: 100%; min-width: 0; font: 800 26px/1 var(--font-head); }
+  .wspin-wide .wspin-bonus { font-size: 16px; }
+}

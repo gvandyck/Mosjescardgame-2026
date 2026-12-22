@@ -94,6 +94,8 @@
   .hm-worth-line .wc-row b { right: auto; left: 0; margin: 0 0 0 0; transform: translateY(-50%); }
   .hm-worth-line .wc-plot { padding-left: 40px; }
   .hm-worth-line .wc-plot .wc-row b { right: 100%; margin-right: 8px; }
+  .hm-worth .wc-day em { display: none; }   /* handoff 08: no tooltip; the card's title and number show the day */
+  .hm-worth .wc-day { cursor: pointer; }
 
   @keyframes home-glitch {
     0%, 90%, 100% { transform: none; text-shadow: -3px 0 0 rgba(255,45,85,.85), 3px 0 0 rgba(25,227,255,.85), 0 4px 30px rgba(0,0,0,.6); }
@@ -110,4 +112,26 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hm-title { animation: none !important; }
+}
+
+/* Home's Daily spin card (handoff 08): the title and the jackpot top left, the wheel 400 px cut off on the right, the pointer
+   on the left, the Spin button (or the timer) bottom left. Desktop only. */
+@media (min-width: 1100px) {
+  .hm-spin .dwheel { position: absolute; inset: 0; box-sizing: border-box; padding: var(--home-pad, 24px); background: none; box-shadow: none; border: 0; }
+  .hm-spin .dwheel .dpanel-hd { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .hm-spin .dwheel .dpanel-hd h3 { margin: 0; font: 800 20px/24px var(--font-head); color: var(--ui-text); }
+  .hm-spin .wheel-pot { font: 800 32px/38px var(--font-head); letter-spacing: -.02em; color: var(--ui-coin); }
+  .hm-spin .wheel-row { position: absolute; inset: 0; z-index: 0; display: block; }
+  .hm-spin .wheel-row .wheel { position: absolute; left: 185px; top: 50%; margin: -200px 0 0 0; --wd: 400px; }
+  .hm-spin .wheel-pin { left: calc(var(--wd) * -.025); top: 50%; width: calc(var(--wd) * .085); height: calc(var(--wd) * .1);
+    margin-top: calc(var(--wd) * -.05); transform: none; transform-origin: 50% 50%; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .hm-spin .wheel-streak, .hm-spin .wheel-side .wheel-msg { display: none; }
+  .hm-spin .wheel-side { position: absolute; left: var(--home-pad, 24px); bottom: var(--home-pad, 24px); z-index: 1; }
+  .hm-spin .wheel-go { height: 46px; width: 112px; min-width: 0; padding: 0; border: 0; border-radius: 14px; background: var(--ui-coin); color: var(--btn-1-text); font: 800 15px/1 var(--font-head); }
+  .hm-spin .wheel-next { position: absolute; left: var(--home-pad, 24px); bottom: var(--home-pad, 24px); z-index: 1; margin: 0; font: 400 14px/20px var(--font-body); color: var(--ui-support); }
+  .hm-spin .wheel-next b { color: var(--ui-text); font-variant-numeric: tabular-nums; }
+  .hm-spin .dwheel[data-wheel=ready] .wheel-next { display: none; }
+  .hm-spin .dwheel[data-wheel=done] .wheel-side { display: none; }
+  .hm-spin .dwheel[data-wheel=ready] .wheel-side { bottom: var(--home-pad, 24px); }
+  .hm-spin .dwheel[data-wheel=done] .wheel-disc { animation: none; }
 }

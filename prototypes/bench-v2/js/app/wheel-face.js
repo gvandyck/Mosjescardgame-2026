@@ -58,7 +58,9 @@
   /* The panel on Home. me = Save.me(); today = 'YYYY-MM-DD'; foot = html under it. */
   function panel(me, today, foot) {
     const w = me.daily && me.daily.wheel, own = R().ready(w, today), ready = R().canSpin(me.daily, today), to = ready ? '' : goTo(w);
-    const at = ready ? 0 : R().angle(R().middle(w.prize), 0);
+    /* Desktop Home: the pointer is on the left, so the resting turn is 270° on (handoff 08). */
+    const left = global.matchMedia && global.matchMedia('(min-width: 1100px)').matches ? 270 : 0;
+    const at = ready ? left : R().angle(R().middle(w.prize), 0) + left;
     const side = ready
       ? '<button class="btn big wheel-go" data-wheel-spin>' + (own ? 'Spin' : 'Extra spin') + '</button>'
       : '<p class="wheel-msg" data-wheel-won>Today you won <b>' + won(w) + '</b>' + (w.bonus ? ' and <b>' + extra() + '</b>' : '') + '.' +
