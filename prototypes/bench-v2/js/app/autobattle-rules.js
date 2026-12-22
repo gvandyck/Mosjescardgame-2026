@@ -8,7 +8,7 @@
 (function (G) {
   'use strict';
   const A = {
-    DAILY_PAID: 10,
+    DAILY_PAID: Infinity,   // no daily limit on paid fights (Gandalf, 23 Dec)
     TURN_LIMIT: 30,
     /* The local calendar day, like the Daily Pack ('2026-12-03'). */
     day(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
@@ -18,9 +18,9 @@
     paidLeft(auto, today) { return A.DAILY_PAID - (auto && auto.day === today ? auto.paid || 0 : 0); },
     /* A finished fight → what it pays and the new p.daily.auto. */
     payout(auto, result, today) {
-      const left = A.paidLeft(auto, today), paid = left > 0;
-      const used = A.DAILY_PAID - left + (paid ? 1 : 0);
-      return { coins: paid ? G.MosjesRewards.COINS[result] || 0 : 0, capped: !paid, left: Math.max(0, left - (paid ? 1 : 0)), auto: { day: today, paid: used } };
+      const prev = auto && auto.day === today ? auto.paid || 0 : 0;   // fights already paid today (counted even with no limit)
+      const left = A.DAILY_PAID - prev, paid = left > 0;
+      return { coins: paid ? G.MosjesRewards.COINS[result] || 0 : 0, capped: !paid, left: Math.max(0, left - (paid ? 1 : 0)), auto: { day: today, paid: prev + (paid ? 1 : 0) } };
     },
     /* A deck's cards {cardId: n} → a short fixed string, to tell whether the published deck changed. */
     sig(cards) { return Object.keys(cards || {}).sort().map((k) => k + ':' + cards[k]).join(','); },

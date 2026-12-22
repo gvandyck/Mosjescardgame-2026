@@ -51,7 +51,7 @@
     }
     const w = st.reward, look = UI.endLook(s, st.mode === 'bot' || st.auto ? 0 : null);
     const facts = [['Turns', String(s.turn)], ['Time', mins + ' min'], ['KOs', s.players[0].ko.length + '–' + s.players[1].ko.length]];
-    if (w && w.auto) facts.push(['Paid fights left', String(w.left)]);
+    if (w && w.auto) facts.push(['Paid fights left', isFinite(w.left) ? String(w.left) : 'No limit']);
     else if (w) facts.push(['Record', w.wins + '–' + w.losses]);
     /* Two choices only: Play again, Home (Gandalf, 6 Dec: KISS). */
     UI.openSheet(UI.endPanel({
