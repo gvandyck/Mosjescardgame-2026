@@ -8,7 +8,7 @@
    Test: tests/proto-bench-v2/spliffs.test.ts. */
 'use strict';
 
-const EUROS = '4.20', TICKETS = 50, GIVE_UP = 2 * 24 * 3600 * 1000;   // keep in step with js/market/config.js spliff
+const EUROS = '4.20', TICKETS = 50, COMETS = 1, GIVE_UP = 2 * 24 * 3600 * 1000;   // keep in step with js/market/config.js spliff
 const API = 'https://api-m.paypal.com';
 
 async function paypal(id, secret, fetchFn) {
@@ -49,10 +49,12 @@ async function run({ db, pay, now }) {
     const v = verdict(await pay.order(s.id), s.uid);
     if (v === 'wait' && at - ms(s.at) < GIVE_UP) { out.waiting++; continue; }
     const ok = v === 'ok';
-    const writes = [{ update: { name: db.name('spliffs/' + s.id), fields: db.fields({ done: true, result: ok ? 'paid' : 'refused', tickets: ok ? TICKETS : 0, checked: new Date(at) }) },
-      updateMask: { fieldPaths: ['done', 'result', 'tickets', 'checked'] }, currentDocument: { exists: true } }];
+    const writes = [{ update: { name: db.name('spliffs/' + s.id), fields: db.fields({ done: true, result: ok ? 'paid' : 'refused', tickets: ok ? TICKETS : 0, comets: ok ? COMETS : 0, checked: new Date(at) }) },
+      updateMask: { fieldPaths: ['done', 'result', 'tickets', 'comets', 'checked'] }, currentDocument: { exists: true } }];
     if (ok) writes.push({ transform: { document: db.name('tickets/' + s.uid), fieldTransforms: [
-      { fieldPath: 'bought', increment: { integerValue: String(TICKETS) } }, { fieldPath: 'used', increment: { integerValue: '0' } }] } });
+      { fieldPath: 'bought', increment: { integerValue: String(TICKETS) } }, { fieldPath: 'used', increment: { integerValue: '0' } },
+      // + one Comets boost (Gandalf, 22 Dec: js/app/comet-store.js); cometsUsed +0 so a new tickets doc has every field
+      { fieldPath: 'comets', increment: { integerValue: String(COMETS) } }, { fieldPath: 'cometsUsed', increment: { integerValue: '0' } }] } });
     await db.commit(writes);
     ok ? out.paid++ : out.refused++;
   }
@@ -73,4 +75,4 @@ async function main() {
 }
 
 if (require.main === module) main();
-module.exports = { run, verdict, paypal, EUROS, TICKETS };
+module.exports = { run, verdict, paypal, EUROS, TICKETS, COMETS };
