@@ -117,7 +117,7 @@
        with the player's account on the payment; the 15-minute check (tools/paypal/spliffs.cjs) asks PayPal if it is real and then
        adds `tickets` fast tickets (Instant). clientId: the PUBLIC id of his PayPal app (the secret is a GitHub secret only).
        Empty = the leaf only opens his PayPal.me page and the tickets stay hidden. js/app/spliff.js. */
-    spliff: { clientId: '', euros: '4.20', tickets: 50 },
+    spliff: { clientId: 'BAAnzYKmuTbuwRZNcLIevqMDFWh9QS3N-XFF7oFUU69N0B-V7x_gGX0aw11y8-DDk5it5X3lPd899awq4Q', euros: '4.20', tickets: 50 },   // his live app "Mosjes" (22 Dec)
 
     /* ---------- events (section 5) ---------- */
     /* The market's cycle (Gandalf, 6 Dec 2026: "make the /week /day (daily, faster gameplay)"): 'day' = new deals,
