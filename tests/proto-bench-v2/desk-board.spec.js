@@ -62,7 +62,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
       /* Nothing else in the band between the two Actives */
       const between = await page.evaluate(([x0, y0, x1, y1]) => Array.from(document.querySelectorAll('#app .stage *')).filter((el) => {
         const r = el.getBoundingClientRect();
-        if (!r.width || !r.height || el.closest('.dvs') || el.closest('.dbench') || el.closest('.dside') || el.closest('.dplace')) return false;
+        if (!r.width || !r.height || el.closest('.dvs') || el.closest('.dbench') || el.closest('.dside') || el.closest('.dplace') || el.closest('.mats')) return false;   // the playmats lie under the rows (Gandalf, 22 Dec)
         return r.left < x1 && r.right > x0 && r.top < y1 && r.bottom > y0 && !el.contains(document.querySelector('.dvs'));
       }).map((el) => el.className), [them.x, them.y + them.height + 1, them.x + them.width, you.y - 1]);
       expect(between).toEqual([]);
@@ -70,7 +70,8 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
       const panel = await box(page, '#app .dattacks');
       expect(panel.x).toBeGreaterThan(you.x + you.width);           // attacks right next to your Active
       expect(panel.x - (you.x + you.width)).toBeCloseTo(36 * k, 0);
-      expect(panel.y).toBeCloseTo(you.y, 0);
+      const handTop = await page.evaluate(() => Math.min(...Array.from(document.querySelectorAll('#app.desk .dhand .dcard')).map((el) => el.getBoundingClientRect().top)));
+      expect(panel.y + panel.height).toBeLessThan(handTop);   // the panel grows up from the row, never behind the hand (Gandalf 22 Dec)
       expect(panel.width).toBeCloseTo(420 * k, 0);
       await expect(page.locator('#app .dattacks [data-do=attack]').first()).toBeVisible();
 
@@ -114,7 +115,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
       expect(up[1].rot).toBe(0);
       expect(up[1].scale).toBeCloseTo(280 / 230, 2);                    // 230 → 280
       expect(up[1].z).toBe(100);
-      expect(h - up[1].bottom).toBeCloseTo(6 * k, 0);                   // 6 px from the bottom edge
+      expect(h - up[1].bottom).toBeCloseTo(-18 * k, 0);                  // 24 px below the bottom edge (Gandalf 22 Dec: hand 24 px lower, was 6 px above it)
       expect(up[0].cx - rest[0].cx).toBeCloseTo(-52 * k, 0);           // neighbours slide 52 px apart
       expect(up[2].cx - rest[2].cx).toBeCloseTo(52 * k, 0);
 

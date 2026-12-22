@@ -23,11 +23,17 @@
     return '<div class="dplace">' + card + '<p class="dlabel">Place<small>Shared</small>' + B.lastingNotes(s) + '</p></div>';
   }
 
+  /* The playmats you and they wear (Looks shop): one tilted plane of smoked glass under both rows (css/battle-desk.css .mats).
+     A side with no mat worn has no mat; the cards stay where they are. The art comes from MosjesPics.mat (style --mat). */
+  function mats(s) {
+    const v = UI.st.viewer, opp = E.other(v);
+    const mat = (side, p) => { const a = window.MosjesPics.mat(p); return a ? '<div class="mat ' + side + '"' + a + '></div>' : ''; };
+    return '<div class="mats" aria-hidden="true"><div class="plane">' + mat('them', opp) + mat('you', v) + '</div></div>';
+  }
+
   function board(s) {
     const B = UI.board, v = UI.st.viewer, opp = E.other(v);
-    /* The playmats you and they wear (Looks shop), dimmed under each side's row: css/pics.css draws .zone[data-mat]. */
-    const mat = (side, p) => { const a = window.MosjesPics.mat(p); return a ? '<div class="zone ' + side + ' dmat" aria-hidden="true"' + a + '></div>' : ''; };
-    return '<section class="dboard" aria-label="Board">' + mat('them', opp) + mat('you', v) +
+    return '<section class="dboard" aria-label="Board">' +
       '<div class="dbench them" aria-label="Their Bank">' + B.benchRow(s, opp) + '</div>' +
       '<div class="dact them" aria-label="Their Active">' + B.activeRow(s, opp) + '</div>' + placeSlot(s) +
       '<div class="dvs" aria-hidden="true"><i></i><span>VS</span><i></i></div>' +
@@ -40,7 +46,7 @@
     const s = UI.st.g, app = document.getElementById('app');
     const box = app.querySelector('.ddrawer .dlog'), keep = box ? box.scrollTop : 0;
     app.classList.add('desk');
-    app.innerHTML = '<div class="stage">' + UI.deskTop(s) + board(s) + UI.deskCorners(s) + UI.deskHand(s) + UI.deskLog(s) + '</div>';
+    app.innerHTML = '<div class="stage">' + UI.deskTop(s) + mats(s) + board(s) + UI.deskCorners(s) + UI.deskHand(s) + UI.deskLog(s) + '</div>';
     const sel = UI.deskSel(s), pl = s.players[UI.st.viewer];
     if (sel && sel !== pl.active) { const el = app.querySelector('[data-mos="' + sel.uid + '"]'); if (el) el.classList.add('sel'); }
     UI.deskFit();

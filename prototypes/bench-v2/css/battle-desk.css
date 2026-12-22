@@ -48,10 +48,20 @@
 .dlabel small { font: inherit; color: var(--ui-faint); }
 .dlabel small.lasting { font: 600 13px/1.35 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--ui-boost); }
 .dside { grid-column: 3; justify-self: start; align-self: start; }
-/* Playmats: one per side behind its row (under the cards, never clickable) */
-#app.desk .dmat { grid-column: 1 / -1; justify-self: center; align-self: stretch; width: 1240px; min-height: 0; pointer-events: none; }
-#app.desk .dmat.them { grid-row: 1; }
-#app.desk .dmat.you { grid-row: 3; }
+/* Playmats: smoked glass on ONE tilted plane under both rows (Gandalf, 22 Dec: board-both-mats.jpg). Never clickable; blur never sits over cards. */
+#app.desk .mats { position: absolute; inset: 70px 0 auto; height: 700px; perspective: 1700px; perspective-origin: 50% 30%; pointer-events: none; z-index: 0; }
+#app.desk .mats .plane { position: absolute; left: 50%; top: 0; width: 1400px; height: 100%; margin-left: -700px; transform: rotateX(24deg); transform-origin: 50% 504px; }
+#app.desk .mat { position: absolute; left: 0; right: 0; height: 408px; border-radius: 18px;
+  background: linear-gradient(115deg, var(--mat-shade-a), var(--mat-shade-b) 60%, var(--mat-shade-c)), var(--mat) 50% 50% / cover no-repeat;
+  box-shadow: 0 8px 5px -1px var(--mat-edge), 0 20px 18px -4px rgba(0,0,0,.85), 0 54px 60px -14px #000; }
+#app.desk .mat.them { top: -65px; background: var(--mat-base); }
+#app.desk .mat.you { top: 374px; }
+/* The opponent's art faces them: only the picture turns 180 degrees; the dark layer is turned back so the light comes from the same side. */
+#app.desk .mat.them::before { content: ""; position: absolute; inset: 0; border-radius: inherit; transform: rotate(180deg);
+  background: linear-gradient(295deg, var(--mat-shade-a), var(--mat-shade-b) 60%, var(--mat-shade-c)), var(--mat) 50% 50% / cover no-repeat; }
+/* One soft shine across the glass */
+#app.desk .mat::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(115deg, transparent 28%, rgba(255,255,255,.13) 38%, transparent 50%); }
 #app.desk .tile.sel { box-shadow: var(--light-you), var(--card-lift); }
 
 /* ---------- Attacks panel (only for the selected Mosje) ---------- */
@@ -132,3 +142,41 @@ html[data-anim=off] .dcard { transition: none; }
 #app.desk .tile.empty.target.over { background: color-mix(in srgb, var(--ui-accent) 24%, transparent); }
 @media (prefers-reduced-motion: reduce) { #app.desk .tile.empty.target { animation: none; } }
 html[data-anim=off] #app.desk .tile.empty.target { animation: none; }
+
+/* ---------- Exact board (Gandalf, 22 Dec): rows stand on their own mat, VS in the gap, hand 24 px lower ---------- */
+#app.desk .dbench.them, #app.desk .dact.them, #app.desk .dplace { position: relative; top: 18px; }
+#app.desk .dbench.you, #app.desk .dact.you, #app.desk .dside { position: relative; top: 107px; }
+#app.desk .dvs { position: relative; top: 46px; }
+#app.desk .dvs i { opacity: 0; }
+/* The Attacks panel grows UP from your Active's bottom edge, so with 2 attacks + ability + Retreat it stays above the hand
+   (canvas said centre; centred, the taller panel ran into the fanned hand). */
+#app.desk .dside { align-self: end; top: 0; }
+#app.desk .dhand { bottom: -24px; }
+
+/* Blue is you, red is them: no mint and no orange on the battle board. Soft light only, no outline. */
+#app.desk { --ui-them: var(--side-them);
+  --light-you: 0 0 1em color-mix(in srgb, var(--side-you) 95%, transparent), 0 0 3em .4em color-mix(in srgb, var(--side-you) 65%, transparent);
+  --light-them: 0 0 1em color-mix(in srgb, var(--side-them) 92%, transparent), 0 0 3em .4em color-mix(in srgb, var(--side-them) 60%, transparent);
+  --light-card: 0 0 calc(var(--bw) * .08) var(--light-white), 0 0 calc(var(--bw) * .22) rgba(246,244,251,.26); }
+#app.desk, #app.desk .tile { --ui-accent: #78a5ff; --ui-glow: 0 0 30px rgba(70,130,255,.45); }
+#app.desk .tile { --side: var(--side-you); --light-target: 0 0 1.1em var(--side), 0 0 3em .6em color-mix(in srgb, var(--side) 82%, transparent); }
+#app.desk .tile.them { --side: var(--side-them); }
+/* Bank cards and the Place card: soft white light, no edge. Actives keep their blue or red light. */
+#app.desk .tile:not(.active, .empty, .target, .dim),
+#app.desk .stage:not(:has(.tile.target)) .dplacecard .mc { box-shadow: var(--light-card), var(--card-lift); }
+
+/* Choosing a target: both mats go dark; tiles you can't pick go dark, not see-through. */
+#app.desk .stage:has(.tile.target) .mat { filter: brightness(.5) saturate(.55); }
+#app.desk .tile.dim { opacity: 1; filter: brightness(.42) saturate(.7); }
+
+/* Tiles: no HP bar; the HP number carries the colour (green full, yellow in between, red at 30% or less); no "No Energy" text. */
+#app.desk .tile .hpbar, #app.desk .tile .ebar.none { display: none; }
+#app.desk .tile .hpline { justify-content: flex-start; gap: .35em; }
+#app.desk .tile .hpline.full > span { color: var(--hp-full); }
+#app.desk .tile .hpline.mid > span { color: var(--hp-mid); }
+#app.desk .tile .hpline.low > span { color: var(--ui-danger); }
+/* Bank tiles: one line for the Mosje's ability (real card text). Cut at the edge, one line only. */
+#app.desk .tile .trait { display: block; min-width: 0; font: 600 13px/1.2 var(--font-body); color: var(--ui-text); text-shadow: 0 1px 3px #000, 0 0 6px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app.desk .tile .trait b { font: 800 10px/1.2 var(--font-head); letter-spacing: .12em; text-transform: uppercase; color: var(--ui-boost); margin-right: 4px; }
+#app.desk .tile .trait.off, #app.desk .tile .trait.off b { color: var(--ui-muted); }
+#app.desk .tile:has(.trait) .tart::after { background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, transparent 18%, transparent 30%, rgba(0,0,0,.72) 52%, rgba(0,0,0,.94) 100%); }
