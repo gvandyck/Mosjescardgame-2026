@@ -51,6 +51,7 @@
             try { await global.MosjesSpliff.claim(d.orderID); } catch (e) { console.warn('[spliff]', e); }
             global.MosjesConfirm.close(false);
             toast('Thank you! Your ' + c.tickets + ' Instant gradings and a Comets boost arrive soon, mostly within 15 minutes.');
+            global.MosjesSpliff.wait();
           },
           onError: () => toast('PayPal did not work. Nothing was paid; try again later.')
         }).render(box).then(() => { const w = box.querySelector('.sp-wait'); if (w) w.remove(); }))
@@ -65,5 +66,22 @@
     ev.preventDefault();
     open();
   });
-  global.MosjesSpliff = { on, open, claim };
+  /* After a payment: the PayPal check (every ~15 min, often later) adds the Comets boost. Look every 5 minutes for an
+     hour (1 small read each) and show the "You got a Comets boost" pop-up (js/app/comets-ui.js) as soon as it is there. */
+  let waiting = 0;
+  async function wait() {
+    const UI = global.MosjesCometsUI, Cm = global.MosjesComets;
+    if (!UI || !Cm || waiting) return;
+    waiting = -1;
+    try { await Cm.load(true); } catch (e) { /* counted from 0 then */ }
+    const before = Cm.got();
+    let tries = 0;
+    waiting = setInterval(async () => {
+      tries++;
+      try { await UI.check(); } catch (e) { console.warn('[spliff]', e); }
+      if (Cm.got() > before || tries >= 12) { clearInterval(waiting); waiting = 0; }
+    }, 5 * 60 * 1000);
+  }
+
+  global.MosjesSpliff = { on, open, claim, wait };
 })(window, window.MosjesSave);

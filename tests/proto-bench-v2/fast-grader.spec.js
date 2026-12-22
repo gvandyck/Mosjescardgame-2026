@@ -141,6 +141,7 @@ test('A spliff: the leaf opens PayPal in the game, a paid order is filed for the
     window.MosjesCoffee.PAYPAL = 'test-spliff';
     window.MosjesSpliff.on = () => true;
     window.MosjesSpliff.claim = async (id) => { window.__claims.push(id); };
+    window.__waits = 0; window.MosjesSpliff.wait = () => { window.__waits++; };   // looks for the Comets boost after paying
     window.paypal = { Buttons: (o) => ({ render: async (el) => {
       el.insertAdjacentHTML('beforeend', '<button class="btn" data-fake-pp>PayPal</button>');
       el.querySelector('[data-fake-pp]').addEventListener('click', () => o.onApprove({ orderID: 'ORDER12345678' }, { order: { capture: async () => ({ status: 'COMPLETED' }) } }));
@@ -152,12 +153,14 @@ test('A spliff: the leaf opens PayPal in the game, a paid order is filed for the
   await expect(page.locator('.mk-confirm h3')).toHaveText('🌿 Buy me a spliff');
   await expect(page.locator('.mk-confirm')).toContainText('€4,20');
   await expect(page.locator('.mk-confirm')).toContainText('50 Instant gradings');
+  await expect(page.locator('.mk-confirm')).toContainText('a Comets boost');
   await expect(page.locator('.mk-confirm [data-c]')).toHaveCount(1);   // only Close: PayPal's buttons pay
   if (SHOTS) await page.screenshot({ path: SHOTS + '/spliff-pop-1920.png' });
   await page.locator('.mk-confirm [data-fake-pp]').click();
   await expect(page.locator('#toast')).toContainText('50 Instant gradings and a Comets boost arrive soon');
   await expect(page.locator('.mk-confirm')).toHaveCount(0);
   expect(await page.evaluate(() => window.__claims)).toEqual(['ORDER12345678']);
+  expect(await page.evaluate(() => window.__waits)).toBe(1);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem(window.MosjesTicketStore.KEY)).bought)).toBe(0);
   expect(errors).toEqual([]);
 });
