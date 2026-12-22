@@ -64,7 +64,11 @@
     background: linear-gradient(0deg, rgba(132,88,235,.2), rgba(132,88,235,0) 22%);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -1px 1px rgba(214,190,255,.28), inset 0 -8px 20px rgba(160,110,255,.1); }
   .hm-show > * { position: relative; z-index: 1; }
-  .hm-show > .hm-card-title { position: relative; }
+  /* The picture, the tint and the light are layers behind the card: they must stay absolute, or they take up room and push the slab down. */
+  .hm-show > .hm-show-art, .hm-show > .hm-show-tint, .hm-show > .hm-show-light { position: absolute; }
+  /* The title and the grade bar sit in the corners, so the slab is centred in the whole tile (not below the title). */
+  .hm-show > .hm-card-title { position: absolute; top: var(--home-pad, 24px); left: var(--home-pad, 24px); z-index: 1; }
+  .hm-show > .hm-grade-bar { position: absolute; left: var(--home-pad, 24px); right: var(--home-pad, 24px); bottom: var(--home-pad, 24px); z-index: 1; }
   .hm-slab { align-self: center; margin: auto 0; padding: 0; border: 0; background: none; cursor: pointer; color: inherit; border-radius: 24px;
     box-shadow: -18px 0 60px rgba(60,170,255,.5), 18px 0 60px rgba(255,60,130,.42), 0 28px 44px rgba(0,0,0,.55); }
   .hm-grade-bar { display: flex; align-items: center; gap: 12px; min-height: 64px; box-sizing: border-box; padding: 9px 9px 9px 16px; border-radius: 18px;
