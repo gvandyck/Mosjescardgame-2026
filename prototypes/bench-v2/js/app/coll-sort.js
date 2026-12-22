@@ -33,7 +33,7 @@
   };
 
   /* The same three for slabs: each one is its own copy, with its own finish and worth. */
-  const SLAB_SORTS = [['new', 'New'], ...SORTS, ['grade', 'Grade']];
+  const SLAB_SORTS = [['new', 'New'], ...SORTS, ['grade', 'Grade'], ['no', 'No.']];   // No.: the numbered 10s, No. 1 first (Gandalf, 22 Dec)
   /* The Slab Vault and Swap use these. Finish was one too (20 Dec) and is gone again (Gandalf, 21 Dec: "remove finish, since
      grading is kind of the same"); orderSlabs still knows it. */
   const VAULT_SORTS = SLAB_SORTS;
@@ -58,16 +58,20 @@
     const num = (s) => (((global.MOSJES_DECK || {}).cards || []).find((c) => c.id === s.cardId) || {}).number || 0;
     const newest = (a, b) => (b.at || 0) - (a.at || 0);
     if (key === 'number') return slabs.slice().sort((a, b) => dir * (num(a) - num(b)) || newest(a, b));
+    if (key === 'no') {   // numbered slabs by their No. (1 first; turned: highest first), the rest after them, newest first
+      const no = (s) => (s.topper && +s.topper.no) || 0;
+      return slabs.slice().sort((a, b) => !!no(b) - !!no(a) || dir * (no(a) - no(b)) || newest(a, b));
+    }
     if (!k) return slabs.slice().sort((a, b) => dir * newest(a, b));
     const score = new Map(slabs.map((s) => [s, k(s)]));
     return slabs.slice().sort((a, b) => compare(score.get(a), score.get(b), turned) || num(a) - num(b) || newest(a, b));
   }
 
-  const flips = (key) => key === 'number' || key === 'new' || key === 'name' || !!KEYS[key] || !!SLAB_KEYS[key];
+  const flips = (key) => key === 'number' || key === 'no' || key === 'new' || key === 'name' || !!KEYS[key] || !!SLAB_KEYS[key];
   const next = (key, now, turned) => key === now && flips(key) && !turned;
   /* The arrow on the chosen chip: # starts low first, Name with A, the others high (New: newest) first. */
   function arrow(key, turned) {
-    const low = (key === 'number' || key === 'name') !== !!turned;
+    const low = (key === 'number' || key === 'no' || key === 'name') !== !!turned;
     const says = key === 'new' ? ['oldest first', 'newest first'] : key === 'name' ? ['A to Z', 'Z to A'] : ['low first', 'high first'];
     return ' <i class="sort-dir" role="img" aria-label="' + says[low ? 0 : 1] + '">' + (low ? '↑' : '↓') + '</i>';
   }
