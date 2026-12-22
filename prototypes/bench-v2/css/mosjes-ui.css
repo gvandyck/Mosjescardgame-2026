@@ -60,6 +60,15 @@
   --ui-danger: #ff5a6e;      /* damage counters, KO */
   --ui-boost: #ffd36e;       /* temporary boost tokens */
   --ui-glow: 0 0 30px rgba(124,255,176,.45);
+  /* Home + Daily spin (styleguide, 22 Dec 2026; docs/design/styleguide/tokens.json) */
+  --ui-support: #cbc5e0;
+  --ui-btn-over-art: rgba(66,62,80,.82);
+  --ui-track: rgba(255,255,255,.24);
+  --glitch-red: rgba(255,45,85,.85);
+  --glitch-cyan: rgba(25,227,255,.85);
+  --sh-home: inset 0 1px 0 rgba(255,255,255,.1), 0 20px 40px rgba(0,0,0,.25);
+  --home-gap: 20px;
+  --home-pad: 24px;
 
   /* Card types (frame lines, pips, badges) */
   --t-physical: #C2410C;

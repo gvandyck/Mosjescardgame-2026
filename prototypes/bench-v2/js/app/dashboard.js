@@ -14,14 +14,10 @@
   const coinChip = global.MosjesTopBar.coinChip;
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
-  /* Your deck is named after the starter deck it began as; "edited" once it differs (deck-builder, 2 Dec). */
+  /* Your deck's name: the one you gave it (Rename on Home, 22 Dec), else the starter deck it began as. No "(edited)" any more. */
   function deckName(me) {
-    const st = me.starterDeck && me.starterDeck.id && me.starterDeck.name, D = global.MosjesDeck;
-    if (!st) return 'No deck yet';
-    if (!Array.isArray(me.deck) || !D) return st;
-    const d = (global.MOSJES_DECK.decks || []).find((x) => x.id === me.starterDeck.id), n = D.counts(me);
-    const same = d && Object.keys(d.cards).length === Object.keys(n).length && Object.keys(d.cards).every((id) => n[id] === d.cards[id]);
-    return same ? st : st + ' (edited)';
+    const st = me.starterDeck && me.starterDeck.id && me.starterDeck.name;
+    return st || 'No deck yet';
   }
   /* What the dashboard shows, worked out from the save (pure: player in, numbers out). */
   function summary(me) {
@@ -154,8 +150,28 @@
     });
   }
 
+  /* Desktop Home (handoff 08): the hero, the showcase, and three cards under them. */
+  function renderWide(el, p, me, s) {
+    const hero = global.MosjesHomeHero.html({ art: ART('img/lobby/lobby-hero-destroyer.jpg'), name: p.name, xp: xpLine(), record: global.MosjesWinRecord.text(s.record),
+      deckName: s.deckName, deckSize: s.deckSize, deckOk: s.deckCheck.ok, cards: s.deckSize });
+    el.innerHTML = '<div class="shell-page dash dash2 home2">' + global.MosjesTopBar.html('dashboard') + '<div class="mk-banners" data-market-banners>' + traderBar() + '</div>' +
+      '<div class="dash-main home-main">' + W().page(hero, me) + '</div></div>';
+    global.MosjesHomeHero.bindRename(el, () => Shell.showNow('dashboard'));
+  }
+
   function render(el) {
     const p = Save.current(), me = Save.me(), s = summary(me);
+    if (W().on()) {
+      renderWide(el, p, me, s);
+      fillMarket(el);
+      W().follow(el);
+      if (global.MosjesSupply && global.MosjesSupply.publish) global.MosjesSupply.publish();
+      if (global.MosjesShare) global.MosjesShare.publish();
+      mountWheel(el, s);
+      if (global.MosjesAutoPool) global.MosjesAutoPool.publish();
+      el.onclick = clickHandler(el);
+      return;
+    }
     el.innerHTML = '<div class="shell-page dash dash2">' + global.MosjesTopBar.html('dashboard') + '<div class="mk-banners" data-market-banners>' + (W().on() ? '' : global.MosjesChallenge.bar(me)) + traderBar() + '</div>' +
       '<div class="dash-main' + (W().on() ? ' lobby-wide' : '') + '"><div class="dash-left">' + hero(p, s) + (W().on() ? W().worth(me) : tiles(s)) + '</div>' +
       '<div class="dash-right">' + (W().on() ? W().glory(me) : (global.MarketService ? market() : '') + shop(s)) + '<div class="dgoals" data-wheel-box></div></div></div></div>';   // Buy me a coffee: only in the top bar (Gandalf, 21 Dec)
@@ -165,7 +181,11 @@
     if (global.MosjesShare) global.MosjesShare.publish();   // 6 Dec: friends show up in each other's Profile as soon as they open the Lobby
     mountWheel(el, s);
     if (global.MosjesAutoPool) global.MosjesAutoPool.publish();   // your deck online for friends' Auto battles (cloud only)
-    el.onclick = (ev) => {
+    el.onclick = clickHandler(el);
+  }
+
+  function clickHandler(el) {
+    return (ev) => {
       const peek = ev.target.closest('[data-peek]');
       if (peek) { global.MosjesSlabs.peek(peek.dataset.peek); return; }
       // The Daily challenge bar is a Vs bot link: same deck warning as the button.
