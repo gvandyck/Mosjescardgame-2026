@@ -54,8 +54,8 @@ describe('what a device takes along', () => {
 });
 
 describe('the switches', () => {
-  it('are off in the repo, and move needs release', () => {
-    expect(domain(undefined, {})).toMatchObject({ release: false, move: false, to: 'https://mosjes.nl' });
+  it('are both on in the repo since the move (22 Dec 2026), and move needs release', () => {
+    expect(domain(undefined, {})).toMatchObject({ release: true, move: true, to: 'https://mosjes.nl' });
     expect(() => domain({ release: false, move: true }, {})).toThrow(/release/);
     expect(() => domain({ release: 'yes', move: false }, {})).toThrow(/true or false/);
   });
@@ -80,7 +80,7 @@ describe('the build', () => {
     return out;
   };
   let off: string, on: string;
-  beforeAll(() => { off = build(); on = build({ DOMAIN_MOVE: '1' }); }, 120000);
+  beforeAll(() => { off = build({ DOMAIN_MOVE: '0' }); on = build({ DOMAIN_MOVE: '1' }); }, 120000);
   afterAll(() => { for (const d of [off, on]) rmSync(d, { recursive: true, force: true }); });
   const page = (out: string, dir: string) => readFileSync(path.join(out, dir, 'index.html'), 'utf8');
 

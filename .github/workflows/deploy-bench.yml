@@ -46,7 +46,9 @@ jobs:
 
       - name: Read the short address switch
         id: short
-        run: node -p "'release=' + require('./prototypes/bench-v2/tools/hosting/short-url.cjs')().release" >> "$GITHUB_OUTPUT"
+        run: |
+          node -p "'release=' + require('./prototypes/bench-v2/tools/hosting/short-url.cjs')().release" >> "$GITHUB_OUTPUT"
+          node -p "'forwardOld=' + require('./prototypes/bench-v2/tools/hosting/short-url.cjs')().forwardOld" >> "$GITHUB_OUTPUT"
 
       - name: Read the mosjes.nl switch
         id: domain
@@ -161,6 +163,8 @@ jobs:
             img/**
 
       - name: Sync to FTP
+        # The old folder: once it forwards to /MCG/, only its forward files (22 Dec 2026); the sync then removes the game
+        # copy it uploaded there before. Before that: the whole game (dist/).
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
         with:
           server: ${{ secrets.FTP_HOST }}
@@ -168,6 +172,6 @@ jobs:
           password: ${{ secrets.FTP_PASS }}
           protocol: ftps
           port: 21
-          local-dir: prototypes/bench-v2/dist/
+          local-dir: ${{ steps.short.outputs.forwardOld == 'true' && 'prototypes/bench-v2/dist-short/old/' || 'prototypes/bench-v2/dist/' }}
           server-dir: /domains/eightytwenty.nl/public_html/${{ env.BENCH_FOLDER }}/
           state-name: .ftp-deploy-sync-state.json

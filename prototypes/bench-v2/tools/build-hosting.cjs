@@ -69,6 +69,14 @@ for (const [dir, text] of [['other-case', htaccess.otherCase()], ['rehearsal', h
   fs.mkdirSync(path.join(SHORT, dir), { recursive: true });
   fs.writeFileSync(path.join(SHORT, dir, '.htaccess'), text);
 }
+/* The old folder once it forwards (Gandalf, 22 Dec 2026: free the space): only the files its .htaccess still serves itself.
+   Every other address there goes on to /MCG/, so the 74 MB game copy is never read. The deploy uploads this instead of dist/. */
+if (forwardOld) {
+  const OLD = path.join(SHORT, 'old');
+  fs.mkdirSync(path.join(OLD, 'prototypes/bench-v2'), { recursive: true });
+  for (const f of ['.htaccess', 'index.html', 'robots.txt']) fs.copyFileSync(path.join(DIST, f), path.join(OLD, f));
+  fs.copyFileSync(path.join(BENCH, 'sw.js'), path.join(OLD, 'prototypes/bench-v2/sw.js'));   // the one file not forwarded
+}
 /* mosjes.nl: made from the /MCG/ copy before that one gets its hand-over script. */
 fs.rmSync(DOMAIN, { recursive: true, force: true });
 makeDomain.site(path.join(SHORT, 'game'), path.join(DOMAIN, 'site'));

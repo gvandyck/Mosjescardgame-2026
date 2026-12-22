@@ -61,9 +61,13 @@ describe('the switches', () => {
     expect(shortUrl({ release: true, forwardOld: true })).toEqual({ release: true, forwardOld: true });
   });
   it('every upload for the short address in the deploy waits for "release"', () => {
-    const steps = readFileSync('.github/workflows/deploy-bench.yml', 'utf8').split(/\n {6}- /).filter((s) => s.includes('dist-short'));
+    const all = readFileSync('.github/workflows/deploy-bench.yml', 'utf8').split(/\n {6}- /).filter((s) => s.includes('dist-short'));
+    const steps = all.filter((s) => !s.startsWith('name: Sync to FTP'));
     expect(steps).toHaveLength(4);
     for (const s of steps) expect(s).toContain("if: steps.short.outputs.release == 'true'");
+    // The old folder (22 Dec 2026): only its forward files once forwardOld is on, the whole game before.
+    const old = all.find((s) => s.startsWith('name: Sync to FTP'));
+    expect(old).toContain("steps.short.outputs.forwardOld == 'true' && 'prototypes/bench-v2/dist-short/old/' || 'prototypes/bench-v2/dist/'");
   });
 });
 

@@ -1,6 +1,13 @@
 # The move to mosjes.nl
 
-Plan, 21 Dec 2026. **Nothing live has changed.** Gandalf bought mosjes.nl (Vedaweb, same hosting package as eightytwenty.nl)
+**Live since 22 Dec 2026 00:00** (release A and B done; the game is at mosjes.nl, /MCG/ hands players over).
+
+**Freeing the space (Gandalf, 22 Dec):** the old folder `/Mosjescardgame/` keeps only its forward files (`dist-short/old/`:
+.htaccess, index.html, robots.txt, sw.js); its 74 MB game copy is removed by the deploy. **/MCG/ keeps the game until 5 Jan
+2027**: players whose last change never reached the save still send it from there (move.js waits for it). On 5 Jan /MCG/
+gets only the forward too; it keeps forwarding for good.
+
+Plan, 21 Dec 2026. Gandalf bought mosjes.nl (Vedaweb, same hosting package as eightytwenty.nl)
 and asked to move the game there, keeping the cert numbers, the No. 1s and the Market alive.
 
 Gandalf's choices (21 Dec): the game opens at **mosjes.nl** itself; www.mosjes.nl and every old address forward there;
