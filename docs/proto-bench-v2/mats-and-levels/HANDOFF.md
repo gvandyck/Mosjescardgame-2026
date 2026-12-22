@@ -92,6 +92,7 @@ no coins". Gandalf changed that on 22 Dec, so update the comments and tests that
 Build the desktop board like the canvas "Tilted playmats on the battle screen", page **Board layout**
 (https://claude.ai/artifact/BYc1uZc1fn1WvHxjYGUQaq), and the pictures next to this file:
 `board-both-mats.jpg` and `board-only-your-mat.jpg`.
+**Read `LAYOUT.md` first:** where the mats go in the code, the layers, and the exact screen positions, tried in the real game.
 Smoked glass, not rubber. Desktop only (1100 px and wider). **Phone: the mat stays flat.**
 
 The exact values are in the CSS at the bottom of this file. In words:
@@ -222,6 +223,7 @@ The canvas calls the plane `#mt .pl` and a mat `.m`. Use the game's own names. `
 .dvs i { opacity: 0; }
 #app.desk .dside { align-self: center; }
 #app.desk .dhand { bottom: -24px; }
+#app.desk .dcard:is(.lift, :focus-visible) { transform: translate(calc(-50% + var(--x)), -30px) rotate(0deg) scale(1.2174); }  /* the lifted card still ends 6 px above the screen edge */
 
 /* blue is you, red is them */
 #app.desk { --side-you: #4682ff; --side-them: #ff465a; --ui-them: var(--side-them);
