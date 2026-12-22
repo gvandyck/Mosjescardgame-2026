@@ -20,7 +20,8 @@ const nice = (page) => page.locator('.wspin .wspin-foot [data-wspin=close]').cli
 /* Which prize's slice is under the pointer, read from the disc's own turn. */
 const underPin = (page) => page.evaluate(() => {
   const deg = +/rotate\((-?[\d.]+)deg\)/.exec(document.querySelector('.wspin .wheel-disc').style.transform)[1];
-  const at = (((-deg % 360) + 360) % 360) / 3.6;
+  const wide = await page.evaluate(() => document.querySelector('.wspin').classList.contains('wspin-wide'));
+  const at = ((((wide ? 270 : 0) - deg) % 360 + 360) % 360) / 3.6;   // the desktop pointer is on the left (handoff 08)
   return window.MosjesWheelRules.segments().find((s) => at >= s.from && at < s.to).id;
 });
 const noSideways = async (page) => {

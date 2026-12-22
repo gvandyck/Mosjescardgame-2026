@@ -79,7 +79,7 @@ test('Home shows no half-loaded number and does not write one in the history', a
   await go(page, '#dashboard');
   await lobbyNews(page);
   await expect(home(page)).toHaveText('…');
-  await expect(page.locator('#screen .hm-worth-parts')).toContainText('142.398');   // coins are known at once
+  await expect(page.locator('#screen .hm-worth .hm-big')).toContainText('142.398');   // coins are known at once
   expect(await page.evaluate(() => window.MosjesSave.me().worthLog || [])).toEqual([]);
   await expect(home(page)).not.toHaveText('…', { timeout: 15000 });
   const total = await page.evaluate(() => window.MosjesWorth.of(window.MosjesSave.me()).total);

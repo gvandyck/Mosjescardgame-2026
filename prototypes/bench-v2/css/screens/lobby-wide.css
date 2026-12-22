@@ -41,6 +41,7 @@
   .hm-name-view { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
   .hm-name { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--ui-text); font: 800 20px/24px var(--font-head); cursor: pointer; text-align: right; }
   .hm-pencil { width: 30px; height: 30px; flex: none; border: 0; border-radius: 10px; background: rgba(255,255,255,.16); color: var(--ui-text); display: grid; place-items: center; cursor: pointer; }
+  .hm-hero > .deck-note { position: absolute; left: var(--home-pad, 24px); right: var(--home-pad, 24px); top: var(--home-pad, 24px); z-index: 2; }
   .hm-count { margin: 0; font: 400 14px/20px var(--font-body); color: var(--ui-support); }
   .hm-count a { font-weight: 600; color: var(--ui-text); }
   .hm-rename { display: flex; gap: 8px; justify-content: flex-end; }

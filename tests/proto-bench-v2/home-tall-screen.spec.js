@@ -26,7 +26,7 @@ const box = async (page, sel) => { const l = page.locator('#screen ' + sel).firs
 /* The sizes that make the Lobby's look: logged so before/after can be compared on the usual screens. */
 async function layout(page) {
   const out = {};
-  for (const [k, sel] of [['hero', '.hero-battle'], ['title', '.hero-big'], ['btns', '.hero-btns'], ['worth', '.dworth'], ['glory', '.dglory'], ['slab', '.dglory-slab'], ['wheel', '[data-wheel-box]']]) {
+  for (const [k, sel] of [['hero', '.hm-hero'], ['title', '.hm-title'], ['btns', '.hm-btns'], ['worth', '.hm-worth'], ['glory', '.hm-show'], ['slab', '.hm-slab'], ['wheel', '[data-wheel-box]']]) {
     const b = await box(page, sel); out[k] = b && [b.x, b.y, b.width, b.height].map(Math.round);
   }
   out.page = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
