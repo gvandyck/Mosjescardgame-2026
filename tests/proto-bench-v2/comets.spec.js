@@ -88,6 +88,11 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(tile(page, 'b').locator('.cmt-run s')).toHaveCount(2);
       await expect(tile(page, 'a').locator('.cmt-run')).toHaveCount(0);
       await expect(page.locator('#screen [data-cmt-row]')).toBeHidden();   // nothing left to place
+      /* the banner at the top is one big slab: there the comets move (Gandalf, 22 Dec: "fix animation here too") */
+      await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.slabVault.featured = 'b'; }));
+      await page.reload();
+      await expect(page.locator('#screen .slab-hero .mc.cmt .cmt-run:not(.still) s')).toHaveCount(mobile ? 36 : 72);
+      await expect(tile(page, 'b').locator('.cmt-run.still')).toHaveCount(1);
       await shot(page, 'comets-vault-' + name);
       /* the Collection draws it too */
       await page.goto(URL + '#collection');

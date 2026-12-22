@@ -498,7 +498,8 @@
         '<h2>' + esc(card(top.cardId).name) + (card(top.cardId).epithet ? ' <span>' + esc(card(top.cardId).epithet) + '</span>' : '') + '</h2>' +
         '<p class="sh-grade"><span class="num' + (top.grade === 10 ? ' slab-rainbow' : '') + '">' + esc(top.grade) + '</span>' + labelOf(top.grade) + '</p>' +
         '<div class="sh-actions"><button class="btn" data-open="' + esc(top.id) + '">View slab</button></div></div>' +
-        '<button class="sh-slab" data-open="' + esc(top.id) + '" aria-label="View this slab">' + slab(top, { width: 'var(--hero-w)' }) + '</button></section>'
+        '<button class="sh-slab" data-open="' + esc(top.id) + '" aria-label="View this slab">' + slab(top, { width: 'var(--hero-w)', comets: true })   /* one big slab: its comets move (Gandalf, 22 Dec) */
+         + '</button></section>'
       : '<section class="glass slab-hero empty"><div class="sh-text"><h2>No slabs yet</h2>' +
         '<p class="sh-sub">' + (queueOf(p).length ? 'Your first card is at the grader.' : 'Send a card to grading to see its grade.') + '</p></div></section>';
     el.innerHTML = '<div class="shell-page slabs-page">' + bar(p, 'Slab Vault', 'home') + hero +
