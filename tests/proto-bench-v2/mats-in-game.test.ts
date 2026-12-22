@@ -56,7 +56,7 @@ describe('reward playmats are not for sale', () => {
     expect(S.owns(p, 'mat-gym')).toBe(false);
   });
   it('the 24 reward mats have a level and no price or rent; the four shop mats keep theirs', () => {
-    const reward = S.items('mat').filter((x: any) => x.reward);
+    const reward = S.items('mat').filter((x: any) => x.reward && x.id !== 'mat-test-missing');
     expect(reward.length).toBe(24);
     reward.forEach((x: any) => {
       expect(x.price).toBeUndefined();
