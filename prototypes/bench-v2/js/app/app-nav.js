@@ -39,7 +39,7 @@
       const dot = a.querySelector('.nav-trades');
       if (dot && +dot.textContent === n) return;
       if (dot) dot.remove();
-      if (n) a.insertAdjacentHTML('beforeend', '<i class="mk-dot nav-trades" title="' + n + ' waiting for you">' + n + '</i>');
+      if (n) a.insertAdjacentHTML('beforeend', '<i class="mk-dot nav-trades" data-market-news title="' + n + ' waiting for you">' + n + '</i>');
     });
   }
   global.MosjesNavPaint = paintMarket;

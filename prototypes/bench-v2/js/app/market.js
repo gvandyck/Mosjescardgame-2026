@@ -79,7 +79,6 @@
     const p = Save.me(), now = board.now, offersNew = tr.offers.filter((o) => o.isNew).length;
     const today = { prime, deals: wd.deals, ends: wd.ends, now, cards: board.cards, trending: board.trending };
     const from = global.MosjesMarketFrom.items(board, sw);
-    global.MosjesTradeOffers.badge(sw, tr);
     rows = AF().rows(board.cards, AF().forSale(stock.stock, board.players, stock.loose));
     const keepY = global.scrollY;
     el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home') + tabs('market', offersNew, sw.fresh) + msg() +
@@ -102,6 +101,7 @@
     if (!board.error) U().visited(p.id, now);
     tick(el);
     const fresh = wd.deals.filter((d) => d.isNew).map((d) => d.id);
+    global.MosjesTradeOffers.badge(sw, tr, 0);   // the deals are seen on this board now: the menu drops them (22 Dec)
     if (fresh.length) M().markSeen(fresh);
     const redraw = () => renderBoard(el);
     const buy = { prime: (pr) => (pr.kind === 'trade' ? P.offer(pr) : P.buy(pr, redraw)), deal: (d) => buyDeal(d, redraw) };

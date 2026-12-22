@@ -129,6 +129,7 @@
     global.MarketService.getNews(U.lastVisit(Save.me().id)).then((n) => {
       if (Shell.current() !== 'dashboard' || n.error) return;
       const left = (t) => U.left(t - n.now), bits = [];
+      if (global.MosjesTradeOffers) global.MosjesTradeOffers.lobby(n);   // the menu's count (22 Dec)
       /* The big slabs for sale now, with the rival's clock (Gandalf, 7 Dec: "someone just put a 10/10 Coert for sale"). */
       const hot = (n.hot || []).slice(0, 1).map((o) => U.hotBar(o, n.now, 'a', 'href="#market"')).join('');
       if (n.fresh) bits.push(n.fresh + ' new on the shelf');
@@ -138,12 +139,12 @@
       if (n.newOffers) offers.push(plural(n.newOffers, 'new Trade offer', 'new Trade offers'));
       if (n.newSwaps) offers.push(n.newSwaps + ' new on Swap');
       bits.push(...offers);
-      const news = el.querySelector('[data-market-news]');
+      const news = el.querySelector('.dmarket [data-market-news]');   // not the menu's count (app-nav.js)
       if (news && bits.length) { news.innerHTML = '<b>' + bits.join(' · ') + '</b>'; news.hidden = false; news.closest('.dmarket').classList.add('is-new'); }
       /* The wide Lobby has no Market panel: new offers are a gold count on the menu's Market item, nothing else (Gandalf, 8 Dec):
          Trade offers, and on Swap the offers and answers of other players. */
       const count = (n.newOffers || 0) + (n.newSwaps || 0), tab = !news && count && el.querySelector('.dash-top .dnav a[href="#market"]');
-      if (tab && !tab.querySelector('.mk-dot')) { tab.insertAdjacentHTML('beforeend', ' <i class="mk-dot" data-market-news>' + count + '</i>'); tab.title = offers.join(' · '); }
+      if (tab) tab.title = offers.join(' · ');   // the count itself is the menu badge (js/app/app-nav.js, 22 Dec)
       const top = el.querySelector('[data-market-banners]');
       if (!top) return;
       top.innerHTML = global.MosjesChallenge.bar(Save.me()) + traderBar() + hot +

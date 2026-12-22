@@ -315,11 +315,10 @@ test.describe('desktop 1920x1080', () => {
     expect(+(await dot.textContent())).toBe(await page.evaluate(async () => (await window.MarketService.getTradeOffers()).offers.filter((o) => o.isNew).length));
     await go(page, 'market-trades');
     await expect(page.locator('#screen .mk-trades')).toBeVisible();
-    const waiting = await page.locator('#screen .mk-trade').count();
     await go(page, 'dashboard');
     await expect(page.locator('#screen .mk-banners')).toBeVisible();
     await page.waitForTimeout(500);   // the news arrives after the screen
-    await expect(page.locator('#screen .dash-top .dnav a[href="#market"] .nav-trades')).toHaveText(String(waiting));   // 22 Dec: the menu shows what waits for you, seen or not
+    await expect(page.locator('#screen .dash-top .dnav a[href="#market"] .nav-trades')).toHaveCount(0);   // 22 Dec: seen on Trades, so the menu count is gone
     expect(errors).toEqual([]);
   });
 });

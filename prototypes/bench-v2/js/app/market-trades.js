@@ -61,12 +61,25 @@
     return true;
   }
   /* Offers waiting for you: Swap offers on your slabs, counters you still answer, and today's Trade offers. The menu's Market item shows it. */
-  function badge(sw, tr) {
-    const mine = (sw.mine || []).reduce((a, p) => a + p.offers.length, 0), back = (sw.offers || []).filter((o) => o.turn === 'from').length;
-    global.MosjesTradesBadge = mine + back + ((tr && tr.offers) || []).length;
+  /* Gandalf, 22 Dec: only what is waiting for him and not yet seen or answered. Swap offers on his slabs, counters to answer,
+     Trade offers and the Daily Deals (the board marks them seen, `deals` is its count, kept for the other screens). */
+  const PARTS = { mine: 0, back: 0, trade: 0, deals: 0 };
+  function paint() {
+    global.MosjesTradesBadge = PARTS.mine + PARTS.back + PARTS.trade + PARTS.deals;
     if (global.MosjesNavPaint) global.MosjesNavPaint();
   }
-  global.MosjesTradeOffers = { block, act, offer, badge, seen: (r) => { const f = r.offers.filter((o) => o.isNew).map((o) => o.id); if (f.length) M().markSeen(f); } };
+  function badge(sw, tr, deals) {
+    if (sw) {
+      PARTS.mine = (sw.mine || []).reduce((a, p) => a + p.offers.filter((o) => o.isNew).length, 0);
+      PARTS.back = (sw.offers || []).filter((o) => o.turn === 'from' && o.askNew).length;
+    }
+    if (tr) PARTS.trade = (tr.offers || []).filter((o) => o.isNew).length;
+    if (deals != null) PARTS.deals = deals;
+    paint();
+  }
+  /* The Lobby's news (js/app/dashboard.js): the same things counted since the last visit, for the menu before any Market screen. */
+  function lobby(n) { PARTS.mine = n.newSwaps || 0; PARTS.trade = n.newOffers || 0; PARTS.deals = n.newDeals || 0; PARTS.back = 0; paint(); }
+  global.MosjesTradeOffers = { block, act, offer, badge, lobby, seen: (r) => { const f = r.offers.filter((o) => o.isNew).map((o) => o.id); if (f.length) M().markSeen(f); } };
 
   const KIND = { quick: 'Sold to the Market', market: 'Bought from the Market', deal: 'Daily Deal', listing: 'Player sale', trade: 'Trade' };
   async function renderHistory(el, quiet) {

@@ -146,12 +146,17 @@
     el.innerHTML = page(X().msg() + (d.error ? '<p class="mk-msg">' + esc(d.error) + '</p>' : '') +
       '<button class="btn big' + (d.mine.length || d.fresh ? '' : ' primary') + '" data-up>Put up for trade</button>' +
       offersBlock(d.mine) + T().block(tr, p, now) + newsBlock(d.news) + upBlock(d.posts) + yoursBlock(d.mine, d.offers), d.fresh + tradeNew);
-    global.MosjesTradeOffers.badge(d, tr);
     const fresh = d.news.filter((n) => n.isNew).map((n) => n.id)
       .concat(...d.mine.map((p) => p.offers.filter((o) => o.isNew).map((o) => global.MosjesSwap.seenKey(o))))
       .concat(d.offers.filter((o) => o.askNew).map((o) => K().askKey(o)));
     if (fresh.length) M().markSeen(fresh);
     T().seen(tr);
+    /* Seen here, so the menu drops them too: nothing new is left to count on this page. */
+    d.news.forEach((n) => { n.isNew = false; });
+    d.mine.forEach((p) => p.offers.forEach((o) => { o.isNew = false; }));
+    d.offers.forEach((o) => { o.askNew = false; });
+    tr.offers.forEach((o) => { o.isNew = false; });
+    T().badge(d, tr, null);
     el.onclick = async (ev) => {
       if (await T().act(ev, tr, () => render(el, true))) return;
       click(el, d, ev);
