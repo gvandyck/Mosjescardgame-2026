@@ -24,6 +24,12 @@ module.exports = {
     'RewriteRule ^prototypes/bench-v2/(.+)$ /MCG/$1 [R=302,L]',
     'RewriteRule ^(?:index\\.html)?$ /MCG/ [R=302,L]',
     'RewriteRule ^(assets/.+)$ /MCG/$1 [R=302,L]']),
+  /* /MCG/ once it only hands over (22 Dec 2026): its own small files, every page address shows index.html (move.js takes
+     the path along), anything else (pictures, scripts an old tab still asks for) goes on to mosjes.nl. */
+  handOver: () => NO_STORE + rules([
+    'RewriteRule ^(?:index\\.html|js/move/[^/]+\\.js|version\\.json|sw\\.js|robots\\.txt)?$ - [L]',
+    'RewriteRule ^(?:[^.]*|.+\\.html)$ index.html [L]',
+    'RewriteRule ^(.+)$ https://mosjes.nl/$1 [R=302,L]']),
   /* /mcg/ and /Mcg/. */
   otherCase: () => NO_STORE + rules(['RewriteRule ^(.*)$ /MCG/$1 [R=302,L]']),
   /* mosjes.nl (docs/proto-bench-v2/MOSJES-NL-PLAN.md): one site only, so www and http:// go to https://mosjes.nl (a browser keeps

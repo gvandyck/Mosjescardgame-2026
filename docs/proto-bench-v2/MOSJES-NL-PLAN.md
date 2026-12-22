@@ -3,9 +3,10 @@
 **Live since 22 Dec 2026 00:00** (release A and B done; the game is at mosjes.nl, /MCG/ hands players over).
 
 **Freeing the space (Gandalf, 22 Dec):** the old folder `/Mosjescardgame/` keeps only its forward files (`dist-short/old/`:
-.htaccess, index.html, robots.txt, sw.js); its 74 MB game copy is removed by the deploy. **/MCG/ keeps the game until 5 Jan
-2027**: players whose last change never reached the save still send it from there (move.js waits for it). On 5 Jan /MCG/
-gets only the forward too; it keeps forwarding for good.
+.htaccess, index.html, robots.txt, sw.js); its 74 MB game copy is removed by the deploy. **/MCG/:** first kept the game until 5 Jan
+2027 (players whose last change never reached the save could still send it from there). Later on 22 Dec Gandalf chose to stop
+now: with `move` on, /MCG/ gets only `dist-short/mcg/` (index.html with move.js `data-wait="no"`, version.json, sw.js, an
+.htaccess that sends other files on to mosjes.nl). It keeps forwarding for good. The /mcg-test/ rehearsal is no longer uploaded.
 
 Plan, 21 Dec 2026. Gandalf bought mosjes.nl (Vedaweb, same hosting package as eightytwenty.nl)
 and asked to move the game there, keeping the cert numbers, the No. 1s and the Market alive.

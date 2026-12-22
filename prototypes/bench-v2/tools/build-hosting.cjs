@@ -84,4 +84,6 @@ if (domain.move) makeDomain.handOver(path.join(SHORT, 'game'), domain);
 stampVersion(DIST, path.join(DIST, 'prototypes/bench-v2'));
 stampVersion(path.join(DOMAIN, 'site'), path.join(DOMAIN, 'site'));
 stampVersion(path.join(SHORT, 'game'), path.join(SHORT, 'game'));
+/* With "move" on, /MCG/ gets only the hand-over (dist-short/mcg/, 22 Dec 2026); the deploy uploads it instead of the game. */
+if (domain.move) makeDomain.handOverOnly(path.join(SHORT, 'game'), path.join(SHORT, 'mcg'), domain);
 console.log('Bench hosting build: ' + found.size + ' assets (' + (bytes / 1048576).toFixed(1) + ' MB) → ' + path.relative(ROOT, DIST));

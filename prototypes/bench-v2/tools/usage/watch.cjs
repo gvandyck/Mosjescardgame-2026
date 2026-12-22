@@ -16,7 +16,7 @@ const { open } = require('../push/firestore.cjs');
 const Monitoring = require('./monitoring.cjs');
 const { verdict, headline, over } = require('./limits.cjs');
 
-const SUBJECT = 'https://eightytwenty.nl/Mosjescardgame/';
+const SUBJECT = 'https://mosjes.nl/';
 const HOUR = 3600000;
 const NAMES = { reads: 'Reads', writes: 'Writes', deletes: 'Deletes' };
 
