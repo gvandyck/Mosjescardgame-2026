@@ -25,42 +25,48 @@
       (why ? '<p class="mk-warn">' + esc(why) + '</p>' : '') +
       '<div class="row"><button class="btn link big" data-decline="' + esc(o.id) + '">Decline</button><button class="btn big" data-accept="' + esc(o.id) + '"' + (why ? ' disabled' : '') + '>Accept</button></div></article>';
   }
-  async function renderTrades(el) {
-    el.innerHTML = '<div class="shell-page market-page">' + X().bar('Trade offers', 'market', 'Back to the Market board') + '<p class="mk-loading">Loading…</p></div>';
-    const r = await M().getTradeOffers();
-    if (Shell.current() !== 'market-trades') return;
-    const p = Save.me(), now = M().now();
-    el.innerHTML = '<div class="shell-page market-page">' + X().bar('Trade offers', 'market', 'Back to the Market board') + X().tabs('market-trades', 0) + X().msg() +
-      (r.offers.length ? '<div class="mk-trades">' + r.offers.map((o) => offer(o, p, now)).join('') + '</div>'
-        : '<section class="glass mk-empty-box"><h2>No offers right now</h2><p>New offers come every day. You need at least one slab in your vault that is not listed.</p></section>') + '</div>';
-    X().ui.msg = '';
-    const fresh = r.offers.filter((o) => o.isNew).map((o) => o.id);
-    if (fresh.length) M().markSeen(fresh);
-    el.onclick = async (ev) => {
-      const b = ev.target.closest('[data-go],[data-accept],[data-decline],[data-lookgive],[data-lookget]');
-      if (!b) return;
-      if (b.dataset.go) return Shell.go(b.dataset.go);
-      const o = r.offers.find((x) => x.id === (b.dataset.accept || b.dataset.decline || b.dataset.lookgive || b.dataset.lookget));
-      if (b.dataset.lookgive) {
-        const give = p.slabs.find((s) => s.id === o.ask) || { cardId: o.askCard, grade: o.askGrade, finish: o.askFinish };
-        return global.MosjesMarketLook.open(give, { title: 'You give', who: 'from your vault', price: o.askNow, priceLabel: 'Sells for' });
-      }
-      if (b.dataset.lookget) {
-        return global.MosjesMarketLook.open(o.get, { title: 'You get', who: 'from the Market', price: o.getNow, priceLabel: 'Sells for', note: o.coins ? 'Plus ' + U().num(o.coins) + ' coins.' : '' });
-      }
-      if (b.dataset.decline) {
-        const yes = await global.MosjesConfirm.open({ title: 'Decline this offer?', html: '<p>It goes away for good.</p>', ok: 'Decline', cancel: 'Keep it' });
-        if (!yes) return;
-        await M().declineTrade(o.id); X().say('Offer declined.'); return renderTrades(el);
-      }
-      const yes = await global.MosjesConfirm.open({ title: 'Accept this trade?', ok: 'Accept trade',
-        html: '<p>Your ' + esc(U().cardName(o.askCard)) + ' ' + esc(o.askGrade) + ' goes to the Market. You get ' + esc(U().cardName(o.get.cardId)) + ' ' + esc(o.get.grade) + (o.coins ? ' and ' + U().coins(o.coins) : '') + '.</p>' });
-      if (!yes) return;
-      const res = await M().acceptTrade(o.id);
-      X().say(res.error || 'Traded! The new slab is in your Slab Vault.');
-      renderTrades(el);
-    };
+  /* Gandalf, 22 Dec: Swap and Trade offers are one tab, "Trades". The Trade offers are a block on that page (js/app/swap-screen.js):
+     block() draws them, act() answers a tap (Accept / Decline / Look closer) and returns true when it was one of theirs. */
+  function block(r, p, now) {
+    if (!r || !r.offers || !r.offers.length) return '';
+    return '<h2 class="mk-trades-h">Trade offers <small>' + r.offers.length + '</small></h2><div class="mk-trades">' + r.offers.map((o) => offer(o, p, now)).join('') + '</div>';
   }
+  async function act(ev, r, redraw) {
+    const b = ev.target.closest('[data-accept],[data-decline],[data-lookgive],[data-lookget]');
+    if (!b) return false;
+    const p = Save.me();
+    const o = r.offers.find((x) => x.id === (b.dataset.accept || b.dataset.decline || b.dataset.lookgive || b.dataset.lookget));
+    if (!o) return true;
+    if (b.dataset.lookgive) {
+      const give = p.slabs.find((s) => s.id === o.ask) || { cardId: o.askCard, grade: o.askGrade, finish: o.askFinish };
+      global.MosjesMarketLook.open(give, { title: 'You give', who: 'from your vault', price: o.askNow, priceLabel: 'Sells for' });
+      return true;
+    }
+    if (b.dataset.lookget) {
+      global.MosjesMarketLook.open(o.get, { title: 'You get', who: 'from the Market', price: o.getNow, priceLabel: 'Sells for', note: o.coins ? 'Plus ' + U().num(o.coins) + ' coins.' : '' });
+      return true;
+    }
+    if (b.dataset.decline) {
+      const yes = await global.MosjesConfirm.open({ title: 'Decline this offer?', html: '<p>It goes away for good.</p>', ok: 'Decline', cancel: 'Keep it' });
+      if (!yes) return true;
+      await M().declineTrade(o.id); X().say('Offer declined.'); redraw();
+      return true;
+    }
+    const yes = await global.MosjesConfirm.open({ title: 'Accept this trade?', ok: 'Accept trade',
+      html: '<p>Your ' + esc(U().cardName(o.askCard)) + ' ' + esc(o.askGrade) + ' goes to the Market. You get ' + esc(U().cardName(o.get.cardId)) + ' ' + esc(o.get.grade) + (o.coins ? ' and ' + U().coins(o.coins) : '') + '.</p>' });
+    if (!yes) return true;
+    const res = await M().acceptTrade(o.id);
+    X().say(res.error || 'Traded! The new slab is in your Slab Vault.');
+    redraw();
+    return true;
+  }
+  /* Offers waiting for you: Swap offers on your slabs, counters you still answer, and today's Trade offers. The menu's Market item shows it. */
+  function badge(sw, tr) {
+    const mine = (sw.mine || []).reduce((a, p) => a + p.offers.length, 0), back = (sw.offers || []).filter((o) => o.turn === 'from').length;
+    global.MosjesTradesBadge = mine + back + ((tr && tr.offers) || []).length;
+    if (global.MosjesNavPaint) global.MosjesNavPaint();
+  }
+  global.MosjesTradeOffers = { block, act, offer, badge, seen: (r) => { const f = r.offers.filter((o) => o.isNew).map((o) => o.id); if (f.length) M().markSeen(f); } };
 
   const KIND = { quick: 'Sold to the Market', market: 'Bought from the Market', deal: 'Daily Deal', listing: 'Player sale', trade: 'Trade' };
   async function renderHistory(el, quiet) {
@@ -84,6 +90,7 @@
     };
   }
 
-  Shell.route('market-trades', { render: renderTrades, needsPlayer: true });
+  /* The old tab's address lands on Trades (Gandalf, 22 Dec: keep old links working). */
+  Shell.route('market-trades', { render: () => Shell.go('market-swap'), needsPlayer: true });
   Shell.route('market-history', { render: renderHistory, needsPlayer: true });
 })(window, window.Shell, window.MosjesSave);

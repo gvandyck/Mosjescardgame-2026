@@ -133,20 +133,29 @@
     return { s: o && W().things(o)[+i], who: o && 'offered by ' + o.fromName };
   }
 
+  /* "Trades" (Gandalf, 22 Dec): Swap and Trade offers on one page. Offers you received come first (Swap offers on your slabs,
+     then the Trade offers from the Market), then what others put up and what you have up. */
   async function render(el, quiet) {
-    const page = (inner, dot) => '<div class="shell-page market-page swap-page">' + X().bar('Market', 'home') + X().tabs('market-swap', 0, dot) + inner + '</div>';
+    const T = () => global.MosjesTradeOffers;
+    const page = (inner, dot) => '<div class="shell-page market-page swap-page">' + X().bar('Trades', 'home') + X().tabs('market-swap', 0, dot) + inner + '</div>';
     if (!quiet) el.innerHTML = page('<p class="mk-loading">Loading…</p>', 0);
-    const d = await M().getSwaps();
+    const [d, tr] = await Promise.all([M().getSwaps(), M().getTradeOffers()]);
     if (Shell.current() !== 'market-swap') return;
     X().live('market-swap', () => render(el, true));
+    const p = Save.me(), now = M().now(), tradeNew = tr.offers.filter((o) => o.isNew).length;
     el.innerHTML = page(X().msg() + (d.error ? '<p class="mk-msg">' + esc(d.error) + '</p>' : '') +
       '<button class="btn big' + (d.mine.length || d.fresh ? '' : ' primary') + '" data-up>Put up for trade</button>' +
-      offersBlock(d.mine) + newsBlock(d.news) + upBlock(d.posts) + yoursBlock(d.mine, d.offers), 0);
+      offersBlock(d.mine) + T().block(tr, p, now) + newsBlock(d.news) + upBlock(d.posts) + yoursBlock(d.mine, d.offers), d.fresh + tradeNew);
+    global.MosjesTradeOffers.badge(d, tr);
     const fresh = d.news.filter((n) => n.isNew).map((n) => n.id)
       .concat(...d.mine.map((p) => p.offers.filter((o) => o.isNew).map((o) => global.MosjesSwap.seenKey(o))))
       .concat(d.offers.filter((o) => o.askNew).map((o) => K().askKey(o)));
     if (fresh.length) M().markSeen(fresh);
-    el.onclick = (ev) => click(el, d, ev);
+    T().seen(tr);
+    el.onclick = async (ev) => {
+      if (await T().act(ev, tr, () => render(el, true))) return;
+      click(el, d, ev);
+    };
   }
 
   let busy = false;

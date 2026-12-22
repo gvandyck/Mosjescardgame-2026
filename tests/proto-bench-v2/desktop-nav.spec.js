@@ -18,7 +18,7 @@ async function seeded(page) {
   });
   return errors;
 }
-const marked = (page) => page.evaluate(() => [...document.querySelectorAll('.dash-top [aria-current=page]')].map((e) => (e.matches('.who') ? 'Profile' : e.textContent)));
+const marked = (page) => page.evaluate(() => [...document.querySelectorAll('.dash-top [aria-current=page]')].map((e) => (e.matches('.who') ? 'Profile' : e.textContent.replace(/\d+$/, ''))));   // the count (Shop packs, Market trades) is not the name
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 test('The top menu is on every main screen, marks the page, and nothing scrolls sideways', async ({ page }) => {

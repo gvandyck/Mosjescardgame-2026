@@ -19,7 +19,8 @@
     return global.MosjesHead.bar({ title: heading, back: back === 'home' ? 'dashboard' : back, cls: 'slab-bar mk-bar', coins: Save.me().coins });
   }
   function tabs(here, offersNew, swapsNew) {
-    const t = [['market', 'Board'], ['market-swap', 'Swap' + (swapsNew ? ' <i class="mk-dot">' + swapsNew + '</i>' : '')], ['market-trades', 'Trade offers' + (offersNew ? ' <i class="mk-dot">' + offersNew + '</i>' : '')], ['market-history', 'Sales'], ['trader', 'Daggoe']];   // Daggoe Van Obby, the Weekend Trader (#trader): a tab too (Gandalf, 20 Dec)
+    const newN = (offersNew || 0) + (swapsNew || 0);   // one tab for Swap and Trade offers, "Trades" (Gandalf, 22 Dec)
+    const t = [['market', 'Board'], ['market-swap', 'Trades' + (newN ? ' <i class="mk-dot">' + newN + '</i>' : '')], ['market-history', 'Sales'], ['trader', 'Daggoe']];   // Daggoe Van Obby, the Weekend Trader (#trader): a tab too (Gandalf, 20 Dec)
     return '<nav class="mk-tabs" aria-label="Market">' + t.map(([r, l]) => '<a class="chip' + (r === here ? ' on' : '') + '" href="#' + r + '"' + (r === here ? ' aria-current="page"' : '') + '>' + l + '</a>').join('') + '</nav>';
   }
   function trendBanner(t, now) {
@@ -78,6 +79,7 @@
     const p = Save.me(), now = board.now, offersNew = tr.offers.filter((o) => o.isNew).length;
     const today = { prime, deals: wd.deals, ends: wd.ends, now, cards: board.cards, trending: board.trending };
     const from = global.MosjesMarketFrom.items(board, sw);
+    global.MosjesTradeOffers.badge(sw, tr);
     rows = AF().rows(board.cards, AF().forSale(stock.stock, board.players, stock.loose));
     const keepY = global.scrollY;
     el.innerHTML = '<div class="shell-page market-page">' + bar('Market', 'home') + tabs('market', offersNew, sw.fresh) + msg() +

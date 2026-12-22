@@ -28,7 +28,21 @@
       if (dot) dot.remove();
       a.insertAdjacentHTML('beforeend', count(n));
     });
+    paintMarket();
   }
+  /* Offers waiting for you (Gandalf, 22 Dec): a gold count on Market in both menus. Set by Trades and the Market board. */
+  const trades = () => +global.MosjesTradesBadge || 0;
+  function paintMarket() {
+    const n = trades();
+    global.document.querySelectorAll('.dnav a[href="#market"]').forEach((a) => {
+      if (a.querySelector('.mk-dot:not(.nav-trades)')) return;   // the Lobby's own count (dashboard.js) is already there
+      const dot = a.querySelector('.nav-trades');
+      if (dot && +dot.textContent === n) return;
+      if (dot) dot.remove();
+      if (n) a.insertAdjacentHTML('beforeend', '<i class="mk-dot nav-trades" title="' + n + ' waiting for you">' + n + '</i>');
+    });
+  }
+  global.MosjesNavPaint = paintMarket;
   let due = false;
   function later() {
     if (due) return;
