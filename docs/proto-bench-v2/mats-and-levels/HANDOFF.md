@@ -25,7 +25,6 @@ If Gandalf opens the chats himself, each one reads this file and he adds "You ar
    and keep the rules of its `docs/proto-bench-v2/no-card-borders/HANDOFF.md`. Work branch: `feature/mats-and-levels`.
 2. Add these stubs with their final names, so nobody waits for another chat:
    - `MosjesFlexShop.grant(p, id)`: gives an item for free. C fills it in, D calls it.
-   - `MosjesPics.matReady(id)`: true when the mat has its art file. B fills it in, C and D call it.
    - `MosjesSinks.levelTrack`: the reward table below, in a new file `js/app/level-track-config.js`.
 3. Then start A, B, C and D from that commit.
 
@@ -45,34 +44,36 @@ C and D share `sinks-config.js`, each only their own part.
 ---
 
 ## The 24 final mats and the reward track (levels 5 to 50)
+All 24 mats use the Place art that is already in the repo. No new art is needed.
+
 **Odd levels give a mat, even levels give coins, round levels give Duure packs.** The free booster at every level-up stays.
 
-| Level | Mat | id | Art |
-|---|---|---|---|
-| 5 | De Daken | `mat-daken` | ready (Place) |
-| 7 | Circuit Zandvoort | `mat-zandvoort` | ready (Place) |
-| 9 | Punto Banco | `mat-punto-banco` | ready (Place) |
-| 11 | Zo is Natuur | `mat-natuur` | ready (Place) |
-| 13 | Ronnie's Kitchen | `mat-keuken` (exists) | ready (Place) |
-| 15 | Youri's Woonkamer | `mat-youri` | ready (Place) |
-| 17 | Gym | `mat-gym` (exists) | ready (Place) |
-| 19 | De Cockpit | `mat-cockpit` | ready (Place) |
-| 21 | Silverstone | `mat-silverstone` | ready (Place) |
-| 23 | Orange Roots | `mat-roots` | Gandalf makes it |
-| 25 | Glowing Sea | `mat-glowing-sea` | Gandalf makes it |
-| 27 | Burning Sky | `mat-burning-sky` | Gandalf makes it |
-| 29 | Crystals | `mat-crystals` | Gandalf makes it |
-| 31 | Snow Valley | `mat-snow-valley` | Gandalf makes it |
-| 33 | Star Valley | `mat-star-valley` | Gandalf makes it |
-| 35 | Fire Swirl | `mat-fire-swirl` | Gandalf makes it |
-| 37 | Red Tree | `mat-red-tree` | Gandalf makes it |
-| 39 | Manta Sea | `mat-manta-sea` | Gandalf makes it |
-| 41 | Lightning | `mat-lightning` | Gandalf makes it |
-| 43 | Red Skyline | `mat-red-skyline` | Gandalf makes it |
-| 45 | Night Wave | `mat-night-wave` | Gandalf makes it |
-| 47 | Dragon in Waves | `mat-dragon-waves` | Gandalf makes it |
-| 49 | Red Leaf Dragon | `mat-leaf-dragon` | Gandalf makes it |
-| 50 | Overgrown City | `mat-overgrown-city` | Gandalf makes it |
+| Level | Mat | id |
+|---|---|---|
+| 5 | De Daken | `mat-daken` |
+| 7 | Circuit Zandvoort | `mat-zandvoort` |
+| 9 | Punto Banco | `mat-punto-banco` |
+| 11 | Zo is Natuur | `mat-natuur` |
+| 13 | Ronnie's Kitchen | `mat-keuken` (exists) |
+| 15 | Youri's Woonkamer | `mat-youri` |
+| 17 | Gym | `mat-gym` (exists) |
+| 19 | De Cockpit | `mat-cockpit` |
+| 21 | Silverstone | `mat-silverstone` |
+| 23 | Perron | `mat-perron` |
+| 25 | Obby keuken | `mat-obby-keuken` |
+| 27 | Rugby Training | `mat-rugby` |
+| 29 | Eendjes Voeren | `mat-eendjes` |
+| 31 | Pre-order Market | `mat-preorder` |
+| 33 | Terras Aad | `mat-terras-aad` |
+| 35 | De Box | `mat-box` |
+| 37 | Bank Chilling | `mat-bank` (exists) |
+| 39 | Homeschool | `mat-homeschool` |
+| 41 | #Woonkamer | `mat-woonkamer` (exists) |
+| 43 | Het Podium | `mat-podium` (exists) |
+| 45 | Arcade | `mat-arcade` (exists) |
+| 47 | Obby #1 | `mat-obby-1` |
+| 49 | Dooie Boel | `mat-dooie-boel` |
+| 50 | Obby #2 | `mat-obby-2` |
 
 | Level | Coins or packs |
 |---|---|
@@ -82,7 +83,7 @@ C and D share `sinks-config.js`, each only their own part.
 | 42, 44, 46, 48 | 2,000 coins each |
 | 10 / 20 / 30 / 40 / 50 | 1 / 2 / 3 / 4 / 5 Duure packs (50 also gives its mat) |
 
-That is 21,000 coins and 15 Duure packs over the whole track. Coins at a level-up are new: the old rule was "level-up pays
+Without counting the 2,000 for mats you already bought, that is 21,000 coins and 15 Duure packs over the whole track. Coins at a level-up are new: the old rule was "level-up pays
 no coins". Gandalf changed that on 22 Dec, so update the comments and tests that say otherwise.
 
 ---
@@ -107,7 +108,7 @@ The exact values are in the CSS at the bottom of this file. In words:
 - While choosing a target: both mats go darker, tiles you can't pick go darker but not see-through.
 - Put new colours in tokens in `mosjes-ui.css`.
 
-Until B has files, use the old Place art. Check: 1920x1080 and 1280x800, a real target pick, dragging to an empty Bank slot,
+Until B has files, use the old Place art. The pictures on the canvas pages with nature, city and dragon mats are **not** in this plan. Check: 1920x1080 and 1280x800, a real target pick, dragging to an empty Bank slot,
 2 attacks + ability + Retreat (the Attacks panel must not go behind the hand), reduced motion, `no-card-rings.spec.js`.
 
 ---
@@ -115,7 +116,7 @@ Until B has files, use the old Place art. Check: 1920x1080 and 1280x800, a real 
 ## Chat B: mat artwork
 1. Write `tools/make-mat-art.cjs`: it cuts a mat from a source picture and writes `assets/mat-art/<id>.webp`, **1400 x 408** (plus 2800 x 816
    when the source is wide enough). Never enlarge a small source to fill the 2800 version.
-2. Cut the 9 Place mats, full width, with the middle of the strip at this height of the picture (0 = top, 1 = bottom):
+2. Cut all 24 mats, full width, with the middle of the strip at this height of the picture (0 = top, 1 = bottom):
 
 | id | Source in `assets/place-art/` | Middle |
 |---|---|---|
@@ -128,28 +129,41 @@ Until B has files, use the old Place art. Check: 1920x1080 and 1280x800, a real 
 | `mat-gym` | Place The Gym.jpeg | 0.36 |
 | `mat-cockpit` | De Cockpit.jpeg | 0.42 |
 | `mat-silverstone` | Silverstone arcade.jpeg | 0.56 |
+| `mat-perron` | Perron.jpeg | 0.52 |
+| `mat-obby-keuken` | Obby keuken.jpeg | 0.37 |
+| `mat-rugby` | Rugby Training.jpeg | 0.53 |
+| `mat-eendjes` | ../piecie-art/Eendjes voeren.jpeg | 0.45 |
+| `mat-preorder` | Pre-order Market.jpeg | 0.27 |
+| `mat-terras-aad` | Terras Aad.jpeg | 0.55 |
+| `mat-box` | De box.jpeg | 0.25 |
+| `mat-bank` | place-bank.jpeg | 0.55 |
+| `mat-homeschool` | Homeschool.jpeg | 0.33 |
+| `mat-woonkamer` | place-Woonkamer.png | 0.33 |
+| `mat-podium` | Het Podium.jpeg | 0.67 |
+| `mat-arcade` | Place-Arcade.jpeg | 0.74 |
+| `mat-obby-1` | Obby 1.jpeg | 0.60 |
+| `mat-dooie-boel` | Dooie Boel.jpeg | 0.42 |
+| `mat-obby-2` | Obby 2.jpeg | 0.50 |
 
-3. Also cut the mats that stay in the shop: Arcade 0.74, Woonkamer 0.33, Het Podium 0.67, Bank Chilling 0.55. Bank Chilling has a white
-   edge: use only 13.5% to 86% of its width.
-4. `pics.js`: a mat now draws its own file from `assets/mat-art/`, no longer the Place card's art. `matReady(id)` = the file is there
-   (from a generated list, not by trying to load it).
-5. The other 15 mats: **don't use pictures from the canvas**. They belong to other Midjourney users. Gandalf makes his own versions (his prompts: `MIDJOURNEY-PROMPTS.md`)
-   and puts them in `assets/mat-art/source/<id>.png`. Your tool picks them up by itself. Until then they are not ready.
-6. Tell Gandalf which sources are too small. Gym and Zo is Natuur are only 512 px wide.
+3. Bank Chilling has a white edge: use only 13.5% to 86% of its width.
+4. `pics.js`: a mat now draws its own file from `assets/mat-art/`, no longer the whole Place card art.
+5. Use only these pictures. Don't take art from the canvas and don't make or download new art.
+6. Seven sources are only 512 px wide and will look a bit soft: De Box, Eendjes Voeren, Gym, Arcade, Bank Chilling, #Woonkamer and Zo is Natuur.
+   Show Gandalf those seven at full size, so he can decide if he wants better art later.
 
 ---
 
 ## Chat C: mats in the game
-- Add the new mats to `flex.items`, each with `reward: true` and no price. They are not for sale: the Looks page shows them as
+- Add the 18 new mats to `flex.items`, each with `reward: true` and no price. They are not for sale: the Looks page shows them as
   "Level 23" until you have them.
 - `grant(p, id)`: puts it in `p.flex.own`, free, once. No ledger line, because no coins move.
 - **Playmats open at level 5** (was 30): `minLevel` and `unlocks.playmats`, because the first reward mat comes at 5.
-- Gym and Ronnie's Kitchen were for sale or for rent and are now rewards. Take them out of the shop. Who bought Gym keeps it, and gets its
-  10,000 coins back when they reach level 17. Who rents the Kitchen keeps it until the paid week ends, then the rent stops.
-- Arcade, Bank Chilling, Woonkamer and Het Podium stay in the shop as they are.
+- **The 6 mats that are in the shop now stay there**, same price or rent (Gym, Arcade, Bank Chilling, #Woonkamer, Het Podium, Ronnie's Kitchen).
+  So you can pay to have one early, or wait and get it free at its level.
+- Already bought a mat when you reach its level? Then you get 2,000 coins instead. If you rent it, it becomes yours and the rent stops.
 - `firestore.rules`: add the new ids to `flexLook`. Watch the 1000-expression limit, and keep `flex-rules-sync.test.ts` green.
   **The rules must go live before the game does**, or wearing a new mat is refused. Put that in the release steps.
-- Tests: grant twice gives one mat, a reward mat can't be bought, a mat that isn't ready can't be worn, a friend sees your mat.
+- Tests: grant twice gives one mat, a reward-only mat can't be bought, a bought mat gives 2,000 coins at its level, a rented mat becomes yours, a friend sees your mat.
 
 ---
 
@@ -193,7 +207,6 @@ Aim for a normal active day of a normal player (the middle one, not the top one)
   never paid twice, also not on two devices or after a reload.
 - Players who are already past a level get those rewards too. The new curve also moves people up, so they get several at once.
   **First do a dry run on the copy** and show per player how many boosters, coins, Duure packs and mats they would get. If it is a lot, say so.
-- A mat that isn't ready yet: the level still counts, the mat is **kept for the player** and given by itself when the art is there. Show it as "Coming soon".
 - Coins get their own ledger reason, `level`.
 
 ### 4. Screens (the game's own style, no hard borders, no black fills)
@@ -201,7 +214,7 @@ Aim for a normal active day of a normal player (the middle one, not the top one)
   Mats show as a wide picture, coins and packs as small lines. Three looks: got it, next one (with "1,200 XP to go"), later (darker).
 - **Level-up screen**: show the mat large, with "Use this playmat" next to "Nice". Several levels at once = one screen with everything you got.
 - Play screen: the XP line says what is next, for example "Level 7: Circuit Zandvoort".
-- Tests: the curve, no level lost, every reward once, catching up over several levels, a mat that isn't ready, a save from before this change.
+- Tests: the curve, no level lost, every reward once, catching up over several levels, a save from before this change.
 
 ---
 
@@ -262,5 +275,5 @@ The canvas calls the plane `#mt .pl` and a mat `.m`. Use the game's own names. `
 #app.desk .tile .trait.off, #app.desk .tile .trait.off b { color: var(--ui-muted); }
 #app.desk .tile:has(.trait) .tart::after { background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, transparent 18%, transparent 30%, rgba(0,0,0,.72) 52%, rgba(0,0,0,.94) 100%); }
 ```
-Ability label: `--ui-boost`. Synergy label: `--ui-accent`. Very bright mats (Snow Valley, Star Valley) and very red ones (Ronnie's Kitchen, Red Tree)
-get an extra `filter: brightness(.72) saturate(.8)`.
+Ability label: `--ui-boost`. Synergy label: `--ui-accent`. Very red or busy mats (Ronnie's Kitchen, Silverstone,
+Pre-order Market) and Bank Chilling get an extra `filter: brightness(.72) saturate(.8)`.
