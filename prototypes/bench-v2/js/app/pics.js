@@ -101,5 +101,8 @@
   /* Picture and name on the VS splash; side is 'you' or 'them'. */
   const who = (i, name, side) => '<span class="vs-who ' + side + '">' + seat(i, name, 'av-vs') + '<b>' + esc(name) + '</b></span>';
 
-  global.MosjesPics = { art, html, mine, friend, seat, mat, who, refresh };
+  /* STUB (lead, step 0): chat B fills this in. True when the mat has its art file in assets/mat-art/. */
+  function matReady() { return false; }
+
+  global.MosjesPics = { art, html, mine, friend, seat, mat, who, refresh, matReady };
 })(window, window.MosjesSave);

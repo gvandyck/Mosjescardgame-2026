@@ -87,4 +87,6 @@
   const slots = (p) => items('vitrine').reduce((n, x) => (has(p, x.id) ? Math.max(n, x.slots) : n), BASE_SLOTS);
 
   g.MosjesFlexShop = { item, items, owns, rented, has, rentPrice, featured, state, get, equip, worn, slots };
+  /* STUB (lead, step 0): chat C fills this in. Gives a reward item free, once. Returns false until built. */
+  g.MosjesFlexShop.grant = function grant() { return false; };
 })(typeof window !== 'undefined' ? window : globalThis);
