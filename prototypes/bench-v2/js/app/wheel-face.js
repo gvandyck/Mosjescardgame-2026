@@ -62,11 +62,14 @@
     const side = ready
       ? '<button class="btn big wheel-go" data-wheel-spin>' + (own ? 'Spin' : 'Extra spin') + '</button>'
       : '<p class="wheel-msg" data-wheel-won>Today you won <b>' + won(w) + '</b>' + (w.bonus ? ' and <b>' + extra() + '</b>' : '') + '.' +
-          (to ? ' <a href="#' + to + '">' + (to === 'packs' ? 'Open it' : 'See it') + '</a>' : '') + '</p>' +
-        '<p class="wheel-next">New spin in <b data-wheel-clock>' + R().clock(R().msToMidnight(global.MosjesWheel.now())) + '</b></p>';
+          (to ? ' <a href="#' + to + '">' + (to === 'packs' ? 'Open it' : 'See it') + '</a>' : '') + '</p>';
+    /* The timer line under the wheel (one for every width). On the wide Lobby the side text and the streak dots are hidden
+       (css/screens/lobby-wide.css): the wheel itself is the button, and the details show in the spin pop-up. */
+    const next = ready ? '<p class="wheel-next">Tap the wheel to spin</p>'
+      : '<p class="wheel-next">New spin in <b data-wheel-clock>' + R().clock(R().msToMidnight(global.MosjesWheel.now())) + '</b></p>';
     return '<section class="glass dpanel dwheel" data-wheel="' + (ready ? 'ready' : 'done') + '">' +
       '<div class="dpanel-hd"><h3>Daily spin</h3>' + potLine('wheel-pot') + '</div>' +
-      '<div class="wheel-row"' + (ready ? ' data-wheel-open' : '') + '>' + wheel(at, false) + '<div class="wheel-side">' + side + '</div></div>' +
+      '<div class="wheel-row"' + (ready ? ' data-wheel-open' : '') + '>' + wheel(at, false) + '<div class="wheel-side">' + side + '</div></div>' + next +
       dots(R().lit(w, today)) + (foot || '') + '</section>';
   }
 
