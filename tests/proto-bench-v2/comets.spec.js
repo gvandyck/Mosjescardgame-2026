@@ -196,3 +196,44 @@ test('the comets move only with animations on, and stand still for reduced motio
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await anim()).toBe('none');
 });
+
+/* Gandalf, 22 Dec: "do a testrun without the actual paypal payment". ?local&comets-test gives one boost on this device
+   and runs the donor's flow; the slab's own page then offers the comets as an extra while a boost waits. */
+test.describe('test run without paying', () => {
+  test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
+  test('?comets-test: a boost without paying, the same flow, and the extra on the slab page', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(URL);
+    await page.evaluate(() => { window.MosjesSave.reset(); localStorage.removeItem(window.MosjesTicketStore.KEY); });
+    await page.goto(URL + '&comets-test');
+    /* a test player with three slabs, one boost, and the message */
+    await expect(pop(page).locator('h3')).toHaveText('You got a Comets boost');
+    expect(await count(page)).toEqual({ got: 1, used: 0 });
+    await shot(page, 'comets-test-1-message');
+    await pop(page).locator('[data-c=yes]').click();
+    await expect(pop(page).locator('[data-cmt-pick]')).toHaveCount(3);
+    await pop(page).locator('[data-cmt-pick="cmt-b"]').click();
+    await shot(page, 'comets-test-2-picker');
+    await pop(page).locator('[data-c=yes]').click();
+    await shot(page, 'comets-test-3-sure');
+    await pop(page).locator('[data-c=yes]').click();
+    await expect(page.locator('#screen .detail-stage .mc.cmt .cmt-line')).toBeVisible();
+    await page.evaluate(() => { document.documentElement.dataset.anim = 'normal'; });
+    if (SHOTS) await page.waitForTimeout(1200);
+    await shot(page, 'comets-test-4-slab-on');
+    /* opening the address again gives a second boost only because none waits; now the slab's own page offers it */
+    await page.goto(URL + '&comets-test');
+    await pop(page).locator('[data-c=no]').click();   // Later
+    expect(await count(page)).toEqual({ got: 2, used: 1 });
+    await page.evaluate(() => window.MosjesSlabs.open('cmt-a'));
+    await expect(page.locator('#screen .detail-actions [data-cmt=on]')).toBeVisible();
+    await shot(page, 'comets-test-5-slab-page-button');
+    await page.locator('#screen .detail-actions [data-cmt=on]').click();
+    await pop(page).locator('[data-c=yes]').click();
+    await expect(page.locator('#screen .detail-stage .mc.cmt .cmt-line')).toBeVisible();
+    await expect(page.locator('#screen .detail-actions [data-cmt=on]')).toHaveCount(0);   // used: the button is gone
+    expect(await count(page)).toEqual({ got: 2, used: 2 });
+    expect(errors).toEqual([]);
+  });
+});

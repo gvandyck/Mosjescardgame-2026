@@ -2,9 +2,10 @@
    - check(): "You got a Comets boost" → Pick a slab / Later. Shown once per new boost; the spliff screen calls it when a
      payment was confirmed, and the game calls it once after it opens (a payment is confirmed up to 15 minutes later).
    - open(): the picker of your own slabs → "Put the comets on this slab?" → done, and the slab opens.
-   - Later, at any time: the row on the Slab Vault (row + mount) and the button in Slab Studio (studio + click).
+   - Later, at any time: the row on the Slab Vault (row + mount), the button on the slab's own page (button + watch)
+     and the panel in Slab Studio (studio + click).
    - Slab Studio also takes them off: "Take the comets off?" says it is final.
-   All pop-ups are the shared MosjesConfirm. MosjesCometsUI: check(opts), open(slabId), row(), mount(el), studio(slab), click(ev, redraw). */
+   All pop-ups are the shared MosjesConfirm. MosjesCometsUI: check(opts), open(slabId), row(), mount(el), studio(slab), button(slab), watch(el, redraw), click(ev, slab, redraw). */
 (function (global, Shell, Save) {
   'use strict';
   const C = () => global.MosjesComets, S = () => global.MosjesSlabs, Ask = (o) => global.MosjesConfirm.open(o), esc = Shell.esc;
@@ -62,7 +63,7 @@
     if (r.error) { toast(r.error); return false; }
     if (global.MosjesSfx && global.MosjesSfx.cash) global.MosjesSfx.cash();
     toast('The comets are on your ' + cardName(s) + '.');
-    if (Shell.current() !== 'slab-studio') S().open(s.id);   // Slab Studio draws itself again (click)
+    if (['slab-studio', 'slab'].indexOf(Shell.current()) < 0) S().open(s.id);   // those two draw themselves again (click)
     return true;
   }
   /* The whole way: picker (skipped for a slab you chose already) → sure → on. Back in "sure" returns to the picker. */
@@ -125,7 +126,13 @@
     toast(r.error || 'The comets are off this slab.');
     return !r.error;
   }
-  /* A tap in Slab Studio. true = it was ours. */
+  /* The slab's own page: "Put comets on this slab" while a boost waits. Taking them off is in Slab Studio. */
+  const button = (s) => (C().left() && !C().why(s) ? '<button class="btn big" data-cmt="on">Put comets on this slab</button>' : '');
+  /* The count is read once a session; draw again when a boost turns out to wait. */
+  function watch(el, redraw) {
+    if (C().left() == null) C().load().then((n) => { if (n && el.isConnected && Shell.current() === 'slab') redraw(); });
+  }
+  /* A tap in Slab Studio or on the slab's page. true = it was ours. */
   function click(ev, slab, redraw) {
     const b = ev.target.closest('[data-cmt]');
     if (!b || !slab) return false;
@@ -145,5 +152,5 @@
   global.addEventListener('hashchange', () => setTimeout(look, 600));
   global.addEventListener('load', () => setTimeout(look, 1200));
 
-  global.MosjesCometsUI = { check, open, row, mount, studio, click };
+  global.MosjesCometsUI = { check, open, row, mount, studio, button, watch, click };
 })(window, window.Shell, window.MosjesSave);

@@ -824,6 +824,7 @@
   }
 
   /* ---------- #slab: one slab ---------- */
+  const Cm = () => global.MosjesCometsUI;   // the Comets boost as an extra of the slab (js/app/comets-ui.js)
   function renderDetail(el) {
     const p = Save.me(), v = p.slabVault || {}, s = p.slabs.find((x) => x.id === v.open);
     if (!s) { Shell.showNow('slabs'); return; }
@@ -846,7 +847,7 @@
       (s.listing && global.MarketService ? '<button class="btn big" data-do="unlist">Cancel listing</button>' : '') +   // Gandalf, 18 Dec: cancel right here
       (global.MosjesSwapUI && !s.listing ? global.MosjesBuyUI.button(s, 'class="btn big" data-do="swap"', 'Put up for trade') : '') +
       global.MosjesBuyUI.undo(s, 'big') +
-      (global.MosjesStudioUI ? global.MosjesStudioUI.button(s) : '') + '<button class="btn big" data-do="how" aria-expanded="false">How grading works</button>' + zoomBtn() + '</div>' +
+      (global.MosjesStudioUI ? global.MosjesStudioUI.button(s) : '') + (Cm() ? Cm().button(s) : '') + '<button class="btn big" data-do="how" aria-expanded="false">How grading works</button>' + zoomBtn() + '</div>' +
       '<section class="glass how" hidden><h3>How grading works</h3><ul>' +
       '<li>Every card you own has a secret grade from the moment it is yours. You can’t see it until you slab it.</li>' +
       '<li>Look at a card first: each flaw you can see (off-centre, a dinged corner, a scratch or crease, an ink flaw) takes 1 point off that part, a small one (a scuff, a faint crease) ½ point.</li>' +
@@ -857,7 +858,9 @@
       '<li>Grades are final. Want a better one? Slab another copy.</li></ul></section></div></div></div>';
     sellPrice(el, s);
     if (global.MosjesPopUI) global.MosjesPopUI.fill(el);
+    if (Cm()) Cm().watch(el, () => renderDetail(el));   // a Comets boost that waits: its button appears once the count is read
     el.onclick = (ev) => {
+      if (Cm() && Cm().click(ev, s, () => renderDetail(el))) return;
       const b = ev.target.closest('[data-do]');
       if (!b) return;
       if (b.dataset.do === 'vault') Shell.go('slabs');
