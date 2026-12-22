@@ -6,7 +6,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
-const FILES = ['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 'js/packs-data.js', 'js/app/sinks-config.js', 'js/app/ledger.js', 'js/app/level-rules.js', 'js/app/level-xp.js', 'js/app/level.js', 'js/app/save.js', 'js/app/copies.js',
+const FILES = ['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 'js/packs-data.js', 'js/app/sinks-config.js', 'js/app/ledger.js', 'js/app/level-rules.js', 'js/app/level-xp.js', 'js/app/level-track-config.js', 'js/app/level-reward.js', 'js/app/level.js', 'js/app/save.js', 'js/app/copies.js',
   'js/app/packs-opened.js', 'js/app/owned.js', 'js/app/game-rewards.js', 'js/app/wheel-rules.js', 'js/app/wheel.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js', 'js/market/resale.js', 'js/market/heat.js',
   'js/market/buy-hold.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js', 'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/undo-local.js',
   'js/market/loose.js', 'js/market/loose-local.js', 'js/market/bots.js', 'js/market/service.js', 'js/app/store.js', 'js/app/sell-raw.js'];
@@ -40,14 +40,26 @@ const gained = (p: any, fn: () => void) => { const before = p.xp.total; fn(); re
 const ev = (p: any, kind: string, extra?: any) => gained(p, () => { L.event(p, kind, extra); });
 
 describe('the curve', () => {
-  it('100 × level ^ 1.5 to the nearest 100, no top level', () => {
-    expect(R.need(1)).toBe(100);
-    expect(R.need(10)).toBe(3200);
-    expect(R.need(50)).toBe(35400);
-    expect(R.progress(0)).toEqual({ level: 1, into: 0, need: 100 });
-    expect(R.progress(99).level).toBe(1);
-    expect(R.progress(100)).toEqual({ level: 2, into: 0, need: 300 });
-    expect(R.progress(100 + 300 + 5)).toMatchObject({ level: 3, into: 5 });
+  it('72 × level ^ 0.9 to the nearest 10, no top level (22 Dec: Gandalf said yes)', () => {
+    expect(R.need(1)).toBe(70);
+    expect(R.need(10)).toBe(570);
+    expect(R.need(50)).toBe(2430);
+    expect(R.progress(0)).toEqual({ level: 1, into: 0, need: 70 });
+    expect(R.progress(69).level).toBe(1);
+    expect(R.progress(70)).toEqual({ level: 2, into: 0, need: 130 });
+    expect(R.progress(70 + 130 + 5)).toMatchObject({ level: 3, into: 5 });
+  });
+  it('a middle player (393 XP a day, the real w3st save) reaches 5 in 2 days, 10 in 7, 20 in ~30, 30 in ~60, 50 in ~160', () => {
+    const total = (L: number) => { let t = 0; for (let l = 1; l < L; l++) t += R.need(l); return t; };
+    const days = (L: number) => total(L) / 393;
+    expect(days(5)).toBeLessThanOrEqual(2);
+    expect(days(10)).toBeLessThanOrEqual(7);
+    expect(days(20)).toBeGreaterThan(25);
+    expect(days(20)).toBeLessThan(32);
+    expect(days(30)).toBeGreaterThan(55);
+    expect(days(30)).toBeLessThan(65);
+    expect(days(50)).toBeGreaterThan(150);
+    expect(days(50)).toBeLessThan(170);
   });
   it('the split adds up to 100 and the biggest road names you', () => {
     // Gandalf, 18 Dec: Trader no longer counts toward a play style (trader stays 0 so the shared profile shape holds).
@@ -179,7 +191,7 @@ describe('Collector and sinks', () => {
 });
 
 describe('level-ups', () => {
-  it('a free booster at every level, never twice, and no coins', () => {
+  it('a free booster at every level, never twice; coins start at level 6', () => {
     const p = player({ coins: 100 });
     const to = (level: number) => { let t = 0; for (let i = 1; i < level; i++) t += R.need(i); return t; };
     p.xp.total = to(5) - 5;

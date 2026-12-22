@@ -1,7 +1,8 @@
 /* Bench v2 player level (coin sinks phase 1, 8 Dec 2026): your XP, listening to the ledger. Screens: level-ui.js, level-up.js.
    Save: p.xp = { total, road: { duelist, trader, collector }, rewarded, seen, firsts: { 'cardId|finish': 1 },
-   day, streak, deals, ruil }. rewarded = the highest level whose rewards you got; seen = the highest level the game showed
-   you. Level-up pays no coins: a free booster at every level. All calls that change p belong in a changeMe. */
+   day, streak, deals, ruil, given }. rewarded = the highest level reached when rewards were last paid; seen = the highest level
+   the game showed you. Level-ups pay the reward track (js/app/level-reward.js): a free booster at every level, and the coins,
+   Duure packs and playmats of levels 5 to 50 (coins use the ledger reason 'level'). All calls that change p belong in a changeMe. */
 (function (G) {
   'use strict';
   const C = () => G.MosjesSinks.level;
@@ -28,13 +29,8 @@
     p.xp.total = Math.max(0, p.xp.total + n);
     if (road) p.xp.road[road] = Math.max(0, p.xp.road[road] + n);
   }
-  function reward(p) {
-    const level = R().progress(p.xp.total).level;
-    while (p.xp.rewarded < level) {
-      p.xp.rewarded += 1;
-      if (p.xp.rewarded % C().packEvery === 0) { p.packs = p.packs || {}; p.packs[C().pack] = (p.packs[C().pack] || 0) + 1; }
-    }
-  }
+  /* Pays every reward of the track you have reached, once (js/app/level-reward.js). */
+  const reward = (p) => G.MosjesLevelReward.pay(p);
   /* First copies: XP once per card and finish. silent: just remember them (starter deck, what you had before). */
   function firsts(p, silent) {
     fresh(p).forEach((k) => { p.xp.firsts[k] = 1; if (!silent) gain(p, 'collector', C().xp.firstCopy); });
@@ -71,7 +67,8 @@
   /* Everything the screens show: { level, into, need, total, split, title, badge }. */
   const info = (p) => {
     const x = p.xp || { total: 0, road: {} }, at = R().progress(x.total);
-    return Object.assign(at, { total: x.total, split: R().split(x.road), title: R().title(x.road), badge: R().badge(at.level) });
+    return Object.assign(at, { total: x.total, split: R().split(x.road), title: R().title(x.road), badge: R().badge(at.level),
+      next: G.MosjesLevelReward.next(p) });
   };
 
   G.MosjesLevel = {
@@ -81,7 +78,7 @@
     info,
     unlocked: (p, what) => of(p) >= (C().unlocks[what] || 1),
     /* Is there something to write down for this player? (router.js) */
-    pending: (p) => !p.xp || fresh(p).length > 0,
+    pending: (p) => !p.xp || fresh(p).length > 0 || G.MosjesLevelReward.due(p).mats.some((m) => m.ready),
     settle(p) { if (!start(p)) firsts(p); reward(p); },
     /* A level-up the player has not been shown yet: { from, to, packs }, or null (js/app/level-up.js). */
     news(p) {
