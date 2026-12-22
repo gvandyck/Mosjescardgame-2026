@@ -7,7 +7,7 @@ If Gandalf opens the chats himself, each one reads this file and he adds "You ar
 | Chat | Job | Branch |
 |---|---|---|
 | A | Exact board design: tilted mats | `ui/tilted-playmats` |
-| B | Mat artwork: files and crops | `ui/mat-artwork` |
+| B | Mat artwork: show the finished files | `ui/mat-artwork` |
 | C | Mats in the game: items, owning, shop, rules | `feature/level-mats` |
 | D | Faster levels and the reward track | `feature/faster-levels` |
 
@@ -15,7 +15,7 @@ If Gandalf opens the chats himself, each one reads this file and he adds "You ar
 - Never commit to `main`. Don't push to `bench-live` or deploy anything: that goes live. Gandalf says when.
 - Live Firebase is **read only**. No writes, no restore, no rules deploy without his OK.
 - Player data never goes into the repo, a commit or a log.
-- These docs are on branch `docs/mats-and-levels` (from `bench-live`). Your work branch may start from it.
+- These docs are on branch `docs/mats-and-levels` (from `bench-live`). Start your work branch from it: it also has the finished mat art.
 - Code is in `prototypes/bench-v2`, tests in `tests/proto-bench-v2`.
 
 ---
@@ -33,7 +33,7 @@ If Gandalf opens the chats himself, each one reads this file and he adds "You ar
 | Chat | Owns |
 |---|---|
 | A | `css/battle-desk.css`, `js/ui/desk-stage.js`, `js/ui/desk-*.js`, tile css and markup for the board |
-| B | `assets/mat-art/`, a new `tools/make-mat-art.cjs`, `js/app/pics.js`, `css/pics.css` |
+| B | `assets/mat-art/` (art is done), the small-size script, `js/app/pics.js`, `css/pics.css` |
 | C | `js/app/sinks-config.js` (only the `flex` part), `flex-shop.js`, `flex-share.js`, `rent.js`, `looks.js`, `firestore.rules` |
 | D | `js/app/level*.js`, `level-track-config.js`, `css/screens/level.css`, `js/app/ledger.js`, and the `ledger` and `level` parts of `sinks-config.js` |
 
@@ -44,7 +44,7 @@ C and D share `sinks-config.js`, each only their own part.
 ---
 
 ## The 24 final mats and the reward track (levels 5 to 50)
-All 24 mats use the Place art that is already in the repo. No new art is needed.
+All 24 mats have finished art in `assets/mat-art/` on this branch. No new art is needed.
 
 **Odd levels give a mat, even levels give coins, round levels give Duure packs.** The free booster at every level-up stays.
 
@@ -108,48 +108,19 @@ The exact values are in the CSS at the bottom of this file. In words:
 - While choosing a target: both mats go darker, tiles you can't pick go darker but not see-through.
 - Put new colours in tokens in `mosjes-ui.css`.
 
-Until B has files, use the old Place art. The pictures on the canvas pages with nature, city and dragon mats are **not** in this plan. Check: 1920x1080 and 1280x800, a real target pick, dragging to an empty Bank slot,
+The mat art is in `assets/mat-art/`. The pictures on the canvas pages with nature, city and dragon mats are **not** in this plan. Check: 1920x1080 and 1280x800, a real target pick, dragging to an empty Bank slot,
 2 attacks + ability + Retreat (the Attacks panel must not go behind the hand), reduced motion, `no-card-rings.spec.js`.
 
 ---
 
 ## Chat B: mat artwork
-1. Write `tools/make-mat-art.cjs`: it cuts a mat from a source picture and writes `assets/mat-art/<id>.webp`, **1400 x 408** (plus 2800 x 816
-   when the source is wide enough). Never enlarge a small source to fill the 2800 version.
-2. Cut all 24 mats, full width, with the middle of the strip at this height of the picture (0 = top, 1 = bottom):
+**The art is done.** All 30 mats are on this branch in `assets/mat-art/<id>.webp`, 2800 x 816, already cut and sharpened. Don't cut, make or download any.
 
-| id | Source in `assets/place-art/` | Middle |
-|---|---|---|
-| `mat-daken` | De Daken.jpeg | 0.40 |
-| `mat-zandvoort` | Circuit Zandvoort.jpeg | 0.60 |
-| `mat-punto-banco` | Punto Banco.jpeg | 0.62 |
-| `mat-natuur` | place-Zo is Natuur.jpeg | 0.66 |
-| `mat-keuken` | Ronnies Kitchen.jpeg | 0.50 |
-| `mat-youri` | Youris Woonkamer.jpeg | 0.43 |
-| `mat-gym` | Place The Gym.jpeg | 0.36 |
-| `mat-cockpit` | De Cockpit.jpeg | 0.42 |
-| `mat-silverstone` | Silverstone arcade.jpeg | 0.56 |
-| `mat-perron` | Perron.jpeg | 0.52 |
-| `mat-obby-keuken` | Obby keuken.jpeg | 0.37 |
-| `mat-rugby` | Rugby Training.jpeg | 0.53 |
-| `mat-eendjes` | ../piecie-art/Eendjes voeren.jpeg | 0.45 |
-| `mat-preorder` | Pre-order Market.jpeg | 0.27 |
-| `mat-terras-aad` | Terras Aad.jpeg | 0.55 |
-| `mat-box` | De box.jpeg | 0.25 |
-| `mat-bank` | place-bank.jpeg | 0.55 |
-| `mat-homeschool` | Homeschool.jpeg | 0.33 |
-| `mat-woonkamer` | place-Woonkamer.png | 0.33 |
-| `mat-podium` | Het Podium.jpeg | 0.67 |
-| `mat-arcade` | Place-Arcade.jpeg | 0.74 |
-| `mat-obby-1` | Obby 1.jpeg | 0.60 |
-| `mat-dooie-boel` | Dooie Boel.jpeg | 0.42 |
-| `mat-obby-2` | Obby 2.jpeg | 0.50 |
-
-3. Bank Chilling has a white edge: use only 13.5% to 86% of its width.
-4. `pics.js`: a mat now draws its own file from `assets/mat-art/`, no longer the whole Place card art.
-5. Use only these pictures. Don't take art from the canvas and don't make or download new art.
-6. Seven sources are only 512 px wide and will look a bit soft: De Box, Eendjes Voeren, Gym, Arcade, Bank Chilling, #Woonkamer and Zo is Natuur.
-   Show Gandalf those seven at full size, so he can decide if he wants better art later.
+1. `pics.js`: a mat now draws `assets/mat-art/<id>.webp`, no longer the whole Place card art. The ids are the same as in the reward table.
+2. Phones and small thumbnails get a 1400 x 408 version (`<id>-s.webp`). Make those from the big ones, with a small script in `tools/`.
+3. The build must take `assets/mat-art/` along to hosting (`tools/build-hosting.cjs` only copies art it finds in the code). Only load the mats that are worn or shown.
+4. Six mats are Gandalf's own extra art and have no level yet: `mat-ochtend-erna` (De Ochtend Erna), `mat-lava` (Lava), `mat-crystals` (Crystals),
+   `mat-night-wave` (Night Wave), `mat-manta-sea` (Manta Sea), `mat-overgrown-city` (Overgrown City). Leave them out until he gives them a level.
 
 ---
 
