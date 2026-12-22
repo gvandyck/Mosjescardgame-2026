@@ -18,8 +18,8 @@
 #fx .fx-vs .vs-who { gap: 14px; margin: 12px 0; max-width: 90vw;
   animation: fx-vs-who calc(var(--dur-vs) * var(--fx-k) * .14) var(--ease-land) calc(var(--dur-vs) * var(--fx-k) * .2) both; }
 #fx .fx-vs .vs-who .av.av-vs { --a: 76px; }
-#fx .fx-vs .vs-who.you .av { box-shadow: 0 0 0 3px var(--ui-accent), 0 0 32px color-mix(in srgb, var(--ui-accent) 55%, transparent); }
-#fx .fx-vs .vs-who.them .av { box-shadow: 0 0 0 3px var(--ui-them), 0 0 32px color-mix(in srgb, var(--ui-them) 55%, transparent); }
+#fx .fx-vs .vs-who.you .av { box-shadow: 0 0 40px color-mix(in srgb, var(--ui-accent) 45%, transparent); }
+#fx .fx-vs .vs-who.them .av { box-shadow: 0 0 40px color-mix(in srgb, var(--ui-them) 45%, transparent); }
 #fx .fx-vs .vs-who b { font: 800 30px/1.05 var(--font-head); letter-spacing: -.01em; overflow-wrap: anywhere;
   text-shadow: 0 0 24px currentColor, 0 2px 8px var(--ui-bg-base); }
 @media (min-width: 1100px) {

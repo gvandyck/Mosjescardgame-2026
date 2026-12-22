@@ -52,7 +52,7 @@
 #app.desk .dmat { grid-column: 1 / -1; justify-self: center; align-self: stretch; width: 1240px; min-height: 0; pointer-events: none; }
 #app.desk .dmat.them { grid-row: 1; }
 #app.desk .dmat.you { grid-row: 3; }
-#app.desk .tile.sel { box-shadow: 0 0 0 .14em color-mix(in srgb, var(--ui-accent) 55%, transparent), var(--ui-glow); }
+#app.desk .tile.sel { box-shadow: var(--light-you), var(--card-lift); }
 
 /* ---------- Attacks panel (only for the selected Mosje) ---------- */
 .dattacks { width: 420px; padding: 18px; border-radius: 24px; border-color: transparent; display: flex; flex-direction: column; gap: 10px; }
@@ -127,8 +127,8 @@ html[data-anim=off] .dcard { transition: none; }
   transform: translate(-50%, -55%) scale(calc(var(--k, 1) * 1.05)) rotate(-3deg); }
 #app .ddrag .mc { box-shadow: 0 24px 48px rgba(0,0,0,.6); }
 #app .ddrag.back { transition: translate var(--dur-lift) var(--ease-out), opacity var(--dur-lift) var(--ease-out); opacity: .6; }
-/* An empty slot it may go to: the same pulsing mint ring as a target; brighter while the card is over it. */
-#app.desk .tile.empty.target { border-color: transparent; color: var(--ui-accent); box-shadow: 0 0 0 .2em var(--ui-accent); animation: pulse 1.4s ease-in-out infinite; }
-#app.desk .tile.empty.target.over { background: color-mix(in srgb, var(--ui-accent) 16%, transparent); }
+/* An empty slot it may go to: the same pulsing mint light as a target; brighter while the card is over it. */
+#app.desk .tile.empty.target { border-color: transparent; color: var(--ui-accent); background: color-mix(in srgb, var(--ui-accent) 8%, transparent); box-shadow: var(--light-target); animation: pulse 1.4s ease-in-out infinite; }
+#app.desk .tile.empty.target.over { background: color-mix(in srgb, var(--ui-accent) 24%, transparent); }
 @media (prefers-reduced-motion: reduce) { #app.desk .tile.empty.target { animation: none; } }
 html[data-anim=off] #app.desk .tile.empty.target { animation: none; }

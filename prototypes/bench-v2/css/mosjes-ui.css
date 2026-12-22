@@ -69,6 +69,11 @@
   --sh-home: inset 0 1px 0 rgba(255,255,255,.1), 0 20px 40px rgba(0,0,0,.25);
   --home-gap: 20px;
   --home-pad: 24px;
+  /* Light behind a card on the table (22 Dec, Gandalf: no borders around cards). Never a 0-blur ring: blur only. */
+  --card-lift: 0 .5em 1.3em rgba(0,0,0,.6);
+  --light-you: 0 0 2.6em color-mix(in srgb, #7cffb0 38%, transparent);
+  --light-them: 0 0 2.6em color-mix(in srgb, #ffb35c 38%, transparent);
+  --light-target: 0 0 1.1em color-mix(in srgb, #7cffb0 85%, transparent), 0 0 2.8em color-mix(in srgb, #7cffb0 60%, transparent);
 
   /* Card types (frame lines, pips, badges) */
   --t-physical: #C2410C;
@@ -279,11 +284,12 @@
   --tw: 104px;
   position: relative; display: block; padding: 0; border: 0; text-align: left; cursor: pointer;
   width: var(--tw); aspect-ratio: 5 / 7; font-size: calc(var(--tw) / 6.5);
-  border-radius: .9em; background: var(--card-black); color: #fff;
-  font-family: var(--font-body); box-shadow: 0 0 0 1px rgba(255,255,255,.14);
+  --tr: calc(var(--tw) * .0545);   /* the same corner as a real card (1.5 / 27.5 of its width) */
+  border-radius: var(--tr); background: var(--card-black); color: #fff;
+  font-family: var(--font-body); box-shadow: var(--card-lift);
   overflow: visible; flex: none;
 }
-.tile .tart { position: absolute; inset: 0; display: block; border-radius: .9em; overflow: hidden; }
+.tile .tart { position: absolute; inset: 0; display: block; border-radius: var(--tr); overflow: hidden; }
 .tile .tart img { width: 100%; height: 100%; object-fit: cover; display: block; }
 /* No art yet: the type colour with the card pattern (Gandalf, 2 Dec: plain placeholder). */
 .tile .tart .noart { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--tc, #888) 45%, #000) 0%, #070608 80%); }
@@ -300,12 +306,12 @@
 .tile .hpbar.low > span { background: var(--ui-danger); }
 .tile .dmgc { position: absolute; top: -.55em; right: -.55em; z-index: 2; min-width: 2.1em; height: 2.1em; padding: 0 .3em; border-radius: 1.05em; background: var(--ui-danger); color: #fff; font-family: var(--font-head); font-weight: 800; font-size: .85em; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 .15em var(--ui-bg-base); }
 .tile .status { position: absolute; right: .45em; top: 2.75em; max-width: calc(100% - .9em); text-align: right; z-index: 1; padding: .15em .45em; border-radius: 1em; background: var(--ui-boost); color: #0d0b14; font-size: .65em; font-weight: 800; letter-spacing: .04em; }
-.tile.active { box-shadow: 0 0 0 .14em var(--ui-accent), var(--ui-glow); }
-.tile.active.them { box-shadow: 0 0 0 .14em var(--ui-them); }
-.tile.target { box-shadow: 0 0 0 .2em var(--ui-accent); animation: pulse 1.4s ease-in-out infinite; }
-.tile.target.them { box-shadow: 0 0 0 .2em var(--ui-accent); }
-@keyframes pulse { 50% { box-shadow: 0 0 0 .32em rgba(124,255,176,.35); } }
-@media (prefers-reduced-motion: reduce) { .tile.target { animation: none; } }   /* the static mint ring stays, so the target is still visible */
+.tile.active { box-shadow: var(--light-you), var(--card-lift); }   /* Active = bigger, in the middle, with a soft light behind it */
+.tile.active.them { box-shadow: var(--light-them), var(--card-lift); }
+.tile.target, .tile.active.target { box-shadow: var(--light-target); animation: pulse 1.4s ease-in-out infinite; }
+.tile.target.them { box-shadow: var(--light-target); }
+@keyframes pulse { 50% { box-shadow: 0 0 .8em rgba(124,255,176,.45), 0 0 1.8em rgba(124,255,176,.3); } }
+@media (prefers-reduced-motion: reduce) { .tile.target { animation: none; } }   /* the static mint light stays (and the rest is dimmed), so the target is still visible */
 .tile.empty { background: transparent; box-shadow: none; border: 2px dashed var(--ui-line); display: flex; align-items: center; justify-content: center; color: var(--ui-faint); font-size: .7em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .tile.dim { opacity: .45; }
 

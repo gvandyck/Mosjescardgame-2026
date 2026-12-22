@@ -9,8 +9,8 @@ A Mosje on the board, drawn by `MosjesCards.renderTile(card, state)`. It's a `<b
 - **damage**: red counter top-right; the HP line shows HP left, and the bar turns red at 30% or less.
 - **energy**: the Energy bar, one pill per attached Energy in its colour (`S` = Special, amber), plus the total.
 - **tools**: a green badge top-left with the number of tools. The tools themselves are shown in the inspect sheet.
-- **active**: mint ring + glow for yours; with `them`, an orange ring.
-- **target**: a pulsing mint ring while the player picks a target. Only legal targets get it.
+- **active**: bigger, with a soft mint light behind yours; with `them`, a soft orange light. No ring or border (22 Dec 2026).
+- **target**: a strong pulsing mint light (no ring), and every other tile dimmed, while the player picks a target. Only legal targets get it.
 - **status**: a yellow token for "this turn" effects (Can't retreat, +20 this turn).
 
 ## Sizes
