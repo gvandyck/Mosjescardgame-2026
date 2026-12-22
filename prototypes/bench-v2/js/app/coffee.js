@@ -9,7 +9,7 @@
   'use strict';
   const api = {
     /* Gandalf's PayPal.me name: the part after paypal.me/ (e.g. 'GandalfVanDyck'). Empty = no button anywhere. */
-    PAYPAL: '',
+    PAYPAL: 'eightytwentyNL',   // his business profile (22 Dec); a business profile ignores the /4.20EUR, the payer types it
     AMOUNT: '4.20',
     LABEL: 'Buy me a spliff',
     /* Test hook: a whole link instead of the PayPal.me name. */
