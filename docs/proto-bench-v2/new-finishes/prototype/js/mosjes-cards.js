@@ -49,6 +49,12 @@
     var pic = esc('background-image:url("' + String(artUrl).replace(/"/g, '%22') + '");background-position:' + (card.artPos || '50% 30%'));
     return [1, 2, 3].map(function (n) { return '<i class="bk bk-' + n + '" aria-hidden="true"><b style="' + pic + '"></b></i>'; }).join('');
   };
+  FINISH.golfje = function (card, artUrl) {
+    if (!artUrl) return '';   // no art yet: nothing to bend
+    /* A " in the path would end the url: write it as %22 (same as FINISH.dubbel). */
+    var pic = esc('background-image:url("' + String(artUrl).replace(/"/g, '%22') + '");background-position:' + (card.artPos || '50% 30%'));
+    return '<i class="gf" aria-hidden="true"><b style="' + pic + '"></b></i>';
+  };
   function artLayer(card, artUrl, opts) {
     /* No art yet (Gandalf, 2 Dec): the plain pattern with a small "Art coming" label; Basic Energy never has art. */
     var soon = card.kind === 'energy' && card.energy === 'basic' ? '' : '<span class="soon">Art coming</span>';

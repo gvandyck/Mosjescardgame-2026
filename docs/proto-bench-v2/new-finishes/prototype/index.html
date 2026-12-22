@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="css/borderless.css">
 <link rel="stylesheet" href="css/finish-frosty.css">
 <link rel="stylesheet" href="css/finish-bolle.css">
+<link rel="stylesheet" href="css/finish-golfje.css">
 <link rel="stylesheet" href="css/finish-new-extras.css">
 <style>
 :root{color-scheme:dark}
@@ -60,6 +61,27 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="golfje-still" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="20" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feColorMatrix in="d" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset in="r" dx="1.5" dy="0" result="ro"/>
+    <feColorMatrix in="d" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="c"/><feOffset in="c" dx="-1.5" dy="0" result="co"/>
+    <feBlend in="ro" in2="co" mode="screen"/>
+  </filter>
+  <filter id="golfje-live" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="4" result="n"/>
+    <feOffset in="n" dx="0" dy="0" result="o">
+      <animate attributeName="dx" values="0;30;0;-30;0" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".37 0 .63 1;.37 0 .63 1;.37 0 .63 1;.37 0 .63 1"/>
+      <animate attributeName="dy" values="22;0;-22;0;22" dur="12.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".37 0 .63 1;.37 0 .63 1;.37 0 .63 1;.37 0 .63 1"/>
+    </feOffset>
+    <feDisplacementMap in="SourceGraphic" in2="o" scale="20" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feColorMatrix in="d" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset in="r" dx="1.5" dy="0" result="ro"/>
+    <feColorMatrix in="d" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="c"/><feOffset in="c" dx="-1.5" dy="0" result="co"/>
+    <feBlend in="ro" in2="co" mode="screen"/>
+  </filter>
+</svg>
+
 <!-- For index.html and cards.html, once, right after <body>. Used by css/finish-bolle.css. It never changes, so a phone draws it once. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bolle-wobble" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
   <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="4" result="n"/>
@@ -80,6 +102,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     { id: 'frosty', name: 'Frosty', note: 'Ice grows in from the edges. Each ice plate flashes at its own tilt. Frosty Booster only.', say: (n) => 'Brrr… Frosty! ✦ ' + n,
       cards: ['chris-beatmaker', 'coert-tech-savant', 'cless-grinder', 'jisca-maestro', 'parkour-west', 'viannapoes'] },
     { id: 'bolle', name: 'Bolle Kijk', note: 'One patch of the art swells and shrinks, and follows your finger. Substance cards only, digital only.', say: (n) => 'Wait… is that card growing? Bolle Kijk! ✦ ' + n,
+      cards: ['dikke-jonko', 'tikker', 'malibu-cola', 'pot-of-weed', 'grammetje-pieter', 'coerts-bong'] },
+    { id: 'golfje', name: 'Golfje', note: 'Metamorphopsia, strength Medium (Gandalf 22 Dec). The whole art wobbles slowly like warm air over a road, with a tiny red/cyan split. Substance cards only, digital only.', say: (n) => 'Huh, is the card melting? Golfje! ✦ ' + n,
       cards: ['dikke-jonko', 'tikker', 'malibu-cola', 'pot-of-weed', 'grammetje-pieter', 'coerts-bong'] }
   ];
   const face = (d, fin, anim, w) => R.renderCard(d, { art: d.art, width: w || '100cqi', finish: fin, anim });

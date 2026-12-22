@@ -1,0 +1,25 @@
+<!-- For index.html and cards.html, once, right after <body>. Used by css/finish-golfje.css.
+     Strength "Medium" = displacement scale 20 (px, tuned on a card about 220 px wide) + a 1.5 px red/cyan split.
+     #golfje-live drifts: its noise slides ±30 px sideways (9 s loop) and ±22 px up/down (12.6 s loop).
+     IMPORTANT: #golfje-live needs the WIDE filter region (x -60%, width 220%). With a narrow region (-10% / 120%) the
+     sliding noise runs out at the edge and a vertical line moves back and forth over the card (Gandalf saw this on 20 Dec). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="golfje-still" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="20" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feColorMatrix in="d" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset in="r" dx="1.5" dy="0" result="ro"/>
+    <feColorMatrix in="d" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="c"/><feOffset in="c" dx="-1.5" dy="0" result="co"/>
+    <feBlend in="ro" in2="co" mode="screen"/>
+  </filter>
+  <filter id="golfje-live" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="4" result="n"/>
+    <feOffset in="n" dx="0" dy="0" result="o">
+      <animate attributeName="dx" values="0;30;0;-30;0" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".37 0 .63 1;.37 0 .63 1;.37 0 .63 1;.37 0 .63 1"/>
+      <animate attributeName="dy" values="22;0;-22;0;22" dur="12.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".37 0 .63 1;.37 0 .63 1;.37 0 .63 1;.37 0 .63 1"/>
+    </feOffset>
+    <feDisplacementMap in="SourceGraphic" in2="o" scale="20" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feColorMatrix in="d" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset in="r" dx="1.5" dy="0" result="ro"/>
+    <feColorMatrix in="d" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="c"/><feOffset in="c" dx="-1.5" dy="0" result="co"/>
+    <feBlend in="ro" in2="co" mode="screen"/>
+  </filter>
+</svg>
