@@ -16,14 +16,16 @@ const box = (page) => page.locator('#screen [data-wheel]');
 const show = (page) => page.locator('.wspin');
 const openShow = (page) => page.locator('#screen [data-wheel-spin]').click();
 const throwIt = (page) => page.locator('.wspin [data-wspin=spin]').click();
-const nice = (page) => page.locator('.wspin .wspin-foot [data-wspin=close]').click();
+const nice = (page) => page.locator('.wspin .wspin-foot .primary[data-wspin=close]').click();
 /* Which prize's slice is under the pointer, read from the disc's own turn. */
-const underPin = (page) => page.evaluate(() => {
-  const deg = +/rotate\((-?[\d.]+)deg\)/.exec(document.querySelector('.wspin .wheel-disc').style.transform)[1];
+const underPin = async (page) => {
   const wide = await page.evaluate(() => document.querySelector('.wspin').classList.contains('wspin-wide'));
-  const at = ((((wide ? 270 : 0) - deg) % 360 + 360) % 360) / 3.6;   // the desktop pointer is on the left (handoff 08)
-  return window.MosjesWheelRules.segments().find((s) => at >= s.from && at < s.to).id;
-});
+  return page.evaluate((w) => {
+    const deg = +/rotate\((-?[\d.]+)deg\)/.exec(document.querySelector('.wspin .wheel-disc').style.transform)[1];
+    const at = ((((w ? 270 : 0) - deg) % 360 + 360) % 360) / 3.6;   // the desktop pointer is on the left (handoff 08)
+    return window.MosjesWheelRules.segments().find((s) => at >= s.from && at < s.to).id;
+  }, wide);
+};
 const noSideways = async (page) => {
   const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
   expect(sw).toBeLessThanOrEqual(cw);
