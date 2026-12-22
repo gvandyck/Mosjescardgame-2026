@@ -63,7 +63,7 @@
     const f = E.findMos(s, a.target);
     if (!f || f.p !== p || info.targets.indexOf(a.target) < 0) throw new Error('Attach to one of your Mosjes' + (E.def(inst).onlyFriend ? ' that is ' + E.aFriend(E.def(inst).onlyFriend[0]) : ''));
     f.mos.energy.push(E.takeFromHand(pl, a.uid));
-    pl.attached = true;
+    f.mos.energyAttached = true;
     E.log(s, pl.name + ' attaches ' + E.nm(inst) + ' to ' + E.nm(f.mos) + '.', { p });
     E.specialOnAttach(s, p, inst, f.mos);
   };

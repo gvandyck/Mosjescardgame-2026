@@ -30,8 +30,8 @@
   function attachPlan(s, p) {
     const pl = s.players[p];
     const all = pl.hand.filter((c) => E.def(c).kind === 'energy');
-    if (!all.length || pl.attached) return null;
-    for (const m of E.mosjesOf(pl)) {
+    if (!all.length) return null;
+    for (const m of E.mosjesOf(pl).filter((x) => !x.energyAttached)) {
       const energies = all.filter((e) => E.friendFits(m, e));   // 9 Dec: some Special Energy go only onto their friend
       const atks = E.def(m).attacks.slice().reverse();
       for (const atk of atks) {
@@ -42,7 +42,7 @@
         if (pick) return { type: 'attach', uid: pick.uid, target: m.uid };
       }
     }
-    for (const m of E.mosjesOf(pl)) { const e = all.find((x) => E.friendFits(m, x)); if (e) return { type: 'attach', uid: e.uid, target: m.uid }; }
+    for (const m of E.mosjesOf(pl).filter((x) => !x.energyAttached)) { const e = all.find((x) => E.friendFits(m, x)); if (e) return { type: 'attach', uid: e.uid, target: m.uid }; }
     return null;
   }
 

@@ -22,9 +22,8 @@
     if (!E.inMain(s, p)) return no(E.notMain(s, p));
     if (d.kind === 'mosje') return pl.bench.length < 3 ? { ok: true, kind: 'bench' } : no('De Bank is full');
     if (d.kind === 'energy') {
-      if (pl.attached) return no('You already attached Energy this turn');
-      const fits = E.mosjesOf(pl).filter((m) => E.friendFits(m, inst));   // 9 Dec: "Attach only to a Gandoe."
-      if (!fits.length) return no('Attach only to ' + E.aFriend(d.onlyFriend[0]));
+      const fits = E.mosjesOf(pl).filter((m) => !m.energyAttached && E.friendFits(m, inst));   // 9 Dec: "Attach only to a Gandoe."
+      if (!fits.length) return no(E.mosjesOf(pl).some((m) => !m.energyAttached) ? 'Attach only to ' + E.aFriend(d.onlyFriend[0]) : 'Every Mosje already has Energy this turn');
       return { ok: true, kind: 'attach', targetSide: 'own', targets: fits.map((m) => m.uid) };
     }
     if (d.kind === 'place') {

@@ -14,7 +14,7 @@
     if (UI.watching()) return line('them', name, 'Turn ' + s.turn + ' · Bot vs Bot');
     if (s.current === v && actor === v) {
       const pl = s.players[v], bits = ['Turn ' + s.turn];
-      if (!pl.attached) bits.push('Attach 1 Energy');
+      if (E.mosjesOf(pl).some((m) => !m.energyAttached)) bits.push('Attach Energy');
       if (!pl.retreated && pl.bench.length) bits.push('Retreat');
       if (s.turn > 1) bits.push('Attack');
       return line('you', 'Your turn', bits.join(' · '));

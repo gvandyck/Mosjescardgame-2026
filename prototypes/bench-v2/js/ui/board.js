@@ -61,7 +61,8 @@
     if (UI.watching()) return '<div class="banner them">' + esc(s.players[actor].name) + '’s turn <small>Turn ' + s.turn + ' · Bot vs Bot</small></div>';
     if (s.current === v && actor === v) {
       const pl = s.players[v];
-      const bits = ['Turn ' + s.turn, pl.attached ? 'Energy attached ✓' : 'Attach 1 Energy'];
+      const open = E.mosjesOf(pl).filter((m) => !m.energyAttached).length;
+      const bits = ['Turn ' + s.turn, open ? 'Attach Energy (' + open + ' Mosje' + (open === 1 ? '' : 's') + ' free)' : 'All Mosjes have Energy'];
       if (pl.retreated) bits.push('Retreated ✓');
       return '<div class="banner you">Your turn <small>' + esc(bits.join(' · ')) + '</small></div>';
     }

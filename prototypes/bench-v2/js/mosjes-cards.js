@@ -89,7 +89,7 @@
     return artLayer(card, artUrl, opts) +
       '<div class="hd">' + nameBlock({ name: card.type, epithet: 'Energy' }) + '</div>' +
       (artUrl ? '' : '<div class="bigpip">' + pip(TYPE_LETTER[card.type]) + '</div>') +
-      '<div class="body"><p class="rule">Attach 1 Energy per turn. Pays the ' + esc(card.type) + ' part or the any part of a cost.</p></div>' +
+      '<div class="body"><p class="rule">Attach 1 Energy to each Mosje per turn. Pays the ' + esc(card.type) + ' part or the any part of a cost.</p></div>' +
       '<div class="tag">Energy</div>' + edges(card, 'energy', opts);
   }
 

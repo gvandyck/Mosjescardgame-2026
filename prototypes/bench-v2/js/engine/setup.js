@@ -20,7 +20,7 @@
     const list = listFor(p, deckId, seed);
     if (!list) throw new Error('No deck ' + deckId);
     return { name, deckId: typeof deckId === 'object' ? deckId.id || 'custom' : deckId, deckTypes: list.types || null, deck: buildDeck(p, list), hand: [], discard: [], active: null, bench: [], ko: [],
-      attached: false, retreated: false, abilityUsed: false, arcadeUsed: false, placed: false, mulligans: 0 };
+      retreated: false, abilityUsed: false, arcadeUsed: false, placed: false, mulligans: 0 };
   }
 
   /* opts: { seed, names: [a, b], decks: [deckId, deckId] (default: the old Obby Crew mirror), turnLimit (0 = off),
@@ -59,9 +59,9 @@
     s.turn++;
     s.phase = 'main';
     const pl = s.players[p];
-    pl.attached = false; pl.retreated = false; pl.abilityUsed = false; pl.arcadeUsed = false; pl.placed = false; pl.piecesPlayed = 0;
+    pl.retreated = false; pl.abilityUsed = false; pl.arcadeUsed = false; pl.placed = false; pl.piecesPlayed = 0;
     E.mosjesOf(pl).forEach((m) => {
-      m.movedUp = false; m.boosts = [];
+      m.movedUp = false; m.boosts = []; m.energyAttached = false;
       if (m.nextBoost && m.nextBoost.turn === s.turn) m.boosts.push(['Scroll Gokken', m.nextBoost.n]);
     });
     if (s.turnLimit && s.turn > s.turnLimit * 2) {

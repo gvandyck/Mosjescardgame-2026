@@ -31,7 +31,7 @@ function board(p0: any, p1: any, extra: any = {}) {
   [p0, p1].forEach((b: any, p: number) => {
     const pl = s.players[p];
     pl.active = b.active; pl.bench = b.bench || []; pl.hand = (b.hand || []).map(inst); pl.ko = b.ko || [];
-    pl.attached = false; pl.retreated = false;
+    pl.retreated = false;
   });
   Object.assign(s, extra);
   return s;
@@ -61,6 +61,18 @@ describe('Energy (RULES.md §5)', () => {
     const s2 = E.apply(s, { type: 'attach', uid: s.players[0].hand[0].uid, target: t });
     expect(s2.players[0].active.damage).toBe(10);
     expect(() => E.apply(s2, { type: 'attach', uid: s2.players[0].hand[0].uid, target: t })).toThrow();
+  });
+  it('one Energy per Mosje per turn, but any number of Mosjes', () => {
+    const bench = mos('jeffrey-strongman');
+    const s = board({ active: mos('binti-sharp-tongue'), bench: [bench], hand: [EN.C, EN.P] }, { active: mos('jeffrey-strongman') });
+    const t = s.players[0].active.uid;
+    const card = (st: any, id: string) => st.players[0].hand.find((c: any) => c.id === id).uid;
+    const s2 = E.apply(s, { type: 'attach', uid: card(s, EN.C), target: t });
+    expect(() => E.apply(s2, { type: 'attach', uid: card(s2, EN.P), target: t })).toThrow();
+    const s3 = E.apply(s2, { type: 'attach', uid: card(s2, EN.P), target: bench.uid });
+    expect(s3.players[0].active.energy.length).toBe(1);
+    expect(s3.players[0].bench[0].energy.length).toBe(1);
+    expect(s3.players[0].hand.length).toBe(0);
   });
 });
 
