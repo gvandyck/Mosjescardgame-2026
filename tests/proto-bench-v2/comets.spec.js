@@ -1,7 +1,8 @@
-// Bench v2 Comets boost (Gandalf, 22 Dec 2026): the gift for a spliff. One boost goes on ONE slab, on top of its foil; it
-// stays with the slab when it is listed or sold; the owner can only take it off, and that is final.
-// The whole way: a boost arrives → the message → pick a slab → sure → it shows on the slab (still in lists, moving on the
-// big view) → the listing's copy carries it → taking it off is final and gives no boost back.
+// Bench v2 Comets boost (Gandalf, 22 Dec 2026): the gift for a spliff. One spliff = comets on ONE of your slabs at a time,
+// on top of its foil; you can move them whenever you like. Which slabs wear them is kept with the player, so a slab that is
+// listed or sold leaves as a normal slab and the comets are free again.
+// The whole way: a boost arrives → the message → pick a slab → it shows on the slab (still in lists, moving on the big
+// view) → Slab Studio moves them or takes them off → a listed slab has none.
 // Run: BENCH_PORT=5967 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs comets
 // Screenshots: SHOT_DIR=<folder>
 import { test, expect } from '@playwright/test';
@@ -42,6 +43,8 @@ async function seed(page, boosts) {
   return errors;
 }
 const slabData = (page, id) => page.evaluate((x) => window.MosjesSave.me().slabs.find((s) => s.id === x), id);
+const wears = (page, id) => page.evaluate((x) => window.MosjesComets.has(window.MosjesSave.me().slabs.find((s) => s.id === x)), id);
+const left = (page) => page.evaluate(() => window.MosjesComets.load(true));
 const count = (page) => page.evaluate(() => window.MosjesCometStore.read());
 const pop = (page) => page.locator('.mk-confirm.cmt-pop');
 const tile = (page, id) => page.locator('#screen .slab-grid [data-open="' + id + '"]');
@@ -50,7 +53,7 @@ for (const [name, viewport, mobile] of SIZES) {
   test.describe(name, () => {
     test.use({ viewport, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile });
 
-    test('a boost arrives: message → pick a slab → sure → on the slab, in the list and on the big view', async ({ page }) => {
+    test('a boost arrives: message → pick a slab → on the slab, in the list and on the big view', async ({ page }) => {
       const errors = await seed(page, 1);
       await page.goto(URL + '#slabs');
       await page.reload();
@@ -66,18 +69,13 @@ for (const [name, viewport, mobile] of SIZES) {
       await shot(page, 'comets-picker-' + name);
       expect(await noSideScroll(page)).toBe(true);
       await pop(page).locator('[data-c=yes]').click();
-      /* sure: the slab with its comets, and what it means */
-      await expect(pop(page).locator('h3')).toHaveText('Put the comets on this slab?');
-      await expect(pop(page).locator('.cmt-try .mc.cmt .cmt-run s').first()).toBeAttached();
-      await expect(pop(page).locator('.cmt-how')).toContainText('then the boost is gone');
-      await shot(page, 'comets-sure-' + name);
-      expect((await slabData(page, 'b')).comets).toBeUndefined();   // nothing happened yet
-      await pop(page).locator('[data-c=yes]').click();
-      /* on: the slab opens, the boost is used, the foil is still the card's own */
+      /* on: the slab opens, the foil is still the card's own, the slab's own data is untouched */
       await expect(page).toHaveURL(/#slab$/);
-      expect((await slabData(page, 'b')).comets).toBe(1);
+      expect(await wears(page, 'b')).toBe(true);
+      expect((await slabData(page, 'b')).comets).toBeUndefined();
       expect((await slabData(page, 'b')).finish).toBe('wavey');
-      expect(await count(page)).toEqual({ got: 1, used: 1 });
+      expect(await count(page)).toEqual({ got: 1 });
+      expect(await left(page)).toBe(0);
       const big = page.locator('#screen .detail-stage .mc.cmt');
       await expect(big).toHaveClass(/fin-wavey/);
       await expect(big.locator('.cmt-line')).toHaveCount(0);   // no resting line, only the comets
@@ -110,14 +108,14 @@ for (const [name, viewport, mobile] of SIZES) {
       await page.reload();
       await pop(page).locator('[data-c=no]').click();   // Later
       await expect(pop(page)).toHaveCount(0);
-      expect(await count(page)).toEqual({ got: 2, used: 0 });
+      expect(await left(page)).toBe(2);
       await expect(page.locator('#screen [data-cmt-row] .cmt-num')).toHaveText('2');
       await shot(page, 'comets-row-' + name);
       /* from the row: the picker again */
       await page.locator('#screen [data-cmt-open]').click();
       await expect(pop(page).locator('[data-cmt-pick]')).toHaveCount(3);
       await pop(page).locator('[data-c=no]').click();
-      /* from Slab Studio, on the slab you have open: straight to "sure" */
+      /* from Slab Studio, on the slab you have open */
       await page.evaluate(() => window.MosjesSlabs.open('c'));
       await page.locator('a.studio-open').click();
       /* the Studio's second option row, under the case colours: pick Comets, see it on the slab, nothing changed yet */
@@ -125,16 +123,14 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('#screen .cmt-opts [data-cmt-opt=off]')).toHaveAttribute('aria-pressed', 'true');
       await page.locator('#screen .cmt-opts [data-cmt-opt=on]').click();
       await expect(page.locator('#screen .studio-stage .mc.cmt .cmt-run')).toBeVisible();
-      expect((await slabData(page, 'c')).comets).toBeUndefined();
+      expect(await wears(page, 'c')).toBe(false);
       await expect(page.locator('#screen .cmt-studio [data-cmt=on]')).toBeVisible();
       await shot(page, 'comets-studio-' + name);
       await page.locator('#screen .cmt-studio [data-cmt=on]').click();
-      await expect(pop(page).locator('h3')).toHaveText('Put the comets on this slab?');
-      await pop(page).locator('[data-c=yes]').click();
       await expect(page.locator('#screen .cmt-opts [data-cmt-opt=on] small')).toHaveText('Now');
       await expect(page.locator('#screen .cmt-studio [data-cmt]')).toHaveCount(0);   // nothing to do until you pick the other one
-      expect((await slabData(page, 'c')).comets).toBe(1);
-      expect(await count(page)).toEqual({ got: 2, used: 1 });
+      expect(await wears(page, 'c')).toBe(true);
+      expect(await left(page)).toBe(1);
       /* a card that is not a Mosje: its kind line makes way for the comets' line, the edge words keep their black box */
       const card = page.locator('#screen .studio-stage .mc.cmt');
       await expect(card.locator('.fline')).toBeHidden();
@@ -149,53 +145,71 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(errors).toEqual([]);
     });
 
-    test('the comets stay through a listing, and taking them off is final', async ({ page }) => {
+    test('one slab per spliff: Slab Studio moves the comets and takes them off; a listed or sold slab has none', async ({ page }) => {
       const errors = await seed(page, 1);
       await page.goto(URL + '#slabs');
       await page.reload();
       await pop(page).locator('[data-c=no]').click();
-      expect((await page.evaluate(() => window.MosjesComets.place('c'))).slab.comets).toBe(1);
-      /* for sale to players: the listing's own copy carries them, and so does the slab the Market draws from it */
-      const listed = await page.evaluate(async () => {
-        const r = await window.MarketService.listForPlayers('c', 900); if (!r.listing) throw new Error(JSON.stringify(r));
-        const l = r.listing;
-        const shown = window.MosjesMarketUI.asSlab(l.slab);
-        return { copy: l.slab.comets, shown: shown.comets, html: window.MosjesSlabs.slab(shown, { width: '150px' }).indexOf('cmt-tails') > 0, id: l.id };
-      });
-      expect(listed).toMatchObject({ copy: 1, shown: 1, html: true });
-      /* a friend's profile copy carries them too */
+      expect((await page.evaluate(() => window.MosjesComets.place('c'))).slab.id).toBe('c');
+      expect(await wears(page, 'c')).toBe(true);
+      /* the one boost is on c: a second slab only by moving them */
+      expect((await page.evaluate(() => window.MosjesComets.place('a'))).error).toMatch(/on another slab/);
+      /* a friend's profile copy shows them */
       expect(await page.evaluate(() => window.MosjesSlabExtras.copy(window.MosjesSave.me().slabs.find((s) => s.id === 'c'), {}).comets)).toBe(1);
-      /* while it is for sale they can't come off; nor can a second boost go on */
-      expect((await page.evaluate(() => window.MosjesComets.remove('c'))).error).toMatch(/Cancel the listing/);
-      await page.evaluate((id) => window.MarketService.cancelListing(id), listed.id);
-      expect((await page.evaluate(() => window.MosjesComets.place('c'))).error).toMatch(/already has comets/);
-      /* Slab Studio: take them off, after a clear warning */
-      await page.evaluate(() => window.MosjesSlabs.open('c'));
+      /* Slab Studio on another slab: "Move here", and it says where they come from */
+      await page.evaluate(() => window.MosjesSlabs.open('a'));
       await page.locator('a.studio-open').click();
+      await expect(page.locator('#screen .cmt-opts [data-cmt-opt=on] small')).toHaveText('Move here');
+      await page.locator('#screen .cmt-opts [data-cmt-opt=on]').click();
+      await expect(page.locator('#screen .studio-stage .mc.cmt .cmt-run')).toBeVisible();   // the preview
+      await expect(page.locator('#screen .cmt-studio .cmt-get')).toContainText('They come off your');
+      await shot(page, 'comets-studio-move-' + name);
+      await page.locator('#screen .cmt-studio [data-cmt=move]').click();
+      await expect(page.locator('#screen .cmt-opts [data-cmt-opt=on] small')).toHaveText('Now');
+      expect(await wears(page, 'a')).toBe(true);
+      expect(await wears(page, 'c')).toBe(false);
+      /* take them off: no warning, they are free for another slab */
       await page.locator('#screen .cmt-opts [data-cmt-opt=off]').click();
       await expect(page.locator('#screen .studio-stage .mc .cmt-run')).toHaveCount(0);   // the preview: without
       await page.locator('#screen .cmt-studio [data-cmt=off]').click();
-      await expect(pop(page).locator('h3')).toHaveText('Take the comets off?');
-      await expect(pop(page).locator('.cmt-how')).toContainText('This is final');
-      await expect(pop(page).locator('[data-c=no]')).toBeFocused();   // the safe answer is the main button
-      await shot(page, 'comets-off-' + name);
-      await pop(page).locator('[data-c=no]').click();
-      expect((await slabData(page, 'c')).comets).toBe(1);   // Keep them: nothing happened
-      await page.locator('#screen .cmt-studio [data-cmt=off]').click();
-      await pop(page).locator('[data-c=yes]').click();
+      await expect(pop(page)).toHaveCount(0);
       await expect(page.locator('#screen .cmt-opts [data-cmt-opt=off] small')).toHaveText('Now');
-      expect((await slabData(page, 'c')).comets).toBeUndefined();
-      await expect(page.locator('#screen .studio-stage .mc .cmt-run')).toHaveCount(0);
-      /* the option stays in the Studio: without a boost you can still see it, and it says where one comes from */
+      await expect(page.locator('#screen .cmt-opts [data-cmt-opt=on] small')).toHaveText('1 free');
+      expect(await wears(page, 'a')).toBe(false);
+      expect(await left(page)).toBe(1);
+      await shot(page, 'comets-off-' + name);
+      /* listed for players: the comets are off that slab while it is listed, the listing's copy is a normal slab, and the
+         boost is free for another slab */
+      await page.evaluate(() => window.MosjesComets.place('c'));
+      const listed = await page.evaluate(async () => {
+        const r = await window.MarketService.listForPlayers('c', 900); if (!r.listing) throw new Error(JSON.stringify(r));
+        const shown = window.MosjesMarketUI.asSlab(r.listing.slab);
+        return { copy: r.listing.slab.comets, shown: shown.comets, html: window.MosjesSlabs.slab(shown, { width: '150px' }).indexOf('cmt-') > 0, id: r.listing.id };
+      });
+      expect(listed.copy).toBeUndefined();
+      expect(listed.shown).toBeUndefined();
+      expect(listed.html).toBe(false);
+      expect(await wears(page, 'c')).toBe(false);
+      expect(await left(page)).toBe(1);
+      expect((await page.evaluate(() => window.MosjesComets.place('c'))).error).toMatch(/Cancel the listing/);
+      /* the listing is cancelled before they went anywhere else: the slab has them again */
+      await page.evaluate((id) => window.MarketService.cancelListing(id), listed.id);
+      expect(await wears(page, 'c')).toBe(true);
+      /* sold to the Market: the slab is gone, the boost is free */
+      await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.slabs = p.slabs.filter((x) => x.id !== 'c'); }));
+      expect(await left(page)).toBe(1);
+      /* without a boost the option is still in the Studio, and says where one comes from */
+      await page.evaluate(() => { localStorage.removeItem(window.MosjesTicketStore.KEY); });
+      await page.reload();
+      await page.evaluate(() => window.MosjesSlabs.open('b'));
+      await page.locator('a.studio-open').click();
+      await expect(page.locator('#screen .cmt-opts [data-cmt-opt=on] small')).toHaveText('🌿 spliff');
       await page.locator('#screen .cmt-opts [data-cmt-opt=on]').click();
       await expect(page.locator('#screen .studio-stage .mc.cmt .cmt-run')).toBeVisible();
       await expect(page.locator('#screen .cmt-studio .cmt-get')).toContainText('with every spliff');
       await expect(page.locator('#screen .cmt-studio [data-cmt=on]')).toHaveCount(0);
-      expect((await slabData(page, 'c')).comets).toBeUndefined();
       await shot(page, 'comets-studio-no-boost-' + name);
-      /* final: the boost stays used, nothing can be placed */
-      expect(await count(page)).toEqual({ got: 1, used: 1 });
-      expect((await page.evaluate(() => window.MosjesComets.place('a'))).error).toMatch(/no Comets boost left/);
+      expect((await page.evaluate(() => window.MosjesComets.place('a'))).error).toMatch(/no Comets boost/);
       expect(errors).toEqual([]);
     });
   });
@@ -231,23 +245,23 @@ test.describe('test run without paying', () => {
     await page.goto(URL + '&comets-test');
     /* a test player with three slabs, one boost, and the message */
     await expect(pop(page).locator('h3')).toHaveText('You got a Comets boost');
-    expect(await count(page)).toEqual({ got: 1, used: 0 });
+    expect(await count(page)).toEqual({ got: 1 });
     await shot(page, 'comets-test-1-message');
     await pop(page).locator('[data-c=yes]').click();
     await expect(pop(page).locator('[data-cmt-pick]')).toHaveCount(3);
     await pop(page).locator('[data-cmt-pick="cmt-b"]').click();
     await shot(page, 'comets-test-2-picker');
     await pop(page).locator('[data-c=yes]').click();
-    await shot(page, 'comets-test-3-sure');
-    await pop(page).locator('[data-c=yes]').click();
     await expect(page.locator('#screen .detail-stage .mc.cmt .cmt-run')).toBeVisible();
     await page.evaluate(() => { document.documentElement.dataset.anim = 'normal'; });
     if (SHOTS) await page.waitForTimeout(1200);
     await shot(page, 'comets-test-4-slab-on');
-    /* the slab's own page has no comets button (Gandalf, 22 Dec: "remove the button ... just add the option to the slab studio") */
+    /* the slab's own page has no comets button (Gandalf, 22 Dec: "remove the button ... just add the option to the slab studio");
+       opening the address again gives no second boost */
     await page.goto(URL + '&comets-test');
-    await pop(page).locator('[data-c=no]').click();   // Later
-    expect(await count(page)).toEqual({ got: 2, used: 1 });
+    await page.waitForTimeout(1200);
+    await expect(pop(page)).toHaveCount(0);
+    expect(await count(page)).toEqual({ got: 1 });
     await page.evaluate(() => window.MosjesSlabs.open('cmt-a'));
     await expect(page.locator('#screen .detail-actions')).toBeVisible();
     await expect(page.locator('#screen [data-cmt=on]')).toHaveCount(0);
@@ -294,7 +308,7 @@ for (const [name, viewport, mobile] of SIZES) {
     if (SHOTS) await page.screenshot({ path: SHOTS + '/comets-picker-many-' + name + '.png' });
     expect(await noSideScroll(page)).toBe(true);
     await pop(page).locator('[data-c=yes]').click();
-    await expect(pop(page).locator('h3')).toHaveText('Put the comets on this slab?');
+    await expect(page).toHaveURL(/#slab$/);
     expect(errors).toEqual([]);
     await ctx.close();
   });

@@ -3,7 +3,7 @@
      s.studio   { case: 'frost'|'midnight'|'red'|'gold' }                                              Slab Studio
      s.signedBy 'obby' | 'player'  +  s.sign { x: 0..1, y: 0..1, r: -1..1, at, name (player only), ink: 'gold' (else silver) }    autograph
      s.ruil     { week, at }                                                                            a Traded Slab
-     s.comets   1                                                                                       the Comets boost (js/app/comets.js)
+     s.comets   1 | 0     only on a copy for the screen; the player's own list says which slabs wear the Comets boost (js/app/comets.js)
    A slab from the Market or a friend's profile is data from outside: screens read these through here, and still escape
    a signed name. Pure. MosjesSlabExtras: read(s), copy(from, to), isRuil(s). */
 (function (global) {
@@ -26,7 +26,9 @@
     return {
       case: pick(st.case, C.case), signedBy, sign,
       ruil: s && s.ruil ? { week: +s.ruil.week || 0, at: +s.ruil.at || 0 } : null,
-      comets: !!s && s.comets === 1
+      /* comets: one of YOUR slabs that wears them (js/app/comets.js keeps the list with the player), or a copy for the
+         screen that says so itself (a shared showcase slab, a preview: comets 1 or 0). */
+      comets: !!s && (s.comets === 1 || (s.comets !== 0 && !!global.MosjesComets && global.MosjesComets.has(s)))
     };
   }
   /* Put them on another object (a copy for the screen, the shared profile). Defaults are left out. Returns `to`. */

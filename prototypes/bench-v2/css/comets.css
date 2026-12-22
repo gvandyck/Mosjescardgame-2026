@@ -4,7 +4,7 @@
                  they take the corners like a train on a track. --j is a stroke's place in the tail (0 = head, up to 36):
                  each one follows the one before it .03 s later, is thinner and fades out (squared), and goes from
                  white-hot at the head to the full colour. One steady speed, 11 s a round, the second comet always half
-                 the line further on. One colour per round: pink, orange, yellow, mint, blue, violet; the change happens under the edge words.
+                 the line further on. A Mosje: one colour per round, pink, orange, yellow, mint, blue, violet; the change happens under the edge words.
    - .cmt-tails  the still build for lists: the two tails as one gradient cut to the line. Nothing moves there.
    offset-distance is not transform or opacity, so the moving build is only drawn on a big view (comet-look.js says which).
    Reduced motion and Animations Off: the comets stand still on the line, in the first colour. */
@@ -49,6 +49,14 @@
    switches by itself, at its own place in the tail. */
 @keyframes cmt-colour { 0% { --cmt-c: var(--cmt-1); } 16.667% { --cmt-c: var(--cmt-2); } 33.333% { --cmt-c: var(--cmt-3); }
   50% { --cmt-c: var(--cmt-4); } 66.667% { --cmt-c: var(--cmt-5); } 83.333% { --cmt-c: var(--cmt-6); } }
+
+/* Only a Mosje has the changing colours. Every other card has its comets in the card's own colour, the colour of its
+   kind line (Gandalf, 22 Dec: "have the color of the card glow, and ONLY have Mosjes keep the colorful changing one"). */
+.mc.cmt:is(.k-piecie, .k-snelle, .k-place, .k-special, .k-energy) { --cmt-c: var(--line); }
+.mc.cmt:is(.k-piecie, .k-snelle, .k-place, .k-special, .k-energy) .cmt-run s { animation-name: cmt-a, none; }
+.mc.cmt:is(.k-piecie, .k-snelle, .k-place, .k-special, .k-energy) .cmt-run s.b { animation-name: cmt-b, none; }
+.mc.cmt:is(.k-piecie, .k-snelle, .k-place, .k-special, .k-energy) .cmt-run s.h { animation-name: cmt-a, none, cmt-glow; }
+.mc.cmt:is(.k-piecie, .k-snelle, .k-place, .k-special, .k-energy) .cmt-run s.b.h { animation-name: cmt-b, none, cmt-glow; }
 
 /* The head: a white-hot core, a tight glow with a soft halo, and a small four-point flare. Glow and flare flicker like a
    spark, each at its own rhythm (transform and opacity only). Soft gradients, no blur. */

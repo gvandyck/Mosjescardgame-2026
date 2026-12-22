@@ -22,7 +22,9 @@
     if (Save.mode === 'cloud') return;
     if (!Save.current()) { Save.create('Gandalf'); global.MosjesCollection.giveStarter('sterke-jongens'); }
     if (!Save.me().slabs.length) Save.changeMe((p) => { p.slabs = testSlabs(); });
-    if (!(await global.MosjesComets.load(true))) { await global.MosjesCometStore.grant(1); }
+    Save.changeMe((p) => { p.slabs.forEach((x) => { delete x.comets; }); });   // the first build marked the slab itself
+    await global.MosjesComets.load(true);
+    if (!global.MosjesComets.got()) { await global.MosjesCometStore.grant(1); await global.MosjesComets.load(true); }
     global.Shell.showNow('slabs');
     global.MosjesCometsUI.check({ again: true });
   }
