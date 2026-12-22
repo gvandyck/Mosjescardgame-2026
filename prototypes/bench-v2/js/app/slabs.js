@@ -564,11 +564,14 @@
     const t = GT(), full = slotsFull(p), cost = cardId ? copyFee(p, cardId, copy) : cheapestFee(), fast = expressCost(cost);
     return { cost, fast, can: !!cardId && !full && p.coins >= cost, canFast: !!cardId && !full && p.coins >= fast, canTicket: !!cardId && !full,
       why: full ? fullText(p) : !cardId ? 'Pick a card first.' : p.coins < cost ? 'You need ' + cost + ' coins; you have ' + p.coins + '.'
+        : instant() ? 'Instant for you: it comes back right away. Grades are final.'
         : 'It comes back in ' + hoursText(t.hours) + ' with its grade. Grades are final.' };
   }
   /* What it does and its price: one line, or two on a phone's "Slab a card" (slabs.css .sb), where the buttons sit side by side. */
   const sendLabel = (what, coins, picked) => '<span class="sb"><span>' + what + '</span><i> · </i><span>' + (picked ? '' : 'from ') + coins + ' coins</span></span>';
-  const sendButtons = (o, picked) => '<button class="btn primary big" data-do="seal"' + (o.can ? '' : ' disabled') + '>' + sendLabel('Send to grading', o.cost, picked) + '</button>' +
+  const sendButtons = (o, picked) => instant()   // the owner's instant grading: one button, no Express or ticket
+    ? '<button class="btn primary big" data-do="seal"' + (o.can ? '' : ' disabled') + '>' + sendLabel('Grade now', o.cost, picked) + '</button>'
+    : '<button class="btn primary big" data-do="seal"' + (o.can ? '' : ' disabled') + '>' + sendLabel('Send to grading', o.cost, picked) + '</button>' +
     '<button class="btn big seal-fast" data-do="express"' + (o.canFast ? '' : ' disabled') + '>' + sendLabel('Express · ' + hoursText(GT().expressHours), o.fast, picked) + '</button>' +
     (Tk() ? '<button class="btn big seal-ticket" data-do="fast"' + (o.canTicket ? '' : ' disabled') + '>' + ticketLabel(picked) + '</button>' : '');
   /* The 10-minute grader (21 Dec): paid with one fast ticket, no coins. */
