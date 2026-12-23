@@ -51,7 +51,9 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page).toHaveURL(/#looks$/);
       await expect(page.locator('.lk-grid.pics .lk-ware')).toHaveCount(13);     // your letter + 12 pictures
       await expect(page.locator('.lk-grid.frames .lk-ware')).toHaveCount(3);
-      await expect(page.locator('.lk-grid.mats .lk-ware')).toHaveCount(6);      // only the Places that have art
+      // Every playmat the shop lists: the ones with art, plus the level rewards (shown as "Level N" until you have them).
+      const matsListed = await page.evaluate(() => window.MosjesFlexShop.items('mat').filter((x) => x.reward || window.MosjesPics.art(x.id)).length);
+      await expect(page.locator('.lk-grid.playmats .lk-ware')).toHaveCount(matsListed);
       await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.looks img')].every((i) => i.complete && i.naturalWidth > 0))).toBe(true);
       expect(await noSideScroll(page)).toBe(true);
       await shot(page, 'looks-shop-' + name, { fullPage: true });

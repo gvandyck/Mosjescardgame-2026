@@ -68,7 +68,7 @@
       (due.length ? '<div class="lk-alerts">' + due.map((x) => Rent().html(me, x.id, rentOpts(me, x))).join('') + '</div>' : '') +
       section('Profile pictures', 'pics', letterWare(me) + forSale(me, 'pic').map((x) => ware(me, x, 'av-ware')).join('')) +
       section('Foil frames, rented per week', 'frames', forSale(me, 'frame').map((x) => ware(me, x, 'av-ware')).join('')) +
-      section('Playmats', 'mats', forSale(me, 'mat').map((x) => ware(me, x, 'tile')).join(''));
+      section('Playmats', 'playmats',forSale(me, 'mat').map((x) => ware(me, x, 'tile')).join(''));
   }
 
   const ABOUT = { pic: 'Your friends see it in battle and on your profile.', frame: 'A turning foil frame around your picture.',
