@@ -8,7 +8,7 @@ const SHOTS = process.env.SHOT_DIR;
 const SIZES = [['phone', { width: 390, height: 844 }, true], ['desktop', { width: 1920, height: 1080 }, false]];
 const shot = (page, name) => (SHOTS ? page.screenshot({ path: SHOTS + '/' + name + '.png' }) : null);
 
-/* Gandalf at level 23 (the playmat at 23 is Youri's Woonkamer). Nothing left to announce. */
+/* Gandalf at level 23 (the playmat at 23 is Zo is Natuur). Nothing left to announce. */
 async function seed(page) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -59,9 +59,9 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('#lvl-rewards .lvr-now')).toContainText('Level 23');
       await expect(page.locator('#lvl-rewards .lvr-next')).toContainText('Level 24');
 
-      // a playmat level shows its art (Youri's Woonkamer, level 23)
+      // a playmat level shows its art (Zo is Natuur, level 23)
       const art = page.locator('#lvl-rewards .lvr-item[data-level="23"] img');
-      await expect(art).toHaveAttribute('src', /mat-youri\.webp$/);
+      await expect(art).toHaveAttribute('src', /mat-natuur\.webp$/);
       await expect.poll(() => art.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
 
       const scroll = await page.evaluate(() => {

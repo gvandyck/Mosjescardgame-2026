@@ -49,7 +49,7 @@ describe('the six speeds', () => {
   it('the level-40, 45 and 50 rewards are the packs and playmats they were (no speed on them now)', () => {
     const t = ctx.MosjesSinks.levelTrack as any[];
     expect(t.find((e) => e.level === 40)).toMatchObject({ packs: 4 });
-    expect(t.find((e) => e.level === 45)).toMatchObject({ mat: 'mat-red-tree' });
+    expect(t.find((e) => e.level === 45)).toMatchObject({ mat: 'mat-burning-sky' });
     expect(t.find((e) => e.level === 50)).toMatchObject({ mat: 'mat-overgrown-city', packs: 5 });
   });
 });
