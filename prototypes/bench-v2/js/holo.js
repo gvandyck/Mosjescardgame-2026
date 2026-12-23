@@ -98,16 +98,16 @@
   let cur = null, down = null, dragged = false;
   const hostOf = (t) => (t && t.closest ? t.closest('[data-holo]') : null);
   function move(e) {
+    if (e.pointerType === 'touch') return;   // phones: a finger never tilts a card, so it can swipe the page (26 Dec)
     const h = hostOf(e.target);
     if (cur && cur !== h) { rest(item(cur)); cur = null; }
     if (!h) return;
-    if (e.pointerType === 'touch' && !down) return;   // a finger only tilts while it's down
     cur = h; aim(item(h), e);
     if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) dragged = true;
   }
   function up() { down = null; if (cur) { rest(item(cur)); cur = null; } }
   document.addEventListener('pointermove', move, { passive: true });
-  document.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; dragged = false; if (e.pointerType === 'touch') move(e); }, { passive: true });
+  document.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; dragged = false; }, { passive: true });
   document.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') up(); else down = null; }, { passive: true });
   document.addEventListener('pointercancel', up, { passive: true });
   document.addEventListener('pointerout', (e) => { if (cur && !cur.contains(e.relatedTarget)) { rest(item(cur)); cur = null; } }, { passive: true });

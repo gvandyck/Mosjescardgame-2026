@@ -29,3 +29,27 @@ test('phone Home showcase shows the featured slab', async ({ page }) => {
   console.log('SHOW', JSON.stringify(box));
   if (SHOTS) await page.locator('#screen .hm-show').screenshot({ path: SHOTS + '/home-phone-showcase.png' });
 });
+
+test('a finger does not tilt the showcase slab (phone swipes the page)', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => { window.MosjesSave.reset(); window.MosjesSave.create('Gandalf'); window.MosjesCollection.giveStarter('sterke-jongens'); });
+  await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.slabs = [{ id: 's2', cardId: 'kannetje-melk', grade: 10, at: 2 }]; }));
+  await page.goto(URL + '#dashboard'); await page.reload();
+  const slab = page.locator('#screen .hm-show .holo-3d').first();
+  await expect(slab).toBeVisible();
+  const tilt = () => slab.evaluate((e) => e.style.transform);
+  await page.locator('#screen .hm-show .hm-slab').scrollIntoViewIfNeeded();
+  const b = await page.locator('#screen .hm-show').boundingBox();
+  const at = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  // A finger: pointerdown, then move across the card. No tilt.
+  await page.evaluate(([x, y]) => {
+    const el = document.elementFromPoint(x, y);
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: x, clientY: y, pointerType: 'touch', isPrimary: true }));
+    el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: x + 30, clientY: y - 40, pointerType: 'touch', isPrimary: true }));
+  }, [at.x, at.y]);
+  await page.waitForTimeout(300);
+  expect(await tilt()).toBe('');
+  // A mouse still tilts it.
+  await page.mouse.move(at.x, at.y); await page.mouse.move(at.x + 40, at.y + 30);
+  await expect.poll(tilt).toContain('rotate');
+});
