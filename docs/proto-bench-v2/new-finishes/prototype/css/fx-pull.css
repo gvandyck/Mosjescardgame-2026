@@ -1,0 +1,62 @@
+/* Bench v2 (Gandalf, 7 Dec 2026): the glow behind a foil card you turn over (js/app/fx-pull.js). The card stays in its
+   place in the row; .pull-aura is the light behind it, in its li.rslot.
+   It stays while the card is on screen.
+   Same rules as the other fx-*.css: keyframes animate transform / opacity only, durations come from the tokens, no hex.
+   Gradients, masks and shadows are painted once; no blur, filter or blend mode, so a phone can keep up.
+   One glow for every finish; only the colours differ: --g0 = the rim, --g1..--g4 = top left, top right,
+   bottom right, bottom left. */
+.pull-aura.pull-holo { --pull-t: var(--dur-pull-holo); --g0: var(--foil-2); --g1: var(--foil-1); --g2: var(--foil-2); --g3: var(--foil-1); --g4: var(--foil-2); }   /* pink-gold */
+.pull-aura.pull-confetti { --pull-t: var(--dur-pull-confetti); --g0: transparent; --g1: var(--foil-1); --g2: var(--foil-2); --g3: var(--foil-3); --g4: var(--foil-4); }   /* rainbow */
+.pull-aura.pull-wavey { --pull-t: var(--dur-pull-wavey); --g0: var(--tease-wavey); --g1: var(--tease-gold); --g2: var(--tease-wavey); --g3: var(--tease-gold); --g4: var(--tease-wavey); }   /* gold and ice */
+
+/* Every glow lies under every card and tag of the row (the row is the stacking context, the slots are not). */
+.rrow { position: relative; isolation: isolate; }
+.rslot.pfx-lit { position: relative; }
+#screen:has(.pull-aura) { overflow-x: clip; }
+.rslot.pfx-lit .rinfo { text-shadow: 0 0 3px var(--ui-bg-base), 0 0 6px var(--ui-bg-base), 0 0 10px var(--ui-bg-base); }   /* the tag stays readable on the light, with no black pill */
+/* The Confetti tag is gradient-filled text: a text-shadow would paint over its letters. */
+.rslot.pfx-lit .rinfo .r-confetti { text-shadow: none; filter: drop-shadow(0 0 2px var(--ui-bg-base)) drop-shadow(0 0 5px var(--ui-bg-base)); }
+
+/* The light is the card's own size, behind it. */
+.pull-aura {
+  position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 5 / 7; z-index: -1; pointer-events: none;
+  animation: pull-aura calc(var(--dur-move) * var(--fx-k) * 1.4) var(--ease-out) calc(var(--dur-move) * var(--fx-k)) both;   /* as the card comes round */
+}
+@keyframes pull-aura { from { transform: scale(.86); opacity: 0; } }
+/* A box-shadow paints nothing inside its own box, which showed as a black slab round a tilted or breathing card
+   (Gandalf, 7 Dec). So the box sits 16px inside the card, always covered, and the spreads carry the light back out. */
+.pull-halo {
+  position: absolute; inset: 16px; border-radius: 12px; opacity: .8;
+  box-shadow: 0 0 12px 19px var(--g0), -18px -18px 34px 18px var(--g1), 18px -18px 34px 18px var(--g2), 18px 18px 34px 18px var(--g3), -18px 18px 34px 18px var(--g4);
+  animation: pull-breathe calc(var(--pull-t, var(--dur-pull-holo)) * var(--fx-k) * .7) ease-in-out infinite alternate;
+}
+@keyframes pull-breathe { to { transform: scale(1.035); } }
+/* Colours slowly turning inside a still, soft oval. */
+.pull-swirl {
+  position: absolute; inset: -20% -30%; overflow: hidden; border-radius: 50%; opacity: .45;
+  -webkit-mask: radial-gradient(closest-side, black 55%, transparent 100%); mask: radial-gradient(closest-side, black 55%, transparent 100%);
+}
+.pull-swirl i {
+  position: absolute; inset: -30%;
+  background: conic-gradient(var(--g1), var(--g2), var(--g3), var(--g4), var(--g1));
+  animation: pull-spin calc(var(--pull-t, var(--dur-pull-holo)) * var(--fx-k) * 2) linear infinite;
+}
+@keyframes pull-spin { to { transform: rotate(360deg); } }
+
+/* Dubbel zien (7 Dec): the glow itself looks doubled. One red and one cyan, 6% of the card's width to opposite sides,
+   swaying with the card's own loop (--dur-dz-sway, css/finish-dubbel.css). */
+.pull-ghost {
+  position: absolute; inset: 0; border-radius: 5.45% / 3.9%; opacity: .7;
+  box-shadow: 0 0 34px 10px var(--g0), inset 0 0 30px 12px var(--g0);   /* inset too: no dark band where it sticks out past the card */
+  animation: pull-double calc(var(--dur-dz-sway) / 2) ease-in-out infinite alternate;
+}
+.pull-ghost-red { --g0: var(--dz-red); --off: -6%; --sway: 1%; }
+.pull-ghost-cyan { --g0: var(--dz-cyan); --off: 6%; --sway: -1%; }
+.pull-ghost { transform: translateX(var(--off)); }
+@keyframes pull-double { from { transform: translateX(calc(var(--off) - var(--sway))); } to { transform: translateX(calc(var(--off) + var(--sway))); } }
+
+/* Animations Off / reduced motion: the same glow, standing still. */
+html[data-anim=off] .pull-aura, html[data-anim=off] .pull-aura * { animation-name: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .pull-aura, .pull-aura * { animation-name: none !important; }
+}

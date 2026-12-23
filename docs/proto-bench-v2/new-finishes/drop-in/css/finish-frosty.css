@@ -1,0 +1,60 @@
+/* The "Frosty" finish (look picked by Gandalf, 21 Dec 2026: the light strength; the name is Frosty).
+   Window frost grows in from the edges of the art. The ice is cut in four groups of plates and each group flashes at its
+   own tilt, so it reads as foil. Drawn by js/mosjes-cards.js (FINISH.frosty) inside .art, under the fades: text stays sharp.
+   Uses --dzx / --dzy (-1..1, where the light is), which js/holo.js already sets on every tilted card.
+   Pictures: img/card/frost/ (made by tools/make-frost.py). */
+@property --fz-hole { syntax: '<number>'; inherits: true; initial-value: .98; }
+:root {
+  --fz-window: .98;        /* size of the clear window in the middle: smaller = more ice */
+  --fz-ice: .95;           /* strength of all the ice */
+  --dur-fz-grow: 1900ms;   /* pack opening: the ice grows in */
+  --fz-grow-delay: 450ms;  /* ...once the card has turned */
+  --dur-fz-flash: 5200ms;  /* one plate group's flash on a card that moves by itself */
+}
+.mc.fin-frosty { --fz-hole: var(--fz-window); --fz-x: calc((var(--dzx, -.5) + 1) / 2); --fz-y: calc((var(--dzy, -.4) + 1) / 2); }
+.mc.fin-frosty .art > img { filter: saturate(.82) contrast(1.06) brightness(1.04); }
+.mc .art .fz, .mc .art .fz i { position: absolute; inset: 0; pointer-events: none; }
+.mc .art .fz-cold { background: linear-gradient(180deg, #9fd4ff, #3f7fd0 60%, #1c3f86); mix-blend-mode: soft-light; opacity: calc(.62 * var(--fz-ice)); }
+/* all ice shares one soft window */
+.mc .art .fz-ice {
+  --win: radial-gradient(ellipse calc(62% * var(--fz-hole)) calc(50% * var(--fz-hole)) at 50% var(--fz-cy, 36%), transparent 48%, rgba(0,0,0,.5) 74%, #000 108%);
+  -webkit-mask: var(--win); mask: var(--win); }
+.mc:not(.k-mosje) .art .fz-ice { --fz-cy: 42%; }
+.mc .art .fz-ice i { background-size: 100% 100%; }
+.mc .art .fz-rime { background-image: url("../img/card/frost/rime.webp"); opacity: calc(.5 * var(--fz-ice)); }
+.mc .art .fz-shade { background-image: url("../img/card/frost/shadow.webp"); opacity: .85; }
+.mc .art .fz-fern { background-image: url("../img/card/frost/ferns.webp"); opacity: calc(.62 * var(--fz-ice)); }
+/* the foil: --k = which plate group (0..3) */
+.mc .art .fz-ice .fz-pl {
+  --a: calc((var(--fz-x) * 1.5 + var(--fz-y) * 1.1) * 180deg + var(--k) * 45deg);
+  --hi: calc(var(--fz-ice) * (.16 + .84 * pow(cos(var(--a)), 2)));
+  -webkit-mask: var(--m) center / 100% 100%; mask: var(--m) center / 100% 100%; opacity: var(--hi);
+  background: linear-gradient(calc(100deg + var(--k) * 24deg), #fff, #8fe9ff, #b9c4ff, #ffd3f4, #fff, #9dffe9, #86c8ff, #fff) calc((var(--fz-x) * .8 + var(--fz-y) * .6) * 100%) 50% / 320% 100%; }
+.fz-p0 { --k: 0; --m: url("../img/card/frost/facet-0.webp"); }
+.fz-p1 { --k: 1; --m: url("../img/card/frost/facet-1.webp"); }
+.fz-p2 { --k: 2; --m: url("../img/card/frost/facet-2.webp"); }
+.fz-p3 { --k: 3; --m: url("../img/card/frost/facet-3.webp"); }
+.mc .art .fz-rim { box-shadow: inset 0 0 1.1em rgba(205,234,255,.55), inset 0 0 .16em .05em rgba(240,250,255,.85); }
+
+/* small text on ice: darker, colder backs */
+.mc.fin-frosty .hd { text-shadow: 0 .06em .3em rgba(4,16,38,.9), 0 0 .9em rgba(4,16,38,.75); }
+.mc.fin-frosty .art .fade-top { background: linear-gradient(180deg, rgba(4,14,34,.86), rgba(4,14,34,.55) 60%, transparent); }
+.mc.fin-frosty .art .fade-bottom { background: linear-gradient(180deg, rgba(3,10,26,0), rgba(3,10,26,.62) 40%, rgba(3,10,26,.92)); }
+.mc.fin-frosty .ability { background: rgba(3,12,30,.72); }
+/* the kind line in ice (a Mosje has no line in any finish) */
+.mc.fin-frosty .fline { border: 0; padding: .125em; opacity: .8; background: linear-gradient(120deg, #e9f7ff, #7cc4f5, #fff, #a9b8ff, #dff6ff);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+
+/* Moves by itself: only the four plate groups fade in turn (opacity only). A card in a hand or on the board stands still. */
+:is(.mc.anim, .mc.shim).fin-frosty .fz-pl { animation: fz-flash var(--dur-fz-flash) ease-in-out calc(var(--shim-delay, 0s) - var(--k) * var(--dur-fz-flash) / 4) infinite; }
+@keyframes fz-flash { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+.holo-3d.live .mc.fin-frosty .fz-pl { animation: none; }   /* tilted: the light decides */
+.mc.shim.fin-frosty .art::after { content: none; }          /* the other foils' drifting light is not for this one */
+
+/* Pack opening: the card turns over clear, then it freezes. */
+.rcard.up .mc.fin-frosty { animation: fz-grow var(--dur-fz-grow) cubic-bezier(.3,.05,.2,1) var(--fz-grow-delay) backwards; }
+@keyframes fz-grow { from { --fz-hole: 2.6; } }
+
+html[data-anim=off] .mc.fin-frosty, html[data-anim=off] .mc .fz-pl { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .mc.fin-frosty, .mc .art .fz-ice .fz-pl { animation: none !important; } }

@@ -1,0 +1,38 @@
+/* The "Golfje" finish (metamorphopsia: straight lines look wavy). Gandalf's pick 22 Dec: variant Golfje, strength Medium.
+   Digital only, substance cards only (same rules as Fuzzy). The whole art wobbles slowly, like warm air over a road,
+   with a tiny red/cyan split. One copy of the art (FINISH.golfje in js/mosjes-cards.js) lies over the <img> inside .art,
+   under the fades, so name, cost, text and frame stay sharp. The bending is an SVG filter in the page
+   (docs/proto-bench-v2/new-finishes/golfje/drop-in/golfje-filter.svg.html):
+   - #golfje-still: the wave, standing still. Collection, Vault, Market tiles, pack reveal, hand.
+   - #golfje-live:  the same wave, drifting (SMIL in the filter). Only on the ONE card that is zoomed, inspected or tilted.
+   Load this file right after css/finish-dubbel.css (index.html and cards.html). */
+
+:root {
+  --gf-tilt: .6%;          /* the copy also slides a little with the tilt (js/holo.js sets --dzx / --dzy) */
+  --dur-gf-in: 500ms;      /* pack opening: the card turns over normal, then the wave fades in */
+  --gf-in-delay: 450ms;
+}
+
+.mc .art .gf { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+/* inset −4%: the copy is a bit bigger than the art, so the bent edges never pull in empty (dark) pixels */
+.mc .art .gf b { position: absolute; inset: -4%; background-size: cover; background-repeat: no-repeat;
+  transform: translate(calc(var(--dzx, 0) * var(--gf-tilt)), calc(var(--dzy, 0) * var(--gf-tilt)));
+  filter: url(#golfje-still); }
+
+/* the drift: only on the one card you look at (a moving filter costs too much on a whole grid) */
+:is(.mc.anim, .holo-3d.live .mc).fin-golfje .art .gf b { filter: url(#golfje-live); will-change: filter; }
+
+/* foil-shimmer (.mc.shim) puts a moving sheen on cards in a grid: Golfje has no sheen, it only bends */
+.mc.shim.fin-golfje .art::after { content: none; }
+
+/* Pack opening */
+.rcard.up .mc.fin-golfje .gf { animation: gf-in var(--dur-gf-in) ease-out var(--gf-in-delay) backwards; }
+@keyframes gf-in { from { opacity: 0; } }
+
+/* Animations Off and reduced motion: keep the bend, stop the drift (SMIL ignores CSS, so swap to the still filter) */
+html[data-anim=off] .mc .art .gf b { filter: url(#golfje-still) !important; transform: none; }
+html[data-anim=off] .mc .art .gf { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .mc .art .gf b { filter: url(#golfje-still) !important; transform: none; }
+  .mc .art .gf { animation: none !important; }
+}

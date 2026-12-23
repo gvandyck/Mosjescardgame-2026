@@ -1,0 +1,32 @@
+/* Frosty + Bolle Kijk outside the card face. Move each block into its home: css/fx-pull.css, css/slab-labels.css,
+   css/screens/store.css + css/theme-light.css (the pack tag), css/screens/collection.css (the finish tag). */
+
+/* ----- css/fx-pull.css: the glow behind a pulled card (tokens: no hex in that file) ----- */
+:root { --fz-g1: #ffffff; --fz-g2: #8fd8ff; --fz-g3: #b9c4ff; --bk-lime: #c9ff55; --bk-violet: #8b4dff; --dur-pull-frosty: 4200ms; --dur-pull-bolle: 2600ms; }
+.pull-aura.pull-frosty { --pull-t: var(--dur-pull-frosty); --g0: var(--fz-g1); --g1: var(--fz-g2); --g2: var(--fz-g1); --g3: var(--fz-g3); --g4: var(--fz-g2); }
+.pull-aura.pull-bolle { --pull-t: var(--dur-pull-bolle); --g0: transparent; --g1: var(--bk-lime); --g2: var(--bk-violet); --g3: var(--bk-lime); --g4: var(--bk-violet); }
+.pull-bolle .pull-halo { animation-name: pull-swell; }   /* this glow swells and shrinks too */
+@keyframes pull-swell { from { transform: scale(.97); } to { transform: scale(1.09); } }
+
+/* ----- css/slab-labels.css ----- */
+.lk-frosty :is(.mslab-label, .slab-label) { background: linear-gradient(110deg, #f1f6fb 35%, #cfe8fb); }
+.lk-frosty :is(.mslab-label, .slab-label)::before { background: url("../img/card/frost/shadow.webp") 60% 6% / 130% auto; opacity: .6;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.25) 50%, #000 80%); mask-image: linear-gradient(90deg, rgba(0,0,0,.25) 50%, #000 80%); }
+/* Frosty 10: deep frozen blue, white ferns (the Wavey 10 already owns silver ice-blue) */
+:is(.mslab, .slab).lk-frosty-10 { --glow: 0 0 34px rgba(190,232,255,.75), 0 0 90px rgba(90,170,255,.45); }
+.lk-frosty-10 :is(.mslab-label, .slab-label) { background: linear-gradient(110deg, #061a38, #0e3f78 60%, #2f86c9); color: #fff; text-shadow: 0 0 4px #061a38, 0 0 8px #061a38; box-shadow: inset 0 0 0 1px rgba(214,240,255,.8), inset 0 0 1.2em rgba(200,235,255,.45); }
+.lk-frosty-10 :is(.mslab-label, .slab-label)::before { background: url("../img/card/frost/ferns.webp") 60% 6% / 130% auto; opacity: .95;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.3) 50%, #000 80%); mask-image: linear-gradient(90deg, rgba(0,0,0,.3) 50%, #000 80%); }
+/* Bolle Kijk: a straight grid that swells in one spot */
+.lk-bolle :is(.mslab-label, .slab-label)::before { background: url("../img/card/bolle-label.svg") center / cover; opacity: .3; }
+:is(.mslab, .slab).lk-bolle-10 { --glow: 0 0 34px rgba(139,77,255,.75), 0 0 90px rgba(201,255,85,.35); }
+.lk-bolle-10 :is(.mslab-label, .slab-label) { background: #160a30; color: #fff; text-shadow: 0 0 4px #160a30, 0 0 8px #160a30; box-shadow: inset 0 0 0 1px rgba(201,255,85,.4); }
+.lk-bolle-10 :is(.mslab-label, .slab-label)::before { background: url("../img/card/bolle-label-night.svg") center / cover; opacity: .5; }
+:is(.lk-frosty-10, .lk-bolle-10) :is(.sl-grade, .slab-grade) { border-left-color: rgba(255,255,255,.35); }
+:is(.lk-frosty-10, .lk-bolle-10) .sl-mark { filter: brightness(0) invert(1); opacity: .95; }
+
+/* ----- the tags ----- */
+.rtag.r-frosty { color: #a9e2ff; } .rtag.r-bolle { color: #c9ff55; }
+html[data-theme=light] .rtag.r-frosty { color: #0b5c93; } html[data-theme=light] .rtag.r-bolle { color: #5a21c9; }
+.fin-tag-frosty { background: linear-gradient(100deg, #8fd8ff, #fff 50%, #b9c4ff); }
+.fin-tag-bolle { background: linear-gradient(100deg, #c9ff55, #fff 50%, #b48cff); }
