@@ -70,10 +70,12 @@
     /* Desktop: the happening shows in the zone right of the Actives, the board stays in view (19 Dec, Gandalf's sketch). */
     const side = !!(UI.isDesk && UI.isDesk());
     el.style.setProperty('--k', side ? UI.deskScale(window.innerWidth, window.innerHeight) : 1);
+    /* The card sits inside the glass caption box, with its text under it (Gandalf, 23 Dec). */
     el.innerHTML = '<div class="popup ' + (mine ? 'you' : 'them') + (p.ko ? ' isko' : '') + (side ? ' side' : '') + '" data-do="skip" role="status" aria-live="assertive">' +
+      '<div class="pcap">' +
       (p.id ? '<div class="pcard">' + UI.card(p.id, undefined, true) + (p.ko ? '<span class="kostamp">Knocked Out</span>' : '') + '</div>' : '') +
-      '<div class="pcap"><b>' + esc(p.lines[0]) + '</b>' + p.lines.slice(1).map((t) => '<span>' + esc(t) + '</span>').join('') +
-      '<small>' + (auto ? 'Tap to skip' : 'Tap to continue') + '</small></div></div>';
+      '<div class="ptext"><b>' + esc(p.lines[0]) + '</b>' + p.lines.slice(1).map((t) => '<span>' + esc(t) + '</span>').join('') +
+      '<small>' + (auto ? 'Tap to skip' : 'Tap to continue') + '</small></div></div></div>';
     let done = false;
     const gen = UI.popGen;
     const finish = () => {

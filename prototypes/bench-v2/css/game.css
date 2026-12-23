@@ -129,15 +129,16 @@ html[data-anim=off] #popup .popup { animation: none; }
 #popup .kostamp { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%) rotate(-12deg); padding: 8px 16px; border-radius: 10px; background: var(--ui-danger); color: #fff; font: 800 22px/1 var(--font-head); letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 6px 20px rgba(0,0,0,.5); white-space: nowrap; }
 /* The caption: a soft glass panel like the Menu and Game over pop-ups (19 Dec). No outline; who acted shows as a
    small dot and a soft glow in their colour. The blur is on this panel only (it sits under the card, never over it). */
-#popup .pcap { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center;
-  padding: 18px 24px 14px; border-radius: var(--r-panel); background: color-mix(in srgb, var(--pc-ring) 5%, rgba(22,19,31,.72));
+#popup .pcap { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 22px; align-items: center; text-align: center;
+  padding: 26px 30px 22px; border-radius: var(--r-panel); background: color-mix(in srgb, var(--pc-ring) 5%, rgba(22,19,31,.72));
   backdrop-filter: var(--ui-blur); -webkit-backdrop-filter: var(--ui-blur);
   box-shadow: var(--ui-panel-shadow), 0 0 36px color-mix(in srgb, var(--pc-ring) 18%, transparent); }
-#popup .pcap b { font: 800 17px/1.35 var(--font-head); color: var(--ui-text); text-wrap: balance; }
-#popup .pcap b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 9px 2px 0; border-radius: 50%; vertical-align: middle;
+#popup .pcap .ptext { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+#popup .pcap b { font: 800 21px/1.4 var(--font-head); color: var(--ui-text); text-wrap: balance; }
+#popup .pcap b::before { content: ""; display: inline-block; width: 9px; height: 9px; margin: 0 10px 3px 0; border-radius: 50%; vertical-align: middle;
   background: var(--pc-ring); box-shadow: 0 0 10px var(--pc-ring); }
-#popup .pcap span { font-size: 14px; line-height: 1.45; color: var(--ui-text); }
-#popup .pcap small { margin-top: 2px; font: 500 12px/1 var(--font-body); letter-spacing: .04em; color: var(--ui-muted); }
+#popup .pcap span { font: 400 17px/1.55 var(--font-body); color: var(--ui-text); }
+#popup .pcap small { margin-top: 4px; font: 500 13px/1.2 var(--font-body); letter-spacing: .04em; color: var(--ui-muted); }
 .panel > * { flex-shrink: 0; }
 
 /* Board sizes (tiles and hand cards read these). Phone values; the desktop layout below makes them bigger. */
@@ -176,8 +177,8 @@ html[data-anim=off] #popup .popup { animation: none; }
   .picks .pickbtn .mc { --cw: 150px; }
   #popup .pcard { border-radius: calc(320px / 27.5 * 1.5); }
   #popup .pcard .mc { --cw: 320px; }
-  #popup .pcap { max-width: 460px; padding: 20px 28px 16px; }
-  #popup .pcap b { font-size: 19px; }
+  #popup .pcap { max-width: 480px; padding: 28px 34px 24px; }
+  #popup .pcap b { font-size: 23px; }
 }
 .panel .row .btn.act { flex: 1 1 100%; }
 .btn.small { min-height: 34px; padding: 0 12px; font-size: 13px; }
@@ -216,5 +217,5 @@ html[data-anim=off] #popup .popup { animation: none; }
 #popup .popup.side { background: rgba(8,6,14,.2); padding: 0 0 calc(120px * var(--k)) calc(50vw + 54px * var(--k)); gap: calc(16px * var(--k)); }
 #popup .popup.side .pcard { border-radius: calc(300px * var(--k) / 27.5 * 1.5); }
 #popup .popup.side .pcard .mc { --cw: calc(300px * var(--k)); }
-#popup .popup.side .pcap { max-width: calc(400px * var(--k)); padding: 16px 22px 12px; }
-#popup .popup.side .pcap b { font-size: 17px; }
+#popup .popup.side .pcap { max-width: calc(440px * var(--k)); padding: calc(24px * var(--k)) calc(30px * var(--k)) calc(20px * var(--k)); }
+#popup .popup.side .pcap b { font-size: calc(21px * var(--k)); }
