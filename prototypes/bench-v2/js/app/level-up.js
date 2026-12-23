@@ -12,7 +12,13 @@
   const esc = (s) => G.Shell.esc(s);
 
   /* A reward tile. kind: 'mat' (featured, art as the picture), 'quiet' (coins, packs), '' (other). */
-  const gift = (kind, title, sub, i) => '<div class="lvl-gift lvl-gift-' + kind + '" style="--i:' + i + '"><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div>';
+  /* Watermark glyphs for the plain tiles (a faint outline, behind the text; css/screens/level.css .lvl-wm). */
+  const WM = {
+    coin: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
+    pack: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4 10h16" stroke="currentColor" stroke-width="1.4"/></svg>'
+  };
+  const gift = (kind, title, sub, i, wm) => '<div class="lvl-gift lvl-gift-' + kind + '" style="--i:' + i + '">' + (wm ? '<i class="lvl-wm">' + WM[wm] + '</i>' : '') +
+    '<b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div>';
   /* A ready playmat is a button you can pick; one with no art yet is a plain tile. */
   const matTile = (e, i, sel) => {
     const ready = G.MosjesPics.matReady(e.mat);
@@ -31,11 +37,11 @@
   function rewards(news, track, sel) {
     const C = G.MosjesSinks.level, out = [];
     let i = 0;
-    if (news.packs > 0) out.push(gift('quiet', news.packs === 1 ? 'Free Eclipse Booster' : news.packs + ' free Eclipse Boosters', 'Waiting in your packs.', i++));
+    if (news.packs > 0) out.push(gift('quiet', news.packs === 1 ? 'Free Eclipse Booster' : news.packs + ' free Eclipse Boosters', 'Waiting in your packs.', i++, 'pack'));
     track.forEach((e) => {
       if (e.mat) out.push(matTile(e, i++, sel));
-      if (e.coins) out.push(gift('quiet', G.MosjesLevelReward.label(e), 'Level ' + e.level + ' · in your coins', i++));
-      if (e.packs) out.push(gift('quiet', G.MosjesLevelReward.label({ packs: e.packs }), 'Level ' + e.level + ' · waiting in your packs', i++));
+      if (e.coins) out.push(gift('quiet', G.MosjesLevelReward.label(e), 'Level ' + e.level + ' · in your coins', i++, 'coin'));
+      if (e.packs) out.push(gift('quiet', G.MosjesLevelReward.label({ packs: e.packs }), 'Level ' + e.level + ' · waiting in your packs', i++, 'pack'));
     });
     Object.keys(C.announce || {}).forEach((key) => {
       const at = C.unlocks[key];

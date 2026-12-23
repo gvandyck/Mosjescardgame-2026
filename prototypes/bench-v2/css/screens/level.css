@@ -57,14 +57,18 @@
 .lvl-grid[data-n="1"] .lvl-gift-mat, .lvl-grid[data-n="2"] .lvl-gift-mat, .lvl-grid[data-n="3"] .lvl-gift-mat { grid-column: auto; }
 .lvl-grid[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 720px) { .lvl-grid[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.lvl-gift { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; width: 100%; min-width: 0; box-sizing: border-box; min-height: 104px; padding: 22px 24px; border-radius: 18px; background: var(--ui-panel); color: var(--ui-muted); font: 600 13px/1.35 var(--font-body); text-align: left; animation: lvl-tile calc(var(--dur-move) * var(--fx-k, 1)) var(--ease-land) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.lvl-gift { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; width: 100%; min-width: 0; box-sizing: border-box; min-height: 104px; padding: 22px 24px; border-radius: 18px; background: var(--ui-panel); color: var(--ui-muted); font: 600 13px/1.35 var(--font-body); text-align: left; animation: lvl-tile calc(var(--dur-move) * var(--fx-k, 1)) var(--ease-land) both; animation-delay: calc(var(--i, 0) * 70ms); }   /* 70ms steps: the tiles arrive one after another */
 /* Homepage type: titles Sora 800 20/24, supporting DM Sans 400 14/20 (lobby-wide.css hm-card-title, hm-support) */
 .lvl-gift b { color: var(--ui-text); font: 800 20px/24px var(--font-head); overflow-wrap: anywhere; }
 .lvl-gift span { font: 400 14px/20px var(--font-body); overflow-wrap: anywhere; }
 /* Coins and packs: smaller, quieter (fill and less padding, same type as Home) */
 /* Same padding, type and alignment as every other tile (text bottom-left, Home type). Only the fill is quieter. */
 /* A very light wave texture (white at 6-7%, no colour change), so a plain tile is not a flat grey box */
-.lvl-gift-quiet { background-color: var(--ui-panel); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='18' viewBox='0 0 56 18'%3E%3Cpath d='M0 9 Q14 0 28 9 T56 9' fill='none' stroke='rgba(255,255,255,0.065)' stroke-width='1.5'/%3E%3C/svg%3E"); background-size: 56px 18px; background-position: 0 100%; }
+.lvl-gift-quiet { background-color: var(--ui-panel); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='18' viewBox='0 0 56 18'%3E%3Cpath d='M0 9 Q14 0 28 9 T56 9' fill='none' stroke='rgba(255,255,255,0.065)' stroke-width='1.5'/%3E%3C/svg%3E"), linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, 0) 70%); background-size: 56px 18px, auto; background-position: 0 100%, 0 0; }
+/* Lift: a faint top light on the plain tiles. The watermark glyph sits behind the text (z-index), at 9% white. */
+.lvl-gift-quiet > * { position: relative; z-index: 1; }
+.lvl-wm { position: absolute; z-index: 0; right: -6px; top: 50%; width: 104px; height: 104px; margin-top: -52px; color: var(--ui-text); opacity: .09; pointer-events: none; }
+.lvl-wm svg { display: block; width: 100%; height: 100%; }
 .lvl-gift-quiet span { color: var(--ui-support); }
 /* Playmats: the art fills the tile, a gold glow, a "Playmat" tag. Fill and glow only, no border. */
 .lvl-gift-mat { min-height: 132px; padding: 22px 24px; color: #fff; background: var(--ui-panel-strong); box-shadow: 0 16px 30px -18px #000; }
