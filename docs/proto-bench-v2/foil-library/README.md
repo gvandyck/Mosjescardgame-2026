@@ -37,6 +37,7 @@ The six new ones: strength **Soft** = `.6` in `STRENGTH` (Gandalf's pick). The n
 - A card stands still (drawn once) unless it is `.mc.anim` or its `.holo-3d` is `.live`. So a hand, the board and grids cost nearly nothing after the first draw.
 - The light is `--dzx` / `--dzy` from `js/holo.js`. Add all new ids to its `isFoil`.
 - Brandgat: the burn hole only comes with a pointer. Without one only the edges burn, so a face is never covered.
+- Coderegen: the art is the base and stays easy to see; the code only lights up in the falling trails (Gandalf, 23 Dec). At the pointer the code goes away.
 - No WebGL, no art, or a lost context: the plain art shows.
 - Animations Off (`html[data-anim=off]`) and reduced motion: everything stands still.
 

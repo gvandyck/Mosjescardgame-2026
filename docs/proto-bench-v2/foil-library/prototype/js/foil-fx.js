@@ -72,9 +72,11 @@ float sparks(vec2 u,float n,float sp){vec2 q=u*vec2(n,n*uR*.55);q.y+=uT*sp;q.x+=
   float gl=texture2D(uGly,(cell+vec2(.06)+f*.88)/8.).r;
   vec3 a=art((c+.5)/vec2(N,N*uR*.8));float l=lum(a);
   vec3 tint=mix(vec3(.12,1.,.42),normalize(a+.05)*1.35,.38);
-  vec3 m=tint*gl*(.16+1.55*pow(l,.75)+.75*trail)+vec3(.75,1.,.85)*gl*head;m+=a*.13*uS;
-  float lens=smoothstep(.26,.1,md(u)+(fbm(u*9.+uT*.4)-.5)*.1)*(.35+.65*uH);
-  float mixA=clamp(.52+.4*uS,0.,1.);vec3 o=mix(art(u)*.55,m,mixA);gl_FragColor=vec4(mix(o,art(u),lens),1.);}`,
+  /* the art is the base (Gandalf, 23 Dec: "can't see the actual card art"); the code only lights up in the falling trails */
+  vec3 base=art(u)*mix(1.,.72,min(1.,uS));
+  vec3 m=tint*gl*(.05+.95*trail)*(.45+.55*l)*uS*1.15+vec3(.75,1.,.85)*gl*head*uS*1.2;
+  float lens=smoothstep(.26,.1,md(u)+(fbm(u*9.+uT*.4)-.5)*.1)*uH;
+  vec3 o=1.-(1.-base)*(1.-min(m,1.));gl_FragColor=vec4(mix(o,art(u),lens),1.);}`,
 
     /* ripple */
     plons: `void main(){vec2 u=v;vec2 q=(u-uM)*vec2(1,uR);float d=length(q);vec2 n=q/max(d,.001);
