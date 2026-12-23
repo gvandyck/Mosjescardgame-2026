@@ -166,3 +166,18 @@ button.lvl-up-mat[hidden] { display: none; }
 .lvr-togo { color: var(--ui-muted); font: 600 13px/1.3 var(--font-body); white-space: nowrap; }
 .lvr-close { align-self: center; min-width: 160px; min-height: 48px; }
 @media (prefers-reduced-motion: reduce) { .lvr-box { animation: none; } .lvr-track { scroll-behavior: auto; } }
+
+/* 23 Dec (Gandalf, 2000px desktop): the strip is roughly twice as big on desktop: bigger tiles, more space, bigger numbers. Phone unchanged. */
+@media (min-width: 720px) {
+  .lvr-track { padding: 22px 10px 16px; }
+  .lvr-line::before { top: 47px; height: 3px; }
+  .lvr-item { width: 104px; gap: 10px; }
+  .lvr-tile { width: 96px; height: 96px; gap: 4px; border-radius: 22px; font: 800 20px/1 var(--font-head); }
+  .lvr-ico { width: 34px; height: 34px; }
+  .lvr-speed { font: 800 26px/1 var(--font-head); }
+  .lvr-dot { width: 10px; height: 10px; }
+  .lvr-tag { bottom: 6px; padding: 3px 7px; border-radius: 8px; font: 800 12px/1 var(--font-head); }
+  .lvr-num { font: 800 16px/1 var(--font-head); }
+  .lvr-arrow { width: 48px; height: 48px; }
+  .lvr-arrow svg { width: 22px; height: 22px; }
+}
