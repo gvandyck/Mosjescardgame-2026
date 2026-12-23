@@ -46,7 +46,9 @@ service cloud.firestore {
        your own document (friends' honour); only the shape is bounded. keepsFlex: a tab from before this can't save over
        it and wipe your things (its write is refused, and it asks to reload). */
     function validFlex(f) {
-      return f is map && f.keys().hasOnly(['own', 'rent', 'wear', 'trophies', 'mos', 'gone'])
+      return f is map && f.keys().hasOnly(['own', 'rent', 'wear', 'trophies', 'mos', 'gone', 'granted', 'refunded'])
+        && (!('granted' in f) || f.granted is map)
+        && (!('refunded' in f) || f.refunded is map)
         && (!('own' in f) || (f.own is map && f.own.size() <= 100))
         && (!('rent' in f) || (f.rent is map && f.rent.size() <= 30))
         && (!('wear' in f) || (f.wear is map && f.wear.keys().hasOnly(['sleeve', 'mat', 'pic', 'frame'])))
