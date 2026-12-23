@@ -1,11 +1,10 @@
-/* Bench v2: the desktop Home (handoff 08, 22 Dec 2026). Live since 7 Dec as the simpler desktop Lobby; the 22 Dec handoff
-   gives it the hero, the showcase, and three cards under them: Daily challenge | Daily spin | Account worth.
-   Desktop only (≥1100px); phones keep the old Lobby. MosjesLobbyWide.on() · .page(...) the whole grid · .glory(me) the
+/* Bench v2: the Home (handoff 08, 22 Dec 2026). The 22 Dec handoff gives it the hero, the showcase, and three cards under
+   them: Daily challenge | Daily spin | Account worth. Every width gets this Home (26 Dec: phones too, stacked in one column;
+   the layout is css/screens/lobby-wide.css). MosjesLobbyWide.on() is always true · .page(...) the whole grid · .glory(me) the
    showcase · .challenge(me) · .worth(me) the worth card (js/app/worth-chart.js, worth-log.js). */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
-  const wide = global.matchMedia ? global.matchMedia('(min-width: 1100px)') : null;
   const num = (n) => String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const ART = (p) => (global.UI ? global.UI.ART_BASE : '../../') + p;
   const cards = () => (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [];
@@ -97,8 +96,5 @@
     stop = () => { offWorth(); offLog(); };
   }
 
-  /* Dragging the window across the desktop width: draw the Home that belongs to it. */
-  if (wide && wide.addEventListener) wide.addEventListener('change', () => { if (Shell.current() === 'dashboard') Shell.showNow('dashboard'); });
-
-  global.MosjesLobbyWide = { on: () => !!(wide && wide.matches), page, glory, challenge, worth, follow };
+  global.MosjesLobbyWide = { on: () => true, page, glory, challenge, worth, follow };
 })(window, window.Shell, window.MosjesSave);

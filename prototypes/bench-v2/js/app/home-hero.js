@@ -1,6 +1,6 @@
 /* Bench v2: the desktop Home hero (handoff 08, 22 Dec 2026): THE / OBBY / HOUSE with the RGB glitch, Play / Vs bot /
    Auto battle, and your deck's name with a rename (click the name or the pencil; Enter or Save stores it, Escape cancels).
-   Desktop only: the phone keeps its own hero (dashboard.js). Looks: css/screens/lobby-wide.css.
+   Every width: the phone uses the same hero, stacked (26 Dec). Looks: css/screens/lobby-wide.css.
    MosjesHomeHero.html(o) → html; MosjesHomeHero.bindRename(el) wires the rename box after the page is drawn. */
 (function (global, Shell) {
   'use strict';

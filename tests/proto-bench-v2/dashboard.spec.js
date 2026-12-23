@@ -48,17 +48,15 @@ test.describe('Phone (Pixel 8 Pro)', () => {
 
   test('A new player sees zeros, coming soon, and the bottom nav; nothing is made up', async ({ page }) => {
     const errors = await loggedIn(page);
-    await expect(page.locator('#screen .dash-hero h2')).toHaveText('Hi, Gandalf');
-    await expect(page.locator('#screen .hero-big')).toHaveText('Klaar voor de strijd?');
-    // Start coins come from save.js (500 since 29 Nov); the dashboard only shows what the save holds.
-    const start = await page.evaluate(() => window.MosjesSave.me().coins);
-    await expect(k(page, 'coins')).toHaveText(String(start).replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
-    await expect(k(page, 'collection')).toHaveText('19 / 152 cards'); // Sterke Jongens (152-card set now; was 20 / 150 on 2 Dec)
-    await expect(k(page, 'slabs')).toHaveText('No slabs yet');
-    await expect(k(page, 'packs')).toHaveText('No packs to open yet');
+    // 26 Dec: the phone Home is the desktop Home stacked: hero, showcase, Daily challenge, Daily spin, Account worth.
+    await expect(page.locator('#screen .hm-who h2')).toHaveText('Hi, Gandalf');
+    await expect(page.locator('#screen .home-grid .hm-hero')).toBeVisible();
+    await expect(page.locator('#screen .hm-btns .btn')).toHaveText(['Play', 'Vs bot', 'Auto battle']);
     await expect(k(page, 'record')).toHaveText('No games played yet');
-    // Daily goals made way for the Daily spin (Gandalf, 4 Dec): a new player can spin today (tests: daily-wheel.spec.js).
-    await expect(page.locator('#screen .dgoals [data-wheel=ready] [data-wheel-spin]')).toBeVisible();
+    await expect(page.locator('#screen .hm-show .hm-support')).toHaveText('No slabs yet.');
+    await expect(page.locator('#screen .hm-chal .hm-big')).toHaveText('5 packs');
+    // Daily spin (Gandalf, 4 Dec): a new player can spin today (tests: daily-wheel.spec.js).
+    await expect(page.locator('#screen .hm-spin [data-wheel=ready] [data-wheel-spin]')).toBeVisible();
     // The nav sits along the bottom of the screen, always visible.
     const nav = await page.locator('#screen .dnav').boundingBox();
     expect(nav.y + nav.height).toBeCloseTo(915, 0);
@@ -71,7 +69,7 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     await noSideScroll(page);
     // The last block isn't hidden behind the bottom nav when scrolled to the end.
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    const last = await page.locator('#screen .dslab').boundingBox();
+    const last = await page.locator('#screen .hm-worth').boundingBox();
     expect(last.y + last.height).toBeLessThanOrEqual((await page.locator('#screen .dnav').boundingBox()).y);
     await page.evaluate(() => window.scrollTo(0, 0));
     if (SHOTS) await page.screenshot({ path: SHOTS + '/dash2-phone-new.png', fullPage: true });
@@ -81,14 +79,11 @@ test.describe('Phone (Pixel 8 Pro)', () => {
   test('Saved progress shows up and survives a reload', async ({ page }) => {
     const errors = await loggedIn(page);
     await fillSave(page);
-    await expect(k(page, 'coins')).toHaveText('1.250');
-    await expect(k(page, 'collection')).toHaveText('3 / 152 cards');
-    await expect(k(page, 'slabs')).toHaveText('2 slabs');
-    await expect(k(page, 'latest')).toHaveText('Kannetje Melk · Grade 10');
-    await expect(k(page, 'packs')).toHaveText('3 packs');
+    await expect(page.locator('#screen .hm-show [data-peek]')).toBeVisible();
+    await expect(page.locator('#screen .hm-show.is-empty')).toHaveCount(0);
     await expect(k(page, 'record')).toHaveText('2 wins · 1 loss');
     await page.reload();
-    await expect(k(page, 'coins')).toHaveText('1.250');
+    await expect(k(page, 'record')).toHaveText('2 wins · 1 loss');
     if (SHOTS) await page.screenshot({ path: SHOTS + '/dash2-phone.png' });
     await noSideScroll(page);
     expect(errors).toEqual([]);
@@ -98,7 +93,7 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     const errors = await loggedIn(page);
     await fillSave(page);
     for (const [sel, to] of [['.dnav a[href="#collection"]', 'collection'], ['.dnav a[href="#store"]', 'store'], ['.dnav a[href="#slabs"]', 'slabs'],
-      ['[data-tile=collection]', 'collection'], ['[data-tile=slabs]', 'slabs'], ['.dnav a[href="#deck"]', 'deck'], ['[data-tile=decks]', 'deck'], ['.dshop-go', 'store'], ['.dpacks a', 'packs'], ['.dslab', 'slabs'], ['.dnav a[href="#market"]', 'market'], ['.dmarket-go', 'market']]) {
+      ['.dnav a[href="#deck"]', 'deck'], ['.dnav a[href="#market"]', 'market'], ['.hm-worth', 'profile']]) {
       await page.locator('#screen ' + sel).click();
       await expect.poll(() => route(page)).toBe(to);
       await page.goBack();
@@ -107,7 +102,7 @@ test.describe('Phone (Pixel 8 Pro)', () => {
     // Decks is live since the deck-builder (2 Dec): the nav link and the tile open #deck.
     await expect(page.locator('#screen .dnav .soon')).toHaveCount(0);
     // Three buttons on the Battle panel (Gandalf, 14 Dec); Edit deck is the menu's Decks, the packs a count on Shop.
-    await expect(page.locator('#screen .hero-btns .btn')).toHaveText(['Play', 'Vs bot', 'Auto battle']);
+    await expect(page.locator('#screen .hm-btns .btn')).toHaveText(['Play', 'Vs bot', 'Auto battle']);
     await expect(page.locator('#screen .dnav a[href="#store"] .nav-packs')).toHaveText('3');
     // Play = another player, live: the friend screen. On a save without sign-in it says it needs the online game.
     await page.locator('#screen [data-do=play]').click();

@@ -1,7 +1,7 @@
-/* Bench v2: the desktop Home (js/app/lobby-wide.js, js/app/home-hero.js), handoff 08 (22 Dec 2026).
-   Desktop only: every rule sits inside min-width 1100px. Midnight Glass tokens only; no borders; cards are never blurred
-   (only the showcase's own picture behind the slab is). Values from docs/design/styleguide (tokens.json, components/Dashboard). */
-@media (min-width: 1100px) {
+/* Bench v2: the Home (js/app/lobby-wide.js, js/app/home-hero.js), handoff 08 (22 Dec 2026). Midnight Glass tokens only; no
+   borders; cards are never blurred (only the showcase's own picture behind the slab is). Values from docs/design/styleguide
+   (tokens.json, components/Dashboard). The desktop grid is the base; the phone stacks it in one column (end of this file). */
+@media all {
   .home2 .home-main { display: block; flex: none; }
   .home2 { flex: none; }
   .home-grid { max-width: 1376px; margin: 0 auto; display: grid; gap: var(--home-gap, 20px);
@@ -124,7 +124,7 @@
 
 /* Home's Daily spin card (handoff 08): the title and the jackpot top left, the wheel 400 px cut off on the right, the pointer
    on the left, the Spin button (or the timer) bottom left. Desktop only. */
-@media (min-width: 1100px) {
+@media all {
   .hm-spin .dwheel { position: absolute; inset: 0; box-sizing: border-box; padding: var(--home-pad, 24px); background: none; box-shadow: none; border: 0; }
   .hm-spin .dwheel .dpanel-hd { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
   .hm-spin .dwheel .dpanel-hd h3 { margin: 0; font: 800 20px/24px var(--font-head); color: var(--ui-text); }
@@ -144,4 +144,35 @@
   .hm-spin .dwheel[data-wheel=done] .wheel-side { display: none; }
   .hm-spin .dwheel[data-wheel=ready] .wheel-side { bottom: var(--home-pad, 24px); }
   .hm-spin .dwheel[data-wheel=done] .wheel-disc { animation: none; }
+}
+
+/* Phones (under 1100px): the same cards, one column, in the same order: hero, showcase, Daily challenge, Daily spin,
+   Account worth. Each card keeps its look; only the grid and the heights change (26 Dec). */
+@media (max-width: 1099px) {
+  .home-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; max-width: none; gap: 14px; }
+  .home-grid > * { grid-column: 1; grid-row: auto; }
+  .hm-hero { min-height: 560px; }
+  .hm-title { font-size: min(120px, 17cqi); }
+  .hm-bottom { align-items: stretch; }
+  .hm-deck { text-align: left; width: 100%; }
+  .hm-name-view { justify-content: flex-start; }
+  .hm-name { text-align: left; }
+  .hm-pencil { width: 44px; height: 44px; border-radius: 14px; }
+  .hm-count a, .hm-who .lvl-line { display: inline-flex; align-items: center; min-height: 44px; }
+  .hm-count { text-align: left; }
+  .hm-rename { justify-content: flex-start; }
+  .hm-rename input { width: 100%; min-width: 0; flex: 1; }
+  .hm-btns { width: 100%; }
+  .hm-btns .btn { flex: 1 1 auto; }
+  .hm-btns .btn.hm-play { flex: 1 1 100%; padding: 0 24px; }
+  .hm-show { min-height: 620px; }
+  /* The slab is drawn at 330 px; on the phone it is scaled down (zoom takes up room, so the card fits) and kept clear of the
+     title at the top and the grade bar at the bottom. */
+  .hm-show .hm-slab { zoom: .84; margin: 64px auto 76px; }
+  .hm-chal, .hm-worth { min-height: 240px; }
+  .hm-chal-bot { max-width: none; }
+  .hm-worth-line { min-height: 140px; }
+  .hm-spin { height: 400px; }
+  .hm-spin .wheel-row .wheel { left: 190px; }
+  .hm-spin .wheel-pot { font-size: 32px; line-height: 36px; }
 }
