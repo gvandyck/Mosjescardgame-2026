@@ -111,7 +111,13 @@
           if (k > SLOW && !still) c.el.classList.add('slow');
           /* A tick for every peg that passes the pointer; fast ones are thinned out. */
           const p = Math.floor(d / PEG);
-          if (p !== peg && !still && now - last > 45) { peg = p; last = now; if (sound && Snd()) Snd().tick(k); }
+          if (p !== peg && !still && now - last > 45) {
+            peg = p; last = now;
+            if (sound && Snd()) Snd().tick(k);
+            /* The pointer flicks on every tick (the "tik tik" of the old wheel): it swings back 24 deg and settles. */
+            const pin = c.el.querySelector('.wspin-pin');
+            if (pin && pin.animate) pin.animate([{ rotate: '-24deg' }, { rotate: '0deg' }], { duration: 120, easing: 'ease-out' });
+          }
           if (k >= 1) { stop(); return; }
         }
         set(d);
