@@ -162,7 +162,7 @@ button.lvl-up-mat[hidden] { display: none; }
 @media (min-width: 720px) { .lvr-track { scroll-snap-type: none; } }
 
 /* Under the strip: the next reward and the XP to go */
-.lvr-next { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 12px; padding: 14px 16px; border-radius: 18px; background: var(--ui-panel); font: 700 15px/1.35 var(--font-head); text-align: center; overflow-wrap: anywhere; }
+.lvr-next { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 12px; padding: 14px 16px; border-radius: 18px; font: 700 15px/1.35 var(--font-head); text-align: center; overflow-wrap: anywhere; }
 .lvr-togo { color: var(--ui-muted); font: 600 13px/1.3 var(--font-body); white-space: nowrap; }
 .lvr-close { align-self: center; min-width: 160px; min-height: 48px; }
 @media (prefers-reduced-motion: reduce) { .lvr-box { animation: none; } .lvr-track { scroll-behavior: auto; } }

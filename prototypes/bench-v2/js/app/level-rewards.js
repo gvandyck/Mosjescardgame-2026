@@ -48,9 +48,9 @@
 
   /* Under the strip: the next reward and how much XP to go (or nothing when you have it all). */
   function caption(nxt, v) {
-    if (!nxt) return '<div class="lvr-next"><span>Every reward on the track is yours.</span></div>';
+    if (!nxt) return '<div class="lvr-next glass"><span>Every reward on the track is yours.</span></div>';
     const togo = G.MosjesLevelRules.toReach(nxt.level) - v.total;
-    return '<div class="lvr-next"><span>' + esc(nxt.text) + '</span> <small class="lvr-togo">' + num(togo) + ' XP to go</small></div>';
+    return '<div class="lvr-next glass"><span>' + esc(nxt.text) + '</span> <small class="lvr-togo">' + num(togo) + ' XP to go</small></div>';
   }
 
   /* The whole strip as HTML, for p. */
@@ -103,7 +103,7 @@
     el.setAttribute('aria-label', 'Rewards');
     el.innerHTML = '<div class="lvr-box"><header class="lvr-head"><span class="lvl-kicker">Rewards</span><b>Level ' + v.level + '</b>' +
       '<small>' + num(v.into) + ' of ' + num(v.need) + ' XP</small></header>' + list(p) +
-      '<button class="btn quiet lvr-close" type="button">Close</button></div>';
+      '<button class="btn primary lvr-close" type="button">Leave</button></div>';
     const shut = () => close();
     el.querySelector('.lvr-close').onclick = shut;
     el.onkeydown = (ev) => { if (ev.key === 'Escape') shut(); };
