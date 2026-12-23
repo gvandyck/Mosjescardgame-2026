@@ -142,7 +142,8 @@ The mat art is in `assets/mat-art/`. The pictures on the canvas pages with natur
 ## Chat D: faster levels and the reward track
 Problem (Gandalf): "around lvl 10 it gets very hard to level, let alone reaching lvl 20 or 30".
 
-Now: XP to the next level = 100 x level^1.5. A bot win is 100 XP.
+Then (this handoff): XP to the next level = 100 x level^1.5. A bot win is 100 XP.
+Now (27 Dec 2026): XP to the next level = 60 x level^0.9, to the nearest 10 (js/app/sinks-config.js; was 50 from 22 Dec). Level 30 needs 1,280 XP.
 
 | To reach | XP now | Bot wins now | XP with power 1.0 | Bot wins then |
 |---|---|---|---|---|

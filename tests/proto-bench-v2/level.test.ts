@@ -40,26 +40,26 @@ const gained = (p: any, fn: () => void) => { const before = p.xp.total; fn(); re
 const ev = (p: any, kind: string, extra?: any) => gained(p, () => { L.event(p, kind, extra); });
 
 describe('the curve', () => {
-  it('50 × level ^ 0.9 to the nearest 10, no top level (22 Dec: less hard, base 72 → 50)', () => {
-    expect(R.need(1)).toBe(50);
-    expect(R.need(10)).toBe(400);
-    expect(R.need(50)).toBe(1690);
-    expect(R.progress(0)).toEqual({ level: 1, into: 0, need: 50 });
-    expect(R.progress(49).level).toBe(1);
-    expect(R.progress(50)).toEqual({ level: 2, into: 0, need: 90 });
-    expect(R.progress(50 + 90 + 5)).toMatchObject({ level: 3, into: 5 });
+  it('60 × level ^ 0.9 to the nearest 10, no top level (22 Dec base 50; 27 Dec base 60, +20%)', () => {
+    expect(R.need(1)).toBe(60);
+    expect(R.need(10)).toBe(480);
+    expect(R.need(50)).toBe(2030);
+    expect(R.progress(0)).toEqual({ level: 1, into: 0, need: 60 });
+    expect(R.progress(59).level).toBe(1);
+    expect(R.progress(60)).toEqual({ level: 2, into: 0, need: 110 });
+    expect(R.progress(60 + 110 + 5)).toMatchObject({ level: 3, into: 5 });
   });
-  it('a middle player (393 XP a day, the real w3st save) reaches 5 in about 1 day, 10 in about 5, 20 in about 19, 30 in about 42, 50 in about 111', () => {
+  it('a middle player (393 XP a day, the real w3st save) reaches 5 in about 1.4 days, 10 in about 6, 20 in about 23, 30 in about 50, 50 in about 133', () => {
     const total = (L: number) => { let t = 0; for (let l = 1; l < L; l++) t += R.need(l); return t; };
     const days = (L: number) => total(L) / 393;
     expect(days(5)).toBeLessThanOrEqual(2);
     expect(days(10)).toBeLessThanOrEqual(7);
-    expect(days(20)).toBeGreaterThan(15);
-    expect(days(20)).toBeLessThan(25);
-    expect(days(30)).toBeGreaterThan(35);
-    expect(days(30)).toBeLessThan(50);
+    expect(days(20)).toBeGreaterThan(20);
+    expect(days(20)).toBeLessThan(26);
+    expect(days(30)).toBeGreaterThan(45);
+    expect(days(30)).toBeLessThan(55);
     expect(days(50)).toBeGreaterThan(100);
-    expect(days(50)).toBeLessThan(120);
+    expect(days(50)).toBeLessThan(150);
   });
   it('the split adds up to 100 and the biggest road names you', () => {
     // Gandalf, 18 Dec: Trader no longer counts toward a play style (trader stays 0 so the shared profile shape holds).

@@ -64,7 +64,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('#lvl-rewards')).toHaveCount(0);
       await page.goto(URL + '#profile');
       await expect(page.locator('.lvl-card b')).toHaveText('Level 23');
-      await expect(page.locator('.lvl-card small')).toHaveText('900 of 1.210 XP');
+      await expect(page.locator('.lvl-card small')).toHaveText('900 of 1.010 XP');   // 27 Dec: level 23 needs 1,010 at base 60 (was 840 at base 50)
       await expect(page.locator('.lvl-style > b')).toHaveText('De Taksert');
       // Gandalf, 18 Dec: nobody trades, so Trader is gone from the play style; 600 duelist + 150 collector XP → 80/20.
       await expect(page.locator('.lvl-legend')).toHaveText('Duelist 80%Collector 20%');
