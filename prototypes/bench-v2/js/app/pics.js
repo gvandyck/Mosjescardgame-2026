@@ -11,9 +11,40 @@
   const FRESH = 20000, IN_GAME = 10 * 60000;
   const Shop = () => global.MosjesFlexShop;
   const esc = (s) => global.Shell.esc(s);
-  /* A playmat is the art of a Place card; one without art is not sold until the art is there. */
-  const PLACES = { 'mat-gym': 'gym', 'mat-arcade': 'arcade', 'mat-bank': 'bank-chilling', 'mat-woonkamer': 'woonkamer',
-    'mat-podium': 'het-podium', 'mat-keuken': 'ronnies-kitchen' };
+  /* Every playmat has its own picture, 2800 x 816 (30 mats, 23 Dec; docs/proto-bench-v2/mats-and-levels). A mat is only worn or sold
+     once it is also in sinks-config.js. Write the full path here: tools/build-hosting.cjs copies only the files it finds by name. */
+  const MAT_ART = {
+    'mat-arcade': 'assets/mat-art/mat-arcade.webp',
+    'mat-bank': 'assets/mat-art/mat-bank.webp',
+    'mat-box': 'assets/mat-art/mat-box.webp',
+    'mat-cockpit': 'assets/mat-art/mat-cockpit.webp',
+    'mat-crystals': 'assets/mat-art/mat-crystals.webp',
+    'mat-daken': 'assets/mat-art/mat-daken.webp',
+    'mat-dooie-boel': 'assets/mat-art/mat-dooie-boel.webp',
+    'mat-eendjes': 'assets/mat-art/mat-eendjes.webp',
+    'mat-gym': 'assets/mat-art/mat-gym.webp',
+    'mat-homeschool': 'assets/mat-art/mat-homeschool.webp',
+    'mat-keuken': 'assets/mat-art/mat-keuken.webp',
+    'mat-lava': 'assets/mat-art/mat-lava.webp',
+    'mat-manta-sea': 'assets/mat-art/mat-manta-sea.webp',
+    'mat-natuur': 'assets/mat-art/mat-natuur.webp',
+    'mat-night-wave': 'assets/mat-art/mat-night-wave.webp',
+    'mat-obby-1': 'assets/mat-art/mat-obby-1.webp',
+    'mat-obby-2': 'assets/mat-art/mat-obby-2.webp',
+    'mat-obby-keuken': 'assets/mat-art/mat-obby-keuken.webp',
+    'mat-ochtend-erna': 'assets/mat-art/mat-ochtend-erna.webp',
+    'mat-overgrown-city': 'assets/mat-art/mat-overgrown-city.webp',
+    'mat-perron': 'assets/mat-art/mat-perron.webp',
+    'mat-podium': 'assets/mat-art/mat-podium.webp',
+    'mat-preorder': 'assets/mat-art/mat-preorder.webp',
+    'mat-punto-banco': 'assets/mat-art/mat-punto-banco.webp',
+    'mat-rugby': 'assets/mat-art/mat-rugby.webp',
+    'mat-silverstone': 'assets/mat-art/mat-silverstone.webp',
+    'mat-terras-aad': 'assets/mat-art/mat-terras-aad.webp',
+    'mat-woonkamer': 'assets/mat-art/mat-woonkamer.webp',
+    'mat-youri': 'assets/mat-art/mat-youri.webp',
+    'mat-zandvoort': 'assets/mat-art/mat-zandvoort.webp'
+  };
   let friends = {}, loadedAt = 0, loading = false;
 
   const item = (id) => (id && Shop() ? Shop().item(String(id)) : null);
@@ -24,8 +55,7 @@
     if (!x) return null;
     if (x.kind === 'pic') return x.drop ? null : 'img/pics/' + x.id.slice(4) + '.webp';
     if (x.kind !== 'mat') return null;
-    const card = ((global.MOSJES_DECK || {}).cards || []).find((c) => c.id === PLACES[x.id]);
-    return card && card.art ? ((global.UI && global.UI.ART_BASE) || '../../') + card.art : null;
+    return MAT_ART[x.id] ? ((global.UI && global.UI.ART_BASE) || '../../') + MAT_ART[x.id] : null;
   }
   const url = (path) => encodeURI(path);
 
