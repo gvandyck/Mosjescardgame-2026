@@ -1,0 +1,60 @@
+# Foil library (23 Dec 2026)
+
+**Goal: one place with every foil, on real cards, so Gandalf can pick later which ones go in the game. Nothing goes live now.**
+This job is only the drawing and one dev page. No packs, saves, Market, slabs or Firestore rules yet.
+
+## What is here
+| Path | What |
+|---|---|
+| `prototype/index.html` | How it must look: all 13 foils on real cards. It runs on a copy of the live card code (bench-live, 23 Dec) with all drop-ins in it. Serve the folder, then open it (not with `file://`: WebGL can't read the art there). |
+| `drop-in/js/foil-fx.js` | The six new effects: shaders + the code that draws them. To `prototypes/bench-v2/js/`, load it **before** `mosjes-cards.js`. |
+| `drop-in/css/finish-fx.css` | To `prototypes/bench-v2/css/`, after `finish-dubbel.css`. |
+| `drop-in/finish-layers-fx.js` | Paste into `js/mosjes-cards.js` after `FINISH.dubbel`. |
+| `reference/` | Two pictures of the prototype. |
+
+## The foils
+| Foil | Id | Status | Where |
+|---|---|---|---|
+| Holo, Confetti, Wavey, Fuzzy | `holo` `confetti` `wavey` `dubbel` | live | the game |
+| Frosty | `frosty` | made, not live | `../new-finishes/drop-in/` |
+| Golfje | `golfje` | made, not live | `../new-finishes/golfje/drop-in/` |
+| Bolle Kijk | `bolle` | made, not live | `../new-finishes/drop-in/` (Golfje may replace it; Gandalf has not decided) |
+| Hittegolf (heat haze) | `hittegolf` | new | here |
+| Brandgat (burning paper) | `brandgat` | new | here |
+| Storing (glitch) | `storing` | new | here |
+| Coderegen (code rain) | `coderegen` | new | here |
+| Plons (water ripple) | `plons` | new | here |
+| Korrel (dither) | `korrel` | new | here |
+
+The six new ones: strength **Soft** = `.6` in `STRENGTH` (Gandalf's pick). The names are working names.
+"Not live" is true for `bench-live` on 23 Dec. There may be local work that was never pushed: look for a `feature/new-finishes` branch, and for a **fire foil** (Gandalf has one and does not like it; it is not on GitHub).
+
+## How the six work
+- `FINISH.<id>` puts one `<canvas class="fxc">` inside `.art`, over the `<img>` and under the fades. Name, cost, text and frame stay sharp.
+- One hidden WebGL canvas draws all cards in turn and copies the result to each card's own 2D canvas. Never give each card its own WebGL context: a browser only allows a few.
+- A card stands still (drawn once) unless it is `.mc.anim` or its `.holo-3d` is `.live`. So a hand, the board and grids cost nearly nothing after the first draw.
+- The light is `--dzx` / `--dzy` from `js/holo.js`. Add all new ids to its `isFoil`.
+- Brandgat: the burn hole only comes with a pointer. Without one only the edges burn, so a face is never covered.
+- No WebGL, no art, or a lost context: the plain art shows.
+- Animations Off (`html[data-anim=off]`) and reduced motion: everything stands still.
+
+## The page to build: `prototypes/bench-v2/foils.html`
+- A dev page like `cards.html`: not linked from the game, `noindex`. It uses the real files of the game (`js/deck.js`, `js/mosjes-cards.js`, `js/holo.js`), no copies.
+- Three groups: new picks, made earlier, live now. Each foil on a card that fits, "Show on" for **any card with art** from the deck, "Show plain cards", Pick buttons (remembered) and "Copy my pick".
+- One list of foils (id, name, status, example card) in one file, so a next foil is one line.
+- No outlines around cards or boxes. Selected buttons in Obby red.
+
+## Must stay the same
+- `FINISHES`, `NAMES` and `FINISH_RANK` in `js/app/copies.js`, `data/packs.json`, `firestore.rules`, the Market and the slabs: **don't change them.** A player can't get, see or save a new foil.
+- The game page (`index.html`) should not load the new files yet. `mosjes-cards.js` must work without `foil-fx.js` (the drop-in checks this).
+
+## Check
+- Every foil at 390 px and 1280 px: still, moving, with the pointer. Compare with the prototype.
+- Scroll the page up and down 10 times: still 1 WebGL context, no errors.
+- WebGL off: plain art, no errors. Animations Off and reduced motion: nothing moves.
+- The existing tests are green, and the game looks the same as before.
+- Not tested yet: a real iPhone and a mid-range Android.
+
+## For later, when he picks
+- Hittegolf and Golfje both bend the art, and Storing and Fuzzy both split red and cyan. Advise him to take one of each pair.
+- Then use the plan in `../new-finishes/README.md` (switch at 0, Firestore rules first).

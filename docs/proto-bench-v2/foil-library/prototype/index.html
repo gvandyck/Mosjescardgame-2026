@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOSJES: Foil library</title>
+<meta name="claude:search" content="Library of every card foil for the MOSJES card game, each moving on a real card: Holo, Confetti, Wavey, Fuzzy, Frosty, Golfje, Bolle Kijk, Hittegolf, Brandgat, Storing, Coderegen, Plons and Korrel. Compare them on one card, flip to the plain card, and pick foils for later. Dark game look.">
+<link rel="stylesheet" href="css/mosjes-ui.css">
+<link rel="stylesheet" href="css/finish.css">
+<link rel="stylesheet" href="css/holo.css">
+<link rel="stylesheet" href="css/finish-dubbel.css">
+<link rel="stylesheet" href="css/borderless.css">
+<link rel="stylesheet" href="css/finish-frosty.css">
+<link rel="stylesheet" href="css/finish-bolle.css">
+<link rel="stylesheet" href="css/finish-golfje.css">
+<link rel="stylesheet" href="css/finish-fx.css">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:auto;overflow-x:clip}
+body{display:block;margin:0;background:radial-gradient(ellipse 90% 420px at 50% 0,rgba(190,30,44,.24),transparent 75%),var(--ui-bg-base);color:var(--ui-text);font:16px/1.55 var(--font-body);padding-bottom:130px}
+h1,h2,h3{font-family:var(--font-head);margin:0;line-height:1.1}
+.wrap{max-width:1360px;margin:0 auto;padding:22px 18px}
+.mut{color:var(--ui-muted)}
+.pk{font:800 14px/1 var(--font-head);min-height:44px;padding:0 14px;border-radius:12px;border:0;background:#2a2438;color:var(--ui-text);cursor:pointer}
+.pk:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.pk[aria-pressed=true]{background:#be1e2c;color:#fff;box-shadow:0 0 22px rgba(190,30,44,.65)}
+</style>
+</head>
+<body>
+<style>
+.top h1{font-size:clamp(30px,5vw,46px)}
+.top p{margin:8px 0 16px;max-width:62ch}
+.ctl{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:center;font-weight:600}
+.ctl label{display:flex;gap:8px;align-items:center}
+select{font:600 16px/1 var(--font-body);min-height:44px;padding:0 12px;border-radius:12px;border:0;background:#2a2438;color:var(--ui-text);max-width:240px}
+</style>
+<header class="wrap top">
+  <h1>Foil library</h1>
+  <p class="mut">Every foil on a real card. Point at a card to move the light.</p>
+  <div class="ctl"><label for="on">Show on <select id="on"><option value="">a card that fits</option></select></label><button class="pk" id="plain" aria-pressed="false">Show plain cards</button></div>
+</header>
+<style>
+section h2{font-size:26px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:30px 20px}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}}
+.fx{display:flex;flex-direction:column;gap:9px}
+.slot{container-type:inline-size;touch-action:pan-y}
+.slot .holo-host,.slot .holo-3d{width:100%}
+.fx h3{font-size:18px}.fx h3 small{display:block;font:600 13px/1.4 var(--font-body);color:var(--ui-muted);margin-top:3px}
+.fx .pk{margin-top:auto}
+</style>
+<main>
+  <section class="wrap"><h2>New picks, strength Soft</h2><div class="grid" id="g0"></div></section>
+  <section class="wrap"><h2>Made earlier, not live</h2><div class="grid" id="g1"></div></section>
+  <section class="wrap"><h2>Live in the game now</h2><div class="grid" id="g2"></div></section>
+</main>
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(18,15,26,.97);box-shadow:0 -14px 40px rgba(0,0,0,.45)}
+.bar .wrap{padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar output{flex:1 1 150px;font-weight:600;line-height:1.35}#ok:empty{display:none}
+</style>
+<div class="bar"><div class="wrap"><output id="pick">Nothing picked yet</output><button class="pk" id="copy">Copy my pick</button><span id="ok" class="mut" aria-live="polite"></span></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bolle-wobble" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="4" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G" result="d"/>
+  <feColorMatrix in="d" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset in="r" dx="1.5" result="ro"/>
+  <feColorMatrix in="d" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="c"/><feOffset in="c" dx="-1.5" result="co"/>
+  <feBlend in="ro" in2="co" mode="screen"/></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="golfje-still" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="20" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feColorMatrix in="d" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset in="r" dx="1.5" dy="0" result="ro"/>
+    <feColorMatrix in="d" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="c"/><feOffset in="c" dx="-1.5" dy="0" result="co"/>
+    <feBlend in="ro" in2="co" mode="screen"/>
+  </filter>
+  <filter id="golfje-live" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="4" result="n"/>
+    <feOffset in="n" dx="0" dy="0" result="o">
+      <animate attributeName="dx" values="0;30;0;-30;0" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".37 0 .63 1;.37 0 .63 1;.37 0 .63 1;.37 0 .63 1"/>
+      <animate attributeName="dy" values="22;0;-22;0;22" dur="12.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".37 0 .63 1;.37 0 .63 1;.37 0 .63 1;.37 0 .63 1"/>
+    </feOffset>
+    <feDisplacementMap in="SourceGraphic" in2="o" scale="20" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feColorMatrix in="d" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset in="r" dx="1.5" dy="0" result="ro"/>
+    <feColorMatrix in="d" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="c"/><feOffset in="c" dx="-1.5" dy="0" result="co"/>
+    <feBlend in="ro" in2="co" mode="screen"/>
+  </filter>
+</svg>
+
+<script src="js/foil-fx.js"></script>
+<script src="js/mosjes-cards.js"></script>
+<script src="js/holo.js"></script>
+<script src="js/data.js"></script>
+<script>
+{
+  const F = [
+    ['hittegolf','Hittegolf','heat haze','aansteker',0],['brandgat','Brandgat','burning paper','dikke-jonko',0],['storing','Storing','glitch','fps-west',0],
+    ['coderegen','Coderegen','code rain','tempiecie',0],['plons','Plons','water ripple','ming-natural',0],['korrel','Korrel','dither','dj-8020',0],
+    ['frosty','Frosty','window frost','cless-grinder',1],['golfje','Golfje','art wobbles','pot-of-weed',1],['bolle','Bolle Kijk','one spot swells','malibu-cola',1],
+    ['holo','Holo','rainbow light','jeffrey-strongman',2],['confetti','Confetti','rainbow Obby heads','martin-senor-west',2],['wavey','Wavey','wave scales','ronald-master-chef',2],['dubbel','Fuzzy','sees double','bong-hit-demolition',2]
+  ].map(([id,name,en,card,g]) => ({id,name,en,card,g}));
+  const $ = (i) => document.getElementById(i), byId = (id) => CARDS.find((c) => c.id === id), KEY = 'mosjes-foil-library';
+  let plain = false, keep = new Set(); try { keep = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) {}
+  F.forEach((f) => { $('g' + f.g).insertAdjacentHTML('beforeend', '<article class="fx"><div class="slot" id="s-' + f.id + '"></div><h3>' + f.name + '<small>' + f.en + '</small></h3><button class="pk" data-k="' + f.id + '"></button></article>'); });
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  /* .anim (the foil moves by itself) only while the card is on screen */
+  const io = new IntersectionObserver((es) => es.forEach((e) => { const m = e.target.querySelector('.mc'); if (m) m.classList.toggle('anim', e.isIntersecting && !plain && !calm.matches); }));
+  function draw() { F.forEach((f) => { const d = byId($('on').value || f.card), s = $('s-' + f.id);
+    s.innerHTML = MosjesHolo.card(MosjesCards.renderCard(d, {art: d.art, width: '100cqw', finish: plain ? 'normal' : f.id}), d.id); io.unobserve(s); io.observe(s); }); }
+  function picks() { document.querySelectorAll('[data-k]').forEach((b) => { const f = F.find((x) => x.id === b.dataset.k), on = keep.has(f.id); b.setAttribute('aria-pressed', on); b.textContent = (on ? '✓ Picked ' : 'Pick ') + f.name; });
+    $('pick').textContent = keep.size ? 'Foils: ' + F.filter((f) => keep.has(f.id)).map((f) => f.name).join(', ') : 'Nothing picked yet'; }
+  document.querySelector('main').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; keep.has(k) ? keep.delete(k) : keep.add(k); try { localStorage.setItem(KEY, JSON.stringify([...keep])); } catch (x) {} picks(); });
+  $('on').insertAdjacentHTML('beforeend', CARDS.map((c) => '<option value="' + c.id + '">' + c.name + (c.epithet ? ', ' + c.epithet : '') + '</option>').join(''));
+  $('on').onchange = draw; $('plain').onclick = () => { plain = !plain; $('plain').setAttribute('aria-pressed', plain); draw(); };
+  $('copy').onclick = async () => { if (!keep.size) { $('ok').textContent = 'Pick one first.'; return; } try { await navigator.clipboard.writeText($('pick').textContent); $('ok').textContent = 'Copied. Paste it in the chat.'; } catch (e) { $('ok').textContent = 'Copy did not work. Type the names in the chat.'; } };
+  draw(); picks();
+}
+</script>
+</body>
+</html>
