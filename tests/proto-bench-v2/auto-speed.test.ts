@@ -1,5 +1,5 @@
-// The Auto opener's speeds (23 Dec 2026, js/app/auto-speed.js): Now, 1.25x and 1.5x are free; 2x comes with level 40, 2.5x with
-// level 45, 3x with level 50, paid by the reward track (js/app/level-reward.js) once, into p.autoSpeeds. Old saves (no field) load.
+// The Auto opener's speeds (23 Dec 2026, js/app/auto-speed.js): Now, 1.25x and 1.5x are free; 2x comes with level 55, 2.5x with
+// level 65, 3x with level 75 (the top of the track), paid by the reward track (js/app/level-reward.js) once, into p.autoSpeeds. Old saves (no field) load.
 // Real browser files in a vm, like level-reward.test.ts. Playmat art is a stub here.
 import { describe, it, expect, beforeEach } from 'vitest';
 import fs from 'node:fs';
@@ -35,22 +35,22 @@ describe('the six speeds', () => {
     expect(A.LIST.map((s: any) => s.id)).toEqual(['now', '1.25x', '1.5x', '2x', '2.5x', '3x']);
     expect(A.LIST.map((s: any) => s.mult)).toEqual([1, 1.25, 1.5, 2, 2.5, 3]);
   });
-  it('the three big ones sit on the track at levels 40, 45 and 50; the other three are free from level 1', () => {
+  it('the three big ones sit on the track at levels 55, 65 and 75; the other three are free from level 1', () => {
     expect(A.levelOf('now')).toBe(1);
     expect(A.levelOf('1.25x')).toBe(1);
     expect(A.levelOf('1.5x')).toBe(1);
-    expect(A.levelOf('2x')).toBe(40);
-    expect(A.levelOf('2.5x')).toBe(45);
-    expect(A.levelOf('3x')).toBe(50);
+    expect(A.levelOf('2x')).toBe(55);
+    expect(A.levelOf('2.5x')).toBe(65);
+    expect(A.levelOf('3x')).toBe(75);
     expect(A.levelOf('4x')).toBeNull();
     const t = ctx.MosjesSinks.levelTrack as any[];
-    expect(t.filter((e) => e.speed).map((e) => [e.level, e.speed])).toEqual([[40, '2x'], [45, '2.5x'], [50, '3x']]);
+    expect(t.filter((e) => e.speed).map((e) => [e.level, e.speed])).toEqual([[55, '2x'], [65, '2.5x'], [75, '3x']]);
   });
-  it('the level-40, 45 and 50 rewards keep what they gave (4 packs, a playmat, a playmat and 5 packs)', () => {
+  it('the level-40, 45 and 50 rewards are the packs and playmats they were (no speed on them now)', () => {
     const t = ctx.MosjesSinks.levelTrack as any[];
-    expect(t.find((e) => e.level === 40)).toMatchObject({ packs: 4, speed: '2x' });
-    expect(t.find((e) => e.level === 45)).toMatchObject({ mat: 'mat-night-wave', speed: '2.5x' });
-    expect(t.find((e) => e.level === 50)).toMatchObject({ mat: 'mat-overgrown-city', packs: 5, speed: '3x' });
+    expect(t.find((e) => e.level === 40)).toMatchObject({ packs: 4 });
+    expect(t.find((e) => e.level === 45)).toMatchObject({ mat: 'mat-night-wave' });
+    expect(t.find((e) => e.level === 50)).toMatchObject({ mat: 'mat-overgrown-city', packs: 5 });
   });
 });
 
@@ -61,32 +61,32 @@ describe('the speeds unlock at the right levels', () => {
     V.settle(p);
     expect(A.unlocked(p)).toEqual(['now', '1.25x', '1.5x']);
   });
-  it('2x at level 40, not at 39; 2.5x at 45; 3x at 50', () => {
+  it('2x at level 55, not at 54; 2.5x at 65; 3x at 75', () => {
     const at = (level: number) => { const p = player(); setXp(p, total(level)); V.settle(p); return A.unlocked(p); };
-    expect(at(39)).not.toContain('2x');
-    expect(at(40)).toContain('2x');
-    expect(at(44)).not.toContain('2.5x');
-    expect(at(45)).toContain('2.5x');
-    expect(at(49)).not.toContain('3x');
-    expect(at(50)).toEqual(['now', '1.25x', '1.5x', '2x', '2.5x', '3x']);
+    expect(at(54)).not.toContain('2x');
+    expect(at(55)).toContain('2x');
+    expect(at(64)).not.toContain('2.5x');
+    expect(at(65)).toContain('2.5x');
+    expect(at(74)).not.toContain('3x');
+    expect(at(75)).toEqual(['now', '1.25x', '1.5x', '2x', '2.5x', '3x']);
   });
   it('paid once: a second pass changes nothing, and the field keeps each speed once', () => {
     const p = player();
-    setXp(p, total(50) + 1);
+    setXp(p, total(75) + 1);
     V.settle(p);
     V.settle(p);
     expect(p.autoSpeeds.slice().sort()).toEqual(['2.5x', '2x', '3x']);
     expect(p.autoSpeeds.length).toBe(3);
   });
-  it('a player who jumps straight to level 45 gets 2x and 2.5x in one go, not 3x', () => {
+  it('a player who jumps straight to level 65 gets 2x and 2.5x in one go, not 3x', () => {
     const p = player();
-    setXp(p, total(45));
+    setXp(p, total(65));
     V.settle(p);
     expect(p.autoSpeeds.slice().sort()).toEqual(['2.5x', '2x']);
   });
   it('the speed stays unlocked after a reload (the save is plain data)', () => {
     const p = player();
-    setXp(p, total(40));
+    setXp(p, total(55));
     V.settle(p);
     const reloaded = JSON.parse(JSON.stringify(p));
     expect(A.unlocked(reloaded)).toContain('2x');
@@ -102,8 +102,8 @@ describe('old saves load', () => {
     expect(A.current(old)).toBe('now');
     expect(A.mult(old)).toBe(1);
   });
-  it('an old save at level 40 that never had the field gets the 2x on its next pay (catch-up, once)', () => {
-    const old = player({ xp: { total: total(40), road: { duelist: 0, trader: 0, collector: 0 }, rewarded: 40, seen: 40, firsts: {} } });
+  it('an old save at level 55 that never had the field gets the 2x on its next pay (catch-up, once)', () => {
+    const old = player({ xp: { total: total(55), road: { duelist: 0, trader: 0, collector: 0 }, rewarded: 55, seen: 55, firsts: {} } });
     V.settle(old);
     expect(old.autoSpeeds).toEqual(['2x']);
     V.settle(old);
@@ -132,9 +132,9 @@ describe('the pick', () => {
     A.setChosen('9x');
     expect(A.chosen()).toBe('now');
   });
-  it('2x works once unlocked at level 40', () => {
+  it('2x works once unlocked at level 55', () => {
     const p = player();
-    setXp(p, total(40));
+    setXp(p, total(55));
     V.settle(p);
     A.setChosen('2x');
     expect(A.mult(p)).toBe(2);
@@ -144,13 +144,13 @@ describe('the pick', () => {
 describe('the track text', () => {
   it('a line with several rewards reads with " + ": level 40 and 50', () => {
     const t = ctx.MosjesSinks.levelTrack as any[];
-    expect(Rw.label(t.find((e) => e.level === 40))).toBe('4 Duure packs + Auto opener 2x');
-    expect(Rw.label(t.find((e) => e.level === 50))).toBe('Overgrown City + 5 Duure packs + Auto opener 3x');
+    expect(Rw.label(t.find((e) => e.level === 40))).toBe('4 Duure packs');
+    expect(Rw.label(t.find((e) => e.level === 50))).toBe('Overgrown City + 5 Duure packs');
     expect(Rw.label(t.find((e) => e.level === 6))).toBe('500 coins');
   });
   it('the next line above you names the speed', () => {
     const p = player();
     setXp(p, total(39));
-    expect(Rw.next(p)).toEqual({ level: 40, text: 'Level 40: 4 Duure packs + Auto opener 2x' });
+    expect(Rw.next(p)).toEqual({ level: 40, text: 'Level 40: 4 Duure packs' });
   });
 });

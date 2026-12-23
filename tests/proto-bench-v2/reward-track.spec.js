@@ -43,7 +43,7 @@ for (const [name, viewport, mobile] of SIZES) {
         return { left: b.left, right: window.innerWidth - b.right, overflow: items.some((r) => r.right > b.right + 1 || r.left < b.left - 1) };
       });
       expect(geo.overflow).toBe(false);
-      await expect(page.locator('#lvl-rewards .lvr-item')).toHaveCount(46);
+      await expect(page.locator('#lvl-rewards .lvr-item')).toHaveCount(71);
       expect(Math.abs(geo.left - geo.right)).toBeLessThan(2);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       expect(errors).toEqual([]);
