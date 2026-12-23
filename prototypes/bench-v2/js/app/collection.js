@@ -191,7 +191,7 @@
     return Holo ? '<span class="holo-3d">' + Holo.layers(h, c.id) + '</span>' : h;
   };
   const viewCard = (c, finish, condition) => {
-    const h = MosjesCards.renderCard(c, { art: art(c), finish, anim: finish !== 'normal', condition: condition || null });
+    const h = MosjesCards.renderCard(c, { art: art(c), finish, anim: finish !== 'normal', condition: condition || null, ability: true });
     return Holo ? Holo.card(h, c.id) : h;
   };
   const slabFace = (s, c) => MosjesCards.renderCard(c, { art: art(c), finish: s.finish || (s.holo ? 'holo' : 'normal'), condition: s.scores || null });
@@ -222,7 +222,7 @@
   function zoomCard() {
     const c = card(viewId), copy = viewCopy || {};
     const h = MosjesCards.renderCard(c, { art: art(c), width: 'min(94vw, calc(84vh * 5 / 7))', finish: copy.finish || 'normal',
-      anim: !!copy.finish && copy.finish !== 'normal', condition: copy.scores || null });
+      anim: !!copy.finish && copy.finish !== 'normal', condition: copy.scores || null, ability: true });
     global.MosjesCardZoom.open(Holo ? Holo.card(h, c.id) : h);
   }
   let viewId = null;

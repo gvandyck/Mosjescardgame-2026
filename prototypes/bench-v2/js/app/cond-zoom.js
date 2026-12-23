@@ -24,7 +24,7 @@
       '<div class="cz-head"><div><p class="eyebrow">Look closer</p><h2>' + esc(name) + '</h2></div>' +
       '<button class="cz-close" data-zclose aria-label="Close">×</button></div>' + tabs +
       '<div class="cz-body"><div class="cz-card">' +
-      R.renderCard(d, { art: global.UI.art(d), width: 'var(--cz-w)', finish: list[i].finish, condition: list[i].scores }) + '</div>' +
+      R.renderCard(d, { art: global.UI.art(d), width: 'var(--cz-w)', finish: list[i].finish, condition: list[i].scores, ability: true }) + '</div>' +
       info + '</div></div>';
   }
   function draw(focusSel) {

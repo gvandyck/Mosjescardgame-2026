@@ -54,7 +54,7 @@
 
   function zoom(r, after) {
     const c = global.MOSJES_DECK.cards.find((x) => x.id === r.id);
-    global.MosjesCardZoom.open(global.MosjesCards.renderCard(c, { art: artUrl(c), width: 'min(94vw, calc(76vh * 5 / 7))' }), c.name + ', zoomed in',
+    global.MosjesCardZoom.open(global.MosjesCards.renderCard(c, { art: artUrl(c), width: 'min(94vw, calc(76vh * 5 / 7))', ability: true }), c.name + ', zoomed in',
       { label: PEN + (Notes.has(r.id) ? 'Edit note' : 'Add note'), run: () => editNote(r, after) });
   }
 

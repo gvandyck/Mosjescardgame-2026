@@ -22,7 +22,7 @@
     const o = i < 0 ? null : S.offer(Save.me(), c.cardId, i), name = d.name + (d.epithet ? ' · ' + d.epithet : '');
     c.el.innerHTML = '<section class="glass"><h3>' + Shell.esc(name) + '</h3>' +
       (copy ? '<button type="button" class="gp-card" data-gp="look" aria-label="Look closer">' + global.MosjesCards.renderCard(d, { art: global.UI.art(d), width: 'var(--gp-w)',
-        finish: copy.finish, anim: copy.finish !== 'normal', condition: copy.scores }) + '</button>' : '') +
+        finish: copy.finish, anim: copy.finish !== 'normal', condition: copy.scores, ability: true }) + '</button>' : '') +
       '<p class="gp-why" data-why role="status">' + Shell.esc(error || (o ? o.why : 'You have no loose copy of that card.')) + '</p>' +
       (o ? S.sendButtons(o, true) : '') + '<button type="button" class="btn big" data-gp="no">Cancel</button></section>';
   }

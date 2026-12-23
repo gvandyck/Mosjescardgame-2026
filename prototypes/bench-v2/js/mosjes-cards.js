@@ -75,7 +75,8 @@
         '<span class="an">' + esc(a.name) + '</span><span class="dmg">' + esc(a.damage) + '</span>' +
         (a.text ? '<p class="at">' + esc(a.text) + '</p>' : '') + '</div>';
     }).join('');
-    var ability = card.ability ? '<div class="ability"><span class="lab">Ability</span><p>' + esc(card.ability) + '</p></div>' : '';
+    /* The ability box is OFF the face by default (Gandalf, 23 Dec: faces too busy). Zoom and look-closer views pass opts.ability = true; the data keeps the text. */
+    var ability = (opts.ability && card.ability) ? '<div class="ability"><span class="lab">Ability</span><p>' + esc(card.ability) + '</p></div>' : '';
     var retreat = card.retreat > 0 ? new Array(card.retreat + 1).join(pip('*')) : '<span class="none">Free</span>';
     return artLayer(card, artUrl, opts) +
       '<div class="hd">' + nameBlock(card) + '<div class="hp"><b>' + card.hp + '</b><i>HP</i></div></div>' +
@@ -116,7 +117,8 @@
   /* A copy's condition (centering, corners, surface, print) is drawn by js/mosjes-wear-look.js (look v4, 19 Dec 2026). */
 
   /* renderCard(card, { art: url-or-null, width: '220px', draft: bool, finish: 'normal'|'holo'|'confetti'|'wavey'|'dubbel', anim: bool,
-                        condition: { centering, corners, surface, print } }) — condition only for a single copy (slabs, close-ups)
+                        condition: { centering, corners, surface, print }, ability: bool }) — condition only for a single copy (slabs, close-ups);
+                        ability: true shows the Mosje ability box (zoom / detail views only; the face hides it, 23 Dec 2026)
      Card face signed off 30 Nov 2026 (docs/design/card-face-final). Rarity is never on the face. */
   function renderCard(card, opts) {
     opts = opts || {};
