@@ -169,6 +169,9 @@
   /* The slab is drawn at 330 px; on the phone it is scaled down (zoom takes up room, so the card fits) and kept clear of the
      title at the top and the grade bar at the bottom. */
   .hm-show .hm-slab { zoom: .84; margin: 64px auto 76px; }
+  /* holo.css gives the slab touch-action: none (a finger tilts it), which stops the page scrolling under the finger.
+     On the phone Home the slab is only looked at, so a swipe on it scrolls the page (pan-y, as on the profile slab). */
+  .hm-show, .hm-show .slab-hl, .hm-show .holo-host, .hm-show .holo-3d, .hm-slab { touch-action: pan-y; }
   .hm-chal, .hm-worth { min-height: 240px; }
   .hm-chal-bot { max-width: none; }
   .hm-worth-line { min-height: 140px; }

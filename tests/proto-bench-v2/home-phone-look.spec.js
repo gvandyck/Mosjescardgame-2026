@@ -53,3 +53,12 @@ test('a finger does not tilt the showcase slab (phone swipes the page)', async (
   await page.mouse.move(at.x, at.y); await page.mouse.move(at.x + 40, at.y + 30);
   await expect.poll(tilt).toContain('rotate');
 });
+
+test('a swipe on the showcase slab scrolls the page (touch-action pan-y on the phone)', async ({ page }) => {
+  await page.goto(URL);
+  await page.evaluate(() => { window.MosjesSave.reset(); window.MosjesSave.create('Gandalf'); window.MosjesCollection.giveStarter('sterke-jongens'); });
+  await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.slabs = [{ id: 's2', cardId: 'kannetje-melk', grade: 10, at: 2 }]; }));
+  await page.goto(URL + '#dashboard'); await page.reload();
+  const touch = await page.locator('#screen .hm-show .slab-hl').first().evaluate((e) => getComputedStyle(e).touchAction);
+  expect(touch).toBe('pan-y');
+});
