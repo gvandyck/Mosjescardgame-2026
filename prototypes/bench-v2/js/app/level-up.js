@@ -35,13 +35,14 @@
     track.forEach((e) => {
       if (e.mat) out.push(matTile(e, i++, sel));
       if (e.coins) out.push(gift('quiet', G.MosjesLevelReward.label(e), 'Level ' + e.level + ' · in your coins', i++));
-      if (e.packs) out.push(gift('quiet', G.MosjesLevelReward.label(e), 'Level ' + e.level + ' · waiting in your packs', i++));
+      if (e.packs) out.push(gift('quiet', G.MosjesLevelReward.label({ packs: e.packs }), 'Level ' + e.level + ' · waiting in your packs', i++));
     });
     Object.keys(C.announce || {}).forEach((key) => {
       const at = C.unlocks[key];
       if (at > news.from && at <= news.to) out.push(gift('', C.announce[key], 'You can use it now.', i++));
     });
-    return '<div class="lvl-grid">' + out.join('') + '</div>';
+    /* data-n: a short list (1 to 3 rewards) fills the row instead of leaving its right side empty (css/screens/level.css). */
+    return '<div class="lvl-grid" data-n="' + out.length + '">' + out.join('') + '</div>';
   }
 
   function ringText(level) {

@@ -52,6 +52,11 @@
 .lvl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 10px; width: 100%; }   /* dense: a wide playmat never leaves a hole */
 @media (min-width: 720px) { .lvl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .lvl-gift-mat { grid-column: span 3; } }
 @media (min-width: 1100px) { .lvl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .lvl-gift-mat { grid-column: span 2; } }
+/* Short lists fill the row: 1 reward full width, 2 across, 3 across from tablet up (more specific than the rules above) */
+.lvl-grid[data-n="1"] { grid-template-columns: minmax(0, 1fr); }
+.lvl-grid[data-n="1"] .lvl-gift-mat, .lvl-grid[data-n="2"] .lvl-gift-mat, .lvl-grid[data-n="3"] .lvl-gift-mat { grid-column: auto; }
+.lvl-grid[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 720px) { .lvl-grid[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .lvl-gift { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; width: 100%; min-width: 0; box-sizing: border-box; min-height: 84px; padding: 14px; border-radius: 18px; background: var(--ui-panel); color: var(--ui-muted); font: 600 13px/1.35 var(--font-body); text-align: left; animation: lvl-tile calc(var(--dur-move) * var(--fx-k, 1)) var(--ease-land) both; animation-delay: calc(var(--i, 0) * 45ms); }
 /* Homepage type: titles Sora 800 20/24, supporting DM Sans 400 14/20 (lobby-wide.css hm-card-title, hm-support) */
 .lvl-gift b { color: var(--ui-text); font: 800 20px/24px var(--font-head); overflow-wrap: anywhere; }
