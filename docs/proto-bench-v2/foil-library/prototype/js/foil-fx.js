@@ -10,7 +10,7 @@
 (function (global) {
   'use strict';
   const STRENGTH = { hittegolf: .6, brandgat: .6, coderegen: .6, plons: .6, korrel: .6 };   // Soft = .6, Medium = 1, Strong = 1.5
-  const MAX_W = 460, FRAME_MS = 32, MAX_TEX = 24, ART_W = 720, STILL_T = 7.3;
+  const MAX_W = 460, FRAME_MS = 32, MAX_TEX = 24, ART_W = 720, STILL_T = 12;   // the still picture; a card that starts to move goes on from there
 
   const COMMON = `
 precision highp float;
@@ -43,10 +43,12 @@ float sparks(vec2 u,float n,float sp){vec2 q=u*vec2(n,n*uR*.55);q.y+=uT*sp;q.x+=
   gl_FragColor=vec4(c,1.);}`,
 
     /* burn */
-    brandgat: `void main(){vec2 u=v,p=u*vec2(1,uR);float n=fbm(p*5.)*.7+fbm(p*17.)*.3;
+    brandgat: `void main(){vec2 u=v,p=u*vec2(1,uR);float turn=floor(uT*.26/6.2832)*7.3;float n=fbm(p*5.+turn)*.7+fbm(p*17.+turn)*.3;   /* turn: every round burns another shape */
   vec2 e=min(u,1.-u)*vec2(1,uR);float ed=min(e.x,e.y)*1.5;
-  float hole=md(u)*.95+.03;float f=min(ed,hole)+(n-.5)*.42;
-  float amt=(.1+.02*sin(uT*.9)+.05*uH)*uS;float d=f-amt;
+  /* The edges burn in and pull back, about 24 s for one round; in between the card is clean (Gandalf, 23 Dec).
+     The hole at the pointer is apart from that, so it always works. */
+  float w=smoothstep(.04,.97,.5-.5*cos(uT*.26));float amt=mix(-.3,.2,w)*mix(1.,uS/.6,step(.5,w));
+  float hole=md(u)*.95+.03;float d=min(ed-amt,hole-(.02+.13*uH)*uS/.6)+(n-.5)*.42;
   vec3 c=art(u+vec2(0.,(n-.5)*.03*smoothstep(.12,0.,d)));
   float ch=smoothstep(.17,.015,d);c=mix(c,c*vec3(.42,.2,.09),ch);c*=1.-.75*smoothstep(.06,.01,d);
   float fl=.65+.6*fbm(p*9.+vec2(0,uT*1.4));
@@ -73,11 +75,12 @@ float sparks(vec2 u,float n,float sp){vec2 q=u*vec2(n,n*uR*.55);q.y+=uT*sp;q.x+=
 
     /* ripple */
     plons: `void main(){vec2 u=v;vec2 q=(u-uM)*vec2(1,uR);float d=length(q);vec2 n=q/max(d,.001);
-  float w=0.,A=0.;for(int i=0;i<3;i++){float ph=fract(uT*.27+float(i)/3.);float r=ph*1.35;float x=(d-r)*17.;float e=exp(-x*x*.16)*(1.-ph)*smoothstep(0.,.1,ph);w+=cos(x)*e;A+=sin(x)*e;}
+  float w=0.,A=0.;for(int i=0;i<3;i++){float ph=fract(uT*.17+float(i)/3.);float r=ph*1.35;float x=(d-r)*17.;float e=exp(-x*x*.16)*(1.-ph)*smoothstep(0.,.1,ph);w+=cos(x)*e;A+=sin(x)*e;}
   float bg=(fbm(u*vec2(4,4.*uR)+uT*.35)-.5)*.5;
-  vec2 o=(n*A*.05+vec2(bg,bg*.7)*.03)*uS*(.75+.4*uH);
+  vec2 o=(n*A*.027+vec2(bg,bg*.7)*.016)*uS   /* calmer: Gandalf, 23 Dec */
+    *(.75+.4*uH);
   vec3 c=vec3(art(u-o*1.2).r,art(u-o).g,art(u-o*.8).b);
-  float sp=dot(n,normalize(vec2(-.6,-.8)))*A;c+=max(sp,0.)*vec3(.6,.75,.85)*.62*uS;c*=1.+min(sp,0.)*.4;gl_FragColor=vec4(c,1.);}`,
+  float sp=dot(n,normalize(vec2(-.6,-.8)))*A;c+=max(sp,0.)*vec3(.6,.75,.85)*.34*uS;c*=1.+min(sp,0.)*.2;gl_FragColor=vec4(c,1.);}`,
 
     /* dither */
     korrel: `float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}
@@ -152,12 +155,12 @@ float sparks(vec2 u,float n,float sp){vec2 q=u*vec2(n,n*uR*.55);q.y+=uT*sp;q.x+=
     gl.viewport(0, 0, w, h); gl.useProgram(p);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, glyphs); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, o.t.t);
     gl.uniform1i(u.uTex, 0); gl.uniform1i(u.uGly, 1); gl.uniform2f(u.uM, o.x, o.y); gl.uniform2f(u.uK, kx, ky);
-    gl.uniform2f(u.uO, (1 - kx) * o.pos[0], (1 - ky) * o.pos[1]); gl.uniform1f(u.uT, t + o.ph); gl.uniform1f(u.uS, STRENGTH[c.dataset.fx]);
+    gl.uniform2f(u.uO, (1 - kx) * o.pos[0], (1 - ky) * o.pos[1]); gl.uniform1f(u.uT, t); gl.uniform1f(u.uS, STRENGTH[c.dataset.fx]);
     gl.uniform1f(u.uH, o.h); gl.uniform1f(u.uR, R); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     c.getContext('2d').drawImage(cv, 0, cv.height - h, w, h, 0, 0, w, h); o.drawn = true; o.w = bw;
   }
   function tick(ms) {
-    raf = 0; if (ms - last < FRAME_MS - 4) { raf = requestAnimationFrame(tick); return; } last = ms;
+    raf = 0; if (ms - last < FRAME_MS - 4) { raf = requestAnimationFrame(tick); return; } const dt = Math.min(.1, (ms - last) / 1000); last = ms;
     let busy = false; const t = ms / 1000, still = quiet();
     items.forEach((o, c) => {
       if (!c.isConnected) { io.unobserve(c); items.delete(c); return; }
@@ -169,7 +172,7 @@ float sparks(vec2 u,float n,float sp){vec2 q=u*vec2(n,n*uR*.55);q.y+=uT*sp;q.x+=
       else if (c.dataset.fx === 'brandgat') { tx = 1.25; ty = .45; }   // no pointer: no hole over a face, only the burning edges
       else if (move) { tx = .5 + .3 * Math.sin(t * .55 + o.ph); ty = .42 + .24 * Math.cos(t * .43 + o.ph * 1.3); } else { tx = .7; ty = .3; }
       const k = move ? .14 : 1; o.x += (tx - o.x) * k; o.y += (ty - o.y) * k; o.h += ((hot ? 1 : 0) - o.h) * k;
-      if (move) { draw(o, t); busy = true; } else if (!o.drawn || o.moved || o.w !== c.clientWidth || hot) draw(o, STILL_T);
+      if (move) { o.clk += dt; draw(o, o.clk); busy = true; } else if (!o.drawn || o.moved || o.w !== c.clientWidth || hot) { o.clk = STILL_T; draw(o, STILL_T); }
       o.moved = move;
     });
     if (busy) kick();
@@ -178,7 +181,7 @@ float sparks(vec2 u,float n,float sp){vec2 q=u*vec2(n,n*uR*.55);q.y+=uT*sp;q.x+=
   function scan(root) {
     (root.matches && root.matches('canvas.fxc') ? [root] : root.querySelectorAll ? root.querySelectorAll('canvas.fxc') : []).forEach((c) => {
       if (items.has(c) || !SHADERS[c.dataset.fx]) return;
-      items.set(c, { c, mc: c.closest('.mc'), box: c.closest('.holo-3d'), pos: c.dataset.pos.split(' ').map((v) => parseFloat(v) / 100), x: 1.25, y: .45, h: 0, ph: (seq++ % 7) * 1.7, seen: false }); io.observe(c); });
+      items.set(c, { c, mc: c.closest('.mc'), box: c.closest('.holo-3d'), pos: c.dataset.pos.split(' ').map((v) => parseFloat(v) / 100), x: 1.25, y: .45, h: 0, clk: STILL_T, ph: (seq++ % 7) * 1.7, seen: false }); io.observe(c); });
   }
   function start() { scan(document); new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) scan(n); }))).observe(document.body, { childList: true, subtree: true });
     document.addEventListener('pointermove', () => { if (items.size) kick(); }, { passive: true }); addEventListener('resize', () => { if (items.size) kick(); }); }

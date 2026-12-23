@@ -41,6 +41,8 @@ The **fire foil** Gandalf does not like is `css/donor-foil/fire.css` (looks `fir
 - One hidden WebGL canvas draws all cards in turn and copies the result to each card's own 2D canvas. Never give each card its own WebGL context: a browser only allows a few.
 - A card stands still (drawn once) unless it is `.mc.anim` or its `.holo-3d` is `.live`. So a hand, the board and grids cost nearly nothing after the first draw.
 - The light is `--dzx` / `--dzy` from `js/holo.js`. Add all new ids to its `isFoil`.
+- Brandgat: the edges slowly burn in and pull back, about 24 s for one round, with a moment where the whole card is clean. Every round burns another shape. A still card shows the burnt look.
+- Plons: small, slow rings (Gandalf, 23 Dec: the first ones were distracting).
 - Brandgat: the burn hole only comes with a pointer. Without one only the edges burn, so a face is never covered.
 - The clean spot at the pointer (Coderegen, Korrel, Golfje / Woozy) is one long soft fade. You must never see the edge of a circle (Gandalf, 23 Dec).
 - Coderegen: the art is the base and stays easy to see; the code only lights up in the falling trails (Gandalf, 23 Dec). At the pointer the code goes away.
