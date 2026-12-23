@@ -6,7 +6,7 @@ This job is only the drawing and one dev page. No packs, saves, Market, slabs or
 ## What is here
 | Path | What |
 |---|---|
-| `prototype/index.html` | How it must look: all 13 foils on real cards. It runs on a copy of the live card code (bench-live, 23 Dec) with all drop-ins in it. Serve the folder, then open it (not with `file://`: WebGL can't read the art there). |
+| `prototype/index.html` | How it must look: all 12 foils on real cards. It runs on a copy of the live card code (bench-live, 23 Dec) with all drop-ins in it. Serve the folder, then open it (not with `file://`: WebGL can't read the art there). |
 | `drop-in/js/foil-fx.js` | The six new effects: shaders + the code that draws them. To `prototypes/bench-v2/js/`, load it **before** `mosjes-cards.js`. |
 | `drop-in/css/finish-fx.css` | To `prototypes/bench-v2/css/`, after `finish-dubbel.css`. |
 | `drop-in/finish-layers-fx.js` | Paste into `js/mosjes-cards.js` after `FINISH.dubbel`. |
@@ -18,13 +18,15 @@ This job is only the drawing and one dev page. No packs, saves, Market, slabs or
 | Holo, Confetti, Wavey, Fuzzy | `holo` `confetti` `wavey` `dubbel` | live | the game |
 | Frosty | `frosty` | made, not live | `../new-finishes/drop-in/` |
 | Golfje | `golfje` | made, not live | `../new-finishes/golfje/drop-in/` |
-| Bolle Kijk | `bolle` | made, not live | `../new-finishes/drop-in/` (Golfje may replace it; Gandalf has not decided) |
 | Hittegolf (heat haze) | `hittegolf` | new | here |
 | Brandgat (burning paper) | `brandgat` | new | here |
 | Storing (glitch) | `storing` | new | here |
 | Coderegen (code rain) | `coderegen` | new | here |
 | Plons (water ripple) | `plons` | new | here |
 | Korrel (dither) | `korrel` | new | here |
+
+**Bolle Kijk is dropped** (Gandalf, 23 Dec: "I don't like it, remove"). Don't build it, also not from `../new-finishes/`. Golfje takes its place.
+**Golfje has a new hover** (23 Dec): around the mouse the wave goes away and you see the straight art. It is in `finish-golfje.css` on this branch, so use this version.
 
 The six new ones: strength **Soft** = `.6` in `STRENGTH` (Gandalf's pick). The names are working names.
 "Not live" is true for `bench-live` on 23 Dec. There may be local work that was never pushed: look for a `feature/new-finishes` branch, and for a **fire foil** (Gandalf has one and does not like it; it is not on GitHub).

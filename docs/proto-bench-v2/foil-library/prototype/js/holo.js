@@ -16,7 +16,7 @@
   document.documentElement.style.setProperty('--holo-k', HOLO_STRENGTH);
 
   /* A card is foil when renderCard gave it a finish (Holo or Confetti: class fin-holo / fin-confetti). */
-  const isFoil = (html) => /class="mc [^"]*\bfin-(holo|confetti|wavey|dubbel|frosty|golfje|bolle|hittegolf|brandgat|storing|coderegen|plons|korrel)\b/.test(String(html));
+  const isFoil = (html) => /class="mc [^"]*\bfin-(holo|confetti|wavey|dubbel|frosty|golfje|hittegolf|brandgat|storing|coderegen|plons|korrel)\b/.test(String(html));
 
   const GLARE = '<i class="hl-glare" aria-hidden="true"></i>';
 

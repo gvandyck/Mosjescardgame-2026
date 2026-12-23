@@ -22,6 +22,13 @@
 /* the drift: only on the one card you look at (a moving filter costs too much on a whole grid) */
 :is(.mc.anim, .holo-3d.live .mc).fin-golfje .art .gf b { filter: url(#golfje-live); will-change: filter; }
 
+/* The pointer calms the wave (Gandalf, 23 Dec): around the mouse the copy fades out, so the straight art shows there.
+   js/holo.js sets --mx / --my (where) and --o (0..1): the calm spot grows in, follows, and closes again by itself. */
+:root { --gf-calm: 5em; --gf-calm-edge: 7.5em; }   /* clear middle, end of the soft edge; a card is 27.5em wide */
+.holo-3d.live .mc.fin-golfje .art .gf {
+  --gf-spot: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), transparent calc(var(--o, 0) * var(--gf-calm)), #000 calc(var(--o, 0) * var(--gf-calm-edge) + .01em));
+  -webkit-mask-image: var(--gf-spot); mask-image: var(--gf-spot); }
+
 /* foil-shimmer (.mc.shim) puts a moving sheen on cards in a grid: Golfje has no sheen, it only bends */
 .mc.shim.fin-golfje .art::after { content: none; }
 

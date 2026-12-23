@@ -1,3 +1,5 @@
+> **23 Dec 2026: Bolle Kijk is dropped, Golfje takes its place.** Skip everything about Bolle Kijk below. For the foil library, follow `docs/proto-bench-v2/foil-library/README.md`.
+
 Add the Metamorphopsia finish "Golfje" (strength Medium) to the new-finishes work for Bench v2, and keep it SWITCHED OFF.
 
 1. git fetch origin docs/new-finishes bench-live

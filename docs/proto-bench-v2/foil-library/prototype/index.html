@@ -4,14 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MOSJES: Foil library</title>
-<meta name="claude:search" content="Library of every card foil for the MOSJES card game, each moving on a real card: Holo, Confetti, Wavey, Fuzzy, Frosty, Golfje, Bolle Kijk, Hittegolf, Brandgat, Storing, Coderegen, Plons and Korrel. Compare them on one card, flip to the plain card, and pick foils for later. Dark game look.">
+<meta name="claude:search" content="Library of every card foil for the MOSJES card game, each moving on a real card: Holo, Confetti, Wavey, Fuzzy, Frosty, Golfje, Hittegolf, Brandgat, Storing, Coderegen, Plons and Korrel. Compare them on one card, flip to the plain card, and pick foils for later. Dark game look.">
 <link rel="stylesheet" href="css/mosjes-ui.css">
 <link rel="stylesheet" href="css/finish.css">
 <link rel="stylesheet" href="css/holo.css">
 <link rel="stylesheet" href="css/finish-dubbel.css">
 <link rel="stylesheet" href="css/borderless.css">
 <link rel="stylesheet" href="css/finish-frosty.css">
-<link rel="stylesheet" href="css/finish-bolle.css">
 <link rel="stylesheet" href="css/finish-golfje.css">
 <link rel="stylesheet" href="css/finish-fx.css">
 <style>
@@ -61,12 +60,6 @@ section h2{font-size:26px;margin-bottom:16px}
 .bar output{flex:1 1 150px;font-weight:600;line-height:1.35}#ok:empty{display:none}
 </style>
 <div class="bar"><div class="wrap"><output id="pick">Nothing picked yet</output><button class="pk" id="copy">Copy my pick</button><span id="ok" class="mut" aria-live="polite"></span></div></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bolle-wobble" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
-  <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="4" result="n"/>
-  <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G" result="d"/>
-  <feColorMatrix in="d" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset in="r" dx="1.5" result="ro"/>
-  <feColorMatrix in="d" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="c"/><feOffset in="c" dx="-1.5" result="co"/>
-  <feBlend in="ro" in2="co" mode="screen"/></filter></svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="golfje-still" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
     <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="4" result="n"/>
@@ -97,11 +90,11 @@ section h2{font-size:26px;margin-bottom:16px}
   const F = [
     ['hittegolf','Hittegolf','heat haze','aansteker',0],['brandgat','Brandgat','burning paper','dikke-jonko',0],['storing','Storing','glitch','fps-west',0],
     ['coderegen','Coderegen','code rain','tempiecie',0],['plons','Plons','water ripple','ming-natural',0],['korrel','Korrel','dither','dj-8020',0],
-    ['frosty','Frosty','window frost','cless-grinder',1],['golfje','Golfje','art wobbles','pot-of-weed',1],['bolle','Bolle Kijk','one spot swells','malibu-cola',1],
+    ['frosty','Frosty','window frost','cless-grinder',1],['golfje','Golfje','art wobbles, calm at your mouse','pot-of-weed',1],
     ['holo','Holo','rainbow light','jeffrey-strongman',2],['confetti','Confetti','rainbow Obby heads','martin-senor-west',2],['wavey','Wavey','wave scales','ronald-master-chef',2],['dubbel','Fuzzy','sees double','bong-hit-demolition',2]
   ].map(([id,name,en,card,g]) => ({id,name,en,card,g}));
   const $ = (i) => document.getElementById(i), byId = (id) => CARDS.find((c) => c.id === id), KEY = 'mosjes-foil-library';
-  let plain = false, keep = new Set(); try { keep = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) {}
+  let plain = false, keep = new Set(); try { keep = new Set(JSON.parse(localStorage.getItem(KEY) || '[]').filter((k) => F.some((f) => f.id === k))); } catch (e) {}
   F.forEach((f) => { $('g' + f.g).insertAdjacentHTML('beforeend', '<article class="fx"><div class="slot" id="s-' + f.id + '"></div><h3>' + f.name + '<small>' + f.en + '</small></h3><button class="pk" data-k="' + f.id + '"></button></article>'); });
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   /* .anim (the foil moves by itself) only while the card is on screen */

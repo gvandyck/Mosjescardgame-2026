@@ -1,3 +1,5 @@
+> **23 Dec 2026: Bolle Kijk is dropped, Golfje takes its place.** Skip everything about Bolle Kijk below. For the foil library, follow `docs/proto-bench-v2/foil-library/README.md`.
+
 # Two new finishes: Frosty and Bolle Kijk (21 Dec 2026)
 
 **Goal: build both completely, but keep them switched off.** Gandalf decides later if and when they go live. Going live must then be: deploy the Firestore rules, change two numbers, push.

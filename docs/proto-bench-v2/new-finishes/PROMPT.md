@@ -1,3 +1,5 @@
+> **23 Dec 2026: Bolle Kijk is dropped, Golfje takes its place.** Skip everything about Bolle Kijk below. For the foil library, follow `docs/proto-bench-v2/foil-library/README.md`.
+
 Build two new card finishes for Bench v2, Frosty and Bolle Kijk, and keep them SWITCHED OFF. I decide later if they go live.
 
 1. git fetch origin docs/new-finishes bench-live

@@ -1,3 +1,5 @@
+> **23 Dec 2026: Bolle Kijk is dropped, Golfje takes its place.** Skip everything about Bolle Kijk below. For the foil library, follow `docs/proto-bench-v2/foil-library/README.md`.
+
 # Golfje: the Metamorphopsia finish (22 Dec 2026)
 
 Gandalf's pick from the Metamorphopsia page (https://claude.ai/artifact/3QSZWjD37YEeFEPwDMHtxL): **variant Golfje, strength Medium.**
