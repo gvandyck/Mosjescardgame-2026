@@ -51,7 +51,14 @@
     var pic = esc('background-image:url("' + String(artUrl).replace(/"/g, '%22') + '");background-position:' + (card.artPos || '50% 30%'));
     return '<i class="gf" aria-hidden="true"><b style="' + pic + '"></b></i>';
   };
-  /* Foil library (23 Dec): six picture effects, drawn by js/foil-fx.js (load it before this file). */
+  /* Glitch: the art once per colour (red, green, blue), two strips that slide in a burst, and thin screen lines. */
+  FINISH.glitch = function (card, artUrl) {
+    if (!artUrl) return '';
+    var img = '<img src="' + esc(artUrl) + '" alt="" style="object-position:' + esc(card.artPos || '50% 30%') + '">';
+    return '<div class="gl" aria-hidden="true"><div class="gl-c gl-r">' + img + '</div><div class="gl-c gl-g">' + img + '</div><div class="gl-c gl-b">' + img + '</div>' +
+      '<div class="gl-s gl-s1">' + img + '</div><div class="gl-s gl-s2">' + img + '</div><i class="gl-scan"></i></div>';
+  };
+  /* Foil library (23 Dec): five picture effects, drawn by js/foil-fx.js (load it before this file). */
   if (global.MosjesFoilFx) global.MosjesFoilFx.ids.forEach(function (id) {
     FINISH[id] = function (card, artUrl) { return global.MosjesFoilFx.layer(id, card, artUrl); };
   });

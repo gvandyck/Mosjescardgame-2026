@@ -7,7 +7,8 @@ This job is only the drawing and one dev page. No packs, saves, Market, slabs or
 | Path | What |
 |---|---|
 | `prototype/index.html` | How it must look: all 12 foils on real cards. It runs on a copy of the live card code (bench-live, 23 Dec) with all drop-ins in it. Serve the folder, then open it (not with `file://`: WebGL can't read the art there). |
-| `drop-in/js/foil-fx.js` | The six new effects: shaders + the code that draws them. To `prototypes/bench-v2/js/`, load it **before** `mosjes-cards.js`. |
+| `drop-in/glitch/` | Glitch, copied from the local branch below. |
+| `drop-in/js/foil-fx.js` | The five new effects: shaders + the code that draws them. To `prototypes/bench-v2/js/`, load it **before** `mosjes-cards.js`. |
 | `drop-in/css/finish-fx.css` | To `prototypes/bench-v2/css/`, after `finish-dubbel.css`. |
 | `drop-in/finish-layers-fx.js` | Paste into `js/mosjes-cards.js` after `FINISH.dubbel`. |
 | `reference/` | Two pictures of the prototype. |
@@ -16,11 +17,11 @@ This job is only the drawing and one dev page. No packs, saves, Market, slabs or
 | Foil | Id | Status | Where |
 |---|---|---|---|
 | Holo, Confetti, Wavey, Fuzzy | `holo` `confetti` `wavey` `dubbel` | live | the game |
-| Frosty | `frosty` | made, not live | `../new-finishes/drop-in/` |
-| Golfje | `golfje` | made, not live | `../new-finishes/golfje/drop-in/` |
+| Frosty | `frosty` | made, switched off | local branch `claude/three-foils-off-3d15d1` (newer than `../new-finishes/drop-in/`) |
+| Golfje = Woozy | `woozy` | made, switched off | the same local branch. The prototype here still draws it as `golfje` |
+| Glitch | `glitch` | made, switched off | the same local branch; copy in `drop-in/glitch/` |
 | Hittegolf (heat haze) | `hittegolf` | new | here |
 | Brandgat (burning paper) | `brandgat` | new | here |
-| Storing (glitch) | `storing` | new | here |
 | Coderegen (code rain) | `coderegen` | new | here |
 | Plons (water ripple) | `plons` | new | here |
 | Korrel (dither) | `korrel` | new | here |
@@ -28,10 +29,14 @@ This job is only the drawing and one dev page. No packs, saves, Market, slabs or
 **Bolle Kijk is dropped** (Gandalf, 23 Dec: "I don't like it, remove"). Don't build it, also not from `../new-finishes/`. Golfje takes its place.
 **Golfje has a new hover** (23 Dec): around the mouse the wave goes away and you see the straight art. It is in `finish-golfje.css` on this branch, so use this version.
 
-The six new ones: strength **Soft** = `.6` in `STRENGTH` (Gandalf's pick). The names are working names.
-"Not live" is true for `bench-live` on 23 Dec. There may be local work that was never pushed: look for a `feature/new-finishes` branch, and for a **fire foil** (Gandalf has one and does not like it; it is not on GitHub).
+**Storing is dropped** (23 Dec): Gandalf likes his own random Glitch more.
+**The local branch** `claude/three-foils-off-3d15d1` (22 Dec, not on GitHub) already has Frosty, Woozy and Glitch built and switched off, with `js/app/foil-focus.js`, tests and `docs/proto-bench-v2/NEW-FOILS-22-dec-2026.md`. Use those versions, not the older drop-ins. Port one thing to Woozy: the calm spot around the mouse from `finish-golfje.css` (mask on the live copy, with the normal art under it).
+**Korrel** (23 Dec): less extreme, and random patches clear the dots away. The patches come from drifting noise and never repeat.
 
-## How the six work
+The five new ones: strength **Soft** = `.6` in `STRENGTH` (Gandalf's pick). The names are working names.
+The **fire foil** Gandalf does not like is `css/donor-foil/fire.css` (looks `fire`, `fire-2`, `fire-3`), seen on `donor-foil-play.html` on the same local branch.
+
+## How the five work
 - `FINISH.<id>` puts one `<canvas class="fxc">` inside `.art`, over the `<img>` and under the fades. Name, cost, text and frame stay sharp.
 - One hidden WebGL canvas draws all cards in turn and copies the result to each card's own 2D canvas. Never give each card its own WebGL context: a browser only allows a few.
 - A card stands still (drawn once) unless it is `.mc.anim` or its `.holo-3d` is `.live`. So a hand, the board and grids cost nearly nothing after the first draw.
@@ -48,7 +53,7 @@ The six new ones: strength **Soft** = `.6` in `STRENGTH` (Gandalf's pick). The n
 - No outlines around cards or boxes. Selected buttons in Obby red.
 
 ## Must stay the same
-- `FINISHES`, `NAMES` and `FINISH_RANK` in `js/app/copies.js`, `data/packs.json`, `firestore.rules`, the Market and the slabs: **don't change them.** A player can't get, see or save a new foil.
+- `FINISHES`, `NAMES` and `FINISH_RANK` in `js/app/copies.js`, `data/packs.json`, `firestore.rules`, the Market and the slabs: **don't change them** any further than `claude/three-foils-off-3d15d1` does (`newFoils.on` stays `false`). The five new foils get no entry there. A player can't get, see or save a new foil.
 - The game page (`index.html`) should not load the new files yet. `mosjes-cards.js` must work without `foil-fx.js` (the drop-in checks this).
 
 ## Check
@@ -59,5 +64,5 @@ The six new ones: strength **Soft** = `.6` in `STRENGTH` (Gandalf's pick). The n
 - Not tested yet: a real iPhone and a mid-range Android.
 
 ## For later, when he picks
-- Hittegolf and Golfje both bend the art, and Storing and Fuzzy both split red and cyan. Advise him to take one of each pair.
+- Hittegolf and Golfje both bend the art, and Glitch and Fuzzy both split the colours. Advise him to take one of each pair.
 - Then use the plan in `../new-finishes/README.md` (switch at 0, Firestore rules first).

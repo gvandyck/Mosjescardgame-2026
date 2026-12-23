@@ -1,4 +1,4 @@
-/* Foil library: the six picture effects Gandalf picked on 23 Dec 2026 (strength Soft): Hittegolf, Brandgat, Storing,
+/* Foil library: the five picture effects Gandalf picked on 23 Dec 2026 (strength Soft): Hittegolf, Brandgat,
    Coderegen, Plons, Korrel. Our own shaders, no code copied from the example sites.
    - layer(id, card, artUrl) gives the one <canvas> that FINISH.<id> puts inside .art, over the <img>, under the fades:
      name, cost, text and frame stay sharp.
@@ -9,7 +9,7 @@
    - No WebGL, no art or a lost context: the canvas stays empty and the plain art shows. */
 (function (global) {
   'use strict';
-  const STRENGTH = { hittegolf: .6, brandgat: .6, storing: .6, coderegen: .6, plons: .6, korrel: .6 };   // Soft = .6, Medium = 1, Strong = 1.5
+  const STRENGTH = { hittegolf: .6, brandgat: .6, coderegen: .6, plons: .6, korrel: .6 };   // Soft = .6, Medium = 1, Strong = 1.5
   const MAX_W = 460, FRAME_MS = 32, MAX_TEX = 24, ART_W = 720, STILL_T = 7.3;
 
   const COMMON = `
@@ -55,15 +55,6 @@ float sparks(vec2 u,float n,float sp){vec2 q=u*vec2(n,n*uR*.55);q.y+=uT*sp;q.x+=
   c+=vec3(1.,.6,.2)*sparks(u,12.,1.1)*smoothstep(.3,.0,d);
   gl_FragColor=vec4(c,1.);}`,
 
-    /* glitch */
-    storing: `void main(){vec2 u=v;float t=floor(uT*8.);float b=step(.62-.35*uH,h1(floor(uT*1.6)))*(.5+.5*h1(t+3.));
-  float a=(.16+b)*uS;float row=floor(u.y*(9.+14.*h1(t)));float sl=step(.68,h2(vec2(row,t)));
-  u.x+=(h2(vec2(row,t+9.))-.5)*.2*sl*a;
-  vec2 bl=floor(u*vec2(6,11));float bk=step(.93-.05*b,h2(bl+t));u+=(h22(bl+t)-.5)*.16*bk*a;
-  float s=(.007+.022*a+.012*exp(-md(v)*4.));vec3 c=vec3(art(u+vec2(s,0)).r,art(u).g,art(u-vec2(s,0)).b);
-  if(bk*a>.45)c=mix(c,c.gbr,.75);
-  c*=.9+.1*sin(v.y*uR*560.);c+=(h2(v*vec2(311,517)+t)-.5)*.1*a;gl_FragColor=vec4(c,1.);}`,
-
     /* matrix */
     coderegen: `void main(){vec2 u=v;float N=27.;vec2 g=u*vec2(N,N*uR*.8);vec2 c=floor(g),f=fract(g);
   float sp=.25+.55*h1(c.x+2.);float r=fract(c.y/(N*uR*.8)*.9-uT*sp*.42+h1(c.x*3.7));
@@ -89,11 +80,15 @@ float sparks(vec2 u,float n,float sp){vec2 q=u*vec2(n,n*uR*.55);q.y+=uT*sp;q.x+=
     /* dither */
     korrel: `float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}
   float b8(vec2 a){return b2(a*.25)*.0625+b2(a*.5)*.25+b2(a);}
-  void main(){vec2 u=v;float near=smoothstep(.42,.05,md(u))*(.4+.6*uH);float N=128./(.55+.45*uS);vec2 g=floor(u*vec2(N,N*uR));
-  vec3 a=art((g+.5)/vec2(N,N*uR));a=pow(a,vec3(.82));float b=b8(g)-.47+.12*sin(uT*1.4+g.y*.09);
-  float lv=mix(1.,3.,0.);vec3 c=floor(a*lv*1.12+b+.42);c=clamp(c/lv,0.,1.);
-  vec3 dark=vec3(.055,.03,.11);c=mix(dark,vec3(1.,.96,.9),c);
-  gl_FragColor=vec4(mix(c,art(u),near*.85),1.);}`
+  /* Gandalf, 23 Dec: less extreme, and random patches where the dots clear away. The patches come from noise that drifts in
+     time, so they never repeat; their edge breaks up in the same dots. */
+  void main(){vec2 u=v;float N=150.;vec2 g=floor(u*vec2(N,N*uR));vec2 q=(g+.5)/vec2(N,N*uR);
+  vec3 a=pow(art(q),vec3(.9));float bay=b8(g),lv=3.;
+  vec3 c=clamp(floor(a*lv+bay)/lv,0.,1.);c=mix(vec3(.055,.03,.11),vec3(1.,.97,.92),c);
+  float n=fbm(q*vec2(2.6,2.6*uR)+vec2(uT*.11,-uT*.07))+.22*sin(uT*.31+6.*ns(vec2(uT*.13,3.)));
+  float open=smoothstep(.40,.64,n)+smoothstep(.36,.1,md(q))*uH*1.2;
+  float dots=step(open*1.08,bay+.02);   /* 1 = dots here, 0 = the clean art */
+  gl_FragColor=vec4(mix(art(u),c,dots*min(1.,.42+.5*uS)),1.);}`
   };
 
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');

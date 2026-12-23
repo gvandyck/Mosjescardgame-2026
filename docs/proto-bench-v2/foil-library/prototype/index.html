@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MOSJES: Foil library</title>
-<meta name="claude:search" content="Library of every card foil for the MOSJES card game, each moving on a real card: Holo, Confetti, Wavey, Fuzzy, Frosty, Golfje, Hittegolf, Brandgat, Storing, Coderegen, Plons and Korrel. Compare them on one card, flip to the plain card, and pick foils for later. Dark game look.">
+<meta name="claude:search" content="Library of every card foil for the MOSJES card game, each moving on a real card: Holo, Confetti, Wavey, Fuzzy, Frosty, Golfje, Hittegolf, Brandgat, Glitch, Coderegen, Plons and Korrel. Compare them on one card, flip to the plain card, and pick foils for later. Dark game look.">
 <link rel="stylesheet" href="css/mosjes-ui.css">
 <link rel="stylesheet" href="css/finish.css">
 <link rel="stylesheet" href="css/holo.css">
@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/borderless.css">
 <link rel="stylesheet" href="css/finish-frosty.css">
 <link rel="stylesheet" href="css/finish-golfje.css">
+<link rel="stylesheet" href="css/finish-glitch.css">
 <link rel="stylesheet" href="css/finish-fx.css">
 <style>
 :root{color-scheme:dark}
@@ -86,11 +87,17 @@ section h2{font-size:26px;margin-bottom:16px}
 <script src="js/holo.js"></script>
 <script src="js/data.js"></script>
 <script>
+/* Stand-in for the game's js/app/foil-focus.js: here the Glitch card runs while it is on screen. */
+{ const subs = []; let cur = null;
+  window.MosjesFoilFocus = { still: () => matchMedia('(prefers-reduced-motion: reduce)').matches, watch: (fn) => { subs.push(fn); fn(cur, null); }, set: (el) => { if (el === cur) return; const was = cur; cur = el; subs.forEach((fn) => fn(el, was)); } }; }
+</script>
+<script src="js/glitch-live.js"></script>
+<script>
 {
   const F = [
-    ['hittegolf','Hittegolf','heat haze','aansteker',0],['brandgat','Brandgat','burning paper','dikke-jonko',0],['storing','Storing','glitch','fps-west',0],
+    ['hittegolf','Hittegolf','heat haze','aansteker',0],['brandgat','Brandgat','burning paper','dikke-jonko',0],
     ['coderegen','Coderegen','code rain','tempiecie',0],['plons','Plons','water ripple','ming-natural',0],['korrel','Korrel','dither','dj-8020',0],
-    ['frosty','Frosty','window frost','cless-grinder',1],['golfje','Golfje','art wobbles, calm at your mouse','pot-of-weed',1],
+    ['glitch','Glitch','random glitches','fps-west',1],['frosty','Frosty','window frost','cless-grinder',1],['golfje','Golfje','art wobbles, calm at your mouse (Woozy in the code)','pot-of-weed',1],
     ['holo','Holo','rainbow light','jeffrey-strongman',2],['confetti','Confetti','rainbow Obby heads','martin-senor-west',2],['wavey','Wavey','wave scales','ronald-master-chef',2],['dubbel','Fuzzy','sees double','bong-hit-demolition',2]
   ].map(([id,name,en,card,g]) => ({id,name,en,card,g}));
   const $ = (i) => document.getElementById(i), byId = (id) => CARDS.find((c) => c.id === id), KEY = 'mosjes-foil-library';
@@ -98,7 +105,7 @@ section h2{font-size:26px;margin-bottom:16px}
   F.forEach((f) => { $('g' + f.g).insertAdjacentHTML('beforeend', '<article class="fx"><div class="slot" id="s-' + f.id + '"></div><h3>' + f.name + '<small>' + f.en + '</small></h3><button class="pk" data-k="' + f.id + '"></button></article>'); });
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   /* .anim (the foil moves by itself) only while the card is on screen */
-  const io = new IntersectionObserver((es) => es.forEach((e) => { const m = e.target.querySelector('.mc'); if (m) m.classList.toggle('anim', e.isIntersecting && !plain && !calm.matches); }));
+  const io = new IntersectionObserver((es) => es.forEach((e) => { const m = e.target.querySelector('.mc'); if (!m) return; const on = e.isIntersecting && !plain && !calm.matches; m.classList.toggle('anim', on); if (e.target.id === 's-glitch') MosjesFoilFocus.set(on ? m : null); }));
   function draw() { F.forEach((f) => { const d = byId($('on').value || f.card), s = $('s-' + f.id);
     s.innerHTML = MosjesHolo.card(MosjesCards.renderCard(d, {art: d.art, width: '100cqw', finish: plain ? 'normal' : f.id}), d.id); io.unobserve(s); io.observe(s); }); }
   function picks() { document.querySelectorAll('[data-k]').forEach((b) => { const f = F.find((x) => x.id === b.dataset.k), on = keep.has(f.id); b.setAttribute('aria-pressed', on); b.textContent = (on ? '✓ Picked ' : 'Pick ') + f.name; });

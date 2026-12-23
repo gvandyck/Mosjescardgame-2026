@@ -1,0 +1,35 @@
+/* The "Glitch" finish (look approved by Gandalf, 22 Dec 2026, on donor-foil-play.html: "RGB split effect like glitchy").
+   SWITCHED OFF: nobody can get one yet (js/app/new-foils.js).
+   The picture is drawn three times, once per colour (red, green, blue); red and blue sit a little to the side: the RGB
+   split, with thin screen lines over it. Layers come from js/mosjes-cards.js (FINISH.glitch), inside .art under the
+   fades, so the name and the text stay sharp. CSS only, no SVG filter.
+
+   Two levels (phone speed):
+   - Every card: the split standing still. Painted once.
+   - The ONE card in focus (.foil-live, js/app/foil-focus.js): js/app/glitch-live.js sets --gx … --h2 on its .gl in
+     random bursts, so the split jumps wide and two strips of the picture slide sideways. Only transform, opacity and
+     the strips' clip change. Animations Off and reduced motion: no bursts (the rules at the end hold it still). */
+:root { --gl-split: .24em; }
+.mc .art .gl { position: absolute; inset: 0; background: #000; isolation: isolate; overflow: hidden; pointer-events: none; }
+.mc .art .gl img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mc .art .gl-c { position: absolute; inset: 0; isolation: isolate; mix-blend-mode: screen; }
+.mc .art .gl-c img { inset: 0 -1em; width: calc(100% + 2em); }
+.mc .art .gl-c::after { content: ""; position: absolute; inset: 0; mix-blend-mode: multiply; }
+.mc .art .gl-r::after { background: #f00; } .mc .art .gl-g::after { background: #0f0; } .mc .art .gl-b::after { background: #00f; }
+.mc .art .gl-r { transform: translate(calc(var(--gx, var(--gl-split)) * -1), var(--gy, 0em)); }
+.mc .art .gl-b { transform: translate(var(--gx, var(--gl-split)), calc(var(--gy, 0em) * -1)); }
+/* Two strips of the whole picture that jump sideways in a burst; not there at rest. */
+.mc .art .gl-s { position: absolute; inset: 0; opacity: 0; }
+.mc .art .gl-s img { filter: saturate(1.4) contrast(1.1); }
+.mc .art .gl-s1 { opacity: var(--o1, 0); transform: translateX(var(--x1, 0em)); clip-path: inset(var(--t1, 24%) 0 calc(100% - var(--t1, 24%) - var(--h1, 10%)) 0); }
+.mc .art .gl-s2 { opacity: var(--o2, 0); transform: translateX(var(--x2, 0em)); clip-path: inset(var(--t2, 57%) 0 calc(100% - var(--t2, 57%) - var(--h2, 6%)) 0); }
+/* Thin screen lines. */
+.mc .art .gl-scan { position: absolute; inset: 0; opacity: .16; background: repeating-linear-gradient(0deg, rgba(0,0,0,.9) 0 .06em, transparent .06em .22em); }
+
+/* Animations Off and reduced motion: whatever a burst left behind, the split is the resting one and the strips are gone. */
+html[data-anim=off] .mc .art .gl { --gx: var(--gl-split) !important; --gy: 0em !important; }
+html[data-anim=off] .mc .art .gl-s { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .mc .art .gl { --gx: var(--gl-split) !important; --gy: 0em !important; }
+  .mc .art .gl-s { opacity: 0; }
+}
