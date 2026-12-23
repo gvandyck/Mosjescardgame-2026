@@ -1,43 +1,95 @@
-/* Bench v2: the reward track as a list (22 Dec 2026): levels 5 to 50, your level in the middle when it opens.
+/* Bench v2: the reward track as ONE horizontal strip of small icons (23 Dec 2026): levels 5 to 50, your level in view when it opens.
    Opened from the level line (Play) and the level card (Profile): any element with data-lvl-open.
-   Three looks: got it (paid), the next one (with "1,200 XP to go"), later (darker). A mat with no art yet says "Coming soon".
-   Draws only: the numbers come from js/app/level.js and js/app/level-reward.js. Looks: css/screens/level.css. */
+   Icons: a playmat = its art, coins = a coin with the amount, Duure packs = a pack with the count, an Auto opener speed = a label.
+   Looks: reached levels in full colour, your level with a soft glow, later levels dimmed. Phone: a native side scroll (touch);
+   desktop: the mouse wheel and arrow buttons. Draws only: the numbers come from js/app/level.js and js/app/level-reward.js.
+   Looks: css/screens/level.css. */
 (function (G) {
   'use strict';
   const doc = G.document;
   const esc = (s) => G.Shell.esc(s);
   const num = (n) => String(Math.max(0, Math.round(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const reduce = () => !!(G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const COIN = '<svg class="lvr-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1.6"/></svg>';
+  const PACK = '<svg class="lvr-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="currentColor"/><path d="M4 9h16" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/></svg>';
+  const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="%D" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  /* One row: the track line e, and its look. */
-  function row(p, e, lvl, nextLevel, v) {
-    const R = G.MosjesLevelRules, given = G.MosjesLevelReward.givenOf(p);
-    const paid = e.mat ? !!given['mat:' + e.mat] : !!(given['coins:' + e.level] || given['packs:' + e.level]);
-    const look = e.level === nextLevel ? 'next' : (e.level <= lvl ? 'got' : 'later');
-    const now = e.level === lvl ? ' lvr-now' : '';
-    /* Three fixed parts: the level, the reward, and one status (Got it / Coming soon / XP to go) that sits in its own place. */
-    let body, status = '';
-    if (e.mat) {
-      const ready = G.MosjesPics.matReady(e.mat);
-      body = '<div class="lvr-mat">' + (ready ? '<img src="' + esc(G.MosjesPics.art(e.mat)) + '" alt="" draggable="false">' : '') +
-        '<span class="lvr-name">' + esc(e.name || e.mat) + '</span></div>';
-      status = ready ? (paid ? 'Got it' : '') : 'Coming soon';
-    } else {
-      body = '<div class="lvr-small"><span class="lvr-name">' + esc(G.MosjesLevelReward.label(e)) + '</span></div>';
-      status = paid ? 'Got it' : '';
-    }
-    let end = status ? '<small class="lvr-end">' + status + '</small>' : '';
-    if (look === 'next') end = '<small class="lvr-end lvr-togo">' + num(R.toReach(e.level) - v.total) + ' XP to go</small>';
-    return '<li class="lvr-row lvr-' + look + now + '" data-level="' + e.level + '"><b class="lvr-lvl">Level ' + e.level + '</b>' + body + end + '</li>';
+  /* The other rewards of a line, as a small tag on its tile (level 40: 4 packs + 2x; 50: a playmat + 5 packs + 3x). */
+  function tags(e, primary) {
+    const t = [];
+    if (primary !== 'coins' && e.coins) t.push(num(e.coins));
+    if (primary !== 'packs' && e.packs) t.push('×' + e.packs);
+    if (primary !== 'speed' && e.speed) t.push(e.speed);
+    return t.length ? '<small class="lvr-tag">' + esc(t.join(' ')) + '</small>' : '';
   }
 
-  /* The whole list as HTML, for p. */
+  /* The icon tile of the track line e: its first reward is the picture (a playmat, coins, packs or a speed). */
+  function tile(e) {
+    if (e.mat) {
+      const ready = G.MosjesPics.matReady(e.mat);
+      return { cls: 'lvr-mat' + (ready ? '' : ' lvr-soon'),
+        html: (ready ? '<img src="' + esc(G.MosjesPics.art(e.mat)) + '" alt="" draggable="false">' : '<i class="lvr-dot"></i>') + tags(e, 'mat') };
+    }
+    if (e.coins) return { cls: 'lvr-coins', html: COIN + '<b>' + num(e.coins) + '</b>' + tags(e, 'coins') };
+    if (e.packs) return { cls: 'lvr-packs', html: PACK + '<b>×' + e.packs + '</b>' + tags(e, 'packs') };
+    if (e.speed) return { cls: 'lvr-speed', html: '<b>' + esc(e.speed) + '</b>' };
+    return { cls: 'lvr-none', html: '<i class="lvr-dot"></i>' };
+  }
+
+  /* One level: the icon, its level number under it (small), and the full reward text for screen readers. */
+  function item(e, lvl) {
+    const t = tile(e), look = e.level === lvl ? ' lvr-got lvr-now' : (e.level < lvl ? ' lvr-got' : ' lvr-later');
+    const soon = e.mat && !G.MosjesPics.matReady(e.mat) ? ' (coming soon)' : '';
+    return '<li class="lvr-item' + look + '" data-level="' + e.level + '">' +
+      '<span class="lvr-sr">Level ' + e.level + ': ' + esc(G.MosjesLevelReward.label(e) + soon) + '</span>' +
+      '<span class="lvr-tile ' + t.cls + '" aria-hidden="true">' + t.html + '</span>' +
+      '<small class="lvr-num" aria-hidden="true">' + e.level + '</small></li>';
+  }
+
+  /* Under the strip: the next reward and how much XP to go (or nothing when you have it all). */
+  function caption(nxt, v) {
+    if (!nxt) return '<div class="lvr-next"><span>Every reward on the track is yours.</span></div>';
+    const togo = G.MosjesLevelRules.toReach(nxt.level) - v.total;
+    return '<div class="lvr-next"><span>' + esc(nxt.text) + '</span> <small class="lvr-togo">' + num(togo) + ' XP to go</small></div>';
+  }
+
+  /* The whole strip as HTML, for p. */
   function list(p) {
     const v = G.MosjesLevel.info(p), track = G.MosjesSinks.levelTrack || [];
-    const nxt = G.MosjesLevelReward.next(p), nextLevel = nxt ? nxt.level : -1;
-    return '<ol class="lvr-list">' + track.map((e) => row(p, e, v.level, nextLevel, v)).join('') + '</ol>';
+    const nxt = G.MosjesLevelReward.next(p);
+    return '<div class="lvr-strip">' +
+      '<button class="lvr-arrow" type="button" data-dir="-1" aria-label="Earlier levels">' + CHEV.replace('%D', 'M15 5l-7 7 7 7') + '</button>' +
+      '<div class="lvr-track" tabindex="0" aria-label="Reward track, levels 5 to 50"><ol class="lvr-line">' +
+      track.map((e) => item(e, v.level)).join('') + '</ol></div>' +
+      '<button class="lvr-arrow" type="button" data-dir="1" aria-label="Later levels">' + CHEV.replace('%D', 'M9 5l7 7-7 7') + '</button>' +
+      '</div>' + caption(nxt, v);
   }
 
   function close() { const el = doc.getElementById('lvl-rewards'); if (el) el.remove(); }
+
+  /* Your level goes to the middle of the strip, with no animation: it is already there when the track opens. */
+  function centre(track, now) {
+    const d = now.getBoundingClientRect().left - track.getBoundingClientRect().left;
+    track.scrollLeft += d - (track.clientWidth - now.offsetWidth) / 2;
+  }
+
+  /* Wheel (desktop), arrow buttons and arrow keys move the strip sideways; the phone swipes it natively. */
+  function wire(el) {
+    const track = el.querySelector('.lvr-track');
+    track.addEventListener('wheel', (ev) => {
+      if (Math.abs(ev.deltaY) <= Math.abs(ev.deltaX)) return;
+      ev.preventDefault();
+      track.scrollLeft += ev.deltaY;
+    }, { passive: false });
+    track.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+      ev.preventDefault();
+      track.scrollBy({ left: ev.key === 'ArrowLeft' ? -80 : 80, behavior: reduce() ? 'auto' : 'smooth' });
+    });
+    el.querySelectorAll('.lvr-arrow').forEach((b) => b.addEventListener('click', () => {
+      track.scrollBy({ left: (+b.dataset.dir) * Math.round(track.clientWidth * 0.7), behavior: reduce() ? 'auto' : 'smooth' });
+    }));
+  }
 
   function open() {
     const Save = G.MosjesSave;
@@ -56,9 +108,9 @@
     el.querySelector('.lvr-close').onclick = shut;
     el.onkeydown = (ev) => { if (ev.key === 'Escape') shut(); };
     doc.body.appendChild(el);
-    const now = el.querySelector('.lvr-now');
-    /* Your level goes to the middle of the screen (the overlay is the scroll box, so scroll it directly). */
-    if (now) el.scrollTop = now.offsetTop - (el.clientHeight - now.offsetHeight) / 2;
+    wire(el);
+    const track = el.querySelector('.lvr-track'), now = el.querySelector('.lvr-now');
+    if (now) centre(track, now);
     el.querySelector('.lvr-close').focus({ preventScroll: true });
   }
 

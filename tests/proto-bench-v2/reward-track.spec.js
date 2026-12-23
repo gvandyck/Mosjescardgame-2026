@@ -1,4 +1,5 @@
-// The reward track (Play's level line, or the Profile card): the rows read cleanly on a phone and a 1920x1080 desktop.
+// The reward track (Play's level line, or the Profile card): the strip of icons fits the box on a phone and a 1920x1080 desktop.
+// 23 Dec: the track is a horizontal strip now (level-track-strip.spec.js covers the strip itself); this checks the box and the centring.
 // Run: BENCH_PORT=5587 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs reward-track
 import { test, expect } from '@playwright/test';
 
@@ -38,13 +39,11 @@ for (const [name, viewport, mobile] of SIZES) {
       // nothing sticks out of the box sideways, and the list is centred in the window
       const geo = await page.evaluate(() => {
         const b = document.querySelector('#lvl-rewards .lvr-box').getBoundingClientRect();
-        const rows = [...document.querySelectorAll('#lvl-rewards .lvr-row')].map((r) => r.getBoundingClientRect());
-        return { left: b.left, right: window.innerWidth - b.right, overflow: rows.some((r) => r.right > b.right + 1 || r.left < b.left - 1) };
+        const items = [...document.querySelectorAll('#lvl-rewards .lvr-track')].map((r) => r.getBoundingClientRect());
+        return { left: b.left, right: window.innerWidth - b.right, overflow: items.some((r) => r.right > b.right + 1 || r.left < b.left - 1) };
       });
       expect(geo.overflow).toBe(false);
-      // a reward name wraps into words, never letter by letter (the phone bug: "Glowing Sea" in a one-letter column)
-      const names = await page.evaluate(() => [...document.querySelectorAll("#lvl-rewards .lvr-name")].map((n) => ({ w: n.getBoundingClientRect().width, h: n.getBoundingClientRect().height, t: n.textContent })));
-      for (const n of names) expect.soft(n.h, n.t).toBeLessThan(46);
+      await expect(page.locator('#lvl-rewards .lvr-item')).toHaveCount(46);
       expect(Math.abs(geo.left - geo.right)).toBeLessThan(2);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       expect(errors).toEqual([]);

@@ -117,32 +117,52 @@ button.lvl-up-mat[hidden] { display: none; }
 .lvl-up-actions { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; margin-top: 8px; }
 .lvl-up-actions .btn { flex: 1 1 140px; min-height: 52px; }
 
-/* 22 Dec: the reward track as a list, opened from the Play line and the Profile card */
+/* 23 Dec: the reward track as ONE horizontal strip of small icons (js/app/level-rewards.js). Phone: a native side scroll
+   with scroll-snap, touch swipes it. Desktop: the wheel and arrow buttons. Animates only transform and opacity. No borders. */
 #lvl-rewards { position: fixed; inset: 0; z-index: 91; overflow-y: auto; display: flex; flex-direction: column; justify-content: safe center; padding: 24px 18px; background: var(--ui-modal); color: var(--ui-text); }
-.lvr-box { margin: 0 auto; width: min(560px, 100%); display: flex; flex-direction: column; gap: 14px; }
+.lvr-box { margin: 0 auto; width: min(1180px, 100%); display: flex; flex-direction: column; gap: 18px; animation: lvr-in calc(var(--dur-move) * var(--fx-k, 1)) var(--ease-land) both; }
+@keyframes lvr-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .lvr-head { display: flex; flex-direction: column; gap: 4px; text-align: center; }
 .lvr-head b { font: 800 34px/1.1 var(--font-head); }
 .lvr-head small { color: var(--ui-muted); font: 600 13px/1.3 var(--font-body); }
-.lvr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-/* Phone: the level in a narrow left column, the reward beside it, the status under the reward. Desktop (below): status on the right. */
-.lvr-row { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 6px 12px; padding: 12px 14px; border-radius: 18px; background: var(--ui-panel); }
-.lvr-lvl { font: 800 14px/1.2 var(--font-head); white-space: nowrap; }
-.lvr-mat { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.lvr-mat img { flex: none; width: 84px; height: 25px; border-radius: 8px; object-fit: cover; }
-.lvr-small { min-width: 0; }
-.lvr-name { font: 800 14px/1.25 var(--font-head); min-width: 0; overflow-wrap: break-word; }
-.lvr-row small { color: var(--ui-muted); font: 600 12px/1.3 var(--font-body); white-space: nowrap; }
-.lvr-end { grid-column: 2; justify-self: start; }
-.lvr-got .lvr-end { color: var(--ui-text); }
-@media (min-width: 560px) {
-  .lvr-row { grid-template-columns: 96px minmax(0, 1fr) auto; padding: 10px 14px; }
-  .lvr-mat img { width: 96px; height: 28px; }
-  .lvr-end { grid-column: 3; grid-row: 1; justify-self: end; }
-}
-.lvr-next { background: var(--ui-panel-strong); box-shadow: 0 0 22px rgba(70, 130, 255, .25); }
-.lvr-next .lvr-togo { color: var(--ui-accent, #78a5ff); }
-.lvr-togo { white-space: nowrap; }
-.lvr-later { opacity: .55; }
-.lvr-now .lvr-lvl::after { content: "You"; display: block; margin-top: 2px; font: 700 11px/1.2 var(--font-body); color: var(--ui-muted); }
+
+/* The strip: the scroll box, one row of levels on a thin line */
+.lvr-strip { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lvr-track { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; scroll-snap-type: x mandatory; padding: 14px 8px 10px; border-radius: 22px; background: var(--ui-panel); }
+.lvr-track::-webkit-scrollbar { display: none; }
+.lvr-track:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 3px; }
+.lvr-line { position: relative; display: flex; align-items: flex-start; width: max-content; margin: 0; padding: 0; list-style: none; }
+.lvr-line::before { content: ""; position: absolute; left: 0; right: 0; top: 23px; height: 2px; border-radius: 2px; background: var(--ui-panel-strong); }
+
+/* One level: the icon, the level number under it */
+.lvr-item { position: relative; flex: none; width: 56px; display: flex; flex-direction: column; align-items: center; gap: 6px; scroll-snap-align: center; }
+.lvr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lvr-tile { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 48px; height: 48px; border-radius: 14px; overflow: hidden; background: var(--ui-panel-strong); color: var(--ui-text); font: 800 11px/1 var(--font-head); font-variant-numeric: tabular-nums; }
+.lvr-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lvr-tile b { position: relative; z-index: 1; }
+.lvr-ico { width: 18px; height: 18px; }
+.lvr-coins { color: var(--road-trader); }
+.lvr-packs { color: var(--ui-accent-2); }
+.lvr-speed { background: var(--ui-panel-strong); color: var(--xp); font: 800 13px/1 var(--font-head); }
+.lvr-soon { background: var(--ui-panel); }
+.lvr-dot { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--ui-muted); }
+.lvr-tag { position: absolute; z-index: 2; left: 50%; bottom: 3px; transform: translateX(-50%); padding: 2px 4px; border-radius: 6px; background: rgba(12, 11, 17, .72); color: var(--ui-text); font: 800 8px/1 var(--font-head); white-space: nowrap; }
+.lvr-num { font: 700 10px/1 var(--font-head); color: var(--ui-muted); font-variant-numeric: tabular-nums; }
+
+/* Reached levels: full colour. Your level: a soft glow. Later levels: dimmed. */
+.lvr-later { opacity: .4; }
+.lvr-now .lvr-tile { box-shadow: 0 0 24px 2px var(--lvl-glow); }
+.lvr-now .lvr-num { color: var(--ui-text); }
+
+/* Arrow buttons (desktop only: the phone swipes) */
+.lvr-arrow { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--ui-panel-strong); color: var(--ui-text); cursor: pointer; }
+.lvr-arrow svg { width: 18px; height: 18px; }
+.lvr-arrow:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 3px; }
+@media (max-width: 719px) { .lvr-arrow { display: none; } .lvr-strip { gap: 0; } }
+@media (min-width: 720px) { .lvr-track { scroll-snap-type: none; } }
+
+/* Under the strip: the next reward and the XP to go */
+.lvr-next { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 12px; padding: 14px 16px; border-radius: 18px; background: var(--ui-panel); font: 700 15px/1.35 var(--font-head); text-align: center; overflow-wrap: anywhere; }
+.lvr-togo { color: var(--ui-muted); font: 600 13px/1.3 var(--font-body); white-space: nowrap; }
 .lvr-close { align-self: center; min-width: 160px; min-height: 48px; }
-@media (prefers-reduced-motion: reduce) { #lvl-rewards * { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { .lvr-box { animation: none; } .lvr-track { scroll-behavior: auto; } }
