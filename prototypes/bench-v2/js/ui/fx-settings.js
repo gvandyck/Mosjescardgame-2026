@@ -33,7 +33,12 @@
   };
 
   /* Battle moments: combined with the Bot vs Bot pace, not replacing it. */
-  UI.fxK = () => UI.fxBaseK() * (typeof UI.pace === 'function' ? UI.pace() : 1);
+  UI.fxK = () => UI.fxBaseK() * (typeof UI.pace === 'function' ? UI.pace() : 1) / UI.autoK;
+
+  /* The Auto pack opener's speed (js/app/pack-auto.js, 23 Dec): while it runs at 2x, 3x…, the animations of the pack screen
+     go that many times faster. 1 otherwise. Only the pack screen sets it. */
+  UI.autoK = 1;
+  UI.setAutoK = (m) => { UI.autoK = m > 0 ? m : 1; UI.applyAnim(); };
 
   /* A --dur-<name> token in milliseconds, scaled. base = true skips the Bot vs Bot pace. 0 for an unknown token. */
   UI.fxMs = function (name, base) {
@@ -46,7 +51,7 @@
   UI.applyAnim = function () {
     const root = document.documentElement;
     root.dataset.anim = UI.animMode();
-    root.style.setProperty('--fx-k', String(UI.fxBaseK()));
+    root.style.setProperty('--fx-k', String(UI.fxBaseK() / UI.autoK));
   };
 
   UI.buzz = function (pattern) {

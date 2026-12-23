@@ -6,6 +6,7 @@
   'use strict';
   const RM = () => !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const T = { dealMs: 650, dealStagger: 90, flipMs: 700, allStagger: 160 };
+  const live = () => (global.UI && global.UI.autoK) || 1;   // Auto's speed (fx-settings.js): 2x = every wait halved
   // Gandalf, 6 Dec 2026: "remove that glow, it ruins the surprise": face-down cards never glow, whatever is under them.
   // (The tap build-up in js/app/fx-pack.js still reads data/packs.json hintGlow.)
   const glowOf = () => '';
@@ -45,15 +46,15 @@
     });
     void stage.offsetWidth;
     cards.forEach((el, i) => {
-      el.style.transition = 'transform ' + T.dealMs + 'ms cubic-bezier(.2,.75,.25,1) ' + (i * T.dealStagger) + 'ms';
+      el.style.transition = 'transform ' + T.dealMs / live() + 'ms cubic-bezier(.2,.75,.25,1) ' + (i * T.dealStagger / live()) + 'ms';
       el.style.transform = '';
     });
     wrap.classList.add('drop');
     // Sound (js/app/sfx.js): one whoosh per card, as it leaves the pack (8 Dec: one per card, not two).
     cards.forEach((el, i) => {
-      if (global.MosjesSfx) global.setTimeout(() => global.MosjesSfx.whoosh(), i * T.dealStagger);
+      if (global.MosjesSfx) global.setTimeout(() => global.MosjesSfx.whoosh(), i * T.dealStagger / live());
     });
-    const total = T.dealMs + T.dealStagger * cards.length;
+    const total = (T.dealMs + T.dealStagger * cards.length) / live();
     global.setTimeout(() => { wrap.remove(); cards.forEach((el) => { el.style.transition = ''; el.style.transformOrigin = ''; }); }, total + 50);
   }
 
@@ -74,7 +75,7 @@
     const left = Array.prototype.filter.call(stage.querySelectorAll('.rcard'), (b) => !b.classList.contains('up'));
     left.forEach((b, k) => {
       const go = () => { if (b.isConnected && flip(stage, +b.dataset.flip)) onEach(+b.dataset.flip); };
-      if (RM() || k === 0) go(); else later.push(global.setTimeout(go, k * T.allStagger));
+      if (RM() || k === 0) go(); else later.push(global.setTimeout(go, k * T.allStagger / live()));
     });
     return left.length;
   }

@@ -78,7 +78,7 @@
       Tear.grab(p, wrap.getBoundingClientRect().width);
       const run = (now) => {
         if (mode !== 'auto') return;
-        const k = Math.min(1, (now - t0) / T.autoMs);
+        const k = Math.min(1, (now - t0) * ((global.UI && global.UI.autoK) || 1) / T.autoMs);
         p = from + (1 - from) * k; apply();
         Tear.move(p);
         if (k < 1) global.requestAnimationFrame(run); else finish();
@@ -113,8 +113,9 @@
       void flap.offsetWidth;
       flap.classList.add('fly');
       flap.style.transform = 'translate(45%,-70%) rotate(32deg)';
-      global.setTimeout(() => stack.classList.add('up'), T.stackAt);
-      global.setTimeout(() => hooks.deal(wrap, stackEls, res), T.dealAt);
+      const live = (global.UI && global.UI.autoK) || 1;   // Auto's speed (fx-settings.js)
+      global.setTimeout(() => stack.classList.add('up'), T.stackAt / live);
+      global.setTimeout(() => hooks.deal(wrap, stackEls, res), T.dealAt / live);
     }
 
     return { auto, undo, p: () => p, mode: () => mode, tear: () => tear };

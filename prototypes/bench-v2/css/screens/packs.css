@@ -21,13 +21,13 @@
 .rip-edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .rip-edge path { fill: none; stroke: #e9eaf6; stroke-width: 1.5; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: var(--rip-dash, 100); }
 .rip-edge path.glow { stroke: #C3C7CF; stroke-opacity: .5; stroke-width: 4.5; }
-.rip-stack { position: absolute; z-index: 1; left: 8%; width: 84%; top: 14%; aspect-ratio: 5 / 7; transition: transform .8s ease-out; }
+.rip-stack { position: absolute; z-index: 1; left: 8%; width: 84%; top: 14%; aspect-ratio: 5 / 7; transition: transform calc(.8s * var(--fx-k, 1)) ease-out; }
 .rip-stack.up { transform: translateY(-46%); }
 .rip-stack.now { transition: none; }
 .rip-sc { position: absolute; inset: 0; transform: translate(calc(var(--i) * .5%), calc(var(--i) * -.6%)); border-radius: 5.45% / 3.9%; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.55); }
 .rip-sc img { display: block; width: 100%; height: 100%; }
-.rip-flap.fly { transition: transform .8s cubic-bezier(.2,.7,.3,1), opacity .65s linear .15s; opacity: 0; }
-.rip-pack.drop { transition: transform .65s cubic-bezier(.5,0,.75,0), opacity .65s ease-in; transform: translateY(80%) rotate(-4deg); opacity: 0; pointer-events: none; }
+.rip-flap.fly { transition: transform calc(.8s * var(--fx-k, 1)) cubic-bezier(.2,.7,.3,1), opacity calc(.65s * var(--fx-k, 1)) linear calc(.15s * var(--fx-k, 1)); opacity: 0; }
+.rip-pack.drop { transition: transform calc(.65s * var(--fx-k, 1)) cubic-bezier(.5,0,.75,0), opacity calc(.65s * var(--fx-k, 1)) ease-in; transform: translateY(80%) rotate(-4deg); opacity: 0; pointer-events: none; }
 
 /* Reveal row: lowest rarity first, face down; tap to flip. Glows while face down (PACKS-UPDATE 30 Nov): none for Common and Uncommon,
    gold for a Rare, a pastel shimmer for a Holo copy, a rainbow for a Confetti copy (the finish wins over the rarity). */
@@ -39,7 +39,7 @@
 .rcard { all: unset; position: relative; z-index: 3; isolation: isolate; display: block; width: 100%; aspect-ratio: 5 / 7; cursor: pointer; perspective: 1100px; border-radius: 5.45% / 3.9%; }
 .rcard.up { cursor: zoom-in; }   /* a flipped card opens the close-up */
 .rcard:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 5px; }
-.rcard .flip { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(180deg); transition: transform .7s cubic-bezier(.34,1.42,.55,1); }
+.rcard .flip { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(180deg); transition: transform calc(.7s * var(--fx-k, 1)) cubic-bezier(.34,1.42,.55,1); }
 .rcard.up .flip { transform: rotateY(0deg); }
 .rcard .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .rcard .face.back { transform: rotateY(180deg); border-radius: 5.45% / 3.9%; overflow: hidden; }

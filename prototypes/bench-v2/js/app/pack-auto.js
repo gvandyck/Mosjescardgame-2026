@@ -40,15 +40,17 @@
     btn.classList.toggle('on', on);
   }
   /* text: why it stopped by itself, on the status line. */
+  /* The pack screen's animations run at the Auto speed while Auto runs (fx-settings.js UI.setAutoK), at 1 otherwise. */
+  const setK = (m) => { if (global.UI && global.UI.setAutoK) global.UI.setAutoK(m); };
   function stop(text) {
-    on = false; mine = false; stoppedAt = now();
+    on = false; mine = false; stoppedAt = now(); setK(1);
     next(0); awake(false); paint();
     if (text) hooks.say(text);
   }
   function toggle() {
     if (!on) {
       if (now() - stoppedAt < T.guard) return;   // it just stopped by itself: that tap was meant for Stop
-      on = true; worked = false;
+      on = true; worked = false; setK(mult());
       awake(true); paint(); next(0);
       return;
     }
@@ -105,7 +107,7 @@
       Auto.off(); root = el; hooks = h; btn = el.querySelector('[data-do=auto]'); stoppedAt = -1e9; turnedAt = -1e9; paint();
       if (global.MosjesAutoSpeedUI) global.MosjesAutoSpeedUI.mount(el);   // the speed picker, next to the button
     },
-    off() { on = false; mine = false; next(0); awake(false); btn = null; },
+    off() { on = false; mine = false; next(0); awake(false); btn = null; setK(1); },
     paint,
     sealed() { mine = false; paint(); next(wait(T.sealed)); },
     dealt() { mine = false; paint(); next(wait(T.dealt + still())); },
