@@ -95,7 +95,10 @@
     const m = f.mos, v = UI.st.viewer, mine = f.p === v;
     const attached = m.energy.concat(m.tools, m.subs || []);
     const facts = whatsActive(s, m, f.p);
-    let btns = '', why = '';
+    let btns = '';
+    /* Each reason is its own sentence, so two of them never run together ("…de BankNone…", Gandalf 23 Dec). */
+    const reasons = [];
+    const why = () => reasons.map((r) => r.replace(/\.$/, '') + '.').join(' ');
     if (mine && E.inMain(s, v) && !UI.watching()) {
       if (f.where === 'active') {
         /* Your Active's attacks, so the card you're reading also offers them (same as the action panel). */
@@ -104,20 +107,20 @@
           const c = x.calc, dmg = c ? (c.total === null ? c.range[0] + (c.either ? '/' : '–') + c.range[1] : c.total) : '';
           btns += '<button class="btn act' + (x === best ? ' primary' : '') + '" data-do="attack" data-i="' + x.index + '"' + (x.ok ? '' : ' disabled') + '>' +
             '<span class="pips">' + UI.pips(x.atk.cost) + '</span><span>' + esc(x.atk.name) + '</span><b>' + dmg + '</b></button>';
-          if (!x.ok) why += x.atk.name + ': ' + x.reason + '. ';
+          if (!x.ok) reasons.push(x.atk.name + ': ' + x.reason);
         });
         const ri = E.retreatInfo(s, v);
         if (ri.ok) btns += '<button class="btn" data-do="retreat">Retreat · ' + (ri.arcade ? 'free' : ri.cost) + '</button>';
-        else why += ri.reason;
+        else reasons.push(ri.reason);
       }
       E.abilities(s, v).filter((ab) => ab.uid === uid).forEach((ab) => {
         if (ab.ok) btns += '<button class="btn' + (btns.indexOf('primary') < 0 ? ' primary' : '') + '" data-do="ability"' + (ab.key ? ' data-key="' + ab.key + '"' : '') + '>' + esc(ab.label) + '</button>';
-        else why += ab.reason;
+        else reasons.push(ab.reason);
       });
     }
     const tone = f.p === v ? 'you' : 'them';
     const few = facts.length <= 7;
-    const h = UI.mosjeDetail({ m, attached, now: UI.mosjeNow(s, m), groups: UI.factGroups(facts, tone), count: facts.length, btns, why });
+    const h = UI.mosjeDetail({ m, attached, now: UI.mosjeNow(s, m), groups: UI.factGroups(facts, tone), count: facts.length, btns, why: why() });
     UI.openSheet(h, {
       readCard: (el) => { const id = el.dataset.id; UI.readCard(id, () => UI.inspectMos(uid, true), () => document.querySelector('#layer .pickbtn[data-id="' + id + '"]')); },
       attack: (el) => { UI.closeSheet(); UI.flow.attack(+el.dataset.i); },

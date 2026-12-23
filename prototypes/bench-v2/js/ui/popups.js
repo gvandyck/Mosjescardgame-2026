@@ -58,6 +58,21 @@
 
   UI.popupsBusy = () => UI.popOn || UI.popQueue.length > 0;
 
+  /* The card's name in a caption line gets its own emphasis (a span), so the eye finds the card first. */
+  function emph(text, id) {
+    const d = id && window.MosjesEngine && window.MosjesEngine.def ? window.MosjesEngine.def(id) : null;
+    const safe = esc(text);
+    if (!d || !d.name) return safe;
+    const name = esc(d.name);
+    return safe.split(name).join('<i class="pname">' + name + '</i>');
+  }
+
+  /* Who acted, as their own profile picture (the same picture as on the board and the friends list). */
+  function actorPic(i) {
+    const pl = UI.st.g && UI.st.g.players && UI.st.g.players[i];
+    return window.MosjesPics && pl ? window.MosjesPics.seat(i, pl.name, 'av-pop') : '';
+  }
+
   UI.showPopups = function () {
     if (UI.popOn) return;
     const p = UI.popQueue.shift();
@@ -74,7 +89,7 @@
     el.innerHTML = '<div class="popup ' + (mine ? 'you' : 'them') + (p.ko ? ' isko' : '') + (side ? ' side' : '') + '" data-do="skip" role="status" aria-live="assertive">' +
       '<div class="pcap">' +
       (p.id ? '<div class="pcard">' + UI.card(p.id, undefined, true) + (p.ko ? '<span class="kostamp">Knocked Out</span>' : '') + '</div>' : '') +
-      '<div class="ptext"><b>' + esc(p.lines[0]) + '</b>' + p.lines.slice(1).map((t) => '<span>' + esc(t) + '</span>').join('') +
+      '<div class="ptext"><div class="pline">' + actorPic(p.who) + '<b>' + emph(p.lines[0], p.id) + '</b></div>' + p.lines.slice(1).map((t) => '<span>' + emph(t, p.id) + '</span>').join('') +
       '<small>' + (auto ? 'Tap to skip' : 'Tap to continue') + '</small></div></div></div>';
     let done = false;
     const gen = UI.popGen;

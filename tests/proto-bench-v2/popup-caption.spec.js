@@ -1,6 +1,6 @@
-// Bench v2: the caption under a big card pop-up (Gandalf, 19 Dec: "softer box"). A soft glass panel in the
-// current look: no outline, blur on the panel only, roomy, rounded like the other pop-ups, the action line
-// in Sora 800, "Tap to skip" small in ui-muted; who acted shows as a coloured dot and glow, not a border.
+// Bench v2: the caption under a big card pop-up (Gandalf, 23 Dec). No glass box around the card: the card and
+// the text share one left edge. The actor's own profile picture leads the first line (not a dot), and the card's
+// name is set in bold Sora. "Tap to skip" small in ui-muted. No outline, no blur on the card.
 import { test, expect } from '@playwright/test';
 
 const URL = '/prototypes/bench-v2/index.html?local';
@@ -28,41 +28,42 @@ for (const [name, use] of SIZES) {
   test.describe(name, () => {
     test.use(use);
     for (const who of [0, 1]) {
-      test('caption is a soft glass panel, no outline (' + (who ? 'their' : 'your') + ' card)', async ({ page }) => {
+      test('caption has no glass box, a profile picture and an emphasised card name (' + (who ? 'their' : 'your') + ' card)', async ({ page }) => {
         await popup(page, who);
         await page.waitForTimeout(300);
         if (SHOTS) await page.screenshot({ path: SHOTS + '/popup-caption-' + name + '-' + (who ? 'them' : 'you') + '.png' });
         const st = await page.evaluate(() => {
           const cap = document.querySelector('#popup .pcap'), cs = getComputedStyle(cap);
-          const b = getComputedStyle(cap.querySelector('b')), sm = getComputedStyle(cap.querySelector('small'));
-          const dot = getComputedStyle(cap.querySelector('b'), '::before');
-          const v = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-          const probe = document.createElement('i'); document.body.appendChild(probe);
-          const col = (c) => { probe.style.color = c; return getComputedStyle(probe).color; };
-          const out = {
+          const b = getComputedStyle(cap.querySelector('b'), '');
+          const pname = cap.querySelector('.pname');
+          const pcs = pname ? getComputedStyle(pname) : null;
+          const card = document.querySelector('#popup .pcard').getBoundingClientRect();
+          const text = cap.querySelector('.ptext').getBoundingClientRect();
+          return {
             border: ['Top', 'Right', 'Bottom', 'Left'].some((s) => parseFloat(cs['border' + s + 'Width']) > 0),
-            ring: /inset[^,]*\b0px 0px 0px [1-9]/.test(cs.boxShadow) || /\b0px 0px 0px [1-9]px[^,]*inset/.test(cs.boxShadow),
-            blur: (cs.backdropFilter || cs.webkitBackdropFilter || '').includes('blur'),
-            padTop: parseFloat(cs.paddingTop), padSide: parseFloat(cs.paddingLeft), radius: parseFloat(cs.borderTopLeftRadius),
-            headFont: b.fontFamily, headWeight: b.fontWeight, smallColor: sm.color, muted: col(v('--ui-muted')),
-            dot: dot.content !== 'none' && dot.content !== '' ? dot.backgroundColor : null,
-            accent: col(v('--ui-accent')), them: col(v('--ui-them')),
-            cardBlur: getComputedStyle(document.querySelector('#popup .pcard')).backdropFilter
+            bg: cs.backgroundColor,
+            panelBlur: (getComputedStyle(cap.querySelector('.ptext')).backdropFilter || '').includes('blur'),
+            panelBorder: ['Top', 'Right', 'Bottom', 'Left'].some((s) => parseFloat(getComputedStyle(cap.querySelector('.ptext'))['border' + s + 'Width']) > 0),
+            cardBlur: getComputedStyle(document.querySelector('#popup .pcard')).backdropFilter,
+            avatar: !!cap.querySelector('.pline .av'),
+            dotGone: getComputedStyle(cap.querySelector('b'), '::before').content === 'none',
+            headFont: b.fontFamily, pnameFont: pcs ? pcs.fontFamily : null, pnameWeight: pcs ? pcs.fontWeight : null,
+            pnameText: pname ? pname.textContent : null,
+            leftAligned: Math.abs(card.left - text.left) < 2
           };
-          probe.remove();
-          return out;
         });
         expect(st.border).toBe(false);
-        expect(st.ring).toBe(false);                 // no hard outline drawn with box-shadow either
-        expect(st.blur).toBe(true);                  // glass: blur on the panel
+        expect(st.bg === 'rgba(0, 0, 0, 0)' || st.bg === 'transparent').toBe(true);  // no glass box behind the card
+        expect(st.panelBlur).toBe(true);                             // the glass text panel (blur on the panel only)
+        expect(st.panelBorder).toBe(false);
         expect(st.cardBlur === 'none' || !st.cardBlur).toBe(true);   // never on the card
-        expect(st.padTop).toBeGreaterThanOrEqual(16);
-        expect(st.padSide).toBeGreaterThanOrEqual(20);
-        expect(st.radius).toBeGreaterThanOrEqual(20);
+        expect(st.avatar).toBe(true);                                // who acted: their profile picture
+        expect(st.dotGone).toBe(true);
         expect(st.headFont).toMatch(/Sora/);
-        expect(st.headWeight).toBe('800');
-        expect(st.smallColor).toBe(st.muted);
-        expect(st.dot).toBe(who ? st.them : st.accent);   // who acted: a coloured dot
+        expect(st.pnameFont).toMatch(/Sora/);
+        expect(st.pnameWeight).toBe('800');
+        expect(st.pnameText).toBe('DJ 80/20');
+        expect(st.leftAligned).toBe(true);                           // text starts on the card's left edge
       });
     }
 

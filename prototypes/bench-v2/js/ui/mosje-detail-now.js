@@ -5,7 +5,8 @@
 
   UI.mosjeNow = function (s, m) {
     const hpBig = m.damage ? UI.hpLeft(m) : E.maxHp(m);
-    const hpLine = m.damage ? m.damage + ' damage · ' + UI.hpLeft(m) + ' HP left' : 'No damage · ' + E.maxHp(m) + ' HP';
+    /* The big number already shows the HP, so a line that is "No damage" needs nothing more (Gandalf, 23 Dec). */
+    const hpLine = m.damage ? m.damage + ' damage · ' + UI.hpLeft(m) + ' HP left' : 'No damage';
     const hp = '<div class="md-now"><span class="big">' + hpBig + '<small>HP</small></span><div><p>' + esc(hpLine) + '</p></div></div>';
 
     const syms = m.energy.map(E.energySym), d = E.def(m);

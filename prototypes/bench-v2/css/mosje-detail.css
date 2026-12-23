@@ -28,7 +28,10 @@
 .panel.md .md-lab span { color: var(--ui-faint); }
 
 /* State now: HP and Energy */
-.panel.md .md-now { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 14px 16px; border-radius: 16px; background: var(--ui-panel); }
+/* Glass over a dark overlay (Gandalf, 23 Dec): a deep dark fill sits behind a light glass sheen, blur on the box, no border. */
+.panel.md .md-now { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 18px 20px; border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.03)), rgba(8,6,14,.72);
+  backdrop-filter: var(--ui-blur); -webkit-backdrop-filter: var(--ui-blur); box-shadow: var(--ui-panel-shadow); }
 .panel.md .md-now .big { font: 800 44px/1 var(--font-head); font-variant-numeric: tabular-nums; }
 .panel.md .md-now .big small { display: block; margin-top: 6px; font: 800 11px/1 var(--font-head); letter-spacing: .14em; color: var(--ui-muted); }
 .panel.md .md-now p { margin: 0; font-size: 15px; line-height: 1.4; }
