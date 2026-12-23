@@ -103,7 +103,8 @@
 .pack-auto { order: -1; display: flex; justify-content: flex-end; height: 44px; }
 .pack-auto .btn { min-width: 92px; position: relative; z-index: 4; }
 /* The speed picker (js/app/auto-speed-ui.js): a small button that shows the speed, and a panel of six speeds under it. */
-.pack-auto { position: relative; gap: 8px; align-items: center; }
+/* z-index 5: the bar is its own stacking layer above the booster (rip pieces use z 1-3), so the speed panel opens over the pack. */
+.pack-auto { position: relative; z-index: 5; gap: 8px; align-items: center; }
 .auto-speed-btn { min-width: 64px; font-variant-numeric: tabular-nums; }
 .auto-speed { position: absolute; top: calc(100% + 8px); right: 0; z-index: 6; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: min(296px, 90vw); padding: 12px; box-sizing: border-box; border-radius: 20px; background: var(--ui-panel-strong); backdrop-filter: var(--ui-blur); -webkit-backdrop-filter: var(--ui-blur); box-shadow: var(--ui-panel-shadow); opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity var(--dur-move) var(--ease-out, ease), transform var(--dur-move) var(--ease-out, ease); }
 .auto-speed.on { opacity: 1; transform: none; pointer-events: auto; }

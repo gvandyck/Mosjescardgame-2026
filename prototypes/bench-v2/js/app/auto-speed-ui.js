@@ -41,10 +41,10 @@
 
   G.MosjesAutoSpeedUI = {
     mount(el) {
-      root = el;
       trigger = el.querySelector('[data-speed-toggle]');
       panel = el.querySelector('.auto-speed');
       if (!trigger || !panel || !S()) { root = null; return; }
+      root = panel.parentNode;   // the bar with the trigger and the panel: a tap anywhere else (the booster too) closes the picker
       build();
       setOpen(false);
       paint();
