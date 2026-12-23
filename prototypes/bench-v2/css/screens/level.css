@@ -124,18 +124,25 @@ button.lvl-up-mat[hidden] { display: none; }
 .lvr-head b { font: 800 34px/1.1 var(--font-head); }
 .lvr-head small { color: var(--ui-muted); font: 600 13px/1.3 var(--font-body); }
 .lvr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.lvr-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 18px; background: var(--ui-panel); }
+/* Phone: the level in a narrow left column, the reward beside it, the status under the reward. Desktop (below): status on the right. */
+.lvr-row { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 6px 12px; padding: 12px 14px; border-radius: 18px; background: var(--ui-panel); }
 .lvr-lvl { font: 800 14px/1.2 var(--font-head); white-space: nowrap; }
-.lvr-mat { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 12px; min-width: 0; }
-.lvr-mat img { width: 112px; height: 33px; border-radius: 8px; object-fit: cover; }
-.lvr-mat:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
-.lvr-small { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.lvr-name { font: 800 14px/1.25 var(--font-head); overflow-wrap: anywhere; }
+.lvr-mat { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.lvr-mat img { flex: none; width: 84px; height: 25px; border-radius: 8px; object-fit: cover; }
+.lvr-small { min-width: 0; }
+.lvr-name { font: 800 14px/1.25 var(--font-head); min-width: 0; overflow-wrap: break-word; }
 .lvr-row small { color: var(--ui-muted); font: 600 12px/1.3 var(--font-body); white-space: nowrap; }
-.lvr-got small { color: var(--ui-text); }
+.lvr-end { grid-column: 2; justify-self: start; }
+.lvr-got .lvr-end { color: var(--ui-text); }
+@media (min-width: 560px) {
+  .lvr-row { grid-template-columns: 96px minmax(0, 1fr) auto; padding: 10px 14px; }
+  .lvr-mat img { width: 96px; height: 28px; }
+  .lvr-end { grid-column: 3; grid-row: 1; justify-self: end; }
+}
 .lvr-next { background: var(--ui-panel-strong); box-shadow: 0 0 22px rgba(70, 130, 255, .25); }
 .lvr-next .lvr-togo { color: var(--ui-accent, #78a5ff); }
+.lvr-togo { white-space: nowrap; }
 .lvr-later { opacity: .55; }
-.lvr-now .lvr-lvl::after { content: " · you"; font-weight: 600; color: var(--ui-muted); }
+.lvr-now .lvr-lvl::after { content: "You"; display: block; margin-top: 2px; font: 700 11px/1.2 var(--font-body); color: var(--ui-muted); }
 .lvr-close { align-self: center; min-width: 160px; min-height: 48px; }
 @media (prefers-reduced-motion: reduce) { #lvl-rewards * { scroll-behavior: auto; } }

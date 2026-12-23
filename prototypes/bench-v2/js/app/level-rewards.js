@@ -14,18 +14,20 @@
     const paid = e.mat ? !!given['mat:' + e.mat] : !!(given['coins:' + e.level] || given['packs:' + e.level]);
     const look = e.level === nextLevel ? 'next' : (e.level <= lvl ? 'got' : 'later');
     const now = e.level === lvl ? ' lvr-now' : '';
-    let body;
+    /* Three fixed parts: the level, the reward, and one status (Got it / Coming soon / XP to go) that sits in its own place. */
+    let body, status = '';
     if (e.mat) {
       const ready = G.MosjesPics.matReady(e.mat);
       body = '<div class="lvr-mat">' + (ready ? '<img src="' + esc(G.MosjesPics.art(e.mat)) + '" alt="" draggable="false">' : '') +
-        '<span class="lvr-name">' + esc(e.name || e.mat) + '</span>' +
-        '<small>' + (ready ? (paid ? 'Got it' : '') : 'Coming soon') + '</small></div>';
+        '<span class="lvr-name">' + esc(e.name || e.mat) + '</span></div>';
+      status = ready ? (paid ? 'Got it' : '') : 'Coming soon';
     } else {
-      body = '<div class="lvr-small"><span class="lvr-name">' + esc(G.MosjesLevelReward.label(e)) + '</span>' +
-        '<small>' + (paid ? 'Got it' : '') + '</small></div>';
+      body = '<div class="lvr-small"><span class="lvr-name">' + esc(G.MosjesLevelReward.label(e)) + '</span></div>';
+      status = paid ? 'Got it' : '';
     }
-    const to = look === 'next' ? '<small class="lvr-togo">' + num(R.toReach(e.level) - v.total) + ' XP to go</small>' : '';
-    return '<li class="lvr-row lvr-' + look + now + '" data-level="' + e.level + '"><b class="lvr-lvl">Level ' + e.level + '</b>' + body + to + '</li>';
+    let end = status ? '<small class="lvr-end">' + status + '</small>' : '';
+    if (look === 'next') end = '<small class="lvr-end lvr-togo">' + num(R.toReach(e.level) - v.total) + ' XP to go</small>';
+    return '<li class="lvr-row lvr-' + look + now + '" data-level="' + e.level + '"><b class="lvr-lvl">Level ' + e.level + '</b>' + body + end + '</li>';
   }
 
   /* The whole list as HTML, for p. */
