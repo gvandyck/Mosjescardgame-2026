@@ -12,6 +12,7 @@
   const reduce = () => !!(G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const COIN = '<svg class="lvr-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1.6"/></svg>';
   const PACK = '<svg class="lvr-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="currentColor"/><path d="M4 9h16" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/></svg>';
+  const FAST = '<svg class="lvr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l9 6-9 6zM12 6l9 6-9 6z" fill="currentColor"/></svg>';
   const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="%D" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   /* The other rewards of a line, as a small tag on its tile (level 40: 4 packs + 2x; 50: a playmat + 5 packs + 3x). */
@@ -19,7 +20,6 @@
     const t = [];
     if (primary !== 'coins' && e.coins) t.push(num(e.coins));
     if (primary !== 'packs' && e.packs) t.push('×' + e.packs);
-    if (primary !== 'speed' && e.speed) t.push(e.speed);
     return t.length ? '<small class="lvr-tag">' + esc(t.join(' ')) + '</small>' : '';
   }
 
@@ -32,7 +32,6 @@
     }
     if (e.coins) return { cls: 'lvr-coins', html: COIN + '<b>' + num(e.coins) + '</b>' + tags(e, 'coins') };
     if (e.packs) return { cls: 'lvr-packs', html: PACK + '<b>×' + e.packs + '</b>' + tags(e, 'packs') };
-    if (e.speed) return { cls: 'lvr-speed', html: '<b>' + esc(e.speed) + '</b>' };
     return { cls: 'lvr-none', html: '<i class="lvr-dot"></i>' };
   }
 
@@ -43,6 +42,7 @@
     return '<li class="lvr-item' + look + '" data-level="' + e.level + '">' +
       '<span class="lvr-sr">Level ' + e.level + ': ' + esc(G.MosjesLevelReward.label(e) + soon) + '</span>' +
       '<span class="lvr-tile ' + t.cls + '" aria-hidden="true">' + t.html + '</span>' +
+      (e.speed ? '<span class="lvr-spd" aria-hidden="true">' + FAST + '<b>' + esc(e.speed) + '</b></span>' : '') +
       '<small class="lvr-num" aria-hidden="true">' + e.level + '</small></li>';
   }
 

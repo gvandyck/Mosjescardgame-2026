@@ -143,11 +143,15 @@ button.lvl-up-mat[hidden] { display: none; }
 .lvr-ico { width: 18px; height: 18px; }
 .lvr-coins { color: var(--road-trader); }
 .lvr-packs { color: #ffd36e; }   /* Duure packs are gold (as the wheel and the Duure booster) */
-.lvr-speed { background: transparent; color: var(--xp); font: 800 13px/1 var(--font-head); }
+.lvr-speed { background: transparent; color: var(--xp); font: 800 14px/1 var(--font-head); }
 .lvr-soon { background: transparent; }
 .lvr-dot { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--ui-muted); }
 .lvr-tag { position: absolute; z-index: 2; left: 50%; bottom: 3px; transform: translateX(-50%); padding: 2px 4px; border-radius: 6px; background: rgba(12, 11, 17, .72); color: var(--ui-text); font: 800 8px/1 var(--font-head); white-space: nowrap; }
 .lvr-num { font: 700 10px/1 var(--font-head); color: var(--ui-muted); font-variant-numeric: tabular-nums; }
+
+/* An Auto opener speed: a fast-forward icon and the speed, above the level's picture (a glow, no fill) */
+.lvr-spd { position: absolute; z-index: 3; top: 0; left: calc(50% + 12px); display: inline-flex; align-items: center; gap: 3px; color: var(--xp); font: 800 11px/1 var(--font-head); white-space: nowrap; text-shadow: 0 0 10px rgba(109, 255, 201, .65); pointer-events: none; }
+.lvr-spd svg { width: 11px; height: 11px; }
 
 /* Reached levels: full colour. Your level: a soft glow. Later levels: dimmed. */
 .lvr-later { opacity: .4; }
@@ -178,7 +182,8 @@ button.lvl-up-mat[hidden] { display: none; }
   .lvr-item:last-child::after { display: none; }
   .lvr-tile { width: 96px; height: 96px; gap: 4px; border-radius: 22px; font: 800 20px/1 var(--font-head); }
   .lvr-ico { width: 34px; height: 34px; }
-  .lvr-speed { font: 800 26px/1 var(--font-head); }
+  .lvr-spd { top: 4px; left: calc(50% + 22px); gap: 5px; font: 800 16px/1 var(--font-head); }
+  .lvr-spd svg { width: 16px; height: 16px; }
   .lvr-dot { width: 10px; height: 10px; }
   .lvr-tag { bottom: 6px; padding: 3px 7px; border-radius: 8px; font: 800 12px/1 var(--font-head); }
   .lvr-num { font: 800 16px/1 var(--font-head); }
