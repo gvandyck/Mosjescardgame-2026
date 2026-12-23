@@ -32,14 +32,14 @@
 
   /* The thin line: ring, bar, XP in this level. href makes it a link. v = MosjesLevel.info(p). */
   function line(v, href) {
-    const tag = href ? 'a' : 'div';
-    return '<' + tag + ' class="lvl-line" data-lvl-line' + (href ? ' href="' + href + '" aria-label="Level ' + v.level + ', ' + num(v.into) + ' of ' + num(v.need) + ' XP"' : '') + '>' +
-      ring(v.level, 28) + bar(v.into, v.need) + '<small>' + num(v.into) + ' XP</small></' + tag + '>';
+    const tag = href ? 'a' : 'div', next = v.next ? '<em class="lvl-next">' + esc(v.next.text) + '</em>' : '';
+    return '<' + tag + ' class="lvl-line" data-lvl-line data-lvl-open' + (href ? ' href="' + href + '" aria-label="Level ' + v.level + ', ' + num(v.into) + ' of ' + num(v.need) + ' XP"' : '') + '>' +
+      ring(v.level, 28) + '<span class="lvl-mid">' + bar(v.into, v.need) + next + '</span><small>' + num(v.into) + ' XP</small></' + tag + '>';
   }
 
   /* The Profile card. A friend shares no XP, only the level: no bar then. */
   function card(level, v, bare) {   // bare: no panel of its own (inside the Profile's stats panel)
-    return '<section class="' + (bare ? '' : 'glass ') + 'lvl-card" aria-label="Level">' + ring(level, 64) + '<div>' + (bare ? '<span class="lvl-kicker">Level</span>' : '') + '<b>Level ' + level + '</b>' +
+    return '<section class="' + (bare ? '' : 'glass ') + 'lvl-card"' + (v ? ' data-lvl-open' : '') + ' aria-label="Level">' + ring(level, 64) + '<div>' + (bare ? '<span class="lvl-kicker">Level</span>' : '') + '<b>Level ' + level + '</b>' +
       (v ? bar(v.into, v.need) + '<small>' + num(v.into) + ' of ' + num(v.need) + ' XP</small>' : '') + '</div></section>';
   }
 

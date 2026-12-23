@@ -74,6 +74,14 @@
   --light-you: 0 0 2.6em color-mix(in srgb, #7cffb0 38%, transparent);
   --light-them: 0 0 2.6em color-mix(in srgb, #ffb35c 38%, transparent);
   --light-target: 0 0 1.1em color-mix(in srgb, #7cffb0 85%, transparent), 0 0 2.8em color-mix(in srgb, #7cffb0 60%, transparent);
+  /* Desktop battle board (battle-desk.css, Gandalf 22 Dec): blue is you, red is them; smoked-glass playmats; HP colours */
+  --side-you: #4682ff;
+  --side-them: #ff465a;
+  --mat-base: #08060e;                                   /* the dark glass under the art */
+  --mat-shade-a: rgba(8,6,14,.3);  --mat-shade-b: rgba(8,6,14,.55);  --mat-shade-c: rgba(8,6,14,.4);
+  --mat-edge: #1d2030;                                    /* the mat's soft under-shadow (no outline) */
+  --light-white: rgba(246,244,251,.5);                    /* soft white light behind Bank and Place cards */
+  --hp-full: #3fc950;  --hp-mid: #ffd36e;                  /* HP number: full, in between (low = --ui-danger) */
 
   /* Card types (frame lines, pips, badges) */
   --t-physical: #C2410C;

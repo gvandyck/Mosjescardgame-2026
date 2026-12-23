@@ -55,8 +55,12 @@
     if (!x) return null;
     if (x.kind === 'pic') return x.drop ? null : 'img/pics/' + x.id.slice(4) + '.webp';
     if (x.kind !== 'mat') return null;
-    return MAT_ART[x.id] ? ((global.UI && global.UI.ART_BASE) || '../../') + MAT_ART[x.id] : null;
+    return matReady(x.id) ? ((global.UI && global.UI.ART_BASE) || '../../') + (MAT_ART[x.id] || 'assets/mat-art/' + x.id + '.webp') : null;
   }
+  /* Mats whose art file is in assets/mat-art/ (merged from feature/mats-and-levels; tools/make-mat-art.cjs). A mat is ready
+     if it is in MAT_ART above or in this list. Level rewards wait for a ready mat (js/app/level-reward.js). */
+  const MAT_READY = ['mat-daken', 'mat-zandvoort', 'mat-punto-banco', 'mat-natuur', 'mat-keuken', 'mat-youri', 'mat-gym', 'mat-cockpit', 'mat-silverstone', 'mat-arcade', 'mat-woonkamer', 'mat-podium', 'mat-bank', 'mat-roots', 'mat-glowing-sea', 'mat-burning-sky', 'mat-crystals', 'mat-snow-valley', 'mat-star-valley', 'mat-fire-swirl', 'mat-red-tree', 'mat-manta-sea', 'mat-lightning', 'mat-red-skyline', 'mat-night-wave', 'mat-dragon-waves', 'mat-leaf-dragon', 'mat-overgrown-city'];
+  function matReady(id) { id = String(id); return !!MAT_ART[id] || MAT_READY.indexOf(id) >= 0; }
   const url = (path) => encodeURI(path);
 
   function html(look, name, cls) {
@@ -131,5 +135,5 @@
   /* Picture and name on the VS splash; side is 'you' or 'them'. */
   const who = (i, name, side) => '<span class="vs-who ' + side + '">' + seat(i, name, 'av-vs') + '<b>' + esc(name) + '</b></span>';
 
-  global.MosjesPics = { art, html, mine, friend, seat, mat, who, refresh };
+  global.MosjesPics = { art, html, mine, friend, seat, mat, who, refresh, matReady };
 })(window, window.MosjesSave);

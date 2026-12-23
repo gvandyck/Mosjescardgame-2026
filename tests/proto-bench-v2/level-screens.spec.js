@@ -25,7 +25,7 @@ async function seed(page) {
     };
     S.reset();
     make('Coert', 12, 300, { duelist: 100, trader: 50, collector: 900 });
-    make('Gandalf', 23, 4120, { duelist: 600, trader: 250, collector: 150 });
+    make('Gandalf', 23, 900, { duelist: 600, trader: 250, collector: 150 });
   });
   await page.goto(URL + '#dashboard');
   await page.reload();
@@ -50,14 +50,21 @@ for (const [name, viewport, mobile] of SIZES) {
     test('Home shows your XP line, which opens Profile with your level, play style and friends', async ({ page }) => {
       const errors = await seed(page);
       const line = page.locator('.hero-copy .lvl-line');
-      await expect(line.locator('small')).toHaveText('4.120 XP');
+      await expect(line.locator('small')).toHaveText('900 XP');
       await expect(line.locator('.lvl-ring')).toHaveAttribute('aria-label', 'Level 23');
       await expect(line.locator('.lvl-ring')).toHaveAttribute('data-band', '2');
       await shot(page, 'level-home-' + name);
+      // 22 Dec: the XP line opens the reward track, centred on your level, and says what is next
       await line.click();
-      await expect(page).toHaveURL(/#profile$/);
+      await expect(page.locator('#lvl-rewards .lvr-now')).toContainText('Level 23');
+      await expect(page.locator('#lvl-rewards .lvr-next')).toContainText('Level 24');
+      await expect(page.locator('#lvl-rewards .lvr-next .lvr-togo')).toContainText('XP to go');
+      await shot(page, 'level-rewards-' + name);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#lvl-rewards')).toHaveCount(0);
+      await page.goto(URL + '#profile');
       await expect(page.locator('.lvl-card b')).toHaveText('Level 23');
-      await expect(page.locator('.lvl-card small')).toHaveText('4.120 of 11.000 XP');
+      await expect(page.locator('.lvl-card small')).toHaveText('900 of 1.210 XP');
       await expect(page.locator('.lvl-style > b')).toHaveText('De Taksert');
       // Gandalf, 18 Dec: nobody trades, so Trader is gone from the play style; 600 duelist + 150 collector XP → 80/20.
       await expect(page.locator('.lvl-legend')).toHaveText('Duelist 80%Collector 20%');
@@ -112,7 +119,7 @@ for (const [name, viewport, mobile] of SIZES) {
       const winner = await finish(page);
       const end = page.locator('#layer .panel.end');
       await expect(end.locator('.lvl-pop').first()).toHaveText(winner === 0 ? '+100 XP win' : winner === 1 ? '+40 XP game played' : '+40 XP draw');
-      await expect(end.locator('.end-xp p')).toContainText((winner === 0 ? '4.220' : '4.160') + ' / ');
+      await expect(end.locator('.end-xp p')).toContainText((winner === 0 ? '1.000' : '940') + ' / ');
       await shot(page, 'level-after-game-' + name);
       expect(errors).toEqual([]);
     });

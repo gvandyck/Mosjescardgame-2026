@@ -7,7 +7,7 @@ import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
 const FILES = ['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 'js/packs-data.js', 'js/app/save.js', 'js/app/copies.js',
-  'js/app/sinks-config.js', 'js/app/ledger.js', 'js/app/level-rules.js', 'js/app/level-xp.js', 'js/app/level.js',
+  'js/app/sinks-config.js', 'js/app/ledger.js', 'js/app/level-rules.js', 'js/app/level-xp.js', 'js/app/level-track-config.js', 'js/app/level-reward.js', 'js/app/level.js',
   'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js', 'js/market/resale.js', 'js/market/heat.js',
   'js/market/buy-hold.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js',
   'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/undo-local.js', 'js/market/service.js',
@@ -32,7 +32,11 @@ ctx.MosjesLedger.on((_p: any, ev: any) => {
 const setLevel = (n: number) => {
   let total = 0;
   while (ctx.MosjesLevelRules.progress(total).level < n) total += ctx.MosjesLevelRules.progress(total).need - ctx.MosjesLevelRules.progress(total).into;
-  Save.changeMe((p: any) => { p.xp = { total, road: { duelist: 0, trader: 0, collector: 0 }, rewarded: n, seen: n, firsts: {} }; });
+  /* Every reward up to n counts as paid already, so only this test's own coin changes show. */
+  const given: Record<string, number> = {};
+  for (let L = 2; L <= n; L++) given['boost:' + L] = 1;
+  ctx.MosjesSinks.levelTrack.forEach((e: any) => { if (e.level <= n) { if (e.coins) given['coins:' + e.level] = 1; if (e.packs) given['packs:' + e.level] = 1; if (e.mat) given['mat:' + e.mat] = 1; } });
+  Save.changeMe((p: any) => { p.xp = { total, road: { duelist: 0, trader: 0, collector: 0 }, rewarded: n, seen: n, firsts: {}, given }; });
 };
 const HOUR = 3600e3;
 const WED = Date.UTC(2026, 11, 2, 11, 0, 0);          // Wednesday 12:00 in Amsterdam
