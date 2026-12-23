@@ -76,32 +76,44 @@
       '<div class="lvl-up-actions">' + (first ? '<button class="btn primary lvl-up-use" type="button"></button>' : '') +
       '<button class="btn quiet lvl-up-ok" type="button">Nice</button></div></div>';
 
-    /* The picked playmat: the big picture, its caption and the "Use" button follow it. */
+    /* The picked playmat (or none: click the picked tile again). The big picture, the tiles' pressed state and the "Use"
+       button follow it. "Use" equips only a pick; with none it is disabled. "Nice" never changes the worn mat. */
     let chosen = first && first.mat;
     const byId = (id) => track.find((e) => e.mat === id);
+    const useBtn = el.querySelector('.lvl-up-use');
+    const sync = () => {
+      const e = chosen && byId(chosen);
+      const hero = el.querySelector('.lvl-up-mat');
+      if (hero) hero.hidden = !e;
+      if (e) {
+        el.querySelector('.lvl-hero-img').src = G.MosjesPics.art(chosen);
+        el.querySelector('.lvl-hero-name').textContent = e.name || chosen;
+        el.querySelector('.lvl-hero-sub').textContent = 'Level ' + e.level + ' · your playmat';
+      }
+      el.querySelectorAll('[data-mat]').forEach((b) => {
+        const on = !!e && b.getAttribute('data-mat') === chosen;
+        b.classList.toggle('lvl-sel', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      if (useBtn) { useBtn.disabled = !e; useBtn.textContent = e ? 'Use ' + (e.name || chosen) : 'Use none'; }
+    };
     const pick = (id) => {
       const e = byId(id);
       if (!e || !G.MosjesPics.matReady(id)) return;
       chosen = id;
-      el.querySelector('.lvl-hero-img').src = G.MosjesPics.art(id);
-      el.querySelector('.lvl-hero-name').textContent = e.name || id;
-      el.querySelector('.lvl-hero-sub').textContent = 'Level ' + e.level + ' · your playmat';
-      el.querySelectorAll('[data-mat]').forEach((b) => {
-        const on = b.getAttribute('data-mat') === id;
-        b.classList.toggle('lvl-sel', on);
-        b.setAttribute('aria-pressed', String(on));
-      });
-      el.querySelector('.lvl-up-use').textContent = 'Use ' + (e.name || id);
+      sync();
     };
+    const unpick = () => { chosen = null; sync(); };
     const ok = () => { Save.changeMe((p) => { G.MosjesLevel.markSeen(p); }); close(); };
-    const use = () => { Save.changeMe((p) => { G.MosjesLevel.markSeen(p); G.MosjesFlexShop.equip(p, 'mat', chosen); }); close(); };
+    const use = () => { if (!chosen) return; Save.changeMe((p) => { G.MosjesLevel.markSeen(p); G.MosjesFlexShop.equip(p, 'mat', chosen); }); close(); };
     el.addEventListener('click', (ev) => {
       const tile = ev.target.closest ? ev.target.closest('[data-mat]') : null;
-      if (tile) pick(tile.getAttribute('data-mat'));
+      if (!tile) return;
+      const id = tile.getAttribute('data-mat');
+      if (id === chosen) unpick(); else pick(id);
     });
     el.querySelector('.lvl-up-ok').onclick = ok;
-    const useBtn = el.querySelector('.lvl-up-use');
-    if (useBtn) { useBtn.onclick = use; pick(chosen); }
+    if (useBtn) { useBtn.onclick = use; sync(); }
     el.onkeydown = (ev) => { if (ev.key === 'Escape') ok(); };
     doc.body.appendChild(el);
     (useBtn || el.querySelector('.lvl-up-ok')).focus({ preventScroll: true });
