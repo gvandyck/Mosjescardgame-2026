@@ -121,7 +121,7 @@ h1.title { color: var(--ui-text); }
 @media (prefers-reduced-motion: reduce) { #popup .popup { animation: none; } }
 html[data-anim=off] #popup .popup { animation: none; }
 #popup .pcard { position: relative; border-radius: calc(min(62vw, 250px) / 27.5 * 1.5);
-  box-shadow: 0 0 44px color-mix(in srgb, var(--pc-ring) 42%, transparent), 0 20px 50px rgba(0,0,0,.6); }
+  box-shadow: 0 0 22px rgba(0,0,0,.5), 0 20px 50px rgba(0,0,0,.6); }
 #popup .pcard .mc { --cw: min(62vw, 250px); }
 #popup .popup.you { --pc-ring: var(--ui-accent); }
 #popup .popup.them { --pc-ring: var(--ui-them); }
