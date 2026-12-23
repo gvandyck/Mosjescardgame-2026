@@ -2,7 +2,7 @@
 // Plan: docs/proto-bench-v2/MOSJES-NL-PLAN.md. The hand-over in a real browser: mosjes-nl-move.spec.js.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -95,6 +95,21 @@ describe('the build', () => {
   it('with the switch off, /MCG/ is what it was: no hand-over', () => {
     expect(page(off, 'dist-short/game')).not.toContain('js/move/');
     expect(existsSync(path.join(off, 'dist-short/game/js/move'))).toBe(false);
+    expect(existsSync(path.join(off, 'dist-short/mcg'))).toBe(false);
+  });
+  it('with "move" on, /MCG/ gets only the small hand-over, straight on to mosjes.nl, and the deploy uploads that', () => {
+    const dir = path.join(on, 'dist-short/mcg'), files: string[] = [];
+    (function walk(d: string, rel: string) {
+      for (const e of readdirSync(d, { withFileTypes: true })) e.isDirectory() ? walk(path.join(d, e.name), rel + e.name + '/') : files.push(rel + e.name);
+    })(dir, '');
+    expect(files.sort()).toEqual(['.htaccess', 'index.html', 'js/move/move-data.js', 'js/move/move.js', 'robots.txt', 'sw.js', 'version.json']);
+    const html = page(on, 'dist-short/mcg');
+    expect(html).toContain('data-to="https://mosjes.nl" data-base="/MCG/" data-wait="no"');
+    expect(html.indexOf('move-data.js')).toBeLessThan(html.indexOf('move.js"'));
+    const ht = readFileSync(path.join(dir, '.htaccess'), 'utf8');
+    expect(ht).toContain('RewriteRule ^(.+)$ https://mosjes.nl/$1 [R=302,L]');
+    expect(ht).not.toMatch(/R=301/);
+    expect(readFileSync('.github/workflows/deploy-bench.yml', 'utf8')).toContain("steps.domain.outputs.move == 'true' && 'prototypes/bench-v2/dist-short/mcg/' || 'prototypes/bench-v2/dist-short/game/'");
   });
   it('with "move" on, /MCG/ hands over first thing, to mosjes.nl; mosjes.nl never hands over itself', () => {
     const html = page(on, 'dist-short/game');

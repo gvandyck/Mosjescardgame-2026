@@ -4,6 +4,7 @@
      The part after # never reaches a server.
    - A change not sent yet (mosjes.benchv2.unsent.*): the game here starts as always and sends it. Gone within 15 s: on we go.
      Later (the player was already playing again): a bar with a button, so nobody is pulled out of a pack opening.
+   - The small /MCG/ (22 Dec 2026, data-wait="no"): no game here any more, so straight on, also with a change not sent.
    data-from: the hosts that hand over · data-to: the new site · data-base: this copy's folder. */
 (function (G, D) {
   'use strict';
@@ -18,7 +19,7 @@
   try { ls = G.localStorage; ls.getItem('x'); } catch (e) { ls = null; }
   if (!ls) { G.location.replace(where() + G.location.hash); return; }   // nothing on this device to take along
   const go = () => G.location.replace(where() + '#mv=' + M.pack(ls, G.location.hash));
-  if (!M.waiting(ls)) { go(); return; }
+  if (me.dataset.wait === 'no' || !M.waiting(ls)) { go(); return; }   // wait=no: the small /MCG/, no game here to send it
 
   const started = Date.now();
   let bar = null;

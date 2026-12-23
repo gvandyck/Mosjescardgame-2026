@@ -27,4 +27,19 @@ function handOver(game, d) {
   put(game, ['move-data.js', 'move.js'], '<script src="js/move/move.js" data-from="' + attr(d.from) + '" data-to="' + attr(d.to) + '" data-base="/MCG/"></script>');
 }
 
-module.exports = { site, handOver };
+/* The small /MCG/ (Gandalf, 22 Dec 2026: no game copy there any more): only what hands over. version.json lets a tab still open
+   on the old game see a new version and reload into the hand-over; sw.js keeps phone messages of old subscriptions working. */
+function handOverOnly(game, out, d) {
+  fs.rmSync(out, { recursive: true, force: true });
+  fs.mkdirSync(path.join(out, 'js/move'), { recursive: true });
+  for (const f of ['move-data.js', 'move.js']) fs.copyFileSync(path.join(SRC, f), path.join(out, 'js/move', f));
+  for (const f of ['version.json', 'sw.js', 'robots.txt']) fs.copyFileSync(path.join(game, f), path.join(out, f));
+  const to = attr(d.to.replace(/\/$/, '') + '/');
+  fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html>\n<html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1"><title>Mosjes Card Game</title>\n' +
+    '<script src="js/move/move-data.js"></script>\n<script src="js/move/move.js" data-from="' + attr(d.from) + '" data-to="' + attr(d.to) +
+    '" data-base="/MCG/" data-wait="no"></script>\n<p>The game moved to <a href="' + to + '">mosjes.nl</a>.</p>\n');
+  fs.writeFileSync(path.join(out, '.htaccess'), htaccess.handOver());
+}
+
+module.exports = { site, handOver, handOverOnly };
