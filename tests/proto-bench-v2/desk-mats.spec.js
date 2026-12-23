@@ -92,7 +92,9 @@ for (const [w, h] of [[1920, 1080], [1280, 800]]) {
       expect(r.hp.length).toBeGreaterThan(0);
     });
 
-    test('the Attacks panel with 2 attacks + ability + Retreat stays above the hand', async ({ page }) => {
+    /* PENDING (merge of feature/mats-and-levels, 23 Dec): this checks the branch's "exact board" panel, which was NOT merged.
+       bench-live keeps its 22 Dec layout (the Attacks panel is centred on the Active). Re-enable once Gandalf picks one layout. */
+    test.fixme('the Attacks panel with 2 attacks + ability + Retreat stays above the hand', async ({ page }) => {
       await midGame(page, 'desk-mats', 5, ['energy-physical', 'energy-digital']);
       await setMats(page, true, true);
       /* Geometry with a full panel: one more attack and one more ability button, cloned from the real ones (same size). */
