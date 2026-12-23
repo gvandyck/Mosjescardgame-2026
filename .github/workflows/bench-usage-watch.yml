@@ -1,0 +1,38 @@
+# Bench v2: our own Firebase usage check, every 12 hours (Gandalf, 21 Dec 2026: "i dont trust firebases alerts, i want our OWN").
+# docs/proto-bench-v2/USAGE-WATCH.md on bench-live. This file is on main only because GitHub runs schedules from the default
+# branch; the code it runs (tools/usage/watch.cjs) is on bench-live.
+# Near the free limit, or the check could not run: the run FAILS, so GitHub emails Gandalf. It also writes site/usage for the
+# admin's warning in the game and sends a phone message when push is set up. The repo is public: the log shows counts only.
+name: Bench v2 usage check
+
+on:
+  schedule:
+    - cron: '13 5,17 * * *'   # 06:13 and 18:13 in Amsterdam (winter)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-usage-watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bench-live
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+        run: node prototypes/bench-v2/tools/usage/watch.cjs
