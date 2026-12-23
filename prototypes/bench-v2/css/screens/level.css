@@ -142,7 +142,7 @@ button.lvl-up-mat[hidden] { display: none; }
 .lvr-tile b { position: relative; z-index: 1; }
 .lvr-ico { width: 18px; height: 18px; }
 .lvr-coins { color: var(--road-trader); }
-.lvr-packs { color: var(--ui-accent-2); }
+.lvr-packs { color: #ffd36e; }   /* Duure packs are gold (as the wheel and the Duure booster) */
 .lvr-speed { background: transparent; color: var(--xp); font: 800 13px/1 var(--font-head); }
 .lvr-soon { background: transparent; }
 .lvr-dot { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--ui-muted); }
