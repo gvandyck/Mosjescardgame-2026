@@ -102,22 +102,11 @@
 .packs-page .open-hd { order: -2; }
 .pack-auto { order: -1; display: flex; justify-content: flex-end; height: 44px; }
 .pack-auto .btn { min-width: 92px; position: relative; z-index: 4; }
-/* The speed picker (js/app/auto-speed-ui.js): a small button that shows the speed, and a panel of six speeds under it. */
-.pack-auto { position: relative; gap: 8px; align-items: center; }
-.auto-speed-btn { min-width: 64px; font-variant-numeric: tabular-nums; }
-.auto-speed { position: absolute; top: calc(100% + 8px); right: 0; z-index: 6; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: min(296px, 90vw); padding: 12px; box-sizing: border-box; border-radius: 20px; background: var(--ui-panel-strong); backdrop-filter: var(--ui-blur); -webkit-backdrop-filter: var(--ui-blur); box-shadow: var(--ui-panel-shadow); opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity var(--dur-move) var(--ease-out, ease), transform var(--dur-move) var(--ease-out, ease); }
-.auto-speed.on { opacity: 1; transform: none; pointer-events: auto; }
-.auto-speed-chip { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-height: 54px; padding: 8px 10px; border-radius: 14px; background: var(--ui-panel); color: var(--ui-text); font: 800 16px/1 var(--font-head); cursor: pointer; }
-.auto-speed-chip small { font: 600 12px/1 var(--font-body); color: var(--ui-muted); }
-.auto-speed-chip.on { background: var(--seg-on-bg); color: var(--seg-on-text); }
-.auto-speed-chip.on small { color: inherit; }
-.auto-speed-chip:disabled { opacity: .4; cursor: default; }
-@media (prefers-reduced-motion: reduce) { .auto-speed { transition: none; } }
 .pack-auto:has(.btn[hidden]) { display: none; }
 @media (max-width: 1099px) {
   #screen .packs-page .open-hd { min-height: 74px; box-sizing: border-box; }   /* the haul's height: nothing below it jumps */
   .packs-page .haul-wrap { margin-top: -58px; }
-  .packs-page .haul-wrap .sub { display: flex; align-items: center; min-height: 44px; padding: 0 176px 0 4px; text-align: left; }
+  .packs-page .haul-wrap .sub { display: flex; align-items: center; min-height: 44px; padding: 0 104px 0 4px; text-align: left; }
 }
 @media (min-width: 1100px) {
   .pack-auto { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); }

@@ -59,12 +59,6 @@
         p.packs[C().trackPack] = (p.packs[C().trackPack] || 0) + e.packs;
         paid.packs += e.packs;
       }
-      /* An Auto opener speed (js/app/auto-speed.js): kept in p.autoSpeeds, once. */
-      if (e.speed && !given['speed:' + e.speed]) {
-        given['speed:' + e.speed] = 1;
-        p.autoSpeeds = Array.from(new Set((p.autoSpeeds || []).concat(e.speed)));
-        paid.speeds = (paid.speeds || []).concat(e.speed);
-      }
       /* A mat you already own (bought before it became a reward, e.g. Gym) counts as given: nothing is granted twice. */
       if (e.mat && !given['mat:' + e.mat] && ready(e.mat) && (owns(p, e.mat) || G.MosjesFlexShop.grant(p, e.mat))) {
         given['mat:' + e.mat] = 1;
@@ -82,14 +76,12 @@
     return { level: e.level, text: 'Level ' + e.level + ': ' + label(e) };
   }
 
-  /* How a track line reads: the mat's name, or "500 coins", or "2 Duure packs"; joined with " + " when a line has more than one. */
+  /* How a track line reads: the mat's name, or "500 coins", or "2 Duure packs". */
   function label(e) {
-    const parts = [];
-    if (e.mat) parts.push(e.name || e.mat);
-    if (e.coins) parts.push(num(e.coins) + ' coins');
-    if (e.packs) parts.push(e.packs + (e.packs === 1 ? ' Duure pack' : ' Duure packs'));
-    if (e.speed) parts.push('Auto opener ' + e.speed);
-    return parts.join(' + ');
+    if (e.mat) return e.name || e.mat;
+    if (e.coins) return num(e.coins) + ' coins';
+    if (e.packs) return e.packs + (e.packs === 1 ? ' Duure pack' : ' Duure packs');
+    return '';
   }
   const num = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 

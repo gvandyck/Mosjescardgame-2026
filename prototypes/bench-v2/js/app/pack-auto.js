@@ -11,10 +11,6 @@
      flips one by one, so it waits that long twice instead and is no faster. */
   const T = { sealed: 150, dealt: 650, card: 700, haul: 1100, shiny: 900, still: 950, poll: 250, guard: 700 };
   const still = () => (global.matchMedia('(prefers-reduced-motion: reduce)').matches ? T.still : 0);
-  /* The speed (js/app/auto-speed.js): a multiplier divides each wait between the steps. Now (1) keeps the timing exactly.
-     poll (the look-again pause) and guard (the tap after an auto stop) stay as they are. */
-  const mult = () => (global.MosjesAutoSpeed ? global.MosjesAutoSpeed.mult(global.MosjesSave.me()) : 1);
-  const wait = (ms) => Math.round(ms / mult());
   const UNSAVED = 'Not saved: reload the game';
   let root = null, hooks = null, btn = null, timer = null, lock = null;
   let on = false, worked = false, mine = false, pressing = false, turnedAt = -1e9, stoppedAt = -1e9;
@@ -101,14 +97,11 @@
     T, toggle,
     on: () => on,
     /* The button is made once per visit and never redrawn, so a tap on Stop can't get lost. h: { say(text), undo() } */
-    mount(el, h) {
-      Auto.off(); root = el; hooks = h; btn = el.querySelector('[data-do=auto]'); stoppedAt = -1e9; turnedAt = -1e9; paint();
-      if (global.MosjesAutoSpeedUI) global.MosjesAutoSpeedUI.mount(el);   // the speed picker, next to the button
-    },
+    mount(el, h) { Auto.off(); root = el; hooks = h; btn = el.querySelector('[data-do=auto]'); stoppedAt = -1e9; turnedAt = -1e9; paint(); },
     off() { on = false; mine = false; next(0); awake(false); btn = null; },
     paint,
-    sealed() { mine = false; paint(); next(wait(T.sealed)); },
-    dealt() { mine = false; paint(); next(wait(T.dealt + still())); },
+    sealed() { mine = false; paint(); next(T.sealed); },
+    dealt() { mine = false; paint(); next(T.dealt + still()); },
     /* Any card turned, by Auto or by you. */
     flipped(card) {
       if (!on) return paint();
@@ -116,7 +109,7 @@
       if (global.MosjesAutoRun.rare(card)) return stop();   // the cards after it still turn: Reveal all goes on
       const st = state(), done = st.step === 'summary';
       if (done) mine = false;
-      next(!done ? wait(T.card) : wait(T.haul + still() + (st.res.cards.some((c) => c.finish !== 'normal') ? T.shiny : 0)));
+      next(!done ? T.card : T.haul + still() + (st.res.cards.some((c) => c.finish !== 'normal') ? T.shiny : 0));
       paint();
     },
     /* A card turned a moment ago while Auto runs: your tap was meant for what was there before it (flip, not the close-up). */
@@ -125,7 +118,7 @@
 
   document.addEventListener('visibilitychange', () => {
     if (!on) return;
-    next(wait(T.card));   // hidden: no timer; back: a moment to look first
+    next(T.card);   // hidden: no timer; back: a moment to look first
     if (!document.hidden) awake(true);
   });
 })(window, window.MosjesSave, window.MosjesStore);

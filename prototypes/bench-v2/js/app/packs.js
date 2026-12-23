@@ -177,9 +177,7 @@
 
   function render(el) {
     st = { step: 'sealed', packId: null, res: null, flipped: {} };
-    el.innerHTML = '<div class="shell-page packs-page"><div class="packs-body"></div><div class="pack-auto"><button type="button" class="btn" data-do="auto"></button>' +
-      '<button type="button" class="btn quiet auto-speed-btn" data-speed-toggle aria-haspopup="true" aria-expanded="false"></button>' +
-      '<div class="auto-speed" role="radiogroup" aria-label="Auto speed"></div></div></div>';
+    el.innerHTML = '<div class="shell-page packs-page"><div class="packs-body"></div><div class="pack-auto"><button type="button" class="btn" data-do="auto"></button></div></div>';
     Auto().mount(el, {
       say: (text) => say(el, text),
       undo() { if (st.step === 'reveal') Reveal.halt(); else if (ctl) ctl.undo(); }
