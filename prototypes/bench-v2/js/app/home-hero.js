@@ -13,7 +13,7 @@
     return '<section class="hm-hero" data-home-hero>' +
       '<img class="hm-art" src="' + esc(o.art) + '" alt="">' +
       '<div class="hm-shade" aria-hidden="true"></div>' +
-      '<div class="hm-top"><div class="hm-who"><p class="eyebrow">Battle</p><h2>Hi, ' + esc(o.name) + '</h2>' + o.xp +
+      '<div class="hm-top"><div class="hm-who"><h2>Hi, ' + esc(o.name) + '</h2>' + o.xp +
         '<p class="hm-support" data-k="record">' + o.record + '</p></div></div>' +
       '<div class="hm-mid"><h1 class="hm-title" aria-label="The Obby House"><span>THE</span><span>OBBY</span><span>HOUSE</span></h1></div>' +
       '<div class="hm-bottom">' +

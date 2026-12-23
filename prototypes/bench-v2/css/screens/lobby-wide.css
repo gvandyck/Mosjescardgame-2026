@@ -24,9 +24,11 @@
     background: linear-gradient(90deg, rgba(5,5,5,.86) 0%, rgba(5,5,5,.62) 30%, rgba(5,5,5,0) 58%),
                 linear-gradient(0deg, rgba(5,5,5,.92) 0%, rgba(5,5,5,.5) 24%, rgba(5,5,5,0) 48%); }
   .hm-top, .hm-mid, .hm-bottom { position: relative; }
+  /* The profile block: name, level line and record, with air between them and round it (no label, no borders). */
+  .hm-top { padding: 8px 0; }
+  .hm-who { display: flex; flex-direction: column; gap: 14px; }
   .hm-who h2 { margin: 0; font: 800 20px/24px var(--font-head); }
-  .hm-who .eyebrow { margin: 0 0 4px; }
-  .hm-who .hm-support { margin-top: 0; }
+  .hm-who .hm-support { margin: 0; }
   .hm-title { margin: 0; font: 800 120px/.98 var(--font-head); letter-spacing: -.03em; color: var(--ui-text); text-transform: uppercase;
     font-size: min(120px, 12.5cqi); text-shadow: -3px 0 0 var(--glitch-red), 3px 0 0 var(--glitch-cyan), 0 4px 30px rgba(0,0,0,.6);
     animation: home-glitch 5s steps(1, end) infinite; }
