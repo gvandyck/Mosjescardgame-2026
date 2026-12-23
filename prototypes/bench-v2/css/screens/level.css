@@ -63,7 +63,8 @@
 .lvl-gift span { font: 400 14px/20px var(--font-body); overflow-wrap: anywhere; }
 /* Coins and packs: smaller, quieter (fill and less padding, same type as Home) */
 /* Same padding, type and alignment as every other tile (text bottom-left, Home type). Only the fill is quieter. */
-.lvl-gift-quiet { background: var(--ui-panel); }
+/* A very light wave texture (white at 6-7%, no colour change), so a plain tile is not a flat grey box */
+.lvl-gift-quiet { background-color: var(--ui-panel); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='18' viewBox='0 0 56 18'%3E%3Cpath d='M0 9 Q14 0 28 9 T56 9' fill='none' stroke='rgba(255,255,255,0.065)' stroke-width='1.5'/%3E%3C/svg%3E"); background-size: 56px 18px; background-position: 0 100%; }
 .lvl-gift-quiet span { color: var(--ui-support); }
 /* Playmats: the art fills the tile, a gold glow, a "Playmat" tag. Fill and glow only, no border. */
 .lvl-gift-mat { min-height: 132px; padding: 22px 24px; color: #fff; background: var(--ui-panel-strong); box-shadow: 0 16px 30px -18px #000; }
@@ -81,7 +82,7 @@ button.lvl-gift-mat { color: #fff; }
 button.lvl-gift:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(246, 244, 251, .55); }
 .lvl-gift-mat img { transition: opacity var(--dur-move) var(--ease-out, ease); }
 .lvl-gift-mat:not(.lvl-sel) img { opacity: .62; }
-.lvl-gift-mat.lvl-sel { box-shadow: 0 0 40px -12px var(--lvl-silver), 0 16px 30px -18px #000; }
+.lvl-gift-mat.lvl-sel { box-shadow: 0 16px 30px -18px #000; }
 .lvl-gift-mat.lvl-sel .lvl-tag { background: var(--ui-text); color: var(--ui-bg-base); }
 .lvl-gift-mat:not(.lvl-sel):hover img { opacity: .85; }
 .lvl-up-ok { align-self: stretch; min-height: 52px; margin-top: 12px; border-color: transparent; background: var(--brand-red); color: var(--brand-red-text); }
@@ -95,7 +96,7 @@ button.lvl-gift:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(246, 2
 
 /* 22 Dec: the level-up screen: the playmat big, then the rewards, then two buttons (no borders) */
 /* The big playmat of the level: the hero. Full width, art as the picture, gold glow, caption on the art. */
-.lvl-up-mat { position: relative; width: 100%; aspect-ratio: 1400 / 408; border-radius: 24px; overflow: hidden; background: var(--ui-panel-strong); box-shadow: 0 0 56px -22px var(--lvl-silver), 0 22px 40px -22px #000; animation: lvl-tile calc(var(--dur-move) * var(--fx-k, 1)) var(--ease-land) both; }
+.lvl-up-mat { position: relative; width: 100%; aspect-ratio: 1400 / 408; border-radius: 24px; overflow: hidden; background: var(--ui-panel-strong); box-shadow: 0 22px 40px -22px #000; animation: lvl-tile calc(var(--dur-move) * var(--fx-k, 1)) var(--ease-land) both; }
 .lvl-up-mat img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .lvl-up-mat::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12, 11, 17, .8) 0%, rgba(12, 11, 17, 0) 60%); }
 .lvl-up-mat .lvl-cap { position: absolute; left: 22px; bottom: 18px; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; }
