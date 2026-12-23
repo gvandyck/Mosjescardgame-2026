@@ -1,5 +1,6 @@
-// The level-up screen's playmat pick: click to select, click the selected tile again to deselect, and "Use" only
-// equips what is picked. "Nice" never changes the worn mat. Phone and desktop.
+// The level-up screen's playmat pick. The picked mat shows once, as the big picture; tap the big picture to take it off
+// (then it is a tile in the grid again); tap a grid tile to pick it. "Use" equips only a pick. "Nice" never changes the
+// worn mat. Phone and desktop.
 // Run: BENCH_PORT=5587 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs level-up-select
 import { test, expect } from '@playwright/test';
 
@@ -30,33 +31,38 @@ for (const [name, viewport, mobile] of SIZES) {
   test.describe(name, () => {
     test.use({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
 
-    test('the playmat can be deselected, and Use equips only the picked mat', async ({ page }) => {
+    test('the playmat shows once; tap the big picture to deselect, a grid tile to select; Use equips only a pick', async ({ page }) => {
       const errors = await seed(page);
       const worn = () => page.evaluate(() => window.MosjesFlexShop.worn(window.MosjesSave.me()).mat || '');
       const before = await worn();
       await page.evaluate(() => { window.MosjesLevelUp.force = true; window.Shell.go('profile'); });
       const up = page.locator('#lvl-up');
-      await expect(up.locator('.lvl-up-n')).toHaveText('Level 23');
+      const big = up.locator('.lvl-up-mat');
       const tile = up.locator('[data-mat="mat-roots"]');
       const use = up.locator('.lvl-up-use');
-      // 1. the playmat is picked when the screen opens
-      await expect(tile).toHaveAttribute('aria-pressed', 'true');
+      await expect(up.locator('.lvl-up-n')).toHaveText('Level 23');
+      // 1. picked when the screen opens: the big picture shows it, and the grid does not repeat it
+      await expect(big).toHaveAttribute('aria-pressed', 'true');
+      await expect(big).toBeVisible();
+      await expect(tile).toHaveCount(0);
       await expect(use).toHaveText('Use Orange Roots');
       await shot(page, 'level-up-select-picked-' + name);
-      // 2. clicking the selected tile again deselects it: nothing picked, the big picture is gone, Use does nothing
-      await tile.click();
+      // 2. tap the big picture: deselected. The mat is a grid tile again, Use does nothing
+      await big.click();
+      await expect(big).toBeHidden();
       await expect(tile).toHaveAttribute('aria-pressed', 'false');
       await expect(tile).not.toHaveClass(/lvl-sel/);
-      await expect(up.locator('.lvl-up-mat')).toBeHidden();
       await expect(use).toBeDisabled();
       await expect(use).toHaveText('Use none');
       await shot(page, 'level-up-select-deselected-' + name);
       await use.click({ force: true });
       await expect(up).toBeVisible();     // a disabled Use does nothing, the screen stays
       expect(await worn()).toBe(before);  // and nothing was equipped
-      // 3. pick it again, then Use equips it
+      // 3. tap the grid tile: picked again (once, in the big picture), then Use equips it
       await tile.click();
-      await expect(tile).toHaveAttribute('aria-pressed', 'true');
+      await expect(big).toBeVisible();
+      await expect(big).toHaveAttribute('aria-pressed', 'true');
+      await expect(tile).toHaveCount(0);
       await expect(use).toHaveText('Use Orange Roots');
       await use.click();
       await expect(up).toHaveCount(0);
@@ -69,7 +75,6 @@ for (const [name, viewport, mobile] of SIZES) {
       await page.evaluate(() => { window.MosjesLevelUp.force = true; window.Shell.go('profile'); });
       const up = page.locator('#lvl-up');
       await expect(up.locator('.lvl-up-n')).toHaveText('Level 23');
-      await up.locator('[data-mat="mat-roots"]').click();   // a pick is not a use
       await up.locator('.lvl-up-ok').click();
       await expect(up).toHaveCount(0);
       const worn = await page.evaluate(() => window.MosjesFlexShop.worn(window.MosjesSave.me()).mat || '');

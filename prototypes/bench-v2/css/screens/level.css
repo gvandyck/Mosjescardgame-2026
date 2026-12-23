@@ -111,6 +111,9 @@ button.lvl-gift:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(246, 2
 @keyframes lvl-tile { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
 @media (min-width: 720px) { .lvl-up-mat { border-radius: 28px; } }
 .lvl-up-use:disabled { opacity: .45; cursor: not-allowed; }
+button.lvl-up-mat { display: block; padding: 0; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.lvl-up-mat[hidden] { display: none; }
+.lvl-grid.lvl-still .lvl-gift { animation: none; }   /* a pick redraws the grid: its tiles do not play the entrance again */
 .lvl-up-actions { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; margin-top: 8px; }
 .lvl-up-actions .btn { flex: 1 1 140px; min-height: 52px; }
 

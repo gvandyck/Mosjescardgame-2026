@@ -20,11 +20,11 @@
   const gift = (kind, title, sub, i, wm) => '<div class="lvl-gift lvl-gift-' + kind + '" style="--i:' + i + '">' + (wm ? '<i class="lvl-wm">' + WM[wm] + '</i>' : '') +
     '<b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div>';
   /* A ready playmat is a button you can pick; one with no art yet is a plain tile. */
-  const matTile = (e, i, sel) => {
+  const matTile = (e, i) => {
     const ready = G.MosjesPics.matReady(e.mat);
     const inner = '<img src="' + esc(G.MosjesPics.art(e.mat)) + '" alt="" draggable="false"><i class="lvl-tag">Playmat</i><b>' + esc(e.name || e.mat) + '</b><span>Level ' + e.level + ' · your playmat</span>';
     if (!ready) return '<div class="lvl-gift lvl-gift-mat lvl-gift-soon" style="--i:' + i + '"><i class="lvl-tag">Playmat</i><b>' + esc(e.name || e.mat) + '</b><span>Level ' + e.level + ' · Coming soon</span></div>';
-    return '<button type="button" class="lvl-gift lvl-gift-mat' + (e.mat === sel ? ' lvl-sel' : '') + '" data-mat="' + esc(e.mat) + '" aria-pressed="' + (e.mat === sel) + '" style="--i:' + i + '">' + inner + '</button>';
+    return '<button type="button" class="lvl-gift lvl-gift-mat" data-mat="' + esc(e.mat) + '" aria-pressed="false" style="--i:' + i + '">' + inner + '</button>';
   };
 
   /* The playmat of the highest level you went up to that is ready: { mat, name, level } or null. */
@@ -42,7 +42,8 @@
     let i = 0;
     if (news.packs > 0) out.push(gift('quiet', news.packs === 1 ? 'Free Eclipse Booster' : news.packs + ' free Eclipse Boosters', 'Waiting in your packs.', i++, 'pack'));
     track.forEach((e) => {
-      if (e.mat) out.push(matTile(e, i++, sel));
+      /* The picked playmat is the big picture, so it is not repeated as a tile (it shows once). */
+      if (e.mat && e.mat !== sel) out.push(matTile(e, i++));
       if (e.coins) out.push(gift('quiet', G.MosjesLevelReward.label(e), 'Level ' + e.level + ' · in your coins', i++, 'coin'));
       if (e.packs) out.push(gift('quiet', G.MosjesLevelReward.label({ packs: e.packs }), 'Level ' + e.level + ' · waiting in your packs', i++, 'pack'));
       if (e.speed) out.push(speedTile(e, i++));
@@ -69,8 +70,9 @@
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
     el.setAttribute('aria-label', 'Level up');
-    const hero = first ? '<div class="lvl-up-mat"><img class="lvl-hero-img" src="' + esc(G.MosjesPics.art(first.mat)) + '" alt="" draggable="false">' +
-      '<div class="lvl-cap"><i class="lvl-tag">Playmat</i><b class="lvl-hero-name">' + esc(first.name || first.mat) + '</b><span class="lvl-hero-sub">Level ' + first.level + ' · your playmat</span></div></div>' : '';
+    /* The big picture is a button: tap it to take the playmat off (it then shows as a tile again). */
+    const hero = first ? '<button type="button" class="lvl-up-mat" data-unpick aria-pressed="true" aria-label="Playmat ' + esc(first.name || first.mat) + ', tap to take it off"><img class="lvl-hero-img" src="' + esc(G.MosjesPics.art(first.mat)) + '" alt="" draggable="false">' +
+      '<div class="lvl-cap"><i class="lvl-tag">Playmat</i><b class="lvl-hero-name">' + esc(first.name || first.mat) + '</b><span class="lvl-hero-sub">Level ' + first.level + ' · your playmat</span></div></button>' : '';
     el.innerHTML = '<div class="lvl-up-box"><span class="lvl-kicker">Level up</span><span class="lvl-up-ring">' + G.MosjesLevelUI.ring(news.to, 150) + '</span>' +
       '<b class="lvl-up-n">Level ' + news.to + '</b><p>' + ringText(news.to) + '</p>' + hero + rewards(news, track, first && first.mat) +
       '<div class="lvl-up-actions">' + (first ? '<button class="btn primary lvl-up-use" type="button"></button>' : '') +
@@ -81,7 +83,7 @@
     let chosen = first && first.mat;
     const byId = (id) => track.find((e) => e.mat === id);
     const useBtn = el.querySelector('.lvl-up-use');
-    const sync = () => {
+    const sync = (redraw) => {
       const e = chosen && byId(chosen);
       const hero = el.querySelector('.lvl-up-mat');
       if (hero) hero.hidden = !e;
@@ -90,30 +92,29 @@
         el.querySelector('.lvl-hero-name').textContent = e.name || chosen;
         el.querySelector('.lvl-hero-sub').textContent = 'Level ' + e.level + ' · your playmat';
       }
-      el.querySelectorAll('[data-mat]').forEach((b) => {
-        const on = !!e && b.getAttribute('data-mat') === chosen;
-        b.classList.toggle('lvl-sel', on);
-        b.setAttribute('aria-pressed', String(on));
-      });
+      /* The grid lists every playmat except the one in the big picture, so each mat shows once. */
+      const grid = el.querySelector('.lvl-grid');
+      if (grid) { const tmp = doc.createElement('div'); tmp.innerHTML = rewards(news, track, chosen); const next = tmp.firstElementChild; if (redraw) next.classList.add('lvl-still'); grid.replaceWith(next); }
       if (useBtn) { useBtn.disabled = !e; useBtn.textContent = e ? 'Use ' + (e.name || chosen) : 'Use none'; }
     };
     const pick = (id) => {
       const e = byId(id);
       if (!e || !G.MosjesPics.matReady(id)) return;
       chosen = id;
-      sync();
+      sync(true);
     };
-    const unpick = () => { chosen = null; sync(); };
+    const unpick = () => { chosen = null; sync(true); };
     const ok = () => { Save.changeMe((p) => { G.MosjesLevel.markSeen(p); }); close(); };
     const use = () => { if (!chosen) return; Save.changeMe((p) => { G.MosjesLevel.markSeen(p); G.MosjesFlexShop.equip(p, 'mat', chosen); }); close(); };
+    /* Select: a tile in the grid. Deselect: the big picture. */
     el.addEventListener('click', (ev) => {
+      if (ev.target.closest && ev.target.closest('[data-unpick]')) { unpick(); return; }
       const tile = ev.target.closest ? ev.target.closest('[data-mat]') : null;
-      if (!tile) return;
-      const id = tile.getAttribute('data-mat');
-      if (id === chosen) unpick(); else pick(id);
+      if (tile) pick(tile.getAttribute('data-mat'));
     });
     el.querySelector('.lvl-up-ok').onclick = ok;
-    if (useBtn) { useBtn.onclick = use; sync(); }
+    if (useBtn) useBtn.onclick = use;
+    sync(false);
     el.onkeydown = (ev) => { if (ev.key === 'Escape') ok(); };
     doc.body.appendChild(el);
     (useBtn || el.querySelector('.lvl-up-ok')).focus({ preventScroll: true });
