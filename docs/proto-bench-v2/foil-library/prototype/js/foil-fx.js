@@ -65,7 +65,7 @@ float sparks(vec2 u,float n,float sp){vec2 q=u*vec2(n,n*uR*.55);q.y+=uT*sp;q.x+=
   c*=.9+.1*sin(v.y*uR*560.);c+=(h2(v*vec2(311,517)+t)-.5)*.1*a;gl_FragColor=vec4(c,1.);}`,
 
     /* matrix */
-    coderegen: `void main(){vec2 u=v;float N=34.;vec2 g=u*vec2(N,N*uR*.8);vec2 c=floor(g),f=fract(g);
+    coderegen: `void main(){vec2 u=v;float N=27.;vec2 g=u*vec2(N,N*uR*.8);vec2 c=floor(g),f=fract(g);
   float sp=.25+.55*h1(c.x+2.);float r=fract(c.y/(N*uR*.8)*.9-uT*sp*.42+h1(c.x*3.7));
   float trail=pow(r,2.6),head=smoothstep(.965,.99,r);
   float id=floor(h2(c+floor(uT*(1.+5.*h2(c)))*.37)*64.);vec2 cell=vec2(mod(id,8.),floor(id/8.));
@@ -73,8 +73,8 @@ float sparks(vec2 u,float n,float sp){vec2 q=u*vec2(n,n*uR*.55);q.y+=uT*sp;q.x+=
   vec3 a=art((c+.5)/vec2(N,N*uR*.8));float l=lum(a);
   vec3 tint=mix(vec3(.12,1.,.42),normalize(a+.05)*1.35,.38);
   /* the art is the base (Gandalf, 23 Dec: "can't see the actual card art"); the code only lights up in the falling trails */
-  vec3 base=art(u)*mix(1.,.72,min(1.,uS));
-  vec3 m=tint*gl*(.05+.95*trail)*(.45+.55*l)*uS*1.15+vec3(.75,1.,.85)*gl*head*uS*1.2;
+  vec3 base=art(u)*mix(1.,.6,min(1.,uS));
+  vec3 m=tint*gl*(.1+1.05*pow(r,1.7))*(.6+.6*l)*uS*1.75+vec3(.75,1.,.85)*gl*head*uS*1.7;m*=mix(1.,.45,smoothstep(.5,.68,u.y));   /* softer behind the card text */
   float lens=smoothstep(.26,.1,md(u)+(fbm(u*9.+uT*.4)-.5)*.1)*uH;
   vec3 o=1.-(1.-base)*(1.-min(m,1.));gl_FragColor=vec4(mix(o,art(u),lens),1.);}`,
 
