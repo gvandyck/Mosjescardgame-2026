@@ -1,7 +1,7 @@
 /* Bench v2 reward track for levels 5 to 75 (docs/proto-bench-v2/mats-and-levels/HANDOFF.md). Data only, no logic.
    Odd levels give a mat, even levels coins, round levels Duure packs (packs: how many). The free booster at every
    level-up is separate (js/app/level-reward.js). A mat with no art yet is kept for the player (matReady).
-   Each entry: { level, mat?: id, name?: shown name, coins?, packs?, speed? }. Only playmats with finished art go on the track (no new rewards invented). speed: an Auto opener speed (js/app/auto-speed.js). Speeds spread up the track: 2x at 55, 2.5x at 65, 3x at 75 (the top), 27 Dec. Owner: chat D (levels). Chat C reads mat ids; chat B makes the art. */
+   Each entry: { level, mat?: id, name?: shown name, coins?, packs?, speed? }. Playmats still waiting for their Midjourney art sit at the top (59 to 75); they show Coming soon until the art lands. speed: an Auto opener speed (js/app/auto-speed.js). Speeds spread up the track: 2x at 55, 2.5x at 65, 3x at 75 (the top), 27 Dec. Owner: chat D (levels). Chat C reads mat ids; chat B makes the art. */
 (function (G) {
   'use strict';
   G.MosjesSinks = Object.assign(G.MosjesSinks || {}, {
@@ -60,23 +60,23 @@
   { level: 56, coins: 2500 },
   { level: 57, mat: 'mat-leaf-dragon', name: 'Red Leaf Dragon' },
   { level: 58, coins: 2500 },
-  { level: 59, coins: 3000 },
+  { level: 59, mat: 'mat-perron', name: 'Perron' },
   { level: 60, packs: 6 },
-  { level: 61, coins: 3000 },
+  { level: 61, mat: 'mat-obby-keuken', name: 'Obby keuken' },
   { level: 62, coins: 3000 },
-  { level: 63, coins: 3000 },
+  { level: 63, mat: 'mat-rugby', name: 'Rugby Training' },
   { level: 64, coins: 3000 },
-  { level: 65, coins: 3000, speed: '2.5x' },
+  { level: 65, mat: 'mat-eendjes', name: 'Eendjes Voeren', speed: '2.5x' },
   { level: 66, coins: 3000 },
-  { level: 67, coins: 3000 },
+  { level: 67, mat: 'mat-preorder', name: 'Pre-order Market' },
   { level: 68, coins: 3000 },
-  { level: 69, coins: 3000 },
+  { level: 69, mat: 'mat-terras-aad', name: 'Terras Aad' },
   { level: 70, packs: 7 },
-  { level: 71, coins: 3500 },
+  { level: 71, mat: 'mat-box', name: 'De Box' },
   { level: 72, coins: 3500 },
-  { level: 73, coins: 3500 },
+  { level: 73, mat: 'mat-homeschool', name: 'Homeschool' },
   { level: 74, coins: 3500 },
-  { level: 75, coins: 3500, speed: '3x' }
+  { level: 75, mat: 'mat-obby-1', name: 'Obby #1', speed: '3x' }
     ]
   });
 })(typeof window !== 'undefined' ? window : globalThis);
