@@ -11,6 +11,8 @@ const TOL = 1;   // px, sub-pixel rounding
 const SIZES = [
   ['390x844 phone', { width: 390, height: 844 }, true],
   ['1024x768 desktop', { width: 1024, height: 768 }, false],
+  ['1920x1080 desktop', { width: 1920, height: 1080 }, false],
+  ['2000x1000 wide desktop', { width: 2000, height: 1000 }, false],
 ];
 
 /* Same seed as looks.spec.js: Gandalf (level 31, rich), Stormey, Confetti frame, Arcade playmat already worn. */
