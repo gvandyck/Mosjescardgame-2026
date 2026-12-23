@@ -1,6 +1,6 @@
 /* Bench v2: the speed of the Auto pack opener (js/app/pack-auto.js), 23 Dec 2026.
-   Six speeds: Now (the real timing, always), 1.25x, 1.5x (free from the start), and 2x, 2.5x, 3x. Those three are rewards on
-   the level track (js/app/level-track-config.js: the entry with speed: '2x' is level 30, '2.5x' level 40, '3x' level 50).
+   Eight speeds: Now (the real timing, always), 1.25x, 1.5x (free from the start), and 2x, 2.5x, 3x, 4x, 5x. Those five are rewards on
+   the level track (js/app/level-track-config.js: '2x' is level 30, '2.5x' 40, '3x' 50, '4x' 60, '5x' 70).
    Save: p.autoSpeeds = ['2x', ...] — the speeds you have unlocked by reward (level-reward.js pays them). No field = none yet.
    The speed you picked is on this device only (localStorage), not in the save. A multiplier divides the waits between the steps
    of the opener; Now is the timing as it was. Pure data and reads: no DOM here (the panel is js/app/auto-speed-ui.js). */
@@ -12,7 +12,9 @@
     { id: '1.5x', label: '1.5x', mult: 1.5 },
     { id: '2x', label: '2x', mult: 2 },
     { id: '2.5x', label: '2.5x', mult: 2.5 },
-    { id: '3x', label: '3x', mult: 3 }
+    { id: '3x', label: '3x', mult: 3 },
+    { id: '4x', label: '4x', mult: 4 },
+    { id: '5x', label: '5x', mult: 5 }
   ];
   const FREE = ['now', '1.25x', '1.5x'];
   const KEY = 'mosjes.bench.autoSpeed';
