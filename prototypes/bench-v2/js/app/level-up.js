@@ -1,8 +1,8 @@
 /* Bench v2: the level-up screen (design-level.md), 22 Dec: the ring, "Level 20", the playmat of the level big (or "Coming soon"),
-   the other rewards of the levels you went up, and two buttons: "Use this playmat" and "Nice". Several levels = one screen.
+   the other rewards of the levels you went up, and two buttons: "Use <playmat>" and "Nice". Several levels = one screen.
    It shows on the next screen change after you levelled up, never over a battle or a pack opening (router.js).
    Rewards are already yours (js/app/level-reward.js); this only tells you. "Nice" remembers that you saw it.
-   Unlock cards come from MosjesSinks.level.announce: a line there once that screen exists.
+   Pick any ready playmat tile: the big picture and "Use <playmat>" follow it. Unlock cards come from MosjesSinks.level.announce.
    Tests: navigator.webdriver hides it unless MosjesLevelUp.force (like Animations, js/ui/fx-settings.js). */
 (function (G, Save) {
   'use strict';
@@ -10,11 +10,16 @@
   const RING = { bronze: 'bronze', silver: 'silver', gold: 'gold', colours: 'four colours', ice: 'ice' };
   const doc = G.document;
   const esc = (s) => G.Shell.esc(s);
+
   /* A reward tile. kind: 'mat' (featured, art as the picture), 'quiet' (coins, packs), '' (other). */
   const gift = (kind, title, sub, i) => '<div class="lvl-gift lvl-gift-' + kind + '" style="--i:' + i + '"><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div>';
-  const matTile = (e, ready, i) => '<div class="lvl-gift lvl-gift-mat' + (ready ? '' : ' lvl-gift-soon') + '" style="--i:' + i + '">' +
-    (ready ? '<img src="' + esc(G.MosjesPics.art(e.mat)) + '" alt="" draggable="false">' : '') +
-    '<i class="lvl-tag">Playmat</i><b>' + esc(e.name || e.mat) + '</b><span>Level ' + e.level + (ready ? ' · your playmat' : ' · Coming soon') + '</span></div>';
+  /* A ready playmat is a button you can pick; one with no art yet is a plain tile. */
+  const matTile = (e, i, sel) => {
+    const ready = G.MosjesPics.matReady(e.mat);
+    const inner = '<img src="' + esc(G.MosjesPics.art(e.mat)) + '" alt="" draggable="false"><i class="lvl-tag">Playmat</i><b>' + esc(e.name || e.mat) + '</b><span>Level ' + e.level + ' · your playmat</span>';
+    if (!ready) return '<div class="lvl-gift lvl-gift-mat lvl-gift-soon" style="--i:' + i + '"><i class="lvl-tag">Playmat</i><b>' + esc(e.name || e.mat) + '</b><span>Level ' + e.level + ' · Coming soon</span></div>';
+    return '<button type="button" class="lvl-gift lvl-gift-mat' + (e.mat === sel ? ' lvl-sel' : '') + '" data-mat="' + esc(e.mat) + '" aria-pressed="' + (e.mat === sel) + '" style="--i:' + i + '">' + inner + '</button>';
+  };
 
   /* The playmat of the highest level you went up to that is ready: { mat, name, level } or null. */
   function bigMat(track) {
@@ -22,14 +27,13 @@
     return mats.length ? mats[mats.length - 1] : null;
   }
 
-  /* The reward grid. The big playmat (hero) is not repeated here. Every line of the track is shown, even when a level has
-     two things (level 50: a playmat and 5 Duure packs). */
-  function rewards(news, track, hero) {
+  /* The reward grid: every line of the track (a level can have two things: level 50 is a playmat and 5 Duure packs). */
+  function rewards(news, track, sel) {
     const C = G.MosjesSinks.level, out = [];
     let i = 0;
     if (news.packs > 0) out.push(gift('quiet', news.packs === 1 ? 'Free Eclipse Booster' : news.packs + ' free Eclipse Boosters', 'Waiting in your packs.', i++));
     track.forEach((e) => {
-      if (e.mat && (!hero || e.mat !== hero.mat)) out.push(matTile(e, G.MosjesPics.matReady(e.mat), i++));
+      if (e.mat) out.push(matTile(e, i++, sel));
       if (e.coins) out.push(gift('quiet', G.MosjesLevelReward.label(e), 'Level ' + e.level + ' · in your coins', i++));
       if (e.packs) out.push(gift('quiet', G.MosjesLevelReward.label(e), 'Level ' + e.level + ' · waiting in your packs', i++));
     });
@@ -48,23 +52,45 @@
   const close = () => { const el = doc.getElementById('lvl-up'); if (el) el.remove(); };
 
   function show(news) {
-    const track = G.MosjesLevelReward.between(news.from, news.to), mat = bigMat(track);
+    const track = G.MosjesLevelReward.between(news.from, news.to), first = bigMat(track);
     const el = doc.createElement('div');
     el.id = 'lvl-up';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
     el.setAttribute('aria-label', 'Level up');
-    const picture = mat ? '<div class="lvl-up-mat"><img src="' + esc(G.MosjesPics.art(mat.mat)) + '" alt="" draggable="false">' +
-      '<div class="lvl-cap"><i class="lvl-tag">Playmat</i><b>' + esc(mat.name || mat.mat) + '</b><span>Level ' + mat.level + ' · your playmat</span></div></div>' : '';
+    const hero = first ? '<div class="lvl-up-mat"><img class="lvl-hero-img" src="' + esc(G.MosjesPics.art(first.mat)) + '" alt="" draggable="false">' +
+      '<div class="lvl-cap"><i class="lvl-tag">Playmat</i><b class="lvl-hero-name">' + esc(first.name || first.mat) + '</b><span class="lvl-hero-sub">Level ' + first.level + ' · your playmat</span></div></div>' : '';
     el.innerHTML = '<div class="lvl-up-box"><span class="lvl-kicker">Level up</span><span class="lvl-up-ring">' + G.MosjesLevelUI.ring(news.to, 150) + '</span>' +
-      '<b class="lvl-up-n">Level ' + news.to + '</b><p>' + ringText(news.to) + '</p>' + picture + rewards(news, track, mat) +
-      '<div class="lvl-up-actions">' + (mat ? '<button class="btn primary lvl-up-use" type="button">Use this playmat</button>' : '') +
+      '<b class="lvl-up-n">Level ' + news.to + '</b><p>' + ringText(news.to) + '</p>' + hero + rewards(news, track, first && first.mat) +
+      '<div class="lvl-up-actions">' + (first ? '<button class="btn primary lvl-up-use" type="button"></button>' : '') +
       '<button class="btn quiet lvl-up-ok" type="button">Nice</button></div></div>';
+
+    /* The picked playmat: the big picture, its caption and the "Use" button follow it. */
+    let chosen = first && first.mat;
+    const byId = (id) => track.find((e) => e.mat === id);
+    const pick = (id) => {
+      const e = byId(id);
+      if (!e || !G.MosjesPics.matReady(id)) return;
+      chosen = id;
+      el.querySelector('.lvl-hero-img').src = G.MosjesPics.art(id);
+      el.querySelector('.lvl-hero-name').textContent = e.name || id;
+      el.querySelector('.lvl-hero-sub').textContent = 'Level ' + e.level + ' · your playmat';
+      el.querySelectorAll('[data-mat]').forEach((b) => {
+        const on = b.getAttribute('data-mat') === id;
+        b.classList.toggle('lvl-sel', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      el.querySelector('.lvl-up-use').textContent = 'Use ' + (e.name || id);
+    };
     const ok = () => { Save.changeMe((p) => { G.MosjesLevel.markSeen(p); }); close(); };
-    const use = () => { Save.changeMe((p) => { G.MosjesLevel.markSeen(p); G.MosjesFlexShop.equip(p, 'mat', mat.mat); }); close(); };
+    const use = () => { Save.changeMe((p) => { G.MosjesLevel.markSeen(p); G.MosjesFlexShop.equip(p, 'mat', chosen); }); close(); };
+    el.addEventListener('click', (ev) => {
+      const tile = ev.target.closest ? ev.target.closest('[data-mat]') : null;
+      if (tile) pick(tile.getAttribute('data-mat'));
+    });
     el.querySelector('.lvl-up-ok').onclick = ok;
     const useBtn = el.querySelector('.lvl-up-use');
-    if (useBtn) useBtn.onclick = use;
+    if (useBtn) { useBtn.onclick = use; pick(chosen); }
     el.onkeydown = (ev) => { if (ev.key === 'Escape') ok(); };
     doc.body.appendChild(el);
     (useBtn || el.querySelector('.lvl-up-ok')).focus({ preventScroll: true });

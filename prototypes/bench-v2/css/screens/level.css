@@ -69,6 +69,15 @@
 .lvl-gift-soon::after { display: none; }
 .lvl-tag { align-self: flex-start; padding: 5px 10px; border-radius: 99px; background: rgba(12, 11, 17, .6); color: var(--ui-text); font: 800 11px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; font-style: normal; }
 .lvl-gift-soon .lvl-tag { background: var(--ui-panel-strong); color: var(--ui-muted); }
+/* Picking a playmat: a button tile. The picked one is lit, the others dim a little. Fill and glow only. */
+button.lvl-gift { appearance: none; margin: 0; border: 0; cursor: pointer; text-align: left; color: inherit; font: inherit; }
+button.lvl-gift-mat { color: #fff; }
+button.lvl-gift:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(246, 244, 251, .55); }
+.lvl-gift-mat img { transition: opacity var(--dur-move) var(--ease-out, ease); }
+.lvl-gift-mat:not(.lvl-sel) img { opacity: .62; }
+.lvl-gift-mat.lvl-sel { box-shadow: 0 0 40px -12px var(--lvl-silver), 0 16px 30px -18px #000; }
+.lvl-gift-mat.lvl-sel .lvl-tag { background: var(--ui-text); color: var(--ui-bg-base); }
+.lvl-gift-mat:not(.lvl-sel):hover img { opacity: .85; }
 .lvl-up-ok { align-self: stretch; min-height: 52px; margin-top: 12px; border-color: transparent; background: var(--brand-red); color: var(--brand-red-text); }
 @keyframes lvl-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .lvl-up-box, .lvl-up-mat, .lvl-gift { animation: none; } }
