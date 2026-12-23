@@ -1,6 +1,6 @@
 /* Bench v2: the speed of the Auto pack opener (js/app/pack-auto.js), 23 Dec 2026.
    Six speeds: Now (the real timing, always), 1.25x, 1.5x (free from the start), and 2x, 2.5x, 3x. Those three are rewards on
-   the level track (js/app/level-track-config.js: the entry with speed: '2x' is level 55, '2.5x' level 65, '3x' level 75).
+   the level track (js/app/level-track-config.js: the entry with speed: '2x' is level 30, '2.5x' level 40, '3x' level 50).
    Save: p.autoSpeeds = ['2x', ...] — the speeds you have unlocked by reward (level-reward.js pays them). No field = none yet.
    The speed you picked is on this device only (localStorage), not in the save. A multiplier divides the waits between the steps
    of the opener; Now is the timing as it was. Pure data and reads: no DOM here (the panel is js/app/auto-speed-ui.js). */
