@@ -57,15 +57,16 @@
 .lvl-grid[data-n="1"] .lvl-gift-mat, .lvl-grid[data-n="2"] .lvl-gift-mat, .lvl-grid[data-n="3"] .lvl-gift-mat { grid-column: auto; }
 .lvl-grid[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 720px) { .lvl-grid[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.lvl-gift { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; width: 100%; min-width: 0; box-sizing: border-box; min-height: 84px; padding: 14px; border-radius: 18px; background: var(--ui-panel); color: var(--ui-muted); font: 600 13px/1.35 var(--font-body); text-align: left; animation: lvl-tile calc(var(--dur-move) * var(--fx-k, 1)) var(--ease-land) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.lvl-gift { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; width: 100%; min-width: 0; box-sizing: border-box; min-height: 104px; padding: 22px 24px; border-radius: 18px; background: var(--ui-panel); color: var(--ui-muted); font: 600 13px/1.35 var(--font-body); text-align: left; animation: lvl-tile calc(var(--dur-move) * var(--fx-k, 1)) var(--ease-land) both; animation-delay: calc(var(--i, 0) * 45ms); }
 /* Homepage type: titles Sora 800 20/24, supporting DM Sans 400 14/20 (lobby-wide.css hm-card-title, hm-support) */
 .lvl-gift b { color: var(--ui-text); font: 800 20px/24px var(--font-head); overflow-wrap: anywhere; }
 .lvl-gift span { font: 400 14px/20px var(--font-body); overflow-wrap: anywhere; }
 /* Coins and packs: smaller, quieter (fill and less padding, same type as Home) */
-.lvl-gift-quiet { min-height: 0; padding: 10px 12px; background: var(--ui-panel); }
+/* Same padding, type and alignment as every other tile (text bottom-left, Home type). Only the fill is quieter. */
+.lvl-gift-quiet { background: var(--ui-panel); }
 .lvl-gift-quiet span { color: var(--ui-support); }
 /* Playmats: the art fills the tile, a gold glow, a "Playmat" tag. Fill and glow only, no border. */
-.lvl-gift-mat { min-height: 132px; padding: 14px 16px; color: #fff; background: var(--ui-panel-strong); box-shadow: 0 16px 30px -18px #000; }
+.lvl-gift-mat { min-height: 132px; padding: 22px 24px; color: #fff; background: var(--ui-panel-strong); box-shadow: 0 16px 30px -18px #000; }
 .lvl-gift-mat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
 .lvl-gift-mat::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(12, 11, 17, .05) 25%, rgba(12, 11, 17, .85) 100%); }
 .lvl-gift-mat > * { position: relative; z-index: 2; }
