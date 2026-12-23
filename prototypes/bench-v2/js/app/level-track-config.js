@@ -1,7 +1,7 @@
 /* Bench v2 reward track for levels 5 to 50 (docs/proto-bench-v2/mats-and-levels/HANDOFF.md). Data only, no logic.
    Odd levels give a mat, even levels coins, round levels Duure packs (packs: how many). The free booster at every
    level-up is separate (js/app/level-reward.js). A mat with no art yet is kept for the player (matReady).
-   Each entry: { level, mat?: id, name?: shown name, coins?, packs? }. Owner: chat D (levels). Chat C reads mat ids; chat B makes the art. */
+   Each entry: { level, mat?: id, name?: shown name, coins?, packs?, speed? }. speed: an Auto opener speed (js/app/auto-speed.js), 23 Dec. Owner: chat D (levels). Chat C reads mat ids; chat B makes the art. */
 (function (G) {
   'use strict';
   G.MosjesSinks = Object.assign(G.MosjesSinks || {}, {
@@ -41,17 +41,17 @@
   { level: 37, mat: 'mat-red-tree', name: 'Red Tree' },
   { level: 38, coins: 1500 },
   { level: 39, mat: 'mat-manta-sea', name: 'Manta Sea' },
-  { level: 40, packs: 4 },
+  { level: 40, packs: 4, speed: '2x' },
   { level: 41, mat: 'mat-lightning', name: 'Lightning' },
   { level: 42, coins: 2000 },
   { level: 43, mat: 'mat-red-skyline', name: 'Red Skyline' },
   { level: 44, coins: 2000 },
-  { level: 45, mat: 'mat-night-wave', name: 'Night Wave' },
+  { level: 45, mat: 'mat-night-wave', name: 'Night Wave', speed: '2.5x' },
   { level: 46, coins: 2000 },
   { level: 47, mat: 'mat-dragon-waves', name: 'Dragon in Waves' },
   { level: 48, coins: 2000 },
   { level: 49, mat: 'mat-leaf-dragon', name: 'Red Leaf Dragon' },
-  { level: 50, mat: 'mat-overgrown-city', name: 'Overgrown City', packs: 5 }
+  { level: 50, mat: 'mat-overgrown-city', name: 'Overgrown City', packs: 5, speed: '3x' }
     ]
   });
 })(typeof window !== 'undefined' ? window : globalThis);

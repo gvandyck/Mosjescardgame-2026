@@ -33,6 +33,9 @@
     return mats.length ? mats[mats.length - 1] : null;
   }
 
+  /* An Auto opener speed: a featured tile like a playmat, no picture. */
+  const speedTile = (e, i) => '<div class="lvl-gift lvl-gift-mat lvl-gift-speed" style="--i:' + i + '"><i class="lvl-tag">Auto opener</i><b>Auto opener ' + esc(e.speed) + '</b><span>Level ' + e.level + ' · faster packs</span></div>';
+
   /* The reward grid: every line of the track (a level can have two things: level 50 is a playmat and 5 Duure packs). */
   function rewards(news, track, sel) {
     const C = G.MosjesSinks.level, out = [];
@@ -42,6 +45,7 @@
       if (e.mat) out.push(matTile(e, i++, sel));
       if (e.coins) out.push(gift('quiet', G.MosjesLevelReward.label(e), 'Level ' + e.level + ' · in your coins', i++, 'coin'));
       if (e.packs) out.push(gift('quiet', G.MosjesLevelReward.label({ packs: e.packs }), 'Level ' + e.level + ' · waiting in your packs', i++, 'pack'));
+      if (e.speed) out.push(speedTile(e, i++));
     });
     Object.keys(C.announce || {}).forEach((key) => {
       const at = C.unlocks[key];
