@@ -277,7 +277,7 @@ describe('with the market’s own buttons', () => {
     ctx.MosjesStore.open('obby-crew');
     expect(xp()).toBe(5 + 10 * (cards() - had));
     const before = xp(), prize = ctx.MosjesWheelRules.PRIZES.find((x: any) => x.kind === 'coins');
-    Save.changeMe((p: any) => { ctx.MosjesWheel.give(p, prize, L.day(clock)); });
+    Save.changeMe((p: any) => { ctx.MosjesWheel.give(p, { prize, inner: { prize: null } }, L.day(clock)); });
     expect(xp() - before).toBe(5);
   });
 });

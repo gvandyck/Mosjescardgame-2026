@@ -1,59 +1,81 @@
-/* Bench v2 Daily spin: the full-screen show (js/app/wheel-show.js) and its party (wheel-party.js). Always dark.
-   Only transform and opacity move. */
+/* Bench v2 Daily spin: the full-screen show (js/app/wheel-show.js) and its party (wheel-party.js). Sci-fi Home, always dark.
+   Only transform and opacity move. Reduced motion: short turns, no flash, no confetti, no blades moving. */
 html.wspin-open { overflow: hidden; }
 .wspin { position: fixed; inset: 0; z-index: 85; display: flex; justify-content: center; align-items: safe center; overflow: hidden auto;
-  padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); color: #f6f4fb;
-  background: radial-gradient(circle at 50% 42%, #2c2156, #100c1f 60%, #08060f); animation: wspin-in .25s ease-out; }
+  padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); color: #f6f4fb; background: #0c0b11; animation: wspin-in .25s ease-out; }
+.wspin::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 80% 55% at 50% -5%, rgba(255,60,82,.24), transparent 70%), radial-gradient(ellipse 80% 55% at 50% 105%, rgba(64,120,255,.26), transparent 70%); }
 @keyframes wspin-in { from { opacity: 0; } }
-.wspin-col { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 560px; }
-.wspin h2 { margin: 0; font: 800 26px/1 var(--font-head); }
+.wspin-col { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 560px; }
+.wspin-title { margin: 0; font: 800 26px/1 var(--font-head); letter-spacing: -.02em; text-transform: uppercase; }
+.wspin[data-state^=bonus] .wspin-title { text-shadow: -2px 0 0 rgba(255,45,85,.85), 2px 0 0 rgba(25,227,255,.85); }
+.wspin-tiles { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.wspin-tiles > * { padding: 12px 14px; border-radius: 16px; background: var(--ui-panel); }
+.wspin-pot { font-size: 22px; }
+.wspin-chance { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.wspin-chance b { font: 800 22px/1 var(--font-head); color: #f6f4fb; }
+.wspin-chance span { font: 700 13px/1 var(--font-body); color: var(--ui-muted); }
 .wspin .wheel-streak span { color: #bdb8d2; }
-.wspin-pot { font-size: 24px; }
-.wspin-pot .coin-mark { width: .9em; height: .9em; }
 .wspin-x { position: absolute; z-index: 4; top: calc(8px + env(safe-area-inset-top)); right: 10px; width: 46px; height: 46px; border: 0; border-radius: 50%;
   background: rgba(255,255,255,.1); color: #fff; font: 400 28px/1 var(--font-body); cursor: pointer; }
-.wspin[data-state=spinning] .wspin-x { visibility: hidden; }
+.wspin[data-state=spinning] .wspin-x, .wspin[data-state=bonus-spin] .wspin-x { visibility: hidden; }
 
-.wspin-stage { position: relative; margin: 16px 0 6px; }
-.wspin .wheel { --wd: min(84vw, 52vh, 520px); transition: opacity .35s; }
-.wspin[data-state=won] .wheel { opacity: .42; }
-.wspin-glow { position: absolute; left: 50%; top: 50%; width: 170%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(255,211,110,.55), rgba(197,139,255,.22) 55%, transparent); opacity: .35; }
-.wspin.slow .wspin-glow { animation: wspin-beat .8s ease-in-out infinite; }
-@keyframes wspin-beat { 0%, 100% { opacity: .2; } 45% { opacity: .95; } }
-.wspin[data-tier="3"] .wspin-glow, .wspin[data-tier="4"] .wspin-glow { opacity: .8;
-  background: repeating-conic-gradient(rgba(255,211,110,.55) 0 7deg, transparent 7deg 20deg);
-  -webkit-mask: radial-gradient(closest-side, #000 45%, transparent); mask: radial-gradient(closest-side, #000 45%, transparent);
-  animation: wspin-rays 14s linear infinite; }
-@keyframes wspin-rays { to { transform: translate(-50%, -50%) rotate(360deg); } }
-.wheel-hit { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0; animation: wspin-hit .7s ease-in-out infinite; }
-@keyframes wspin-hit { 50% { opacity: .6; } }
+/* The stage: the camera (cam) holds the two wheels; the zoom to the inner wheel is a transform on it. */
+.wspin-stage { position: relative; width: 100%; height: min(92vw, 64vh, 640px); margin: 6px 0 4px; }
+.wspin-cam { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 1s cubic-bezier(.3,1.15,.4,1); }
+.wspin-cam > * { position: absolute; inset: 0; }
+.wspin-cam svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wspin-cam .wheel-disc { position: absolute; inset: 0; will-change: transform; }
+.wspin-glow { border-radius: 50%; pointer-events: none; inset: -34% !important;
+  background: radial-gradient(circle at 36% 30%, rgba(255,52,84,.4), transparent 46%), radial-gradient(circle at 64% 70%, rgba(58,128,255,.46), transparent 46%);
+  -webkit-mask: radial-gradient(closest-side, #000 45%, transparent); mask: radial-gradient(closest-side, #000 45%, transparent); }
+.wspin[data-state^=bonus] .wspin-glow { animation: wspin-breathe 1.6s ease-in-out infinite alternate; }
+@keyframes wspin-breathe { from { opacity: .55; } to { opacity: 1; } }
+.wspin-dim { border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .6s;
+  background: radial-gradient(closest-side, transparent 53%, rgba(12,11,17,.78) 53.5%); }
+.wspin[data-state^=bonus] .wspin-dim { opacity: 1; }
+.wspin-inner { visibility: hidden; pointer-events: none; }
+.wspin[data-state^=bonus] .wspin-inner { visibility: visible; }
+.wspin-shutter { pointer-events: none; }
+.wspin-shutter .blade { transition: transform .9s cubic-bezier(.6,0,.2,1); }
+.wspin[data-state^=bonus] .wspin-shutter .blade { transform: translate(170px, -300px) rotate(58deg); }
+.wspin-shutter .lock { transition: opacity .25s; }
+.wspin[data-state^=bonus] .wspin-shutter .lock { opacity: 0; }
+/* The pointer: at the rim; in BONUS it slides in through the BONUS slice to the inner wheel (--in, in px). */
+.wspin-pinway { pointer-events: none; transform: rotate(var(--p, 0deg)); filter: drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
+.wspin-pin { position: absolute; left: 50%; top: -3%; width: 5.4%; height: 7%; margin-left: -2.7%; transform-origin: 50% 15%; transition: transform .9s cubic-bezier(.6,0,.2,1);
+  background: #ffd36e; clip-path: polygon(12% 0, 88% 0, 100% 12%, 96% 26%, 58% 94%, 50% 100%, 42% 94%, 4% 26%, 0 12%); }
+.wspin[data-state^=bonus] .wspin-pin { transform: translateY(var(--in, 0px)); }
+.wspin-word { position: absolute; z-index: 4; left: 50%; top: 50%; margin: 0; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; white-space: nowrap;
+  font: 800 clamp(64px, 17vw, 150px)/1 var(--font-head); letter-spacing: -.03em; color: #f6f4fb; text-shadow: -5px 0 0 rgba(255,45,85,.85), 5px 0 0 rgba(25,227,255,.85), 0 4px 30px rgba(0,0,0,.6); }
+.wspin-word.on { animation: wspin-word 1.5s cubic-bezier(.2, 1.2, .3, 1) both; }
+@keyframes wspin-word { 0% { opacity: 0; transform: translate(-50%, -50%) scale(2.2); } 18%, 70% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.8); } }
+.wspin[data-state=spinning] .wspin-cam { transition-duration: 0s; }
 
-/* The win, on top of the wheel. */
-.wspin-prize { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 10px;
-  width: max-content; max-width: 92vw; text-align: center; text-shadow: 0 3px 14px rgba(0,0,0,.9); animation: wspin-pop .55s cubic-bezier(.2,1.6,.4,1) both; }
+/* The win, on top of the wheel (phone), or on the left (desktop). */
+.wspin-prize { position: absolute; z-index: 3; left: 50%; top: 50%; display: none; transform: translate(-50%, -50%); flex-direction: column; align-items: center; gap: 10px;
+  width: max-content; max-width: 92%; text-align: center; }
+.wspin-prize.on { display: flex; animation: wspin-pop .55s cubic-bezier(.2, 1.6, .4, 1) both; }
 @keyframes wspin-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(.2); } }
+.wspin-prize-in { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; border-radius: 24px; background: rgba(35,31,46,.94); box-shadow: 0 20px 60px rgba(0,0,0,.6); }
 .wspin-prize p { margin: 0; }
+.wspin-said { font: 800 18px/1 var(--font-head); }
 .wspin-big { display: flex; align-items: center; justify-content: center; gap: 10px; font: 800 52px/1.05 var(--font-head); color: #ffd36e; }
 .wspin-big b { font-variant-numeric: tabular-nums; }
-.wspin-mint { font: 800 15px/1 var(--font-head); color: #1b1300; background: #ffd36e; border-radius: 999px; padding: 6px 10px; letter-spacing: .02em; white-space: nowrap; }   /* a wheel card is always Mint 10 (20 Dec) */
+.wspin-mint { font: 800 15px/1 var(--font-head); color: #1b1300; background: #ffd36e; border-radius: 999px; padding: 6px 10px; letter-spacing: .02em; white-space: nowrap; }
 .wspin-coin { width: .85em; height: .85em; }
-.wspin[data-tier="1"] .wspin-big { font-size: 46px; }
-.wspin[data-tier="3"] .wspin-big { font-size: 56px; }
-.wspin[data-tier="4"] .wspin-big { font-size: 72px; }
 .wspin-jack { font: 800 40px/1 var(--font-head); letter-spacing: .08em; color: #fff; animation: wspin-jack .5s ease-in-out infinite alternate; }
 @keyframes wspin-jack { to { transform: scale(1.14); } }
 .wspin-card { display: block; line-height: 0; }
 .wspin-bonus { font: 800 20px/1.3 var(--font-head); }
+.wspin-fan { display: flex; justify-content: center; }
+.wspin-fan > span { flex: none; width: 110px; margin-left: -62px; }
+.wspin-fan > span:first-child { margin-left: 0; }
+.wspin[data-state=won] .wspin-cam { opacity: .42; transition: transform 1s cubic-bezier(.3,1.15,.4,1), opacity .35s; }
 
-.wspin-foot { display: flex; justify-content: center; gap: 12px; min-height: 58px; width: 100%; margin-top: 28px; }   /* room between the wheel and the buttons (Gandalf, 22 Dec) */
+.wspin-foot { display: flex; justify-content: center; gap: 12px; min-height: 58px; width: 100%; margin-top: 16px; }
 .wspin-foot .btn { min-width: 130px; }
 .wspin-go { min-width: 220px; font-size: 24px; letter-spacing: .08em; }
-.wspin-go { position: relative; }
-.wspin-go::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
-  box-shadow: 0 0 30px 8px var(--ui-accent); }
-.wspin[data-state=ready] .wspin-go::after { animation: wspin-ready 1.1s ease-in-out infinite; }
-@keyframes wspin-ready { 50% { opacity: .85; } }
 .wspin-go:disabled { opacity: .55; }
 .wspin-say { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
@@ -62,42 +84,25 @@ html.wspin-open { overflow: hidden; }
 .wp-flash { position: absolute; inset: 0; background: #fff1c4; opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .wspin, .wspin-prize, .wspin-jack, .wheel-hit, .wspin .wspin-glow, .wspin[data-state=ready] .wspin-go::after { animation: none; }
-  .wheel-hit { opacity: .4; }
+  .wspin, .wspin-prize.on, .wspin-jack, .wspin-glow, .wspin-word.on, .wspin[data-state=ready] .wspin-go::after { animation: none; }
+  .wspin-word.on { opacity: 0; }
 }
 
-/* Desktop (handoff 08, 22 Dec 2026): the Daily spin screen. Left column 488 px at 64 px in; the wheel 1240 px, its centre
-   1250 px from the left, cut off on the right and top and bottom; the pointer on the left (9 o'clock). Phones are unchanged. */
+/* Desktop: the Daily spin screen, the words on the left, the wheel on the right, the pointer on the left (9 o'clock). */
 @media (min-width: 1100px) {
   .wspin-wide { justify-content: flex-start; padding-left: 64px; overflow: hidden; }
-  .wspin-wide .wspin-col { width: 488px; max-width: none; align-items: flex-start; gap: 18px; align-self: center; }
-  .wspin-wide .wspin-col h2 { font-size: 32px; line-height: 1.1; }
-  .wspin-wide .wspin-stage { position: absolute; left: 630px; top: 50%; width: 1240px; height: 1240px; margin: -620px 0 0 0; }
-  .wspin-wide .wheel { --wd: 1240px; }
-  .wspin-wide .wheel-pin { left: calc(var(--wd) * -.025); top: 50%; width: calc(var(--wd) * .085); height: calc(var(--wd) * .1);
-    margin-top: calc(var(--wd) * -.05); transform: none; transform-origin: 50% 50%; clip-path: polygon(0 0, 100% 50%, 0 100%); }
-  .wspin-wide .wheel-hub { width: 68px; height: 68px; }
-  .wspin-wide .wheel-dim { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
-  .wspin-wide[data-state=won] .wheel { opacity: 1; }
+  .wspin-wide .wspin-col { position: static; width: 440px; max-width: none; align-items: flex-start; gap: 18px; align-self: center; }
+  .wspin-wide .wspin-title { font-size: clamp(44px, 4.6vw, 72px); line-height: .96; letter-spacing: -.03em; text-shadow: -3px 0 0 rgba(255,45,85,.85), 3px 0 0 rgba(25,227,255,.85); }
+  .wspin-wide .wspin-stage { position: absolute; left: 36%; right: 0; top: 0; bottom: 0; width: auto; height: auto; margin: 0; }
   .wspin-wide .wspin-x { top: 24px; right: 24px; }
-
-  /* The streak: one card, seven steps, the Duure packs on its right. */
-  .wspin-wide .wheel-streak { width: 100%; box-sizing: border-box; padding: 16px 20px; border-radius: 18px; background: var(--ui-panel); box-shadow: var(--sh-home); }
-  .wspin-wide .wheel-streak span { flex-basis: 100%; font: 400 14px/20px var(--font-body); color: var(--ui-support); }
-
-  /* The win: "You won", the prize, its packs, and the buttons, all on the left. */
-  .wspin-wide .wspin-prize { position: static; transform: none; width: auto; max-width: none; align-items: flex-start; text-align: left; gap: 12px; animation: wspin-prize-in .5s ease-out both; }
-  @keyframes wspin-prize-in { from { opacity: 0; transform: translateY(12px); } }
-  .wspin-wide .wspin-said { margin: 0; font: 800 20px/24px var(--font-head); color: var(--ui-text); }
+  .wspin-wide .wspin-tiles { justify-content: flex-start; }
+  .wspin-wide .wspin-prize { position: static; transform: none; width: 100%; max-width: none; align-items: flex-start; }
+  .wspin-wide .wspin-prize-in { align-items: flex-start; text-align: left; width: 100%; box-sizing: border-box; }
   .wspin-wide .wspin-big { justify-content: flex-start; font: 800 64px/1 var(--font-head); color: var(--ui-coin); letter-spacing: -.02em; }
-  .wspin-wide .wspin-fan { display: flex; align-items: flex-end; }
-  .wspin-wide .wspin-fan > span { flex: none; width: 150px; margin-left: -70px; }
-  .wspin-wide .wspin-fan > span:first-child { margin-left: 0; }
-
   .wspin-wide .wspin-foot { justify-content: flex-start; min-height: 0; margin-top: 8px; width: 100%; gap: 12px; }
   .wspin-wide .wspin-foot .btn { min-width: 0; }
   .wspin-wide .wspin-foot .btn.primary { flex: 1; height: 64px; font: 800 20px/1 var(--font-head); }
-  .wspin-wide .wspin-foot .btn.quiet { flex: none; width: 115px; height: 64px; border: 0; border-radius: 16px; background: var(--ui-btn-over-art); color: var(--ui-text); font: 700 15px/1 var(--font-head); }
-  .wspin-wide .wspin-go { height: 88px; width: 100%; min-width: 0; font: 800 26px/1 var(--font-head); }
+  .wspin-wide .wspin-home { flex: 0 0 32%; height: 64px; }
+  .wspin-wide .wspin-go { width: 100%; height: 64px; min-width: 0; font: 800 20px/1 var(--font-head); }
   .wspin-wide .wspin-bonus { font-size: 16px; }
 }

@@ -1,5 +1,6 @@
-/* Bench v2 Daily spin: the wheel itself (both sizes) and the panel on Home (js/app/wheel.js, wheel-face.js).
-   The full-screen show: wheel-show.css. Only transform and opacity move. */
+/* Bench v2 Daily spin: the wheel itself (both sizes) and the panel on Home (js/app/wheel.js, wheel-face.js, wheel-draw.js).
+   Sci-fi Home (23 Dec 2026): graphite slices, the closed shutter in the middle. The full-screen show: wheel-show.css.
+   Only transform and opacity move. Colours from css/mosjes-ui.css; the slice colours are in wheel-draw.js. */
 [data-wheel-box] { display: flex; flex-direction: column; }
 .dwheel { flex: 1; }
 .wheel-row { display: flex; align-items: center; gap: 18px; }
@@ -7,25 +8,14 @@
 
 /* contain: a turning square sticks out of its box; it must never make the page scroll. */
 .wheel { --wd: 150px; position: relative; flex: none; width: var(--wd); height: var(--wd); contain: layout; }
-.wheel-disc { position: absolute; inset: 0; border-radius: 50%; will-change: transform;
-  box-shadow: 0 0 0 calc(var(--wd) * .022) #ffd36e, 0 0 0 calc(var(--wd) * .034) #8a6a12, 0 14px 34px rgba(0,0,0,.5); }
-.wheel-disc::after { content: ""; position: absolute; inset: 1.5%; border-radius: 50%; pointer-events: none;
-  background: repeating-conic-gradient(from -1.1deg, rgba(255,255,255,.9) 0 2.2deg, transparent 2.2deg 12deg);
-  -webkit-mask: radial-gradient(farthest-side, transparent 93%, #000 94%); mask: radial-gradient(farthest-side, transparent 93%, #000 94%); }
-.wheel-cut { position: absolute; left: 50%; top: 0; width: 2px; height: 50%; margin-left: -1px; transform-origin: 50% 100%;
-  transform: rotate(var(--a)); background: rgba(255,255,255,.28); }
-.wheel-l { position: absolute; left: 50%; top: 50%; white-space: nowrap;
-  transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(var(--wd) * -0.325)) rotate(-90deg);
-  font: 800 calc(var(--wd) * .056)/1 var(--font-head); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
-.wheel-l.thin { font-size: calc(var(--wd) * .038); }
-/* Labels on the left half would read upside down: turn them round in place so they read upright. */
-.wheel-l.flip { transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(var(--wd) * -0.325)) rotate(-90deg) rotate(180deg); }
-.wheel-l.l-jackpot { color: #2a1c00; text-shadow: none; }
-.wheel-hub { position: absolute; left: 50%; top: 50%; width: 20%; height: 20%; transform: translate(-50%, -50%); border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff3c4, #ffd36e 45%, #a97b10); box-shadow: 0 3px 10px rgba(0,0,0,.55); }
-.wheel-pin { position: absolute; z-index: 2; left: 50%; top: calc(var(--wd) * -0.045); width: calc(var(--wd) * .11); height: calc(var(--wd) * .14);
-  transform: translateX(-50%); transform-origin: 50% 20%; background: #fff; clip-path: polygon(0 0, 100% 0, 50% 100%);
-  filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+.wheel-disc, .wheel-cover { position: absolute; inset: 0; border-radius: 50%; will-change: transform; }
+.wheel-disc svg, .wheel-cover svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wheel-cover { pointer-events: none; }
+/* The middle: only the closed shutter (BONUS is behind it; not drawn until BONUS). */
+.wheel-hub { position: absolute; left: 50%; top: 50%; width: 9%; height: 9%; transform: translate(-50%, -50%); border-radius: 50%; opacity: 0; }
+.wheel-pin { position: absolute; z-index: 2; left: 50%; top: calc(var(--wd) * -0.03); width: calc(var(--wd) * .054); height: calc(var(--wd) * .07);
+  transform: translateX(-50%); transform-origin: 50% 20%; background: #ffd36e; clip-path: polygon(12% 0, 88% 0, 100% 12%, 96% 26%, 58% 94%, 50% 100%, 42% 94%, 4% 26%, 0 12%);
+  filter: drop-shadow(0 0 10px rgba(255,211,110,.5)) drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
 
 /* The shared jackpot's amount. */
 .wheel-pot, .wspin-pot { display: flex; align-items: center; gap: 6px; margin: 0; font: 700 14px/1 var(--font-head); color: #ffd36e; white-space: nowrap; }

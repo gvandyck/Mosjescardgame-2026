@@ -142,7 +142,7 @@ describe('the reasons, with the game’s own buttons', () => {
     Save.changeMe((p: any) => { ctx.MosjesRewards.give(p, 'win', false, L.day(NOW)); });
     Save.changeMe((p: any) => { ctx.MosjesRewards.give(p, 'win', false, L.day(NOW), 'auto'); });
     const prize = ctx.MosjesWheelRules.PRIZES.find((x: any) => x.kind === 'coins');
-    Save.changeMe((p: any) => { ctx.MosjesWheel.give(p, prize, L.day(NOW)); });
+    Save.changeMe((p: any) => { ctx.MosjesWheel.give(p, { prize, inner: { prize: null } }, L.day(NOW)); });
     expect(by()).toMatchObject({ win: 200, auto: 200, spin: prize.coins });
     const coert: any = { name: 'Coert', createdAt: 0, coins: 60, stats: {} };
     const given = ctx.MosjesGifts.apply(coert);
