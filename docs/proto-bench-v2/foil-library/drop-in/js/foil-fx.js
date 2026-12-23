@@ -24,6 +24,8 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+11.7;
 vec3 art(vec2 u){return texture2D(uTex,clamp(u,.002,.998)*uK+uO).rgb;}
 float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
 float md(vec2 u){vec2 d=(u-uM)*vec2(1,uR);return length(d);}
+/* the clean spot at the pointer: a long bell-shaped fade, so you never see a circle (Gandalf, 23 Dec) */
+float calm(vec2 u){float d=md(u)/.27;return exp(-d*d)*uH;}
 vec3 fire(float x){x=clamp(x,0.,1.);return vec3(smoothstep(0.,.45,x),smoothstep(.22,.8,x)*.92,smoothstep(.65,1.,x)*.8);}
 float sparks(vec2 u,float n,float sp){vec2 q=u*vec2(n,n*uR*.55);q.y+=uT*sp;q.x+=sin(q.y*1.3+uT)*.25;vec2 c=floor(q),r=h22(c);
   float on=step(.62,h2(c+3.1));vec2 d=(fract(q)-.2-.6*r)*vec2(1.,.55);return on*smoothstep(.075,.0,length(d))*(.55+.45*sin(uT*7.+r.x*40.));}
@@ -66,7 +68,7 @@ float sparks(vec2 u,float n,float sp){vec2 q=u*vec2(n,n*uR*.55);q.y+=uT*sp;q.x+=
   /* the art is the base (Gandalf, 23 Dec: "can't see the actual card art"); the code only lights up in the falling trails */
   vec3 base=art(u)*mix(1.,.6,min(1.,uS));
   vec3 m=tint*gl*(.1+1.05*pow(r,1.7))*(.6+.6*l)*uS*1.75+vec3(.75,1.,.85)*gl*head*uS*1.7;m*=mix(1.,.45,smoothstep(.5,.68,u.y));   /* softer behind the card text */
-  float lens=smoothstep(.26,.1,md(u)+(fbm(u*9.+uT*.4)-.5)*.1)*uH;
+  float lens=calm(u);
   vec3 o=1.-(1.-base)*(1.-min(m,1.));gl_FragColor=vec4(mix(o,art(u),lens),1.);}`,
 
     /* ripple */
@@ -86,9 +88,9 @@ float sparks(vec2 u,float n,float sp){vec2 q=u*vec2(n,n*uR*.55);q.y+=uT*sp;q.x+=
   vec3 a=pow(art(q),vec3(.9));float bay=b8(g),lv=3.;
   vec3 c=clamp(floor(a*lv+bay)/lv,0.,1.);c=mix(vec3(.055,.03,.11),vec3(1.,.97,.92),c);
   float n=fbm(q*vec2(2.6,2.6*uR)+vec2(uT*.11,-uT*.07))+.22*sin(uT*.31+6.*ns(vec2(uT*.13,3.)));
-  float open=smoothstep(.40,.64,n)+smoothstep(.36,.1,md(q))*uH*1.2;
+  float open=smoothstep(.40,.64,n);
   float dots=step(open*1.08,bay+.02);   /* 1 = dots here, 0 = the clean art */
-  gl_FragColor=vec4(mix(art(u),c,dots*min(1.,.42+.5*uS)),1.);}`
+  gl_FragColor=vec4(mix(art(u),c,dots*min(1.,.42+.5*uS)*(1.-calm(u))),1.);}`
   };
 
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');

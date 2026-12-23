@@ -24,9 +24,9 @@
 
 /* The pointer calms the wave (Gandalf, 23 Dec): around the mouse the copy fades out, so the straight art shows there.
    js/holo.js sets --mx / --my (where) and --o (0..1): the calm spot grows in, follows, and closes again by itself. */
-:root { --gf-calm: 5em; --gf-calm-edge: 7.5em; }   /* clear middle, end of the soft edge; a card is 27.5em wide */
+:root { --gf-calm: 13em; }   /* how far the fade reaches; a card is 27.5em wide. Many small steps, so no circle shows (Gandalf, 23 Dec) */
 .holo-3d.live .mc.fin-golfje .art .gf {
-  --gf-spot: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), transparent calc(var(--o, 0) * var(--gf-calm)), #000 calc(var(--o, 0) * var(--gf-calm-edge) + .01em));
+  --gf-spot: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0,0,0,0) calc(var(--o, 0) * var(--gf-calm) * 0), rgba(0,0,0,0.05) calc(var(--o, 0) * var(--gf-calm) * 0.12), rgba(0,0,0,0.18) calc(var(--o, 0) * var(--gf-calm) * 0.24), rgba(0,0,0,0.37) calc(var(--o, 0) * var(--gf-calm) * 0.36), rgba(0,0,0,0.57) calc(var(--o, 0) * var(--gf-calm) * 0.48), rgba(0,0,0,0.74) calc(var(--o, 0) * var(--gf-calm) * 0.6), rgba(0,0,0,0.87) calc(var(--o, 0) * var(--gf-calm) * 0.72), rgba(0,0,0,0.96) calc(var(--o, 0) * var(--gf-calm) * 0.86), rgba(0,0,0,1) calc(var(--o, 0) * var(--gf-calm) * 1 + .01em));
   -webkit-mask-image: var(--gf-spot); mask-image: var(--gf-spot); }
 
 /* foil-shimmer (.mc.shim) puts a moving sheen on cards in a grid: Golfje has no sheen, it only bends */
