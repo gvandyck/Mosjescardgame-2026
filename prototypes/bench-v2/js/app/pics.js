@@ -14,6 +14,18 @@
   /* Every playmat has its own picture, 2800 x 816 (30 mats, 23 Dec; docs/proto-bench-v2/mats-and-levels). A mat is only worn or sold
      once it is also in sinks-config.js. Write the full path here: tools/build-hosting.cjs copies only the files it finds by name. */
   const MAT_ART = {
+    /* Every art file named here literally, so the hosting build copies it (level-track mats). */
+    'mat-burning-sky': 'assets/mat-art/mat-burning-sky.webp',
+    'mat-dragon-waves': 'assets/mat-art/mat-dragon-waves.webp',
+    'mat-fire-swirl': 'assets/mat-art/mat-fire-swirl.webp',
+    'mat-glowing-sea': 'assets/mat-art/mat-glowing-sea.webp',
+    'mat-leaf-dragon': 'assets/mat-art/mat-leaf-dragon.webp',
+    'mat-lightning': 'assets/mat-art/mat-lightning.webp',
+    'mat-red-skyline': 'assets/mat-art/mat-red-skyline.webp',
+    'mat-red-tree': 'assets/mat-art/mat-red-tree.webp',
+    'mat-roots': 'assets/mat-art/mat-roots.webp',
+    'mat-snow-valley': 'assets/mat-art/mat-snow-valley.webp',
+    'mat-star-valley': 'assets/mat-art/mat-star-valley.webp',
     'mat-arcade': 'assets/mat-art/mat-arcade.webp',
     'mat-bank': 'assets/mat-art/mat-bank.webp',
     'mat-box': 'assets/mat-art/mat-box.webp',
