@@ -128,7 +128,7 @@ button.lvl-up-mat[hidden] { display: none; }
 
 /* The strip: the scroll box, one row of levels on a thin line */
 .lvr-strip { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.lvr-track { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; scroll-snap-type: x mandatory; padding: 14px 8px 10px; border-radius: 22px; background: var(--ui-panel); }
+.lvr-track { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; scroll-snap-type: x mandatory; padding: 14px 8px 10px; border-radius: 22px; background: transparent; }
 .lvr-track::-webkit-scrollbar { display: none; }
 .lvr-track:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 3px; }
 .lvr-line { position: relative; display: flex; align-items: flex-start; width: max-content; margin: 0; padding: 0; list-style: none; }
@@ -137,14 +137,14 @@ button.lvl-up-mat[hidden] { display: none; }
 /* One level: the icon, the level number under it */
 .lvr-item { position: relative; flex: none; width: 56px; display: flex; flex-direction: column; align-items: center; gap: 6px; scroll-snap-align: center; }
 .lvr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.lvr-tile { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 48px; height: 48px; border-radius: 14px; overflow: hidden; background: var(--ui-panel-strong); color: var(--ui-text); font: 800 11px/1 var(--font-head); font-variant-numeric: tabular-nums; }
+.lvr-tile { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 48px; height: 48px; border-radius: 14px; overflow: hidden; background: transparent; color: var(--ui-text); font: 800 11px/1 var(--font-head); font-variant-numeric: tabular-nums; }
 .lvr-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .lvr-tile b { position: relative; z-index: 1; }
 .lvr-ico { width: 18px; height: 18px; }
 .lvr-coins { color: var(--road-trader); }
 .lvr-packs { color: var(--ui-accent-2); }
-.lvr-speed { background: var(--ui-panel-strong); color: var(--xp); font: 800 13px/1 var(--font-head); }
-.lvr-soon { background: var(--ui-panel); }
+.lvr-speed { background: transparent; color: var(--xp); font: 800 13px/1 var(--font-head); }
+.lvr-soon { background: transparent; }
 .lvr-dot { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--ui-muted); }
 .lvr-tag { position: absolute; z-index: 2; left: 50%; bottom: 3px; transform: translateX(-50%); padding: 2px 4px; border-radius: 6px; background: rgba(12, 11, 17, .72); color: var(--ui-text); font: 800 8px/1 var(--font-head); white-space: nowrap; }
 .lvr-num { font: 700 10px/1 var(--font-head); color: var(--ui-muted); font-variant-numeric: tabular-nums; }
@@ -169,9 +169,13 @@ button.lvl-up-mat[hidden] { display: none; }
 
 /* 23 Dec (Gandalf, 2000px desktop): the strip is roughly twice as big on desktop: bigger tiles, more space, bigger numbers. Phone unchanged. */
 @media (min-width: 720px) {
-  .lvr-track { padding: 22px 10px 16px; }
-  .lvr-line::before { top: 47px; height: 3px; }
-  .lvr-item { width: 104px; gap: 10px; }
+  .lvr-track { padding: 22px 18px 16px; }
+  .lvr-line::before { display: none; }
+  .lvr-item { width: 128px; gap: 10px; }
+  /* the bar between two levels: filled once you have reached the level on its left */
+  .lvr-item::after { content: ""; position: absolute; z-index: 0; top: 45px; left: calc(50% + 50px); width: calc(100% - 100px); height: 6px; border-radius: 3px; background: var(--ui-panel-strong); }
+  .lvr-item.lvr-got::after { background: var(--xp); }
+  .lvr-item:last-child::after { display: none; }
   .lvr-tile { width: 96px; height: 96px; gap: 4px; border-radius: 22px; font: 800 20px/1 var(--font-head); }
   .lvr-ico { width: 34px; height: 34px; }
   .lvr-speed { font: 800 26px/1 var(--font-head); }
