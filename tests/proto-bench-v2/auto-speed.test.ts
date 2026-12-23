@@ -1,0 +1,156 @@
+// The Auto opener's speeds (23 Dec 2026, js/app/auto-speed.js): Now, 1.25x and 1.5x are free; 2x comes with level 40, 2.5x with
+// level 45, 3x with level 50, paid by the reward track (js/app/level-reward.js) once, into p.autoSpeeds. Old saves (no field) load.
+// Real browser files in a vm, like level-reward.test.ts. Playmat art is a stub here.
+import { describe, it, expect, beforeEach } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
+const FILES = ['js/app/sinks-config.js', 'js/app/ledger.js', 'js/app/level-rules.js', 'js/app/level-xp.js', 'js/app/level-track-config.js',
+  'js/app/level-reward.js', 'js/app/level.js', 'js/app/auto-speed.js'];
+const ctx: any = vm.createContext({ console, Date, Math, JSON, Intl, location: { search: '' }, setTimeout });
+ctx.window = ctx; ctx.globalThis = ctx;
+FILES.forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
+const { MosjesLevel: V, MosjesLevelRules: R, MosjesLevelReward: Rw, MosjesAutoSpeed: A } = ctx;
+
+/* Stubs for the parts other chats build (art and the flex shop). */
+ctx.MosjesPics = { matReady: () => true, art: (id: string) => 'assets/mat-art/' + id + '.webp' };
+ctx.MosjesFlexShop = {
+  has: (p: any, id: string) => !!(p.flex && p.flex.own && p.flex.own[id]),
+  grant(p: any, id: string) { p.flex = p.flex || {}; p.flex.own = p.flex.own || {}; if (p.flex.own[id]) return false; p.flex.own[id] = 1; return true; }
+};
+/* A device store for the picked speed (localStorage in the browser). */
+const store: Record<string, string> = {};
+ctx.localStorage = { getItem: (k: string) => (k in store ? store[k] : null), setItem: (k: string, v: string) => { store[k] = String(v); } };
+
+const player = (o: any = {}): any => Object.assign({ coins: 100, packs: {}, daily: {}, stats: {}, slabs: [], copies: {}, collection: {} }, o);
+const total = (level: number) => { let t = 0; for (let l = 1; l < level; l++) t += R.need(l); return t; };
+const setXp = (p: any, t: number, extra: any = {}) => { p.xp = Object.assign({ total: t, road: { duelist: 0, trader: 0, collector: 0 }, rewarded: 1, seen: 1, firsts: {} }, extra); };
+
+beforeEach(() => { Object.keys(store).forEach((k) => delete store[k]); });
+
+describe('the six speeds', () => {
+  it('Now, 1.25x, 1.5x, 2x, 2.5x, 3x, with the multipliers, Now first', () => {
+    expect(A.LIST.map((s: any) => s.id)).toEqual(['now', '1.25x', '1.5x', '2x', '2.5x', '3x']);
+    expect(A.LIST.map((s: any) => s.mult)).toEqual([1, 1.25, 1.5, 2, 2.5, 3]);
+  });
+  it('the three big ones sit on the track at levels 40, 45 and 50; the other three are free from level 1', () => {
+    expect(A.levelOf('now')).toBe(1);
+    expect(A.levelOf('1.25x')).toBe(1);
+    expect(A.levelOf('1.5x')).toBe(1);
+    expect(A.levelOf('2x')).toBe(40);
+    expect(A.levelOf('2.5x')).toBe(45);
+    expect(A.levelOf('3x')).toBe(50);
+    expect(A.levelOf('4x')).toBeNull();
+    const t = ctx.MosjesSinks.levelTrack as any[];
+    expect(t.filter((e) => e.speed).map((e) => [e.level, e.speed])).toEqual([[40, '2x'], [45, '2.5x'], [50, '3x']]);
+  });
+  it('the level-40, 45 and 50 rewards keep what they gave (4 packs, a playmat, a playmat and 5 packs)', () => {
+    const t = ctx.MosjesSinks.levelTrack as any[];
+    expect(t.find((e) => e.level === 40)).toMatchObject({ packs: 4, speed: '2x' });
+    expect(t.find((e) => e.level === 45)).toMatchObject({ mat: 'mat-night-wave', speed: '2.5x' });
+    expect(t.find((e) => e.level === 50)).toMatchObject({ mat: 'mat-overgrown-city', packs: 5, speed: '3x' });
+  });
+});
+
+describe('the speeds unlock at the right levels', () => {
+  it('a new player has only the free speeds', () => {
+    const p = player();
+    setXp(p, total(1));
+    V.settle(p);
+    expect(A.unlocked(p)).toEqual(['now', '1.25x', '1.5x']);
+  });
+  it('2x at level 40, not at 39; 2.5x at 45; 3x at 50', () => {
+    const at = (level: number) => { const p = player(); setXp(p, total(level)); V.settle(p); return A.unlocked(p); };
+    expect(at(39)).not.toContain('2x');
+    expect(at(40)).toContain('2x');
+    expect(at(44)).not.toContain('2.5x');
+    expect(at(45)).toContain('2.5x');
+    expect(at(49)).not.toContain('3x');
+    expect(at(50)).toEqual(['now', '1.25x', '1.5x', '2x', '2.5x', '3x']);
+  });
+  it('paid once: a second pass changes nothing, and the field keeps each speed once', () => {
+    const p = player();
+    setXp(p, total(50) + 1);
+    V.settle(p);
+    V.settle(p);
+    expect(p.autoSpeeds.slice().sort()).toEqual(['2.5x', '2x', '3x']);
+    expect(p.autoSpeeds.length).toBe(3);
+  });
+  it('a player who jumps straight to level 45 gets 2x and 2.5x in one go, not 3x', () => {
+    const p = player();
+    setXp(p, total(45));
+    V.settle(p);
+    expect(p.autoSpeeds.slice().sort()).toEqual(['2.5x', '2x']);
+  });
+  it('the speed stays unlocked after a reload (the save is plain data)', () => {
+    const p = player();
+    setXp(p, total(40));
+    V.settle(p);
+    const reloaded = JSON.parse(JSON.stringify(p));
+    expect(A.unlocked(reloaded)).toContain('2x');
+    expect(A.mult(reloaded)).toBe(1);   // picked nothing: Now
+  });
+});
+
+describe('old saves load', () => {
+  it('a save with no autoSpeeds field gives the free speeds, and Now by default', () => {
+    const old = player({ xp: { total: total(12), road: { duelist: 0, trader: 0, collector: 0 }, rewarded: 12, seen: 12, firsts: {}, given: {} } });
+    expect(old.autoSpeeds).toBeUndefined();
+    expect(A.unlocked(old)).toEqual(['now', '1.25x', '1.5x']);
+    expect(A.current(old)).toBe('now');
+    expect(A.mult(old)).toBe(1);
+  });
+  it('an old save at level 40 that never had the field gets the 2x on its next pay (catch-up, once)', () => {
+    const old = player({ xp: { total: total(40), road: { duelist: 0, trader: 0, collector: 0 }, rewarded: 40, seen: 40, firsts: {} } });
+    V.settle(old);
+    expect(old.autoSpeeds).toEqual(['2x']);
+    V.settle(old);
+    expect(old.autoSpeeds).toEqual(['2x']);
+  });
+  it('null save: free speeds only, no crash', () => {
+    expect(A.unlocked(null)).toEqual(['now', '1.25x', '1.5x']);
+    expect(A.mult(null)).toBe(1);
+  });
+});
+
+describe('the pick', () => {
+  it('a locked pick falls back to Now; an unlocked pick is used', () => {
+    const p = player();
+    setXp(p, total(10));
+    V.settle(p);
+    A.setChosen('2x');
+    expect(A.chosen()).toBe('2x');
+    expect(A.current(p)).toBe('now');
+    expect(A.mult(p)).toBe(1);
+    A.setChosen('1.5x');
+    expect(A.current(p)).toBe('1.5x');
+    expect(A.mult(p)).toBe(1.5);
+  });
+  it('an unknown id is not stored', () => {
+    A.setChosen('9x');
+    expect(A.chosen()).toBe('now');
+  });
+  it('2x works once unlocked at level 40', () => {
+    const p = player();
+    setXp(p, total(40));
+    V.settle(p);
+    A.setChosen('2x');
+    expect(A.mult(p)).toBe(2);
+  });
+});
+
+describe('the track text', () => {
+  it('a line with several rewards reads with " + ": level 40 and 50', () => {
+    const t = ctx.MosjesSinks.levelTrack as any[];
+    expect(Rw.label(t.find((e) => e.level === 40))).toBe('4 Duure packs + Auto opener 2x');
+    expect(Rw.label(t.find((e) => e.level === 50))).toBe('Overgrown City + 5 Duure packs + Auto opener 3x');
+    expect(Rw.label(t.find((e) => e.level === 6))).toBe('500 coins');
+  });
+  it('the next line above you names the speed', () => {
+    const p = player();
+    setXp(p, total(39));
+    expect(Rw.next(p)).toEqual({ level: 40, text: 'Level 40: 4 Duure packs + Auto opener 2x' });
+  });
+});
