@@ -36,7 +36,7 @@
     const holes = Array.from({ length: slots }, (_, i) => {
       const s = list[i], at = i < 9 ? [Math.floor(i / 3) + 1, i % 3 + 1] : [i - 8, 4];
       const cls = 'vf-hole' + (o.rented && i >= 9 ? ' rent' : ''), style = ' style="grid-area:' + at[0] + '/' + at[1] + '"';
-      if (s) return '<button class="' + cls + ' vf-slab"' + style + ' ' + o.attr(s, i) + ' aria-label="' + label(s) + '">' + S().slab(s, { width: 'var(--vf-w)' }) + '</button>';
+      if (s) return '<button class="' + cls + ' vf-slab"' + style + ' ' + o.attr(s, i) + ' aria-label="' + label(s) + '">' + S().slab(s, { width: 'var(--vf-w)', comets: true }) + '</button>';   /* the comets fly here too, like in the row of 3 */
       return o.own ? '<button class="' + cls + ' vf-empty"' + style + ' data-pf="pick" aria-label="Empty spot: choose slabs">+</button>' : '<div class="' + cls + '"' + style + '></div>';
     }).join('');
     return '<div class="vf-wrap"><section class="vf' + (slots === 12 ? ' c4' : '') + '" aria-label="' + o.aria + '"><div class="vf-mat">' + holes + '</div>' +

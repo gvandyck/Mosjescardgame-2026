@@ -193,3 +193,25 @@ for (const [name, viewport, mobile] of SIZES) {
     });
   });
 }
+
+/* "komeet werkt niet in slab case" (23 Dec): the case drew its slabs as a list, so the comets stood still there. */
+for (const [name, viewport, mobile] of SIZES) {
+  test('the comets fly in the display case · ' + name, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile });
+    const page = await ctx.newPage();
+    await seed(page, { flex: { own: { 'vitrine-6': 1 } } });
+    await page.evaluate(async () => {
+      await window.MosjesCometStore.grant(1);
+      await window.MosjesComets.load(true);
+      window.MosjesSave.changeMe((p) => { p.slabVault = Object.assign({}, p.slabVault, { profile: ['sl0', 'sl1', 'sl2', 'sl3', 'sl4', 'sl5'], comets: ['sl4'] }); });
+    });
+    await page.reload();
+    await page.locator('.mk-confirm.cmt-pop [data-c=no]').click({ timeout: 2000 }).catch(() => {});   // the "you got a boost" message
+    await expect(page.locator('#screen .vf .vf-slab .cmt-run:not(.still) s')).toHaveCount(mobile ? 36 : 72);
+    await page.evaluate(() => { document.documentElement.dataset.anim = 'normal'; });
+    expect(await page.locator('#screen .vf .cmt-run s.a.h').evaluate((el) => getComputedStyle(el).animationName)).toContain('cmt-a');
+    await page.waitForTimeout(2500);
+    if (process.env.SHOT_DIR) await page.locator('#screen .vf').screenshot({ path: process.env.SHOT_DIR + '/case-comets-' + name + '.png' });
+    await ctx.close();
+  });
+}
