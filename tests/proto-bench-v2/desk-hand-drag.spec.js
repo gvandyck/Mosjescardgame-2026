@@ -72,16 +72,17 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
       await expect(page.locator('#app .dcard[data-uid="h0"]')).not.toHaveClass(/dragsrc/);
     });
 
-    test('Energy does not drag; a plain click still opens the pop-up', async ({ page }) => {
+    test('a dropped Energy off a Mosje does nothing; a plain click still opens the pop-up', async ({ page }) => {
       await setup(page);
       const before = await state(page);
       const e = await centre(page.locator('#app .dcard[data-uid="h1"]'));
       await page.mouse.move(e.x, e.y);
       await page.mouse.down();
       await page.mouse.move(w / 2, h * 0.3, { steps: 8 });
-      await expect(page.locator('#app .ddrag')).toHaveCount(0);
-      await page.mouse.up();
+      await expect(page.locator('#app .ddrag')).toHaveCount(1);   // Energy drags now (desk-energy-drag.spec.js)
+      await page.mouse.up();                                       // ...but the VS line is no Mosje: nothing changes, a hint
       expect(await state(page)).toEqual(before);
+      await expect(page.locator('#toast')).toHaveText('Drop Energy on one of your Mosjes');
       await page.keyboard.press('Escape');
       const m = await centre(page.locator('#app .dcard[data-uid="h0"]'));
       await page.mouse.move(m.x, m.y);

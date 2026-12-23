@@ -120,9 +120,11 @@ html[data-anim=off] .dcard { transition: none; }
 #app.desk .dcard.dragsrc { opacity: .25; }
 #app.dragging, #app.dragging * { cursor: grabbing; }
 #app .ddrag { position: fixed; z-index: 60; pointer-events: none; --hw: 230px;
-  transform: translate(-50%, -55%) scale(calc(var(--k, 1) * 1.05)) rotate(-3deg); }
+  transform: translate(calc(-50% + var(--dx, 0px)), calc(-55% + var(--dy, 0px))) scale(calc(var(--k, 1) * 1.05)) rotate(-3deg); }
 #app .ddrag .mc { box-shadow: 0 24px 48px rgba(0,0,0,.6); }
-#app .ddrag.back { transition: translate var(--dur-lift) var(--ease-out), opacity var(--dur-lift) var(--ease-out); opacity: .6; }
+/* The glide back to the hand: transform and opacity only (--dx / --dy set by js/ui/desk-drag.js). */
+#app .ddrag.back { transition: transform var(--dur-lift) var(--ease-out), opacity var(--dur-lift) var(--ease-out); opacity: .6; }
+@media (prefers-reduced-motion: reduce) { #app .ddrag.back { transition: none; } }
 /* An empty slot it may go to: the same pulsing mint light as a target; brighter while the card is over it. */
 #app.desk .tile.empty.target { border-color: transparent; color: var(--ui-accent); background: color-mix(in srgb, var(--ui-accent) 8%, transparent); box-shadow: var(--light-target); animation: pulse 1.4s ease-in-out infinite; }
 #app.desk .tile.empty.target.over { background: color-mix(in srgb, var(--ui-accent) 24%, transparent); }
@@ -166,6 +168,12 @@ html[data-anim=off] #app.desk .tile.empty.target { animation: none; }
 #app.desk .tile.them { --side: var(--side-them); }
 #app.desk .tile:not(.active, .empty, .target, .dim),
 #app.desk .stage:not(:has(.tile.target)) .dplacecard .mc { box-shadow: var(--light-card), var(--card-lift); }
+/* Energy dragged from the hand (js/ui/desk-drag.js): your Mosjes it may attach to get a soft glow (no border, no pulse);
+   the one under the pointer swells a little. Transform and opacity only; still with reduced motion or Animations off. */
+#app.desk .tile.attach { box-shadow: var(--light-you); transition: transform var(--dur-lift) var(--ease-out), opacity var(--dur-lift) var(--ease-out); }
+#app.desk .tile.attach.over { transform: scale(1.04); }
+@media (prefers-reduced-motion: reduce) { #app.desk .tile.attach, #app.desk .tile.attach.over { transition: none; transform: none; } }
+html[data-anim=off] #app.desk .tile.attach, html[data-anim=off] #app.desk .tile.attach.over { transition: none; transform: none; }
 
 /* choosing a target */
 @keyframes pulse-mat { 50% { box-shadow: 0 0 1em color-mix(in srgb, var(--side) 76%, transparent), 0 0 2.4em .3em color-mix(in srgb, var(--side) 52%, transparent); } }
