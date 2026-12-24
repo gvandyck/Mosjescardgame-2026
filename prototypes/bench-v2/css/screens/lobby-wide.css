@@ -72,14 +72,14 @@
   .hm-show > .hm-card-title { position: absolute; top: var(--home-pad, 24px); left: var(--home-pad, 24px); z-index: 1; }
   .hm-show > .hm-grade-bar { position: absolute; left: var(--home-pad, 24px); right: var(--home-pad, 24px); bottom: var(--home-pad, 24px); z-index: 1; }
   .hm-slab { align-self: center; margin: auto 0; padding: 0; border: 0; background: none; cursor: pointer; color: inherit; border-radius: 24px; }
-  /* The blue and red glow behind the card: two blurred shapes that fill the whole box. It was a box-shadow, which CSS never
-     paints inside the box, so a tilted card uncovered a dark rectangle the shape of the button (24 Dec 2026). */
-  .hm-slab::before, .hm-slab::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 24px; pointer-events: none; filter: blur(30px); }
-  .hm-slab::before { background: rgba(60,170,255,.26); translate: -18px 0; }
-  .hm-slab::after { background: rgba(255,60,130,.22); translate: 18px 0; }
-  /* The dark drop shadow belongs to the card, so it tilts with it. It is a box-shadow, not a filter: Chrome clips a filtered,
-     3D-tilted layer to its own box, which cut the shadow off in a dark hard edge under and beside the card (24 Dec 2026). */
-  .hm-slab .holo-3d { border-radius: 22px; box-shadow: 0 28px 40px -6px rgba(0,0,0,.5); }
+  /* No big glow behind the card (Gandalf, 24 Dec 2026). A grade-10 slab's frame carried a pink and blue glow (--slab-glow-10,
+     36px and 90px) and a 40px dark drop shadow, which made the big halo and the red/blue wash. The frame keeps its glossy
+     highlights and drops the big outer shadows. The card keeps only the small black back-glow the battle caption uses. It is a
+     box-shadow on the card, so it tilts with it. */
+  .hm-slab .mslab:not(.wv) { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.85), inset 0 0 0 2px rgba(170,236,255,.16), inset 0 0 0 calc(var(--slab-pad) * .5) rgba(255,255,255,.07),
+    inset 0 -14px 24px rgba(160,230,255,.14), 0 0 0 1px rgba(150,230,255,.1); }
+  .hm-slab .mslab.wv { box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 calc(var(--slab-pad) * .5) rgba(255,255,255,.05); }
+  .hm-slab .holo-3d { border-radius: 22px; box-shadow: 0 0 22px rgba(0,0,0,.5); }
   .hm-grade-bar { display: flex; align-items: center; gap: 12px; min-height: 64px; box-sizing: border-box; padding: 9px 9px 9px 16px; border-radius: 18px;
     background: rgba(255,255,255,.14); color: var(--ui-text); font: 700 15px/20px var(--font-head); }
   .hm-grade-text { flex: 1; }
