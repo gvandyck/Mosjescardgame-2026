@@ -14,6 +14,15 @@
   /* Enough HP to take n damage, with what already lands at the end of the turn. */
   const survives = (m, n) => hpLeft(m) - (m.endDamage || 0) > n;
 
+  /* Dubbele Dosis: what a perfect roll adds to this attack, a Knock Out counting as 60 damage. */
+  B.dosisGain = function (s, p, att) {
+    const act = s.players[p].active, def = s.players[E.other(p)].active;
+    const d = E.diceOf(act, att.atk);
+    if (!d.per && !d.atLeast) return 20;   // Scroll Gokken, Over Alle Daken: a sure hit is worth a spare Energy
+    const sure = Object.assign({}, s, { players: s.players.map((pl, i) => (i === p ? Object.assign({}, pl, { dosisOn: s.turn }) : pl)) });
+    const v = (st) => { const o = B.outlook(st, p, act, def, att.index); return o.dmg + 60 * o.ko; };
+    return v(sure) - v(s);
+  };
   /* Bong Hit Demolition: the Energy or tool they miss most. An Energy of their Active counts for the damage it stops next turn. */
   B.stripPick = function (s, p, ts) {
     const q = E.other(p), opp = s.players[q], act = s.players[p].active, now = act ? B.threat(s, p, act) : 0, all = [];
@@ -61,7 +70,7 @@
       case 'broodje-doner': { const t = most(ts, (m) => m.damage); return t.damage >= 30 ? { target: t.uid } : null; }
       case 'chefs-special': return healed(s, p, ts, () => 30);
       case 'dikke-taks': return E.mosjesOf(opp).length >= 2 || E.mosjesOf(opp).some((m) => hpLeft(m) <= E.DIKKE_TAKS_N) ? {} : null;
-      case 'dubbele-dosis': { const d = att && E.diceOf(act, att.atk); return d && !d.combo && !d.reveal ? {} : null; }
+      case 'dubbele-dosis': { const d = att && E.diceOf(act, att.atk); return d && !d.combo && !d.reveal && B.dosisGain(s, p, att) >= 20 ? {} : null; }
       /* 9 Dec set cards */
       case 'magicprompt': return {};
       case 'zwoele-ming-power': return pl.deck.some((x) => E.def(x).kind === 'place') && !pl.hand.some((x) => E.def(x).kind === 'place') ? {} : null;
@@ -105,7 +114,7 @@
       case 'dikke-taks': return E.mosjesOf(opp).some((m) => hpLeft(m) <= E.DIKKE_TAKS_N);
       case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N;
       case 'super-saiyan-mos': return true;   // only played when it is part of a Knock Out (bot-boosts.js)
-      case 'dubbele-dosis': return !!att && !att.calc.ko && att.calc.canKo;
+      case 'dubbele-dosis': return B.dosisGain(s, p, att) >= 40;
       case 'pot-of-weed': case 'magicprompt': return pl.hand.length <= 3;
       case 'jantje-jantje': case 'roast-boekje': return false;
       default: return !!t && TOOLS.indexOf(c.id) >= 0 && B.toolPays(s, p, c, t, paid, att);

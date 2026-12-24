@@ -726,7 +726,7 @@ describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
     expect(s.queue[0]).toMatchObject({ type: 'promote', player: 1 });
   });
 
-  it('Dubbele Dosis: +2 on every die of the next attack roll, then it is used up', () => {
+  it('Dubbele Dosis: every die of the next attack roll counts as a 6, then it is used up', () => {
     const w = roller('Hocus Pocus');
     const make = () => board({ active: mos(w.id, ['D', 'D', 'D']), hand: ['dubbele-dosis'], deck: ['mouse'] }, { active: mos('jeffrey-strongman') });
     const total = (s: any) => withDice([2, 2, 3], () => answer(attack(s, w.index))).players[1].active.damage;

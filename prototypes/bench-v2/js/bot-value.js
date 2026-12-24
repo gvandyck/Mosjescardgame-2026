@@ -19,9 +19,9 @@
   function hitChances(s, p, m, atk) {
     const d = E.diceOf(m, atk), pl = s.players[p];
     if (d.combo) return [0, 1, 2, 3, 4, 5].map((h) => Math.pow(0.5, h) * (h < 5 ? 0.5 : 1));
-    let q = Math.min(1, (7 - d.need + (pl.dosisOn === s.turn ? 2 : 0)) / 6);
+    let q = Math.min(1, (7 - d.need) / 6);
     if (d.reveal) q = pl.deck.filter((c) => isMosje(c) || (isEnergy(c) && E.def(c).energy === 'special')).length / Math.max(1, pl.deck.length);
-    const out = Array(d.n + 1).fill(0), six = E.sixes(s, m, d);   // six: dice that count as a 6 (Draaitafels)
+    const out = Array(d.n + 1).fill(0), six = E.sixes(s, m, d);   // six: dice that count as a 6 (Draaitafels, Dubbele Dosis)
     out.forEach((_, h) => { out[Math.min(d.n, h + six)] += FACT[d.n] / FACT[h] / FACT[d.n - h] * Math.pow(q, h) * Math.pow(1 - q, d.n - h); });
     return out;
   }

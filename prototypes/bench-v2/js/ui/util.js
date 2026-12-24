@@ -73,7 +73,7 @@
     if (m.nextBoost && m.nextBoost.turn >= s.turn) bits.push('+' + m.nextBoost.n + when(m.nextBoost.turn));
     if (m.movedUp && m.id === 'youri-speedrunner' && s.current === E.findMos(s, m.uid).p) bits.push('Moved up +30');
     if (later && !boost && !hyper) bits.push(m.endDamage + ' dmg at turn end');
-    if (pl && pl.dosisOn === s.turn && pl.active === m) bits.push('Dice +2');
+    if (pl && pl.dosisOn === s.turn && pl.active === m) bits.push('Dice are 6');
     /* A full token covers the name: then Bank tiles and the tile's details still say it. */
     if (off && bits.length < 2) bits.push('Hands off');
     /* Several at once: the shorter wording keeps the name readable. */

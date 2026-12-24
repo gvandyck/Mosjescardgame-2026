@@ -52,7 +52,7 @@
     }
   };
 
-  /* Dubbele Dosis: attack.js gives the next attack roll of this turn +2 on every die (not Full Combo). */
+  /* Dubbele Dosis: every die of the next attack roll of this turn counts as a 6 (E.sixes, damage.js; not Full Combo). */
   const helped = (m) => E.def(m).attacks.some((a) => { const d = E.diceOf(m, a); return d && !d.combo && !d.reveal; });
   P['dubbele-dosis'] = {
     check(s, p) {
@@ -61,7 +61,7 @@
       if (s.players[p].dosisOn === s.turn) return 'Dubbele Dosis is already working';
       return '';
     },
-    run(s, f) { s.players[f.p].dosisOn = s.turn; log(s, f, 'Dubbele Dosis: +2 on every die of the next attack roll this turn.'); }
+    run(s, f) { s.players[f.p].dosisOn = s.turn; log(s, f, 'Dubbele Dosis: every die of the next attack roll this turn counts as a 6.'); }
   };
 
   /* Warm Kannetje Melk, the sour twin of Kannetje Melk (Gandalf, 7 Dec 2026). The same attack lock as Lichten Uit,

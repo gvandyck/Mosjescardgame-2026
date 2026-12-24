@@ -100,17 +100,15 @@
     if (combo) E.comboRoll(s, f.dice, f.comboMax);
     else for (let i = 0; i < n; i++) f.dice.push(E.die(s));
     E.log(s, label + ' ' + (n > 1 ? 'dice' : 'die') + ': ' + f.dice.join(' · ') + '.', { p, big: true });
+    if (f.sixes >= f.dice.length) return;   // Dubbele Dosis: a reroll changes nothing
     E.offerReact(s, E.other(p), 'dice', {});
     const dj = E.mosjesOf(s.players[p]).find((m) => m.id === 'dj-8020' && m.abilityOn !== s.turn);
     if (dj) s.queue.push({ type: 'reroll', player: p, dj: dj.uid });
     if (E.setDice) E.setDice(s, p, f);   // Lucky Cóin (sets-snelle.js)
   };
-  /* f.plus: Dubbele Dosis. The dice keep what they showed; needRaw = what a die must show to hit. */
-  const shows = (f, d) => d + (f.plus || 0) >= f.need;
   /* f.sixes: that many dice count as a 6 (DIE_SET, damage.js), always the lowest ones, so also after a reroll. */
   const lowest = (f) => f.dice.map((d, i) => i).sort((a, b) => f.dice[a] - f.dice[b]).slice(0, f.sixes || 0);
-  E.dieHits = (f, i) => shows(f, f.dice[i]) || lowest(f).indexOf(i) >= 0;
-  E.needRaw = (f) => f.need - (f.plus || 0);
+  E.dieHits = (f, i) => f.dice[i] >= f.need || lowest(f).indexOf(i) >= 0;
   E.hits = (f) => (f.fixedHits !== undefined ? f.fixedHits : (f.dice || []).filter((d, i) => E.dieHits(f, i)).length);   // fixedHits: God Pack
 
   /* Who rolls 1 die again: DJ 80/20 or Lucky Cóin (q.src). */
