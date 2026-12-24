@@ -83,7 +83,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 
 ## 10. Abilities
 - **Jeffrey:** can hold 3 tools (always on).
-- **Michelle, Iron Tuk:** she and your Gandoes (DJ 80/20 too) take 10 less damage from attacks while she is in play, Active or on de Bank; two Iron Tuks still give 10, not 20 (19 Dec 2026). Her Ironman does +30 while you have a Gandoe in play.
+- **Michelle, Iron Tuk:** she and your Gandoes (DJ 80/20 too) take 10 less damage from attacks while she is in play, Active or on de Bank; two Iron Tuks still give 10, not 20 (19 Dec 2026). Her Ironman is a plain 50 since the kits of 24 Dec 2026.
 - **Alyssa:** while she has 50+ damage, Charge! does +20 (always on).
 - **Youri:** once during your turn, while he's on your Bench: draw 1 (a button on his tile).
 - **Tuk, The Healing Spirit (24 Dec 2026):** Kattenknuffel, once during your turn, Active or on de Bank: pick one of your Mosjes (Tuk too) and roll 1 die. 1–3: remove 10 damage. 4+: remove 30.

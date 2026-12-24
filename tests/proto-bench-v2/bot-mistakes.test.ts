@@ -161,7 +161,7 @@ describe('The bot pays an Energy for a tool that earns it back', () => {
   it('puts Boxing Gloves on Michelle, Iron Tuk with an Energy from de Bank: +60 on every attack', () => {
     const t = turn(board({ active: mos('michelle-iron-tuk', ['P', 'P']), bench: [mos('alyssa-bulldozer', ['P'])], hand: ['boxing-gloves'] }, target()));
     expect(ids(t.s.players[0].active.tools)).toEqual(['boxing-gloves']);
-    expect(t.s.players[1].active.damage).toBe(90);   // Ironman 30 + 60, no Knock Out: the Gloves stay for the next hit
+    expect(t.s.players[1].active.damage).toBe(110);   // Ironman 50 + 60, no Knock Out: the Gloves stay for the next hit
   });
   it('puts Jeffrey’s Plates on the Jeffrey on de Bank, who is not attacking this turn anyway, and leaves him his Energy', () => {
     const t = turn(board({ active: mos('alyssa-bulldozer', ['P', 'P']), bench: [mos('jeffrey-strongman', ['P', 'P']), mos('alyssa-bulldozer', ['P'])], hand: ['jeffreys-plates'] }, target()));
