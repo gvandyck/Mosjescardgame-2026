@@ -49,7 +49,13 @@
       case 'magicprompt': return {};
       case 'zwoele-ming-power': return pl.deck.some((x) => E.def(x).kind === 'place') && !pl.hand.some((x) => E.def(x).kind === 'place') ? {} : null;
       case 'roast-boekje': case 'night-vision': return opp.hand.length >= 2 ? {} : null;
-      case 'track-highscore': case 'minimap': return pl.deck.length >= 3 ? {} : null;
+      case 'track-highscore': return pl.deck.length >= 3 ? {} : null;
+      /* Pull up the Mosje this turn's attacks do most to: a Knock Out, or clearly more damage than on their Active. */
+      case 'minimap': {
+        const best = (t) => E.attackInfo(s, p).reduce((n, x) => { const o = x.ok ? B.outlook(s, p, act, t, x.index) : { dmg: 0, ko: 0 }; return Math.max(n, o.dmg + 60 * o.ko); }, 0);
+        const t = most(ts, best);
+        return best(t) > best(opp.active) + 20 ? { target: t.uid } : null;
+      }
       case 'boosterpackkie': return pl.deck.length >= 4 && pl.hand.length <= 6 ? {} : null;
       /* Doorroken (20 Dec 2026): heal the most hurt Mosje; it costs Energy, so only when there is something to heal (24 Dec 2026). */
       case 'dikke-jonko': return healed(s, p, ts, () => 40);

@@ -70,11 +70,13 @@
     }
   };
 
-  /* Minimap: the top 3 back in the order picked (first pick = the new top card), like Stepchart (Widestance). */
-  const reorder = (s, f) => { if (E.FX.reorderTop(s, f.p, f, 'Minimap', 'minimap')) f.stage = 'chosen'; };
+  /* Minimap: their Active switches with one of theirs on de Bank (SWITCH; it was "the top 3 cards back in any order" until 24 Dec 2026). */
   P['minimap'] = {
-    check: (s, p) => (s.players[p].deck.length >= 2 ? '' : 'Fewer than 2 cards in your deck'),
-    run(s, f) { f.top = null; reorder(s, f); },
-    after: reorder
+    check(s, p, res) {
+      if (!opp(s, p).active || !opp(s, p).bench.length) return 'Your opponent has no Mosjes on de Bank';
+      if (E.handsOff(s, opp(s, p))) return 'Afblijven!: their Mosjes can’t be touched';
+      res.targetSide = 'opp'; res.targets = opp(s, p).bench.map((m) => m.uid); return '';
+    },
+    run(s, f) { E.FX.switchOpp(s, f.p, f.a.target, 'Minimap'); }
   };
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

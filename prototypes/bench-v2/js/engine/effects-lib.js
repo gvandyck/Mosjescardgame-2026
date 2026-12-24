@@ -98,6 +98,15 @@
     return false;
   };
 
+  /* SWITCH: their Active with the one picked on their Bank. */
+  FX.switchOpp = function (s, p, uid, from) {
+    const q = E.other(p), o = s.players[q], t = o.bench.find((m) => m.uid === uid);
+    if (!t) return;
+    const old = E.swapActive(o, uid);
+    log(s, p, from + ': ' + E.nm(t) + ' becomes the Active of ' + o.name + ', ' + E.nm(old) + ' goes to de Bank.');
+    E.movedUp(s, q, t);
+  };
+
   /* SCRY: look at the top n cards, 1 into your hand, the rest on the bottom (in the same order). topPick asks (kind: the
      question's name; false = an empty deck), topTake does it with the answer. They don't see which card. */
   FX.topPick = function (s, p, n, kind) {

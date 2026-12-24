@@ -59,7 +59,7 @@ const CARDS: Record<string, any[]> = {
   'gevalletje-klakkeloos': ['snelle', undefined, 1, null, 'When your opponent plays a Piecie that makes them draw cards: you draw the same number.'],
   'obby-1': ['place', undefined, undefined, null, 'Attacks by a West, Ronald or Gandoe do +30.'],
   'obby-2': ['place', undefined, undefined, null, 'A Chris or Gandoe takes 30 less damage from attacks.'],
-  'minimap': ['piecie', 'Gear', 0, ['West', 'Coert'], 'Play only with a West and a Coert in play. Look at the top 3 cards of your deck and put them back in any order.'],
+  'minimap': ['piecie', 'Gear', 0, ['West', 'Coert'], 'Play only with a West and a Coert in play. Switch your opponent\'s Active with one of their Mosjes on de Bank.'],
   'blaze-grenade': ['snelle', undefined, 1, null, "When an opponent's Mosje attacks a West or a Coert: that attack does 60 less damage."]
 };
 /* id: [type, HP, retreat, friend, ability?, attacks as [name, cost, damage]] */
@@ -162,7 +162,7 @@ describe('Sets plan (9 Dec): set cards work only for their friend', () => {
     expect(E.playInfo(no, 0, no.players[0].hand[0]).reason).toMatch(/^Play only with/);
     need.forEach((f: string, i: number) => mosjesOf([f]).forEach((m: string) => {
       const rest = need.filter((_: string, j: number) => j !== i).map((g: string) => mos(mosjesOf([g])[0]));
-      const yes = board({ active: mos(m, ['P', 'P']), bench: rest, hand: [id] }, { active: mos('jeffrey-strongman'), hand: ['energy-physical', 'energy-physical'] });
+      const yes = board({ active: mos(m, ['P', 'P']), bench: rest, hand: [id] }, { active: mos('jeffrey-strongman'), bench: [mos('ming-natural')], hand: ['energy-physical', 'energy-physical'] });
       expect(E.playInfo(yes, 0, yes.players[0].hand[0]).ok, m).toBe(true);
     }));
   });

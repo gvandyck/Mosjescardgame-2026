@@ -77,8 +77,6 @@
     affoe: ['Affoe', 'Pick a Straffoe from your deck. It goes into your hand.'],
     'zwoele-ming-power': ['Zwoele Ming Power', 'Pick a Place from your deck. It goes into your hand.'],
     'night-vision': ['Night Vision', 'Their hand.'],
-    minimap: ['Minimap', 'The top 3 cards of your deck. Pick the one to put on top.'],
-    minimap2: ['Minimap', 'Pick the card to put second.'],
     teacher: ['Cless, The Teacher', 'You may discard 1 card from your hand. If you do, draw 1.'],
     punto: ['Punto Banco', 'You may discard 1 card from your hand. If you do, draw 1.'],
     luckypull: ['Lucky Pull', 'The top card of your deck. A Mosje or Special Energy may go into your hand.'],

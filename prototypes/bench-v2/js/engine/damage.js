@@ -30,7 +30,7 @@
   E.BENCH_HIT = {
     'Headshot': (s, p) => E.headshotN(s, p),
     'Binti Brandt': () => 20,
-    'Flank': () => 10
+    'Flank': () => 20
   };
   const base = (atk) => (typeof atk.damage === 'number' ? atk.damage : parseInt(atk.damage, 10) || 0);
 
