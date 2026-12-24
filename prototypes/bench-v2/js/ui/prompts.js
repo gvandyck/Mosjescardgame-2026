@@ -70,6 +70,7 @@
     'sleuteltje-mosje': ['Sleuteltje Bijmaken', 'Pick the Mosje that gets the tool.'],
     stepchart: ['Stepchart', 'The top 3 cards of your deck. Pick the one to put on top.'],
     stepchart2: ['Stepchart', 'Pick the card to put second.'],
+    'even-prepjes': ['Even Prepjes', 'Pick a Ronald Kip or Kannetje Melk from your deck. It goes into your hand.'],
     magicprompt: ['MagicPrompt', 'Pick a card from your deck. It goes into your hand. They don’t see which one.'],
     'dikke-jonko': ['Dikke Jonko', 'Pick an Affoe from your deck. It goes into your hand.'],
     affoe: ['Affoe', 'Pick a Straffoe from your deck. It goes into your hand.'],

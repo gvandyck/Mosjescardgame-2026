@@ -195,11 +195,6 @@ describe('New Mosjes', () => {
     expect(g.players[0].active.energy).toHaveLength(2);
     expect(g.players[1].active.damage).toBe(20);   // Grinden 20 (was 30, 20 Dec)
   });
-  it('Ronald, The Master Chef: Even Prepjes attaches Ronald Kip from the deck and heals', () => {
-    const s = attack(board({ active: mos('ronald-master-chef', ['P'], 70), deck: ['gym', 'ronald-kip'] }, { active: mos('jeffrey-strongman') }), 0);
-    expect(s.players[0].active.energy.map((e: any) => e.id)).toContain('ronald-kip');
-    expect(s.players[0].active.damage).toBe(10);
-  });
 });
 
 describe('New Energy and Places', () => {

@@ -10,7 +10,7 @@
 
   /* ---- What an attack is worth ---- */
   /* On top of its damage: a guess for attacks that draw, search or do something else. */
-  const EXTRA = { 'Even Prepjes': 20, 'Scroll Gokken': 15, 'Grinden': 10, 'Bluf': 5,
+  const EXTRA = { 'Scroll Gokken': 15, 'Grinden': 10, 'Bluf': 5,
     'Op Slot': 10, 'Overhoren': 12, 'Pakje Openen': 25 };
   const DRAWS = ['Pakje Openen'], SELF = { 'Charge!': 10, 'Tot De Ochtend': 10 };
   const COSTLY = ['Vol Gas', 'Lichten Uit', 'Hoogste Level', 'Bossen'];   // these discard 1 Energy

@@ -68,6 +68,8 @@
       if (!s.players[p].bench.length && who.length) return { type: 'choose', uid: B.top(who, (c) => B.benchValue(s, p, c)).uid };
       if (tools.length) return { type: 'choose', uid: B.bestTool(s, p, tools, mine).uid };
     }
+    /* The bigger heal, when a Mosje has that much damage or it is all there is. */
+    if (q.kind === 'even-prepjes') return { type: 'choose', uid: ((mine.some((m) => m.damage >= 40) ? cards.find((c) => c.id === 'ronald-kip') : cards.find((c) => c.id === 'kannetje-melk')) || cards[0]).uid };
     if (q.kind === 'sleuteltje') return { type: 'choose', uid: B.bestTool(s, p, cards, mine).uid };
     if (q.kind === 'sleuteltje-mosje') return { type: 'choose', uid: (B.toolTarget(s, p, findCard(s, s.flow.keyTool), cards, null) || cards[0]).uid };
     return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(b) - B.cardValue(a))[0].uid };

@@ -113,7 +113,7 @@ describe('Batch 2', () => {
     expect(calc('jeffrey-strongman', ['P'])).toBe(20);
   });
   it('Silverstone: a Ronald does +30 too (Gandalf, 18 Dec: "he was there a lot too")', () => {
-    const at = (pl: object) => { const s = board({ active: mos('ronald-master-chef', ['P', 'P', 'P']) }, { active: JEFF() }, pl); return E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total; };
+    const at = (pl: object) => { const s = board({ active: mos('ronald-master-chef', ['P', 'P', 'P']) }, { active: JEFF() }, pl); return E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total; };
     expect(at({ place: { uid: 'pl', id: 'silverstone', owner: 1 } }) - at({})).toBe(30);
   });
 });
