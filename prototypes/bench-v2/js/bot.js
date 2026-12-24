@@ -117,7 +117,7 @@
     let v = net(c.id) - (s.place ? net(s.place.id) : 0);
     if (c.id === 'dooie-boel' && opp.hand.length >= 4 && !pl.hand.some((x) => E.def(x).kind === 'snelle')) v += 5;
     if (!pl.placed && pl.active && pl.active.id === 'ming-natural' && E.canPayAttack(pl.active.energy, E.def(pl.active).attacks[1].cost)) v += 40;   // Zwoele Ming Power
-    if (E.mosjesOf(pl).some((m) => m.id === 'alyssa-fissa-fissa' && m.damage > 0)) v += 8;   // Fissa Fissa!
+    E.mosjesOf(pl).forEach((m) => { if (m.id === 'alyssa-fissa-fissa') v += Math.min(30, m.damage) * 0.7; });   // Fissa Fissa!
     return v;
   };
 })(globalThis.MosjesBot = globalThis.MosjesBot || {}, globalThis.MosjesEngine);

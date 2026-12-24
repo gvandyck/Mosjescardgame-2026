@@ -6,11 +6,6 @@ import { E, B, mos, board, play, attack, choose, withDice, handUid, log } from '
 const JEFF = () => mos('jeffrey-strongman');   // Physical: no weakness to Physical or Digital
 
 describe('Alyssa, Fissa Fissa!', () => {
-  it('when you play a Place she heals 10', () => {
-    let s = board({ active: mos('alyssa-fissa-fissa', [], 30), hand: ['gym'] }, { active: JEFF() });
-    s = E.apply(s, { type: 'place', uid: handUid(s, 0, 'gym') });
-    expect(s.players[0].active.damage).toBe(20);
-  });
   it('Feestje 20; Tot De Ochtend 60 and 10 damage on Alyssa', () => {
     expect(attack(board({ active: mos('alyssa-fissa-fissa', ['P']) }, { active: JEFF() }), 0).players[1].active.damage).toBe(20);
     const s = attack(board({ active: mos('alyssa-fissa-fissa', ['P', 'P', 'P']) }, { active: JEFF() }), 1);

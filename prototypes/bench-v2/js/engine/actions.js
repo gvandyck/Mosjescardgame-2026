@@ -87,7 +87,7 @@
     pl.placed = true;
     E.log(s, pl.name + ' plays the Place ' + E.nm(c) + '.', { p });
     E.mosjesOf(pl).filter((m) => m.id === 'alyssa-fissa-fissa').forEach((m) => {   // Alyssa, Fissa Fissa! (9 Dec)
-      const h = E.heal(m, 10);
+      const h = E.heal(m, 30);
       if (h) E.log(s, 'Fissa Fissa!: ' + E.nm(m) + ' heals ' + h + '.', { p });
     });
   };
