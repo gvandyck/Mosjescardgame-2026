@@ -11,7 +11,6 @@
     const side = info.needs === 'oppBench' ? opp.bench : info.needs === 'ownBench' ? pl.bench : info.needs === 'ownAny' ? E.mostHurtFirst(pl) : [];
     if (side.length && !side.some((m) => m.uid === a.target)) a.target = side[0].uid;
     s.flow = { kind: 'attack', stage: 'trigger', index: a.index, target: a.target || null, attacker: pl.active.uid };
-    pl.active.attackedOn = s.turn;   // Autoclicker
     const hyper = pl.active.hyperOn === s.turn && pl.active.extraAttack;
     if (hyper) pl.active.extraAttack = false;   /* Rebouleh: this attack doesn't end the turn */
     s.afterQueue = hyper ? null : 'endTurn';
@@ -93,17 +92,11 @@
       case 'Ongevraagd Advies': if (def) { def.cantRetreatOn = s.turn + 1; E.log(s, E.nm(def) + " can't retreat next turn.", { p }); } break;
       case 'Aloha Tech Support': if (pl.bench.length) E.FX.energyBack(s, p, benchT(pl.bench), 'Aloha Tech Support'); break;
       case 'Grinden': E.FX.energyBack(s, p, att, 'Grinden'); break;
-      case 'Even Prepjes': {
-        const i = ['ronald-kip', 'kannetje-melk'].map((id) => pl.deck.findIndex((c) => c.id === id)).find((x) => x >= 0);
-        if (i === undefined) E.log(s, 'No Ronald Kip or Kannetje Melk in the deck.', { p });
-        else { const en = pl.deck.splice(i, 1)[0]; att.energy.push(en); E.log(s, 'Even Prepjes: ' + E.nm(en) + ' from the deck onto ' + E.nm(att) + '.', { p }); E.specialOnAttach(s, p, en, att); }
-        E.shuffleDeck(s, p);
-        break;
-      }
       case 'Muurtje Over': if (pl.bench.length) { const t = benchT(pl.bench); E.swapActive(pl, t.uid); E.log(s, E.nm(att) + ' switches with ' + E.nm(t) + '.', { p }); E.movedUp(s, p, t); } break;
       case 'Over Alle Daken': if (hit) { att.shieldOn = s.turn + 1; E.log(s, 'Over Alle Daken: no damage from attacks on ' + E.nm(att) + ' next turn.', { p }); } break;
       case 'Vol Gas': case 'Lichten Uit': case 'Hoogste Level': case 'Bossen':   // discard 1 Energy from this Mosje (Gandalf, 20 Dec: the big hits)
-        if (att.energy.length) { const en = att.energy.splice(E.worstEnergy(att), 1)[0]; pl.discard.push(en); E.log(s, key + ': ' + E.nm(att) + ' discards ' + E.nm(en) + '.', { p }); }
+        if (E.keepsEnergy(att)) E.log(s, 'Autoclicker: ' + E.nm(att) + ' keeps his Energy.', { p });
+        else if (att.energy.length) { const en = att.energy.splice(E.worstEnergy(att), 1)[0]; pl.discard.push(en); E.log(s, key + ': ' + E.nm(att) + ' discards ' + E.nm(en) + '.', { p }); }
         break;
       case 'Butter Landing': {   // heal one of your Mosjes, the one picked (Gandalf, 20 Dec)
         const t = E.mosjesOf(pl).find((m) => m.uid === f.target) || att, h = E.heal(t, 20);

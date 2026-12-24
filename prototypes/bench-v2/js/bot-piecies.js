@@ -27,7 +27,8 @@
         return t ? { target: t.uid } : null;
       }
       case 'protein-shake': return healed(s, p, ts, () => 90);
-      case 'texas-pizza': return healed(s, p, ts, (m) => (E.isFriend(m, ['Coert']) ? 120 : 60));
+      /* Who eats can't attack this turn: the Active only when it has no attack, or when the pizza keeps it in and the attack is no Knock Out. */
+      case 'texas-pizza': return healed(s, p, ts.filter((m) => m !== act || !att || (!att.calc.ko && B.inDanger(s, p, m) && B.threat(s, p, m) < hpLeft(m) + Math.min(E.pizzaHeals(m), m.damage))), E.pizzaHeals);
       case 'kan-het': { const t = ts.filter((m) => m.damage >= 40 && hpLeft(m) > 10)[0]; return t ? { target: t.uid } : null; }
       case 'pot-of-weed': return pl.hand.length <= 5 && pl.deck.length >= 4 ? {} : null;
       /* 19 Dec 2026: Larry, Stripje, Grammetje work over 3 turns (10 damage a turn at worst): a Mosje that will be around. */
@@ -48,7 +49,13 @@
       case 'magicprompt': return {};
       case 'zwoele-ming-power': return pl.deck.some((x) => E.def(x).kind === 'place') && !pl.hand.some((x) => E.def(x).kind === 'place') ? {} : null;
       case 'roast-boekje': case 'night-vision': return opp.hand.length >= 2 ? {} : null;
-      case 'track-highscore': case 'minimap': return pl.deck.length >= 3 ? {} : null;
+      case 'track-highscore': return pl.deck.length >= 3 ? {} : null;
+      /* Pull up the Mosje this turn's attacks do most to: a Knock Out, or clearly more damage than on their Active. */
+      case 'minimap': {
+        const best = (t) => E.attackInfo(s, p).reduce((n, x) => { const o = x.ok ? B.outlook(s, p, act, t, x.index) : { dmg: 0, ko: 0 }; return Math.max(n, o.dmg + 60 * o.ko); }, 0);
+        const t = most(ts, best);
+        return best(t) > best(opp.active) + 20 ? { target: t.uid } : null;
+      }
       case 'boosterpackkie': return pl.deck.length >= 4 && pl.hand.length <= 6 ? {} : null;
       /* Doorroken (20 Dec 2026): heal the most hurt Mosje; it costs Energy, so only when there is something to heal (24 Dec 2026). */
       case 'dikke-jonko': return healed(s, p, ts, () => 40);
@@ -95,7 +102,7 @@
       if (E.def(c).kind !== 'piecie') continue;
       const info = E.playInfo(s, p, c);
       if (!info.ok) continue;
-      const pay = B.pickPayment(s, p, info.cost, 'all');
+      const pay = B.pickPayment(s, p, info.cost, 'all');   // info.cost: the cheapest target
       // keep the Energy the Active needs for its attack
       if (info.cost && att) {
         const left = pl.active.energy.filter((e) => pay.indexOf(e.uid) < 0);

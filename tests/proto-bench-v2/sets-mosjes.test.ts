@@ -6,11 +6,6 @@ import { E, B, mos, board, play, attack, choose, withDice, handUid, log } from '
 const JEFF = () => mos('jeffrey-strongman');   // Physical: no weakness to Physical or Digital
 
 describe('Alyssa, Fissa Fissa!', () => {
-  it('when you play a Place she heals 10', () => {
-    let s = board({ active: mos('alyssa-fissa-fissa', [], 30), hand: ['gym'] }, { active: JEFF() });
-    s = E.apply(s, { type: 'place', uid: handUid(s, 0, 'gym') });
-    expect(s.players[0].active.damage).toBe(20);
-  });
   it('Feestje 20; Tot De Ochtend 60 and 10 damage on Alyssa', () => {
     expect(attack(board({ active: mos('alyssa-fissa-fissa', ['P']) }, { active: JEFF() }), 0).players[1].active.damage).toBe(20);
     const s = attack(board({ active: mos('alyssa-fissa-fissa', ['P', 'P', 'P']) }, { active: JEFF() }), 1);
@@ -19,10 +14,10 @@ describe('Alyssa, Fissa Fissa!', () => {
 });
 
 describe('AZN Cless, The Wild Card', () => {
-  it('Benchpress 20; Wild Card: 3 dice, 20 for each 4+', () => {
+  it('Benchpress 20; Wild Card: 3 dice, 30 for each 4+', () => {
     expect(attack(board({ active: mos('azn-cless-wild-card', ['P']) }, { active: JEFF() }), 0).players[1].active.damage).toBe(20);
     const s = withDice([4, 6, 1], () => attack(board({ active: mos('azn-cless-wild-card', ['P', 'P', 'P']) }, { active: JEFF() }), 1));
-    expect(s.players[1].active.damage).toBe(40);
+    expect(s.players[1].active.damage).toBe(60);
   });
 });
 
@@ -45,12 +40,8 @@ describe('Cless, The Teacher', () => {
 });
 
 describe('Martin, Señor West', () => {
-  it('Siësta removes 20 damage from him', () => {
-    const s = attack(board({ active: mos('martin-senor-west', ['P'], 50) }, { active: JEFF() }), 0);
-    expect([s.players[0].active.damage, s.players[1].active.damage]).toEqual([30, 0]);
-  });
   it('¡Olé! 20, and the Defending Mosje can’t attack during their next turn (retreating ends it)', () => {
-    const s = attack(board({ active: mos('martin-senor-west', ['P', 'P', 'P']) }, { active: mos('jeffrey-strongman', ['P']), bench: [mos('youri-speedrunner', ['D'])] }), 1);
+    const s = attack(board({ active: mos('martin-senor-west', ['P', 'P', 'P']) }, { active: mos('jeffrey-strongman', ['P']), bench: [mos('youri-speedrunner', ['D'])] }), 0);
     expect(s.players[1].active.damage).toBe(20);
     expect(s.current).toBe(1);
     expect(E.attackInfo(s, 1).every((x: any) => !x.ok && /Olé/.test(x.reason))).toBe(true);
@@ -61,13 +52,13 @@ describe('Martin, Señor West', () => {
 });
 
 describe('FPS West', () => {
-  it('+30 while a Coert is in play (19 Dec 2026, was +10); Flank 20 + 10 on de Bank; Rush A 60', () => {
+  it('+30 while a Coert is in play (19 Dec 2026, was +10); Flank 20 + 20 on de Bank; Rush A 60', () => {
     const s = board({ active: mos('fps-west', ['D', 'D', 'D']) }, { active: JEFF(), bench: [mos('youri-speedrunner')] });
     expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total).toBe(60);
     s.players[0].bench = [mos('fps-coert')];
     expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).total).toBe(90);
     const f = attack(s, 0, { target: s.players[1].bench[0].uid });
-    expect([f.players[1].active.damage, f.players[1].bench[0].damage]).toEqual([50, 10]);
+    expect([f.players[1].active.damage, f.players[1].bench[0].damage]).toEqual([50, 20]);
   });
 });
 
@@ -113,19 +104,6 @@ describe('Coert, KasteLuck', () => {
     expect(t.queue[0].options).toEqual([]);
     t = choose(t, null);
     expect(t.players[0].deck.map((c: any) => c.id)).toEqual(['gym']);
-  });
-  it('Pakje Openen: draw 2', () => {
-    const s = attack(board({ active: mos('coert-kasteluck', ['P']) }, { active: JEFF() }), 0);
-    expect(s.players[0].hand).toHaveLength(2);
-    expect(s.players[1].active.damage).toBe(0);
-  });
-  it('God Pack: show the top 3, +20 for each Mosje or Special Energy, then to the bottom', () => {
-    const s = board({ active: mos('coert-kasteluck', ['P', 'P', 'P']), deck: ['youri-speedrunner', 'coerts-bong', 'gym', 'energy-physical'] }, { active: JEFF() });
-    expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).range).toEqual([20, 80]);
-    const t = attack(s, 1);
-    expect(t.players[1].active.damage).toBe(60);
-    expect(t.players[0].deck.map((c: any) => c.id)).toEqual(['energy-physical', 'youri-speedrunner', 'coerts-bong', 'gym']);
-    expect(log(t)).toMatch(/God Pack shows/);
   });
 });
 

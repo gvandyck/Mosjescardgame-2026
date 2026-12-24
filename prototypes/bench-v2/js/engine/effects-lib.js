@@ -97,4 +97,27 @@
     log(s, p, from + ': ' + pl.name + ' puts the top ' + all.length + ' cards back in a new order.');
     return false;
   };
+
+  /* SWITCH: their Active with the one picked on their Bank. */
+  FX.switchOpp = function (s, p, uid, from) {
+    const q = E.other(p), o = s.players[q], t = o.bench.find((m) => m.uid === uid);
+    if (!t) return;
+    const old = E.swapActive(o, uid);
+    log(s, p, from + ': ' + E.nm(t) + ' becomes the Active of ' + o.name + ', ' + E.nm(old) + ' goes to de Bank.');
+    E.movedUp(s, q, t);
+  };
+
+  /* SCRY: look at the top n cards, 1 into your hand, the rest on the bottom (in the same order). topPick asks (kind: the
+     question's name; false = an empty deck), topTake does it with the answer. They don't see which card. */
+  FX.topPick = function (s, p, n, kind) {
+    const top = s.players[p].deck.slice(0, n).map((c) => c.uid);
+    if (top.length) E.ask(s, p, kind, { options: top, from: 'deck' });
+    return top.length > 0;
+  };
+  FX.topTake = function (s, p, n, uid, from) {
+    const pl = s.players[p], top = pl.deck.splice(0, n);
+    pl.hand.push(pull(top, uid));
+    pl.deck.push.apply(pl.deck, top);
+    log(s, p, from + ': ' + pl.name + ' puts 1 of the top ' + (top.length + 1) + ' cards into the hand, the rest on the bottom.');
+  };
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

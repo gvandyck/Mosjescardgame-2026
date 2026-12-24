@@ -9,7 +9,7 @@
   const FRIEND = { 'koksmes': ['Ronald'], 'yoke-pedals': ['Coert'], 'boxing-gloves': ['Gandoe', 'Michelle'] };
   const LATER = ['jeffreys-plates', 'malibu-cola'];   // these add nothing the turn they go on
   /* A guess for the rest: a card now and then, a cheaper retreat. */
-  const OTHER = { 'tezloezoe': 60, 'dancepad': 15, 'draaitafels': 25, 'autoclicker': 10, 'youris-beta': 10, 'grip-schoenen': 10, 'gekke-vogels': 10, 'toploader': 5 };
+  const OTHER = { 'tezloezoe': 60, 'dancepad': 15, 'draaitafels': 25, 'youris-beta': 10, 'grip-schoenen': 10, 'gekke-vogels': 10, 'toploader': 5 };
   /* KO: a Knock Out in damage (as in bot-value.js). RATE: a tool that adds damage must bring twice the Energy it costs; at even
      odds Big Hit and Sniper lost 0.7 and 1.1 points (8,000 fights each). Pets are worth more than they look: see cut below. */
   const KO = 60, RATE = 2;
@@ -32,13 +32,15 @@
       if (id === 'jeffreys-plates') return doomed ? 0 : n * later - now - (att && att.calc.ko ? KO : 0);   // no attack the turn they go on
       return n * ((now && LATER.indexOf(id) < 0 ? 1 : 0) + (doomed ? 0 : later));
     }
-    const cut = cutOf(id, t), hp = id === 'dumbbells' || id === 'chestpress' ? 20 : 0;
+    const cut = cutOf(id, t), hp = E.TOOL_HP[id] || 0;
     /* Less damage from every attack: measured, Tank won 1.8 points more with these weights and 0.7 less with a third of them. */
     if (cut) return act ? (doomed ? (threat - cut < hpLeft(t) ? KO : 0) : cut * (threat > 0 ? 3 : 2)) : cut * 1.5;
     if (hp) return act ? (doomed ? (threat < hpLeft(t) + hp ? KO : 0) : hp * 0.7) : hp * 0.5;
     if (id === 'knijpkat') return act ? (doomed ? 0 : 40) : t.damage >= 30 ? 30 : 15;
     if (id === 'firewall') return opp.active && E.def(opp.active).type === E.def(t).weakness ? (act ? 30 : 15) : 5;
     if (id === 'hawaiishirt') return E.retreatCost(t) ? 10 * E.retreatCost(t) + (E.isFriend(t, ['Coert']) ? 20 : 0) : 0;
+    /* Autoclicker: worth an Energy a turn, but only for an attack that discards one. */
+    if (id === 'autoclicker') return E.def(t).attacks.some((a) => /Discard 1 Energy from this Mosje/.test(a.text || '')) && !E.keepsEnergy(t) ? 35 : 0;
     return OTHER[id] || 10;
   };
   /* The Mosje of ts the tool does most on, or null when it does nothing anywhere. */

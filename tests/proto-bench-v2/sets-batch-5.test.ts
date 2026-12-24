@@ -105,10 +105,9 @@ describe('Batch 5: Snelle', () => {
   });
 });
 
-describe('Batch 5: Places and Minimap', () => {
+describe('Batch 5: Places', () => {
   it('Obby #1: a West, Ronald or Gandoe does +30 (18 Dec: was +10)', () => {
-    expect(dmg(board({ active: mos('ronald-master-chef', ['P', 'P', 'P']) }, { active: JEFF() }, at('obby-1')))).toBe(0);
-    expect(E.calcAttack(board({ active: mos('ronald-master-chef', ['P', 'P', 'P']) }, { active: JEFF() }, at('obby-1')), mos('ronald-master-chef'), JEFF(), 1).total).toBe(90);
+    expect(E.calcAttack(board({ active: mos('ronald-master-chef', ['P', 'P', 'P']) }, { active: JEFF() }, at('obby-1')), mos('ronald-master-chef'), JEFF(), 0).total).toBe(90);
     const dj = board({ active: mos('dj-8020', ['C', 'C', 'C']) }, { active: mos('ming-natural') }, at('obby-1'));   // Drop de Beat 10/90 (19 Dec)
     expect(E.calcAttack(dj, dj.players[0].active, dj.players[1].active, 0).range).toEqual([40, 120]);
     expect(dmg(board({ active: mos('jeffrey-strongman', ['P']) }, { active: JEFF() }, at('obby-1')))).toBe(20);
@@ -118,18 +117,6 @@ describe('Batch 5: Places and Minimap', () => {
     expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('chris-widestance') }, at('obby-2')))).toBe(30);
     expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-destroyer') }, at('obby-2')))).toBe(30);
     expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('alyssa-bulldozer') }, at('obby-2')))).toBe(60);
-  });
-  it('Minimap: with a West and a Coert, put the top 3 back in any order', () => {
-    let s = board({ active: mos('fps-west'), bench: [mos('fps-coert')], hand: ['minimap'], deck: ['gym', 'koksmes', 'jensen', 'energy-physical'] }, { active: JEFF() });
-    s = play(s, 'minimap');
-    const id = (u: string) => s.players[0].deck.find((c: any) => c.uid === u).id;
-    const pick = (want: string) => s.queue[0].options.find((u: string) => id(u) === want);
-    s = choose(s, pick('jensen'));
-    expect(s.queue[0].kind).toBe('minimap2');
-    s = choose(s, pick('gym'));
-    expect(s.players[0].deck.map((c: any) => c.id)).toEqual(['jensen', 'gym', 'koksmes', 'energy-physical']);
-    const one = board({ active: mos('fps-west'), hand: ['minimap'] }, { active: JEFF() });
-    expect(E.playInfo(one, 0, one.players[0].hand[0]).reason).toBe('Play only with a West and a Coert in play');
   });
 });
 
