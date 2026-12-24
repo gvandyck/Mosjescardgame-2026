@@ -11,11 +11,12 @@
     const newKo = {};
     next.players.forEach((pl, p) => pl.ko.slice(prev.players[p].ko.length).forEach((k) => { newKo[k.uid] = true; }));
     prev.players.forEach((pl) => E.mosjesOf(pl).forEach((m) => {
-      const hp = E.def(m).hp;
+      const hp = E.maxHp(m);   // tools count too (Dumbbells)
       const f = E.findMos(next, m.uid);
       const nextDamage = f ? f.mos.damage : (newKo[m.uid] ? Math.max(hp, m.damage) : m.damage);
       if (nextDamage <= m.damage) return;
-      hits.push({ uid: m.uid, dmg: nextDamage - m.damage, fromHp: Math.max(0, hp - m.damage), toHp: Math.max(0, hp - nextDamage), hp });
+      hits.push({ uid: m.uid, dmg: nextDamage - m.damage, fromHp: Math.max(0, hp - m.damage), toHp: f ? Math.max(0, E.hpLeft(f.mos)) : Math.max(0, hp - nextDamage),
+        fromPct: UI.hpPct(m), toPct: f ? UI.hpPct(f.mos) : Math.max(0, hp - nextDamage) / hp * 100 });
     }));
     if (!hits.length) return [];
     if (action.type === 'attack' || action.type === 'respond') {
@@ -59,7 +60,7 @@
     fx.vars(fx.app, { '--fx-delay': Math.round(dur * .5) + 'ms' });
     fx.cls(fx.app, 'fx-shake');
     m.hits.forEach((hit, i) => {
-      const tile = fx.tile(hit.uid);
+      const tile = fx.tile(hit.uid) || fx.standing(hit.uid);   // Knocked Out: the old tile, still standing (fx-stand.js)
       const r = ok(tile && fx.rect(tile)) || m.rects[i] || (i === 0 ? target : null);
       if (!r) return;
       const num = fx.text('fx-dmg', String(hit.dmg), r);
@@ -69,9 +70,9 @@
       fx.vars(num, { '--tx': Math.round(to.x - c.x) + 'px', '--ty': Math.round(to.y - c.y) + 'px' });
       if (!tile) return;
       const bar = tile.querySelector('.hpbar > span');
-      const toPct = hit.toHp / hit.hp * 100, fromPct = hit.fromHp / hit.hp * 100;
-      if (bar && toPct > 0) {
-        fx.vars(bar, { '--hp-from': Math.min(20, fromPct / toPct).toFixed(3) });
+      if (bar) {
+        if (hit.toPct > 0) fx.vars(bar, { '--hp-from': (hit.fromPct / hit.toPct).toFixed(3), '--hp-to': 1 });
+        else fx.vars(bar, { '--hp-from': 1, '--hp-to': 0 });   // the standing tile still has its old width
         fx.cls(bar, 'fx-drain');
       }
       if (dmgc) fx.cls(dmgc, 'fx-settle');

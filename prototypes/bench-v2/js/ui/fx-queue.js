@@ -51,7 +51,7 @@
     const ctx = { gen: ++UI.fxGen, els: [], cls: [], timers: [], ended: false };
     ctx.done = () => { if (ctx.ended) return; ctx.ended = true; cleanup(ctx); cur = null; next(); };
     cur = ctx;
-    try { player(m, UI.fxApi(m, ctx)); } catch (e) {
+    try { const fx = UI.fxApi(m, ctx); UI.fxStand(m, fx); player(m, fx); } catch (e) {
       console.warn('fx: the ' + m.kind + ' moment failed: ' + (e && e.message));
       ctx.done();
     }

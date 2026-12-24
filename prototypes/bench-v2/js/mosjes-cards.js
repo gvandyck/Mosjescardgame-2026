@@ -149,7 +149,7 @@
 
   /* renderTile(card, state) — a Mosje on the board.
      state: { damage, energy: ['P','D','C','S'], tools: number, active, them, target, status, art, width, uid }
-     The type is a short line under the name in the type colour. Energy is a segmented bar (one pill per Energy, in its colour) with the total; tools are a green badge with the count.
+     The HP bar sits under the name and is always the type colour, so it shows the type too (Gandalf, 24 Dec). Energy is a segmented bar (one pill per Energy, in its colour) with the total; tools are a green badge with the count.
      The tile is full art (5:7 like the cards); name, HP and Energy sit over a dark fade at the bottom.
      Tapping the tile opens the inspect sheet with everything attached (the board stays clean). */
   function renderTile(card, state) {
@@ -167,8 +167,9 @@
       (state.subs ? '<span class="subbadge' + (tools ? ' below' : '') + '" title="A Substance works on it: turns left">' + CLOCK_ICON + state.subs + '</span>' : '') +
       (state.status ? '<span class="status">' + esc(state.status) + '</span>' : '') +
       '<span class="tart">' + (artUrl ? '<img src="' + esc(artUrl) + '" alt="" style="object-position:' + esc(card.artPos || '50% 25%') + tileFit(card) + '">' : '<span class="noart t-' + card.type + '"></span>') + '</span>' +
-      '<span class="tbar"><span class="tname" style="--tc:var(--t-' + card.type.toLowerCase() + ')">' + esc(card.name) + '</span><span class="hpline"><span>' + hpLeft + '</span><i>/ ' + card.hp + ' HP</i></span>' +
-      '<span class="hpbar' + (pct <= 30 ? ' low' : '') + '"><span style="width:' + pct + '%"></span></span>' +
+      '<span class="tbar"><span class="tname">' + esc(card.name) + '</span>' +
+      '<span class="hpbar" style="--tc:var(--t-' + card.type.toLowerCase() + ')"><span style="width:' + pct + '%"></span></span>' +
+      '<span class="hpline"><span>' + hpLeft + '</span><i>/ ' + card.hp + ' HP</i></span>' +
       energyBar(state.energy) + '</span>' +
       '</button>';
   }

@@ -76,16 +76,6 @@ for (const [w, h] of [[1920, 1080], [1280, 800]]) {
       expect(errors).toEqual([]);
     });
 
-    test('HP number carries the colour, no HP bar', async ({ page }) => {
-      await midGame(page, 'desk-mats', 5, ['energy-physical', 'energy-digital']);
-      const r = await page.evaluate(() => ({
-        hp: document.querySelectorAll('#app.desk .tile .hpline.full, #app.desk .tile .hpline.mid, #app.desk .tile .hpline.low').length,
-        bars: document.querySelectorAll('#app.desk .tile .hpbar').length
-      }));
-      expect(r.bars).toBe(0);
-      expect(r.hp).toBeGreaterThan(0);
-    });
-
     /* PENDING (merge of feature/mats-and-levels, 23 Dec): this checks the branch's "exact board" panel, which was NOT merged.
        bench-live keeps its 22 Dec layout (the Attacks panel is centred on the Active). Re-enable once Gandalf picks one layout. */
     test.fixme('the Attacks panel with 2 attacks + ability + Retreat stays above the hand', async ({ page }) => {

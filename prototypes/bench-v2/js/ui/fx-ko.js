@@ -15,8 +15,9 @@
         if (!f) return;
         const rect = ok(cap.tiles[k.uid]);
         const width = (rect ? Math.round(rect.width) : (f.where === 'active' ? 132 : 96)) + 'px';
-        const html = UI.tile(prev, f.mos, { width, active: f.where === 'active', them: f.p !== UI.st.viewer });
-        out.push({ kind: 'ko', uid: k.uid, owner: f.p, where: f.where, html, rect });
+        const tile = (extra) => UI.tile(prev, f.mos, Object.assign({ width, active: f.where === 'active', them: f.p !== UI.st.viewer }, extra));
+        // html breaks with the HP bar empty; before stands on the board until then (fx-stand.js)
+        out.push({ kind: 'ko', uid: k.uid, owner: f.p, where: f.where, before: tile(), html: tile({ damage: Math.max(E.maxHp(f.mos), f.mos.damage) }), rect });
       });
     });
     return out;

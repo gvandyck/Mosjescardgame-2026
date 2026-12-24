@@ -29,14 +29,21 @@
   100% { transform: translate(var(--tx), var(--ty)) scale(.25); opacity: 0; }
 }
 
-/* The HP bar is rendered at its new width; it starts scaled up to the old width and eases down (no width animation). */
-#app .hpbar > span.fx-drain {
+/* The HP bar is rendered at its new width; it starts scaled up to the old width and eases down (no width animation).
+   On a Knock Out it eases down to nothing, then the card shatters (fx-ko.js). */
+#app .hpbar > span.fx-drain, #fx .hpbar > span.fx-drain {
   transform-origin: left;
   animation: fx-drain calc(var(--dur-hit) * var(--fx-k) * .45) var(--ease-in) calc(var(--dur-hit) * var(--fx-k) * .55) both;
 }
 @keyframes fx-drain {
   from { transform: scaleX(var(--hp-from)); }
-  to { transform: scaleX(1); }
+  to { transform: scaleX(var(--hp-to, 1)); }
+}
+
+/* A heal: the bar starts at its old width and grows back (fx-heal.js). */
+#app .hpbar > span.fx-grow {
+  transform-origin: left;
+  animation: fx-drain calc(var(--dur-move) * var(--fx-k)) var(--ease-out) both;
 }
 
 #app .tile .dmgc.fx-settle {
@@ -48,9 +55,9 @@
 }
 
 html[data-anim=off] #app .fx-lunge, html[data-anim=off] #fx .fx-dmg,
-html[data-anim=off] #app .fx-drain, html[data-anim=off] #app .fx-settle { animation-name: none !important; }
+html[data-anim=off] .fx-drain, html[data-anim=off] #app .fx-grow, html[data-anim=off] #app .fx-settle { animation-name: none !important; }
 html[data-anim=off] #fx .fx-dmg { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  #app .fx-lunge, #fx .fx-dmg, #app .fx-drain, #app .fx-settle { animation-name: none !important; }
+  #app .fx-lunge, #fx .fx-dmg, #app .fx-drain, #fx .fx-drain, #app .fx-grow, #app .fx-settle { animation-name: none !important; }
   #fx .fx-dmg { display: none !important; }
 }

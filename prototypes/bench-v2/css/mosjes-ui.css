@@ -316,9 +316,9 @@
 .tile .tname { display: block; font-family: var(--font-head); font-weight: 800; font-size: .95em; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px #000; }
 .tile .hpline { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--font-head); font-weight: 800; font-size: .8em; text-shadow: 0 1px 3px #000; }
 .tile .hpline i { font-style: normal; color: var(--ui-muted); font-weight: 700; font-size: .8em; }
-.tile .hpbar { display: block; height: .32em; border-radius: 1em; background: rgba(255,255,255,.18); overflow: hidden; }
-.tile .hpbar > span { display: block; height: 100%; border-radius: 1em; background: var(--ui-accent); }
-.tile .hpbar.low > span { background: var(--ui-danger); }
+/* HP bar and type marker in one (Gandalf, 24 Dec): always the type colour, it only gets shorter. */
+.tile .hpbar { display: block; height: .34em; border-radius: 1em; background: rgba(255,255,255,.18); overflow: hidden; }
+.tile .hpbar > span { display: block; height: 100%; border-radius: 1em; background: var(--tc, #fff); }
 .tile .dmgc { position: absolute; top: -.55em; right: -.55em; z-index: 2; min-width: 2.1em; height: 2.1em; padding: 0 .3em; border-radius: 1.05em; background: var(--ui-danger); color: #fff; font-family: var(--font-head); font-weight: 800; font-size: .85em; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 .15em var(--ui-bg-base); }
 .tile .status { position: absolute; right: .45em; top: 2.75em; max-width: calc(100% - .9em); text-align: right; z-index: 1; padding: .15em .45em; border-radius: 1em; background: var(--ui-boost); color: #0d0b14; font-size: .65em; font-weight: 800; letter-spacing: .04em; }
 .tile.active { box-shadow: var(--light-you), var(--card-lift); }   /* Active = bigger, in the middle, with a soft light behind it */
@@ -343,8 +343,6 @@
 .tile .subbadge { position: absolute; left: .45em; top: .45em; z-index: 2; height: 1.3em; padding: 0 .4em; border-radius: 1em; background: var(--t-creative); display: flex; align-items: center; gap: .2em; font: 800 .62em/1 var(--font-head); box-shadow: 0 0 0 .12em rgba(0,0,0,.6); }
 .tile .subbadge.below { top: 2.3em; }
 .tile .subbadge svg { width: 1em; height: 1em; }
-/* Type marker: a short line under the name in the type colour (no dot, so pips always mean Energy) */
-.tile .tname::after { content: ""; display: block; width: 2.2em; height: .2em; margin-top: .22em; border-radius: 1em; background: var(--tc, #fff); }
 
 /* ============ GLASS UI ============ */
 .glass { background: var(--ui-panel); border: 1px solid var(--ui-line); border-radius: var(--r-panel); backdrop-filter: var(--ui-blur); -webkit-backdrop-filter: var(--ui-blur); box-shadow: var(--ui-panel-shadow); color: var(--ui-text); }

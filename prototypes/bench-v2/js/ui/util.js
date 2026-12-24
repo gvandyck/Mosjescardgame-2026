@@ -34,6 +34,9 @@
     return window.MosjesHolo ? '<span class="holo-3d">' + window.MosjesHolo.layers(h, d.id) + '</span>' : h;
   };
 
+  /* HP left in percent: the width of the HP bar on a tile. */
+  UI.hpPct = (m) => Math.max(0, E.hpLeft(m)) / E.maxHp(m) * 100;
+
   /* A Mosje in play as a board tile. extra: { width, active, them, target, dim } */
   UI.tile = (s, m, extra) => {
     const d = E.def(m);
