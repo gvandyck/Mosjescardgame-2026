@@ -43,7 +43,7 @@
     return OLE * Math.min(hpLeft(m), B.threat(s, p, m)) * (out ? 0.5 : 1);
   }
   /* Can't attack in its owner's turn `when`: Redbouleh's crash, Tikker, Jeffrey's Plates, and as the Active also ¡Olé!. */
-  const blocked = (m, when, active) => m.crashOn === when || m.tiredOn === when || m.platesOn === when || (active && m.oleOn === when);
+  const blocked = (m, when, active) => m.crashOn === when || m.tiredOn === when || m.pizzaOn === when || m.platesOn === when || (active && m.oleOn === when);
   const KO = 60;   // a Knock Out is worth this much damage on top
   function worth(s, p, m, index) {
     const pl = s.players[p], opp = s.players[E.other(p)], atk = E.def(m).attacks[index], o = outlook(s, p, m, opp.active, index);

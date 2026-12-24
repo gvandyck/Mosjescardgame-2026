@@ -94,6 +94,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - **Chris, The Beatmaker (24 Dec 2026):** Dikke Beat Maken, once during your turn, Active or on de Bank: roll 1 die, 4+ draws 1.
 - **Chris, Widestance (24 Dec 2026):** Stepchart, once during your turn, Active or on de Bank: look at the top 3 cards of your deck and put them back in any order.
 - **Flightsim Coert (24 Dec 2026):** Checklist, once during your turn, Active or on de Bank: draw 1.
+- **Texas Pizza (24 Dec 2026):** the Mosje that eats can't attack this turn, also when it eats on de Bank and moves up later in the turn.
 
 ## 11. Places in this deck
 - **Gym:** attacks by Physical Mosjes do +30.

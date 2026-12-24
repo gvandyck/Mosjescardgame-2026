@@ -40,14 +40,6 @@ describe('Heal cards heal 3× (18 Dec 2026)', () => {
     expect(dmg(play(s, 'protein-shake', { target: on(s) }))).toBe(10);
     expect(text('protein-shake')).toContain('Remove 90 damage');
   });
-  it('Texas Pizza: remove 60, a Coert 120', () => {
-    const a = board({ active: mos('alyssa-bulldozer', [], 80), hand: ['texas-pizza'] }, { active: JEFF() });
-    expect(dmg(play(a, 'texas-pizza', { target: on(a) }))).toBe(20);
-    const c = board({ active: mos('jeffrey-maple', [], 0), hand: ['texas-pizza'] }, { active: JEFF() });
-    c.players[0].active = mos('coert-tech-savant', [], 100);
-    expect(dmg(play(c, 'texas-pizza', { target: on(c) }))).toBe(0);   // 100 of the 120
-    expect(text('texas-pizza')).toBe('Remove 60 damage from one of your Mosjes. A Coert has 120 removed instead.');
-  });
   it('Broodje Döner: remove 120 from a Mosje with 3 Energy', () => {
     const s = board({ active: mos('jeffrey-maple', ['D', 'D', 'D'], 120), hand: ['broodje-doner'] }, { active: JEFF() });
     expect(dmg(play(s, 'broodje-doner', { target: on(s) }))).toBe(0);  // old: 80

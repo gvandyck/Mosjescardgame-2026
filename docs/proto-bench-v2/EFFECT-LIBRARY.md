@@ -77,7 +77,7 @@
 | Effect | Wording | Cards in the live game | Count | Kit plan (24 Dec) | Coded in today | Note |
 |---|---|---|---|---|---|---|
 | `SWITCH` | Switch [a Mosje] with one of [its owner’s] Mosjes on de Bank. | **Attack:** Muurtje Over<br>**Snelle:** Bodyguard | 2 | Minimap (the opponent’s Active); Kom Dan! (new Piecie, the opponent’s Active) | attack.js, legal.js, react.js, sets.js | Switching the opponent’s Active is new on 24 Dec. |
-| `LOCK` | [who] can’t [do this] [for how long]. | **Attack:** Ongevraagd Advies, ¡Olé!, Op Slot<br>**Piecie:** Warm Kannetje Melk, Tikker, Redbouleh, Shhh, popo komt!<br>**Tool:** Jeffrey's Plates<br>**Place:** Dooie Boel | 9 | Warm Kannetje Melk (can’t attack at all) | attack-2.js, attack.js, core.js, damage.js, legal.js, piecies-2.js, piecies-3.js, piecies-4.js, piecies.js, react.js, sets-attacks.js, sets.js, setup.js | What is locked is a parameter: retreat, attack, one attack, Snelle, Places. |
+| `LOCK` | [who] can’t [do this] [for how long]. | **Attack:** Ongevraagd Advies, ¡Olé!, Op Slot<br>**Piecie:** Warm Kannetje Melk, Tikker, Texas Pizza, Redbouleh, Shhh, popo komt!<br>**Tool:** Jeffrey's Plates<br>**Place:** Dooie Boel | 10 | Warm Kannetje Melk (can’t attack at all) | attack-2.js, attack.js, core.js, damage.js, legal.js, piecies-2.js, piecies-3.js, piecies-4.js, piecies.js, react.js, sets-attacks.js, sets.js, setup.js | What is locked is a parameter: retreat, attack, one attack, Snelle, Places. |
 | `EXTRA_ATTACK` | Your Active may attack twice this turn. | **Piecie:** Redbouleh, Blikje Monsteros | 2 |  | piecies-4.js, piecies.js |  |
 | `TOOL_LIMIT` | [Mosje] can hold X tools. | **Ability:** Jeffrey, The Strongman | 1 |  | legal.js |  |
 

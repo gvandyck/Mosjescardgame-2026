@@ -27,7 +27,8 @@
         return t ? { target: t.uid } : null;
       }
       case 'protein-shake': return healed(s, p, ts, () => 90);
-      case 'texas-pizza': return healed(s, p, ts, (m) => (E.isFriend(m, ['Coert']) ? 120 : 60));
+      /* Who eats can't attack this turn: the Active only when it has no attack, or when the pizza keeps it in and the attack is no Knock Out. */
+      case 'texas-pizza': return healed(s, p, ts.filter((m) => m !== act || !att || (!att.calc.ko && B.inDanger(s, p, m) && B.threat(s, p, m) < hpLeft(m) + Math.min(E.pizzaHeals(m), m.damage))), E.pizzaHeals);
       case 'kan-het': { const t = ts.filter((m) => m.damage >= 40 && hpLeft(m) > 10)[0]; return t ? { target: t.uid } : null; }
       case 'pot-of-weed': return pl.hand.length <= 5 && pl.deck.length >= 4 ? {} : null;
       /* 19 Dec 2026: Larry, Stripje, Grammetje work over 3 turns (10 damage a turn at worst): a Mosje that will be around. */

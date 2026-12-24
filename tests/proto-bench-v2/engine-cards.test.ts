@@ -230,7 +230,7 @@ describe('New Energy and Places', () => {
 });
 
 describe('New Piecies', () => {
-  it('Protein Shake heals 90 on a Physical Mosje; Texas Pizza 60, a Coert 120 (18 Dec)', () => {
+  it('Protein Shake heals 90 on a Physical Mosje; Texas Pizza all damage on a Coert (24 Dec)', () => {
     const p = board({ active: mos('jeffrey-strongman', [], 100), hand: ['protein-shake'] }, { active: mos('jeffrey-strongman') });
     expect(play(p, 'protein-shake', { target: p.players[0].active.uid }).players[0].active.damage).toBe(10);
     const s = board({ active: mos('coert-tech-savant', [], 100), hand: ['texas-pizza'] }, { active: mos('jeffrey-strongman') });
