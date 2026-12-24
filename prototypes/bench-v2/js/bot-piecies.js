@@ -14,6 +14,19 @@
   /* Enough HP to take n damage, with what already lands at the end of the turn. */
   const survives = (m, n) => hpLeft(m) - (m.endDamage || 0) > n;
 
+  /* Bong Hit Demolition: the Energy or tool they miss most. An Energy of their Active counts for the damage it stops next turn. */
+  B.stripPick = function (s, p, ts) {
+    const q = E.other(p), opp = s.players[q], act = s.players[p].active, now = act ? B.threat(s, p, act) : 0, all = [];
+    const without = (t, e) => { const m = Object.assign({}, t, { energy: t.energy.filter((x) => x !== e) }); return B.threat(Object.assign({}, s, { players: s.players.map((pl, i) => (i === q ? Object.assign({}, pl, { active: m }) : pl)) }), p, act); };
+    ts.forEach((t) => {
+      const front = t === opp.active;
+      t.tools.forEach((c) => all.push({ v: (front ? 30 : 20), target: t.uid, toolUid: c.uid }));
+      t.energy.forEach((e) => all.push({ v: (front && act ? now - without(t, e) : 0) + Math.max(0, B.energyValue(t, t.energy) - B.energyValue(t, t.energy.filter((x) => x !== e))) / (front ? 4 : 6), target: t.uid, toolUid: e.uid }));
+    });
+    const best = most(all, (x) => x.v);
+    return best && best.v > 0 ? { target: best.target, toolUid: best.toolUid } : null;
+  };
+
   /* The target uid for card c (or null = don't play it now). info = E.playInfo. att = the bot's best attack. */
   function plan(s, p, c, info, att) {
     const pl = s.players[p], opp = s.players[E.other(p)], act = pl.active;
@@ -70,7 +83,7 @@
       case 'mouse': case 'keyboard': return pl.bench.length < 3 && pl.deck.some((x) => E.def(x).kind === 'mosje' && E.def(x).type === 'Digital') ? {} : null;
       case 'tempiecie': return pl.discard.some((x) => ['harde-didde', 'super-saiyan-mos', 'protein-shake', 'texas-pizza'].indexOf(x.id) >= 0) ? {} : null;
       case 'stookerino': case 'jantje-jantje': return opp.hand.length >= 2 ? {} : null;
-      case 'bong-hit-demolition': { const t = most(ts, (m) => (m === opp.active ? 10 : 0) + m.tools.length); return { target: t.uid, toolUid: t.tools[0].uid }; }
+      case 'bong-hit-demolition': return B.stripPick(s, p, ts);
       case 'de-belt': { const t = ts.find((m) => m === opp.active) || ts[0]; return { target: t.uid }; }
       /* Their Place always; its own only when a better one waits in hand (one Place at a time, 24 Dec 2026). */
       case 'slecht-gezet': return s.place.owner !== p || pl.hand.some((x) => E.def(x).kind === 'place' && B.placeGain(s, p, x) > 0) ? {} : null;

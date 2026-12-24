@@ -68,7 +68,7 @@
 |---|---|---|---|---|---|---|
 | `ENERGY_BACK` | Attach 1 Basic Energy from your discard pile to [target]. | **Attack:** Aloha Tech Support, Grinden<br>**Tool:** Tezloezoe<br>**When attached:** Late Night clicks | 4 |  | effects-lib.js (FX.energyBack) |  |
 | `ENERGY_DROP` | Discard 1 Energy from this Mosje. (a price) | **Attack:** Lichten Uit, Vol Gas, Bossen, Hoogste Level<br>**Switched off for a Jeffrey:** Autoclicker (tool) | 5 |  | attack.js, piecies-4.js | The "big hit, expensive price" pattern. |
-| `ENERGY_STRIP` | Discard 1 Energy from your opponent’s Active. | **Attack:** Dubbel of Niks | 1 | Bong Hit Demolition (or destroy a tool) | attack.js, damage.js |  |
+| `ENERGY_STRIP` | Discard 1 Energy from your opponent’s Active. | **Attack:** Dubbel of Niks<br>**Piecie:** Bong Hit Demolition (or destroy a tool) | 2 |  | effects-lib.js (FX.energyStrip) |  |
 | `ENERGY_DOUBLE` | This counts as 2 Energy. | **Special Energy:** Turblow | 1 |  | costs.js (E.energyN) | New on 24 Dec. Still only pays the "any" part of a cost. |
 | `COST_DOWN` | … costs X less. / … costs 0. | **Retreat:** Hawaiishirt, Grip-schoenen, Gekke Vogels, Arcade<br>**Tools:** Jeffrey, The Strongman (ability)<br>**Snelle:** Blensen! | 6 |  | legal.js, piecies-2.js, react.js, sets-snelle.js, sets.js |  |
 

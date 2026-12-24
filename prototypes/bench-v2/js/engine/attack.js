@@ -105,7 +105,7 @@
       }
       case 'Scroll Gokken': if (hit) { att.nextBoost = { turn: s.turn + 2, n: 30 }; E.log(s, 'Scroll Gokken: ' + E.nm(att) + "'s attacks do +30 next turn.", { p }); } break;
       case 'Dubbel of Niks':
-        if (hit && def && def.energy.length) { const en = def.energy.splice(E.worstEnergy(def), 1)[0]; opp.discard.push(en); E.log(s, 'Dubbel of Niks: ' + E.nm(def) + ' loses ' + E.nm(en) + '.', { p }); }
+        if (hit && def) E.FX.energyStrip(s, p, def, null, 'Dubbel of Niks');
         break;
       case 'Bluf':
         if (opp.hand.length) { f.stage = 'look'; E.ask(s, p, 'look', { show: opp.hand.map((c) => c.uid), from: 'oppHand', optional: true }); }
