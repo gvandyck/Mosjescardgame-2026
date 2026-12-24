@@ -40,8 +40,8 @@
     const out = a.energy.length >= E.retreatCost(a) && opp.bench.some((b) => E.def(b).attacks.some((x) => E.canPayAttack(b.energy, x.cost)));
     return OLE * Math.min(hpLeft(m), B.threat(s, p, m)) * (out ? 0.5 : 1);
   }
-  /* Can't attack in its owner's turn `when`: Redbouleh's crash and Tikker, and as the Active also ¡Olé! and Jeffrey's Plates. */
-  const blocked = (m, when, active) => m.crashOn === when || m.tiredOn === when || (active && (m.oleOn === when || m.platesOn === when));
+  /* Can't attack in its owner's turn `when`: Redbouleh's crash, Tikker, Jeffrey's Plates, and as the Active also ¡Olé!. */
+  const blocked = (m, when, active) => m.crashOn === when || m.tiredOn === when || m.platesOn === when || (active && m.oleOn === when);
   const KO = 60;   // a Knock Out is worth this much damage on top
   function worth(s, p, m, index) {
     const pl = s.players[p], opp = s.players[E.other(p)], atk = E.def(m).attacks[index], o = outlook(s, p, m, opp.active, index);
@@ -98,16 +98,18 @@
     const m = E.findMos(s, o.mosUid).mos, now = m.energy.filter((e) => gone.indexOf(e.uid) < 0);
     return (energyValue(m, now) - energyValue(m, now.filter((e) => e.uid !== o.uid))) * (m === s.players[p].active ? 2 : 1);
   }
-  /* Is every Energy of this payment one that its Mosje needs for nothing? */
-  B.spare = function (s, p, uids) {
+  /* How much their Mosjes miss the Energy of this payment, in all. 0 = every one of them is needed for nothing (spare). */
+  B.missed = function (s, p, uids) {
     const opts = E.payOptions(s, p, 'all'), gone = [];
-    return uids.every((u) => { const ok = need(s, p, opts.find((o) => o.uid === u), gone) <= 0; gone.push(u); return ok; });
+    return uids.reduce((n, u) => { const v = need(s, p, opts.find((o) => o.uid === u), gone); gone.push(u); return n + Math.max(0, v); }, 0);
   };
+  B.spare = (s, p, uids) => B.missed(s, p, uids) <= 0;
 
-  /* Which Energy to discard for a cost: the ones their Mosje misses least (the Active counts double). */
-  B.pickPayment = function (s, p, n, scope) {
+  /* Which Energy to discard for a cost: the ones their Mosje misses least (the Active counts double). spare: a Mosje whose
+     Energy stays if another can pay (the one a tool goes on). */
+  B.pickPayment = function (s, p, n, scope, spare) {
     const act = s.players[p].active, gone = [], opts = n ? E.payOptions(s, p, scope) : [];
-    const loss = (o) => need(s, p, o, gone) + (o.sym === 'S' ? 0 : 1) + (act && o.mosUid === act.uid ? 0.5 : 0);
+    const loss = (o) => { const v = need(s, p, o, gone); return v + (o.sym === 'S' ? 0 : 1) + (act && o.mosUid === act.uid ? 0.5 : 0) + (v > 0 && o.mosUid === spare ? 1000 : 0); };
     while (gone.length < Math.min(n, opts.length)) gone.push(top(opts.filter((o) => gone.indexOf(o.uid) < 0), (o) => -loss(o)).uid);
     return gone;
   };

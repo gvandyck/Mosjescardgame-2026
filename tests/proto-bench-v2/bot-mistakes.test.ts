@@ -148,6 +148,33 @@ describe('The bot plays ¡Olé! as a lock and gets out of one', () => {
   });
 });
 
+describe('The bot pays an Energy for a tool that earns it back', () => {
+  const ids = (list: any[]) => list.map((c) => c.id);
+  it('puts Boxing Gloves on Michelle, Iron Tuk with an Energy from de Bank: +60 on every attack', () => {
+    const t = turn(board({ active: mos('michelle-iron-tuk', ['P', 'P']), bench: [mos('alyssa-bulldozer', ['P'])], hand: ['boxing-gloves'] }, target()));
+    expect(ids(t.s.players[0].active.tools)).toEqual(['boxing-gloves']);
+    expect(t.s.players[1].active.damage).toBe(90);   // Ironman 30 + 60, no Knock Out: the Gloves stay for the next hit
+  });
+  it('puts Jeffrey’s Plates on the Jeffrey on de Bank, who is not attacking this turn anyway, and leaves him his Energy', () => {
+    const t = turn(board({ active: mos('alyssa-bulldozer', ['P', 'P']), bench: [mos('jeffrey-strongman', ['P', 'P']), mos('alyssa-bulldozer', ['P'])], hand: ['jeffreys-plates'] }, target()));
+    expect(ids(t.s.players[0].bench[0].tools)).toEqual(['jeffreys-plates']);
+    expect(t.s.players[0].bench[0].energy).toHaveLength(2);   // the other Alyssa pays
+    expect(t.types[t.types.length - 1]).toBe('attack');
+  });
+  it('keeps a small tool when the Energy does more on its Mosje', () => {
+    const t = turn(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']), bench: [mos('alyssa-bulldozer', ['P', 'P'])], hand: ['dumbbells'] }, target()));
+    expect(t.played).toEqual([]);   // +20 HP against Alyssa's Charge! a turn later
+  });
+  it('MagicPrompt fetches the tool that fits its Mosjes', () => {
+    const t = turn(board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']), hand: ['magicprompt'], deck: ['dumbbells', 'koksmes', 'boxing-gloves', 'energy-physical'] }, target()));
+    expect(ids(t.s.players[0].hand).concat(ids(t.s.players[0].active.tools))).toContain('boxing-gloves');
+  });
+  it('Aad’s Sleuteltje Bijmaken takes the tool that fits and puts it on the Mosje that hits with it', () => {
+    const t = turn(board({ active: mos('aad-master-key', ['C']), bench: [mos('gandoe-destroyer', ['P', 'P', 'P'])], deck: ['dumbbells', 'boxing-gloves', 'energy-physical', 'energy-physical'] }, target()));
+    expect(ids(t.s.players[0].bench[0].tools)).toEqual(['boxing-gloves']);
+  });
+});
+
 describe('The bot picks the right attack', () => {
   it('takes the attack that keeps its Energy when both Knock Out', () => {
     const t = turn(board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']) }, { active: mos('jeffrey-strongman', [], 110), bench: [mos('coert-tech-savant')] }));

@@ -60,7 +60,11 @@
     /* 9 Dec: discard the cheapest card (Cless, Punto Banco); a cheap top card goes to the bottom (Homeschool). */
     if (q.kind === 'teacher' || q.kind === 'punto') return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(a) - B.cardValue(b))[0].uid };
     if (q.kind === 'homeschool') return { type: 'choose', uid: B.cardValue(cards[0]) < 25 ? cards[0].uid : null };
-    if (q.kind === 'sleuteltje-mosje') { const a = s.players[p].active; return { type: 'choose', uid: a && q.options.indexOf(a.uid) >= 0 ? a.uid : q.options[0] }; }
+    /* A tool from the deck (24 Dec 2026): the one that does most on a Mosje it fits, and onto that Mosje (bot-tools.js). */
+    const mine = E.mosjesOf(s.players[p]);
+    if (q.kind === 'magicprompt' || q.kind === 'sleuteltje') return { type: 'choose', uid: B.bestTool(s, p, cards, mine).uid };
+    if (q.kind === 'turblow') return { type: 'choose', uid: B.bestTool(s, p, cards, mine.filter((m) => m.uid === s.flow.mos)).uid };
+    if (q.kind === 'sleuteltje-mosje') return { type: 'choose', uid: (B.toolTarget(s, p, findCard(s, s.flow.keyTool), cards, null) || cards[0]).uid };
     return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(b) - B.cardValue(a))[0].uid };
   }
   function findCard(s, uid) {

@@ -8,8 +8,6 @@
     'draaitafels', 'knijpkat', 'rugbybal', 'dancepad', 'jeffreys-plates', 'autoclicker', 'grip-schoenen', 'racestuur', 'youris-beta',
     'chestpress', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall'];
 
-  /* Tools that make attacks hit harder, and the friends who get more out of them. */
-  const HITS = { 'koksmes': ['Ronald'], 'yoke-pedals': ['Coert'], 'boxing-gloves': ['Gandoe', 'Michelle'], 'racestuur': ['West'], 'jeffreys-plates': ['Jeffrey'], 'malibu-cola': [] };
   /* Worth healing n: it takes off most of that, or it saves a Mosje that would be Knocked Out next turn. */
   const heals = (s, p, m, n) => m.damage >= n * 0.65 || (m === s.players[p].active && m.damage >= 20 && B.inDanger(s, p, m) && B.threat(s, p, m) < hpLeft(m) + Math.min(n, m.damage));
   const healed = (s, p, ts, n) => { const t = most(ts.filter((m) => heals(s, p, m, n(m))), (m) => Math.min(n(m), m.damage)); return t ? { target: t.uid } : null; };
@@ -66,28 +64,16 @@
       case 'slecht-gezet': { const own = s.place && s.place.owner === p; return own ? null : {}; }
       case 'shhh-popo': return s.place && s.place.owner === p ? {} : null;
       default:
-        if (TOOLS.indexOf(c.id) >= 0) {
-          const pet = (m) => E.PETS[c.id] && E.petReduction(c.id, m) === E.PET_CUT.fan;
-          const doomed = act && pl.bench.length && !(att && att.calc.ko) && B.inDanger(s, p, act);
-          /* Plates: no attack the turn they go on, so not on a Jeffrey that is ready to hit. */
-          const ok = c.id === 'jeffreys-plates' && att && !att.calc.noDamage ? ts.filter((m) => m !== act) : ts;
-          if (!ok.length) return null;
-          const t = most(ok, (m) => (c.id === 'hawaiishirt' ? 10 * E.retreatCost(m) + (E.isFriend(m, ['Coert']) ? 20 : 0)
-            : (pet(m) || (HITS[c.id] && E.isFriend(m, HITS[c.id])) ? 4 : 0) + (m === act ? (doomed ? 0 : 3) : 0) + (E.def(m).attacks.some((x) => E.canPayAttack(m.energy, x.cost)) ? 2 : 0)));
-          if (c.id === 'hawaiishirt' && E.retreatCost(t) === 0) return null;
-          return { target: t.uid };
-        }
+        if (TOOLS.indexOf(c.id) >= 0) { const t = B.toolTarget(s, p, c, ts, att); return t ? { target: t.uid } : null; }   // bot-tools.js
         return null;
     }
   }
 
-  /* What a damage tool adds to an attack: [anyone, its friend]. */
-  const PLUS = { 'koksmes': [20, 40], 'boxing-gloves': [30, 60], 'yoke-pedals': [60, 90], 'racestuur': [0, 30] };
-  /* Is card c worth Energy that a Mosje needs? Only when it Knocks Out now (the card itself, or the attack with it).
-     Energy nobody needs is always fine (B.spare). Measured 24 Dec 2026: 12 cards did worse than a blank card before this. */
-  function worthEnergy(s, p, c, extra, att) {
+  /* Is card c worth Energy that a Mosje needs? Only when it Knocks Out now (the card itself, or the attack with it), or a tool
+     that brings more than the Energy (bot-tools.js). Energy nobody needs is always fine (B.spare). Measured 24 Dec 2026: 12 cards
+     did worse than a blank card before this. */
+  function worthEnergy(s, p, c, extra, att, paid) {
     const pl = s.players[p], opp = s.players[E.other(p)], t = extra.target && mos(s, extra.target);
-    const makesKo = (n) => !!att && att.calc.total !== null && !att.calc.ko && att.calc.total + n >= hpLeft(opp.active);
     switch (c.id) {
       case 'harde-didde': case 'dikke-jonko': case 'affoe': return true;
       case 'kleine-taks': return hpLeft(t) <= 60;
@@ -97,7 +83,7 @@
       case 'dubbele-dosis': return !!att && !att.calc.ko && att.calc.canKo;
       case 'pot-of-weed': return pl.hand.length <= 3;
       case 'jantje-jantje': case 'roast-boekje': return false;
-      default: return !!PLUS[c.id] && t === pl.active && makesKo(PLUS[c.id][E.isFriend(t, HITS[c.id]) ? 1 : 0]);
+      default: return !!t && TOOLS.indexOf(c.id) >= 0 && B.toolPays(s, p, c, t, paid, att);
     }
   }
 
@@ -116,8 +102,8 @@
       }
       const extra = plan(s, p, c, info, att);
       if (!extra) continue;
-      const paid = info.costs && extra.target ? B.pickPayment(s, p, info.costs[extra.target], 'all') : pay;   // Terras Aad
-      if (paid.length && !B.spare(s, p, paid) && !worthEnergy(s, p, c, extra, att)) continue;
+      const paid = info.costs && extra.target ? B.pickPayment(s, p, info.costs[extra.target], 'all', extra.target) : pay;   // Terras Aad; not the tool's own Mosje
+      if (paid.length && !B.spare(s, p, paid) && !worthEnergy(s, p, c, extra, att, paid)) continue;
       return Object.assign({ type: 'play', uid: c.uid, pay: paid }, extra);
     }
     return null;
