@@ -20,6 +20,6 @@
     }, { center: UI.isDesk(), cls: 'cg' });
     UI.leaveCard = () => UI.closeSheet();   // Esc
     const panel = document.querySelector('#layer .panel.cg');
-    if (panel) { panel.setAttribute('aria-label', o.title); if (o.scroll) panel.scrollTop = o.scroll; }
+    if (panel) { panel.setAttribute('aria-label', o.title); if (o.scroll) panel.scrollTop = o.scroll; if (window.MosjesDragScroll) window.MosjesDragScroll.attachDown(panel); }
   };
 })(window.UI, window.MosjesEngine);
