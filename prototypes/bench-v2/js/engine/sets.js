@@ -46,9 +46,8 @@
     if (s.place && E.GUARD_PLACE[s.place.id] && E.isFriend(def, E.GUARD_PLACE[s.place.id])) sub(E.nm(s.place), E.GUARD_N);
   };
 
-  /* Retreat: Perfect stepchart (a Chris: 0), Gekke Vogels (a Jisca: 0), Grip-schoenen (a West: 1 less each). */
+  /* Retreat: Gekke Vogels (a Jisca: 0), Grip-schoenen (a West: 1 less each). */
   E.setRetreat = function (m, cost) {
-    if (m.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(m, ['Chris'])) return 0;
     if (has(m, 'gekke-vogels') && E.isFriend(m, ['Jisca'])) return 0;
     if (E.isFriend(m, ['West'])) cost -= has(m, 'grip-schoenen');
     return Math.max(0, cost);

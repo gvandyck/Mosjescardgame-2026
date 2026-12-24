@@ -48,10 +48,6 @@ describe('Batch 1', () => {
 });
 
 describe('Batch 2', () => {
-  it('Perfect stepchart: a Chris retreats for 0', () => {
-    const s = board({ active: mos('chris-beatmaker', ['perfect-stepchart']), bench: [JEFF()] }, { active: JEFF() });
-    expect(E.retreatInfo(s, 0)).toMatchObject({ ok: true, cost: 0 });
-  });
   it('Dancepad: once during your turn, while the Chris is Active: draw 1; not from de Bank', () => {
     let s = board({ active: mos('chris-widestance', [], 0, ['dancepad']) }, { active: JEFF() });
     const ab = E.abilities(s, 0).find((a: any) => a.key === 'dancepad');

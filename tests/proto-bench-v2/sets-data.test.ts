@@ -20,7 +20,7 @@ const CARDS: Record<string, any[]> = {
   'rugbybal': ['piecie', T, 1, 'Alyssa', "Attach to an Alyssa. When she attacks, also put 30 damage on 1 of your opponent's Mosjes on de Bank."],
   'rugby-training': ['place', undefined, undefined, null, 'An Alyssa takes 30 less damage from attacks.'],
   'roast-boekje': ['piecie', 'Trick', 1, 'Binti', 'Play only with a Binti in play. Your opponent discards 2 random cards from their hand.'],
-  'perfect-stepchart': ['energy', 'special', undefined, 'Chris', 'Attach only to a Chris. While this is attached to him: his retreat costs 0.'],
+  'perfect-stepchart': ['energy', 'special', undefined, 'Chris', 'Attach only to a Chris. While this is attached to him: if every die in his attack roll is 4+, that attack does +60.'],
   'dancepad': ['piecie', T, 1, 'Chris', 'Attach to a Chris. Once during your turn, while he is your Active: draw 1.'],
   'late-night-clicks': ['energy', 'special', undefined, 'Cless', 'Attach only to a Cless. When you attach this: draw 1.'],
   'night-vision': ['piecie', 'Gear', 0, 'Coert', "Play only with a Coert in play. Look at your opponent's hand."],

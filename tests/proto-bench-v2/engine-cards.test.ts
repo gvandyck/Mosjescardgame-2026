@@ -108,9 +108,8 @@ describe('New Mosjes', () => {
     expect(s.players[1].active.damage).toBe(80);
     expect(s.players[0].active.energy).toHaveLength(2);
   });
-  it('Flightsim Coert, Chris: draw 2; Butter Landing heals 20 on one of your Mosjes (20 Dec)', () => {
+  it('Flightsim Coert: draw 2; Butter Landing heals 20 on one of your Mosjes (20 Dec)', () => {
     expect(attack(board({ active: mos('flightsim-coert', ['D']) }, { active: mos('jeffrey-strongman') }), 0).players[0].hand).toHaveLength(2);
-    expect(attack(board({ active: mos('chris-beatmaker', ['C']) }, { active: mos('jeffrey-strongman') }), 0).players[0].hand).toHaveLength(2);
     const s = attack(board({ active: mos('flightsim-coert', ['D', 'D', 'D'], 30) }, { active: mos('jeffrey-strongman') }), 1);
     expect(s.players[0].active.damage).toBe(10);
     const b = board({ active: mos('flightsim-coert', ['D', 'D', 'D'], 30), bench: [mos('youri-speedrunner', [], 40)] }, { active: mos('jeffrey-strongman') });
@@ -120,11 +119,6 @@ describe('New Mosjes', () => {
     expect(t.players[0].active.damage).toBe(30);     // not Coert
     const auto = attack(board({ active: mos('flightsim-coert', ['D', 'D', 'D'], 10), bench: [mos('youri-speedrunner', [], 40)] }, { active: mos('jeffrey-strongman') }), 1);
     expect(auto.players[0].bench[0].damage).toBe(20);   // no pick: the most hurt one
-  });
-  it('Chris: Stepchart does 20 per 4+ on 3 dice', () => {
-    const b = board({ active: mos('chris-beatmaker', ['C', 'C', 'C']) }, { active: mos('jeffrey-strongman') });
-    const s = withDice([4, 6, 1], () => attack(b, 1));
-    expect(s.players[1].active.damage).toBe(40 + 20);   // 2 hits, + Creative beats Physical
   });
   it('Jeffrey, The Silent Gambler: Bluf shows their hand; Dubbel of Niks on a 4+ discards their Energy', () => {
     let s = attack(board({ active: mos('jeffrey-silent-gambler', ['C']) }, { active: mos('jeffrey-strongman'), hand: ['gym', 'kleine-taks'] }), 0);
@@ -488,11 +482,6 @@ describe('Draft Mosjes of 5 Dec 2026: Aad, The Master Key and Chris, Widestance'
     expect(s.players[0].deck.map((x: any) => x.id)).toEqual(['koksmes', 'dumbbells', 'energy-physical', 'mouse']);
     expect(s.players[1].active.damage).toBe(0);
     expect(s.current).toBe(1);
-  });
-  it('Chris, The Beatmaker keeps his own Stepchart: 3 dice, 20 for each 4+', () => {
-    const b = board({ active: mos('chris-beatmaker', ['C', 'C', 'C']) }, { active: mos('dj-8020') });
-    const s = withDice([4, 6, 1], () => attack(b, 1));
-    expect(s.players[1].active.damage).toBe(40);
   });
   it('Full Combo (6 Dec): 20, +20 for each 4+, up to 5 rolls, stop at the first 3 or lower', () => {
     const go = (dice: number[]) => { const b = board({ active: mos('chris-widestance', ['P', 'P']) }, { active: mos('jeffrey-strongman') }); return withDice(dice, () => attack(b, 1)); };

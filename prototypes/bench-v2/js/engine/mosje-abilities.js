@@ -16,11 +16,20 @@
     E.ABILITY_AFTER[a.key] = function (s, f) { if (a.after(s, f.p, E.findMos(s, f.card.uid).mos, f)) f.stage = 'chosen'; };
   };
 
+  const emptyDeck = (s, p) => (s.players[p].deck.length ? '' : 'Your deck is empty');
+
   /* Aad, The Master Key: a tool from your deck onto one of your Mosjes (TUTOR). Was his attack until 24 Dec 2026. */
   const key = (s, p, m, f) => E.FX.toolFromDeck(s, p, f, 'Sleuteltje Bijmaken');
   E.mosjeAbility('aad-master-key', {
     key: 'sleuteltje', name: 'Sleuteltje Bijmaken',
     why: (s, p) => (E.FX.fittingTools(s, p).length ? '' : 'No tool in your deck fits'),
     run: key, after: key
+  });
+
+  /* Chris, The Beatmaker: roll 1 die, 4+ draws 1 (GAMBLE, DRAW). Was his attack "Draw 2" until 24 Dec 2026. */
+  E.mosjeAbility('chris-beatmaker', {
+    key: 'beatje-maken', name: 'Beatje Maken', why: emptyDeck,
+    run(s) { E.rollDice(s, 1, 4, 'Beatje Maken'); return true; },
+    after(s, p, m, f) { if (E.hits(f)) E.FX.draw(s, p, 1, 'Beatje Maken'); }
   });
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

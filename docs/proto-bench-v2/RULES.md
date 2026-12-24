@@ -91,6 +91,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - **FPS West + FPS Coert (19 Dec 2026):** FPS West's attacks do +30 while you have a Coert in play (was +10); FPS Coert's Headshot puts 50 instead of 30 while you have a West in play.
 
 - **Aad, The Master Key (24 Dec 2026):** Sleuteltje Bijmaken, once during your turn, Active or on de Bank: search your deck for a tool and attach it to one of your Mosjes.
+- **Chris, The Beatmaker (24 Dec 2026):** Beatje Maken, once during your turn, Active or on de Bank: roll 1 die, 4+ draws 1.
 
 ## 11. Places in this deck
 - **Gym:** attacks by Physical Mosjes do +30.
