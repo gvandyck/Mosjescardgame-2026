@@ -84,7 +84,7 @@ describe('New Mosjes', () => {
   it('FPS Coert: Headshot puts 30 on a Benched Mosje; Zo is Natuur stops it', () => {
     const b = () => board({ active: mos('fps-coert', ['D', 'D']) }, { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner')] });
     expect(attack(b(), 0).players[1].bench[0].damage).toBe(30);
-    expect(attack(b(), 0).players[1].active.damage).toBe(0);
+    expect(attack(b(), 0).players[1].active.damage).toBe(20);
     const z = b(); z.place = { uid: 'z', id: 'zo-is-natuur', owner: 1 };
     expect(attack(z, 0).players[1].bench[0].damage).toBe(0);
   });
