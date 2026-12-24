@@ -1,6 +1,6 @@
 /* Bench v2 desktop battle: drag a card from the hand onto the board. Mouse, pen and touch (pointer events).
    Mosje: press it in the hand and move a few px: a copy follows the pointer, the empty de Bank slots it may go to get the
-   pulsing mint ring (.tile.target), and letting go on one plays it exactly as the pop-up's Play does (UI.flow.playHand:
+   pulsing blue ring (.tile.target), and letting go on one plays it exactly as the pop-up's Play does (UI.flow.playHand:
    same rules, log and animation; the card flies from where you let go). It lands on the spot you let go on: left, middle
    or right (Gandalf, 24 Dec; js/ui/bank-spots.js). Anywhere else it glides back to the hand.
    In setup, while you pick your Active, the empty Active spot takes it too (the same chooseActive as the sheet).

@@ -1,5 +1,5 @@
 /* Bench v2: the Game over pop-up, shared by every game (screens.js and, for a friend match, live-game.js).
-   A reward moment (Gandalf, 19 Dec: "this can use some UX love too"): the result big with the winning Mosje's art (a mint
+   A reward moment (Gandalf, 19 Dec: "this can use some UX love too"): the result big with the winning Mosje's art (a blue
    glow when you win, calm when you lose), what you got as big tiles, the XP bar filling up, a small stats row, worn cards
    as chips. Look: css/screens/battle-panels.css. The XP fill is CSS only and follows the Animations setting.
    o = { eyebrow, title, why (html), mood: 'win' | 'loss' | '', art: { src, pos } of the winning Mosje's picture, stats: [[label, value]], buttons: html,

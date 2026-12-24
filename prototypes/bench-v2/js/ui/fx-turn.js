@@ -1,5 +1,5 @@
 /* Bench v2 (Phase 75, plan 75-04): turn change: full-width sweep (D-05).
-   'YOUR TURN' (mint) or 'THEIR TURN' (orange); in Bot vs Bot the player's name. Taps are swallowed for --dur-turn-block,
+   'YOUR TURN' (blue) or 'THEIR TURN' (red); in Bot vs Bot the player's name in their side's colour. Taps are swallowed for --dur-turn-block,
    then the queue moves on while the band finishes leaving on its own.
    T-75-08: the label (it can hold a player name) goes in through fx.text (textContent), never innerHTML. */
 (function (UI) {
@@ -11,7 +11,7 @@
     let label;
     if (watch) label = String(next.players[next.current].name || '').toUpperCase() + '’S TURN';
     else label = next.current === UI.st.viewer ? 'YOUR TURN' : 'THEIR TURN';
-    return [{ kind: 'turn', p: next.current, label, mine: !watch && label === 'YOUR TURN' }];
+    return [{ kind: 'turn', p: next.current, label, mine: next.current === UI.st.viewer }];
   });
 
   UI.fxPlayer('turn', (m, fx) => {

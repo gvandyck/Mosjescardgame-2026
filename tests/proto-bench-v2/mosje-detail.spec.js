@@ -134,16 +134,16 @@ test('the pop-up is the same glass on the first opening as after Back, and the s
 });
 
 /* Gandalf, 24 Dec, about the battle caption: "i love this cards design with the highlighting important bits". */
-test('the important bits stand out: mint on your Mosje, orange on theirs, red for damage', async ({ page }) => {
+test('the important bits stand out: blue on your Mosje, red on theirs, gold for damage', async ({ page }) => {
   await openJeffrey(page);
   const keys = () => page.locator('#layer .key').evaluateAll((els) => els.map((el) => [el.textContent, getComputedStyle(el).color]));
-  const mint = 'rgb(124, 255, 176)';
-  expect(await keys()).toEqual([['40 damage', 'rgb(255, 90, 110)'], ['Opdrukken', mint], ['Deadlift', mint], ['+30', mint], ['20 less damage', mint]]);
+  const blue = 'rgb(120, 165, 255)';
+  expect(await keys()).toEqual([['40 damage', 'rgb(255, 211, 110)'], ['Opdrukken', blue], ['Deadlift', blue], ['+30', blue], ['20 less damage', blue]]);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/keys-phone.png' });
   await page.locator('#layer [data-do=close]').click();
   await page.locator('#app [data-mos=x6]').click();
   await expect(page.locator('#layer .panel.md.tone-them')).toBeVisible();
-  for (const [, colour] of await keys()) expect(colour).toBe('rgb(255, 179, 92)');
+  for (const [, colour] of await keys()) expect(colour).toBe('rgb(255, 70, 90)');
   expect(await page.evaluate(() => window.UI.keyBits('<i>Can’t attack</i> & +20'))).toBe('&lt;i&gt;<b class="key">Can’t attack</b>&lt;/i&gt; &amp; <b class="key">+20</b>');
 });
 

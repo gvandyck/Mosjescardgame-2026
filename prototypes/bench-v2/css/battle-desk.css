@@ -18,12 +18,12 @@
 .dkos i.on { background: var(--ui-danger); }
 .dtools { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
-/* LAST TURN: a glass pill with a soft orange glow (no border) */
+/* LAST TURN: a glass pill with a soft glow in the opponent's red (no border) */
 .dlast { display: inline-flex; align-items: center; gap: 12px; min-width: 0; flex: 0 1 auto; min-height: 44px; max-height: 56px; max-width: 1080px; padding: 0 20px; overflow: hidden; text-align: left; border: 0; border-radius: 999px; cursor: pointer;
   background: color-mix(in srgb, var(--ui-them) 8%, var(--ui-panel)); backdrop-filter: var(--ui-blur); -webkit-backdrop-filter: var(--ui-blur);
   box-shadow: 0 0 22px color-mix(in srgb, var(--ui-them) 28%, transparent); font: 600 14px/1.2 var(--font-body); color: var(--ui-text); white-space: nowrap; }
 .dlast-k { font: 800 11px/1 var(--font-head); letter-spacing: .16em; text-transform: uppercase; color: var(--ui-them); }
-.dlast .dmg { font: 800 15px/1 var(--font-head); color: var(--ui-danger); }
+.dlast .dmg { font: 800 15px/1 var(--font-head); color: var(--dmg-text); }
 .dlast-k { flex: none; }
 /* The attack line may wrap to a second line (never cut); the events are whole pieces, separated by a dot. */
 .dlast-main { flex: none; }
@@ -137,7 +137,7 @@ html[data-anim=off] .dcard { transition: none; }
 /* The glide back to the hand: transform and opacity only (--dx / --dy set by js/ui/desk-drag.js). */
 #app .ddrag.back { transition: transform var(--dur-lift) var(--ease-out), opacity var(--dur-lift) var(--ease-out); opacity: .6; }
 @media (prefers-reduced-motion: reduce) { #app .ddrag.back { transition: none; } }
-/* An empty slot it may go to: the same pulsing mint light as a target; brighter while the card is over it. */
+/* An empty slot it may go to: the same pulsing blue light as a target; brighter while the card is over it. */
 #app.desk .tile.empty.target { border-color: transparent; color: var(--ui-accent); background: color-mix(in srgb, var(--ui-accent) 8%, transparent); box-shadow: var(--light-target); animation: pulse 1.4s ease-in-out infinite; }
 #app.desk .tile.empty.target.over { background: color-mix(in srgb, var(--ui-accent) 24%, transparent); }
 @media (prefers-reduced-motion: reduce) { #app.desk .tile.empty.target { animation: none; } }
@@ -166,12 +166,17 @@ html[data-anim=off] #app.desk .tile.empty.target { animation: none; }
 #app.desk .dhand { bottom: -30px; }
 #app.desk .dcard:is(.lift, :focus-visible) { transform: translate(calc(-50% + var(--x)), -36px) rotate(0deg) scale(1.2174); }  /* the lifted card still ends 6 px above the screen edge */
 
-/* blue is you, red is them: on the desktop board and on the phone board (#app only ever holds the battle board) */
-#app { --ui-them: var(--side-them);
+/* RED VS BLUE (Gandalf, 24 Dec): blue is you, red is them, everywhere in battle: the board (#app only ever holds the battle board) and,
+   while it is on screen, the sheets, pop-ups and effects over it. Damage in a sentence is gold (--dmg-text), so it never reads as "them". */
+#app, #app:not([hidden]) ~ :is(#layer, #popup, #fx) { --ui-them: var(--side-them); --dmg-text: var(--ui-boost);
   --light-you: 0 0 1em color-mix(in srgb, var(--side-you) 95%, transparent), 0 0 3em .4em color-mix(in srgb, var(--side-you) 65%, transparent);
   --light-them: 0 0 1em color-mix(in srgb, var(--side-them) 92%, transparent), 0 0 3em .4em color-mix(in srgb, var(--side-them) 60%, transparent); }
 #app.desk { --light-card: 0 0 calc(var(--bw) * .08) rgba(246,244,251,.5), 0 0 calc(var(--bw) * .22) rgba(246,244,251,.26); }
-#app, #app .tile { --ui-accent: #78a5ff; --ui-glow: 0 0 30px rgba(70,130,255,.45); }
+#app, #app .tile, #app:not([hidden]) ~ :is(#layer, #popup, #fx) { --ui-accent: var(--side-you-text); --ui-glow: 0 0 30px color-mix(in srgb, var(--side-you) 45%, transparent); }
+#app .banner.them { background: var(--ui-them); color: var(--ui-accent-text); box-shadow: none; }   /* the phone's turn bar: filled on both sides */
+#app :is(.dwho, .who) b { color: var(--ui-them); }   /* the opponent's name */
+#app :is(.dme .dkos i, .ko.mine span).on { background: var(--ui-accent); }   /* your Knock Outs; theirs are red */
+#app :is(.dwho .dkos i, .bar.top .ko span).on { background: var(--ui-them); }
 #app .tile { --side: var(--side-you); --light-target: 0 0 1.1em var(--side), 0 0 3em .6em color-mix(in srgb, var(--side) 82%, transparent); }
 #app .tile.them { --side: var(--side-them); }
 #app.desk .tile:not(.active, .empty, .target, .dim),
@@ -184,7 +189,6 @@ html[data-anim=off] #app.desk .tile.empty.target { animation: none; }
 html[data-anim=off] #app.desk .tile.attach, html[data-anim=off] #app.desk .tile.attach.over { transition: none; transform: none; }
 
 /* choosing a target */
-@keyframes pulse-mat { 50% { box-shadow: 0 0 1em color-mix(in srgb, var(--side) 76%, transparent), 0 0 2.4em .3em color-mix(in srgb, var(--side) 52%, transparent); } }
 #app.desk .stage:has(.tile.target) .mat { filter: brightness(.5) saturate(.55); }
 #app.desk .tile.dim { opacity: 1; filter: brightness(.42) saturate(.7); }
 

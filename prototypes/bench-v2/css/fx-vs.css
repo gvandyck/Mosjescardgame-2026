@@ -47,7 +47,7 @@
 #fx .fx-vs-you { bottom: 12%; left: 12%;
   animation: fx-vs-in-left calc(var(--dur-vs) * var(--fx-k) * .28) var(--ease-land) both,
     fx-vs-jolt calc(var(--dur-vs) * var(--fx-k) * .1) var(--ease-out) calc(var(--dur-vs) * var(--fx-k) * .5) none; }
-/* The impact when VS lands: a quick flash, then a shockwave ring, mint on your side and orange on theirs. */
+/* The impact when VS lands: a quick flash, then a shockwave ring, blue on your side and red on theirs. */
 #fx .fx-vs-burst { position: absolute; z-index: 1; width: 64vmin; height: 64vmin; border-radius: 50%; opacity: 0; pointer-events: none;
   background: conic-gradient(from 225deg, var(--ui-them), var(--ui-text) 25%, var(--ui-accent) 50%, var(--ui-text) 75%, var(--ui-them));
   -webkit-mask-image: radial-gradient(closest-side, transparent 72%, #000 80%, #000 86%, transparent 100%);

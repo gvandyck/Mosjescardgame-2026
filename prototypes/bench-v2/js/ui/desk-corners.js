@@ -7,11 +7,12 @@
   function turnLine(s) {
     const st = UI.st, v = st.viewer, line = (cls, main, sub) => '<div class="dturn ' + cls + '"><b><i aria-hidden="true"></i>' + esc(main) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>';
     if (st.pick) return '<div class="dturn pick" role="status"><b><i aria-hidden="true"></i>' + esc(st.pick.prompt) + '</b><button class="btn" data-do="cancelPick">Cancel</button></div>';
-    if (s.phase === 'setup') return line('them', 'Setup', 'Choosing Actives');
+    if (s.phase === 'setup') return line('you', 'Setup', 'Choosing Actives');
     if (s.phase === 'over') return line('you', 'Game over', '');
     const actor = E.actor(s), name = s.players[actor].name + '’s turn';
-    if (st.auto) return line('them', name, 'Turn ' + s.turn + ' of ' + s.turnLimit * 2 + ' · Auto battle');
-    if (UI.watching()) return line('them', name, 'Turn ' + s.turn + ' · Bot vs Bot');
+    const side = actor === v ? 'you' : 'them';   // blue is you, red is them, also when the bot plays your side
+    if (st.auto) return line(side, name, 'Turn ' + s.turn + ' of ' + s.turnLimit * 2 + ' · Auto battle');
+    if (UI.watching()) return line(side, name, 'Turn ' + s.turn + ' · Bot vs Bot');
     if (s.current === v && actor === v) {
       const pl = s.players[v], bits = ['Turn ' + s.turn];
       if (E.mosjesOf(pl).some((m) => !m.energyAttached)) bits.push('Attach Energy');

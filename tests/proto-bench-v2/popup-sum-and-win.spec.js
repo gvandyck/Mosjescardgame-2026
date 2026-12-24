@@ -1,11 +1,11 @@
 // Bench v2: the text box of the battle pop-ups (Gandalf, 24 Dec).
-// 1. "color the + or - also so it stands out what is being calculated": plus = the attacker's colour, minus = the other side's, = and damage red.
+// 1. "color the + or - also so it stands out what is being calculated": plus = the attacker's colour, minus = the other side's, = and damage gold (blue is you, red is them).
 // 2. "another bug pop-up": "Gandalf wins!" has no card, and its box was a narrow strip with the text outside it.
 import { test, expect } from '@playwright/test';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
-const MINT = 'rgb(124, 255, 176)', ORANGE = 'rgb(255, 179, 92)', RED = 'rgb(255, 90, 110)';
+const BLUE = 'rgb(120, 165, 255)', RED = 'rgb(255, 70, 90)', GOLD = 'rgb(255, 211, 110)';
 
 async function show(page, pop) {
   await page.goto(URL);
@@ -42,12 +42,12 @@ for (const [name, width, height] of [['desktop', 1920, 1080], ['laptop', 1366, 7
     await page.setViewportSize({ width, height });
     const lines = ['Gandoe attacks with Lichten Uit!', 'Lichten Uit 90 + Boxing Gloves 60 − Iron Tuk 10 = 140 damage to Ronald.', 'Lichten Uit: Gandoe discards Creative Energy.'];
     await show(page, { id: 'gandoe-destroyer', lines, who: 0 });
-    expect(await bits(page)).toEqual([['+ Boxing Gloves 60', MINT], ['− Iron Tuk 10', ORANGE], ['= 140 damage', RED]]);
+    expect(await bits(page)).toEqual([['+ Boxing Gloves 60', BLUE], ['− Iron Tuk 10', RED], ['= 140 damage', GOLD]]);
     await expect(page.locator('#popup .ptext > span').first()).toHaveText(lines[1]);
     expect((await inside(page)).out).toBe(0);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/sum-' + name + '.png' });
     await show(page, { id: 'gandoe-destroyer', lines, who: 1 });
-    expect((await bits(page)).map((x) => x[1])).toEqual([ORANGE, MINT, RED]);
+    expect((await bits(page)).map((x) => x[1])).toEqual([RED, BLUE, GOLD]);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/sum-them-' + name + '.png' });
   });
 }
@@ -97,7 +97,7 @@ for (const [name, width, height] of [['desktop', 1920, 1080], ['phone', 390, 844
     await expect(page.locator('#popup .mb.hit')).toBeVisible();
     const signs = await page.locator('#popup .mb-s').evaluateAll((els) => els.map((el) => [el.textContent, getComputedStyle(el).color, parseFloat(getComputedStyle(el).fontSize), parseFloat(getComputedStyle(el.closest('span, b')).fontSize)]));
     expect(signs.map((x) => x[0])).toEqual(expect.arrayContaining(['+', '−', '=']));
-    for (const [sign, colour, size, text] of signs) { expect(colour).toBe({ '+': MINT, '−': ORANGE, '=': RED }[sign]); expect(size).toBeGreaterThan(text); }
+    for (const [sign, colour, size, text] of signs) { expect(colour).toBe({ '+': BLUE, '−': RED, '=': GOLD }[sign]); expect(size).toBeGreaterThan(text); }
     if (SHOTS) await page.screenshot({ path: SHOTS + '/signs-' + name + '.png' });
   });
 }

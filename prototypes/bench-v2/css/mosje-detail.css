@@ -15,7 +15,7 @@
 /* Left: the card, then one box for HP and Energy */
 .panel.md .md-left { display: flex; flex-direction: column; gap: 14px; min-height: 0; padding-bottom: 20px; }
 .panel.md .md-left .cardwrap { display: flex; justify-content: center; }
-.panel.md .cardwrap .mc { --cw: var(--card); box-shadow: 0 0 40px color-mix(in srgb, var(--ui-accent) 16%, transparent); }
+.panel.md .cardwrap .mc { --cw: var(--card); box-shadow: 0 0 40px color-mix(in srgb, var(--key) 16%, transparent); }
 /* The full card: every text on it stays readable, also on a small card. */
 .panel:is(.md, .look) .mc .ability { background: rgba(0, 0, 0, .62); box-shadow: none; }   /* dark, so the text reads on any picture */
 .panel:is(.md, .look) .mc .ability p { color: #fff; }
@@ -40,11 +40,11 @@
 .panel.md.sm .md-now .big { font-size: 34px; }
 .panel.md.sm .md-now p { font-size: 15px; line-height: 1.35; }
 
-/* The bits that matter, like the card names in the battle caption: mint on your Mosje, orange on theirs, red for damage it has. */
+/* The bits that matter, like the card names in the battle caption: blue on your Mosje, red on theirs, gold for damage it has. */
 .panel.md { --key: var(--ui-accent); }
 .panel.md.tone-them { --key: var(--ui-them); }
 .panel.md .key { font-family: var(--font-head); font-weight: 800; color: var(--key); }
-.panel.md .key.hurt { color: var(--ui-danger); }
+.panel.md .key.hurt { color: var(--dmg-text); }
 
 /* Attached row: tap a card to read it full size */
 .panel.md .md-att { display: flex; flex-direction: column; gap: 12px; min-width: 0; }

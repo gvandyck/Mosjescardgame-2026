@@ -60,7 +60,7 @@
   .dash-hero .btn.big { align-self: flex-start; min-width: 220px; }
 }
 
-/* Outside battle the primary button is Obby red with white text (design tokens 30 Nov: brand-red). The game (#app) keeps mint. */
+/* Outside battle the primary button is Obby red with white text (design tokens 30 Nov: brand-red). In battle: blue is you, red is them (battle-desk.css). */
 /* Three button levels (Gandalf, 7 Dec 2026): .btn.primary = filled red, at most ONE per screen or pop-up;
    .btn = secondary (glass, outlined); .btn.link = third level, a text link. */
 /* Obby red outside battle, the leftovers (Gandalf 1 Dec: "answer the questions for me"). Red as a fill or line, never as small text;

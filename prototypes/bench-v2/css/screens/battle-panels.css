@@ -3,7 +3,7 @@
 .panel:is(.menu-panel, .end) { gap: 24px; padding: 20px; border: 0; }
 .panel.menu-panel { background: linear-gradient(var(--ui-panel), var(--ui-panel)), var(--ui-bg-base); }
 
-/* ---------- Menu: mint = the chosen setting and nothing else ---------- */
+/* ---------- Menu ---------- */
 .menu-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .menu-head h2 { font-size: 24px; }
 .menu-head p { margin-top: 6px; }

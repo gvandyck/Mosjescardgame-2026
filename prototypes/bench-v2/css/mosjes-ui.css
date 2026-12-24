@@ -38,7 +38,7 @@
   --night-bg: #0c0b11; --night-text: #f6f4fb; --night-muted: #bdb8d2; --night-coin: #ffd36e;
 
   /* Accents */
-  --ui-accent: #7cffb0;      /* battle only: primary battle button, your turn, legal targets (outside battle: brand-red) */
+  --ui-accent: #7cffb0;      /* mint: NEW tags, focus rings. In battle it is your blue (battle-desk.css) */
   --ui-accent-text: #0d0b14;
   --brand-red: #BE1E2C;      /* Obby red (30 Nov): the main colour OUTSIDE battle: logo, Shop, Collection, headers, primary buttons. Never in battle. */
   --brand-red-text: #fff;    /* 5.9:1 on brand-red; use red as a fill, not as small text on the dark ground */
@@ -63,8 +63,8 @@
   --xp-2: #62a0ff;
   --xp-fill: rgba(109,255,201,.18);
   --xp-text: #6dffc9;
-  --ui-them: #ffb35c;        /* the opponent's turn, their actions in the log */
-  --ui-danger: #ff5a6e;      /* damage counters, KO */
+  --ui-them: #ffb35c;        /* warnings outside battle. In battle it is the opponent's red (battle-desk.css) */
+  --ui-danger: #ff5a6e;      /* damage counters, KO; in battle sentences damage is --dmg-text (battle-desk.css) */
   --ui-boost: #ffd36e;       /* temporary boost tokens */
   --ui-glow: 0 0 30px rgba(124,255,176,.45);
   /* Home + Daily spin (styleguide, 22 Dec 2026; docs/design/styleguide/tokens.json) */
@@ -82,7 +82,7 @@
   --light-them: 0 0 2.6em color-mix(in srgb, #ffb35c 38%, transparent);
   --light-target: 0 0 1.1em color-mix(in srgb, #7cffb0 85%, transparent), 0 0 2.8em color-mix(in srgb, #7cffb0 60%, transparent);
   /* Desktop battle board (battle-desk.css, Gandalf 22 Dec): blue is you, red is them; smoked-glass playmats; HP colours */
-  --side-you: #4682ff;
+  --side-you: #4682ff;  --side-you-text: #78a5ff;        /* lighter for words on the dark ground */
   --side-them: #ff465a;
   --mat-base: #08060e;                                   /* the dark glass under the art */
   --mat-shade-a: rgba(8,6,14,.3);  --mat-shade-b: rgba(8,6,14,.55);  --mat-shade-c: rgba(8,6,14,.4);
@@ -325,7 +325,7 @@
 .tile.active.them { box-shadow: var(--light-them), var(--card-lift); }
 .tile.target, .tile.active.target { box-shadow: var(--light-target); animation: pulse 1.4s ease-in-out infinite; }
 .tile.target.them { box-shadow: var(--light-target); }
-@keyframes pulse { 50% { box-shadow: 0 0 .8em rgba(124,255,176,.45), 0 0 1.8em rgba(124,255,176,.3); } }
+@keyframes pulse { 50% { box-shadow: 0 0 1em color-mix(in srgb, var(--side, var(--side-you)) 76%, transparent), 0 0 2.4em .3em color-mix(in srgb, var(--side, var(--side-you)) 52%, transparent); } }   /* in the colour of whose Mosje it is */
 @media (prefers-reduced-motion: reduce) { .tile.target { animation: none; } }   /* the static mint light stays (and the rest is dimmed), so the target is still visible */
 .tile.empty { background: transparent; box-shadow: none; border: 2px dashed var(--ui-line); display: flex; align-items: center; justify-content: center; color: var(--ui-faint); font-size: .7em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .tile.dim { opacity: .45; }

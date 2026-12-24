@@ -147,7 +147,8 @@ html[data-anim=off] #popup .popup { animation: none; }
 #popup .pcard .mc { --cw: min(62vw, 250px); }
 #popup .popup.you { --pc-ring: var(--ui-accent); }
 #popup .popup.them { --pc-ring: var(--ui-them); }
-#popup .popup.isko { --pc-ring: var(--ui-danger); }
+#popup .popup.isko.you { --pc-ring: var(--ui-them); }   /* you Knocked Out their Mosje: its name in their colour */
+#popup .popup.isko.them { --pc-ring: var(--ui-accent); }
 #popup .kostamp { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%) rotate(-12deg); padding: 8px 16px; border-radius: 10px; background: var(--ui-danger); color: #fff; font: 800 22px/1 var(--font-head); letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 6px 20px rgba(0,0,0,.5); white-space: nowrap; }
 /* The caption: a soft glass panel like the Menu and Game over pop-ups (19 Dec). No outline; who acted shows as a
    small dot and a soft glow in their colour. The blur is on this panel only (it sits under the card, never over it). */
@@ -173,7 +174,7 @@ html[data-anim=off] #popup .popup { animation: none; }
 .mb-s { font: 800 1.3em/1 var(--font-head); }   /* the sign itself; it takes its part's colour */
 .mb.you { color: var(--ui-accent); }
 .mb.them { color: var(--ui-them); }
-.mb.hit { color: var(--ui-danger); }
+.mb.hit { color: var(--dmg-text); }
 #popup .ptext small { margin-top: 4px; font: 500 13px/1.2 var(--font-body); letter-spacing: .04em; color: var(--ui-muted); }
 .panel > * { flex-shrink: 0; }
 

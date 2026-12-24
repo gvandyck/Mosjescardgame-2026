@@ -1,7 +1,7 @@
 /* Bench v2: the damage sum in colour, so you see what is being counted (Gandalf, 24 Dec: "color the + or - also").
    UI.mathBits(text, side, html): "Lichten Uit 90 + Boxing Gloves 60 − Iron Tuk 10 = 140 damage to Ronald."
    The signs + − = stand out most: bigger and heavier (24 Dec: "make the + - = icons a color so they stand out").
-   side = 'you' | 'them', the attacker: a plus gets the attacker's colour, a minus the other side's, the damage is red.
+   side = 'you' | 'them', the attacker: a plus gets the attacker's colour, a minus the other side's, the damage is gold.
    html = how to make each piece safe (default UI.esc). A line that is not a sum comes back as it was. */
 (function (UI) {
   'use strict';
