@@ -95,21 +95,40 @@ test('the pop-up is glass: the board behind it colours it, and there is no grey 
   await expect(page.locator('#layer .md-foot')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });
 
-/* Gandalf, 24 Dec: "a BIT hard to read, maybe add a blur on those too and increase the text size just a bit". */
+/* Gandalf, 24 Dec: "a BIT hard to read ... increase the text size just a bit", then "lighter and less gradient", as Apple does:
+   one sheet of glass, and the boxes on it one flat, light, see-through fill. */
 for (const [name, width, height] of [['desktop', 1920, 1080], ['laptop', 1366, 768], ['phone', 390, 844]]) {
-  test('every box blurs what is behind it and its text is easy to read: ' + name, async ({ page }) => {
+  test('the boxes are one flat light fill and their text is easy to read: ' + name, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await openJeffrey(page);
-    const boxes = await page.locator('#layer .md-now, #layer .md-grp').evaluateAll((els) => els.map((el) => ({
-      blur: getComputedStyle(el).backdropFilter, wide: el.scrollWidth > el.clientWidth + 1,
-      small: Math.min(...Array.from(el.querySelectorAll('p')).map((p) => parseFloat(getComputedStyle(p).fontSize))) })));
+    const boxes = await page.locator('#layer .md-now, #layer .md-grp').evaluateAll((els) => els.map((el) => { const c = getComputedStyle(el); return {
+      image: c.backgroundImage, fill: c.backgroundColor, blur: c.backdropFilter, wide: el.scrollWidth > el.clientWidth + 1,
+      small: Math.min(...Array.from(el.querySelectorAll('p')).map((p) => parseFloat(getComputedStyle(p).fontSize))) }; }));
     expect(boxes.length).toBeGreaterThanOrEqual(4);
-    for (const b of boxes) { expect(b.blur).toContain('blur('); expect(b.small).toBeGreaterThanOrEqual(15); expect(b.wide).toBe(false); }
-    // The pop-up itself must not be a blurred parent, or the boxes' own blur does nothing.
-    expect(await page.locator('#layer .panel.md').evaluate((el) => getComputedStyle(el).backdropFilter)).toBe('none');
+    for (const b of boxes) { expect([b.image, b.blur, b.wide]).toEqual(['none', 'none', false]); expect(b.fill).toMatch(/^rgba\(255, 255, 255, 0\.\d+\)$/); expect(b.small).toBeGreaterThanOrEqual(15); }
     if (SHOTS) await page.screenshot({ path: SHOTS + '/mosje-boxes-' + name + '.png' });
   });
 }
+
+/* Gandalf, 24 Dec: with animations on, the pop-up opened flat and dark and turned to glass only after a look at an attached card. */
+test('the pop-up is the same glass on the first opening as after Back, and the single card is glass too', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(URL);
+  await page.evaluate(() => window.UI.animSetting('normal'));
+  await openJeffrey(page);
+  const shot = async () => { await page.mouse.move(5, 5); await page.waitForTimeout(700); return (await page.screenshot()).toString('base64'); };
+  const first = await shot();
+  await page.locator('#layer .md-pick').first().click();
+  await expect(page.locator('#layer .panel.look')).toHaveCSS('backdrop-filter', /blur/);
+  await page.locator('#layer [data-do=back]').click();
+  await expect(page.locator('#layer .panel.md')).toBeVisible();
+  const again = await shot();
+  const diff = await page.evaluate(async (list) => {
+    const [a, b] = await Promise.all(list.map(async (x) => { const i = new Image(); i.src = 'data:image/png;base64,' + x; await i.decode(); const c = document.createElement('canvas'); c.width = 192; c.height = 108; const g = c.getContext('2d'); g.drawImage(i, 0, 0, 192, 108); return g.getImageData(0, 0, 192, 108).data; }));
+    return a.reduce((n, v, i) => n + Math.abs(v - b[i]), 0) / a.length;
+  }, [first, again]);
+  expect(diff).toBeLessThan(.5);
+});
 
 /* 24 Dec: on a phone the attached cards lay on top of the HP and Energy boxes. Each part sits under the one before it; the body scrolls. */
 test('phone: card, HP, Energy, attached cards and effects never overlap, and the last effect can be scrolled to', async ({ page }) => {

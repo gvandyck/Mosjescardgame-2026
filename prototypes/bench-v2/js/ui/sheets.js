@@ -133,7 +133,7 @@
   UI.readCard = function (id, back, from) {
     const spot = from || (() => document.querySelector('#app [data-do=inspectPlace] img') || document.querySelector('#app [data-do=inspectPlace]'));
     UI.openSheet('<div class="cardwrap">' + UI.holoCard(id) + '</div><div class="row"><button class="btn ghost" data-do="back">' + (back ? 'Back' : 'Close') + '</button></div>',
-      { back: () => window.MosjesInspect.close({ card: document.querySelector('#layer .cardwrap .holo-host'), from: spot, remove: back || UI.closeSheet, shade: !back }) }, { from: spot });
+      { back: () => window.MosjesInspect.close({ card: document.querySelector('#layer .cardwrap .holo-host'), from: spot, remove: back || UI.closeSheet, shade: !back }) }, { from: spot, cls: 'look' });
     if (back) UI.leaveCard = () => document.querySelector('#layer [data-do=back]').click();
   };
 
@@ -149,7 +149,7 @@
       btns = '<button class="btn primary" data-do="play">' + esc(label) + '</button>';
     } else if (s.phase === 'main' && !UI.watching()) h += '<p class="why">' + esc(info.reason) + '</p>';
     h += '<div class="row">' + btns + '<button class="btn ghost" data-do="close">Close</button></div>';
-    UI.openSheet(h, { play: () => { UI.closeSheet(); UI.flow.playHand(uid); } }, { from: () => document.querySelector('#app .handbtn[data-uid="' + uid + '"]') });
+    UI.openSheet(h, { play: () => { UI.closeSheet(); UI.flow.playHand(uid); } }, { from: () => document.querySelector('#app .handbtn[data-uid="' + uid + '"]'), cls: 'look' });
   };
 
   /* ---------- Paying (RULES.md §6) ---------- */

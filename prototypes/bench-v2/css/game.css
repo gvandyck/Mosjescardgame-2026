@@ -56,9 +56,17 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .bottom .btn.primary { margin-left: auto; }
 
 /* Overlays */
-.scrim { position: fixed; inset: 0; z-index: 40; background: var(--ui-scrim); display: flex; align-items: flex-end; justify-content: center; padding: 10px; overflow-y: auto; }
+.scrim { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; padding: 10px; overflow-y: auto; }
 .scrim.center { align-items: center; }
+/* The dark is its own layer, and the fade-in (js/inspect-zoom.js) runs on that layer and on the panel, never on .scrim itself:
+   while an element fades, or has faded, nothing inside it can blur the board, and the glass opened flat and dark (24 Dec). */
+.scrim::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--ui-scrim); }
+.scrim.zfade-in { animation: none; }
+.scrim.zfade-in::before, .scrim.zfade-in > .panel { animation: zfade var(--zoom-fade) ease-out backwards; }
 .panel { width: 100%; max-width: 430px; max-height: calc(100vh - 20px); overflow-y: auto; padding: 16px; border-radius: 24px; display: flex; flex-direction: column; gap: 12px; background: var(--ui-sheet, rgba(22,19,31,.92)); border: 1px solid var(--ui-line); box-shadow: var(--ui-panel-shadow); }
+/* Glossy glass: Mosje detail, one card full size, Game over (Gandalf, 24 Dec). One sheet of glass; boxes on it use --ui-gloss-in. */
+.panel:is(.md, .look, .end) { border: 0; background: var(--ui-gloss); backdrop-filter: var(--ui-gloss-blur); -webkit-backdrop-filter: var(--ui-gloss-blur);
+  box-shadow: var(--ui-gloss-edge), 0 30px 80px rgba(0,0,0,.55); }
 .panel h2 { margin: 0; font: 800 20px/1.2 var(--font-head); }
 .panel p { margin: 0; line-height: 1.45; color: var(--ui-muted); font-size: 14px; }
 .panel .cardwrap { display: flex; justify-content: center; }
@@ -110,7 +118,7 @@ label.fld { display: flex; flex-direction: column; gap: 6px; font: 700 12px/1 va
 .row.col { flex-direction: column; }
 .row.col .btn { flex: none; width: 100%; }
 .panel .seed { color: var(--ui-text); }
-.scrim.opaque { background: var(--ui-bg); }
+.scrim.opaque::before { background: var(--ui-bg); }
 .panel.cover { gap: 18px; padding: 28px 20px; }
 .summary { width: 100%; font: 12.5px/1.4 ui-monospace, monospace; color: var(--ui-text); background: rgba(255,255,255,.06); border: 1px solid var(--ui-line); border-radius: 12px; padding: 10px; }
 h1.title { color: var(--ui-text); }
