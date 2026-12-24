@@ -1,0 +1,30 @@
+/* Bench v2 battle: a card flying to a Welloe pile, out of the deck, or from a pile onto a Mosje (js/ui/fx-pile.js).
+   Rules: transform and opacity only in keyframes, durations from var(--dur-*), tokens only, reduced-motion override.
+   --wait: this card's turn when several fly at once. --s0 / --s1: its size at the start and where it lands.
+   --rz: how it lies where it lands (1.5 degrees on a Welloe pile, the fan's turn in the hand), so there is no jump. */
+#fx .fx-pilefly {
+  z-index: 3; transform-origin: center; will-change: transform, opacity;
+  animation: fx-pilefly calc(var(--dur-move) * var(--fx-k)) var(--ease-out) var(--wait, 0ms) both;
+}
+#fx .fx-pilefly.fade { animation-name: fx-pilefade; }
+/* On a Welloe pile a card is a bit faded (css/battle-piles.css). The flying card has that look from the start: nothing changes as it lands. */
+#fx .fx-pilefly.to-wel .mc { filter: saturate(.62) brightness(.86); box-shadow: 0 4px 14px rgba(0,0,0,.6); }
+#fx .fx-pilefly .bk { position: absolute; inset: 0; border-radius: 5.45% / 3.9%; background: url("../img/card-back.svg") 50% 50% / 100% 100%; box-shadow: 0 4px 14px rgba(0,0,0,.6); }
+@keyframes fx-pilefly {
+  0% { transform: scale(var(--s0)); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(var(--s1)) rotate(var(--rz, 0deg)); opacity: 1; }
+}
+@keyframes fx-pilefade {
+  0% { transform: scale(var(--s0)); opacity: 0; }
+  15% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(var(--s1)); opacity: 0; }
+}
+/* Hot-seat: nothing flies over the "Pass the phone" cover. */
+#layer:has(.scrim.opaque) ~ #fx .fx-pilefly { visibility: hidden; }
+
+html[data-anim=off] #fx .fx-pilefly { animation-name: none !important; opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) {
+  #fx .fx-pilefly { animation-name: none !important; opacity: 0 !important; }
+}

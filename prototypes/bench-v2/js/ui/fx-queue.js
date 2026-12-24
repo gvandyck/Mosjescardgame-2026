@@ -58,6 +58,7 @@
   }
 
   UI.clearFx = function () {
+    if (UI.pileHoldClear) UI.pileHoldClear();   // cards still flying to a pile land at once (js/ui/pile-hold.js)
     if (cur) { cur.ended = true; cleanup(cur); cur = null; }
     UI.fxGen++;
     UI.fxQueue = [];

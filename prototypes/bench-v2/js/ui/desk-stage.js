@@ -16,13 +16,6 @@
   };
   window.addEventListener('resize', () => { UI.deskFit(); UI.deskFitLast(document.getElementById('app')); });
 
-  function placeSlot(s) {
-    const B = UI.board, card = s.place
-      ? '<button class="dplacecard" data-do="inspectPlace" aria-label="Place: ' + UI.esc(E.def(s.place).name) + '">' + UI.card(s.place, 'var(--bw)') + '</button>'
-      : '<div class="tile empty" style="--tw:var(--bw)">No Place</div>';
-    return '<div class="dplace">' + card + '<p class="dlabel">Place<small>Shared</small>' + B.lastingNotes(s) + '</p></div>';
-  }
-
   /* The table: ONE tilted plane with both mats on it, a layer of its own behind the board. No mat worn = no element. */
   function mats() {
     const v = UI.st.viewer, one = (side, p) => {
@@ -32,15 +25,17 @@
     return '<div class="mats" aria-hidden="true"><div class="plane">' + one('them', E.other(v)) + one('you', v) + '</div></div>';
   }
 
+  /* Both sides have the same slots in the same order, each on a fixed spot of the stage (css/battle-desk.css):
+     de Bank (3) · Place · deck above Welloe pile · Active, and the attacks panel on your side only. */
   function board(s) {
     const B = UI.board, v = UI.st.viewer, opp = E.other(v);
-    return '<section class="dboard" aria-label="Board">' +
-      '<div class="dbench them" aria-label="Their Bank">' + B.benchRow(s, opp) + '</div>' +
-      '<div class="dact them" aria-label="Their Active">' + B.activeRow(s, opp) + '</div>' + placeSlot(s) +
-      '<div class="dvs" aria-hidden="true"><i></i><span>VS</span><i></i></div>' +
-      '<div class="dbench you" aria-label="Your Bank">' + B.benchRow(s, v) + '</div>' +
-      '<div class="dact you" aria-label="Your Active">' + B.activeRow(s, v) + '</div>' +
-      '<div class="dside">' + UI.deskAttacks(s) + '</div></section>';
+    const side = (p, cls, who) =>
+      '<div class="dbench ' + cls + '" aria-label="' + who + ' Bank">' + B.benchRow(s, p) + '</div>' + UI.placeSlot(s, p, 'dplace ' + cls) +
+      '<div class="dpiles ' + cls + '">' + UI.deckPile(s, p) + UI.welloePile(s, p) + '</div>' +
+      '<div class="dact ' + cls + '" aria-label="' + who + ' Active">' + B.activeRow(s, p) + '</div>';
+    return '<section class="dboard" aria-label="Board">' + side(opp, 'them', 'Their') +
+      '<div class="dvs" aria-hidden="true"><span>VS</span></div><div class="dnotes">' + B.lastingNotes(s) + '</div>' +
+      side(v, 'you', 'Your') + '<div class="dside">' + UI.deskAttacks(s) + '</div></section>';
   }
 
   UI.renderDesk = function () {

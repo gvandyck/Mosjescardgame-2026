@@ -9,8 +9,8 @@
 @keyframes fx-fly {
   0% { transform: none; opacity: 1; }
   55% { transform: translate(var(--dx), var(--dy)) scale(calc(var(--s) * 1.15)) rotate(-4deg); opacity: 1; }
-  72% { transform: translate(var(--dx), var(--dy)) scale(calc(var(--s) * .92)); opacity: 1; }
-  100% { transform: translate(var(--dx), var(--dy)) scale(var(--s)); opacity: 0; }
+  72% { transform: translate(var(--dx), var(--dy)) scale(calc(var(--s) * .92)) rotate(var(--rz, 0deg)); opacity: 1; }   /* --rz: the tilt of the card it lands on */
+  100% { transform: translate(var(--dx), var(--dy)) scale(var(--s)) rotate(var(--rz, 0deg)); opacity: 0; }
 }
 
 /* Bold burst (5 Dec, Gandalf: "make the burst ring bolder"): thick ring in the type colour with a glow in the
@@ -40,7 +40,7 @@
 }
 
 /* The slam starts when the card lands (no backwards fill, so the target does not swell while the card is in the air). */
-#app .tile.fx-slam, #app .place.fx-slam, #app .dplacecard.fx-slam {
+#app .tile.fx-slam, #app .dplacecard.fx-slam {
   animation: fx-slam calc(var(--dur-card) * var(--fx-k) * .45) var(--ease-land) calc(var(--dur-card) * var(--fx-k) * .55) none;
 }
 @keyframes fx-slam {

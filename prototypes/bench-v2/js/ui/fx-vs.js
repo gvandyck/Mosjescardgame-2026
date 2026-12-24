@@ -28,7 +28,7 @@
     splash.querySelectorAll('button, [tabindex]').forEach((el) => el.setAttribute('tabindex', '-1'));
     fx.block(true);
     if (fx.app) {
-      fx.app.querySelectorAll('.tile:not(.empty), .place, .dplacecard, .hand .handbtn').forEach((el, i) => {
+      fx.app.querySelectorAll('.tile:not(.empty), .dplacecard, .pile .pstk, .hand .handbtn').forEach((el, i) => {
         fx.vars(el, { '--delay': Math.round(Math.min(i, 12) * 55 * fx.k) + 'ms' });
         fx.cls(el, 'fx-deal');
       });

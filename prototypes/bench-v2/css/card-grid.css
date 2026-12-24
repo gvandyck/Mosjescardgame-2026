@@ -1,0 +1,18 @@
+/* Bench v2 battle: a pop-up with a grid of cards (js/ui/card-grid.js): the opened Welloe pile. Glass like the Mosje
+   pop-up (css/game.css .panel:is(.md, .look, .end, .cg)), no border, no help text.
+   Desktop: a panel in the middle, at most 980 px wide, 5 cards per row. Phone: a sheet from the bottom, 3 per row.
+   --cgw is one card's width in px (a card sets its own text size from its width, so it can't be a fraction). */
+.panel.cg { --n: 3; --g: 11px; --pad: 16px; --cgw: calc((min(430px, 100vw - 20px) - 2 * var(--pad) - (var(--n) - 1) * var(--g)) / var(--n));
+  padding: var(--pad); gap: 16px; }
+.cg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cg-head h2 { margin: 0; }
+.cg-grid { display: grid; grid-template-columns: repeat(var(--n), var(--cgw)); gap: var(--g); min-height: calc(var(--cgw) * 1.4); }
+.cg-card { display: block; padding: 0; border: 0; background: none; cursor: pointer; border-radius: calc(var(--cgw) * .0545); }
+.cg-card:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 3px; }
+.panel.cg .seg button { flex: 1 1 0; }
+@media (min-width: 1100px) {
+  .panel.cg { --n: 5; --g: 20px; --pad: 28px; --cgw: calc((min(980px, 100vw - 20px) - 2 * var(--pad) - (var(--n) - 1) * var(--g)) / var(--n));
+    max-width: 980px; gap: 20px; border-radius: 28px; }
+  .cg-head h2 { font-size: 28px; }
+  .panel.cg .seg { align-self: flex-start; min-width: 360px; }
+}

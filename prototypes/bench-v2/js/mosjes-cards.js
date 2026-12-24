@@ -148,7 +148,7 @@
   }
 
   /* renderTile(card, state) — a Mosje on the board.
-     state: { damage, energy: ['P','D','C','S'], tools: number, active, them, target, status, art, width, uid }
+     state: { damage, energy: ['P','D','C','S'], tools: number, active, them, target, status, art, width, uid, tilt }
      The HP bar sits under the name and is always the type colour, so it shows the type too (Gandalf, 24 Dec). Energy is a segmented bar (one pill per Energy, in its colour) with the total; tools are a green badge with the count.
      The tile is full art (5:7 like the cards); name, HP and Energy sit over a dark fade at the bottom.
      Tapping the tile opens the inspect sheet with everything attached (the board stays clean). */
@@ -157,7 +157,8 @@
     var hpLeft = card.hp - (state.damage || 0);
     var pct = Math.max(0, Math.round(hpLeft / card.hp * 100));
     var cls = 'tile' + (state.active ? ' active' : '') + (state.them ? ' them' : '') + (state.target ? ' target' : '') + (state.dim ? ' dim' : '');
-    var style = state.width ? ' style="--tw:' + esc(state.width) + '"' : '';
+    var tilt = +state.tilt ? 'rotate:' + (+state.tilt) + 'deg;' : '';   // a tiny fixed tilt on the board (js/ui/tilt.js)
+    var style = state.width || tilt ? ' style="' + tilt + (state.width ? '--tw:' + esc(state.width) : '') + '"' : '';
     var artUrl = state.art !== undefined ? state.art : card.art;
     var tools = state.tools || 0;
     var label = card.name + (card.epithet ? ', ' + card.epithet : '') + ' (' + card.type + '), ' + hpLeft + ' of ' + card.hp + ' HP, ' + (state.energy || []).length + ' Energy' + (tools ? ', ' + tools + ' tool' + (tools > 1 ? 's' : '') : '') + (state.subs ? ', a Substance works ' + state.subs + ' more turn' + (state.subs > 1 ? 's' : '') : '');

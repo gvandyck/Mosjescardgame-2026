@@ -169,6 +169,7 @@
     logFilter: (el) => UI.deskLogFilter(el.dataset.v),
     lastTurn: (el) => UI.deskLogOpen(+el.dataset.t),
     inspectPlace: () => { if (UI.st.g.place) UI.readCard(UI.st.g.place.id); },
+    welloe: (el) => UI.welloeSheet(+el.dataset.p),
     attack: (el) => UI.flow.attack(+el.dataset.i),
     retreat: () => UI.flow.retreat(),
     ability: (el) => UI.flow.ability(el.dataset.uid, el.dataset.key),

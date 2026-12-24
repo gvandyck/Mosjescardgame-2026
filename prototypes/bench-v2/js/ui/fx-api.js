@@ -9,12 +9,15 @@
 
   UI.fxCapture = function () {
     const app = document.getElementById('app');
-    const cap = { tiles: {}, hand: {}, avatarThem: null, place: null, viewer: UI.st ? UI.st.viewer : 0 };
+    const cap = { tiles: {}, hand: {}, avatarThem: null, place: null, places: {}, piles: { deck: {}, wel: {} }, viewer: UI.st ? UI.st.viewer : 0 };
     if (!app) return cap;
-    app.querySelectorAll('[data-mos]').forEach((el) => { cap.tiles[el.dataset.mos] = el.getBoundingClientRect(); });
+    app.querySelectorAll('[data-mos]').forEach((el) => { cap.tiles[el.dataset.mos] = UI.flatRect(el); });   // without the card's tilt (js/ui/tilt.js)
     app.querySelectorAll('.hand [data-uid], .ddrag[data-uid]').forEach((el) => { cap.hand[el.dataset.uid] = el.getBoundingClientRect(); });
     cap.avatarThem = rectOf(app.querySelector('.bar.top .av'));
-    cap.place = rectOf(app.querySelector('.place, .dplacecard, .dplace .tile.empty'));   // phone strip / desktop slot
+    /* Each player has a Place slot, a deck and a Welloe pile (by player number). cap.place: the slot with the Place on it. */
+    app.querySelectorAll('[data-place]').forEach((el) => { cap.places[el.dataset.place] = UI.flatRect(el.querySelector('.dplacecard')) || el.getBoundingClientRect(); });
+    app.querySelectorAll('[data-pile]').forEach((el) => { cap.piles[el.dataset.pile][el.dataset.p] = el.getBoundingClientRect(); });
+    cap.place = UI.flatRect(app.querySelector('.dplacecard')) || cap.places[cap.viewer] || null;
     return cap;
   };
 

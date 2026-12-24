@@ -33,7 +33,7 @@
     let target = null;
     if (t === 'bench') target = { uid: action.uid };
     else if (t === 'attach') target = { uid: action.target };
-    else if (t === 'place') target = { place: true };
+    else if (t === 'place') target = { place: true, owner: actor };   // it lands on the side of the player who played it
     else if (t === 'play' && action.target) target = { uid: action.target };
     else { const a = next.players[actor] && next.players[actor].active; target = a ? { uid: a.uid } : null; }
     if (!target) return [];
@@ -43,9 +43,9 @@
   });
 
   UI.fxPlayer('card', (m, fx) => {
-    const el = m.target.place ? (fx.app && fx.app.querySelector('.place, .dplacecard')) : fx.tile(m.target.uid);
+    const el = m.target.place ? (fx.app && fx.app.querySelector('[data-place="' + m.target.owner + '"] .dplacecard')) : fx.tile(m.target.uid);
     if (!el) { fx.done(); return; }
-    const tr = fx.rect(el);
+    const tr = UI.flatRect(el);   // the slot without the card's tilt; the flying card turns into that tilt as it lands
     const tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
     if (m.from) {
       const w = m.from.width >= 40 ? m.from.width : tr.width;
@@ -53,7 +53,7 @@
       const fxc = m.from.left + m.from.width / 2, fyc = m.from.top + m.from.height / 2;
       const r = { left: fxc - w / 2, top: fyc - h / 2, width: w, height: h };
       const fly = fx.add('fx-flycard', UI.card(m.cardId, Math.round(w) + 'px'), r);
-      fx.vars(fly, { '--dx': Math.round(tx - fxc) + 'px', '--dy': Math.round(ty - fyc) + 'px', '--s': (tr.width / w).toFixed(3) });
+      fx.vars(fly, { '--dx': Math.round(tx - fxc) + 'px', '--dy': Math.round(ty - fyc) + 'px', '--s': (tr.width / w).toFixed(3), '--rz': el.style.rotate || '0deg' });
     }
     const d = Math.max(tr.width, tr.height);
     const ring = fx.add('fx-ring', '', { left: tx - d / 2, top: ty - d / 2, width: d, height: d });

@@ -26,7 +26,7 @@
     const myTurn = E.inMain(s, v) && !UI.watching();
     return '<section class="hand dhand" aria-label="Your hand">' + pl.hand.map((c, i) => {
       const f = UI.fanSlot(i, n), ok = myTurn && E.playInfo(s, v, c).ok;
-      return '<button class="handbtn dcard' + (myTurn && !ok ? ' dim' : '') + '" data-do="handCard" data-uid="' + UI.esc(c.uid) + '" data-holo=".6"' +
+      return '<button class="handbtn dcard' + (myTurn && !ok ? ' dim' : '') + (UI.pileHeld(c.uid) ? ' coming' : '') + '" data-do="handCard" data-uid="' + UI.esc(c.uid) + '" data-holo=".6"' +
         ' aria-label="' + UI.esc(E.nm(c)) + (ok ? '' : myTurn ? ', can’t play now' : '') + '"' +
         ' style="--x:' + f.x + 'px;--r:' + f.rot + 'deg;--d:' + f.drop + 'px;z-index:' + f.z + '">' + UI.holoFace(c, 'var(--hw)') + '</button>';
     }).join('') + '</section>';

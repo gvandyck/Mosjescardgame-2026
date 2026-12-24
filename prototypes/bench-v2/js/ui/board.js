@@ -17,7 +17,7 @@
     const isActive = s.players[side].active === m;
     return UI.tile(s, m, {
       width: big ? 'var(--aw)' : 'var(--bw)', active: isActive, them: side !== UI.st.viewer, target,
-      dim: !!(pick && !target)
+      dim: !!(pick && !target), tilt: UI.tilt(m.uid, isActive ? 'active' : 'bench')
     });
   }
 
@@ -39,12 +39,11 @@
     return ((s.lasting || []).filter((l) => l.id === 'shhh-popo').length ? '<small class="lasting">Shhh, popo komt!: no Places played or destroyed</small>' : '') + opSlot;
   }
 
-  function placeStrip(s) {
-    const lock = lastingNotes(s);
-    if (!s.place) return '<div class="place glass none">No Place in play' + lock + '</div>';
-    const d = E.def(s.place), art = UI.art(d);
-    return '<button class="place glass" data-do="inspectPlace" aria-label="Place: ' + esc(d.name) + '">' +
-      (art ? '<img src="' + esc(art) + '" alt="">' : '<span class="noart" aria-hidden="true"></span>') + '<div><b>' + esc(d.name) + '</b><small>' + esc(d.text) + '</small>' + lock + '</div><span class="tag">PLACE</span></button>';
+  /* One player's Active with their Place slot on its left and their deck above their Welloe pile on its right.
+     Every part has its own fixed spot in the row, filled or empty, so nothing moves when a Place or a pile changes. */
+  function fieldRow(s, side) {
+    return '<div class="frow">' + UI.placeSlot(s, side, 'fplace') + '<div class="activeRow">' + activeRow(s, side) + '</div>' +
+      '<div class="fpiles">' + UI.deckPile(s, side) + UI.welloePile(s, side) + '</div></div>';
   }
 
   function banner(s) {
@@ -132,7 +131,7 @@
     const myTurn = E.inMain(s, v) && !UI.watching();
     return '<section class="hand" aria-label="Your hand">' + pl.hand.map((c) => {
       const ok = myTurn && E.playInfo(s, v, c).ok;
-      return '<button class="handbtn' + (myTurn && !ok ? ' dim' : '') + '" data-do="inspectHand" data-uid="' + c.uid + '" data-holo=".6">' + UI.holoFace(c, 'var(--hw)') + '</button>';
+      return '<button class="handbtn' + (myTurn && !ok ? ' dim' : '') + (UI.pileHeld(c.uid) ? ' coming' : '') + '" data-do="inspectHand" data-uid="' + c.uid + '" data-holo=".6">' + UI.holoFace(c, 'var(--hw)') + '</button>';
     }).join('') + '</section>';
   }
 
@@ -146,12 +145,12 @@
     const myTurn = E.inMain(s, v) && !UI.st.pick && !UI.watching();
     const html =
       '<header class="bar glass top"><div class="who">' + window.MosjesPics.seat(opp, them.name, 'av-bar them') + '<div><b>' + esc(them.name) + '</b>' +
-      '<small>Hand ' + them.hand.length + ' · Deck ' + them.deck.length + ' · Discard ' + them.discard.length + '</small></div></div>' +
+      '<small>Hand ' + them.hand.length + '</small></div></div>' +
       '<div class="ko" aria-label="Their Knock Outs: ' + them.ko.length + ' of 3">' + koTrack(them.ko.length) +
       '<button class="iconbtn" data-do="menu" aria-label="Menu">' + MENU_ICON + '</button></div></header>' +
-      '<section class="zone them" aria-label="Opponent"' + window.MosjesPics.mat(opp) + '><div class="bench">' + benchRow(s, opp) + '</div><div class="activeRow">' + activeRow(s, opp) + '</div></section>' +
-      '<section class="mid" aria-label="Place and turn">' + placeStrip(s) + banner(s) + '</section>' +
-      '<section class="zone you" aria-label="You"' + window.MosjesPics.mat(v) + '><div class="activeRow">' + activeRow(s, v) + '</div><div class="bench">' + benchRow(s, v) + '</div></section>' +
+      '<section class="zone them" aria-label="Opponent"' + window.MosjesPics.mat(opp) + '><div class="bench">' + benchRow(s, opp) + '</div>' + fieldRow(s, opp) + '</section>' +
+      '<section class="mid" aria-label="Turn">' + banner(s) + '<div class="notes">' + lastingNotes(s) + '</div></section>' +
+      '<section class="zone you" aria-label="You"' + window.MosjesPics.mat(v) + '>' + fieldRow(s, v) + '<div class="bench">' + benchRow(s, v) + '</div></section>' +
       '<aside class="side">' + actionPanel(s) + sideLog(s) + '</aside>' + hand(s) +
       '<footer class="bar glass bottom"><div class="you-side">' + window.MosjesPics.seat(v, me.name, 'av-bar you') +
       '<div class="ko mine" aria-label="Your Knock Outs: ' + me.ko.length + ' of 3">' + koTrack(me.ko.length, true) + '</div></div>' +
