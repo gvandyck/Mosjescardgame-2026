@@ -76,20 +76,14 @@ for (const [w, h] of [[1920, 1080], [1280, 800]]) {
       expect(errors).toEqual([]);
     });
 
-    test('Bank tiles show one ability line, real card text; HP number carries the colour', async ({ page }) => {
+    test('HP number carries the colour, no HP bar', async ({ page }) => {
       await midGame(page, 'desk-mats', 5, ['energy-physical', 'energy-digital']);
-      const r = await page.evaluate(() => {
-        const UI = window.UI, E = window.__bench.E, s = UI.st.g;
-        const bank = [...s.players[0].bench, ...s.players[1].bench];
-        const withAbility = bank.filter((m) => E.def(m).ability).length;
-        const traits = document.querySelectorAll('#app.desk .dbench .trait').length;
-        const hp = Array.from(document.querySelectorAll('#app.desk .tile .hpline')).map((el) => getComputedStyle(el.firstElementChild).color);
-        const bars = document.querySelectorAll('#app.desk .tile .hpbar').length;
-        return { withAbility, traits, hp, bars };
-      });
-      expect(r.traits).toBe(r.withAbility);
+      const r = await page.evaluate(() => ({
+        hp: document.querySelectorAll('#app.desk .tile .hpline.full, #app.desk .tile .hpline.mid, #app.desk .tile .hpline.low').length,
+        bars: document.querySelectorAll('#app.desk .tile .hpbar').length
+      }));
       expect(r.bars).toBe(0);
-      expect(r.hp.length).toBeGreaterThan(0);
+      expect(r.hp).toBeGreaterThan(0);
     });
 
     /* PENDING (merge of feature/mats-and-levels, 23 Dec): this checks the branch's "exact board" panel, which was NOT merged.

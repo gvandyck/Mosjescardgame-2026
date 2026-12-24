@@ -61,7 +61,7 @@
       const d = deckOf(Save.me()), sig = d && R.sig(d.cards) + '|' + d.name + '|' + d.deckName + '|' + [d.sleeve, d.mat, d.pic, d.frame].join(',');
       if (!d || sig === lastSig) return false;
       try {
-        await Save.cloud.api().fs.setDoc(ref(Save.cloud.uid()), Object.assign(d, { size: R.size(d.cards), updatedAt: Date.now() }), { merge: true });
+        await global.MosjesFlexShare.putLook(ref(Save.cloud.uid()), Object.assign(d, { size: R.size(d.cards), updatedAt: Date.now() }), { merge: true });
         lastSig = sig;
         return true;
       } catch (e) { console.warn('[autobattle] publish failed', e); return false; }

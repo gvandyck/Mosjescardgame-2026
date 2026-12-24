@@ -35,7 +35,7 @@ for (const [size, viewport, mobile] of SIZES) {
 
     test('all 12 are in the shop at 50.000, with their small picture', async ({ page }) => {
       const errors = await seed(page, 1000000);
-      const wares = page.locator('.lk-grid.pics .lk-ware[data-lk]');
+      const wares = page.locator('.lk-grid.pics .lk-ware[data-lk]:not([data-lk^="pic-mat-"])');
       await expect(wares).toHaveCount(12);
       for (const [key, name] of Object.entries(NAMES)) {
         const w = page.locator('[data-lk="pic-' + key + '"]');
