@@ -1,5 +1,5 @@
-/* Bench v2: the Trofeeënkast on the Profile (design board 8): the black cabinet with De Gouden Mos on top and the trophies
-   4 across; a tap shows the three tiers and puts it in your cabinet; "All trophies" shows how far you are. A pale shape
+/* Bench v2: the Trofeeënkast on the Profile (design board 8): one sheet of glass over your playmat (24 Dec), De Gouden Mos
+   first and the trophies 4 across; a tap shows the three tiers and puts it in your cabinet; "All trophies" shows how far you are. A pale shape
    with its price (reached, not paid) is yours only; friends see placed ones. Rules: js/app/trophy-cabinet.js, numbered.js.
    MosjesCabinetUI.mount(slot, redraw) on your Profile; MosjesCabinetUI.friend(slot, flex) on a friend's. */
 (function (g, Shell, Save) {
@@ -20,8 +20,14 @@
   /* Full rows of 4, so the cabinet is always tidy. */
   const grid = (cells) => '<div class="cab-grid">' + cells.join('') +
     '<span class="cab-cell empty" aria-hidden="true"></span>'.repeat(cells.length ? (4 - cells.length % 4) % 4 : 4) + '</div>';
-  const cabinet = (top, cells) => '<div class="cab-wrap"><section class="cab" aria-label="Trophy cabinet">' + (top ? '<div class="cab-top">' + top + '</div>' : '') +
-    (cells.length || top ? grid(cells) : '') + '</section></div>';
+  /* mat = the playmat of whose cabinet it is, blurred behind the glass. An id only ever picks from our own list (MosjesPics.art). */
+  function glow(mat) {
+    const src = g.MosjesPics && g.MosjesPics.art(mat);
+    return '<i class="cab-glow" aria-hidden="true"' + (src ? ' style="background-image:url(\'' + encodeURI(src) + '\')"' : '') + '></i>';
+  }
+  /* Nothing in it yet: no cabinet, only its title and "All trophies". */
+  const cabinet = (top, cells, mat) => (cells.length || top ? '<div class="cab-wrap"><section class="cab" aria-label="Trophy cabinet">' + glow(mat) +
+    (top ? '<div class="cab-top">' + top + '</div>' : '') + grid(cells) + '</section></div>' : '');
 
   function own(me) {
     const mos = me.flex && me.flex.mos;
@@ -32,7 +38,7 @@
       .map((v) => cell(v.id, v.placed, v.placed ? '' : '<small>' + price(g.MosjesSinks.flex.trophies.price[v.reached - 1]) + '</small>', true));
     // Show / hide De Gouden Mos is a setting in your top-bar menu (js/app/me-menu.js, Gandalf 19 Dec: "all options in the menu").
     return '<div class="pf-show-hd"><small>Trophy cabinet</small><span class="cab-ctl">' +
-      '<button class="btn pf-choose" data-tr-all>All trophies</button></span></div>' + cabinet(top, cells);
+      '<button class="btn pf-choose" data-tr-all>All trophies</button></span></div>' + cabinet(top, cells, g.MosjesFlexShop.worn(me).mat);
   }
 
   /* ---------- the pop-ups (the one shared dialog, js/app/confirm.js) ---------- */
@@ -123,7 +129,7 @@
     const t = g.MosjesTrophies.fold((flex && flex.trophies) || {}), no = flex && Number.isInteger(flex.mos) && flex.mos > 0 ? flex.mos : 0;
     const cells = g.MosjesTrophyRules.ids().filter((id) => Number.isInteger(t[id]) && t[id] >= 1 && t[id] <= g.MosjesTrophyRules.top(id)).map((id) => cell(id, t[id], '', false));
     slot.innerHTML = cells.length || no
-      ? '<div class="pf-show-hd"><small>Trophy cabinet</small></div>' + cabinet(no ? mosArt() + '<span>De Gouden Mos' + (no === 1 ? '<br>No. 1' : '') + '</span>' : '', cells) : '';
+      ? '<div class="pf-show-hd"><small>Trophy cabinet</small></div>' + cabinet(no ? mosArt() + '<span>De Gouden Mos' + (no === 1 ? '<br>No. 1' : '') + '</span>' : '', cells, flex && flex.mat) : '';
   }
 
   g.MosjesCabinetUI = { mount, friend };

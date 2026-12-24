@@ -46,7 +46,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(root.locator('.pf-show .pf-slab')).toHaveCount(3);
       // order: who you are, the slabs, the stats panel, then the next case step and the trophy cabinet
       const hero = await top(root.locator('.pf-hero')), slabs = await top(root.locator('.pf-show')), panel = await top(root.locator('.pf-panel'));
-      const cab = await top(root.locator('.cab').first());
+      const cab = await top(root.locator('[data-sc=cabinet]'));
       expect(hero).toBeLessThan(slabs);
       expect(slabs).toBeLessThan(panel);
       expect(panel).toBeLessThan(cab);
