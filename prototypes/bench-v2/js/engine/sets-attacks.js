@@ -8,7 +8,6 @@
     'Tot De Ochtend'(s, p, f, att) { if (E.putDamage(s, att, 10, p)) E.log(s, E.nm(att) + ' takes 10 damage from her own Tot De Ochtend.', { p }); },
     'Overhoren'(s, p) { draws(s, p, 1, 'Overhoren'); },
     'Pakje Openen'(s, p, f) { if (E.FX.topPick(s, p, 3, 'pakje-openen')) f.stage = 'topTake'; },
-    'Siësta'(s, p, f, att) { E.log(s, 'Siësta: ' + E.nm(att) + ' heals ' + E.heal(att, 20) + '.', { p }); },
     '¡Olé!'(s, p) {
       const def = s.players[E.other(p)].active;
       if (!def) return;

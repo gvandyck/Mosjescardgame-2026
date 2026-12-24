@@ -21,7 +21,6 @@ describe('Batch 3', () => {
     expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('alyssa-bulldozer') }, at('obby-keuken')))).toBe(60);
   });
   it('De Daken: attacks by a West do +30 (18 Dec: was +10)', () => {
-    expect(dmg(board({ active: mos('martin-senor-west', ['P', 'P', 'P']) }, { active: JEFF() }, at('de-daken')))).toBe(0);   // Siësta: no damage
     const s = board({ active: mos('parkour-west', ['P']) }, { active: JEFF() }, at('de-daken'));
     expect(dmg(s)).toBe(40);
     expect(dmg(board({ active: mos('gandoe-destroyer', ['P']) }, { active: JEFF() }, at('de-daken')))).toBe(20);

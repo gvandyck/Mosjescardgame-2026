@@ -40,12 +40,8 @@ describe('Cless, The Teacher', () => {
 });
 
 describe('Martin, Señor West', () => {
-  it('Siësta removes 20 damage from him', () => {
-    const s = attack(board({ active: mos('martin-senor-west', ['P'], 50) }, { active: JEFF() }), 0);
-    expect([s.players[0].active.damage, s.players[1].active.damage]).toEqual([30, 0]);
-  });
   it('¡Olé! 20, and the Defending Mosje can’t attack during their next turn (retreating ends it)', () => {
-    const s = attack(board({ active: mos('martin-senor-west', ['P', 'P', 'P']) }, { active: mos('jeffrey-strongman', ['P']), bench: [mos('youri-speedrunner', ['D'])] }), 1);
+    const s = attack(board({ active: mos('martin-senor-west', ['P', 'P', 'P']) }, { active: mos('jeffrey-strongman', ['P']), bench: [mos('youri-speedrunner', ['D'])] }), 0);
     expect(s.players[1].active.damage).toBe(20);
     expect(s.current).toBe(1);
     expect(E.attackInfo(s, 1).every((x: any) => !x.ok && /Olé/.test(x.reason))).toBe(true);

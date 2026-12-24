@@ -96,6 +96,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - **Flightsim Coert (24 Dec 2026):** Checklist, once during your turn, Active or on de Bank: draw 1.
 - **Texas Pizza (24 Dec 2026):** the Mosje that eats can't attack this turn, also when it eats on de Bank and moves up later in the turn.
 - **Ronald, The Master Chef (24 Dec 2026):** Even Prepjes, once during your turn, Active or on de Bank: search your deck for a Ronald Kip or Kannetje Melk, show it and put it into your hand.
+- **Martin, Señor West (24 Dec 2026):** Siësta, once during your turn while he is on de Bank: remove 20 damage from him. It was an attack.
 
 ## 11. Places in this deck
 - **Gym:** attacks by Physical Mosjes do +30.

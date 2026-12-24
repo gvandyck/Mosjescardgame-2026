@@ -52,4 +52,11 @@
     why: (s, p) => (s.players[p].deck.length > 1 ? '' : 'Not enough cards in your deck'),
     run: steps, after: steps
   });
+
+  /* Martin, Señor West: 20 damage off while he is on de Bank (HEAL). Was his attack until 24 Dec 2026. */
+  E.mosjeAbility('martin-senor-west', {
+    key: 'siesta', name: 'Siësta',
+    why: (s, p, m) => (m === s.players[p].active ? 'Only on de Bank' : m.damage ? '' : 'Martin has no damage'),
+    run(s, p, m) { E.log(s, 'Siësta: ' + E.nm(m) + ' heals ' + E.heal(m, 20) + '.', { p }); }
+  });
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});
