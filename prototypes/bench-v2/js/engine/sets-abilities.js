@@ -89,9 +89,9 @@
     }
   };
 
-  /* Special Energy of 9 Dec when attached: Late Night clicks (draw 1). True = handled. */
+  /* Special Energy of 9 Dec when attached: Late Night clicks (ENERGY_BACK). True = handled. */
   E.setEnergyOnAttach = function (s, p, en, mos) {
-    if (en.id === 'late-night-clicks' && E.isFriend(mos, ['Cless'])) { draws(s, p, 1, 'Late Night clicks'); return true; }
+    if (en.id === 'late-night-clicks' && E.isFriend(mos, ['Cless'])) { E.FX.energyBack(s, p, mos, 'Late Night clicks'); return true; }
     return false;
   };
 

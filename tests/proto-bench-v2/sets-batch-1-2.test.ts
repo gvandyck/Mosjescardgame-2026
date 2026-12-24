@@ -58,11 +58,6 @@ describe('Batch 2', () => {
     const bench = board({ active: JEFF(), bench: [mos('chris-widestance', [], 0, ['dancepad'])] }, { active: JEFF() });
     expect(E.abilities(bench, 0).some((a: any) => a.key === 'dancepad')).toBe(false);
   });
-  it('Late Night clicks: attach to a Cless: draw 1', () => {
-    let s = board({ active: mos('azn-cless-wild-card'), hand: ['late-night-clicks'] }, { active: JEFF() });
-    s = E.apply(s, { type: 'attach', uid: handUid(s, 0, 'late-night-clicks'), target: s.players[0].active.uid });
-    expect(s.players[0].hand).toHaveLength(1);
-  });
   it('Night Vision: look at the opponent’s hand (nothing else happens)', () => {
     let s = board({ active: mos('flightsim-coert'), hand: ['night-vision'] }, { active: JEFF(), hand: ['gym', 'jensen'] });
     s = play(s, 'night-vision');

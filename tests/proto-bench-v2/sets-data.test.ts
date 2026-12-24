@@ -22,7 +22,7 @@ const CARDS: Record<string, any[]> = {
   'roast-boekje': ['piecie', 'Trick', 1, 'Binti', 'Play only with a Binti in play. Your opponent discards 2 random cards from their hand.'],
   'perfect-stepchart': ['energy', 'special', undefined, 'Chris', 'Attach only to a Chris. While this is attached to him: if every die in his attack roll is 4+, that attack does +60.'],
   'dancepad': ['piecie', T, 1, 'Chris', 'Attach to a Chris. Once during your turn, while he is your Active: draw 1.'],
-  'late-night-clicks': ['energy', 'special', undefined, 'Cless', 'Attach only to a Cless. When you attach this: draw 1.'],
+  'late-night-clicks': ['energy', 'special', undefined, 'Cless', 'Attach only to a Cless. When you attach this: attach 1 Basic Energy from your discard pile to him.'],
   'night-vision': ['piecie', 'Gear', 0, 'Coert', "Play only with a Coert in play. Look at your opponent's hand."],
   'de-cockpit': ['place', undefined, undefined, null, 'A Coert takes 30 less damage from attacks.'],
   'jeffreys-plates': ['piecie', T, 1, 'Jeffrey', "Attach to a Jeffrey. His attacks do +60. He can't attack during the turn you attach this."],
