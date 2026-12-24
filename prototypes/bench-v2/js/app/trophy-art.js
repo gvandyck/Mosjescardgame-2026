@@ -32,17 +32,31 @@
     tycoon: 'M50 8c18 0 30 5 30 11s-12 11-30 11-30-5-30-11 12-11 30-11ZM20 29c5 5 16 8 30 8s25-3 30-8v10c0 6-12 11-30 11s-30-5-30-11ZM20 49c5 5 16 8 30 8s25-3 30-8v10c0 6-12 11-30 11s-30-5-30-11ZM20 69c5 5 16 8 30 8s25-3 30-8v12c0 6-12 11-30 11s-30-5-30-11Z',
     set: 'M50 6a34 34 0 1 1 0 68 34 34 0 0 1 0-68ZM34 70l-8 24 16-6 8 12 8-12 16 6-8-24c-5 3-10 4-16 4s-11-1-16-4Z'
   };
-  const METAL = [['#ffd9b0', '#c9773a', '#f0aa6a', '#7e411a', '#e29a5c'], ['#ffffff', '#b9c3d6', '#f4f7ff', '#7f8aa3', '#e6ebf7'],
-    ['#fff3c4', '#e6b24a', '#ffe9a0', '#a87610', '#ffe08a'], ['#f2f8ff', '#86c0dd', '#f1e8ff', '#3f5a73', '#c3aef0']];   // Platina: pearl white with a Wavey blue-lilac sheen
+  const DISC = 'M50 6a34 34 0 1 1 0 68 34 34 0 0 1 0-68Z', RIBBON = 'M34 66l-10 30 17-7 9 13 9-13 17 7-10-30Z';   // a set medal, in two layers
+  /* Per tier: 5 colours across the front, then the darkest one for the side. */
+  const METAL = [['#ffe2c2', '#d98a4c', '#f4b67c', '#8d4b20', '#e9a669', '#4a230b'], ['#ffffff', '#bcc6da', '#f6f9ff', '#828da8', '#e9eef9', '#3c4459'],
+    ['#fff6d2', '#ecb94f', '#ffecab', '#b27f17', '#ffe391', '#5c3f05'], ['#f2f8ff', '#86c0dd', '#f1e8ff', '#4d6c88', '#c3aef0', '#2b3d52']];   // Platina: pearl white with a Wavey blue-lilac sheen
   let n = 0;
 
+  /* One shape as thick metal: its side (the shape again, a step lower each time), the front, and a thin light along the edge. */
+  function solid(d, m, depth) {
+    const id = 'trm' + (++n);
+    let side = '';
+    for (let i = depth; i > 0; i--) side += '<path class="tr-side" fill-rule="evenodd" transform="translate(' + (i * .55).toFixed(2) + ' ' + (i * .8).toFixed(2) + ')" fill="' + (i > depth * .6 ? m[5] : m[3]) + '" d="' + d + '"/>';
+    return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' + m.slice(0, 5).map((c, i) => '<stop offset="' + i / 4 + '" stop-color="' + c + '"/>').join('') + '</linearGradient>' +
+      '<clipPath id="' + id + 'c"><path clip-rule="evenodd" d="' + d + '"/></clipPath></defs>' + side +
+      '<path fill-rule="evenodd" fill="url(#' + id + ')" d="' + d + '"/><path clip-path="url(#' + id + 'c)" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.6" d="' + d + '"/>';
+  }
+  function medal(m, letter) {
+    const text = (x, y, fill) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" dominant-baseline="central" class="tr-letter" fill="' + fill + '">' + letter + '</text>';
+    return solid(RIBBON, [m[1], m[3], m[1], m[5], m[3], m[5]], 4) + solid(DISC, m, 6) +
+      '<circle cx="50" cy="40" r="26" fill="' + m[3] + '" fill-opacity=".28"/>' + text(50.8, 42.2, 'rgba(255,255,255,.7)') + text(50, 41, m[5]);
+  }
+
   function svg(id, tier) {
-    const gid = 'trm' + (++n), metal = METAL[tier - 1];
-    const grad = metal ? '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">' +
-      metal.map((c, i) => '<stop offset="' + i / 4 + '" stop-color="' + c + '"/>').join('') + '</linearGradient></defs>' : '';
-    const letter = metal && friend(id) ? '<text x="50" y="42" text-anchor="middle" dominant-baseline="central" class="tr-letter" fill="' + metal[3] + '">' + friend(id)[0] + '</text>' : '';
-    return '<svg class="tr-art' + (metal ? '' : ' ghost') + '" viewBox="0 0 100 104" aria-hidden="true">' + grad +
-      '<path fill-rule="evenodd"' + (metal ? ' fill="url(#' + gid + ')"' : '') + ' d="' + (SHAPE[id] || SHAPE.set) + '"/>' + letter + '</svg>';
+    const m = METAL[tier - 1], shape = SHAPE[id] || SHAPE.set;
+    return '<svg class="tr-art' + (m ? '' : ' ghost') + '" viewBox="-4 0 110 112" aria-hidden="true">' +
+      (!m ? '<path fill-rule="evenodd" d="' + shape + '"/>' : friend(id) ? medal(m, friend(id)[0]) : solid(shape, m, 6)) + '</svg>';
   }
 
   g.MosjesTrophyArt = { TIERS, name, about, step, count, svg };

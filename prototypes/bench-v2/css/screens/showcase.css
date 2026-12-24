@@ -1,5 +1,5 @@
 /* Bench v2: the display case (js/app/case-ui.js, design board 4) and the trophy cabinet (js/app/trophy-ui.js, board 8).
-   Both are black on the dark and the light page. No borders. Loaded after profile.css. */
+   The case is black, the cabinet dark glass, on the dark and the light page. No borders. Loaded after profile.css. */
 :root {
   --case-frame: linear-gradient(145deg, #33313b 0%, #121117 18%, #0a090d 74%, #24232b 100%);
   --case-mat: #131218;
@@ -72,31 +72,39 @@ button.vf-hole { cursor: pointer; }
 .sc-pick .coll-sort { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
 @media (max-width: 1099px) { .sc-pick .coll-sort { gap: 6px; } .sc-pick .coll-sort > span { flex: 0 0 100%; text-align: center; } .sc-pick .coll-sort .chip { padding: 0 11px; } }
 
-/* ===== The trophy cabinet ===== */
+/* ===== The trophy cabinet: one sheet of glossy glass over your playmat (Gandalf's pick, 24 Dec) =====
+   .cab-glow = the playmat, blurred; .cab::before = the glass. The boxes are one flat light fill (--ui-gloss-in): never glass on glass. */
 .cab-wrap { container-type: inline-size; }
-.cab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px; border-radius: 8px; background: var(--case-frame); box-shadow: 0 14px 28px rgba(0,0,0,.5); color: var(--case-text); }
-.cab-top { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px 8px 10px; border-radius: 6px; text-align: center;
-  background: radial-gradient(ellipse 60% 90% at 50% 0%, rgba(255,211,110,.3), transparent 75%), var(--case-shelf); box-shadow: inset 0 6px 16px rgba(0,0,0,.8); font: 800 14px/1.3 var(--font-head); }
-.cab-buy { appearance: none; border: 0; background: none; color: inherit; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 12px; cursor: pointer; border-radius: 8px; }
-.cab-buy .sc-price { color: var(--case-gold); font-size: 13px; }
+.cab { --box: 16px; position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px; border-radius: 24px;
+  background: #141120; box-shadow: 0 14px 28px rgba(0,0,0,.4); color: var(--night-text); text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+.cab-glow { position: absolute; inset: -60px; z-index: -2; background: radial-gradient(ellipse 45% 80% at 12% 15%, #a8402f, transparent), radial-gradient(ellipse 50% 90% at 88% 85%, #3659b8, transparent),
+  radial-gradient(ellipse 45% 80% at 55% 40%, #6b3fa0, transparent), #1b1630; background-position: center; background-size: cover; filter: blur(24px) saturate(170%); }
+.cab::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--ui-gloss); box-shadow: var(--ui-gloss-edge); }
+.cab-top, .cab-cell { border-radius: var(--box); background: var(--ui-gloss-in); }
+.cab-top { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px 8px 12px; text-align: center; font: 800 15px/1.25 var(--font-head); }
 .cab-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(104px, auto); gap: 8px; }
-.cab-cell { appearance: none; border: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; padding: 10px 3px 7px; border-radius: 6px;
-  background: radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255,236,190,.16), transparent 75%), var(--case-shelf); box-shadow: inset 0 6px 14px rgba(0,0,0,.75);
-  color: var(--case-text); font: 700 11.5px/1.2 var(--font-body); text-align: center; text-wrap: balance; }
-button.cab-cell { cursor: pointer; }
-.cab-cell.ghost { color: var(--case-faint); }
-.cab-cell small { display: inline-flex; font: 800 11px/1 var(--font-head); color: var(--case-gold); }
-.cab-cell:focus-visible, .cab-buy:focus-visible { outline: 2px solid var(--case-text); outline-offset: 2px; }
-.tr-art, .profile-page .cab .tr-art { width: 46px; height: 48px; display: block; flex: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
-.tr-art.ghost { filter: none; fill: rgba(255,255,255,.13); }
-.tr-letter { font: 800 34px var(--font-head); }
-/* De Gouden Mos: the Obby mark in gold on a gold base. */
-.cab-mos { --s: 62px; display: flex; flex-direction: column; align-items: center; gap: 3px; filter: drop-shadow(0 0 14px rgba(255,205,80,.55)); }
-.cab-mos i { width: calc(var(--s) * .68); height: var(--s); background: linear-gradient(135deg, #fff3c4, #e6b24a 25%, #ffe9a0 50%, #a87610 75%, #ffe08a);
+.cab-cell { appearance: none; border: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; padding: 12px 2px 10px;
+  color: inherit; font: 700 12px/1.25 var(--font-body); text-align: center; text-wrap: balance; text-shadow: inherit; }
+button.cab-cell { cursor: pointer; transition: background-color var(--dur-fast, 150ms); }
+@media (hover: hover) { button.cab-cell:hover { background: rgba(255,255,255,.2); } }
+.cab-cell.empty { background: rgba(255,255,255,.05); }
+.cab-cell small { display: inline-flex; font: 800 12px/1 var(--font-head); color: var(--night-coin); }
+.cab-cell:focus-visible { outline: 2px solid var(--night-text); outline-offset: 2px; }
+.tr-art, .profile-page .cab .tr-art { width: 46px; height: auto; display: block; flex: none; overflow: visible; }
+.profile-page .cab .tr-art { width: 58px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
+.tr-art.ghost { fill: rgba(255,255,255,.13); }
+.profile-page .cab .tr-art.ghost { fill: rgba(255,255,255,.28); filter: none; }
+.tr-letter { font: 800 32px var(--font-head); text-shadow: none; }
+/* De Gouden Mos: the Obby mark in thick gold on a gold base. ::before = its side. */
+.cab-mos { --s: 62px; position: relative; display: flex; flex-direction: column; align-items: center; }
+.cab-mos i, .cab-mos::before { width: calc(var(--s) * .68); height: var(--s);
   -webkit-mask: url("../../img/card/obby-mark.svg") center / contain no-repeat; mask: url("../../img/card/obby-mark.svg") center / contain no-repeat; }
-.cab-mos b { width: var(--s); height: calc(var(--s) * .13); border-radius: 4px; background: linear-gradient(180deg, #e6b24a, #6d4a06); }
-.cab-mos.ghost { filter: none; }
+.cab-mos i { position: relative; background: linear-gradient(135deg, #fff6d2, #ecb94f 25%, #ffecab 48%, #b27f17 74%, #ffe391); }
+.cab-mos::before { content: ""; position: absolute; top: calc(var(--s) * .03); left: calc(50% - var(--s) * .315); background: #6d4a06; }
+.cab-mos b { position: relative; width: calc(var(--s) * .95); height: calc(var(--s) * .15); margin-top: -1px; border-radius: 5px; background: linear-gradient(180deg, #ffecab, #e0a93c 22%, #7d560b); }
+.cab-mos.ghost::before { content: none; }
 .cab-mos.ghost i, .cab-mos.ghost b { background: rgba(255,255,255,.14); }
+.cab .cab-mos { --s: 92px; }
 .cab-mos.big { --s: 120px; align-self: center; margin: 8px auto; }
 @container (min-width: 640px) {
   .cab:has(> .cab-top) { grid-template-columns: 190px minmax(0, 1fr); }
