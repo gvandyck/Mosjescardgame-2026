@@ -73,8 +73,9 @@
   .hm-show > .hm-grade-bar { position: absolute; left: var(--home-pad, 24px); right: var(--home-pad, 24px); bottom: var(--home-pad, 24px); z-index: 1; }
   .hm-slab { align-self: center; margin: auto 0; padding: 0; border: 0; background: none; cursor: pointer; color: inherit; border-radius: 24px;
     box-shadow: -18px 0 60px rgba(60,170,255,.26), 18px 0 60px rgba(255,60,130,.22); }
-  /* The dark drop shadow belongs to the card, so it tilts with it (on the flat button it stayed behind as a box). */
-  .hm-slab .holo-3d { filter: drop-shadow(0 28px 22px rgba(0,0,0,.55)); }
+  /* The dark drop shadow belongs to the card, so it tilts with it. It is a box-shadow, not a filter: Chrome clips a filtered,
+     3D-tilted layer to its own box, which cut the shadow off in a dark hard edge under and beside the card (24 Dec 2026). */
+  .hm-slab .holo-3d { border-radius: 22px; box-shadow: 0 28px 40px -6px rgba(0,0,0,.5); }
   .hm-grade-bar { display: flex; align-items: center; gap: 12px; min-height: 64px; box-sizing: border-box; padding: 9px 9px 9px 16px; border-radius: 18px;
     background: rgba(255,255,255,.14); color: var(--ui-text); font: 700 15px/20px var(--font-head); }
   .hm-grade-text { flex: 1; }
