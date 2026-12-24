@@ -117,6 +117,10 @@ label.fld { display: flex; flex-direction: column; gap: 6px; font: 700 12px/1 va
 .fact { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.06); font-size: 14px; line-height: 1.35; color: var(--ui-text); }
 .fact b { flex: none; color: var(--ui-accent); font: 700 13px/1.2 var(--font-body); text-align: right; max-width: 45%; }
 .picks.small .pickbtn .mc { --cw: 72px; }
+/* A choice from a whole deck (MagicPrompt): rows instead of one long strip. */
+.picks.many { gap: 6px; flex-wrap: wrap; justify-content: center; overflow-x: visible; }
+.picks.many .pickbtn .mc { --cw: 98px; }
+@media (min-width: 900px) { .panel:has(.picks.many) { max-width: 860px; } .picks.many .pickbtn .mc { --cw: 128px; } }
 .picks.tiles { gap: 10px; justify-content: center; flex-wrap: wrap; }
 .row.col { flex-direction: column; }
 .row.col .btn { flex: none; width: 100%; }

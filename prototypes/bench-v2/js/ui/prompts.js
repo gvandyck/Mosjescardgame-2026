@@ -90,7 +90,7 @@
       return '<button class="pickbtn' + (ok ? '' : ' dim') + '" data-do="pick" data-uid="' + c.uid + '"' + (ok ? '' : ' disabled') + '>' + UI.card(c, '110px') + '</button>';
     }).join('');
     const none = q.optional ? '<div class="row"><button class="btn ' + (q.options.length ? 'ghost' : 'primary') + '" data-do="none">' + (q.options.length ? 'Pick nothing' : 'OK') + '</button></div>' : '';
-    UI.openSheet('<h2>' + esc(title) + '</h2><p>' + esc(text) + '</p><div class="picks">' + picks + '</div>' + none, {
+    UI.openSheet('<h2>' + esc(title) + '</h2><p>' + esc(text) + '</p><div class="picks' + (cards.length > 6 ? ' many' : '') + '">' + picks + '</div>' + none, {
       pick: (el) => { UI.closeSheet(); UI.dispatch({ type: 'choose', uid: el.dataset.uid }); },
       none: () => { UI.closeSheet(); UI.dispatch({ type: 'choose', uid: null }); }
     }, { dismiss: false, kind: 'queue' });
