@@ -143,7 +143,7 @@ describe('(b) less damage taken is 3× (Pets and Coert\'s Bong 2×)', () => {
     const full = E.calcAttack(s0, s0.players[1].active, s0.players[0].active, 1, { hits: 0 }).total;
     const s = respond(attack(s0, 1), 'blaze-grenade', { pay: [s0.players[0].active.energy[0].uid] });
     expect(s.players[0].active.damage).toBe(full - 60);
-    expect(text('blaze-grenade')).toContain('that attack does 60 less damage');
+    expect(text('blaze-grenade')).toContain('he takes 60 less damage from that attack');
   });
 });
 
@@ -175,7 +175,7 @@ describe('(c) direct damage on the opponent is 3×', () => {
     const s0 = board({ active: mos('alyssa-bulldozer', ['P', 'P'], 0, ['rugbybal']) }, { active: FOE(), bench: [mos('cless-grinder')] });
     const s = attack(s0, 0, { target: s0.players[1].bench[0].uid });
     expect(s.players[1].bench[0].damage).toBe(30);
-    expect(text('rugbybal')).toContain("also put 30 damage on 1 of your opponent's");
+    expect(text('rugbybal')).toContain("also put 30 damage on one of your opponent's");
   });
 });
 

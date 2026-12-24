@@ -1,5 +1,7 @@
 # Bench v2: a kit for each Mosje (24 Dec 2026)
 
+> **Status, 24 Dec 2026: built and live**, except the new cards (Links voor, Kom Dan!, the dice Place, the Energy search Piecie). Gandalf changed Texas Pizza and Circuit Zandvoort on the same day. Where this plan and the game differ, `prototypes/bench-v2/data/deck.json` is right.
+
 **What to build:** 33 changes to the kits of 22 Mosjes, then 11 loose cards. Gandalf asked for this on 24 Dec 2026 ("make this into the game"). The review doc with his comments is https://claude.ai/artifact/B54sN55RZKyk2CzngKGJaw.
 
 **Every old text is kept here.** Gandalf: "If you change mosjes/piecies effects, make sure to save the old effect if we decide the new ones are bad." The column "Old" is the live text at `85787e68`, the last commit before the kits. The full old card data is in `docs/proto-bench-v2/kits-24-dec-old-cards.json`.

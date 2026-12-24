@@ -19,8 +19,8 @@ describe('Doorroken: the cards', () => {
     ['dikke-jonko', 'affoe', 'straffoe'].forEach((id) => { expect(c(id).fans).toBeUndefined(); expect(c(id).onlyFriend).toBeUndefined(); });
   });
   it('the texts', () => {
-    expect(c('dikke-jonko').text).toBe('Remove 40 damage from one of your Mosjes. Search your deck for an Affoe and put it in your hand. Shuffle your deck.');
-    expect(c('affoe').text).toBe('Remove 20 damage from one of your Mosjes. Search your deck for a Straffoe and put it in your hand. Shuffle your deck.');
+    expect(c('dikke-jonko').text).toBe('Remove 40 damage from one of your Mosjes. Search your deck for an Affoe, show it and put it into your hand. Shuffle your deck.');
+    expect(c('affoe').text).toBe('Remove 20 damage from one of your Mosjes. Search your deck for a Straffoe, show it and put it into your hand. Shuffle your deck.');
     expect(c('straffoe').text).toBe('Roll 1 die. 1–3: put 10 damage on your Active. 4–6: remove 10 damage from one of your Mosjes.');
   });
   it('numbers #150–152 at the end (no empty numbers since 20 Dec), next to each other; all Common; Jonko and Straffoe keep their art, Affoe has none yet', () => {

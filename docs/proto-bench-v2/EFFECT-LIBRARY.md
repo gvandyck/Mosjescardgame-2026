@@ -2,9 +2,9 @@
 
 **One row per effect in the live game.** Every card, attack and ability that does the same thing is listed on the same row, so we can see which cards share an effect and code each effect once.
 
-- Made on 24 Dec 2026 from the live card texts (`prototypes/bench-v2/js/deck.js` at `85787e68`): 149 cards, 43 effects.
+- Up to date with the live cards since the kits of 24 Dec 2026: 149 cards, 41 effects. The old text of every changed card: `kits-24-dec-old-cards.json`.
 - It has the same shape as the older list for the Obby 2.0 game, `docs/obby-2.0/effect-library.md`. That one is about MP and Quests and does not fit Bench v2. The Bench Wording List of 1 Dec is not in the repository.
-- The column "Kit plan" shows where the plan of 24 Dec adds a card to an effect (`docs/proto-bench-v2/KITS-PLAN-24-dec-2026.md`). Those are not built yet.
+- The column "Waiting" names the new cards of `KITS-PLAN-24-dec-2026.md` that are not built (Gandalf, 24 Dec: no new cards this round).
 
 ## How to use it
 
@@ -15,7 +15,7 @@
 
 ## Damage
 
-| Effect | Wording | Cards in the live game | Count | Kit plan (24 Dec) | Coded in today | Note |
+| Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
 | `DAMAGE_UP` | [who]’s attacks do +X. | **This turn:** Te Hard Gaan, Super Saiyan Mos, Sloepoe, Dobbeltje, Ronald's Fles Fireman, Scroll Gokken<br>**While attached:** Koksmes, Yoke & Pedals, Boxing Gloves, Racestuur, Jeffrey's Plates, Shadowboxen, Malibu Cola<br>**Place:** Gym, #Woonkamer, Het Podium, De Box, Eendjes Voeren, De Daken, Silverstone, Obby #1, Youri's Woonkamer | 22 | Links voor (new Place); new Place for attacks that roll dice | attack.js, costs.js, damage.js, piecies-2.js, piecies-3.js, piecies.js, sets-piecies.js, sets.js, setup.js, substance-ticks.js | One handler. The friend, the type and the amount are parameters. |
 | `DAMAGE_UP_IF` | If [condition]: +X. | **Attack:** Op Slot, World Record Run, Zwoele Ming Power (attack), ¡Olé! (3 or more Energy on the Defending Mosje)<br>**Ability:** Alyssa, The Bulldozer, FPS West, FPS Coert<br>**While attached:** Perfect stepchart (every die is 4+) | 8 |  | attack-2.js, damage.js, react.js, sets-piecies.js, sets.js | Ironman is a plain 50 since the kits. |
@@ -32,7 +32,7 @@
 
 ## Healing
 
-| Effect | Wording | Cards in the live game | Count | Kit plan (24 Dec) | Coded in today | Note |
+| Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
 | `HEAL` | Remove X damage from [target]. | **When attached:** Kannetje Melk, Ronald Kip, Varkenspootjes<br>**Piecie:** Protein Shake, Texas Pizza, Tikker, Broodje Döner, Chef's Special, Dikke Jonko, Affoe<br>**Snelle:** Thuiszorg, Bijna Welloe, Nog Niet Klaar<br>**Every turn:** Knijpkat, Bank Chilling, Perron<br>**Attack:** Butter Landing<br>**Ability:** Alyssa, Fissa Fissa!, Siësta | 19 |  | actions.js, attack.js, costs.js, legal.js, piecies-2.js, piecies-3.js, piecies-4.js, piecies.js, sets-attacks.js, sets-piecies.js, sets-snelle.js, sets.js, setup.js | Most-used effect in the game. |
 | `HEAL_UP` | … removes X more. | **Place:** Ronnie's Kitchen | 1 |  | costs.js |  |
@@ -40,7 +40,7 @@
 
 ## Dice
 
-| Effect | Wording | Cards in the live game | Count | Kit plan (24 Dec) | Coded in today | Note |
+| Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
 | `GAMBLE` | Roll 1 die. a–b: … c–d: … | **Piecie:** Kan het?!, Dobbeltje, Straffoe, Boosterpekkie<br>**Attack:** Scroll Gokken, Over Alle Daken, Dubbel of Niks<br>**Ability:** Tuk, The Healing Spirit, Jisca, The Maestro, Dikke Beat Maken<br>**Over 3 turns:** Larry, Grammetje Pieter | 12 |  | attack.js, damage.js, legal.js, piecies-3.js, piecies.js, sets-abilities.js, sets-piecies.js, sets-snelle.js, setup.js, substance-ticks.js | One layout for every roll: ranges first, result after the colon. The results are other effects from this list. |
 | `DICE_ATTACK` | Roll N dice. X damage for each 4+. | **For each 4+:** Hocus Pocus, Wild Card, Stepchart (Chris, The Beatmaker)<br>**All or nothing:** Drop de Beat<br>**Keep rolling:** Full Combo | 5 |  | attack-2.js, damage.js, piecies-4.js, react.js, sets-attacks.js, sets-piecies.js | Hocus Pocus, Wild Card and Stepchart are the same attack on three Mosjes (30 for each 4+ since the kits). |
@@ -50,7 +50,7 @@
 
 ## Cards
 
-| Effect | Wording | Cards in the live game | Count | Kit plan (24 Dec) | Coded in today | Note |
+| Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
 | `DRAW` | Draw X. | **Piecie:** Pot of Weed, Track Highscore, Boosterpekkie, Dikke Taks, Blikje Monsteros<br>**Attack:** Overhoren<br>**Ability:** Youri, The Speedrunner, Jisca, The Maestro, Dikke Beat Maken, Checklist<br>**Tool:** Dancepad, Youri's Beta<br>**Snelle:** Ff Haaltje Nemen, Kanji Flashcards<br>**Place:** Pre-order Market<br>**Over 3 turns:** Larry, Stripje Bennies | 17 |  | actions.js, attack.js, legal.js, piecies-2.js, piecies-3.js, piecies-4.js, react.js, sets-abilities.js, sets-attacks.js, sets-piecies.js, sets-snelle.js, sets.js, substance-ticks.js | Second most-used effect. |
 | `LOOT` | Discard 1 card. If you do, draw 1. | **Ability:** Cless, The Teacher<br>**Place:** Punto Banco | 2 |  | sets-abilities.js, sets.js |  |
@@ -62,7 +62,7 @@
 
 ## Energy
 
-| Effect | Wording | Cards in the live game | Count | Kit plan (24 Dec) | Coded in today | Note |
+| Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
 | `ENERGY_BACK` | Attach 1 Basic Energy from your discard pile to [target]. | **Attack:** Aloha Tech Support, Grinden<br>**Tool:** Tezloezoe<br>**When attached:** Late Night clicks | 4 |  | effects-lib.js (FX.energyBack) |  |
 | `ENERGY_DROP` | Discard 1 Energy from this Mosje. (a price) | **Attack:** Lichten Uit, Vol Gas, Bossen, Hoogste Level<br>**Switched off for a Jeffrey:** Autoclicker (tool) | 5 |  | attack.js, piecies-4.js | The "big hit, expensive price" pattern. |
@@ -72,7 +72,7 @@
 
 ## Moving and locks
 
-| Effect | Wording | Cards in the live game | Count | Kit plan (24 Dec) | Coded in today | Note |
+| Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
 | `SWITCH` | Switch [a Mosje] with one of [its owner’s] Mosjes on de Bank. | **Their Active:** Minimap (Piecie)<br>**Place, yours, free:** Circuit Zandvoort (a West in or out)<br>**Attack:** Muurtje Over<br>**Snelle:** Bodyguard | 4 | Kom Dan! (new Piecie, the opponent’s Active) | effects-lib.js (FX.switchOpp), attack.js, react.js | Switching the opponent’s Active is new on 24 Dec. |
 | `LOCK` | [who] can’t [do this] [for how long]. | **Attack:** Ongevraagd Advies, ¡Olé!, Op Slot<br>**Piecie:** Warm Kannetje Melk, Tikker, Texas Pizza, Redbouleh, Shhh, popo komt!<br>**Tool:** Jeffrey's Plates<br>**Place:** Dooie Boel | 10 |  | attack-2.js, attack.js, core.js, damage.js, legal.js, piecies-2.js, piecies-3.js, piecies-4.js, piecies.js, react.js, sets-attacks.js, sets.js, setup.js | What is locked is a parameter: retreat, attack, one attack, Snelle, Places. |
@@ -81,7 +81,7 @@
 
 ## Interaction
 
-| Effect | Wording | Cards in the live game | Count | Kit plan (24 Dec) | Coded in today | Note |
+| Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
 | `CANCEL` | Cancel it. | **Snelle:** Jensen!, Jammertje Gepakt!, Those Eyelashes Tho..., Frenssen!, Blensen! | 5 |  | react.js, sets-snelle.js |  |
 | `COPY` | Its effect happens twice. / You get the same. | **Snelle:** Dubbele Temmings, Gevalletje Klakkeloos | 2 |  | sets-snelle.js |  |
@@ -89,49 +89,64 @@
 | `TOOL_MOVE` | Move 1 tool attached to it to one of your Mosjes. | **Piecie:** De Belt | 1 |  | piecies-2.js |  |
 | `PLACE_DESTROY` | Destroy the Place in play. | **Piecie:** Slecht Gezet | 1 |  | piecies.js |  |
 
+## One word per action
+
+Gandalf, 24 Dec 2026: "make sure the effects have all universal Action words". Every card text uses the left wording. "Take" is only for damage a Mosje takes from an attack.
+
+| Action | The one wording | Never write |
+|---|---|---|
+| Take the top card of your deck | Draw 2. | take, grab, pick up, get a card |
+| Find a card in your deck | Search your deck for a tool, show it and put it into your hand. Shuffle your deck. | find, fetch, look for, take from your deck, "in your hand" |
+| Get a card back from the discard pile | Put 1 Piecie from your discard pile into your hand. | take back, return, recover |
+| See cards only you may see | Look at the top 3 cards of your deck. | check, peek, see |
+| Let both players see a card | Show it. | reveal, turn over |
+| Throw away a card or an Energy | Discard 1 Energy from this Mosje. | throw away, drop, lose, remove |
+| Take a tool or a Place out of play | Destroy 1 tool attached to it. | discard, remove, break |
+| Take over a tool | Move 1 tool attached to it to one of your Mosjes. | take, steal, grab |
+| Damage from an effect | Put 30 damage on your opponent’s Active. | deal, do, hit, "it takes 30 damage" |
+| More damage from attacks | His attacks do +30. | deal, hit for, gets +30 damage |
+| Less damage from attacks | He takes 30 less damage from attacks. | reduce, block, "that attack does 30 less" |
+| No damage at all | It takes no damage from that attack. | prevent, ignore, is immune |
+| Healing | Remove 30 damage from one of your Mosjes. | heal, restore, "has 30 removed" |
+| An Energy or a tool onto a Mosje | Attach to a West. | put on, give, equip |
+| A Substance that stays 3 turns | Put this on one of your Mosjes. | attach (it is not a tool) |
+| Active and Bank change places | Switch your Active with one of your Mosjes on de Bank. | swap, change, trade |
+| Pay to go to de Bank | His retreat costs 0. / His retreat costs 1 less. | "for free", is free |
+| Dice | Roll 1 die. / You may roll 1 of those dice again. | throw, reroll, "roll 1 of them again" |
+| A choice | Choose one of your Mosjes. | pick, select |
+| A Piecie aimed at their Mosje | Target 1 opponent Mosje. | choose, pick |
+| You are allowed to | You may … | you can |
+| You are not allowed to | It can’t attack during your next turn. | cannot, may not, is unable to |
+| Stop a card | Cancel it. | negate, counter, stop |
+| A Mosje goes down | It is Knocked Out. | KO, dies, is destroyed, is defeated |
+| More HP | He gets +20 HP. | gains, has |
+
+### Fixed names
+
+| Write | Not |
+|---|---|
+| your Active | your Active Mosje |
+| Mosjes on de Bank | Bench, benched Mosjes |
+| the Defending Mosje | the defender, the target |
+| the attacking Mosje | the attacker |
+| one of your Mosjes, one of your opponent’s Mosjes | 1 of your Mosjes |
+| digits for counts: 1 tool, Draw 2, 3 dice | one tool, two cards |
+| Basic Energy, Special Energy, tool, Place, Piecie, Snelle | item, equipment, location, spell |
+
 ## Cards that have exactly the same text today
 
 These are the same effect with the same numbers on more than one card. They are listed so nobody adds a sixth by accident.
 
-| Same text | Cards | In the kit plan |
+| Same text | Cards | Why it stays |
 |---|---|---|
-| "20×: Roll 3 dice. 20 damage for each 4+." | Hocus Pocus (Gandoe, The Cloude Wizard), Wild Card (AZN Cless, The Wild Card), Stepchart (Chris, The Beatmaker) | All three go to 30 for each 4+. They stay the same attack; the kit around each is different (Draaitafels, ChestPress, Perfect stepchart). |
-| "Draw 2." as an attack with no damage | Checklist (Flightsim Coert), Beatje Maken (Chris, The Beatmaker), Pakje Openen (Coert, KasteLuck) | All three change, each to something else. |
-| "90. Discard 1 Energy from this Mosje." | Lichten Uit (Gandoe, The Destroyer), Hoogste Level (Cless, The Grinder) | No change. Different types and different kits. |
-| "80. Discard 1 Energy from this Mosje." | Vol Gas (Martin, The Precision Driver), Bossen (Jeffrey, The Maple) | No change. Autoclicker switches the price off for a Jeffrey. |
-| "Search your deck for a Digital Mosje, show it and put it into your hand. Shuffle your deck." | Mouse, Keyboard | No change. They sit in two different kits (FPS Coert and Gandoe, The Cloude Wizard). |
+| "30×. Roll 3 dice. 30 damage for each 4+." | Hocus Pocus (Gandoe, The Cloude Wizard), Wild Card (AZN Cless, The Wild Card), Stepchart (Chris, The Beatmaker) | The kit around each is different (Draaitafels, ChestPress, Perfect stepchart). |
+| "90. Discard 1 Energy from this Mosje." | Lichten Uit (Gandoe, The Destroyer), Hoogste Level (Cless, The Grinder) | Different types and different kits. |
+| "80. Discard 1 Energy from this Mosje." | Vol Gas (Martin, The Precision Driver), Bossen (Jeffrey, The Maple) | Autoclicker switches the price off for a Jeffrey. |
+| "Search your deck for a Digital Mosje, show it and put it into your hand. Shuffle your deck." | Mouse, Keyboard | They sit in two different kits (FPS Coert and Gandoe, The Cloude Wizard). |
 
 The five pets (Bowie & Stormey, ViannaPoes, Katten & Vogels, Ming's Daggoe, Tony) and the Places that give a type +30 are one effect with a different friend each. That is on purpose.
 
-## Same effect, different words today
-
-The live cards say the same thing in more than one way. New and changed cards use the first wording of each line. The other cards keep their text until Gandalf says otherwise.
-
-| Effect | Use this | Also on live cards |
-|---|---|---|
-| Search | "show it and put it into your hand" | "put it in your hand" (Dikke Jonko, Affoe) |
-| Bank damage | "one of your opponent's Mosjes on de Bank" | "1 of your opponent's Mosjes on de Bank" (Headshot, Flank, Rugbybal). Headshot and Flank change to "one of" in the kit plan. |
-| Tool text | "Attach to a West. His attacks do +30." | "Attach: this Mosje's attacks do +20." (Koksmes, the pets, Dumbbells, Hawaiishirt), "Attach to a Digital Mosje: its attacks do +60." (Yoke & Pedals, Boxing Gloves, Firewall) |
-| Attack twice | "Your Active may attack twice this turn." | "This turn, your Active Mosje may attack twice." (Redbouleh) |
-| Self damage in a roll | "put 10 damage on it" | "it takes 10 damage" (Kan het?!) |
-| No damage | "takes no damage" | "prevent all damage from attacks done to this Mosje" (Over Alle Daken) |
-| Reroll | "you may roll 1 of those dice again" | "you can roll 1 of them again" (DJ 80/20), "roll 1 of those dice again" (Lucky Cóin) |
-| Free retreat | "His retreat costs 0." | "may retreat a Digital Mosje for free" (Arcade) |
-
 ## Names that are used twice
 
-- **Stepchart** is an attack of Chris, The Beatmaker (dice) and of Chris, Widestance (look at the top 3). In the kit plan Widestance's becomes an ability with the same name.
+- **Stepchart** is an attack of Chris, The Beatmaker (dice) and of Chris, Widestance (look at the top 3, an ability).
 - **Zwoele Ming Power** is an attack of Ming, The Natural and a Piecie. Gandalf keeps both.
-
-## Effects that are new in the kit plan
-
-| Effect | Wording | Cards |
-|---|---|---|
-| `DIE_SET` | 1 of those dice counts as a 6. | Draaitafels; Dubbele Dosis (every die) |
-| `ENERGY_DOUBLE` | This counts as 2 Energy. | Turblow |
-| `DAMAGE_UP_PER` with a new count | +X for each tool attached / each card in your hand | Terras Aad, Proefwerk |
-| `DAMAGE_UP_IF` with a new condition | every die is 4+ / the Defending Mosje has 3 or more Energy | Perfect stepchart, ¡Olé! |
-| `ENERGY_DROP` switched off | His attacks don't discard Energy from him. | Autoclicker |
-| `SWITCH` on the opponent | Switch your opponent's Active with one of their Mosjes on de Bank. | Minimap, Kom Dan! |
-| `COST_DOWN` on tools for one Mosje | Tools you attach to him cost 0. | Jeffrey, The Strongman |
-| "Once during your turn" abilities from attacks | (the attack's own effect) | Sleuteltje Bijmaken, Beatje Maken, Stepchart (Widestance), Checklist, Even Prepjes, Siësta |

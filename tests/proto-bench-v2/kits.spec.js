@@ -102,5 +102,26 @@ const game = (page, fn) => page.evaluate(fn);
       await page.locator('#app [data-mos="meb0"]').click();
       await expect(page.locator('#layer .paypip').first()).toBeVisible();
     });
+    test('Circuit Zandvoort: a West switches out and in again for free', async ({ page }) => {
+      await board(page, { active: { id: 'parkour-west' }, bench: [{ id: 'gandoe-destroyer' }], hand: [] });
+      await page.evaluate(() => { const UI = window.UI; UI.st.g.place = { uid: 'pl', id: 'circuit-zandvoort', owner: 1 }; UI.render(); });
+      const btn = page.locator('#app [data-do=retreat]').first();
+      const active = () => game(page, () => window.UI.st.g.players[0].active.id);
+      await expect(btn).toContainText('Switch · free (Circuit Zandvoort)');
+      await shot(page, size + '-circuit');
+      await btn.click(); await page.locator('#app [data-mos="meb0"]').click(); await skip(page);
+      expect(await active()).toBe('gandoe-destroyer');
+      await btn.click(); await page.locator('#app [data-mos="me"]').click(); await skip(page);
+      expect(await active()).toBe('parkour-west');
+    });
+    test('Bong Hit Demolition: pick an Energy or a tool', async ({ page }) => {
+      await board(page, { active: { id: 'alyssa-bulldozer', energy: ['energy-physical'] }, hand: ['bong-hit-demolition'] }, { active: { id: 'jeffrey-strongman', energy: ['energy-physical', 'energy-digital'], tools: ['koksmes'] } });
+      await page.evaluate(() => window.UI.flow.playHand('meh0'));
+      await page.locator('#app [data-mos="op"]').click();
+      await expect(page.locator('#layer h2')).toHaveText('Bong Hit Demolition: which card?');
+      await shot(page, size + '-bong-hit');
+      await page.locator('#layer .pickbtn[data-uid="ope1"]').click();
+      expect(await game(page, () => { const a = window.UI.st.g.players[1].active; return [a.energy.map((e) => e.id), a.tools.length]; })).toEqual([['energy-physical'], 1]);
+    });
   });
 });
