@@ -380,6 +380,21 @@ describe('New Piecies', () => {
     s = E.apply(s, { type: 'play', uid: hand(s, 1, 'slecht-gezet'), pay: [] });
     expect(s.place).toBe(null);
   });
+  it('One Place at a time (Gandalf, 24 Dec): nobody can play a Place while one is in play, theirs or your own', () => {
+    [0, 1].forEach((owner) => {
+      const s = board({ active: mos('jeffrey-strongman'), hand: ['gym'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'a', id: 'arcade', owner } });
+      expect(E.playInfo(s, 0, s.players[0].hand[0])).toEqual({ ok: false, reason: 'Arcade is still in play. Only one Place at a time' });
+      expect(() => E.apply(s, { type: 'place', uid: hand(s, 0, 'gym') })).toThrow('Only one Place at a time');
+      expect(s.place.id).toBe('arcade');
+    });
+  });
+  it('Slecht Gezet opens the Place slot again', () => {
+    let s = board({ active: mos('jeffrey-strongman'), hand: ['slecht-gezet', 'gym'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'a', id: 'arcade', owner: 1 } });
+    s = play(s, 'slecht-gezet');
+    expect(s.players[1].discard.map((c: any) => c.id)).toEqual(['arcade']);
+    s = E.apply(s, { type: 'place', uid: hand(s, 0, 'gym') });
+    expect(s.place).toMatchObject({ id: 'gym', owner: 0 });
+  });
   it('Tools: Koksmes +20 (a Ronald +40; 18 Dec: was +10 / +20), Hawaiishirt retreat −1 (a Coert 0), Dumbbells +20 HP, max 1 Pet', () => {
     const k = board({ active: mos('ronald-dr-phill-osoof', ['C'], 0, ['koksmes']) }, { active: mos('michelle-iron-tuk') });
     expect(E.attackInfo(k, 0)[0].calc.total).toBe(20 + 40 + 20 - 10);

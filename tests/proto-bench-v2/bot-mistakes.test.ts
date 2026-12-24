@@ -49,6 +49,14 @@ describe('The bot does not waste cards', () => {
     const s = board({ active: mos('jeffrey-strongman', ['P'], 20), hand: ['perron'] }, { active: mos('coert-tech-savant') }, { place: { uid: 'g', id: 'gym', owner: 0 } });
     expect(turn(s).played).not.toContain('perron');
   });
+  /* One Place at a time (24 Dec): Slecht Gezet is the only way to a better Place. */
+  it('destroys its own Place only for a better one in its hand', () => {
+    const own = (hand: string[]) => board({ active: mos('jeffrey-strongman', ['P']), hand }, { active: mos('coert-tech-savant') }, { place: { uid: 'z', id: 'arcade', owner: 0 } });
+    expect(turn(own(['slecht-gezet'])).played).not.toContain('slecht-gezet');
+    const t = turn(own(['slecht-gezet', 'gym']));
+    expect(t.played).toEqual(['slecht-gezet', 'gym']);
+    expect(t.s.place).toMatchObject({ id: 'gym', owner: 0 });
+  });
   it('does not put Jeffrey’s Plates on a Jeffrey that is ready to attack', () => {
     const t = turn(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P', 'P']), hand: ['jeffreys-plates'] }, target()));
     expect(t.types[t.types.length - 1]).toBe('attack');

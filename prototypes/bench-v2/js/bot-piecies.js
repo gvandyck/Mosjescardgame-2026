@@ -61,7 +61,8 @@
       case 'stookerino': case 'jantje-jantje': return opp.hand.length >= 2 ? {} : null;
       case 'bong-hit-demolition': { const t = most(ts, (m) => (m === opp.active ? 10 : 0) + m.tools.length); return { target: t.uid, toolUid: t.tools[0].uid }; }
       case 'de-belt': { const t = ts.find((m) => m === opp.active) || ts[0]; return { target: t.uid }; }
-      case 'slecht-gezet': { const own = s.place && s.place.owner === p; return own ? null : {}; }
+      /* Their Place always; its own only when a better one waits in hand (one Place at a time, 24 Dec 2026). */
+      case 'slecht-gezet': return s.place.owner !== p || pl.hand.some((x) => E.def(x).kind === 'place' && B.placeGain(s, p, x) > 0) ? {} : null;
       case 'shhh-popo': return s.place && s.place.owner === p ? {} : null;
       default:
         if (TOOLS.indexOf(c.id) >= 0) { const t = B.toolTarget(s, p, c, ts, att); return t ? { target: t.uid } : null; }   // bot-tools.js
