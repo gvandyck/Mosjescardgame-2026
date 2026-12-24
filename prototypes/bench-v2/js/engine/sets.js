@@ -46,10 +46,10 @@
     if (s.place && E.GUARD_PLACE[s.place.id] && E.isFriend(def, E.GUARD_PLACE[s.place.id])) sub(E.nm(s.place), E.GUARD_N);
   };
 
-  /* Retreat: Gekke Vogels (a Jisca: 0), Grip-schoenen (a West: 1 less each). */
+  /* Retreat: Gekke Vogels (a Jisca: 0), Grip-schoenen (a West: 0). */
   E.setRetreat = function (m, cost) {
     if (has(m, 'gekke-vogels') && E.isFriend(m, ['Jisca'])) return 0;
-    if (E.isFriend(m, ['West'])) cost -= has(m, 'grip-schoenen');
+    if (has(m, 'grip-schoenen') && E.isFriend(m, ['West'])) return 0;
     return Math.max(0, cost);
   };
 

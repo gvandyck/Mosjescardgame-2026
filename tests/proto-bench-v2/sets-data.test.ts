@@ -32,7 +32,7 @@ const CARDS: Record<string, any[]> = {
   'silverstone': ['place', undefined, undefined, null, 'Attacks by a Chris, Cless, West, Gandoe or Ronald do +30.'],
   'zwoele-ming-power': ['piecie', 'Trick', 0, 'Ming', 'Play only with a Ming in play. Search your deck for a Place, show it and put it into your hand. Shuffle your deck.'],
   'obby-keuken': ['place', undefined, undefined, null, 'A Ronald takes 30 less damage from attacks.'],
-  'grip-schoenen': ['piecie', T, 1, 'West', 'Attach to a West. His retreat costs 1 less.'],
+  'grip-schoenen': ['piecie', T, 1, 'West', 'Attach to a West. His retreat costs 0.'],
   'de-daken': ['place', undefined, undefined, null, 'Attacks by a West do +30.'],
   'racestuur': ['piecie', T, 1, 'West', 'Attach to a West. His attacks do +30.'],
   'track-highscore': ['piecie', 'Trick', 0, 'West', 'Play only with a West in play. Draw 1.'],

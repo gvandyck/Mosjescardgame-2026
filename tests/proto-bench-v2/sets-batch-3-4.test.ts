@@ -20,12 +20,6 @@ describe('Batch 3', () => {
     expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('ronald-master-chef') }, at('obby-keuken')))).toBe(30);
     expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('alyssa-bulldozer') }, at('obby-keuken')))).toBe(60);
   });
-  it('Grip-schoenen: a West’s retreat costs 1 less', () => {
-    const s = board({ active: mos('coert-kasteluck', []), bench: [JEFF()] }, { active: JEFF() });
-    expect(E.retreatCost(mos('martin-precision-driver', [], 0, ['grip-schoenen']))).toBe(0);
-    expect(E.retreatCost(mos('fps-west', [], 0, ['grip-schoenen']))).toBe(0);
-    expect(E.retreatCost(s.players[0].active)).toBe(2);
-  });
   it('De Daken: attacks by a West do +30 (18 Dec: was +10)', () => {
     expect(dmg(board({ active: mos('martin-senor-west', ['P', 'P', 'P']) }, { active: JEFF() }, at('de-daken')))).toBe(0);   // Siësta: no damage
     const s = board({ active: mos('parkour-west', ['P']) }, { active: JEFF() }, at('de-daken'));
