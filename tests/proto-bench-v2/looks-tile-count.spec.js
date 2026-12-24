@@ -73,7 +73,7 @@ for (const [label, viewport, mobile] of SIZES) {
         expect(c.roots, when + ': one Looks screen').toBe(1);
         expect(c.grids, when + ': one grid per section').toEqual([1, 1, 1]);
         expect(c.pictures, when + ': your letter, 12 pictures, your playmats').toBe(await pictures(page));
-        expect(c.frames, when + ': 3 frames').toBe(3);
+        expect(c.frames, when + ': 9 frames').toBe(9);
         expect(c.playmats, when + ': every listed playmat, once').toBe(c.listed);
         expect(c.tiles, when + ': no tile twice').toBe(c.uniqueIds);
         expect(c.tiles, when + ': tiles add up').toBe(c.pictures + c.frames + c.playmats);

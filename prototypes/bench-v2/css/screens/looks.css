@@ -17,6 +17,7 @@
 .lk-ware:hover { background: var(--ui-panel-strong); }
 .lk-ware:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }
 .lk-ware.on { background: var(--ui-panel-strong); box-shadow: 0 0 18px rgba(255,211,110,.45); }
+.lk-ware > :not(.av) { position: relative; z-index: 1; }   /* a frame that reaches past the picture (Smoke, Lightning) stays behind the name */
 .lk-ware small { color: var(--ui-muted); font: 800 12px/1.2 var(--font-head); }
 .lk-ware small.on { color: var(--ui-text); }
 .lk-ware small.cost { color: var(--ui-coin); }

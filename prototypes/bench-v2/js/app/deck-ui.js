@@ -1,5 +1,5 @@
 /* Bench v2: the deck-builder screens inside the Collection (Gandalf, 2 Dec 2026). The rules live in js/app/deck.js;
-   this only draws: the deck panel (desktop: the left column; phone: a drawer at the bottom) and the +/− under each grid card.
+   What a row says about its card: js/app/deck-row.js. This only draws: the deck panel (desktop: the left column; phone: a drawer at the bottom) and the +/− under each grid card.
    Which copy goes in: tap a card, the viewer's Condition block has the swap buttons (js/app/slabs.js condMarkup). */
 (function (global, Shell, Save) {
   'use strict';
@@ -13,20 +13,11 @@
   let msg = '';   // why the last + did nothing (shown in the panel)
 
   const range = (copy) => { const S = global.MosjesSlabs; if (!S || !copy || !copy.scores) return ''; const r = S.guessRange(copy.scores); return r[0] + '–' + r[1]; };
-  const FIN = { holo: ' ✦', confetti: ' ✦✦', wavey: ' ✦✦✦', dubbel: ' ✦✦✦✦' };
   function deckCopies(p, id) {
     const uids = D().copiesOf(p, id), all = p.copies[id] || [];
     return uids.map((u) => all.find((c) => c.uid === u)).filter(Boolean);
   }
 
-  /* 1–2 copies: each copy's guessed range; more: one range from the worst to the best copy (so the name keeps its room). */
-  function condText(cps) {
-    const S = global.MosjesSlabs, fin = cps.filter((x) => FIN[x.finish]).length;
-    if (cps.length <= 2) return cps.map((x) => range(x) + (FIN[x.finish] || '')).join(' · ');
-    if (!S) return '';
-    const r = cps.map((x) => S.guessRange(x.scores));
-    return Math.min(...r.map((x) => x[0])) + '–' + Math.max(...r.map((x) => x[1])) + (fin ? ' · ✦' + fin : '');
-  }
   function summary(p) {
     const k = D().check(p);
     return '<b data-n="deck-size">' + k.size + ' card' + (k.size === 1 ? '' : 's') + '</b> · ' + k.mosjes + ' Mosje' + (k.mosjes === 1 ? '' : 's') +
@@ -35,9 +26,10 @@
 
   function row(p, c) {
     const n = D().counts(p)[c.id] || 0, cps = deckCopies(p, c.id);
-    return '<li class="deck-row"><button class="dr-card" data-card="' + esc(c.id) + '" aria-label="' + full(c) + ': pick which copies">' +
-      '<span class="dr-n">' + n + '×</span><span class="dr-name">' + esc(c.name) + (line2(c) ? ' <small>' + esc(line2(c)) + '</small>' : '') + '</span>' +
-      '<span class="dr-cond">' + esc(condText(cps)) + '</span></button>' +
+    const tint = c.type ? ' t-' + c.type : '', R = global.MosjesDeckRow;
+    return '<li class="deck-row"><button class="dr-card' + tint + '" data-card="' + esc(c.id) + '" aria-label="' + full(c) + ': pick which copies">' +
+      '<span class="dr-n">' + n + '×</span>' + R.pic(c) + '<span class="dr-name">' + esc(c.name) + (line2(c) ? ' <small>' + esc(line2(c)) + '</small>' : '') + '</span>' +
+      R.look(cps) + R.meta(c) + '</button>' +
       '<button class="dr-btn" data-deck-rm="' + esc(c.id) + '" aria-label="Take one ' + full(c) + ' out">−</button>' +
       '<button class="dr-btn" data-deck-add="' + esc(c.id) + '" aria-label="Add one ' + full(c) + '"' + (D().blocked(p, c.id) ? ' aria-disabled="true"' : '') + '>+</button></li>';
   }
@@ -46,10 +38,10 @@
   function panel(p, open) {
     const k = D().check(p), n = D().counts(p);
     const groups = GROUPS.map(([kind, name]) => {
-      const list = CARDS.filter((c) => c.kind === kind && n[c.id]);
+      const list = global.MosjesDeckRow.sort(CARDS.filter((c) => c.kind === kind && n[c.id]), kind);
       if (!list.length) return '';
       const tot = list.reduce((a, c) => a + n[c.id], 0);
-      return '<h4>' + name + ' <small>' + tot + '</small></h4><ul>' + list.map((c) => row(p, c)).join('') + '</ul>';
+      return '<h4 data-kind="' + kind + '">' + name + ' <small>' + tot + '</small>' + global.MosjesDeckRow.tally(kind, list, n) + '</h4><ul>' + list.map((c) => row(p, c)).join('') + '</ul>';
     }).join('');
     /* Phone (Gandalf, 4 Dec): folded it is a bar above the menu with a clear Show; open it has a clear Hide. */
     return '<details class="deck-panel glass"' + (open ? ' open' : '') + '><summary><span class="dp-head"><span class="dp-title">Your deck</span><span class="dp-sum">' + summary(p) + '</span></span>' +
