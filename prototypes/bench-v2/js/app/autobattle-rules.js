@@ -25,11 +25,19 @@
     /* A deck's cards {cardId: n} → a short fixed string, to tell whether the published deck changed. */
     sig(cards) { return Object.keys(cards || {}).sort().map((k) => k + ':' + cards[k]).join(','); },
     size: (cards) => Object.values(cards || {}).reduce((a, b) => a + (+b || 0), 0),
-    /* Opponents for the list: friends with a deck (never you; at least 1 card) first, by name, then the starter decks. */
+    /* Why a friend's published deck can't be fought now, '' when it can (Gandalf, 24 Dec 2026: only their real current deck).
+       cards {} = they have no deck that can play. More or fewer cards than its own size says = a copy from before 24 Dec,
+       which kept every card ever taken out; it is right again once that friend opens the game. */
+    off(cards, size) {
+      const n = A.size(cards);
+      return !n ? 'Can’t play yet' : n !== size ? 'Old deck' : '';
+    },
+    /* Opponents for the list: friends with a deck (never you; at least 1 card) first, by name, the ones that can't play now
+       (off) after them, then the starter decks. */
     pool(friends, starters, myKey) {
-      const f = (friends || []).filter((d) => d && d.key !== myKey && A.size(d.cards) > 0)
+      const f = (friends || []).filter((d) => d && d.key !== myKey && (d.off || A.size(d.cards) > 0))
         .map((d) => Object.assign({ kind: 'friend', wins: 0, losses: 0 }, d, { size: A.size(d.cards) }))
-        .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+        .sort((a, b) => !!a.off - !!b.off || String(a.name).localeCompare(String(b.name)));
       const s = (starters || []).map((d) => ({ key: 'starter:' + d.id, kind: 'starter', name: 'Bot', deckName: d.name, cards: d.cards, size: A.size(d.cards) }));
       return f.concat(s);
     },

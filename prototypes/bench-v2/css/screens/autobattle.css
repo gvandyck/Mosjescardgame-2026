@@ -16,6 +16,7 @@
 .ab-opp { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--ui-line);
   color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ab-opp:hover, .ab-opp:focus-visible { border-color: var(--ui-accent); }
+.ab-opp:disabled { cursor: default; }
 .ab-who { flex: 1; min-width: 0; }
 .ab-who b { display: block; font: 800 16px/1.2 var(--font-head); }
 .ab-who small { display: block; color: var(--ui-muted); font-size: 13px; margin-top: 3px; }
