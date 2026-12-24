@@ -11,7 +11,7 @@
   /* ---- What an attack is worth ---- */
   /* On top of its damage: a guess for attacks that draw, search or do something else. */
   const EXTRA = { 'Checklist': 25, 'Beatje Maken': 25, 'Even Prepjes': 20, 'Scroll Gokken': 15, 'Grinden': 10, 'Bluf': 5,
-    'Sleuteltje Bijmaken': 20, 'Op Slot': 10, 'Stepchart (Widestance)': 10, 'Overhoren': 12, 'Pakje Openen': 25 };
+    'Op Slot': 10, 'Stepchart (Widestance)': 10, 'Overhoren': 12, 'Pakje Openen': 25 };
   const DRAWS = ['Checklist', 'Beatje Maken', 'Pakje Openen'], SELF = { 'Charge!': 10, 'Tot De Ochtend': 10 };
   const COSTLY = ['Vol Gas', 'Lichten Uit', 'Hoogste Level', 'Bossen'];   // these discard 1 Energy
   const FACT = [1, 1, 2, 6, 24, 120];
@@ -85,7 +85,7 @@
   /* How many Energy an attack still misses. */
   function missing(energy, cost) {
     let short = 0;
-    const left = energy.map(E.energySym);
+    const left = E.energySyms(energy);
     cost.filter((c) => c !== '*').forEach((c) => { const i = left.indexOf(c); if (i >= 0) left.splice(i, 1); else short++; });
     return short + Math.max(0, cost.filter((c) => c === '*').length - left.length);
   }
@@ -112,7 +112,9 @@
   B.pickPayment = function (s, p, n, scope, spare) {
     const act = s.players[p].active, gone = [], opts = n ? E.payOptions(s, p, scope) : [];
     const loss = (o) => { const v = need(s, p, o, gone); return v + (o.sym === 'S' ? 0 : 1) + (act && o.mosUid === act.uid ? 0.5 : 0) + (v > 0 && o.mosUid === spare ? 1000 : 0); };
-    while (gone.length < Math.min(n, opts.length)) gone.push(top(opts.filter((o) => gone.indexOf(o.uid) < 0), (o) => -loss(o)).uid);
-    return gone;
+    const paid = (list) => opts.filter((o) => list.indexOf(o.uid) >= 0).reduce((k, o) => k + o.n, 0);
+    while (paid(gone) < n && gone.length < opts.length) gone.push(top(opts.filter((o) => gone.indexOf(o.uid) < 0), (o) => -loss(o)).uid);
+    /* A Turblow (2) can make an earlier card needless. */
+    return gone.reduce((keep, u) => { const rest = keep.filter((x) => x !== u); return paid(rest) >= n ? rest : keep; }, gone);
   };
 })(globalThis.MosjesBot = globalThis.MosjesBot || {}, globalThis.MosjesEngine);

@@ -100,6 +100,7 @@
     const per = (test, n) => all.reduce((v, m) => v + (test(m) ? (m === a ? n : n / 5) : 0), 0);
     const fp = E.FRIEND_PLACE[id];
     if (TYPE_PLACE[id]) return per((m) => E.def(m).type === TYPE_PLACE[id], E.TYPE_PLACE_N);
+    if (id === 'terras-aad') return all.reduce((v, m) => v + (E.isFriend(m, ['Aad']) ? 20 * Math.max(1, m.tools.length) * (m === a ? 1 : 0.2) : 0), 0);
     if (fp) return per((m) => E.isFriend(m, fp.who), fp.n);
     if (E.GUARD_PLACE[id]) return per((m) => E.isFriend(m, E.GUARD_PLACE[id]), E.GUARD_N);
     if (E.PLACE_FRIENDS[id]) return all.some((m) => E.isFriend(m, E.PLACE_FRIENDS[id])) ? 12 : 0;

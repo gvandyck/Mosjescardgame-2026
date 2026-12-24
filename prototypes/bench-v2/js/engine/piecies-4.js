@@ -24,7 +24,7 @@
   };
 
   P['broodje-doner'] = {
-    check: (s, p, res) => pick(own(s, p).filter((m) => m.damage > 0 && m.energy.length >= 3), res, 'None of your Mosjes has damage and 3 Energy'),
+    check: (s, p, res) => pick(own(s, p).filter((m) => m.damage > 0 && E.energyOn(m) >= 3), res, 'None of your Mosjes has damage and 3 Energy'),
     run(s, f) { heals(s, f, tgt(s, f), 120); }
   };
 

@@ -36,6 +36,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 ## 5. Energy
 - **Basic Energy:** Physical, Digital, Creative. No limit per deck.
 - **Special Energy** (the friends' favourites) **counts as 1 Energy, but only pays the "any" part of a cost.** The typed part needs Basic Energy of that type. Some do something extra when attached, and their friends get more. Deck limit is printed on the card (Kannetje Melk max 4, other Specials max 2).
+- **Turblow counts as 2 Energy** (24 Dec 2026): for attacks (only the "any" part), Piecie and Snelle costs, and retreat. It is still 1 card: "discard 1 Energy" takes the whole card, and paying a cost of 1 with it wastes the rest.
 - **Attack costs** are printed as pips: `P` `D` `C` = 1 Basic Energy of that type; a white pip = any Energy. Example: Deadlift `P * *` needs 1 Physical + any 2. **Nothing is spent when you attack.**
 - Energy stays attached until it's paid away (Piecie or Snelle costs, retreat) or the Mosje leaves play.
 - Energy doesn't count toward the tool limit.
@@ -89,10 +90,14 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - **Tuk, The Healing Spirit (24 Dec 2026):** Kattenknuffel, once during your turn, Active or on de Bank: pick one of your Mosjes (Tuk too) and roll 1 die. 1–3: remove 10 damage. 4+: remove 30.
 - **FPS West + FPS Coert (19 Dec 2026):** FPS West's attacks do +30 while you have a Coert in play (was +10); FPS Coert's Headshot puts 50 instead of 30 while you have a West in play.
 
+- **Aad, The Master Key (24 Dec 2026):** Sleuteltje Bijmaken, once during your turn, Active or on de Bank: search your deck for a tool and attach it to one of your Mosjes.
+
 ## 11. Places in this deck
 - **Gym:** attacks by Physical Mosjes do +30.
 - **Arcade:** once during each player's turn, they may retreat a Digital Mosje for free.
 - **Bank Chilling:** at the end of each turn, remove 30 damage from every Benched Mosje (both players).
+
+- **Terras Aad (24 Dec 2026):** attacks by an Aad do +20 for each tool attached to him.
 
 ## 12. Why these rules (fixes from the first Bench playtest)
 | Problem seen | Fix in v2 |

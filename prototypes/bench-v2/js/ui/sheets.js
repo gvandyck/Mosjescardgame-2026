@@ -76,6 +76,7 @@
     if (s.place) {
       const pl = s.players[p], onBench = pl.bench.indexOf(m) >= 0;
       if (TYPE_PLACE[s.place.id] === d.type) out.push(fact('Attacks do +' + E.TYPE_PLACE_N, E.nm(s.place)));
+      if (s.place.id === 'terras-aad' && E.isFriend(m, ['Aad'])) out.push(fact('Attacks do +' + 20 * m.tools.length + ' (20 for each tool)', E.nm(s.place)));
       const fp = E.FRIEND_PLACE[s.place.id], guard = E.GUARD_PLACE[s.place.id];
       if (fp && E.isFriend(m, fp.who)) out.push(fact('Attacks do +' + fp.n, E.nm(s.place)));
       if (guard && E.isFriend(m, guard)) out.push(fact('Takes ' + E.GUARD_N + ' less damage from attacks', E.nm(s.place)));
@@ -147,22 +148,24 @@
   };
 
   /* ---------- Paying (RULES.md §6) ---------- */
-  /* Pick exactly n attached Energy. done(uids) or cancel(). */
+  /* Pick n attached Energy (a Turblow counts as 2: two pips in one button). done(uids) or cancel(). */
   UI.paySheet = function (title, n, scope, done, cancel) {
     const s = UI.st.g, p = E.actor(s), opts = E.payOptions(s, p, scope);
-    const on = new Set();
+    const on = new Set(), chosen = () => opts.filter((o) => on.has(o.uid)), sum = () => chosen().reduce((k, o) => k + o.n, 0);
+    /* One more card; what it makes needless comes off again. */
+    const add = (u) => { on.add(u); chosen().forEach((o) => { if (o.uid !== u && sum() - o.n >= n) on.delete(o.uid); }); };
     const draw = () => {
       const groups = {};
       opts.forEach((o) => { (groups[o.mosUid] = groups[o.mosUid] || { name: o.mosName, list: [] }).list.push(o); });
       let h = '<h2>' + esc(title) + '</h2><p>Tap ' + n + ' Energy to discard.</p><div class="paylist">';
       Object.keys(groups).forEach((k) => {
         h += '<div class="payrow"><b>' + esc(groups[k].name) + '</b>' + groups[k].list.map((o) =>
-          '<button class="paypip' + (on.has(o.uid) ? ' on' : '') + '" data-do="tog" data-uid="' + o.uid + '" aria-pressed="' + on.has(o.uid) + '">' + R.pip(o.sym) + '</button>').join('') + '</div>';
+          '<button class="paypip' + (on.has(o.uid) ? ' on' : '') + '" data-do="tog" data-uid="' + o.uid + '" aria-pressed="' + on.has(o.uid) + '">' + R.pip(o.sym).repeat(o.n) + '</button>').join('') + '</div>';
       });
-      h += '</div><div class="row"><button class="btn primary" data-do="ok"' + (on.size === n ? '' : ' disabled') + '>Confirm · ' + on.size + '/' + n + '</button>' +
+      h += '</div><div class="row"><button class="btn primary" data-do="ok"' + (sum() >= n ? '' : ' disabled') + '>Confirm · ' + sum() + '/' + n + '</button>' +
         '<button class="btn ghost" data-do="no">Cancel</button></div>';
       UI.openSheet(h, {
-        tog: (el) => { const u = el.dataset.uid; if (on.has(u)) on.delete(u); else if (on.size < n) on.add(u); draw(); },
+        tog: (el) => { const u = el.dataset.uid; if (on.has(u)) on.delete(u); else if (sum() < n) add(u); draw(); },
         ok: () => { UI.closeSheet(); done(Array.from(on)); },
         no: () => { UI.closeSheet(); if (cancel) cancel(); }
       }, { dismiss: false, kind: 'pay' });

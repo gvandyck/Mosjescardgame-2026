@@ -4,7 +4,6 @@
   'use strict';
 
   E.ATTACK_EXTRA = {
-    'Sleuteltje Bijmaken'(s, p, f) { if (E.FX.toolFromDeck(s, p, f, 'Sleuteltje Bijmaken')) f.stage = 'keyTool'; },
     'Op Slot'(s, p) {
       const opp = s.players[E.other(p)];
       opp.noSnelleUntil = s.turn + 2;
@@ -18,7 +17,6 @@
   };
 
   Object.assign(E.ATTACK_STEPS, {
-    keyTool(s, f) { if (!E.FX.toolFromDeck(s, s.current, f, 'Sleuteltje Bijmaken')) f.stage = 'ko'; },
     stepNext(s, f) { if (!E.FX.reorderTop(s, s.current, f, 'Stepchart', 'stepchart')) f.stage = 'ko'; }
   });
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

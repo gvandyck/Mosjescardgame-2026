@@ -39,7 +39,7 @@
   E.clone = (s) => JSON.parse(JSON.stringify(s));
   E.mosjesOf = (pl) => (pl.active ? [pl.active] : []).concat(pl.bench);
   E.mostHurtFirst = (pl) => E.mosjesOf(pl).sort((a, b) => b.damage - a.damage);   // the heal attacks' default pick
-  E.energyCount = (pl) => E.mosjesOf(pl).reduce((n, m) => n + m.energy.length, 0);
+  E.energyCount = (pl) => E.mosjesOf(pl).reduce((n, m) => n + E.energyOn(m), 0);
 
   /* Find a Mosje in play by uid: { p, mos, where: 'active' | 'bench', index } */
   E.findMos = function (s, uid) {

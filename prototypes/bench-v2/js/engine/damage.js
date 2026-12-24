@@ -74,6 +74,7 @@
     if (s.place && TYPE_PLACE[s.place.id] === ad.type) add(E.nm(s.place), E.TYPE_PLACE_N);
     const fp = s.place && E.FRIEND_PLACE[s.place.id];   // 9 Dec 2026: De Box, Eendjes Voeren +60; Silverstone, De Daken, Obby #1 +30 (18 Dec: tripled)
     if (fp && E.isFriend(att, fp.who)) add(E.nm(s.place), fp.n);
+    if (E.placeIs(s, 'terras-aad') && E.isFriend(att, ['Aad']) && att.tools.length) add('Terras Aad', 20 * att.tools.length);
     E.setBoosts(s, att, pl, add);
     if (atk.name === 'Crescendo' && pl && pl.piecesPlayed) add('Piecies played', Math.min(40, 10 * pl.piecesPlayed));
     if (E.beats(ad.type, dd.type) && !def.tools.some((t) => t.id === 'firewall')) add('weak', 20);   // Firewall: no Weakness

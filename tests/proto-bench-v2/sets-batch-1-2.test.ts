@@ -27,27 +27,9 @@ describe('Batch 1', () => {
     expect(s.queue.length).toBe(0);
     expect(s.players[0].active.damage).toBe(20);
   });
-  it('Turblow: attach to an Aad: a tool from the deck onto him', () => {
-    let s = board({ active: mos('aad-master-key'), hand: ['turblow'], deck: ['koksmes', 'energy-physical'] }, { active: JEFF() });
-    s = E.apply(s, { type: 'attach', uid: handUid(s, 0, 'turblow'), target: s.players[0].active.uid });
-    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'turblow' });
-    s = choose(s, s.queue[0].options[0]);
-    expect(s.players[0].active.tools.map((t: any) => t.id)).toEqual(['koksmes']);
-    expect(s.players[0].active.energy.map((e: any) => e.id)).toEqual(['turblow']);
-  });
   it('Turblow can’t go onto anyone but an Aad', () => {
     const s = board({ active: mos('ronald-master-chef'), hand: ['turblow'] }, { active: JEFF() });
     expect(() => E.apply(s, { type: 'attach', uid: handUid(s, 0, 'turblow'), target: s.players[0].active.uid })).toThrow();
-  });
-  it('Terras Aad: a tool attached to an Aad costs 1 less; others pay full', () => {
-    const s = board({ active: mos('aad-master-key'), bench: [mos('ronald-master-chef')], hand: ['koksmes'] }, { active: JEFF() }, { place: { uid: 'pl', id: 'terras-aad', owner: 1 } });
-    const info = E.playInfo(s, 0, s.players[0].hand[0]);
-    expect(info.ok).toBe(true);
-    expect(info.targets).toEqual([s.players[0].active.uid]);   // no Energy: only the Aad can get it
-    const s2 = play(s, 'koksmes', { target: s.players[0].active.uid });
-    expect(s2.players[0].active.tools.map((t: any) => t.id)).toEqual(['koksmes']);
-    const none = board({ active: mos('aad-master-key'), hand: ['koksmes'] }, { active: JEFF() });
-    expect(E.playInfo(none, 0, none.players[0].hand[0]).ok).toBe(false);
   });
   it('Rugbybal: when an Alyssa attacks, 30 damage (18 Dec: was 10) on 1 of their Mosjes on de Bank', () => {
     const s = board({ active: mos('alyssa-bulldozer', ['P', 'P'], 0, ['rugbybal']) }, { active: JEFF(), bench: [mos('youri-speedrunner'), mos('binti-sharp-tongue')] });

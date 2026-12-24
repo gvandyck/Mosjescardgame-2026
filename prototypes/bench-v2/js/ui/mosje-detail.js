@@ -7,7 +7,7 @@
 
   function attachedLabel(m) {
     const parts = [];
-    const en = m.energy.length, tl = m.tools.length, sb = (m.subs || []).length;
+    const en = E.energyOn(m), tl = m.tools.length, sb = (m.subs || []).length;
     if (en) parts.push(en + ' Energy');
     if (tl) parts.push(tl + ' Tool' + (tl > 1 ? 's' : ''));
     if (sb) parts.push(sb + ' Substance' + (sb > 1 ? 's' : ''));

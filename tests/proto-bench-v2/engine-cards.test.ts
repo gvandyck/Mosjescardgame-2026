@@ -460,38 +460,18 @@ describe('Draft Mosjes of 5 Dec 2026: Aad, The Master Key and Chris, Widestance'
     const s = board({ active: mos('gandoe-cloude-wizard', ['D', 'D']) }, { active: mos('aad-master-key') });
     expect(E.attackInfo(s, 0)[0].calc.parts.map((x: any) => x[0])).toContain('weak');
   });
-  it('Sleuteltje Bijmaken: a tool from the deck onto the Mosje you pick, deck shuffled', () => {
-    let s = board({ active: mos('aad-master-key', ['C']), bench: [mos('jeffrey-strongman')], deck: ['energy-physical', 'dumbbells', 'energy-physical', 'koksmes'] },
-      { active: mos('jeffrey-strongman') });
-    s = attack(s, 0);
-    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'sleuteltje', player: 0 });
-    expect(s.queue[0].options.map((u: string) => s.players[0].deck.find((c: any) => c.uid === u).id).sort()).toEqual(['dumbbells', 'koksmes']);
-    const db = s.players[0].deck.find((c: any) => c.id === 'dumbbells').uid, bench = s.players[0].bench[0].uid;
-    s = choose(s, db);
-    expect(s.queue[0]).toMatchObject({ kind: 'sleuteltje-mosje', options: [s.players[0].active.uid, bench] });
-    s = choose(s, bench);
-    expect(s.players[0].bench[0].tools.map((x: any) => x.id)).toEqual(['dumbbells']);
-    expect(s.players[0].deck).toHaveLength(3);
-    expect(s.current).toBe(1);
-  });
-  it('Sleuteltje Bijmaken with no tool in the deck just shuffles and ends the turn', () => {
-    const s = attack(board({ active: mos('aad-master-key', ['C']) }, { active: mos('jeffrey-strongman') }), 0);
-    expect(s.queue).toHaveLength(0);
-    expect(s.current).toBe(1);
-  });
   it('Op Slot: 50, +20 with a Gandoe in play; no Snelle for them until the end of your next turn', () => {
     const plain = board({ active: mos('aad-master-key', ['C', 'C', 'C']) }, { active: mos('dj-8020') });   // Creative: no weakness
-    expect(E.attackInfo(plain, 0)[1].calc.total).toBe(50);
+    expect(E.attackInfo(plain, 0)[0].calc.total).toBe(50);
     const g = board({ active: mos('aad-master-key', ['C', 'C', 'C']), bench: [mos('gandoe-destroyer')] }, { active: mos('dj-8020') });
-    expect(E.attackInfo(g, 0)[1].calc.total).toBe(70);
+    expect(E.attackInfo(g, 0)[0].calc.total).toBe(70);
     let s = board({ active: mos('aad-master-key', ['C', 'C', 'C']) }, { active: mos('jeffrey-strongman', ['P']), bench: [mos('youri-speedrunner')], hand: ['protector'] });
-    s = attack(s, 1);                                   // they could answer Op Slot itself with The Protector: pass
+    s = attack(s, 0);                                   // they could answer Op Slot itself with The Protector: pass
     if (s.queue.length) s = pass(s);
     expect(s.players[1].noSnelleUntil).toBe(5);
     expect(s.current).toBe(1);
     s = E.apply(s, { type: 'endTurn' });                // our next turn (5): no Snelle offered against our attack
-    s = attack(s, 0);
-    expect(s.queue.filter((q: any) => q.type === 'react')).toHaveLength(0);
+    expect(attack(s, 0).queue.filter((q: any) => q.type === 'react')).toHaveLength(0);
     s = E.apply(s, { type: 'endTurn' });
     s = E.apply(s, { type: 'endTurn' });                // turn 7: the lock is over
     expect(E.offerReact(E.clone(s), 1, 'attack', {})).toBe(true);

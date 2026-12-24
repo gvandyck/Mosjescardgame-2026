@@ -87,7 +87,7 @@
     const arcade = E.placeIs(s, 'arcade') && E.def(m).type === 'Digital' && !pl.arcadeUsed && cost > 0;
     const circuit = !arcade && E.placeIs(s, 'circuit-zandvoort') && E.isFriend(m, ['West']) && pl.circuitOn !== s.turn && cost > 0;
     if (arcade || circuit) cost = 0;
-    if (m.energy.length < cost) return no('Needs ' + cost + ' Energy on ' + E.nm(m));
+    if (E.energyOn(m) < cost) return no('Needs ' + cost + ' Energy on ' + E.nm(m));
     return { ok: true, cost, arcade, circuit, targets: pl.bench.map((b) => b.uid) };
   };
 

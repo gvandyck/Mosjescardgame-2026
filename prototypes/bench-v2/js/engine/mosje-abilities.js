@@ -15,4 +15,12 @@
     };
     E.ABILITY_AFTER[a.key] = function (s, f) { if (a.after(s, f.p, E.findMos(s, f.card.uid).mos, f)) f.stage = 'chosen'; };
   };
+
+  /* Aad, The Master Key: a tool from your deck onto one of your Mosjes (TUTOR). Was his attack until 24 Dec 2026. */
+  const key = (s, p, m, f) => E.FX.toolFromDeck(s, p, f, 'Sleuteltje Bijmaken');
+  E.mosjeAbility('aad-master-key', {
+    key: 'sleuteltje', name: 'Sleuteltje Bijmaken',
+    why: (s, p) => (E.FX.fittingTools(s, p).length ? '' : 'No tool in your deck fits'),
+    run: key, after: key
+  });
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

@@ -15,7 +15,7 @@
   /* Pay n Energy: free → [], one way to pay → [] (the engine pays it), else ask. */
   F.pay = function (title, n, scope, done, cancel) {
     const s = UI.st.g;
-    if (!n || E.payOptions(s, E.actor(s), scope).length === n) { done([]); return; }
+    if (!n || E.paysExactly(E.payOptions(s, E.actor(s), scope), n)) { done([]); return; }
     UI.paySheet(title, n, scope, done, cancel);
   };
 

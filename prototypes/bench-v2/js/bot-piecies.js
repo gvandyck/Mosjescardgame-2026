@@ -103,7 +103,7 @@
       }
       const extra = plan(s, p, c, info, att);
       if (!extra) continue;
-      const paid = info.costs && extra.target ? B.pickPayment(s, p, info.costs[extra.target], 'all', extra.target) : pay;   // Terras Aad; not the tool's own Mosje
+      const paid = info.costs && extra.target ? B.pickPayment(s, p, info.costs[extra.target], 'all', extra.target) : pay;   // a tool can cost less on one Mosje; not the tool's own Mosje
       if (paid.length && !B.spare(s, p, paid) && !worthEnergy(s, p, c, extra, att, paid)) continue;
       return Object.assign({ type: 'play', uid: c.uid, pay: paid }, extra);
     }

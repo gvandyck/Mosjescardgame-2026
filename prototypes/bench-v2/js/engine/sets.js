@@ -15,8 +15,8 @@
   };
   E.aFriend = (f) => (/^[AEIOU]/.test(f) ? 'an ' : 'a ') + f;
 
-  /* Terras Aad: a tool attached to an Aad costs 1 less. */
-  E.toolCost = (s, inst, m) => Math.max(0, (E.def(inst).cost || 0) - (E.placeIs(s, 'terras-aad') && E.isFriend(m, ['Aad']) ? 1 : 0));
+  /* What a tool costs on Mosje m (COST_DOWN; no card changes it now). */
+  E.toolCost = (s, inst, m) => E.def(inst).cost || 0;
   E.toolMinCost = function (s, p, inst) {
     const fits = E.mosjesOf(s.players[p]).filter((m) => E.toolFits(m, inst));
     return fits.length ? Math.min.apply(null, fits.map((m) => E.toolCost(s, inst, m))) : E.def(inst).cost || 0;
@@ -28,7 +28,7 @@
   E.GUARD_N = 30;   // 18 Dec 2026: tripled (was 10)
   E.GUARD_PLACE = { 'rugby-training': ['Alyssa'], 'de-cockpit': ['Coert'], 'obby-keuken': ['Ronald'], 'obby-2': ['Chris', 'Gandoe'] };
   /* Places that only help a player with that friend in play (the bot reads this). */
-  E.PLACE_FRIENDS = { 'terras-aad': ['Aad'], 'punto-banco': ['Jeffrey'], 'homeschool': ['Cless'], 'circuit-zandvoort': ['West'],
+  E.PLACE_FRIENDS = { 'punto-banco': ['Jeffrey'], 'homeschool': ['Cless'], 'circuit-zandvoort': ['West'],
     'pre-order-market': ['Coert'], 'youris-woonkamer': ['Youri'] };
 
   /* Damage maths (damage.js calls these). add / sub: (label, n). */
@@ -60,7 +60,7 @@
     return !E.mosjesOf(s.players[s.flow.p]).includes(m);
   };
 
-  /* A tool went onto a Mosje (played, Turblow, Sleuteltje Bijmaken). */
+  /* A tool went onto a Mosje (played, Sleuteltje Bijmaken). */
   E.toolAttached = function (s, p, m, tool) {
     if (tool.id === 'jeffreys-plates') m.platesOn = s.turn;
     if (tool.id === 'malibu-cola') { tool.left = E.SUB_TURNS; delete tool.onTurn; }   // 19 Dec 2026: works during your next 3 turns

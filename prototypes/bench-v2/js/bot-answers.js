@@ -69,7 +69,6 @@
       if (tools.length) return { type: 'choose', uid: B.bestTool(s, p, tools, mine).uid };
     }
     if (q.kind === 'sleuteltje') return { type: 'choose', uid: B.bestTool(s, p, cards, mine).uid };
-    if (q.kind === 'turblow') return { type: 'choose', uid: B.bestTool(s, p, cards, mine.filter((m) => m.uid === s.flow.mos)).uid };
     if (q.kind === 'sleuteltje-mosje') return { type: 'choose', uid: (B.toolTarget(s, p, findCard(s, s.flow.keyTool), cards, null) || cards[0]).uid };
     return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(b) - B.cardValue(a))[0].uid };
   }

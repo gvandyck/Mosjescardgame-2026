@@ -1,6 +1,6 @@
 /* Bench v2 engine: buttons of 9 Dec 2026 (legal.js E.abilities adds these): Mosje abilities (Cless, The Teacher; Coert, KasteLuck),
    tools (Dancepad, Tezloezoe) and Places (Punto Banco, Homeschool). Each has a key; E.ABILITY_RUN[key] does it. A choice runs as
-   s.flow kind 'ability' (E.FLOWS); Turblow's search as kind 'turblow'. */
+   s.flow kind 'ability' (E.FLOWS). */
 (function (E) {
   'use strict';
   const draws = E.FX.draw;
@@ -89,31 +89,15 @@
     }
   };
 
-  /* Special Energy of 9 Dec when attached: Turblow (search a tool for that Aad), Late Night clicks (draw 1). True = handled. */
+  /* Special Energy of 9 Dec when attached: Late Night clicks (draw 1). True = handled. */
   E.setEnergyOnAttach = function (s, p, en, mos) {
     if (en.id === 'late-night-clicks' && E.isFriend(mos, ['Cless'])) { draws(s, p, 1, 'Late Night clicks'); return true; }
-    if (en.id !== 'turblow' || !E.isFriend(mos, ['Aad'])) return false;
-    const ok = s.players[p].deck.filter((c) => E.isTool(c) && E.toolFits(mos, c));
-    if (!ok.length) { E.shuffleDeck(s, p); E.log(s, 'Turblow: no tool in the deck that fits ' + E.nm(mos) + '.', { p }); return true; }
-    s.flow = { kind: 'turblow', stage: 'chosen', p, mos: mos.uid, card: { uid: en.uid, id: en.id } };
-    E.ask(s, p, 'turblow', { options: ok.map((c) => c.uid), from: 'deck' });
-    return true;
+    return false;
   };
 
   E.FLOWS = E.FLOWS || {};
   E.FLOWS.ability = {
     chosen(s, f) { f.stage = 'end'; E.ABILITY_AFTER[f.key](s, f); },
     end(s) { s.flow = null; E.checkKOs(s); }
-  };
-  E.FLOWS.turblow = {
-    chosen(s, f) {
-      const pl = s.players[f.p], f2 = E.findMos(s, f.mos), tool = pl.deck.splice(pl.deck.findIndex((c) => c.uid === f.choice), 1)[0];
-      s.flow = null;
-      if (!f2) { pl.discard.push(tool); return; }
-      f2.mos.tools.push(tool);
-      E.shuffleDeck(s, f.p);
-      E.log(s, 'Turblow: ' + E.nm(tool) + ' from the deck onto ' + E.nm(f2.mos) + '.', { p: f.p });
-      E.toolAttached(s, f.p, f2.mos, tool);
-    }
   };
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});
