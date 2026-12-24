@@ -58,3 +58,51 @@ for (const [name, vp] of SIZES) {
     expect(rightL - refL, 'right of the tilted card').toBeGreaterThan(-8);
   });
 }
+
+// The real dark box (24 Dec, second report): the red/blue glow was an outer box-shadow on the slab's button, and CSS never
+// paints that inside the button's own box. A tilted card uncovers part of that box. So: hide the card and look at what is
+// behind it. There must be no sudden colour jump at any edge of the button.
+for (const [name, vp] of SIZES) {
+  test(`${name}: the glow behind the showcase card has no hole the shape of its box`, async ({ page }) => {
+    await page.setViewportSize(vp);
+    await page.goto(URL);
+    await page.evaluate(() => {
+      window.MosjesSave.reset(); window.MosjesSave.create('Gandalf'); window.MosjesCollection.giveStarter('sterke-jongens');
+      window.MosjesSave.changeMe((p) => { p.slabs = [{ id: 's2', cardId: 'gandoe-cloude-wizard', grade: 10, at: 2, finish: 'wavey', holo: true }]; });
+    });
+    await page.goto(URL + '#dashboard'); await page.reload();
+    await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
+    await page.addStyleTag({ content: '.hm-show .holo-host { visibility: hidden !important; }' });
+    const show = page.locator('#screen .hm-show');
+    await show.scrollIntoViewIfNeeded();
+    const tile = await show.boundingBox();
+    const btn = await page.locator('#screen .hm-show .hm-slab').boundingBox();
+    const png = await page.screenshot({ clip: tile });
+    const steps = await page.evaluate(async ({ data, t, b }) => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + data; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+      const k = c.width / t.width;
+      const mean = (x, y, w, h) => {   // page css px → average [r, g, b]
+        const d = g.getImageData(Math.round((x - t.x) * k), Math.round((y - t.y) * k), Math.round(w * k), Math.round(h * k)).data;
+        const s = [0, 0, 0];
+        for (let i = 0; i < d.length; i += 4) for (let n = 0; n < 3; n++) s[n] += d[i + n];
+        return s.map((v) => v / (d.length / 4));
+      };
+      // Four strips 9 px apart, the middle two either side of the edge. A smooth background (even a gradient) steps
+      // evenly; a hard edge makes the middle step stand out from the two beside it.
+      const jump = (strip) => {
+        const [p, q, r, u] = [-1.5, -0.5, 0.5, 1.5].map((n) => strip(n * 9));
+        return Math.max(...p.map((v, n) => Math.abs((r[n] - q[n]) - ((q[n] - v) + (u[n] - r[n])) / 2)));
+      };
+      const y = b.y + b.height * .35, h = b.height * .3, x = b.x + b.width * .35, w = b.width * .3;
+      return {
+        left: jump((o) => mean(b.x + o - 2.5, y, 5, h)),
+        right: jump((o) => mean(b.x + b.width + o - 2.5, y, 5, h)),
+        bottom: jump((o) => mean(x, b.y + b.height + o - 2.5, w, 5)),
+      };
+    }, { data: png.toString('base64'), t: tile, b: btn });
+    console.log(name, 'edge jumps', JSON.stringify(steps));
+    for (const [edge, v] of Object.entries(steps)) expect(v, `colour jump at the ${edge} edge`).toBeLessThan(6);
+  });
+}

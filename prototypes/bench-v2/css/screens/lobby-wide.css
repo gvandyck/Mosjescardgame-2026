@@ -71,8 +71,12 @@
   /* The title and the grade bar sit in the corners, so the slab is centred in the whole tile (not below the title). */
   .hm-show > .hm-card-title { position: absolute; top: var(--home-pad, 24px); left: var(--home-pad, 24px); z-index: 1; }
   .hm-show > .hm-grade-bar { position: absolute; left: var(--home-pad, 24px); right: var(--home-pad, 24px); bottom: var(--home-pad, 24px); z-index: 1; }
-  .hm-slab { align-self: center; margin: auto 0; padding: 0; border: 0; background: none; cursor: pointer; color: inherit; border-radius: 24px;
-    box-shadow: -18px 0 60px rgba(60,170,255,.26), 18px 0 60px rgba(255,60,130,.22); }
+  .hm-slab { align-self: center; margin: auto 0; padding: 0; border: 0; background: none; cursor: pointer; color: inherit; border-radius: 24px; }
+  /* The blue and red glow behind the card: two blurred shapes that fill the whole box. It was a box-shadow, which CSS never
+     paints inside the box, so a tilted card uncovered a dark rectangle the shape of the button (24 Dec 2026). */
+  .hm-slab::before, .hm-slab::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 24px; pointer-events: none; filter: blur(30px); }
+  .hm-slab::before { background: rgba(60,170,255,.26); translate: -18px 0; }
+  .hm-slab::after { background: rgba(255,60,130,.22); translate: 18px 0; }
   /* The dark drop shadow belongs to the card, so it tilts with it. It is a box-shadow, not a filter: Chrome clips a filtered,
      3D-tilted layer to its own box, which cut the shadow off in a dark hard edge under and beside the card (24 Dec 2026). */
   .hm-slab .holo-3d { border-radius: 22px; box-shadow: 0 28px 40px -6px rgba(0,0,0,.5); }
