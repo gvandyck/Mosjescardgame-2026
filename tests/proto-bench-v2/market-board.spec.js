@@ -39,8 +39,8 @@ test('the board has Today and All cards; no loose, shelf or players rows and no 
   await expect(page.locator('.mk-t-deal .btn, .mk-t-prime .btn')).toHaveCount(0);   // no Buy buttons on the Today card
   for (const gone of ['.mk-loose', '.mk-shelf', '.mk-players', '.mk-banner.trend', '.mk-banner.hot', '.mk-banner.trader', '.mk-fold', '.mk-mine', '.mk-away'])
     await expect(page.locator('.market-page ' + gone)).toHaveCount(0);
-  // no help text under or beside a section title (Gandalf, 21 Dec), except Today's: "the highlights of the day" is its only subtitle
-  await expect(page.locator('.mk-today-hd small')).toHaveText('the highlights of the day');
+  // no help text under or beside a section title (Gandalf, 21 Dec); Today's went on 24 Dec
+  await expect(page.locator('.mk-today-hd small')).toHaveCount(0);
   await expect(page.locator('.mk-board > .mk-hd small, .mk-from .mk-hd small')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -130,10 +130,13 @@ test('the Filters sheet counts live and only applies on Show; slabs and loose co
 test('Today: tap the Prime slab or a deal → the Look dialog → Buy', async ({ page }) => {
   const errors = await seeded(page);
   await expect(page.locator('.mk-t-prime')).toContainText('Coert');
+  // less text (Gandalf, 24 Dec): another slab takes the spot after a buy, so it is never "the only one"
+  await expect(page.locator('.mk-today')).not.toContainText('only one');
+  await expect(page.locator('.mk-today-hd')).not.toContainText('highlights');
   await page.locator('.mk-t-prime').click();
   const look = page.locator('.mk-look');
   await expect(look).toContainText('Prime slab');
-  await expect(look).toContainText('The only one today');
+  await expect(look).not.toContainText('only one');
   await look.locator('[data-look=go]').click();
   await page.locator('.mk-confirm [data-c=yes]').click();
   await expect(page.locator('.mk-msg')).toContainText('Bought');

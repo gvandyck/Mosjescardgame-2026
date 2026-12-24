@@ -18,7 +18,7 @@
     return '<button class="mk-t-prime" data-today="prime" aria-label="' + esc('Prime slab: ' + name + ', grade ' + s.grade + ', ' + (trade ? 'up for trade from ' + pr.who : pr.price + ' coins')) + '">' +
       '<span class="mk-t-slab">' + S().slab(U().asSlab(s, 'Prime slab'), { width: 'var(--prime-w)' }) + '</span>' +
       '<span class="mk-t-info"><i class="mk-kicker">PRIME SLAB</i>' + global.MosjesTopTier.tag(s.cardId) + '<b class="mk-t-name">' + esc(name) + '</b>' +
-      '<small>The only one today · ' + esc(U().gradeText(s.grade, s.finish || 'normal')) + '</small>' + (eye ? '<i class="mk-pill">' + eye + '</i>' : '') +
+      '<small>' + esc(U().gradeText(s.grade, s.finish || 'normal')) + '</small>' + (eye ? '<i class="mk-pill">' + eye + '</i>' : '') +
       (trade ? '<i class="mk-from-tag">Trade</i>' : '<span class="mk-t-big">' + U().coins(pr.price) + '</span>') + '</span></button>';
   }
   function deal(d, t) {
@@ -35,7 +35,7 @@
   }
   function html(t) {
     const f = flags(t);
-    return '<section class="mk-today" aria-labelledby="mk-today-h"><div class="mk-today-hd"><h2 id="mk-today-h">Today</h2><small>the highlights of the day</small>' +
+    return '<section class="mk-today" aria-labelledby="mk-today-h"><div class="mk-today-hd"><h2 id="mk-today-h">Today</h2>' +
       '<i class="mk-pill mk-today-clock">New deals in ' + U().left(t.ends - t.now) + '</i></div>' +
       '<div class="mk-today-body' + (t.prime ? '' : ' no-prime') + '">' + prime(t.prime, t.now) +
       '<div class="mk-t-deals">' +   // no Daily Deals heading: "Today" is the card's only title (Gandalf, 21 Dec)
@@ -47,7 +47,7 @@
     if (what === 'prime') {
       const pr = t.prime;
       if (pr && pr.kind === 'trade') return global.MosjesMarketPrime.look(pr);
-      return pr && global.MosjesMarketLook.open(pr.slab, { title: 'Prime slab', who: pr.who, price: pr.price, note: 'The only one today.',
+      return pr && global.MosjesMarketLook.open(pr.slab, { title: 'Prime slab', who: pr.who, price: pr.price,
         action: { label: 'Buy for ' + U().num(pr.price), run: () => buy.prime(pr) } });
     }
     const d = t.deals.find((x) => 'deal:' + x.id === what);

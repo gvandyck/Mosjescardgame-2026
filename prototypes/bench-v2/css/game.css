@@ -118,6 +118,7 @@ label.fld { display: flex; flex-direction: column; gap: 6px; font: 700 12px/1 va
 .tile.empty { cursor: default; }
 .act > span:not(.pips) { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .act small { white-space: normal; }
+.act:disabled small { font-size: 12px; color: var(--ui-support); opacity: 1; }   /* why it is off */
 .panel .label { margin: 4px 0 0; font: 800 12px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: var(--ui-muted); }
 .panel .facts { flex-direction: column; flex-wrap: nowrap; }
 .fact { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.06); font-size: 14px; line-height: 1.35; color: var(--ui-text); }
@@ -161,6 +162,13 @@ html[data-anim=off] #popup .popup { animation: none; }
 #popup .ptext b { font: 700 19px/1.4 var(--font-head); color: var(--ui-text); text-wrap: balance; }
 #popup .ptext span { font: 400 17px/1.55 var(--font-body); color: var(--ui-text); }
 #popup .ptext .pname { font-style: normal; font-family: var(--font-head); font-weight: 800; color: var(--pc-ring); }
+/* No card (someone wins): nothing gives the box its width, so the text does (24 Dec: it was a narrow strip with the text outside). */
+#popup .popup.nocard .ptext { width: auto; min-width: 0; }
+/* The damage sum (js/ui/math-bits.js) */
+.mb { font-style: normal; font-weight: 700; }
+.mb.you { color: var(--ui-accent); }
+.mb.them { color: var(--ui-them); }
+.mb.hit { color: var(--ui-danger); }
 #popup .ptext small { margin-top: 4px; font: 500 13px/1.2 var(--font-body); letter-spacing: .04em; color: var(--ui-muted); }
 .panel > * { flex-shrink: 0; }
 

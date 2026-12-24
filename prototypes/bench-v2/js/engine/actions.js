@@ -82,7 +82,6 @@
     const inst = E.handCard(pl, a.uid);
     const info = inst && E.playInfo(s, p, inst);
     if (!info || !info.ok || info.kind !== 'place') throw new Error(info ? info.reason : 'No such card');
-    if (s.place) s.players[s.place.owner].discard.push({ uid: s.place.uid, id: s.place.id });
     const c = E.takeFromHand(pl, a.uid);
     s.place = { uid: c.uid, id: c.id, owner: p };
     pl.placed = true;

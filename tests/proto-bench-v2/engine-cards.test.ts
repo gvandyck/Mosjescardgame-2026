@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
 const FILES = ['js/deck.js', 'js/engine/core.js', 'js/engine/setup.js', 'js/engine/costs.js', 'js/engine/damage.js',
   'js/engine/legal.js', 'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/attack-2.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js', 'js/engine/piecies-3.js', 'js/engine/piecies-4.js', 'js/engine/substance-ticks.js', 'js/engine/sets.js', 'js/engine/sets-snelle.js', 'js/engine/sets-attacks.js', 'js/engine/sets-piecies.js', 'js/engine/sets-abilities.js',
-  'js/engine/effects.js', 'js/bot-value.js', 'js/bot-boosts.js', 'js/bot.js', 'js/bot-answers.js', 'js/bot-piecies.js'];
+  'js/engine/effects.js', 'js/bot-value.js', 'js/bot-boosts.js', 'js/bot-tools.js', 'js/bot.js', 'js/bot-answers.js', 'js/bot-piecies.js'];
 const ctx: any = vm.createContext({ console, Date, Math, JSON });
 ctx.globalThis = ctx;
 FILES.forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
@@ -379,6 +379,21 @@ describe('New Piecies', () => {
     expect(s.players[0].discard.map((c: any) => c.id)).toContain('shhh-popo');
     s = E.apply(s, { type: 'play', uid: hand(s, 1, 'slecht-gezet'), pay: [] });
     expect(s.place).toBe(null);
+  });
+  it('One Place at a time (Gandalf, 24 Dec): nobody can play a Place while one is in play, theirs or your own', () => {
+    [0, 1].forEach((owner) => {
+      const s = board({ active: mos('jeffrey-strongman'), hand: ['gym'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'a', id: 'arcade', owner } });
+      expect(E.playInfo(s, 0, s.players[0].hand[0])).toEqual({ ok: false, reason: 'Arcade is still in play. Only one Place at a time' });
+      expect(() => E.apply(s, { type: 'place', uid: hand(s, 0, 'gym') })).toThrow('Only one Place at a time');
+      expect(s.place.id).toBe('arcade');
+    });
+  });
+  it('Slecht Gezet opens the Place slot again', () => {
+    let s = board({ active: mos('jeffrey-strongman'), hand: ['slecht-gezet', 'gym'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'a', id: 'arcade', owner: 1 } });
+    s = play(s, 'slecht-gezet');
+    expect(s.players[1].discard.map((c: any) => c.id)).toEqual(['arcade']);
+    s = E.apply(s, { type: 'place', uid: hand(s, 0, 'gym') });
+    expect(s.place).toMatchObject({ id: 'gym', owner: 0 });
   });
   it('Tools: Koksmes +20 (a Ronald +40; 18 Dec: was +10 / +20), Hawaiishirt retreat −1 (a Coert 0), Dumbbells +20 HP, max 1 Pet', () => {
     const k = board({ active: mos('ronald-dr-phill-osoof', ['C'], 0, ['koksmes']) }, { active: mos('michelle-iron-tuk') });

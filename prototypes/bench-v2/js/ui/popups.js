@@ -41,10 +41,11 @@
 
   UI.queuePopups = function (prev, next, action, actor) {
     if (action.type === 'chooseActive' || action.type === 'endTurn') return;
-    const lines = next.log.slice(prev.log.length).map((l) => l.text).filter((t) => !SKIP.some((r) => r.test(t)));
+    const added = next.log.slice(prev.log.length);
+    const lines = added.map((l) => l.text).filter((t) => !SKIP.some((r) => r.test(t)));
     const main = lines.filter((t) => !KO.test(t) && !/ wins! /.test(t));
     const id = cardFor(prev, action, actor);
-    if (id && main.length) UI.popQueue.push({ id, lines: main, who: actor });
+    if (id && main.length) UI.popQueue.push({ id, lines: main, who: actor, hitBy: (added.find((l) => / damage to |, but Nog Niet Klaar/.test(l.text)) || {}).p });
     // Knock Outs: one pop-up each, with the Mosje that went down
     const newKo = [];
     next.players.forEach((pl, p) => pl.ko.slice(prev.players[p].ko.length).forEach((k) => newKo.push({ k, by: p })));
@@ -81,15 +82,18 @@
     const auto = UI.popWait() === 'auto';
     const ms = (p.lines.length > 2 ? 3500 : 2500) * UI.pace(); // Bot vs Bot: the Speed setting, used only here
     const mine = p.who === UI.st.viewer;
+    /* A damage sum is coloured for the attacker, also when the pop-up is about a Snelle against it. */
+    const by = (p.hitBy === undefined ? p.who : p.hitBy) === UI.st.viewer ? 'you' : 'them';
+    const line = (t) => UI.mathBits(t, by, (x) => emph(x, p.id));
     const el = document.getElementById('popup');
     /* Desktop: the happening shows in the zone right of the Actives, the board stays in view (19 Dec, Gandalf's sketch). */
     const side = !!(UI.isDesk && UI.isDesk());
     el.style.setProperty('--k', side ? UI.deskScale(window.innerWidth, window.innerHeight) : 1);
     /* The card sits inside the glass caption box, with its text under it (Gandalf, 23 Dec). */
-    el.innerHTML = '<div class="popup ' + (mine ? 'you' : 'them') + (p.ko ? ' isko' : '') + (side ? ' side' : '') + '" data-do="skip" role="status" aria-live="assertive">' +
+    el.innerHTML = '<div class="popup ' + (mine ? 'you' : 'them') + (p.ko ? ' isko' : '') + (side ? ' side' : '') + (p.id ? '' : ' nocard') + '" data-do="skip" role="status" aria-live="assertive">' +
       '<div class="pcap">' +
       (p.id ? '<div class="pcard">' + UI.card(p.id, undefined, true) + (p.ko ? '<span class="kostamp">Knocked Out</span>' : '') + '</div>' : '') +
-      '<div class="ptext"><div class="pline">' + actorPic(p.who) + '<b>' + emph(p.lines[0], p.id) + '</b></div>' + p.lines.slice(1).map((t) => '<span>' + emph(t, p.id) + '</span>').join('') +
+      '<div class="ptext"><div class="pline">' + actorPic(p.who) + '<b>' + line(p.lines[0]) + '</b></div>' + p.lines.slice(1).map((t) => '<span>' + line(t) + '</span>').join('') +
       '<small>' + (auto ? 'Tap to skip' : 'Tap to continue') + '</small></div></div></div>';
     let done = false;
     const gen = UI.popGen;

@@ -15,7 +15,6 @@
   box-shadow: var(--ui-panel-shadow), 0 24px 60px color-mix(in srgb, var(--brand-red) 16%, transparent); backdrop-filter: var(--ui-blur); -webkit-backdrop-filter: var(--ui-blur); }
 .mk-today-hd { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .mk-today-hd h2 { margin: 0; font: 800 24px/1.1 var(--font-head); }
-.mk-today-hd small { color: var(--ui-muted); font-size: 13.5px; }
 .mk-today-body { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .mk-today-body { grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr); gap: 30px; align-items: center; } .mk-today-body.no-prime { grid-template-columns: minmax(0, 1fr); } }
 .mk-t-prime, .mk-t-deal { all: unset; box-sizing: border-box; cursor: pointer; border-radius: var(--r-panel); color: var(--ui-text); }

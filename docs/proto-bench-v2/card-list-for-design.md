@@ -13,7 +13,7 @@
 - **Piecie and Snelle costs** are paid by discarding that many Energy attached to any of your Mosjes. Cost 0 is free.
 - **Weakness:** Physical beats Digital, Digital beats Creative, Creative beats Physical: +20 damage.
 - Damage maths: printed damage → + boosts (Te Hard Gaan, Gym, Alyssa) → + Weakness → − reductions (Michelle, Bowie & Stormey, The Protector), minimum 0. Damage a card *puts on* a Mosje is not an attack (no Weakness, no reductions).
-- **Tools** attach to a Mosje: max 2 (Jeffrey 3), and max 1 Pet per Mosje (decided 1 Dec). **Snelle** are reactions played on the opponent's turn, one per trigger, no chains. **Place:** one shared Place in the middle that affects both players; a new one replaces it.
+- **Tools** attach to a Mosje: max 2 (Jeffrey 3), and max 1 Pet per Mosje (decided 1 Dec). **Snelle** are reactions played on the opponent's turn, one per trigger, no chains. **Place:** one shared Place in the middle that affects both players; no new one can be played until it is destroyed.
 - **Rarity** (decided 30 Nov): ● Common, ◆ Uncommon, ★ Rare (all Mosjes). **Holo** is a shiny finish any card can come out as, not a rarity.
 - Full rules: `docs/proto-bench-v2/RULES.md`.
 

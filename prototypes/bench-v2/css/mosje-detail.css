@@ -3,16 +3,16 @@
    .md = 1600 px and wider. .md.sm = below 1600 px. .md.few = 7 effect lines or fewer: one column, narrower box.
    Sheet markup: <div class="scrim center"><section class="panel md [few] [sm]">. */
 
-.panel.md { --card: min(420px, calc((100vh - 502px) / 1.4)); --th: 120px; --pad: 32px; --gap: 32px; --fs: 17px; --colmin: 384px;
+.panel.md { --card: min(420px, calc((100vh - 392px) / 1.4)); --th: 120px; --pad: 32px; --gap: 32px; --fs: 17px; --colmin: 384px;
   width: min(1640px, calc(100vw - 48px)); max-width: none; max-height: calc(100vh - 48px); padding: 0; gap: 0; border: 0; overflow: hidden;
   border-radius: var(--r-panel); }   /* the glass itself: css/game.css .panel:is(.md, .look, .end) */
 .panel.md.few { width: min(1160px, calc(100vw - 48px)); }
-.panel.md.sm { --card: min(272px, calc((100vh - 408px) / 1.4)); --th: 108px; --pad: 20px; --gap: 24px; --fs: 15px; --colmin: 240px;
+.panel.md.sm { --card: min(272px, calc((100vh - 330px) / 1.4)); --th: 108px; --pad: 20px; --gap: 24px; --fs: 15px; --colmin: 240px;
   width: min(1240px, calc(100vw - 24px)); max-height: calc(100vh - 24px); }
 .panel.md.sm.few { width: min(960px, calc(100vw - 24px)); }
 .panel.md .md-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: max(var(--card), var(--colmin)) minmax(0, 1fr); gap: var(--gap); padding: var(--pad) var(--pad) 0; }
 
-/* Left: the card, then HP and Energy */
+/* Left: the card, then one box for HP and Energy */
 .panel.md .md-left { display: flex; flex-direction: column; gap: 14px; min-height: 0; padding-bottom: 20px; }
 .panel.md .md-left .cardwrap { display: flex; justify-content: center; }
 .panel.md .cardwrap .mc { --cw: var(--card); box-shadow: 0 0 40px color-mix(in srgb, var(--ui-accent) 16%, transparent); }
@@ -25,21 +25,15 @@
 .panel.md .md-lab { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font: 800 12px/1.2 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: var(--ui-muted); }
 .panel.md .md-lab span { color: var(--ui-faint); }
 
-/* State now: HP and Energy */
+/* State now: HP and Energy in one box */
 .panel.md .md-now, .panel.md .md-grp { background: var(--ui-gloss-in); }
 .panel.md .md-now { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 18px 20px; border-radius: 20px; }
 .panel.md .md-now .big { font: 800 44px/1 var(--font-head); font-variant-numeric: tabular-nums; }
 .panel.md .md-now .big small { display: block; margin-top: 6px; font: 800 11px/1 var(--font-head); letter-spacing: .14em; color: var(--ui-muted); }
 .panel.md .md-now p { margin: 0; font-size: 17px; line-height: 1.4; color: var(--ui-support); }
-.panel.md .md-now.en { grid-template-columns: minmax(0, 1fr) auto; row-gap: 8px; }
-.panel.md .md-now.en .pips { display: flex; flex-wrap: wrap; min-width: 0; gap: 6px; font-size: 18px; }
-.panel.md .md-now.en .src { margin: 0; }
-.panel.md .md-now.en p { grid-column: 1 / -1; }
 .panel.md.sm .md-now { padding: 10px 12px; column-gap: 12px; }
 .panel.md.sm .md-now .big { font-size: 34px; }
 .panel.md.sm .md-now p { font-size: 15px; line-height: 1.35; }
-.panel.md.sm .md-now.en { row-gap: 6px; }
-.panel.md.sm .md-now.en .pips { font-size: 15px; gap: 5px; }
 
 /* The bits that matter, like the card names in the battle caption: mint on your Mosje, orange on theirs, red for damage it has. */
 .panel.md { --key: var(--ui-accent); }
@@ -80,27 +74,27 @@
 /* Action bar: always there, never scrolls */
 .panel.md .md-foot { flex: none; display: flex; flex-direction: column; gap: 14px; padding: 18px var(--pad) 24px; }
 .panel.md.sm .md-foot { gap: 10px; padding: 12px var(--pad) 16px; }
-.panel.md .md-why { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: baseline; font-size: 15px; line-height: 1.4; color: var(--ui-text); }
-.panel.md .md-why b { font: 800 12px/1.2 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: var(--ui-muted); }
-.panel.md .md-why span { max-width: 1180px; text-wrap: pretty; }
-.panel.md.sm .md-why { font-size: 13px; }
 .panel.md .md-btns { display: flex; align-items: stretch; flex-wrap: wrap; gap: 10px; }
 .panel.md .md-btns .btn { min-height: 60px; font-size: 16px; line-height: 1.25; text-align: left; justify-content: flex-start; gap: 12px; padding: 8px 20px; flex: none; }
 .panel.md .md-btns .btn .pips { display: inline-flex; gap: 4px; font-size: 16px; flex: none; }
 .panel.md .md-btns .btn .n, .panel.md .md-btns .btn b { font: 800 22px/1 var(--font-head); margin-left: 6px; }
 .panel.md .md-btns .btn[data-do=close] { margin-left: auto; }
+.panel.md .md-btns .btn > span:not(.pips) { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .panel.md .md-btns .btn:disabled .pips { opacity: .5; }
+.panel.md .md-btns .btn small { max-width: 220px; font: 600 14px/1.25 var(--font-body); color: var(--ui-support); }   /* why it is off */
+.panel.md.sm .md-btns .btn small { font-size: 13px; }
 .panel.md.sm .md-btns .btn { min-height: 56px; font-size: 14px; padding: 6px 16px; gap: 10px; }
 .panel.md.sm .md-btns .btn .pips { font-size: 14px; gap: 3px; }
 .panel.md.sm .md-btns .btn .n, .panel.md.sm .md-btns .btn b { font-size: 20px; margin-left: 2px; }
 
 /* Phone: one column, the body scrolls, the action bar stays */
 @media (max-width: 759px) {
-  .panel.md, .panel.md.sm, .panel.md.few { width: calc(100vw - 16px); max-height: calc(100vh - 16px); --card: min(230px, calc((100vh - 430px) / 1.4));
+  .panel.md, .panel.md.sm, .panel.md.few { width: calc(100vw - 16px); max-height: calc(100vh - 16px); --card: min(230px, calc((100vh - 360px) / 1.4));
     --th: min(120px, calc((100vw - 86px) / 3)); }   /* three next to each other */
   .panel.md .md-main { grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; overflow-y: auto; }
   .panel.md :is(.md-left, .md-right) { min-height: auto; overflow: visible; }   /* full height each, or the attached cards slide over HP and Energy */
   .panel.md .md-cols { grid-template-columns: minmax(0, 1fr); }
   .panel.md .md-btns .btn { flex: 1 1 45%; }
+  .panel.md.sm .md-btns .btn b { margin-left: auto; }
   .panel.md .md-btns .btn[data-do=close] { margin-left: 0; }
 }

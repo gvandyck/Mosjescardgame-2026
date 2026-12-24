@@ -1,23 +1,34 @@
-/* Bench v2: a soft puff of dust when a card is first placed (Gandalf, 24 Dec; he picked this over sharp wind streaks).
-   js/ui/fx-gust.js puts .fx-gust on the landing card's own rect; each <i> is one round cloud that rolls out from under
-   the card, grows a little wider than tall, and fades.
+/* Bench v2: dust when a card is first placed (Gandalf, 24 Dec; he picked "3", low haze + specks, from four moving versions).
+   js/ui/fx-gust.js puts .fx-gust on the landing card's own rect: b.haze is a flat, wide haze that spreads under the
+   card's bottom edge, each <i> is one speck that drifts off and fades.
    Rules: transform/opacity only in keyframes, durations from var(--dur-card), tokens only, no lines, outlines or sharp
-   points (a fill that fades to nothing on every side), reduced-motion override. The puff starts when the card lands
-   (55% of --dur-card, as the slam). A placed card has no colour ring: the dust is the whole effect. No blur filter: the softness is the gradient. */
+   points (fills that fade to nothing on every side), reduced-motion override. The dust starts when the card lands
+   (55% of --dur-card, as the slam). No blur filter: the softness is the gradient. A placed card has no colour ring:
+   the dust is the whole effect. */
 #fx .fx-gust { z-index: 1; }
-#fx .fx-gust i {
-  position: absolute; width: var(--sz); aspect-ratio: 1; margin: calc(var(--sz) / -2) 0 0 calc(var(--sz) / -2);
-  border-radius: 50%; opacity: 0; will-change: transform, opacity;
-  background: radial-gradient(circle, color-mix(in srgb, var(--ui-text) 38%, transparent), transparent 68%);
-  animation: fx-gust-puff calc(var(--dur-card) * var(--fx-k) * .85) var(--ease-out) calc(var(--dur-card) * var(--fx-k) * (.55 + var(--at))) both;
+#fx .fx-gust .haze, #fx .fx-gust i { position: absolute; border-radius: 50%; opacity: 0; will-change: transform, opacity; }
+#fx .fx-gust .haze {
+  left: -45%; right: -45%; top: 80%; height: 38%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, color-mix(in srgb, var(--ui-text) 46%, transparent), color-mix(in srgb, var(--ui-text) 14%, transparent) 50%, transparent 72%);
+  animation: fx-gust-haze calc(var(--dur-card) * var(--fx-k) * 1.03) var(--ease-out) calc(var(--dur-card) * var(--fx-k) * .55) both;
 }
-@keyframes fx-gust-puff {
-  0% { transform: scale(.4, .3); opacity: 0; }
+#fx .fx-gust i {
+  width: var(--sz); height: var(--sz);
+  background: radial-gradient(circle, color-mix(in srgb, var(--ui-text) 85%, transparent), transparent 75%);
+  animation: fx-gust-speck calc(var(--dur-card) * var(--fx-k) * 1.07) var(--ease-out) calc(var(--dur-card) * var(--fx-k) * (.55 + var(--at))) both;
+}
+@keyframes fx-gust-haze {
+  0% { transform: scale(.45, .6); opacity: 0; }
   25% { opacity: 1; }
-  100% { transform: translate(var(--dx), var(--dy)) scale(1.7, 1.15); opacity: 0; }
+  100% { transform: scale(1.15, 1); opacity: 0; }
+}
+@keyframes fx-gust-speck {
+  0% { transform: none; opacity: 0; }
+  20% { opacity: .9; }
+  100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
 }
 
-html[data-anim=off] #fx .fx-gust i { animation-name: none !important; opacity: 0 !important; }
+html[data-anim=off] #fx .fx-gust .haze, html[data-anim=off] #fx .fx-gust i { animation-name: none !important; opacity: 0 !important; }
 @media (prefers-reduced-motion: reduce) {
-  #fx .fx-gust i { animation-name: none !important; opacity: 0 !important; }
+  #fx .fx-gust .haze, #fx .fx-gust i { animation-name: none !important; opacity: 0 !important; }
 }
