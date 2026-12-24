@@ -14,7 +14,7 @@
 
   P['roast-boekje'] = {
     check: (s, p) => (opp(s, p).hand.length ? '' : 'Your opponent has no cards in hand'),
-    run(s, f) { E.FX.discardRandom(s, f.p, 1, 'Roast-boekje'); }
+    run(s, f) { E.FX.discardRandom(s, f.p, 2, 'Roast-boekje'); }
   };
   P['night-vision'] = {
     check: (s, p) => (opp(s, p).hand.length ? '' : 'Your opponent has no cards in hand'),

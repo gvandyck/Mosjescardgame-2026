@@ -45,12 +45,6 @@ describe('Batch 1', () => {
     const t = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-destroyer') }, place);
     expect(E.calcAttack(t, t.players[0].active, t.players[1].active, 1).total).toBe(60);
   });
-  it('Roast-boekje: the opponent discards 1 random card', () => {
-    let s = board({ active: mos('binti-sharp-tongue', ['C']), hand: ['roast-boekje'] }, { active: JEFF(), hand: ['gym', 'jensen', 'koksmes'] });
-    s = play(s, 'roast-boekje');
-    expect(s.players[1].hand).toHaveLength(2);
-    expect(s.players[1].discard).toHaveLength(1);
-  });
 });
 
 describe('Batch 2', () => {

@@ -88,13 +88,13 @@ describe('New Mosjes', () => {
     const z = b(); z.place = { uid: 'z', id: 'zo-is-natuur', owner: 1 };
     expect(attack(z, 0).players[1].bench[0].damage).toBe(0);
   });
-  it('Binti: Binti Brandt does 40 and puts exactly 5 on a Benched Mosje, which counts for a later Knock Out', () => {
-    const s = attack(board({ active: mos('binti-sharp-tongue', ['C', 'C']) }, { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner', [], 60)] }), 0);
+  it('Binti: Binti Brandt does 40 and puts exactly 20 on a Benched Mosje, which counts for a later Knock Out', () => {
+    const s = attack(board({ active: mos('binti-sharp-tongue', ['C', 'C']) }, { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner', [], 40)] }), 0);
     expect(s.players[1].active.damage).toBe(60);   // 40 + 20 weakness
-    expect(s.players[1].bench[0].damage).toBe(65);   // 60 + 5 of 70 HP
-    expect(E.hpLeft(s.players[1].bench[0])).toBe(5);
-    const k = attack(board({ active: mos('binti-sharp-tongue', ['C', 'C']) }, { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner', [], 65)] }), 0);
-    expect(k.players[1].bench).toHaveLength(0);   // 65 + 5 = 70: Knocked Out
+    expect(s.players[1].bench[0].damage).toBe(60);   // 40 + 20 of 70 HP
+    expect(E.hpLeft(s.players[1].bench[0])).toBe(10);
+    const k = attack(board({ active: mos('binti-sharp-tongue', ['C', 'C']) }, { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner', [], 50)] }), 0);
+    expect(k.players[1].bench).toHaveLength(0);   // 50 + 20 = 70: Knocked Out
     expect(k.players[0].ko).toHaveLength(1);
   });
   it('Cless, The Grinder: Hoogste Level 90; Jeffrey, The Maple: Bossen 80; both discard 1 Energy from themselves (20 Dec)', () => {

@@ -31,7 +31,7 @@
   /* Attacks that also put damage on one of their Mosjes on de Bank: how much. The target pick, the bot and the prompt read it. */
   E.BENCH_HIT = {
     'Headshot': (s, p) => E.headshotN(s, p),
-    'Binti Brandt': () => 5,
+    'Binti Brandt': () => 20,
     'Flank': () => 10
   };
   const base = (atk) => (typeof atk.damage === 'number' ? atk.damage : parseInt(atk.damage, 10) || 0);

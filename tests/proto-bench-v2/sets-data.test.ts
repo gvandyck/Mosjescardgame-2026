@@ -19,7 +19,7 @@ const CARDS: Record<string, any[]> = {
   'terras-aad': ['place', undefined, undefined, null, 'Attacks by an Aad do +20 for each tool attached to him.'],
   'rugbybal': ['piecie', T, 1, 'Alyssa', "Attach to an Alyssa. When she attacks, also put 30 damage on 1 of your opponent's Mosjes on de Bank."],
   'rugby-training': ['place', undefined, undefined, null, 'An Alyssa takes 30 less damage from attacks.'],
-  'roast-boekje': ['piecie', 'Trick', 1, 'Binti', 'Play only with a Binti in play. Your opponent discards 1 random card from their hand.'],
+  'roast-boekje': ['piecie', 'Trick', 1, 'Binti', 'Play only with a Binti in play. Your opponent discards 2 random cards from their hand.'],
   'perfect-stepchart': ['energy', 'special', undefined, 'Chris', 'Attach only to a Chris. While this is attached to him: his retreat costs 0.'],
   'dancepad': ['piecie', T, 1, 'Chris', 'Attach to a Chris. Once during your turn, while he is your Active: draw 1.'],
   'late-night-clicks': ['energy', 'special', undefined, 'Cless', 'Attach only to a Cless. When you attach this: draw 1.'],
