@@ -62,6 +62,25 @@ const game = (page, fn) => page.evaluate(fn);
       await expect(btn).toBeDisabled();
       await expect(btn).toContainText('Already used this turn');
     });
+    test('Gandoe, The Cloude Wizard: pay 1 of his Energy, pick a Place, and it replaces theirs', async ({ page }) => {
+      await board(page, { active: { id: 'gandoe-cloude-wizard', energy: ['energy-digital', 'energy-physical'] }, hand: [], deck: ['gym', 'mouse', 'de-box', 'woonkamer', 'energy-digital'] });
+      await page.evaluate(() => { const s = window.UI.st.g; s.place = { uid: 'pl', id: 'arcade', owner: 1 }; s.players[1].discard = []; window.UI.render(); });
+      if (size === 'phone') await page.locator('#app [data-mos="me"]').click();
+      const btn = page.locator((size === 'phone' ? '#layer' : '#app') + ' [data-do=ability][data-key=place-from-deck]');
+      await expect(btn).toContainText('Place from your deck');
+      await shot(page, size + '-cloude-button');
+      await btn.click();
+      await page.locator('#layer .paypip[data-uid="mee1"]').click();
+      await shot(page, size + '-cloude-pay');
+      await page.locator('#layer [data-do=ok]').click();
+      await skip(page);
+      await expect(page.locator('#layer .pickbtn')).toHaveCount(3);
+      await shot(page, size + '-cloude-pick');
+      await page.locator('#layer .pickbtn[data-uid="med2"]').click();
+      await shot(page, size + '-cloude-done');
+      expect(await game(page, () => { const s = window.UI.st.g; return [s.place.id, s.players[1].discard.map((c) => c.id), s.players[0].active.energy.map((e) => e.id)]; }))
+        .toEqual(['de-box', ['arcade'], ['energy-digital']]);
+    });
     test('MagicPrompt: each card once, all of them can be reached', async ({ page }) => {
       const deck = ['gym', 'mouse', 'koksmes', 'dumbbells', 'gandoe-destroyer', 'jensen', 'protector', 'kan-het', 'tony', 'pot-of-weed', 'energy-digital', 'energy-digital', 'energy-physical', 'arcade', 'texas-pizza', 'harde-didde', 'youri-speedrunner'];
       await board(page, { active: { id: 'gandoe-cloude-wizard', energy: ['energy-digital'] }, hand: ['magicprompt'], deck });

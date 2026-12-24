@@ -73,12 +73,23 @@
     for (const ab of E.abilities(s, p)) {
       if (!ab.ok) continue;
       if (ab.id === 'youri-speedrunner' && pl.deck.length > 6) return { type: 'ability', uid: ab.uid };
+      if (ab.key === 'place-from-deck') { const pay = B.placeFetch(s, p, ab); if (pay) return { type: 'ability', uid: ab.uid, key: ab.key, pay }; continue; }
       if (ab.key && B.useAbility(s, p, ab)) return { type: 'ability', uid: ab.uid, key: ab.key };
       if (ab.id === 'tuk-healing-spirit') return { type: 'ability', uid: ab.uid, target: top(ab.targets, (u) => E.findMos(s, u).mos.damage) };
     }
     // 6. Attack, else end the turn
     if (att && B.attackValue(s, p, att) > -50) return attackAction(s, p, att);
     return { type: 'endTurn' };
+  };
+
+  /* Gandoe, The Cloude Wizard: the Energy to discard for a Place from the deck, or null when no Place there is worth it:
+     it must gain 20 over the one in play (an Energy is worth about that), and the Active keeps the attack it can pay for. */
+  B.placeFetch = function (s, p, ab) {
+    const pl = s.players[p], m = E.findMos(s, ab.uid).mos, en = m.energy[E.worstEnergy(m)];
+    const best = Math.max.apply(null, pl.deck.filter((c) => E.def(c).kind === 'place').map((c) => B.placeGain(s, p, c)).concat(-1));
+    if (best < 20) return null;
+    const left = m.energy.filter((e) => e !== en), att = m === pl.active && B.bestAttack(s, p);
+    return att && !E.canPayAttack(left, att.atk.cost) ? null : [en.uid];
   };
 
   function attackAction(s, p, x) {

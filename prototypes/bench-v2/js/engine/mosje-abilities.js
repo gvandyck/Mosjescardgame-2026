@@ -1,5 +1,5 @@
 /* Bench v2 engine: "Once during your turn" abilities printed on a Mosje (24 Dec 2026, the kits). E.mosjeAbility(id, a) adds one:
-   a = { key, name (on the button), why(s, p, m) → why it is off, or '', run(s, p, m, f), after(s, p, m, f) }.
+   a = { key, name (on the button), why(s, p, m) → why it is off, or '', pay (Energy from this Mosje that it costs), run(s, p, m, f), after(s, p, m, f) }.
    run and after return true while they wait for a choice or dice; the answer comes to after (f.choice, f.dice).
    The button itself: sets-abilities.js (E.moreAbilities). Loads after it. What an ability does: effects-lib.js. */
 (function (E) {
@@ -7,7 +7,8 @@
   E.MOSJE_ABILITY = {};
   E.mosjeAbility = function (id, a) {
     E.MOSJE_ABILITY[id] = a;
-    E.ABILITY_RUN[a.key] = function (s, p, info) {
+    E.ABILITY_RUN[a.key] = function (s, p, info, act) {
+      if (info.pay) E.pay(s, p, act.pay, info.pay.n, info.pay.scope);
       const m = E.findMos(s, info.uid).mos, f = { kind: 'ability', stage: 'chosen', p, key: a.key, card: { uid: m.uid, id: m.id } };
       m.abilityOn = s.turn;
       s.flow = f;
@@ -58,5 +59,19 @@
     key: 'siesta', name: 'Siësta',
     why: (s, p, m) => (m === s.players[p].active ? 'Only on de Bank' : m.damage ? '' : 'Martin has no damage'),
     run(s, p, m) { E.log(s, 'Siësta: ' + E.nm(m) + ' heals ' + E.heal(m, 20) + '.', { p }); }
+  });
+
+  /* Gandoe, The Cloude Wizard: a Place from your deck, played over the one in play (TUTOR, PLACE_REPLACE; Gandalf, 24 Dec 2026).
+     It is your Place for this turn. The Energy is the price, also when the deck has no Place left. */
+  E.mosjeAbility('gandoe-cloude-wizard', {
+    key: 'place-from-deck', name: 'Place from your deck', pay: 1,
+    why: (s, p, m) => (E.placeLocked(s) ? 'Shhh, popo komt!: nobody can play a Place right now' : s.players[p].placed ? 'You already played a Place this turn'
+      : m.energy.length ? '' : 'No Energy on Gandoe'),
+    run: (s, p) => E.FX.search(s, p, { from: 'Gandoe', what: 'Place', kind: 'place-from-deck', test: (c) => E.def(c).kind === 'place' }),
+    after(s, p, m, f) {
+      const deck = s.players[p].deck, c = deck.splice(deck.findIndex((x) => x.uid === f.choice), 1)[0];
+      E.FX.putPlace(s, p, c);
+      E.shuffleDeck(s, p);
+    }
   });
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

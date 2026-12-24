@@ -11,9 +11,9 @@
 
   E.moreAbilities = function (s, p, main) {
     const pl = s.players[p], out = [];
-    const add = (m, key, label, short, why) => {
+    const add = (m, key, label, short, why, pay) => {
       const reason = !main ? E.notMain(s, p) : why || '';
-      out.push({ uid: m.uid, id: m.id, key, ok: !reason, reason, label, short });
+      out.push({ uid: m.uid, id: m.id, key, ok: !reason, reason, label, short, pay });
     };
     const a = pl.active;
     if (a && hasTool(a, 'dancepad') && E.isFriend(a, ['Chris'])) add(a, 'dancepad', 'Dancepad: draw 1', 'Dancepad: draw 1', a.padOn === s.turn ? 'Already used this turn' : !pl.deck.length ? 'Your deck is empty' : '');
@@ -23,7 +23,7 @@
       if (m.id === 'cless-teacher') add(m, 'cless-teacher', 'Use ability: discard 1, draw 1', 'discard 1, draw 1', m.abilityOn === s.turn ? 'Already used this turn' : !pl.hand.length ? 'No cards in your hand' : '');
       if (m.id === 'coert-kasteluck') add(m, 'lucky-pull', 'Use ability: Lucky Pull', 'Lucky Pull', m.abilityOn === s.turn ? 'Already used this turn' : !pl.deck.length ? 'Your deck is empty' : '');
       const own = E.MOSJE_ABILITY[m.id];   // mosje-abilities.js
-      if (own) add(m, own.key, 'Use ability: ' + own.name, own.name, m.abilityOn === s.turn ? 'Already used this turn' : own.why(s, p, m));
+      if (own) add(m, own.key, 'Use ability: ' + own.name, own.name, m.abilityOn === s.turn ? 'Already used this turn' : own.why(s, p, m), own.pay && { n: own.pay, scope: m.uid });
     });
     const jef = friends(pl, ['Jeffrey'])[0], cless = friends(pl, ['Cless'])[0];
     if (E.placeIs(s, 'punto-banco') && jef) add(jef, 'punto-banco', 'Punto Banco: discard 1, draw 1', 'Punto Banco', pl.puntoOn === s.turn ? 'Already used this turn' : !pl.hand.length ? 'No cards in your hand' : '');

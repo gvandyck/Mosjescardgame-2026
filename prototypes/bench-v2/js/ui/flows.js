@@ -81,7 +81,9 @@
     const s = UI.st.g, v = UI.st.viewer, list = E.abilities(s, v);
     const ab = list.find((x) => x.uid === uid && (!key || x.key === key)) || list[0];
     if (!ab || !ab.ok) { UI.toast(ab ? ab.reason : 'No ability'); return; }
-    if (!ab.targets) return UI.dispatch(Object.assign({ type: 'ability', uid: ab.uid }, ab.key ? { key: ab.key } : {}));
+    const press = (pay) => UI.dispatch(Object.assign({ type: 'ability', uid: ab.uid }, ab.key ? { key: ab.key } : {}, pay ? { pay } : {}));
+    if (ab.pay) return F.pay(ab.short, ab.pay.n, ab.pay.scope, press);   // Gandoe, The Cloude Wizard
+    if (!ab.targets) return press();
     F.pick('Kattenknuffel: who heals?', ab.targets, (t) => UI.dispatch({ type: 'ability', uid: ab.uid, target: t }));
   };
 

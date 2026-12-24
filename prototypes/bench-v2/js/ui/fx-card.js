@@ -23,6 +23,10 @@
   UI.fxDetect(20, (prev, next, action, actor, cap) => {
     const t = action.type;
     const respond = t === 'respond' && action.use === true;
+    /* A Place from the deck (Gandoe, The Cloude Wizard): it flies out of the deck onto the Place slot. */
+    if (t === 'choose' && next.place && (!prev.place || prev.place.uid !== next.place.uid)) {
+      return [{ kind: 'card', cardId: next.place.id, from: cap.piles.deck[actor] || null, target: { place: true, owner: actor }, pills: 0, gust: true, color: colorOf(E.def(next.place.id)) }];
+    }
     if (t !== 'bench' && t !== 'place' && t !== 'attach' && t !== 'play' && !respond) return [];
     let cardId = null;
     if (respond) { const r = E.reactInfo(prev); cardId = r && r.card ? r.card.id : null; } else {

@@ -54,7 +54,7 @@
 |---|---|---|---|---|---|---|
 | `DRAW` | Draw X. | **Piecie:** Pot of Weed, Track Highscore, Boosterpekkie, Dikke Taks, Blikje Monsteros<br>**Attack:** Overhoren<br>**Ability:** Youri, The Speedrunner, Jisca, The Maestro, Dikke Beat Maken, Checklist<br>**Tool:** Dancepad, Youri's Beta<br>**Snelle:** Ff Haaltje Nemen, Kanji Flashcards<br>**Place:** Pre-order Market<br>**Over 3 turns:** Larry, Stripje Bennies | 17 |  | actions.js, attack.js, legal.js, piecies-2.js, piecies-3.js, piecies-4.js, react.js, sets-abilities.js, sets-attacks.js, sets-piecies.js, sets-snelle.js, sets.js, substance-ticks.js | Second most-used effect. |
 | `LOOT` | Discard 1 card. If you do, draw 1. | **Ability:** Cless, The Teacher<br>**Place:** Punto Banco | 2 |  | sets-abilities.js, sets.js |  |
-| `TUTOR` | Search your deck for a [card], show it and put it into your hand. Shuffle your deck. | **To your hand:** Mouse, Keyboard, Zwoele Ming Power (Piecie), Dikke Jonko, Affoe, Even Prepjes (ability)<br>**Any card, not shown:** MagicPrompt<br>**Attached straight away:** Sleuteltje Bijmaken (ability) | 8 | new Piecie (up to 2 Basic Energy) | effects-lib.js (FX.search, FX.toolFromDeck) | Mouse and Keyboard have the same text. |
+| `TUTOR` | Search your deck for a [card], show it and put it into your hand. Shuffle your deck. | **To your hand:** Mouse, Keyboard, Zwoele Ming Power (Piecie), Dikke Jonko, Affoe, Even Prepjes (ability)<br>**Any card, not shown:** MagicPrompt<br>**Attached straight away:** Sleuteltje Bijmaken (ability)<br>**Played straight away:** Gandoe, The Cloude Wizard (a Place) | 9 | new Piecie (up to 2 Basic Energy) | effects-lib.js (FX.search, FX.toolFromDeck) | Mouse and Keyboard have the same text. |
 | `SCRY` | Look at the top X cards of your deck. Put them back in any order. | **Put back in any order:** Stepchart (Chris, Widestance; ability)<br>**Top card, may move or take it:** Homeschool, Coert, KasteLuck<br>**Keep 1 of the top 3:** Pakje Openen<br>**Show and count:** God Pack | 5 |  | attack-2.js, attack.js, damage.js, react.js, sets-abilities.js, sets-attacks.js, sets-piecies.js, sets.js |  |
 | `PEEK_HAND` | Look at your opponent’s hand. | **Attack:** Bluf<br>**Piecie:** Night Vision, Chef's Special | 3 |  | attack.js, piecies-4.js, react.js, sets-piecies.js |  |
 | `DISCARD_OPP` | Your opponent discards X cards from their hand. | **Piecie:** Stookerino, Jantje Jantje..., Roast-boekje | 3 |  | piecies-2.js, sets-piecies.js | Who chooses is a parameter: they, you, or random. |
@@ -88,7 +88,7 @@
 | `TOOL_DESTROY` | Destroy 1 tool attached to it. | **Piecie:** Bong Hit Demolition | 1 |  | piecies-2.js |  |
 | `TOOL_MOVE` | Move 1 tool attached to it to one of your Mosjes. | **Piecie:** De Belt | 1 |  | piecies-2.js |  |
 | `PLACE_DESTROY` | Destroy the Place in play. | **Piecie:** Slecht Gezet | 1 |  | effects-lib.js |  |
-| `PLACE_REPLACE` | You may play a Place while a Place is in play. Destroy that Place first. | **Ability:** Ming, The Natural | 1 |  | legal.js, effects-lib.js |  |
+| `PLACE_REPLACE` | You may play a Place while a Place is in play. Destroy that Place first. | **Ability:** Ming, The Natural (from your hand); Gandoe, The Cloude Wizard (from your deck, for 1 Energy) | 2 |  | legal.js, mosje-abilities.js, effects-lib.js |  |
 
 ## One word per action
 

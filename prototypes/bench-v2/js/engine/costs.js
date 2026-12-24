@@ -29,10 +29,10 @@
     return basic.P + basic.D + basic.C + special >= any;
   };
 
-  /* Every Energy a player could discard to pay a cost, with the Mosje it sits on. scope 'all' | 'active' */
+  /* Every Energy a player could discard to pay a cost, with the Mosje it sits on. scope 'all' | 'active' | the uid of one Mosje */
   E.payOptions = function (s, p, scope) {
     const pl = s.players[p];
-    const mosjes = scope === 'active' ? (pl.active ? [pl.active] : []) : E.mosjesOf(pl);
+    const mosjes = scope === 'active' ? (pl.active ? [pl.active] : []) : E.mosjesOf(pl).filter((m) => scope === 'all' || m.uid === scope);
     const out = [];
     mosjes.forEach((m) => m.energy.forEach((e) => out.push({ uid: e.uid, sym: E.energySym(e), n: E.energyN(e), mosUid: m.uid, mosName: E.nm(m) })));
     return out;
