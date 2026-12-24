@@ -34,6 +34,12 @@
     log(s, p, from + ': ' + E.nm(m) + ' loses ' + E.nm(en) + '.');
   };
 
+  /* LOCK: this Mosje of theirs can't attack during their next turn (it ends when it leaves the Active spot). */
+  FX.noAttack = function (s, p, m, from) {
+    m.oleOn = s.turn + 1; m.oleFrom = from;
+    log(s, p, from + ': ' + E.nm(m) + ' can’t attack during ' + s.players[E.other(p)].name + '’s next turn.');
+  };
+
   /* DISCARD_OPP: they discard n random cards. */
   FX.discardRandom = function (s, p, n, from) {
     const o = s.players[E.other(p)];

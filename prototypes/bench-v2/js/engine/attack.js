@@ -47,8 +47,8 @@
       const p = s.current, def = s.players[E.other(p)].active;
       if (!f.calc || f.calc.noDamage || !def) return;
       if (f.nnk && f.calc.total >= E.hpLeft(def)) {
-        def.damage = E.maxHp(def) - 10;
-        E.log(s, E.mathLine(f.calc) + ', but Nog Niet Klaar: ' + E.nm(def) + ' stays in with 10 HP.', { p, big: true });
+        E.log(s, E.mathLine(f.calc) + ', but Nog Niet Klaar: ' + E.nm(def) + ' takes no damage and heals ' + E.heal(def, 60) + '.', { p, big: true });
+        f.calc.total = 0;
       } else {
         def.damage += f.calc.total;
         E.log(s, E.mathLine(f.calc) + ' damage to ' + E.nm(def) + '.', { p, big: true });

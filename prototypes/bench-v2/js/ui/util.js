@@ -69,6 +69,7 @@
     if (hyper) bits.push('Attacks twice' + (boost ? '' : later));
     else if (m.pizzaOn === s.turn) bits.push('Can’t attack this turn');
     else if (m.crashOn >= s.turn || m.tiredOn >= s.turn) bits.push('Can’t attack' + when(m.crashOn >= s.turn ? m.crashOn : m.tiredOn));
+    if (m.oleOn >= s.turn) bits.push('Can’t attack' + when(m.oleOn));
     if (m.lock && m.lock.turn >= s.turn) bits.push('No ' + m.lock.name + when(m.lock.turn));
     if (m.nextBoost && m.nextBoost.turn >= s.turn) bits.push('+' + m.nextBoost.n + when(m.nextBoost.turn));
     if (m.movedUp && m.id === 'youri-speedrunner' && s.current === E.findMos(s, m.uid).p) bits.push('Moved up +30');

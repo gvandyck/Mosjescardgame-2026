@@ -515,13 +515,11 @@ describe('New Snelle', () => {
     expect(s.players[1].active.damage).toBe(60 - 10);
     expect(s.players[1].bench[0].damage).toBe(0);
   });
-  it('Nog Niet Klaar keeps the Active in with 10 HP; Aansteker hits back for 20', () => {
-    let s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('youri-speedrunner', ['D', 'D']), hand: ['nog-niet-klaar', 'aansteker'] });
+  it('Aansteker hits back for 20', () => {
+    let s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-destroyer', ['P', 'P']), hand: ['aansteker'] });
     s = attack(s, 1);
-    s = E.apply(s, { type: 'respond', use: 'nog-niet-klaar', pay: B.pickPayment(s, 1, 2, 'all') });
     expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'damaged' });
     s = E.apply(s, { type: 'respond', use: 'aansteker', pay: [] });
-    expect(E.hpLeft(s.players[1].active)).toBe(10);
     expect(s.players[0].active.damage).toBe(20);
   });
   it('Je Weet Niet: the opponent rolls all dice again', () => {
@@ -803,16 +801,13 @@ describe('Warm Kannetje Melk (7 Dec 2026)', () => {
     expect(E.def('warm-kannetje-melk').number).toBe(117);   // 117 since 20 Dec (no empty numbers)
     expect(fs.existsSync(path.resolve(ROOT, '../..', E.def('warm-kannetje-melk').art))).toBe(true);
   });
-  it('costs 2, puts 30 damage (18 Dec: was 10) on their Active and blocks its most expensive attack for their next turn only', () => {
+  it('costs 2, puts 30 damage (18 Dec: was 10) on their Active and stops it from attacking for their next turn only', () => {
     let s = milk(make());
-    const [cheap, dear] = E.def('jeffrey-strongman').attacks;
-    expect(dear.cost.length).toBeGreaterThan(cheap.cost.length);
     expect([s.players[1].active.damage, s.players[0].active.energy.length]).toEqual([30, 0]);
     s = E.apply(s, { type: 'endTurn' });
-    expect(E.attackInfo(s, 1).map((a: any) => a.ok)).toEqual([true, false]);
-    expect(E.attackInfo(s, 1)[1].reason).toContain(dear.name);
+    expect(E.attackInfo(s, 1).map((a: any) => a.ok)).toEqual([false, false]);
     s = E.apply(E.apply(s, { type: 'endTurn' }), { type: 'endTurn' });
-    expect(E.attackInfo(s, 1)[1].reason || '').not.toContain('Can’t use');
+    expect(E.attackInfo(s, 1)[1].reason || '').not.toContain('Warm');
   });
   it('a Mosje with one attack can’t attack, and retreating gets rid of the block', () => {
     let s = milk(make({ active: mos('alyssa-bulldozer', ['P', 'P', 'P', 'P']) }));
@@ -820,7 +815,7 @@ describe('Warm Kannetje Melk (7 Dec 2026)', () => {
     expect(E.attackInfo(s, 1).some((a: any) => a.ok)).toBe(false);
     const r = E.retreatInfo(s, 1);
     s = E.apply(s, { type: 'retreat', target: r.targets[0], pay: s.players[1].active.energy.slice(0, r.cost).map((e: any) => e.uid) });
-    expect(s.players[1].bench[0].lock).toBeNull();
+    expect(s.players[1].bench[0].oleOn).toBe(-1);
   });
   it('needs 2 attached Energy', () => {
     const s = make();

@@ -65,8 +65,8 @@
       case 'tikker': { const t = most(ts.filter((m) => m !== act && m.damage >= 30), (m) => m.damage); return t ? { target: t.uid } : null; }
       case 'rebouleh': return E.attackInfo(s, p).some((x) => x.ok) ? {} : null;
       case 'blikje-monsteros': return E.attackInfo(s, p).some((x) => x.ok) && survives(act, 20) ? {} : null;
-      /* Worth it when they are about to be able to use that attack, or its damage (E.WARM_MELK_N) finishes the Mosje. */
-      case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N || opp.active.energy.length >= E.dearestAttack(opp.active).cost.length - 1 ? {} : null;
+      /* Worth it when its damage (E.WARM_MELK_N) finishes their Active, or when it stops an attack that hurts (not when ours Knocks it Out). */
+      case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N || (!(att && att.calc.ko) && act && B.lockSaves(s, p, act) >= 30) ? {} : null;
       case 'broodje-doner': { const t = most(ts, (m) => m.damage); return t.damage >= 30 ? { target: t.uid } : null; }
       case 'chefs-special': return healed(s, p, ts, () => 30);
       case 'dikke-taks': return E.mosjesOf(opp).length >= 2 || E.mosjesOf(opp).some((m) => hpLeft(m) <= E.DIKKE_TAKS_N) ? {} : null;
@@ -112,7 +112,7 @@
       case 'harde-didde': case 'dikke-jonko': case 'affoe': return true;
       case 'kleine-taks': return hpLeft(t) <= 60;
       case 'dikke-taks': return E.mosjesOf(opp).some((m) => hpLeft(m) <= E.DIKKE_TAKS_N);
-      case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N;
+      case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N || (B.inDanger(s, p, pl.active) && B.lockSaves(s, p, pl.active) >= 60);
       case 'super-saiyan-mos': return true;   // only played when it is part of a Knock Out (bot-boosts.js)
       case 'dubbele-dosis': return B.dosisGain(s, p, att) >= 40;
       case 'pot-of-weed': case 'magicprompt': return pl.hand.length <= 3;

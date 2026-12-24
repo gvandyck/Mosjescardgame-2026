@@ -64,23 +64,15 @@
     run(s, f) { s.players[f.p].dosisOn = s.turn; log(s, f, 'Dubbele Dosis: every die of the next attack roll this turn counts as a 6.'); }
   };
 
-  /* Warm Kannetje Melk, the sour twin of Kannetje Melk (Gandalf, 7 Dec 2026). The same attack lock as Lichten Uit,
-     so retreating gets rid of it. No two Mosjes have attacks of equal cost; on a tie the later one counts. */
-  E.dearestAttack = (m) => E.def(m).attacks.reduce((best, a) => (a.cost.length >= best.cost.length ? a : best));
+  /* Warm Kannetje Melk, the sour twin of Kannetje Melk (Gandalf, 7 Dec 2026). Since 24 Dec the whole Mosje can't attack (LOCK, as
+     ¡Olé!); before that only its most expensive attack. Retreating gets rid of it. */
   E.WARM_MELK_N = 30;   // 18 Dec 2026: tripled (was 10); the bot reads it
   P['warm-kannetje-melk'] = {
-    check(s, p) {
-      const m = opp(s, p).active;
-      if (!m) return 'Your opponent has no Active';
-      if (E.handsOff(s, opp(s, p))) return 'Afblijven!: their Mosjes can’t be touched';
-      if (m.lock && m.lock.turn === s.turn + 1 && m.lock.name === E.dearestAttack(m).name) return 'That attack is already blocked';
-      return '';
-    },
+    check: (s, p) => (!opp(s, p).active ? 'Your opponent has no Active' : E.handsOff(s, opp(s, p)) ? 'Afblijven!: their Mosjes can’t be touched' : ''),
     run(s, f) {
-      const m = opp(s, f.p).active, name = E.dearestAttack(m).name;
+      const m = opp(s, f.p).active;
       if (E.putDamage(s, m, E.WARM_MELK_N, f.p)) log(s, f, E.nm(m) + ' takes ' + E.WARM_MELK_N + ' damage.');
-      m.lock = { name, turn: s.turn + 1, from: 'Warm Kannetje Melk' };
-      log(s, f, E.nm(m) + ' can’t use ' + name + ' during its next turn.');
+      E.FX.noAttack(s, f.p, m, 'Warm Kannetje Melk');
     }
   };
 

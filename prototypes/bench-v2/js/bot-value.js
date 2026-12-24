@@ -36,12 +36,12 @@
   }
   B.outlook = outlook;
   /* ¡Olé!: their Active can't attack next turn. Worth the damage that saves; half when they can switch to a Mosje that attacks. */
-  const OLE = 1;
   function oleSaves(s, p, m) {
     const opp = s.players[E.other(p)], a = opp.active;
     const out = a.energy.length >= E.retreatCost(a) && opp.bench.some((b) => E.def(b).attacks.some((x) => E.canPayAttack(b.energy, x.cost)));
-    return OLE * Math.min(hpLeft(m), B.threat(s, p, m)) * (out ? 0.5 : 1);
+    return Math.min(hpLeft(m), B.threat(s, p, m)) * (out ? 0.5 : 1);
   }
+  B.lockSaves = oleSaves;   // Warm Kannetje Melk (bot-piecies.js)
   /* Can't attack in its owner's turn `when`: Redbouleh's crash, Tikker, Jeffrey's Plates, and as the Active also ¡Olé!. */
   const blocked = (m, when, active) => m.crashOn === when || m.tiredOn === when || m.pizzaOn === when || m.platesOn === when || (active && m.oleOn === when);
   const KO = 60;   // a Knock Out is worth this much damage on top

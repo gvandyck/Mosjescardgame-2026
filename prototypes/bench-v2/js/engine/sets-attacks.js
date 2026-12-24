@@ -10,9 +10,7 @@
     'Pakje Openen'(s, p, f) { if (E.FX.topPick(s, p, 3, 'pakje-openen')) f.stage = 'topTake'; },
     '¡Olé!'(s, p) {
       const def = s.players[E.other(p)].active;
-      if (!def) return;
-      def.oleOn = s.turn + 1;
-      E.log(s, '¡Olé!: ' + E.nm(def) + ' can’t attack during ' + s.players[E.other(p)].name + '’s next turn.', { p });
+      if (def) E.FX.noAttack(s, p, def, '¡Olé!');
     }
   });
 
