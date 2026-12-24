@@ -17,6 +17,7 @@
     }
     p.flex = p.flex || {};
     p.flex.trophies = Object.assign({}, p.flex.trophies, { [id]: tier });
+    if (chosen(p) && shown(p).length < ROOM) setShown(p, id, true);   // you just paid for it: on your card while there is room
     return { ok: true, price };
   }
 
@@ -30,6 +31,28 @@
       return { id, placed: have, reached: got,
         next: tier > R.top(id) ? null : Object.assign({ tier, price: C().price[tier - 1] }, R.progress(p, id, tier)) };
     });
+  }
+
+  /* Which trophies are on your Profile card, for you and for friends (Gandalf, 24 Dec 2026: "i wanna enable/disable trophies").
+     The card holds ROOM. Until you choose: your highest tiers. Your choice is p.stats.trophiesOn, a list of ids (the save rules
+     let stats hold anything; p.flex takes no new keys). */
+  const ROOM = 8;
+  const chosen = (p) => !!(p && p.stats && Array.isArray(p.stats.trophiesOn));
+  function shown(p) {
+    const have = g.MosjesTrophyRules.ids().filter((id) => placed(p, id));
+    if (!chosen(p)) {
+      const best = have.slice().sort((a, b) => placed(p, b) - placed(p, a)).slice(0, ROOM);
+      return have.filter((id) => best.includes(id));
+    }
+    const on = p.stats.trophiesOn.map((id) => RENAMED[id] || id);
+    return have.filter((id) => on.includes(id)).slice(0, ROOM);
+  }
+  /* → false when it can't: not yours, or the card is full. */
+  function setShown(p, id, on) {
+    const now = shown(p), is = now.includes(id);
+    if (!placed(p, id) || (on && !is && now.length >= ROOM)) return false;
+    p.stats = Object.assign({}, p.stats, { trophiesOn: on ? (is ? now : now.concat(id)) : now.filter((x) => x !== id) });
+    return true;
   }
 
   /* Hiding De Gouden Mos (9 Dec 2026): a private flag in the trophies map (the database rules bound that map only by size, and
@@ -64,5 +87,5 @@
     return true;
   }
 
-  g.MosjesTrophies = { placed, place, view, mosHidden, setMosHidden, fold, upgrade, renamed: RENAMED };
+  g.MosjesTrophies = { placed, place, view, ROOM, chosen, shown, setShown, mosHidden, setMosHidden, fold, upgrade, renamed: RENAMED };
 })(typeof window !== 'undefined' ? window : globalThis);

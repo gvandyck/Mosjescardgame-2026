@@ -142,4 +142,15 @@ html[data-theme=light] .sc-sheet .tr-art.ghost, html[data-theme=light] .sc-list 
 .sc-row .sc-price svg { width: 1em; height: 1em; vertical-align: -2px; }
 .sc-row b { display: block; font: 700 14px/1.25 var(--font-head); }
 .sc-row small { display: block; margin: 2px 0 5px; color: var(--ui-muted); font: 500 12.5px/1.3 var(--font-body); }
-.sc-row:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }
+.sc-line { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; border-radius: 14px; background: var(--ui-panel); }   /* a trophy you have: the row and its switch, one box */
+.sc-line .sc-row { background: none; }
+.sc-line .sc-row:not(button) { cursor: default; }
+.sc-switch { appearance: none; border: 0; background: none; cursor: pointer; min-width: 68px; min-height: 48px; display: grid; place-items: center; border-radius: 14px; }
+.sc-switch[aria-checked=true] .rc-knob { background: var(--btn-1-bg); }
+.sc-switch[aria-checked=true] .rc-knob::after { background: var(--btn-1-text); left: 21px; }
+.sc-show { display: flex; align-items: center; justify-content: space-between; padding-left: 14px; border-radius: 14px; background: var(--ui-panel); }
+.sc-show b { font: 700 14px/1.25 var(--font-head); }
+.sc-sheet p.sc-count { font-size: 12.5px; text-align: center; }
+.sc-sheet p.sc-count:has(+ .sc-list) { position: sticky; top: 0; z-index: 1; align-self: center; padding: 6px 14px; border-radius: var(--r-chip); background: var(--ui-bg); }   /* the list scrolls under it */
+.sc-sheet p.sc-count.full { color: var(--ui-text); font-weight: 700; }
+.sc-switch:focus-visible, .sc-row:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }

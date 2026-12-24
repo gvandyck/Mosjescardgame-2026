@@ -29,7 +29,7 @@ for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['ph
 
     test('Zilver placed, a card sold since: Brons is Reached, in bronze, without a price', async ({ page }) => {
       const tiers = await open(page, 2, false);
-      await expect(tiers.nth(1)).toContainText('In cabinet');
+      await expect(tiers.nth(1)).toContainText('Yours');
       if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/' + name + '.png' });
       await expect(tiers.nth(0)).toContainText('Reached');
       await expect(tiers.nth(0).locator('.sc-price')).toHaveCount(0);

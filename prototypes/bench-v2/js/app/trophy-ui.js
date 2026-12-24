@@ -30,21 +30,20 @@
   const cabinet = (top, cells, mat) => (cells.length || top ? '<div class="cab-wrap"><section class="cab" aria-label="Trophy cabinet">' + glow(mat) +
     (top ? '<div class="cab-top">' + top + '</div>' : '') + grid(cells) + '</section></div>' : '');
 
-  /* On your own Profile card there is room for 8 (Gandalf, 24 Dec 2026): the highest tiers, then the ones ready to place, in their
-     usual order. The rest is behind "All trophies". No buttons in here ("i want the trophy thing cleannn"). */
-  const ROOM = 8;
-  function best(list, room) {
-    const keep = new Set(list.slice().sort((a, b) => b.placed - a.placed).slice(0, room));
-    return list.filter((v) => keep.has(v));
+  /* What is on your own Profile card (js/app/trophy-cabinet.js shown). Until you choose, free spots show trophies that are ready to
+     place. The rest is behind "All trophies". No buttons in here ("i want the trophy thing cleannn"). */
+  function onCard(me) {
+    const T = g.MosjesTrophies, on = T.shown(me), all = T.view(me);
+    const ready = T.chosen(me) ? [] : all.filter((v) => !v.placed && v.reached).slice(0, T.ROOM - on.length);
+    return all.filter((v) => on.includes(v.id) || ready.includes(v));
   }
   function own(me) {
     const mos = me.flex && me.flex.mos;
     const hid = !!(mos && g.MosjesTrophies.mosHidden(me)), show = mos && !hid;
-    const have = g.MosjesTrophies.view(me).filter((v) => v.placed || v.reached);
-    const cells = best(have, ROOM)
+    const cells = onCard(me)
       .map((v) => cell(v.id, v.placed, v.placed ? '' : '<small>' + price(g.MosjesSinks.flex.trophies.price[v.reached - 1]) + '</small>', true));
     // Not owned: no slot at all; you buy it from All trophies (Gandalf, 20 Dec: "remove the gouden mos when you dont have it").
-    // Show / hide De Gouden Mos is a setting in your top-bar menu (js/app/me-menu.js, Gandalf 19 Dec: "all options in the menu").
+    // Show / hide De Gouden Mos: your top-bar menu (js/app/me-menu.js) and its switch in All trophies do the same.
     const top = !show ? '' : mosArt() + '<span>De Gouden Mos' + ((mos | 0) === 1 ? '<br>No. 1' : '') + '</span>';
     return cabinet(top, cells, g.MosjesFlexShop.bannerMat(me));
   }
@@ -58,6 +57,25 @@
       if (o.onOpen) o.onOpen(el);
     } });
   }
+
+  /* On your card or not: one switch per trophy you have, in All trophies and in its own pop-up. id 'mos' = De Gouden Mos. */
+  const isOn = (me, id) => (id === 'mos' ? !g.MosjesTrophies.mosHidden(me) : g.MosjesTrophies.shown(me).includes(id));
+  const knob = (id, name) => '<button class="sc-switch" role="switch" data-tr-on="' + id + '" aria-checked="' + isOn(Save.me(), id) + '" aria-label="' + name + ' on your card"><i class="rc-knob" aria-hidden="true"></i></button>';
+  const count = () => 'On your card: ' + g.MosjesTrophies.shown(Save.me()).length + ' of ' + g.MosjesTrophies.ROOM;
+  function flip(el, id) {
+    let ok = true;
+    const on = !isOn(Save.me(), id);
+    Save.changeMe((p) => { if (id === 'mos') g.MosjesTrophies.setMosHidden(p, !on); else ok = g.MosjesTrophies.setShown(p, id, on); });
+    const line = el.querySelector('.sc-count');
+    line.textContent = ok ? count() : 'Your card is full. Turn one off first.';
+    line.classList.toggle('full', !ok);
+    if (!ok) return;
+    el.querySelector('[data-tr-on="' + id + '"]').setAttribute('aria-checked', on);
+    if (g.MosjesProfile) g.MosjesProfile.redraw();
+    if (g.MosjesFlexShare) g.MosjesFlexShare.soon();
+  }
+  const countLine = () => '<p class="sc-count" aria-live="polite">' + count() + '</p>';
+
   const bar = (have, need) => '<span class="sc-prog"><i style="width:' + Math.min(100, need ? have / need * 100 : 0) + '%"></i></span>';
 
   async function trophy(id, redraw) {
@@ -67,7 +85,7 @@
     const tiers = '<div class="sc-tiers' + (top > 3 ? ' four' : '') + '">' + A().TIERS.slice(0, top).map((t, i) => {
       const tier = i + 1, has = v.placed === tier, got = Math.max(v.reached, v.placed) >= tier;   // a tier under the placed one stays reached, also after you sell what earned it
       return '<div class="sc-tier' + (has ? ' on' : '') + '">' + A().svg(id, got ? tier : 0) + '<b>' + t + '</b><span>' + A().step(id, tier) + '</span>' +
-        '<em>' + (has ? 'In cabinet' : got ? 'Reached' : price(prices[i])) + '</em></div>';
+        '<em>' + (has ? 'Yours' : got ? 'Reached' : price(prices[i])) + '</em></div>';
     }).join('') + '</div>';
     const next = Math.max(v.reached, v.placed) + 1;
     const p = next <= top ? g.MosjesTrophyRules.progress(me, id, next) : null;
@@ -75,29 +93,39 @@
     const html = '<p class="sc-about">' + A().about(id) + '</p>' + tiers +
       (ready ? '<p class="sc-ready">' + A().TIERS[ready - 1] + ' is ready.</p>' : '') +
       (ready && short > 0 ? '<p class="sc-short">You need ' + num(short) + ' more coins.</p>' : '') +
-      (p ? '<div class="sc-next"><span>Next: ' + A().TIERS[next - 1] + ' · ' + A().count(id, p.have, p.need) + '</span>' + bar(p.have, p.need) + '</div>' : '');
-    const yes = await pop({ title: A().name(id), html, ok: ready && short <= 0 ? 'Put it in my cabinet · ' + num(cost) : '' });
+      (p ? '<div class="sc-next"><span>Next: ' + A().TIERS[next - 1] + ' · ' + A().count(id, p.have, p.need) + '</span>' + bar(p.have, p.need) + '</div>' : '') +
+      (v.placed ? '<div class="sc-show"><b>Show on my card</b>' + knob(id, A().name(id)) + '</div>' + countLine() : '');
+    const yes = await pop({ title: A().name(id), html, ok: ready && short <= 0 ? 'Put it in my cabinet · ' + num(cost) : '', onOpen: (el) => {
+      el.addEventListener('click', (ev) => { if (ev.target.closest('[data-tr-on]')) flip(el, id); });
+    } });
     if (!yes) return;
     let out = null;
     Save.changeMe((q) => { out = g.MosjesTrophies.place(q, id, ready); });
-    if (out && out.error && g.UI) g.UI.toast(out.error);
+    if (out && g.UI) {
+      if (out.error) g.UI.toast(out.error);
+      else if (!isOn(Save.me(), id)) g.UI.toast('Your card is full. Choose what shows in All trophies.');
+    }
     redraw();
   }
+
+  /* A row you can open, with its switch beside it once it is yours. */
+  const line = (row, id, name) => (id ? '<div class="sc-line">' + row + knob(id, name) + '</div>' : row);
 
   function all(redraw) {
     const me = Save.me();
     const rows = g.MosjesTrophies.view(me).map((v) => {
       const ready = v.reached > v.placed, n = v.next;
-      const line = ready ? A().TIERS[v.reached - 1] + ' is ready' : n ? A().count(v.id, n.have, n.need) + ' for ' + A().TIERS[n.tier - 1] : A().TIERS[g.MosjesTrophyRules.top(v.id) - 1] + ' in your cabinet';
-      return '<button class="sc-row' + (ready ? ' ready' : '') + '" data-tr-row="' + v.id + '">' + A().svg(v.id, v.placed) +
-        '<span><b>' + A().name(v.id) + '</b><small>' + line + '</small>' + (n ? bar(n.have, n.need) : '') + '</span></button>';
+      const says = ready ? A().TIERS[v.reached - 1] + ' is ready' : n ? A().count(v.id, n.have, n.need) + ' for ' + A().TIERS[n.tier - 1] : A().TIERS[g.MosjesTrophyRules.top(v.id) - 1] + ' is yours';
+      return line('<button class="sc-row' + (ready ? ' ready' : '') + '" data-tr-row="' + v.id + '">' + A().svg(v.id, v.placed) +
+        '<span><b>' + A().name(v.id) + '</b><small>' + says + '</small>' + (n ? bar(n.have, n.need) : '') + '</span></button>', v.placed && v.id, A().name(v.id));
     }).join('');
     const mine = Save.me().flex && Save.me().flex.mos;
-    const mosRow = mine ? '' : '<button class="sc-row sc-mos" data-tr-mos aria-label="De Gouden Mos, ' + num(MOS().price) + ' coins">' + mosArt('ghost') +
+    const mosRow = mine ? line('<div class="sc-row">' + mosArt() + '<span><b>De Gouden Mos</b><small>No. ' + (mine | 0) + '</small></span></div>', 'mos', 'De Gouden Mos') : '<button class="sc-row sc-mos" data-tr-mos aria-label="De Gouden Mos, ' + num(MOS().price) + ' coins">' + mosArt('ghost') +
       '<span><b>De Gouden Mos</b><small>' + price(MOS().price) + '</small></span></button>';
-    pop({ title: 'All trophies', html: '<div class="sc-list">' + mosRow + rows + '</div>', onOpen: (el) => {
+    pop({ title: 'All trophies', html: (g.MosjesTrophies.view(me).some((v) => v.placed) || mine ? countLine() : '') + '<div class="sc-list">' + mosRow + rows + '</div>', onOpen: (el) => {
       el.querySelector('.sc-list').addEventListener('click', (ev) => {
-        const b = ev.target.closest('[data-tr-row]');
+        const b = ev.target.closest('[data-tr-row]'), on = ev.target.closest('[data-tr-on]');
+        if (on) { flip(el, on.dataset.trOn); return; }
         if (b) trophy(b.dataset.trRow, redraw);
         else if (ev.target.closest('[data-tr-mos]')) mos(redraw);   // one dialog at a time: this closes the list
       });

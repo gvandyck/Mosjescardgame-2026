@@ -103,7 +103,7 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
       await page.locator('#screen .pf-friend', { hasText: 'Gandalf' }).click();
       await expect.poll(() => banner(page)).toContain('mat-snow-valley.webp');
       await expect(page.locator('#screen a.pf-ban')).toHaveCount(0);   // theirs is not yours to change
-      await expect(page.locator('#screen .friend .cab-cell:not(.empty)')).toHaveCount(10);   // no All trophies there: they all show
+      await expect(page.locator('#screen .friend .cab-cell:not(.empty)')).toHaveCount(8);   // the same 8 as on your own card
       await shot(page, 'friend-' + size);
       await page.evaluate(() => { const S = window.MosjesSave; S.use(S.findByName('Gandalf').id); window.Shell.go('looks'); });
       await page.locator('[data-lk-off=banner]').first().click();

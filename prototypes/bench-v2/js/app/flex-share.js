@@ -31,6 +31,7 @@
     const w = Shop().worn(p), flex = p.flex || {}, own = (flex.own || {})[w.pic];
     const hide = !!(flex.trophies && flex.trophies.hideMos), tro = global.MosjesTrophies ? global.MosjesTrophies.fold(flex.trophies) : Object.assign({}, flex.trophies);   // hidden Gouden Mos: friends get no Mos
     delete tro.hideMos;
+    if (global.MosjesTrophies) { const on = global.MosjesTrophies.shown(p); Object.keys(tro).forEach((k) => { if (!on.includes(k)) delete tro[k]; }); }   // friends see the same card as you
     // Never more than the database rules let friends' copies hold (firestore.rules validCabinet).
     Object.keys(tro).forEach((k) => { if (tro[k] > PUBLIC_TOP) tro[k] = PUBLIC_TOP; });
     const ban = (Shop().item(Shop().banner(p)) || {}).mat;
