@@ -18,9 +18,9 @@
     if (!s) return '<section class="hm-card hm-show is-empty" data-glory>' + head + '<p class="hm-support">No slabs yet.</p>' +
       '<a class="btn" href="#slabs">Slab a card</a></section>';
     const c = cardById(s.cardId), bg = c && c.art ? '<img class="hm-show-art" src="' + esc(ART(c.art)) + '" alt="" aria-hidden="true">' : '';
+    // Only when a card is ready to pick up (Gandalf, 24 Dec): while it is still at the grader, nothing covers the slab.
     const bar = back ? '<div class="hm-grade-bar"><span class="hm-grade-text">' + back + ' back from grading</span>' +
-        '<a class="hm-grade-btn" href="#slabs">See grade</a></div>'
-      : q.length ? '<div class="hm-grade-bar"><span class="hm-grade-text">' + q.length + ' at the grader</span></div>' : '';
+        '<a class="hm-grade-btn" href="#slabs">See grade</a></div>' : '';
     return '<section class="hm-card hm-show" data-glory>' + bg + '<div class="hm-show-tint" aria-hidden="true"></div>' +
       '<div class="hm-show-light" aria-hidden="true"></div>' + head +
       '<button class="hm-slab" data-peek="' + esc(s.id) + '" aria-label="Look at your showcase slab">' + S.slab(s, { width: '330px', holo: true }) + '</button>' + bar + '</section>';
