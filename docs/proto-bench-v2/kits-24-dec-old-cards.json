@@ -1,0 +1,815 @@
+{
+  "note": "Card data as it was live before the kit plan of 24 Dec 2026. To take a change back, copy the card from here into prototypes/bench-v2/js/deck.js and revert its engine commit.",
+  "commit": "85787e68",
+  "cards": {
+    "draaitafels": {
+      "id": "draaitafels",
+      "number": 3,
+      "kind": "piecie",
+      "subtype": "Tool · Gear",
+      "cost": 1,
+      "onlyFriend": [
+        "Gandoe"
+      ],
+      "name": "Draaitafels",
+      "text": "Attach to a Gandoe. Once during your turn, when his attack rolls dice, you may roll 1 of those dice again.",
+      "art": "assets/piecie-art/Draaitafels.jpeg",
+      "artPos": "50% 40%"
+    },
+    "gandoe-cloude-wizard": {
+      "id": "gandoe-cloude-wizard",
+      "number": 4,
+      "kind": "mosje",
+      "type": "Digital",
+      "name": "Gandoe",
+      "epithet": "The Cloude Wizard",
+      "hp": 90,
+      "weakness": "Physical",
+      "retreat": 1,
+      "attacks": [
+        {
+          "name": "Vibe Coded",
+          "cost": [
+            "D",
+            "*"
+          ],
+          "damage": 40
+        },
+        {
+          "name": "Hocus Pocus",
+          "cost": [
+            "D",
+            "*",
+            "*"
+          ],
+          "damage": "20×",
+          "text": "Roll 3 dice. 20 damage for each 4+."
+        }
+      ],
+      "art": "assets/mosje-art/Gandoe The Unpredictable Wizard.jpeg",
+      "artPos": "50% 20%"
+    },
+    "magicprompt": {
+      "id": "magicprompt",
+      "number": 6,
+      "kind": "piecie",
+      "subtype": "Gear",
+      "cost": 0,
+      "playWith": [
+        "Gandoe"
+      ],
+      "name": "MagicPrompt",
+      "text": "Play only with a Gandoe in play. Search your deck for a tool, show it and put it into your hand. Shuffle your deck.",
+      "art": "assets/piecie-art/MagicPrompt.jpeg",
+      "artPos": "50% 40%"
+    },
+    "michelle-iron-tuk": {
+      "id": "michelle-iron-tuk",
+      "number": 12,
+      "kind": "mosje",
+      "type": "Physical",
+      "name": "Michelle",
+      "epithet": "Iron Tuk",
+      "hp": 110,
+      "weakness": "Creative",
+      "retreat": 2,
+      "ability": "Michelle and your Gandoes take 10 less damage from attacks.",
+      "attacks": [
+        {
+          "name": "Ironman",
+          "cost": [
+            "P",
+            "*"
+          ],
+          "damage": "30+",
+          "text": "If you have a Gandoe in play: +30."
+        }
+      ],
+      "art": "assets/mosje-art/Michelle-Iron-Tuk.jpeg",
+      "artPos": "50% 20%"
+    },
+    "aad-master-key": {
+      "id": "aad-master-key",
+      "number": 18,
+      "kind": "mosje",
+      "type": "Creative",
+      "name": "Aad",
+      "epithet": "The Master Key",
+      "hp": 120,
+      "weakness": "Digital",
+      "retreat": 2,
+      "attacks": [
+        {
+          "name": "Sleuteltje Bijmaken",
+          "cost": [
+            "C"
+          ],
+          "text": "Search your deck for a tool and attach it to one of your Mosjes. Shuffle your deck."
+        },
+        {
+          "name": "Op Slot",
+          "cost": [
+            "C",
+            "*",
+            "*"
+          ],
+          "damage": "50+",
+          "text": "Your opponent can't play Snelle until the end of your next turn. If you have a Gandoe in play: +20."
+        }
+      ],
+      "art": "assets/mosje-art/Aad.png",
+      "artPos": "50% 25%"
+    },
+    "turblow": {
+      "id": "turblow",
+      "number": 19,
+      "kind": "energy",
+      "energy": "special",
+      "limit": 2,
+      "fans": "Aad",
+      "substance": true,
+      "onlyFriend": [
+        "Aad"
+      ],
+      "name": "Turblow",
+      "text": "Attach only to an Aad. When you attach this: search your deck for a tool and attach it to him. Shuffle your deck.",
+      "art": "assets/piecie-art/Turblow.jpeg",
+      "artPos": "50% 40%"
+    },
+    "terras-aad": {
+      "id": "terras-aad",
+      "number": 20,
+      "kind": "place",
+      "name": "Terras Aad",
+      "text": "Tools that players attach to an Aad cost 1 less Energy.",
+      "art": "assets/place-art/Terras Aad.jpeg",
+      "artPos": "50% 40%"
+    },
+    "alyssa-bulldozer": {
+      "id": "alyssa-bulldozer",
+      "number": 21,
+      "kind": "mosje",
+      "type": "Physical",
+      "name": "Alyssa",
+      "epithet": "The Bulldozer",
+      "hp": 100,
+      "weakness": "Creative",
+      "retreat": 1,
+      "ability": "While Alyssa has 50 or more damage on her, Charge! does +20.",
+      "attacks": [
+        {
+          "name": "Charge!",
+          "cost": [
+            "P",
+            "*"
+          ],
+          "damage": 40,
+          "text": "Put 10 damage on Alyssa."
+        }
+      ],
+      "art": "assets/mosje-art/Alyssa The Bulldozer.png",
+      "artPos": "50% 18%"
+    },
+    "roast-boekje": {
+      "id": "roast-boekje",
+      "number": 28,
+      "kind": "piecie",
+      "subtype": "Trick",
+      "cost": 1,
+      "playWith": [
+        "Binti"
+      ],
+      "name": "Roast-boekje",
+      "text": "Play only with a Binti in play. Your opponent discards 1 random card from their hand.",
+      "art": "assets/piecie-art/Roast-boekje.jpeg",
+      "artPos": "50% 40%"
+    },
+    "binti-sharp-tongue": {
+      "id": "binti-sharp-tongue",
+      "number": 25,
+      "kind": "mosje",
+      "type": "Creative",
+      "name": "Binti",
+      "epithet": "The Sharp Tongue",
+      "hp": 100,
+      "weakness": "Digital",
+      "retreat": 1,
+      "attacks": [
+        {
+          "name": "Binti Brandt",
+          "cost": [
+            "C",
+            "*"
+          ],
+          "damage": 40,
+          "text": "Also put 5 damage on one of your opponent's Mosjes on de Bank."
+        }
+      ],
+      "art": "assets/mosje-art/binti-the-sharp-tongue.jpg",
+      "artPos": "50% 20%"
+    },
+    "perfect-stepchart": {
+      "id": "perfect-stepchart",
+      "number": 30,
+      "kind": "energy",
+      "energy": "special",
+      "limit": 2,
+      "fans": "Chris",
+      "onlyFriend": [
+        "Chris"
+      ],
+      "name": "Perfect stepchart",
+      "text": "Attach only to a Chris. While this is attached to him: his retreat costs 0.",
+      "art": "assets/piecie-art/Perfect stepchart.jpeg",
+      "artPos": "50% 40%"
+    },
+    "chris-beatmaker": {
+      "id": "chris-beatmaker",
+      "number": 29,
+      "kind": "mosje",
+      "type": "Creative",
+      "name": "Chris",
+      "epithet": "The Beatmaker",
+      "hp": 100,
+      "weakness": "Digital",
+      "retreat": 1,
+      "attacks": [
+        {
+          "name": "Beatje Maken",
+          "cost": [
+            "C"
+          ],
+          "text": "Draw 2."
+        },
+        {
+          "name": "Stepchart",
+          "cost": [
+            "C",
+            "*",
+            "*"
+          ],
+          "damage": "20×",
+          "text": "Roll 3 dice. 20 damage for each 4+."
+        }
+      ],
+      "art": "assets/mosje-art/Chris The Beatmaker.jpeg"
+    },
+    "chris-widestance": {
+      "id": "chris-widestance",
+      "number": 31,
+      "kind": "mosje",
+      "type": "Physical",
+      "name": "Chris",
+      "epithet": "Widestance",
+      "hp": 90,
+      "weakness": "Creative",
+      "retreat": 1,
+      "attacks": [
+        {
+          "name": "Stepchart",
+          "cost": [
+            "P"
+          ],
+          "text": "Look at the top 3 cards of your deck. Put them back in any order."
+        },
+        {
+          "name": "Full Combo",
+          "cost": [
+            "P",
+            "*"
+          ],
+          "damage": "20+",
+          "text": "Roll 1 die up to 5 times; stop at the first 3 or lower. +20 for each 4+."
+        }
+      ],
+      "art": "assets/mosje-art/Dancing DDR Chris.png",
+      "artPos": "50% 20%"
+    },
+    "late-night-clicks": {
+      "id": "late-night-clicks",
+      "number": 34,
+      "kind": "energy",
+      "energy": "special",
+      "limit": 2,
+      "fans": "Cless",
+      "onlyFriend": [
+        "Cless"
+      ],
+      "name": "Late Night clicks",
+      "text": "Attach only to a Cless. When you attach this: draw 1.",
+      "art": "assets/piecie-art/Late Night clicks.jpeg",
+      "artPos": "50% 40%"
+    },
+    "fps-coert": {
+      "id": "fps-coert",
+      "number": 39,
+      "kind": "mosje",
+      "type": "Digital",
+      "name": "FPS Coert",
+      "hp": 80,
+      "weakness": "Physical",
+      "retreat": 1,
+      "friend": "Coert",
+      "ability": "While a West is in play: Headshot puts 50 damage instead of 30.",
+      "attacks": [
+        {
+          "name": "Headshot",
+          "cost": [
+            "D",
+            "*"
+          ],
+          "text": "Put 30 damage on 1 of your opponent's Mosjes on de Bank."
+        },
+        {
+          "name": "Rush B",
+          "cost": [
+            "D",
+            "*",
+            "*"
+          ],
+          "damage": 60
+        }
+      ],
+      "art": "assets/mosje-art/FPS Coert.png",
+      "artPos": "40% 35%",
+      "tileZoom": 1.25,
+      "tileUp": 10
+    },
+    "flightsim-coert": {
+      "id": "flightsim-coert",
+      "number": 42,
+      "kind": "mosje",
+      "type": "Digital",
+      "name": "Flightsim Coert",
+      "hp": 100,
+      "weakness": "Physical",
+      "retreat": 2,
+      "friend": "Coert",
+      "attacks": [
+        {
+          "name": "Checklist",
+          "cost": [
+            "D"
+          ],
+          "text": "Draw 2."
+        },
+        {
+          "name": "Butter Landing",
+          "cost": [
+            "D",
+            "*",
+            "*"
+          ],
+          "damage": 40,
+          "text": "Remove 20 damage from one of your Mosjes."
+        }
+      ],
+      "art": "assets/mosje-art/Flightsim Coert.png",
+      "artPos": "55% 40%"
+    },
+    "jeffrey-strongman": {
+      "id": "jeffrey-strongman",
+      "number": 45,
+      "kind": "mosje",
+      "type": "Physical",
+      "name": "Jeffrey",
+      "epithet": "The Strongman",
+      "hp": 120,
+      "weakness": "Creative",
+      "retreat": 2,
+      "ability": "Jeffrey can hold 3 tools.",
+      "attacks": [
+        {
+          "name": "Opdrukken",
+          "cost": [
+            "P"
+          ],
+          "damage": 20
+        },
+        {
+          "name": "Deadlift",
+          "cost": [
+            "P",
+            "*",
+            "*"
+          ],
+          "damage": 60
+        }
+      ],
+      "art": "assets/mosje-art/Jeffrey-The-Strongman.JPG",
+      "artPos": "50% 22%"
+    },
+    "autoclicker": {
+      "id": "autoclicker",
+      "number": 53,
+      "kind": "piecie",
+      "subtype": "Tool · Gear",
+      "cost": 1,
+      "onlyFriend": [
+        "Jeffrey"
+      ],
+      "name": "Autoclicker",
+      "text": "Attach to a Jeffrey. At the end of your turn, if he did not attack this turn: draw 1.",
+      "art": "assets/piecie-art/Autoclicker.jpeg",
+      "artPos": "50% 40%"
+    },
+    "ming-natural": {
+      "id": "ming-natural",
+      "number": 54,
+      "kind": "mosje",
+      "type": "Creative",
+      "name": "Ming",
+      "epithet": "The Natural",
+      "hp": 90,
+      "weakness": "Digital",
+      "retreat": 1,
+      "attacks": [
+        {
+          "name": "Natuurtalent",
+          "cost": [
+            "C"
+          ],
+          "damage": 20
+        },
+        {
+          "name": "Zwoele Ming Power",
+          "cost": [
+            "C",
+            "*",
+            "*"
+          ],
+          "damage": "50+",
+          "text": "If you played a Place this turn: +20."
+        }
+      ],
+      "art": "assets/mosje-art/Ming The Natural.png",
+      "artPos": "50% 20%"
+    },
+    "ronald-master-chef": {
+      "id": "ronald-master-chef",
+      "number": 60,
+      "kind": "mosje",
+      "type": "Physical",
+      "name": "Ronald",
+      "epithet": "The Master Chef",
+      "hp": 100,
+      "weakness": "Creative",
+      "retreat": 2,
+      "attacks": [
+        {
+          "name": "Even Prepjes",
+          "cost": [
+            "P"
+          ],
+          "text": "Search your deck for a Ronald Kip or Kannetje Melk and attach it to this Mosje. Shuffle your deck."
+        },
+        {
+          "name": "Koekenpan Klap",
+          "cost": [
+            "P",
+            "*",
+            "*"
+          ],
+          "damage": 60
+        }
+      ],
+      "art": "assets/mosje-art/Ronald The Master Chef.png",
+      "artPos": "50% 20%"
+    },
+    "grip-schoenen": {
+      "id": "grip-schoenen",
+      "number": 66,
+      "kind": "piecie",
+      "subtype": "Tool · Gear",
+      "cost": 1,
+      "onlyFriend": [
+        "West"
+      ],
+      "name": "Grip-schoenen",
+      "nameFit": 1,
+      "text": "Attach to a West. His retreat costs 1 less.",
+      "art": "assets/piecie-art/Grip-schoenen.jpeg",
+      "artPos": "50% 40%"
+    },
+    "alyssa-fissa-fissa": {
+      "id": "alyssa-fissa-fissa",
+      "number": 76,
+      "kind": "mosje",
+      "type": "Physical",
+      "name": "Alyssa",
+      "epithet": "Fissa Fissa!",
+      "friend": "Alyssa",
+      "hp": 90,
+      "weakness": "Creative",
+      "retreat": 1,
+      "ability": "When you play a Place: remove 10 damage from Alyssa.",
+      "attacks": [
+        {
+          "name": "Feestje",
+          "cost": [
+            "P"
+          ],
+          "damage": 20
+        },
+        {
+          "name": "Tot De Ochtend",
+          "cost": [
+            "P",
+            "*",
+            "*"
+          ],
+          "damage": 60,
+          "text": "Put 10 damage on Alyssa."
+        }
+      ],
+      "art": "assets/mosje-art/alyssa-fissa.jpg",
+      "artPos": "50% 25%"
+    },
+    "azn-cless-wild-card": {
+      "id": "azn-cless-wild-card",
+      "number": 77,
+      "kind": "mosje",
+      "type": "Physical",
+      "name": "AZN Cless",
+      "epithet": "The Wild Card",
+      "friend": "Cless",
+      "hp": 100,
+      "weakness": "Creative",
+      "retreat": 1,
+      "attacks": [
+        {
+          "name": "Benchpress",
+          "cost": [
+            "P"
+          ],
+          "damage": 20
+        },
+        {
+          "name": "Wild Card",
+          "cost": [
+            "P",
+            "*",
+            "*"
+          ],
+          "damage": "20×",
+          "text": "Roll 3 dice. 20 damage for each 4+."
+        }
+      ],
+      "art": "assets/mosje-art/azn-cless-the-wildcard.jpg",
+      "artPos": "50% 20%"
+    },
+    "chestpress": {
+      "id": "chestpress",
+      "number": 79,
+      "kind": "piecie",
+      "subtype": "Tool · Gear",
+      "cost": 1,
+      "onlyFriend": [
+        "Cless"
+      ],
+      "name": "ChestPress",
+      "text": "Attach to a Cless. He gets +20 HP.",
+      "art": "assets/piecie-art/ChestPress.jpeg",
+      "artPos": "50% 40%"
+    },
+    "cless-teacher": {
+      "id": "cless-teacher",
+      "number": 80,
+      "kind": "mosje",
+      "type": "Creative",
+      "name": "Cless",
+      "epithet": "The Teacher",
+      "friend": "Cless",
+      "hp": 90,
+      "weakness": "Digital",
+      "retreat": 1,
+      "ability": "Once during your turn: you may discard 1 card. If you do, draw 1.",
+      "attacks": [
+        {
+          "name": "Overhoren",
+          "cost": [
+            "C"
+          ],
+          "damage": 10,
+          "text": "Draw 1."
+        },
+        {
+          "name": "Proefwerk",
+          "cost": [
+            "C",
+            "*",
+            "*"
+          ],
+          "damage": 50
+        }
+      ],
+      "art": "assets/mosje-art/Cless Teacher.jpg",
+      "artPos": "50% 30%"
+    },
+    "coert-kasteluck": {
+      "id": "coert-kasteluck",
+      "number": 83,
+      "kind": "mosje",
+      "type": "Physical",
+      "name": "Coert",
+      "epithet": "KasteLuck",
+      "friend": "Coert",
+      "hp": 100,
+      "weakness": "Creative",
+      "retreat": 2,
+      "ability": "Lucky Pull. Once during your turn: look at the top card of your deck. If it is a Mosje or a Special Energy, you may show it and put it into your hand.",
+      "attacks": [
+        {
+          "name": "Pakje Openen",
+          "cost": [
+            "P"
+          ],
+          "text": "Draw 2."
+        },
+        {
+          "name": "God Pack",
+          "cost": [
+            "P",
+            "*",
+            "*"
+          ],
+          "damage": "20+",
+          "text": "Show the top 3 cards of your deck: +20 for each Mosje or Special Energy among them (max +60). Put them on the bottom of your deck."
+        }
+      ],
+      "art": "assets/mosje-art/Coert Kasteluck.jpeg",
+      "artPos": "50% 35%"
+    },
+    "martin-senor-west": {
+      "id": "martin-senor-west",
+      "number": 88,
+      "kind": "mosje",
+      "type": "Physical",
+      "name": "Martin",
+      "epithet": "Señor West",
+      "friend": "West",
+      "hp": 100,
+      "weakness": "Creative",
+      "retreat": 1,
+      "attacks": [
+        {
+          "name": "Siësta",
+          "cost": [
+            "P"
+          ],
+          "text": "Remove 20 damage from this Mosje."
+        },
+        {
+          "name": "¡Olé!",
+          "cost": [
+            "P",
+            "*",
+            "*"
+          ],
+          "damage": 20,
+          "text": "The Defending Mosje can't attack during your opponent's next turn."
+        }
+      ],
+      "art": "assets/mosje-art/Martin senor West.jpeg",
+      "artPos": "50% 35%"
+    },
+    "fps-west": {
+      "id": "fps-west",
+      "number": 91,
+      "kind": "mosje",
+      "type": "Digital",
+      "name": "FPS West",
+      "friend": "West",
+      "hp": 80,
+      "weakness": "Physical",
+      "retreat": 1,
+      "ability": "While a Coert is in play: this Mosje's attacks do +30.",
+      "attacks": [
+        {
+          "name": "Flank",
+          "cost": [
+            "D",
+            "*"
+          ],
+          "damage": 20,
+          "text": "Also put 10 damage on 1 of your opponent's Mosjes on de Bank."
+        },
+        {
+          "name": "Rush A",
+          "cost": [
+            "D",
+            "*",
+            "*"
+          ],
+          "damage": 60
+        }
+      ],
+      "art": "assets/mosje-art/FPS West.png",
+      "artPos": "50% 25%"
+    },
+    "minimap": {
+      "id": "minimap",
+      "number": 92,
+      "kind": "piecie",
+      "subtype": "Gear",
+      "cost": 0,
+      "playWith": [
+        "West",
+        "Coert"
+      ],
+      "name": "Minimap",
+      "text": "Play only with a West and a Coert in play. Look at the top 3 cards of your deck and put them back in any order.",
+      "art": "assets/piecie-art/Minimap.jpeg",
+      "artPos": "50% 40%"
+    },
+    "bong-hit-demolition": {
+      "id": "bong-hit-demolition",
+      "number": 120,
+      "kind": "piecie",
+      "subtype": "Substance",
+      "cost": 1,
+      "substance": true,
+      "name": "Bong Hit Demolition",
+      "text": "Target 1 opponent Mosje. Destroy 1 tool attached to it.",
+      "art": "assets/piecie-art/Bong Hit Demolition.jpeg",
+      "artPos": "50% 40%"
+    },
+    "harde-didde": {
+      "id": "harde-didde",
+      "number": 105,
+      "kind": "piecie",
+      "subtype": "Attack",
+      "cost": 1,
+      "name": "Harde Didde",
+      "text": "Target 1 opponent Mosje with 30 HP or less left. It is Knocked Out.",
+      "art": "assets/piecie-art/Harde Didde.png",
+      "artPos": "50% 40%"
+    },
+    "kleine-taks": {
+      "id": "kleine-taks",
+      "number": 102,
+      "kind": "piecie",
+      "subtype": "Attack",
+      "cost": 1,
+      "name": "Kleine Taks",
+      "text": "Put 60 damage on one of your opponent's Mosjes on de Bank.",
+      "art": "assets/piecie-art/Kleine Taks.jpeg",
+      "artPos": "50% 40%"
+    },
+    "dikke-taks": {
+      "id": "dikke-taks",
+      "number": 114,
+      "kind": "piecie",
+      "subtype": "Attack",
+      "cost": 2,
+      "name": "Dikke Taks",
+      "text": "Put 30 damage on each of your opponent's Mosjes. Draw 1.",
+      "art": "assets/piecie-art/Dikke Taks.jpeg",
+      "artPos": "50% 40%"
+    },
+    "dubbele-dosis": {
+      "id": "dubbele-dosis",
+      "number": 115,
+      "kind": "piecie",
+      "subtype": "Trick",
+      "cost": 1,
+      "name": "Dubbele Dosis",
+      "text": "This turn, add 2 to every die in your next attack roll. No effect on Full Combo.",
+      "art": "assets/piecie-art/dubbele-dosis.jpeg",
+      "artPos": "50% 40%"
+    },
+    "warm-kannetje-melk": {
+      "id": "warm-kannetje-melk",
+      "number": 117,
+      "kind": "piecie",
+      "subtype": "Food",
+      "cost": 2,
+      "name": "Warm Kannetje Melk",
+      "text": "Put 30 damage on your opponent's Active. During their next turn it can't use its most expensive attack.",
+      "art": "assets/piecie-art/Warm kannetje melk.jpeg",
+      "artPos": "50% 40%"
+    },
+    "nog-niet-klaar": {
+      "id": "nog-niet-klaar",
+      "number": 132,
+      "kind": "snelle",
+      "cost": 2,
+      "limit": 1,
+      "name": "Nog Niet Klaar",
+      "text": "When your Active would be Knocked Out by an attack: it stays in play with 10 HP left.",
+      "art": "assets/snelle-art/Nog Niet Klaar.jpeg"
+    },
+    "pot-of-weed": {
+      "id": "pot-of-weed",
+      "number": 122,
+      "kind": "piecie",
+      "subtype": "Substance",
+      "cost": 1,
+      "substance": true,
+      "name": "Pot of Weed",
+      "text": "Draw 2.",
+      "art": "assets/piecie-art/pot-of-weed.jpeg",
+      "artPos": "50% 40%"
+    }
+  }
+}
