@@ -11,7 +11,7 @@
   /* ---- What an attack is worth ---- */
   /* On top of its damage: a guess for attacks that draw, search or do something else. */
   const EXTRA = { 'Checklist': 25, 'Beatje Maken': 25, 'Even Prepjes': 20, 'Scroll Gokken': 15, 'Grinden': 10, 'Bluf': 5,
-    'Sleuteltje Bijmaken': 20, 'Op Slot': 10, 'Stepchart (Widestance)': 10, 'Overhoren': 12, 'Pakje Openen': 25, 'Flank': 10, '¡Olé!': 15 };
+    'Sleuteltje Bijmaken': 20, 'Op Slot': 10, 'Stepchart (Widestance)': 10, 'Overhoren': 12, 'Pakje Openen': 25, 'Flank': 10 };
   const DRAWS = ['Checklist', 'Beatje Maken', 'Pakje Openen'], SELF = { 'Charge!': 10, 'Tot De Ochtend': 10 };
   const COSTLY = ['Vol Gas', 'Lichten Uit', 'Hoogste Level', 'Bossen'];   // these discard 1 Energy
   const FACT = [1, 1, 2, 6, 24, 120];
@@ -32,6 +32,16 @@
       return { dmg: o.dmg + q * Math.min(left, r.total), ko: o.ko + (r.ko ? q : 0) };
     }, { dmg: 0, ko: 0 });
   }
+  B.outlook = outlook;
+  /* ¡Olé!: their Active can't attack next turn. Worth the damage that saves; half when they can switch to a Mosje that attacks. */
+  const OLE = 1;
+  function oleSaves(s, p, m) {
+    const opp = s.players[E.other(p)], a = opp.active;
+    const out = a.energy.length >= E.retreatCost(a) && opp.bench.some((b) => E.def(b).attacks.some((x) => E.canPayAttack(b.energy, x.cost)));
+    return OLE * Math.min(hpLeft(m), B.threat(s, p, m)) * (out ? 0.5 : 1);
+  }
+  /* Can't attack in its owner's turn `when`: Redbouleh's crash and Tikker, and as the Active also ¡Olé! and Jeffrey's Plates. */
+  const blocked = (m, when, active) => m.crashOn === when || m.tiredOn === when || (active && (m.oleOn === when || m.platesOn === when));
   const KO = 60;   // a Knock Out is worth this much damage on top
   function worth(s, p, m, index) {
     const pl = s.players[p], opp = s.players[E.other(p)], atk = E.def(m).attacks[index], o = outlook(s, p, m, opp.active, index);
@@ -42,6 +52,7 @@
     }
     if (DRAWS.indexOf(atk.name) >= 0 && pl.hand.length > 6) v -= 20;
     if (atk.name === 'Siësta') v += Math.min(20, m.damage);
+    if (atk.name === '¡Olé!') v += oleSaves(s, p, m);
     if (COSTLY.indexOf(atk.name) >= 0) v -= 8;
     if (SELF[atk.name]) v -= hpLeft(m) <= SELF[atk.name] ? 150 : 5;   // never Knock Out your own Mosje for a hit
     return v;
@@ -51,8 +62,11 @@
   /* The best a Mosje could do as Active, with the Energy on it (energy = other Energy to count with). 0 = nothing. */
   B.power = function (s, p, m, energy) {
     if (!s.players[E.other(p)].active) return 0;
-    const up = m === s.players[p].active ? m : Object.assign({}, m, { movedUp: true });
-    return E.def(m).attacks.reduce((n, a, i) => (E.canPayAttack(energy || m.energy, a.cost) ? Math.max(n, worth(s, p, up, i)) : n), 0);
+    const act = m === s.players[p].active, when = s.current === p ? s.turn : s.turn + 1;   // in their turn: our next one
+    if (blocked(m, when, act)) return 0;
+    const up = act ? m : Object.assign({}, m, { movedUp: true });
+    const free = (a) => !(m.lock && m.lock.name === a.name && m.lock.turn === when);
+    return E.def(m).attacks.reduce((n, a, i) => (free(a) && E.canPayAttack(energy || m.energy, a.cost) ? Math.max(n, worth(s, p, up, i)) : n), 0);
   };
   /* The most damage their Active may do to Mosje m next turn, if they attach 1 more Energy. */
   B.threat = function (s, p, m) {

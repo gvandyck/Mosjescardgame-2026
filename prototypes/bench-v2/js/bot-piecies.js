@@ -21,8 +21,7 @@
     const pl = s.players[p], opp = s.players[E.other(p)], act = pl.active;
     const ts = (info.targets || []).map((u) => mos(s, u));
     switch (c.id) {
-      case 'te-hard-gaan': return att && survives(act, 20) && !att.calc.ko && !att.calc.noDamage ? {} : null;
-      case 'super-saiyan-mos': return att && !att.calc.ko && !att.calc.noDamage ? {} : null;
+      case 'te-hard-gaan': case 'super-saiyan-mos': case 'sleutelpuntje': case 'a-mili': return B.boostNow(s, p, c) ? {} : null;   // bot-boosts.js
       case 'laat-me-chillen': return act && !(att && att.calc.ko) && B.threat(s, p, act) >= Math.min(40, hpLeft(act)) ? {} : null;
       case 'kleine-taks': { const ko = most(ts.filter((m) => hpLeft(m) <= 60), (m) => m.energy.length * 20 + hpLeft(m)); return { target: (ko || most(ts, (m) => -hpLeft(m))).uid }; }
       case 'harde-didde': {   // not on an Active the attack Knocks Out anyway
@@ -32,7 +31,6 @@
       case 'protein-shake': return healed(s, p, ts, () => 90);
       case 'texas-pizza': return healed(s, p, ts, (m) => (E.isFriend(m, ['Coert']) ? 120 : 60));
       case 'kan-het': { const t = ts.filter((m) => m.damage >= 40 && hpLeft(m) > 10)[0]; return t ? { target: t.uid } : null; }
-      case 'sleutelpuntje': return att && survives(act, 20) && !att.calc.ko && !att.calc.noDamage ? {} : null;
       case 'pot-of-weed': return pl.hand.length <= 5 && pl.deck.length >= 4 ? {} : null;
       /* 19 Dec 2026: Larry, Stripje, Grammetje work over 3 turns (10 damage a turn at worst): a Mosje that will be around. */
       case 'stripje-bennies': { const t = most(ts, hpLeft); return t && hpLeft(t) > 40 && pl.hand.length <= 4 && pl.deck.length >= 6 ? { target: t.uid } : null; }
@@ -54,7 +52,6 @@
       case 'roast-boekje': case 'night-vision': return opp.hand.length >= 2 ? {} : null;
       case 'track-highscore': case 'minimap': return pl.deck.length >= 3 ? {} : null;
       case 'boosterpackkie': return pl.deck.length >= 4 && pl.hand.length <= 6 ? {} : null;
-      case 'a-mili': return att && survives(act, 20) && !att.calc.ko && !att.calc.noDamage ? {} : null;
       /* Doorroken (20 Dec 2026): heal the most hurt Mosje; it costs Energy, so only when there is something to heal (24 Dec 2026). */
       case 'dikke-jonko': return healed(s, p, ts, () => 40);
       case 'affoe': return healed(s, p, ts, () => 20);
@@ -96,7 +93,7 @@
       case 'kleine-taks': return hpLeft(t) <= 60;
       case 'dikke-taks': return E.mosjesOf(opp).some((m) => hpLeft(m) <= E.DIKKE_TAKS_N);
       case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N;
-      case 'super-saiyan-mos': return makesKo(60);
+      case 'super-saiyan-mos': return true;   // only played when it is part of a Knock Out (bot-boosts.js)
       case 'dubbele-dosis': return !!att && !att.calc.ko && att.calc.canKo;
       case 'pot-of-weed': return pl.hand.length <= 3;
       case 'jantje-jantje': case 'roast-boekje': return false;
