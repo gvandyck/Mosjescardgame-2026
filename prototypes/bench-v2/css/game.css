@@ -96,6 +96,8 @@ label.fld { display: flex; flex-direction: column; gap: 6px; font: 700 12px/1 va
 .fld input, .fld textarea { font: 15px/1.3 var(--font-body); color: var(--ui-text); background: var(--ui-wash, rgba(255,255,255,.06)); border: 1px solid var(--ui-line); border-radius: 12px; padding: 11px 12px; text-transform: none; letter-spacing: 0; }
 .rules { margin: 0; padding-left: 18px; color: var(--ui-muted); font-size: 13.5px; line-height: 1.5; }
 .log { display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.4; }
+.log-head { display: flex; align-items: center; justify-content: space-between; }
+.log-copy { min-width: 84px; }   /* room for "Copied", so nothing jumps */
 .log div { padding: 4px 8px; border-radius: 8px; }
 .log .me { box-shadow: inset 3px 0 0 var(--ui-accent); }
 .log .them { box-shadow: inset 3px 0 0 var(--ui-them); }

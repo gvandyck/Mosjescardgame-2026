@@ -123,11 +123,13 @@
 .profile-page .sc-slot[data-sc=cabinet] { display: flex; flex-direction: column; gap: 12px; width: 100%; }
 /* That wide, the cells grow with it, so the trophies stand out instead of a flat strip. */
 @container (min-width: 1000px) {
-  .profile-page .cab:has(> .cab-top) { grid-template-columns: 280px minmax(0, 1fr); gap: 10px; padding: 14px; }
-  .profile-page .cab-grid { grid-auto-rows: minmax(150px, auto); gap: 10px; }
-  .profile-page .cab-cell { justify-content: center; gap: 10px; font-size: 15px; }
-  .profile-page .cab .cab-cell .tr-art { width: 72px; height: 76px; }
-  .profile-page .cab-mos { --s: 92px; }
+  .profile-page .cab { --box: 20px; gap: 12px; padding: 20px; border-radius: 28px; }
+  .profile-page .cab:has(> .cab-top) { grid-template-columns: 270px minmax(0, 1fr); }
+  .profile-page .cab-grid { grid-auto-rows: minmax(172px, auto); gap: 12px; }
+  .profile-page .cab-cell { justify-content: center; gap: 12px; padding: 18px 8px 16px; font-size: 15px; }
+  .profile-page .cab .cab-cell .tr-art { width: 104px; }
+  .profile-page .cab-top { gap: 14px; font-size: 17px; }
+  .profile-page .cab .cab-mos { --s: 150px; }
 }
 
 /* Choose your showcase slabs (6 Dec 2026). */

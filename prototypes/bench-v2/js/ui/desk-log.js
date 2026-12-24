@@ -27,7 +27,7 @@
     if (!UI.st.logOpen) return tab;
     const opp = s.players[E.other(UI.st.viewer)];
     return tab + '<div class="dscrim" data-do="logClose"></div><aside class="ddrawer glass" role="dialog" aria-label="Log">' +
-      '<header><b>Log</b><button class="iconbtn" data-do="logClose" aria-label="Close the log">' + CLOSE + '</button></header>' +
+      '<header><b>Log</b>' + UI.logCopyBtn() + '<button class="iconbtn" data-do="logClose" aria-label="Close the log">' + CLOSE + '</button></header>' +
       UI.seg('logFilter', [['all', 'All'], ['dmg', 'Damage'], ['them', opp.name + ' only']], UI.st.logFilter || 'all') +
       '<div class="dlog log">' + lines(s) + '</div></aside>';
   };

@@ -212,10 +212,10 @@
   /* ---------- Log and menu ---------- */
   UI.logSheet = function () {
     const s = UI.st.g, v = UI.st.viewer;
-    const h = '<h2>Log</h2><div class="log">' + s.log.slice().reverse().map((l) =>
+    const h = '<div class="log-head"><h2>Log</h2>' + UI.logCopyBtn() + '</div><div class="log">' + s.log.slice().reverse().map((l) =>
       '<div class="' + (l.p === v ? 'me' : 'them') + (l.big ? ' big' : '') + '">' + esc(l.text) + '</div>').join('') + '</div>' +
       '<div class="row"><button class="btn ghost" data-do="close">Close</button></div>';
-    UI.openSheet(h, {});
+    UI.openSheet(h, { copyLog: UI.copyLog });
   };
 
   UI.rulesSheet = function () {
