@@ -181,8 +181,3 @@ html[data-anim=off] #app.desk .tile.attach, html[data-anim=off] #app.desk .tile.
 #app.desk .tile.dim { opacity: 1; filter: brightness(.42) saturate(.7); }
 
 /* HP number: green #3fc950 when full, yellow #ffd36e in between, var(--ui-danger) at 30% or less */
-/* ability or synergy on a Bank tile */
-#app.desk .tile .trait { font: 600 13px/1.2 var(--font-body); color: var(--ui-text); text-shadow: 0 1px 3px #000, 0 0 6px #000; }
-#app.desk .tile .trait b { display: block; margin-bottom: 2px; font: 800 10px/1.2 var(--font-head); letter-spacing: .12em; text-transform: uppercase; }
-#app.desk .tile .trait.off, #app.desk .tile .trait.off b { color: var(--ui-muted); }
-#app.desk .tile:has(.trait) .tart::after { background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, transparent 18%, transparent 30%, rgba(0,0,0,.72) 52%, rgba(0,0,0,.94) 100%); }
