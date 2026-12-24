@@ -32,4 +32,12 @@
     run(s) { E.rollDice(s, 1, 4, 'Beatje Maken'); return true; },
     after(s, p, m, f) { if (E.hits(f)) E.FX.draw(s, p, 1, 'Beatje Maken'); }
   });
+
+  /* Chris, Widestance: the top 3 cards back in any order (SCRY). Was his attack until 24 Dec 2026. */
+  const steps = (s, p, m, f) => E.FX.reorderTop(s, p, f, 'Stepchart', 'stepchart');
+  E.mosjeAbility('chris-widestance', {
+    key: 'stepchart', name: 'Stepchart',
+    why: (s, p) => (s.players[p].deck.length > 1 ? '' : 'Not enough cards in your deck'),
+    run: steps, after: steps
+  });
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

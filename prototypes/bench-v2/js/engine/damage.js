@@ -9,9 +9,7 @@
     'Wild Card': { n: 3, need: 4, per: 20 }, 'God Pack': { n: 3, need: 4, per: 20, base: 20, reveal: true },   // God Pack: shows cards, no dice (sets-attacks.js)
     'Drop de Beat': { n: 3, need: 4, atLeast: 2, big: 90, small: 10 }   // DJ 80/20 (Gandalf 19 Dec 2026): 2+ hits = 90, otherwise 10
   };
-  /* Two attacks share a name but not an effect (Gandalf 5 Dec 2026: keep both names): the card picks which one it is. */
-  const SAME_NAME = { 'chris-widestance/Stepchart': 'Stepchart (Widestance)' };
-  E.attackKey = (d, atk) => SAME_NAME[d.id + '/' + atk.name] || atk.name;
+  E.attackKey = (d, atk) => atk.name;   // no two attacks share a name now (the two Stepcharts did until 24 Dec 2026)
   E.diceOf = (m, atk) => E.ATTACK_DICE[E.attackKey(E.def(m), atk)];
   /* DIE_SET: how many dice of this attack count as a 6 (the lowest ones). Draaitafels on a Gandoe: 1. Full Combo stops at a miss, so not there. */
   E.sixes = function (s, att, dice) {
