@@ -89,6 +89,65 @@ describe('The bot only pays Energy its Mosjes need for a card that Knocks Out', 
   });
 });
 
+/* 24 Dec 2026, Gandalf: "figure out WHAT combos we can have in our decks, set the bot to target those combos". The first one:
+   a boost (+damage for one turn) is kept for the turn it makes a Knock Out, and no more boosts go than that takes. */
+describe('The bot keeps its boosts for a Knock Out', () => {
+  const BOOSTS = ['te-hard-gaan', 'sleutelpuntje', 'a-mili', 'super-saiyan-mos'];   // +40, Sloepoe +60, Dobbeltje +60 on 3+, +60 for 1 Energy
+  /* Jeffrey, The Strongman with 4 Energy: Deadlift 60, and 1 Energy to spare. Their Active is a Strongman too: 120 HP, 140 with Dumbbells. */
+  const me = (hand: string[]) => ({ active: mos('jeffrey-strongman', ['P', 'P', 'P', 'P']), hand });
+  const them = (damage = 0, tools: string[] = []) => ({ active: mos('jeffrey-strongman', [], damage, tools), bench: [mos('coert-tech-savant')] });
+
+  it('keeps a boost that would not make the Knock Out', () => {
+    BOOSTS.forEach((id) => {
+      const t = turn(board(me([id]), them(0, ['dumbbells'])));   // 140 HP: Deadlift 60 + 60 is not enough
+      expect(t.played, id).toEqual([]);
+      expect(t.types[t.types.length - 1], id).toBe('attack');
+    });
+  });
+  it('plays it in the turn it makes the Knock Out', () => {
+    BOOSTS.forEach((id) => {
+      const t = turn(board(me([id]), them(20)));   // 100 HP left: Deadlift 60 + 40 Knocks Out
+      expect(t.played, id).toEqual([id]);
+    });
+    expect(turn(board(me(['te-hard-gaan']), them(20))).s.players[0].ko).toHaveLength(1);
+  });
+  it('stacks two boosts when it takes two, and plays one when one is enough', () => {
+    const two = turn(board(me(['te-hard-gaan', 'sleutelpuntje']), them(0, ['dumbbells'])));   // 60 + 40 + 60 = 160 for 140 HP
+    expect(two.played.sort()).toEqual(['sleutelpuntje', 'te-hard-gaan']);
+    expect(two.s.players[0].ko).toHaveLength(1);
+    const one = turn(board(me(['te-hard-gaan', 'sleutelpuntje']), them()));   // 60 + 60 = the 120 HP: Te Hard Gaan stays in hand
+    expect(one.played).toEqual(['sleutelpuntje']);
+    expect(one.s.players[0].ko).toHaveLength(1);
+  });
+  it('plays none when all of them together are not enough', () => {
+    const t = turn(board({ active: mos('jeffrey-strongman', ['P']), hand: ['te-hard-gaan', 'sleutelpuntje'] }, them(0, ['dumbbells'])));   // Opdrukken 20 + 100 for 140 HP
+    expect(t.played).toEqual([]);
+  });
+});
+
+/* The second one: a lock. ¡Olé! stops their Active from attacking next turn, so it is worth the damage it saves. */
+describe('The bot plays ¡Olé! as a lock and gets out of one', () => {
+  const loaded = () => ({ active: mos('gandoe-destroyer', ['P', 'P', 'P']) });   // Lichten Uit: 90 next turn, and nobody to switch to
+  it('brings Martin, Señor West up for ¡Olé! when their Active is about to hit hard', () => {
+    const t = turn(board({ active: mos('ronald-dr-phill-osoof', ['C']), bench: [mos('martin-senor-west', ['P', 'P', 'P'])] }, loaded()));
+    expect(t.types).toContain('retreat');
+    expect(t.did[t.did.length - 1].name).toBe('¡Olé!');
+  });
+  it('leaves him on de Bank when there is nothing to stop', () => {
+    const t = turn(board({ active: mos('ronald-dr-phill-osoof', ['C']), bench: [mos('martin-senor-west', ['P', 'P', 'P'])] }, { active: mos('gandoe-destroyer') }));
+    expect(t.types).not.toContain('retreat');
+  });
+  it('swaps an Active that can’t attack this turn (¡Olé!, Tikker) for one that can', () => {
+    ['oleOn', 'tiredOn'].forEach((why) => {
+      const s = board({ active: mos('alyssa-bulldozer', ['P', 'P']), bench: [mos('jeffrey-strongman', ['P', 'P', 'P'])] }, target());
+      s.players[0].active[why] = s.turn;
+      const t = turn(s);
+      expect(t.types, why).toContain('retreat');
+      expect(t.types[t.types.length - 1], why).toBe('attack');
+    });
+  });
+});
+
 describe('The bot picks the right attack', () => {
   it('takes the attack that keeps its Energy when both Knock Out', () => {
     const t = turn(board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']) }, { active: mos('jeffrey-strongman', [], 110), bench: [mos('coert-tech-savant')] }));
