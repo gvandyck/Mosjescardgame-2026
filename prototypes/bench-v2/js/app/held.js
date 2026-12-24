@@ -1,4 +1,4 @@
-/* Bench v2: cards of yours the Market is holding (Coert, 24 Dec 2026: 151 / 152 while his only Protector was a slab that was up).
+/* Bench v2: cards of yours the Market is holding (24 Dec 2026: with your only copy of a card up for trade, a full collection read 151 / 152).
    A slab or a loose card that is up for trade, or in an open offer, and a loose card that is for sale, leave your save until
    somebody takes them (js/market/swap.js). They are still yours, so they count as collected (js/app/owned.js); a slab for
    sale never leaves the save. Read only: from the live copy of the Market (online) or this device's world (?local).
