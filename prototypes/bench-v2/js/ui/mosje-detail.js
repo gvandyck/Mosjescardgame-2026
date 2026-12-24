@@ -22,7 +22,7 @@
   UI.mosjeDetail = function (o) {
     const left = '<div class="md-left"><div class="cardwrap">' + UI.holoCard(o.m) + '</div>' + o.now + '</div>';
     const right = '<div class="md-right">' + (o.attached.length ? attachedRow(o) : '') +
-      '<section class="md-act"><h2 class="md-lab">What’s active<span>' + o.count + ' effects</span></h2>' +
+      '<section class="md-act"><h2 class="md-lab">What’s active<span>' + o.count + (o.count === 1 ? ' effect' : ' effects') + '</span></h2>' +
       '<div class="md-list">' + groupsHtml(o) + '</div></section></div>';
     return '<div class="md-main">' + left + right + '</div>' +
       '<footer class="md-foot"><div class="md-btns">' + o.btns +
