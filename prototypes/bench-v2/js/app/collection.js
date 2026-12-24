@@ -105,7 +105,7 @@
     const no = global.MosjesToppers && global.MosjesToppers.text(s) ? 'No. ' + global.MosjesToppers.text(s) : '';
     return no ? '<small>' + esc(no) + '</small>' : '';
   }
-  /* The showcase slab ('big') tilts as one object with the holo effect (js/holo.js): glare on the case, foil only on Holo Rares. */
+  /* The showcase slab ('big') does not tilt (26 Dec): its light follows the mouse (js/holo.js, glow). Foil only on Holo Rares. */
   function slabHtml(s, cls) {
     const c = card(s.cardId), ten = +s.grade === 10, H = cls === 'big' && global.MosjesHolo;
     const L = global.MosjesSlabLook, fin = s.finish || (s.holo ? 'holo' : 'normal');
@@ -115,7 +115,7 @@
       '<span class="slab-card">' + (H ? H.layers(slabCard(s, c, true), c.id, { glare: false }) : slabCard(s, c)) +
       (global.MosjesAutograph ? global.MosjesAutograph.html(s) : '') + '</span>' +
       (H ? H.caseGlare() : '') + (global.MosjesBuyUI ? global.MosjesBuyUI.wait(s, 'bh-wait') : '') + '</button>';
-    return H ? H.wrap(html) : html;
+    return H ? H.wrap(html, { glow: true }) : html;
   }
 
   function vault(slabs) {

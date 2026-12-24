@@ -210,7 +210,7 @@
     return global.MosjesHead.bar({ title: heading, back: back === 'vault' ? 'slabs' : 'dashboard', cls: 'slab-bar', coins: p.coins });
   }
   /* The slab: clear case, white grade label, the card (foil) inside. grade null = still rolling ("?").
-     opts.holo: the whole slab tilts toward the pointer as one object (js/holo.js; Gandalf 29 Nov): glare on the case,
+     opts.holo: the slab does not tilt (26 Dec): its light follows the mouse (js/holo.js, glow); the case glare sits on it,
      the card shows its copy's finish (Holo, Confetti).
      opts.comets: true = the Comets boost moves, false = it stands still; left out = it moves when the slab tilts (opts.holo). */
   function slab(s, opts) {
@@ -231,7 +231,7 @@
       '<div class="sl-grade"><span class="num">' + num + '</span><small>' + (g == null ? '&nbsp;' : labelOf(g)) + '</small></div></div>' +
       '<div class="mslab-well"><div class="sfoil">' + (H ? H.layers(cardHtml, d.id, { glare: false }) : cardHtml) + '</div></div>' +
       (global.MosjesAutograph ? global.MosjesAutograph.html(s) : '') + (H ? H.caseGlare() : '') + '</div>';
-    return H ? H.wrap(html, { cls: 'slab-hl' }) : html;
+    return H ? H.wrap(html, { cls: 'slab-hl', glow: true }) : html;
   }
   /* Select on (js/app/vault-pick.js, 19 Dec): the tile ticks instead of opening. */
   const Pk = () => global.MosjesVaultPick;
