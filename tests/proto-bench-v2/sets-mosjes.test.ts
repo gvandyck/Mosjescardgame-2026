@@ -14,10 +14,10 @@ describe('Alyssa, Fissa Fissa!', () => {
 });
 
 describe('AZN Cless, The Wild Card', () => {
-  it('Benchpress 20; Wild Card: 3 dice, 20 for each 4+', () => {
+  it('Benchpress 20; Wild Card: 3 dice, 30 for each 4+', () => {
     expect(attack(board({ active: mos('azn-cless-wild-card', ['P']) }, { active: JEFF() }), 0).players[1].active.damage).toBe(20);
     const s = withDice([4, 6, 1], () => attack(board({ active: mos('azn-cless-wild-card', ['P', 'P', 'P']) }, { active: JEFF() }), 1));
-    expect(s.players[1].active.damage).toBe(40);
+    expect(s.players[1].active.damage).toBe(60);
   });
 });
 

@@ -48,7 +48,7 @@
       else if (t.id === 'boxing-gloves') out.push(fact('Attacks do +' + (E.isFriend(m, ['Gandoe', 'Michelle']) ? 60 : 30), 'Boxing Gloves'));
       else if (t.id === 'malibu-cola') out.push(fact((t.onTurn === s.turn ? (m.damage > 0 ? 'Attacks do +30 this turn' : 'Attacks do +30 this turn once it has damage') : 'Attacks do +30 on your next turns while damaged') + (t.left ? ' · ' + t.left + ' turn' + (t.left > 1 ? 's' : '') + ' left' : ''), 'Malibu Cola'));
       else if (t.id === 'hawaiishirt') out.push(fact('Retreat costs ' + E.retreatCost(m), 'Hawaiishirt'));
-      else if (t.id === 'dumbbells' || t.id === 'chestpress') out.push(fact('+20 HP (' + E.maxHp(m) + ' HP)', E.nm(t)));
+      else if (E.TOOL_HP[t.id]) out.push(fact('+' + E.TOOL_HP[t.id] + ' HP (' + E.maxHp(m) + ' HP)', E.nm(t)));
       else if (t.id === 'grip-schoenen' || t.id === 'gekke-vogels') out.push(fact('Retreat costs ' + E.retreatCost(m), E.nm(t)));
       else out.push(fact(E.def(t).text, E.nm(t)));
     });

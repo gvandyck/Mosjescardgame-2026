@@ -40,7 +40,7 @@ const CARDS: Record<string, any[]> = {
   'youris-beta': ['piecie', T, 1, 'Youri', 'Attach to a Youri. When he moves from de Bank to Active: draw 1.'],
   'youris-woonkamer': ['place', undefined, undefined, null, 'A Youri that moved from de Bank to Active this turn: his attacks do +30.'],
   'perron': ['place', undefined, undefined, null, "At the start of each player's turn, remove 30 damage from their Active Mosje."],
-  'chestpress': ['piecie', T, 1, 'Cless', 'Attach to a Cless. He gets +20 HP.'],
+  'chestpress': ['piecie', T, 1, 'Cless', 'Attach to a Cless. He gets +40 HP.'],
   'kanji-flashcards': ['snelle', undefined, 0, null, 'When your opponent plays a Piecie: if you have a Cless in play, draw 1.'],
   'homeschool': ['place', undefined, undefined, null, "Once during each player's turn, a player with a Cless in play may look at the top card of their deck. They may put it on the bottom."],
   'tezloezoe': ['piecie', T, 1, 'Coert', 'Attach to a Coert. Once during your turn: attach 1 Basic Energy from your discard pile to him.'],
@@ -65,7 +65,7 @@ const CARDS: Record<string, any[]> = {
 /* id: [type, HP, retreat, friend, ability?, attacks as [name, cost, damage]] */
 const MOSJES: Record<string, any[]> = {
   'alyssa-fissa-fissa': ['Physical', 90, 1, 'Alyssa', true, [['Feestje', 'P', 20], ['Tot De Ochtend', 'P**', 60]]],
-  'azn-cless-wild-card': ['Physical', 100, 1, 'Cless', false, [['Benchpress', 'P', 20], ['Wild Card', 'P**', '20×']]],
+  'azn-cless-wild-card': ['Physical', 100, 1, 'Cless', false, [['Benchpress', 'P', 20], ['Wild Card', 'P**', '30×']]],
   'cless-teacher': ['Creative', 90, 1, 'Cless', true, [['Overhoren', 'C', 10], ['Proefwerk', 'C**', 50]]],
   'martin-senor-west': ['Physical', 100, 1, 'West', false, [['Siësta', 'P', undefined], ['¡Olé!', 'P**', 20]]],
   'fps-west': ['Digital', 80, 1, 'West', true, [['Flank', 'D*', 20], ['Rush A', 'D**', 60]]],

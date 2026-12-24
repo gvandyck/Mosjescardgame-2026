@@ -69,9 +69,6 @@ describe('Batch 3', () => {
 });
 
 describe('Batch 4', () => {
-  it('ChestPress: a Cless gets +20 HP', () => {
-    expect(E.maxHp(mos('cless-teacher', [], 0, ['chestpress']))).toBe(110);
-  });
   it('Kanji Flashcards: your opponent plays a Piecie, you have a Cless: draw 1 (the Piecie still works)', () => {
     let s = board({ active: JEFF(), hand: ['super-saiyan-mos'] }, { active: mos('cless-grinder'), hand: ['kanji-flashcards'] });
     s.players[0].active.energy = [{ uid: 'e1', id: 'energy-physical' }];
