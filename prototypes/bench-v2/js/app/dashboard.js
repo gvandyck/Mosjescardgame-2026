@@ -160,6 +160,7 @@
   }
 
   function render(el) {
+    global.MosjesHeld.load();
     const p = Save.current(), me = Save.me(), s = summary(me);
     if (W().on()) {
       renderWide(el, p, me, s);
@@ -214,5 +215,10 @@
       '<button class="btn" data-do="deck">Fix my deck</button><button class="btn" data-do="bot-random">Play with a random deck</button>';
   }
 
+  /* What is up for trade came in after Home was drawn: only the Collection tile's number changes. */
+  global.MosjesHeld.follow(() => {
+    const k = Shell.current() === 'dashboard' && document.querySelector('#screen [data-k=collection]');
+    if (k) { const x = summary(Save.me()); k.textContent = x.owned + ' / ' + x.total + ' cards'; }
+  });
   Shell.route('dashboard', { render, needsPlayer: true });
 })(window, window.Shell, window.MosjesSave);
