@@ -4,6 +4,10 @@
 .ds-box > [data-ds] { cursor: grab; }
 .ds-box > [data-ds].ds-drag { cursor: grabbing; scroll-snap-type: none; user-select: none; }
 .ds-box > [data-ds].ds-drag * { pointer-events: none; }
+/* Pulled up and down (attachDown): a card in it keeps its own pointer until you pull. */
+[data-dsy] { user-select: none; }
+[data-dsy].ds-drag { cursor: grabbing; }
+[data-dsy].ds-drag * { pointer-events: none; }
 .ds-box.ds-more-r > [data-ds] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
 .ds-box.ds-more-l > [data-ds] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px); mask-image: linear-gradient(90deg, transparent, #000 56px); }
 .ds-box.ds-more-l.ds-more-r > [data-ds] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); }

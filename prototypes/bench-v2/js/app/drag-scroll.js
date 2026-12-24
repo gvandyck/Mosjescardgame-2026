@@ -2,7 +2,8 @@
    "make it a nice horizontal scroller, also with drag on hand"). Touch keeps its own swipe; the mouse wheel's sideways
    tilt and Shift+wheel work as usual. A drag of more than a few pixels never counts as a tap on a tile.
    attach(row): row = the scrolling element; its parent gets the buttons and the edge fades (css/drag-scroll.css).
-   Used by the Market's "From players" row (js/app/market.js). */
+   Used by the Market's "From players" row (js/app/market.js).
+   attachDown(el): the same grab, up and down: the battle's card lists (js/ui/card-grid.js). */
 (function (global) {
   'use strict';
   const MOVE = 6;   // px before a press becomes a drag
@@ -19,6 +20,46 @@
     row.scrollBy({ left: dir * n * w, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
+  /* Hold the mouse and pull: the content follows the hand. axis 'x' = a row, 'y' = a list or pop-up. */
+  function grab(el, axis) {
+    const y = axis === 'y', at = (e) => (y ? e.clientY : e.clientX), pos = y ? 'scrollTop' : 'scrollLeft';
+    let down = null, moved = false;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (y ? el.scrollHeight <= el.clientHeight : el.scrollWidth <= el.clientWidth) return;
+      const r = el.getBoundingClientRect();
+      if (e.clientX - r.left > el.clientLeft + el.clientWidth || e.clientY - r.top > el.clientTop + el.clientHeight) return;   // the scroll bar itself
+      down = { at: at(e), from: el[pos], id: e.pointerId }; moved = false;
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!down || e.pointerId !== down.id) return;
+      const d = at(e) - down.at;
+      if (!moved && Math.abs(d) < MOVE) return;
+      if (!moved) { moved = true; el.setPointerCapture(e.pointerId); el.classList.add('ds-drag'); }
+      el[pos] = down.from - d;
+    });
+    const up = () => {
+      if (!down) return;
+      down = null;
+      if (!moved) return;
+      moved = false;
+      el.classList.remove('ds-drag');
+      // let scroll-snap settle on the nearest tile, then swallow the click that ends the drag (only that one)
+      const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+      el.addEventListener('click', eat, { capture: true, once: true });
+      setTimeout(() => el.removeEventListener('click', eat, { capture: true }), 0);
+    };
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('dragstart', (e) => e.preventDefault());   // pictures inside never start a browser drag
+  }
+  /* A list or pop-up you pull up and down (Gandalf, 24 Dec 2026). No buttons, no fades. */
+  function attachDown(el) {
+    if (!el || el.dataset.dsy) return;
+    el.dataset.dsy = '1';
+    grab(el, 'y');
+  }
+
   function attach(row) {
     if (!row || row.dataset.ds) return;
     row.dataset.ds = '1';
@@ -30,34 +71,11 @@
     box.querySelector('.ds-l').onclick = () => step(row, -1);
     box.querySelector('.ds-r').onclick = () => step(row, 1);
 
-    let down = null, moved = false;
-    row.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0 || row.scrollWidth <= row.clientWidth) return;
-      down = { x: e.clientX, left: row.scrollLeft, id: e.pointerId }; moved = false;
-    });
-    row.addEventListener('pointermove', (e) => {
-      if (!down || e.pointerId !== down.id) return;
-      const dx = e.clientX - down.x;
-      if (!moved && Math.abs(dx) < MOVE) return;
-      if (!moved) { moved = true; row.setPointerCapture(e.pointerId); row.classList.add('ds-drag'); }
-      row.scrollLeft = down.left - dx;
-    });
-    const up = () => {
-      if (!down) return;
-      down = null;
-      if (!moved) return;
-      row.classList.remove('ds-drag');
-      // let scroll-snap settle on the nearest tile, then swallow the click that ends the drag
-      row.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });
-      setTimeout(() => { moved = false; }, 0);
-    };
-    row.addEventListener('pointerup', up);
-    row.addEventListener('pointercancel', up);
-    row.addEventListener('dragstart', (e) => e.preventDefault());   // pictures inside never start a browser drag
+    grab(row, 'x');
     row.addEventListener('scroll', () => edges(row, box), { passive: true });
     if (global.ResizeObserver) new ResizeObserver(() => edges(row, box)).observe(row);
     edges(row, box);
   }
 
-  global.MosjesDragScroll = { attach };
+  global.MosjesDragScroll = { attach, attachDown };
 })(window);
