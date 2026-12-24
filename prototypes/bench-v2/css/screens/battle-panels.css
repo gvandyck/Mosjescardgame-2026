@@ -1,6 +1,7 @@
 /* Bench v2: the in-battle Menu and the Game over pop-up (Gandalf, 17 Dec 2026: "ui fix here pls", "same for this one").
-   Markup: js/ui/menu-panel.js and js/ui/end-panel.js. Solid, so no board text shows through; no borders. */
+   Markup: js/ui/menu-panel.js and js/ui/end-panel.js. The Menu is solid, so no board text shows through; Game over is glossy glass (Gandalf, 24 Dec). No borders. */
 .panel:is(.menu-panel, .end) { gap: 24px; padding: 20px; border: 0; background: linear-gradient(var(--ui-panel), var(--ui-panel)), var(--ui-bg-base); }
+.panel.end { background: var(--ui-gloss); backdrop-filter: var(--ui-gloss-blur); -webkit-backdrop-filter: var(--ui-gloss-blur); box-shadow: var(--ui-gloss-edge), 0 30px 80px rgba(0,0,0,.55); }
 
 /* ---------- Menu: mint = the chosen setting and nothing else ---------- */
 .menu-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -30,8 +31,8 @@
 .menu-more .row p { flex: 1 1 100%; padding-top: 4px; text-align: center; font-size: 13px; }
 
 /* ---------- Game over: a reward moment (19 Dec). The result, what you got, the bar filling, a stats row, worn cards ---------- */
-.panel.end.win { background: radial-gradient(ellipse 90% 55% at 20% 0%, color-mix(in srgb, var(--ui-accent) 16%, transparent), transparent 70%), linear-gradient(var(--ui-panel), var(--ui-panel)), var(--ui-bg-base);
-  box-shadow: var(--ui-panel-shadow), 0 0 80px color-mix(in srgb, var(--ui-accent) 22%, transparent); }
+.panel.end.win { background: radial-gradient(ellipse 90% 55% at 20% 0%, color-mix(in srgb, var(--ui-accent) 16%, transparent), transparent 70%), var(--ui-gloss);
+  box-shadow: var(--ui-gloss-edge), 0 0 80px color-mix(in srgb, var(--ui-accent) 22%, transparent); }
 .end-head { display: flex; align-items: flex-start; gap: 16px; }
 .end-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .panel.end .eyebrow { color: var(--ui-muted); }
@@ -45,7 +46,7 @@
 .panel.end .reward p + p { margin-top: -8px; }
 .end-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
 @media (max-width: 1099px) { .end-tiles:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr; } }   /* four: two by two on a phone */
-.end-tile { display: flex; flex-direction: column; gap: 6px; padding: 16px 14px; border-radius: 16px; background: var(--ui-panel); color: var(--ui-coin); }
+.end-tile { display: flex; flex-direction: column; gap: 6px; padding: 16px 14px; border-radius: 16px; background: var(--ui-gloss-in); box-shadow: var(--ui-gloss-edge); color: var(--ui-coin); }
 .end-tile b { margin-bottom: 2px; font: 800 32px/1 var(--font-head); font-variant-numeric: tabular-nums; }
 .end-tile small { font: 600 13px/1.3 var(--font-body); color: var(--ui-muted); }
 .end-tile .end-sub { font: 700 12px/1.2 var(--font-head); color: var(--ui-faint); font-variant-numeric: tabular-nums; }
@@ -73,7 +74,7 @@
 .wear-note { display: flex; flex-direction: column; gap: 8px; }
 .panel .end-label { font: 800 11px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: var(--ui-faint); }
 .wear-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
-.wear-chips li { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 12px; background: var(--ui-panel); }
+.wear-chips li { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 12px; background: var(--ui-gloss-in); box-shadow: var(--ui-gloss-edge); }
 .wear-chips img, .wear-chips .no-art { flex: none; width: 34px; height: 34px; border-radius: 8px; object-fit: cover; background: var(--ui-panel-strong); }
 .wear-chips span { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .wear-chips b { font: 700 13px/1.2 var(--font-head); color: var(--ui-text); overflow-wrap: anywhere; }
