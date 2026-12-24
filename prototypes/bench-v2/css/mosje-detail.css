@@ -96,7 +96,8 @@
 /* Phone: one column, the body scrolls, the action bar stays */
 @media (max-width: 759px) {
   .panel.md, .panel.md.sm, .panel.md.few { width: calc(100vw - 16px); max-height: calc(100vh - 16px); --card: min(230px, calc((100vh - 430px) / 1.4)); }
-  .panel.md .md-main { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+  .panel.md .md-main { grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; overflow-y: auto; }
+  .panel.md :is(.md-left, .md-right, .md-act) { min-height: auto; }   /* full height each, or the attached cards slide over HP and Energy */
   .panel.md .md-cols { grid-template-columns: minmax(0, 1fr); }
   .panel.md .md-list { overflow: visible; }
   .panel.md .md-btns .btn { flex: 1 1 45%; }

@@ -95,6 +95,19 @@ test('the pop-up is glass: the board behind it colours it, and there is no grey 
   await expect(page.locator('#layer .md-foot')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });
 
+/* 24 Dec: on a phone the attached cards lay on top of the HP and Energy boxes. Each part sits under the one before it; the body scrolls. */
+test('phone: card, HP, Energy, attached cards and effects never overlap, and the last effect can be scrolled to', async ({ page }) => {
+  await openJeffrey(page);
+  const parts = await page.locator('#layer .panel.md').evaluate((el) =>
+    ['.cardwrap', '.md-now:not(.en)', '.md-now.en', '.md-att', '.md-act'].map((q) => { const r = el.querySelector(q).getBoundingClientRect(); return [q, Math.round(r.top), Math.round(r.bottom)]; }));
+  for (let i = 1; i < parts.length; i++) expect(parts[i][1], parts[i][0] + ' starts below ' + parts[i - 1][0]).toBeGreaterThanOrEqual(parts[i - 1][2]);
+  const last = page.locator('#layer .md-grp').last();
+  await last.scrollIntoViewIfNeeded();
+  const end = await last.boundingBox(), foot = await page.locator('#layer .md-foot').boundingBox();
+  expect(end.y + end.height).toBeLessThanOrEqual(foot.y + 1);
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/mosje-detail-390-end.png' });
+});
+
 test('effects sort into Attacking, Moving, Taking damage, Other', async ({ page }) => {
   await page.goto(URL);
   const groups = await page.evaluate(() => {
