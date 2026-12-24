@@ -19,6 +19,7 @@
       const heals = c.id === 'varkenspootjes' && !E.isFriend(m, ['Binti']) ? 0 : HEALS[c.id];
       if (heals) v += Math.min(heals, m.damage) / 2;
       if (heals && m.damage < 20) v -= 3;   // a Basic Energy does the same: keep the healing one
+      if (c.id === 'late-night-clicks') v += pl.discard.some((x) => E.def(x).energy === 'basic') ? 15 : -30;   // it brings a Basic Energy back: better later than for nothing
       if (c.id === 'fles-fireman' && E.isFriend(m, ['Ronald'])) v += act && B.power(s, p, m, m.energy.concat([c])) > 0 ? 40 : 0;
       const waits = (HEALS[c.id] && !(heals && m.damage >= Math.min(heals, 40))) || c.id === 'fles-fireman';
       if (waits && more <= 0 && v < 20) return;
@@ -90,7 +91,7 @@
   /* 9 Dec set buttons (sets-abilities.js): when the bot presses them. */
   B.useAbility = function (s, p, ab) {
     const pl = s.players[p];
-    if (ab.key === 'dancepad') return pl.deck.length > 6;
+    if (['dancepad', 'dikke-beat-maken', 'checklist'].indexOf(ab.key) >= 0) return pl.deck.length > 6;
     if (ab.key === 'cless-teacher' || ab.key === 'punto-banco') return pl.hand.length >= 4 && pl.deck.length > 6;
     return true;   // Tezloezoe, Lucky Pull, Homeschool: free
   };
@@ -100,6 +101,7 @@
     const per = (test, n) => all.reduce((v, m) => v + (test(m) ? (m === a ? n : n / 5) : 0), 0);
     const fp = E.FRIEND_PLACE[id];
     if (TYPE_PLACE[id]) return per((m) => E.def(m).type === TYPE_PLACE[id], E.TYPE_PLACE_N);
+    if (id === 'terras-aad') return all.reduce((v, m) => v + (E.isFriend(m, ['Aad']) ? 20 * Math.max(1, m.tools.length) * (m === a ? 1 : 0.2) : 0), 0);
     if (fp) return per((m) => E.isFriend(m, fp.who), fp.n);
     if (E.GUARD_PLACE[id]) return per((m) => E.isFriend(m, E.GUARD_PLACE[id]), E.GUARD_N);
     if (E.PLACE_FRIENDS[id]) return all.some((m) => E.isFriend(m, E.PLACE_FRIENDS[id])) ? 12 : 0;

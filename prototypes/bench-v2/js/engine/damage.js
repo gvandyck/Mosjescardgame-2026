@@ -4,15 +4,18 @@
 
   /* Attacks that roll dice: n dice, a hit is need+. per = damage per hit (Hocus Pocus, Stepchart) on top of base. */
   E.ATTACK_DICE = {
-    'Hocus Pocus': { n: 3, need: 4, per: 20 }, 'Stepchart': { n: 3, need: 4, per: 20 },
+    'Hocus Pocus': { n: 3, need: 4, per: 30 }, 'Stepchart': { n: 3, need: 4, per: 30 },
     'Full Combo': { combo: 5, n: 5, need: 4, per: 20, base: 20 }, 'Over Alle Daken': { n: 1, need: 4 }, 'Dubbel of Niks': { n: 1, need: 4 }, 'Scroll Gokken': { n: 1, need: 4 },
     'Wild Card': { n: 3, need: 4, per: 20 }, 'God Pack': { n: 3, need: 4, per: 20, base: 20, reveal: true },   // God Pack: shows cards, no dice (sets-attacks.js)
     'Drop de Beat': { n: 3, need: 4, atLeast: 2, big: 90, small: 10 }   // DJ 80/20 (Gandalf 19 Dec 2026): 2+ hits = 90, otherwise 10
   };
-  /* Two attacks share a name but not an effect (Gandalf 5 Dec 2026: keep both names): the card picks which one it is. */
-  const SAME_NAME = { 'chris-widestance/Stepchart': 'Stepchart (Widestance)' };
-  E.attackKey = (d, atk) => SAME_NAME[d.id + '/' + atk.name] || atk.name;
+  E.attackKey = (d, atk) => atk.name;   // no two attacks share a name now (the two Stepcharts did until 24 Dec 2026)
   E.diceOf = (m, atk) => E.ATTACK_DICE[E.attackKey(E.def(m), atk)];
+  /* DIE_SET: how many dice of this attack count as a 6 (the lowest ones). Draaitafels on a Gandoe: 1. Full Combo stops at a miss, so not there. */
+  E.sixes = function (s, att, dice) {
+    if (!dice || dice.combo || dice.reveal) return 0;
+    return att.tools.some((t) => t.id === 'draaitafels') && E.isFriend(att, ['Gandoe']) ? 1 : 0;
+  };
   const PETS = { 'bowie-stormey': ['Gandoe', 'Michelle'], 'viannapoes': ['Cless'], 'katten-vogels': ['Jisca', 'Alyssa'], 'mings-daggoe': ['Ming'], 'tony': ['Coert', 'Binti'] };
   const TYPE_PLACE = { gym: 'Physical', woonkamer: 'Digital', 'het-podium': 'Creative' };
   E.PETS = PETS;
@@ -23,6 +26,12 @@
   const hasTuk = (s, m) => { const o = E.findMos(s, m.uid); return !!o && E.mosjesOf(s.players[o.p]).some((x) => x.id === 'michelle-iron-tuk'); };
   /* FPS Coert's Headshot: 30 on a Mosje on their Bank, 50 while player p has a West in play (19 Dec 2026). */
   E.headshotN = (s, p) => (E.mosjesOf(s.players[p]).some((m) => E.isFriend(m, ['West'])) ? 50 : 30);
+  /* Attacks that also put damage on one of their Mosjes on de Bank: how much. The target pick, the bot and the prompt read it. */
+  E.BENCH_HIT = {
+    'Headshot': (s, p) => E.headshotN(s, p),
+    'Binti Brandt': () => 20,
+    'Flank': () => 10
+  };
   const base = (atk) => (typeof atk.damage === 'number' ? atk.damage : parseInt(atk.damage, 10) || 0);
 
   /* Damage maths for one attack, in RULES.md §7 order. opts: { hits (dice hits; undefined = preview), protector }.
@@ -32,7 +41,7 @@
     const atk = E.def(att).attacks[atkIndex], dice = E.diceOf(att, atk);
     const rolls = dice && (dice.per || dice.atLeast);
     if (rolls && (opts.hits === undefined || opts.hits === null)) {
-      const lo = calc(s, att, def, atkIndex, 0, opts), hi = calc(s, att, def, atkIndex, dice.n, opts);
+      const lo = calc(s, att, def, atkIndex, Math.min(dice.n, E.sixes(s, att, dice)), opts), hi = calc(s, att, def, atkIndex, dice.n, opts);
       /* either: one of two numbers, not a range (Drop de Beat shows "10/90"). */
       return Object.assign(lo, { total: null, range: [lo.total, hi.total], either: !!dice.atLeast, ko: lo.ko, canKo: hi.ko });
     }
@@ -52,9 +61,8 @@
     const sub = (label, n) => { parts.push([label, -n]); minus += n; };
     const owner = E.findMos(s, att.uid), pl = owner ? s.players[owner.p] : null;
     if (atk.name === 'World Record Run' && att.movedUp) add('moved up', 30);
-    if (atk.name === 'Charge!' && ad.id === 'alyssa-bulldozer' && att.damage >= 50) add('Alyssa', 20);
+    if (atk.name === 'Charge!' && ad.id === 'alyssa-bulldozer' && att.damage >= 50) add('Alyssa', 40);
     if (atk.name === 'Op Slot' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Gandoe']))) add('Gandoe in play', 20);
-    if (atk.name === 'Ironman' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Gandoe']))) add('Gandoe in play', 30);   // 19 Dec 2026
     if (atk.name === 'Zwoele Ming Power' && pl && pl.placed) add('Place played', 20);
     (att.boosts || []).forEach(([label, n]) => add(label, n));
     att.tools.forEach((t) => { if (t.id === 'koksmes') add('Koksmes', E.isFriend(att, ['Ronald']) ? 40 : 20); });
@@ -64,6 +72,8 @@
     if (s.place && TYPE_PLACE[s.place.id] === ad.type) add(E.nm(s.place), E.TYPE_PLACE_N);
     const fp = s.place && E.FRIEND_PLACE[s.place.id];   // 9 Dec 2026: De Box, Eendjes Voeren +60; Silverstone, De Daken, Obby #1 +30 (18 Dec: tripled)
     if (fp && E.isFriend(att, fp.who)) add(E.nm(s.place), fp.n);
+    if (E.placeIs(s, 'terras-aad') && E.isFriend(att, ['Aad']) && att.tools.length) add('Terras Aad', 20 * att.tools.length);
+    if (dice && !dice.reveal && hits >= dice.n && att.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(att, ['Chris'])) add('Perfect stepchart', 60);   // every die 4+
     E.setBoosts(s, att, pl, add);
     if (atk.name === 'Crescendo' && pl && pl.piecesPlayed) add('Piecies played', Math.min(40, 10 * pl.piecesPlayed));
     if (E.beats(ad.type, dd.type) && !def.tools.some((t) => t.id === 'firewall')) add('weak', 20);   // Firewall: no Weakness

@@ -1,5 +1,5 @@
 // Bench v2 reroll pop-up (Gandalf, 19 Dec 2026): "make it possible to see what effect does what so the choice to reroll
-// or not is easier to make. now i have to remember or guess". The pop-up (DJ 80/20, Draaitafels, Lucky Cóin) shows what the
+// or not is easier to make. now i have to remember or guess". The pop-up (DJ 80/20, Lucky Cóin) shows what the
 // dice are for, what they give now, and what rerolling each die could change.
 // Run: BENCH_PORT=5691 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs 'reroll-popup\.spec'   (SHOT=... / SHOT_PHONE=...)
 import { test, expect } from '@playwright/test';

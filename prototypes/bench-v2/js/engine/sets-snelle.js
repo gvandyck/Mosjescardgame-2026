@@ -4,7 +4,7 @@
   'use strict';
   const T = E.TRIGGERS, S = E.SNELLE;
   const hasFriend = (pl, who) => E.mosjesOf(pl).some((m) => E.isFriend(m, who));
-  const draws = (s, p, n, from) => { const got = E.draw(s, p, n); E.log(s, from + ': ' + s.players[p].name + ' draws ' + got + '.', { p }); };
+  const draws = E.FX.draw;
   const healActive = (s, p, n, from) => {
     const m = s.players[p].active;
     if (m) E.log(s, from + ': ' + E.nm(m) + ' heals ' + E.heal(m, n) + '.', { p });
@@ -49,13 +49,9 @@
     }
   };
 
-  /* Draaitafels (a Gandoe's attack) and Lucky Cóin (a Jeffrey's attack): after the dice of an attack are rolled. */
+  /* Lucky Cóin (a Jeffrey's attack): after the dice of an attack are rolled. */
   E.setDice = function (s, p, f) {
     if (f.kind !== 'attack') return;
-    const a = s.players[p].active;
-    if (a && a.tools.some((t) => t.id === 'draaitafels') && E.isFriend(a, ['Gandoe']) && a.draaiOn !== s.turn) {
-      s.queue.push({ type: 'reroll', player: p, dj: a.uid, src: 'draaitafels' });
-    }
     E.offerReact(s, p, 'ownDice', {});
   };
 

@@ -8,27 +8,6 @@ const JEFF = () => mos('jeffrey-strongman');   // Physical, 120 HP: no weakness 
 const atkIndex = (id: string, name: string) => E.def(id).attacks.findIndex((a: any) => a.name === name);
 
 describe('Batch 1', () => {
-  it('Draaitafels: a Gandoe’s attack dice, roll 1 again once per turn', () => {
-    let s = board({ active: mos('gandoe-cloude-wizard', ['D', 'D', 'D'], 0, ['draaitafels']) }, { active: JEFF() });
-    s = withDice([1, 1, 1], () => attack(s, atkIndex('gandoe-cloude-wizard', 'Hocus Pocus')));
-    expect(s.queue[0]).toMatchObject({ type: 'reroll', player: 0, src: 'draaitafels' });
-    s = withDice([6], () => E.apply(s, { type: 'reroll', die: 0 }));
-    expect(s.players[1].active.damage).toBe(20);
-    expect(log(s)).toMatch(/Draaitafels rolls the 1 again: 6/);
-  });
-  it('Draaitafels: not for a Piecie’s dice', () => {
-    let s = board({ active: mos('gandoe-cloude-wizard', ['D'], 50, ['draaitafels']), hand: ['kan-het'] }, { active: JEFF() });
-    s = withDice([1], () => play(s, 'kan-het', { target: s.players[0].active.uid }));
-    expect(s.queue.some((q: any) => q.src === 'draaitafels')).toBe(false);
-  });
-  it('MagicPrompt: a tool from the deck into the hand, deck shuffled', () => {
-    let s = board({ active: mos('dj-8020'), hand: ['magicprompt'], deck: ['energy-physical', 'koksmes', 'energy-creative'] }, { active: JEFF() });
-    s = play(s, 'magicprompt');
-    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'magicprompt' });
-    s = choose(s, s.queue[0].options[0]);
-    expect(s.players[0].hand.map((c: any) => c.id)).toEqual(['koksmes']);
-    expect(s.players[0].deck).toHaveLength(2);
-  });
   it('Shadowboxen: a Gandoe’s attacks +30 while attached (18 Dec: was +10)', () => {
     const s = board({ active: mos('gandoe-destroyer', ['P', 'shadowboxen']) }, { active: JEFF() });
     expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total).toBe(50);
@@ -48,27 +27,9 @@ describe('Batch 1', () => {
     expect(s.queue.length).toBe(0);
     expect(s.players[0].active.damage).toBe(20);
   });
-  it('Turblow: attach to an Aad: a tool from the deck onto him', () => {
-    let s = board({ active: mos('aad-master-key'), hand: ['turblow'], deck: ['koksmes', 'energy-physical'] }, { active: JEFF() });
-    s = E.apply(s, { type: 'attach', uid: handUid(s, 0, 'turblow'), target: s.players[0].active.uid });
-    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'turblow' });
-    s = choose(s, s.queue[0].options[0]);
-    expect(s.players[0].active.tools.map((t: any) => t.id)).toEqual(['koksmes']);
-    expect(s.players[0].active.energy.map((e: any) => e.id)).toEqual(['turblow']);
-  });
   it('Turblow can’t go onto anyone but an Aad', () => {
     const s = board({ active: mos('ronald-master-chef'), hand: ['turblow'] }, { active: JEFF() });
     expect(() => E.apply(s, { type: 'attach', uid: handUid(s, 0, 'turblow'), target: s.players[0].active.uid })).toThrow();
-  });
-  it('Terras Aad: a tool attached to an Aad costs 1 less; others pay full', () => {
-    const s = board({ active: mos('aad-master-key'), bench: [mos('ronald-master-chef')], hand: ['koksmes'] }, { active: JEFF() }, { place: { uid: 'pl', id: 'terras-aad', owner: 1 } });
-    const info = E.playInfo(s, 0, s.players[0].hand[0]);
-    expect(info.ok).toBe(true);
-    expect(info.targets).toEqual([s.players[0].active.uid]);   // no Energy: only the Aad can get it
-    const s2 = play(s, 'koksmes', { target: s.players[0].active.uid });
-    expect(s2.players[0].active.tools.map((t: any) => t.id)).toEqual(['koksmes']);
-    const none = board({ active: mos('aad-master-key'), hand: ['koksmes'] }, { active: JEFF() });
-    expect(E.playInfo(none, 0, none.players[0].hand[0]).ok).toBe(false);
   });
   it('Rugbybal: when an Alyssa attacks, 30 damage (18 Dec: was 10) on 1 of their Mosjes on de Bank', () => {
     const s = board({ active: mos('alyssa-bulldozer', ['P', 'P'], 0, ['rugbybal']) }, { active: JEFF(), bench: [mos('youri-speedrunner'), mos('binti-sharp-tongue')] });
@@ -84,19 +45,9 @@ describe('Batch 1', () => {
     const t = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-destroyer') }, place);
     expect(E.calcAttack(t, t.players[0].active, t.players[1].active, 1).total).toBe(60);
   });
-  it('Roast-boekje: the opponent discards 1 random card', () => {
-    let s = board({ active: mos('binti-sharp-tongue', ['C']), hand: ['roast-boekje'] }, { active: JEFF(), hand: ['gym', 'jensen', 'koksmes'] });
-    s = play(s, 'roast-boekje');
-    expect(s.players[1].hand).toHaveLength(2);
-    expect(s.players[1].discard).toHaveLength(1);
-  });
 });
 
 describe('Batch 2', () => {
-  it('Perfect stepchart: a Chris retreats for 0', () => {
-    const s = board({ active: mos('chris-beatmaker', ['perfect-stepchart']), bench: [JEFF()] }, { active: JEFF() });
-    expect(E.retreatInfo(s, 0)).toMatchObject({ ok: true, cost: 0 });
-  });
   it('Dancepad: once during your turn, while the Chris is Active: draw 1; not from de Bank', () => {
     let s = board({ active: mos('chris-widestance', [], 0, ['dancepad']) }, { active: JEFF() });
     const ab = E.abilities(s, 0).find((a: any) => a.key === 'dancepad');
@@ -106,11 +57,6 @@ describe('Batch 2', () => {
     expect(E.abilities(s, 0).find((a: any) => a.key === 'dancepad').ok).toBe(false);
     const bench = board({ active: JEFF(), bench: [mos('chris-widestance', [], 0, ['dancepad'])] }, { active: JEFF() });
     expect(E.abilities(bench, 0).some((a: any) => a.key === 'dancepad')).toBe(false);
-  });
-  it('Late Night clicks: attach to a Cless: draw 1', () => {
-    let s = board({ active: mos('azn-cless-wild-card'), hand: ['late-night-clicks'] }, { active: JEFF() });
-    s = E.apply(s, { type: 'attach', uid: handUid(s, 0, 'late-night-clicks'), target: s.players[0].active.uid });
-    expect(s.players[0].hand).toHaveLength(1);
   });
   it('Night Vision: look at the opponent’s hand (nothing else happens)', () => {
     let s = board({ active: mos('flightsim-coert'), hand: ['night-vision'] }, { active: JEFF(), hand: ['gym', 'jensen'] });

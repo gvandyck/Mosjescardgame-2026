@@ -9,12 +9,17 @@
     return d.energy === 'basic' ? LETTER[d.type] : 'S';
   };
 
+  /* ENERGY_DOUBLE: Turblow counts as 2 Energy (deck.json "counts"). energySyms: one symbol for each Energy it counts as. */
+  E.energyN = (inst) => E.def(inst).counts || 1;
+  E.energySyms = (energy) => energy.reduce((out, e) => out.concat(Array(E.energyN(e)).fill(E.energySym(e))), []);
+  E.energyOn = (m) => m.energy.reduce((n, e) => n + E.energyN(e), 0);
+
   /* Can these attached Energy cards pay this attack cost? Typed pips need Basic of that type;
      '*' pips take anything left over (Special Energy only ever pays '*'). */
   E.canPayAttack = function (energy, cost) {
     const basic = { P: 0, D: 0, C: 0 };
     let special = 0;
-    energy.forEach((e) => { const sym = E.energySym(e); if (sym === 'S') special++; else basic[sym]++; });
+    E.energySyms(energy).forEach((sym) => { if (sym === 'S') special++; else basic[sym]++; });
     let any = 0;
     for (const sym of cost) {
       if (sym === '*') { any++; continue; }
@@ -29,16 +34,22 @@
     const pl = s.players[p];
     const mosjes = scope === 'active' ? (pl.active ? [pl.active] : []) : E.mosjesOf(pl);
     const out = [];
-    mosjes.forEach((m) => m.energy.forEach((e) => out.push({ uid: e.uid, sym: E.energySym(e), mosUid: m.uid, mosName: E.nm(m) })));
+    mosjes.forEach((m) => m.energy.forEach((e) => out.push({ uid: e.uid, sym: E.energySym(e), n: E.energyN(e), mosUid: m.uid, mosName: E.nm(m) })));
     return out;
   };
 
-  /* Check and pay: discard exactly n attached Energy (by uid) from the allowed scope. */
+  /* Do these cards (payOptions) pay n: enough, and not one card more than it takes. A Turblow may pay a cost of 1. */
+  E.paysExactly = function (opts, n) {
+    const sum = opts.reduce((k, o) => k + o.n, 0);
+    return sum >= n && opts.every((o) => sum - o.n < n);
+  };
+
+  /* Check and pay: discard n attached Energy (by uid) from the allowed scope. */
   E.pay = function (s, p, uids, n, scope) {
     uids = uids || [];
     const opts = E.payOptions(s, p, scope);
-    if (uids.length !== n) {
-      if (opts.length === n) uids = opts.map((o) => o.uid); // only one way to pay: pay it automatically
+    if (uids.length !== new Set(uids).size || !E.paysExactly(opts.filter((o) => uids.indexOf(o.uid) >= 0), n)) {
+      if (E.paysExactly(opts, n)) uids = opts.map((o) => o.uid); // only one way to pay: pay it automatically
       else throw new Error('Pay exactly ' + n + ' Energy');
     }
     const pl = s.players[p];
@@ -61,7 +72,7 @@
   /* Ronnie's Kitchen: a Special Energy that removes damage removes 30 more. Ronald's Fles Fireman: a Ronald's attacks +60 this turn.
      Coert's Bong does nothing on attach (its −40 is in the damage maths). */
   E.specialOnAttach = function (s, p, energyInst, mos) {
-    if (E.setEnergyOnAttach && E.setEnergyOnAttach(s, p, energyInst, mos)) return 0;   // Turblow, Late Night clicks (sets-abilities.js)
+    if (E.setEnergyOnAttach && E.setEnergyOnAttach(s, p, energyInst, mos)) return 0;   // Late Night clicks (sets-abilities.js)
     if (energyInst.id === 'fles-fireman' && E.isFriend(mos, ['Ronald'])) {
       mos.boosts.push(['Fles Fireman', 60]);
       E.log(s, "Ronald's Fles Fireman: " + E.nm(mos) + "'s attacks do +60 this turn.", { p });

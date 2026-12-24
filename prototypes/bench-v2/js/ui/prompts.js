@@ -70,14 +70,13 @@
     'sleuteltje-mosje': ['Sleuteltje Bijmaken', 'Pick the Mosje that gets the tool.'],
     stepchart: ['Stepchart', 'The top 3 cards of your deck. Pick the one to put on top.'],
     stepchart2: ['Stepchart', 'Pick the card to put second.'],
-    magicprompt: ['MagicPrompt', 'Pick a tool from your deck. It goes into your hand.'],
+    magicprompt: ['MagicPrompt', 'Pick a card from your deck. It goes into your hand. They don’t see which one.'],
     'dikke-jonko': ['Dikke Jonko', 'Pick an Affoe from your deck. It goes into your hand.'],
     affoe: ['Affoe', 'Pick a Straffoe from your deck. It goes into your hand.'],
     'zwoele-ming-power': ['Zwoele Ming Power', 'Pick a Place from your deck. It goes into your hand.'],
     'night-vision': ['Night Vision', 'Their hand.'],
     minimap: ['Minimap', 'The top 3 cards of your deck. Pick the one to put on top.'],
     minimap2: ['Minimap', 'Pick the card to put second.'],
-    turblow: ['Turblow', 'Pick a tool from your deck. It goes onto your Aad.'],
     teacher: ['Cless, The Teacher', 'You may discard 1 card from your hand. If you do, draw 1.'],
     punto: ['Punto Banco', 'You may discard 1 card from your hand. If you do, draw 1.'],
     luckypull: ['Lucky Pull', 'The top card of your deck. A Mosje or Special Energy may go into your hand.'],
@@ -91,7 +90,7 @@
       return '<button class="pickbtn' + (ok ? '' : ' dim') + '" data-do="pick" data-uid="' + c.uid + '"' + (ok ? '' : ' disabled') + '>' + UI.card(c, '110px') + '</button>';
     }).join('');
     const none = q.optional ? '<div class="row"><button class="btn ' + (q.options.length ? 'ghost' : 'primary') + '" data-do="none">' + (q.options.length ? 'Pick nothing' : 'OK') + '</button></div>' : '';
-    UI.openSheet('<h2>' + esc(title) + '</h2><p>' + esc(text) + '</p><div class="picks">' + picks + '</div>' + none, {
+    UI.openSheet('<h2>' + esc(title) + '</h2><p>' + esc(text) + '</p><div class="picks' + (cards.length > 6 ? ' many' : '') + '">' + picks + '</div>' + none, {
       pick: (el) => { UI.closeSheet(); UI.dispatch({ type: 'choose', uid: el.dataset.uid }); },
       none: () => { UI.closeSheet(); UI.dispatch({ type: 'choose', uid: null }); }
     }, { dismiss: false, kind: 'queue' });

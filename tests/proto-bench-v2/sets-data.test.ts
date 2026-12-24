@@ -10,19 +10,19 @@ const card = (id: string) => deck.cards.find((c: any) => c.id === id);
 /* id: [kind, subtype or energy, cost, onlyFriend / playWith, text]. Texts word for word from the plan. */
 const T = 'Tool · Gear';
 const CARDS: Record<string, any[]> = {
-  'draaitafels': ['piecie', T, 1, 'Gandoe', 'Attach to a Gandoe. Once during your turn, when his attack rolls dice, you may roll 1 of those dice again.'],
-  'magicprompt': ['piecie', 'Gear', 0, 'Gandoe', 'Play only with a Gandoe in play. Search your deck for a tool, show it and put it into your hand. Shuffle your deck.'],
+  'draaitafels': ['piecie', T, 1, 'Gandoe', 'Attach to a Gandoe. When his attack rolls dice: 1 of those dice counts as a 6.'],
+  'magicprompt': ['piecie', 'Gear', 1, 'Gandoe', 'Play only with a Gandoe in play. Search your deck for a card and put it into your hand. Shuffle your deck.'],
   'shadowboxen': ['energy', 'special', undefined, 'Gandoe', 'Attach only to a Gandoe. While this is attached to him: his attacks do +30.'],
   'knijpkat': ['piecie', T, 1, 'Michelle', 'Attach to a Michelle. At the end of your turn, remove 30 damage from her.'],
   'thuiszorg': ['snelle', undefined, 1, null, "Your opponent's turn, after one of your Michelles takes damage from an attack: remove 60 damage from her."],
-  'turblow': ['energy', 'special', undefined, 'Aad', 'Attach only to an Aad. When you attach this: search your deck for a tool and attach it to him. Shuffle your deck.'],
-  'terras-aad': ['place', undefined, undefined, null, 'Tools that players attach to an Aad cost 1 less Energy.'],
+  'turblow': ['energy', 'special', undefined, 'Aad', 'Attach only to an Aad. This counts as 2 Energy.'],
+  'terras-aad': ['place', undefined, undefined, null, 'Attacks by an Aad do +20 for each tool attached to him.'],
   'rugbybal': ['piecie', T, 1, 'Alyssa', "Attach to an Alyssa. When she attacks, also put 30 damage on 1 of your opponent's Mosjes on de Bank."],
   'rugby-training': ['place', undefined, undefined, null, 'An Alyssa takes 30 less damage from attacks.'],
-  'roast-boekje': ['piecie', 'Trick', 1, 'Binti', 'Play only with a Binti in play. Your opponent discards 1 random card from their hand.'],
-  'perfect-stepchart': ['energy', 'special', undefined, 'Chris', 'Attach only to a Chris. While this is attached to him: his retreat costs 0.'],
+  'roast-boekje': ['piecie', 'Trick', 1, 'Binti', 'Play only with a Binti in play. Your opponent discards 2 random cards from their hand.'],
+  'perfect-stepchart': ['energy', 'special', undefined, 'Chris', 'Attach only to a Chris. While this is attached to him: if every die in his attack roll is 4+, that attack does +60.'],
   'dancepad': ['piecie', T, 1, 'Chris', 'Attach to a Chris. Once during your turn, while he is your Active: draw 1.'],
-  'late-night-clicks': ['energy', 'special', undefined, 'Cless', 'Attach only to a Cless. When you attach this: draw 1.'],
+  'late-night-clicks': ['energy', 'special', undefined, 'Cless', 'Attach only to a Cless. When you attach this: attach 1 Basic Energy from your discard pile to him.'],
   'night-vision': ['piecie', 'Gear', 0, 'Coert', "Play only with a Coert in play. Look at your opponent's hand."],
   'de-cockpit': ['place', undefined, undefined, null, 'A Coert takes 30 less damage from attacks.'],
   'jeffreys-plates': ['piecie', T, 1, 'Jeffrey', "Attach to a Jeffrey. His attacks do +60. He can't attack during the turn you attach this."],
@@ -120,7 +120,8 @@ describe('Sets plan (9 Dec): the cards', () => {
   it('every new card has a price group: Mosjes rare, cost 0 Common, cost 1 Uncommon, Places and Special Energy Uncommon', () => {
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
     Object.keys(MOSJES).forEach((id) => expect(packs.rarity[id]).toBe('rare'));
-    Object.keys(CARDS).forEach((id) => {
+    const KEPT = ['magicprompt'];   // the kits of 24 Dec changed its cost, not its price group
+    Object.keys(CARDS).filter((id) => !KEPT.includes(id)).forEach((id) => {
       const c = card(id), want = c.kind === 'place' || c.kind === 'energy' ? 'uncommon' : ['common', 'uncommon', 'rare'][c.cost];
       expect(packs.rarity[id], id).toBe(want);
     });

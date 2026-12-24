@@ -37,10 +37,11 @@ test.describe('Mosje detail, desktop 1920x1080', () => {
     await expect(panel.locator('.md-left .md-now .big')).toHaveText('80HP');
     /* One box for HP and Energy; what the attached cards already show is not in it (Gandalf, 24 Dec: "maybe fuse them?"). */
     await expect(panel.locator('.md-now')).toHaveCount(1);
-    await expect(panel.locator('.md-now p')).toHaveText(['40 damage', 'Energy for Opdrukken, Deadlift']);
+    await expect(panel.locator('.md-now p')).toHaveText(['40 damage', '2x Physical Energy, 1x Ronald Kip', 'Enough for Opdrukken, Deadlift']);
+    await expect(panel.locator('.md-now .pips')).toHaveCount(0);   // in words, once: no icons (Gandalf, 24 Dec)
     expect((await panel.locator('.md-now').boundingBox()).height).toBeLessThanOrEqual(110);
     await expect(panel.locator('.md-att h2')).toContainText('Attached to Jeffrey');
-    await expect(panel.locator('.md-att h2')).toContainText('3 Energy');
+    await expect(panel.locator('.md-att h2')).not.toContainText('Energy');   // the box and the cards already say it
     await expect(panel.locator('.md-pick')).toHaveCount(4);
     await expect(panel.locator('.md-grp h3', { hasText: 'Taking damage' })).toBeVisible();
     await expect(panel.locator('.md-line', { hasText: 'Takes 20 less damage from attacks' })).toBeVisible();
@@ -194,4 +195,18 @@ test('effects sort into Attacking, Moving, Taking damage, Other', async ({ page 
     };
   });
   expect(groups).toEqual({ attack: 'Attacking', cantAttack: 'Attacking', retreat: 'Moving', taking: 'Taking damage', noDamage: 'Taking damage', other: 'Other' });
+});
+
+/* Gandalf, 24 Dec: "remove the icons, have it say '1x Physical Energy' (or Digital etc) instead". */
+test('Energy in words: counted per kind, also with none', async ({ page }) => {
+  await page.goto(URL);
+  const of = (ids) => page.evaluate((ids) => {
+    const E = window.__bench.E, m = E.toPlay({ uid: 'q1', id: 'jeffrey-strongman' });
+    m.energy = ids.map((id, i) => ({ uid: 'e' + i, id }));
+    const el = document.createElement('div'); el.innerHTML = window.UI.mosjeNow(null, m);
+    return Array.from(el.querySelectorAll('p')).map((p) => p.textContent.replace(/\u00a0/g, ' '));
+  }, ids);
+  expect(await of(['energy-creative', 'energy-creative'])).toEqual(['2x Creative Energy']);
+  expect(await of(['energy-digital', 'energy-physical', 'energy-digital'])).toEqual(['2x Digital Energy, 1x Physical Energy', 'Enough for Opdrukken, Deadlift']);
+  expect(await of([])).toEqual(['No Energy']);
 });

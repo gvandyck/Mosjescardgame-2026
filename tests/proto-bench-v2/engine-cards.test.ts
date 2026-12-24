@@ -6,8 +6,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
-const FILES = ['js/deck.js', 'js/engine/core.js', 'js/engine/setup.js', 'js/engine/costs.js', 'js/engine/damage.js',
-  'js/engine/legal.js', 'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/attack-2.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js', 'js/engine/piecies-3.js', 'js/engine/piecies-4.js', 'js/engine/substance-ticks.js', 'js/engine/sets.js', 'js/engine/sets-snelle.js', 'js/engine/sets-attacks.js', 'js/engine/sets-piecies.js', 'js/engine/sets-abilities.js',
+const FILES = ['js/deck.js', 'js/engine/core.js', 'js/engine/effects-lib.js', 'js/engine/setup.js', 'js/engine/costs.js', 'js/engine/damage.js',
+  'js/engine/legal.js', 'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/attack-2.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js', 'js/engine/piecies-3.js', 'js/engine/piecies-4.js', 'js/engine/substance-ticks.js', 'js/engine/sets.js', 'js/engine/sets-snelle.js', 'js/engine/sets-attacks.js', 'js/engine/sets-piecies.js', 'js/engine/sets-abilities.js', 'js/engine/mosje-abilities.js',
   'js/engine/effects.js', 'js/bot-value.js', 'js/bot-boosts.js', 'js/bot-tools.js', 'js/bot.js', 'js/bot-answers.js', 'js/bot-piecies.js'];
 const ctx: any = vm.createContext({ console, Date, Math, JSON });
 ctx.globalThis = ctx;
@@ -84,17 +84,17 @@ describe('New Mosjes', () => {
   it('FPS Coert: Headshot puts 30 on a Benched Mosje; Zo is Natuur stops it', () => {
     const b = () => board({ active: mos('fps-coert', ['D', 'D']) }, { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner')] });
     expect(attack(b(), 0).players[1].bench[0].damage).toBe(30);
-    expect(attack(b(), 0).players[1].active.damage).toBe(0);
+    expect(attack(b(), 0).players[1].active.damage).toBe(20);
     const z = b(); z.place = { uid: 'z', id: 'zo-is-natuur', owner: 1 };
     expect(attack(z, 0).players[1].bench[0].damage).toBe(0);
   });
-  it('Binti: Binti Brandt does 40 and puts exactly 5 on a Benched Mosje, which counts for a later Knock Out', () => {
-    const s = attack(board({ active: mos('binti-sharp-tongue', ['C', 'C']) }, { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner', [], 60)] }), 0);
+  it('Binti: Binti Brandt does 40 and puts exactly 20 on a Benched Mosje, which counts for a later Knock Out', () => {
+    const s = attack(board({ active: mos('binti-sharp-tongue', ['C', 'C']) }, { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner', [], 40)] }), 0);
     expect(s.players[1].active.damage).toBe(60);   // 40 + 20 weakness
-    expect(s.players[1].bench[0].damage).toBe(65);   // 60 + 5 of 70 HP
-    expect(E.hpLeft(s.players[1].bench[0])).toBe(5);
-    const k = attack(board({ active: mos('binti-sharp-tongue', ['C', 'C']) }, { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner', [], 65)] }), 0);
-    expect(k.players[1].bench).toHaveLength(0);   // 65 + 5 = 70: Knocked Out
+    expect(s.players[1].bench[0].damage).toBe(60);   // 40 + 20 of 70 HP
+    expect(E.hpLeft(s.players[1].bench[0])).toBe(10);
+    const k = attack(board({ active: mos('binti-sharp-tongue', ['C', 'C']) }, { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner', [], 50)] }), 0);
+    expect(k.players[1].bench).toHaveLength(0);   // 50 + 20 = 70: Knocked Out
     expect(k.players[0].ko).toHaveLength(1);
   });
   it('Cless, The Grinder: Hoogste Level 90; Jeffrey, The Maple: Bossen 80; both discard 1 Energy from themselves (20 Dec)', () => {
@@ -108,23 +108,16 @@ describe('New Mosjes', () => {
     expect(s.players[1].active.damage).toBe(80);
     expect(s.players[0].active.energy).toHaveLength(2);
   });
-  it('Flightsim Coert, Chris: draw 2; Butter Landing heals 20 on one of your Mosjes (20 Dec)', () => {
-    expect(attack(board({ active: mos('flightsim-coert', ['D']) }, { active: mos('jeffrey-strongman') }), 0).players[0].hand).toHaveLength(2);
-    expect(attack(board({ active: mos('chris-beatmaker', ['C']) }, { active: mos('jeffrey-strongman') }), 0).players[0].hand).toHaveLength(2);
-    const s = attack(board({ active: mos('flightsim-coert', ['D', 'D', 'D'], 30) }, { active: mos('jeffrey-strongman') }), 1);
+  it('Flightsim Coert: Butter Landing heals 20 on one of your Mosjes (20 Dec)', () => {
+    const s = attack(board({ active: mos('flightsim-coert', ['D', 'D', 'D'], 30) }, { active: mos('jeffrey-strongman') }), 0);
     expect(s.players[0].active.damage).toBe(10);
     const b = board({ active: mos('flightsim-coert', ['D', 'D', 'D'], 30), bench: [mos('youri-speedrunner', [], 40)] }, { active: mos('jeffrey-strongman') });
-    expect(E.attackInfo(b, 0)[1].needs).toBe('ownAny');
-    const t = attack(b, 1, { target: b.players[0].bench[0].uid });
+    expect(E.attackInfo(b, 0)[0].needs).toBe('ownAny');
+    const t = attack(b, 0, { target: b.players[0].bench[0].uid });
     expect(t.players[0].bench[0].damage).toBe(20);   // the picked Bench Mosje heals
     expect(t.players[0].active.damage).toBe(30);     // not Coert
-    const auto = attack(board({ active: mos('flightsim-coert', ['D', 'D', 'D'], 10), bench: [mos('youri-speedrunner', [], 40)] }, { active: mos('jeffrey-strongman') }), 1);
+    const auto = attack(board({ active: mos('flightsim-coert', ['D', 'D', 'D'], 10), bench: [mos('youri-speedrunner', [], 40)] }, { active: mos('jeffrey-strongman') }), 0);
     expect(auto.players[0].bench[0].damage).toBe(20);   // no pick: the most hurt one
-  });
-  it('Chris: Stepchart does 20 per 4+ on 3 dice', () => {
-    const b = board({ active: mos('chris-beatmaker', ['C', 'C', 'C']) }, { active: mos('jeffrey-strongman') });
-    const s = withDice([4, 6, 1], () => attack(b, 1));
-    expect(s.players[1].active.damage).toBe(40 + 20);   // 2 hits, + Creative beats Physical
   });
   it('Jeffrey, The Silent Gambler: Bluf shows their hand; Dubbel of Niks on a 4+ discards their Energy', () => {
     let s = attack(board({ active: mos('jeffrey-silent-gambler', ['C']) }, { active: mos('jeffrey-strongman'), hand: ['gym', 'kleine-taks'] }), 0);
@@ -188,7 +181,7 @@ describe('New Mosjes', () => {
       expect(x.queue[0]).toMatchObject({ type: 'reroll', player: 0 });
       return E.apply(x, { type: 'reroll', die: 0 });
     });
-    expect(s.players[1].active.damage).toBe(20);
+    expect(s.players[1].active.damage).toBe(30);
   });
   it('Jeffrey, The Maple: Scroll Gokken does 20 damage, hit or miss, and still rolls for +30 next turn (Gandalf, 24 Dec)', () => {
     const foe = () => ({ active: mos('jeffrey-strongman') });
@@ -460,80 +453,42 @@ describe('Draft Mosjes of 5 Dec 2026: Aad, The Master Key and Chris, Widestance'
     const s = board({ active: mos('gandoe-cloude-wizard', ['D', 'D']) }, { active: mos('aad-master-key') });
     expect(E.attackInfo(s, 0)[0].calc.parts.map((x: any) => x[0])).toContain('weak');
   });
-  it('Sleuteltje Bijmaken: a tool from the deck onto the Mosje you pick, deck shuffled', () => {
-    let s = board({ active: mos('aad-master-key', ['C']), bench: [mos('jeffrey-strongman')], deck: ['energy-physical', 'dumbbells', 'energy-physical', 'koksmes'] },
-      { active: mos('jeffrey-strongman') });
-    s = attack(s, 0);
-    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'sleuteltje', player: 0 });
-    expect(s.queue[0].options.map((u: string) => s.players[0].deck.find((c: any) => c.uid === u).id).sort()).toEqual(['dumbbells', 'koksmes']);
-    const db = s.players[0].deck.find((c: any) => c.id === 'dumbbells').uid, bench = s.players[0].bench[0].uid;
-    s = choose(s, db);
-    expect(s.queue[0]).toMatchObject({ kind: 'sleuteltje-mosje', options: [s.players[0].active.uid, bench] });
-    s = choose(s, bench);
-    expect(s.players[0].bench[0].tools.map((x: any) => x.id)).toEqual(['dumbbells']);
-    expect(s.players[0].deck).toHaveLength(3);
-    expect(s.current).toBe(1);
-  });
-  it('Sleuteltje Bijmaken with no tool in the deck just shuffles and ends the turn', () => {
-    const s = attack(board({ active: mos('aad-master-key', ['C']) }, { active: mos('jeffrey-strongman') }), 0);
-    expect(s.queue).toHaveLength(0);
-    expect(s.current).toBe(1);
-  });
   it('Op Slot: 50, +20 with a Gandoe in play; no Snelle for them until the end of your next turn', () => {
     const plain = board({ active: mos('aad-master-key', ['C', 'C', 'C']) }, { active: mos('dj-8020') });   // Creative: no weakness
-    expect(E.attackInfo(plain, 0)[1].calc.total).toBe(50);
+    expect(E.attackInfo(plain, 0)[0].calc.total).toBe(50);
     const g = board({ active: mos('aad-master-key', ['C', 'C', 'C']), bench: [mos('gandoe-destroyer')] }, { active: mos('dj-8020') });
-    expect(E.attackInfo(g, 0)[1].calc.total).toBe(70);
+    expect(E.attackInfo(g, 0)[0].calc.total).toBe(70);
     let s = board({ active: mos('aad-master-key', ['C', 'C', 'C']) }, { active: mos('jeffrey-strongman', ['P']), bench: [mos('youri-speedrunner')], hand: ['protector'] });
-    s = attack(s, 1);                                   // they could answer Op Slot itself with The Protector: pass
+    s = attack(s, 0);                                   // they could answer Op Slot itself with The Protector: pass
     if (s.queue.length) s = pass(s);
     expect(s.players[1].noSnelleUntil).toBe(5);
     expect(s.current).toBe(1);
     s = E.apply(s, { type: 'endTurn' });                // our next turn (5): no Snelle offered against our attack
-    s = attack(s, 0);
-    expect(s.queue.filter((q: any) => q.type === 'react')).toHaveLength(0);
+    expect(attack(s, 0).queue.filter((q: any) => q.type === 'react')).toHaveLength(0);
     s = E.apply(s, { type: 'endTurn' });
     s = E.apply(s, { type: 'endTurn' });                // turn 7: the lock is over
     expect(E.offerReact(E.clone(s), 1, 'attack', {})).toBe(true);
   });
-  it('Stepchart (Widestance): no dice; you put the top 3 back in the order you pick', () => {
-    let s = board({ active: mos('chris-widestance', ['P']), deck: ['energy-physical', 'dumbbells', 'koksmes', 'mouse'] }, { active: mos('jeffrey-strongman') });
-    const [a, b, c] = s.players[0].deck.map((x: any) => x.uid);
-    s = attack(s, 0);
-    expect(s.flow ? s.flow.dice : undefined).toBeUndefined();
-    expect(s.queue[0]).toMatchObject({ kind: 'stepchart', options: [a, b, c] });
-    s = choose(s, c);
-    expect(s.queue[0]).toMatchObject({ kind: 'stepchart2', options: [a, b] });
-    s = choose(s, b);
-    expect(s.players[0].deck.map((x: any) => x.id)).toEqual(['koksmes', 'dumbbells', 'energy-physical', 'mouse']);
-    expect(s.players[1].active.damage).toBe(0);
-    expect(s.current).toBe(1);
-  });
-  it('Chris, The Beatmaker keeps his own Stepchart: 3 dice, 20 for each 4+', () => {
-    const b = board({ active: mos('chris-beatmaker', ['C', 'C', 'C']) }, { active: mos('dj-8020') });
-    const s = withDice([4, 6, 1], () => attack(b, 1));
-    expect(s.players[1].active.damage).toBe(40);
-  });
   it('Full Combo (6 Dec): 20, +20 for each 4+, up to 5 rolls, stop at the first 3 or lower', () => {
-    const go = (dice: number[]) => { const b = board({ active: mos('chris-widestance', ['P', 'P']) }, { active: mos('jeffrey-strongman') }); return withDice(dice, () => attack(b, 1)); };
+    const go = (dice: number[]) => { const b = board({ active: mos('chris-widestance', ['P', 'P']) }, { active: mos('jeffrey-strongman') }); return withDice(dice, () => attack(b, 0)); };
     expect(go([5, 6, 4, 2, 6]).players[1].active.damage).toBe(80);
     expect(go([3, 6]).players[1].active.damage).toBe(20);              // never nothing
     const max = go([6, 6, 6, 6, 6, 6, 6]);                              // 5 rolls at most: 20 + 5 × 20 = 120 knocks Jeffrey out
     expect(max.players[1].active).toBeNull();
     const b = board({ active: mos('chris-widestance', ['P', 'P']) }, { active: mos('jeffrey-strongman') });
-    expect(E.calcAttack(b, b.players[0].active, b.players[1].active, 1, { hits: 5 }).total).toBe(120);
+    expect(E.calcAttack(b, b.players[0].active, b.players[1].active, 0, { hits: 5 }).total).toBe(120);
     expect(max.log.map((l: any) => l.text).join(' | ')).toMatch(/Full Combo dice: 6 · 6 · 6 · 6 · 6\./);
   });
   it('Full Combo with Je Weet Niet: the whole combo is rolled again', () => {
     let s = board({ active: mos('chris-widestance', ['P', 'P']) }, { active: mos('jeffrey-strongman'), hand: ['je-weet-niet'] });
-    s = withDice([6, 6, 6, 1], () => attack(s, 1));
+    s = withDice([6, 6, 6, 1], () => attack(s, 0));
     expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'dice' });
     s = withDice([4, 2], () => E.apply(s, { type: 'respond', use: 'je-weet-niet', pay: [] }));
     expect(s.players[1].active.damage).toBe(40);
   });
   it('Full Combo with DJ 80/20: only the last die can be rolled again; on a 4+ the combo goes on', () => {
     let s = board({ active: mos('chris-widestance', ['P', 'P']), bench: [mos('dj-8020')] }, { active: mos('jeffrey-strongman') });
-    s = withDice([5, 2], () => attack(s, 1));
+    s = withDice([5, 2], () => attack(s, 0));
     expect(s.queue[0]).toMatchObject({ type: 'reroll' });
     expect(() => E.apply(s, { type: 'reroll', die: 0 })).toThrow(/last die/);
     s = withDice([6, 4, 1], () => E.apply(s, { type: 'reroll', die: 1 }));
@@ -791,7 +746,7 @@ describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
     s.players[0].active.energy.push(inst('energy-digital'));
     s = play(s, 'dubbele-dosis', { pay: [s.players[0].active.energy[3].uid] });
     expect(can({ ...s, players: [{ ...s.players[0], hand: [inst('dubbele-dosis')] }, s.players[1]] }, 0, 'dubbele-dosis').ok).toBe(false);
-    expect(total(s)).toBe(plain + 60);
+    expect(total(s)).toBe(plain + 90);
     expect(s.players[0].dosisOn).toBe(3);            // `total` worked on a copy
   });
   it('Dubbele Dosis does nothing for Full Combo, and needs a dice attack', () => {

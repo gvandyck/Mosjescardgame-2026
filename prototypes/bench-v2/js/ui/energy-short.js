@@ -6,7 +6,7 @@
   const TYPE = { P: 'Physical', D: 'Digital', C: 'Creative' };
 
   UI.energyShort = function (energy, cost) {
-    const have = energy.map(E.energySym), count = (list, sym) => list.filter((x) => x === sym).length;
+    const have = E.energySyms(energy), count = (list, sym) => list.filter((x) => x === sym).length;
     const missing = Object.keys(TYPE).map((sym) => [TYPE[sym], Math.max(0, count(cost, sym) - count(have, sym))]).filter(([, n]) => n);
     const typed = missing.reduce((n, [, k]) => n + k, 0), paid = cost.length - count(cost, '*') - typed;
     const total = typed + Math.max(0, count(cost, '*') - (have.length - paid));

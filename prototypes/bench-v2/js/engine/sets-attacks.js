@@ -2,7 +2,7 @@
    Damage maths for Wild Card, God Pack, Crescendo and FPS West's ability: damage.js and sets.js. */
 (function (E) {
   'use strict';
-  const draws = (s, p, n, from) => { const got = E.draw(s, p, n); E.log(s, from + ': ' + s.players[p].name + ' draws ' + got + '.', { p }); };
+  const draws = E.FX.draw;
 
   Object.assign(E.ATTACK_EXTRA, {
     'Tot De Ochtend'(s, p, f, att) { if (E.putDamage(s, att, 10, p)) E.log(s, E.nm(att) + ' takes 10 damage from her own Tot De Ochtend.', { p }); },
@@ -14,10 +14,6 @@
       if (!def) return;
       def.oleOn = s.turn + 1;
       E.log(s, '¡Olé!: ' + E.nm(def) + ' can’t attack during ' + s.players[E.other(p)].name + '’s next turn.', { p });
-    },
-    'Flank'(s, p, f) {
-      const bench = s.players[E.other(p)].bench, t = bench.find((m) => m.uid === f.target) || bench[0];
-      if (t && E.putDamage(s, t, 10, p)) E.log(s, E.nm(t) + ' (de Bank) takes 10 damage.', { p });
     }
   });
 

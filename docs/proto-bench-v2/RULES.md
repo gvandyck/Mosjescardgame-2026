@@ -25,7 +25,7 @@ Knock Out **3** of your opponent's Mosjes. You also win if your opponent's Activ
    - **Attach 1 Energy** from your hand to one of your Mosjes (Active or Bench). Once per turn.
    - **Bench Mosjes** from your hand (free), as long as there's room.
    - **Play Piecies**: pay the cost (section 6), do the effect, discard the card. Tools stay attached.
-   - **Play 1 Place** (free). Only while no Place is in play: not over your opponent's Place and not over your own (Gandalf, 24 Dec 2026). A Place stays until a card destroys it (Slecht Gezet); it then goes to its owner's discard pile.
+   - **Play 1 Place** (free). Only while no Place is in play: not over your opponent's Place and not over your own, unless the new Place's own effect says it replaces one (Gandalf, 24 Dec 2026; no card says that yet). A Place stays until a card destroys it (Slecht Gezet); it then goes to its owner's discard pile.
    - **Retreat** once: discard Energy from your Active equal to its Retreat cost, then swap it with a benched Mosje. Damage and tools stay on both.
    - Use **Abilities**.
 3. **Attack** with your Active (optional). **Attacking ends your turn.**
@@ -36,6 +36,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 ## 5. Energy
 - **Basic Energy:** Physical, Digital, Creative. No limit per deck.
 - **Special Energy** (the friends' favourites) **counts as 1 Energy, but only pays the "any" part of a cost.** The typed part needs Basic Energy of that type. Some do something extra when attached, and their friends get more. Deck limit is printed on the card (Kannetje Melk max 4, other Specials max 2).
+- **Turblow counts as 2 Energy** (24 Dec 2026): for attacks (only the "any" part), Piecie and Snelle costs, and retreat. It is still 1 card: "discard 1 Energy" takes the whole card, and paying a cost of 1 with it wastes the rest.
 - **Attack costs** are printed as pips: `P` `D` `C` = 1 Basic Energy of that type; a white pip = any Energy. Example: Deadlift `P * *` needs 1 Physical + any 2. **Nothing is spent when you attack.**
 - Energy stays attached until it's paid away (Piecie or Snelle costs, retreat) or the Mosje leaves play.
 - Energy doesn't count toward the tool limit.
@@ -83,16 +84,23 @@ The **first player can't attack on their first turn** (they can still attach Ene
 
 ## 10. Abilities
 - **Jeffrey:** can hold 3 tools (always on).
-- **Michelle, Iron Tuk:** she and your Gandoes (DJ 80/20 too) take 10 less damage from attacks while she is in play, Active or on de Bank; two Iron Tuks still give 10, not 20 (19 Dec 2026). Her Ironman does +30 while you have a Gandoe in play.
-- **Alyssa:** while she has 50+ damage, Charge! does +20 (always on).
+- **Michelle, Iron Tuk:** she and your Gandoes (DJ 80/20 too) take 10 less damage from attacks while she is in play, Active or on de Bank; two Iron Tuks still give 10, not 20 (19 Dec 2026). Her Ironman is a plain 50 since the kits of 24 Dec 2026.
+- **Alyssa:** while she has 50+ damage, Charge! does +40 (always on).
 - **Youri:** once during your turn, while he's on your Bench: draw 1 (a button on his tile).
 - **Tuk, The Healing Spirit (24 Dec 2026):** Kattenknuffel, once during your turn, Active or on de Bank: pick one of your Mosjes (Tuk too) and roll 1 die. 1–3: remove 10 damage. 4+: remove 30.
 - **FPS West + FPS Coert (19 Dec 2026):** FPS West's attacks do +30 while you have a Coert in play (was +10); FPS Coert's Headshot puts 50 instead of 30 while you have a West in play.
+
+- **Aad, The Master Key (24 Dec 2026):** Sleuteltje Bijmaken, once during your turn, Active or on de Bank: search your deck for a tool and attach it to one of your Mosjes.
+- **Chris, The Beatmaker (24 Dec 2026):** Dikke Beat Maken, once during your turn, Active or on de Bank: roll 1 die, 4+ draws 1.
+- **Chris, Widestance (24 Dec 2026):** Stepchart, once during your turn, Active or on de Bank: look at the top 3 cards of your deck and put them back in any order.
+- **Flightsim Coert (24 Dec 2026):** Checklist, once during your turn, Active or on de Bank: draw 1.
 
 ## 11. Places in this deck
 - **Gym:** attacks by Physical Mosjes do +30.
 - **Arcade:** once during each player's turn, they may retreat a Digital Mosje for free.
 - **Bank Chilling:** at the end of each turn, remove 30 damage from every Benched Mosje (both players).
+
+- **Terras Aad (24 Dec 2026):** attacks by an Aad do +20 for each tool attached to him.
 
 ## 12. Why these rules (fixes from the first Bench playtest)
 | Problem seen | Fix in v2 |

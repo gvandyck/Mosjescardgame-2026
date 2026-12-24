@@ -45,8 +45,7 @@
 
   /* Which attack needs a target: oppBench = one of theirs on de Bank, ownBench = one of yours on de Bank,
      ownAny = any of your Mosjes, the attacker too (the heal attacks, Gandalf 20 Dec). */
-  const NEEDS = { 'Binti Brandt': 'oppBench', 'Headshot': 'oppBench', 'Aloha Tech Support': 'ownBench', 'Muurtje Over': 'ownBench', 'Flank': 'oppBench',
-    'Butter Landing': 'ownAny' };
+  const NEEDS = { 'Aloha Tech Support': 'ownBench', 'Muurtje Over': 'ownBench', 'Butter Landing': 'ownAny' };
 
   /* The Active's attacks with legality and a damage preview. */
   E.attackInfo = function (s, p) {
@@ -65,7 +64,7 @@
       else if (pl.active.lock && pl.active.lock.name === atk.name && pl.active.lock.turn === s.turn) reason = 'Can’t use ' + atk.name + ' this turn';
       else if (!E.canPayAttack(pl.active.energy, atk.cost)) reason = 'Not enough Energy attached';
       const calc = opp.active ? E.calcAttack(s, pl.active, opp.active, index) : null;
-      const needs = NEEDS[atk.name] || (E.needsRugbybal(s, p, pl.active) ? 'oppBench' : null);
+      const needs = NEEDS[atk.name] || (E.BENCH_HIT[atk.name] || E.needsRugbybal(s, p, pl.active) ? 'oppBench' : null);
       return { index, atk, ok: !reason, reason, calc, needs };
     });
   };
@@ -88,7 +87,7 @@
     const arcade = E.placeIs(s, 'arcade') && E.def(m).type === 'Digital' && !pl.arcadeUsed && cost > 0;
     const circuit = !arcade && E.placeIs(s, 'circuit-zandvoort') && E.isFriend(m, ['West']) && pl.circuitOn !== s.turn && cost > 0;
     if (arcade || circuit) cost = 0;
-    if (m.energy.length < cost) return no('Needs ' + cost + ' Energy on ' + E.nm(m));
+    if (E.energyOn(m) < cost) return no('Needs ' + cost + ' Energy on ' + E.nm(m));
     return { ok: true, cost, arcade, circuit, targets: pl.bench.map((b) => b.uid) };
   };
 

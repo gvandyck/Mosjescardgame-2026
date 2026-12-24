@@ -1,5 +1,5 @@
 // Bench v2: the text box of the battle pop-ups (Gandalf, 24 Dec).
-// 1. "color the + or - also so it stands out what is being calculated": plus = the attacker's colour, minus = the other side's, damage red.
+// 1. "color the + or - also so it stands out what is being calculated": plus = the attacker's colour, minus = the other side's, = and damage red.
 // 2. "another bug pop-up": "Gandalf wins!" has no card, and its box was a narrow strip with the text outside it.
 import { test, expect } from '@playwright/test';
 
@@ -33,13 +33,16 @@ for (const [name, width, height] of [['desktop', 1920, 1080], ['laptop', 1366, 7
     expect(r.out).toBe(0);
     expect(r.right).toBe(true);
     expect(r.width).toBeGreaterThan(200);
+    await show(page, { id: null, lines: ['Bot wins! Bot Knocked Out 3 Mosjes.'], who: 1, win: true });   // and when they win
+    const bot = await inside(page);
+    expect([bot.out, bot.right, bot.width > 200]).toEqual([0, true, true]);
   });
 
   test('the damage sum is in colour: ' + name, async ({ page }) => {
     await page.setViewportSize({ width, height });
     const lines = ['Gandoe attacks with Lichten Uit!', 'Lichten Uit 90 + Boxing Gloves 60 − Iron Tuk 10 = 140 damage to Ronald.', 'Lichten Uit: Gandoe discards Creative Energy.'];
     await show(page, { id: 'gandoe-destroyer', lines, who: 0 });
-    expect(await bits(page)).toEqual([['+ Boxing Gloves 60', MINT], ['− Iron Tuk 10', ORANGE], ['140 damage', RED]]);
+    expect(await bits(page)).toEqual([['+ Boxing Gloves 60', MINT], ['− Iron Tuk 10', ORANGE], ['= 140 damage', RED]]);
     await expect(page.locator('#popup .ptext > span').first()).toHaveText(lines[1]);
     expect((await inside(page)).out).toBe(0);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/sum-' + name + '.png' });
@@ -52,8 +55,8 @@ for (const [name, width, height] of [['desktop', 1920, 1080], ['laptop', 1366, 7
 test('every kind of sum, and a line that is not one', async ({ page }) => {
   await page.goto(URL);
   const of = (t) => page.evaluate((t) => window.UI.mathBits(t, 'you'), t);
-  expect(await of('Prikje 20 = 20 damage to Ronald.')).toBe('Prikje 20 = <i class="mb hit">20 damage</i> to Ronald.');
-  expect(await of('Dobbel 20× + weak 20 = 20–120')).toBe('Dobbel 20× <i class="mb you">+ weak 20</i> = <i class="mb hit">20–120</i>');
+  expect(await of('Prikje 20 = 20 damage to Ronald.')).toBe('Prikje 20 <i class="mb hit"><i class="mb-s">=</i> 20 damage</i> to Ronald.');
+  expect(await of('Dobbel 20× + weak 20 = 20–120')).toBe('Dobbel 20× <i class="mb you"><i class="mb-s">+</i> weak 20</i> <i class="mb hit"><i class="mb-s">=</i> 20–120</i>');
   expect(await of('Gandoe <b>attacks</b> with Prikje!')).toBe('Gandoe &lt;b&gt;attacks&lt;/b&gt; with Prikje!');
   expect(await of('Attacks do +30 this turn.')).toBe('Attacks do +30 this turn.');
 });
@@ -71,3 +74,30 @@ test('a Snelle against an attack: the sum keeps the attacker’s colours', async
   });
   expect([by.who, by.hitBy]).toEqual([0, 1]);
 });
+
+/* Gandalf, 24 Dec: "make the + - = icons a color so they stand out". A real attack, from the engine to the pop-up. */
+for (const [name, width, height] of [['desktop', 1920, 1080], ['phone', 390, 844]]) {
+  test('a real attack: the + − = signs stand out in colour: ' + name, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(URL);
+    await page.evaluate(() => {
+      const b = window.__bench, E = b.E, UI = window.UI;
+      b.start('sum-signs', 'hot');
+      const s = b.st.g, mk = (id, n) => ({ uid: 'x' + n, id });
+      s.queue = []; s.phase = 'main'; s.turn = 3; s.current = 0; s.place = null;
+      const m = E.toPlay(mk('gandoe-destroyer', 1));
+      m.energy = ['energy-physical', 'energy-physical', 'kannetje-melk'].map((id, i) => mk(id, 10 + i));
+      m.boosts = [['Fles Fireman', 60]];
+      s.players[0].active = m; s.players[0].bench = [];
+      const foe = E.toPlay(mk('coert-tech-savant', 6)); foe.energy = [mk('coerts-bong', 20)];
+      s.players[1].active = foe; s.players[1].bench = []; s.players[1].hand = [];
+      UI.clearPopups(); UI.closeSheet(); b.st.viewer = 0; UI.render();
+      UI.flow.attack(1);
+    });
+    await expect(page.locator('#popup .mb.hit')).toBeVisible();
+    const signs = await page.locator('#popup .mb-s').evaluateAll((els) => els.map((el) => [el.textContent, getComputedStyle(el).color, parseFloat(getComputedStyle(el).fontSize), parseFloat(getComputedStyle(el.closest('span, b')).fontSize)]));
+    expect(signs.map((x) => x[0])).toEqual(expect.arrayContaining(['+', '−', '=']));
+    for (const [sign, colour, size, text] of signs) { expect(colour).toBe({ '+': MINT, '−': ORANGE, '=': RED }[sign]); expect(size).toBeGreaterThan(text); }
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/signs-' + name + '.png' });
+  });
+}

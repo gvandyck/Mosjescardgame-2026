@@ -1,0 +1,100 @@
+/* Bench v2 engine: the shared card effects, one function per effect (docs/proto-bench-v2/EFFECT-LIBRARY.md, Gandalf 24 Dec 2026:
+   "this way we always know which cards use the same ability/effect and we can code more consistently"). A card passes its name,
+   its numbers and its target. from = the name the log shows. An effect that asks the player something returns true while it
+   waits; its caller runs it again with the answer in f.choice (f = s.flow). Loads after core.js. */
+(function (E) {
+  'use strict';
+  const FX = E.FX = {};
+  const log = (s, p, text) => E.log(s, text, { p });
+  const isBasic = (c) => E.def(c).kind === 'energy' && E.def(c).energy === 'basic';
+  const pull = (list, uid) => list.splice(list.findIndex((c) => c.uid === uid), 1)[0];
+
+  /* DRAW */
+  FX.draw = (s, p, n, from) => { const got = E.draw(s, p, n); log(s, p, from + ': ' + s.players[p].name + ' draws ' + got + '.'); };
+
+  /* PUT_DAMAGE on one of their Mosjes on de Bank (the one picked, else the first). Not an attack: no Weakness, no reductions. */
+  FX.benchDamage = function (s, p, uid, n, from) {
+    const bench = s.players[E.other(p)].bench, t = bench.find((m) => m.uid === uid) || bench[0];
+    if (t && E.putDamage(s, t, n, p)) log(s, p, (from ? from + ': ' : '') + E.nm(t) + ' (de Bank) takes ' + n + ' damage.');
+  };
+
+  /* ENERGY_BACK: 1 Basic Energy from your discard pile onto a Mosje. */
+  FX.energyBack = function (s, p, onto, from) {
+    const pl = s.players[p], c = pl.discard.find(isBasic);
+    if (!c) { log(s, p, 'No Basic Energy in the discard pile to attach.'); return; }
+    onto.energy.push(pull(pl.discard, c.uid));
+    log(s, p, from + ': ' + E.nm(c) + ' from the discard pile onto ' + E.nm(onto) + '.');
+  };
+
+  /* DISCARD_OPP: they discard n random cards. */
+  FX.discardRandom = function (s, p, n, from) {
+    const o = s.players[E.other(p)];
+    for (let i = 0; i < n && o.hand.length; i++) {
+      const c = o.hand.splice(Math.floor(E.rand(s) * o.hand.length), 1)[0];
+      o.discard.push(c);
+      log(s, p, from + ': ' + o.name + ' discards ' + E.nm(c) + ' (random).');
+    }
+  };
+
+  /* TUTOR: search your deck for a card, put it into your hand, shuffle. o: { from, what: 'tool', test, kind (the question) }.
+     secret: the text doesn't say "show it", so the log doesn't name the card, and the choice has each card once, by kind. */
+  const ORDER = ['mosje', 'piecie', 'snelle', 'place', 'energy'];
+  const once = (cards) => cards.filter((c, i) => cards.findIndex((x) => x.id === c.id) === i)
+    .sort((a, b) => ORDER.indexOf(E.def(a).kind) - ORDER.indexOf(E.def(b).kind) || (E.nm(a) < E.nm(b) ? -1 : 1));
+  FX.search = function (s, p, o) {
+    const ok = s.players[p].deck.filter(o.test);
+    if (!ok.length) { log(s, p, o.from + ': no ' + o.what + ' in the deck.'); E.shuffleDeck(s, p); return false; }
+    E.ask(s, p, o.kind, { options: (o.secret ? once(ok) : ok).map((c) => c.uid), from: 'deck' });
+    return true;
+  };
+  FX.searchTake = function (s, p, uid, o) {
+    const pl = s.players[p], c = pull(pl.deck, uid);
+    pl.hand.push(c);
+    E.shuffleDeck(s, p);
+    if (o.secret) log(s, p, o.from + ': ' + pl.name + ' puts 1 card from the deck into the hand.');
+    else log(s, p, o.from + ' finds ' + E.full(c) + ' and puts it into the hand.');
+  };
+  /* A Piecie that is only a search (piecies.js shape). */
+  FX.searchPiecie = (o) => ({
+    check: (s, p) => (s.players[p].deck.length ? '' : 'Your deck is empty'),
+    run(s, f) { if (FX.search(s, f.p, o)) f.stage = 'chosen'; },
+    after(s, f) { FX.searchTake(s, f.p, f.choice, o); }
+  });
+
+  /* TUTOR, attached straight away: a tool from your deck onto one of your Mosjes it fits (max 2 tools, 1 Pet: E.toolFits). */
+  FX.fittingTools = (s, p) => s.players[p].deck.filter((c) => E.isTool(c) && E.mosjesOf(s.players[p]).some((m) => E.toolFits(m, c)));
+  FX.toolFromDeck = function (s, p, f, from) {
+    const pl = s.players[p];
+    if (!f.asked) {
+      const ok = FX.fittingTools(s, p);
+      if (!ok.length) { E.shuffleDeck(s, p); log(s, p, from + ': no tool in the deck that fits.'); return false; }
+      f.asked = true;
+      E.ask(s, p, 'sleuteltje', { options: ok.map((c) => c.uid), from: 'deck' });
+      return true;
+    }
+    if (!f.keyTool) {
+      const tool = pl.deck.find((c) => c.uid === f.choice), fits = E.mosjesOf(pl).filter((m) => E.toolFits(m, tool));
+      f.keyTool = tool.uid; f.choice = fits[0].uid;
+      if (fits.length > 1) { E.ask(s, p, 'sleuteltje-mosje', { options: fits.map((m) => m.uid), from: 'field' }); return true; }
+    }
+    const mos = E.findMos(s, f.choice).mos, tool = pull(pl.deck, f.keyTool);
+    mos.tools.push(tool);
+    E.shuffleDeck(s, p);
+    log(s, p, from + ': ' + E.nm(tool) + ' from the deck onto ' + E.nm(mos) + '.');
+    E.toolAttached(s, p, mos, tool);
+    return false;
+  };
+
+  /* SCRY: the top 3 cards of your deck back in the order picked (first pick = the new top card). kind: the question's name. */
+  FX.reorderTop = function (s, p, f, from, kind) {
+    const pl = s.players[p];
+    if (f.top) f.order.push(f.choice); else { f.top = pl.deck.slice(0, 3).map((c) => c.uid); f.order = []; }
+    const left = f.top.filter((u) => f.order.indexOf(u) < 0);
+    if (left.length > 1) { E.ask(s, p, f.order.length ? kind + '2' : kind, { options: left, from: 'deck' }); return true; }
+    const all = f.order.concat(left), cards = all.map((u) => pl.deck.find((c) => c.uid === u));
+    pl.deck.splice(0, all.length);
+    pl.deck.unshift.apply(pl.deck, cards);
+    log(s, p, from + ': ' + pl.name + ' puts the top ' + all.length + ' cards back in a new order.');
+    return false;
+  };
+})(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

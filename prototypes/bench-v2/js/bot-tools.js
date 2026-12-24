@@ -9,7 +9,7 @@
   const FRIEND = { 'koksmes': ['Ronald'], 'yoke-pedals': ['Coert'], 'boxing-gloves': ['Gandoe', 'Michelle'] };
   const LATER = ['jeffreys-plates', 'malibu-cola'];   // these add nothing the turn they go on
   /* A guess for the rest: a card now and then, a cheaper retreat. */
-  const OTHER = { 'tezloezoe': 60, 'dancepad': 15, 'draaitafels': 15, 'autoclicker': 10, 'youris-beta': 10, 'grip-schoenen': 10, 'gekke-vogels': 10, 'toploader': 5 };
+  const OTHER = { 'tezloezoe': 60, 'dancepad': 15, 'draaitafels': 25, 'autoclicker': 10, 'youris-beta': 10, 'grip-schoenen': 10, 'gekke-vogels': 10, 'toploader': 5 };
   /* KO: a Knock Out in damage (as in bot-value.js). RATE: a tool that adds damage must bring twice the Energy it costs; at even
      odds Big Hit and Sniper lost 0.7 and 1.1 points (8,000 fights each). Pets are worth more than they look: see cut below. */
   const KO = 60, RATE = 2;

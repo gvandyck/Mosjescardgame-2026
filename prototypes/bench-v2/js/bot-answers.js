@@ -15,7 +15,7 @@
     if (r.kind === 'lethal') return use('nog-niet-klaar');
     if (r.kind === 'damaged') return use(['thuiszorg', 'bijna-welloe', 'aansteker'].find(has));
     if (r.kind === 'snelle' || r.kind === 'drew') return use(r.options[0].id);   // always cancel their Snelle; always draw along
-    if (r.kind === 'ownDice') return s.flow.dice.some((d) => !E.isHit(s.flow, d)) ? use('lucky-coin') : no;
+    if (r.kind === 'ownDice') return s.flow.dice.some((d, i) => !E.dieHits(s.flow, i)) ? use('lucky-coin') : no;
     if (r.kind === 'ownPiecie') return B.TWICE.indexOf(s.flow.card.id) >= 0 ? use('dubbele-temminks') : no;
     if (r.kind === 'dice') {
       const f = s.flow, hits = E.hits(f);
@@ -62,8 +62,13 @@
     if (q.kind === 'homeschool') return { type: 'choose', uid: B.cardValue(cards[0]) < 25 ? cards[0].uid : null };
     /* A tool from the deck (24 Dec 2026): the one that does most on a Mosje it fits, and onto that Mosje (bot-tools.js). */
     const mine = E.mosjesOf(s.players[p]);
-    if (q.kind === 'magicprompt' || q.kind === 'sleuteltje') return { type: 'choose', uid: B.bestTool(s, p, cards, mine).uid };
-    if (q.kind === 'turblow') return { type: 'choose', uid: B.bestTool(s, p, cards, mine.filter((m) => m.uid === s.flow.mos)).uid };
+    /* MagicPrompt (any card): a Mosje when de Bank is empty, else the best tool that fits, else the card worth most. */
+    if (q.kind === 'magicprompt') {
+      const who = cards.filter((c) => E.def(c).kind === 'mosje'), tools = cards.filter((c) => E.isTool(c) && mine.some((m) => E.toolFits(m, c)));
+      if (!s.players[p].bench.length && who.length) return { type: 'choose', uid: B.top(who, (c) => B.benchValue(s, p, c)).uid };
+      if (tools.length) return { type: 'choose', uid: B.bestTool(s, p, tools, mine).uid };
+    }
+    if (q.kind === 'sleuteltje') return { type: 'choose', uid: B.bestTool(s, p, cards, mine).uid };
     if (q.kind === 'sleuteltje-mosje') return { type: 'choose', uid: (B.toolTarget(s, p, findCard(s, s.flow.keyTool), cards, null) || cards[0]).uid };
     return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(b) - B.cardValue(a))[0].uid };
   }
@@ -83,7 +88,7 @@
     if (q.type === 'react') return react(s, p);
     if (q.type === 'choose') return choose(s, p, q);
     if (q.type === 'reroll') {
-      const f = s.flow, i = f.dice.findIndex((d) => !E.isHit(f, d));
+      const f = s.flow, i = f.dice.findIndex((d, j) => !E.dieHits(f, j));
       return { type: 'reroll', die: i >= 0 ? i : null };
     }
     return null;

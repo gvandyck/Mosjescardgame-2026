@@ -1,9 +1,9 @@
 /* Bench v2 engine: buttons of 9 Dec 2026 (legal.js E.abilities adds these): Mosje abilities (Cless, The Teacher; Coert, KasteLuck),
    tools (Dancepad, Tezloezoe) and Places (Punto Banco, Homeschool). Each has a key; E.ABILITY_RUN[key] does it. A choice runs as
-   s.flow kind 'ability' (E.FLOWS); Turblow's search as kind 'turblow'. */
+   s.flow kind 'ability' (E.FLOWS). */
 (function (E) {
   'use strict';
-  const draws = (s, p, n, from) => { const got = E.draw(s, p, n); E.log(s, from + ': ' + s.players[p].name + ' draws ' + got + '.', { p }); };
+  const draws = E.FX.draw;
   const friends = (pl, who) => E.mosjesOf(pl).filter((m) => E.isFriend(m, who));
   const hasTool = (m, id) => m.tools.some((t) => t.id === id);
   const isBasic = (c) => E.def(c).kind === 'energy' && E.def(c).energy === 'basic';
@@ -22,6 +22,8 @@
         m.tezOn === s.turn ? 'Already used this turn' : !pl.discard.some(isBasic) ? 'No Basic Energy in your discard pile' : '');
       if (m.id === 'cless-teacher') add(m, 'cless-teacher', 'Use ability: discard 1, draw 1', 'discard 1, draw 1', m.abilityOn === s.turn ? 'Already used this turn' : !pl.hand.length ? 'No cards in your hand' : '');
       if (m.id === 'coert-kasteluck') add(m, 'lucky-pull', 'Use ability: Lucky Pull', 'Lucky Pull', m.abilityOn === s.turn ? 'Already used this turn' : !pl.deck.length ? 'Your deck is empty' : '');
+      const own = E.MOSJE_ABILITY[m.id];   // mosje-abilities.js
+      if (own) add(m, own.key, 'Use ability: ' + own.name, own.name, m.abilityOn === s.turn ? 'Already used this turn' : own.why(s, p, m));
     });
     const jef = friends(pl, ['Jeffrey'])[0], cless = friends(pl, ['Cless'])[0];
     if (E.placeIs(s, 'punto-banco') && jef) add(jef, 'punto-banco', 'Punto Banco: discard 1, draw 1', 'Punto Banco', pl.puntoOn === s.turn ? 'Already used this turn' : !pl.hand.length ? 'No cards in your hand' : '');
@@ -37,11 +39,7 @@
   const mosOf = (s, info) => E.findMos(s, info.uid).mos;
   E.ABILITY_RUN = {
     dancepad(s, p, info) { mosOf(s, info).padOn = s.turn; draws(s, p, 1, 'Dancepad'); },
-    tezloezoe(s, p, info) {
-      const pl = s.players[p], m = mosOf(s, info), en = pl.discard.splice(pl.discard.findIndex(isBasic), 1)[0];
-      m.tezOn = s.turn; m.energy.push(en);
-      E.log(s, 'Tezloezoe: ' + E.nm(en) + ' from the discard pile onto ' + E.nm(m) + '.', { p });
-    },
+    tezloezoe(s, p, info) { const m = mosOf(s, info); m.tezOn = s.turn; E.FX.energyBack(s, p, m, 'Tezloezoe'); },
     'cless-teacher'(s, p, info) { mosOf(s, info).abilityOn = s.turn; ask(s, p, 'cless-teacher', mosOf(s, info), 'teacher', { options: s.players[p].hand.map((c) => c.uid), from: 'ownHand', optional: true }); },
     'punto-banco'(s, p) { s.players[p].puntoOn = s.turn; ask(s, p, 'punto-banco', s.place, 'punto', { options: s.players[p].hand.map((c) => c.uid), from: 'ownHand', optional: true }); },
     'lucky-pull'(s, p, info) {
@@ -91,31 +89,15 @@
     }
   };
 
-  /* Special Energy of 9 Dec when attached: Turblow (search a tool for that Aad), Late Night clicks (draw 1). True = handled. */
+  /* Special Energy of 9 Dec when attached: Late Night clicks (ENERGY_BACK). True = handled. */
   E.setEnergyOnAttach = function (s, p, en, mos) {
-    if (en.id === 'late-night-clicks' && E.isFriend(mos, ['Cless'])) { draws(s, p, 1, 'Late Night clicks'); return true; }
-    if (en.id !== 'turblow' || !E.isFriend(mos, ['Aad'])) return false;
-    const ok = s.players[p].deck.filter((c) => E.isTool(c) && E.toolFits(mos, c));
-    if (!ok.length) { E.shuffleDeck(s, p); E.log(s, 'Turblow: no tool in the deck that fits ' + E.nm(mos) + '.', { p }); return true; }
-    s.flow = { kind: 'turblow', stage: 'chosen', p, mos: mos.uid, card: { uid: en.uid, id: en.id } };
-    E.ask(s, p, 'turblow', { options: ok.map((c) => c.uid), from: 'deck' });
-    return true;
+    if (en.id === 'late-night-clicks' && E.isFriend(mos, ['Cless'])) { E.FX.energyBack(s, p, mos, 'Late Night clicks'); return true; }
+    return false;
   };
 
   E.FLOWS = E.FLOWS || {};
   E.FLOWS.ability = {
     chosen(s, f) { f.stage = 'end'; E.ABILITY_AFTER[f.key](s, f); },
     end(s) { s.flow = null; E.checkKOs(s); }
-  };
-  E.FLOWS.turblow = {
-    chosen(s, f) {
-      const pl = s.players[f.p], f2 = E.findMos(s, f.mos), tool = pl.deck.splice(pl.deck.findIndex((c) => c.uid === f.choice), 1)[0];
-      s.flow = null;
-      if (!f2) { pl.discard.push(tool); return; }
-      f2.mos.tools.push(tool);
-      E.shuffleDeck(s, f.p);
-      E.log(s, 'Turblow: ' + E.nm(tool) + ' from the deck onto ' + E.nm(f2.mos) + '.', { p: f.p });
-      E.toolAttached(s, f.p, f2.mos, tool);
-    }
   };
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

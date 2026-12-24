@@ -35,6 +35,8 @@
         f.plus = 2; pl.dosisOn = -1;
         E.log(s, 'Dubbele Dosis: +2 on every die of ' + atk.name + '.', { p: s.current });
       }
+      f.sixes = E.sixes(s, pl.active, dice);
+      if (f.sixes) E.log(s, 'Draaitafels: 1 die counts as a 6.', { p: s.current });
       E.rollDice(s, dice.n, dice.need, atk.name, dice.combo);
     },
     damage(s, f) {
@@ -72,15 +74,6 @@
     ko(s) { s.flow = null; E.checkKOs(s); }
   };
 
-  /* Basic Energy from the discard pile onto a Mosje (Aloha Tech Support, Grinden). */
-  function fromDiscard(s, p, onto, label) {
-    const pl = s.players[p];
-    const i = pl.discard.findIndex((c) => E.def(c).kind === 'energy' && E.def(c).energy === 'basic');
-    if (i < 0) { E.log(s, 'No Basic Energy in the discard pile to attach.', { p }); return; }
-    const en = pl.discard.splice(i, 1)[0];
-    onto.energy.push(en);
-    E.log(s, label + ': ' + E.nm(en) + ' from the discard pile onto ' + E.nm(onto) + '.', { p });
-  }
   /* Which attached Energy to lose: the one whose loss keeps the most of that Mosje's attacks payable (Special before Basic on a tie). */
   E.worstEnergy = function (m) {
     const atks = E.def(m).attacks;
@@ -94,16 +87,12 @@
     const pl = s.players[p], opp = s.players[E.other(p)], def = opp.active, hit = E.hits(f) > 0;
     const benchT = (side) => side.find((m) => m.uid === f.target) || side[0];
     const key = E.attackKey(E.def(att), atk);
+    if (E.BENCH_HIT[key]) { E.FX.benchDamage(s, p, f.target, E.BENCH_HIT[key](s, p)); return; }   // PUT_DAMAGE
     switch (key) {
       case 'Charge!': if (E.putDamage(s, att, 10, p)) E.log(s, 'Alyssa takes 10 damage from her own Charge!', { p }); break;
       case 'Ongevraagd Advies': if (def) { def.cantRetreatOn = s.turn + 1; E.log(s, E.nm(def) + " can't retreat next turn.", { p }); } break;
-      case 'Binti Brandt': case 'Headshot': {
-        const n = atk.name === 'Headshot' ? E.headshotN(s, p) : 5, t = benchT(opp.bench);
-        if (t && E.putDamage(s, t, n, p)) E.log(s, E.nm(t) + ' (de Bank) takes ' + n + ' damage.', { p });
-        break;
-      }
-      case 'Aloha Tech Support': if (pl.bench.length) fromDiscard(s, p, benchT(pl.bench), 'Aloha Tech Support'); break;
-      case 'Grinden': fromDiscard(s, p, att, 'Grinden'); break;
+      case 'Aloha Tech Support': if (pl.bench.length) E.FX.energyBack(s, p, benchT(pl.bench), 'Aloha Tech Support'); break;
+      case 'Grinden': E.FX.energyBack(s, p, att, 'Grinden'); break;
       case 'Even Prepjes': {
         const i = ['ronald-kip', 'kannetje-melk'].map((id) => pl.deck.findIndex((c) => c.id === id)).find((x) => x >= 0);
         if (i === undefined) E.log(s, 'No Ronald Kip or Kannetje Melk in the deck.', { p });
@@ -116,7 +105,6 @@
       case 'Vol Gas': case 'Lichten Uit': case 'Hoogste Level': case 'Bossen':   // discard 1 Energy from this Mosje (Gandalf, 20 Dec: the big hits)
         if (att.energy.length) { const en = att.energy.splice(E.worstEnergy(att), 1)[0]; pl.discard.push(en); E.log(s, key + ': ' + E.nm(att) + ' discards ' + E.nm(en) + '.', { p }); }
         break;
-      case 'Checklist': case 'Beatje Maken': { const n = E.draw(s, p, 2); E.log(s, pl.name + ' draws ' + n + '.', { p }); break; }
       case 'Butter Landing': {   // heal one of your Mosjes, the one picked (Gandalf, 20 Dec)
         const t = E.mosjesOf(pl).find((m) => m.uid === f.target) || att, h = E.heal(t, 20);
         if (h) E.log(s, E.nm(t) + ' heals ' + h + '.', { p });

@@ -41,6 +41,11 @@ async function setBoard(page, { active, energy, hand, deck, bench }) {
   await skipPopups(page);
 }
 const shot = async (page, name, loc) => { if (SHOTS) await (loc || page).screenshot({ path: SHOTS + '/' + name + '.png' }); };
+/* Press an ability in the Active's own pop-up (Sleuteltje Bijmaken and Stepchart are abilities since the kits of 24 Dec 2026). */
+async function ability(page, id, key) {
+  await page.locator('#app [data-mos="act-' + id + '"]').click();
+  await page.locator('#layer [data-do=ability][data-key="' + key + '"]').click();
+}
 /* The art box of a card face: its image has loaded and is not the empty wave pattern. */
 const artLoaded = async (loc) => {
   const img = loc.locator('img[src*="-art/"]').first();
@@ -91,7 +96,7 @@ test('Aad and Chris, Widestance: their attacks work by tapping', async ({ page }
 
   /* Sleuteltje Bijmaken: pick Dumbbells from the deck, then the Benched Mosje. */
   await setBoard(page, { active: 'aad-master-key', energy: ['energy-creative'], bench: ['fps-coert'], hand: [], deck: ['energy-physical', 'dumbbells', 'koksmes'] });
-  await page.locator('#app [data-do=attack][data-i="0"]').click();
+  await ability(page, 'aad-master-key', 'sleuteltje');
   await skipPopups(page);
   await expect(page.locator('#layer h2')).toHaveText('Sleuteltje Bijmaken');
   await shot(page, 'sleuteltje-tool', page);
@@ -104,14 +109,14 @@ test('Aad and Chris, Widestance: their attacks work by tapping', async ({ page }
 
   /* Op Slot. */
   await setBoard(page, { active: 'aad-master-key', energy: ['energy-creative', 'energy-creative', 'energy-creative'], bench: ['gandoe-destroyer'], hand: [] });
-  await expect(page.locator('#app [data-do=attack][data-i="1"]')).toContainText('90');   // 50 + Gandoe 20 + weak 20 (Jeffrey)
-  await page.locator('#app [data-do=attack][data-i="1"]').click();
+  await expect(page.locator('#app [data-do=attack][data-i="0"]')).toContainText('90');   // 50 + Gandoe 20 + weak 20 (Jeffrey)
+  await page.locator('#app [data-do=attack][data-i="0"]').click();
   await skipPopups(page);
   expect(await log()).toMatch(/Op Slot: .* can’t play Snelle/);
 
   /* Stepchart (Widestance): no dice, pick the new order. */
   await setBoard(page, { active: 'chris-widestance', energy: ['energy-physical'], hand: [], deck: ['energy-physical', 'dumbbells', 'koksmes', 'mouse'] });
-  await page.locator('#app [data-do=attack][data-i="0"]').click();
+  await ability(page, 'chris-widestance', 'stepchart');
   await skipPopups(page);
   await expect(page.locator('#layer h2')).toHaveText('Stepchart');
   await shot(page, 'stepchart', page);
@@ -119,11 +124,11 @@ test('Aad and Chris, Widestance: their attacks work by tapping', async ({ page }
   await page.locator('#layer [data-do=pick][data-uid="d1-dumbbells"]').click();
   await skipPopups(page);
   const top = await page.evaluate(() => window.__bench.st.g.players[0].deck.slice(0, 3).map((c) => c.id));
-  expect(top.slice(0, 2)).toEqual(['koksmes', 'dumbbells']);   // our turn is over, the bot may have drawn none of ours
+  expect(top.slice(0, 2)).toEqual(['koksmes', 'dumbbells']);
 
   /* Full Combo. */
   await setBoard(page, { active: 'chris-widestance', energy: ['energy-physical', 'energy-physical'], hand: [] });
-  await page.locator('#app [data-do=attack][data-i="1"]').click();
+  await page.locator('#app [data-do=attack][data-i="0"]').click();
   await skipPopups(page);
   expect(await log()).toMatch(/Full Combo dice: [\d ·]+\./);   // up to 5 dice; stops early on a 3 or lower
   expect(errors).toEqual([]);
