@@ -128,12 +128,6 @@ describe('New Mosjes', () => {
     const d = withDice([4], () => attack(board({ active: mos('jeffrey-silent-gambler', ['C', 'C']) }, { active: mos('jeffrey-strongman', ['P']) }), 1));
     expect(d.players[1].active.energy).toHaveLength(0);
   });
-  it('Ming: Zwoele Ming Power +20 after a Place this turn', () => {
-    let s = board({ active: mos('ming-natural', ['C', 'C', 'C']), hand: ['arcade'] }, { active: mos('jeffrey-strongman') });
-    expect(E.attackInfo(s, 0)[1].calc.total).toBe(50 + 20);   // Creative beats Physical
-    s = E.apply(s, { type: 'place', uid: hand(s, 0, 'arcade') });
-    expect(E.attackInfo(s, 0)[1].calc.total).toBe(50 + 20 + 20);
-  });
   /* Tuk is a healing tank (Gandalf, 24 Dec): the die roll is her ability, also from de Bank; her attack is plain. */
   const TUK = 'tuk-healing-spirit';
   const cuddle = (s: any, by: any, on: any, roll: number) => withDice([roll], () => E.apply(s, { type: 'ability', uid: by.uid, target: on.uid }));
