@@ -163,6 +163,7 @@ html[data-anim=off] #popup .popup { animation: none; }
 #popup .popup.nocard .ptext { width: auto; min-width: 0; }
 /* The damage sum (js/ui/math-bits.js) */
 .mb { font-style: normal; font-weight: 700; }
+.mb-s { font: 800 1.3em/1 var(--font-head); }   /* the sign itself; it takes its part's colour */
 .mb.you { color: var(--ui-accent); }
 .mb.them { color: var(--ui-them); }
 .mb.hit { color: var(--ui-danger); }
