@@ -18,12 +18,12 @@
       const pl = s.players[s.current], att = pl.active, atk = att && E.def(att).attacks[f.index];
       return atk ? { name: atk.name, text: atk.text || '', att, def: s.players[E.other(s.current)].active, atk, dice: E.diceOf(att, atk) } : null;
     }
-    return f.card ? { name: E.nm(f.card), text: E.def(f.card).text || '' } : null;
+    return f.card ? { name: E.nm(f.card), text: E.def(f.card).text || E.def(f.card).ability || '' } : null;
   }
 
   /* An attack whose damage depends on the hits: the damage for n hits. */
   function damageFor(s, f, src, n) {
-    if (!src.def || !src.dice || !(src.dice.per || src.dice.bonus || src.dice.atLeast)) return null;
+    if (!src.def || !src.dice || !(src.dice.per || src.dice.atLeast)) return null;
     const c = E.calcAttack(s, src.att, src.def, f.index, { hits: n, minus: f.minus });
     return c.noDamage ? null : c.total + ' damage';
   }

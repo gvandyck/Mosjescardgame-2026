@@ -72,13 +72,13 @@
       F.pay('Retreat ' + E.nm(s.players[v].active), ri.cost, 'active', (pay) => UI.dispatch({ type: 'retreat', target: t, pay })));
   };
 
-  /* Youri (draw 1) or Tuk (remove 10 damage from one of your Mosjes). */
+  /* Youri (draw 1) or Tuk (roll to heal one of your Mosjes). */
   F.ability = function (uid, key) {
     const s = UI.st.g, v = UI.st.viewer, list = E.abilities(s, v);
     const ab = list.find((x) => x.uid === uid && (!key || x.key === key)) || list[0];
     if (!ab || !ab.ok) { UI.toast(ab ? ab.reason : 'No ability'); return; }
     if (!ab.targets) return UI.dispatch(Object.assign({ type: 'ability', uid: ab.uid }, ab.key ? { key: ab.key } : {}));
-    F.pick('Tuk: who heals 10?', ab.targets, (t) => UI.dispatch({ type: 'ability', uid: ab.uid, target: t }));
+    F.pick('Kattenknuffel: who heals?', ab.targets, (t) => UI.dispatch({ type: 'ability', uid: ab.uid, target: t }));
   };
 
   const BENCH_PROMPT = { 'Binti Brandt': 'pick their Mosje on de Bank (5 damage)', 'Headshot': 'pick their Mosje on de Bank (30 damage)',

@@ -7,22 +7,22 @@ const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
 
 /* Jeffrey on the Active with 40 damage, 3 Energy, 1 Tool (Bowie & Stormey). Same board as playtest.spec.js. */
-async function openJeffrey(page) {
+async function openJeffrey(page, extra = 0) {
   await page.goto(URL);
-  await page.evaluate(() => {
+  await page.evaluate((extra) => {
     const b = window.__bench, E = b.E;
     b.start('mosje-detail', 'hot');
     const s = b.st.g;
     s.queue = []; s.phase = 'main'; s.turn = 3; s.current = 0;
     const mk = (id, n) => ({ uid: 'x' + n, id });
     const m = E.toPlay(mk('jeffrey-strongman', 1));
-    m.energy = [mk('energy-physical', 2), mk('energy-physical', 3), mk('ronald-kip', 4)];
+    m.energy = [mk('energy-physical', 2), mk('energy-physical', 3), mk('ronald-kip', 4)].concat(Array.from({ length: extra }, (_, i) => mk('energy-physical', 20 + i)));
     m.tools = [mk('bowie-stormey', 5)]; m.damage = 40;
     s.players[0].active = m; s.players[0].bench = [];
     s.players[1].active = E.toPlay(mk('gandoe-cloude-wizard', 6));
     s.place = { uid: 'x7', id: 'gym', owner: 0 };
     window.UI.closeSheet(); b.st.viewer = 0; window.UI.render();
-  });
+  }, extra);
   await page.locator('#app [data-mos=x1]').click();
   await expect(page.locator('#layer .panel.md')).toBeVisible();
 }
@@ -143,6 +143,29 @@ test('the important bits stand out: mint on your Mosje, orange on theirs, red fo
   for (const [, colour] of await keys()) expect(colour).toBe('rgb(255, 179, 92)');
   expect(await page.evaluate(() => window.UI.keyBits('<i>Can’t attack</i> & +20'))).toBe('&lt;i&gt;<b class="key">Can’t attack</b>&lt;/i&gt; &amp; <b class="key">+20</b>');
 });
+
+/* Gandalf, 24 Dec: "increase card sizes, make it a good grid list but just a biiit bigger lol". */
+for (const [name, width, height, size, across] of [['desktop', 1920, 1080, 120, 5], ['laptop', 1366, 768, 108, 5], ['phone', 390, 844, 101, 3]]) {
+  for (const extra of [0, 7]) {
+    test('attached cards: a grid of bigger cards, all in sight, ' + (4 + extra) + ' cards, ' + name, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await openJeffrey(page, extra);
+      const cards = await page.locator('#layer .md-pick').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(), t = el.parentElement.getBoundingClientRect();
+        return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), inside: r.left >= t.left - 1 && r.right <= t.right + 1, face: Math.round(el.querySelector('.mc').getBoundingClientRect().width) }; }));
+      expect(cards.length).toBe(4 + extra);
+      for (const c of cards) { expect(c.inside).toBe(true); expect(Math.abs(c.w - size)).toBeLessThanOrEqual(1); expect(Math.abs(c.face - c.w)).toBeLessThanOrEqual(1); }
+      expect(new Set(cards.map((c) => c.x)).size).toBe(Math.min(across, 4 + extra));           // neat columns
+      expect(new Set(cards.map((c) => c.y)).size).toBe(Math.ceil((4 + extra) / across));       // neat rows
+      // Many Energy: the dots wrap and never run into "10 attached".
+      expect(await page.locator('#layer .md-now.en').evaluate((el) => Math.max(...Array.from(el.querySelectorAll('.pips > *')).map((n) => n.getBoundingClientRect().right)) <= el.querySelector('.src').getBoundingClientRect().left)).toBe(true);
+      if (SHOTS) await page.screenshot({ path: SHOTS + '/grid-' + name + '-' + (4 + extra) + '.png' });
+      await page.locator('#layer .md-grp').last().scrollIntoViewIfNeeded();
+      const end = await page.locator('#layer .md-grp').last().boundingBox(), foot = await page.locator('#layer .md-foot').boundingBox();
+      expect(end.y + end.height).toBeLessThanOrEqual(foot.y + 1);
+      expect(foot.y + foot.height).toBeLessThanOrEqual(height);
+    });
+  }
+}
 
 /* 24 Dec: on a phone the attached cards lay on top of the HP and Energy boxes. Each part sits under the one before it; the body scrolls. */
 test('phone: card, HP, Energy, attached cards and effects never overlap, and the last effect can be scrolled to', async ({ page }) => {

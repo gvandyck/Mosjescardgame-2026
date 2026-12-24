@@ -19,7 +19,7 @@
       '<button class="pickbtn md-pick" data-do="readCard" data-id="' + c.id + '" aria-label="Read ' + esc(E.nm(c)) + '">' +
       UI.card(c) + '<span>' + esc(E.nm(c)) + '</span></button>').join('');
     return '<section class="md-att"><h2 class="md-lab">Attached to ' + esc(E.nm(o.m)) + ' · tap to read<span>' + esc(attachedLabel(o.m)) + '</span></h2>' +
-      '<div class="md-row"><div class="md-track">' + picks + '</div></div></section>';
+      '<div class="md-track">' + picks + '</div></section>';
   }
 
   function groupsHtml(o) {

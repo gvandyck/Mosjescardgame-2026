@@ -46,7 +46,7 @@
   /* Which attack needs a target: oppBench = one of theirs on de Bank, ownBench = one of yours on de Bank,
      ownAny = any of your Mosjes, the attacker too (the heal attacks, Gandalf 20 Dec). */
   const NEEDS = { 'Binti Brandt': 'oppBench', 'Headshot': 'oppBench', 'Aloha Tech Support': 'ownBench', 'Muurtje Over': 'ownBench', 'Flank': 'oppBench',
-    'Butter Landing': 'ownAny', 'Kattenknuffel': 'ownAny' };
+    'Butter Landing': 'ownAny' };
 
   /* The Active's attacks with legality and a damage preview. */
   E.attackInfo = function (s, p) {
@@ -92,7 +92,7 @@
     return { ok: true, cost, arcade, circuit, targets: pl.bench.map((b) => b.uid) };
   };
 
-  /* Abilities you can press: Youri (on your Bench, draw 1, once per turn) and Tuk (remove 10 damage, once per turn per Tuk). */
+  /* Abilities you can press: Youri (on your Bench, draw 1, once per turn) and Tuk (roll to heal one of your Mosjes, once per turn per Tuk, also from de Bank). */
   E.abilities = function (s, p) {
     const pl = s.players[p], out = [];
     const main = E.inMain(s, p);
@@ -103,7 +103,7 @@
     E.mosjesOf(pl).filter((m) => m.id === 'tuk-healing-spirit').forEach((m) => {
       const hurt = E.mosjesOf(pl).filter((x) => x.damage > 0).map((x) => x.uid);
       const reason = !main ? E.notMain(s, p) : m.abilityOn === s.turn ? 'Already used this turn' : !hurt.length ? 'None of your Mosjes has damage' : '';
-      out.push({ uid: m.uid, id: m.id, ok: !reason, reason, label: 'Use ability: remove 10 damage', targets: hurt });
+      out.push({ uid: m.uid, id: m.id, ok: !reason, reason, label: 'Use ability: Kattenknuffel', short: 'Kattenknuffel', targets: hurt });
     });
     return E.moreAbilities ? out.concat(E.moreAbilities(s, p, main)) : out;
   };

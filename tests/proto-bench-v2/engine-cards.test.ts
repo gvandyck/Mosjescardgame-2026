@@ -141,22 +141,45 @@ describe('New Mosjes', () => {
     s = E.apply(s, { type: 'place', uid: hand(s, 0, 'arcade') });
     expect(E.attackInfo(s, 0)[1].calc.total).toBe(50 + 20 + 20);
   });
-  it('Tuk: ability heals 10 once per turn; Kattenknuffel on a 4+ is +20 and heals 20', () => {
-    let s = board({ active: mos('tuk-healing-spirit', ['C', 'C'], 30) }, { active: mos('jeffrey-strongman') });
-    const tuk = s.players[0].active.uid;
-    s = E.apply(s, { type: 'ability', uid: tuk, target: tuk });
-    expect(s.players[0].active.damage).toBe(20);
-    expect(() => E.apply(s, { type: 'ability', uid: tuk, target: tuk })).toThrow();
-    s = withDice([6], () => attack(s, 0));
-    expect(s.players[1].active.damage).toBe(20 + 20 + 20);
-    expect(s.players[0].active.damage).toBe(0);
+  /* Tuk is a healing tank (Gandalf, 24 Dec): the die roll is her ability, also from de Bank; her attack is plain. */
+  const TUK = 'tuk-healing-spirit';
+  const cuddle = (s: any, by: any, on: any, roll: number) => withDice([roll], () => E.apply(s, { type: 'ability', uid: by.uid, target: on.uid }));
+  it('Tuk: Kattenknuffel is an ability, 4+ removes 30 damage, 1–3 removes 10', () => {
+    [[1, 50], [3, 50], [4, 30], [6, 30]].forEach(([roll, left]) => {
+      const s = board({ active: mos(TUK), bench: [mos('youri-speedrunner', [], 60)] }, { active: mos('jeffrey-strongman') });
+      const x = cuddle(s, s.players[0].active, s.players[0].bench[0], roll);
+      expect(x.players[0].bench[0].damage, 'rolled ' + roll).toBe(left);
+      expect(x.current).toBe(0);   // her turn goes on
+      expect(x.flow).toBeNull();
+    });
   });
-  it('Tuk: Kattenknuffel heals the picked Mosje on a 4+, nobody on a miss (20 Dec)', () => {
-    const b = () => board({ active: mos('tuk-healing-spirit', ['C', 'C']), bench: [mos('youri-speedrunner', [], 40)] }, { active: mos('jeffrey-strongman') });
-    const hit = b(); const h = withDice([4], () => attack(hit, 0, { target: hit.players[0].bench[0].uid }));
-    expect(h.players[0].bench[0].damage).toBe(20);
-    const miss = b(); const m = withDice([3], () => attack(miss, 0, { target: miss.players[0].bench[0].uid }));
-    expect(m.players[0].bench[0].damage).toBe(40);
+  it('Tuk: works from de Bank and without Energy, once per turn for each Tuk, on herself too', () => {
+    let s = board({ active: mos('jeffrey-strongman', [], 100), bench: [mos(TUK, [], 20), mos(TUK)] }, { active: mos('jeffrey-strongman') });
+    const [t1, t2] = s.players[0].bench;
+    s = cuddle(s, t1, s.players[0].active, 5);
+    expect(s.players[0].active.damage).toBe(70);
+    expect(() => cuddle(s, t1, s.players[0].active, 5)).toThrow('Already used this turn');
+    s = cuddle(s, t2, t1, 5);
+    expect(s.players[0].bench[0].damage).toBe(0);
+  });
+  it('Tuk: DJ 80/20 may roll her die again', () => {
+    const s = board({ active: mos(TUK, [], 60), bench: [mos('dj-8020')] }, { active: mos('jeffrey-strongman') });
+    const tuk = s.players[0].active;
+    const x = withDice([1, 6], () => {
+      const y = E.apply(s, { type: 'ability', uid: tuk.uid, target: tuk.uid });
+      expect(y.queue[0]).toMatchObject({ type: 'reroll', player: 0 });
+      return E.apply(y, { type: 'reroll', die: 0 });
+    });
+    expect(x.players[0].active.damage).toBe(30);
+  });
+  it('Tuk: her attack has a fixed damage and no die, and she has more HP', () => {
+    const d = E.def({ id: TUK }), s = board({ active: mos(TUK, ['C', 'C'], 30) }, { active: mos('jeffrey-strongman') });
+    expect([d.hp, d.retreat, d.attacks[0].damage]).toEqual([120, 0, 30]);   // Gandalf, 24 Dec
+    expect(d.attacks).toHaveLength(1);
+    expect(typeof d.attacks[0].damage).toBe('number');
+    const x = attack(s, 0);
+    expect(x.players[1].active.damage).toBe(d.attacks[0].damage + 20);   // Creative beats Physical
+    expect(x.players[0].active.damage).toBe(30);
   });
   it('DJ 80/20: after a roll the owner may roll 1 die again (once per turn)', () => {
     let s = board({ active: mos('gandoe-cloude-wizard', ['D', 'D', 'D']), bench: [mos('dj-8020')] }, { active: mos('jeffrey-strongman') });

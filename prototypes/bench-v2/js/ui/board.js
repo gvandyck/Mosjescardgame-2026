@@ -105,7 +105,7 @@
     if (!ri.ok) note('Retreat', ri.reason);
     h += '<button class="btn ghost act" data-do="retreat"' + (ri.ok ? '' : ' disabled') + '>Retreat · ' + (ri.arcade ? 'free (Arcade)' : ri.circuit ? 'free (Circuit Zandvoort)' : rc) + '</button>';
     E.abilities(s, v).forEach((ab) => {
-      const who = E.nm(ab), label = ab.short || (ab.id === 'youri-speedrunner' ? 'draw 1' : 'heal 10');
+      const who = E.nm(ab), label = ab.short || 'draw 1';
       h += '<button class="btn ghost act" data-do="ability" data-uid="' + ab.uid + '"' + (ab.key ? ' data-key="' + ab.key + '"' : '') + (ab.ok ? '' : ' disabled') + '>' + esc(who) + ': ' + esc(label) + '</button>';
       if (!ab.ok) note(who, ab.reason);
     });

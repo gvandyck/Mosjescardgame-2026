@@ -117,8 +117,7 @@
         if (att.energy.length) { const en = att.energy.splice(E.worstEnergy(att), 1)[0]; pl.discard.push(en); E.log(s, key + ': ' + E.nm(att) + ' discards ' + E.nm(en) + '.', { p }); }
         break;
       case 'Checklist': case 'Beatje Maken': { const n = E.draw(s, p, 2); E.log(s, pl.name + ' draws ' + n + '.', { p }); break; }
-      case 'Butter Landing': case 'Kattenknuffel': {   // heal one of your Mosjes, the one picked (Gandalf, 20 Dec)
-        if (key === 'Kattenknuffel' && !hit) break;
+      case 'Butter Landing': {   // heal one of your Mosjes, the one picked (Gandalf, 20 Dec)
         const t = E.mosjesOf(pl).find((m) => m.uid === f.target) || att, h = E.heal(t, 20);
         if (h) E.log(s, E.nm(t) + ' heals ' + h + '.', { p });
         break;
