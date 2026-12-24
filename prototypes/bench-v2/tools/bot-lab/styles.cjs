@@ -1,5 +1,5 @@
 /* Bot lab: how each deck does against the others, and what each card in it is worth.
-   node prototypes/bench-v2/tools/bot-lab/styles.cjs [seeds per pairing] [old git ref] [results.json] [energy|blank|both]
+   node prototypes/bench-v2/tools/bot-lab/styles.cjs [seeds per pairing] [old git ref] [results.json] [energy|blank|both] [only this deck's cards]
    Every deck fights every other deck from both seats, the same bot on both sides: once with the bot in this folder, once with
    the bot of the old git ref. Then, for the bot of now, one copy of each card is swapped (swap.cjs) and the same fights are
    replayed with the same seeds. Swapped for a blank card: the win rate lost is what the card adds. Swapped for a Basic Energy:
@@ -29,6 +29,7 @@ if (!isMainThread) {
   const { E } = require('./load.cjs')(REF), decks = require('./decks.cjs').all(E), jobs = [];
   decks.forEach((d, deck) => {
     jobs.push({ deck, bot: 'now' }, { deck, bot: 'old' });
+    if (process.argv[6] && d.id !== process.argv[6]) return;
     Object.keys(d.cards).filter((id) => E.def(id).energy !== 'basic').forEach((card) => INTO.forEach((into) => jobs.push({ deck, card, into, bot: 'now' })));
   });
   const n = Math.min(os.cpus().length, jobs.length), done = [];

@@ -79,14 +79,21 @@
     const atks = E.def(m).attacks, big = top(atks, printed);
     return atks.reduce((n, a) => (E.canPayAttack(energy, a.cost) ? Math.max(n, printed(a)) : n), 0) - 15 * missing(energy, big.cost);
   };
+  /* How much its Mosje misses one attached Energy (0 = it needs it for nothing). gone: the Energy already picked to pay. */
+  function need(s, p, o, gone) {
+    const m = E.findMos(s, o.mosUid).mos, now = m.energy.filter((e) => gone.indexOf(e.uid) < 0);
+    return (energyValue(m, now) - energyValue(m, now.filter((e) => e.uid !== o.uid))) * (m === s.players[p].active ? 2 : 1);
+  }
+  /* Is every Energy of this payment one that its Mosje needs for nothing? */
+  B.spare = function (s, p, uids) {
+    const opts = E.payOptions(s, p, 'all'), gone = [];
+    return uids.every((u) => { const ok = need(s, p, opts.find((o) => o.uid === u), gone) <= 0; gone.push(u); return ok; });
+  };
 
   /* Which Energy to discard for a cost: the ones their Mosje misses least (the Active counts double). */
   B.pickPayment = function (s, p, n, scope) {
-    const pl = s.players[p], gone = [], opts = n ? E.payOptions(s, p, scope) : [];
-    const loss = (o) => {
-      const m = E.findMos(s, o.mosUid).mos, now = m.energy.filter((e) => gone.indexOf(e.uid) < 0);
-      return (energyValue(m, now) - energyValue(m, now.filter((e) => e.uid !== o.uid))) * (m === pl.active ? 2 : 1) + (o.sym === 'S' ? 0 : 1) + (m === pl.active ? 0.5 : 0);
-    };
+    const act = s.players[p].active, gone = [], opts = n ? E.payOptions(s, p, scope) : [];
+    const loss = (o) => need(s, p, o, gone) + (o.sym === 'S' ? 0 : 1) + (act && o.mosUid === act.uid ? 0.5 : 0);
     while (gone.length < Math.min(n, opts.length)) gone.push(top(opts.filter((o) => gone.indexOf(o.uid) < 0), (o) => -loss(o)).uid);
     return gone;
   };
