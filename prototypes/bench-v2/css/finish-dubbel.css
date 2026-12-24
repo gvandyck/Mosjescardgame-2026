@@ -33,7 +33,7 @@
   transform: translate(calc((var(--dzx, 0) * var(--dz-range) + var(--dz-base)) * var(--dz-u) * -1), calc(var(--dzy, 0) * var(--dz-range-y) * var(--dz-u) * -1)); }
 
 /* The sway: the room moving a bit. Only on a card that is zoomed, inspected, hovered or under a finger, and on the ones on
-   screen in the Collection and the Slab Vault (.shim, js/app/foil-shimmer.js). A card in a hand or on the board stands still. */
+   screen in the Collection, the Slab Vault and the display case (.shim, js/app/foil-shimmer.js). A card in a hand or on the board stands still. */
 :is(.mc.anim, [data-holo]:hover .mc, .holo-3d.live .mc, .mc.shim).fin-dubbel .art .dz-red {
   animation: dz-sway calc(var(--dur-dz-sway) / 2) ease-in-out var(--shim-delay, 0s) infinite alternate; }
 :is(.mc.anim, [data-holo]:hover .mc, .holo-3d.live .mc, .mc.shim).fin-dubbel .art .dz-cyan {

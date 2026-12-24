@@ -136,3 +136,54 @@ for (const [name, anim, reducedMotion] of [['Animations Off', 'off', 'no-prefere
     expect(errors).toEqual([]);
   });
 }
+
+// Gandalf, 24 Dec: "i want the fuzzy/confetti foils to be animating in the case" (the Profile's display case).
+const CASE = '#screen .vf';
+async function openCase(page, anim) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(URL);
+  await page.evaluate(() => {
+    const S = window.MosjesSave, scores = { centering: 10, corners: 10, surface: 10, print: 10, v: 3 }, cards = window.MOSJES_DECK.cards;
+    const sub = cards.filter((c) => /substance/i.test(c.subtype || '')).map((c) => c.id), rest = cards.map((c) => c.id).filter((id) => !sub.includes(id));
+    S.reset(); S.create('Tester');
+    S.changeMe((p) => {
+      const fins = ['confetti', 'wavey', 'confetti', 'dubbel', 'dubbel', 'dubbel', 'holo', 'normal', 'confetti'];
+      Object.assign(p, { starterDeck: { id: 'sterke-jongens', name: 'test', at: 0 }, collection: {}, copies: {}, flex: { own: { 'vitrine-6': 1, 'vitrine-9': 1 } } });
+      p.slabs = fins.map((finish, i) => ({ id: 's' + i, cardId: (finish === 'dubbel' ? sub : rest)[i], grade: 10, finish, at: i + 1, scores, cert: i + 1 }));
+      p.slabVault = { featured: 's0', profile: p.slabs.map((s) => s.id), grading: [] };
+    });
+  });
+  await page.goto(URL + '#profile');
+  await page.reload();
+  await page.evaluate((a) => window.__bench.anim(a), anim);
+  await expect(page.locator(CASE + ' .vf-slab')).toHaveCount(9);
+  return errors;
+}
+/* Where the moving layers of each foil in the case are now: the ghosts of a Fuzzy, the light of the others. */
+const spots = (page) => page.evaluate((c) => Array.from(document.querySelectorAll(c + ' .mc'), (mc) => {
+  const fin = (mc.className.match(/fin-\w+/) || ['plain'])[0], art = mc.querySelector('.art');
+  const at = fin === 'fin-dubbel' ? Array.from(mc.querySelectorAll('.dz'), (d) => getComputedStyle(d).translate).join('|') : getComputedStyle(art, '::after').transform;
+  return { fin, at };
+}), CASE);
+
+for (const [name, view] of Object.entries(VIEWS)) {
+  test.describe(name, () => {
+    test.use(view);
+    for (const anim of ['normal', 'off']) {
+      test('Display case: Fuzzy, Confetti and the other foils ' + (anim === 'off' ? 'stand still with Animations Off' : 'move, a plain card does not'), async ({ page }) => {
+        const errors = await openCase(page, anim);
+        await page.locator(CASE).scrollIntoViewIfNeeded();
+        await page.evaluate((c) => document.querySelector(c).scrollIntoView({ block: 'center' }), CASE);
+        await page.waitForTimeout(500);
+        const a = await spots(page);
+        await page.waitForTimeout(900);
+        const b = await spots(page);
+        expect(a.map((x) => x.fin).sort()).toEqual(['fin-confetti', 'fin-confetti', 'fin-confetti', 'fin-dubbel', 'fin-dubbel', 'fin-dubbel', 'fin-holo', 'fin-wavey', 'plain']);
+        expect(a.map((x, i) => x.fin + (x.at !== b[i].at ? ' moves' : ' still'))).toEqual(a.map((x) => x.fin + (anim === 'off' || x.fin === 'plain' ? ' still' : ' moves')));
+        if (SHOTS && anim === 'normal') await page.locator(CASE).screenshot({ path: SHOTS + '/case-foils-' + name + '.png' });
+        expect(errors).toEqual([]);
+      });
+    }
+  });
+}
