@@ -25,7 +25,7 @@ Knock Out **3** of your opponent's Mosjes. You also win if your opponent's Activ
    - **Attach 1 Energy** from your hand to one of your Mosjes (Active or Bench). Once per turn.
    - **Bench Mosjes** from your hand (free), as long as there's room.
    - **Play Piecies**: pay the cost (section 6), do the effect, discard the card. Tools stay attached.
-   - **Play 1 Place** (free). Only while no Place is in play: not over your opponent's Place and not over your own (Gandalf, 24 Dec 2026). A Place stays until a card destroys it (Slecht Gezet); it then goes to its owner's discard pile.
+   - **Play 1 Place** (free). Only while no Place is in play: not over your opponent's Place and not over your own, unless the new Place's own effect says it replaces one (Gandalf, 24 Dec 2026; no card says that yet). A Place stays until a card destroys it (Slecht Gezet); it then goes to its owner's discard pile.
    - **Retreat** once: discard Energy from your Active equal to its Retreat cost, then swap it with a benched Mosje. Damage and tools stay on both.
    - Use **Abilities**.
 3. **Attack** with your Active (optional). **Attacking ends your turn.**
