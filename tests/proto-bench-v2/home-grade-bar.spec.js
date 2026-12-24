@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
-const SIZES = [['desktop', { width: 1920, height: 1080 }], ['phone', { width: 412, height: 915 }]];
+const SIZES = [['desktop', { width: 1920, height: 1080 }], ['small desktop', { width: 1100, height: 800 }], ['phone', { width: 412, height: 915 }]];
 const HOUR = 3600000;
 
 /* A showcase slab plus three cards at the grader; the first `ready` of them are already back. */
@@ -35,5 +35,14 @@ for (const [name, vp] of SIZES) {
     await expect(page.locator('#screen .hm-show .hm-grade-text')).toHaveText('1 back from grading');
     await expect(page.locator('#screen .hm-show .hm-grade-btn')).toHaveText('See grade');
     if (SHOTS) await page.locator('#screen .hm-show').screenshot({ path: SHOTS + `/grade-ready-${name}.png` });
+  });
+
+  test(`${name}: the bar stands clear of the slab and the title`, async ({ page }) => {
+    await page.setViewportSize(vp);
+    await home(page, 1);
+    const box = (sel) => page.locator('#screen .hm-show ' + sel).boundingBox();
+    const title = await box('.hm-card-title'), slab = await box('.hm-slab'), bar = await box('.hm-grade-bar');
+    expect(bar.y - (slab.y + slab.height), 'room between the slab and the bar').toBeGreaterThanOrEqual(12);
+    expect(slab.y - (title.y + title.height), 'room between the title and the slab').toBeGreaterThanOrEqual(8);
   });
 }
