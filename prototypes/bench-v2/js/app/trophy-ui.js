@@ -20,7 +20,7 @@
   /* Full rows of 4, so the cabinet is always tidy. */
   const grid = (cells) => '<div class="cab-grid">' + cells.join('') +
     '<span class="cab-cell empty" aria-hidden="true"></span>'.repeat(cells.length ? (4 - cells.length % 4) % 4 : 4) + '</div>';
-  /* mat = the playmat of whose cabinet it is, blurred behind the glass. An id only ever picks from our own list (MosjesPics.art). */
+  /* mat = the banner of whose cabinet it is (a playmat), blurred behind the glass. An id only ever picks from our own list (MosjesPics.art). */
   function glow(mat) {
     const src = g.MosjesPics && g.MosjesPics.art(mat);
     return '<i class="cab-glow" aria-hidden="true"' + (src ? ' style="background-image:url(\'' + encodeURI(src) + '\')"' : '') + '></i>';
@@ -29,16 +29,25 @@
   const cabinet = (top, cells, mat) => (cells.length || top ? '<div class="cab-wrap"><section class="cab" aria-label="Trophy cabinet">' + glow(mat) +
     (top ? '<div class="cab-top">' + top + '</div>' : '') + grid(cells) + '</section></div>' : '');
 
+  /* On your own Profile card there is room for 8 (Gandalf, 24 Dec 2026): the highest tiers, then the ones ready to place, in their
+     usual order. The rest is behind "All trophies", which sits under De Gouden Mos, or takes the last spot without it. */
+  const ROOM = 8;
+  function best(list, room) {
+    const keep = new Set(list.slice().sort((a, b) => b.placed - a.placed).slice(0, room));
+    return list.filter((v) => keep.has(v));
+  }
   function own(me) {
     const mos = me.flex && me.flex.mos;
-    const hid = !!(mos && g.MosjesTrophies.mosHidden(me));
-    // Not owned: no slot at all; you buy it from All trophies (Gandalf, 20 Dec: "remove the gouden mos when you dont have it").
-    const top = hid || !mos ? '' : mosArt() + '<span>De Gouden Mos' + ((mos | 0) === 1 ? '<br>No. 1' : '') + '</span>';
-    const cells = g.MosjesTrophies.view(me).filter((v) => v.placed || v.reached)
+    const hid = !!(mos && g.MosjesTrophies.mosHidden(me)), show = mos && !hid;
+    const have = g.MosjesTrophies.view(me).filter((v) => v.placed || v.reached);
+    if (!show && !have.length) return '<div class="pf-show-hd"><small>Trophy cabinet</small><button class="btn pf-choose" data-tr-all>All trophies</button></div>';
+    const cells = best(have, show ? ROOM : ROOM - 1)
       .map((v) => cell(v.id, v.placed, v.placed ? '' : '<small>' + price(g.MosjesSinks.flex.trophies.price[v.reached - 1]) + '</small>', true));
+    // Not owned: no slot at all; you buy it from All trophies (Gandalf, 20 Dec: "remove the gouden mos when you dont have it").
     // Show / hide De Gouden Mos is a setting in your top-bar menu (js/app/me-menu.js, Gandalf 19 Dec: "all options in the menu").
-    return '<div class="pf-show-hd"><small>Trophy cabinet</small><span class="cab-ctl">' +
-      '<button class="btn pf-choose" data-tr-all>All trophies</button></span></div>' + cabinet(top, cells, g.MosjesFlexShop.worn(me).mat);
+    if (!show) cells.push('<button class="cab-cell cab-all" data-tr-all>All trophies</button>');
+    const top = !show ? '' : mosArt() + '<span>De Gouden Mos' + ((mos | 0) === 1 ? '<br>No. 1' : '') + '</span><button class="cab-all" data-tr-all>All trophies</button>';
+    return cabinet(top, cells, g.MosjesFlexShop.bannerMat(me));
   }
 
   /* ---------- the pop-ups (the one shared dialog, js/app/confirm.js) ---------- */
@@ -129,7 +138,7 @@
     const t = g.MosjesTrophies.fold((flex && flex.trophies) || {}), no = flex && Number.isInteger(flex.mos) && flex.mos > 0 ? flex.mos : 0;
     const cells = g.MosjesTrophyRules.ids().filter((id) => Number.isInteger(t[id]) && t[id] >= 1 && t[id] <= g.MosjesTrophyRules.top(id)).map((id) => cell(id, t[id], '', false));
     slot.innerHTML = cells.length || no
-      ? '<div class="pf-show-hd"><small>Trophy cabinet</small></div>' + cabinet(no ? mosArt() + '<span>De Gouden Mos' + (no === 1 ? '<br>No. 1' : '') + '</span>' : '', cells, flex && flex.mat) : '';
+      ? cabinet(no ? mosArt() + '<span>De Gouden Mos' + (no === 1 ? '<br>No. 1' : '') + '</span>' : '', cells, flex && (flex.banner || flex.mat)) : '';
   }
 
   g.MosjesCabinetUI = { mount, friend };

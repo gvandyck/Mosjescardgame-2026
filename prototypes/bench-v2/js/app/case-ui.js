@@ -1,7 +1,7 @@
 /* Bench v2: the Profile showcase (design board 4): the free row of 3 as it was, or, once bought, the black display case
    for 6 or 9 slabs, 12 with the rented 4th column; buying it, and picking which slabs show. Friends see the case too (a tapped slab says its worth, 18 Dec),
    without prices or rent. Rules: js/app/flex-shop.js, vitrine.js, rent.js. Styles: css/screens/showcase.css.
-   MosjesCaseUI.mount(slot, redraw) on your Profile; MosjesCaseUI.friend(slot, cabinetSlot, f, key) on a friend's. */
+   MosjesCaseUI.mount(slot, redraw) on your Profile; MosjesCaseUI.friend(slot, cabinetSlot, f, key, onLook) on a friend's. */
 (function (g, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
@@ -144,7 +144,8 @@
     cert: Number.isInteger(s.cert) ? s.cert : 0, topper: Number.isInteger(s.no) && s.no > 0 ? { no: s.no } : undefined });
   const known = (l) => (Array.isArray(l) ? l : []).filter((s) => s && def(s.cardId));
 
-  function friend(slot, cabinet, f, key) {
+  /* onLook(x): what they wear and won is in (their banner, js/app/profile.js). */
+  function friend(slot, cabinet, f, key, onLook) {
     if (!slot || !S()) return;
     const first = known(f.showcase).slice(0, 3);
     const hide = g.MosjesShare && g.MosjesShare.pricesHidden(f);   // their worth under each slab, unless they hide prices
@@ -166,6 +167,7 @@
     if (!g.MosjesFlexShare) return;
     g.MosjesFlexShare.get(key).then((x) => {
       if (!x || !slot.isConnected) return;
+      if (onLook) onLook(x);
       const slots = [6, 9, 12].includes(x.slots) ? x.slots : 3;
       if (slots > 3) draw(first.concat(known(x.slabs)).slice(0, slots), slots);
       if (g.MosjesCabinetUI) g.MosjesCabinetUI.friend(cabinet, x);

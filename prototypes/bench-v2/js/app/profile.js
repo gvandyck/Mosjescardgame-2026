@@ -1,39 +1,18 @@
 /* Bench v2: #profile (Gandalf, 6 Dec 2026: "a profile page with the estimated value of their total collection, slabs, etc.").
    Opened from your menu in the top bar. Numbers from js/app/profile-worth.js; nothing invented.
-   Redesign (Gandalf, 19 Dec 2026: "cleaner, more focussed on the cards, the stats all in one part"): who you are, your
-   slabs big, then one stats panel (js/app/profile-panel.js), then the next case step and the trophy cabinet.
+   Since 24 Dec 2026 one card on top (js/app/profile-panel.js): your banner, picture, name, level, worth, numbers and trophies;
+   then your slabs and the next case step. No "Most valuable" list (Gandalf: "we already have the display case").
    Looks: css/screens/profile.css. */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
-  const ART = (p) => (global.UI ? global.UI.ART_BASE : '../../') + p;
   const num = (n) => String(Math.max(0, Math.round(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
   const coin = () => global.MosjesHead.coinIcon;
   const def = (id) => (global.MosjesEngine && global.MosjesEngine.def(id)) || null;
-  const FIN = { holo: '✦ Holo', confetti: '✦ Confetti', wavey: '✦ Wavey', dubbel: '✦ Fuzzy' };
 
   const P = () => global.MosjesProfilePanel;
   /* Your own numbers that hang on slab prices: '…' until those are in (js/app/profile-worth.js ready). */
   const priced = (n) => coin() + (global.MosjesWorth.ready() ? num(n) : '…');
-  function topRow(x) {
-    const d = def(x.cardId), what = [d && d.epithet ? esc(d.epithet) : '', x.kind === 'slab' ? 'Slab · grade ' + esc(x.grade) : 'Card', FIN[x.finish]].filter(Boolean).join(' · ');
-    /* A tap shows it (Gandalf, 19 Dec: "should be clickable to show details"): a slab its pop-up, a card the card big. */
-    const tap = x.kind === 'slab' ? 'data-pf-top-slab="' + esc(x.id) + '"' : 'data-pf-top-card="' + esc(x.cardId) + '" data-finish="' + esc(x.finish) + '"';
-    return '<li><button type="button" class="pf-top-row" ' + tap + ' aria-label="Show ' + esc(d ? d.name : x.cardId) + '"><span class="pf-thumb">' + (d && d.art ? '<img src="' + ART(d.art) + '" alt="">' : '') + '</span>' +
-      '<span class="pf-name"><b>' + esc(d ? d.name : x.cardId) + '</b><small>' + what + '</small></span>' +
-      '<span class="pf-worth">' + (x.kind === 'slab' ? priced(x.coins) : coin() + num(x.coins)) + '</span></button></li>';
-  }
-  const topList = (w) => (w.top.length ? '<ol>' + w.top.map(topRow).join('') + '</ol>' : '<p class="pf-empty">Nothing yet. Open a pack!</p>');
-
-  /* A loose card from Most valuable, big (the Collection's zoom, js/app/card-zoom.js). */
-  function showCard(id, finish) {
-    const c = ((global.MOSJES_DECK && global.MOSJES_DECK.cards) || []).find((x) => x.id === id);
-    if (!c || !global.MosjesCards || !global.MosjesCardZoom) return;
-    const fin = finish || 'normal', art = global.UI && global.UI.art ? global.UI.art(c) : (c.art ? ART(c.art) : null);
-    const h = global.MosjesCards.renderCard(c, { art, width: 'min(94vw, calc(84vh * 5 / 7))', finish: fin, anim: fin !== 'normal' });
-    global.MosjesCardZoom.open(global.MosjesHolo ? global.MosjesHolo.card(h, c.id) : h, c.name);
-  }
 
   /* Prices came in or moved after the page was drawn: the numbers change in place, the slabs keep still. */
   const sig = (w) => [global.MosjesWorth.ready(), w.total, w.slabs.coins, w.cards.coins, w.coins].join('|');
@@ -52,8 +31,6 @@
       put('.pf-stat[data-k=cards] b', coin() + num(w.cards.coins));
       put('.pf-stat[data-k=slabs] b', priced(w.slabs.coins));
       put('.pf-stat[data-k=coins] b', coin() + num(w.coins));
-      const list = el.querySelector('.pf-top ol, .pf-top .pf-empty');
-      if (list) list.outerHTML = topList(w);
       el.querySelectorAll('.pf-slab-worth').forEach((x) => {
         const b = x.closest('[data-pf-slab]'), s = b && (Save.me().slabs || []).find((y) => y.id === b.dataset.pfSlab);
         if (s) x.innerHTML = priced(global.MosjesWorth.slabNow(s));   // one slab: its Sell price now (20 Dec)
@@ -74,44 +51,28 @@
     return mine(me).map((s) => ({ s, v: W.slab(s) })).sort((a, b) => b.v - a.v).slice(0, 3);
   }
 
-  /* Your level and play style (design-level.md), as lines in the stats panel. */
-  function levelBox(me) {
-    const U = global.MosjesLevelUI;
-    if (!U) return '';
-    const v = global.MosjesLevel.info(me);
-    return U.card(v.level, v, true) + U.style(v.split, true);
-  }
-  /* Top: your picture, name and level, right above your slabs (the cards are the star, Gandalf 19 Dec). */
-  const hero = (pic, name, level) => '<section class="pf-hero">' + pic + '<div class="pf-who"><h2>' + esc(name) + '</h2></div>' +
-    (level && global.MosjesLevelUI ? global.MosjesLevelUI.ring(level, 44) : '') + '</section>';
-  /* The order is the same for you and a friend: who, slabs, the stats panel, the next step, the trophy cabinet. */
-  const page = (cls, bar, top, panel) => '<div class="shell-page profile-page ' + cls + '">' + bar + top +
-    '<div class="sc-slot" data-sc="case"></div>' + panel + '<div class="sc-slot" data-sc="more"></div><div class="sc-slot" data-sc="cabinet"></div>' +
+  /* The order is the same for you and a friend: the card, the slabs, the next case step. */
+  const page = (cls, bar, panel) => '<div class="shell-page profile-page ' + cls + '">' + bar + panel +
+    '<div class="sc-slot" data-sc="case"></div><div class="sc-slot" data-sc="more"></div>' +
     (cls === 'own' && global.MosjesCoffee ? global.MosjesCoffee.row('profile') : '') + '</div>';   // Buy me a spliff, on your own Profile (js/app/coffee.js)
 
   function render(el) {
     const p = Save.current(), me = Save.me(), w = global.MosjesWorth.of(me);
     const all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [];
-    const lvl = global.MosjesLevel ? global.MosjesLevel.info(me).level : 0;
-    const panel = P().html({ label: 'Estimated worth', total: priced(w.total), sub: 'cards + slabs + coins',
-      stats: [P().stat('cards', 'Cards', coin() + num(w.cards.coins), plural(w.cards.n, 'loose copy', 'loose copies')),
-        P().stat('slabs', 'Slabs', priced(w.slabs.coins), plural(w.slabs.n, 'slab', 'slabs')),
-        P().stat('coins', 'Coins', coin() + num(w.coins), 'in your wallet'), P().packs(global.MosjesPacksOpened.of(me))],
-      owned: global.MosjesOwned.count(me, all), all: all.length, record: global.MosjesWinRecord.text(global.MosjesWinRecord.of(me)),
-      level: levelBox(me), top: '<div class="pf-top"><h3>Most valuable</h3>' + topList(w) + '</div>' });
-    el.innerHTML = page('own', global.MosjesHead.bar({ title: 'Profile', cls: 'pf-bar', coins: me.coins }),
-      hero('<a href="#looks" class="pf-pic" aria-label="Change your picture">' + global.MosjesPics.mine(p.name, 'av-hero') + '</a>', p.name, lvl), panel);
+    const lvl = global.MosjesLevel ? global.MosjesLevel.info(me) : null, U = global.MosjesLevelUI;
+    const panel = P().html({ own: true, mat: global.MosjesFlexShop.bannerMat(me), name: p.name, level: lvl && lvl.level, under: lvl && U ? U.under(lvl, lvl.split) : '',
+      pic: '<a href="#looks" class="pf-pic" aria-label="Change your picture">' + global.MosjesPics.mine(p.name, 'av-hero') + '</a>',
+      label: 'Estimated worth', total: priced(w.total),
+      stats: [P().stat('cards', 'Cards', coin() + num(w.cards.coins)), P().stat('slabs', 'Slabs', priced(w.slabs.coins)), P().stat('coins', 'Coins', coin() + num(w.coins)),
+        P().packs(global.MosjesPacksOpened.of(me)), P().owned(global.MosjesOwned.count(me, all), all.length), P().record(global.MosjesWinRecord.of(me))] });
+    el.onclick = null;   // the screen before this one may have left its own
+    el.innerHTML = page('own', global.MosjesHead.bar({ title: 'Profile', cls: 'pf-bar', coins: me.coins }), panel);
     const at = (k) => el.querySelector('[data-sc=' + k + ']');
     if (global.MosjesCaseUI) global.MosjesCaseUI.mount(at('case'), () => render(el), at('more'));
     if (global.MosjesCabinetUI) global.MosjesCabinetUI.mount(at('cabinet'), () => render(el));
     if (global.MosjesShare) global.MosjesShare.publish();   // friends see your newest numbers
     global.MosjesHeld.load();
     followWorth(el);
-    el.onclick = (ev) => {   // Friends see my prices: in your menu in the top bar (js/app/me-menu.js, 19 Dec)
-      const s = ev.target.closest('[data-pf-top-slab]'), c = ev.target.closest('[data-pf-top-card]');
-      if (s && global.MosjesSlabs && global.MosjesSlabs.peek) global.MosjesSlabs.peek(s.dataset.pfTopSlab);
-      else if (c) showCard(c.dataset.pfTopCard, c.dataset.finish);
-    };
   }
 
   /* ---------- Friends' profiles (Gandalf, 6 Dec 2026: "friends can open it"): js/app/profile-share.js; the list is js/app/friends.js ---------- */
@@ -120,18 +81,18 @@
   const unwatch = () => { if (stopWatch) { stopWatch(); stopWatch = null; } };
   function friendView(el, f, key) {
     const bar = (t) => global.MosjesHead.bar({ title: t, back: 'friends', cls: 'pf-bar' });
-    if (!f) { el.innerHTML = '<div class="shell-page profile-page">' + bar('Profile') + '<section class="glass pf-panel"><p class="pf-empty">That profile isn’t available.</p></section></div>'; return; }
+    if (!f) { el.innerHTML = '<div class="shell-page profile-page">' + bar('Profile') + '<section class="glass pf-note"><p class="pf-empty">That profile isn’t available.</p></section></div>'; return; }
     const U = global.MosjesLevelUI, level = U ? U.friendLevel(f) : 0, worth = global.MosjesFriends.collection(f);
     const hidden = SH() && SH().pricesHidden(f);   // they hide their prices (19 Dec): no coin number at all
-    const panel = P().html({ label: 'Collection worth', total: hidden ? '' : coin() + num(worth), sub: 'cards + slabs',
-      stats: hidden ? [P().stat('slabs', 'Slabs', num(f.slabs), 'prices hidden'), P().packs(f.packsOpened)]
-        : [P().stat('cards', 'Cards', coin() + num(f.worth && f.worth.cards), 'loose copies'),
-          P().stat('slabs', 'Slabs', coin() + num(f.worth && f.worth.slabs), plural(f.slabs | 0, 'slab', 'slabs')), P().packs(f.packsOpened)],
-      owned: f.owned | 0, all: f.total | 0, record: global.MosjesWinRecord.text(f),
-      level: level ? U.card(level, null, true) + U.style(f.xpSplit, true) : '' });
-    el.innerHTML = page('friend' + (hidden ? ' no-prices' : ''), bar('Profile'), hero(global.MosjesPics.friend(key, f.name, 'av-hero'), f.name, level), panel);
+    const panel = P().html({ name: f.name, level, under: level ? U.under(null, f.xpSplit) : '', pic: global.MosjesPics.friend(key, f.name, 'av-hero'),
+      label: 'Collection worth', total: hidden ? '' : coin() + num(worth),
+      stats: (hidden ? [P().stat('slabs', 'Slabs', num(f.slabs))]
+        : [P().stat('cards', 'Cards', coin() + num(f.worth && f.worth.cards)), P().stat('slabs', 'Slabs', coin() + num(f.worth && f.worth.slabs))])
+        .concat(P().packs(f.packsOpened), P().owned(f.owned | 0, f.total | 0), P().record(f)) });
     el.onclick = null;
-    if (global.MosjesCaseUI) global.MosjesCaseUI.friend(el.querySelector('[data-sc=case]'), el.querySelector('[data-sc=cabinet]'), f, key);
+    el.innerHTML = page('friend', bar('Profile'), panel);
+    if (global.MosjesCaseUI) global.MosjesCaseUI.friend(el.querySelector('[data-sc=case]'), el.querySelector('[data-sc=cabinet]'), f, key,
+      (x) => P().setBanner(el, x.banner || x.mat));
   }
   /* The router has no route parameters: the friend you opened is kept here (and in sessionStorage for a reload). */
   const KEY = 'mosjes.benchv2.friendProfile';
@@ -140,7 +101,7 @@
   function renderFriend(el) {
     let arg = viewing; try { arg = arg || global.sessionStorage.getItem(KEY); } catch (e) { /* ignore */ }
     if (!arg) { Shell.go('friends'); return; }
-    el.innerHTML = '<div class="shell-page profile-page">' + global.MosjesHead.bar({ title: 'Profile', back: 'friends', cls: 'pf-bar' }) + '<section class="glass pf-panel"><p class="pf-empty">Loading…</p></section></div>';
+    el.innerHTML = '<div class="shell-page profile-page">' + global.MosjesHead.bar({ title: 'Profile', back: 'friends', cls: 'pf-bar' }) + '<section class="glass pf-note"><p class="pf-empty">Loading…</p></section></div>';
     if (!SH()) return friendView(el, null);
     unwatch();
     let last;
@@ -154,7 +115,7 @@
 
   /* What is up for trade came in after the page was drawn: only that number changes. */
   global.MosjesHeld.follow(() => {
-    const b = Shell.current() === 'profile' && document.querySelector('#screen .pf-fact[data-k=owned] b'), all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [];
+    const b = Shell.current() === 'profile' && document.querySelector('#screen .pf-stat[data-k=owned] b'), all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [];
     if (b) b.textContent = global.MosjesOwned.count(Save.me(), all) + ' / ' + all.length;
   });
   Shell.route('profile', { render, needsPlayer: true, leave: unfollow });

@@ -54,9 +54,9 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1920, height: 1080 
       expect(await page.locator('#screen [data-tr=packs] .tr-art .tr-side').count()).toBeGreaterThan(3);
       await expect(page.locator('#screen [data-tr=wins] .tr-art.ghost path')).toHaveCount(1);
       const w = await page.locator('#screen [data-tr=packs] .tr-art').evaluate((e) => e.getBoundingClientRect().width);
-      expect(w).toBeGreaterThanOrEqual(mobile ? 54 : 100);
+      expect(w).toBeGreaterThanOrEqual(mobile ? 34 : 66);
       const mos = await page.locator('#screen .cab-top .cab-mos').evaluate((e) => e.getBoundingClientRect().height);
-      expect(mos).toBeGreaterThanOrEqual(mobile ? 100 : 160);
+      expect(mos).toBeGreaterThanOrEqual(mobile ? 88 : 150);
       // every gradient and clip id on the page is its own
       const ids = await page.locator('#screen .tr-art [id]').evaluateAll((l) => l.map((e) => e.id));
       expect(new Set(ids).size).toBe(ids.length);

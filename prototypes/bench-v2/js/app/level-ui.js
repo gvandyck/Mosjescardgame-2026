@@ -1,5 +1,5 @@
 /* Bench v2: how your player level looks (design picked by Gandalf, 8 Dec: docs/coin-sinks/handoff/design-level.md).
-   A ring that fills one fifth every 10 levels, a thin XP line, the Profile's level card and play style.
+   A ring that fills one fifth every 10 levels, a thin XP line, the line under your name on the Profile.
    Draws only; the numbers come from js/app/level.js. A friend's numbers are outside data: they are checked here.
    Looks: css/screens/level.css. */
 (function (G) {
@@ -37,19 +37,14 @@
       ring(v.level, 28) + '<span class="lvl-mid">' + bar(v.into, v.need) + next + '</span><small>' + num(v.into) + ' XP</small></' + tag + '>';
   }
 
-  /* The Profile card. A friend shares no XP, only the level: no bar then. */
-  function card(level, v, bare) {   // bare: no panel of its own (inside the Profile's stats panel)
-    return '<section class="' + (bare ? '' : 'glass ') + 'lvl-card"' + (v ? ' data-lvl-open' : '') + ' aria-label="Level">' + ring(level, 64) + '<div>' + (bare ? '<span class="lvl-kicker">Level</span>' : '') + '<b>Level ' + level + '</b>' +
-      (v ? bar(v.into, v.need) + '<small>' + num(v.into) + ' of ' + num(v.need) + ' XP</small>' : '') + '</div></section>';
-  }
-
-  /* The play style: your title big, one three-colour bar. Nothing without road XP. */
-  function style(split, bare) {
-    const s = clean(split), title = titleOf(split);
-    if (!title) return '';
-    return '<section class="' + (bare ? '' : 'glass ') + 'lvl-style" aria-label="Play style"><small>Play style</small><b>' + esc(title) + '</b>' +
-      '<span class="lvl-split">' + ROADS.filter(([k]) => s[k]).map(([k]) => '<i class="r-' + k + '" style="width:' + s[k] + '%"></i>').join('') + '</span>' +
-      '<span class="lvl-legend">' + ROADS.map(([k, name]) => '<span><i class="r-' + k + '"></i>' + name + ' ' + s[k] + '%</span>').join('') + '</span></section>';
+  /* On the Profile, under your name: the play style's title, XP and the bar; a tap opens the level track. A friend shares no
+     XP, only the level and the split: just the title then. v = MosjesLevel.info(p), or null for a friend. */
+  function under(v, split) {
+    const title = titleOf(split), name = title ? '<b>' + esc(title) + '</b>' : '';
+    if (!v) return name ? '<div class="pf-level">' + name + '</div>' : '';
+    const xp = num(v.into) + ' / ' + num(v.need) + ' XP';
+    return '<button type="button" class="pf-level" data-lvl-open aria-label="Level ' + v.level + (title ? ', ' + esc(title) : '') + ', ' + xp + '">' +
+      name + '<small>' + xp + '</small>' + bar(v.into, v.need) + '</button>';
   }
 
   /* Duelist + Collector only, back to 100 together: a friend's older profile may still carry trader numbers. */
@@ -61,5 +56,5 @@
   /* A friend's level, or 0 when they have not shared one yet. */
   const friendLevel = (f) => (f && Number.isInteger(f.level) && f.level > 0 && f.level < 1000 ? f.level : 0);
 
-  G.MosjesLevelUI = { ring, line, card, style, titleOf, friendLevel, band, BANDS };
+  G.MosjesLevelUI = { ring, line, under, titleOf, friendLevel, band, BANDS };
 })(window);

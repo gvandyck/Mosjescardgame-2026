@@ -35,7 +35,7 @@ for (const [name, viewport, mobile] of SIZES) {
       const errors = await seed(page);
       // open it from the Profile level card (data-lvl-open), the same click a player makes
       await page.goto(URL + '#profile');
-      await page.locator('.lvl-card[data-lvl-open]').first().click();
+      await page.locator('.pf-level[data-lvl-open]').first().click();
       await expect(page.locator('#lvl-rewards')).toBeVisible();
       await shot(page, 'track-strip-' + name);
 

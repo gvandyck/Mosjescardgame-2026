@@ -8,10 +8,11 @@
   const BASE_SLOTS = 3;
   const WEARABLE = ['sleeve', 'mat', 'pic', 'frame'];
 
-  /* Every playmat is a profile picture too (Gandalf, 24 Dec 2026): 'pic-mat-daken' is yours for as long as 'mat-daken' is.
-     Nothing is saved or sold for it; only wear.pic names it. matOf(id) → its playmat, or '' for any other id. */
+  /* Every playmat is a profile picture and a Profile banner too (Gandalf, 24 Dec 2026): 'pic-mat-daken' and 'ban-mat-daken' are
+     yours for as long as 'mat-daken' is. Nothing is saved or sold for them; only wear.pic and stats.banner name them.
+     matOf(id) → its playmat, or '' for any other id. */
   function matOf(id) {
-    const m = /^pic-mat-/.test(id) ? String(id).slice(4) : '';
+    const m = /^(pic|ban)-mat-/.test(id) ? String(id).slice(4) : '';
     return m && (S().items[m] || {}).kind === 'mat' ? m : '';
   }
 
@@ -19,7 +20,7 @@
   function item(id) {
     const x = S().items[id], m = matOf(id);
     if (x) return Object.assign({ id }, x);
-    if (m) return { id, kind: 'pic', name: S().items[m].name, mat: m };
+    if (m) return { id, kind: /^ban-/.test(id) ? 'banner' : 'pic', name: S().items[m].name, mat: m };
     const d = S().drops.find((y) => y.id === id);
     return d ? Object.assign({ kind: 'pic', drop: true }, d) : null;
   }
@@ -29,7 +30,9 @@
   const rented = (p, id) => !!(p && p.flex && p.flex.rent && p.flex.rent[id]);
   const has = (p, id) => { const src = matOf(id) || id; return owns(p, src) || rented(p, src); };
   /* The playmat pictures this player can wear now. */
-  const matPics = (p) => items('mat').filter((x) => has(p, x.id) && ready(x.id)).map((x) => item('pic-' + x.id));
+  const fromMats = (p, prefix) => items('mat').filter((x) => has(p, x.id) && ready(x.id)).map((x) => item(prefix + x.id));
+  const matPics = (p) => fromMats(p, 'pic-');
+  const banners = (p) => fromMats(p, 'ban-');
   const rentPrice = (id) => { const x = item(id); return (x && x.rent) || null; };
   /* A playmat is worn only once its art file is there (MosjesPics.matReady, chat B). Its picture waits for the same art. Everything else is
      always ready. */
@@ -79,11 +82,12 @@
     if (!x) return null;
     const why = blocked(p, x, ctx);
     return Object.assign(x, { owned: x.mat ? has(p, id) : owns(p, id), rented: rented(p, id), blocked: why === 'owned' ? null : why,
-      featured: featured(ctx.now) === id, afford: p.coins >= (x.rent || x.price), worn: worn(p)[x.kind] === id, ready: ready(id) });
+      featured: featured(ctx.now) === id, afford: p.coins >= (x.rent || x.price), worn: (x.kind === 'banner' ? banner(p) : worn(p)[x.kind]) === id, ready: ready(id) });
   }
 
   /* Wear one you have ('' = the free default). Switching is free. A playmat with no art yet cannot be worn. */
   function equip(p, kind, id) {
+    if (kind === 'banner') return setBanner(p, id);
     if (!WEARABLE.includes(kind)) return false;
     if (id && (!has(p, id) || (item(id) || {}).kind !== kind || !ready(id))) return false;
     p.flex = p.flex || {};
@@ -98,6 +102,21 @@
     WEARABLE.forEach((k) => { out[k] = w[k] && has(p, w[k]) && ready(w[k]) ? w[k] : ''; });
     return out;
   }
+
+  /* The banner behind your name on your Profile: a playmat you have, or '' = the playmat you use in battle. The database rules
+     allow no new key in flex.wear, so the choice is in p.stats.banner (a free map, like hidePrices). It is not in worn(): that
+     goes into decks and matches, which know no banner. bannerMat(p) → the playmat to draw, or ''. */
+  const banner = (p) => {
+    const id = 'ban-' + ((p && p.stats && p.stats.banner) || ''), m = matOf(id);
+    return m && has(p, m) && ready(m) ? id : '';
+  };
+  function setBanner(p, id) {
+    if (id && ((item(id) || {}).kind !== 'banner' || !has(p, id) || !ready(id))) return false;
+    p.stats = Object.assign({}, p.stats);
+    if (id) p.stats.banner = matOf(id); else delete p.stats.banner;
+    return true;
+  }
+  const bannerMat = (p) => matOf(banner(p)) || worn(p).mat;
 
   /* How many slabs your Vitrine holds: 3, 6, 9 or 12. */
   const slots = (p) => items('vitrine').reduce((n, x) => (has(p, x.id) ? Math.max(n, x.slots) : n), BASE_SLOTS);
@@ -131,5 +150,5 @@
     return due;
   }
 
-  g.MosjesFlexShop = { item, items, matPics, owns, rented, has, rentPrice, featured, state, get, equip, worn, slots, grant, refundsDue, refund };
+  g.MosjesFlexShop = { item, items, matPics, banners, banner, bannerMat, owns, rented, has, rentPrice, featured, state, get, equip, worn, slots, grant, refundsDue, refund };
 })(typeof window !== 'undefined' ? window : globalThis);

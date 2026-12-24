@@ -26,7 +26,7 @@ test('Slab-only and at-the-grader cards count on Collection, Home and Profile; t
   await expect(page.locator('#screen')).toContainText(expected + ' cards');
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto(URL + '#profile');
-  await expect(page.locator('#screen .pf-fact[data-k=owned] b')).toHaveText(expected);
+  await expect(page.locator('#screen .pf-stat[data-k=owned] b')).toHaveText(expected);
   expect(await page.evaluate(() => window.MosjesShare.summary(window.MosjesSave.me()).owned)).toBe(info.loose + 2);
 
   await page.goto(URL + '#collection');

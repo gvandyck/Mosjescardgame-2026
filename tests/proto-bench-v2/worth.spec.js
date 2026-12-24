@@ -93,10 +93,9 @@ test('A fresh load straight on Profile fills in the numbers when they arrive', a
   await expect(profile(page)).toHaveText('…');
   await expect(profile(page)).not.toHaveText('…', { timeout: 15000 });
   await expect(profile(page)).toHaveText(await full(page));
-  const n = await page.evaluate(() => { const w = window.MosjesWorth.of(window.MosjesSave.me()); return { slabs: w.slabs.coins, top: w.top[0].coins, show: Math.max(...window.MosjesSave.me().slabs.map(window.MosjesWorth.slabNow)) }; });   // what the Profile shows under each slab (slabNow)
+  const n = await page.evaluate(() => { const w = window.MosjesWorth.of(window.MosjesSave.me()); return { slabs: w.slabs.coins, show: Math.max(...window.MosjesSave.me().slabs.map(window.MosjesWorth.slabNow)) }; });   // what the Profile shows under each slab (slabNow)
   const dot = (x) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   await expect(page.locator('#screen .pf-stat[data-k=slabs] b')).toHaveText(dot(n.slabs));
-  await expect(page.locator('#screen .pf-top li .pf-worth').first()).toHaveText(dot(n.top));
   await expect(page.locator('#screen .pf-slab-worth').filter({ hasText: dot(n.show) })).not.toHaveCount(0);   // back under the slabs (Gandalf, 19 Dec)
   expect(errors).toEqual([]);
 });

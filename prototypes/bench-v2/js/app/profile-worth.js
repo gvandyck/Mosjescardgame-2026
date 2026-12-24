@@ -1,7 +1,7 @@
 /* Bench v2: what a player's stuff is worth (Gandalf, 6 Dec 2026). Pure: player in, numbers out.
    - A loose copy counts at what the shop pays for it now (js/app/sell-raw.js: its base price at its grade × finish).
    - A slab counts at what the shop pays for it (js/market/prices.js sellFor), without today's swings or Trending.
-   MosjesWorth.of(p) → { cards: { n, coins }, slabs: { n, coins }, coins, total, top: [{ cardId, finish, grade?, coins }] }
+   MosjesWorth.of(p) → { cards: { n, coins }, slabs: { n, coins }, coins, total }
    MosjesWorth.copy(cardId, finish) / .slab(s): one item's worth.
    Every screen shows these (14 Dec: Home and Profile differed). Online, slab prices need the friends' card counts, which
    arrive after the first screen: ready() = they are in (show '…' until then); complete() = they really loaded (false
@@ -41,8 +41,7 @@
       cards: { n: cards.length, coins: sum(cards) },
       slabs: { n: slabs.length, coins: sum(slabs) },
       coins,
-      total: sum(items) + coins,
-      top: items.sort((a, b) => b.coins - a.coins).slice(0, 5)
+      total: sum(items) + coins
     };
   }
 

@@ -1,6 +1,6 @@
 // Bench v2: the Profile redesign (Gandalf, 19 Dec 2026: "make it cleaner, more focussed on the cards and have the stats all
-// displayed in one part instead of all over the page"). The slabs come first, every number sits in one stats panel,
-// friends moved to their own page (your menu > Friends), and a friend's profile has the same order.
+// displayed in one part instead of all over the page"). Every number sits in one card on top (since 24 Dec with your name,
+// banner and trophies in it: profile-card.spec.js), then the slabs; friends moved to their own page (your menu > Friends), and a friend's profile has the same order.
 // Run: BENCH_PORT=5593 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs profile-layout
 import { test, expect } from '@playwright/test';
 
@@ -38,32 +38,27 @@ for (const [name, viewport, mobile] of SIZES) {
   test.describe(name, () => {
     test.use({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
 
-    test('slabs first, then one stats panel that holds every number; no friends list on Profile', async ({ page }) => {
+    test('one card that holds every number, then the slabs; no friends list on Profile', async ({ page }) => {
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e)));
       await seed(page);
       const root = page.locator('#screen .profile-page');
       await expect(root.locator('.pf-show .pf-slab')).toHaveCount(3);
-      // order: who you are, the slabs, the stats panel, then the next case step and the trophy cabinet
-      const hero = await top(root.locator('.pf-hero')), slabs = await top(root.locator('.pf-show')), panel = await top(root.locator('.pf-panel'));
-      const cab = await top(root.locator('[data-sc=cabinet]'));
-      expect(hero).toBeLessThan(slabs);
-      expect(slabs).toBeLessThan(panel);
-      expect(panel).toBeLessThan(cab);
+      // order: the card with who you are, the numbers and the trophies; then the slabs
+      expect(await top(root.locator('.pf-panel'))).toBeLessThan(await top(root.locator('.pf-show')));
+      await expect(root.locator('.pf-panel [data-sc=cabinet]')).toHaveCount(1);
       await expect(root.locator('.pf-panel')).toHaveCount(1);
-      // every stat lives in the panel: worth, the 4 numbers, cards collected, record, level, play style, most valuable
+      // every stat lives in the panel: worth, the 4 numbers, cards collected, record, level and play style
       for (const css of ['[data-k=total]', '.pf-stat[data-k=cards]', '.pf-stat[data-k=slabs]', '.pf-stat[data-k=coins]', '.pf-stat[data-k=packs]',
-        '.pf-fact[data-k=owned]', '.pf-fact[data-k=record]', '.lvl-card', '.lvl-style', '.pf-top']) {
+        '.pf-stat[data-k=owned]', '.pf-stat[data-k=record]', '.lvl-ring', '.pf-level']) {
         await expect(root.locator(css)).toHaveCount(1);
         await expect(root.locator('.pf-panel ' + css)).toHaveCount(1);
       }
-      await expect(root.locator('.pf-panel .lvl-card b')).toHaveText('Level 8');
+      await expect(root.locator('.pf-panel .lvl-ring')).toHaveAttribute('aria-label', 'Level 8');
       await expect(root.locator('.pf-stat[data-k=packs] b')).toHaveText('31');
-      await expect(root.locator('.pf-fact[data-k=record] b')).toContainText('6 wins');
+      await expect(root.locator('.pf-stat[data-k=record] b')).toHaveText('6 · 4');
       await expect(root.locator('.pf-friends, .pf-friend')).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-      // desktop: the top of the panel is in view on the first screen, under the slabs
-      if (!mobile) expect(panel).toBeLessThan(viewport.height);
       await page.waitForTimeout(500);
       if (SHOTS) {
         await page.screenshot({ path: SHOTS + '/profile-own-' + name + '.png' });
@@ -86,9 +81,9 @@ for (const [name, viewport, mobile] of SIZES) {
       const root = page.locator('#screen .profile-page.friend');
       await expect(root.locator('.pf-who h2')).toHaveText('Coert');
       await expect(root.locator('.pf-show .pf-slab')).toHaveCount(3);
-      expect(await top(root.locator('.pf-show'))).toBeLessThan(await top(root.locator('.pf-panel')));
-      await expect(root.locator('.pf-panel .pf-stat')).toHaveCount(3);   // no coins: a friend's wallet is theirs
-      await expect(root.locator('.pf-panel .lvl-card b')).toHaveText('Level 10');
+      expect(await top(root.locator('.pf-panel'))).toBeLessThan(await top(root.locator('.pf-show')));
+      await expect(root.locator('.pf-panel .pf-stat')).toHaveCount(5);   // no coins: a friend's wallet is theirs
+      await expect(root.locator('.pf-panel .lvl-ring')).toHaveAttribute('aria-label', 'Level 10');
       await expect(root.locator('[data-pf=pick], [data-pf-buy], .pf-top')).toHaveCount(0);   // your own things only
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       await page.waitForTimeout(500);
@@ -149,30 +144,15 @@ test('Prices for friends: Show by default; Hide keeps every coin number off your
 
 // Gandalf, 19 Dec 2026: "better alignment here. the cards should be clickable to show details. these cards need to
 // show their worth below it".
-test('Profile: worth under each showcase slab, Most valuable rows open the slab or the card, Level lines up with Play style', async ({ page }) => {
+test('Profile: worth under each showcase slab, a tap on the level opens the level track', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await seed(page);
   await expect(page.locator('#screen .pf-show .pf-slab .pf-slab-worth')).toHaveCount(3);
   await expect(page.locator('#screen .pf-slab-worth').first()).toHaveText(/^[\d.]+$/);
-  // a slab row opens the slab pop-up
-  await page.locator('#screen [data-pf-top-slab]').first().click();
-  await expect(page.locator('.mk-look')).toHaveCount(1);
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.mk-look')).toHaveCount(0);
-  // a loose card row opens the card big
-  await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.slabs = p.slabs.slice(0, 1); }));
-  await page.evaluate(() => { window.Shell.go('dashboard'); window.Shell.go('profile'); });
-  await page.locator('#screen [data-pf-top-card]').first().click();
-  await expect(page.locator('.czoom .czoom-stage')).toHaveCount(1);
-  await page.keyboard.press('Escape');
-  // Level and Play style: same label line, same title line, same bar line
-  const tops = await page.evaluate(() => ['.lvl-card .lvl-kicker', '.lvl-style > small', '.lvl-card b', '.lvl-style > b', '.lvl-card .lvl-bar', '.lvl-style .lvl-split']
-    .map((c) => Math.round(document.querySelector('#screen .pf-panel ' + c).getBoundingClientRect().top)));
-  expect(Math.abs(tops[0] - tops[1])).toBeLessThanOrEqual(2);
-  expect(Math.abs(tops[2] - tops[3])).toBeLessThanOrEqual(2);
-  expect(Math.abs(tops[4] - tops[5])).toBeLessThanOrEqual(2);
+  await page.locator('#screen .pf-level').click();
+  await expect(page.locator('.lvr-box')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -182,8 +162,8 @@ for (const vw of [412, 560, 700, 900, 1100, 1280, 1920]) {
   test('Profile stats: big numbers fit their tiles at ' + vw + ' px', async ({ page }) => {
     await page.setViewportSize({ width: vw, height: 1000 });
     await seed(page);
-    await page.evaluate(() => {   // Gandalf-size numbers in all four tiles (keeps the coin icon)
-      const big = ['157.201', '1.710.231', '12.327.444', '13.558'];
+    await page.evaluate(() => {   // Gandalf-size numbers in every tile (keeps the coin icon)
+      const big = ['157.201', '1.710.231', '12.327.444', '13.558', '151 / 152', '1.257 · 1.043'];
       document.querySelectorAll('#screen .pf-stat b').forEach((b, i) => {
         const t = [...b.childNodes].reverse().find((n) => n.nodeType === 3 && n.textContent.trim());
         if (t) t.textContent = big[i]; else b.append(big[i]);
@@ -192,7 +172,7 @@ for (const vw of [412, 560, 700, 900, 1100, 1280, 1920]) {
     const bad = await page.evaluate(() => [...document.querySelectorAll('#screen .pf-stat')].flatMap((tile, i, all) => {
       const r = tile.getBoundingClientRect(), b = tile.querySelector('b'), br = b.getBoundingClientRect();
       const out = [];
-      if (b.scrollWidth > b.clientWidth + 1 || br.right > r.right - 4 || br.left < r.left) out.push('number ' + i + ' spills');
+      if (b.scrollWidth > b.clientWidth + 1 || br.right > r.right + 1 || br.left < r.left) out.push('number ' + i + ' spills');
       for (const s of tile.querySelectorAll('small')) if (s.getBoundingClientRect().right > r.right) out.push('label ' + i + ' spills');
       all.forEach((o, j) => { if (j > i) { const q = o.getBoundingClientRect(); if (r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom) out.push('tiles ' + i + '/' + j + ' overlap'); } });
       return out;

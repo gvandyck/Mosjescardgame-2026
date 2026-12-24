@@ -3,66 +3,92 @@
 .profile-page { gap: 20px; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 .profile-page svg { width: 1em; height: 1em; flex: none; }
 
-/* Who: picture, name and level ring, right above the slabs (redesign, Gandalf 19 Dec 2026). No panel: the slabs are the star. */
-.pf-hero { display: flex; align-items: center; gap: 14px; padding: 0 4px; }
-.pf-pic { display: block; border-radius: 50%; flex: none; }
+/* The Profile card (js/app/profile-panel.js, Gandalf 24 Dec 2026): your banner with who you are and your worth on it, the
+   numbers in one row, the trophy cabinet under them. It sizes to its own width (pfcard), not the window's. */
+.pf-panel { padding: 0; overflow: hidden; container: pfcard / inline-size; }
+.pf-note { padding: 20px; }
+/* The banner is a playmat, so its text is always light, on a dark veil, in the light theme too. */
+.pf-hero { --ui-text: #fff; --lvl-empty: rgba(255,255,255,.3); --lvl-silver: #e6ebf7; --lvl-gold: #ffd36e; position: relative; isolation: isolate; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px 14px; pointer-events: none;
+  padding: 80px 18px 18px; color: #fff; text-shadow: 0 1px 10px rgba(8,6,16,.7); }
+.pf-ban { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 45% 80% at 12% 15%, #a8402f, transparent), radial-gradient(ellipse 50% 90% at 88% 85%, #3659b8, transparent),
+  radial-gradient(ellipse 45% 80% at 55% 40%, #6b3fa0, transparent), #1b1630; background-position: 50% 28%; background-size: cover; }
+.pf-ban::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,9,18,.05), rgba(12,9,18,.62) 45%, rgba(12,9,18,.9)); transition: opacity var(--dur-fast, 150ms); }
+@media (hover: hover) { a.pf-ban:hover::after { opacity: .85; } }
+.pf-ban:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: -4px; }
+/* The text lets a tap through to the banner behind it. */
+.pf-hero > a, .pf-hero button { pointer-events: auto; }
+.pf-pic { display: block; border-radius: 28%; }
 .pf-pic:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 3px; }
-.pf-who { flex: 0 1 auto; min-width: 0; }
-.pf-who h2 { margin: 0; font: 800 26px/1.1 var(--font-head); overflow-wrap: anywhere; }
+.pf-hero .av.av-hero { --a: 92px; }
+.pf-who { min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.pf-name-row { display: flex; align-items: center; gap: 12px; }
+.pf-who h2 { margin: 0; color: #fff; font: 800 28px/1.05 var(--font-head); overflow-wrap: anywhere; }
+/* Under the name: the play style's title and XP on one line, the bar under them. A tap opens the level track. */
+.pf-level { appearance: none; border: 0; margin: 0; padding: 0; background: none; color: inherit; text-shadow: inherit; text-align: left; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 7px 10px; width: 100%; }
+button.pf-level { cursor: pointer; }
+.pf-level:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 4px; border-radius: 8px; }
+.pf-level b { font: 700 14px/1.2 var(--font-head); }
+.pf-level small { font: 600 12px/1.2 var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pf-level .lvl-bar { flex: 0 0 100%; height: 10px; background: rgba(255,255,255,.22); }
+.pf-total { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; }
+.pf-total small, .pf-stat small { font: 700 10px/1.25 var(--font-head); letter-spacing: .02em; text-transform: uppercase; }
+.pf-total small { letter-spacing: .12em; }
+.pf-total b { display: flex; align-items: center; gap: .2em; font: 800 min(42px, 100cqi / 7.4)/1 var(--font-head); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pf-total b .coin-mark { width: .95em; height: .95em; margin-left: -.12em; }
 
-/* The one stats panel: every number on the page lives here. */
-.pf-panel { display: grid; gap: 24px; padding: 20px; }
-.pf-panel-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; container: pfmain / inline-size; }
-.pf-total { display: flex; flex-direction: column; gap: 6px; }
-.pf-total small, .pf-stat small, .pf-fact small { color: var(--ui-faint); font: 700 11px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; }
-.pf-total b { display: flex; align-items: center; gap: 10px; font: 800 44px/1 var(--font-head); color: var(--ui-text); font-variant-numeric: tabular-nums; }
-.pf-total span, .pf-stat span { color: var(--ui-muted); font: 500 12.5px/1.3 var(--font-body); }
-
-.pf-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }   /* 4 numbers: 2 x 2 on a phone */
-.pf-stat { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; min-width: 0; border-radius: 14px; background: var(--ui-panel); container-type: inline-size; }
-.friend .pf-stat[data-k=packs] { grid-column: 1 / -1; }   /* a friend has 3 (no coins): 2 + 1 on a phone */
-/* The number scales with its own tile, so millions always fit (Gandalf, 20 Dec: "scale issue with numbers"): about 9 em
+.pf-low { display: flex; flex-direction: column; gap: 20px; padding: 18px; }
+.pf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 8px; }
+/* The number scales with its own tile, so millions always fit (Gandalf, 20 Dec: "scale issue with numbers"): about 7 em
    holds a coin and "12.345.678". Never cut, never into the next tile. */
-.pf-stat b { display: flex; align-items: center; gap: .28em; font: 800 min(21px, 100cqi / 8.6)/1 var(--font-head); color: var(--ui-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.pf-stat b svg, .pf-stat b .coin { flex: none; }
-.pf-stat small { line-height: 1.25; overflow-wrap: normal; }
+.pf-stat { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0; container-type: inline-size; }
+.pf-stat small { color: var(--ui-muted); overflow-wrap: normal; }
+.pf-stat b { display: flex; align-items: center; gap: .25em; font: 800 min(20px, 100cqi / 7)/1 var(--font-head); color: var(--ui-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pf-stat b .coin-mark { width: .9em; height: .9em; }
 
-/* Short lines: cards collected and the record. */
-.pf-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
-.pf-fact { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 14px; border-radius: 12px; background: var(--ui-panel); }
-.pf-fact b { font: 800 15px/1.25 var(--font-head); text-align: right; font-variant-numeric: tabular-nums; }
+/* The trophy cabinet inside the card: De Gouden Mos big on the left, 8 trophies beside it (Gandalf's pick 2C, 24 Dec). */
+.pf-panel .sc-slot[data-sc=cabinet] { display: flex; flex-direction: column; gap: 12px; }
+.pf-panel .sc-slot:empty { display: none; }
+.pf-panel .cab-wrap { margin: 0 -6px -6px; }
+.pf-panel .cab { --box: 12px; padding: 8px; gap: 6px; border-radius: 18px; box-shadow: none; }
+.pf-panel .cab:has(> .cab-top) { grid-template-columns: 94px minmax(0, 1fr); }
+.pf-panel .cab-grid { gap: 6px; grid-auto-rows: minmax(92px, 1fr); }
+.pf-panel .cab-cell { padding: 9px 2px 8px; gap: 5px; font-size: 10.5px; line-height: 1.15; }
+.pf-panel .cab .cab-cell .tr-art { width: 36px; }
+.pf-panel .cab-cell small { font-size: 10.5px; }
+.pf-panel .cab-cell .sc-price { gap: 2px; }
+.pf-panel .cab-top { grid-row: 1; padding: 8px 2px; font-size: 12px; }
+.pf-panel .cab .cab-mos { --s: 80px; }
+.cab-all { appearance: none; border: 0; cursor: pointer; color: inherit; text-shadow: inherit; font: 800 12px/1.15 var(--font-head); }
+.cab-top .cab-all { min-height: 44px; margin-top: 4px; padding: 6px 8px; border-radius: 12px; background: rgba(255,255,255,.18); }
+.pf-panel .cab-cell.cab-all { justify-content: center; font: 800 12px/1.15 var(--font-head); }
+@media (hover: hover) { .cab-all:hover { background: rgba(255,255,255,.28); } }
+.cab-all:focus-visible { outline: 2px solid var(--night-text); outline-offset: 2px; }
 
-/* Level and play style as compact lines inside the panel (js/app/level-ui.js, bare). */
-.pf-panel .lvl-card { padding: 0; gap: 12px; align-items: flex-start; }
-/* Level and Play style line up (19 Dec): the same small label, the same big line, the same bar, the same line under it. */
-.pf-panel .lvl-card > div { gap: 8px; }
-.pf-panel .lvl-card .lvl-kicker { font: 800 11px/1 var(--font-head); letter-spacing: .16em; text-transform: uppercase; color: var(--ui-faint); }
-.pf-panel .lvl-card b { font: 800 20px/1.15 var(--font-head); }
-.pf-panel .lvl-card .lvl-bar { height: 10px; }
-.pf-panel .lvl-card small { font: 600 12.5px/1.3 var(--font-body); }
-.pf-panel .lvl-card .lvl-ring { display: none; }   /* the ring is next to your name, above the slabs */
-.pf-panel .lvl-style { padding: 0; gap: 8px; }
-.pf-panel .lvl-style > small { font-size: 11px; color: var(--ui-faint); }
-.pf-panel .lvl-style > b { font-size: 20px; }
-.pf-panel .lvl-split { height: 10px; }
-
-.friend.no-prices .pf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.friend.no-prices .pf-stat[data-k=packs] { grid-column: auto; }
-
-/* Most valuable: inside the panel, on its own fill. */
-.pf-panel .pf-top { padding: 16px; border-radius: 16px; background: var(--ui-panel); align-self: start; }
-
-.pf-top { padding: 16px; }
-.pf-top h3 { margin: 0 0 10px; font: 800 17px/1.2 var(--font-head); }
-.pf-top ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.pf-top li { display: block; }
-/* A row is a button (19 Dec): a tap shows the slab or the card. */
-.pf-top-row { appearance: none; border: 0; width: 100%; min-height: 48px; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center;
-  margin: 0 -8px; width: calc(100% + 16px); padding: 4px 8px; border-radius: 12px; background: none; color: var(--ui-text); text-align: left; font: inherit; cursor: pointer; }
-.pf-top-row:hover { background: var(--ui-panel-strong); }
-.pf-top-row:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }
-.pf-thumb { width: 44px; height: 44px; border-radius: 10px; overflow: hidden; background: var(--ui-panel-strong); }
-.pf-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@container pfcard (min-width: 700px) {
+  .pf-hero { grid-template-columns: auto minmax(0, 300px) minmax(0, 1fr); align-items: end; column-gap: 20px; min-height: 232px; padding: 28px; box-sizing: border-box; }
+  .pf-hero .av.av-hero { --a: 128px; }
+  .pf-who { gap: 9px; }
+  .pf-who h2 { font-size: 36px; }
+  .pf-level b { font-size: 15px; }
+  .pf-level small { font-size: 13px; }
+  .pf-ban::after { background: linear-gradient(90deg, rgba(12,9,18,.72), rgba(12,9,18,.1) 48%, rgba(12,9,18,.6)), linear-gradient(180deg, rgba(12,9,18,0) 25%, rgba(12,9,18,.8)); }
+  .pf-total { grid-column: 3; align-items: flex-end; gap: 10px; }
+  .pf-total b { font-size: min(56px, 100cqi / 22); }
+  .pf-total small, .pf-stat small { font-size: 11px; letter-spacing: .12em; }
+  .pf-low { gap: 24px; padding: 24px 28px 28px; }
+  .pf-stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px 16px; }
+  .pf-panel .cab-wrap { margin: 0; }
+  .pf-panel .cab { --box: 14px; padding: 12px; gap: 8px; border-radius: 22px; }
+  .pf-panel .cab:has(> .cab-top) { grid-template-columns: minmax(170px, 19.5cqi) minmax(0, 1fr); }
+  .pf-panel .cab-grid { gap: 8px; grid-auto-rows: minmax(140px, 1fr); }
+  .pf-panel .cab-cell { justify-content: center; gap: 10px; padding: 12px 4px 10px; font-size: 13.5px; }
+  .pf-panel .cab-cell small { font-size: 12.5px; }
+  .pf-panel .cab .cab-cell .tr-art { width: 70px; }
+  .pf-panel .cab-top { gap: 10px; font-size: 16px; }
+  .pf-panel .cab .cab-mos { --s: 138px; }
+  .cab-top .cab-all { min-height: 40px; padding: 8px 14px; font-size: 13px; }
+  .pf-panel .cab-cell.cab-all { font-size: 14px; }
+}
 .pf-name { min-width: 0; }
 .pf-name b { display: block; font: 700 15px/1.2 var(--font-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pf-name small { display: block; color: var(--ui-muted); font: 500 12.5px/1.3 var(--font-body); }
@@ -74,24 +100,7 @@
 .pf-worth small { grid-column: 1 / -1; flex-basis: 100%; text-align: right; color: var(--ui-faint); font: 700 9.5px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
 .pf-empty { margin: 0; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
 
-/* 4 in a row only when the stats part itself is wide enough; a narrow window keeps 2 x 2 (20 Dec). */
-@container pfmain (min-width: 600px) {
-  .pf-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .friend .pf-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .friend .pf-stat[data-k=packs] { grid-column: auto; }
-}
-@media (max-width: 420px) { .pf-total b { font-size: 38px; } .pf-panel { padding: 16px; } }
-@media (min-width: 1100px) {
-  .profile-page { max-width: 1120px; margin: 0 auto; width: 100%; padding-bottom: 32px; gap: 24px; }
-  .pf-who h2 { font-size: 32px; }
-  .pf-panel { padding: 28px; gap: 28px; }
-  .pf-panel.has-top { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
-  .pf-panel-main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 28px; }
-  .pf-panel-main > .pf-total, .pf-panel-main > .pf-stats, .pf-panel-main > .pf-facts { grid-column: 1 / -1; }
-  .pf-panel-main > .lvl-card { align-self: start; }
-  .pf-total b { font-size: 60px; }
-  .pf-stat b { font-size: min(24px, 100cqi / 8.6); }
-}
+@media (min-width: 1100px) { .profile-page { max-width: 1120px; margin: 0 auto; width: 100%; padding-bottom: 32px; gap: 24px; } }
 /* Friends: its own page since 19 Dec (js/app/friends.js). */
 .friends-page { max-width: 760px; margin: 0 auto; width: 100%; }
 
@@ -119,19 +128,6 @@
   .pf-slab.first { --pf-sw: calc(var(--pf-fit) * .38); }
   .pf-slab-worth { font-size: 13px; }
 }
-/* The trophy cabinet: as wide as the stats panel above it (Gandalf, 19 Dec: "make it fit the same width"). */
-.profile-page .sc-slot[data-sc=cabinet] { display: flex; flex-direction: column; gap: 12px; width: 100%; }
-/* That wide, the cells grow with it, so the trophies stand out instead of a flat strip. */
-@container (min-width: 1000px) {
-  .profile-page .cab { --box: 20px; gap: 12px; padding: 20px; border-radius: 28px; }
-  .profile-page .cab:has(> .cab-top) { grid-template-columns: 270px minmax(0, 1fr); }
-  .profile-page .cab-grid { grid-auto-rows: minmax(172px, auto); gap: 12px; }
-  .profile-page .cab-cell { justify-content: center; gap: 12px; padding: 18px 8px 16px; font-size: 15px; }
-  .profile-page .cab .cab-cell .tr-art { width: 104px; }
-  .profile-page .cab-top { gap: 14px; font-size: 17px; }
-  .profile-page .cab .cab-mos { --s: 150px; }
-}
-
 /* Choose your showcase slabs (6 Dec 2026). */
 .pf-show-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px; }
 .pf-show-hd small { color: var(--ui-faint); font: 700 11px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
@@ -162,8 +158,6 @@
 }
 .pf-friend:hover { background: var(--ui-panel-strong); }
 .pf-friend:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }
-.cab-ctl { display: flex; align-items: center; gap: 8px; }
-.cab-ctl .btn { white-space: nowrap; padding-left: 14px; padding-right: 14px; }
 
 /* The display case on your Profile spans the same width as the panels under it (Gandalf, 19 Dec: "align this again to 1 width").
    The holes spread over the full mat; the slabs grow a little, capped so 3 rows still fit on a laptop. */

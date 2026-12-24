@@ -1,6 +1,6 @@
 /* Bench v2: what friends see of your coin sinks, beside the shared profile (js/app/profile-share.js).
    Its own documents, so the profile itself stays as it is (it is close to Firestore's 1000-expression limit):
-   - benchFlex/{uid} { pic, frame, picNo, sleeve, mat, trophies {id: tier}, mos, slots, updatedAt }
+   - benchFlex/{uid} { pic, frame, picNo, sleeve, mat, banner? (only when you chose one), trophies {id: tier}, mos, slots, updatedAt }
    - benchFlex/{uid}/vitrine/p1..p3 { slabs: [≤3] }: showcase slabs 4-6, 7-9, 10-12 (1-3 are in the profile). One write
      per page: three slabs is what one write can check.
    updatedAt is when it was written, but while you wear a rented frame it is the start of the week you paid for: a friend's
@@ -33,8 +33,9 @@
     delete tro.hideMos;
     // Never more than the database rules let friends' copies hold (firestore.rules validCabinet).
     Object.keys(tro).forEach((k) => { if (tro[k] > PUBLIC_TOP) tro[k] = PUBLIC_TOP; });
-    return { pic: w.pic, frame: w.frame, picNo: (own && own.no) || 0, sleeve: w.sleeve, mat: w.mat,
-      trophies: tro, mos: hide ? 0 : flex.mos || 0, slots: Shop().slots(p), updatedAt: paidFrom(p, w.frame) || Date.now() };
+    const ban = (Shop().item(Shop().banner(p)) || {}).mat;
+    return Object.assign(ban ? { banner: ban } : {}, { pic: w.pic, frame: w.frame, picNo: (own && own.no) || 0, sleeve: w.sleeve, mat: w.mat,
+      trophies: tro, mos: hide ? 0 : flex.mos || 0, slots: Shop().slots(p), updatedAt: paidFrom(p, w.frame) || Date.now() });
   }
 
   /* Showcase slabs 4 and on, 3 per page, drawn by the profile's own summary so both always have the same shape. */
@@ -48,10 +49,15 @@
   }
 
   /* Write a document that carries your look (also js/app/autobattle-pool.js). The online database can be behind the game: when it
-     refuses the picture of a playmat, friends see your letter, and the rest of the document still goes through. */
+     refuses your banner, friends see the playmat you use there; the picture of a playmat, your letter. The rest of the document
+     still goes through. */
   async function putLook(ref, d, opts) {
     const set = Save.cloud.api().fs.setDoc;
     try { await set(ref, d, opts || {}); } catch (e) {
+      if (e && e.code === 'permission-denied' && d.banner) {
+        const rest = Object.assign({}, d); delete rest.banner;
+        return putLook(ref, rest, opts);
+      }
       if (!e || e.code !== 'permission-denied' || !/^pic-mat-/.test(d.pic || '')) throw e;
       await set(ref, Object.assign({}, d, { pic: '' }), opts || {});
     }

@@ -63,9 +63,9 @@ for (const [name, viewport, mobile] of SIZES) {
       await page.keyboard.press('Escape');
       await expect(page.locator('#lvl-rewards')).toHaveCount(0);
       await page.goto(URL + '#profile');
-      await expect(page.locator('.lvl-card b')).toHaveText('Level 23');
-      await expect(page.locator('.lvl-card small')).toHaveText('900 of 1.010 XP');   // 27 Dec: level 23 needs 1,010 at base 60 (was 840 at base 50)
-      await expect(page.locator('.lvl-style > b')).toHaveText('De Taksert');
+      await expect(page.locator('.pf-hero .lvl-ring')).toHaveAttribute('aria-label', 'Level 23');
+      await expect(page.locator('.pf-level small')).toHaveText('900 / 1.010 XP');   // 27 Dec: level 23 needs 1,010 at base 60 (was 840 at base 50)
+      await expect(page.locator('.pf-level b')).toHaveText('De Taksert');
       // Gandalf, 18 Dec: nobody trades, so Trader is gone from the play style; 600 duelist + 150 collector XP → 80/20.
       await expect(page.locator('.lvl-legend')).toHaveText('Duelist 80%Collector 20%');
       await expect(page.locator('.lvl-style .r-trader')).toHaveCount(0);
@@ -77,8 +77,8 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(friend.locator('.lvl-ring')).toHaveAttribute('aria-label', 'Level 12');
       await shot(page, 'level-friends-' + name);
       await friend.click();
-      await expect(page.locator('.friend .pf-panel .lvl-card b')).toHaveText('Level 12');
-      await expect(page.locator('.friend .lvl-style > b')).toHaveText('De Verzamelaar');
+      await expect(page.locator('.friend .pf-hero .lvl-ring')).toHaveAttribute('aria-label', 'Level 12');
+      await expect(page.locator('.friend .pf-level b')).toHaveText('De Verzamelaar');
       await expect(page.locator('.friend .lvl-legend')).not.toContainText('Trader');
       // A friend's older public profile may still carry trader numbers: ignored, the other two fill 100.
       const old = await page.evaluate(() => window.MosjesLevelUI.style({ duelist: 10, trader: 80, collector: 30 }));

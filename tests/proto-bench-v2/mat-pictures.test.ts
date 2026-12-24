@@ -46,6 +46,34 @@ describe('playmats as profile pictures', () => {
   });
 });
 
+describe('playmats as the banner on your Profile', () => {
+  it('follows the playmat you use until you choose one; the save stays inside what the database rules allow', () => {
+    const p = player({ coins: 500 });
+    expect(S.bannerMat(p)).toBe('');
+    S.grant(p, 'mat-daken'); S.grant(p, 'mat-gym');
+    S.equip(p, 'mat', 'mat-daken');
+    expect(S.bannerMat(p)).toBe('mat-daken');
+    expect(S.equip(p, 'banner', 'ban-mat-gym')).toBe(true);
+    expect(S.bannerMat(p)).toBe('mat-gym');
+    expect(p.stats.banner).toBe('mat-gym');
+    expect(Object.keys(p.flex.wear)).toEqual(['mat']);   // firestore.rules refuse any new key in flex.wear
+    expect(S.worn(p)).not.toHaveProperty('banner');       // decks and matches know no banner
+    expect(S.equip(p, 'banner', '')).toBe(true);
+    expect(S.bannerMat(p)).toBe('mat-daken');
+  });
+  it('only a playmat you have, for as long as you have it', () => {
+    const p = player({ coins: 1e6 });
+    expect(S.equip(p, 'banner', 'ban-mat-daken')).toBe(false);
+    expect(S.equip(p, 'banner', 'mat-daken')).toBe(false);
+    expect(S.get(p, 'ban-mat-daken', CTX).why).toBe('mat');
+    S.get(p, 'mat-podium', CTX);
+    S.equip(p, 'banner', 'ban-mat-podium');
+    expect(S.bannerMat(p)).toBe('mat-podium');
+    delete p.flex.rent['mat-podium'];
+    expect(S.bannerMat(p)).toBe('');
+  });
+});
+
 describe('what friends get, while the online database may not know the picture yet', () => {
   const share = (refuse: (d: any) => boolean) => {
     const sent: any[] = [];
@@ -63,6 +91,11 @@ describe('what friends get, while the online database may not know the picture y
     expect(ok.sent).toEqual([{ pic: 'pic-mat-daken', slots: 3 }]);
     await old.put({}, { pic: 'pic-mat-daken', slots: 3 });
     expect(old.sent).toEqual([{ pic: '', slots: 3 }]);
+  });
+  it('a banner the database does not know yet is left out; everything else goes', async () => {
+    const old = share((d) => 'banner' in d);
+    await old.put({}, { pic: 'pic-mat-daken', banner: 'mat-gym', slots: 3 });
+    expect(old.sent).toEqual([{ pic: 'pic-mat-daken', slots: 3 }]);
   });
   it('any other refusal is still an error', async () => {
     const s = share(() => true);

@@ -67,6 +67,7 @@
     const x = item(id);
     if (!x) return null;
     if (x.kind === 'pic') return x.drop ? null : 'img/pics/' + x.id.slice(4) + '.webp';
+    if (x.kind === 'banner') return art(x.mat);
     if (x.kind !== 'mat') return null;
     return matReady(x.id) ? ((global.UI && global.UI.ART_BASE) || '../../') + (MAT_ART[x.id] || 'assets/mat-art/' + x.id + '.webp') : null;
   }
@@ -144,6 +145,9 @@
      top of the picture and lose the bottom tenth instead. css/battle-desk.css reads --mat-y; the phone board does not. */
   const MAT_KEEP_TOP = ['mat-red-skyline', 'mat-red-tree', 'mat-eendjes', 'mat-leaf-dragon', 'mat-box', 'mat-dragon-waves', 'mat-preorder'];
 
+  /* The picture behind a name on the Profile: css url(…) of this playmat, or '' (none, or not one of ours). */
+  const banner = (id) => { const x = item(id), src = x && x.kind === 'mat' && art(id); return src ? 'url("' + new global.URL(url(src), global.document.baseURI).href + '")' : ''; };
+
   /* The attributes that put a seat's playmat under its side of the board, or ''. */
   function mat(i) {
     const id = lookOf(i).mat, src = art(id);
@@ -153,5 +157,5 @@
   /* Picture and name on the VS splash; side is 'you' or 'them'. */
   const who = (i, name, side) => '<span class="vs-who ' + side + '">' + seat(i, name, 'av-vs') + '<b>' + esc(name) + '</b></span>';
 
-  global.MosjesPics = { art, html, mine, friend, seat, mat, who, refresh, matReady };
+  global.MosjesPics = { art, html, mine, friend, seat, mat, banner, who, refresh, matReady };
 })(window, window.MosjesSave);

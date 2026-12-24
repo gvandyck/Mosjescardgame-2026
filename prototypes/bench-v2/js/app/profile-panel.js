@@ -1,27 +1,38 @@
-/* Bench v2: the Profile's one stats panel (Gandalf, 19 Dec 2026: "have the stats all displayed in one part instead of all
-   over the page"). Total worth big, then cards / slabs / coins / packs, cards collected and record, level and play style,
-   and the most valuable cards. Yours and a friend's (no coins, no XP, no top list). Draws only: profile.js fills it.
-   Looks: css/screens/profile.css (.pf-panel). */
+/* Bench v2: the Profile card (Gandalf, 24 Dec 2026: "combine our name + lvl with the stats card"): your banner with picture, name,
+   level and worth on it, the numbers in one row, and the trophy cabinet. Yours and a friend's (no coins, no XP).
+   Draws only: profile.js fills it. Looks: css/screens/profile.css (.pf-panel). */
 (function (global) {
   'use strict';
   const esc = (s) => global.Shell.esc(s);
   const num = (n) => String(Math.max(0, Math.round(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  const coin = () => global.MosjesHead.coinIcon;
+  const int = (n) => Math.max(0, Math.round(+n || 0));
 
-  const stat = (key, label, big, sub) => '<div class="pf-stat" data-k="' + key + '"><small>' + label + '</small><b>' + big + '</b><span>' + sub + '</span></div>';
+  const stat = (key, label, big) => '<div class="pf-stat" data-k="' + key + '"><small>' + label + '</small><b>' + big + '</b></div>';
   /* Packs opened (7 Dec): not coins. A friend's profile from before that day has no number yet: a dash. */
-  const packs = (n) => stat('packs', 'Packs opened', Number.isInteger(n) ? num(n) : '–', Number.isInteger(n) ? 'boosters + free packs' : 'not shared yet');
-  const fact = (key, label, val) => '<div class="pf-fact" data-k="' + key + '"><small>' + label + '</small><b>' + val + '</b></div>';
+  const packs = (n) => stat('packs', 'Packs opened', Number.isInteger(n) ? num(n) : '–');
+  const owned = (n, all) => stat('owned', 'Different cards', num(n) + ' / ' + num(all));
+  const record = (r) => stat('record', 'Wins · losses', int(r.wins) + ' · ' + int(r.losses));
 
-  /* o = { label, total, sub, stats: [html], owned, all, record, level: html, top: html, after: html }. No total: no worth block
-     (a friend who hides their prices). */
-  function html(o) {
-    const main = '<div class="pf-panel-main">' + (o.total ? '<div class="pf-total"><small>' + o.label + '</small><b data-k="total">' + o.total + '</b><span>' + o.sub + '</span></div>' : '') +
-      '<div class="pf-stats">' + o.stats.join('') + '</div>' +
-      '<div class="pf-facts">' + fact('owned', 'Different cards', num(o.owned) + ' / ' + num(o.all)) + fact('record', 'Record', esc(o.record)) + '</div>' +
-      (o.level || '') + (o.after || '') + '</div>';
-    return '<section class="glass pf-panel' + (o.top ? ' has-top' : '') + '" aria-label="Stats">' + main + (o.top || '') + '</section>';
+  /* The banner: a playmat behind the name. Yours is a link to Looks, where you choose it. */
+  const art = (mat, own) => {
+    const src = global.MosjesPics.banner(mat), css = src ? ' style="background-image:' + esc(src) + '"' : '';
+    return own ? '<a class="pf-ban" href="#looks" aria-label="Change your banner"' + css + '></a>' : '<span class="pf-ban" aria-hidden="true"' + css + '></span>';
+  };
+  /* A friend's banner comes in after their profile. */
+  function setBanner(root, mat) {
+    const el = root.querySelector('.pf-ban');
+    if (el) el.style.backgroundImage = global.MosjesPics.banner(mat);
   }
 
-  global.MosjesProfilePanel = { html, stat, packs, coin, num };
+  /* o = { pic: html, name, level, under: html, mat, own, label, total, stats: [html] }. No total: no worth (a friend who hides
+     their prices). */
+  function html(o) {
+    const ring = o.level && global.MosjesLevelUI ? global.MosjesLevelUI.ring(o.level, 46) : '';
+    return '<section class="glass pf-panel" aria-label="Profile"><div class="pf-hero">' + art(o.mat, o.own) + o.pic +
+      '<div class="pf-who"><div class="pf-name-row"><h2>' + esc(o.name) + '</h2>' + ring + '</div>' + (o.under || '') + '</div>' +
+      (o.total ? '<div class="pf-total"><small>' + o.label + '</small><b data-k="total">' + o.total + '</b></div>' : '') + '</div>' +
+      '<div class="pf-low"><div class="pf-stats">' + o.stats.join('') + '</div><div class="sc-slot" data-sc="cabinet"></div></div></section>';
+  }
+
+  global.MosjesProfilePanel = { html, stat, packs, owned, record, setBanner };
 })(window);

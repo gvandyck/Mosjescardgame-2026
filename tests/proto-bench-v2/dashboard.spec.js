@@ -228,7 +228,7 @@ for (const [name, opt] of [['phone', PIXEL], ['desktop', { viewport: { width: 19
       await expect(k(page, 'record')).toHaveText('29 wins · 14 losses');
       if (SHOTS) { await page.waitForTimeout(1500); await page.screenshot({ path: SHOTS + '/record-home-' + name + '.png' }); }
       await page.goto(URL + '#profile');
-      await expect(page.locator('#screen .pf-fact[data-k=record] b')).toHaveText('29 wins · 14 losses');
+      await expect(page.locator('#screen .pf-stat[data-k=record] b')).toHaveText('29 · 14');
       if (SHOTS) { await page.waitForTimeout(1500); await page.screenshot({ path: SHOTS + '/record-profile-' + name + '.png' }); }
       await noSideScroll(page);
       expect(errors).toEqual([]);

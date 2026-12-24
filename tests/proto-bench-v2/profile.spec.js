@@ -46,9 +46,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page).toHaveURL(/#profile$/);
       await expect(page.locator('.pf-total [data-k=total]')).toHaveText(num(s.total));
       await expect(page.locator('.pf-stat[data-k=cards] b')).toHaveText(num(s.cards));
-      await expect(page.locator('.pf-stat[data-k=cards] span')).toHaveText('4 loose copies');
       await expect(page.locator('.pf-stat[data-k=slabs] b')).toHaveText(num(s.slab));
-      await expect(page.locator('.pf-top li').first()).toContainText('Slab · grade 9');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/profile-' + name + '.png' });
       expect(errors).toEqual([]);
@@ -161,10 +159,9 @@ test('Profile: friends are listed; tapping one opens their profile (worth, recor
   await friend.click();
   await expect(page.locator('#screen .profile-page.friend')).toHaveCount(1);
   await expect(page.locator('#screen .pf-who h2')).toHaveText('Sander');
-  await expect(page.locator('#screen .pf-fact[data-k=record] b')).toHaveText('13 wins · 6 losses');   // own games + Auto battles (15 Dec)
+  await expect(page.locator('#screen .pf-stat[data-k=record] b')).toHaveText('13 · 6');   // own games + Auto battles (15 Dec)
   await expect(page.locator('#screen .pf-total small')).toHaveText('Collection worth');
   await expect(page.locator('#screen [data-k=total]')).toHaveText(num(collection));
-  await expect(page.locator('#screen .pf-total span')).toHaveText('cards + slabs');
   await expect(page.locator('#screen .pf-stat[data-k=coins]')).toHaveCount(0);
   await expect(page.locator('#screen .pf-stat[data-k=packs] b')).toHaveText('12');
   await expect(page.locator('#screen .pf-show .pf-slab')).toHaveCount(1);

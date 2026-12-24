@@ -19,9 +19,11 @@
   const name = () => (Save.current() || {}).name || '';
   const myPic = (me) => Shop().worn(me).pic;
 
+  const wide = (x) => x.kind === 'mat' || x.kind === 'banner';   // shown as a wide picture, not as a face
+
   /* The small preview of a thing: a frame is shown around the picture you wear. */
   function preview(me, x, size) {
-    if (x.kind === 'mat') {
+    if (wide(x)) {
       const src = Pics().art(x.id);   // a playmat with no art yet: an empty square
       return '<span class="lk-mat ' + size + '">' + (src ? '<img src="' + encodeURI(src) + '" alt="" draggable="false">' : '') + '</span>';
     }
@@ -30,7 +32,7 @@
 
   /* The line under a thing: wearing, yours, days left, or what stands between you and it. */
   function line(me, x) {
-    if (x.worn) return '<small class="on">' + (x.kind === 'mat' ? 'In use' : 'Wearing') + '</small>';
+    if (x.worn) return '<small class="on">' + (wide(x) ? 'In use' : 'Wearing') + '</small>';
     if (x.rented) {
       const r = global.MosjesRent.status(me, Date.now(), Shop().rentPrice).find((y) => y.id === x.id);
       return '<small>' + r.days + (r.days === 1 ? ' day left' : ' days left') + '</small>';
@@ -48,6 +50,15 @@
 
   const letterWare = (me) => '<button type="button" class="lk-ware' + (myPic(me) ? '' : ' on') + '" data-lk-off="pic">' +
     Pics().html({}, name(), 'av-ware') + '<span>Your letter</span><small' + (myPic(me) ? '>Free' : ' class="on">Wearing') + '</small></button>';
+
+  /* The banner on your Profile (Gandalf, 24 Dec): the playmats you have; the first one follows the playmat you use. */
+  function bannerWares(me) {
+    const list = Shop().banners(me), on = !Shop().banner(me);
+    if (!list.length) return '';
+    return '<button type="button" class="lk-ware' + (on ? ' on' : '') + '" data-lk-off="banner">' + preview(me, { kind: 'banner', id: Shop().worn(me).mat }, 'tile') +
+      '<span>Same as your playmat</span><small' + (on ? ' class="on">In use' : '>Free') + '</small></button>' +
+      list.map((x) => ware(me, Shop().state(me, x.id, ctx(me)), 'tile')).join('');
+  }
 
   const section = (title, cls, inner) => (inner ? '<section class="lk-sec"><h2>' + title + '</h2><div class="lk-grid ' + cls + '">' + inner + '</div></section>' : '');
 
@@ -67,12 +78,13 @@
     return global.MosjesHead.bar({ title: 'Looks', back: 'store', cls: 'lk-hd', coins: me.coins }) +
       (due.length ? '<div class="lk-alerts">' + due.map((x) => Rent().html(me, x.id, rentOpts(me, x))).join('') + '</div>' : '') +
       section('Profile pictures', 'pics', letterWare(me) + forSale(me, 'pic').concat(Shop().matPics(me).map((x) => Shop().state(me, x.id, ctx(me)))).map((x) => ware(me, x, 'av-ware')).join('')) +
+      section('Banners', 'banners', bannerWares(me)) +
       section('Foil frames, rented per week', 'frames', forSale(me, 'frame').map((x) => ware(me, x, 'av-ware')).join('')) +
       section('Playmats', 'playmats',forSale(me, 'mat').map((x) => ware(me, x, 'tile')).join(''));
   }
 
   const ABOUT = { pic: 'Your friends see it in battle and on your profile.', frame: 'A turning foil frame around your picture.',
-    mat: 'The board under your side in battle.' };
+    mat: 'The board under your side in battle.', banner: 'Behind your name on your profile.' };
 
   /* The one button (or two) of a thing's own page. */
   function actions(me, x) {
@@ -80,7 +92,7 @@
     if ((x.owned || x.rented) && x.kind === 'mat' && !x.ready) return '<button type="button" class="btn big" disabled>Coming soon</button>';
     if (x.owned || x.rented) {
       return '<button type="button" class="btn big' + (x.worn ? '' : ' primary') + '" data-lk-' + (x.worn ? 'off="' + x.kind : 'wear="' + esc(x.id)) + '">' +
-        (x.worn ? (x.kind === 'pic' ? 'Back to your letter' : 'Take off') : x.kind === 'mat' ? 'Use this playmat' : 'Wear') + '</button>';
+        (x.worn ? (x.kind === 'pic' ? 'Back to your letter' : x.kind === 'banner' ? 'Same as your playmat' : 'Take off') : x.kind === 'mat' ? 'Use this playmat' : x.kind === 'banner' ? 'Use this banner' : 'Wear') + '</button>';
     }
     if (x.blocked === 'level') return '<button type="button" class="btn big" disabled>Reach level ' + x.minLevel + ' first</button>';
     if (x.blocked === 'week') return '<button type="button" class="btn big" disabled>Not for sale this week</button>';
@@ -94,7 +106,7 @@
     const about = x.rented ? '' : '<p class="lk-note">' + ABOUT[x.kind] + ' ' +
       (x.rent ? 'Rent renews by itself; you can switch that off.' : x.mat ? 'It comes with your playmat.' : x.owned ? 'Yours forever.' : x.reward ? 'You get it when you reach level ' + x.minLevel + '.' : 'Yours forever once you buy it.') + '</p>';
     return global.MosjesHead.bar({ title: x.name, back: 'looks', cls: 'lk-hd', coins: me.coins }) +
-      '<div class="lk-one"><div class="lk-stage">' + preview(me, x, x.kind === 'mat' ? 'big' : 'av-big') + '</div>' + note + about +
+      '<div class="lk-one"><div class="lk-stage">' + preview(me, x, wide(x) ? 'big' : 'av-big') + '</div>' + note + about +
       (gone ? '' : actions(me, x)) + '<p class="lk-err" role="alert"' + (error ? '' : ' hidden') + '>' + esc(error) + '</p></div>';
   }
 

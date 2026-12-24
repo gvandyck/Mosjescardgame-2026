@@ -29,7 +29,7 @@ for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['ph
         await page.goto(URL);
         expect(await setUp(page, how)).toBe('held');
         await page.goto(URL + '#profile');
-        await expect(page.locator('.pf-fact[data-k=owned] b')).toHaveText('152 / 152');
+        await expect(page.locator('.pf-stat[data-k=owned] b')).toHaveText('152 / 152');
         await page.goto(URL + '#collection');
         await expect(page.locator('.coll-counts [data-n=owned]')).toContainText('152 / 152');
         const cell = page.locator('.cell.cased', { has: page.locator('[data-cell-held]') });
