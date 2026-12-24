@@ -177,13 +177,72 @@ for (const [name, view] of Object.entries(VIEWS)) {
         await page.evaluate((c) => document.querySelector(c).scrollIntoView({ block: 'center' }), CASE);
         await page.waitForTimeout(500);
         const a = await spots(page);
-        await page.waitForTimeout(900);
-        const b = await spots(page);
+        const later = [];   // the light rests between two crossings, so look three times
+        for (let i = 0; i < 3; i++) { await page.waitForTimeout(600); later.push(await spots(page)); }
         expect(a.map((x) => x.fin).sort()).toEqual(['fin-confetti', 'fin-confetti', 'fin-confetti', 'fin-dubbel', 'fin-dubbel', 'fin-dubbel', 'fin-holo', 'fin-wavey', 'plain']);
-        expect(a.map((x, i) => x.fin + (x.at !== b[i].at ? ' moves' : ' still'))).toEqual(a.map((x) => x.fin + (anim === 'off' || x.fin === 'plain' ? ' still' : ' moves')));
+        expect(a.map((x, i) => x.fin + (later.some((b) => b[i].at !== x.at) ? ' moves' : ' still'))).toEqual(a.map((x) => x.fin + (anim === 'off' || x.fin === 'plain' ? ' still' : ' moves')));
         if (SHOTS && anim === 'normal') await page.locator(CASE).screenshot({ path: SHOTS + '/case-foils-' + name + '.png' });
         expect(errors).toEqual([]);
       });
     }
   });
 }
+
+// Gandalf, 24 Dec, with the drift above already running in the case: the highlights on the texture are "not moving around which is what
+// happens when i hover over it with a mouse normally. automate that effect" (css/case-foils.css; the mouse: js/holo.js).
+/* Per card in the case, over 14 seconds: where the light spots and the Fuzzy ghosts go, as a share of the art (0 = left / top, 1 = right / bottom),
+   and how far the texture inside a spot slips off its place. */
+const travel = (page) => page.evaluate((c) => {
+  const all = document.getAnimations().filter((a) => a.effect.target.closest(c)), start = all.map((a) => { a.pause(); return +a.currentTime; });
+  const off = (el, pseudo) => { const s = getComputedStyle(el, pseudo), m = s.transform === 'none' ? new DOMMatrix() : new DOMMatrix(s.transform), t = s.translate === 'none' ? [0] : s.translate.split(' ').map(parseFloat); return [m.m41 + t[0], m.m42 + (t[1] || 0)]; };
+  const cards = Array.from(document.querySelectorAll(c + ' .mc'), (mc) => {
+    const art = mc.querySelector('.art'), one = (q) => mc.querySelector('.art ' + q);
+    return { art, fin: (mc.className.match(/fin-\w+/) || ['plain'])[0], spots: [one('.pat-lit:not(.b)') || one('.prism'), one('.pat-lit.b')].filter(Boolean), ghosts: [one('.dz-red'), one('.dz-cyan')].filter(Boolean),
+      seen: { spot: [], twin: [], red: [], cyan: [] }, slip: 0 };
+  });
+  for (let t = 0; t <= 14000; t += 100) {
+    all.forEach((a, i) => { a.currentTime = start[i] + t; });
+    for (const k of cards) {
+      const w = k.art.offsetWidth, h = k.art.offsetHeight;
+      k.spots.forEach((el, i) => {
+        const [x, y] = off(el), [bx, by] = off(el, '::before'), s = getComputedStyle(el);
+        k.seen[i ? 'twin' : 'spot'].push([(el.offsetLeft + parseFloat(s.width) / 2 + x) / w, (el.offsetTop + parseFloat(s.height) / 2 + y) / h]);
+        k.slip = Math.max(k.slip, Math.abs(x + bx) / w, Math.abs(y + by) / w);
+      });
+      k.ghosts.forEach((el, i) => k.seen[i ? 'cyan' : 'red'].push([off(el)[0] / w, 0]));
+    }
+  }
+  all.forEach((a, i) => { a.currentTime = start[i]; a.play(); });
+  const span = (l, i) => (l.length ? Math.max(...l.map((p) => p[i])) - Math.min(...l.map((p) => p[i])) : 0);
+  return cards.map((k) => ({ fin: k.fin, slip: k.slip, x: span(k.seen.spot, 0), y: span(k.seen.spot, 1), red: span(k.seen.red, 0), cyan: span(k.seen.cyan, 0),
+    mirror: Math.max(0, ...k.seen.twin.map((p, i) => Math.max(Math.abs(p[0] + k.seen.spot[i][0] - 1), Math.abs(p[1] + k.seen.spot[i][1] - 1)))) }));
+}, CASE);
+
+for (const [name, view] of Object.entries(VIEWS)) {
+  test.describe(name, () => {
+    test.use(view);
+    test('Display case: the light on the foils roams by itself like under a mouse, and Fuzzy swings left and right', async ({ page }) => {
+      const errors = await openCase(page, 'normal');
+      await page.evaluate((c) => document.querySelector(c).scrollIntoView({ block: 'center' }), CASE);
+      await expect(page.locator(CASE + ' .mc.shim')).toHaveCount(8);
+      for (const k of await travel(page)) {
+        if (k.fin === 'plain') { expect([k.x, k.y, k.red], k.fin).toEqual([0, 0, 0]); continue; }
+        if (k.fin === 'fin-dubbel') { expect(Math.min(k.red, k.cyan), k.fin).toBeGreaterThan(.06); continue; }   // as far as a mouse from edge to edge
+        expect(k.x, k.fin + ' left and right').toBeGreaterThan(.9);
+        expect(k.y, k.fin + ' up and down').toBeGreaterThan(.7);
+        expect(k.slip, k.fin + ': the texture stays put, only the light moves').toBeLessThan(.005);
+        expect(k.mirror, k.fin + ': the second spot is on the other side').toBeLessThan(.01);
+      }
+      expect(errors).toEqual([]);
+    });
+  });
+}
+test('Display case, reduced motion: every foil stands still and looks as it did', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const errors = await openCase(page, 'normal');
+  await page.evaluate((c) => document.querySelector(c).scrollIntoView({ block: 'center' }), CASE);
+  await expect(page.locator(CASE + ' .mc.shim')).toHaveCount(8);
+  for (const k of await travel(page)) expect([k.x, k.y, k.red, k.cyan], k.fin).toEqual([0, 0, 0, 0]);
+  expect(await page.locator(CASE + ' .fin-wavey .pat-lit').first().evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('wavey-lit');
+  expect(errors).toEqual([]);
+});

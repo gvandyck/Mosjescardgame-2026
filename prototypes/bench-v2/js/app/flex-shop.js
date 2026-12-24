@@ -8,10 +8,18 @@
   const BASE_SLOTS = 3;
   const WEARABLE = ['sleeve', 'mat', 'pic', 'frame'];
 
-  /* An item of the shop, or a limited picture drop (bought through js/app/numbered.js, not here). */
+  /* Every playmat is a profile picture too (Gandalf, 24 Dec 2026): 'pic-mat-daken' is yours for as long as 'mat-daken' is.
+     Nothing is saved or sold for it; only wear.pic names it. matOf(id) → its playmat, or '' for any other id. */
+  function matOf(id) {
+    const m = /^pic-mat-/.test(id) ? String(id).slice(4) : '';
+    return m && (S().items[m] || {}).kind === 'mat' ? m : '';
+  }
+
+  /* An item of the shop, a playmat's picture, or a limited picture drop (bought through js/app/numbered.js, not here). */
   function item(id) {
-    const x = S().items[id];
+    const x = S().items[id], m = matOf(id);
     if (x) return Object.assign({ id }, x);
+    if (m) return { id, kind: 'pic', name: S().items[m].name, mat: m };
     const d = S().drops.find((y) => y.id === id);
     return d ? Object.assign({ kind: 'pic', drop: true }, d) : null;
   }
@@ -19,10 +27,13 @@
 
   const owns = (p, id) => !!(p && p.flex && p.flex.own && p.flex.own[id]);
   const rented = (p, id) => !!(p && p.flex && p.flex.rent && p.flex.rent[id]);
-  const has = (p, id) => owns(p, id) || rented(p, id);
+  const has = (p, id) => { const src = matOf(id) || id; return owns(p, src) || rented(p, src); };
+  /* The playmat pictures this player can wear now. */
+  const matPics = (p) => items('mat').filter((x) => has(p, x.id) && ready(x.id)).map((x) => item('pic-' + x.id));
   const rentPrice = (id) => { const x = item(id); return (x && x.rent) || null; };
-  /* A playmat is worn only once its art file is there (MosjesPics.matReady, chat B). Everything else is always ready. */
-  const ready = (id) => { const x = item(id); return !x || x.kind !== 'mat' || !!(g.MosjesPics && g.MosjesPics.matReady && g.MosjesPics.matReady(id)); };
+  /* A playmat is worn only once its art file is there (MosjesPics.matReady, chat B). Its picture waits for the same art. Everything else is
+     always ready. */
+  const ready = (id) => { const x = item(matOf(id) || id); return !x || x.kind !== 'mat' || !!(g.MosjesPics && g.MosjesPics.matReady && g.MosjesPics.matReady(x.id)); };
 
   /* This week's "Uitgelicht" item (Monday to Monday, Amsterdam), or null. */
   function featured(now) {
@@ -32,17 +43,18 @@
     return list[((weeks % list.length) + list.length) % list.length];
   }
 
-  /* Why you can't get it now: 'owned' | 'reward' | 'level' | 'needs' | 'week' | 'drop', or null. */
+  /* Why you can't get it now: 'owned' | 'mat' | 'reward' | 'level' | 'needs' | 'week' | 'drop', or null. */
   function blocked(p, x, ctx) {
     if (has(p, x.id)) return 'owned';
     if (x.drop) return 'drop';
+    if (x.mat) return 'mat';
     if (x.reward) return 'reward';
     if (x.minLevel && !((ctx.level || 0) >= x.minLevel)) return 'level';
     if (x.needs && !has(p, x.needs)) return 'needs';
     if (S().featured.includes(x.id) && featured(ctx.now) !== x.id) return 'week';
     return null;
   }
-  const WHY = { owned: 'You already have this.', reward: 'You get this with your level. It is not for sale.',
+  const WHY = { owned: 'You already have this.', mat: 'This one comes with its playmat.', reward: 'You get this with your level. It is not for sale.',
     level: 'Your level is too low for this.', needs: 'Get the one before it first.',
     week: 'Only in the week it is Uitgelicht.', drop: 'This one is numbered.' };
 
@@ -66,7 +78,7 @@
     const x = item(id);
     if (!x) return null;
     const why = blocked(p, x, ctx);
-    return Object.assign(x, { owned: owns(p, id), rented: rented(p, id), blocked: why === 'owned' ? null : why,
+    return Object.assign(x, { owned: x.mat ? has(p, id) : owns(p, id), rented: rented(p, id), blocked: why === 'owned' ? null : why,
       featured: featured(ctx.now) === id, afford: p.coins >= (x.rent || x.price), worn: worn(p)[x.kind] === id, ready: ready(id) });
   }
 
@@ -119,5 +131,5 @@
     return due;
   }
 
-  g.MosjesFlexShop = { item, items, owns, rented, has, rentPrice, featured, state, get, equip, worn, slots, grant, refundsDue, refund };
+  g.MosjesFlexShop = { item, items, matPics, owns, rented, has, rentPrice, featured, state, get, equip, worn, slots, grant, refundsDue, refund };
 })(typeof window !== 'undefined' ? window : globalThis);

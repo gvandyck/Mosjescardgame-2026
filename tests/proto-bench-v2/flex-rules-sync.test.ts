@@ -13,7 +13,7 @@ const lookList = (kind: string) => quoted(rules.match(new RegExp("d\\.get\\('" +
 
 describe('rules and config stay the same', () => {
   it.each(['sleeve', 'mat', 'pic', 'frame'])('%s ids', (kind) => {
-    const want = g.MosjesFlexShop.items(kind).map((x: any) => x.id).concat(kind === 'pic' ? S.drops.map((d: any) => d.id) : []);
+    const want = g.MosjesFlexShop.items(kind).map((x: any) => x.id).concat(kind === 'pic' ? S.drops.map((d: any) => d.id).concat(g.MosjesFlexShop.items('mat').map((x: any) => 'pic-' + x.id)) : []);
     expect(lookList(kind)).toEqual(want.sort());
   });
   it('trophy ids', () => {

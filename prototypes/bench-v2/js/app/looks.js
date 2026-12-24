@@ -66,7 +66,7 @@
     const due = alerts(me).map((id) => Shop().item(id)).filter(Boolean);
     return global.MosjesHead.bar({ title: 'Looks', back: 'store', cls: 'lk-hd', coins: me.coins }) +
       (due.length ? '<div class="lk-alerts">' + due.map((x) => Rent().html(me, x.id, rentOpts(me, x))).join('') + '</div>' : '') +
-      section('Profile pictures', 'pics', letterWare(me) + forSale(me, 'pic').map((x) => ware(me, x, 'av-ware')).join('')) +
+      section('Profile pictures', 'pics', letterWare(me) + forSale(me, 'pic').concat(Shop().matPics(me).map((x) => Shop().state(me, x.id, ctx(me)))).map((x) => ware(me, x, 'av-ware')).join('')) +
       section('Foil frames, rented per week', 'frames', forSale(me, 'frame').map((x) => ware(me, x, 'av-ware')).join('')) +
       section('Playmats', 'playmats',forSale(me, 'mat').map((x) => ware(me, x, 'tile')).join(''));
   }
@@ -92,7 +92,7 @@
   function itemPage(me, x) {
     const note = Rent().html(me, x.id, rentOpts(me, x)), gone = note && !x.rented;
     const about = x.rented ? '' : '<p class="lk-note">' + ABOUT[x.kind] + ' ' +
-      (x.rent ? 'Rent renews by itself; you can switch that off.' : x.owned ? 'Yours forever.' : x.reward ? 'You get it when you reach level ' + x.minLevel + '.' : 'Yours forever once you buy it.') + '</p>';
+      (x.rent ? 'Rent renews by itself; you can switch that off.' : x.mat ? 'It comes with your playmat.' : x.owned ? 'Yours forever.' : x.reward ? 'You get it when you reach level ' + x.minLevel + '.' : 'Yours forever once you buy it.') + '</p>';
     return global.MosjesHead.bar({ title: x.name, back: 'looks', cls: 'lk-hd', coins: me.coins }) +
       '<div class="lk-one"><div class="lk-stage">' + preview(me, x, x.kind === 'mat' ? 'big' : 'av-big') + '</div>' + note + about +
       (gone ? '' : actions(me, x)) + '<p class="lk-err" role="alert"' + (error ? '' : ' hidden') + '>' + esc(error) + '</p></div>';

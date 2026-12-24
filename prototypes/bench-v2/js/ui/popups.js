@@ -79,7 +79,7 @@
     if (!p) return;
     UI.popOn = true;
     const auto = UI.popWait() === 'auto';
-    const ms = (p.lines.length > 2 ? 3500 : 2500) * UI.pace(); // Bot vs Bot: slower or faster
+    const ms = (p.lines.length > 2 ? 3500 : 2500) * UI.pace(); // Bot vs Bot: the Speed setting, used only here
     const mine = p.who === UI.st.viewer;
     const el = document.getElementById('popup');
     /* Desktop: the happening shows in the zone right of the Actives, the board stays in view (19 Dec, Gandalf's sketch). */

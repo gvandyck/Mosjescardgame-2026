@@ -26,21 +26,21 @@
 
   UI.animMode = () => (UI.reducedMotion() ? 'off' : UI.animSetting());
 
-  /* Speed factor without the Bot vs Bot pace (shell screen transitions). */
+  /* Speed factor of the Animations setting (shell screen transitions). */
   UI.fxBaseK = function () {
     const m = UI.animMode();
     return m === 'normal' ? 1 : m === 'fast' ? 0.5 : 0;
   };
 
-  /* Battle moments: combined with the Bot vs Bot pace, not replacing it. */
-  UI.fxK = () => UI.fxBaseK() * (typeof UI.pace === 'function' ? UI.pace() : 1) / UI.autoK;
+  /* Battle and pack moments. The Bot vs Bot Speed never touches them (Gandalf, 24 Dec): it only sets how long a pop-up stays. */
+  UI.fxK = () => UI.fxBaseK() / UI.autoK;
 
   /* The Auto pack opener's speed (js/app/pack-auto.js, 23 Dec): while it runs at 2x, 3x…, the animations of the pack screen
      go that many times faster. 1 otherwise. Only the pack screen sets it. */
   UI.autoK = 1;
   UI.setAutoK = (m) => { UI.autoK = m > 0 ? m : 1; UI.applyAnim(); };
 
-  /* A --dur-<name> token in milliseconds, scaled. base = true skips the Bot vs Bot pace. 0 for an unknown token. */
+  /* A --dur-<name> token in milliseconds, scaled. base = true skips the Auto opener's speed. 0 for an unknown token. */
   UI.fxMs = function (name, base) {
     const raw = getComputedStyle(document.documentElement).getPropertyValue('--dur-' + name);
     const ms = parseFloat(raw);

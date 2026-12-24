@@ -1,15 +1,19 @@
 /* Bench v2: the Mosje detail pop-up in battle (js/ui/sheets.js inspectMos). Design: artifact a9931ce4, project/css/mosje-detail.css.
-   Colours and fonts only from mosjes-ui.css tokens (Sora = --font-head, DM Sans = --font-body). No borders, no blur.
+   Colours and fonts only from mosjes-ui.css tokens (Sora = --font-head, DM Sans = --font-body). No borders.
    .md = 1600 px and wider. .md.sm = below 1600 px. .md.few = 7 effect lines or fewer: one column, narrower box.
    Sheet markup: <div class="scrim center"><section class="panel md [few] [sm]">. */
 
 .panel.md { --card: min(420px, calc((100vh - 502px) / 1.4)); --th: 98px; --pad: 32px; --gap: 32px; --fs: 17px; --colmin: 384px;
   width: min(1640px, calc(100vw - 48px)); max-width: none; max-height: calc(100vh - 48px); padding: 0; gap: 0; border: 0; overflow: hidden;
   border-radius: var(--r-panel);
-  background: radial-gradient(ellipse 48% 60% at 0% 0%, color-mix(in srgb, var(--ui-accent) 11%, transparent), transparent 75%), linear-gradient(var(--ui-panel), var(--ui-panel)), var(--ui-bg-base);
-  box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 70px color-mix(in srgb, var(--ui-accent) 12%, transparent); }
+  /* Glossy glass (Gandalf, 24 Dec: "glossy instead of the dark grey"), shared with Game over: the --ui-gloss tokens in mosjes-ui.css.
+     It sits on ::before, so the boxes inside can blur it once more (a box in a blurred parent can't see through it). */
+  position: relative; isolation: isolate; background: none;
+  box-shadow: var(--ui-gloss-edge), 0 30px 80px rgba(0,0,0,.55); }
+.panel.md::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: var(--ui-gloss); backdrop-filter: var(--ui-gloss-blur); -webkit-backdrop-filter: var(--ui-gloss-blur); }
 .panel.md.few { width: min(1160px, calc(100vw - 48px)); }
-.panel.md.sm { --card: min(272px, calc((100vh - 408px) / 1.4)); --th: 88px; --pad: 20px; --gap: 24px; --fs: 14px; --colmin: 240px;
+.panel.md.sm { --card: min(272px, calc((100vh - 408px) / 1.4)); --th: 88px; --pad: 20px; --gap: 24px; --fs: 15px; --colmin: 240px;
   width: min(1240px, calc(100vw - 24px)); max-height: calc(100vh - 24px); }
 .panel.md.sm.few { width: min(960px, calc(100vw - 24px)); }
 .panel.md .md-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: max(var(--card), var(--colmin)) minmax(0, 1fr); gap: var(--gap); padding: var(--pad) var(--pad) 0; }
@@ -28,20 +32,20 @@
 .panel.md .md-lab span { color: var(--ui-faint); }
 
 /* State now: HP and Energy */
-/* Glass over a dark overlay (Gandalf, 23 Dec): a deep dark fill sits behind a light glass sheen, blur on the box, no border. */
-.panel.md .md-now { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 18px 20px; border-radius: 20px;
-  background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.03)), rgba(8,6,14,.72);
-  backdrop-filter: var(--ui-blur); -webkit-backdrop-filter: var(--ui-blur); box-shadow: var(--ui-panel-shadow); }
+/* Glass over a dark overlay (Gandalf, 23 Dec): a dark fill sits behind a light glass sheen, no border. The blur is on the pop-up itself. */
+.panel.md .md-now, .panel.md .md-grp { background: var(--ui-gloss-in); box-shadow: var(--ui-gloss-edge);
+  backdrop-filter: var(--ui-gloss-in-blur); -webkit-backdrop-filter: var(--ui-gloss-in-blur); }
+.panel.md .md-now { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 18px 20px; border-radius: 20px; }
 .panel.md .md-now .big { font: 800 44px/1 var(--font-head); font-variant-numeric: tabular-nums; }
 .panel.md .md-now .big small { display: block; margin-top: 6px; font: 800 11px/1 var(--font-head); letter-spacing: .14em; color: var(--ui-muted); }
-.panel.md .md-now p { margin: 0; font-size: 15px; line-height: 1.4; }
+.panel.md .md-now p { margin: 0; font-size: 17px; line-height: 1.4; color: var(--ui-support); }
 .panel.md .md-now.en { grid-template-columns: minmax(0, 1fr) auto; row-gap: 8px; }
 .panel.md .md-now.en .pips { display: flex; gap: 6px; font-size: 18px; }
 .panel.md .md-now.en .src { margin: 0; }
 .panel.md .md-now.en p { grid-column: 1 / -1; }
 .panel.md.sm .md-now { padding: 10px 12px; column-gap: 12px; }
 .panel.md.sm .md-now .big { font-size: 34px; }
-.panel.md.sm .md-now p { font-size: 13px; line-height: 1.35; }
+.panel.md.sm .md-now p { font-size: 15px; line-height: 1.35; }
 .panel.md.sm .md-now.en { row-gap: 6px; }
 .panel.md.sm .md-now.en .pips { font-size: 15px; gap: 5px; }
 
@@ -63,21 +67,21 @@
 .panel.md .md-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
 .panel.md.few .md-cols { grid-template-columns: minmax(0, 1fr); }
 .panel.md.sm .md-cols { gap: 10px; }
-.panel.md .md-grp { padding: 16px 18px; border-radius: 16px; background: var(--ui-panel); display: flex; flex-direction: column; gap: 13px; }
+.panel.md .md-grp { padding: 16px 18px; border-radius: 16px; display: flex; flex-direction: column; gap: 13px; }
 .panel.md.sm .md-grp { padding: 12px 14px; gap: 9px; }
-.panel.md .md-grp h3 { margin: 0; font: 800 17px/1.2 var(--font-head); color: var(--ui-text); }
-.panel.md.sm .md-grp h3 { font-size: 14px; }
+.panel.md .md-grp h3 { margin: 0; font: 800 19px/1.2 var(--font-head); color: var(--ui-text); }
+.panel.md.sm .md-grp h3 { font-size: 16px; }
 .panel.md .md-line { font-size: var(--fs); line-height: 1.35; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; }
-.panel.md .md-line p { margin: 0; text-wrap: pretty; color: var(--ui-text); }
-.panel.md .md-line .src { font: 700 14px/1.35 var(--font-body); color: var(--ui-muted); text-align: right; max-width: 140px; }
+.panel.md .md-line p { margin: 0; font-size: inherit; line-height: inherit; text-wrap: pretty; color: var(--ui-text); }
+.panel.md .md-line .src { font: 700 15px/1.35 var(--font-body); color: var(--ui-muted); text-align: right; max-width: 140px; }
 .panel.md .md-line .src.you { color: var(--ui-accent); }
 .panel.md .md-line .src.them { color: var(--ui-them); }
 .panel.md.sm .md-line { column-gap: 8px; }
-.panel.md.sm .md-line .src { font-size: 12px; max-width: 96px; }
+.panel.md.sm .md-line .src { font-size: 14px; max-width: 96px; }
 .panel.md .md-none { margin: 0; font-size: 15px; color: var(--ui-faint); }
 
 /* Action bar: always there, never scrolls */
-.panel.md .md-foot { flex: none; display: flex; flex-direction: column; gap: 14px; padding: 18px var(--pad) 24px; background: var(--ui-panel); }
+.panel.md .md-foot { flex: none; display: flex; flex-direction: column; gap: 14px; padding: 18px var(--pad) 24px; }
 .panel.md.sm .md-foot { gap: 10px; padding: 12px var(--pad) 16px; }
 .panel.md .md-why { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: baseline; font-size: 15px; line-height: 1.4; color: var(--ui-text); }
 .panel.md .md-why b { font: 800 12px/1.2 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: var(--ui-muted); }
@@ -96,7 +100,8 @@
 /* Phone: one column, the body scrolls, the action bar stays */
 @media (max-width: 759px) {
   .panel.md, .panel.md.sm, .panel.md.few { width: calc(100vw - 16px); max-height: calc(100vh - 16px); --card: min(230px, calc((100vh - 430px) / 1.4)); }
-  .panel.md .md-main { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+  .panel.md .md-main { grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; overflow-y: auto; }
+  .panel.md :is(.md-left, .md-right, .md-act) { min-height: auto; }   /* full height each, or the attached cards slide over HP and Energy */
   .panel.md .md-cols { grid-template-columns: minmax(0, 1fr); }
   .panel.md .md-list { overflow: visible; }
   .panel.md .md-btns .btn { flex: 1 1 45%; }

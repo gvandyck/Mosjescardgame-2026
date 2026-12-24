@@ -37,6 +37,9 @@ async function seed(page) {
 }
 
 /* What the page holds: grids, tiles, unique looks, and how many copies of the screen. */
+/* Your letter, the 12 pictures and the pictures of the playmats this player has. */
+const pictures = (page) => page.evaluate(() => 13 + window.MosjesFlexShop.matPics(window.MosjesSave.me()).length);
+
 const census = (page) => page.evaluate(() => {
   const tiles = [...document.querySelectorAll('.lk-ware')];
   const ids = tiles.map((t) => t.dataset.lk || t.dataset.lkOff || '');
@@ -63,13 +66,13 @@ for (const [label, viewport, mobile] of SIZES) {
       await page.evaluate(() => window.Shell.showNow('store'));
       await page.locator('.lk-door').click();
       await expect(page).toHaveURL(/#looks$/);
-      await expect(page.locator('.lk-grid.pics .lk-ware')).toHaveCount(13);
+      await expect(page.locator('.lk-grid.pics .lk-ware')).toHaveCount(await pictures(page));
 
       const check = async (when) => {
         const c = await census(page);
         expect(c.roots, when + ': one Looks screen').toBe(1);
         expect(c.grids, when + ': one grid per section').toEqual([1, 1, 1]);
-        expect(c.pictures, when + ': 13 pictures (your letter + 12)').toBe(13);
+        expect(c.pictures, when + ': your letter, 12 pictures, your playmats').toBe(await pictures(page));
         expect(c.frames, when + ': 3 frames').toBe(3);
         expect(c.playmats, when + ': every listed playmat, once').toBe(c.listed);
         expect(c.tiles, when + ': no tile twice').toBe(c.uniqueIds);
@@ -79,16 +82,16 @@ for (const [label, viewport, mobile] of SIZES) {
       await check('first open');
       await page.evaluate(() => window.Shell.showNow('store'));
       await page.evaluate(() => window.Shell.showNow('looks'));
-      await expect(page.locator('.lk-grid.pics .lk-ware')).toHaveCount(13);
+      await expect(page.locator('.lk-grid.pics .lk-ware')).toHaveCount(await pictures(page));
       await check('back and in again');
       await page.locator('[data-lk="pic-snow"]').click();
       await expect(page.locator('#screen .app-title')).toHaveText('Snow');
       await page.locator('#screen .app-back').click();
-      await expect(page.locator('.lk-grid.pics .lk-ware')).toHaveCount(13);
+      await expect(page.locator('.lk-grid.pics .lk-ware')).toHaveCount(await pictures(page));
       await check('after opening a look and back');
       await page.reload();
       await page.evaluate(() => window.Shell.showNow('looks'));
-      await expect(page.locator('.lk-grid.pics .lk-ware')).toHaveCount(13);
+      await expect(page.locator('.lk-grid.pics .lk-ware')).toHaveCount(await pictures(page));
       await check('after a reload');
       expect(errors).toEqual([]);
     });

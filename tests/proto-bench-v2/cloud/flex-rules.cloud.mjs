@@ -42,6 +42,8 @@ describe('benchFlex and the Vitrine pages', () => {
     await assertSucceeds(getDoc(doc(as('san'), 'benchFlex/gan')));
     await assertFails(setDoc(doc(as('san'), 'benchFlex/gan'), flex()));
     await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ pic: 'https://example.com/me.png' })));
+    await assertSucceeds(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ pic: 'pic-mat-overgrown-city' })));   // a playmat as picture (24 Dec)
+    await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ pic: 'pic-mat-nothing' })));
     await assertSucceeds(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ trophies: { 'set-west': 4 } })));   // Platina (20 Dec)
     await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ trophies: { packs: 5 } })));
     await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ trophies: { cheat: 1 } })));

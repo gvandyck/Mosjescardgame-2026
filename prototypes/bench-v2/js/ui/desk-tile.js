@@ -1,11 +1,10 @@
 /* Bench v2 desktop battle: the board tile (Gandalf, 22 Dec: exact board). Only on screens 1100 px and wider (#app.desk).
    The phone keeps the tile from js/mosjes-cards.js unchanged. Here the HP number carries the colour (green full, yellow in
-   between, red at 30% or less), there is no HP bar and no "No Energy" text, and a Bank tile shows one line: its ability
-   (real card text from the card data). Styles: css/battle-desk.css. */
+   between, red at 30% or less) and there is no HP bar. No ability on the tile: it crowded the card (Gandalf, 24 Dec);
+   you read and use it in the Mosje's pop-up (desk-input.js). Styles: css/battle-desk.css. */
 (function (UI, E) {
   'use strict';
   const base = UI.tile;
-  const esc = UI.esc;
 
   function hpClass(m) {
     const max = E.maxHp(m), left = max - (m.damage || 0);
@@ -16,13 +15,8 @@
   UI.tile = function (s, m, extra) {
     const html = base(s, m, extra);
     if (!(UI.isDesk && UI.isDesk())) return html;
-    let out = html
+    return html
       .replace('<span class="hpline">', '<span class="hpline ' + hpClass(m) + '">')
       .replace(/<span class="hpbar[^"]*"><span style="width:[^"]*"><\/span><\/span>/, '');
-    const ability = E.def(m).ability;
-    if (ability && !(extra && extra.active)) {
-      out = out.replace('<span class="tbar">', '<span class="tbar"><span class="trait"><b>Ability</b>' + esc(ability) + '</span>');
-    }
-    return out;
   };
 })(window.UI, window.MosjesEngine);

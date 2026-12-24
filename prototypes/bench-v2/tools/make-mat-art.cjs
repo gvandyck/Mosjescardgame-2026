@@ -4,9 +4,9 @@
 //
 // Sources:
 //  - the 9 Place mats and the 4 shop mats (Arcade, Woonkamer, Het Podium, Bank Chilling): cut from assets/place-art/
-//  - the 15 reward mats with no Gandalf picture: the FALLBACK table below (Place pictures, cycling through the 13 ready
-//    sources, each with its own middle height). A picture at assets/mat-art/source/<id>.png always wins over the fallback,
-//    so Gandalf can override any of them later by adding the file and running the tool again.
+//  - the 15 reward mats in OWN below have their own finished picture (2800 x 816) in assets/mat-art/ already. The tool leaves
+//    them alone, unless there is a new picture at assets/mat-art/source/<id>.png: then it is cut from that one.
+//    11 of them were made on Perchance on 24 Dec 2026; before that they showed Place pictures that didn't fit their names.
 //    Other people's pictures (the canvas, other Midjourney users) are never used.
 //
 // Run (needs the Playwright Chromium that make-card-thumbs.cjs uses; it decodes and crops in the browser):
@@ -37,37 +37,17 @@ const MATS = [
   PLACE('mat-podium', 'Het Podium.jpeg', 0.67),
   PLACE('mat-bank', 'place-bank.jpeg', 0.55, { x0: 0.135, x1: 0.86 }),
 ];
-/* Fallback for the 15 reward mats with no Gandalf picture (Gandalf, 22 Dec: no Midjourney pictures for them).
-   They use the Place pictures in this order, cycling through the 13 ready sources. The middle is different on the
-   repeats (daken, zandvoort) so they look a bit different. A picture at assets/mat-art/source/<id>.png always wins. */
-const FALLBACK = [
-  { id: 'mat-roots', from: 'mat-daken', middle: 0.40 },
-  { id: 'mat-glowing-sea', from: 'mat-zandvoort', middle: 0.60 },
-  { id: 'mat-burning-sky', from: 'mat-punto-banco', middle: 0.62 },
-  { id: 'mat-crystals', from: 'mat-natuur', middle: 0.66 },
-  { id: 'mat-snow-valley', from: 'mat-keuken', middle: 0.50 },
-  { id: 'mat-star-valley', from: 'mat-youri', middle: 0.43 },
-  { id: 'mat-fire-swirl', from: 'mat-gym', middle: 0.36 },
-  { id: 'mat-red-tree', from: 'mat-cockpit', middle: 0.42 },
-  { id: 'mat-manta-sea', from: 'mat-silverstone', middle: 0.56 },
-  { id: 'mat-lightning', from: 'mat-arcade', middle: 0.74 },
-  { id: 'mat-red-skyline', from: 'mat-woonkamer', middle: 0.33 },
-  { id: 'mat-night-wave', from: 'mat-podium', middle: 0.67 },
-  { id: 'mat-dragon-waves', from: 'mat-bank', middle: 0.55 },
-  { id: 'mat-leaf-dragon', from: 'mat-daken', middle: 0.22 },        // repeat of daken: higher up
-  { id: 'mat-overgrown-city', from: 'mat-zandvoort', middle: 0.85 }, // repeat of zandvoort: lower down
-];
-for (const f of FALLBACK) {
-  const base = MATS.find((m) => m.id === f.from);
-  MATS.push({ id: f.id, own: 'assets/mat-art/source/' + f.id + '.png', source: base.source, middle: f.middle,
-    x0: base.x0, x1: base.x1, fallbackFrom: f.from });
-}
+/* The 15 reward mats with their own picture. Never a stand-in from a Place (Gandalf, 24 Dec: "this isnt a sea"). */
+const OWN = ['mat-roots', 'mat-glowing-sea', 'mat-burning-sky', 'mat-crystals', 'mat-snow-valley', 'mat-star-valley', 'mat-fire-swirl',
+  'mat-red-tree', 'mat-manta-sea', 'mat-lightning', 'mat-red-skyline', 'mat-night-wave', 'mat-dragon-waves', 'mat-leaf-dragon',
+  'mat-overgrown-city'];
+for (const id of OWN) MATS.push({ id, own: 'assets/mat-art/source/' + id + '.png', middle: 0.5 });
 const MAT_IDS = MATS.map((m) => m.id);
 
-/* Which picture a mat is cut from: its own Gandalf picture if that file exists, else its fallback source. */
+/* Which picture a mat is cut from: its new own picture if that file exists, its Place picture, or null (nothing to cut). */
 function chooseSource(m, exists) {
-  if (m.own && exists(m.own)) return { file: m.own, from: 'own picture' };
-  return { file: m.source, from: m.fallbackFrom ? 'fallback from ' + m.fallbackFrom : 'Place picture' };
+  if (m.own) return exists(m.own) ? { file: m.own, from: 'own picture' } : null;
+  return { file: m.source, from: 'Place picture' };
 }
 
 /* Where the strip sits in a w x h picture. Returns the source rectangle; big = a 2800 px version is allowed. */
@@ -126,6 +106,7 @@ async function cutInBrowser(file, crop, outs) {
 /* Cuts one mat. Returns a line for the report, or a 'waiting' / 'error' note. */
 async function cutMat(m) {
   const pick = chooseSource(m, (p) => fs.existsSync(path.join(ROOT, p)));
+  if (!pick) return m.id + ': keeps the picture it has';
   const file = path.join(ROOT, pick.file);
   if (!fs.existsSync(file)) return m.id + ': no source (' + pick.file + '), not ready';
   const dims = await dimsOf(file);
@@ -176,5 +157,5 @@ async function main() {
   console.log('ready (' + ids.length + '): ' + ids.join(', '));
 }
 
-module.exports = { MATS, MAT_IDS, FALLBACK, planCrop, chooseSource, readyIds, writeReadyList, BEGIN, END };
+module.exports = { MATS, MAT_IDS, OWN, planCrop, chooseSource, readyIds, writeReadyList, BEGIN, END };
 if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });

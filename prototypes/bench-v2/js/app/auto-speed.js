@@ -1,13 +1,14 @@
 /* Bench v2: the speed of the Auto pack opener (js/app/pack-auto.js), 23 Dec 2026.
-   Eight speeds: Now (the real timing, always), 1.25x, 1.5x (free from the start), and 2x, 2.5x, 3x, 4x, 5x. Those five are rewards on
+   Eight speeds: 1x (id 'now', the real timing, always), 1.25x, 1.5x (free from the start), and 2x, 2.5x, 3x, 4x, 5x. Those five are rewards on
    the level track (js/app/level-track-config.js: '2x' is level 30, '2.5x' 40, '3x' 50, '4x' 60, '5x' 70).
-   Save: p.autoSpeeds = ['2x', ...] — the speeds you have unlocked by reward (level-reward.js pays them). No field = none yet.
+   Save: p.xp.given['speed:2x'] = 1, the reward track's own mark (level-reward.js) — the speeds you have unlocked. No field of
+   their own: the online save only takes the fields firestore.rules names, and p.autoSpeeds was not one, so it was lost (24 Dec).
    The speed you picked is on this device only (localStorage), not in the save. A multiplier divides the waits between the steps
-   of the opener; Now is the timing as it was. Pure data and reads: no DOM here (the panel is js/app/auto-speed-ui.js). */
+   of the opener; 1x is the timing as it was. Pure data and reads: no DOM here (the panel is js/app/auto-speed-ui.js). */
 (function (G) {
   'use strict';
   const LIST = [
-    { id: 'now', label: 'Now', mult: 1 },
+    { id: 'now', label: '1x', mult: 1 },
     { id: '1.25x', label: '1.25x', mult: 1.25 },
     { id: '1.5x', label: '1.5x', mult: 1.5 },
     { id: '2x', label: '2x', mult: 2 },
@@ -31,8 +32,8 @@
 
   /* The ids unlocked for this player (save p, or null), in list order. Free speeds are always there. */
   function unlocked(p) {
-    const got = p && Array.isArray(p.autoSpeeds) ? p.autoSpeeds : [];
-    return LIST.filter((s) => FREE.indexOf(s.id) >= 0 || got.indexOf(s.id) >= 0).map((s) => s.id);
+    const given = (p && p.xp && p.xp.given) || {};
+    return LIST.filter((s) => FREE.indexOf(s.id) >= 0 || !!given['speed:' + s.id]).map((s) => s.id);
   }
 
   /* The speed picked on this device, 'now' when none. */

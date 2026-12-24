@@ -14,18 +14,19 @@
   /* Every playmat has its own picture, 2800 x 816 (30 mats, 23 Dec; docs/proto-bench-v2/mats-and-levels). A mat is only worn or sold
      once it is also in sinks-config.js. Write the full path here: tools/build-hosting.cjs copies only the files it finds by name. */
   const MAT_ART = {
-    /* Every art file named here literally, so the hosting build copies it (level-track mats). */
-    'mat-burning-sky': 'assets/mat-art/mat-burning-sky.webp',
-    'mat-dragon-waves': 'assets/mat-art/mat-dragon-waves.webp',
-    'mat-fire-swirl': 'assets/mat-art/mat-fire-swirl.webp',
-    'mat-glowing-sea': 'assets/mat-art/mat-glowing-sea.webp',
-    'mat-leaf-dragon': 'assets/mat-art/mat-leaf-dragon.webp',
-    'mat-lightning': 'assets/mat-art/mat-lightning.webp',
-    'mat-red-skyline': 'assets/mat-art/mat-red-skyline.webp',
-    'mat-red-tree': 'assets/mat-art/mat-red-tree.webp',
-    'mat-roots': 'assets/mat-art/mat-roots.webp',
-    'mat-snow-valley': 'assets/mat-art/mat-snow-valley.webp',
-    'mat-star-valley': 'assets/mat-art/mat-star-valley.webp',
+    /* Every art file named here literally, so the hosting build copies it (level-track mats). ?v=2: a picture that was replaced under the
+       same name (24 Dec), so a browser that kept the old one gets the new one. */
+    'mat-burning-sky': 'assets/mat-art/mat-burning-sky.webp?v=2',
+    'mat-dragon-waves': 'assets/mat-art/mat-dragon-waves.webp?v=2',
+    'mat-fire-swirl': 'assets/mat-art/mat-fire-swirl.webp?v=2',
+    'mat-glowing-sea': 'assets/mat-art/mat-glowing-sea.webp?v=2',
+    'mat-leaf-dragon': 'assets/mat-art/mat-leaf-dragon.webp?v=2',
+    'mat-lightning': 'assets/mat-art/mat-lightning.webp?v=2',
+    'mat-red-skyline': 'assets/mat-art/mat-red-skyline.webp?v=2',
+    'mat-red-tree': 'assets/mat-art/mat-red-tree.webp?v=2',
+    'mat-roots': 'assets/mat-art/mat-roots.webp?v=2',
+    'mat-snow-valley': 'assets/mat-art/mat-snow-valley.webp?v=2',
+    'mat-star-valley': 'assets/mat-art/mat-star-valley.webp?v=2',
     'mat-arcade': 'assets/mat-art/mat-arcade.webp',
     'mat-bank': 'assets/mat-art/mat-bank.webp',
     'mat-box': 'assets/mat-art/mat-box.webp',
