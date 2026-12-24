@@ -1,18 +1,21 @@
-/* Bench v2: a slight gust of wind when a card is first placed (Gandalf, 24 Dec): a Mosje on de Bank or a Place.
-   UI.fxGust(fx, rect) blows a few soft streaks out to both sides of the card that lands. It sits on that card's own
-   rect, so it follows the card wherever the board puts it. Look and timing live in css/fx-gust.css; the gust outlives
-   the card moment a little (fx.linger), so a placement never takes longer.
-   Each streak: side, height on the card (%), length (% of the card's width), thickness (px), start (fraction of --dur-card), lift (deg). */
+/* Bench v2: a soft puff of dust when a card is first placed (Gandalf, 24 Dec): a Mosje on de Bank or a Place.
+   First this was sharp streaks of wind; Gandalf picked round dust clouds instead ("I don't like this sharp point").
+   UI.fxGust(fx, rect) rolls a few clouds out from under the card that lands. It sits on that card's own rect, so it
+   follows the card wherever the board puts it. Look and timing live in css/fx-gust.css; the puff outlives the card
+   moment a little (fx.linger), so a placement never takes longer.
+   Each cloud: side (l / m / r), where it starts on the card (x %, y %), how far it rolls (x %, y % of its own size),
+   its size (% of the card's width), its start (fraction of --dur-card). */
 (function (UI) {
   'use strict';
-  const WISPS = [
-    ['l', 34, 62, 4, 0, 5], ['l', 58, 88, 6, .06, 1], ['l', 80, 54, 4, .12, -4],
-    ['r', 30, 56, 4, .04, -5], ['r', 54, 92, 6, 0, -1], ['r', 78, 64, 4, .1, 4]
+  const PUFFS = [
+    ['l', -8, 78, -70, 10, 46, 0], ['l', 18, 96, -34, 26, 52, .07], ['l', -4, 46, -60, -8, 36, .12],
+    ['m', 50, 100, 0, 34, 58, .03],
+    ['r', 108, 78, 70, 10, 46, 0], ['r', 82, 96, 34, 26, 52, .1], ['r', 104, 46, 60, -8, 36, .12]
   ];
-  const HTML = WISPS.map((w) => '<i class="' + w[0] + '" style="--y:' + w[1] + '%;--w:' + w[2] + '%;--h:' + w[3] + 'px;--at:' + w[4] + ';--lift:' + w[5] + 'deg"></i>').join('');
+  const HTML = PUFFS.map((p) => '<i class="' + p[0] + '" style="left:' + p[1] + '%;top:' + p[2] + '%;--dx:' + p[3] + '%;--dy:' + p[4] + '%;--sz:' + p[5] + '%;--at:' + p[6] + '"></i>').join('');
 
   UI.fxGust = function (fx, rect) {
     if (!rect) return null;
-    return fx.linger(fx.add('fx-gust', HTML, rect), fx.ms('card') * 1.4);
+    return fx.linger(fx.add('fx-gust', HTML, rect), fx.ms('card') * 1.6);
   };
 })(window.UI);

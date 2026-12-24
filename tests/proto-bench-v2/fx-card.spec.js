@@ -15,7 +15,12 @@ function suite() {
   test('a card play flies, slams and bursts in its colour; an attach pops the new pill', async ({ page }) => {
     const errors = watchErrors(page);
     await openBattle(page, { seed: 'fx-card-1', anim: 'normal', hold: true });
-    expect(await driveUntilFx(page, 'card')).toBe(true);
+    // A placed card (a Mosje on de Bank, a Place) has dust and no ring since 24 Dec (fx-gust.spec.js): take the next other card.
+    let other = false;
+    for (let i = 0; i < 200 && !other; i++) {
+      expect(await driveUntilFx(page, 'card')).toBe(true);
+      other = await page.evaluate(() => !window.UI.fxNow.gust);
+    }
     expect(await page.locator('#fx .fx-flycard, #fx .fx-ring').count()).toBeGreaterThan(0);
     const ring = await page.evaluate(() => {
       const el = document.querySelector('#fx .fx-ring');

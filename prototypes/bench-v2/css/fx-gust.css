@@ -1,30 +1,20 @@
-/* Bench v2: a slight gust of wind when a card is first placed (Gandalf, 24 Dec). js/ui/fx-gust.js puts .fx-gust on the
-   landing card's own rect; each <i> is one streak of air that slips out from under the card to the left (.l) or right (.r).
-   Rules: transform/opacity only in keyframes, durations from var(--dur-card), tokens only, no lines or outlines (a soft fill
-   that fades to nothing on every side), reduced-motion override. The gust starts when the card lands (55% of --dur-card, as the slam). */
+/* Bench v2: a soft puff of dust when a card is first placed (Gandalf, 24 Dec; he picked this over sharp wind streaks).
+   js/ui/fx-gust.js puts .fx-gust on the landing card's own rect; each <i> is one round cloud that rolls out from under
+   the card, grows a little wider than tall, and fades.
+   Rules: transform/opacity only in keyframes, durations from var(--dur-card), tokens only, no lines, outlines or sharp
+   points (a fill that fades to nothing on every side), reduced-motion override. The puff starts when the card lands
+   (55% of --dur-card, as the slam). A placed card has no colour ring: the dust is the whole effect. No blur filter: the softness is the gradient. */
 #fx .fx-gust { z-index: 1; }
 #fx .fx-gust i {
-  position: absolute; top: var(--y); width: var(--w); height: var(--h); border-radius: var(--r-chip); opacity: 0;
-  will-change: transform, opacity;
-  animation: calc(var(--dur-card) * var(--fx-k) * .7) var(--ease-out) calc(var(--dur-card) * var(--fx-k) * (.55 + var(--at))) both;
+  position: absolute; width: var(--sz); aspect-ratio: 1; margin: calc(var(--sz) / -2) 0 0 calc(var(--sz) / -2);
+  border-radius: 50%; opacity: 0; will-change: transform, opacity;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ui-text) 38%, transparent), transparent 68%);
+  animation: fx-gust-puff calc(var(--dur-card) * var(--fx-k) * .85) var(--ease-out) calc(var(--dur-card) * var(--fx-k) * (.55 + var(--at))) both;
 }
-#fx .fx-gust i.r {
-  left: 62%; transform-origin: left center; animation-name: fx-gust-r;
-  background: radial-gradient(ellipse 50% 50% at 60% 50%, color-mix(in srgb, var(--ui-text) 80%, transparent), transparent);
-}
-#fx .fx-gust i.l {
-  right: 62%; transform-origin: right center; animation-name: fx-gust-l;
-  background: radial-gradient(ellipse 50% 50% at 40% 50%, color-mix(in srgb, var(--ui-text) 80%, transparent), transparent);
-}
-@keyframes fx-gust-r {
-  0% { transform: scaleX(.1); opacity: 0; }
-  30% { opacity: .7; }
-  100% { transform: translateX(85%) rotate(var(--lift)) scaleX(1); opacity: 0; }
-}
-@keyframes fx-gust-l {
-  0% { transform: scaleX(.1); opacity: 0; }
-  30% { opacity: .7; }
-  100% { transform: translateX(-85%) rotate(var(--lift)) scaleX(1); opacity: 0; }
+@keyframes fx-gust-puff {
+  0% { transform: scale(.4, .3); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1.7, 1.15); opacity: 0; }
 }
 
 html[data-anim=off] #fx .fx-gust i { animation-name: none !important; opacity: 0 !important; }

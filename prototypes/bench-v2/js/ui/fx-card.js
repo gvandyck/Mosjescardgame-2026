@@ -1,5 +1,5 @@
 /* Bench v2 (Phase 75, plan 75-04): card played / Energy attached: fly + slam + burst (D-06).
-   A Mosje on de Bank or a Place (a card first placed) also blows a slight gust of wind: fx-gust.js (24 Dec).
+   A Mosje on de Bank or a Place (a card first placed) also raises a soft puff of dust: fx-gust.js (24 Dec).
    Detector (order 20) diffs prev/next before the render; the player builds on the new DOM after it, so the moment survives
    the innerHTML re-render. Timing lives in css/fx-card.css (delays as fractions of --dur-card); JS only ends the moment.
    T-75-09: --ring is only ever one of the fixed var(--t-*) strings below, built from the static card data. */
@@ -56,10 +56,9 @@
       fx.vars(fly, { '--dx': Math.round(tx - fxc) + 'px', '--dy': Math.round(ty - fyc) + 'px', '--s': (tr.width / w).toFixed(3) });
     }
     const d = Math.max(tr.width, tr.height);
-    const ring = fx.add('fx-ring', '', { left: tx - d / 2, top: ty - d / 2, width: d, height: d });
-    fx.vars(ring, { '--ring': m.color });
     fx.cls(el, 'fx-slam');
-    if (m.gust) UI.fxGust(fx, tr);   // a card first placed: a slight gust of wind (fx-gust.js)
+    if (m.gust) UI.fxGust(fx, tr);   // a card first placed: a soft puff of dust and no colour ring (fx-gust.js; Gandalf, 24 Dec)
+    else fx.vars(fx.add('fx-ring', '', { left: tx - d / 2, top: ty - d / 2, width: d, height: d }), { '--ring': m.color });
     if (m.pills > 0) {
       const segs = Array.prototype.slice.call(el.querySelectorAll('.ebar .seg i'));
       segs.slice(-m.pills).forEach((i) => fx.cls(i, 'fx-pill'));
