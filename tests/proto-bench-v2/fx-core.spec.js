@@ -119,12 +119,12 @@ test('reduced motion with the setting on Normal: a dispatch queues nothing', asy
   expect(errors).toEqual([]);
 });
 
-test('Fast: half-length moments, combined with the Bot vs Bot pace', async ({ page }) => {
+test('Fast: half-length moments, whatever the Bot vs Bot speed', async ({ page }) => {
   await openBattle(page, { seed: 'fx-core-4', mode: 'bot', anim: 'fast', hold: true });
   expect(await page.evaluate(() => window.UI.fxK())).toBe(0.5);
   await page.evaluate(() => { window.__bench.speed('slow'); window.__bench.start('fx-core-4', 'watch'); });
   const r = await page.evaluate(() => ({ k: window.UI.fxK(), base: window.UI.fxBaseK() }));
-  expect(r.k).toBeCloseTo(0.5 * 1.6, 5);
+  expect(r.k).toBe(0.5);
   expect(r.base).toBe(0.5);
 });
 
