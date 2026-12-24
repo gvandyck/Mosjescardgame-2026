@@ -23,19 +23,49 @@
 .deck-reasons { margin: 10px 0 0; padding-left: 18px; color: var(--ui-bad, #ffb0b0); font: 600 14px/1.4 var(--font-body); }
 .deck-msg { min-height: 1.2em; margin: 6px 0 0; color: var(--ui-warn, #ffd36b); font: 600 13px/1.3 var(--font-body); }
 .deck-msg:empty { display: none; }
-.deck-list h4 { margin: 12px 0 4px; font: 800 14px/1 var(--font-head); text-transform: uppercase; letter-spacing: .04em; color: var(--ui-faint); }
+.deck-list h4 { display: flex; align-items: center; gap: 6px; min-height: 18px; margin: 18px 0 6px; font: 800 14px/1 var(--font-head); text-transform: uppercase; letter-spacing: .04em; color: var(--ui-faint); }
+.deck-list > h4:first-child { margin-top: 4px; }
 .deck-list h4 small { color: var(--ui-text); }
 .deck-list ul { list-style: none; margin: 0; padding: 0; }
 .deck-row { display: grid; grid-template-columns: minmax(0, 1fr) 32px 32px; gap: 6px; align-items: center; padding: 3px 0; }
-.dr-card { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 6px; align-items: baseline; padding: 6px 8px; border: 0; border-radius: 8px; background: var(--ui-wash, rgba(255,255,255,.05)); color: var(--ui-text); text-align: left; cursor: pointer; font: 600 14px/1.2 var(--font-body); }
-.dr-card:hover { background: var(--ui-wash-2, rgba(255,255,255,.1)); }
-.dr-n { font-weight: 800; }
-.dr-name { overflow-wrap: anywhere; }
+.dr-card { --tint: transparent; display: grid; grid-template-columns: 24px 40px minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 7px 10px 7px 8px; border: 0; border-radius: 12px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tint) 34%, transparent), transparent 75%), var(--ui-wash, rgba(255,255,255,.05)); color: var(--ui-text); text-align: left; cursor: pointer; font: 600 14px/1.2 var(--font-body); }
+/* A soft wash in the type's own colour: Mosjes and basic Energy */
+.dr-card.t-Physical { --tint: var(--t-physical); }
+.dr-card.t-Digital { --tint: var(--t-digital); }
+.dr-card.t-Creative { --tint: var(--t-creative); }
+.dr-card:hover { background-color: var(--ui-wash-2, rgba(255,255,255,.1)); }
+.dr-n { grid-row: 1 / span 2; font-weight: 800; }
+.dr-pic { grid-row: 1 / span 2; align-self: center; width: 40px; height: 46px; border-radius: 8px; overflow: hidden; background: var(--ui-wash-2, rgba(255,255,255,.1)); }
+.dr-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dr-name { grid-column: 3; overflow-wrap: anywhere; }
+.dr-name:nth-last-child(2) { grid-row: 1 / span 2; }   /* no facts under it: the name sits in the middle */
 .dr-name small { display: block; color: var(--ui-muted); font: 500 12px/1.3 var(--font-body); }
-.dr-cond { color: var(--ui-faint); font-size: 12px; white-space: nowrap; }
+.dr-meta { grid-column: 3; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; margin-top: 2px; color: var(--ui-muted); font: 600 12px/1.3 var(--font-body); }
+.dr-type { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 3px; border-radius: 999px; background: var(--tint); color: #fff; font-weight: 700; }
+.dr-type .pip { width: 16px; height: 16px; background: rgba(0,0,0,.28); box-shadow: none; }
+.dr-cond { grid-column: 4; grid-row: 1 / span 2; display: grid; justify-items: end; gap: 1px; color: var(--ui-muted); font: 500 11px/1.3 var(--font-body); white-space: nowrap; }
+.dr-cond b { color: var(--ui-text); font-weight: 700; font-size: 14px; }
+.dr-cond small { font-size: 11px; }
+.dr-tally { display: inline-flex; gap: 10px; margin-left: auto; color: var(--ui-text); font: 700 13px/1 var(--font-body); letter-spacing: 0; }
+.dr-tally > span { display: inline-flex; align-items: center; gap: 5px; }
+.dr-tally .pip { width: 18px; height: 18px; box-shadow: none; }
 .dr-btn { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--btn-2-bg); color: var(--btn-2-text); font: 800 18px/1 var(--font-head); cursor: pointer; }
 .dr-btn[aria-disabled="true"] { background: var(--btn-off-bg); color: var(--btn-off-text); }
 .deck-panel .hint { margin: 10px 0 0; font-size: 13px; }
+
+/* The scroll bar: a wide, soft pill in the page's own colours, no track and no arrow buttons (Gandalf, 24 Dec 2026).
+   Not scrollbar-color in Chrome and Safari: it would switch this look off. Firefox only knows that one. */
+@media (pointer: fine) {   /* a finger keeps the phone's own thin bar, which takes no room */
+  .deck-list::-webkit-scrollbar, .deck-panel::-webkit-scrollbar { width: 18px; }
+  .deck-list::-webkit-scrollbar-track, .deck-panel::-webkit-scrollbar-track { background: transparent; }
+  .deck-list::-webkit-scrollbar-button, .deck-panel::-webkit-scrollbar-button { display: none; }
+  .deck-list::-webkit-scrollbar-thumb, .deck-panel::-webkit-scrollbar-thumb { min-height: 56px; border: 3px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--ui-text) 20%, transparent) padding-box; }
+  .deck-list::-webkit-scrollbar-thumb:hover, .deck-panel::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--ui-text) 34%, transparent); }
+}
+@supports not selector(::-webkit-scrollbar) {
+  .deck-list, .deck-panel { scrollbar-color: color-mix(in srgb, var(--ui-text) 24%, transparent) transparent; }
+}
 
 /* Copy picker (the viewer's Condition block) */
 .cond-copies .chip.in-deck:not(.on) { background: color-mix(in srgb, var(--ui-accent) 20%, transparent); }   /* a calm mint fill, no outline (19 Dec) */
@@ -48,15 +78,14 @@ p.cond-deck.in { color: var(--ui-accent); }
 @media (max-width: 1099px) {
   .deck-mode .coll-side { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 0 8px 8px; }
   .deck-mode .deck-panel { padding: 0; max-height: 62vh; overflow: auto; overscroll-behavior: contain; background: var(--ui-sheet, rgba(20, 16, 28, .97));
-    border: 1px solid rgba(255,255,255,.22); box-shadow: 0 -8px 30px rgba(0,0,0,.6); }
+    box-shadow: 0 -8px 30px rgba(0,0,0,.6); }
   .deck-mode .deck-panel summary { position: sticky; top: 0; z-index: 1; flex-wrap: nowrap; align-items: center; gap: 10px; min-height: 60px;
-    padding: 8px 10px 8px 16px; background: var(--ui-sheet, rgba(20, 16, 28, .98)); }
-  .deck-mode .deck-panel[open] summary { border-bottom: 1px solid var(--ui-line); }
+    padding: 8px 10px 8px 16px; background: var(--ui-solid, #14101c); }
   .deck-mode .dp-head { flex: 1; flex-direction: column; align-items: flex-start; gap: 3px; }
   .deck-mode .dp-title { font-size: 17px; }
   .deck-mode .dp-sum { font-size: 13px; }
   .deck-mode .dp-tog { display: inline-flex; flex: none; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
-    background: var(--ui-panel-strong); border: 1px solid var(--ui-line); font: 800 14px/1 var(--font-head); white-space: nowrap; }
+    background: var(--ui-panel-strong); font: 800 14px/1 var(--font-head); white-space: nowrap; }
   .deck-mode .deck-panel[open] .dp-show, .deck-mode .deck-panel:not([open]) .dp-hide { display: none; }
   .deck-mode .dp-body { padding: 0 12px 14px 16px; }
   .deck-mode .coll-main { padding-bottom: 84px; }   /* the folded bar covers the last bit of the grid */
@@ -73,16 +102,19 @@ p.cond-deck.in { color: var(--ui-accent); }
 @media (min-width: 1100px) {
   .shell-page.coll.deck-mode { grid-template-rows: auto auto 1fr; }
   .deck-mode .deck-panel summary { pointer-events: none; }
-  .deck-mode .deck-list { max-height: calc(100vh - 330px); overflow: auto; padding-right: 4px; }
+  .deck-mode .deck-list { max-height: calc(100vh - 330px); overflow: auto; padding-right: 6px; margin-right: -10px; }
+  .deck-mode .dp-body { margin-top: 12px; }
 }
 
 /* Dashboard: Vs bot with a deck that can't be played */
 .deck-note:empty { display: none; }
 .deck-note { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--ui-sheet, rgba(20, 16, 28, .85)); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .deck-note p { flex: 1 1 100%; margin: 0; font: 600 14px/1.35 var(--font-body); }
-/* Narrow phones: the condition goes under the name, so a long name (Señor West's Sombrero) never breaks inside a word. */
-@media (max-width: 400px) {
-  .dr-card { grid-template-columns: 30px minmax(0, 1fr); row-gap: 2px; }
-  .dr-n { grid-row: span 2; }
-  .dr-cond { grid-column: 2; text-align: left; }
+/* Phones: the row is short on room, so the copies' look goes on its own line under the facts. */
+@media (max-width: 480px) {
+  .dr-card { grid-template-columns: 20px 40px minmax(0, 1fr); gap: 2px 8px; padding-right: 6px; }
+  .dr-n, .dr-pic { grid-row: 1 / span 3; }
+  .dr-name:nth-last-child(2) { grid-row: 1 / span 2; align-self: end; }
+  .dr-cond { grid-column: 3; grid-row: 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; justify-content: flex-start; }
+  .dr-cond b { font-size: 12px; }
 }

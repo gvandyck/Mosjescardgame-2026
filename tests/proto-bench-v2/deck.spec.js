@@ -191,7 +191,7 @@ for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['ph
     await page.evaluate(() => window.Shell.go('deck'));
     if (name === 'phone') await page.locator('.deck-panel > summary').click();
     const rows = page.locator('.deck-panel .dr-name');
-    await expect(rows.filter({ hasText: 'Gandoe' })).toHaveText(['Gandoe The Cloude Wizard', 'Gandoe The Destroyer']);
+    await expect(rows.filter({ hasText: 'Gandoe' })).toHaveText(['Gandoe The Destroyer', 'Gandoe The Cloude Wizard']);   // grouped by type: Physical before Digital (24 Dec)
     const all = await rows.allTextContents();
     expect(new Set(all).size).toBe(all.length);   // no two rows read the same
     expect(await rows.evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth).length)).toBe(0);   // nothing cut off

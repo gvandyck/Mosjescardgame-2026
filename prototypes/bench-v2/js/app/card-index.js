@@ -138,6 +138,6 @@
   /* The one way in: a link in the top bar (js/app/top-bar.js). */
   const link = (here) => (canSee() ? '<a class="btn ghost ci-link' + (here ? ' here" aria-current="page' : '') + '" href="#card-index">Card index</a>' : '');
 
-  global.MosjesCardIndex = { canSee, link };
+  global.MosjesCardIndex = { canSee, link, thumbUrl };
   Shell.route('card-index', { render, needsPlayer: true });
 })(window, window.Shell, window.MosjesSave);
