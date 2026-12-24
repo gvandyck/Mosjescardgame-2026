@@ -56,7 +56,7 @@
         (ri.ok ? '' : '<small>' + esc(ri.reason) + '</small>') + '</span></button>';
     }
     E.abilities(s, v).forEach((ab) => {
-      const label = ab.short || (ab.id === 'youri-speedrunner' ? 'draw 1' : 'heal 10');
+      const label = ab.short || 'draw 1';
       h += '<button class="btn ghost dact2" data-do="ability" data-uid="' + ab.uid + '"' + (ab.key ? ' data-key="' + ab.key + '"' : '') + (ab.ok ? '' : ' disabled') + '>' +
         '<span class="dat-t"><b>' + esc(E.nm(ab)) + ': ' + esc(label) + '</b>' + (ab.ok ? '' : '<small>' + esc(ab.reason) + '</small>') + '</span></button>';
     });

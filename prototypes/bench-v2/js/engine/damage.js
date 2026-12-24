@@ -2,9 +2,9 @@
 (function (E) {
   'use strict';
 
-  /* Attacks that roll dice: n dice, a hit is need+. per = damage per hit (Hocus Pocus, Stepchart) on top of base, bonus = +n on a hit (Kattenknuffel). */
+  /* Attacks that roll dice: n dice, a hit is need+. per = damage per hit (Hocus Pocus, Stepchart) on top of base. */
   E.ATTACK_DICE = {
-    'Hocus Pocus': { n: 3, need: 4, per: 20 }, 'Stepchart': { n: 3, need: 4, per: 20 }, 'Kattenknuffel': { n: 1, need: 4, bonus: 20 },
+    'Hocus Pocus': { n: 3, need: 4, per: 20 }, 'Stepchart': { n: 3, need: 4, per: 20 },
     'Full Combo': { combo: 5, n: 5, need: 4, per: 20, base: 20 }, 'Over Alle Daken': { n: 1, need: 4 }, 'Dubbel of Niks': { n: 1, need: 4 }, 'Scroll Gokken': { n: 1, need: 4 },
     'Wild Card': { n: 3, need: 4, per: 20 }, 'God Pack': { n: 3, need: 4, per: 20, base: 20, reveal: true },   // God Pack: shows cards, no dice (sets-attacks.js)
     'Drop de Beat': { n: 3, need: 4, atLeast: 2, big: 90, small: 10 }   // DJ 80/20 (Gandalf 19 Dec 2026): 2+ hits = 90, otherwise 10
@@ -30,7 +30,7 @@
   E.calcAttack = function (s, att, def, atkIndex, opts) {
     opts = opts || {};
     const atk = E.def(att).attacks[atkIndex], dice = E.diceOf(att, atk);
-    const rolls = dice && (dice.per || dice.bonus || dice.atLeast);
+    const rolls = dice && (dice.per || dice.atLeast);
     if (rolls && (opts.hits === undefined || opts.hits === null)) {
       const lo = calc(s, att, def, atkIndex, 0, opts), hi = calc(s, att, def, atkIndex, dice.n, opts);
       /* either: one of two numbers, not a range (Drop de Beat shows "10/90"). */
@@ -51,7 +51,6 @@
     const add = (label, n) => { parts.push([label, n]); plus += n; };
     const sub = (label, n) => { parts.push([label, -n]); minus += n; };
     const owner = E.findMos(s, att.uid), pl = owner ? s.players[owner.p] : null;
-    if (dice && dice.bonus && hits) add('rolled ' + dice.need + '+', dice.bonus);
     if (atk.name === 'World Record Run' && att.movedUp) add('moved up', 30);
     if (atk.name === 'Charge!' && ad.id === 'alyssa-bulldozer' && att.damage >= 50) add('Alyssa', 20);
     if (atk.name === 'Op Slot' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Gandoe']))) add('Gandoe in play', 20);

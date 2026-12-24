@@ -136,9 +136,7 @@
       return;
     }
     const t = info.targets.indexOf(a.target) >= 0 ? a.target : info.targets[0];
-    const m = E.findMos(s, t).mos;
-    E.findMos(s, info.uid).mos.abilityOn = s.turn;
-    E.log(s, 'Tuk: ' + E.nm(m) + ' heals ' + E.heal(m, 10) + '.', { p });
+    E.startTukHeal(s, p, info.uid, t);
   };
 
   H.attack = function (s, a) { E.declareAttack(s, a); };

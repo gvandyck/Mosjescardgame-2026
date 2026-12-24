@@ -62,7 +62,19 @@
     E.log(s, from + ': ' + pl.name + ' discards ' + E.nm(c) + '.', { p: f.p });
     draws(s, f.p, 1, from);
   }
+  /* Tuk, The Healing Spirit (Gandalf, 24 Dec): Kattenknuffel is her ability. Pick a Mosje, roll 1 die: always a little healing, more on a hit. */
+  const TUK_HEAL = { need: 4, miss: 10, hit: 30 };
+  E.startTukHeal = function (s, p, tukUid, target) {
+    const tuk = E.findMos(s, tukUid).mos;
+    tuk.abilityOn = s.turn;
+    s.flow = { kind: 'ability', stage: 'chosen', p, key: 'tuk-healing-spirit', target, card: { uid: tuk.uid, id: tuk.id } };
+    E.rollDice(s, 1, TUK_HEAL.need, 'Kattenknuffel');
+  };
   E.ABILITY_AFTER = {
+    'tuk-healing-spirit'(s, f) {
+      const m = E.findMos(s, f.target).mos;
+      E.log(s, 'Tuk: ' + E.nm(m) + ' heals ' + E.heal(m, E.hits(f) ? TUK_HEAL.hit : TUK_HEAL.miss) + '.', { p: f.p });
+    },
     'cless-teacher': (s, f) => discardDraw(s, f, 'Cless'),
     'punto-banco': (s, f) => discardDraw(s, f, 'Punto Banco'),
     'lucky-pull'(s, f) {

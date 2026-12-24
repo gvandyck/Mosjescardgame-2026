@@ -143,11 +143,11 @@ Creative · 90 HP · weak to Digital (+20) · retreat 1 · ★ Rare · draft, no
 - **Zwoele Ming Power** (C any any): 50+. If you played a Place this turn: +20.
 
 ### Tuk, The Healing Spirit · NEW
-Creative · 70 HP · weak to Digital (+20) · retreat free · ★ Rare · draft, not in the deck
+Creative · 120 HP · weak to Digital (+20) · retreat 1 · ★ Rare · draft, not in the deck
 *Was: Mosje ability (pay Energy, gain MP); Kattenknuffel attack idea (29 Nov).*
 
-- **Ability:** Once per turn: remove 10 damage from one of your Mosjes.
-- **Kattenknuffel** (C any): 20+. Roll 1 die. 4+: +20, and remove 20 damage from one of your Mosjes.
+- **Ability, Kattenknuffel:** Once during your turn: pick one of your Mosjes and roll 1 die. 1–3: remove 10 damage. 4+: remove 30 damage.
+- **Kattenkrab** (C any): 30.
 
 ### DJ 80/20, The Lucky Mixer · NEW
 Creative · 90 HP · weak to Digital (+20) · retreat 1 · ★ Rare · draft, not in the deck
