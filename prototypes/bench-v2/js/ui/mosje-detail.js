@@ -5,20 +5,11 @@
   'use strict';
   const esc = UI.esc;
 
-  function attachedLabel(m) {
-    const parts = [];
-    const en = E.energyOn(m), tl = m.tools.length, sb = (m.subs || []).length;
-    if (en) parts.push(en + ' Energy');
-    if (tl) parts.push(tl + ' Tool' + (tl > 1 ? 's' : ''));
-    if (sb) parts.push(sb + ' Substance' + (sb > 1 ? 's' : ''));
-    return parts.join(' · ');
-  }
-
   function attachedRow(o) {
     const picks = o.attached.map((c) =>
       '<button class="pickbtn md-pick" data-do="readCard" data-id="' + c.id + '" aria-label="Read ' + esc(E.nm(c)) + '">' +
       UI.card(c) + '<span>' + esc(E.nm(c)) + '</span></button>').join('');
-    return '<section class="md-att"><h2 class="md-lab">Attached to ' + esc(E.nm(o.m)) + ' · tap to read<span>' + esc(attachedLabel(o.m)) + '</span></h2>' +
+    return '<section class="md-att"><h2 class="md-lab">Attached to ' + esc(E.nm(o.m)) + ' · tap to read</h2>' +
       '<div class="md-track">' + picks + '</div></section>';
   }
 

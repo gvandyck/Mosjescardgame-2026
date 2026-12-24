@@ -193,7 +193,7 @@ test('Inspect a Mosje: attached cards and What is active', async ({ page }) => {
   const panel = page.locator('#layer .panel');
   await expect(panel).toContainText('Attached to Jeffrey');
   await expect(panel).toContainText('Takes 20 less damage from attacks');   // Bowie & Stormey, 18 Dec: was 10
-  await expect(panel).toContainText('Energy for Opdrukken, Deadlift');
+  await expect(panel).toContainText('Enough for Opdrukken, Deadlift');
   await expect(panel).toContainText('40 damage');
   await expect(panel.locator('.md-pick')).toHaveCount(4);
   await snap(page, 'inspect-mosje');
