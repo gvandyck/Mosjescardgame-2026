@@ -51,9 +51,9 @@
     const prices = g.MosjesSinks.flex.trophies.price, ready = v.reached > v.placed ? v.reached : 0;
     const top = g.MosjesTrophyRules.top(id);
     const tiers = '<div class="sc-tiers' + (top > 3 ? ' four' : '') + '">' + A().TIERS.slice(0, top).map((t, i) => {
-      const tier = i + 1, has = v.placed === tier, got = v.reached >= tier;
-      return '<div class="sc-tier' + (has ? ' on' : '') + '">' + A().svg(id, got || has ? tier : 0) + '<b>' + t + '</b><span>' + A().step(id, tier) + '</span>' +
-        '<em>' + (has ? 'In cabinet' : got && tier > v.placed ? 'Reached' : price(prices[i])) + '</em></div>';
+      const tier = i + 1, has = v.placed === tier, got = Math.max(v.reached, v.placed) >= tier;   // a tier under the placed one stays reached, also after you sell what earned it
+      return '<div class="sc-tier' + (has ? ' on' : '') + '">' + A().svg(id, got ? tier : 0) + '<b>' + t + '</b><span>' + A().step(id, tier) + '</span>' +
+        '<em>' + (has ? 'In cabinet' : got ? 'Reached' : price(prices[i])) + '</em></div>';
     }).join('') + '</div>';
     const next = Math.max(v.reached, v.placed) + 1;
     const p = next <= top ? g.MosjesTrophyRules.progress(me, id, next) : null;

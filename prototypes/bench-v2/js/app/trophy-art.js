@@ -10,7 +10,7 @@
   const ABOUT = { packs: 'Packs you opened.', wins: 'Vs bot and Auto battle wins.', graded: 'Slabs you had graded.',
     collection: 'Every card in the game.', toptier: 'Own a Top Tier card.', tycoon: 'Coins from selling to the shop.' };
   const UNIT = { packs: 'packs', wins: 'wins', graded: 'slabs', tycoon: 'coins', collection: 'cards', toptier: '' };
-  const WORDS = { collection: ['Every card', 'All as Holo', 'All as Confetti'], toptier: ['In Holo', 'In Confetti', 'In Wavey'] };
+  const WORDS = { collection: ['Any version', 'All as Holo', 'All as Confetti'], toptier: ['In Holo', 'In Confetti', 'In Wavey'] };
   const SET = ['All 10s', 'All shiny 10s', 'All Confetti 10s', 'All Wavey 10s'];
 
   const name = (id) => NAME[id] || friend(id) + ' set';
