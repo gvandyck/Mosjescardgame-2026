@@ -1,7 +1,7 @@
 /* Bench v2: the Trofeeënkast on the Profile (design board 8): one sheet of glass over your playmat (24 Dec), De Gouden Mos
-   first and the trophies 4 across; a tap shows the three tiers and puts it in your cabinet; "All trophies" shows how far you are. A pale shape
+   first and the trophies 4 across; a tap shows the three tiers and puts it in your cabinet; "All trophies" (a button above your slabs, js/app/case-ui.js) shows how far you are. A pale shape
    with its price (reached, not paid) is yours only; friends see placed ones. Rules: js/app/trophy-cabinet.js, numbered.js.
-   MosjesCabinetUI.mount(slot, redraw) on your Profile; MosjesCabinetUI.friend(slot, flex) on a friend's. */
+   MosjesCabinetUI.mount(slot, redraw) on your Profile; MosjesCabinetUI.friend(slot, flex) on a friend's; MosjesCabinetUI.all(redraw) = the list. */
 (function (g, Shell, Save) {
   'use strict';
   const num = (n) => String(Math.max(0, Math.round(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -25,12 +25,12 @@
     const src = g.MosjesPics && g.MosjesPics.art(mat);
     return '<i class="cab-glow" aria-hidden="true"' + (src ? ' style="background-image:url(\'' + encodeURI(src) + '\')"' : '') + '></i>';
   }
-  /* Nothing in it yet: no cabinet, only its title and "All trophies". */
+  /* Nothing in it yet: no cabinet. */
   const cabinet = (top, cells, mat) => (cells.length || top ? '<div class="cab-wrap"><section class="cab" aria-label="Trophy cabinet">' + glow(mat) +
     (top ? '<div class="cab-top">' + top + '</div>' : '') + grid(cells) + '</section></div>' : '');
 
   /* On your own Profile card there is room for 8 (Gandalf, 24 Dec 2026): the highest tiers, then the ones ready to place, in their
-     usual order. The rest is behind "All trophies", which sits under De Gouden Mos, or takes the last spot without it. */
+     usual order. The rest is behind "All trophies". No buttons in here ("i want the trophy thing cleannn"). */
   const ROOM = 8;
   function best(list, room) {
     const keep = new Set(list.slice().sort((a, b) => b.placed - a.placed).slice(0, room));
@@ -40,13 +40,11 @@
     const mos = me.flex && me.flex.mos;
     const hid = !!(mos && g.MosjesTrophies.mosHidden(me)), show = mos && !hid;
     const have = g.MosjesTrophies.view(me).filter((v) => v.placed || v.reached);
-    if (!show && !have.length) return '<div class="pf-show-hd"><small>Trophy cabinet</small><button class="btn pf-choose" data-tr-all>All trophies</button></div>';
-    const cells = best(have, show ? ROOM : ROOM - 1)
+    const cells = best(have, ROOM)
       .map((v) => cell(v.id, v.placed, v.placed ? '' : '<small>' + price(g.MosjesSinks.flex.trophies.price[v.reached - 1]) + '</small>', true));
     // Not owned: no slot at all; you buy it from All trophies (Gandalf, 20 Dec: "remove the gouden mos when you dont have it").
     // Show / hide De Gouden Mos is a setting in your top-bar menu (js/app/me-menu.js, Gandalf 19 Dec: "all options in the menu").
-    if (!show) cells.push('<button class="cab-cell cab-all" data-tr-all>All trophies</button>');
-    const top = !show ? '' : mosArt() + '<span>De Gouden Mos' + ((mos | 0) === 1 ? '<br>No. 1' : '') + '</span><button class="cab-all" data-tr-all>All trophies</button>';
+    const top = !show ? '' : mosArt() + '<span>De Gouden Mos' + ((mos | 0) === 1 ? '<br>No. 1' : '') + '</span>';
     return cabinet(top, cells, g.MosjesFlexShop.bannerMat(me));
   }
 
@@ -126,9 +124,7 @@
     slot.onclick = (ev) => {
       ev.stopPropagation();
       const t = ev.target.closest('[data-tr]');
-      if (t) { trophy(t.dataset.tr, redraw); return; }
-      if (ev.target.closest('[data-tr-all]')) { all(redraw); return; }
-      if (ev.target.closest('[data-tr-mos]')) mos(redraw);
+      if (t) trophy(t.dataset.tr, redraw);
     };
   }
 
@@ -141,5 +137,5 @@
       ? cabinet(no ? mosArt() + '<span>De Gouden Mos' + (no === 1 ? '<br>No. 1' : '') + '</span>' : '', cells, flex && (flex.banner || flex.mat)) : '';
   }
 
-  g.MosjesCabinetUI = { mount, friend };
+  g.MosjesCabinetUI = { mount, friend, all };
 })(window, window.Shell, window.MosjesSave);

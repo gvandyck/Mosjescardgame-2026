@@ -49,6 +49,12 @@ describe('benchFlex and the Vitrine pages', () => {
     await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ trophies: { cheat: 1 } })));
     await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ slots: 15 })));
   });
+  it('the banner on your Profile: a playmat, or left out (24 Dec)', async () => {
+    const all = Object.fromEntries(['packs', 'wins', 'graded', 'tycoon', 'set-aad', 'set-alyssa', 'set-coert', 'set-ming'].map((k) => [k, 3]));
+    await assertSucceeds(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ banner: 'mat-overgrown-city', trophies: all })));
+    await assertSucceeds(setDoc(doc(as('gan'), 'benchFlex/gan'), flex()));
+    for (const banner of ['ban-mat-gym', 'mat-nothing', 'https://example.com/me.png', 7]) await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ banner })));
+  });
   it('three scored slabs fit in one page, no more', async () => {
     const page = (p, n) => setDoc(doc(as('gan'), 'benchFlex/gan/vitrine/' + p), { slabs: Array(n).fill(slab) });
     await assertSucceeds(page('p1', 3));

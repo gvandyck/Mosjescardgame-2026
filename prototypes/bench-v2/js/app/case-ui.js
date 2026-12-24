@@ -66,16 +66,19 @@
     return '<button class="sc-buy" data-pf-buy="' + id + '"' + (locked ? ' disabled' : '') + '><span>' + SELL[id][0] + '</span>' + price + '</button>';
   }
 
+  /* All buttons of the page in one row above the slabs (Gandalf, 24 Dec 2026: "move all buttons to 1 place"). */
+  const head = (title, choose) => '<div class="pf-show-hd"><small>' + title + '</small><span class="pf-acts"><button class="btn" data-tr-all>All trophies</button>' +
+    (choose ? '<button class="btn" data-pf="pick">Choose slabs</button>' : '') + '</span></div>';
+
   function own(me) {
     const slots = Shop().slots(me), have = mine(me).length;
     const rent = g.MosjesRentCard.html(me, RENTED, { name: 'Display case · 4th column',
       thumb: '<span class="sc-col" aria-hidden="true"><i></i><i></i><i></i></span>', after: 'Its 3 slabs are safe in your Vault, and the case is 3 × 3 again.' });
-    if (!have && slots === 3 && !rent) return ['', ''];
+    if (!have && slots === 3 && !rent) return [head('Trophies', false), ''];
     if (picking && have) return [picker(me, slots), ''];
     const list = g.MosjesVitrine.list(me, g.MosjesWorth.slab), tap = (s) => 'data-pf-slab="' + esc(s.id) + '"';
     const gone = !Shop().rented(me, RENTED) && rent;   // "Rent again" is on the card then
-    return ['<div class="pf-show-hd"><small>' + (g.MosjesVitrine.picks(me).length ? 'Your showcase' : 'Your most valuable slabs') + '</small>' +
-      (have ? '<button class="btn pf-choose" data-pf="pick">Choose slabs</button>' : '') + '</div>' +
+    return [head(g.MosjesVitrine.picks(me).length ? 'Your showcase' : 'Your most valuable slabs', have) +
       (slots === 3 ? row(list, tap, g.MosjesWorth.slabNow, 'Your showcase slabs') : frame(list, slots, { own: true, rented: Shop().rented(me, RENTED), attr: tap, aria: 'Your display case' })),
       rent + (gone ? '' : buyButton(me, slots))];
   }
@@ -104,6 +107,7 @@
     const click = (ev) => {
       ev.stopPropagation();
       if (g.MosjesRentCard.click(ev, redraw)) return;
+      if (ev.target.closest('[data-tr-all]')) { g.MosjesCabinetUI.all(redraw); return; }
       const chip = ev.target.closest('[data-sort]');
       if (chip) {   // a second tap on the chosen one turns the order round, like in the Collection
         const key = chip.dataset.sort;

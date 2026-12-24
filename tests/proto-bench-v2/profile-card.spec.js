@@ -64,7 +64,18 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
       await expect(card.locator('.cab-cell:not(.empty)')).toHaveCount(8);
       await expect(card.locator('[data-tr=set-ronald]')).toHaveCount(1);   // the highest tiers stay
       await shot(page, 'card-' + size);
-      await card.locator('[data-tr-all]').click();
+      // no buttons in the card: both sit side by side above the slabs (Gandalf: "move all buttons to 1 place")
+      await expect(card.getByRole('button', { name: 'All trophies' })).toHaveCount(0);
+      const both = page.locator('#screen .pf-show-hd button');
+      await expect(both).toHaveText(['All trophies', 'Choose slabs']);
+      const [a, b] = [await both.first().boundingBox(), await both.last().boundingBox()];
+      expect(Math.abs(a.y - b.y)).toBeLessThan(1);
+      expect(a.x + a.width).toBeLessThan(b.x);
+      expect(a.height).toBe(b.height);
+      const wide = await card.boundingBox();   // both inside the page's column, the title on one line
+      expect(b.x + b.width).toBeLessThanOrEqual(wide.x + wide.width + 1);
+      expect((await page.locator('#screen .pf-show-hd small').boundingBox()).height).toBeLessThan(20);
+      await both.first().click();
       await expect(page.locator('.sc-list .sc-row').first()).toBeVisible();
       await page.keyboard.press('Escape');
       // nothing spills out of its own box, nothing scrolls sideways
@@ -112,7 +123,7 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
     test('a new player: no playmat, no trophies', async ({ page }) => {
       await seed(page, {}, 1);
       expect(await banner(page)).toContain('radial-gradient');
-      await expect(page.locator('#screen .pf-panel [data-tr-all]')).toBeVisible();
+      await expect(page.locator('#screen .pf-show-hd [data-tr-all]')).toBeVisible();
       await expect(page.locator('#screen .cab-top')).toHaveCount(0);
       await shot(page, 'new-' + size);
       await page.goto(URL + '#looks');

@@ -58,11 +58,6 @@ button.pf-level { cursor: pointer; }
 .pf-panel .cab-cell .sc-price { gap: 2px; }
 .pf-panel .cab-top { grid-row: 1; padding: 8px 2px; font-size: 12px; }
 .pf-panel .cab .cab-mos { --s: 80px; }
-.cab-all { appearance: none; border: 0; cursor: pointer; color: inherit; text-shadow: inherit; font: 800 12px/1.15 var(--font-head); }
-.cab-top .cab-all { min-height: 44px; margin-top: 4px; padding: 6px 8px; border-radius: 12px; background: rgba(255,255,255,.18); }
-.pf-panel .cab-cell.cab-all { justify-content: center; font: 800 12px/1.15 var(--font-head); }
-@media (hover: hover) { .cab-all:hover { background: rgba(255,255,255,.28); } }
-.cab-all:focus-visible { outline: 2px solid var(--night-text); outline-offset: 2px; }
 
 @container pfcard (min-width: 700px) {
   .pf-hero { grid-template-columns: auto minmax(0, 300px) minmax(0, 1fr); align-items: end; column-gap: 20px; min-height: 232px; padding: 28px; box-sizing: border-box; }
@@ -86,8 +81,6 @@ button.pf-level { cursor: pointer; }
   .pf-panel .cab .cab-cell .tr-art { width: 70px; }
   .pf-panel .cab-top { gap: 10px; font-size: 16px; }
   .pf-panel .cab .cab-mos { --s: 138px; }
-  .cab-top .cab-all { min-height: 40px; padding: 8px 14px; font-size: 13px; }
-  .pf-panel .cab-cell.cab-all { font-size: 14px; }
 }
 .pf-name { min-width: 0; }
 .pf-name b { display: block; font: 700 15px/1.2 var(--font-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -130,6 +123,13 @@ button.pf-level { cursor: pointer; }
 }
 /* Choose your showcase slabs (6 Dec 2026). */
 .pf-show-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px; }
+.pf-acts { display: flex; flex: none; gap: 8px; }
+@media (max-width: 700px) {   /* a phone: the title on its own line, the buttons share the next one */
+  .pf-show-hd:has(.pf-acts) { flex-wrap: wrap; padding: 0; }
+  .pf-show-hd:has(.pf-acts) small { flex: 1 0 100%; padding: 0 4px; }
+  .pf-acts { flex: 1; }
+  .pf-acts .btn { flex: 1; }
+}
 .pf-show-hd small { color: var(--ui-faint); font: 700 11px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
 .pf-pick { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .pf-pick-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
