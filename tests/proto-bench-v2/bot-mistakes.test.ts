@@ -174,7 +174,7 @@ describe('The bot pays an Energy for a tool that earns it back', () => {
     expect(t.played).toEqual([]);   // +20 HP against Alyssa's Charge! a turn later
   });
   it('MagicPrompt fetches the tool that fits its Mosjes', () => {
-    const t = turn(board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']), hand: ['magicprompt'], deck: ['dumbbells', 'koksmes', 'boxing-gloves', 'energy-physical'] }, target()));
+    const t = turn(board({ active: mos('gandoe-destroyer', ['P', 'P', 'P', 'P']), hand: ['magicprompt'], deck: ['dumbbells', 'koksmes', 'boxing-gloves', 'energy-physical'] }, target()));
     expect(ids(t.s.players[0].hand).concat(ids(t.s.players[0].active.tools))).toContain('boxing-gloves');
   });
   it('Aad’s Sleuteltje Bijmaken takes the tool that fits and puts it on the Mosje that hits with it', () => {

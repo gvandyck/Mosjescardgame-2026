@@ -9,7 +9,7 @@
   const deckOk = (s, p) => (s.players[p].deck.length ? '' : 'Your deck is empty');
 
   /* TUTOR (effects-lib.js): the question has the card's own id. */
-  P['magicprompt'] = E.FX.searchPiecie({ from: 'MagicPrompt', what: 'tool', kind: 'magicprompt', test: E.isTool });
+  P['magicprompt'] = E.FX.searchPiecie({ from: 'MagicPrompt', what: 'card', kind: 'magicprompt', secret: true, test: () => true });
   P['zwoele-ming-power'] = E.FX.searchPiecie({ from: 'Zwoele Ming Power', what: 'Place', kind: 'zwoele-ming-power', test: (c) => E.def(c).kind === 'place' });
 
   P['roast-boekje'] = {

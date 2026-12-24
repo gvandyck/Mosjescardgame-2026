@@ -8,14 +8,6 @@ const JEFF = () => mos('jeffrey-strongman');   // Physical, 120 HP: no weakness 
 const atkIndex = (id: string, name: string) => E.def(id).attacks.findIndex((a: any) => a.name === name);
 
 describe('Batch 1', () => {
-  it('MagicPrompt: a tool from the deck into the hand, deck shuffled', () => {
-    let s = board({ active: mos('dj-8020'), hand: ['magicprompt'], deck: ['energy-physical', 'koksmes', 'energy-creative'] }, { active: JEFF() });
-    s = play(s, 'magicprompt');
-    expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'magicprompt' });
-    s = choose(s, s.queue[0].options[0]);
-    expect(s.players[0].hand.map((c: any) => c.id)).toEqual(['koksmes']);
-    expect(s.players[0].deck).toHaveLength(2);
-  });
   it('Shadowboxen: a Gandoe’s attacks +30 while attached (18 Dec: was +10)', () => {
     const s = board({ active: mos('gandoe-destroyer', ['P', 'shadowboxen']) }, { active: JEFF() });
     expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total).toBe(50);

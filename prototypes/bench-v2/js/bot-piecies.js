@@ -45,7 +45,7 @@
       case 'dikke-taks': return E.mosjesOf(opp).length >= 2 || E.mosjesOf(opp).some((m) => hpLeft(m) <= E.DIKKE_TAKS_N) ? {} : null;
       case 'dubbele-dosis': { const d = att && E.diceOf(act, att.atk); return d && !d.combo && !d.reveal ? {} : null; }
       /* 9 Dec set cards */
-      case 'magicprompt': return pl.deck.some((x) => E.isTool(x) && E.mosjesOf(pl).some((m) => E.toolFits(m, x))) ? {} : null;
+      case 'magicprompt': return {};
       case 'zwoele-ming-power': return pl.deck.some((x) => E.def(x).kind === 'place') && !pl.hand.some((x) => E.def(x).kind === 'place') ? {} : null;
       case 'roast-boekje': case 'night-vision': return opp.hand.length >= 2 ? {} : null;
       case 'track-highscore': case 'minimap': return pl.deck.length >= 3 ? {} : null;
@@ -82,7 +82,7 @@
       case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N;
       case 'super-saiyan-mos': return true;   // only played when it is part of a Knock Out (bot-boosts.js)
       case 'dubbele-dosis': return !!att && !att.calc.ko && att.calc.canKo;
-      case 'pot-of-weed': return pl.hand.length <= 3;
+      case 'pot-of-weed': case 'magicprompt': return pl.hand.length <= 3;
       case 'jantje-jantje': case 'roast-boekje': return false;
       default: return !!t && TOOLS.indexOf(c.id) >= 0 && B.toolPays(s, p, c, t, paid, att);
     }

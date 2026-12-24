@@ -36,18 +36,23 @@
     }
   };
 
-  /* TUTOR: search your deck for a card, put it into your hand, shuffle. o: { from, what: 'tool', test, kind (the question) } */
+  /* TUTOR: search your deck for a card, put it into your hand, shuffle. o: { from, what: 'tool', test, kind (the question) }.
+     secret: the text doesn't say "show it", so the log doesn't name the card, and the choice has each card once, by kind. */
+  const ORDER = ['mosje', 'piecie', 'snelle', 'place', 'energy'];
+  const once = (cards) => cards.filter((c, i) => cards.findIndex((x) => x.id === c.id) === i)
+    .sort((a, b) => ORDER.indexOf(E.def(a).kind) - ORDER.indexOf(E.def(b).kind) || (E.nm(a) < E.nm(b) ? -1 : 1));
   FX.search = function (s, p, o) {
     const ok = s.players[p].deck.filter(o.test);
     if (!ok.length) { log(s, p, o.from + ': no ' + o.what + ' in the deck.'); E.shuffleDeck(s, p); return false; }
-    E.ask(s, p, o.kind, { options: ok.map((c) => c.uid), from: 'deck' });
+    E.ask(s, p, o.kind, { options: (o.secret ? once(ok) : ok).map((c) => c.uid), from: 'deck' });
     return true;
   };
   FX.searchTake = function (s, p, uid, o) {
     const pl = s.players[p], c = pull(pl.deck, uid);
     pl.hand.push(c);
     E.shuffleDeck(s, p);
-    log(s, p, o.from + ' finds ' + E.full(c) + ' and puts it into the hand.');
+    if (o.secret) log(s, p, o.from + ': ' + pl.name + ' puts 1 card from the deck into the hand.');
+    else log(s, p, o.from + ' finds ' + E.full(c) + ' and puts it into the hand.');
   };
   /* A Piecie that is only a search (piecies.js shape). */
   FX.searchPiecie = (o) => ({
