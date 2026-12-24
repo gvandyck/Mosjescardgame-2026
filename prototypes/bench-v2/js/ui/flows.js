@@ -69,8 +69,8 @@
   F.retreat = function () {
     const s = UI.st.g, v = UI.st.viewer, ri = E.retreatInfo(s, v);
     if (!ri.ok) { UI.toast(ri.reason); return; }
-    F.pick('Retreat: who moves up?', ri.targets, (t) =>
-      F.pay('Retreat ' + E.nm(s.players[v].active), ri.cost, 'active', (pay) => UI.dispatch({ type: 'retreat', target: t, pay })));
+    F.pick((ri.free.length === ri.targets.length ? 'Switch' : 'Retreat') + ': who moves up?', ri.targets, (t) =>
+      F.pay('Retreat ' + E.nm(s.players[v].active), ri.free.indexOf(t) >= 0 ? 0 : ri.cost, 'active', (pay) => UI.dispatch({ type: 'retreat', target: t, pay })));
   };
 
   /* Youri (draw 1) or Tuk (roll to heal one of your Mosjes). */

@@ -110,14 +110,13 @@
     const p = mainOnly(s), pl = s.players[p];
     const info = E.retreatInfo(s, p);
     if (!info.ok) throw new Error(info.reason);
-    const i = pl.bench.findIndex((m) => m.uid === a.target);
-    if (i < 0) throw new Error('Pick a Mosje on de Bank');
-    E.pay(s, p, a.pay, info.cost, 'active');
+    if (info.targets.indexOf(a.target) < 0) throw new Error('Pick a Mosje on de Bank');
+    const free = info.free.indexOf(a.target) >= 0;   // Circuit Zandvoort
+    if (!free) E.pay(s, p, a.pay, info.cost, 'active');
     if (info.arcade) pl.arcadeUsed = true;
-    if (info.circuit) pl.circuitOn = s.turn;
     const old = E.swapActive(pl, a.target);
-    pl.retreated = true;
-    E.log(s, pl.name + ' retreats ' + E.nm(old) + ' and moves ' + E.nm(pl.active) + ' up' + (info.arcade ? ' (free at the Arcade).' : info.circuit ? ' (free at Circuit Zandvoort).' : '.'), { p });
+    if (free) pl.switches = (pl.switches || 0) + 1; else pl.retreated = true;
+    E.log(s, pl.name + ' retreats ' + E.nm(old) + ' and moves ' + E.nm(pl.active) + ' up' + (info.arcade ? ' (free at the Arcade).' : free ? ' (free at Circuit Zandvoort).' : '.'), { p });
     E.movedUp(s, p, pl.active);
   };
 

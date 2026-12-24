@@ -103,6 +103,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - **Arcade:** once during each player's turn, they may retreat a Digital Mosje for free.
 - **Bank Chilling:** at the end of each turn, remove 30 damage from every Benched Mosje (both players).
 
+- **Circuit Zandvoort (24 Dec 2026):** during your turn you may switch your Active with a Mosje on de Bank for free, as often as you like, if one of the two is a West. It is a switch, not your retreat: you can still retreat once, and "can't retreat" doesn't stop it. Youri's Beta draws at most once per turn.
 - **Terras Aad (24 Dec 2026):** attacks by an Aad do +20 for each tool attached to him.
 
 ## 12. Why these rules (fixes from the first Bench playtest)

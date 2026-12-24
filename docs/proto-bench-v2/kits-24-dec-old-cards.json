@@ -810,6 +810,41 @@
       "text": "Draw 2.",
       "art": "assets/piecie-art/pot-of-weed.jpeg",
       "artPos": "50% 40%"
+    },
+    "texas-pizza": {
+      "id": "texas-pizza",
+      "number": 38,
+      "kind": "piecie",
+      "subtype": "Food",
+      "cost": 0,
+      "flavour": "Salami pizza from the freezer: Coert's favourite.",
+      "name": "Texas Pizza",
+      "text": "Remove 60 damage from one of your Mosjes. A Coert has 120 removed instead.",
+      "art": "assets/piecie-art/Texas Pizza.png",
+      "artPos": "50% 40%"
+    },
+    "circuit-zandvoort": {
+      "id": "circuit-zandvoort",
+      "number": 71,
+      "kind": "place",
+      "name": "Circuit Zandvoort",
+      "text": "Once during each player's turn, they may retreat a West for free.",
+      "art": "assets/place-art/Circuit Zandvoort.jpeg",
+      "artPos": "50% 40%"
+    },
+    "youris-beta": {
+      "id": "youris-beta",
+      "number": 74,
+      "kind": "piecie",
+      "subtype": "Tool · Gear",
+      "cost": 1,
+      "onlyFriend": [
+        "Youri"
+      ],
+      "name": "Youri's Beta",
+      "text": "Attach to a Youri. When he moves from de Bank to Active: draw 1.",
+      "art": "assets/piecie-art/Youris Beta.jpeg",
+      "artPos": "50% 40%"
     }
   }
 }

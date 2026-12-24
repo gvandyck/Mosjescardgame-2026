@@ -47,6 +47,12 @@
   };
 
   /* The yellow status token on a tile. */
+  /* The retreat button. Circuit Zandvoort: a switch with a West is free; next to a normal retreat it says so. */
+  UI.retreatLabel = function (ri, m, unit) {
+    const cost = (ri.ok ? ri.cost : E.retreatCost(m)) + (unit || '');
+    if (!ri.circuit) return 'Retreat · ' + (ri.arcade ? 'free (Arcade)' : cost);
+    return ri.free.length === ri.targets.length ? 'Switch · free (Circuit Zandvoort)' : 'Retreat · ' + cost + ', with a West free';
+  };
   UI.status = (s, m) => {
     const bits = [];
     const boost = (m.boosts || []).reduce((n, b) => n + b[1], 0);

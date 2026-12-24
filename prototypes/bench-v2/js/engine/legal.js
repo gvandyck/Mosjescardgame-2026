@@ -76,20 +76,25 @@
     if (m.tools.some((t) => t.id === 'hawaiishirt')) cost = E.isFriend(m, ['Coert']) ? 0 : Math.max(0, cost - 1);
     return E.setRetreat(m, cost);
   };
+  /* { ok, reason, cost (of a normal retreat), arcade, targets, free, circuit }. free: the Mosjes on de Bank that switch in at no cost
+     and not as your retreat: Circuit Zandvoort, when they or the Active are a West (Gandalf, 24 Dec 2026). */
   E.retreatInfo = function (s, p) {
     const pl = s.players[p], m = pl.active;
     const no = (reason) => ({ ok: false, reason });
     if (!E.inMain(s, p)) return no(E.notMain(s, p));
     if (!m) return no('No Active');
-    if (pl.retreated) return no('You already retreated this turn');
+    const west = (x) => E.isFriend(x, ['West']);
+    const free = E.placeIs(s, 'circuit-zandvoort') ? pl.bench.filter((b) => west(m) || west(b)).map((b) => b.uid) : [];
+    const some = (reason) => (free.length ? { ok: true, cost: 0, targets: free, free, circuit: true } : no(reason));
+    if (free.length && free.length === pl.bench.length) return some();
+    if (pl.retreated) return some('You already retreated this turn');
     if (!pl.bench.length) return no('Nobody on de Bank');
-    if (m.cantRetreatOn === s.turn) return no(E.nm(m) + ' can’t retreat this turn');
+    if (m.cantRetreatOn === s.turn) return some(E.nm(m) + ' can’t retreat this turn');
     let cost = E.retreatCost(m);
     const arcade = E.placeIs(s, 'arcade') && E.def(m).type === 'Digital' && !pl.arcadeUsed && cost > 0;
-    const circuit = !arcade && E.placeIs(s, 'circuit-zandvoort') && E.isFriend(m, ['West']) && pl.circuitOn !== s.turn && cost > 0;
-    if (arcade || circuit) cost = 0;
-    if (E.energyOn(m) < cost) return no('Needs ' + cost + ' Energy on ' + E.nm(m));
-    return { ok: true, cost, arcade, circuit, targets: pl.bench.map((b) => b.uid) };
+    if (arcade) cost = 0;
+    if (E.energyOn(m) < cost) return some('Needs ' + cost + ' Energy on ' + E.nm(m));
+    return { ok: true, cost, arcade, targets: pl.bench.map((b) => b.uid), free, circuit: free.length > 0 };
   };
 
   /* Abilities you can press: Youri (on your Bench, draw 1, once per turn) and Tuk (roll to heal one of your Mosjes, once per turn per Tuk, also from de Bank). */

@@ -70,13 +70,13 @@
 | `ENERGY_DROP` | Discard 1 Energy from this Mosje. (a price) | **Attack:** Lichten Uit, Vol Gas, Bossen, Hoogste Level<br>**Switched off for a Jeffrey:** Autoclicker (tool) | 5 |  | attack.js, piecies-4.js | The "big hit, expensive price" pattern. |
 | `ENERGY_STRIP` | Discard 1 Energy from your opponent’s Active. | **Attack:** Dubbel of Niks | 1 | Bong Hit Demolition (or destroy a tool) | attack.js, damage.js |  |
 | `ENERGY_DOUBLE` | This counts as 2 Energy. | **Special Energy:** Turblow | 1 |  | costs.js (E.energyN) | New on 24 Dec. Still only pays the "any" part of a cost. |
-| `COST_DOWN` | … costs X less. / … costs 0. | **Retreat:** Hawaiishirt, Grip-schoenen, Gekke Vogels, Arcade, Circuit Zandvoort<br>**Tools:** Jeffrey, The Strongman (ability)<br>**Snelle:** Blensen! | 7 |  | legal.js, piecies-2.js, react.js, sets-snelle.js, sets.js |  |
+| `COST_DOWN` | … costs X less. / … costs 0. | **Retreat:** Hawaiishirt, Grip-schoenen, Gekke Vogels, Arcade<br>**Tools:** Jeffrey, The Strongman (ability)<br>**Snelle:** Blensen! | 6 |  | legal.js, piecies-2.js, react.js, sets-snelle.js, sets.js |  |
 
 ## Moving and locks
 
 | Effect | Wording | Cards in the live game | Count | Kit plan (24 Dec) | Coded in today | Note |
 |---|---|---|---|---|---|---|
-| `SWITCH` | Switch [a Mosje] with one of [its owner’s] Mosjes on de Bank. | **Their Active:** Minimap (Piecie)<br>**Attack:** Muurtje Over<br>**Snelle:** Bodyguard | 3 | Kom Dan! (new Piecie, the opponent’s Active) | effects-lib.js (FX.switchOpp), attack.js, react.js | Switching the opponent’s Active is new on 24 Dec. |
+| `SWITCH` | Switch [a Mosje] with one of [its owner’s] Mosjes on de Bank. | **Their Active:** Minimap (Piecie)<br>**Place, yours, free:** Circuit Zandvoort (a West in or out)<br>**Attack:** Muurtje Over<br>**Snelle:** Bodyguard | 4 | Kom Dan! (new Piecie, the opponent’s Active) | effects-lib.js (FX.switchOpp), attack.js, react.js | Switching the opponent’s Active is new on 24 Dec. |
 | `LOCK` | [who] can’t [do this] [for how long]. | **Attack:** Ongevraagd Advies, ¡Olé!, Op Slot<br>**Piecie:** Warm Kannetje Melk, Tikker, Texas Pizza, Redbouleh, Shhh, popo komt!<br>**Tool:** Jeffrey's Plates<br>**Place:** Dooie Boel | 10 | Warm Kannetje Melk (can’t attack at all) | attack-2.js, attack.js, core.js, damage.js, legal.js, piecies-2.js, piecies-3.js, piecies-4.js, piecies.js, react.js, sets-attacks.js, sets.js, setup.js | What is locked is a parameter: retreat, attack, one attack, Snelle, Places. |
 | `EXTRA_ATTACK` | Your Active may attack twice this turn. | **Piecie:** Redbouleh, Blikje Monsteros | 2 |  | piecies-4.js, piecies.js |  |
 | `TOOL_LIMIT` | [Mosje] can hold X tools. | **Ability:** Jeffrey, The Strongman | 1 |  | legal.js |  |
@@ -118,7 +118,7 @@ The live cards say the same thing in more than one way. New and changed cards us
 | Self damage in a roll | "put 10 damage on it" | "it takes 10 damage" (Kan het?!) |
 | No damage | "takes no damage" | "prevent all damage from attacks done to this Mosje" (Over Alle Daken) |
 | Reroll | "you may roll 1 of those dice again" | "you can roll 1 of them again" (DJ 80/20), "roll 1 of those dice again" (Lucky Cóin) |
-| Free retreat | "His retreat costs 0." | "may retreat a West for free" (Circuit Zandvoort, Arcade) |
+| Free retreat | "His retreat costs 0." | "may retreat a Digital Mosje for free" (Arcade) |
 
 ## Names that are used twice
 

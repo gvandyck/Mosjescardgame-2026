@@ -59,7 +59,7 @@
     s.turn++;
     s.phase = 'main';
     const pl = s.players[p];
-    pl.retreated = false; pl.abilityUsed = false; pl.arcadeUsed = false; pl.placed = false; pl.piecesPlayed = 0;
+    pl.retreated = false; pl.abilityUsed = false; pl.arcadeUsed = false; pl.placed = false; pl.piecesPlayed = 0; pl.switches = 0;
     E.mosjesOf(pl).forEach((m) => {
       m.movedUp = false; m.boosts = []; m.energyAttached = false;
       if (m.nextBoost && m.nextBoost.turn === s.turn) m.boosts.push(['Scroll Gokken', m.nextBoost.n]);
