@@ -38,14 +38,18 @@
       const ps = await tx.get(player), ns = await tx.get(ref(a, key));
       if (!ps.exists()) return { error: 'Sign in first.' };
       const p = Object.assign(Save.defaults(), ps.data());
-      const r = N().claim(p, ns.exists() ? ns.data().list : [], uid, key, Date.now());
+      /* Its XP can bring a level that pays coins; the rules want exactly the price gone, so those coins come after. */
+      const r = global.MosjesLevelReward.holdCoins(() => N().claim(p, ns.exists() ? ns.data().list : [], uid, key, Date.now()));
       if (r.error) return r;
       const doc = Save.cloud.toDoc(p);
       tx.set(player, doc);
       tx.set(ref(a, key), { list: r.list });
       return { no: r.no, doc };
     });
-    if (out.doc) Save.cloud.adopt(out.doc);
+    if (out.doc) {
+      Save.cloud.adopt(out.doc);
+      Save.changeMe((p) => { global.MosjesLevel.settle(p); });   // the level's coins that waited
+    }
     return out.error ? out : { no: out.no };
   }
 

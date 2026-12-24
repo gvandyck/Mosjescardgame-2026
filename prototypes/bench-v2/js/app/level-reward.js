@@ -35,6 +35,15 @@
     return out;
   }
 
+  /* While fn runs, the track's coins wait: they stay due, and the next pay() gives them. For a buy that is checked by
+     firestore.rules (coins down by exactly the price), when its own XP brings a level (24 Dec 2026, numbered-store.js). */
+  let waiting = false;
+  function holdCoins(fn) {
+    const was = waiting;
+    waiting = true;
+    try { return fn(); } finally { waiting = was; }
+  }
+
   /* Pays everything due. Returns what was paid now: { boosters, coins, packs, mats: [id] }. Safe to call again. */
   function pay(p) {
     const level = R().progress(p.xp.total).level, given = givenOf(p), paid = { boosters: 0, coinSum: 0, packs: 0, mats: [] };
@@ -48,7 +57,7 @@
     }
     track().forEach((e) => {
       if (e.level > level) return;
-      if (e.coins && !given['coins:' + e.level]) {
+      if (e.coins && !waiting && !given['coins:' + e.level]) {
         given['coins:' + e.level] = 1;
         G.MosjesLedger.change(p, e.coins, 'level', { level: e.level });
         paid.coinSum += e.coins;
@@ -96,5 +105,5 @@
   /* Track lines for levels from < L <= to, for the level-up screen. */
   function between(from, to) { return track().filter((e) => e.level > from && e.level <= to); }
 
-  G.MosjesLevelReward = { pay, due, next, label, between, givenOf };
+  G.MosjesLevelReward = { pay, holdCoins, due, next, label, between, givenOf };
 })(typeof window !== 'undefined' ? window : globalThis);

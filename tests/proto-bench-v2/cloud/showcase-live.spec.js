@@ -62,7 +62,8 @@ test('buy the case, place a trophy and De Gouden Mos: the rules take it and a fr
   await mine.locator('#screen .rentcard [data-rent=auto]').click();
   await mine.locator('#screen .cab [data-tr=wins]').click();
   await yes(mine).click();
-  await mine.locator('#screen [data-tr-mos]').click();
+  await mine.locator('#screen [data-tr-all]').click();   // it is bought from All trophies since 20 Dec
+  await mine.locator('.sc-sheet [data-tr-mos]').click();
   await yes(mine).click();
   await expect(mine.locator('#screen .cab-top')).toContainText('No. 1');
   await mine.evaluate(async () => { await MosjesSave.cloud.flush(); await MosjesShare.publish(); await MosjesFlexShare.publish(); });

@@ -151,6 +151,18 @@ describe('a save from before this change', () => {
     expect(p.xp.given['mat:mat-gym']).toBe(1);
     expect(Object.keys(p.flex.own).length).toBe(7);   // levels 5 to 17: seven mats, Gym among them, once each
   });
+  it('while a buy holds the coins only its price goes; they come once at the next settle (24 Dec: De Gouden Mos)', () => {
+    const p = player({ coins: 1000000 });
+    setXp(p, total(16) - 10);
+    V.settle(p);
+    const before = p.coins;
+    Rw.holdCoins(() => L.change(p, -1000000, 'sink:trophy'));
+    expect(V.of(p)).toBe(17);
+    expect(p.coins).toBe(before - 1000000);
+    V.settle(p);
+    V.settle(p);
+    expect(p.coins).toBe(before - 1000000 + 1000);   // levels 16 and 17
+  });
   it('a save with no xp yet starts at level 1 and gets nothing', () => {
     const p = player();
     V.settle(p);
