@@ -31,15 +31,15 @@
   UI.diceHelp = function (s) {
     const f = s.flow, src = f && source(s, f);
     if (!src) return null;
-    const hits = E.hits(f), one = f.dice.length === 1, hit = (d) => E.isHit(f, d);
+    const hits = E.hits(f), one = f.dice.length === 1, hit = (i) => E.dieHits(f, i);
     const out = { name: src.name, text: src.text, rows: null, why: '', what: '', perDie: f.dice.map(() => '') };
     const dmg = damageFor(s, f, src, hits);
     if (dmg !== null) {
       out.why = plural(hits); out.what = dmg;
       out.perDie = f.dice.map((d, i) => {
         if (f.combo) return i === f.dice.length - 1 ? 'a ' + E.needRaw(f) + '+ adds one and the combo goes on' : '';
-        const other = damageFor(s, f, src, hit(d) ? hits - 1 : hits + 1);
-        if (hit(d)) return other === dmg ? 'it can’t get worse' : 'a miss drops it to ' + other;
+        const other = damageFor(s, f, src, hit(i) ? hits - 1 : hits + 1);
+        if (hit(i)) return other === dmg ? 'it can’t get worse' : 'a miss drops it to ' + other;
         return other === dmg ? 'a hit changes nothing' : 'a hit makes it ' + other;
       });
       return out;
@@ -60,7 +60,7 @@
       return out;
     }
     out.why = 'a hit is ' + E.needRaw(f) + '+'; out.what = plural(hits);
-    out.perDie = f.dice.map((x) => (hit(x) ? 'a miss loses this hit' : 'it could become a hit'));
+    out.perDie = f.dice.map((x, i) => (hit(i) ? 'a miss loses this hit' : 'it could become a hit'));
     return out;
   };
 })(window.UI, window.MosjesEngine);

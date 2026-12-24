@@ -49,13 +49,9 @@
     }
   };
 
-  /* Draaitafels (a Gandoe's attack) and Lucky Cóin (a Jeffrey's attack): after the dice of an attack are rolled. */
+  /* Lucky Cóin (a Jeffrey's attack): after the dice of an attack are rolled. */
   E.setDice = function (s, p, f) {
     if (f.kind !== 'attack') return;
-    const a = s.players[p].active;
-    if (a && a.tools.some((t) => t.id === 'draaitafels') && E.isFriend(a, ['Gandoe']) && a.draaiOn !== s.turn) {
-      s.queue.push({ type: 'reroll', player: p, dj: a.uid, src: 'draaitafels' });
-    }
     E.offerReact(s, p, 'ownDice', {});
   };
 

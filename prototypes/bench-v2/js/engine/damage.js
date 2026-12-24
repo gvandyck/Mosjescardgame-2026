@@ -13,6 +13,11 @@
   const SAME_NAME = { 'chris-widestance/Stepchart': 'Stepchart (Widestance)' };
   E.attackKey = (d, atk) => SAME_NAME[d.id + '/' + atk.name] || atk.name;
   E.diceOf = (m, atk) => E.ATTACK_DICE[E.attackKey(E.def(m), atk)];
+  /* DIE_SET: how many dice of this attack count as a 6 (the lowest ones). Draaitafels on a Gandoe: 1. Full Combo stops at a miss, so not there. */
+  E.sixes = function (s, att, dice) {
+    if (!dice || dice.combo || dice.reveal) return 0;
+    return att.tools.some((t) => t.id === 'draaitafels') && E.isFriend(att, ['Gandoe']) ? 1 : 0;
+  };
   const PETS = { 'bowie-stormey': ['Gandoe', 'Michelle'], 'viannapoes': ['Cless'], 'katten-vogels': ['Jisca', 'Alyssa'], 'mings-daggoe': ['Ming'], 'tony': ['Coert', 'Binti'] };
   const TYPE_PLACE = { gym: 'Physical', woonkamer: 'Digital', 'het-podium': 'Creative' };
   E.PETS = PETS;
@@ -38,7 +43,7 @@
     const atk = E.def(att).attacks[atkIndex], dice = E.diceOf(att, atk);
     const rolls = dice && (dice.per || dice.atLeast);
     if (rolls && (opts.hits === undefined || opts.hits === null)) {
-      const lo = calc(s, att, def, atkIndex, 0, opts), hi = calc(s, att, def, atkIndex, dice.n, opts);
+      const lo = calc(s, att, def, atkIndex, Math.min(dice.n, E.sixes(s, att, dice)), opts), hi = calc(s, att, def, atkIndex, dice.n, opts);
       /* either: one of two numbers, not a range (Drop de Beat shows "10/90"). */
       return Object.assign(lo, { total: null, range: [lo.total, hi.total], either: !!dice.atLeast, ko: lo.ko, canKo: hi.ko });
     }

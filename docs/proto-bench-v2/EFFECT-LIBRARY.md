@@ -45,10 +45,10 @@
 |---|---|---|---|---|---|---|
 | `GAMBLE` | Roll 1 die. a–b: … c–d: … | **Piecie:** Kan het?!, Dobbeltje, Straffoe, Boosterpekkie<br>**Attack:** Scroll Gokken, Over Alle Daken, Dubbel of Niks<br>**Ability:** Tuk, The Healing Spirit, Jisca, The Maestro<br>**Over 3 turns:** Larry, Grammetje Pieter | 11 | Beatje Maken (ability: 4+ draws 1) | attack.js, damage.js, legal.js, piecies-3.js, piecies.js, sets-abilities.js, sets-piecies.js, sets-snelle.js, setup.js, substance-ticks.js | One layout for every roll: ranges first, result after the colon. The results are other effects from this list. |
 | `DICE_ATTACK` | Roll N dice. X damage for each 4+. | **For each 4+:** Hocus Pocus, Wild Card, Stepchart (Chris, The Beatmaker)<br>**All or nothing:** Drop de Beat<br>**Keep rolling:** Full Combo | 5 |  | attack-2.js, damage.js, piecies-4.js, react.js, sets-attacks.js, sets-piecies.js | Hocus Pocus, Wild Card and Stepchart are the same attack on three Mosjes. |
-| `REROLL` | Roll 1 of those dice again. | **Ability:** DJ 80/20, The Lucky Mixer<br>**Tool:** Draaitafels<br>**Snelle:** Lucky Cóin | 3 |  | piecies-2.js, react.js, sets-snelle.js | Draaitafels moves to DIE_SET in the kit plan. |
+| `REROLL` | Roll 1 of those dice again. | **Ability:** DJ 80/20, The Lucky Mixer<br>**Snelle:** Lucky Cóin | 2 |  | piecies-2.js, react.js, sets-snelle.js |  |
 | `REROLL_OPP` | They roll all of them again. | **Snelle:** Je Weet Niet | 1 |  | react.js |  |
 | `DIE_PLUS` | Add X to every die in your next attack roll. | **Piecie:** Dubbele Dosis | 1 |  | piecies-4.js | Dubbele Dosis moves to DIE_SET in the plan. |
-| `DIE_SET` | 1 of those dice counts as a 6. | none yet | 0 | Draaitafels (1 die); Dubbele Dosis (every die) | (not built) | New on 24 Dec. |
+| `DIE_SET` | 1 of those dice counts as a 6. | **Tool:** Draaitafels (1 die) | 1 | Dubbele Dosis (every die) | damage.js (E.sixes), react.js | New on 24 Dec. |
 
 ## Cards
 

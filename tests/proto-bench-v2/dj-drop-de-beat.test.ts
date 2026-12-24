@@ -1,5 +1,5 @@
 // Bench v2: DJ 80/20's Drop de Beat (Gandalf, 19 Dec 2026): "Roll 3 dice. If 2 or more are 4+: 90 damage. Otherwise 10."
-// A big hit or a miss; DJ's own reroll and Draaitafels can save a bad roll. Through the real engine, dice forced.
+// A big hit or a miss; DJ's own reroll can save a bad roll. Through the real engine, dice forced.
 import { describe, it, expect } from 'vitest';
 // @ts-ignore: plain .mjs helper
 import { E, mos, board, attack, withDice, log } from './sets-load.mjs';
@@ -37,16 +37,6 @@ describe('DJ 80/20: Drop de Beat', () => {
     expect(s.queue[0]).toMatchObject({ type: 'reroll', player: 0 });
     s = withDice([6], () => E.apply(s, { type: 'reroll', die: 1 }));
     expect(log(s)).toMatch(/DJ 80\/20 rolls the 2 again: 6/);
-    expect(lastHit(s)).toMatch(/= 90 damage/);
-  });
-  it('Draaitafels gives a second reroll on Drop de Beat', () => {
-    const b = board({ active: mos('dj-8020', ['C', 'C', 'C'], 0, ['draaitafels']) }, { active: MING() });
-    let s = withDice([5, 2, 1], () => attack(b, 0));
-    expect(s.queue.map((q: any) => q.type + ':' + (q.src || 'dj'))).toEqual(['reroll:dj', 'reroll:draaitafels']);
-    s = withDice([3], () => E.apply(s, { type: 'reroll', die: 1 }));   // DJ misses again
-    expect(s.queue[0]).toMatchObject({ type: 'reroll', src: 'draaitafels' });
-    s = withDice([4], () => E.apply(s, { type: 'reroll', die: 2 }));   // Draaitafels saves it
-    expect(log(s)).toMatch(/Draaitafels rolls the 1 again: 4/);
     expect(lastHit(s)).toMatch(/= 90 damage/);
   });
 });

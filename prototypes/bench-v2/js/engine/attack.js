@@ -35,6 +35,8 @@
         f.plus = 2; pl.dosisOn = -1;
         E.log(s, 'Dubbele Dosis: +2 on every die of ' + atk.name + '.', { p: s.current });
       }
+      f.sixes = E.sixes(s, pl.active, dice);
+      if (f.sixes) E.log(s, 'Draaitafels: 1 die counts as a 6.', { p: s.current });
       E.rollDice(s, dice.n, dice.need, atk.name, dice.combo);
     },
     damage(s, f) {

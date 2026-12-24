@@ -15,7 +15,7 @@
     if (r.kind === 'lethal') return use('nog-niet-klaar');
     if (r.kind === 'damaged') return use(['thuiszorg', 'bijna-welloe', 'aansteker'].find(has));
     if (r.kind === 'snelle' || r.kind === 'drew') return use(r.options[0].id);   // always cancel their Snelle; always draw along
-    if (r.kind === 'ownDice') return s.flow.dice.some((d) => !E.isHit(s.flow, d)) ? use('lucky-coin') : no;
+    if (r.kind === 'ownDice') return s.flow.dice.some((d, i) => !E.dieHits(s.flow, i)) ? use('lucky-coin') : no;
     if (r.kind === 'ownPiecie') return B.TWICE.indexOf(s.flow.card.id) >= 0 ? use('dubbele-temminks') : no;
     if (r.kind === 'dice') {
       const f = s.flow, hits = E.hits(f);
@@ -83,7 +83,7 @@
     if (q.type === 'react') return react(s, p);
     if (q.type === 'choose') return choose(s, p, q);
     if (q.type === 'reroll') {
-      const f = s.flow, i = f.dice.findIndex((d) => !E.isHit(f, d));
+      const f = s.flow, i = f.dice.findIndex((d, j) => !E.dieHits(f, j));
       return { type: 'reroll', die: i >= 0 ? i : null };
     }
     return null;

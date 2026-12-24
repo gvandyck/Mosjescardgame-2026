@@ -10,7 +10,7 @@ const card = (id: string) => deck.cards.find((c: any) => c.id === id);
 /* id: [kind, subtype or energy, cost, onlyFriend / playWith, text]. Texts word for word from the plan. */
 const T = 'Tool · Gear';
 const CARDS: Record<string, any[]> = {
-  'draaitafels': ['piecie', T, 1, 'Gandoe', 'Attach to a Gandoe. Once during your turn, when his attack rolls dice, you may roll 1 of those dice again.'],
+  'draaitafels': ['piecie', T, 1, 'Gandoe', 'Attach to a Gandoe. When his attack rolls dice: 1 of those dice counts as a 6.'],
   'magicprompt': ['piecie', 'Gear', 0, 'Gandoe', 'Play only with a Gandoe in play. Search your deck for a tool, show it and put it into your hand. Shuffle your deck.'],
   'shadowboxen': ['energy', 'special', undefined, 'Gandoe', 'Attach only to a Gandoe. While this is attached to him: his attacks do +30.'],
   'knijpkat': ['piecie', T, 1, 'Michelle', 'Attach to a Michelle. At the end of your turn, remove 30 damage from her.'],

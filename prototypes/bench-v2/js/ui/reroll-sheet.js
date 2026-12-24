@@ -1,4 +1,4 @@
-/* Bench v2: the reroll pop-up for DJ 80/20's ability, Draaitafels and Lucky Cóin. Gandalf, 19 Dec 2026, "keep it SIMPLE":
+/* Bench v2: the reroll pop-up for DJ 80/20's ability and Lucky Cóin. Gandalf, 19 Dec 2026, "keep it SIMPLE":
    only the effect's name, what you rolled, the card text (which roll does what) and Roll again / Cancel.
    Several dice: the most useful miss is picked (white fill), tap another to change. The new result shows in the reroll's event pop-up. */
 (function (UI, E) {
@@ -9,7 +9,7 @@
   function suggest(f, help, can) {
     const idx = f.dice.map((d, i) => i).filter(can);
     if (idx.length === 1) return idx[0];
-    const miss = idx.filter((i) => !E.isHit(f, f.dice[i]));
+    const miss = idx.filter((i) => !E.dieHits(f, i));
     return miss.find((i) => /^a hit makes it/.test(help.perDie[i] || '')) ?? miss[0] ?? null;
   }
 
@@ -18,8 +18,8 @@
     const last = f.dice.length - 1, can = (i) => !f.combo || i === last;
     const several = f.dice.filter((d, i) => can(i)).length > 1;   // one die: nothing to pick, Roll again rolls it
     let pick = suggest(f, help, can);
-    const dice = f.dice.map((d, i) => '<button class="die' + (E.isHit(f, d) ? ' hit' : '') + '" data-do="die" data-i="' + i + '"' +
-      (can(i) ? '' : ' disabled') + ' aria-label="' + d + (E.isHit(f, d) ? ', a hit' : ', a miss') + '">' + d + '</button>').join('');
+    const dice = f.dice.map((d, i) => '<button class="die' + (E.dieHits(f, i) ? ' hit' : '') + '" data-do="die" data-i="' + i + '"' +
+      (can(i) ? '' : ' disabled') + ' aria-label="' + d + (E.dieHits(f, i) ? ', a hit' : ', a miss') + '">' + d + '</button>').join('');
     const h = '<h2 class="rr-title">' + esc(help.name || 'Your roll') + '</h2>' + (several ? '<p class="rr-ask">Pick 1 die to roll again</p>' : '') + '<div class="dice rr-dice">' + dice + '</div>' +
       (help.text ? '<p class="rr-src">' + esc(help.text) + '</p>' : '') +
       '<div class="row rr-btns"><button class="btn" data-do="keep">Cancel</button><button class="btn primary" data-do="roll">Roll again</button></div>';

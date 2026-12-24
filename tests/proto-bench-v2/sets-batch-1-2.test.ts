@@ -8,19 +8,6 @@ const JEFF = () => mos('jeffrey-strongman');   // Physical, 120 HP: no weakness 
 const atkIndex = (id: string, name: string) => E.def(id).attacks.findIndex((a: any) => a.name === name);
 
 describe('Batch 1', () => {
-  it('Draaitafels: a Gandoe’s attack dice, roll 1 again once per turn', () => {
-    let s = board({ active: mos('gandoe-cloude-wizard', ['D', 'D', 'D'], 0, ['draaitafels']) }, { active: JEFF() });
-    s = withDice([1, 1, 1], () => attack(s, atkIndex('gandoe-cloude-wizard', 'Hocus Pocus')));
-    expect(s.queue[0]).toMatchObject({ type: 'reroll', player: 0, src: 'draaitafels' });
-    s = withDice([6], () => E.apply(s, { type: 'reroll', die: 0 }));
-    expect(s.players[1].active.damage).toBe(20);
-    expect(log(s)).toMatch(/Draaitafels rolls the 1 again: 6/);
-  });
-  it('Draaitafels: not for a Piecie’s dice', () => {
-    let s = board({ active: mos('gandoe-cloude-wizard', ['D'], 50, ['draaitafels']), hand: ['kan-het'] }, { active: JEFF() });
-    s = withDice([1], () => play(s, 'kan-het', { target: s.players[0].active.uid }));
-    expect(s.queue.some((q: any) => q.src === 'draaitafels')).toBe(false);
-  });
   it('MagicPrompt: a tool from the deck into the hand, deck shuffled', () => {
     let s = board({ active: mos('dj-8020'), hand: ['magicprompt'], deck: ['energy-physical', 'koksmes', 'energy-creative'] }, { active: JEFF() });
     s = play(s, 'magicprompt');
