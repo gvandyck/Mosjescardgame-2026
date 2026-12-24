@@ -24,9 +24,9 @@
   };
 
   /* Holo (js/holo.js): a card that tilts toward the pointer and catches the light (no pop-out in the game).
-     holoCard = card + its own hover host (the sheets); holoFace = just the tilting card, for a button that is the host (the hand). */
+     holoCard = card + its own hover host (the sheets), with the ability on it: a card you open says everything (Gandalf, 24 Dec); holoFace = just the tilting card, for a button that is the host (the hand). */
   UI.holoCard = (instOrId, width) => {
-    const d = E.def(instOrId), h = R.renderCard(d, { art: UI.art(d), width });
+    const d = E.def(instOrId), h = R.renderCard(d, { art: UI.art(d), width, ability: true });
     return window.MosjesHolo ? window.MosjesHolo.card(h, d.id) : h;
   };
   UI.holoFace = (instOrId, width) => {

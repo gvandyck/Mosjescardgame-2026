@@ -69,6 +69,12 @@
       '<div class="elab r"><span>obby card game' + num(card) + (foil ? ' ✦' : '') + '</span></div>';
   }
 
+  /* An ability with a name ("Kattenknuffel. Once during your turn: ...") shows the name bold, like an attack's name. */
+  function abilityText(text) {
+    var named = /^([^.:,]{2,30}\.) (?=[A-Z])/.exec(text);
+    return named ? '<b>' + esc(named[1]) + '</b> ' + esc(text.slice(named[0].length)) : esc(text);
+  }
+
   function mosje(card, artUrl, opts) {
     var attacks = (card.attacks || []).map(function (a) {
       return '<div class="atk"><span class="pips">' + a.cost.map(pip).join('') + '</span>' +
@@ -76,7 +82,7 @@
         (a.text ? '<p class="at">' + esc(a.text) + '</p>' : '') + '</div>';
     }).join('');
     /* The ability box is OFF the face by default (Gandalf, 23 Dec: faces too busy). Zoom and look-closer views pass opts.ability = true; the data keeps the text. */
-    var ability = (opts.ability && card.ability) ? '<div class="ability"><span class="lab">Ability</span><p>' + esc(card.ability) + '</p></div>' : '';
+    var ability = (opts.ability && card.ability) ? '<div class="ability"><span class="lab">Ability</span><p>' + abilityText(card.ability) + '</p></div>' : '';
     var retreat = card.retreat > 0 ? new Array(card.retreat + 1).join(pip('*')) : '<span class="none">Free</span>';
     return artLayer(card, artUrl, opts) +
       '<div class="hd">' + nameBlock(card) + '<div class="hp"><b>' + card.hp + '</b><i>HP</i></div></div>' +

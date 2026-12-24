@@ -107,7 +107,7 @@ for (const [name, width, height] of [['desktop', 1920, 1080], ['laptop', 1366, 7
     const boxes = await page.locator('#layer .md-now, #layer .md-grp').evaluateAll((els) => els.map((el) => { const c = getComputedStyle(el); return {
       image: c.backgroundImage, fill: c.backgroundColor, blur: c.backdropFilter, wide: el.scrollWidth > el.clientWidth + 1,
       small: Math.min(...Array.from(el.querySelectorAll('p')).map((p) => parseFloat(getComputedStyle(p).fontSize))) }; }));
-    expect(boxes.length).toBe(4);
+    expect(boxes.length).toBe(3);   // HP and Energy, Attacking, Taking damage; the ability is on the card
     for (const b of boxes) { expect([b.image, b.blur, b.wide]).toEqual(['none', 'none', false]); expect(b.fill).toMatch(/^rgba\(255, 255, 255, 0\.\d+\)$/); expect(b.small).toBeGreaterThanOrEqual(15); }
     if (SHOTS) await page.screenshot({ path: SHOTS + '/mosje-boxes-' + name + '.png' });
   });
@@ -138,7 +138,7 @@ test('the important bits stand out: mint on your Mosje, orange on theirs, red fo
   await openJeffrey(page);
   const keys = () => page.locator('#layer .key').evaluateAll((els) => els.map((el) => [el.textContent, getComputedStyle(el).color]));
   const mint = 'rgb(124, 255, 176)';
-  expect(await keys()).toEqual([['40 damage', 'rgb(255, 90, 110)'], ['Opdrukken', mint], ['Deadlift', mint], ['+30', mint], ['20 less damage', mint], ['3 tools', mint]]);
+  expect(await keys()).toEqual([['40 damage', 'rgb(255, 90, 110)'], ['Opdrukken', mint], ['Deadlift', mint], ['+30', mint], ['20 less damage', mint]]);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/keys-phone.png' });
   await page.locator('#layer [data-do=close]').click();
   await page.locator('#app [data-mos=x6]').click();
