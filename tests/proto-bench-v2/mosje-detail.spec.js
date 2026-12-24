@@ -130,6 +130,20 @@ test('the pop-up is the same glass on the first opening as after Back, and the s
   expect(diff).toBeLessThan(.5);
 });
 
+/* Gandalf, 24 Dec, about the battle caption: "i love this cards design with the highlighting important bits". */
+test('the important bits stand out: mint on your Mosje, orange on theirs, red for damage', async ({ page }) => {
+  await openJeffrey(page);
+  const keys = () => page.locator('#layer .key').evaluateAll((els) => els.map((el) => [el.textContent, getComputedStyle(el).color]));
+  const mint = 'rgb(124, 255, 176)';
+  expect(await keys()).toEqual([['40 damage', 'rgb(255, 90, 110)'], ['Opdrukken', mint], ['Deadlift', mint], ['+30', mint], ['20 less damage', mint], ['3 tools', mint]]);
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/keys-phone.png' });
+  await page.locator('#layer [data-do=close]').click();
+  await page.locator('#app [data-mos=x6]').click();
+  await expect(page.locator('#layer .panel.md.tone-them')).toBeVisible();
+  for (const [, colour] of await keys()) expect(colour).toBe('rgb(255, 179, 92)');
+  expect(await page.evaluate(() => window.UI.keyBits('<i>Can’t attack</i> & +20'))).toBe('&lt;i&gt;<b class="key">Can’t attack</b>&lt;/i&gt; &amp; <b class="key">+20</b>');
+});
+
 /* 24 Dec: on a phone the attached cards lay on top of the HP and Energy boxes. Each part sits under the one before it; the body scrolls. */
 test('phone: card, HP, Energy, attached cards and effects never overlap, and the last effect can be scrolled to', async ({ page }) => {
   await openJeffrey(page);

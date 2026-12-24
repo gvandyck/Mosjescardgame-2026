@@ -5,7 +5,7 @@
   const esc = UI.esc, ORDER = ['Attacking', 'Moving', 'Taking damage', 'Other'];
 
   function line(f, tone) {
-    return '<div class="md-line"><p>' + esc(f.left) + '</p>' +
+    return '<div class="md-line"><p>' + UI.keyBits(f.left) + '</p>' +
       (f.right ? '<b class="src ' + tone + '">' + esc(f.right) + '</b>' : '') + '</div>';
   }
 

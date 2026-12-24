@@ -126,7 +126,7 @@
       attack: (el) => { UI.closeSheet(); UI.flow.attack(+el.dataset.i); },
       retreat: () => { UI.closeSheet(); UI.flow.retreat(); },
       ability: (el) => { UI.closeSheet(); UI.flow.ability(uid, el.dataset.key); }
-    }, { from: () => document.querySelector('#app [data-mos="' + uid + '"]'), quiet, center: true, cls: 'md' + (few ? ' few' : '') + (window.innerWidth < 1600 ? ' sm' : '') });
+    }, { from: () => document.querySelector('#app [data-mos="' + uid + '"]'), quiet, center: true, cls: 'md tone-' + tone + (few ? ' few' : '') + (window.innerWidth < 1600 ? ' sm' : '') });
   };
 
   /* Just a card, full size, with Back (or Close). */

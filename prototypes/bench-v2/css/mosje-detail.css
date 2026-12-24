@@ -41,6 +41,12 @@
 .panel.md.sm .md-now.en { row-gap: 6px; }
 .panel.md.sm .md-now.en .pips { font-size: 15px; gap: 5px; }
 
+/* The bits that matter, like the card names in the battle caption: mint on your Mosje, orange on theirs, red for damage it has. */
+.panel.md { --key: var(--ui-accent); }
+.panel.md.tone-them { --key: var(--ui-them); }
+.panel.md .key { font-family: var(--font-head); font-weight: 800; color: var(--key); }
+.panel.md .key.hurt { color: var(--ui-danger); }
+
 /* Attached row: tap a card to read it full size */
 .panel.md .md-att { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .panel.md.sm .md-att { gap: 8px; }
