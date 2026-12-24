@@ -5,6 +5,7 @@
 .lk-door small { display: block; margin-top: 2px; color: var(--ui-muted); font: 600 12.5px/1.35 var(--font-body); }
 .lk-door.warn small { color: var(--warn-text); }
 
+#screen .looks .app-head .app-title { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }   /* "Red Leaf Dragon" wraps, never cut */
 .looks { gap: 18px; }
 .lk-alerts { display: grid; gap: 10px; }
 .lk-sec { display: flex; flex-direction: column; gap: 10px; }

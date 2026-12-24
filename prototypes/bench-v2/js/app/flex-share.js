@@ -47,13 +47,23 @@
     });
   }
 
+  /* Write a document that carries your look (also js/app/autobattle-pool.js). The online database can be behind the game: when it
+     refuses the picture of a playmat, friends see your letter, and the rest of the document still goes through. */
+  async function putLook(ref, d, opts) {
+    const set = Save.cloud.api().fs.setDoc;
+    try { await set(ref, d, opts || {}); } catch (e) {
+      if (!e || e.code !== 'permission-denied' || !/^pic-mat-/.test(d.pic || '')) throw e;
+      await set(ref, Object.assign({}, d, { pic: '' }), opts || {});
+    }
+  }
+
   async function publish() {
     const me = Save.me();
     if (!cloud() || !me || !me.flex) return false;
     const a = Save.cloud.api(), uid = Save.cloud.uid();
     try {
       const d = summary(me), sig = uid + JSON.stringify(Object.assign({}, d, { updatedAt: paidFrom(me, d.frame) }));   // a new paid week is news
-      if (sig !== lastMain) { await a.fs.setDoc(a.fs.doc(a.db, 'benchFlex', uid), d); lastMain = sig; }
+      if (sig !== lastMain) { await putLook(a.fs.doc(a.db, 'benchFlex', uid), d); lastMain = sig; }
       const list = pages(me);
       for (let i = 0; i < PAGES; i++) {
         const key = uid + '/p' + (i + 1), now = JSON.stringify(list[i]);
@@ -96,6 +106,6 @@
     } catch (e) { console.warn('[flex] friend did not load', e); return null; }
   }
 
-  global.MosjesFlexShare = { summary, look, pages, publish, soon, all, get };
+  global.MosjesFlexShare = { summary, look, putLook, pages, publish, soon, all, get };
   if (Save.cloud && Save.cloud.onChange) Save.cloud.onChange(soon);
 })(window, window.MosjesSave);
