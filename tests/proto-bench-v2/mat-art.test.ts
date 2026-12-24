@@ -2,7 +2,7 @@
 // matReady must be true only for a mat whose <id>.webp is really in assets/mat-art/, and the list in pics.js must match the folder.
 import { describe, it, expect } from 'vitest';
 import { createRequire } from 'module';
-import { readFileSync, existsSync, mkdtempSync, writeFileSync, rmSync } from 'fs';
+import { readFileSync, readdirSync, existsSync, mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { resolve, join } from 'path';
 import { tmpdir } from 'os';
 import vm from 'vm';
@@ -63,6 +63,35 @@ describe('readyIds', () => {
   });
 });
 
+/* Width and height of a webp file, from its header. */
+function webpSize(file: string) {
+  const b = readFileSync(file);
+  const kind = b.toString('latin1', 12, 16);
+  if (kind === 'VP8X') return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+  if (kind === 'VP8L') { const n = b.readUInt32LE(21); return [(n & 0x3fff) + 1, ((n >> 14) & 0x3fff) + 1]; }
+  return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+}
+
+/* Gandalf, 24 Dec 2026: Glowing Sea showed a race track, Orange Roots a neon city, Red Tree a cockpit. These mats had been
+   filled with a small cut (1400 x 408) of a Place picture. Every mat has its own picture now, and the tool can't undo that. */
+describe('every mat has its own picture, never a stand-in from a Place', () => {
+  const files = readdirSync(ART).filter((f) => f.endsWith('.webp'));
+
+  it.each(files)('%s is a full 2800 x 816 picture', (f) => {
+    expect(webpSize(join(ART, f))).toEqual([2800, 816]);
+  });
+
+  it('the tool never cuts a mat with its own picture from a Place picture', () => {
+    for (const id of ['mat-roots', 'mat-glowing-sea', 'mat-burning-sky', 'mat-snow-valley', 'mat-star-valley', 'mat-fire-swirl',
+      'mat-red-tree', 'mat-lightning', 'mat-red-skyline', 'mat-dragon-waves', 'mat-leaf-dragon', 'mat-crystals', 'mat-manta-sea',
+      'mat-night-wave', 'mat-overgrown-city']) {
+      const m = tool.MATS.find((x: any) => x.id === id);
+      expect(tool.chooseSource(m, () => false), id).toBeNull();
+      expect(tool.chooseSource(m, (p: string) => p === m.own).file, id).toBe('assets/mat-art/source/' + id + '.png');
+    }
+  });
+});
+
 describe('matReady (js/app/pics.js)', () => {
   it('is true for every mat whose file is present and false for every other mat', () => {
     const pics = loadPics();
@@ -85,26 +114,6 @@ describe('matReady (js/app/pics.js)', () => {
     expect(pics.matReady('')).toBe(false);
   });
 
-  it('has a fallback for each of the 15 mats without a Gandalf picture, from a ready source', () => {
-    const fallbackIds = tool.FALLBACK.map((f: any) => f.id);
-    expect(fallbackIds).toHaveLength(15);
-    for (const f of tool.FALLBACK) {
-      expect(tool.MAT_IDS).toContain(f.from);
-      expect(f.middle).toBeGreaterThan(0);
-      expect(f.middle).toBeLessThan(1);
-    }
-  });
-
-  it('a Gandalf picture at source/<id>.png wins over the fallback; without it the fallback is used', () => {
-    const m = tool.MATS.find((x: any) => x.id === 'mat-roots');
-    const onlyFallback = tool.chooseSource(m, () => false);
-    expect(onlyFallback.from).toBe('fallback from mat-daken');
-    expect(onlyFallback.file).toBe('assets/place-art/De Daken.jpeg');
-    const withOwn = tool.chooseSource(m, (p: string) => p === m.own);
-    expect(withOwn.from).toBe('own picture');
-    expect(withOwn.file).toBe('assets/mat-art/source/mat-roots.png');
-  });
-
   it('is the list the tool writes: pics.js is up to date with the folder', () => {
     const src = readFileSync(PICS, 'utf8');
     const m = src.match(/const MAT_READY = \[([^\]]*)\];/);
@@ -116,6 +125,6 @@ describe('matReady (js/app/pics.js)', () => {
   it('draws a mat from assets/mat-art/ only when it is ready', () => {
     const pics = loadPics();
     expect(pics.art('mat-daken')).toBe('../../assets/mat-art/mat-daken.webp');
-    expect(pics.art('mat-roots')).toBe(existsSync(join(ART, 'mat-roots.webp')) ? '../../assets/mat-art/mat-roots.webp' : null);
+    expect(pics.art('mat-roots')).toBe('../../assets/mat-art/mat-roots.webp?v=2'); // replaced 24 Dec: past the browser's old copy
   });
 });
