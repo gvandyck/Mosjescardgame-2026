@@ -55,7 +55,7 @@
     if (DRAWS.indexOf(atk.name) >= 0 && pl.hand.length > 6) v -= 20;
     if (atk.name === 'Siësta') v += Math.min(20, m.damage);
     if (atk.name === '¡Olé!') v += oleSaves(s, p, m);
-    if (COSTLY.indexOf(atk.name) >= 0) v -= 8;
+    if (COSTLY.indexOf(atk.name) >= 0 && !E.keepsEnergy(m)) v -= 8;
     if (SELF[atk.name]) v -= hpLeft(m) <= SELF[atk.name] ? 150 : 5;   // never Knock Out your own Mosje for a hit
     return v;
   }

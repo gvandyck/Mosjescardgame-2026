@@ -53,6 +53,9 @@
     return Math.max(0, cost);
   };
 
+  /* Autoclicker on a Jeffrey: his attacks don't discard Energy from him (ENERGY_DROP; the bot reads it too). */
+  E.keepsEnergy = (m) => has(m, 'autoclicker') > 0 && E.isFriend(m, ['Jeffrey']);
+
   /* Toploader: the opponent's Piecies can't put damage on that Coert (core.js putDamage). */
   E.toploaded = function (s, m) {
     if (!has(m, 'toploader') || !E.isFriend(m, ['Coert']) || !s.flow || s.flow.kind !== 'piecie') return false;
@@ -72,7 +75,7 @@
     if (n) draws(s, p, n, "Youri's Beta");
   };
 
-  /* Start of a turn: Perron. End of your turn: Knijpkat, Autoclicker. */
+  /* Start of a turn: Perron. End of your turn: Knijpkat. */
   E.startOfTurnSets = function (s, p) {
     const a = s.players[p].active;
     if (E.placeIs(s, 'perron') && a) { const h = E.heal(a, 30); if (h) E.log(s, 'Perron: ' + E.nm(a) + ' heals ' + h + '.', { p }); }
@@ -80,7 +83,6 @@
   E.endOfTurnSets = function (s, p) {
     E.mosjesOf(s.players[p]).forEach((m) => {
       for (let i = 0; i < has(m, 'knijpkat') && E.isFriend(m, ['Michelle']); i++) { const h = E.heal(m, 30); if (h) E.log(s, 'Knijpkat: ' + E.nm(m) + ' heals ' + h + '.', { p }); }
-      if (m.attackedOn !== s.turn && E.isFriend(m, ['Jeffrey'])) for (let i = 0; i < has(m, 'autoclicker'); i++) draws(s, p, 1, 'Autoclicker');
     });
   };
 

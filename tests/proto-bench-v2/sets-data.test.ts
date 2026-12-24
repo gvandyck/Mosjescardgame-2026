@@ -28,7 +28,7 @@ const CARDS: Record<string, any[]> = {
   'jeffreys-plates': ['piecie', T, 1, 'Jeffrey', "Attach to a Jeffrey. His attacks do +60. He can't attack during the turn you attach this."],
   'punto-banco': ['place', undefined, undefined, null, "Once during each player's turn, a player with a Jeffrey in play may discard 1 card. If they do, they draw 1."],
   'lucky-coin': ['snelle', undefined, 0, null, 'When one of your Jeffreys rolls dice for an attack: roll 1 of those dice again.'],
-  'autoclicker': ['piecie', T, 1, 'Jeffrey', 'Attach to a Jeffrey. At the end of your turn, if he did not attack this turn: draw 1.'],
+  'autoclicker': ['piecie', T, 1, 'Jeffrey', "Attach to a Jeffrey. His attacks don't discard Energy from him."],
   'silverstone': ['place', undefined, undefined, null, 'Attacks by a Chris, Cless, West, Gandoe or Ronald do +30.'],
   'zwoele-ming-power': ['piecie', 'Trick', 0, 'Ming', 'Play only with a Ming in play. Search your deck for a Place, show it and put it into your hand. Shuffle your deck.'],
   'obby-keuken': ['place', undefined, undefined, null, 'A Ronald takes 30 less damage from attacks.'],
