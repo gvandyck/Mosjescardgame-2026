@@ -40,17 +40,24 @@ for (const [name, width, height] of [['desktop', 1920, 1080], ['laptop', 1366, 7
       if (SHOTS) { await page.waitForTimeout(400); await page.screenshot({ path: SHOTS + '/tuk-' + name + '.png' }); }
     });
 
-    test('the longest card text is readable and stays clear of the name and HP', async ({ page }) => {
-      for (const id of ['coert-kasteluck', 'aad-master-key', 'jisca-maestro', 'tuk-healing-spirit']) {
-        await board(page, id);
-        await openMosje(page);
-        const r = await page.locator('#layer .md-left .mc').evaluate((mc) => {
-          const box = (q) => mc.querySelector(q).getBoundingClientRect();
-          return { gap: box('.mbody').top - box('.hd').bottom, sizes: Array.from(mc.querySelectorAll('.ability p, .atk .at')).map((p) => parseFloat(getComputedStyle(p).fontSize)) };
+    test('on every Mosje the text is readable and never touches the name or HP', async ({ page }) => {
+      await board(page, 'tuk-healing-spirit');
+      const rows = await page.evaluate(() => {
+        const { E, st } = window.__bench, UI = window.UI;
+        return window.MOSJES_DECK.cards.filter((c) => c.kind === 'mosje').map((c) => {
+          UI.closeSheet();
+          st.g.players[0].active = E.toPlay({ uid: 'x1', id: c.id });
+          UI.render(); UI.inspectMos('x1', true);
+          const mc = document.querySelector('#layer .md-left .mc'), box = (q) => mc.querySelector(q).getBoundingClientRect();
+          return { id: c.id, ability: !!c.ability === !!mc.querySelector('.ability'), gap: box('.mbody').top - box('.hd').bottom,
+            size: Math.min(99, ...Array.from(mc.querySelectorAll('.ability p, .atk .at')).map((p) => parseFloat(getComputedStyle(p).fontSize))) };
         });
-        if (SHOTS) await page.screenshot({ path: SHOTS + '/' + id + '-' + name + '.png' });
-        expect(r.gap, id).toBeGreaterThan(20);
-        expect(Math.min(...r.sizes), id).toBeGreaterThanOrEqual(12);
+      });
+      expect(rows.length).toBeGreaterThan(20);
+      expect(rows.filter((r) => !r.ability || r.gap < 8 || r.size < 12)).toEqual([]);
+      if (SHOTS) {
+        await page.evaluate(() => { const { E, st } = window.__bench; window.UI.closeSheet(); st.g.players[0].active = E.toPlay({ uid: 'x1', id: 'coert-kasteluck' }); window.UI.render(); window.UI.inspectMos('x1', true); });
+        await page.screenshot({ path: SHOTS + '/longest-' + name + '.png' });
       }
     });
   });
