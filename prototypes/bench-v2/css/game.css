@@ -133,17 +133,18 @@ html[data-anim=off] #popup .popup { animation: none; }
    with air between them. The actor's profile picture leads the first line; the card's name is set in bold. */
 #popup .pcap { width: fit-content; max-width: 420px; display: flex; flex-direction: column; gap: 26px; align-items: flex-start; text-align: left; }
 /* The text column is as wide as the card (its own width adds nothing), so the whole caption stays centred on screen. */
+/* Text styles hang on .ptext, never on .pcap: the card is inside .pcap too, and its own text must keep its size (24 Dec). */
 /* The text is a glass panel like the battle attack menu (Gandalf, 23 Dec: "this card is what I mean"). The card above it
    stays unboxed. Glass fill and blur on this panel only, no border; the text starts at the panel's padding. */
 #popup .pcap .ptext { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; width: 0; min-width: 100%;
   padding: 22px 26px; border-radius: var(--r-panel); background: var(--ui-panel); box-sizing: border-box;
   backdrop-filter: var(--ui-blur); -webkit-backdrop-filter: var(--ui-blur); box-shadow: var(--ui-panel-shadow); }
-#popup .pcap .pline { display: flex; align-items: center; gap: 14px; }
-#popup .pcap .pline .av-pop { flex: none; width: 44px; height: 44px; font-size: 0; }
-#popup .pcap b { font: 700 19px/1.4 var(--font-head); color: var(--ui-text); text-wrap: balance; }
-#popup .pcap span { font: 400 17px/1.55 var(--font-body); color: var(--ui-text); }
-#popup .pcap .pname { font-style: normal; font-family: var(--font-head); font-weight: 800; color: var(--pc-ring); }
-#popup .pcap small { margin-top: 4px; font: 500 13px/1.2 var(--font-body); letter-spacing: .04em; color: var(--ui-muted); }
+#popup .ptext .pline { display: flex; align-items: center; gap: 14px; }
+#popup .ptext .pline .av-pop { flex: none; width: 44px; height: 44px; font-size: 0; }
+#popup .ptext b { font: 700 19px/1.4 var(--font-head); color: var(--ui-text); text-wrap: balance; }
+#popup .ptext span { font: 400 17px/1.55 var(--font-body); color: var(--ui-text); }
+#popup .ptext .pname { font-style: normal; font-family: var(--font-head); font-weight: 800; color: var(--pc-ring); }
+#popup .ptext small { margin-top: 4px; font: 500 13px/1.2 var(--font-body); letter-spacing: .04em; color: var(--ui-muted); }
 .panel > * { flex-shrink: 0; }
 
 /* Board sizes (tiles and hand cards read these). Phone values; the desktop layout below makes them bigger. */
@@ -183,7 +184,7 @@ html[data-anim=off] #popup .popup { animation: none; }
   #popup .pcard { border-radius: calc(320px / 27.5 * 1.5); }
   #popup .pcard .mc { --cw: 320px; }
   #popup .pcap { max-width: 420px; }
-  #popup .pcap b { font-size: 21px; }
+  #popup .ptext b { font-size: 21px; }
 }
 .panel .row .btn.act { flex: 1 1 100%; }
 .btn.small { min-height: 34px; padding: 0 12px; font-size: 13px; }
@@ -223,4 +224,4 @@ html[data-anim=off] #popup .popup { animation: none; }
 #popup .popup.side .pcard { border-radius: calc(300px * var(--k) / 27.5 * 1.5); }
 #popup .popup.side .pcard .mc { --cw: calc(300px * var(--k)); }
 #popup .popup.side .pcap { max-width: calc(440px * var(--k)); }
-#popup .popup.side .pcap b { font-size: calc(19px * var(--k)); }
+#popup .popup.side .ptext b { font-size: calc(19px * var(--k)); }
