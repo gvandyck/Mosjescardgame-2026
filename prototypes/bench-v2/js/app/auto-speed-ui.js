@@ -1,5 +1,5 @@
 /* Bench v2: the speed picker of the Auto pack opener (23 Dec 2026). Next to the Auto button on #packs there is one small button
-   that shows the speed now ("Now", "2x"…). Tap it: a panel with all eight speeds opens. Unlocked ones are tappable, the locked
+   that shows the speed now ("1x", "2x"…). Tap it: a panel with all eight speeds opens. Unlocked ones are tappable, the locked
    ones are greyed with the level they come with ("Level 40"). The picked one is highlighted. Pick = saved on this device
    (js/app/auto-speed.js), and the Auto opener reads it on every step. Built once per visit by pack-auto.js (mount). */
 (function (G, Save) {

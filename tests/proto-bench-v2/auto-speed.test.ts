@@ -33,7 +33,12 @@ const setXp = (p: any, t: number, extra: any = {}) => { p.xp = Object.assign({ t
 beforeEach(() => { Object.keys(store).forEach((k) => delete store[k]); });
 
 describe('the eight speeds', () => {
-  it('Now, 1.25x, 1.5x, 2x, 2.5x, 3x, 4x, 5x, with the multipliers, Now first', () => {
+  it('the normal pace reads 1x (Gandalf, 24 Dec), but its id stays now: that is what devices have saved', () => {
+    expect(A.LIST.map((s: any) => s.label)).toEqual(['1x', '1.25x', '1.5x', '2x', '2.5x', '3x', '4x', '5x']);
+    store['mosjes.bench.autoSpeed'] = 'now';
+    expect(A.find(A.current(player())).label).toBe('1x');
+  });
+  it('now, 1.25x, 1.5x, 2x, 2.5x, 3x, 4x, 5x, with the multipliers, now first', () => {
     expect(A.LIST.map((s: any) => s.id)).toEqual(['now', '1.25x', '1.5x', '2x', '2.5x', '3x', '4x', '5x']);
     expect(A.LIST.map((s: any) => s.mult)).toEqual([1, 1.25, 1.5, 2, 2.5, 3, 4, 5]);
   });
