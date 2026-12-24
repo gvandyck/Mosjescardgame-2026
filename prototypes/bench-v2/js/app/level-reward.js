@@ -68,10 +68,9 @@
         p.packs[C().trackPack] = (p.packs[C().trackPack] || 0) + e.packs;
         paid.packs += e.packs;
       }
-      /* An Auto opener speed (js/app/auto-speed.js): kept in p.autoSpeeds, once. */
+      /* An Auto opener speed: this mark is what unlocks it (js/app/auto-speed.js). */
       if (e.speed && !given['speed:' + e.speed]) {
         given['speed:' + e.speed] = 1;
-        p.autoSpeeds = Array.from(new Set((p.autoSpeeds || []).concat(e.speed)));
         paid.speeds = (paid.speeds || []).concat(e.speed);
       }
       /* A mat you already own (bought before it became a reward, e.g. Gym) counts as given: nothing is granted twice. */
