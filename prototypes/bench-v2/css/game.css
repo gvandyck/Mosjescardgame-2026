@@ -155,6 +155,13 @@ html[data-anim=off] #popup .popup { animation: none; }
 #popup .ptext b { font: 700 19px/1.4 var(--font-head); color: var(--ui-text); text-wrap: balance; }
 #popup .ptext span { font: 400 17px/1.55 var(--font-body); color: var(--ui-text); }
 #popup .ptext .pname { font-style: normal; font-family: var(--font-head); font-weight: 800; color: var(--pc-ring); }
+/* No card (someone wins): nothing gives the box its width, so the text does (24 Dec: it was a narrow strip with the text outside). */
+#popup .popup.nocard .ptext { width: auto; min-width: 0; }
+/* The damage sum (js/ui/math-bits.js) */
+.mb { font-style: normal; font-weight: 700; }
+.mb.you { color: var(--ui-accent); }
+.mb.them { color: var(--ui-them); }
+.mb.hit { color: var(--ui-danger); }
 #popup .ptext small { margin-top: 4px; font: 500 13px/1.2 var(--font-body); letter-spacing: .04em; color: var(--ui-muted); }
 .panel > * { flex-shrink: 0; }
 

@@ -109,7 +109,7 @@
     h += '</div>';
     const shown = best || atks[atks.length - 1];
     if (shown && shown.calc && s.players[opp].active) {
-      h += '<p class="math">' + esc(E.mathLine(shown.calc)).replace(/= (\S+)$/, '= <b>$1</b>') + ' vs ' +
+      h += '<p class="math">' + UI.mathBits(E.mathLine(shown.calc), 'you') + ' vs ' +
         esc(E.nm(s.players[opp].active)) + ' ' + shown.calc.hpLeft + ' HP left</p>';
     }
     return '<section class="sheet glass" aria-label="Actions">' + h + '</section>';
