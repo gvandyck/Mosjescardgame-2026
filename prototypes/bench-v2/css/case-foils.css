@@ -1,0 +1,38 @@
+/* Bench v2: the foils in the Profile's display case (.vf, js/app/case-ui.js) move so you see it from across the room
+   (Gandalf, 24 Dec 2026: "still not seeing the wavey effect go across the card", "fuzzy not moving left and right").
+   The gentle drift of the Collection and the Vault (css/fx-foil.css) was running here, but too slow and too small to notice.
+   - Wavey, Confetti and Holo: a band of light crosses the card from left to right, then rests. On Wavey and Confetti the
+     scales / Obby heads light up inside that band (.pat-glow, which the game does not use anywhere else).
+   - Fuzzy: its red and cyan pictures swing wide and against each other, and the picture itself sways a little.
+   Transform only, on cards that are on screen (.shim, js/app/foil-shimmer.js). Loaded after fx-foil.css and finish-dubbel.css. */
+:root {
+  --dur-case-sweep: 3400ms;   /* one crossing (3 s) and a short rest */
+  --dur-case-sway: 2800ms;    /* one whole swing, left and right and back */
+}
+
+/* ---------- the band of light. Its box is twice the card's width: 62% of it = 124% of the card. ---------- */
+.vf .mc.shim:is(.fin-holo, .fin-confetti, .fin-wavey) .art::after { animation: case-light var(--dur-case-sweep) linear var(--shim-delay, 0s) infinite; }
+@keyframes case-light { from { transform: translateX(-62%); } 88%, to { transform: translateX(62%); } }
+
+/* The pattern inside the band: the window moves, the pattern in it moves back just as far, so the scales stay put. */
+.vf .mc.shim:is(.fin-confetti, .fin-wavey) .art .pat-glow:not(.b) { display: block; opacity: 1; filter: none; background: none; overflow: hidden;
+  -webkit-mask: linear-gradient(110deg, transparent 28%, #000 44%, #000 56%, transparent 72%); mask: linear-gradient(110deg, transparent 28%, #000 44%, #000 56%, transparent 72%);
+  transform: translateX(-124%); animation: case-window var(--dur-case-sweep) linear var(--shim-delay, 0s) infinite; }
+.vf .mc.shim:is(.fin-confetti, .fin-wavey) .art .pat-glow:not(.b)::before { content: ""; position: absolute; inset: 0;
+  background: url("../img/card/obby-confetti-lit.png") 0 0 / 15em 15em repeat;
+  transform: translateX(124%); animation: case-window-back var(--dur-case-sweep) linear var(--shim-delay, 0s) infinite; }
+.vf .mc.shim.fin-wavey .art .pat-glow:not(.b)::before { background-image: url("../img/card/wavey-lit.png"); background-size: 18em 6em; }
+@keyframes case-window { from { transform: translateX(-124%); } 88%, to { transform: translateX(124%); } }
+@keyframes case-window-back { from { transform: translateX(124%); } 88%, to { transform: translateX(-124%); } }
+
+/* ---------- Fuzzy: the same sway as everywhere (css/finish-dubbel.css), wider and quicker. ---------- */
+.vf { --dz-sway-x: 3.4; --dz-sway-y: .8; --dur-dz-sway: var(--dur-case-sway); --dz-sway-lag: calc(var(--dur-case-sway) / 2); }
+.vf .mc.shim.fin-dubbel .art > img { animation: case-sway calc(var(--dur-case-sway) / 2) ease-in-out var(--shim-delay, 0s) infinite alternate; }
+@keyframes case-sway { from { transform: translateX(-1.4%) scale(1.04); } to { transform: translateX(1.4%) scale(1.04); } }
+
+/* Animations Off and reduced motion: everything stands still, as it did. */
+html[data-anim=off] .vf .mc .art :is(img, .pat-glow) { animation: none !important; }
+html[data-anim=off] .vf .mc .art .pat-glow::before { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .vf .mc .art > img, .vf .mc .art .pat-glow, .vf .mc .art .pat-glow::before { animation: none !important; }
+}

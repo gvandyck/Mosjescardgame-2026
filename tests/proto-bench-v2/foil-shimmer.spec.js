@@ -177,13 +177,63 @@ for (const [name, view] of Object.entries(VIEWS)) {
         await page.evaluate((c) => document.querySelector(c).scrollIntoView({ block: 'center' }), CASE);
         await page.waitForTimeout(500);
         const a = await spots(page);
-        await page.waitForTimeout(900);
-        const b = await spots(page);
+        const later = [];   // the light rests between two crossings, so look three times
+        for (let i = 0; i < 3; i++) { await page.waitForTimeout(600); later.push(await spots(page)); }
         expect(a.map((x) => x.fin).sort()).toEqual(['fin-confetti', 'fin-confetti', 'fin-confetti', 'fin-dubbel', 'fin-dubbel', 'fin-dubbel', 'fin-holo', 'fin-wavey', 'plain']);
-        expect(a.map((x, i) => x.fin + (x.at !== b[i].at ? ' moves' : ' still'))).toEqual(a.map((x) => x.fin + (anim === 'off' || x.fin === 'plain' ? ' still' : ' moves')));
+        expect(a.map((x, i) => x.fin + (later.some((b) => b[i].at !== x.at) ? ' moves' : ' still'))).toEqual(a.map((x) => x.fin + (anim === 'off' || x.fin === 'plain' ? ' still' : ' moves')));
         if (SHOTS && anim === 'normal') await page.locator(CASE).screenshot({ path: SHOTS + '/case-foils-' + name + '.png' });
         expect(errors).toEqual([]);
       });
     }
+  });
+}
+
+// Gandalf, 24 Dec, with the drift above already running in the case: "still not seeing the wavey effect go across the card (the
+// foil), same with fuzzy not moving left and right". So in the case the movement has to be big enough to see (css/case-foils.css).
+/* Per card in the case, over 9 seconds: how far each moving layer travels, as a share of the art's width. */
+const travel = (page) => page.evaluate((c) => {
+  const all = document.getAnimations().filter((a) => a.effect.target.closest(c)), start = all.map((a) => { a.pause(); return +a.currentTime; });
+  const x = (el, pseudo) => { const s = getComputedStyle(el, pseudo); return (s.transform === 'none' ? 0 : new DOMMatrix(s.transform).m41) + (s.translate === 'none' ? 0 : parseFloat(s.translate)); };
+  const cards = Array.from(document.querySelectorAll(c + ' .mc'), (mc) => {
+    const art = mc.querySelector('.art'), glow = mc.querySelector('.pat-glow:not(.b)');
+    return { fin: (mc.className.match(/fin-\w+/) || ['plain'])[0], w: art.offsetWidth, slip: 0,
+      look: { light: () => x(art, '::after'), scales: glow && (() => x(glow)), pattern: glow && (() => x(glow, '::before')), red: mc.querySelector('.dz-red') && (() => x(mc.querySelector('.dz-red'))),
+        cyan: mc.querySelector('.dz-cyan') && (() => x(mc.querySelector('.dz-cyan'))), picture: () => x(art.querySelector('img')) }, seen: {} };
+  });
+  for (let t = 0; t <= 9000; t += 100) {
+    all.forEach((a, i) => { a.currentTime = start[i] + t; });
+    for (const k of cards) {
+      for (const [n, f] of Object.entries(k.look)) if (f) { const v = f() / k.w, s = k.seen[n] || (k.seen[n] = [v, v]); s[0] = Math.min(s[0], v); s[1] = Math.max(s[1], v); }
+      if (k.look.scales) k.slip = Math.max(k.slip, Math.abs(k.look.scales() + k.look.pattern()) / k.w);
+    }
+  }
+  all.forEach((a, i) => { a.currentTime = start[i]; a.play(); });
+  return cards.map(({ fin, seen, slip }) => ({ fin, seen, slip }));
+}, CASE);
+
+for (const [name, view] of Object.entries(VIEWS)) {
+  test.describe(name, () => {
+    test.use(view);
+    test('Display case: the light crosses the whole card, the scales light up with it, and Fuzzy swings left and right', async ({ page }) => {
+      const errors = await openCase(page, 'normal');
+      await page.evaluate((c) => document.querySelector(c).scrollIntoView({ block: 'center' }), CASE);
+      await expect(page.locator(CASE + ' .mc.shim')).toHaveCount(8);
+      const cards = await travel(page), wide = ([a, b]) => b - a;
+      for (const { fin, seen, slip } of cards) {
+        if (fin === 'plain') { expect([wide(seen.light), wide(seen.picture)]).toEqual([0, 0]); continue; }
+        if (fin === 'fin-dubbel') {
+          for (const n of ['red', 'cyan']) expect(wide(seen[n]), fin + ' ' + n).toBeGreaterThan(.06);
+          expect(wide(seen.picture), 'the picture itself').toBeGreaterThan(.02);
+          continue;
+        }
+        expect(seen.light[0], fin).toBeLessThan(-1.2);   // starts off the left side, ends off the right side
+        expect(seen.light[1], fin).toBeGreaterThan(1.2);
+        if (fin === 'fin-holo') continue;
+        expect(seen.scales[0], fin).toBeLessThan(-1.2);
+        expect(seen.scales[1], fin).toBeGreaterThan(1.2);
+        expect(slip, fin + ': the pattern stays put on the card').toBeLessThan(.005);
+      }
+      expect(errors).toEqual([]);
+    });
   });
 }
