@@ -1,0 +1,33 @@
+/* Bench v2: a slight gust of wind when a card is first placed (Gandalf, 24 Dec). js/ui/fx-gust.js puts .fx-gust on the
+   landing card's own rect; each <i> is one streak of air that slips out from under the card to the left (.l) or right (.r).
+   Rules: transform/opacity only in keyframes, durations from var(--dur-card), tokens only, no lines or outlines (a soft fill
+   that fades to nothing on every side), reduced-motion override. The gust starts when the card lands (55% of --dur-card, as the slam). */
+#fx .fx-gust { z-index: 1; }
+#fx .fx-gust i {
+  position: absolute; top: var(--y); width: var(--w); height: var(--h); border-radius: var(--r-chip); opacity: 0;
+  will-change: transform, opacity;
+  animation: calc(var(--dur-card) * var(--fx-k) * .7) var(--ease-out) calc(var(--dur-card) * var(--fx-k) * (.55 + var(--at))) both;
+}
+#fx .fx-gust i.r {
+  left: 62%; transform-origin: left center; animation-name: fx-gust-r;
+  background: radial-gradient(ellipse 50% 50% at 60% 50%, color-mix(in srgb, var(--ui-text) 80%, transparent), transparent);
+}
+#fx .fx-gust i.l {
+  right: 62%; transform-origin: right center; animation-name: fx-gust-l;
+  background: radial-gradient(ellipse 50% 50% at 40% 50%, color-mix(in srgb, var(--ui-text) 80%, transparent), transparent);
+}
+@keyframes fx-gust-r {
+  0% { transform: scaleX(.1); opacity: 0; }
+  30% { opacity: .7; }
+  100% { transform: translateX(85%) rotate(var(--lift)) scaleX(1); opacity: 0; }
+}
+@keyframes fx-gust-l {
+  0% { transform: scaleX(.1); opacity: 0; }
+  30% { opacity: .7; }
+  100% { transform: translateX(-85%) rotate(var(--lift)) scaleX(1); opacity: 0; }
+}
+
+html[data-anim=off] #fx .fx-gust i { animation-name: none !important; opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) {
+  #fx .fx-gust i { animation-name: none !important; opacity: 0 !important; }
+}
