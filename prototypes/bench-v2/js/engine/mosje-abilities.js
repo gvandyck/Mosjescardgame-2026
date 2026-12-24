@@ -28,9 +28,9 @@
 
   /* Chris, The Beatmaker: roll 1 die, 4+ draws 1 (GAMBLE, DRAW). Was his attack "Draw 2" until 24 Dec 2026. */
   E.mosjeAbility('chris-beatmaker', {
-    key: 'beatje-maken', name: 'Beatje Maken', why: emptyDeck,
-    run(s) { E.rollDice(s, 1, 4, 'Beatje Maken'); return true; },
-    after(s, p, m, f) { if (E.hits(f)) E.FX.draw(s, p, 1, 'Beatje Maken'); }
+    key: 'dikke-beat-maken', name: 'Dikke Beat Maken', why: emptyDeck,
+    run(s) { E.rollDice(s, 1, 4, 'Dikke Beat Maken'); return true; },
+    after(s, p, m, f) { if (E.hits(f)) E.FX.draw(s, p, 1, 'Dikke Beat Maken'); }
   });
 
   /* Flightsim Coert: draw 1 (DRAW). Was his attack "Draw 2" until 24 Dec 2026. */

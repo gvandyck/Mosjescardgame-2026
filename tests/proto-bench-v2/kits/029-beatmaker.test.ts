@@ -27,10 +27,10 @@ describe('Perfect stepchart: every die 4+ = +60', () => {
     expect(E.def('perfect-stepchart').text).toBe('Attach only to a Chris. While this is attached to him: if every die in his attack roll is 4+, that attack does +60.');
   });
 });
-describe('Beatje Maken is an ability', () => {
+describe('Dikke Beat Maken is an ability', () => {
   const start = (deck = ['mouse', 'keyboard']) => board({ active: JEFF(), bench: [beat()], deck }, { active: JEFF() });
-  const key = (s: any) => E.abilities(s, 0).find((a: any) => a.key === 'beatje-maken');
-  const go = (s: any, die: number) => withDice([die], () => E.apply(s, { type: 'ability', uid: key(s).uid, key: 'beatje-maken' }));
+  const key = (s: any) => E.abilities(s, 0).find((a: any) => a.key === 'dikke-beat-maken');
+  const go = (s: any, die: number) => withDice([die], () => E.apply(s, { type: 'ability', uid: key(s).uid, key: 'dikke-beat-maken' }));
   it('4+ draws 1, 3 draws nothing; from de Bank, once per turn, still your turn', () => {
     const hit = go(start(), 4), miss = go(start(), 3);
     expect([hit.players[0].hand.length, miss.players[0].hand.length]).toEqual([1, 0]);
@@ -38,7 +38,7 @@ describe('Beatje Maken is an ability', () => {
   });
   it('off with an empty deck; the card has one attack left', () => {
     expect(key(start([]))).toMatchObject({ ok: false, reason: 'Your deck is empty' });
-    expect(E.def('chris-beatmaker').ability).toBe('Beatje Maken. Once during your turn: roll 1 die. 4+: draw 1.');
+    expect(E.def('chris-beatmaker').ability).toBe('Dikke Beat Maken. Once during your turn: roll 1 die. 4+: draw 1.');
     expect(E.def('chris-beatmaker').attacks.map((a: any) => a.name)).toEqual(['Stepchart']);
   });
 });
