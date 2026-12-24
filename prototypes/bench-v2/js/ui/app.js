@@ -51,6 +51,7 @@
     st.g = E.newGame({ seed: seed || undefined, names: UI.names(st.mode), decks: st.decksUsed,
       turnLimit: st.auto ? window.MosjesAutoRules.TURN_LIMIT : st.limit, tieBreak: st.auto ? 'ko' : null });
     st.viewer = 0; st.pick = null; st.sel = null; st.logOpen = false; st.ended = false; st.rating = {}; st.actions = []; st.errors = []; st.reward = null; st.recorded = false; st.wear = null; st.fxOverDone = false;
+    st.spots = {};   // where the Mosjes lie on de Bank (js/ui/bank-spots.js)
     if (window.MosjesWear) window.MosjesWear.reset();
     if (window.MosjesBattleRecord) window.MosjesBattleRecord.reset();
     gameView();
@@ -197,7 +198,9 @@
       UI.clearPopups(); UI.clearFx(); clearTimeout(st.botTimer); st.botTimer = null;
       st.mode = r.mode || 'hot'; st.limit = r.limit || 0; st.decksUsed = r.decks || null;
       let g = E.newGame({ seed: r.seed, names: UI.names(st.mode), decks: r.decks || ['obby-crew', 'obby-crew'], turnLimit: st.limit });
+      const start = g;
       r.actions.forEach((a) => { g = E.apply(g, a); });
+      UI.bankRebuild(E, start, r.actions);
       st.g = g; st.actions = r.actions.slice(); st.errors = []; st.pick = null; st.ended = false;
       st.recorded = true; st.fxOverDone = true; st.reward = null; // a rebuilt game never counts for coins or stats
       st.viewer = st.mode === 'bot' ? 0 : E.actor(g);

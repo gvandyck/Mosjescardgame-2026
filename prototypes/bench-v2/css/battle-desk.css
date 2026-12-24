@@ -131,6 +131,8 @@ html[data-anim=off] .dcard { transition: none; }
 #app .ddrag { position: fixed; z-index: 60; pointer-events: none; --hw: 230px;
   transform: translate(calc(-50% + var(--dx, 0px)), calc(-55% + var(--dy, 0px))) scale(calc(var(--k, 1) * 1.05)) rotate(-3deg); }
 #app .ddrag .mc { box-shadow: 0 24px 48px rgba(0,0,0,.6); }
+/* a Place or a Piecie held over the field: letting go here plays it (the same light as a Mosje that may take a card) */
+#app .ddrag.play .mc { box-shadow: 0 24px 48px rgba(0,0,0,.6), var(--light-you); }
 /* The glide back to the hand: transform and opacity only (--dx / --dy set by js/ui/desk-drag.js). */
 #app .ddrag.back { transition: transform var(--dur-lift) var(--ease-out), opacity var(--dur-lift) var(--ease-out); opacity: .6; }
 @media (prefers-reduced-motion: reduce) { #app .ddrag.back { transition: none; } }

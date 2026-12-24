@@ -21,11 +21,9 @@
     });
   }
 
+  /* De Bank: three spots, each with the Mosje that lies on it or empty (js/ui/bank-spots.js: a Mosje keeps its spot). */
   function benchRow(s, side) {
-    const pl = s.players[side];
-    let h = pl.bench.map((m) => tileFor(s, m, side, false)).join('');
-    for (let i = pl.bench.length; i < 3; i++) h += '<div class="tile empty" style="--tw:var(--bw)">De Bank</div>';
-    return h;
+    return UI.bankSpots(s, side).map((m) => (m ? tileFor(s, m, side, false) : '<div class="tile empty" style="--tw:var(--bw)">De Bank</div>')).join('');
   }
 
   function activeRow(s, side) {

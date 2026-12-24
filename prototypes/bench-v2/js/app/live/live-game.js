@@ -31,6 +31,12 @@
     if (UI.st.mode === 'live') UI.st.mode = 'bot';
   }
 
+  /* Where the Mosjes lie on de Bank is the table's own memory (js/ui/bank-spots.js), not part of the stored board:
+     walk the match's moves once more to get it back. Never stops a match. */
+  function bankSpots(match) {
+    try { UI.bankRebuild(E, L.start(E, match), (match.moves || []).map((m) => JSON.parse(m.a))); } catch (e) { UI.st.spots = {}; }
+  }
+
   /* Show a joined match on the board. → false when it can't be shown. */
   function open(match) {
     const r = L.load(E, match, version());
@@ -47,6 +53,7 @@
     global.document.body.dataset.live = '1';   // no "Copy for Claude": it would show your friend's hand (css/screens/live.css)
     if (Shell.current() !== 'game') Shell.showNow('game');
     UI.closeSheet();
+    bankSpots(match);
     UI.render();
     live.stop = Store.watch(match.id, update);
     UI.tick();
@@ -72,6 +79,7 @@
     live.keys = r.keys;
     UI.clearPopups(); UI.clearFx(); UI.closeSheet();
     Object.assign(UI.st, { g: r.g, pick: null, ended: false });
+    bankSpots(match);
     UI.render();
     UI.tick();
   }

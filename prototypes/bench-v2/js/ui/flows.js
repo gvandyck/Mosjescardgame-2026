@@ -27,11 +27,12 @@
   };
   const toolPrompt = (c) => (E.isPet(c) ? E.nm(c) + ' move in with…' : E.nm(c) + ' goes onto…');
 
-  F.playHand = function (uid) {
+  /* o (a drag, js/ui/desk-drag.js): { spot } the spot on de Bank a Mosje was dropped on, { target } the Mosje a card was dropped on. */
+  F.playHand = function (uid, o) {
     const s = UI.st.g, v = UI.st.viewer, pl = s.players[v], c = E.handCard(pl, uid), info = E.playInfo(s, v, c);
     if (!info.ok) { UI.toast(info.reason); return; }
     const name = E.nm(c);
-    if (info.kind === 'bench') return UI.dispatch({ type: 'bench', uid });
+    if (info.kind === 'bench') return UI.dispatch(o && o.spot >= 0 ? { type: 'bench', uid, spot: o.spot } : { type: 'bench', uid });
     if (info.kind === 'place') return UI.dispatch({ type: 'place', uid });
     if (info.kind === 'attach') return F.pick('Attach ' + name + ' to…', info.targets, (t) => UI.dispatch({ type: 'attach', uid, target: t }));
     const a = { type: 'play', uid };
@@ -54,6 +55,7 @@
     };
     const target = () => {
       if (!info.targets) return finish();
+      if (o && o.target && info.targets.indexOf(o.target) >= 0) { a.target = o.target; return tool(); }   // dropped on it: no need to ask
       const prompt = PROMPT[c.id] || (E.isTool(c) ? toolPrompt(c) : name + ': pick one of your Mosjes');
       F.pick(prompt, info.targets, (t) => { a.target = t; tool(); });
     };
