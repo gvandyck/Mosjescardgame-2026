@@ -105,6 +105,7 @@
     if (global.MosjesCaseUI) global.MosjesCaseUI.mount(at('case'), () => render(el), at('more'));
     if (global.MosjesCabinetUI) global.MosjesCabinetUI.mount(at('cabinet'), () => render(el));
     if (global.MosjesShare) global.MosjesShare.publish();   // friends see your newest numbers
+    global.MosjesHeld.load();
     followWorth(el);
     el.onclick = (ev) => {   // Friends see my prices: in your menu in the top bar (js/app/me-menu.js, 19 Dec)
       const s = ev.target.closest('[data-pf-top-slab]'), c = ev.target.closest('[data-pf-top-card]');
@@ -151,6 +152,11 @@
     });
   }
 
+  /* What is up for trade came in after the page was drawn: only that number changes. */
+  global.MosjesHeld.follow(() => {
+    const b = Shell.current() === 'profile' && document.querySelector('#screen .pf-fact[data-k=owned] b'), all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [];
+    if (b) b.textContent = global.MosjesOwned.count(Save.me(), all) + ' / ' + all.length;
+  });
   Shell.route('profile', { render, needsPlayer: true, leave: unfollow });
   Shell.route('friend-profile', { render: renderFriend, needsPlayer: true, leave: unwatch });
 })(window, window.Shell, window.MosjesSave);

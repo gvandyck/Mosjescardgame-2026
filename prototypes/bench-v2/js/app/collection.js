@@ -172,9 +172,9 @@
   /* A card you only have in a case (Gandalf, 7 Dec: a slab counts): the badge says so, a tap opens the slab (or the
      grader's list). No deck or sell buttons: those are for loose copies. */
   function casedCell(c, x) {
-    const copy = { finish: x.finish, scores: x.slab ? x.slab.scores : null };
-    const label = !x.slab ? 'At grader' : x.n > 1 ? x.n + ' slabs' : 'Slab';
-    return '<div class="cell cased"><button class="cell-btn" ' + (x.slab ? 'data-cell-slab="' + esc(x.slab.id) + '"' : 'data-cell-grader') + (Holo ? ' data-holo="1"' : '') +
+    const copy = { finish: x.finish, scores: x.slab ? x.slab.scores : x.scores || null };
+    const label = x.held ? (x.held === 'sale' ? 'For sale' : 'For trade') : !x.slab ? 'At grader' : x.n > 1 ? x.n + ' slabs' : 'Slab';
+    return '<div class="cell cased"><button class="cell-btn" ' + (x.slab ? 'data-cell-slab="' + esc(x.slab.id) + '"' : x.held ? 'data-cell-held="' + x.held + '"' : 'data-cell-grader') + (Holo ? ' data-holo="1"' : '') +
       ' aria-label="' + esc(cardLabel(c)) + ', ' + label + '">' + gridCard(c, copy) + '</button>' + finTag(copy) + global.MosjesTopTier.tag(c.id) + '<span class="count-badge">' + label + '</span></div>';
   }
 
@@ -292,6 +292,7 @@
     drawerOpen = false;   // phone: the deck drawer starts folded on every visit
     if (global.MosjesSellPickUI) global.MosjesSellPickUI.off();   // every visit starts out of "Sell cards"
     if (global.MosjesDeck) global.MosjesDeck.sync();
+    global.MosjesHeld.load();
     CARDS.forEach((c) => { if (p.collection[c.id] > 0 && !p.seen[c.id]) newIds[c.id] = true; });
     // Looking counts as seeing: next visit they're no longer new.
     if (Object.keys(newIds).length) Save.changeMe((me) => { Object.keys(newIds).forEach((id) => { me.seen[id] = true; }); });
@@ -329,6 +330,8 @@
       const sl = t.closest('[data-slab], [data-cell-slab]');
       if (sl) { if (global.MosjesSlabs && global.MosjesSlabs.peek) global.MosjesSlabs.peek(sl.dataset.slab || sl.dataset.cellSlab); else Shell.go('slabs'); return; }   // a pop-up: you stay in the Collection (6 Dec)
       if (t.closest('[data-cell-grader]')) { Shell.go('slabs'); return; }
+      const hd = t.closest('[data-cell-held]');
+      if (hd) { Shell.go(hd.dataset.cellHeld === 'sale' ? 'market' : 'market-swap'); return; }
       if (t.closest('[data-do=slabs]')) { Shell.go(global.MosjesSlabs ? 'slabs-grade' : 'slabs'); return; }
       const d = t.closest('[data-do]');
       if (d && d.dataset.do === 'deck') { if (global.MosjesSellPickUI) global.MosjesSellPickUI.off(); deckMode = !deckMode; if (global.MosjesDeckUI) global.MosjesDeckUI.clearMsg(); draw(el); return; }
@@ -404,6 +407,11 @@
   let comeBack = null;
   function backTo(id, y) { comeBack = { id, y: y || 0 }; Shell.go('collection'); }
   global.MosjesCollection = { backTo, giveStarter, needsStarter, editDeck, finTag, FILTERS: FILTERS.map((f) => f[0]) };   // finTag: also on "Slab a card"
+  /* What is up for trade came in after the page was drawn. Not while a card is open or you are picking cards. */
+  global.MosjesHeld.follow(() => {
+    const el = document.getElementById('screen');
+    if (Shell.current() === 'collection' && !deckMode && !selling() && !document.querySelector('.coll-view')) draw(el);
+  });
   Shell.route('collection', { render, needsPlayer: true, leave: () => closeViewer(true) });
   /* #deck: the Collection, straight in Edit deck (the menu's Decks, the dashboard tile, "Fix my deck"). */
   Shell.route('deck', { render: (el) => { openDeckNext = true; render(el); }, needsPlayer: true, leave: () => closeViewer(true) });
