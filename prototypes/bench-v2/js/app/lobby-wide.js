@@ -35,7 +35,7 @@
     const steps = '<span class="hm-steps" role="img" aria-label="' + wins + ' of ' + R.CHALLENGE_WINS + ' wins">' +
       Array.from({ length: R.CHALLENGE_WINS }, (x, i) => '<i' + (i < wins || done ? ' class="on"' : '') + '></i>').join('') + '</span>';
     const pack = global.MosjesEclipse ? global.MosjesEclipse.face(global.MosjesEclipse.config) : '';
-    const fan = FAN.map((f) => '<span class="hm-pack" style="right:' + f[0] + 'px;top:' + f[1] + 'px;transform:rotate(' + f[2] + 'deg)">' + pack + '</span>').join('');
+    const fan = FAN.map((f) => '<span class="hm-pack" style="--x:' + f[0] + ';--y:' + f[1] + ';transform:rotate(' + f[2] + 'deg)">' + pack + '</span>').join('');
     const tag = href ? 'a' : 'section';
     return '<' + tag + ' class="hm-card hm-chal' + (done ? ' done' : '') + '" data-challenge' + (href ? ' href="' + href + '"' : '') + '>' +
       '<span class="hm-fan" aria-hidden="true">' + fan + '</span>' +
