@@ -1,4 +1,4 @@
-// Bench v2 (Gandalf, 17 Dec 2026, "ui fix here pls", "same for this one"): the in-battle Menu and the Game over pop-up. Nothing shows through it, one white main button at most (19 Dec), the
+// Bench v2 (Gandalf, 17 Dec 2026, "ui fix here pls", "same for this one"): the in-battle Menu and the Game over pop-up. The Menu is solid, Game over is glossy glass (24 Dec: "same glassy for this"); one white main button at most (19 Dec), the
 // chosen settings, no borders, big enough buttons, and it fits without scrolling on Full HD and on a Pixel 8 Pro.
 // Run: BENCH_PORT=5591 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs battle-panels.spec
 import { test, expect } from '@playwright/test';
@@ -96,6 +96,8 @@ const ENDS = {
   'live-limit': { mode: 'live', winner: 1, mood: 'loss', title: 'Sander wins', claim: { kind: 'limit', total: 900, xp: [], level: LEVEL, wear: [] }, tiles: [], text: ['No coins: you had your', 'paid matches with Sander today.'], main: 'Rematch' }
 };
 
+const GLASS = 87;   // the ink under the glass (--ui-gloss, 34%): the blurred board shines through
+
 async function openEnd(page, o) {
   const errors = await openMenu(page, o.mode === 'live' ? 'live' : o.mode === 'bot' ? 'bot' : o.auto ? 'auto' : 'watch');
   await page.evaluate((o) => {
@@ -120,7 +122,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
         await page.waitForTimeout(50);
         if (SHOTS) await page.screenshot({ path: SHOTS + '/end-' + kind + '-' + size + '.png' });
         await expect(end.locator('h2')).toHaveText(o.title);
-        expect(await look(page)).toEqual({ solid: 255, mainActions: [o.main || 'Play again'], edges: [], small: [], cut: [], scrolls: false });
+        expect(await look(page)).toEqual({ solid: GLASS, mainActions: [o.main || 'Play again'], edges: [], small: [], cut: [], scrolls: false });
         const flat = (list) => list.map((t) => t.replace(/\s+/g, ' ').trim());
         expect(flat(await end.locator('.end-tile').allTextContents())).toEqual(o.tiles);
         for (const t of o.text || []) await expect(end).toContainText(t);
@@ -147,6 +149,15 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     }
   });
 }
+
+test('Game over is glass, win or lose: the board is blurred behind it, and its boxes are glass too', async ({ page }) => {
+  for (const kind of ['bot-win-many-worn', 'bot-loss']) {
+    await openEnd(page, ENDS[kind]);
+    const css = (sel, prop) => page.locator('#layer ' + sel).first().evaluate((el, p) => getComputedStyle(el)[p], prop);
+    expect(await css('.panel.end', 'backdropFilter')).toContain('blur(24px)');
+    for (const box of ['.end-tile', '.wear-chips li']) expect(await css(box, 'backgroundImage')).toContain('linear-gradient');
+  }
+});
 
 test('Game over: the XP bar fills from before to after, and stands still with reduced motion', async ({ page }) => {
   await page.goto(URL);

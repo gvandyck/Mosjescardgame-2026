@@ -72,6 +72,29 @@ test.describe('Mosje detail, phone 390 wide', () => {
   });
 });
 
+/* Gandalf, 24 Dec: glossy glass instead of dark grey. The playmat's colour must really show through the empty part of the pop-up. */
+test('the pop-up is glass: the board behind it colours it, and there is no grey strip behind Close', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await openJeffrey(page);
+  await page.waitForTimeout(400);   // the fade-in is done
+  const box = await page.locator('#layer .panel.md').boundingBox();
+  const clip = { x: box.x + box.width * .55, y: box.y + box.height - 60, width: 40, height: 20 };
+  const mean = async (colour) => {
+    await page.evaluate((c) => { document.querySelector('#app').style.visibility = 'hidden'; document.head.insertAdjacentHTML('beforeend', '<style>body::before { background: ' + c + ' !important; }</style>'); }, colour);
+    const png = (await page.screenshot({ clip })).toString('base64');
+    return page.evaluate(async (b64) => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+      const c = document.createElement('canvas'); c.width = c.height = 1;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0, 1, 1);
+      return Array.from(x.getImageData(0, 0, 1, 1).data);
+    }, png);
+  };
+  const blue = await mean('#2050d0'), red = await mean('#d03020');
+  expect(blue[2] - blue[0]).toBeGreaterThan(20);
+  expect(red[0] - red[2]).toBeGreaterThan(20);
+  await expect(page.locator('#layer .md-foot')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+});
+
 test('effects sort into Attacking, Moving, Taking damage, Other', async ({ page }) => {
   await page.goto(URL);
   const groups = await page.evaluate(() => {

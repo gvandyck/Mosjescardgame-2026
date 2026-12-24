@@ -743,7 +743,14 @@ service cloud.firestore {
           'mat-silverstone', 'mat-roots', 'mat-glowing-sea', 'mat-burning-sky', 'mat-crystals', 'mat-snow-valley', 'mat-star-valley',
           'mat-fire-swirl', 'mat-red-tree', 'mat-manta-sea', 'mat-lightning', 'mat-red-skyline', 'mat-night-wave', 'mat-dragon-waves',
           'mat-leaf-dragon', 'mat-overgrown-city']
-        && d.get('pic', '') in ['', 'pic-desert', 'pic-jungle', 'pic-water', 'pic-cave', 'pic-fire', 'pic-lava', 'pic-snow', 'pic-swirl', 'pic-burst', 'pic-stormey', 'pic-chagrijn', 'pic-bliksem']
+        && d.get('pic', '') in ['', 'pic-desert', 'pic-jungle', 'pic-water', 'pic-cave', 'pic-fire', 'pic-lava', 'pic-snow', 'pic-swirl', 'pic-burst', 'pic-stormey', 'pic-chagrijn', 'pic-bliksem',
+          // every playmat is a profile picture too (24 Dec 2026)
+          'pic-mat-arcade', 'pic-mat-bank', 'pic-mat-woonkamer', 'pic-mat-podium', 'pic-mat-daken',
+          'pic-mat-zandvoort', 'pic-mat-punto-banco', 'pic-mat-natuur', 'pic-mat-keuken', 'pic-mat-youri',
+          'pic-mat-gym', 'pic-mat-cockpit', 'pic-mat-silverstone', 'pic-mat-roots', 'pic-mat-glowing-sea',
+          'pic-mat-burning-sky', 'pic-mat-crystals', 'pic-mat-snow-valley', 'pic-mat-star-valley', 'pic-mat-fire-swirl',
+          'pic-mat-red-tree', 'pic-mat-manta-sea', 'pic-mat-lightning', 'pic-mat-red-skyline', 'pic-mat-night-wave',
+          'pic-mat-dragon-waves', 'pic-mat-leaf-dragon', 'pic-mat-overgrown-city']
         && d.get('frame', '') in ['', 'frame-holo', 'frame-confetti', 'frame-wavey'];
     }
     function validCabinet(t) {

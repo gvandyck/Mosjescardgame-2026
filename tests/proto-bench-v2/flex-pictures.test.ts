@@ -1,5 +1,5 @@
 // Bench v2: the 12 profile pictures (Midjourney set, 8 Dec; 2 cats, 19 Dec) are all in the shop at 50.000, can be bought and worn,
-// have a small web picture each, and the pictures the rules allow are exactly these 12.
+// have a small web picture each. What the rules allow: flex-rules-sync.test.ts.
 import { describe, it, expect, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -48,12 +48,5 @@ describe('profile pictures', () => {
       expect(fs.existsSync(f), f).toBe(true);
       expect(fs.statSync(f).size).toBeLessThan(120 * 1024);
     });
-  });
-  it('the database rules allow exactly these ids as a worn picture', () => {
-    const rules = fs.readFileSync(path.join(BENCH, 'firestore.rules'), 'utf8');
-    const m = rules.match(/d\.get\('pic', ''\) in \[([^\]]*)\]/);
-    expect(m).toBeTruthy();
-    const ids = (m as RegExpMatchArray)[1].split(',').map((s) => s.trim().replace(/'/g, '')).filter(Boolean);
-    expect(ids.sort()).toEqual([...IDS].sort());
   });
 });
