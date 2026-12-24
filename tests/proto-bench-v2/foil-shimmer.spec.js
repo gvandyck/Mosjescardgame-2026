@@ -188,52 +188,61 @@ for (const [name, view] of Object.entries(VIEWS)) {
   });
 }
 
-// Gandalf, 24 Dec, with the drift above already running in the case: "still not seeing the wavey effect go across the card (the
-// foil), same with fuzzy not moving left and right". So in the case the movement has to be big enough to see (css/case-foils.css).
-/* Per card in the case, over 9 seconds: how far each moving layer travels, as a share of the art's width. */
+// Gandalf, 24 Dec, with the drift above already running in the case: the highlights on the texture are "not moving around which is what
+// happens when i hover over it with a mouse normally. automate that effect" (css/case-foils.css; the mouse: js/holo.js).
+/* Per card in the case, over 14 seconds: where the light spots and the Fuzzy ghosts go, as a share of the art (0 = left / top, 1 = right / bottom),
+   and how far the texture inside a spot slips off its place. */
 const travel = (page) => page.evaluate((c) => {
   const all = document.getAnimations().filter((a) => a.effect.target.closest(c)), start = all.map((a) => { a.pause(); return +a.currentTime; });
-  const x = (el, pseudo) => { const s = getComputedStyle(el, pseudo); return (s.transform === 'none' ? 0 : new DOMMatrix(s.transform).m41) + (s.translate === 'none' ? 0 : parseFloat(s.translate)); };
+  const off = (el, pseudo) => { const s = getComputedStyle(el, pseudo), m = s.transform === 'none' ? new DOMMatrix() : new DOMMatrix(s.transform), t = s.translate === 'none' ? [0] : s.translate.split(' ').map(parseFloat); return [m.m41 + t[0], m.m42 + (t[1] || 0)]; };
   const cards = Array.from(document.querySelectorAll(c + ' .mc'), (mc) => {
-    const art = mc.querySelector('.art'), glow = mc.querySelector('.pat-glow:not(.b)');
-    return { fin: (mc.className.match(/fin-\w+/) || ['plain'])[0], w: art.offsetWidth, slip: 0,
-      look: { light: () => x(art, '::after'), scales: glow && (() => x(glow)), pattern: glow && (() => x(glow, '::before')), red: mc.querySelector('.dz-red') && (() => x(mc.querySelector('.dz-red'))),
-        cyan: mc.querySelector('.dz-cyan') && (() => x(mc.querySelector('.dz-cyan'))), picture: () => x(art.querySelector('img')) }, seen: {} };
+    const art = mc.querySelector('.art'), one = (q) => mc.querySelector('.art ' + q);
+    return { art, fin: (mc.className.match(/fin-\w+/) || ['plain'])[0], spots: [one('.pat-lit:not(.b)') || one('.prism'), one('.pat-lit.b')].filter(Boolean), ghosts: [one('.dz-red'), one('.dz-cyan')].filter(Boolean),
+      seen: { spot: [], twin: [], red: [], cyan: [] }, slip: 0 };
   });
-  for (let t = 0; t <= 9000; t += 100) {
+  for (let t = 0; t <= 14000; t += 100) {
     all.forEach((a, i) => { a.currentTime = start[i] + t; });
     for (const k of cards) {
-      for (const [n, f] of Object.entries(k.look)) if (f) { const v = f() / k.w, s = k.seen[n] || (k.seen[n] = [v, v]); s[0] = Math.min(s[0], v); s[1] = Math.max(s[1], v); }
-      if (k.look.scales) k.slip = Math.max(k.slip, Math.abs(k.look.scales() + k.look.pattern()) / k.w);
+      const w = k.art.offsetWidth, h = k.art.offsetHeight;
+      k.spots.forEach((el, i) => {
+        const [x, y] = off(el), [bx, by] = off(el, '::before'), s = getComputedStyle(el);
+        k.seen[i ? 'twin' : 'spot'].push([(el.offsetLeft + parseFloat(s.width) / 2 + x) / w, (el.offsetTop + parseFloat(s.height) / 2 + y) / h]);
+        k.slip = Math.max(k.slip, Math.abs(x + bx) / w, Math.abs(y + by) / w);
+      });
+      k.ghosts.forEach((el, i) => k.seen[i ? 'cyan' : 'red'].push([off(el)[0] / w, 0]));
     }
   }
   all.forEach((a, i) => { a.currentTime = start[i]; a.play(); });
-  return cards.map(({ fin, seen, slip }) => ({ fin, seen, slip }));
+  const span = (l, i) => (l.length ? Math.max(...l.map((p) => p[i])) - Math.min(...l.map((p) => p[i])) : 0);
+  return cards.map((k) => ({ fin: k.fin, slip: k.slip, x: span(k.seen.spot, 0), y: span(k.seen.spot, 1), red: span(k.seen.red, 0), cyan: span(k.seen.cyan, 0),
+    mirror: Math.max(0, ...k.seen.twin.map((p, i) => Math.max(Math.abs(p[0] + k.seen.spot[i][0] - 1), Math.abs(p[1] + k.seen.spot[i][1] - 1)))) }));
 }, CASE);
 
 for (const [name, view] of Object.entries(VIEWS)) {
   test.describe(name, () => {
     test.use(view);
-    test('Display case: the light crosses the whole card, the scales light up with it, and Fuzzy swings left and right', async ({ page }) => {
+    test('Display case: the light on the foils roams by itself like under a mouse, and Fuzzy swings left and right', async ({ page }) => {
       const errors = await openCase(page, 'normal');
       await page.evaluate((c) => document.querySelector(c).scrollIntoView({ block: 'center' }), CASE);
       await expect(page.locator(CASE + ' .mc.shim')).toHaveCount(8);
-      const cards = await travel(page), wide = ([a, b]) => b - a;
-      for (const { fin, seen, slip } of cards) {
-        if (fin === 'plain') { expect([wide(seen.light), wide(seen.picture)]).toEqual([0, 0]); continue; }
-        if (fin === 'fin-dubbel') {
-          for (const n of ['red', 'cyan']) expect(wide(seen[n]), fin + ' ' + n).toBeGreaterThan(.06);
-          expect(wide(seen.picture), 'the picture itself').toBeGreaterThan(.02);
-          continue;
-        }
-        expect(seen.light[0], fin).toBeLessThan(-1.2);   // starts off the left side, ends off the right side
-        expect(seen.light[1], fin).toBeGreaterThan(1.2);
-        if (fin === 'fin-holo') continue;
-        expect(seen.scales[0], fin).toBeLessThan(-1.2);
-        expect(seen.scales[1], fin).toBeGreaterThan(1.2);
-        expect(slip, fin + ': the pattern stays put on the card').toBeLessThan(.005);
+      for (const k of await travel(page)) {
+        if (k.fin === 'plain') { expect([k.x, k.y, k.red], k.fin).toEqual([0, 0, 0]); continue; }
+        if (k.fin === 'fin-dubbel') { expect(Math.min(k.red, k.cyan), k.fin).toBeGreaterThan(.06); continue; }   // as far as a mouse from edge to edge
+        expect(k.x, k.fin + ' left and right').toBeGreaterThan(.9);
+        expect(k.y, k.fin + ' up and down').toBeGreaterThan(.7);
+        expect(k.slip, k.fin + ': the texture stays put, only the light moves').toBeLessThan(.005);
+        expect(k.mirror, k.fin + ': the second spot is on the other side').toBeLessThan(.01);
       }
       expect(errors).toEqual([]);
     });
   });
 }
+test('Display case, reduced motion: every foil stands still and looks as it did', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const errors = await openCase(page, 'normal');
+  await page.evaluate((c) => document.querySelector(c).scrollIntoView({ block: 'center' }), CASE);
+  await expect(page.locator(CASE + ' .mc.shim')).toHaveCount(8);
+  for (const k of await travel(page)) expect([k.x, k.y, k.red, k.cyan], k.fin).toEqual([0, 0, 0, 0]);
+  expect(await page.locator(CASE + ' .fin-wavey .pat-lit').first().evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('wavey-lit');
+  expect(errors).toEqual([]);
+});
