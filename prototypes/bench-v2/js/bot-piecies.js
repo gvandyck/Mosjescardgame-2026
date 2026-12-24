@@ -8,19 +8,31 @@
     'draaitafels', 'knijpkat', 'rugbybal', 'dancepad', 'jeffreys-plates', 'autoclicker', 'grip-schoenen', 'racestuur', 'youris-beta',
     'chestpress', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall'];
 
+  /* Tools that make attacks hit harder, and the friends who get more out of them. */
+  const HITS = { 'koksmes': ['Ronald'], 'yoke-pedals': ['Coert'], 'boxing-gloves': ['Gandoe', 'Michelle'], 'racestuur': ['West'], 'jeffreys-plates': ['Jeffrey'], 'malibu-cola': [] };
+  /* Worth healing n: it takes off most of that, or it saves a Mosje that would be Knocked Out next turn. */
+  const heals = (s, p, m, n) => m.damage >= n * 0.65 || (m === s.players[p].active && m.damage >= 20 && B.inDanger(s, p, m) && B.threat(s, p, m) < hpLeft(m) + Math.min(n, m.damage));
+  const healed = (s, p, ts, n) => { const t = most(ts.filter((m) => heals(s, p, m, n(m))), (m) => Math.min(n(m), m.damage)); return t ? { target: t.uid } : null; };
+  /* Enough HP to take n damage, with what already lands at the end of the turn. */
+  const survives = (m, n) => hpLeft(m) - (m.endDamage || 0) > n;
+
   /* The target uid for card c (or null = don't play it now). info = E.playInfo. att = the bot's best attack. */
   function plan(s, p, c, info, att) {
     const pl = s.players[p], opp = s.players[E.other(p)], act = pl.active;
     const ts = (info.targets || []).map((u) => mos(s, u));
     switch (c.id) {
-      case 'te-hard-gaan': return att && hpLeft(act) > 20 && !att.calc.ko && !att.calc.noDamage ? {} : null;
+      case 'te-hard-gaan': return att && survives(act, 20) && !att.calc.ko && !att.calc.noDamage ? {} : null;
       case 'super-saiyan-mos': return att && !att.calc.ko && !att.calc.noDamage ? {} : null;
-      case 'laat-me-chillen': return act && act.damage >= 30 && !(att && att.calc.ko) ? {} : null;
-      case 'kleine-taks': return { target: most(ts, (m) => -hpLeft(m)).uid };
-      case 'harde-didde': { const t = ts.find((m) => m === opp.active) || ts[0]; return { target: t.uid }; }
-      case 'protein-shake': case 'texas-pizza': { const t = most(ts, (m) => m.damage); return t.damage >= 20 ? { target: t.uid } : null; }
+      case 'laat-me-chillen': return act && !(att && att.calc.ko) && B.threat(s, p, act) >= Math.min(40, hpLeft(act)) ? {} : null;
+      case 'kleine-taks': { const ko = most(ts.filter((m) => hpLeft(m) <= 60), (m) => m.energy.length * 20 + hpLeft(m)); return { target: (ko || most(ts, (m) => -hpLeft(m))).uid }; }
+      case 'harde-didde': {   // not on an Active the attack Knocks Out anyway
+        const t = (!(att && att.calc.ko) && ts.find((m) => m === opp.active)) || most(ts.filter((m) => m !== opp.active), (m) => m.energy.length * 20 + E.def(m).hp);
+        return t ? { target: t.uid } : null;
+      }
+      case 'protein-shake': return healed(s, p, ts, () => 90);
+      case 'texas-pizza': return healed(s, p, ts, (m) => (E.isFriend(m, ['Coert']) ? 120 : 60));
       case 'kan-het': { const t = ts.filter((m) => m.damage >= 40 && hpLeft(m) > 10)[0]; return t ? { target: t.uid } : null; }
-      case 'sleutelpuntje': return att && hpLeft(act) > 20 && !att.calc.ko && !att.calc.noDamage ? {} : null;
+      case 'sleutelpuntje': return att && survives(act, 20) && !att.calc.ko && !att.calc.noDamage ? {} : null;
       case 'pot-of-weed': return pl.hand.length <= 5 && pl.deck.length >= 4 ? {} : null;
       /* 19 Dec 2026: Larry, Stripje, Grammetje work over 3 turns (10 damage a turn at worst): a Mosje that will be around. */
       case 'stripje-bennies': { const t = most(ts, hpLeft); return t && hpLeft(t) > 40 && pl.hand.length <= 4 && pl.deck.length >= 6 ? { target: t.uid } : null; }
@@ -29,11 +41,11 @@
       /* Tikker costs an attack, so the bot only gives it to a hurt Mosje on de Bank. */
       case 'tikker': { const t = most(ts.filter((m) => m !== act && m.damage >= 30), (m) => m.damage); return t ? { target: t.uid } : null; }
       case 'rebouleh': return E.attackInfo(s, p).some((x) => x.ok) ? {} : null;
-      case 'blikje-monsteros': return E.attackInfo(s, p).some((x) => x.ok) && hpLeft(act) > 20 ? {} : null;
+      case 'blikje-monsteros': return E.attackInfo(s, p).some((x) => x.ok) && survives(act, 20) ? {} : null;
       /* Worth it when they are about to be able to use that attack, or its damage (E.WARM_MELK_N) finishes the Mosje. */
       case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N || opp.active.energy.length >= E.dearestAttack(opp.active).cost.length - 1 ? {} : null;
       case 'broodje-doner': { const t = most(ts, (m) => m.damage); return t.damage >= 30 ? { target: t.uid } : null; }
-      case 'chefs-special': { const t = most(ts, (m) => m.damage); return { target: t.uid }; }
+      case 'chefs-special': return healed(s, p, ts, () => 30);
       case 'dikke-taks': return E.mosjesOf(opp).length >= 2 || E.mosjesOf(opp).some((m) => hpLeft(m) <= E.DIKKE_TAKS_N) ? {} : null;
       case 'dubbele-dosis': { const d = att && E.diceOf(act, att.atk); return d && !d.combo && !d.reveal ? {} : null; }
       /* 9 Dec set cards */
@@ -42,9 +54,10 @@
       case 'roast-boekje': case 'night-vision': return opp.hand.length >= 2 ? {} : null;
       case 'track-highscore': case 'minimap': return pl.deck.length >= 3 ? {} : null;
       case 'boosterpackkie': return pl.deck.length >= 4 && pl.hand.length <= 6 ? {} : null;
-      case 'a-mili': return att && hpLeft(act) > 20 && !att.calc.ko && !att.calc.noDamage ? {} : null;
-      /* Doorroken (20 Dec 2026): heal the most hurt Mosje; the search keeps the chain going, so play even at low damage. */
-      case 'dikke-jonko': case 'affoe': return { target: most(ts, (m) => m.damage).uid };
+      case 'a-mili': return att && survives(act, 20) && !att.calc.ko && !att.calc.noDamage ? {} : null;
+      /* Doorroken (20 Dec 2026): heal the most hurt Mosje; it costs Energy, so only when there is something to heal (24 Dec 2026). */
+      case 'dikke-jonko': return healed(s, p, ts, () => 40);
+      case 'affoe': return healed(s, p, ts, () => 20);
       case 'straffoe': { const t = most(ts, (m) => m.damage); return t && t.damage >= 10 && hpLeft(act) > 10 ? { target: t.uid } : null; }
       /* Only when there is something to protect: a tool, a Mosje that is nearly done, or damage still to come. */
       case 'afblijven': return E.mosjesOf(pl).some((m) => m.tools.length || m.endDamage || hpLeft(m) <= 30) ? {} : null;
@@ -57,8 +70,13 @@
       case 'shhh-popo': return s.place && s.place.owner === p ? {} : null;
       default:
         if (TOOLS.indexOf(c.id) >= 0) {
-          const fan = ts.find((m) => E.PETS[c.id] && E.petReduction(c.id, m) === E.PET_CUT.fan);
-          const t = c.id === 'hawaiishirt' ? most(ts, (m) => E.retreatCost(m) + (E.isFriend(m, ['Coert']) ? 2 : 0)) : fan || ts.find((m) => m === act) || ts[0];
+          const pet = (m) => E.PETS[c.id] && E.petReduction(c.id, m) === E.PET_CUT.fan;
+          const doomed = act && pl.bench.length && !(att && att.calc.ko) && B.inDanger(s, p, act);
+          /* Plates: no attack the turn they go on, so not on a Jeffrey that is ready to hit. */
+          const ok = c.id === 'jeffreys-plates' && att && !att.calc.noDamage ? ts.filter((m) => m !== act) : ts;
+          if (!ok.length) return null;
+          const t = most(ok, (m) => (c.id === 'hawaiishirt' ? 10 * E.retreatCost(m) + (E.isFriend(m, ['Coert']) ? 20 : 0)
+            : (pet(m) || (HITS[c.id] && E.isFriend(m, HITS[c.id])) ? 4 : 0) + (m === act ? (doomed ? 0 : 3) : 0) + (E.def(m).attacks.some((x) => E.canPayAttack(m.energy, x.cost)) ? 2 : 0)));
           if (c.id === 'hawaiishirt' && E.retreatCost(t) === 0) return null;
           return { target: t.uid };
         }

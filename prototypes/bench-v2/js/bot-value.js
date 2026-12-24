@@ -1,0 +1,93 @@
+/* Bench v2 bot: what things are worth (24 Dec 2026). An attack (damage to expect, the chance of a Knock Out), a Mosje as the
+   Active, the danger it is in, and the Energy on it. bot.js, bot-answers.js and bot-piecies.js decide with these.
+   The bot only reads what a player can see: never the other hand, never the order of a deck. */
+(function (B, E) {
+  'use strict';
+  const hpLeft = (m) => E.hpLeft(m);
+  const isMosje = (c) => E.def(c).kind === 'mosje', isEnergy = (c) => E.def(c).kind === 'energy';
+  const top = (list, fn) => list.reduce((best, x) => (best === undefined || fn(x) > fn(best) ? x : best), undefined);   // first one wins a tie
+  B.top = top;
+
+  /* ---- What an attack is worth ---- */
+  /* On top of its damage: a guess for attacks that draw, search or do something else. */
+  const EXTRA = { 'Checklist': 25, 'Beatje Maken': 25, 'Even Prepjes': 20, 'Scroll Gokken': 15, 'Grinden': 10, 'Bluf': 5,
+    'Sleuteltje Bijmaken': 20, 'Op Slot': 10, 'Stepchart (Widestance)': 10, 'Overhoren': 12, 'Pakje Openen': 25, 'Flank': 10, '¡Olé!': 15 };
+  const DRAWS = ['Checklist', 'Beatje Maken', 'Pakje Openen'], SELF = { 'Charge!': 10, 'Tot De Ochtend': 10 };
+  const COSTLY = ['Vol Gas', 'Lichten Uit', 'Hoogste Level', 'Bossen'];   // these discard 1 Energy
+  const FACT = [1, 1, 2, 6, 24, 120];
+  /* The chance of exactly h hits, for h = 0..n. Full Combo rolls on until a miss; God Pack turns over cards (the share in your own list). */
+  function hitChances(s, p, m, atk) {
+    const d = E.diceOf(m, atk), pl = s.players[p];
+    if (d.combo) return [0, 1, 2, 3, 4, 5].map((h) => Math.pow(0.5, h) * (h < 5 ? 0.5 : 1));
+    let q = Math.min(1, (7 - d.need + (pl.dosisOn === s.turn ? 2 : 0)) / 6);
+    if (d.reveal) q = pl.deck.filter((c) => isMosje(c) || (isEnergy(c) && E.def(c).energy === 'special')).length / Math.max(1, pl.deck.length);
+    return Array.from({ length: d.n + 1 }, (_, h) => FACT[d.n] / FACT[h] / FACT[d.n - h] * Math.pow(q, h) * Math.pow(1 - q, d.n - h));
+  }
+  /* { dmg: the damage to expect (no more than the HP left), ko: the chance of a Knock Out } */
+  function outlook(s, p, att, def, index) {
+    const atk = E.def(att).attacks[index], c = E.calcAttack(s, att, def, index), left = hpLeft(def);
+    if (c.total !== null) return { dmg: Math.min(left, c.total), ko: c.ko ? 1 : 0 };
+    return hitChances(s, p, att, atk).reduce((o, q, h) => {
+      const r = E.calcAttack(s, att, def, index, { hits: h });
+      return { dmg: o.dmg + q * Math.min(left, r.total), ko: o.ko + (r.ko ? q : 0) };
+    }, { dmg: 0, ko: 0 });
+  }
+  const KO = 60;   // a Knock Out is worth this much damage on top
+  function worth(s, p, m, index) {
+    const pl = s.players[p], opp = s.players[E.other(p)], atk = E.def(m).attacks[index], o = outlook(s, p, m, opp.active, index);
+    let v = o.dmg + KO * o.ko + (EXTRA[E.attackKey(E.def(m), atk)] || 0);
+    if (atk.name === 'Headshot' && opp.bench.length && !E.placeIs(s, 'zo-is-natuur')) {
+      const n = E.headshotN(s, p);
+      v += n + (opp.bench.some((b) => hpLeft(b) <= n) ? KO : 0);
+    }
+    if (DRAWS.indexOf(atk.name) >= 0 && pl.hand.length > 6) v -= 20;
+    if (atk.name === 'Siësta') v += Math.min(20, m.damage);
+    if (COSTLY.indexOf(atk.name) >= 0) v -= 8;
+    if (SELF[atk.name]) v -= hpLeft(m) <= SELF[atk.name] ? 150 : 5;   // never Knock Out your own Mosje for a hit
+    return v;
+  }
+  B.attackValue = (s, p, x) => worth(s, p, s.players[p].active, x.index);
+  B.bestAttack = (s, p) => top(E.attackInfo(s, p).filter((x) => x.ok), (x) => B.attackValue(s, p, x));
+  /* The best a Mosje could do as Active, with the Energy on it (energy = other Energy to count with). 0 = nothing. */
+  B.power = function (s, p, m, energy) {
+    if (!s.players[E.other(p)].active) return 0;
+    const up = m === s.players[p].active ? m : Object.assign({}, m, { movedUp: true });
+    return E.def(m).attacks.reduce((n, a, i) => (E.canPayAttack(energy || m.energy, a.cost) ? Math.max(n, worth(s, p, up, i)) : n), 0);
+  };
+  /* The most damage their Active may do to Mosje m next turn, if they attach 1 more Energy. */
+  B.threat = function (s, p, m) {
+    const q = E.other(p), a = s.players[q].active, next = s.turn + 1;
+    if (!a || a.crashOn === next || a.tiredOn === next || a.oleOn === next) return 0;
+    return E.def(a).attacks.reduce((n, atk, i) => {
+      const pays = ['energy-physical', 'energy-digital', 'energy-creative'].some((id) => E.canPayAttack(a.energy.concat([{ id }]), atk.cost));
+      return pays && !(a.lock && a.lock.name === atk.name && a.lock.turn === next) ? Math.max(n, outlook(s, q, a, m, i).dmg) : n;
+    }, 0);
+  };
+  B.inDanger = (s, p, m) => B.threat(s, p, m) >= hpLeft(m);
+
+  /* ---- Energy ---- */
+  /* How many Energy an attack still misses. */
+  function missing(energy, cost) {
+    let short = 0;
+    const left = energy.map(E.energySym);
+    cost.filter((c) => c !== '*').forEach((c) => { const i = left.indexOf(c); if (i >= 0) left.splice(i, 1); else short++; });
+    return short + Math.max(0, cost.filter((c) => c === '*').length - left.length);
+  }
+  const printed = (a) => parseInt(a.damage, 10) || 10;
+  /* What a Mosje's Energy is good for: the best attack it pays, and how close it is to its big one. */
+  const energyValue = B.energyValue = function (m, energy) {
+    const atks = E.def(m).attacks, big = top(atks, printed);
+    return atks.reduce((n, a) => (E.canPayAttack(energy, a.cost) ? Math.max(n, printed(a)) : n), 0) - 15 * missing(energy, big.cost);
+  };
+
+  /* Which Energy to discard for a cost: the ones their Mosje misses least (the Active counts double). */
+  B.pickPayment = function (s, p, n, scope) {
+    const pl = s.players[p], gone = [], opts = n ? E.payOptions(s, p, scope) : [];
+    const loss = (o) => {
+      const m = E.findMos(s, o.mosUid).mos, now = m.energy.filter((e) => gone.indexOf(e.uid) < 0);
+      return (energyValue(m, now) - energyValue(m, now.filter((e) => e.uid !== o.uid))) * (m === pl.active ? 2 : 1) + (o.sym === 'S' ? 0 : 1) + (m === pl.active ? 0.5 : 0);
+    };
+    while (gone.length < Math.min(n, opts.length)) gone.push(top(opts.filter((o) => gone.indexOf(o.uid) < 0), (o) => -loss(o)).uid);
+    return gone;
+  };
+})(globalThis.MosjesBot = globalThis.MosjesBot || {}, globalThis.MosjesEngine);

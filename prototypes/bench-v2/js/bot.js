@@ -1,68 +1,68 @@
-/* Bench v2 bot: one action at a time from a fixed priority list (handoff PROMPT.md).
-   MosjesBot.next(state, p) → an action object, or null when it has nothing to do. Queue answers: bot-answers.js, Piecies: bot-piecies.js. */
+/* Bench v2 bot: one action at a time from a fixed priority list (handoff PROMPT.md; 24 Dec 2026: it finishes its turn before it attacks).
+   MosjesBot.next(state, p) → an action object, or null when it has nothing to do. What things are worth: bot-value.js (loads first). Queue answers: bot-answers.js, Piecies: bot-piecies.js. */
 (function (B, E) {
   'use strict';
 
   const hpLeft = (m) => E.hpLeft(m);
-  /* What an attack is worth: its damage (dice attacks: the middle), plus a guess for attacks that draw, search or hit the Bench. */
-  const EXTRA = { 'Checklist': 25, 'Beatje Maken': 25, 'Even Prepjes': 20, 'Scroll Gokken': 15, 'Headshot': 30, 'Grinden': 10, 'Bluf': 5,
-    'Sleuteltje Bijmaken': 20, 'Op Slot': 10, 'Stepchart (Widestance)': 10, 'Overhoren': 12, 'Pakje Openen': 25, 'Flank': 10, '¡Olé!': 15 };
-  B.attackValue = (s, p, x) => {
-    const c = x.calc, dmg = c.total === null ? (c.range[0] + c.range[1]) / 2 : c.total;
-    let v = dmg + (EXTRA[E.attackKey(E.def(s.players[p].active), x.atk)] || 0);
-    if (x.atk.name === 'Headshot') v += s.players[E.other(p)].bench.length ? E.headshotN(s, p) - 30 : -30;   // 50 with a West in play
-    if ((x.atk.name === 'Checklist' || x.atk.name === 'Beatje Maken' || x.atk.name === 'Pakje Openen') && s.players[p].hand.length > 6) v -= 20;
-    if (x.atk.name === 'Siësta') v += Math.min(20, s.players[p].active.damage);
-    return v;
-  };
-  B.bestAttack = (s, p) => E.attackInfo(s, p).filter((x) => x.ok).sort((a, b) => B.attackValue(s, p, b) - B.attackValue(s, p, a))[0];
+  const isMosje = (c) => E.def(c).kind === 'mosje', isEnergy = (c) => E.def(c).kind === 'energy';
+  const top = B.top, energyValue = B.energyValue;   // bot-value.js
 
-  /* Which Energy to discard for a cost: prefer Bench Mosjes, Special before Basic, never below what the Active needs. */
-  B.pickPayment = function (s, p, n, scope) {
-    if (!n) return [];
-    const opts = E.payOptions(s, p, scope);
-    const activeUid = s.players[p].active && s.players[p].active.uid;
-    opts.sort((a, b) => (a.mosUid === activeUid) - (b.mosUid === activeUid) || (b.sym === 'S') - (a.sym === 'S'));
-    return opts.slice(0, n).map((o) => o.uid);
-  };
-
-  /* Energy plan: the card + target that gets the Active (else a Bench Mosje) closest to its best attack. */
+  const HEALS = { 'kannetje-melk': 30, 'ronald-kip': 60, 'varkenspootjes': 90 };
+  /* The best Energy to attach now, and to whom. A healing Energy waits until it heals or pays for something. */
   function attachPlan(s, p) {
-    const pl = s.players[p];
-    const all = pl.hand.filter((c) => E.def(c).kind === 'energy');
-    if (!all.length) return null;
-    for (const m of E.mosjesOf(pl).filter((x) => !x.energyAttached)) {
-      const energies = all.filter((e) => E.friendFits(m, e));   // 9 Dec: some Special Energy go only onto their friend
-      const atks = E.def(m).attacks.slice().reverse();
-      for (const atk of atks) {
-        if (E.canPayAttack(m.energy, atk.cost)) continue;
-        const pick = energies.find((e) => E.canPayAttack(m.energy.concat([e]), atk.cost))
-          || energies.find((e) => atk.cost.indexOf(E.energySym(e)) >= 0)
-          || energies.find((e) => atk.cost.indexOf('*') >= 0 && E.energySym(e) === 'S');
-        if (pick) return { type: 'attach', uid: pick.uid, target: m.uid };
-      }
-    }
-    for (const m of E.mosjesOf(pl).filter((x) => !x.energyAttached)) { const e = all.find((x) => E.friendFits(m, x)); if (e) return { type: 'attach', uid: e.uid, target: m.uid }; }
-    return null;
+    const pl = s.players[p], moves = [];
+    const doomed = pl.active && pl.bench.length && B.inDanger(s, p, pl.active);
+    E.mosjesOf(pl).filter((m) => !m.energyAttached).forEach((m) => pl.hand.filter((c) => isEnergy(c) && E.friendFits(m, c)).forEach((c) => {
+      const more = energyValue(m, m.energy.concat([c])) - energyValue(m, m.energy), act = m === pl.active;
+      let v = more * (act ? 1.3 : 1);
+      if (act && doomed && B.power(s, p, m, m.energy.concat([c])) <= B.power(s, p, m)) v *= 0.3;   // it would be lost with him
+      const heals = c.id === 'varkenspootjes' && !E.isFriend(m, ['Binti']) ? 0 : HEALS[c.id];
+      if (heals) v += Math.min(heals, m.damage) / 2;
+      if (heals && m.damage < 20) v -= 3;   // a Basic Energy does the same: keep the healing one
+      if (c.id === 'fles-fireman' && E.isFriend(m, ['Ronald'])) v += act && B.power(s, p, m, m.energy.concat([c])) > 0 ? 40 : 0;
+      const waits = (HEALS[c.id] && !(heals && m.damage >= Math.min(heals, 40))) || c.id === 'fles-fireman';
+      if (waits && more <= 0 && v < 20) return;
+      moves.push({ v: v + (E.def(c).onlyFriend ? 20 : 0) + (act ? 0 : 0.5), a: { type: 'attach', uid: c.uid, target: m.uid } });
+    }));
+    const best = top(moves, (x) => x.v);
+    return best ? best.a : null;
   }
+
+  /* ---- De Bank ---- */
+  /* How good a Mosje is as the Active: what it can do, and whether it lives through their next turn. */
+  B.asActive = (s, p, m) => B.power(s, p, m) + (B.inDanger(s, p, m) ? 0 : 25) + hpLeft(m) / 10;
+  function retreatPlan(s, p) {
+    const pl = s.players[p], ri = E.retreatInfo(s, p);
+    if (!ri.ok || !s.players[E.other(p)].active) return null;
+    const t = top(pl.bench, (m) => B.asActive(s, p, m));
+    const gain = B.asActive(s, p, t) - B.asActive(s, p, pl.active) - 12 * ri.cost;
+    return gain > 15 ? { type: 'retreat', target: t.uid, pay: B.pickPayment(s, p, ri.cost, 'active') } : null;
+  }
+  /* The Mosje in hand to put down first: one whose type the Energy at hand can pay, then the most HP. */
+  B.benchValue = function (s, p, c) {
+    const pl = s.players[p], sym = { Physical: 'P', Digital: 'D', Creative: 'C' }[E.def(c).type];
+    return E.def(c).hp / 10 + (pl.hand.some((e) => isEnergy(e) && E.energySym(e) === sym) ? 6 : 0);
+  };
 
   B.next = function (s, p) {
     const pl = s.players[p], opp = s.players[E.other(p)];
     const ans = B.answer(s, p);
     if (ans) return ans;
     if (!E.inMain(s, p)) return null;
-    // 1. A Knock Out attack
+    // 1. An attack that wins the game
     const att = B.bestAttack(s, p);
-    if (att && att.calc.ko) return attackAction(s, p, att);
-    // 2. Energy for the best attack
+    if (att && att.calc.ko && (pl.ko.length >= 2 || !opp.bench.length)) return attackAction(s, p, att);
+    // 2. Bench Mosjes, then Energy
+    const m = top(pl.hand.filter((c) => isMosje(c) && E.playInfo(s, p, c).ok), (c) => B.benchValue(s, p, c));
+    if (m) return { type: 'bench', uid: m.uid };
     const ap = attachPlan(s, p);
     if (ap) return ap;
-    // 3. Bench Mosjes
-    const m = pl.hand.find((c) => E.def(c).kind === 'mosje' && E.playInfo(s, p, c).ok);
-    if (m) return { type: 'bench', uid: m.uid };
+    // 3. A better Active
+    const rp = retreatPlan(s, p);
+    if (rp) return rp;
     // 4. A Place that helps
-    const place = pl.hand.find((c) => E.def(c).kind === 'place' && E.playInfo(s, p, c).ok && placeHelps(s, p, c));
-    if (place) return { type: 'place', uid: place.uid };
+    const place = top(pl.hand.filter((c) => E.def(c).kind === 'place' && E.playInfo(s, p, c).ok), (c) => B.placeGain(s, p, c));
+    if (place && B.placeGain(s, p, place) > 0) return { type: 'place', uid: place.uid };
     // 5. Piecies and abilities
     const pm = B.piecieMove(s, p);
     if (pm) return pm;
@@ -70,28 +70,18 @@
       if (!ab.ok) continue;
       if (ab.id === 'youri-speedrunner' && pl.deck.length > 6) return { type: 'ability', uid: ab.uid };
       if (ab.key && B.useAbility(s, p, ab)) return { type: 'ability', uid: ab.uid, key: ab.key };
-      if (ab.id === 'tuk-healing-spirit') {
-        const t = ab.targets.map((u) => E.findMos(s, u).mos).sort((a, b) => b.damage - a.damage)[0];
-        return { type: 'ability', uid: ab.uid, target: t.uid };
-      }
+      if (ab.id === 'tuk-healing-spirit') return { type: 'ability', uid: ab.uid, target: top(ab.targets, (u) => E.findMos(s, u).mos.damage) };
     }
-    // 6. Retreat a Mosje about to be Knocked Out
-    const ri = E.retreatInfo(s, p);
-    if (ri.ok && pl.active && opp.active && hpLeft(pl.active) <= 30) {
-      const t = pl.bench.slice().sort((a, b) => hpLeft(b) - hpLeft(a))[0];
-      if (hpLeft(t) > hpLeft(pl.active)) return { type: 'retreat', target: t.uid, pay: B.pickPayment(s, p, ri.cost, 'active') };
-    }
-    // 7. Attack, else end the turn
-    const best = B.bestAttack(s, p);
-    if (best) return attackAction(s, p, best);
+    // 6. Attack, else end the turn
+    if (att && B.attackValue(s, p, att) > -50) return attackAction(s, p, att);
     return { type: 'endTurn' };
   };
 
   function attackAction(s, p, x) {
     const opp = s.players[E.other(p)], pl = s.players[p];
     const a = { type: 'attack', index: x.index };
-    if (x.needs === 'oppBench' && opp.bench.length) a.target = opp.bench.slice().sort((m, n) => hpLeft(m) - hpLeft(n))[0].uid;
-    if (x.needs === 'ownBench' && pl.bench.length) a.target = pl.bench.slice().sort((m, n) => hpLeft(n) - hpLeft(m))[0].uid;
+    if (x.needs === 'oppBench' && opp.bench.length) a.target = top(opp.bench, (m) => -hpLeft(m)).uid;
+    if (x.needs === 'ownBench' && pl.bench.length) a.target = top(pl.bench, (m) => (x.atk.name === 'Muurtje Over' ? B.asActive(s, p, m) : hpLeft(m))).uid;
     if (x.needs === 'ownAny') a.target = E.mostHurtFirst(pl)[0].uid;
     return a;
   }
@@ -104,19 +94,28 @@
     if (ab.key === 'cless-teacher' || ab.key === 'punto-banco') return pl.hand.length >= 4 && pl.deck.length > 6;
     return true;   // Tezloezoe, Lucky Pull, Homeschool: free
   };
-  function placeHelps(s, p, c) {
-    const pl = s.players[p], opp = s.players[E.other(p)];
-    if (!pl.active) return false;
-    const t = E.def(pl.active).type;
-    if (pl.active.id === 'ming-natural' && !pl.placed) return true;   // Zwoele Ming Power +20
-    if (TYPE_PLACE[c.id]) return TYPE_PLACE[c.id] === t;
-    if (E.FRIEND_PLACE[c.id]) return E.isFriend(pl.active, E.FRIEND_PLACE[c.id].who);
-    const fr = E.GUARD_PLACE[c.id] || E.PLACE_FRIENDS[c.id];   // 9 Dec: Places for a friend
-    if (fr) return E.mosjesOf(pl).some((m) => E.isFriend(m, fr));
-    if (c.id === 'perron') return pl.active.damage > 0 || !s.place;
-    if (c.id === 'arcade') return t === 'Digital' || !s.place;
-    if (c.id === 'dooie-boel') return opp.hand.length >= 4 && !s.place;
-    if (c.id === 'zo-is-natuur') return pl.bench.some((m) => m.damage > 0) || !s.place;
-    return !s.place || pl.bench.some((m) => m.damage > 0);
+  /* What a Place does for one player, in damage. */
+  function placeFor(s, pl, id) {
+    const all = E.mosjesOf(pl), a = pl.active;
+    const per = (test, n) => all.reduce((v, m) => v + (test(m) ? (m === a ? n : n / 5) : 0), 0);
+    const fp = E.FRIEND_PLACE[id];
+    if (TYPE_PLACE[id]) return per((m) => E.def(m).type === TYPE_PLACE[id], E.TYPE_PLACE_N);
+    if (fp) return per((m) => E.isFriend(m, fp.who), fp.n);
+    if (E.GUARD_PLACE[id]) return per((m) => E.isFriend(m, E.GUARD_PLACE[id]), E.GUARD_N);
+    if (E.PLACE_FRIENDS[id]) return all.some((m) => E.isFriend(m, E.PLACE_FRIENDS[id])) ? 12 : 0;
+    if (id === 'bank-chilling') return pl.bench.reduce((v, m) => v + Math.min(30, m.damage) * 0.6, 0);
+    if (id === 'perron') return a ? Math.min(30, a.damage) * 0.7 : 0;
+    if (id === 'arcade') return a && E.def(a).type === 'Digital' ? 8 : 0;
+    return 0;
   }
+  /* What playing Place c gains over the Place in play: the good it does you, minus the good it does them. */
+  B.placeGain = function (s, p, c) {
+    const pl = s.players[p], opp = s.players[E.other(p)];
+    const net = (id) => placeFor(s, pl, id) - placeFor(s, opp, id);
+    let v = net(c.id) - (s.place ? net(s.place.id) : 0);
+    if (c.id === 'dooie-boel' && opp.hand.length >= 4 && !pl.hand.some((x) => E.def(x).kind === 'snelle')) v += 5;
+    if (!pl.placed && pl.active && pl.active.id === 'ming-natural' && E.canPayAttack(pl.active.energy, E.def(pl.active).attacks[1].cost)) v += 20;   // Zwoele Ming Power
+    if (E.mosjesOf(pl).some((m) => m.id === 'alyssa-fissa-fissa' && m.damage > 0)) v += 8;   // Fissa Fissa!
+    return v;
+  };
 })(globalThis.MosjesBot = globalThis.MosjesBot || {}, globalThis.MosjesEngine);

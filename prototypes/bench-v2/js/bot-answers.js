@@ -72,10 +72,10 @@
     const q = s.queue[0], pl = s.players[p];
     if (!q || q.player !== p) return null;
     if (q.type === 'chooseActive') {
-      const ms = pl.hand.filter((c) => E.def(c).kind === 'mosje').sort((a, b) => E.def(b).hp - E.def(a).hp);
-      return { type: 'chooseActive', uid: ms[0].uid };
+      const quick = (c) => (E.def(c).attacks.some((x) => E.canPayAttack(pl.hand.filter((e) => E.def(e).kind === 'energy').slice(0, 2), x.cost)) ? 3 : 0);
+      return { type: 'chooseActive', uid: B.top(pl.hand.filter((c) => E.def(c).kind === 'mosje'), (c) => B.benchValue(s, p, c) + quick(c)).uid };
     }
-    if (q.type === 'promote') return { type: 'promote', uid: pl.bench.slice().sort((a, b) => hpLeft(b) - hpLeft(a))[0].uid };
+    if (q.type === 'promote') return { type: 'promote', uid: B.top(pl.bench, (m) => B.asActive(s, p, m)).uid };
     if (q.type === 'react') return react(s, p);
     if (q.type === 'choose') return choose(s, p, q);
     if (q.type === 'reroll') {
