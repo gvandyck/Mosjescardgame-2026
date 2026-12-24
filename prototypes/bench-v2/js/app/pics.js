@@ -139,10 +139,15 @@
     return key ? friend(key, name, cls, look, IN_GAME) : html(look, name, cls);
   }
 
+  /* The desktop mat is wider than the art (1560 x 408 against 2800 x 816, Gandalf 24 Dec), so about 5% is cut off at the top and
+     at the bottom. These mats have something at the top that must stay whole (a moon, a head, horns, a neon sign): they keep the
+     top of the picture and lose the bottom tenth instead. css/battle-desk.css reads --mat-y; the phone board does not. */
+  const MAT_KEEP_TOP = ['mat-red-skyline', 'mat-red-tree', 'mat-eendjes', 'mat-leaf-dragon', 'mat-box', 'mat-dragon-waves', 'mat-preorder'];
+
   /* The attributes that put a seat's playmat under its side of the board, or ''. */
   function mat(i) {
-    const src = art(lookOf(i).mat);
-    return src ? ' data-mat style="--mat:url(\'' + new global.URL(url(src), global.document.baseURI).href + '\')"' : '';
+    const id = lookOf(i).mat, src = art(id);
+    return src ? ' data-mat style="--mat:url(\'' + new global.URL(url(src), global.document.baseURI).href + '\')' + (MAT_KEEP_TOP.indexOf(id) >= 0 ? ';--mat-y:0%' : '') + '"' : '';
   }
 
   /* Picture and name on the VS splash; side is 'you' or 'them'. */

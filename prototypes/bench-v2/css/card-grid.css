@@ -6,6 +6,7 @@
   padding: var(--pad); gap: 16px; }
 .cg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .cg-head h2 { margin: 0; }
+.cg-head h2 small { margin-left: .35em; font: inherit; color: var(--ui-faint); }
 .cg-grid { display: grid; grid-template-columns: repeat(var(--n), var(--cgw)); gap: var(--g); min-height: calc(var(--cgw) * 1.4); }
 .cg-card { display: block; padding: 0; border: 0; background: none; cursor: pointer; border-radius: calc(var(--cgw) * .0545); }
 .cg-card:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 3px; }

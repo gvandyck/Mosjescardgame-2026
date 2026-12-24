@@ -31,11 +31,12 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .frow .plab b { font-size: 15px; }
 .frow .plab.two { gap: 4px; }
 .frow .pile .tile.empty { font-size: 9px; letter-spacing: .02em; }
-.fpiles .pile.wel::after { content: ""; position: absolute; inset: -4px -17px -20px; }   /* a tap target 84 px wide */
+.fpiles button.pile::after { content: ""; position: absolute; inset: -4px -17px -20px; }   /* a tap target 84 px wide */
 @media (max-width: 374px) { .fplace { left: 4px; } }   /* 360 px phones: the Place stays clear of the Active */
 /* Lasting notes (Op Slot, Shhh popo komt!) under the turn bar. The line is always there, so a note never pushes the board. */
-.mid .notes { min-height: 16px; margin-top: -2px; display: flex; flex-direction: column; align-items: center; }
-.mid .notes .lasting { font: 700 11.5px/16px var(--font-body); color: var(--ui-boost); text-align: center; }
+.mid .notes { height: 16px; margin-top: -2px; display: flex; flex-direction: column; align-items: center; }   /* one line is kept free; a second note hangs in the gap above your Active. It never pushes the board. */
+.mid .notes .lasting { flex: none; font: 700 11.5px/12.5px var(--font-body); color: var(--ui-boost); text-align: center; white-space: nowrap; text-shadow: 0 1px 4px #000; }
+.mid .notes .lasting:only-child { margin-top: 2px; }
 .banner { justify-content: space-between; }
 .banner .bmain { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .banner .cancel { font: 700 13px/1 var(--font-head); padding: 8px 12px; border-radius: 10px; border: 0; background: rgba(13,11,20,.85); color: var(--ui-text); cursor: pointer; }

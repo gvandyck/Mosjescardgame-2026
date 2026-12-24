@@ -35,7 +35,10 @@
 
   /* Lasting notes about Places and Snelle (Op Slot, Shhh popo komt!). */
   function lastingNotes(s) {
-    const opSlot = s.players.filter((pl) => pl.noSnelleUntil >= s.turn).map((pl) => '<small class="lasting">Op Slot: ' + esc(pl.name) + ' can’t play Snelle</small>').join('');
+    const blocked = s.players.filter((pl) => pl.noSnelleUntil >= s.turn);
+    /* Both players at once: one line, so there are never more than two notes (the phone keeps room for two). */
+    const opSlot = blocked.length > 1 ? '<small class="lasting">Op Slot: nobody can play Snelle</small>'
+      : blocked.map((pl) => '<small class="lasting">Op Slot: ' + esc(pl.name) + ' can’t play Snelle</small>').join('');
     return ((s.lasting || []).filter((l) => l.id === 'shhh-popo').length ? '<small class="lasting">Shhh, popo komt!: no Places played or destroyed</small>' : '') + opSlot;
   }
 

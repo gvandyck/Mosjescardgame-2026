@@ -142,24 +142,26 @@ html[data-anim=off] #app.desk .tile.empty.target { animation: none; }
 
 /* ---------- Tilted playmats (docs/mats-and-levels/LAYOUT.md and HANDOFF.md, 22 Dec 2026) ----------
    The table and the two mats: px on the 1920 x 1080 stage. Only the mats tilt; cards, panels and the hand stay flat on top. */
-/* the table and the two mats, px on the 1920 x 1080 stage */
+/* the table and the two mats, px on the 1920 x 1080 stage. A mat is 1560 x 408 (wider than the board's row of slots, Gandalf 24 Dec);
+   the art is 2800 x 816, so cover cuts about 5% off the top and the bottom. --mat-y: a mat that keeps its top instead (js/app/pics.js). */
 .mats { position: absolute; inset: 70px 0 auto; height: 700px; perspective: 1700px; perspective-origin: 50% 30%; pointer-events: none; z-index: 0; }
 .mats .plane { position: absolute; left: 50%; top: 0; width: 1560px; height: 100%; margin-left: -780px; transform: rotateX(24deg); transform-origin: 50% 504px; }
 .mat { position: absolute; left: 0; right: 0; height: 408px; border-radius: 18px;
-  background: linear-gradient(115deg, rgba(8,6,14,.3), rgba(8,6,14,.55) 60%, rgba(8,6,14,.4)), var(--mat) 50% 50% / cover no-repeat;
+  background: linear-gradient(115deg, rgba(8,6,14,.3), rgba(8,6,14,.55) 60%, rgba(8,6,14,.4)), var(--mat) 50% var(--mat-y, 50%) / cover no-repeat;
   box-shadow: 0 8px 5px -1px #1d2030, 0 20px 18px -4px rgba(0,0,0,.85), 0 54px 60px -14px #000; }
 .mat.them { top: -65px; background: #08060e; }
 .mat.you { top: 374px; }
 /* the opponent's art faces them; the dark layer is turned back so the light comes from the same side */
 .mat.them::before { content: ""; position: absolute; inset: 0; border-radius: inherit; transform: rotate(180deg);
-  background: linear-gradient(295deg, rgba(8,6,14,.3), rgba(8,6,14,.55) 60%, rgba(8,6,14,.4)), var(--mat) 50% 50% / cover no-repeat; }
+  background: linear-gradient(295deg, rgba(8,6,14,.3), rgba(8,6,14,.55) 60%, rgba(8,6,14,.4)), var(--mat) 50% var(--mat-y, 50%) / cover no-repeat; }
 /* one soft shine */
 .mat::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
   background: linear-gradient(115deg, transparent 28%, rgba(255,255,255,.13) 38%, transparent 50%); }
 
 /* where the rows stand: the fixed spots above (Board) */
-#app.desk .dhand { bottom: -24px; }
-#app.desk .dcard:is(.lift, :focus-visible) { transform: translate(calc(-50% + var(--x)), -30px) rotate(0deg) scale(1.2174); }  /* the lifted card still ends 6 px above the screen edge */
+/* the hand starts at about y 808, just under your Active (533 to 807) and the labels under the Place and the Welloe pile (Gandalf, 24 Dec) */
+#app.desk .dhand { bottom: -30px; }
+#app.desk .dcard:is(.lift, :focus-visible) { transform: translate(calc(-50% + var(--x)), -36px) rotate(0deg) scale(1.2174); }  /* the lifted card still ends 6 px above the screen edge */
 
 /* blue is you, red is them: on the desktop board and on the phone board (#app only ever holds the battle board) */
 #app { --ui-them: var(--side-them);

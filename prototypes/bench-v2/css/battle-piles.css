@@ -13,7 +13,8 @@ button.pile { cursor: pointer; }
 .plab { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin: var(--plg, 7px) 0 0; display: flex; align-items: baseline; gap: 6px;
   white-space: nowrap; font: 800 11px/var(--pll, 16px) var(--font-head); letter-spacing: .12em; text-transform: uppercase; color: var(--ui-muted); text-shadow: 0 1px 4px #000; }
 .plab b { font: 800 16px/var(--pll, 16px) var(--font-head); letter-spacing: 0; color: var(--ui-text); }
-.plab.two { flex-direction: column; align-items: center; gap: 5px; line-height: 1; }
+.plab { height: var(--pll, 16px); }   /* exactly one line tall, whatever the two text sizes do to the baseline */
+.plab.two { flex-direction: column; align-items: center; gap: 5px; height: auto; line-height: 1; }
 .plab.two small { font: inherit; color: var(--ui-faint); }
 
 /* The second pile of a pair lies under the first one's label */
@@ -41,7 +42,7 @@ button.pile { cursor: pointer; }
 
 /* The Place card: exactly the size of a de Bank slot */
 .dplacecard { display: block; padding: 0; border: 0; background: none; cursor: pointer; border-radius: calc(var(--bw) * .0545); }
-.pile.wel:focus-visible, .dplacecard:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 3px; }
+button.pile:focus-visible, .dplacecard:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 3px; }
 
 /* A drawn card that is still flying from the deck (js/ui/fx-pile.js) */
 .handbtn.coming { visibility: hidden; }
