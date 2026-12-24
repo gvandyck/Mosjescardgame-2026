@@ -95,6 +95,22 @@ test('the pop-up is glass: the board behind it colours it, and there is no grey 
   await expect(page.locator('#layer .md-foot')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });
 
+/* Gandalf, 24 Dec: "a BIT hard to read, maybe add a blur on those too and increase the text size just a bit". */
+for (const [name, width, height] of [['desktop', 1920, 1080], ['laptop', 1366, 768], ['phone', 390, 844]]) {
+  test('every box blurs what is behind it and its text is easy to read: ' + name, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openJeffrey(page);
+    const boxes = await page.locator('#layer .md-now, #layer .md-grp').evaluateAll((els) => els.map((el) => ({
+      blur: getComputedStyle(el).backdropFilter, wide: el.scrollWidth > el.clientWidth + 1,
+      small: Math.min(...Array.from(el.querySelectorAll('p')).map((p) => parseFloat(getComputedStyle(p).fontSize))) })));
+    expect(boxes.length).toBeGreaterThanOrEqual(4);
+    for (const b of boxes) { expect(b.blur).toContain('blur('); expect(b.small).toBeGreaterThanOrEqual(15); expect(b.wide).toBe(false); }
+    // The pop-up itself must not be a blurred parent, or the boxes' own blur does nothing.
+    expect(await page.locator('#layer .panel.md').evaluate((el) => getComputedStyle(el).backdropFilter)).toBe('none');
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/mosje-boxes-' + name + '.png' });
+  });
+}
+
 /* 24 Dec: on a phone the attached cards lay on top of the HP and Energy boxes. Each part sits under the one before it; the body scrolls. */
 test('phone: card, HP, Energy, attached cards and effects never overlap, and the last effect can be scrolled to', async ({ page }) => {
   await openJeffrey(page);
