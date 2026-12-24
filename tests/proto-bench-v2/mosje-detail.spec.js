@@ -72,6 +72,58 @@ test.describe('Mosje detail, phone 390 wide', () => {
   });
 });
 
+/* Gandalf, 24 Dec: glossy glass instead of dark grey. The playmat's colour must really show through the empty part of the pop-up. */
+test('the pop-up is glass: the board behind it colours it, and there is no grey strip behind Close', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await openJeffrey(page);
+  await page.waitForTimeout(400);   // the fade-in is done
+  const box = await page.locator('#layer .panel.md').boundingBox();
+  const clip = { x: box.x + box.width * .55, y: box.y + box.height - 60, width: 40, height: 20 };
+  const mean = async (colour) => {
+    await page.evaluate((c) => { document.querySelector('#app').style.visibility = 'hidden'; document.head.insertAdjacentHTML('beforeend', '<style>body::before { background: ' + c + ' !important; }</style>'); }, colour);
+    const png = (await page.screenshot({ clip })).toString('base64');
+    return page.evaluate(async (b64) => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+      const c = document.createElement('canvas'); c.width = c.height = 1;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0, 1, 1);
+      return Array.from(x.getImageData(0, 0, 1, 1).data);
+    }, png);
+  };
+  const blue = await mean('#2050d0'), red = await mean('#d03020');
+  expect(blue[2] - blue[0]).toBeGreaterThan(20);
+  expect(red[0] - red[2]).toBeGreaterThan(20);
+  await expect(page.locator('#layer .md-foot')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+});
+
+/* Gandalf, 24 Dec: "a BIT hard to read, maybe add a blur on those too and increase the text size just a bit". */
+for (const [name, width, height] of [['desktop', 1920, 1080], ['laptop', 1366, 768], ['phone', 390, 844]]) {
+  test('every box blurs what is behind it and its text is easy to read: ' + name, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openJeffrey(page);
+    const boxes = await page.locator('#layer .md-now, #layer .md-grp').evaluateAll((els) => els.map((el) => ({
+      blur: getComputedStyle(el).backdropFilter, wide: el.scrollWidth > el.clientWidth + 1,
+      small: Math.min(...Array.from(el.querySelectorAll('p')).map((p) => parseFloat(getComputedStyle(p).fontSize))) })));
+    expect(boxes.length).toBeGreaterThanOrEqual(4);
+    for (const b of boxes) { expect(b.blur).toContain('blur('); expect(b.small).toBeGreaterThanOrEqual(15); expect(b.wide).toBe(false); }
+    // The pop-up itself must not be a blurred parent, or the boxes' own blur does nothing.
+    expect(await page.locator('#layer .panel.md').evaluate((el) => getComputedStyle(el).backdropFilter)).toBe('none');
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/mosje-boxes-' + name + '.png' });
+  });
+}
+
+/* 24 Dec: on a phone the attached cards lay on top of the HP and Energy boxes. Each part sits under the one before it; the body scrolls. */
+test('phone: card, HP, Energy, attached cards and effects never overlap, and the last effect can be scrolled to', async ({ page }) => {
+  await openJeffrey(page);
+  const parts = await page.locator('#layer .panel.md').evaluate((el) =>
+    ['.cardwrap', '.md-now:not(.en)', '.md-now.en', '.md-att', '.md-act'].map((q) => { const r = el.querySelector(q).getBoundingClientRect(); return [q, Math.round(r.top), Math.round(r.bottom)]; }));
+  for (let i = 1; i < parts.length; i++) expect(parts[i][1], parts[i][0] + ' starts below ' + parts[i - 1][0]).toBeGreaterThanOrEqual(parts[i - 1][2]);
+  const last = page.locator('#layer .md-grp').last();
+  await last.scrollIntoViewIfNeeded();
+  const end = await last.boundingBox(), foot = await page.locator('#layer .md-foot').boundingBox();
+  expect(end.y + end.height).toBeLessThanOrEqual(foot.y + 1);
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/mosje-detail-390-end.png' });
+});
+
 test('effects sort into Attacking, Moving, Taking damage, Other', async ({ page }) => {
   await page.goto(URL);
   const groups = await page.evaluate(() => {
