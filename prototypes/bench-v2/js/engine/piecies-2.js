@@ -14,7 +14,7 @@
       const ok = E.mosjesOf(s.players[p]).filter((m) => E.toolFits(m, inst) && E.toolCost(s, inst, m) <= en);
       if (!ok.length) return d.onlyFriend ? 'No ' + d.onlyFriend[0] + ' has room for it' : E.isPet(inst) ? 'No Mosje has room for a Pet' : d.onlyType ? 'No ' + d.onlyType + ' Mosje has room for it' : 'No Mosje has room for a tool';
       res.targets = ok.map((m) => m.uid);
-      res.costs = {};   // Terras Aad: the cost can depend on who gets it
+      res.costs = {};   // Jeffrey, The Strongman: the cost can depend on who gets it
       ok.forEach((m) => { res.costs[m.uid] = E.toolCost(s, inst, m); });
       return '';
     },

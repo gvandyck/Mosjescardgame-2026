@@ -170,7 +170,7 @@ describe('The bot pays an Energy for a tool that earns it back', () => {
     expect(t.types[t.types.length - 1]).toBe('attack');
   });
   it('keeps a small tool when the Energy does more on its Mosje', () => {
-    const t = turn(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']), bench: [mos('alyssa-bulldozer', ['P', 'P'])], hand: ['dumbbells'] }, target()));
+    const t = turn(board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']), bench: [mos('alyssa-bulldozer', ['P', 'P'])], hand: ['dumbbells'] }, target()));
     expect(t.played).toEqual([]);   // +20 HP against Alyssa's Charge! a turn later
   });
   it('MagicPrompt fetches the tool that fits its Mosjes', () => {

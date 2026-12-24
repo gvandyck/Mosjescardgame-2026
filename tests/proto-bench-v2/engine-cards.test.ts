@@ -256,7 +256,7 @@ describe('New Piecies', () => {
     expect(E.def('boxing-gloves')).toMatchObject({ kind: 'piecie', subtype: 'Tool · Gear', cost: 1, onlyType: 'Physical', number: 8 });
     const s = board({ active: mos('cless-grinder', ['D']), hand: ['boxing-gloves'] }, { active: mos('jeffrey-strongman') });
     expect(E.playInfo(s, 0, s.players[0].hand[0]).ok).toBe(false);   // Cless is Digital: no Physical Mosje to attach to
-    for (const [id, plus] of [['jeffrey-strongman', 30], ['gandoe-destroyer', 60], ['michelle-iron-tuk', 60]] as [string, number][]) {
+    for (const [id, plus] of [['parkour-west', 30], ['gandoe-destroyer', 60], ['michelle-iron-tuk', 60]] as [string, number][]) {
       let d = board({ active: mos(id, ['P', 'P', 'P', 'P']), hand: ['boxing-gloves'] }, { active: mos('jeffrey-strongman') });
       const base = E.attackInfo(d, 0)[0].calc.total;
       d = play(d, 'boxing-gloves', { target: d.players[0].active.uid, pay: [d.players[0].active.energy[3].uid] });   // cost 1
@@ -294,7 +294,7 @@ describe('New Piecies', () => {
   });
   it('Malibu Cola (6 Dec): a tool for any type; 19 Dec: +30 during your next 3 turns, only while the Mosje has damage on it', () => {
     expect(E.def('malibu-cola')).toMatchObject({ kind: 'piecie', cost: 1, number: 112 });   // 112 since 20 Dec (no empty numbers)
-    let s = board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['malibu-cola'] }, { active: mos('jeffrey-strongman') });
+    let s = board({ active: mos('parkour-west', ['P', 'P']), hand: ['malibu-cola'] }, { active: mos('jeffrey-strongman') });
     const base = E.attackInfo(s, 0)[0].calc.total;
     s = play(s, 'malibu-cola', { target: s.players[0].active.uid, pay: [s.players[0].active.energy[1].uid] });   // cost 1
     expect(s.players[0].active.tools[0].left).toBe(3);

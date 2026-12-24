@@ -102,7 +102,7 @@
       if (E.def(c).kind !== 'piecie') continue;
       const info = E.playInfo(s, p, c);
       if (!info.ok) continue;
-      const pay = B.pickPayment(s, p, info.cost, 'all');
+      const pay = B.pickPayment(s, p, info.cost, 'all');   // info.cost: the cheapest target
       // keep the Energy the Active needs for its attack
       if (info.cost && att) {
         const left = pl.active.energy.filter((e) => pay.indexOf(e.uid) < 0);

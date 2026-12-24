@@ -83,7 +83,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
   attack during the opponent's next turn). It doesn't carry over to later turns.
 
 ## 10. Abilities
-- **Jeffrey:** can hold 3 tools (always on).
+- **Jeffrey, The Strongman:** can hold 3 tools, and tools his player attaches to him cost 0 (24 Dec 2026).
 - **Michelle, Iron Tuk:** she and your Gandoes (DJ 80/20 too) take 10 less damage from attacks while she is in play, Active or on de Bank; two Iron Tuks still give 10, not 20 (19 Dec 2026). Her Ironman is a plain 50 since the kits of 24 Dec 2026.
 - **Alyssa:** while she has 50+ damage, Charge! does +40 (always on).
 - **Youri:** once during your turn, while he's on your Bench: draw 1 (a button on his tile).
