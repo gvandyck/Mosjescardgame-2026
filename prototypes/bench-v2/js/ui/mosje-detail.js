@@ -1,5 +1,5 @@
 /* Bench v2 Mosje detail: the inner layout of the battle inspect pop-up (design: artifact a9931ce4, project/Main.dc.html).
-   Generic: o = { m, attached, now, groups, count, btns, why }. sheets.js puts it in a .panel.md sheet.
+   Generic: o = { m, attached, now, groups, count, btns }. sheets.js puts it in a .panel.md sheet.
    Buttons carry the same data-do hooks as before (readCard, close, attack, retreat, ability). */
 (function (UI, E) {
   'use strict';
@@ -33,9 +33,8 @@
     const right = '<div class="md-right">' + (o.attached.length ? attachedRow(o) : '') +
       '<section class="md-act"><h2 class="md-lab">What’s active<span>' + o.count + ' effects</span></h2>' +
       '<div class="md-list">' + groupsHtml(o) + '</div></section></div>';
-    const why = o.why ? '<p class="md-why why"><b>Why not</b><span>' + esc(o.why) + '</span></p>' : '';
     return '<div class="md-main">' + left + right + '</div>' +
-      '<footer class="md-foot">' + why + '<div class="md-btns">' + o.btns +
+      '<footer class="md-foot"><div class="md-btns">' + o.btns +
       '<button class="btn ghost" data-do="close">Close</button></div></footer>';
   };
 })(window.UI, window.MosjesEngine);

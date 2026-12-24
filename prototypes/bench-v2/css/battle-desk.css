@@ -62,6 +62,7 @@
 .dat-t { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
 .dat-t b { font: 700 16px/1.15 var(--font-head); }
 .dat-t small { font: 600 12px/1.25 var(--font-body); opacity: .8; white-space: normal; }
+.btn:disabled .dat-t small { font-size: 13px; color: var(--ui-support); opacity: 1; }   /* why it is off */
 .dat-d { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font: 800 22px/1 var(--font-head); flex: none; }
 .dat-d em { font: 800 10px/1 var(--font-head); font-style: normal; letter-spacing: .1em; padding: 4px 6px; border-radius: 6px; background: var(--ui-danger); color: var(--ui-text); }
 

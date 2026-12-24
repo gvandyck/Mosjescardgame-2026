@@ -91,26 +91,22 @@
     const dmg = (c) => (c ? (c.total === null ? c.range[0] + (c.either ? '/' : '–') + c.range[1] : c.total) : '');
     const score = (x) => (x.calc ? (x.calc.total === null ? x.calc.range[1] / 2 : x.calc.total) : 0);
     const best = atks.filter((x) => x.ok).sort((a, b) => score(b) - score(a))[0];
-    const why = [];
-    const note = (label, reason) => { if (mine && reason && why.indexOf(label + ': ' + reason) < 0) why.push(label + ': ' + reason); };
+    /* A button that is off says why inside itself (Gandalf, 24 Dec); nothing while it isn't your turn. */
+    const off = (reason, cost) => (mine && reason ? UI.whyOff(reason, pl.active.energy, cost) : '');
     h += '<div class="acts">';
     atks.forEach((x) => {
-      if (!x.ok) note(x.atk.name, x.reason);
       const ko = x.calc && (x.calc.ko ? '<em>KO</em>' : x.calc.canKo ? '<em>KO?</em>' : '');
       h += '<button class="btn act' + (x === best ? ' primary' : '') + '" data-do="attack" data-i="' + x.index + '"' + (x.ok ? '' : ' disabled') + '>' +
-        '<span class="pips">' + UI.pips(x.atk.cost) + '</span><span>' + esc(x.atk.name) + '</span><b>' + dmg(x.calc) + '</b>' + (ko || '') + '</button>';
+        '<span class="pips">' + UI.pips(x.atk.cost) + '</span><span>' + esc(x.atk.name) + off(x.reason, x.atk.cost) + '</span><b>' + dmg(x.calc) + '</b>' + (ko || '') + '</button>';
     });
     const ri = E.retreatInfo(s, v);
     const rc = ri.ok ? ri.cost : E.def(pl.active).retreat;
-    if (!ri.ok) note('Retreat', ri.reason);
-    h += '<button class="btn ghost act" data-do="retreat"' + (ri.ok ? '' : ' disabled') + '>Retreat · ' + (ri.arcade ? 'free (Arcade)' : ri.circuit ? 'free (Circuit Zandvoort)' : rc) + '</button>';
+    h += '<button class="btn ghost act" data-do="retreat"' + (ri.ok ? '' : ' disabled') + '><span>Retreat · ' + (ri.arcade ? 'free (Arcade)' : ri.circuit ? 'free (Circuit Zandvoort)' : rc) + off(ri.reason) + '</span></button>';
     E.abilities(s, v).forEach((ab) => {
       const who = E.nm(ab), label = ab.short || 'draw 1';
-      h += '<button class="btn ghost act" data-do="ability" data-uid="' + ab.uid + '"' + (ab.key ? ' data-key="' + ab.key + '"' : '') + (ab.ok ? '' : ' disabled') + '>' + esc(who) + ': ' + esc(label) + '</button>';
-      if (!ab.ok) note(who, ab.reason);
+      h += '<button class="btn ghost act" data-do="ability" data-uid="' + ab.uid + '"' + (ab.key ? ' data-key="' + ab.key + '"' : '') + (ab.ok ? '' : ' disabled') + '><span>' + esc(who) + ': ' + esc(label) + off(ab.reason) + '</span></button>';
     });
     h += '</div>';
-    if (why.length) h += '<p class="hint">' + esc(why.join(' · ')) + '</p>';
     const shown = best || atks[atks.length - 1];
     if (shown && shown.calc && s.players[opp].active) {
       h += '<p class="math">' + esc(E.mathLine(shown.calc)).replace(/= (\S+)$/, '= <b>$1</b>') + ' vs ' +

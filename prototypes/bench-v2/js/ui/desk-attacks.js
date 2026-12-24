@@ -13,8 +13,7 @@
   const dmgOf = (c) => (c ? (c.total === null ? c.range[0] + (c.either ? '/' : '–') + c.range[1] : c.total) : '');
   function why(x, m) {
     if (x.reason !== 'Not enough Energy attached') return x.reason;
-    const short = x.atk.cost.length - m.energy.length;
-    return short > 0 ? short + ' Energy short' : 'Wrong Energy attached';
+    return UI.energyShort(m.energy, x.atk.cost);
   }
   /* Bench Mosjes can't attack: their attacks are shown greyed, with the damage they would do. */
   function benchInfo(s, m, foe) {
@@ -32,7 +31,7 @@
   UI.bestAttack = (list) => list.filter((x) => x.ok).sort((a, b) => score(b) - score(a))[0] || null;
   function attackBtn(x, m, best) {
     const c = x.calc, math = c && c.parts.length > 1 ? maths(c) : '';
-    const line = [math, x.ok ? '' : why(x, m)].filter(Boolean).join(' · ');
+    const line = x.ok ? math : why(x, m);   // off: only the reason, in a few words
     const ko = c && (c.ko ? '<em>KO</em>' : c.canKo ? '<em>KO?</em>' : '');
     return '<button class="btn dat' + (x === best ? ' primary' : '') + '" data-do="attack" data-i="' + x.index + '"' + (x.ok ? '' : ' disabled') + '>' +
       '<span class="pips">' + UI.pips(x.atk.cost) + '</span><span class="dat-t"><b>' + esc(x.atk.name) + '</b>' + (line ? '<small>' + esc(line) + '</small>' : '') + '</span>' +

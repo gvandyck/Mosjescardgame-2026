@@ -111,6 +111,7 @@ label.fld { display: flex; flex-direction: column; gap: 6px; font: 700 12px/1 va
 .tile.empty { cursor: default; }
 .act > span:not(.pips) { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .act small { white-space: normal; }
+.act:disabled small { font-size: 12px; color: var(--ui-support); opacity: 1; }   /* why it is off */
 .panel .label { margin: 4px 0 0; font: 800 12px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: var(--ui-muted); }
 .panel .facts { flex-direction: column; flex-wrap: nowrap; }
 .fact { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.06); font-size: 14px; line-height: 1.35; color: var(--ui-text); }

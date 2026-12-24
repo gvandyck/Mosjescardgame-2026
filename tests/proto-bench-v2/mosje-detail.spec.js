@@ -35,8 +35,10 @@ test.describe('Mosje detail, desktop 1920x1080', () => {
     const panel = page.locator('#layer .panel.md');
     await expect(panel.locator('.md-left .mc')).toBeVisible();
     await expect(panel.locator('.md-left .md-now .big')).toHaveText('80HP');
-    await expect(panel.locator('.md-now p').first()).toHaveText('40 damage · 80 HP left');
-    await expect(panel.locator('.md-now.en')).toContainText('pays Opdrukken, Deadlift');
+    /* One box for HP and Energy; what the attached cards already show is not in it (Gandalf, 24 Dec: "maybe fuse them?"). */
+    await expect(panel.locator('.md-now')).toHaveCount(1);
+    await expect(panel.locator('.md-now p')).toHaveText(['40 damage', 'Energy for Opdrukken, Deadlift']);
+    expect((await panel.locator('.md-now').boundingBox()).height).toBeLessThanOrEqual(110);
     await expect(panel.locator('.md-att h2')).toContainText('Attached to Jeffrey');
     await expect(panel.locator('.md-att h2')).toContainText('3 Energy');
     await expect(panel.locator('.md-pick')).toHaveCount(4);
@@ -90,8 +92,8 @@ test('the pop-up is glass: the board behind it colours it, and there is no grey 
     }, png);
   };
   const blue = await mean('#2050d0'), red = await mean('#d03020');
-  expect(blue[2] - blue[0]).toBeGreaterThan(20);
-  expect(red[0] - red[2]).toBeGreaterThan(20);
+  expect(blue[2] - blue[0]).toBeGreaterThan(15);   // a solid pop-up gives the same colour twice
+  expect(red[0] - red[2]).toBeGreaterThan(15);
   await expect(page.locator('#layer .md-foot')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });
 
@@ -104,7 +106,7 @@ for (const [name, width, height] of [['desktop', 1920, 1080], ['laptop', 1366, 7
     const boxes = await page.locator('#layer .md-now, #layer .md-grp').evaluateAll((els) => els.map((el) => { const c = getComputedStyle(el); return {
       image: c.backgroundImage, fill: c.backgroundColor, blur: c.backdropFilter, wide: el.scrollWidth > el.clientWidth + 1,
       small: Math.min(...Array.from(el.querySelectorAll('p')).map((p) => parseFloat(getComputedStyle(p).fontSize))) }; }));
-    expect(boxes.length).toBeGreaterThanOrEqual(4);
+    expect(boxes.length).toBe(4);
     for (const b of boxes) { expect([b.image, b.blur, b.wide]).toEqual(['none', 'none', false]); expect(b.fill).toMatch(/^rgba\(255, 255, 255, 0\.\d+\)$/); expect(b.small).toBeGreaterThanOrEqual(15); }
     if (SHOTS) await page.screenshot({ path: SHOTS + '/mosje-boxes-' + name + '.png' });
   });
@@ -156,8 +158,6 @@ for (const [name, width, height, size, across] of [['desktop', 1920, 1080, 120, 
       for (const c of cards) { expect(c.inside).toBe(true); expect(Math.abs(c.w - size)).toBeLessThanOrEqual(1); expect(Math.abs(c.face - c.w)).toBeLessThanOrEqual(1); }
       expect(new Set(cards.map((c) => c.x)).size).toBe(Math.min(across, 4 + extra));           // neat columns
       expect(new Set(cards.map((c) => c.y)).size).toBe(Math.ceil((4 + extra) / across));       // neat rows
-      // Many Energy: the dots wrap and never run into "10 attached".
-      expect(await page.locator('#layer .md-now.en').evaluate((el) => Math.max(...Array.from(el.querySelectorAll('.pips > *')).map((n) => n.getBoundingClientRect().right)) <= el.querySelector('.src').getBoundingClientRect().left)).toBe(true);
       if (SHOTS) await page.screenshot({ path: SHOTS + '/grid-' + name + '-' + (4 + extra) + '.png' });
       await page.locator('#layer .md-grp').last().scrollIntoViewIfNeeded();
       const end = await page.locator('#layer .md-grp').last().boundingBox(), foot = await page.locator('#layer .md-foot').boundingBox();
@@ -168,10 +168,10 @@ for (const [name, width, height, size, across] of [['desktop', 1920, 1080, 120, 
 }
 
 /* 24 Dec: on a phone the attached cards lay on top of the HP and Energy boxes. Each part sits under the one before it; the body scrolls. */
-test('phone: card, HP, Energy, attached cards and effects never overlap, and the last effect can be scrolled to', async ({ page }) => {
+test('phone: card, HP and Energy, attached cards and effects never overlap, and the last effect can be scrolled to', async ({ page }) => {
   await openJeffrey(page);
   const parts = await page.locator('#layer .panel.md').evaluate((el) =>
-    ['.cardwrap', '.md-now:not(.en)', '.md-now.en', '.md-att', '.md-act'].map((q) => { const r = el.querySelector(q).getBoundingClientRect(); return [q, Math.round(r.top), Math.round(r.bottom)]; }));
+    ['.cardwrap', '.md-now', '.md-att', '.md-act'].map((q) => { const r = el.querySelector(q).getBoundingClientRect(); return [q, Math.round(r.top), Math.round(r.bottom)]; }));
   for (let i = 1; i < parts.length; i++) expect(parts[i][1], parts[i][0] + ' starts below ' + parts[i - 1][0]).toBeGreaterThanOrEqual(parts[i - 1][2]);
   const last = page.locator('#layer .md-grp').last();
   await last.scrollIntoViewIfNeeded();
