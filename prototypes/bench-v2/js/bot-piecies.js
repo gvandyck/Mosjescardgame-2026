@@ -84,6 +84,26 @@
     }
   }
 
+  /* What a damage tool adds to an attack: [anyone, its friend]. */
+  const PLUS = { 'koksmes': [20, 40], 'boxing-gloves': [30, 60], 'yoke-pedals': [60, 90], 'racestuur': [0, 30] };
+  /* Is card c worth Energy that a Mosje needs? Only when it Knocks Out now (the card itself, or the attack with it).
+     Energy nobody needs is always fine (B.spare). Measured 24 Dec 2026: 12 cards did worse than a blank card before this. */
+  function worthEnergy(s, p, c, extra, att) {
+    const pl = s.players[p], opp = s.players[E.other(p)], t = extra.target && mos(s, extra.target);
+    const makesKo = (n) => !!att && att.calc.total !== null && !att.calc.ko && att.calc.total + n >= hpLeft(opp.active);
+    switch (c.id) {
+      case 'harde-didde': case 'dikke-jonko': case 'affoe': return true;
+      case 'kleine-taks': return hpLeft(t) <= 60;
+      case 'dikke-taks': return E.mosjesOf(opp).some((m) => hpLeft(m) <= E.DIKKE_TAKS_N);
+      case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N;
+      case 'super-saiyan-mos': return makesKo(60);
+      case 'dubbele-dosis': return !!att && !att.calc.ko && att.calc.canKo;
+      case 'pot-of-weed': return pl.hand.length <= 3;
+      case 'jantje-jantje': case 'roast-boekje': return false;
+      default: return !!PLUS[c.id] && t === pl.active && makesKo(PLUS[c.id][E.isFriend(t, HITS[c.id]) ? 1 : 0]);
+    }
+  }
+
   B.piecieMove = function (s, p) {
     const pl = s.players[p];
     const att = B.bestAttack(s, p);
@@ -100,6 +120,7 @@
       const extra = plan(s, p, c, info, att);
       if (!extra) continue;
       const paid = info.costs && extra.target ? B.pickPayment(s, p, info.costs[extra.target], 'all') : pay;   // Terras Aad
+      if (paid.length && !B.spare(s, p, paid) && !worthEnergy(s, p, c, extra, att)) continue;
       return Object.assign({ type: 'play', uid: c.uid, pay: paid }, extra);
     }
     return null;

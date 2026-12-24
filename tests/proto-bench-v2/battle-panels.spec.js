@@ -150,12 +150,12 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   });
 }
 
-test('Game over is glass, win or lose: the board is blurred behind it, and its boxes are glass too', async ({ page }) => {
+test('Game over is glass, win or lose: the board is blurred behind it, and its boxes are one flat light fill', async ({ page }) => {
   for (const kind of ['bot-win-many-worn', 'bot-loss']) {
     await openEnd(page, ENDS[kind]);
     const css = (sel, prop) => page.locator('#layer ' + sel).first().evaluate((el, p) => getComputedStyle(el)[p], prop);
     expect(await css('.panel.end', 'backdropFilter')).toContain('blur(24px)');
-    for (const box of ['.end-tile', '.wear-chips li']) expect(await css(box, 'backgroundImage')).toContain('linear-gradient');
+    for (const box of ['.end-tile', '.wear-chips li']) expect([await css(box, 'backgroundImage'), await css(box, 'backgroundColor')]).toEqual(['none', 'rgba(255, 255, 255, 0.12)']);
   }
 });
 

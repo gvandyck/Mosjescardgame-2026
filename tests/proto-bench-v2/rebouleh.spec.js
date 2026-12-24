@@ -36,6 +36,7 @@ test('Rebouleh: tap it, attack twice in one turn, then the Active can’t attack
     me.active.energy = d.attacks[0].cost.map((c, i) => ({ uid: 'en' + i, id: sym[c] || own }));
     me.hand.push({ uid: 'rb1', id: 'rebouleh' });
     opp.active.damage = 0; me.active.damage = 0;
+    E.mosjesOf(opp).forEach((m) => { m.energy = []; });   // the bot can't hit hard next turn: this test is about the sugar crash, so the hyper Mosje has to live through it
     UI.clearPopups(); UI.closeSheet(); UI.render(); UI.tick();
     return { p: s.current, turn: s.turn, uid: me.active.uid };
   });

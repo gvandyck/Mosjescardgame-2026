@@ -126,14 +126,14 @@
       attack: (el) => { UI.closeSheet(); UI.flow.attack(+el.dataset.i); },
       retreat: () => { UI.closeSheet(); UI.flow.retreat(); },
       ability: (el) => { UI.closeSheet(); UI.flow.ability(uid, el.dataset.key); }
-    }, { from: () => document.querySelector('#app [data-mos="' + uid + '"]'), quiet, center: true, cls: 'md' + (few ? ' few' : '') + (window.innerWidth < 1600 ? ' sm' : '') });
+    }, { from: () => document.querySelector('#app [data-mos="' + uid + '"]'), quiet, center: true, cls: 'md tone-' + tone + (few ? ' few' : '') + (window.innerWidth < 1600 ? ' sm' : '') });
   };
 
   /* Just a card, full size, with Back (or Close). */
   UI.readCard = function (id, back, from) {
     const spot = from || (() => document.querySelector('#app [data-do=inspectPlace] img') || document.querySelector('#app [data-do=inspectPlace]'));
     UI.openSheet('<div class="cardwrap">' + UI.holoCard(id) + '</div><div class="row"><button class="btn ghost" data-do="back">' + (back ? 'Back' : 'Close') + '</button></div>',
-      { back: () => window.MosjesInspect.close({ card: document.querySelector('#layer .cardwrap .holo-host'), from: spot, remove: back || UI.closeSheet, shade: !back }) }, { from: spot });
+      { back: () => window.MosjesInspect.close({ card: document.querySelector('#layer .cardwrap .holo-host'), from: spot, remove: back || UI.closeSheet, shade: !back }) }, { from: spot, cls: 'look' });
     if (back) UI.leaveCard = () => document.querySelector('#layer [data-do=back]').click();
   };
 
@@ -149,7 +149,7 @@
       btns = '<button class="btn primary" data-do="play">' + esc(label) + '</button>';
     } else if (s.phase === 'main' && !UI.watching()) h += '<p class="why">' + esc(info.reason) + '</p>';
     h += '<div class="row">' + btns + '<button class="btn ghost" data-do="close">Close</button></div>';
-    UI.openSheet(h, { play: () => { UI.closeSheet(); UI.flow.playHand(uid); } }, { from: () => document.querySelector('#app .handbtn[data-uid="' + uid + '"]') });
+    UI.openSheet(h, { play: () => { UI.closeSheet(); UI.flow.playHand(uid); } }, { from: () => document.querySelector('#app .handbtn[data-uid="' + uid + '"]'), cls: 'look' });
   };
 
   /* ---------- Paying (RULES.md §6) ---------- */

@@ -59,6 +59,36 @@ describe('The bot does not waste cards', () => {
   });
 });
 
+/* 24 Dec 2026: 12 cards did worse than a blank card in the bot's hands, all of them cards that cost Energy (tools/bot-lab/styles.cjs). */
+describe('The bot only pays Energy its Mosjes need for a card that Knocks Out', () => {
+  /* Alyssa needs both Energy for Charge!, Gandoe is one short of Lichten Uit: no Energy to spare. */
+  const mine = (hand: string[], more: string[] = []) => ({ active: mos('alyssa-bulldozer', ['P', 'P', ...more]), bench: [mos('gandoe-destroyer', ['P', 'P'])], hand });
+  const energy = (t: any) => E.energyCount(t.s.players[0]);
+
+  it('keeps the Energy instead of paying for a tool, Kleine Taks or Jantje Jantje...', () => {
+    ['koksmes', 'kleine-taks', 'jantje-jantje'].forEach((id) => {
+      const s = board(mine([id]), target());
+      s.players[1].hand = [{ uid: 'h1', id: 'jensen' }, { uid: 'h2', id: 'gym' }];
+      const t = turn(s);
+      expect(t.played, id).toEqual([]);
+      expect(energy(t), id).toBe(4);
+    });
+  });
+  it('pays with Energy nobody needs', () => {
+    const t = turn(board(mine(['koksmes'], ['P']), target()));
+    expect(t.played).toEqual(['koksmes']);
+    expect(t.s.players[0].active.energy).toHaveLength(2);
+  });
+  it('pays when the card Knocks Out: Kleine Taks on de Bank, or a tool that makes the attack enough', () => {
+    const taks = turn(board(mine(['kleine-taks']), { active: mos('jeffrey-strongman'), bench: [mos('coert-tech-savant', [], 50)] }));
+    expect(taks.played).toEqual(['kleine-taks']);
+    expect(taks.s.players[0].ko).toHaveLength(1);
+    const mes = turn(board(mine(['koksmes']), { active: mos('jeffrey-strongman', [], 60), bench: [mos('coert-tech-savant')] }));   // Charge! 40 + Koksmes 20 = the 60 HP left
+    expect(mes.played).toEqual(['koksmes']);
+    expect(mes.s.players[0].ko).toHaveLength(1);
+  });
+});
+
 describe('The bot picks the right attack', () => {
   it('takes the attack that keeps its Energy when both Knock Out', () => {
     const t = turn(board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']) }, { active: mos('jeffrey-strongman', [], 110), bench: [mos('coert-tech-savant')] }));
