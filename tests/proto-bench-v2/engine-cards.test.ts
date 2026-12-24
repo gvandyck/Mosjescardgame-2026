@@ -174,7 +174,7 @@ describe('New Mosjes', () => {
   });
   it('Tuk: her attack has a fixed damage and no die, and she has more HP', () => {
     const d = E.def({ id: TUK }), s = board({ active: mos(TUK, ['C', 'C'], 30) }, { active: mos('jeffrey-strongman') });
-    expect(d.hp).toBeGreaterThanOrEqual(110);
+    expect([d.hp, d.retreat, d.attacks[0].damage]).toEqual([120, 0, 30]);   // Gandalf, 24 Dec
     expect(d.attacks).toHaveLength(1);
     expect(typeof d.attacks[0].damage).toBe('number');
     const x = attack(s, 0);
