@@ -88,3 +88,32 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1920, height: 1080 
     });
   });
 }
+
+// Coert's phone (Gandalf, 24 Dec 2026: "text overlaps, maybe add a row"): two prices of 250.000 side by side ran into each other.
+for (const width of [360, 375, 390, 402, 430, 600, 1366, 1920]) {
+  test.describe('text fits at ' + width, () => {
+    test.use({ viewport: { width, height: 874 }, isMobile: width < 700, hasTouch: width < 700, deviceScaleFactor: 2 });
+    for (const mos of [2, 0]) {
+      test('every name and price stays inside its own tile' + (mos ? '' : ', without De Gouden Mos'), async ({ page }) => {
+        await seed(page, 'mat-cockpit', '');
+        await page.evaluate((mos) => {
+          const T = window.MosjesTrophies, real = T.view;   // two sets are ready for the dearest price, like on the phone
+          T.view = (me) => real(me).map((v) => (['set-binti', 'set-chris'].includes(v.id) ? { ...v, placed: 0, reached: Math.max(...window.MosjesSinks.flex.trophies.price.map((x, i) => i + 1)) } : v));
+          window.MosjesSave.changeMe((p) => { p.flex.mos = mos; p.flex.trophies = { packs: 3, graded: 1, collection: 2, toptier: 1, tycoon: 2, 'set-west': 3 }; });
+          window.Shell.go('home'); window.Shell.go('profile');
+        }, mos);
+        await expect(page.locator('#screen .cab-cell small')).not.toHaveCount(0);
+        const out = await page.locator('#screen .cab-cell:not(.empty)').evaluateAll((l) => l.flatMap((cell) => {
+          const c = cell.getBoundingClientRect();
+          return [...cell.children].filter((x) => { const r = document.createRange(); r.selectNodeContents(x); const b = r.getBoundingClientRect(); return b.left < c.left + 3 || b.right > c.right - 3 || b.bottom > c.bottom; }).map((x) => x.textContent);
+        }));
+        await shot(page, 'fit-' + width + '-' + mos);
+        expect(out).toEqual([]);
+        // full rows: no hole at the end
+        const [n, cols] = await page.locator('#screen .cab-grid').evaluate((g) => [[...g.children].filter((e) => getComputedStyle(e).display !== 'none').length, getComputedStyle(g).gridTemplateColumns.split(' ').length]);
+        expect(cols).toBe(width < 700 ? 3 : 4);
+        expect(n % cols).toBe(0);
+      });
+    }
+  });
+}

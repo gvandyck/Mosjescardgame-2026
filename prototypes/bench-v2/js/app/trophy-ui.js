@@ -1,5 +1,5 @@
 /* Bench v2: the Trofeeënkast on the Profile (design board 8): one sheet of glass over your playmat (24 Dec), De Gouden Mos
-   first and the trophies 4 across; a tap shows the three tiers and puts it in your cabinet; "All trophies" (a button above your slabs, js/app/case-ui.js) shows how far you are. A pale shape
+   first and the trophies 4 across (3 on a phone); a tap shows the three tiers and puts it in your cabinet; "All trophies" (a button above your slabs, js/app/case-ui.js) shows how far you are. A pale shape
    with its price (reached, not paid) is yours only; friends see placed ones. Rules: js/app/trophy-cabinet.js, numbered.js.
    MosjesCabinetUI.mount(slot, redraw) on your Profile; MosjesCabinetUI.friend(slot, flex) on a friend's; MosjesCabinetUI.all(redraw) = the list. */
 (function (g, Shell, Save) {
@@ -17,9 +17,10 @@
     const cls = 'cab-cell' + (tier ? '' : ' ghost');
     return tap ? '<button class="' + cls + '" data-tr="' + id + '">' + inner + '</button>' : '<div class="' + cls + '">' + inner + '</div>';
   };
-  /* Full rows of 4, so the cabinet is always tidy. */
-  const grid = (cells) => '<div class="cab-grid">' + cells.join('') +
-    '<span class="cab-cell empty" aria-hidden="true"></span>'.repeat(cells.length ? (4 - cells.length % 4) % 4 : 4) + '</div>';
+  /* Full rows, so the cabinet is always tidy: 4 across on a wide card, 3 on a phone (24 Dec: a price of 250.000 did not fit in
+     a quarter). css/screens/profile.css shows the empty spots of the size you see. */
+  const spots = (n, cols, cls) => ('<span class="cab-cell empty ' + cls + '" aria-hidden="true"></span>').repeat(n ? (cols - n % cols) % cols : cols);
+  const grid = (cells) => '<div class="cab-grid">' + cells.join('') + spots(cells.length, 4, 'wide') + spots(cells.length, 3, 'slim') + '</div>';
   /* mat = the banner of whose cabinet it is (a playmat), blurred behind the glass. An id only ever picks from our own list (MosjesPics.art). */
   function glow(mat) {
     const src = g.MosjesPics && g.MosjesPics.art(mat);
