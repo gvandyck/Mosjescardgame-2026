@@ -121,6 +121,28 @@
     E.movedUp(s, q, t);
   };
 
+  /* PLACE_DESTROY: the Place in play goes to its owner's discard pile. */
+  FX.destroyPlace = function (s, p) {
+    const old = s.place;
+    s.players[old.owner].discard.push({ uid: old.uid, id: old.id });
+    log(s, p, E.nm(old) + ' is destroyed.');
+    s.place = null;
+  };
+
+  /* Play Place c (already out of the hand or deck). PLACE_REPLACE: a Place still in play is destroyed first; who may do that:
+     E.mayReplacePlace (legal.js). It is this turn's Place for every card that asks. */
+  FX.putPlace = function (s, p, c) {
+    const pl = s.players[p];
+    if (s.place) FX.destroyPlace(s, p);
+    s.place = { uid: c.uid, id: c.id, owner: p };
+    pl.placed = true;
+    log(s, p, pl.name + ' plays the Place ' + E.nm(c) + '.');
+    E.mosjesOf(pl).filter((m) => m.id === 'alyssa-fissa-fissa').forEach((m) => {   // Alyssa, Fissa Fissa! (9 Dec)
+      const h = E.heal(m, 30);
+      if (h) log(s, p, 'Fissa Fissa!: ' + E.nm(m) + ' heals ' + h + '.');
+    });
+  };
+
   /* SCRY: look at the top n cards, 1 into your hand, the rest on the bottom (in the same order). topPick asks (kind: the
      question's name; false = an empty deck), topTake does it with the answer. They don't see which card. */
   FX.topPick = function (s, p, n, kind) {

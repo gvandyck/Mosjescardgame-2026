@@ -94,7 +94,7 @@
   };
   P['slecht-gezet'] = {
     check: (s) => (!s.place ? 'There is no Place in play' : E.placeLocked(s) ? 'Shhh, popo komt!: the Place can’t be destroyed now' : ''),
-    run(s, f) { s.players[s.place.owner].discard.push({ uid: s.place.uid, id: s.place.id }); log(s, f, E.nm(s.place) + ' is destroyed.'); s.place = null; }
+    run: (s, f) => E.FX.destroyPlace(s, f.p)
   };
   P['shhh-popo'] = {
     check: () => '',

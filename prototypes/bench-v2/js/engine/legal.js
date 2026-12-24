@@ -15,6 +15,10 @@
     && (!E.def(tool).onlyType || E.def(m).type === E.def(tool).onlyType) && E.friendFits(m, tool);
   E.placeLocked = (s) => (s.lasting || []).some((l) => l.id === 'shhh-popo');
 
+  /* PLACE_REPLACE: no Place replaces another (Gandalf, 24 Dec 2026), unless an effect says so. Ming, The Natural, while he is
+     your Active: 1 Place from your hand over the one in play, as your Place for this turn. */
+  E.mayReplacePlace = (s, p) => !!s.players[p].active && s.players[p].active.id === 'ming-natural';
+
   /* Info for playing a hand card. { ok, reason, cost, kind, targets, targetSide, energyFromHand } */
   E.playInfo = function (s, p, inst) {
     const pl = s.players[p], d = E.def(inst);
@@ -28,8 +32,9 @@
     }
     if (d.kind === 'place') {
       if (E.placeLocked(s)) return no('Shhh, popo komt!: nobody can play a Place right now');
-      if (s.place) return no(E.nm(s.place) + ' is still in play. Only one Place at a time');   // theirs or yours: no Place replaces another (Gandalf, 24 Dec)
-      return { ok: true, kind: 'place' };
+      if (!s.place) return { ok: true, kind: 'place' };
+      if (!E.mayReplacePlace(s, p)) return no(E.nm(s.place) + ' is still in play. Only one Place at a time');   // theirs or yours
+      return s.players[p].placed ? no('You already played a Place this turn') : { ok: true, kind: 'place', over: E.nm(s.place) };
     }
     if (d.kind === 'snelle') return no('Snelle are played on your opponent’s turn');
     const missing = E.playWithMissing(pl, inst);

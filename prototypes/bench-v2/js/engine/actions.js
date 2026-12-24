@@ -82,14 +82,7 @@
     const inst = E.handCard(pl, a.uid);
     const info = inst && E.playInfo(s, p, inst);
     if (!info || !info.ok || info.kind !== 'place') throw new Error(info ? info.reason : 'No such card');
-    const c = E.takeFromHand(pl, a.uid);
-    s.place = { uid: c.uid, id: c.id, owner: p };
-    pl.placed = true;
-    E.log(s, pl.name + ' plays the Place ' + E.nm(c) + '.', { p });
-    E.mosjesOf(pl).filter((m) => m.id === 'alyssa-fissa-fissa').forEach((m) => {   // Alyssa, Fissa Fissa! (9 Dec)
-      const h = E.heal(m, 30);
-      if (h) E.log(s, 'Fissa Fissa!: ' + E.nm(m) + ' heals ' + h + '.', { p });
-    });
+    E.FX.putPlace(s, p, E.takeFromHand(pl, a.uid));
   };
 
   H.play = function (s, a) {

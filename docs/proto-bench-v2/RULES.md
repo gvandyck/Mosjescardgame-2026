@@ -25,7 +25,7 @@ Knock Out **3** of your opponent's Mosjes. You also win if your opponent's Activ
    - **Attach 1 Energy** from your hand to one of your Mosjes (Active or Bench). Once per turn.
    - **Bench Mosjes** from your hand (free), as long as there's room.
    - **Play Piecies**: pay the cost (section 6), do the effect, discard the card. Tools stay attached.
-   - **Play 1 Place** (free). Only while no Place is in play: not over your opponent's Place and not over your own, unless the new Place's own effect says it replaces one (Gandalf, 24 Dec 2026; no card says that yet). A Place stays until a card destroys it (Slecht Gezet); it then goes to its owner's discard pile.
+   - **Play 1 Place** (free). Only while no Place is in play: not over your opponent's Place and not over your own, unless an effect says you may (Gandalf, 24 Dec 2026): Ming, The Natural while he is your Active. That is still your 1 Place for the turn, and the old Place is destroyed first. A Place stays until a card destroys it (Slecht Gezet, or such an effect); it then goes to its owner's discard pile. While Shhh, popo komt! works, no effect can do this.
    - **Retreat** once: discard Energy from your Active equal to its Retreat cost, then switch it with one of your Mosjes on de Bank. Damage and tools stay on both.
    - Use **Abilities**.
 3. **Attack** with your Active (optional). **Attacking ends your turn.**

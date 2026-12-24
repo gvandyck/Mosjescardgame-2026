@@ -2,7 +2,7 @@
 
 **One row per effect in the live game.** Every card, attack and ability that does the same thing is listed on the same row, so we can see which cards share an effect and code each effect once.
 
-- Up to date with the live cards since the kits of 24 Dec 2026: 149 cards, 41 effects. The old text of every changed card: `kits-24-dec-old-cards.json`.
+- Up to date with the live cards since the kits of 24 Dec 2026: 149 cards, 42 effects. The old text of every changed card: `kits-24-dec-old-cards.json`.
 - It has the same shape as the older list for the Obby 2.0 game, `docs/obby-2.0/effect-library.md`. That one is about MP and Quests and does not fit Bench v2. The Bench Wording List of 1 Dec is not in the repository.
 - The column "Waiting" names the new cards of `KITS-PLAN-24-dec-2026.md` that are not built (Gandalf, 24 Dec: no new cards this round).
 
@@ -87,7 +87,8 @@
 | `COPY` | Its effect happens twice. / You get the same. | **Snelle:** Dubbele Temmings, Gevalletje Klakkeloos | 2 |  | sets-snelle.js |  |
 | `TOOL_DESTROY` | Destroy 1 tool attached to it. | **Piecie:** Bong Hit Demolition | 1 |  | piecies-2.js |  |
 | `TOOL_MOVE` | Move 1 tool attached to it to one of your Mosjes. | **Piecie:** De Belt | 1 |  | piecies-2.js |  |
-| `PLACE_DESTROY` | Destroy the Place in play. | **Piecie:** Slecht Gezet | 1 |  | piecies.js |  |
+| `PLACE_DESTROY` | Destroy the Place in play. | **Piecie:** Slecht Gezet | 1 |  | effects-lib.js |  |
+| `PLACE_REPLACE` | You may play a Place while a Place is in play. Destroy that Place first. | **Ability:** Ming, The Natural | 1 |  | legal.js, effects-lib.js |  |
 
 ## One word per action
 
