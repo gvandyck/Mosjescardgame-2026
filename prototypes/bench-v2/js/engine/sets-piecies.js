@@ -8,30 +8,13 @@
   const draws = (s, f, n) => { const got = E.draw(s, f.p, n); log(s, f, s.players[f.p].name + ' draws ' + got + '.'); };
   const deckOk = (s, p) => (s.players[p].deck.length ? '' : 'Your deck is empty');
 
-  /* Search the deck for a card (MagicPrompt: a tool; Zwoele Ming Power: a Place), show it, into the hand, shuffle. */
-  const search = (kind, label, test) => ({
-    check: deckOk,
-    run(s, f) {
-      const ok = s.players[f.p].deck.filter(test);
-      if (!ok.length) { log(s, f, label + ': no ' + kind + ' in the deck.'); E.shuffleDeck(s, f.p); return; }
-      f.stage = 'chosen'; E.ask(s, f.p, f.card.id, { options: ok.map((c) => c.uid), from: 'deck' });
-    },
-    after(s, f) {
-      const pl = s.players[f.p], c = pl.deck.splice(pl.deck.findIndex((x) => x.uid === f.choice), 1)[0];
-      pl.hand.push(c); E.shuffleDeck(s, f.p);
-      log(s, f, label + ' finds ' + E.full(c) + ' and puts it into the hand.');
-    }
-  });
-  P['magicprompt'] = search('tool', 'MagicPrompt', E.isTool);
-  P['zwoele-ming-power'] = search('Place', 'Zwoele Ming Power', (c) => E.def(c).kind === 'place');
+  /* TUTOR (effects-lib.js): the question has the card's own id. */
+  P['magicprompt'] = E.FX.searchPiecie({ from: 'MagicPrompt', what: 'tool', kind: 'magicprompt', test: E.isTool });
+  P['zwoele-ming-power'] = E.FX.searchPiecie({ from: 'Zwoele Ming Power', what: 'Place', kind: 'zwoele-ming-power', test: (c) => E.def(c).kind === 'place' });
 
   P['roast-boekje'] = {
     check: (s, p) => (opp(s, p).hand.length ? '' : 'Your opponent has no cards in hand'),
-    run(s, f) {
-      const o = opp(s, f.p), c = o.hand.splice(Math.floor(E.rand(s) * o.hand.length), 1)[0];
-      o.discard.push(c);
-      log(s, f, 'Roast-boekje: ' + o.name + ' discards ' + E.nm(c) + ' (random).');
-    }
+    run(s, f) { E.FX.discardRandom(s, f.p, 1, 'Roast-boekje'); }
   };
   P['night-vision'] = {
     check: (s, p) => (opp(s, p).hand.length ? '' : 'Your opponent has no cards in hand'),
@@ -63,8 +46,8 @@
      the next stage from the deck (the search above, filtered to one card name). Straffoe, the last bit: a die (like Kan het?!). */
   const own = (s, p) => E.mosjesOf(s.players[p]);
   const tgt = (s, f) => { const x = E.findMos(s, f.a.target); return x && x.mos; };
-  const healThenFetch = (label, n, next, nextName) => {
-    const fetch = search(nextName, label, (c) => c.id === next);
+  const healThenFetch = (id, label, n, next, nextName) => {
+    const fetch = E.FX.searchPiecie({ from: label, what: nextName, kind: id, test: (c) => c.id === next });
     return {
       check(s, p, res) { res.targets = own(s, p).map((m) => m.uid); return ''; },
       run(s, f) {
@@ -75,8 +58,8 @@
       after: fetch.after
     };
   };
-  P['dikke-jonko'] = healThenFetch('Dikke Jonko', 40, 'affoe', 'Affoe');
-  P['affoe'] = healThenFetch('Affoe', 20, 'straffoe', 'Straffoe');
+  P['dikke-jonko'] = healThenFetch('dikke-jonko', 'Dikke Jonko', 40, 'affoe', 'Affoe');
+  P['affoe'] = healThenFetch('affoe', 'Affoe', 20, 'straffoe', 'Straffoe');
   P['straffoe'] = {
     check(s, p, res) { if (!s.players[p].active) return 'No Active'; res.targets = own(s, p).map((m) => m.uid); return ''; },
     run(s, f) { f.stage = 'kanhet'; E.rollDice(s, 1, 4, 'Straffoe'); },
@@ -88,17 +71,10 @@
   };
 
   /* Minimap: the top 3 back in the order picked (first pick = the new top card), like Stepchart (Widestance). */
-  function order(s, f) {
-    const pl = s.players[f.p], left = f.top.filter((u) => f.order.indexOf(u) < 0);
-    if (left.length > 1) { f.stage = 'chosen'; E.ask(s, f.p, f.order.length ? 'minimap2' : 'minimap', { options: left, from: 'deck' }); return; }
-    const all = f.order.concat(left), cards = all.map((u) => pl.deck.find((c) => c.uid === u));
-    pl.deck.splice(0, all.length);
-    pl.deck.unshift.apply(pl.deck, cards);
-    log(s, f, 'Minimap: ' + pl.name + ' puts the top ' + all.length + ' cards back in a new order.');
-  }
+  const reorder = (s, f) => { if (E.FX.reorderTop(s, f.p, f, 'Minimap', 'minimap')) f.stage = 'chosen'; };
   P['minimap'] = {
     check: (s, p) => (s.players[p].deck.length >= 2 ? '' : 'Fewer than 2 cards in your deck'),
-    run(s, f) { f.top = s.players[f.p].deck.slice(0, 3).map((c) => c.uid); f.order = []; order(s, f); },
-    after(s, f) { f.order.push(f.choice); order(s, f); }
+    run(s, f) { f.top = null; reorder(s, f); },
+    after: reorder
   };
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

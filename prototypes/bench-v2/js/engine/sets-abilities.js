@@ -3,7 +3,7 @@
    s.flow kind 'ability' (E.FLOWS); Turblow's search as kind 'turblow'. */
 (function (E) {
   'use strict';
-  const draws = (s, p, n, from) => { const got = E.draw(s, p, n); E.log(s, from + ': ' + s.players[p].name + ' draws ' + got + '.', { p }); };
+  const draws = E.FX.draw;
   const friends = (pl, who) => E.mosjesOf(pl).filter((m) => E.isFriend(m, who));
   const hasTool = (m, id) => m.tools.some((t) => t.id === id);
   const isBasic = (c) => E.def(c).kind === 'energy' && E.def(c).energy === 'basic';
@@ -22,6 +22,8 @@
         m.tezOn === s.turn ? 'Already used this turn' : !pl.discard.some(isBasic) ? 'No Basic Energy in your discard pile' : '');
       if (m.id === 'cless-teacher') add(m, 'cless-teacher', 'Use ability: discard 1, draw 1', 'discard 1, draw 1', m.abilityOn === s.turn ? 'Already used this turn' : !pl.hand.length ? 'No cards in your hand' : '');
       if (m.id === 'coert-kasteluck') add(m, 'lucky-pull', 'Use ability: Lucky Pull', 'Lucky Pull', m.abilityOn === s.turn ? 'Already used this turn' : !pl.deck.length ? 'Your deck is empty' : '');
+      const own = E.MOSJE_ABILITY[m.id];   // mosje-abilities.js
+      if (own) add(m, own.key, 'Use ability: ' + own.name, own.name, m.abilityOn === s.turn ? 'Already used this turn' : own.why(s, p, m));
     });
     const jef = friends(pl, ['Jeffrey'])[0], cless = friends(pl, ['Cless'])[0];
     if (E.placeIs(s, 'punto-banco') && jef) add(jef, 'punto-banco', 'Punto Banco: discard 1, draw 1', 'Punto Banco', pl.puntoOn === s.turn ? 'Already used this turn' : !pl.hand.length ? 'No cards in your hand' : '');
@@ -37,11 +39,7 @@
   const mosOf = (s, info) => E.findMos(s, info.uid).mos;
   E.ABILITY_RUN = {
     dancepad(s, p, info) { mosOf(s, info).padOn = s.turn; draws(s, p, 1, 'Dancepad'); },
-    tezloezoe(s, p, info) {
-      const pl = s.players[p], m = mosOf(s, info), en = pl.discard.splice(pl.discard.findIndex(isBasic), 1)[0];
-      m.tezOn = s.turn; m.energy.push(en);
-      E.log(s, 'Tezloezoe: ' + E.nm(en) + ' from the discard pile onto ' + E.nm(m) + '.', { p });
-    },
+    tezloezoe(s, p, info) { const m = mosOf(s, info); m.tezOn = s.turn; E.FX.energyBack(s, p, m, 'Tezloezoe'); },
     'cless-teacher'(s, p, info) { mosOf(s, info).abilityOn = s.turn; ask(s, p, 'cless-teacher', mosOf(s, info), 'teacher', { options: s.players[p].hand.map((c) => c.uid), from: 'ownHand', optional: true }); },
     'punto-banco'(s, p) { s.players[p].puntoOn = s.turn; ask(s, p, 'punto-banco', s.place, 'punto', { options: s.players[p].hand.map((c) => c.uid), from: 'ownHand', optional: true }); },
     'lucky-pull'(s, p, info) {

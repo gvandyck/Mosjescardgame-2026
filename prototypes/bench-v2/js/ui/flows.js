@@ -81,8 +81,7 @@
     F.pick('Kattenknuffel: who heals?', ab.targets, (t) => UI.dispatch({ type: 'ability', uid: ab.uid, target: t }));
   };
 
-  const BENCH_PROMPT = { 'Binti Brandt': 'pick their Mosje on de Bank (5 damage)', 'Headshot': 'pick their Mosje on de Bank (30 damage)',
-    'Aloha Tech Support': 'pick a Mosje on de Bank for the Energy', 'Muurtje Over': 'who switches in?', 'Flank': 'pick their Mosje on de Bank (10 damage)' };
+  const BENCH_PROMPT = { 'Aloha Tech Support': 'pick a Mosje on de Bank for the Energy', 'Muurtje Over': 'who switches in?' };
   F.attack = function (index) {
     const s = UI.st.g, v = UI.st.viewer, x = E.attackInfo(s, v)[index];
     if (!x || !x.ok) { UI.toast(x ? x.reason : 'No attack'); return; }
@@ -92,7 +91,7 @@
       return UI.dispatch({ type: 'attack', index, target: hurt.length ? hurt[0].uid : undefined });
     }
     const bench = x.needs === 'oppBench' ? s.players[E.other(v)].bench : x.needs === 'ownBench' ? s.players[v].bench : [];
-    if (bench.length > 1) return F.pick(x.atk.name + ': ' + ((x.atk.name === 'Headshot' ? 'pick their Mosje on de Bank (' + E.headshotN(s, v) + ' damage)' : BENCH_PROMPT[x.atk.name]) || 'Rugbybal: pick their Mosje on de Bank (10 damage)'), bench.map((m) => m.uid), (t) => UI.dispatch({ type: 'attack', index, target: t }));
+    if (bench.length > 1) return F.pick(x.atk.name + ': ' + ((E.BENCH_HIT[x.atk.name] ? 'pick their Mosje on de Bank (' + E.BENCH_HIT[x.atk.name](s, v) + ' damage)' : BENCH_PROMPT[x.atk.name]) || 'Rugbybal: pick their Mosje on de Bank (30 damage)'), bench.map((m) => m.uid), (t) => UI.dispatch({ type: 'attack', index, target: t }));
     UI.dispatch({ type: 'attack', index, target: bench.length ? bench[0].uid : undefined });
   };
 })(window.UI, window.MosjesEngine);

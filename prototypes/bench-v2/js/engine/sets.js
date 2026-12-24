@@ -4,7 +4,7 @@
 (function (E) {
   'use strict';
   const has = (m, id) => m.tools.filter((t) => t.id === id).length;
-  const draws = (s, p, n, from) => { const got = E.draw(s, p, n); E.log(s, from + ': ' + s.players[p].name + ' draws ' + got + '.', { p }); };
+  const draws = E.FX.draw;
 
   /* "Attach to a Gandoe" (tools, Special Energy: onlyFriend) and "Play only with a Gandoe in play" (playWith: every friend listed). */
   E.friendFits = (m, inst) => { const only = E.def(inst).onlyFriend; return !only || E.isFriend(m, only); };

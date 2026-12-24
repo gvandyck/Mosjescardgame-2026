@@ -11,7 +11,7 @@
   /* ---- What an attack is worth ---- */
   /* On top of its damage: a guess for attacks that draw, search or do something else. */
   const EXTRA = { 'Checklist': 25, 'Beatje Maken': 25, 'Even Prepjes': 20, 'Scroll Gokken': 15, 'Grinden': 10, 'Bluf': 5,
-    'Sleuteltje Bijmaken': 20, 'Op Slot': 10, 'Stepchart (Widestance)': 10, 'Overhoren': 12, 'Pakje Openen': 25, 'Flank': 10 };
+    'Sleuteltje Bijmaken': 20, 'Op Slot': 10, 'Stepchart (Widestance)': 10, 'Overhoren': 12, 'Pakje Openen': 25 };
   const DRAWS = ['Checklist', 'Beatje Maken', 'Pakje Openen'], SELF = { 'Charge!': 10, 'Tot De Ochtend': 10 };
   const COSTLY = ['Vol Gas', 'Lichten Uit', 'Hoogste Level', 'Bossen'];   // these discard 1 Energy
   const FACT = [1, 1, 2, 6, 24, 120];
@@ -46,8 +46,8 @@
   function worth(s, p, m, index) {
     const pl = s.players[p], opp = s.players[E.other(p)], atk = E.def(m).attacks[index], o = outlook(s, p, m, opp.active, index);
     let v = o.dmg + KO * o.ko + (EXTRA[E.attackKey(E.def(m), atk)] || 0);
-    if (atk.name === 'Headshot' && opp.bench.length && !E.placeIs(s, 'zo-is-natuur')) {
-      const n = E.headshotN(s, p);
+    if (E.BENCH_HIT[atk.name] && opp.bench.length && !E.placeIs(s, 'zo-is-natuur')) {
+      const n = E.BENCH_HIT[atk.name](s, p);
       v += n + (opp.bench.some((b) => hpLeft(b) <= n) ? KO : 0);
     }
     if (DRAWS.indexOf(atk.name) >= 0 && pl.hand.length > 6) v -= 20;

@@ -4,7 +4,7 @@
   'use strict';
   const T = E.TRIGGERS, S = E.SNELLE;
   const hasFriend = (pl, who) => E.mosjesOf(pl).some((m) => E.isFriend(m, who));
-  const draws = (s, p, n, from) => { const got = E.draw(s, p, n); E.log(s, from + ': ' + s.players[p].name + ' draws ' + got + '.', { p }); };
+  const draws = E.FX.draw;
   const healActive = (s, p, n, from) => {
     const m = s.players[p].active;
     if (m) E.log(s, from + ': ' + E.nm(m) + ' heals ' + E.heal(m, n) + '.', { p });
