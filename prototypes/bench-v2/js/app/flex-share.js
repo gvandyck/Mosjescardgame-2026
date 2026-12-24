@@ -49,11 +49,14 @@
   }
 
   /* Write a document that carries your look (also js/app/autobattle-pool.js). The online database can be behind the game: when it
-     refuses your banner, friends see the playmat you use there; the picture of a playmat, your letter. The rest of the document
+     refuses a new frame, friends see your picture without it; your banner, friends see the playmat you use there; the picture of a playmat, your letter. The rest of the document
      still goes through. */
   async function putLook(ref, d, opts) {
     const set = Save.cloud.api().fs.setDoc;
     try { await set(ref, d, opts || {}); } catch (e) {
+      if (e && e.code === 'permission-denied' && d.frame && !/^frame-(holo|confetti|wavey)$/.test(d.frame)) {
+        return putLook(ref, Object.assign({}, d, { frame: '' }), opts);
+      }
       if (e && e.code === 'permission-denied' && d.banner) {
         const rest = Object.assign({}, d); delete rest.banner;
         return putLook(ref, rest, opts);

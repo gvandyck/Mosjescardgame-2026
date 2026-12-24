@@ -144,7 +144,14 @@
         /* Gandalf, 8 Dec: the weekly foils are frames around your own picture, not pictures of their own. */
         'frame-holo': frame('Holo', 'holo'),
         'frame-confetti': frame('Confetti', 'confetti'),
-        'frame-wavey': frame('Wavey', 'wavey')
+        'frame-wavey': frame('Wavey', 'wavey'),
+        /* Gandalf, 24 Dec: "add all of them!" (css/frames.css). */
+        'frame-lightning': frame('Lightning', 'lightning'),
+        'frame-smoke': frame('Smoke', 'smoke'),
+        'frame-gold': frame('Liquid gold', 'gold'),
+        'frame-frost': frame('Frost', 'frost'),
+        'frame-glitch': frame('Glitch', 'glitch'),
+        'frame-orbit': frame('Orbit', 'orbit')
       },
       /* Bought before the playmat went to the level track (Gandalf, 22 Dec): whoever bought it gets the coins back once they reach
          the level. Only a bought one: a playmat given with your level (grant) has no refund. flex-shop.js refund(). */

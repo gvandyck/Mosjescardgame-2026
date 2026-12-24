@@ -1,0 +1,58 @@
+/* Bench v2: six more rented frames (Gandalf, 24 Dec 2026: "add all of them!"), after css/pics.css and by its rules: light and
+   fill, only transform and opacity move, sizes from --a. With animations off each one stands still in its full look.
+   Pictures: img/frames, drawn by docs/proto-bench-v2/frames/make-frames.py. */
+:root { --av-smoke: #ddd3f2; --av-orbit: #7fe9ff; --av-orbit-2: #a98bff; }
+html[data-theme=light] { --av-smoke: #6d6388; --av-orbit: #1597c4; --av-orbit-2: #7d55e6; }
+
+/* Lightning: two sets of arcs strike along the edge in turn, never the same way twice in a row (they mirror while dark). */
+.av.fr-lightning { overflow: visible; box-shadow: 0 0 calc(var(--a) * .16) #5b7bff8c; }
+.av.fr-lightning::before, .av.fr-lightning::after { content: ""; position: absolute; inset: -18%; z-index: 1; background: url("../img/frames/bolt-a.svg") 0 0 / 100% 100% no-repeat; animation: av-bolt 2.6s linear infinite; }
+.av.fr-lightning::after { background-image: url("../img/frames/bolt-b.svg"); animation: av-bolt 2.1s linear -1.2s infinite; }
+@keyframes av-bolt {
+  0% { opacity: 0; transform: none; } 2% { opacity: 1; } 6% { opacity: .3; } 9% { opacity: 1; } 15% { opacity: .75; } 24% { opacity: 0; transform: none; }
+  25% { opacity: 0; transform: rotate(180deg); } 38% { opacity: 0; } 40% { opacity: 1; } 47% { opacity: .55; } 50% { opacity: .95; } 60% { opacity: 0; transform: rotate(180deg); }
+  61% { opacity: 0; transform: scaleX(-1); } 72% { opacity: 0; } 74% { opacity: 1; } 78% { opacity: .25; } 81% { opacity: 1; } 95% { opacity: 0; transform: scaleX(-1); } 100% { opacity: 0; transform: scaleX(-1); } }
+
+/* Smoke: two rings of wisps turn against each other, one behind the picture and a thin one over its edge. */
+.av.fr-smoke { overflow: visible; }
+.av.fr-smoke::before, .av.fr-smoke::after { content: ""; position: absolute; inset: -25%; z-index: -1; background: var(--av-smoke);
+  -webkit-mask: url("../img/frames/smoke-a.webp") 0 0 / 100% 100% no-repeat; mask: url("../img/frames/smoke-a.webp") 0 0 / 100% 100% no-repeat; animation: av-smoke 16s linear infinite; }
+.av.fr-smoke::after { inset: -22%; z-index: 1; opacity: .6; -webkit-mask-image: url("../img/frames/smoke-b.webp"); mask-image: url("../img/frames/smoke-b.webp"); animation: av-smoke 23s linear infinite reverse; }
+@keyframes av-smoke { 0% { transform: rotate(0) scale(.96); } 50% { transform: rotate(180deg) scale(1.06); } 100% { transform: rotate(360deg) scale(.96); } }
+
+/* Liquid gold: gold poured over the edge, with drips. The shine turns underneath, so the metal seems to flow. */
+.av.fr-gold { box-shadow: 0 0 calc(var(--a) * .2) #ffb93070; }
+.av.fr-gold::before { content: ""; position: absolute; inset: -30%; z-index: -1; animation: av-turn 7s linear infinite;
+  background: conic-gradient(#ffe9a3, #f2b632 24deg, #8a5208 58deg, #e39a1c 84deg, #fff6d2 104deg, #f5bd3b 128deg, #9c5f0c 170deg, #ffd45e 206deg, #fffbe8 224deg, #eaa324 250deg, #7d4806 290deg, #f0ae2c 326deg, #ffe9a3); }
+.av.fr.fr-gold .av-in { -webkit-mask: url("../img/frames/gold-mask.svg") 0 0 / 100% 100% no-repeat; mask: url("../img/frames/gold-mask.svg") 0 0 / 100% 100% no-repeat; }
+.av.fr-gold::after { content: ""; position: absolute; inset: 0; background: url("../img/frames/gold-line.svg") 0 0 / 100% 100% no-repeat; }
+
+/* Frost: ice grows out of the corners, melts back a little, and grows again. */
+.av.fr-frost { box-shadow: 0 0 calc(var(--a) * .18) #a9dcff80; }
+.av.fr-frost::before, .av.fr-frost::after { content: ""; position: absolute; inset: 0; z-index: 1; background: url("../img/frames/frost-a.svg") 0 0 / 100% 100% no-repeat; animation: av-frost 6s ease-in-out infinite alternate; }
+.av.fr-frost::after { background-image: url("../img/frames/frost-b.svg"); animation-delay: -6s; }
+@keyframes av-frost { 0% { opacity: .25; transform: scale(1.42); } 75%, 100% { opacity: 1; transform: none; } }
+
+/* Glitch: calm for a moment, then the picture tears sideways in cyan and pink. */
+.av.fr-glitch { overflow: visible; }
+.av.fr-glitch .av-in { animation: av-gl-pic 3.2s steps(1) infinite; }
+.av.fr-glitch::before, .av.fr-glitch::after { content: ""; position: absolute; inset: 0 -14%; z-index: -1; transform: scaleX(.84); background: url("../img/frames/glitch-back.svg") 0 0 / 100% 100% no-repeat; animation: av-gl-back 3.2s steps(1) infinite; }
+.av.fr-glitch::after { z-index: 1; opacity: 0; background-image: url("../img/frames/glitch-front.svg"); animation-name: av-gl-front; }
+@keyframes av-gl-pic { 0%, 100% { transform: none; } 52% { transform: translateX(-3%); } 55% { transform: translateX(4%) skewX(-3deg); } 58% { transform: none; } 66% { transform: translateX(2.5%); } 69% { transform: translateX(-4%) skewX(4deg); } 73% { transform: none; } }
+@keyframes av-gl-back { 0%, 100% { transform: scaleX(.84); } 20% { transform: scaleX(.86) scaleY(-1); } 36% { transform: scaleX(.84); } 52% { transform: none; } 55% { transform: scale(-1, 1); } 58% { transform: scaleY(-1); } 62% { transform: scaleX(.86); } 66% { transform: scale(-1); } 69% { transform: scaleX(1.04); } 73% { transform: scaleX(.85) scaleY(-1); } 88% { transform: scaleX(.85); } }
+@keyframes av-gl-front { 0%, 100% { opacity: 0; } 52% { opacity: .9; } 55% { opacity: .9; transform: scaleY(-1); } 58% { opacity: 0; } 66% { opacity: .9; transform: scale(-1); } 69% { opacity: .7; transform: translateY(6%); } 73% { opacity: 0; } }
+
+/* Orbit: a small light circles the picture on a tilted path, behind it and in front. The two halves are elements of their own (js/app/pics.js ORBIT). */
+.av.fr-orbit { overflow: visible; box-shadow: 0 0 calc(var(--a) * .16) #7fc9ff40; }
+.av.fr-orbit i { position: absolute; inset: -22%; z-index: 1; transform: rotate(-24deg); clip-path: inset(50% -10% -10% -10%); }
+.av.fr-orbit i.bk { z-index: -1; clip-path: inset(-10% -10% 50% -10%); }
+.av.fr-orbit b { position: absolute; inset: 0; border-radius: 50%; transform: scaleY(.36) rotate(200deg); animation: av-orbit 3.4s linear infinite;
+  background: radial-gradient(circle at 50% 3.4%, #fff 0 3%, var(--av-orbit) 4%, #fff0 9%), conic-gradient(#fff0 0 130deg, color-mix(in srgb, var(--av-orbit-2) 60%, #fff0) 250deg, var(--av-orbit) 335deg, #fff 360deg);
+  -webkit-mask: radial-gradient(closest-side, #0000 86.5%, #000 90% 97%, #0000 100%); mask: radial-gradient(closest-side, #0000 86.5%, #000 90% 97%, #0000 100%); }
+@keyframes av-orbit { from { transform: scaleY(.36) rotate(0); } to { transform: scaleY(.36) rotate(360deg); } }
+
+html[data-anim=off] .av.fr :is(.av-in, b) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .av.fr:is(.fr-lightning, .fr-smoke, .fr-gold, .fr-frost, .fr-glitch)::before, .av.fr:is(.fr-lightning, .fr-smoke, .fr-gold, .fr-frost, .fr-glitch)::after,
+  .av.fr.fr-glitch .av-in, .av.fr.fr-orbit b { animation: none; }
+}

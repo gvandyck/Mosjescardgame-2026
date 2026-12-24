@@ -1,5 +1,5 @@
 /* Bench v2: profile pictures wherever people meet (design-pictures.md): a rounded square, your first letter for free, a
-   rented foil frame around it. And the playmat under a side of the board. Looks: css/pics.css.
+   rented foil frame around it. And the playmat under a side of the board. Looks: css/pics.css, css/frames.css.
    A "look" is { pic, frame, mat } with item ids from js/app/sinks-config.js ('' = the free default). Friends' looks are
    outside data: an id only ever picks from our own lists.
    The one way to draw a player, everywhere (Gandalf, 15 Dec 2026: "use the same exact profile icon stuff"): only the size
@@ -77,11 +77,14 @@
   function matReady(id) { id = String(id); return !!MAT_ART[id] || MAT_READY.indexOf(id) >= 0; }
   const url = (path) => encodeURI(path);
 
+  /* The Orbit frame's light: the half of its path behind the picture, and the half in front (css/frames.css). */
+  const ORBIT = '<i class="bk"><b></b></i><i><b></b></i>';
+
   function html(look, name, cls) {
     const src = look && art(look.pic), x = look && item(look.frame), frame = x && x.kind === 'frame' ? x.look : '';
     const letter = (String(name || '?').trim()[0] || '?').toUpperCase();
     return '<span class="av' + (cls ? ' ' + cls : '') + (frame ? ' fr fr-' + frame : '') + '" aria-hidden="true">' +
-      (src ? '<img class="av-in" src="' + url(src) + '" alt="" draggable="false" data-letter="' + esc(letter) + '">' : '<span class="av-in av-plain">' + esc(letter) + '</span>') + '</span>';
+      (src ? '<img class="av-in" src="' + url(src) + '" alt="" draggable="false" data-letter="' + esc(letter) + '">' : '<span class="av-in av-plain">' + esc(letter) + '</span>') + (frame === 'orbit' ? ORBIT : '') + '</span>';
   }
 
   const myLook = () => (Shop() && Save.current() && Save.me() ? Shop().worn(Save.me()) : {});

@@ -79,11 +79,11 @@
       (due.length ? '<div class="lk-alerts">' + due.map((x) => Rent().html(me, x.id, rentOpts(me, x))).join('') + '</div>' : '') +
       section('Profile pictures', 'pics', letterWare(me) + forSale(me, 'pic').concat(Shop().matPics(me).map((x) => Shop().state(me, x.id, ctx(me)))).map((x) => ware(me, x, 'av-ware')).join('')) +
       section('Banners', 'banners', bannerWares(me)) +
-      section('Foil frames, rented per week', 'frames', forSale(me, 'frame').map((x) => ware(me, x, 'av-ware')).join('')) +
+      section('Frames, rented per week', 'frames', forSale(me, 'frame').map((x) => ware(me, x, 'av-ware')).join('')) +
       section('Playmats', 'playmats',forSale(me, 'mat').map((x) => ware(me, x, 'tile')).join(''));
   }
 
-  const ABOUT = { pic: 'Your friends see it in battle and on your profile.', frame: 'A turning foil frame around your picture.',
+  const ABOUT = { pic: 'Your friends see it in battle and on your profile.', frame: 'A moving frame around your picture.',
     mat: 'The board under your side in battle.', banner: 'Behind your name on your profile.' };
 
   /* The one button (or two) of a thing's own page. */
