@@ -190,6 +190,16 @@ describe('New Mosjes', () => {
     });
     expect(s.players[1].active.damage).toBe(20);
   });
+  it('Jeffrey, The Maple: Scroll Gokken does 20 damage, hit or miss, and still rolls for +30 next turn (Gandalf, 24 Dec)', () => {
+    const foe = () => ({ active: mos('jeffrey-strongman') });
+    const miss = withDice([2], () => attack(board({ active: mos('jeffrey-maple', ['D']) }, foe()), 0));
+    expect(miss.players[1].active.damage).toBe(20);
+    expect(miss.players[0].active.nextBoost).toBeNull();
+    let hit = withDice([5], () => attack(board({ active: mos('jeffrey-maple', ['D', 'D', 'D']) }, foe()), 0));
+    expect(hit.players[1].active.damage).toBe(20);
+    hit = E.apply(hit, { type: 'endTurn' });
+    expect(E.attackInfo(hit, 0).map((a: any) => a.calc.total)).toEqual([20 + 30, 80 + 30]);
+  });
   it('Jeffrey, The Maple: Scroll Gokken 4+ = +30 next turn; Cless: Grinden attaches from the discard', () => {
     let s = withDice([5], () => attack(board({ active: mos('jeffrey-maple', ['D', 'D', 'D']) }, { active: mos('jeffrey-strongman') }), 0));
     s = E.apply(s, { type: 'endTurn' });

@@ -161,7 +161,7 @@ Creative · 90 HP · weak to Digital (+20) · retreat 1 · ★ Rare · draft, no
 Digital · 130 HP *(balance 2 Dec, was 110)* · weak to Physical (+20) · retreat 2 · ★ Rare · draft, not in the deck
 *Art: none yet. New 1 Dec: Jeffrey plays MapleStory.*
 
-- **Scroll Gokken** (D): Roll 1 die. 4+: this Mosje's attacks do +30 during your next turn.
+- **Scroll Gokken** (D): 20. Roll 1 die. 4+: this Mosje's attacks do +30 during your next turn. *(20 damage added 24 Dec: it did none, and he lost fights for his deck)*
 - **Bossen** (D any any): 80. Discard 1 Energy from this Mosje. *(balance 2 Dec, was 60; discard 20 Dec)*
 
 ### Cless, The Grinder · NEW
