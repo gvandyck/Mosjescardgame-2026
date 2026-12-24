@@ -6,7 +6,7 @@
   E.ATTACK_DICE = {
     'Hocus Pocus': { n: 3, need: 4, per: 30 }, 'Stepchart': { n: 3, need: 4, per: 30 },
     'Full Combo': { combo: 5, n: 5, need: 4, per: 20, base: 20 }, 'Over Alle Daken': { n: 1, need: 4 }, 'Dubbel of Niks': { n: 1, need: 4 }, 'Scroll Gokken': { n: 1, need: 4 },
-    'Wild Card': { n: 3, need: 4, per: 30 }, 'God Pack': { n: 3, need: 4, per: 20, base: 20, reveal: true },   // God Pack: shows cards, no dice (sets-attacks.js)
+    'Wild Card': { n: 3, need: 4, per: 30 }, 'God Pack': { n: 3, need: 4, per: 30, base: 20, reveal: true },   // God Pack: shows cards, no dice (sets-attacks.js)
     'Drop de Beat': { n: 3, need: 4, atLeast: 2, big: 90, small: 10 }   // DJ 80/20 (Gandalf 19 Dec 2026): 2+ hits = 90, otherwise 10
   };
   E.attackKey = (d, atk) => atk.name;   // no two attacks share a name now (the two Stepcharts did until 24 Dec 2026)

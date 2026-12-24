@@ -70,7 +70,7 @@ const MOSJES: Record<string, any[]> = {
   'martin-senor-west': ['Physical', 100, 1, 'West', false, [['Siësta', 'P', undefined], ['¡Olé!', 'P**', 20]]],
   'fps-west': ['Digital', 80, 1, 'West', true, [['Flank', 'D*', 20], ['Rush A', 'D**', 60]]],
   'jisca-maestro': ['Creative', 90, 1, 'Jisca', true, [['Dirigeren', 'C*', 30], ['Crescendo', 'C**', '30+']]],
-  'coert-kasteluck': ['Physical', 100, 2, 'Coert', true, [['Pakje Openen', 'P', undefined], ['God Pack', 'P**', '20+']]]
+  'coert-kasteluck': ['Physical', 100, 2, 'Coert', true, [['Pakje Openen', 'P', 10], ['God Pack', 'P**', '20+']]]
 };
 const WEAK: any = { Physical: 'Creative', Digital: 'Physical', Creative: 'Digital' };
 

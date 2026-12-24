@@ -11,8 +11,8 @@
   /* ---- What an attack is worth ---- */
   /* On top of its damage: a guess for attacks that draw, search or do something else. */
   const EXTRA = { 'Scroll Gokken': 15, 'Grinden': 10, 'Bluf': 5,
-    'Op Slot': 10, 'Overhoren': 12, 'Pakje Openen': 25 };
-  const DRAWS = ['Pakje Openen'], SELF = { 'Charge!': 10, 'Tot De Ochtend': 10 };
+    'Op Slot': 10, 'Overhoren': 12, 'Pakje Openen': 14 };
+  const SELF = { 'Charge!': 10, 'Tot De Ochtend': 10 };
   const COSTLY = ['Vol Gas', 'Lichten Uit', 'Hoogste Level', 'Bossen'];   // these discard 1 Energy
   const FACT = [1, 1, 2, 6, 24, 120];
   /* The chance of exactly h hits, for h = 0..n. Full Combo rolls on until a miss; God Pack turns over cards (the share in your own list). */
@@ -52,7 +52,6 @@
       const n = E.BENCH_HIT[atk.name](s, p);
       v += n + (opp.bench.some((b) => hpLeft(b) <= n) ? KO : 0);
     }
-    if (DRAWS.indexOf(atk.name) >= 0 && pl.hand.length > 6) v -= 20;
     if (atk.name === 'Siësta') v += Math.min(20, m.damage);
     if (atk.name === '¡Olé!') v += oleSaves(s, p, m);
     if (COSTLY.indexOf(atk.name) >= 0 && !E.keepsEnergy(m)) v -= 8;

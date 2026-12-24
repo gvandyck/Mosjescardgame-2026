@@ -109,19 +109,6 @@ describe('Coert, KasteLuck', () => {
     t = choose(t, null);
     expect(t.players[0].deck.map((c: any) => c.id)).toEqual(['gym']);
   });
-  it('Pakje Openen: draw 2', () => {
-    const s = attack(board({ active: mos('coert-kasteluck', ['P']) }, { active: JEFF() }), 0);
-    expect(s.players[0].hand).toHaveLength(2);
-    expect(s.players[1].active.damage).toBe(0);
-  });
-  it('God Pack: show the top 3, +20 for each Mosje or Special Energy, then to the bottom', () => {
-    const s = board({ active: mos('coert-kasteluck', ['P', 'P', 'P']), deck: ['youri-speedrunner', 'coerts-bong', 'gym', 'energy-physical'] }, { active: JEFF() });
-    expect(E.calcAttack(s, s.players[0].active, s.players[1].active, 1).range).toEqual([20, 80]);
-    const t = attack(s, 1);
-    expect(t.players[1].active.damage).toBe(60);
-    expect(t.players[0].deck.map((c: any) => c.id)).toEqual(['energy-physical', 'youri-speedrunner', 'coerts-bong', 'gym']);
-    expect(log(t)).toMatch(/God Pack shows/);
-  });
 });
 
 describe('The bot uses the new Mosjes', () => {

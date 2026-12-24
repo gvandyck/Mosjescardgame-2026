@@ -7,7 +7,7 @@
   Object.assign(E.ATTACK_EXTRA, {
     'Tot De Ochtend'(s, p, f, att) { if (E.putDamage(s, att, 10, p)) E.log(s, E.nm(att) + ' takes 10 damage from her own Tot De Ochtend.', { p }); },
     'Overhoren'(s, p) { draws(s, p, 1, 'Overhoren'); },
-    'Pakje Openen'(s, p) { draws(s, p, 2, 'Pakje Openen'); },
+    'Pakje Openen'(s, p, f) { if (E.FX.topPick(s, p, 3, 'pakje-openen')) f.stage = 'topTake'; },
     'Siësta'(s, p, f, att) { E.log(s, 'Siësta: ' + E.nm(att) + ' heals ' + E.heal(att, 20) + '.', { p }); },
     '¡Olé!'(s, p) {
       const def = s.players[E.other(p)].active;
@@ -17,6 +17,8 @@
     }
   });
 
+  E.ATTACK_STEPS.topTake = function (s, f) { f.stage = 'ko'; E.FX.topTake(s, s.current, 3, f.choice, 'Pakje Openen'); };
+
   /* God Pack: show the top 3 cards (no dice, so no rerolls), a hit for each Mosje or Special Energy, then they go to the bottom. */
   E.revealTop = function (s, f, atk) {
     const pl = s.players[s.current], top = pl.deck.splice(0, 3);
@@ -24,6 +26,6 @@
     f.fixedHits = top.filter(hit).length;
     pl.deck.push.apply(pl.deck, top);
     f.shown = top.map((c) => c.uid);
-    E.log(s, atk.name + ' shows ' + (top.length ? top.map(E.full).join(' · ') : 'nothing (the deck is empty)') + ': ' + f.fixedHits + '× +20. They go to the bottom of the deck.', { p: s.current, big: true });
+    E.log(s, atk.name + ' shows ' + (top.length ? top.map(E.full).join(' · ') : 'nothing (the deck is empty)') + ': ' + f.fixedHits + '× +' + E.ATTACK_DICE[atk.name].per + '. They go to the bottom of the deck.', { p: s.current, big: true });
   };
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});
