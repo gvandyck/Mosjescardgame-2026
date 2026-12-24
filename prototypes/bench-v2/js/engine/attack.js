@@ -105,7 +105,6 @@
       case 'Vol Gas': case 'Lichten Uit': case 'Hoogste Level': case 'Bossen':   // discard 1 Energy from this Mosje (Gandalf, 20 Dec: the big hits)
         if (att.energy.length) { const en = att.energy.splice(E.worstEnergy(att), 1)[0]; pl.discard.push(en); E.log(s, key + ': ' + E.nm(att) + ' discards ' + E.nm(en) + '.', { p }); }
         break;
-      case 'Checklist': E.FX.draw(s, p, 2, key); break;
       case 'Butter Landing': {   // heal one of your Mosjes, the one picked (Gandalf, 20 Dec)
         const t = E.mosjesOf(pl).find((m) => m.uid === f.target) || att, h = E.heal(t, 20);
         if (h) E.log(s, E.nm(t) + ' heals ' + h + '.', { p });

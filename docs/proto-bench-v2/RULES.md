@@ -93,6 +93,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - **Aad, The Master Key (24 Dec 2026):** Sleuteltje Bijmaken, once during your turn, Active or on de Bank: search your deck for a tool and attach it to one of your Mosjes.
 - **Chris, The Beatmaker (24 Dec 2026):** Beatje Maken, once during your turn, Active or on de Bank: roll 1 die, 4+ draws 1.
 - **Chris, Widestance (24 Dec 2026):** Stepchart, once during your turn, Active or on de Bank: look at the top 3 cards of your deck and put them back in any order.
+- **Flightsim Coert (24 Dec 2026):** Checklist, once during your turn, Active or on de Bank: draw 1.
 
 ## 11. Places in this deck
 - **Gym:** attacks by Physical Mosjes do +30.

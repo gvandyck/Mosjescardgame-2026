@@ -33,6 +33,9 @@
     after(s, p, m, f) { if (E.hits(f)) E.FX.draw(s, p, 1, 'Beatje Maken'); }
   });
 
+  /* Flightsim Coert: draw 1 (DRAW). Was his attack "Draw 2" until 24 Dec 2026. */
+  E.mosjeAbility('flightsim-coert', { key: 'checklist', name: 'Checklist', why: emptyDeck, run: (s, p) => E.FX.draw(s, p, 1, 'Checklist') });
+
   /* Chris, Widestance: the top 3 cards back in any order (SCRY). Was his attack until 24 Dec 2026. */
   const steps = (s, p, m, f) => E.FX.reorderTop(s, p, f, 'Stepchart', 'stepchart');
   E.mosjeAbility('chris-widestance', {

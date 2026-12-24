@@ -91,7 +91,7 @@
   /* 9 Dec set buttons (sets-abilities.js): when the bot presses them. */
   B.useAbility = function (s, p, ab) {
     const pl = s.players[p];
-    if (['dancepad', 'beatje-maken'].indexOf(ab.key) >= 0) return pl.deck.length > 6;
+    if (['dancepad', 'beatje-maken', 'checklist'].indexOf(ab.key) >= 0) return pl.deck.length > 6;
     if (ab.key === 'cless-teacher' || ab.key === 'punto-banco') return pl.hand.length >= 4 && pl.deck.length > 6;
     return true;   // Tezloezoe, Lucky Pull, Homeschool: free
   };
