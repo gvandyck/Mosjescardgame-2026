@@ -47,6 +47,12 @@
   };
 
   /* The yellow status token on a tile. */
+  /* The retreat button. Circuit Zandvoort: a switch with a West is free; next to a normal retreat it says so. */
+  UI.retreatLabel = function (ri, m, unit) {
+    const cost = (ri.ok ? ri.cost : E.retreatCost(m)) + (unit || '');
+    if (!ri.circuit) return 'Retreat · ' + (ri.arcade ? 'free (Arcade)' : cost);
+    return ri.free.length === ri.targets.length ? 'Switch · free (Circuit Zandvoort)' : 'Retreat · ' + cost + ', with a West free';
+  };
   UI.status = (s, m) => {
     const bits = [];
     const boost = (m.boosts || []).reduce((n, b) => n + b[1], 0);
@@ -63,11 +69,12 @@
     if (hyper) bits.push('Attacks twice' + (boost ? '' : later));
     else if (m.pizzaOn === s.turn) bits.push('Can’t attack this turn');
     else if (m.crashOn >= s.turn || m.tiredOn >= s.turn) bits.push('Can’t attack' + when(m.crashOn >= s.turn ? m.crashOn : m.tiredOn));
+    if (m.oleOn >= s.turn) bits.push('Can’t attack' + when(m.oleOn));
     if (m.lock && m.lock.turn >= s.turn) bits.push('No ' + m.lock.name + when(m.lock.turn));
     if (m.nextBoost && m.nextBoost.turn >= s.turn) bits.push('+' + m.nextBoost.n + when(m.nextBoost.turn));
     if (m.movedUp && m.id === 'youri-speedrunner' && s.current === E.findMos(s, m.uid).p) bits.push('Moved up +30');
     if (later && !boost && !hyper) bits.push(m.endDamage + ' dmg at turn end');
-    if (pl && pl.dosisOn === s.turn && pl.active === m) bits.push('Dice +2');
+    if (pl && pl.dosisOn === s.turn && pl.active === m) bits.push('Dice are 6');
     /* A full token covers the name: then Bank tiles and the tile's details still say it. */
     if (off && bits.length < 2) bits.push('Hands off');
     /* Several at once: the shorter wording keeps the name readable. */

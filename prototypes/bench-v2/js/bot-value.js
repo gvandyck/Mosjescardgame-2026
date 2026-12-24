@@ -19,9 +19,9 @@
   function hitChances(s, p, m, atk) {
     const d = E.diceOf(m, atk), pl = s.players[p];
     if (d.combo) return [0, 1, 2, 3, 4, 5].map((h) => Math.pow(0.5, h) * (h < 5 ? 0.5 : 1));
-    let q = Math.min(1, (7 - d.need + (pl.dosisOn === s.turn ? 2 : 0)) / 6);
+    let q = Math.min(1, (7 - d.need) / 6);
     if (d.reveal) q = pl.deck.filter((c) => isMosje(c) || (isEnergy(c) && E.def(c).energy === 'special')).length / Math.max(1, pl.deck.length);
-    const out = Array(d.n + 1).fill(0), six = E.sixes(s, m, d);   // six: dice that count as a 6 (Draaitafels)
+    const out = Array(d.n + 1).fill(0), six = E.sixes(s, m, d);   // six: dice that count as a 6 (Draaitafels, Dubbele Dosis)
     out.forEach((_, h) => { out[Math.min(d.n, h + six)] += FACT[d.n] / FACT[h] / FACT[d.n - h] * Math.pow(q, h) * Math.pow(1 - q, d.n - h); });
     return out;
   }
@@ -36,12 +36,12 @@
   }
   B.outlook = outlook;
   /* ¡Olé!: their Active can't attack next turn. Worth the damage that saves; half when they can switch to a Mosje that attacks. */
-  const OLE = 1;
   function oleSaves(s, p, m) {
     const opp = s.players[E.other(p)], a = opp.active;
     const out = a.energy.length >= E.retreatCost(a) && opp.bench.some((b) => E.def(b).attacks.some((x) => E.canPayAttack(b.energy, x.cost)));
-    return OLE * Math.min(hpLeft(m), B.threat(s, p, m)) * (out ? 0.5 : 1);
+    return Math.min(hpLeft(m), B.threat(s, p, m)) * (out ? 0.5 : 1);
   }
+  B.lockSaves = oleSaves;   // Warm Kannetje Melk (bot-piecies.js)
   /* Can't attack in its owner's turn `when`: Redbouleh's crash, Tikker, Jeffrey's Plates, and as the Active also ¡Olé!. */
   const blocked = (m, when, active) => m.crashOn === when || m.tiredOn === when || m.pizzaOn === when || m.platesOn === when || (active && m.oleOn === when);
   const KO = 60;   // a Knock Out is worth this much damage on top

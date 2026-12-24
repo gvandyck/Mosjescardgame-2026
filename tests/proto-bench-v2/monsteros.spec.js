@@ -75,13 +75,13 @@ test('the six new cards can be played by tapping and do what they say', async ({
   expect((await state(page)).damage).toBe(10);          // 2 Piecies in their hand: 2 × 30
 
   await playCard(page, 'dikke-taks', { pay: ['e1', 'e2'] });
-  await expect.poll(async () => (await state(page)).them).toEqual([30, 30]);   // Dikke Taks 30 each since 18 Dec
+  await expect.poll(async () => (await state(page)).them).toEqual([50, 50]);   // Dikke Taks 50 each since 24 Dec
   expect((await state(page)).energy).toBe(4);
 
   await playCard(page, 'blikje-monsteros');
   await expect(page.locator('#app')).toContainText('Attacks twice, then 20 dmg');
   await playCard(page, 'dubbele-dosis', { pay: ['e3'] });
-  await expect(page.locator('#app')).toContainText('Dice +2');
+  await expect(page.locator('#app')).toContainText('Dice are 6');
   await page.screenshot({ path: test.info().outputPath('2-monsteros-and-dosis.png') });
   await playCard(page, 'afblijven');
   await expect(page.locator('#app .tile[data-mos="ron"]')).toContainText('Hands off');
@@ -89,7 +89,7 @@ test('the six new cards can be played by tapping and do what they say', async ({
 
   await page.evaluate(() => { window.__bench.E.die = () => 2; });
   await page.locator('#app [data-do=attack][data-i="0"]').first().click();
-  await expect.poll(async () => (await state(page)).log).toContain('Dubbele Dosis: +2 on every die of Scroll Gokken.');
+  await expect.poll(async () => (await state(page)).log).toContain('Dubbele Dosis: every die of Scroll Gokken counts as a 6.');
   await skipPopups(page);
   await expect.poll(async () => (await state(page)).log).toContain('attacks do +30 next turn');   // a 2 hit
   expect(errors).toEqual([]);

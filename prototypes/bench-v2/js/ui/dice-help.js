@@ -37,7 +37,7 @@
     if (dmg !== null) {
       out.why = plural(hits); out.what = dmg;
       out.perDie = f.dice.map((d, i) => {
-        if (f.combo) return i === f.dice.length - 1 ? 'a ' + E.needRaw(f) + '+ adds one and the combo goes on' : '';
+        if (f.combo) return i === f.dice.length - 1 ? 'a ' + f.need + '+ adds one and the combo goes on' : '';
         const other = damageFor(s, f, src, hit(i) ? hits - 1 : hits + 1);
         if (hit(i)) return other === dmg ? 'it can’t get worse' : 'a miss drops it to ' + other;
         return other === dmg ? 'a hit changes nothing' : 'a hit makes it ' + other;
@@ -46,7 +46,7 @@
     }
     /* A card or attack with result rows: show them, mark the one the die shows now. */
     const rows = rowsOf(src.text);
-    const d = f.dice[0] + (f.plus || 0);
+    const d = (f.sixes ? 6 : f.dice[0]);
     if (one && rows.length) {
       const cur = rows.find((r) => d >= r.from && d <= r.to);
       if (rows.length > 1) {
@@ -55,11 +55,11 @@
         out.perDie = ['any row can come up'];
       } else {
         out.why = cur ? 'a hit' : 'no hit'; out.what = cur ? cur.what : 'nothing';
-        out.perDie = [cur ? 'a miss loses it' : 'a ' + E.needRaw(f) + '+ means ' + rows[0].what];
+        out.perDie = [cur ? 'a miss loses it' : 'a ' + f.need + '+ means ' + rows[0].what];
       }
       return out;
     }
-    out.why = 'a hit is ' + E.needRaw(f) + '+'; out.what = plural(hits);
+    out.why = 'a hit is ' + f.need + '+'; out.what = plural(hits);
     out.perDie = f.dice.map((x, i) => (hit(i) ? 'a miss loses this hit' : 'it could become a hit'));
     return out;
   };

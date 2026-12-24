@@ -29,6 +29,7 @@ async function setUp(page) {
     }
     const s = UI.st.g, p0 = s.players[0], opp = s.players[1];
     opp.hand = opp.hand.filter((c) => E.def(c).kind !== 'snelle');
+    E.mosjesOf(opp).forEach((m) => { m.energy = []; });   // a big hit from the bot would end the game here
     s.place = null;
     p0.hand = six.map((id) => ({ uid: id, id })).concat([{ uid: 'spare', id: 'energy-digital' }]);
     p0.active.damage = 40;
@@ -74,7 +75,7 @@ test('each Substance Piecie can be played by tapping and does what it says', asy
     if (await ok.count()) await ok.first().click();
     await skipPopups(page);
   }
-  await expect.poll(async () => (await state(page)).deck).toBe(was.deck - 2);
+  await expect.poll(async () => (await state(page)).deck).toBe(was.deck - 3);
 
   was = await state(page);
   await playCard(page, 'tikker', me);

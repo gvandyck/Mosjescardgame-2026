@@ -30,16 +30,18 @@
     'draaitafels', 'knijpkat', 'rugbybal', 'dancepad', 'jeffreys-plates', 'autoclicker', 'grip-schoenen', 'racestuur', 'youris-beta',
     'chestpress', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall'].forEach((id) => { P[id] = tool; });   // 9 Dec: set tools (sets.js)
 
+  /* ENERGY_STRIP or TOOL_DESTROY. a.toolUid = the attached card picked: a tool or an Energy. */
   P['bong-hit-demolition'] = {
     check(s, p, res) {
-      const ok = E.mosjesOf(opp(s, p)).filter((m) => m.tools.length);
-      if (!ok.length) return 'None of their Mosjes has a tool';
+      const ok = E.mosjesOf(opp(s, p)).filter((m) => m.tools.length || m.energy.length);
+      if (!ok.length) return 'None of their Mosjes has a tool or Energy';
       if (E.handsOff(s, opp(s, p))) return HANDS_OFF;
-      res.targetSide = 'opp'; res.targets = ok.map((m) => m.uid); res.pickTool = true; return '';
+      res.targetSide = 'opp'; res.targets = ok.map((m) => m.uid); res.pickTool = true; res.pickEnergy = true; return '';
     },
     run(s, f) {
-      const t = tgt(s, f), i = Math.max(0, t.tools.findIndex((x) => x.uid === f.a.toolUid));
-      const gone = t.tools.splice(i, 1)[0];
+      const t = tgt(s, f), tool = t.tools.find((x) => x.uid === f.a.toolUid), en = t.energy.find((x) => x.uid === f.a.toolUid);
+      if (en || !(tool || t.tools.length)) { E.FX.energyStrip(s, f.p, t, en && en.uid, 'Bong Hit Demolition'); return; }
+      const gone = t.tools.splice(Math.max(0, t.tools.indexOf(tool)), 1)[0];
       opp(s, f.p).discard.push(E.plain ? E.plain(gone) : gone);
       log(s, f, E.nm(gone) + ' on ' + E.nm(t) + ' is destroyed.');
     }

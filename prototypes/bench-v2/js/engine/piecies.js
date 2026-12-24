@@ -24,12 +24,14 @@
   };
   P['kleine-taks'] = {
     check(s, p, res) {
-      if (!opp(s, p).bench.length) return 'Your opponent has no Mosjes on de Bank';
-      if (E.placeIs(s, 'zo-is-natuur')) return 'Zo is Natuur: no damage to Mosjes on de Bank';
       if (E.handsOff(s, opp(s, p))) return HANDS_OFF;
-      res.targetSide = 'opp'; res.targets = opp(s, p).bench.map((m) => m.uid); return '';
+      res.targetSide = 'opp'; res.targets = (E.placeIs(s, 'zo-is-natuur') ? [opp(s, p).active] : E.mosjesOf(opp(s, p))).filter(Boolean).map((m) => m.uid);
+      return res.targets.length ? '' : 'Your opponent has no Mosjes';
     },
-    run(s, f) { const t = tgt(s, f); E.putDamage(s, t, 60, f.p); log(s, f, E.nm(t) + ' (de Bank) takes 60 damage.'); }
+    run(s, f) {
+      const t = tgt(s, f);
+      if (E.putDamage(s, t, 60, f.p)) log(s, f, E.nm(t) + (E.onBench(s, t) ? ' (de Bank)' : '') + ' takes 60 damage.');
+    }
   };
   /* Rebouleh (Gandalf 5 Dec 2026, "hyper" like a Red Bull): your Active may attack twice this turn; sugar crash: it can't attack
      during your next turn. Any attack, the same one twice too. */
@@ -80,14 +82,15 @@
       t.pizzaOn = s.turn;
     }
   };
+  E.HARDE_DIDDE_N = 60;   // 24 Dec 2026: was 30
   P['harde-didde'] = {
     check(s, p, res) {
-      const ok = E.mosjesOf(opp(s, p)).filter((m) => E.hpLeft(m) <= 30);
-      if (!ok.length) return 'None of their Mosjes has 30 HP or less left';
+      const ok = E.mosjesOf(opp(s, p)).filter((m) => E.hpLeft(m) <= E.HARDE_DIDDE_N);
+      if (!ok.length) return 'None of their Mosjes has ' + E.HARDE_DIDDE_N + ' HP or less left';
       if (E.handsOff(s, opp(s, p))) return HANDS_OFF;
       res.targetSide = 'opp'; res.targets = ok.map((m) => m.uid); return '';
     },
-    run(s, f) { const t = tgt(s, f); if (t && E.hpLeft(t) <= 30) { t.damage = E.maxHp(t); log(s, f, 'Harde Didde: ' + E.nm(t) + ' is done.'); } }
+    run(s, f) { const t = tgt(s, f); if (t && E.hpLeft(t) <= E.HARDE_DIDDE_N) { t.damage = E.maxHp(t); log(s, f, 'Harde Didde: ' + E.nm(t) + ' is done.'); } }
   };
   P['slecht-gezet'] = {
     check: (s) => (!s.place ? 'There is no Place in play' : E.placeLocked(s) ? 'Shhh, popo komt!: the Place can’t be destroyed now' : ''),

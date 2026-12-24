@@ -143,7 +143,7 @@ describe('(b) less damage taken is 3× (Pets and Coert\'s Bong 2×)', () => {
     const full = E.calcAttack(s0, s0.players[1].active, s0.players[0].active, 1, { hits: 0 }).total;
     const s = respond(attack(s0, 1), 'blaze-grenade', { pay: [s0.players[0].active.energy[0].uid] });
     expect(s.players[0].active.damage).toBe(full - 60);
-    expect(text('blaze-grenade')).toContain('that attack does 60 less damage');
+    expect(text('blaze-grenade')).toContain('he takes 60 less damage from that attack');
   });
 });
 
@@ -152,12 +152,12 @@ describe('(c) direct damage on the opponent is 3×', () => {
     const s0 = board({ active: mos('jeffrey-strongman', ['P']), hand: ['kleine-taks'] }, { active: FOE(), bench: [mos('cless-grinder')] });
     const s = paid(s0, 'kleine-taks', { target: s0.players[1].bench[0].uid });
     expect(s.players[1].bench[0].damage).toBe(60);
-    expect(text('kleine-taks')).toBe("Put 60 damage on one of your opponent's Mosjes on de Bank.");
+    expect(text('kleine-taks')).toBe("Put 60 damage on one of your opponent's Mosjes.");
   });
-  it('Dikke Taks: 30 on each of their Mosjes', () => {
+  it('Dikke Taks: 50 on each of their Mosjes', () => {
     const s = paid(board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['dikke-taks'] }, { active: FOE(), bench: [mos('cless-grinder')] }), 'dikke-taks');
-    expect([s.players[1].active.damage, s.players[1].bench[0].damage]).toEqual([30, 30]);
-    expect(text('dikke-taks')).toContain("Put 30 damage on each of your opponent's Mosjes.");
+    expect([s.players[1].active.damage, s.players[1].bench[0].damage]).toEqual([50, 50]);
+    expect(text('dikke-taks')).toContain("Put 50 damage on each of your opponent's Mosjes.");
   });
   it('Warm Kannetje Melk: 30 on their Active', () => {
     const s = paid(board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['warm-kannetje-melk'] }, { active: FOE() }), 'warm-kannetje-melk');
@@ -175,7 +175,7 @@ describe('(c) direct damage on the opponent is 3×', () => {
     const s0 = board({ active: mos('alyssa-bulldozer', ['P', 'P'], 0, ['rugbybal']) }, { active: FOE(), bench: [mos('cless-grinder')] });
     const s = attack(s0, 0, { target: s0.players[1].bench[0].uid });
     expect(s.players[1].bench[0].damage).toBe(30);
-    expect(text('rugbybal')).toContain("also put 30 damage on 1 of your opponent's");
+    expect(text('rugbybal')).toContain("also put 30 damage on one of your opponent's");
   });
 });
 

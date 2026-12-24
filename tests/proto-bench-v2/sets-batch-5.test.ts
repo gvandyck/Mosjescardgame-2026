@@ -72,7 +72,7 @@ describe('Batch 5: Snelle', () => {
     s = play(s, 'pot-of-weed', { pay: [s.players[0].active.energy[0].uid] });
     expect(s.queue[0]).toMatchObject({ kind: 'ownPiecie', player: 0, options: ['dubbele-temminks'] });
     s = respond(s, 'dubbele-temminks');
-    expect(s.players[0].hand).toHaveLength(4);
+    expect(s.players[0].hand).toHaveLength(6);
     expect(log(s)).toMatch(/Dubbele Temmings: Pot of Weed works again/);
   });
   it('Dubbele Temmings: not offered for a tool; a Piecie that can’t work again does nothing the second time', () => {
@@ -85,12 +85,12 @@ describe('Batch 5: Snelle', () => {
     expect(s.players[0].active.hyperOn).toBe(s.turn);
     expect(log(s)).toMatch(/can’t work a second time/);
   });
-  it('Gevalletje Klakkeloos: their Piecie made them draw 2: you draw 2', () => {
+  it('Gevalletje Klakkeloos: their Piecie made them draw 3: you draw 3', () => {
     let s = board({ active: mos('ming-natural', ['C']), hand: ['pot-of-weed'] }, { active: mos('ming-natural', ['C']), hand: ['gevalletje-klakkeloos'] });
     s = play(s, 'pot-of-weed');
     expect(s.queue[0]).toMatchObject({ kind: 'drew', player: 1 });
     s = respond(s, 'gevalletje-klakkeloos');
-    expect(s.players[1].hand).toHaveLength(2);
+    expect(s.players[1].hand).toHaveLength(3);
     let n = board({ active: mos('ming-natural', ['C']), hand: ['super-saiyan-mos'] }, { active: mos('ming-natural', ['C']), hand: ['gevalletje-klakkeloos'] });
     n = play(n, 'super-saiyan-mos');
     expect(n.queue).toHaveLength(0);

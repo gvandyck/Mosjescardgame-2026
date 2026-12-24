@@ -72,7 +72,7 @@
   /* A Mosje moved from de Bank to Active (promote, retreat, Bodyguard, Muurtje Over): Youri's Beta. */
   E.movedUp = function (s, p, m) {
     const n = E.isFriend(m, ['Youri']) ? has(m, 'youris-beta') : 0;
-    if (n) draws(s, p, n, "Youri's Beta");
+    if (n && m.betaOn !== s.turn) { m.betaOn = s.turn; draws(s, p, n, "Youri's Beta"); }   // once per turn: Circuit Zandvoort switches as often as you like
   };
 
   /* Start of a turn: Perron. End of your turn: Knijpkat. */

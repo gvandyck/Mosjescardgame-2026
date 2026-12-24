@@ -70,7 +70,7 @@ describe('Heal cards heal 3× (18 Dec 2026)', () => {
     let b = board({ active: mos('jeffrey-maple', [], 50), hand: ['kan-het'] }, { active: JEFF() });
     b = withDice([1], () => play(b, 'kan-het', { target: on(b) }));
     expect(dmg(b)).toBe(60);
-    expect(text('kan-het')).toBe('Roll 1 die for one of your Mosjes. 1–4: it takes 10 damage. 5–6: remove 120 damage from it.');
+    expect(text('kan-het')).toBe('Roll 1 die for one of your Mosjes. 1–4: put 10 damage on it. 5–6: remove 120 damage from it.');
   });
   it('Tikker: remove 120', () => {
     const s = board({ active: mos('jeffrey-maple', [], 120), hand: ['tikker'] }, { active: JEFF() });

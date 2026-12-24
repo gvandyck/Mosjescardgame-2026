@@ -30,12 +30,9 @@
       if (!dice) return;
       if (dice.reveal) { E.revealTop(s, f, atk); return; }   // God Pack (sets-attacks.js)
       const pl = s.players[s.current];
-      if (pl.dosisOn === s.turn && !dice.combo) {
-        f.plus = 2; pl.dosisOn = -1;
-        E.log(s, 'Dubbele Dosis: +2 on every die of ' + atk.name + '.', { p: s.current });
-      }
       f.sixes = E.sixes(s, pl.active, dice);
-      if (f.sixes) E.log(s, 'Draaitafels: 1 die counts as a 6.', { p: s.current });
+      if (pl.dosisOn === s.turn && !dice.combo) { pl.dosisOn = -1; E.log(s, 'Dubbele Dosis: every die of ' + atk.name + ' counts as a 6.', { p: s.current }); }
+      else if (f.sixes) E.log(s, 'Draaitafels: 1 die counts as a 6.', { p: s.current });
       E.rollDice(s, dice.n, dice.need, atk.name, dice.combo);
     },
     damage(s, f) {
@@ -50,8 +47,8 @@
       const p = s.current, def = s.players[E.other(p)].active;
       if (!f.calc || f.calc.noDamage || !def) return;
       if (f.nnk && f.calc.total >= E.hpLeft(def)) {
-        def.damage = E.maxHp(def) - 10;
-        E.log(s, E.mathLine(f.calc) + ', but Nog Niet Klaar: ' + E.nm(def) + ' stays in with 10 HP.', { p, big: true });
+        E.log(s, E.mathLine(f.calc) + ', but Nog Niet Klaar: ' + E.nm(def) + ' takes no damage and heals ' + E.heal(def, 60) + '.', { p, big: true });
+        f.calc.total = 0;
       } else {
         def.damage += f.calc.total;
         E.log(s, E.mathLine(f.calc) + ' damage to ' + E.nm(def) + '.', { p, big: true });
@@ -105,7 +102,7 @@
       }
       case 'Scroll Gokken': if (hit) { att.nextBoost = { turn: s.turn + 2, n: 30 }; E.log(s, 'Scroll Gokken: ' + E.nm(att) + "'s attacks do +30 next turn.", { p }); } break;
       case 'Dubbel of Niks':
-        if (hit && def && def.energy.length) { const en = def.energy.splice(E.worstEnergy(def), 1)[0]; opp.discard.push(en); E.log(s, 'Dubbel of Niks: ' + E.nm(def) + ' loses ' + E.nm(en) + '.', { p }); }
+        if (hit && def) E.FX.energyStrip(s, p, def, null, 'Dubbel of Niks');
         break;
       case 'Bluf':
         if (opp.hand.length) { f.stage = 'look'; E.ask(s, p, 'look', { show: opp.hand.map((c) => c.uid), from: 'oppHand', optional: true }); }

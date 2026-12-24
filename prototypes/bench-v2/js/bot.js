@@ -35,9 +35,12 @@
   function retreatPlan(s, p) {
     const pl = s.players[p], ri = E.retreatInfo(s, p);
     if (!ri.ok || !s.players[E.other(p)].active) return null;
-    const t = top(pl.bench, (m) => B.asActive(s, p, m));
-    const gain = B.asActive(s, p, t) - B.asActive(s, p, pl.active) - 12 * ri.cost;
-    return gain > 15 ? { type: 'retreat', target: t.uid, pay: B.pickPayment(s, p, ri.cost, 'active') } : null;
+    /* Free switches (Circuit Zandvoort) don't run out, so the bot stops after 3 in one turn. */
+    const price = (m) => (ri.free.indexOf(m.uid) >= 0 ? 0 : ri.cost);
+    const ts = pl.bench.filter((m) => ri.targets.indexOf(m.uid) >= 0 && !(ri.free.indexOf(m.uid) >= 0 && pl.switches >= 3));
+    if (!ts.length) return null;
+    const worth = (m) => B.asActive(s, p, m) - 12 * price(m), t = top(ts, worth);
+    return worth(t) - B.asActive(s, p, pl.active) > 15 ? { type: 'retreat', target: t.uid, pay: B.pickPayment(s, p, price(t), 'active') } : null;
   }
   /* The Mosje in hand to put down first: one whose type the Energy at hand can pay, then the most HP. */
   B.benchValue = function (s, p, c) {

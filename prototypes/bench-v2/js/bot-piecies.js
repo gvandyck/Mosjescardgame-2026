@@ -14,6 +14,28 @@
   /* Enough HP to take n damage, with what already lands at the end of the turn. */
   const survives = (m, n) => hpLeft(m) - (m.endDamage || 0) > n;
 
+  /* Dubbele Dosis: what a perfect roll adds to this attack, a Knock Out counting as 60 damage. */
+  B.dosisGain = function (s, p, att) {
+    const act = s.players[p].active, def = s.players[E.other(p)].active;
+    const d = E.diceOf(act, att.atk);
+    if (!d.per && !d.atLeast) return 20;   // Scroll Gokken, Over Alle Daken: a sure hit is worth a spare Energy
+    const sure = Object.assign({}, s, { players: s.players.map((pl, i) => (i === p ? Object.assign({}, pl, { dosisOn: s.turn }) : pl)) });
+    const v = (st) => { const o = B.outlook(st, p, act, def, att.index); return o.dmg + 60 * o.ko; };
+    return v(sure) - v(s);
+  };
+  /* Bong Hit Demolition: the Energy or tool they miss most. An Energy of their Active counts for the damage it stops next turn. */
+  B.stripPick = function (s, p, ts) {
+    const q = E.other(p), opp = s.players[q], act = s.players[p].active, now = act ? B.threat(s, p, act) : 0, all = [];
+    const without = (t, e) => { const m = Object.assign({}, t, { energy: t.energy.filter((x) => x !== e) }); return B.threat(Object.assign({}, s, { players: s.players.map((pl, i) => (i === q ? Object.assign({}, pl, { active: m }) : pl)) }), p, act); };
+    ts.forEach((t) => {
+      const front = t === opp.active;
+      t.tools.forEach((c) => all.push({ v: (front ? 30 : 20), target: t.uid, toolUid: c.uid }));
+      t.energy.forEach((e) => all.push({ v: (front && act ? now - without(t, e) : 0) + Math.max(0, B.energyValue(t, t.energy) - B.energyValue(t, t.energy.filter((x) => x !== e))) / (front ? 4 : 6), target: t.uid, toolUid: e.uid }));
+    });
+    const best = most(all, (x) => x.v);
+    return best && best.v > 0 ? { target: best.target, toolUid: best.toolUid } : null;
+  };
+
   /* The target uid for card c (or null = don't play it now). info = E.playInfo. att = the bot's best attack. */
   function plan(s, p, c, info, att) {
     const pl = s.players[p], opp = s.players[E.other(p)], act = pl.active;
@@ -21,7 +43,11 @@
     switch (c.id) {
       case 'te-hard-gaan': case 'super-saiyan-mos': case 'sleutelpuntje': case 'a-mili': return B.boostNow(s, p, c) ? {} : null;   // bot-boosts.js
       case 'laat-me-chillen': return act && !(att && att.calc.ko) && B.threat(s, p, act) >= Math.min(40, hpLeft(act)) ? {} : null;
-      case 'kleine-taks': { const ko = most(ts.filter((m) => hpLeft(m) <= 60), (m) => m.energy.length * 20 + hpLeft(m)); return { target: (ko || most(ts, (m) => -hpLeft(m))).uid }; }
+      case 'kleine-taks': {   // not on an Active the attack Knocks Out anyway
+        const on = ts.filter((m) => !(att && att.calc.ko && m === opp.active)), ko = most(on.filter((m) => hpLeft(m) <= 60), (m) => m.energy.length * 20 + hpLeft(m));
+        const t = ko || most(on, (m) => -hpLeft(m));
+        return t ? { target: t.uid } : null;
+      }
       case 'harde-didde': {   // not on an Active the attack Knocks Out anyway
         const t = (!(att && att.calc.ko) && ts.find((m) => m === opp.active)) || most(ts.filter((m) => m !== opp.active), (m) => m.energy.length * 20 + E.def(m).hp);
         return t ? { target: t.uid } : null;
@@ -39,12 +65,12 @@
       case 'tikker': { const t = most(ts.filter((m) => m !== act && m.damage >= 30), (m) => m.damage); return t ? { target: t.uid } : null; }
       case 'rebouleh': return E.attackInfo(s, p).some((x) => x.ok) ? {} : null;
       case 'blikje-monsteros': return E.attackInfo(s, p).some((x) => x.ok) && survives(act, 20) ? {} : null;
-      /* Worth it when they are about to be able to use that attack, or its damage (E.WARM_MELK_N) finishes the Mosje. */
-      case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N || opp.active.energy.length >= E.dearestAttack(opp.active).cost.length - 1 ? {} : null;
+      /* Worth it when its damage (E.WARM_MELK_N) finishes their Active, or when it stops an attack that hurts (not when ours Knocks it Out). */
+      case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N || (!(att && att.calc.ko) && act && B.lockSaves(s, p, act) >= 30) ? {} : null;
       case 'broodje-doner': { const t = most(ts, (m) => m.damage); return t.damage >= 30 ? { target: t.uid } : null; }
       case 'chefs-special': return healed(s, p, ts, () => 30);
       case 'dikke-taks': return E.mosjesOf(opp).length >= 2 || E.mosjesOf(opp).some((m) => hpLeft(m) <= E.DIKKE_TAKS_N) ? {} : null;
-      case 'dubbele-dosis': { const d = att && E.diceOf(act, att.atk); return d && !d.combo && !d.reveal ? {} : null; }
+      case 'dubbele-dosis': { const d = att && E.diceOf(act, att.atk); return d && !d.combo && !d.reveal && B.dosisGain(s, p, att) >= 20 ? {} : null; }
       /* 9 Dec set cards */
       case 'magicprompt': return {};
       case 'zwoele-ming-power': return pl.deck.some((x) => E.def(x).kind === 'place') && !pl.hand.some((x) => E.def(x).kind === 'place') ? {} : null;
@@ -66,7 +92,7 @@
       case 'mouse': case 'keyboard': return pl.bench.length < 3 && pl.deck.some((x) => E.def(x).kind === 'mosje' && E.def(x).type === 'Digital') ? {} : null;
       case 'tempiecie': return pl.discard.some((x) => ['harde-didde', 'super-saiyan-mos', 'protein-shake', 'texas-pizza'].indexOf(x.id) >= 0) ? {} : null;
       case 'stookerino': case 'jantje-jantje': return opp.hand.length >= 2 ? {} : null;
-      case 'bong-hit-demolition': { const t = most(ts, (m) => (m === opp.active ? 10 : 0) + m.tools.length); return { target: t.uid, toolUid: t.tools[0].uid }; }
+      case 'bong-hit-demolition': return B.stripPick(s, p, ts);
       case 'de-belt': { const t = ts.find((m) => m === opp.active) || ts[0]; return { target: t.uid }; }
       /* Their Place always; its own only when a better one waits in hand (one Place at a time, 24 Dec 2026). */
       case 'slecht-gezet': return s.place.owner !== p || pl.hand.some((x) => E.def(x).kind === 'place' && B.placeGain(s, p, x) > 0) ? {} : null;
@@ -86,9 +112,9 @@
       case 'harde-didde': case 'dikke-jonko': case 'affoe': return true;
       case 'kleine-taks': return hpLeft(t) <= 60;
       case 'dikke-taks': return E.mosjesOf(opp).some((m) => hpLeft(m) <= E.DIKKE_TAKS_N);
-      case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N;
+      case 'warm-kannetje-melk': return hpLeft(opp.active) <= E.WARM_MELK_N || (B.inDanger(s, p, pl.active) && B.lockSaves(s, p, pl.active) >= 60);
       case 'super-saiyan-mos': return true;   // only played when it is part of a Knock Out (bot-boosts.js)
-      case 'dubbele-dosis': return !!att && !att.calc.ko && att.calc.canKo;
+      case 'dubbele-dosis': return B.dosisGain(s, p, att) >= 40;
       case 'pot-of-weed': case 'magicprompt': return pl.hand.length <= 3;
       case 'jantje-jantje': case 'roast-boekje': return false;
       default: return !!t && TOOLS.indexOf(c.id) >= 0 && B.toolPays(s, p, c, t, paid, att);

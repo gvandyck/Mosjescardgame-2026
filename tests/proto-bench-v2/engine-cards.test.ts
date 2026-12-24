@@ -333,7 +333,7 @@ describe('New Piecies', () => {
     s = E.apply(s, { type: 'endTurn' });
     expect(E.attackInfo(s, 1)[1].calc.total).toBe(90 - 60);
   });
-  it('Harde Didde Knocks Out a Mosje with 30 HP or less left', () => {
+  it('Harde Didde Knocks Out a Mosje with 60 HP or less left', () => {
     const s = board({ active: mos('jeffrey-strongman', ['P']), hand: ['harde-didde'] }, { active: mos('youri-speedrunner', [], 40), bench: [mos('coert-tech-savant')] });
     expect(E.playInfo(s, 0, s.players[0].hand[0]).targets).toEqual([s.players[1].active.uid]);
     const s2 = play(s, 'harde-didde', { target: s.players[1].active.uid });
@@ -515,13 +515,11 @@ describe('New Snelle', () => {
     expect(s.players[1].active.damage).toBe(60 - 10);
     expect(s.players[1].bench[0].damage).toBe(0);
   });
-  it('Nog Niet Klaar keeps the Active in with 10 HP; Aansteker hits back for 20', () => {
-    let s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('youri-speedrunner', ['D', 'D']), hand: ['nog-niet-klaar', 'aansteker'] });
+  it('Aansteker hits back for 20', () => {
+    let s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('gandoe-destroyer', ['P', 'P']), hand: ['aansteker'] });
     s = attack(s, 1);
-    s = E.apply(s, { type: 'respond', use: 'nog-niet-klaar', pay: B.pickPayment(s, 1, 2, 'all') });
     expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'damaged' });
     s = E.apply(s, { type: 'respond', use: 'aansteker', pay: [] });
-    expect(E.hpLeft(s.players[1].active)).toBe(10);
     expect(s.players[0].active.damage).toBe(20);
   });
   it('Je Weet Niet: the opponent rolls all dice again', () => {
@@ -563,10 +561,10 @@ describe('Substance Piecies (7 Dec 2026)', () => {
     s = play(s, 'larry-zegeltje', { target: on(s) });
     expect([dmg(s), s.players[0].active.subs.map((c: any) => c.id + ':' + c.left), s.flow]).toEqual([90, ['larry-zegeltje:3'], null]);
   });
-  it('Pot of Weed costs 1 Energy and draws 2', () => {
+  it('Pot of Weed costs 1 Energy and draws 3', () => {
     const s0 = board({ active: mos('alyssa-bulldozer', ['P']), hand: ['pot-of-weed'] }, { active: mos('michelle-iron-tuk') });
     const s = play(s0, 'pot-of-weed');
-    expect([s.players[0].hand.length, s.players[0].active.energy.length]).toEqual([2, 0]);
+    expect([s.players[0].hand.length, s.players[0].active.energy.length]).toEqual([3, 0]);
   });
   it('Stripje Bennies (19 Dec): goes onto your Mosje, nothing now', () => {
     let s = two({ board: { hand: ['stripje-bennies'] } });
@@ -712,10 +710,10 @@ describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
     expect(run(['mouse', 'mouse', 'mouse', 'mouse', 'mouse', 'mouse', 'mouse'])).toBe(90);   // 7 × 30 caps at 150, more than any Mosje has (heal-triple.test.ts checks the cap)
   });
 
-  it('Dikke Taks costs 2: 30 damage (18 Dec: was 10) on each of their Mosjes, draw 1', () => {
+  it('Dikke Taks costs 2: 50 damage (24 Dec: was 30) on each of their Mosjes, draw 1', () => {
     let s = board({ active: mos('alyssa-bulldozer', ['P', 'P']), hand: ['dikke-taks'] }, { active: mos('michelle-iron-tuk'), bench: [mos('ming-natural'), mos('dj-8020')] });
     s = play(s, 'dikke-taks', { pay: s.players[0].active.energy.map((e: any) => e.uid) });
-    expect(E.mosjesOf(s.players[1]).map((m: any) => m.damage)).toEqual([30, 30, 30]);
+    expect(E.mosjesOf(s.players[1]).map((m: any) => m.damage)).toEqual([50, 50, 50]);
     expect([s.players[0].hand.length, s.players[0].active.energy.length]).toEqual([1, 0]);
   });
   it('Dikke Taks can Knock Out two at once', () => {
@@ -726,7 +724,7 @@ describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
     expect(s.queue[0]).toMatchObject({ type: 'promote', player: 1 });
   });
 
-  it('Dubbele Dosis: +2 on every die of the next attack roll, then it is used up', () => {
+  it('Dubbele Dosis: every die of the next attack roll counts as a 6, then it is used up', () => {
     const w = roller('Hocus Pocus');
     const make = () => board({ active: mos(w.id, ['D', 'D', 'D']), hand: ['dubbele-dosis'], deck: ['mouse'] }, { active: mos('jeffrey-strongman') });
     const total = (s: any) => withDice([2, 2, 3], () => answer(attack(s, w.index))).players[1].active.damage;
@@ -803,16 +801,13 @@ describe('Warm Kannetje Melk (7 Dec 2026)', () => {
     expect(E.def('warm-kannetje-melk').number).toBe(117);   // 117 since 20 Dec (no empty numbers)
     expect(fs.existsSync(path.resolve(ROOT, '../..', E.def('warm-kannetje-melk').art))).toBe(true);
   });
-  it('costs 2, puts 30 damage (18 Dec: was 10) on their Active and blocks its most expensive attack for their next turn only', () => {
+  it('costs 2, puts 30 damage (18 Dec: was 10) on their Active and stops it from attacking for their next turn only', () => {
     let s = milk(make());
-    const [cheap, dear] = E.def('jeffrey-strongman').attacks;
-    expect(dear.cost.length).toBeGreaterThan(cheap.cost.length);
     expect([s.players[1].active.damage, s.players[0].active.energy.length]).toEqual([30, 0]);
     s = E.apply(s, { type: 'endTurn' });
-    expect(E.attackInfo(s, 1).map((a: any) => a.ok)).toEqual([true, false]);
-    expect(E.attackInfo(s, 1)[1].reason).toContain(dear.name);
+    expect(E.attackInfo(s, 1).map((a: any) => a.ok)).toEqual([false, false]);
     s = E.apply(E.apply(s, { type: 'endTurn' }), { type: 'endTurn' });
-    expect(E.attackInfo(s, 1)[1].reason || '').not.toContain('Can’t use');
+    expect(E.attackInfo(s, 1)[1].reason || '').not.toContain('Warm');
   });
   it('a Mosje with one attack can’t attack, and retreating gets rid of the block', () => {
     let s = milk(make({ active: mos('alyssa-bulldozer', ['P', 'P', 'P', 'P']) }));
@@ -820,7 +815,7 @@ describe('Warm Kannetje Melk (7 Dec 2026)', () => {
     expect(E.attackInfo(s, 1).some((a: any) => a.ok)).toBe(false);
     const r = E.retreatInfo(s, 1);
     s = E.apply(s, { type: 'retreat', target: r.targets[0], pay: s.players[1].active.energy.slice(0, r.cost).map((e: any) => e.uid) });
-    expect(s.players[1].bench[0].lock).toBeNull();
+    expect(s.players[1].bench[0].oleOn).toBe(-1);
   });
   it('needs 2 attached Energy', () => {
     const s = make();

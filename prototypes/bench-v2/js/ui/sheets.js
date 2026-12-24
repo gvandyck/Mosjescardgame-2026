@@ -55,7 +55,7 @@
     if (m.energy.some((e) => e.id === 'coerts-bong') && E.isFriend(m, ['Coert'])) out.push(fact('Takes 40 less damage from attacks', "Coert's Bong"));
     if (m.energy.some((e) => e.id === 'shadowboxen') && E.isFriend(m, ['Gandoe'])) out.push(fact('Attacks do +30', 'Shadowboxen'));
     if (m.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(m, ['Chris'])) out.push(fact('Attacks do +60 if every die is 4+', 'Perfect stepchart'));
-    if (m.oleOn >= s.turn) out.push(fact('Can’t attack ' + (m.oleOn === s.turn ? 'this turn' : 'during its next turn'), '¡Olé!'));
+    if (m.oleOn >= s.turn) out.push(fact('Can’t attack ' + (m.oleOn === s.turn ? 'this turn' : 'during its next turn'), m.oleFrom || '¡Olé!'));
     if (m.platesOn === s.turn) out.push(fact('Can’t attack this turn', 'Jeffrey’s Plates'));
     (m.boosts || []).forEach(([label, n]) => out.push(fact('Attacks do +' + n + ' this turn', label)));
     if (m.nextBoost && m.nextBoost.turn >= s.turn) out.push(fact('Attacks do +' + m.nextBoost.n + (m.nextBoost.turn === s.turn ? ' this turn' : ' next turn'), 'Scroll Gokken'));
@@ -69,7 +69,7 @@
     if (m.endDamage) out.push(fact('Takes ' + m.endDamage + ' damage at the end of this turn', m.endFrom));
     const side = E.findMos(s, m.uid), mine = side && s.players[side.p];
     if (mine && E.handsOff(s, mine)) out.push(fact('Only attack damage can touch it', 'Afblijven!'));
-    if (mine && mine.dosisOn === s.turn && mine.active === m) out.push(fact('+2 on every die of its next attack roll', 'Dubbele Dosis'));
+    if (mine && mine.dosisOn === s.turn && mine.active === m) out.push(fact('Every die of its next attack roll counts as a 6', 'Dubbele Dosis'));
     if (m.lock && m.lock.turn >= s.turn) out.push(fact('Can’t use ' + m.lock.name + (m.lock.turn === s.turn ? ' this turn' : ' during its next turn'), m.lock.from || m.lock.name));
     if (m.movedUp && d.id === 'youri-speedrunner' && s.current === p) out.push(fact('Moved up this turn: World Record Run +30'));
     if (s.place) {
@@ -80,7 +80,7 @@
       if (fp && E.isFriend(m, fp.who)) out.push(fact('Attacks do +' + fp.n, E.nm(s.place)));
       if (guard && E.isFriend(m, guard)) out.push(fact('Takes ' + E.GUARD_N + ' less damage from attacks', E.nm(s.place)));
       if (s.place.id === 'youris-woonkamer' && E.isFriend(m, ['Youri'])) out.push(fact(m.movedUp ? 'Moved up this turn: attacks do +30' : 'Attacks do +30 the turn he moves up', E.nm(s.place)));
-      if (s.place.id === 'circuit-zandvoort' && E.isFriend(m, ['West'])) out.push(fact('Can retreat for free once per turn', 'Circuit Zandvoort'));
+      if (s.place.id === 'circuit-zandvoort' && E.isFriend(m, ['West'])) out.push(fact('Switches between Active and de Bank for free', 'Circuit Zandvoort'));
       if (s.place.id === 'perron' && !onBench) out.push(fact('Heals 30 at the start of its player’s turn', 'Perron'));
       if (s.place.id === 'bank-chilling' && onBench) out.push(fact('Heals 30 at the end of each turn', 'Bank Chilling'));
       if (s.place.id === 'zo-is-natuur' && onBench) out.push(fact('No damage can be put on it', 'Zo is Natuur'));
@@ -106,7 +106,7 @@
             '<span class="pips">' + UI.pips(x.atk.cost) + '</span><span>' + esc(x.atk.name) + UI.whyOff(x.reason, m.energy, x.atk.cost) + '</span><b>' + dmg + '</b></button>';
         });
         const ri = E.retreatInfo(s, v);
-        btns += '<button class="btn" data-do="retreat"' + (ri.ok ? '' : ' disabled') + '><span>Retreat · ' + (ri.arcade ? 'free' : ri.ok ? ri.cost : E.retreatCost(m)) + UI.whyOff(ri.reason) + '</span></button>';
+        btns += '<button class="btn" data-do="retreat"' + (ri.ok ? '' : ' disabled') + '><span>' + UI.retreatLabel(ri, m) + UI.whyOff(ri.reason) + '</span></button>';
       }
       E.abilities(s, v).filter((ab) => ab.uid === uid).forEach((ab) => {
         btns += '<button class="btn' + (ab.ok && btns.indexOf('primary') < 0 ? ' primary' : '') + '" data-do="ability"' + (ab.key ? ' data-key="' + ab.key + '"' : '') + (ab.ok ? '' : ' disabled') + '><span>' + esc(ab.label) + UI.whyOff(ab.reason) + '</span></button>';

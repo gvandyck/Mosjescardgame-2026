@@ -17,7 +17,7 @@ const CARDS: Record<string, any[]> = {
   'thuiszorg': ['snelle', undefined, 1, null, "Your opponent's turn, after one of your Michelles takes damage from an attack: remove 60 damage from her."],
   'turblow': ['energy', 'special', undefined, 'Aad', 'Attach only to an Aad. This counts as 2 Energy.'],
   'terras-aad': ['place', undefined, undefined, null, 'Attacks by an Aad do +20 for each tool attached to him.'],
-  'rugbybal': ['piecie', T, 1, 'Alyssa', "Attach to an Alyssa. When she attacks, also put 30 damage on 1 of your opponent's Mosjes on de Bank."],
+  'rugbybal': ['piecie', T, 1, 'Alyssa', "Attach to an Alyssa. When she attacks, also put 30 damage on one of your opponent's Mosjes on de Bank."],
   'rugby-training': ['place', undefined, undefined, null, 'An Alyssa takes 30 less damage from attacks.'],
   'roast-boekje': ['piecie', 'Trick', 1, 'Binti', 'Play only with a Binti in play. Your opponent discards 2 random cards from their hand.'],
   'perfect-stepchart': ['energy', 'special', undefined, 'Chris', 'Attach only to a Chris. While this is attached to him: if every die in his attack roll is 4+, that attack does +60.'],
@@ -36,10 +36,10 @@ const CARDS: Record<string, any[]> = {
   'de-daken': ['place', undefined, undefined, null, 'Attacks by a West do +30.'],
   'racestuur': ['piecie', T, 1, 'West', 'Attach to a West. His attacks do +30.'],
   'track-highscore': ['piecie', 'Trick', 0, 'West', 'Play only with a West in play. Draw 1.'],
-  'circuit-zandvoort': ['place', undefined, undefined, null, "Once during each player's turn, they may retreat a West for free."],
-  'youris-beta': ['piecie', T, 1, 'Youri', 'Attach to a Youri. When he moves from de Bank to Active: draw 1.'],
+  'circuit-zandvoort': ['place', undefined, undefined, null, "During each player's turn, they may switch their Active with one of their Mosjes on de Bank for free, as often as they like, if one of the two is a West."],
+  'youris-beta': ['piecie', T, 1, 'Youri', 'Attach to a Youri. When he moves from de Bank to Active: draw 1 (once per turn).'],
   'youris-woonkamer': ['place', undefined, undefined, null, 'A Youri that moved from de Bank to Active this turn: his attacks do +30.'],
-  'perron': ['place', undefined, undefined, null, "At the start of each player's turn, remove 30 damage from their Active Mosje."],
+  'perron': ['place', undefined, undefined, null, "At the start of each player's turn, remove 30 damage from their Active."],
   'chestpress': ['piecie', T, 1, 'Cless', 'Attach to a Cless. He gets +40 HP.'],
   'kanji-flashcards': ['snelle', undefined, 0, null, 'When your opponent plays a Piecie: if you have a Cless in play, draw 1.'],
   'homeschool': ['place', undefined, undefined, null, "Once during each player's turn, a player with a Cless in play may look at the top card of their deck. They may put it on the bottom."],
@@ -60,7 +60,7 @@ const CARDS: Record<string, any[]> = {
   'obby-1': ['place', undefined, undefined, null, 'Attacks by a West, Ronald or Gandoe do +30.'],
   'obby-2': ['place', undefined, undefined, null, 'A Chris or Gandoe takes 30 less damage from attacks.'],
   'minimap': ['piecie', 'Gear', 0, ['West', 'Coert'], 'Play only with a West and a Coert in play. Switch your opponent\'s Active with one of their Mosjes on de Bank.'],
-  'blaze-grenade': ['snelle', undefined, 1, null, "When an opponent's Mosje attacks a West or a Coert: that attack does 60 less damage."]
+  'blaze-grenade': ['snelle', undefined, 1, null, "When an opponent's Mosje attacks a West or a Coert: he takes 60 less damage from that attack."]
 };
 /* id: [type, HP, retreat, friend, ability?, attacks as [name, cost, damage]] */
 const MOSJES: Record<string, any[]> = {

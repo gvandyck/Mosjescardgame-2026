@@ -15,7 +15,7 @@
     if (s.current === v && actor === v) {
       const pl = s.players[v], bits = ['Turn ' + s.turn];
       if (E.mosjesOf(pl).some((m) => !m.energyAttached)) bits.push('Attach Energy');
-      if (!pl.retreated && pl.bench.length) bits.push('Retreat');
+      if (E.retreatInfo(s, v).circuit) bits.push('Switch'); else if (!pl.retreated && pl.bench.length) bits.push('Retreat');
       if (s.turn > 1) bits.push('Attack');
       return line('you', 'Your turn', bits.join(' · '));
     }

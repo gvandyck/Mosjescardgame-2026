@@ -49,9 +49,8 @@
     const best = UI.bestAttack(list);
     h += list.map((x) => attackBtn(x, m, best)).join('');
     if (isActive) {
-      const ri = E.retreatInfo(s, v), rc = ri.ok ? ri.cost : E.retreatCost(m);
-      const cost = ri.arcade ? 'free (Arcade)' : ri.circuit ? 'free (Circuit Zandvoort)' : rc + ' Energy';
-      h += '<button class="btn ghost dact2" data-do="retreat"' + (ri.ok ? '' : ' disabled') + '><span class="dat-t"><b>Retreat · ' + esc(cost) + '</b>' +
+      const ri = E.retreatInfo(s, v);
+      h += '<button class="btn ghost dact2" data-do="retreat"' + (ri.ok ? '' : ' disabled') + '><span class="dat-t"><b>' + esc(UI.retreatLabel(ri, m, ' Energy')) + '</b>' +
         (ri.ok ? '' : '<small>' + esc(ri.reason) + '</small>') + '</span></button>';
     }
     E.abilities(s, v).forEach((ab) => {

@@ -26,7 +26,7 @@ Knock Out **3** of your opponent's Mosjes. You also win if your opponent's Activ
    - **Bench Mosjes** from your hand (free), as long as there's room.
    - **Play Piecies**: pay the cost (section 6), do the effect, discard the card. Tools stay attached.
    - **Play 1 Place** (free). Only while no Place is in play: not over your opponent's Place and not over your own, unless the new Place's own effect says it replaces one (Gandalf, 24 Dec 2026; no card says that yet). A Place stays until a card destroys it (Slecht Gezet); it then goes to its owner's discard pile.
-   - **Retreat** once: discard Energy from your Active equal to its Retreat cost, then swap it with a benched Mosje. Damage and tools stay on both.
+   - **Retreat** once: discard Energy from your Active equal to its Retreat cost, then switch it with one of your Mosjes on de Bank. Damage and tools stay on both.
    - Use **Abilities**.
 3. **Attack** with your Active (optional). **Attacking ends your turn.**
 4. End of turn: "this turn" effects end. Place effects that say "at the end of each turn" happen now.
@@ -81,6 +81,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 
 - **Laat me chillen! stacks (15 Dec 2026):** every copy played in the same turn takes off another 20 (2 copies = 40 less damage per
   attack during the opponent's next turn). It doesn't carry over to later turns.
+- **Loose cards of 24 Dec 2026:** Nog Niet Klaar: your Active takes no damage from that attack and 60 damage is removed from it. Warm Kannetje Melk: their Active can't attack at all during their next turn (retreating ends it, like ¡Olé!). Dubbele Dosis: every die of the next attack roll counts as a 6, so nobody can roll again.
 
 ## 10. Abilities
 - **Jeffrey, The Strongman:** can hold 3 tools, and tools his player attaches to him cost 0 (24 Dec 2026).
@@ -100,9 +101,10 @@ The **first player can't attack on their first turn** (they can still attach Ene
 
 ## 11. Places in this deck
 - **Gym:** attacks by Physical Mosjes do +30.
-- **Arcade:** once during each player's turn, they may retreat a Digital Mosje for free.
+- **Arcade:** once during each player's turn, a Digital Mosje's retreat costs 0.
 - **Bank Chilling:** at the end of each turn, remove 30 damage from every Benched Mosje (both players).
 
+- **Circuit Zandvoort (24 Dec 2026):** during your turn you may switch your Active with a Mosje on de Bank for free, as often as you like, if one of the two is a West. It is a switch, not your retreat: you can still retreat once, and "can't retreat" doesn't stop it. Youri's Beta draws at most once per turn.
 - **Terras Aad (24 Dec 2026):** attacks by an Aad do +20 for each tool attached to him.
 
 ## 12. Why these rules (fixes from the first Bench playtest)

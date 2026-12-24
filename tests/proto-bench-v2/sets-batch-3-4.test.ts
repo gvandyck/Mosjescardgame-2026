@@ -33,15 +33,6 @@ describe('Batch 3', () => {
     s = play(s, 'track-highscore');
     expect(s.players[0].hand).toHaveLength(1);
   });
-  it('Circuit Zandvoort: a West retreats for free once per turn; others pay', () => {
-    let s = board({ active: mos('martin-precision-driver'), bench: [mos('parkour-west')] }, { active: JEFF() }, at('circuit-zandvoort'));
-    expect(E.retreatInfo(s, 0)).toMatchObject({ ok: true, cost: 0, circuit: true });
-    s = E.apply(s, { type: 'retreat', target: s.players[0].bench[0].uid });
-    expect(s.players[0].active.id).toBe('parkour-west');
-    expect(log(s)).toMatch(/free at Circuit Zandvoort/);
-    const other = board({ active: mos('jeffrey-strongman'), bench: [mos('parkour-west')] }, { active: JEFF() }, at('circuit-zandvoort'));
-    expect(E.retreatInfo(other, 0).ok).toBe(false);
-  });
   it('Youri’s Beta: when the Youri moves up from de Bank: draw 1 (retreat and after a Knock Out)', () => {
     let s = board({ active: mos('jeffrey-maple'), bench: [mos('youri-speedrunner', [], 0, ['youris-beta'])] }, { active: JEFF() });
     s.players[0].active.energy = [{ uid: 'e1', id: 'energy-digital' }, { uid: 'e2', id: 'energy-digital' }];

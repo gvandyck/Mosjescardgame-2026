@@ -11,9 +11,12 @@
   };
   E.attackKey = (d, atk) => atk.name;   // no two attacks share a name now (the two Stepcharts did until 24 Dec 2026)
   E.diceOf = (m, atk) => E.ATTACK_DICE[E.attackKey(E.def(m), atk)];
-  /* DIE_SET: how many dice of this attack count as a 6 (the lowest ones). Draaitafels on a Gandoe: 1. Full Combo stops at a miss, so not there. */
+  /* DIE_SET: how many dice of this attack count as a 6 (the lowest ones). Dubbele Dosis: all of them. Draaitafels on a Gandoe: 1.
+     Full Combo stops at a miss, so not there. */
   E.sixes = function (s, att, dice) {
     if (!dice || dice.combo || dice.reveal) return 0;
+    const owner = E.findMos(s, att.uid);
+    if (owner && s.players[owner.p].dosisOn === s.turn) return dice.n;
     return att.tools.some((t) => t.id === 'draaitafels') && E.isFriend(att, ['Gandoe']) ? 1 : 0;
   };
   const PETS = { 'bowie-stormey': ['Gandoe', 'Michelle'], 'viannapoes': ['Cless'], 'katten-vogels': ['Jisca', 'Alyssa'], 'mings-daggoe': ['Ming'], 'tony': ['Coert', 'Binti'] };
@@ -41,7 +44,9 @@
     const atk = E.def(att).attacks[atkIndex], dice = E.diceOf(att, atk);
     const rolls = dice && (dice.per || dice.atLeast);
     if (rolls && (opts.hits === undefined || opts.hits === null)) {
-      const lo = calc(s, att, def, atkIndex, Math.min(dice.n, E.sixes(s, att, dice)), opts), hi = calc(s, att, def, atkIndex, dice.n, opts);
+      const six = E.sixes(s, att, dice);
+      if (six >= dice.n) return calc(s, att, def, atkIndex, dice.n, opts);   // nothing left to chance
+      const lo = calc(s, att, def, atkIndex, six, opts), hi = calc(s, att, def, atkIndex, dice.n, opts);
       /* either: one of two numbers, not a range (Drop de Beat shows "10/90"). */
       return Object.assign(lo, { total: null, range: [lo.total, hi.total], either: !!dice.atLeast, ko: lo.ko, canKo: hi.ko });
     }
