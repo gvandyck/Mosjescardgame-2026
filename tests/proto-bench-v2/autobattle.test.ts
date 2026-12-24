@@ -57,6 +57,13 @@ describe('Auto battle rules', () => {
     expect(list[1]).toMatchObject({ wins: 2, losses: 1 });
     expect(list[2]).toMatchObject({ kind: 'starter', size: 30 });
   });
+  it('a friend whose deck can’t be fought now stays in the list, after the others, with the reason (Gandalf, 24 Dec)', () => {
+    expect(R.off({ gym: 2 }, 2)).toBe('');
+    expect(R.off({}, 1)).toBe('Can’t play yet');
+    expect(R.off({ gym: 249 }, 30)).toBe('Old deck');
+    const list = R.pool([{ key: 'u1', name: 'Anne', cards: {}, off: 'Can’t play yet' }, { key: 'u2', name: 'Bas', cards: { gym: 1 }, off: '' }], [], 'me');
+    expect(list.map((d: any) => d.name)).toEqual(['Bas', 'Anne']);
+  });
   it('records: a win or loss adds 1, a draw nothing', () => {
     expect(R.record(undefined, 'win')).toEqual({ wins: 1, losses: 0 });
     expect(R.record({ wins: 3, losses: 2 }, 'loss')).toEqual({ wins: 3, losses: 3 });

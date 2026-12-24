@@ -9,10 +9,10 @@
 
   function opp(d, i) {
     const who = d.kind === 'friend' ? esc(d.name) + '’s deck' : esc(d.deckName);
-    const sub = (d.kind === 'friend' ? esc(d.deckName) + ' · ' : 'Starter deck · ') + d.size + ' cards' + (d.kind === 'friend' ? ' · ' + rec(d) : '');
-    return '<li><button class="glass ab-opp' + (d.kind === 'friend' ? ' friend' : '') + '" data-do="fight" data-i="' + i + '">' +
+    const sub = (d.kind === 'friend' ? esc(d.deckName) : 'Starter deck') + (d.off ? '' : ' · ' + d.size + ' cards') + (d.kind === 'friend' ? ' · ' + rec(d) : '');
+    return '<li><button class="glass ab-opp' + (d.kind === 'friend' ? ' friend' : '') + '" data-do="fight" data-i="' + i + '"' + (d.off ? ' disabled' : '') + '>' +
       (d.kind === 'friend' ? global.MosjesPics.friend(d.key, d.name, '', d) : global.MosjesPics.html({}, d.deckName)) +
-      '<span class="ab-who"><b>' + who + '</b><small>' + sub + '</small></span><span class="btn ab-go">Fight</span></button></li>';
+      '<span class="ab-who"><b>' + who + '</b><small>' + sub + '</small></span><span class="btn ab-go' + (d.off ? ' off">' + esc(d.off) : '">Fight') + '</span></button></li>';
   }
 
   const head = (me) => global.MosjesHead.bar({ title: 'Auto battle', cls: 'ab-top', coins: me.coins });   // ‹ Play · title · coins
@@ -38,18 +38,30 @@
     D.sync();
     const me = Save.me(), k = D.check(me), left = Math.max(0, R.paidLeft(me.daily.auto, R.day(new Date())));
     el.innerHTML = '<div class="shell-page autob">' + head(me) + '<p class="dmuted">Loading opponents…</p></div>';
-    Pool.publish().then(() => Pool.list()).then((r) => {
+    let busy = false;
+    const load = () => Pool.publish().then(() => Pool.list()).then((r) => {
       if (Shell.current() !== 'autobattle') return;
       opponents = r.opponents;
       el.innerHTML = page(me, k, r.mine, left, opponents);
     });
+    /* Against the deck they have now, not the one from when the list loaded. It can't be played any more: the list again. */
+    async function fight(d) {
+      if (busy || !d) return;
+      busy = true;
+      try {
+        const now = await Pool.fresh(d);
+        if (Shell.current() !== 'autobattle') return;
+        if (now && !now.off) global.MosjesAutoPlay.fight(now); else await load();
+      } finally { busy = false; }
+    }
+    load();
     el.onclick = (ev) => {
       const b = ev.target.closest('[data-do]');
       if (!b) return;
       if (b.dataset.do === 'deck') global.MosjesCollection.editDeck();
       if (!k.ok || !opponents.length) return;
-      if (b.dataset.do === 'fight') global.MosjesAutoPlay.fight(opponents[+b.dataset.i]);
-      if (b.dataset.do === 'random') global.MosjesAutoPlay.fight(opponents[Math.floor(Math.random() * opponents.length)]);
+      if (b.dataset.do === 'fight') fight(opponents[+b.dataset.i]);
+      if (b.dataset.do === 'random') { const can = opponents.filter((d) => !d.off); fight(can[Math.floor(Math.random() * can.length)]); }
     };
   }
 
