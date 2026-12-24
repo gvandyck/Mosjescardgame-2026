@@ -28,7 +28,7 @@
     }
     if (d.kind === 'place') {
       if (E.placeLocked(s)) return no('Shhh, popo komt!: nobody can play a Place right now');
-      if (s.place && s.place.id === d.id) return no(d.name + ' is already the Place');
+      if (s.place) return no(E.nm(s.place) + ' is still in play. Only one Place at a time');   // theirs or yours: no Place replaces another (Gandalf, 24 Dec)
       return { ok: true, kind: 'place' };
     }
     if (d.kind === 'snelle') return no('Snelle are played on your opponent’s turn');
