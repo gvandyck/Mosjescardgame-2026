@@ -74,7 +74,7 @@ test('each Substance Piecie can be played by tapping and does what it says', asy
     if (await ok.count()) await ok.first().click();
     await skipPopups(page);
   }
-  await expect.poll(async () => (await state(page)).deck).toBe(was.deck - 2);
+  await expect.poll(async () => (await state(page)).deck).toBe(was.deck - 3);
 
   was = await state(page);
   await playCard(page, 'tikker', me);

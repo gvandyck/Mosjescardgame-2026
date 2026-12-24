@@ -75,7 +75,7 @@ test('the six new cards can be played by tapping and do what they say', async ({
   expect((await state(page)).damage).toBe(10);          // 2 Piecies in their hand: 2 × 30
 
   await playCard(page, 'dikke-taks', { pay: ['e1', 'e2'] });
-  await expect.poll(async () => (await state(page)).them).toEqual([30, 30]);   // Dikke Taks 30 each since 18 Dec
+  await expect.poll(async () => (await state(page)).them).toEqual([50, 50]);   // Dikke Taks 50 each since 24 Dec
   expect((await state(page)).energy).toBe(4);
 
   await playCard(page, 'blikje-monsteros');

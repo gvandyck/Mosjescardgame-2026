@@ -333,7 +333,7 @@ describe('New Piecies', () => {
     s = E.apply(s, { type: 'endTurn' });
     expect(E.attackInfo(s, 1)[1].calc.total).toBe(90 - 60);
   });
-  it('Harde Didde Knocks Out a Mosje with 30 HP or less left', () => {
+  it('Harde Didde Knocks Out a Mosje with 60 HP or less left', () => {
     const s = board({ active: mos('jeffrey-strongman', ['P']), hand: ['harde-didde'] }, { active: mos('youri-speedrunner', [], 40), bench: [mos('coert-tech-savant')] });
     expect(E.playInfo(s, 0, s.players[0].hand[0]).targets).toEqual([s.players[1].active.uid]);
     const s2 = play(s, 'harde-didde', { target: s.players[1].active.uid });
@@ -563,10 +563,10 @@ describe('Substance Piecies (7 Dec 2026)', () => {
     s = play(s, 'larry-zegeltje', { target: on(s) });
     expect([dmg(s), s.players[0].active.subs.map((c: any) => c.id + ':' + c.left), s.flow]).toEqual([90, ['larry-zegeltje:3'], null]);
   });
-  it('Pot of Weed costs 1 Energy and draws 2', () => {
+  it('Pot of Weed costs 1 Energy and draws 3', () => {
     const s0 = board({ active: mos('alyssa-bulldozer', ['P']), hand: ['pot-of-weed'] }, { active: mos('michelle-iron-tuk') });
     const s = play(s0, 'pot-of-weed');
-    expect([s.players[0].hand.length, s.players[0].active.energy.length]).toEqual([2, 0]);
+    expect([s.players[0].hand.length, s.players[0].active.energy.length]).toEqual([3, 0]);
   });
   it('Stripje Bennies (19 Dec): goes onto your Mosje, nothing now', () => {
     let s = two({ board: { hand: ['stripje-bennies'] } });
@@ -712,10 +712,10 @@ describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
     expect(run(['mouse', 'mouse', 'mouse', 'mouse', 'mouse', 'mouse', 'mouse'])).toBe(90);   // 7 × 30 caps at 150, more than any Mosje has (heal-triple.test.ts checks the cap)
   });
 
-  it('Dikke Taks costs 2: 30 damage (18 Dec: was 10) on each of their Mosjes, draw 1', () => {
+  it('Dikke Taks costs 2: 50 damage (24 Dec: was 30) on each of their Mosjes, draw 1', () => {
     let s = board({ active: mos('alyssa-bulldozer', ['P', 'P']), hand: ['dikke-taks'] }, { active: mos('michelle-iron-tuk'), bench: [mos('ming-natural'), mos('dj-8020')] });
     s = play(s, 'dikke-taks', { pay: s.players[0].active.energy.map((e: any) => e.uid) });
-    expect(E.mosjesOf(s.players[1]).map((m: any) => m.damage)).toEqual([30, 30, 30]);
+    expect(E.mosjesOf(s.players[1]).map((m: any) => m.damage)).toEqual([50, 50, 50]);
     expect([s.players[0].hand.length, s.players[0].active.energy.length]).toEqual([1, 0]);
   });
   it('Dikke Taks can Knock Out two at once', () => {

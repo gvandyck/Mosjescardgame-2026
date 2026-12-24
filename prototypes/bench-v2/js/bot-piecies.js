@@ -21,7 +21,11 @@
     switch (c.id) {
       case 'te-hard-gaan': case 'super-saiyan-mos': case 'sleutelpuntje': case 'a-mili': return B.boostNow(s, p, c) ? {} : null;   // bot-boosts.js
       case 'laat-me-chillen': return act && !(att && att.calc.ko) && B.threat(s, p, act) >= Math.min(40, hpLeft(act)) ? {} : null;
-      case 'kleine-taks': { const ko = most(ts.filter((m) => hpLeft(m) <= 60), (m) => m.energy.length * 20 + hpLeft(m)); return { target: (ko || most(ts, (m) => -hpLeft(m))).uid }; }
+      case 'kleine-taks': {   // not on an Active the attack Knocks Out anyway
+        const on = ts.filter((m) => !(att && att.calc.ko && m === opp.active)), ko = most(on.filter((m) => hpLeft(m) <= 60), (m) => m.energy.length * 20 + hpLeft(m));
+        const t = ko || most(on, (m) => -hpLeft(m));
+        return t ? { target: t.uid } : null;
+      }
       case 'harde-didde': {   // not on an Active the attack Knocks Out anyway
         const t = (!(att && att.calc.ko) && ts.find((m) => m === opp.active)) || most(ts.filter((m) => m !== opp.active), (m) => m.energy.length * 20 + E.def(m).hp);
         return t ? { target: t.uid } : null;

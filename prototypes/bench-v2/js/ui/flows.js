@@ -21,9 +21,9 @@
 
   /* The banner prompt for a Piecie's target. */
   const PROMPT = {
-    'kleine-taks': 'Kleine Taks: pick their Mosje on de Bank (60 damage)',
+    'kleine-taks': 'Kleine Taks: pick their Mosje (60 damage)',
     'minimap': 'Minimap: pick their Mosje on de Bank that becomes the Active',
-    'harde-didde': 'Harde Didde: pick their Mosje (30 HP or less left)', 'bong-hit-demolition': 'Bong Hit Demolition: pick their Mosje with a tool',
+    'harde-didde': 'Harde Didde: pick their Mosje (60 HP or less left)', 'bong-hit-demolition': 'Bong Hit Demolition: pick their Mosje with a tool',
     'de-belt': 'De Belt: pick their Mosje with a tool', 'tikker': 'Tikker: who heals 120 (and can’t attack next turn)?', 'stripje-bennies': 'Stripje Bennies: on which Mosje (10 damage a turn, 3 turns)?', 'larry-zegeltje': 'Larry: on which Mosje (3 turns)?', 'grammetje-pieter': 'Grammetje Pieter: on which Mosje (3 turns)?', 'protein-shake': 'Protein Shake: pick a Physical Mosje', 'texas-pizza': 'Texas Pizza: who eats (and can’t attack this turn)?', 'broodje-doner': 'Broodje Döner: who eats?', 'chefs-special': 'Chef’s Special: who eats?'
   };
   const toolPrompt = (c) => (E.isPet(c) ? E.nm(c) + ' move in with…' : E.nm(c) + ' goes onto…');

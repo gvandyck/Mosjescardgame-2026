@@ -43,7 +43,7 @@
     after() {}
   };
 
-  E.DIKKE_TAKS_N = 30;   // 18 Dec 2026: tripled (was 10); the bot reads it
+  E.DIKKE_TAKS_N = 50;   // 24 Dec 2026: was 30; the bot reads it
   P['dikke-taks'] = {
     check: (s, p) => (E.mosjesOf(opp(s, p)).length ? '' : 'Your opponent has no Mosjes'),
     run(s, f) {

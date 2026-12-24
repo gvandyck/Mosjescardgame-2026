@@ -152,12 +152,12 @@ describe('(c) direct damage on the opponent is 3×', () => {
     const s0 = board({ active: mos('jeffrey-strongman', ['P']), hand: ['kleine-taks'] }, { active: FOE(), bench: [mos('cless-grinder')] });
     const s = paid(s0, 'kleine-taks', { target: s0.players[1].bench[0].uid });
     expect(s.players[1].bench[0].damage).toBe(60);
-    expect(text('kleine-taks')).toBe("Put 60 damage on one of your opponent's Mosjes on de Bank.");
+    expect(text('kleine-taks')).toBe("Put 60 damage on one of your opponent's Mosjes.");
   });
-  it('Dikke Taks: 30 on each of their Mosjes', () => {
+  it('Dikke Taks: 50 on each of their Mosjes', () => {
     const s = paid(board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['dikke-taks'] }, { active: FOE(), bench: [mos('cless-grinder')] }), 'dikke-taks');
-    expect([s.players[1].active.damage, s.players[1].bench[0].damage]).toEqual([30, 30]);
-    expect(text('dikke-taks')).toContain("Put 30 damage on each of your opponent's Mosjes.");
+    expect([s.players[1].active.damage, s.players[1].bench[0].damage]).toEqual([50, 50]);
+    expect(text('dikke-taks')).toContain("Put 50 damage on each of your opponent's Mosjes.");
   });
   it('Warm Kannetje Melk: 30 on their Active', () => {
     const s = paid(board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['warm-kannetje-melk'] }, { active: FOE() }), 'warm-kannetje-melk');

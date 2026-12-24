@@ -22,7 +22,7 @@
 
   P['pot-of-weed'] = {
     check: (s, p) => (s.players[p].deck.length ? '' : 'Your deck is empty'),
-    run(s, f) { draws(s, f, 2); }
+    run(s, f) { draws(s, f, 3); }
   };
 
   /* Gandalf, 7 Dec 2026: with Zo is Natuur, a Mosje on de Bank takes no damage from this. Keep it that way. */
