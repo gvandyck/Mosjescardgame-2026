@@ -23,8 +23,15 @@
 
 /* Nav: a row of buttons along the bottom on the phone (Gandalf, 29 Nov), inline in the top bar on desktop */
 .dnav { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; justify-content: center;
-  padding: 6px 6px max(6px, env(safe-area-inset-bottom)); background: var(--ui-header); border-top: 1px solid var(--ui-line);
-  backdrop-filter: var(--ui-blur); -webkit-backdrop-filter: var(--ui-blur); }
+  padding: 7px 6px max(6px, env(safe-area-inset-bottom)); }
+/* Phone: the bar is filled with the page's own background (the same picture as body::before in game.css, lined up with the
+   bottom of the screen) over a blur, so it is no darker or lighter band. The page fades out into it: no hard top edge. */
+@media (max-width: 1099px) {
+  .dnav::before, .dnav::after { content: ""; position: absolute; z-index: -1; inset: -16px 0 0; pointer-events: none;
+    -webkit-mask-image: linear-gradient(transparent, #000 22px); mask-image: linear-gradient(transparent, #000 22px); }
+  .dnav::before { z-index: -2; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+  .dnav::after { background: var(--ui-bg); background-size: 100vw 100vh; background-size: 100vw 100dvh; background-position: 0 100%; opacity: .88; }
+}
 .dnav-i { flex: 1; max-width: 100px; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   border-radius: 14px; text-decoration: none; font: 700 12.5px/1 var(--font-head); color: var(--ui-muted); }
 .dnav-i.here { color: var(--ui-text); background: var(--ui-panel-strong); }
@@ -84,7 +91,7 @@ a.dtile:focus-visible, .dpanel a:focus-visible { outline: 3px solid var(--ui-acc
   .shell-page.dash2 { max-width: 1440px; min-height: 100vh; padding: 0 0 28px; gap: 20px; }
   .dash-top { flex-wrap: nowrap; gap: 28px; height: 76px; padding: 0 32px; border-radius: 0; border-width: 0 0 1px; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }   /* no panel: the page goes on behind the menu (Gandalf, 7 Dec) */
   .dash-logo { display: block; }
-  .dnav { position: static; order: 0; flex: 1; justify-content: flex-start; gap: 6px; padding: 0; background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .dnav { position: static; order: 0; flex: 1; justify-content: flex-start; gap: 6px; padding: 0; }
   .dnav-i { flex: none; max-width: none; min-height: 44px; flex-direction: row; gap: 6px; padding: 0 16px; font-size: 14px; letter-spacing: .04em; color: var(--ui-text); }
   .dnav-i.here::after { display: none; }
   .dnav-i.soon { color: var(--ui-faint); }
