@@ -25,6 +25,8 @@ html[data-theme=light] {
   --ui-text: #17141f;
   --ui-muted: #4d4864;
   --ui-faint: #6a6582;
+  --ui-support: #4d4864;
+  --ui-track: rgba(34,24,72,.14);
   --ui-accent: #08703f;
   --ui-accent-text: #fff;
   --ui-coin: #855500;
@@ -80,9 +82,9 @@ html[data-theme=light] {
   --slab-glow-wavey: 0 0 28px rgba(60,140,230,.4), 0 0 60px rgba(60,140,230,.18);
 }
 
-/* ===== The dark things on a light page: card faces, slabs, booster packs, the Daily spin, the battle banner on Home,
-   the game's toast. Inside them every token is the dark one again, so they look exactly as in dark. ===== */
-html[data-theme=light] :is(.mc, .tile, .slab:not(.btn), .mslab, .pack, .wheel, .wspin, .hero-battle, .toast) {
+/* ===== The dark things on a light page: card faces, slabs, booster packs, the Daily spin, the battle banner and the
+   showcase on Home, the game's toast. Inside them every token is the dark one again, so they look exactly as in dark. ===== */
+html[data-theme=light] :is(.mc, .tile, .slab:not(.btn), .mslab, .pack, .wheel, .wspin, .hero-battle, .hm-hero, .hm-show, .toast) {
   color-scheme: dark;
   --lvl-silver: #e6ebf7;
   --lvl-gold: #ffd36e;
@@ -95,6 +97,8 @@ html[data-theme=light] :is(.mc, .tile, .slab:not(.btn), .mslab, .pack, .wheel, .
   --ui-text: #f6f4fb;
   --ui-muted: #bdb8d2;
   --ui-faint: #8f8aa8;
+  --ui-support: #cbc5e0;
+  --ui-track: rgba(255,255,255,.24);
   --ui-accent: #7cffb0;
   --ui-accent-text: #0d0b14;
   --ui-coin: #ffd36e;
@@ -109,7 +113,7 @@ html[data-theme=light] :is(.mc, .tile, .slab:not(.btn), .mslab, .pack, .wheel, .
   --btn-3-text: #bdb8d2; --btn-3-hover: rgba(255,255,255,.07); --btn-danger-bg: rgba(255,90,110,.18); --btn-danger-text: #ffb8c1;
   --btn-off-bg: rgba(255,255,255,.04); --btn-off-text: #8f8aa8; --seg-track: rgba(255,255,255,.06); --seg-on-bg: rgba(255,255,255,.22); --seg-on-text: #f6f4fb; --btn-focus: #f6f4fb;
 }
-html[data-theme=light] :is(.slab:not(.btn), .mslab, .wheel, .wspin, .toast) { color: var(--ui-text); }
+html[data-theme=light] :is(.slab:not(.btn), .mslab, .wheel, .wspin, .hm-hero, .hm-show, .toast) { color: var(--ui-text); }
 
 /* The logo: the white Obby mark turns dark. */
 html[data-theme=light] .dash-logo img { filter: brightness(0); opacity: .88; }
