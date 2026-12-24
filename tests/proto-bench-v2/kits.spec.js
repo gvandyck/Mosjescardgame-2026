@@ -74,5 +74,33 @@ const game = (page, fn) => page.evaluate(fn);
       await picks.last().click();
       expect(await game(page, () => window.UI.st.g.players[0].hand.map((c) => c.id))).toEqual(['energy-physical']);
     });
+    test('Pakje Openen: pick 1 of the top 3, then the turn ends', async ({ page }) => {
+      await board(page, { active: { id: 'coert-kasteluck', energy: ['energy-physical'] }, hand: [], deck: ['gym', 'boxing-gloves', 'jensen', 'mouse'] });
+      await page.locator('#app [data-do=attack][data-i="0"]').click();
+      await skip(page);
+      const picks = page.locator('#layer .pickbtn');
+      await expect(picks).toHaveCount(3);
+      await shot(page, size + '-pakje-openen');
+      await picks.nth(1).click();
+      expect(await game(page, () => window.UI.st.g.players[0].hand.map((c) => c.id))).toEqual(['boxing-gloves']);
+    });
+    test('Minimap: tap their Mosje on de Bank and it becomes their Active', async ({ page }) => {
+      await board(page, { active: { id: 'fps-west', energy: ['energy-digital'] }, bench: [{ id: 'fps-coert' }], hand: ['minimap'] }, { bench: [{ id: 'ming-natural' }, { id: 'gandoe-destroyer' }] });
+      await page.evaluate(() => window.UI.flow.playHand('meh0'));
+      await shot(page, size + '-minimap');
+      await page.locator('#app [data-mos="opb0"]').click();
+      expect(await game(page, () => window.UI.st.g.players[1].active.id)).toBe('ming-natural');
+    });
+    test('a tool on The Strongman is free, on another Mosje it asks for its Energy', async ({ page }) => {
+      const me = { active: { id: 'jeffrey-strongman', energy: ['energy-physical'] }, bench: [{ id: 'gandoe-destroyer', energy: ['energy-physical', 'energy-digital'] }], hand: ['boxing-gloves', 'boxing-gloves'] };
+      await board(page, me);
+      await page.evaluate(() => window.UI.flow.playHand('meh0'));
+      await page.locator('#app [data-mos="me"]').click();
+      expect(await game(page, () => { const a = window.UI.st.g.players[0]; return [a.active.tools.length, a.active.energy.length, a.bench[0].energy.length]; })).toEqual([1, 1, 2]);
+      await skip(page);
+      await page.evaluate(() => window.UI.flow.playHand('meh1'));
+      await page.locator('#app [data-mos="meb0"]').click();
+      await expect(page.locator('#layer .paypip').first()).toBeVisible();
+    });
   });
 });

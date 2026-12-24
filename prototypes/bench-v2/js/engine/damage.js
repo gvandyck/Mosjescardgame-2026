@@ -6,7 +6,7 @@
   E.ATTACK_DICE = {
     'Hocus Pocus': { n: 3, need: 4, per: 30 }, 'Stepchart': { n: 3, need: 4, per: 30 },
     'Full Combo': { combo: 5, n: 5, need: 4, per: 20, base: 20 }, 'Over Alle Daken': { n: 1, need: 4 }, 'Dubbel of Niks': { n: 1, need: 4 }, 'Scroll Gokken': { n: 1, need: 4 },
-    'Wild Card': { n: 3, need: 4, per: 20 }, 'God Pack': { n: 3, need: 4, per: 20, base: 20, reveal: true },   // God Pack: shows cards, no dice (sets-attacks.js)
+    'Wild Card': { n: 3, need: 4, per: 30 }, 'God Pack': { n: 3, need: 4, per: 30, base: 20, reveal: true },   // God Pack: shows cards, no dice (sets-attacks.js)
     'Drop de Beat': { n: 3, need: 4, atLeast: 2, big: 90, small: 10 }   // DJ 80/20 (Gandalf 19 Dec 2026): 2+ hits = 90, otherwise 10
   };
   E.attackKey = (d, atk) => atk.name;   // no two attacks share a name now (the two Stepcharts did until 24 Dec 2026)
@@ -30,7 +30,7 @@
   E.BENCH_HIT = {
     'Headshot': (s, p) => E.headshotN(s, p),
     'Binti Brandt': () => 20,
-    'Flank': () => 10
+    'Flank': () => 20
   };
   const base = (atk) => (typeof atk.damage === 'number' ? atk.damage : parseInt(atk.damage, 10) || 0);
 
@@ -63,7 +63,7 @@
     if (atk.name === 'World Record Run' && att.movedUp) add('moved up', 30);
     if (atk.name === 'Charge!' && ad.id === 'alyssa-bulldozer' && att.damage >= 50) add('Alyssa', 40);
     if (atk.name === 'Op Slot' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Gandoe']))) add('Gandoe in play', 20);
-    if (atk.name === 'Zwoele Ming Power' && pl && pl.placed) add('Place played', 20);
+    if (atk.name === 'Zwoele Ming Power' && pl && pl.placed) add('Place played', 40);
     (att.boosts || []).forEach(([label, n]) => add(label, n));
     att.tools.forEach((t) => { if (t.id === 'koksmes') add('Koksmes', E.isFriend(att, ['Ronald']) ? 40 : 20); });
     att.tools.forEach((t) => { if (t.id === 'malibu-cola' && t.onTurn === s.turn && att.damage > 0) add('Malibu Cola', 30); });   // 19 Dec 2026: +30 during its 3 turns, while damaged
@@ -76,6 +76,8 @@
     if (dice && !dice.reveal && hits >= dice.n && att.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(att, ['Chris'])) add('Perfect stepchart', 60);   // every die 4+
     E.setBoosts(s, att, pl, add);
     if (atk.name === 'Crescendo' && pl && pl.piecesPlayed) add('Piecies played', Math.min(40, 10 * pl.piecesPlayed));
+    if (atk.name === '¡Olé!' && E.energyOn(def) >= 3) add('3 or more Energy on ' + dd.name, 40);
+    if (atk.name === 'Proefwerk' && pl && pl.hand.length) add('cards in hand', Math.min(40, 10 * pl.hand.length));
     if (E.beats(ad.type, dd.type) && !def.tools.some((t) => t.id === 'firewall')) add('weak', 20);   // Firewall: no Weakness
     if (dd.id === 'michelle-iron-tuk' || (E.isFriend(def, ['Gandoe']) && hasTuk(s, def))) sub('Iron Tuk', 10);   // 19 Dec 2026: shields your Gandoes too, once
     def.tools.forEach((t) => { if (PETS[t.id]) sub(E.nm(t), E.petReduction(t.id, def)); });

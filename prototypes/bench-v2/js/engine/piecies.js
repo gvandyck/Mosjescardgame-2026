@@ -40,7 +40,7 @@
       if (s.turn === 1) return 'The first player can’t attack on turn 1';
       if (m.hyperOn === s.turn) return E.nm(m) + ' is already hyper';
       if (m.crashOn === s.turn) return E.nm(m) + ' has a sugar crash this turn';
-      if (m.tiredOn === s.turn) return E.nm(m) + ' can’t attack this turn';
+      if (m.tiredOn === s.turn || m.pizzaOn === s.turn) return E.nm(m) + ' can’t attack this turn';
       return '';
     },
     run(s, f) {
@@ -60,16 +60,26 @@
       else if (E.putDamage(s, t, 10, f.p)) log(s, f, 'Nope. ' + E.nm(t) + ' takes 10 damage.');
     }
   };
-  const heal = (n, coert) => ({
+  const heal = (n, type) => ({
     check(s, p, res) {
-      const ok = own(s, p).filter((m) => m.damage > 0 && (n !== 30 || E.def(m).type === 'Physical'));
-      if (!ok.length) return n === 30 ? 'None of your Physical Mosjes has damage' : 'None of your Mosjes has damage';
+      const ok = own(s, p).filter((m) => m.damage > 0 && (!type || E.def(m).type === type));
+      if (!ok.length) return type ? 'None of your ' + type + ' Mosjes has damage' : 'None of your Mosjes has damage';
       res.targets = ok.map((m) => m.uid); return '';
     },
-    run(s, f) { const t = tgt(s, f), h = E.heal(t, coert && E.isFriend(t, ['Coert']) ? coert : n); log(s, f, E.nm(t) + ' heals ' + h + '.'); }
+    run(s, f) { const t = tgt(s, f), h = E.heal(t, n); log(s, f, E.nm(t) + ' heals ' + h + '.'); }
   });
-  P['protein-shake'] = heal(90);
-  P['texas-pizza'] = heal(60, 120);
+  P['protein-shake'] = heal(90, 'Physical');
+  /* Texas Pizza (Gandalf, 24 Dec 2026): first eat, then fight. It was "60, a Coert 120" and free of that. pizzaOn is its own
+     field, so it never moves a Tikker or a sugar crash. */
+  E.pizzaHeals = (m) => (E.isFriend(m, ['Coert', 'Gandoe']) ? m.damage : 90);   // the bot reads it
+  P['texas-pizza'] = {
+    check: heal(90).check,
+    run(s, f) {
+      const t = tgt(s, f);
+      log(s, f, E.nm(t) + ' heals ' + E.heal(t, E.pizzaHeals(t)) + ' and can’t attack this turn.');
+      t.pizzaOn = s.turn;
+    }
+  };
   P['harde-didde'] = {
     check(s, p, res) {
       const ok = E.mosjesOf(opp(s, p)).filter((m) => E.hpLeft(m) <= 30);

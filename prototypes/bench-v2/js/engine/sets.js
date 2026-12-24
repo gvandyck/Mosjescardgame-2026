@@ -15,8 +15,8 @@
   };
   E.aFriend = (f) => (/^[AEIOU]/.test(f) ? 'an ' : 'a ') + f;
 
-  /* What a tool costs on Mosje m (COST_DOWN; no card changes it now). */
-  E.toolCost = (s, inst, m) => E.def(inst).cost || 0;
+  /* What a tool costs on Mosje m (COST_DOWN): 0 on Jeffrey, The Strongman. */
+  E.toolCost = (s, inst, m) => (m.id === 'jeffrey-strongman' ? 0 : E.def(inst).cost || 0);
   E.toolMinCost = function (s, p, inst) {
     const fits = E.mosjesOf(s.players[p]).filter((m) => E.toolFits(m, inst));
     return fits.length ? Math.min.apply(null, fits.map((m) => E.toolCost(s, inst, m))) : E.def(inst).cost || 0;
@@ -46,12 +46,15 @@
     if (s.place && E.GUARD_PLACE[s.place.id] && E.isFriend(def, E.GUARD_PLACE[s.place.id])) sub(E.nm(s.place), E.GUARD_N);
   };
 
-  /* Retreat: Gekke Vogels (a Jisca: 0), Grip-schoenen (a West: 1 less each). */
+  /* Retreat: Gekke Vogels (a Jisca: 0), Grip-schoenen (a West: 0). */
   E.setRetreat = function (m, cost) {
     if (has(m, 'gekke-vogels') && E.isFriend(m, ['Jisca'])) return 0;
-    if (E.isFriend(m, ['West'])) cost -= has(m, 'grip-schoenen');
+    if (has(m, 'grip-schoenen') && E.isFriend(m, ['West'])) return 0;
     return Math.max(0, cost);
   };
+
+  /* Autoclicker on a Jeffrey: his attacks don't discard Energy from him (ENERGY_DROP; the bot reads it too). */
+  E.keepsEnergy = (m) => has(m, 'autoclicker') > 0 && E.isFriend(m, ['Jeffrey']);
 
   /* Toploader: the opponent's Piecies can't put damage on that Coert (core.js putDamage). */
   E.toploaded = function (s, m) {
@@ -72,7 +75,7 @@
     if (n) draws(s, p, n, "Youri's Beta");
   };
 
-  /* Start of a turn: Perron. End of your turn: Knijpkat, Autoclicker. */
+  /* Start of a turn: Perron. End of your turn: Knijpkat. */
   E.startOfTurnSets = function (s, p) {
     const a = s.players[p].active;
     if (E.placeIs(s, 'perron') && a) { const h = E.heal(a, 30); if (h) E.log(s, 'Perron: ' + E.nm(a) + ' heals ' + h + '.', { p }); }
@@ -80,7 +83,6 @@
   E.endOfTurnSets = function (s, p) {
     E.mosjesOf(s.players[p]).forEach((m) => {
       for (let i = 0; i < has(m, 'knijpkat') && E.isFriend(m, ['Michelle']); i++) { const h = E.heal(m, 30); if (h) E.log(s, 'Knijpkat: ' + E.nm(m) + ' heals ' + h + '.', { p }); }
-      if (m.attackedOn !== s.turn && E.isFriend(m, ['Jeffrey'])) for (let i = 0; i < has(m, 'autoclicker'); i++) draws(s, p, 1, 'Autoclicker');
     });
   };
 

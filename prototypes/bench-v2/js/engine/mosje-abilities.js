@@ -36,11 +36,27 @@
   /* Flightsim Coert: draw 1 (DRAW). Was his attack "Draw 2" until 24 Dec 2026. */
   E.mosjeAbility('flightsim-coert', { key: 'checklist', name: 'Checklist', why: emptyDeck, run: (s, p) => E.FX.draw(s, p, 1, 'Checklist') });
 
+  /* Ronald, The Master Chef: a Ronald Kip or Kannetje Melk to your hand (TUTOR). Until 24 Dec 2026 an attack that attached it. */
+  const prep = { from: 'Even Prepjes', what: 'Ronald Kip or Kannetje Melk', kind: 'even-prepjes', test: (c) => ['ronald-kip', 'kannetje-melk'].indexOf(c.id) >= 0 };
+  E.mosjeAbility('ronald-master-chef', {
+    key: 'even-prepjes', name: 'Even Prepjes',
+    why: (s, p) => (s.players[p].deck.some(prep.test) ? '' : 'No Ronald Kip or Kannetje Melk in your deck'),
+    run: (s, p) => E.FX.search(s, p, prep),
+    after(s, p, m, f) { E.FX.searchTake(s, p, f.choice, prep); }
+  });
+
   /* Chris, Widestance: the top 3 cards back in any order (SCRY). Was his attack until 24 Dec 2026. */
   const steps = (s, p, m, f) => E.FX.reorderTop(s, p, f, 'Stepchart', 'stepchart');
   E.mosjeAbility('chris-widestance', {
     key: 'stepchart', name: 'Stepchart',
     why: (s, p) => (s.players[p].deck.length > 1 ? '' : 'Not enough cards in your deck'),
     run: steps, after: steps
+  });
+
+  /* Martin, Señor West: 20 damage off while he is on de Bank (HEAL). Was his attack until 24 Dec 2026. */
+  E.mosjeAbility('martin-senor-west', {
+    key: 'siesta', name: 'Siësta',
+    why: (s, p, m) => (m === s.players[p].active ? 'Only on de Bank' : m.damage ? '' : 'Martin has no damage'),
+    run(s, p, m) { E.log(s, 'Siësta: ' + E.nm(m) + ' heals ' + E.heal(m, 20) + '.', { p }); }
   });
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

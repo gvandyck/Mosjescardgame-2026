@@ -52,7 +52,7 @@ describe('(a) extra attack damage is 3× (18 Dec 2026), a few 2×', () => {
   it("Ronald's Fles Fireman: attach to a Ronald, +60 this turn", () => {
     let s = board({ active: mos('ronald-master-chef'), hand: ['fles-fireman'] }, { active: FOE() });
     s = E.apply(s, { type: 'attach', uid: handUid(s, 0, 'fles-fireman'), target: s.players[0].active.uid });
-    expect(part(s, 'Fles Fireman', 1)).toBe(60);
+    expect(part(s, 'Fles Fireman', 0)).toBe(60);
     expect(text('fles-fireman')).toContain("that Mosje's attacks do +60 this turn");
   });
   it('Shadowboxen: a Gandoe +30', () => {
@@ -62,7 +62,7 @@ describe('(a) extra attack damage is 3× (18 Dec 2026), a few 2×', () => {
   });
   it('Koksmes: +20, a Ronald +40 (2×)', () => {
     expect(part(board({ active: mos('gandoe-destroyer', [], 0, ['koksmes']) }, { active: FOE() }), 'Koksmes')).toBe(20);
-    expect(part(board({ active: mos('ronald-master-chef', [], 0, ['koksmes']) }, { active: FOE() }), 'Koksmes', 1)).toBe(40);
+    expect(part(board({ active: mos('ronald-master-chef', [], 0, ['koksmes']) }, { active: FOE() }), 'Koksmes')).toBe(40);
     expect(text('koksmes')).toBe("Attach: this Mosje's attacks do +20. A Ronald's attacks do +40 instead.");
   });
   it('Yoke & Pedals: +60, a Coert +90', () => {
@@ -96,8 +96,7 @@ describe('(a) extra attack damage is 3× (18 Dec 2026), a few 2×', () => {
   it('De Box, Eendjes Voeren +60; Silverstone, De Daken, Obby #1 +30', () => {
     const at = (who: string, pl: string) => part(board({ active: mos(who) }, { active: FOE() }, place(pl)), E.nm({ id: pl }));
     expect([at('gandoe-destroyer', 'de-box'), at('michelle-iron-tuk', 'eendjes-voeren')]).toEqual([60, 60]);
-    expect([at('cless-grinder', 'silverstone'), at('parkour-west', 'de-daken'), at('ronald-master-chef', 'obby-1')]).toEqual([30, 30, undefined]);
-    expect(part(board({ active: mos('ronald-master-chef') }, { active: FOE() }, place('obby-1')), E.nm({ id: 'obby-1' }), 1)).toBe(30);
+    expect([at('cless-grinder', 'silverstone'), at('parkour-west', 'de-daken'), at('ronald-master-chef', 'obby-1')]).toEqual([30, 30, 30]);
     expect([text('de-box'), text('eendjes-voeren'), text('silverstone'), text('de-daken'), text('obby-1')]).toEqual(['Attacks by a Gandoe do +60.',
       'Attacks by a Michelle do +60.', 'Attacks by a Chris, Cless, West, Gandoe or Ronald do +30.', 'Attacks by a West do +30.', 'Attacks by a West, Ronald or Gandoe do +30.']);
   });

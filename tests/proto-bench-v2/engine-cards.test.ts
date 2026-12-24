@@ -128,12 +128,6 @@ describe('New Mosjes', () => {
     const d = withDice([4], () => attack(board({ active: mos('jeffrey-silent-gambler', ['C', 'C']) }, { active: mos('jeffrey-strongman', ['P']) }), 1));
     expect(d.players[1].active.energy).toHaveLength(0);
   });
-  it('Ming: Zwoele Ming Power +20 after a Place this turn', () => {
-    let s = board({ active: mos('ming-natural', ['C', 'C', 'C']), hand: ['arcade'] }, { active: mos('jeffrey-strongman') });
-    expect(E.attackInfo(s, 0)[1].calc.total).toBe(50 + 20);   // Creative beats Physical
-    s = E.apply(s, { type: 'place', uid: hand(s, 0, 'arcade') });
-    expect(E.attackInfo(s, 0)[1].calc.total).toBe(50 + 20 + 20);
-  });
   /* Tuk is a healing tank (Gandalf, 24 Dec): the die roll is her ability, also from de Bank; her attack is plain. */
   const TUK = 'tuk-healing-spirit';
   const cuddle = (s: any, by: any, on: any, roll: number) => withDice([roll], () => E.apply(s, { type: 'ability', uid: by.uid, target: on.uid }));
@@ -201,11 +195,6 @@ describe('New Mosjes', () => {
     expect(g.players[0].active.energy).toHaveLength(2);
     expect(g.players[1].active.damage).toBe(20);   // Grinden 20 (was 30, 20 Dec)
   });
-  it('Ronald, The Master Chef: Even Prepjes attaches Ronald Kip from the deck and heals', () => {
-    const s = attack(board({ active: mos('ronald-master-chef', ['P'], 70), deck: ['gym', 'ronald-kip'] }, { active: mos('jeffrey-strongman') }), 0);
-    expect(s.players[0].active.energy.map((e: any) => e.id)).toContain('ronald-kip');
-    expect(s.players[0].active.damage).toBe(10);
-  });
 });
 
 describe('New Energy and Places', () => {
@@ -230,7 +219,7 @@ describe('New Energy and Places', () => {
 });
 
 describe('New Piecies', () => {
-  it('Protein Shake heals 90 on a Physical Mosje; Texas Pizza 60, a Coert 120 (18 Dec)', () => {
+  it('Protein Shake heals 90 on a Physical Mosje; Texas Pizza all damage on a Coert (24 Dec)', () => {
     const p = board({ active: mos('jeffrey-strongman', [], 100), hand: ['protein-shake'] }, { active: mos('jeffrey-strongman') });
     expect(play(p, 'protein-shake', { target: p.players[0].active.uid }).players[0].active.damage).toBe(10);
     const s = board({ active: mos('coert-tech-savant', [], 100), hand: ['texas-pizza'] }, { active: mos('jeffrey-strongman') });
@@ -267,7 +256,7 @@ describe('New Piecies', () => {
     expect(E.def('boxing-gloves')).toMatchObject({ kind: 'piecie', subtype: 'Tool · Gear', cost: 1, onlyType: 'Physical', number: 8 });
     const s = board({ active: mos('cless-grinder', ['D']), hand: ['boxing-gloves'] }, { active: mos('jeffrey-strongman') });
     expect(E.playInfo(s, 0, s.players[0].hand[0]).ok).toBe(false);   // Cless is Digital: no Physical Mosje to attach to
-    for (const [id, plus] of [['jeffrey-strongman', 30], ['gandoe-destroyer', 60], ['michelle-iron-tuk', 60]] as [string, number][]) {
+    for (const [id, plus] of [['parkour-west', 30], ['gandoe-destroyer', 60], ['michelle-iron-tuk', 60]] as [string, number][]) {
       let d = board({ active: mos(id, ['P', 'P', 'P', 'P']), hand: ['boxing-gloves'] }, { active: mos('jeffrey-strongman') });
       const base = E.attackInfo(d, 0)[0].calc.total;
       d = play(d, 'boxing-gloves', { target: d.players[0].active.uid, pay: [d.players[0].active.energy[3].uid] });   // cost 1
@@ -305,7 +294,7 @@ describe('New Piecies', () => {
   });
   it('Malibu Cola (6 Dec): a tool for any type; 19 Dec: +30 during your next 3 turns, only while the Mosje has damage on it', () => {
     expect(E.def('malibu-cola')).toMatchObject({ kind: 'piecie', cost: 1, number: 112 });   // 112 since 20 Dec (no empty numbers)
-    let s = board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['malibu-cola'] }, { active: mos('jeffrey-strongman') });
+    let s = board({ active: mos('parkour-west', ['P', 'P']), hand: ['malibu-cola'] }, { active: mos('jeffrey-strongman') });
     const base = E.attackInfo(s, 0)[0].calc.total;
     s = play(s, 'malibu-cola', { target: s.players[0].active.uid, pay: [s.players[0].active.energy[1].uid] });   // cost 1
     expect(s.players[0].active.tools[0].left).toBe(3);
