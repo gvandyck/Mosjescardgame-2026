@@ -165,6 +165,7 @@
     handCard: (el, ev) => UI.deskHandClick(el, ev),   // desktop fan: a tap lifts first on touch, then the pop-up
     logOpen: () => UI.deskLogOpen(),
     logClose: () => UI.deskLogClose(),
+    copyLog: (el) => UI.copyLog(el),
     logFilter: (el) => UI.deskLogFilter(el.dataset.v),
     lastTurn: (el) => UI.deskLogOpen(+el.dataset.t),
     inspectPlace: () => { if (UI.st.g.place) UI.readCard(UI.st.g.place.id); },

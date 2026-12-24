@@ -5,8 +5,9 @@
   'use strict';
 
   /* Copy text. Works over plain http on the phone too (no secure context): falls back to a hidden
-     textarea, and if even that fails, shows the text in a sheet to select by hand. */
-  UI.copyText = function (text) {
+     textarea, and if even that fails, shows the text in a sheet to select by hand.
+     onCopied: show the success yourself, instead of the toast. */
+  UI.copyText = function (text, onCopied) {
     const viaTextarea = () => {
       const ta = document.createElement('textarea');
       ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
@@ -17,6 +18,7 @@
       return ok;
     };
     const done = (ok) => {
+      if (ok && onCopied) { onCopied(); return true; }
       if (ok) { UI.toast('Copied. Paste it into the chat.'); return true; }
       UI.openSheet('<h2>Select and copy</h2><textarea class="summary" rows="14" readonly>' + UI.esc(text) + '</textarea>' +
         '<div class="row"><button class="btn ghost" data-do="close">Close</button></div>', {});
