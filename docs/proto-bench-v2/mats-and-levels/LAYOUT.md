@@ -75,7 +75,7 @@ At 1920 x 1080, on screen, after the tilt (2 px off is fine):
 | Your mat | back corners x 204 and 1716 at y 450; front corners x 124 and 1796 at y 867 |
 | Their Active | 1004, 118, 1200, 392 |
 | Your Active | 1004, 533, 1200, 807 |
-| Your first Bank card (de Bank fills from the left) | 270, 572, 410, 768 |
+| Your left Bank spot (three fixed spots; a dragged Mosje lies on the one it was dropped on, else the first free from the left) | 270, 572, 410, 768 |
 | Your Place slot | 740, 572, 880, 768 |
 | Your deck, your Welloe pile | 904, 515, 984, 627 and 904, 662, 984, 774 |
 | Attacks panel | 1232 to 1652 wide, its middle at y 670, never lower than y 800 |

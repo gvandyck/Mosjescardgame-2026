@@ -117,6 +117,17 @@ test.describe('1920 x 1080', () => {
     await expect(page.locator('#app .tile.target')).toHaveCount(0);
   });
 
+  test('a Place while another Place is in play: only one at a time, so the reason and no drag', async ({ page }) => {
+    await board(page, { place: 1, hand: ['gym'] });
+    const to = await table(page, ...FIELD);
+    await press(page, 'h0');
+    await page.mouse.move(to.x, to.y, { steps: 8 });
+    await expect(page.locator('#toast')).toContainText('Only one Place at a time');
+    await expect(page.locator('#app .ddrag')).toHaveCount(0);
+    await page.mouse.up();
+    expect((await game(page)).place).toEqual(['pl', 1]);
+  });
+
   test('a Place while Shhh, popo komt! is on: the reason, and nothing is played', async ({ page }) => {
     await board(page, { place: null, hand: ['gym'] });
     await change(page, (s) => { s.lasting = (s.lasting || []).concat([{ id: 'shhh-popo', p: 1, until: s.turn + 2 }]); });

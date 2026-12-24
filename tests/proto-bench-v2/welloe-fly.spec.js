@@ -168,20 +168,15 @@ for (const [name, use] of [['desktop 1920 x 1080', { viewport: { width: 1920, he
         return { owner: UI.fxNow && UI.fxNow.target.owner, slot: el && el.closest('[data-place]').dataset.place, rz: document.querySelector('#fx .fx-flycard').style.getPropertyValue('--rz').trim(), tilt: el && el.style.rotate };
       });
       expect(mine).toEqual({ owner: 0, slot: '0', rz: mine.tilt, tilt: mine.tilt });
-      /* their Place: their slot, and your old Place flies to YOUR pile first */
+      /* their Place: their slot. Only one Place at a time (24 Dec), so yours has to be gone first (as after Slecht Gezet). */
       const theirs = await page.evaluate(() => {
-        const UI = window.UI, s = UI.st.g; UI.clearFx(); s.current = 1; s.players[1].placed = false;
-        const from = UI.fxLog.length; UI.dispatch({ type: 'place', uid: 'q0' }); UI.clearPopups(); UI.closeSheet();
-        const kinds = UI.fxLog.slice(from);
+        const UI = window.UI, s = UI.st.g; UI.clearFx(); s.place = null; s.current = 1; s.players[1].placed = false; UI.render();
+        const ok = UI.dispatch({ type: 'place', uid: 'q0' }); UI.clearPopups(); UI.closeSheet();
         while (UI.fxNow && UI.fxNow.kind !== 'card') UI.fxSkip();
         const el = document.querySelector('#app .dplacecard.fx-slam');
-        return { kinds, owner: UI.fxNow && UI.fxNow.target.owner, slot: el && el.closest('[data-place]').dataset.place, old: s === UI.st.g ? null : UI.st.g.players[0].discard.slice(-1)[0].uid };
+        return { ok, owner: UI.fxNow && UI.fxNow.target.owner, slot: el && el.closest('[data-place]').dataset.place };
       });
-      expect(theirs.owner).toBe(1);
-      expect(theirs.slot).toBe('1');
-      expect(theirs.old).toBe('h1');
-      expect(theirs.kinds.indexOf('pile')).toBeGreaterThanOrEqual(0);
-      expect(theirs.kinds.indexOf('pile')).toBeLessThan(theirs.kinds.indexOf('card'));   // the old Place leaves before the new one lands
+      expect(theirs).toEqual({ ok: true, owner: 1, slot: '1' });
     });
   });
 }

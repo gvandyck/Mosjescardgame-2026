@@ -59,20 +59,28 @@ for (const [name, use, sel] of [['desktop 1920 x 1080', { viewport: { width: 192
       await expect(page.locator('#layer .panel')).toContainText('Arcade');
     });
 
-    test('a new Place: the old one goes to its owner\'s Welloe pile, the new one lands on your side', async ({ page }) => {
+    /* Only one Place at a time (Gandalf, 24 Dec; tests/proto-bench-v2/one-place.spec.js has the rule itself): a second Place
+       can't be played, so nothing replaces a Place and nothing on the board moves. */
+    test('a second Place is refused: the first stays on its owner\'s side and both Welloe piles keep their cards', async ({ page }) => {
       await board(page, { place: 1, hand: ['gym', 'energy-physical'], discard: [2, 3] });
       await change(page, (s) => { s.players[1].hand = []; });
       const before = await game(page);
-      expect(await play(page, 'h0')).toBe('');
+      expect(await play(page, 'h0')).toBe('Arcade is still in play. Only one Place at a time');
       const after = await game(page);
-      expect(after.place).toEqual({ id: 'gym', owner: 0 });
-      expect(after.discard[1]).toEqual(before.discard[1].concat(['pl']));   // the old Place: on top of ITS OWNER'S pile
-      expect(after.discard[0]).toEqual(before.discard[0]);
+      expect(after.place).toEqual({ id: 'arcade', owner: 1 });
+      expect(after.discard).toEqual(before.discard);
+      await expect(page.locator('#app ' + sel.them + ' .dplacecard')).toHaveCount(1);
+      await expect(page.locator('#app ' + sel.you + ' .tile.empty')).toHaveText('Place');
+      await expect(page.locator('#app [data-pile=wel][data-p="1"] .plab')).toHaveText('Welloe 3');
+      await expect(page.locator('#app [data-pile=wel][data-p="0"] .plab')).toHaveText('Welloe 2');
+    });
+
+    test('a Place played on a table without one lands on your side', async ({ page }) => {
+      await board(page, { place: null, hand: ['gym', 'energy-physical'], discard: [2, 3] });
+      expect(await play(page, 'h0')).toBe('');
+      expect((await game(page)).place).toEqual({ id: 'gym', owner: 0 });
       await expect(page.locator('#app ' + sel.you + ' .dplacecard')).toHaveAttribute('aria-label', 'Your Place, works for both players: Gym');
       await expect(page.locator('#app ' + sel.them + ' .tile.empty')).toHaveText('Place');
-      await expect(page.locator('#app [data-pile=wel][data-p="1"]')).toHaveAttribute('aria-label', 'Their Welloe pile, 4 cards, last: Arcade');
-      await expect(page.locator('#app [data-pile=wel][data-p="1"] .plab')).toHaveText('Welloe 4');
-      await expect(page.locator('#app [data-pile=wel][data-p="0"] .plab')).toHaveText('Welloe 2');
     });
 
     test('a destroyed Place goes to its owner\'s Welloe pile and both slots are empty', async ({ page }) => {

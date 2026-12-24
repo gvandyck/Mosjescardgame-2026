@@ -51,27 +51,30 @@ for (const [name, use] of [['desktop 1920 x 1080', { viewport: { width: 1920, he
     });
 
     test('the tilt is the same after 10 renders and after other cards are played', async ({ page }) => {
-      await board(page, { place: 0, hand: ['youri-speedrunner', 'energy-physical', 'gym'], bench: ['alyssa-bulldozer'] });
+      await board(page, { place: 0, hand: ['youri-speedrunner', 'energy-physical'], bench: ['alyssa-bulldozer'] });
       await change(page, (s) => { s.players[1].hand = []; });
       const first = await tilts(page);
       for (let i = 0; i < 10; i++) {
         await page.evaluate(() => window.UI.render());
         expect(await tilts(page)).toEqual(first);
       }
-      /* play other cards through the real engine: a Mosje onto de Bank, an Energy, a new Place */
+      /* play other cards through the real engine: a Mosje onto de Bank, an Energy */
       const done = await page.evaluate(() => {
         const UI = window.UI, out = [];
         out.push(UI.dispatch({ type: 'bench', uid: 'h0' })); UI.clearPopups(); UI.closeSheet();
         out.push(UI.dispatch({ type: 'attach', uid: 'h1', target: 'a0' })); UI.clearPopups(); UI.closeSheet();
-        out.push(UI.dispatch({ type: 'place', uid: 'h2' })); UI.clearPopups(); UI.closeSheet();
         return out;
       });
-      expect(done).toEqual([true, true, true]);
+      expect(done).toEqual([true, true]);
       const later = await tilts(page);
-      Object.keys(first).filter((k) => k !== 'place').forEach((k) => expect(later[k], k).toBe(first[k]));
+      Object.keys(first).forEach((k) => expect(later[k], k).toBe(first[k]));
       expect(later['bank:h0']).toBeDefined();                    // the new Mosje got its own tilt
-      expect(later.place).not.toBe(first.place);                 // another Place card: another tilt
       inRange(later);
+      /* another Place card on the table (only one at a time, so the first is gone, as after Slecht Gezet): another tilt */
+      await change(page, (s) => { s.place = { uid: 'pl2', id: 'gym', owner: 0 }; });
+      const other = await tilts(page);
+      expect(other.place).not.toBe(first.place);
+      inRange(other);
       /* the same game opened again gives the same tilts: nothing random in it */
       await board(page, { place: 0, hand: 5, bench: ['alyssa-bulldozer'] });
       expect(await tilts(page)).toEqual(first);

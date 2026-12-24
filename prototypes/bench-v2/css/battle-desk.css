@@ -38,7 +38,7 @@
    The board is a 1920 px wide box in the middle of the stage; every left and top below is a px of that stage. */
 .dboard { position: absolute; top: 0; left: 50%; width: 1920px; height: 0; margin-left: -960px; z-index: 1; }
 .dboard > * { position: absolute; }
-.dbench { left: 270px; display: flex; gap: 14px; }   /* de Bank fills from the left: the empty slots are next to the Place */
+.dbench { left: 270px; display: flex; gap: 14px; }   /* three fixed spots; a Mosje lies on the one it was dropped on, else the first free from the left (js/ui/bank-spots.js) */
 .dplace { left: 740px; --plg: 6px; }
 .dpiles { left: 904px; --pw: 80px; --plg: 7px; --pgap: 12px; }
 .dact { left: 1004px; }
