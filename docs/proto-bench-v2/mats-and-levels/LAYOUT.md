@@ -46,13 +46,19 @@ What the numbers do:
 | Number | Why |
 |---|---|
 | `perspective: 1700px`, `rotateX(24deg)` on `.plane` | one camera and one tilt for both mats, so their sides line up |
-| `.mat` 1400 x 408 | same shape as the art (2800 x 816), so nothing is cut off |
+| `.mat` 1560 x 408 (was 1400, changed 24 Dec 2026) | wider than the row of slots, so de Bank, Place, piles, Active and attacks panel all lie on the mat. The art is 2800 x 816 with `cover`, so about 5% is cut off at the top and at the bottom |
 | `.them` top -65, `.you` top 374 | each mat is centred behind its own row, with a thin gap for "VS" |
-| their row +18 px, your row +107 px, "VS" +46 px | moves the cards to the middle of the mats |
-| `.dhand` bottom -24 px | the hand covers the front edge of your mat a little |
+| fixed spots on the stage (24 Dec 2026) | every slot of the board has its own left and top in `css/battle-desk.css` ("Board"); the old "+18 px, +107 px, +46 px" shifts are gone |
+| `.dhand` bottom -30 px (was -24) | the hand covers the front edge of your mat a little and starts at about y 808, just under your Active (533 to 807) |
 
-Because the hand sits 24 px lower, a lifted hand card must rise 24 px more (-30 px, was -6 px), or its bottom runs off the screen.
+Because the hand sits 30 px lower, a lifted hand card must rise 30 px more (-36 px, was -6 px), or its bottom runs off the screen.
 That line is in the CSS block too.
+
+### Mats that keep their top (24 Dec 2026)
+With the wider mat about 5% of the picture is cut off at the top and 5% at the bottom. On seven mats that cut something that must
+stay whole (a moon, a head, horns, a neon sign). They keep the top of the picture and lose the bottom tenth instead:
+`mat-red-skyline`, `mat-red-tree`, `mat-eendjes`, `mat-leaf-dragon`, `mat-box`, `mat-dragon-waves`, `mat-preorder`.
+The list is `MAT_KEEP_TOP` in `js/app/pics.js`; the CSS reads `--mat-y`. A new mat with something important at the top goes on that list.
 
 ## Step 3: the art on the mat
 - The picture fills the whole mat, edge to edge, corners 18 px round. No frame, no line, no fade at the edges.
@@ -65,12 +71,19 @@ At 1920 x 1080, on screen, after the tilt (2 px off is fine):
 
 | Thing | Left, top, right, bottom |
 |---|---|
-| Their mat | back corners x 344 and 1576 at y 81; front corners x 286 and 1634 at y 421 |
-| Your mat | back corners x 281 and 1639 at y 450; front corners x 210 and 1710 at y 867 |
-| Their Active | 862, 114, 1058, 388 |
-| Your Active | 862, 521, 1058, 796 |
-| Your first Bank card | 686, 561, 826, 757 |
-| "VS" | 862, 432, 1058, 444 |
+| Their mat | back corners x 273 and 1647 at y 81; front corners x 209 and 1711 at y 421 |
+| Your mat | back corners x 204 and 1716 at y 450; front corners x 124 and 1796 at y 867 |
+| Their Active | 1004, 118, 1200, 392 |
+| Your Active | 1004, 533, 1200, 807 |
+| Your first Bank card (de Bank fills from the left) | 270, 572, 410, 768 |
+| Your Place slot | 740, 572, 880, 768 |
+| Your deck, your Welloe pile | 904, 515, 984, 627 and 904, 662, 984, 774 |
+| Attacks panel | 1232 to 1652 wide, its middle at y 670, never lower than y 800 |
+| "VS" | 1004, 456, 1200, 468 |
+
+These are the numbers of 24 Dec 2026 (Welloe pile, deck and Place on the owner's side). The full table of slots is in
+`tests/proto-bench-v2/welloe-desk-layout.spec.js`, which fails when a slot moves. Cards on the field also lie 0.2 to 0.6 degrees
+crooked (`js/ui/tilt.js`); measure them without that tilt (`UI.flatRect`, or offsetLeft and offsetTop).
 
 Other sizes, same check: the board stays centred and scales as a whole. On squarer screens (1280 x 800) the stage is taller, so the hand sits
 lower and there is a gap between it and your mat. **That is correct. Don't move or stretch the mat to close it.**

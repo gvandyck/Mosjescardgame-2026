@@ -1,6 +1,7 @@
 // Bench v2 desktop battle: the exact board with tilted smoked-glass playmats (Gandalf, 22 Dec 2026; chat A).
 // Four mat cases (both, only you, only them, none): the mats show or not, the cards never move, no outline on a mat,
 // and the opponent's art is turned 180 degrees. Screenshots go to test-results/ (Full HD and 1280x800).
+// 24 Dec: the mat is 1560 px wide (was 1400), so de Bank, the Place, the piles, the Active and the Attacks panel all lie on it.
 import { test, expect } from '@playwright/test';
 
 const URL = '/prototypes/bench-v2/index.html?local';
@@ -76,9 +77,55 @@ for (const [w, h] of [[1920, 1080], [1280, 800]]) {
       expect(errors).toEqual([]);
     });
 
-    /* PENDING (merge of feature/mats-and-levels, 23 Dec): this checks the branch's "exact board" panel, which was NOT merged.
-       bench-live keeps its 22 Dec layout (the Attacks panel is centred on the Active). Re-enable once Gandalf picks one layout. */
-    test.fixme('the Attacks panel with 2 attacks + ability + Retreat stays above the hand', async ({ page }) => {
+    /* The wider mat (Gandalf, 24 Dec): 1560 px on the stage, so the whole row from de Bank to the Attacks panel lies on it. */
+    test('the mat is 1560 px wide and everything on a side lies on its own mat', async ({ page }) => {
+      await midGame(page, 'desk-mats', 5, ['energy-physical', 'energy-digital']);
+      await setMats(page, true, true);
+      const m = await page.evaluate(() => {
+        /* The four corners of a tilted mat on the screen: back left, back right, front left, front right. */
+        const corners = (mat) => [[0, 0], [100, 0], [0, 100], [100, 100]].map(([x, y]) => {
+          const dot = document.createElement('i');
+          dot.style.cssText = 'position:absolute;width:0;height:0;left:' + x + '%;top:' + y + '%';
+          mat.appendChild(dot);
+          const r = dot.getBoundingClientRect();
+          dot.remove();
+          return [r.left, r.top];
+        });
+        const flat = (el) => { const r = window.UI.flatRect(el); return [r.left, r.top, r.left + r.width, r.top + r.height]; };
+        const side = (who) => Array.from(document.querySelectorAll('.dbench.' + who + ' > *, .dplace.' + who + ', .dpiles.' + who + ' .pile, .dact.' + who + ' > *' + (who === 'you' ? ', .dattacks' : ''))).map(flat);
+        return { width: document.querySelector('#app.desk .mats .plane').offsetWidth, you: [corners(document.querySelector('.mat.you')), side('you')], them: [corners(document.querySelector('.mat.them')), side('them')] };
+      });
+      expect(m.width).toBe(1560);
+      for (const who of ['you', 'them']) {
+        const [[bl, br, fl, fr], on] = m[who];
+        const edge = (back, front, y) => back[0] + (front[0] - back[0]) * (y - back[1]) / (front[1] - back[1]);
+        expect(on.length).toBeGreaterThanOrEqual(who === 'you' ? 8 : 7);   // 3 Bank spots, Place, deck, Welloe pile, Active (and your Attacks panel)
+        for (const [l, t, r, b] of on) {
+          expect(t).toBeGreaterThan(bl[1]);
+          expect(b).toBeLessThan(fl[1]);
+          for (const y of [t, b]) { expect(l).toBeGreaterThan(edge(bl, fl, y)); expect(r).toBeLessThan(edge(br, fr, y)); }
+        }
+      }
+    });
+
+    /* A mat that wide shows less of the picture's height. Seven pictures have something at the top that must stay whole. */
+    test('a mat with a moon, a head or a sign at the top keeps the top of its picture', async ({ page }) => {
+      await midGame(page, 'desk-mats', 5, ['energy-physical', 'energy-digital']);
+      const y = await page.evaluate(() => {
+        const UI = window.UI, P = window.MosjesPics;
+        const worn = (id) => { const keep = UI.st.auto; UI.st.auto = { opp: { mat: id }, names: ['a', 'b'], decks: [] }; try { return P.mat(1); } finally { UI.st.auto = keep; } };
+        const top = worn('mat-red-skyline'), middle = worn('mat-glowing-sea');
+        P.mat = (i) => (i === UI.st.viewer ? top : middle);
+        UI.render(); UI.tick();
+        const at = (sel, pseudo) => getComputedStyle(document.querySelector(sel), pseudo).backgroundPositionY.split(', ').pop();   // the picture is the last layer
+        return { you: at('.mat.you'), them: at('.mat.them', '::before'), worn: [!!top, !!middle] };
+      });
+      expect(y).toEqual({ you: '0%', them: '50%', worn: [true, true] });
+    });
+
+    /* Was pending since 23 Dec, until Gandalf picked one layout. 24 Dec: the panel is centred on your Active, grows upward when it
+       is tall and never ends below y 800 on the table, so it stays above the hand (which starts at about y 808). */
+    test('the Attacks panel with 2 attacks + ability + Retreat stays above the hand', async ({ page }) => {
       await midGame(page, 'desk-mats', 5, ['energy-physical', 'energy-digital']);
       await setMats(page, true, true);
       /* Geometry with a full panel: one more attack and one more ability button, cloned from the real ones (same size). */

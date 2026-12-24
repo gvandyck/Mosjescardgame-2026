@@ -132,7 +132,7 @@
     const gap = n > 1 ? Math.max(0, Math.min(60 * fx.k, (600 * fx.k - dur) / (n - 1))) : 0;
     m.flights.forEach((f, i) => {
       let ok = false;
-      try { ok = launch(f, i, fx, dur, gap); } catch (e) { ok = false; }
+      try { ok = launch(f, i, fx, dur, gap); } catch (e) { ok = false; console.warn('fx: a pile flight failed: ' + (e && e.message)); }
       if (!ok) UI.pileLand(f.card.uid, f.to === 'wel' ? f.p : null);
     });
     fx.done();   // the cards fly on by themselves

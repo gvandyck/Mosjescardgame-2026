@@ -41,7 +41,10 @@ const act = (page, dmg) => page.evaluate((dmg) => {
 const fill = (page, sel, at) => page.evaluate(({ sel, at }) => {
   const bar = document.querySelector(sel + ' .hpbar'), span = bar.firstElementChild;
   span.getAnimations().forEach((a) => { a.pause(); a.currentTime = at === 'start' ? 0 : a.effect.getComputedTiming().endTime; });
-  return span.getBoundingClientRect().width / bar.getBoundingClientRect().width;
+  /* Measured along the bar itself (its width times the drain's scale), not as a box on the screen: cards on the board lie
+     a little crooked since 24 Dec, and the screen box of a crooked, empty bar is not 0 wide. */
+  const px = (el) => parseFloat(getComputedStyle(el).width);
+  return px(span) * new DOMMatrix(getComputedStyle(span).transform).a / px(bar);
 }, { sel, at });
 
 for (const [name, use] of [

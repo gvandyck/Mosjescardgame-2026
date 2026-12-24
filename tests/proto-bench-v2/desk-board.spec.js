@@ -2,7 +2,10 @@
 // Real game screen at 1920x1080 and 1366x768: nothing between the two Actives but the VS line, attacks next to your Active,
 // the fanned hand with a lifted card, End turn bottom right, the log a closed drawer. Plus a full game vs the bot by clicks
 // (a hand card is played from its pop-up's Play button, as on the phone).
+// 24 Dec: every spot on the board is fixed (deck, Welloe pile and Place left of the Active), so the Actives' column lies
+// 142 px right of the middle and cards are measured without their slight tilt (welloe-setup.js: flat).
 import { test, expect } from '@playwright/test';
+import { flat } from './welloe-setup.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const DESK = { isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
@@ -53,8 +56,9 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
       await expect(page.locator('#app .dlogtab')).toBeVisible();
       await expect(page.locator('#app [data-do=logOpen]')).toHaveCount(1);   // one Log opener: the edge tab (19 Dec)
 
-      const them = await box(page, '#app .dact.them .tile'), you = await box(page, '#app .dact.you .tile'), vs = await box(page, '#app .dvs');
-      expect(Math.abs((them.x + them.width / 2) - w / 2)).toBeLessThan(2);   // both Actives in the middle column
+      const them = await flat(page, '#app .dact.them .tile'), you = await flat(page, '#app .dact.you .tile'), vs = await box(page, '#app .dvs');
+      const stage = await box(page, '#app .stage');
+      expect(Math.abs((them.x + them.width / 2) - (stage.x + 1102 * k))).toBeLessThan(2);   // both Actives in one column, x 1004 to 1200 on the table
       expect(Math.abs(them.x - you.x)).toBeLessThan(1);
       expect(them.width).toBeCloseTo(196 * k, 0);
       expect(vs.y).toBeGreaterThanOrEqual(them.y + them.height - 1);
@@ -62,15 +66,17 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
       /* Nothing else in the band between the two Actives */
       const between = await page.evaluate(([x0, y0, x1, y1]) => Array.from(document.querySelectorAll('#app .stage *')).filter((el) => {
         const r = el.getBoundingClientRect();
-        if (!r.width || !r.height || el.closest('.mats') || el.closest('.dvs') || el.closest('.dbench') || el.closest('.dside') || el.closest('.dplace')) return false;
+        /* the damage circle on a card's corner sticks out of its card (23 Dec) */
+        if (!r.width || !r.height || el.closest('.mats') || el.closest('.dvs') || el.closest('.dbench') || el.closest('.dside') || el.closest('.dplace') || el.closest('.dmgc')) return false;
         return r.left < x1 && r.right > x0 && r.top < y1 && r.bottom > y0 && !el.contains(document.querySelector('.dvs'));
       }).map((el) => el.className), [them.x, them.y + them.height + 1, them.x + them.width, you.y - 1]);
       expect(between).toEqual([]);
 
       const panel = await box(page, '#app .dattacks');
       expect(panel.x).toBeGreaterThan(you.x + you.width);           // attacks right next to your Active
-      expect(panel.x - (you.x + you.width)).toBeCloseTo(36 * k, 0);
-      expect(panel.y + panel.height / 2).toBeCloseTo(you.y + you.height / 2, 0);   // the middle of the panel is level with the middle of your Active (LAYOUT: mats)
+      expect(panel.x - (you.x + you.width)).toBeCloseTo(32 * k, 0);
+      /* The middle of the panel is level with the middle of your Active; a tall panel grows upward and never ends below y 800 (LAYOUT: mats) */
+      expect(panel.y + panel.height).toBeCloseTo(Math.min(you.y + you.height / 2 + panel.height / 2, stage.y + 800 * k), 0);
       expect(panel.width).toBeCloseTo(420 * k, 0);
       await expect(page.locator('#app .dattacks [data-do=attack]').first()).toBeVisible();
 
@@ -209,7 +215,8 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
           overflow: el.scrollWidth - el.clientWidth,
           ellipsis: all.some((e) => getComputedStyle(e).textOverflow === 'ellipsis'),
           text: el.innerText,
-          board: el.getBoundingClientRect().bottom <= document.querySelector('#app .dboard').getBoundingClientRect().top
+          /* the highest things on the board are their deck and their Active */
+          board: el.getBoundingClientRect().bottom <= Math.min(...Array.from(document.querySelectorAll('#app .dpiles.them .pile, #app .dact.them > *')).map((x) => x.getBoundingClientRect().top))
         };
       });
       if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/last-turn-' + w + '.png' });

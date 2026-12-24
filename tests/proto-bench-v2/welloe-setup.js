@@ -9,7 +9,7 @@ export async function board(page, o = {}) {
   await page.goto(URL);
   await page.evaluate((o) => {
     const UI = window.UI, E = window.__bench.E;
-    window.__bench.anim(o.anim || 'off');
+    window.__bench.anim('off');   // the game screen opens at once; the Animations setting asked for is set at the end
     window.__bench.start(o.seed || 'welloe', o.mode || 'hot');
     const s = UI.st.g;
     s.queue = []; s.flow = null; s.phase = 'main'; s.turn = 3; s.current = 0;
@@ -24,7 +24,9 @@ export async function board(page, o = {}) {
     if (Array.isArray(o.hand)) me.hand = o.hand.map((id, i) => ({ uid: 'h' + i, id }));
     else if (typeof o.hand === 'number') { me.hand = []; for (let i = 0; i < o.hand; i++) me.hand.push({ uid: 'h' + i, id: 'energy-physical' }); }
     UI.st.viewer = o.viewer || 0;
+    clearTimeout(UI.st.botTimer); UI.st.botTimer = null;
     UI.closeSheet(); UI.clearFx(); UI.clearPopups(); UI.render();
+    if (o.anim) window.__bench.anim(o.anim);
   }, o);
 }
 
