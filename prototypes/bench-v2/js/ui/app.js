@@ -5,10 +5,11 @@
 
   /* One UI state. The game itself is st.g (E.apply returns the next one). */
   /* mode: 'bot' (Player vs Bot), 'watch' (Bot vs Bot), 'hot' (one phone, two players: test hook only).
-     speed: Bot vs Bot pace (UI.SPEEDS). reward: what this game added to the save (set by js/app/boot.js). */
+     speed: how long Bot vs Bot pop-ups stay (UI.SPEEDS). reward: what this game added to the save (set by js/app/boot.js). */
   UI.st = { mode: 'bot', limit: 0, speed: 'regular', g: null, viewer: 0, pick: null, sheetOpen: null, ended: false, rating: {}, botTimer: null, actions: [], errors: [], reward: null };
   const BOT = 1, BOT_DELAY = 650;
-  /* Bot vs Bot speeds (Gandalf, 29 Nov): how long each bot move and its pop-up stay, times the normal pace. */
+  /* Bot vs Bot speeds: how long a card's pop-up stays, times the normal time. Only that (Gandalf, 24 Dec): card pulls,
+     placements and the wait before a bot move keep their normal time at every speed. */
   UI.SPEEDS = { vslow: 2.5, slow: 1.6, regular: 1, fast: 0.3 };
   UI.SPEED_NAMES = [['vslow', 'Very slow'], ['slow', 'Slow'], ['regular', 'Regular'], ['fast', 'Fast']];
   UI.watching = () => UI.st.mode === 'watch';
@@ -115,7 +116,7 @@
     const actor = E.actor(s);
     if (UI.isBot(actor)) {
       if (st.sheetOpen && st.sheetOpen !== 'sheet') UI.closeSheet();
-      if (!st.botTimer) st.botTimer = setTimeout(botStep, BOT_DELAY * UI.pace() * (UI.animMode() === 'fast' ? 0.5 : 1));
+      if (!st.botTimer) st.botTimer = setTimeout(botStep, BOT_DELAY * (UI.animMode() === 'fast' ? 0.5 : 1));
       return;
     }
     if (st.mode === 'hot' && actor !== st.viewer) {
@@ -181,7 +182,7 @@
   window.__bench = {
     st: UI.st, E,
     start: (seed, mode, limit, decks) => { UI.st.mode = mode || 'bot'; UI.st.limit = limit || 0; UI.st.decks = decks || UI.st.decks || null; UI.startGame(seed); },
-    /* Bot vs Bot pace: 'vslow' | 'slow' | 'regular' | 'fast'. */
+    /* How long Bot vs Bot pop-ups stay: 'vslow' | 'slow' | 'regular' | 'fast'. */
     speed: (v) => { UI.st.speed = v; },
     /* Animations setting 'normal' | 'fast' | 'off', and the effects test hooks (freeze / skip the current moment). */
     anim: (v) => UI.animSetting(v),
