@@ -567,6 +567,10 @@
   "art": "assets/snelle-art/Jammertje Gepakt.webp",
   "sha": "4a889f0ca2778a3536e9e68ce269325dea4e5414"
  },
+ "snelle-art-je-weet-niet-webp.webp": {
+  "art": "assets/snelle-art/Je Weet Niet.webp",
+  "sha": "2cced8592878bc05ee18b809bc223f93b401bbf2"
+ },
  "snelle-art-jensen-png.webp": {
   "art": "assets/snelle-art/Jensen.png",
   "sha": "ba19d7d0b06bee44a7c597797b99732ef70ed30e"

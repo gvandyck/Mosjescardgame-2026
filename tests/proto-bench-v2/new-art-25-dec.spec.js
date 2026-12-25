@@ -6,6 +6,7 @@ import { test, expect } from '@playwright/test';
 const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
 const PICKED = {
+  'je-weet-niet': 'Je Weet Niet.webp',
   'terras-aad': 'Terras Aad Woonkamer.webp',
   'shadowboxen': 'Shadowboxen Shadow.webp',
   'bowie-stormey': 'Bowie and Stormey.webp',
