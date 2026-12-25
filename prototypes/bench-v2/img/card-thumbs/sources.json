@@ -135,10 +135,6 @@
   "art": "assets/mosje-art/gandoe-the-destroyer.jpg",
   "sha": "ecc26ac28ada362b7ca7516579cae3a077ddea89"
  },
- "piecie-art-a-mili-jpeg.webp": {
-  "art": "assets/piecie-art/A Mili.jpeg",
-  "sha": "dc0e895bcbe8512f529ebf0ed2ba4217efa207a6"
- },
  "piecie-art-autoclicker-jpeg.webp": {
   "art": "assets/piecie-art/Autoclicker.jpeg",
   "sha": "3aa8a2a99769eeca5f6b775b60296626116b4023"
@@ -190,6 +186,10 @@
  "piecie-art-dikke-taks-jpeg.webp": {
   "art": "assets/piecie-art/Dikke Taks.jpeg",
   "sha": "6bdbfd8a55acd73e0af6d8bd5b4c9c077880f807"
+ },
+ "piecie-art-dobbeltje-webp.webp": {
+  "art": "assets/piecie-art/Dobbeltje.webp",
+  "sha": "9c926fc450b17c2962f18d7834104285a2799afc"
  },
  "piecie-art-draaitafels-jpeg.webp": {
   "art": "assets/piecie-art/Draaitafels.jpeg",
