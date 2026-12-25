@@ -339,6 +339,10 @@
   "art": "assets/piecie-art/Shhh popo komt.png",
   "sha": "ab2b1175bc637cafeb4c83418fbb1ea1b8496f3b"
  },
+ "piecie-art-slecht-gezet-webp.webp": {
+  "art": "assets/piecie-art/Slecht Gezet.webp",
+  "sha": "4f0409b2ac0a6f941eff71f1e7a0c703ab294ff4"
+ },
  "piecie-art-stookerino-jpeg.webp": {
   "art": "assets/piecie-art/Stookerino.jpeg",
   "sha": "583feb1036b1f93588329230609b35a92a241b15"
