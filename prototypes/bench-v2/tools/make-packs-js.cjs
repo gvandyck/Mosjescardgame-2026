@@ -26,6 +26,7 @@ for (const c of deck.cards) {
   const n = lists.filter((p) => p.cards.indexOf(c.id) >= 0).length;
   if (lists.length && n !== 1) throw new Error(c.id + ' is in ' + n + ' pack lists; it must be in exactly 1 (Gandalf picks the pack)');
 }
+for (const p of data.packs) if (p.free && !data.packs.some((x) => x.id === p.gives && !x.free)) throw new Error(p.id + ': gives must be the id of a booster');
 const booster = data.packs.find((p) => !p.free);
 if (!data.booster || booster.slots.length !== data.booster.cards) throw new Error('booster.cards (' + (data.booster && data.booster.cards) + ') must match the ' + booster.slots.length + ' slots of ' + booster.id);
 for (const k of Object.keys(data.booster.hintGlow || {})) if (k !== 'mosje' && k !== 'holo' && k !== 'confetti' && k !== 'wavey' && k !== 'dubbel') throw new Error('hintGlow: unknown key ' + k);

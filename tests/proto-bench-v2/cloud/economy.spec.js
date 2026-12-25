@@ -52,14 +52,14 @@ test('Everything a player earns lands in their cloud account', async ({ page, re
   expect(Object.keys(s.collection).sort()).toEqual(Object.keys(sj.cards).sort());
   expect(s.starterDeck).toMatchObject({ id: 'sterke-jongens', name: sj.name });
 
-  // 2. Buy one booster and the 5-pack bundle, claim the free weekly pack (only once).
+  // 2. Buy one booster and the 5-pack bundle, claim the free daily pack, a Duure (only once).
   const buy = await page.evaluate(() => { MosjesSave.changeMe((p) => { p.coins += 1050; }); return [MosjesStore.buy('obby-crew', 1), MosjesStore.buy('obby-crew', 5), MosjesStore.claimFree(), MosjesStore.claimFree()]; });
   expect(buy.map((r) => !!r.ok)).toEqual([true, true, true, false]);   // 300 + 1250 = all 1550 coins; the free pack only once
   expect((await page.evaluate(() => MosjesStore.buy('obby-crew', 1))).ok).toBeFalsy();   // 0 coins left
   await saved(page);
   s = await server(request);
   expect(s.coins).toBe(0);
-  expect(s.packs).toEqual({ 'obby-crew': 6, 'free-weekly': 1 });
+  expect(s.packs).toEqual({ 'obby-crew': 6, duure: 1 });
   expect(typeof s.daily.packClaimed).toBe('string');
 
   // 3. Open every pack: each card becomes a copy with a finish and four condition scores.
@@ -67,7 +67,7 @@ test('Everything a player earns lands in their cloud account', async ({ page, re
   const opened = await page.evaluate(() => {
     MosjesSinks.level.packEvery = 100000;
     const out = [];
-    for (const id of ['obby-crew', 'free-weekly']) while ((MosjesSave.me().packs[id] || 0) > 0) out.push(MosjesStore.open(id));
+    for (const id of ['obby-crew', 'duure']) while ((MosjesSave.me().packs[id] || 0) > 0) out.push(MosjesStore.open(id));
     return out;
   });
   const pulled = opened.reduce((n, o) => n + o.cards.length, 0);

@@ -223,8 +223,8 @@ for (const [name, viewport, mobile] of SIZES) {
         const S = window.MosjesStore;
         window.MosjesSave.changeMe((p) => { p.coins = S.pack('obby-crew').price * 5; });   // enough, whatever a pack costs
         S.buy('obby-crew', 5); S.claimFree();
-        for (const id of ['obby-crew', 'obby-crew', 'free-weekly']) S.open(id);
-        S.open('free-weekly');   // none left: counts nothing
+        for (const id of ['obby-crew', 'obby-crew', 'duure']) S.open(id);
+        S.open('duure');   // none left: counts nothing
       });
       await page.reload();
       await expect(n).toHaveText('3');
