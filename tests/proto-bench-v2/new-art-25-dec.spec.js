@@ -11,6 +11,7 @@ const PICKED = {
   'jantje-jantje': 'Jantje Jantje.webp',
   'slecht-gezet': 'Slecht Gezet.webp',
   'straffoe': 'Straffoe.webp',
+  'perron': 'Perron Club.webp',
   'ronnies-kitchen': 'Ronnies Kitchen Chef.webp'
 };
 const IDS = Object.keys(PICKED);
