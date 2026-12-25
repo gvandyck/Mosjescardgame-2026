@@ -45,19 +45,16 @@
 .lk-dubbel :is(.mslab-label b, .mslab-label .num, .slab-txt i, .slab-grade b) { text-shadow: -.08em 0 0 var(--slab-dz-red), .08em 0 0 var(--slab-dz-cyan); }
 .lk-dubbel :is(.sl-name, .slab-txt b) { text-shadow: -.05em 0 0 rgba(255,42,60,.7), .05em 0 0 rgba(0,230,255,.8); }
 
-/* ===== A 10: ink, glow, then each label ===== */
+/* ===== A 10: ink, then each label ===== */
 :is(.lk-normal-10, .lk-holo-10, .lk-confetti-10, .lk-wavey-10, .lk-dubbel-10) :is(.sl-grade, .slab-grade) { border-left-color: rgba(13,11,20,.3); }
 .slab.ten.lk .slab-grade b { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: inherit; }
-.slab.ten.lk { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), var(--glow); }
 
 /* Common 10: brushed gold */
-:is(.mslab, .slab).lk-normal-10 { --glow: 0 0 30px rgba(255,211,110,.8), 0 0 90px rgba(255,211,110,.4); }
 .lk-normal-10 :is(.mslab-label, .slab-label) { background: linear-gradient(112deg, #b98c2f 0%, #ffe9a8 22%, #ffd36e 40%, #fff6d6 56%, #e3b04c 76%, #fbe29a 100%); color: #1d1403;
   box-shadow: inset 0 0 0 1px rgba(255,248,220,.9), inset 0 -2px 6px rgba(110,75,10,.4); }
 .lk-normal-10 :is(.mslab-label, .slab-label)::before { background: repeating-linear-gradient(90deg, rgba(255,255,255,.34) 0 1px, transparent 1px 3px, rgba(110,75,10,.18) 3px 4px, transparent 4px 7px); }
 
 /* Holo 10: the whole label is the rainbow, with glints */
-:is(.mslab, .slab).lk-holo-10 { --glow: 0 0 34px rgba(255,95,196,.7), 0 0 90px rgba(98,160,255,.5); }
 .lk-holo-10 :is(.mslab-label, .slab-label) { background: #fff; color: #0d0b14; text-shadow: 0 0 4px rgba(255,255,255,.95), 0 0 9px rgba(255,255,255,.8);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.9); }
 .lk-holo-10 :is(.mslab-label, .slab-label)::before { background: var(--slab-holo-bands); opacity: .88; }
@@ -74,14 +71,12 @@
     linear-gradient(0deg, transparent, #fff, transparent) 80% 134% / .09em 2.4em no-repeat; }
 
 /* Confetti 10: a night label full of rainbow Obby heads */
-:is(.mslab, .slab).lk-confetti-10 { --glow: 0 0 32px rgba(197,139,255,.7), 0 0 90px rgba(109,255,201,.35); }
 .lk-confetti-10 :is(.mslab-label, .slab-label) { background: #14102a; color: #fff; text-shadow: 0 0 4px #14102a, 0 0 8px #14102a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }
 .lk-confetti-10 :is(.mslab-label, .slab-label)::before { background: url("../img/card/confetti-label-night.png") -1em -1.6em / 6em 6em;
   -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.45) 55%, #000 78%); mask-image: linear-gradient(90deg, rgba(0,0,0,.45) 55%, #000 78%); }
 .lk-confetti-10 :is(.sl-grade, .slab-grade) { border-left-color: rgba(255,255,255,.35); }
 
 /* Wavey 10: black glass case, silver ice-blue foil label with the wave scales (design A) */
-:is(.mslab, .slab).lk-wavey-10 { --glow: var(--slab-glow-wavey); }
 .mslab.wv, .slab.wv { background: var(--slab-case-wavey); border-color: rgba(190,222,255,.45); }
 .wv :is(.mslab-label, .slab-label) { background: url("../img/card/wavey-label.png") 0 0 / 15em 5em, var(--slab-label-wavey); color: #07101c;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.85), inset 0 -2px 6px rgba(30,60,100,.35); }
@@ -90,7 +85,6 @@
 
 /* Dubbel zien 10 ("Night"): black, the letters split red and cyan with a faint second echo, and a little distortion in
    the black: fine scan lines and a few slipped slivers, a red and a cyan one a little apart, clear of the words. */
-:is(.mslab, .slab).lk-dubbel-10 { --glow: -16px 0 44px rgba(255,42,60,.6), 16px 0 44px rgba(0,230,255,.65); }
 .lk-dubbel-10 :is(.mslab-label, .slab-label) { background: #07060d; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
 .lk-dubbel-10 :is(.sl-grade, .slab-grade) { border-left: 0; }
 .lk-dubbel-10 :is(.mslab-label b, .sl-name, .slab-txt i, .slab-txt b) { text-shadow: -.09em 0 0 var(--slab-dz-red), .09em 0 0 var(--slab-dz-cyan); }
