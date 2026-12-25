@@ -57,7 +57,8 @@
     if (win) UI.popQueue.push({ id: null, lines: [win], who: next.winner, win: true });
   };
 
-  UI.popupsBusy = () => UI.popOn || UI.popQueue.length > 0;
+  /* Also busy while the turn switch still waits for them (turn-hold.js): the bot and a friend's next move wait too. */
+  UI.popupsBusy = () => UI.popOn || UI.popQueue.length > 0 || !!(UI.st && UI.st.held);
 
   /* The card's name in a caption line gets its own emphasis (a span), so the eye finds the card first. */
   function emph(text, id) {
@@ -115,5 +116,6 @@
     UI.popQueue = [];
     UI.popOn = false;
     document.getElementById('popup').innerHTML = '';
+    UI.dropHeld();
   };
 })(window.UI, window.MosjesEngine);

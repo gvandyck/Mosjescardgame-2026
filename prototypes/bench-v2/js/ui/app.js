@@ -79,8 +79,8 @@
 
   UI.dispatch = function (action) {
     const st = UI.st, prev = st.g, actor = E.actor(prev);
-    let next;
-    try { next = E.apply(prev, action); } catch (e) {
+    let next, before = null; // before: the board just before an attack ended the turn
+    try { next = E.apply(prev, action, (s) => { before = s; }); } catch (e) {
       st.errors.push('Turn ' + prev.turn + ' P' + actor + ' ' + JSON.stringify(action) + ' refused: ' + e.message);
       UI.toast(e.message); return false;
     }
@@ -89,8 +89,10 @@
     if (window.MosjesBattleRecord) window.MosjesBattleRecord.track(prev, next, action, actor);   // cards played, for the battle record (9 Dec)
     st.g = next;
     st.pick = null;
-    UI.queuePopups(prev, next, action, actor);
-    UI.queueFx(prev, next, action, actor); // effects: detected from the diff, before the render (old DOM still measurable)
+    st.held = before;
+    const shown = before || next; // an attack that ends the turn: the switch shows after it (js/ui/turn-hold.js)
+    UI.queuePopups(prev, shown, action, actor);
+    UI.queueFx(prev, shown, action, actor); // effects: detected from the diff, before the render (old DOM still measurable)
     UI.render();
     UI.playFx(); // played on the new DOM; the engine already moved on (D-08)
     UI.tick();
@@ -98,7 +100,7 @@
   };
 
   UI.render = function () {
-    if (UI.st.g) UI.renderBoard();
+    if (UI.st.g) UI.withHeld(UI.renderBoard);
   };
 
   /* What happens next, in order. Called after every change and when a pop-up or cover closes. */
@@ -106,7 +108,8 @@
     const st = UI.st, s = st.g;
     if (!s) return;
     if (UI.fxBusy()) return; // the runner calls UI.tick when the effects queue drains
-    if (UI.popupsBusy()) { UI.showPopups(); return; }
+    if (UI.popOn || UI.popQueue.length) { UI.showPopups(); return; }
+    if (st.held) { UI.releaseTurn(); return; } // the attack is finished: now the turn switches
     if (s.phase === 'over') {
       if (!st.recorded) { st.recorded = true; if (UI.onGameOver) UI.onGameOver(s); }
       if (!st.fxOverDone) { st.fxOverDone = true; if (UI.fxOver && UI.fxOver(s)) return; } // 75-06: win/lose moment first

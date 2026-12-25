@@ -12,7 +12,7 @@
 
   /* Draw one Welloe pile again, in place (the number changes when a card lands). */
   UI.pileRefresh = function (p) {
-    const s = UI.st && UI.st.g, app = document.getElementById('app');
+    const s = UI.st && (UI.st.held || UI.st.g), app = document.getElementById('app');
     if (!s || !app) return;
     app.querySelectorAll('[data-pile="wel"][data-p="' + p + '"]').forEach((el) => { el.outerHTML = UI.welloePile(s, p); });
   };
@@ -32,7 +32,7 @@
     timers.forEach(clearTimeout); timers = [];
     if (!Object.keys(held).length) return;
     held = {};
-    const s = UI.st && UI.st.g, app = document.getElementById('app');
+    const s = UI.st && (UI.st.held || UI.st.g), app = document.getElementById('app');
     if (!s || !app) return;
     s.players.forEach((pl, p) => UI.pileRefresh(p));
     app.querySelectorAll('.handbtn.coming').forEach((el) => el.classList.remove('coming'));

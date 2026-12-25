@@ -4,23 +4,32 @@
   'use strict';
   const H = {};
 
-  E.apply = function (state, action) {
+  /* onSwitch (optional): called with the board just before an attack ends the turn. */
+  E.apply = function (state, action, onSwitch) {
     const s = E.clone(state);
     if (s.phase === 'over') throw new Error('The game is over');
     const fn = H[action.type];
     if (!fn) throw new Error('Unknown action ' + action.type);
     fn(s, action);
-    settle(s);
+    settle(s, onSwitch);
     return s;
   };
 
+  /* The board just before the turn ends after an attack: no end-of-turn effects and no draw yet. A copy, only for showing
+     it (js/ui/turn-hold.js). The queue entry keeps every button off, as during any other wait. */
+  function beforeSwitch(s) {
+    const c = E.clone(s);
+    c.queue = [{ type: 'turnSwitch', player: c.current }];
+    return c;
+  }
+
   /* After an action: once the queue is empty, finish what was waiting (setup → first turn, attack → end turn). */
-  function settle(s) {
+  function settle(s, onSwitch) {
     for (let guard = 0; guard < 200; guard++) {
       if (s.phase === 'over' || s.queue.length) return;
       if (s.flow) { E.advance(s); continue; }
       if (s.phase === 'setup') { E.startTurn(s, s.first); continue; }   // continue: a new turn may start a flow (substance-ticks.js)
-      if (s.afterQueue === 'endTurn') { E.finishTurn(s); continue; }
+      if (s.afterQueue === 'endTurn') { if (onSwitch) onSwitch(beforeSwitch(s)); E.finishTurn(s); continue; }
       return;
     }
     throw new Error('The game got stuck in a loop');

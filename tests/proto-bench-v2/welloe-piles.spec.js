@@ -29,6 +29,7 @@ for (const [name, use] of [['desktop 1920 x 1080', { viewport: { width: 1920, he
           clearTimeout(st.botTimer); st.botTimer = null; UI.clearPopups(); UI.closeSheet();
           const a = B.next(s, E.actor(s)) || { type: 'endTurn' };
           if (!UI.dispatch(a) && a.type !== 'endTurn') UI.dispatch({ type: 'endTurn' });
+          UI.clearPopups();   // after an attack the turn switch (the draw) shows once its pop-up is gone (25 Dec)
           const g = UI.st.g, want = g.players.map((pl) => [pl.deck.length, pl.discard.length]), got = read();
           if (g.phase !== 'over' && JSON.stringify(want) !== JSON.stringify(got)) seen.wrong.push({ i, a: a.type, want, got });
           seen.actions++; seen.kinds[a.type] = 1;
