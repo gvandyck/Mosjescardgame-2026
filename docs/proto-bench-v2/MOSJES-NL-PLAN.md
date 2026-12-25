@@ -45,7 +45,7 @@ A browser keeps its storage per site, so mosjes.nl starts empty on every device.
 | Sound, theme, animations, pop-ups, alerts off | Taken along |
 | Card index notes and "Needs changes" ticks | Taken along. Notes made on both sites are both kept |
 | Market "last visit" marks, live-match marks | Taken along |
-| The picture upload key, godmode | Not taken along on purpose: type the key once more |
+| Godmode | Not taken along on purpose |
 | Being signed in | Can't be taken along (Google keeps it per site): sign in once |
 
 The settings travel in the part of the address after `#`, which never reaches a server, and mosjes.nl wipes it from the

@@ -6,18 +6,18 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const THUMBS = 'prototypes/bench-v2/img/card-thumbs/';
 const PIC = readFileSync(THUMBS + readdirSync(THUMBS).find((f) => f.endsWith('.webp')));
-const GOOD = 'test-key-good';
+const GOOD = 'owner-login';
 const SIZES = [['phone', { width: 412, height: 630 }, true], ['desktop', { width: 1920, height: 1080 }, false]];
 
-/* A fake upload.php: the key, upload, delete. */
+/* A fake upload.php: the game login, upload, delete. */
 async function server(page) {
-  const log = { uploads: 0, deleted: [], keys: [] };
+  const log = { uploads: 0, deleted: [], logins: [] };
   let n = 0;
   await page.route('**/mcg-refs/upload.php', async (route) => {
     const body = route.request().postDataBuffer().toString('latin1');
     const field = (k) => (body.match(new RegExp('name="' + k + '"\\r\\n\\r\\n([^\\r]*)')) || [])[1];
-    log.keys.push(field('key'));
-    if (field('key') !== GOOD) return route.fulfill({ status: 403, json: { error: 'wrong key' } });
+    log.logins.push(field('login'));
+    if (field('login') !== GOOD) return route.fulfill({ status: 403, json: { error: 'not allowed' } });
     if (field('action') === 'delete') { log.deleted.push(field('name')); return route.fulfill({ json: { deleted: true } }); }
     log.uploads++;
     const name = String(++n).padStart(32, 'a') + '.webp';
@@ -26,12 +26,13 @@ async function server(page) {
   await page.route('**/mcg-refs/img/**', (route) => route.fulfill({ body: PIC, contentType: 'image/webp' }));
   return log;
 }
+/* Signed in as: null = signed out. The specs run on the local save, so the login is a stand-in here. */
+const signIn = (page, login) => page.evaluate((t) => { window.MosjesSave.cloud = { api: () => ({ idToken: () => Promise.resolve(t) }) }; }, login);
 async function index(page) {
   await page.goto('/prototypes/bench-v2/index.html?local&godmode');
   await page.evaluate(() => {
     window.MosjesSave.reset(); window.MosjesSave.create('Gandalf');
     window.MosjesSave.changeMe((p) => { p.starterDeck = { id: 'sterke-jongens', name: 'test', at: 0 }; });
-    localStorage.removeItem('mosjes.bench.refKey');
     location.hash = '#card-index';
   });
 }
@@ -42,7 +43,7 @@ for (const [name, viewport, mobile] of SIZES) {
   test.describe(name, () => {
     test.use({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
 
-    test('add pictures to a note: key once, wrong key, not a picture, remove, cancel, copy', async ({ page, context }, info) => {
+    test('add pictures to a note with the game login: no key, not allowed, not a picture, remove, cancel, copy', async ({ page, context }, info) => {
       await context.grantPermissions(['clipboard-read', 'clipboard-write']);
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e)));
@@ -55,21 +56,22 @@ for (const [name, viewport, mobile] of SIZES) {
 
       // Not a picture: nothing is sent
       await file.setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
-      await expect(pop.locator('.ci-key')).toBeHidden();
-      expect(log.keys).toEqual([]);
+      expect(log.logins).toEqual([]);
 
-      // No key yet: asked once; a wrong key is refused and asked again
+      // Signed out, or a login that may not: said in the pop-up, no picture added, and never a key to type
+      await signIn(page, null);
       await file.setInputFiles(pic('ref1.webp'));
-      await expect(pop.locator('.ci-key')).toBeVisible();
-      await pop.locator('.ci-key-in').fill('wrong');
-      await pop.locator('.ci-key-go').click();
-      await expect(pop.locator('.ci-ref-msg')).toHaveText('That upload key is not right.');
-      await expect(pop.locator('.ci-key')).toBeVisible();
-      expect(await page.evaluate(() => localStorage.getItem('mosjes.bench.refKey'))).toBeNull();
-      await pop.locator('.ci-key-in').fill(GOOD);
-      await pop.locator('.ci-key-in').press('Enter');
+      await expect(pop.locator('.ci-ref-msg')).toHaveText('Sign in to add pictures.');
+      expect(log.logins).toEqual([]);
+      await signIn(page, 'a-friend');
+      await file.setInputFiles(pic('ref1.webp'));
+      await expect(pop.locator('.ci-ref-msg')).toHaveText('This account can\'t add pictures.');
+      await expect(pop.locator('.ci-ref img')).toHaveCount(0);
+      await signIn(page, GOOD);
+      await file.setInputFiles(pic('ref1.webp'));
       await expect(pop.locator('.ci-ref img')).toHaveCount(1);
-      await expect(pop.locator('.ci-key')).toBeHidden();
+      await expect(pop.locator('.ci-ref-msg')).toHaveText('');
+      await expect(pop.locator('input[type=password], .ci-key')).toHaveCount(0);
 
       // A second one, then remove it before saving: deleted on Save
       await file.setInputFiles(pic('ref2.webp'));
@@ -89,7 +91,6 @@ for (const [name, viewport, mobile] of SIZES) {
       // A note with only a picture counts as a note; Cancel deletes what was added this time
       const j = row(page, 'jeffrey-strongman');
       await j.locator('.ci-note-btn').click();
-      await expect(pop.locator('.ci-key')).toBeHidden();   // the key is remembered on this device
       await file.setInputFiles(pic('ref3.webp'));
       await expect(pop.locator('.ci-ref img')).toHaveCount(1);
       await pop.locator('[data-c=no]').click();
@@ -104,6 +105,7 @@ for (const [name, viewport, mobile] of SIZES) {
 
       // After a reload the pictures are still there, and Copy notes gives their full address
       await page.reload();
+      await signIn(page, GOOD);
       await expect(row(page, 'michelle-iron-tuk').locator('.ci-row-refs img')).toHaveCount(1);
       const origin = await page.evaluate(() => location.origin);
       await page.locator('.ci-copy').click();
@@ -123,12 +125,8 @@ for (const [name, viewport, mobile] of SIZES) {
   });
 }
 
-test('the upload key is not in the page or its scripts', async ({ page }) => {
+test('an upload key typed before is wiped from the device', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('mosjes.bench.refKey', 'old'));
   await page.goto('/prototypes/bench-v2/index.html?local');
-  const src = await page.evaluate(async () => {
-    const urls = [...document.scripts].map((s) => s.src).filter(Boolean);
-    return document.documentElement.outerHTML + (await Promise.all(urls.map((u) => fetch(u).then((r) => r.text())))).join('');
-  });
-  expect(src).not.toMatch(/[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}/);
-  expect(src).toContain('mosjes.bench.refKey');   // only the name of the place on the device
+  expect(await page.evaluate(() => localStorage.getItem('mosjes.bench.refKey'))).toBeNull();
 });
