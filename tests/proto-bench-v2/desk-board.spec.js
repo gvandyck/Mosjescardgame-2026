@@ -194,7 +194,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
         add('Turn ' + t + ': Bot', true);
         add('Bot attaches Digital Energy to Jeffrey.');
         add('Bot puts Jeffrey, The Maple Syrup Strongman Of The North on de Bank.');
-        add('Bot puts Jantje Jantje..., The Endless Storyteller on de Bank.');
+        add('Bot puts Jantje jantje jantje..., The Endless Storyteller on de Bank.');
         add('Bot plays the Place Circuit Zandvoort.');
         add('Bot plays Broodje Döner Met Extra Knoflooksaus.');
         add('Bot plays Kleine Taks.');
@@ -222,7 +222,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
       if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/last-turn-' + w + '.png' });
       expect(r.overflow).toBeLessThanOrEqual(0);           // everything shown fits inside the chip
       expect(r.ellipsis).toBe(false);
-      expect(r.text).not.toMatch(/…/);                      // no cut word (the card named "Jantje Jantje..." keeps its own dots)
+      expect(r.text).not.toMatch(/…/);                      // no cut word (the card named "Jantje jantje jantje..." keeps its own dots)
       expect(r.text).not.toMatch(/The Maple Syrup/);
       expect(r.text.split('Ongevraagd Advies').length - 1).toBe(1);   // the attack's name once, not "X: X 50 + …"        // the chip uses the short name, the log has the full one
       expect(r.board).toBe(true);                           // never grows into the board

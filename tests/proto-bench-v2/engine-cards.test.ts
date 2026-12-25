@@ -339,7 +339,7 @@ describe('New Piecies', () => {
     const s2 = play(s, 'harde-didde', { target: s.players[1].active.uid });
     expect(s2.players[0].ko).toHaveLength(1);
   });
-  it('Stookerino: they pick a card to discard; Jantje Jantje...: you pick their Piecie or Snelle', () => {
+  it('Stookerino: they pick a card to discard; Jantje jantje jantje...: you pick their Piecie or Snelle', () => {
     let s = play(board({ active: mos('jeffrey-strongman'), hand: ['stookerino'] }, { active: mos('jeffrey-strongman'), hand: ['gym', 'jensen'] }), 'stookerino');
     expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'stookerino', player: 1 });
     s = E.apply(s, B.next(s, 1));

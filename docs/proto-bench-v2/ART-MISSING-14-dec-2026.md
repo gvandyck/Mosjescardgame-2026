@@ -1,6 +1,6 @@
 # Cards that still need art (14 Dec 2026)
 
-Taken from the live game (branch bench-live, commit 9485e01d). There were 19 pictures to make. **12 are done** (14 Dec, on branch `art/14-dec`, not live yet); TemPiecie followed on 18 Dec, Those Eyelashes Tho... on 19 Dec. Yoke & Pedals, Jantje Jantje..., Slecht Gezet and Jammertje Gepakt! on 25 Dec (Bowie & Stormey and Ronnie's Kitchen got new pictures that day). **2 are still open:**
+Taken from the live game (branch bench-live, commit 9485e01d). There were 19 pictures to make. **12 are done** (14 Dec, on branch `art/14-dec`, not live yet); TemPiecie followed on 18 Dec, Those Eyelashes Tho... on 19 Dec. Yoke & Pedals, Jantje jantje jantje..., Slecht Gezet and Jammertje Gepakt! on 25 Dec (Bowie & Stormey and Ronnie's Kitchen got new pictures that day). **2 are still open:**
 
 - De Belt
 - Parked by Gandalf: Je Weet Niet
@@ -30,7 +30,7 @@ For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and
 | ✅ #095 Het Podium | Place | Attacks by Creative Mosjes do +10. | done 14 Dec: `assets/place-art/Het Podium.jpeg` |
 | ✅ #108 Stookerino | Piecie · Trick | Your opponent chooses 1 card from their hand. They discard it. | done 14 Dec: `assets/piecie-art/Stookerino.jpeg` |
 | ✅ #110 TemPiecie | Piecie · Trick | Put 1 Piecie other than TemPiecie from your discard pile into your hand. | done 18 Dec: `assets/piecie-art/TemPiecie.jpeg` |
-| #111 Jantje Jantje... | Piecie · Trick | Look at your opponent's hand and choose 1 Piecie or Snelle there. They discard it. | `assets/piecie-art/Jantje Jantje.png` |
+| #111 Jantje jantje jantje... | Piecie · Trick | Look at your opponent's hand and choose 1 Piecie or Snelle there. They discard it. | `assets/piecie-art/Jantje Jantje.png` |
 | #112 Slecht Gezet | Piecie · Trick | Destroy the Place in play. | `assets/piecie-art/Slecht Gezet.png` |
 | ✅ #113 Malibu Cola | Piecie · Tool · Food · Substance | Attach: if this Mosje has damage on it, its attacks do +20. | done 14 Dec: `assets/piecie-art/Malibu Cola.jpeg` |
 | ✅ #134 Nog Niet Klaar | Snelle | When your Active would be Knocked Out by an attack: it stays in play with 10 HP left. | done 14 Dec: `assets/snelle-art/Nog Niet Klaar.jpeg` |
@@ -143,7 +143,7 @@ For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and
 | #108 Stookerino | has art |
 | #109 Shhh, popo komt! | has art |
 | #110 TemPiecie | has art |
-| #111 Jantje Jantje... | has art |
+| #111 Jantje jantje jantje... | has art |
 | #112 Slecht Gezet | has art |
 | #113 Malibu Cola | has art |
 | #114 Broodje Döner | has art |

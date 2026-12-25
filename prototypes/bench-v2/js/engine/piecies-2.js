@@ -91,9 +91,9 @@
     },
     after(s, f) {
       const o = opp(s, f.p);
-      if (!f.choice) { log(s, f, 'Jantje Jantje...: no Piecie or Snelle in ' + o.name + "'s hand."); return; }
+      if (!f.choice) { log(s, f, 'Jantje jantje jantje...: no Piecie or Snelle in ' + o.name + "'s hand."); return; }
       const c = E.takeFromHand(o, f.choice); o.discard.push(c);
-      log(s, f, 'Jantje Jantje...: ' + o.name + ' discards ' + E.nm(c) + '.');
+      log(s, f, 'Jantje jantje jantje...: ' + o.name + ' discards ' + E.nm(c) + '.');
     }
   };
   P['stookerino'] = {

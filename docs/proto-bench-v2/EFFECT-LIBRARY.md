@@ -57,7 +57,7 @@
 | `TUTOR` | Search your deck for a [card], show it and put it into your hand. Shuffle your deck. | **To your hand:** Mouse, Keyboard, Zwoele Ming Power (Piecie), Dikke Jonko, Affoe, Even Prepjes (ability)<br>**Any card, not shown:** MagicPrompt<br>**Attached straight away:** Sleuteltje Bijmaken (ability)<br>**Played straight away:** Gandoe, The Cloude Wizard (a Place) | 9 | new Piecie (up to 2 Basic Energy) | effects-lib.js (FX.search, FX.toolFromDeck) | Mouse and Keyboard have the same text. |
 | `SCRY` | Look at the top X cards of your deck. Put them back in any order. | **Put back in any order:** Stepchart (Chris, Widestance; ability)<br>**Top card, may move or take it:** Homeschool, Coert, KasteLuck<br>**Keep 1 of the top 3:** Pakje Openen<br>**Show and count:** God Pack | 5 |  | attack-2.js, attack.js, damage.js, react.js, sets-abilities.js, sets-attacks.js, sets-piecies.js, sets.js |  |
 | `PEEK_HAND` | Look at your opponent’s hand. | **Attack:** Bluf<br>**Piecie:** Night Vision, Chef's Special | 3 |  | attack.js, piecies-4.js, react.js, sets-piecies.js |  |
-| `DISCARD_OPP` | Your opponent discards X cards from their hand. | **Piecie:** Stookerino, Jantje Jantje..., Roast-boekje | 3 |  | piecies-2.js, sets-piecies.js | Who chooses is a parameter: they, you, or random. |
+| `DISCARD_OPP` | Your opponent discards X cards from their hand. | **Piecie:** Stookerino, Jantje jantje jantje..., Roast-boekje | 3 |  | piecies-2.js, sets-piecies.js | Who chooses is a parameter: they, you, or random. |
 | `RECYCLE` | Put 1 [card] from your discard pile into your hand. | **Piecie:** TemPiecie | 1 |  | piecies-2.js |  |
 
 ## Energy

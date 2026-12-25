@@ -69,7 +69,7 @@ Weakness (+20) follows Physical > Digital > Creative > Physical. Counted over al
 - 1× Mouse
 - 1× Texas Pizza (Coert heals 40)
 - 1× Kleine Taks
-- 1× Jantje Jantje...
+- 1× Jantje jantje jantje...
 - 1× Bong Hit Demolition (answers Sterke Jongens' tools and pets)
 - 1× Hawaiishirt (tool, a Coert retreats free)
 - 1× Tony (pet, Coert or Binti)

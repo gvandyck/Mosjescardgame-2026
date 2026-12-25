@@ -128,7 +128,7 @@ Older docs use older numbers. The table maps the numbers of the morning of 9 Dec
 | #107 | #061 | piecie | Stookerino |
 | #108 | #062 | piecie | Shhh, popo komt! |
 | #109 | #063 | piecie | TemPiecie |
-| #110 | #064 | piecie | Jantje Jantje... |
+| #110 | #064 | piecie | Jantje jantje jantje... |
 | #111 | #066 | piecie | Slecht Gezet |
 | #112 | #068 | piecie | Malibu Cola |
 | #113 | #075 | piecie | Broodje Döner |

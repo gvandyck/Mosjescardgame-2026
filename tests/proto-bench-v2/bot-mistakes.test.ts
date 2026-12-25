@@ -73,7 +73,7 @@ describe('The bot only pays Energy its Mosjes need for a card that Knocks Out', 
   const mine = (hand: string[], more: string[] = []) => ({ active: mos('alyssa-bulldozer', ['P', 'P', ...more]), bench: [mos('gandoe-destroyer', ['P', 'P'])], hand });
   const energy = (t: any) => E.energyCount(t.s.players[0]);
 
-  it('keeps the Energy instead of paying for a tool, Kleine Taks or Jantje Jantje...', () => {
+  it('keeps the Energy instead of paying for a tool, Kleine Taks or Jantje jantje jantje...', () => {
     ['koksmes', 'kleine-taks', 'jantje-jantje'].forEach((id) => {
       const s = board(mine([id]), target());
       s.players[1].hand = [{ uid: 'h1', id: 'jensen' }, { uid: 'h2', id: 'gym' }];

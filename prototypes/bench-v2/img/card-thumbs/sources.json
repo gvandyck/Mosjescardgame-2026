@@ -229,7 +229,7 @@
  },
  "piecie-art-jantje-jantje-whisper-webp.webp": {
   "art": "assets/piecie-art/Jantje Jantje Whisper.webp",
-  "sha": "7202e23fbfbc0d88e46e71149c57bcb05d67547a"
+  "sha": "31bf40178b3267b73d70fda9d2d8529cb099a4d7"
  },
  "piecie-art-jeffreys-plates-jpeg.webp": {
   "art": "assets/piecie-art/Jeffreys Plates.jpeg",
@@ -331,9 +331,9 @@
   "art": "assets/piecie-art/Senor Wests Sombrero.jpeg",
   "sha": "ce4fbf88b1ec9a9cb3c415d269b75cffbd1c8bf8"
  },
- "piecie-art-shadowboxen-jpeg.webp": {
-  "art": "assets/piecie-art/Shadowboxen.jpeg",
-  "sha": "8265bed3fd8deb677212043199f64bfe892141de"
+ "piecie-art-shadowboxen-shadow-webp.webp": {
+  "art": "assets/piecie-art/Shadowboxen Shadow.webp",
+  "sha": "437e0d7c1515be8d2b65e28b004170836b0eb4aa"
  },
  "piecie-art-shhh-popo-komt-png.webp": {
   "art": "assets/piecie-art/Shhh popo komt.png",
@@ -511,9 +511,9 @@
   "art": "assets/place-art/Silverstone arcade.jpeg",
   "sha": "b7611c3ce5776c12729342248f7e305eb8cae1b6"
  },
- "place-art-terras-aad-jpeg.webp": {
-  "art": "assets/place-art/Terras Aad.jpeg",
-  "sha": "ac65516796fc9700b3eea4469512b50394e316cf"
+ "place-art-terras-aad-woonkamer-webp.webp": {
+  "art": "assets/place-art/Terras Aad Woonkamer.webp",
+  "sha": "7ffb7c3005ea6237b7c3c1a02bc5da09505a46f3"
  },
  "place-art-youris-woonkamer-jpeg.webp": {
   "art": "assets/place-art/Youris Woonkamer.jpeg",
