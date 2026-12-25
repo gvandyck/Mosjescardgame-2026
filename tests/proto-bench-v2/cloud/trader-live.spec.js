@@ -101,8 +101,8 @@ test('a weekend at the Trader, online: trade, shared autograph count, his slabs 
   await expect(a.locator('.tr-ask h2')).toHaveText(r.label);
   await a.locator('[data-pick]').click();
   await expect(a.locator('.tr-pk').first()).toBeVisible();
-  for (const id of (await a.locator('.tr-pk').evaluateAll((l) => l.map((x) => x.dataset.slab))).slice(0, r.count)) await a.locator('.tr-pk[data-slab="' + id + '"]').click();
-  const given = await a.locator('.tr-pk.on').evaluateAll((l) => l.map((x) => x.dataset.slab));
+  for (const id of (await a.locator('.tr-tick').evaluateAll((l) => l.map((x) => x.dataset.slab))).slice(0, r.count)) await a.locator('.tr-tick[data-slab="' + id + '"]').click();
+  const given = await a.locator('.tr-pk.on .tr-tick').evaluateAll((l) => l.map((x) => x.dataset.slab));
   await a.locator('[data-next]').click();
   await a.locator('[data-give]').click();
   await expect(a.locator('.tr-won .mk')).toHaveAttribute('aria-label', 'Signed by Obby House', { timeout: 20000 });

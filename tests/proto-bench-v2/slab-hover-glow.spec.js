@@ -1,5 +1,5 @@
-// Bench v2: a slab does not tilt on hover; a soft light follows the mouse across it (Gandalf, 26 Dec).
-// Desktop only (fine pointer + hover). Reduced motion: the light stays still in the middle.
+// Bench v2: a slab tilts toward the mouse again and its soft light follows it (Gandalf, 25 Dec: "Hover to Tilt a card has broken").
+// Desktop only (fine pointer + hover). Reduced motion: only a small tilt.
 // Run: BENCH_PORT=5731 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs slab-hover-glow
 // Screenshots: SHOT_DIR=<folder>
 import { test, expect } from '@playwright/test';
@@ -49,7 +49,7 @@ async function hoverAt(page, fx, fy) {
 test.describe('desktop', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
 
-  test('hovering a slab moves its light and never tilts it', async ({ page }) => {
+  test('hovering a slab tilts it and moves its light', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     await seed(page);
@@ -64,33 +64,46 @@ test.describe('desktop', () => {
     if (SHOTS) await page.screenshot({ path: SHOTS + '/hover-b-75-70.png' });
     expect(a.o).toBeGreaterThan(0.5);                          // the light is on
     expect(a.mx).not.toBe(rest.mx);                            // it moved (the CSS variables changed)
-    expect(a.transform).toBe('none');                          // no tilt
-    expect(a.inlineTransform).toBe('');
+    expect(a.inlineTransform).toMatch(/rotateY\(\d/);           // the left side lifts toward you
 
     expect(b.mx).not.toBe(a.mx);                               // the light follows the mouse
     expect(b.my).not.toBe(a.my);
-    expect(b.transform).toBe('none');                          // the tilt transform is unchanged: none
+    expect(b.inlineTransform).toMatch(/rotateY\(-\d/);          // and now the right side
 
     await page.mouse.move(2, 2, { steps: 4 });                 // leave: the light fades out
     await page.waitForTimeout(900);
     const off = await read(page);
     expect(off.o).toBeLessThan(0.05);
-    expect(off.transform).toBe('none');
+    await expect.poll(() => read(page).then((s) => s.inlineTransform)).toBe('perspective(900px) rotateY(0deg) rotateX(0deg)');   // flat again
     expect(errors).toEqual([]);
   });
 
-  test('reduced motion: the light sits still in the middle, no tilt', async ({ page }) => {
+  test('Home, the slab pop-up from Edit deck and its Zoom: the slab tilts (the three screens Gandalf showed)', async ({ page }) => {
+    await seed(page);
+    const tilts = async (sel, shot) => {
+      const box = await page.locator(sel).first().boundingBox();
+      for (const [fx, side] of [[0.2, /rotateY\(\d/], [0.8, /rotateY\(-\d/]]) {
+        await page.mouse.move(box.x + box.width * fx, box.y + box.height * 0.3, { steps: 6 });
+        await expect.poll(() => page.locator(sel + ' .holo-3d').first().evaluate((e) => e.style.transform)).toMatch(side);
+      }
+      await page.waitForTimeout(500);
+      if (SHOTS) await page.screenshot({ path: SHOTS + '/tilt-' + shot + '.png' });
+    };
+    await page.goto(URL + '#dashboard');
+    await tilts('#screen .hm-show .slab-hl', 'home');
+    await page.goto(URL + '#deck');
+    await page.locator('#screen [data-cell-slab]').first().click();
+    await tilts('.detail-stage .slab-hl', 'popup');
+    await page.locator('[data-look="zoom"]').click();
+    await tilts('.czoom .slab-hl', 'zoom');
+  });
+
+  test('reduced motion: the slab tilts only a little', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await seed(page);
     await hoverAt(page, 0.2, 0.8);
-    const a = await read(page);
-    expect(a.transform).toBe('none');
-    expect(a.mx).toBe('50%');
-    expect(a.my).toBe('50%');
-    await hoverAt(page, 0.8, 0.2);
-    const b = await read(page);
-    expect(b.mx).toBe('50%');
-    expect(b.my).toBe('50%');
-    expect(b.transform).toBe('none');
+    const deg = Math.abs(parseFloat((await read(page)).inlineTransform.match(/rotateY\(([-\d.]+)deg/)[1]));
+    expect(deg).toBeGreaterThan(0.5);
+    expect(deg).toBeLessThanOrEqual(3);
   });
 });

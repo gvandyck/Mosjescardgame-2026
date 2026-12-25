@@ -113,15 +113,17 @@ test('Phone: coins, no drop chances shown, Buy 1 and Buy 5 spend coins and add p
   expect(errors).toEqual([]);
 });
 
-test('Phone: the free pack can be claimed once a day; a new one is ready the next day (Gandalf, 6 Dec: daily)', async ({ page }) => {
+test('Phone: the free pack is 1 Duure pack (Gandalf, 25 Dec), once a day; a new one is ready the next day (6 Dec: daily)', async ({ page }) => {
   const errors = await player(page, 0);
   // Pretend it is Thursday 3 Dec 2026.
   await page.evaluate(() => { window.MosjesStore.now = () => new Date(2026, 11, 3, 20, 0); window.Shell.go('dashboard'); });
   await page.evaluate(() => window.Shell.go('store'));
-  await expect(page.locator('#screen .freebox.ready')).toContainText('Free pack ready');
+  await expect(page.locator('#screen .freebox.ready')).toContainText('Free Duure pack ready');
   await page.locator('#screen [data-do=claim]').click();
   await expect.poll(() => route(page)).toBe('packs');
-  expect((await me(page)).packs).toEqual({ 'free-weekly': 1 });
+  await expect(page.locator('#screen .rip-pack')).toHaveAttribute('data-pack', 'duure');
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/claimed.png' });
+  expect((await me(page)).packs).toEqual({ duure: 1 });
   expect((await me(page)).daily.packClaimed).toBe('2026-12-03');
   await page.evaluate(() => window.Shell.go('store'));
   await expect(page.locator('#screen .freebox')).toContainText('Next free pack: Friday 4 Dec');
@@ -134,7 +136,7 @@ test('Phone: the free pack can be claimed once a day; a new one is ready the nex
     return { sun, mon, again: St.claimFree().ok, twice: St.claimFree().error };
   });
   expect(ready).toEqual({ sun: false, mon: true, again: true, twice: 'You already have today’s free pack.' });
-  expect((await me(page)).packs).toEqual({ 'free-weekly': 2 });
+  expect((await me(page)).packs).toEqual({ duure: 2 });
   expect(errors).toEqual([]);
 });
 

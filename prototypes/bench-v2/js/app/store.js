@@ -4,7 +4,8 @@
 (function (global, Shell, Save, P, DECK) {
   'use strict';
   const esc = Shell.esc;
-  const FREE_ID = P.packs.find((p) => p.free).id;
+  const FREE_ID = P.packs.find((p) => p.free).id;       // the old 3-card free pack: some players still have one unopened
+  const DAILY_ID = P.packs.find((p) => p.free).gives;   // what the daily claim gives: 1 Duure (Gandalf, 25 Dec 2026)
   const MAX_BUY = 99;   // packs in one purchase
   const boosts = {};    // per pack id: the lift of its Mosjes' weights (Store.mosjeBoost)
   /* The online save is one document with a hard size limit (Firestore: 1,048,576 bytes) and every card is in it; past it
@@ -110,11 +111,11 @@
       if (paid && global.MosjesPot) global.MosjesPot.add(cost);   // a share of every bought pack grows the Daily spin's jackpot
       return { ok: true, cost };
     },
-    /* Claim today's free pack: it goes to your unopened packs. */
+    /* Claim today's free pack (1 Duure): it goes to your unopened packs. */
     claimFree() {
       const me = Save.me();
       if (!me || !Store.freeReady(me)) return { error: 'You already have today’s free pack.' };
-      Save.changeMe((p) => { p.packs[FREE_ID] = (p.packs[FREE_ID] || 0) + 1; p.daily.packClaimed = Store.day(Store.now()); });
+      Save.changeMe((p) => { p.packs[DAILY_ID] = (p.packs[DAILY_ID] || 0) + 1; p.daily.packClaimed = Store.day(Store.now()); });
       return { ok: true };
     },
 
@@ -266,12 +267,12 @@
 
   function freeBox(me) {
     if (Store.freeReady(me)) {
-      return '<section class="glass freebox ready"><div><b>Free pack ready</b></div>' +
+      return '<section class="glass freebox ready"><div><b>Free Duure pack ready</b></div>' +
         '<button class="btn primary" data-do="claim">Claim</button></section>';
     }
     const nm = Store.nextFree(Store.now());
     const when = nm.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
-    return '<section class="glass freebox"><div><b>Free pack claimed</b><small>Next free pack: ' + esc(when) + '</small></div></section>';
+    return '<section class="glass freebox"><div><b>Free Duure pack claimed</b><small>Next free pack: ' + esc(when) + '</small></div></section>';
   }
 
   function mine(me) {
@@ -313,7 +314,7 @@
       const act = btn.dataset.do, box = btn.closest('[data-pack]'), pk = box ? Store.pack(box.dataset.pack) : BOOSTERS[0];
       if (act === 'home') return Shell.go('dashboard');
       if (act === 'open') return Shell.go('packs');
-      if (act === 'claim') { Store.claimFree(); global.MosjesPacks.want(FREE_ID); return Shell.go('packs'); }
+      if (act === 'claim') { Store.claimFree(); global.MosjesPacks.want(DAILY_ID); return Shell.go('packs'); }
       if (act === 'buy') global.MosjesBuyPop.open(pk).then((n) => { if (n) buy(pk, n); });
     };
   }

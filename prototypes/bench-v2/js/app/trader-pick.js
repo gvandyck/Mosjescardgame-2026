@@ -1,4 +1,5 @@
-/* Bench v2: handing slabs to the Weekend Trader, #trader-pick: pick (only slabs that fit, with what they sell for) →
+/* Bench v2: handing slabs to the Weekend Trader, #trader-pick: pick (only slabs that fit, with their No. and
+   what they sell for; the slab opens big, the row under it picks) →
    "Sure?" (you lose them) → the Traded Slab. Rules: js/app/ruil.js. MosjesTraderPick.open(slot). */
 (function (global, Shell, Save) {
   'use strict';
@@ -19,9 +20,11 @@
     return (st.msg ? '<p class="mk-msg" role="status">' + esc(st.msg) + '</p>' : '') +
       '<div class="tr-vault">' + fitting.map((s) => {
         const on = st.ids.indexOf(s.id) >= 0;
-        return '<button class="tr-pk' + (on ? ' on' : '') + '" data-slab="' + esc(s.id) + '" aria-pressed="' + on + '" aria-label="' +
-          esc(global.MosjesMarketUI.cardName(s.cardId) + ', grade ' + s.grade + ', sells for ' + st.values[s.id]) + '">' +
-          S().slab(s, { width: 'var(--tr-pk)' }) + '<span>' + T().num(st.values[s.id]) + '</span></button>';
+        const no = global.MosjesToppers.text(s), name = global.MosjesMarketUI.cardName(s.cardId) + ', grade ' + s.grade + (no ? ', No. ' + no : '');
+        return '<div class="tr-pk two' + (on ? ' on' : '') + '" data-tile="' + esc(s.id) + '"><button class="tr-look" data-look-slab="' + esc(s.id) + '" aria-label="' + esc('Look closer: ' + name) + '">' +
+          S().slab(s, { width: 'var(--tr-pk)' }) + '</button>' +
+          '<button class="tr-tick" data-slab="' + esc(s.id) + '" aria-pressed="' + on + '" aria-label="' + esc('Pick ' + name + ', sells for ' + st.values[s.id]) + '">' +
+          '<i aria-hidden="true">' + (on ? '✓' : '') + '</i>' + T().noTag(s) + '<span>' + T().num(st.values[s.id]) + '</span></button></div>';
       }).join('') + '</div>' +
       '<div class="glass tr-foot"><div class="tr-total"><span>' + (r.count === 1 && !r.upTo ? 'It sells for' : 'Together they sell for') +
       '</span><b data-total>' + T().num(sum) + '</b></div>' +
@@ -74,19 +77,27 @@
     if (st.step === 'sure') T().arm(el, '[data-give], [data-keep]');
   }
 
+  async function toggle(el, id) {
+    const at = st.ids.indexOf(id);
+    if (at >= 0) st.ids.splice(at, 1);
+    else { st.ids.push(id); if (st.ids.length > st.r.count) st.ids.shift(); }   // full: the first pick makes room
+    st.msg = '';
+    await render(el);
+    const again = el.querySelector('[data-slab="' + id + '"]');
+    if (again) again.focus({ preventScroll: true });
+  }
+  /* The slab itself opens big (Gandalf, 25 Dec), with the same pick in the pop-up. */
+  function look(el, id) {
+    const s = Save.me().slabs.find((x) => x.id === id);
+    if (s) global.MosjesMarketLook.open(s, { title: 'Your slab', worth: st.values[id],
+      action: { label: st.ids.indexOf(id) >= 0 ? 'Take it out' : 'Pick this slab', run: () => toggle(el, id) } });
+  }
+
   async function click(el, ev) {
     const b = ev.target.closest('button');
     if (!b || b.disabled || st.busy) return;
-    if (b.dataset.slab) {
-      const id = b.dataset.slab, at = st.ids.indexOf(id);
-      if (at >= 0) st.ids.splice(at, 1);
-      else { st.ids.push(id); if (st.ids.length > st.r.count) st.ids.shift(); }   // full: the first pick makes room
-      st.msg = '';
-      await render(el);
-      const again = el.querySelector('[data-slab="' + id + '"]');
-      if (again) again.focus({ preventScroll: true });
-      return;
-    }
+    if (b.dataset.lookSlab) return look(el, b.dataset.lookSlab);
+    if (b.dataset.slab) return toggle(el, b.dataset.slab);
     /* "Sure?" opens at the top, whole; keeping your slabs goes back to where you were. */
     if (b.hasAttribute('data-next')) { st.step = 'sure'; st.at = global.scrollY; await render(el); return global.scrollTo(0, 0); }
     if (b.hasAttribute('data-keep')) { st.step = 'pick'; await render(el); return global.scrollTo(0, st.at || 0); }

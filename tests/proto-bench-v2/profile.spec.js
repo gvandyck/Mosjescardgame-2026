@@ -117,6 +117,8 @@ test('Profile: choose your showcase slabs; your first pick stands in the middle;
   await page.goto(URL + '#profile');
   await expect(page.locator('#screen .pf-slab.first')).toHaveAttribute('data-pf-slab', 'sl2');   // by value at first
   await menuButton(page, 'Showcase', 'Choose slabs');
+  // the list has the slabs that show by value (25 Dec 2026): take them out, then your first pick is No. 1
+  while (await page.locator('#screen .sc-order [data-pf-drop]').count()) await page.locator('#screen .sc-order [data-pf-drop]').first().click();
   await page.locator('#screen [data-pf-pick=sl3]').click();
   await expect(page.locator('#screen [data-pf-pick=sl3] .pf-pick-n')).toHaveText('1');
   await page.locator('#screen [data-pf=done]').click();
@@ -224,8 +226,8 @@ for (const [name, viewport, mobile] of SIZES) {
         const S = window.MosjesStore;
         window.MosjesSave.changeMe((p) => { p.coins = S.pack('obby-crew').price * 5; });   // enough, whatever a pack costs
         S.buy('obby-crew', 5); S.claimFree();
-        for (const id of ['obby-crew', 'obby-crew', 'free-weekly']) S.open(id);
-        S.open('free-weekly');   // none left: counts nothing
+        for (const id of ['obby-crew', 'obby-crew', 'duure']) S.open(id);
+        S.open('duure');   // none left: counts nothing
       });
       await page.reload();
       await expect(n).toHaveText('3');

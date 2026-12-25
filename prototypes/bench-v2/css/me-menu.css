@@ -48,6 +48,7 @@ html[data-theme=light] .me-menu { background: linear-gradient(var(--ui-panel), v
 .me-tabs button { min-height: 44px; padding: 0 clamp(8px, 3vw, 13px); border: 0; border-radius: 12px; background: none; color: var(--ui-muted); font: 700 14px/1 var(--font-head); cursor: pointer; }
 .me-tabs button:hover { color: var(--ui-text); }
 .me-tabs button[aria-pressed=true] { background: var(--seg-on-bg); color: var(--seg-on-text); }
+html[data-theme=light] .me-menu :is(.me-tabs button[aria-pressed=true], .seg button.on) { background: var(--ui-text); color: var(--ui-bg-base); }   /* white on white hid your choice */
 .me-sets { display: grid; gap: 6px; padding: 12px 14px 10px; }
 .me-set { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 48px; }
 .me-set > span { font: 600 15px/1.25 var(--font-body); }

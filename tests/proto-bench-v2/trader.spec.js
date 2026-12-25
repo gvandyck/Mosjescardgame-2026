@@ -82,11 +82,11 @@ for (const [name, viewport, mobile] of SIZES) {
       await page.locator('[data-pick]').click();
       await expect(page.locator('.tr-pk')).toHaveCount(asked.count + 1);   // the one that doesn't fit is not shown
       await expect(page.locator('[data-next]')).toBeDisabled();
-      for (const id of (await page.locator('.tr-pk').evaluateAll((l) => l.map((b) => b.dataset.slab))).slice(0, asked.count)) await page.locator('.tr-pk[data-slab="' + id + '"]').click();
+      for (const id of (await page.locator('.tr-tick').evaluateAll((l) => l.map((b) => b.dataset.slab))).slice(0, asked.count)) await page.locator('.tr-tick[data-slab="' + id + '"]').click();
       await expect(page.locator('.tr-pk.on')).toHaveCount(asked.count);
       await expect(page.locator('[data-next]')).toBeEnabled();
       await shot(page, 'trader-pick-' + name);
-      const picked = await page.locator('.tr-pk.on').evaluateAll((l) => l.map((b) => b.dataset.slab));
+      const picked = await page.locator('.tr-pk.on .tr-tick').evaluateAll((l) => l.map((b) => b.dataset.slab));
       await page.locator('[data-next]').click();
       await expect(page.locator('.tr-warn')).toContainText('You lose');
       await expect(page.locator('.tr-warn')).toContainText('on your profile');
@@ -241,7 +241,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await page.evaluate(() => window.Shell.go('trader'));
       await page.locator('[data-pick]').click();
       await expect(page.locator('.tr-pk').first()).toBeVisible();
-      for (const id of (await page.locator('.tr-pk').evaluateAll((l) => l.map((b) => b.dataset.slab))).slice(0, asked.count)) await page.locator('.tr-pk[data-slab="' + id + '"]').click();
+      for (const id of (await page.locator('.tr-tick').evaluateAll((l) => l.map((b) => b.dataset.slab))).slice(0, asked.count)) await page.locator('.tr-tick[data-slab="' + id + '"]').click();
       await doubleTap(page, page.locator('[data-next]'), mobile);
       await expect(page.locator('.tr-warn')).toContainText('You lose');
       await page.waitForTimeout(500);

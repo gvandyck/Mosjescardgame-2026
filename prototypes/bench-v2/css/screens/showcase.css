@@ -28,9 +28,8 @@ button.vf-hole { cursor: pointer; }
   box-shadow: inset 0 3px 8px rgba(0,0,0,.6), inset 0 -3px 0 var(--case-gold), 0 0 18px rgba(255,200,60,.45); }
 .vf-hole:focus-visible { outline: 2px solid var(--case-text); outline-offset: 2px; }
 /* No coloured glow behind a slab in the showcase, in the case or in the free row of 3 (Gandalf, 24 Dec 2026): only a short dark
-   shadow. The repeated class wins from each label's own --glow and from the Slab Studio colours (css/slab-cases.css), whose heavy
-   selectors used to bring the wide glow back in here. The foils do move (js/app/foil-shimmer.js, 24 Dec). */
-:is(.vf .vf-slab, .pf-show .pf-slab) .mslab.mslab.mslab { --glow: 0 0 0 transparent; --slab-drop: 0 2px 5px rgba(0,0,0,.7); }
+   shadow. Shorter than elsewhere (--slab-drop, css/screens/slabs.css). The foils do move (js/app/foil-shimmer.js, 24 Dec). */
+:is(.vf .vf-slab, .pf-show .pf-slab) .mslab.mslab.mslab { --slab-drop: 0 2px 5px rgba(0,0,0,.7); }
 .vf .vf-slab .mslab { box-shadow: inset 0 1px 0 rgba(255,255,255,.55), var(--slab-drop); }
 .vf-glass { position: absolute; inset: calc(var(--vf-w) * .1); z-index: 8; pointer-events: none;
   background: linear-gradient(112deg, transparent 18%, rgba(255,255,255,.075) 30%, rgba(255,255,255,.02) 40%, transparent 44%, transparent 62%, rgba(255,255,255,.05) 70%, transparent 78%); }
@@ -68,6 +67,50 @@ button.vf-hole { cursor: pointer; }
 /* The picker holds 12 picks: Done stays in reach. */
 .sc-pick .pf-pick-hd { position: sticky; top: 0; z-index: 9; margin: -4px -8px; padding: 8px; border-radius: 14px; background: var(--ui-sheet, rgba(20,17,30,.92)); }
 .sc-pick .pf-pick-grid { justify-content: center; }
+/* The list of your chosen slabs, dragged into order (Gandalf, 25 Dec 2026; js/app/drag-list.js). Narrow: a strip of small slabs
+   under the title, both stay in sight. From 900px: a column on the right with names. 7 or more places (.many): smaller rows. */
+.sc-pick { --sc-hd: 60px; --sc-bg: var(--ui-sheet, #17141f); scroll-margin-top: calc(var(--top-h, 0px) + 8px); }
+.sc-pick .pf-pick-hd { height: var(--sc-hd); box-sizing: border-box; flex-wrap: nowrap; background: var(--sc-bg); }
+.sc-pick .pf-pick-hd span, .sc-pick .pf-pick-hd .btn { flex: none; }
+.sc-side { position: sticky; top: calc(var(--top-h, 0px) + var(--sc-hd)); z-index: 8; margin: -10px -8px 0; padding: 14px 8px 14px; border-radius: 0 0 14px 14px; background: var(--sc-bg); }
+.sc-side h3 { display: none; margin: 0 0 12px 4px; font: 800 17px/1.2 var(--font-head); }
+.sc-order { --sc-w: min(66px, calc((100vw - 98px) / 6)); display: grid; grid-template-columns: repeat(6, var(--sc-w)); justify-content: center; gap: 12px 6px; }
+.sc-item { position: relative; touch-action: none; border-radius: 8px; }
+.sc-thumb { display: block; pointer-events: none; }
+.sc-item .pf-pick-n { top: auto; right: auto; bottom: -8px; left: 50%; width: 22px; height: 22px; margin-left: -11px; font-size: 12px; z-index: 2; }
+.sc-name, .sc-item .dl-grip { display: none; }
+.sc-x, .sc-item .dl-grip { appearance: none; border: 0; padding: 0; background: none; color: var(--ui-muted); }
+.sc-x { cursor: pointer; position: absolute; z-index: 2; top: -9px; right: -8px; width: 28px; height: 28px; display: grid; place-items: center; }
+.sc-x svg { width: 20px; height: 20px; padding: 5px; box-sizing: border-box; border-radius: 50%; background: var(--ui-solid, #4a4656); color: var(--ui-text); stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.sc-x:focus-visible, .sc-item .dl-grip:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; border-radius: 10px; }
+.sc-item.none { min-height: calc(var(--sc-w) * 1.61); background: var(--ui-panel); color: var(--ui-muted); font: 600 13.5px/1.2 var(--font-body); }
+.sc-item.none span { display: none; }
+.sc-item.none { order: 99; }
+.sc-item.dl-away { background: var(--ui-panel); }
+@media (min-width: 900px) {
+  .sc-pick.sc-pick { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 14px 24px; align-items: start; }
+  .sc-pick .pf-pick-hd { grid-column: 1 / -1; }
+  .sc-side { grid-column: 2; grid-row: 2; top: calc(var(--top-h, 0px) + var(--sc-hd) + 12px); margin: 0; padding: 0; background: none; }
+  .sc-all { grid-column: 1; grid-row: 2; }
+  .sc-side h3 { display: block; }
+  .sc-order { --sc-w: 46px; display: flex; flex-direction: column; gap: 8px; margin: 0 -6px; padding: 0 6px; max-height: calc(100dvh - var(--top-h, 0px) - var(--sc-hd) - 60px); overflow-y: auto; }
+  .sc-order.many { --sc-w: 28px; gap: 6px; }
+  .sc-item.sc-item:not(.dl-ghost) { background: var(--ui-well, var(--ui-panel)); }
+  .sc-item { flex: none; touch-action: auto; box-sizing: border-box; display: grid; grid-template-columns: 26px var(--sc-w) minmax(0, 1fr) 36px 36px; align-items: center; gap: 0 10px; min-height: calc(var(--sc-w) * 1.61 + 14px);
+    padding: 6px 6px 6px 12px; border-radius: 16px; background: var(--ui-panel); }
+  .sc-item.none { display: flex; justify-content: center; }
+  .sc-item.none span { display: block; }
+  .sc-item .pf-pick-n { position: static; margin: 0; width: 26px; height: 26px; }
+  .sc-name { display: block; }
+  .sc-name strong { display: block; font: 700 14.5px/1.2 var(--font-head); color: var(--ui-text); overflow-wrap: anywhere; }
+  .sc-name small { display: block; margin-top: 2px; font: 500 12.5px/1.25 var(--font-body); color: var(--ui-muted); }
+  .sc-x, .sc-item .dl-grip { position: static; width: 36px; height: 44px; display: grid; place-items: center; }
+  .sc-x svg { width: 14px; height: 14px; padding: 0; border-radius: 0; background: none; color: inherit; }
+  .sc-item .dl-grip svg { width: 22px; height: 22px; fill: currentColor; }
+  .sc-x:hover, .sc-item .dl-grip:hover { color: var(--ui-text); }
+  .sc-item.dl-ghost { background: var(--ui-solid, #3a3644); box-shadow: 0 18px 34px rgba(0,0,0,.5); }
+}
+.sc-all { display: flex; flex-direction: column; gap: 14px; }
 /* The Collection's sort chips (css/screens/collection.css .coll-sort), laid out like in the Vault. */
 .sc-pick .coll-sort { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
 @media (max-width: 1099px) { .sc-pick .coll-sort { gap: 6px; } .sc-pick .coll-sort > span { flex: 0 0 100%; text-align: center; } .sc-pick .coll-sort .chip { padding: 0 11px; } }

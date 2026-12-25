@@ -68,7 +68,8 @@
       ]
     },
     {
-      "id": "free-weekly", "name": "Free Daily Pack", "blurb": "A small free pack, a new one every day", "price": 0, "free": "weekly",
+      "id": "free-weekly", "name": "Free Daily Pack", "blurb": "A small free pack, a new one every day", "price": 0, "free": "weekly", "gives": "duure",
+      "note": "25 Dec (Gandalf): the daily claim gives 1 of the \"gives\" pack (Duure). The 3-card pack below is only still here for players who have an unopened one.",
       "art": "assets/mosje-art/Jeffrey-The-Strongman.JPG", "artPos": "50% 22%",
       "slots": [
         {}, {},
