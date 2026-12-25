@@ -38,7 +38,7 @@
         const not = x.signedBy ? 'Signed' : x.listing ? 'For sale' : '';
         return '<button class="tr-pk' + (x.id === st.id ? ' on' : '') + (T().signable(p, x) ? '' : ' dim') + '" data-slab="' + esc(x.id) + '" aria-pressed="' + (x.id === st.id) + '" aria-label="' +
           esc(global.MosjesMarketUI.cardName(x.cardId) + ', grade ' + x.grade + (x.signedBy ? ', already signed' : x.listing ? ', listed for players' : '')) + '">' +
-          S().slab(x, { width: 'var(--tr-pk)' }) + (not ? '<span>' + not + '</span>' : '') + '</button>';
+          S().slab(x, { width: 'var(--tr-pk)' }) + T().noTag(x) + (not ? '<span>' + not + '</span>' : '') + '</button>';
       }).join('') + '</div></section></div></div>';
   }
 

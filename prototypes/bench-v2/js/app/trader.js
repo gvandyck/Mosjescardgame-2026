@@ -2,7 +2,7 @@
    this weekend with the slab you get, and "Your name on a slab". Away: when he is back. The trade is js/app/trader-pick.js,
    the autograph js/app/trader-sign.js; the way in is js/app/trader-banner.js.
    MosjesTrader: page(title, back, body), num(n), prizeSlab(cardId), preview(slab, ink) = your name tried on a slab,
-   signable(p, slab) → false when it can't be signed, nameDraws(name), arm(el, selector) = "Sure?" buttons wake late. */
+   noTag(slab) = "No. 1" for under a slab, signable(p, slab) → false when it can't be signed, nameDraws(name), arm(el, selector) = "Sure?" buttons wake late. */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
@@ -20,6 +20,8 @@
   const prizeSlab = (cardId, no) => ({ id: 'prize', cardId, grade: 10, finish: 'wavey', holo: true, cert: 'New cert', topper: no ? { no, of: no } : undefined,
     scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 3 }, ruil: { week: 0, at: 0 }, signedBy: 'obby', sign: { x: .5, y: .5, r: 0, at: 0 } });
   const preview = (slab, ink) => Object.assign({}, slab, { signedBy: 'player', sign: Object.assign({ x: .5, y: .5, r: 0, at: 0, name: Save.me().name }, ink === 'gold' ? { ink } : {}) });
+  /* Under a slab you can pick (Gandalf, 25 Dec: "cant read which cards are No1"): its No., readable; '' when it has none. */
+  const noTag = (s) => { const t = global.MosjesToppers ? global.MosjesToppers.text(s) : ''; return t ? '<b class="tr-no">No. ' + esc(t) + '</b>' : ''; };
   const nameDraws = (name) => !!global.MosjesHand.name(String(name || ''));
   const signable = (p, s) => !global.MosjesSigning.blocked(p, s);
   /* The "Sure?" buttons wake up a moment later, so a double tap on the button before them can't pay, hand over or
@@ -90,5 +92,5 @@
   }
 
   Shell.route('trader', { render, needsPlayer: true });
-  global.MosjesTrader = { page, num, prizeSlab, preview, signable, nameDraws, arm };
+  global.MosjesTrader = { page, num, prizeSlab, preview, signable, nameDraws, noTag, arm };
 })(window, window.Shell, window.MosjesSave);
