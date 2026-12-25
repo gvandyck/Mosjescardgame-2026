@@ -147,12 +147,12 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(errors).toEqual([]);
     });
 
-    test('Collection: filters and sorting stay, selling starts from the menu, from any page', async ({ page }) => {
+    test('Collection: filters and sorting stay, selling starts from the page or the menu, from any page', async ({ page }) => {
       const errors = await seed(page);
       await go(page, 'collection');
       await expect(page.locator('#screen [data-filter]').first()).toBeVisible();
       await expect(page.locator('#screen [data-sort]').first()).toBeVisible();
-      await expect(page.locator('#screen .coll-tools').getByRole('button', { name: /^Sell/ })).toHaveCount(0);
+      await expect(page.locator('#screen .coll-tools').getByRole('button', { name: /^Sell/ })).toHaveText(['Sell cards', 'Sell bulk']);   // back on the page (Gandalf, 25 Dec), and in the menu
       await settings(page);
       await shot(page, 'menu-cards-' + name);
       await menu(page).getByRole('button', { name: 'Sell cards' }).click();
