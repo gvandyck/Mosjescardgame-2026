@@ -59,7 +59,7 @@ html[data-theme=light] .me-menu { background: linear-gradient(var(--ui-panel), v
   .me-tabs::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--ui-text) 42%, transparent); }
 }
 @supports not selector(::-webkit-scrollbar) { .me-tabs { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ui-text) 24%, transparent) transparent; } }
-html[data-theme=light] .me-menu :is(.me-tabs button[aria-pressed=true], .seg button.on) { background: var(--ui-text); color: var(--ui-bg-base); }   /* white on white hid your choice */
+html[data-theme=light] .me-menu { --seg-on-bg: var(--ui-text); --seg-on-text: var(--ui-bg-base); }   /* white on white hid your choice */
 .me-sets { display: grid; gap: 6px; padding: 12px 14px 10px; }
 .me-set { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 48px; }
 .me-set > span { font: 600 15px/1.25 var(--font-body); }
