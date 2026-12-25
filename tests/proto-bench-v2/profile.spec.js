@@ -116,6 +116,8 @@ test('Profile: choose your showcase slabs; your first pick stands in the middle;
   await page.goto(URL + '#profile');
   await expect(page.locator('#screen .pf-slab.first')).toHaveAttribute('data-pf-slab', 'sl2');   // by value at first
   await page.locator('#screen [data-pf=pick]').click();
+  // the list has the slabs that show by value (25 Dec 2026): take them out, then your first pick is No. 1
+  while (await page.locator('#screen .sc-order [data-pf-drop]').count()) await page.locator('#screen .sc-order [data-pf-drop]').first().click();
   await page.locator('#screen [data-pf-pick=sl3]').click();
   await expect(page.locator('#screen [data-pf-pick=sl3] .pf-pick-n')).toHaveText('1');
   await page.locator('#screen [data-pf=done]').click();

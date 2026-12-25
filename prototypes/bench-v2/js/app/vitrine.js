@@ -25,5 +25,12 @@
     return true;
   }
 
-  g.MosjesVitrine = { picks, list, toggle };
+  /* Your picks become these slabs, in this order (dragged in the picker). Picks beyond your slots stay behind them. */
+  function arrange(p, ids) {
+    const n = g.MosjesFlexShop.slots(p), l = ids.filter((id, i) => ids.indexOf(id) === i && mine(p).some((s) => s.id === id)).slice(0, n);
+    const kept = picks(p).slice(n).filter((id) => !l.includes(id));
+    p.slabVault = Object.assign({ featured: null, open: null }, p.slabVault, { profile: l.concat(kept) });
+  }
+
+  g.MosjesVitrine = { picks, list, toggle, arrange };
 })(typeof window !== 'undefined' ? window : globalThis);

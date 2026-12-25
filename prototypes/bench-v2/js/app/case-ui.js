@@ -18,7 +18,7 @@
     [RENTED]: ['Rent a 4th column', 'A 4th column for 3 more slabs. Paid per 7 days, renews by itself.'] };
   const ctx = (p) => ({ level: g.MosjesLevel ? g.MosjesLevel.of(p) : 0, now: Date.now() });
   const label = (s) => esc((def(s.cardId) || {}).name || '') + ', grade ' + esc(s.grade);
-  let picking = false;
+  let picking = false, emptied = false;   // emptied: you took the last pick out, so the list waits for new ones instead of filling up by value
   let sort = 'value', turned = false;   // the picker's order (Gandalf, 14 Dec): the Vault's chips, best first to start
 
   if (g.MosjesSinks) g.MosjesSinks.level.announce.vitrine6 = 'Unlocked: the display case';   // the level-up screen says it
@@ -44,16 +44,34 @@
   }
 
   /* ---------- your own ---------- */
+  /* The slabs your showcase has now, in order: your picks, else the ones it shows by value. */
+  const chosen = (me) => (emptied && !g.MosjesVitrine.picks(me).length ? [] : g.MosjesVitrine.list(me, g.MosjesWorth.slab).map((s) => s.id));
+  const CROSS = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg>';
+  const GRIP = '<svg viewBox="0 0 24 24" aria-hidden="true">' + [6, 12, 18].map((y) => '<circle cx="9" cy="' + y + '" r="2"/><circle cx="15" cy="' + y + '" r="2"/>').join('') + '</svg>';
+
+  /* The list of your chosen slabs that you drag into order (Gandalf, 25 Dec 2026); on a phone a strip of small slabs. */
+  function orderRows(me, slots) {
+    const ids = chosen(me), slabs = mine(me);
+    return ids.map((id, i) => {
+      const s = slabs.find((x) => x.id === id), c = def(s.cardId);
+      return '<div class="sc-item" data-drag-id="' + esc(id) + '"><b class="pf-pick-n dl-n">' + (i + 1) + '</b><span class="sc-thumb" aria-hidden="true">' + S().slab(s, { width: 'var(--sc-w)' }) + '</span>' +
+        '<span class="sc-name"><strong>' + esc(c.name) + '</strong><small>' + (c.epithet ? esc(c.epithet) + ' · ' : '') + 'Grade ' + esc(s.grade) + '</small></span>' +
+        '<button class="sc-x" data-pf-drop="' + esc(id) + '" aria-label="Remove ' + label(s) + '">' + CROSS + '</button>' +
+        '<button class="dl-grip" aria-label="Move ' + label(s) + ', place ' + (i + 1) + ': arrow keys">' + GRIP + '</button></div>';
+    }).join('') + Array.from({ length: Math.max(0, slots - ids.length) }, () => '<div class="sc-item none"><span>Pick a slab</span></div>').join('');
+  }
+
   function picker(me, slots) {
-    const ids = g.MosjesVitrine.picks(me), CS = g.MosjesCollSort, list = CS.orderSlabs(mine(me), sort, turned);
+    const ids = chosen(me), CS = g.MosjesCollSort, list = CS.orderSlabs(mine(me), sort, turned);
     return '<section class="glass pf-pick sc-pick" aria-label="Choose your showcase slabs"><div class="pf-pick-hd"><h3>Choose up to ' + slots + ' slabs</h3>' +
       '<span><button class="btn" data-pf="value">By value</button><button class="btn primary" data-pf="done">Done</button></span></div>' +
+      '<div class="sc-side"><h3>Your showcase</h3><div class="sc-order' + (slots > 6 ? ' many' : '') + '">' + orderRows(me, slots) + '</div></div><div class="sc-all">' +
       (list.length > 1 ? CS.bar(CS.SLAB_SORTS, sort, turned) : '') +
       '<div class="pf-pick-grid">' + list.map((s) => {
         const n = ids.indexOf(s.id) + 1, on = n > 0 && n <= slots;
         return '<button class="pf-pick-one' + (on ? ' on' : '') + '" data-pf-pick="' + esc(s.id) + '" aria-pressed="' + on + '" aria-label="' + label(s) + '">' +
           S().slab(s, { width: '120px' }) + (on ? '<b class="pf-pick-n">' + n + '</b>' : '') + '</button>';
-      }).join('') + '</div></section>';
+      }).join('') + '</div></div></section>';
   }
 
   function buyButton(me, slots) {
@@ -104,6 +122,25 @@
     const draw = () => {
       const [show, next] = own(Save.me());
       if (more) { slot.innerHTML = show; more.innerHTML = next; } else slot.innerHTML = show + next;
+      g.MosjesDragList.attach(slot.querySelector('.sc-order'), { vars: ['--sc-w'], onHover: mark, onOrder: (ids) => change((p) => g.MosjesVitrine.arrange(p, ids)) });
+    };
+    /* The red numbers in the grid, without drawing every slab again. */
+    const mark = (ids) => slot.querySelectorAll('[data-pf-pick]').forEach((b) => {
+      const n = ids.indexOf(b.dataset.pfPick) + 1, on = n > 0;
+      let num = b.querySelector('.pf-pick-n');
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+      if (!on) { if (num) num.remove(); return; }
+      if (!num) { num = document.createElement('b'); num.className = 'pf-pick-n'; b.append(num); }
+      num.textContent = n;
+    });
+    const change = (fn) => {
+      Save.changeMe((p) => { g.MosjesVitrine.arrange(p, chosen(p)); fn(p); });   // from By value, what you saw becomes your picks
+      const me = Save.me(), box = slot.querySelector('.sc-order');
+      emptied = !g.MosjesVitrine.picks(me).length;
+      if (!box) { draw(); return; }
+      box.innerHTML = orderRows(me, Shop().slots(me));
+      mark(chosen(me));
     };
     const click = (ev) => {
       ev.stopPropagation();
@@ -124,17 +161,20 @@
       if (act) {
         const a = act.dataset.pf;
         picking = a === 'pick';
+        emptied = false;
         if (a === 'value') Save.changeMe((p) => { if (p.slabVault) delete p.slabVault.profile; });
         draw();
+        if (picking && slot.querySelector('.sc-pick')) slot.querySelector('.sc-pick').scrollIntoView({ block: 'start' });   // the whole list in sight
         return;
       }
+      const drop = ev.target.closest('[data-pf-drop]');
+      if (drop) { change((p) => g.MosjesVitrine.toggle(p, drop.dataset.pfDrop)); return; }
       if (pick) {
-        Save.changeMe((p) => {
+        change((p) => {
           const id = pick.dataset.pfPick, at = g.MosjesVitrine.picks(p).indexOf(id);
           g.MosjesVitrine.toggle(p, id);
           if (at >= Shop().slots(p)) g.MosjesVitrine.toggle(p, id);   // a pick kept from a lapsed column looks unpicked: pick it
         });
-        draw();
       }
     };
     slot.onclick = click;

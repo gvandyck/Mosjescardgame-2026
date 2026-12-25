@@ -83,6 +83,7 @@ for (const [name, viewport, mobile] of SIZES) {
 
       // pick 12: the picker no longer stops at 3
       await page.locator('#screen [data-pf=pick]').first().click();
+      while (await page.locator('#screen .sc-order [data-pf-drop]').count()) await page.locator('#screen .sc-order [data-pf-drop]').first().click();   // start again: the list was filled by value
       for (let i = 13; i >= 2; i--) await page.locator('#screen [data-pf-pick=sl' + i + ']').click();
       await expect(page.locator('#screen [data-pf-pick=sl2] .pf-pick-n')).toHaveText('12');
       await shot(page, 'picker-' + name, false);
