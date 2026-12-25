@@ -112,6 +112,21 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
       expect(await banner(page)).toContain('mat-dragon-waves.webp');
     });
 
+    test('no "Profile" text above the card on desktop; a phone keeps its bar', async ({ page }) => {
+      await seed(page, FLEX);
+      const title = () => page.locator('#screen .app-title').evaluate((e) => { const r = e.getBoundingClientRect(), h = e.closest('.app-head').getBoundingClientRect(); return Math.min(r.width, h.width) > 1; });
+      expect(await title()).toBe(mobile);
+      if (!mobile) expect(await top(page.locator('#screen .pf-panel')) - await page.locator('#screen .profile-page').evaluate((e) => e.getBoundingClientRect().top + window.scrollY + parseFloat(getComputedStyle(e).paddingTop))).toBeLessThan(2);   // no empty strip left
+      await shot(page, 'notitle-' + size);
+      await page.evaluate(() => { const S = window.MosjesSave; S.use(S.findByName('Coert').id); window.Shell.go('friends'); });
+      expect(await title()).toBe(true);   // Friends keeps its title
+      await page.locator('#screen .pf-friend', { hasText: 'Gandalf' }).click();
+      await expect(page.locator('#screen .friend .pf-panel')).toBeVisible();
+      expect(await title()).toBe(mobile);
+      await expect(page.locator('#screen .app-back')).toBeVisible();
+      await shot(page, 'notitle-friend-' + size);
+    });
+
     test('light theme: the name and level stay light on the banner', async ({ page }) => {
       await seed(page, FLEX);
       await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });

@@ -33,6 +33,10 @@
   body.has-top #screen .app-head .app-title { flex: 1; text-align: left; }
   body.has-top #screen .app-head.at-root .app-back, body.has-top .app-head .head-coins,
   .fx-leave .app-head.at-root .app-back, .fx-leave .app-head .head-coins { display: none; }
+  /* No "Profile" above the card, on yours and a friend's (Gandalf, 25 Dec 2026: "remove text"). Still there for a screen reader; a friend's keeps its back button. */
+  body.has-top #screen .profile-page.own > .app-head, .fx-leave .profile-page.own > .app-head,
+  body.has-top #screen .profile-page:not(.own, .friends-page) > .app-head .app-title, .fx-leave .profile-page:not(.own, .friends-page) > .app-head .app-title {
+    position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   /* Things that stick while you scroll stay below the menu. */
   body.has-top .coll-side, body.has-top .mk-card-big, body.has-top .sell-stage,
