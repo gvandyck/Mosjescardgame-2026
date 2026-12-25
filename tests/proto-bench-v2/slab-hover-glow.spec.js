@@ -74,7 +74,7 @@ test.describe('desktop', () => {
     await page.waitForTimeout(900);
     const off = await read(page);
     expect(off.o).toBeLessThan(0.05);
-    expect(off.inlineTransform).toBe('perspective(900px) rotateY(0deg) rotateX(0deg)');   // flat again
+    await expect.poll(() => read(page).then((s) => s.inlineTransform)).toBe('perspective(900px) rotateY(0deg) rotateX(0deg)');   // flat again
     expect(errors).toEqual([]);
   });
 
