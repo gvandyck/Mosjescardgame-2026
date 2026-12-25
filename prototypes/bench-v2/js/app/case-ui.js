@@ -18,7 +18,7 @@
     [RENTED]: ['Rent a 4th column', 'A 4th column for 3 more slabs. Paid per 7 days, renews by itself.'] };
   const ctx = (p) => ({ level: g.MosjesLevel ? g.MosjesLevel.of(p) : 0, now: Date.now() });
   const label = (s) => esc((def(s.cardId) || {}).name || '') + ', grade ' + esc(s.grade);
-  let picking = false, emptied = false;   // emptied: you took the last pick out, so the list waits for new ones instead of filling up by value
+  let picking = false, jump = false, emptied = false;   // emptied: you took the last pick out, so the list waits for new ones instead of filling up by value
   let sort = 'value', turned = false;   // the picker's order (Gandalf, 14 Dec): the Vault's chips, best first to start
 
   if (g.MosjesSinks) g.MosjesSinks.level.announce.vitrine6 = 'Unlocked: the display case';   // the level-up screen says it
@@ -141,6 +141,7 @@
       box.innerHTML = orderRows(me, Shop().slots(me));
       mark(chosen(me));
     };
+    const toList = () => { const l = picking && slot.querySelector('.sc-pick'); if (l) l.scrollIntoView({ block: 'start' }); };   // the whole list in sight
     const click = (ev) => {
       ev.stopPropagation();
       if (g.MosjesRentCard.click(ev, redraw)) return;
@@ -162,7 +163,7 @@
         emptied = false;
         if (a === 'value') Save.changeMe((p) => { if (p.slabVault) delete p.slabVault.profile; });
         draw();
-        if (picking && slot.querySelector('.sc-pick')) slot.querySelector('.sc-pick').scrollIntoView({ block: 'start' });   // the whole list in sight
+        toList();
         return;
       }
       const drop = ev.target.closest('[data-pf-drop]');
@@ -178,6 +179,7 @@
     slot.onclick = click;
     if (more) more.onclick = click;
     draw();
+    if (jump) { jump = false; requestAnimationFrame(toList); }   // from your menu: after the page itself went to its top
     if (g.MosjesFlexShare) g.MosjesFlexShare.soon();
   }
 
@@ -218,6 +220,6 @@
   }
 
   /* From your menu: the next time your Profile is drawn it shows the picker. */
-  const choose = () => { picking = true; };
+  const choose = () => { picking = jump = true; };
   g.MosjesCaseUI = { mount, friend, choose };
 })(window, window.Shell, window.MosjesSave);
