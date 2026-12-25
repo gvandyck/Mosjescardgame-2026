@@ -11,6 +11,7 @@
     { label: 'Vault', href: '#slabs', routes: ['slabs', 'slab', 'slabs-grade', 'slab-sell'] },
     { label: 'Market', href: '#market', routes: ['market', 'market-card', 'market-trades', 'market-history', 'market-swap', 'swap-pick', 'trader', 'trader-pick', 'trader-sign'] }
   ];
+  const HOUR = 3600000;
   const NO_NAV = ['game', 'login', 'starter'];
 
   /* Unopened packs: a gold count on Shop, in both menus (Gandalf, 14 Dec 2026: Home keeps only the play buttons). */
@@ -28,7 +29,29 @@
       if (dot) dot.remove();
       a.insertAdjacentHTML('beforeend', count(n));
     });
+    paintVault();
     paintMarket();
+  }
+  /* Slabs back from grading, their grade not revealed yet: the same gold count on Vault (Gandalf, 25 Dec: "this way i can
+     see when its back"). A timer paints it the moment the next one is done, also when nothing on the page changes. */
+  let nextBack = 0;
+  function graded() {
+    const S = global.MosjesSave, G = global.MosjesSlabs, me = G && S && S.current() && S.me();
+    const times = ((me && me.slabVault && me.slabVault.grading) || []).map((g) => G.backAt(g)), now = Date.now();
+    const away = times.filter((t) => t > now);
+    global.clearTimeout(nextBack);
+    if (away.length) nextBack = global.setTimeout(paint, Math.min(Math.min(...away) - now + 50, HOUR));
+    return times.length - away.length;
+  }
+  const backCount = (n) => (n ? '<i class="mk-dot nav-graded" title="' + n + ' back from grading">' + n + '</i>' : '');
+  function paintVault() {
+    const n = graded();
+    global.document.querySelectorAll('.dnav a[href="#slabs"]').forEach((a) => {
+      const dot = a.querySelector('.nav-graded');
+      if ((dot ? +dot.textContent : 0) === n) return;
+      if (dot) dot.remove();
+      a.insertAdjacentHTML('beforeend', backCount(n));
+    });
   }
   /* Offers waiting for you (Gandalf, 22 Dec): a gold count on Market in both menus. Set by Trades and the Market board. */
   const trades = () => +global.MosjesTradesBadge || 0;
@@ -51,13 +74,14 @@
   }
   const page = global.document.getElementById('screen');
   if (page && global.MutationObserver) new global.MutationObserver(later).observe(page, { childList: true, subtree: true, characterData: true });
+  global.document.addEventListener('visibilitychange', later);   // back on the tab or phone: timers may have slept
   if (global.MosjesSave && global.MosjesSave.cloud && global.MosjesSave.cloud.onChange) global.MosjesSave.cloud.onChange(later);
 
   /* The menu as HTML, with the tab for this route marked. */
   function html(route, cls) {
     return '<nav class="dnav' + (cls ? ' ' + cls : '') + '" aria-label="Main">' + NAV.map((n) => {
       const here = n.routes.indexOf(route) >= 0;
-      return '<a class="dnav-i' + (here ? ' here' : '') + '" href="' + n.href + '"' + (here ? ' aria-current="page"' : '') + '>' + n.label + (n.href === '#store' ? count(packs()) : '') + '</a>';
+      return '<a class="dnav-i' + (here ? ' here' : '') + '" href="' + n.href + '"' + (here ? ' aria-current="page"' : '') + '>' + n.label + (n.href === '#store' ? count(packs()) : n.href === '#slabs' ? backCount(graded()) : '') + '</a>';
     }).join('') + '</nav>';
   }
 
