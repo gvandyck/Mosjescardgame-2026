@@ -44,6 +44,8 @@
     const m = el();
     if (!m) return;
     m.innerHTML = tab ? settings() : main();
+    const on = m.querySelector('.me-tabs [aria-pressed=true]'), row = on && on.parentElement;
+    if (row) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;   // the tabs swipe when they don't fit: keep yours in sight
     const f = focus && m.querySelector(focus);
     if (f) f.focus({ preventScroll: true });
   }

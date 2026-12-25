@@ -44,10 +44,21 @@ html[data-theme=light] .me-menu { background: linear-gradient(var(--ui-panel), v
 .me-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px 14px 10px; }
 
 /* ---------- Settings ---------- */
-.me-tabs { display: flex; justify-content: space-between; margin: 4px 4px 0; padding: 4px; border-radius: 16px; background: var(--ui-panel); }
-.me-tabs button { min-height: 44px; padding: 0 clamp(8px, 3vw, 13px); border: 0; border-radius: 12px; background: none; color: var(--ui-muted); font: 700 14px/1 var(--font-head); cursor: pointer; }
+.me-tabs { display: flex; justify-content: space-between; margin: 4px 4px 0; padding: 4px; border-radius: 16px; background: var(--ui-panel);
+  overflow-x: auto; overscroll-behavior-x: contain; }   /* swipes sideways when it doesn't fit (Gandalf, 25 Dec) */
+.me-tabs button { flex: none; min-height: 44px; padding: 0 clamp(8px, 3vw, 13px); border: 0; border-radius: 12px; background: none; color: var(--ui-muted); font: 700 14px/1 var(--font-head); cursor: pointer; }
 .me-tabs button:hover { color: var(--ui-text); }
 .me-tabs button[aria-pressed=true] { background: var(--seg-on-bg); color: var(--seg-on-text); }
+/* Its scroll bar: none under a finger; with a mouse a soft thin one, like the deck list (css/screens/deck.css) */
+.me-tabs::-webkit-scrollbar { height: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .me-tabs::-webkit-scrollbar { height: 12px; }
+  .me-tabs::-webkit-scrollbar-track { margin: 0 8px; background: transparent; }
+  .me-tabs::-webkit-scrollbar-button { display: none; }
+  .me-tabs::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--ui-text) 24%, transparent) content-box; }
+  .me-tabs::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--ui-text) 42%, transparent); }
+}
+@supports not selector(::-webkit-scrollbar) { .me-tabs { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ui-text) 24%, transparent) transparent; } }
 html[data-theme=light] .me-menu :is(.me-tabs button[aria-pressed=true], .seg button.on) { background: var(--ui-text); color: var(--ui-bg-base); }   /* white on white hid your choice */
 .me-sets { display: grid; gap: 6px; padding: 12px 14px 10px; }
 .me-set { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 48px; }
