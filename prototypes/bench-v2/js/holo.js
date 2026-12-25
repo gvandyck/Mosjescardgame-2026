@@ -13,7 +13,6 @@
   const HOLO_STRENGTH = 0.5;                 // foil strength, 1 = the prototype; tune in playtests
   const BACK_SRC = 'img/card-back.svg';      // pack opening: the chosen back (Card Back.md, 31 Oct): XXL Obby marks, eclipse, pinline
   const RM = () => !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const FINE = () => !!(global.matchMedia && global.matchMedia('(hover: hover) and (pointer: fine)').matches);   // a mouse, not a finger
   document.documentElement.style.setProperty('--holo-k', HOLO_STRENGTH);
 
   /* A card is foil when renderCard gave it a finish (Holo or Confetti: class fin-holo / fin-confetti). */
@@ -26,9 +25,8 @@
   function layers(html, id, opts) {
     return opts && opts.glare === false ? html : html.replace(/<\/article>$/, GLARE + '</article>');
   }
-  /* Any object that tilts as one piece (a slab: case + label + card). Put caseGlare() inside its case.
-     opts.glow: a slab does NOT tilt (Gandalf, 26 Dec): only its light follows the mouse, on a fine pointer. */
-  const wrap = (inner, opts) => '<span class="holo-host' + (opts && opts.cls ? ' ' + opts.cls : '') + '" data-holo="' + ((opts && opts.range) || 1) + '"' + (opts && opts.glow ? ' data-glow="1"' : '') + '><span class="holo-3d">' + inner + '</span></span>';
+  /* Any object that tilts as one piece (a slab: case + label + card). Put caseGlare() inside its case. Slabs tilt again and keep the light (Gandalf, 25 Dec). */
+  const wrap = (inner, opts) => '<span class="holo-host' + (opts && opts.cls ? ' ' + opts.cls : '') + '" data-holo="' + ((opts && opts.range) || 1) + '"><span class="holo-3d">' + inner + '</span></span>';
   const caseGlare = () => '<i class="hl-glare hl-case" aria-hidden="true"></i>';
 
   /* A card wrapped for the effect. opts: { range: tilt scale (1 = ±10°/±12.5°) } */
@@ -46,7 +44,7 @@
   function item(host) {
     let it = items.get(host);
     if (!it) {
-      it = { host, el: host.querySelector('.holo-3d'), range: +host.dataset.holo || 1, glow: host.dataset.glow === '1',
+      it = { host, el: host.querySelector('.holo-3d'), range: +host.dataset.holo || 1,
         rx: spring(0, 0.035, 0.38), ry: spring(0, 0.035, 0.38), mx: spring(50, 0.04, 0.36), my: spring(50, 0.04, 0.36), o: spring(0, 0.04, 0.4) };
       items.set(host, it);
     }
@@ -56,7 +54,7 @@
 
   function render(it) {
     const el = it.el, s = el.style, mx = it.mx.v, my = it.my.v;
-    s.transform = it.glow ? '' : 'perspective(900px) rotateY(' + it.ry.v + 'deg) rotateX(' + it.rx.v + 'deg)';   // a slab never tilts
+    s.transform = 'perspective(900px) rotateY(' + it.ry.v + 'deg) rotateX(' + it.rx.v + 'deg)';
     s.setProperty('--mx', mx + '%'); s.setProperty('--my', my + '%');
     s.setProperty('--bx', (50 + (mx - 50) * 0.5) + '%'); s.setProperty('--by', (50 + (my - 50) * 0.5) + '%');
     s.setProperty('--sx', (100 - mx) + '%'); s.setProperty('--o', it.o.v.toFixed(3));
@@ -86,19 +84,7 @@
   }
   const kick = () => { if (!raf) raf = global.requestAnimationFrame(tick); };
 
-  /* A glow slab: the light follows the mouse (static in the middle with reduced motion); no tilt, no light without a mouse. */
-  function aimGlow(it, e) {
-    if (!FINE()) return;
-    const r = it.host.getBoundingClientRect();
-    if (!r.width) return;
-    const px = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100));
-    const py = Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100));
-    it.rx.t = 0; it.ry.t = 0;
-    if (RM()) { it.mx.t = 50; it.my.t = 50; } else { it.mx.t = px; it.my.t = py; }
-    it.o.t = 1; kick();
-  }
   function aim(it, e) {
-    if (it.glow) return aimGlow(it, e);
     const r = it.host.getBoundingClientRect();
     if (!r.width) return;
     const px = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100));
