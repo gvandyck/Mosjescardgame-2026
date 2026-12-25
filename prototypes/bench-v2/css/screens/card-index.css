@@ -48,9 +48,7 @@
 .ci-ref-x { position: absolute; top: -10px; right: -10px; }
 .ci-ref-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .ci-ref-busy { margin: 0; align-self: center; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
-.ci-ref-row, .ci-key { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
-.ci-key[hidden] { display: none; }
-.ci-key-in { flex: 1 1 180px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--ui-panel-strong); color: var(--ui-text); font: 500 16px/1.2 var(--font-body); }
+.ci-ref-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .ci-ref-msg { margin: 8px 0 0; color: var(--ui-muted); font: 500 13px/1.4 var(--font-body); }
 .ci-ref-msg:empty { display: none; }
 .ci-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; }

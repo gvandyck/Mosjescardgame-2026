@@ -30,6 +30,8 @@ export async function connect({ config, emulator }) {
     onAuth: (cb) => authMod.onAuthStateChanged(auth, cb),
     signIn: () => authMod.signInWithPopup(auth, new authMod.GoogleAuthProvider()),
     signOut: () => authMod.signOut(auth),
+    /* This login as a token Google can check, for our own picture server (js/app/card-refs.js); null when signed out. */
+    idToken: () => (auth.currentUser ? auth.currentUser.getIdToken() : Promise.resolve(null)),
     /* Emulator only (tests): sign in as a fake Google account, no popup. */
     testSignIn(email) {
       if (!emulator) throw new Error('testSignIn is for the emulator only');

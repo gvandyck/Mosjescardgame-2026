@@ -110,18 +110,11 @@ jobs:
           state-name: .ftp-deploy-sync-state.json
 
       - name: Reference images, build the upload folder
-        id: refs
-        env:
-          MCG_REF_KEY: ${{ secrets.MCG_REF_KEY }}
         run: |
-          if [ -z "$MCG_REF_KEY" ]; then echo "No MCG_REF_KEY secret: reference image upload not deployed"; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           mkdir -p refs-out
-          cp prototypes/bench-v2/tools/hosting/mcg-refs/upload.php prototypes/bench-v2/tools/hosting/mcg-refs/.htaccess refs-out/
-          printf "<?php return '%s';\n" "$(printf '%s' "$MCG_REF_KEY" | sha256sum | cut -d' ' -f1)" > refs-out/key.php
-          echo "go=true" >> "$GITHUB_OUTPUT"
+          cp prototypes/bench-v2/tools/hosting/mcg-refs/upload.php prototypes/bench-v2/tools/hosting/mcg-refs/owner.php prototypes/bench-v2/tools/hosting/mcg-refs/.htaccess refs-out/
 
       - name: Reference images, upload page
-        if: steps.refs.outputs.go == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
         with:
           server: ${{ secrets.FTP_HOST }}
@@ -136,7 +129,7 @@ jobs:
             img/**
 
       - name: mosjes.nl, reference images upload page
-        if: steps.domain.outputs.release == 'true' && steps.refs.outputs.go == 'true'
+        if: steps.domain.outputs.release == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
         with:
           server: ${{ secrets.FTP_HOST }}

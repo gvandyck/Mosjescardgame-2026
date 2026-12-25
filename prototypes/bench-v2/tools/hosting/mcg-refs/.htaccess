@@ -1,4 +1,4 @@
-# eightytwenty.nl/mcg-refs/: only upload.php answers; key.php (the key's hash) and the deploy's sync record are never served.
+# eightytwenty.nl/mcg-refs/: only upload.php answers; owner.php (the login check) and the deploy's sync record are never served.
 Options -Indexes
 <FilesMatch ".">
   Require all denied

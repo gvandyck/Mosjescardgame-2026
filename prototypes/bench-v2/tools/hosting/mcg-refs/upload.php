@@ -1,9 +1,8 @@
 <?php
 /* MOSJES Bench v2: reference images for the Card index notes (Gandalf, 20 Dec 2026). Lives at eightytwenty.nl/mcg-refs/upload.php.
-   Only the owner can use it: every request needs the upload key; key.php (written at deploy from the GitHub secret MCG_REF_KEY)
-   holds only its SHA-256. Images only (JPEG, PNG, WebP, sniffed from the bytes), at most 8 MB, re-saved when GD is there,
+   Only the owner can use it: every request needs the game login of an account on the admin list (owner.php). Images only (JPEG, PNG, WebP, sniffed from the bytes), at most 8 MB, re-saved when GD is there,
    random names, in img/ where nothing runs and nothing is listed (img/.htaccess, written here).
-   POST key + action: upload (file "image") · delete (name) · list · info. Answers JSON. Deploy: .github/workflows/deploy-bench.yml. */
+   POST login + action: upload (file "image") · delete (name) · list · info. Answers JSON. Deploy: .github/workflows/deploy-bench.yml. */
 declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
@@ -18,12 +17,10 @@ const NAME = '/^[a-f0-9]{32}\.(jpg|png|webp)$/';
 function out(int $code, array $body): void { http_response_code($code); echo json_encode($body); exit; }
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') out(405, ['error' => 'POST only']);
-$hash = @include __DIR__ . '/key.php';
-$key = isset($_POST['key']) && is_string($_POST['key']) ? $_POST['key'] : '';
-if (!is_string($hash) || strlen($hash) !== 64 || $key === '' || !hash_equals($hash, hash('sha256', $key))) {
-  usleep(400000);   // slows guessing
-  out(403, ['error' => 'wrong key']);
-}
+require __DIR__ . '/owner.php';
+$who = owner_check(isset($_POST['login']) && is_string($_POST['login']) ? $_POST['login'] : '');
+if ($who === 503) out(503, ['error' => 'your login could not be checked, try again']);
+if ($who !== 200) out(403, ['error' => 'not allowed']);
 
 $dir = __DIR__ . '/img';
 if (!is_dir($dir) && !mkdir($dir, 0755)) out(500, ['error' => 'no image folder']);
