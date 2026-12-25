@@ -1,9 +1,9 @@
 # Cards that still need art (14 Dec 2026)
 
-Taken from the live game (branch bench-live, commit 9485e01d). There were 19 pictures to make. **12 are done** (14 Dec, on branch `art/14-dec`, not live yet); TemPiecie followed on 18 Dec, Those Eyelashes Tho... on 19 Dec. Yoke & Pedals, Jantje Jantje... and Slecht Gezet on 25 Dec (Bowie & Stormey and Ronnie's Kitchen got new pictures that day). **3 are still open:**
+Taken from the live game (branch bench-live, commit 9485e01d). There were 19 pictures to make. **12 are done** (14 Dec, on branch `art/14-dec`, not live yet); TemPiecie followed on 18 Dec, Those Eyelashes Tho... on 19 Dec. Yoke & Pedals, Jantje Jantje..., Slecht Gezet and Jammertje Gepakt! on 25 Dec (Bowie & Stormey and Ronnie's Kitchen got new pictures that day). **2 are still open:**
 
 - De Belt
-- Parked by Gandalf: Je Weet Niet, Jammertje Gepakt!
+- Parked by Gandalf: Je Weet Niet
 
 For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and Alyssa cards (ink hatching, gritty print texture, warm colours).
 
@@ -179,7 +179,7 @@ For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and
 | #133 Bodyguard | has art |
 | #134 Nog Niet Klaar | has art |
 | #135 Je Weet Niet | **MISSING** |
-| #136 Jammertje Gepakt! | **MISSING** |
+| #136 Jammertje Gepakt! | has art |
 | #137 Frenssen! | has art |
 | #138 Blensen! | has art |
 | #139 Bijna Welloe | has art |

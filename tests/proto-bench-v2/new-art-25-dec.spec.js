@@ -8,9 +8,10 @@ const SHOTS = process.env.SHOT_DIR;
 const PICKED = {
   'bowie-stormey': 'Bowie and Stormey.webp',
   'yoke-pedals': 'Yoke and Pedals.webp',
-  'jantje-jantje': 'Jantje Jantje.webp',
+  'jantje-jantje': 'Jantje Jantje Whisper.webp',
   'slecht-gezet': 'Slecht Gezet.webp',
   'straffoe': 'Straffoe.webp',
+  'jammertje-gepakt': 'Jammertje Gepakt.webp',
   'perron': 'Perron Club.webp',
   'ronnies-kitchen': 'Ronnies Kitchen Chef.webp'
 };
@@ -56,6 +57,8 @@ for (const [name, use] of [
     await expect.poll(() => page.locator('#app').evaluate((el, f) => [...el.querySelectorAll('.place img, .dplacecard img, [class*=place] img')].some((i) => decodeURIComponent(i.src).includes('/' + f) && i.naturalWidth > 0), PICKED['ronnies-kitchen'])).toBe(true);
     await shot('board');
     for (const id of IDS) {
+      // One card in hand: in a full hand the cards overlap and the click lands on the neighbour.
+      await page.evaluate((id) => { const UI = window.UI; UI.st.g.players[0].hand = [{ uid: 'h-' + id, id }]; UI.render(); }, id);
       await page.locator('#app .handbtn[data-uid="h-' + id + '"]').click();
       await shows(page.locator('#layer .panel').first(), PICKED[id]);
       await shot(id);

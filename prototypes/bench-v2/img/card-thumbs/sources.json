@@ -227,9 +227,9 @@
   "art": "assets/piecie-art/Hawaiishirt.png",
   "sha": "a604a7dd3c58f52a5b058cdd2410df028aec536b"
  },
- "piecie-art-jantje-jantje-webp.webp": {
-  "art": "assets/piecie-art/Jantje Jantje.webp",
-  "sha": "a3aedb6085a41829a50921eb8d4f08ce45d4a83c"
+ "piecie-art-jantje-jantje-whisper-webp.webp": {
+  "art": "assets/piecie-art/Jantje Jantje Whisper.webp",
+  "sha": "a82be9677b08bbb74b321e551756bf8c63f7d91f"
  },
  "piecie-art-jeffreys-plates-jpeg.webp": {
   "art": "assets/piecie-art/Jeffreys Plates.jpeg",
@@ -562,6 +562,10 @@
  "snelle-art-gevalletje-klakkeloos-jpeg.webp": {
   "art": "assets/snelle-art/Gevalletje Klakkeloos.jpeg",
   "sha": "2e237878b599702d1139306dab30fde271a33a87"
+ },
+ "snelle-art-jammertje-gepakt-webp.webp": {
+  "art": "assets/snelle-art/Jammertje Gepakt.webp",
+  "sha": "4a889f0ca2778a3536e9e68ce269325dea4e5414"
  },
  "snelle-art-jensen-png.webp": {
   "art": "assets/snelle-art/Jensen.png",
