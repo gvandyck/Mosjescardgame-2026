@@ -4,6 +4,7 @@
 // the panel goes, nothing was sold, and the player is told the Market can't be reached.
 // On the Firebase emulator, through the real game code. Run: npm run test:bench-cloud
 import { test, expect } from '@playwright/test';
+import { menuButton } from '../helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?emulator';
 const P = 'demo-mosjes-bench', FS = 'http://127.0.0.1:8080', AUTH = 'http://127.0.0.1:9099';
@@ -29,7 +30,7 @@ async function seller(page) {
   }));
   await page.waitForFunction(() => MosjesSave.cloud.saving() === 0);
   await page.evaluate(() => { location.hash = '#collection'; });
-  await expect(page.locator('#screen [data-do=sellbulk]')).toBeVisible();
+  await expect(page.locator('#screen [data-filter]').first()).toBeVisible();
   return page.evaluate(() => { const q = MosjesSellBulk.quote(MosjesSave.me()); return { copies: q.copies, had: MosjesSave.me().coins }; });
 }
 /* From now on the database answers every request like the live one did on 19 Dec. */
@@ -44,7 +45,7 @@ test('quota exceeded: the sale stops with a message instead of hanging, and noth
   const q = await seller(page);
   expect(q.copies).toBeGreaterThan(700);
   await quotaGone(page);
-  await page.locator('#screen [data-do=sellbulk]').click();
+  await menuButton(page, 'Cards', 'Sell bulk');
   await page.locator('.bulk-pop [data-c=yes]').click();
   await expect(page.locator('.sell-run')).toBeVisible();
   const t0 = Date.now();
@@ -56,7 +57,7 @@ test('quota exceeded: the sale stops with a message instead of hanging, and noth
   expect(await page.evaluate(() => MosjesSave.me().coins)).toBe(q.had);
   /* Trying again at once does not ask the full server again: the same answer, straight away. */
   const t1 = Date.now();
-  await page.locator('#screen [data-do=sellbulk]').click();
+  await menuButton(page, 'Cards', 'Sell bulk');
   await page.locator('.bulk-pop [data-c=yes]').click();
   await expect(page.locator('.sell-done')).toContainText('too busy right now');
   expect(Date.now() - t1).toBeLessThan(5000);

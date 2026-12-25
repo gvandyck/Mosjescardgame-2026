@@ -4,6 +4,7 @@
 // not the best copy of their card, pay the single-sell prices added up, write one 'sell' ledger entry, play the cash sound.
 // Run: BENCH_PORT=5561 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs sell-bulk-rule
 import { test, expect } from '@playwright/test';
+import { menuButton } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 
@@ -48,7 +49,7 @@ test('Sell bulk sells exactly the plain, non-deck, 8.5-or-lower spare copies, pa
     return [ids.A, ids.B].reduce((a, id) => a + p.copies[id].filter((c) => sellUids.indexOf(c.uid) >= 0).reduce((s, c) => s + window.MosjesSellRaw.price(id, c), 0), 0);
   }, { sellUids, ids: setup });
 
-  await page.locator('#screen [data-do=sellbulk]').click();
+  await menuButton(page, 'Cards', 'Sell bulk');
   const box = page.locator('.mk-confirm');
   await expect(box).toContainText('Sell ' + sellUids.length + ' spare cards?');
   await expect(box.locator('.bulk-sum .get dd')).toHaveText(String(pay));

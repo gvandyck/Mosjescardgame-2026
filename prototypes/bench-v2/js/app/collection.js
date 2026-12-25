@@ -147,7 +147,7 @@
       (deckMode ? '<button class="chip' + (ownedOnly ? ' on' : '') + '" data-owned-only aria-pressed="' + ownedOnly + '" aria-label="Owned only">Owned</button>' : '') + '</div>' +
       (selling() ? '' : global.MosjesCollFilter.bar(global.MosjesCollFilter.types(CARDS, filter), cardType)) +
       (global.MosjesCollSort ? global.MosjesCollSort.bar(selling() ? global.MosjesCollSort.SORTS : global.MosjesCollSort.CARD_SORTS, sortNow(), turnedNow()) : '') +
-      (S && !S.isOn() ? S.toggle() : '') + '</div>' + (S ? S.doneLine() : '');
+      '</div>' + (S ? S.doneLine() : '');
   }
 
   function grid(p) {
@@ -305,6 +305,10 @@
         if (Save.me().collection[b.id] > 0) openViewer(el, b.id, el.querySelector('[data-card="' + b.id + '"]'));
       }, 0);
     }
+    if (sellNext) {   // after the router's own work on a new screen
+      const what = sellNext; sellNext = '';
+      setTimeout(() => { if (Shell.current() === 'collection' && sellUI()) sellUI().start(what, el, () => draw(el)); }, 0);
+    }
     el.onclick = (ev) => {
       const t = ev.target;
       const close = t.closest('[data-do=close]');
@@ -406,7 +410,10 @@
   /* "Back to Collection" on "Sent to grading" (js/app/slabs.js, 19 Dec): open the Collection at scroll y with card id's pop-up. */
   let comeBack = null;
   function backTo(id, y) { comeBack = { id, y: y || 0 }; Shell.go('collection'); }
-  global.MosjesCollection = { backTo, giveStarter, needsStarter, editDeck, finTag, FILTERS: FILTERS.map((f) => f[0]) };   // finTag: also on "Slab a card"
+  /* Sell cards ('sellmode') or Sell bulk ('sellbulk') from your menu, on any screen. */
+  let sellNext = '';
+  function sell(what) { sellNext = what; global.MosjesMeMenu.visit('collection'); }
+  global.MosjesCollection = { sell, backTo, giveStarter, needsStarter, editDeck, finTag, FILTERS: FILTERS.map((f) => f[0]) };   // finTag: also on "Slab a card"
   /* What is up for trade came in after the page was drawn. Not while a card is open or you are picking cards. */
   global.MosjesHeld.follow(() => {
     const el = document.getElementById('screen');

@@ -3,6 +3,7 @@
 // chosen in Looks ("select a Banner, same like profile icon"): a playmat you have, or the one you use in battle.
 // Run: BENCH_PORT=5594 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs profile-card
 import { test, expect } from '@playwright/test';
+import { menuButton } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
@@ -64,18 +65,11 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
       await expect(card.locator('.cab-cell:not(.empty)')).toHaveCount(8);
       await expect(card.locator('[data-tr=set-ronald]')).toHaveCount(1);   // the highest tiers stay
       await shot(page, 'card-' + size);
-      // no buttons in the card: they sit side by side above the slabs (Gandalf: "move all buttons to 1 place")
+      // no buttons in the card: that place is your menu (Gandalf: "move all buttons to 1 place")
       await expect(card.getByRole('button', { name: 'All trophies' })).toHaveCount(0);
-      const both = page.locator('#screen .pf-show-hd button:not(.sc-buy)');
-      await expect(both).toHaveText(['All trophies', 'Choose slabs']);
-      const [a, b] = [await both.first().boundingBox(), await both.last().boundingBox()];
-      expect(Math.abs(a.y - b.y)).toBeLessThan(1);
-      expect(a.x + a.width).toBeLessThan(b.x);
-      expect(a.height).toBe(b.height);
-      const wide = await card.boundingBox();   // both inside the page's column, the title on one line
-      expect(b.x + b.width).toBeLessThanOrEqual(wide.x + wide.width + 1);
+      await expect(page.locator('#screen .pf-show-hd button:not(.sc-buy)')).toHaveCount(0);   // in your menu since 25 Dec
       expect((await page.locator('#screen .pf-show-hd small').boundingBox()).height).toBeLessThan(20);
-      await both.first().click();
+      await menuButton(page, 'Showcase', 'All trophies');
       await expect(page.locator('.sc-list .sc-row').first()).toBeVisible();
       await page.keyboard.press('Escape');
       // nothing spills out of its own box, nothing scrolls sideways
@@ -87,18 +81,16 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
     for (const [have, id, text] of [[{}, 'vitrine-6', 'Get a display case · 6 slabs'], [{ 'vitrine-6': 1 }, 'vitrine-9', '3 more slabs'], [{ 'vitrine-6': 1, 'vitrine-9': 1 }, 'vitrine-12', 'Rent a 4th column']]) {
       test('the case step "' + text + '" sits with the other buttons, price and all', async ({ page }) => {
         await seed(page, Object.assign({}, FLEX, { own: have }), 60);
-        const buy = page.locator('#screen .pf-show-hd .pf-acts [data-pf-buy=' + id + ']'), all = page.locator('#screen [data-tr-all]');
+        const buy = page.locator('#screen .pf-show-hd .pf-acts [data-pf-buy=' + id + ']');
         await expect(buy).toHaveCount(1);
         await expect(page.locator('#screen [data-pf-buy]')).toHaveCount(1);   // not under the slabs too
         await expect(page.locator('#screen .profile-page [data-coffee]')).toHaveCount(0);
         await expect(buy).toContainText(text);
         await expect(buy.locator('.sc-price')).toHaveText(/^\d+\.000(a week)?$/);
-        const [b, a, slabs, card] = [await buy.boundingBox(), await all.boundingBox(), await page.locator('#screen .vf, #screen .pf-show').boundingBox(), await page.locator('#screen .pf-panel').boundingBox()];
-        expect(b.height).toBe(a.height);
+        const [b, slabs, card] = [await buy.boundingBox(), await page.locator('#screen .vf, #screen .pf-show').boundingBox(), await page.locator('#screen .pf-panel').boundingBox()];
+        expect(b.height).toBeGreaterThanOrEqual(44);
         expect(b.y + b.height).toBeLessThanOrEqual(slabs.y);
         expect(b.x).toBeGreaterThanOrEqual(card.x - 1);
-        if (mobile) expect(b.y).toBeGreaterThanOrEqual(a.y + a.height);   // its own line under the other two
-        else { expect(Math.abs(b.y - a.y)).toBeLessThan(1); expect(b.x + b.width).toBeLessThan(a.x); }
         expect(await buy.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
         if (SHOTS) { await page.locator('#screen .pf-show-hd').evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 160)); await page.waitForTimeout(700); await page.screenshot({ path: SHOTS + '/step-' + id + '-' + size + '.png' }); }
@@ -162,7 +154,7 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
     test('a new player: no playmat, no trophies', async ({ page }) => {
       await seed(page, {}, 1);
       expect(await banner(page)).toContain('radial-gradient');
-      await expect(page.locator('#screen .pf-show-hd [data-tr-all]')).toBeVisible();
+      await expect(page.locator('#screen .pf-show-hd')).toBeVisible();
       await expect(page.locator('#screen .cab-top')).toHaveCount(0);
       await shot(page, 'new-' + size);
       await page.goto(URL + '#looks');

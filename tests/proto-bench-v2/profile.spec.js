@@ -2,6 +2,7 @@
 // in the Lobby's top bar) and the Collection's sort (# / Value / Rarity: "Holo > rare > uncommon etc").
 // Run: BENCH_PORT=5561 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs profile
 import { test, expect } from '@playwright/test';
+import { menuButton } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const SIZES = [['phone', { width: 412, height: 915 }, true], ['desktop', { width: 1920, height: 1080 }, false]];
@@ -42,7 +43,7 @@ for (const [name, viewport, mobile] of SIZES) {
       const s = await seed(page);
       await page.goto(URL + '#dashboard');
       await page.locator('.dash-top [data-me-menu]').click();   // your menu (js/app/me-menu.js): Profile is its first line
-      await page.locator('#me-menu').getByRole('link', { name: 'Profile' }).click();
+      await page.locator('#me-menu').getByRole('link', { name: 'My profile' }).click();
       await expect(page).toHaveURL(/#profile$/);
       await expect(page.locator('.pf-total [data-k=total]')).toHaveText(num(s.total));
       await expect(page.locator('.pf-stat[data-k=cards] b')).toHaveText(num(s.cards));
@@ -115,7 +116,7 @@ test('Profile: choose your showcase slabs; your first pick stands in the middle;
   }), ids);
   await page.goto(URL + '#profile');
   await expect(page.locator('#screen .pf-slab.first')).toHaveAttribute('data-pf-slab', 'sl2');   // by value at first
-  await page.locator('#screen [data-pf=pick]').click();
+  await menuButton(page, 'Showcase', 'Choose slabs');
   await page.locator('#screen [data-pf-pick=sl3]').click();
   await expect(page.locator('#screen [data-pf-pick=sl3] .pf-pick-n')).toHaveText('1');
   await page.locator('#screen [data-pf=done]').click();
@@ -123,7 +124,7 @@ test('Profile: choose your showcase slabs; your first pick stands in the middle;
   await expect(page.locator('#screen .pf-slab.first')).toHaveAttribute('data-pf-slab', 'sl3');   // the cheapest, because you picked it
   await page.reload();
   await expect(page.locator('#screen .pf-slab.first')).toHaveAttribute('data-pf-slab', 'sl3');   // saved
-  await page.locator('#screen [data-pf=pick]').click();
+  await menuButton(page, 'Showcase', 'Choose slabs');
   await page.locator('#screen [data-pf=value]').click();
   await expect(page.locator('#screen .pf-slab.first')).toHaveAttribute('data-pf-slab', 'sl2');
 });

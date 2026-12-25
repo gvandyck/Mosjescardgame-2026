@@ -3,6 +3,7 @@
 // what could not be sold is said. On the Firebase emulator, through the real game code and rules.
 // Run: npm run test:bench-cloud
 import { test, expect } from '@playwright/test';
+import { menuButton } from '../helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?emulator';
 const P = 'demo-mosjes-bench', FS = 'http://127.0.0.1:8080', AUTH = 'http://127.0.0.1:9099';
@@ -28,14 +29,14 @@ async function seller(page) {
   }));
   await page.waitForFunction(() => MosjesSave.cloud.saving() === 0);
   await page.evaluate(() => { location.hash = '#collection'; });
-  await expect(page.locator('#screen [data-do=sellbulk]')).toBeVisible();
+  await expect(page.locator('#screen [data-filter]').first()).toBeVisible();
   return page.evaluate(() => { const q = MosjesSellBulk.quote(MosjesSave.me()); return { copies: q.copies, coins: q.coins, had: MosjesSave.me().coins }; });
 }
 /* For the reports: SHOT_DIR=folder. */
 const SHOTS = process.env.SHOT_DIR;
 const coins = (page) => page.evaluate(() => (window.MosjesSave && MosjesSave.me() ? MosjesSave.me().coins : -1));
 const sell = async (page) => {
-  await page.locator('#screen [data-do=sellbulk]').click();
+  await menuButton(page, 'Cards', 'Sell bulk');
   await page.locator('.bulk-pop [data-c=yes]').click();
 };
 /* The nth part and later parts fail, `times` in all (like a connection that drops). */

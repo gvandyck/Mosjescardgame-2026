@@ -12,12 +12,12 @@
 
   /* The bar for this route: the page you are on is marked (a menu tab, your name, or Card index). */
   function html(route) {
-    const p = Save.current(), index = global.MosjesCardIndex;
+    const index = global.MosjesCardIndex;
     const me = route === 'profile' || route === 'friend-profile' || route === 'friends';
     return '<header class="glass topbar dash-top">' +
       '<a class="dash-logo" href="#dashboard" aria-label="MOSJES: go to Home"><img src="img/card/obby-mark.svg" alt="" width="33" height="48"></a>' + global.MosjesNav.html(route) + (index ? index.link(route === 'card-index') : '') + (global.MosjesBattlesPage ? global.MosjesBattlesPage.link(route === 'battles') : '') +
       (global.MosjesCoffee ? global.MosjesCoffee.html('top') : '') + coinChip(Save.me().coins) +   // Buy me a spliff: js/app/coffee.js (22 Dec)
-      global.MosjesMeMenu.chip(p.name, global.MosjesPics.mine(p.name), me) + '</header>';   // Profile, settings and Sign out: js/app/me-menu.js
+      global.MosjesMeMenu.chip({ name: true, here: me }) + '</header>';   // Profile, friends, settings and Sign out: js/app/me-menu.js
   }
 
   /* The bar outside the page keeps its coins up to date with every change on the page below it. */

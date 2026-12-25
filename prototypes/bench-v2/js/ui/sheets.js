@@ -226,27 +226,26 @@
     UI.openSheet(h, {});
   };
 
+  /* What a running game adds to your menu (js/app/me-menu.js): Leave battle, and buttons under Settings › Battle, each
+     [key, label, what it does]. A friend match has its own (js/app/live/live-game.js). */
+  UI.battleLeave = () => UI.toDashboard();
+  UI.openLog = () => (UI.isDesk() ? UI.deskLogOpen() : UI.logSheet());
+  UI.battleActs = () => [['log', 'Battle log', UI.openLog], ['more', 'More', () => UI.menuSheet()]];
+
+  /* Settings › Battle › More: starting over, and what the playtest needs. */
   UI.menuSheet = function () {
     const s = UI.st.g;
     const h = UI.menuPanel({
       line: UI.modeName(UI.st.mode) + ' · turn ' + s.turn + (s.turnLimit ? ' of ' + s.turnLimit * 2 : ''),
-      speed: UI.watching(),
-      leave: '<button class="btn" data-do="home">Stop and go Home</button>',
-      more: (UI.st.auto ? '' : '<button class="btn" data-do="newGame">New game</button>') +
+      acts: (UI.st.auto ? '' : '<button class="btn" data-do="newGame">New game</button>') +
         '<button class="btn" data-do="restart">Restart same seed</button><button class="btn" data-do="stop">Stop and rate</button>' +
         '<button class="btn" data-do="copyDebug">Copy for Claude</button><p>Seed <b class="seed">' + esc(s.seed) + '</b></p>'
     });
     UI.openSheet(h, {
-      log: () => UI.logSheet(),
       copyDebug: () => { UI.closeSheet(); UI.copyDebug(); },
       restart: () => { UI.closeSheet(); UI.startGame(s.seed); },
       newGame: () => { UI.closeSheet(); UI.startGame(''); },
-      rules: () => UI.rulesSheet(),
-      stop: () => { UI.closeSheet(); UI.showEnd(true); },
-      speed: (el) => { UI.st.speed = el.dataset.v; UI.menuSheet(); },
-      popups: (el) => { UI.popWait(el.dataset.v); UI.menuSheet(); },
-      anim: (el) => { UI.animSetting(el.dataset.v); UI.menuSheet(); },
-      home: () => UI.toDashboard()
+      stop: () => { UI.closeSheet(); UI.showEnd(true); }
     }, { cls: 'menu-panel' });
   };
 })(window.UI, window.MosjesEngine, window.MosjesCards);

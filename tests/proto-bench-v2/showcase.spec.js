@@ -3,6 +3,7 @@
 // Run: BENCH_PORT=5577 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs showcase profile
 // Screenshots: SHOT_DIR=<folder>
 import { test, expect } from '@playwright/test';
+import { menuButton } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const SIZES = [['phone', { width: 395, height: 780 }, true], ['desktop', { width: 1920, height: 1080 }, false]];
@@ -82,7 +83,7 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(await page.locator('#screen .vf .sl-name, #screen .vf .sl-name .cn').evaluateAll((n) => n.filter((x) => x.scrollWidth > x.clientWidth + 1).length)).toBe(0);
 
       // pick 12: the picker no longer stops at 3
-      await page.locator('#screen [data-pf=pick]').first().click();
+      await menuButton(page, 'Showcase', 'Choose slabs');
       for (let i = 13; i >= 2; i--) await page.locator('#screen [data-pf-pick=sl' + i + ']').click();
       await expect(page.locator('#screen [data-pf-pick=sl2] .pf-pick-n')).toHaveText('12');
       await shot(page, 'picker-' + name, false);
@@ -141,7 +142,7 @@ for (const [name, viewport, mobile] of SIZES) {
 
       // Not owned: no big Gouden Mos slot in the cabinet; it is bought from All trophies (Gandalf, 20 Dec)
       await expect(page.locator('#screen .cab-top, #screen [data-tr-mos]')).toHaveCount(0);
-      await page.locator('#screen [data-tr-all]').click();
+      await menuButton(page, 'Showcase', 'All trophies');
       await expect(page.locator('.sc-sheet .sc-row')).toHaveCount(21);   // De Gouden Mos + 20 (set-jisca 9 Dec; one West set 18 Dec)
       await expect(page.locator('.sc-sheet .sc-row').first()).toContainText('De Gouden Mos');
       await shot(page, 'trophy-all-' + name, false);
@@ -149,14 +150,14 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('.sc-sheet h3')).toHaveText('Packs opened');
       await page.locator('.sc-sheet [data-c=no]').click();
 
-      await page.locator('#screen [data-tr-all]').click();
+      await menuButton(page, 'Showcase', 'All trophies');
       await page.locator('.sc-sheet [data-tr-mos]').click();
       await expect(page.locator('.sc-sheet')).toContainText('You would be No. 1.');
       await shot(page, 'mos-' + name, false);
       await yes(page).click();
       await expect(page.locator('#screen .cab-top')).toContainText('No. 1');
       expect((await me(page)).coins).toBe(2000000 - 1010000);
-      await page.locator('#screen [data-tr-all]').click();
+      await menuButton(page, 'Showcase', 'All trophies');
       await expect(page.locator('.sc-sheet [data-tr-mos]')).toHaveCount(0);   // owned: no longer for sale in the list
       await page.locator('.sc-sheet [data-c=no]').click();
       await noSideScroll(page);

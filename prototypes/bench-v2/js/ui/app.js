@@ -12,6 +12,10 @@
      placements and the wait before a bot move keep their normal time at every speed. */
   UI.SPEEDS = { vslow: 2.5, slow: 1.6, regular: 1, fast: 0.3 };
   UI.SPEED_NAMES = [['vslow', 'Very slow'], ['slow', 'Slow'], ['regular', 'Regular'], ['fast', 'Fast']];
+  /* Saved on this device, set in your menu (js/app/me-settings.js). */
+  const SPEED_KEY = 'mosjes.bench.botSpeed';
+  UI.botSpeed = function (v) { if (!UI.SPEEDS[v]) return; UI.st.speed = v; try { localStorage.setItem(SPEED_KEY, v); } catch (e) { /* private mode */ } };
+  try { const v = localStorage.getItem(SPEED_KEY); if (UI.SPEEDS[v]) UI.st.speed = v; } catch (e) { /* private mode */ }
   UI.watching = () => UI.st.mode === 'watch';
   UI.pace = () => (UI.watching() ? UI.SPEEDS[UI.st.speed] || 1 : 1);
   /* Does a bot make this player's moves? */
@@ -181,7 +185,6 @@
     endTurn: () => { if (UI.watching()) return; UI.st.pick = null; UI.dispatch({ type: 'endTurn' }); },
     log: () => UI.logSheet(),
     copyDebug: () => UI.copyDebug(),
-    menu: () => UI.menuSheet(),
     skip: () => { if (UI.skipToEnd) UI.skipToEnd(); }
   });
 

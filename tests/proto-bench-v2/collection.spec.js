@@ -89,7 +89,7 @@ test('Phone: a new player picks a starter deck first, gets its 30 cards once; co
     delete m.collection['gym'];
     m.collection['arcade'] = 2; delete m.seen['arcade'];
   }));
-  await page.locator('#screen .app-back').click();   // the one header: ‹ back to Play
+  await page.locator('#app-nav a[href="#dashboard"]').click();   // Home is in the main menu; your picture took the back button's place (25 Dec)
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
   await page.goto(URL + '#collection');
   await page.locator('[data-filter=all]').click();
@@ -206,7 +206,7 @@ for (const [label, vp] of [['phone 412', { width: 412, height: 915 }], ['phone 3
       const r = await page.evaluate(() => {
         const box = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height }; };
         const hd = document.querySelector('#screen .app-head.coll-top'), h1 = hd.querySelector('.app-title');
-        return { back: box(hd.querySelector('.app-back')), title: box(h1), cut: h1.scrollWidth > h1.clientWidth + 1, right: box(hd.querySelector('.app-head-r')) };
+        return { back: box(hd.querySelector('.me-pic, .app-back')), title: box(h1), cut: h1.scrollWidth > h1.clientWidth + 1, right: box(hd.querySelector('.app-head-r')) };
       });
       const apart = (a, b) => a.r <= b.l + 0.5 || b.r <= a.l + 0.5 || a.b <= b.t + 0.5 || b.b <= a.t + 0.5;
       expect(r.cut, route).toBe(false);

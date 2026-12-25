@@ -2,6 +2,7 @@
 // the reduced-motion overrides for the target pulse and the pop-up pop-in, and UI.buzz (D-13).
 // Run: npx playwright test -c tests/proto-bench-v2/playwright.config.cjs fx-settings.spec.js
 import { test, expect } from '@playwright/test';
+import { openSettings } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html';
 const KEY = 'mosjes.bench.anim';
@@ -27,17 +28,15 @@ test('no saved value: Playwright (webdriver) sees Animations Off', async ({ page
   expect(errors).toEqual([]);
 });
 
-test('menu: Animations comes after Pop-ups; Fast is saved and survives a reload', async ({ page }) => {
+test('your menu, in a battle: Fast is saved and survives a reload', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(URL);
   await page.evaluate((k) => localStorage.removeItem(k), KEY);
   await startGame(page);
-  await page.locator('#app [data-do=menu]').click();
-  const labels = await page.locator('#layer label.fld').allTextContents();
-  expect(labels.indexOf('Animations')).toBe(labels.indexOf('Pop-ups') + 1);
-  await expect(page.locator('#layer [data-do=anim][data-v=off]')).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('#layer [data-do=anim][data-v=fast]').click();
-  await expect(page.locator('#layer [data-do=anim][data-v=fast]')).toHaveAttribute('aria-pressed', 'true');
+  await openSettings(page, 'Game');
+  await expect(page.locator('#me-menu [data-do=anim][data-v=off]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#me-menu [data-do=anim][data-v=fast]').click();
+  await expect(page.locator('#me-menu [data-do=anim][data-v=fast]')).toHaveAttribute('aria-pressed', 'true');
   const r = await page.evaluate((k) => ({ saved: localStorage.getItem(k), k: window.UI.fxK(), anim: document.documentElement.dataset.anim,
     fxk: document.documentElement.style.getPropertyValue('--fx-k'), hit: window.UI.fxMs('hit', true) }), KEY);
   expect(r).toEqual({ saved: 'fast', k: 0.5, anim: 'fast', fxk: '0.5', hit: 450 });
@@ -63,9 +62,9 @@ test('reduced motion forces Off; the target pulse and pop-up pop-in stop but sta
   expect(await page.evaluate(() => [window.UI.animSetting(), window.UI.animMode(), document.documentElement.dataset.anim])).toEqual(['normal', 'off', 'off']);
 
   await startGame(page);
-  await page.evaluate(() => window.UI.menuSheet());
-  await expect(page.locator('#layer .hint')).toContainText('reduced motion');
-  await page.evaluate(() => window.UI.closeSheet());
+  await openSettings(page, 'Game');
+  await expect(page.locator('#me-menu .me-set p')).toContainText('reduced motion');
+  await page.keyboard.press('Escape');
 
   // Choose our Active (setup), then force a legal target on it.
   await page.evaluate(() => window.__bench.start('fx-set-1', 'bot'));

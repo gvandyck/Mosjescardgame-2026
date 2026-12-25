@@ -3,6 +3,7 @@
 // banner and trophies in it: profile-card.spec.js), then the slabs; friends moved to their own page (your menu > Friends), and a friend's profile has the same order.
 // Run: BENCH_PORT=5593 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs profile-layout
 import { test, expect } from '@playwright/test';
+import { openSettings } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
@@ -104,21 +105,21 @@ test('Prices for friends: Show by default; Hide keeps every coin number off your
   page.on('pageerror', (e) => errors.push(String(e)));
   await seed(page);
   await expect(page.locator('#screen .profile-page [data-do=prices], #screen .profile-page .pf-prices')).toHaveCount(0);
-  const openMenu = async () => { if (!(await page.locator('#me-menu').count())) await page.locator('[data-me-menu]').first().click(); };
-  const show = page.locator('#me-menu [data-do=prices][data-v=show]'), hide = page.locator('#me-menu [data-do=prices][data-v=hide]');
+  const openMenu = () => openSettings(page, 'Showcase');
+  const prices = page.locator('#me-menu').getByRole('switch', { name: 'Friends see my prices' });
   await openMenu();
   await expect(page.locator('#me-menu .me-set', { hasText: 'Friends see my prices' })).toBeVisible();
-  await expect(show).toHaveAttribute('aria-pressed', 'true');
+  await expect(prices).toHaveAttribute('aria-checked', 'true');
   expect(await page.evaluate(() => window.MosjesShare.summary(window.MosjesSave.me()).worth.total)).toBeGreaterThan(0);
-  await hide.click();
-  await expect(hide).toHaveAttribute('aria-pressed', 'true');
+  await prices.click();
+  await expect(prices).toHaveAttribute('aria-checked', 'false');
   await expect(page.locator('#screen .pf-panel [data-k=total]')).toHaveCount(1);   // you still see your own numbers
   const w = await page.evaluate(() => window.MosjesShare.summary(window.MosjesSave.me()).worth);
   expect(w).toEqual({ total: 0, cards: 0, slabs: 0, coins: 1 });                 // nothing to read in the shared copy
   if (SHOTS) await page.screenshot({ path: SHOTS + '/me-menu-prices-desktop.png' });
   await page.reload();
   await openMenu();
-  await expect(hide).toHaveAttribute('aria-pressed', 'true');                     // saved
+  await expect(prices).toHaveAttribute('aria-checked', 'false');                     // saved
   await page.keyboard.press('Escape');
   // Coert looks at Gandalf
   await page.evaluate(() => { const S = window.MosjesSave; S.use(S.findByName('Coert').id); window.Shell.go('friends'); });
@@ -137,7 +138,7 @@ test('Prices for friends: Show by default; Hide keeps every coin number off your
   // and Show brings them back
   await page.evaluate(() => { const S = window.MosjesSave; S.use(S.findByName('Gandalf').id); window.Shell.go('profile'); });
   await openMenu();
-  await show.click();
+  await prices.click();
   expect(await page.evaluate(() => window.MosjesShare.summary(window.MosjesSave.me()).worth.total)).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });

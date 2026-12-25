@@ -3,6 +3,7 @@
 // and buys De Gouden Mos; nothing is refused, and the friend sees it all.
 // Run: npm run test:bench-cloud. On other emulator ports (when 8080 / 9099 are in use): EMU_FS=8383 EMU_AUTH=9399.
 import { test, expect } from '@playwright/test';
+import { menuButton } from '../helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?emulator';
 const FS_PORT = +(process.env.EMU_FS || 8080), AUTH_PORT = +(process.env.EMU_AUTH || 9099);
@@ -62,7 +63,7 @@ test('buy the case, place a trophy and De Gouden Mos: the rules take it and a fr
   await mine.locator('#screen .rentcard [data-rent=auto]').click();
   await mine.locator('#screen .cab [data-tr=wins]').click();
   await yes(mine).click();
-  await mine.locator('#screen [data-tr-all]').click();   // it is bought from All trophies since 20 Dec
+  await menuButton(mine, 'Showcase', 'All trophies');   // it is bought from All trophies since 20 Dec
   await mine.locator('.sc-sheet [data-tr-mos]').click();
   await yes(mine).click();
   await expect(mine.locator('#screen .cab-top')).toContainText('No. 1');

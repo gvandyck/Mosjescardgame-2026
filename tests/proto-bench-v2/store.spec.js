@@ -108,7 +108,7 @@ test('Phone: coins, no drop chances shown, Buy 1 and Buy 5 spend coins and add p
   await expect.poll(() => route(page)).toBe('packs');
   await page.locator('#screen .app-back').click();
   await expect.poll(() => route(page)).toBe('store');
-  await page.locator('#screen .app-back').click();
+  await page.locator('#app-nav a[href="#dashboard"]').click();
   await expect.poll(() => route(page)).toBe('dashboard');
   expect(errors).toEqual([]);
 });

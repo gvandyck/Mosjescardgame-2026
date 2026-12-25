@@ -9,26 +9,8 @@
 .menu-head p { margin-top: 6px; }
 .menu-head .x-close { width: 44px; height: 44px; margin: -4px -4px 0 0; }
 
-.menu-sets { display: flex; flex-direction: column; gap: 18px; }
-.menu-set { display: flex; flex-direction: column; gap: 10px; }
-.menu-set label.fld { letter-spacing: .14em; }
-/* One track per setting; the chosen part lights up */
-.menu-set .seg { flex-wrap: nowrap; }
-.menu-set .seg button { padding: 0 6px; }
-
-/* More: a quiet line that opens the rest, two by two */
-.menu-more { margin: -12px 0 -8px; }
-.menu-more summary { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 16px; color: var(--ui-muted); font: 700 14px/1 var(--font-head); cursor: pointer; list-style: none; }
-.menu-more summary::-webkit-details-marker { display: none; }
-.menu-more summary::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.menu-more[open] summary::after { margin-top: 4px; transform: rotate(225deg); }
-.menu-more summary:hover { color: var(--ui-text); }
-.menu-more summary:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: -3px; }
-.menu-more .row { padding: 8px 0; }
-.menu-more .row .btn { flex-basis: 40%; }
-.menu-panel .row [data-do=games] { flex-basis: 240px; }   /* a long label: its own line on a phone */
-.menu-more .btn { font-size: 14px; }
-.menu-more .row p { flex: 1 1 100%; padding-top: 4px; text-align: center; font-size: 13px; }
+.menu-acts .btn { flex-basis: 40%; font-size: 14px; }   /* two by two */
+.menu-acts p { flex: 1 1 100%; padding-top: 4px; text-align: center; font-size: 13px; }
 
 /* ---------- Game over: a reward moment (19 Dec). The result, what you got, the bar filling, a stats row, worn cards ---------- */
 .panel.end.win { background: radial-gradient(ellipse 90% 55% at 20% 0%, color-mix(in srgb, var(--ui-accent) 16%, transparent), transparent 70%), var(--ui-gloss);

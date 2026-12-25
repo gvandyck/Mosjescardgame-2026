@@ -66,6 +66,6 @@
       '<div><b>' + esc(them.name) + '</b><small>Hand ' + them.hand.length + '</small></div>' +
       UI.deskKo(them.ko.length, 'Their') + '</div>' +
       '<div class="dtools">' + lastTurnChip(s, opp) +   // the log opens from the LOG tab on the right edge or the chip (19 Dec: one Log button, not two)
-      '<button class="iconbtn" data-do="menu" aria-label="Menu">' + UI.board.MENU_ICON + '</button></div></header>';
+      window.MosjesMeMenu.chip({ cls: 'me-pic', pic: 'av-bar' }) + '</div></header>';
   };
 })(window.UI, window.MosjesEngine);

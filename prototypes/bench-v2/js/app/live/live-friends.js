@@ -1,23 +1,25 @@
 /* Bench v2 friend match: the friend list on "Play a friend": everyone else who plays, who is online first.
-   MosjesLiveFriends: watch(changed) → stop(); html(games) → the list; find(uid). */
+   MosjesLiveFriends: watch(changed) → stop(); html(games) → the list; find(uid); online() → who is online now (js/app/me-friends.js). */
 (function (global, Shell, L, Store) {
   'use strict';
   const esc = Shell.esc;
-  let people = null, online = {};
+  let people = null, online = {}, watching = 0;   // two may watch at once: the friend screen and your menu
 
   function watch(changed) {
-    people = null; online = {};
+    if (!watching++) { people = null; online = {}; }
     const stops = [
       global.MosjesShare.watchList((list) => { people = list; changed(); }),
       Store.watchOnline((map) => { online = map; changed(); })
     ];
     /* Somebody who closes the game sends nothing: their dot goes out on the clock. */
     const t = global.setInterval(changed, 30000);
-    return () => { stops.forEach((s) => s()); global.clearInterval(t); };
+    return () => { watching--; stops.forEach((s) => s()); global.clearInterval(t); };
   }
 
   const list = () => L.friends(people || [], online, Date.now());
   const find = (uid) => list().find((f) => f.uid === uid) || null;
+
+  const onlineNow = () => list().filter((f) => f.online);
 
   /* One button: Play when they asked you, else Invite (Invited while yours waits). */
   function button(f, invited, asked) {
@@ -43,5 +45,5 @@
       : '<p class="dmuted">Nobody else plays yet.</p>';
   }
 
-  global.MosjesLiveFriends = { watch, html, find };
+  global.MosjesLiveFriends = { watch, html, find, online: onlineNow };
 })(window, window.Shell, window.MosjesLiveRules, window.MosjesLiveStore);

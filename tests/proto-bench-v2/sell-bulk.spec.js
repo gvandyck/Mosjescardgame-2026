@@ -3,6 +3,7 @@
 // up. Phone and desktop.
 // Run: BENCH_PORT=5561 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs sell-bulk
 import { test, expect } from '@playwright/test';
+import { menuButton } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
@@ -46,8 +47,7 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       const pay = await single(page, [7, 8]);
       if (SHOTS) await page.screenshot({ path: SHOTS + '/sell-bulk-button-' + vp.size.width + '.png' });
 
-      await expect(page.locator('#screen [data-do=sellbulk]')).toHaveText('Sell bulk');
-      await page.locator('#screen [data-do=sellbulk]').click();
+      await menuButton(page, 'Cards', 'Sell bulk');
       const box = page.locator('.mk-confirm');
       await expect(box).toContainText('Sell 2 spare cards?');
       await expect(box).not.toContainText(/fee/i);
@@ -69,7 +69,7 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
     test('Cancel sells nothing', async ({ page }) => {
       const errors = await setup(page);
       const before = await me(page);
-      await page.locator('#screen [data-do=sellbulk]').click();
+      await menuButton(page, 'Cards', 'Sell bulk');
       await page.locator('.mk-confirm [data-c=no]').click();
       await expect(page.locator('.mk-confirm')).toHaveCount(0);
       expect(await me(page)).toEqual(before);
@@ -79,7 +79,7 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
     test('nothing spare: it says so, and sells nothing', async ({ page }) => {
       const errors = await setup(page, false);
       // The starter has no copies outside the deck.
-      await page.locator('#screen [data-do=sellbulk]').click();
+      await menuButton(page, 'Cards', 'Sell bulk');
       await expect(page.locator('#screen .sell-done')).toContainText('No spare cards to sell');
       await expect(page.locator('.mk-confirm')).toHaveCount(0);
       expect((await me(page)).coins).toBe(100);

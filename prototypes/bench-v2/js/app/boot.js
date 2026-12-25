@@ -45,14 +45,16 @@
     if (UI.inGame()) askLeave();
     else Shell.showNow(Shell.home());
   });
-  function askLeave() {
+  /* From your menu: something that takes you off the board. A friend match just waits for you. */
+  UI.leaveFor = (go) => (UI.inGame() && UI.st.mode !== 'live' ? askLeave(go) : go());
+  function askLeave(go) {
     const counts = UI.st.mode === 'bot' || !!UI.st.auto;
     const h = '<p class="eyebrow">' + UI.esc(UI.modeName(UI.st.mode)) + '</p><h2>Leave this game?</h2>' +
       '<p>' + (counts ? 'It won’t count: no coins, no win and no loss.' : 'The bots stop playing.') + '</p>' +
       '<div class="row"><button class="btn primary" data-do="stay">Stay</button><button class="btn" data-do="leave">Leave</button></div>';
     UI.openSheet(h, {
       stay: () => { UI.closeSheet(); arm(); UI.render(); UI.tick(); },
-      leave: () => { UI.closeSheet(); Shell.showNow(Shell.home()); }
+      leave: () => { UI.closeSheet(); if (go) go(); else Shell.showNow(Shell.home()); }
     }, { dismiss: false, center: true, cls: 'leave' }); // kind 'sheet': the bot waits while this is open
   }
 

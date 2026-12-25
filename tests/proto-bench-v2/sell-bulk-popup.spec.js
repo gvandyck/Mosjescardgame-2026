@@ -4,6 +4,7 @@
 // 9.5s and 10s, deck copies, a slab, single copies. The list must equal what is sold; the protections always hold.
 // Run: BENCH_PORT=5571 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs sell-bulk-popup
 import { test, expect } from '@playwright/test';
+import { menuButton } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
@@ -38,7 +39,7 @@ async function setup(page) {
   return ids;
 }
 const me = (page) => page.evaluate(() => JSON.parse(JSON.stringify(window.MosjesSave.me())));
-const open = async (page) => { await page.locator('#screen [data-do=sellbulk]').click(); return page.locator('.bulk-pop'); };
+const open = async (page) => { await menuButton(page, 'Cards', 'Sell bulk'); return page.locator('.bulk-pop'); };
 const listed = (box) => box.locator('.bulk-list li:not(.none)').count();
 const chip = (box, attr, val) => box.locator('.bulk-chip[' + attr + '="' + val + '"]');
 const copyUids = (p) => Object.values(p.copies).flat().map((c) => c.uid);
@@ -184,7 +185,7 @@ test('nothing spare at all: no popup, the old message', async ({ page }) => {
   await page.evaluate(() => { window.MosjesSave.reset(); window.MosjesSave.create('Seller'); window.MosjesCollection.giveStarter('sterke-jongens'); });
   await page.goto(URL + '#collection');
   await page.reload();
-  await page.locator('#screen [data-do=sellbulk]').click();
+  await menuButton(page, 'Cards', 'Sell bulk');
   await expect(page.locator('#screen .sell-done')).toContainText('No spare cards to sell');
   await expect(page.locator('.bulk-pop')).toHaveCount(0);
 });

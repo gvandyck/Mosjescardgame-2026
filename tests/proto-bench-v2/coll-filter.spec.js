@@ -2,6 +2,7 @@
 // "in deck builder, give me more filter/sort options, like sort on mosje type, substance, name etc. just a few good ones").
 // Run: BENCH_PORT=5561 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs coll-filter
 import { test, expect } from '@playwright/test';
+import { menuButton } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
@@ -146,7 +147,7 @@ test('Sell cards keeps its own chips', async ({ page }) => {
   const errors = await start(page, { width: 1920, height: 1080 }, 'collection');
   await tap(page, '[data-filter=mosje]');
   await type(page, 'Physical');
-  await tap(page, '[data-do=sellmode]');
+  await menuButton(page, 'Cards', 'Sell cards');
   await expect(page.locator('.coll-types')).toHaveCount(0);
   expect(await page.locator('.coll-sort .chip').evaluateAll((l) => l.map((b) => b.dataset.sort))).toEqual(['number', 'value', 'rarity']);
   const mosjes = (await cards(page)).filter((c) => c.kind === 'mosje').length;

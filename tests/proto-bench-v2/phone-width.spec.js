@@ -108,14 +108,15 @@ async function gandalf(page) {
 }
 const tall = (loc) => loc.evaluateAll((l) => l.filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
 
-test('One header on every screen: ‹ back · the whole title · coins, nothing else on the phone (Gandalf, 4 Dec)', async ({ page }) => {
+test('One header on every screen: your picture (inside a section: ‹ back) · the whole title · coins, nothing else on the phone (Gandalf, 4 Dec)', async ({ page }) => {
   await gandalf(page);
+  const ROOT = ['collection', 'deck', 'store', 'slabs', 'market', 'market-trades', 'autobattle'];   // market-trades is the Swap tab
   for (const route of ['collection', 'deck', 'store', 'packs', 'slabs', 'slabs-grade', 'slab', 'market', 'market-trades', 'market-history', 'autobattle']) {
     if (route === 'slab') await page.evaluate(() => window.MosjesSlabs.open(window.MosjesSave.me().slabs[0].id));
     else await page.evaluate((x) => window.Shell.showNow(x), route);
     await expect(page.locator('#screen header.app-head'), route).toHaveCount(1);
     const r = await page.evaluate(() => {
-      const hd = document.querySelector('#screen header.app-head'), back = hd.querySelector('.app-back'), h1 = hd.querySelector('.app-title');
+      const hd = document.querySelector('#screen header.app-head'), back = hd.querySelector('.me-pic, .app-back'), h1 = hd.querySelector('.app-title');
       const b = back.getBoundingClientRect();
       const others = [...hd.querySelectorAll('button, a')].filter((e) => e !== back && e.offsetParent).map((e) => e.textContent);
       return { w: b.width, h: b.height, label: back.getAttribute('aria-label'), cut: h1.scrollWidth > h1.clientWidth + 1, title: h1.textContent,
@@ -123,17 +124,17 @@ test('One header on every screen: ‹ back · the whole title · coins, nothing 
     });
     expect(r.w, route).toBeGreaterThanOrEqual(44);
     expect(r.h, route).toBeGreaterThanOrEqual(44);
-    expect(r.label, route).toMatch(/^Back to /);
+    expect(r.label, route).toMatch(ROOT.includes(route) ? /^Your menu/ : /^Back to /);
     expect(r.label, route).not.toMatch(/dashboard|Lobby/i);
     expect(r.cut, route + ': "' + r.title + '" is cut off').toBe(false);
     expect(r.right, route).not.toBe('');
     expect(r.others, route + ': no extra buttons in the bar').toEqual([]);
   }
   // Back from a screen goes Home; from a page inside a section, back to that section
-  await page.evaluate(() => window.Shell.showNow('market-trades'));
+  await page.evaluate(() => window.Shell.showNow('packs'));
   await page.locator('#screen .app-back').click();
-  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('market');
-  await page.locator('#screen .app-back').click();
+  await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('store');
+  await page.locator('#app-nav a[href="#dashboard"]').click();
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
   // The home screen is called Home (Gandalf, 7 Dec; was Play): no "Dashboard" or "Lobby" on any button or link
   for (const route of ['collection', 'deck', 'packs', 'autobattle']) {

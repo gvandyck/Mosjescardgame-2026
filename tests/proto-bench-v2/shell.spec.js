@@ -52,7 +52,7 @@ test('Phone: first visit → Login → name → dashboard; reload skips Login; S
   await expect(page.locator('#screen .dash-hero h2')).toHaveText('Hi, Gandalf van Dyck');
 
   await page.locator('#screen [data-me-menu]').click();   // Switch player is in your menu (js/app/me-menu.js)
-  await page.locator('#screen [data-do=switch]').click();
+  await page.locator('#me-menu [data-me=out]').click();
   await expect.poll(() => route(page)).toBe('login');
   await expect(page.locator('#screen h2')).toHaveText('Who’s playing?');
   await expect(page.locator('#screen .profile')).toHaveCount(1);
@@ -62,7 +62,7 @@ test('Phone: first visit → Login → name → dashboard; reload skips Login; S
   await addPlayer(page, 'Jeffrey');
   await expect.poll(() => route(page)).toBe('dashboard');
   await page.locator('#screen [data-me-menu]').click();   // Switch player is in your menu (js/app/me-menu.js)
-  await page.locator('#screen [data-do=switch]').click();
+  await page.locator('#me-menu [data-me=out]').click();
   await expect(page.locator('#screen .profile')).toHaveCount(2);
   await expect(page.locator('#screen .profile').first()).toContainText('Jeffrey'); // last played first
   if (SHOTS) await page.screenshot({ path: SHOTS + '/login-phone.png' });
@@ -88,8 +88,8 @@ test('Phone: dashboard → Vs bot opens the game; leaving it goes Home and Back 
   await expect(page.locator('#app .bar').first()).toBeVisible();
   await expect(page.locator('#screen')).toBeHidden();
   await page.evaluate(() => { window.UI.clearPopups(); window.UI.closeSheet(); window.UI.render(); });
-  await page.locator('#app [data-do=menu]').click();
-  await page.locator('#layer [data-do=home]').click();
+  await page.locator('#app [data-me-menu]').click();
+  await page.locator('#me-menu [data-me=leave]').click();
   await expect.poll(() => route(page)).toBe('dashboard');
   expect(await page.evaluate(() => window.__bench.st.g)).toBeNull();
   await expect(page.locator('#app')).toBeHidden();
@@ -128,7 +128,7 @@ test('Shared save: me() fills the shared fields, changeMe() keeps them per playe
   for (const name of ['collection', 'store', 'packs', 'slabs']) {
     await page.goto(URL + '#' + name);
     await expect.poll(() => route(page)).toBe(name);
-    await page.locator('#screen .app-back').click();
+    await (name === 'packs' ? page.locator('#screen .app-back') : page.locator('#app-nav a[href="#dashboard"]')).click();
     await expect.poll(() => route(page)).toBe(name === 'packs' ? 'store' : 'dashboard');   // Packs sits inside the Shop
   }
   expect(errors).toEqual([]);
@@ -142,10 +142,10 @@ test.describe('Desktop 1920x1080', () => {
     expect(panel.x).toBeGreaterThan(hero.x + hero.width);
     await addPlayer(page, 'Gandalf');
     await page.locator('#screen [data-me-menu]').click();   // Switch player is in your menu (js/app/me-menu.js)
-    await page.locator('#screen [data-do=switch]').click();
+    await page.locator('#me-menu [data-me=out]').click();
     await addPlayer(page, 'Jeffrey');
     await page.locator('#screen [data-me-menu]').click();   // Switch player is in your menu (js/app/me-menu.js)
-    await page.locator('#screen [data-do=switch]').click();
+    await page.locator('#me-menu [data-me=out]').click();
     await expect(page.locator('#screen .profile')).toHaveCount(2);
     const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
     expect(size).toEqual([1920, 1080]);

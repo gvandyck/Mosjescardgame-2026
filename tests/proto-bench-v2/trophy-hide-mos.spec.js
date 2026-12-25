@@ -2,6 +2,7 @@
 // Since 19 Dec the switch is in your top-bar menu (js/app/me-menu.js), not on the Profile.
 // Run: BENCH_PORT=5571 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs trophy-hide-mos
 import { test, expect } from '@playwright/test';
+import { openSettings } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const SIZES = [['phone', { width: 390, height: 844 }, true], ['desktop', { width: 1920, height: 1080 }, false]];
@@ -18,14 +19,13 @@ for (const [name, viewport, mobile] of SIZES) {
         const S = window.MosjesSave; S.reset(); S.create('Gandalf');
         S.changeMe((p) => { Object.assign(p, { starterDeck: { id: 'sterke-jongens', name: 't', at: 0 }, coins: 5000 }); p.flex = { mos: 3, trophies: { packs: 1 } }; });
       });
-      // Gandalf, 19 Dec: the switch is in your top-bar menu ("all options in the menu, not on pages"); on a phone that menu is on Home.
+      // Gandalf, 19 Dec: the switch is in your top-bar menu ("all options in the menu, not on pages").
       const set = async (v) => {
-        if (mobile) await page.goto(URL + '#dashboard');
-        await page.locator(mobile ? '.dash-top [data-me-menu]' : '[data-me-menu]').first().click();
-        await page.locator('#me-menu [data-do=mos][data-v=' + v + ']').click();
-        await expect(page.locator('#me-menu [data-do=mos][data-v=' + v + ']')).toHaveAttribute('aria-pressed', 'true');
+        await openSettings(page, 'Showcase');
+        const mosSwitch = page.locator('#me-menu').getByRole('switch', { name: 'Show De Gouden Mos' });
+        await mosSwitch.click();
+        await expect(mosSwitch).toHaveAttribute('aria-checked', String(v === 'show'));
         await page.keyboard.press('Escape');
-        if (mobile) await page.goto(URL + '#profile');
       };
       await page.goto(URL + '#profile');
       const mos = page.locator('.cab-top .cab-mos');

@@ -2,6 +2,7 @@
 // opens with the West set at that tier, and the All trophies list has no Martin set.
 // Run: BENCH_PORT=5571 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs trophy-west-set
 import { test, expect } from '@playwright/test';
+import { menuButton } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
@@ -21,7 +22,7 @@ test('a placed Martin set shows as the West set', async ({ page }) => {
   await page.goto(URL + '#profile');
   expect(await page.evaluate(() => window.MosjesSave.me().flex.trophies)).toEqual({ 'set-west': 2, packs: 1 });
   expect(await page.evaluate(() => localStorage.getItem(window.MosjesSave.KEY).includes('set-martin'))).toBe(false);
-  await page.locator('[data-tr-all]').click();
+  await menuButton(page, 'Showcase', 'All trophies');
   const list = page.locator('.sc-list');
   await expect(list).toContainText('West set');
   await expect(list).not.toContainText('Martin set');

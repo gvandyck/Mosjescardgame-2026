@@ -3,6 +3,7 @@
 // and two phones on different versions of the game. Run: npm run test:bench-cloud
 // Screenshots: SHOT_DIR=<folder>.
 import { test, expect } from '@playwright/test';
+import { menuButton } from '../helpers-me-menu.js';
 import { URL, wipe, saved, go, AUTH, FS, DOCS, OWNER } from './emu.js';
 
 const open = [];
@@ -171,9 +172,9 @@ test('leaving, coming back and a reload: the game waits', async ({ browser }) =>
   await playOn(a, b, 8);
   await same(a, b);
   // Sander leaves through the menu; Gandalf plays on until it is Sander's turn
-  await b.locator('#app [data-do=menu]').first().click();
+  await b.locator('#app [data-me-menu]').first().click();
   await shot(b, 'menu-phone');
-  await b.getByRole('button', { name: 'Leave: the game waits for you' }).click();
+  await b.getByRole('button', { name: 'Leave battle' }).click();
   await route(b, 'play');
   await expect(b.locator('nav.dnav:visible')).toHaveCount(1);   // the phone's bottom menu is back
   for (let i = 0; i < 40 && (await step(a)) !== 'wait'; i++) await a.waitForTimeout(50);
@@ -243,8 +244,7 @@ test('both acting at once: the same account on two devices, and giving up during
   // giving up while the other one moves
   const actor = await a.evaluate(() => __bench.E.actor(UI.st.g));
   const [mover, quitter] = actor === 0 ? [a, b] : [b, a];
-  await quitter.locator('#app [data-do=menu]').first().click();
-  await quitter.getByRole('button', { name: 'Give up' }).click();
+  await menuButton(quitter, 'Battle', 'Give up');
   await Promise.all([step(mover), quitter.locator('#layer [data-do=yes]').click()]);
   await expect(quitter.locator('.panel.end h2')).toHaveText('You gave up');
   await expect(quitter.locator('.panel.end')).toContainText('nothing counts');
@@ -349,8 +349,7 @@ test('rematch: one asks at the end, the other gets a pop-up over the result, a n
   await calm(a); await calm(b);
   await playOn(a, b, 2);   // both pick their first Mosje (that sheet covers the menu)
   await same(a, b);
-  await b.locator('#app [data-do=menu]').first().click();
-  await b.getByRole('button', { name: 'Give up' }).click();
+  await menuButton(b, 'Battle', 'Give up');
   await b.locator('#layer [data-do=yes]').click();
   await expect(a.locator('.panel.end h2')).toHaveText('You win!');
   const first = await a.evaluate(() => MosjesLiveGame.current().id);
@@ -372,8 +371,7 @@ test('both tap Rematch: one new game', async ({ browser }) => {
   await calm(a); await calm(b);
   await playOn(a, b, 2);   // both pick their first Mosje (that sheet covers the menu)
   await same(a, b);
-  await b.locator('#app [data-do=menu]').first().click();
-  await b.getByRole('button', { name: 'Give up' }).click();
+  await menuButton(b, 'Battle', 'Give up');
   await b.locator('#layer [data-do=yes]').click();
   await expect(a.locator('.panel.end h2')).toHaveText('You win!');
   const first = await a.evaluate(() => MosjesLiveGame.current().id);
@@ -404,8 +402,7 @@ test('they give up while you are elsewhere: you are paid when it happens, once',
   expect(await a.evaluate(() => UI.st.g.turn)).toBeGreaterThanOrEqual(6);
   await a.evaluate(() => Shell.go('dashboard'));
   await route(a, 'dashboard');
-  await b.locator('#app [data-do=menu]').first().click();
-  await b.getByRole('button', { name: 'Give up' }).click();
+  await menuButton(b, 'Battle', 'Give up');
   await b.locator('#layer [data-do=yes]').click();
   await expect(b.locator('.panel.end .reward')).toContainText('+150 coins');
   await expect(a.locator('#toast')).toContainText('You beat Sander: +500 coins and a pack');

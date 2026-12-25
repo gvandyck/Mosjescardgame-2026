@@ -1,7 +1,7 @@
 /* Bench v2: the Profile showcase (design board 4): the free row of 3 as it was, or, once bought, the black display case
    for 6 or 9 slabs, 12 with the rented 4th column; buying it, and picking which slabs show. Friends see the case too (a tapped slab says its worth, 18 Dec),
    without prices or rent. Rules: js/app/flex-shop.js, vitrine.js, rent.js. Styles: css/screens/showcase.css.
-   MosjesCaseUI.mount(slot, redraw) on your Profile; MosjesCaseUI.friend(slot, cabinetSlot, f, key, onLook) on a friend's. */
+   MosjesCaseUI.mount(slot, redraw) on your Profile; MosjesCaseUI.choose() before opening it = with the picker; MosjesCaseUI.friend(slot, cabinetSlot, f, key, onLook) on a friend's. */
 (function (g, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
@@ -68,18 +68,17 @@
 
   /* All buttons of the page in one row above the slabs (Gandalf, 24 Dec 2026: "move all buttons to 1 place"); buy = the next
      case step ("3 more slabs"), in the same row since 25 Dec. */
-  const head = (title, choose, buy) => '<div class="pf-show-hd"><small>' + title + '</small><span class="pf-acts">' + (buy || '') + '<button class="btn" data-tr-all>All trophies</button>' +
-    (choose ? '<button class="btn" data-pf="pick">Choose slabs</button>' : '') + '</span></div>';
+  const head = (title, buy) => '<div class="pf-show-hd"><small>' + title + '</small>' + (buy ? '<span class="pf-acts">' + buy + '</span>' : '') + '</div>';
 
   function own(me) {
     const slots = Shop().slots(me), have = mine(me).length;
     const rent = g.MosjesRentCard.html(me, RENTED, { name: 'Display case · 4th column',
       thumb: '<span class="sc-col" aria-hidden="true"><i></i><i></i><i></i></span>', after: 'Its 3 slabs are safe in your Vault, and the case is 3 × 3 again.' });
-    if (!have && slots === 3 && !rent) return [head('Trophies', false), ''];
+    if (!have && slots === 3 && !rent) return ['', ''];
     if (picking && have) return [picker(me, slots), ''];
     const list = g.MosjesVitrine.list(me, g.MosjesWorth.slab), tap = (s) => 'data-pf-slab="' + esc(s.id) + '"';
     const gone = !Shop().rented(me, RENTED) && rent;   // "Rent again" is on the card then
-    return [head(g.MosjesVitrine.picks(me).length ? 'Your showcase' : 'Your most valuable slabs', have, gone ? '' : buyButton(me, slots)) +
+    return [head(g.MosjesVitrine.picks(me).length ? 'Your showcase' : 'Your most valuable slabs', gone ? '' : buyButton(me, slots)) +
       (slots === 3 ? row(list, tap, g.MosjesWorth.slabNow, 'Your showcase slabs') : frame(list, slots, { own: true, rented: Shop().rented(me, RENTED), attr: tap, aria: 'Your display case' })),
       rent];
   }
@@ -108,7 +107,6 @@
     const click = (ev) => {
       ev.stopPropagation();
       if (g.MosjesRentCard.click(ev, redraw)) return;
-      if (ev.target.closest('[data-tr-all]')) { g.MosjesCabinetUI.all(redraw); return; }
       const chip = ev.target.closest('[data-sort]');
       if (chip) {   // a second tap on the chosen one turns the order round, like in the Collection
         const key = chip.dataset.sort;
@@ -179,5 +177,7 @@
     });
   }
 
-  g.MosjesCaseUI = { mount, friend };
+  /* From your menu: the next time your Profile is drawn it shows the picker. */
+  const choose = () => { picking = true; };
+  g.MosjesCaseUI = { mount, friend, choose };
 })(window, window.Shell, window.MosjesSave);

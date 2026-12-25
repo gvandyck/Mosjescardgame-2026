@@ -3,6 +3,7 @@
 // which has no Common version, counts for Brons as a Holo.
 // Run: BENCH_PORT=5571 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs trophy-lower-tier
 import { test, expect } from '@playwright/test';
+import { menuButton } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 
@@ -18,7 +19,7 @@ async function open(page, placed, keep) {
     });
   }, [placed, keep]);
   await page.goto(URL + '#profile');
-  await page.locator('[data-tr-all]').click();
+  await menuButton(page, 'Showcase', 'All trophies');
   await page.locator('.sc-sheet [data-tr-row=collection]').click();
   return page.locator('.sc-sheet .sc-tier');
 }

@@ -3,7 +3,6 @@
 (function (UI, E, R) {
   'use strict';
   const esc = UI.esc;
-  const MENU_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 
   function koTrack(n, label) {
     let h = '';
@@ -132,7 +131,7 @@
   }
 
   /* Shared with the desktop layout (js/ui/desk-*.js). */
-  UI.board = { koTrack, benchRow, activeRow, lastingNotes, MENU_ICON };
+  UI.board = { koTrack, benchRow, activeRow, lastingNotes };
 
   UI.renderBoard = function () {
     if (UI.isDesk && UI.isDesk()) { UI.renderDesk(); return; }
@@ -143,7 +142,7 @@
       '<header class="bar glass top"><div class="who">' + window.MosjesPics.seat(opp, them.name, 'av-bar them') + '<div><b>' + esc(them.name) + '</b>' +
       '<small>Hand ' + them.hand.length + '</small></div></div>' +
       '<div class="ko" aria-label="Their Knock Outs: ' + them.ko.length + ' of 3">' + koTrack(them.ko.length) +
-      '<button class="iconbtn" data-do="menu" aria-label="Menu">' + MENU_ICON + '</button></div></header>' +
+      window.MosjesMeMenu.chip({ cls: 'me-pic', pic: 'av-bar' }) + '</div></header>' +   // your menu (js/app/me-menu.js)
       '<section class="zone them" aria-label="Opponent"' + window.MosjesPics.mat(opp) + '><div class="bench">' + benchRow(s, opp) + '</div>' + fieldRow(s, opp) + '</section>' +
       '<section class="mid" aria-label="Turn">' + banner(s) + '<div class="notes">' + lastingNotes(s) + '</div></section>' +
       '<section class="zone you" aria-label="You"' + window.MosjesPics.mat(v) + '>' + fieldRow(s, v) + '<div class="bench">' + benchRow(s, v) + '</div></section>' +

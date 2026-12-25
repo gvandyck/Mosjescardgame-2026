@@ -2,6 +2,7 @@
 // it says its on"). Nine trophies, room for eight: Collection was "In cabinet" but not on the card.
 // Run: BENCH_PORT=5594 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs trophy-on-card
 import { test, expect } from '@playwright/test';
+import { menuButton } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const NINE = { packs: 3, wins: 1, graded: 1, collection: 1, tycoon: 2, 'set-alyssa': 2, 'set-binti': 3, 'set-ming': 3, 'set-ronald': 3 };
@@ -26,7 +27,7 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
       await expect(card.locator('[data-tr]')).toHaveCount(8);
       await expect(card.locator('[data-tr=collection]')).toHaveCount(0);
 
-      await page.locator('#screen [data-tr-all]').click();
+      await menuButton(page, 'Showcase', 'All trophies');
       await expect(page.locator('.sc-count')).toHaveText('On your card: 8 of 8');
       await expect(sw('collection')).toHaveAttribute('aria-checked', 'false');   // the switch says what the card shows
       await sw('collection').click();

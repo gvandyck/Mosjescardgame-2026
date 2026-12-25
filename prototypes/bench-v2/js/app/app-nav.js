@@ -85,7 +85,6 @@
     if (global.MosjesTrack) global.MosjesTrack.onRoute();
   }
   function onBar(ev) {
-    if (ev.target.closest('[data-do=switch]')) { global.MosjesSave.logout(); global.Shell.go('login'); return; }
     const a = ev.target.closest('a[href]');
     if (a && a.getAttribute('href') === global.location.hash) { ev.preventDefault(); global.Shell.showNow(global.location.hash.slice(1)); }   // the page you're on: back to its start
   }

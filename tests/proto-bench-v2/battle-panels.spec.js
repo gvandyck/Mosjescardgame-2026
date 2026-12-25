@@ -2,6 +2,7 @@
 // chosen settings, no borders, big enough buttons, and it fits without scrolling on Full HD and on a Pixel 8 Pro.
 // Run: BENCH_PORT=5591 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs battle-panels.spec
 import { test, expect } from '@playwright/test';
+import { openSettings } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html';
 const SHOTS = process.env.SHOT_DIR;
@@ -19,9 +20,8 @@ async function openMenu(page, kind) {
     } else window.__bench.start('49210', k === 'bot' ? 'bot' : 'watch', 30);
     if (k === 'auto') window.UI.st.auto = window.UI.st.auto || {};
     clearTimeout(window.UI.st.botTimer);
-    window.UI.clearPopups(); window.UI.closeSheet(); window.UI.menuSheet();
+    window.UI.clearPopups(); window.UI.closeSheet();
   }, kind);
-  await expect(page.locator('#layer .panel h2')).toHaveText('Menu');
   return errors;
 }
 
@@ -41,35 +41,35 @@ const look = (page) => page.evaluate(() => {
     scrolls: panel.scrollHeight > panel.clientHeight + 1
   };
 });
-/* In sight: the way out. Behind More (Gandalf, 17 Dec: "make the lesser used buttons hidden"): the rest, nothing removed. */
-const OUT = { auto: ['home'], bot: ['home'], watch: ['home'], live: ['games', 'giveUp'] };
-const MORE = { auto: ['rules', 'log', 'restart', 'stop', 'copyDebug'], bot: ['rules', 'log', 'newGame', 'restart', 'stop', 'copyDebug'], live: ['rules', 'log'] };
-MORE.watch = MORE.bot;
+/* The settings, How to play, the log and the way out are in your menu since 25 Dec (me-menu.spec.js). Behind More: the rest. */
+const MORE = { auto: ['restart', 'stop', 'copyDebug'], bot: ['newGame', 'restart', 'stop', 'copyDebug'], watch: ['newGame', 'restart', 'stop', 'copyDebug'] };
 
 for (const [size, viewport] of Object.entries(SIZES)) {
   test.describe(size, () => {
     test.use({ viewport, deviceScaleFactor: 1, isMobile: size === 'phone', hasTouch: size === 'phone' });
-    for (const kind of ['auto', 'bot', 'watch', 'live']) {
-      test('Menu (' + kind + '): solid, calm, nothing missing, fits', async ({ page }) => {
+    for (const kind of ['auto', 'bot', 'watch']) {
+      test('This battle (' + kind + '): solid, calm, nothing missing, fits', async ({ page }) => {
         const errors = await openMenu(page, kind);
-        if (SHOTS) await page.screenshot({ path: SHOTS + '/menu-' + kind + '-' + size + '.png' });
+        await page.evaluate(() => window.UI.menuSheet());
+        await expect(page.locator('#layer .panel h2')).toHaveText('This battle');
+        if (SHOTS) await page.screenshot({ path: SHOTS + '/more-' + kind + '-' + size + '.png' });
         expect(await look(page)).toEqual({ solid: 255, mainActions: [], edges: [], small: [], cut: [], scrolls: false });
-        const shown = (d) => page.locator('#layer [data-do=' + d + ']');
-        for (const d of OUT[kind]) await expect(shown(d)).toBeVisible();
-        for (const d of MORE[kind]) await expect(shown(d)).toBeHidden();
-        await page.locator('#layer summary').click();
-        for (const d of MORE[kind]) await expect(shown(d)).toBeVisible();
-        if (SHOTS) await page.screenshot({ path: SHOTS + '/menu-' + kind + '-more-' + size + '.png' });
-        expect(await look(page)).toEqual({ solid: 255, mainActions: [], edges: [], small: [], cut: [], scrolls: false });
-        await page.locator('#layer [data-do=anim][data-v=fast]').click();   // drawn again: More stays open
-        await expect(shown('rules')).toBeVisible();
-        await expect(page.locator('#layer [data-do=speed]')).toHaveCount(kind === 'bot' || kind === 'live' ? 0 : 4);
-        if (kind === 'live') await expect(page.locator('#layer .panel p').first()).toContainText('Friend match vs Sander');
+        for (const d of MORE[kind]) await expect(page.locator('#layer [data-do=' + d + ']')).toBeVisible();
         await page.locator('#layer').getByRole('button', { name: 'Close', exact: true }).click();
         await expect(page.locator('#layer .panel')).toHaveCount(0);
         expect(errors).toEqual([]);
       });
     }
+    test('a friend match: Leave battle and Give up are in your menu', async ({ page }) => {
+      const errors = await openMenu(page, 'live');
+      await page.locator('#app [data-me-menu]').click();
+      await expect(page.locator('#me-menu [data-me=leave]')).toHaveText('Leave battle');
+      await openSettings(page, 'Battle');
+      await expect(page.locator('#me-menu .me-acts button')).toHaveText(['How to play', 'Battle log', 'Give up']);
+      await page.locator('#me-menu').getByRole('button', { name: 'Give up' }).click();
+      await expect(page.locator('#layer')).toContainText('Sander wins this game.');
+      expect(errors).toEqual([]);
+    });
   });
 }
 

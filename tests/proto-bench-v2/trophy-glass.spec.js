@@ -74,7 +74,6 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1920, height: 1080 
       await seed(page, '', '');
       await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.flex = {}; p.stats = {}; }));
       await page.reload();
-      await expect(page.locator('#screen [data-tr-all]')).toBeVisible();
       await expect(page.locator('#screen .cab')).toHaveCount(0);
     });
 

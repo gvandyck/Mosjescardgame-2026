@@ -3,6 +3,7 @@
 // Start coins are 500 (save.js DEFAULTS, Gandalf 29 Nov), so a win shows 700 and a loss leaves it there.
 // Run: BENCH_PORT=5523 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs game-link
 import { test, expect } from '@playwright/test';
+import { openSettings, menuButton } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';  // ?local: always the device save, even once a Firebase config exists
 const SHOTS = process.env.SHOT_DIR;
@@ -140,12 +141,12 @@ test('Phone: #game/watch is Bot vs Bot: look only, 4 speeds, never counts', asyn
   await expect(page.locator('#app [data-do=attack]')).toHaveCount(0);
 
   await page.evaluate(() => { window.UI.clearPopups(); window.UI.closeSheet(); window.UI.render(); });
-  await page.locator('#app [data-do=menu]').click();
-  const speeds = page.locator('#layer [data-do=speed]');
+  await openSettings(page, 'Battle');
+  const speeds = page.locator('#me-menu [data-do=speed]');
   await expect(speeds).toHaveText(['Very slow', 'Slow', 'Regular', 'Fast']);
-  await page.locator('#layer [data-do=speed][data-v=fast]').click();
+  await page.locator('#me-menu [data-do=speed][data-v=fast]').click();
   expect(await page.evaluate(() => window.__bench.st.speed)).toBe('fast');
-  await page.locator('#layer [data-do=close]').click();
+  await page.keyboard.press('Escape');
   // The bots play on by themselves
   const t0 = await page.evaluate(() => window.__bench.st.actions.length);
   await expect.poll(() => page.evaluate(() => window.__bench.st.actions.length), { timeout: 20000 }).toBeGreaterThan(t0 + 2);
@@ -165,20 +166,17 @@ test('Phone: there is no start screen: #game goes Home, #game/pvp to the friend 
   await expect(page.locator('#layer .panel')).toHaveCount(0);
   await page.goto(URL + '#game/pvp');
   await expect.poll(() => route(page)).toBe('play');
-  await page.locator('#screen .app-back').click();
+  await page.locator('#app-nav a[href="#dashboard"]').click();
   await expect.poll(() => route(page)).toBe('dashboard');
 
   await page.locator('#screen [data-do=bot]').click();
   await expect(page.locator('#app .bar.top')).toBeVisible();
   const seed = await page.evaluate(() => window.__bench.st.g.seed);
   await page.evaluate(() => { window.UI.clearPopups(); window.UI.closeSheet(); window.UI.render(); });
-  await page.locator('#app [data-do=menu]').click();
-  await page.locator('#layer summary', { hasText: 'More' }).click();
-  await page.locator('#layer [data-do=rules]').click();
+  await menuButton(page, 'Battle', 'How to play');
   await expect(page.locator('#layer .rules li')).toHaveCount(5);
   await page.locator('#layer [data-do=close]').click();
-  await page.locator('#app [data-do=menu]').click();
-  await page.locator('#layer summary', { hasText: 'More' }).click();
+  await menuButton(page, 'Battle', 'More');
   await page.locator('#layer [data-do=newGame]').click();
   expect(await page.evaluate(() => [window.__bench.st.mode, !!window.__bench.st.g])).toEqual(['bot', true]);
   expect(await page.evaluate(() => window.__bench.st.g.seed)).not.toBe(seed);

@@ -14,7 +14,7 @@
   };
   const version = () => global.__liveVersion || (global.document.querySelector('meta[name="build"]') || {}).content || 'dev';
   const esc = (s) => UI.esc(s);
-  const base = { dispatch: UI.dispatch, tick: UI.tick, start: UI.startGame, leave: UI.leaveGame, menu: UI.menuSheet, end: UI.showEnd, copy: UI.copyDebug, name: UI.modeName };
+  const base = { dispatch: UI.dispatch, tick: UI.tick, start: UI.startGame, leave: UI.leaveGame, battleLeave: UI.battleLeave, battleActs: UI.battleActs, end: UI.showEnd, copy: UI.copyDebug, name: UI.modeName };
   let live = null;   // { id, match, keys: moves played here, stop, replaying, halted, told }
   let timer = null;
 
@@ -180,20 +180,9 @@
     }, { center: true });
   }
 
-  UI.menuSheet = function () {
-    if (!live) { base.menu(); return; }
-    const s = UI.st.g, over = live.match.status !== 'playing';
-    const h = UI.menuPanel({
-      line: 'Friend match vs <b>' + esc(them()) + '</b> · turn ' + s.turn,
-      leave: '<button class="btn" data-do="games">Leave: the game waits for you</button>' +
-        (over ? '' : '<button class="btn" data-do="giveUp">Give up</button>')
-    });
-    UI.openSheet(h, Object.assign({
-      log: () => UI.logSheet(), rules: () => UI.rulesSheet(), giveUp: giveUpSheet,
-      popups: (el) => { UI.popWait(el.dataset.v); UI.menuSheet(); },
-      anim: (el) => { UI.animSetting(el.dataset.v); UI.menuSheet(); }
-    }, exits()), { cls: 'menu-panel' });
-  };
+  /* In your menu during a friend match: leaving keeps the game waiting; giving up asks first. */
+  UI.battleLeave = () => (live ? exits().games() : base.battleLeave());
+  UI.battleActs = () => (!live ? base.battleActs() : [['log', 'Battle log', UI.openLog]].concat(live.match.status === 'playing' ? [['giveUp', 'Give up', giveUpSheet]] : []));
 
   global.MosjesLiveGame = { open, version, current: () => (live ? { id: live.id, moves: live.keys.length, halted: live.halted } : null) };
 })(window, window.UI, window.MosjesEngine, window.Shell, window.MosjesSave, window.MosjesLiveRules, window.MosjesLiveStore);

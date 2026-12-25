@@ -3,6 +3,7 @@
 // Run: BENCH_PORT=5691 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs showcase-picker
 // Screenshots: SHOT_DIR=<folder>
 import { test, expect } from '@playwright/test';
+import { menuButton } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const SIZES = [['phone', { width: 395, height: 780 }, true], ['desktop', { width: 1920, height: 1080 }, false]];
@@ -33,7 +34,7 @@ for (const [name, viewport, mobile] of SIZES) {
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e)));
       await seed(page);
-      await page.locator('#screen [data-pf=pick]').first().click();
+      await menuButton(page, 'Showcase', 'Choose slabs');
       const chips = page.locator('#screen .sc-pick .coll-sort [data-sort]');
       await expect(chips).toHaveText([/New/, /#/, /Value/, /Rarity/, /Grade/]);
       const chip = (key) => page.locator('#screen .sc-pick [data-sort=' + key + ']');
@@ -71,7 +72,7 @@ for (const [name, viewport, mobile] of SIZES) {
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e)));
       await seed(page);
-      await page.locator('#screen [data-pf=pick]').first().click();
+      await menuButton(page, 'Showcase', 'Choose slabs');
       const all = page.locator('#screen [data-pf-pick]');
       await expect(all).toHaveCount(COUNT);
       const last = page.locator('#screen [data-pf-pick=sl' + (COUNT - 1) + ']');

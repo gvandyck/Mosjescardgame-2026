@@ -2,6 +2,7 @@
 // Those coins were paid inside the buy, so the coins did not drop by exactly the price and firestore.rules refused it.
 // Run: npm run test:bench-cloud.
 import { test, expect } from '@playwright/test';
+import { menuButton } from '../helpers-me-menu.js';
 import { wipe, join, saved, go } from './emu.js';
 
 const open = [];
@@ -33,7 +34,7 @@ for (const [name, level] of Object.entries(LEVELS)) {
     expect(reward > 0).toBe(level === 16);
     await saved(page);
     await go(page, 'profile');
-    await page.locator('#screen [data-tr-all]').click();
+    await menuButton(page, 'Showcase', 'All trophies');
     await page.locator('.sc-sheet [data-tr-mos]').click();
     await page.locator('.mk-confirm [data-c=yes]').click();
     await expect(page.locator('#screen .cab-top')).toContainText('No. 1');

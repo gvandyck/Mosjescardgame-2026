@@ -3,6 +3,7 @@
 // "Sell" sells them all after one yes. Never a copy in your deck, never your best copy. Phone and desktop.
 // Run: BENCH_PORT=5547 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs sell-pick
 import { test, expect } from '@playwright/test';
+import { menuButton } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 const SHOTS = process.env.SHOT_DIR;
@@ -42,7 +43,7 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       const at = (n) => page.evaluate(({ ID, n }) => window.MosjesSellRaw.price(ID, { finish: 'normal', scores: { centering: n, corners: n, surface: n, print: n, v: 2 } }), { ID, n });
       const worn = await at(7), plain = await at(10);   // the worn 7 goes first, then the plain 10: both pay the same (the grade stays secret)
       expect(plain).toBe(worn);
-      await page.locator('#screen [data-do=sellmode]').click();
+      await menuButton(page, 'Cards', 'Sell cards');
       await expect(page.locator('#screen .sell-bar [data-do=sellnow]')).toBeDisabled();
       await expect(cell(page, ID).locator('.pick-free')).toHaveText('4 to sell');   // every copy can go (6 Dec: "Yes, with a warning")
       await expect(cell(page, lone)).not.toHaveClass(/no-sell/);
@@ -84,7 +85,7 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
     // Gandalf, 6 Dec: "select the worst cards first so you don't sell expensive 10/10 cards".
     test('Sell cards lists the cheapest cards first', async ({ page }) => {
       const { errors } = await setup(page);
-      await page.locator('#screen [data-do=sellmode]').click();
+      await menuButton(page, 'Cards', 'Sell cards');
       await expect(page.locator('#screen [data-sort=value]')).toHaveAttribute('aria-pressed', 'true');
       await expect(page.locator('#screen [data-sort=value] .sort-dir')).toHaveText('↑');
       const order = await page.locator('#screen .coll-grid [data-card]').evaluateAll((b) => b.map((x) => x.dataset.card));
@@ -103,7 +104,7 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       const grid = () => page.locator('#screen .coll-grid [data-card]').evaluateAll((b) => b.map((x) => x.dataset.card));
       const byKey = (key) => page.evaluate((key) => { const D = window.MOSJES_DECK.cards.slice().sort((a, b) => (a.number || 0) - (b.number || 0)), p = window.MosjesSave.me();
         return window.MosjesCollSort.order(D, p, key).map((c) => c.id).filter((id) => p.collection[id]); }, key);
-      await page.locator('#screen [data-do=sellmode]').click();
+      await menuButton(page, 'Cards', 'Sell cards');
       await cell(page, ID).locator('[data-card]').click();
       await cell(page, ID).locator('[data-card]').click();
       const sum = await page.locator('#screen .sell-sum').textContent();
@@ -127,14 +128,14 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       // The Collection keeps its own sort; Sell cards starts on Value low first again.
       await page.locator('#screen [data-do=sellcancel]').click();
       await expect(page.locator('#screen [data-sort=number]')).toHaveAttribute('aria-pressed', 'true');
-      await page.locator('#screen [data-do=sellmode]').click();
+      await menuButton(page, 'Cards', 'Sell cards');
       await expect(page.locator('#screen [data-sort=value] .sort-dir')).toHaveText('↑');
       expect(errors).toEqual([]);
     });
 
     test('your last copy, in your deck: it can be sold, after a warning; it leaves the deck', async ({ page }) => {
       const { errors, lone } = await setup(page);
-      await page.locator('#screen [data-do=sellmode]').click();
+      await menuButton(page, 'Cards', 'Sell cards');
       await expect(cell(page, lone).locator('.pick-free')).toHaveText('1 to sell');
       await cell(page, lone).locator('[data-card]').click();
       await expect(cell(page, lone).locator('.pick-badge')).toHaveClass(/warn/);
@@ -151,7 +152,7 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
 
     test('Cancel sells nothing and forgets the picks', async ({ page }) => {
       const { errors } = await setup(page);
-      await page.locator('#screen [data-do=sellmode]').click();
+      await menuButton(page, 'Cards', 'Sell cards');
       await cell(page, ID).locator('[data-card]').click();
       await page.locator('#screen [data-do=sellcancel]').click();
       await expect(page.locator('#screen .sell-bar')).toHaveCount(0);
@@ -161,7 +162,7 @@ for (const vp of [{ name: 'Phone 412', size: { width: 412, height: 915 } }, { na
       await cell(page, ID).locator('[data-card]').click();
       await expect(page.locator('.coll-view')).toBeVisible();
       await page.keyboard.press('Escape');
-      await page.locator('#screen [data-do=sellmode]').click();
+      await menuButton(page, 'Cards', 'Sell cards');
       await expect(cell(page, ID).locator('.pick-badge')).toHaveCount(0);
       expect(errors).toEqual([]);
     });

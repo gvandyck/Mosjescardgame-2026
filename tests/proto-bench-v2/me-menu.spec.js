@@ -1,97 +1,257 @@
-// Bench v2: your menu under your picture and name in the top bar (Gandalf, 18 Dec 2026: "remove the settings and move them
-// to the top Profile icon, like a simple menu"). Profile, Animations / Look / Sound, Sign out; none of it on the Profile page.
-// Desktop: the top bar on every screen. Phone: the Lobby's top bar.
+// Bench v2: your menu, the only place for settings (Gandalf, 25 Dec 2026, picked from the mockups: "perfect. build!").
+// Your picture opens it on every screen and in a battle: My profile, the friends who are online (Challenge / Visit), one
+// Settings row (Game, Battle, Cards, Showcase) and Sign out apart. Filters and sorting stay on their pages.
 // Run: BENCH_PORT=5597 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs me-menu
 import { test, expect } from '@playwright/test';
 
 const URL = '/prototypes/bench-v2/index.html?local';
-const SIZES = [['phone', { width: 412, height: 820 }, true, '#dashboard'], ['desktop', { width: 1920, height: 1080 }, false, '#collection']];
+const SIZES = [['phone', { width: 412, height: 820 }, true], ['desktop', { width: 1920, height: 1080 }, false]];
+const SHOTS = process.env.SHOT_DIR;
 
 async function seed(page) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(URL);
   await page.evaluate(() => {
     const S = window.MosjesSave;
     S.reset(); S.create('Gandalf');
     S.changeMe((p) => Object.assign(p, { starterDeck: { id: 'sterke-jongens', name: 'test', at: 0 }, coins: 1000 }));
-    localStorage.removeItem('mosjes.bench.theme');
+    S.changeMe((p) => {
+      window.MOSJES_DECK.cards.slice(0, 12).forEach((c) => { for (let i = 0; i < 3; i++) window.MosjesCopies.add(p, c.id, 'normal'); });
+      p.slabs = window.MOSJES_DECK.cards.slice(0, 4).map((c, i) => ({ id: 's' + i, cardId: c.id, grade: 7 + i % 3, finish: 'normal', cert: i + 1, at: 0 }));
+    });
+    ['theme', 'sound', 'anim', 'popups', 'botSpeed', 'autoSpeed'].forEach((k) => localStorage.removeItem('mosjes.bench.' + k));
   });
+  return errors;
 }
-const chip = (page) => page.locator('.dash-top [data-me-menu]');
+const go = async (page, route) => { await page.goto(URL + '#' + route); await page.reload(); };
+const chip = (page) => page.locator('[data-me-menu]:visible');
 const menu = (page) => page.locator('#me-menu');
+const tab = (page, name) => menu(page).locator('.me-tabs').getByRole('button', { name, exact: true });
+const settings = async (page, name) => {
+  if (!(await menu(page).count())) await chip(page).click();
+  if (await menu(page).locator('[data-me=settings]').count()) await menu(page).locator('[data-me=settings]').click();
+  if (name) await tab(page, name).click();
+};
+const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: SHOTS + '/' + name + '.png' }); };
+/* Nothing cut, nothing outside the window, every button big enough. */
+const fits = (page) => page.evaluate(() => {
+  const m = document.getElementById('me-menu'), r = m.getBoundingClientRect();
+  const small = [...m.querySelectorAll('button, a')].filter((b) => { const q = b.getBoundingClientRect(); return q.height < 40 || q.width < 40; }).map((b) => b.textContent);
+  return { left: r.left >= 0, right: r.right <= innerWidth, bottom: r.bottom <= innerHeight, wide: m.scrollWidth <= m.clientWidth, small };
+});
+const OK = { left: true, right: true, bottom: true, wide: true, small: [] };
 
-for (const [name, viewport, mobile, start] of SIZES) {
+/* The database, faked: two friends of whom one is online, and one who left an hour ago. */
+const friends = (page) => page.evaluate(() => {
+  window.sent = [];
+  Object.assign(window.MosjesLiveStore, { ready: () => true, uid: () => 'me', beat: async () => {}, mine: () => () => {},
+    watchOnline: (cb) => { window.setOnline = cb; cb({ west: { at: Date.now() }, coert: { at: Date.now() }, was: { at: Date.now() - 3600000 } }); return () => { window.stopped = true; }; } });
+  window.MosjesShare.watchList = (cb) => { cb([{ key: 'west', name: 'W3st' }, { key: 'coert', name: 'Coert' }, { key: 'was', name: 'Wastum' }]); return () => {}; };
+  window.MosjesLiveActions.invite = async (f) => { window.sent.push(f); return 'm1'; };
+});
+
+for (const [name, viewport, mobile] of SIZES) {
   test.describe(name, () => {
     test.use({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
 
-    test('no settings on Profile; the chip opens a menu with Profile, settings and Sign out', async ({ page }) => {
-      const errors = [];
-      page.on('pageerror', (e) => errors.push(String(e)));
-      await seed(page);
-      await page.goto(URL + '#profile');
-      await expect(page.locator('.pf-hero')).toBeVisible();
-      await expect(page.locator('#screen .profile-page').getByText(/^(Animations|Look|Sound)$/)).toHaveCount(0);
-      await expect(page.locator('#screen .profile-page [data-do=anim], #screen .profile-page [data-do=theme], #screen .profile-page [data-do=sound]')).toHaveCount(0);
-
-      await page.goto(URL + start);
+    test('the menu: my profile, friends, one Settings row, Sign out; Esc and a click outside close it', async ({ page }) => {
+      const errors = await seed(page);
+      await go(page, 'dashboard');
+      await expect(chip(page)).toHaveCount(1);
       await expect(chip(page)).toHaveAttribute('aria-expanded', 'false');
-      await expect(page.locator('.dash-top > [data-do=switch]')).toHaveCount(0);   // Sign out lives in the menu now
       await chip(page).click();
       await expect(chip(page)).toHaveAttribute('aria-expanded', 'true');
-      await expect(menu(page)).toBeVisible();
-      await expect(page.locator('#me-menu .me-item').first()).toBeFocused();
-      await expect(menu(page).locator('.me-set small')).toHaveText(['Animations', 'Look', 'Sound', 'Friends see my prices']);
-      await expect(menu(page).getByRole('button', { name: 'Switch player' })).toBeVisible();
-      if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/me-menu-' + name + '.png' });
-
-      // Look → Light: applied at once, the menu stays open, and it is still Light after a reload.
-      await menu(page).locator('[data-do=theme][data-v=light]').click();
-      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-      await expect(menu(page)).toBeVisible();
-      await expect(menu(page).locator('[data-do=theme][data-v=light]')).toHaveAttribute('aria-pressed', 'true');
-      await page.reload();
-      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-      await chip(page).click();
-      await expect(menu(page).locator('[data-do=theme][data-v=light]')).toHaveAttribute('aria-pressed', 'true');
-
-      // Esc closes it and gives the focus back to the chip; a click outside closes it too.
+      await expect(menu(page).locator('a, button')).toHaveText([/Gandalf\s*My profile/, 'Friends', 'Settings', 'Switch player']);
+      await expect(menu(page).locator('a').first()).toBeFocused();
+      await expect(menu(page).locator('.me-set')).toHaveCount(0);   // settings are one step further
+      expect(await fits(page)).toEqual(OK);
       await page.keyboard.press('Escape');
       await expect(menu(page)).toHaveCount(0);
       await expect(chip(page)).toHaveAttribute('aria-expanded', 'false');
       await expect(chip(page)).toBeFocused();
       await chip(page).click();
-      // a click on the page outside it (the menu grew Friends + a prices row on 19 Dec: on a phone it reaches the bottom)
       await page.evaluate(() => document.body.dispatchEvent(new MouseEvent('click', { bubbles: true })));
       await expect(menu(page)).toHaveCount(0);
-
-      // Profile opens your profile and closes the menu.
       await chip(page).click();
-      await menu(page).getByRole('link', { name: 'Profile' }).click();
+      await menu(page).getByRole('link', { name: 'My profile' }).click();
       await expect(page).toHaveURL(/#profile$/);
       await expect(menu(page)).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+
+    test('friends who are online, by name; one click opens Challenge and Visit', async ({ page }) => {
+      const errors = await seed(page);
+      await go(page, 'dashboard');
+      await friends(page);
+      await chip(page).click();
+      const rows = menu(page).locator('[data-me-friend]');
+      await expect(rows).toHaveCount(2);
+      await expect(rows.locator('.me-name')).toHaveText(['Coert', 'W3st']);
+      await expect(menu(page)).toContainText('2 online');
+      await expect(menu(page).getByRole('button', { name: 'Challenge' })).toHaveCount(0);
+      await rows.nth(1).click();
+      await expect(menu(page).locator('.me-duo button')).toHaveText(['Challenge', 'Visit']);
+      expect(await fits(page)).toEqual(OK);
+      await shot(page, 'menu-friend-' + name);
+      /* Somebody else goes offline: W3st stays open. */
+      await page.evaluate(() => window.setOnline({ west: { at: Date.now() } }));
+      await expect(rows.locator('.me-name')).toHaveText(['W3st']);
+      await menu(page).getByRole('button', { name: 'Challenge' }).click();
+      await expect(menu(page).getByRole('button', { name: 'Challenged' })).toBeDisabled();
+      expect(await page.evaluate(() => window.sent)).toEqual([{ uid: 'west', name: 'W3st' }]);
+      await menu(page).getByRole('button', { name: 'Visit' }).click();
+      await expect(page).toHaveURL(/#friend-profile$/);
+      await expect(menu(page)).toHaveCount(0);
+      expect(await page.evaluate(() => window.stopped)).toBe(true);   // nothing keeps listening once the menu is closed
+      expect(errors).toEqual([]);
+    });
+
+    test('Settings: four parts, opens on the part of this page, saved and applied at once', async ({ page }) => {
+      const errors = await seed(page);
+      await go(page, 'dashboard');
+      await settings(page);
+      await expect(menu(page).locator('.me-tabs button')).toHaveText(['Game', 'Battle', 'Cards', 'Showcase']);
+      await expect(tab(page, 'Game')).toHaveAttribute('aria-pressed', 'true');
+      await expect(menu(page).locator('.me-set > span')).toHaveText(['Animations', 'Look', 'Sound']);
+      await shot(page, 'menu-game-' + name);
+      expect(await fits(page)).toEqual(OK);
+      await menu(page).locator('[data-do=anim][data-v=fast]').click();
+      await menu(page).locator('[data-do=theme][data-v=light]').click();
+      await menu(page).getByRole('switch', { name: 'Sound' }).click();
+      await expect(menu(page).getByRole('switch', { name: 'Sound' })).toHaveAttribute('aria-checked', 'false');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+      await shot(page, 'menu-light-' + name);
+      await tab(page, 'Battle').click();
+      await expect(menu(page).locator('.me-set > span')).toHaveText(['Pop-ups', 'Bot vs Bot speed']);
+      await expect(menu(page).locator('.me-acts button')).toHaveText(['How to play']);
+      expect(await fits(page)).toEqual(OK);
+      await menu(page).locator('[data-do=popups][data-v=auto]').click();
+      await menu(page).locator('[data-do=speed][data-v=slow]').click();
+      await tab(page, 'Cards').click();
+      await expect(menu(page).locator('[data-do=autospeed]')).toHaveText(['1x', '1.25x', '1.5x']);   // the rest comes with levels
+      await menu(page).locator('[data-do=autospeed]', { hasText: '1.25x' }).click();
+      expect(await fits(page)).toEqual(OK);
+      await page.reload();
+      expect(await page.evaluate(() => [UI.animSetting(), MosjesTheme.setting(), MosjesSfx.setting(), UI.popWait(), UI.st.speed, MosjesAutoSpeed.chosen()]))
+        .toEqual(['fast', 'light', 'off', 'auto', 'slow', '1.25x']);
+      /* Back goes to the menu, and the page you are on decides which part opens. */
+      await settings(page);
+      await menu(page).getByRole('button', { name: 'Back to the menu' }).click();
+      await expect(menu(page).locator('[data-me=settings]')).toBeFocused();
+      for (const [route, part] of [['collection', 'Cards'], ['profile', 'Showcase']]) {
+        await go(page, route);
+        await settings(page);
+        await expect(tab(page, part)).toHaveAttribute('aria-pressed', 'true');
+      }
+      expect(errors).toEqual([]);
+    });
+
+    test('Collection: filters and sorting stay, selling starts from the menu, from any page', async ({ page }) => {
+      const errors = await seed(page);
+      await go(page, 'collection');
+      await expect(page.locator('#screen [data-filter]').first()).toBeVisible();
+      await expect(page.locator('#screen [data-sort]').first()).toBeVisible();
+      await expect(page.locator('#screen .coll-tools').getByRole('button', { name: /^Sell/ })).toHaveCount(0);
+      await settings(page);
+      await shot(page, 'menu-cards-' + name);
+      await menu(page).getByRole('button', { name: 'Sell cards' }).click();
+      await expect(menu(page)).toHaveCount(0);
+      await expect(page.locator('.sell-bar')).toBeVisible();
+      await go(page, 'dashboard');
+      await settings(page, 'Cards');
+      await menu(page).getByRole('button', { name: 'Sell bulk' }).click();
+      await expect(page).toHaveURL(/#collection$/);
+      await expect(page.locator('.bulk-pop')).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+
+    test('Profile: Choose slabs, All trophies and Looks are in the menu, not on the page', async ({ page }) => {
+      const errors = await seed(page);
+      await go(page, 'profile');
+      await expect(page.locator('.pf-show-hd')).toBeVisible();
+      await expect(page.locator('#screen').getByRole('button', { name: /^(All trophies|Choose slabs)$/ })).toHaveCount(0);
+      await settings(page);
+      await shot(page, 'menu-showcase-' + name);
+      expect(await fits(page)).toEqual(OK);
+      const prices = menu(page).getByRole('switch', { name: 'Friends see my prices' });
+      await expect(prices).toHaveAttribute('aria-checked', 'true');
+      await prices.click();
+      await expect(prices).toHaveAttribute('aria-checked', 'false');
+      expect(await page.evaluate(() => MosjesSave.me().stats.hidePrices)).toBe(true);
+      await menu(page).getByRole('button', { name: 'Choose slabs' }).click();
+      await expect(page.locator('#screen .sc-pick')).toBeVisible();
+      await page.locator('#screen [data-pf=done]').click();
+      await go(page, 'dashboard');
+      await settings(page, 'Showcase');
+      await menu(page).getByRole('button', { name: 'Choose slabs' }).click();
+      await expect(page).toHaveURL(/#profile$/);
+      await expect(page.locator('#screen .sc-pick')).toBeVisible();
+      await page.locator('#screen [data-pf=done]').click();
+      await settings(page, 'Showcase');
+      await menu(page).getByRole('button', { name: 'All trophies' }).click();
+      await expect(page.getByRole('dialog')).toContainText('De Gouden Mos');
+      expect(errors).toEqual([]);
+    });
+
+    test('in a battle: your picture opens the same menu, the bot waits, Leave battle goes Home', async ({ page }) => {
+      const errors = await seed(page);
+      await page.evaluate(() => { window.__bench.start('me-1', 'watch'); window.UI.clearPopups(); window.UI.closeSheet(); window.UI.render(); });
+      await expect(page.locator('#app')).toBeVisible();
+      await expect(page.locator('#app [data-me-menu] .av')).toBeVisible();
+      await chip(page).click();
+      await expect(menu(page).getByRole('button', { name: 'Leave battle' })).toBeVisible();
+      expect(await fits(page)).toEqual(OK);
+      await shot(page, 'menu-battle-' + name);
+      const n = await page.evaluate(() => window.__bench.st.actions.length);
+      await page.waitForTimeout(1500);
+      expect(await page.evaluate(() => window.__bench.st.actions.length)).toBe(n);
+      await settings(page);
+      await expect(tab(page, 'Battle')).toHaveAttribute('aria-pressed', 'true');
+      await expect(menu(page).locator('.me-acts button')).toHaveText(['How to play', 'Battle log', 'More']);
+      await shot(page, 'menu-battle-settings-' + name);
+      await menu(page).locator('[data-do=speed][data-v=fast]').click();
+      await menu(page).locator('[data-do=popups][data-v=auto]').click();
+      await page.keyboard.press('Escape');
+      await expect.poll(() => page.evaluate(() => window.__bench.st.actions.length), { timeout: 20000 }).toBeGreaterThan(n + 1);   // and plays on
+      await page.evaluate(() => { window.UI.clearPopups(); window.UI.closeSheet(); });
+      await settings(page);
+      await menu(page).getByRole('button', { name: 'More' }).click();
+      await expect(page.locator('#layer [data-do=newGame]')).toBeVisible();
+      await page.locator('#layer [data-do=close]').click();
+      await page.evaluate(() => { window.UI.clearPopups(); window.UI.closeSheet(); });
+      /* Something that leaves the battle asks first. */
+      await chip(page).click();
+      await menu(page).getByRole('link', { name: 'My profile' }).click();
+      await expect(page.locator('#layer')).toContainText('Leave this game?');
+      await page.locator('#layer [data-do=stay]').click();
+      expect(await page.evaluate(() => document.body.dataset.route)).toBe('game');
+      await page.evaluate(() => { window.UI.clearPopups(); window.UI.closeSheet(); });
+      await chip(page).click();
+      await menu(page).getByRole('button', { name: 'Leave battle' }).click();
+      await expect.poll(() => page.evaluate(() => document.body.dataset.route)).toBe('dashboard');
       expect(errors).toEqual([]);
     });
   });
 }
 
-// Animations and Sound keep their own saved setting (js/ui/fx-settings.js, js/app/sfx.js).
-test('Animations and Sound from the menu are applied at once and kept', async ({ page }) => {
-  await page.setViewportSize({ width: 412, height: 820 });
-  await seed(page);
-  await page.goto(URL + '#dashboard');
-  await chip(page).click();
-  for (const v of ['fast', 'off', 'normal']) {
-    await menu(page).locator('[data-do=anim][data-v=' + v + ']').click();
-    expect(await page.evaluate(() => [window.UI.animSetting(), document.documentElement.dataset.anim])).toEqual([v, v]);
+test('phone: your picture is on every main screen; a page inside a section keeps its back button', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await seed(page);
+  for (const route of ['dashboard', 'deck', 'collection', 'store', 'slabs', 'market', 'profile', 'friends']) {
+    await go(page, route);
+    await expect(chip(page), route).toHaveCount(1);
+    await expect(page.locator('#screen .app-back')).toHaveCount(0);
   }
-  await menu(page).locator('[data-do=anim][data-v=off]').click();
-  await menu(page).locator('[data-do=sound][data-v=off]').click();
-  await expect(menu(page).locator('[aria-pressed=true]')).toHaveCount(4);   // + Friends see my prices (19 Dec)
-  await page.reload();
-  await chip(page).click();
-  await expect(menu(page).locator('[data-do=anim][data-v=off]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(menu(page).locator('[data-do=sound][data-v=off]')).toHaveAttribute('aria-pressed', 'true');
+  await go(page, 'slabs-grade');
+  await expect(page.locator('#screen .app-back')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('reduced motion: the Animations setting says why it stays off', async ({ page }) => {
+  await seed(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.reload();
-  await chip(page).click();
+  await go(page, 'dashboard');
+  await settings(page);
   await expect(menu(page).locator('.me-set p')).toHaveText('Stays off: your device asks for reduced motion.');
 });

@@ -200,7 +200,6 @@
       if (b.dataset.do === 'auto') Shell.go('autobattle');
       if (b.dataset.do === 'deck') global.MosjesCollection.editDeck();
       if (b.dataset.do === 'bot-random') { if (global.UI) global.UI.st.deckMode = 'random'; Shell.go('game/bot'); }
-      if (b.dataset.do === 'switch') { Save.logout(); Shell.go('login'); }
     };
   }
 

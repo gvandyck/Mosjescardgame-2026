@@ -47,7 +47,7 @@ for (const [size, viewport, mobile] of SIZES) {
       expect(top).toEqual({ cls: 'av fr fr-wavey', round: '28%', outline: 'none', border: '0px', inner: 'av-in' });
       expect(topName.cut).toBe(false);
       await expect(page.locator('.dash-top .who')).toHaveText('Gandalf');
-      await expect(page.locator('.dash-top .who')).toHaveAttribute('aria-label', 'Your profile and settings: Gandalf');
+      await expect(page.locator('.dash-top .who')).toHaveAttribute('aria-label', 'Your menu: Gandalf');
       if (SHOTS) { await page.evaluate(() => window.__bench.anim('normal')); await page.waitForTimeout(600); await page.screenshot({ path: SHOTS + '/home-' + size + '.png' }); }
 
       await go(page, 'profile');
@@ -115,7 +115,7 @@ test.describe('what changes while you look', () => {
   test('the player picker shows everyone’s picture and frame', async ({ page }) => {
     await seed(page);
     await page.locator('#screen [data-me-menu]').click();   // Switch player is in your menu (js/app/me-menu.js)
-    await page.locator('#screen [data-do=switch]').click();
+    await page.locator('#me-menu [data-me=out]').click();
     await expect(page.locator('.profile', { hasText: 'Coert' }).locator('.av.fr-wavey img')).toHaveAttribute('src', /stormey\.webp$/);
     await expect(page.locator('.profile', { hasText: 'w3st' }).locator('.av.fr-holo .av-plain')).toHaveText('W');
   });

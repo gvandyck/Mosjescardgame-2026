@@ -4,6 +4,7 @@
 // choose Active / promote / react, and the hot-seat pass cover.
 // Run: npx playwright test -c tests/proto-bench-v2/playwright.config.cjs
 import { test, expect } from '@playwright/test';
+import { openSettings, menuButton } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';  // ?local: always the device save, even once a Firebase config exists
 const SHOTS = process.env.SHOT_DIR, shot = new Set();
@@ -268,10 +269,10 @@ test('Copy for Claude: the debug report has the board, the log and a replay line
     if (done) break;
   }
   await page.evaluate(() => { window.UI.clearPopups(); window.UI.closeSheet(); window.UI.render(); });
-  await page.locator('#app [data-do=menu]').click();
-  await page.locator('#layer summary', { hasText: 'More' }).click();   // behind More since 17 Dec
+  await menuButton(page, 'Battle', 'More');
   await expect(page.locator('#layer [data-do=copyDebug]')).toBeVisible();
-  await page.locator('#layer [data-do=log]').click();
+  await page.locator('#layer [data-do=close]').click();
+  await menuButton(page, 'Battle', 'Battle log');
   await expect(page.locator('#layer .log > div').first()).toBeVisible();
   const r = await page.evaluate(() => {
     const rep = window.UI.debugReport(), before = window.__bench.st.g;
@@ -310,10 +311,10 @@ test('Pop-ups wait for a tap by default; the menu switch "Close by themselves" i
 
   // Menu: switch to "Close by themselves"; it sticks after a reload.
   for (let n = 0; n < 40 && (await page.locator('#popup .popup').count()); n++) await page.locator('#popup .popup').click();
-  await page.evaluate(() => window.UI.menuSheet());
-  await expect(page.locator('#layer [data-do=popups][data-v=tap]')).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('#layer [data-do=popups][data-v=auto]').click();
-  await expect(page.locator('#layer [data-do=popups][data-v=auto]')).toHaveAttribute('aria-pressed', 'true');
+  await openSettings(page, 'Battle');
+  await expect(page.locator('#me-menu [data-do=popups][data-v=tap]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#me-menu [data-do=popups][data-v=auto]').click();
+  await expect(page.locator('#me-menu [data-do=popups][data-v=auto]')).toHaveAttribute('aria-pressed', 'true');
   await page.reload();
   expect(await page.evaluate(() => window.UI.popWait())).toBe('auto');
 });

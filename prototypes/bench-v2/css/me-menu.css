@@ -1,32 +1,72 @@
-/* Bench v2: your menu under your picture and name in the top bar (js/app/me-menu.js, Gandalf 18 Dec 2026).
-   Profile, Animations / Look / Sound, Sign out. A nearly solid glass panel: the page under it does not show through. */
-.me-wrap { position: relative; display: flex; min-width: 0; }
-.dash-top .me-wrap { order: 1; flex: 1 1 auto; }   /* phone Lobby: your name takes the row, coins beside it */
-.dash-top button.who { min-width: 0; min-height: 44px; padding: 0 10px 0 0; border: 0; border-radius: 14px; background: none;
-  color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.dash-top button.who::after { content: ""; flex: none; width: 7px; height: 7px; margin: -4px 4px 0 2px; border: solid var(--ui-muted); border-width: 0 2px 2px 0;
+/* Bench v2: your menu under your picture (js/app/me-menu.js; design picked by Gandalf, 25 Dec 2026: project "Profile button
+   and menu options", Short list). One solid sheet, so nothing under it shows through. No borders. */
+.dash-top button.who { order: 1; flex: 0 1 auto; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 48px; margin-right: auto; padding: 0 14px 0 4px; border: 0; border-radius: 16px;
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.dash-top button.who::after { content: ""; flex: none; width: 7px; height: 7px; margin: -4px 0 0 2px; border: solid var(--ui-muted); border-width: 0 2px 2px 0;
   transform: rotate(45deg); }   /* a small arrow: there is more here */
 .dash-top button.who[aria-expanded=true]::after { transform: translateY(3px) rotate(225deg); }
-.dash-top button.who:hover b { text-decoration: underline; }
-.dash-top button.who:focus-visible { outline: 3px solid var(--brand-red); outline-offset: 3px; }
+.dash-top button.who:is(:hover, [aria-expanded=true], .here) { background: var(--ui-panel-strong); }
+/* Only your picture: the phone's page header, and a battle */
+.me-pic { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 14px; background: none; cursor: pointer; }
+.me-pic .av.av-bar, #app.desk .me-pic .av.av-bar { --a: 40px; }
+.me-pic:is(:hover, [aria-expanded=true]) { box-shadow: 0 0 20px var(--ui-panel-strong); }
+.bar .ko .me-pic { margin-left: 8px; }
+body.has-top .app-head .me-pic { display: none; }   /* desktop: it is in the top bar */
 
-.me-menu { position: absolute; z-index: 40; top: calc(100% + 10px); left: 0; width: min(340px, calc(100vw - 24px));
-  display: flex; flex-direction: column; gap: 14px; padding: 12px 14px 14px; border: 0;
-  background: var(--ui-sheet, rgba(20, 16, 28, .97)); }
-.me-item { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--ui-panel);
-  color: var(--ui-text); font: 700 15px/1 var(--font-head); text-decoration: none; text-align: left; cursor: pointer; }
+.me-menu { position: fixed; z-index: 45; top: var(--me-top); left: 12px; right: 12px; max-height: calc(100dvh - var(--me-top) - 12px); padding: 10px; border-radius: 24px;
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: none; background: #17131f;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .6); color: var(--ui-text); text-align: left; animation: me-in calc(.2s * var(--fx-k, 1)) cubic-bezier(.2, .8, .2, 1); }
+html[data-theme=light] .me-menu { background: linear-gradient(var(--ui-panel), var(--ui-panel)), var(--ui-bg-base); box-shadow: 0 16px 44px rgba(46, 34, 96, .24); }
+@keyframes me-in { from { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .me-menu { animation: none; } }
+@media (min-width: 1100px) { .me-menu { left: auto; right: var(--me-right); width: 360px; padding: 12px; } }
+
+.me-part { margin-top: 12px; }
+.me-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; border: 0; border-radius: 14px; background: none;
+  color: var(--ui-text); font: 700 15px/1.2 var(--font-head); text-align: left; text-decoration: none; overflow-wrap: anywhere; cursor: pointer; }
 .me-item:hover { background: var(--ui-panel-strong); }
-.me-item:focus-visible { outline: 3px solid var(--brand-red); outline-offset: 2px; }
-.me-set { display: flex; flex-direction: column; gap: 8px; }
-.me-set small { color: var(--ui-faint); font: 700 11px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
-.me-set .seg { flex-wrap: nowrap; }
-.me-set p { margin: 0; color: var(--ui-muted); font: 500 12.5px/1.3 var(--font-body); }
+.me-menu :is(a, button):focus-visible { outline: 3px solid var(--btn-focus); outline-offset: -3px; }
+.me-item small { margin-left: auto; color: var(--ui-muted); font: 500 14px/1 var(--font-body); white-space: nowrap; }
+.me-menu svg { flex: none; width: 12px; height: 12px; fill: none; stroke: var(--ui-muted); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.me-go { margin-left: auto; }
+.me-quiet { color: var(--ui-muted); }
+.me-back { padding-left: 10px; font-size: 18px; }
 
-/* Light: both choices are a button you can see; the chosen one is solid. */
-html[data-theme=light] .me-menu { box-shadow: 0 10px 34px rgba(46,34,96,.18); }
+.me-head { min-height: 72px; }
+.me-head span { display: grid; gap: 6px; min-width: 0; }
+.me-head b { font: 700 17px/1.1 var(--font-head); }
+.me-head small { margin: 0; }
+.av.av-me { --a: 52px; }
+.av.av-row { --a: 34px; }
+
+.me-name { min-width: 0; font-weight: 600; }
+.me-dot { flex: none; width: 9px; height: 9px; margin-left: auto; border-radius: 50%; background: #3fc950; box-shadow: 0 0 10px rgba(63, 201, 80, .7); }
+.me-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px 14px 10px; }
+
+/* ---------- Settings ---------- */
+.me-tabs { display: flex; justify-content: space-between; margin: 4px 4px 0; padding: 4px; border-radius: 16px; background: var(--ui-panel); }
+.me-tabs button { min-height: 44px; padding: 0 clamp(8px, 3vw, 13px); border: 0; border-radius: 12px; background: none; color: var(--ui-muted); font: 700 14px/1 var(--font-head); cursor: pointer; }
+.me-tabs button:hover { color: var(--ui-text); }
+.me-tabs button[aria-pressed=true] { background: var(--seg-on-bg); color: var(--seg-on-text); }
+.me-sets { display: grid; gap: 6px; padding: 12px 14px 10px; }
+.me-set { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 48px; }
+.me-set > span { font: 600 15px/1.25 var(--font-body); }
+.me-set p { flex: 1 1 100%; margin: 0 0 6px; color: var(--ui-muted); font: 500 13px/1.35 var(--font-body); }
+.me-set .seg { flex-wrap: wrap; gap: 4px; padding: 0; background: none; }
+.me-set .seg button { flex: none; min-width: 44px; min-height: 44px; padding: 0 13px; border-radius: 12px; font: 600 14px/1 var(--font-body); white-space: nowrap; }
+.me-set .seg button:not(.on):hover { color: var(--ui-text); }
+.me-set.wide { padding-top: 6px; }
+.me-set.wide .seg { width: 100%; margin-left: -4px; }
+.me-sw { flex: none; display: flex; align-items: center; width: 52px; height: 44px; padding: 0; border: 0; border-radius: 99px; background: none; cursor: pointer; }
+.me-sw i { display: flex; align-items: center; padding: 0 4px; width: 52px; box-sizing: border-box; height: 30px; border-radius: 99px; background: var(--ui-panel-strong); transition: background .15s; }
+.me-sw i::after { content: ""; display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--ui-muted); transition: transform .15s; }
+.me-sw[aria-checked=true] i { background: var(--ui-text); }
+.me-sw[aria-checked=true] i::after { background: var(--ui-bg-base); transform: translateX(22px); }
+@media (prefers-reduced-motion: reduce) { .me-sw i, .me-sw i::after { transition: none; } }
+.me-acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0; }
 
 @media (min-width: 1100px) {
-  .dash-top .me-wrap { order: 2; flex: 0 1 auto; }
-  .me-menu { left: auto; right: 0; }   /* the chip is at the right edge of the bar */
-  .dash-top button.who.here { background: var(--seg-on-bg); box-shadow: 0 0 0 6px var(--seg-on-bg); }
+  .dash-top button.who { order: 2; margin-right: 0; }
+  .dash-top button.who { background: var(--ui-panel); }
+  .me-tabs button, .me-set .seg button { min-height: 40px; }
 }
