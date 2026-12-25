@@ -60,7 +60,7 @@
   .hm-show-art { position: absolute; left: 50%; top: 50%; width: 145%; height: auto; transform: translate(-50%, -50%) scale(1.2);
     filter: blur(46px) saturate(1.7); pointer-events: none; }
   .hm-show-tint { position: absolute; inset: 0; background: rgba(12,9,24,.42); pointer-events: none; }
-  .hm-show-light { position: absolute; left: 50%; top: 52%; width: 460px; height: 460px; margin: -230px 0 0 -230px; border-radius: 50%; pointer-events: none;
+  .hm-show-light { position: absolute; left: 50%; top: 50%; width: 460px; height: 460px; margin: -230px 0 0 -230px; border-radius: 50%; pointer-events: none;
     background: radial-gradient(circle, rgba(255,255,255,.22), transparent 68%); }
   .hm-show::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 24px;
     background: linear-gradient(0deg, rgba(132,88,235,.2), rgba(132,88,235,0) 22%);
@@ -68,8 +68,7 @@
   .hm-show > * { position: relative; z-index: 1; }
   /* The picture, the tint and the light are layers behind the card: they must stay absolute, or they take up room and push the slab down. */
   .hm-show > .hm-show-art, .hm-show > .hm-show-tint, .hm-show > .hm-show-light { position: absolute; }
-  /* The title and the grade bar sit in the corners, so the slab is centred in the whole tile (not below the title). */
-  .hm-show > .hm-card-title { position: absolute; top: var(--home-pad, 24px); left: var(--home-pad, 24px); z-index: 1; }
+  /* No title here: the slab is in the middle of the tile (Gandalf, 25 Dec). The grade bar lies at the bottom, outside the flow. */
   .hm-show > .hm-grade-bar { position: absolute; left: var(--home-pad, 24px); right: var(--home-pad, 24px); bottom: var(--home-pad, 24px); z-index: 1; }
   .hm-slab { align-self: center; margin: auto 0; padding: 0; border: 0; background: none; cursor: pointer; color: inherit; border-radius: 24px; }
   /* No big glow behind the card (Gandalf, 24 Dec 2026). A grade-10 slab's frame carried a pink and blue glow (36px and
@@ -80,8 +79,8 @@
     inset 0 -14px 24px rgba(160,230,255,.14), 0 0 0 1px rgba(150,230,255,.1); }
   .hm-slab .mslab.wv { box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 calc(var(--slab-pad) * .5) rgba(255,255,255,.05); }
   .hm-slab .holo-3d { border-radius: 22px; box-shadow: 0 0 22px rgba(0,0,0,.5); }
-  /* With a grade bar the slab is a bit smaller and centred between the title and the bar, so the bar never covers it. */
-  .hm-show:has(.hm-grade-bar) { padding-top: 56px; padding-bottom: 100px; }
+  /* With a grade bar the slab is a bit smaller and centred in the room above the bar (its 64px and the edge), so the bar never covers it. */
+  .hm-show:has(.hm-grade-bar) { padding-top: 0; padding-bottom: calc(var(--home-pad, 24px) + 64px); }
   .hm-show:has(.hm-grade-bar) .hm-slab { zoom: .9; }
   .hm-grade-bar { display: flex; align-items: center; gap: 12px; min-height: 64px; box-sizing: border-box; padding: 9px 9px 9px 16px; border-radius: 18px;
     background: rgba(255,255,255,.14); color: var(--ui-text); font: 700 15px/20px var(--font-head); }
@@ -179,11 +178,9 @@
   .hm-btns .btn { flex: 1 1 auto; }
   .hm-btns .btn.hm-play { flex: 1 1 100%; padding: 0 24px; }
   .hm-show { min-height: 620px; }
-  /* The slab is drawn at 330 px; on the phone it is scaled down (zoom takes up room, so the card fits) and kept clear of the
-     title at the top and the grade bar at the bottom. */
-  .hm-show .hm-slab { zoom: .84; margin: 64px auto 76px; }
-  .hm-show:has(.hm-grade-bar) { padding-top: var(--home-pad, 24px); padding-bottom: var(--home-pad, 24px); }
-  .hm-show:has(.hm-grade-bar) .hm-slab { zoom: .84; margin-top: 56px; }
+  /* The slab is drawn at 330 px; on the phone it is scaled down (zoom takes up room, so the card fits) in the middle, like on
+     the desktop. */
+  .hm-show .hm-slab, .hm-show:has(.hm-grade-bar) .hm-slab { zoom: .84; }
   /* holo.css gives the slab touch-action: none (a finger tilts it), which stops the page scrolling under the finger.
      On the phone Home the slab is only looked at, so a swipe on it scrolls the page (pan-y, as on the profile slab). */
   .hm-show, .hm-show .slab-hl, .hm-show .holo-host, .hm-show .holo-3d, .hm-slab { touch-action: pan-y; }
