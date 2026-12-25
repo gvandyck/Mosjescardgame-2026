@@ -64,9 +64,9 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
       await expect(card.locator('.cab-cell:not(.empty)')).toHaveCount(8);
       await expect(card.locator('[data-tr=set-ronald]')).toHaveCount(1);   // the highest tiers stay
       await shot(page, 'card-' + size);
-      // no buttons in the card: both sit side by side above the slabs (Gandalf: "move all buttons to 1 place")
+      // no buttons in the card: they sit side by side above the slabs (Gandalf: "move all buttons to 1 place")
       await expect(card.getByRole('button', { name: 'All trophies' })).toHaveCount(0);
-      const both = page.locator('#screen .pf-show-hd button');
+      const both = page.locator('#screen .pf-show-hd button:not(.sc-buy)');
       await expect(both).toHaveText(['All trophies', 'Choose slabs']);
       const [a, b] = [await both.first().boundingBox(), await both.last().boundingBox()];
       expect(Math.abs(a.y - b.y)).toBeLessThan(1);
@@ -82,6 +82,30 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
       expect(await card.locator('.pf-stat b, .pf-stat small, .cab-cell, .cab-top, .pf-level, .pf-total b').evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.outerHTML.slice(0, 80)))).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });
+
+    // Gandalf, 25 Dec (his marked-up picture): the next case step moves from under the slabs to the other buttons; the leaf goes.
+    for (const [have, id, text] of [[{}, 'vitrine-6', 'Get a display case · 6 slabs'], [{ 'vitrine-6': 1 }, 'vitrine-9', '3 more slabs'], [{ 'vitrine-6': 1, 'vitrine-9': 1 }, 'vitrine-12', 'Rent a 4th column']]) {
+      test('the case step "' + text + '" sits with the other buttons, price and all', async ({ page }) => {
+        await seed(page, Object.assign({}, FLEX, { own: have }), 60);
+        const buy = page.locator('#screen .pf-show-hd .pf-acts [data-pf-buy=' + id + ']'), all = page.locator('#screen [data-tr-all]');
+        await expect(buy).toHaveCount(1);
+        await expect(page.locator('#screen [data-pf-buy]')).toHaveCount(1);   // not under the slabs too
+        await expect(page.locator('#screen .profile-page [data-coffee]')).toHaveCount(0);
+        await expect(buy).toContainText(text);
+        await expect(buy.locator('.sc-price')).toHaveText(/^\d+\.000(a week)?$/);
+        const [b, a, slabs, card] = [await buy.boundingBox(), await all.boundingBox(), await page.locator('#screen .vf, #screen .pf-show').boundingBox(), await page.locator('#screen .pf-panel').boundingBox()];
+        expect(b.height).toBe(a.height);
+        expect(b.y + b.height).toBeLessThanOrEqual(slabs.y);
+        expect(b.x).toBeGreaterThanOrEqual(card.x - 1);
+        if (mobile) expect(b.y).toBeGreaterThanOrEqual(a.y + a.height);   // its own line under the other two
+        else { expect(Math.abs(b.y - a.y)).toBeLessThan(1); expect(b.x + b.width).toBeLessThan(a.x); }
+        expect(await buy.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        if (SHOTS) { await page.locator('#screen .pf-show-hd').evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 160)); await page.waitForTimeout(700); await page.screenshot({ path: SHOTS + '/step-' + id + '-' + size + '.png' }); }
+        await buy.click();
+        await expect(page.locator('.mk-confirm')).toContainText(text + '?');
+      });
+    }
 
     test('choose a banner in Looks; it stays after a reload and friends see it; back to the playmat', async ({ page }) => {
       await seed(page, FLEX);

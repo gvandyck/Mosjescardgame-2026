@@ -1,7 +1,7 @@
 /* Bench v2: #profile (Gandalf, 6 Dec 2026: "a profile page with the estimated value of their total collection, slabs, etc.").
    Opened from your menu in the top bar. Numbers from js/app/profile-worth.js; nothing invented.
    Since 24 Dec 2026 one card on top (js/app/profile-panel.js): your banner, picture, name, level, worth, numbers and trophies;
-   then your slabs and the next case step. No "Most valuable" list (Gandalf: "we already have the display case").
+   then your slabs, with every button above them. No "Most valuable" list (Gandalf: "we already have the display case").
    Looks: css/screens/profile.css. */
 (function (global, Shell, Save) {
   'use strict';
@@ -51,10 +51,9 @@
     return mine(me).map((s) => ({ s, v: W.slab(s) })).sort((a, b) => b.v - a.v).slice(0, 3);
   }
 
-  /* The order is the same for you and a friend: the card, the slabs, the next case step. */
+  /* The order is the same for you and a friend: the card, the slabs, the rented column's card. */
   const page = (cls, bar, panel) => '<div class="shell-page profile-page ' + cls + '">' + bar + panel +
-    '<div class="sc-slot" data-sc="case"></div><div class="sc-slot" data-sc="more"></div>' +
-    (cls === 'own' && global.MosjesCoffee ? global.MosjesCoffee.row('profile') : '') + '</div>';   // Buy me a spliff, on your own Profile (js/app/coffee.js)
+    '<div class="sc-slot" data-sc="case"></div><div class="sc-slot" data-sc="more"></div></div>';
 
   function render(el) {
     const p = Save.current(), me = Save.me(), w = global.MosjesWorth.of(me);

@@ -55,11 +55,9 @@ button.vf-hole { cursor: pointer; }
   .vf.c4 .mslab-label .sl-grade { min-width: 0; padding-left: .4em; }
 }
 
-/* The next step: "Get a display case · 25.000". */
-.sc-buy { appearance: none; border: 0; width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px;
-  border-radius: 14px; background: var(--btn-2-bg); color: var(--btn-2-text); font: 700 14px/1.25 var(--font-body); text-align: left; cursor: pointer; }
-.sc-buy:disabled { cursor: default; color: var(--btn-off-text); background: var(--btn-off-bg); }
-.sc-buy:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }
+/* The next step, "3 more slabs 100.000": a .btn in the row above the slabs (case-ui.js head). On a phone it has its own line. */
+.sc-buy { gap: 12px; white-space: nowrap; }
+@media (max-width: 700px) { .pf-acts { flex-wrap: wrap; } .pf-acts .sc-buy { order: 1; flex: 1 0 100%; justify-content: space-between; } }
 .sc-price { display: inline-flex; align-items: center; gap: .3em; font: 800 1.1em/1 var(--font-head); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sc-price svg, .profile-page .sc-price svg { width: 1em; height: 1em; flex: none; }
 .sc-price small { font: 700 .72em/1 var(--font-body); opacity: .75; }

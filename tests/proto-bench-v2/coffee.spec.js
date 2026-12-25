@@ -1,5 +1,5 @@
 // Bench v2 "Buy me a spliff" (Gandalf, 22 Dec 2026; was "Buy me a coffee" with a costs bar). Only the leaf (no words), in
-// the top bar and on your Profile; nothing on Home. PayPal.me with €4,20 filled in. Hidden while the PayPal.me name
+// the top bar; nothing on Home, and since 25 Dec nothing at the bottom of your Profile. PayPal.me with €4,20 filled in. Hidden while the PayPal.me name
 // in js/app/coffee.js is empty. Nothing in the top bar overlaps or wraps, at 1920x1080 and on a 390 px phone.
 // Run: npx playwright test -c tests/proto-bench-v2/playwright.config.cjs coffee
 import { test, expect } from '@playwright/test';
@@ -45,7 +45,7 @@ async function checkButton(b) {
 test.describe('desktop 1920x1080', () => {
   test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
 
-  test('The leaf is in the top bar and on the Profile, not on Home, no words, no bar', async ({ page }) => {
+  test('The leaf is only in the top bar, not on Home or the Profile, no words, no bar', async ({ page }) => {
     const errors = await seeded(page, 'test-spliff');
     const top = page.locator('.dash-top a[data-coffee=top]');
     await expect(top).toBeVisible();
@@ -62,12 +62,8 @@ test.describe('desktop 1920x1080', () => {
 
     await show(page, 'profile');
     await expect(page.locator('.dash-top a[data-coffee=top]')).toBeVisible();
-    const prof = page.locator('#screen a[data-coffee=profile]');
-    await prof.scrollIntoViewIfNeeded();
-    await expect(prof).toBeVisible();
-    await checkButton(prof);
     // Other screens: only the one in the top bar
-    for (const r of ['collection', 'store', 'market']) {
+    for (const r of ['profile', 'collection', 'store', 'market']) {
       await show(page, r);
       await expect(buttons(page), r).toHaveCount(1);
       expect(await topBarClash(page), r).toEqual([]);
@@ -94,7 +90,7 @@ test.describe('desktop 1920x1080', () => {
   });
 });
 
-test('Phone 390 px: just the cup in the top bar and on the Profile, nothing on Home', async ({ page }) => {
+test('Phone 390 px: just the leaf in the top bar, nothing on Home or the Profile', async ({ page }) => {
   const errors = await seeded(page, 'test-spliff');
   const top = page.locator('.dash-top a[data-coffee=top]');
   await expect(top).toBeVisible();
@@ -105,9 +101,7 @@ test('Phone 390 px: just the cup in the top bar and on the Profile, nothing on H
   await expect(page.locator('#screen [data-coffee-box=home]')).toHaveCount(0);
   if (SHOTS) await page.screenshot({ path: SHOTS + '/spliff-390-home.png' });
   await show(page, 'profile');
-  const prof = page.locator('#screen a[data-coffee=profile]');
-  await prof.scrollIntoViewIfNeeded();
-  await expect(prof).toBeVisible();
-  await checkButton(prof);
+  await expect(page.locator('#screen .profile-page')).toBeVisible();
+  await expect(page.locator('#screen .profile-page [data-coffee]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

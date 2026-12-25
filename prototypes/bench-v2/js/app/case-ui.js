@@ -63,11 +63,12 @@
     const locked = st.blocked === 'level';
     const price = locked ? '<span class="sc-lock">From level ' + st.minLevel + '</span>'
       : '<span class="sc-price">' + coin() + num(st.rent || st.price) + (st.rent ? '<small>a week</small>' : '') + '</span>';
-    return '<button class="sc-buy" data-pf-buy="' + id + '"' + (locked ? ' disabled' : '') + '><span>' + SELL[id][0] + '</span>' + price + '</button>';
+    return '<button class="btn sc-buy" data-pf-buy="' + id + '"' + (locked ? ' disabled' : '') + '><span>' + SELL[id][0] + '</span>' + price + '</button>';
   }
 
-  /* All buttons of the page in one row above the slabs (Gandalf, 24 Dec 2026: "move all buttons to 1 place"). */
-  const head = (title, choose) => '<div class="pf-show-hd"><small>' + title + '</small><span class="pf-acts"><button class="btn" data-tr-all>All trophies</button>' +
+  /* All buttons of the page in one row above the slabs (Gandalf, 24 Dec 2026: "move all buttons to 1 place"); buy = the next
+     case step ("3 more slabs"), in the same row since 25 Dec. */
+  const head = (title, choose, buy) => '<div class="pf-show-hd"><small>' + title + '</small><span class="pf-acts">' + (buy || '') + '<button class="btn" data-tr-all>All trophies</button>' +
     (choose ? '<button class="btn" data-pf="pick">Choose slabs</button>' : '') + '</span></div>';
 
   function own(me) {
@@ -78,9 +79,9 @@
     if (picking && have) return [picker(me, slots), ''];
     const list = g.MosjesVitrine.list(me, g.MosjesWorth.slab), tap = (s) => 'data-pf-slab="' + esc(s.id) + '"';
     const gone = !Shop().rented(me, RENTED) && rent;   // "Rent again" is on the card then
-    return [head(g.MosjesVitrine.picks(me).length ? 'Your showcase' : 'Your most valuable slabs', have) +
+    return [head(g.MosjesVitrine.picks(me).length ? 'Your showcase' : 'Your most valuable slabs', have, gone ? '' : buyButton(me, slots)) +
       (slots === 3 ? row(list, tap, g.MosjesWorth.slabNow, 'Your showcase slabs') : frame(list, slots, { own: true, rented: Shop().rented(me, RENTED), attr: tap, aria: 'Your display case' })),
-      rent + (gone ? '' : buyButton(me, slots))];
+      rent];
   }
 
   async function buy(id, redraw) {
@@ -96,7 +97,7 @@
     redraw();
   }
 
-  /* more: where the next step goes ("Get a display case", the rented column's card); without it, under the slabs. */
+  /* more: where the rented column's card goes; without it, under the slabs. */
   function mount(slot, redraw, more) {
     if (!slot || !S() || !Shop()) return;
     if (g.MosjesFlexRun && g.MosjesFlexRun.tick()) { redraw(); return; }   // rent that came due is settled first

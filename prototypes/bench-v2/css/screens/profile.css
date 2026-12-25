@@ -134,11 +134,11 @@ button.pf-level { cursor: pointer; }
 .pf-acts { display: flex; flex: none; gap: 8px; }
 @media (max-width: 700px) {   /* a phone: the title on its own line, the buttons share the next one */
   .pf-show-hd:has(.pf-acts) { flex-wrap: wrap; padding: 0; }
-  .pf-show-hd:has(.pf-acts) small { flex: 1 0 100%; padding: 0 4px; }
+  .pf-show-hd:has(.pf-acts) > small { flex: 1 0 100%; padding: 0 4px; }
   .pf-acts { flex: 1; }
   .pf-acts .btn { flex: 1; }
 }
-.pf-show-hd small { color: var(--ui-faint); font: 700 11px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
+.pf-show-hd > small { color: var(--ui-faint); font: 700 11px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
 .pf-pick { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .pf-pick-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .pf-pick-hd h3 { margin: 0; font: 800 17px/1.2 var(--font-head); }

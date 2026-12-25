@@ -1,7 +1,7 @@
 /* Bench v2: the "Buy me a spliff" button (Gandalf, 22 Dec 2026: "instead of doing the bar and coffee, can we make it 'buy me
    a spliff' with a weed emoji? and the pay will be 4,20"). It was "Buy me a coffee" with a running-costs bar (21 Dec); the
    bar is gone (js/app/coffee-fund.js is no longer loaded). The file keeps its old name, like the Fuzzy finish kept "dubbel".
-   One small button, just the leaf: the top bar (top-bar.js) and your own Profile (profile.js). It opens Gandalf's PayPal.me
+   One small button, just the leaf, in the top bar (top-bar.js); it left the Profile on 25 Dec. It opens Gandalf's PayPal.me
    page in a new tab with €4,20 already filled in (PayPal.me/<name>/4.20EUR).
    The link lives HERE only: while PAYPAL is empty the button is shown nowhere.
    Looks: css/coffee.css. Test: tests/proto-bench-v2/coffee.spec.js. */
@@ -20,17 +20,15 @@
       const name = String(api.PAYPAL || '').trim();
       return /^[A-Za-z0-9_-]{1,40}$/.test(name) ? 'https://paypal.me/' + name + '/' + api.AMOUNT + 'EUR' : '';
     },
-    /* where: 'top' (the top bar) or 'profile'. Same button everywhere. */
+    /* where: 'top' (the top bar). */
     html(where) {
       const url = api.link();
       if (!url) return '';
       const esc = global.Shell ? global.Shell.esc : (s) => s;
       const btn = '<a class="btn small coffee" data-coffee="' + esc(where) + '" href="' + esc(url) + '" target="_blank" rel="noopener" aria-label="' +
         api.LABEL + '" title="' + api.LABEL + ' (€4,20)"><span class="coffee-cup" aria-hidden="true">🌿</span></a>';
-      return where === 'top' ? '<span class="coffee-box top" data-coffee-box="top">' + btn + '</span>'
-        : '<div class="coffee-box coffee-row" data-coffee-box="' + esc(where) + '">' + btn + '</div>';
+      return '<span class="coffee-box top" data-coffee-box="top">' + btn + '</span>';
     }
   };
-  api.row = (where) => api.html(where);
   global.MosjesCoffee = api;
 })(window);
