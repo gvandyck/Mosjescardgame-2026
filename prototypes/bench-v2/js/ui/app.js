@@ -139,6 +139,7 @@
       else if (q.type === 'promote') UI.promoteSheet();
       else if (q.type === 'react') UI.reactSheet();
       else if (q.type === 'reroll') UI.rerollSheet();
+      else if (q.type === 'double') UI.doubleSheet();
       else if (q.type === 'choose') UI.chooseSheet();
     }
   };

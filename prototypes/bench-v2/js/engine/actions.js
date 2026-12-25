@@ -142,6 +142,7 @@
   H.attack = function (s, a) { E.declareAttack(s, a); };
   H.respond = function (s, a) { E.respond(s, a); };
   H.reroll = function (s, a) { E.reroll(s, a); };
+  H.double = function (s, a) { head(s, 'double'); E.double(s, a); };
   H.choose = function (s, a) { E.choose(s, a); };
 
   H.endTurn = function (s) {

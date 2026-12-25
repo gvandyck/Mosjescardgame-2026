@@ -40,6 +40,7 @@ for (let g = 0; g < games; g++) {
       if (a.type === 'respond' && a.use) plays[a.use] = (plays[a.use] || 0) + 1;
       const k = a.type === 'attack' ? 'atk:' + E.def(s.players[s.current].active).attacks[a.index].name
         : a.type === 'ability' ? 'ability:' + (a.uid ? E.findMos(s, a.uid).mos.id : 'youri') : a.type === 'reroll' && a.die !== null ? 'dj-reroll'
+        : a.type === 'double' ? (a.roll ? 'double-roll' : 'double-stop')
         : a.type === 'place' ? 'place:' + E.handCard(s.players[E.actor(s)], a.uid).id : a.type === 'attach' ? 'attach:' + E.handCard(s.players[E.actor(s)], a.uid).id : null;
       if (k && (k.indexOf('attach:energy-') < 0)) plays[k] = (plays[k] || 0) + 1;
       s = E.apply(s, a);

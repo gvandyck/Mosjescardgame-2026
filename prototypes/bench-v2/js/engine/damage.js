@@ -5,7 +5,7 @@
   /* Attacks that roll dice: n dice, a hit is need+. per = damage per hit (Hocus Pocus, Stepchart) on top of base. */
   E.ATTACK_DICE = {
     'Hocus Pocus': { n: 3, need: 4, per: 30 }, 'Stepchart': { n: 3, need: 4, per: 30 },
-    'Full Combo': { combo: 5, n: 5, need: 4, per: 20, base: 20 }, 'Over Alle Daken': { n: 1, need: 4 }, 'Dubbel of Niks': { n: 1, need: 4 }, 'Scroll Gokken': { n: 1, need: 4 },
+    'Full Combo': { combo: 5, n: 5, need: 4, per: 20, base: 20 }, 'Over Alle Daken': { n: 1, need: 4 }, 'Dubbel of Niks': { n: 1, need: 4, double: 2 }, 'Scroll Gokken': { n: 1, need: 4 },
     'Wild Card': { n: 3, need: 4, per: 30 }, 'God Pack': { n: 3, need: 4, per: 30, base: 20, reveal: true },   // God Pack: shows cards, no dice (sets-attacks.js)
     'Drop de Beat': { n: 3, need: 4, atLeast: 2, big: 90, small: 10 }   // DJ 80/20 (Gandalf 19 Dec 2026): 2+ hits = 90, otherwise 10
   };
@@ -42,6 +42,11 @@
   E.calcAttack = function (s, att, def, atkIndex, opts) {
     opts = opts || {};
     const atk = E.def(att).attacks[atkIndex], dice = E.diceOf(att, atk);
+    /* Dubbel of Niks: opts.doubled = how often its damage doubled, -1 = a miss. Not known yet: from stopping right away to every double. */
+    if (dice && dice.double && opts.doubled === undefined) {
+      const lo = calc(s, att, def, atkIndex, 0, Object.assign({}, opts, { doubled: 0 })), hi = calc(s, att, def, atkIndex, 0, Object.assign({}, opts, { doubled: dice.double }));
+      return Object.assign(lo, { total: null, range: [lo.total, hi.total], canKo: hi.ko });
+    }
     const rolls = dice && (dice.per || dice.atLeast);
     if (rolls && (opts.hits === undefined || opts.hits === null)) {
       const six = E.sixes(s, att, dice);
@@ -57,10 +62,11 @@
     const ad = E.def(att), dd = E.def(def), atk = ad.attacks[atkIndex], dice = E.diceOf(att, atk);
     const hp = E.hpLeft(def);
     if (atk.damage === undefined) return { total: 0, parts: [[atk.name, 0]], ko: false, canKo: false, hpLeft: hp, noDamage: true };
+    if (opts.doubled < 0) return { total: 0, back: 0, parts: [[atk.name + ' (a miss)', 0]], ko: false, canKo: false, hpLeft: hp };   // boosts are lost too
     const parts = [];
-    const first = dice && dice.per ? (dice.base || 0) + hits * dice.per : dice && dice.atLeast ? (hits >= dice.atLeast ? dice.big : dice.small) : base(atk);
+    const first = opts.doubled ? base(atk) * Math.pow(2, opts.doubled) : dice && dice.per ? (dice.base || 0) + hits * dice.per : dice && dice.atLeast ? (hits >= dice.atLeast ? dice.big : dice.small) : base(atk);
     const rolled = opts.hits !== undefined && opts.hits !== null;   // a real roll, not a preview: say how many hit
-    parts.push([dice && dice.atLeast && rolled ? atk.name + ' (' + hits + '× ' + dice.need + '+)' : atk.name, first]);
+    parts.push([dice && dice.atLeast && rolled ? atk.name + ' (' + hits + '× ' + dice.need + '+)' : atk.name + (opts.doubled ? ' (doubled' + (opts.doubled > 1 ? ' twice)' : ')') : ''), first]);
     let plus = 0, minus = 0;
     const add = (label, n) => { parts.push([label, n]); plus += n; };
     const sub = (label, n) => { parts.push([label, -n]); minus += n; };

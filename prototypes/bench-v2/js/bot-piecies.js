@@ -18,7 +18,7 @@
   B.dosisGain = function (s, p, att) {
     const act = s.players[p].active, def = s.players[E.other(p)].active;
     const d = E.diceOf(act, att.atk);
-    if (!d.per && !d.atLeast) return 20;   // Scroll Gokken, Over Alle Daken: a sure hit is worth a spare Energy
+    if (!d.per && !d.atLeast && !d.double) return 20;   // Scroll Gokken, Over Alle Daken: a sure hit is worth a spare Energy
     const sure = Object.assign({}, s, { players: s.players.map((pl, i) => (i === p ? Object.assign({}, pl, { dosisOn: s.turn }) : pl)) });
     const v = (st) => { const o = B.outlook(st, p, act, def, att.index); return o.dmg + 60 * o.ko; };
     return v(sure) - v(s);

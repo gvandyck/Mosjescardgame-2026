@@ -19,6 +19,15 @@
 
   const atkOf = (s, f) => E.def(s.players[s.current].active).attacks[f.index];
 
+  /* The dice of an attack, with what makes some of them count as a 6. */
+  E.rollAttack = function (s, f, atk, dice) {
+    const pl = s.players[s.current];
+    f.sixes = E.sixes(s, pl.active, dice);
+    if (pl.dosisOn === s.turn && !dice.combo) { pl.dosisOn = -1; E.log(s, 'Dubbele Dosis: every die of ' + atk.name + ' counts as a 6.', { p: s.current }); }
+    else if (f.sixes) E.log(s, 'Draaitafels: 1 die counts as a 6.', { p: s.current });
+    E.rollDice(s, dice.n, dice.need, atk.name, dice.combo);
+  };
+
   E.ATTACK_STEPS = {
     trigger(s, f) {
       f.stage = 'roll';
@@ -29,17 +38,14 @@
       const atk = atkOf(s, f), dice = E.diceOf(s.players[s.current].active, atk);
       if (!dice) return;
       if (dice.reveal) { E.revealTop(s, f, atk); return; }   // God Pack (sets-attacks.js)
-      const pl = s.players[s.current];
-      f.sixes = E.sixes(s, pl.active, dice);
-      if (pl.dosisOn === s.turn && !dice.combo) { pl.dosisOn = -1; E.log(s, 'Dubbele Dosis: every die of ' + atk.name + ' counts as a 6.', { p: s.current }); }
-      else if (f.sixes) E.log(s, 'Draaitafels: 1 die counts as a 6.', { p: s.current });
-      E.rollDice(s, dice.n, dice.need, atk.name, dice.combo);
+      if (dice.double) { f.doubled = 0; E.askDouble(s, f); return; }   // Dubbel of Niks (attack-2.js)
+      E.rollAttack(s, f, atk, dice);
     },
     damage(s, f) {
       f.stage = 'apply';
       const p = s.current, att = s.players[p].active, def = s.players[E.other(p)].active;
       if (!att || !def) { f.calc = null; return; }
-      f.calc = E.calcAttack(s, att, def, f.index, { hits: E.hits(f), protector: f.protector, minus: f.minus });
+      f.calc = E.calcAttack(s, att, def, f.index, { hits: E.hits(f), doubled: f.doubled, protector: f.protector, minus: f.minus });
       if (!f.calc.noDamage && f.calc.total > 0 && f.calc.total >= E.hpLeft(def)) E.offerReact(s, E.other(p), 'lethal', {});
     },
     apply(s, f) {
@@ -101,9 +107,6 @@
         break;
       }
       case 'Scroll Gokken': if (hit) { att.nextBoost = { turn: s.turn + 2, n: 30 }; E.log(s, 'Scroll Gokken: ' + E.nm(att) + "'s attacks do +30 next turn.", { p }); } break;
-      case 'Dubbel of Niks':
-        if (hit && def) E.FX.energyStrip(s, p, def, null, 'Dubbel of Niks');
-        break;
       case 'Bluf':
         if (opp.hand.length) { f.stage = 'look'; E.ask(s, p, 'look', { show: opp.hand.map((c) => c.uid), from: 'oppHand', optional: true }); }
         E.log(s, pl.name + ' looks at ' + opp.name + "'s hand.", { p });

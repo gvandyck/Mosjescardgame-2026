@@ -46,7 +46,7 @@
     }
     /* A card or attack with result rows: show them, mark the one the die shows now. */
     const rows = rowsOf(src.text);
-    const d = (f.sixes ? 6 : f.dice[0]);
+    const d = (f.sixes ? 6 : E.dieAs(f.shady, f.dice[0]));
     if (one && rows.length) {
       const cur = rows.find((r) => d >= r.from && d <= r.to);
       if (rows.length > 1) {

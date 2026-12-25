@@ -28,7 +28,7 @@
       case 'ability': { const f = action.uid && E.findMos(prev, action.uid); return f ? f.mos : 'youri-speedrunner'; }
       case 'reroll': return (prev.queue[0] && prev.queue[0].src) || 'dj-8020';
       case 'choose': { const f = prev.flow; return f && f.card ? f.card : f && f.kind === 'attack' ? prev.players[prev.current].active : null; }
-      case 'attack': case 'retreat': return pl.active || null;
+      case 'attack': case 'retreat': case 'double': return pl.active || null;
       case 'promote': return pl.bench.find((b) => b.uid === action.uid) || null;
       case 'respond': {
         if (action.use) { const r = E.reactInfo(prev); return r && (action.use === true ? r.card : action.use); }

@@ -15,11 +15,13 @@
   const SELF = { 'Charge!': 10, 'Tot De Ochtend': 10 };
   const COSTLY = ['Vol Gas', 'Lichten Uit', 'Hoogste Level', 'Bossen'];   // these discard 1 Energy
   const FACT = [1, 1, 2, 6, 24, 120];
+  /* The chance that 1 die is a hit, with Shady Dice (a 3 counts as a 4). */
+  const hitChance = (s, p, need) => Math.min(1, (7 - need + (need === 4 && E.shadyDice(s, p) ? 1 : 0)) / 6);
   /* The chance of exactly h hits, for h = 0..n. Full Combo rolls on until a miss; God Pack turns over cards (the share in your own list). */
   function hitChances(s, p, m, atk) {
     const d = E.diceOf(m, atk), pl = s.players[p];
-    if (d.combo) return [0, 1, 2, 3, 4, 5].map((h) => Math.pow(0.5, h) * (h < 5 ? 0.5 : 1));
-    let q = Math.min(1, (7 - d.need) / 6);
+    if (d.combo) { const g = hitChance(s, p, 4); return [0, 1, 2, 3, 4, 5].map((h) => Math.pow(g, h) * (h < 5 ? 1 - g : 1)); }
+    let q = hitChance(s, p, d.need);
     if (d.reveal) q = pl.deck.filter((c) => isMosje(c) || (isEnergy(c) && E.def(c).energy === 'special')).length / Math.max(1, pl.deck.length);
     const out = Array(d.n + 1).fill(0), six = E.sixes(s, m, d);   // six: dice that count as a 6 (Draaitafels, Dubbele Dosis)
     out.forEach((_, h) => { out[Math.min(d.n, h + six)] += FACT[d.n] / FACT[h] / FACT[d.n - h] * Math.pow(q, h) * Math.pow(1 - q, d.n - h); });
@@ -29,12 +31,30 @@
   function outlook(s, p, att, def, index) {
     const atk = E.def(att).attacks[index], c = E.calcAttack(s, att, def, index), left = hpLeft(def);
     if (c.total !== null) return { dmg: Math.min(left, c.total), ko: c.ko ? 1 : 0 };
+    if (E.diceOf(att, atk).double) return gamble(s, p, att, def, index, 0).best;
     return hitChances(s, p, att, atk).reduce((o, q, h) => {
       const r = E.calcAttack(s, att, def, index, { hits: h });
       return { dmg: o.dmg + q * Math.min(left, r.total), ko: o.ko + (r.ko ? q : 0) };
     }, { dmg: 0, ko: 0 });
   }
   B.outlook = outlook;
+  /* Dubbel of Niks after `done` hits: { stop, roll, best }, each { dmg, ko }. roll is null when there is nothing left to roll.
+     The next roll counts Dubbele Dosis, and the second chance of DJ 80/20 or your own Lucky Cóin. */
+  function gamble(s, p, att, def, index, done, later) {
+    const d = E.diceOf(att, E.def(att).attacks[index]), left = hpLeft(def), pl = s.players[p], f = s.flow || {};
+    const c = E.calcAttack(s, att, def, index, { doubled: done, minus: f.minus, protector: f.protector }), stop = { dmg: Math.min(left, c.total), ko: c.ko ? 1 : 0 };
+    if (done >= d.double) return { stop, roll: null, best: stop };
+    const again = later ? 0 : (E.mosjesOf(pl).some((m) => m.id === 'dj-8020' && m.abilityOn !== s.turn) ? 1 : 0) + (pl.hand.some((x) => x.id === 'lucky-coin') ? 1 : 0);
+    const q = !later && E.sixes(s, att, d) ? 1 : 1 - Math.pow(1 - hitChance(s, p, d.need), 1 + again);
+    const next = gamble(s, p, att, def, index, done + 1, true).best, roll = { dmg: q * next.dmg, ko: q * next.ko };
+    return { stop, roll, best: gain(roll) > gain(stop) ? roll : stop };
+  }
+  const gain = (o) => o.dmg + KO * o.ko;
+  /* Roll (again) for double or nothing? */
+  B.rollDouble = function (s, p) {
+    const f = s.flow, g = gamble(s, p, s.players[p].active, s.players[E.other(p)].active, f.index, f.doubled);
+    return !!g.roll && gain(g.roll) > gain(g.stop);
+  };
   /* ¡Olé!: their Active can't attack next turn. Worth the damage that saves; half when they can switch to a Mosje that attacks. */
   function oleSaves(s, p, m) {
     const opp = s.players[E.other(p)], a = opp.active;

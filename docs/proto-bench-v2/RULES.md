@@ -50,6 +50,8 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - Damage goes on as counters in steps of 10. A Mosje is **Knocked Out** when its damage ≥ its HP.
 - **Order of maths for an attack:** printed damage → + attacker boosts (Te Hard Gaan, Gym, Alyssa) → + Weakness → − defender reductions (Michelle, Bowie & Stormey, The Protector) → minimum 0.
 - **Weakness:** Physical beats Digital, Digital beats Creative, Creative beats Physical. If the attacker's type beats the defender's type: **+20**.
+- **Dubbel of Niks** (Jeffrey, The Silent Gambler, 25 Dec 2026): only the printed 30 doubles (60, then 120); boosts and Weakness are added after. A miss does 0, boosts included. Dubbele Dosis makes the first of its rolls a sure hit.
+- **Shady Dice** (the same Jeffrey, Active or on de Bank): a 3 counts as a 4 on every die that player rolls.
 - Damage that a card **puts on** a Mosje (Kleine Taks, Binti Brandt's bench damage, Te Hard Gaan's self-damage) is not an attack: no Weakness, no reductions.
 - **Knock Out:** the Mosje goes to the attacker's Knock Out row; its Energy and tools go to its owner's discard pile. The owner moves a benched Mosje up to Active right away (their choice). No Mosje to move up = they lose.
 

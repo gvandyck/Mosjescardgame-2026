@@ -244,6 +244,11 @@ html[data-anim=off] #popup .popup { animation: none; }
 .rr-sheet .rr-btns { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
 .rr-sheet .rr-btns .btn { width: 100%; white-space: normal; }
 @media (prefers-reduced-motion: reduce) { .rr-sheet .die { transition: none; } }
+/* Double or nothing (Dubbel of Niks, 25 Dec 2026): the same pop-up, the damage in place of the dice. */
+.rr-sheet .dn-now { margin: 20px 0 14px; font: 800 72px/1 var(--font-head); color: var(--ui-text); }
+.rr-sheet .dn-now small { margin-left: 10px; font: 800 15px/1 var(--font-head); color: var(--ui-muted); }
+.rr-sheet .rr-btns.dn { grid-template-columns: 1fr 1fr; }
+.rr-sheet .rr-btns.dn .btn { padding-inline: 8px; white-space: nowrap; }
 .pickbtn.dim { opacity: .45; }
 .pickbtn .btn.small { display: block; margin: 6px auto 0; }
 

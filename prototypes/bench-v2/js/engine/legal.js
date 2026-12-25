@@ -2,7 +2,7 @@
 (function (E) {
   'use strict';
 
-  /* Who has to act: the head of the queue (choose Active, promote, react, choose, reroll), else the current player. */
+  /* Who has to act: the head of the queue (choose Active, promote, react, choose, reroll, double), else the current player. */
   E.actor = (s) => (s.queue.length ? s.queue[0].player : s.current);
   E.inMain = (s, p) => s.phase === 'main' && !s.queue.length && !s.flow && s.current === p;
   /* Why p can't act now (19 Dec 2026: "Not your turn" showed on your own turn while a reroll pop-up was open). */

@@ -2,7 +2,7 @@
 
 **One row per effect in the live game.** Every card, attack and ability that does the same thing is listed on the same row, so we can see which cards share an effect and code each effect once.
 
-- Up to date with the live cards since the kits of 24 Dec 2026: 149 cards, 42 effects. The old text of every changed card: `kits-24-dec-old-cards.json`.
+- Up to date with the live cards since the kits of 24 Dec 2026: 149 cards, 44 effects. The old text of every changed card: `kits-24-dec-old-cards.json`.
 - It has the same shape as the older list for the Obby 2.0 game, `docs/obby-2.0/effect-library.md`. That one is about MP and Quests and does not fit Bench v2. The Bench Wording List of 1 Dec is not in the repository.
 - The column "Waiting" names the new cards of `KITS-PLAN-24-dec-2026.md` that are not built (Gandalf, 24 Dec: no new cards this round).
 
@@ -42,7 +42,9 @@
 
 | Effect | Wording | Cards in the live game | Count | Waiting | Coded in today | Note |
 |---|---|---|---|---|---|---|
-| `GAMBLE` | Roll 1 die. a–b: … c–d: … | **Piecie:** Kan het?!, Dobbeltje, Straffoe, Boosterpekkie<br>**Attack:** Scroll Gokken, Over Alle Daken, Dubbel of Niks<br>**Ability:** Tuk, The Healing Spirit, Jisca, The Maestro, Dikke Beat Maken<br>**Over 3 turns:** Larry, Grammetje Pieter | 12 |  | attack.js, damage.js, legal.js, piecies-3.js, piecies.js, sets-abilities.js, sets-piecies.js, sets-snelle.js, setup.js, substance-ticks.js | One layout for every roll: ranges first, result after the colon. The results are other effects from this list. |
+| `GAMBLE` | Roll 1 die. a–b: … c–d: … | **Piecie:** Kan het?!, Dobbeltje, Straffoe, Boosterpekkie<br>**Attack:** Scroll Gokken, Over Alle Daken<br>**Ability:** Tuk, The Healing Spirit, Jisca, The Maestro, Dikke Beat Maken<br>**Over 3 turns:** Larry, Grammetje Pieter | 11 |  | attack.js, damage.js, legal.js, piecies-3.js, piecies.js, sets-abilities.js, sets-piecies.js, sets-snelle.js, setup.js, substance-ticks.js | One layout for every roll: ranges first, result after the colon. The results are other effects from this list. |
+| `DOUBLE_OR_NOTHING` | You may roll 1 die, up to 2 times. 4+: double this damage. 3 or lower: this attack does 0 and you stop. | **Attack:** Dubbel of Niks | 1 |  | attack-2.js, damage.js | Gandalf, 25 Dec 2026. Only the printed damage doubles; boosts go on top. |
+| `DIE_AS` | Each 3 you roll counts as a 4. | **Ability:** Jeffrey, The Silent Gambler (Shady Dice) | 1 |  | react.js (E.shadyDice) | Gandalf, 25 Dec 2026. All your dice, also while he is on de Bank. Two of him do the same as one. |
 | `DICE_ATTACK` | Roll N dice. X damage for each 4+. | **For each 4+:** Hocus Pocus, Wild Card, Stepchart (Chris, The Beatmaker)<br>**All or nothing:** Drop de Beat<br>**Keep rolling:** Full Combo | 5 |  | attack-2.js, damage.js, piecies-4.js, react.js, sets-attacks.js, sets-piecies.js | Hocus Pocus, Wild Card and Stepchart are the same attack on three Mosjes (30 for each 4+ since the kits). |
 | `REROLL` | Roll 1 of those dice again. | **Ability:** DJ 80/20, The Lucky Mixer<br>**Snelle:** Lucky Cóin | 2 |  | piecies-2.js, react.js, sets-snelle.js |  |
 | `REROLL_OPP` | They roll all of them again. | **Snelle:** Je Weet Niet | 1 |  | react.js |  |
@@ -66,7 +68,7 @@
 |---|---|---|---|---|---|---|
 | `ENERGY_BACK` | Attach 1 Basic Energy from your discard pile to [target]. | **Attack:** Aloha Tech Support, Grinden<br>**Tool:** Tezloezoe<br>**When attached:** Late Night clicks | 4 |  | effects-lib.js (FX.energyBack) |  |
 | `ENERGY_DROP` | Discard 1 Energy from this Mosje. (a price) | **Attack:** Lichten Uit, Vol Gas, Bossen, Hoogste Level<br>**Switched off for a Jeffrey:** Autoclicker (tool) | 5 |  | attack.js, piecies-4.js | The "big hit, expensive price" pattern. |
-| `ENERGY_STRIP` | Discard 1 Energy from your opponent’s Active. | **Attack:** Dubbel of Niks<br>**Piecie:** Bong Hit Demolition (or destroy a tool) | 2 |  | effects-lib.js (FX.energyStrip) |  |
+| `ENERGY_STRIP` | Discard 1 Energy from your opponent’s Active. | **Piecie:** Bong Hit Demolition (or destroy a tool) | 1 |  | effects-lib.js (FX.energyStrip) |  |
 | `ENERGY_DOUBLE` | This counts as 2 Energy. | **Special Energy:** Turblow | 1 |  | costs.js (E.energyN) | New on 24 Dec. Still only pays the "any" part of a cost. |
 | `COST_DOWN` | … costs X less. / … costs 0. | **Retreat:** Hawaiishirt, Grip-schoenen, Gekke Vogels, Arcade<br>**Tools:** Jeffrey, The Strongman (ability)<br>**Snelle:** Blensen! | 6 |  | legal.js, piecies-2.js, react.js, sets-snelle.js, sets.js |  |
 

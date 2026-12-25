@@ -119,14 +119,12 @@ describe('New Mosjes', () => {
     const auto = attack(board({ active: mos('flightsim-coert', ['D', 'D', 'D'], 10), bench: [mos('youri-speedrunner', [], 40)] }, { active: mos('jeffrey-strongman') }), 0);
     expect(auto.players[0].bench[0].damage).toBe(20);   // no pick: the most hurt one
   });
-  it('Jeffrey, The Silent Gambler: Bluf shows their hand; Dubbel of Niks on a 4+ discards their Energy', () => {
+  it('Jeffrey, The Silent Gambler: Bluf shows their hand (Dubbel of Niks: kits/049)', () => {
     let s = attack(board({ active: mos('jeffrey-silent-gambler', ['C']) }, { active: mos('jeffrey-strongman'), hand: ['gym', 'kleine-taks'] }), 0);
     expect(s.queue[0]).toMatchObject({ type: 'choose', kind: 'look', player: 0 });
     expect(s.queue[0].show).toHaveLength(2);
     s = E.apply(s, { type: 'choose', uid: null });
     expect(s.current).toBe(1);
-    const d = withDice([4], () => attack(board({ active: mos('jeffrey-silent-gambler', ['C', 'C']) }, { active: mos('jeffrey-strongman', ['P']) }), 1));
-    expect(d.players[1].active.energy).toHaveLength(0);
   });
   /* Tuk is a healing tank (Gandalf, 24 Dec): the die roll is her ability, also from de Bank; her attack is plain. */
   const TUK = 'tuk-healing-spirit';

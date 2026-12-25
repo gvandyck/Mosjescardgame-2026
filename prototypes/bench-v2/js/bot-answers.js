@@ -1,4 +1,4 @@
-/* Bench v2 bot: answers to questions in the queue (choose Active, promote, Snelle, DJ's reroll, choices).
+/* Bench v2 bot: answers to questions in the queue (choose Active, promote, Snelle, DJ's reroll, double or nothing, choices).
    MosjesBot.answer(state, p) → an action, or null when the head of the queue isn't for p. */
 (function (B, E) {
   'use strict';
@@ -94,6 +94,7 @@
       const f = s.flow, i = f.dice.findIndex((d, j) => !E.dieHits(f, j));
       return { type: 'reroll', die: i >= 0 ? i : null };
     }
+    if (q.type === 'double') return { type: 'double', roll: B.rollDouble(s, p) };
     return null;
   };
 })(globalThis.MosjesBot = globalThis.MosjesBot || {}, globalThis.MosjesEngine);

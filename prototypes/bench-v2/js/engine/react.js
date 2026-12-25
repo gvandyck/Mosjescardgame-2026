@@ -76,7 +76,7 @@
     'je-weet-niet': (s, p) => {
       const f = s.flow;
       f.dice = f.combo ? E.comboRoll(s, [], f.comboMax) : f.dice.map(() => E.die(s));
-      E.log(s, 'Je Weet Niet: ' + s.players[s.current].name + ' rolls again: ' + f.dice.join(' · ') + '.', { p, big: true });
+      E.log(s, 'Je Weet Niet: ' + s.players[s.current].name + ' rolls again: ' + f.dice.join(' · ') + '.' + shadyNote(f, f.dice), { p, big: true });
     },
     'nog-niet-klaar': (s) => { s.flow.nnk = true; },
     'aansteker': (s, p) => {
@@ -87,19 +87,26 @@
     'ff-haaltje-nemen': (s, p) => { E.draw(s, p, 1); E.log(s, s.players[p].name + ' draws 1.', { p }); }   // 19 Dec 2026: was 2
   };
 
+  /* Shady Dice (Jeffrey, The Silent Gambler, Active or on de Bank; Gandalf, 25 Dec 2026): each 3 that player rolls counts as a 4.
+     f.dice keeps the numbers as rolled; f.shady says how to read them. Two Jeffreys do the same as one. */
+  E.shadyDice = (s, p) => E.mosjesOf(s.players[p]).some((m) => m.id === 'jeffrey-silent-gambler');
+  E.dieAs = (shady, d) => (shady && d === 3 ? 4 : d);
+  const shadyNote = (f, dice) => (f.shady && f.need === 4 && dice.indexOf(3) >= 0 ? ' Shady Dice: a 3 counts as a 4.' : '');
+
   /* Roll n dice for the current player's flow (hit = need+). The opponent may answer with Je Weet Niet, then DJ 80/20 may roll 1 again. */
   /* Full Combo: roll on until a 3 or lower, at most max dice (5, Gandalf 6 Dec). dice = the rolls so far, to go on from. */
   E.comboRoll = function (s, dice, max) {
     const cap = max || 40;
-    while (dice.length < cap && !(dice.length && dice[dice.length - 1] <= 3)) dice.push(E.die(s));
+    const shady = E.shadyDice(s, s.current);
+    while (dice.length < cap && !(dice.length && E.dieAs(shady, dice[dice.length - 1]) <= 3)) dice.push(E.die(s));
     return dice;
   };
   E.rollDice = function (s, n, need, label, combo) {
     const f = s.flow, p = s.current;
-    f.dice = []; f.need = need; f.combo = !!combo; f.comboMax = combo === true ? 40 : +combo || 0;
+    f.dice = []; f.need = need; f.shady = E.shadyDice(s, p); f.combo = !!combo; f.comboMax = combo === true ? 40 : +combo || 0;
     if (combo) E.comboRoll(s, f.dice, f.comboMax);
     else for (let i = 0; i < n; i++) f.dice.push(E.die(s));
-    E.log(s, label + ' ' + (n > 1 ? 'dice' : 'die') + ': ' + f.dice.join(' · ') + '.', { p, big: true });
+    E.log(s, label + ' ' + (n > 1 ? 'dice' : 'die') + ': ' + f.dice.join(' · ') + '.' + shadyNote(f, f.dice), { p, big: true });
     if (f.sixes >= f.dice.length) return;   // Dubbele Dosis: a reroll changes nothing
     E.offerReact(s, E.other(p), 'dice', {});
     const dj = E.mosjesOf(s.players[p]).find((m) => m.id === 'dj-8020' && m.abilityOn !== s.turn);
@@ -108,7 +115,7 @@
   };
   /* f.sixes: that many dice count as a 6 (DIE_SET, damage.js), always the lowest ones, so also after a reroll. */
   const lowest = (f) => f.dice.map((d, i) => i).sort((a, b) => f.dice[a] - f.dice[b]).slice(0, f.sixes || 0);
-  E.dieHits = (f, i) => f.dice[i] >= f.need || lowest(f).indexOf(i) >= 0;
+  E.dieHits = (f, i) => E.dieAs(f.shady, f.dice[i]) >= f.need || lowest(f).indexOf(i) >= 0;
   E.hits = (f) => (f.fixedHits !== undefined ? f.fixedHits : (f.dice || []).filter((d, i) => E.dieHits(f, i)).length);   // fixedHits: God Pack
 
   /* Who rolls 1 die again: DJ 80/20 or Lucky Cóin (q.src). */
@@ -126,8 +133,8 @@
     if (dj) dj.mos.abilityOn = s.turn;
     const was = f.dice[i];
     f.dice[i] = E.die(s);
-    if (f.combo && f.dice[i] >= f.need) E.comboRoll(s, f.dice, f.comboMax);
-    E.log(s, E.rerollName(q) + ' rolls the ' + was + ' again: ' + f.dice[i] + (f.combo && f.dice.length > i + 1 ? ', the combo goes on: ' + f.dice.slice(i + 1).join(' · ') : '') + '.', { p: q.player, big: true });
+    if (f.combo && E.dieAs(f.shady, f.dice[i]) >= f.need) E.comboRoll(s, f.dice, f.comboMax);
+    E.log(s, E.rerollName(q) + ' rolls the ' + was + ' again: ' + f.dice[i] + (f.combo && f.dice.length > i + 1 ? ', the combo goes on: ' + f.dice.slice(i + 1).join(' · ') : '') + '.' + shadyNote(f, f.dice.slice(i, f.combo ? undefined : i + 1)), { p: q.player, big: true });
   };
 
   /* A choice for player p (Mouse, TemPiecie, Jantje Jantje..., Stookerino, Bluf). options: card uids to pick from;
