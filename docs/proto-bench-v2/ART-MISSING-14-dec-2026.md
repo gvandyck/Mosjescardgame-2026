@@ -1,9 +1,10 @@
 # Cards that still need art (14 Dec 2026)
 
-Taken from the live game (branch bench-live, commit 9485e01d). There were 19 pictures to make. **12 are done** (14 Dec, on branch `art/14-dec`, not live yet); TemPiecie followed on 18 Dec, Those Eyelashes Tho... on 19 Dec. Yoke & Pedals and Jantje Jantje... on 25 Dec (Bowie & Stormey and Ronnie's Kitchen got new pictures that day). **4 are still open:**
+Taken from the live game (branch bench-live, commit 9485e01d). There were 19 pictures to make. **12 are done** (14 Dec, on branch `art/14-dec`, not live yet); TemPiecie followed on 18 Dec, Those Eyelashes Tho... on 19 Dec. **6 are still open:**
 
 - De Belt
-- Parked by Gandalf: Slecht Gezet, Je Weet Niet, Jammertje Gepakt!
+- Yoke & Pedals
+- Parked by Gandalf: Slecht Gezet, Je Weet Niet, Jammertje Gepakt!, Jantje Jantje...
 
 For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and Alyssa cards (ink hatching, gritty print texture, warm colours).
 
@@ -93,7 +94,7 @@ For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and
 | #100 Kannetje Melk | has art |
 | #101 Dikke Jonko | has art |
 
-### Piecies (65, 3 need art)
+### Piecies (65, 5 need art)
 
 | Card | Art |
 |---|---|
@@ -113,7 +114,7 @@ For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and
 | #038 Texas Pizza | has art |
 | #040 Mouse | has art |
 | #041 Night Vision | has art |
-| #043 Yoke & Pedals | has art |
+| #043 Yoke & Pedals | **MISSING** |
 | #046 Dumbbells | has art |
 | #048 Jeffrey's Plates | has art |
 | #053 Autoclicker | has art |
@@ -143,7 +144,7 @@ For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and
 | #108 Stookerino | has art |
 | #109 Shhh, popo komt! | has art |
 | #110 TemPiecie | has art |
-| #111 Jantje Jantje... | has art |
+| #111 Jantje Jantje... | **MISSING** |
 | #112 Slecht Gezet | **MISSING** |
 | #113 Malibu Cola | has art |
 | #114 Broodje Döner | has art |

@@ -155,10 +155,6 @@
   "art": "assets/piecie-art/Boosterpackkie.jpeg",
   "sha": "96a4f7ca442d54d563b46616134777f7f9b29b22"
  },
- "piecie-art-bowie-and-stormey-webp.webp": {
-  "art": "assets/piecie-art/Bowie and Stormey.webp",
-  "sha": "5f25b1e2bd579cb7d3904f874a806a9347ca3998"
- },
  "piecie-art-boxing-gloves-jpeg.webp": {
   "art": "assets/piecie-art/Boxing Gloves.jpeg",
   "sha": "ad76e8860963000e0cb3e1e30edbf792061fea75"
@@ -227,10 +223,6 @@
   "art": "assets/piecie-art/Hawaiishirt.png",
   "sha": "a604a7dd3c58f52a5b058cdd2410df028aec536b"
  },
- "piecie-art-jantje-jantje-webp.webp": {
-  "art": "assets/piecie-art/Jantje Jantje.webp",
-  "sha": "a3aedb6085a41829a50921eb8d4f08ce45d4a83c"
- },
  "piecie-art-jeffreys-plates-jpeg.webp": {
   "art": "assets/piecie-art/Jeffreys Plates.jpeg",
   "sha": "2ebf2280e9370fdb35cf0db88a97c3400a4cfc4e"
@@ -298,6 +290,10 @@
  "piecie-art-perfect-stepchart-jpeg.webp": {
   "art": "assets/piecie-art/Perfect stepchart.jpeg",
   "sha": "70055a73802d7d9f0a5ee3e0cba90d375af65142"
+ },
+ "piecie-art-piecie-animal-bowie-jpg.webp": {
+  "art": "assets/piecie-art/Piecie Animal Bowie.jpg",
+  "sha": "b2957f65048c9c76d778ce24a2ad9780d509fe66"
  },
  "piecie-art-piecie-animal-tony-jpg.webp": {
   "art": "assets/piecie-art/Piecie Animal Tony.jpg",
@@ -395,10 +391,6 @@
   "art": "assets/piecie-art/Warm kannetje melk.jpeg",
   "sha": "a68c6001885d62155c6b276bcae590b09ca46548"
  },
- "piecie-art-yoke-and-pedals-webp.webp": {
-  "art": "assets/piecie-art/Yoke and Pedals.webp",
-  "sha": "e69e5d6fda1b5f9f7c76b59c3f0f9f8d2dcc75e3"
- },
  "piecie-art-youris-beta-jpeg.webp": {
   "art": "assets/piecie-art/Youris Beta.jpeg",
   "sha": "8bb2ac7e32544315cbc78a92e1f69b09179f1928"
@@ -495,9 +487,9 @@
   "art": "assets/place-art/Punto Banco.jpeg",
   "sha": "ac1b1f682bdaa8898c35ab79648ee332b5efbd40"
  },
- "place-art-ronnies-kitchen-chef-webp.webp": {
-  "art": "assets/place-art/Ronnies Kitchen Chef.webp",
-  "sha": "5409679082bc96acedc75955cd3cc492d215d6f2"
+ "place-art-ronnies-kitchen-jpeg.webp": {
+  "art": "assets/place-art/Ronnies Kitchen.jpeg",
+  "sha": "32555a113c372b3a39893f4bbb18bf8bcf5fcec3"
  },
  "place-art-rugby-training-jpeg.webp": {
   "art": "assets/place-art/Rugby Training.jpeg",
