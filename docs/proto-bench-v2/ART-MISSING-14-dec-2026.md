@@ -1,8 +1,6 @@
 # Cards that still need art (14 Dec 2026)
 
-Taken from the live game (branch bench-live, commit 9485e01d). There were 19 pictures to make. **12 are done** (14 Dec, on branch `art/14-dec`, not live yet); TemPiecie followed on 18 Dec, Those Eyelashes Tho... on 19 Dec. Yoke & Pedals, Jantje jantje jantje..., Slecht Gezet, Jammertje Gepakt! and Je Weet Niet on 25 Dec (Bowie & Stormey and Ronnie's Kitchen got new pictures that day). **1 is still open:**
-
-- De Belt
+Taken from the live game (branch bench-live, commit 9485e01d). There were 19 pictures to make. **12 are done** (14 Dec, on branch `art/14-dec`, not live yet); TemPiecie followed on 18 Dec, Those Eyelashes Tho... on 19 Dec. Yoke & Pedals, Jantje jantje jantje..., Slecht Gezet, Jammertje Gepakt! and Je Weet Niet on 25 Dec, De Belt on 26 Dec (Bowie & Stormey and Ronnie's Kitchen got new pictures that day). **None of these 19 are open.**
 
 For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and Alyssa cards (ink hatching, gritty print texture, warm colours).
 
@@ -100,7 +98,7 @@ For new art use the retro 1980s manga comic look of the Jeffrey, Señor West and
 | #005 Keyboard | has art |
 | #006 MagicPrompt | has art |
 | #008 Boxing Gloves | has art |
-| #010 De Belt | **MISSING** |
+| #010 De Belt | has art |
 | #013 Bowie & Stormey | has art |
 | #014 Knijpkat | has art |
 | #022 Katten & Vogels | has art |

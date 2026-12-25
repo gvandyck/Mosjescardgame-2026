@@ -179,6 +179,10 @@
   "art": "assets/piecie-art/Dancepad.jpeg",
   "sha": "5633949a8cbdddd11b5a48ff6c8f2961de9dcea1"
  },
+ "piecie-art-de-belt-webp.webp": {
+  "art": "assets/piecie-art/De Belt.webp",
+  "sha": "61e872ca2c2f31f1c209f48272eb59cacf6f2ea6"
+ },
  "piecie-art-dikke-jonko-jpeg.webp": {
   "art": "assets/piecie-art/Dikke Jonko.jpeg",
   "sha": "f091041d6260e4fd84a8f36bc7b5539766948b13"
