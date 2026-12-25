@@ -78,6 +78,26 @@ test.describe('desktop', () => {
     expect(errors).toEqual([]);
   });
 
+  test('Home, the slab pop-up from Edit deck and its Zoom: the slab tilts (the three screens Gandalf showed)', async ({ page }) => {
+    await seed(page);
+    const tilts = async (sel, shot) => {
+      const box = await page.locator(sel).first().boundingBox();
+      for (const [fx, side] of [[0.2, /rotateY\(\d/], [0.8, /rotateY\(-\d/]]) {
+        await page.mouse.move(box.x + box.width * fx, box.y + box.height * 0.3, { steps: 6 });
+        await expect.poll(() => page.locator(sel + ' .holo-3d').first().evaluate((e) => e.style.transform)).toMatch(side);
+      }
+      await page.waitForTimeout(500);
+      if (SHOTS) await page.screenshot({ path: SHOTS + '/tilt-' + shot + '.png' });
+    };
+    await page.goto(URL + '#dashboard');
+    await tilts('#screen .hm-show .slab-hl', 'home');
+    await page.goto(URL + '#deck');
+    await page.locator('#screen [data-cell-slab]').first().click();
+    await tilts('.detail-stage .slab-hl', 'popup');
+    await page.locator('[data-look="zoom"]').click();
+    await tilts('.czoom .slab-hl', 'zoom');
+  });
+
   test('reduced motion: the slab tilts only a little', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await seed(page);
