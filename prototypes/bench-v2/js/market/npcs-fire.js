@@ -13,7 +13,7 @@
   const H = () => global.MosjesMarketHeat;
   const P = () => global.MosjesMarketPrices;
 
-  const worth = (s, x, t) => J().price(s, x.cardId, x.grade, x.finish || 'normal', t);
+  const worth = (s, x, t) => Math.round(J().price(s, x.cardId, x.grade, x.finish || 'normal', t) * global.MosjesLowNo.factor(x));   // its No. counted
 
   F.npcStep = () => {
     const added = F.pulled = [];   // this catch-up's new slabs (so a trader's "full" counts them too); written after it

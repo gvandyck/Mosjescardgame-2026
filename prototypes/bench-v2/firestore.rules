@@ -270,6 +270,24 @@ service cloud.firestore {
       allow update: if marketOpen() && signedIn() && changed().hasOnly(['cards']) && validPopCards(request.resource.data.cards)
         && request.resource.data.cards.diff(resource.data.get('cards', {})).affectedKeys().size() == 1;
     }
+    // Broken numbers (Gandalf, 26 Dec 2026, js/market/low-no.js): a numbered 10 that got damaged is no longer a 10, so the next
+    // number left is worth more. { nos: { key: [no, …] }, last }: each write adds ONE number (named in `last`) at the end of
+    // one list, a number that was really given out (toppers/{key}) and is not on the list yet. Nothing is taken off.
+    function validBroken(old) {
+      let d = request.resource.data;
+      let k = d.last.key;
+      let was = old.get(k, []);
+      return d.keys().hasOnly(['nos', 'last']) && d.last.size() == 2 && k is string && k.size() <= 120 && d.last.no is int && d.last.no >= 1
+        && d.nos is map && d.nos.size() <= 3000 && d.nos.diff(old).affectedKeys().hasOnly([k])
+        && !(d.last.no in was) && d.nos[k] == was.concat([d.last.no])
+        && exists(/databases/$(db)/documents/toppers/$(k))
+        && d.last.no <= get(/databases/$(db)/documents/toppers/$(k)).data.get('list', get(/databases/$(db)/documents/toppers/$(k)).data.get('ids', [])).size();
+    }
+    match /market/broken {
+      allow read: if signedIn();
+      allow create: if marketOpen() && signedIn() && validBroken({});
+      allow update: if marketOpen() && signedIn() && validBroken(resource.data.nos);
+    }
     match /market/history {
       allow read: if signedIn();
       allow write: if marketOpen() && signedIn() && request.resource.data.keys().hasOnly(['history']) && request.resource.data.history is map;

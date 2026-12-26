@@ -7,8 +7,8 @@ import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
 const FILES = ['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 'js/packs-data.js', 'js/app/sinks-config.js', 'js/app/ledger.js', 'js/app/save.js', 'js/app/copies.js', 'js/app/packs-opened.js', 'js/app/owned.js',
-  'js/app/gifts.js', 'js/app/game-rewards.js', 'js/app/wheel-rules.js', 'js/app/wheel.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js', 'js/market/resale.js', 'js/market/heat.js', 'js/market/buy-hold.js',
-  'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js', 'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/undo-local.js', 'js/market/loose.js', 'js/market/loose-local.js',
+  'js/app/gifts.js', 'js/app/game-rewards.js', 'js/app/wheel-rules.js', 'js/app/wheel.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/low-no.js', 'js/market/prices.js', 'js/market/resale.js', 'js/market/heat.js', 'js/market/buy-hold.js',
+  'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js', 'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/low-no-local.js', 'js/market/undo-local.js', 'js/market/loose.js', 'js/market/loose-local.js',
   'js/market/bots.js', 'js/market/service.js', 'js/app/store.js', 'js/app/sell-raw.js'];
 const store: Record<string, string> = {};
 const localStorage = { getItem: (k: string) => (k in store ? store[k] : null), setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } };

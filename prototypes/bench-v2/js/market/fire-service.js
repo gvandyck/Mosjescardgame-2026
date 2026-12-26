@@ -17,6 +17,8 @@
   const price = (cardId, g, finish) => F.price(F.view(), cardId, g, finish, F.now());
   /* What the shop pays for a slab like this (the one Sell price). */
   const sellOf = (cardId, g, finish) => F.sellOf(F.view(), cardId, g, finish, F.now());
+  const slabPrice = (s) => F.slabPrice(F.view(), s, F.now());   // this very slab, its No. counted
+  const sellSlab = (s) => F.sellSlab(F.view(), s, F.now());
   const trendingNow = (cardId) => J().trendingAt(F.view(), cardId, F.now());
   const change = (cardId) => {
     const o = ((F.world || {}).dayOpen || {})[cardId], now = F.now();
@@ -28,7 +30,7 @@
     return H().line(F.history[cardId], cardId, b, F.now(), price(cardId, g, finish));
   }
   /* A slab on the shelf, at the one Buy price. */
-  const shelf = (x) => { const live = price(x.cardId, x.grade, x.finish); return Object.assign(F.clone(x), { kind: 'stock', price: P().buyFor(live), live }); };
+  const shelf = (x) => { const live = slabPrice(x); return Object.assign(F.clone(x), { kind: 'stock', price: P().buyFor(live), live }); };
   const R = () => global.MosjesRivals;
   const openListings = () => F.open;
   const lc = (l) => global.MosjesRawListing.cardIdOf(l);   // slab or raw card (21 Dec)   // a listing never runs out; an old `ends` is ignored (18 Dec)
@@ -37,7 +39,7 @@
   const seen = () => F.me.seen || {};
   const weekDeals = () => { const ids = (F.world || {}).dealIds || []; return F.deals.filter((d) => ids.indexOf(d.id) >= 0); };
   const deals = () => weekDeals().map((d) => {
-    const live = price(d.cardId, d.grade, d.finish);
+    const live = slabPrice(Object.assign({}, d, { topper: { no: F.dealNo(d) } }));   // a 10 counts the No. it will get
     return Object.assign(F.clone(d), { live, price: d.soldTo ? d.price : P().dealFor(d, live), isNew: !seen()[d.id] });
   });
 
@@ -45,6 +47,8 @@
   async function prep(fresh) {
     await (fresh ? F.fresh() : F.start());   // fresh: a screen that lists what the Market holds (js/market/fire-live.js)
     try { await F.ensureTicked(); } catch (e) { console.warn('[market] catch-up', e); }
+    if (F.sendBroken) F.sendBroken();
+    await F.readDealNos(weekDeals());
     if (F.keep) F.keep();
     if (F.takeDue) F.takeDue();
   }
@@ -73,7 +77,7 @@
     getCard(cardId) {
       return read(() => {
         const stock = onShelf().filter((x) => x.cardId === cardId).map(shelf).sort((a, b) => b.grade - a.grade);
-        const listings = openListings().filter((l) => lc(l) === cardId).map((l) => Object.assign(F.clone(l), l.slab ? { live: price(l.slab.cardId, l.slab.grade, l.slab.finish) } : {}));
+        const listings = openListings().filter((l) => lc(l) === cardId).map((l) => Object.assign(F.clone(l), l.slab ? { live: slabPrice(l.slab) } : {}));
         return { cardId, stock, listings, change: change(cardId), trending: trendingNow(cardId),
           bands: C().bands.map(([g, label]) => ({ label, grade: g, line: line(cardId, g === 1 ? 6 : g, 'normal'), price: price(cardId, g === 1 ? 6 : g, 'normal'), sell: sellOf(cardId, g === 1 ? 6 : g, 'normal') })) };
       }, { cardId, stock: [], listings: [], change: 0, trending: false, bands: [] }, true);
@@ -84,19 +88,19 @@
     },
     /* What the shop pays for this slab right now, at once (no Promise, no read): the number "Sell for" shows. null until the
        Market's world (today's Heat) is in; it comes with the light listeners every screen already has. */
-    sellNow(s) { if (!s || s.ruil) return 0; return F.world ? sellOf(s.cardId, s.grade, s.finish) : null; },
+    sellNow(s) { if (!s || s.ruil) return 0; return F.world ? sellSlab(s) : null; },
     /* The Market's price for a slab like this right now, at once: the number its tile shows. null until the world is in. */
-    priceNow(s) { return s && F.world ? price(s.cardId, +s.grade, s.finish || 'normal') : null; },
+    priceNow(s) { return s && F.world ? slabPrice(s) : null; },
     quote(slabId) {
       return read(() => {
         const s = F.slabOf(me(), slabId);
         if (!s) return { error: 'That slab is not in your vault.' };
         if (s.ruil) return { error: 'A Traded Slab is not for sale.' };
-        const live = price(s.cardId, s.grade, s.finish);
+        const live = slabPrice(s);
         const lim = C().dailySellLimit, qs = F.me && F.me.quickSells, used = qs && qs.day === T().dayKey(F.now()) ? qs.n : 0;   // F.me: marketPlayers/{uid}, live
         const l = line(s.cardId, s.grade, s.finish || 'normal');
-        return { live, sell: sellOf(s.cardId, s.grade, s.finish), maxList: global.MosjesResale.maxList(live), change: change(s.cardId), mark: H().mark(l),
-          line: l.map(([t, v]) => [t, P().sellFor(v, s.grade, s.finish || 'normal')]), trending: trendingNow(s.cardId),
+        return { live, sell: sellSlab(s), maxList: global.MosjesResale.maxList(live), change: change(s.cardId), mark: H().mark(l),
+          line: l.map(([t, v]) => [t, P().sellFor(Math.round(v * global.MosjesLowNo.factor(s)), s.grade, s.finish || 'normal')]), trending: trendingNow(s.cardId),
           quickLeft: lim ? Math.max(0, lim - used) : null };   // sells left today (null = no limit)
       }, {});
     },

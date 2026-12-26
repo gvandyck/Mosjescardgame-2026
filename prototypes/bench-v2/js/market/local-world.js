@@ -14,7 +14,7 @@
 
   function blank(now) {
     return Object.assign(global.MosjesMarketJobs.blank(now), { v: 1, offset: 0, stock: [], loose: {}, listings: [], offers: {},
-      sales: [], quickSells: {}, bots: !!C().bots.on, cert: 0, seen: {}, toppers: {} });
+      sales: [], quickSells: {}, bots: !!C().bots.on, cert: 0, seen: {}, toppers: {}, broken: {} });
   }
   const W = { KEY, rng: Math.random, realNow: () => Date.now(), st: null };
 
@@ -36,6 +36,9 @@
   W.trendingNow = (cardId) => { const t = W.load().trending, n = W.now(); return !!(t && n >= t.starts && n < t.ends && P().friendOf(cardId) === t.friend); };
   W.factor = (cardId) => H().get(W.load().heat, cardId) * (W.trendingNow(cardId) ? C().trendingBonus : 1);
   W.price = (cardId, g, finish) => P().live(cardId, g, finish || 'normal', H().get(W.load().heat, cardId) * H().swing(cardId, W.now()), W.trendingNow(cardId));
+
+  /* This very slab: also its place among the low numbers (js/market/low-no.js). */
+  W.slabPrice = (s) => Math.round(W.price(s.cardId, +s.grade, s.finish) * global.MosjesLowNo.factor(s));
 
   const J = () => global.MosjesMarketJobs;
   W.friends = () => J().friends();

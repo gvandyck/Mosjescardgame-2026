@@ -13,7 +13,7 @@ const ctx: any = vm.createContext({ console, Date, Math, JSON, Intl, localStorag
 ctx.window = ctx; ctx.globalThis = ctx; ctx.Shell = noop;
 ['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 'js/packs-data.js', 'js/app/finish-names.js', 'js/app/recall.js', 'js/app/sinks-config.js', 'js/app/ledger.js', 'js/app/save.js',
   'js/app/copies.js', 'js/app/deck.js', 'js/app/store.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/prices.js', 'js/market/offers.js',
-  'js/market/toppers.js', 'js/market/npcs.js']
+  'js/market/toppers.js', 'js/market/low-no.js', 'js/market/npcs.js']
   .forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
 const Store = ctx.MosjesStore, Copies = ctx.MosjesCopies, Prices = ctx.MosjesMarketPrices, Packs = ctx.MOSJES_PACKS, Config = ctx.MosjesMarketConfig;
 const DECK = ctx.MOSJES_DECK.cards as any[];

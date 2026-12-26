@@ -6,7 +6,7 @@
   const N = () => global.MosjesNpcs;
   const P = () => global.MosjesMarketPrices;
   const value = (cardId, g, finish) => W.price(cardId, g, finish);
-  const worth = (x) => value(x.cardId, x.grade, x.finish || 'normal');
+  const worth = (x) => W.slabPrice(x);
   const R = () => global.MosjesRivals;
 
   /* A slab going on the shelf, sold by this trader (null: the Market). */

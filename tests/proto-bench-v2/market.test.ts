@@ -7,8 +7,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
-const FILES = ['js/market/config.js', 'js/deck.js', 'js/packs-data.js', 'js/app/sinks-config.js', 'js/app/ledger.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js', 'js/market/resale.js',
-  'js/market/heat.js', 'js/market/buy-hold.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js', 'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/bots.js', 'js/market/service.js'];
+const FILES = ['js/market/config.js', 'js/deck.js', 'js/packs-data.js', 'js/app/sinks-config.js', 'js/app/ledger.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/low-no.js', 'js/market/prices.js', 'js/market/resale.js',
+  'js/market/heat.js', 'js/market/buy-hold.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js', 'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/low-no-local.js', 'js/market/bots.js', 'js/market/service.js'];
 const store: Record<string, string> = {};
 const localStorage = { getItem: (k: string) => (k in store ? store[k] : null), setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } };
 const ctx: any = vm.createContext({ console, Date, Math, JSON, Intl, localStorage, location: { search: '' } });
@@ -272,7 +272,7 @@ describe('Daily Deals', () => {
     W.load().heat[d.cardId] = 3; W.save();
     const now = (await M.getWeeklyDeals()).deals.find((x: any) => x.id === d.id).price;
     expect(now).toBeGreaterThan(frozen);
-    expect(now).toBe(Pr.dealFor({ price: frozen, grade: 10, finish: d.finish }, Pr.live(d.cardId, 10, d.finish, 3, false)));
+    expect(now).toBe(Pr.dealFor({ price: frozen, grade: 10, finish: d.finish }, Math.round(Pr.live(d.cardId, 10, d.finish, 3, false) * CFG.lowNo.place[0])));   // it will be No. 1 (26 Dec)
     Save.changeMe((p: any) => { p.coins = 1e6; });
     const r = await M.buyDeal(d.id);
     expect(r.price).toBe(now);
@@ -327,7 +327,8 @@ describe('Trade offers', () => {
     for (let i = 0; i < 3000; i++) {
       const slab = { id: 'x', cardId: pool[Math.floor(r() * pool.length)], grade: 7 + Math.floor(r() * 7) * 0.5, finish: fins[Math.floor(r() * 3)] };
       const o = Of.makeTrade(slab, r, sellOf, 0);
-      if (slab.finish === 'confetti' && slab.grade === 10) { expect(o).toBeNull(); continue; }
+      if (slab.grade === 10) {   // 26 Dec: no 10s, a low No. may be worth more (js/market/low-no.js)
+         expect(o).toBeNull(); continue; }
       expect(o).toBeTruthy();
       const give = sellOf(slab.cardId, slab.grade, slab.finish);
       expect(o.getValue).toBeLessThanOrEqual(give);                          // the slab itself never sells for more

@@ -39,6 +39,7 @@
     const T = C().trades, fin = slab.finish || 'normal', value = sellOf(slab.cardId, slab.grade, fin);
     if (slab.ruil) return null;                                        // a Traded Slab (js/app/ruil.js) is not for trade
     if (capped(slab.finish, slab.grade) !== slab.grade) return null;   // a numbered topper: the Market makes no offer for it
+    if (slab.grade >= 10 && (C().lowNo || {}).on) return null;         // nor for any other 10: its No. may be worth more than an offer pays, and so may the No. of the 10 it gets
     if ((P().card(slab.cardId) || {}).foilOnly) return null;           // nor for a foil-only card, which no offer gives either
     if (fin === 'dubbel') return null;                                 // nor for a Dubbel zien: only packs make one
     const target = value * (T.valueRange[0] + rng() * (T.valueRange[1] - T.valueRange[0]));

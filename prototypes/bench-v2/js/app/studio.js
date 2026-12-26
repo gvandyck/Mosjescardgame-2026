@@ -1,7 +1,8 @@
 /* Bench v2: Slab Studio (docs/coin-sinks/PLAN.md phase 2). Pay to change the case colour of one slab.
    A coin sink. Numbers: js/app/sinks-config.js `studio`. The screen: js/app/studio-ui.js.
    Every swap, also back to Clear, has a chance the card gets damaged: half a grade lower, and a 10 loses its "No."
-   (Gandalf, 8 Dec). The number stays taken: the Market's list of numbers (js/market/toppers.js) is only added to.
+   (Gandalf, 8 Dec). The number stays taken: the Market's list of numbers (js/market/toppers.js) is only added to, and it
+   goes on the list of broken numbers, so the next number left is worth more (js/market/low-no.js).
    order = { case: 'clear'|'frost'|'midnight'|'red'|'gold' }
    MosjesStudio.price(case)             → coins for a swap to that case (gold = Spiegelgoud 2,000, the rest 500: sinks-config `prices`)
    MosjesStudio.risk(slab)              → { chance, from, to, no } | null  (what a swap could cost; no = the "No." or 0)
@@ -62,6 +63,8 @@
   function buy(slabId, order) {
     let r = { error: 'Sign in first.' };
     global.MosjesSave.changeMe((p) => { r = apply(p, slabId, order); });
+    const no = r.damaged && r.damaged.no, M = global.MarketService;
+    if (no && M && M.breakNo) M.breakNo(Object.assign({}, r.slab, { finish: global.MosjesToppers.finishOf(r.slab) }), no);   // the next number takes its price (js/market/low-no.js)
     return r;
   }
 

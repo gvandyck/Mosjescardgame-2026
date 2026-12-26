@@ -60,12 +60,14 @@
     p.slabVault = Object.assign({ featured: null, open: null }, p.slabVault);
     if (!p.slabVault.featured) p.slabVault.featured = s.id;
   }
-  const quote = (s) => W.price(s.cardId, s.grade, s.finish || 'normal');
+  const quote = (s) => W.slabPrice(s);   // this very slab, its No. counted
   /* What the shop pays for a slab like this right now (Gandalf, 7 Dec: one Sell price). */
   const sellOf = (cardId, g, finish) => P().sellFor(W.price(cardId, g, finish || 'normal'), g, finish || 'normal');
-  const sellSlab = (s) => sellOf(s.cardId, s.grade, s.finish);
+  const sellSlab = (s) => P().sellFor(quote(s), s.grade, s.finish || 'normal');
   /* A Trade offer as it stands now (off when it would turn your slab into one that sells for more). */
   const settle = (o) => global.MosjesResale.settle(o, sellOf(o.askCard, o.askGrade, o.askFinish), sellOf(o.get.cardId, o.get.grade, o.get.finish));
+  /* A Daily Deal's price now: a 10 counts the No. it will get (else buying it and selling it on would earn). */
+  const dealLive = (d) => quote(Object.assign({}, d, { topper: { no: W.nextNo(d) } }));
   /* A slab on the shelf, at the one Buy price. */
   const shelf = (x) => Object.assign(clone(x), { kind: 'stock', price: P().buyFor(quote(x)), live: quote(x) });
 
@@ -121,7 +123,7 @@
     getCard(cardId) {
       const s = W.tick();
       return ok({ cardId, stock: s.stock.filter((x) => x.cardId === cardId).map(shelf).sort((a, b) => b.grade - a.grade),
-        listings: s.listings.filter((l) => lc(l) === cardId).map((l) => Object.assign(clone(l), l.slab ? { live: W.price(l.slab.cardId, l.slab.grade, l.slab.finish || 'normal') } : {})), change: change(cardId), trending: W.trendingNow(cardId),
+        listings: s.listings.filter((l) => lc(l) === cardId).map((l) => Object.assign(clone(l), l.slab ? { live: quote(l.slab) } : {})), change: change(cardId), trending: W.trendingNow(cardId),
         bands: C().bands.map(([g, label]) => ({ label, grade: g, line: line(cardId, g === 1 ? 6 : g, 'normal'), price: W.price(cardId, g === 1 ? 6 : g, 'normal'), sell: sellOf(cardId, g === 1 ? 6 : g, 'normal') })) });
     },
     /* Every slab the Market holds, newest first, each at its Buy price (same as the online getStock). */
@@ -134,7 +136,7 @@
     /* What the shop pays for this slab right now, at once (no Promise): the number "Sell for" shows. */
     sellNow(s) { return s && !s.ruil ? sellSlab(s) : 0; },
     /* The Market's price for a slab like this right now, at once: the number its tile shows. */
-    priceNow(s) { return s ? W.price(s.cardId, +s.grade, s.finish || 'normal') : null; },
+    priceNow(s) { return s ? quote(s) : null; },
     quote(slabId) {
       W.tick(); heal();
       const s = slabOf(me(), slabId);
@@ -143,7 +145,7 @@
       const lim = C().dailySellLimit, qs = W.load().quickSells[me().id], used = qs && qs.day === T().dayKey(W.now()) ? qs.n : 0;
       const l = line(s.cardId, s.grade, s.finish || 'normal');
       return ok({ live: quote(s), sell: sellSlab(s), maxList: global.MosjesResale.maxList(quote(s)), change: change(s.cardId), mark: H().mark(l),
-        line: l.map(([t, v]) => [t, P().sellFor(v, s.grade, s.finish || 'normal')]), trending: W.trendingNow(s.cardId),
+        line: l.map(([t, v]) => [t, P().sellFor(Math.round(v * global.MosjesLowNo.factor(s)), s.grade, s.finish || 'normal')]), trending: W.trendingNow(s.cardId),
         quickLeft: lim ? Math.max(0, lim - used) : null });   // sells left today (null = no limit)
     },
     /* Grade check before "Send to grading": what a slab in the guessed range sells for on average (half grades weighted by pull odds). */
@@ -280,7 +282,7 @@
     _deals() {
       const st = W.load();
       return st.deals.map((d) => {
-        const live = W.price(d.cardId, d.grade, d.finish);
+        const live = dealLive(d);
         return Object.assign(clone(d), { live, price: d.soldTo ? d.price : P().dealFor(d, live), isNew: !(st.seen[(me() || {}).id] || {})[d.id] });
       });
     },
@@ -289,7 +291,7 @@
       W.tick();
       const st = W.load(), p = me(), d = st.deals.find((x) => x.id === dealId);
       if (!d || d.soldTo || d.ends <= W.now()) return fail('Someone was faster: that deal is gone.');
-      const price = P().dealFor(d, W.price(d.cardId, d.grade, d.finish));
+      const price = P().dealFor(d, dealLive(d));
       if (!p || p.coins < price) return fail('You need ' + price + ' coins.');
       d.soldTo = p.id; d.soldName = p.name;
       const got = held(W.mint(newSlab(d), d.id)); got.paid = price;   // the deal holds the No.: undone and bought again, it keeps it
@@ -392,7 +394,7 @@
       jump: (ms) => { W.jump(ms); return ok({ now: W.now() }); },
       nextMonday: () => { W.toNextMonday(); return ok({ now: W.now() }); },
       bots: (on) => { W.load().bots = !!on; W.save(); return ok({ bots: !!on }); },
-      reset: () => { const { toppers, cert, pop } = W.load(); giveCardsBack(); W.reset(); Object.assign(W.load(), { toppers, cert, pop }); W.save(); heal(); return ok({}); },   // numbers stay
+      reset: () => { const { toppers, broken, cert, pop } = W.load(); giveCardsBack(); W.reset(); Object.assign(W.load(), { toppers, broken, cert, pop }); W.save(); heal(); return ok({}); },   // numbers stay
       state: () => W.load()
     }
   };

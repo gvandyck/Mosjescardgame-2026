@@ -5,7 +5,7 @@
 (function (global, Save) {
   'use strict';
   const C = () => global.MosjesMarketConfig;
-  const F = { uid: null, world: null, history: {}, stock: [], loose: [], holds: [], open: [], myListings: [], deals: [], me: {}, sales: [],
+  const F = { uid: null, world: null, history: {}, stock: [], loose: [], holds: [], open: [], myListings: [], deals: [], me: {}, sales: [], broken: {},
     swapPosts: [], swapIn: [], swapOut: [], swapDown: false, subs: [], ready: null, fns: new Set(), made: new Set(), healed: false };
   const api = () => Save.cloud.api();
   F.api = api;
@@ -47,7 +47,7 @@
   function stop() {
     if (F.dropLive) F.dropLive();
     F.subs.forEach((u) => u());
-    Object.assign(F, { subs: [], ready: null, uid: null, world: null, history: {}, stock: [], loose: [], holds: [], open: [], myListings: [], deals: [], me: {}, sales: [], healed: false, swapPosts: [], swapIn: [], swapOut: [], swapDown: false, gotAt: 0 });
+    Object.assign(F, { subs: [], ready: null, uid: null, world: null, history: {}, stock: [], loose: [], holds: [], open: [], myListings: [], deals: [], me: {}, sales: [], broken: {}, healed: false, swapPosts: [], swapIn: [], swapOut: [], swapDown: false, gotAt: 0 });
     F.made.clear();
   }
   F.shutdown = stop;
@@ -89,6 +89,12 @@
     sub(F.ref('market/history'), (s) => { F.history = F.unpackHistory(s.exists() && s.data().history); });
     sub(F.ref('config/market'), (s) => applyConfig(s.exists() ? s.data() : null));
     sub(fs.query(F.col('listings'), fs.where('seller', '==', uid)), (s) => { F.myListings = F.list(s, Clean().listing); });
+    /* The broken numbers (js/market/low-no.js). Never blocks the Market: without them each No. counts as it is printed. */
+    waits.push(new Promise((res) => {
+      const u = fs.onSnapshot(F.ref('market/broken'), (s) => { F.broken = (s.exists() && s.data().nos) || {}; res(); changed(); },
+        (e) => { console.warn('[market] broken numbers not readable', e); res(); });
+      F.subs.push(() => { u(); res(); });
+    }));
     /* What the Weekend Trader still holds (js/market/ruil-fire.js). Never blocks the Market. */
     waits.push(new Promise((res) => {
       const u = fs.onSnapshot(F.col('weekendHold'), (s) => { F.holds = F.list(s, Clean().hold); res(); changed(); },
