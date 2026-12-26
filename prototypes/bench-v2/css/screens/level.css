@@ -131,7 +131,8 @@ button.lvl-up-mat[hidden] { display: none; }
 .lvr-speed { background: transparent; color: var(--xp); font: 800 14px/1 var(--font-head); }
 .lvr-soon { background: transparent; }
 .lvr-dot { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--ui-muted); }
-.lvr-tag { position: absolute; z-index: 2; left: 50%; bottom: 3px; transform: translateX(-50%); padding: 2px 4px; border-radius: 6px; background: rgba(12, 11, 17, .72); color: var(--ui-text); font: 800 8px/1 var(--font-head); white-space: nowrap; }
+.lvr-tag { display: inline-flex; align-items: center; gap: 3px; position: absolute; z-index: 2; left: 50%; bottom: 3px; transform: translateX(-50%); padding: 2px 4px; border-radius: 6px; background: rgba(12, 11, 17, .72); color: var(--ui-text); font: 800 8px/1 var(--font-head); white-space: nowrap; }
+.lvr-tag .lvr-ico { flex: none; width: 10px; height: 10px; color: var(--road-trader); }   /* gold, as the coins and packs with a tile of their own */
 .lvr-num { font: 700 10px/1 var(--font-head); color: var(--ui-muted); font-variant-numeric: tabular-nums; }
 
 /* An Auto opener speed: a fast-forward icon and the speed, above the level's picture (a glow, no fill) */
@@ -170,7 +171,8 @@ button.lvl-up-mat[hidden] { display: none; }
   .lvr-spd { top: 4px; left: calc(50% + 22px); gap: 5px; font: 800 16px/1 var(--font-head); }
   .lvr-spd svg { width: 16px; height: 16px; }
   .lvr-dot { width: 10px; height: 10px; }
-  .lvr-tag { bottom: 6px; padding: 3px 7px; border-radius: 8px; font: 800 12px/1 var(--font-head); }
+  .lvr-tag { bottom: 6px; padding: 3px 7px; border-radius: 8px; gap: 5px; font: 800 12px/1 var(--font-head); }
+  .lvr-tag .lvr-ico { width: 16px; height: 16px; }
   .lvr-num { font: 800 16px/1 var(--font-head); }
   .lvr-arrow { width: 48px; height: 48px; }
   .lvr-arrow svg { width: 22px; height: 22px; }

@@ -10,17 +10,17 @@
   const esc = (s) => G.Shell.esc(s);
   const num = (n) => String(Math.max(0, Math.round(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const reduce = () => !!(G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const COIN = '<svg class="lvr-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1.6"/></svg>';
-  const PACK = '<svg class="lvr-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="currentColor"/><path d="M4 9h16" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/></svg>';
+  const COIN = '<svg class="lvr-ico" data-ico="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1.6"/></svg>';
+  const PACK = '<svg class="lvr-ico" data-ico="pack" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="currentColor"/><path d="M4 9h16" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/></svg>';
   const FAST = '<svg class="lvr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l9 6-9 6zM12 6l9 6-9 6z" fill="currentColor"/></svg>';
   const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="%D" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  /* The other rewards of a line, as a small tag on its tile (level 40: 4 packs + 2x; 50: a playmat + 5 packs + 3x). */
+  /* The other rewards of a line, as a small tag on its tile: a gold coin or a gold pack, then how many (level 70: a display case + 7 packs + 5x). */
   function tags(e, primary) {
     const t = [];
-    if (primary !== 'coins' && e.coins) t.push(num(e.coins));
-    if (primary !== 'packs' && e.packs) t.push('×' + e.packs);
-    return t.length ? '<small class="lvr-tag">' + esc(t.join(' ')) + '</small>' : '';
+    if (primary !== 'coins' && e.coins) t.push(COIN + num(e.coins));
+    if (primary !== 'packs' && e.packs) t.push(PACK + '×' + num(e.packs));
+    return t.length ? '<small class="lvr-tag">' + t.join('') + '</small>' : '';
   }
 
   /* The icon tile of the track line e: its first reward is the picture (a playmat, coins, packs or a speed). */
