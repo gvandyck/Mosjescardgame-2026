@@ -10,7 +10,7 @@ import { load, player, ROOT } from './flex-load.mjs';
 let g: any, T: any;
 beforeEach(() => {
   ({ g } = load()); T = g.MosjesTrophies;
-  g.MosjesFlexShop = { worn: () => ({ pic: '', frame: '', sleeve: '', mat: '' }), banner: () => '', item: () => null, slots: () => 3 };
+  g.MosjesFlexShop = { worn: () => ({ pic: '', frame: '', sleeve: '', mat: '' }), banner: () => '', caseLook: () => '', item: () => null, slots: () => 3 };
   g.MosjesSave = { mode: 'local', cloud: null };
   g.Shell = {};
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/app/flex-share.js'), 'utf8'), g, { filename: 'flex-share.js' });

@@ -25,6 +25,11 @@
 
   /* The icon tile of the track line e: its first reward is the picture (a playmat, coins, packs or a speed). */
   function tile(e) {
+    if (e.case) {   // a display case; with a playmat on the same level they share the tile
+      const box = '<img src="' + esc('img/case/' + e.case + '-s.webp') + '" alt="" draggable="false">';
+      const mat = e.mat && G.MosjesPics.matReady(e.mat) ? '<img src="' + esc(G.MosjesPics.art(e.mat)) + '" alt="" draggable="false">' : '';
+      return { cls: 'lvr-case' + (mat ? ' lvr-duo' : ''), html: mat + box + tags(e, 'case') };
+    }
     if (e.mat) {
       const ready = G.MosjesPics.matReady(e.mat);
       return { cls: 'lvr-mat' + (ready ? '' : ' lvr-soon'),

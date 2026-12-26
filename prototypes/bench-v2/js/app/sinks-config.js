@@ -7,6 +7,8 @@
   const mat = (name, o) => Object.assign({ kind: 'mat', name, minLevel: 5 }, o);   // playmats open at level 5 (Gandalf, 22 Dec)
   /* A playmat you get with your level (level-track-config.js): never for sale, no price. Looks shows "Level N" until you have it. */
   const reward = (name, level) => ({ kind: 'mat', name, minLevel: level, reward: true });
+  /* A look for the display case on your Profile (js/app/case-styles.js): comes with your level, never for sale. */
+  const caseLook = (name, level) => ({ kind: 'case', name, minLevel: level, reward: true });
   const pic = (name, o) => Object.assign({ kind: 'pic', name }, o);
   const frame = (name, look) => ({ kind: 'frame', name: name + ' frame', look, rent: 10000 });   // worn around your picture (Gandalf, 15 Dec: 10.000 a week, was 100.000)
   G.MosjesSinks = Object.assign(G.MosjesSinks || {}, {
@@ -135,6 +137,20 @@
         'mat-galaxy': reward('Galaxy', 71),
         'mat-water': reward('Water', 72),
         'mat-fire': reward('Fire', 74),
+
+        /* Gandalf, 26 Dec: the display case in other looks. The coolest ones (Carbon, nature, Museum, space) at the end of the 75 levels. */
+        'case-table': caseLook('Card table', 12),
+        'case-club': caseLook('Gentlemen’s club', 28),
+        'case-jeweller': caseLook('Jeweller', 42),
+        'case-champion': caseLook('Champion', 54),
+        'case-museum': caseLook('Museum', 62),
+        'case-carbon': caseLook('Carbon', 64),
+        'case-grass': caseLook('Grass', 66),
+        'case-land': caseLook('Land', 68),
+        'case-air': caseLook('Air', 70),
+        'case-water': caseLook('Water', 72),
+        'case-fire': caseLook('Fire', 74),
+        'case-space': caseLook('Deep space', 75),
 
         'pic-desert': pic('Desert', { price: 50000 }),
         'pic-jungle': pic('Jungle', { price: 50000 }),

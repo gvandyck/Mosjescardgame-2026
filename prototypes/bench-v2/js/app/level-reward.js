@@ -24,13 +24,14 @@
   /* What is due for the level you have now (not yet paid, mats not ready included as waiting). */
   function due(p) {
     const level = R().progress((p.xp || {}).total).level, given = givenOf(p || { xp: {} });
-    const out = { level, boosters: [], coins: [], packs: [], mats: [] };
+    const out = { level, boosters: [], coins: [], packs: [], mats: [], cases: [] };
     for (let L = 2; L <= level; L++) if (L % C().packEvery === 0 && !given['boost:' + L]) out.boosters.push(L);
     track().forEach((e) => {
       if (e.level > level) return;
       if (e.coins && !given['coins:' + e.level]) out.coins.push({ level: e.level, coins: e.coins });
       if (e.packs && !given['packs:' + e.level]) out.packs.push({ level: e.level, packs: e.packs });
       if (e.mat && !given['mat:' + e.mat]) out.mats.push({ level: e.level, mat: e.mat, ready: ready(e.mat) });
+      if (e.case && !given['case:' + e.case]) out.cases.push({ level: e.level, case: e.case });
     });
     return out;
   }
@@ -78,6 +79,11 @@
         given['mat:' + e.mat] = 1;
         paid.mats.push(e.mat);
       }
+      /* A look for the display case (js/app/case-styles.js). */
+      if (e.case && !given['case:' + e.case] && (owns(p, e.case) || (G.MosjesFlexShop && G.MosjesFlexShop.grant(p, e.case)))) {
+        given['case:' + e.case] = 1;
+        paid.cases = (paid.cases || []).concat(e.case);
+      }
     });
     return paid;
   }
@@ -93,7 +99,8 @@
   /* How a track line reads: the mat's name, or "500 coins", or "2 Duure packs"; joined with " + " when a line has more than one. */
   function label(e) {
     const parts = [];
-    if (e.mat) parts.push(e.name || e.mat);
+    if (e.mat) parts.push((e.name || e.mat) + (e.case ? ' playmat' : ''));
+    if (e.case) parts.push(e.caseName + ' display case');
     if (e.coins) parts.push(num(e.coins) + ' coins');
     if (e.packs) parts.push(e.packs + (e.packs === 1 ? ' Duure pack' : ' Duure packs'));
     if (e.speed) parts.push('Auto opener ' + e.speed);

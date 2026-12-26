@@ -82,11 +82,12 @@
     if (!x) return null;
     const why = blocked(p, x, ctx);
     return Object.assign(x, { owned: x.mat ? has(p, id) : owns(p, id), rented: rented(p, id), blocked: why === 'owned' ? null : why,
-      featured: featured(ctx.now) === id, afford: p.coins >= (x.rent || x.price), worn: (x.kind === 'banner' ? banner(p) : worn(p)[x.kind]) === id, ready: ready(id) });
+      featured: featured(ctx.now) === id, afford: p.coins >= (x.rent || x.price), worn: (x.kind === 'banner' ? banner(p) : x.kind === 'case' ? caseLook(p) : worn(p)[x.kind]) === id, ready: ready(id) });
   }
 
   /* Wear one you have ('' = the free default). Switching is free. A playmat with no art yet cannot be worn. */
   function equip(p, kind, id) {
+    if (kind === 'case') return setCase(p, id);
     if (kind === 'banner') return setBanner(p, id);
     if (!WEARABLE.includes(kind)) return false;
     if (id && (!has(p, id) || (item(id) || {}).kind !== kind || !ready(id))) return false;
@@ -117,6 +118,15 @@
     return true;
   }
   const bannerMat = (p) => matOf(banner(p)) || worn(p).mat;
+
+  /* The look of your display case ('' = the black one). In p.stats.case, for the same reason as the banner. */
+  const caseLook = (p) => { const id = (p && p.stats && p.stats.case) || ''; return id && has(p, id) && (item(id) || {}).kind === 'case' ? id : ''; };
+  function setCase(p, id) {
+    if (id && ((item(id) || {}).kind !== 'case' || !has(p, id))) return false;
+    p.stats = Object.assign({}, p.stats);
+    if (id) p.stats.case = id; else delete p.stats.case;
+    return true;
+  }
 
   /* How many slabs your Vitrine holds: 3, 6, 9 or 12. */
   const slots = (p) => items('vitrine').reduce((n, x) => (has(p, x.id) ? Math.max(n, x.slots) : n), BASE_SLOTS);
@@ -150,5 +160,5 @@
     return due;
   }
 
-  g.MosjesFlexShop = { item, items, matPics, banners, banner, bannerMat, owns, rented, has, rentPrice, featured, state, get, equip, worn, slots, grant, refundsDue, refund };
+  g.MosjesFlexShop = { item, items, matPics, banners, banner, bannerMat, caseLook, owns, rented, has, rentPrice, featured, state, get, equip, worn, slots, grant, refundsDue, refund };
 })(typeof window !== 'undefined' ? window : globalThis);
