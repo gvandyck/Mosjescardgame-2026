@@ -3,8 +3,8 @@
    Slabs you can't swap are dimmed with why.
    Raw cards too (20 Dec): the Raw cards tab groups your loose copies per card and finish; each tap adds one more copy of
    that group (the deck's copies stay out), and a tap on a full group takes them all off again.
-   MosjesSwapPick.give(ask): a friend asked for a card (26 Dec, js/market/asks.js): only your copies of it, what fits first; you
-   pick one, it goes up for trade and stands under "Found for you" with them. */
+   MosjesSwapPick.give(ask): a friend asked for a card (26 Dec, js/market/asks.js): only your copies of it, what fits first; what
+   you pick (one or more) goes up for trade and stands under "Found for you" with them. */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
@@ -15,14 +15,14 @@
   let st = null;
 
   const W = () => global.MosjesSwap;
-  const most = () => (st.post ? W().cfg().maxSlabs : st.ask ? 1 : st.room);
+  const most = () => (st.post ? W().cfg().maxSlabs : st.room);
   const fits = (x) => global.MosjesAsks.fits(st.ask, x);
   function label() {
     const n = st.ids.length;
     if (st.busy) return 'One moment…';
     const raws = st.ids.filter((id) => String(id).indexOf(W().RAW) === 0).length;
     const noun = !raws ? ' slabs' : raws === n ? ' cards' : ' things';
-    if (st.ask) return n ? 'Offer it to ' + st.ask.name : 'Pick one';
+    if (st.ask) return n ? 'Offer ' + (n === 1 ? 'it' : 'these ' + n) + ' to ' + st.ask.name : 'Pick what to offer';
     if (!st.post) return n ? 'Put ' + (n === 1 ? 'it' : n + noun) + ' up' : 'Pick what to put up';
     if (n && st.more.length) return 'Offer ' + n + ' for ' + (st.more.length + 1);
     return n ? 'Offer ' + (n === 1 ? 'this' : 'these ' + n) : 'Pick 1 to ' + most();
@@ -131,7 +131,7 @@
     if (!g || !g.spare.length) return;
     const have = picked(g);
     if (have.length >= g.spare.length) { st.ids = st.ids.filter((id) => have.indexOf(id) < 0); st.msg = ''; return; }
-    if (!st.post && !st.ask && st.ids.length >= most()) {
+    if (!st.post && st.ids.length >= most()) {
       st.msg = most() ? 'You can have ' + W().cfg().maxUp + ' things up at once.' : 'You have ' + W().cfg().maxUp + ' things up. Take one back first.';
       return;
     }
@@ -173,7 +173,7 @@
       if (b.hasAttribute('aria-disabled')) return;
       const id = b.dataset.slab, at = st.ids.indexOf(id);
       if (at >= 0) st.ids.splice(at, 1);
-      else if (!st.post && !st.ask && st.ids.length >= most()) {   // putting up: no more room for posts
+      else if (!st.post && st.ids.length >= most()) {   // putting up: no more room for posts
         st.msg = most() ? 'You can have ' + W().cfg().maxUp + ' things up at once.' : 'You have ' + W().cfg().maxUp + ' things up. Take one back first.';
       } else {
         st.ids.push(id);
@@ -209,26 +209,32 @@
 
   /* What a friend asked for, where an offer shows their slab. */
   function askedFor() {
-    const a = st.ask, d = global.MosjesEngine.def(a.cardId), f = a.finish === 'any' ? 'normal' : a.finish;
+    const a = st.ask, d = global.MosjesEngine.def(a.cardId), f = a.finish[0] || 'normal';
     return '<div class="glass sw-for sw-target"><span class="sw-raw">' + global.MosjesCards.renderCard(d, { art: global.UI.art(d), width: 'var(--sw-thumb)', finish: f }) + '</span>' +
       '<p><span class="sw-k">' + esc(a.name) + ' is looking for</span><b class="sw-n">' + esc(U().cardName(a.cardId)) + '</b><small class="sw-g">' + esc(global.MosjesAsks.text(a)) + '</small></p></div>';
   }
   /* Your card for a friend's ask: it goes up for trade, and they find it on Trades. */
   async function give(el) {
-    const me = st, a = st.ask, id = st.ids[0], x = thingOf(Save.me(), id);
-    if (!x) return;
-    const yes = await global.MosjesConfirm.open({ title: 'Offer it to ' + a.name + '?', ok: 'Offer', cancel: 'Not yet',
-      html: '<p>' + esc(UI().named(x)) + ' goes up for trade. ' + esc(a.name) + ' sees it and makes you an offer. You can take it back any time.</p>' });
+    const me = st, a = st.ask, all = st.ids.map((id) => ({ id, x: thingOf(Save.me(), id) })).filter((y) => y.x), one = all.length === 1;
+    if (!all.length) return;
+    const yes = await global.MosjesConfirm.open({ title: 'Offer ' + (one ? 'it' : 'these ' + all.length) + ' to ' + a.name + '?', ok: 'Offer', cancel: 'Not yet',
+      html: '<p>' + esc(all.map((y) => UI().named(y.x)).join(', ')) + (one ? ' goes' : ' go') + ' up for trade. ' + esc(a.name) + ' sees ' + (one ? 'it' : 'them') + ' and makes you an offer. You can take ' + (one ? 'it' : 'them') + ' back any time.</p>' });
     if (!yes || st !== me) return;
     st.busy = true;
     render(el);
-    const r = await M().swapPost(id, 0);
-    if (r.error) {
+    /* Each its own post, one after the other, like Put up for trade: one that is refused stops the rest. */
+    let up = 0, error = '';
+    for (const y of all) {
+      const r = await M().swapPost(y.id, 0);
+      if (r.error) { error = r.error; break; }
+      up++;
+    }
+    if (error && !up) {
       if (st !== me) return;
-      st.busy = false; st.msg = r.error;
+      st.busy = false; st.msg = error;
       return render(el);
     }
-    X().say('It is up for trade. ' + a.name + ' sees it on Trades.');
+    X().say(error ? up + ' of ' + all.length + ' are up. ' + error : one ? 'It is up for trade. ' + a.name + ' sees it on Trades.' : 'They are up for trade. ' + a.name + ' sees them on Trades.');
     Shell.go('market-swap');
   }
 
@@ -247,7 +253,7 @@
     st = { ask: ask || null, sort: { key: 'new', turned: false }, post, ids: [], busy: false, msg: '', room: W().cfg().maxUp, tab: 'slabs', find: '', side: 'give', more: [], mine: [] };
     Shell.go('swap-pick');
     if (ask && (ask.grade === 'raw' || !(Save.me().slabs || []).some((s) => s.cardId === ask.cardId))) st.tab = 'raw';
-    if (ask) { if (st.el) render(st.el); } else if (!post) room(st); else mineUp(st);
+    if (!post) room(st); else mineUp(st);
   };
   Shell.route('swap-pick', { render, needsPlayer: true, leave() { st = null; } });
   global.MosjesSwapPick = { up: () => open(null), offer: (post) => post && open(post), give: (ask) => ask && open(null, ask) };

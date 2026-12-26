@@ -57,19 +57,21 @@ for (const [size, w, h] of [['desktop', 1920, 1080], ['phone', 390, 844]]) {
       await expect(pop.locator('[data-ask-no]')).toHaveCount(0);   // only a 10 has a No.
       await pop.locator('[data-ask-grade="10"]').click();
       await pop.locator('[data-ask-finish="dubbel"]').click();
+      await pop.locator('[data-ask-finish="holo"]').click();   // more than one version (26 Dec)
+      await expect(pop.locator('[data-ask-finish][aria-pressed=true]')).toHaveCount(2);
       await pop.locator('[data-ask-no]').fill('2');
       await shot(page, '2-details');
       await pop.locator('[data-c=yes]').click();
       const own = page.locator('#screen .mk-banner.ask');
       await expect(own).toContainText('You are looking for Ming · The Natural');
-      await expect(own).toContainText('Grade 10 · Fuzzy · No. 2');
+      await expect(own).toContainText('Grade 10 · Holo or Fuzzy · No. 2');
       await shot(page, '3-own');
 
       // Coert sees it on Home; it opens the picker with only his Mings, the one asked for first
       await as(page, 'Coert');
       const bar = page.locator('#screen .mk-banner.ask');
       await expect(bar).toContainText('Gandoe is looking for Ming · The Natural');
-      await expect(bar).toContainText('Grade 10 · Fuzzy · No. 2');
+      await expect(bar).toContainText('Grade 10 · Holo or Fuzzy · No. 2');
       await expect(bar).toContainText('You have it');
       await shot(page, '4-home');
       await bar.click();
@@ -79,8 +81,8 @@ for (const [size, w, h] of [['desktop', 1920, 1080], ['phone', 390, 844]]) {
       await expect(page.locator('#screen [data-slab]').first()).toHaveAttribute('data-slab', 'c2');
       await expect(page.locator('#screen [data-slab=c2]')).toContainText('Grade 10 · ✦ Fuzzy · No. 2');
       await page.locator('#screen [data-slab=c1]').click();
-      await page.locator('#screen [data-slab=c2]').click();   // one thing: the last pick
-      await expect(page.locator('#screen .tr-pk.on')).toHaveCount(1);
+      await page.locator('#screen [data-slab=c2]').click();
+      await expect(page.locator('#screen [data-go-swap]')).toHaveText('Offer these 2 to Gandoe');
       await shot(page, '5-offer');
       await page.locator('#screen [data-go-swap]').click();
       await yes(page);
@@ -88,14 +90,14 @@ for (const [size, w, h] of [['desktop', 1920, 1080], ['phone', 390, 844]]) {
 
       // Gandoe finds it under "Found for you", offers a slab, Coert says yes: the ask goes away by itself
       await as(page, 'Gandoe');
-      expect(await page.evaluate(() => window.MarketService.getNews(0).then((n) => n.newSwaps))).toBe(1);
+      expect(await page.evaluate(() => window.MarketService.getNews(0).then((n) => n.newSwaps))).toBe(2);
       await go(page, 'market-swap');
       const found = page.locator('#screen section[aria-label="Found for you"]');
-      await expect(found.locator('.sw-tile')).toHaveCount(1);
+      await expect(found.locator('.sw-tile')).toHaveCount(2);
       await expect(found).toContainText('from Coert');
       await expect(found).toContainText('No. 2');
       await shot(page, '6-found');
-      await found.locator('[data-offer]').click();
+      await found.locator('.sw-tile', { hasText: 'No. 2' }).locator('[data-offer]').click();
       await page.locator('#screen [data-slab=g]').click();
       await page.locator('#screen [data-go-swap]').click();
       await yes(page);
@@ -113,9 +115,56 @@ for (const [size, w, h] of [['desktop', 1920, 1080], ['phone', 390, 844]]) {
   });
 }
 
+for (const [size, w, h] of [['desktop', 1920, 1080], ['phone', 390, 844]]) {
+  test.describe(size + ' six', () => {
+    test.use({ viewport: { width: w, height: h }, isMobile: size === 'phone', hasTouch: size === 'phone', deviceScaleFactor: 2 });
+    test('six asks at once, like things up for trade; a seventh waits; each comes down on its own', async ({ page }) => {
+      await players(page);
+      const r = await page.evaluate(async () => {
+        const A = window.MosjesAsks, out = [];
+        const ids = ['kannetje-melk', 'gandoe-destroyer', 'binti-sharp-tongue', 'coert-tech-savant', 'gandoe-cloude-wizard'];
+        for (const cardId of ids) out.push((await A.put({ cardId, grade: 'any', finish: [], no: 0 })).error || 'ok');
+        out.push((await A.put({ cardId: ids[0], grade: 'any', finish: [], no: 0 })).error);
+        return out;
+      });
+      expect(r).toEqual(['ok', 'ok', 'ok', 'ok', 'ok', 'You already ask for this.']);
+      await go(page, 'market-swap');
+      const own = page.locator('#screen section.mk-banner.ask');
+      await expect(own).toHaveCount(5);
+      await page.locator('#screen [data-ask-new]').click();
+      await page.locator('.ask-pop [data-ask-card="ming-natural"]').click();
+      await page.locator('.ask-pop [data-c=yes]').click();
+      await expect(own).toHaveCount(6);
+      await expect(page.locator('#screen [data-ask-new]')).toBeDisabled();
+      await expect(page.locator('#screen [data-ask-new]')).toHaveText('6 asks up');
+      if (SHOTS) await page.screenshot({ path: SHOTS + '/' + size + '-7-six.png' });
+
+      // Coert: at most two on Home, the ones he has first; all six on Trades
+      await as(page, 'Coert');
+      const bars = page.locator('#screen button.mk-banner.ask');
+      await expect(bars).toHaveCount(2);
+      await expect(bars.nth(0)).toContainText('You have it');
+      await expect(bars.nth(1)).toContainText('You have it');
+      if (SHOTS) { await page.waitForTimeout(400); await page.screenshot({ path: SHOTS + '/' + size + '-8-home-six.png' }); }
+      await go(page, 'market-swap');
+      await expect(bars).toHaveCount(6);
+      await page.locator('#screen button.mk-banner.ask', { hasText: 'Destroyer' }).click();
+      await expect(page.locator('#screen .sw-target')).toContainText('Destroyer');
+      await expect(page.locator('#screen [data-slab]')).toHaveCount(1);
+
+      await as(page, 'Gandoe');
+      await go(page, 'market-swap');
+      await own.filter({ hasText: 'Ming' }).locator('[data-ask-drop]').click();
+      await expect(own).toHaveCount(5);
+      await expect(own.filter({ hasText: 'Ming' })).toHaveCount(0);
+      await expect(page.locator('#screen [data-ask-new]')).toBeEnabled();
+    });
+  });
+}
+
 test('without the card you are told so; the one who asked can take it down', async ({ page }) => {
   await players(page);
-  await page.evaluate(() => window.MosjesAsks.put({ cardId: 'ming-natural', grade: 'raw', finish: 'any', no: 0 }));
+  await page.evaluate(() => window.MosjesAsks.put({ cardId: 'ming-natural', grade: 'raw', finish: [], no: 0 }));
   await as(page, 'Michelle');
   await page.locator('#screen .mk-banner.ask').click();
   await expect(page.locator('#screen .sw-none')).toHaveText('You have no Ming · The Natural to offer.');

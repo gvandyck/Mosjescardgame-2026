@@ -147,9 +147,9 @@
     X().live('market-swap', () => render(el, true));
     const p = Save.me(), now = M().now(), tradeNew = tr.offers.filter((o) => o.isNew).length;
     el.innerHTML = page(X().msg() + (d.error ? '<p class="mk-msg">' + esc(d.error) + '</p>' : '') +
-      global.MosjesAskUI.bars() + global.MosjesAskUI.own(d.ask) +
+      '<div class="ask-list">' + global.MosjesAskUI.bars() + global.MosjesAskUI.own(d.myAsks) + '</div>' +
       '<div class="sw-top"><button class="btn big' + (d.mine.length || d.fresh ? '' : ' primary') + '" data-up>Put up for trade</button>' +
-      (d.ask ? '' : '<button class="btn big" data-ask-new>Ask for a card</button>') + '</div>' + foundBlock(d.found) +
+      global.MosjesAskUI.button(d.myAsks) + '</div>' + foundBlock(d.found) +
       offersBlock(d.mine) + T().block(tr, p, now) + newsBlock(d.news) + upBlock(d.posts.filter((x) => d.found.indexOf(x) < 0), d.found.length) + yoursBlock(d.mine, d.offers), d.fresh + tradeNew);
     const fresh = d.news.filter((n) => n.isNew).map((n) => n.id)
       .concat(...d.mine.map((p) => p.offers.filter((o) => o.isNew).map((o) => global.MosjesSwap.seenKey(o))))
@@ -184,7 +184,7 @@
     const x = b.dataset;
     if (global.MosjesAskUI.click(ev)) return;
     if (b.hasAttribute('data-ask-new')) { if (await global.MosjesAskUI.open()) render(el, true); return; }
-    if (b.hasAttribute('data-ask-drop')) return run(el, () => global.MosjesAsks.drop(), 'Your ask is down.');
+    if (b.hasAttribute('data-ask-drop')) return run(el, () => global.MosjesAsks.drop(x.askDrop), 'Your ask is down.');
     if (b.hasAttribute('data-up')) return global.MosjesSwapPick.up();
     if (x.offer) return global.MosjesSwapPick.offer(d.posts.find((p) => p.id === x.offer));
     if (x.look) {

@@ -120,7 +120,7 @@
       '<a class="btn dmarket-go" href="#market">' + COIN + 'Go to the Market</a></section>';
   }
   const traderBar = () => (global.MosjesTraderBanner ? global.MosjesTraderBanner.html(false) : '');   // only while he is in town
-  const askBars = () => (global.MosjesAskUI ? global.MosjesAskUI.bars(3) : '');   // "Gandoe is looking for …" (26 Dec): the newest 3, the rest on Trades
+  const askBars = () => (global.MosjesAskUI ? global.MosjesAskUI.bars(2) : '');   // "Gandoe is looking for …" (26 Dec): two at most, all of them on Trades
   function fillMarket(el) {
     if (!global.MarketService) return;
     const U = global.MosjesMarketUI;

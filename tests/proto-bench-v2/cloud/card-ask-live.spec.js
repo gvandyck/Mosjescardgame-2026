@@ -26,9 +26,13 @@ test('ask, banner with the other player, offer, found, taken down', async ({ bro
   await yes(a);
   await expect(a.locator('#screen .mk-banner.ask')).toContainText('Grade 10 · No. 2', { timeout: 20000 });
   expect(await asks(request)).toBe(1);
+  /* A second one takes a place of its own (swapAsks/{uid}_2). */
+  expect(await a.evaluate(() => MosjesAsks.put({ cardId: 'kannetje-melk', grade: 'raw', finish: ['holo', 'wavey'], no: 0 }).then((r) => r.error || 'ok'))).toBe('ok');
+  expect(await asks(request)).toBe(2);
 
   await b.goto(URL);
-  const bar = b.locator('#screen .mk-banner.ask');
+  await expect(b.locator('#screen .mk-banner.ask')).toHaveCount(2, { timeout: 30000 });
+  const bar = b.locator('#screen .mk-banner.ask', { hasText: 'Ming' });
   await expect(bar).toContainText('Gandoe is looking for Ming · The Natural', { timeout: 30000 });
   await bar.click();
   await b.locator('#screen [data-slab=c2]').click();
@@ -37,8 +41,8 @@ test('ask, banner with the other player, offer, found, taken down', async ({ bro
   await expect(b.locator('.mk-msg')).toContainText('It is up for trade.', { timeout: 20000 });
 
   await expect(a.locator('#screen section[aria-label="Found for you"] .sw-tile')).toContainText('from Coert', { timeout: 20000 });
-  await a.locator('#screen [data-ask-drop]').click();
-  await expect(a.locator('#screen .mk-banner.ask')).toHaveCount(0, { timeout: 20000 });
-  expect(await asks(request)).toBe(0);
+  await a.locator('#screen .mk-banner.ask', { hasText: 'Ming' }).locator('[data-ask-drop]').click();
+  await expect(a.locator('#screen .mk-banner.ask', { hasText: 'Ming' })).toHaveCount(0, { timeout: 20000 });
+  expect(await asks(request)).toBe(1);
   expect(a.errors).toEqual([]); expect(b.errors).toEqual([]);
 });

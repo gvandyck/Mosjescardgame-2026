@@ -1,6 +1,6 @@
 /* Bench v2 "Ask for a card" on the screens (Gandalf, 26 Dec 2026; what an ask is: js/market/asks.js).
    MosjesAskUI.bars(most) = the banners "Gandoe is looking for …" for Home and Trades (the alert bar, css/alert-bar.css);
-   own(ask) = your own ask on Trades, with Take down; click(ev) = a tap on a banner opens the Swap picker with your copies of
+   own(asks) = your own asks on Trades, each with Take down; click(ev) = a tap on a banner opens the Swap picker with your copies of
    that card (js/app/swap-pick.js), true when it was one; open() = the box where you ask: a card, then grade, version and No. */
 (function (global, Shell, Save) {
   'use strict';
@@ -16,24 +16,28 @@
       global.MosjesCopies.list(p, a.cardId).some((copy) => A().fits(a, { cardId: a.cardId, copy }) && !W.whyCard(p, a.cardId, copy.uid));
   }
   const sub = (a, more) => [esc(A().text(a)), more].filter(Boolean).join(' · ');
+  /* most: only so many (Home), the ones you have first. */
   function bars(most) {
     if (!A() || !Save.me()) return '';
-    return A().others().slice(0, most || 99).map((a) => U().bar('ask', 'button', 'data-ask="' + esc(a.owner) + '"',
+    const all = A().others(), mine = most ? all.filter(have) : [];
+    return (most ? mine.concat(all.filter((a) => mine.indexOf(a) < 0)).slice(0, most) : all).map((a) => U().bar('ask', 'button', 'data-ask="' + esc(a.id) + '"',
       esc(a.name) + ' is looking for ' + esc(U().cardName(a.cardId)), sub(a, have(a) ? '<em>You have it</em>' : ''))).join('');
   }
-  const own = (a) => (a ? '<section class="glass mk-banner ask" aria-label="Your ask"><b>You are looking for ' + esc(U().cardName(a.cardId)) + '</b><span>' + sub(a) +
-    '<button class="btn small" data-ask-drop>Take down</button></span></section>' : '');
+  const own = (asks) => asks.map((a) => '<section class="glass mk-banner ask" aria-label="Your ask"><b>You are looking for ' + esc(U().cardName(a.cardId)) + '</b><span>' + sub(a) +
+    '<button class="btn small" data-ask-drop="' + esc(a.id) + '">Take down</button></span></section>').join('');
+  const button = (asks) => '<button class="btn big" data-ask-new' + (asks.length < A().most() ? '>Ask for a card' : ' disabled>' + A().most() + ' asks up') + '</button>';
   function click(ev) {
     const b = ev.target.closest('[data-ask]');
     if (!b) return false;
-    const a = A().others().find((x) => x.owner === b.dataset.ask);
+    const a = A().others().find((x) => x.id === b.dataset.ask);
     if (a) global.MosjesSwapPick.give(a);
     return true;
   }
 
   /* ---------- the box ---------- */
+  /* on: the chosen value, or a list of them. */
   const chips = (label, key, list, on) => '<div><p class="ask-k">' + label + '</p><div class="ask-chips" role="group" aria-label="' + label + '">' + list.map(([v, t]) =>
-    '<button type="button" class="chip" data-ask-' + key + '="' + v + '" aria-pressed="' + (v === on) + '">' + esc(t) + '</button>').join('') + '</div></div>';
+    '<button type="button" class="chip" data-ask-' + key + '="' + v + '" aria-pressed="' + [].concat(on).includes(v) + '">' + esc(t) + '</button>').join('') + '</div></div>';
   const face = (d, w) => global.MosjesCards.renderCard(d, { art: global.UI.art(d), width: w, finish: 'normal' });
   function cards(q) {
     const words = plain(q).split(/\s+/).filter(Boolean);
@@ -42,7 +46,7 @@
       : '<p class="ask-none">No card with that name.</p>';
   }
   async function open() {
-    const o = { cardId: null, grade: 'any', finish: 'any', no: 0 };
+    const o = { cardId: null, grade: 'any', finish: [], no: 0 };
     let q = '';
     const yes = await global.MosjesConfirm.open({ title: 'Ask for a card', ok: 'Ask', html: '<div class="ask-body"></div>', onOpen(el) {
       el.classList.add('ask-pop');
@@ -56,7 +60,7 @@
         }
         const d = global.MosjesEngine.def(o.cardId), names = global.MosjesCopies.NAMES;
         body.innerHTML = '<div class="ask-one">' + face(d, '96px') + '<p><b>' + esc(U().cardName(o.cardId)) + '</b><button type="button" class="btn small" data-ask-other>Other card</button></p></div>' +
-          chips('Grade', 'grade', A().GRADES, o.grade) + chips('Version', 'finish', A().FINISHES.map((f) => [f, f === 'any' ? 'Any' : names[f]]), o.finish) +
+          chips('Grade', 'grade', A().GRADES, o.grade) + chips('Version, one or more', 'finish', [['any', 'Any']].concat(A().FINISHES.map((f) => [f, names[f]])), o.finish.length ? o.finish : 'any') +
           (o.grade === '10' ? '<label class="ask-no"><span class="ask-k">No.</span><input type="number" inputmode="numeric" min="1" max="' + A().MAX_NO + '" step="1" placeholder="Any" value="' + (o.no || '') + '" data-ask-no></label>' : '');
       }
       body.addEventListener('input', (ev) => {
@@ -70,7 +74,8 @@
         if (x.askCard) o.cardId = x.askCard;
         else if (b.hasAttribute('data-ask-other')) o.cardId = null;
         else if (x.askGrade) o.grade = x.askGrade;
-        else if (x.askFinish) o.finish = x.askFinish;
+        else if (x.askFinish === 'any') o.finish = [];
+        else if (x.askFinish) o.finish = o.finish.includes(x.askFinish) ? o.finish.filter((f) => f !== x.askFinish) : o.finish.concat(x.askFinish);
         draw();
         const again = x.askGrade ? '[data-ask-grade="' + x.askGrade + '"]' : x.askFinish ? '[data-ask-finish="' + x.askFinish + '"]' : o.cardId ? '[data-ask-grade]' : '[data-ask-q]';
         body.querySelector(again).focus({ preventScroll: true });
@@ -83,5 +88,5 @@
     return r;
   }
 
-  global.MosjesAskUI = { bars, own, click, open };
+  global.MosjesAskUI = { bars, own, button, click, open };
 })(window, window.Shell, window.MosjesSave);
