@@ -2,6 +2,7 @@
 // ?local: records stay on this device (localStorage mosjes.benchv2.battles). The database side: cloud/battle-live.spec.js + battle-rules.cloud.mjs.
 // Run: BENCH_PORT=5541 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs battles
 import { test, expect } from '@playwright/test';
+import { openAdmin } from './helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?local';
 test.use({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
@@ -110,8 +111,7 @@ test('the Battles page: only for the owner (godmode here), win rates per deck an
   const rows = [1, 2, 3, 4, 5].map((i) => rec({ at: i, winner: i === 5 ? 1 : 0 }));
   await page.evaluate((r) => localStorage.setItem('mosjes.benchv2.battles', JSON.stringify(r)), rows);
   await page.evaluate(() => { location.hash = '#dashboard'; });
-  await expect(page.locator('.dash-top a[href="#battles"]')).toBeVisible();
-  await page.locator('.dash-top a[href="#battles"]').click();
+  await openAdmin(page, 'Battles');
   await expect(page).toHaveURL(/#battles$/);
   const decks = page.locator('.bt-card', { hasText: 'Decks' }).locator('tbody tr');
   await expect(decks).toHaveCount(2);
@@ -135,7 +135,7 @@ test('the Battles page: only for the owner (godmode here), win rates per deck an
 
 test('without the owner switch there is no link and the address goes back Home', async ({ page }) => {
   await setup(page, false);
-  await expect(page.locator('.dash-top a[href="#battles"]')).toHaveCount(0);
+  await expect(page.locator('a[href="#battles"], #me-menu [data-me=admin]')).toHaveCount(0);
   await page.evaluate(() => { location.hash = '#battles'; });
   await expect.poll(() => page.evaluate(() => window.Shell.current())).toBe('dashboard');
 });

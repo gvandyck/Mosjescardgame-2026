@@ -2,6 +2,7 @@
 // Google sign-in (anyone can make an account), start fresh, the player follows you to another device, godmode only for Gandalf.
 // Run: npm run test:bench-cloud
 import { test, expect } from '@playwright/test';
+import { openAdmin } from '../helpers-me-menu.js';
 
 const URL = '/prototypes/bench-v2/index.html?emulator';
 const P = 'demo-mosjes-bench', FS = 'http://127.0.0.1:8080', AUTH = 'http://127.0.0.1:9099';
@@ -115,14 +116,15 @@ test('Card index: on the admin list with the switch off shows it, without any po
     { headers: OWNER, data: { fields: { admin: { booleanValue: false } } } });
   await page.goto(URL + '&godmode');
   await newPlayer(page, 'friend@test.nl', 'Friend');
-  await expect(page.locator('.ci-link')).toHaveCount(0);
+  await page.locator('[data-me-menu]:visible').first().click();
+  await expect(page.locator('#me-menu [data-me=admin]')).toHaveCount(0);
   await page.evaluate(() => { location.hash = '#card-index'; });
   await expect(page.locator('body')).toHaveAttribute('data-route', 'dashboard');
 
   await page.evaluate(() => MosjesSave.cloud.signOut());
   await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
   await newPlayer(page, 'gandalf@test.nl', 'Gandalf');
-  await page.locator('.dash-top .ci-link').click();
+  await openAdmin(page, 'Card index');
   await expect(page.locator('.ci-list tbody tr')).toHaveCount(await page.evaluate(() => MOSJES_DECK.cards.length));
   expect(await page.evaluate(() => [MosjesSave.cloud.isAdmin(), MosjesGodmode.on(), MosjesSave.me().coins])).toEqual([false, false, 500]);
 });

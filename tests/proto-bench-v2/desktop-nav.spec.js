@@ -24,7 +24,7 @@ const sideways = (page) => page.evaluate(() => document.documentElement.scrollWi
 test('The top menu is on every main screen, marks the page, and nothing scrolls sideways', async ({ page }) => {
   const errors = await seeded(page);
   const screens = { dashboard: 'Home', deck: 'Decks', collection: 'Collection', store: 'Shop', packs: 'Shop', slabs: 'Vault', 'slabs-grade': 'Vault',
-    market: 'Market', 'market-trades': 'Market', 'market-history': 'Market', profile: 'Profile', 'card-index': 'Card index', autobattle: 'Home' };
+    market: 'Market', 'market-trades': 'Market', 'market-history': 'Market', profile: 'Profile', 'card-index': 'Profile', autobattle: 'Home' };
   for (const width of [1920, 1100]) {
     await page.setViewportSize({ width, height: 900 });
     for (const [route, tab] of Object.entries(screens)) {

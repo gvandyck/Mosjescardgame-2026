@@ -64,9 +64,7 @@
       () => { st.error = 'This account may not read the battles (or the new database rules are not live yet).'; draw(el); });
   }
 
-  /* The one way in: a link in the top bar, beside the Card index (js/app/top-bar.js). */
-  const link = (here) => (canSee() ? '<a class="btn ghost bt-link' + (here ? ' here" aria-current="page' : '') + '" href="#battles">Battles</a>' : '');
-
-  global.MosjesBattlesPage = { canSee, link };
+  /* The one way in: Admin in your menu (js/app/me-admin.js). */
+  global.MosjesBattlesPage = { canSee };
   Shell.route('battles', { render, needsPlayer: true });
 })(window, window.Shell, window.MosjesSave);

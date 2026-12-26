@@ -161,5 +161,5 @@ test('a normal player has no Card index, so no notes', async ({ page }) => {
   await page.evaluate(() => 0);
   await index(page, false);
   await expect(page.locator('body')).toHaveAttribute('data-route', 'dashboard');
-  await expect(page.locator('.ci-note-btn, .ci-copy, .ci-link')).toHaveCount(0);
+  await expect(page.locator('.ci-note-btn, .ci-copy')).toHaveCount(0);
 });

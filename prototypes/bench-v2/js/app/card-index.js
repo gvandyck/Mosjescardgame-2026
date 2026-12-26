@@ -135,9 +135,7 @@
     count();
   }
 
-  /* The one way in: a link in the top bar (js/app/top-bar.js). */
-  const link = (here) => (canSee() ? '<a class="btn ghost ci-link' + (here ? ' here" aria-current="page' : '') + '" href="#card-index">Card index</a>' : '');
-
-  global.MosjesCardIndex = { canSee, link, thumbUrl };
+  /* The one way in: Admin in your menu (js/app/me-admin.js). */
+  global.MosjesCardIndex = { canSee, thumbUrl };
   Shell.route('card-index', { render, needsPlayer: true });
 })(window, window.Shell, window.MosjesSave);

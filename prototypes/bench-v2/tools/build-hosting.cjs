@@ -38,6 +38,8 @@ const found = new Set();
     for (const m of text.match(RE) || []) found.add(m);
   }
 })(BENCH);
+/* What changed, for the owner's Changelist (js/app/me-admin.js), from the git history. Before the version stamp. */
+fs.writeFileSync(path.join(DIST, 'prototypes/bench-v2/changelist.json'), JSON.stringify(require('./changelist/make.cjs')(ROOT)));
 let bytes = 0, missing = [];
 for (const rel of [...found].sort()) {
   const src = path.join(ROOT, rel);

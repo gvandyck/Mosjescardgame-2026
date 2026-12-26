@@ -1,0 +1,34 @@
+/* Bench v2: Admin in your menu (js/app/me-menu.js), under Settings, for the owner only (Gandalf, 26 Dec 2026: "just add these
+   as a sub menu 'admin', same for the new changelist"): Card index and Battles (they were in the top bar) and the Changelist,
+   every change with its time and what is different, in plain English. The list is changelist.json, made from the commits at
+   every build (tools/changelist/make.cjs), and is only fetched when you open it. Looks: css/me-menu.css.
+   MosjesMeAdmin: canSee(), html(arrow), load(), changes(). */
+(function (global) {
+  'use strict';
+  const esc = (s) => global.Shell.esc(s);
+  const canSee = () => !!(global.MosjesSave.current() && global.MosjesCardIndex && global.MosjesCardIndex.canSee());
+  let list = null, failed = false;
+
+  const html = (arrow) => '<a class="me-item" href="#card-index" data-me-link>Card index</a>' +
+    '<a class="me-item" href="#battles" data-me-link>Battles</a>' +
+    '<button type="button" class="me-item" data-me="changes">Changelist' + arrow + '</button>';
+
+  /* "26 Dec 2026, 01:16", Dutch time. */
+  const stamp = (at) => new Date(at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
+
+  async function load() {
+    failed = false;
+    try {
+      const r = await fetch('changelist.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error(String(r.status));
+      list = await r.json();
+    } catch (e) { failed = !list; }
+  }
+  function changes() {
+    if (failed) return '<p>The list could not be loaded.</p>';
+    if (!list) return '<p>Loading…</p>';
+    return '<ol>' + list.map((c) => '<li><time datetime="' + esc(c.at) + '">' + esc(stamp(c.at)) + '</time><p>' + esc(c.text) + '</p></li>').join('') + '</ol>';
+  }
+
+  global.MosjesMeAdmin = { canSee, html, load, changes };
+})(window);
