@@ -27,6 +27,9 @@
   E.TRAINED_DAGGOE = 60;   // Dog Training Class: Ming's Daggoe on a Ming (26 Dec 2026)
   E.petReduction = (petId, m, s) => (!E.isFriend(m, PETS[petId]) ? E.PET_CUT.base
     : s && petId === 'mings-daggoe' && E.placeIs(s, 'dog-training-class') ? E.TRAINED_DAGGOE : E.PET_CUT.fan);
+  /* De Belt (26 Dec 2026): half the damage of an attack, rounded up to the next 10. Two belts work once. */
+  E.wearsBelt = (m) => m.tools.some((t) => t.id === 'de-belt');
+  E.beltHalf = (n) => Math.ceil(n / 20) * 10;
   /* Is a Michelle, Iron Tuk in play on the same side as Mosje m? */
   const hasTuk = (s, m) => { const o = E.findMos(s, m.uid); return !!o && E.mosjesOf(s.players[o.p]).some((x) => x.id === 'michelle-iron-tuk'); };
   /* FPS Coert's Headshot (bank-abilities.js): 30 on their Active, 50 while player p has a West in play (19 Dec 2026). */
@@ -101,6 +104,7 @@
     E.setGuards(s, def, sub);
     if (opts.minus) sub('Blaze Grenade', opts.minus);
     let total = Math.max(0, first + plus - minus);
+    if (E.wearsBelt(def)) { const half = E.beltHalf(total); parts.push(['De Belt', half - total]); total = half; }   // after every other card
     if (def.shieldOn === s.turn) { parts.push(['Over Alle Daken: no damage', -total]); total = 0; }
     let back = 0;   // The Protector: your Mosje takes nothing, the attacker takes it instead
     if (opts.protector && total > 0) { back = total; total = 0; parts.push(['The Protector', -back]); }

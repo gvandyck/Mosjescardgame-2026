@@ -15,8 +15,8 @@
   };
   E.aFriend = (f) => (/^[AEIOU]/.test(f) ? 'an ' : 'a ') + f;
 
-  /* What a tool costs on Mosje m (COST_DOWN): 0 on Jeffrey, The Strongman. */
-  E.toolCost = (s, inst, m) => (m.id === 'jeffrey-strongman' ? 0 : E.def(inst).cost || 0);
+  /* What a tool costs on Mosje m (COST_DOWN): 0 on Jeffrey, The Strongman; De Belt is free on a Gandoe (26 Dec 2026). */
+  E.toolCost = (s, inst, m) => (m.id === 'jeffrey-strongman' || (inst.id === 'de-belt' && E.isFriend(m, ['Gandoe'])) ? 0 : E.def(inst).cost || 0);
   E.toolMinCost = function (s, p, inst) {
     const fits = E.mosjesOf(s.players[p]).filter((m) => E.toolFits(m, inst));
     return fits.length ? Math.min.apply(null, fits.map((m) => E.toolCost(s, inst, m))) : E.def(inst).cost || 0;

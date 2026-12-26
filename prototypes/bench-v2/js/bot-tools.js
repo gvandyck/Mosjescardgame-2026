@@ -32,6 +32,12 @@
       if (id === 'jeffreys-plates') return doomed ? 0 : n * later - now - (att && att.calc.ko ? KO : 0);   // no attack the turn they go on
       return n * ((now && LATER.indexOf(id) < 0 ? 1 : 0) + (doomed ? 0 : later));
     }
+    /* De Belt: what it takes off their best attack, at the weight of a pet. On de Bank: it is there when the Mosje moves up. */
+    if (id === 'de-belt') {
+      if (E.wearsBelt(t)) return 0;
+      const half = E.beltHalf(threat);
+      return !act ? 45 : doomed ? (half < hpLeft(t) ? KO : 0) : threat ? (threat - half) * 3 : 60;
+    }
     const cut = cutOf(id, t, s), hp = E.TOOL_HP[id] || 0;
     /* Less damage from every attack: measured, Tank won 1.8 points more with these weights and 0.7 less with a third of them. */
     const host = id === 'mings-daggoe' && !act && E.isFriend(t, ['Ming']) && pl.active && E.isFriend(pl.active, ['Ronald']) ? E.HOST_N * 2 : 0;   // heals your Active Ronald from de Bank
@@ -63,6 +69,7 @@
   B.toolPays = function (s, p, c, t, paid, att) {
     const pl = s.players[p], opp = s.players[E.other(p)], n = HIT[c.id] && LATER.indexOf(c.id) < 0 && c.id !== 'rugbybal' ? HIT[c.id][E.isFriend(t, FRIEND[c.id] || []) ? 1 : 0] : 0;
     const ko = n && t === pl.active && att && att.calc.total !== null && !att.calc.ko && att.calc.total + n >= hpLeft(opp.active);
+    if (c.id === 'de-belt') return true;   // measured 26 Dec 2026 (3,600 fights): always worth 1 Energy the Active's attack doesn't need
     return ko || B.toolGain(s, p, c, t, att) >= (n ? RATE : 1) * delay(s, p, paid, t);   // a Knock Out now is always worth it
   };
   /* A search for a tool: the one that brings most on one of these Mosjes. */

@@ -6,7 +6,7 @@
   const most = (list, fn) => list.slice().sort((a, b) => fn(b) - fn(a))[0];
   const TOOLS = ['koksmes', 'dumbbells', 'hawaiishirt', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'yoke-pedals', 'boxing-gloves', 'malibu-cola',
     'draaitafels', 'knijpkat', 'rugbybal', 'dancepad', 'jeffreys-plates', 'autoclicker', 'grip-schoenen', 'racestuur', 'youris-beta',
-    'chestpress', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall'];
+    'chestpress', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall', 'de-belt'];
 
   /* Worth healing n: it takes off most of that, or it saves a Mosje that would be Knocked Out next turn. */
   const heals = (s, p, m, n) => m.damage >= n * 0.65 || (m === s.players[p].active && m.damage >= 20 && B.inDanger(s, p, m) && B.threat(s, p, m) < hpLeft(m) + Math.min(n, m.damage));
@@ -100,7 +100,6 @@
       case 'tempiecie': return pl.discard.some((x) => ['harde-didde', 'super-saiyan-mos', 'protein-shake', 'texas-pizza'].indexOf(x.id) >= 0) ? {} : null;
       case 'stookerino': case 'jantje-jantje': return opp.hand.length >= 2 ? {} : null;
       case 'bong-hit-demolition': return B.stripPick(s, p, ts);
-      case 'de-belt': { const t = ts.find((m) => m === opp.active) || ts[0]; return { target: t.uid }; }
       /* Their Place always; its own only when a better one waits in hand (one Place at a time, 24 Dec 2026). */
       case 'slecht-gezet': return s.place.owner !== p || pl.hand.some((x) => E.def(x).kind === 'place' && B.placeGain(s, p, x) > 0) ? {} : null;
       case 'shhh-popo': return s.place && s.place.owner === p ? {} : null;

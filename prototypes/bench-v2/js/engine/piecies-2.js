@@ -28,7 +28,7 @@
   };
   ['bowie-stormey', 'koksmes', 'hawaiishirt', 'dumbbells', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'yoke-pedals', 'boxing-gloves', 'malibu-cola',
     'draaitafels', 'knijpkat', 'rugbybal', 'dancepad', 'jeffreys-plates', 'autoclicker', 'grip-schoenen', 'racestuur', 'youris-beta',
-    'chestpress', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall'].forEach((id) => { P[id] = tool; });   // 9 Dec: set tools (sets.js)
+    'chestpress', 'tezloezoe', 'toploader', 'senor-wests-sombrero', 'gekke-vogels', 'firewall', 'de-belt'].forEach((id) => { P[id] = tool; });   // 9 Dec: set tools (sets.js)
 
   /* ENERGY_STRIP or TOOL_DESTROY. a.toolUid = the attached card picked: a tool or an Energy. */
   P['bong-hit-demolition'] = {
@@ -46,25 +46,6 @@
       log(s, f, E.nm(gone) + ' on ' + E.nm(t) + ' is destroyed.');
     }
   };
-  /* De Belt: a tool of theirs that fits one of your Mosjes. */
-  const fits = (s, p, t) => E.mosjesOf(s.players[p]).filter((m) => E.toolFits(m, t));
-  P['de-belt'] = {
-    check(s, p, res) {
-      const ok = E.mosjesOf(opp(s, p)).filter((m) => m.tools.some((t) => fits(s, p, t).length));
-      if (!ok.length) return 'None of their tools fits one of your Mosjes';
-      if (E.handsOff(s, opp(s, p))) return HANDS_OFF;
-      res.targetSide = 'opp'; res.targets = ok.map((m) => m.uid); res.pickTool = true; res.pickDest = true; return '';
-    },
-    run(s, f) {
-      const t = tgt(s, f);
-      const tl = t.tools.find((x) => x.uid === f.a.toolUid && fits(s, f.p, x).length) || t.tools.find((x) => fits(s, f.p, x).length);
-      const dests = fits(s, f.p, tl), dest = dests.find((m) => m.uid === f.a.dest) || dests[0];
-      t.tools.splice(t.tools.indexOf(tl), 1);
-      dest.tools.push(tl);
-      log(s, f, 'De Belt: ' + E.nm(tl) + ' goes from ' + E.nm(t) + ' to ' + E.nm(dest) + '.');
-    }
-  };
-
   /* Choices: the run asks (E.ask), after() reads f.choice. */
   /* Mouse and Keyboard (Gandalf, 6 Dec 2026): "same as Mouse, same exact effect, just different art". */
   const digital = (id, from) => E.FX.searchPiecie({ from, what: 'Digital Mosje', kind: id, test: (c) => E.def(c).kind === 'mosje' && E.def(c).type === 'Digital' });

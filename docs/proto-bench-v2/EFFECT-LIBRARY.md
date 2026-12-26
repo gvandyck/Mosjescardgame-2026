@@ -21,6 +21,7 @@
 | `DAMAGE_UP_IF` | If [condition]: +X. | **Attack:** Op Slot, World Record Run, Zwoele Ming Power (attack)<br>**Ability:** Alyssa, The Bulldozer, FPS West, FPS Coert<br>**While attached:** Perfect stepchart (every die is 4+) | 8 |  | attack-2.js, damage.js, react.js, sets-piecies.js, sets.js | Ironman is a plain 50 since the kits. |
 | `DAMAGE_UP_PER` | +X for each [thing] (max +Y). | **Piecie:** Boosterpekkie (the top 3 cards)<br>**Attack:** Crescendo, Proefwerk (each card in your hand), Aloha Tech Support (each extra Energy)<br>**Place:** Terras Aad (each tool attached) | 4 |  | actions.js, attack.js, damage.js, react.js, sets-attacks.js |  |
 | `DAMAGE_DOWN` | [who] takes X less damage from attacks. | **While attached:** Bowie & Stormey, ViannaPoes, Katten & Vogels, Ming's Daggoe, Tony, Coert's Bong, Señor West's Sombrero<br>**Place:** Rugby Training, De Cockpit, Obby keuken, Obby #2, Dog Training Class (Ming's Daggoe on a Ming: 60 instead of 30)<br>**Ability:** Michelle, Iron Tuk<br>**One attack or one turn:** Laat me chillen!, Blaze Grenade | 15 |  | damage.js, piecies-2.js, piecies.js, sets-snelle.js, sets.js | The five pets are one effect with a different friend each. |
+| `DAMAGE_HALF` | [who] takes half damage from attacks. | **While attached:** De Belt | 1 |  | damage.js | Rounded up to the next 10, after every other card. Two belts work once. |
 | `PREVENT` | [who] takes no damage from [source]. | **Card:** The Protector, Zo is Natuur, Toploader, Afblijven!, Nog Niet Klaar (and it heals 60)<br>**Ability:** Over Alle Daken (your Active), Ronald, Dr. Phil-osoof (your Bank) | 7 |  | attack.js, core.js, damage.js, piecies-2.js, piecies-4.js, piecies.js, react.js, sets.js |  |
 | `REDIRECT` | … takes that damage instead. | **Snelle:** The Protector, Bodyguard | 2 |  | attack.js, react.js |  |
 | `THORNS` | Put X damage on the attacking Mosje. | **Snelle:** Aansteker | 1 |  | react.js |  |
@@ -70,7 +71,7 @@
 | `ENERGY_DROP` | Discard 1 Energy from this Mosje. (a price) | **Attack:** Lichten Uit, Vol Gas, Bossen, Hoogste Level<br>**Switched off for a Jeffrey:** Autoclicker (tool) | 5 |  | attack.js, piecies-4.js | The "big hit, expensive price" pattern. |
 | `ENERGY_STRIP` | Discard 1 Energy from your opponent’s Active. | **Piecie:** Bong Hit Demolition (or destroy a tool) | 1 |  | effects-lib.js (FX.energyStrip) |  |
 | `ENERGY_DOUBLE` | This counts as 2 Energy. | **Special Energy:** Turblow | 1 |  | costs.js (E.energyN) | New on 24 Dec. Still only pays the "any" part of a cost. |
-| `COST_DOWN` | … costs X less. / … costs 0. | **Retreat:** Hawaiishirt, Grip-schoenen, Gekke Vogels, Arcade<br>**Tools:** Jeffrey, The Strongman (ability)<br>**Snelle:** Blensen! | 6 |  | legal.js, piecies-2.js, react.js, sets-snelle.js, sets.js |  |
+| `COST_DOWN` | … costs X less. / … costs 0. | **Retreat:** Hawaiishirt, Grip-schoenen, Gekke Vogels, Arcade<br>**Tools:** Jeffrey, The Strongman (ability), De Belt (on a Gandoe)<br>**Snelle:** Blensen! | 6 |  | legal.js, piecies-2.js, react.js, sets-snelle.js, sets.js |  |
 
 ## Moving and locks
 
@@ -88,7 +89,6 @@
 | `CANCEL` | Cancel it. | **Snelle:** Jensen!, Jammertje Gepakt!, Those Eyelashes Tho..., Frenssen!, Blensen! | 5 |  | react.js, sets-snelle.js |  |
 | `COPY` | Its effect happens twice. / You get the same. | **Snelle:** Dubbele Temmings, Gevalletje Klakkeloos | 2 |  | sets-snelle.js |  |
 | `TOOL_DESTROY` | Destroy 1 tool attached to it. | **Piecie:** Bong Hit Demolition | 1 |  | piecies-2.js |  |
-| `TOOL_MOVE` | Move 1 tool attached to it to one of your Mosjes. | **Piecie:** De Belt | 1 |  | piecies-2.js |  |
 | `PLACE_DESTROY` | Destroy the Place in play. | **Piecie:** Slecht Gezet | 1 |  | effects-lib.js |  |
 | `PLACE_REPLACE` | You may play a Place while a Place is in play. Destroy that Place first. | **Ability:** Ming, The Natural (from your hand); Gandoe, The Cloude Wizard (from your deck, for 1 Energy) | 2 |  | legal.js, mosje-abilities.js, effects-lib.js |  |
 

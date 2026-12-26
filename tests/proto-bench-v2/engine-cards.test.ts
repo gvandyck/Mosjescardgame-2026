@@ -365,14 +365,11 @@ describe('New Piecies', () => {
     const v = board({ active: mos('gandoe-destroyer', ['P', 'P', 'P']) }, { active: mos('michelle-iron-tuk', [], 0, ['viannapoes']) });
     expect(E.attackInfo(v, 0)[1].calc.total).toBe(90 - 20 - 10);
   });
-  it('Bong Hit Demolition destroys a tool; De Belt moves one to your Mosje', () => {
+  it('Bong Hit Demolition destroys a tool', () => {
     const b = board({ active: mos('jeffrey-strongman', ['P']), hand: ['bong-hit-demolition'] }, { active: mos('jeffrey-strongman', [], 0, ['koksmes']) });
     const b2 = play(b, 'bong-hit-demolition', { target: b.players[1].active.uid });
     expect(b2.players[1].active.tools).toHaveLength(0);
     expect(b2.players[1].discard.map((c: any) => c.id)).toContain('koksmes');
-    const d = board({ active: mos('jeffrey-strongman', ['P', 'P']), hand: ['de-belt'] }, { active: mos('jeffrey-strongman', [], 0, ['koksmes']) });
-    const d2 = play(d, 'de-belt', { target: d.players[1].active.uid });
-    expect(d2.players[0].active.tools.map((t: any) => t.id)).toEqual(['koksmes']);
   });
 });
 
@@ -718,12 +715,12 @@ describe('Blikje Monsteros and five more (7 Dec 2026)', () => {
     expect(s.players[1].active.damage).toBe(E.ATTACK_DICE['Full Combo'].base);
   });
 
-  it('Afblijven!: nothing is put on your Mosjes, no tool destroyed or taken, until your next turn', () => {
+  it('Afblijven!: nothing is put on your Mosjes, no tool destroyed, until your next turn', () => {
     let s = board({ active: mos('alyssa-bulldozer', ['P', 'P', 'P'], E.def('alyssa-bulldozer').hp - 10, ['koksmes']), bench: [mos('ming-natural')], hand: ['afblijven'] },
-      { active: mos('michelle-iron-tuk', ['P', 'P']), hand: ['kleine-taks', 'harde-didde', 'bong-hit-demolition', 'de-belt', 'dikke-taks'] });
+      { active: mos('michelle-iron-tuk', ['P', 'P']), hand: ['kleine-taks', 'harde-didde', 'bong-hit-demolition', 'dikke-taks'] });
     s = play(s, 'afblijven');
     s = E.apply(s, { type: 'endTurn' });
-    ['kleine-taks', 'harde-didde', 'bong-hit-demolition', 'de-belt'].forEach((id) => expect(can(s, 1, id).reason, id).toContain('Afblijven!'));
+    ['kleine-taks', 'harde-didde', 'bong-hit-demolition'].forEach((id) => expect(can(s, 1, id).reason, id).toContain('Afblijven!'));
     const was = E.mosjesOf(s.players[0]).map((m: any) => m.damage);
     s = E.apply(s, { type: 'play', uid: hand(s, 1, 'dikke-taks'), pay: s.players[1].active.energy.map((e: any) => e.uid) });
     expect(E.mosjesOf(s.players[0]).map((m: any) => m.damage)).toEqual(was);

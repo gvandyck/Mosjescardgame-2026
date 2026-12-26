@@ -57,6 +57,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 
 ## 8. Tools
 - Tool Piecies (Bowie & Stormey) attach face-up to a Mosje. Max **2** tools per Mosje (**Jeffrey 3**), of which max **1 Pet** (decided 1 Dec).
+- **De Belt (26 Dec 2026):** a tool, cost 1, or 0 on a Gandoe. The wearer takes half damage from attacks: worked out last (after Weakness and every reduction, before The Protector), rounded up to the next 10. Two belts on one Mosje work once.
 - Tools stay through retreat and go to the discard pile when the Mosje is Knocked Out.
 
 ## 8b. Substances that work over 3 turns (19 Dec 2026)

@@ -41,6 +41,7 @@
     if (E.onBench(s, m) && E.hostHeals([m])) out.push(fact('Your Active Ronald heals ' + E.HOST_N * E.hostHeals([m]) + ' at the end of your turn', E.def('mings-daggoe').name));
     m.tools.forEach((t) => {
       if (E.PETS[t.id]) out.push(fact('Takes ' + E.petReduction(t.id, m, s) + ' less damage from attacks', E.nm(t)));
+      else if (t.id === 'de-belt') out.push(fact('Takes half damage from attacks', 'De Belt'));   // 26 Dec 2026
       else if (t.id === 'koksmes') out.push(fact('Attacks do +' + (E.isFriend(m, ['Ronald']) ? 40 : 20), 'Koksmes'));
       else if (t.id === 'yoke-pedals') out.push(fact('Attacks do +' + (E.isFriend(m, ['Coert']) ? 90 : 60), 'Yoke & Pedals'));
       else if (t.id === 'firewall') out.push(fact('No Weakness: Physical attacks do not get +20', 'Firewall'));   // 19 Dec 2026

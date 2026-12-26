@@ -43,6 +43,17 @@
    "name": "Ming's Daggoe",
    "text": "Attach: this Mosje takes 20 less damage from attacks. A Ming takes 30 less instead.",
    "art": "assets/piecie-art/Mings Daggoe.jpeg"
+  },
+  {
+   "id": "de-belt",
+   "number": 10,
+   "kind": "piecie",
+   "subtype": "Trick",
+   "cost": 2,
+   "name": "De Belt",
+   "text": "Target 1 opponent Mosje. Move 1 tool attached to it to one of your Mosjes.",
+   "art": "assets/piecie-art/De Belt.webp",
+   "artPos": "50% 50%"
   }
  ]
 }

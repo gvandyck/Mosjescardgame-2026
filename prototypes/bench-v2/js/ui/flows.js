@@ -24,7 +24,7 @@
     'kleine-taks': 'Kleine Taks: pick their Mosje (60 damage)',
     'minimap': 'Minimap: pick their Mosje on de Bank that becomes the Active',
     'harde-didde': 'Harde Didde: pick their Mosje (60 HP or less left)', 'bong-hit-demolition': 'Bong Hit Demolition: pick their Mosje with a tool or Energy',
-    'de-belt': 'De Belt: pick their Mosje with a tool', 'tikker': 'Tikker: who heals 120 (and can’t attack next turn)?', 'stripje-bennies': 'Stripje Bennies: on which Mosje (10 damage a turn, 3 turns)?', 'larry-zegeltje': 'Larry: on which Mosje (3 turns)?', 'grammetje-pieter': 'Grammetje Pieter: on which Mosje (3 turns)?', 'protein-shake': 'Protein Shake: pick a Physical Mosje', 'texas-pizza': 'Texas Pizza: who eats (and can’t attack this turn)?', 'broodje-doner': 'Broodje Döner: who eats?', 'chefs-special': 'Chef’s Special: who eats?'
+    'tikker': 'Tikker: who heals 120 (and can’t attack next turn)?', 'stripje-bennies': 'Stripje Bennies: on which Mosje (10 damage a turn, 3 turns)?', 'larry-zegeltje': 'Larry: on which Mosje (3 turns)?', 'grammetje-pieter': 'Grammetje Pieter: on which Mosje (3 turns)?', 'protein-shake': 'Protein Shake: pick a Physical Mosje', 'texas-pizza': 'Texas Pizza: who eats (and can’t attack this turn)?', 'broodje-doner': 'Broodje Döner: who eats?', 'chefs-special': 'Chef’s Special: who eats?'
   };
   const toolPrompt = (c) => (E.isPet(c) ? E.nm(c) + ' move in with…' : E.nm(c) + ' goes onto…');
 
@@ -38,22 +38,13 @@
     if (info.kind === 'attach') return F.pick('Attach ' + name + ' to…', info.targets, (t) => UI.dispatch({ type: 'attach', uid, target: t }));
     const a = { type: 'play', uid };
     const finish = () => F.pay('Pay for ' + name, info.costs && a.target ? info.costs[a.target] : info.cost, 'all', (pay) => UI.dispatch(Object.assign(a, { pay })));
-    /* De Belt: which of your Mosjes gets the tool. */
-    const dest = () => {
-      if (!info.pickDest) return finish();
-      const tool = E.findMos(s, a.target).mos.tools.find((x) => x.uid === a.toolUid);
-      const ok = E.mosjesOf(pl).filter((m) => E.toolFits(m, tool)).map((m) => m.uid);
-      if (ok.length === 1) { a.dest = ok[0]; return finish(); }
-      F.pick('De Belt: ' + E.nm(tool) + ' goes to…', ok, (t) => { a.dest = t; finish(); });
-    };
-    /* Bong Hit Demolition (a tool or an Energy), De Belt: which card (only asked when there is more than one). */
+    /* Bong Hit Demolition (a tool or an Energy): which card (only asked when there is more than one). */
     const tool = () => {
       if (!info.pickTool) return finish();
       let tools = E.findMos(s, a.target).mos.tools;
       if (info.pickEnergy) tools = tools.concat(E.findMos(s, a.target).mos.energy);
-      if (info.pickDest) tools = tools.filter((x) => E.mosjesOf(pl).some((m) => E.toolFits(m, x)));
-      if (tools.length === 1) { a.toolUid = tools[0].uid; return dest(); }
-      UI.pickCards(name + (info.pickEnergy ? ': which card?' : ': which tool?'), tools, (tu) => { a.toolUid = tu; dest(); });
+      if (tools.length === 1) { a.toolUid = tools[0].uid; return finish(); }
+      UI.pickCards(name + (info.pickEnergy ? ': which card?' : ': which tool?'), tools, (tu) => { a.toolUid = tu; finish(); });
     };
     const target = () => {
       if (!info.targets) return finish();
