@@ -104,7 +104,7 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
       await page.locator('#screen a.pf-ban').click({ position: { x: 150, y: 20 } });   // the banner itself is the way in
       await expect(page).toHaveURL(/#looks$/);
       const wares = page.locator('.lk-grid.banners .lk-ware');
-      await expect(wares).toHaveCount(1 + await page.evaluate(() => window.MosjesFlexShop.banners(window.MosjesSave.me()).length));   // same as your playmat + the ones you have
+      await expect(wares).toHaveCount(1 + await page.evaluate(() => window.MosjesFlexShop.banners().length));   // same as your playmat + every playmat
       await expect(wares.first()).toHaveClass(/ on/);
       await shot(page, 'looks-' + size);
       await page.locator('[data-lk="ban-mat-snow-valley"]').click();
@@ -158,7 +158,7 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
       await expect(page.locator('#screen .cab-top')).toHaveCount(0);
       await shot(page, 'new-' + size);
       await page.goto(URL + '#looks');
-      await expect(page.locator('.lk-grid.banners')).toHaveCount(0);
+      await expect(page.locator('.lk-grid.banners .lk-ware.on')).toHaveText(/Same as your playmat/);   // the others show their level (26 Dec)
     });
   });
 }

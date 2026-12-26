@@ -46,6 +46,7 @@
       return '<small>' + r.days + (r.days === 1 ? ' day left' : ' days left') + '</small>';
     }
     if (x.owned) return '<small>' + (x.kind === 'mat' && !x.ready ? 'Coming soon' : 'Yours') + '</small>';
+    if (x.blocked === 'mat') return line(me, Shop().state(me, x.mat, ctx(me)));   // a banner says what its playmat says
     if (x.blocked === 'reward') return '<small>Level ' + x.minLevel + '</small>';
     if (x.blocked === 'level') return '<small>Level ' + x.minLevel + '</small>';
     if (x.blocked === 'week') return '<small>Not this week</small>';
@@ -59,10 +60,10 @@
   const letterWare = (me) => '<button type="button" class="lk-ware' + (myPic(me) ? '' : ' on') + '" data-lk-off="pic">' +
     Pics().html({}, name(), 'av-ware') + '<span>Your letter</span><small' + (myPic(me) ? '>Free' : ' class="on">Wearing') + '</small></button>';
 
-  /* The banner on your Profile (Gandalf, 24 Dec): the playmats you have; the first one follows the playmat you use. */
+  /* The banner on your Profile (Gandalf, 24 Dec): every playmat, the ones you don't have yet with their level
+     (26 Dec); the first one follows the playmat you use. */
   function bannerWares(me) {
-    const list = byLevel(Shop().banners(me)), on = !Shop().banner(me);
-    if (!list.length) return '';
+    const list = byLevel(Shop().banners()), on = !Shop().banner(me);
     return '<button type="button" class="lk-ware' + (on ? ' on' : '') + '" data-lk-off="banner">' + preview(me, { kind: 'banner', id: Shop().worn(me).mat }, 'tile') +
       '<span>Same as your playmat</span><small' + (on ? ' class="on">In use' : '>Free') + '</small></button>' +
       list.map((x) => ware(me, Shop().state(me, x.id, ctx(me)), 'tile')).join('');
@@ -118,6 +119,10 @@
 
   /* The one button (or two) of a thing's own page. */
   function actions(me, x) {
+    if (x.blocked === 'mat') {
+      const m = Shop().state(me, x.mat, ctx(me));
+      return m.blocked ? actions(me, m) : '<button type="button" class="btn primary big" data-lk="' + esc(m.id) + '">See the playmat</button>';
+    }
     if (x.blocked === 'reward') return '<button type="button" class="btn big" disabled>Comes at level ' + x.minLevel + '</button>';
     if ((x.owned || x.rented) && x.kind === 'mat' && !x.ready) return '<button type="button" class="btn big" disabled>Coming soon</button>';
     if (x.owned || x.rented) {

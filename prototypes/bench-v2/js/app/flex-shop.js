@@ -30,10 +30,9 @@
   const rented = (p, id) => !!(p && p.flex && p.flex.rent && p.flex.rent[id]);
   /* A thing that left the game (Het Podium, 26 Dec 2026) may still be in a save: nobody has it any more, and the save stays as it is. */
   const has = (p, id) => { const src = matOf(id) || id; return !!item(src) && (owns(p, src) || rented(p, src)); };
-  /* The playmat pictures this player can wear now. */
-  const fromMats = (p, prefix) => items('mat').filter((x) => has(p, x.id) && ready(x.id)).map((x) => item(prefix + x.id));
-  const matPics = (p) => fromMats(p, 'pic-');
-  const banners = (p) => fromMats(p, 'ban-');
+  /* The playmat pictures this player can wear now; and every banner, also the ones they don't have yet (Gandalf, 26 Dec 2026). */
+  const matPics = (p) => items('mat').filter((x) => has(p, x.id) && ready(x.id)).map((x) => item('pic-' + x.id));
+  const banners = () => items('mat').filter((x) => ready(x.id)).map((x) => item('ban-' + x.id));
   const rentPrice = (id) => { const x = item(id); return (x && x.rent) || null; };
   /* A playmat is worn only once its art file is there (MosjesPics.matReady, chat B). Its picture waits for the same art. Everything else is
      always ready. */
