@@ -116,6 +116,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 
 - **Circuit Zandvoort (24 Dec 2026):** during your turn you may switch your Active with a Mosje on de Bank for free, as often as you like, if one of the two is a West. It is a switch, not your retreat: you can still retreat once, and "can't retreat" doesn't stop it. Youri's Beta draws at most once per turn.
 - **Dog Training Class (26 Dec 2026):** attacks by a Ming do +60, and Ming's Daggoe takes 60 off instead of 30 while it is on a Ming. On another Mosje it still takes 20 off.
+- **Bikeride (26 Dec 2026):** Special Energy, only on a Youri. Attached to him on de Bank, he may switch with your Active. It is not a retreat: it costs nothing, you can still retreat, and he counts as moved up this turn. As a Special Energy it pays only for the "any Energy" part of an attack.
 - **Terras Aad (24 Dec 2026):** attacks by an Aad do +20 for each tool attached to him.
 
 ## 12. Why these rules (fixes from the first Bench playtest)

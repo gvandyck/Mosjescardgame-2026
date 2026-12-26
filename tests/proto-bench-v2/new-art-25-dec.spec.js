@@ -19,7 +19,9 @@ const PICKED = {
   'straffoe': 'Straffoe.webp',
   'jammertje-gepakt': 'Jammertje Gepakt.webp',
   'perron': 'Perron Club.webp',
-  'ronnies-kitchen': 'Ronnies Kitchen Chef.webp'
+  'ronnies-kitchen': 'Ronnies Kitchen Chef.webp',
+  'dog-training-class': 'Dog Training Class.webp',
+  'bikeride': 'Bikeride.webp'
 };
 const IDS = Object.keys(PICKED);
 

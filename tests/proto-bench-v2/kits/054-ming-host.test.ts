@@ -68,7 +68,7 @@ describe('Dog Training Class: Ming’s own Place', () => {
   it('is a valid card: a Place, Uncommon, in a booster, with a value; no art yet', () => {
     const read = (f: string) => JSON.parse(readFileSync(resolve(__dirname, '../../../prototypes/bench-v2/data', f), 'utf8'));
     const c = read('deck.json').cards.find((x: any) => x.id === DOG), packs = read('packs.json');
-    expect([c.kind, c.name, c.number, c.art]).toEqual(['place', 'Dog Training Class', 153, null]);
+    expect([c.kind, c.name, c.number, c.art]).toEqual(['place', 'Dog Training Class', 153, 'assets/place-art/Dog Training Class.webp']);
     expect(c.text).toBe("Attacks by a Ming do +60. A Ming with Ming's Daggoe takes 60 less damage from attacks instead of 30.");
     expect(packs.rarity[DOG]).toBe('uncommon');
     expect(JSON.stringify(packs.packs || packs)).toContain('"' + DOG + '"');

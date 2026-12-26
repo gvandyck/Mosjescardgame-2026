@@ -1,4 +1,8 @@
 {
+ "energy-art-bikeride-webp.webp": {
+  "art": "assets/energy-art/Bikeride.webp",
+  "sha": "59a77ae87548fef461d9b7b5dbb275e9ebd85bb8"
+ },
  "energy-art-ronalds-fles-fireman-jpeg.webp": {
   "art": "assets/energy-art/Ronalds Fles Fireman.jpeg",
   "sha": "cfca27317ce01d788d29c09c83c4a09794b39920"
@@ -454,6 +458,10 @@
  "place-art-de-box-jpeg.webp": {
   "art": "assets/place-art/De box.jpeg",
   "sha": "87a96194a9cbf65a1e813e7fa4529b8c17bee132"
+ },
+ "place-art-dog-training-class-webp.webp": {
+  "art": "assets/place-art/Dog Training Class.webp",
+  "sha": "94010e7c8418f1eb9cd04a55c19f05c2b3b9bf00"
  },
  "place-art-dooie-boel-jpeg.webp": {
   "art": "assets/place-art/Dooie Boel.jpeg",

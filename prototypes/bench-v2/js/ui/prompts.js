@@ -81,6 +81,7 @@
     'night-vision': ['Night Vision', 'Their hand.'],
     teacher: ['Cless, The Teacher', 'You may discard 1 card from your hand. If you do, draw 1.'],
     punto: ['Punto Banco', 'You may discard 1 card from your hand. If you do, draw 1.'],
+    bikeride: ['Bikeride', 'Pick Youri to switch him with your Active, or leave him on de Bank.'],
     homeschool: ['Homeschool', 'The top card of your deck. Pick it to put it on the bottom, or leave it.']
   };
   UI.chooseSheet = function () {

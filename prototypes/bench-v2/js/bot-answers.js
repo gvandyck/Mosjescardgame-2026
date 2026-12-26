@@ -60,6 +60,8 @@
     /* 9 Dec: discard the cheapest card (Cless, Punto Banco); a cheap top card goes to the bottom (Homeschool). */
     if (q.kind === 'teacher' || q.kind === 'punto') return { type: 'choose', uid: cards.slice().sort((a, b) => B.cardValue(a) - B.cardValue(b))[0].uid };
     if (q.kind === 'homeschool') return { type: 'choose', uid: B.cardValue(cards[0]) < 25 ? cards[0].uid : null };
+    /* Bikeride: only when Youri does better as the Active. */
+    if (q.kind === 'bikeride') { const m = E.findMos(s, q.options[0]).mos; return { type: 'choose', uid: B.asActive(s, p, m) > B.asActive(s, p, s.players[p].active) ? m.uid : null }; }
     /* A tool from the deck (24 Dec 2026): the one that does most on a Mosje it fits, and onto that Mosje (bot-tools.js). */
     const mine = E.mosjesOf(s.players[p]);
     /* MagicPrompt (any card): a Mosje when de Bank is empty, else the best tool that fits, else the card worth most. */
