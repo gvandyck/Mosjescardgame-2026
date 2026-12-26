@@ -21,6 +21,9 @@
     return given;
   }
 
+  /* The coins of line e are paid: marked, or the player got what this level gave before (e.was). */
+  const coinsPaid = (given, e) => !!(given['coins:' + e.level] || (e.was && given[e.was]));
+
   /* What is due for the level you have now (not yet paid, mats not ready included as waiting). */
   function due(p) {
     const level = R().progress((p.xp || {}).total).level, given = givenOf(p || { xp: {} });
@@ -28,7 +31,7 @@
     for (let L = 2; L <= level; L++) if (L % C().packEvery === 0 && !given['boost:' + L]) out.boosters.push(L);
     track().forEach((e) => {
       if (e.level > level) return;
-      if (e.coins && !given['coins:' + e.level]) out.coins.push({ level: e.level, coins: e.coins });
+      if (e.coins && !coinsPaid(given, e)) out.coins.push({ level: e.level, coins: e.coins });
       if (e.packs && !given['packs:' + e.level]) out.packs.push({ level: e.level, packs: e.packs });
       if (e.mat && !given['mat:' + e.mat]) out.mats.push({ level: e.level, mat: e.mat, ready: ready(e.mat) });
       if (e.case && !given['case:' + e.case]) out.cases.push({ level: e.level, case: e.case });
@@ -58,7 +61,7 @@
     }
     track().forEach((e) => {
       if (e.level > level) return;
-      if (e.coins && !waiting && !given['coins:' + e.level]) {
+      if (e.coins && !waiting && !coinsPaid(given, e)) {
         given['coins:' + e.level] = 1;
         G.MosjesLedger.change(p, e.coins, 'level', { level: e.level });
         paid.coinSum += e.coins;

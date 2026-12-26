@@ -137,7 +137,7 @@
     E.log(s, E.rerollName(q) + ' rolls the ' + was + ' again: ' + f.dice[i] + (f.combo && f.dice.length > i + 1 ? ', the combo goes on: ' + f.dice.slice(i + 1).join(' · ') : '') + '.' + shadyNote(f, f.dice.slice(i, f.combo ? undefined : i + 1)), { p: q.player, big: true });
   };
 
-  /* A choice for player p (Mouse, TemPiecie, Jantje Jantje..., Stookerino, Bluf). options: card uids to pick from;
+  /* A choice for player p (Mouse, TemPiecie, Jantje jantje jantje..., Stookerino, Bluf). options: card uids to pick from;
      show: every card to show (a whole hand); optional: may pick nothing. The answer lands in s.flow.choice. */
   E.ask = function (s, p, kind, opts) {
     s.queue.push(Object.assign({ type: 'choose', kind, player: p, options: [], show: null, optional: false, from: null }, opts));

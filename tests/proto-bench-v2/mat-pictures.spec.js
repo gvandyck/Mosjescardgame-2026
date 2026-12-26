@@ -26,7 +26,7 @@ for (const [size, viewport, mobile] of SIZES) {
       await page.goto(URL + '#looks');
       await page.reload();
       const tiles = page.locator('.lk-grid.pics [data-lk^="pic-mat-"]');
-      await expect(tiles).toHaveCount(33);   // every playmat
+      await expect(tiles).toHaveCount(32);   // every playmat
       await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.lk-grid.pics img')].every((i) => i.complete && i.naturalWidth === 320))).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       await shot(page, 'looks-' + size, { fullPage: true });
@@ -39,7 +39,7 @@ for (const [size, viewport, mobile] of SIZES) {
       await shot(page, 'one-' + size);
       await page.goto(URL + '#profile');
       await page.reload();
-      await expect(page.locator('.pf-hero .av-in')).toHaveAttribute('src', 'img/pics/mat-leaf-dragon.webp');
+      await expect(page.locator('.pf-hero .av-in')).toHaveAttribute('src', 'img/pics/mat-leaf-dragon.webp?v=2');
       await shot(page, 'profile-' + size);
       expect(errors).toEqual([]);
     });

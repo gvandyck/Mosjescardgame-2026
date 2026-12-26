@@ -3,7 +3,8 @@
    the slab with its finish moving (holo tilt), the grade and the four scores of its grade report, who sells it and the price.
    The action button (Buy · X, Accept…) runs the same flow as the button on the screen behind. Esc, × or the backdrop close it.
    The price shows once: on the button, or (no button) on its own line.
-   MosjesMarketLook.open(slab, { title, who, price, priceLabel, worth, note, action: { label, run } }).
+   MosjesMarketLook.open(slab, { title, who, price, priceLabel, worth, note, action: { label, run }, extra: { label, run } }).
+   extra = a second button beside the action (your own slab: its signature, while Daggoe Van Obby is in town).
    worth (Gandalf, 18 Dec: a player's slab shows its value): the Profile's number for it (MosjesWorth.slab); none when 0. */
 (function (global, Shell) {
   'use strict';
@@ -49,6 +50,7 @@
       (o.price != null && !o.action ? '<p class="mk-look-p">' + (o.priceLabel ? '<small>' + esc(o.priceLabel) + '</small>' : '') + U().coins(o.price) + '</p>' : '') +
       (o.note ? '<p class="mk-sub">' + o.note + '</p>' : '') +
       '<div class="detail-actions">' + (o.action ? '<button class="btn primary big" data-look="go">' + esc(o.action.label) + '</button>' : '') +
+      (o.extra ? '<button class="btn big" data-look="extra">' + esc(o.extra.label) + '</button>' : '') +
       (global.MosjesCardZoom ? '<button class="btn big" data-look="zoom" aria-label="Zoom in on this slab">⤢ Zoom</button>' : '') +
       '<button class="btn big" data-look="close">Close</button></div></div></div></div>';
     // Esc with the super zoom open closes only the zoom (js/app/card-zoom.js)
@@ -57,6 +59,7 @@
       ev.stopPropagation();
       const b = ev.target.closest('[data-look]');
       if (b && b.dataset.look === 'go') { const run = o.action.run; close(); run(); return; }
+      if (b && b.dataset.look === 'extra') { const run = o.extra.run; close(); run(); return; }
       if (b && b.dataset.look === 'zoom') { global.MosjesCardZoom.open(S().slab(s, { width: 'min(88vw, calc(80vh / 1.5))', holo: true }), 'Slab, zoomed in'); return; }
       if ((b && b.dataset.look === 'close') || ev.target === el) close();
     });

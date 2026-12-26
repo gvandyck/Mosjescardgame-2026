@@ -135,10 +135,6 @@
   "art": "assets/mosje-art/gandoe-the-destroyer.jpg",
   "sha": "ecc26ac28ada362b7ca7516579cae3a077ddea89"
  },
- "piecie-art-a-mili-jpeg.webp": {
-  "art": "assets/piecie-art/A Mili.jpeg",
-  "sha": "dc0e895bcbe8512f529ebf0ed2ba4217efa207a6"
- },
  "piecie-art-autoclicker-jpeg.webp": {
   "art": "assets/piecie-art/Autoclicker.jpeg",
   "sha": "3aa8a2a99769eeca5f6b775b60296626116b4023"
@@ -154,6 +150,10 @@
  "piecie-art-boosterpackkie-jpeg.webp": {
   "art": "assets/piecie-art/Boosterpackkie.jpeg",
   "sha": "96a4f7ca442d54d563b46616134777f7f9b29b22"
+ },
+ "piecie-art-bowie-and-stormey-webp.webp": {
+  "art": "assets/piecie-art/Bowie and Stormey.webp",
+  "sha": "5f25b1e2bd579cb7d3904f874a806a9347ca3998"
  },
  "piecie-art-boxing-gloves-jpeg.webp": {
   "art": "assets/piecie-art/Boxing Gloves.jpeg",
@@ -179,6 +179,10 @@
   "art": "assets/piecie-art/Dancepad.jpeg",
   "sha": "5633949a8cbdddd11b5a48ff6c8f2961de9dcea1"
  },
+ "piecie-art-de-belt-webp.webp": {
+  "art": "assets/piecie-art/De Belt.webp",
+  "sha": "61e872ca2c2f31f1c209f48272eb59cacf6f2ea6"
+ },
  "piecie-art-dikke-jonko-jpeg.webp": {
   "art": "assets/piecie-art/Dikke Jonko.jpeg",
   "sha": "f091041d6260e4fd84a8f36bc7b5539766948b13"
@@ -186,6 +190,10 @@
  "piecie-art-dikke-taks-jpeg.webp": {
   "art": "assets/piecie-art/Dikke Taks.jpeg",
   "sha": "6bdbfd8a55acd73e0af6d8bd5b4c9c077880f807"
+ },
+ "piecie-art-dobbeltje-webp.webp": {
+  "art": "assets/piecie-art/Dobbeltje.webp",
+  "sha": "9c926fc450b17c2962f18d7834104285a2799afc"
  },
  "piecie-art-draaitafels-jpeg.webp": {
   "art": "assets/piecie-art/Draaitafels.jpeg",
@@ -199,9 +207,9 @@
   "art": "assets/piecie-art/Eendjes voeren.jpeg",
   "sha": "77964fb209f940e0ffd17234b0d90cf1e303c544"
  },
- "piecie-art-ff-haaltje-nemen-jpeg.webp": {
-  "art": "assets/piecie-art/FF Haaltje Nemen.jpeg",
-  "sha": "9a792aa66c8077e91350190c37817d48738de335"
+ "piecie-art-ff-haaltje-nemen-lips-webp.webp": {
+  "art": "assets/piecie-art/Ff Haaltje Nemen Lips.webp",
+  "sha": "a5b11054a582df75263ba74aaa991af8d8698e4c"
  },
  "piecie-art-firewall-webp.webp": {
   "art": "assets/piecie-art/Firewall.webp",
@@ -222,6 +230,10 @@
  "piecie-art-hawaiishirt-png.webp": {
   "art": "assets/piecie-art/Hawaiishirt.png",
   "sha": "a604a7dd3c58f52a5b058cdd2410df028aec536b"
+ },
+ "piecie-art-jantje-jantje-whisper-webp.webp": {
+  "art": "assets/piecie-art/Jantje Jantje Whisper.webp",
+  "sha": "31bf40178b3267b73d70fda9d2d8529cb099a4d7"
  },
  "piecie-art-jeffreys-plates-jpeg.webp": {
   "art": "assets/piecie-art/Jeffreys Plates.jpeg",
@@ -291,10 +303,6 @@
   "art": "assets/piecie-art/Perfect stepchart.jpeg",
   "sha": "70055a73802d7d9f0a5ee3e0cba90d375af65142"
  },
- "piecie-art-piecie-animal-bowie-jpg.webp": {
-  "art": "assets/piecie-art/Piecie Animal Bowie.jpg",
-  "sha": "b2957f65048c9c76d778ce24a2ad9780d509fe66"
- },
  "piecie-art-piecie-animal-tony-jpg.webp": {
   "art": "assets/piecie-art/Piecie Animal Tony.jpg",
   "sha": "39809ea84362686918d25f01c9421282913635a7"
@@ -327,21 +335,25 @@
   "art": "assets/piecie-art/Senor Wests Sombrero.jpeg",
   "sha": "ce4fbf88b1ec9a9cb3c415d269b75cffbd1c8bf8"
  },
- "piecie-art-shadowboxen-jpeg.webp": {
-  "art": "assets/piecie-art/Shadowboxen.jpeg",
-  "sha": "8265bed3fd8deb677212043199f64bfe892141de"
+ "piecie-art-shadowboxen-shadow-webp.webp": {
+  "art": "assets/piecie-art/Shadowboxen Shadow.webp",
+  "sha": "437e0d7c1515be8d2b65e28b004170836b0eb4aa"
  },
  "piecie-art-shhh-popo-komt-png.webp": {
   "art": "assets/piecie-art/Shhh popo komt.png",
   "sha": "ab2b1175bc637cafeb4c83418fbb1ea1b8496f3b"
  },
+ "piecie-art-slecht-gezet-webp.webp": {
+  "art": "assets/piecie-art/Slecht Gezet.webp",
+  "sha": "4f0409b2ac0a6f941eff71f1e7a0c703ab294ff4"
+ },
  "piecie-art-stookerino-jpeg.webp": {
   "art": "assets/piecie-art/Stookerino.jpeg",
   "sha": "583feb1036b1f93588329230609b35a92a241b15"
  },
- "piecie-art-straffoe-jpeg.webp": {
-  "art": "assets/piecie-art/Straffoe.jpeg",
-  "sha": "d540658380001c520e684d96c3dabad83d16bd86"
+ "piecie-art-straffoe-webp.webp": {
+  "art": "assets/piecie-art/Straffoe.webp",
+  "sha": "333b4721eb0041133651613943dbcd44e38f1894"
  },
  "piecie-art-stripje-bennies-jpeg.webp": {
   "art": "assets/piecie-art/Stripje bennies.jpeg",
@@ -390,6 +402,10 @@
  "piecie-art-warm-kannetje-melk-jpeg.webp": {
   "art": "assets/piecie-art/Warm kannetje melk.jpeg",
   "sha": "a68c6001885d62155c6b276bcae590b09ca46548"
+ },
+ "piecie-art-yoke-and-pedals-webp.webp": {
+  "art": "assets/piecie-art/Yoke and Pedals.webp",
+  "sha": "e69e5d6fda1b5f9f7c76b59c3f0f9f8d2dcc75e3"
  },
  "piecie-art-youris-beta-jpeg.webp": {
   "art": "assets/piecie-art/Youris Beta.jpeg",
@@ -463,9 +479,9 @@
   "art": "assets/place-art/Obby keuken.jpeg",
   "sha": "fb3cbb713318adf98843801e0357175e5029db71"
  },
- "place-art-perron-jpeg.webp": {
-  "art": "assets/place-art/Perron.jpeg",
-  "sha": "e6d142d0d7470440ba5b806d7655078f2c22ba8d"
+ "place-art-perron-club-webp.webp": {
+  "art": "assets/place-art/Perron Club.webp",
+  "sha": "5f570ea812a9ae6f586ff77e5b395307b664534a"
  },
  "place-art-place-tesla-jpeg.webp": {
   "art": "assets/place-art/Place Tesla.jpeg",
@@ -487,9 +503,9 @@
   "art": "assets/place-art/Punto Banco.jpeg",
   "sha": "ac1b1f682bdaa8898c35ab79648ee332b5efbd40"
  },
- "place-art-ronnies-kitchen-jpeg.webp": {
-  "art": "assets/place-art/Ronnies Kitchen.jpeg",
-  "sha": "32555a113c372b3a39893f4bbb18bf8bcf5fcec3"
+ "place-art-ronnies-kitchen-chef-webp.webp": {
+  "art": "assets/place-art/Ronnies Kitchen Chef.webp",
+  "sha": "5409679082bc96acedc75955cd3cc492d215d6f2"
  },
  "place-art-rugby-training-jpeg.webp": {
   "art": "assets/place-art/Rugby Training.jpeg",
@@ -499,9 +515,9 @@
   "art": "assets/place-art/Silverstone arcade.jpeg",
   "sha": "b7611c3ce5776c12729342248f7e305eb8cae1b6"
  },
- "place-art-terras-aad-jpeg.webp": {
-  "art": "assets/place-art/Terras Aad.jpeg",
-  "sha": "ac65516796fc9700b3eea4469512b50394e316cf"
+ "place-art-terras-aad-woonkamer-webp.webp": {
+  "art": "assets/place-art/Terras Aad Woonkamer.webp",
+  "sha": "7ffb7c3005ea6237b7c3c1a02bc5da09505a46f3"
  },
  "place-art-youris-woonkamer-jpeg.webp": {
   "art": "assets/place-art/Youris Woonkamer.jpeg",
@@ -550,6 +566,14 @@
  "snelle-art-gevalletje-klakkeloos-jpeg.webp": {
   "art": "assets/snelle-art/Gevalletje Klakkeloos.jpeg",
   "sha": "2e237878b599702d1139306dab30fde271a33a87"
+ },
+ "snelle-art-jammertje-gepakt-webp.webp": {
+  "art": "assets/snelle-art/Jammertje Gepakt.webp",
+  "sha": "4a889f0ca2778a3536e9e68ce269325dea4e5414"
+ },
+ "snelle-art-je-weet-niet-webp.webp": {
+  "art": "assets/snelle-art/Je Weet Niet.webp",
+  "sha": "2cced8592878bc05ee18b809bc223f93b401bbf2"
  },
  "snelle-art-jensen-png.webp": {
   "art": "assets/snelle-art/Jensen.png",

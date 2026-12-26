@@ -1,5 +1,5 @@
 /* Bench v2 game screen: questions from the queue for the player holding the phone: Snelle (Respond?), DJ 80/20's reroll and choices
-   (Mouse, TemPiecie, Jantje Jantje..., Stookerino, Bluf). */
+   (Mouse, TemPiecie, Jantje jantje jantje..., Stookerino, Bluf). */
 (function (UI, E) {
   'use strict';
   const esc = UI.esc;
@@ -61,7 +61,7 @@
     mouse: ['Mouse', 'Pick a Digital Mosje from your deck. It goes into your hand.'],
     keyboard: ['Keyboard', 'Pick a Digital Mosje from your deck. It goes into your hand.'],
     tempiecie: ['TemPiecie', 'Pick a Piecie from your discard pile. It goes back into your hand.'],
-    jantje: ['Jantje Jantje...', 'Their hand. Pick 1 Piecie or Snelle: they discard it.'],
+    jantje: ['Jantje jantje jantje...', 'Their hand. Pick 1 Piecie or Snelle: they discard it.'],
     stookerino: ['Stookerino', 'Pick 1 card from your hand to discard.'],
     larry: ['Larry', 'Bad trip. Pick 1 card from your hand to discard.'],
     look: ['Bluf', 'Their hand.'],

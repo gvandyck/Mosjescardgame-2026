@@ -37,8 +37,8 @@ async function seed(page) {
 }
 
 /* What the page holds: grids, tiles, unique looks, and how many copies of the screen. */
-/* Your letter, the 12 pictures and the pictures of the playmats this player has. */
-const pictures = (page) => page.evaluate(() => 13 + window.MosjesFlexShop.matPics(window.MosjesSave.me()).length);
+/* Your letter, the 27 pictures and the pictures of the playmats this player has. */
+const pictures = (page) => page.evaluate(() => 28 + window.MosjesFlexShop.matPics(window.MosjesSave.me()).length);
 
 const census = (page) => page.evaluate(() => {
   const tiles = [...document.querySelectorAll('.lk-ware')];
@@ -72,7 +72,7 @@ for (const [label, viewport, mobile] of SIZES) {
         const c = await census(page);
         expect(c.roots, when + ': one Looks screen').toBe(1);
         expect(c.grids, when + ': one grid per section').toEqual([1, 1, 1]);
-        expect(c.pictures, when + ': your letter, 12 pictures, your playmats').toBe(await pictures(page));
+        expect(c.pictures, when + ': your letter, 27 pictures, your playmats').toBe(await pictures(page));
         expect(c.frames, when + ': 9 frames').toBe(9);
         expect(c.playmats, when + ': every listed playmat, once').toBe(c.listed);
         expect(c.tiles, when + ': no tile twice').toBe(c.uniqueIds);

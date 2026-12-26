@@ -213,8 +213,18 @@ body[data-route="game"] .mk-dev { display: none; }
 .mk-look-btn { all: unset; display: block; cursor: zoom-in; border-radius: 14px; transition: transform .15s ease, filter .15s ease; }
 .mk-look-btn:hover { transform: translateY(-3px); filter: brightness(1.08); }
 .mk-look-btn:focus-visible { outline: 2px solid var(--ui-accent, #fff); outline-offset: 4px; }
-.mk-look { position: fixed; inset: 0; z-index: 60; background: var(--ui-scrim, rgba(0,0,0,.72)); display: flex; align-items: safe center; justify-content: center; padding: 24px; overflow-y: auto; overscroll-behavior: contain; }
-.mk-look-in { position: relative; width: min(1180px, 100%); padding: 32px; border-radius: 24px; background: var(--ui-sheet, rgba(18,16,26,.94)); border: 1px solid var(--ui-line); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+.mk-look { position: fixed; inset: 0; z-index: 60; background: var(--ui-scrim, rgba(0,0,0,.72)); display: flex; align-items: safe center; justify-content: center; padding: 24px; overflow: hidden; }
+.mk-look-in { position: relative; width: min(1180px, 100%); padding: 32px; border-radius: 24px; color: var(--ui-text);
+  background: var(--ui-gloss); backdrop-filter: var(--ui-gloss-blur); -webkit-backdrop-filter: var(--ui-gloss-blur); box-shadow: var(--ui-gloss-edge), 0 30px 80px rgba(0,0,0,.55); }
+/* One sheet of glossy glass, as the grade pop-up (Gandalf, 26 Dec): the boxes on it are flat and light, never glass on glass. */
+.mk-look-in .report { background: var(--ui-gloss-in); border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.mk-look-in .btn:not(.primary), .mk-look-in .mk-look-x { background: var(--ui-gloss-in); box-shadow: none; }
+@media (hover: hover) { .mk-look-in .btn:not(.primary):not(:disabled):hover, .mk-look-in .mk-look-x:hover { background: rgba(255,255,255,.2); } }
+/* The panel scrolls inside itself, so the glass is never taller than the window (a taller one shows the page sharp). */
+.mk-look-in { box-sizing: border-box; max-height: calc(100dvh - 48px); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.mk-look-in .part small, .mk-look-in .rp-head small { color: var(--ui-support, #cbc5e0); }
+@media (max-width: 599px) { .mk-look { padding: 12px; } .mk-look-in { max-height: calc(100dvh - 24px); padding: 72px 16px 20px; } }   /* the slab starts under the ×, as in the Collection */
+@media (min-width: 1100px) { .mk-look-in .detail-actions:has([data-look=extra]) { display: grid; grid-template-columns: 1fr 1fr; } }   /* four buttons: two by two */
 .mk-look-in.detail-page { --detail-w: min(360px, 74vw); }
 .mk-look-x { position: absolute; top: 16px; right: 16px; z-index: 2; }
 .mk-look-p { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; font: 800 30px/1 var(--font-head); margin: 0; }

@@ -55,7 +55,7 @@ describe('reward playmats are not for sale', () => {
     expect(log).toEqual([]);
     expect(S.owns(p, 'mat-gym')).toBe(false);
   });
-  it('the 29 reward mats have a level and no price or rent; the four shop mats keep theirs', () => {
+  it('the 29 reward mats have a level and no price or rent; the three shop mats keep theirs', () => {
     const reward = S.items('mat').filter((x: any) => x.reward && x.id !== 'mat-test-missing');
     expect(reward.length).toBe(29);
     reward.forEach((x: any) => {
@@ -64,9 +64,8 @@ describe('reward playmats are not for sale', () => {
       expect(x.minLevel).toBeGreaterThanOrEqual(5);
     });
     const shop = S.items('mat').filter((x: any) => !x.reward).map((x: any) => x.id).sort();
-    expect(shop).toEqual(['mat-arcade', 'mat-bank', 'mat-podium', 'mat-woonkamer']);
+    expect(shop).toEqual(['mat-arcade', 'mat-bank', 'mat-woonkamer']);
     expect(S.item('mat-arcade').price).toBe(20000);
-    expect(S.item('mat-podium').rent).toBe(4000);
   });
   it('Looks shows a reward as "Level N" until you have it', () => {
     const p = player({ coins: 0 });

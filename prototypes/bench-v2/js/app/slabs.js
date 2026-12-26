@@ -835,6 +835,12 @@
     global.MosjesCardZoom.open(slab(s, { width: 'min(88vw, calc(80vh / 1.5))', holo: true }), 'Slab, zoomed in');
   }
   const zoomBtn = () => (global.MosjesCardZoom ? '<button class="btn big" data-do="zoom" aria-label="Zoom in on this slab">⤢ Zoom</button>' : '');
+  /* To Sign a slab with this slab picked (Gandalf, 26 Dec), only while Daggoe Van Obby is in town and it can be signed. */
+  function signBtn(s) {
+    const M = global.MarketService, T = global.MosjesTraderSign;
+    if (!M || !T || !global.MosjesRuil.hours(M.now ? M.now() : Date.now()).open || global.MosjesSigning.kept(s)) return null;
+    return { label: s.signedBy ? 'Edit signature' : 'Add signature', run: () => T.open(s.id) };
+  }
   /* A slab of yours as a pop-up over the page you are on (Gandalf, 6 Dec: from the Collection, so you can go back to it).
      The Market's look-closer pop-up (js/app/market-look.js), with a way through to the Slab Vault page. */
   function peek(id) {
@@ -843,7 +849,7 @@
     if (!global.MosjesMarketLook) { open(id); return; }
     const BU = global.MosjesBuyUI;   // bought just now: the time left and the Undo (7 Dec)
     const W = global.MosjesWorth, worth = W && W.ready() ? W.slabNow(s) : 0;   // what the shop pays now, as "Sell for" (20 Dec)
-    global.MosjesMarketLook.open(s, { title: 'Your Slab Vault', zoom: true, worth, note: BU ? BU.wait(s) + ' ' + BU.undo(s) : '', action: { label: 'Open in Slab Vault', run: () => open(id) } });
+    global.MosjesMarketLook.open(s, { title: 'Your Slab Vault', zoom: true, worth, note: BU ? BU.wait(s) + ' ' + BU.undo(s) : '', action: { label: 'Open in Slab Vault', run: () => open(id) }, extra: signBtn(s) });
   }
   /* Open one slab's detail (Collection and Dashboard call this). */
   function open(id) {

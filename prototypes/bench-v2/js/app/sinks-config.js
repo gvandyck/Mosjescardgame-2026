@@ -104,7 +104,6 @@
         'mat-arcade': mat('Arcade', { price: 20000 }),
         'mat-bank': mat('Bank Chilling', { price: 20000 }),
         'mat-woonkamer': mat('Woonkamer', { price: 30000 }),
-        'mat-podium': mat('Het Podium', { rent: 4000 }),
 
         /* The 24 playmats you get with your level (docs/proto-bench-v2/mats-and-levels/HANDOFF.md). Odd levels 5 to 49, and 50. */
         'mat-daken': reward('De Daken', 5),
@@ -164,6 +163,23 @@
         'pic-stormey': pic('Stormey', { price: 50000 }),
         'pic-chagrijn': pic('Chagrijn', { price: 50000 }),   // grumpy tabby cats (Gandalf, 19 Dec)
         'pic-bliksem': pic('Bliksem', { price: 50000 }),
+        /* Gandalf, 26 Dec: Bowie, and Vianna poes (Cless's cat). */
+        'pic-bowie-scar': pic('Bowie, battle scar', { price: 50000 }),
+        'pic-bowie-torn-ear': pic('Bowie, torn ear', { price: 50000 }),
+        'pic-bowie-meow': pic('Bowie, meow', { price: 50000 }),
+        'pic-bowie-high-five': pic('Bowie, high five', { price: 50000 }),
+        'pic-bowie-sofa': pic('Bowie, sofa', { price: 50000 }),
+        'pic-vianna': pic('Vianna poes', { price: 50000 }),
+        'pic-vianna-close': pic('Vianna poes, close', { price: 50000 }),
+        /* Gandalf, 26 Dec: Ming's Daggoe, and the cockatoos of Jisca and Alyssa. */
+        'pic-daggoe': pic('Daggoe', { price: 50000 }),
+        'pic-daggoe-wind': pic('Daggoe, in the wind', { price: 50000 }),
+        'pic-daggoe-happy': pic('Daggoe, happy', { price: 50000 }),
+        'pic-daggoe-tongue': pic('Daggoe, tongue out', { price: 50000 }),
+        'pic-kaketoe': pic('Kaketoe', { price: 50000 }),
+        'pic-kaketoes': pic('Kaketoes, cuddle', { price: 50000 }),
+        'pic-kaketoe-loud': pic('Kaketoe, loud', { price: 50000 }),
+        'pic-kaketoes-loud': pic('Kaketoes, loud', { price: 50000 }),
 
         /* Gandalf, 8 Dec: the weekly foils are frames around your own picture, not pictures of their own. */
         'frame-holo': frame('Holo', 'holo'),

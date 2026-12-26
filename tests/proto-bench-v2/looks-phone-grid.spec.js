@@ -65,7 +65,7 @@ for (const [label, viewport, mobile] of SIZES) {
       await page.evaluate(() => window.Shell.showNow('store'));
       await page.locator('.lk-door').click();
       await expect(page).toHaveURL(/#looks$/);
-      await expect(page.locator('.lk-grid.pics .lk-ware')).toHaveCount(await page.evaluate(() => 13 + window.MosjesFlexShop.matPics(window.MosjesSave.me()).length));
+      await expect(page.locator('.lk-grid.pics .lk-ware')).toHaveCount(await page.evaluate(() => 28 + window.MosjesFlexShop.matPics(window.MosjesSave.me()).length));
       await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.looks img')].every((i) => i.complete && i.naturalWidth > 0))).toBe(true);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(300);
