@@ -14,6 +14,7 @@
   const DELAY = 3000;   // several cards in a row are one write
   let lastSig = null;   // what we published last (cloud), so an unchanged deck is not written again
   let timer = null;
+  let sending = false, again = false;   // a write is on its way; your deck may have changed meanwhile
 
   const D = () => global.MosjesDeck;
   const starters = () => (global.MOSJES_DECK.decks || []).filter((d) => d.starter);
@@ -61,6 +62,26 @@
     if (s.exists() && R.size(s.data().cards)) await fs.updateDoc(r, { cards: {}, size: 1, updatedAt: Date.now() });
   }
 
+  /* One write of your deck as it is now. false = nothing new, or it didn't arrive (the next call tries again). */
+  async function send() {
+    const me = cloud() && Save.me();
+    if (!me || !Array.isArray(me.deck)) return false;
+    const d = deckOf(me);
+    const sig = Save.cloud.uid() + '|' + (d ? R.sig(d.cards) + '|' + d.name + '|' + d.deckName + '|' + [d.sleeve, d.mat, d.pic, d.frame].join(',') : 'off');
+    if (sig === lastSig) return false;
+    try {
+      const r = ref(Save.cloud.uid());
+      if (!d) await withdraw(r);
+      else {
+        Object.assign(d, { size: R.size(d.cards), updatedAt: Date.now() });
+        /* mergeFields, never merge: merge also merges inside cards, so a card you took out would stay. Your record stays. */
+        await global.MosjesFlexShare.putLook(r, d, { mergeFields: Object.keys(d) });
+      }
+      lastSig = sig;
+      return true;
+    } catch (e) { console.warn('[autobattle] publish failed', e); return false; }
+  }
+
   const Pool = {
     /* { opponents: [{ key, kind: 'friend' | 'starter', name, deckName, cards, size, wins, losses }] (friends first),
          mine: your deck's { wins, losses } }. A friend with off = why they can't be fought now. Never rejects. */
@@ -81,24 +102,17 @@
         return R.pool([d], [], null)[0] || null;
       } catch (e) { console.warn('[autobattle] the newest deck did not load', e); return opp; }
     },
-    /* Put your deck online (cloud only) when it changed since the last time. */
+    /* Put your deck online (cloud only) when it changed since the last time. One write at a time (26 Dec: on a slow connection
+       "can't play" landed after the fixed deck and stayed there): a call while one is on its way returns at once, and the
+       deck as it is then goes after it. */
     async publish() {
-      const me = cloud() && Save.me();
-      if (!me || !Array.isArray(me.deck)) return false;
-      const d = deckOf(me), was = lastSig;
-      const sig = Save.cloud.uid() + '|' + (d ? R.sig(d.cards) + '|' + d.name + '|' + d.deckName + '|' + [d.sleeve, d.mat, d.pic, d.frame].join(',') : 'off');
-      if (sig === lastSig) return false;
-      lastSig = sig;   // claim it first: two quick calls must not both write
+      if (sending) { again = true; return false; }
+      sending = true;
       try {
-        const r = ref(Save.cloud.uid());
-        if (!d) await withdraw(r);
-        else {
-          Object.assign(d, { size: R.size(d.cards), updatedAt: Date.now() });
-          /* mergeFields, never merge: merge also merges inside cards, so a card you took out would stay. Your record stays. */
-          await global.MosjesFlexShare.putLook(r, d, { mergeFields: Object.keys(d) });
-        }
-        return true;
-      } catch (e) { if (lastSig === sig) lastSig = was; console.warn('[autobattle] publish failed', e); return false; }
+        let sent;
+        do { again = false; sent = await send(); } while (again);
+        return sent;
+      } finally { sending = false; }
     },
     /* Your save changed: put the deck online in a moment. */
     soon() { if (!timer) timer = global.setTimeout(() => { timer = null; Pool.publish(); }, DELAY); },

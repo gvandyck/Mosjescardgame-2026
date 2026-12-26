@@ -78,3 +78,27 @@ test('an old mixed-up copy (more cards than its own size says) is not fought', a
   await expect(row(ann, 'Mixie')).not.toContainText('249');
   expect(ann.errors).toEqual([]);
 });
+
+/* Coert, 26 Dec 2026: he fixed his deck and played, but friends still saw "Can't play yet". On a slow connection the
+   "no deck" of a moment before landed after the fixed deck, and nothing put the fixed one back. */
+test('a deck fixed while the old "can’t play" is still on its way ends up online', async ({ browser, request }) => {
+  const west = await join(browser, open, 'west@test.com', 'Westie'), uid = await uidOf(west);
+  await expect.poll(async () => Object.keys((await online(request, uid) || { cards: {} }).cards).length).toBeGreaterThan(0);
+  await go(west, 'deck');
+  await west.waitForTimeout(3500);   // nothing waits any more
+  await west.evaluate(() => {
+    const a = MosjesSave.cloud.api(), real = a.fs;
+    window.__late = 0;
+    a.fs = Object.assign({}, real, { getDoc: (r) => (r.path.startsWith('benchDecks/')
+      ? new Promise((ok) => setTimeout(ok, 1500)).then(() => real.getDoc(r)).finally(() => { window.__late += 1; }) : real.getDoc(r)) });
+    window.__deck = MosjesSave.me().deck;
+    MosjesSave.changeMe((p) => { p.deck = []; });
+    MosjesAutoPool.publish();
+    MosjesSave.changeMe((p) => { p.deck = window.__deck.slice(0, 12); });
+    MosjesAutoPool.publish();
+  });
+  await west.waitForFunction(() => window.__late > 0);
+  await west.waitForTimeout(5000);   // everything has landed
+  expect(await online(request, uid)).toMatchObject({ size: 12, cards: await mine(west) });
+  expect(west.errors).toEqual([]);
+});
