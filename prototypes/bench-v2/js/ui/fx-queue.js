@@ -31,6 +31,7 @@
     ctx.els.forEach((el) => el.remove());
     ctx.cls.forEach((pair) => pair[0].classList.remove(pair[1]));
     ctx.els = []; ctx.cls = []; ctx.timers = [];
+    if (ctx.end) ctx.end();
     const l = layer();
     if (l) { l.classList.remove('block'); delete l.dataset.fx; }
   }
@@ -51,7 +52,7 @@
     const ctx = { gen: ++UI.fxGen, els: [], cls: [], timers: [], ended: false };
     ctx.done = () => { if (ctx.ended) return; ctx.ended = true; cleanup(ctx); cur = null; next(); };
     cur = ctx;
-    try { const fx = UI.fxApi(m, ctx); UI.fxStand(m, fx); player(m, fx); } catch (e) {
+    try { const fx = UI.fxApi(m, ctx); UI.fxStand(m, fx); UI.fxDiceWait(m, ctx); player(m, fx); } catch (e) {
       console.warn('fx: the ' + m.kind + ' moment failed: ' + (e && e.message));
       ctx.done();
     }
@@ -62,6 +63,7 @@
     if (cur) { cur.ended = true; cleanup(cur); cur = null; }
     UI.fxGen++;
     UI.fxQueue = [];
+    UI.fxDiceShow();
     UI.fxLingers.forEach((el) => el.remove());
     UI.fxLingers = [];
     const l = layer();

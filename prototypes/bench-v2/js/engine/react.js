@@ -76,7 +76,7 @@
     'je-weet-niet': (s, p) => {
       const f = s.flow;
       f.dice = f.combo ? E.comboRoll(s, [], f.comboMax) : f.dice.map(() => E.die(s));
-      E.log(s, 'Je Weet Niet: ' + s.players[s.current].name + ' rolls again: ' + f.dice.join(' · ') + '.' + shadyNote(f, f.dice), { p, big: true });
+      E.log(s, 'Je Weet Niet: ' + s.players[s.current].name + ' rolls again: ' + f.dice.join(' · ') + '.' + shadyNote(f, f.dice), { p, big: true, roll: E.rollOf(f, 0) });
     },
     'nog-niet-klaar': (s) => { s.flow.nnk = true; },
     'aansteker': (s, p) => {
@@ -103,10 +103,10 @@
   };
   E.rollDice = function (s, n, need, label, combo) {
     const f = s.flow, p = s.current;
-    f.dice = []; f.need = need; f.shady = E.shadyDice(s, p); f.combo = !!combo; f.comboMax = combo === true ? 40 : +combo || 0;
+    f.dice = []; f.roller = p; f.need = need; f.shady = E.shadyDice(s, p); f.combo = !!combo; f.comboMax = combo === true ? 40 : +combo || 0;
     if (combo) E.comboRoll(s, f.dice, f.comboMax);
     else for (let i = 0; i < n; i++) f.dice.push(E.die(s));
-    E.log(s, label + ' ' + (n > 1 ? 'dice' : 'die') + ': ' + f.dice.join(' · ') + '.' + shadyNote(f, f.dice), { p, big: true });
+    E.log(s, label + ' ' + (n > 1 ? 'dice' : 'die') + ': ' + f.dice.join(' · ') + '.' + shadyNote(f, f.dice), { p, big: true, roll: E.rollOf(f, 0) });
     if (f.sixes >= f.dice.length) return;   // Dubbele Dosis: a reroll changes nothing
     E.offerReact(s, E.other(p), 'dice', {});
     const dj = E.mosjesOf(s.players[p]).find((m) => m.id === 'dj-8020' && m.abilityOn !== s.turn);
@@ -117,6 +117,9 @@
   const lowest = (f) => f.dice.map((d, i) => i).sort((a, b) => f.dice[a] - f.dice[b]).slice(0, f.sixes || 0);
   E.dieHits = (f, i) => E.dieAs(f.shady, f.dice[i]) >= f.need || lowest(f).indexOf(i) >= 0;
   E.hits = (f) => (f.dice || []).filter((d, i) => E.dieHits(f, i)).length;
+
+  /* What lies on the table after a throw, kept with its log line: who threw, every die, which ones hit, and which were just thrown (from, to). */
+  E.rollOf = (f, from, to) => ({ p: f.roller, dice: f.dice.slice(), hits: f.dice.map((d, i) => E.dieHits(f, i)), need: f.need, from, to: to === undefined ? f.dice.length : to });
 
   /* Who rolls 1 die again: DJ 80/20 or Lucky Cóin (q.src). */
   E.rerollName = (q) => (q.src ? E.def(q.src).name : 'DJ 80/20');
@@ -134,7 +137,7 @@
     const was = f.dice[i];
     f.dice[i] = E.die(s);
     if (f.combo && E.dieAs(f.shady, f.dice[i]) >= f.need) E.comboRoll(s, f.dice, f.comboMax);
-    E.log(s, E.rerollName(q) + ' rolls the ' + was + ' again: ' + f.dice[i] + (f.combo && f.dice.length > i + 1 ? ', the combo goes on: ' + f.dice.slice(i + 1).join(' · ') : '') + '.' + shadyNote(f, f.dice.slice(i, f.combo ? undefined : i + 1)), { p: q.player, big: true });
+    E.log(s, E.rerollName(q) + ' rolls the ' + was + ' again: ' + f.dice[i] + (f.combo && f.dice.length > i + 1 ? ', the combo goes on: ' + f.dice.slice(i + 1).join(' · ') : '') + '.' + shadyNote(f, f.dice.slice(i, f.combo ? undefined : i + 1)), { p: q.player, big: true, roll: E.rollOf(f, i, f.combo ? undefined : i + 1) });
   };
 
   /* A choice for player p (Mouse, TemPiecie, Jantje jantje jantje..., Stookerino, Bluf). options: card uids to pick from;

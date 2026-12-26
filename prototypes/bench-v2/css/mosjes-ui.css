@@ -142,6 +142,7 @@
   --dur-turn: 1000ms;
   --dur-turn-block: 400ms;
   --dur-draw: 1250ms;  /* the card you draw at the start of your turn, at Card draw speed Normal (26 Dec) */
+  --dur-dice: 1000ms;  /* one die from the hand to lying still (26 Dec) */
   --dur-hit: 900ms;
   --dur-ko: 1500ms;
   --dur-vs: 3600ms;   /* 19 Dec: longer, more of a moment, the players' profiles get time to read (Gandalf) */

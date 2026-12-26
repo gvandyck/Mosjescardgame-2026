@@ -65,7 +65,9 @@
 
   /* Log entry: tagged with turn and player so the UI can build a recap of a turn. */
   E.log = function (s, text, opts) {
-    s.log.push({ n: s.log.length, t: s.turn, p: opts && opts.p !== undefined ? opts.p : s.current, text, big: !!(opts && opts.big) });
+    const line = { n: s.log.length, t: s.turn, p: opts && opts.p !== undefined ? opts.p : s.current, text, big: !!(opts && opts.big) };
+    if (opts && opts.roll) line.roll = opts.roll;   // dice on the table: E.rollOf (react.js), for the dice throw (js/ui/fx-dice.js)
+    s.log.push(line);
   };
 
   E.draw = function (s, p, n) {

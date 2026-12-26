@@ -1,0 +1,112 @@
+/* Bench v2: the dice throw (js/ui/fx-dice.js; Gandalf, 26 Dec 2026).
+   .die3 = one die: .fly moves it, .rest tilts it so you see it is a cube, .cube turns to its number. --at, --roll and --lit
+   are parts of --dur-dice (one throw). Rules: transform/opacity only in keyframes, tokens only, no lines, no blur, Off + reduced motion. */
+#fx .fx-dice { inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--sz) * .55);
+  --sz: clamp(72px, 7.4vw, 142px); --die: var(--ui-accent); background: rgba(8,6,14,.7);
+  animation: fx-dice-in calc(var(--dur-dice) * var(--fx-k) * var(--end)) linear both; }
+#fx .fx-dice.them { --die: var(--ui-them); }
+/* Desktop: right of the Actives, where the pop-up comes next (css/game.css .popup.side); the board stays in view. */
+#fx .fx-dice.side { background: rgba(8,6,14,.45); padding: 0 0 32vh 60vw; }
+#fx .fx-dice.many { --sz: clamp(50px, 5.6vw, 108px); }
+#fx .fx-dice.side.many { --sz: 4.2vw; }
+#fx .fx-dice .dtable { display: flex; gap: calc(var(--sz) * .5); }
+#fx .die3 { position: relative; width: var(--sz); height: var(--sz); perspective: calc(var(--sz) * 6); }
+#fx .die3 .fly, #fx .die3 .rest, #fx .die3 .cube { position: absolute; inset: 0; transform-style: preserve-3d; }
+#fx .die3 .rest { transform: rotateX(-16deg) rotateY(18deg) rotateZ(var(--rz)); }
+#fx .die3 .cube { transform: rotateX(var(--rx)) rotateY(var(--ry)); }
+#fx .die3 .face, .die2 { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; box-sizing: border-box; }
+#fx .die3 .face { position: absolute; inset: 0; padding: 15%; border-radius: 17%; backface-visibility: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--die) 82%, white), var(--die) 45%, color-mix(in srgb, var(--die) 74%, black)); }
+#fx .die3 .face i { width: 66%; height: 66%; border-radius: 50%; background: white; }
+#fx .die3 .f1 { transform: translateZ(calc(var(--sz) / 2)); }
+#fx .die3 .f2 { transform: rotateY(90deg) translateZ(calc(var(--sz) / 2)); }
+#fx .die3 .f3 { transform: rotateX(90deg) translateZ(calc(var(--sz) / 2)); }
+#fx .die3 .f4 { transform: rotateX(-90deg) translateZ(calc(var(--sz) / 2)); }
+#fx .die3 .f5 { transform: rotateY(-90deg) translateZ(calc(var(--sz) / 2)); }
+#fx .die3 .f6 { transform: rotateY(180deg) translateZ(calc(var(--sz) / 2)); }
+#fx .die3 .face.core { background: color-mix(in srgb, var(--die) 80%, black); border-radius: 9%; scale: .955; }
+#fx .die3 .shade { position: absolute; left: -12%; right: -12%; top: 92%; height: 34%; border-radius: 50%; background: radial-gradient(ellipse 50% 50%, rgba(0,0,0,.65), transparent); }
+/* A hit comes up a little, a miss goes dark. */
+#fx .die3.hit { animation: fx-dice-hit calc(var(--dur-dice) * var(--fx-k) * .35) var(--ease-out) calc(var(--dur-dice) * var(--fx-k) * var(--lit)) both; }
+#fx .die3.miss { animation: fx-dice-miss calc(var(--dur-dice) * var(--fx-k) * .25) var(--ease-out) calc(var(--dur-dice) * var(--fx-k) * var(--lit)) both; }
+#fx .die3.miss .face::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(8,6,14,1); opacity: 0;
+  animation: fx-dice-dark calc(var(--dur-dice) * var(--fx-k) * .25) var(--ease-out) calc(var(--dur-dice) * var(--fx-k) * var(--lit)) both; }
+#fx .die3.go .cube { animation: fx-dice-turn calc(var(--dur-dice) * var(--fx-k) * var(--roll)) cubic-bezier(.2,.6,.35,1) calc(var(--dur-dice) * var(--fx-k) * var(--at)) both; }
+#fx .s1 .go .fly { animation: fx-dice-throw calc(var(--dur-dice) * var(--fx-k) * var(--roll)) linear calc(var(--dur-dice) * var(--fx-k) * var(--at)) both; }
+#fx .s2 .go .fly { animation: fx-dice-drop calc(var(--dur-dice) * var(--fx-k) * var(--roll)) linear calc(var(--dur-dice) * var(--fx-k) * var(--at)) both; }
+#fx .s3 .go .fly { animation: fx-dice-land calc(var(--dur-dice) * var(--fx-k) * .22) var(--ease-out) calc(var(--dur-dice) * var(--fx-k) * (var(--at) + var(--roll) - .06)) both; }
+#fx .go .shade { animation: fx-dice-shade calc(var(--dur-dice) * var(--fx-k) * var(--roll)) ease-in calc(var(--dur-dice) * var(--fx-k) * var(--at)) both; }
+#fx .s3 .go .shade { animation: none; }
+#fx .dwords { display: grid; place-items: center; font: 800 clamp(26px, 2.5vw, 48px)/1.2 var(--font-head); color: var(--ui-text); text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+#fx .dwords span { grid-area: 1 / 1; opacity: 0; white-space: nowrap;
+  animation: fx-dice-word calc(var(--dur-dice) * var(--fx-k) * .22) var(--ease-out) calc(var(--dur-dice) * var(--fx-k) * var(--in)) forwards, fx-dice-gone calc(var(--dur-dice) * var(--fx-k) * .01) linear calc(var(--dur-dice) * var(--fx-k) * var(--out)) forwards; }
+#fx .dwords .rule { font-size: .62em; font-weight: 700; }
+#fx .dwords .on { color: color-mix(in srgb, var(--die) 60%, white); }
+
+@keyframes fx-dice-in { 0% { opacity: 0; } 6%, 94% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fx-dice-turn { from { transform: rotateX(calc(var(--rx) + 720deg)) rotateY(calc(var(--ry) - 540deg)); } to { transform: rotateX(var(--rx)) rotateY(var(--ry)); } }
+/* The arc and the bounces, worked out as points of a real fall (even steps, so the timing is linear). */
+@keyframes fx-dice-throw {
+  0% { transform: translate(calc((var(--fx, 0px) - var(--side) * var(--sz) * 1.5) * 1), calc(var(--fy, 40vh) * 1 - var(--sz) * 0)) scale(0.35); opacity: 0; }
+  5.6% { transform: translate(calc((var(--fx, 0px) - var(--side) * var(--sz) * 1.5) * 0.9), calc(var(--fy, 40vh) * 0.9 - var(--sz) * 0.414)) scale(0.469); opacity: 1; }
+  11.2% { transform: translate(calc((var(--fx, 0px) - var(--side) * var(--sz) * 1.5) * 0.8), calc(var(--fy, 40vh) * 0.8 - var(--sz) * 0.736)) scale(0.576); }
+  16.8% { transform: translate(calc((var(--fx, 0px) - var(--side) * var(--sz) * 1.5) * 0.7), calc(var(--fy, 40vh) * 0.7 - var(--sz) * 0.966)) scale(0.671); }
+  22.4% { transform: translate(calc((var(--fx, 0px) - var(--side) * var(--sz) * 1.5) * 0.6), calc(var(--fy, 40vh) * 0.6 - var(--sz) * 1.104)) scale(0.754); }
+  28% { transform: translate(calc((var(--fx, 0px) - var(--side) * var(--sz) * 1.5) * 0.5), calc(var(--fy, 40vh) * 0.5 - var(--sz) * 1.15)) scale(0.825); }
+  33.6% { transform: translate(calc((var(--fx, 0px) - var(--side) * var(--sz) * 1.5) * 0.4), calc(var(--fy, 40vh) * 0.4 - var(--sz) * 1.104)) scale(0.884); }
+  39.2% { transform: translate(calc((var(--fx, 0px) - var(--side) * var(--sz) * 1.5) * 0.3), calc(var(--fy, 40vh) * 0.3 - var(--sz) * 0.966)) scale(0.931); }
+  44.8% { transform: translate(calc((var(--fx, 0px) - var(--side) * var(--sz) * 1.5) * 0.2), calc(var(--fy, 40vh) * 0.2 - var(--sz) * 0.736)) scale(0.966); }
+  50.4% { transform: translate(calc((var(--fx, 0px) - var(--side) * var(--sz) * 1.5) * 0.1), calc(var(--fy, 40vh) * 0.1 - var(--sz) * 0.414)) scale(0.989); }
+  56% { transform: none; }
+  60.6% { transform: translateY(calc(var(--sz) * -0.226)); }
+  64.9% { transform: translateY(calc(var(--sz) * -0.354)); }
+  69.5% { transform: translateY(calc(var(--sz) * -0.4)); }
+  74.1% { transform: translateY(calc(var(--sz) * -0.354)); }
+  78.4% { transform: translateY(calc(var(--sz) * -0.226)); }
+  83% { transform: none; }
+  85.9% { transform: translateY(calc(var(--sz) * -0.051)); }
+  88.6% { transform: translateY(calc(var(--sz) * -0.08)); }
+  91.5% { transform: translateY(calc(var(--sz) * -0.09)); }
+  94.4% { transform: translateY(calc(var(--sz) * -0.08)); }
+  97.1% { transform: translateY(calc(var(--sz) * -0.051)); }
+  100% { transform: none; }
+}
+@keyframes fx-dice-drop {
+  0% { transform: translateY(calc(var(--sz) * -2.6)); opacity: 0; }
+  7.1% { transform: translateY(calc(var(--sz) * -2.547)); }
+  14.3% { transform: translateY(calc(var(--sz) * -2.388)); opacity: 1; }
+  21.4% { transform: translateY(calc(var(--sz) * -2.122)); }
+  28.6% { transform: translateY(calc(var(--sz) * -1.751)); }
+  35.7% { transform: translateY(calc(var(--sz) * -1.273)); }
+  42.9% { transform: translateY(calc(var(--sz) * -0.69)); }
+  50% { transform: none; }
+  55.8% { transform: translateY(calc(var(--sz) * -0.198)); }
+  61.2% { transform: translateY(calc(var(--sz) * -0.31)); }
+  67% { transform: translateY(calc(var(--sz) * -0.35)); }
+  72.8% { transform: translateY(calc(var(--sz) * -0.31)); }
+  78.2% { transform: translateY(calc(var(--sz) * -0.198)); }
+  84% { transform: none; }
+  86.7% { transform: translateY(calc(var(--sz) * -0.028)); }
+  89.3% { transform: translateY(calc(var(--sz) * -0.044)); }
+  92% { transform: translateY(calc(var(--sz) * -0.05)); }
+  94.7% { transform: translateY(calc(var(--sz) * -0.044)); }
+  97.3% { transform: translateY(calc(var(--sz) * -0.028)); }
+  100% { transform: none; }
+}
+@keyframes fx-dice-land { 0% { transform: none; } 40% { transform: scale(.9); } 100% { transform: none; } }
+@keyframes fx-dice-shade { 0% { opacity: 0; transform: scale(.4); } 56% { opacity: 1; transform: none; } 70% { opacity: .5; transform: scale(.85); } 83%, 100% { opacity: 1; transform: none; } }
+@keyframes fx-dice-hit { 0% { transform: none; } 45% { transform: translateY(-16%) scale(1.2); } 100% { transform: translateY(-8%) scale(1.1); } }
+@keyframes fx-dice-miss { 0% { transform: none; } 100% { transform: scale(.86); } }
+@keyframes fx-dice-dark { from { opacity: 0; } to { opacity: .66; } }
+@keyframes fx-dice-word { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes fx-dice-gone { to { opacity: 0; } }
+
+/* Small dice in the pop-up's line. */
+.die2s { display: inline-flex; gap: 6px; vertical-align: -.35em; margin: 0 2px; }
+.die2 { width: 1.7em; height: 1.7em; padding: .2em; border-radius: .36em; background: var(--ui-panel-strong); opacity: .6; }
+.die2.hit { background: var(--pc-ring); opacity: 1; }
+.die2 i { width: 70%; height: 70%; border-radius: 50%; background: white; }
+#popup .ptext .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+html[data-anim=off] #fx .fx-dice { display: none; }
+@media (prefers-reduced-motion: reduce) { #fx .fx-dice { display: none; } }
