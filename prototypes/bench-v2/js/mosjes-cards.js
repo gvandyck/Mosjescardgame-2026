@@ -100,20 +100,23 @@
       '<div class="tag">Energy</div>' + edges(card, 'energy', opts);
   }
 
+  /* A Special Energy or Snelle that is a Substance says so, as a Piecie does with its subtype (Gandalf, 26 Dec 2026: "yes print it"). */
+  function sub(card) { return card.substance ? ' · Substance' : ''; }
+
   function specialEnergy(card, artUrl, opts) {
     return artLayer(card, artUrl, opts) +
       '<div class="hd">' + nameBlock(card) + '</div>' +
       '<div class="body"><p class="fans">Favourite of: ' + esc(card.fans) + '</p>' +
       '<p>' + esc(card.text) + '</p>' +
       '<p class="rule">Counts as 1 Energy, but only pays the any part of a cost.</p></div>' +
-      '<div class="tag">Special Energy · max ' + card.limit + '</div>' + edges(card, 'special energy', opts);
+      '<div class="tag">Special Energy' + sub(card) + ' · max ' + card.limit + '</div>' + edges(card, 'special energy' + sub(card).toLowerCase(), opts);
   }
 
   function support(card, artUrl, opts) {
     var tag = card.kind === 'piecie' ? 'Piecie · ' + card.subtype
-      : card.kind === 'snelle' ? 'Snelle' + (card.limit ? ' · max ' + card.limit : ' · reaction')
+      : card.kind === 'snelle' ? 'Snelle' + sub(card) + (card.limit ? ' · max ' + card.limit : ' · reaction')
       : 'Place · shared';
-    var left = card.kind === 'piecie' ? 'piecie · ' + card.subtype : card.kind === 'snelle' ? 'snelle · reaction' : 'place';
+    var left = card.kind === 'piecie' ? 'piecie · ' + card.subtype : card.kind === 'snelle' ? 'snelle' + sub(card).toLowerCase() + ' · reaction' : 'place';
     return artLayer(card, artUrl, opts) +
       '<div class="hd">' + costBlock(card.cost) + nameBlock(card) + '</div>' +
       '<div class="body"><p>' + esc(card.text) + '</p>' + (card.flavour ? '<p class="flav">' + esc(card.flavour) + '</p>' : '') + '</div>' +

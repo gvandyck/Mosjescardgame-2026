@@ -48,8 +48,9 @@
   /* A set card: one friend (two for a "play with both" card such as Minimap). A Place for five friends is not one. */
   const isSet = (d) => d.kind !== 'mosje' && (!!(d.onlyFriend || d.playWith) || friends(d).length === 1);
   /* "Physical Mosje" · "Piecie · Tool · Gear" · "Snelle" · "Place" · "Special Energy" */
+  const sub = (d) => (d.substance ? ' · Substance' : '');   // a Piecie has it in its subtype
   const kindLine = (d) => d.kind === 'mosje' ? (d.type || '') + ' Mosje' : d.kind === 'piecie' ? 'Piecie' + (d.subtype ? ' · ' + d.subtype : '')
-    : d.kind === 'snelle' ? 'Snelle' : d.kind === 'place' ? 'Place' : basic(d) ? 'Energy' : 'Special Energy';
+    : d.kind === 'snelle' ? 'Snelle' + sub(d) : d.kind === 'place' ? 'Place' : basic(d) ? 'Energy' : 'Special Energy' + sub(d);
   const no = (d) => '#' + String(d.number || 0).padStart(3, '0');
   /* What search looks through: name, epithet, effect text, subtype, number. */
   const words = (d) => [d.name, d.epithet, txt(d), d.subtype, kindLine(d), no(d), String(d.number || ''),

@@ -57,12 +57,14 @@ for (const route of ['deck', 'collection']) {
     await expect(page.locator('.coll-types')).toHaveCount(0);   // the normal view is not busier
     for (const [kind, want, has] of [
       ['mosje', ['Physical', 'Creative', 'Digital'], (c, t) => c.type === t],
-      ['piecie', ['Tool', 'Pet', 'Food', 'Gear', 'Attack', 'Trick'], (c, t) => c.subtype.split(' · ').includes(t)]
+      ['piecie', ['Substance', 'Tool', 'Pet', 'Food', 'Gear', 'Attack', 'Trick'], (c, t) => c.subtype.split(' · ').includes(t)]
     ]) {
+      await tap(page, '[data-filter=all]');
       await tap(page, '[data-filter=' + kind + ']');
       expect(await typeChips(page)).toEqual(['All', ...want]);
       const own = await owned(page);
       for (const t of want) {
+        await type(page, '');
         await type(page, t);
         await expect(page.locator('[data-cardtype="' + t + '"]')).toHaveAttribute('aria-pressed', 'true');
         const fit = all.filter((c) => c.kind === kind && has(c, t));
@@ -73,6 +75,7 @@ for (const route of ['deck', 'collection']) {
       expect(await cells(page)).toBe(all.filter((c) => c.kind === kind).length);
     }
     for (const kind of ['place', 'snelle', 'energy', 'missing', 'all']) {
+      await tap(page, '[data-filter=all]');
       await tap(page, '[data-filter=' + kind + ']');
       await expect(page.locator('.coll-types')).toHaveCount(0);
     }
@@ -80,12 +83,14 @@ for (const route of ['deck', 'collection']) {
   });
 }
 
-test('"Tool · Pet" is under Tool and under Pet; a Piecie goes by what its card prints; another kind clears the type', async ({ page }) => {
+test('"Tool · Pet" is under Tool and under Pet; a Piecie goes by what its card prints; taking the kind out clears its type', async ({ page }) => {
   const errors = await start(page, { width: 1920, height: 1080 });
   await tap(page, '[data-filter=piecie]');
-  for (const t of ['Tool', 'Pet']) { await type(page, t); expect(await shown(page)).toContain('bowie-stormey'); }
+  for (const t of ['Tool', 'Pet']) { await type(page, ''); await type(page, t); expect(await shown(page)).toContain('bowie-stormey'); }
+  await type(page, '');
   await type(page, 'Attack');
   expect(await shown(page)).toContain('te-hard-gaan');
+  await tap(page, '[data-filter=piecie]');
   await tap(page, '[data-filter=mosje]');
   await expect(page.locator('[data-cardtype=""]')).toHaveAttribute('aria-pressed', 'true');
   await tap(page, '[data-filter=piecie]');
@@ -97,7 +102,8 @@ for (const route of ['deck', 'collection']) {
   test(route + ': Substance shows every card with the tag, of any kind', async ({ page }) => {
     const errors = await start(page, { width: 1920, height: 1080 }, route);
     const tagged = await page.evaluate(() => window.MOSJES_DECK.cards.filter((c) => c.substance).map((c) => c.id));
-    for (const id of ['fles-fireman', 'dikke-jonko', 'coerts-bong', 'turblow', 'ff-haaltje-nemen', 'te-hard-gaan', 'malibu-cola']) expect(tagged).toContain(id);
+    for (const id of ['fles-fireman', 'dikke-jonko', 'coerts-bong', 'turblow', 'ff-haaltje-nemen', 'te-hard-gaan', 'malibu-cola', 'warm-kannetje-melk']) expect(tagged).toContain(id);
+    expect(tagged).not.toContain('kannetje-melk');   // Gandalf, 26 Dec: only the warm one
     const own = await owned(page);
     await tap(page, '[data-filter=substance]');
     await expect(page.locator('.coll-types')).toHaveCount(0);
@@ -129,7 +135,7 @@ test('Owned only: no question marks in Edit deck, and only there; with Missing t
   await expect(page.locator('[data-owned-only]')).toHaveAttribute('aria-pressed', 'false');
   expect(await page.locator('.cell.missing').count()).toBeGreaterThan(0);
   await tap(page, '[data-owned-only]');
-  await expect(page.locator('[data-filter=all]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-filter=missing]')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('.cell.missing')).toHaveCount(0);
   // Nothing of this kind: one short line
   await page.evaluate(() => window.MosjesSave.changeMe((p) => window.MOSJES_DECK.cards.filter((c) => c.subtype === 'Trick').forEach((c) => { delete p.collection[c.id]; delete p.copies[c.id]; })));
@@ -168,11 +174,13 @@ for (const [name, size] of [['desktop', { width: 1920, height: 1080 }], ['phone-
     const lines = await page.locator('.coll-chips:not(.coll-types) .chip').evaluateAll((l) => new Set(l.map((b) => Math.round(b.getBoundingClientRect().top))).size);
     expect(lines).toBe(name === 'desktop' ? 1 : 2);
     await shot('substance');
+    await tap(page, '[data-filter=substance]');
     await tap(page, '[data-filter=piecie]');
     await shot('piecies');
     await type(page, 'Trick');   // the far end of the row
     const left = await page.locator('.coll-types').evaluate((e) => e.scrollLeft);
     if (name === 'phone-360') expect(left).toBeGreaterThan(0);   // it swiped, and the tap did not throw it back
+    await type(page, 'Trick');
     await type(page, 'Tool');
     const list = await shown(page);
     expect(list.length).toBeGreaterThan(2);
@@ -186,8 +194,7 @@ for (const [name, size] of [['desktop', { width: 1920, height: 1080 }], ['phone-
     await shot('tools');
 
     // With all cards in view: scroll down, add and take out: same list, same place.
-    await tap(page, '[data-filter=mosje]');
-    await tap(page, '[data-filter=piecie]');
+    await type(page, '');
     await tap(page, '[data-owned-only]');   // more rows, so there is something to scroll
     const before = await shown(page), id = 'jeffreys-plates', add = page.locator('.cell [data-deck-add="' + id + '"]');
     await add.evaluate((e) => e.scrollIntoView({ block: 'center' }));
@@ -230,6 +237,40 @@ for (const [name, size] of [['412', { width: 412, height: 915 }], ['360', { widt
     const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     expect(sw).toBeLessThanOrEqual(cw);
     if (SHOTS) { await page.waitForTimeout(500); await page.screenshot({ path: SHOTS + '/collection-phone-' + name + '-substance.png' }); }
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const route of ['deck', 'collection']) {
+  test(route + ': several filters at once: what is all of them, else each group (Gandalf, 26 Dec: "Substance + energy")', async ({ page }) => {
+    const errors = await start(page, { width: 1920, height: 1080 }, route);
+    const all = await page.evaluate(() => { window.MosjesSave.changeMe((p) => window.MOSJES_DECK.cards.forEach((c) => window.MosjesCopies.add(p, c.id, 'normal'))); return window.MOSJES_DECK.cards; });
+    const shows = async (f) => expect((await shown(page)).sort()).toEqual(all.filter(f).map((c) => c.id).sort());
+    const f = (k) => tap(page, '[data-filter=' + k + ']'), has = (c, t) => c.kind === 'piecie' && c.subtype.split(' · ').includes(t);
+    await f('all'); await f('substance'); await f('energy');
+    for (const k of ['substance', 'energy']) await expect(page.locator('[data-filter=' + k + ']')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-filter=all]')).toHaveAttribute('aria-pressed', 'false');
+    expect((await shown(page)).sort()).toEqual(['coerts-bong', 'fles-fireman', 'turblow']);
+    await f('snelle');   // both kinds, still only Substances
+    await shows((c) => c.substance && ['energy', 'snelle'].includes(c.kind));
+    await f('substance');
+    await shows((c) => ['energy', 'snelle'].includes(c.kind));
+    await f('energy'); await f('snelle');   // all taken out: back to All
+    await expect(page.locator('[data-filter=all]')).toHaveAttribute('aria-pressed', 'true');
+    await shows(() => true);
+    await f('place'); await f('substance');   // no Place is a Substance: each group, never an empty page
+    await shows((c) => c.kind === 'place' || c.substance);
+    await f('all'); await f('piecie');
+    await type(page, 'Substance'); await type(page, 'Food');
+    await shows((c) => has(c, 'Substance') && has(c, 'Food'));
+    await type(page, 'Food'); await type(page, 'Substance'); await type(page, 'Pet'); await type(page, 'Trick');
+    await shows((c) => has(c, 'Pet') || has(c, 'Trick'));
+    await f('mosje'); await type(page, 'Digital');   // a type narrows its own kind only
+    await shows((c) => has(c, 'Pet') || has(c, 'Trick') || c.type === 'Digital' && c.kind === 'mosje');
+    await f('piecie');   // its types go with it
+    await shows((c) => c.type === 'Digital' && c.kind === 'mosje');
+    await f('all'); await f('energy'); await f('missing');
+    await expect(page.locator('.coll-empty')).toHaveText('Nothing missing here.');
     expect(errors).toEqual([]);
   });
 }

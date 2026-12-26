@@ -8,34 +8,39 @@
   const DECK = global.MOSJES_DECK;
   const CARDS = DECK.cards.slice().sort((a, b) => (a.number || 0) - (b.number || 0));   // by card number (#001 first)
   const FILTERS = [
-    ['all', 'All', () => true],
-    ['mosje', 'Mosjes', (c) => c.kind === 'mosje'],
-    ['piecie', 'Piecies', (c) => c.kind === 'piecie'],
-    ['place', 'Places', (c) => c.kind === 'place'],
-    ['snelle', 'Snelle', (c) => c.kind === 'snelle'],
-    ['energy', 'Energy', (c) => c.kind === 'energy'],
-    ['substance', 'Substance', (c) => !!c.substance],   // every kind of card: the game's own tag, not the printed type (Gandalf, 15 Dec)
-    ['missing', 'Missing', null]
+    ['all', 'All'], ['mosje', 'Mosjes'], ['piecie', 'Piecies'], ['place', 'Places'], ['snelle', 'Snelle'], ['energy', 'Energy'],
+    ['substance', 'Substance'],   // every kind of card: the game's own tag (Gandalf, 15 Dec)
+    ['missing', 'Missing']
   ];
-  let filter = 'all';
-  /* More ways to find a card (Gandalf, 15 Dec). cardType: the second row under Mosjes and Piecies (js/app/coll-filter.js).
+  /* Several chips at once (Gandalf, 26 Dec: "multi-select filters (Substance + energy)"): a tap adds, a second tap takes it
+     out, All clears. What a combination shows: js/app/coll-filter.js. */
+  let picked = [];
+  /* More ways to find a card (Gandalf, 15 Dec). cardTypes: the second row under Mosjes and Piecies (js/app/coll-filter.js).
      ownedOnly: in Edit deck, no question marks. Sell cards keeps its own simpler chips: there both wait. */
-  let cardType = '', ownedOnly = false;
-  const typeNow = () => (selling() ? '' : cardType);
+  let cardTypes = [], ownedOnly = false;
+  const isOn = (k) => (k === 'all' ? !picked.length : picked.includes(k));
+  const kindsNow = () => picked.filter((k) => k !== 'substance' && k !== 'missing');
+  const typesNow = () => (selling() ? [] : cardTypes);
   const ownedNow = () => deckMode && ownedOnly;
   function pickFilter(k) {
-    if (k !== filter) cardType = '';
-    filter = k;
-    if (k === 'missing') ownedOnly = false;   // the two are opposites
+    picked = k === 'all' ? [] : global.MosjesCollFilter.toggle(picked, k);
+    const left = global.MosjesCollFilter.types(CARDS, kindsNow());
+    cardTypes = cardTypes.filter((t) => left.includes(t));
+    if (isOn('missing')) ownedOnly = false;   // the two are opposites
   }
   function flipOwned() {
     ownedOnly = !ownedOnly;
-    if (ownedOnly && filter === 'missing') filter = 'all';
+    if (ownedOnly) picked = picked.filter((k) => k !== 'missing');
   }
   /* Does the grid show this card? The big card's ‹ › goes by the same rule. */
-  const matches = (p, c) => (filter === 'missing' ? !global.MosjesOwned.has(p, c.id) : FILTERS.find((x) => x[0] === filter)[2](c)) &&
-    Search.hit(c) &&
-    (!typeNow() || global.MosjesCollFilter.is(c, typeNow())) && (!ownedNow() || global.MosjesOwned.has(p, c.id));
+  let fit = { key: null, ids: null };   // the chips' cards, worked out once per choice
+  function fits(c) {
+    const key = picked.join() + '|' + typesNow().join();
+    if (fit.key !== key) fit = { key, ids: new Set(global.MosjesCollFilter.pick(CARDS, kindsNow(), typesNow(), isOn('substance')).map((x) => x.id)) };
+    return fit.ids.has(c.id);
+  }
+  const matches = (p, c) => fits(c) && Search.hit(c) &&
+    (!isOn('missing') || !global.MosjesOwned.has(p, c.id)) && (!ownedNow() || global.MosjesOwned.has(p, c.id));
   const Search = global.MosjesCollSearch;   // the search bar (Gandalf, 26 Dec)
   let sort = 'number';   // js/app/coll-sort.js (Gandalf, 6 Dec): # / Value / Rarity
   const selling = () => !!(sellUI() && sellUI().isOn() && global.MosjesSellPick);
@@ -146,9 +151,9 @@
   function chips() {
     const S = sellUI();
     return '<div class="coll-tools"><div class="coll-chips" role="group" aria-label="Show">' + FILTERS.map(([k, label]) =>
-      '<button class="chip' + (k === filter ? ' on' : '') + '" data-filter="' + k + '" aria-pressed="' + (k === filter) + '">' + label + '</button>').join('') +
+      '<button class="chip' + (isOn(k) ? ' on' : '') + '" data-filter="' + k + '" aria-pressed="' + isOn(k) + '">' + label + '</button>').join('') +
       (deckMode ? '<button class="chip' + (ownedOnly ? ' on' : '') + '" data-owned-only aria-pressed="' + ownedOnly + '" aria-label="Owned only">Owned</button>' : '') + '</div>' +
-      (selling() ? '' : global.MosjesCollFilter.bar(global.MosjesCollFilter.types(CARDS, filter), cardType)) +
+      (selling() ? '' : global.MosjesCollFilter.bar(global.MosjesCollFilter.types(CARDS, kindsNow()), cardTypes)) +
       (global.MosjesCollSort ? global.MosjesCollSort.bar(selling() ? global.MosjesCollSort.SORTS : global.MosjesCollSort.CARD_SORTS, sortNow(), turnedNow()) : '') +
       Search.bar() + (S && !S.isOn() ? S.buttons() : '') + '</div>' + (S ? S.doneLine() : '');
   }
@@ -156,7 +161,7 @@
   function grid(p) {
     const list = sorted(CARDS.filter((c) => matches(p, c)), p);
     if (!list.length) {
-      return '<p class="coll-empty">' + (Search.now() ? 'No cards found for “' + esc(Search.now()) + '”.' : filter === 'missing' ? 'Nothing missing: you have every card.' : ownedNow() ? 'You own none of these yet.' : 'No cards here yet.') + '</p>';
+      return '<p class="coll-empty">' + (Search.now() ? 'No cards found for “' + esc(Search.now()) + '”.' : isOn('missing') ? (picked.length > 1 ? 'Nothing missing here.' : 'Nothing missing: you have every card.') : ownedNow() ? 'You own none of these yet.' : 'No cards here yet.') + '</p>';
     }
     return '<div class="coll-grid">' + list.map((c) => {
       const n = p.collection[c.id] || 0;
@@ -211,7 +216,7 @@
   function navList() {
     const p = Save.me();
     const own = CARDS.filter((c) => p.collection[c.id] > 0);
-    const shown = filter === 'missing' ? own : own.filter((c) => matches(p, c));
+    const shown = isOn('missing') ? own : own.filter((c) => matches(p, c));
     return sorted(shown, p).map((c) => c.id);
   }
   const stepBtn = (d, label, sign) => '<button class="btn nav-step" data-step="' + d + '" aria-label="' + label + '">' + sign + '</button>';
@@ -330,7 +335,7 @@
       const f = t.closest('[data-filter]');
       if (f) { pickFilter(f.dataset.filter); draw(el); return; }
       const ty = t.closest('[data-cardtype]');
-      if (ty) { cardType = ty.dataset.cardtype; draw(el); return; }
+      if (ty) { const t = ty.dataset.cardtype; cardTypes = t ? global.MosjesCollFilter.toggle(cardTypes, t) : []; draw(el); return; }
       if (t.closest('[data-owned-only]')) { flipOwned(); draw(el); return; }
       const so = t.closest('[data-sort]');
       if (so) { pickSort(so.dataset.sort); draw(el); return; }

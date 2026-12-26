@@ -80,6 +80,7 @@ test('Phone: a new player picks a starter deck first, gets its 30 cards once; co
     await page.locator('[data-filter=' + k + ']').click();
     await expect(page.locator('[data-filter=' + k + ']')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.coll-grid .cell')).toHaveCount(cards.filter((c) => c.kind === k).length);
+    await page.locator('[data-filter=' + k + ']').click();   // chips add up (26 Dec): a second tap takes it out
   }
   await page.locator('[data-filter=missing]').click();
   await expect(page.locator('.coll-grid .cell.missing')).toHaveCount(cards.length - owned);
