@@ -80,6 +80,8 @@
 }
 .coll-sort > span { color: var(--ui-faint); font: 700 11px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; margin-right: 2px; }
 
+/* How many results, above the grid */
+#screen .coll-n { margin: 16px 0 0; color: var(--ui-muted); font: 600 13px/1.2 var(--font-body); }
 /* The grid: 3 columns on the phone. Each card fills its cell (container query width). */
 .coll-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; margin-top: 16px; }
 .cell { position: relative; border-radius: 8px; }

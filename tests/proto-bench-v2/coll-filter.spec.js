@@ -274,3 +274,25 @@ for (const route of ['deck', 'collection']) {
     expect(errors).toEqual([]);
   });
 }
+
+for (const [route, size] of [['collection', { width: 1920, height: 1080 }], ['deck', { width: 1920, height: 1080 }], ['collection', { width: 390, height: 844 }]]) {
+  test(route + ' ' + size.width + ': a small line above the cards says how many results there are (Gandalf, 26 Dec)', async ({ page }) => {
+    const errors = await start(page, size, route);
+    const says = async (n) => { await expect(page.locator('.coll-n')).toHaveText(n + (n === 1 ? ' result' : ' results')); expect(await cells(page)).toBe(n); };
+    const all = await page.evaluate(() => window.MOSJES_DECK.cards);
+    await says(all.length);
+    await tap(page, '[data-filter=substance]');
+    await says(all.filter((c) => c.substance).length);
+    await tap(page, '[data-filter=energy]');
+    await says(3);
+    await page.locator('[data-coll-q]').fill('Turblow');
+    await says(1);
+    const [n, tools, grid] = await Promise.all(['.coll-n', '.coll-tools', '.coll-grid'].map((s) => page.locator(s).boundingBox()));
+    expect(n.y).toBeGreaterThanOrEqual(tools.y + tools.height + 12);   // not stuck to the sort buttons
+    expect(n.y + n.height).toBeLessThanOrEqual(grid.y - 7);   // clear of the badges that stick out above the cards
+    await page.locator('[data-coll-q]').fill('zzzz');
+    await expect(page.locator('.coll-empty')).toBeVisible();
+    await expect(page.locator('.coll-n')).toHaveCount(0);   // the empty line already says it
+    expect(errors).toEqual([]);
+  });
+}

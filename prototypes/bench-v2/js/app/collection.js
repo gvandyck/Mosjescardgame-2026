@@ -163,7 +163,8 @@
     if (!list.length) {
       return '<p class="coll-empty">' + (Search.now() ? 'No cards found for “' + esc(Search.now()) + '”.' : isOn('missing') ? (picked.length > 1 ? 'Nothing missing here.' : 'Nothing missing: you have every card.') : ownedNow() ? 'You own none of these yet.' : 'No cards here yet.') + '</p>';
     }
-    return '<div class="coll-grid">' + list.map((c) => {
+    /* How many cards the filters and the search give (Gandalf, 26 Dec: "X amount of results, small label at the top"). */
+    return '<p class="coll-n" role="status">' + list.length + (list.length === 1 ? ' result' : ' results') + '</p><div class="coll-grid">' + list.map((c) => {
       const n = p.collection[c.id] || 0;
       if (!n) {
         const x = global.MosjesOwned.cased(p, c.id);
@@ -282,7 +283,7 @@
         wide: global.MosjesDeckUI && !dm ? '<button class="btn" data-do="deck" aria-pressed="false">Edit deck</button>' : '' }) +
       (dm ? '<div class="head-act"><button class="btn primary" data-do="done">Done</button></div>' : '') +
       '<div class="coll-side">' + (dm ? global.MosjesDeckUI.panel(p, drawerOpen || wide()) : counts(p, slabs) + vault(slabs)) + '</div>' +
-      '<section class="coll-main">' + chips() + grid(p) +
+      '<section class="coll-main">' + chips() + '<div class="coll-list">' + grid(p) + '</div>' +
       (sell ? sellUI().bar(p) : '') + '</section></div>';
     const row = el.querySelector('.coll-types');
     if (row && tleft) row.scrollLeft = tleft;
@@ -320,7 +321,7 @@
       setTimeout(() => { if (Shell.current() === 'collection' && sellUI()) sellUI().start(what, el, () => draw(el)); }, 0);
     }
     /* Only the cards change while you type: the box itself stays. */
-    Search.listen(el, () => { el.querySelector('.coll-grid, .coll-empty').outerHTML = grid(Save.me()); });
+    Search.listen(el, () => { el.querySelector('.coll-list').innerHTML = grid(Save.me()); });
     el.onclick = (ev) => {
       const t = ev.target;
       const close = t.closest('[data-do=close]');
