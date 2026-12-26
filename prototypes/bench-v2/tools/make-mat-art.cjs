@@ -4,9 +4,10 @@
 //
 // Sources:
 //  - the 9 Place mats and the 4 shop mats (Arcade, Woonkamer, Het Podium, Bank Chilling): cut from assets/place-art/
-//  - the 15 reward mats in OWN below have their own finished picture (2800 x 816) in assets/mat-art/ already. The tool leaves
+//  - the 20 reward mats in OWN below have their own finished picture (2800 x 816) in assets/mat-art/ already. The tool leaves
 //    them alone, unless there is a new picture at assets/mat-art/source/<id>.png: then it is cut from that one.
 //    11 of them were made on Perchance on 24 Dec 2026; before that they showed Place pictures that didn't fit their names.
+//    Nebula, Milky Way, Galaxy, Water and Fire are drawn by code (26 Dec 2026), not pictures from anywhere.
 //    Other people's pictures (the canvas, other Midjourney users) are never used.
 //
 // Run (needs the Playwright Chromium that make-card-thumbs.cjs uses; it decodes and crops in the browser):
@@ -37,10 +38,10 @@ const MATS = [
   PLACE('mat-podium', 'Het Podium.jpeg', 0.67),
   PLACE('mat-bank', 'place-bank.jpeg', 0.55, { x0: 0.135, x1: 0.86 }),
 ];
-/* The 15 reward mats with their own picture. Never a stand-in from a Place (Gandalf, 24 Dec: "this isnt a sea"). */
+/* The 20 reward mats with their own picture. Never a stand-in from a Place (Gandalf, 24 Dec: "this isnt a sea"). */
 const OWN = ['mat-roots', 'mat-glowing-sea', 'mat-burning-sky', 'mat-crystals', 'mat-snow-valley', 'mat-star-valley', 'mat-fire-swirl',
   'mat-red-tree', 'mat-manta-sea', 'mat-lightning', 'mat-red-skyline', 'mat-night-wave', 'mat-dragon-waves', 'mat-leaf-dragon',
-  'mat-overgrown-city'];
+  'mat-overgrown-city', 'mat-nebula', 'mat-milky-way', 'mat-galaxy', 'mat-water', 'mat-fire'];
 for (const id of OWN) MATS.push({ id, own: 'assets/mat-art/source/' + id + '.png', middle: 0.5 });
 const MAT_IDS = MATS.map((m) => m.id);
 

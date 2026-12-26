@@ -100,16 +100,16 @@ describe('matReady (js/app/pics.js)', () => {
     }
   });
 
-  it('is true for all 24 reward mats and the 4 shop mats (28 files), false for anything else', () => {
+  it('is true for all 29 reward mats and the 4 shop mats (33 files), false for anything else', () => {
     const pics = loadPics();
     const reward = ['mat-daken', 'mat-zandvoort', 'mat-punto-banco', 'mat-natuur', 'mat-keuken', 'mat-youri', 'mat-gym',
       'mat-cockpit', 'mat-silverstone', 'mat-roots', 'mat-glowing-sea', 'mat-burning-sky', 'mat-crystals', 'mat-snow-valley',
       'mat-star-valley', 'mat-fire-swirl', 'mat-red-tree', 'mat-manta-sea', 'mat-lightning', 'mat-red-skyline', 'mat-night-wave',
-      'mat-dragon-waves', 'mat-leaf-dragon', 'mat-overgrown-city'];
-    expect(reward).toHaveLength(24);
+      'mat-dragon-waves', 'mat-leaf-dragon', 'mat-overgrown-city', 'mat-nebula', 'mat-milky-way', 'mat-galaxy', 'mat-water', 'mat-fire'];
+    expect(reward).toHaveLength(29);
     for (const id of reward) expect(pics.matReady(id), id).toBe(true);
     for (const id of ['mat-arcade', 'mat-woonkamer', 'mat-podium', 'mat-bank']) expect(pics.matReady(id), id).toBe(true);
-    expect(tool.readyIds(ART)).toHaveLength(28);
+    expect(tool.readyIds(ART)).toHaveLength(33);
     expect(pics.matReady('mat-not-a-mat')).toBe(false);
     expect(pics.matReady('')).toBe(false);
   });

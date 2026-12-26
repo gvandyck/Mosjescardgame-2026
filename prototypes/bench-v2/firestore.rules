@@ -742,7 +742,7 @@ service cloud.firestore {
           'mat-daken', 'mat-zandvoort', 'mat-punto-banco', 'mat-natuur', 'mat-keuken', 'mat-youri', 'mat-gym', 'mat-cockpit',
           'mat-silverstone', 'mat-roots', 'mat-glowing-sea', 'mat-burning-sky', 'mat-crystals', 'mat-snow-valley', 'mat-star-valley',
           'mat-fire-swirl', 'mat-red-tree', 'mat-manta-sea', 'mat-lightning', 'mat-red-skyline', 'mat-night-wave', 'mat-dragon-waves',
-          'mat-leaf-dragon', 'mat-overgrown-city']
+          'mat-leaf-dragon', 'mat-overgrown-city', 'mat-nebula', 'mat-milky-way', 'mat-galaxy', 'mat-water', 'mat-fire']
         && d.get('pic', '') in ['', 'pic-desert', 'pic-jungle', 'pic-water', 'pic-cave', 'pic-fire', 'pic-lava', 'pic-snow', 'pic-swirl', 'pic-burst', 'pic-stormey', 'pic-chagrijn', 'pic-bliksem',
           // every playmat is a profile picture too (24 Dec 2026)
           'pic-mat-arcade', 'pic-mat-bank', 'pic-mat-woonkamer', 'pic-mat-podium', 'pic-mat-daken',
@@ -750,7 +750,8 @@ service cloud.firestore {
           'pic-mat-gym', 'pic-mat-cockpit', 'pic-mat-silverstone', 'pic-mat-roots', 'pic-mat-glowing-sea',
           'pic-mat-burning-sky', 'pic-mat-crystals', 'pic-mat-snow-valley', 'pic-mat-star-valley', 'pic-mat-fire-swirl',
           'pic-mat-red-tree', 'pic-mat-manta-sea', 'pic-mat-lightning', 'pic-mat-red-skyline', 'pic-mat-night-wave',
-          'pic-mat-dragon-waves', 'pic-mat-leaf-dragon', 'pic-mat-overgrown-city']
+          'pic-mat-dragon-waves', 'pic-mat-leaf-dragon', 'pic-mat-overgrown-city',
+          'pic-mat-nebula', 'pic-mat-milky-way', 'pic-mat-galaxy', 'pic-mat-water', 'pic-mat-fire']
         && d.get('frame', '') in ['', 'frame-holo', 'frame-confetti', 'frame-wavey',
           'frame-lightning', 'frame-smoke', 'frame-gold', 'frame-frost', 'frame-glitch', 'frame-orbit'];
     }
@@ -760,7 +761,7 @@ service cloud.firestore {
           'mat-daken', 'mat-zandvoort', 'mat-punto-banco', 'mat-natuur', 'mat-keuken', 'mat-youri', 'mat-gym', 'mat-cockpit',
           'mat-silverstone', 'mat-roots', 'mat-glowing-sea', 'mat-burning-sky', 'mat-crystals', 'mat-snow-valley', 'mat-star-valley',
           'mat-fire-swirl', 'mat-red-tree', 'mat-manta-sea', 'mat-lightning', 'mat-red-skyline', 'mat-night-wave', 'mat-dragon-waves',
-          'mat-leaf-dragon', 'mat-overgrown-city'];
+          'mat-leaf-dragon', 'mat-overgrown-city', 'mat-nebula', 'mat-milky-way', 'mat-galaxy', 'mat-water', 'mat-fire'];
     }
     function validCabinet(t) {
       return t is map && t.keys().hasOnly(['packs', 'wins', 'graded', 'collection', 'toptier', 'tycoon', 'set-aad', 'set-alyssa',

@@ -128,6 +128,12 @@
         'mat-dragon-waves': reward('Dragon in Waves', 47),
         'mat-leaf-dragon': reward('Red Leaf Dragon', 49),
         'mat-overgrown-city': reward('Overgrown City', 50),
+        /* Gandalf, 26 Dec: the Water, Fire and space looks of the display case ideas, as playmats near the end of the track. */
+        'mat-nebula': reward('Nebula', 56),
+        'mat-milky-way': reward('Milky Way', 63),
+        'mat-galaxy': reward('Galaxy', 71),
+        'mat-water': reward('Water', 72),
+        'mat-fire': reward('Fire', 74),
 
         'pic-desert': pic('Desert', { price: 50000 }),
         'pic-jungle': pic('Jungle', { price: 50000 }),
