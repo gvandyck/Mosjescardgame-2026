@@ -1,4 +1,4 @@
-/* Bench v2 Vitrine: the Profile showcase with 3, 6, 9 or 12 slots (js/app/flex-shop.js slots).
+/* Bench v2 Vitrine: the Profile showcase with 3, 6, 9, 12 or 16 slots (js/app/flex-shop.js slots).
    Which slabs: the ones you picked (slabVault.profile, in order), else your most valuable. Picks beyond your slots are kept
    (rented slots that lapsed fill up again when you rent them again). Pure; toggle() in a changeMe. */
 (function (g) {

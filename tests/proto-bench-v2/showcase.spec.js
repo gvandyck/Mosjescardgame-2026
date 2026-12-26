@@ -72,7 +72,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await yes(page).click();
       await expect(page.locator('#screen .vf.c4 .vf-hole')).toHaveCount(12);
       expect((await me(page)).coins).toBe(2000000 - 375000);
-      await expect(page.locator('#screen [data-pf-buy], #screen .rentcard')).toHaveCount(0);   // nothing left to buy, nothing rented
+      await expect(page.locator('#screen .rentcard')).toHaveCount(0);   // nothing rented
       await noSideScroll(page);
       // no name is cut
       expect(await page.locator('#screen .vf .sl-name, #screen .vf .sl-name .cn').evaluateAll((n) => n.filter((x) => x.scrollWidth > x.clientWidth + 1).length)).toBe(0);

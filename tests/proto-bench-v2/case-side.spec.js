@@ -10,16 +10,16 @@ const SHOTS = process.env.SHOT_DIR;
 async function seed(page, o = {}) {
   await page.goto(URL);
   await page.evaluate((o) => {
-    const S = window.MosjesSave, ids = Object.keys(window.MOSJES_PACKS.rarity).filter((id) => window.MosjesEngine.def(id)).slice(0, 12);
+    const S = window.MosjesSave, ids = Object.keys(window.MOSJES_PACKS.rarity).filter((id) => window.MosjesEngine.def(id)).slice(0, 16);
     S.reset();
     ['Coert', 'Gandalf'].forEach((name) => {
       S.create(name);
       window.MosjesCollection.giveStarter('sterke-jongens');
       S.changeMe((p) => {
         window.MosjesLevel.settle(p);
-        Object.assign(p.xp, { total: window.MosjesLevelRules.toReach(38), rewarded: 38, seen: 38 });
+        Object.assign(p.xp, { total: window.MosjesLevelRules.toReach(o.level || 38), rewarded: o.level || 38, seen: o.level || 38 });
         p.slabs = ids.map((c, i) => ({ id: name + i, cardId: c, grade: 10, finish: ['dubbel', 'wavey', 'holo', 'confetti'][i % 4], at: i + 1, cert: 100 + i }));
-        p.flex = { own: Object.assign({ 'vitrine-6': 1, 'vitrine-9': 1 }, o.all ? { 'vitrine-12': 1 } : {}) };
+        p.flex = { own: Object.assign({ 'vitrine-6': 1, 'vitrine-9': 1 }, o.all ? { 'vitrine-12': 1 } : {}, o.full ? { 'vitrine-16': 1 } : {}) };
         p.stats = Object.assign({ games: 1, wins: 1, losses: 0 }, o.stats);
       });
     });
@@ -58,7 +58,9 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
       await expect(page.locator('#screen .vf-hole')).toHaveCount(12);
       expect(await grid(page)).toEqual([3, 4]);
       expect(await me(page)).toEqual({ coins: 50000, row: true, own: true, rent: undefined });
-      await expect(page.locator('#screen .rentcard, #screen [data-pf-buy]')).toHaveCount(0);
+      await expect(page.locator('#screen .rentcard')).toHaveCount(0);
+      await expect(page.locator('#screen [data-pf-buy=vitrine-16]')).toBeDisabled();
+      await expect(page.locator('#screen [data-pf-buy=vitrine-16]')).toContainText('From level 69');
       await shot(page, 'row-' + size, true);
       await page.reload();
       await expect(page.locator('#screen .vf-hole')).toHaveCount(12);
@@ -88,6 +90,39 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
       await expect(page.locator('#me-menu').getByRole('button', { name: /^Last 3 slabs/ })).toHaveCount(0);
     });
 
+    for (const row of [false, true]) {
+      test('level 69: 4 more slabs for 500.000, next to a 4th ' + (row ? 'row' : 'column') + '; nothing else moves', async ({ page }) => {
+        await seed(page, { all: true, level: 69, coins: 600000, stats: row ? { caseRow: true } : {} });
+        const where = () => page.locator('#screen .vf-slab').evaluateAll((l) => Object.fromEntries(l.map((e) => [e.dataset.pfSlab, e.style.gridArea])));
+        const before = await where();
+        await page.locator('#screen [data-pf-buy=vitrine-16]').click();
+        await expect(pay(page)).toHaveText('Pay 500.000');
+        await pay(page).click();
+        await expect(page.locator('#screen .vf-slab')).toHaveCount(16);
+        expect(await grid(page)).toEqual([4, 4]);
+        const after = await where();
+        expect(new Set(Object.values(after)).size).toBe(16);
+        expect(after).toMatchObject(before);
+        expect((await me(page)).coins).toBe(100000);
+        await expect(page.locator('#screen [data-pf-buy]')).toHaveCount(0);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        await shot(page, 'full-' + (row ? 'row-' : 'column-') + size, true);
+        await menuButton(page, 'Showcase', 'Choose slabs');
+        await expect(page.locator('#screen .sc-item:not(.none)')).toHaveCount(16);
+        await shot(page, 'full-picker-' + size);
+        await openSettings(page, 'Showcase');
+        await expect(page.locator('#me-menu').getByRole('button', { name: /^Last 3 slabs/ })).toHaveCount(0);
+      });
+    }
+
+    test('a friend sees all 16', async ({ page }) => {
+      await seed(page, { all: true, full: true, stats: { caseRow: true } });
+      await page.evaluate(() => window.Shell.go('friends'));
+      await page.locator('#screen .pf-friend', { hasText: 'Coert' }).click();
+      await expect(page.locator('#screen .vf .vf-slab')).toHaveCount(16);
+      expect(await grid(page)).toEqual([4, 4]);
+    });
+
     test('a friend sees your last 3 where you put them', async ({ page }) => {
       await seed(page, { all: true, stats: { caseRow: true } });
       await page.evaluate(() => window.Shell.go('friends'));
@@ -103,8 +138,8 @@ test('refused by older database rules: friends get everything but the row', asyn
   await page.goto(URL);
   const sent = await page.evaluate(async () => {
     const S = window.MosjesSave, out = [], old = S.cloud;
-    S.cloud = { api: () => ({ fs: { setDoc: async (ref, d) => { if ('row' in d) throw Object.assign(new Error('no'), { code: 'permission-denied' }); out.push(d); } } }) };
-    try { await window.MosjesFlexShare.putLook({}, { pic: 'pic-bowie-meow', case: 'case-water', row: true, slots: 12 }); } finally { S.cloud = old; }
+    S.cloud = { api: () => ({ fs: { setDoc: async (ref, d) => { if ('row' in d || d.slots > 12) throw Object.assign(new Error('no'), { code: 'permission-denied' }); out.push(d); } } }) };
+    try { await window.MosjesFlexShare.putLook({}, { pic: 'pic-bowie-meow', case: 'case-water', row: true, slots: 16 }); } finally { S.cloud = old; }
     return out;
   });
   expect(sent).toEqual([{ pic: 'pic-bowie-meow', case: 'case-water', slots: 12 }]);

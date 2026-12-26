@@ -131,21 +131,21 @@
   }
 
   /* Where slabs 10-12 lie: a 4th row below (true) or a 4th column on the right (Gandalf, 26 Dec 2026). You choose when you buy
-     them; moving them later costs flex.caseMove. In p.stats.caseRow, for the same reason as the banner. */
+     them; moving them later costs flex.caseMove. With 16 (4 × 4) there is nothing to move. In p.stats.caseRow, for the same reason as the banner. */
   const caseRow = (p) => !!(p && p.stats && p.stats.caseRow);
   function setCaseRow(p, row) {
     p.stats = Object.assign({}, p.stats);
     if (row) p.stats.caseRow = true; else delete p.stats.caseRow;
   }
   function moveCase(p, row) {
-    if (!owns(p, 'vitrine-12') || caseRow(p) === !!row) return { error: 'They are already there.', why: 'same' };
+    if (!owns(p, 'vitrine-12') || owns(p, 'vitrine-16') || caseRow(p) === !!row) return { error: 'They are already there.', why: 'same' };
     const price = S().caseMove;
     if (!g.MosjesLedger || !g.MosjesLedger.change(p, -price, S().reasons.vitrine, { item: 'case-move' })) return { error: 'You need ' + price + ' coins.', why: 'coins' };
     setCaseRow(p, row);
     return { ok: true };
   }
 
-  /* How many slabs your Vitrine holds: 3, 6, 9 or 12. */
+  /* How many slabs your Vitrine holds: 3, 6, 9, 12 or 16. */
   const slots = (p) => items('vitrine').reduce((n, x) => (has(p, x.id) ? Math.max(n, x.slots) : n), BASE_SLOTS);
 
   /* A reward (level track, js/app/level-track-config.js): given free, once, into p.flex.own. No ledger line: no coins move.

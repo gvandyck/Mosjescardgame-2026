@@ -59,6 +59,15 @@ describe('what you can get', () => {
     g.MosjesRent.settle(q, NOW + WEEK, S.rentPrice);
     expect([S.slots(q), q.coins]).toEqual([12, 750000]);
   });
+  it('16 slabs: 500.000, from level 69, after the 12; then nothing is left to move (Gandalf, 26 Dec)', () => {
+    const p = player({ coins: 600000, flex: { own: { 'vitrine-6': 1, 'vitrine-9': 1 } } });
+    expect(S.get(p, 'vitrine-16', { level: 69, now: NOW }).why).toBe('needs');
+    p.flex.own['vitrine-12'] = 1;
+    expect(S.get(p, 'vitrine-16', { level: 68, now: NOW }).why).toBe('level');
+    expect(S.get(p, 'vitrine-16', { level: 69, now: NOW }).ok).toBe(true);
+    expect([S.slots(p), p.coins]).toEqual([16, 100000]);
+    expect(S.moveCase(p, true).why).toBe('same');
+  });
   it('slabs 10-12 to the other side costs 5.000, only once you own them', () => {
     const p = player({ coins: 7000, flex: { own: { 'vitrine-9': 1 } } });
     expect(S.moveCase(p, true).ok).toBeUndefined();

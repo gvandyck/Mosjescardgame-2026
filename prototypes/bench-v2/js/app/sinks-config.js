@@ -57,7 +57,7 @@
           [50, 'De Onverslaanbare'], [60, 'De Eindbaas'], [70, 'De Levende Legende'], [75, 'De Obby God']],
         both: [[1, 'De Twijfelaar'], [15, 'De Allrounder'], [30, 'De Alleskunner'], [45, 'De Duizendpoot'], [60, 'De Grootmeester'], [75, 'Geen Leven Meer']]
       },
-      unlocks: { studioCase: 5, vitrine6: 20, playmats: 5 },   // signing needs no level (Gandalf, 8 Dec); playmats from 5 (Gandalf, 22 Dec)
+      unlocks: { studioCase: 5, vitrine6: 20, vitrine16: 69, playmats: 5 },   // signing needs no level (Gandalf, 8 Dec); playmats from 5 (Gandalf, 22 Dec)
       announce: { playmats: 'Unlocked: playmats in the Shop' }   // what the level-up screen says per unlock: add a line only once that screen exists
     },
 
@@ -107,6 +107,7 @@
         'vitrine-6': vitrine(6, { price: 25000, minLevel: 20 }),
         'vitrine-9': vitrine(9, { price: 100000, needs: 'vitrine-6' }),
         'vitrine-12': vitrine(12, { price: 250000, needs: 'vitrine-9' }),   // bought once since 26 Dec 2026 (Gandalf), was 40.000 a week
+        'vitrine-16': vitrine(16, { price: 500000, minLevel: 69, needs: 'vitrine-12' }),   // 4 × 4: the row or the column you don't have yet (Gandalf, 26 Dec 2026)
 
         'sleeve-obby': sleeve('Obby', { price: 3000 }),
         'sleeve-middernacht': sleeve('Middernacht', { price: 6000 }),

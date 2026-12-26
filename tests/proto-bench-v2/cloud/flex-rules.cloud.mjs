@@ -53,6 +53,11 @@ describe('benchFlex and the Vitrine pages', () => {
     for (const look of ['case-table', 'case-space']) await assertSucceeds(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ case: look, banner: 'mat-water' })));
     for (const look of ['case-nothing', 'mat-water', 'https://example.com/me.png', 7, ['case-space']]) await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ case: look })));
   });
+  it('16 slabs: slots 16 and the pages p4 and p5 (26 Dec)', async () => {
+    await assertSucceeds(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ slots: 16, row: true })));
+    for (const p of ['p4', 'p5']) await assertSucceeds(setDoc(doc(as('gan'), 'benchFlex/gan/vitrine/' + p), { slabs: [slab] }));
+    await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan/vitrine/p6'), { slabs: [slab] }));
+  });
   it('the last 3 slabs below: true, or left out (26 Dec)', async () => {
     await assertSucceeds(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ row: true, case: 'case-water' })));
     for (const row of [false, 1, 'row', null]) await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ row })));
@@ -68,7 +73,7 @@ describe('benchFlex and the Vitrine pages', () => {
     await assertSucceeds(page('p1', 3));
     await assertSucceeds(page('p3', 0));
     await assertFails(page('p1', 4));
-    await assertFails(page('p4', 1));
+    await assertFails(page('p6', 1));
     await assertFails(setDoc(doc(as('san'), 'benchFlex/gan/vitrine/p2'), { slabs: [] }));
   });
 });

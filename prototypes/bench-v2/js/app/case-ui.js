@@ -1,5 +1,5 @@
 /* Bench v2: the Profile showcase (design board 4): the free row of 3 as it was, or, once bought, the black display case
-   for 6, 9 or 12 slabs (the last 3 on the right or below, as you choose); buying it, and picking which slabs show. Friends see the case too (a tapped slab says its worth, 18 Dec),
+   for 6, 9 or 12 slabs (the last 3 on the right or below, as you choose), and 4 × 4 from level 69; buying it, and picking which slabs show. Friends see the case too (a tapped slab says its worth, 18 Dec),
    without prices. Rules: js/app/flex-shop.js, vitrine.js. Styles: css/screens/showcase.css.
    MosjesCaseUI.mount(slot, redraw) on your Profile; MosjesCaseUI.choose() before opening it = with the picker; MosjesCaseUI.friend(slot, cabinetSlot, f, key, onLook) on a friend's. */
 (function (g, Shell, Save) {
@@ -12,16 +12,18 @@
   const S = () => g.MosjesSlabs;
   const Looks = () => g.MosjesCaseStyles;   // the case in oak, gold, water... (js/app/case-styles.js)
   const coin = () => g.MosjesHead.coinIcon;
-  const LAST = 'vitrine-12', STEPS = ['vitrine-6', 'vitrine-9', LAST];
+  const LAST = 'vitrine-12', FULL = 'vitrine-16', STEPS = ['vitrine-6', 'vitrine-9', LAST, FULL];
   const SELL = { 'vitrine-6': ['Get a display case · 6 slabs', 'A black display case for 6 slabs. Yours forever.'],
     'vitrine-9': ['3 more slabs', 'A 3rd row, for 9 slabs. Yours forever.'],
-    [LAST]: ['3 more slabs', 'For 12 slabs. Yours forever.'] };
+    [LAST]: ['3 more slabs', 'For 12 slabs. Yours forever.'],
+    [FULL]: ['4 more slabs', 'For 16 slabs, 4 by 4. Yours forever.'] };
   const ctx = (p) => ({ level: g.MosjesLevel ? g.MosjesLevel.of(p) : 0, now: Date.now() });
   const label = (s) => esc((def(s.cardId) || {}).name || '') + ', grade ' + esc(s.grade);
   let picking = false, jump = false, emptied = false;   // emptied: you took the last pick out, so the list waits for new ones instead of filling up by value
   let sort = 'value', turned = false;   // the picker's order (Gandalf, 14 Dec): the Vault's chips, best first to start
 
-  if (g.MosjesSinks) g.MosjesSinks.level.announce.vitrine6 = 'Unlocked: the display case';   // the level-up screen says it
+  if (g.MosjesSinks) g.MosjesSinks.level.announce.vitrine6 = 'Unlocked: the display case';
+  if (g.MosjesSinks) g.MosjesSinks.level.announce.vitrine16 = 'Unlocked: a display case for 16 slabs';   // the level-up screen says it
 
   /* ---------- the two looks ---------- */
   /* The free row: your best slab (or first pick) in the middle. attr(x, i) = the tap. */
@@ -31,16 +33,22 @@
       S().slab(s, { width: 'var(--pf-sw)', holo: true }) + (worth ? '<span class="pf-slab-worth">' + coin() + (g.MosjesWorth.ready() ? num(worth(s)) : '…') + '</span>' : '') + '</button>').join('') + '</section>';
   }
 
-  /* The case. Slots 10-12 are a 4th column on the right, or with o.row a 4th row below, so the others never move. */
+  /* The case. Slots 10-12 are a 4th column on the right, or with o.row a 4th row below, so the others never move.
+     13-16 are the side that is still missing then. at() → [row, column]. */
+  function at(i, row) {
+    if (i < 9) return [Math.floor(i / 3) + 1, i % 3 + 1];
+    const n = i < 12 ? i - 8 : i - 11;
+    return (i < 12) === row ? [4, n] : [n, 4];
+  }
   function frame(list, slots, o) {
-    const look = Looks().dress(o.look), right = slots === 12 && !o.row;
+    const look = Looks().dress(o.look), wide = slots === 16 || (slots === 12 && !o.row);
     const holes = Array.from({ length: slots }, (_, i) => {
-      const s = list[i], at = i < 9 || !right ? [Math.floor(i / 3) + 1, i % 3 + 1] : [i - 8, 4];
-      const cls = 'vf-hole', style = ' style="grid-area:' + at[0] + '/' + at[1] + '"';
+      const s = list[i], [r, c] = at(i, !!o.row);
+      const cls = 'vf-hole', style = ' style="grid-area:' + r + '/' + c + '"';
       if (s) return '<button class="' + cls + ' vf-slab"' + style + ' ' + o.attr(s, i) + ' aria-label="' + label(s) + '">' + S().slab(s, { width: 'var(--vf-w)', comets: true }) + '</button>';   /* the comets fly here too, like in the row of 3 */
       return o.own ? '<button class="' + cls + ' vf-empty"' + style + ' data-pf="pick" aria-label="Empty spot: choose slabs">+</button>' : '<div class="' + cls + '"' + style + '></div>';
     }).join('');
-    return '<div class="vf-wrap"><section class="vf' + (right ? ' c4' : '') + look.cls + '" aria-label="' + o.aria + '">' + look.bars + '<div class="vf-mat' + look.mat + '">' + holes + '</div>' +
+    return '<div class="vf-wrap"><section class="vf' + (wide ? ' c4' : '') + look.cls + '" aria-label="' + o.aria + '">' + look.bars + '<div class="vf-mat' + look.mat + '">' + holes + '</div>' +
       '<span class="vf-glass" aria-hidden="true"></span></section></div>';
   }
 
@@ -125,7 +133,7 @@
   }
 
   /* The last 3 slabs to the other side, for a small fee: a button in your menu, Settings, Showcase (js/app/me-settings.js). '' = nothing to move. */
-  const moveLabel = (me) => (!Shop().owns(me, LAST) ? '' : Shop().caseRow(me) ? 'Last 3 slabs to the right' : 'Last 3 slabs below');
+  const moveLabel = (me) => (!Shop().owns(me, LAST) || Shop().owns(me, FULL) ? '' : Shop().caseRow(me) ? 'Last 3 slabs to the right' : 'Last 3 slabs below');
   async function move(redraw) {
     const me = Save.me(), row = !Shop().caseRow(me), price = g.MosjesSinks.flex.caseMove, short = price - me.coins;
     const yes = await g.MosjesConfirm.open({ title: moveLabel(me) + '?',
@@ -235,7 +243,7 @@
     g.MosjesFlexShare.get(key).then((x) => {
       if (!x || !slot.isConnected) return;
       if (onLook) onLook(x);
-      const slots = [6, 9, 12].includes(x.slots) ? x.slots : 3;
+      const slots = [6, 9, 12, 16].includes(x.slots) ? x.slots : 3;
       const look = Looks().known(x.case);
       if (slots > 3 || look) draw(first.concat(known(x.slabs)).slice(0, slots), slots, look, x.row === true);
       if (g.MosjesCabinetUI) g.MosjesCabinetUI.friend(cabinet, x);

@@ -1,7 +1,7 @@
 /* Bench v2: what friends see of your coin sinks, beside the shared profile (js/app/profile-share.js).
    Its own documents, so the profile itself stays as it is (it is close to Firestore's 1000-expression limit):
    - benchFlex/{uid} { pic, frame, picNo, sleeve, mat, banner?, case? and row? (only when you chose one), trophies {id: tier}, mos, slots, updatedAt }
-   - benchFlex/{uid}/vitrine/p1..p3 { slabs: [≤3] }: showcase slabs 4-6, 7-9, 10-12 (1-3 are in the profile). One write
+   - benchFlex/{uid}/vitrine/p1..p5 { slabs: [≤3] }: showcase slabs 4-6, 7-9, 10-12, 13-15, 16 (1-3 are in the profile). One write
      per page: three slabs is what one write can check.
    updatedAt is when it was written, but while you wear a rented frame it is the start of the week you paid for: a friend's
    game then knows by itself when the rent ends (look(), 15 Dec), also when you never open the game again.
@@ -10,7 +10,7 @@
    look(summary) → { pic, frame } as it is now: a frame whose rent has ended is ''. */
 (function (global, Save) {
   'use strict';
-  const DELAY = 3000, PAGE = 3, PAGES = 3;
+  const DELAY = 3000, PAGE = 3, PAGES = 5;
   const Shop = () => global.MosjesFlexShop;
   const cloud = () => Save.mode === 'cloud' && Save.cloud && Save.cloud.api() && Save.cloud.uid();
   let timer = null, lastMain = null;
@@ -36,7 +36,7 @@
     Object.keys(tro).forEach((k) => { if (tro[k] > PUBLIC_TOP) tro[k] = PUBLIC_TOP; });
     const ban = (Shop().item(Shop().banner(p)) || {}).mat;
     const box = Shop().caseLook(p);
-    return Object.assign(ban ? { banner: ban } : {}, box ? { case: box } : {}, Shop().slots(p) === 12 && Shop().caseRow(p) ? { row: true } : {}, { pic: w.pic, frame: w.frame, picNo: (own && own.no) || 0, sleeve: w.sleeve, mat: w.mat,
+    return Object.assign(ban ? { banner: ban } : {}, box ? { case: box } : {}, Shop().slots(p) >= 12 && Shop().caseRow(p) ? { row: true } : {}, { pic: w.pic, frame: w.frame, picNo: (own && own.no) || 0, sleeve: w.sleeve, mat: w.mat,
       trophies: tro, mos: hide ? 0 : flex.mos || 0, slots: Shop().slots(p), updatedAt: paidFrom(p, w.frame) || Date.now() });
   }
 
@@ -56,6 +56,7 @@
   async function putLook(ref, d, opts) {
     const set = Save.cloud.api().fs.setDoc;
     try { await set(ref, d, opts || {}); } catch (e) {
+      if (e && e.code === 'permission-denied' && d.slots === 16) return putLook(ref, Object.assign({}, d, { slots: 12 }), opts);   // friends see 12
       if (e && e.code === 'permission-denied' && d.row) {   // friends see the last 3 slabs on the right
         const rest = Object.assign({}, d); delete rest.row;
         return putLook(ref, rest, opts);
@@ -90,7 +91,7 @@
       for (let i = 0; i < PAGES; i++) {
         const key = uid + '/p' + (i + 1), now = JSON.stringify(list[i]);
         const before = lastPage[key];
-        if (before === now || (before === undefined && !list[i].length && d.slots <= PAGE)) continue;
+        if (before === now || (before === undefined && !list[i].length && d.slots <= PAGE * (i + 1))) continue;
         await a.fs.setDoc(a.fs.doc(a.db, 'benchFlex', uid, 'vitrine', 'p' + (i + 1)), { slabs: list[i] });
         lastPage[key] = now;
       }
@@ -124,7 +125,7 @@
       const d = s.data(), snap = await a.fs.getDocs(a.fs.collection(a.db, 'benchFlex', key, 'vitrine'));
       const found = {};
       snap.forEach((x) => { found[x.id] = x.data().slabs || []; });
-      return Object.assign({}, d, { slabs: [].concat(found.p1 || [], found.p2 || [], found.p3 || []).slice(0, Math.max(0, d.slots - PAGE)) });
+      return Object.assign({}, d, { slabs: [].concat(found.p1 || [], found.p2 || [], found.p3 || [], found.p4 || [], found.p5 || []).slice(0, Math.max(0, d.slots - PAGE)) });
     } catch (e) { console.warn('[flex] friend did not load', e); return null; }
   }
 
