@@ -8,9 +8,9 @@ import vm from 'node:vm';
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
 const FILES = ['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 'js/packs-data.js', 'js/app/save.js', 'js/app/copies.js',
   'js/app/sinks-config.js', 'js/app/ledger.js', 'js/app/level-rules.js', 'js/app/level-xp.js', 'js/app/level-track-config.js', 'js/app/level-reward.js', 'js/app/level.js',
-  'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/prices.js', 'js/market/resale.js', 'js/market/heat.js',
+  'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/low-no.js', 'js/market/prices.js', 'js/market/resale.js', 'js/market/heat.js',
   'js/market/buy-hold.js', 'js/market/offers.js', 'js/market/catch-up.js', 'js/market/local-world.js', 'js/market/npcs.js',
-  'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/undo-local.js', 'js/market/service.js',
+  'js/market/rivals.js', 'js/market/npcs-local.js', 'js/market/local-service.js', 'js/market/low-no-local.js', 'js/market/undo-local.js', 'js/market/service.js',
   'js/app/profile-worth.js', 'js/app/slab-look.js', 'js/app/obby-name.js', 'js/app/slab-extras.js', 'js/app/studio.js', 'js/app/signing.js', 'js/app/ruil.js',
   'js/market/sign-local.js', 'js/market/ruil-local.js'];
 const store: Record<string, string> = {};

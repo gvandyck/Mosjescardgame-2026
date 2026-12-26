@@ -1,6 +1,7 @@
 /* Bench v2: cards wear when you play them (Gandalf, 2 Dec 2026).
    - Every card of YOURS that went onto the table in a match (Mosje on the field, Energy or tool attached, Piecie, Snelle or Place used)
-     has a 1 in 10 chance to lose 1 point on one part (corners, surface or print). Cards you didn't play keep their condition.
+     has a 1 in 10 chance to lose half a point on one part (corners, surface or print). Cards you didn't play keep their condition.
+     Half a point since 26 Dec 2026 (Gandalf: a whole point in one game was too much).
    - Centering never gets worse after printing (card wear v4, Gandalf 19 Dec 2026): the 1 in 10 stays, so each of the
      other three parts is a bit more likely than before.
    - Counts in any game that uses your deck or your cards: Player vs Bot and hot-seat (you are seat 0), also with a Random deck
@@ -10,10 +11,10 @@
    UI.dispatch calls MosjesWear.track(prev, next, action, actor) for every move; UI.startGame calls reset(). */
 (function (global) {
   'use strict';
-  const CHANCE = 0.1;
+  const CHANCE = 0.1, DROP = 0.5;
   const WEARS = ['corners', 'surface', 'print'];   // never centering: that is set when the card is printed
   let played = {};   // uid → card id, for seat 0
-  const W = { CHANCE, WEARS, rng: Math.random };
+  const W = { CHANCE, DROP, WEARS, rng: Math.random };
 
   W.reset = function () { played = {}; };
   W.played = () => Object.assign({}, played);
@@ -38,13 +39,22 @@
   };
   W.track = (prev, next, a, actor) => W.note(played, 0, prev, next, a, actor);
 
+  /* An old copy (condition v2) only counts whole points, so half a point would cost it a whole one. Give it the half-step
+     scores (v3) first, with the same grade: its one lowest part goes up to the grade it already had (8·9·9·9 = 8.5). */
+  function toHalfSteps(s) {
+    if (s.v === 3) return;
+    const parts = global.MosjesCopies.PARTS, g = global.MosjesCopies.gradeOf(s);
+    parts.forEach((k) => { s[k] = Math.max(s[k], g); });
+    s.v = 3;
+  }
+
   /* After a match, in a Save.changeMe: wear the played cards. Returns [{ id, copy, part, from, to }] for the end screen. */
   /* `cards` (uid → card id): a friend match brings its own list (js/app/live/live-reward.js). */
   W.apply = function (p, rng, myDeck, cards) {
     cards = cards || played;
     rng = rng || W.rng;
     const Copies = global.MosjesCopies, used = {}, out = [];
-    Copies.upgradeAll(p);   // an old save: flaws first (condition v2), so a hit is exactly 1 grade
+    Copies.upgradeAll(p);   // an old save: flaws first (condition v2)
     Object.keys(cards).forEach((uid) => {
       const id = cards[uid], list = Copies.list(p, id);
       // the most worn copy not yet used this match (several copies of one card in a deck = several copies)
@@ -56,8 +66,10 @@
       if (rng() >= CHANCE) return;
       const part = WEARS[Math.floor(rng() * WEARS.length)], s = list[i].scores;
       if (s[part] <= 1) return;
-      out.push({ id, copy: i, part, from: s[part], to: s[part] - 1 });
-      s[part] -= 1;
+      toHalfSteps(s);
+      const from = s[part], to = Math.max(1, from - DROP);
+      s[part] = to;
+      out.push({ id, copy: i, part, from, to });
     });
     return out;
   };

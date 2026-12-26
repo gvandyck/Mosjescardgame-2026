@@ -7,7 +7,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
-const FILES = ['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 'js/packs-data.js', 'js/app/sinks-config.js', 'js/app/ledger.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js',
+const FILES = ['js/market/config.js', 'js/market/card-values.js', 'js/deck.js', 'js/packs-data.js', 'js/app/sinks-config.js', 'js/app/ledger.js', 'js/app/save.js', 'js/app/copies.js', 'js/market/time.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/low-no.js',
   'js/market/prices.js', 'js/market/resale.js', 'js/market/heat.js', 'js/market/offers.js', 'js/market/catch-up.js'];
 const DAY = 24 * 3600e3;
 const TOP = ['wavey', 'confetti', 'dubbel'];

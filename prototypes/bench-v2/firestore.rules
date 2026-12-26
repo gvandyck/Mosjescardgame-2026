@@ -270,6 +270,24 @@ service cloud.firestore {
       allow update: if marketOpen() && signedIn() && changed().hasOnly(['cards']) && validPopCards(request.resource.data.cards)
         && request.resource.data.cards.diff(resource.data.get('cards', {})).affectedKeys().size() == 1;
     }
+    // Broken numbers (Gandalf, 26 Dec 2026, js/market/low-no.js): a numbered 10 that got damaged is no longer a 10, so the next
+    // number left is worth more. { nos: { key: [no, …] }, last }: each write adds ONE number (named in `last`) at the end of
+    // one list, a number that was really given out (toppers/{key}) and is not on the list yet. Nothing is taken off.
+    function validBroken(old) {
+      let d = request.resource.data;
+      let k = d.last.key;
+      let was = old.get(k, []);
+      return d.keys().hasOnly(['nos', 'last']) && d.last.size() == 2 && k is string && k.size() <= 120 && d.last.no is int && d.last.no >= 1
+        && d.nos is map && d.nos.size() <= 3000 && d.nos.diff(old).affectedKeys().hasOnly([k])
+        && !(d.last.no in was) && d.nos[k] == was.concat([d.last.no])
+        && exists(/databases/$(db)/documents/toppers/$(k))
+        && d.last.no <= get(/databases/$(db)/documents/toppers/$(k)).data.get('list', get(/databases/$(db)/documents/toppers/$(k)).data.get('ids', [])).size();
+    }
+    match /market/broken {
+      allow read: if signedIn();
+      allow create: if marketOpen() && signedIn() && validBroken({});
+      allow update: if marketOpen() && signedIn() && validBroken(resource.data.nos);
+    }
     match /market/history {
       allow read: if signedIn();
       allow write: if marketOpen() && signedIn() && request.resource.data.keys().hasOnly(['history']) && request.resource.data.history is map;
@@ -755,7 +773,7 @@ service cloud.firestore {
           'pic-mat-dragon-waves', 'pic-mat-leaf-dragon', 'pic-mat-overgrown-city',
           'pic-mat-nebula', 'pic-mat-milky-way', 'pic-mat-galaxy', 'pic-mat-water', 'pic-mat-fire']
         && d.get('frame', '') in ['', 'frame-holo', 'frame-confetti', 'frame-wavey',
-          'frame-lightning', 'frame-smoke', 'frame-gold', 'frame-frost', 'frame-glitch', 'frame-orbit'];
+          'frame-lightning', 'frame-smoke', 'frame-gold', 'frame-frost', 'frame-glitch', 'frame-orbit', 'frame-birds'];
     }
     // The banner on your Profile: a playmat you have (24 Dec 2026), left out while it is the same as your playmat.
     function validBanner(d) {
@@ -983,6 +1001,24 @@ service cloud.firestore {
         && get(/databases/$(db)/documents/swapOffers/$(resource.data.offer)).data.from == request.auth.uid
         && get(/databases/$(db)/documents/swapOffers/$(resource.data.offer)).data.status == 'accepted'
         && coinsIn(swapCoins(resource.data));
+    }
+    // "Ask for a card" (26 Dec 2026, js/market/asks.js): the banner your friends see. It moves nothing. Six
+    // at once, like things up for trade: {uid}_1 to {uid}_6 ({uid} itself is from the first hours, one ask per player).
+    function validAsk(d) {
+      return d.keys().hasOnly(['name', 'cardId', 'grade', 'finish', 'no', 'at']) && shortName(d.name) && d.name.size() >= 1
+        && d.cardId is string && d.cardId.size() <= 60 && d.grade in ['any', 'raw', '7', '8', '9', '10']
+        && (d.finish in ['any', 'normal', 'holo', 'confetti', 'wavey', 'dubbel']   // one version, from the first hours
+          || (d.finish is list && d.finish.size() <= 5 && d.finish.hasOnly(['normal', 'holo', 'confetti', 'wavey', 'dubbel'])))
+        && d.no is int && d.no >= 0 && d.no <= 9999 && (d.no == 0 || d.grade == '10') && d.at is number;
+    }
+    function myAsk(id) {
+      let me = request.auth.uid;
+      return signedIn() && id in [me, me + '_1', me + '_2', me + '_3', me + '_4', me + '_5', me + '_6'];
+    }
+    match /swapAsks/{id} {
+      allow read: if signedIn();
+      allow create, update: if myAsk(id) && validAsk(request.resource.data);
+      allow delete: if myAsk(id);
     }
     match /swapOffers/{id} {
       allow get: if signedIn() && (resource == null || resource.data.from == request.auth.uid || resource.data.owner == request.auth.uid);

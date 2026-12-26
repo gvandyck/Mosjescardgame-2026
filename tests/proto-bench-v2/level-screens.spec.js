@@ -73,19 +73,19 @@ for (const [name, viewport, mobile] of SIZES) {
       await shot(page, 'level-profile-' + name);
       await page.evaluate(() => window.Shell.go('friends'));   // friends have their own page since the Profile redesign (19 Dec)
       const friend = page.locator('#screen .pf-friend');
-      await expect(friend.locator('.pf-title')).toHaveText('De Verzamelaar');
+      await expect(friend.locator('.pf-title')).toHaveText('De Mapjesvuller');
       await expect(friend.locator('.lvl-ring')).toHaveAttribute('aria-label', 'Level 12');
       await shot(page, 'level-friends-' + name);
       await friend.click();
       await expect(page.locator('.friend .pf-hero .lvl-ring')).toHaveAttribute('aria-label', 'Level 12');
-      await expect(page.locator('.friend .pf-level b')).toHaveText('De Verzamelaar');
+      await expect(page.locator('.friend .pf-level b')).toHaveText('De Mapjesvuller');
       await expect(page.locator('.friend .lvl-legend')).not.toContainText('Trader');
       // A friend's older public profile may still carry trader numbers: ignored, the other two fill 100.
       const old = await page.evaluate(() => window.MosjesLevelUI.style({ duelist: 10, trader: 80, collector: 30 }));
       expect(old).not.toContain('Trader');
       expect(old).toContain('Duelist 25%');
       expect(old).toContain('Collector 75%');
-      expect(old).toContain('De Verzamelaar');
+      expect(old).toContain('De Mapjesvuller');
       expect(errors).toEqual([]);
     });
 

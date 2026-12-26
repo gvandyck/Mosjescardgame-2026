@@ -71,7 +71,7 @@ describe('reward playmats are not for sale', () => {
     const p = player({ coins: 0 });
     const x = S.state(p, 'mat-gym', { level: 16, now: NOW });
     expect(x.blocked).toBe('reward');
-    expect(x.minLevel).toBe(17);
+    expect(x.minLevel).toBe(31);
     expect(S.state(p, 'mat-gym', { level: 99, now: NOW }).blocked).toBe('reward');
     S.grant(p, 'mat-gym');
     expect(S.state(p, 'mat-gym', MAX).owned).toBe(true);

@@ -1,4 +1,4 @@
-/* Bench v2: the reward track as ONE horizontal strip of small icons (23 Dec 2026): levels 5 to 50, your level in view when it opens.
+/* Bench v2: the reward track as ONE horizontal strip of small icons (23 Dec 2026): levels 5 to 75, your level in view when it opens.
    Opened from the level line (Play) and the level card (Profile): any element with data-lvl-open.
    Icons: a playmat = its art, coins = a coin with the amount, Duure packs = a pack with the count, an Auto opener speed = a label.
    Looks: reached levels in full colour, your level with a soft glow, later levels dimmed. Phone: a native side scroll (touch);
@@ -64,7 +64,7 @@
     const nxt = G.MosjesLevelReward.next(p);
     return '<div class="lvr-strip">' +
       '<button class="lvr-arrow" type="button" data-dir="-1" aria-label="Earlier levels">' + CHEV.replace('%D', 'M15 5l-7 7 7 7') + '</button>' +
-      '<div class="lvr-track" tabindex="0" aria-label="Reward track, levels 5 to 50"><ol class="lvr-line">' +
+      '<div class="lvr-track" tabindex="0" aria-label="Reward track, levels 5 to 75"><ol class="lvr-line">' +
       track.map((e) => item(e, v.level)).join('') + '</ol></div>' +
       '<button class="lvr-arrow" type="button" data-dir="1" aria-label="Later levels">' + CHEV.replace('%D', 'M9 5l7 7-7 7') + '</button>' +
       '</div>' + caption(nxt, v);

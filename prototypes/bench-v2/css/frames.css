@@ -51,6 +51,15 @@ html[data-theme=light] { --av-smoke: #6d6388; --av-orbit: #1597c4; --av-orbit-2:
   -webkit-mask: radial-gradient(closest-side, #0000 86.5%, #000 90% 97%, #0000 100%); mask: radial-gradient(closest-side, #0000 86.5%, #000 90% 97%, #0000 100%); }
 @keyframes av-orbit { from { transform: scaleY(.36) rotate(0); } to { transform: scaleY(.36) rotate(360deg); } }
 
+/* Birds: three low-poly birds circle the picture, drawn by js/app/birds.js on a canvas behind it and one in front. The animation
+   moves nothing: its start tells birds.js that there is a picture to draw, and its other name that the birds must hang still. */
+.av.fr-birds { overflow: visible; }
+.av.fr-birds canvas { position: absolute; left: -50%; top: -50%; z-index: 1; width: 200%; height: 200%; pointer-events: none; }
+.av.fr-birds canvas.bk { z-index: -1; animation: av-birds 1ms; }
+html[data-anim=off] .av.fr-birds canvas.bk { animation-name: av-birds-still; }
+@keyframes av-birds { to { opacity: 1; } }
+@keyframes av-birds-still { to { opacity: 1; } }
+
 html[data-anim=off] .av.fr :is(.av-in, b) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .av.fr:is(.fr-lightning, .fr-smoke, .fr-gold, .fr-frost, .fr-glitch)::before, .av.fr:is(.fr-lightning, .fr-smoke, .fr-gold, .fr-frost, .fr-glitch)::after,

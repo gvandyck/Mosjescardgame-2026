@@ -44,7 +44,19 @@
       trackPack: 'duure',                 // the Duure packs of the reward track (js/app/level-track-config.js)
       badgeEvery: 10,                     // a new badge look every 10 levels
       oldPlayers: 0.5,                    // XP for what you did before the level existed, at half value
-      titles: { duelist: 'De Taksert', trader: 'De Handelaar', collector: 'De Verzamelaar' },   // Gandalf, 8 Dec: they stay
+      /* Your title: the play style picks the set, your level the name in it, [from level, name]. Gandalf picked the names, 26 Dec 2026, spread over the 75 levels of the reward track.
+         A chosen title goes to friends as its place in these lists (level-rules.js titleList): a new name in the middle shifts the ones after it until a player opens the game again.
+         both = neither side above bothMax percent. */
+      bothMax: 60,
+      titles: {
+        collector: [[1, 'De Snuffelaar'], [5, 'De Spaarder'], [10, 'De Mapjesvuller'], [15, 'De Pakjesscheurder'], [20, 'De Kaartenjager'],
+          [25, 'De Schatgraver'], [30, 'Super Verzamelaar'], [35, 'De Hoarder'], [40, 'De Kaartenjunk'], [45, 'De Zolder Is Vol'],
+          [50, 'De Slabbaron'], [60, 'De Vitrinekoning'], [70, 'De Levende Vitrine'], [75, 'Huis Vol Karton']],
+        duelist: [[1, 'De Uitdager'], [5, 'De Druktemaker'], [10, 'De Heethoofd'], [15, 'De Vechter'], [20, 'De Straatvechter'],
+          [25, 'De Beuker'], [30, 'De Bottensloper'], [35, 'De Taksert'], [40, 'De Sloper'], [45, 'De Kampioen'],
+          [50, 'De Onverslaanbare'], [60, 'De Eindbaas'], [70, 'De Levende Legende'], [75, 'De Obby God']],
+        both: [[1, 'De Twijfelaar'], [15, 'De Allrounder'], [30, 'De Alleskunner'], [45, 'De Duizendpoot'], [60, 'De Grootmeester'], [75, 'Geen Leven Meer']]
+      },
       unlocks: { studioCase: 5, vitrine6: 20, playmats: 5 },   // signing needs no level (Gandalf, 8 Dec); playmats from 5 (Gandalf, 22 Dec)
       announce: { playmats: 'Unlocked: playmats in the Shop' }   // what the level-up screen says per unlock: add a line only once that screen exists
     },
@@ -103,32 +115,33 @@
 
         'mat-arcade': mat('Arcade', { price: 20000 }),
         'mat-bank': mat('Bank Chilling', { price: 20000 }),
-        'mat-woonkamer': mat('Woonkamer', { price: 30000 }),
+        'mat-woonkamer': mat('#Woonkamer', { price: 30000 }),
 
-        /* The 24 playmats you get with your level (docs/proto-bench-v2/mats-and-levels/HANDOFF.md). Odd levels 5 to 49, and 50. */
-        'mat-daken': reward('De Daken', 5),
-        'mat-zandvoort': reward('Circuit Zandvoort', 7),
-        'mat-punto-banco': reward('Punto Banco', 9),
-        'mat-natuur': reward('Zo is Natuur', 11),
-        'mat-keuken': reward('Ronnie’s Kitchen', 13),
-        'mat-youri': reward('Youri’s Woonkamer', 15),
-        'mat-gym': reward('Gym', 17),
-        'mat-cockpit': reward('De Cockpit', 19),
-        'mat-silverstone': reward('Silverstone', 21),
-        'mat-roots': reward('Orange Roots', 23),
-        'mat-glowing-sea': reward('Glowing Sea', 25),
-        'mat-burning-sky': reward('Burning Sky', 27),
-        'mat-crystals': reward('Crystals', 29),
-        'mat-snow-valley': reward('Snow Valley', 31),
-        'mat-star-valley': reward('Star Valley', 33),
-        'mat-fire-swirl': reward('Fire Swirl', 35),
-        'mat-red-tree': reward('Red Tree', 37),
-        'mat-manta-sea': reward('Manta Sea', 39),
-        'mat-lightning': reward('Lightning', 41),
-        'mat-red-skyline': reward('Red Skyline', 43),
-        'mat-night-wave': reward('Night Wave', 45),
-        'mat-dragon-waves': reward('Dragon in Waves', 47),
-        'mat-leaf-dragon': reward('Red Leaf Dragon', 49),
+        /* The playmats you get with your level. The number is only what Looks shows; level-track-config.js gives them.
+           Change both (looks-levels.test.ts checks). */
+        'mat-daken': reward('De Daken', 15),
+        'mat-zandvoort': reward('Circuit Zandvoort', 19),
+        'mat-punto-banco': reward('Punto Banco', 21),
+        'mat-natuur': reward('Zo is Natuur', 23),
+        'mat-keuken': reward('Ronnie’s Kitchen', 27),
+        'mat-youri': reward('Youri’s Woonkamer', 29),
+        'mat-gym': reward('Gym', 31),
+        'mat-cockpit': reward('De Cockpit', 35),
+        'mat-silverstone': reward('Silverstone', 37),
+        'mat-roots': reward('Orange Roots', 41),
+        'mat-glowing-sea': reward('Glowing Sea', 43),
+        'mat-burning-sky': reward('Burning Sky', 45),
+        'mat-crystals': reward('Crystals', 49),
+        'mat-snow-valley': reward('Snow Valley', 51),
+        'mat-star-valley': reward('Star Valley', 53),
+        'mat-fire-swirl': reward('Fire Swirl', 57),
+        'mat-red-tree': reward('Red Tree', 59),
+        'mat-manta-sea': reward('Manta Sea', 61),
+        'mat-lightning': reward('Lightning', 65),
+        'mat-red-skyline': reward('Red Skyline', 67),
+        'mat-night-wave': reward('Night Wave', 69),
+        'mat-dragon-waves': reward('Dragon in Waves', 73),
+        'mat-leaf-dragon': reward('Red Leaf Dragon', 75),
         'mat-overgrown-city': reward('Overgrown City', 50),
         /* Gandalf, 26 Dec: the Water, Fire and space looks of the display case ideas, as playmats near the end of the track. */
         'mat-nebula': reward('Nebula', 56),
@@ -191,7 +204,9 @@
         'frame-gold': frame('Liquid gold', 'gold'),
         'frame-frost': frame('Frost', 'frost'),
         'frame-glitch': frame('Glitch', 'glitch'),
-        'frame-orbit': frame('Orbit', 'orbit')
+        'frame-orbit': frame('Orbit', 'orbit'),
+        /* Gandalf, 26 Dec: three small polygon birds (js/app/birds.js). */
+        'frame-birds': frame('Birds', 'birds')
       },
       /* Bought before the playmat went to the level track (Gandalf, 22 Dec): whoever bought it gets the coins back once they reach
          the level. Only a bought one: a playmat given with your level (grant) has no refund. flex-shop.js refund(). */

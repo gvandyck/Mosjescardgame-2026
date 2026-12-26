@@ -10,4 +10,6 @@
   'use strict';
   const cloud = global.MosjesSave && global.MosjesSave.mode === 'cloud' && global.FirestoreMarketService;
   global.MarketService = cloud ? global.FirestoreMarketService : global.LocalMarketService;
+  /* The broken numbers of the market in use (js/market/low-no.js). */
+  global.MosjesLowNo.source = cloud ? () => global.MosjesFire.broken : () => global.MosjesMarketWorld.load().broken;
 })(window);

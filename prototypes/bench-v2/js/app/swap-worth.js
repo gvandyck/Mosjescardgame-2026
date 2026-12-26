@@ -15,7 +15,7 @@
     if (r) return global.MosjesLoose ? global.MosjesLoose.ask(r.cardId, r.finish) : 0;
     const M = global.MarketService, g = +x.grade, f = x.finish || (x.holo ? 'holo' : 'normal');
     const v = M && M.priceNow ? M.priceNow(x) : null;
-    return v != null ? v : g > 0 ? P().live(x.cardId, g, f, 1, false) : 0;
+    return v != null ? v : g > 0 ? Math.round(P().live(x.cardId, g, f, 1, false) * global.MosjesLowNo.factor(x)) : 0;
   }
   const sum = (things, coins) => (things || []).reduce((t, x) => t + of(x), 0) + (Number.isInteger(coins) && coins > 0 ? coins : 0);
   function verdict(give, get) {

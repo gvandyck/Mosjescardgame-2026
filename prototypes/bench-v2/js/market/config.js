@@ -31,6 +31,9 @@
     /* Top versions (7 Dec): the computer never makes a 10 in these (a deal, Trade offer or test bot gives a 9.5 instead).
        This is NOT the list of what gets a "No.": every 10 does (js/market/toppers.js). */
     toppers: { wavey: true, confetti: true, dubbel: true },
+    /* A low "No." is worth more (Gandalf, 26 Dec; js/market/low-no.js): × this for the lowest number left of that card and
+       foil, the second and the third. When No. 1 breaks, No. 2 takes the first one. */
+    lowNo: { on: true, place: [1.5, 1.25, 1.1] },
     belowSixStep: 0.7,                       // below grade 6: p6 × 0.7^(6 − g)
     finish: { normal: 1, holo: 1.8, confetti: 5, wavey: 15, dubbel: 30 },   // Wavey 15: placeholder (7 Dec). Dubbel zien 30: half as common as Wavey, twice the factor
     finishMinGrade: { holo: 8, confetti: 8.5, wavey: 9.5, dubbel: 9.5 },   // a foil copy never drops below this grade (Gandalf, 7 Dec)

@@ -45,9 +45,13 @@
   F.buySale = (c, id, rec) => F.sale(c, id, Object.assign({ undoFrom: F.fs().serverTimestamp() }, rec));
   F.ledger = (c, delta, reason, refId) => c.tx.set(F.fs().doc(F.col('coinLedger')), { playerId: c.uid, delta, reason, refId: refId || null, t: c.now });
   F.price = (w, cardId, g, finish, now) => J().price(w, cardId, g, finish || 'normal', now);   // the price on screen
+  /* This very slab: also its place among the low numbers (js/market/low-no.js). */
+  F.slabPrice = (w, s, now) => Math.round(F.price(w, s.cardId, +s.grade, s.finish, now) * global.MosjesLowNo.factor(s));
+  F.sellSlab = (w, s, now) => global.MosjesMarketPrices.sellFor(F.slabPrice(w, s, now), +s.grade, s.finish || 'normal');
   /* What the shop pays for a slab like this now, and a Trade offer as it stands now. */
   F.sellOf = (w, cardId, g, finish, now) => global.MosjesMarketPrices.sellFor(F.price(w, cardId, g, finish, now), g, finish || 'normal');
-  F.settle = (w, now, o) => global.MosjesResale.settle(o, F.sellOf(w, o.askCard, o.askGrade, o.askFinish, now), F.sellOf(w, o.get.cardId, o.get.grade, o.get.finish, now));
+  F.offered = (o) => Object.assign({}, o.get, global.MosjesToppers.numbered(o.get) ? { topper: global.MosjesToppers.stamp(F.dealNo(o.get)) } : null);   // the slab you get, with the No. it will have
+  F.settle = (w, now, o, mine) => global.MosjesResale.settle(o, mine ? F.sellSlab(w, mine, now) : F.sellOf(w, o.askCard, o.askGrade, o.askFinish, now), F.sellSlab(w, F.offered(o), now));   // mine: your slab it asks for
 
   const offline = () => !global.navigator.onLine;
   F.FULL = 'The game’s server is too busy right now (its daily limit is used up). Nothing happened: your cards and coins are safe. Try again later.';

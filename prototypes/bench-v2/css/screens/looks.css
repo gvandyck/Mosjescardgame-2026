@@ -22,6 +22,21 @@
 .lk-ware small.on { color: var(--ui-text); }
 .lk-ware small.cost { color: var(--ui-coin); }
 .lk-ware em { color: var(--ui-coin); font: 700 11px/1.2 var(--font-body); font-style: normal; }
+.lk-title-row { appearance: none; width: 100%; max-width: 460px; border: 0; text-align: left; font: inherit; cursor: pointer; }
+.lk-title-row b { margin-top: 2px; font-size: 18px; }
+.lk-title-row small { margin: 0; }
+/* Titles: names as pills, in the three play styles; the ones you have not reached are dim, with their level */
+.lk-sets { display: grid; gap: 16px; margin-top: 6px; }
+.lk-sets h3 { margin: 0 0 8px; font: 800 15px/1.3 var(--font-head); }
+.lk-names { display: flex; flex-wrap: wrap; gap: 8px; }
+.lk-title { appearance: none; display: inline-flex; align-items: baseline; gap: 8px; min-height: 44px; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--ui-panel); color: var(--ui-text); text-align: left; cursor: pointer; }
+.lk-title b { font: 700 14px/20px var(--font-body); }
+.lk-title small { color: var(--ui-muted); font: 700 12px/20px var(--font-body); white-space: nowrap; }
+.lk-title:hover { background: var(--ui-panel-strong); }
+.lk-title:disabled { background: none; box-shadow: none; cursor: default; }
+.lk-title:disabled b { color: var(--ui-muted); }
+.lk-title[aria-pressed=true] { background: var(--ui-text); color: var(--ui-bg-base); }
+.lk-title:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }
 .lk-price { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lk-price svg { width: 13px; height: 13px; }
 .lk-price i { font: 700 11px/1 var(--font-body); font-style: normal; opacity: .8; }
@@ -43,6 +58,7 @@
 .lk-err { margin: 0; color: var(--ui-them); font: 700 13px/1.4 var(--font-body); text-align: center; }
 
 @media (min-width: 700px) {
+  .lk-sets { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
   .lk-grid.pics, .lk-grid.frames { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
   .lk-grid.playmats, .lk-grid.banners { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
   .lk-grid.cases { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }

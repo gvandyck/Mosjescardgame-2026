@@ -9,7 +9,7 @@ const ROOT = path.join(__dirname, '../../prototypes/bench-v2');
 const ctx: any = { window: null, console };
 ctx.window = ctx.globalThis = ctx;
 vm.createContext(ctx);
-['js/market/config.js', 'js/app/finish-names.js', 'js/app/copies.js', 'js/market/supply.js', 'js/market/toppers.js']
+['js/market/config.js', 'js/app/finish-names.js', 'js/app/copies.js', 'js/market/supply.js', 'js/market/toppers.js', 'js/market/low-no.js']
   .forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
 const N = ctx.MosjesFinishNames, C = ctx.MosjesCopies;
 const plain = (o: any) => JSON.parse(JSON.stringify(o));

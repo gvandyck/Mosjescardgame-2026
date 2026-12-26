@@ -43,6 +43,7 @@
   function rewards(news, track, sel) {
     const C = G.MosjesSinks.level, out = [];
     let i = 0;
+    if (news.title) out.push(gift('title', news.title, G.MosjesLevel.chosen(Save.me()) ? 'New title. Choose it in Looks.' : 'Your new title.', i++));
     if (news.packs > 0) out.push(gift('quiet', news.packs === 1 ? 'Free Eclipse Booster' : news.packs + ' free Eclipse Boosters', 'Waiting in your packs.', i++, 'pack'));
     track.forEach((e) => {
       /* The picked playmat is the big picture, so it is not repeated as a tile (it shows once). */

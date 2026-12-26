@@ -37,7 +37,7 @@ for (const [name, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
     test.use({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1 });
     test('the six new frames are for rent, move, and are worn', async ({ page }) => {
       const errors = await seed(page);
-      await expect(page.locator('.lk-grid.frames .lk-ware')).toHaveCount(9);
+      await expect(page.locator('.lk-grid.frames .lk-ware')).toHaveCount(10);
       for (const [look, title] of NEW) {
         const tile = page.locator('[data-lk="frame-' + look + '"]');
         await expect(tile).toContainText(title);
