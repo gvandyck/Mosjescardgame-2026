@@ -1,27 +1,30 @@
 /* Bench v2: the friends in your menu (Gandalf, 25 Dec 2026: "Show Online Friends directly above by their account name";
-   "clicking on them opens options: Challnge & Visit (their profile obvs)"). Who is online: js/app/live/live-friends.js.
+   "clicking on them opens options: Challnge & Visit (their profile obvs)"; 26 Dec: Visit first, and "cancel from here by
+   clicking the same button (challenge/cancel)"). Who is online: js/app/live/live-friends.js.
    Only listens while the menu is open. MosjesMeFriends: start(changed), stop(), html(), tap(button, then). */
 (function (global) {
   'use strict';
   const F = () => global.MosjesLiveFriends, Store = () => global.MosjesLiveStore;
   let end = null, open = '', asking = '';
   let redraw = () => {};
-  const sent = new Set();   // challenged from this menu; the match list says so too, a moment later
+  const TWICE = 500;   // ms: the second click of a double click never undoes the first
+  let last = 0;
 
   function start(changed) {
     redraw = changed;
-    if (Store() && Store().ready()) end = F().watch(changed);
+    if (!Store() || !Store().ready()) return;
+    const stops = [F().watch(changed), global.MosjesLiveWatch.listen(changed)];
+    end = () => stops.forEach((s) => s());
   }
-  function stop() { if (end) end(); end = null; open = ''; sent.clear(); }
+  function stop() { if (end) end(); end = null; open = ''; }
 
   const games = () => (global.MosjesLiveWatch && global.MosjesLiveWatch.games()) || [];
-  const between = (a, b) => games().find((m) => m.status === 'open' && m.players[0] === a && m.players[1] === b);
+  const asks = (a, b) => games().filter((m) => m.status === 'open' && m.players[0] === a && m.players[1] === b);   // a challenged b
   function duo(f) {
     const me = Store().uid(), key = 'data-me-key="fight" data-me-fight="' + global.Shell.esc(f.uid) + '"';
-    const fight = between(f.uid, me) ? '<button type="button" class="btn" ' + key + '>Play</button>'
-      : sent.has(f.uid) || between(me, f.uid) ? '<button type="button" class="btn" ' + key + ' disabled>Challenged</button>'
-        : '<button type="button" class="btn" ' + key + '>Challenge</button>';
-    return '<div class="me-duo">' + fight + '<button type="button" class="btn" data-me-key="visit" data-me-visit="' + global.Shell.esc(f.uid) + '">Visit</button></div>';
+    const word = asks(f.uid, me).length ? 'Play' : asks(me, f.uid).length ? 'Cancel' : 'Challenge';
+    return '<div class="me-duo"><button type="button" class="btn" data-me-key="visit" data-me-visit="' + global.Shell.esc(f.uid) + '">Visit</button>' +
+      '<button type="button" class="btn" ' + key + '>' + word + '</button></div>';
   }
   function row(f) {
     const name = global.MosjesLiveRules.clean(f.name), on = f.uid === open, id = global.Shell.esc(f.uid);
@@ -34,16 +37,19 @@
   }
 
   async function fight(uid, then) {
-    const f = F().find(uid), ask = between(uid, Store().uid());
-    if (!f || asking) return;
+    const f = F().find(uid), me = Store().uid(), ask = asks(uid, me)[0], mine = asks(me, uid), now = Date.now();
+    if (!f || asking || now - last < TWICE) return;
+    last = now;
     if (ask) { then(() => global.MosjesLiveActions.join(ask), true); return; }
+    if (mine.length) {
+      Promise.all(mine.map((m) => Store().cancel(m.id))).catch((e) => { console.warn('[live] cancel', e && e.code); global.UI.toast('That did not work.'); });
+      return;
+    }
     asking = uid;
     const id = await global.MosjesLiveActions.invite({ uid, name: f.name.slice(0, 20) });
     asking = '';
     if (!id) return;
-    if (end) sent.add(uid);
     global.UI.toast('Challenge sent to ' + global.MosjesLiveRules.clean(f.name) + '.');
-    redraw();
   }
   /* A tap in the menu. → true when it was one of these. */
   function tap(b, then) {

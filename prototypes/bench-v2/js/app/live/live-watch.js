@@ -2,7 +2,7 @@
    - says you're online (every minute while the game is on your screen; js/app/live/live-friends.js shows it),
    - pops up an invite from a friend, or "they joined yours", on any screen except during a game or an opening,
    - tells you when a friend you invited said no.
-   MosjesLiveWatch: games() → your matches as last seen (null before that). */
+   MosjesLiveWatch: games() → your matches as last seen (null before that); listen(changed) → stop(), on every change of them. */
 (function (global, Shell, Save, L, Store, Side, Actions, Game) {
   'use strict';
   const doc = global.document;
@@ -11,6 +11,7 @@
   const QUIET = ['login', 'starter', 'closed', 'packs', 'auto-open'];
   let who = null, stop = null, games = null, timers = [], pop = null;
   const waiting = new Set(), asked = new Map();   // your invites seen open; the ones to a friend → their name
+  const listeners = new Set();
 
   const readSeen = () => { try { return JSON.parse(global.localStorage.getItem(SEEN_KEY)) || []; } catch (e) { return []; } };
   const seen = (key) => readSeen().indexOf(key) >= 0;
@@ -98,6 +99,7 @@
       asked.delete(id);
       if (!list.some((m) => m.id === id) && !Store.cancelled(id)) global.UI.toast(L.clean(name) + ' can’t play now.');
     });
+    listeners.forEach((changed) => changed());
     check();
   }
 
@@ -123,5 +125,5 @@
   new global.MutationObserver(screenChanged).observe(doc.body, { attributes: true, attributeFilter: ['data-route'] });
   doc.addEventListener('visibilitychange', () => { beat(); check(); });
 
-  global.MosjesLiveWatch = { games: () => games };
+  global.MosjesLiveWatch = { games: () => games, listen: (changed) => { listeners.add(changed); return () => listeners.delete(changed); } };
 })(window, window.Shell, window.MosjesSave, window.MosjesLiveRules, window.MosjesLiveStore, window.MosjesLiveSide, window.MosjesLiveActions, window.MosjesLiveGame);

@@ -44,11 +44,16 @@ const OK = { left: true, right: true, bottom: true, wide: true, small: [] };
 
 /* The database, faked: two friends of whom one is online, and one who left an hour ago. */
 const friends = (page) => page.evaluate(() => {
-  window.sent = [];
-  Object.assign(window.MosjesLiveStore, { ready: () => true, uid: () => 'me', beat: async () => {}, mine: () => () => {},
+  window.sent = []; window.cancelled = [];
+  let games = [], tell = () => {};
+  window.setGames = (list) => { games = list; tell(games); };
+  Object.assign(window.MosjesLiveStore, { ready: () => true, uid: () => 'me', beat: async () => {}, mine: (cb) => { tell = cb; cb(games); return () => {}; },
+    cancel: async (id) => { window.cancelled.push(id); if (window.refuse) throw new Error('refused'); window.setGames(games.filter((m) => m.id !== id)); }, cancelled: (id) => window.cancelled.includes(id),
     watchOnline: (cb) => { window.setOnline = cb; cb({ west: { at: Date.now() }, coert: { at: Date.now() }, was: { at: Date.now() - 3600000 } }); return () => { window.stopped = true; }; } });
   window.MosjesShare.watchList = (cb) => { cb([{ key: 'west', name: 'W3st' }, { key: 'coert', name: 'Coert' }, { key: 'was', name: 'Wastum' }]); return () => {}; };
-  window.MosjesLiveActions.invite = async (f) => { window.sent.push(f); return 'm1'; };
+  window.MosjesLiveActions.invite = async (f) => { window.sent.push(f); const id = 'm' + window.sent.length;
+    window.setGames(games.concat({ id, status: 'open', players: ['me', f.uid], host: { name: 'Gandalf' }, toName: f.name, moves: [] })); return id; };
+  document.body.dataset.route = document.body.dataset.route;   // signed in now: the match list starts
 });
 
 for (const [name, viewport, mobile] of SIZES) {
@@ -91,19 +96,58 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(menu(page)).toContainText('2 online');
       await expect(menu(page).getByRole('button', { name: 'Challenge' })).toHaveCount(0);
       await rows.nth(1).click();
-      await expect(menu(page).locator('.me-duo button')).toHaveText(['Challenge', 'Visit']);
+      await expect(menu(page).locator('.me-duo button')).toHaveText(['Visit', 'Challenge']);
       expect(await fits(page)).toEqual(OK);
       await shot(page, 'menu-friend-' + name);
       /* Somebody else goes offline: W3st stays open. */
       await page.evaluate(() => window.setOnline({ west: { at: Date.now() } }));
       await expect(rows.locator('.me-name')).toHaveText(['W3st']);
       await menu(page).getByRole('button', { name: 'Challenge' }).click();
-      await expect(menu(page).getByRole('button', { name: 'Challenged' })).toBeDisabled();
+      await expect(menu(page).locator('.me-duo button')).toHaveText(['Visit', 'Cancel']);
       expect(await page.evaluate(() => window.sent)).toEqual([{ uid: 'west', name: 'W3st' }]);
       await menu(page).getByRole('button', { name: 'Visit' }).click();
       await expect(page).toHaveURL(/#friend-profile$/);
       await expect(menu(page)).toHaveCount(0);
       expect(await page.evaluate(() => window.stopped)).toBe(true);   // nothing keeps listening once the menu is closed
+      expect(errors).toEqual([]);
+    });
+
+    test('Challenge and Cancel are one button (Gandalf, 26 Dec: "cancel from here by clicking the same button")', async ({ page }) => {
+      const errors = await seed(page);
+      await go(page, 'dashboard');
+      await friends(page);
+      await chip(page).click();
+      await menu(page).locator('[data-me-friend=coert]').click();
+      const duo = menu(page).locator('.me-duo button'), fight = duo.nth(1);
+      await fight.dblclick();   // a double click sends it, and does not take it back at once
+      await expect(duo).toHaveText(['Visit', 'Cancel']);
+      expect(await page.evaluate(() => [window.sent.length, window.cancelled])).toEqual([1, []]);
+      expect(await fits(page)).toEqual(OK);
+      await shot(page, 'menu-cancel-' + name);
+      /* Still there when you open the menu again. */
+      await page.keyboard.press('Escape');
+      await chip(page).click();
+      await menu(page).locator('[data-me-friend=coert]').click();
+      await expect(fight).toHaveText('Cancel');
+      await page.waitForTimeout(600);
+      await fight.click();
+      await expect(fight).toHaveText('Challenge');
+      await expect(fight).toBeFocused();
+      expect(await page.evaluate(() => window.cancelled)).toEqual(['m1']);
+      await page.waitForTimeout(600);
+      await fight.click();   // and you can ask again
+      await expect(fight).toHaveText('Cancel');
+      /* The database says no: it says so, and the challenge is still open. */
+      await page.waitForTimeout(600);
+      await page.evaluate(() => { window.refuse = true; });
+      await fight.click();
+      await expect(page.locator('body')).toContainText('That did not work.');
+      await expect(fight).toHaveText('Cancel');
+      /* They say no, then they ask you: the button follows by itself. */
+      await page.evaluate(() => window.setGames([]));
+      await expect(fight).toHaveText('Challenge');
+      await page.evaluate(() => { localStorage.setItem('mosjes.benchv2.live.seen', '["x1"]'); window.setGames([{ id: 'x1', status: 'open', players: ['coert', 'me'], host: { name: 'Coert' }, moves: [] }]); });
+      await expect(fight).toHaveText('Play');
       expect(errors).toEqual([]);
     });
 

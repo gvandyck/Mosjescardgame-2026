@@ -287,10 +287,37 @@ async function friends(browser) {
   const b = await player(browser, 'sander@test.nl', 'Sander', PHONE);
   await a.locator('#screen [data-do=play]').click();
   await route(a, 'play');
+  /* Sander's new profile goes out a few seconds later, and an open list only looks again every half hour. */
+  await expect(async () => { await a.reload(); await expect(friend(a, 'Sander')).toBeVisible({ timeout: 2500 }); }).toPass({ timeout: 30000 });
   return { a, b };
 }
 const friend = (page, name) => page.locator('.live-friend', { hasText: name });
 const popup = (page) => page.locator('.mk-confirm');
+
+test('your menu: Challenge pops up at the friend, Cancel on the same button takes it back (Gandalf, 26 Dec)', async ({ browser }) => {
+  const { a, b } = await friends(browser);
+  await expect(friend(a, 'Sander')).toContainText('Online');
+  await a.locator('[data-me-menu]:visible').click();
+  await a.locator('#me-menu [data-me-friend]', { hasText: 'Sander' }).click();
+  const fight = a.locator('#me-menu [data-me-fight]');
+  await expect(fight).toHaveText('Challenge');
+  await fight.click();
+  await expect(fight).toHaveText('Cancel');
+  await expect(popup(b).locator('h3')).toHaveText('Gandalf wants to play you');
+  await a.waitForTimeout(600);   // a second click right away counts as a double click
+  await fight.click();
+  await expect(fight).toHaveText('Challenge');
+  await expect(popup(b)).toBeHidden();
+  await expect(a.locator('.live-row[data-kind=invite]')).toHaveCount(0);
+  await a.waitForTimeout(600);
+  await fight.click();   // again, and now they say no: the button goes back by itself
+  await expect(popup(b)).toBeVisible();
+  await popup(b).getByRole('button', { name: 'Not now' }).click();
+  await go(b, 'play');
+  await b.getByRole('button', { name: 'Decline' }).click();
+  await expect(fight).toHaveText('Challenge');
+  expect(a.errors.concat(b.errors)).toEqual([]);
+});
 
 test('the friend list shows who is online; an invite pops up on the friend\u2019s screen and Play starts it for both', async ({ browser }) => {
   const { a, b } = await friends(browser);
