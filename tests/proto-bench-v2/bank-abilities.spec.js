@@ -64,6 +64,18 @@ const state = (page) => page.evaluate(() => { const s = window.UI.st.g; return {
       await page.locator('#layer [data-do=ok]').click();
       expect(await state(page)).toMatchObject({ them: [0, 40], mine: [1, 0] });
     });
+    test('Tech Savant: a third Energy shows and does 40 (26 Dec 2026)', async ({ page }) => {
+      await board(page, { active: { id: 'coert-tech-savant', energy: [D, D, D] }, bench: [{ id: 'coert-kasteluck' }] });
+      const attack = page.locator('#app [data-do=attack][data-i="0"]').first();
+      await expect(attack).toContainText('40');
+      await shot(page, size + '-savant-board');
+      await page.evaluate(() => window.UI.readCard('coert-tech-savant', () => {}));
+      await expect(page.locator('#layer')).toContainText('+20 for each extra Energy');
+      await shot(page, size + '-savant-card');
+      await page.evaluate(() => window.UI.closeSheet());
+      await attack.click();
+      expect((await state(page)).them[0]).toBe(40);
+    });
     test('the longest ability text fits the look-closer card', async ({ page }) => {
       await board(page, { active: { id: 'coert-tech-savant' }, bench: [{ id: 'coert-kasteluck', energy: [P] }] });
       await page.evaluate(() => window.UI.inspectMos('meb0', true));

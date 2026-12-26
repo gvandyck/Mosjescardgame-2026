@@ -108,7 +108,7 @@
   /* What a Mosje's Energy is good for: the best attack it pays, and how close it is to its big one. */
   const energyValue = B.energyValue = function (m, energy) {
     const atks = E.def(m).attacks, big = top(atks, printed);
-    return atks.reduce((n, a) => (E.canPayAttack(energy, a.cost) ? Math.max(n, printed(a)) : n), 0) - 15 * missing(energy, big.cost);
+    return atks.reduce((n, a) => (E.canPayAttack(energy, a.cost) ? Math.max(n, printed(a) + E.extraEnergy(a, energy)) : n), 0) - 15 * missing(energy, big.cost);
   };
   /* How much its Mosje misses one attached Energy (0 = it needs it for nothing). gone: the Energy already picked to pay. */
   function need(s, p, o, gone) {

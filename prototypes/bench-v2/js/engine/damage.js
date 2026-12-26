@@ -33,6 +33,9 @@
   E.BENCH_HIT = {
     'Flank': () => 20
   };
+  /* Attacks that do more for each Energy above their cost (Tech Savant, 26 Dec 2026). The bot reads it too (energyValue). */
+  E.EXTRA_ENERGY = { 'Aloha Tech Support': 20 };
+  E.extraEnergy = (atk, energy) => (E.EXTRA_ENERGY[atk.name] || 0) * Math.max(0, energy.reduce((n, e) => n + E.energyN(e), 0) - atk.cost.length);
   const base = (atk) => (typeof atk.damage === 'number' ? atk.damage : parseInt(atk.damage, 10) || 0);
 
   /* Damage maths for one attack, in RULES.md §7 order. opts: { hits (dice hits; undefined = preview), protector }.
@@ -69,6 +72,8 @@
     const add = (label, n) => { parts.push([label, n]); plus += n; };
     const sub = (label, n) => { parts.push([label, -n]); minus += n; };
     const owner = E.findMos(s, att.uid), pl = owner ? s.players[owner.p] : null;
+    const extra = E.extraEnergy(atk, att.energy);
+    if (extra) add('extra Energy', extra);
     if (atk.name === 'World Record Run' && att.movedUp) add('moved up', 30);
     if (atk.name === 'Charge!' && ad.id === 'alyssa-bulldozer' && att.damage >= 50) add('Alyssa', 40);
     if (atk.name === 'Op Slot' && pl && E.mosjesOf(pl).some((m) => E.isFriend(m, ['Gandoe']))) add('Gandoe in play', 20);

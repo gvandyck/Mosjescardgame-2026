@@ -83,6 +83,18 @@ describe('the Digital tank: Coert, The Hawaiian Tech Savant', () => {
     const s = attack(board({ active: mos('coert-tech-savant', ['D', 'D']), bench: [mos('fps-coert')], discard: ['energy-digital'] }, { active: JEFF() }), 0);
     expect([s.players[1].active.damage, s.players[0].bench[0].energy.length]).toEqual([20, 1]);
   });
+  it('Aloha Tech Support: 20 more for each Energy above the 2 it costs (Gandalf, 26 Dec 2026)', () => {
+    const hit = (energy: string[]) => attack(board({ active: mos('coert-tech-savant', energy) }, { active: mos('coert-kasteluck') }), 0).players[1].active?.damage;
+    expect([hit(['D', 'D']), hit(['D', 'D', 'P']), hit(['D', 'D', 'P', 'C'])]).toEqual([20, 40, 60]);
+    expect(hit(['D', 'turblow'])).toBe(40);   // Turblow counts as 2
+    const s = board({ active: mos('coert-tech-savant', ['D', 'D', 'D']) }, { active: JEFF() });
+    expect(E.mathLine(E.calcAttack(s, s.players[0].active, s.players[1].active, 0))).toContain('extra Energy 20');
+  });
+  it('the bot puts a third Energy on him instead of keeping it in hand', () => {
+    const s = board({ active: mos('coert-tech-savant', ['D', 'D']), hand: ['energy-digital'] }, { active: JEFF() });
+    expect(B.next(s, 0)).toMatchObject({ type: 'attach' });
+    expect(B.energyValue(s.players[0].active, mos('coert-tech-savant', ['D', 'D', 'D']).energy)).toBe(40);
+  });
   it('FPS Coert, Headshot from de Bank: 30 on their Active, 50 with a West, and it can Knock Out', () => {
     expect(press(onBank('fps-coert'), 'headshot').players[1].active.damage).toBe(30);
     const west = board({ active: mos('parkour-west'), bench: [mos('fps-coert', ['D'])] }, { active: JEFF([], 80), bench: [mos('ming-natural')] });
