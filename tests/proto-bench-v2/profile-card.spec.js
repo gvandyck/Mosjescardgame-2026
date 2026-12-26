@@ -49,7 +49,7 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
       await expect(card).toHaveCount(1);
       await expect(card.locator('.pf-hero h2')).toHaveText('Gandalf');
       await expect(card.locator('.pf-hero .lvl-ring')).toHaveAttribute('aria-label', 'Level 29');
-      await expect(card.locator('.pf-hero .pf-level b')).toHaveText('De Kaartenjunk');
+      await expect(card.locator('.pf-hero .pf-level b')).toHaveText('De Schatgraver');
       await expect(card.locator('.pf-hero .pf-level small')).toHaveText(/^1\.2\d\d \/ 1\.240 XP$/);
       await expect(card.locator('.pf-hero [data-k=total]')).toBeVisible();
       await expect(card.locator('.pf-stat')).toHaveCount(6);

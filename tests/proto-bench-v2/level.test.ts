@@ -67,7 +67,7 @@ describe('the curve', () => {
     expect(R.split({ duelist: 600, trader: 250, collector: 150 })).toEqual({ duelist: 80, trader: 0, collector: 20 });
     expect(R.split({ trader: 9 })).toEqual({ duelist: 0, trader: 0, collector: 0 });
     expect(R.split({})).toEqual({ duelist: 0, trader: 0, collector: 0 });
-    expect(R.title({ duelist: 5, trader: 9, collector: 2 }, 20)).toBe('De Taksert');   // every title: rank-titles.test.ts
+    expect(R.title({ duelist: 5, trader: 9, collector: 2 }, 35)).toBe('De Taksert');   // every title: rank-titles.test.ts
     expect([R.badge(9), R.badge(10), R.badge(25)]).toEqual([0, 1, 2]);
   });
 });
@@ -205,7 +205,7 @@ describe('level-ups', () => {
     p.xp.total = to(15);
     ev(p, 'open-pack', {});
     expect(p.packs['obby-crew']).toBe(11);
-    expect(V.news(p)).toEqual({ from: 4, to: 15, packs: 11, title: 'De Schatgraver' });
+    expect(V.news(p)).toEqual({ from: 4, to: 15, packs: 11, title: 'De Pakjesscheurder' });
     V.markSeen(p);
     expect(V.news(p)).toBe(null);
     expect([V.unlocked(p, 'studioCase'), V.unlocked(p, 'vitrine6')]).toEqual([true, false]);

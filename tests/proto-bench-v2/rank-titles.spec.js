@@ -34,31 +34,31 @@ for (const [size, viewport, mobile] of [['phone', { width: 360, height: 780 }, t
     test.afterEach(() => expect(errors).toEqual([]));
 
     test('the level-up screen shows a new title first, and only when it is new', async ({ page }) => {
-      await seed(page, [['Gandalf', 45, FIGHT, 44]]);
+      await seed(page, [['Gandalf', 75, FIGHT, 74]]);
       await page.evaluate(() => { window.MosjesLevelUp.force = true; window.Shell.go('profile'); });
       const up = page.locator('#lvl-up'), card = up.locator('.lvl-gift', { hasText: 'Your new title' });
       await expect(card).toHaveCount(1);
-      await expect(up.locator('.lvl-gift').first()).toContainText('De Levende Legende');
+      await expect(up.locator('.lvl-gift').first()).toContainText('De Obby God');
       expect(await fits(page, '.lvl-gift b')).toBe(true);
       const inside = await up.evaluate((el) => { const m = el.querySelector('.lvl-up-mat').getBoundingClientRect(), t = el.querySelector('.lvl-up-mat .lvl-tag').getBoundingClientRect(); return t.top >= m.top; });
       expect(inside).toBe(true);   // the playmat's label is not cut off
       await shot(page, 'level-up-' + size);
-      await page.evaluate(() => { window.MosjesSave.changeMe((p) => { p.xp.total = window.MosjesLevelRules.toReach(46); p.xp.seen = 45; }); window.Shell.go('dashboard'); });
-      await expect(up.locator('.lvl-up-n')).toHaveText('Level 46');
+      await page.evaluate(() => { window.MosjesSave.changeMe((p) => { p.xp.total = window.MosjesLevelRules.toReach(76); p.xp.seen = 75; }); window.Shell.go('dashboard'); });
+      await expect(up.locator('.lvl-up-n')).toHaveText('Level 76');
       await expect(card).toHaveCount(0);
     });
 
     test('the longest word stays in one piece on the level-up screen', async ({ page }) => {
-      await seed(page, [['Gandalf', 8, COLLECT, 7]]);
+      await seed(page, [['Gandalf', 15, COLLECT, 14]]);
       await page.evaluate(() => { window.MosjesLevelUp.force = true; window.Shell.go('profile'); });
       const name = page.locator('#lvl-up .lvl-gift b', { hasText: 'De Pakjesscheurder' });
       await expect(name).toBeVisible();
       expect((await name.boundingBox()).height).toBeLessThan(30);   // one line of 24 px
-      await shot(page, 'level-8-' + size);
+      await shot(page, 'level-15-' + size);
     });
 
     test('friends and profiles: the longest titles fit', async ({ page }) => {
-      await seed(page, [['Coert', 8, COLLECT], ['Michelle', 35, FIGHT], ['Aad', 20, BOTH], ['Gandalf', 45, FIGHT]]);
+      await seed(page, [['Coert', 15, COLLECT], ['Michelle', 50, FIGHT], ['Aad', 45, BOTH], ['Gandalf', 70, FIGHT]]);
       await page.evaluate(() => window.Shell.go('profile'));
       await expect(page.locator('#screen .pf-level b')).toHaveText('De Levende Legende');
       expect(await fits(page, '.pf-level b')).toBe(true);
