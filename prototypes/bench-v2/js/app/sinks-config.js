@@ -103,7 +103,7 @@
 
         'mat-arcade': mat('Arcade', { price: 20000 }),
         'mat-bank': mat('Bank Chilling', { price: 20000 }),
-        'mat-woonkamer': mat('Woonkamer', { price: 30000 }),
+        'mat-woonkamer': mat('#Woonkamer', { price: 30000 }),
 
         /* The playmats you get with your level. The number is only what Looks shows; level-track-config.js gives them.
            Change both (looks-levels.test.ts checks). */

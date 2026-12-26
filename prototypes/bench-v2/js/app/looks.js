@@ -15,7 +15,15 @@
 
   const ctx = (me) => ({ level: global.MosjesLevel.of(me), now: Date.now() });
   /* What the page lists: frames, the playmats you get with your level (shown as "Level N" until you have them), and the rest once they have art. */
-  const forSale = (me, kind) => Shop().items(kind).filter((x) => x.kind === 'frame' || x.reward || Pics().art(x.id)).map((x) => Shop().state(me, x.id, ctx(me)));
+  const forSale = (me, kind) => byLevel(Shop().items(kind).filter((x) => x.kind === 'frame' || x.reward || Pics().art(x.id))).map((x) => Shop().state(me, x.id, ctx(me)));
+  /* Things from the reward track stand in the order you get them (Gandalf, 26 Dec), a playmat's picture and banner like the playmat itself.
+     Anything not on the track keeps its place in front of them. */
+  function byLevel(list) {
+    const at = {};
+    (global.MosjesSinks.levelTrack || []).forEach((e) => { if (e.mat) at[e.mat] = e.level; if (e.case) at[e.case] = e.level; });
+    const level = (x) => at[x.mat || x.id] || 0;
+    return list.slice().sort((a, b) => level(a) - level(b));
+  }
   const name = () => (Save.current() || {}).name || '';
   const myPic = (me) => Shop().worn(me).pic;
 
@@ -53,7 +61,7 @@
 
   /* The banner on your Profile (Gandalf, 24 Dec): the playmats you have; the first one follows the playmat you use. */
   function bannerWares(me) {
-    const list = Shop().banners(me), on = !Shop().banner(me);
+    const list = byLevel(Shop().banners(me)), on = !Shop().banner(me);
     if (!list.length) return '';
     return '<button type="button" class="lk-ware' + (on ? ' on' : '') + '" data-lk-off="banner">' + preview(me, { kind: 'banner', id: Shop().worn(me).mat }, 'tile') +
       '<span>Same as your playmat</span><small' + (on ? ' class="on">In use' : '>Free') + '</small></button>' +
@@ -84,7 +92,7 @@
     const due = alerts(me).map((id) => Shop().item(id)).filter(Boolean);
     return global.MosjesHead.bar({ title: 'Looks', back: 'store', cls: 'lk-hd', coins: me.coins }) +
       (due.length ? '<div class="lk-alerts">' + due.map((x) => Rent().html(me, x.id, rentOpts(me, x))).join('') + '</div>' : '') +
-      section('Profile pictures', 'pics', letterWare(me) + forSale(me, 'pic').concat(Shop().matPics(me).map((x) => Shop().state(me, x.id, ctx(me)))).map((x) => ware(me, x, 'av-ware')).join('')) +
+      section('Profile pictures', 'pics', letterWare(me) + forSale(me, 'pic').concat(byLevel(Shop().matPics(me)).map((x) => Shop().state(me, x.id, ctx(me)))).map((x) => ware(me, x, 'av-ware')).join('')) +
       section('Banners', 'banners', bannerWares(me)) +
       section('Display cases', 'cases', caseWares(me)) +
       section('Frames, rented per week', 'frames', forSale(me, 'frame').map((x) => ware(me, x, 'av-ware')).join('')) +
