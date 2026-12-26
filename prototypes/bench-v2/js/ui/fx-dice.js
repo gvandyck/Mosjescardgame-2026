@@ -1,6 +1,7 @@
 /* Bench v2: a dice throw you can follow (Gandalf, 26 Dec 2026: "animation/effect for dice throws, easy to follow").
    Every roll in the log carries what lies on the table (E.rollOf, react.js). The dice are the colour of who throws them, big and
-   in the middle: "4+ hits" while they roll, then one by one a hit lights up and a miss goes dark, and the words count along.
+   in view: "4+ hits" first, then one by one each die drops, a hit lights up or a miss goes dark, and the words count along.
+   He picked this ("2. One by one") from three moving versions; the others threw all dice at once and spun them like a slot machine.
    Rolling 1 die again (DJ 80/20, Lucky Cóin): the other dice lie still. A tap skips.
    The board keeps its old tiles until the dice lie still (UI.fxDiceWait), so the HP never tells the result early.
    Look and motion: css/fx-dice.css. UI.diceLine: the same dice, small, in the pop-up's line. */
@@ -55,23 +56,20 @@
     if (m.kind === 'dice' && !more) ctx.end = UI.fxDiceShow;
   };
 
-  UI.diceStyle = 1;
   UI.fxPlayer('dice', (m, fx) => {
-    const r = m.roll, T = fx.ms('dice'), n = r.dice.length, S = UI.diceStyle;
+    const r = m.roll, T = fx.ms('dice'), n = r.dice.length;
+    const roll = n > 3 ? .5 : .62, step = roll + .08;   // one falls, shows hit or miss, then the next; five dice go a little faster
     const mine = r.p === UI.st.viewer;
     const thrown = (i) => i >= r.from && i < r.to;
-    const turns = r.to - r.from;
     let k = -1;
     const show = [];
     const html = r.dice.map((v, i) => {
       const t = TURN[v];
       if (thrown(i)) k++;
-      const at = S === 1 ? k * .08 : S === 2 ? k * .7 : 0, roll = S === 1 ? 1 : S === 2 ? .62 : .75 + k * .4;
-      const lit = S === 1 ? 1.15 + k * .3 : at + roll;
+      const at = k * step, lit = at + roll;
       if (thrown(i)) show.push(lit);
-      const side = (i - (n - 1) / 2);
       return '<div class="die3 ' + (thrown(i) ? 'go ' : '') + (r.hits[i] ? 'hit' : 'miss') + '" style="--at:' + at.toFixed(2) + ';--roll:' + roll.toFixed(2) + ';--lit:' + (thrown(i) ? lit.toFixed(2) : 0) +
-        ';--rx:' + t[0] + 'deg;--ry:' + t[1] + 'deg;--side:' + side + ';--rz:' + [(-5), 4, -3, 6, -4][i % 5] + 'deg">' +
+        ';--rx:' + t[0] + 'deg;--ry:' + t[1] + 'deg;--rz:' + [(-5), 4, -3, 6, -4][i % 5] + 'deg">' +
         '<b class="shade"></b><div class="fly"><div class="rest"><div class="cube">' + CUBE + '</div></div></div></div>';
     }).join('');
     const end = Math.max.apply(null, show);
@@ -81,10 +79,7 @@
     const steps = [{ at: 0, t: r.need + '+ hits' }];
     show.forEach((at, j) => { if (r.hits[r.from + j]) hits++; steps.push({ at, t: word(hits), on: hits > 0 }); });
     const words = steps.map((s, i) => '<span class="' + (i === 0 ? 'rule' : s.on ? 'on' : '') + '" style="--in:' + s.at.toFixed(2) + ';--out:' + (steps[i + 1] ? steps[i + 1].at.toFixed(2) : 99) + '">' + s.t + '</span>').join('');
-    const el = fx.add('fx-dice s' + S + ' ' + (mine ? 'you' : 'them') + (n > 3 ? ' many' : '') + (UI.isDesk && UI.isDesk() ? ' side' : ''), '<div class="dtable">' + html + '</div><div class="dwords">' + words + '</div>');
-    const from = fx.rect(fx.app && fx.app.querySelector(mine ? '.dact.you, .zone.you .activeRow' : '.dact.them, .zone.them .activeRow'));
-    const to = fx.rect(el.querySelector('.dtable'));
-    if (from && from.width) fx.vars(el, { '--fx': Math.round(from.left + from.width / 2 - to.left - to.width / 2) + 'px', '--fy': Math.round(from.top + from.height / 2 - to.top - to.height / 2) + 'px' });
+    const el = fx.add('fx-dice ' + (mine ? 'you' : 'them') + (n > 3 ? ' many' : '') + (UI.isDesk && UI.isDesk() ? ' side' : ''), '<div class="dtable">' + html + '</div><div class="dwords">' + words + '</div>');
     fx.vars(el, { '--end': (end + .85).toFixed(2) });
     fx.block(true);
     show.forEach((at, j) => { if (r.hits[r.from + j]) fx.after(at * T, () => fx.buzz([20])); });

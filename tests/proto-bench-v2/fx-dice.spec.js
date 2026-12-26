@@ -44,6 +44,9 @@ function suite(name) {
     await expect(page.locator('#fx .die3.hit')).toHaveCount(1);
     expect(await words(page)).toEqual(['4+ hits', '1 hit', '1 hit', '1 hit']);
     expect(await hp(page)).toBe(before);
+    /* One by one (Gandalf's pick): a die starts only when the one before shows hit or miss. */
+    const at = await page.locator('#fx .die3').evaluateAll((d) => d.map((e) => [+e.style.getPropertyValue('--at'), +e.style.getPropertyValue('--lit')]));
+    [1, 2].forEach((i) => expect(at[i][0]).toBeGreaterThanOrEqual(at[i - 1][1]));
     /* Lying still: each die shows its number to the front, and all of it is on the screen. */
     const r = await page.evaluate(() => {
       document.getAnimations().filter((a) => a.effect.target.closest('#fx')).forEach((a) => { a.pause(); a.currentTime = 2200; });
@@ -94,7 +97,7 @@ function suite(name) {
     await expect(page.locator('#fx .die3')).toHaveCount(5);
     const w = await page.locator('#fx .dtable').evaluate((e) => { const b = e.getBoundingClientRect(); return [b.left, innerWidth - b.right]; });
     expect(Math.min(...w)).toBeGreaterThan(8);
-    if (process.env.SHOT_DIR) { await page.evaluate(() => document.getAnimations().forEach((a) => { if (a.effect.target.closest('#fx')) { a.pause(); a.currentTime = 2750; } })); await page.screenshot({ path: process.env.SHOT_DIR + '/' + name + '-combo.png' }); }
+    if (process.env.SHOT_DIR) { await page.evaluate(() => document.getAnimations().forEach((a) => { if (a.effect.target.closest('#fx')) { a.pause(); a.currentTime = 3050; } })); await page.screenshot({ path: process.env.SHOT_DIR + '/' + name + '-combo.png' }); }
   });
 
   test('Larry at the start of their turn: red dice, after THEIR TURN, and the HP waits', async ({ page }) => {
