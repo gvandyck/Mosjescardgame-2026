@@ -1,4 +1,4 @@
-// Bench v2: the 12 profile pictures (Midjourney set, 8 Dec; 2 cats, 19 Dec) are all in the shop at 50.000, can be bought and worn,
+// Bench v2: the 19 profile pictures (Midjourney set, 8 Dec; 2 cats, 19 Dec; Bowie and Vianna, 26 Dec) are all in the shop at 50.000, can be bought and worn,
 // have a small web picture each. What the rules allow: flex-rules-sync.test.ts.
 import { describe, it, expect, beforeEach } from 'vitest';
 import fs from 'node:fs';
@@ -9,14 +9,16 @@ import { load, player } from './flex-load.mjs';
 const NOW = Date.UTC(2026, 11, 9, 12), MAX = { level: 99, now: NOW };
 const NAMES: Record<string, string> = { desert: 'Desert', jungle: 'Jungle', water: 'Water', cave: 'Cave', fire: 'Fire',
   lava: 'Lava', snow: 'Snow', swirl: 'Swirl', burst: 'Burst', stormey: 'Stormey',
-  chagrijn: 'Chagrijn', bliksem: 'Bliksem' };
+  chagrijn: 'Chagrijn', bliksem: 'Bliksem',
+  'bowie-scar': 'Bowie, battle scar', 'bowie-torn-ear': 'Bowie, torn ear', 'bowie-meow': 'Bowie, meow', 'bowie-high-five': 'Bowie, high five',
+  'bowie-sofa': 'Bowie, sofa', vianna: 'Vianna poes', 'vianna-close': 'Vianna poes, close' };
 const IDS = Object.keys(NAMES).map((k) => 'pic-' + k);
 const BENCH = path.resolve(__dirname, '../../prototypes/bench-v2');
 let g: any, log: any[], S: any;
 beforeEach(() => { ({ g, log } = load()); S = g.MosjesFlexShop; });
 
 describe('profile pictures', () => {
-  it('the shop sells exactly these 12, each at 50.000 with a short plain name', () => {
+  it('the shop sells exactly these 19, each at 50.000 with a short plain name', () => {
     const pics = S.items('pic').filter((x: any) => !x.drop);
     expect(pics.map((x: any) => x.id).sort()).toEqual([...IDS].sort());
     pics.forEach((x: any) => {

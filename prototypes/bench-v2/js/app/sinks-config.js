@@ -164,6 +164,14 @@
         'pic-stormey': pic('Stormey', { price: 50000 }),
         'pic-chagrijn': pic('Chagrijn', { price: 50000 }),   // grumpy tabby cats (Gandalf, 19 Dec)
         'pic-bliksem': pic('Bliksem', { price: 50000 }),
+        /* Gandalf, 26 Dec: Bowie, and Vianna poes (Cless's cat). */
+        'pic-bowie-scar': pic('Bowie, battle scar', { price: 50000 }),
+        'pic-bowie-torn-ear': pic('Bowie, torn ear', { price: 50000 }),
+        'pic-bowie-meow': pic('Bowie, meow', { price: 50000 }),
+        'pic-bowie-high-five': pic('Bowie, high five', { price: 50000 }),
+        'pic-bowie-sofa': pic('Bowie, sofa', { price: 50000 }),
+        'pic-vianna': pic('Vianna poes', { price: 50000 }),
+        'pic-vianna-close': pic('Vianna poes, close', { price: 50000 }),
 
         /* Gandalf, 8 Dec: the weekly foils are frames around your own picture, not pictures of their own. */
         'frame-holo': frame('Holo', 'holo'),

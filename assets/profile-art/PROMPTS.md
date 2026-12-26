@@ -62,6 +62,14 @@ Described in words from Gandalf's photo of Stormey. The photo was not uploaded.
 
     90s neon anime illustration, close-up portrait of a chunky grey-brown tabby cat with black stripes, white chest and white muzzle, pale green eyes half closed in an unimpressed side glance, ears flattened out sideways, tiny pink tongue tip sticking out, head fills the frame, bright teal background with yellow storm lightning, retro anime cel shading, bold clean ink outlines, grainy retro print texture --no text, letters, numbers, logos, people, border, frame
 
+## Cats, 26 Dec 2026
+
+Bowie (`bowie-*.png`) and Vianna poes (`vianna*.png`), made on Perchance (style Neon Vintage Anime, Square), picked by Gandalf.
+Described in words from their photos; the photos were not uploaded. About 400 x 400, taken from the screen.
+
+- Bowie: light ginger cat, pale peach and cream fur with soft orange stripes, cream white muzzle, pink nose. In `scar` and `torn-ear` a bite is missing from one ear.
+- Vianna: calico cat, black fur between the ears, white stripe down the nose, white chest, one dark vertical scar over the eye on the left side of the picture.
+
 ## For whoever puts them in the game
 
 - The files are about 2 MB each. Make small copies (about 256 px) before they ship.
