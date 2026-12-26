@@ -10,10 +10,3 @@ describe('Roast-boekje: 2 random cards', () => {
     expect(E.def('roast-boekje').text).toBe('Play only with a Binti in play. Your opponent discards 2 random cards from their hand.');
   });
 });
-describe('Binti Brandt: 40, and 20 on de Bank', () => {
-  it('hits both', () => {
-    const s = attack(board({ active: mos('binti-sharp-tongue', ['C', 'C']) }, { active: mos('ming-natural'), bench: [mos('jeffrey-strongman')] }), 0);
-    expect([s.players[1].active.damage, s.players[1].bench[0].damage]).toEqual([40, 20]);
-    expect(E.def('binti-sharp-tongue').attacks[0].text).toBe("Also put 20 damage on one of your opponent's Mosjes on de Bank.");
-  });
-});

@@ -65,6 +65,7 @@
   /* A tool went onto a Mosje (played, Sleuteltje Bijmaken). */
   E.toolAttached = function (s, p, m, tool) {
     if (tool.id === 'jeffreys-plates') m.platesOn = s.turn;
+    if (tool.id === 'tezloezoe') for (let i = 0; i < 2 && s.players[p].discard.some(E.FX.isBasic); i++) E.FX.energyBack(s, p, m, 'Tezloezoe');   // 25 Dec 2026: was 1 every turn
     if (tool.id === 'malibu-cola') { tool.left = E.SUB_TURNS; delete tool.onTurn; }   // 19 Dec 2026: works during your next 3 turns
     if (E.placeIs(s, 'pre-order-market') && E.isFriend(m, ['Coert'])) draws(s, p, 1, 'Pre-order Market');
   };
@@ -75,13 +76,14 @@
     if (n && m.betaOn !== s.turn) { m.betaOn = s.turn; draws(s, p, n, "Youri's Beta"); }   // once per turn: Circuit Zandvoort switches as often as you like
   };
 
-  /* Start of a turn: Perron. End of your turn: Knijpkat. */
+  /* Start of a turn: Perron. End of your turn: Knijpkat, Señor West's Sombrero. */
   E.startOfTurnSets = function (s, p) {
     const a = s.players[p].active;
     if (E.placeIs(s, 'perron') && a) { const h = E.heal(a, 30); if (h) E.log(s, 'Perron: ' + E.nm(a) + ' heals ' + h + '.', { p }); }
   };
   E.endOfTurnSets = function (s, p) {
     E.mosjesOf(s.players[p]).forEach((m) => {
+      for (let i = 0; i < has(m, 'senor-wests-sombrero') && E.isFriend(m, ['West']); i++) { const h = E.heal(m, 20); if (h) E.log(s, 'Señor West’s Sombrero: ' + E.nm(m) + ' heals ' + h + '.', { p }); }
       for (let i = 0; i < has(m, 'knijpkat') && E.isFriend(m, ['Michelle']); i++) { const h = E.heal(m, 30); if (h) E.log(s, 'Knijpkat: ' + E.nm(m) + ' heals ' + h + '.', { p }); }
     });
   };

@@ -4,25 +4,23 @@
 (function (B, E) {
   'use strict';
   const hpLeft = (m) => E.hpLeft(m);
-  const isMosje = (c) => E.def(c).kind === 'mosje', isEnergy = (c) => E.def(c).kind === 'energy';
   const top = (list, fn) => list.reduce((best, x) => (best === undefined || fn(x) > fn(best) ? x : best), undefined);   // first one wins a tie
   B.top = top;
 
   /* ---- What an attack is worth ---- */
   /* On top of its damage: a guess for attacks that draw, search or do something else. */
   const EXTRA = { 'Scroll Gokken': 15, 'Grinden': 10, 'Bluf': 5,
-    'Op Slot': 10, 'Overhoren': 12, 'Pakje Openen': 14 };
+    'Op Slot': 10, 'Overhoren': 12, 'Aloha Tech Support': 15 };
   const SELF = { 'Charge!': 10, 'Tot De Ochtend': 10 };
   const COSTLY = ['Vol Gas', 'Lichten Uit', 'Hoogste Level', 'Bossen'];   // these discard 1 Energy
   const FACT = [1, 1, 2, 6, 24, 120];
   /* The chance that 1 die is a hit, with Shady Dice (a 3 counts as a 4). */
   const hitChance = (s, p, need) => Math.min(1, (7 - need + (need === 4 && E.shadyDice(s, p) ? 1 : 0)) / 6);
-  /* The chance of exactly h hits, for h = 0..n. Full Combo rolls on until a miss; God Pack turns over cards (the share in your own list). */
+  /* The chance of exactly h hits, for h = 0..n. Full Combo rolls on until a miss. */
   function hitChances(s, p, m, atk) {
-    const d = E.diceOf(m, atk), pl = s.players[p];
+    const d = E.diceOf(m, atk);
     if (d.combo) { const g = hitChance(s, p, 4); return [0, 1, 2, 3, 4, 5].map((h) => Math.pow(g, h) * (h < 5 ? 1 - g : 1)); }
-    let q = hitChance(s, p, d.need);
-    if (d.reveal) q = pl.deck.filter((c) => isMosje(c) || (isEnergy(c) && E.def(c).energy === 'special')).length / Math.max(1, pl.deck.length);
+    const q = hitChance(s, p, d.need);
     const out = Array(d.n + 1).fill(0), six = E.sixes(s, m, d);   // six: dice that count as a 6 (Draaitafels, Dubbele Dosis)
     out.forEach((_, h) => { out[Math.min(d.n, h + six)] += FACT[d.n] / FACT[h] / FACT[d.n - h] * Math.pow(q, h) * Math.pow(1 - q, d.n - h); });
     return out;
@@ -68,11 +66,10 @@
   function worth(s, p, m, index) {
     const pl = s.players[p], opp = s.players[E.other(p)], atk = E.def(m).attacks[index], o = outlook(s, p, m, opp.active, index);
     let v = o.dmg + KO * o.ko + (EXTRA[E.attackKey(E.def(m), atk)] || 0);
-    if (E.BENCH_HIT[atk.name] && opp.bench.length && !E.placeIs(s, 'zo-is-natuur')) {
+    if (E.BENCH_HIT[atk.name] && opp.bench.some((b) => !E.bankSafe(s, b, p))) {
       const n = E.BENCH_HIT[atk.name](s, p);
       v += n + (opp.bench.some((b) => hpLeft(b) <= n) ? KO : 0);
     }
-    if (atk.name === '¡Olé!') v += oleSaves(s, p, m);
     if (COSTLY.indexOf(atk.name) >= 0 && !E.keepsEnergy(m)) v -= 8;
     if (SELF[atk.name]) v -= hpLeft(m) <= SELF[atk.name] ? 150 : 5;   // never Knock Out your own Mosje for a hit
     return v;

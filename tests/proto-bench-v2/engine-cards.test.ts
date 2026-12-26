@@ -7,8 +7,8 @@ import vm from 'node:vm';
 
 const ROOT = path.resolve(__dirname, '../../prototypes/bench-v2');
 const FILES = ['js/deck.js', 'js/engine/core.js', 'js/engine/effects-lib.js', 'js/engine/setup.js', 'js/engine/costs.js', 'js/engine/damage.js',
-  'js/engine/legal.js', 'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/attack-2.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js', 'js/engine/piecies-3.js', 'js/engine/piecies-4.js', 'js/engine/substance-ticks.js', 'js/engine/sets.js', 'js/engine/sets-snelle.js', 'js/engine/sets-attacks.js', 'js/engine/sets-piecies.js', 'js/engine/sets-abilities.js', 'js/engine/mosje-abilities.js',
-  'js/engine/effects.js', 'js/bot-value.js', 'js/bot-boosts.js', 'js/bot-tools.js', 'js/bot.js', 'js/bot-answers.js', 'js/bot-piecies.js'];
+  'js/engine/legal.js', 'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/attack-2.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js', 'js/engine/piecies-3.js', 'js/engine/piecies-4.js', 'js/engine/substance-ticks.js', 'js/engine/sets.js', 'js/engine/sets-snelle.js', 'js/engine/sets-attacks.js', 'js/engine/sets-piecies.js', 'js/engine/sets-abilities.js', 'js/engine/mosje-abilities.js', 'js/engine/bank-abilities.js',
+  'js/engine/effects.js', 'js/bot-value.js', 'js/bot-boosts.js', 'js/bot-bank.js', 'js/bot-tools.js', 'js/bot.js', 'js/bot-answers.js', 'js/bot-piecies.js'];
 const ctx: any = vm.createContext({ console, Date, Math, JSON });
 ctx.globalThis = ctx;
 FILES.forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
@@ -71,31 +71,6 @@ describe('New Mosjes', () => {
     expect(t.players[0].active.energy).toHaveLength(2);
     expect(E.attackInfo(t, 0)[1].ok).toBe(false);   // 2 Energy left: not enough
     expect(E.attackInfo(t, 0)[0].ok).toBe(true);   // Prikje still works
-  });
-  it('Parkour West: Muurtje Over switches; Over Alle Daken on a 4+ blocks the next attack', () => {
-    let s = board({ active: mos('parkour-west', ['P', 'P']), bench: [mos('alyssa-bulldozer')] }, { active: mos('jeffrey-strongman', ['P']) });
-    const s1 = attack(s, 0);
-    expect(s1.players[0].active.id).toBe('alyssa-bulldozer');
-    s = withDice([5], () => attack(s, 1));
-    expect(s.players[0].active.shieldOn).toBe(4);
-    s = E.apply(s, { type: 'attack', index: 0 });
-    expect(s.players[0].active.damage).toBe(0);
-  });
-  it('FPS Coert: Headshot puts 30 on a Benched Mosje; Zo is Natuur stops it', () => {
-    const b = () => board({ active: mos('fps-coert', ['D', 'D']) }, { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner')] });
-    expect(attack(b(), 0).players[1].bench[0].damage).toBe(30);
-    expect(attack(b(), 0).players[1].active.damage).toBe(20);
-    const z = b(); z.place = { uid: 'z', id: 'zo-is-natuur', owner: 1 };
-    expect(attack(z, 0).players[1].bench[0].damage).toBe(0);
-  });
-  it('Binti: Binti Brandt does 40 and puts exactly 20 on a Benched Mosje, which counts for a later Knock Out', () => {
-    const s = attack(board({ active: mos('binti-sharp-tongue', ['C', 'C']) }, { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner', [], 40)] }), 0);
-    expect(s.players[1].active.damage).toBe(60);   // 40 + 20 weakness
-    expect(s.players[1].bench[0].damage).toBe(60);   // 40 + 20 of 70 HP
-    expect(E.hpLeft(s.players[1].bench[0])).toBe(10);
-    const k = attack(board({ active: mos('binti-sharp-tongue', ['C', 'C']) }, { active: mos('jeffrey-strongman'), bench: [mos('youri-speedrunner', [], 50)] }), 0);
-    expect(k.players[1].bench).toHaveLength(0);   // 50 + 20 = 70: Knocked Out
-    expect(k.players[0].ko).toHaveLength(1);
   });
   it('Cless, The Grinder: Hoogste Level 90; Jeffrey, The Maple: Bossen 80; both discard 1 Energy from themselves (20 Dec)', () => {
     const c = attack(board({ active: mos('cless-grinder', ['D', 'D', 'D']) }, { active: mos('jeffrey-strongman') }), 1);
@@ -205,9 +180,9 @@ describe('New Energy and Places', () => {
   });
   it("#Woonkamer / Het Podium +30 by type (18 Dec: was +10); Ronnie's Kitchen +30 healing (18 Dec); Dooie Boel: no Snelle", () => {
     const w = board({ active: mos('coert-tech-savant', ['D', 'D']) }, { active: mos('binti-sharp-tongue') }, { place: { uid: 'w', id: 'woonkamer', owner: 0 } });
-    expect(E.attackInfo(w, 0)[0].calc.total).toBe(50 + 30 + 20);   // Aloha 50 (balance 2 Dec)
+    expect(E.attackInfo(w, 0)[0].calc.total).toBe(20 + 30 + 20);   // Aloha 20 (25 Dec)
     const pd = board({ active: mos('binti-sharp-tongue', ['C', 'C']) }, { active: mos('jeffrey-strongman') }, { place: { uid: 'h', id: 'het-podium', owner: 0 } });
-    expect(E.attackInfo(pd, 0)[0].calc.total).toBe(40 + 30 + 20);   // Binti Brandt 40 (balance 2 Dec)
+    expect(E.attackInfo(pd, 0)[0].calc.total).toBe(40 + 30 + 20);   // Scherpe Tong 40
     let k = board({ active: mos('binti-sharp-tongue', [], 90), hand: ['kannetje-melk'] }, { active: mos('jeffrey-strongman') }, { place: { uid: 'k', id: 'ronnies-kitchen', owner: 0 } });
     k = E.apply(k, { type: 'attach', uid: hand(k, 0, 'kannetje-melk'), target: k.players[0].active.uid });
     expect(k.players[0].active.damage).toBe(30);

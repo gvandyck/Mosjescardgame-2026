@@ -6,7 +6,7 @@
   'use strict';
   const FX = E.FX = {};
   const log = (s, p, text) => E.log(s, text, { p });
-  const isBasic = (c) => E.def(c).kind === 'energy' && E.def(c).energy === 'basic';
+  const isBasic = FX.isBasic = (c) => E.def(c).kind === 'energy' && E.def(c).energy === 'basic';
   const pull = (list, uid) => list.splice(list.findIndex((c) => c.uid === uid), 1)[0];
 
   /* DRAW */
@@ -143,17 +143,26 @@
     });
   };
 
-  /* SCRY: look at the top n cards, 1 into your hand, the rest on the bottom (in the same order). topPick asks (kind: the
-     question's name; false = an empty deck), topTake does it with the answer. They don't see which card. */
-  FX.topPick = function (s, p, n, kind) {
-    const top = s.players[p].deck.slice(0, n).map((c) => c.uid);
-    if (top.length) E.ask(s, p, kind, { options: top, from: 'deck' });
-    return top.length > 0;
-  };
-  FX.topTake = function (s, p, n, uid, from) {
-    const pl = s.players[p], top = pl.deck.splice(0, n);
-    pl.hand.push(pull(top, uid));
+  /* SCRY: look at the top o.look cards, o.take of them into your hand, the rest on the bottom (in the same order). kind: the
+     question's name. They don't see which cards. */
+  FX.topPicks = function (s, p, f, o, kind, from) {
+    const pl = s.players[p];
+    if (f.top) f.took.push(f.choice); else { f.top = pl.deck.slice(0, o.look).map((c) => c.uid); f.took = []; }
+    const left = f.top.filter((u) => f.took.indexOf(u) < 0);
+    if (f.took.length < o.take && left.length) { E.ask(s, p, kind + (f.took.length ? '2' : ''), { options: left, from: 'deck' }); return true; }
+    const top = pl.deck.splice(0, f.top.length);
+    f.took.forEach((u) => pl.hand.push(pull(top, u)));
     pl.deck.push.apply(pl.deck, top);
-    log(s, p, from + ': ' + pl.name + ' puts 1 of the top ' + (top.length + 1) + ' cards into the hand, the rest on the bottom.');
+    log(s, p, from + ': ' + pl.name + ' puts ' + f.took.length + ' of the top ' + f.top.length + ' cards into the hand, the rest on the bottom.');
+    return false;
+  };
+
+  /* DAMAGE_UP_PER: show the top 3 cards, a hit for each Mosje or Special Energy, then they go to the bottom. Returns the hits. */
+  FX.isPull = (c) => E.def(c).kind === 'mosje' || (E.def(c).kind === 'energy' && E.def(c).energy === 'special');
+  FX.showTop = function (s, p, n, per, from) {
+    const pl = s.players[p], top = pl.deck.splice(0, n), hits = top.filter(FX.isPull).length;
+    pl.deck.push.apply(pl.deck, top);
+    E.log(s, from + ' shows ' + top.map(E.full).join(' · ') + ': ' + hits + '× +' + per + '. They go to the bottom of the deck.', { p, big: true });
+    return hits;
   };
 })(globalThis.MosjesEngine = globalThis.MosjesEngine || {});

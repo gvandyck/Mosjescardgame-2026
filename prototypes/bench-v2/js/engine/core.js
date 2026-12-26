@@ -101,7 +101,15 @@
   E.handsOffMos = (s, m) => s.players.some((pl) => E.handsOff(s, pl) && E.mosjesOf(pl).indexOf(m) >= 0);
   /* Damage that lands at the end of the turn (Sloepoe, Blikje Monsteros). */
   E.laterDamage = (m, n, from) => { m.endFrom = m.endDamage ? m.endFrom + ' + ' + from : from; m.endDamage = (m.endDamage || 0) + n; };
-  /* Put damage on a Mosje (not an attack). Zo is Natuur: none on Benched Mosjes. Returns the damage put on. */
+  /* Can player p put no damage on Mosje m because it is on de Bank? → the card that says so: Zo is Natuur, or its owner's Active is
+     Ronald, Dr. Phil-osoof (25 Dec 2026: only against the opponent; your own cards still hurt your own Bank). */
+  E.bankSafe = function (s, m, p) {
+    if (!E.onBench(s, m)) return '';
+    if (E.placeIs(s, 'zo-is-natuur')) return 'Zo is Natuur';
+    const o = s.players[E.other(p)];
+    return o.active && o.active.id === 'ronald-dr-phill-osoof' && o.bench.indexOf(m) >= 0 ? E.full(o.active) : '';
+  };
+  /* Put damage on a Mosje (not an attack), by a card of player p. Returns the damage put on. */
   E.putDamage = function (s, m, n, p) {
     if (E.handsOffMos(s, m)) {
       E.log(s, 'Afblijven!: no damage on ' + E.nm(m) + '.', { p });
@@ -111,8 +119,9 @@
       E.log(s, 'Toploader: no damage on ' + E.nm(m) + ' from their Piecies.', { p });
       return 0;
     }
-    if (E.onBench(s, m) && E.placeIs(s, 'zo-is-natuur')) {
-      E.log(s, 'Zo is Natuur: no damage on ' + E.nm(m) + ' (de Bank).', { p });
+    const safe = E.bankSafe(s, m, p);
+    if (safe) {
+      E.log(s, safe + ': no damage on ' + E.nm(m) + ' (de Bank).', { p });
       return 0;
     }
     m.damage += n;

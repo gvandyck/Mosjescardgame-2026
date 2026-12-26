@@ -74,6 +74,7 @@
       if (!ab.ok) continue;
       if (ab.id === 'youri-speedrunner' && pl.deck.length > 6) return { type: 'ability', uid: ab.uid };
       if (ab.key === 'place-from-deck') { const pay = B.placeFetch(s, p, ab); if (pay) return { type: 'ability', uid: ab.uid, key: ab.key, pay }; continue; }
+      if (B.BANK[ab.key]) { const a = B.bankMove(s, p, ab, att); if (a) return a; continue; }
       if (ab.key && B.useAbility(s, p, ab)) return { type: 'ability', uid: ab.uid, key: ab.key };
       if (ab.id === 'tuk-healing-spirit') return { type: 'ability', uid: ab.uid, target: top(ab.targets, (u) => E.findMos(s, u).mos.damage) };
     }
@@ -96,7 +97,7 @@
     const opp = s.players[E.other(p)], pl = s.players[p];
     const a = { type: 'attack', index: x.index };
     if (x.needs === 'oppBench' && opp.bench.length) a.target = top(opp.bench, (m) => -hpLeft(m)).uid;
-    if (x.needs === 'ownBench' && pl.bench.length) a.target = top(pl.bench, (m) => (x.atk.name === 'Muurtje Over' ? B.asActive(s, p, m) : hpLeft(m))).uid;
+    if (x.needs === 'ownBench' && pl.bench.length) a.target = top(pl.bench, (m) => (B.wantsPay(s, p, m) ? 200 : 0) + hpLeft(m)).uid;
     if (x.needs === 'ownAny') a.target = E.mostHurtFirst(pl)[0].uid;
     return a;
   }
@@ -105,9 +106,9 @@
   /* 9 Dec set buttons (sets-abilities.js): when the bot presses them. */
   B.useAbility = function (s, p, ab) {
     const pl = s.players[p];
-    if (['dancepad', 'dikke-beat-maken', 'checklist'].indexOf(ab.key) >= 0) return pl.deck.length > 6;
+    if (['dancepad', 'dikke-beat-maken'].indexOf(ab.key) >= 0) return pl.deck.length > 6;
     if (ab.key === 'cless-teacher' || ab.key === 'punto-banco') return pl.hand.length >= 4 && pl.deck.length > 6;
-    return true;   // Tezloezoe, Lucky Pull, Homeschool: free
+    return true;   // Homeschool: free
   };
   /* What a Place does for one player, in damage. */
   function placeFor(s, pl, id) {

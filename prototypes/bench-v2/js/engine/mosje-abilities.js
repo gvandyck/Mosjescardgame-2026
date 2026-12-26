@@ -1,5 +1,6 @@
 /* Bench v2 engine: "Once during your turn" abilities printed on a Mosje (24 Dec 2026, the kits). E.mosjeAbility(id, a) adds one:
-   a = { key, name (on the button), why(s, p, m) → why it is off, or '', pay (Energy from this Mosje that it costs), run(s, p, m, f), after(s, p, m, f) }.
+   a = { key, name (on the button), why(s, p, m) → why it is off, or '', pay (Energy from this Mosje that it costs), targets(s, p) → the uids it can go on
+   (the action has the pick as target; prompt = the question), run(s, p, m, f, target), after(s, p, m, f) }.
    run and after return true while they wait for a choice or dice; the answer comes to after (f.choice, f.dice).
    The button itself: sets-abilities.js (E.moreAbilities). Loads after it. What an ability does: effects-lib.js. */
 (function (E) {
@@ -12,7 +13,8 @@
       const m = E.findMos(s, info.uid).mos, f = { kind: 'ability', stage: 'chosen', p, key: a.key, card: { uid: m.uid, id: m.id } };
       m.abilityOn = s.turn;
       s.flow = f;
-      if (!a.run(s, p, m, f)) s.flow = null;
+      const ts = a.targets ? a.targets(s, p) : [], t = ts.indexOf(act && act.target) >= 0 ? act.target : ts[0];
+      if (!a.run(s, p, m, f, t)) { s.flow = null; E.checkKOs(s); }
     };
     E.ABILITY_AFTER[a.key] = function (s, f) { if (a.after(s, f.p, E.findMos(s, f.card.uid).mos, f)) f.stage = 'chosen'; };
   };
@@ -34,8 +36,6 @@
     after(s, p, m, f) { if (E.hits(f)) E.FX.draw(s, p, 1, 'Dikke Beat Maken'); }
   });
 
-  /* Flightsim Coert: draw 1 (DRAW). Was his attack "Draw 2" until 24 Dec 2026. */
-  E.mosjeAbility('flightsim-coert', { key: 'checklist', name: 'Checklist', why: emptyDeck, run: (s, p) => E.FX.draw(s, p, 1, 'Checklist') });
 
   /* Ronald, The Master Chef: a Ronald Kip or Kannetje Melk to your hand (TUTOR). Until 24 Dec 2026 an attack that attached it. */
   const prep = { from: 'Even Prepjes', what: 'Ronald Kip or Kannetje Melk', kind: 'even-prepjes', test: (c) => ['ronald-kip', 'kannetje-melk'].indexOf(c.id) >= 0 };
@@ -52,13 +52,6 @@
     key: 'stepchart', name: 'Stepchart',
     why: (s, p) => (s.players[p].deck.length > 1 ? '' : 'Not enough cards in your deck'),
     run: steps, after: steps
-  });
-
-  /* Martin, Señor West: 20 damage off while he is on de Bank (HEAL). Was his attack until 24 Dec 2026. */
-  E.mosjeAbility('martin-senor-west', {
-    key: 'siesta', name: 'Siësta',
-    why: (s, p, m) => (m === s.players[p].active ? 'Only on de Bank' : m.damage ? '' : 'Martin has no damage'),
-    run(s, p, m) { E.log(s, 'Siësta: ' + E.nm(m) + ' heals ' + E.heal(m, 20) + '.', { p }); }
   });
 
   /* Gandoe, The Cloude Wizard: a Place from your deck, played over the one in play (TUTOR, PLACE_REPLACE; Gandalf, 24 Dec 2026).

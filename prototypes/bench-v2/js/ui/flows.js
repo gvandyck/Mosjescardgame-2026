@@ -81,13 +81,16 @@
     const s = UI.st.g, v = UI.st.viewer, list = E.abilities(s, v);
     const ab = list.find((x) => x.uid === uid && (!key || x.key === key)) || list[0];
     if (!ab || !ab.ok) { UI.toast(ab ? ab.reason : 'No ability'); return; }
-    const press = (pay) => UI.dispatch(Object.assign({ type: 'ability', uid: ab.uid }, ab.key ? { key: ab.key } : {}, pay ? { pay } : {}));
-    if (ab.pay) return F.pay(ab.short, ab.pay.n, ab.pay.scope, press);   // Gandoe, The Cloude Wizard
+    const press = (pay, target) => UI.dispatch(Object.assign({ type: 'ability', uid: ab.uid }, ab.key ? { key: ab.key } : {}, pay ? { pay } : {}, target ? { target } : {}));
+    if (ab.key) {   // a target (Binti Brandt; no question when there is only one), then the Energy
+      const pay = (target) => { const go = (uids) => press(uids, target); if (ab.pay) F.pay(ab.short, ab.pay.n, ab.pay.scope, go); else go(); };
+      return ab.targets && ab.targets.length > 1 ? F.pick(ab.prompt, ab.targets, pay) : pay(ab.targets && ab.targets[0]);
+    }
     if (!ab.targets) return press();
     F.pick('Kattenknuffel: who heals?', ab.targets, (t) => UI.dispatch({ type: 'ability', uid: ab.uid, target: t }));
   };
 
-  const BENCH_PROMPT = { 'Aloha Tech Support': 'pick a Mosje on de Bank for the Energy', 'Muurtje Over': 'who switches in?' };
+  const BENCH_PROMPT = { 'Aloha Tech Support': 'pick a Mosje on de Bank for the Energy' };
   F.attack = function (index) {
     const s = UI.st.g, v = UI.st.viewer, x = E.attackInfo(s, v)[index];
     if (!x || !x.ok) { UI.toast(x ? x.reason : 'No attack'); return; }

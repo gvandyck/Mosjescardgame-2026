@@ -5,8 +5,8 @@
   /* Attacks that roll dice: n dice, a hit is need+. per = damage per hit (Hocus Pocus, Stepchart) on top of base. */
   E.ATTACK_DICE = {
     'Hocus Pocus': { n: 3, need: 4, per: 30 }, 'Stepchart': { n: 3, need: 4, per: 30 },
-    'Full Combo': { combo: 5, n: 5, need: 4, per: 20, base: 20 }, 'Over Alle Daken': { n: 1, need: 4 }, 'Dubbel of Niks': { n: 1, need: 4, double: 2 }, 'Scroll Gokken': { n: 1, need: 4 },
-    'Wild Card': { n: 3, need: 4, per: 30 }, 'God Pack': { n: 3, need: 4, per: 30, base: 20, reveal: true },   // God Pack: shows cards, no dice (sets-attacks.js)
+    'Full Combo': { combo: 5, n: 5, need: 4, per: 20, base: 20 }, 'Dubbel of Niks': { n: 1, need: 4, double: 2 }, 'Scroll Gokken': { n: 1, need: 4 },
+    'Wild Card': { n: 3, need: 4, per: 30 },
     'Drop de Beat': { n: 3, need: 4, atLeast: 2, big: 90, small: 10 }   // DJ 80/20 (Gandalf 19 Dec 2026): 2+ hits = 90, otherwise 10
   };
   E.attackKey = (d, atk) => atk.name;   // no two attacks share a name now (the two Stepcharts did until 24 Dec 2026)
@@ -14,7 +14,7 @@
   /* DIE_SET: how many dice of this attack count as a 6 (the lowest ones). Dubbele Dosis: all of them. Draaitafels on a Gandoe: 1.
      Full Combo stops at a miss, so not there. */
   E.sixes = function (s, att, dice) {
-    if (!dice || dice.combo || dice.reveal) return 0;
+    if (!dice || dice.combo) return 0;
     const owner = E.findMos(s, att.uid);
     if (owner && s.players[owner.p].dosisOn === s.turn) return dice.n;
     return att.tools.some((t) => t.id === 'draaitafels') && E.isFriend(att, ['Gandoe']) ? 1 : 0;
@@ -27,12 +27,10 @@
   E.petReduction = (petId, m) => (E.isFriend(m, PETS[petId]) ? E.PET_CUT.fan : E.PET_CUT.base);
   /* Is a Michelle, Iron Tuk in play on the same side as Mosje m? */
   const hasTuk = (s, m) => { const o = E.findMos(s, m.uid); return !!o && E.mosjesOf(s.players[o.p]).some((x) => x.id === 'michelle-iron-tuk'); };
-  /* FPS Coert's Headshot: 30 on a Mosje on their Bank, 50 while player p has a West in play (19 Dec 2026). */
+  /* FPS Coert's Headshot (bank-abilities.js): 30 on their Active, 50 while player p has a West in play (19 Dec 2026). */
   E.headshotN = (s, p) => (E.mosjesOf(s.players[p]).some((m) => E.isFriend(m, ['West'])) ? 50 : 30);
   /* Attacks that also put damage on one of their Mosjes on de Bank: how much. The target pick, the bot and the prompt read it. */
   E.BENCH_HIT = {
-    'Headshot': (s, p) => E.headshotN(s, p),
-    'Binti Brandt': () => 20,
     'Flank': () => 20
   };
   const base = (atk) => (typeof atk.damage === 'number' ? atk.damage : parseInt(atk.damage, 10) || 0);
@@ -84,10 +82,9 @@
     const fp = s.place && E.FRIEND_PLACE[s.place.id];   // 9 Dec 2026: De Box, Eendjes Voeren +60; Silverstone, De Daken, Obby #1 +30 (18 Dec: tripled)
     if (fp && E.isFriend(att, fp.who)) add(E.nm(s.place), fp.n);
     if (E.placeIs(s, 'terras-aad') && E.isFriend(att, ['Aad']) && att.tools.length) add('Terras Aad', 20 * att.tools.length);
-    if (dice && !dice.reveal && hits >= dice.n && att.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(att, ['Chris'])) add('Perfect stepchart', 60);   // every die 4+
+    if (dice && hits >= dice.n && att.energy.some((e) => e.id === 'perfect-stepchart') && E.isFriend(att, ['Chris'])) add('Perfect stepchart', 60);   // every die 4+
     E.setBoosts(s, att, pl, add);
     if (atk.name === 'Crescendo' && pl && pl.piecesPlayed) add('Piecies played', Math.min(40, 10 * pl.piecesPlayed));
-    if (atk.name === '¡Olé!' && E.energyOn(def) >= 3) add('3 or more Energy on ' + dd.name, 40);
     if (atk.name === 'Proefwerk' && pl && pl.hand.length) add('cards in hand', Math.min(40, 10 * pl.hand.length));
     if (E.beats(ad.type, dd.type) && !def.tools.some((t) => t.id === 'firewall')) add('weak', 20);   // Firewall: no Weakness
     if (dd.id === 'michelle-iron-tuk' || (E.isFriend(def, ['Gandoe']) && hasTuk(s, def))) sub('Iron Tuk', 10);   // 19 Dec 2026: shields your Gandoes too, once

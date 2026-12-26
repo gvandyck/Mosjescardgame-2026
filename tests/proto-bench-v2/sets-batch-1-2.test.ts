@@ -107,7 +107,7 @@ describe('Batch 2', () => {
     const place = { place: { uid: 'pl', id: 'silverstone', owner: 1 } };
     const calc = (id: string, en: string[]) => { const s = board({ active: mos(id, en) }, { active: JEFF() }, place); return E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total; };
     expect(calc('gandoe-destroyer', ['P'])).toBe(50);
-    expect(calc('parkour-west', ['P'])).toBe(40);
+    expect(calc('parkour-west', ['P', 'P'])).toBe(60);
     expect(calc('cless-grinder', ['D'])).toBe(50);   // Grinden 20 (20 Dec: was 30) + 30
     expect(calc('azn-cless-wild-card', ['P'])).toBe(50);
     expect(calc('jeffrey-strongman', ['P'])).toBe(20);

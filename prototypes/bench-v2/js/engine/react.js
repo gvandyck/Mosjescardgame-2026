@@ -116,7 +116,7 @@
   /* f.sixes: that many dice count as a 6 (DIE_SET, damage.js), always the lowest ones, so also after a reroll. */
   const lowest = (f) => f.dice.map((d, i) => i).sort((a, b) => f.dice[a] - f.dice[b]).slice(0, f.sixes || 0);
   E.dieHits = (f, i) => E.dieAs(f.shady, f.dice[i]) >= f.need || lowest(f).indexOf(i) >= 0;
-  E.hits = (f) => (f.fixedHits !== undefined ? f.fixedHits : (f.dice || []).filter((d, i) => E.dieHits(f, i)).length);   // fixedHits: God Pack
+  E.hits = (f) => (f.dice || []).filter((d, i) => E.dieHits(f, i)).length;
 
   /* Who rolls 1 die again: DJ 80/20 or Lucky Cóin (q.src). */
   E.rerollName = (q) => (q.src ? E.def(q.src).name : 'DJ 80/20');

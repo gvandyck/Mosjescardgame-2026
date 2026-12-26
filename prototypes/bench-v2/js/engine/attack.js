@@ -37,7 +37,6 @@
       f.stage = 'damage';
       const atk = atkOf(s, f), dice = E.diceOf(s.players[s.current].active, atk);
       if (!dice) return;
-      if (dice.reveal) { E.revealTop(s, f, atk); return; }   // God Pack (sets-attacks.js)
       if (dice.double) { f.doubled = 0; E.askDouble(s, f); return; }   // Dubbel of Niks (attack-2.js)
       E.rollAttack(s, f, atk, dice);
     },
@@ -95,8 +94,6 @@
       case 'Ongevraagd Advies': if (def) { def.cantRetreatOn = s.turn + 1; E.log(s, E.nm(def) + " can't retreat next turn.", { p }); } break;
       case 'Aloha Tech Support': if (pl.bench.length) E.FX.energyBack(s, p, benchT(pl.bench), 'Aloha Tech Support'); break;
       case 'Grinden': E.FX.energyBack(s, p, att, 'Grinden'); break;
-      case 'Muurtje Over': if (pl.bench.length) { const t = benchT(pl.bench); E.swapActive(pl, t.uid); E.log(s, E.nm(att) + ' switches with ' + E.nm(t) + '.', { p }); E.movedUp(s, p, t); } break;
-      case 'Over Alle Daken': if (hit) { att.shieldOn = s.turn + 1; E.log(s, 'Over Alle Daken: no damage from attacks on ' + E.nm(att) + ' next turn.', { p }); } break;
       case 'Vol Gas': case 'Lichten Uit': case 'Hoogste Level': case 'Bossen':   // discard 1 Energy from this Mosje (Gandalf, 20 Dec: the big hits)
         if (E.keepsEnergy(att)) E.log(s, 'Autoclicker: ' + E.nm(att) + ' keeps his Energy.', { p });
         else if (att.energy.length) { const en = att.energy.splice(E.worstEnergy(att), 1)[0]; pl.discard.push(en); E.log(s, key + ': ' + E.nm(att) + ' discards ' + E.nm(en) + '.', { p }); }

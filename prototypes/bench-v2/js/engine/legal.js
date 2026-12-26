@@ -50,7 +50,7 @@
 
   /* Which attack needs a target: oppBench = one of theirs on de Bank, ownBench = one of yours on de Bank,
      ownAny = any of your Mosjes, the attacker too (the heal attacks, Gandalf 20 Dec). */
-  const NEEDS = { 'Aloha Tech Support': 'ownBench', 'Muurtje Over': 'ownBench', 'Butter Landing': 'ownAny' };
+  const NEEDS = { 'Aloha Tech Support': 'ownBench', 'Butter Landing': 'ownAny' };
 
   /* The Active's attacks with legality and a damage preview. */
   E.attackInfo = function (s, p) {

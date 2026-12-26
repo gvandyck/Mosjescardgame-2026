@@ -88,7 +88,7 @@ describe('The bot only pays Energy its Mosjes need for a card that Knocks Out', 
     expect(t.s.players[0].active.energy).toHaveLength(2);
   });
   it('pays when the card Knocks Out: Kleine Taks on de Bank, or a tool that makes the attack enough', () => {
-    const taks = turn(board(mine(['kleine-taks']), { active: mos('jeffrey-strongman'), bench: [mos('coert-tech-savant', [], 50)] }));
+    const taks = turn(board(mine(['kleine-taks']), { active: mos('jeffrey-strongman'), bench: [mos('coert-tech-savant', [], 80)] }));
     expect(taks.played).toEqual(['kleine-taks']);
     expect(taks.s.players[0].ko).toHaveLength(1);
     const mes = turn(board(mine(['koksmes']), { active: mos('jeffrey-strongman', [], 60), bench: [mos('coert-tech-savant')] }));   // Charge! 40 + Koksmes 20 = the 60 HP left
@@ -134,17 +134,7 @@ describe('The bot keeps its boosts for a Knock Out', () => {
 });
 
 /* The second one: a lock. ¡Olé! stops their Active from attacking next turn, so it is worth the damage it saves. */
-describe('The bot plays ¡Olé! as a lock and gets out of one', () => {
-  const loaded = () => ({ active: mos('gandoe-destroyer', ['P', 'P', 'P']) });   // Lichten Uit: 90 next turn, and nobody to switch to
-  it('brings Martin, Señor West up for ¡Olé! when their Active is about to hit hard', () => {
-    const t = turn(board({ active: mos('ronald-dr-phill-osoof', ['C']), bench: [mos('martin-senor-west', ['P', 'P', 'P'])] }, loaded()));
-    expect(t.types).toContain('retreat');
-    expect(t.did[t.did.length - 1].name).toBe('¡Olé!');
-  });
-  it('leaves him on de Bank when there is nothing to stop', () => {
-    const t = turn(board({ active: mos('ronald-dr-phill-osoof', ['C']), bench: [mos('martin-senor-west', ['P', 'P', 'P'])] }, { active: mos('gandoe-destroyer') }));
-    expect(t.types).not.toContain('retreat');
-  });
+describe('The bot gets out of a lock', () => {
   it('swaps an Active that can’t attack this turn (¡Olé!, Tikker) for one that can', () => {
     ['oleOn', 'tiredOn'].forEach((why) => {
       const s = board({ active: mos('alyssa-bulldozer', ['P', 'P']), bench: [mos('jeffrey-strongman', ['P', 'P', 'P'])] }, target());
