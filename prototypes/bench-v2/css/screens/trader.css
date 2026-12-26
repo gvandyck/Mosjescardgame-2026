@@ -61,6 +61,7 @@
 /* Signing */
 .tr-sign, .tr-side { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
 .tr-try { display: flex; justify-content: center; }
+.tr-stage { display: flex; flex-direction: column; gap: 10px; }
 .tr-pens { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .tr-pen { min-height: 64px; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 0; border-radius: 16px; background: var(--ui-panel);
   color: var(--ui-text); font: 700 13px/1.3 var(--font-body); text-align: left; cursor: pointer; }
@@ -69,6 +70,26 @@
 .tr-pen.gold i { background: linear-gradient(135deg, #fff3c4, #e6b24a 40%, #ffe9a0 55%, #a87414); }
 .tr-pen b { display: block; font: 800 15px/1.2 var(--font-head); }
 @media (max-width: 1099px) { .tr-sign { --tr-pk: calc((min(100vw, 430px) - 92px) / 2); } }   /* inside a panel: still two across */
+/* Your own text, the hands to write it in, and the autograph you can drag over the slab (js/app/sign-form.js) */
+.tr-write { display: flex; flex-direction: column; gap: 10px; }
+#screen .tr-text { width: 100%; box-sizing: border-box; min-height: 60px; padding: 0 20px; border: 0; border-radius: 20px; outline: 0; color: var(--ui-text);
+  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.02) 55%), var(--ui-panel-strong); box-shadow: var(--ui-gloss-edge), 0 10px 24px rgba(0,0,0,.18);
+  font: 700 18px/1.2 var(--font-head); transition: background-color .15s ease; }
+#screen .tr-text::placeholder { color: var(--ui-muted); opacity: 1; }
+#screen .tr-text:focus { background-color: color-mix(in srgb, var(--ui-text) 22%, transparent); }   /* no ring: a stronger fill */
+.tr-fonts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tr-font { min-height: 64px; display: flex; align-items: center; justify-content: center; padding: 10px 14px; border: 0; border-radius: 16px; background: var(--ui-panel); color: var(--ui-muted); cursor: pointer; }
+.tr-font.on { background: var(--ui-panel-strong); color: var(--ui-text); }
+.tr-font:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 2px; }
+.tr-hand { width: 100%; height: 42px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.tr-hand.brush, .tr-hand.marker { fill: currentColor; stroke: none; }
+.tr-hand.quill { fill: currentColor; stroke-width: 2.5; }
+.tr-grab { all: unset; position: absolute; box-sizing: border-box; pointer-events: auto; touch-action: none; cursor: grab; border-radius: 16px; transition: background-color .15s ease; }
+.tr-grab:active { cursor: grabbing; }
+.tr-grab:focus-visible { background-color: rgba(255,255,255,.2); }
+@media (hover: hover) { .tr-grab:hover { background-color: rgba(255,255,255,.14); } }
+@media (min-width: 1100px) { .tr-fonts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
 /* The pens and the button stay in reach: they stick to the top while you scroll a long vault. Solid, so the slabs
    passing behind don't show through. */
 .tr-dock { position: sticky; top: calc(8px + env(safe-area-inset-top)); z-index: 6; display: flex; flex-direction: column; gap: 10px;
@@ -86,7 +107,7 @@
   .tr-cols.one { grid-template-columns: minmax(0, 480px); justify-content: center; }
   .tr-mid { max-width: 480px; width: 100%; align-self: center; }
   .tr-sign { display: grid; grid-template-columns: var(--tr-big) 1fr; align-items: start; gap: 40px; }
-  .tr-try { position: sticky; top: 100px; }
+  .tr-stage { position: sticky; top: 100px; }
   .tr-foot { bottom: 16px; }
   .tr-dock { top: 100px; }   /* under the menu, level with the preview */
 }

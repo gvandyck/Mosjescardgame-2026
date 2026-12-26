@@ -2,6 +2,8 @@
    sold, bought or listed.
      s.studio   { case: 'frost'|'midnight'|'red'|'gold' }                                              Slab Studio
      s.signedBy 'obby' | 'player'  +  s.sign { x: 0..1, y: 0..1, r: -1..1, at, name (player only), ink: 'gold' (else silver) }    autograph
+                placed by its owner since 26 Dec: s.sign { x, y, at, name, font, ink }, no r (js/app/sign-layout.js). Never more than
+                6 keys: firestore.rules refuses a Vitrine page with more.
      s.ruil     { week, at }                                                                            a Traded Slab
      s.comets   1 | 0     only on a copy for the screen; the player's own list says which slabs wear the Comets boost (js/app/comets.js)
    A slab from the Market or a friend's profile is data from outside: screens read these through here, and still escape
@@ -22,7 +24,7 @@
     const signedBy = by === K.trader || (by === K.player && name && !fake) ? by : null;
     const x = num(g.x, 0, 1), y = num(g.y, 0, 1), r = num(g.r, -1, 1);
     const sign = signedBy ? { x: x == null ? 0.5 : x, y: y == null ? 0.5 : y, r: r == null ? 0 : r, at: +g.at || 0 } : null;
-    if (signedBy === K.player) { sign.name = name; if (g.ink === 'gold') sign.ink = 'gold'; }
+    if (signedBy === K.player) { sign.name = name; if (g.ink === 'gold') sign.ink = 'gold'; if (K.fonts.indexOf(g.font) >= 0) { sign.font = g.font; delete sign.r; } }
     return {
       case: pick(st.case, C.case), signedBy, sign,
       ruil: s && s.ruil ? { week: +s.ruil.week || 0, at: +s.ruil.at || 0 } : null,

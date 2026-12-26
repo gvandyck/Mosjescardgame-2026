@@ -24,7 +24,7 @@
     }
   };
 
-  Fire.signSlab = async function (slabId, ink) {
+  Fire.signSlab = async function (slabId, ink, look) {
     try { await F.start(); } catch (e) { return { error: UNREACHABLE }; }
     const week = R().hours(F.now()).week, ref = () => F.ref('signWeeks/' + week);
     const read = async (tx) => { const d = await tx.get(ref()); return { n: d.exists() ? d.data().n : 0 }; };
@@ -32,7 +32,7 @@
       const h = R().hours(c.now);
       if (!h.open || h.week !== week) F.stop(AWAY);
       if (!G().left(c.n)) F.stop('No signatures left this weekend.');
-      const r = G().apply(c.p, slabId, Math.random, c.now, ink);
+      const r = G().apply(c.p, slabId, Math.random, c.now, ink, look);
       if (r.error) F.stop(r.error);
       c.tx.set(ref(), { n: c.n + 1, by: c.uid });
       F.ledger(c, -r.price, 'sink:signature', slabId);

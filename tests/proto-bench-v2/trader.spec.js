@@ -130,7 +130,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await shot(page, 'sign-gold-' + name);
       const id = await page.locator('.tr-pk.on').getAttribute('data-slab');
       await page.locator('[data-next]').click();
-      await expect(page.locator('.tr-warn')).toContainText('for good');
+      await expect(page.locator('.tr-warn')).toContainText('you pay again');
       await shot(page, 'sign-sure-' + name);
       await page.locator('[data-write]').click();
       await expect(page.locator('.tr-mid .tr-note')).toHaveText('4 of 5 left this weekend.');
@@ -144,8 +144,10 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('.tr-auto')).toContainText('4 of 5 left');
       await page.locator('[data-sign]').click();
       await page.locator('[data-slab="' + id + '"]').click();
-      await expect(page.locator('[data-next]')).toHaveText('This slab is already signed');
-      await expect(page.locator('[data-next]')).toBeDisabled();
+      await expect(page.locator('[data-next]')).toHaveText('Sign again for 100.000');   // since 26 Dec: pay again
+      await page.locator('[data-next]').click();
+      await expect(page.locator('.tr-warn')).toContainText('This replaces “Gandalf” for good');
+      await page.locator('[data-back]').click();
       await page.evaluate(() => window.Shell.go('slabs'));
       await expect(page.locator('.slab-tile[data-open="' + id + '"] .mk')).toBeVisible();
       await page.evaluate(() => window.Shell.go('collection'));   // and on the Collection page, on the card
@@ -234,7 +236,7 @@ for (const [name, viewport, mobile] of SIZES) {
       const { errors, asked } = await seed(page);
       await page.evaluate(() => window.Shell.go('trader-sign'));
       await doubleTap(page, page.locator('[data-next]'), mobile);
-      await expect(page.locator('.tr-warn')).toContainText('for good');
+      await expect(page.locator('.tr-warn')).toContainText('you pay again');
       await page.waitForTimeout(500);
       expect((await me(page)).coins).toBe(400000);
 
@@ -266,6 +268,73 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('[data-next]')).toBeDisabled();
       await shot(page, 'sign-obby-' + name);
       expect((await me(page)).coins).toBe(coins);
+      expect(errors).toEqual([]);
+    });
+
+    test('your own text, a hand to pick, and drag it where you want it (Gandalf, 26 Dec)', async ({ page }) => {
+      const { errors } = await seed(page);
+      await page.evaluate(() => window.Shell.go('trader-sign'));
+      const text = page.locator('[data-text]'), next = page.locator('[data-next]'), mk = page.locator('.tr-try .mk');
+      await expect(text).toHaveValue('Gandalf');
+      await expect(page.locator('[data-font]')).toHaveCount(4);
+      const coins = (await me(page)).coins;
+      for (const bad of ['The Obby House', 'TheObbyHouse', 'ObbyHouse', 'obby']) {
+        await text.fill(bad);
+        await expect(next).toHaveText('That name can not be signed');
+        await expect(next).toBeDisabled();
+        await expect(mk).toHaveCount(0);
+      }
+      await shot(page, 'text-blocked-' + name);
+      await text.fill('');
+      await expect(next).toHaveText('Type your text first');
+      await text.pressSequentially('Voor Coert!');
+      await expect(text).toBeFocused();
+      await expect(mk).toHaveAttribute('aria-label', 'Signed by Voor Coert!');
+      for (const font of ['pen', 'marker', 'quill', 'brush']) {
+        await page.locator('[data-font=' + font + ']').click();
+        await expect(page.locator('[data-font=' + font + ']')).toHaveAttribute('aria-pressed', 'true');
+        await shot(page, 'text-' + font + '-' + name);
+      }
+      /* Drag it to the bottom, then far past the corner: it stays on the slab and off the label. */
+      const mid = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+      const slabBox = await page.locator('.tr-try .mslab').boundingBox(), from = mid(await mk.boundingBox());
+      const drag = async (a, b) => { await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2); await page.mouse.move(b.x, b.y); await page.mouse.up(); };
+      await drag(from, { x: from.x, y: from.y + slabBox.height * .3 });
+      await expect.poll(async () => Math.round((mid(await mk.boundingBox()).y - from.y) / slabBox.height * 10)).toBe(3);
+      await shot(page, 'text-moved-' + name);
+      const low = mid(await mk.boundingBox());
+      await drag(low, { x: low.x - 600, y: low.y - 600 });
+      await page.mouse.move(2, 2);
+      const label = await page.locator('.tr-try .mslab-label').boundingBox();
+      const ink = await page.evaluate(() => { const b = document.querySelector('.tr-try .mk g').getBoundingClientRect(); return { x: b.x, y: b.y }; });
+      expect(ink.x).toBeGreaterThan(slabBox.x - 6);
+      expect(mid(await mk.boundingBox()).y).toBeGreaterThan(label.y + label.height);
+      await page.locator('.tr-grab').focus();
+      for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowDown');
+      const id = await page.locator('.tr-pk.on').getAttribute('data-slab');
+      expect(await noSideScroll(page)).toBe(true);
+      expect((await me(page)).coins).toBe(coins);
+      await next.click();
+      await page.locator('[data-write]').click();
+      await expect(page.locator('.tr-won .mk')).toHaveAttribute('aria-label', 'Signed by Voor Coert!');
+      await shot(page, 'text-done-' + name);
+      const sign = (await me(page)).slabs.find((x) => x.id === id).sign;
+      expect(sign).toMatchObject({ name: 'Voor Coert!', font: 'brush' });
+      expect(sign.x).toBeLessThan(.495);
+      expect((await me(page)).coins).toBe(coins - 100000);
+
+      /* Again on the same slab, for the same price. */
+      await page.locator('[data-done]').click();
+      await page.locator('[data-sign]').click();
+      await page.locator('[data-slab="' + id + '"]').click();
+      await expect(next).toHaveText('Sign again for 100.000');
+      await page.locator('[data-text]').fill('Nieuw');
+      await next.click();
+      await expect(page.locator('.tr-warn')).toContainText('This replaces “Voor Coert!” for good');
+      await shot(page, 'text-again-' + name);
+      await page.locator('[data-write]').click();
+      await expect(page.locator('.tr-won .mk')).toHaveAttribute('aria-label', 'Signed by Nieuw');
+      expect((await me(page)).coins).toBe(coins - 200000);
       expect(errors).toEqual([]);
     });
 

@@ -1,8 +1,8 @@
 /* Bench v2: the Weekend Trader's page, #trader (design-weekend-trader.md, 8 Dec): who he is and until when, what he asks
    this weekend with the slab you get, and "Your name on a slab". Away: when he is back. The trade is js/app/trader-pick.js,
    the autograph js/app/trader-sign.js; the way in is js/app/trader-banner.js.
-   MosjesTrader: page(title, back, body), num(n), prizeSlab(cardId), preview(slab, ink) = your name tried on a slab,
-   noTag(slab) = "No. 1" for under a slab, signable(p, slab) → false when it can't be signed, nameDraws(name), arm(el, selector) = "Sure?" buttons wake late. */
+   MosjesTrader: page(title, back, body), num(n), prizeSlab(cardId), preview(slab, ink, look) = your text (else your name) tried on a slab,
+   noTag(slab) = "No. 1" for under a slab, signable(slab) → false when it can't be signed, arm(el, selector) = "Sure?" buttons wake late. */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
@@ -19,11 +19,11 @@
      is the next free one of its list, when `no` is known (9 Dec: the label reads like any slab's: cert and No.). */
   const prizeSlab = (cardId, no) => ({ id: 'prize', cardId, grade: 10, finish: 'wavey', holo: true, cert: 'New cert', topper: no ? { no, of: no } : undefined,
     scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 3 }, ruil: { week: 0, at: 0 }, signedBy: 'obby', sign: { x: .5, y: .5, r: 0, at: 0 } });
-  const preview = (slab, ink) => Object.assign({}, slab, { signedBy: 'player', sign: Object.assign({ x: .5, y: .5, r: 0, at: 0, name: Save.me().name }, ink === 'gold' ? { ink } : {}) });
+  const preview = (slab, ink, look) => Object.assign({}, slab, { signedBy: 'player', sign: Object.assign(look ? { x: look.x, y: look.y, at: 0, name: look.text, font: look.font }
+    : { x: .5, y: .5, r: 0, at: 0, name: Save.me().name }, ink === 'gold' ? { ink } : {}) });
   /* Under a slab you can pick (Gandalf, 25 Dec: "cant read which cards are No1"): its No., readable; '' when it has none. */
   const noTag = (s) => { const t = global.MosjesToppers ? global.MosjesToppers.text(s) : ''; return t ? '<b class="tr-no">No. ' + esc(t) + '</b>' : ''; };
-  const nameDraws = (name) => !!global.MosjesHand.name(String(name || ''));
-  const signable = (p, s) => !global.MosjesSigning.blocked(p, s);
+  const signable = (s) => !global.MosjesSigning.kept(s);
   /* The "Sure?" buttons wake up a moment later, so a double tap on the button before them can't pay, hand over or
      jump straight back. */
   function arm(el, selector) {
@@ -43,9 +43,9 @@
   }
 
   function autograph(p, info) {
-    const silver = info.prices.silver, free = p.slabs.filter((s) => signable(p, s));
-    const shown = free.find((s) => s.id === (p.slabVault || {}).featured) || free[0];
-    const why = !nameDraws(p.name) ? 'You need a name to sign' : !info.left ? 'No autographs left this weekend'
+    const silver = info.prices.silver, free = p.slabs.filter(signable), bare = free.filter((s) => !s.signedBy);
+    const shown = bare.find((s) => s.id === (p.slabVault || {}).featured) || bare[0] || free[0];
+    const why = !info.left ? 'No autographs left this weekend'
       : !free.length ? 'You have no slab to sign' : p.coins < silver ? 'You need ' + num(silver - p.coins) + ' more' : '';
     return '<section class="glass tr-panel tr-auto" aria-label="Your name on a slab"><div class="tr-mine">' +
       (shown ? '<div class="tr-thumb" aria-hidden="true">' + S().slab(preview(shown), { width: 'var(--tr-thumb)' }) + '</div>' : '') +
@@ -92,5 +92,5 @@
   }
 
   Shell.route('trader', { render, needsPlayer: true });
-  global.MosjesTrader = { page, num, prizeSlab, preview, signable, nameDraws, noTag, arm };
+  global.MosjesTrader = { page, num, prizeSlab, preview, signable, noTag, arm };
 })(window, window.Shell, window.MosjesSave);

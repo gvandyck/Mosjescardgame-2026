@@ -69,10 +69,12 @@
     6: [9, '7.6,15.4 4,12 2,6 2.4,1 5,0 7,3 6,7 2.6,6'], 7: [9.4, '2,15 8.6,16 8.6,16 3,0'], 8: [9, '7,13 5,16 3,14 4,10 6.6,6 6,1 3,0 2,3 4,8 7,11 7,13'],
     9: [9, '7,13 4.6,16 2.4,12 3,9 6,9.6 7.4,14 6,6 4,0'], '-': [7, '1,7 6,7.8'], '.': [4, '1.4,0 1.8,.6'], '\'': [3.6, '3,19 1.8,15'], '_': [8, '0,-1 8,-1'], '&': [12, '10,0 3,13 4,18 7,17 5,11 1.6,5 2.4,1 5,0 8,3 10,8'],
   };
+  /* only in a text you typed yourself (js/app/sign-layout.js), so the autographs from before 26 Dec keep their look */
+  const TYPED = { '!': [6, '5.4,21 2.6,6', '1.2,0 1.6,.6'], '?': [10, '3,17 5,21 9,21 9.4,16 5.4,11 4,6', '2.6,0 3,.6'], ',': [4, '1.8,1 .4,-3.4'], '+': [10, '1,7 8,7.8', '5.2,11.6 3.6,3.4'] };
   /* marks above a letter, drawn at (cx, top) */
   const MARKS = { '́': ['-.6,2 1.4,4.6'], '̀': ['1,2 -1,4.6'], '̈': ['-1.8,3 -1.5,3.5', '1.2,3 1.5,3.5'], '̂': ['-2,2 0,4.4 0,4.4 2,2'], '̃': ['-2,2.4 -.6,3.8 .8,2.6 2.2,4'] };
 
-  function strokes(text) {
+  function strokes(text, typed) {
     const out = [];
     let x = 0, run = null;   // run = the open stroke the next small letter continues
     const close = () => { if (run) { out.push(run); run = null; } };
@@ -95,7 +97,8 @@
         placed.forEach((s) => out.push(s));
         out.marks = [x + w * .6, 22]; x += w; continue;
       }
-      if (OTHER[ch]) { const [w, ...list] = OTHER[ch]; list.forEach((s) => out.push(at(P(s)))); x += w; }
+      const more = OTHER[ch] || (typed && TYPED[ch]);
+      if (more) { const [w, ...list] = more; list.forEach((s) => out.push(at(P(s)))); x += w; }
     }
     if (!out.length && !run) return null;
     /* the run-out and the dot, like "Obby House" */
@@ -116,8 +119,8 @@
     return d;
   }
 
-  function name(text) {
-    const list = strokes(text);
+  function name(text, typed) {
+    const list = strokes(text, typed);
     if (!list) return null;
     const placed = list.map((s) => s.map(px)), all = [].concat(...placed);
     const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]), pad = 14;

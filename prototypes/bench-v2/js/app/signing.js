@@ -2,13 +2,15 @@
    - 'player': you pay and YOUR name is written on your slab (any slab you own), in silver or gold (`sign.ink`, only
      saved for gold). It can still be sold; the name stays.
    - 'obby': the ObbyHouse autograph on the slab he gives for a trade (js/app/ruil.js). That slab is never for sale.
-   One autograph per slab; it can't be removed and does not change what the slab sells for.
+   A signed slab can be signed again for the full price; the new autograph replaces the old one (Gandalf, 26 Dec). It can't be removed and does not change what the slab sells for.
    Numbers: js/app/sinks-config.js `sign`. The weekend limit for all players together lives in the market:
-   MarketService.signInfo(slabId) / signSlab(slabId, ink) (js/market/sign-local.js / sign-fire.js), which call these pure rules.
+   MarketService.signInfo(slabId) / signSlab(slabId, ink, look) (js/market/sign-local.js / sign-fire.js), which call these pure rules.
    x, y, r are random numbers on the slab itself, so every autograph sits differently and stays put when the slab changes
    hands; the screen decides the box they map to.
-   MosjesSigning: price(ink) → coins | null, left(signedThisWeekend), spot(rng, now), blocked(p, slab) → text | null,
-   apply(p, slabId, rng, now, ink). */
+   look = { text, font, x, y, was } is what the player wrote and where (26 Dec); without it: your name, somewhere by chance.
+   `was` = the `at` of the autograph being replaced (0 = none), so a repeated or late request never pays twice.
+   MosjesSigning: price(ink) → coins | null, left(signedThisWeekend), spot(rng, now), kept(slab) → text | null (this slab can't be signed),
+   blocked(p, slab, look) → text | null, apply(p, slabId, rng, now, ink, look). */
 (function (global) {
   'use strict';
   const C = () => global.MosjesSinks.sign;
@@ -16,7 +18,7 @@
   const price = (ink) => (Object.prototype.hasOwnProperty.call(C().prices, ink || 'silver') ? C().prices[ink || 'silver'] : null);
   const left = (n) => Math.max(0, C().perWeek - (n || 0));
   const isObby = (n) => !!(global.MosjesObbyName && global.MosjesObbyName.is(n));
-  const nameOf = (p) => String((p && p.name) || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  const nameOf = (n) => String(n || '').replace(/\s+/g, ' ').trim().slice(0, 20);
 
   /* Where this autograph sits. */
   function spot(rng, now) {
@@ -24,26 +26,36 @@
     return { x: at(), y: at(), r: Math.round((at() * 2 - 1) * 1000) / 1000, at: now };
   }
 
-  function blocked(p, s) {
+  function kept(s) {
     if (!s) return 'That slab is not in your vault.';
     if (s.listing) return 'This slab is listed for players. Cancel the listing first.';
-    if (s.signedBy) return 'This slab is already signed.';
-    if (!nameOf(p)) return 'You need a name to sign.';
-    if (isObby(nameOf(p))) return 'That name can not be signed.';   // the ObbyHouse autograph is Daggoe's alone
+    return null;
+  }
+  const signedAt = (s) => (s.signedBy ? +(s.sign && s.sign.at) || 0 : 0);
+  function blocked(p, s, look) {
+    const no = kept(s), text = nameOf(look ? look.text : p && p.name);
+    if (no) return no;
+    if (s.signedBy && (!look || look.was !== signedAt(s))) return 'This slab is already signed.';
+    if (!text) return 'You need a name to sign.';
+    if (isObby(text)) return 'That name can not be signed.';   // the ObbyHouse autograph is Daggoe's alone
     return null;
   }
 
+  const part = (v) => (typeof v === 'number' && v >= 0 && v <= 1 ? Math.round(v * 1000) / 1000 : .5);
+
   /* Pay for your name. In a change of the player (or a market transaction). */
-  function apply(p, slabId, rng, now, ink) {
-    const s = find(p, slabId), why = blocked(p, s), cost = price(ink);
+  function apply(p, slabId, rng, now, ink, look) {
+    const s = find(p, slabId), why = blocked(p, s, look), cost = price(ink);
     if (cost === null) return { error: 'That is not one of the pens.' };
     if (why) return { error: why };
+    if (look && C().fonts.indexOf(look.font) < 0) return { error: 'That is not one of the hands.' };
     if (!global.MosjesLedger.change(p, -cost, 'sink:signature', { slab: slabId })) return { error: 'You need ' + cost + ' coins.' };
     s.signedBy = C().player;
-    s.sign = Object.assign(spot(rng, now), { name: nameOf(p) }, ink === 'gold' ? { ink: 'gold' } : {});
+    s.sign = Object.assign(look ? { x: part(look.x), y: part(look.y), at: now, name: nameOf(look.text), font: look.font }
+      : Object.assign(spot(rng, now), { name: nameOf(p.name) }), ink === 'gold' ? { ink: 'gold' } : {});
     delete s.undo;   // a buy of this slab is final now
     return { price: cost, slab: s };
   }
 
-  global.MosjesSigning = { price, left, spot, blocked, apply };
+  global.MosjesSigning = { price, left, spot, kept, signedAt, blocked, apply };
 })(typeof window !== 'undefined' ? window : globalThis);
