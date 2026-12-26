@@ -49,6 +49,10 @@ describe('benchFlex and the Vitrine pages', () => {
     await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ trophies: { cheat: 1 } })));
     await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ slots: 15 })));
   });
+  it('the look of your display case: one of the 12, or left out (26 Dec)', async () => {
+    for (const look of ['case-table', 'case-space']) await assertSucceeds(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ case: look, banner: 'mat-water' })));
+    for (const look of ['case-nothing', 'mat-water', 'https://example.com/me.png', 7, ['case-space']]) await assertFails(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ case: look })));
+  });
   it('the banner on your Profile: a playmat, or left out (24 Dec)', async () => {
     const all = Object.fromEntries(['packs', 'wins', 'graded', 'tycoon', 'set-aad', 'set-alyssa', 'set-coert', 'set-ming'].map((k) => [k, 3]));
     await assertSucceeds(setDoc(doc(as('gan'), 'benchFlex/gan'), flex({ banner: 'mat-overgrown-city', trophies: all })));

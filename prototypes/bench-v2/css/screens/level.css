@@ -173,3 +173,9 @@ button.lvl-up-mat[hidden] { display: none; }
   .lvr-arrow { width: 48px; height: 48px; }
   .lvr-arrow svg { width: 22px; height: 22px; }
 }
+/* A look for the display case on the track (26 Dec): the case itself; with a playmat on the same level each has half the tile. */
+.lvr-tile.lvr-duo img { width: 50%; }
+.lvr-tile.lvr-duo img + img { left: 50%; }
+.lvl-gift-case img { object-fit: contain; object-position: 85% 50%; padding: 10px; box-sizing: border-box; }
+.lvl-gift-mat.lvl-gift-case:not(.lvl-sel) img { opacity: 1; }
+@media (max-width: 767px) { .lvl-gift-case img { object-fit: cover; object-position: 50% 50%; padding: 0; } }
