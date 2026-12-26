@@ -1,5 +1,5 @@
 // Bench v2: a card that is up for trade or for sale is still yours, so it counts as collected (24 Dec 2026: with the only
-// Protector up for trade, a full collection read 151 / 152).
+// Protector up for trade, a full collection read 152 / 153).
 // Run: BENCH_PORT=5571 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs held-cards
 import { test, expect } from '@playwright/test';
 
@@ -29,9 +29,9 @@ for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['ph
         await page.goto(URL);
         expect(await setUp(page, how)).toBe('held');
         await page.goto(URL + '#profile');
-        await expect(page.locator('.pf-stat[data-k=owned] b')).toHaveText('152 / 152');
+        await expect(page.locator('.pf-stat[data-k=owned] b')).toHaveText('153 / 153');
         await page.goto(URL + '#collection');
-        await expect(page.locator('.coll-counts [data-n=owned]')).toContainText('152 / 152');
+        await expect(page.locator('.coll-counts [data-n=owned]')).toContainText('153 / 153');
         const cell = page.locator('.cell.cased', { has: page.locator('[data-cell-held]') });
         await expect(cell.locator('.count-badge')).toHaveText(label);
         if (process.env.SHOT_DIR && how === 'slab') { await cell.scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await page.screenshot({ path: process.env.SHOT_DIR + '/held-' + name + '.png' }); }
@@ -53,5 +53,5 @@ test('swapped away: it no longer counts', async ({ page }) => {
     window.MosjesMarketWorld.load().swapPosts.length = 0;
     return window.MosjesOwned.count(window.MosjesSave.me(), window.MOSJES_DECK.cards);
   });
-  expect(n).toBe(151);
+  expect(n).toBe(152);
 });
