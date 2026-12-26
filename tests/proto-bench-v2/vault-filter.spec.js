@@ -28,7 +28,7 @@ async function seeded(page) {
   return errors;
 }
 const shown = (page) => page.locator('#screen .slab-grid .slab-tile').evaluateAll((l) => l.map((e) => e.dataset.open || e.dataset.tick).sort());
-const chip = (page, sel) => page.locator('#screen .slab-shelf .vault-show ' + sel);
+const chip = (page, sel) => page.locator('#screen .slab-shelf .vault-show:not(.vault-kinds) ' + sel);
 
 for (const [name, size] of [['desktop', { width: 1920, height: 1080 }], ['phone', { width: 412, height: 915 }]]) {
   test(name + ': show one finish, 10s only, Finish sort, remembered, Select all = shown', async ({ page }) => {
@@ -69,6 +69,41 @@ for (const [name, size] of [['desktop', { width: 1920, height: 1080 }], ['phone'
     expect(bad).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/vault-filter-' + name + '.png' });
+    expect(errors).toEqual([]);
+  });
+}
+
+/* Gandalf, 26 Dec 2026: "click on a category and ONLY show mosjes, so a filter". */
+for (const [name, size] of [['desktop', { width: 1920, height: 1080 }], ['phone', { width: 412, height: 915 }]]) {
+  test(name + ': Category shows one kind of card, with Show, Select all and the search; remembered', async ({ page }) => {
+    await page.setViewportSize(size);
+    const errors = await seeded(page);
+    const kind = (k) => page.locator('#screen .vault-kinds [data-kind="' + k + '"]');
+    await expect(page.locator('#screen .vault-kinds .chip')).toHaveText(['All 8', 'Mosjes 5', 'Piecies 1', 'Snelle 1', 'Energy 1']);   // no Places: he has none
+    await expect(page.locator('#screen .slab-shelf [data-sort=category]')).toHaveCount(0);
+    await kind('mosje').click();
+    expect(await shown(page)).toEqual(['h8', 'n7', 'n9', 'w10', 'w95']);
+    await expect(kind('mosje')).toBeFocused();
+    await expect(page.locator('#screen .slab-shelf h2')).toHaveText('Your slabs 5 of 8');
+    if (SHOTS) { await page.locator('#screen .slab-shelf').evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 90)); await page.waitForTimeout(500); await page.screenshot({ path: SHOTS + '/vault-kind-' + name + '.png' }); }
+    await kind('snelle').click();   // one at a time
+    expect(await shown(page)).toEqual(['f95']);
+    await kind('mosje').click();
+    await chip(page, '[data-fin=wavey]').click();   // together with the Show row
+    expect(await shown(page)).toEqual(['w10', 'w95']);
+    await page.reload();
+    await page.locator('#screen .slab-grid').waitFor();
+    expect(await shown(page)).toEqual(['w10', 'w95']);
+    await page.locator('#screen [data-do=select]').click();
+    await page.locator('.vs-bar [data-vs=all]').click();
+    await expect(page.locator('.vs-bar .vs-n')).toHaveText('2 slabs');
+    await kind('energy').click();
+    await expect(page.locator('#screen .vf-none')).toHaveText('No slabs match these filters.');
+    await chip(page, '[data-fin=""]').click();
+    expect(await shown(page)).toEqual(['n10']);
+    await kind('').click();
+    expect(await shown(page)).toHaveLength(8);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(errors).toEqual([]);
   });
 }

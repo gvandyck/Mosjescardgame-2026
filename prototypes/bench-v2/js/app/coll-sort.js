@@ -8,7 +8,7 @@
    - name:   A to Z, two cards with one name by their title (the Collection and Edit deck; Gandalf, 15 Dec). Turned: Z to A.
    The Slab Vault sorts its slabs with the same chips (Gandalf, 8 Dec), plus Grade (highest first), and New (newest
    first, its order from before, where it starts). Ties stay in card-number order, then the newest slab first.
-   Only the Slab Vault also has Name (A to Z) and Category (Mosjes, Piecies, Places, Snelle, Energy; A to Z within; Gandalf, 26 Dec).
+   Only the Slab Vault also has Name (A to Z; Gandalf, 26 Dec).
    MosjesCollSort.SORTS = [[key, label]] (.CARD_SORTS: with Name), .order(cards, p, key, turned), .flips(key).
    .SLAB_SORTS, .orderSlabs(slabs, key, turned). .next(key, now, turned) = does this tap turn the order round?
    .bar(sorts, now, turned) = the row of chips (a tap: [data-sort]). */
@@ -37,8 +37,7 @@
   const SLAB_SORTS = [['new', 'New'], ...SORTS, ['grade', 'Grade'], ['no', 'No.']];   // No.: the numbered 10s, No. 1 first (Gandalf, 22 Dec)
   /* The Slab Vault's own list. Finish was one too (20 Dec) and is gone again (Gandalf, 21 Dec: "remove finish, since
      grading is kind of the same"); orderSlabs still knows it. */
-  const VAULT_SORTS = [...SLAB_SORTS, ['name', 'Name'], ['category', 'Category']];
-  const CATEGORIES = ['mosje', 'piecie', 'place', 'snelle', 'energy'];   // the Collection's filter order
+  const VAULT_SORTS = [...SLAB_SORTS, ['name', 'Name']];
   const abc = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
   const byName = (a, b) => abc(a.name || '', b.name || '') || abc(a.epithet || '', b.epithet || '');
   const FIN_ORDER = ['normal', 'holo', 'confetti', 'wavey', 'dubbel'];
@@ -63,10 +62,9 @@
     const num = (s) => cardOf(s).number || 0;
     const newest = (a, b) => (b.at || 0) - (a.at || 0);
     if (key === 'number') return slabs.slice().sort((a, b) => dir * (num(a) - num(b)) || newest(a, b));
-    if (key === 'name' || key === 'category') {
-      const cards = new Map(slabs.map((s) => [s, cardOf(s)])), cat = (s) => (key === 'category' ? CATEGORIES.indexOf(cards.get(s).kind) : 0);
-      const names = (a, b) => byName(cards.get(a), cards.get(b));
-      return slabs.slice().sort((a, b) => dir * (cat(a) - cat(b)) || (key === 'name' ? dir : 1) * names(a, b) || num(a) - num(b) || newest(a, b));
+    if (key === 'name') {
+      const cards = new Map(slabs.map((s) => [s, cardOf(s)]));
+      return slabs.slice().sort((a, b) => dir * byName(cards.get(a), cards.get(b)) || num(a) - num(b) || newest(a, b));
     }
     if (key === 'no') {   // numbered slabs by their No. (1 first; turned: highest first), the rest after them, newest first
       const no = (s) => (s.topper && +s.topper.no) || 0;
@@ -77,12 +75,12 @@
     return slabs.slice().sort((a, b) => compare(score.get(a), score.get(b), turned) || num(a) - num(b) || newest(a, b));
   }
 
-  const flips = (key) => key === 'number' || key === 'no' || key === 'new' || key === 'name' || key === 'category' || !!KEYS[key] || !!SLAB_KEYS[key];
+  const flips = (key) => key === 'number' || key === 'no' || key === 'new' || key === 'name' || !!KEYS[key] || !!SLAB_KEYS[key];
   const next = (key, now, turned) => key === now && flips(key) && !turned;
-  /* The arrow on the chosen chip: # starts low first, Name with A, Category with Mosjes, the others high (New: newest) first. */
+  /* The arrow on the chosen chip: # starts low first, Name with A, the others high (New: newest) first. */
   function arrow(key, turned) {
-    const low = (key === 'number' || key === 'no' || key === 'name' || key === 'category') !== !!turned;
-    const says = key === 'new' ? ['oldest first', 'newest first'] : key === 'name' ? ['A to Z', 'Z to A'] : key === 'category' ? ['Mosjes first', 'Mosjes last'] : ['low first', 'high first'];
+    const low = (key === 'number' || key === 'no' || key === 'name') !== !!turned;
+    const says = key === 'new' ? ['oldest first', 'newest first'] : key === 'name' ? ['A to Z', 'Z to A'] : ['low first', 'high first'];
     return ' <i class="sort-dir" role="img" aria-label="' + says[low ? 0 : 1] + '">' + (low ? '↑' : '↓') + '</i>';
   }
   const bar = (sorts, now, turned) => '<div class="coll-sort" role="group" aria-label="Sort"><span>Sort</span>' + sorts.map(([k, label]) =>

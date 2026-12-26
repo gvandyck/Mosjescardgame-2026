@@ -498,7 +498,7 @@
     return '<section class="slab-shelf' + (picking() ? ' vs-mode' : '') + '">' + (Pk() ? Pk().head(p, list.length) : '<h2>Your slabs <small>' + p.slabs.length + '</small></h2>') +
       (p.slabs.length > 1 ? CS.bar(CS.VAULT_SORTS, now.key, now.turned) : '') + (VF() ? VF().bar(p.slabs) : '') +
       (list.length ? '<div class="slab-grid">' + list.map((s) => slabCell(s, s.id === v.featured)).join('') + '</div>'
-        : '<p class="slab-hint vf-none">' + (VS().now() ? 'No slabs found for “' + esc(VS().now()) + '”.' : 'No slabs match. Tap All to see them all.') + '</p>') + (Pk() ? Pk().bar(p) : '') + '</section>';
+        : '<p class="slab-hint vf-none">' + (VS().now() ? 'No slabs found for “' + esc(VS().now()) + '”.' : 'No slabs match these filters.') + '</p>') + (Pk() ? Pk().bar(p) : '') + '</section>';
   }
   /* The whole shelf again; the cursor stays in the search bar. */
   function redrawShelf(el) {
@@ -545,10 +545,10 @@
     el.onclick = (ev) => {
       if (ev.target.closest('[data-held]')) return Shell.go('market-swap');
       if (global.MosjesVaultSellUI && global.MosjesVaultSellUI.handle(el, ev.target, () => renderVault(el), () => redrawShelf(el))) return;
-      const f = ev.target.closest('.vault-show [data-fin], .vault-show [data-ten]');
+      const f = ev.target.closest('.vault-show [data-kind], .vault-show [data-fin], .vault-show [data-ten]');
       if (f && VF() && VF().tap(f)) {   // only the shelf again, the tapped chip keeps the focus
         redrawShelf(el);
-        const again = el.querySelector(f.dataset.fin != null ? '.vault-show [data-fin="' + f.dataset.fin + '"]' : '.vault-show [data-ten]');
+        const again = el.querySelector(f.dataset.kind != null ? '.vault-show [data-kind="' + f.dataset.kind + '"]' : f.dataset.fin != null ? '.vault-show [data-fin="' + f.dataset.fin + '"]' : '.vault-show [data-ten]');
         if (again) again.focus({ preventScroll: true });
         return;
       }
