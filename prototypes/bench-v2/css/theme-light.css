@@ -80,7 +80,7 @@ html[data-theme=light] {
 
 /* ===== The dark things on a light page: card faces, slabs, booster packs, the Daily spin, the battle banner and the
    showcase on Home, the game's toast. Inside them every token is the dark one again, so they look exactly as in dark. ===== */
-html[data-theme=light] :is(.mc, .tile, .slab:not(.btn), .mslab, .pack, .wheel, .wspin, .hero-battle, .hm-hero, .hm-show, .toast, .gr-pop, .gift-pop) {
+html[data-theme=light] :is(.mc, .tile, .slab:not(.btn), .mslab, .pack, .wheel, .wspin, .hero-battle, .hm-hero, .hm-show, .toast, .gr-pop, .gift-pop, .mk-look, .coll-view) {
   color-scheme: dark;
   --lvl-silver: #e6ebf7;
   --lvl-gold: #ffd36e;
@@ -110,7 +110,8 @@ html[data-theme=light] :is(.mc, .tile, .slab:not(.btn), .mslab, .pack, .wheel, .
   --btn-off-bg: rgba(255,255,255,.04); --btn-off-text: #8f8aa8; --seg-track: rgba(255,255,255,.06); --seg-on-bg: rgba(255,255,255,.22); --seg-on-text: #f6f4fb; --btn-focus: #f6f4fb;
 }
 html[data-theme=light] :is(.slab:not(.btn), .mslab, .wheel, .wspin, .hm-hero, .hm-show, .toast) { color: var(--ui-text); }
-html[data-theme=light] :is(.gr-pop, .gift-pop) { --ui-scrim: rgba(8,6,14,.72); --ui-gloss-blur: blur(24px) saturate(150%); }   /* a white page behind it needs no lift */
+html[data-theme=light] :is(.gr-pop, .gift-pop, .mk-look, .coll-view) { --ui-scrim: rgba(8,6,14,.72); --ui-gloss-blur: blur(24px) saturate(150%); }   /* a white page behind it needs no lift */
+@media (max-width: 599px) { html[data-theme=light] .coll-view::before { backdrop-filter: blur(24px) saturate(150%) brightness(.3); -webkit-backdrop-filter: blur(24px) saturate(150%) brightness(.3); } }
 
 /* The logo: the white Obby mark turns dark. */
 html[data-theme=light] .dash-logo img { filter: brightness(0); opacity: .88; }
@@ -122,7 +123,7 @@ html[data-theme=light] .slab:not(.btn):not(.wv) { background: linear-gradient(15
 
 /* Rainbow words: darker stops, the pastel ones vanish on white. */
 html[data-theme=light] .rainbow,
-html[data-theme=light] .sh-grade .slab-rainbow { background-image: linear-gradient(90deg, #c2187f, #a86a00, #08703f, #1463a8, #7c3fc4); }
+html[data-theme=light] .sh-grade:not(.mk-look *) .slab-rainbow { background-image: linear-gradient(90deg, #c2187f, #a86a00, #08703f, #1463a8, #7c3fc4); }
 html[data-theme=light] .rtag.r-wavey { color: #115d9e; }
 html[data-theme=light] .rtag.r-dubbel { color: #00707f; }   /* the glow's cyan is too light to read on white */
 
@@ -131,8 +132,8 @@ html[data-theme=light] .chip:where(:not(.on, .coins)) { background: var(--ui-pan
 
 /* Pop-ups and floating bars: solid white and a soft shadow, no edge lines. */
 html[data-theme=light] .st-sure section { background: var(--ui-bg-base); }
-html[data-theme=light] :is(.panel, .coll-view-in, .mk-look-in, .cz-panel, .bh-toast, .nv-bar, .sell-bar, .deck-panel, .cl-zoom, .pick-free, .ci-search) { border-color: transparent; }
-html[data-theme=light] :is(.mk-look-in, .bh-toast, .nv-bar, .deck-mode .deck-panel, .sell-bar, .x-close, .side-arrow, .panel) { box-shadow: 0 10px 34px rgba(46,34,96,.18); }
+html[data-theme=light] :is(.panel, .cz-panel, .bh-toast, .nv-bar, .sell-bar, .deck-panel, .cl-zoom, .pick-free, .ci-search) { border-color: transparent; }
+html[data-theme=light] :is(.bh-toast, .nv-bar, .deck-mode .deck-panel, .sell-bar, .x-close, .side-arrow, .panel) { box-shadow: 0 10px 34px rgba(46,34,96,.18); }
 html[data-theme=light] .st-card { filter: drop-shadow(0 8px 16px rgba(46,34,96,.25)); }
 html[data-theme=light] .fan .mc { box-shadow: 0 10px 24px rgba(46,34,96,.25); }
 

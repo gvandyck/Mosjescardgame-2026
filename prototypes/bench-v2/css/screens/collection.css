@@ -102,7 +102,12 @@
 .coll-empty { margin-top: 16px; color: var(--ui-muted); font-size: 15px; }
 
 /* Card viewer: tap a card to see it big */
-.coll-view { position: fixed; inset: 0; z-index: 50; background: var(--ui-modal); display: flex; align-items: safe center; justify-content: center; padding: 20px; overflow-y: auto; overscroll-behavior: contain; }
+.coll-view { position: fixed; inset: 0; z-index: 50; color: var(--ui-text); display: flex; align-items: safe center; justify-content: center; padding: 20px; overflow-y: auto; overscroll-behavior: contain; }
+/* Glossy glass, as the slab and grade pop-ups (Gandalf, 26 Dec). On a phone it fills the screen: a layer of its own, so the glass
+   stays put while the card scrolls, and brightness() dims the page behind it. */
+.coll-view::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--ui-gloss); backdrop-filter: blur(24px) saturate(150%) brightness(.5); -webkit-backdrop-filter: blur(24px) saturate(150%) brightness(.5); }
+.coll-view-in .btn:not(.primary), .coll-view-in .x-close { background: var(--ui-gloss-in); }
+@media (hover: hover) { .coll-view-in .btn:not(.primary):not(:disabled):hover, .coll-view-in .x-close:hover { background: rgba(255,255,255,.2); } }
 .coll-view-in { display: flex; flex-direction: column; align-items: center; gap: 18px; margin: auto 0; width: 100%; max-width: 430px; }
 .coll-view-card { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 /* The grade guess (the Slabs screen's .cond block) sits under the card on the phone, beside it on desktop. */
@@ -128,9 +133,9 @@
 /* The box (Gandalf, 7 Dec: "so its easier to see where to close outside"): a filled panel over the dimmed page, X in its
    top right corner, ‹ › on its sides. A tap outside it closes. The phone has no outside, so it stays full screen. */
 @media (min-width: 600px) {
-  .coll-view { background: var(--ui-scrim); }
-  .coll-view-in, .coll-view-in.has-cond { position: relative; margin: auto; max-width: 600px; padding: 40px 96px 32px; background: var(--ui-modal);
-    border: 1px solid var(--ui-line); border-radius: var(--r-panel); box-shadow: var(--ui-panel-shadow); }
+  .coll-view::before { background: var(--ui-scrim); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .coll-view-in, .coll-view-in.has-cond { position: relative; margin: auto; max-width: 600px; padding: 40px 96px 32px; border-radius: 24px;
+    background: var(--ui-gloss); backdrop-filter: var(--ui-gloss-blur); -webkit-backdrop-filter: var(--ui-gloss-blur); box-shadow: var(--ui-gloss-edge), 0 30px 80px rgba(0,0,0,.55); }
   .coll-view-in .coll-x { position: absolute; top: 16px; right: 16px; }
   .coll-view-card .mc { --cw: min(360px, calc((100vh - 320px) * 5 / 7)); }
   .coll-view-card .coll-nav .nav-step { position: absolute; top: 274px; width: 56px; min-width: 56px; height: 56px; border-radius: 50%; }
@@ -151,8 +156,8 @@
   .coll-grid { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 22px 16px; }
   .coll-chips .chip { font-size: 14px; padding: 0 18px; }
   .coll-view-in.has-cond { max-width: 1100px; display: grid; grid-template-columns: auto minmax(0, 440px); justify-content: center; align-items: start; gap: 48px; }
-  /* The actions sit in a glass panel level with the middle of the card, not loose in the top corner. */
-  .coll-view-in .coll-cond { align-self: center; padding: 20px; border-radius: var(--r-panel); background: var(--ui-panel); border: 1px solid var(--ui-line); box-shadow: var(--ui-panel-shadow); }
+  /* The actions sit in a flat box on the glass, level with the middle of the card, not loose in the top corner. */
+  .coll-view-in .coll-cond { align-self: center; padding: 20px; border-radius: var(--r-panel); background: var(--ui-gloss-in); border: 0; box-shadow: none; }
   .coll-view-card .coll-nav .nav-step { top: calc(50% - 28px); }
   /* Many copies (19 Dec): the panel never outgrows the window; only the box of copies gives way, and scrolls. */
   .coll-view-in .coll-cond { display: flex; flex-direction: column; max-height: calc(100dvh - 136px); box-sizing: border-box; }

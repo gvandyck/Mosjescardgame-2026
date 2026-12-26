@@ -1,7 +1,7 @@
 /* Bench v2: your autograph at the Weekend Trader, #trader-sign: write a text, pick a hand, drag it over the slab, silver or gold →
    "Sure?" → signed. A signed slab can be signed again for the same price, or its signature removed for free (step 'off'). The text, hands and dragging: js/app/sign-form.js; the slabs with their Sort and Show rows: js/app/sign-shelf.js.
    Rules: js/app/signing.js; the weekend's count is the Market's.
-   MosjesTraderSign.open(). */
+   MosjesTraderSign.open(slabId): that slab is picked already; without it, one is picked for you. */
 (function (global, Shell, Save) {
   'use strict';
   const esc = Shell.esc;
@@ -113,7 +113,7 @@
       st.info = info;
       const p = Save.me(), can = p.slabs.filter(T().signable), bare = can.filter((s) => !s.signedBy), free = bare.length ? bare : can;
       st.look = F().fresh(p.name);
-      const first = free.find((s) => s.id === (p.slabVault || {}).featured) || free[0] || p.slabs[0];
+      const first = can.find((s) => s.id === st.id) || free.find((s) => s.id === (p.slabVault || {}).featured) || free[0] || p.slabs[0];
       st.id = first ? first.id : null;
     }
     draw(el);
@@ -175,6 +175,6 @@
 
   Shell.route('trader-sign', { render, needsPlayer: true, leave() { if (!st.busy) st = FRESH(); } });
   global.MosjesTraderSign = {
-    open() { st = FRESH(); Shell.go('trader-sign'); }
+    open(id) { st = FRESH(); st.id = id || null; Shell.go('trader-sign'); }
   };
 })(window, window.Shell, window.MosjesSave);
