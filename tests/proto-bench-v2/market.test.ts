@@ -327,8 +327,7 @@ describe('Trade offers', () => {
     for (let i = 0; i < 3000; i++) {
       const slab = { id: 'x', cardId: pool[Math.floor(r() * pool.length)], grade: 7 + Math.floor(r() * 7) * 0.5, finish: fins[Math.floor(r() * 3)] };
       const o = Of.makeTrade(slab, r, sellOf, 0);
-      if (slab.grade === 10) {   // 26 Dec: no 10s, a low No. may be worth more (js/market/low-no.js)
-         expect(o).toBeNull(); continue; }
+      if (slab.finish === 'confetti' && slab.grade === 10) { expect(o).toBeNull(); continue; }
       expect(o).toBeTruthy();
       const give = sellOf(slab.cardId, slab.grade, slab.finish);
       expect(o.getValue).toBeLessThanOrEqual(give);                          // the slab itself never sells for more

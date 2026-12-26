@@ -50,7 +50,8 @@
   F.sellSlab = (w, s, now) => global.MosjesMarketPrices.sellFor(F.slabPrice(w, s, now), +s.grade, s.finish || 'normal');
   /* What the shop pays for a slab like this now, and a Trade offer as it stands now. */
   F.sellOf = (w, cardId, g, finish, now) => global.MosjesMarketPrices.sellFor(F.price(w, cardId, g, finish, now), g, finish || 'normal');
-  F.settle = (w, now, o) => global.MosjesResale.settle(o, F.sellOf(w, o.askCard, o.askGrade, o.askFinish, now), F.sellOf(w, o.get.cardId, o.get.grade, o.get.finish, now));
+  F.offered = (o) => Object.assign({}, o.get, global.MosjesToppers.numbered(o.get) ? { topper: global.MosjesToppers.stamp(F.dealNo(o.get)) } : null);   // the slab you get, with the No. it will have
+  F.settle = (w, now, o, mine) => global.MosjesResale.settle(o, mine ? F.sellSlab(w, mine, now) : F.sellOf(w, o.askCard, o.askGrade, o.askFinish, now), F.sellSlab(w, F.offered(o), now));   // mine: your slab it asks for
 
   const offline = () => !global.navigator.onLine;
   F.FULL = 'The game’s server is too busy right now (its daily limit is used up). Nothing happened: your cards and coins are safe. Try again later.';

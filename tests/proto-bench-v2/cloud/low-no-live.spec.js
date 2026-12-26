@@ -76,3 +76,29 @@ test('a Daily Deal 10 that will be No. 1 costs exactly what its tile says', asyn
   expect(Math.abs(r.paid - r.shown)).toBeLessThanOrEqual(2);
   expect(r.sells).toBeLessThanOrEqual(r.paid);
 });
+
+test('a Trade offer for a No. 1 pays for the No., also when two screens ask at once, and gives what it showed', async ({ browser }) => {
+  const anna = await join(browser, open, 'anna@test.nl', 'Anna');
+  await anna.evaluate(async (cardId) => {
+    const s = { id: 't1', cardId, grade: 10, finish: 'holo', holo: true, at: 1, cert: 1, scores: { centering: 10, corners: 10, surface: 10, print: 10, v: 3 } };
+    const r = await MarketService.claimTopper(s);
+    s.topper = { no: r.no, of: r.no };
+    MosjesSave.changeMe((p) => { p.slabs = [s]; });
+  }, CARD);
+  await saved(anna);
+  await go(anna, 'market');
+  const r = await anna.evaluate(async () => {
+    const [a, b] = await Promise.all([MarketService.getTradeOffers(), MarketService.getTradeOffers()]);
+    const o = a.offers[0], worth = MarketService.sellNow(MosjesSave.me().slabs[0]), coins = MosjesSave.me().coins;
+    const got = o && await MarketService.acceptTrade(o.id);
+    return { same: JSON.stringify(a.offers.map((x) => x.id)) === JSON.stringify(b.offers.map((x) => x.id)), o, worth, got, plus: MosjesSave.me().coins - coins, sells: got && got.slab && MarketService.sellNow(got.slab) };
+  });
+  expect(r.same).toBe(true);
+  expect(r.got.error).toBeUndefined();
+  expect(r.o.askNow).toBe(r.worth);
+  expect(r.o.getNow + r.o.coins).toBeGreaterThanOrEqual(r.worth);
+  expect((r.got.slab.topper || {}).no).toBe((r.o.get.topper || {}).no);
+  expect(r.plus).toBe(r.o.coins);
+  expect(Math.abs(r.sells - r.o.getNow)).toBeLessThanOrEqual(r.o.getNow * 0.05);
+  expect(anna.errors).toEqual([]);
+});

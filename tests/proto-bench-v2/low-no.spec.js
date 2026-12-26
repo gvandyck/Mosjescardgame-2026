@@ -43,5 +43,30 @@ for (const [name, viewport, mobile] of [['phone', { width: 395, height: 731 }, t
       expect(after / before).toBeCloseTo(1.2, 2);
       expect(errors).toEqual([]);
     });
+    test('a Trade offer shows the No. on both slabs', async ({ page }) => {
+      await page.goto(URL);
+      await page.evaluate(async () => {
+        const S = MosjesSave, ten = { centering: 10, corners: 10, surface: 10, print: 10, v: 3 };
+        S.reset(); S.create('Gandalf'); MosjesCollection.giveStarter('sterke-jongens');
+        const s = { id: 'h1', cardId: 'ff-haaltje-nemen', grade: 10, finish: 'holo', holo: true, scores: ten, cert: 101, at: 1 }, no = (await MarketService.claimTopper(s)).no;
+        s.topper = { no, of: no };
+        S.changeMe((p) => { p.slabs = [s]; });
+        /* the dice until the Market offers a 10 for it */
+        for (let i = 1; i < 60; i++) {
+          let x = i * 7919; MosjesMarketWorld.rng = () => { x = (x * 16807) % 2147483647; return x / 2147483647; };
+          MosjesMarketWorld.load().offers = {};
+          const o = (await MarketService.getTradeOffers()).offers[0];
+          if (o && o.get.grade === 10) break;
+        }
+        Shell.go('market-swap');
+      });
+      const sides = page.locator('.mk-trade .mk-side');
+      await expect(sides).toHaveCount(2);
+      await expect(sides.nth(0).locator('small').last()).toContainText('No. 1');
+      await expect(sides.nth(1).locator('small').last()).toContainText('No. 1');
+      await sides.nth(1).scrollIntoViewIfNeeded();
+      await page.waitForTimeout(700);
+      if (SHOTS) await page.screenshot({ path: SHOTS + '/' + name + '-trade.png' });
+    });
   });
 }

@@ -11,15 +11,16 @@
   const S = () => global.MosjesSlabs;
   let mineOnly = false;
 
+  const noOf = (s) => (s.topper && s.topper.no ? '<b>No. ' + (+s.topper.no) + '</b> · ' : '');   // people hunt for the No. 1 (Gandalf, 26 Dec)
   function offer(o, p, now) {
     const give = p.slabs.find((s) => s.id === o.ask) || { cardId: o.askCard, grade: o.askGrade, finish: o.askFinish };
     const why = o.gone ? 'That slab is no longer in your vault.' : o.locked ? 'That slab is listed for players: cancel the listing to trade it.' : '';
     return '<article class="glass mk-trade' + (o.isNew ? ' is-new' : '') + '"><div class="mk-trade-row">' +
       '<div class="mk-side"><p class="eyebrow">You give</p><button class="mk-look-btn" data-lookgive="' + esc(o.id) + '" aria-label="Look closer at the slab you give">' + S().slab(U().asSlab(give), { width: 'var(--trade-w)' }) + '</button>' +
-      global.MosjesTopTier.tag(o.askCard) + '<b>' + esc(U().cardName(o.askCard)) + '</b><small>' + esc(U().gradeText(o.askGrade, o.askFinish)) + ' · sells for ' + U().num(o.askNow) + '</small></div>' +
+      global.MosjesTopTier.tag(o.askCard) + '<b>' + esc(U().cardName(o.askCard)) + '</b><small>' + noOf(give) + esc(U().gradeText(o.askGrade, o.askFinish)) + ' · sells for ' + U().num(o.askNow) + '</small></div>' +
       '<span class="mk-arrow" aria-hidden="true">⇄</span>' +
       '<div class="mk-side"><p class="eyebrow">You get</p><button class="mk-look-btn" data-lookget="' + esc(o.id) + '" aria-label="Look closer at the slab you get">' + S().slab(U().asSlab(o.get, 'Trade offer'), { width: 'var(--trade-w)' }) + '</button>' +
-      global.MosjesTopTier.tag(o.get.cardId) + '<b>' + esc(U().cardName(o.get.cardId)) + '</b><small>' + esc(U().gradeText(o.get.grade, o.get.finish)) + ' · sells for ' + U().num(o.getNow) + '</small>' +
+      global.MosjesTopTier.tag(o.get.cardId) + '<b>' + esc(U().cardName(o.get.cardId)) + '</b><small>' + noOf(o.get) + esc(U().gradeText(o.get.grade, o.get.finish)) + ' · sells for ' + U().num(o.getNow) + '</small>' +
       (o.coins ? '<p class="mk-plus">+ ' + U().coins(o.coins) + '</p>' : '') + '</div></div>' +
       '<p class="mk-sub">' + U().left(o.ends - now) + ' left</p>' +
       (why ? '<p class="mk-warn">' + esc(why) + '</p>' : '') +

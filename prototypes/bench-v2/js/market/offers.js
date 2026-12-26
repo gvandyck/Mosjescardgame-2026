@@ -34,18 +34,20 @@
   /* One Trade offer for a slab you own: another card (same finish, a grade near yours, never a top-version 10) that
      sells for at most 85%–100% of what yours sells for, plus coins so the two together come to 5–10% more than yours
      (20 Dec; o.bonus keeps that share, js/market/resale.js settle). It never gives a better-selling kind of
-     slab (a 9.5 never becomes a 10). sellOf(cardId, grade, finish) = what the shop pays for that slab now. */
-  function makeTrade(slab, rng, sellOf, now) {
-    const T = C().trades, fin = slab.finish || 'normal', value = sellOf(slab.cardId, slab.grade, fin);
+     slab (a 9.5 never becomes a 10). sellOf(cardId, grade, finish) = what the shop pays for that slab now.
+     A 10's No. counts on both sides (26 Dec, js/market/low-no.js): nextNo(slab) = the No. a new 10 gets (0 = not known: no extra). */
+  const lowNo = (s) => (global.MosjesLowNo ? global.MosjesLowNo.factor(s) : 1);
+  function makeTrade(slab, rng, sellOf, now, nextNo) {
+    const T = C().trades, fin = slab.finish || 'normal', value = Math.round(sellOf(slab.cardId, slab.grade, fin) * lowNo(slab));
+    const worth = (cardId, g) => { const s = { cardId, grade: g, finish: fin }; return Math.round(sellOf(cardId, g, fin) * (g >= 10 && nextNo ? lowNo(Object.assign(s, { topper: { no: nextNo(s) } })) : 1)); };
     if (slab.ruil) return null;                                        // a Traded Slab (js/app/ruil.js) is not for trade
     if (capped(slab.finish, slab.grade) !== slab.grade) return null;   // a numbered topper: the Market makes no offer for it
-    if (slab.grade >= 10 && (C().lowNo || {}).on) return null;         // nor for any other 10: its No. may be worth more than an offer pays, and so may the No. of the 10 it gets
     if ((P().card(slab.cardId) || {}).foilOnly) return null;           // nor for a foil-only card, which no offer gives either
     if (fin === 'dubbel') return null;                                 // nor for a Dubbel zien: only packs make one
     const target = value * (T.valueRange[0] + rng() * (T.valueRange[1] - T.valueRange[0]));
     const others = P().cards().filter((c) => c.id !== slab.cardId && !c.foilOnly);
     /* The cards closest under the target, at any grade near yours; only if there is none, one grade lower at a time. */
-    const at = (g) => others.map((c) => ({ id: c.id, g, v: sellOf(c.id, g, fin) }));
+    const at = (g) => others.map((c) => ({ id: c.id, g, v: worth(c.id, g) }));
     let grades = Array.from(new Set(T.gradeSteps.map((d) => capped(fin, Math.max(1, Math.min(10, slab.grade + d))))))
       .filter((g) => P().sellPart(g, fin) <= P().sellPart(slab.grade, fin));
     for (let low = Math.min(...grades); grades.length; low -= 0.5, grades = low >= 1 ? [low] : []) {

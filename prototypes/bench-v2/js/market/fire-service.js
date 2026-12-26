@@ -40,7 +40,7 @@
   const weekDeals = () => { const ids = (F.world || {}).dealIds || []; return F.deals.filter((d) => ids.indexOf(d.id) >= 0); };
   const deals = () => weekDeals().map((d) => {
     const live = slabPrice(Object.assign({}, d, { topper: { no: F.dealNo(d) } }));   // a 10 counts the No. it will get
-    return Object.assign(F.clone(d), { live, price: d.soldTo ? d.price : P().dealFor(d, live), isNew: !seen()[d.id] });
+    return Object.assign(F.clone(d), { live, price: d.soldTo ? d.price : P().dealFor(d, live), topper: !d.soldTo && F.knownNo(d) ? global.MosjesToppers.stamp(F.knownNo(d)) : undefined, isNew: !seen()[d.id] });
   });
 
   /* Before every read: the live copies are in, the jobs are caught up, the seller's side is settled. */
@@ -48,13 +48,14 @@
     await (fresh ? F.fresh() : F.start());   // fresh: a screen that lists what the Market holds (js/market/fire-live.js)
     try { await F.ensureTicked(); } catch (e) { console.warn('[market] catch-up', e); }
     if (F.sendBroken) F.sendBroken();
-    await F.readDealNos(weekDeals());
+    await F.readDealNos(weekDeals().concat(((F.me.offers || {}).list || []).filter((o) => !o.done).map((o) => o.get)));
     if (F.keep) F.keep();
     if (F.takeDue) F.takeDue();
   }
   /* A read that cannot reach the Market resolves to an empty answer with { error }, like a failed action. */
   const read = (fn, empty, fresh) => prep(fresh).then(fn, (e) => { console.error('[market]', e); return Object.assign({ error: 'The Market is not reachable right now.' }, empty); });
 
+  let making = null;   // Trade offers being made
   const Fire = {
     kind: 'firestore',
     now: () => F.now(),
@@ -117,24 +118,31 @@
 
     /* This week's Trade offers (made the first time you look this week, from your unlocked slabs; kept in marketPlayers/{uid}). */
     getTradeOffers() {
-      return read(() => {
+      return read(async () => {
+        while (making) await making;   // two screens asking at once: one set of offers
         const p = me();
         if (!p) return { offers: [] };
         const now = F.now(), week = T().cycleKey(now, cyc()), free = p.slabs.filter((s) => !s.listing && !s.ruil);
+        const uid = F.uid;
         let mine = F.me.offers;
         if (!mine || mine.week !== week || (!mine.list.length && !mine.made && free.length)) {
           const [lo, hi] = (C().trades.perCycle || C().trades.perWeek), n = Math.min(free.length, lo + Math.floor(Math.random() * (hi - lo + 1))), pool = free.slice(), list = [];
-          for (let i = 0; i < n; i++) {
-            const s = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], o = O().makeTrade(s, Math.random, sellOf, now);
-            if (o) { o.ends = T().nextCycle(now, cyc()); delete o.isNew; list.push(o); }
-          }
-          mine = { week, list, made: list.length > 0 };
-          F.me = Object.assign({}, F.me, { offers: mine });
+          let made;
+          making = new Promise((res) => { made = res; });
+          try {
+            for (let i = 0; i < n; i++) {
+              const s = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], o = await F.makeTrade(s, sellOf, now);
+              if (o) { o.ends = T().nextCycle(now, cyc()); delete o.isNew; list.push(o); }
+            }
+            mine = { week, list, made: list.length > 0 };
+            if (F.uid !== uid) return { offers: [] };   // another account meanwhile
+            F.me = Object.assign({}, F.me, { offers: mine });
+          } finally { making = null; made(); }
           F.fs().setDoc(F.ref('marketPlayers/' + F.uid), { offers: mine }, { merge: true }).catch((e) => console.error('[market] offers', e));
         }
-        const stands = (o) => F.settle(F.view(), now, o);
+        const its = (o) => F.slabOf(p, o.ask), stands = (o) => F.settle(F.view(), now, o, its(o));
         return { offers: mine.list.filter((o) => !o.done && stands(o).ok).map((o) => Object.assign(F.clone(o), { isNew: !seen()[o.id], coins: stands(o).coins,
-          askNow: sellOf(o.askCard, o.askGrade, o.askFinish), getNow: sellOf(o.get.cardId, o.get.grade, o.get.finish),
+          askNow: its(o) ? sellSlab(its(o)) : sellOf(o.askCard, o.askGrade, o.askFinish), get: F.clone(F.offered(o)), getNow: sellSlab(F.offered(o)),
           locked: !!(F.slabOf(p, o.ask) || {}).listing, gone: !F.slabOf(p, o.ask) })) };
       }, { offers: [] });
     },
@@ -144,7 +152,7 @@
       return read(() => {
         const now = F.now(), t = (F.world || {}).trending, s = seen();
         const open = weekDeals().filter((d) => !d.soldTo && d.ends > now), mine = F.me.offers;
-        return Object.assign({ now, trending: t && now >= t.starts && now < t.ends ? F.clone(t) : null, newDeals: open.filter((d) => !s[d.id]).length, newOffers: mine && mine.week === T().cycleKey(now, cyc()) ? mine.list.filter((o) => !o.done && !s[o.id] && F.settle(F.view(), now, o).ok).length : 0 },
+        return Object.assign({ now, trending: t && now >= t.starts && now < t.ends ? F.clone(t) : null, newDeals: open.filter((d) => !s[d.id]).length, newOffers: mine && mine.week === T().cycleKey(now, cyc()) ? mine.list.filter((o) => !o.done && !s[o.id] && F.settle(F.view(), now, o, F.slabOf(me() || {}, o.ask)).ok).length : 0 },
         R().news({ shelf: F.stock.map(shelf), sales: F.sales, since: since || 0, now }));
       }, { now: F.now(), trending: null, newDeals: 0, newOffers: 0, since: 0, hot: [], away: [], fresh: 0 });
     },

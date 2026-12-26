@@ -2,7 +2,7 @@
    live in the small copies (js/market/fire-mirror.js → F.broken). Every write adds one number at the end (firestore.rules).
    A break happens in your own save first, so it waits on this device until the list has it: offline or refused, it goes
    again a little later, when the connection is back, and each time the Market is read.
-   Also the next No. of a Daily Deal 10 (F.dealNo): its price counts the number it will get. */
+   Also the next No. of a 10 in a Daily Deal or Trade offer (F.dealNo): its price counts the number it will get. */
 (function (global) {
   'use strict';
   const F = global.MosjesFire;
@@ -39,6 +39,8 @@
   };
 
   const next = {};   // key → { at, no }
+  F.knownNo = (d) => (Tp().numbered(d) ? (next[Tp().key(d)] || { no: 0 }).no : 0);   // 0 = not looked up yet
+  F.forgetNo = (d) => { delete next[Tp().key(d)]; };
   /* Look up the next No. of these deals (only an unsold 10 costs a read, kept 5 minutes). */
   F.readDealNos = (deals) => Promise.all(deals.filter((d) => !d.soldTo && Tp().numbered(d)).map(async (d) => {
     const key = Tp().key(d);
@@ -48,4 +50,18 @@
   }));
   /* Not known (yet): No. 1, so a deal never costs more than its tile said. */
   F.dealNo = (d) => (Tp().numbered(d) ? (next[Tp().key(d)] || { no: 1 }).no : 0);
+  /* One Trade offer for this slab. Which No. a card's next 10 gets costs a read, so only the card that was picked is looked
+     up; its price then moves and the same dice pick again, until the pick is a card whose No. is known. null = no offer. */
+  F.makeTrade = async function (slab, sellOf, now) {
+    const draws = [];
+    for (let i = 0; i < 12; i++) {
+      let k = 0;
+      const dice = () => { if (k === draws.length) draws.push(Math.random()); return draws[k++]; };
+      const o = global.MosjesMarketOffers.makeTrade(slab, dice, sellOf, now, F.knownNo);
+      if (!o || !Tp().numbered(o.get) || F.knownNo(o.get)) return o;
+      await F.readDealNos([o.get]);
+      if (!F.knownNo(o.get)) return null;
+    }
+    return null;
+  };
 })(window);

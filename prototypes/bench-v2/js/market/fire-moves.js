@@ -168,10 +168,11 @@
         if (!s) F.stop('The slab it asks for is no longer in your vault.');
         if (s.ruil) F.stop('A Traded Slab is not for sale.');
         if (s.listing) F.stop('That slab is listed for players. Cancel the listing first.');
-        const deal = F.settle(c.w, c.now, o);
+        const deal = F.settle(c.w, c.now, o, s);
         if (!deal.ok) F.stop('Prices moved: this offer is off.');
         const got = F.held(c, c.mint(F.newSlab(c, o.get)));
-        got.paid = F.sellOf(c.w, o.get.cardId, o.get.grade, o.get.finish, c.now);
+        if (got.topper && got.topper.no !== F.dealNo(o.get)) { F.forgetNo(o.get); F.stop('Someone just got that No. Look at the offer again.'); }
+        got.paid = F.sellSlab(c.w, got, c.now);
         F.removeSlab(c.p, o.ask);
         global.MosjesBuyHold.close(c.p);
         F.addSlab(c.p, got);

@@ -110,13 +110,41 @@ describe('one price everywhere, and no free coins', () => {
     expect(r.slab.topper.no).toBe(1);
     expect(sells(r.slab.id)).toBeLessThanOrEqual(r.price);
   });
-  it('the Market makes no Trade offer for a 10: its number, or the one you get, may be worth more', async () => {
-    await own(1, 'holo');
-    expect(ctx.MosjesMarketOffers.makeTrade(slab('h1'), () => 0.5, (id: string, g: number, f: string) => Pr.live(id, g, f, 1, false), START)).toBeNull();
-  });
   it('switched off, a number is only for show, as before', async () => {
     await own(1);
     CFG.lowNo.on = false;
     try { expect(sells('h1')).toBe(plain()); } finally { CFG.lowNo.on = true; }
+  });
+});
+
+/* Gandalf, 26 Dec: "let them also count No.": the Market's Trade offers keep 10s, and the No. counts on both sides. */
+describe('Trade offers count the No.', () => {
+  /* Every card's Holo row starts at this next number. */
+  const row = (n: number) => { Pr.cards().forEach((c: any) => { W.load().toppers[c.id + '_holo'] = Array.from({ length: n - 1 }, (_x, i) => c.id + i); }); };
+  const offers = () => M.getTradeOffers().then((r: any) => r.offers);
+
+  it('your No. 1 is worth its full price in the offer', async () => {
+    await own(1, 'holo'); row(9);
+    const o = (await offers())[0], worth = sells('h1');
+    expect(worth).toBe(Math.round(plain(10, 'holo') * 1.5));
+    expect(o.askNow).toBe(worth);
+    expect(o.getNow + o.coins).toBeGreaterThanOrEqual(worth);
+    expect(o.getNow + o.coins).toBeLessThanOrEqual(Math.ceil(worth * 1.1));
+  });
+  it('a 10 that will be No. 1 counts as one, shows it, and is worth what the offer said', async () => {
+    await own(1, 'holo');
+    const o = (await offers()).find((x: any) => x.get.grade === 10), before = Save.me().coins;
+    expect(o.get.topper.no).toBe(1);
+    const r = await M.acceptTrade(o.id);
+    expect(r.slab.topper.no).toBe(1);
+    expect(sells(r.slab.id)).toBe(o.getNow);
+    expect(Save.me().coins - before).toBe(o.coins);
+  });
+  it('a slab that broke after the offer was made: the offer is off', async () => {
+    await own(1, 'holo'); row(9);
+    const o = (await offers())[0];
+    crack('h1');
+    expect((await offers()).length).toBe(0);
+    expect((await M.acceptTrade(o.id)).error).toMatch(/off/);
   });
 });

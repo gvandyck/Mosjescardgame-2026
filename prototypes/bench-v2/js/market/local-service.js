@@ -65,7 +65,9 @@
   const sellOf = (cardId, g, finish) => P().sellFor(W.price(cardId, g, finish || 'normal'), g, finish || 'normal');
   const sellSlab = (s) => P().sellFor(quote(s), s.grade, s.finish || 'normal');
   /* A Trade offer as it stands now (off when it would turn your slab into one that sells for more). */
-  const settle = (o) => global.MosjesResale.settle(o, sellOf(o.askCard, o.askGrade, o.askFinish), sellOf(o.get.cardId, o.get.grade, o.get.finish));
+  const offered = (o) => Object.assign({}, o.get, global.MosjesToppers.numbered(o.get) ? { topper: global.MosjesToppers.stamp(W.nextNo(o.get)) } : null);   // the slab you get, with the No. it will have
+  const giveNow = (o) => { const s = slabOf(me() || { slabs: [] }, o.ask); return s ? sellSlab(s) : sellOf(o.askCard, o.askGrade, o.askFinish); };
+  const settle = (o) => global.MosjesResale.settle(o, giveNow(o), sellSlab(offered(o)));
   /* A Daily Deal's price now: a 10 counts the No. it will get (else buying it and selling it on would earn). */
   const dealLive = (d) => quote(Object.assign({}, d, { topper: { no: W.nextNo(d) } }));
   /* A slab on the shelf, at the one Buy price. */
@@ -283,7 +285,7 @@
       const st = W.load();
       return st.deals.map((d) => {
         const live = dealLive(d);
-        return Object.assign(clone(d), { live, price: d.soldTo ? d.price : P().dealFor(d, live), isNew: !(st.seen[(me() || {}).id] || {})[d.id] });
+        return Object.assign(clone(d), { live, price: d.soldTo ? d.price : P().dealFor(d, live), topper: !d.soldTo && W.nextNo(d) ? global.MosjesToppers.stamp(W.nextNo(d)) : undefined, isNew: !(st.seen[(me() || {}).id] || {})[d.id] });
       });
     },
     getWeeklyDeals() { W.tick(); return ok({ deals: Local._deals(), ends: T().nextCycle(W.now(), cyc()) }); },
@@ -312,7 +314,7 @@
       if (!mine || mine.week !== week || (!mine.list.length && !mine.made && free.length)) {
         const [lo, hi] = (C().trades.perCycle || C().trades.perWeek), n = Math.min(free.length, lo + Math.floor(W.rng() * (hi - lo + 1))), pool = free.slice(), list = [];
         for (let i = 0; i < n; i++) {
-          const s = pool.splice(Math.floor(W.rng() * pool.length), 1)[0], o = O().makeTrade(s, W.rng, sellOf, W.now());
+          const s = pool.splice(Math.floor(W.rng() * pool.length), 1)[0], o = O().makeTrade(s, W.rng, sellOf, W.now(), W.nextNo);
           if (o) { o.ends = T().nextCycle(W.now(), cyc()); list.push(o); }
         }
         st.offers[p.id] = { week, list, made: list.length > 0 };
@@ -320,7 +322,7 @@
       }
       const seen = st.seen[p.id] || {};
       return ok({ offers: st.offers[p.id].list.filter((o) => !o.done && settle(o).ok).map((o) => Object.assign(clone(o), { isNew: !seen[o.id], coins: settle(o).coins,
-        askNow: sellOf(o.askCard, o.askGrade, o.askFinish), getNow: sellOf(o.get.cardId, o.get.grade, o.get.finish), locked: !!(slabOf(p, o.ask) || {}).listing, gone: !slabOf(p, o.ask) })) });
+        askNow: giveNow(o), get: clone(offered(o)), getNow: sellSlab(offered(o)), locked: !!(slabOf(p, o.ask) || {}).listing, gone: !slabOf(p, o.ask) })) });
     },
     acceptTrade(offerId) {
       W.tick();
@@ -333,7 +335,7 @@
       const deal = settle(o);
       if (!deal.ok) return fail('Prices moved: this offer is off.');
       const got = held(W.mint(newSlab(o.get)));
-      got.paid = sellOf(o.get.cardId, o.get.grade, o.get.finish);
+      got.paid = sellSlab(got);
       let moved = null;
       Save.changeMe((x) => { moved = removeSlab(x, o.ask); if (moved) { B().close(x); addSlab(x, got); global.MosjesLedger.change(x, deal.coins, 'trade'); global.MosjesLedger.event(x, 'take-trade', { ref: o.id }); } });
       o.done = 'accepted';
