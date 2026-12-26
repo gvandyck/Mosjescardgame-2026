@@ -1,5 +1,5 @@
 // Bench v2: pulls are 7+, and played cards can wear (Gandalf, 2 Dec 2026; js/app/wear.js, js/app/copies.js).
-// Each card of yours that went onto the table has a 1 in 10 chance to lose 1 point on one part; cards you didn't play stay as they were.
+// Each card of yours that went onto the table has a 1 in 10 chance to lose half a point on one part (26 Dec; was 1); cards you didn't play stay as they were.
 // Run: BENCH_PORT=5527 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs wear
 import { test, expect } from '@playwright/test';
 
@@ -51,13 +51,13 @@ test('Every played card gets hurt when the dice say so; cards not played keep th
   expect(ids.length).toBeGreaterThan(5);
   const after = await copies(page);
   const wear = await page.evaluate(() => window.UI.st.wear);
-  // every played card instance wore exactly 1 corners point on one copy; nothing else changed
+  // every played card instance wore exactly half a corners point on one copy (Gandalf, 26 Dec: a whole point was too much); nothing else changed
   const n = {};
   ids.forEach((id) => { n[id] = (n[id] || 0) + 1; });
   expect(wear.length).toBe(ids.length);
   Object.keys(before).forEach((id) => {
     const lost = before[id].reduce((sum, c, i) => sum + (c.scores.corners - after[id][i].scores.corners), 0);
-    expect(lost).toBe(n[id] || 0);
+    expect(lost).toBe((n[id] || 0) / 2);
     before[id].forEach((c, i) => ['centering', 'surface', 'print'].forEach((k) => expect(after[id][i].scores[k]).toBe(c.scores[k])));
   });
   // the most worn copy was the one that played
@@ -89,6 +89,22 @@ test('Centering never drops from play: every hit lands on corners, surface or pr
   expect(res.hits).not.toContain('centering');
   expect([...new Set(res.hits)].sort()).toEqual(['corners', 'print', 'surface']);
   expect(res.after).toBe(res.before);
+  expect(errors).toEqual([]);
+});
+
+test('An old copy (whole scores) also drops half a grade per hit, never a whole one (26 Dec)', async ({ page }) => {
+  const errors = await login(page);
+  const res = await page.evaluate(() => {
+    const p = window.MosjesSave.me(), C = window.MosjesCopies, id = 'alyssa-bulldozer';
+    // [corners, the other three]: the grades before are 10, 8.5 (one low part), 8 (all low) and 1 (can't get worse)
+    return [[10, 10], [8, 9], [8, 8], [1, 1]].map(([low, rest]) => {
+      p.copies[id] = [{ uid: 'old', finish: 'normal', scores: { centering: rest, corners: low, surface: rest, print: rest, v: 2 } }];
+      const grades = [C.gradeOf(p.copies[id][0].scores)];
+      for (let i = 0; i < 2; i++) { window.MosjesWear.apply(p, () => 0, false, { u: id }); grades.push(C.gradeOf(p.copies[id][0].scores)); }
+      return grades;
+    });
+  });
+  expect(res).toEqual([[10, 9.5, 9], [8.5, 8, 7.5], [8, 7.5, 7], [1, 1, 1]]);
   expect(errors).toEqual([]);
 });
 
