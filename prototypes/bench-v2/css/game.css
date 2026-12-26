@@ -109,7 +109,7 @@ label.fld { display: flex; flex-direction: column; gap: 6px; font: 700 12px/1 va
 .log .me { box-shadow: inset 3px 0 0 var(--ui-accent); }
 .log .them { box-shadow: inset 3px 0 0 var(--ui-them); }
 .log .big { font-weight: 700; color: var(--ui-text); }
-.toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60; max-width: 400px; width: calc(100% - 24px); padding: 12px 14px; border-radius: 14px; background: rgba(22,19,31,.95); border: 1px solid var(--ui-danger); font-size: 14px; }
+.toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60; padding: 14px 20px; }   /* its glass: css/toast.css */
 .tile.dim { opacity: .45; }
 
 /* ===== Game screen additions (Claude Code, 28 Nov) ===== */
