@@ -17,7 +17,7 @@
     }
     p.flex = p.flex || {};
     p.flex.trophies = Object.assign({}, p.flex.trophies, { [id]: tier });
-    if (chosen(p) && shown(p).length < ROOM) setShown(p, id, true);   // you just paid for it: on your card while there is room
+    if (chosen(p)) setShown(p, id, true);   // you just paid for it: on your card
     return { ok: true, price };
   }
 
@@ -34,8 +34,9 @@
   }
 
   /* Which trophies are on your Profile card, for you and for friends (Gandalf, 24 Dec 2026: "i wanna enable/disable trophies").
-     The card holds ROOM. Until you choose: your highest tiers. Your choice is p.stats.trophiesOn, a list of ids (the save rules
-     let stats hold anything; p.flex takes no new keys). */
+     Until you choose: your ROOM highest tiers. Your own choice has no limit, up to every trophy you have (Gandalf, 26 Dec:
+     "player wants to show ALL trophies"). It is p.stats.trophiesOn, a list of ids (the save rules let stats hold anything;
+     p.flex takes no new keys). */
   const ROOM = 8;
   const chosen = (p) => !!(p && p.stats && Array.isArray(p.stats.trophiesOn));
   function shown(p) {
@@ -45,14 +46,21 @@
       return have.filter((id) => best.includes(id));
     }
     const on = p.stats.trophiesOn.map((id) => RENAMED[id] || id);
-    return have.filter((id) => on.includes(id)).slice(0, ROOM);
+    return have.filter((id) => on.includes(id));
   }
-  /* → false when it can't: not yours, or the card is full. */
+  /* → false when it can't: not yours. */
   function setShown(p, id, on) {
     const now = shown(p), is = now.includes(id);
-    if (!placed(p, id) || (on && !is && now.length >= ROOM)) return false;
+    if (!placed(p, id)) return false;
     p.stats = Object.assign({}, p.stats, { trophiesOn: on ? (is ? now : now.concat(id)) : now.filter((x) => x !== id) });
     return true;
+  }
+  /* Every trophy you have at once; off = no choice any more, so your highest tiers again. */
+  const owned = (p) => g.MosjesTrophyRules.ids().filter((id) => placed(p, id));
+  const allShown = (p) => shown(p).length === owned(p).length;
+  function setAll(p, on) {
+    p.stats = Object.assign({}, p.stats);
+    if (on) p.stats.trophiesOn = owned(p); else delete p.stats.trophiesOn;
   }
 
   /* Hiding De Gouden Mos (9 Dec 2026): a private flag in the trophies map (the database rules bound that map only by size, and
@@ -87,5 +95,5 @@
     return true;
   }
 
-  g.MosjesTrophies = { placed, place, view, ROOM, chosen, shown, setShown, mosHidden, setMosHidden, fold, upgrade, renamed: RENAMED };
+  g.MosjesTrophies = { placed, place, view, ROOM, chosen, shown, setShown, owned, allShown, setAll, mosHidden, setMosHidden, fold, upgrade, renamed: RENAMED };
 })(typeof window !== 'undefined' ? window : globalThis);
