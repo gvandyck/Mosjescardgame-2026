@@ -36,7 +36,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await seed(page);
       await menuButton(page, 'Showcase', 'Choose slabs');
       const chips = page.locator('#screen .sc-pick .coll-sort [data-sort]');
-      await expect(chips).toHaveText([/New/, /#/, /Value/, /Rarity/, /Grade/]);
+      await expect(chips).toHaveText([/New/, /#/, /Value/, /Rarity/, /Grade/, /No\./, /Name/]);
       const chip = (key) => page.locator('#screen .sc-pick [data-sort=' + key + ']');
       const shown = () => page.locator('#screen [data-pf-pick]').evaluateAll((all) => {
         const slabs = window.MosjesSave.me().slabs;

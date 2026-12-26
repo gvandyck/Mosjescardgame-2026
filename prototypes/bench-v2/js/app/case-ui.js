@@ -22,6 +22,11 @@
   let picking = false, jump = false, emptied = false;   // emptied: you took the last pick out, so the list waits for new ones instead of filling up by value
   let sort = 'value', turned = false;   // the picker's order (Gandalf, 14 Dec): the Vault's chips, best first to start
 
+  /* The Vault's search bar and its Cards and Show rows (Gandalf, 26 Dec: "exact same filter/sorts"). A slab they hide stays
+     in your showcase and in the list beside it. Every time you open the picker it starts with all slabs. */
+  const Find = () => g.MosjesCaseSearch, Filter = () => g.MosjesCaseFilter;
+  const showAll = () => { Find().clear(); Filter().clear(); };
+
   if (g.MosjesSinks) g.MosjesSinks.level.announce.vitrine6 = 'Unlocked: the display case';
   if (g.MosjesSinks) g.MosjesSinks.level.announce.vitrine16 = 'Unlocked: a display case for 16 slabs';   // the level-up screen says it
 
@@ -71,16 +76,20 @@
   }
 
   function picker(me, slots) {
-    const ids = chosen(me), CS = g.MosjesCollSort, list = CS.orderSlabs(mine(me), sort, turned);
+    const CS = g.MosjesCollSort, all = mine(me);
     return '<section class="glass pf-pick sc-pick" aria-label="Choose your showcase slabs"><div class="pf-pick-hd"><h3>Choose up to ' + slots + ' slabs</h3>' +
       '<span><button class="btn" data-pf="value">By value</button><button class="btn primary" data-pf="done">Done</button></span></div>' +
       '<div class="sc-side"><h3>Your showcase</h3><div class="sc-order' + (slots > 6 ? ' many' : '') + '">' + orderRows(me, slots) + '</div></div><div class="sc-all">' +
-      (list.length > 1 ? CS.bar(CS.SLAB_SORTS, sort, turned) : '') +
-      '<div class="pf-pick-grid">' + list.map((s) => {
-        const n = ids.indexOf(s.id) + 1, on = n > 0 && n <= slots;
-        return '<button class="pf-pick-one' + (on ? ' on' : '') + '" data-pf-pick="' + esc(s.id) + '" aria-pressed="' + on + '" aria-label="' + label(s) + '">' +
-          S().slab(s, { width: '120px' }) + (on ? '<b class="pf-pick-n">' + n + '</b>' : '') + '</button>';
-      }).join('') + '</div></div></section>';
+      (all.length > 1 ? Find().bar() + CS.bar(CS.VAULT_SORTS, sort, turned) : '') + Filter().bar(all) + grid(me, slots) + '</div></section>';
+  }
+  function grid(me, slots) {
+    const ids = chosen(me), list = Find().slabs(g.MosjesCollSort.orderSlabs(Filter().shown(mine(me)), sort, turned));
+    if (!list.length) return '<p class="slab-hint vf-none">' + (Find().now() ? 'No slabs found for “' + esc(Find().now()) + '”.' : 'No slabs match these filters.') + '</p>';
+    return '<div class="pf-pick-grid">' + list.map((s) => {
+      const n = ids.indexOf(s.id) + 1, on = n > 0 && n <= slots;
+      return '<button class="pf-pick-one' + (on ? ' on' : '') + '" data-pf-pick="' + esc(s.id) + '" aria-pressed="' + on + '" aria-label="' + label(s) + '">' +
+        S().slab(s, { width: '120px' }) + (on ? '<b class="pf-pick-n">' + n + '</b>' : '') + '</button>';
+    }).join('') + '</div>';
   }
 
   function buyButton(me) {
@@ -150,7 +159,9 @@
     if (!slot || !S() || !Shop()) return;
     if (g.MosjesFlexRun && g.MosjesFlexRun.tick()) { redraw(); return; }   // rent that came due is settled first
     const draw = () => {
+      const typing = Find().hold(slot);
       slot.innerHTML = own(Save.me());
+      typing();
       Looks().paint(slot);
       g.MosjesDragList.attach(slot.querySelector('.sc-order'), { vars: ['--sc-w'], onHover: mark, onOrder: (ids) => change((p) => g.MosjesVitrine.arrange(p, ids)) });
     };
@@ -172,6 +183,8 @@
       box.innerHTML = orderRows(me, Shop().slots(me));
       mark(chosen(me));
     };
+    /* While you type only the slabs change: the box itself stays. */
+    Find().listen(slot, () => { const me = Save.me(); slot.querySelector('.sc-all .pf-pick-grid, .sc-all .vf-none').outerHTML = grid(me, Shop().slots(me)); });
     const toList = () => { const l = picking && slot.querySelector('.sc-pick'); if (l) l.scrollIntoView({ block: 'start' }); };   // the whole list in sight
     const click = (ev) => {
       ev.stopPropagation();
@@ -184,6 +197,12 @@
         slot.querySelector('[data-sort="' + key + '"]').focus({ preventScroll: true });
         return;
       }
+      const f = ev.target.closest(Filter().CHIPS);
+      if (f && Filter().tap(f)) {
+        draw();
+        slot.querySelector(Filter().again(f)).focus({ preventScroll: true });
+        return;
+      }
       const slab = ev.target.closest('[data-pf-slab]'), act = ev.target.closest('[data-pf]'), pick = ev.target.closest('[data-pf-pick]'), b = ev.target.closest('[data-pf-buy]');
       if (slab && S().peek) { S().peek(slab.dataset.pfSlab); return; }
       if (b) { buy(b.dataset.pfBuy, redraw); return; }
@@ -191,6 +210,7 @@
         const a = act.dataset.pf;
         picking = a === 'pick';
         emptied = false;
+        showAll();
         if (a === 'value') Save.changeMe((p) => { if (p.slabVault) delete p.slabVault.profile; });
         draw();
         toList();
@@ -251,6 +271,6 @@
   }
 
   /* From your menu: the next time your Profile is drawn it shows the picker. */
-  const choose = () => { picking = jump = true; };
+  const choose = () => { picking = jump = true; showAll(); };
   g.MosjesCaseUI = { mount, friend, choose, move, moveLabel };
 })(window, window.Shell, window.MosjesSave);

@@ -486,10 +486,8 @@
   const secret = (s) => global.MosjesGradeResult.hides(s.id);   // its grade is being revealed in the pop-up
   /* The slabs on the shelf in their order; while you search, hits in the name come first. */
   function onShelf(p) {
-    const now = vaultSort(), list = global.MosjesCollSort.orderSlabs(shown(p).filter((s) => !secret(s)), now.key, now.turned);
-    if (!VS().now()) return list;
-    const named = VS().nameHits(list.map((s) => card(s.cardId)));
-    return list.filter((s) => named.has(s.cardId)).concat(list.filter((s) => !named.has(s.cardId)));
+    const now = vaultSort();
+    return VS().slabs(global.MosjesCollSort.orderSlabs(shown(p).filter((s) => !secret(s)), now.key, now.turned));
   }
   function shelf(p) {
     const v = p.slabVault || {}, now = vaultSort(), CS = global.MosjesCollSort;
@@ -545,10 +543,10 @@
     el.onclick = (ev) => {
       if (ev.target.closest('[data-held]')) return Shell.go('market-swap');
       if (global.MosjesVaultSellUI && global.MosjesVaultSellUI.handle(el, ev.target, () => renderVault(el), () => redrawShelf(el))) return;
-      const f = ev.target.closest('.vault-show [data-kind], .vault-show [data-fin], .vault-show [data-ten]');
+      const f = ev.target.closest(VF().CHIPS);
       if (f && VF() && VF().tap(f)) {   // only the shelf again, the tapped chip keeps the focus
         redrawShelf(el);
-        const again = el.querySelector(f.dataset.kind != null ? '.vault-show [data-kind="' + f.dataset.kind + '"]' : f.dataset.fin != null ? '.vault-show [data-fin="' + f.dataset.fin + '"]' : '.vault-show [data-ten]');
+        const again = el.querySelector(VF().again(f));
         if (again) again.focus({ preventScroll: true });
         return;
       }

@@ -117,8 +117,11 @@ button.vf-hole { cursor: pointer; }
 }
 .sc-all { display: flex; flex-direction: column; gap: 14px; }
 /* The Collection's sort chips (css/screens/collection.css .coll-sort), laid out like in the Vault. */
-.sc-pick .coll-sort { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
-@media (max-width: 1099px) { .sc-pick .coll-sort { gap: 6px; } .sc-pick .coll-sort > span { flex: 0 0 100%; text-align: center; } .sc-pick .coll-sort .chip { padding: 0 11px; } }
+.sc-pick .coll-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sc-pick .vault-show.coll-sort { margin: 0; }
+.sc-pick .coll-search { flex: none; box-sizing: border-box; width: 100%; min-height: 44px; }
+@media (min-width: 900px) { .sc-pick .pf-pick-grid { justify-content: flex-start; } }   /* few slabs found: under the rows, not in the middle */
+@media (max-width: 1099px) { .sc-pick .coll-sort { gap: 6px; } .sc-pick .coll-sort > span { flex: 0 0 100%; } .sc-pick .coll-sort .chip { padding: 0 11px; } }
 
 /* ===== The trophy cabinet: one sheet of glossy glass over your playmat (Gandalf's pick, 24 Dec) =====
    .cab-glow = the playmat, blurred; .cab::before = the glass. The boxes are one flat light fill (--ui-gloss-in): never glass on glass. */
