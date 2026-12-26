@@ -1,11 +1,11 @@
 {
- "energy-art-bikeride-webp.webp": {
-  "art": "assets/energy-art/Bikeride.webp",
-  "sha": "59a77ae87548fef461d9b7b5dbb275e9ebd85bb8"
- },
  "energy-art-ronalds-fles-fireman-jpeg.webp": {
   "art": "assets/energy-art/Ronalds Fles Fireman.jpeg",
   "sha": "cfca27317ce01d788d29c09c83c4a09794b39920"
+ },
+ "energy-art-the-final-update-webp.webp": {
+  "art": "assets/energy-art/The Final Update.webp",
+  "sha": "fcc46a4cbb81cd470ab0a34a03ad05b029a68751"
  },
  "energy-art-creative-jpg.webp": {
   "art": "assets/energy-art/creative.jpg",

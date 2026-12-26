@@ -1,4 +1,4 @@
-// Bench v2: Bikeride on screen (Gandalf, 26 Dec 2026): attach it to a Youri on de Bank and he may take the Active spot. SHOT_DIR=<folder> saves screenshots.
+// Bench v2: The Final Update on screen (Gandalf, 26 Dec 2026): attach it to a Youri on de Bank and he may take the Active spot. SHOT_DIR=<folder> saves screenshots.
 import { test, expect } from '@playwright/test';
 
 const SHOTS = process.env.SHOT_DIR;
@@ -18,7 +18,7 @@ async function board(page) {
     }
     const s = UI.st.g, mos = (id, u, e) => { const m = E.toPlay({ uid: u, id }); m.energy = e.map((x, i) => ({ uid: u + 'e' + i, id: x })); return m; };
     s.players[0].active = mos('chris-widestance', 'act', []); s.players[0].bench = [mos('youri-speedrunner', 'you', ['energy-digital'])];
-    s.players[0].hand = [{ uid: 'ride', id: 'bikeride' }];
+    s.players[0].hand = [{ uid: 'ride', id: 'final-update' }];
     s.players[1].active = mos('jeffrey-strongman', 'op', []); s.players[1].bench = []; s.players[1].hand = [];
     s.place = { uid: 'pl', id: 'dog-training-class', owner: 0 };
     UI.clearPopups(); UI.closeSheet(); UI.render(); UI.tick();
@@ -33,7 +33,7 @@ async function board(page) {
         const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
         await board(page);
         await page.evaluate(() => window.UI.dispatch({ type: 'attach', uid: 'ride', target: 'you' }));
-        for (let i = 0; i < 20 && await page.locator('#popup .popup').count(); i++) { await page.locator('#popup .popup').click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(50); }   // the Bikeride card first
+        for (let i = 0; i < 20 && await page.locator('#popup .popup').count(); i++) { await page.locator('#popup .popup').click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(50); }   // the The Final Update card first
         await expect(page.locator('#layer')).toContainText('Pick Youri to switch him with your Active');
         await shot(page, size + '-ride-ask');
         await page.locator('#layer [data-do="' + what + '"]').click();

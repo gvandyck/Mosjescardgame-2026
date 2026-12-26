@@ -35,7 +35,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 
 ## 5. Energy
 - **Basic Energy:** Physical, Digital, Creative. No limit per deck.
-- **Special Energy** (the friends' favourites) **counts as 1 Energy, but only pays the "any" part of a cost.** The typed part needs Basic Energy of that type. Some do something extra when attached, and their friends get more. Deck limit is printed on the card (Kannetje Melk max 4, other Specials max 2).
+- **Special Energy** (the friends' favourites) **counts as 1 Energy, but only pays the "any" part of a cost.**  Exception: The Final Update counts as 1 Digital Energy. The typed part needs Basic Energy of that type. Some do something extra when attached, and their friends get more. Deck limit is printed on the card (Kannetje Melk max 4, other Specials max 2).
 - **Turblow counts as 2 Energy** (24 Dec 2026): for attacks (only the "any" part), Piecie and Snelle costs, and retreat. It is still 1 card: "discard 1 Energy" takes the whole card, and paying a cost of 1 with it wastes the rest.
 - **Attack costs** are printed as pips: `P` `D` `C` = 1 Basic Energy of that type; a white pip = any Energy. Example: Deadlift `P * *` needs 1 Physical + any 2. **Nothing is spent when you attack.**
 - Energy stays attached until it's paid away (Piecie or Snelle costs, retreat) or the Mosje leaves play.
@@ -116,7 +116,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 
 - **Circuit Zandvoort (24 Dec 2026):** during your turn you may switch your Active with a Mosje on de Bank for free, as often as you like, if one of the two is a West. It is a switch, not your retreat: you can still retreat once, and "can't retreat" doesn't stop it. Youri's Beta draws at most once per turn.
 - **Dog Training Class (26 Dec 2026):** attacks by a Ming do +60, and Ming's Daggoe takes 60 off instead of 30 while it is on a Ming. On another Mosje it still takes 20 off.
-- **Bikeride (26 Dec 2026):** Special Energy, only on a Youri. Attached to him on de Bank, he may switch with your Active. It is not a retreat: it costs nothing, you can still retreat, and he counts as moved up this turn. As a Special Energy it pays only for the "any Energy" part of an attack.
+- **The Final Update (26 Dec 2026):** Special Energy, only on a Youri. Attached to him on de Bank, he may switch with your Active. It is not a retreat: it costs nothing, you can still retreat, and he counts as moved up this turn. It counts as 1 Digital Energy, so it also pays the Digital part of an attack; for cards that look for Basic Energy it is still a Special Energy.
 - **Terras Aad (24 Dec 2026):** attacks by an Aad do +20 for each tool attached to him.
 
 ## 12. Why these rules (fixes from the first Bench playtest)

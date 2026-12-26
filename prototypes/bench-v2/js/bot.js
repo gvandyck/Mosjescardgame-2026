@@ -20,7 +20,7 @@
       if (heals) v += Math.min(heals, m.damage) / 2;
       if (heals && m.damage < 20) v -= 3;   // a Basic Energy does the same: keep the healing one
       if (c.id === 'late-night-clicks') v += pl.discard.some((x) => E.def(x).energy === 'basic') ? 15 : -30;   // it brings a Basic Energy back: better later than for nothing
-      if (c.id === 'bikeride') v += !act && pl.active && B.asActive(s, p, m) > B.asActive(s, p, pl.active) ? 30 : -20;   // for the turn he moves up
+      if (c.id === 'final-update') v += !act && pl.active && B.asActive(s, p, m) > B.asActive(s, p, pl.active) ? 30 : -20;   // for the turn he moves up
       if (c.id === 'fles-fireman' && E.isFriend(m, ['Ronald'])) v += act && B.power(s, p, m, m.energy.concat([c])) > 0 ? 40 : 0;
       const waits = (HEALS[c.id] && !(heals && m.damage >= Math.min(heals, 40))) || c.id === 'fles-fireman';
       if (waits && more <= 0 && v < 20) return;

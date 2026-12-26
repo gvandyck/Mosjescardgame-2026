@@ -3,10 +3,10 @@
   'use strict';
   const LETTER = { Physical: 'P', Digital: 'D', Creative: 'C' };
 
-  /* Pip symbol for an attached Energy card: P / D / C for Basic, S for Special. */
+  /* Pip symbol for an attached Energy card: P / D / C for Basic, S for Special. A Special Energy with "pays" (deck.json: The Final Update) pays that type. */
   E.energySym = function (inst) {
     const d = E.def(inst);
-    return d.energy === 'basic' ? LETTER[d.type] : 'S';
+    return d.energy === 'basic' ? LETTER[d.type] : LETTER[d.pays] || 'S';
   };
 
   /* ENERGY_DOUBLE: Turblow counts as 2 Energy (deck.json "counts"). energySyms: one symbol for each Energy it counts as. */
@@ -14,8 +14,8 @@
   E.energySyms = (energy) => energy.reduce((out, e) => out.concat(Array(E.energyN(e)).fill(E.energySym(e))), []);
   E.energyOn = (m) => m.energy.reduce((n, e) => n + E.energyN(e), 0);
 
-  /* Can these attached Energy cards pay this attack cost? Typed pips need Basic of that type;
-     '*' pips take anything left over (Special Energy only ever pays '*'). */
+  /* Can these attached Energy cards pay this attack cost? Typed pips need Energy that pays that type;
+     '*' pips take anything left over (most Special Energy only pays '*'). */
   E.canPayAttack = function (energy, cost) {
     const basic = { P: 0, D: 0, C: 0 };
     let special = 0;

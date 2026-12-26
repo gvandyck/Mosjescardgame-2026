@@ -173,7 +173,7 @@ Older docs use older numbers. The table maps the numbers of the morning of 9 Dec
 | #151 | new | substance | Affoe (20 Dec: Doorroken) |
 | #152 | #129 | substance | Straffoe (moved 20 Dec: Doorroken) |
 | #153 | new | place | Dog Training Class (26 Dec: Ming's own Place) |
-| #154 | new | energy | Bikeride (26 Dec: Youri's own Energy) |
+| #154 | new | energy | The Final Update (26 Dec: Youri's own Energy) |
 
 **20 Dec 2026 (Doorroken, Gandalf's pick):** Dikke Jonko, Affoe and Straffoe sit together at the end.
 

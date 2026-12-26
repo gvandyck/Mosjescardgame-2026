@@ -62,10 +62,10 @@
       const m = E.findMos(s, f.target).mos;
       E.log(s, 'Tuk: ' + E.nm(m) + ' heals ' + E.heal(m, E.hits(f) ? TUK_HEAL.hit : TUK_HEAL.miss) + '.', { p: f.p });
     },
-    bikeride(s, f) {
+    'final-update'(s, f) {
       if (!f.choice) return;
       const pl = s.players[f.p], old = E.swapActive(pl, f.choice);
-      E.log(s, 'Bikeride: ' + E.nm(pl.active) + ' becomes the Active, ' + E.nm(old) + ' goes to de Bank.', { p: f.p });
+      E.log(s, 'The Final Update: ' + E.nm(pl.active) + ' becomes the Active, ' + E.nm(old) + ' goes to de Bank.', { p: f.p });
       E.movedUp(s, f.p, pl.active);
     },
     'cless-teacher': (s, f) => discardDraw(s, f, 'Cless'),
@@ -77,12 +77,12 @@
     }
   };
 
-  /* Special Energy of 9 Dec when attached: Late Night clicks (ENERGY_BACK), Bikeride (SWITCH). True = handled. */
+  /* Special Energy of 9 Dec when attached: Late Night clicks (ENERGY_BACK), The Final Update (SWITCH). True = handled. */
   E.setEnergyOnAttach = function (s, p, en, mos) {
     if (en.id === 'late-night-clicks' && E.isFriend(mos, ['Cless'])) { E.FX.energyBack(s, p, mos, 'Late Night clicks'); return true; }
-    /* Bikeride (26 Dec 2026): a Youri on de Bank may switch with your Active. A switch, not a retreat. */
-    if (en.id === 'bikeride' && s.players[p].bench.includes(mos) && s.players[p].active) {
-      ask(s, p, 'bikeride', en, 'bikeride', { options: [mos.uid], from: 'field', optional: true });
+    /* The Final Update (26 Dec 2026): a Youri on de Bank may switch with your Active. A switch, not a retreat. */
+    if (en.id === 'final-update' && s.players[p].bench.includes(mos) && s.players[p].active) {
+      ask(s, p, 'final-update', en, 'final-update', { options: [mos.uid], from: 'field', optional: true });
       return true;
     }
     return false;

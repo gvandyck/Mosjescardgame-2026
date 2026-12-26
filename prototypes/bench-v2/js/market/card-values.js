@@ -149,7 +149,7 @@
     "affoe":                   {strength: 18, weight: 840, p6: 55, p10: 790},
     "straffoe":                {strength: 21, weight: 736, p6: 65, p10: 960},
     "dog-training-class":      {strength: 47, weight: 368, p6: 250, p10: 3750},
-    "bikeride":                {strength: 4, weight: 3056, p6: 40, p10: 600},
+    "final-update":            {strength: 4, weight: 3056, p6: 40, p10: 600},
     "frenssen":                {strength: 20, weight: 767, p6: 115, p10: 1760},
     "blensen":                 {strength: 20, weight: 767, p6: 115, p10: 1760},
     "bijna-welloe":            {strength: 30, weight: 542, p6: 85, p10: 1250},
