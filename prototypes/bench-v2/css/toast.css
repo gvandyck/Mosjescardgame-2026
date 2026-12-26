@@ -1,0 +1,31 @@
+/* Bench v2: the small messages at the bottom ("Sent to grading…", "Bought! Undo", "New version") are one piece of glossy glass,
+   as the pop-ups (Gandalf, 26 Dec 2026). No line around them. More ink than --ui-gloss: no dark scrim lies behind them,
+   so the words must stay readable over a white page or a bright card too. Dark glass in the light look as well. */
+.toast, .bh-toast, .nv-bar {
+  --toast-ink: rgba(20,17,32,.62);
+  width: max-content; max-width: min(440px, calc(100% - 24px)); box-sizing: border-box;
+  border: 0; border-radius: 20px; color: var(--ui-text); font: 500 14px/1.4 var(--font-body);
+  background: none; backdrop-filter: none; -webkit-backdrop-filter: none; isolation: isolate;
+  box-shadow: 0 16px 40px rgba(0,0,0,.4);
+  animation: toast-in .28s cubic-bezier(.2,.8,.2,1);
+}
+/* The blur, on a layer 80px larger than the message and cut back to its shape: near the edge of its own box the browser
+   shows the page sharp, and a message this small is all edge. */
+:is(.toast, .bh-toast, .nv-bar)::before { content: ""; position: absolute; z-index: -1; inset: -80px; clip-path: inset(80px round 20px);
+  background: var(--toast-ink); backdrop-filter: blur(12px) saturate(170%); -webkit-backdrop-filter: blur(12px) saturate(170%); }
+/* The gloss on top of it. */
+:is(.toast, .bh-toast, .nv-bar)::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(160deg, rgba(255,255,255,.18), rgba(255,255,255,.05) 45%, rgba(255,255,255,.09)); box-shadow: var(--ui-gloss-edge); }
+.toast { text-align: center; text-wrap: balance; }
+
+/* On a phone the page's bottom menu stays free, as for the other two. In battle there is no menu. */
+@media (max-width: 1099px) { #app[hidden] ~ .toast { bottom: calc(84px + env(safe-area-inset-bottom)); } }
+@media (min-width: 1100px) { .toast { bottom: 24px; } }
+
+/* A white page behind it: more ink, a softer shadow. */
+html[data-theme=light] :is(.toast, .bh-toast, .nv-bar) { --toast-ink: rgba(20,17,32,.78); box-shadow: 0 12px 32px rgba(46,34,96,.28); }
+
+/* Only a move: a fade on the message would switch off the blur inside it. */
+@keyframes toast-in { from { transform: translate(-50%, 16px); } }
+html[data-anim=off] :is(.toast, .bh-toast, .nv-bar) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .toast, .bh-toast, .nv-bar { animation: none; } }

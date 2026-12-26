@@ -78,7 +78,7 @@
     '<button role="tab" data-side="' + k + '" aria-selected="' + (st.side === k) + '"' + (st.side === k ? ' class="on"' : '') + '>' + t + ' · ' + n + '</button>').join('') + '</div>';
   /* Sort (Gandalf, 21 Dec: "sorting buttons for the trade offer tabs, both of them"): the Vault's chips, on both sides. */
   const CS = () => global.MosjesCollSort;
-  const sortBar = () => CS().bar(CS().VAULT_SORTS, st.sort.key, st.sort.turned);
+  const sortBar = () => CS().bar(CS().SLAB_SORTS, st.sort.key, st.sort.turned);
   const sortSlabs = (list) => CS().orderSlabs(list, st.sort.key, st.sort.turned);
   const theirVault = () => sortSlabs((st.post.vault || []).filter((s) => global.MosjesClean.slab(s)));
   function theirs() {

@@ -41,7 +41,7 @@ const expected = (page, by) => page.evaluate((by) => {
 
 async function walk(page) {
   const before = await saved(page);
-  await expect(page.locator('#screen .slab-shelf .coll-sort:not(.vault-show) .chip')).toHaveText(['New ↓', '#', 'Value', 'Rarity', 'Grade', 'Finish']);
+  await expect(page.locator('#screen .slab-shelf .coll-sort:not(.vault-show) .chip')).toHaveText(['New ↓', '#', 'Value', 'Rarity', 'Grade', 'No.', 'Name', 'Category']);
   expect(await order(page)).toEqual(['d', 'c', 'b', 'a']);   // newest first, as before
 
   await chip(page, 'grade').click();
@@ -83,6 +83,29 @@ async function walk(page) {
   const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
   expect(sw).toBeLessThanOrEqual(cw);
 }
+/* Name and Category (Gandalf, 26 Dec 2026: "Add Sorting by Name and Category (Like Mosjes, Piecies, Snelle) to Vault view"). */
+async function nameAndCategory(page) {
+  const mix = [['p2', 'te-hard-gaan'], ['m2', 'michelle-iron-tuk'], ['s1', 'ff-haaltje-nemen'], ['m1', 'jeffrey-strongman'], ['e0', 'kannetje-melk'], ['e1', null], ['l1', null]];
+  await page.evaluate(([mix, proto]) => {
+    const first = (kind) => window.MOSJES_DECK.cards.find((c) => c.kind === kind).id;
+    window.MosjesSave.changeMe((p) => { p.slabs = mix.map(([id, c], i) => Object.assign({}, proto, { id, cardId: c || first(id === 'e1' ? 'energy' : 'place'), at: i, cert: i + 1 })); });
+    window.MosjesSlabs.refresh();
+  }, [mix, SLABS[0]]);
+  await chip(page, 'category').click();
+  expect(await order(page)).toEqual(['m1', 'm2', 'p2', 'l1', 's1', 'e0', 'e1']);   // Mosjes, Piecies, Places, Snelle, Energy; A to Z within
+  await chip(page, 'category').click();
+  expect(await order(page)).toEqual(['e0', 'e1', 's1', 'l1', 'p2', 'm1', 'm2']);
+  await chip(page, 'name').click();
+  await expect(chip(page, 'name')).toHaveText('Name ↑');
+  const shownNames = async () => { const ids = await order(page); return page.evaluate((l) => l.map((id) => window.MosjesEngine.def(window.MosjesSave.me().slabs.find((s) => s.id === id).cardId).name), ids); };
+  const az = await shownNames();
+  expect(az).toEqual(az.slice().sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })));
+  await chip(page, 'name').click();
+  expect(await shownNames()).toEqual(az.slice().reverse());
+  await page.reload();
+  await page.locator('#screen .slab-grid').waitFor();
+  await expect(chip(page, 'name')).toHaveText('Name ↓');   // remembered
+}
 async function shots(page, name) {
   if (!SHOTS) return;
   for (const theme of ['dark', 'light']) {
@@ -100,6 +123,7 @@ test.describe('Phone 412', () => {
   test('Sort the slabs, turn it round, remembered', async ({ page }) => {
     const errors = await seeded(page);
     await walk(page);
+    await nameAndCategory(page);
     await shots(page, 'phone');
     expect(errors).toEqual([]);
   });
@@ -109,6 +133,7 @@ test.describe('Desktop 1920', () => {
   test('Sort the slabs, turn it round, remembered', async ({ page }) => {
     const errors = await seeded(page);
     await walk(page);
+    await nameAndCategory(page);
     await shots(page, 'desktop');
     expect(errors).toEqual([]);
   });

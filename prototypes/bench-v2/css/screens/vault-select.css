@@ -4,6 +4,9 @@
 .vs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .vs-head h2 { margin: 0; }
 .vs-head .btn { min-width: 112px; }
+/* The search bar (js/app/coll-search.js; Gandalf, 26 Dec): between the title and Select, its own line under them where that is too narrow. */
+.vs-head .coll-search { flex: 1 1 200px; box-sizing: border-box; min-width: 0; min-height: 44px; }
+@media (max-width: 1299px) { .vs-head .coll-search { flex: 0 0 100%; order: 3; } }
 
 .vs-mode .slab-tile.vs-pick { transition: transform calc(var(--dur-micro, 150ms) * var(--fx-k, 1)) var(--ease-out, ease-out), opacity calc(var(--dur-micro, 150ms) * var(--fx-k, 1)); }
 .vs-mode .slab-tile.vs-pick[aria-pressed=false] { opacity: .78; }

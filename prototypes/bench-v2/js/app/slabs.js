@@ -482,17 +482,40 @@
   }
   const VF = () => global.MosjesVaultFilter;
   const shown = (p) => (VF() ? VF().shown(p.slabs) : p.slabs);
+  const VS = () => global.MosjesVaultSearch;   // the search bar (js/app/coll-search.js; Gandalf, 26 Dec)
+  const secret = (s) => global.MosjesGradeResult.hides(s.id);   // its grade is being revealed in the pop-up
+  /* The slabs on the shelf in their order; while you search, hits in the name come first. */
+  function onShelf(p) {
+    const now = vaultSort(), list = global.MosjesCollSort.orderSlabs(shown(p).filter((s) => !secret(s)), now.key, now.turned);
+    if (!VS().now()) return list;
+    const named = VS().nameHits(list.map((s) => card(s.cardId)));
+    return list.filter((s) => named.has(s.cardId)).concat(list.filter((s) => !named.has(s.cardId)));
+  }
   function shelf(p) {
     const v = p.slabVault || {}, now = vaultSort(), CS = global.MosjesCollSort;
-    const secret = (s) => global.MosjesGradeResult.hides(s.id);   // its grade is being revealed in the pop-up
     if (p.slabs.every(secret)) return '';
-    const list = shown(p).filter((s) => !secret(s));   // the Show row (js/app/vault-filter.js, 20 Dec)
+    const list = onShelf(p);   // the Show row (js/app/vault-filter.js, 20 Dec)
     return '<section class="slab-shelf' + (picking() ? ' vs-mode' : '') + '">' + (Pk() ? Pk().head(p, list.length) : '<h2>Your slabs <small>' + p.slabs.length + '</small></h2>') +
       (p.slabs.length > 1 ? CS.bar(CS.VAULT_SORTS, now.key, now.turned) : '') + (VF() ? VF().bar(p.slabs) : '') +
-      (list.length ? '<div class="slab-grid">' + CS.orderSlabs(list, now.key, now.turned).map((s) => slabCell(s, s.id === v.featured)).join('') + '</div>'
-        : '<p class="slab-hint vf-none">No slabs match. Tap All to see them all.</p>') + (Pk() ? Pk().bar(p) : '') + '</section>';
+      (list.length ? '<div class="slab-grid">' + list.map((s) => slabCell(s, s.id === v.featured)).join('') + '</div>'
+        : '<p class="slab-hint vf-none">' + (VS().now() ? 'No slabs found for “' + esc(VS().now()) + '”.' : 'No slabs match. Tap All to see them all.') + '</p>') + (Pk() ? Pk().bar(p) : '') + '</section>';
+  }
+  /* The whole shelf again; the cursor stays in the search bar. */
+  function redrawShelf(el) {
+    const sh = el.querySelector('.slab-shelf'), typing = VS().hold(el);
+    if (sh) sh.outerHTML = shelf(Save.me());
+    typing();
+  }
+  /* While you type only the count, the slabs and the Select bar change: the box itself stays. */
+  function searched(el) {
+    const p = Save.me(), t = document.createElement('template');
+    t.innerHTML = shelf(p);
+    ['h2 small', '.slab-grid, .vf-none'].forEach((q) => el.querySelector('.slab-shelf').querySelector(q).replaceWith(t.content.querySelector(q)));
+    const bar = el.querySelector('.vs-bar');
+    if (bar) bar.innerHTML = Pk().barIn(p);
   }
   function renderVault(el) {
+    const typing = VS().hold(el);
     syncHidden();
     numberOld(Save.me());
     const p = Save.me(), best = featuredSlab(p), top = best && global.MosjesGradeResult.hides(best.id) ? null : best, v = p.slabVault || {}, now = Date.now();
@@ -513,17 +536,18 @@
       '<div class="slab-cta">' + cta + (Tk() ? Tk().row() : '') + (global.MosjesCometsUI ? global.MosjesCometsUI.row() : '') + '</div>' +
       (Pk() ? Pk().doneLine() : '') + shelf(p) + '<section class="slab-held" data-swap-held hidden></section></div>';
     if (global.MosjesSwapUI) global.MosjesSwapUI.fillVault(el);
+    typing();
+    VS().listen(el, () => searched(el));
     startTick();
     followPrices(el);
     if (Tk()) Tk().mount(el);
     if (global.MosjesCometsUI) global.MosjesCometsUI.mount(el);
     el.onclick = (ev) => {
       if (ev.target.closest('[data-held]')) return Shell.go('market-swap');
-      const redrawShelf = () => { const sh = el.querySelector('.slab-shelf'); if (sh) sh.outerHTML = shelf(Save.me()); };
-      if (global.MosjesVaultSellUI && global.MosjesVaultSellUI.handle(el, ev.target, () => renderVault(el), redrawShelf)) return;
+      if (global.MosjesVaultSellUI && global.MosjesVaultSellUI.handle(el, ev.target, () => renderVault(el), () => redrawShelf(el))) return;
       const f = ev.target.closest('.vault-show [data-fin], .vault-show [data-ten]');
       if (f && VF() && VF().tap(f)) {   // only the shelf again, the tapped chip keeps the focus
-        el.querySelector('.slab-shelf').outerHTML = shelf(Save.me());
+        redrawShelf(el);
         const again = el.querySelector(f.dataset.fin != null ? '.vault-show [data-fin="' + f.dataset.fin + '"]' : '.vault-show [data-ten]');
         if (again) again.focus({ preventScroll: true });
         return;
@@ -532,7 +556,7 @@
       if (!b) return;
       if (b.dataset.sort) {   // only the shelf is drawn again: the rest of the page stays put
         pickVaultSort(b.dataset.sort);
-        el.querySelector('.slab-shelf').outerHTML = shelf(Save.me());
+        redrawShelf(el);
         el.querySelector('.slab-shelf [data-sort="' + b.dataset.sort + '"]').focus({ preventScroll: true });
         return;
       }
@@ -554,9 +578,9 @@
     stopPrices = M && M.watch ? M.watch(() => {
       const sh = el.querySelector('.slab-shelf');
       if (Shell.current() !== 'slabs' || !sh) return;
-      const now = vaultSort(), want = global.MosjesCollSort.orderSlabs(shown(Save.me()), now.key, now.turned).map((s) => s.id).join();
+      const want = onShelf(Save.me()).map((s) => s.id).join();
       const has = Array.from(sh.querySelectorAll('.slab-tile')).map((t) => t.dataset.open || t.dataset.tick || '').join();
-      if (want !== has) sh.outerHTML = shelf(Save.me());
+      if (want !== has) redrawShelf(el);
     }) : null;
   }
 
@@ -857,13 +881,13 @@
     Shell.go('slab');
   }
 
-  Shell.route('slabs', { render: renderVault, needsPlayer: true, leave() { global.MosjesGradeResult.close(); stopTick(); if (stopPrices) stopPrices(); stopPrices = null; if (Pk()) Pk().off(); } });
+  Shell.route('slabs', { render: renderVault, needsPlayer: true, leave() { global.MosjesGradeResult.close(); stopTick(); if (stopPrices) stopPrices(); stopPrices = null; if (Pk()) Pk().off(); if (location.hash !== '#slab') VS().clear(); } });   // back from a slab: what you searched is still there
   Shell.route('slabs-grade', {
     render(el) { if (flow.step !== 'pick' && !flow.sent) flow.step = 'pick'; renderGrade(el); },
     needsPlayer: true,
     leave() { stopTick(); flow = FLOW0(); }
   });
-  Shell.route('slab', { render: renderDetail, needsPlayer: true });
+  Shell.route('slab', { render: renderDetail, needsPlayer: true, leave() { if (location.hash !== '#slabs') VS().clear(); } });
 
   global.MosjesSlabs = { refresh, toast, flawText, copyRow, sentNote, backAt, SPEED_OF_DO, fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, peek, zoom, offer, sendButtons, leftText, send, collect, reveal, rush, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf,
     grading: () => queueOf(Save.me()).slice(), featured: () => { const p = Save.me(); return p ? featuredSlab(p) : null; } };

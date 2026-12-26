@@ -103,7 +103,7 @@
 .dcard:is(.lift, :focus-visible) ~ .dcard { --nudge: 52px; }
 .dcard:has(~ .dcard:is(.lift, :focus-visible)) { --nudge: -52px; }
 /* The mouse lift is .lift too, set by js/ui/desk-hover.js from the fan's resting layout (no :hover: it followed the moving card and flickered). */
-#app.desk .dhand .handbtn.dim:is(.lift, :focus-visible) { opacity: .9; }
+#app.desk .dhand .handbtn.dim:is(.lift, :focus-visible) { filter: none; }   /* lifted to read it: the card in full */
 html[data-anim=off] .dcard { transition: none; }
 @media (prefers-reduced-motion: reduce) { .dcard { transition: none; } }
 
