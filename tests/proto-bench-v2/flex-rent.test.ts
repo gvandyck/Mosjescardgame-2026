@@ -62,10 +62,11 @@ describe('weekly rent', () => {
   it('pays several rentals oldest due day first', () => {
     const p = player({ coins: 25000 + 4000 + 25000 });
     S.get(p, 'sleeve-confetti', { now: NOW });
-    S.get(p, 'mat-podium', { level: 30, now: NOW + DAY });
+    g.MosjesSinks.flex.items['mat-rented'] = { kind: 'mat', name: 'Rented', rent: 4000 };
+    S.get(p, 'mat-rented', { level: 30, now: NOW + DAY });
     const r = settle(p, NOW + WEEK + 2 * DAY);
     expect(r.paid.map((x: any) => x.id)).toEqual(['sleeve-confetti']);   // due first, takes the last 25,000
-    expect(r.lost).toEqual(['mat-podium']);
+    expect(r.lost).toEqual(['mat-rented']);
   });
   it('an item taken out of the game goes without a charge', () => {
     const p = player({ coins: 100000 });

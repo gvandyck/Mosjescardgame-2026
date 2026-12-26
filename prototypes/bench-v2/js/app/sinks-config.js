@@ -104,7 +104,6 @@
         'mat-arcade': mat('Arcade', { price: 20000 }),
         'mat-bank': mat('Bank Chilling', { price: 20000 }),
         'mat-woonkamer': mat('Woonkamer', { price: 30000 }),
-        'mat-podium': mat('Het Podium', { rent: 4000 }),
 
         /* The 24 playmats you get with your level (docs/proto-bench-v2/mats-and-levels/HANDOFF.md). Odd levels 5 to 49, and 50. */
         'mat-daken': reward('De Daken', 5),
