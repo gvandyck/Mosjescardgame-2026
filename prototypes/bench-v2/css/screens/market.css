@@ -221,7 +221,7 @@ body[data-route="game"] .mk-dev { display: none; }
 .mk-look-in .btn:not(.primary), .mk-look-in .mk-look-x { background: var(--ui-gloss-in); box-shadow: none; }
 @media (hover: hover) { .mk-look-in .btn:not(.primary):not(:disabled):hover, .mk-look-in .mk-look-x:hover { background: rgba(255,255,255,.2); } }
 /* The panel scrolls inside itself, so the glass is never taller than the window (a taller one shows the page sharp). */
-.mk-look-in { box-sizing: border-box; max-height: calc(100dvh - 48px); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.mk-look-in { box-sizing: border-box; max-height: calc(100dvh - 48px); overflow: hidden auto; overscroll-behavior: contain; }
 .mk-look-in .part small, .mk-look-in .rp-head small { color: var(--ui-support, #cbc5e0); }
 @media (max-width: 599px) { .mk-look { padding: 12px; } .mk-look-in { max-height: calc(100dvh - 24px); padding: 72px 16px 20px; } }   /* the slab starts under the ×, as in the Collection */
 @media (min-width: 1100px) { .mk-look-in .detail-actions:has([data-look=extra]) { display: grid; grid-template-columns: 1fr 1fr; } }   /* four buttons: two by two */

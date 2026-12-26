@@ -206,13 +206,13 @@
    The picked copy sits beside the copy buttons; a long list of copies scrolls in its own box, as tall as the card. */
 .slabs-page .seal-panel { --panel-max: calc(100dvh - 170px - env(safe-area-inset-bottom)); box-sizing: border-box; max-height: var(--panel-max); }
 .slabs-page .pick-grid { isolation: isolate; }   /* the foil tags on the cards never show through the panel */
-.seal-panel .seal-body { display: flex; flex-direction: column; gap: inherit; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.seal-panel .seal-body { display: flex; flex-direction: column; gap: inherit; min-height: 0; overflow-y: auto; }
 .seal-panel .seal-foot { flex: none; display: flex; flex-direction: column; gap: 8px; }
 .seal-panel .cond-look.cond-look-solo { --look-w: 92px; }
 .seal-panel .cond-simple { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 8px 14px; }
 .seal-panel .cond-simple > * { grid-column: 1 / -1; }
 .seal-panel .cond-simple > .cond-look { justify-self: center; }
-.seal-panel .cond-simple > .cond-copies { grid-area: 1 / 2; align-content: start; max-height: 136px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.seal-panel .cond-simple > .cond-copies { grid-area: 1 / 2; align-content: start; max-height: 136px; overflow-y: auto; overscroll-behavior: contain; }
 .seal-panel .cond-copies + .cond-look { grid-area: 1 / 1; }
 .seal-panel .cond-deck { margin: 0; }
 .seal-panel .chip.in-deck { box-shadow: none; }   /* no outline (Gandalf, 17 Dec): a calm mint fill */

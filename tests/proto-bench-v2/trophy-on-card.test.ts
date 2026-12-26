@@ -1,5 +1,5 @@
-// Bench v2: which trophies are on your Profile card (Gandalf, 24 Dec 2026: "i wanna enable/disable trophies"). 8 fit; until you
-// choose, your highest tiers; friends see the same ones. Kept in p.stats, so the save rules need no change.
+// Bench v2: which trophies are on your Profile card (Gandalf, 24 Dec 2026: "i wanna enable/disable trophies"). Until you choose, your 8
+// highest tiers; you can show them all (26 Dec: "player wants to show ALL trophies"); friends see the same ones. Kept in p.stats, so the save rules need no change.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -27,11 +27,12 @@ describe('trophies on your card', () => {
     expect(friends(p)).toEqual([...T.shown(p)].sort());
     expect(p.stats.trophiesOn).toBeUndefined();
   });
-  it('full: a ninth is refused; turn one off and it fits, for friends too', () => {
+  it('a ninth fits too, any trophy goes off, and friends see the same', () => {
     const p = nine();
-    expect(T.setShown(p, 'collection', true)).toBe(false);
-    expect(T.setShown(p, 'wins', false)).toBe(true);
     expect(T.setShown(p, 'collection', true)).toBe(true);
+    expect(T.shown(p)).toHaveLength(9);
+    expect(friends(p)).toEqual(Object.keys(NINE).sort());
+    expect(T.setShown(p, 'wins', false)).toBe(true);
     expect(T.shown(p)).toContain('collection');
     expect(T.shown(p)).not.toContain('wins');
     expect(friends(p)).toEqual([...T.shown(p)].sort());
@@ -43,10 +44,26 @@ describe('trophies on your card', () => {
     expect(T.shown(p)).toEqual([]);
     expect(T.setShown(p, 'wins', true)).toBe(false);
   });
-  it('after you chose, a new trophy you pay for goes on the card while there is room', () => {
+  it('after you chose, a new trophy you pay for goes on the card, also as the ninth', () => {
     const p = player({ coins: 1e6, flex: { trophies: { graded: 1 } }, stats: { games: 0, wins: 5000, losses: 0 } });
     T.setShown(p, 'graded', false);
     expect(T.place(p, 'wins', 1).ok).toBe(true);
     expect(T.shown(p)).toEqual(['wins']);
+    const q = player({ coins: 1e6, flex: { trophies: { ...NINE, toptier: 1, graded: 0 } }, stats: { games: 0, wins: 0, losses: 0, graded: 25 } });
+    T.setAll(q, true);
+    expect(T.shown(q)).toHaveLength(9);
+    expect(T.place(q, 'graded', 1).ok).toBe(true);
+    expect(T.shown(q)).toHaveLength(10);
+  });
+  it('show all: every trophy there is; off = your 8 highest again', () => {
+    const p = player({ flex: { trophies: Object.fromEntries(g.MosjesTrophyRules.ids().map((id: string) => [id, 1])) } });
+    expect(T.allShown(p)).toBe(false);
+    T.setAll(p, true);
+    expect(T.shown(p)).toEqual(g.MosjesTrophyRules.ids());
+    expect(T.allShown(p)).toBe(true);
+    expect(friends(p)).toEqual([...g.MosjesTrophyRules.ids()].sort());
+    T.setAll(p, false);
+    expect(T.shown(p)).toHaveLength(8);
+    expect(p.stats.trophiesOn).toBeUndefined();
   });
 });

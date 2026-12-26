@@ -58,22 +58,21 @@
     } });
   }
 
-  /* On your card or not: one switch per trophy you have, in All trophies and in its own pop-up. id 'mos' = De Gouden Mos. */
-  const isOn = (me, id) => (id === 'mos' ? !g.MosjesTrophies.mosHidden(me) : g.MosjesTrophies.shown(me).includes(id));
+  /* On your card or not: one switch per trophy you have, in All trophies and in its own pop-up. id 'mos' = De Gouden Mos,
+     'all' = every trophy at once. */
+  const isOn = (me, id) => (id === 'all' ? g.MosjesTrophies.allShown(me) : id === 'mos' ? !g.MosjesTrophies.mosHidden(me) : g.MosjesTrophies.shown(me).includes(id));
   const knob = (id, name) => '<button class="sc-switch" role="switch" data-tr-on="' + id + '" aria-checked="' + isOn(Save.me(), id) + '" aria-label="' + name + ' on your card"><i class="rc-knob" aria-hidden="true"></i></button>';
-  const count = () => 'On your card: ' + g.MosjesTrophies.shown(Save.me()).length + ' of ' + g.MosjesTrophies.ROOM;
+  const count = () => 'On your card: ' + g.MosjesTrophies.shown(Save.me()).length + ' of ' + g.MosjesTrophies.owned(Save.me()).length;
   function flip(el, id) {
-    let ok = true;
     const on = !isOn(Save.me(), id);
-    Save.changeMe((p) => { if (id === 'mos') g.MosjesTrophies.setMosHidden(p, !on); else ok = g.MosjesTrophies.setShown(p, id, on); });
-    const line = el.querySelector('.sc-count');
-    line.textContent = ok ? count() : 'Your card is full. Turn one off first.';
-    line.classList.toggle('full', !ok);
-    if (!ok) return;
-    el.querySelector('[data-tr-on="' + id + '"]').setAttribute('aria-checked', on);
+    Save.changeMe((p) => { if (id === 'mos') g.MosjesTrophies.setMosHidden(p, !on); else if (id === 'all') g.MosjesTrophies.setAll(p, on); else g.MosjesTrophies.setShown(p, id, on); });
+    el.querySelector('.sc-count').textContent = count();
+    el.querySelectorAll('[data-tr-on]').forEach((b) => b.setAttribute('aria-checked', isOn(Save.me(), b.dataset.trOn)));
     if (g.MosjesProfile) g.MosjesProfile.redraw();
     if (g.MosjesFlexShare) g.MosjesFlexShare.soon();
   }
+  /* Only with more trophies than the card shows by itself. */
+  const allLine = () => (g.MosjesTrophies.owned(Save.me()).length > g.MosjesTrophies.ROOM ? '<b>Show all</b>' + knob('all', 'All trophies') : '');
   const countLine = () => '<p class="sc-count" aria-live="polite">' + count() + '</p>';
 
   const bar = (have, need) => '<span class="sc-prog"><i style="width:' + Math.min(100, need ? have / need * 100 : 0) + '%"></i></span>';
@@ -103,7 +102,7 @@
     Save.changeMe((q) => { out = g.MosjesTrophies.place(q, id, ready); });
     if (out && g.UI) {
       if (out.error) g.UI.toast(out.error);
-      else if (!isOn(Save.me(), id)) g.UI.toast('Your card is full. Choose what shows in All trophies.');
+      else if (!isOn(Save.me(), id)) g.UI.toast('Turn it on in All trophies to show it on your card.');
     }
     redraw();
   }
@@ -122,8 +121,9 @@
     const mine = Save.me().flex && Save.me().flex.mos;
     const mosRow = mine ? line('<div class="sc-row">' + mosArt() + '<span><b>De Gouden Mos</b><small>No. ' + (mine | 0) + '</small></span></div>', 'mos', 'De Gouden Mos') : '<button class="sc-row sc-mos" data-tr-mos aria-label="De Gouden Mos, ' + num(MOS().price) + ' coins">' + mosArt('ghost') +
       '<span><b>De Gouden Mos</b><small>' + price(MOS().price) + '</small></span></button>';
-    pop({ title: 'All trophies', html: (g.MosjesTrophies.view(me).some((v) => v.placed) || mine ? countLine() : '') + '<div class="sc-list">' + mosRow + rows + '</div>', onOpen: (el) => {
-      el.querySelector('.sc-list').addEventListener('click', (ev) => {
+    pop({ title: 'All trophies', html: (g.MosjesTrophies.view(me).some((v) => v.placed) || mine ? '<div class="sc-head">' + countLine() + allLine() + '</div>' : '') + '<div class="sc-list">' + mosRow + rows + '</div>', onOpen: (el) => {
+      el.classList.add('sc-all');
+      el.addEventListener('click', (ev) => {
         const b = ev.target.closest('[data-tr-row]'), on = ev.target.closest('[data-tr-on]');
         if (on) { flip(el, on.dataset.trOn); return; }
         if (b) trophy(b.dataset.trRow, redraw);

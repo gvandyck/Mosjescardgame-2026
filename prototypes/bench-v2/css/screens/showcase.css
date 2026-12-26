@@ -189,9 +189,21 @@ html[data-theme=light] .sc-sheet .tr-art.ghost, html[data-theme=light] .sc-list 
 .sc-switch { appearance: none; border: 0; background: none; cursor: pointer; min-width: 68px; min-height: 48px; display: grid; place-items: center; border-radius: 14px; }
 .sc-switch[aria-checked=true] .rc-knob { background: var(--btn-1-bg); }
 .sc-switch[aria-checked=true] .rc-knob::after { background: var(--btn-1-text); left: 21px; }
+html[data-theme=light] .sc-switch[aria-checked=false] .rc-knob { background: rgba(34,24,72,.16); }   /* off was white on white */
 .sc-show { display: flex; align-items: center; justify-content: space-between; padding-left: 14px; border-radius: 14px; background: var(--ui-panel); }
 .sc-show b { font: 700 14px/1.25 var(--font-head); }
 .sc-sheet p.sc-count { font-size: 12.5px; text-align: center; }
-.sc-sheet p.sc-count:has(+ .sc-list) { position: sticky; top: 0; z-index: 1; align-self: center; padding: 6px 14px; border-radius: var(--r-chip); background: var(--ui-bg); }   /* the list scrolls under it */
-.sc-sheet p.sc-count.full { color: var(--ui-text); font-weight: 700; }
+/* All trophies (Gandalf, 26 Dec: "maybe 2 col? and fix the ugly scrollbar"): the title, the count and Close stay put, only the
+   list scrolls. Two across on a wide screen, with De Gouden Mos over both. */
+.sc-head { flex: none; display: flex; align-items: center; justify-content: center; min-height: 48px; }
+.sc-head b { margin-left: auto; font: 700 14px/1.25 var(--font-head); }
+.sc-head:has(b) { padding-left: 14px; }
+.sc-all .sc-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.sc-all section > :not(.sc-list) { flex: none; }
+@media (min-width: 900px) {
+  .mk-confirm.sc-all section { max-width: 920px; max-height: 92dvh; }
+  .sc-all .sc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(62px, auto); padding-right: 4px; }
+  .sc-all .sc-list > :first-child { grid-column: 1 / -1; }
+  .sc-all .sc-list > .sc-row:not(.sc-mos) { padding-right: 80px; }   /* no switch yet: its bar ends where the others do */
+}
 .sc-switch:focus-visible, .sc-row:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }
