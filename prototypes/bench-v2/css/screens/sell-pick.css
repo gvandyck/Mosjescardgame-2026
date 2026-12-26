@@ -6,6 +6,7 @@
 .sell-done { margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: rgba(255,211,110,.12); border: 1px solid rgba(255,211,110,.35);
   color: var(--ui-text); font: 600 14px/1.3 var(--font-body); animation: sell-in .35s cubic-bezier(.2,.9,.3,1.2) both; }
 .sell-done b { color: var(--ui-coin); }
+#screen .coll-main > .sell-done { margin-top: 16px; }   /* as much as under it; #screen, or .shell p puts it at 0 and it sticks to Search */
 
 /* Tiles */
 .sell-mode .cell .cell-btn { transition: transform .18s cubic-bezier(.2,.9,.3,1.3), opacity .2s, filter .2s; }
