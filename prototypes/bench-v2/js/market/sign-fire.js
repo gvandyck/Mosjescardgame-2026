@@ -41,4 +41,14 @@
       return Object.assign({ left: G().left(c.n + 1) }, r);
     });
   };
+
+  /* Free: only your own save changes. */
+  Fire.unsignSlab = async function (slabId, was) {
+    try { await F.start(); } catch (e) { return { error: UNREACHABLE }; }
+    return F.act({ world: false }, null, (c) => {
+      const r = G().remove(c.p, slabId, was);
+      if (r.error) F.stop(r.error);
+      return r;
+    });
+  };
 })(window);

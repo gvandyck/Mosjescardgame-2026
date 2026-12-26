@@ -205,6 +205,12 @@ test('the free signature: given once at sign-in in a present, spent at the Trade
   await saved(a);
   me = await mine(request, 'Friend');
   expect(me.coins).toBe(0);
+  // and off again, for free (Gandalf, 26 Dec): the slab is bare in the save, the weekend count stays
+  expect((await a.evaluate((x) => MarketService.unsignSlab(x, MosjesSigning.signedAt(MosjesSave.me().slabs.find((s) => s.id === x))), other)).error).toBeUndefined();
+  await saved(a);
+  me = await mine(request, 'Friend');
+  const bare = me.slabs.find((s) => s.id === other);
+  expect([bare.signedBy, bare.sign, me.coins, (await docs(request, 'signWeeks'))[0].n]).toEqual([undefined, undefined, 0, 1]);
   await a.reload();
   await expect(a.locator('body')).toHaveAttribute('data-route', /./, { timeout: 30000 });
   await a.waitForTimeout(1500);

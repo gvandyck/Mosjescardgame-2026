@@ -244,6 +244,25 @@ describe('Autographs at the Weekend Trader', () => {
     expect(me().coins).toBe(900000);
     expect(book).toEqual([{ delta: -100000, reason: 'sink:signature' }]);
   });
+  it('a signature can be taken off again for free, also his; everything else of the slab stays (Gandalf, 26 Dec)', async () => {
+    const id = give({ grade: 8 }), his = give({ signedBy: 'obby', sign: { x: 0.5, y: 0.5, r: 0, at: 77 }, ruil: { week: 1, at: 77 } }), listed = give({ signedBy: 'player', sign: { x: 0.5, y: 0.5, r: 0, at: 5, name: 'A' }, listing: 'l1' });
+    const bare = JSON.stringify(slab(id));
+    expect((await M.unsignSlab(id, 0)).error).toMatch(/not signed/);
+    await M.signSlab(id);
+    const at = slab(id).sign.at, coinsBefore = me().coins;
+    book.length = 0;
+    expect((await M.unsignSlab(id, at - 1)).error).toMatch(/changed/);   // another tab signed it again meanwhile
+    expect((await M.unsignSlab(id, at)).slab.id).toBe(id);
+    expect(JSON.stringify(slab(id))).toBe(bare);
+    expect(me().coins).toBe(coinsBefore);
+    expect(book).toEqual([]);
+    expect((await M.signInfo(id)).left).toBe(4);              // the one you used stays used
+    await M.unsignSlab(his, 77);
+    expect(slab(his)).toMatchObject({ ruil: { week: 1 } });   // still a Traded Slab
+    expect(slab(his).signedBy).toBeUndefined();
+    expect((await M.unsignSlab(listed, 5)).error).toMatch(/Cancel the listing/);
+    expect((await M.unsignSlab('nope', 0)).error).toMatch(/not in your vault/);
+  });
   it('a free signature from a present (Gandalf, 26 Dec): any pen, once, no coins, and it takes none of the five a weekend', async () => {
     const a = give({}), b = give({});
     Save.changeMe((p: any) => { p.stats = Object.assign({}, p.stats, { freeSigns: 1 }); p.coins = 5; });

@@ -1,5 +1,5 @@
 /* Bench v2: your autograph at the Weekend Trader, #trader-sign: write a text, pick a hand, drag it over the slab, silver or gold →
-   "Sure?" → signed. A signed slab can be signed again for the same price. The text, hands and dragging: js/app/sign-form.js; the slabs with their Sort and Show rows: js/app/sign-shelf.js.
+   "Sure?" → signed. A signed slab can be signed again for the same price, or its signature removed for free (step 'off'). The text, hands and dragging: js/app/sign-form.js; the slabs with their Sort and Show rows: js/app/sign-shelf.js.
    Rules: js/app/signing.js; the weekend's count is the Market's.
    MosjesTraderSign.open(). */
 (function (global, Shell, Save) {
@@ -40,7 +40,8 @@
     return (st.msg ? '<p class="mk-msg" role="status">' + esc(st.msg) + '</p>' : '') +
       '<div class="tr-sign"><div class="tr-stage"><div class="tr-try">' + bigSlab(s) + '</div><div class="tr-sizer">' + F().size(st.look) + '</div><p class="tr-note">Drag it where you want it</p></div>' +
       '<div class="tr-side"><div class="tr-write">' + F().field(st.look) + '<div class="tr-fonts" role="group" aria-label="Handwriting">' + F().hands(st.look) + '</div></div><div class="tr-dock"><div class="tr-pens">' + pen('silver', 'Silver') + pen('gold', 'Gold') + '</div>' +
-      '<button class="btn primary big" data-next' + (no ? ' disabled' : '') + '>' + nextText(p, s) + '</button></div>' +
+      '<button class="btn primary big" data-next' + (no ? ' disabled' : '') + '>' + nextText(p, s) + '</button>' +
+      (s && s.signedBy && T().signable(s) ? '<button class="btn" data-off>Remove signature · free</button>' : '') + '</div>' +
       global.MosjesSignShelf.html(p, st.id) + '</div></div>';
   }
 
@@ -53,18 +54,26 @@
       '<button class="btn big" data-back' + (st.busy ? ' disabled' : '') + '>Not now</button></div>';
   }
 
+  function offView(p) {
+    const s = picked(p), dis = st.busy ? ' disabled' : '';
+    return '<div class="tr-mid">' + S().slab(Object.assign({}, s, { signedBy: undefined, sign: undefined }), { width: 'var(--tr-big)' }) +
+      '<p class="tr-warn">This removes “' + esc(global.MosjesAutograph.who(s)) + '” for good.' + (s.signedBy === 'obby' ? ' You can not write that one yourself.' : '') + '</p>' +
+      '<button class="btn primary big" data-erase' + dis + '>' + (st.busy ? 'Removing…' : 'Remove · free') + '</button>' +
+      '<button class="btn big" data-back' + dis + '>Not now</button></div>';
+  }
+
   const doneView = () => '<div class="tr-mid"><div class="tr-won">' + S().slab(st.made, { width: 'var(--tr-big)', holo: true }) + '</div>' +
     '<p class="tr-note">' + st.info.left + ' of ' + st.info.perWeek + ' left this weekend.</p><button class="btn primary big" data-done>Done</button></div>';
 
-  const TITLE = { try: 'Sign a slab', sure: 'Sure?', done: 'Signed' };
+  const TITLE = { try: 'Sign a slab', sure: 'Sure?', off: 'Sure?', done: 'Signed' };
   const draw = (el) => {
     const p = Save.me();
-    el.innerHTML = T().page(TITLE[st.step], 'trader', st.step === 'sure' ? sureView(p) : st.step === 'done' ? doneView() : tryView(p));
+    el.innerHTML = T().page(TITLE[st.step], 'trader', st.step === 'sure' ? sureView(p) : st.step === 'off' ? offView(p) : st.step === 'done' ? doneView() : tryView(p));
     el.onclick = (ev) => click(el, ev);
     el.oninput = (ev) => { if (ev.target.matches('[data-text]')) typed(el, ev.target.value); else if (ev.target.matches('[data-size]')) sized(el, ev.target); };
     el.onkeydown = (ev) => { if (ev.key === 'Enter' && ev.target.matches('[data-text]')) ev.target.blur(); };   // closes a phone's keyboard
     if (st.step === 'try') hold(el);
-    if (st.step === 'sure') T().arm(el, '[data-write], [data-back]');
+    if (st.step === 'sure' || st.step === 'off') T().arm(el, '[data-write], [data-erase], [data-back]');
   };
 
   /* The autograph on the big slab can be dragged; only the autograph is drawn again, so the slab stays still under your hand. */
@@ -130,9 +139,11 @@
       return el.querySelector(keep).focus({ preventScroll: true });
     }
     /* "Sure?" opens at the top, whole; "Not now" goes back to where you were in your vault. */
-    if (b.hasAttribute('data-next')) { st.step = 'sure'; st.at = global.scrollY; draw(el); return global.scrollTo(0, 0); }
+    if (b.hasAttribute('data-next')) { st.msg = ''; st.step = 'sure'; st.at = global.scrollY; draw(el); return global.scrollTo(0, 0); }
+    if (b.hasAttribute('data-off')) { st.msg = ''; st.step = 'off'; st.at = global.scrollY; draw(el); return global.scrollTo(0, 0); }
     if (b.hasAttribute('data-back')) { st.step = 'try'; draw(el); return global.scrollTo(0, st.at || 0); }
     if (b.hasAttribute('data-done')) return Shell.go('trader');
+    if (b.hasAttribute('data-erase')) return erase(el);
     if (!b.hasAttribute('data-write')) return;
     st.busy = true;
     draw(el);
@@ -148,6 +159,17 @@
       st.made = out.slab;
       st.info = Object.assign({}, st.info, { left: out.left, free: G().free(Save.me()) });
     }
+    if (Shell.current() === 'trader-sign') { draw(el); global.scrollTo(0, 0); }
+  }
+
+  /* Off it goes, and you are back at the slabs, ready to sign it anew. */
+  async function erase(el) {
+    st.busy = true;
+    draw(el);
+    const out = await M().unsignSlab(st.id, G().signedAt(picked(Save.me())));
+    st.busy = false;
+    st.step = 'try';
+    st.msg = out.error || 'Signature removed.';
     if (Shell.current() === 'trader-sign') { draw(el); global.scrollTo(0, 0); }
   }
 

@@ -1,6 +1,7 @@
 /* Bench v2: paid signing at the Weekend Trader on one device (?local). Only while he is in town; the weekend's count lives
    in the local market world (all players on this device together). Rules: js/app/signing.js.
-     signInfo(slabId) → { open, left, free, perWeek, price, prices, blocked }   signSlab(slabId, 'silver'|'gold', look) → { price, slab, left } | { error } */
+     signInfo(slabId) → { open, left, free, perWeek, price, prices, blocked }   signSlab(slabId, 'silver'|'gold', look) → { price, slab, left } | { error }
+     unsignSlab(slabId, was) → { slab } | { error }: free */
 (function (global, Save) {
   'use strict';
   const W = global.MosjesMarketWorld;
@@ -32,5 +33,11 @@
     W.load().signs = signs;
     W.save();
     return ok(Object.assign({ left: G().left(signs.n) }, r));
+  };
+
+  Local.unsignSlab = function (slabId, was) {
+    let r = { error: 'Sign in first.' };
+    Save.changeMe((p) => { r = G().remove(p, slabId, was); });
+    return ok(r);
   };
 })(window, window.MosjesSave);

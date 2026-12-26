@@ -386,6 +386,42 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(errors).toEqual([]);
     });
 
+    test('remove a signature for free: only on a signed slab, after "Sure?", and no coins are paid (Gandalf, 26 Dec)', async ({ page }) => {
+      const { errors } = await seed(page, 2);
+      await page.evaluate(() => {
+        window.MosjesSave.changeMe((p) => {
+          p.coins = 0;
+          Object.assign(p.slabs.find((s) => s.id === 'x0'), { signedBy: 'player', sign: { x: .5, y: .5, r: 0, at: 5, name: 'Gandalf' } });
+          Object.assign(p.slabs.find((s) => s.id === 'x1'), { signedBy: 'obby', sign: { x: .5, y: .5, r: 0, at: 6 } });
+        });
+        window.Shell.go('trader-sign');
+      });
+      const off = page.locator('[data-off]'), one = async (id) => (await me(page)).slabs.find((s) => s.id === id);
+      await page.locator('[data-slab=t0]').click();
+      await expect(off).toHaveCount(0);
+      await page.locator('[data-slab=x0]').click();
+      await expect(off).toHaveText('Remove signature · free');
+      expect((await off.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      expect(await noSideScroll(page)).toBe(true);
+      await shot(page, 'remove-try-' + name);
+      await off.click();
+      await expect(page.locator('.tr-warn')).toContainText('This removes “Gandalf” for good');
+      await expect(page.locator('.tr-mid .mk')).toHaveCount(0);   // you see the slab without it
+      await shot(page, 'remove-sure-' + name);
+      await page.locator('[data-back]').click();
+      expect((await one('x0')).signedBy).toBe('player');
+      await off.click();
+      await page.locator('[data-erase]').click();
+      await expect(page.locator('.mk-msg')).toHaveText('Signature removed.');
+      await expect(off).toHaveCount(0);
+      const s = await one('x0');
+      expect([s.signedBy, s.sign, (await me(page)).coins]).toEqual([undefined, undefined, 0]);
+      await page.locator('[data-slab=x1]').click();
+      await off.click();
+      await expect(page.locator('.tr-warn')).toContainText('You can not write that one yourself');
+      expect(errors).toEqual([]);
+    });
+
     test('sort the slabs, and show only the signed ones to give them a new name (Gandalf, 26 Dec)', async ({ page }) => {
       const { errors } = await seed(page, 4);
       await page.evaluate(() => {

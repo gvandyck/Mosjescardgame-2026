@@ -2,7 +2,8 @@
    - 'player': you pay and YOUR name is written on your slab (any slab you own), in silver or gold (`sign.ink`, only
      saved for gold). It can still be sold; the name stays.
    - 'obby': the ObbyHouse autograph on the slab he gives for a trade (js/app/ruil.js). That slab is never for sale.
-   A signed slab can be signed again for the full price; the new autograph replaces the old one (Gandalf, 26 Dec). It can't be removed and does not change what the slab sells for.
+   A signed slab can be signed again for the full price; the new autograph replaces the old one (Gandalf, 26 Dec). It does not change what the slab sells for.
+   Taking an autograph off is free (Gandalf, 26 Dec), also his; the one you used of the weekend's five stays used.
    Numbers: js/app/sinks-config.js `sign`. The weekend limit for all players together lives in the market:
    MarketService.signInfo(slabId) / signSlab(slabId, ink, look) (js/market/sign-local.js / sign-fire.js), which call these pure rules.
    x, y, r are random numbers on the slab itself, so every autograph sits differently and stays put when the slab changes
@@ -11,7 +12,7 @@
    `was` = the `at` of the autograph being replaced (0 = none), so a repeated or late request never pays twice.
    A free signature (p.stats.freeSigns, 26 Dec) goes first and is not one of the weekend's five, so signWeeks is left alone.
    MosjesSigning: price(ink) → coins | null, free(p) → how many free ones you have, left(signedThisWeekend), spot(rng, now), kept(slab) → text | null (this slab can't be signed),
-   blocked(p, slab, look) → text | null, apply(p, slabId, rng, now, ink, look). */
+   blocked(p, slab, look) → text | null, apply(p, slabId, rng, now, ink, look), remove(p, slabId, was) → { slab } | { error }. */
 (function (global) {
   'use strict';
   const C = () => global.MosjesSinks.sign;
@@ -61,5 +62,17 @@
     return { price: gift ? 0 : cost, slab: s };
   }
 
-  global.MosjesSigning = { price, left, free, spot, kept, signedAt, blocked, apply };
+  /* Take the autograph off, for free. was = its `at`, so a late request never takes off a newer one. */
+  function remove(p, slabId, was) {
+    const s = find(p, slabId), no = kept(s);
+    if (no) return { error: no };
+    if (!s.signedBy) return { error: 'This slab is not signed.' };
+    if (was !== signedAt(s)) return { error: 'This signature was changed somewhere else. Look again first.' };
+    delete s.signedBy;
+    delete s.sign;
+    delete s.undo;   // a buy of this slab is final now
+    return { slab: s };
+  }
+
+  global.MosjesSigning = { price, left, free, spot, kept, signedAt, blocked, apply, remove };
 })(typeof window !== 'undefined' ? window : globalThis);
