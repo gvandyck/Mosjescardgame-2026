@@ -59,7 +59,7 @@
     const p = Save.current(), me = Save.me(), w = global.MosjesWorth.of(me);
     const all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [];
     const lvl = global.MosjesLevel ? global.MosjesLevel.info(me) : null, U = global.MosjesLevelUI;
-    const panel = P().html({ own: true, mat: global.MosjesFlexShop.bannerMat(me), name: p.name, level: lvl && lvl.level, under: lvl && U ? U.under(lvl, lvl.split) : '',
+    const panel = P().html({ own: true, mat: global.MosjesFlexShop.bannerMat(me), name: p.name, level: lvl && lvl.level, under: lvl && U ? U.under(lvl, lvl.split, lvl.level) : '',
       pic: '<a href="#looks" class="pf-pic" aria-label="Change your picture">' + global.MosjesPics.mine(p.name, 'av-hero') + '</a>',
       label: 'Estimated worth', total: priced(w.total),
       stats: [P().stat('cards', 'Cards', coin() + num(w.cards.coins)), P().stat('slabs', 'Slabs', priced(w.slabs.coins)), P().stat('coins', 'Coins', coin() + num(w.coins)),
@@ -83,7 +83,7 @@
     if (!f) { el.innerHTML = '<div class="shell-page profile-page">' + bar('Profile') + '<section class="glass pf-note"><p class="pf-empty">That profile isn’t available.</p></section></div>'; return; }
     const U = global.MosjesLevelUI, level = U ? U.friendLevel(f) : 0, worth = global.MosjesFriends.collection(f);
     const hidden = SH() && SH().pricesHidden(f);   // they hide their prices (19 Dec): no coin number at all
-    const panel = P().html({ name: f.name, level, under: level ? U.under(null, f.xpSplit) : '', pic: global.MosjesPics.friend(key, f.name, 'av-hero'),
+    const panel = P().html({ name: f.name, level, under: level ? U.under(null, f.xpSplit, level) : '', pic: global.MosjesPics.friend(key, f.name, 'av-hero'),
       label: 'Collection worth', total: hidden ? '' : coin() + num(worth),
       stats: (hidden ? [P().stat('slabs', 'Slabs', num(f.slabs))]
         : [P().stat('cards', 'Cards', coin() + num(f.worth && f.worth.cards)), P().stat('slabs', 'Slabs', coin() + num(f.worth && f.worth.slabs))])

@@ -37,10 +37,10 @@
       ring(v.level, 28) + '<span class="lvl-mid">' + bar(v.into, v.need) + next + '</span><small>' + num(v.into) + ' XP</small></' + tag + '>';
   }
 
-  /* On the Profile, under your name: the play style's title, XP and the bar; a tap opens the level track. A friend shares no
+  /* On the Profile, under your name: your title, XP and the bar; a tap opens the level track. A friend shares no
      XP, only the level and the split: just the title then. v = MosjesLevel.info(p), or null for a friend. */
-  function under(v, split) {
-    const title = titleOf(split), name = title ? '<b>' + esc(title) + '</b>' : '';
+  function under(v, split, level) {
+    const title = titleOf(split, level), name = title ? '<b>' + esc(title) + '</b>' : '';
     if (!v) return name ? '<div class="pf-level">' + name + '</div>' : '';
     const xp = num(v.into) + ' / ' + num(v.need) + ' XP';
     return '<button type="button" class="pf-level" data-lvl-open aria-label="Level ' + v.level + (title ? ', ' + esc(title) : '') + ', ' + xp + '">' +
@@ -52,7 +52,7 @@
     const raw = ROADS.reduce((o, [k]) => { o[k] = Math.max(0, Math.min(100, +(split || {})[k] || 0)); return o; }, {});
     return G.MosjesLevelRules.split(raw);
   };
-  const titleOf = (split) => G.MosjesLevelRules.title(clean(split));
+  const titleOf = (split, level) => G.MosjesLevelRules.title(clean(split), level);
   /* A friend's level, or 0 when they have not shared one yet. */
   const friendLevel = (f) => (f && Number.isInteger(f.level) && f.level > 0 && f.level < 1000 ? f.level : 0);
 

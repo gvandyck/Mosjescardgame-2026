@@ -26,10 +26,13 @@
     exact.sort((a, b) => (b.v % 1) - (a.v % 1)).forEach((x) => { if (left > 0) { out[x.r] += 1; left -= 1; } });
     return out;
   }
-  /* The name for your biggest road, or null. */
-  function title(road) {
-    const best = STYLE.slice().sort((a, b) => ((road || {})[b] || 0) - ((road || {})[a] || 0))[0];
-    return (road || {})[best] ? C().titles[best] : null;
+  /* Your title: the set of your play style, the highest step at or below your level; null with no road XP yet.
+     It uses the whole percentages of split(), the only numbers friends share, so they see the same title as you. */
+  function title(road, level) {
+    const s = split(road), best = STYLE.slice().sort((a, b) => s[b] - s[a])[0];
+    if (!s[best]) return null;
+    const steps = C().titles[s[best] > C().bothMax ? best : 'both'].filter(([from]) => from <= level);
+    return steps.length ? steps[steps.length - 1][1] : null;
   }
   const badge = (level) => Math.floor(level / C().badgeEvery);   // 0 = the first look, 1 from level 10, …
 

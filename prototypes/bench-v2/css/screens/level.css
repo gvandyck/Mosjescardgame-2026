@@ -40,6 +40,8 @@
 .lvl-grid[data-n="1"] .lvl-gift-mat, .lvl-grid[data-n="2"] .lvl-gift-mat, .lvl-grid[data-n="3"] .lvl-gift-mat { grid-column: auto; }
 .lvl-grid[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 720px) { .lvl-grid[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* On a phone your new title gets its own line, so a long name never breaks inside a word; the big playmat keeps room for its label */
+@media (max-width: 719px) { .lvl-gift-title { grid-column: 1 / -1; } .lvl-grid[data-n="2"]:has(.lvl-gift-title) { grid-template-columns: minmax(0, 1fr); } .lvl-up-mat { min-height: 136px; } }
 .lvl-gift { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; width: 100%; min-width: 0; box-sizing: border-box; min-height: 104px; padding: 22px 24px; border-radius: 18px; background: var(--ui-panel); color: var(--ui-muted); font: 600 13px/1.35 var(--font-body); text-align: left; animation: lvl-tile calc(var(--dur-move) * var(--fx-k, 1)) var(--ease-land) both; animation-delay: calc(var(--i, 0) * 70ms); }   /* 70ms steps: the tiles arrive one after another */
 /* Homepage type: titles Sora 800 20/24, supporting DM Sans 400 14/20 (lobby-wide.css hm-card-title, hm-support) */
 .lvl-gift b { color: var(--ui-text); font: 800 20px/24px var(--font-head); overflow-wrap: anywhere; }

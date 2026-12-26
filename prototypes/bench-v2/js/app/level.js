@@ -67,7 +67,7 @@
   /* Everything the screens show: { level, into, need, total, split, title, badge }. */
   const info = (p) => {
     const x = p.xp || { total: 0, road: {} }, at = R().progress(x.total);
-    return Object.assign(at, { total: x.total, split: R().split(x.road), title: R().title(x.road), badge: R().badge(at.level),
+    return Object.assign(at, { total: x.total, split: R().split(x.road), title: R().title(x.road, at.level), badge: R().badge(at.level),
       next: G.MosjesLevelReward.next(p) });
   };
 
@@ -80,10 +80,13 @@
     /* Is there something to write down for this player? (router.js) */
     pending: (p) => !p.xp || fresh(p).length > 0 || G.MosjesLevelReward.due(p).mats.some((m) => m.ready),
     settle(p) { if (!start(p)) firsts(p); reward(p); },
-    /* A level-up the player has not been shown yet: { from, to, packs }, or null (js/app/level-up.js). */
+    /* A level-up the player has not been shown yet: { from, to, packs, title }, or null (js/app/level-up.js).
+       title = your new title, or null when it stayed the same. */
     news(p) {
       const to = of(p), from = p.xp ? p.xp.seen : to, E = C().packEvery;
-      return to > from ? { from, to, packs: Math.floor(to / E) - Math.floor(from / E) } : null;
+      if (to <= from) return null;
+      const title = R().title(p.xp.road, to);
+      return { from, to, packs: Math.floor(to / E) - Math.floor(from / E), title: title === R().title(p.xp.road, from) ? null : title };
     },
     markSeen(p) { if (p.xp) p.xp.seen = of(p); }
   };

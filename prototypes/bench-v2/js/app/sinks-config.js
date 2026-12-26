@@ -44,7 +44,18 @@
       trackPack: 'duure',                 // the Duure packs of the reward track (js/app/level-track-config.js)
       badgeEvery: 10,                     // a new badge look every 10 levels
       oldPlayers: 0.5,                    // XP for what you did before the level existed, at half value
-      titles: { duelist: 'De Taksert', trader: 'De Handelaar', collector: 'De Verzamelaar' },   // Gandalf, 8 Dec: they stay
+      /* Your title: the play style picks the set, your level the name in it, [from level, name]. Gandalf picked the names, 26 Dec 2026.
+         both = neither side above bothMax percent. */
+      bothMax: 60,
+      titles: {
+        collector: [[1, 'De Snuffelaar'], [3, 'De Spaarder'], [5, 'De Mapjesvuller'], [8, 'De Pakjesscheurder'], [10, 'De Kaartenjager'],
+          [13, 'De Schatgraver'], [16, 'Super Verzamelaar'], [20, 'De Hoarder'], [25, 'De Kaartenjunk'], [30, 'De Zolder Is Vol'],
+          [35, 'De Slabbaron'], [40, 'De Vitrinekoning'], [45, 'De Levende Vitrine'], [50, 'Huis Vol Karton']],
+        duelist: [[1, 'De Uitdager'], [3, 'De Druktemaker'], [5, 'De Heethoofd'], [8, 'De Vechter'], [10, 'De Straatvechter'],
+          [13, 'De Beuker'], [16, 'De Bottensloper'], [20, 'De Taksert'], [25, 'De Sloper'], [30, 'De Kampioen'],
+          [35, 'De Onverslaanbare'], [40, 'De Eindbaas'], [45, 'De Levende Legende'], [50, 'De Obby God']],
+        both: [[1, 'De Twijfelaar'], [5, 'De Allrounder'], [10, 'De Alleskunner'], [20, 'De Duizendpoot'], [30, 'De Grootmeester'], [50, 'Geen Leven Meer']]
+      },
       unlocks: { studioCase: 5, vitrine6: 20, playmats: 5 },   // signing needs no level (Gandalf, 8 Dec); playmats from 5 (Gandalf, 22 Dec)
       announce: { playmats: 'Unlocked: playmats in the Shop' }   // what the level-up screen says per unlock: add a line only once that screen exists
     },

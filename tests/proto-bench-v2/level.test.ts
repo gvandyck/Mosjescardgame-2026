@@ -61,15 +61,13 @@ describe('the curve', () => {
     expect(days(50)).toBeGreaterThan(100);
     expect(days(50)).toBeLessThan(150);
   });
-  it('the split adds up to 100 and the biggest road names you', () => {
+  it('the split adds up to 100 and the play style names you', () => {
     // Gandalf, 18 Dec: Trader no longer counts toward a play style (trader stays 0 so the shared profile shape holds).
     expect(R.split({ duelist: 1, trader: 1, collector: 1 })).toEqual({ duelist: 50, trader: 0, collector: 50 });
     expect(R.split({ duelist: 600, trader: 250, collector: 150 })).toEqual({ duelist: 80, trader: 0, collector: 20 });
     expect(R.split({ trader: 9 })).toEqual({ duelist: 0, trader: 0, collector: 0 });
     expect(R.split({})).toEqual({ duelist: 0, trader: 0, collector: 0 });
-    expect(R.title({ duelist: 5, trader: 9, collector: 2 })).toBe('De Taksert');
-    expect(R.title({ trader: 9 })).toBe(null);
-    expect(R.title({})).toBe(null);
+    expect(R.title({ duelist: 5, trader: 9, collector: 2 }, 20)).toBe('De Taksert');   // every title: rank-titles.test.ts
     expect([R.badge(9), R.badge(10), R.badge(25)]).toEqual([0, 1, 2]);
   });
 });
@@ -207,7 +205,7 @@ describe('level-ups', () => {
     p.xp.total = to(15);
     ev(p, 'open-pack', {});
     expect(p.packs['obby-crew']).toBe(11);
-    expect(V.news(p)).toEqual({ from: 4, to: 15, packs: 11 });
+    expect(V.news(p)).toEqual({ from: 4, to: 15, packs: 11, title: 'De Schatgraver' });
     V.markSeen(p);
     expect(V.news(p)).toBe(null);
     expect([V.unlocked(p, 'studioCase'), V.unlocked(p, 'vitrine6')]).toEqual([true, false]);
@@ -220,7 +218,7 @@ describe('level-ups', () => {
     expect(p.xp.road).toEqual({ duelist: (400 * 30 + 100 * 10 + 20 * 15 + 4 * 5) / 2, trader: 0, collector: Math.floor((300 * 5 + 2 * 10 + 25) / 2) });
     expect(V.of(p)).toBeGreaterThanOrEqual(5);
     expect(p.packs['obby-crew']).toBe(V.of(p) - 1);   // one for every level above 1
-    expect(V.info(p)).toMatchObject({ level: V.of(p), title: 'De Taksert' });
+    expect(V.info(p)).toMatchObject({ level: V.of(p), title: R.title(p.xp.road, V.of(p)) });
     expect(V.pending(p)).toBe(false);   // what they own is remembered, without XP
     const total = p.xp.total;
     V.settle(p);
