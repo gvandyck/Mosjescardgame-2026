@@ -9,34 +9,39 @@ const RONALD = 'ronald-dr-phill-osoof', MING = 'ming-natural', DOG = 'dog-traini
 const place = (id: string) => ({ place: { uid: 'pl', id, owner: 1 } });
 const end = (s: any) => E.apply(s, { type: 'endTurn' });
 
-describe('Ming, The Natural: a good host for Ronald', () => {
-  const side = (active: string, bench: string[]) => {
-    const s = board({ active: mos(active), bench: bench.map((b) => mos(b)) }, { active: mos('gandoe-destroyer') });
+describe('Ming’s Daggoe: Ming on de Bank is a good host for Ronald', () => {
+  const ming = (n: number, id = MING) => { const m = mos(id); m.tools = Array.from({ length: n }, (_, i) => ({ uid: id + n + 'd' + i, id: 'mings-daggoe' })); return m; };
+  const side = (active: any, bench: any[]) => {
+    const s = board({ active, bench }, { active: mos('gandoe-destroyer') });
     s.players[0].active.damage = 50;
     return s;
   };
-  it('Ming on de Bank, a Ronald Active: 20 damage off that Ronald at the end of your turn', () => {
-    expect(end(side(RONALD, [MING])).players[0].active.damage).toBe(30);
-    expect(end(side('ronald-master-chef', [MING])).players[0].active.damage).toBe(30);
+  const left = (active: any, bench: any[]) => end(side(active, bench)).players[0].active.damage;
+  it('on a Ming on de Bank: 20 damage off your Active Ronald at the end of your turn', () => {
+    expect(left(mos(RONALD), [ming(1)])).toBe(30);
+    expect(left(mos('ronald-master-chef'), [ming(1)])).toBe(30);
   });
-  it('two Mings still heal 20, not 40', () => {
-    expect(end(side(RONALD, [MING, MING])).players[0].active.damage).toBe(30);
+  it('nothing without the Daggoe, on another Mosje, or for another Active', () => {
+    expect(left(mos(RONALD), [ming(0)])).toBe(50);
+    expect(left(mos(RONALD), [ming(1, 'tuk-healing-spirit')])).toBe(50);
+    expect(left(mos('gandoe-destroyer'), [ming(1)])).toBe(50);
   });
-  it('nothing without Ming, for another Active, or for a Ronald on de Bank', () => {
-    expect(end(side(RONALD, ['tuk-healing-spirit'])).players[0].active.damage).toBe(50);
-    expect(end(side('gandoe-destroyer', [MING])).players[0].active.damage).toBe(50);
-    const s = side(MING, [RONALD]);
+  it('nothing while that Ming is the Active', () => {
+    const s = side(ming(1), [mos(RONALD)]);
     s.players[0].bench[0].damage = 50;
     const after = end(s);
     expect([after.players[0].active.damage, after.players[0].bench[0].damage]).toEqual([50, 50]);
   });
   it('only at the end of your own turn', () => {
-    expect(end(end(side(RONALD, [MING]))).players[0].active.damage).toBe(30);
+    expect(end(end(side(mos(RONALD), [ming(1)]))).players[0].active.damage).toBe(30);
   });
-  it('the card says so, and still lets him replace a Place', () => {
-    const t = E.def(MING).ability;
-    expect(t).toContain('you may play a Place while a Place is in play.');
-    expect(t).toContain('While Ming is on de Bank and a Ronald is your Active: at the end of your turn, remove 20 damage from that Ronald.');
+  it('the texts: short on Ming, the heal on the Daggoe', () => {
+    expect(E.def(MING).ability).toBe('While Ming is your Active: you may play a Place while a Place is in play. Destroy that Place first.');
+    expect(E.def('mings-daggoe').text).toBe('Attach: this Mosje takes 20 less damage from attacks. A Ming takes 30 less instead. While that Ming is on de Bank: at the end of your turn, remove 20 damage from your Active Ronald.');
+  });
+  it('the bot likes the Daggoe more on a Ming on de Bank behind a Ronald', () => {
+    const gain = (a: string) => { const s = side(mos(a), [ming(0)]); return B.toolGain(s, 0, { uid: 'x', id: 'mings-daggoe' }, s.players[0].bench[0], null); };
+    expect(gain(RONALD)).toBeGreaterThan(gain('gandoe-destroyer'));
   });
 });
 

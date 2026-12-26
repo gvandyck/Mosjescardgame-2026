@@ -34,7 +34,8 @@
     }
     const cut = cutOf(id, t, s), hp = E.TOOL_HP[id] || 0;
     /* Less damage from every attack: measured, Tank won 1.8 points more with these weights and 0.7 less with a third of them. */
-    if (cut) return act ? (doomed ? (threat - cut < hpLeft(t) ? KO : 0) : cut * (threat > 0 ? 3 : 2)) : cut * 1.5;
+    const host = id === 'mings-daggoe' && !act && E.isFriend(t, ['Ming']) && pl.active && E.isFriend(pl.active, ['Ronald']) ? E.HOST_N * 2 : 0;   // heals your Active Ronald from de Bank
+    if (cut) return act ? (doomed ? (threat - cut < hpLeft(t) ? KO : 0) : cut * (threat > 0 ? 3 : 2)) : cut * 1.5 + host;
     if (hp) return act ? (doomed ? (threat < hpLeft(t) + hp ? KO : 0) : hp * 0.7) : hp * 0.5;
     if (id === 'knijpkat') return act ? (doomed ? 0 : 40) : t.damage >= 30 ? 30 : 15;
     if (id === 'firewall') return opp.active && E.def(opp.active).type === E.def(t).weakness ? (act ? 30 : 15) : 5;

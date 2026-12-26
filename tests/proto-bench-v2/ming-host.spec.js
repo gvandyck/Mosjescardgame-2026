@@ -37,10 +37,15 @@ async function board(page, active, bench, place) {
       await expect(page.locator('#layer')).toContainText('Takes 60 less damage from attacks');
       await shot(page, size + '-ming-card');
     });
-    test('Ming on de Bank: Ronald heals 20 when you end your turn', async ({ page }) => {
-      await board(page, { id: 'ronald-dr-phill-osoof', damage: 50 }, [{ id: 'ming-natural' }], null);
+    test('Ming with his Daggoe on de Bank: Ronald heals 20 when you end your turn', async ({ page }) => {
+      await board(page, { id: 'ronald-dr-phill-osoof', damage: 50 }, [{ id: 'ming-natural', tools: ['mings-daggoe'] }], null);
+      await page.evaluate(() => window.UI.inspectMos('meb0'));
+      await expect(page.locator('#layer')).toContainText('Your Active Ronald heals 20 at the end of your turn');
+      await shot(page, size + '-ming-bank');
+      await page.evaluate(() => window.UI.closeSheet());
       const dmg = await page.evaluate(() => { window.UI.dispatch({ type: 'endTurn' }); return window.UI.st.g.players[0].active.damage; });
       expect(dmg).toBe(30);
+      await page.evaluate(() => { const UI = window.UI; UI.clearPopups(); UI.closeSheet(); UI.render(); });
       await shot(page, size + '-ronald-heals');
     });
   });

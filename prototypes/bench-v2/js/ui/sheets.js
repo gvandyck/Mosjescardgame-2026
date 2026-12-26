@@ -38,6 +38,7 @@
     const d = E.def(m), out = [];
     /* The ability itself is on the card next to this list (Gandalf, 24 Dec). Here only a bonus that is on right now. */
     if (d.id === 'alyssa-bulldozer' && m.damage >= 50) out.push(fact('Attacks do +40', 'Ability'));
+    if (E.onBench(s, m) && E.hostHeals([m])) out.push(fact('Your Active Ronald heals ' + E.HOST_N * E.hostHeals([m]) + ' at the end of your turn', E.def('mings-daggoe').name));
     m.tools.forEach((t) => {
       if (E.PETS[t.id]) out.push(fact('Takes ' + E.petReduction(t.id, m, s) + ' less damage from attacks', E.nm(t)));
       else if (t.id === 'koksmes') out.push(fact('Attacks do +' + (E.isFriend(m, ['Ronald']) ? 40 : 20), 'Koksmes'));

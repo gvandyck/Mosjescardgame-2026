@@ -76,18 +76,17 @@
     if (n && m.betaOn !== s.turn) { m.betaOn = s.turn; draws(s, p, n, "Youri's Beta"); }   // once per turn: Circuit Zandvoort switches as often as you like
   };
 
-  /* Start of a turn: Perron. End of your turn: Knijpkat, Señor West's Sombrero, Ming the host. */
+  /* Start of a turn: Perron. End of your turn: Knijpkat, Señor West's Sombrero, Ming's Daggoe. */
   E.startOfTurnSets = function (s, p) {
     const a = s.players[p].active;
     if (E.placeIs(s, 'perron') && a) { const h = E.heal(a, 30); if (h) E.log(s, 'Perron: ' + E.nm(a) + ' heals ' + h + '.', { p }); }
   };
+  E.HOST_N = 20;
+  E.hostHeals = (bench) => bench.reduce((n, m) => n + (E.isFriend(m, ['Ming']) ? has(m, 'mings-daggoe') : 0), 0);
   E.endOfTurnSets = function (s, p) {
-    /* Ming, The Natural on de Bank hosts your Active Ronald: 20 damage off, once, also with two Mings (Gandalf, 26 Dec 2026). */
-    const a = s.players[p].active;
-    if (a && E.isFriend(a, ['Ronald']) && s.players[p].bench.some((m) => m.id === 'ming-natural')) {
-      const h = E.heal(a, 20);
-      if (h) E.log(s, 'Ming the host: ' + E.nm(a) + ' heals ' + h + '.', { p });
-    }
+    /* Ming's Daggoe on a Ming on de Bank: 20 damage off your Active Ronald, for each Daggoe (Gandalf, 26 Dec 2026). */
+    const a = s.players[p].active, n = E.hostHeals(s.players[p].bench);
+    if (n && E.isFriend(a, ['Ronald'])) { const h = E.heal(a, E.HOST_N * n); if (h) E.log(s, "Ming's Daggoe: " + E.nm(a) + ' heals ' + h + '.', { p }); }
     E.mosjesOf(s.players[p]).forEach((m) => {
       for (let i = 0; i < has(m, 'senor-wests-sombrero') && E.isFriend(m, ['West']); i++) { const h = E.heal(m, 20); if (h) E.log(s, 'Señor West’s Sombrero: ' + E.nm(m) + ' heals ' + h + '.', { p }); }
       for (let i = 0; i < has(m, 'knijpkat') && E.isFriend(m, ['Michelle']); i++) { const h = E.heal(m, 30); if (h) E.log(s, 'Knijpkat: ' + E.nm(m) + ' heals ' + h + '.', { p }); }

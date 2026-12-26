@@ -106,7 +106,7 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - **Texas Pizza (24 Dec 2026):** the Mosje that eats can't attack this turn, also when it eats on de Bank and moves up later in the turn.
 - **Ronald, The Master Chef (24 Dec 2026):** Even Prepjes, once during your turn, Active or on de Bank: search your deck for a Ronald Kip or Kannetje Melk, show it and put it into your hand.
 
-- **Ming, The Natural (26 Dec 2026):** a good host. While he is on de Bank and a Ronald is your Active, that Ronald loses 20 damage at the end of your turn. Once, also with two Mings. He can still replace a Place while he is your Active.
+- **Ming's Daggoe (26 Dec 2026):** on a Ming on de Bank it also makes him a good host: your Active Ronald loses 20 damage at the end of your turn, for each such Daggoe. Ming's own ability is only the Place one.
 
 ## 11. Places in this deck
 - **Gym:** attacks by Physical Mosjes do +30.

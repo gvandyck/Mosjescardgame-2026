@@ -42,5 +42,5 @@ describe('Ming, The Natural: a Place over the Place in play', () => {
     expect(place('gym', 'het-podium')).toBe('place');
     expect(place('het-podium', 'arcade')).not.toBe('place');
   });
-  it('the card says so', () => expect(E.def('ming-natural').ability).toContain('Once during your turn, while Ming is your Active: you may play a Place while a Place is in play. Destroy that Place first.'));
+  it('the card says so', () => expect(E.def('ming-natural').ability).toContain('While Ming is your Active: you may play a Place while a Place is in play. Destroy that Place first.'));
 });

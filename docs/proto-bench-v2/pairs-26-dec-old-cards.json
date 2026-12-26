@@ -33,6 +33,16 @@
    ],
    "art": "assets/mosje-art/Ming The Natural.png",
    "artPos": "50% 20%"
+  },
+  {
+   "id": "mings-daggoe",
+   "number": 55,
+   "kind": "piecie",
+   "subtype": "Tool · Pet",
+   "cost": 1,
+   "name": "Ming's Daggoe",
+   "text": "Attach: this Mosje takes 20 less damage from attacks. A Ming takes 30 less instead.",
+   "art": "assets/piecie-art/Mings Daggoe.jpeg"
   }
  ]
 }
