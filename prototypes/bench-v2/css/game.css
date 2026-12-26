@@ -58,7 +58,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .hand { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 6px; scroll-snap-type: x mandatory; min-height: 132px; }
 .hand .mc { --cw: var(--hw); scroll-snap-align: start; cursor: pointer; border: 0; padding: 0; }
 .hand .handbtn { padding: 0; border: 0; background: none; border-radius: 10px; cursor: pointer; flex: none; }
-.hand .handbtn.dim { opacity: .55; }
+.hand .handbtn.dim { filter: brightness(.5) saturate(.75); }   /* can't be played now: darker, never see-through */
 .hand .empty { color: var(--ui-faint); font-size: 13px; align-self: center; margin: 0 auto; }
 .bottom .btn.primary { margin-left: auto; }
 
