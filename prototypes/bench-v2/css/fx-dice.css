@@ -26,11 +26,10 @@
 #fx .die3.go .pic img { animation: fx-dice-turn calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--roll)) step-end calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--at)) both; }
 #fx .go .fly { animation: fx-dice-drop calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--roll)) linear calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--at)) both; }
 #fx .go .shade { animation: fx-dice-shade calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--roll)) ease-in calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--at)) both; }
-#fx .dwords { display: grid; place-items: center; font: 800 clamp(26px, 2.5vw, 48px)/1.2 var(--font-head); color: var(--ui-text); text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+#fx .dwords { display: grid; place-items: center; font: 800 clamp(46px, 4.6vw, 88px)/1.1 var(--font-head); color: var(--die); text-shadow: 0 2px 14px rgba(0,0,0,.6); }
 #fx .dwords span { grid-area: 1 / 1; opacity: 0; white-space: nowrap;
   animation: fx-dice-word calc(var(--dur-dice) * var(--fx-k) * var(--speed) * .22) var(--ease-out) calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--in)) forwards, fx-dice-gone calc(var(--dur-dice) * var(--fx-k) * var(--speed) * .01) linear calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--out)) forwards; }
-#fx .dwords .rule { font-size: .62em; font-weight: 700; }
-#fx .dwords .on { color: color-mix(in srgb, var(--die) 60%, white); }
+#fx .dwords .rule { font-size: .4em; font-weight: 700; color: var(--ui-text); }
 
 @keyframes fx-dice-in { 0% { opacity: 0; } 6%, 94% { opacity: 1; } 100% { opacity: 0; } }
 /* The 20 frames, one after the other; the last one lies still. */

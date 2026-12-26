@@ -88,8 +88,8 @@
     let hits = r.hits.filter((h, i) => h && !thrown(i)).length;
     const word = (c) => (n === 1 ? (c ? 'Hit' : 'Miss') : c + (c === 1 ? ' hit' : ' hits'));
     const steps = [{ at: 0, t: r.need + '+ hits' }];
-    show.forEach((at, j) => { if (r.hits[r.from + j]) hits++; steps.push({ at, t: word(hits), on: hits > 0 }); });
-    const words = steps.map((s, i) => '<span class="' + (i === 0 ? 'rule' : s.on ? 'on' : '') + '" style="--in:' + s.at.toFixed(2) + ';--out:' + (steps[i + 1] ? steps[i + 1].at.toFixed(2) : 99) + '">' + s.t + '</span>').join('');
+    show.forEach((at, j) => { if (r.hits[r.from + j]) hits++; steps.push({ at, t: word(hits) }); });
+    const words = steps.map((s, i) => '<span class="' + (i === 0 ? 'rule' : 'n') + '" style="--in:' + s.at.toFixed(2) + ';--out:' + (steps[i + 1] ? steps[i + 1].at.toFixed(2) : 99) + '">' + s.t + '</span>').join('');
     const el = fx.add('fx-dice ' + (mine ? 'you' : 'them') + (n > 3 ? ' many' : '') + (UI.isDesk && UI.isDesk() ? ' side' : ''), '<div class="dtable">' + html + '</div><div class="dwords">' + words + '</div>');
     fx.vars(el, { '--speed': K[speed], '--end': (end + .85).toFixed(2) });
     fx.block(true);

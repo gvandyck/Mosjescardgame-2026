@@ -34,6 +34,13 @@ const attack = (page, index = 0) => page.evaluate((index) => window.UI.dispatch(
 const hp = (page) => page.evaluate(() => document.querySelector('#app [data-mos=ming] .hpline > span').textContent);
 const words = (page) => page.locator('#fx .dwords span').allTextContents();
 
+/* The count is big, and blue for you, red for them (Gandalf, 26 Dec): the same colour as the token, not a paler one. */
+const count = (page) => page.evaluate(() => {
+  const el = document.querySelector('#fx .fx-dice'), n = el.querySelector('.dwords .n'), d = document.createElement('i');
+  const me = el.classList.contains('you'); d.style.color = me ? 'var(--ui-accent)' : 'var(--ui-them)'; el.appendChild(d);
+  const out = { same: getComputedStyle(n).color === getComputedStyle(d).color, rgb: getComputedStyle(n).color.match(/[\d.]+/g).map(Number), px: parseFloat(getComputedStyle(n).fontSize) }; d.remove(); return out;
+});
+
 function suite(name) {
   test('Drop de Beat: three dice, the rule, the count, and the HP waits', async ({ page }) => {
     const errors = await setup(page, { rolls: [5, 2, 3] });
@@ -43,6 +50,10 @@ function suite(name) {
     await expect(page.locator('#fx .die3')).toHaveCount(3);
     await expect(page.locator('#fx .die3.hit')).toHaveCount(1);
     expect(await words(page)).toEqual(['4+ hits', '1 hit', '1 hit', '1 hit']);
+    const c = await count(page);
+    expect(c.same).toBe(true);
+    expect(c.rgb[2]).toBeGreaterThan(c.rgb[0]);   // blue
+    expect(c.px).toBeGreaterThanOrEqual(name === 'phone' ? 46 : 80);
     expect(await hp(page)).toBe(before);
     /* One by one (Gandalf's pick): a die starts only when the one before shows hit or miss. */
     const at = await page.locator('#fx .die3').evaluateAll((d) => d.map((e) => [+e.style.getPropertyValue('--at'), +e.style.getPropertyValue('--lit')]));
@@ -115,6 +126,9 @@ function suite(name) {
     await page.evaluate(() => { while (window.UI.fxNow.kind !== 'dice') window.UI.fxSkip(); });
     await expect(page.locator('#fx .fx-dice.them')).toHaveCount(1);
     expect(await words(page)).toEqual(['3+ hits', 'Hit']);
+    const c = await count(page);
+    expect(c.same).toBe(true);
+    expect(c.rgb[0]).toBeGreaterThan(c.rgb[2]);   // red
     expect(await hp(page)).toBe('40');
     await page.evaluate(() => window.UI.fxSkip());
     expect(await hp(page)).toBe('90');
