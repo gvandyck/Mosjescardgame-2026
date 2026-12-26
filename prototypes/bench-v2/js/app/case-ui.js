@@ -104,7 +104,8 @@
 
   /* All buttons of the page in one row above the slabs (Gandalf, 24 Dec 2026: "move all buttons to 1 place"); buy = the next
      case step ("3 more slabs"), in the same row since 25 Dec. */
-  const head = (title, buy) => '<div class="pf-show-hd"><small>' + title + '</small>' + (buy ? '<span class="pf-acts">' + buy + '</span>' : '') + '</div>';
+  const head = (title, buy, edit) => '<div class="pf-show-hd"><small>' + title + '</small>' +
+    (edit ? '<button class="btn sc-edit" data-pf="pick" aria-label="Edit showcase">Edit</button>' : '') + (buy ? '<span class="pf-acts">' + buy + '</span>' : '') + '</div>';
 
   function own(me) {
     const slots = Shop().slots(me), have = mine(me).length;
@@ -112,7 +113,7 @@
     if (picking && have) return picker(me, slots);
     const list = g.MosjesVitrine.list(me, g.MosjesWorth.slab), tap = (s) => 'data-pf-slab="' + esc(s.id) + '"';
     const look = Shop().caseLook(me);   // with a look of your own, your 3 slabs lie in a case too
-    return head(g.MosjesVitrine.picks(me).length ? 'Your showcase' : 'Your most valuable slabs', buyButton(me)) +
+    return head(g.MosjesVitrine.picks(me).length ? 'Your showcase' : 'Your most valuable slabs', buyButton(me), have) +
       (slots === 3 && !look ? row(list, tap, g.MosjesWorth.slabNow, 'Your showcase slabs') : frame(list, slots, { own: true, look, row: Shop().caseRow(me), attr: tap, aria: 'Your display case' }));
   }
 

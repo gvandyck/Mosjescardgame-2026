@@ -67,7 +67,7 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
       await shot(page, 'card-' + size);
       // no buttons in the card: that place is your menu (Gandalf: "move all buttons to 1 place")
       await expect(card.getByRole('button', { name: 'All trophies' })).toHaveCount(0);
-      await expect(page.locator('#screen .pf-show-hd button:not(.sc-buy)')).toHaveCount(0);   // in your menu since 25 Dec
+      await expect(page.locator('#screen .pf-show-hd button:not(.sc-buy):not(.sc-edit)')).toHaveCount(0);   // in your menu since 25 Dec; only the small Edit is back (Gandalf, 26 Dec)
       expect((await page.locator('#screen .pf-show-hd small').boundingBox()).height).toBeLessThan(20);
       await menuButton(page, 'Showcase', 'All trophies');
       await expect(page.locator('.sc-list .sc-row').first()).toBeVisible();

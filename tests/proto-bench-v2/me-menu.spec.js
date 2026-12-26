@@ -212,7 +212,27 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(errors).toEqual([]);
     });
 
-    test('Profile: Choose slabs, All trophies and Looks are in the menu, not on the page', async ({ page }) => {
+    test('Profile: a small Edit at your showcase opens Choose slabs (Gandalf, 26 Dec)', async ({ page }) => {
+      const errors = await seed(page);
+      await go(page, 'profile');
+      const edit = page.locator('#screen .pf-show-hd').getByRole('button', { name: 'Edit showcase' });
+      await expect(edit).toHaveText('Edit');
+      await expect(edit).toHaveCount(1);
+      const e = await edit.boundingBox(), b = await page.locator('#screen .sc-buy').boundingBox(), t = await page.locator('#screen .pf-show-hd > small').boundingBox();
+      expect(e.height).toBeLessThan(b.height);
+      const mid = (x) => x.y + x.height / 2;
+      if (name === 'phone') { expect(Math.abs(mid(e) - mid(t))).toBeLessThan(3); expect(b.y).toBeGreaterThanOrEqual(e.y + e.height); }
+      else { expect(Math.abs(mid(e) - mid(b))).toBeLessThan(3); expect(e.x + e.width).toBeLessThanOrEqual(b.x); }
+      await shot(page, 'edit-' + name);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await edit.click();
+      await expect(page.locator('#screen .sc-pick')).toBeVisible();
+      await page.locator('#screen [data-pf=done]').click();
+      await expect(edit).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+
+    test('Profile: All trophies and Looks are in the menu, not on the page; Choose slabs is there too', async ({ page }) => {
       const errors = await seed(page);
       await go(page, 'profile');
       await expect(page.locator('.pf-show-hd')).toBeVisible();

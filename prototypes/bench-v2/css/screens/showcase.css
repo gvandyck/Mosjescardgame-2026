@@ -54,6 +54,11 @@ button.vf-hole { cursor: pointer; }
 
 /* The next step, "3 more slabs 100.000": a .btn in the row above the slabs (case-ui.js head). On a phone it has its own line. */
 .sc-buy { gap: 12px; white-space: nowrap; }
+/* Small Edit = Choose slabs (Gandalf, 26 Dec 2026: "i miss my small edit button"): beside the case step; on a phone beside the title. */
+.pf-show-hd > small { margin-right: auto; }
+.btn.sc-edit { position: relative; flex: none; min-height: 0; height: 34px; padding: 0 14px; font-size: 13px; }
+.sc-edit::after { content: ""; position: absolute; inset: -5px 0; }   /* 44px to tap */
+@media (max-width: 700px) { .pf-show-hd:has(.sc-edit) > small { flex: 1 1 0; } .pf-show-hd:has(.sc-edit) .pf-acts { flex: 1 0 100%; } }
 @media (max-width: 700px) { .pf-acts { flex-wrap: wrap; } .pf-acts .sc-buy { order: 1; flex: 1 0 100%; justify-content: space-between; } }
 .sc-price { display: inline-flex; align-items: center; gap: .3em; font: 800 1.1em/1 var(--font-head); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sc-price svg, .profile-page .sc-price svg { width: 1em; height: 1em; flex: none; }
