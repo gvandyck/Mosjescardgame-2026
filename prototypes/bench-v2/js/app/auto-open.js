@@ -36,15 +36,23 @@
   function cardHtml(c) {
     const card = Store.card(c.id), C = global.MosjesCopies;
     const name = (c.finish !== 'normal' ? C.NAMES[c.finish] + ' ' : '') + card.name;
-    return '<button type="button" class="ao-card" data-look="' + esc(c.id) + '" data-uid="' + esc(c.uid || '') + '" aria-label="' + esc(name + ', look closer') + '">' +
+    const gone = run.gone[c.uid];
+    return '<button type="button" class="ao-card' + (gone ? ' gone' : '') + '" data-look="' + esc(c.id) + '" data-uid="' + esc(c.uid || '') + '"' + (gone ? ' disabled' : '') +
+      ' aria-label="' + esc(name + ', ' + (gone || 'look closer')) + '">' +
       global.MosjesCards.renderCard(card, { art: Store.art(card.art), finish: c.finish, anim: false, condition: c.scores || null }) +
-      '<span class="ao-name">' + esc(name) + '</span></button>';
+      '<span class="ao-name">' + (gone ? '<b>' + esc(gone) + '</b>' : esc(name)) + '</span></button>';
   }
-  /* Tap a card: the same big close-up as the pack reveal (js/app/cond-zoom.js, bare). A copy that is gone (sold, slabbed) does nothing. */
+  /* Tap a card: the big close-up of the pack reveal (js/app/cond-zoom.js) with the Collection's Grade and Sell buttons beside it
+     (Gandalf, 26 Dec 2026). You stay here; the card then says where it went. A copy that is gone does nothing. No packs open meanwhile. */
   function look(b) {
     const CZ = global.MosjesCondZoom, list = global.MosjesCopies.list(Save.me(), b.dataset.look);
     const n = list ? list.findIndex((x) => x.uid === b.dataset.uid) : -1;
-    if (CZ && n >= 0) CZ.open(b.dataset.look, n, null, { bare: true });
+    if (!CZ || n < 0) return;
+    const mine = run, left = (text) => { if (run !== mine) return; mine.gone[b.dataset.uid] = text; hit(); shelf(); paint(); };
+    CZ.open(b.dataset.look, n, null, { bare: true, act: {
+      sent: () => left('Sent to grading'),
+      sold: (coins) => left(coins ? 'Sold for ' + global.MosjesMarketUI.num(coins) : 'For sale')
+    } });
   }
 
   function draw() {
@@ -96,7 +104,8 @@
     if (!canSee() || run.on) return;
     run.on = true;
     run.why = '';
-    $('.ao-hit').innerHTML = '';
+    run.hits = [];
+    hit();
     keepAwake(true);
     paint();
     tick();
@@ -106,6 +115,8 @@
     run.why = why;
     paint();
   }
+  /* The cards it stopped for. */
+  const hit = () => { $('.ao-hit').innerHTML = run.hits.map(cardHtml).join(''); };
   /* The shiny cards so far, best first. */
   function shelf() {
     const C = global.MosjesCopies, rank = (c) => C.rank(c.id, c.finish);
@@ -119,6 +130,7 @@
     timer = null;
     if (!run || !run.on) return;
     if (!canSee()) return halt();
+    if (global.MosjesCondZoom && global.MosjesCondZoom.isOpen()) { timer = global.setTimeout(tick, PACE); return; }   // you are looking at a card: wait
     const cloud = Save.mode === 'cloud' ? Save.cloud : null;
     if (cloud && cloud.failed()) return stop('unsaved');
     /* The last step's write is still going (slow or no connection): wait, never pile them up. */
@@ -138,7 +150,8 @@
   function pause(hits) {
     const C = global.MosjesCopies;
     stop(hits.reduce((a, b) => (C.rank(b.id, b.finish) > C.rank(a.id, a.finish) ? b : a)).finish);   // "Wavey!": the best one names the stop
-    $('.ao-hit').innerHTML = hits.map(cardHtml).join('');
+    run.hits = hits;
+    hit();
     const go = $('[data-do=toggle]');
     go.disabled = true;
     global.setTimeout(() => { if (run && root.contains(go)) paint(); }, GUARD);
@@ -148,7 +161,7 @@
   function render(el) {
     halt();
     root = el;
-    run = { on: false, why: '', done: 0, spent: 0, fresh: 0, shiny: 0, cards: [] };
+    run = { on: false, why: '', done: 0, spent: 0, fresh: 0, shiny: 0, cards: [], hits: [], gone: {} };   // gone: uid → where that card went
     draw();
     el.onclick = (ev) => {
       const card = ev.target.closest('[data-look]');

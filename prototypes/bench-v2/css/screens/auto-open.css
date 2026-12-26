@@ -22,3 +22,7 @@
 .ao-card:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 3px; border-radius: 12px; }
 .ao-card .ao-name { display: block; margin-top: 6px; text-align: center; color: var(--ui-muted); font: 600 11.5px/1.3 var(--font-body); overflow-wrap: anywhere; }
 .ao-more { margin: 0; align-self: center; text-align: center; color: var(--ui-muted); font: 700 13px/1.3 var(--font-body); }
+/* Graded, sold or put up for players from here: darker, and it says where it went. */
+.ao-card.gone { cursor: default; }
+.ao-card.gone .mc { filter: brightness(.4) saturate(.6); }
+.ao-card.gone .ao-name b { color: var(--ui-text); }

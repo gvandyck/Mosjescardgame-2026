@@ -315,6 +315,8 @@
     const list = Copies.list(p, cardId), i = Math.min(copy | 0, list.length - 1), c = list[i];
     return !c ? '' : copyChips(p, list, i) + (inDeck(p, c) ? '<p class="cond-deck in">This copy is in your deck.</p>' : '');
   }
+  const soloMarkup = (p, cardId, i) => '<section class="cond cond-simple" data-cond="' + esc(cardId) + '">' + speedButtons(p, cardId, i) +
+    (global.MosjesSellRaw ? sellRow(p, cardId, Copies.list(p, cardId), i) : '') + worthLine(cardId, Copies.list(p, cardId)[i].finish) + '</section>';
   /* Copy block (Gandalf, 6 Dec: no grade guess, no meters, no Market price check: just the card, its look, and what you can do).
      Copy tabs; on the Slab page (no big card there) the picked copy with its finish; the deck note; withSend adds
      "Send this copy to grading" + "Sell this copy" (Collection's card viewer, whose big card already shows the copy). */
@@ -376,13 +378,13 @@
     flow = Object.assign(FLOW0(), { step: 'sent', sent: r.sent, from: { id: cardId, y: global.scrollY } });   // "Back to Collection" (19 Dec)
     Shell.go('slabs-grade');
   }
+  const num = (n) => (global.MosjesMarketUI ? global.MosjesMarketUI.num(n) : String(n));   // 1.000.000 reads, 1000000 doesn't
   /* Projected worth (Gandalf, 6 Dec): what this card sells for as a slab, from a 7 (the lowest a pulled copy can be) to a
      perfect 10, in this copy's finish (without today's swings). Its own grade stays a secret. */
   function worthLine(cardId, finish) {
     const P = global.MosjesMarketPrices, fin = finish || 'normal';
     if (!P || !P.sellFor) return '';
     const at = (g) => P.sellFor(P.live(cardId, g, fin, 1, false), g, fin);
-    const num = global.MosjesMarketUI ? global.MosjesMarketUI.num : String;   // 1.000.000 reads, 1000000 doesn't
     return '<p class="proj-worth">As a slab it sells for <b>' + num(at(7)) + '–' + num(at(10)) + ' coins</b> <small>(grade 7 to 10)</small></p>';
   }
   /* Slab Market (2 Dec): "Grade check" next to the grading fee: what slabs in the guessed range and finish sell for on average. */
@@ -404,7 +406,7 @@
     if (onCopy) el._onCopy = onCopy;
     const list = Copies.list(Save.me(), cardId), i = Math.min(copy | 0, Math.max(0, list.length - 1));
     const was = el.querySelector('.cc-strip'), left = was && list[i] && was.dataset.fin === (list[i].finish || 'normal') ? was.scrollLeft : null;
-    el.innerHTML = condMarkup(Save.me(), cardId, i, true);
+    el.innerHTML = el._solo ? soloMarkup(Save.me(), cardId, i) : condMarkup(Save.me(), cardId, i, true);
     if (global.MosjesCopyList) global.MosjesCopyList.mount(el.querySelector('.cc-strip'), left);
     gradeCheck(el);
     if (el._onCopy && list[i]) el._onCopy(i, list[i]);
@@ -430,6 +432,12 @@
     el.addEventListener('click', el._condTap);
     return el;
   }
+  /* Only what you can do with this one copy (Look closer in the admin's auto opener, js/app/cond-zoom.js): the same buttons and
+     moves as the Collection's viewer, without its other copies and the deck. on: { sent(), sold(coins) }, coins 0 = put up for players. */
+  function mountSolo(el, cardId, copy, on) {
+    el._solo = true; el._onSent = on.sent; el._onSold = on.sold;
+    return mountCondition(el, cardId, copy);
+  }
   function toast(text) {
     const t = document.getElementById('toast');
     if (t) { t.textContent = text; t.hidden = false; setTimeout(() => { t.hidden = true; }, 5000); }
@@ -439,7 +447,7 @@
     const S = global.MosjesSellRaw, c = Copies.list(Save.me(), cardId)[i];
     if (!c) return;
     const n = S.price(cardId, c), deck = inDeck(Save.me(), c);
-    const yes = await global.MosjesConfirm.open({ title: 'Sell Copy ' + (i + 1) + '?', ok: 'Sell for ' + num(n) + ' coins',
+    const yes = await global.MosjesConfirm.open({ title: el._solo ? 'Sell this card?' : 'Sell Copy ' + (i + 1) + '?', ok: 'Sell for ' + num(n) + ' coins',
       html: '<p>The shop pays <b>' + num(n) + ' coins</b> right away.' + (deck ? ' It is in your deck, so your deck misses it.' : '') + '</p>' });
     if (!yes) return;
     const r = await S.sell(cardId, i);
@@ -887,6 +895,6 @@
   });
   Shell.route('slab', { render: renderDetail, needsPlayer: true, leave() { if (location.hash !== '#slabs') VS().clear(); } });
 
-  global.MosjesSlabs = { refresh, toast, flawText, copyRow, sentNote, backAt, SPEED_OF_DO, fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, peek, zoom, offer, sendButtons, leftText, send, collect, reveal, rush, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf,
+  global.MosjesSlabs = { refresh, toast, flawText, copyRow, sentNote, backAt, SPEED_OF_DO, fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, peek, zoom, offer, sendButtons, leftText, send, collect, reveal, rush, seal, syncHidden, condition, guessRange, mountCondition, mountSolo, gradeCopy, rollGrade, rollScores, gradeOf,
     grading: () => queueOf(Save.me()).slice(), featured: () => { const p = Save.me(); return p ? featuredSlab(p) : null; } };
 })(window, window.Shell, window.MosjesSave, window.MosjesEngine, window.MosjesCards);
