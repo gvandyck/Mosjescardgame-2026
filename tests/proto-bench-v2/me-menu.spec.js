@@ -123,18 +123,19 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
       await shot(page, 'menu-light-' + name);
       await tab(page, 'Battle').click();
-      await expect(menu(page).locator('.me-set > span')).toHaveText(['Pop-ups', 'Bot vs Bot speed']);
+      await expect(menu(page).locator('.me-set > span')).toHaveText(['Pop-ups', 'Bot vs Bot speed', 'Card draw speed']);
       await expect(menu(page).locator('.me-acts button')).toHaveText(['How to play']);
       expect(await fits(page)).toEqual(OK);
       await menu(page).locator('[data-do=popups][data-v=auto]').click();
       await menu(page).locator('[data-do=speed][data-v=slow]').click();
+      await menu(page).locator('[data-do=drawspeed][data-v=fast]').click();
       await tab(page, 'Cards').click();
       await expect(menu(page).locator('[data-do=autospeed]')).toHaveText(['1x', '1.25x', '1.5x']);   // the rest comes with levels
       await menu(page).locator('[data-do=autospeed]', { hasText: '1.25x' }).click();
       expect(await fits(page)).toEqual(OK);
       await page.reload();
-      expect(await page.evaluate(() => [UI.animSetting(), MosjesTheme.setting(), MosjesSfx.setting(), UI.popWait(), UI.st.speed, MosjesAutoSpeed.chosen()]))
-        .toEqual(['fast', 'light', 'off', 'auto', 'slow', '1.25x']);
+      expect(await page.evaluate(() => [UI.animSetting(), MosjesTheme.setting(), MosjesSfx.setting(), UI.popWait(), UI.st.speed, UI.drawSpeed(), MosjesAutoSpeed.chosen()]))
+        .toEqual(['fast', 'light', 'off', 'auto', 'slow', 'fast', '1.25x']);
       /* Back goes to the menu, and the page you are on decides which part opens. */
       await settings(page);
       await menu(page).getByRole('button', { name: 'Back to the menu' }).click();

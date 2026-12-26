@@ -20,6 +20,7 @@
     game: () => choice('Animations', 'anim', UI().ANIM_NAMES, UI().animSetting(), UI().reducedMotion() ? 'Stays off: your device asks for reduced motion.' : '') +
       choice('Look', 'theme', global.MosjesTheme.NAMES, global.MosjesTheme.setting()) + flip('Sound', 'sound', global.MosjesSfx.on()),
     battle: () => choice('Pop-ups', 'popups', UI().POPUP_NAMES, UI().popWait()) + choice('Bot vs Bot speed', 'speed', UI().SPEED_NAMES, UI().st.speed) +
+      choice('Card draw speed', 'drawspeed', UI().DRAW_SPEEDS, UI().drawSpeed()) +
       acts([['rules', 'How to play']].concat(battleActs().map((x) => [x[0], x[1]]))),
     cards: () => {
       const S = global.MosjesAutoSpeed, p = me(), un = S.unlocked(p);
@@ -34,7 +35,7 @@
   };
 
   const SET = {
-    anim: (v) => UI().animSetting(v), theme: (v) => global.MosjesTheme.setting(v), popups: (v) => UI().popWait(v), speed: (v) => UI().botSpeed(v),
+    anim: (v) => UI().animSetting(v), theme: (v) => global.MosjesTheme.setting(v), popups: (v) => UI().popWait(v), speed: (v) => UI().botSpeed(v), drawspeed: (v) => UI().drawSpeed(v),
     autospeed: (v) => { global.MosjesAutoSpeed.setChosen(v); global.MosjesAutoSpeedUI.paint(); }
   };
   const FLIP = {

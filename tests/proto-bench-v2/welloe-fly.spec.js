@@ -46,10 +46,15 @@ for (const [name, use] of [['desktop 1920 x 1080', { viewport: { width: 1920, he
 
     test('a card you draw comes out of your deck and shows in your hand when it arrives', async ({ page }) => {
       await board(page, { place: null, hand: 3, anim: 'normal' });
-      await change(page, (s) => { s.current = 1; s.players[1].hand = []; });      // their turn; when it ends, yours starts with a draw
       const before = await page.evaluate(() => { const pl = window.UI.st.g.players[0]; return { deck: pl.deck.length, top: String(pl.deck[0].uid), hand: pl.hand.length }; });
       const deck = await centre(page, '#app [data-pile=deck][data-p="0"]');
-      expect(await page.evaluate(() => { const UI = window.UI, ok = UI.dispatch({ type: 'endTurn' }); UI.clearPopups(); return ok; })).toBe(true);
+      /* a made-up move: draw 1 during your turn (the draw that starts your turn is bigger: turn-draw.spec.js) */
+      await page.evaluate(() => {
+        const UI = window.UI, E = window.__bench.E, real = E.apply;
+        E.apply = (prev) => { const s = JSON.parse(JSON.stringify(prev)); s.players[0].hand.push(s.players[0].deck.shift()); return s; };
+        try { UI.dispatch({ type: 'endTurn' }); } finally { E.apply = real; }
+        UI.clearPopups();
+      });
       const now = await page.evaluate(() => { const pl = window.UI.st.g.players[0]; return { deck: pl.deck.length, hand: pl.hand.map((c) => String(c.uid)) }; });
       expect(now.deck).toBe(before.deck - 1);
       expect(now.hand).toContain(before.top);
