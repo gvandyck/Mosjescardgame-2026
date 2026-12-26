@@ -2,7 +2,7 @@
    drop level from the card's rarity (data/packs.json). No state here: Heat and Trending are passed in.
      price(g)   = P6 × (P10/P6)^((g − 6)/4) for g 6–10;  below 6: P6 × 0.7^(6 − g)
      the price  = price(grade) × finish (× 2 for a Confetti 10) × Heat(card) × swing × (1.5 if Trending) × supply
-                  (a Top Tier card's foils: config.topTier.price for a 10 in place of price × finish × supply)
+                  (a Top Tier card's foils: config.topTier.price for a 10 in place of price × finish)
      Sell for   = the price × 1 (a 10), × 0.5 (a Wavey / Dubbel zien below 10), × 0.25 (9, 9.5, or Holo / Confetti),
                   × 0.08 (the rest)      (Gandalf, 7 Dec)
      Buy for    = the price × 1.2 */
@@ -46,7 +46,7 @@
   /* What this copy is worth before Heat and Trending (the price charts draw their line from it). */
   function worth(cardId, g, finish) {
     if ((card(cardId) || {}).foilOnly && (!finish || finish === 'normal')) finish = 'holo';   // there is no plain copy
-    return topPrice(cardId, g, finish) || value(cardId, g, finish) * supplyFactor(cardId, finish);
+    return value(cardId, g, finish) * supplyFactor(cardId, finish);   // Top Tier too (Gandalf, 26 Dec: "i want it to be dynamic too")
   }
   const live = (cardId, g, finish, heat, trending) => Math.round(worth(cardId, g, finish) * (heat == null ? 1 : heat) * (trending ? C().trendingBonus : 1));
   /* ONE Sell price and ONE Buy price, from the price on screen. */

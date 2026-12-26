@@ -86,15 +86,18 @@ describe('pulling the new card', () => {
 describe('what the new card is worth', () => {
   const P = ctx.MosjesMarketPrices;
   const others = ctx.MOSJES_DECK.cards.filter((c: any) => !c.foilOnly);
-  it('is about 150.000 / 400.000 / 1.000.000 at grade 10, however many exist', () => {
-    [null, { [NEW + '|holo']: 1 }, { [NEW + '|holo']: 99 }].forEach((counts) => {
-      ctx.MosjesSupply.source = () => counts;
-      expect(['holo', 'confetti', 'wavey'].map((f) => P.live(NEW, 10, f, 1, false))).toEqual([150000, 400000, 1000000]);
-    });
+  it('is about 150.000 / 400.000 / 1.000.000 at grade 10, and dearer with 1 to 3 copies of that foil (Gandalf, 26 Dec)', () => {
+    const ten = (n: number) => {
+      ctx.MosjesSupply.source = () => ({ [NEW + '|holo']: n, [NEW + '|confetti']: n, [NEW + '|wavey']: n });
+      return ['holo', 'confetti', 'wavey'].map((f) => P.live(NEW, 10, f, 1, false));
+    };
+    expect(ten(99)).toEqual([150000, 400000, 1000000]);
+    expect(ten(2)).toEqual([180000, 480000, 1200000]);
+    expect(ten(1)).toEqual([225000, 600000, 1500000]);
     ctx.MosjesSupply.source = null;
   });
   it('beats every ordinary card in any version at the same grade, even one with the only copy', () => {
-    ctx.MosjesSupply.source = () => ({});   // nothing else exists: every ordinary card at its dearest
+    ctx.MosjesSupply.source = () => ({ [NEW + '|holo']: 99, [NEW + '|confetti']: 99, [NEW + '|wavey']: 99 });   // ordinary cards at their dearest, this one at its cheapest
     for (let g = 1; g <= 10; g += 0.5) {
       const dearest = Math.max(...others.flatMap((c: any) => ['normal', 'holo', 'confetti', 'wavey'].concat(c.substance ? ['dubbel'] : []).map((f) => P.live(c.id, g, f, 1, false))));
       for (const f of ['holo', 'confetti', 'wavey']) expect(P.live(NEW, g, f, 1, false), f + ' ' + g).toBeGreaterThan(dearest);

@@ -20,9 +20,10 @@
     priceOverride: {},
     /* Top Tier (Gandalf, 7 Dec: "i want the highest of tier cards to be near 1million coins. like the top TOP cards").
        cards: add an id here to make it Top Tier; players see a "Top Tier" label on it (js/app/top-tier.js).
-       price: the price of its grade 10 per foil, in place of the card's value × finish × supply (so the number of copies
-       around doesn't move it). Lower grades follow the card's own grade curve, and each foil stays above every ordinary
-       card at the same grade. Heat, swing and Trending still move it; Sell and Buy are the usual parts of it. */
+       price: the price of its grade 10 per foil, in place of the card's value × finish. Few copies make it dearer, like any
+       card (`supply`, Gandalf, 26 Dec: "i want it to be dynamic too"): a Wavey 10 is 1.5 million when it is the only one.
+       Lower grades follow the card's own grade curve, and each foil stays above every ordinary card at the same grade.
+       Heat, swing and Trending still move it; Sell and Buy are the usual parts of it. */
     topTier: { cards: ['protector'], price: { holo: 150000, confetti: 400000, wavey: 1000000 } },
     /* Supply (Gandalf, 7 Dec: the market responds to packs opened; js/market/supply.js). Copies of the card in that version
        that exist → price factor. Rows [up to this many, factor]; 0 = more than that. Suggested numbers: tune after playtests.

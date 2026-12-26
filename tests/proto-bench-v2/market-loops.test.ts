@@ -111,6 +111,26 @@ describe('a 10 from the shelf that gets a number (7 Dec: traders may sell them, 
   });
 });
 
+describe('The Protector with few copies (26 Dec: its price moves with how many exist)', () => {
+  it('sold to the shop and bought straight back, or bought and sold on, never earns', async () => {
+    for (const others of [0, 1, 2, 3]) {
+      reset(7);
+      Save.changeMe((p: any) => { p.coins = START_COINS; });
+      for (let i = 0; i < others; i++) give({ cardId: 'protector', grade: 9.5, finish: 'wavey' });
+      const mine = give({ cardId: 'protector', grade: 10, finish: 'wavey', holo: true, topper: { no: 1, of: 1 } }), start = me().coins;
+      const got = (await M.quickSell(mine.id)).coins, back = W.load().stock.find((x: any) => x.cardId === 'protector' && x.grade === 10);
+      expect(got).toBeGreaterThan(1000000);
+      const r = await M.buy(back.id);
+      expect(r.error).toBeUndefined();
+      expect(me().coins).toBeLessThan(start);
+      const before = me().coins + r.price;
+      for (let i = 0; i < 5; i++) await M.battleWon(['protector']);
+      await M.quickSell(r.slab.id);
+      expect(me().coins).toBeLessThanOrEqual(before);
+    }
+  });
+});
+
 describe('buying low and selling high earns (that is the game now)', () => {
   it('a grade 10 bought in a dip and sold a few days later, when it is high, makes coins', async () => {
     let best = { id: '', from: 0, to: 0, ratio: 0 };

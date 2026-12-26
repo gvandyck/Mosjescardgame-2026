@@ -30,4 +30,17 @@ describe('Top Tier', () => {
   it('leaves every other card as it was', () => {
     expect(P.live('ronald-kip', 10, 'wavey', 1, false)).toBe(Math.round(P.gradePrice('ronald-kip', 10) * 15));
   });
+  /* Gandalf, 26 Dec: "there are only 2 in circulation rn ... i want it to be dynamic too". */
+  it('few copies of a foil make it dearer, like any other card; each foil counts on its own', () => {
+    const S = ctx.MosjesSupply, price = (n: number, finish = 'wavey', g = 10) => {
+      S.source = () => ({ [ID + '|' + finish]: n });
+      try { return P.live(ID, g, finish, 1, false); } finally { S.source = null; }
+    };
+    expect([1, 2, 3, 4, 50].map((n) => price(n))).toEqual([1500000, 1200000, 1200000, 1000000, 1000000]);
+    expect(price(1, 'holo')).toBe(225000);
+    expect(price(2, 'confetti')).toBe(480000);
+    expect(price(1, 'wavey', 9.5)).toBe(Math.round(1.5 * 1000000 * P.gradePrice(ID, 9.5) / P.gradePrice(ID, 10)));
+    S.source = () => ({ [ID + '|holo']: 50, [ID + '|wavey']: 1 });
+    try { expect(P.live(ID, 10, 'wavey', 1, false)).toBe(1500000); } finally { S.source = null; }
+  });
 });
