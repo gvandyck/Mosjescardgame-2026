@@ -60,6 +60,14 @@
 #screen .coll-tools .coll-sort { flex: 0 0 100%; order: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .coll-sort .chip { min-height: 44px; padding: 0 14px; font-size: 13.5px; cursor: pointer; }
 .coll-sort .sort-dir { font-style: normal; }
+/* Search (js/app/coll-search.js, looks: .mk-search in market-board.css): its own line on a phone, beside Sort on a desktop. */
+#screen .coll-tools .coll-search { flex: 0 0 100%; order: -1; box-sizing: border-box; min-height: 44px; }
+.coll-search input { font-size: 16px; }   /* smaller and an iPhone zooms in when you tap it */
+@media (min-width: 1100px) {
+  #screen .coll-tools .coll-search { flex: 1 1 260px; order: 4; }
+  #screen .coll-tools .coll-sort { flex: 0 0 auto; }
+  .coll-tools::after { content: ''; flex: 0 0 100%; order: 2; margin-bottom: -10px; }   /* Sort and Search start on a new line, under the filters */
+}
 /* Narrow phones: nine chips on two lines */
 @media (max-width: 400px) { .coll-chips { gap: 8px 6px; } .coll-chips .chip { padding: 0 9px; } }
 /* The type row under Mosjes / Piecies (js/app/coll-filter.js): its own line. On a phone one line that swipes, up to the screen's edges. */

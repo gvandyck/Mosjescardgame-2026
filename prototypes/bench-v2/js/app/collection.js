@@ -34,7 +34,9 @@
   }
   /* Does the grid show this card? The big card's ‹ › goes by the same rule. */
   const matches = (p, c) => (filter === 'missing' ? !global.MosjesOwned.has(p, c.id) : FILTERS.find((x) => x[0] === filter)[2](c)) &&
+    Search.hit(c) &&
     (!typeNow() || global.MosjesCollFilter.is(c, typeNow())) && (!ownedNow() || global.MosjesOwned.has(p, c.id));
+  const Search = global.MosjesCollSearch;   // the search bar (Gandalf, 26 Dec)
   let sort = 'number';   // js/app/coll-sort.js (Gandalf, 6 Dec): # / Value / Rarity
   const selling = () => !!(sellUI() && sellUI().isOn() && global.MosjesSellPick);
   /* Sell cards has its own sort choice (Gandalf, 7 Dec: "you need to sort while selecting"): the same chips as the
@@ -49,7 +51,8 @@
     const to = !!global.MosjesCollSort && global.MosjesCollSort.next(k, sortNow(), turnedNow());
     if (selling()) { sellSort = k; sellTurned = to; } else { sort = k; turned = to; }
   }
-  const sorted = (list, p) => (selling() && sellSort === 'value' ? global.MosjesSellPick.cheapestFirst(list, p, !turnedNow()) : global.MosjesCollSort ? global.MosjesCollSort.order(list, p, sortNow(), turnedNow()) : list);
+  const sorted = (list, p) => Search.nameFirst(inOrder(list, p));
+  const inOrder = (list, p) => (selling() && sellSort === 'value' ? global.MosjesSellPick.cheapestFirst(list, p, !turnedNow()) : global.MosjesCollSort ? global.MosjesCollSort.order(list, p, sortNow(), turnedNow()) : list);
   let deckMode = false;   // Edit deck (deck-builder, 2 Dec): +/− under the cards, the deck panel instead of the vault
   let drawerOpen = false; // phone: the deck drawer pulled up (it starts folded: Gandalf, 4 Dec)
   const wide = () => !!(global.matchMedia && global.matchMedia('(min-width: 1100px)').matches);   // desktop: the deck is a column, always open
@@ -147,13 +150,13 @@
       (deckMode ? '<button class="chip' + (ownedOnly ? ' on' : '') + '" data-owned-only aria-pressed="' + ownedOnly + '" aria-label="Owned only">Owned</button>' : '') + '</div>' +
       (selling() ? '' : global.MosjesCollFilter.bar(global.MosjesCollFilter.types(CARDS, filter), cardType)) +
       (global.MosjesCollSort ? global.MosjesCollSort.bar(selling() ? global.MosjesCollSort.SORTS : global.MosjesCollSort.CARD_SORTS, sortNow(), turnedNow()) : '') +
-      (S && !S.isOn() ? S.buttons() : '') + '</div>' + (S ? S.doneLine() : '');
+      Search.bar() + (S && !S.isOn() ? S.buttons() : '') + '</div>' + (S ? S.doneLine() : '');
   }
 
   function grid(p) {
     const list = sorted(CARDS.filter((c) => matches(p, c)), p);
     if (!list.length) {
-      return '<p class="coll-empty">' + (filter === 'missing' ? 'Nothing missing: you have every card.' : ownedNow() ? 'You own none of these yet.' : 'No cards here yet.') + '</p>';
+      return '<p class="coll-empty">' + (Search.now() ? 'No cards found for “' + esc(Search.now()) + '”.' : filter === 'missing' ? 'Nothing missing: you have every card.' : ownedNow() ? 'You own none of these yet.' : 'No cards here yet.') + '</p>';
     }
     return '<div class="coll-grid">' + list.map((c) => {
       const n = p.collection[c.id] || 0;
@@ -267,7 +270,7 @@
     const keep = el.querySelector('.deck-list'), top = keep ? keep.scrollTop : 0;
     const kp = el.querySelector('.deck-panel'), ptop = kp ? kp.scrollTop : 0;   // phone: the open drawer scrolls itself
     const types = el.querySelector('.coll-types'), tleft = types ? types.scrollLeft : 0;   // phone: the type row swipes
-    const sell = sellUI() && sellUI().isOn();
+    const sell = sellUI() && sellUI().isOn(), typing = Search.hold(el);
     if (!sell) { sellSort = 'value'; sellTurned = true; }
     el.innerHTML = '<div class="shell-page coll' + (dm ? ' deck-mode' : '') + (sell ? ' sell-mode' : '') + '">' +
       global.MosjesHead.bar({ title: dm ? 'Edit deck' : 'Collection', cls: 'coll-top', coins: p.coins,
@@ -283,11 +286,13 @@
     const det = el.querySelector('.deck-panel');
     if (det && ptop) det.scrollTop = ptop;
     if (det) det.addEventListener('toggle', () => { drawerOpen = det.open; });
+    typing();
   }
 
   function render(el) {
     const p = Save.me();
     newIds = {};
+    if (!comeBack) Search.clear();   // every visit starts with all cards
     deckMode = openDeckNext; openDeckNext = false;   // the dashboard's deck tile opens straight in Edit deck
     drawerOpen = false;   // phone: the deck drawer starts folded on every visit
     if (global.MosjesSellPickUI) global.MosjesSellPickUI.off();   // every visit starts out of "Sell cards"
@@ -309,6 +314,8 @@
       const what = sellNext; sellNext = '';
       setTimeout(() => { if (Shell.current() === 'collection' && sellUI()) sellUI().start(what, el, () => draw(el)); }, 0);
     }
+    /* Only the cards change while you type: the box itself stays. */
+    Search.listen(el, () => { el.querySelector('.coll-grid, .coll-empty').outerHTML = grid(Save.me()); });
     el.onclick = (ev) => {
       const t = ev.target;
       const close = t.closest('[data-do=close]');

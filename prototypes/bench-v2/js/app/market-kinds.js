@@ -53,7 +53,7 @@
   const no = (d) => '#' + String(d.number || 0).padStart(3, '0');
   /* What search looks through: name, epithet, effect text, subtype, number. */
   const words = (d) => [d.name, d.epithet, txt(d), d.subtype, kindLine(d), no(d), String(d.number || ''),
-    d.ability && d.ability.text, (d.attacks || []).map((a) => (a.name || '') + ' ' + (a.text || '')).join(' ')].filter(Boolean).join(' ').toLowerCase();
+    d.ability && (d.ability.text || d.ability), (d.attacks || []).map((a) => (a.name || '') + ' ' + (a.text || '')).join(' ')].filter(Boolean).join(' ').toLowerCase();
 
   global.MosjesMarketKinds = { KINDS, SUBS, TOOLS, friends, allFriends, isSet, kindLine, no, words, isTool };
 })(window);

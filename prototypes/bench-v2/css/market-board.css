@@ -70,6 +70,7 @@
 .mk-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .mk-search { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; min-height: var(--btn-h-m); padding: 0 16px; border-radius: var(--r-btn); background: var(--btn-2-bg); color: var(--ui-muted); }
 .mk-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ui-text); font: 500 15px/1 var(--font-body); }
+.mk-search input::-webkit-search-cancel-button { cursor: pointer; filter: grayscale(1) brightness(1.7); }   /* the browser's own x is bright blue */
 .mk-search:focus-within { box-shadow: 0 0 0 3px var(--btn-focus); }
 .mk-sort { min-height: var(--btn-h-m); border: 0; border-radius: var(--r-btn); background: var(--btn-2-bg); color: var(--ui-text); font: 800 14px/1 var(--font-head); padding: 0 14px; }
 .mk-sort option { background: var(--ui-bg-base, #14111c); }
