@@ -2,6 +2,7 @@
    All, or one finish at a time (Common, Holo, Confetti, Wavey, Fuzzy: only the ones you have, each with its count), and a
    "10s only" toggle beside them. Remembered on this device, like the sort. Only "Your slabs": the showcase and the grader
    stay as they are. Select (js/app/vault-pick.js) works on what is shown.
+   The search bar (js/app/coll-search.js, MosjesVaultSearch; Gandalf, 26 Dec) narrows it further; it is not remembered.
    MosjesVaultFilter.shown(slabs) = the slabs that pass; .on() = a filter is set; .bar(slabs) = the row; .tap(el) = a chip
    was tapped (true when it was one of ours). */
 (function (global) {
@@ -24,7 +25,8 @@
   }
   /* A finish you no longer have counts as All, so the grid is never empty by a forgotten choice. */
   const finNow = (slabs) => { const f = get().fin; return f && slabs.some((s) => finOf(s) === f) ? f : ''; };
-  const shown = (slabs) => { const f = finNow(slabs), ten = get().ten; return slabs.filter((s) => (!f || finOf(s) === f) && (!ten || isTen(s))); };
+  const found = (s) => { const c = global.MosjesEngine.defs[s.cardId]; return !global.MosjesVaultSearch.now() || (!!c && global.MosjesVaultSearch.hit(c)); };
+  const shown = (slabs) => { const f = finNow(slabs), ten = get().ten; return slabs.filter((s) => (!f || finOf(s) === f) && (!ten || isTen(s)) && found(s)); };
   const on = (slabs) => !!finNow(slabs) || get().ten;
 
   const chip = (attr, label, n, pressed) => '<button class="chip' + (pressed ? ' on' : '') + '" ' + attr + ' aria-pressed="' + pressed + '">' + label +
