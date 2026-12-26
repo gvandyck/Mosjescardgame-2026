@@ -19,6 +19,9 @@ describe('rules and config stay the same', () => {
   it('banner ids: every playmat', () => {
     expect(lookList('banner')).toEqual(g.MosjesFlexShop.items('mat').map((x: any) => x.id).sort());
   });
+  it('display case ids', () => {
+    expect(lookList('case')).toEqual(g.MosjesFlexShop.items('case').map((x: any) => x.id).sort());
+  });
   it('trophy ids', () => {
     const list = quoted(rules.match(/t\.keys\(\)\.hasOnly\(\[([^\]]*)\]\)/)![1]).sort();
     // + the old ids, still allowed for old saves (set-martin → set-west, 18 Dec)

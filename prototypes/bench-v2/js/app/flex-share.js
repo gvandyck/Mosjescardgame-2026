@@ -1,6 +1,6 @@
 /* Bench v2: what friends see of your coin sinks, beside the shared profile (js/app/profile-share.js).
    Its own documents, so the profile itself stays as it is (it is close to Firestore's 1000-expression limit):
-   - benchFlex/{uid} { pic, frame, picNo, sleeve, mat, banner? (only when you chose one), trophies {id: tier}, mos, slots, updatedAt }
+   - benchFlex/{uid} { pic, frame, picNo, sleeve, mat, banner? and case? (only when you chose one), trophies {id: tier}, mos, slots, updatedAt }
    - benchFlex/{uid}/vitrine/p1..p3 { slabs: [≤3] }: showcase slabs 4-6, 7-9, 10-12 (1-3 are in the profile). One write
      per page: three slabs is what one write can check.
    updatedAt is when it was written, but while you wear a rented frame it is the start of the week you paid for: a friend's
@@ -35,7 +35,8 @@
     // Never more than the database rules let friends' copies hold (firestore.rules validCabinet).
     Object.keys(tro).forEach((k) => { if (tro[k] > PUBLIC_TOP) tro[k] = PUBLIC_TOP; });
     const ban = (Shop().item(Shop().banner(p)) || {}).mat;
-    return Object.assign(ban ? { banner: ban } : {}, { pic: w.pic, frame: w.frame, picNo: (own && own.no) || 0, sleeve: w.sleeve, mat: w.mat,
+    const box = Shop().caseLook(p);
+    return Object.assign(ban ? { banner: ban } : {}, box ? { case: box } : {}, { pic: w.pic, frame: w.frame, picNo: (own && own.no) || 0, sleeve: w.sleeve, mat: w.mat,
       trophies: tro, mos: hide ? 0 : flex.mos || 0, slots: Shop().slots(p), updatedAt: paidFrom(p, w.frame) || Date.now() });
   }
 
@@ -57,6 +58,10 @@
     try { await set(ref, d, opts || {}); } catch (e) {
       if (e && e.code === 'permission-denied' && d.frame && !/^frame-(holo|confetti|wavey)$/.test(d.frame)) {
         return putLook(ref, Object.assign({}, d, { frame: '' }), opts);
+      }
+      if (e && e.code === 'permission-denied' && d.case) {   // friends see the black case
+        const rest = Object.assign({}, d); delete rest.case;
+        return putLook(ref, rest, opts);
       }
       if (e && e.code === 'permission-denied' && d.banner) {
         const rest = Object.assign({}, d); delete rest.banner;

@@ -763,6 +763,11 @@ service cloud.firestore {
           'mat-fire-swirl', 'mat-red-tree', 'mat-manta-sea', 'mat-lightning', 'mat-red-skyline', 'mat-night-wave', 'mat-dragon-waves',
           'mat-leaf-dragon', 'mat-overgrown-city', 'mat-nebula', 'mat-milky-way', 'mat-galaxy', 'mat-water', 'mat-fire'];
     }
+    // The look of your display case (26 Dec 2026), left out while it is the black one.
+    function validCase(d) {
+      return d.get('case', '') in ['', 'case-table', 'case-club', 'case-jeweller', 'case-champion', 'case-museum', 'case-carbon',
+          'case-grass', 'case-land', 'case-air', 'case-water', 'case-fire', 'case-space'];
+    }
     function validCabinet(t) {
       return t is map && t.keys().hasOnly(['packs', 'wins', 'graded', 'collection', 'toptier', 'tycoon', 'set-aad', 'set-alyssa',
           'set-binti', 'set-chris', 'set-cless', 'set-coert', 'set-gandoe', 'set-jeffrey', 'set-jisca', 'set-martin', 'set-michelle', 'set-ming',
@@ -772,8 +777,8 @@ service cloud.firestore {
     // Beside the shared profile (js/app/flex-share.js), in its own documents so the profile stays under the expression limit.
     match /benchFlex/{uid} {
       allow read: if signedIn();
-      allow create, update: if isMe(uid) && flexLook(request.resource.data) && validBanner(request.resource.data) && validCabinet(request.resource.data.trophies)
-        && request.resource.data.keys().hasOnly(['pic', 'frame', 'picNo', 'sleeve', 'mat', 'banner', 'trophies', 'mos', 'slots', 'updatedAt'])
+      allow create, update: if isMe(uid) && flexLook(request.resource.data) && validBanner(request.resource.data) && validCase(request.resource.data) && validCabinet(request.resource.data.trophies)
+        && request.resource.data.keys().hasOnly(['pic', 'frame', 'picNo', 'sleeve', 'mat', 'banner', 'case', 'trophies', 'mos', 'slots', 'updatedAt'])
         && count(request.resource.data.picNo) && count(request.resource.data.mos)
         && request.resource.data.slots in [3, 6, 9, 12] && request.resource.data.updatedAt is number;
       allow delete: if isMe(uid);

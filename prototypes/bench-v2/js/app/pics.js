@@ -73,6 +73,7 @@
     if (!x) return null;
     if (x.kind === 'pic') return x.drop ? null : 'img/pics/' + x.id.slice(4) + '.webp';
     if (x.kind === 'banner') return art(x.mat);
+    if (x.kind === 'case') return 'img/case/' + x.id + '.webp';   // tools/make-case-pictures.cjs
     if (x.kind !== 'mat') return null;
     return matReady(x.id) ? ((global.UI && global.UI.ART_BASE) || '../../') + (MAT_ART[x.id] || 'assets/mat-art/' + x.id + '.webp') : null;
   }

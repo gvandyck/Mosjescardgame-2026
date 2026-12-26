@@ -1,0 +1,60 @@
+/* Bench v2: the display case in other looks (js/app/case-styles.js). Loaded after showcase.css, which has the black case.
+   .cs = any look; .cs-oak ... = the frame; .csi-felt ... = the inside. Pictures: rendered in Blender from CC0 materials (img/case/). */
+.vf.cs, .profile-page .vf.cs { --vf-w: min(220px, calc(100cqw / 3.89)); --ft: calc(var(--vf-w) * .17); padding: var(--ft); border-radius: 5px; background: none; box-shadow: 0 24px 46px rgba(0,0,0,.5), 0 5px 12px rgba(0,0,0,.45); }
+.vf.cs.c4, .profile-page .vf.cs.c4 { --vf-w: min(220px, calc(100cqw / 5.05)); }
+.vf.cs .vf-glass { inset: var(--ft); }
+
+/* Every side is its own picture: a moulding with the light from the top left; it repeats along the side. */
+.cs-bar { position: absolute; background-image: var(--i); }
+.cs-t, .cs-b { left: 0; right: 0; height: var(--ft); background-size: auto 100%; }
+.cs-l, .cs-r { top: 0; bottom: 0; width: var(--ft); background-size: 100% auto; }
+.cs-t { top: 0; --i: var(--t); clip-path: polygon(0 0, 100% 0, calc(100% - var(--ft)) 100%, var(--ft) 100%); }
+.cs-b { bottom: 0; --i: var(--b); clip-path: polygon(var(--ft) 0, calc(100% - var(--ft)) 0, 100% 100%, 0 100%); }
+.cs-l { left: 0; --i: var(--l); clip-path: polygon(0 0, 100% var(--ft), 100% calc(100% - var(--ft)), 0 100%); }
+.cs-r { right: 0; --i: var(--r); clip-path: polygon(0 var(--ft), 100% 0, 100% 100%, 0 calc(100% - var(--ft))); }
+/* A long soft reflection over metal and lacquer. */
+.cs .cs-bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--sa, 100deg), transparent 10%, rgba(255,255,255,var(--sh, 0)) 22%, transparent 36%, rgba(0,0,0,.16) 50%, transparent 62%, rgba(255,255,255,var(--sh, 0)) 76%, transparent 90%); }
+.cs .cs-l, .cs .cs-r { --sa: 170deg; }
+.cs:is(.cs-oak, .cs-walnut, .cs-marble) .cs-bar::after { content: none; }
+.cs-oak { --t: url("../../img/case/oak-t.webp"); --r: url("../../img/case/oak-r.webp"); --b: url("../../img/case/oak-b.webp"); --l: url("../../img/case/oak-l.webp"); }
+.cs-walnut { --t: url("../../img/case/walnut-t.webp"); --r: url("../../img/case/walnut-r.webp"); --b: url("../../img/case/walnut-b.webp"); --l: url("../../img/case/walnut-l.webp"); }
+.cs-silver { --t: url("../../img/case/silver-t.webp"); --r: url("../../img/case/silver-r.webp"); --b: url("../../img/case/silver-b.webp"); --l: url("../../img/case/silver-l.webp"); --sh: .34; }
+.cs-gold { --t: url("../../img/case/gold-t.webp"); --r: url("../../img/case/gold-r.webp"); --b: url("../../img/case/gold-b.webp"); --l: url("../../img/case/gold-l.webp"); --sh: .3; }
+.cs-carbon { --t: url("../../img/case/carbon-t.webp"); --r: url("../../img/case/carbon-r.webp"); --b: url("../../img/case/carbon-b.webp"); --l: url("../../img/case/carbon-l.webp"); --sh: .13; }
+.cs-marble { --t: url("../../img/case/marble-t.webp"); --r: url("../../img/case/marble-r.webp"); --b: url("../../img/case/marble-b.webp"); --l: url("../../img/case/marble-l.webp"); }
+/* The insides. ::before = the shadow the frame throws, ::after = the lamp. */
+.cs .vf-mat { position: relative; isolation: isolate; gap: calc(var(--vf-w) * .085); padding: calc(var(--vf-w) * .1) calc(var(--vf-w) * .05); background: var(--lin); background-size: var(--ls, auto); background-blend-mode: var(--lb, normal); box-shadow: none; }
+.cs .vf-mat::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,.28));
+  box-shadow: inset 0 calc(var(--vf-w) * .07) calc(var(--vf-w) * .12) rgba(0,0,0,.6), inset calc(var(--vf-w) * .03) 0 calc(var(--vf-w) * .08) rgba(0,0,0,.45), inset calc(var(--vf-w) * -.02) 0 calc(var(--vf-w) * .07) rgba(0,0,0,.35); }
+.cs .vf-mat::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: radial-gradient(ellipse 80% 65% at 50% 10%, rgba(255,255,255,calc(var(--lamp, .1) * 2)), transparent 75%); }
+.csi-felt { --lin: url("../../img/case/felt.webp"), var(--c); --ls: 380px; --lb: multiply; --lamp: .16; }
+.csi-leather { --lin: url("../../img/case/leather.webp"), var(--c); --ls: 440px; --lb: multiply; --lamp: .2; }
+.csi-velvet { --lin: url("../../img/case/velvet-red.webp"); --ls: calc(var(--vf-w) * 1.5); --lamp: .14; }
+.csi-linen { --lin: url("../../img/case/linen.webp"), #fff3dc; --ls: 420px; --lb: multiply; --hole: rgba(48,34,14,.45); --lip: .5; --lamp: .3; }
+.csi-green { --c: #2c9561; } .csi-blue { --c: #3352b0; } .csi-cognac { --c: #c06a34; } .csi-dark { --c: #45434d; }
+/* A slab lies in a hollow that is pressed into the inside. The rented column keeps its gold. */
+.cs .vf-hole { position: relative; z-index: 1; }
+.cs .vf-hole:not(.rent) { background: var(--hole, rgba(0,0,0,.42)); color: rgba(255,255,255,.75);
+  box-shadow: inset 0 calc(var(--vf-w) * .022) calc(var(--vf-w) * .045) rgba(0,0,0,.75), inset 0 0 2px rgba(0,0,0,.6), 0 1px 1px rgba(255,255,255,var(--lip, .16)); }
+
+/* The drawn ones: canvases from js/app/case-styles.js. --m = how far the frame may stick out. */
+.vf.cs-live, html[data-theme=light] .vf.cs-live { box-shadow: none; --hole: rgba(0,0,0,.5); --lamp: .06; }
+.cs-vine { --lin: #1d3a12; } .cs-moss { --lin: #1c3a34; } .cs-cloud { --lin: #2c4c8c; } .cs-water { --lin: #06324a; } .cs-lava { --lin: #2a0b04; } .cs-ring { --lin: #05060f; }
+.cs-c { position: absolute; pointer-events: none; left: calc(var(--m) * -1); top: calc(var(--m) * -1); width: calc(100% + 2 * var(--m)); height: calc(100% + 2 * var(--m)); }
+.vf > .cs-c { z-index: 9; }
+.cs-c.cs-in { inset: 0; width: 100%; height: 100%; }
+.vf > .cs-edge { filter: drop-shadow(0 calc(var(--vf-w) * .022) calc(var(--vf-w) * .03) rgba(0,0,0,.62)); }
+.cs-heat { mix-blend-mode: screen; animation: cs-heat 5.5s ease-in-out infinite; }
+.cs-cloud > .cs-edge { animation: cs-float 13s ease-in-out infinite; }
+@keyframes cs-heat { 0%, 100% { opacity: 1; } 42% { opacity: .58; } 60% { opacity: .74; } }
+@keyframes cs-float { 0%, 100% { transform: none; } 50% { transform: translate(3px, -2px); } }
+@media (prefers-reduced-motion: reduce) { .cs-heat, .cs-cloud > .cs-edge { animation: none; } }
+html[data-anim=off] :is(.cs-heat, .cs-cloud > .cs-edge) { animation: none; }
+/* Space has no hard edge: the inside fades out under the cloud, and the cloud lies under the slabs. */
+.cs-ring .vf-mat { background: none; }
+.cs-ring .vf-mat::before { content: none; }
+.cs-ring .cs-in { --e: calc(var(--vf-w) * .13); -webkit-mask: linear-gradient(90deg, transparent, #000 var(--e), #000 calc(100% - var(--e)), transparent), linear-gradient(transparent, #000 var(--e), #000 calc(100% - var(--e)), transparent); -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 var(--e), #000 calc(100% - var(--e)), transparent), linear-gradient(transparent, #000 var(--e), #000 calc(100% - var(--e)), transparent); mask-composite: intersect; }
+.cs-ring .vf-mat > .cs-edge { --o: calc(var(--m) + var(--ft)); left: calc(var(--o) * -1); top: calc(var(--o) * -1); width: calc(100% + 2 * var(--o)); height: calc(100% + 2 * var(--o)); }
+/* A drawn frame may stick out over the side of a phone, the page itself never slides sideways. */
+html:has(.vf.cs-live) { overflow-x: clip; }

@@ -17,7 +17,7 @@ describe('the Water, Fire and space playmats', () => {
   it.each(MATS)('%s (%s) is a reward at level %i and that level keeps its coins', (id, name, level, coins) => {
     expect(g.MosjesFlexShop.item(id)).toMatchObject({ kind: 'mat', name, minLevel: level, reward: true });
     const track = new Function('window', read('js/app/level-track-config.js') + ';return window.MosjesSinks.levelTrack;')({});
-    expect(track.filter((e: any) => e.mat === id)).toEqual([{ level, mat: id, name, coins }]);
+    expect(track.filter((e: any) => e.mat === id)).toMatchObject([{ level, mat: id, name, coins }]);
   });
   it.each(MATS)('%s has its picture, its square and a place in the rules (playmat, profile picture and banner)', (id) => {
     expect(fs.existsSync(path.join(ROOT, '../../assets/mat-art', id + '.webp'))).toBe(true);

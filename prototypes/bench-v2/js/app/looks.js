@@ -19,13 +19,13 @@
   const name = () => (Save.current() || {}).name || '';
   const myPic = (me) => Shop().worn(me).pic;
 
-  const wide = (x) => x.kind === 'mat' || x.kind === 'banner';   // shown as a wide picture, not as a face
+  const wide = (x) => x.kind === 'mat' || x.kind === 'banner' || x.kind === 'case';   // shown as a wide picture, not as a face
 
   /* The small preview of a thing: a frame is shown around the picture you wear. */
   function preview(me, x, size) {
     if (wide(x)) {
       const src = Pics().art(x.id);   // a playmat with no art yet: an empty square
-      return '<span class="lk-mat ' + size + '">' + (src ? '<img src="' + encodeURI(src) + '" alt="" draggable="false">' : '') + '</span>';
+      return '<span class="lk-mat ' + size + (x.kind === 'case' ? ' lk-case' : '') + '">' + (src ? '<img src="' + encodeURI(src) + '" alt="" draggable="false">' : '') + '</span>';
     }
     return Pics().html(x.kind === 'frame' ? { pic: myPic(me), frame: x.id } : { pic: x.id }, name(), size);
   }
@@ -60,6 +60,13 @@
       list.map((x) => ware(me, Shop().state(me, x.id, ctx(me)), 'tile')).join('');
   }
 
+  /* The looks of your display case (Gandalf, 26 Dec): the black one, and the ones you get with your level. */
+  function caseWares(me) {
+    const on = !Shop().caseLook(me);
+    return '<button type="button" class="lk-ware' + (on ? ' on' : '') + '" data-lk-off="case"><span class="lk-mat tile lk-case lk-black"></span><span>Black</span><small' +
+      (on ? ' class="on">In use' : '>Free') + '</small></button>' + forSale(me, 'case').map((x) => ware(me, x, 'tile')).join('');
+  }
+
   const section = (title, cls, inner) => (inner ? '<section class="lk-sec"><h2>' + title + '</h2><div class="lk-grid ' + cls + '">' + inner + '</div></section>' : '');
 
   function rentOpts(me, x) {
@@ -79,12 +86,13 @@
       (due.length ? '<div class="lk-alerts">' + due.map((x) => Rent().html(me, x.id, rentOpts(me, x))).join('') + '</div>' : '') +
       section('Profile pictures', 'pics', letterWare(me) + forSale(me, 'pic').concat(Shop().matPics(me).map((x) => Shop().state(me, x.id, ctx(me)))).map((x) => ware(me, x, 'av-ware')).join('')) +
       section('Banners', 'banners', bannerWares(me)) +
+      section('Display cases', 'cases', caseWares(me)) +
       section('Frames, rented per week', 'frames', forSale(me, 'frame').map((x) => ware(me, x, 'av-ware')).join('')) +
       section('Playmats', 'playmats',forSale(me, 'mat').map((x) => ware(me, x, 'tile')).join(''));
   }
 
   const ABOUT = { pic: 'Your friends see it in battle and on your profile.', frame: 'A moving frame around your picture.',
-    mat: 'The board under your side in battle.', banner: 'Behind your name on your profile.' };
+    mat: 'The board under your side in battle.', banner: 'Behind your name on your profile.', case: 'The case around the slabs on your profile. Your friends see it too.' };
 
   /* The one button (or two) of a thing's own page. */
   function actions(me, x) {
@@ -92,7 +100,7 @@
     if ((x.owned || x.rented) && x.kind === 'mat' && !x.ready) return '<button type="button" class="btn big" disabled>Coming soon</button>';
     if (x.owned || x.rented) {
       return '<button type="button" class="btn big' + (x.worn ? '' : ' primary') + '" data-lk-' + (x.worn ? 'off="' + x.kind : 'wear="' + esc(x.id)) + '">' +
-        (x.worn ? (x.kind === 'pic' ? 'Back to your letter' : x.kind === 'banner' ? 'Same as your playmat' : 'Take off') : x.kind === 'mat' ? 'Use this playmat' : x.kind === 'banner' ? 'Use this banner' : 'Wear') + '</button>';
+        (x.worn ? (x.kind === 'pic' ? 'Back to your letter' : x.kind === 'banner' ? 'Same as your playmat' : x.kind === 'case' ? 'Back to black' : 'Take off') : x.kind === 'mat' ? 'Use this playmat' : x.kind === 'banner' ? 'Use this banner' : x.kind === 'case' ? 'Use this case' : 'Wear') + '</button>';
     }
     if (x.blocked === 'level') return '<button type="button" class="btn big" disabled>Reach level ' + x.minLevel + ' first</button>';
     if (x.blocked === 'week') return '<button type="button" class="btn big" disabled>Not for sale this week</button>';
