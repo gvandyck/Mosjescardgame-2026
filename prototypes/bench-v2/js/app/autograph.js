@@ -23,7 +23,7 @@
     return p && Object.assign(p, { k: p.stroke / 8.5 });   // place() gave the pen for a slab 100px wide (8.5)
   }
 
-  /* Written and placed by its owner (js/app/sign-layout.js): a font is a filled shape, the pen is a line. */
+  /* Written and placed by its owner (js/app/sign-layout.js): a font is a shape already, a pen line becomes one in js/app/nib.js. */
   const layout = (x) => (x.signedBy === 'obby' ? obby(x.sign) : x.sign.font ? global.MosjesSignLayout.place(x.sign) : own(x.sign));
 
   const who = (s) => { const x = read(s); return x.signedBy === 'obby' ? 'Obby House' : x.signedBy ? x.sign.name : ''; };
@@ -35,12 +35,10 @@
     if (!p) return '';
     const id = 'mk' + (++uses), b = p.box;
     const stops = INK[x.sign.ink === 'gold' ? 'gold' : 'silver'].map((c, i) => '<stop offset="' + i / 4 + '" stop-color="' + c + '"/>').join('');
-    let nib = p.thin ? '<use href="#' + id + 'p"/>' : '';
-    for (let i = -4; !p.thin && i <= 4; i++) nib += '<use href="#' + id + 'p" transform="translate(' + f(i * .6) + ' ' + f(-i * .75) + ')"/>';
     return '<span class="mk-box"><svg class="mk" viewBox="' + [b.x, b.y, b.w, b.h].join(' ') + '" role="img" aria-label="Signed by ' + esc(who(s)) +
       '" style="left:' + f(p.left) + 'cqw;top:' + f(p.top) + 'cqw;width:' + f(p.width) + 'cqw;height:' + f(p.height) + 'cqw;transform:rotate(' + f(p.rotate) + 'deg);--k:' + p.k.toFixed(4) + (p.thin ? ';--thin:' + p.thin : '') + '">' +
       '<defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + b.x + '" y1="' + b.y + '" x2="' + (b.x + b.w) + '" y2="' + (b.y + b.h) + '">' + stops +
-      '</linearGradient><path id="' + id + 'p" d="' + p.d + '"/></defs><g fill="' + (p.thin ? 'url(#' + id + ')' : 'none') + '" stroke="url(#' + id + ')" stroke-linecap="round" stroke-linejoin="round">' + nib + '</g></svg></span>';
+      '</linearGradient><path id="' + id + 'p" d="' + (p.thin ? p.d : global.MosjesNib.sweep(p.d)) + '"/></defs><g fill="url(#' + id + ')" stroke="url(#' + id + ')" stroke-linecap="round" stroke-linejoin="round"><use href="#' + id + 'p"/></g></svg></span>';
   }
 
   global.MosjesAutograph = { html, who };

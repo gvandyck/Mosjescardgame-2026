@@ -279,6 +279,17 @@ describe('Autographs at the Weekend Trader', () => {
     expect(rules()).toContain('sg.size() <= 6');
     expect(Extras.read({ signedBy: 'player', sign: { x: 0.5, y: 0.5, r: 0.2, at: 1, name: 'A', font: 'comic' } }).sign).toEqual({ x: 0.5, y: 0.5, r: 0.2, at: 1, name: 'A' });
   });
+  it('any size from 50 to 200 percent, still in 6 keys (Gandalf, 26 Dec)', async () => {
+    const size = async (n: any) => { const id = give({}); await M.signSlab(id, 'gold', look({ size: n })); return slab(id); };
+    const big = await size(150);
+    expect(big.sign.font).toBe('brush:150');
+    expect(Extras.copy(big, {}).sign).toEqual(big.sign);
+    expect(Object.keys(big.sign).length).toBe(6);
+    expect(Extras.hand('brush:150')).toEqual({ font: 'brush', size: 150 });
+    expect((await size(9000)).sign.font).toBe('brush:200');
+    expect((await size(100)).sign.font).toBe('brush');
+    for (const bad of ['brush:999', 'brush:10', 'comic:100', 'brush:1e2', 7]) expect(Extras.hand(bad), String(bad)).toBeNull();
+  });
   it('a text that says Obby House, no text or an unknown hand is refused and costs nothing', async () => {
     const id = give({});
     for (const text of ['The Obby House', 'TheObbyHouse', 'ObbyHouse', 'Obby', 'tHe oBBy hoUSe']) expect((await M.signSlab(id, 'silver', look({ text }))).error, text).toMatch(/can not be signed/);

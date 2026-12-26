@@ -297,6 +297,7 @@ for (const [name, viewport, mobile] of SIZES) {
       }
       /* Drag it to the bottom, then far past the corner: it stays on the slab and off the label. */
       const mid = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+      await page.evaluate(() => window.scrollTo(0, 0));   // on a phone the hands are below the slab
       const slabBox = await page.locator('.tr-try .mslab').boundingBox(), from = mid(await mk.boundingBox());
       const drag = async (a, b) => { await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2); await page.mouse.move(b.x, b.y); await page.mouse.up(); };
       await drag(from, { x: from.x, y: from.y + slabBox.height * .3 });
@@ -335,6 +336,33 @@ for (const [name, viewport, mobile] of SIZES) {
       await page.locator('[data-write]').click();
       await expect(page.locator('.tr-won .mk')).toHaveAttribute('aria-label', 'Signed by Nieuw');
       expect((await me(page)).coins).toBe(coins - 200000);
+      expect(errors).toEqual([]);
+    });
+
+    test('the size slider: bigger and smaller, never off the slab, and it stays on the slab after signing (Gandalf, 26 Dec)', async ({ page }) => {
+      const { errors } = await seed(page);
+      await page.evaluate(() => window.Shell.go('trader-sign'));
+      await page.locator('[data-text]').fill('Aad');
+      const bar = page.locator('[data-size]'), wide = (sel) => page.evaluate((q) => document.querySelector(q).clientWidth / document.querySelector(q).closest('.mslab').offsetWidth, sel);
+      const usual = await wide('.tr-try .mk');
+      for (const font of ['pen', 'brush', 'quill', 'marker']) {
+        await page.locator('[data-font=' + font + ']').click();
+        await bar.fill(await bar.getAttribute('max'));
+        const out = await page.evaluate(() => { const m = document.querySelector('.tr-try .mk g').getBBox(); return m.width > 0; });
+        expect(out).toBe(true);
+        await shot(page, 'size-big-' + font + '-' + name);
+      }
+      await page.locator('[data-font=pen]').click();
+      await bar.fill('150');
+      expect(await wide('.tr-try .mk')).toBeCloseTo(usual * 1.5, 1);
+      await expect(page.locator('.tr-try .mk g use')).toHaveCount(1);   // drawn once: 9 lines on top of each other had jagged edges
+      expect(await noSideScroll(page)).toBe(true);
+      const id = await page.locator('.tr-pk.on').getAttribute('data-slab');
+      await page.locator('[data-next]').click();
+      await page.locator('[data-write]').click();
+      await expect(page.locator('.tr-won .mk')).toBeVisible();
+      expect(await wide('.tr-won .mk')).toBeCloseTo(usual * 1.5, 1);
+      expect((await me(page)).slabs.find((x) => x.id === id).sign.font).toBe('pen:150');
       expect(errors).toEqual([]);
     });
 

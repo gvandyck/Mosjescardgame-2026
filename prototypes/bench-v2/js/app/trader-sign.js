@@ -37,7 +37,7 @@
     const s = picked(p), no = why(p, s);
     /* The pens and the button stick to the top while you scroll a long vault (css .tr-dock). */
     return (st.msg ? '<p class="mk-msg" role="status">' + esc(st.msg) + '</p>' : '') +
-      '<div class="tr-sign"><div class="tr-stage"><div class="tr-try">' + bigSlab(s) + '</div><p class="tr-note">Drag it where you want it</p></div>' +
+      '<div class="tr-sign"><div class="tr-stage"><div class="tr-try">' + bigSlab(s) + '</div><div class="tr-sizer">' + F().size(st.look) + '</div><p class="tr-note">Drag it where you want it</p></div>' +
       '<div class="tr-side"><div class="tr-write">' + F().field(st.look) + '<div class="tr-fonts" role="group" aria-label="Handwriting">' + F().hands(st.look) + '</div></div><div class="tr-dock"><div class="tr-pens">' + pen('silver', 'Silver') + pen('gold', 'Gold') + '</div>' +
       '<button class="btn primary big" data-next' + (no ? ' disabled' : '') + '>' + nextText(p, s) + '</button></div>' +
       '<section class="glass tr-panel"><div class="tr-vault">' + p.slabs.slice().sort((a, b) => b.at - a.at).map((x) => {
@@ -65,7 +65,7 @@
     const p = Save.me();
     el.innerHTML = T().page(TITLE[st.step], 'trader', st.step === 'sure' ? sureView(p) : st.step === 'done' ? doneView() : tryView(p));
     el.onclick = (ev) => click(el, ev);
-    el.oninput = (ev) => { if (ev.target.matches('[data-text]')) typed(el, ev.target.value); };
+    el.oninput = (ev) => { if (ev.target.matches('[data-text]')) typed(el, ev.target.value); else if (ev.target.matches('[data-size]')) sized(el, ev.target); };
     el.onkeydown = (ev) => { if (ev.key === 'Enter' && ev.target.matches('[data-text]')) ev.target.blur(); };   // closes a phone's keyboard
     if (st.step === 'try') hold(el);
     if (st.step === 'sure') T().arm(el, '[data-write], [data-back]');
@@ -82,9 +82,20 @@
     const p = Save.me(), s = picked(p), next = el.querySelector('[data-next]');
     st.look.text = text;
     el.querySelector('.tr-try').innerHTML = bigSlab(s);
+    el.querySelector('.tr-sizer').innerHTML = F().size(st.look);
     el.querySelector('.tr-fonts').innerHTML = F().hands(st.look);
     next.disabled = !!why(p, s);
     next.textContent = nextText(p, s);
+    hold(el);
+  }
+
+  /* The slider: only the autograph is drawn again. */
+  function sized(el, input) {
+    const s = picked(Save.me()), box = el.querySelector('.tr-try'), old = box.querySelector('.mk-box:not(.tr-grab-box)'), handle = box.querySelector('.tr-grab-box');
+    st.look.size = +input.value;
+    input.style.setProperty('--at', (input.value - input.min) / (input.max - input.min));
+    if (old) old.outerHTML = global.MosjesAutograph.html(tried(s));
+    if (handle) handle.remove();
     hold(el);
   }
 

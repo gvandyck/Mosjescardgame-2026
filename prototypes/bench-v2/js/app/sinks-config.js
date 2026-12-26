@@ -62,7 +62,8 @@
        together; no level needed. `trader` is the autograph on the slab he gives for a trade, `player` a paid one.
        firestore.rules repeat the silver price and `perWeek` (the gold price is checked by the game only): change both (tests/proto-bench-v2/slab-sinks.test.ts checks). */
     sign: { prices: { silver: 100000, gold: 150000 }, perWeek: 5, trader: 'obby', player: 'player',
-      fonts: ['pen', 'brush', 'quill', 'marker'] },   // the hands you can write in (js/app/sign-layout.js); a saved slab names one,
+      fonts: ['pen', 'brush', 'quill', 'marker'], sizes: [50, 200] },   // sizes in percent
+        // the hands you can write in (js/app/sign-layout.js); a saved slab names one,
 
     /* ---------- Phase 4: Weekend Trader (js/app/ruil.js) ----------
        Every weekend, Amsterdam: from `day` at openHour until Sunday 23:59 (Gandalf, 20 Dec: "the entire weekend"; before, one random evening). Gandalf, 8 Dec: one request a visit; the prize is one random card
