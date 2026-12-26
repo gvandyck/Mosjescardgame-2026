@@ -36,6 +36,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0       # the Changelist in the game is made from the commit history (tools/changelist/make.cjs)
+          filter: blob:none    # the history without old file contents
 
       - uses: actions/setup-node@v4
         with:

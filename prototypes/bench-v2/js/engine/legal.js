@@ -2,7 +2,7 @@
 (function (E) {
   'use strict';
 
-  /* Who has to act: the head of the queue (choose Active, promote, react, choose, reroll), else the current player. */
+  /* Who has to act: the head of the queue (choose Active, promote, react, choose, reroll, double), else the current player. */
   E.actor = (s) => (s.queue.length ? s.queue[0].player : s.current);
   E.inMain = (s, p) => s.phase === 'main' && !s.queue.length && !s.flow && s.current === p;
   /* Why p can't act now (19 Dec 2026: "Not your turn" showed on your own turn while a reroll pop-up was open). */
@@ -50,7 +50,7 @@
 
   /* Which attack needs a target: oppBench = one of theirs on de Bank, ownBench = one of yours on de Bank,
      ownAny = any of your Mosjes, the attacker too (the heal attacks, Gandalf 20 Dec). */
-  const NEEDS = { 'Aloha Tech Support': 'ownBench', 'Muurtje Over': 'ownBench', 'Butter Landing': 'ownAny' };
+  const NEEDS = { 'Aloha Tech Support': 'ownBench', 'Butter Landing': 'ownAny' };
 
   /* The Active's attacks with legality and a damage preview. */
   E.attackInfo = function (s, p) {

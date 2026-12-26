@@ -43,11 +43,11 @@ const CARDS: Record<string, any[]> = {
   'chestpress': ['piecie', T, 1, 'Cless', 'Attach to a Cless. He gets +40 HP.'],
   'kanji-flashcards': ['snelle', undefined, 0, null, 'When your opponent plays a Piecie: if you have a Cless in play, draw 1.'],
   'homeschool': ['place', undefined, undefined, null, "Once during each player's turn, a player with a Cless in play may look at the top card of their deck. They may put it on the bottom."],
-  'tezloezoe': ['piecie', T, 1, 'Coert', 'Attach to a Coert. Once during your turn: attach 1 Basic Energy from your discard pile to him.'],
+  'tezloezoe': ['piecie', T, 1, 'Coert', 'Attach to a Coert. When you attach this: attach up to 2 Basic Energy from your discard pile to him.'],
   'toploader': ['piecie', T, 1, 'Coert', "Attach to a Coert. Your opponent's Piecies can't put damage on him."],
   'pre-order-market': ['place', undefined, undefined, null, 'When a player attaches a tool to a Coert: they draw 1.'],
-  'boosterpackkie': ['piecie', 'Trick', 0, 'Coert', 'Play only with a Coert in play. Draw 1. Then roll 1 die. 5–6: draw 1 more.'],
-  'senor-wests-sombrero': ['piecie', T, 1, 'West', 'Attach to a West. He takes 30 less damage from attacks.'],
+  'boosterpackkie': ['piecie', 'Trick', 1, 'Coert', 'Play only with a Coert in play. Show the top 3 cards of your deck. Your Active\'s attacks do +30 this turn for each Mosje or Special Energy among them. Put them on the bottom of your deck.'],
+  'senor-wests-sombrero': ['piecie', T, 1, 'West', 'Attach to a West. He takes 30 less damage from attacks. At the end of your turn: remove 20 damage from him.'],
   'those-eyelashes-tho': ['snelle', undefined, 1, null, 'When your opponent plays a Snelle: if you have a West in play, cancel it.'],
   'gekke-vogels': ['piecie', 'Tool · Pet', 1, 'Jisca', 'Attach to a Jisca. Her retreat costs 0.'],
   'a-mili': ['piecie', 'Trick', 0, null, 'Roll 1 die for your Active. 1–2: put 10 damage on it. 3–6: its attacks do +60 this turn.'],
@@ -67,10 +67,10 @@ const MOSJES: Record<string, any[]> = {
   'alyssa-fissa-fissa': ['Physical', 90, 1, 'Alyssa', true, [['Feestje', 'P', 20], ['Tot De Ochtend', 'P**', 60]]],
   'azn-cless-wild-card': ['Physical', 100, 1, 'Cless', false, [['Benchpress', 'P', 20], ['Wild Card', 'P**', '30×']]],
   'cless-teacher': ['Creative', 90, 1, 'Cless', true, [['Overhoren', 'C', 10], ['Proefwerk', 'C**', '50+']]],
-  'martin-senor-west': ['Physical', 100, 1, 'West', true, [['¡Olé!', 'P**', '20+']]],
+  'martin-senor-west': ['Physical', 100, 1, 'West', true, [['¡Arriba!', 'P*', 40]]],
   'fps-west': ['Digital', 80, 1, 'West', true, [['Flank', 'D*', 20], ['Rush A', 'D**', 60]]],
   'jisca-maestro': ['Creative', 90, 1, 'Jisca', true, [['Dirigeren', 'C*', 30], ['Crescendo', 'C**', '30+']]],
-  'coert-kasteluck': ['Physical', 100, 2, 'Coert', true, [['Pakje Openen', 'P', 10], ['God Pack', 'P**', '20+']]]
+  'coert-kasteluck': ['Physical', 100, 2, 'Coert', true, [['Lucky Pull', 'P*', 40]]]
 };
 const WEAK: any = { Physical: 'Creative', Digital: 'Physical', Creative: 'Digital' };
 
@@ -120,7 +120,7 @@ describe('Sets plan (9 Dec): the cards', () => {
   it('every new card has a price group: Mosjes rare, cost 0 Common, cost 1 Uncommon, Places and Special Energy Uncommon', () => {
     const packs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/packs.json'), 'utf8'));
     Object.keys(MOSJES).forEach((id) => expect(packs.rarity[id]).toBe('rare'));
-    const KEPT = ['magicprompt'];   // the kits of 24 Dec changed its cost, not its price group
+    const KEPT = ['magicprompt', 'boosterpackkie'];   // their cost changed (24 and 25 Dec), not their price group
     Object.keys(CARDS).filter((id) => !KEPT.includes(id)).forEach((id) => {
       const c = card(id), want = c.kind === 'place' || c.kind === 'energy' ? 'uncommon' : ['common', 'uncommon', 'rare'][c.cost];
       expect(packs.rarity[id], id).toBe(want);

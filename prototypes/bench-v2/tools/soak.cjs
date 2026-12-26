@@ -3,8 +3,8 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const FILES = ['js/deck.js', 'js/engine/core.js', 'js/engine/effects-lib.js', 'js/engine/setup.js', 'js/engine/random-deck.js', 'js/engine/costs.js', 'js/engine/damage.js', 'js/engine/legal.js',
-  'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/attack-2.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js', 'js/engine/piecies-3.js', 'js/engine/piecies-4.js', 'js/engine/substance-ticks.js', 'js/engine/sets.js', 'js/engine/sets-snelle.js', 'js/engine/sets-attacks.js', 'js/engine/sets-piecies.js', 'js/engine/sets-abilities.js', 'js/engine/mosje-abilities.js', 'js/engine/effects.js',
-  'js/bot-value.js', 'js/bot-boosts.js', 'js/bot-tools.js', 'js/bot.js', 'js/bot-answers.js', 'js/bot-piecies.js'];
+  'js/engine/actions.js', 'js/engine/react.js', 'js/engine/attack.js', 'js/engine/attack-2.js', 'js/engine/piecies.js', 'js/engine/piecies-2.js', 'js/engine/piecies-3.js', 'js/engine/piecies-4.js', 'js/engine/substance-ticks.js', 'js/engine/sets.js', 'js/engine/sets-snelle.js', 'js/engine/sets-attacks.js', 'js/engine/sets-piecies.js', 'js/engine/sets-abilities.js', 'js/engine/mosje-abilities.js', 'js/engine/bank-abilities.js', 'js/engine/effects.js',
+  'js/bot-value.js', 'js/bot-boosts.js', 'js/bot-bank.js', 'js/bot-tools.js', 'js/bot.js', 'js/bot-answers.js', 'js/bot-piecies.js'];
 const ctx = vm.createContext({ console, Date, Math, JSON });
 ctx.globalThis = ctx;
 FILES.forEach((f) => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f }));
@@ -40,6 +40,7 @@ for (let g = 0; g < games; g++) {
       if (a.type === 'respond' && a.use) plays[a.use] = (plays[a.use] || 0) + 1;
       const k = a.type === 'attack' ? 'atk:' + E.def(s.players[s.current].active).attacks[a.index].name
         : a.type === 'ability' ? 'ability:' + (a.uid ? E.findMos(s, a.uid).mos.id : 'youri') : a.type === 'reroll' && a.die !== null ? 'dj-reroll'
+        : a.type === 'double' ? (a.roll ? 'double-roll' : 'double-stop')
         : a.type === 'place' ? 'place:' + E.handCard(s.players[E.actor(s)], a.uid).id : a.type === 'attach' ? 'attach:' + E.handCard(s.players[E.actor(s)], a.uid).id : null;
       if (k && (k.indexOf('attach:energy-') < 0)) plays[k] = (plays[k] || 0) + 1;
       s = E.apply(s, a);

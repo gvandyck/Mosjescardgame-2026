@@ -104,16 +104,7 @@
 .slabs-page .slab-empty { padding: 20px; display: flex; flex-direction: column; gap: 8px; }
 .slabs-page .slab-empty p { color: var(--ui-muted); }
 
-/* ===== #slabs-grade: sealing and the result ===== */
-.slabs-page.reveal-page { --reveal-w: min(250px, 66vw); }
-.slabs-page .reveal-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 10px 0 0; }
-.slabs-page .reveal-stage .burst { position: absolute; top: 0; left: 50%; width: 400px; height: 400px; margin-left: -200px; border-radius: 50%; opacity: 0; pointer-events: none; filter: blur(24px);
-  background: conic-gradient(#ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff, #ff5fc4); transition: opacity .6s; }
-.slabs-page .reveal-stage.ten .burst { opacity: .32; animation: slab-spin 6s linear infinite; }
-.slabs-page .reveal-stage .mslab { position: relative; }
-.slabs-page .reveal-text { align-self: center; position: relative; text-align: center; max-width: 340px; display: flex; flex-direction: column; gap: 6px; }
-.slabs-page .reveal-text h2 { font-size: 24px; }
-.slabs-page .reveal-text p { color: var(--ui-muted); font-size: 14px; line-height: 1.5; }
+/* ===== #slabs-grade: sent (the grade pop-up is css/grade-result.css) ===== */
 .slabs-page .reveal-actions { align-self: center; position: relative; display: flex; gap: 10px; width: 100%; }
 .slabs-page .reveal-actions .btn { flex: 1; }
 
@@ -287,7 +278,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mslab.drop, .mslab.rolling .num, .reveal-stage.ten .burst { animation: none; }
+  .mslab.drop, .mslab.rolling .num { animation: none; }
 }
 
 /* ===== Desktop (1100px and wider) ===== */
@@ -313,11 +304,6 @@
   .slabs-page .seal-panel { position: sticky; top: 24px; bottom: auto; padding: 22px; gap: 12px; }
   .slabs-page .seal-panel h2 { font-size: 22px; }
 
-  .slabs-page.reveal-page { --reveal-w: 300px; }
-  .slabs-page .reveal-stage { padding-top: 20px; gap: 24px; }
-  .slabs-page .reveal-stage .burst { width: 560px; height: 560px; margin-left: -280px; top: -40px; }
-  .slabs-page .reveal-text h2 { font-size: 32px; }
-  .slabs-page .reveal-text p { font-size: 16px; }
   .slabs-page .reveal-actions { max-width: 520px; }
 
   .slabs-page.detail-page { --detail-w: 380px; }
@@ -359,6 +345,5 @@
 /* "Sent to grading" (19 Dec): three buttons when you came from the Collection; each label on one line from a tablet up. */
 @media (min-width: 600px) {
   .slabs-page.sent-page .reveal-actions { max-width: 720px; align-self: flex-start; }   /* in line with the boxes above */
-  .slabs-page.sent-page .reveal-actions .btn, .slabs-page.reveal-page .reveal-actions .btn { white-space: nowrap; }
-  .slabs-page.reveal-page .reveal-actions { max-width: 620px; }   /* three buttons since "Sell for N" (19 Dec) */
+  .slabs-page.sent-page .reveal-actions .btn { white-space: nowrap; }
 }

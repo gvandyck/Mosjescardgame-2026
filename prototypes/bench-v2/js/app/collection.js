@@ -147,7 +147,7 @@
       (deckMode ? '<button class="chip' + (ownedOnly ? ' on' : '') + '" data-owned-only aria-pressed="' + ownedOnly + '" aria-label="Owned only">Owned</button>' : '') + '</div>' +
       (selling() ? '' : global.MosjesCollFilter.bar(global.MosjesCollFilter.types(CARDS, filter), cardType)) +
       (global.MosjesCollSort ? global.MosjesCollSort.bar(selling() ? global.MosjesCollSort.SORTS : global.MosjesCollSort.CARD_SORTS, sortNow(), turnedNow()) : '') +
-      '</div>' + (S ? S.doneLine() : '');
+      (S && !S.isOn() ? S.buttons() : '') + '</div>' + (S ? S.doneLine() : '');
   }
 
   function grid(p) {

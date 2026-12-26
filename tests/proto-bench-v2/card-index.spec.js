@@ -2,6 +2,7 @@
 // Run: BENCH_PORT=5577 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs card-index
 // Who sees it online (the admin list): cloud/cloud.spec.js.
 import { test, expect } from '@playwright/test';
+import { openAdmin } from './helpers-me-menu.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
@@ -27,7 +28,7 @@ for (const [name, viewport, mobile] of SIZES) {
       page.on('pageerror', (e) => errors.push(String(e)));
       await lobby(page, true);
       await page.screenshot({ path: info.outputPath('lobby.png') });
-      await page.locator('.dash-top .ci-link').click();
+      await openAdmin(page, 'Card index');
       await expect(page).toHaveURL(/#card-index$/);
 
       const cards = await page.evaluate(() => window.MOSJES_DECK.cards.map((c) => c.number).sort((a, b) => a - b));
@@ -110,7 +111,9 @@ test('art without a small picture shows the full art, and a lost file says so', 
 
 test('without admin there is no link, and the address goes back to the Lobby', async ({ page }) => {
   await lobby(page, false);
-  await expect(page.locator('.ci-link')).toHaveCount(0);
+  await page.locator('[data-me-menu]:visible').first().click();
+  await expect(page.locator('#me-menu [data-me=settings]')).toBeVisible();
+  await expect(page.locator('#me-menu [data-me=admin]')).toHaveCount(0);
   await page.evaluate(() => { location.hash = '#card-index'; });
   await expect(page.locator('body')).toHaveAttribute('data-route', 'dashboard');
   await expect(page.locator('.ci-list')).toHaveCount(0);

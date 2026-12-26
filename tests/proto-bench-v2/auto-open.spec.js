@@ -1,6 +1,7 @@
 // Bench v2: the admin's auto opener (Gandalf, 14 Dec 2026). One Start / Stop button. Buys and opens through Store.buy /
 // Store.open, stops on one tap, stops by itself on Confetti / Wavey / Fuzzy and before the save gets too big; admin only.
 // Run: BENCH_PORT=5677 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs auto-open
+// Which foils stop it is his own pick (25 Dec 2026): js/app/auto-foils.js.
 // Who gets it online (the admin list): cloud/auto-open.spec.js.
 import { test, expect } from '@playwright/test';
 
@@ -74,7 +75,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await open(page);
       await page.screenshot({ path: info.outputPath('setup.png') });
       await button(page).click();
-      await expect(why(page)).toHaveText('Rare card!');
+      await expect(why(page)).toHaveText('Wavey!');
       await expect(button(page)).toHaveText('Start');
       await expect(page.locator('.ao-hit .ao-card').first()).toContainText('Wavey');
       await page.screenshot({ path: info.outputPath('rare.png') });
@@ -101,6 +102,41 @@ for (const [name, viewport, mobile] of SIZES) {
       const stopped = await me(page);
       await page.waitForTimeout(2000);
       expect(await me(page)).toEqual(stopped);
+    });
+
+    test('you pick the foils it stops on, also while it runs, and the pick is still there after a reload', async ({ page }, info) => {
+      await shop(page, true);
+      await finish(page, 'holo');
+      await open(page);
+      const foil = (f) => page.locator('[data-foil=' + f + ']');
+      const picked = () => page.locator('[data-foil][aria-pressed=true]').evaluateAll((l) => l.map((b) => b.dataset.foil));
+      await expect(page.locator('[data-foil]')).toHaveText(['Holo', 'Confetti', 'Wavey', 'Fuzzy']);
+      expect(await picked()).toEqual(['confetti', 'wavey', 'dubbel']);   // as it always was
+      await button(page).click();
+      await expect.poll(() => packs(page), { timeout: 15000 }).toBeGreaterThanOrEqual(10);   // a Holo does not stop it
+      await foil('holo').click();   // picked while it runs: the next Holo does
+      await expect(why(page)).toHaveText('Holo!');
+      await expect(page.locator('.ao-hit .ao-card').first()).toContainText('Holo');
+      await page.screenshot({ path: info.outputPath('foils.png') });
+
+      for (const f of ['holo', 'confetti', 'wavey']) await foil(f).click();
+      expect(await picked()).toEqual(['dubbel']);
+      await finish(page, 'wavey');
+      await expect(button(page)).toBeEnabled();
+      const n = await packs(page);
+      await button(page).click();
+      await expect.poll(() => packs(page), { timeout: 15000 }).toBeGreaterThanOrEqual(n + 10);   // Wavey no longer stops it
+      await expect(button(page)).toHaveText('Stop');
+      await button(page).click();
+
+      await foil('dubbel').click();
+      expect(await picked()).toEqual([]);   // none is allowed: it never stops for a foil
+      await foil('holo').click();
+      await page.reload();
+      await expect(page.locator('[data-foil]')).toHaveCount(4);
+      expect(await picked()).toEqual(['holo']);
+      expect(await page.evaluate(() => window.MosjesAutoRun.rare({ id: 'gym', finish: 'holo' }))).toBe(false);   // the players' Auto button keeps its own stops
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });
   });
 }

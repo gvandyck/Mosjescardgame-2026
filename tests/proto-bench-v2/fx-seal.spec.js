@@ -10,7 +10,7 @@ const GANDOE = 'gandoe-cloude-wizard';
 const report = (c, co, s, p) => ({ centering: c, corners: co, surface: s, print: p });
 const route = (page) => page.evaluate(() => window.Shell.current());
 const me = (page) => page.evaluate(() => window.MosjesSave.me());
-const slab = (page) => page.locator('#screen .reveal-stage .mslab');
+const slab = (page) => page.locator('#gr-pop .reveal-stage .mslab');
 
 test.use({ viewport: { width: 412, height: 915 } });
 
@@ -29,9 +29,9 @@ async function sealWith(page, { anim = 'normal', hold = true } = {}) {
   await sendAndReveal(page);
 }
 async function expectResult(page) {
-  await expect(page.locator('#screen .reveal-text h2')).toHaveText('Solid 8.');
-  await expect(page.locator('#screen .reveal-actions')).toBeVisible();
-  await expect(page.locator('#screen .mslab .num')).toHaveText('8');
+  await expect(page.locator('#gr-pop .reveal-text h2')).toHaveText('Solid 8.');
+  await expect(page.locator('#gr-pop .reveal-actions')).toBeVisible();
+  await expect(page.locator('#gr-pop .mslab .num')).toHaveText('8');
   expect((await moment(page)).busy).toBe(false);
 }
 
@@ -47,7 +47,7 @@ test('Seal & grade plays slide → snap → label → shine, then the result; th
   await expect(slab(page).locator('.sfx-lid')).toHaveCount(1);
   await expect(slab(page).locator('.sfx-shine-clip .sfx-shine')).toHaveCount(1);
   await expect(slab(page).locator('.num')).toHaveText('?');
-  await expect(page.locator('#screen .reveal-text h2')).toHaveText('Grading…');
+  await expect(page.locator('#gr-pop .reveal-text h2')).toHaveText('Grading…');
   // T-76-03: paid and saved with its grade before any animation.
   const p = await me(page);
   expect(p.coins).toBe(600);
@@ -69,7 +69,7 @@ test('Seal & grade plays slide → snap → label → shine, then the result; th
   expect((await moment(page)).stage).toBe('bar-1');   // 76-04: the grade reveal follows in the same moment (fx-grade.spec.js)
   await stepUntil(page, 'idle', 40);
   await expectResult(page);
-  await expect(page.locator('#screen .mslab.sfx-open, #screen .sfx-lid')).toHaveCount(0);
+  await expect(page.locator('#gr-pop .mslab.sfx-open, #gr-pop .sfx-lid')).toHaveCount(0);
   expect((await me(page)).slabs[0].grade).toBe(8);
   expect(errors).toEqual([]);
 });
@@ -78,18 +78,18 @@ test('A tap on the stage during the slide jumps straight to the result', async (
   const errors = await toPick(page);
   await sealWith(page);
   expect((await moment(page)).stage).toBe('slide');
-  await page.locator('#screen .reveal-text h2').click();
+  await page.locator('#gr-pop .reveal-text h2').click();
   await expectResult(page);
   expect(await moment(page)).toEqual({ kind: null, stage: 'idle', busy: false });
   expect((await me(page)).slabs).toHaveLength(1);
   expect(errors).toEqual([]);
 });
 
-test('Back to the vault mid-moment stops it without errors; the slab is kept', async ({ page }) => {
+test('× mid-moment stops it without errors; the slab is kept', async ({ page }) => {
   const errors = await toPick(page);
   await sealWith(page);
   await stepUntil(page, 'label');
-  await page.locator('#screen .app-back').click();
+  await page.locator('#gr-pop .gr-x').click();
   await expect.poll(() => route(page)).toBe('slabs');
   expect(await moment(page)).toEqual({ kind: null, stage: 'idle', busy: false });
   await expect(page.locator('#screen .slab-tile')).toHaveCount(1);
@@ -125,20 +125,20 @@ test('Reduced motion with Animations Normal: the result at once, no buzz', async
 test('Released hold: the moment plays on its own timers and lands on the result', async ({ page }) => {
   const errors = await toPick(page);
   await sealWith(page, { anim: 'fast', hold: false });
-  await expect(page.locator('#screen .reveal-text h2')).toHaveText('Solid 8.');
+  await expect(page.locator('#gr-pop .reveal-text h2')).toHaveText('Solid 8.');
   expect((await moment(page)).busy).toBe(false);
   expect(errors).toEqual([]);
 });
 
-// 76-06 page check: at ~395 px the waiting card (translateY(-70%)) covered the "Sealing" title; the stage now clips it under the bar.
-test('At 395 px the card waiting above the case never covers the top bar title', async ({ page }) => {
+// The waiting card (translateY(-70%)) is clipped at the edge of the pop-up's stage.
+test('At 395 px the card waiting above the case never covers the close button', async ({ page }) => {
   await page.setViewportSize({ width: 395, height: 800 });
   const errors = await toPick(page);
   await sealWith(page);
   expect((await moment(page)).stage).toBe('slide');
   await page.evaluate(() => document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0; }));   // the very first frame
   const covered = await page.evaluate(() => {
-    const h = document.querySelector('#screen .slab-bar h1').getBoundingClientRect();
+    const h = document.querySelector('#gr-pop .gr-x').getBoundingClientRect();
     const x = h.left + h.width / 2, y = h.top + h.height / 2;
     const top = document.elementFromPoint(x, y);
     return !!top && !!top.closest('.mslab');

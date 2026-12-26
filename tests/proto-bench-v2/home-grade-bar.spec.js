@@ -1,4 +1,4 @@
-// Home "Your showcase": the grading bar only shows when a card is ready to pick up (Gandalf, 24 Dec 2026). While cards are
+// Home, the showcase: no title, the slab in the middle (Gandalf, 25 Dec 2026), and the grading bar only shows when a card is ready to pick up (Gandalf, 24 Dec 2026). While cards are
 // still at the grader there is no bar over the showcase slab.
 import { test, expect } from '@playwright/test';
 
@@ -22,6 +22,12 @@ async function home(page, ready) {
   await expect(page.locator('#screen .hm-show [data-peek]')).toBeVisible();
 }
 
+/* How far the slab's middle is from the middle of its panel. */
+async function middle(page) {
+  const show = await page.locator('#screen .hm-show').boundingBox(), slab = await page.locator('#screen .hm-show .mslab').boundingBox();
+  return { x: slab.x + slab.width / 2 - (show.x + show.width / 2), y: slab.y + slab.height / 2 - (show.y + show.height / 2) };
+}
+
 for (const [name, vp] of SIZES) {
   test(`${name}: no grading bar on the showcase while cards are still at the grader`, async ({ page }) => {
     await page.setViewportSize(vp);
@@ -37,12 +43,23 @@ for (const [name, vp] of SIZES) {
     if (SHOTS) await page.locator('#screen .hm-show').screenshot({ path: SHOTS + `/grade-ready-${name}.png` });
   });
 
-  test(`${name}: the bar stands clear of the slab and the title`, async ({ page }) => {
+  test(`${name}: no title in the showcase, and the slab is in the middle of it`, async ({ page }) => {
+    await page.setViewportSize(vp);
+    await home(page, 0);
+    await expect(page.locator('#screen .hm-show h2')).toHaveCount(0);
+    const off = await middle(page);
+    if (SHOTS) await page.locator('#screen .hm-show').screenshot({ path: SHOTS + `/showcase-${name}.png` });
+    expect(Math.abs(off.x), 'px beside the middle').toBeLessThanOrEqual(1.5);
+    expect(Math.abs(off.y), 'px above or below the middle').toBeLessThanOrEqual(1.5);
+  });
+
+  test(`${name}: with the bar, the slab is in the middle of the room above it`, async ({ page }) => {
     await page.setViewportSize(vp);
     await home(page, 1);
-    const box = (sel) => page.locator('#screen .hm-show ' + sel).boundingBox();
-    const title = await box('.hm-card-title'), slab = await box('.hm-slab'), bar = await box('.hm-grade-bar');
-    expect(bar.y - (slab.y + slab.height), 'room between the slab and the bar').toBeGreaterThanOrEqual(12);
-    expect(slab.y - (title.y + title.height), 'room between the title and the slab').toBeGreaterThanOrEqual(8);
+    const box = (sel) => page.locator('#screen ' + sel).boundingBox();
+    const show = await box('.hm-show'), slab = await box('.hm-show .mslab'), bar = await box('.hm-show .hm-grade-bar');
+    const above = slab.y - show.y, below = bar.y - (slab.y + slab.height);
+    expect(below, 'room between the slab and the bar').toBeGreaterThanOrEqual(12);
+    expect(Math.abs(above - below), 'the same room above and below').toBeLessThanOrEqual(3);
   });
 }

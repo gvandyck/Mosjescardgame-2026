@@ -1,0 +1,72 @@
+/* Bench v2: the grade pop-up over the Slab Vault (js/app/grade-result.js, js/app/grade-next.js), 26 Dec 2026. Side by side on
+   desktop, stacked on a phone. Glass: the --ui-gloss tokens, as the battle pop-ups. No border, no glow behind the slab. The
+   fade is on the panel and on the dark layer, never on .gr-pop itself: a fading parent switches the blur off (24 Dec). */
+.gr-pop { --reveal-w: min(216px, 56vw, 26dvh); --gr-card: min(120px, calc((100vw - 84px) / 3)); position: fixed; inset: 0; z-index: 49; display: grid; place-items: center; padding: 12px; color: var(--ui-text); overscroll-behavior: contain; }
+.gr-pop::before { content: ""; position: absolute; inset: 0; background: var(--ui-scrim); pointer-events: none; animation: gr-in .2s ease-out backwards; }
+.gr-panel { position: relative; box-sizing: border-box; width: 100%; max-width: 440px; max-height: calc(100dvh - 24px); overflow: hidden auto; overscroll-behavior: contain; padding: 20px 16px 16px; border-radius: 24px;
+  background: var(--ui-gloss); backdrop-filter: var(--ui-gloss-blur); -webkit-backdrop-filter: var(--ui-gloss-blur); box-shadow: var(--ui-gloss-edge), 0 30px 80px rgba(0,0,0,.55); animation: gr-in .2s ease-out backwards; }
+.gr-panel:focus { outline: 0; }
+@keyframes gr-in { from { opacity: 0; } }
+.gr-panel h2 { margin: 0; font: 800 28px/1.1 var(--font-head); text-wrap: balance; overflow-wrap: anywhere; }
+.gr-panel p { margin: 0; color: var(--ui-support); font-size: 15px; line-height: 1.45; }
+.gr-panel .btn:not(.primary), .gr-panel .x-close { background: var(--ui-gloss-in); }
+.gr-panel .btn:disabled { opacity: .45; }
+.gr-panel .gr-x { position: absolute; top: 12px; right: 12px; z-index: 2; }
+@media (hover: hover) { .gr-panel .btn:not(.primary):not(:disabled):hover, .gr-panel .x-close:hover { background: rgba(255,255,255,.2); } }
+
+/* The result */
+.gr-result { display: flex; flex-direction: column; gap: 16px; }
+.gr-pop .reveal-stage { position: relative; display: flex; justify-content: center; }
+.gr-pop .reveal-stage:has(.mslab.sfx-open) { overflow: clip; overflow-clip-margin: 14px; }
+.gr-side { display: flex; flex-direction: column; gap: 16px; min-height: 340px; }
+.gr-pop .reveal-text { display: flex; flex-direction: column; gap: 6px; text-align: center; }
+.gr-pop .gbars { width: 100%; padding: 14px 16px; gap: 9px; border: 0; border-radius: 16px; background: var(--ui-gloss-in); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.gr-pop .gbar { grid-template-columns: 5.4em 1fr 1.8em; padding: 0; gap: 14px; font-size: 15px; }
+.gr-pop .gbar::after { content: none; }
+.gr-pop .gbar .gname { font: 600 15px/1.2 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--ui-text); }
+.gr-pop .gbar .gtrack { height: 7px; background: rgba(255,255,255,.18); }
+.gr-pop .gbar .gscore { font-size: 17px; }
+.gr-pop .reveal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+.gr-pop .reveal-actions .btn { padding-inline: 8px; white-space: nowrap; }
+.gr-pop .reveal-actions:not(.two) .btn.primary, .gr-pop .reveal-actions .btn:last-child:nth-child(2):not(.primary) { grid-column: 1 / -1; }
+
+/* Slab another */
+.gr-pick { display: flex; flex-direction: column; gap: 14px; }
+.gr-pick h2 { min-height: 40px; padding-right: 56px; font-size: 24px; display: flex; align-items: center; }
+.gr-cards { flex: 0 1 auto; min-height: 150px; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; gap: 12px 10px; padding: 6px 4px; scrollbar-width: thin; }
+.gr-card { all: unset; box-sizing: border-box; position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; border-radius: 10px; transition: transform .15s, opacity .15s; }
+.gr-cards.has .gr-card:not(.on) { opacity: .45; }
+.gr-card.on { transform: translateY(-3px); }
+.gr-card:focus-visible { outline: 3px solid var(--btn-focus); outline-offset: 2px; }
+.gr-foot { flex: none; display: flex; flex-direction: column; gap: 10px; }
+.gr-foot .cond-copies { max-height: 92px; overflow-y: auto; }
+.gr-send { display: grid; gap: 8px; }
+.gr-send .btn { width: 100%; }
+
+@media (max-height: 700px) and (max-width: 899px) {   /* a short phone: the slab gives up the room, the buttons stay in sight */
+  .gr-pop { --reveal-w: min(216px, 19dvh); }
+  .gr-result, .gr-side { gap: 11px; }
+  .gr-side { min-height: 300px; }
+  .gr-pop .gbars { padding: 10px 14px; gap: 6px; }
+}
+@media (max-width: 400px) { .gr-send .btn { font-size: 15px; padding-inline: 8px; } }
+@media (min-width: 900px) {
+  .gr-pop { --reveal-w: min(340px, 42dvh); --gr-card: 146px; }
+  .gr-panel { max-width: 900px; padding: 36px; border-radius: 28px; }
+  .gr-panel h2 { font-size: 44px; }
+  .gr-panel p { font-size: 17px; }
+  .gr-panel .gr-x { top: 16px; right: 16px; }
+  .gr-result { display: grid; grid-template-columns: var(--reveal-w) minmax(0, 1fr); gap: 40px; align-items: center; }
+  .gr-side { gap: 26px; min-height: 0; justify-content: center; }
+  .gr-pop .reveal-text { text-align: left; gap: 8px; padding-right: 40px; }
+  .gr-pop .gbars { padding: 18px 20px; gap: 13px; border-radius: 18px; }
+  .gr-pop .reveal-actions { gap: 10px; margin-top: 0; }
+  .gr-pop .reveal-actions.wait { min-height: 122px; }
+  .gr-pop .reveal-actions .btn { min-height: 56px; font-size: 18px; }
+  .gr-pick { gap: 20px; }
+  .gr-pick h2 { font-size: 32px; }
+  .gr-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; max-height: 500px; }
+  .gr-send { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .gr-panel, .gr-pop::before { animation: none; } .gr-card { transition: none; } }
+html[data-anim=off] .gr-panel, html[data-anim=off] .gr-pop::before { animation: none; }

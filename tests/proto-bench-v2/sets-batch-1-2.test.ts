@@ -92,12 +92,12 @@ describe('Batch 2', () => {
   });
   it('Lucky Cóin: a Jeffrey’s attack dice: roll 1 again; not for anyone else', () => {
     let s = board({ active: mos('jeffrey-silent-gambler', ['C', 'C']), hand: ['lucky-coin'] }, { active: mos('ronald-dr-phill-osoof') });
-    s = withDice([1], () => attack(s, 1));
+    s = withDice([1], () => E.apply(attack(s, 1), { type: 'double', roll: true }));   // Dubbel of Niks asks first (25 Dec)
     expect(s.queue[0]).toMatchObject({ type: 'react', kind: 'ownDice', player: 0, options: ['lucky-coin'] });
     s = respond(s, 'lucky-coin');
     expect(s.queue[0]).toMatchObject({ type: 'reroll', src: 'lucky-coin' });
     s = withDice([6], () => E.apply(s, { type: 'reroll', die: 0 }));
-    expect(s.players[1].active.energy).toEqual([]);
+    expect(s.queue[0]).toMatchObject({ type: 'double' });   // saved: 60 now, and one more roll if you like
     expect(log(s)).toMatch(/Lucky Cóin rolls the 1 again: 6/);
     const g = board({ active: mos('gandoe-cloude-wizard', ['D', 'D', 'D']), hand: ['lucky-coin'] }, { active: JEFF() });
     const g2 = withDice([1, 1, 1], () => attack(g, 1));
@@ -107,7 +107,7 @@ describe('Batch 2', () => {
     const place = { place: { uid: 'pl', id: 'silverstone', owner: 1 } };
     const calc = (id: string, en: string[]) => { const s = board({ active: mos(id, en) }, { active: JEFF() }, place); return E.calcAttack(s, s.players[0].active, s.players[1].active, 0).total; };
     expect(calc('gandoe-destroyer', ['P'])).toBe(50);
-    expect(calc('parkour-west', ['P'])).toBe(40);
+    expect(calc('parkour-west', ['P', 'P'])).toBe(60);
     expect(calc('cless-grinder', ['D'])).toBe(50);   // Grinden 20 (20 Dec: was 30) + 30
     expect(calc('azn-cless-wild-card', ['P'])).toBe(50);
     expect(calc('jeffrey-strongman', ['P'])).toBe(20);

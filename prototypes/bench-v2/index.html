@@ -50,6 +50,7 @@
 <link rel="stylesheet" href="css/screens/profile.css">
 <link rel="stylesheet" href="css/drag-list.css">
 <link rel="stylesheet" href="css/screens/showcase.css">
+<link rel="stylesheet" href="css/screens/case-styles.css">
 <link rel="stylesheet" href="css/rent-card.css">
 <link rel="stylesheet" href="css/screens/level.css">
 <link rel="stylesheet" href="css/pics.css">
@@ -81,6 +82,7 @@
 <link rel="stylesheet" href="css/fx-hit.css">
 <link rel="stylesheet" href="css/fx-ko.css">
 <link rel="stylesheet" href="css/fx-pile.css">
+<link rel="stylesheet" href="css/fx-draw.css">
 <link rel="stylesheet" href="css/fx-vs.css">
 <link rel="stylesheet" href="css/fx-end.css">
 <link rel="stylesheet" href="css/fx-screen.css">
@@ -96,6 +98,8 @@
 <link rel="stylesheet" href="css/fx-box.css">
 <link rel="stylesheet" href="css/card-zoom.css">
 <link rel="stylesheet" href="css/borderless.css">
+<link rel="stylesheet" href="css/grade-result.css">
+<link rel="stylesheet" href="css/gift-pop.css">
 <link rel="stylesheet" href="css/screens/battle-panels.css">
 <link rel="stylesheet" href="css/battle-desk.css">
 <link rel="stylesheet" href="css/battle-piles.css">
@@ -144,9 +148,11 @@
 <script src="js/engine/sets-piecies.js"></script>
 <script src="js/engine/sets-abilities.js"></script>
 <script src="js/engine/mosje-abilities.js"></script>
+<script src="js/engine/bank-abilities.js"></script>
 <script src="js/engine/effects.js"></script>
 <script src="js/bot-value.js"></script>
 <script src="js/bot-boosts.js"></script>
+<script src="js/bot-bank.js"></script>
 <script src="js/bot-tools.js"></script>
 <script src="js/bot.js"></script>
 <script src="js/bot-answers.js"></script>
@@ -168,6 +174,7 @@
 <script src="js/ui/fx-hit.js"></script>
 <script src="js/ui/fx-ko.js"></script>
 <script src="js/ui/fx-pile.js"></script>
+<script src="js/ui/fx-draw.js"></script>
 <script src="js/ui/fx-stand.js"></script>
 <script src="js/ui/fx-heal.js"></script>
 <script src="js/ui/fx-vs.js"></script>
@@ -199,6 +206,7 @@
 <script src="js/ui/dice-help.js"></script>
 <script src="js/ui/prompts.js"></script>
 <script src="js/ui/reroll-sheet.js"></script>
+<script src="js/ui/double-sheet.js"></script>
 <script src="js/ui/screens.js"></script>
 <script src="js/ui/debug.js"></script>
 <script src="js/ui/log-copy.js"></script>
@@ -227,14 +235,14 @@
 <script src="js/app/copies.js"></script>
 <script src="js/app/packs-opened.js"></script>
 <script src="js/app/win-record.js"></script>
-<script src="js/app/gifts.js"></script>
+<script src="js/app/gifts.js"></script><script src="js/app/gift-pop.js"></script>
 <script src="js/app/wear.js"></script>
 <script src="js/app/deck.js"></script>
 <script src="js/app/deck-finishes.js"></script>
 <script src="js/app/app-nav.js"></script>
 <script src="js/app/router.js"></script>
 <script src="js/app/app-head.js"></script>
-<script src="js/app/me-friends.js"></script><script src="js/app/me-settings.js"></script><script src="js/app/me-menu.js"></script>
+<script src="js/app/me-friends.js"></script><script src="js/app/me-settings.js"></script><script src="js/app/me-admin.js"></script><script src="js/app/me-menu.js"></script>
 <script src="js/app/usage-watch.js"></script>
 <script src="js/app/coffee.js"></script>
 <script src="js/app/spliff.js"></script>
@@ -311,6 +319,7 @@
 <script src="js/app/pics.js"></script>
 <script src="js/app/rent-card.js"></script>
 <script src="js/app/drag-list.js"></script>
+<script src="js/app/case-styles.js"></script>
 <script src="js/app/case-ui.js"></script>
 <script src="js/app/trophy-art.js"></script>
 <script src="js/app/trophy-ui.js"></script>
@@ -340,7 +349,7 @@
 <script src="js/app/foil-shimmer.js"></script>
 <script src="js/app/auto-speed.js"></script><script src="js/app/auto-speed-ui.js"></script><script src="js/app/pack-auto.js"></script><script src="js/app/packs.js"></script>
 <script src="js/app/pack-keys.js"></script>
-<script src="js/app/auto-run.js"></script><script src="js/app/auto-open.js"></script>
+<script src="js/app/auto-run.js"></script><script src="js/app/auto-foils.js"></script><script src="js/app/auto-open.js"></script>
 <script src="js/app/sell-raw.js"></script>
 <script src="js/app/sell-run.js"></script><script src="js/app/pack-sell.js"></script>
 <script src="js/app/sell-pick.js"></script>
@@ -353,6 +362,7 @@
 <script src="js/app/copy-list.js"></script>
 <script src="js/app/ticket-store.js"></script>
 <script src="js/app/fast-tickets.js"></script>
+<script src="js/app/grade-next.js"></script><script src="js/app/grade-result.js"></script>
 <script src="js/app/slabs.js"></script>
 <script src="js/app/vault-filter.js"></script>
 <script src="js/app/vault-pick.js"></script>
@@ -364,7 +374,7 @@
 <script src="js/app/obby-name.js"></script><script src="js/app/slab-extras.js"></script>
 <script src="js/app/comet-look.js"></script><script src="js/app/comet-store.js"></script><script src="js/app/comets.js"></script><script src="js/app/comets-ui.js"></script>
 <script src="js/app/studio.js"></script><script src="js/app/gold-shine.js"></script>
-<script src="js/app/signing.js"></script><script src="js/app/hand-name.js"></script><script src="js/app/autograph.js"></script>
+<script src="js/app/signing.js"></script><script src="js/app/hand-name.js"></script><script src="js/app/hand-fonts.js"></script><script src="js/app/nib.js"></script><script src="js/app/sign-layout.js"></script><script src="js/app/autograph.js"></script>
 <script src="js/app/ruil.js"></script>
 <script src="js/app/cond-zoom.js"></script>
 <script src="js/app/grade-pop.js"></script>
@@ -435,7 +445,7 @@
 <script src="js/app/pop-ui.js"></script>
 <script src="js/app/market-dev.js"></script>
 <script src="js/app/swap-coins.js"></script><script src="js/app/swap-worth.js"></script><script src="js/app/swap-screen.js"></script><script src="js/app/swap-pick.js"></script><script src="js/app/swap-counter-ui.js"></script>
-<script src="js/app/trader.js"></script><script src="js/app/trader-pick.js"></script><script src="js/app/trader-sign.js"></script><script src="js/app/trader-banner.js"></script>
+<script src="js/app/trader.js"></script><script src="js/app/trader-pick.js"></script><script src="js/app/sign-form.js"></script><script src="js/app/sign-shelf.js"></script><script src="js/app/trader-sign.js"></script><script src="js/app/trader-banner.js"></script>
 <script src="js/app/ledger-share.js"></script>
 <script src="js/app/coin-dev.js"></script>
 <script src="js/app/push.js"></script>

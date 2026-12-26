@@ -62,6 +62,7 @@
     if (m.cantRetreatOn >= s.turn) out.push(fact('Can’t retreat during this turn', 'Ongevraagd Advies'));
     if (m.shieldOn >= s.turn) out.push(fact('No damage from attacks ' + (m.shieldOn === s.turn ? 'this turn' : 'during the next turn'), 'Over Alle Daken'));
     if (m.chillOn >= s.turn) out.push(fact('Takes ' + E.chillCut(m) + ' less damage from attacks ' + (m.chillOn === s.turn ? 'this turn' : 'next turn'), 'Laat me chillen!'));
+    if (m.restOn > s.turn) out.push(fact('Can’t use Pakje Openen during your next turn'));
     if (m.hyperOn === s.turn && m.extraAttack) out.push(fact('May attack twice this turn', 'Energy drink'));
     if (m.crashOn >= s.turn) out.push(fact('Can’t attack ' + (m.crashOn === s.turn ? 'this turn' : 'during its next turn'), 'Redbouleh sugar crash'));
     if (m.tiredOn >= s.turn) out.push(fact('Can’t attack ' + (m.tiredOn === s.turn ? 'this turn' : 'during its next turn'), 'Tikker'));
@@ -72,6 +73,8 @@
     if (mine && mine.dosisOn === s.turn && mine.active === m) out.push(fact('Every die of its next attack roll counts as a 6', 'Dubbele Dosis'));
     if (m.lock && m.lock.turn >= s.turn) out.push(fact('Can’t use ' + m.lock.name + (m.lock.turn === s.turn ? ' this turn' : ' during its next turn'), m.lock.from || m.lock.name));
     if (m.movedUp && d.id === 'youri-speedrunner' && s.current === p) out.push(fact('Moved up this turn: World Record Run +30'));
+    const guard = !E.placeIs(s, 'zo-is-natuur') && side && E.bankSafe(s, m, E.other(side.p));
+    if (guard) out.push(fact('No damage can be put on it by the other player', guard));
     if (s.place) {
       const pl = s.players[p], onBench = pl.bench.indexOf(m) >= 0;
       if (TYPE_PLACE[s.place.id] === d.type) out.push(fact('Attacks do +' + E.TYPE_PLACE_N, E.nm(s.place)));

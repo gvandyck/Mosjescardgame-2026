@@ -39,18 +39,6 @@ describe('Cless, The Teacher', () => {
   });
 });
 
-describe('Martin, Señor West', () => {
-  it('¡Olé! 20, and the Defending Mosje can’t attack during their next turn (retreating ends it)', () => {
-    const s = attack(board({ active: mos('martin-senor-west', ['P', 'P', 'P']) }, { active: mos('jeffrey-strongman', ['P']), bench: [mos('youri-speedrunner', ['D'])] }), 0);
-    expect(s.players[1].active.damage).toBe(20);
-    expect(s.current).toBe(1);
-    expect(E.attackInfo(s, 1).every((x: any) => !x.ok && /Olé/.test(x.reason))).toBe(true);
-    s.players[1].active.energy.push({ uid: 'r1', id: 'energy-physical' });
-    const r = E.apply(s, { type: 'retreat', target: s.players[1].bench[0].uid, pay: [s.players[1].active.energy[0].uid, 'r1'] });
-    expect(r.players[1].bench[0].oleOn).toBe(-1);
-  });
-});
-
 describe('FPS West', () => {
   it('+30 while a Coert is in play (19 Dec 2026, was +10); Flank 20 + 20 on de Bank; Rush A 60', () => {
     const s = board({ active: mos('fps-west', ['D', 'D', 'D']) }, { active: JEFF(), bench: [mos('youri-speedrunner')] });
@@ -88,34 +76,5 @@ describe('Jisca, The Maestro', () => {
     expect(s.players[0].piecesPlayed).toBe(1);
     s = E.apply(s, { type: 'endTurn' });
     expect(s.players[1].piecesPlayed).toBe(0);
-  });
-});
-
-describe('Coert, KasteLuck', () => {
-  it('Lucky Pull: a Mosje or Special Energy on top may go into the hand; anything else stays', () => {
-    let s = board({ active: mos('coert-kasteluck'), deck: ['youri-speedrunner', 'gym'] }, { active: JEFF() });
-    const ab = E.abilities(s, 0).find((a: any) => a.key === 'lucky-pull');
-    s = E.apply(s, { type: 'ability', uid: ab.uid, key: 'lucky-pull' });
-    expect(s.queue[0]).toMatchObject({ kind: 'luckypull', optional: true });
-    s = choose(s, s.queue[0].options[0]);
-    expect(s.players[0].hand.map((c: any) => c.id)).toEqual(['youri-speedrunner']);
-    let t = board({ active: mos('coert-kasteluck'), deck: ['gym'] }, { active: JEFF() });
-    t = E.apply(t, { type: 'ability', uid: t.players[0].active.uid, key: 'lucky-pull' });
-    expect(t.queue[0].options).toEqual([]);
-    t = choose(t, null);
-    expect(t.players[0].deck.map((c: any) => c.id)).toEqual(['gym']);
-  });
-});
-
-describe('The bot uses the new Mosjes', () => {
-  it('presses Lucky Pull and takes the card', () => {
-    let s = board({ active: mos('coert-kasteluck'), deck: ['youri-speedrunner', 'gym'] }, { active: JEFF() });
-    s.turn = 1;   // no attack yet: it looks for something else to do
-    let a = B.next(s, 0);
-    for (let i = 0; i < 4 && !(a.type === 'ability'); i++) { s = E.apply(s, a); a = B.next(s, 0); }
-    expect(a).toMatchObject({ type: 'ability', key: 'lucky-pull' });
-    s = E.apply(s, a);
-    s = E.apply(s, B.next(s, 0));
-    expect(s.players[0].hand.some((c: any) => c.id === 'youri-speedrunner')).toBe(true);
   });
 });

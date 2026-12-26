@@ -8,3 +8,9 @@ export async function menuButton(page, part, name) {
   await openSettings(page, part);
   await page.locator('#me-menu').getByRole('button', { name, exact: true }).click();
 }
+/* Admin (js/app/me-admin.js, owner only): open it, and one of its rows. */
+export async function openAdmin(page, name) {
+  await page.locator('[data-me-menu]:visible').first().click();
+  await page.locator('#me-menu [data-me=admin]').click();
+  if (name) await page.locator('#me-menu').getByText(name, { exact: true }).click();
+}

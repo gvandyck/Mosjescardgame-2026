@@ -21,8 +21,8 @@ describe('Batch 3', () => {
     expect(big(board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('alyssa-bulldozer') }, at('obby-keuken')))).toBe(60);
   });
   it('De Daken: attacks by a West do +30 (18 Dec: was +10)', () => {
-    const s = board({ active: mos('parkour-west', ['P']) }, { active: JEFF() }, at('de-daken'));
-    expect(dmg(s)).toBe(40);
+    const s = board({ active: mos('parkour-west', ['P', 'P']) }, { active: JEFF() }, at('de-daken'));
+    expect(dmg(s)).toBe(60);
     expect(dmg(board({ active: mos('gandoe-destroyer', ['P']) }, { active: JEFF() }, at('de-daken')))).toBe(20);
   });
   it('Racestuur: a West’s attacks do +30 (18 Dec: was +10)', () => {
@@ -79,14 +79,6 @@ describe('Batch 4', () => {
     expect(s.players[0].deck.map((c: any) => c.id)).toEqual(['energy-physical', 'koksmes', 'gym']);
     expect(E.abilities(s, 0).find((a: any) => a.key === 'homeschool').ok).toBe(false);
   });
-  it('Tezloezoe: once per turn, a Basic Energy from the discard pile onto the Coert', () => {
-    let s = board({ active: mos('fps-coert', [], 0, ['tezloezoe']), discard: ['gym', 'energy-digital'] }, { active: JEFF() });
-    const ab = E.abilities(s, 0).find((a: any) => a.key === 'tezloezoe');
-    s = E.apply(s, { type: 'ability', uid: ab.uid, key: 'tezloezoe' });
-    expect(s.players[0].active.energy.map((e: any) => e.id)).toEqual(['energy-digital']);
-    expect(s.players[0].attached).toBe(false);   // not your Energy of the turn
-    expect(E.abilities(s, 0).find((a: any) => a.key === 'tezloezoe').ok).toBe(false);
-  });
   it('Toploader: your opponent’s Piecies can’t put damage on that Coert; your own still can, and attacks still hit', () => {
     // 20 Dec 2026: Straffoe no longer hurts the opponent (Doorroken); Kleine Taks and Te Hard Gaan test the same rule.
     let s = board({ active: JEFF(), hand: ['kleine-taks'] }, { active: mos('coert-kasteluck', [], 0, ['toploader']), bench: [mos('flightsim-coert', [], 0, ['toploader'])] });
@@ -104,11 +96,6 @@ describe('Batch 4', () => {
     let t = board({ active: mos('ming-natural', ['C']), hand: ['mings-daggoe'] }, { active: JEFF() }, at('pre-order-market'));
     t = play(t, 'mings-daggoe', { target: t.players[0].active.uid });
     expect(t.players[0].hand).toHaveLength(0);
-  });
-  it('Boosterpekkie: draw 1, then a 5–6 draws 1 more', () => {
-    const go = (d: number) => { const s = board({ active: mos('coert-tech-savant'), hand: ['boosterpackkie'] }, { active: JEFF() }); return withDice([d], () => play(s, 'boosterpackkie')).players[0].hand.length; };
-    expect(go(5)).toBe(2);
-    expect(go(4)).toBe(1);
   });
   it('Señor West’s Sombrero: a West takes 30 less damage from attacks (18 Dec: was 10)', () => {
     const s = board({ active: mos('jeffrey-strongman', ['P', 'P', 'P']) }, { active: mos('parkour-west', [], 0, ['senor-wests-sombrero']) });

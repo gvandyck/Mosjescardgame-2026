@@ -68,6 +68,7 @@ async function perform(page, a, forceReact) {
       if (use) await payIfAsked(page, pay);
       return;
     }
+    case 'double': return layer.locator(a.roll ? '[data-do=roll]' : '[data-do=stop]').click();
     case 'reroll': return layer.locator(a.die === null ? '[data-do=keep]' : '[data-do=die][data-i="' + a.die + '"]').click();
     case 'choose': return layer.locator(a.uid ? '[data-do=pick][data-uid="' + a.uid + '"]' : '[data-do=none]').click();
     case 'attach': case 'bench': case 'place': case 'play': {

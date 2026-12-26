@@ -35,7 +35,12 @@ const SQUARES = {
   'mat-star-valley': [1085, 0, 816],
   'mat-woonkamer': [1172, 0, 816],
   'mat-youri': [1435, 168, 438],
-  'mat-zandvoort': [1750, 0, 816]
+  'mat-zandvoort': [1750, 0, 816],
+  'mat-nebula': [500, 0, 816],
+  'mat-milky-way': [560, 116, 700],
+  'mat-galaxy': [1490, 0, 760],
+  'mat-water': [860, 60, 700],
+  'mat-fire': [1000, 116, 700]
 };
 
 async function main() {

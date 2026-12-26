@@ -56,7 +56,12 @@
     'mat-terras-aad': 'assets/mat-art/mat-terras-aad.webp',
     'mat-woonkamer': 'assets/mat-art/mat-woonkamer.webp',
     'mat-youri': 'assets/mat-art/mat-youri.webp',
-    'mat-zandvoort': 'assets/mat-art/mat-zandvoort.webp'
+    'mat-zandvoort': 'assets/mat-art/mat-zandvoort.webp',
+    'mat-nebula': 'assets/mat-art/mat-nebula.webp',
+    'mat-milky-way': 'assets/mat-art/mat-milky-way.webp',
+    'mat-galaxy': 'assets/mat-art/mat-galaxy.webp',
+    'mat-water': 'assets/mat-art/mat-water.webp',
+    'mat-fire': 'assets/mat-art/mat-fire.webp'
   };
   let friends = {}, loadedAt = 0, loading = false;
 
@@ -68,12 +73,13 @@
     if (!x) return null;
     if (x.kind === 'pic') return x.drop ? null : 'img/pics/' + x.id.slice(4) + '.webp';
     if (x.kind === 'banner') return art(x.mat);
+    if (x.kind === 'case') return 'img/case/' + x.id + '.webp';   // tools/make-case-pictures.cjs
     if (x.kind !== 'mat') return null;
     return matReady(x.id) ? ((global.UI && global.UI.ART_BASE) || '../../') + (MAT_ART[x.id] || 'assets/mat-art/' + x.id + '.webp') : null;
   }
   /* Mats whose art file is in assets/mat-art/ (merged from feature/mats-and-levels; tools/make-mat-art.cjs). A mat is ready
      if it is in MAT_ART above or in this list. Level rewards wait for a ready mat (js/app/level-reward.js). */
-  const MAT_READY = ['mat-daken', 'mat-zandvoort', 'mat-punto-banco', 'mat-natuur', 'mat-keuken', 'mat-youri', 'mat-gym', 'mat-cockpit', 'mat-silverstone', 'mat-arcade', 'mat-woonkamer', 'mat-podium', 'mat-bank', 'mat-roots', 'mat-glowing-sea', 'mat-burning-sky', 'mat-crystals', 'mat-snow-valley', 'mat-star-valley', 'mat-fire-swirl', 'mat-red-tree', 'mat-manta-sea', 'mat-lightning', 'mat-red-skyline', 'mat-night-wave', 'mat-dragon-waves', 'mat-leaf-dragon', 'mat-overgrown-city'];
+  const MAT_READY = ['mat-daken', 'mat-zandvoort', 'mat-punto-banco', 'mat-natuur', 'mat-keuken', 'mat-youri', 'mat-gym', 'mat-cockpit', 'mat-silverstone', 'mat-arcade', 'mat-woonkamer', 'mat-podium', 'mat-bank', 'mat-roots', 'mat-glowing-sea', 'mat-burning-sky', 'mat-crystals', 'mat-snow-valley', 'mat-star-valley', 'mat-fire-swirl', 'mat-red-tree', 'mat-manta-sea', 'mat-lightning', 'mat-red-skyline', 'mat-night-wave', 'mat-dragon-waves', 'mat-leaf-dragon', 'mat-overgrown-city', 'mat-nebula', 'mat-milky-way', 'mat-galaxy', 'mat-water', 'mat-fire'];
   function matReady(id) { id = String(id); return !!MAT_ART[id] || MAT_READY.indexOf(id) >= 0; }
   const url = (path) => encodeURI(path);
 

@@ -111,11 +111,11 @@ const PAGES = [
     await page.locator('#screen [data-pick="' + GANDOE + '"]').click();
     await page.evaluate(() => window.__bench.anim('off'));
     await sendAndReveal(page);
-    await expect(page.locator('#screen .gbars.final')).toHaveCount(1);
-    await expect(page.locator('#screen [data-do=view]')).toBeVisible();
+    await expect(page.locator('#gr-pop .gbars.final')).toHaveCount(1);
+    await expect(page.locator('#gr-pop [data-do=view]')).toBeVisible();
     return errors;
   }],
-  // The same 10 with Animations Normal, moment skipped: the 400-560 px burst spins behind the slab (76-06 fix: no sideways scroll).
+  // The same 10 with Animations Normal, moment skipped.
   ['slab-result-10-spin', async (page) => {
     const errors = await seededShell(page, { coins: 1000, collection: { [GANDOE]: 1 }, copies: { [GANDOE]: [{ finish: 'confetti', scores: report(10, 10, 10, 10) }] } });
     await page.goto(URL + '#slabs-grade');
@@ -124,8 +124,7 @@ const PAGES = [
     await page.evaluate(() => window.__bench.anim('normal'));
     await sendAndReveal(page);
     await page.evaluate(() => window.MomentFx.skip());
-    await expect(page.locator('#screen .reveal-stage.ten .burst')).toHaveCount(1);
-    await page.evaluate(() => { const b = document.querySelector('#screen .reveal-stage.ten .burst'); b.style.animation = 'none'; b.style.transform = 'rotate(45deg)'; });
+    await expect(page.locator('#gr-pop .reveal-stage.ten')).toHaveCount(1);
     return errors;
   }],
   ['battle', async (page) => {

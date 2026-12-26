@@ -144,8 +144,8 @@ test.describe('slabs at 1920×1080', () => {
     await page.goto(URL + '#slabs-grade');
     await page.locator('#screen [data-card="binti-sharp-tongue"], #screen [data-pick="binti-sharp-tongue"]').first().click().catch(() => {});
     await page.locator('#screen [data-do=seal]').click(); await page.evaluate(() => window.MosjesSlabs.rush()); await page.locator('#screen [data-reveal]').first().click();   // grading takes a day: bring it back, reveal
-    await expect(page.locator('#screen [data-do=view]')).toBeVisible({ timeout: 8000 });
-    const host = page.locator('#screen .reveal-stage .holo-host');
+    await expect(page.locator('#gr-pop [data-do=view]')).toBeVisible({ timeout: 8000 });
+    const host = page.locator('#gr-pop .reveal-stage .holo-host');
     await expect(host).toHaveCount(1);
     await expect(host.locator('.mslab > .hl-glare.hl-case')).toHaveCount(1);
     await expect(host.locator('.mc .hl-glare')).toHaveCount(0);   // the glare is on the case, not the card

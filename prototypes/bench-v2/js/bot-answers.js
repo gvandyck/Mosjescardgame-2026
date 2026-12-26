@@ -1,4 +1,4 @@
-/* Bench v2 bot: answers to questions in the queue (choose Active, promote, Snelle, DJ's reroll, choices).
+/* Bench v2 bot: answers to questions in the queue (choose Active, promote, Snelle, DJ's reroll, double or nothing, choices).
    MosjesBot.answer(state, p) → an action, or null when the head of the queue isn't for p. */
 (function (B, E) {
   'use strict';
@@ -49,7 +49,7 @@
     'koksmes', 'dumbbells', 'bowie-stormey', 'viannapoes', 'katten-vogels', 'mings-daggoe', 'tony', 'slecht-gezet', 'yoke-pedals', 'firewall', 'boxing-gloves', 'malibu-cola', 'sleutelpuntje', 'dikke-taks', 'warm-kannetje-melk',
     'draaitafels', 'rugbybal', 'jeffreys-plates', 'racestuur', 'chestpress', 'toploader', 'senor-wests-sombrero', 'roast-boekje', 'minimap'];
   /* Dubbele Temmings: worth doubling these. */
-  B.TWICE = ['pot-of-weed', 'super-saiyan-mos', 'kleine-taks', 'dikke-taks', 'track-highscore', 'boosterpackkie', 'roast-boekje'];
+  B.TWICE = ['pot-of-weed', 'super-saiyan-mos', 'kleine-taks', 'dikke-taks', 'track-highscore', 'roast-boekje'];
 
   function choose(s, p, q) {
     if (!q.options.length) return { type: 'choose', uid: null };
@@ -94,6 +94,7 @@
       const f = s.flow, i = f.dice.findIndex((d, j) => !E.dieHits(f, j));
       return { type: 'reroll', die: i >= 0 ? i : null };
     }
+    if (q.type === 'double') return { type: 'double', roll: B.rollDouble(s, p) };
     return null;
   };
 })(globalThis.MosjesBot = globalThis.MosjesBot || {}, globalThis.MosjesEngine);

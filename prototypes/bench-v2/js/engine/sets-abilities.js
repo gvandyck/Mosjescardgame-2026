@@ -1,29 +1,24 @@
-/* Bench v2 engine: buttons of 9 Dec 2026 (legal.js E.abilities adds these): Mosje abilities (Cless, The Teacher; Coert, KasteLuck),
-   tools (Dancepad, Tezloezoe) and Places (Punto Banco, Homeschool). Each has a key; E.ABILITY_RUN[key] does it. A choice runs as
+/* Bench v2 engine: buttons of 9 Dec 2026 (legal.js E.abilities adds these): Mosje abilities (Cless, The Teacher),
+   tools (Dancepad) and Places (Punto Banco, Homeschool). Each has a key; E.ABILITY_RUN[key] does it. A choice runs as
    s.flow kind 'ability' (E.FLOWS). */
 (function (E) {
   'use strict';
   const draws = E.FX.draw;
   const friends = (pl, who) => E.mosjesOf(pl).filter((m) => E.isFriend(m, who));
   const hasTool = (m, id) => m.tools.some((t) => t.id === id);
-  const isBasic = (c) => E.def(c).kind === 'energy' && E.def(c).energy === 'basic';
-  const pullable = (c) => E.def(c).kind === 'mosje' || (E.def(c).kind === 'energy' && E.def(c).energy === 'special');
 
   E.moreAbilities = function (s, p, main) {
     const pl = s.players[p], out = [];
-    const add = (m, key, label, short, why, pay) => {
+    const add = (m, key, label, short, why, pay, own) => {
       const reason = !main ? E.notMain(s, p) : why || '';
-      out.push({ uid: m.uid, id: m.id, key, ok: !reason, reason, label, short, pay });
+      out.push(Object.assign({ uid: m.uid, id: m.id, key, ok: !reason, reason, label, short, pay }, own && own.targets ? { targets: own.targets(s, p), prompt: own.prompt } : {}));
     };
     const a = pl.active;
     if (a && hasTool(a, 'dancepad') && E.isFriend(a, ['Chris'])) add(a, 'dancepad', 'Dancepad: draw 1', 'Dancepad: draw 1', a.padOn === s.turn ? 'Already used this turn' : !pl.deck.length ? 'Your deck is empty' : '');
     E.mosjesOf(pl).forEach((m) => {
-      if (hasTool(m, 'tezloezoe') && E.isFriend(m, ['Coert'])) add(m, 'tezloezoe', 'Tezloezoe: attach 1 Basic Energy from your discard pile', 'Tezloezoe: Energy',
-        m.tezOn === s.turn ? 'Already used this turn' : !pl.discard.some(isBasic) ? 'No Basic Energy in your discard pile' : '');
       if (m.id === 'cless-teacher') add(m, 'cless-teacher', 'Use ability: discard 1, draw 1', 'discard 1, draw 1', m.abilityOn === s.turn ? 'Already used this turn' : !pl.hand.length ? 'No cards in your hand' : '');
-      if (m.id === 'coert-kasteluck') add(m, 'lucky-pull', 'Use ability: Lucky Pull', 'Lucky Pull', m.abilityOn === s.turn ? 'Already used this turn' : !pl.deck.length ? 'Your deck is empty' : '');
       const own = E.MOSJE_ABILITY[m.id];   // mosje-abilities.js
-      if (own) add(m, own.key, 'Use ability: ' + own.name, own.name, m.abilityOn === s.turn ? 'Already used this turn' : own.why(s, p, m), own.pay && { n: own.pay, scope: m.uid });
+      if (own) add(m, own.key, 'Use ability: ' + own.name, own.name, m.abilityOn === s.turn ? 'Already used this turn' : own.why(s, p, m), own.pay && { n: own.pay, scope: m.uid }, own);
     });
     const jef = friends(pl, ['Jeffrey'])[0], cless = friends(pl, ['Cless'])[0];
     if (E.placeIs(s, 'punto-banco') && jef) add(jef, 'punto-banco', 'Punto Banco: discard 1, draw 1', 'Punto Banco', pl.puntoOn === s.turn ? 'Already used this turn' : !pl.hand.length ? 'No cards in your hand' : '');
@@ -39,14 +34,8 @@
   const mosOf = (s, info) => E.findMos(s, info.uid).mos;
   E.ABILITY_RUN = {
     dancepad(s, p, info) { mosOf(s, info).padOn = s.turn; draws(s, p, 1, 'Dancepad'); },
-    tezloezoe(s, p, info) { const m = mosOf(s, info); m.tezOn = s.turn; E.FX.energyBack(s, p, m, 'Tezloezoe'); },
     'cless-teacher'(s, p, info) { mosOf(s, info).abilityOn = s.turn; ask(s, p, 'cless-teacher', mosOf(s, info), 'teacher', { options: s.players[p].hand.map((c) => c.uid), from: 'ownHand', optional: true }); },
     'punto-banco'(s, p) { s.players[p].puntoOn = s.turn; ask(s, p, 'punto-banco', s.place, 'punto', { options: s.players[p].hand.map((c) => c.uid), from: 'ownHand', optional: true }); },
-    'lucky-pull'(s, p, info) {
-      const top = s.players[p].deck[0];
-      mosOf(s, info).abilityOn = s.turn;
-      ask(s, p, 'lucky-pull', mosOf(s, info), 'luckypull', { show: [top.uid], options: pullable(top) ? [top.uid] : [], from: 'deck', optional: true });
-    },
     homeschool(s, p) {
       const top = s.players[p].deck[0];
       s.players[p].homeOn = s.turn;
@@ -75,13 +64,6 @@
     },
     'cless-teacher': (s, f) => discardDraw(s, f, 'Cless'),
     'punto-banco': (s, f) => discardDraw(s, f, 'Punto Banco'),
-    'lucky-pull'(s, f) {
-      const pl = s.players[f.p];
-      if (!f.choice) { E.log(s, 'Lucky Pull: ' + pl.name + ' looks at the top card and leaves it.', { p: f.p }); return; }
-      const c = pl.deck.splice(pl.deck.findIndex((x) => x.uid === f.choice), 1)[0];
-      pl.hand.push(c);
-      E.log(s, 'Lucky Pull: ' + pl.name + ' shows ' + E.full(c) + ' and puts it into the hand.', { p: f.p });
-    },
     homeschool(s, f) {
       const pl = s.players[f.p];
       if (f.choice) pl.deck.push(pl.deck.shift());

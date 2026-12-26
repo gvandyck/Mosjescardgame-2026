@@ -19,7 +19,7 @@
         fromPct: UI.hpPct(m), toPct: f ? UI.hpPct(f.mos) : Math.max(0, hp - nextDamage) / hp * 100 });
     }));
     if (!hits.length) return [];
-    if (action.type === 'attack' || action.type === 'respond') {
+    if (action.type === 'attack' || action.type === 'respond' || action.type === 'double') {
       const a = prev.players[prev.current].active;
       const from = a && a.uid;
       return [{ kind: 'attack', from, hits, fromRect: from ? ok(cap.tiles[from]) : null, rects: hits.map((h) => ok(cap.tiles[h.uid])) }];

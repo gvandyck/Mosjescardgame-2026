@@ -117,20 +117,20 @@ test.describe('Phone 412', () => {
     await page.evaluate(() => window.MosjesSlabs.rush());
     await expect(page.locator('#screen .gr-item.back .gr-back')).toHaveText('Back from grading!');
     await page.locator('#screen [data-reveal]').click();
-    await expect.poll(() => route(page)).toBe('slabs-grade');
+    await expect.poll(() => route(page)).toBe('slabs');
     p = await me(page);
     expect(p.slabs).toHaveLength(1);
     expect(p.slabs[0]).toMatchObject({ cardId: GANDOE, grade: 9, scores: report(9, 9, 10, 10), cert: 1 });
     expect(p.slabVault.grading).toHaveLength(0);
     // Animations are Off by default, so the result shows at once (D-13); the sealing moment is in fx-seal.spec.js.
-    await expect(page.locator('#screen .reveal-text h2')).toHaveText('Mint 9. So close.');
-    await expect(page.locator('#screen .mslab.rolling')).toHaveCount(0);
-    await expect(page.locator('#screen .mslab .num')).toHaveText('9');
-    await expect(page.locator('#screen .mslab .sl-grade small')).toHaveText('MINT');
-    await expect(page.locator('#screen .reveal-text p')).toContainText('2 flaws: a bit off-centre, a dinged corner. You have 1 more loose copy of Gandoe');
+    await expect(page.locator('#gr-pop .reveal-text h2')).toHaveText('Mint 9. So close.');
+    await expect(page.locator('#gr-pop .mslab.rolling')).toHaveCount(0);
+    await expect(page.locator('#gr-pop .mslab .num')).toHaveText('9');
+    await expect(page.locator('#gr-pop .mslab .sl-grade small')).toHaveText('MINT');
+    await expect(page.locator('#gr-pop .reveal-text p')).toContainText('2 flaws: a bit off-centre, a dinged corner. You have 1 more loose copy of Gandoe');
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-result.png' });
 
-    await page.locator('#screen [data-do=view]').click();
+    await page.locator('#gr-pop [data-do=view]').click();
     await expect.poll(() => route(page)).toBe('slabs');
     await expect(page.locator('#screen .slab-tile')).toHaveCount(1);
     await expect(page.locator('#screen .slab-hero .eyebrow')).toHaveText('Your showcase'); // the first slab becomes the showcase
@@ -169,9 +169,9 @@ test.describe('Phone 412', () => {
     await page.goto(URL + '#slabs-grade');
     await page.locator('#screen [data-pick=kannetje-melk]').click();
     await sendAndReveal(page);
-    await expect(page.locator('#screen .reveal-text h2')).toHaveText('GEM MINT 10!', { timeout: 5000 });
-    await expect(page.locator('#screen .reveal-stage.ten')).toBeVisible();
-    await expect(page.locator('#screen .mslab.g10.lk-normal-10 .num')).toHaveText('10');
+    await expect(page.locator('#gr-pop .reveal-text h2')).toHaveText('GEM MINT 10!', { timeout: 5000 });
+    await expect(page.locator('#gr-pop .reveal-stage.ten')).toBeVisible();
+    await expect(page.locator('#gr-pop .mslab.g10.lk-normal-10 .num')).toHaveText('10');
     let p = await me(page);
     expect(p.collection['kannetje-melk']).toBeUndefined();
     expect(reports(p)['kannetje-melk']).toBeUndefined();
@@ -179,8 +179,9 @@ test.describe('Phone 412', () => {
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-ten.png' });
 
     // No loose cards left: the pick screen says so.
-    await page.locator('#screen [data-do=again]').click();
-    await expect(page.locator('#screen .slab-empty h2')).toHaveText('No loose cards');
+    await page.locator('#gr-pop [data-do=again]').click();
+    await expect(page.locator('#gr-pop .gr-none')).toContainText('No loose cards');
+    await page.locator('#gr-pop .gr-x').click();
 
     // A second slab, made the quick way; make it the showcase from its detail page.
     await page.evaluate(() => { window.MosjesSave.changeMe((p) => { p.coins = 1300; p.collection['jeffrey-strongman'] = 1; }); });
@@ -250,8 +251,8 @@ test.describe('Phone 412', () => {
     await bigTargets(page);
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-phone-grader.png' });
     await page.locator('#screen [data-reveal]').click();
-    await expect.poll(() => route(page)).toBe('slabs-grade');
-    await expect(page.locator('#screen .reveal-actions')).toBeVisible();
+    await expect.poll(() => route(page)).toBe('slabs');
+    await expect(page.locator('#gr-pop .reveal-actions')).toBeVisible();
     p = await me(page);
     expect(p.slabs).toHaveLength(1);
     expect(p.slabs[0].id).toBe(fast.id);
@@ -282,7 +283,7 @@ test.describe('Phone 412', () => {
     await page.locator('#screen .sent-box').waitFor();
     await page.evaluate(() => window.MosjesSlabs.rush());
     await page.locator('#screen [data-reveal]').first().click();
-    await expect(page.locator('#screen .reveal-text h2')).toHaveText('GEM MINT 10!', { timeout: 5000 });
+    await expect(page.locator('#gr-pop .reveal-text h2')).toHaveText('GEM MINT 10!', { timeout: 5000 });
     expect(errors).toEqual([]);
   });
 
@@ -340,7 +341,7 @@ test.describe('Desktop 1920x1080', () => {
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-desktop-pick.png' });
 
     await sendAndReveal(page);
-    await expect(page.locator('#screen .reveal-actions')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('#gr-pop .reveal-actions')).toBeVisible({ timeout: 5000 });
     if (SHOTS) await page.screenshot({ path: SHOTS + '/slabs-desktop-result.png' });
 
     const ten = (await me(page)).slabs.find((s) => s.cardId === 'michelle-iron-tuk').id;

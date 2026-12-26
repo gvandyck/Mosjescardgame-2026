@@ -1,5 +1,5 @@
 /* Bench v2: the desktop top bar, the same on every main screen (Gandalf, 7 Dec 2026: "on desktop when clicking on the
-   top menu, it disappears on other pages"): logo, main menu, Card index, coins, you (your menu: Profile, settings, Sign out;
+   top menu, it disappears on other pages"): logo, main menu, coins, you (your menu: Profile, settings, Admin, Sign out;
    me-menu.js). The Lobby draws it inside its own page (dashboard.js); every other screen gets it in #app-nav (app-nav.js). Phones keep the bottom menu.
    Looks: .dash-top in css/screens/dashboard.css, plus css/desktop-nav.css. */
 (function (global, Shell, Save) {
@@ -10,12 +10,11 @@
   const num = (n) => String(Math.max(0, Math.floor(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const coinChip = (n) => '<span class="coins" data-k="coins" aria-label="' + num(n) + ' coins">' + COIN + num(n) + '</span>';
 
-  /* The bar for this route: the page you are on is marked (a menu tab, your name, or Card index). */
+  /* The bar for this route: the page you are on is marked (a menu tab, or your name: also for the pages under Admin). */
   function html(route) {
-    const index = global.MosjesCardIndex;
-    const me = route === 'profile' || route === 'friend-profile' || route === 'friends';
+    const me = route === 'profile' || route === 'friend-profile' || route === 'friends' || route === 'card-index' || route === 'battles';
     return '<header class="glass topbar dash-top">' +
-      '<a class="dash-logo" href="#dashboard" aria-label="MOSJES: go to Home"><img src="img/card/obby-mark.svg" alt="" width="33" height="48"></a>' + global.MosjesNav.html(route) + (index ? index.link(route === 'card-index') : '') + (global.MosjesBattlesPage ? global.MosjesBattlesPage.link(route === 'battles') : '') +
+      '<a class="dash-logo" href="#dashboard" aria-label="MOSJES: go to Home"><img src="img/card/obby-mark.svg" alt="" width="33" height="48"></a>' + global.MosjesNav.html(route) +
       (global.MosjesCoffee ? global.MosjesCoffee.html('top') : '') + coinChip(Save.me().coins) +   // Buy me a spliff: js/app/coffee.js (22 Dec)
       global.MosjesMeMenu.chip({ name: true, here: me }) + '</header>';   // Profile, friends, settings and Sign out: js/app/me-menu.js
   }

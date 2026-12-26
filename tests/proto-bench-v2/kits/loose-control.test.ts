@@ -14,10 +14,6 @@ describe('Warm Kannetje Melk: 30 damage and no attack at all', () => {
     expect(E.attackInfo(s, 1)[1].reason).not.toMatch(/Melk/);
     expect(E.def('warm-kannetje-melk').text).toBe("Put 30 damage on your opponent's Active. It can't attack during your opponent's next turn.");
   });
-  it('¡Olé! still names itself', () => {
-    const s = attack(board({ active: mos('martin-senor-west', ['P', 'P', 'P']) }, { active: mos('jeffrey-strongman', ['P']) }), 0);
-    expect(E.attackInfo(s, 1)[0].reason).toBe('¡Olé!: can’t attack this turn');
-  });
 });
 describe('Nog Niet Klaar: no damage from that attack, and 60 off', () => {
   it('stays in, heals 60, and Aansteker has nothing to answer', () => {

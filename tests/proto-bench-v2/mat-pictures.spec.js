@@ -26,7 +26,7 @@ for (const [size, viewport, mobile] of SIZES) {
       await page.goto(URL + '#looks');
       await page.reload();
       const tiles = page.locator('.lk-grid.pics [data-lk^="pic-mat-"]');
-      await expect(tiles).toHaveCount(28);   // every playmat of the reward track
+      await expect(tiles).toHaveCount(33);   // every playmat
       await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.lk-grid.pics img')].every((i) => i.complete && i.naturalWidth === 320))).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       await shot(page, 'looks-' + size, { fullPage: true });

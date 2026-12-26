@@ -285,6 +285,7 @@ async function perform(page, a) {
       await layer.locator('[data-do=use][data-id="' + a.use + '"]').click();
       return payIfAsked(page, a.pay || []);
     }
+    case 'double': return layer.locator(a.roll ? '[data-do=roll]' : '[data-do=stop]').click();
     case 'reroll': return layer.locator(a.die === null ? '[data-do=keep]' : '[data-do=die][data-i="' + a.die + '"]').click();
     case 'choose': return layer.locator(a.uid ? '[data-do=pick][data-uid="' + a.uid + '"]' : '[data-do=none]').click();
     case 'attach': case 'bench': case 'place': case 'play': {

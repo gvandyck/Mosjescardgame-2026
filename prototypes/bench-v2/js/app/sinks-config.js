@@ -7,6 +7,8 @@
   const mat = (name, o) => Object.assign({ kind: 'mat', name, minLevel: 5 }, o);   // playmats open at level 5 (Gandalf, 22 Dec)
   /* A playmat you get with your level (level-track-config.js): never for sale, no price. Looks shows "Level N" until you have it. */
   const reward = (name, level) => ({ kind: 'mat', name, minLevel: level, reward: true });
+  /* A look for the display case on your Profile (js/app/case-styles.js): comes with your level, never for sale. */
+  const caseLook = (name, level) => ({ kind: 'case', name, minLevel: level, reward: true });
   const pic = (name, o) => Object.assign({ kind: 'pic', name }, o);
   const frame = (name, look) => ({ kind: 'frame', name: name + ' frame', look, rent: 10000 });   // worn around your picture (Gandalf, 15 Dec: 10.000 a week, was 100.000)
   G.MosjesSinks = Object.assign(G.MosjesSinks || {}, {
@@ -61,7 +63,9 @@
        Gandalf, 8 Dec: only at the Weekend Trader. `prices` is what writing your own name on a slab costs, per pen (Gandalf, 8 Dec: you choose); `perWeek` is for all players
        together; no level needed. `trader` is the autograph on the slab he gives for a trade, `player` a paid one.
        firestore.rules repeat the silver price and `perWeek` (the gold price is checked by the game only): change both (tests/proto-bench-v2/slab-sinks.test.ts checks). */
-    sign: { prices: { silver: 100000, gold: 150000 }, perWeek: 5, trader: 'obby', player: 'player' },
+    sign: { prices: { silver: 100000, gold: 150000 }, perWeek: 5, trader: 'obby', player: 'player',
+      fonts: ['pen', 'brush', 'quill', 'marker'], sizes: [50, 200] },   // sizes in percent
+        // the hands you can write in (js/app/sign-layout.js); a saved slab names one,
 
     /* ---------- Phase 4: Weekend Trader (js/app/ruil.js) ----------
        Every weekend, Amsterdam: from `day` at openHour until Sunday 23:59 (Gandalf, 20 Dec: "the entire weekend"; before, one random evening). Gandalf, 8 Dec: one request a visit; the prize is one random card
@@ -127,6 +131,26 @@
         'mat-dragon-waves': reward('Dragon in Waves', 47),
         'mat-leaf-dragon': reward('Red Leaf Dragon', 49),
         'mat-overgrown-city': reward('Overgrown City', 50),
+        /* Gandalf, 26 Dec: the Water, Fire and space looks of the display case ideas, as playmats near the end of the track. */
+        'mat-nebula': reward('Nebula', 56),
+        'mat-milky-way': reward('Milky Way', 63),
+        'mat-galaxy': reward('Galaxy', 71),
+        'mat-water': reward('Water', 72),
+        'mat-fire': reward('Fire', 74),
+
+        /* Gandalf, 26 Dec: the display case in other looks. The coolest ones (Carbon, nature, Museum, space) at the end of the 75 levels. */
+        'case-table': caseLook('Card table', 12),
+        'case-club': caseLook('Gentlemen’s club', 28),
+        'case-jeweller': caseLook('Jeweller', 42),
+        'case-champion': caseLook('Champion', 54),
+        'case-museum': caseLook('Museum', 62),
+        'case-carbon': caseLook('Carbon', 64),
+        'case-grass': caseLook('Grass', 66),
+        'case-land': caseLook('Land', 68),
+        'case-air': caseLook('Air', 70),
+        'case-water': caseLook('Water', 72),
+        'case-fire': caseLook('Fire', 74),
+        'case-space': caseLook('Deep space', 75),
 
         'pic-desert': pic('Desert', { price: 50000 }),
         'pic-jungle': pic('Jungle', { price: 50000 }),

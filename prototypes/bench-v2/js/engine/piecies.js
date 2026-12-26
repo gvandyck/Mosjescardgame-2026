@@ -25,7 +25,7 @@
   P['kleine-taks'] = {
     check(s, p, res) {
       if (E.handsOff(s, opp(s, p))) return HANDS_OFF;
-      res.targetSide = 'opp'; res.targets = (E.placeIs(s, 'zo-is-natuur') ? [opp(s, p).active] : E.mosjesOf(opp(s, p))).filter(Boolean).map((m) => m.uid);
+      res.targetSide = 'opp'; res.targets = E.mosjesOf(opp(s, p)).filter((m) => !E.bankSafe(s, m, p)).map((m) => m.uid);
       return res.targets.length ? '' : 'Your opponent has no Mosjes';
     },
     run(s, f) {

@@ -10,19 +10,18 @@
   const cards = () => (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [];
   const cardById = (id) => cards().find((c) => c.id === id) || null;
 
-  /* Your showcase: the featured slab, drawn by the game (holo on), on a blurred picture of its own card. */
+  /* Your showcase, without a title (Gandalf, 25 Dec): the featured slab, drawn by the game (holo on), on a blurred picture of its own card. */
   function glory(me) {
     const S = global.MosjesSlabs, s = S.featured();
     const q = (me.slabVault && me.slabVault.grading) || [], now = Date.now(), back = q.filter((g) => S.backAt(g) <= now).length;
-    const head = '<h2 class="hm-card-title">Your showcase</h2>';
-    if (!s) return '<section class="hm-card hm-show is-empty" data-glory>' + head + '<p class="hm-support">No slabs yet.</p>' +
+    if (!s) return '<section class="hm-card hm-show is-empty" data-glory><p class="hm-support">No slabs yet.</p>' +
       '<a class="btn" href="#slabs">Slab a card</a></section>';
     const c = cardById(s.cardId), bg = c && c.art ? '<img class="hm-show-art" src="' + esc(ART(c.art)) + '" alt="" aria-hidden="true">' : '';
     // Only when a card is ready to pick up (Gandalf, 24 Dec): while it is still at the grader, nothing covers the slab.
     const bar = back ? '<div class="hm-grade-bar"><span class="hm-grade-text">' + back + ' back from grading</span>' +
         '<a class="hm-grade-btn" href="#slabs">See grade</a></div>' : '';
     return '<section class="hm-card hm-show" data-glory>' + bg + '<div class="hm-show-tint" aria-hidden="true"></div>' +
-      '<div class="hm-show-light" aria-hidden="true"></div>' + head +
+      '<div class="hm-show-light" aria-hidden="true"></div>' +
       '<button class="hm-slab" data-peek="' + esc(s.id) + '" aria-label="Look at your showcase slab">' + S.slab(s, { width: '330px', holo: true }) + '</button>' + bar + '</section>';
   }
 

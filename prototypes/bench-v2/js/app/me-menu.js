@@ -1,7 +1,7 @@
 /* Bench v2: your menu, under your picture on every screen and in a battle (18 Dec; since 25 Dec 2026 the one place for
    settings. Gandalf: "i want as little buttons on a page as possible, so this menu should contain all/many options for
    certain pages or settings for battles", then "perfect. build!" on the mockup).
-   Main: My profile, the friends who are online (me-friends.js), Settings (me-settings.js), Leave battle, Sign out.
+   Main: My profile, the friends who are online (me-friends.js), Settings (me-settings.js), Admin (me-admin.js, owner only), Leave battle, Sign out.
    The picture: top-bar.js (desktop and the Lobby), app-head.js (phone), js/ui/board.js and desk-top.js (battle).
    Filters and sorting never come in here: they stay on their pages. Looks: css/me-menu.css. */
 (function (global) {
@@ -9,7 +9,7 @@
   const doc = global.document, ID = 'me-menu';
   const ARROW = '<svg class="me-go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 1.5 8.5 6 4 10.5"/></svg>';
   const BACK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1.5 3.5 6 8 10.5"/></svg>';
-  let tab = '';         // the Settings part on show; '' = the main menu
+  let tab = '';         // the Settings part on show, 'admin' or 'changes' (me-admin.js); '' = the main menu
   let paused = false;   // the bot of a running game waits while the menu is open
 
   const el = () => doc.getElementById(ID);
@@ -29,12 +29,18 @@
     return (p ? '<a class="me-item me-head" href="#profile" data-me-link>' + global.MosjesPics.mine(p.name, 'av-me') + '<span><b>' + global.Shell.esc(p.name) + '</b><small>My profile</small></span></a>' +
         '<div class="me-part" id="me-friends">' + global.MosjesMeFriends.html() + '</div>' : '') +
       '<div class="me-part"><button type="button" class="me-item" data-me="settings">Settings' + ARROW + '</button>' +
+        (global.MosjesMeAdmin.canSee() ? '<button type="button" class="me-item" data-me="admin">Admin' + ARROW + '</button>' : '') +
         (inBattle() ? '<button type="button" class="me-item" data-me="leave">Leave battle</button>' : '') + '</div>' +
       (p ? '<div class="me-part"><button type="button" class="me-item me-quiet" data-me="out">' + (cloud ? 'Sign out' : 'Switch player') + '</button></div>' : '');
   }
+  const backRow = (to, title, where) => '<button type="button" class="me-item me-back" data-me="' + to + '" aria-label="Back to ' + where + '">' + BACK + title + '</button>';
+  const VIEW = {
+    admin: () => backRow('back', 'Admin', 'the menu') + global.MosjesMeAdmin.html(ARROW),
+    changes: () => backRow('admin', 'Changelist', 'Admin') + '<div class="me-log" tabindex="0" role="region" aria-label="Changelist">' + global.MosjesMeAdmin.changes() + '</div>'
+  };
   function settings() {
     const S = global.MosjesMeSettings;
-    return '<button type="button" class="me-item me-back" data-me="back" aria-label="Back to the menu">' + BACK + 'Settings</button>' +
+    return backRow('back', 'Settings', 'the menu') +
       '<div class="me-tabs" role="group" aria-label="Settings">' + S.TABS.map(([k, t]) =>
         '<button type="button" data-me-tab="' + k + '" aria-pressed="' + (k === tab) + '">' + t + '</button>').join('') + '</div>' +
       '<div class="me-sets">' + S.html(tab) + '</div>';
@@ -43,7 +49,8 @@
   function draw(focus) {
     const m = el();
     if (!m) return;
-    m.innerHTML = tab ? settings() : main();
+    m.innerHTML = VIEW[tab] ? VIEW[tab]() : tab ? settings() : main();
+    m.classList.toggle('me-wide', tab === 'changes');
     const on = m.querySelector('.me-tabs [aria-pressed=true]'), row = on && on.parentElement;
     if (row) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;   // the tabs swipe when they don't fit: keep yours in sight
     const f = focus && m.querySelector(focus);
@@ -96,7 +103,12 @@
 
   const DO = {
     settings: () => { tab = global.MosjesMeSettings.start(); draw('.me-tabs [aria-pressed=true]'); },
-    back: () => { tab = ''; draw('[data-me=settings]'); },
+    back: () => { const from = tab === 'admin' ? 'admin' : 'settings'; tab = ''; draw('[data-me=' + from + ']'); },
+    admin: () => { const from = tab; tab = 'admin'; draw(from === 'changes' ? '[data-me=changes]' : '.me-item:not(.me-back)'); },
+    changes: () => {
+      tab = 'changes'; draw('.me-back');
+      global.MosjesMeAdmin.load().then(() => { const log = tab === 'changes' && doc.querySelector('#' + ID + ' .me-log'); if (log) log.innerHTML = global.MosjesMeAdmin.changes(); });
+    },
     leave: () => then(() => global.UI.battleLeave()),
     out: () => then(() => { global.MosjesSave.logout(); global.Shell.go('login'); }, true)
   };

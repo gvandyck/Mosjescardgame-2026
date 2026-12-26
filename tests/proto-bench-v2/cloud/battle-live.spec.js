@@ -2,6 +2,7 @@
 // A friend's finished fights land in benchBattles; the owner (allowlist) reads and sees them on #battles; a friend sees nothing,
 // not even their own; a planted record with page content shows as plain text. Run: npm run test:bench-cloud
 import { test, expect } from '@playwright/test';
+import { openAdmin } from '../helpers-me-menu.js';
 import { wipe, plant, join, go, pwned, bad } from './emu.js';
 
 const open = [];
@@ -27,12 +28,12 @@ test('a friend’s fights are recorded; only the owner reads them, and sees them
   const rows = await boss.evaluate(() => MosjesBattles.all());
   expect(rows.map((r) => r.mode).sort()).toEqual(['bot', 'watch']);
   expect(rows.every((r) => r.name === 'Anna' && /^[a-z0-9:,-]+$/.test(r.d0))).toBe(true);
-  await expect(boss.locator('.dash-top a[href="#battles"]')).toBeVisible();
-  await go(boss, 'battles');
+  await openAdmin(boss, 'Battles');
   await expect(boss.locator('.bt-sum')).toContainText('2 fights');
 
   /* a friend: no link, not even their own records, and the page sends them Home */
-  await expect(anna.locator('.dash-top a[href="#battles"]')).toHaveCount(0);
+  await anna.locator('[data-me-menu]:visible').first().click();
+  await expect(anna.locator('#me-menu [data-me=admin]')).toHaveCount(0);
   await expect(anna.evaluate(() => MosjesBattles.all().then(() => 'read', () => 'refused'))).resolves.toBe('refused');
   await anna.evaluate(() => { location.hash = '#battles'; });
   await expect(anna.locator('body')).toHaveAttribute('data-route', 'dashboard');

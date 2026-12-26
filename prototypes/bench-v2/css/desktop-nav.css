@@ -1,6 +1,6 @@
 /* Bench v2, desktop (1100px and wider): the top menu on every screen (js/app/top-bar.js, Gandalf 7 Dec 2026).
    The bar itself looks like the Lobby's (.dash-top in screens/dashboard.css). Phones are not touched. */
-/* Small laptops: a tighter bar, so it never pushes the page sideways (with Card index it needs about 1300px). */
+/* Small laptops: a tighter bar, so it never pushes the page sideways. */
 @media (min-width: 1100px) and (max-width: 1359px) {
   .dash-top { gap: 12px; padding: 0 16px; }
   .dash-top .dnav-i { padding: 0 10px; }
@@ -16,7 +16,6 @@
   body.has-top.scrolled #app-nav::before { content: ""; position: absolute; inset: 0 0 -16px; z-index: -1; pointer-events: none;
     background: var(--ui-bg); background-attachment: fixed;
     -webkit-mask-image: linear-gradient(#000 64px, transparent); mask-image: linear-gradient(#000 64px, transparent); }
-  .dash-top .ci-link.here { background: var(--ui-panel-strong); }   /* your name: css/me-menu.css */
   .fx-leave .dash-top { visibility: hidden; }   /* the sliding-away Lobby takes no second menu with it */
 
   /* Under the menu: pages are as wide as the Lobby (packs, Card index and the Friends list keep their own width). */

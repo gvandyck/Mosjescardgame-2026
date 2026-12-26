@@ -1,0 +1,287 @@
+{
+ "note": "Card data as it was live before the Bank abilities and tanks (Gandalf, 25 Dec 2026). To take a change back, copy the card from here into prototypes/bench-v2/data/deck.json, run tools/make-deck-js.cjs and bring back its engine code.",
+ "commit": "b299d774",
+ "cards": {
+  "coert-kasteluck": {
+   "id": "coert-kasteluck",
+   "number": 83,
+   "kind": "mosje",
+   "type": "Physical",
+   "name": "Coert",
+   "epithet": "KasteLuck",
+   "friend": "Coert",
+   "hp": 100,
+   "weakness": "Creative",
+   "retreat": 2,
+   "ability": "Lucky Pull. Once during your turn: look at the top card of your deck. If it is a Mosje or a Special Energy, you may show it and put it into your hand.",
+   "attacks": [
+    {
+     "name": "Pakje Openen",
+     "cost": [
+      "P"
+     ],
+     "damage": 10,
+     "text": "Look at the top 3 cards of your deck. Put 1 of them into your hand and the rest on the bottom of your deck."
+    },
+    {
+     "name": "God Pack",
+     "cost": [
+      "P",
+      "*",
+      "*"
+     ],
+     "damage": "20+",
+     "text": "Show the top 3 cards of your deck: +30 for each Mosje or Special Energy among them (max +90). Put them on the bottom of your deck."
+    }
+   ],
+   "art": "assets/mosje-art/Coert Kasteluck.jpeg",
+   "artPos": "50% 35%"
+  },
+  "boosterpackkie": {
+   "id": "boosterpackkie",
+   "number": 87,
+   "kind": "piecie",
+   "subtype": "Trick",
+   "cost": 0,
+   "playWith": [
+    "Coert"
+   ],
+   "name": "Boosterpekkie",
+   "text": "Play only with a Coert in play. Draw 1. Then roll 1 die. 5–6: draw 1 more.",
+   "art": "assets/piecie-art/Boosterpackkie.jpeg",
+   "artPos": "50% 40%"
+  },
+  "tezloezoe": {
+   "id": "tezloezoe",
+   "number": 84,
+   "kind": "piecie",
+   "subtype": "Tool · Gear",
+   "cost": 1,
+   "onlyFriend": [
+    "Coert"
+   ],
+   "name": "Tezloezoe",
+   "text": "Attach to a Coert. Once during your turn: attach 1 Basic Energy from your discard pile to him.",
+   "art": "assets/place-art/Place Tesla.jpeg",
+   "artPos": "50% 40%"
+  },
+  "coert-tech-savant": {
+   "id": "coert-tech-savant",
+   "number": 35,
+   "kind": "mosje",
+   "type": "Digital",
+   "name": "Coert",
+   "epithet": "The Hawaiian Tech Savant",
+   "hp": 110,
+   "weakness": "Physical",
+   "retreat": 1,
+   "attacks": [
+    {
+     "name": "Aloha Tech Support",
+     "cost": [
+      "D",
+      "*"
+     ],
+     "damage": 50,
+     "text": "Attach 1 Basic Energy from your discard pile to one of your Mosjes on de Bank."
+    }
+   ],
+   "art": "assets/mosje-art/coert-hawaiian-tech-savant.jpg",
+   "artPos": "50% 20%"
+  },
+  "fps-coert": {
+   "id": "fps-coert",
+   "number": 39,
+   "kind": "mosje",
+   "type": "Digital",
+   "name": "FPS Coert",
+   "hp": 80,
+   "weakness": "Physical",
+   "retreat": 1,
+   "friend": "Coert",
+   "ability": "While a West is in play: Headshot puts 50 damage instead of 30.",
+   "attacks": [
+    {
+     "name": "Headshot",
+     "cost": [
+      "D",
+      "*"
+     ],
+     "damage": 20,
+     "text": "Also put 30 damage on one of your opponent's Mosjes on de Bank."
+    },
+    {
+     "name": "Rush B",
+     "cost": [
+      "D",
+      "*",
+      "*"
+     ],
+     "damage": 60
+    }
+   ],
+   "art": "assets/mosje-art/FPS Coert.png",
+   "artPos": "40% 35%",
+   "tileZoom": 1.25,
+   "tileUp": 10
+  },
+  "ronald-dr-phill-osoof": {
+   "id": "ronald-dr-phill-osoof",
+   "number": 57,
+   "kind": "mosje",
+   "type": "Creative",
+   "name": "Ronald",
+   "epithet": "Dr. Phil-osoof",
+   "hp": 100,
+   "weakness": "Digital",
+   "retreat": 1,
+   "attacks": [
+    {
+     "name": "Nog Eén Shotje",
+     "cost": [
+      "C"
+     ],
+     "damage": 20
+    },
+    {
+     "name": "Ongevraagd Advies",
+     "cost": [
+      "C",
+      "*",
+      "*"
+     ],
+     "damage": 50,
+     "text": "The Defending Mosje can't retreat during your opponent's next turn."
+    }
+   ],
+   "art": "assets/mosje-art/Ronald The Master Mind.jpeg",
+   "artPos": "50% 20%"
+  },
+  "binti-sharp-tongue": {
+   "id": "binti-sharp-tongue",
+   "number": 25,
+   "kind": "mosje",
+   "type": "Creative",
+   "name": "Binti",
+   "epithet": "The Sharp Tongue",
+   "hp": 100,
+   "weakness": "Digital",
+   "retreat": 1,
+   "attacks": [
+    {
+     "name": "Binti Brandt",
+     "cost": [
+      "C",
+      "*"
+     ],
+     "damage": 40,
+     "text": "Also put 20 damage on one of your opponent's Mosjes on de Bank."
+    }
+   ],
+   "art": "assets/mosje-art/binti-the-sharp-tongue.jpg",
+   "artPos": "50% 20%"
+  },
+  "parkour-west": {
+   "id": "parkour-west",
+   "number": 65,
+   "kind": "mosje",
+   "type": "Physical",
+   "name": "Parkour West",
+   "epithet": "The Flow Fighter",
+   "hp": 90,
+   "weakness": "Creative",
+   "retreat": 1,
+   "friend": "West",
+   "attacks": [
+    {
+     "name": "Muurtje Over",
+     "cost": [
+      "P"
+     ],
+     "damage": 10,
+     "text": "Switch this Mosje with one of your Mosjes on de Bank."
+    },
+    {
+     "name": "Over Alle Daken",
+     "cost": [
+      "P",
+      "*"
+     ],
+     "damage": 30,
+     "text": "Roll 1 die. 4+: this Mosje takes no damage from attacks during your opponent's next turn."
+    }
+   ],
+   "art": "assets/mosje-art/Parkour West The Flow Fighter.png",
+   "artPos": "50% 35%",
+   "tileZoom": 1.4,
+   "tileUp": 18
+  },
+  "martin-senor-west": {
+   "id": "martin-senor-west",
+   "number": 88,
+   "kind": "mosje",
+   "type": "Physical",
+   "name": "Martin",
+   "epithet": "Señor West",
+   "friend": "West",
+   "hp": 100,
+   "weakness": "Creative",
+   "retreat": 1,
+   "ability": "Siësta. Once during your turn, while Martin is on de Bank: remove 20 damage from him.",
+   "attacks": [
+    {
+     "name": "¡Olé!",
+     "cost": [
+      "P",
+      "*",
+      "*"
+     ],
+     "damage": "20+",
+     "text": "The Defending Mosje can't attack during your opponent's next turn. If it has 3 or more Energy attached: +40."
+    }
+   ],
+   "art": "assets/mosje-art/Martin senor West.jpeg",
+   "artPos": "50% 35%"
+  },
+  "senor-wests-sombrero": {
+   "id": "senor-wests-sombrero",
+   "number": 89,
+   "kind": "piecie",
+   "subtype": "Tool · Gear",
+   "cost": 1,
+   "onlyFriend": [
+    "West"
+   ],
+   "name": "Señor West's Sombrero",
+   "text": "Attach to a West. He takes 30 less damage from attacks.",
+   "art": "assets/piecie-art/Senor Wests Sombrero.jpeg",
+   "artPos": "50% 40%"
+  },
+  "flightsim-coert": {
+   "id": "flightsim-coert",
+   "number": 42,
+   "kind": "mosje",
+   "type": "Digital",
+   "name": "Flightsim Coert",
+   "hp": 100,
+   "weakness": "Physical",
+   "retreat": 2,
+   "friend": "Coert",
+   "ability": "Checklist. Once during your turn: draw 1.",
+   "attacks": [
+    {
+     "name": "Butter Landing",
+     "cost": [
+      "D",
+      "*",
+      "*"
+     ],
+     "damage": 40,
+     "text": "Remove 20 damage from one of your Mosjes."
+    }
+   ],
+   "art": "assets/mosje-art/Flightsim Coert.png",
+   "artPos": "55% 40%"
+  }
+ }
+}

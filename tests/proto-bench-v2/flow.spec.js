@@ -127,9 +127,9 @@ for (const size of ['phone', 'desktop']) {
       await noSideScroll();
       await shot('slab-pick');
       await page.locator('#screen [data-do=seal]').click(); await page.evaluate(() => window.MosjesSlabs.rush()); await page.locator('#screen [data-reveal]').first().click();   // grading takes a day: bring it back, reveal
-      await expect(page.locator('#screen .reveal-text h2')).not.toHaveText('Grading…', { timeout: 6000 });
+      await expect(page.locator('#gr-pop .reveal-text h2')).not.toHaveText('Grading…', { timeout: 6000 });
       await shot('slab-result');
-      await page.locator('#screen [data-do=view]').click();
+      await page.locator('#gr-pop [data-do=view]').click();
       await expect.poll(() => route(page)).toBe('slabs');
       await expect(page.locator('#screen .slab-tile')).toHaveCount(1);
       { const after = await me(page); expect(after.coins).toBe(coins - 300 - await page.evaluate((sl) => MosjesSlabs.fee(sl.cardId, sl.finish), after.slabs[0])); }

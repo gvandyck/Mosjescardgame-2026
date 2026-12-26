@@ -53,7 +53,7 @@
   };
 
   /* Dubbele Dosis: every die of the next attack roll of this turn counts as a 6 (E.sixes, damage.js; not Full Combo). */
-  const helped = (m) => E.def(m).attacks.some((a) => { const d = E.diceOf(m, a); return d && !d.combo && !d.reveal; });
+  const helped = (m) => E.def(m).attacks.some((a) => { const d = E.diceOf(m, a); return d && !d.combo; });
   P['dubbele-dosis'] = {
     check(s, p) {
       if (s.turn === 1) return 'The first player can’t attack on turn 1';

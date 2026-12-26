@@ -1,6 +1,6 @@
 /* Bench v2 app shell: screen 7, the Slab Vault. Three routes, all in this file:
    #slabs        the vault: your showcase slab, every slab, "Slab a card"
-   #slabs-grade  pick a loose card → seal & grade (costs coins) → the grade rolls → result
+   #slabs-grade  pick a loose card → seal & grade (costs coins); its grade shows over #slabs (js/app/grade-result.js)
    #slab         one slab's detail + grade report (which slab: MosjesSlabs.open(id), remembered in the save)
    Gandalf's rules (29 Nov; fee 6 Dec: by rarity, js/market/config.js) (you send the card off to be graded); the copy leaves your loose cards; grades 1–10
    with a rare 10; every copy has a SECRET grade from the moment it is yours (slabbing only reveals it);
@@ -308,6 +308,13 @@
     const memo = new Map();
     return (s) => { if (!memo.has(s)) { const r = s.scores ? guessRange(s.scores) : [7, 9]; memo.set(s, { lo: r[0], hi: r[1] }); } return memo.get(s); };
   }
+  const copyChips = (p, list, i) => (list.length > 1 ? '<div class="cond-copies" role="group" aria-label="Your copies">' + list.map((s, n) =>
+      '<button class="chip' + (n === i ? ' on' : '') + (inDeck(p, s) ? ' in-deck' : '') + '" data-copy="' + n + '" aria-pressed="' + (n === i) + '">Copy ' + (n + 1) + (FIN_MARK[s.finish] || '') + (inDeck(p, s) ? ' · deck' : '') + '</button>').join('') + '</div>' : '');
+  /* Which copy, and whether it is in your deck (the grade pop-up's "Slab another", js/app/grade-next.js). */
+  function copyRow(p, cardId, copy) {
+    const list = Copies.list(p, cardId), i = Math.min(copy | 0, list.length - 1), c = list[i];
+    return !c ? '' : copyChips(p, list, i) + (inDeck(p, c) ? '<p class="cond-deck in">This copy is in your deck.</p>' : '');
+  }
   /* Copy block (Gandalf, 6 Dec: no grade guess, no meters, no Market price check: just the card, its look, and what you can do).
      Copy tabs; on the Slab page (no big card there) the picked copy with its finish; the deck note; withSend adds
      "Send this copy to grading" + "Sell this copy" (Collection's card viewer, whose big card already shows the copy). */
@@ -316,8 +323,7 @@
     if (!list.length) return '';
     const i = Math.min(copy | 0, list.length - 1), d = card(cardId), full = withSend && slotsFull(p);   // no spot: Send is off (7 Dec)
     const CL = global.MosjesCopyList;   // the Collection's viewer: Which foil + a strip of copies, no numbers (20 Dec)
-    const tabs = withSend && CL ? CL.markup(list, i, (s) => inDeck(p, s), looks(), (s) => R.renderCard(d, { art: global.UI.art(d), width: '52px', finish: s.finish, condition: s.scores })) : list.length > 1 ? '<div class="cond-copies" role="group" aria-label="Your copies">' + list.map((s, n) =>
-      '<button class="chip' + (n === i ? ' on' : '') + (inDeck(p, s) ? ' in-deck' : '') + '" data-copy="' + n + '" aria-pressed="' + (n === i) + '">Copy ' + (n + 1) + (FIN_MARK[s.finish] || '') + (inDeck(p, s) ? ' · deck' : '') + '</button>').join('') + '</div>' : '';
+    const tabs = withSend && CL ? CL.markup(list, i, (s) => inDeck(p, s), looks(), (s) => R.renderCard(d, { art: global.UI.art(d), width: '52px', finish: s.finish, condition: s.scores })) : copyChips(p, list, i);
     const look = withSend ? '' : '<div class="cond-look cond-look-solo" aria-hidden="true">' +
       R.renderCard(d, { art: global.UI.art(d), width: 'var(--look-w, 160px)', finish: list[i].finish, anim: list[i].finish !== 'normal', condition: list[i].scores }) + '</div>';
     return '<section class="cond cond-simple" data-cond="' + esc(cardId) + '">' + tabs + look +
@@ -346,6 +352,7 @@
       (Tk() ? b('fast', ' seal-ticket', fastName(), '1 ticket', o.canTicket) : '') + '</div>' +
       '<p class="slab-hint" data-send-why' + (why ? '' : ' hidden') + '>' + esc(why) + '</p>';
   }
+  const sentNote = (g) => (instant() ? 'Graded! Reveal it at the grader in your Slab Vault.' : 'Sent to grading. It comes back ' + backText(backAt(g), Date.now()) + '.');
   /* One tap in the viewer: send the copy at that speed, then "Sent to grading" (as from Slab a card). */
   async function sendNow(el, cardId, copy, speed) {
     if (sending) return;
@@ -364,7 +371,7 @@
        the viewer and you stay on Collection; a short note says when it is back. */
     if (el._onSent) {
       el._onSent();
-      return toast(instant() ? 'Graded! Reveal it at the grader in your Slab Vault.' : 'Sent to grading. It comes back ' + backText(backAt(r.sent), Date.now()) + '.');
+      return toast(sentNote(r.sent));
     }
     flow = Object.assign(FLOW0(), { step: 'sent', sent: r.sent, from: { id: cardId, y: global.scrollY } });   // "Back to Collection" (19 Dec)
     Shell.go('slabs-grade');
@@ -477,8 +484,9 @@
   const shown = (p) => (VF() ? VF().shown(p.slabs) : p.slabs);
   function shelf(p) {
     const v = p.slabVault || {}, now = vaultSort(), CS = global.MosjesCollSort;
-    if (!p.slabs.length) return '';
-    const list = shown(p);   // the Show row (js/app/vault-filter.js, 20 Dec)
+    const secret = (s) => global.MosjesGradeResult.hides(s.id);   // its grade is being revealed in the pop-up
+    if (p.slabs.every(secret)) return '';
+    const list = shown(p).filter((s) => !secret(s));   // the Show row (js/app/vault-filter.js, 20 Dec)
     return '<section class="slab-shelf' + (picking() ? ' vs-mode' : '') + '">' + (Pk() ? Pk().head(p, list.length) : '<h2>Your slabs <small>' + p.slabs.length + '</small></h2>') +
       (p.slabs.length > 1 ? CS.bar(CS.VAULT_SORTS, now.key, now.turned) : '') + (VF() ? VF().bar(p.slabs) : '') +
       (list.length ? '<div class="slab-grid">' + CS.orderSlabs(list, now.key, now.turned).map((s) => slabCell(s, s.id === v.featured)).join('') + '</div>'
@@ -487,7 +495,7 @@
   function renderVault(el) {
     syncHidden();
     numberOld(Save.me());
-    const p = Save.me(), top = featuredSlab(p), v = p.slabVault || {}, now = Date.now();
+    const p = Save.me(), best = featuredSlab(p), top = best && global.MosjesGradeResult.hides(best.id) ? null : best, v = p.slabVault || {}, now = Date.now();
     const canPay = p.coins >= cheapestFee(), loose = Object.keys(p.collection).some((id) => p.collection[id] > 0);
     const full = slotsFull(p), anyBack = queueOf(p).some((g) => isBack(g, now));
     const cta = '';   // no "Slab a card" in the vault (Gandalf, 22 Dec): you grade from a card in the Collection
@@ -560,19 +568,16 @@
     refresh();
   }
 
-  /* ---------- #slabs-grade: pick → sent (at the grader) … back → reveal: sealing → result ---------- */
-  const FLOW0 = () => ({ step: 'pick', pick: null, copy: 0, made: null, sent: null, timer: null });
+  /* ---------- #slabs-grade: pick → sent (at the grader); the grade itself is a pop-up over #slabs ---------- */
+  const FLOW0 = () => ({ step: 'pick', pick: null, copy: 0, sent: null, timer: null });
   let flow = FLOW0();
-  function stopRoll() { if (global.MomentFx && MomentFx.kind === 'grade') MomentFx.cancel(); }   // only our own moment: 76-05's 'vault' moment runs across this leave()
 
   function renderGrade(el) {
     syncHidden();
     const p = Save.me();
     if (flow.step !== 'pick' || !flow.pick) global.MosjesBack.drop();   // no panel open: Back leaves the page again
     if (flow.step === 'pick') return pickView(el, p);
-    if (flow.step === 'sent') return sentView(el, p);
-    if (flow.step === 'reveal') return playReveal(el);
-    resultView(el, p);
+    return sentView(el, p);
   }
   /* Sending a copy: the price (also Express), whether you can, and why not. cardId null = nothing picked yet. Shared by this
      page and the pop-up on the opened booster box (js/app/grade-pop.js). */
@@ -723,7 +728,7 @@
       if (Shell.current() === 'slabs') refresh();
     }
   }
-  /* A card back from the grader: into the vault, then the grade moment plays on #slabs-grade. */
+  /* A card back from the grader: into the vault, then its grade shows in a pop-up over the Vault (js/app/grade-result.js). */
   function reveal(id) {
     const g = queueOf(Save.me()).find((x) => x.id === id);
     if (g && isBack(g) && needsNumber(g.slab)) return numberThenReveal(g);   // a Promise: it asks the market first
@@ -733,25 +738,11 @@
     const made = collect(id);
     if (!made) return null;
     stopTick();
-    flow = Object.assign(FLOW0(), { step: 'reveal', made });
-    if (Shell.current() === 'slabs-grade') renderGrade(document.getElementById('screen'));
-    else Shell.go('slabs-grade');
+    const away = Shell.current() !== 'slabs';
+    if (away) history.pushState(null, '', '#slabs');
+    global.MosjesGradeResult.open(made);   // before the Vault is drawn: it leaves the slab out until its grade is known
+    if (away) Shell.showNow('slabs');
     return made;
-  }
-  /* Phase 76 (D-09 / D-10): the grade was fixed when the card was sent; the sealing moment
-     (js/app/fx-seal.js on MomentFx) only plays it back. Tap to skip (D-08); Off / reduced motion shows the result at once (D-13). */
-  function playReveal(el) {
-    const made = flow.made;
-    if (!global.MomentFx || !MomentFx.on()) { flow.step = 'result'; renderGrade(el); return; }
-    flow.step = 'sealing';
-    renderGrade(el);
-    const toResult = () => { flow.step = 'result'; if (Shell.current() === 'slabs-grade') renderGrade(el); };
-    const stage = el.querySelector('.reveal-stage');
-    // 76-04 (D-05..D-08): bars, slot roll, landing and slam follow the sealing in the same moment.
-    const steps = global.MosjesSealFx.steps(stage).concat(global.MosjesGradeFx.steps(stage, made, {
-      tier: tier(made.grade), label: labelOf(made.grade),   // 8.5 → 'NM-MT+' (LABEL has whole grades only)
-      finalSlabHtml: slab(made, { width: 'var(--reveal-w)', holo: true }) }));
-    MomentFx.run('grade', steps, toResult, { tapSkip: true, passThrough: '[data-do=vault], .app-back' });
   }
   /* "2 flaws: off-centre, a crease." Every flaw costs 1 point (condition v2, 2 Dec). Words match look v4 (19 Dec):
      surface 9.5-9 is scratches, creases from 8.5; print is ink flaws. */
@@ -765,61 +756,6 @@
         : n === 0.5 ? LIGHT[k] : n === 1 ? FLAW_WORD[k][0] : Math.ceil(n) + ' ' + FLAW_WORD[k][1]));
     const n = Copies.PARTS.reduce((a, k) => a + 10 - Copies.half(sc[k]), 0);
     return Copies.flawWord(n) + ': ' + bits.join(', ') + '.';
-  }
-  function resultView(el, p) {
-    const s = flow.made, d = card(s.cardId), done = flow.step === 'result', g = s.grade;
-    const left = p.collection[s.cardId] | 0;
-    const head = g === 10 ? 'GEM MINT 10!' : g === 9.5 ? '9.5! One flaw from perfect.' : g >= 9 ? 'Mint ' + g + '. So close.' : g >= 7 ? 'Solid ' + g + '.' : 'Rough one: ' + g + '.';
-    const sub = g === 10 ? (noText(s) ? 'No. ' + esc(noText(s)) + '. ' : '') + 'A perfect copy.'
-      : flawText(s.scores) + ' ' + (left > 0 ? 'You have ' + left + ' more loose cop' + (left === 1 ? 'y' : 'ies') + ' of ' + esc(d.name) + ' to try.' : 'Pull another ' + esc(d.name) + ' to chase a 10.');
-    el.innerHTML = '<div class="shell-page slabs-page reveal-page">' + bar(p, done ? 'Graded' : 'Sealing', 'vault') +
-      '<div class="reveal-stage' + (done && g === 10 ? ' ten' : '') + '"><i class="burst" aria-hidden="true"></i>' +
-      slab(done ? s : Object.assign({}, s, { grade: null }), { width: 'var(--reveal-w)', cls: done ? '' : 'sfx-open', holo: true }) +
-      global.MosjesGradeFx.barsHtml(s, { final: done }) + '</div>' +   // D-16: the score strip under the slab
-      (done && flow.sold ? '<div class="reveal-text" role="status"><h2>Sold for ' + num(flow.sold) + ' coins.</h2><p>You now have ' + num(p.coins) + ' coins.</p></div>' +
-        '<div class="reveal-actions"><button class="btn primary big" data-do="again">Slab another</button><button class="btn big" data-do="vault">To the vault</button></div>'
-      : done ? '<div class="reveal-text" role="status"><h2>' + head + '</h2><p>' + sub + '</p></div>' +
-        '<div class="reveal-actions"><button class="btn primary big" data-do="view">Put in vault</button>' +
-        (global.MarketService ? '<button class="btn big" data-do="sell" disabled>Sell</button>' : '') + '<button class="btn big" data-do="again">Slab another</button></div>'
-        : '<div class="reveal-text" role="status"><h2>Grading…</h2><p>Checking centering, corners, surface and print.</p></div>') + '</div>';
-    if (done && !flow.sold) priceSell(el);
-    el.onclick = (ev) => {
-      const b = ev.target.closest('[data-do]');
-      if (!b) return;
-      if (b.dataset.do === 'vault') return Shell.go('slabs');
-      if (flow.step !== 'result') return;
-      if (b.dataset.do === 'sell') return sellMade(el, b);
-      // Phase 76 (D-11): the slab flies to its tile in the vault (js/app/fx-travel.js). Off: plain Shell.go.
-      if (b.dataset.do === 'view') global.MosjesTravelFx.vault(el.querySelector('.reveal-stage .holo-host') || el.querySelector('.reveal-stage .mslab'), flow.made.id,
-        () => { history.pushState(null, '', '#slabs'); Shell.showNow('slabs'); }, () => Shell.go('slabs'));
-      if (b.dataset.do === 'again') { flow = FLOW0(); renderGrade(el); }
-    };
-  }
-
-  /* Sell the slab you just graded, right on the result (Gandalf, 19 Dec): the Slab Vault's own instant sale
-     (MarketService.quote / quickSell, js/app/market-sell.js): same price, same yes, same daily limit. */
-  const num = (n) => (global.MosjesMarketUI ? global.MosjesMarketUI.num(n) : String(n));
-  async function priceSell(el) {
-    const b = el.querySelector('.reveal-actions [data-do=sell]'), made = flow.made;
-    if (!b) return;
-    const q = await global.MarketService.quote(made.id);
-    if (!b.isConnected || flow.made !== made || q.error) return;
-    b.dataset.price = q.sell;
-    b.textContent = 'Sell for ' + num(q.sell);
-    b.disabled = q.quickLeft === 0;   // the daily limit (config.dailySellLimit, off by default)
-  }
-  async function sellMade(el, b) {
-    const n = +b.dataset.price, made = flow.made;
-    if (!n) return;
-    const yes = await global.MosjesConfirm.open({ title: 'Sell this slab?', html: '<p>You get <b>' + num(n) + ' coins</b> right away. The slab does not go to your vault.</p>', ok: 'Sell for ' + num(n) + ' coins' });
-    if (!yes || flow.made !== made) return;
-    b.disabled = true;
-    const r = await global.MarketService.quickSell(made.id);
-    if (flow.made !== made) return;
-    if (r.error) { toast(r.error); b.disabled = false; return; }
-    flow.sold = r.coins != null ? r.coins : n;
-    if (global.MosjesSfx) global.MosjesSfx.cash();
-    renderGrade(el);
   }
 
   /* ---------- #slab: one slab ---------- */
@@ -915,14 +851,14 @@
     Shell.go('slab');
   }
 
-  Shell.route('slabs', { render: renderVault, needsPlayer: true, leave() { stopTick(); if (stopPrices) stopPrices(); stopPrices = null; if (Pk()) Pk().off(); } });
+  Shell.route('slabs', { render: renderVault, needsPlayer: true, leave() { global.MosjesGradeResult.close(); stopTick(); if (stopPrices) stopPrices(); stopPrices = null; if (Pk()) Pk().off(); } });
   Shell.route('slabs-grade', {
-    render(el) { if (flow.step !== 'pick' && !flow.made && !flow.sent) flow.step = 'pick'; renderGrade(el); },
+    render(el) { if (flow.step !== 'pick' && !flow.sent) flow.step = 'pick'; renderGrade(el); },
     needsPlayer: true,
-    leave() { stopRoll(); stopTick(); flow = FLOW0(); }
+    leave() { stopTick(); flow = FLOW0(); }
   });
   Shell.route('slab', { render: renderDetail, needsPlayer: true });
 
-  global.MosjesSlabs = { backAt, SPEED_OF_DO, fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, peek, zoom, offer, sendButtons, leftText, send, collect, reveal, rush, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf,
+  global.MosjesSlabs = { refresh, toast, flawText, copyRow, sentNote, backAt, SPEED_OF_DO, fee, copyFee, ODDS, LABEL, labelOf, tier, slab, open, peek, zoom, offer, sendButtons, leftText, send, collect, reveal, rush, seal, syncHidden, condition, guessRange, mountCondition, gradeCopy, rollGrade, rollScores, gradeOf,
     grading: () => queueOf(Save.me()).slice(), featured: () => { const p = Save.me(); return p ? featuredSlab(p) : null; } };
 })(window, window.Shell, window.MosjesSave, window.MosjesEngine, window.MosjesCards);

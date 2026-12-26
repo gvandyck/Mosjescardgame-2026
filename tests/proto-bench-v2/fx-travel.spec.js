@@ -44,7 +44,7 @@ async function toResult(page, { anim = 'normal', hold = true, slabs = 0 } = {}) 
   await page.evaluate(() => window.__bench.anim('off'));
   await page.locator('#screen [data-pick="' + GANDOE + '"]').click();
   await sendAndReveal(page);
-  await expect(page.locator('#screen [data-do=view]')).toBeVisible();
+  await expect(page.locator('#gr-pop [data-do=view]')).toBeVisible();
   await page.evaluate(({ anim, hold }) => { window.__bench.anim(anim); window.MomentFx.hold(hold); }, { anim, hold });
   const id = await page.evaluate(() => window.MosjesSave.me().slabs.slice().sort((a, b) => (b.at || 0) - (a.at || 0))[0].id);
   return { errors, id };
@@ -146,7 +146,7 @@ test('Buying with too few coins shows the error and plays no moment', async ({ p
 
 test('Put in vault: the slab flies to its tile (route changes at once, not cancelled by leave), then the tile pops in', async ({ page }) => {
   const { errors, id } = await toResult(page, { slabs: 6 });
-  await page.locator('#screen [data-do=view]').click();
+  await page.locator('#gr-pop [data-do=view]').click();
   expect(await route(page)).toBe('slabs');
   expect(await moment(page)).toEqual({ kind: 'vault', stage: 'fly', busy: true });
   expect(await shellStage(page)).toBe('idle');
@@ -169,7 +169,7 @@ test('Put in vault: the slab flies to its tile (route changes at once, not cance
 
 test('A tap during the fly ends it: the tile is visible and the ghost is gone', async ({ page }) => {
   const { errors, id } = await toResult(page);
-  await page.locator('#screen [data-do=view]').click();
+  await page.locator('#gr-pop [data-do=view]').click();
   expect((await moment(page)).stage).toBe('fly');
   await page.mouse.click(20, 880);
   expect((await moment(page)).busy).toBe(false);
@@ -190,7 +190,7 @@ test('Animations Off: Buy goes straight to Packs and Put in vault straight to th
   await expect(page.locator('#screen .rip-area.tfx-drop')).toHaveCount(0);
 
   const r = await toResult(page, { anim: 'off', hold: false });
-  await page.locator('#screen [data-do=view]').click();
+  await page.locator('#gr-pop [data-do=view]').click();
   await expect.poll(() => route(page)).toBe('slabs');
   expect((await moment(page)).busy).toBe(false);
   expect(await mfxKids(page)).toBe(0);
@@ -210,7 +210,7 @@ test('Reduced motion: no moment even with Animations Normal', async ({ page }) =
   expect(await mfxKids(page)).toBe(0);
 
   const r = await toResult(page, { anim: 'normal', hold: false });
-  await page.locator('#screen [data-do=view]').click();
+  await page.locator('#gr-pop [data-do=view]').click();
   await expect.poll(() => route(page)).toBe('slabs');
   expect((await moment(page)).busy).toBe(false);
   expect(await mfxKids(page)).toBe(0);
@@ -223,7 +223,7 @@ test.describe('Desktop', () => {
 
   test('Put in vault flies to a tile that is in view after the scroll', async ({ page }) => {
     const { errors, id } = await toResult(page, { slabs: 8 });
-    await page.locator('#screen [data-do=view]').click();
+    await page.locator('#gr-pop [data-do=view]').click();
     expect(await moment(page)).toEqual({ kind: 'vault', stage: 'fly', busy: true });
     expect(await inView(page, id)).toBe(true);
     const aim = await page.evaluate(() => {

@@ -8,6 +8,9 @@
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let on = false, done = null;   // done: the "Sold …" line after a sale, shown once
 
+  /* On the Collection itself (Gandalf, 25 Dec 2026: "Re-add the sell cards and sell bulk buttons to collection view"); your menu has them too. */
+  const buttons = () => '<span class="sell-btns"><button class="btn sell-go" data-do="sellmode">Sell cards</button>' +
+    (global.MosjesSellBulk ? '<button class="btn sell-go" data-do="sellbulk">Sell bulk</button>' : '') + '</span>';
   const cellCls = (p, id) => (Pick().count(id) ? ' picked' : '') + (Pick().sellable(p, id).length ? '' : ' no-sell');
   function slot(p, id) {
     const n = Pick().count(id), max = Pick().sellable(p, id).length, warn = n > Pick().spare(p, id);   // a deck copy or your last one
@@ -35,7 +38,7 @@
   }
   const bump = (node, cls) => { if (!node) return; node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); };
 
-  /* Sell cards and Sell bulk are in your menu, Settings › Cards (js/app/me-settings.js, 25 Dec 2026). */
+  /* From the page, or from your menu, Settings › Cards (js/app/me-settings.js). */
   function start(what, el, redraw) {
     if (what === 'sellbulk') { bulk(el, redraw); return; }
     on = true; done = null; Pick().clear(); redraw();
@@ -43,7 +46,7 @@
   /* A tap while pick mode is on. Returns true when it was ours. redraw() draws the whole Collection again. */
   function handle(el, t, redraw) {
     const d = t.closest('[data-do]'), what = d && d.dataset.do;
-    if (what === 'sellbulk') { bulk(el, redraw); return true; }
+    if (what === 'sellmode' || what === 'sellbulk') { start(what, el, redraw); return true; }
     if (!on) return false;
     if (what === 'sellcancel') { off(); redraw(); return true; }
     if (what === 'sellnow') { sell(el, redraw); return true; }
@@ -92,5 +95,5 @@
     return h;
   }
 
-  global.MosjesSellPickUI = { isOn: () => on, start, doneLine, cellCls, slot, bar, handle, off };
+  global.MosjesSellPickUI = { isOn: () => on, buttons, start, doneLine, cellCls, slot, bar, handle, off };
 })(globalThis);

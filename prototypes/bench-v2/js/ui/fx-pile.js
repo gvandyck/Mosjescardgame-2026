@@ -57,7 +57,9 @@
         const a = was[c.uid];
         if (!a || (a.zone !== 'deck' && a.zone !== 'wel')) return;
         const from = cap.piles[a.zone][a.p], mine = p === cap.viewer;
-        if (from) out.push({ card: c, to: mine ? 'hand' : 'them', p, face: mine || a.zone === 'wel', phase: 'mid', from });
+        /* the draw that starts your turn is its own moment, after YOUR TURN (js/ui/fx-draw.js) */
+        if (from && a.zone === 'deck' && UI.startsTurn(prev, next, p)) out.push({ card: c, to: 'hand', p, phase: 'start' });
+        else if (from) out.push({ card: c, to: mine ? 'hand' : 'them', p, face: mine || a.zone === 'wel', phase: 'mid', from });
       });
     });
     /* out of a Welloe pile onto a Mosje (Basic Energy from the pile) */
@@ -83,13 +85,14 @@
     last = { prev, next, flights };
     return flights;
   }
-  const part = (phase) => (prev, next, action, actor, cap) => {
+  const part = (phase, kind = 'pile') => (prev, next, action, actor, cap) => {
     const flights = plan(prev, next, action, actor, cap).filter((f) => f.phase === phase);
-    return flights.length ? [{ kind: 'pile', flights }] : [];
+    return flights.length ? [{ kind, flights }] : [];
   };
   UI.fxDetect(15, part('pre'));
   UI.fxDetect(25, part('mid'));
   UI.fxDetect(45, part('ko'));
+  UI.fxDetect(55, part('start', 'draw'));
 
   const centre = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
   const BACK = '<i class="bk"></i>';

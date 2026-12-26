@@ -1,0 +1,42 @@
+/* Bench v2 battle: the card you draw at the start of your turn (js/ui/fx-draw.js).
+   Rules: transform and opacity only in keyframes, reduced-motion override. --speed (the Card draw speed) and --wait come from
+   the script. --dx / --dy: its place in the hand.
+   --s0 / --s1: its size on the deck and in the hand. --rz: how it lies in the fan. */
+#fx .fx-draw { z-index: 4; perspective: 1400px; will-change: transform, opacity; animation: fx-draw calc(var(--dur-draw) * var(--fx-k) * var(--speed)) cubic-bezier(.4,.05,.4,1) var(--wait) both; }
+#fx .fx-draw .turn { position: absolute; inset: 0; transform-style: preserve-3d; animation: fx-draw-flip calc(var(--dur-draw) * var(--fx-k) * var(--speed)) cubic-bezier(.4,.05,.4,1) var(--wait) both; }
+#fx .fx-draw :is(.bk, .fc) { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+#fx .fx-draw .fc { transform: rotateY(180deg); }
+#fx .fx-draw :is(.bk, .mc) { box-shadow: 0 18px 40px rgba(0,0,0,.55); }
+#fx .fx-draw .bk { border-radius: 5.45% / 3.9%; background: url("../img/card-back.svg") 50% 50% / 100% 100%; }
+@keyframes fx-draw {
+  0% { transform: scale(var(--s0)); opacity: 0; }
+  2% { opacity: 1; }
+  32% { transform: translate(calc(var(--dx) * .5), calc(var(--dy) * .1 - 70px)) scale(.86) rotate(6deg); }
+  60% { transform: translate(var(--dx), calc(var(--dy) + 14px)) scale(var(--s1)) rotate(var(--rz)); }
+  76% { transform: translate(var(--dx), calc(var(--dy) - 30px)) scale(calc(var(--s1) * 1.05)) rotate(var(--rz)); }
+  100% { transform: translate(var(--dx), var(--dy)) scale(var(--s1)) rotate(var(--rz)); opacity: 1; }
+}
+@keyframes fx-draw-flip {
+  0%, 18% { transform: rotateY(0); }
+  62%, 100% { transform: rotateY(180deg); }
+}
+/* The wave: the card inside its button, because the button's own transform puts it in the fan. */
+.hand .fx-hop .mc { animation: fx-hop calc(var(--dur-draw) * var(--fx-k) * var(--speed) * .5) cubic-bezier(.4,.05,.4,1) var(--hop-wait) both; }
+@keyframes fx-hop {
+  0% { transform: none; }
+  40% { transform: translateY(var(--hop)); }
+  100% { transform: none; }
+}
+/* The phone's hand is a scroll strip and cuts off what sticks out: room above it for the hop, taps go through it. */
+#app:not(.desk) .hand:has(.fx-hop) { padding-top: 44px; margin-top: -40px; pointer-events: none; }
+#app:not(.desk) .hand:has(.fx-hop) .handbtn { pointer-events: auto; }
+
+/* Hot-seat: nothing flies over the "Pass the phone" cover. */
+#layer:has(.scrim.opaque) ~ #fx .fx-draw { visibility: hidden; }
+
+html[data-anim=off] .hand .fx-hop .mc { animation-name: none !important; }
+html[data-anim=off] #fx :is(.fx-draw, .fx-draw .turn) { animation-name: none !important; opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .hand .fx-hop .mc { animation-name: none !important; }
+  #fx :is(.fx-draw, .fx-draw .turn) { animation-name: none !important; opacity: 0 !important; }
+}

@@ -26,9 +26,11 @@
   };
   P['track-highscore'] = { check: deckOk, run(s, f) { draws(s, f, 1); } };
   P['boosterpackkie'] = {
-    check: deckOk,
-    run(s, f) { draws(s, f, 1); f.stage = 'kanhet'; E.rollDice(s, 1, 5, 'Boosterpekkie'); },
-    after(s, f) { if (E.hits(f)) draws(s, f, 1); else log(s, f, 'Boosterpekkie: no extra card.'); }
+    check: (s, p) => (s.players[p].active ? deckOk(s, p) : 'No Active'),
+    run(s, f) {   // the God Pack: Coert, KasteLuck's attack until 25 Dec 2026
+      const a = s.players[f.p].active, n = 30 * E.FX.showTop(s, f.p, 3, 30, 'Boosterpekkie');
+      if (n) { a.boosts.push(['Boosterpekkie', n]); log(s, f, E.nm(a) + '’s attacks do +' + n + ' this turn.'); }
+    }
   };
 
   /* Dobbeltje: 1–2 bad, 3–6 good (a "hit" is 3+, so a reroll keeps the good side). */

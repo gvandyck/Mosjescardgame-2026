@@ -244,12 +244,53 @@ describe('Autographs at the Weekend Trader', () => {
     expect(me().coins).toBe(900000);
     expect(book).toEqual([{ delta: -100000, reason: 'sink:signature' }]);
   });
+  it('a signature can be taken off again for free, also his; everything else of the slab stays (Gandalf, 26 Dec)', async () => {
+    const id = give({ grade: 8 }), his = give({ signedBy: 'obby', sign: { x: 0.5, y: 0.5, r: 0, at: 77 }, ruil: { week: 1, at: 77 } }), listed = give({ signedBy: 'player', sign: { x: 0.5, y: 0.5, r: 0, at: 5, name: 'A' }, listing: 'l1' });
+    const bare = JSON.stringify(slab(id));
+    expect((await M.unsignSlab(id, 0)).error).toMatch(/not signed/);
+    await M.signSlab(id);
+    const at = slab(id).sign.at, coinsBefore = me().coins;
+    book.length = 0;
+    expect((await M.unsignSlab(id, at - 1)).error).toMatch(/changed/);   // another tab signed it again meanwhile
+    expect((await M.unsignSlab(id, at)).slab.id).toBe(id);
+    expect(JSON.stringify(slab(id))).toBe(bare);
+    expect(me().coins).toBe(coinsBefore);
+    expect(book).toEqual([]);
+    expect((await M.signInfo(id)).left).toBe(4);              // the one you used stays used
+    await M.unsignSlab(his, 77);
+    expect(slab(his)).toMatchObject({ ruil: { week: 1 } });   // still a Traded Slab
+    expect(slab(his).signedBy).toBeUndefined();
+    expect((await M.unsignSlab(listed, 5)).error).toMatch(/Cancel the listing/);
+    expect((await M.unsignSlab('nope', 0)).error).toMatch(/not in your vault/);
+  });
+  it('a free signature from a present (Gandalf, 26 Dec): any pen, once, no coins, and it takes none of the five a weekend', async () => {
+    const a = give({}), b = give({});
+    Save.changeMe((p: any) => { p.stats = Object.assign({}, p.stats, { freeSigns: 1 }); p.coins = 5; });
+    book.length = 0;
+    expect(await M.signInfo(a)).toMatchObject({ left: 5, free: 1 });
+    expect((await M.signSlab(a, 'pink')).error).toMatch(/pens/);
+    expect(me().stats.freeSigns).toBe(1);                     // a refused one is not used up
+    expect(await M.signSlab(a, 'gold')).toMatchObject({ price: 0, left: 5 });
+    expect(slab(a).sign.ink).toBe('gold');
+    expect(me()).toMatchObject({ coins: 5, stats: { freeSigns: 0 } });
+    expect(book).toEqual([]);
+    expect((await M.signSlab(b)).error).toMatch(/You need 100000/);   // the next one costs coins again
+  });
+  it('a free signature still works when the five of the weekend are gone', async () => {
+    for (let i = 0; i < 5; i++) await M.signSlab(give({}));
+    const id = give({});
+    expect((await M.signSlab(id)).error).toMatch(/No signatures left/);
+    Save.changeMe((p: any) => { p.stats = Object.assign({}, p.stats, { freeSigns: 1 }); });
+    expect(await M.signSlab(id)).toMatchObject({ price: 0, left: 0 });
+    expect((await M.signSlab(give({}))).error).toMatch(/No signatures left/);
+  });
   it('the ObbyHouse autograph is Daggoe’s alone: no name that says Obby can be signed, whatever the spelling (Gandalf, 9 Dec)', async () => {
     const O = ctx.MosjesObbyName;
     const bad = ['Obby', 'obby house', 'The Obby House', 'ObbyHouse', 'OBBY', 'o b b y', 'O.b.b.y', 'Ob-by', '0bby', 'Obbbby', 'öbby', 'Óbby', 'ＯＢＢＹ',
-      'оbby', 'Obby_House', 'Daggoe Van Obby', 'Big Obby', 'Obbyhuis', 'obby​house', '  Obby   House  ', '08by'];
+      'оbby', 'Obby_House', 'Daggoe Van Obby', 'Big Obby', 'Obbyhuis', 'obby​house', '  Obby   House  ', '08by',
+      'TheObbyHouse', 'theobbyhouse', 'the obbyhouse', 'BigObby', 'Big-Obby', 'Big Ob by', '!Obby!', '@Obby', '*Obby*', '1 Obby'];
     for (const n of bad) expect(O.is(n), n).toBe(true);
-    const fine = ['Gandalf', 'Gandoe', 'Bobby', 'Robby', 'Toby', 'Obi', 'Coert', 'Daggoe', 'Michelle', 'House', 'Ob', ''];
+    const fine = ['Gandalf', 'Gandoe', 'Bobby', 'Robby', 'Toby', 'Obi', 'Coert', 'Daggoe', 'Michelle', 'House', 'Ob', '', 'Bobby 420', 'Hobby', 'Lobby', 'Rob By', 'McCoert', 'GANDALF!'];
     for (const n of fine) expect(O.is(n), n).toBe(false);
     const id = give({ grade: 8 });
     for (const n of ['Obby House', 'obby', '0bby', 'Daggoe van Obby']) {
@@ -266,6 +307,53 @@ describe('Autographs at the Weekend Trader', () => {
     expect(Extras.read({ signedBy: 'player', sign: { x: .5, y: .5, r: 0, at: 1, name: 'Gandalf' } }).signedBy).toBe('player');
     expect(Extras.read({ signedBy: 'obby', sign: { x: .5, y: .5, r: 0, at: 1 } }).signedBy).toBe('obby');   // his own still counts
     Save.changeMe((p: any) => { p.name = 'Gandoe'; });
+  });
+  const look = (o: any = {}) => Object.assign({ text: 'Voor Coert!', font: 'brush', x: 0.3, y: 0.71234, was: 0 }, o);
+  it('your own text, in the hand you pick, where you put it (Gandalf, 26 Dec)', async () => {
+    const id = give({});
+    expect((await M.signSlab(id, 'gold', look({ text: '  Voor   Coert! ' }))).price).toBe(150000);
+    expect(slab(id).sign).toEqual({ x: 0.3, y: 0.712, at: clock, name: 'Voor Coert!', font: 'brush', ink: 'gold' });
+    const shared = Extras.copy(slab(id), {}).sign;
+    expect(shared).toEqual(slab(id).sign);                    // friends see the same
+    expect(Object.keys(shared).length).toBeLessThanOrEqual(6);   // firestore.rules validExtras: sg.size() <= 6
+    expect(rules()).toContain('sg.size() <= 6');
+    expect(Extras.read({ signedBy: 'player', sign: { x: 0.5, y: 0.5, r: 0.2, at: 1, name: 'A', font: 'comic' } }).sign).toEqual({ x: 0.5, y: 0.5, r: 0.2, at: 1, name: 'A' });
+  });
+  it('any size from 50 to 200 percent, still in 6 keys (Gandalf, 26 Dec)', async () => {
+    const size = async (n: any) => { const id = give({}); await M.signSlab(id, 'gold', look({ size: n })); return slab(id); };
+    const big = await size(150);
+    expect(big.sign.font).toBe('brush:150');
+    expect(Extras.copy(big, {}).sign).toEqual(big.sign);
+    expect(Object.keys(big.sign).length).toBe(6);
+    expect(Extras.hand('brush:150')).toEqual({ font: 'brush', size: 150 });
+    expect((await size(9000)).sign.font).toBe('brush:200');
+    expect((await size(100)).sign.font).toBe('brush');
+    for (const bad of ['brush:999', 'brush:10', 'comic:100', 'brush:1e2', 7]) expect(Extras.hand(bad), String(bad)).toBeNull();
+  });
+  it('a text that says Obby House, no text or an unknown hand is refused and costs nothing', async () => {
+    const id = give({});
+    for (const text of ['The Obby House', 'TheObbyHouse', 'ObbyHouse', 'Obby', 'tHe oBBy hoUSe']) expect((await M.signSlab(id, 'silver', look({ text }))).error, text).toMatch(/can not be signed/);
+    expect((await M.signSlab(id, 'silver', look({ text: '   ' }))).error).toMatch(/need a name/);
+    expect((await M.signSlab(id, 'silver', look({ font: 'constructor' }))).error).toMatch(/hands/);
+    expect(slab(id).signedBy).toBeUndefined();
+    expect(me().coins).toBe(1000000);
+    Save.changeMe((p: any) => { p.name = 'Obby'; });             // it is about the text, not about who writes it
+    expect((await M.signSlab(id, 'silver', look())).price).toBe(100000);
+    Save.changeMe((p: any) => { p.name = 'Gandoe'; });
+  });
+  it('a signed slab can be signed again for the full price; a repeated request never pays twice (Gandalf, 26 Dec)', async () => {
+    const id = give({}), his = give({ signedBy: 'obby', sign: { x: 0.5, y: 0.5, r: 0, at: 77 }, ruil: { week: 1, at: 77 } });
+    await M.signSlab(id, 'gold', look());
+    const first = slab(id).sign.at;
+    clock += 1000;
+    expect((await M.signSlab(id, 'silver', look({ text: 'Again', was: 0 }))).error).toMatch(/already signed/);
+    expect((await M.signSlab(id, 'silver', look({ text: 'Again', was: first }))).price).toBe(100000);
+    expect(slab(id).sign).toMatchObject({ name: 'Again', at: clock });
+    expect(slab(id).sign.ink).toBeUndefined();                // silver now
+    expect((await M.signSlab(id, 'silver', look({ text: 'Again', was: first }))).error).toMatch(/already signed/);
+    expect((await M.signSlab(his, 'silver', look({ was: 77 }))).left).toBe(2);   // it counts for the five a weekend
+    expect(slab(his)).toMatchObject({ signedBy: 'player', ruil: { week: 1 } });   // still a Traded Slab
+    expect(me().coins).toBe(1000000 - 150000 - 100000 - 100000);
   });
   it('gold costs 150000 and stays on the slab; no other pen exists (Gandalf, 8 Dec)', async () => {
     const id = give({}), other = give({});

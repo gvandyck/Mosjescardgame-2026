@@ -47,8 +47,8 @@ const game = (page, fn) => page.evaluate(fn);
       await page.locator('#layer [data-do=ok]').click();
       expect(await game(page, () => window.UI.st.g.players[0].active.energy.map((e) => e.id))).toEqual(['energy-creative']);
     });
-    test('an ability from de Bank: Checklist draws 1 and the button says it is used', async ({ page }) => {
-      await board(page, { active: { id: 'chris-beatmaker', energy: ['energy-creative'] }, bench: [{ id: 'flightsim-coert' }], hand: [], deck: ['gym', 'mouse', 'koksmes'] });
+    test('an ability from de Bank: Checklist draws 2 and the button says it is used', async ({ page }) => {
+      await board(page, { active: { id: 'chris-beatmaker', energy: ['energy-creative'] }, bench: [{ id: 'flightsim-coert', energy: ['energy-digital'] }], hand: [], deck: ['gym', 'mouse', 'koksmes'] });
       /* Desktop: the button is in the attack panel. Phone: in the Mosje's pop-up. */
       const open = async () => { if (size === 'phone') await page.locator('#app [data-mos="meb0"]').click(); };
       const btn = page.locator((size === 'phone' ? '#layer' : '#app') + ' [data-do=ability][data-key=checklist]');
@@ -56,7 +56,7 @@ const game = (page, fn) => page.evaluate(fn);
       await expect(btn).toContainText('Checklist');
       await shot(page, size + '-checklist');
       await btn.click();
-      expect(await game(page, () => window.UI.st.g.players[0].hand.map((c) => c.id))).toEqual(['gym']);
+      expect(await game(page, () => window.UI.st.g.players[0].hand.map((c) => c.id))).toEqual(['gym', 'mouse']);
       await skip(page);
       await open();
       await expect(btn).toBeDisabled();
@@ -92,16 +92,6 @@ const game = (page, fn) => page.evaluate(fn);
       await picks.last().scrollIntoViewIfNeeded();
       await picks.last().click();
       expect(await game(page, () => window.UI.st.g.players[0].hand.map((c) => c.id))).toEqual(['energy-physical']);
-    });
-    test('Pakje Openen: pick 1 of the top 3, then the turn ends', async ({ page }) => {
-      await board(page, { active: { id: 'coert-kasteluck', energy: ['energy-physical'] }, hand: [], deck: ['gym', 'boxing-gloves', 'jensen', 'mouse'] });
-      await page.locator('#app [data-do=attack][data-i="0"]').click();
-      await skip(page);
-      const picks = page.locator('#layer .pickbtn');
-      await expect(picks).toHaveCount(3);
-      await shot(page, size + '-pakje-openen');
-      await picks.nth(1).click();
-      expect(await game(page, () => window.UI.st.g.players[0].hand.map((c) => c.id))).toEqual(['boxing-gloves']);
     });
     test('Minimap: tap their Mosje on de Bank and it becomes their Active', async ({ page }) => {
       await board(page, { active: { id: 'fps-west', energy: ['energy-digital'] }, bench: [{ id: 'fps-coert' }], hand: ['minimap'] }, { bench: [{ id: 'ming-natural' }, { id: 'gandoe-destroyer' }] });
