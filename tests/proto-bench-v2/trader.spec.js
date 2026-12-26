@@ -366,6 +366,44 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(errors).toEqual([]);
     });
 
+    test('sort the slabs, and show only the signed ones to give them a new name (Gandalf, 26 Dec)', async ({ page }) => {
+      const { errors } = await seed(page, 4);
+      await page.evaluate(() => {
+        window.MosjesSave.changeMe((p) => {
+          p.slabs.find((s) => s.id === 'x1').grade = 3;
+          Object.assign(p.slabs.find((s) => s.id === 'x2'), { signedBy: 'player', sign: { x: .5, y: .5, r: 0, at: 5, name: 'Gandalf' } });
+          Object.assign(p.slabs.find((s) => s.id === 'x3'), { signedBy: 'obby', sign: { x: .5, y: .5, r: 0, at: 6 } });
+        });
+        window.Shell.go('trader-sign');
+      });
+      const ids = () => page.locator('.tr-pk').evaluateAll((l) => l.map((x) => x.dataset.slab)), all = (await me(page)).slabs.length;
+      expect((await ids()).length).toBe(all);
+      await page.locator('[data-text]').fill('Nieuw');
+      await page.locator('.tr-shelf [data-sort=grade]').click();
+      await page.locator('.tr-shelf [data-sort=grade]').click();   // again: turned round
+      await expect(page.locator('.tr-shelf [data-sort=grade]')).toBeFocused();
+      expect((await ids())[0]).toBe('x1');
+      await expect(page.locator('[data-text]')).toHaveValue('Nieuw');
+      await expect(page.locator('[data-show=signed]')).toHaveText('Signed 2');
+      await page.locator('[data-show=signed]').click();
+      expect((await ids()).sort()).toEqual(['x2', 'x3']);
+      await expect(page.locator('[data-slab=x2]')).toContainText('Signed Gandalf');
+      await expect(page.locator('[data-slab=x3]')).toContainText('Signed Obby House');
+      await page.locator('[data-slab=x2]').click();
+      await expect(page.locator('[data-next]')).toHaveText('Sign again for 100.000');
+      await expect(page.locator('.tr-try .mk')).toHaveAttribute('aria-label', 'Signed by Nieuw');
+      expect((await ids()).length).toBe(2);   // the choice stays while you pick
+      expect(await noSideScroll(page)).toBe(true);
+      await shot(page, 'sort-signed-' + name);
+      await page.locator('[data-show=bare]').click();
+      expect((await ids()).length).toBe(all - 2);
+      await page.locator('[data-show=""]').click();
+      expect((await ids()).length).toBe(all);
+      await page.locator('.tr-shelf').scrollIntoViewIfNeeded();
+      await shot(page, 'sort-all-' + name);
+      expect(errors).toEqual([]);
+    });
+
     test('signing with a vault full of slabs: the pens and the button stay in reach', async ({ page }) => {
       const { errors } = await seed(page, 30);
       await page.evaluate(() => window.Shell.go('trader-sign'));

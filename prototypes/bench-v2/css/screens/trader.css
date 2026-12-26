@@ -84,6 +84,14 @@
 .tr-hand { width: 100%; height: 42px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
 .tr-hand.brush, .tr-hand.marker { fill: currentColor; stroke: none; }
 .tr-hand.quill { fill: currentColor; stroke-width: 2.5; }
+/* The Sort and Show rows above the slabs (js/app/sign-shelf.js), laid out like in the Vault */
+.tr-shelf .coll-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tr-shelf .coll-sort > span { min-width: 46px; }
+.tr-shelf .coll-sort + .tr-vault { margin-top: 6px; }
+.tr-shelf .vf-n { margin-left: 2px; font: 700 12px/1 var(--font-body); opacity: .7; }
+.tr-pk > span { max-width: var(--tr-pk); overflow-wrap: anywhere; }
+@media (max-width: 1099px) { .tr-shelf .coll-sort { gap: 6px; } .tr-shelf .coll-sort > span { flex: 0 0 100%; } .tr-shelf .coll-sort .chip { padding: 0 11px; } }
+
 /* Size: a glass bar with a round knob, filled up to the knob (--at = 0..1) */
 .tr-size { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 300px; margin: 0 auto; box-sizing: border-box; padding: 0 16px; min-height: 52px; border-radius: 18px; background: var(--ui-panel);
   box-shadow: var(--ui-gloss-edge); color: var(--ui-muted); }

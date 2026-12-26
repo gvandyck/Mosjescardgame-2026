@@ -1,5 +1,5 @@
 /* Bench v2: your autograph at the Weekend Trader, #trader-sign: write a text, pick a hand, drag it over the slab, silver or gold →
-   "Sure?" → signed. A signed slab can be signed again for the same price. The text, hands and dragging: js/app/sign-form.js.
+   "Sure?" → signed. A signed slab can be signed again for the same price. The text, hands and dragging: js/app/sign-form.js; the slabs with their Sort and Show rows: js/app/sign-shelf.js.
    Rules: js/app/signing.js; the weekend's count is the Market's.
    MosjesTraderSign.open(). */
 (function (global, Shell, Save) {
@@ -40,12 +40,7 @@
       '<div class="tr-sign"><div class="tr-stage"><div class="tr-try">' + bigSlab(s) + '</div><div class="tr-sizer">' + F().size(st.look) + '</div><p class="tr-note">Drag it where you want it</p></div>' +
       '<div class="tr-side"><div class="tr-write">' + F().field(st.look) + '<div class="tr-fonts" role="group" aria-label="Handwriting">' + F().hands(st.look) + '</div></div><div class="tr-dock"><div class="tr-pens">' + pen('silver', 'Silver') + pen('gold', 'Gold') + '</div>' +
       '<button class="btn primary big" data-next' + (no ? ' disabled' : '') + '>' + nextText(p, s) + '</button></div>' +
-      '<section class="glass tr-panel"><div class="tr-vault">' + p.slabs.slice().sort((a, b) => b.at - a.at).map((x) => {
-        const not = x.signedBy ? 'Signed' : x.listing ? 'For sale' : '';
-        return '<button class="tr-pk' + (x.id === st.id ? ' on' : '') + (T().signable(x) ? '' : ' dim') + '" data-slab="' + esc(x.id) + '" aria-pressed="' + (x.id === st.id) + '" aria-label="' +
-          esc(global.MosjesMarketUI.cardName(x.cardId) + ', grade ' + x.grade + (x.signedBy ? ', already signed' : x.listing ? ', listed for players' : '')) + '">' +
-          S().slab(x, { width: 'var(--tr-pk)' }) + T().noTag(x) + (not ? '<span>' + not + '</span>' : '') + '</button>';
-      }).join('') + '</div></section></div></div>';
+      global.MosjesSignShelf.html(p, st.id) + '</div></div>';
   }
 
   function sureView(p) {
@@ -117,6 +112,11 @@
   async function click(el, ev) {
     const b = ev.target.closest('button');
     if (!b || b.disabled || st.busy) return;
+    const chip = global.MosjesSignShelf.tap(b);
+    if (chip) {   // only the slabs again; what you wrote and placed stays put
+      el.querySelector('.tr-shelf').outerHTML = global.MosjesSignShelf.html(Save.me(), st.id);
+      return el.querySelector('.tr-shelf ' + chip).focus({ preventScroll: true });
+    }
     const keep = b.dataset.slab ? '[data-slab="' + b.dataset.slab + '"]' : b.dataset.ink ? '[data-ink="' + b.dataset.ink + '"]' : b.dataset.font ? '[data-font="' + b.dataset.font + '"]' : null;
     if (b.dataset.slab) st.id = b.dataset.slab;
     if (b.dataset.ink) st.ink = b.dataset.ink;
