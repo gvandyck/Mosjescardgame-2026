@@ -45,7 +45,7 @@
     const lines = added.map((l) => l.text).filter((t) => !SKIP.some((r) => r.test(t)));
     const main = lines.filter((t) => !KO.test(t) && !/ wins! /.test(t));
     const id = cardFor(prev, action, actor);
-    if (id && main.length) UI.popQueue.push({ id, lines: main, who: actor, hitBy: (added.find((l) => / damage to |, but Nog Niet Klaar/.test(l.text)) || {}).p });
+    if (id && main.length) UI.popQueue.push({ id, lines: main, who: actor, rolls: added.filter((l) => l.roll), hitBy: (added.find((l) => / damage to |, but Nog Niet Klaar/.test(l.text)) || {}).p });
     // Knock Outs: one pop-up each, with the Mosje that went down
     const newKo = [];
     next.players.forEach((pl, p) => pl.ko.slice(prev.players[p].ko.length).forEach((k) => newKo.push({ k, by: p })));
@@ -85,7 +85,8 @@
     const mine = p.who === UI.st.viewer;
     /* A damage sum is coloured for the attacker, also when the pop-up is about a Snelle against it. */
     const by = (p.hitBy === undefined ? p.who : p.hitBy) === UI.st.viewer ? 'you' : 'them';
-    const line = (t) => UI.mathBits(t, by, (x) => emph(x, p.id));
+    const words = (t) => UI.mathBits(t, by, (x) => emph(x, p.id));
+    const line = (t) => { const l = (p.rolls || []).find((x) => x.text === t); return l ? UI.diceLine(t, l.roll, words) : words(t); };
     const el = document.getElementById('popup');
     /* Desktop: the happening shows in the zone right of the Actives, the board stays in view (19 Dec, Gandalf's sketch). */
     const side = !!(UI.isDesk && UI.isDesk());
