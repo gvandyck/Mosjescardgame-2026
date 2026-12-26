@@ -383,6 +383,10 @@
   "art": "assets/piecie-art/The Protector.jpeg",
   "sha": "1decfdc0984d01e3f64af2fcd11cf3cd0b64bcf1"
  },
+ "piecie-art-thuisbezorgd-webp.webp": {
+  "art": "assets/piecie-art/Thuisbezorgd.webp",
+  "sha": "dc3247ad1926e1ca104ccb16923ad938eaf72689"
+ },
  "piecie-art-tikker-jpeg.webp": {
   "art": "assets/piecie-art/Tikker.jpeg",
   "sha": "c3fb81388bfb5e0f665ec1819a5e6bf25a05a80c"

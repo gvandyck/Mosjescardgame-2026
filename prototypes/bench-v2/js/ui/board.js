@@ -36,7 +36,11 @@
     /* Both players at once: one line, so there are never more than two notes (the phone keeps room for two). */
     const opSlot = blocked.length > 1 ? '<small class="lasting">Op Slot: nobody can play Snelle</small>'
       : blocked.map((pl) => '<small class="lasting">Op Slot: ' + esc(pl.name) + ' can’t play Snelle</small>').join('');
-    return ((s.lasting || []).filter((l) => l.id === 'shhh-popo').length ? '<small class="lasting">Shhh, popo komt!: no Places played or destroyed</small>' : '') + opSlot;
+    const shhh = (s.lasting || []).some((l) => l.id === 'shhh-popo') ? '<small class="lasting">Shhh, popo komt!: no Places played or destroyed</small>' : '';
+    /* TBZ: what is on its way (both players saw it). A lock matters more, so it only shows when there is room. */
+    const tbz = shhh && blocked.length ? '' : s.players.filter((pl) => (pl.orders || []).length).slice(0, shhh || blocked.length ? 1 : 2)
+      .map((pl) => '<small class="lasting">TBZ on its way to ' + esc(pl.name) + '</small>').join('');
+    return shhh + opSlot + tbz;
   }
 
   /* One player's Active with their Place slot on its left and their deck above their Welloe pile on its right.

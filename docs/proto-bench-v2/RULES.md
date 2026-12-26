@@ -73,6 +73,9 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - Anyone can play them (no friend rule). Each is a one-off Piecie · Substance, max 2 per deck. The deck search shows only the named card; none left = nothing found, the deck is still shuffled.
 - Baffoe (from the 15 Dec "Blunt Set" plan) is dropped; it was never built.
 
+## 8d. Ordering (26 Dec 2026)
+- **Thuisbezorgd (TBZ)** (cost 2): pick up to 2 cards from your deck and show them. They are set aside and come into your hand at the start of your next turn, before your draw. Nothing can stop them on the way, also not a Knock Out. The deck is shuffled when you order. Dubbele Temmings gives a second order.
+
 ## 9. Snelle (reactions)
 - Played from the hand **on the opponent's turn**, at the moment the card says. Pay the cost the same way (section 6).
 - In hot-seat: when a Snelle is legal, show the pass cover, then a **"Respond?"** box with the playable Snelle plus **Pass**. Vs the bot: the bot uses The Protector when the attack would Knock Out its Mosje.

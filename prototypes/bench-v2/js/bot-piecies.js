@@ -79,7 +79,7 @@
       case 'dikke-taks': return E.mosjesOf(opp).length >= 2 || E.mosjesOf(opp).some((m) => hpLeft(m) <= E.DIKKE_TAKS_N) ? {} : null;
       case 'dubbele-dosis': { const d = att && E.diceOf(act, att.atk); return d && !d.combo && B.dosisGain(s, p, att) >= 20 ? {} : null; }
       /* 9 Dec set cards */
-      case 'magicprompt': return {};
+      case 'magicprompt': case 'thuisbezorgd': return {};
       case 'zwoele-ming-power': return pl.deck.some((x) => E.def(x).kind === 'place') && !pl.hand.some((x) => E.def(x).kind === 'place') ? {} : null;
       case 'roast-boekje': case 'night-vision': return opp.hand.length >= 2 ? {} : null;
       case 'track-highscore': return pl.deck.length >= 3 ? {} : null;
@@ -123,7 +123,7 @@
       case 'dubbele-dosis': return B.dosisGain(s, p, att) >= 40;
       case 'boosterpackkie': return B.pullGain(s, p, att) >= 40;
       case 'pot-of-weed': case 'magicprompt': return pl.hand.length <= 3;
-      case 'jantje-jantje': case 'roast-boekje': return false;
+      case 'jantje-jantje': case 'roast-boekje': case 'thuisbezorgd': return false;   // TBZ: only with Energy nobody needs, the cards come a turn later
       default: return !!t && TOOLS.indexOf(c.id) >= 0 && B.toolPays(s, p, c, t, paid, att);
     }
   }

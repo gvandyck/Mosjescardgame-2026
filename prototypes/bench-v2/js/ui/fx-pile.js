@@ -16,6 +16,7 @@
     s.players.forEach((pl, p) => {
       pl.hand.forEach((c) => { at[c.uid] = { zone: 'hand', p }; });
       pl.deck.forEach((c) => { at[c.uid] = { zone: 'deck', p }; });
+      (pl.orders || []).forEach((o) => o.cards.forEach((c) => { at[c.uid] = { zone: 'deck', p }; }));   // on its way (TBZ): it flies in with your draw
       pl.discard.forEach((c) => { at[c.uid] = { zone: 'wel', p }; });
       E.mosjesOf(pl).forEach((m) => {
         at[m.uid] = { zone: 'mos', p, mos: m.uid };

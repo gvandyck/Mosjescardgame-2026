@@ -74,6 +74,7 @@
     }
     E.log(s, 'Turn ' + s.turn + ': ' + pl.name, { p, big: true });
     E.startOfTurnSets(s, p);
+    E.deliver(s, p);   // Thuisbezorgd (TBZ): what you ordered last turn (effects-lib.js)
     E.draw(s, p, 1);
     if (E.startTicks) E.startTicks(s, p);   // 19 Dec 2026: Substances that work over 3 turns (substance-ticks.js)
   };

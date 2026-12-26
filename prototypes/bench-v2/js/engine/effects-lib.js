@@ -75,6 +75,35 @@
     after(s, f) { FX.searchTake(s, f.p, f.choice, o); }
   });
 
+  /* TUTOR, brought to you: search your deck for up to o.take cards and show them. They wait in pl.orders and come into your hand at
+     the start of your next turn (E.deliver, called by E.startTurn). The questions are o.kind and o.kind + '2'. */
+  const names = (cards) => cards.map(E.full).join(' and ');
+  FX.order = function (s, p, f, o) {
+    const pl = s.players[p];
+    if (!f.took) f.took = []; else if (f.choice) f.took.push(f.choice);
+    const left = once(pl.deck.filter((c) => f.took.indexOf(c.uid) < 0)), first = !f.took.length && !f.asked;
+    if (f.took.length < o.take && left.length && (first || f.choice)) {
+      f.asked = true;
+      E.ask(s, p, o.kind + (first ? '' : '2'), { options: left.map((c) => c.uid), from: 'deck', optional: !first });
+      return true;
+    }
+    const cards = f.took.map((u) => pull(pl.deck, u));
+    f.took = null; f.asked = false;   // Dubbele Temmings may run it again
+    (pl.orders = pl.orders || []).push({ on: s.turn + 2, from: o.from, cards });
+    E.shuffleDeck(s, p);
+    log(s, p, pl.name + ' orders ' + names(cards) + '. Delivery at the start of the next turn.');
+    return false;
+  };
+  E.deliver = function (s, p) {
+    const pl = s.players[p], due = (pl.orders || []).filter((x) => x.on <= s.turn);
+    if (!due.length) return;
+    pl.orders = pl.orders.filter((x) => x.on > s.turn);
+    due.forEach((x) => {
+      pl.hand.push.apply(pl.hand, x.cards);
+      E.log(s, x.from + ': ' + names(x.cards) + (x.cards.length > 1 ? ' arrive.' : ' arrives.'), { p, big: true });
+    });
+  };
+
   /* TUTOR, attached straight away: a tool from your deck onto one of your Mosjes it fits (max 2 tools, 1 Pet: E.toolFits). */
   FX.fittingTools = (s, p) => s.players[p].deck.filter((c) => E.isTool(c) && E.mosjesOf(s.players[p]).some((m) => E.toolFits(m, c)));
   FX.toolFromDeck = function (s, p, f, from) {

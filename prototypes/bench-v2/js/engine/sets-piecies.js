@@ -12,6 +12,12 @@
   P['magicprompt'] = E.FX.searchPiecie({ from: 'MagicPrompt', what: 'card', kind: 'magicprompt', secret: true, test: () => true });
   P['zwoele-ming-power'] = E.FX.searchPiecie({ from: 'Zwoele Ming Power', what: 'Place', kind: 'zwoele-ming-power', test: (c) => E.def(c).kind === 'place' });
 
+  /* Thuisbezorgd (TBZ) (Gandalf, 26 Dec 2026: "paying for something being brought to you / having to pick what you want"): pay and
+     order now, it is delivered at the start of your next turn. */
+  const TBZ = { from: 'Thuisbezorgd (TBZ)', kind: 'thuisbezorgd', take: 2 };
+  const orderTbz = (s, f) => { if (E.FX.order(s, f.p, f, TBZ)) f.stage = 'chosen'; };
+  P['thuisbezorgd'] = { check: deckOk, run: orderTbz, after: orderTbz };
+
   P['roast-boekje'] = {
     check: (s, p) => (opp(s, p).hand.length ? '' : 'Your opponent has no cards in hand'),
     run(s, f) { E.FX.discardRandom(s, f.p, 2, 'Roast-boekje'); }

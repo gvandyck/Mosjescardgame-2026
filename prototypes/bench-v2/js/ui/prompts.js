@@ -76,6 +76,8 @@
     magicprompt: ['MagicPrompt', 'Pick a card from your deck. It goes into your hand. They don’t see which one.'],
     'dikke-jonko': ['Dikke Jonko', 'Pick an Affoe from your deck. It goes into your hand.'],
     affoe: ['Affoe', 'Pick a Straffoe from your deck. It goes into your hand.'],
+    thuisbezorgd: ['Thuisbezorgd (TBZ)', 'Order a card from your deck. It arrives at the start of your next turn. They see what you order.'],
+    thuisbezorgd2: ['Thuisbezorgd (TBZ)', 'Anything else? Pick a second card, or leave it at one.'],
     'zwoele-ming-power': ['Zwoele Ming Power', 'Pick a Place from your deck. It goes into your hand.'],
     'place-from-deck': ['Gandoe, The Cloude Wizard', 'Pick a Place from your deck to play. A Place in play is destroyed.'],
     'night-vision': ['Night Vision', 'Their hand.'],

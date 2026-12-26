@@ -21,7 +21,8 @@ const PICKED = {
   'perron': 'Perron Club.webp',
   'ronnies-kitchen': 'Ronnies Kitchen Chef.webp',
   'dog-training-class': 'Dog Training Class.webp',
-  'final-update': 'The Final Update.webp'
+  'final-update': 'The Final Update.webp',
+  'thuisbezorgd': 'Thuisbezorgd.webp'
 };
 const IDS = Object.keys(PICKED);
 
