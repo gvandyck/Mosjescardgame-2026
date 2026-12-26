@@ -67,7 +67,7 @@
     const slab = stageEl && stageEl.querySelector('.mslab');
     if (!slab || !s) return [];
     const g = s.grade, sc = s.scores || {};
-    const bars = Array.prototype.slice.call(stageEl.querySelectorAll('.gbars .gbar'));
+    const bars = Array.prototype.slice.call((hooks.bars || stageEl).querySelectorAll('.gbars .gbar'))   /* the strip stands beside the slab in the pop-up */;
     const num = () => slab.querySelector('.mslab-label .num');
     const out = [];
 

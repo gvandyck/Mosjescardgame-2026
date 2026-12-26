@@ -80,7 +80,7 @@ html[data-theme=light] {
 
 /* ===== The dark things on a light page: card faces, slabs, booster packs, the Daily spin, the battle banner and the
    showcase on Home, the game's toast. Inside them every token is the dark one again, so they look exactly as in dark. ===== */
-html[data-theme=light] :is(.mc, .tile, .slab:not(.btn), .mslab, .pack, .wheel, .wspin, .hero-battle, .hm-hero, .hm-show, .toast) {
+html[data-theme=light] :is(.mc, .tile, .slab:not(.btn), .mslab, .pack, .wheel, .wspin, .hero-battle, .hm-hero, .hm-show, .toast, .gr-pop) {
   color-scheme: dark;
   --lvl-silver: #e6ebf7;
   --lvl-gold: #ffd36e;
@@ -110,6 +110,7 @@ html[data-theme=light] :is(.mc, .tile, .slab:not(.btn), .mslab, .pack, .wheel, .
   --btn-off-bg: rgba(255,255,255,.04); --btn-off-text: #8f8aa8; --seg-track: rgba(255,255,255,.06); --seg-on-bg: rgba(255,255,255,.22); --seg-on-text: #f6f4fb; --btn-focus: #f6f4fb;
 }
 html[data-theme=light] :is(.slab:not(.btn), .mslab, .wheel, .wspin, .hm-hero, .hm-show, .toast) { color: var(--ui-text); }
+html[data-theme=light] .gr-pop { --ui-scrim: rgba(8,6,14,.72); --ui-gloss-blur: blur(24px) saturate(150%); }   /* a white page behind it needs no lift */
 
 /* The logo: the white Obby mark turns dark. */
 html[data-theme=light] .dash-logo img { filter: brightness(0); opacity: .88; }
