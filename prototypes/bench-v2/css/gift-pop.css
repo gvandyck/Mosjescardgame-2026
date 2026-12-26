@@ -1,0 +1,43 @@
+/* Bench v2: a present (js/app/gift-pop.js), 26 Dec 2026. The same sheet of glossy glass as the grade pop-up (css/grade-result.css):
+   side by side on desktop, stacked on a phone. The fade is on the panel and on the dark layer, never on .gift-pop itself: a
+   fading parent switches the blur off (24 Dec). --gift-w is in px: a card face needs that. */
+.gift-pop { --btn-2-bg: var(--ui-gloss-in); --gift-w: 186px; --gift-box: 270px; position: fixed; inset: 0; z-index: 9998; display: grid; place-items: center; padding: 12px; overflow: hidden; color: var(--ui-text); }
+.gift-pop::before { content: ""; position: absolute; inset: 0; background: var(--ui-scrim); animation: gift-in .2s ease-out backwards; }
+.gift-panel { position: relative; box-sizing: border-box; width: 100%; max-width: 440px; max-height: calc(100dvh - 24px); display: grid; justify-items: center; align-content: space-between; gap: 20px; min-height: min(560px, calc(100dvh - 24px)); padding: 24px 16px 16px;
+  border-radius: 24px; background: var(--ui-gloss); backdrop-filter: var(--ui-gloss-blur); -webkit-backdrop-filter: var(--ui-gloss-blur); box-shadow: var(--ui-gloss-edge), 0 30px 80px rgba(0,0,0,.55); animation: gift-in .2s ease-out backwards; }
+.gift-panel:focus { outline: 0; }
+@keyframes gift-in { from { opacity: 0; } }
+.gift-stage { position: relative; width: 100%; min-height: 306px; display: grid; place-items: center; }
+.gift-stage > * { grid-area: 1 / 1; }
+.gift-box { all: unset; grid-area: 1 / 1; position: relative; z-index: 1; box-sizing: border-box; width: var(--gift-box); aspect-ratio: 620 / 650; cursor: pointer; transform-origin: 50% 90%; animation: gift-sway 3.4s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+.gift-box.go { animation: none; }
+.gift-box img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gift-box img:first-child { filter: drop-shadow(0 26px 26px rgba(0,0,0,.28)); }
+@keyframes gift-sway { 0%, 62%, 100% { transform: none; } 68% { transform: rotate(-2.6deg); } 74% { transform: rotate(2.4deg); } 80% { transform: rotate(-1.6deg); } 86% { transform: rotate(.8deg); } }
+.gift-art { position: relative; z-index: 2; width: var(--gift-w); filter: drop-shadow(0 18px 22px rgba(0,0,0,.45)); }
+.gift-art.wide { width: var(--gift-box); }
+.gift-art img { display: block; }
+.gift-art > img { width: 100%; height: auto; }
+.gift-side { width: 100%; display: flex; flex-direction: column; gap: 22px; text-align: center; }
+.gift-words { display: flex; flex-direction: column; gap: 8px; }
+.gift-words h2 { margin: 0; font: 800 30px/1.08 var(--font-head); text-wrap: balance; overflow-wrap: anywhere; }
+.gift-words p { margin: 0; color: var(--ui-support); font-size: 16px; line-height: 1.45; text-wrap: pretty; }
+.gift-btns { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+.gift-btns > :only-child { grid-column: 1 / -1; }
+.gift-btns .btn { min-height: 54px; padding-inline: 8px; white-space: nowrap; }
+.gift-bits { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+.gift-bits i { position: absolute; width: 9px; height: 15px; border-radius: 2px; }
+
+@media (max-height: 620px) { .gift-pop { --gift-w: 130px; --gift-box: 190px; } .gift-stage { min-height: 212px; } }
+@media (min-width: 900px) {
+  .gift-pop { --gift-w: 300px; --gift-box: 400px; }
+  .gift-panel { max-width: 900px; min-height: min(600px, calc(100dvh - 24px)); grid-template-columns: var(--gift-box) minmax(0, 1fr); align-content: center; align-items: center; gap: 40px; padding: 36px; border-radius: 28px; }
+  .gift-side { gap: 32px; text-align: left; }
+  .gift-words { gap: 12px; }
+  .gift-words h2 { font-size: 46px; }
+  .gift-words p { font-size: 18px; }
+  .gift-btns .btn { min-height: 60px; font-size: 18px; }
+}
+@media (min-width: 900px) and (max-height: 640px) { .gift-pop { --gift-w: 230px; --gift-box: 320px; } }
+@media (prefers-reduced-motion: reduce) { .gift-panel, .gift-pop::before, .gift-box { animation: none; } }
+html[data-anim=off] :is(.gift-panel, .gift-box), html[data-anim=off] .gift-pop::before { animation: none; }

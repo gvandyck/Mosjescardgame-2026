@@ -172,6 +172,47 @@ test('a weekend at the Trader, online: trade, shared autograph count, his slabs 
   expect(b.refused).toEqual([]);
 });
 
+// Gandalf, 26 Dec 2026: everyone gets 1 free signature as a present. Online with the real rules: no coins, and the count
+// all players share stays as it is; the next signature is a paid one again.
+test('the free signature: given once at sign-in in a present, spent at the Trader, the weekend count untouched', async ({ browser, request }) => {
+  const a = await join(browser, 'gandalf@test.nl', 'Friend');
+  await a.evaluate(() => MarketService.getWeeklyDeals());
+  await clock(a, 'friday');
+  const r = (await a.evaluate(() => MarketService.ruilVisit())).requests[0];
+  await stock(a, r, 'fr');
+  await a.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 100000; p.createdAt = Date.UTC(2026, 11, 17); }));   // after the older presents
+  await saved(a);
+  await a.reload();
+  const pop = a.locator('.gift-pop');
+  await pop.getByRole('button', { name: 'Open', exact: true }).click({ timeout: 30000 });
+  await expect(pop.locator('h2')).toHaveText('1 free signature');
+  await saved(a);
+  expect((await mine(request, 'Friend')).stats.freeSigns).toBe(1);
+  await pop.getByRole('button', { name: 'Sign a slab' }).click();
+  await expect(a.locator('[data-next]')).toHaveText('Sign for free', { timeout: 20000 });
+  const id = await a.locator('.tr-pk.on').getAttribute('data-slab');
+  await a.locator('[data-ink=gold]').click();
+  await a.locator('[data-next]').click();
+  await a.locator('[data-write]').click();
+  await expect(a.locator('.tr-mid .tr-note')).toHaveText('5 of 5 left this weekend.', { timeout: 20000 });
+  await saved(a);
+  let me = await mine(request, 'Friend');
+  expect([me.coins, me.stats.freeSigns]).toEqual([100000, 0]);
+  expect(me.slabs.find((s) => s.id === id)).toMatchObject({ signedBy: 'player', sign: { ink: 'gold' } });
+  expect(await docs(request, 'signWeeks')).toEqual([]);
+  const other = me.slabs.find((s) => !s.signedBy).id;
+  expect((await a.evaluate((x) => MarketService.signSlab(x, 'silver'), other)).left).toBe(4);
+  await saved(a);
+  me = await mine(request, 'Friend');
+  expect(me.coins).toBe(0);
+  await a.reload();
+  await expect(a.locator('body')).toHaveAttribute('data-route', /./, { timeout: 30000 });
+  await a.waitForTimeout(1500);
+  await expect(pop).toHaveCount(0);   // never a second time
+  expect(a.errors).toEqual([]);
+  expect(a.refused).toEqual([]);
+});
+
 // Whatever is in the database (until the rules close it to players, any signed-in player can write it first), the game
 // never runs it. Planted past the rules, so it holds with the live rules and the stricter ones.
 test('a request with a script in it is never run, and autographs still work', async ({ browser, request }) => {

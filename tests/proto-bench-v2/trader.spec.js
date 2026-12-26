@@ -156,6 +156,26 @@ for (const [name, viewport, mobile] of SIZES) {
       expect(errors).toEqual([]);
     });
 
+    test('a free signature from a present: both pens say Free, no coins are paid, and it is gone after (Gandalf, 26 Dec)', async ({ page }) => {
+      const { errors } = await seed(page);
+      await page.evaluate(() => { window.MosjesSave.changeMe((p) => { p.coins = 0; p.stats = Object.assign({}, p.stats, { freeSigns: 1 }); }); window.Shell.go('trader'); });
+      await expect(page.locator('.tr-auto')).toContainText('1 free signature');
+      await page.locator('[data-sign]').click();
+      await expect(page.locator('.tr-pen')).toHaveText([/Free/, /Free/]);
+      await page.locator('[data-ink=gold]').click();
+      await expect(page.locator('[data-next]')).toHaveText('Sign for free');
+      await shot(page, 'sign-free-' + name);
+      await page.locator('[data-next]').click();
+      await expect(page.locator('[data-write]')).toHaveText('Write it in gold · free');
+      await page.locator('[data-write]').click();
+      await expect(page.locator('.tr-mid .tr-note')).toHaveText('5 of 5 left this weekend.');
+      const p = await me(page);
+      expect([p.coins, p.stats.freeSigns, p.slabs.filter((s) => s.signedBy === 'player').length]).toEqual([0, 0, 1]);
+      await page.locator('[data-done]').click();
+      await expect(page.locator('.tr-auto')).toContainText('You need 100.000 more');
+      expect(errors).toEqual([]);
+    });
+
     test('late: after the told time he is "running a bit late" (no word on how long), then he is in town', async ({ page }) => {
       const { errors } = await seed(page);
       await page.evaluate(async () => {

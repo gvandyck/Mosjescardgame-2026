@@ -13,11 +13,12 @@
   const FRESH = () => ({ look: null, step: 'try', id: null, ink: 'silver', info: null, made: null, msg: '', busy: false });
   let st = FRESH();
 
-  const price = () => st.info.prices[st.ink];
+  const price = () => (st.info.free ? 0 : st.info.prices[st.ink]);
+  const cost = () => (price() ? T().num(price()) : 'free');
   /* Why this slab can't be signed with this pen right now, in the button's words ('' = it can). */
   function why(p, s) {
     if (!st.info.open) return 'He is not in town';
-    if (!st.info.left) return 'No autographs left this weekend';
+    if (!st.info.left && !st.info.free) return 'No autographs left this weekend';
     if (!s) return 'Pick a slab';
     if (s.listing) return 'Cancel the listing first';
     if (F().ready(st.look)) return F().ready(st.look);
@@ -26,12 +27,12 @@
   }
 
   const pen = (ink, name) => '<button class="tr-pen ' + ink + (st.ink === ink ? ' on' : '') + '" data-ink="' + ink + '" aria-pressed="' + (st.ink === ink) + '"><i aria-hidden="true"></i><span><b>' +
-    name + '</b>' + T().num(st.info.prices[ink]) + '</span></button>';
+    name + '</b>' + (st.info.free ? 'Free' : T().num(st.info.prices[ink])) + '</span></button>';
 
   const picked = (p) => p.slabs.find((x) => x.id === st.id);
   const tried = (s) => (T().signable(s) ? T().preview(s, st.ink, st.look) : s);
   const bigSlab = (s) => (s ? S().slab(tried(s), { width: 'var(--tr-big)', holo: true }) : '');
-  const nextText = (p, s) => why(p, s) || (s.signedBy ? 'Sign again for ' : 'Sign for ') + T().num(price());
+  const nextText = (p, s) => why(p, s) || (s.signedBy ? 'Sign again for ' : 'Sign for ') + cost();
 
   function tryView(p) {
     const s = picked(p), no = why(p, s);
@@ -48,7 +49,7 @@
     return '<div class="tr-mid">' + S().slab(T().preview(s, st.ink, st.look), { width: 'var(--tr-big)' }) +
       '<p class="tr-warn">' + (old ? 'This replaces “' + esc(old) + '” for good.' + (s.signedBy === 'obby' ? ' You can not write that one yourself.' : '') + ' The new one' : 'To change it later, you pay again. It') +
       ' stays when you sell the slab, and the sell price stays the same.</p>' +
-      '<button class="btn primary big" data-write' + (st.busy ? ' disabled' : '') + '>' + (st.busy ? 'Writing…' : 'Write it in ' + st.ink + ' · ' + T().num(price())) + '</button>' +
+      '<button class="btn primary big" data-write' + (st.busy ? ' disabled' : '') + '>' + (st.busy ? 'Writing…' : 'Write it in ' + st.ink + ' · ' + cost()) + '</button>' +
       '<button class="btn big" data-back' + (st.busy ? ' disabled' : '') + '>Not now</button></div>';
   }
 
@@ -145,7 +146,7 @@
     } else {
       st.step = 'done';
       st.made = out.slab;
-      st.info = Object.assign({}, st.info, { left: out.left });
+      st.info = Object.assign({}, st.info, { left: out.left, free: G().free(Save.me()) });
     }
     if (Shell.current() === 'trader-sign') { draw(el); global.scrollTo(0, 0); }
   }

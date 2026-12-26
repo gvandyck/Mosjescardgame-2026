@@ -45,12 +45,12 @@
   function autograph(p, info) {
     const silver = info.prices.silver, free = p.slabs.filter(signable), bare = free.filter((s) => !s.signedBy);
     const shown = bare.find((s) => s.id === (p.slabVault || {}).featured) || bare[0] || free[0];
-    const why = !info.left ? 'No autographs left this weekend'
-      : !free.length ? 'You have no slab to sign' : p.coins < silver ? 'You need ' + num(silver - p.coins) + ' more' : '';
+    const why = !info.left && !info.free ? 'No autographs left this weekend'
+      : !free.length ? 'You have no slab to sign' : !info.free && p.coins < silver ? 'You need ' + num(silver - p.coins) + ' more' : '';
     return '<section class="glass tr-panel tr-auto" aria-label="Your name on a slab"><div class="tr-mine">' +
       (shown ? '<div class="tr-thumb" aria-hidden="true">' + S().slab(preview(shown), { width: 'var(--tr-thumb)' }) + '</div>' : '') +
-      '<div><h3>Your name on a slab</h3><p>Silver ' + num(silver) + '<br>Gold ' + num(info.prices.gold) + '</p>' +
-      '<p>' + info.left + ' of ' + info.perWeek + ' left this weekend, for all players.</p></div></div>' +
+      '<div><h3>Your name on a slab</h3><p>' + (info.free ? (info.free === 1 ? '1 free signature' : info.free + ' free signatures') + ',<br>silver or gold' : 'Silver ' + num(silver) + '<br>Gold ' + num(info.prices.gold)) + '</p>' +
+      (info.free ? '' : '<p>' + info.left + ' of ' + info.perWeek + ' left this weekend, for all players.</p>') + '</div></div>' +
       '<button class="btn big" data-sign' + (why ? ' disabled' : '') + '>' + (why || 'Sign a slab') + '</button></section>';
   }
 

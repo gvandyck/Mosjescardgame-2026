@@ -244,6 +244,27 @@ describe('Autographs at the Weekend Trader', () => {
     expect(me().coins).toBe(900000);
     expect(book).toEqual([{ delta: -100000, reason: 'sink:signature' }]);
   });
+  it('a free signature from a present (Gandalf, 26 Dec): any pen, once, no coins, and it takes none of the five a weekend', async () => {
+    const a = give({}), b = give({});
+    Save.changeMe((p: any) => { p.stats = Object.assign({}, p.stats, { freeSigns: 1 }); p.coins = 5; });
+    book.length = 0;
+    expect(await M.signInfo(a)).toMatchObject({ left: 5, free: 1 });
+    expect((await M.signSlab(a, 'pink')).error).toMatch(/pens/);
+    expect(me().stats.freeSigns).toBe(1);                     // a refused one is not used up
+    expect(await M.signSlab(a, 'gold')).toMatchObject({ price: 0, left: 5 });
+    expect(slab(a).sign.ink).toBe('gold');
+    expect(me()).toMatchObject({ coins: 5, stats: { freeSigns: 0 } });
+    expect(book).toEqual([]);
+    expect((await M.signSlab(b)).error).toMatch(/You need 100000/);   // the next one costs coins again
+  });
+  it('a free signature still works when the five of the weekend are gone', async () => {
+    for (let i = 0; i < 5; i++) await M.signSlab(give({}));
+    const id = give({});
+    expect((await M.signSlab(id)).error).toMatch(/No signatures left/);
+    Save.changeMe((p: any) => { p.stats = Object.assign({}, p.stats, { freeSigns: 1 }); });
+    expect(await M.signSlab(id)).toMatchObject({ price: 0, left: 0 });
+    expect((await M.signSlab(give({}))).error).toMatch(/No signatures left/);
+  });
   it('the ObbyHouse autograph is Daggoe’s alone: no name that says Obby can be signed, whatever the spelling (Gandalf, 9 Dec)', async () => {
     const O = ctx.MosjesObbyName;
     const bad = ['Obby', 'obby house', 'The Obby House', 'ObbyHouse', 'OBBY', 'o b b y', 'O.b.b.y', 'Ob-by', '0bby', 'Obbbby', 'öbby', 'Óbby', 'ＯＢＢＹ',

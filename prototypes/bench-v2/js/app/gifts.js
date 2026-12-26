@@ -3,12 +3,14 @@
    signs in (js/app/cloud/cloud-save.js calls MosjesGifts.apply). Each present is given once: its id goes into
    stats.gifts { id: time given }. Add a present: one line in GIFTS, then deploy.
    `before`: only accounts made before that moment (default 6 Dec 21:00). `card`: a random card as a Wavey 10, loose,
-   instead of coins. `spins`: extra turns on the Daily spin wheel (p.daily.extraSpins, wheel.js). `big`: its own full-screen message with the confetti (css/screens/closed.css), not the small toast. */
+   instead of coins. `spins`: extra turns on the Daily spin wheel (p.daily.extraSpins, wheel.js). `signs`: free signatures at the Weekend Trader (stats.freeSigns, js/app/signing.js).
+   Every present shows as a glass present to open (js/app/gift-pop.js); only something taken back is a small toast with `text`. */
 (function (global) {
   'use strict';
   const WELCOME_BEFORE = Date.UTC(2026, 11, 6, 20, 0);   // 6 Dec 2026, 21:00 in Amsterdam
   const GOLIVE_BEFORE = Date.UTC(2026, 11, 8, 18, 30);   // 8 Dec 2026, 19:30 in Amsterdam: the opening after the break
   const SPIN_BEFORE = Date.UTC(2026, 11, 16, 11, 0);     // 16 Dec 2026, 12:00 in Amsterdam
+  const SIGN_BEFORE = Date.UTC(2026, 11, 26, 23, 0);     // 27 Dec 2026, 00:00 in Amsterdam
   const GIFTS = [
     { id: 'coert-1000-6dec', coins: 1000, match: (p) => /^coert/i.test(String(p.name || '').trim()),
       text: 'A present from Gandalf: +1000 coins!' },
@@ -73,9 +75,11 @@
     { id: 'gandalf-300000-26dec', coins: 300000, match: (p) => /^gandalf/i.test(String(p.name || '').trim()),
       text: 'Your present: +300000 coins!' },
     // Gandalf, 8 Dec, for the opening: "gift them a Random 10/10 card (unslabbed) in Wavey". Every account from before it.
-    { id: 'golive-wavey-8dec', card: true, before: GOLIVE_BEFORE, match: () => true, big: 'Free gift from Gandoe!' },
+    { id: 'golive-wavey-8dec', card: true, before: GOLIVE_BEFORE, match: () => true, text: 'Free gift from Gandoe!' },
     // Gandalf, 16 Dec: "give users 1 free fortune spin for the issues" (lost cards). Every account from before it, once.
-    { id: 'spin-16dec', spins: 1, before: SPIN_BEFORE, match: () => true, text: 'Sorry for the trouble! You get 1 extra spin on the wheel.' }
+    { id: 'spin-16dec', spins: 1, before: SPIN_BEFORE, match: () => true, text: 'Sorry for the trouble! You get 1 extra spin on the wheel.' },
+    // Gandalf, 26 Dec: "add 1 free Signature to each everyone saccount". Every account from before 27 Dec, once.
+    { id: 'signature-26dec', signs: 1, before: SIGN_BEFORE, match: () => true, text: '1 free signature at Daggoe Van Obby.' }
   ];
 
   /* A random card that has art, as a loose Wavey with four 10s. Never a foil-only card (The Protector). Returns its id. */
@@ -114,38 +118,18 @@
     return given.map((g) => {
       p.stats.gifts[g.id] = Date.now();
       if (g.spins) { p.daily = Object.assign({}, p.daily, { extraSpins: ((p.daily && p.daily.extraSpins) || 0) + g.spins }); return g; }
-      if (g.loose) { giveLoose(p, g.loose); return g; }
+      if (g.signs) { p.stats.freeSigns = (p.stats.freeSigns | 0) + g.signs; return g; }
+      if (g.loose) { giveLoose(p, g.loose); return Object.assign({ cardId: g.loose.cardId, finish: g.loose.finish }, g); }
       if (g.takeLoose) { takeLoose(p, g.takeLoose); return g; }
-      if (g.card) return Object.assign({ cardId: giveCard(p) }, g);
+      if (g.card) return Object.assign({ cardId: giveCard(p), finish: 'wavey' }, g);
       global.MosjesLedger.change(p, g.set !== undefined ? g.set - (p.coins | 0) : g.coins, 'gift');
       return g;
     });
   }
-  /* The big one: over the first screen, together with the confetti. It stays until tapped. */
-  function pop(g) {
-    const show = () => {
-      const d = global.MosjesEngine.def(g.cardId), moving = !global.UI.animMode || global.UI.animMode() !== 'off';
-      const el = document.createElement('div');
-      el.className = 'gift-pop';
-      el.setAttribute('role', 'dialog');
-      el.setAttribute('aria-modal', 'true');
-      el.setAttribute('aria-labelledby', 'gift-title');
-      el.innerHTML = '<div class="gift-card"><h2 id="gift-title">' + g.big + '</h2>' +
-        global.MosjesCards.renderCard(d, { art: global.UI.art(d), width: 'min(66vw, 34vh, 320px)', finish: 'wavey', anim: moving }) +
-        '<p class="gift-unit">Wavey · 10/10</p>' +
-        '<button type="button" class="btn primary">Thanks!</button></div>';
-      el.querySelector('button').onclick = () => el.remove();
-      document.body.appendChild(el);
-      if (global.MosjesParty) global.MosjesParty();
-    };
-    if (document.body.dataset.route) { show(); return; }
-    const seen = new MutationObserver(() => { if (document.body.dataset.route) { seen.disconnect(); show(); } });
-    seen.observe(document.body, { attributes: true, attributeFilter: ['data-route'] });
-  }
   /* Show the presents once the game is on screen. */
   function announce(all) {
-    all.filter((g) => g.big).forEach(pop);
-    const given = all.filter((g) => !g.big);
+    global.MosjesGiftPop.show(all.filter((g) => !g.takeLoose));
+    const given = all.filter((g) => g.takeLoose);
     if (!given.length) return;
     setTimeout(() => {
       const el = document.getElementById('toast');

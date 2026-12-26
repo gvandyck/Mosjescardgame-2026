@@ -9,7 +9,8 @@
    hands; the screen decides the box they map to.
    look = { text, font, size, x, y, was } is what the player wrote and where (26 Dec); without it: your name, somewhere by chance.
    `was` = the `at` of the autograph being replaced (0 = none), so a repeated or late request never pays twice.
-   MosjesSigning: price(ink) → coins | null, left(signedThisWeekend), spot(rng, now), kept(slab) → text | null (this slab can't be signed),
+   A free signature (p.stats.freeSigns, 26 Dec) goes first and is not one of the weekend's five, so signWeeks is left alone.
+   MosjesSigning: price(ink) → coins | null, free(p) → how many free ones you have, left(signedThisWeekend), spot(rng, now), kept(slab) → text | null (this slab can't be signed),
    blocked(p, slab, look) → text | null, apply(p, slabId, rng, now, ink, look). */
 (function (global) {
   'use strict';
@@ -18,6 +19,7 @@
   const price = (ink) => (Object.prototype.hasOwnProperty.call(C().prices, ink || 'silver') ? C().prices[ink || 'silver'] : null);
   const left = (n) => Math.max(0, C().perWeek - (n || 0));
   const isObby = (n) => !!(global.MosjesObbyName && global.MosjesObbyName.is(n));
+  const free = (p) => Math.max(0, ((p && p.stats && p.stats.freeSigns) | 0));   // free signatures from a present (js/app/gifts.js)
   const nameOf = (n) => String(n || '').replace(/\s+/g, ' ').trim().slice(0, 20);
 
   /* Where this autograph sits. */
@@ -43,19 +45,21 @@
 
   const part = (v) => (typeof v === 'number' && v >= 0 && v <= 1 ? Math.round(v * 1000) / 1000 : .5);
 
-  /* Pay for your name. In a change of the player (or a market transaction). */
+  /* Pay for your name, or use a free signature: then no coins, any pen. In a change of the player (or a market transaction). */
   function apply(p, slabId, rng, now, ink, look) {
     const s = find(p, slabId), why = blocked(p, s, look), cost = price(ink);
     if (cost === null) return { error: 'That is not one of the pens.' };
     if (why) return { error: why };
     if (look && C().fonts.indexOf(look.font) < 0) return { error: 'That is not one of the hands.' };
-    if (!global.MosjesLedger.change(p, -cost, 'sink:signature', { slab: slabId })) return { error: 'You need ' + cost + ' coins.' };
+    const gift = free(p) > 0;
+    if (gift) p.stats = Object.assign({}, p.stats, { freeSigns: free(p) - 1 });
+    else if (!global.MosjesLedger.change(p, -cost, 'sink:signature', { slab: slabId })) return { error: 'You need ' + cost + ' coins.' };
     s.signedBy = C().player;
     s.sign = Object.assign(look ? { x: part(look.x), y: part(look.y), at: now, name: nameOf(look.text), font: global.MosjesSlabExtras.packHand(look.font, look.size) }
       : Object.assign(spot(rng, now), { name: nameOf(p.name) }), ink === 'gold' ? { ink: 'gold' } : {});
     delete s.undo;   // a buy of this slab is final now
-    return { price: cost, slab: s };
+    return { price: gift ? 0 : cost, slab: s };
   }
 
-  global.MosjesSigning = { price, left, spot, kept, signedAt, blocked, apply };
+  global.MosjesSigning = { price, left, free, spot, kept, signedAt, blocked, apply };
 })(typeof window !== 'undefined' ? window : globalThis);
