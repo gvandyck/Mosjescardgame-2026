@@ -4,6 +4,7 @@
   'use strict';
   const P = global.MosjesPot;
   if (!Save || Save.mode !== 'cloud') return;
+  const STEP = 5000;   // firestore.rules, spinPot: grows()
   const R = () => global.MosjesWheelRules;
   const api = () => Save.cloud.api();
   const ref = (a) => a.fs.doc(a.db, 'spinPot', 'pot');
@@ -25,8 +26,13 @@
   P.add = (cost) => {
     const share = R().potShare(cost), a = api();
     if (!(share > 0) || !a) return;
-    a.fs.runTransaction(a.db, async (tx) => { tx.set(ref(a), { coins: inPot(await tx.get(ref(a))) + share }); })
-      .catch((e) => console.warn('[pot] share not added', e && e.code));
+    /* The rules take at most 5000 at a time; several booster boxes at once add more, so that goes in steps. */
+    const step = async (left) => {
+      const part = Math.min(left, STEP);
+      await a.fs.runTransaction(a.db, async (tx) => { tx.set(ref(a), { coins: inPot(await tx.get(ref(a))) + part }); });
+      if (left > part) await step(left - part);
+    };
+    step(share).catch((e) => console.warn('[pot] share not added', e && e.code));
   };
   P.claim = async (apply) => {
     const a = api(), uid = Save.cloud.uid();

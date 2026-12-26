@@ -52,6 +52,21 @@ html.boxm-open { overflow: hidden; }
 .boxm .boxm-grade:disabled { opacity: 1; background: rgba(255,255,255,.06); color: var(--ui-text); font-size: 15px; }   /* it tells you something: keep it readable */
 .boxm-grade small { font: 600 13px/1.2 var(--font-body); color: var(--ui-muted); }
 
+/* Several boxes at once: all free cards in one row that scrolls sideways; the one in front is bright, the others are darker. */
+.boxm.many { --bxw: min(46vw, 25dvh, 300px); --bxp: clamp(44px, 7dvh, 72px); }
+.boxm.many .boxm-foot { max-width: none; }
+.boxm.many .boxm-act { max-width: 540px; }
+.boxm-picks { display: flex; gap: 10px; width: 100%; padding: 4px 0; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.boxm-picks::-webkit-scrollbar { display: none; }
+.boxm-pick { all: unset; flex: none; cursor: pointer; filter: brightness(.5); transition: filter .15s, transform .15s var(--ease-out); -webkit-tap-highlight-color: transparent; }
+.boxm-pick:first-child { margin-left: auto; }
+.boxm-pick:last-child { margin-right: auto; }
+.boxm-pick .mc { --cw: var(--bxp); pointer-events: none; }
+.boxm-pick:hover, .boxm-pick:focus-visible { filter: brightness(.8); }
+.boxm-pick[aria-pressed=true] { filter: none; transform: translateY(-4px); }
+/* A mouse can't swipe: there the cards shrink until the whole row fits (--n = how many). */
+@media (min-width: 701px) { .boxm.many { --bxp: min(7dvh, 72px, calc((100vw - 48px) / var(--n) - 10px)); } }
+
 html[data-anim=off] .boxm, html[data-anim=off] .boxm .pull-aura { animation-name: none; }
 html[data-anim=off] .boxm :is(.bx-lid, .bx-pack, .boxm-card, .boxm-flip, .boxm-foot) { transition: none; }
 @media (prefers-reduced-motion: reduce) {

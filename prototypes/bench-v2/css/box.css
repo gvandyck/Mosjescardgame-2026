@@ -82,10 +82,11 @@
 /* The question before you pay */
 .mk-confirm.box-pop section { width: 100%; max-width: 360px; background: var(--ui-modal); }
 .box-pop .bbox { --bw: 170px; margin-inline: auto; }
-.box-pop .bx-what { margin: 20px 0 0; font: 800 16px/1.5 var(--font-head); }
+.box-pop .bx-what { margin: 20px 0 0; text-align: center; font: 800 16px/1.5 var(--font-head); }
 .box-pop .bx-why { margin: 8px 0 0; font-size: 14px; color: var(--ui-muted); }
 .mk-confirm.box-pop .row { flex-wrap: nowrap; margin-top: 18px; }
 .box-pop .row .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.box-pop .row .btn { padding-inline: 14px; white-space: nowrap; }
 .box-pop .row [data-c=yes] { flex: 1; padding-inline: 8px; }
 .box-pop .row [data-c=yes]:disabled { opacity: .45; cursor: not-allowed; }
 

@@ -44,3 +44,19 @@ test('Two players, one pot: packs grow it, the winner takes it, it starts again'
   expect(me.errors.concat(friend.errors)).toEqual([]);
   for (const c of open) await c.close();
 });
+
+/* The rules let the pot grow by at most 5000 at a time; 7 booster boxes at once owe it 7000 (Gandalf, 26 Dec 2026). */
+test('Several booster boxes at once: saved online, and the pot gets its whole share', async ({ browser, request }) => {
+  const open = [];
+  const me = await join(browser, open, 'gandalf@test.nl', 'Gandalf');
+  await expect(me.locator('#screen .dwheel [data-pot]')).toHaveText('5.000');
+  await me.evaluate(() => MosjesSave.changeMe((p) => { p.coins = 71000; }));
+  const r = await me.evaluate(() => { const b = MosjesBox.buy('frosty', 7); return [b.cost, b.count, b.cards.length]; });
+  expect(r).toEqual([70000, 350, 7]);
+  await expect.poll(() => potInDb(request)).toBe(12000);
+  await saved(me);
+  await me.reload();
+  await expect.poll(() => me.evaluate(() => window.MosjesSave && MosjesSave.me() && [MosjesSave.me().coins, MosjesSave.me().packs.frosty]), { timeout: 30000 }).toEqual([1000, 350]);
+  expect(me.errors).toEqual([]);
+  for (const c of open) await c.close();
+});

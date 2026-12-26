@@ -21,7 +21,7 @@ async function opened(page, after, opts = {}) {
     S.changeMe((p) => { window.MosjesCopies.add(p, id, 'wavey'); p.coins = 10000 + c; });
     window.MosjesStore.pickWeighted = () => window.MosjesStore.card(id);   // the free card is one they already have
     const buy = window.MosjesBox.buy;
-    window.MosjesBox.buy = (...a) => { const r = buy(...a); window.__got = r.card; return r; };
+    window.MosjesBox.buy = (...a) => { const r = buy(...a); window.__got = r.cards[0]; return r; };
   }, [after, opts.queue || 0, opts.anim || 'off']);
   await page.locator('[data-buybox=frosty]').click();
   await page.locator('.box-pop [data-c=yes]').click();
