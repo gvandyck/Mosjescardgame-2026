@@ -6,7 +6,8 @@
      coins field stays because firestore.rules and tabs opened before that day expect it.
      wins, losses and games are own games + Auto battles together since 15 Dec (js/app/win-record.js): add nothing to them.
      (packsOpened since 7 Dec: profiles published before that don't have it.)
-     Since 8 Dec also level and xpSplit { duelist, trader, collector } in percent (js/app/level.js), when you have XP.
+     Since 8 Dec also level and xpSplit { duelist, trader, collector } in percent (js/app/level.js), when you have XP;
+     trader is the number of the title you chose, or 0 (MosjesLevel.shared).
      Everyone signed in reads them; only you write yours (firestore.rules). Your real save stays private.
    - ?local (one device, the Playwright specs): the other players on this device are the friends.
    It follows your save by itself (7 Dec: friends saw old numbers), but every half hour, not live (21 Dec, js/app/profile-poll.js):
@@ -38,7 +39,7 @@
     const W = global.MosjesWorth.of(p), all = (global.MOSJES_DECK && global.MOSJES_DECK.cards) || [], rec = global.MosjesWinRecord.of(p);
     const show = global.MosjesProfile ? global.MosjesProfile.chosen(p) : [];
     const lv = global.MosjesLevel && p.xp ? global.MosjesLevel.info(p) : null;
-    return Object.assign(lv ? { level: lv.level, xpSplit: lv.split } : {}, {
+    return Object.assign(lv ? { level: lv.level, xpSplit: global.MosjesLevel.shared(p) } : {}, {
       name: String(p.name || '?').slice(0, 20), updatedAt: Date.now(),
       worth: hidesPrices(p) ? Object.assign({}, HIDDEN) : { total: int(W.cards.coins) + int(W.slabs.coins), cards: int(W.cards.coins), slabs: int(W.slabs.coins), coins: 0 },
       owned: global.MosjesOwned.count(p, all), total: all.length, slabs: (p.slabs || []).length,

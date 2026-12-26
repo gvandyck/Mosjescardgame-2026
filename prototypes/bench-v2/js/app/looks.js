@@ -11,7 +11,7 @@
   const num = (n) => String(Math.max(0, Math.round(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const coin = () => global.MosjesHead.coinIcon;
   const price = (x) => '<span class="lk-price">' + coin() + num(x.rent || x.price) + (x.rent ? '<i>/ week</i>' : '') + '</span>';
-  let open = null, error = '';
+  let open = null, error = '', named = false;   // named: you changed your title, friends get it when you leave
 
   const ctx = (me) => ({ level: global.MosjesLevel.of(me), now: Date.now() });
   /* What the page lists: frames, the playmats you get with your level (shown as "Level N" until you have them), and the rest once they have art. */
@@ -75,6 +75,19 @@
       (on ? ' class="on">In use' : '>Free') + '</small></button>' + forSale(me, 'case').map((x) => ware(me, x, 'tile')).join('');
   }
 
+  /* The title under your name (Gandalf, 26 Dec): any one whose level you reached. The first follows your level and play style.
+     A row on top of Looks opens their own page. */
+  const titleRow = (me) => '<button type="button" class="glass lk-door lk-title-row" data-lk="titles"><div><small>Your title</small><b>' + esc(global.MosjesLevel.info(me).title || 'None yet') + '</b></div><span class="btn">Change</span></button>';
+  const SETS = [['collector', 'Collector'], ['duelist', 'Fighter'], ['both', 'Both']];
+  function titles(me) {
+    const R = global.MosjesLevelRules, level = global.MosjesLevel.of(me), mine = global.MosjesLevel.chosen(me);
+    const one = (name, label, sub, on, off) => '<button type="button" class="lk-title" data-lk-title="' + esc(name) + '" aria-pressed="' + on + '"' + (off ? ' disabled' : '') + '><b>' + esc(label) + '</b>' +
+      (sub ? '<small>' + sub + '</small>' : '') + '</button>';
+    return global.MosjesHead.bar({ title: 'Titles', back: 'looks', cls: 'lk-hd', coins: me.coins }) + '<section class="lk-sec lk-titles"><div class="lk-names">' + one('', 'Follows your level', '', !mine) + '</div><div class="lk-sets">' +
+      SETS.map(([set, label]) => '<div><h3>' + label + '</h3><div class="lk-names">' + R.titleList().filter((t) => t.set === set)
+        .map((t) => one(t.name, t.name, t.level > level ? 'Level ' + t.level : '', !!mine && mine.no === t.no, t.level > level)).join('') + '</div></div>').join('') + '</div></section>';
+  }
+
   const section = (title, cls, inner) => (inner ? '<section class="lk-sec"><h2>' + title + '</h2><div class="lk-grid ' + cls + '">' + inner + '</div></section>' : '');
 
   function rentOpts(me, x) {
@@ -92,6 +105,7 @@
     const due = alerts(me).map((id) => Shop().item(id)).filter(Boolean);
     return global.MosjesHead.bar({ title: 'Looks', back: 'store', cls: 'lk-hd', coins: me.coins }) +
       (due.length ? '<div class="lk-alerts">' + due.map((x) => Rent().html(me, x.id, rentOpts(me, x))).join('') + '</div>' : '') +
+      titleRow(me) +
       section('Profile pictures', 'pics', letterWare(me) + forSale(me, 'pic').concat(byLevel(Shop().matPics(me)).map((x) => Shop().state(me, x.id, ctx(me)))).map((x) => ware(me, x, 'av-ware')).join('')) +
       section('Banners', 'banners', bannerWares(me)) +
       section('Display cases', 'cases', caseWares(me)) +
@@ -140,16 +154,22 @@
 
   function render(el) {
     if (global.MosjesFlexRun) global.MosjesFlexRun.tick();
-    const me = Save.me(), x = open && Shop().state(me, open, ctx(me));
-    el.innerHTML = '<div class="shell-page looks' + (x ? ' one' : '') + '">' + (x ? itemPage(me, x) : listPage(me)) + '</div>';
+    const me = Save.me(), x = open && open !== 'titles' && Shop().state(me, open, ctx(me));
+    el.innerHTML = '<div class="shell-page looks' + (x ? ' one' : '') + '">' + (open === 'titles' ? titles(me) : x ? itemPage(me, x) : listPage(me)) + '</div>';
     el.onclick = (ev) => {
       const redraw = () => { render(el); };
       if (open && ev.target.closest('.app-back')) { ev.preventDefault(); open = null; error = ''; redraw(); global.scrollTo(0, 0); return; }
       const again = ev.target.closest('[data-rent=again]');
       if (Rent().click(ev, () => { if (again) wearAgain(again.dataset.id); error = ''; share(); redraw(); })) return;
-      const b = ev.target.closest('[data-lk], [data-lk-buy], [data-lk-wear], [data-lk-off]');
+      const b = ev.target.closest('[data-lk-title], [data-lk], [data-lk-buy], [data-lk-wear], [data-lk-off]');
       if (!b || b.disabled) return;
       error = '';
+      if (b.dataset.lkTitle !== undefined) {
+        Save.changeMe((p) => { global.MosjesLevel.chooseTitle(p, b.dataset.lkTitle); });
+        named = true;
+        el.querySelectorAll('.lk-title').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        return;
+      }
       if (b.dataset.lk) { open = b.dataset.lk; redraw(); global.scrollTo(0, 0); return; }
       Save.changeMe((p) => {
         if (b.dataset.lkOff) Shop().equip(p, b.dataset.lkOff, '');
@@ -176,5 +196,5 @@
   }
 
   global.MosjesLooks = { door };
-  Shell.route('looks', { render, needsPlayer: true, leave: () => { open = null; error = ''; } });
+  Shell.route('looks', { render, needsPlayer: true, leave: () => { open = null; error = ''; if (named && global.MosjesShare) global.MosjesShare.publish(); named = false; } });
 })(window, window.Shell, window.MosjesSave);

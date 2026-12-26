@@ -55,6 +55,44 @@ describe('player titles', () => {
   it('an older friend profile with trader numbers still gets a title', () => {
     expect(U.titleOf({ duelist: 10, trader: 80, collector: 30 }, 12)).toBe('De Mapjesvuller');
   });
+  /* Gandalf, 26 Dec: "players should be able to select a title when they reach that level" */
+  describe('a title you choose yourself', () => {
+    const me = (level: number, title?: string) => Object.assign(at(level, ROAD.duelist), { stats: title ? { title } : {} });
+    const seen = (p: any) => { const v = V.info(p); return U.titleOf(V.shared(p), v.level); };
+    it('level 50 can use a level 30 title, from any set; a friend sees the same', () => {
+      for (const name of ['De Bottensloper', 'Super Verzamelaar', 'De Alleskunner', 'De Uitdager']) {
+        expect(V.info(me(50, name)).title).toBe(name);
+        expect(seen(me(50, name))).toBe(name);
+      }
+      expect(V.info(me(60, 'De Bottensloper')).title).toBe('De Bottensloper');   // it stays when you level up
+    });
+    it('all 34 titles reach a friend', () => {
+      Object.values(SETS).flat().forEach(([, name]) => expect(seen(me(75, name))).toBe(name));
+    });
+    it('not above your level, and not one that does not exist: then it follows your level', () => {
+      for (const name of ['De Obby God', 'Nope']) {
+        expect(V.info(me(50, name)).title).toBe('De Onverslaanbare');
+        expect(seen(me(50, name))).toBe('De Onverslaanbare');
+      }
+      const faked = { duelist: 90, collector: 10, trader: V.shared(me(75, 'De Obby God')).trader };
+      expect(U.titleOf(faked, 50)).toBe('De Onverslaanbare');
+    });
+    it('choosing: only what you reached; empty = follow your level again', () => {
+      const p: any = me(30);
+      expect(V.chooseTitle(p, 'De Obby God')).toBe(false);
+      expect(V.chooseTitle(p, 'De Uitdager')).toBe(true);
+      expect(p.stats.title).toBe('De Uitdager');
+      expect(V.chooseTitle(p, '')).toBe(true);
+      expect('title' in p.stats).toBe(false);
+      expect(V.info(p).title).toBe('De Bottensloper');
+    });
+    it('the shared numbers keep the shape and the percentages the online rules know', () => {
+      expect(V.shared(me(50))).toEqual({ duelist: 90, trader: 0, collector: 10 });
+      const s = V.shared(me(50, 'De Uitdager'));
+      expect(Object.keys(s).sort()).toEqual(['collector', 'duelist', 'trader']);
+      expect([s.duelist, s.collector]).toEqual([90, 10]);
+    });
+  });
   it('a level-up tells the new title only when you crossed a step', () => {
     const news = (from: number, to: number) => V.news(at(to, ROAD.duelist, from)).title;
     expect(news(4, 5)).toBe('De Druktemaker');

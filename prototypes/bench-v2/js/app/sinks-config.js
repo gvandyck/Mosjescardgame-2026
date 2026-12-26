@@ -45,6 +45,7 @@
       badgeEvery: 10,                     // a new badge look every 10 levels
       oldPlayers: 0.5,                    // XP for what you did before the level existed, at half value
       /* Your title: the play style picks the set, your level the name in it, [from level, name]. Gandalf picked the names, 26 Dec 2026, spread over the 75 levels of the reward track.
+         A chosen title goes to friends as its place in these lists (level-rules.js titleList): a new name in the middle shifts the ones after it until a player opens the game again.
          both = neither side above bothMax percent. */
       bothMax: 60,
       titles: {

@@ -71,5 +71,39 @@ for (const [size, viewport, mobile] of [['phone', { width: 360, height: 780 }, t
       expect(await fits(page, '.pf-title')).toBe(true);
       await shot(page, 'friends-' + size);
     });
+
+    test('Looks: choose a title you reached; it stays after a reload, friends see it, and back again', async ({ page }) => {
+      await seed(page, [['Coert', 75, COLLECT], ['Gandalf', 50, FIGHT]]);
+      await page.evaluate(() => window.Shell.go('looks'));
+      await expect(page.locator('.lk-title-row b')).toHaveText('De Onverslaanbare');
+      await shot(page, 'looks-' + size);
+      await page.locator('.lk-title-row').click();
+      const t = (name) => page.locator('.lk-title', { hasText: name });
+      await expect(page.locator('.lk-title')).toHaveCount(35);   // 34 and "Follows your level"
+      await expect(t('Follows your level')).toHaveAttribute('aria-pressed', 'true');
+      await expect(t('De Obby God')).toBeDisabled();
+      await expect(t('De Obby God')).toContainText('Level 75');
+      await t('De Bottensloper').click();
+      await expect(t('De Bottensloper')).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('.lk-title[aria-pressed=true]')).toHaveCount(1);
+      expect(await fits(page, '.lk-title b')).toBe(true);
+      if (SHOTS) await shot(page, 'choose-' + size);
+      await page.locator('.app-back').first().click();
+      await expect(page.locator('.lk-title-row b')).toHaveText('De Bottensloper');
+      await page.goto(URL + '#profile');
+      await page.reload();
+      await expect(page.locator('#screen .pf-level b')).toHaveText('De Bottensloper');
+      // what a friend gets
+      expect(await page.evaluate(() => { const f = window.MosjesShare.summary(window.MosjesSave.me()); return window.MosjesLevelUI.titleOf(f.xpSplit, f.level); })).toBe('De Bottensloper');
+      // a new title at a level-up: yours stays, and it says where to change it
+      await page.evaluate(() => { window.MosjesSave.changeMe((p) => { p.xp.total = window.MosjesLevelRules.toReach(60); }); window.MosjesLevelUp.force = true; window.Shell.go('dashboard'); });
+      await expect(page.locator('#lvl-up .lvl-gift').first()).toContainText('New title. Choose it in Looks.');
+      await page.locator('#lvl-up .lvl-up-ok').click();
+      await page.evaluate(() => window.Shell.go('looks'));
+      await page.locator('.lk-title-row').click();
+      await t('Follows your level').click();
+      await page.evaluate(() => window.Shell.go('profile'));
+      await expect(page.locator('#screen .pf-level b')).toHaveText('De Eindbaas');
+    });
   });
 }
