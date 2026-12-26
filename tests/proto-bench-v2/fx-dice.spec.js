@@ -1,5 +1,5 @@
 // Bench v2: the dice throw (Gandalf, 26 Dec 2026: "animation/effect for dice throws, easy to follow").
-// Big dice in the thrower's colour, "4+ hits" first, then the hits counted; the HP tells nothing before they lie still.
+// Big white dice, the words in the thrower's colour, "4+ hits" first, then the hits counted; the HP tells nothing before they lie still.
 // Run: npx playwright test -c tests/proto-bench-v2/playwright.config.cjs fx-dice.spec.js   (SHOT_DIR=... for pictures)
 import { test, expect } from '@playwright/test';
 import { login, openBattle } from './fx-helpers.js';
@@ -47,15 +47,15 @@ function suite(name) {
     /* One by one (Gandalf's pick): a die starts only when the one before shows hit or miss. */
     const at = await page.locator('#fx .die3').evaluateAll((d) => d.map((e) => [+e.style.getPropertyValue('--at'), +e.style.getPropertyValue('--lit')]));
     [1, 2].forEach((i) => expect(at[i][0]).toBeGreaterThanOrEqual(at[i - 1][1]));
-    /* Lying still: each die shows its number to the front, and all of it is on the screen. */
+    /* Lying still: each die shows the last frame of its own number, and all of it is on the screen. */
     const r = await page.evaluate(() => {
       document.getAnimations().filter((a) => a.effect.target.closest('#fx')).forEach((a) => { a.pause(); a.currentTime = 2200; });
       return [...document.querySelectorAll('#fx .die3')].map((d) => {
-        const b = d.getBoundingClientRect(), top = [...d.querySelectorAll('.face:not(.core)')].map((f) => { const q = f.getBoundingClientRect(); return { n: f.childElementCount, a: q.width * q.height }; }).sort((x, y) => y.a - x.a);
-        return { l: b.left, r: b.right, pips: top.slice(0, 2).map((x) => x.n) };   // the front and the back are the two big ones
+        const b = d.getBoundingClientRect(), img = d.querySelector('.pic img:last-child'), m = new DOMMatrix(getComputedStyle(img).transform);
+        return { l: b.left, r: b.right, src: img.getAttribute('src'), ok: img.complete && img.naturalWidth === 1600, last: [m.e / img.offsetWidth, m.f / img.offsetHeight].map((x) => x.toFixed(2)).join() };
       });
     });
-    [5, 2, 3].forEach((v, i) => expect(r[i].pips).toContain(v));
+    [5, 2, 3].forEach((v, i) => expect(r[i]).toMatchObject({ src: 'img/dice/die-' + v + '.webp', ok: true, last: '-0.80,-0.75' }));
     expect(Math.min(...r.map((x) => x.l))).toBeGreaterThan(0);
     expect(Math.max(...r.map((x) => x.r))).toBeLessThan(page.viewportSize().width);
     if (process.env.SHOT_DIR) await page.screenshot({ path: process.env.SHOT_DIR + '/' + name + '.png' });
@@ -118,6 +118,26 @@ function suite(name) {
     expect(await hp(page)).toBe('40');
     await page.evaluate(() => window.UI.fxSkip());
     expect(await hp(page)).toBe('90');
+  });
+
+  test('Dice speed (Settings, Battle): Slow, Normal, Fast; Animations Fast halves it; a reload keeps it', async ({ page }) => {
+    await setup(page, { rolls: [5, 2, 3] });
+    const T = {};
+    for (const v of ['slow', 'fast', 'normal']) {
+      T[v] = await page.evaluate((v) => {
+        const UI = window.UI, prev = UI.st.g; UI.diceSpeed(v); UI.dispatch({ type: 'attack', index: 0 });
+        const t = parseFloat(getComputedStyle(document.querySelector('#fx .fx-dice')).animationDuration);
+        UI.clearFx(); UI.st.held = null; UI.clearPopups(); UI.st.g = prev; UI.render(); return t;
+      }, v);
+    }
+    expect(T.slow / T.normal).toBeCloseTo(1.5, 1);
+    expect(T.fast / T.normal).toBeCloseTo(.6, 1);
+    const half = await page.evaluate(() => { window.UI.animSetting('fast'); window.UI.dispatch({ type: 'attack', index: 0 }); return parseFloat(getComputedStyle(document.querySelector('#fx .fx-dice')).animationDuration); });
+    expect(half / T.normal).toBeCloseTo(.5, 1);
+    /* The menu row does it, and it is still there after a reload. */
+    await page.evaluate(() => { const d = document.createElement('div'); d.id = 'set'; d.innerHTML = window.MosjesMeSettings.html('battle'); document.body.appendChild(d); window.MosjesMeSettings.tap(d.querySelector('[data-do=dicespeed][data-v=fast]'), () => {}); });
+    await page.reload();
+    expect(await page.evaluate(() => window.UI.diceSpeed())).toBe('fast');
   });
 
   test('Animations Off: no dice throw, the hit shows at once', async ({ page }) => {

@@ -1,9 +1,9 @@
 /* Bench v2: the dice throw (js/ui/fx-dice.js; Gandalf, 26 Dec 2026).
-   .die3 = one die: .fly moves it, .rest tilts it so you see it is a cube, .cube turns to its number. --at, --roll and --lit
+   .die3 = one die: .fly moves it, .pic plays its tumble (a real white die, black pips). --at, --roll and --lit
    are parts of --dur-dice (one throw). Rules: transform/opacity only in keyframes, tokens only, no lines, no blur, Off + reduced motion. */
 #fx .fx-dice { inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--sz) * .55);
   --sz: clamp(72px, 7.4vw, 142px); --die: var(--ui-accent); background: rgba(8,6,14,.7);
-  animation: fx-dice-in calc(var(--dur-dice) * var(--fx-k) * var(--end)) linear both; }
+  animation: fx-dice-in calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--end)) linear both; }
 #fx .fx-dice.them { --die: var(--ui-them); }
 /* Desktop: right of the Actives, where the pop-up comes next (css/game.css .popup.side); the board stays in view. */
 #fx .fx-dice.side { background: rgba(8,6,14,.45); padding: 0 0 32vh 60vw; }
@@ -11,37 +11,30 @@
 #fx .fx-dice.side.many { --sz: 4.2vw; }
 #fx .fx-dice .dtable { display: flex; gap: calc(var(--sz) * .5); }
 #fx .die3 { position: relative; width: var(--sz); height: var(--sz); perspective: calc(var(--sz) * 6); }
-#fx .die3 .fly, #fx .die3 .rest, #fx .die3 .cube { position: absolute; inset: 0; transform-style: preserve-3d; }
-#fx .die3 .rest { transform: rotateX(-16deg) rotateY(18deg) rotateZ(var(--rz)); }
-#fx .die3 .cube { transform: rotateX(var(--rx)) rotateY(var(--ry)); }
-#fx .die3 .face, .die2 { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; box-sizing: border-box; }
-#fx .die3 .face { position: absolute; inset: 0; padding: 15%; border-radius: 17%; backface-visibility: hidden;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--die) 82%, white), var(--die) 45%, color-mix(in srgb, var(--die) 74%, black)); }
-#fx .die3 .face i { width: 66%; height: 66%; border-radius: 50%; background: white; }
-#fx .die3 .f1 { transform: translateZ(calc(var(--sz) / 2)); }
-#fx .die3 .f2 { transform: rotateY(90deg) translateZ(calc(var(--sz) / 2)); }
-#fx .die3 .f3 { transform: rotateX(90deg) translateZ(calc(var(--sz) / 2)); }
-#fx .die3 .f4 { transform: rotateX(-90deg) translateZ(calc(var(--sz) / 2)); }
-#fx .die3 .f5 { transform: rotateY(-90deg) translateZ(calc(var(--sz) / 2)); }
-#fx .die3 .f6 { transform: rotateY(180deg) translateZ(calc(var(--sz) / 2)); }
-#fx .die3 .face.core { background: color-mix(in srgb, var(--die) 80%, black); border-radius: 9%; scale: .955; }
+/* The picture sheet: 5 × 4 frames of 1.78 die each (tools/make-dice.cjs); .pic shows one, the img slides under it. */
+#fx .die3 .fly { position: absolute; inset: 0; }
+#fx .die3 .pic { position: absolute; inset: -39%; overflow: hidden; }
+#fx .die3 .pic img { position: absolute; left: 0; top: 0; width: 500%; height: 400%; max-width: none; transform: translate(-80%, -75%); }
+#fx .die3 .under { filter: brightness(0); }
+.die2 { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; box-sizing: border-box; }
 #fx .die3 .shade { position: absolute; left: -12%; right: -12%; top: 92%; height: 34%; border-radius: 50%; background: radial-gradient(ellipse 50% 50%, rgba(0,0,0,.65), transparent); }
 /* A hit comes up a little, a miss goes dark. */
-#fx .die3.hit { animation: fx-dice-hit calc(var(--dur-dice) * var(--fx-k) * .35) var(--ease-out) calc(var(--dur-dice) * var(--fx-k) * var(--lit)) both; }
-#fx .die3.miss { animation: fx-dice-miss calc(var(--dur-dice) * var(--fx-k) * .25) var(--ease-out) calc(var(--dur-dice) * var(--fx-k) * var(--lit)) both; }
-#fx .die3.miss .face::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(8,6,14,1); opacity: 0;
-  animation: fx-dice-dark calc(var(--dur-dice) * var(--fx-k) * .25) var(--ease-out) calc(var(--dur-dice) * var(--fx-k) * var(--lit)) both; }
-#fx .die3.go .cube { animation: fx-dice-turn calc(var(--dur-dice) * var(--fx-k) * var(--roll)) cubic-bezier(.2,.6,.35,1) calc(var(--dur-dice) * var(--fx-k) * var(--at)) both; }
-#fx .go .fly { animation: fx-dice-drop calc(var(--dur-dice) * var(--fx-k) * var(--roll)) linear calc(var(--dur-dice) * var(--fx-k) * var(--at)) both; }
-#fx .go .shade { animation: fx-dice-shade calc(var(--dur-dice) * var(--fx-k) * var(--roll)) ease-in calc(var(--dur-dice) * var(--fx-k) * var(--at)) both; }
+#fx .die3.hit { animation: fx-dice-hit calc(var(--dur-dice) * var(--fx-k) * var(--speed) * .35) var(--ease-out) calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--lit)) both; }
+#fx .die3.miss { animation: fx-dice-miss calc(var(--dur-dice) * var(--fx-k) * var(--speed) * .25) var(--ease-out) calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--lit)) both; }
+#fx .die3.miss .pic img:last-child { animation: fx-dice-turn calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--roll)) step-end calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--at)) both,
+  fx-dice-dark calc(var(--dur-dice) * var(--fx-k) * var(--speed) * .25) var(--ease-out) calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--lit)) both; }
+#fx .die3.go .pic img { animation: fx-dice-turn calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--roll)) step-end calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--at)) both; }
+#fx .go .fly { animation: fx-dice-drop calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--roll)) linear calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--at)) both; }
+#fx .go .shade { animation: fx-dice-shade calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--roll)) ease-in calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--at)) both; }
 #fx .dwords { display: grid; place-items: center; font: 800 clamp(26px, 2.5vw, 48px)/1.2 var(--font-head); color: var(--ui-text); text-shadow: 0 2px 14px rgba(0,0,0,.6); }
 #fx .dwords span { grid-area: 1 / 1; opacity: 0; white-space: nowrap;
-  animation: fx-dice-word calc(var(--dur-dice) * var(--fx-k) * .22) var(--ease-out) calc(var(--dur-dice) * var(--fx-k) * var(--in)) forwards, fx-dice-gone calc(var(--dur-dice) * var(--fx-k) * .01) linear calc(var(--dur-dice) * var(--fx-k) * var(--out)) forwards; }
+  animation: fx-dice-word calc(var(--dur-dice) * var(--fx-k) * var(--speed) * .22) var(--ease-out) calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--in)) forwards, fx-dice-gone calc(var(--dur-dice) * var(--fx-k) * var(--speed) * .01) linear calc(var(--dur-dice) * var(--fx-k) * var(--speed) * var(--out)) forwards; }
 #fx .dwords .rule { font-size: .62em; font-weight: 700; }
 #fx .dwords .on { color: color-mix(in srgb, var(--die) 60%, white); }
 
 @keyframes fx-dice-in { 0% { opacity: 0; } 6%, 94% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes fx-dice-turn { from { transform: rotateX(calc(var(--rx) + 720deg)) rotateY(calc(var(--ry) - 540deg)); } to { transform: rotateX(var(--rx)) rotateY(var(--ry)); } }
+/* The 20 frames, one after the other; the last one lies still. */
+@keyframes fx-dice-turn { 0% { transform: translate(0%, 0%); } 5% { transform: translate(-20%, 0%); } 10% { transform: translate(-40%, 0%); } 15% { transform: translate(-60%, 0%); } 20% { transform: translate(-80%, 0%); } 25% { transform: translate(0%, -25%); } 30% { transform: translate(-20%, -25%); } 35% { transform: translate(-40%, -25%); } 40% { transform: translate(-60%, -25%); } 45% { transform: translate(-80%, -25%); } 50% { transform: translate(0%, -50%); } 55% { transform: translate(-20%, -50%); } 60% { transform: translate(-40%, -50%); } 65% { transform: translate(-60%, -50%); } 70% { transform: translate(-80%, -50%); } 75% { transform: translate(0%, -75%); } 80% { transform: translate(-20%, -75%); } 85% { transform: translate(-40%, -75%); } 90% { transform: translate(-60%, -75%); } 95% { transform: translate(-80%, -75%); } 100% { transform: translate(-80%, -75%); } }
 /* The fall and the bounces, worked out as points of a real fall (even steps, so the timing is linear). */
 @keyframes fx-dice-drop {
   0% { transform: translateY(calc(var(--sz) * -2.6)); opacity: 0; }
@@ -68,15 +61,15 @@
 @keyframes fx-dice-shade { 0% { opacity: 0; transform: scale(.4); } 56% { opacity: 1; transform: none; } 70% { opacity: .5; transform: scale(.85); } 83%, 100% { opacity: 1; transform: none; } }
 @keyframes fx-dice-hit { 0% { transform: none; } 45% { transform: translateY(-16%) scale(1.2); } 100% { transform: translateY(-8%) scale(1.1); } }
 @keyframes fx-dice-miss { 0% { transform: none; } 100% { transform: scale(.86); } }
-@keyframes fx-dice-dark { from { opacity: 0; } to { opacity: .66; } }
+@keyframes fx-dice-dark { from { opacity: 1; } to { opacity: .4; } }
 @keyframes fx-dice-word { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
 @keyframes fx-dice-gone { to { opacity: 0; } }
 
 /* Small dice in the pop-up's line. */
 .die2s { display: inline-flex; gap: 6px; vertical-align: -.35em; margin: 0 2px; }
-.die2 { width: 1.7em; height: 1.7em; padding: .2em; border-radius: .36em; background: var(--ui-panel-strong); opacity: .6; }
-.die2.hit { background: var(--pc-ring); opacity: 1; }
-.die2 i { width: 70%; height: 70%; border-radius: 50%; background: white; }
+.die2 { width: 1.7em; height: 1.7em; padding: .2em; border-radius: .46em; background: linear-gradient(160deg, rgb(255,254,250), rgb(218,214,206)); opacity: .38; }
+.die2.hit { opacity: 1; }
+.die2 i { width: 74%; height: 74%; border-radius: 50%; background: rgb(18,17,22); }
 #popup .ptext .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 html[data-anim=off] #fx .fx-dice { display: none; }
