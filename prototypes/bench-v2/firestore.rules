@@ -745,6 +745,7 @@ service cloud.firestore {
           'mat-leaf-dragon', 'mat-overgrown-city', 'mat-nebula', 'mat-milky-way', 'mat-galaxy', 'mat-water', 'mat-fire']
         && d.get('pic', '') in ['', 'pic-desert', 'pic-jungle', 'pic-water', 'pic-cave', 'pic-fire', 'pic-lava', 'pic-snow', 'pic-swirl', 'pic-burst', 'pic-stormey', 'pic-chagrijn', 'pic-bliksem',
           'pic-bowie-scar', 'pic-bowie-torn-ear', 'pic-bowie-meow', 'pic-bowie-high-five', 'pic-bowie-sofa', 'pic-vianna', 'pic-vianna-close',
+          'pic-daggoe', 'pic-daggoe-wind', 'pic-kaketoe', 'pic-kaketoes', 'pic-daggoe-happy', 'pic-daggoe-tongue', 'pic-kaketoe-loud', 'pic-kaketoes-loud',
           // every playmat is a profile picture too (24 Dec 2026)
           'pic-mat-arcade', 'pic-mat-bank', 'pic-mat-woonkamer', 'pic-mat-podium', 'pic-mat-daken',
           'pic-mat-zandvoort', 'pic-mat-punto-banco', 'pic-mat-natuur', 'pic-mat-keuken', 'pic-mat-youri',

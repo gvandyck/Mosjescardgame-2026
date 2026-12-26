@@ -3,12 +3,13 @@
 import { test, expect } from '@playwright/test';
 
 const URL = '/prototypes/bench-v2/index.html?local';
-const IDS = ['pic-bowie-scar', 'pic-bowie-torn-ear', 'pic-bowie-meow', 'pic-bowie-high-five', 'pic-bowie-sofa', 'pic-vianna', 'pic-vianna-close'];
+const IDS = ['pic-bowie-scar', 'pic-bowie-torn-ear', 'pic-bowie-meow', 'pic-bowie-high-five', 'pic-bowie-sofa', 'pic-vianna', 'pic-vianna-close',
+  'pic-daggoe', 'pic-daggoe-wind', 'pic-kaketoe', 'pic-kaketoes', 'pic-daggoe-happy', 'pic-daggoe-tongue', 'pic-kaketoe-loud', 'pic-kaketoes-loud'];
 
 for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['phone', { width: 390, height: 844 }]]) {
   test.describe(name, () => {
     test.use({ viewport, isMobile: name === 'phone', hasTouch: name === 'phone' });
-    test('all seven are in Looks, load, and Bowie can be bought and worn', async ({ page }) => {
+    test('all fifteen are in Looks, load, and Bowie can be bought and worn', async ({ page }) => {
       await page.goto(URL);
       await page.evaluate(() => {
         const S = window.MosjesSave;

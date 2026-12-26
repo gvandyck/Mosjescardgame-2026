@@ -49,7 +49,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await open(page, 'store');
       await page.locator('.lk-door').click();
       await expect(page).toHaveURL(/#looks$/);
-      await expect(page.locator('.lk-grid.pics .lk-ware')).toHaveCount(await page.evaluate(() => 20 + window.MosjesFlexShop.matPics(window.MosjesSave.me()).length));     // your letter + 19 pictures
+      await expect(page.locator('.lk-grid.pics .lk-ware')).toHaveCount(await page.evaluate(() => 28 + window.MosjesFlexShop.matPics(window.MosjesSave.me()).length));     // your letter + 27 pictures
       await expect(page.locator('.lk-grid.frames .lk-ware')).toHaveCount(9);
       // Every playmat the shop lists: the ones with art, plus the level rewards (shown as "Level N" until you have them).
       const matsListed = await page.evaluate(() => window.MosjesFlexShop.items('mat').filter((x) => x.reward || window.MosjesPics.art(x.id)).length);

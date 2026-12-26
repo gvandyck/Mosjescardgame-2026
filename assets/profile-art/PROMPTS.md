@@ -68,6 +68,8 @@ Bowie (`bowie-*.png`) and Vianna poes (`vianna*.png`), made on Perchance (style 
 Described in words from their photos; the photos were not uploaded. About 400 x 400, taken from the screen.
 
 - Bowie: light ginger cat, pale peach and cream fur with soft orange stripes, cream white muzzle, pink nose. In `scar` and `torn-ear` a bite is missing from one ear.
+- Daggoe (`daggoe*.png`): reddish brown dog, big pointy ears, white blaze, muzzle and chest, beaded collar, as on the Ming's Daggoe card.
+- Cockatoos of Jisca and Alyssa (`kaketoe*.png`): white, tall bright yellow crest, dark curved beak.
 - Vianna: calico cat, black fur between the ears, white stripe down the nose, white chest, one dark vertical scar over the eye on the left side of the picture.
 
 ## For whoever puts them in the game
