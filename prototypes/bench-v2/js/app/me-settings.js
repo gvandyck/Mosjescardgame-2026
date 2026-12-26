@@ -30,7 +30,7 @@
       const p = me();
       if (!p) return '';
       return (mosOwned(p) ? flip('Show De Gouden Mos', 'mos', !global.MosjesTrophies.mosHidden(p)) : '') + flip('Friends see my prices', 'prices', !global.MosjesShare.hidesPrices(p)) +
-        acts(((p.slabs || []).length ? [['pick', 'Choose slabs']] : []).concat([['trophies', 'All trophies'], ['looks', 'Looks']]));
+        acts(((p.slabs || []).length ? [['pick', 'Choose slabs']] : []).concat(global.MosjesCaseUI.moveLabel(p) ? [['casemove', global.MosjesCaseUI.moveLabel(p)]] : [], [['trophies', 'All trophies'], ['looks', 'Looks']]));
     }
   };
 
@@ -53,6 +53,7 @@
     rules: [() => UI().rulesSheet()],
     sellmode: [() => global.MosjesCollection.sell('sellmode'), true], sellbulk: [() => global.MosjesCollection.sell('sellbulk'), true],
     pick: [() => { global.MosjesCaseUI.choose(); global.MosjesMeMenu.visit('profile'); }, true],
+    casemove: [() => global.MosjesCaseUI.move(() => { if (global.Shell.current() === 'profile') global.Shell.showNow('profile'); })],
     trophies: [() => global.MosjesCabinetUI.all(() => { if (global.Shell.current() === 'profile') global.Shell.showNow('profile'); })],
     looks: [() => global.Shell.go('looks'), true]
   };

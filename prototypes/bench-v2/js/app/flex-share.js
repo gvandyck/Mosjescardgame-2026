@@ -1,6 +1,6 @@
 /* Bench v2: what friends see of your coin sinks, beside the shared profile (js/app/profile-share.js).
    Its own documents, so the profile itself stays as it is (it is close to Firestore's 1000-expression limit):
-   - benchFlex/{uid} { pic, frame, picNo, sleeve, mat, banner? and case? (only when you chose one), trophies {id: tier}, mos, slots, updatedAt }
+   - benchFlex/{uid} { pic, frame, picNo, sleeve, mat, banner?, case? and row? (only when you chose one), trophies {id: tier}, mos, slots, updatedAt }
    - benchFlex/{uid}/vitrine/p1..p3 { slabs: [≤3] }: showcase slabs 4-6, 7-9, 10-12 (1-3 are in the profile). One write
      per page: three slabs is what one write can check.
    updatedAt is when it was written, but while you wear a rented frame it is the start of the week you paid for: a friend's
@@ -36,7 +36,7 @@
     Object.keys(tro).forEach((k) => { if (tro[k] > PUBLIC_TOP) tro[k] = PUBLIC_TOP; });
     const ban = (Shop().item(Shop().banner(p)) || {}).mat;
     const box = Shop().caseLook(p);
-    return Object.assign(ban ? { banner: ban } : {}, box ? { case: box } : {}, { pic: w.pic, frame: w.frame, picNo: (own && own.no) || 0, sleeve: w.sleeve, mat: w.mat,
+    return Object.assign(ban ? { banner: ban } : {}, box ? { case: box } : {}, Shop().slots(p) === 12 && Shop().caseRow(p) ? { row: true } : {}, { pic: w.pic, frame: w.frame, picNo: (own && own.no) || 0, sleeve: w.sleeve, mat: w.mat,
       trophies: tro, mos: hide ? 0 : flex.mos || 0, slots: Shop().slots(p), updatedAt: paidFrom(p, w.frame) || Date.now() });
   }
 
@@ -56,6 +56,10 @@
   async function putLook(ref, d, opts) {
     const set = Save.cloud.api().fs.setDoc;
     try { await set(ref, d, opts || {}); } catch (e) {
+      if (e && e.code === 'permission-denied' && d.row) {   // friends see the last 3 slabs on the right
+        const rest = Object.assign({}, d); delete rest.row;
+        return putLook(ref, rest, opts);
+      }
       if (e && e.code === 'permission-denied' && /^pic-(bowie|vianna|daggoe|kaketoe)/.test(d.pic || '')) {   // first, so your frame, banner and case stay
         return putLook(ref, Object.assign({}, d, { pic: '' }), opts);
       }

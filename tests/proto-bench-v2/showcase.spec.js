@@ -35,6 +35,7 @@ async function seed(page, opts = {}) {
     player('Gandalf', o.flex ? { flex: o.flex } : {});
   }, opts);
   await page.goto(URL + '#profile');
+  await page.evaluate((c) => { window.MosjesSave.changeMe((p) => { p.coins = c; }); window.Shell.showNow('profile'); }, opts.coins ?? 2000000);   // after the level rewards
 }
 const me = (page) => page.evaluate(() => window.MosjesSave.me());
 const noSideScroll = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -57,7 +58,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await noSideScroll(page);
     });
 
-    test('buy 6, then 9, rent 12; pick the slabs that show; renew off, gone, rent again', async ({ page }) => {
+    test('buy 6, then 9, then 12; pick the slabs that show', async ({ page }) => {
       await seed(page);
       await expect(page.locator('#screen .vf')).toHaveCount(0);
       await page.locator('#screen [data-pf-buy=vitrine-6]').click();
@@ -70,16 +71,10 @@ for (const [name, viewport, mobile] of SIZES) {
       await page.locator('#screen [data-pf-buy=vitrine-12]').click();
       await yes(page).click();
       await expect(page.locator('#screen .vf.c4 .vf-hole')).toHaveCount(12);
-      await expect(page.locator('#screen .vf-hole.rent')).toHaveCount(3);
-      expect((await me(page)).coins).toBe(2000000 - 165000);
-      const card = page.locator('#screen .rentcard');
-      await expect(card).toContainText('7 days left');
-      await expect(card).toContainText('Next payment: 40.000');
+      expect((await me(page)).coins).toBe(2000000 - 375000);
+      await expect(page.locator('#screen [data-pf-buy], #screen .rentcard')).toHaveCount(0);   // nothing left to buy, nothing rented
       await noSideScroll(page);
-      // the rented column is the one on the right, and no name is cut
-      const boxes = await page.locator('#screen .vf-hole.rent').evaluateAll((h) => h.map((x) => x.getBoundingClientRect().x));
-      const others = await page.locator('#screen .vf-hole:not(.rent)').evaluateAll((h) => h.map((x) => x.getBoundingClientRect().x));
-      expect(Math.min(...boxes)).toBeGreaterThan(Math.max(...others));
+      // no name is cut
       expect(await page.locator('#screen .vf .sl-name, #screen .vf .sl-name .cn').evaluateAll((n) => n.filter((x) => x.scrollWidth > x.clientWidth + 1).length)).toBe(0);
 
       // pick 12: the picker no longer stops at 3
@@ -98,33 +93,6 @@ for (const [name, viewport, mobile] of SIZES) {
       await page.locator('#screen .vf-slab').first().click();
       await expect(page.locator('.mk-look')).toHaveCount(1);
       await page.keyboard.press('Escape');
-
-      await card.locator('[data-rent=auto]').click();
-      await expect(card).toContainText('Ends in 7 days');
-      await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.flex.rent['vitrine-12'].due = Date.now() - 1000; }));
-      await page.reload();
-      await expect(card).toContainText('Gone');
-      await expect(page.locator('#screen .vf .vf-hole')).toHaveCount(9);
-      await expect(page.locator('#screen [data-pf-buy]')).toHaveCount(0);   // "Rent again" is on the card
-      await shot(page, 'case-gone-' + name);
-      await card.locator('[data-rent=again]').click();
-      await yes(page).click();
-      await expect(page.locator('#screen .vf.c4 .vf-slab')).toHaveCount(12);   // the 3 picks come back
-      expect((await me(page)).flex.gone).toBeUndefined();
-    });
-
-    test('rent due tomorrow and too few coins; the message of a gone item can be closed', async ({ page }) => {
-      await seed(page, { coins: 1000, flex: { own: { 'vitrine-6': 1, 'vitrine-9': 1 }, rent: { 'vitrine-12': { due: Date.now() + 3600e3, auto: true } } } });
-      const card = page.locator('#screen .rentcard');
-      await expect(card).toContainText('You have 1.000. The next week costs 40.000.');
-      await shot(page, 'case-warn-' + name);
-      await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.flex.rent['vitrine-12'].due = Date.now() - 1000; }));
-      await page.reload();
-      await expect(card).toContainText('did not have enough coins');
-      await expect(card.locator('[data-rent=again]')).toBeDisabled();
-      await card.locator('[data-rent=ok]').click();
-      await expect(card).toHaveCount(0);
-      await expect(page.locator('#screen [data-pf-buy=vitrine-12]')).toHaveCount(1);
     });
 
     test('trophies: a pale shape with its price, place it, buy De Gouden Mos', async ({ page }) => {
@@ -176,8 +144,8 @@ for (const [name, viewport, mobile] of SIZES) {
       expect((await me(page)).coins).toBe(500);
     });
 
-    test('a friend sees the case and the placed trophies, no prices and no rent', async ({ page }) => {
-      await seed(page, { friend: { own: { 'vitrine-6': 1, 'vitrine-9': 1 }, rent: { 'vitrine-12': { due: Date.now() + 3 * 864e5, auto: true } },
+    test('a friend sees the case and the placed trophies, no prices', async ({ page }) => {
+      await seed(page, { friend: { own: { 'vitrine-6': 1, 'vitrine-9': 1, 'vitrine-12': 1 },
         trophies: { wins: 3, packs: 1, 'set-coert': 2, toptier: 1, tycoon: 2 }, mos: 3 } });
       await page.evaluate(() => window.Shell.go('friends'));   // friends have their own page since the Profile redesign (19 Dec)
       await page.locator('#screen .pf-friend', { hasText: 'Coert' }).click();
@@ -185,7 +153,7 @@ for (const [name, viewport, mobile] of SIZES) {
       await expect(page.locator('#screen .cab .cab-cell:not(.empty)')).toHaveCount(5);
       await expect(page.locator('#screen .cab-top')).toContainText('De Gouden Mos');
       await expect(page.locator('#screen .cab-top')).not.toContainText('No.');
-      await expect(page.locator('#screen .vf-hole.rent, #screen .vf-empty, #screen .rentcard, #screen .sc-buy, #screen .sc-price, #screen .cab button')).toHaveCount(0);
+      await expect(page.locator('#screen .vf-empty, #screen .rentcard, #screen .sc-buy, #screen .sc-price, #screen .cab button')).toHaveCount(0);
       await noSideScroll(page);
       await shot(page, 'friend-' + name);
       await page.evaluate(() => window.MosjesTheme.setting('light'));

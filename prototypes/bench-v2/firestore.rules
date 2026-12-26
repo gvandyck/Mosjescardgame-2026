@@ -798,7 +798,8 @@ service cloud.firestore {
     match /benchFlex/{uid} {
       allow read: if signedIn();
       allow create, update: if isMe(uid) && flexLook(request.resource.data) && validBanner(request.resource.data) && validCase(request.resource.data) && validCabinet(request.resource.data.trophies)
-        && request.resource.data.keys().hasOnly(['pic', 'frame', 'picNo', 'sleeve', 'mat', 'banner', 'case', 'trophies', 'mos', 'slots', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['pic', 'frame', 'picNo', 'sleeve', 'mat', 'banner', 'case', 'row', 'trophies', 'mos', 'slots', 'updatedAt'])
+        && request.resource.data.get('row', true) == true   // slabs 10-12 lie below, left out while they are on the right (26 Dec 2026)
         && count(request.resource.data.picNo) && count(request.resource.data.mos)
         && request.resource.data.slots in [3, 6, 9, 12] && request.resource.data.updatedAt is number;
       allow delete: if isMe(uid);

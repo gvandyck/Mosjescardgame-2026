@@ -101,11 +101,12 @@
        numbered prices: tests/proto-bench-v2/flex-rules-sync.test.ts fails when they differ. */
     flex: {
       rent: { days: 7, warnHours: 24, goneKept: 10 },
+      caseMove: 5000,   // the last 3 slabs from the right to below, or back (Gandalf, 26 Dec 2026: "switch later for a small fee")
       /* price = bought once, kept forever. rent = coins per 7 days. needs = another item you must have first. */
       items: {
         'vitrine-6': vitrine(6, { price: 25000, minLevel: 20 }),
         'vitrine-9': vitrine(9, { price: 100000, needs: 'vitrine-6' }),
-        'vitrine-12': vitrine(12, { rent: 40000, needs: 'vitrine-9' }),
+        'vitrine-12': vitrine(12, { price: 250000, needs: 'vitrine-9' }),   // bought once since 26 Dec 2026 (Gandalf), was 40.000 a week
 
         'sleeve-obby': sleeve('Obby', { price: 3000 }),
         'sleeve-middernacht': sleeve('Middernacht', { price: 6000 }),

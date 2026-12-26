@@ -49,7 +49,7 @@
 
   /* Why you can't get it now: 'owned' | 'mat' | 'reward' | 'level' | 'needs' | 'week' | 'drop', or null. */
   function blocked(p, x, ctx) {
-    if (has(p, x.id)) return 'owned';
+    if (has(p, x.id) && !(x.price && rented(p, x.id) && !owns(p, x.id))) return 'owned';   // rented from before it was for sale: you may buy it
     if (x.drop) return 'drop';
     if (x.mat) return 'mat';
     if (x.reward) return 'reward';
@@ -74,6 +74,7 @@
     }
     p.flex = p.flex || {};
     p.flex.own = Object.assign({}, p.flex.own, { [id]: 1 });
+    if (rented(p, id)) delete p.flex.rent[id];
     return { ok: true };
   }
 
@@ -129,6 +130,21 @@
     return true;
   }
 
+  /* Where slabs 10-12 lie: a 4th row below (true) or a 4th column on the right (Gandalf, 26 Dec 2026). You choose when you buy
+     them; moving them later costs flex.caseMove. In p.stats.caseRow, for the same reason as the banner. */
+  const caseRow = (p) => !!(p && p.stats && p.stats.caseRow);
+  function setCaseRow(p, row) {
+    p.stats = Object.assign({}, p.stats);
+    if (row) p.stats.caseRow = true; else delete p.stats.caseRow;
+  }
+  function moveCase(p, row) {
+    if (!owns(p, 'vitrine-12') || caseRow(p) === !!row) return { error: 'They are already there.', why: 'same' };
+    const price = S().caseMove;
+    if (!g.MosjesLedger || !g.MosjesLedger.change(p, -price, S().reasons.vitrine, { item: 'case-move' })) return { error: 'You need ' + price + ' coins.', why: 'coins' };
+    setCaseRow(p, row);
+    return { ok: true };
+  }
+
   /* How many slabs your Vitrine holds: 3, 6, 9 or 12. */
   const slots = (p) => items('vitrine').reduce((n, x) => (has(p, x.id) ? Math.max(n, x.slots) : n), BASE_SLOTS);
 
@@ -161,5 +177,5 @@
     return due;
   }
 
-  g.MosjesFlexShop = { item, items, matPics, banners, banner, bannerMat, caseLook, owns, rented, has, rentPrice, featured, state, get, equip, worn, slots, grant, refundsDue, refund };
+  g.MosjesFlexShop = { item, items, matPics, banners, banner, bannerMat, caseLook, owns, rented, has, rentPrice, featured, state, get, equip, worn, slots, grant, refundsDue, refund, caseRow, setCaseRow, moveCase };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -39,16 +39,35 @@ describe('what you can get', () => {
     expect(S.get(p, 'mat-arcade', { level: 5, now: NOW }).ok).toBe(true);   // playmats open at level 5 (Gandalf, 22 Dec)
     expect(S.get(p, 'vitrine-6', { level: 19, now: NOW }).why).toBe('level');
   });
-  it('Vitrine: 3, then 6 and 9 bought, 10 to 12 rented', () => {
+  it('Vitrine: 3, then 6 and 9 bought, 10 to 12 bought too (Gandalf, 26 Dec: "one time purchase")', () => {
     const p = player({ coins: 1000000 });
     expect(S.slots(p)).toBe(3);
     expect(S.get(p, 'vitrine-9', MAX).why).toBe('needs');
     S.get(p, 'vitrine-6', MAX); S.get(p, 'vitrine-9', MAX); S.get(p, 'vitrine-12', MAX);
     expect(S.slots(p)).toBe(12);
-    expect(p.coins).toBe(1000000 - 25000 - 100000 - 40000);
-    g.MosjesRent.setAuto(p, 'vitrine-12', false);
+    expect(p.coins).toBe(1000000 - 25000 - 100000 - 250000);
+    g.MosjesRent.settle(p, NOW + 5 * WEEK, S.rentPrice);
+    expect(S.slots(p)).toBe(12);
+  });
+  it('Vitrine 12 rented from before: yours until the paid week ends, no new payment, and you can buy it now', () => {
+    const own = { 'vitrine-6': 1, 'vitrine-9': 1 }, rent = () => ({ 'vitrine-12': { due: NOW + WEEK, auto: true } });
+    const p = player({ coins: 1000000, flex: { own, rent: rent() } }), q = player({ coins: 1000000, flex: { own, rent: rent() } });
+    expect(S.slots(p)).toBe(12);
     g.MosjesRent.settle(p, NOW + WEEK, S.rentPrice);
-    expect(S.slots(p)).toBe(9);
+    expect([S.slots(p), p.coins]).toEqual([9, 1000000]);
+    expect(S.get(q, 'vitrine-12', MAX).ok).toBe(true);
+    g.MosjesRent.settle(q, NOW + WEEK, S.rentPrice);
+    expect([S.slots(q), q.coins]).toEqual([12, 750000]);
+  });
+  it('slabs 10-12 to the other side costs 5.000, only once you own them', () => {
+    const p = player({ coins: 7000, flex: { own: { 'vitrine-9': 1 } } });
+    expect(S.moveCase(p, true).ok).toBeUndefined();
+    p.flex.own['vitrine-12'] = 1;
+    expect(S.moveCase(p, false).why).toBe('same');
+    expect(S.moveCase(p, true).ok).toBe(true);
+    expect([S.caseRow(p), p.coins]).toEqual([true, 2000]);
+    expect(S.moveCase(p, false).why).toBe('coins');
+    expect([S.caseRow(p), p.coins]).toEqual([true, 2000]);
   });
   it('Uitgelicht: only in its own week, one a week, going round', () => {
     const monday = g.MosjesMarketTime.weekStart(NOW);

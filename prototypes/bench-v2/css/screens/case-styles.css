@@ -32,9 +32,9 @@
 .csi-velvet { --lin: url("../../img/case/velvet-red.webp"); --ls: calc(var(--vf-w) * 1.5); --lamp: .14; }
 .csi-linen { --lin: url("../../img/case/linen.webp"), #fff3dc; --ls: 420px; --lb: multiply; --hole: rgba(48,34,14,.45); --lip: .5; --lamp: .3; }
 .csi-green { --c: #2c9561; } .csi-blue { --c: #3352b0; } .csi-cognac { --c: #c06a34; } .csi-dark { --c: #45434d; }
-/* A slab lies in a hollow that is pressed into the inside. The rented column keeps its gold. */
+/* A slab lies in a hollow that is pressed into the inside. */
 .cs .vf-hole { position: relative; z-index: 1; }
-.cs .vf-hole:not(.rent) { background: var(--hole, rgba(0,0,0,.42)); color: rgba(255,255,255,.75);
+.cs .vf-hole { background: var(--hole, rgba(0,0,0,.42)); color: rgba(255,255,255,.75);
   box-shadow: inset 0 calc(var(--vf-w) * .022) calc(var(--vf-w) * .045) rgba(0,0,0,.75), inset 0 0 2px rgba(0,0,0,.6), 0 1px 1px rgba(255,255,255,var(--lip, .16)); }
 
 /* The drawn ones: canvases from js/app/case-styles.js. --m = how far the frame may stick out. */

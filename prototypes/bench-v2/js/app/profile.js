@@ -51,9 +51,9 @@
     return mine(me).map((s) => ({ s, v: W.slab(s) })).sort((a, b) => b.v - a.v).slice(0, 3);
   }
 
-  /* The order is the same for you and a friend: the card, the slabs, the rented column's card. */
+  /* The order is the same for you and a friend: the card, the slabs. */
   const page = (cls, bar, panel) => '<div class="shell-page profile-page ' + cls + '">' + bar + panel +
-    '<div class="sc-slot" data-sc="case"></div><div class="sc-slot" data-sc="more"></div></div>';
+    '<div class="sc-slot" data-sc="case"></div></div>';
 
   function render(el) {
     const p = Save.current(), me = Save.me(), w = global.MosjesWorth.of(me);
@@ -67,7 +67,7 @@
     el.onclick = null;   // the screen before this one may have left its own
     el.innerHTML = page('own', global.MosjesHead.bar({ title: 'Profile', cls: 'pf-bar', coins: me.coins }), panel);
     const at = (k) => el.querySelector('[data-sc=' + k + ']');
-    if (global.MosjesCaseUI) global.MosjesCaseUI.mount(at('case'), () => render(el), at('more'));
+    if (global.MosjesCaseUI) global.MosjesCaseUI.mount(at('case'), () => render(el));
     if (global.MosjesCabinetUI) global.MosjesCabinetUI.mount(at('cabinet'), () => render(el));
     if (global.MosjesShare) global.MosjesShare.publish();   // friends see your newest numbers
     global.MosjesHeld.load();

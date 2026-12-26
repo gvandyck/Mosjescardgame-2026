@@ -24,8 +24,6 @@ html[data-theme=light] .vf, html[data-theme=light] .cab { box-shadow: inset 0 1p
   box-shadow: inset 0 4px 9px rgba(0,0,0,.95), 0 1px 0 rgba(255,255,255,.09); line-height: normal; text-align: left; }
 button.vf-hole { cursor: pointer; }
 .vf-hole.vf-empty { justify-content: center; font: 800 22px/1 var(--font-head); }
-.vf-hole.rent { background: linear-gradient(180deg, #2a1d06, #a8761c); color: #ffe29a;
-  box-shadow: inset 0 3px 8px rgba(0,0,0,.6), inset 0 -3px 0 var(--case-gold), 0 0 18px rgba(255,200,60,.45); }
 .vf-hole:focus-visible { outline: 2px solid var(--case-text); outline-offset: 2px; }
 /* No coloured glow behind a slab in the showcase, in the case or in the free row of 3 (Gandalf, 24 Dec 2026): only a short dark
    shadow. Shorter than elsewhere (--slab-drop, css/screens/slabs.css). The foils do move (js/app/foil-shimmer.js, 24 Dec). */
@@ -59,10 +57,17 @@ button.vf-hole { cursor: pointer; }
 @media (max-width: 700px) { .pf-acts { flex-wrap: wrap; } .pf-acts .sc-buy { order: 1; flex: 1 0 100%; justify-content: space-between; } }
 .sc-price { display: inline-flex; align-items: center; gap: .3em; font: 800 1.1em/1 var(--font-head); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sc-price svg, .profile-page .sc-price svg { width: 1em; height: 1em; flex: none; }
-.sc-price small { font: 700 .72em/1 var(--font-body); opacity: .75; }
 .sc-lock { font: 800 13px/1.2 var(--font-head); white-space: nowrap; }
-.sc-col { flex: none; display: flex; flex-direction: column; gap: 3px; padding: 5px; border-radius: 5px; background: var(--case-mat); }
-.sc-col i { width: 18px; height: 14px; border-radius: 3px; background: linear-gradient(180deg, #2a1d06, #a8761c); box-shadow: inset 0 -2px 0 var(--case-gold); }
+/* Buying slabs 10-12: where do they go? The new places are light. */
+.sc-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sc-sides button { appearance: none; border: 0; padding: 16px 10px 14px; border-radius: 16px; background: var(--ui-panel); color: var(--ui-text); display: flex; flex-direction: column; align-items: center;
+  justify-content: space-between; gap: 12px; font: 700 14px/1.25 var(--font-body); cursor: pointer; }
+.sc-sides button[aria-pressed=true] { background: var(--btn-1-bg); color: var(--btn-1-text); }
+.sc-sides button:focus-visible { outline: 2px solid var(--ui-focus, #fff); outline-offset: 2px; }
+.sc-mini { display: grid; grid-template-columns: repeat(4, 15px); gap: 4px; margin: auto 0; padding: 7px; border-radius: 6px; background: var(--case-mat); }
+.sc-mini.below { grid-template-columns: repeat(3, 15px); }
+.sc-mini i { height: 21px; border-radius: 3px; background: #45424f; }
+.sc-mini i.new { background: var(--case-gold); }
 
 /* The picker holds 12 picks: Done stays in reach. */
 .sc-pick .pf-pick-hd { position: sticky; top: 0; z-index: 9; margin: -4px -8px; padding: 8px; border-radius: 14px; background: var(--ui-sheet, rgba(20,17,30,.92)); }

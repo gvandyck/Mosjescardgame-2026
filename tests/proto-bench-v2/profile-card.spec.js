@@ -78,15 +78,15 @@ for (const [size, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
     });
 
     // Gandalf, 25 Dec (his marked-up picture): the next case step moves from under the slabs to the other buttons; the leaf goes.
-    for (const [have, id, text] of [[{}, 'vitrine-6', 'Get a display case · 6 slabs'], [{ 'vitrine-6': 1 }, 'vitrine-9', '3 more slabs'], [{ 'vitrine-6': 1, 'vitrine-9': 1 }, 'vitrine-12', 'Rent a 4th column']]) {
-      test('the case step "' + text + '" sits with the other buttons, price and all', async ({ page }) => {
+    for (const [have, id, text] of [[{}, 'vitrine-6', 'Get a display case · 6 slabs'], [{ 'vitrine-6': 1 }, 'vitrine-9', '3 more slabs'], [{ 'vitrine-6': 1, 'vitrine-9': 1 }, 'vitrine-12', '3 more slabs']]) {
+      test('the case step ' + id + ' "' + text + '" sits with the other buttons, price and all', async ({ page }) => {
         await seed(page, Object.assign({}, FLEX, { own: have }), 60);
         const buy = page.locator('#screen .pf-show-hd .pf-acts [data-pf-buy=' + id + ']');
         await expect(buy).toHaveCount(1);
         await expect(page.locator('#screen [data-pf-buy]')).toHaveCount(1);   // not under the slabs too
         await expect(page.locator('#screen .profile-page [data-coffee]')).toHaveCount(0);
         await expect(buy).toContainText(text);
-        await expect(buy.locator('.sc-price')).toHaveText(/^\d+\.000(a week)?$/);
+        await expect(buy.locator('.sc-price')).toHaveText(/^\d+\.000$/);
         const [b, slabs, card] = [await buy.boundingBox(), await page.locator('#screen .vf, #screen .pf-show').boundingBox(), await page.locator('#screen .pf-panel').boundingBox()];
         expect(b.height).toBeGreaterThanOrEqual(44);
         expect(b.y + b.height).toBeLessThanOrEqual(slabs.y);
