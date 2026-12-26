@@ -13,7 +13,7 @@
   /* KO: a Knock Out in damage (as in bot-value.js). RATE: a tool that adds damage must bring twice the Energy it costs; at even
      odds Big Hit and Sniper lost 0.7 and 1.1 points (8,000 fights each). Pets are worth more than they look: see cut below. */
   const KO = 60, RATE = 2;
-  const cutOf = (id, m) => (E.PETS[id] ? E.petReduction(id, m) : id === 'senor-wests-sombrero' ? 30 : 0);
+  const cutOf = (id, m, s) => (E.PETS[id] ? E.petReduction(id, m, s) : id === 'senor-wests-sombrero' ? 30 : 0);
   const printed = (a) => parseInt(a.damage, 10) || 0;
   /* Does m pay an attack that does damage, with n more Energy of its own type? */
   const hits = (m, n) => { const more = Array(n).fill({ id: 'energy-' + E.def(m).type.toLowerCase() });
@@ -32,7 +32,7 @@
       if (id === 'jeffreys-plates') return doomed ? 0 : n * later - now - (att && att.calc.ko ? KO : 0);   // no attack the turn they go on
       return n * ((now && LATER.indexOf(id) < 0 ? 1 : 0) + (doomed ? 0 : later));
     }
-    const cut = cutOf(id, t), hp = E.TOOL_HP[id] || 0;
+    const cut = cutOf(id, t, s), hp = E.TOOL_HP[id] || 0;
     /* Less damage from every attack: measured, Tank won 1.8 points more with these weights and 0.7 less with a third of them. */
     if (cut) return act ? (doomed ? (threat - cut < hpLeft(t) ? KO : 0) : cut * (threat > 0 ? 3 : 2)) : cut * 1.5;
     if (hp) return act ? (doomed ? (threat < hpLeft(t) + hp ? KO : 0) : hp * 0.7) : hp * 0.5;

@@ -39,7 +39,7 @@
     /* The ability itself is on the card next to this list (Gandalf, 24 Dec). Here only a bonus that is on right now. */
     if (d.id === 'alyssa-bulldozer' && m.damage >= 50) out.push(fact('Attacks do +40', 'Ability'));
     m.tools.forEach((t) => {
-      if (E.PETS[t.id]) out.push(fact('Takes ' + E.petReduction(t.id, m) + ' less damage from attacks', E.nm(t)));
+      if (E.PETS[t.id]) out.push(fact('Takes ' + E.petReduction(t.id, m, s) + ' less damage from attacks', E.nm(t)));
       else if (t.id === 'koksmes') out.push(fact('Attacks do +' + (E.isFriend(m, ['Ronald']) ? 40 : 20), 'Koksmes'));
       else if (t.id === 'yoke-pedals') out.push(fact('Attacks do +' + (E.isFriend(m, ['Coert']) ? 90 : 60), 'Yoke & Pedals'));
       else if (t.id === 'firewall') out.push(fact('No Weakness: Physical attacks do not get +20', 'Firewall'));   // 19 Dec 2026

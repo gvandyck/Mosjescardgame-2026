@@ -23,7 +23,7 @@
   };
 
   /* Places for a friend. Boost: their attacks do +n. Guard: they take 30 less damage from attacks. */
-  E.FRIEND_PLACE = { 'de-box': { who: ['Gandoe'], n: 60 }, 'eendjes-voeren': { who: ['Michelle'], n: 60 },
+  E.FRIEND_PLACE = { 'de-box': { who: ['Gandoe'], n: 60 }, 'eendjes-voeren': { who: ['Michelle'], n: 60 }, 'dog-training-class': { who: ['Ming'], n: 60 },
     'silverstone': { who: ['Chris', 'Cless', 'West', 'Gandoe', 'Ronald'], n: 30 }, 'de-daken': { who: ['West'], n: 30 }, 'obby-1': { who: ['West', 'Ronald', 'Gandoe'], n: 30 } };
   E.GUARD_N = 30;   // 18 Dec 2026: tripled (was 10)
   E.GUARD_PLACE = { 'rugby-training': ['Alyssa'], 'de-cockpit': ['Coert'], 'obby-keuken': ['Ronald'], 'obby-2': ['Chris', 'Gandoe'] };
@@ -76,12 +76,18 @@
     if (n && m.betaOn !== s.turn) { m.betaOn = s.turn; draws(s, p, n, "Youri's Beta"); }   // once per turn: Circuit Zandvoort switches as often as you like
   };
 
-  /* Start of a turn: Perron. End of your turn: Knijpkat, Señor West's Sombrero. */
+  /* Start of a turn: Perron. End of your turn: Knijpkat, Señor West's Sombrero, Ming the host. */
   E.startOfTurnSets = function (s, p) {
     const a = s.players[p].active;
     if (E.placeIs(s, 'perron') && a) { const h = E.heal(a, 30); if (h) E.log(s, 'Perron: ' + E.nm(a) + ' heals ' + h + '.', { p }); }
   };
   E.endOfTurnSets = function (s, p) {
+    /* Ming, The Natural on de Bank hosts your Active Ronald: 20 damage off, once, also with two Mings (Gandalf, 26 Dec 2026). */
+    const a = s.players[p].active;
+    if (a && E.isFriend(a, ['Ronald']) && s.players[p].bench.some((m) => m.id === 'ming-natural')) {
+      const h = E.heal(a, 20);
+      if (h) E.log(s, 'Ming the host: ' + E.nm(a) + ' heals ' + h + '.', { p });
+    }
     E.mosjesOf(s.players[p]).forEach((m) => {
       for (let i = 0; i < has(m, 'senor-wests-sombrero') && E.isFriend(m, ['West']); i++) { const h = E.heal(m, 20); if (h) E.log(s, 'Señor West’s Sombrero: ' + E.nm(m) + ' heals ' + h + '.', { p }); }
       for (let i = 0; i < has(m, 'knijpkat') && E.isFriend(m, ['Michelle']); i++) { const h = E.heal(m, 30); if (h) E.log(s, 'Knijpkat: ' + E.nm(m) + ' heals ' + h + '.', { p }); }

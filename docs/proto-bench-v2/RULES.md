@@ -106,12 +106,15 @@ The **first player can't attack on their first turn** (they can still attach Ene
 - **Texas Pizza (24 Dec 2026):** the Mosje that eats can't attack this turn, also when it eats on de Bank and moves up later in the turn.
 - **Ronald, The Master Chef (24 Dec 2026):** Even Prepjes, once during your turn, Active or on de Bank: search your deck for a Ronald Kip or Kannetje Melk, show it and put it into your hand.
 
+- **Ming, The Natural (26 Dec 2026):** a good host. While he is on de Bank and a Ronald is your Active, that Ronald loses 20 damage at the end of your turn. Once, also with two Mings. He can still replace a Place while he is your Active.
+
 ## 11. Places in this deck
 - **Gym:** attacks by Physical Mosjes do +30.
 - **Arcade:** once during each player's turn, a Digital Mosje's retreat costs 0.
 - **Bank Chilling:** at the end of each turn, remove 30 damage from every Benched Mosje (both players).
 
 - **Circuit Zandvoort (24 Dec 2026):** during your turn you may switch your Active with a Mosje on de Bank for free, as often as you like, if one of the two is a West. It is a switch, not your retreat: you can still retreat once, and "can't retreat" doesn't stop it. Youri's Beta draws at most once per turn.
+- **Dog Training Class (26 Dec 2026):** attacks by a Ming do +60, and Ming's Daggoe takes 60 off instead of 30 while it is on a Ming. On another Mosje it still takes 20 off.
 - **Terras Aad (24 Dec 2026):** attacks by an Aad do +20 for each tool attached to him.
 
 ## 12. Why these rules (fixes from the first Bench playtest)
