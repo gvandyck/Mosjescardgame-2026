@@ -11,13 +11,16 @@ const S = g.MosjesSinks.flex;
 const quoted = (text: string) => [...text.matchAll(/'([^']*)'/g)].map((m) => m[1]).filter(Boolean);
 const lookList = (kind: string) => quoted(rules.match(new RegExp("d\\.get\\('" + kind + "', ''\\) in \\[([^\\]]*)\\]"))![1]).sort();
 
+/* Out of the game, still allowed by the online rules: saves from before may name them. */
+const GONE = ['mat-podium'];
+
 describe('rules and config stay the same', () => {
   it.each(['sleeve', 'mat', 'pic', 'frame'])('%s ids', (kind) => {
-    const want = g.MosjesFlexShop.items(kind).map((x: any) => x.id).concat(kind === 'pic' ? S.drops.map((d: any) => d.id).concat(g.MosjesFlexShop.items('mat').map((x: any) => 'pic-' + x.id)) : []);
+    const want = g.MosjesFlexShop.items(kind).map((x: any) => x.id).concat(kind === 'pic' ? S.drops.map((d: any) => d.id).concat(g.MosjesFlexShop.items('mat').map((x: any) => 'pic-' + x.id)).concat(GONE.map((id) => 'pic-' + id)) : kind === 'mat' ? GONE : []);
     expect(lookList(kind)).toEqual(want.sort());
   });
   it('banner ids: every playmat', () => {
-    expect(lookList('banner')).toEqual(g.MosjesFlexShop.items('mat').map((x: any) => x.id).sort());
+    expect(lookList('banner')).toEqual(g.MosjesFlexShop.items('mat').map((x: any) => x.id).concat(GONE).sort());
   });
   it('display case ids', () => {
     expect(lookList('case')).toEqual(g.MosjesFlexShop.items('case').map((x: any) => x.id).sort());

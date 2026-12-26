@@ -1,7 +1,7 @@
 /* Bench v2 reward track for levels 5 to 75 (docs/proto-bench-v2/mats-and-levels/HANDOFF.md). Data only, no logic.
    Odd levels give a mat, even levels coins, round levels Duure packs (packs: how many). The free booster at every
    level-up is separate (js/app/level-reward.js). A mat with no art yet is kept for the player (matReady).
-   Each entry: { level, mat?: id, name?: shown name, case?: id and caseName? (a look for the display case, on top of what the level gave), coins?, packs?, speed? }. Only playmats with finished art are on the track; they are spread up to level 75. Nebula, Milky Way, Galaxy, Water and Fire (Gandalf, 26 Dec) sit on coin levels that keep their coins. speed: an Auto opener speed (js/app/auto-speed.js). A speed every 10th level from 30: 2x at 30, 2.5x at 40, 3x at 50, 4x at 60, 5x at 70 (27 Dec). Owner: chat D (levels). Chat C reads mat ids; chat B makes the art. */
+   Each entry: { level, mat?: id, name?: shown name, case?: id and caseName? (a look for the display case, on top of what the level gave), coins?, packs?, speed? }. Only playmats with finished art are on the track; they are spread up to level 75. Nebula, Milky Way, Galaxy, Water and Fire (Gandalf, 26 Dec) sit on coin levels that keep their coins. was: what this level gave before; a player who got that is not paid again (13: the Het Podium playmat, out of the game since 26 Dec). speed: an Auto opener speed (js/app/auto-speed.js). A speed every 10th level from 30: 2x at 30, 2.5x at 40, 3x at 50, 4x at 60, 5x at 70 (27 Dec). Owner: chat D (levels). Chat C reads mat ids; chat B makes the art. */
 (function (G) {
   'use strict';
   G.MosjesSinks = Object.assign(G.MosjesSinks || {}, {
@@ -14,7 +14,7 @@
   { level: 10, packs: 1  },
   { level: 11, mat: 'mat-bank', name: 'Bank Chilling'  },
   { level: 12, coins: 500, case: 'case-table', caseName: 'Card table' },
-  { level: 13, mat: 'mat-podium', name: 'Het Podium'  },
+  { level: 13, coins: 500, was: 'mat:mat-podium'  },
   { level: 14, coins: 500  },
   { level: 15, mat: 'mat-daken', name: 'De Daken'  },
   { level: 16, coins: 500  },

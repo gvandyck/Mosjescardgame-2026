@@ -3,7 +3,7 @@
 // the 2x file. Then rewrites the MAT-ART-READY list in js/app/pics.js so matReady(id) is true only for files that exist.
 //
 // Sources:
-//  - the 9 Place mats and the 4 shop mats (Arcade, Woonkamer, Het Podium, Bank Chilling): cut from assets/place-art/
+//  - the 9 Place mats and the 3 shop mats (Arcade, Woonkamer, Bank Chilling): cut from assets/place-art/
 //  - the 20 reward mats in OWN below have their own finished picture (2800 x 816) in assets/mat-art/ already. The tool leaves
 //    them alone, unless there is a new picture at assets/mat-art/source/<id>.png: then it is cut from that one.
 //    11 of them were made on Perchance on 24 Dec 2026; before that they showed Place pictures that didn't fit their names.
@@ -35,7 +35,6 @@ const MATS = [
   PLACE('mat-silverstone', 'Silverstone arcade.jpeg', 0.56),
   PLACE('mat-arcade', 'Place-Arcade.jpeg', 0.74),
   PLACE('mat-woonkamer', 'place-Woonkamer.png', 0.33),
-  PLACE('mat-podium', 'Het Podium.jpeg', 0.67),
   PLACE('mat-bank', 'place-bank.jpeg', 0.55, { x0: 0.135, x1: 0.86 }),
 ];
 /* The 20 reward mats with their own picture. Never a stand-in from a Place (Gandalf, 24 Dec: "this isnt a sea"). */

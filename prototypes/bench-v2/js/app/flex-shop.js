@@ -28,7 +28,8 @@
 
   const owns = (p, id) => !!(p && p.flex && p.flex.own && p.flex.own[id]);
   const rented = (p, id) => !!(p && p.flex && p.flex.rent && p.flex.rent[id]);
-  const has = (p, id) => { const src = matOf(id) || id; return owns(p, src) || rented(p, src); };
+  /* A thing that left the game (Het Podium, 26 Dec 2026) may still be in a save: nobody has it any more, and the save stays as it is. */
+  const has = (p, id) => { const src = matOf(id) || id; return !!item(src) && (owns(p, src) || rented(p, src)); };
   /* The playmat pictures this player can wear now. */
   const fromMats = (p, prefix) => items('mat').filter((x) => has(p, x.id) && ready(x.id)).map((x) => item(prefix + x.id));
   const matPics = (p) => fromMats(p, 'pic-');

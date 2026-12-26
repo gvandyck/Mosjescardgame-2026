@@ -31,10 +31,11 @@ describe('playmats as profile pictures', () => {
   });
   it('goes when a rented playmat goes', () => {
     const p = player({ coins: 1e6 });
-    expect(S.get(p, 'mat-podium', CTX).ok).toBe(true);
-    S.equip(p, 'pic', 'pic-mat-podium');
-    expect(S.worn(p).pic).toBe('pic-mat-podium');
-    delete p.flex.rent['mat-podium'];
+    g.MosjesSinks.flex.items['mat-rented'] = { kind: 'mat', name: 'Rented', rent: 4000 };
+    expect(S.get(p, 'mat-rented', CTX).ok).toBe(true);
+    S.equip(p, 'pic', 'pic-mat-rented');
+    expect(S.worn(p).pic).toBe('pic-mat-rented');
+    delete p.flex.rent['mat-rented'];
     expect(S.worn(p).pic).toBe('');
   });
   it('every playmat has its own small square picture', () => {
@@ -66,10 +67,11 @@ describe('playmats as the banner on your Profile', () => {
     expect(S.equip(p, 'banner', 'ban-mat-daken')).toBe(false);
     expect(S.equip(p, 'banner', 'mat-daken')).toBe(false);
     expect(S.get(p, 'ban-mat-daken', CTX).why).toBe('mat');
-    S.get(p, 'mat-podium', CTX);
-    S.equip(p, 'banner', 'ban-mat-podium');
-    expect(S.bannerMat(p)).toBe('mat-podium');
-    delete p.flex.rent['mat-podium'];
+    g.MosjesSinks.flex.items['mat-rented'] = { kind: 'mat', name: 'Rented', rent: 4000 };
+    S.get(p, 'mat-rented', CTX);
+    S.equip(p, 'banner', 'ban-mat-rented');
+    expect(S.bannerMat(p)).toBe('mat-rented');
+    delete p.flex.rent['mat-rented'];
     expect(S.bannerMat(p)).toBe('');
   });
 });
