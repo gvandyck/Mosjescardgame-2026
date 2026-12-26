@@ -984,6 +984,18 @@ service cloud.firestore {
         && get(/databases/$(db)/documents/swapOffers/$(resource.data.offer)).data.status == 'accepted'
         && coinsIn(swapCoins(resource.data));
     }
+    // "Ask for a card" (26 Dec 2026, js/market/asks.js): one ask per player, the banner their friends see. It moves nothing.
+    function validAsk(d) {
+      return d.keys().hasOnly(['name', 'cardId', 'grade', 'finish', 'no', 'at']) && shortName(d.name) && d.name.size() >= 1
+        && d.cardId is string && d.cardId.size() <= 60 && d.grade in ['any', 'raw', '7', '8', '9', '10']
+        && d.finish in ['any', 'normal', 'holo', 'confetti', 'wavey', 'dubbel']
+        && d.no is int && d.no >= 0 && d.no <= 9999 && (d.no == 0 || d.grade == '10') && d.at is number;
+    }
+    match /swapAsks/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isMe(uid) && validAsk(request.resource.data);
+      allow delete: if isMe(uid);
+    }
     match /swapOffers/{id} {
       allow get: if signedIn() && (resource == null || resource.data.from == request.auth.uid || resource.data.owner == request.auth.uid);
       allow list: if signedIn() && (resource.data.from == request.auth.uid || resource.data.owner == request.auth.uid);

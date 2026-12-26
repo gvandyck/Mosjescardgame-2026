@@ -70,7 +70,7 @@
   }
   function badge(sw, tr, deals) {
     if (sw) {
-      PARTS.mine = (sw.mine || []).reduce((a, p) => a + p.offers.filter((o) => o.isNew).length, 0);
+      PARTS.mine = (sw.mine || []).reduce((a, p) => a + p.offers.filter((o) => o.isNew).length, 0) + (sw.found || []).filter((p) => p.isNew).length;   // found: up for your ask (js/market/asks.js)
       PARTS.back = (sw.offers || []).filter((o) => o.turn === 'from' && o.askNew).length;
     }
     if (tr) PARTS.trade = (tr.offers || []).filter((o) => o.isNew).length;

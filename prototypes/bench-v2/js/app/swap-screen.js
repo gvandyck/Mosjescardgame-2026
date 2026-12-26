@@ -22,6 +22,7 @@
   const slab = (s, w) => (raw(s) ? face(s, w) : S().slab(U().asSlab(s), { width: w || 'var(--sw-tile)' }));
   const rawText = (s) => { const f = U().FIN[raw(s) && !W().isCard(s) ? s.finish : W().finishOf(s)]; return 'Raw card' + (f ? ' · ' + f : ''); };
   const grade = (s) => (raw(s) ? rawText(s) : U().gradeText(s.grade, s.finish || 'normal') + (s.ruil ? ' · Traded Slab' : ''));
+  const no = (s) => (s.topper && s.topper.no > 0 ? ' · No. ' + s.topper.no : '');   // which 10 it is
   const named = (s) => U().cardName(s.cardId) + (raw(s) ? ' (' + rawText(s).toLowerCase() + ')' : ' ' + s.grade);
   const list = (slabs) => slabs.map(named).join(', ');
   const coinsOf = (x) => global.MosjesSwap.coinsOf(x);
@@ -29,7 +30,7 @@
   const plus = (n) => (n > 0 ? ' + ' + U().num(n) + ' coins' : '');
   const look = (s, where, label, w) => (raw(s) ? slab(s, w) : '<button class="mk-look-btn" data-look="' + esc(where) + '" aria-label="' + esc('Look closer: ' + (label || U().cardName(s.cardId))) + '">' + slab(s, w) + '</button>');
   /* The name and grade under a slab. Their own classes: a slab's label has its own <b>, <span> and <small>. */
-  const words = (s) => '<b class="sw-n">' + esc(U().cardName(s.cardId)) + '</b><small class="sw-g">' + esc(grade(s)) + '</small>';
+  const words = (s) => '<b class="sw-n">' + esc(U().cardName(s.cardId)) + '</b><small class="sw-g">' + esc(grade(s) + no(s)) + '</small>';
   const V = () => global.MosjesSwapWorth;
   /* The worth meter (js/app/swap-worth.js): give and get are [things, coins]. */
   const worth = (give, get) => V().line(V().sum(give[0], give[1]), V().sum(get[0], get[1]));
@@ -84,11 +85,13 @@
   }
 
   /* ---------- what others put up ---------- */
-  function upBlock(posts) {
+  const upTiles = (posts) => '<div class="sw-grid">' + posts.map((p) => '<article class="glass sw-tile' + (p.isNew ? ' is-new' : '') + '">' + look(W().thing(p), 'up:' + p.id) + words(W().thing(p)) + tag(coinsOf(p)) + '<i>from ' + esc(p.ownerName) + '</i>' +
+        (p.offered ? '<button class="btn small" disabled>You made an offer</button>' : '<button class="btn small primary" data-offer="' + esc(p.id) + '">Make an offer</button>') + '</article>').join('') + '</div>';
+  /* Up for trade and what you asked for (26 Dec, js/market/asks.js): on top, not again in the list below. */
+  const foundBlock = (found) => (found.length ? '<section aria-label="Found for you">' + head('Found for you', String(found.length)) + upTiles(found) + '</section>' : '');
+  function upBlock(posts, some) {
     return '<section aria-label="Up for trade">' + head('Up for trade', posts.length ? String(posts.length) : '') +
-      (posts.length ? '<div class="sw-grid">' + posts.map((p) => '<article class="glass sw-tile">' + look(W().thing(p), 'up:' + p.id) + words(W().thing(p)) + tag(coinsOf(p)) + '<i>from ' + esc(p.ownerName) + '</i>' +
-        (p.offered ? '<button class="btn small" disabled>You made an offer</button>' : '<button class="btn small primary" data-offer="' + esc(p.id) + '">Make an offer</button>') + '</article>').join('') + '</div>'
-        : '<p class="glass sw-none">Nothing from others yet.</p>') + '</section>';
+      (posts.length ? upTiles(posts) : some ? '' : '<p class="glass sw-none">Nothing from others yet.</p>') + '</section>';
   }
 
   /* ---------- yours ---------- */
@@ -144,15 +147,17 @@
     X().live('market-swap', () => render(el, true));
     const p = Save.me(), now = M().now(), tradeNew = tr.offers.filter((o) => o.isNew).length;
     el.innerHTML = page(X().msg() + (d.error ? '<p class="mk-msg">' + esc(d.error) + '</p>' : '') +
-      '<button class="btn big' + (d.mine.length || d.fresh ? '' : ' primary') + '" data-up>Put up for trade</button>' +
-      offersBlock(d.mine) + T().block(tr, p, now) + newsBlock(d.news) + upBlock(d.posts) + yoursBlock(d.mine, d.offers), d.fresh + tradeNew);
+      global.MosjesAskUI.bars() + global.MosjesAskUI.own(d.ask) +
+      '<div class="sw-top"><button class="btn big' + (d.mine.length || d.fresh ? '' : ' primary') + '" data-up>Put up for trade</button>' +
+      (d.ask ? '' : '<button class="btn big" data-ask-new>Ask for a card</button>') + '</div>' + foundBlock(d.found) +
+      offersBlock(d.mine) + T().block(tr, p, now) + newsBlock(d.news) + upBlock(d.posts.filter((x) => d.found.indexOf(x) < 0), d.found.length) + yoursBlock(d.mine, d.offers), d.fresh + tradeNew);
     const fresh = d.news.filter((n) => n.isNew).map((n) => n.id)
       .concat(...d.mine.map((p) => p.offers.filter((o) => o.isNew).map((o) => global.MosjesSwap.seenKey(o))))
-      .concat(d.offers.filter((o) => o.askNew).map((o) => K().askKey(o)));
+      .concat(d.offers.filter((o) => o.askNew).map((o) => K().askKey(o)), d.found.filter((x) => x.isNew).map((x) => global.MosjesAsks.seenKey(x)));
     if (fresh.length) M().markSeen(fresh);
     T().seen(tr);
     /* Seen here, so the menu drops them too: nothing new is left to count on this page. */
-    d.news.forEach((n) => { n.isNew = false; });
+    d.news.concat(d.found).forEach((n) => { n.isNew = false; });
     d.mine.forEach((p) => p.offers.forEach((o) => { o.isNew = false; }));
     d.offers.forEach((o) => { o.askNew = false; });
     tr.offers.forEach((o) => { o.isNew = false; });
@@ -177,6 +182,9 @@
     const b = ev.target.closest('button');
     if (!b || b.disabled || busy) return;
     const x = b.dataset;
+    if (global.MosjesAskUI.click(ev)) return;
+    if (b.hasAttribute('data-ask-new')) { if (await global.MosjesAskUI.open()) render(el, true); return; }
+    if (b.hasAttribute('data-ask-drop')) return run(el, () => global.MosjesAsks.drop(), 'Your ask is down.');
     if (b.hasAttribute('data-up')) return global.MosjesSwapPick.up();
     if (x.offer) return global.MosjesSwapPick.offer(d.posts.find((p) => p.id === x.offer));
     if (x.look) {
@@ -280,5 +288,5 @@
   }
 
   Shell.route('market-swap', { render, needsPlayer: true });
-  global.MosjesSwapUI = { putUp, fillVault, slab, words, grade, named, rawFor };
+  global.MosjesSwapUI = { putUp, fillVault, slab, words, grade, no, named, rawFor };
 })(window, window.Shell, window.MosjesSave);

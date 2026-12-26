@@ -120,6 +120,7 @@
       '<a class="btn dmarket-go" href="#market">' + COIN + 'Go to the Market</a></section>';
   }
   const traderBar = () => (global.MosjesTraderBanner ? global.MosjesTraderBanner.html(false) : '');   // only while he is in town
+  const askBars = () => (global.MosjesAskUI ? global.MosjesAskUI.bars(3) : '');   // "Gandoe is looking for …" (26 Dec): the newest 3, the rest on Trades
   function fillMarket(el) {
     if (!global.MarketService) return;
     const U = global.MosjesMarketUI;
@@ -145,7 +146,7 @@
       const top = el.querySelector('[data-market-banners]');
       if (!top) return;
       /* The wide Lobby (Gandalf, 22 Dec): no deal bars up top; the Daily challenge sits in the Battle card. */
-      top.innerHTML = (W().on() ? '' : global.MosjesChallenge.bar(Save.me()) + hot) + traderBar() +
+      top.innerHTML = (W().on() ? '' : global.MosjesChallenge.bar(Save.me()) + hot) + traderBar() + askBars() +
         (!W().on() && n.trending ? U.bar('trend', 'a', 'href="#market"', '🔥 ' + esc(n.trending.friend) + ' is trending', 'Every ' + esc(n.trending.friend) + ' card ×1.5 for ' + left(n.trending.ends)) : '');
     });
   }
@@ -154,7 +155,7 @@
   function renderWide(el, p, me, s) {
     const hero = global.MosjesHomeHero.html({ art: 'img/lobby/lobby-hero-destroyer.jpg', name: p.name, xp: xpLine(), record: global.MosjesWinRecord.text(s.record),
       deckName: s.deckName, deckSize: s.deckSize, deckOk: s.deckCheck.ok, cards: s.deckSize });
-    el.innerHTML = '<div class="shell-page dash dash2 home2">' + global.MosjesTopBar.html('dashboard') + '<div class="mk-banners" data-market-banners>' + traderBar() + '</div>' +
+    el.innerHTML = '<div class="shell-page dash dash2 home2">' + global.MosjesTopBar.html('dashboard') + '<div class="mk-banners" data-market-banners>' + traderBar() + askBars() + '</div>' +
       '<div class="dash-main home-main">' + W().page(hero, me) + '</div></div>';
     global.MosjesHomeHero.bindRename(el, () => Shell.showNow('dashboard'));
   }
@@ -173,7 +174,7 @@
       el.onclick = clickHandler(el);
       return;
     }
-    el.innerHTML = '<div class="shell-page dash dash2">' + global.MosjesTopBar.html('dashboard') + '<div class="mk-banners" data-market-banners>' + (W().on() ? '' : global.MosjesChallenge.bar(me)) + traderBar() + '</div>' +
+    el.innerHTML = '<div class="shell-page dash dash2">' + global.MosjesTopBar.html('dashboard') + '<div class="mk-banners" data-market-banners>' + (W().on() ? '' : global.MosjesChallenge.bar(me)) + traderBar() + askBars() + '</div>' +
       '<div class="dash-main' + (W().on() ? ' lobby-wide' : '') + '"><div class="dash-left">' + hero(p, s) + (W().on() ? W().worth(me) : tiles(s)) + '</div>' +
       '<div class="dash-right">' + (W().on() ? W().glory(me) : (global.MarketService ? market() : '') + shop(s)) + '<div class="dgoals" data-wheel-box></div></div></div></div>';   // Buy me a coffee: only in the top bar (Gandalf, 21 Dec)
     fillMarket(el);
@@ -187,6 +188,7 @@
 
   function clickHandler(el) {
     return (ev) => {
+      if (global.MosjesAskUI && global.MosjesAskUI.click(ev)) return;
       const peek = ev.target.closest('[data-peek]');
       if (peek) { global.MosjesSlabs.peek(peek.dataset.peek); return; }
       // The Daily challenge bar is a Vs bot link: same deck warning as the button.
