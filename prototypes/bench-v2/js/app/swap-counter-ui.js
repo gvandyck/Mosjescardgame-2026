@@ -75,7 +75,7 @@
   }).join('') + '</div>';
   function list() {
     const kind = st.tab === 'give' ? giveTab() : (giveTab() === 'more' ? 'offered' : 'more');
-    const bar = CS().bar(CS().VAULT_SORTS, st.sort.key, st.sort.turned);
+    const bar = CS().bar(CS().SLAB_SORTS, st.sort.key, st.sort.turned);
     if (kind === 'offered') return bar + '<div class="tr-vault">' + cardTiles() + offered().map((x) => tile(x, 'offered')).join('') + '</div>';
     const up = W().thing(st.post), all = extras();
     return '<p class="sw-want">' + esc(UI().named(up) + ' is always in. ' + (owner() ? 'Add more of yours:' : 'Ask for more of ' + st.offer.ownerName + '’s:')) + '</p>' + bar +
