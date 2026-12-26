@@ -45,6 +45,7 @@
     return list.length ? list.map((c) => '<button type="button" class="ask-pick" data-ask-card="' + esc(c.id) + '">' + face(c, 'var(--ask-w)') + '<span>' + esc(U().cardName(c.id)) + '</span></button>').join('')
       : '<p class="ask-none">No card with that name.</p>';
   }
+  const LAST = 4, NUMS = [[0, 'Any'], [1, '1'], [2, '2'], [3, '3'], [LAST, String(LAST)]];
   async function open() {
     const o = { cardId: null, grade: 'any', finish: [], no: 0 };
     let q = '';
@@ -61,11 +62,17 @@
         const d = global.MosjesEngine.def(o.cardId), names = global.MosjesCopies.NAMES;
         body.innerHTML = '<div class="ask-one">' + face(d, '96px') + '<p><b>' + esc(U().cardName(o.cardId)) + '</b><button type="button" class="btn small" data-ask-other>Other card</button></p></div>' +
           chips('Grade', 'grade', A().GRADES, o.grade) + chips('Version, one or more', 'finish', [['any', 'Any']].concat(A().FINISHES.map((f) => [f, names[f]])), o.finish.length ? o.finish : 'any') +
-          (o.grade === '10' ? '<label class="ask-no"><span class="ask-k">No.</span><input type="number" inputmode="numeric" min="1" max="' + A().MAX_NO + '" step="1" placeholder="Any" value="' + (o.no || '') + '" data-ask-no></label>' : '');
+          '<div class="ask-no">' + chips('No. (only 10s have one)', 'num', NUMS, o.no) + '<input type="number" inputmode="numeric" min="1" max="' + A().MAX_NO + '" step="1" placeholder="Other" aria-label="Other No." value="' + (o.no > LAST ? o.no : '') + '" data-ask-no></div>';
       }
+      /* Only a 10 has a No.: picking one makes the ask a 10, a lower grade drops it. */
+      function number(n) { o.no = n; if (n) o.grade = '10'; }
       body.addEventListener('input', (ev) => {
         if (ev.target.matches('[data-ask-q]')) { q = ev.target.value; body.querySelector('.ask-cards').innerHTML = cards(q); }
-        if (ev.target.matches('[data-ask-no]')) o.no = Math.min(A().MAX_NO, Math.max(0, Math.floor(+ev.target.value || 0)));
+        if (ev.target.matches('[data-ask-no]')) {   // no redraw: the cursor stays
+          number(Math.min(A().MAX_NO, Math.max(0, Math.floor(+ev.target.value || 0))));
+          body.querySelectorAll('[data-ask-num]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.askNum === o.no)));
+          body.querySelectorAll('[data-ask-grade]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.askGrade === o.grade)));
+        }
       });
       body.addEventListener('click', (ev) => {
         const b = ev.target.closest('button');
@@ -73,11 +80,12 @@
         const x = b.dataset;
         if (x.askCard) o.cardId = x.askCard;
         else if (b.hasAttribute('data-ask-other')) o.cardId = null;
-        else if (x.askGrade) o.grade = x.askGrade;
+        else if (x.askNum) number(+x.askNum);
+        else if (x.askGrade) { o.grade = x.askGrade; if (o.grade !== '10') o.no = 0; }
         else if (x.askFinish === 'any') o.finish = [];
         else if (x.askFinish) o.finish = o.finish.includes(x.askFinish) ? o.finish.filter((f) => f !== x.askFinish) : o.finish.concat(x.askFinish);
         draw();
-        const again = x.askGrade ? '[data-ask-grade="' + x.askGrade + '"]' : x.askFinish ? '[data-ask-finish="' + x.askFinish + '"]' : o.cardId ? '[data-ask-grade]' : '[data-ask-q]';
+        const again = x.askGrade ? '[data-ask-grade="' + x.askGrade + '"]' : x.askFinish ? '[data-ask-finish="' + x.askFinish + '"]' : x.askNum ? '[data-ask-num="' + x.askNum + '"]' : o.cardId ? '[data-ask-grade]' : '[data-ask-q]';
         body.querySelector(again).focus({ preventScroll: true });
       });
       draw();

@@ -54,12 +54,22 @@ for (const [size, w, h] of [['desktop', 1920, 1080], ['phone', 390, 844]]) {
       await pop.locator('[data-ask-q]').fill('ming');
       await shot(page, '1-pick');
       await pop.locator('[data-ask-card="ming-natural"]').click();
-      await expect(pop.locator('[data-ask-no]')).toHaveCount(0);   // only a 10 has a No.
-      await pop.locator('[data-ask-grade="10"]').click();
+      /* No. is always there (Gandalf, 26 Dec: "you removed no.1 selector"); picking one makes it a 10, a lower grade drops it. */
+      const on = (sel) => expect(pop.locator(sel)).toHaveAttribute('aria-pressed', 'true');
+      await on('[data-ask-num="0"]');
+      await pop.locator('[data-ask-num="1"]').click();
+      await on('[data-ask-num="1"]');
+      await on('[data-ask-grade="10"]');
+      await pop.locator('[data-ask-grade="9"]').click();
+      await on('[data-ask-num="0"]');
       await pop.locator('[data-ask-finish="dubbel"]').click();
       await pop.locator('[data-ask-finish="holo"]').click();   // more than one version (26 Dec)
       await expect(pop.locator('[data-ask-finish][aria-pressed=true]')).toHaveCount(2);
-      await pop.locator('[data-ask-no]').fill('2');
+      await pop.locator('[data-ask-no]').fill('12');
+      await on('[data-ask-grade="10"]');
+      await expect(pop.locator('[data-ask-num][aria-pressed=true]')).toHaveCount(0);
+      await pop.locator('[data-ask-num="2"]').click();
+      await expect(pop.locator('[data-ask-no]')).toHaveValue('');
       await shot(page, '2-details');
       await pop.locator('[data-c=yes]').click();
       const own = page.locator('#screen .mk-banner.ask');
