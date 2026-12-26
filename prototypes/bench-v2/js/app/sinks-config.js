@@ -192,7 +192,9 @@
         'frame-gold': frame('Liquid gold', 'gold'),
         'frame-frost': frame('Frost', 'frost'),
         'frame-glitch': frame('Glitch', 'glitch'),
-        'frame-orbit': frame('Orbit', 'orbit')
+        'frame-orbit': frame('Orbit', 'orbit'),
+        /* Gandalf, 26 Dec: three small polygon birds (js/app/birds.js). */
+        'frame-birds': frame('Birds', 'birds')
       },
       /* Bought before the playmat went to the level track (Gandalf, 22 Dec): whoever bought it gets the coins back once they reach
          the level. Only a bought one: a playmat given with your level (grant) has no refund. flex-shop.js refund(). */

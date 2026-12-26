@@ -85,11 +85,14 @@
   /* The Orbit frame's light: the half of its path behind the picture, and the half in front (css/frames.css). */
   const ORBIT = '<i class="bk"><b></b></i><i><b></b></i>';
 
+  /* The Birds frame's two canvases, behind and in front (js/app/birds.js draws on them). */
+  const BIRDS = '<canvas class="bk"></canvas><canvas></canvas>';
+
   function html(look, name, cls) {
     const src = look && art(look.pic), x = look && item(look.frame), frame = x && x.kind === 'frame' ? x.look : '';
     const letter = (String(name || '?').trim()[0] || '?').toUpperCase();
     return '<span class="av' + (cls ? ' ' + cls : '') + (frame ? ' fr fr-' + frame : '') + '" aria-hidden="true">' +
-      (src ? '<img class="av-in" src="' + url(src) + '" alt="" draggable="false" data-letter="' + esc(letter) + '">' : '<span class="av-in av-plain">' + esc(letter) + '</span>') + (frame === 'orbit' ? ORBIT : '') + '</span>';
+      (src ? '<img class="av-in" src="' + url(src) + '" alt="" draggable="false" data-letter="' + esc(letter) + '">' : '<span class="av-in av-plain">' + esc(letter) + '</span>') + (frame === 'orbit' ? ORBIT : frame === 'birds' ? BIRDS : '') + '</span>';
   }
 
   const myLook = () => (Shop() && Save.current() && Save.me() ? Shop().worn(Save.me()) : {});
