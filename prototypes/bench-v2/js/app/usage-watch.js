@@ -1,6 +1,6 @@
 /* Bench v2: the admin's side of our own Firebase usage check and brake (Gandalf, 21 Dec 2026: "checked ... so we can catch
    them in time"; "admin gets popup 'do you want to pay as you go?' and i can click yes/no").
-   The check runs on GitHub every 15 minutes (tools/usage/watch.cjs) and writes site/usage { at, alert, title, lines, ask };
+   The check runs on GitHub every 5 minutes (tools/usage/watch.cjs, started by cron-job.org) and writes site/usage { at, alert, title, lines, ask };
    only the admin may read it (firestore.rules). Shown to the admin only, on top of any screen:
    - a warning when the check found something, and when the check itself stopped (no run for 2 hours: never silent);
    - when the brake closed the game: "Pay as you go?" (the one confirm dialog). Yes = site/brake { day, allow, level, at },
@@ -41,11 +41,11 @@
     const first = q.level === 1;
     const yes = await C.open({ title: 'Pay as you go?', ok: 'Yes, open the game', cancel: 'Not now',
       html: '<p>' + esc(u.title || 'Firebase use is past the limit') + ' until ' + clock(q.opens) + '.</p>' +
-        '<p>' + (first ? 'Keep it open and pay for what goes over the free amount: about 3 cents per 100.000 reads.'
-          : 'Allow one more step today: up to about 10 cents more.') + ' It opens again within 15 minutes.</p>' });
+        '<p>' + (first ? 'Open it for today and pay for what goes over the free amount: one Yes costs at most about 40 cents.'
+          : 'Allow one more step today: at most about 40 cents more.') + ' It opens again within about 5 minutes.</p>' });
     if (!yes) return false;   // Not now: nothing written, asked again next visit
     await save({ day: q.day, allow: true, level: q.level, at: Date.now() });
-    show({ at: Date.now(), alert: true, title: 'You said Yes: the game opens again within 15 minutes', lines: [] });
+    show({ at: Date.now(), alert: true, title: 'You said Yes: the game opens again within about 5 minutes', lines: [] });
     return true;
   }
 

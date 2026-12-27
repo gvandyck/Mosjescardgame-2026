@@ -59,18 +59,18 @@ test('The brake asks the admin "Pay as you go?": Yes saves the answer for today,
   const box = page.locator('.mk-confirm');
   await expect(box.locator('h3')).toHaveText('Pay as you go?');
   await expect(box).toContainText('until 09:00');
-  await expect(box).toContainText('about 3 cents per 100.000 reads');
+  await expect(box).toContainText('one Yes costs at most about 40 cents');
   if (SHOTS) await page.screenshot({ path: SHOTS + '/brake-ask-1920.png' });
   await box.locator('[data-c=no]').click();   // Not now
   expect(await page.evaluate(() => window.__asked)).toBe(false);
   expect(await page.evaluate(() => window.__saved)).toBeNull();
 
   await start({ ...U, ask: { ...U.ask, level: 2 } });   // a new question (one more step): asked again
-  await expect(box).toContainText('up to about 10 cents more');
+  await expect(box).toContainText('at most about 40 cents more');
   await box.locator('[data-c=yes]').click();
   expect(await page.evaluate(() => window.__asked)).toBe(true);
   expect(await page.evaluate(() => window.__saved)).toMatchObject({ day: '2026-12-21', allow: true, level: 2 });
-  await expect(page.locator('#usage-watch b')).toHaveText('⚠ You said Yes: the game opens again within 15 minutes');
+  await expect(page.locator('#usage-watch b')).toHaveText('⚠ You said Yes: the game opens again within about 5 minutes');
   await start({ ...U, ask: { ...U.ask, level: 2 } });   // the same question is not asked twice in one visit
   await expect(box).toHaveCount(0);
   expect(errors).toEqual([]);
