@@ -59,13 +59,15 @@ const blackjack = (n, rng) => {
   const B = R.blackjack; let put = 0, got = 0;
   for (let i = 0; i < n; i++) {
     let s = B.deal(rng); const up = Math.min(10, s.dealer[0]);
+    const pair = s.you[0] === s.you[1] ? Math.min(10, s.you[0]) : 0;             // split aces and 8s, and the others against a weak card
+    if (B.canSplit(s) && (pair === 1 || pair === 8 || (pair === 9 && up !== 7 && up !== 10 && up !== 1) || ([2, 3, 7].includes(pair) && up > 1 && up < 8) || (pair === 6 && up > 1 && up < 7))) s = B.split(s, rng);
     while (s.state === 'play') {
-      const t = B.total(s.you), weak = up >= 2 && up <= 6;
-      if (s.you.length === 2 && !t.soft && ((t.n === 11 && up > 1) || (t.n === 10 && up > 1 && up < 10) || (t.n === 9 && up > 2 && up < 7))) s = B.double(s, rng);
+      const you = s.hands ? s.hands[s.at].you : s.you, t = B.total(you), weak = up >= 2 && up <= 6;
+      if (you.length === 2 && !t.soft && ((t.n === 11 && up > 1) || (t.n === 10 && up > 1 && up < 10) || (t.n === 9 && up > 2 && up < 7))) s = B.double(s, rng);
       else if (t.soft ? t.n >= 19 || (t.n === 18 && up > 1 && up < 9) : t.n >= 17 || (t.n >= 13 && weak) || (t.n === 12 && up >= 4 && up <= 6)) s = B.stand(s, rng);
       else s = B.hit(s, rng);
     }
-    put += s.doubled ? 2 : 1; got += s.pay;
+    put += B.bets(s); got += s.pay;
   }
   return { back: got / put, perBet: (got - put) / n };
 };

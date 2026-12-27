@@ -49,6 +49,8 @@
 .how .ttable { justify-content: space-between; }
 
 /* De Schuif */
+.fell { position: absolute; translate: -50% -100%; white-space: nowrap; pointer-events: none; font: 800 22px/1.2 "Sora", sans-serif; color: var(--coin); text-shadow: 0 2px 10px #000, 0 0 3px #000; animation: fell 1.4s ease-out forwards; z-index: 2; } .fell.much { font-size: 40px; z-index: 3; } .fell.gone { font-size: 20px; color: var(--text); animation-duration: 1.8s; }
+@keyframes fell { 0% { opacity: 0; transform: translateY(14px) scale(.7); } 15% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-64px); } }
 /* The machine is a canvas. */ .schuif { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: none; } .in-schuif .amount { position: absolute; bottom: 4px; left: 50%; translate: -50% 0; pointer-events: none; text-shadow: 0 2px 12px #000; }
 
 /* The prizes next to the game: big pictures on a darker sheet (Gandalf, 27 Dec 2026: "bigger, clearer cards for contrast"). */

@@ -31,6 +31,14 @@ describe('card tables', () => {
     const B = R.blackjack; expect(B.total([1, 13])).toEqual({ n: 21, soft: true }); expect(B.total([1, 9, 5]).n).toBe(15); expect(B.natural([1, 5, 5])).toBe(false);
     expect(B.stand({ you: [10, 9], dealer: [13, 9], state: 'play' }, () => 0)).toMatchObject({ result: 'push', pay: 1 });
   });
+  it('Blackjack: a split is two hands with their own end, once, and aces get one card each', () => {
+    const B = R.blackjack, give = (...ranks) => () => (ranks.shift() - 0.5) / 13, s = { you: [8, 8], dealer: [10, 7], doubled: false, state: 'play' };
+    expect(B.canSplit(s)).toBe(true); expect(B.canSplit({ ...s, you: [13, 12] })).toBe(false);
+    let x = B.split(s, give(3, 10)); expect(x.hands.map((h) => h.you)).toEqual([[8, 3], [8, 10]]); expect(x.at).toBe(0); expect(B.canSplit(x)).toBe(false);
+    x = B.double(x, give(9)); expect(x.at).toBe(1); x = B.stand(x, give()); expect(x).toMatchObject({ state: 'done', pay: 6 }); expect(x.hands.map((h) => h.result)).toEqual(['win', 'win']); expect(B.bets(x)).toBe(3);
+    x = B.split(s, give(10, 5)); x = B.hit(x, give(10)); expect(x.at).toBe(1); x = B.hit(x, give(10)); expect(x.hands.map((h) => h.result)).toEqual(['bust', 'bust']); expect(x.dealer).toHaveLength(2); expect(x.pay).toBe(0);
+    x = B.split({ ...s, you: [1, 1] }, give(13, 6)); expect(x.state).toBe('done'); expect(x.hands.map((h) => [h.result, h.pay])).toEqual([['win', 2], ['push', 1]]);
+  });
   it('Higher or lower: an ace or king always pays a little, and no way of playing beats the odds', () => {
     const { step, chance, SURE } = R.hilo; expect(step(1, 1)).toBe(SURE); expect(step(13, -1)).toBe(SURE); expect(SURE).toBeGreaterThan(1);
     /* v[card] = the best you can make of a pot of 1 when that card lies there: stop, or guess on. */

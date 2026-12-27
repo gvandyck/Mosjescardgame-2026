@@ -1,4 +1,5 @@
-/* Blackjack against Jeffrey (The Silent Gambler). He stands on 17. Blackjack pays 3 to 2. You may double on your first two cards. */
+/* Blackjack against Jeffrey (The Silent Gambler). He stands on 17. Blackjack pays 3 to 2. You may double on your first two cards.
+   Two equal cards may be split, once: s.hands = [{ you, doubled, done, result, pay }], s.at = the one you play now. Aces get one card each, and 21 after a split pays as a win. */
 (function (G) {
   'use strict';
   const R = G.MGR, card = (rng) => R.ranks.draw(rng);
@@ -24,17 +25,37 @@
     return natural(s.you) || natural(s.dealer) ? settle(s) : s;
   }
   function stand(s, rng) {
+    if (s.hands) return playSplit(s, { done: true }, rng);
     const dealer = [...s.dealer];
     while (total(dealer).n < 17) dealer.push(card(rng));
     return settle({ ...s, dealer });
   }
   function hit(s, rng) {
+    if (s.hands) return playSplit(s, { you: [...s.hands[s.at].you, card(rng)] }, rng);
     const next = { ...s, you: [...s.you, card(rng)] }, n = total(next.you).n;
     return n > 21 ? settle(next) : n === 21 ? stand(next, rng) : next;
   }
   function double(s, rng) {
+    if (s.hands) return playSplit(s, { you: [...s.hands[s.at].you, card(rng)], doubled: true, done: true }, rng);
     const next = { ...s, you: [...s.you, card(rng)], doubled: true };
     return total(next.you).n > 21 ? settle(next) : stand(next, rng);
   }
-  R.blackjack = { total, natural, deal, hit, stand, double };
+  const canSplit = (s) => s.state === 'play' && !s.hands && s.you.length === 2 && s.you[0] === s.you[1];
+  function split(s, rng) {
+    const aces = s.you[0] === 1, hands = s.you.map((c) => ({ you: [c, card(rng)], doubled: false, done: aces }));
+    return onward({ ...s, hands, at: 0 }, rng);
+  }
+  const playSplit = (s, change, rng) => onward({ ...s, hands: s.hands.map((h, i) => (i === s.at ? { ...h, ...change } : h)) }, rng);
+  /* To the next hand that still plays; after the last one Jeffrey takes his cards, unless both hands are over 21. */
+  function onward(s, rng) {
+    const hands = s.hands.map((h) => (total(h.you).n >= 21 ? { ...h, done: true } : h)), at = hands.findIndex((h) => !h.done);
+    if (at >= 0) return { ...s, hands, at };
+    const dealer = [...s.dealer];
+    if (hands.some((h) => total(h.you).n <= 21)) while (total(dealer).n < 17) dealer.push(card(rng));
+    const d = total(dealer).n, ends = hands.map((h) => { const y = total(h.you).n, k = h.doubled ? 2 : 1, result = y > 21 ? 'bust' : d > 21 || y > d ? 'win' : y === d ? 'push' : 'lose'; return { ...h, result, pay: result === 'win' ? 2 * k : result === 'push' ? k : 0 }; });
+    return { ...s, dealer, hands: ends, at: -1, state: 'done', result: 'split', pay: ends[0].pay + ends[1].pay };
+  }
+  /* How many bets you put in. */
+  const bets = (s) => (s.hands || [s]).reduce((n, h) => n + (h.doubled ? 2 : 1), 0);
+  R.blackjack = { total, natural, deal, hit, stand, double, canSplit, split, bets };
 })(typeof window === 'undefined' ? globalThis : window);

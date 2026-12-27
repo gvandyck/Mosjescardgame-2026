@@ -71,10 +71,16 @@
       if (!c.pay(c.price)) { holding = false; c.redraw(); return; }
       last = now; S.play('drop'); R.drop(deck, aim, rng); c.redraw();
     }
+    /* What a thing paid, at the place where it fell. A card or big coin that slips off the side pays nothing, and says so. */
+    function label(b, won) {
+      if (!won && b.kind === 'coin') return;
+      const n = K.el('fell' + (!won ? ' gone' : b.kind === 'coin' ? '' : ' much'), won ? '+' + K.num(R.VALUE[b.kind] * c.price) : 'Off the side', 'b'), [px, py] = P(b.x, Math.min(b.y, R.D), 0), edge = won ? 60 : 80;
+      n.style.left = Math.max(edge, Math.min(w - edge, px)) + 'px'; n.style.top = py + 'px'; stage.append(n); setTimeout(() => n.remove(), won ? 1400 : 1800);
+    }
     function fell(list, t) {
       let got = 0;
       for (const f of list) {
-        falling.push({ ...f, t });
+        falling.push({ ...f, t }); label(f.body, f.won);
         if (!f.won) continue;
         got += R.VALUE[f.body.kind] * c.price;
         if (f.body.card) S.play('win', 2);
@@ -102,5 +108,5 @@
     frame = requestAnimationFrame(loop);
   }
   G.MG.add({ id: 'schuif', name: 'Schoevoe', line: 'Drop coins. Push coins and cards over the edge.', scene: 'coin', back: 'arcade', returns: 95, prizes, mount,
-    how: 'Point where your coin should land and tap, or hold to keep dropping. What falls off the front is yours. What slips off the sides near the edge is gone.' });
+    how: 'Point where your coin should land and tap, or hold to keep dropping. What falls off the front is yours. What slips off the sides near the edge is gone, cards too.' });
 })(window);

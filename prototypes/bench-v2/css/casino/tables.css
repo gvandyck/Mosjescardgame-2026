@@ -16,6 +16,7 @@
 .chips { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 14px 0 10px; border-radius: 14px; background: var(--coin); color: #2a1e05; font-size: 18px; text-shadow: none; animation: chip .3s cubic-bezier(.3,1.4,.5,1); } .chips .coin { filter: brightness(.86); } @keyframes chip { from { transform: scale(.5); opacity: 0; } }
 
 .in-blackjack { --cw: min((100dvh - 476px) / 2.8, 205px); } .ctable { position: relative; place-self: center; width: min(820px,100%); padding: 0 16px; display: grid; justify-items: center; gap: 4px; }
+.yours { width: 100%; display: flex; gap: 14px; justify-content: center; } .yours .side1 { transition: opacity .25s; } .yours .waits { opacity: .5; }
 .betspot { display: inline-flex; gap: 8px; } .betspot:empty { display: none; }
 
 /* Caribbean Stud: five cards each, what a raise pays on the right, your friends' cards small under their name. */
@@ -64,6 +65,7 @@
   .shoe { right: 14px; top: 1%; --sw: 54px; } .side1 { padding: 12px 10px 14px; border-radius: 22px; gap: 10px; } .chips { height: 36px; font-size: 16px; }
   .in-blackjack { --cw: min(27vw, 15.5dvh); } .who { font-size: 17px; } .dealer { width: 38px; height: 38px; } .mid .note { font-size: 18px; max-width: 58vw; text-align: center; }
   .in-stud { --cw: min(17.4vw, 15dvh); } .ctable.stud { padding: 0 8px; } .stud .seat { flex-basis: calc(var(--cw) + 5px); } .stud .side1 { padding: 10px 0 12px; } .stud .count { font-size: 15px; height: 36px; padding: 0 10px; } .stud .who { gap: 8px; flex-wrap: wrap; justify-content: center; } .stud .mid .note { max-width: 86vw; font-size: 17px; } .chips i { display: none; } .fhand { --cw: 21px; gap: 2px; padding: 3px 0 1px; } .fhand .pc { border-radius: 4px; } .fhand .pcf b { inset: 0; padding: 3px 0 0; min-width: 0; border-radius: 0; font-size: 11px; } .in-stud.together .ctable { padding-top: 78px; } .in-stud .chair .says { white-space: normal; }
+  .split .yours { gap: 6px; } .split .yours .side1 { padding-inline: 6px; } .split .yours .who { gap: 6px; font-size: 14px; flex-wrap: wrap; justify-content: center; } #side:has(.btn:nth-child(3)) { flex: 2.6; gap: 6px; } #side:has(.btn:nth-child(3)) .btn { padding: 0 6px; } .split .yours .hand { --cw: min(19vw, 15.5dvh); } .split .count { min-width: 40px; height: 34px; padding: 0 8px; font-size: 18px; } .split .chips { height: 32px; padding: 0 8px; font-size: 13px; }
   .in-hoger { --cw: min(44vw, 29dvh); } .hlrow { gap: 8px; } .guess { width: 25vw; height: 190px; border-radius: 22px; } .guess svg { width: 38px; height: 38px; } .guess b { font-size: 16px; } .guess span { font-size: 17px; } .trail { --cw: 32px; gap: 5px; height: 46px; } .trail .pcf b { font-size: 13px; } .potline .amount { font-size: 34px; }
   .in-punto { --cw: min(18vw, 15dvh); } .pbhands { gap: 12px; } .pbtable { padding: 0 12px; } .zone { height: 78px; border-radius: 18px; } .zone b { font-size: 17px; } .dot1 { width: 20px; height: 20px; font-size: 10px; } .road { gap: 3px; }
   .pointer { scale: .7; top: -2px; } .rtable { padding: var(--wheel) 8px 0; } .rtable .amount { font-size: 28px; height: 36px; }
