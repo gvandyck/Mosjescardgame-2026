@@ -1143,6 +1143,37 @@ service cloud.firestore {
     }
     // ===== END FRIEND MATCHES =====
 
+    // ===== OBBYCASINO: DIKKE SP*N TOGETHER (27 Dec 2026) =====
+    // js/app/casino/table.js: one shared table. Friends' honour: every phone pays out its own chips, and the phone that turns the
+    // wheel picks the pocket. The rules hold the frame: you write only your own seat, for the round that is open, stamped by the
+    // database, and a round is turned once, with the seats as they are at that moment (last), by somebody at the table who is ready, at most once every 5 seconds.
+    function tableSeat(s, n) {
+      return s is map && s.keys().hasOnly(['name', 'pic', 'bets', 'n', 'ready', 'readyAt', 'at']) && s.keys().hasAll(['name', 'bets', 'n', 'ready', 'at'])
+        && s.name is string && s.name.size() >= 1 && s.name.size() <= 20 && s.get('pic', '') is string && s.get('pic', '').size() <= 60
+        && s.bets is map && s.bets.size() <= 28 && s.n == n && s.ready is bool
+        && (s.get('readyAt', null) == null || (s.readyAt is timestamp && s.readyAt <= request.time)) && s.at == request.time;
+    }
+    function newTable(d) {
+      return d.keys().hasOnly(['v', 'n', 'at', 'by', 'spunAt', 'last', 'seats']) && d.v == 1 && d.last == {} && d.n == 0 && d.at == -1 && d.by == request.auth.uid
+        && d.spunAt == request.time && d.seats.keys().hasOnly([request.auth.uid]) && tableSeat(d.seats[request.auth.uid], 0);
+    }
+    function takesSeat(d) {
+      return changed().hasOnly(['seats']) && d.seats is map && d.seats.size() <= 60
+        && d.seats.diff(resource.data.seats).affectedKeys().hasOnly([request.auth.uid])
+        && (!(request.auth.uid in d.seats) || tableSeat(d.seats[request.auth.uid], resource.data.n));
+    }
+    function turnsWheel(d) {
+      return changed().hasOnly(['n', 'at', 'by', 'spunAt', 'last']) && d.last == resource.data.seats && d.n == resource.data.n + 1 && d.at is int && d.at >= 0 && d.at < 25
+        && d.by == request.auth.uid && d.spunAt == request.time && request.time > resource.data.spunAt + duration.value(5, 's')
+        && request.auth.uid in resource.data.seats && resource.data.seats[request.auth.uid].ready == true && resource.data.seats[request.auth.uid].n == resource.data.n;
+    }
+    match /benchTables/{id} {
+      allow get: if signedIn() && id == 'spin';
+      allow create: if signedIn() && id == 'spin' && newTable(request.resource.data);
+      allow update: if signedIn() && id == 'spin' && (takesSeat(request.resource.data) || turnsWheel(request.resource.data));
+    }
+    // ===== END OBBYCASINO =====
+
     match /{document=**} { allow read, write: if false; }   // everything else is closed
   }
 }

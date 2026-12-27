@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ObbyCasino</title>
+<!-- The ObbyCasino games, in a frame of the game (js/app/casino/casino.js). -->
+<meta http-equiv="Content-Security-Policy" content="script-src-attr 'none'; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="css/casino-fonts.css">
+<link rel="stylesheet" href="css/casino/base.css">
+<link rel="stylesheet" href="css/casino/games.css">
+<link rel="stylesheet" href="css/casino/tables.css">
+</head>
+<body>
+<div id="back" aria-hidden="true"></div>
+<header>
+  <button id="home" class="round" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="title">ObbyCasino</h1>
+  <button id="info" class="round" aria-label="How it works"><svg viewBox="0 0 24 24"><path d="M12 11v6M12 7v.01"/></svg></button>
+  <button id="sound" class="round" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M5 10v4h3l4 4V6l-4 4z"/><path class="on" d="M16 9.5a4 4 0 010 5M18.5 7a8 8 0 010 10"/><path class="off" d="M16 10l4 4M20 10l-4 4"/></svg></button>
+  <div id="wallet" title="Your coins"><svg class="coin" viewBox="2 2 20 20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#ffd36e"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#0d0b14" stroke-width="1.6" opacity=".35"/></svg><b id="coins"></b></div>
+</header>
+<main id="stage"></main>
+<footer>
+  <div id="price"><button id="less" class="round" aria-label="Lower price"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><b id="price-n"></b><button id="more" class="round" aria-label="Higher price"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>
+  <div id="side" hidden></div>
+  <button id="go" class="btn main l"></button>
+</footer>
+<div id="over" aria-live="polite"></div>
+<div id="pops"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
+<script src="js/casino/ui/wallet.js"></script>
+<script src="js/casino/rules/pick.js"></script><script src="js/casino/rules/reels.js"></script>
+<script src="js/casino/rules/bout.js"></script><script src="js/casino/rules/tumble.js"></script><script src="js/casino/rules/pusher.js"></script>
+<script src="js/casino/rules/ranks.js"></script><script src="js/casino/rules/roulette.js"></script><script src="js/casino/rules/blackjack.js"></script><script src="js/casino/rules/hilo.js"></script><script src="js/casino/rules/punto.js"></script>
+<script src="js/casino/ui/sound.js"></script><script src="js/casino/ui/kit.js"></script><script src="js/casino/ui/rain.js"></script><script src="js/casino/ui/shell.js"></script>
+<script src="js/casino/ui/reels.js"></script><script src="js/casino/ui/bout.js"></script><script src="js/casino/ui/tumble.js"></script><script src="js/casino/ui/chips.js"></script><script src="js/casino/ui/pcard.js"></script><script src="js/casino/ui/wheel-art.js"></script><script src="js/casino/ui/coin-art.js"></script><script src="js/casino/ui/cabinet.js"></script><script src="js/casino/ui/seats.js"></script><script src="js/casino/ui/roulette.js"></script><script src="js/casino/ui/blackjack.js"></script><script src="js/casino/ui/hilo.js"></script><script src="js/casino/ui/punto.js"></script><script src="js/casino/ui/pusher.js"></script>
+<script>MG.start();</script>
+</body>
+</html>

@@ -12,7 +12,7 @@
     { label: 'Market', href: '#market', routes: ['market', 'market-card', 'market-trades', 'market-history', 'market-swap', 'swap-pick', 'trader', 'trader-pick', 'trader-sign'] }
   ];
   const HOUR = 3600000;
-  const NO_NAV = ['game', 'login', 'starter'];
+  const NO_NAV = ['game', 'login', 'starter'];   // and the casino, a page of its own
 
   /* Unopened packs: a gold count on Shop, in both menus (Gandalf, 14 Dec 2026: Home keeps only the play buttons). */
   function packs() {
@@ -95,7 +95,7 @@
     const doc = global.document;
     let host = doc.getElementById('app-nav');
     if (!host) { host = doc.createElement('div'); host.id = 'app-nav'; doc.body.appendChild(host); }
-    const want = !!(def && def.needsPlayer && !def.game && NO_NAV.indexOf(route) < 0 && OWN.indexOf(route) < 0);
+    const want = !!(def && def.needsPlayer && !def.game && NO_NAV.indexOf(route) < 0 && route.indexOf('casino') !== 0 && OWN.indexOf(route) < 0);
     const desk = !!(want && wide && wide.matches && global.MosjesTopBar);
     host.innerHTML = !want ? '' : desk ? global.MosjesTopBar.html(route) : html(route, 'app-nav');
     /* Desktop: before the page, so it can stick to the top. Phone: at the end, where it always was. */

@@ -34,6 +34,7 @@ test('a finger does not tilt the showcase slab (phone swipes the page)', async (
   await page.goto(URL);
   await page.evaluate(() => { window.MosjesSave.reset(); window.MosjesSave.create('Gandalf'); window.MosjesCollection.giveStarter('sterke-jongens'); });
   await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.slabs = [{ id: 's2', cardId: 'kannetje-melk', grade: 10, at: 2 }]; }));
+  await page.evaluate(() => localStorage.setItem('mosjes.bench.obbyMet.' + MosjesSave.current().id, '1'));   // Daggoe's first "Hey, pssst..." would lie over the slab
   await page.goto(URL + '#dashboard'); await page.reload();
   const slab = page.locator('#screen .hm-show .holo-3d').first();
   await expect(slab).toBeVisible();

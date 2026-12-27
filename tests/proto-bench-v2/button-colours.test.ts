@@ -12,6 +12,7 @@ const OWNERS = new Set(['mosjes-ui.css', 'theme-light.css']);
 function walk(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
     const p = path.join(dir, d.name);
+    if (p === path.join(CSS, 'casino')) return [];   // the ObbyCasino is a page of its own (casino.html) with its own glass buttons
     return d.isDirectory() ? walk(p) : d.name.endsWith('.css') ? [p] : [];
   });
 }
@@ -58,6 +59,10 @@ const isButton = (sel: string) => splitTop(sel, /,/).some((one) => {
 });
 /* Not a button colour but a meaning, on purpose (keep this list short, and say why). */
 const ALLOW = [
+  'screens/casino.css | .obby-talk button | background',                  // Daggoe Van Obby's white speech bubble: dark on white, not a page button
+  'screens/casino.css | .obby-talk button | color',
+  'screens/casino.css | .obby-talk .obby-yes | background',
+  'screens/casino.css | .obby-talk .obby-yes | color',
   'screens/deck.css | .cond-copies .chip.in-deck | box-shadow',            // mint ring = this copy is in your deck (a marker, not the button)
   'screens/slabs.css | .seal-panel .chip.in-deck:not(.on) | background',
   'screens/deck.css | .cond-copies .chip.in-deck:not(.on) | background',   // the same mint fill on the deck screen, no outline (19 Dec)   // the same "in your deck" marker as a mint fill (Gandalf, 17 Dec)

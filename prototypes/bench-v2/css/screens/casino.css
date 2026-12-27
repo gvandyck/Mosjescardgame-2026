@@ -1,0 +1,28 @@
+/* The Underground ObbyCasino in the game (js/app/casino/): the frame with the games, and Daggoe Van Obby at the bottom of Home. */
+#casino { position: fixed; inset: 0; z-index: 30; width: 100%; height: 100%; border: 0; background: #08060e; color-scheme: normal; } #casino[hidden] { display: none; }
+.casino-h { position: absolute; opacity: 0; pointer-events: none; }
+body.in-casino { overflow: hidden; }
+
+.obby { --dog: min(270px, 40vw); position: fixed; z-index: 20; right: 28px; bottom: 0; pointer-events: none; }
+.obby-hole { width: calc(var(--dog) * 1.1); height: calc(var(--dog) * 1.12); overflow: hidden; display: grid; place-items: end center; }
+.obby-dog { width: var(--dog); height: var(--dog); padding: 0; border: 0; background: url(../../img/casino/daggoe.webp) 50% 100%/contain no-repeat; cursor: pointer; transform: translateY(104%) rotate(4deg); transform-origin: 50% 100%; transition: transform .5s cubic-bezier(.3,1.35,.5,1); pointer-events: none; }
+.obby[data-pose=ears] .obby-dog { transform: translateY(72%) rotate(4deg); pointer-events: auto; } .obby[data-pose=up] .obby-dog { transform: translateY(2%); pointer-events: auto; animation: obby-nudge .5s ease-in-out .1s 2; }
+@media (hover: hover) { .obby[data-pose=ears] .obby-dog:hover { transform: translateY(52%) rotate(-2deg); } }
+.obby-dog:focus-visible { outline: none; filter: drop-shadow(0 0 14px rgba(255,255,255,.7)); }
+@keyframes obby-nudge { 50% { transform: translateY(2%) rotate(-5deg); } }
+.obby-talk { position: absolute; right: calc(var(--dog) * .98); bottom: calc(var(--dog) * .55); width: 340px; padding: 22px; display: grid; gap: 16px; border-radius: 26px 26px 6px 26px; background: #f6f4fb; color: #0d0b14; box-shadow: 0 18px 50px rgba(0,0,0,.5); opacity: 0; transform: translateY(14px) scale(.94); transform-origin: 100% 100%; transition: opacity .25s, transform .25s cubic-bezier(.3,1.3,.5,1); }
+.obby-talk.on { opacity: 1; transform: none; pointer-events: auto; } .obby-talk p { margin: 0; font: 700 22px/1.25 "Sora", sans-serif; text-wrap: balance; color: inherit; }
+.obby-talk div { display: flex; gap: 10px; } .obby-talk div[hidden] { display: none; }
+.obby-talk button { min-height: 48px; padding: 0 18px; border: 0; border-radius: 16px; background: rgba(13,11,20,.1); color: #0d0b14; font: 600 15px/1 "DM Sans", sans-serif; cursor: pointer; } .obby-talk .obby-yes { flex: 1; background: #0d0b14; color: #f6f4fb; }
+
+.obby-under { position: fixed; inset: 0; z-index: 35; background: #08060e; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; transition: opacity .4s; } .obby-under.in { opacity: 0; pointer-events: none; }
+.obby-under small { font: 700 clamp(18px,2.4vw,40px)/1 "Sora", sans-serif; color: #ff7ab8; text-shadow: 0 0 26px rgba(255,95,168,.75); } .obby-under b { font: 800 clamp(48px,9vw,168px)/1 "Sora", sans-serif; letter-spacing: -.04em; color: #ffe3a1; text-shadow: 0 0 60px rgba(255,190,80,.55); }
+.obby-under > * { opacity: .08; } .obby-under.lit > * { opacity: 1; animation: obby-neon .4s steps(1); } .obby-under.first.lit > * { animation-duration: .75s; }
+@keyframes obby-neon { 0% { opacity: .08; } 14% { opacity: 1; } 22% { opacity: .15; } 40% { opacity: 1; } 52% { opacity: .3; } 62% { opacity: 1; } }
+
+@media (max-width: 1099px) {
+  .obby { --dog: 168px; right: 6px; bottom: calc(62px + env(safe-area-inset-bottom)); }   /* on top of the menu along the bottom */
+  .obby-talk { position: fixed; left: 16px; right: 16px; width: auto; bottom: calc(62px + 150px + env(safe-area-inset-bottom)); padding: 18px; border-radius: 22px 22px 6px 22px; } .obby-talk p { font-size: 19px; }
+}
+[data-anim=off] .obby-dog, [data-anim=off] .obby-talk { transition: none; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .obby-dog, .obby-talk { transition: none; animation: none !important; } .obby-under > * { animation: none !important; } }

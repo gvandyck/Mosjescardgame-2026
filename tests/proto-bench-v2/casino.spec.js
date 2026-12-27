@@ -1,0 +1,42 @@
+// The Underground ObbyCasino in the game: Daggoe on Home, the way down, your real coins, and back.
+import { test, expect } from '@playwright/test';
+const URL = '/prototypes/bench-v2/index.html?local';
+async function start(page) {
+  page.errors = []; page.on('pageerror', (e) => page.errors.push(e.message));
+  await page.goto(URL); await page.evaluate(() => { MosjesSave.reset(); localStorage.clear(); MosjesSave.create('Speler'); MosjesCollection.giveStarter('sterke-jongens'); });
+  await page.goto(URL + '#dashboard'); await page.reload();
+}
+const inside = (page) => page.frameLocator('#casino');
+for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['phone', { width: 390, height: 844 }]]) {
+  test.describe(name, () => {
+    test.use({ viewport });
+    test('Daggoe offers it once, then his ears are the way in', async ({ page }) => {
+      await start(page);
+      await expect(page.locator('.obby-talk p')).toHaveText('Wanna earn some quick cash?!');
+      await page.locator('.obby-no').click(); await expect(page.locator('.obby')).toHaveAttribute('data-pose', 'ears');
+      await page.reload(); await expect(page.locator('.obby')).toHaveAttribute('data-pose', 'ears');
+      const dog = await page.locator('.obby-hole').boundingBox(); await page.mouse.click(dog.x + dog.width / 2, dog.y + dog.height - 20);
+      await expect(page).toHaveURL(/#casino$/); await expect(inside(page).locator('.tile')).toHaveCount(8); await expect(page.locator('.obby')).toHaveCount(0);
+      await inside(page).locator('#home').click(); await expect(page).toHaveURL(/#dashboard$/); await expect(page.locator('#casino')).toBeHidden(); expect(page.errors).toEqual([]);
+    });
+    test('you play with your own coins, and the save has them', async ({ page }) => {
+      await start(page); await page.evaluate(() => Shell.go('casino/roulette'));
+      const f = inside(page), was = await page.evaluate(() => MosjesSave.me().coins); await expect(f.locator('#coins')).toHaveText(String(was));
+      for (const t of ['physical', 'digital', 'creative']) await f.locator('.kind.' + t).click();                 // 60 down: 60 back, or Te Hard Gaan
+      await f.locator('#go').click(); await expect(f.locator('#coins')).toHaveText(String(was - 60));
+      await expect(f.locator('#go')).toContainText('Spin 60', { timeout: 20000 });
+      await f.locator('#home').click(); await expect(page).toHaveURL(/#casino$/); await f.locator('#home').click(); await expect(page.locator('#casino')).toBeHidden();
+      const now = await page.evaluate(() => [MosjesSave.me().coins, MosjesLedger.sum(MosjesSave.me().ledger, 1).by.casino || 0]);
+      expect(now[0] - was).toBe(now[1]); expect([0, -60]).toContain(now[1]); expect(page.errors).toEqual([]);
+    });
+    test('a pot you could take is yours when the page closes', async ({ page }) => {
+      await start(page); await page.evaluate(() => Shell.go('casino/hoger')); const f = inside(page), was = await page.evaluate(() => MosjesSave.me().coins);
+      await f.locator('#go').click(); await expect(f.locator('.guess:not(:disabled)').first()).toBeVisible(); await page.reload();
+      await page.waitForFunction(() => window.MosjesSave && MosjesSave.me()); expect(await page.evaluate(() => MosjesSave.me().coins)).toBe(was);
+    });
+  });
+}
+test('without a login the shared table says so and you play on alone', async ({ page }) => {
+  await start(page); await page.evaluate(() => Shell.go('casino/roulette')); await inside(page).locator('.btn.mode').click();
+  await expect(inside(page).locator('.amount')).toHaveText('Sign in to play together'); await expect(inside(page).locator('.chair')).toHaveCount(0);
+});
