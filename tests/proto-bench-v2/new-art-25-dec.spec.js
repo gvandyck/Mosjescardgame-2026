@@ -1,4 +1,4 @@
-// Bench v2: the pictures Gandalf picked on 25 Dec 2026, in the real game: hand, pop-up, on a Mosje (tools) and as the Place.
+// Bench v2: the pictures Gandalf picked on 25 Dec 2026 (and the drieluik of 27 Dec: Dikke Jonko, Affoe, Straffoe), in the real game: hand, pop-up, on a Mosje (tools) and as the Place.
 // SHOT_DIR=<folder> saves screenshots for a look by eye.
 // Run: BENCH_PORT=5538 npx playwright test -c tests/proto-bench-v2/playwright.config.cjs new-art-25-dec
 import { test, expect } from '@playwright/test';
@@ -16,7 +16,9 @@ const PICKED = {
   'yoke-pedals': 'Yoke and Pedals.webp',
   'jantje-jantje': 'Jantje Jantje Whisper.webp',
   'slecht-gezet': 'Slecht Gezet.webp',
-  'straffoe': 'Straffoe.webp',
+  'dikke-jonko': 'Dikke Jonko Drieluik.webp',
+  'affoe': 'Affoe Drieluik.webp',
+  'straffoe': 'Straffoe Drieluik.webp',
   'jammertje-gepakt': 'Jammertje Gepakt.webp',
   'perron': 'Perron Club.webp',
   'ronnies-kitchen': 'Ronnies Kitchen Chef.webp'
