@@ -357,23 +357,14 @@ for (const [name, viewport, mobile] of [['phone', { width: 390, height: 844 }, t
   });
 }
 
-test('27 Dec: Wastum gets 100000 once, also with an account from after 6 Dec; nobody else does, and no new Wastum', async ({ page }) => {
+test('27 Dec: Wastum gets 100000 and 50000 once, also with an account from after 6 Dec; nobody else does, and no new Wastum', async ({ page }) => {
   await page.goto(URL);
   const r = await page.evaluate(() => {
-    const G = window.MosjesGifts, id = 'wastum-100000-27dec', has = (p) => G.apply(p).some((g) => g.id === id);
+    const G = window.MosjesGifts, ids = ['wastum-100000-27dec', 'wastum-50000-27dec'], has = (p) => G.apply(p).some((g) => ids.includes(g.id));
     const me = { name: 'Wastum', coins: 60, createdAt: Date.UTC(2026, 11, 20), stats: { gifts: { 'signature-26dec': 1 } } };
     const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
-    return { got, again, coins: me.coins, others: ['Gandalf', 'Coert', 'Jeffrey'].map((name) => has({ name, coins: 0 })), late: has({ name: 'Wastum', coins: 0, createdAt: Date.UTC(2026, 11, 28) }) };
+    const half = { name: 'Wastum', coins: 0, createdAt: Date.UTC(2026, 11, 20), stats: { gifts: { 'signature-26dec': 1, 'wastum-100000-27dec': 1 } } }; G.apply(half);
+    return { got, again, coins: me.coins, half: half.coins, others: ['Gandalf', 'Coert', 'Jeffrey', 'Chris'].map((name) => has({ name, coins: 0 })), late: has({ name: 'Wastum', coins: 0, createdAt: Date.UTC(2026, 11, 28) }) };
   });
-  expect(r).toEqual({ got: ['wastum-100000-27dec'], again: 0, coins: 100060, others: [false, false, false], late: false });
-});
-test('27 Dec: Chris gets 50000 once, also with an account from after 6 Dec; nobody else does, and no new Chris', async ({ page }) => {
-  await page.goto(URL);
-  const r = await page.evaluate(() => {
-    const G = window.MosjesGifts, id = 'chris-50000-27dec', has = (p) => G.apply(p).some((g) => g.id === id);
-    const me = { name: 'Chris', coins: 60, createdAt: Date.UTC(2026, 11, 20), stats: { gifts: { 'signature-26dec': 1 } } };
-    const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
-    return { got, again, coins: me.coins, others: ['Gandalf', 'Coert', 'Jeffrey'].map((name) => has({ name, coins: 0 })), late: has({ name: 'Chris', coins: 0, createdAt: Date.UTC(2026, 11, 28) }) };
-  });
-  expect(r).toEqual({ got: ['chris-50000-27dec'], again: 0, coins: 50060, others: [false, false, false], late: false });
+  expect(r).toEqual({ got: ['wastum-100000-27dec', 'wastum-50000-27dec'], again: 0, coins: 150060, half: 50000, others: [false, false, false, false], late: false });
 });
