@@ -192,3 +192,21 @@ test('without admin there is no button, the address goes to the Shop and no key 
   await page.waitForTimeout(1200);
   expect(await me(page)).toEqual(before);
 });
+
+/* Gandalf, 27 Dec 2026: "i cant open more cards while i have like 2k left". His unopened packs of another booster kept every
+   free place, so the opener would not buy. It opens what it buys at once: only the real room counts. */
+test('unopened packs of another booster do not stop it while there is room', async ({ page }) => {
+  await shop(page, true, { packs: { frosty: 40 } });
+  await finish(page, null);
+  await page.evaluate(() => { const S = window.MosjesStore; S.saveMax = S.saveSize() + 30 * 5 * 150 + 100; });   // room for 30 packs, 40 wait
+  await open(page);
+  await expect(page.locator('.ao-panel [data-pack=frosty]')).toHaveText('Frosty ×40');   // which booster the Shop count is about
+  await expect(page.locator('.ao-panel [data-pack=obby-crew]')).toHaveText('Eclipse');
+  await expect(button(page)).toBeEnabled();
+  await button(page).click();
+  await expect(why(page)).toHaveText('Save almost full: sell some cards', { timeout: 25000 });
+  const m = await me(page);
+  expect(m.opened).toBeGreaterThanOrEqual(15);   // a card you never had takes a little extra room
+  expect(m.packs).toEqual({ frosty: 40 });   // still there, nothing half bought
+  expect(await page.evaluate(() => window.MosjesStore.saveSize() - window.MosjesStore.saveMax)).toBeLessThan(4000);   // the same bookkeeping as above
+});

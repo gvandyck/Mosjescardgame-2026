@@ -45,7 +45,7 @@ for (const [w, h] of SIZES) {
         await go(page, '#' + screen);
         await expect(page.locator('body')).toHaveAttribute('data-route', screen);
         const line = page.locator(where + ' .card-room'), c = await page.evaluate(() => window.MosjesStore.cards());
-        await expect(line).toHaveText(num(n) + ' / ' + num(c.max) + ' total cards');
+        await expect(line).toHaveText(num(n) + ' / ' + num(c.max) + ' total cards' + (c.near ? ' + 10 in unopened packs' : ''));
         await expect(page.locator('.mk-banner.space')).toHaveCount(c.near ? 1 : 0);
         if (name === 'nearly') await expect(page.locator('.mk-banner.space b')).toHaveText('Room for 135 more cards');   // 2 packs wait
         if (name === 'nearly') await expect(page.locator('.mk-banner.space span')).toContainText('Plus your unopened packs.');
@@ -68,6 +68,24 @@ test('unopened packs that need the last space say so', async ({ page }) => {
   await go(page, '#collection');
   await expect(page.locator('.mk-banner.space.full b')).toHaveText('Your unopened packs need the last space');
 });
+
+/* Gandalf, 27 Dec 2026: the counter read 3,924 / 6,210 while the Shop said full. The packs that keep the difference are named. */
+for (const [w, h] of SIZES) {
+  test('the counter and the Shop name the cards in your unopened packs at ' + w, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await player(page, 3924, 2286, { 'obby-crew': 450 });
+    for (const [screen, where] of [['collection', '.coll-counts'], ['store', '.shop-side']]) {
+      await go(page, '#' + screen);
+      await expect(page.locator(where + ' .card-room')).toHaveText('3,924 / 6,210 total cards + 2,250 in unopened packs');
+      await tidy(page, '.card-room, .mk-banner.space, .coll-counts .count');
+      await page.waitForTimeout(400);
+      await shot(page, screen + '-waiting-' + w);
+    }
+    expect(await page.evaluate(() => window.MosjesStore.buy('obby-crew', 8).error)).toBe('Your save only has room for 7 more.');
+    await page.evaluate(() => window.MosjesSave.changeMe((p) => { p.packs['obby-crew'] = 460; }));
+    expect(await page.evaluate(() => window.MosjesStore.buy('obby-crew', 1).error)).toBe('Your unopened packs need the last space: sell some cards');
+  });
+}
 
 test('tapping the bar: Sell bulk in the Collection, the Collection from the Shop; selling clears it', async ({ page }) => {
   await player(page, 1500, 20);

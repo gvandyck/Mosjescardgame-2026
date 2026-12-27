@@ -56,7 +56,7 @@
   }
 
   function draw() {
-    const chips = boosters().map((p) => '<button type="button" class="chip" data-pack="' + esc(p.id) + '">' + esc(p.name.replace(' Booster', '')) + '</button>').join('');
+    const chips = boosters().map((p) => '<button type="button" class="chip" data-pack="' + esc(p.id) + '">' + esc(p.name.replace(' Booster', '')) + '<span class="ao-have"></span></button>').join('');
     const foils = Foils.LIST.map((f) => '<button type="button" class="chip" data-foil="' + f + '">' + esc(global.MosjesCopies.NAMES[f]) + '</button>').join('');
     root.innerHTML = '<div class="shell-page ao-page">' + head() +
       '<section class="glass ao-panel"><div class="pick" role="group" aria-label="Which booster">' + chips + '</div>' +
@@ -69,7 +69,7 @@
   function stuck() {
     const me = Save.me(), pk = Store.pack(pick);
     if (Save.mode === 'cloud' && Save.cloud.failed()) return 'unsaved';
-    if (!(me.packs[pk.id] ? Store.room(pk) : Store.buyRoom(pk))) return 'full';
+    if (!Store.room(pk)) return 'full';
     return me.packs[pk.id] || Store.maxBuy(pk, me.coins) ? '' : 'coins';
   }
   /* Before the first pack: what a tap on Start uses and costs. After that: what this visit has done. */
@@ -87,6 +87,8 @@
     root.querySelectorAll('[data-pack]').forEach((c) => {
       const on = c.dataset.pack === pick;
       c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); c.disabled = run.on;
+      const have = Save.me().packs[c.dataset.pack] || 0;   // your unopened ones: the Shop count, per booster (Gandalf, 27 Dec 2026)
+      c.querySelector('.ao-have').textContent = have ? ' ×' + have : '';
     });
     root.querySelectorAll('[data-foil]').forEach((c) => {   // also while it runs: the next pack goes by the new pick
       const on = Foils.has(c.dataset.foil);
