@@ -76,6 +76,6 @@
     }
     drawBets();
   }
-  G.MG.add({ id: 'roulette', table: true, name: 'Roulette', line: '24 Mosjes on a big wheel. Pick one, or a whole type.', scene: 'boel', back: 'boel', returns: 96, prizes, mount,
+  G.MG.add({ id: 'roulette', table: true, name: 'Dikke Sp*n', line: '24 Mosjes on a big wheel. Pick one, or a whole type.', scene: 'boel', back: 'boel', returns: 96, prizes, mount,
     how: 'Every click puts down one chip. Right click takes it off. The wheel stops on one of 24 Mosjes, or on Te Hard Gaan, where only a chip on it wins.' });
 })(window);
