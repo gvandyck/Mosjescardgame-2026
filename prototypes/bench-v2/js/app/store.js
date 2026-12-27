@@ -13,6 +13,7 @@
   const SAVE_MAX = 900000;    // bytes
   const CARD_BYTES = 150;     // one card copy in the save, rounded up
   const FULL = 'Save almost full: sell some cards';
+  const PACKS_FULL = 'Your unopened packs need the last space: sell some cards';   // there is space, but your own packs keep it
   const NEAR = 300;           // fewer free places than this: the card counter warns (js/app/card-room.js)
   /* The cards still inside your unopened packs. */
   const waiting = (me, pk) => Object.entries(me.packs || {}).reduce((n, [id, k]) => n + k * ((Store.pack(id) || pk).slots.length), 0);
@@ -79,7 +80,8 @@
     },
     /* The card counter (Gandalf, 16 Dec 2026: "999/1200 so users know how many they can add before needing to sell").
        { owned: every card you have (loose, slabs, at the grader), max: the most that fit, open: free places for opening,
-         left: free places for buying (your unopened packs need theirs), near, full: no booster can be bought }.
+         left: free places for buying (your unopened packs need theirs), waiting: the cards in those packs, near,
+         full: no booster can be bought }.
        Same sum as room() and buyRoom(), so it is full exactly when the Shop says so. max is rounded down to a hundred to stay
        calm, and exact once it is near. Writing out a big save is slow, so the answer is kept until the save changes. */
     cards() {
@@ -92,20 +94,21 @@
       const fits = Math.floor((Store.saveMax - Store.saveSize()) / CARD_BYTES);
       const usable = (n) => (n < booster ? 0 : n);   // a last bit of space no booster fits in is no space
       const open = usable(fits), left = usable(fits - waiting(me, small)), near = left < NEAR;
-      const value = { owned, open, left, near, full: !left, max: near ? owned + open : Math.floor((owned + open) / 100) * 100 };
+      const value = { owned, open, left, waiting: waiting(me, small), near, full: !left, max: near ? owned + open : Math.floor((owned + open) / 100) * 100 };
       counted = { key, value };
       return value;
     },
 
-    /* Buy n packs (1 to MAX_BUY) in one go: one coin ledger entry. Returns { ok } or { error }. */
-    buy(packId, n) {
+    /* Buy n packs (1 to MAX_BUY) in one go: one coin ledger entry. Returns { ok } or { error }. openNow: they are opened in the
+       same step (auto-run.js), so your other unopened packs don't keep their room free (Gandalf, 27 Dec 2026). */
+    buy(packId, n, openNow) {
       const pk = Store.pack(packId), me = Save.me();
       if (!pk || pk.free || !me) return { error: 'That pack isn’t for sale.' };
       if (!Number.isInteger(n) || n < 1 || n > MAX_BUY) return { error: 'You can buy 1 to ' + MAX_BUY + ' packs at a time.' };
       const cost = Store.price(pk, n);
       if (me.coins < cost) return { error: 'You need ' + (cost - me.coins) + ' more coins. Win games to earn coins.' };
-      const fits = Store.buyRoom(pk);
-      if (n > fits) return { error: fits ? 'Your save only has room for ' + fits + ' more.' : FULL };
+      const fits = openNow ? Store.room(pk) : Store.buyRoom(pk);
+      if (n > fits) return { error: fits ? 'Your save only has room for ' + fits + ' more.' : Store.room(pk) ? PACKS_FULL : FULL };
       let paid = false;
       Save.changeMe((p) => { if ((paid = global.MosjesLedger.change(p, -cost, 'pack'))) p.packs[packId] = (p.packs[packId] || 0) + n; });
       if (paid && global.MosjesPot) global.MosjesPot.add(cost);   // a share of every bought pack grows the Daily spin's jackpot

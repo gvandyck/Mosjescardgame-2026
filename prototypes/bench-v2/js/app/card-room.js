@@ -7,9 +7,12 @@
   const num = (n) => n.toLocaleString('en-GB');
   const cards = () => global.MosjesStore.cards();
 
+  /* Nearly full: the cards in your unopened packs need places too, so say how many (Gandalf, 27 Dec 2026). */
+  const packs = (c) => (c.near && c.waiting ? ' <span>+ ' + num(c.waiting) + ' in unopened packs</span>' : '');
+
   function line() {
     const c = cards();
-    return c ? '<p class="card-room' + (c.near ? ' near' : '') + '"><b>' + num(c.owned) + ' / ' + num(c.max) + '</b> <span>total cards</span></p>' : '';
+    return c ? '<p class="card-room' + (c.near ? ' near' : '') + '"><b>' + num(c.owned) + ' / ' + num(c.max) + '</b> <span>total cards</span>' + packs(c) + '</p>' : '';
   }
   function text(c) {
     if (!c.full) return 'Room for ' + num(c.left) + ' more cards';

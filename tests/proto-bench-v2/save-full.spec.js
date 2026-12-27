@@ -24,7 +24,7 @@ test('you cannot buy more packs than the save has room for', async ({ page }) =>
   expect((await buy(page, 6)).error).toBe('Your save only has room for 5 more.');
   expect(await me(page)).toEqual({ coins: 5000, packs: 2 });
   expect((await buy(page, 5)).ok).toBe(true);
-  expect((await buy(page, 1)).error).toBe(FULL);
+  expect((await buy(page, 1)).error).toBe('Your unopened packs need the last space: sell some cards');
   expect(await me(page)).toEqual({ coins: 3750, packs: 7 });
 });
 

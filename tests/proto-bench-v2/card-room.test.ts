@@ -53,7 +53,7 @@ describe('the card counter', () => {
     expect(Store.cards().full).toBe(false);
     expect(Store.buy('obby-crew', 2).ok).toBe(true);
     expect(Store.cards().full).toBe(true);
-    expect(Store.buy('obby-crew', 1).error).toBe(Store.FULL);
+    expect(Store.buy('obby-crew', 1).error).toBe('Your unopened packs need the last space: sell some cards');
     expect(Store.cards().open).toBeGreaterThan(0);   // the two packs themselves still fit
     expect(Store.open('obby-crew')).not.toBe(null);
   });
