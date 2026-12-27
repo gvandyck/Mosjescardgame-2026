@@ -1,5 +1,5 @@
 /* Mini games: the page around the games. The lobby, the top bar with your coins, the bottom bar with the price and the big button,
-   the pop-ups. A game is { id, name, line, scene, back, verb, returns, mount(stage, ctx), prizes(price) } in MG.games. */
+   the pop-ups. A game is { id, name, line, scene, at (which part of the tile's picture must show), back, verb, returns, mount(stage, ctx), prizes(price) } in MG.games. */
 (function (G) {
   'use strict';
   const K = G.MGKit, W = G.MGWallet, S = G.MGSound, $ = (id) => document.getElementById(id);
@@ -118,7 +118,7 @@
   function lobby(stage) {
     const row = K.el('lobby'), rows = [K.el('shelf'), K.el('shelf')]; row.append(...rows);
     [...MG.games].sort((a, b) => FRONT.indexOf(b.id) - FRONT.indexOf(a.id)).forEach((g) => {
-      const a = K.el('tile', '<span class="art" style="background-image:url(img/scene-' + g.scene + '.webp)"></span><span class="tx"><b>' + g.name + '</b><i>' + g.line + '</i></span>', 'a');
+      const a = K.el('tile', '<span class="art" style="background-image:url(img/scene-' + g.scene + '.webp)' + (g.at ? ';background-position:' + g.at : '') + '"></span><span class="tx"><b>' + g.name + '</b><i>' + g.line + '</i></span>', 'a');
       a.href = '#' + g.id; tilt(a); rows[FRONT.includes(g.id) ? 0 : 1].append(a);
     });
     stage.append(row);

@@ -11,7 +11,7 @@ CARDS = {
  'jeffrey':'mosje-art/Jeffrey-The-Strongman.JPG','tuk':'mosje-art/Michelle The Healing Spirit.jpeg','youri':'mosje-art/Youri The Speedrunner.jpg',
  'alyssa':'mosje-art/Alyssa The Bulldozer.png','cless':'mosje-art/Cless The Grinder.png','saiyan':'piecie-art/Super Saiyan Mos.png',
  'gandoe':'mosje-art/gandoe-the-destroyer.jpg','hit':'piecie-art/Boxing Gloves.jpeg','bam':'snelle-art/Nog Niet Klaar.jpeg','block':'snelle-art/Bodyguard.png','miss':'snelle-art/Je Weet Niet.webp'}
-SCENES = {'punto':'place-art/Punto Banco.jpeg','coin':'snelle-art/Lucky Coin.jpeg','box':'place-art/De box.jpeg','arcade':'place-art/Place-Arcade.jpeg',
+SCENES = {'hard':'piecie-art/Te hard gaan.jpeg','punto':'place-art/Punto Banco.jpeg','coin':'snelle-art/Lucky Coin.jpeg','box':'place-art/De box.jpeg','arcade':'place-art/Place-Arcade.jpeg',
  'temminks':'snelle-art/Dubbele Temminks.jpeg','blensen':'snelle-art/Blensen.jpeg','booster':'piecie-art/Boosterpackkie.jpeg'}
 # The roulette Mosjes in one picture: 8 across, one row per type, in the order of js/rules/roulette.js; Te Hard Gaan apart.
 WHEEL = ['Jeffrey-The-Strongman.JPG','Michelle-Iron-Tuk.jpeg','Alyssa The Bulldozer.png','Ronald The Master Chef.png','Parkour West The Flow Fighter.png','gandoe-the-destroyer.jpg','Dancing DDR Chris.png','Coert Kasteluck.jpeg',
@@ -27,10 +27,6 @@ for k, p in CARDS.items():
 for k, p in SCENES.items():
     im = ImageOps.exif_transpose(Image.open(find(p))).convert('RGB')
     ImageOps.fit(im, (600, 900), Image.LANCZOS).save(OUT / ('scene-' + k + '.webp'), quality=80)
-# Tumble's tile (Gandalf, 27 Dec 2026: a dragon): the head of the Leaf Dragon playmat on top, fading to dark where the name stands.
-mat = Image.open(find('mat-art/mat-leaf-dragon.webp')).convert('RGB').crop((190, 0, 890, 816)); tile = Image.new('RGB', (700, 1050), (13, 20, 38))
-fade = Image.new('L', (1, 816)); fade.putdata([255 if y < 640 else round(255 * (816 - y) / 176) for y in range(816)])
-tile.paste(mat, (0, 0), fade.resize(mat.size)); tile.resize((600, 900), Image.LANCZOS).save(OUT / 'scene-dragon.webp', quality=84)
 sheet = Image.new('RGB', (1600, 840))
 for i, p in enumerate(WHEEL):
     im = ImageOps.exif_transpose(Image.open(find('mosje-art/' + p))).convert('RGB'); w = round(im.width * .86); h = round(w * 1.4)

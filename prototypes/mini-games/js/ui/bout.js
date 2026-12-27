@@ -95,6 +95,6 @@
     }
     if (run) arena(); else choose();
   }
-  G.MG.add({ id: 'knockout', name: 'Knock Out', line: 'The reels are your fists. Take the pot or fight on.', scene: 'box', back: 'box', returns: 96, prizes, mount,
+  G.MG.add({ id: 'knockout', name: 'Knock Out', line: 'The reels are your fists. Take the pot or fight on.', scene: 'box', at: '50% 16%', back: 'box', returns: 96, prizes, mount,
     how: 'Three reels hit for you, then they hit back. Under their HP you see how hard the next hit is. Three the same counts double. Beat a Mosje to win the pot, get 20 HP back, and choose: take the coins, or risk them on the next fight.' });
 })(window);
