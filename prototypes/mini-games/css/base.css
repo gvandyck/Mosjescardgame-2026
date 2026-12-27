@@ -58,7 +58,7 @@ main { position: relative; display: grid; min-height: 0; }
 @media (max-width: 800px) {
   header { padding: 10px 12px; gap: 8px; } h1 { font-size: 16px; white-space: nowrap; } #wallet { padding: 0 12px; font-size: 16px; } .btn { padding: 0 14px; }
   .playing #cards { display: none; }
-  .lobby { display: block; overflow-y: auto; padding: 4px 12px 20px; } .shelf { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .shelf + .shelf { margin-top: 10px; } .tile { height: 176px; } .shelf .tile:nth-child(5) { grid-column: 1/3; height: 130px; } .tile .tx { padding: 14px; gap: 3px; } .tile b { font-size: 20px; } .tile i { font-size: 14px; line-height: 1.3; } .tile .art { background-position: 50% 40%; }
+  .lobby { display: block; overflow-y: auto; padding: 4px 12px 20px; } .shelf { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .shelf + .shelf { margin-top: 10px; } .tile { height: 176px; } .tile .tx { padding: 14px; gap: 3px; } .tile b { font-size: 20px; } .tile i { font-size: 14px; line-height: 1.3; } .tile .art { background-position: 50% 40%; }
   .playing footer { padding: 8px 12px 16px; gap: 8px; flex-wrap: nowrap; } .btn.l { padding: 0 14px; font-size: 16px; } .btn.main { min-width: 0; flex: 1; } #side { flex: 1; gap: 8px; } #side .btn { flex: 1; } #price { padding: 6px; } #price b { min-width: 46px; font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
@@ -73,8 +73,8 @@ main { overflow-x: clip; }
 
 /* One theme for every game (Gandalf, 27 Dec 2026: "all themed the same"): a full picture behind, sheets of soft glass on it, pictures
    that fill their tile, flat colours. No metal, no cloth, no gradients. */
-.reels, .vault, .tumble, .aside, .board, .side1, .playing #price, #wallet, .playing .round, .playing header .btn, .rung, .steps b, .zone, .guess { background: var(--sheet); backdrop-filter: var(--soft); box-shadow: var(--edge); }
-.playing #price .round { background: var(--glass); backdrop-filter: none; box-shadow: none; } .reels, .vault, .tumble, .board { box-shadow: var(--edge), 0 20px 50px rgba(0,0,0,.3); }
+.reels, .tumble, .aside, .board, .side1, .playing #price, #wallet, .playing .round, .playing header .btn, .rung, .steps b, .zone, .guess { background: var(--sheet); backdrop-filter: var(--soft); box-shadow: var(--edge); }
+.playing #price .round { background: var(--glass); backdrop-filter: none; box-shadow: none; } .reels, .tumble, .board { box-shadow: var(--edge), 0 20px 50px rgba(0,0,0,.3); }
 .playing footer { position: relative; z-index: 2; } .playing footer .btn:not(.main) { background: var(--sheet); backdrop-filter: var(--soft); box-shadow: var(--edge); }
 @media (hover: hover) { .playing .round:hover, .playing header .btn:hover, .playing footer .btn:not(.main):not(:disabled):hover, #wallet:hover { background: rgba(120,112,150,.55); } }
 /* What a game tells you, in the same glass. */

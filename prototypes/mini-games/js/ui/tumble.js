@@ -9,9 +9,9 @@
     return t;
   }
   function mount(stage, c) {
-    const wrap = K.el('machine'), steps = K.el('steps'), grid = K.el('tumble'), amount = K.el('amount'), side = K.el('aside');
+    const wrap = K.el('machine'), steps = K.el('steps'), grid = K.el('tumble'), amount = K.el('amount'), note = K.el('note'), side = K.el('aside');
     R.STEPS.forEach((s) => steps.append(K.el('', '×' + s, 'b')));
-    wrap.append(steps, grid, amount); stage.append(wrap, side);
+    wrap.append(steps, grid, amount, note); stage.append(wrap, side);
     const draw = () => side.replaceChildren(prizes(c.price)); draw(); c.repriced = draw;
     const lit = (n) => [...steps.children].forEach((b, i) => b.classList.toggle('on', i === Math.min(n, R.STEPS.length - 1)));
     let cells = [];
@@ -31,13 +31,14 @@
       const price = c.price;
       if (!c.pay(price)) return;
       const r = R.spin(Math.random); let sum = 0;
-      c.give(r.pay * price); amount.classList.remove('on'); grid.classList.remove('won'); lit(0);
+      c.give(r.pay * price); amount.classList.remove('on'); note.textContent = ''; grid.classList.remove('won'); lit(0);
       grid.classList.add('out'); S.play('whoosh'); await c.wait(220); grid.classList.remove('out');
       for (const [n, s] of r.steps.entries()) {
         await c.wait(lay(s.grid, s.from, n === 0) + 60); S.play('stop', n);
         if (!s.hits.length) break;
         lit(n); await c.wait(120);
         grid.classList.add('won'); s.hits.forEach((h) => h.cells.forEach((i) => cells[i].classList.add('hot')));
+        note.textContent = s.hits.map((h) => h.cells.length + ' × ' + K.NAMES[h.id]).join(' + ') + (n ? '. Win ' + (n + 1) + ' in a row: ×' + s.mult : '');
         S.play('pop', n * 2); sum += s.pay * price;
         amount.innerHTML = K.coin + '<b></b>'; amount.classList.add('on'); K.count(amount.lastChild, sum - s.pay * price, sum, 400);
         await c.wait(620);
@@ -49,6 +50,6 @@
     lay(Array.from({ length: R.COLS * R.ROWS }, () => R.symbol(Math.random)), null, true); lit(0);
     c.bar({ label: 'Drop', get cost() { return c.price; }, run: () => c.round(spin) });
   }
-  G.MG.add({ id: 'tumble', name: 'Tumble', line: 'Eight the same vanish. The rest drops, for more each time.', scene: 'natuur', back: 'natuur', returns: 95, prizes, mount,
-    how: 'Eight or more of the same card, anywhere, pay and vanish. New cards drop in, and each drop in a row counts more: ×2, ×3, ×5, ×10.' });
+  G.MG.add({ id: 'tumble', name: 'Tumble', line: 'Eight the same vanish. The rest drops, for more each time.', scene: 'dragon', back: 'natuur', returns: 95, prizes, mount,
+    how: 'Eight or more of the same card, anywhere, pay and vanish. New cards drop in, and if those match too, that win pays more: the 2nd in a row ×2, then ×3, ×5, and ×10 from the 5th on. The next round starts at ×1 again.' });
 })(window);

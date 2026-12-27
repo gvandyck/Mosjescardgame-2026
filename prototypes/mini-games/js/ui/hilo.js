@@ -6,7 +6,7 @@
 
   function prizes() {
     const box = K.el('rules'), L = G.MGR.ranks.LABEL;
-    [[2, 1], [5, 1], [7, 1], [10, 1], [12, 1]].forEach(([r, d]) => { const e = K.el('rule'); e.append(K.el('', 'Higher than ' + L[r], 'span'), K.el('', '×' + R.step(r, d).toFixed(2), 'b')); box.append(e); });
+    [[1, 1], [2, 1], [5, 1], [7, 1], [10, 1], [12, 1]].forEach(([r, d]) => { const e = K.el('rule'); e.append(K.el('', 'Higher than ' + L[r], 'span'), K.el('', '×' + R.step(r, d).toFixed(2), 'b')); box.append(e); });
     return box;
   }
   function mount(stage, c) {
@@ -44,5 +44,5 @@
     slot.append(C.make(run ? run.s.card : 12)); draw();
   }
   G.MG.add({ id: 'hoger', table: true, name: 'Hoger Lager', line: 'Is the next card higher or lower? Stop in time.', scene: 'blensen', back: 'blensen', returns: 'Every guess costs you about 2 of every 100 coins, however brave it is.', prizes, mount,
-    how: 'An ace is the lowest, a king the highest. Every right guess makes the pot bigger, and an unlikely one makes it much bigger. One wrong guess and it is gone. At 200 times your price you get paid by itself. The arrow keys work too.' });
+    how: 'An ace is the lowest, a king the highest, and those two are always right: 10% extra for free. Every right guess makes the pot bigger, and an unlikely one makes it much bigger. One wrong guess and it is gone. At 200 times your price you get paid by itself. The arrow keys work too.' });
 })(window);

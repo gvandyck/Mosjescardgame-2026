@@ -1,5 +1,5 @@
 /* Measures what each mini game gives back per coin you put in. Run: node prototypes/mini-games/tools/odds.cjs */
-['pick', 'seeded', 'reels', 'vault', 'bout', 'tumble', 'pusher', 'ranks', 'roulette', 'blackjack', 'hilo', 'punto'].forEach((f) => require('../js/rules/' + f + '.js'));
+['pick', 'seeded', 'reels', 'bout', 'tumble', 'pusher', 'ranks', 'roulette', 'blackjack', 'hilo', 'punto'].forEach((f) => require('../js/rules/' + f + '.js'));
 const R = globalThis.MGR;
 
 function many(n, play) {
@@ -12,11 +12,6 @@ const reels = (n, rng) => {
   let packs = 0, cards = 0;
   const r = many(n, () => { const s = R.reels.spin(rng); packs += !!s.pack; cards += s.cards.length; return s.pay + (s.pack ? s.pack[0] + s.pack[1] + s.pack[2] : 0); });
   return { ...r, packs: packs / n, cards: cards / n };
-};
-const vault = (n, rng) => {
-  let full = 0, cards = 0, steps = 0;
-  const r = many(n, () => { const s = R.vault.run(rng); full += s.full; cards += s.cards; steps += s.steps.length; return s.pay; });
-  return { ...r, full: full / n, cards: cards / n, steps: steps / n };
 };
 const tumble = (n, rng) => { let long = 0; const r = many(n, () => { const s = R.tumble.spin(rng); long += s.steps.length > 3; return s.pay; }); return { ...r, long: long / n }; };
 
@@ -81,11 +76,10 @@ const hilo = (n, rng, stop, brave) => many(n, () => {
   return s.pot;
 });
 const punto = (n, rng) => { const sum = { punto: 0, tie: 0, banco: 0 }; for (let i = 0; i < n; i++) { const w = R.punto.round(rng).winner; for (const k in sum) sum[k] += R.punto.pay(k, w); } for (const k in sum) sum[k] /= n; return sum; };
-module.exports = { reels, vault, tumble, bout, pusher, roulette, blackjack, hilo, punto };
+module.exports = { reels, tumble, bout, pusher, roulette, blackjack, hilo, punto };
 if (require.main === module) {
   const rng = R.seeded(7);
   console.log('Obby Reels', reels(2e6, rng));
-  console.log('De Kluis', vault(5e5, rng));
   console.log('Tumble', tumble(4e5, rng));
   for (const f of Object.keys(R.bout.FIGHTERS)) { const b = bout(f); console.log('Knock Out', f, b.back); console.table(b.table); }
   console.log('Roulette', new Set(roulette())); console.log('Blackjack', blackjack(1e6, rng)); console.log('Punto Banco', punto(1e6, rng));
