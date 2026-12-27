@@ -1,0 +1,23 @@
+// The mini game prototypes: every machine gives back a bit less than it takes, and the rules hold.
+// @ts-nocheck
+import { describe, it, expect } from 'vitest';
+import odds from '../../prototypes/mini-games/tools/odds.cjs';
+const R = globalThis.MGR;
+
+describe('mini games give back 90 to 100 of every 100 coins', () => {
+  it('Obby Reels', () => { const r = odds.reels(1e6, R.seeded(1)); expect(r.back).toBeGreaterThan(0.9); expect(r.back).toBeLessThan(1); });
+  it('De Kluis', () => { const r = odds.vault(2e5, R.seeded(2)); expect(r.back).toBeGreaterThan(0.9); expect(r.back).toBeLessThan(1); });
+  it('Tumble', () => { const r = odds.tumble(2e5, R.seeded(3)); expect(r.back).toBeGreaterThan(0.9); expect(r.back).toBeLessThan(1); });
+  it.each(['jeffrey', 'gandoe', 'tuk'])('Knock Out with %s, played as well as possible', (f) => { const { back } = odds.bout(f); expect(back).toBeGreaterThan(0.9); expect(back).toBeLessThan(1); });
+  it('De Schuif', () => { const r = odds.pusher(1200, R.seeded(4)); expect(r.back).toBeGreaterThan(0.85); expect(r.back).toBeLessThan(1); }, 30000);
+});
+describe('rules', () => {
+  it('De Kluis: the last step holds what you get, and a full board adds the jackpot', () => {
+    const rng = R.seeded(5);
+    for (let i = 0; i < 20000; i++) { const r = R.vault.run(rng), last = r.steps.at(-1); expect(r.pay).toBeCloseTo(last.total + (r.full ? R.vault.JACKPOT : 0), 1); }
+  });
+  it('Knock Out: knocked out means no pot', () => {
+    const rng = R.seeded(6);
+    for (let i = 0; i < 2000; i++) { let s = R.bout.start('tuk'); while (s.state !== 'lost' && s.state !== 'champion') s = s.state === 'won' ? R.bout.onward(s) : R.bout.punch(s, rng).next; if (s.state === 'lost') expect(s.pot).toBe(0); }
+  });
+});

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mosjes mini games</title>
+<meta name="claude:search" content="Five small slot machine style mini games with Mosjes cards and practice coins, to play in the browser: three reels, a vault where coins stick, a boxing slot against Mosjes, falling cards and a coin pusher. Dark, card-art look. Also called arcade, casino or fruit machine prototypes.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/games.css">
+</head>
+<body>
+<div id="back" aria-hidden="true"></div>
+<header>
+  <button id="home" class="round" aria-label="All games"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="title">Mini games</h1>
+  <button id="info" class="round" aria-label="How it works"><svg viewBox="0 0 24 24"><path d="M12 11v6M12 7v.01"/></svg></button>
+  <button id="sound" class="round" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M5 10v4h3l4 4V6l-4 4z"/><path class="on" d="M16 9.5a4 4 0 010 5M18.5 7a8 8 0 010 10"/><path class="off" d="M16 10l4 4M20 10l-4 4"/></svg></button>
+  <button id="cards" class="btn">Cards</button>
+  <div id="wallet"><svg class="coin" viewBox="2 2 20 20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#ffd36e"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#0d0b14" stroke-width="1.6" opacity=".35"/></svg><b id="coins"></b></div>
+</header>
+<main id="stage"></main>
+<footer>
+  <div id="price"><button id="less" class="round" aria-label="Lower price"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><b id="price-n"></b><button id="more" class="round" aria-label="Higher price"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>
+  <button id="side" class="btn l" hidden></button>
+  <button id="go" class="btn main l"></button>
+  <button id="refill" class="btn l" hidden>Get 5,000 practice coins</button>
+</footer>
+<div id="over" aria-live="polite"></div>
+<div id="pops"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
+<script src="js/rules/pick.js"></script><script src="js/rules/reels.js"></script><script src="js/rules/vault.js"></script>
+<script src="js/rules/bout.js"></script><script src="js/rules/tumble.js"></script><script src="js/rules/pusher.js"></script>
+<script src="js/ui/wallet.js"></script><script src="js/ui/sound.js"></script><script src="js/ui/kit.js"></script><script src="js/ui/rain.js"></script><script src="js/ui/shell.js"></script>
+<script src="js/ui/reels.js"></script><script src="js/ui/vault.js"></script><script src="js/ui/bout.js"></script><script src="js/ui/tumble.js"></script><script src="js/ui/pusher.js"></script>
+<script>MG.start();</script>
+</body>
+</html>
