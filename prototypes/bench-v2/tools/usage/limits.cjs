@@ -29,7 +29,8 @@ function headline(v) {
 
 /* The brake (Gandalf, 21 Dec 2026: "max spending per day ... admin gets a popup 'do you want to pay as you go?'").
    Past the free day the game closes for players until the free amounts start again. Each Yes from the admin allows one
-   more step on top of the free day (EXTRA, about 10 cents of reads); past that it closes and asks again.
+   more step on top of the free day (EXTRA: at most about 40 cents at the Europe multi-region price, 6 / 18 / 2 dollar cents per
+   100.000 reads / writes / deletes); past that it closes and asks again.
    today: counts so far; yes: how many times the admin said Yes today. → the kinds over their limit ([] = fine). */
 const EXTRA = { reads: 300000, writes: 100000, deletes: 100000 };
 function over(today, yes) {
