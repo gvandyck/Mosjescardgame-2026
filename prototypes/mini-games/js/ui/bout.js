@@ -34,12 +34,16 @@
       const { price } = run, f = run.s.fighter;
       const ladder = K.el('ladder'), next = K.el('threat'), rungs = R.FOES.map((x, i) => { const r = K.el('rung'); r.append(K.pic(x.id, 'dot'), K.el('', K.coin + K.num(R.potOf(f, i) * price), 'b')); ladder.append(r); return r; });
       const side = (cls) => { const d = K.el('mos ' + cls), p = K.el('pic card'), hp = K.el('hp', '<i></i><b></b>'); d.append(p, hp); return { d, p, hp }; };
-      const you = side('you'), foe = side('foe'), mid = K.el('fists'), note = K.el('note'), reels = [0, 1, 2].map(() => K.el('reel'));
+      const you = side('you'), foe = side('foe'), mid = K.el('fists'), story = K.el('story'), reels = [0, 1, 2].map(() => K.el('reel'));
       reels.forEach((r, i) => { const s = K.el('strip'); s.append(face(['hit', 'bam', 'hit'][i])); r.append(s); });
-      const box = K.el('reels one'); box.append(...reels); mid.append(box, note);
+      const box = K.el('reels one'); box.append(...reels); mid.append(box, story);
       foe.d.append(next); const field = K.el('field'); field.append(you.d, mid, foe.d); wrap.replaceChildren(ladder, field);
       you.p.style.backgroundImage = 'url(img/' + f + '.webp)';
       const bar = (m, hp, max) => { m.hp.firstChild.style.transform = 'scaleX(' + hp / max + ')'; m.hp.lastChild.textContent = hp; };
+      /* What happened, as the messages in a battle: a picture, and the names in blue and red. */
+      const first = (id) => K.NAMES[id].split(' (')[0], me = '<em class="me">' + first(f) + '</em>', them = () => '<em class="it">' + first(R.FOES[run.s.foe].id) + '</em>';
+      const tell = (id, text) => { const l = K.el('line'); l.append(K.pic(id, 'face2'), K.el('', text, 'b')); story.append(l); while (story.children.length > 2) story.firstChild.remove(); };
+      const hush = () => story.replaceChildren();
       const warn = () => { const on = run && run.s.state === 'fight'; next.classList.toggle('off', !on); if (on) next.innerHTML = 'Hits you next for <b>' + run.s.next + '</b>'; };
       const draw = () => {
         warn();
@@ -53,34 +57,37 @@
 
       async function punch() {
         const r = R.punch(run.s, rng), before = run.s; let going;
-        run.s = r.next; note.textContent = ''; box.classList.remove('triple'); S.play('whoosh');
+        run.s = r.next; hush(); box.classList.remove('triple'); S.play('whoosh');
         await c.guard(Promise.all(reels.map((el, i) => new Promise((ok) => {
           going = going || []; going.push(K.spinStrip(el, [r.faces[i]], () => G.MGR.pick(R.FIGHTERS[f].reel, rng), face, 480 + i * 230, () => { S.play('stop', i); ok(); }));
           c.hurry = () => going.forEach((g) => g.hurry());
         }))));
         c.hurry = null;
-        if (r.e.triple) { box.classList.add('triple'); note.textContent = 'Three the same: double'; S.play('win', 1); await c.wait(500); }
-        if (r.e.heal && before.hp < R.HP) { float(you, '+' + Math.min(r.e.heal, R.HP - before.hp), 'up'); bar(you, Math.min(R.HP, before.hp + r.e.heal), R.HP); }
+        if (r.e.triple) { box.classList.add('triple'); S.play('win', 1); await c.wait(500); }
+        const healed = Math.min(r.e.heal, R.HP - before.hp), foeId = R.FOES[before.foe].id, does = [];
+        if (r.e.damage) does.push('hits for ' + r.e.damage);
+        if (r.e.heal) does.push(healed ? 'heals ' + healed + ' HP' : 'is already at full HP');
+        tell(f, me + ' ' + (does.join(' and ') || (r.e.block ? 'gets ready to block' : 'misses')) + '.' + (r.e.triple ? ' Three the same counts double!' : ''));
+        if (healed) { float(you, '+' + healed, 'up'); S.play('coin', 2); bar(you, before.hp + healed, R.HP); await c.wait(650); }
         if (r.e.damage) { lunge(you, 1); await c.wait(140); float(foe, '−' + r.e.damage, 'dmg'); shake(foe, 1); S.play('hit'); bar(foe, r.next.foeHp, R.FOES[before.foe].hp); }
         await c.wait(520);
-        if (r.next.state === 'won' || r.next.state === 'champion') return won();
-        const foeName = K.NAMES[R.FOES[before.foe].id]; next.classList.add('now'); note.textContent = foeName + ' hits back'; await c.wait(420);
+        if (r.next.state === 'won' || r.next.state === 'champion') { const back = r.next.hp - before.hp - healed; tell(foeId, them() + ' is knocked out.' + (back ? ' ' + me + ' gets ' + back + ' HP back.' : '')); if (back) float(you, '+' + back, 'up'); return won(); }
+        next.classList.add('now'); tell(foeId, them() + ' hits for ' + before.next + '.' + (r.e.block ? ' ' + me + ' blocks ' + Math.min(before.next, r.e.block) + (r.taken ? ', so it does ' + r.taken : '') + '.' : '')); await c.wait(420);
         lunge(foe, -1); await c.wait(140);
         if (r.taken) { float(you, '−' + r.taken, 'dmg'); shake(you, -1); S.play('hit'); } else { float(you, 'Blocked', 'up'); S.play('drop'); }
-        bar(you, r.next.hp, R.HP);
-        note.textContent = foeName + ' hit you for ' + before.next + (r.e.block ? ', you blocked ' + Math.min(before.next, r.e.block) : ''); await c.wait(650); next.classList.remove('now');
-        if (r.next.state === 'lost') { draw(); S.play('lose'); note.textContent = 'Knocked out'; run = null; next.classList.add('off'); await c.wait(1300); return end(); }
+        bar(you, r.next.hp, R.HP); await c.wait(650); next.classList.remove('now');
+        if (r.next.state === 'lost') { draw(); S.play('lose'); tell(f, me + ' is knocked out. The pot is gone.'); run = null; next.classList.add('off'); await c.wait(1300); return end(); }
         warn();
       }
       async function won() {
         const pot = run.s.pot * price; draw(); S.play('win', run.s.state === 'champion' ? 4 : 2);
         if (run.s.state === 'champion') return take();
-        const next = K.NAMES[R.FOES[run.s.foe + 1].id]; note.textContent = 'Next: ' + next + ', ' + R.FOES[run.s.foe + 1].hp + ' HP';
-        c.bar({ label: 'Take ' + K.coin + K.num(pot), run: () => c.round(take) }, { label: 'Fight on', run: () => { run.s = R.onward(run.s, rng); draw(); note.textContent = ''; S.play('whoosh'); fight(); } }, true);
+        
+        c.bar({ label: 'Take ' + K.coin + K.num(pot), run: () => c.round(take) }, { label: 'Fight on', run: () => { run.s = R.onward(run.s, rng); draw(); hush(); tell(R.FOES[run.s.foe].id, them() + ' is next, with ' + run.s.foeHp + ' HP.'); S.play('whoosh'); fight(); } }, true);
       }
       async function take() {
         const got = run.s.pot * price; run = null; c.give(got); c.side = null; c.redraw();
-        const a = K.el('amount'); mid.append(a); note.textContent = ''; await c.celebrate(got, a); await c.wait(900); end();
+        const a = K.el('amount'); story.replaceChildren(a); await c.celebrate(got, a); await c.wait(900); end();
       }
       const end = () => { choose(); };
       const fight = () => c.bar({ label: 'Punch', run: () => c.round(punch) }, null, true);

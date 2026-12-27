@@ -2,7 +2,9 @@
 @font-face { font-family: "Sora"; src: url("../fonts/Sora-Variable.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 @font-face { font-family: "DM Sans"; src: url("../fonts/DMSans-Variable.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }
 :root { color-scheme: dark; --base: #0c0b11; --text: #f6f4fb; --muted: #bdb8d2; --faint: #9a95b2; --coin: #ffd36e; --you: #4682ff; --them: #ff465a;
-  --glass: rgba(255,255,255,.1); --glass-2: rgba(255,255,255,.17); --ink: rgba(8,6,14,.55); --sheet: rgba(52,46,74,.46); --edge: inset 0 1px 0 rgba(255,255,255,.14); --soft: blur(28px) saturate(150%); --lift: 0 14px 34px rgba(0,0,0,.5); }
+  --glass: rgba(255,255,255,.1); --glass-2: rgba(255,255,255,.17); --ink: rgba(8,6,14,.55); 
+  /* The glossy glass of the battle pop-ups (--ui-gloss in Bench v2). */
+  --sheet: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.03) 38%, rgba(255,255,255,.06)), rgba(8,6,14,.34); --edge: inset 0 1px 0 rgba(255,255,255,.14); --soft: blur(24px) saturate(150%) brightness(1.35); --lift: 0 14px 34px rgba(0,0,0,.5); }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 html, body { height: 100%; overflow-x: clip; }
@@ -43,7 +45,7 @@ main { position: relative; display: grid; min-height: 0; }
 @media (hover: hover) and (min-width: 801px) { .tile:hover { flex: 1.35; } .tile:hover .art { transform: scale(1.05); } }
 
 .dim { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(8,6,14,.72); animation: in .2s; }
-.pop { width: min(460px,100%); max-height: 88dvh; overflow: auto; border-radius: 24px; padding: 26px; background: rgba(30,26,46,.82); backdrop-filter: var(--soft); box-shadow: var(--edge), var(--lift); display: grid; gap: 20px; }
+.pop { width: min(460px,100%); max-height: 88dvh; overflow: auto; border-radius: 24px; padding: 26px; background: var(--sheet); backdrop-filter: blur(24px) saturate(150%) brightness(1.8); box-shadow: var(--edge), var(--lift); display: grid; gap: 20px; }
 .pop.wide { width: min(760px,100%); } .how { display: grid; gap: 14px; } .how p { margin: 0; color: var(--muted); } .how .faint { color: var(--faint); font-size: 14px; }
 .won-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px,1fr)); gap: 16px; } .won { display: grid; gap: 8px; font-size: 14px; align-content: start; }
 #over { position: fixed; inset: 0; z-index: 15; display: grid; place-items: center; pointer-events: none; } #over:empty { display: none; }
@@ -75,3 +77,5 @@ main { overflow-x: clip; }
 .playing #price .round { background: var(--glass); backdrop-filter: none; box-shadow: none; } .reels, .vault, .tumble, .board { box-shadow: var(--edge), 0 20px 50px rgba(0,0,0,.3); }
 .playing footer { position: relative; z-index: 2; } .playing footer .btn:not(.main) { background: var(--sheet); backdrop-filter: var(--soft); box-shadow: var(--edge); }
 @media (hover: hover) { .playing .round:hover, .playing header .btn:hover, .playing footer .btn:not(.main):not(:disabled):hover, #wallet:hover { background: rgba(120,112,150,.55); } }
+/* What a game tells you, in the same glass. */
+.note:not(:empty) { padding: 10px 22px; border-radius: 18px; background: var(--sheet); backdrop-filter: var(--soft); box-shadow: var(--edge); }
