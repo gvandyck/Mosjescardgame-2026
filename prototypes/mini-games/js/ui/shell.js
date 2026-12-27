@@ -92,6 +92,12 @@
   let held = false;
   function press() { S.unlock(); if (!live) return; if (live.busy) { live.quick = true; if (live.hurry) live.hurry(); return; } if (!$('go').disabled && !$('go').hidden) live.main.run(); }
   $('go').onclick = press;
+  /* Your coins, top right: start over. Cards you won stay. */
+  $('wallet').onclick = () => {
+    const box = K.el('rules'), again = K.el('btn main', 'Reset to ' + K.num(W.START), 'button');
+    again.onclick = () => { W.reset(); showCoins(); S.play('coin'); $('pops').replaceChildren(); if (live) live.redraw(); };
+    box.append(K.el('', 'Practice coins', 'h2'), again); pop(box);
+  };
   const move = (d) => { const i = PRICES.indexOf(W.price) + d; if (!PRICES[i] || live.busy) return; W.price = PRICES[i]; S.unlock(); S.play('drop'); live.redraw(); if (live.repriced) live.repriced(); };
   $('less').onclick = () => move(-1); $('more').onclick = () => move(1);
   addEventListener('keydown', (e) => {
