@@ -1,5 +1,5 @@
 /* Measures what each mini game gives back per coin you put in. Run: node prototypes/mini-games/tools/odds.cjs */
-['pick', 'seeded', 'reels', 'bout', 'tumble', 'pusher', 'ranks', 'roulette', 'blackjack', 'hilo', 'punto'].forEach((f) => require('../js/rules/' + f + '.js'));
+['pick', 'seeded', 'reels', 'bout', 'tumble', 'pusher', 'ranks', 'roulette', 'table', 'blackjack', 'hilo', 'punto'].forEach((f) => require('../js/rules/' + f + '.js'));
 const R = globalThis.MGR;
 
 function many(n, play) {

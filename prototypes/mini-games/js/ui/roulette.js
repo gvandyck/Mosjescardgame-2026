@@ -5,7 +5,7 @@
   const NAME = { physical: 'Physical', digital: 'Digital', creative: 'Creative' };
   const nameOf = (id) => (id === R.ZERO ? 'Te Hard Gaan' : R.MOSJES[R.type(id)][+id.split('-')[1]]);
   const spot = (id) => (id === R.ZERO ? null : [+id.split('-')[1], R.TYPES.indexOf(R.type(id))]);
-  let bets = {}, turned = 0;                                   // chips in coins, they stay for the next spin; where the wheel stands
+  let bets = {}, turned = 0, together = true;                                   // chips in coins, they stay for the next spin; where the wheel stands; with friends at the table
   function face(id, cls) {
     const e = K.el('face1 ' + (cls || '')), at = spot(id);
     e.style.backgroundImage = 'url(img/' + (at ? 'mosjes' : 'zero') + '.webp)';
@@ -21,14 +21,16 @@
   function mount(stage, c) {
     const wrap = K.el('rtable'), cv = K.el('wheel', null, 'canvas'), amount = K.el('amount'), board = K.el('board');
     stage.append(cv, K.el('pointer'), wrap); wrap.append(amount, board);
-    const wheel = W.create(cv, nameOf);
-    const watch = new ResizeObserver(() => { const b = stage.getBoundingClientRect(); wrap.style.setProperty('--wheel', wheel.fit(b.width, b.height) + 'px'); });
+    const wheel = W.create(cv, nameOf); let seats = null;
+    /* On a phone the table's seats lie above the wheel, so the wheel is smaller then. */
+    const size = () => { const b = stage.getBoundingClientRect(); wrap.style.setProperty('--wheel', wheel.fit(b.width, b.height, seats && b.width < 800 ? 0.74 : 1) + 'px'); }, watch = new ResizeObserver(size);
     watch.observe(stage); c.onLeave(() => watch.disconnect());
-    const spots = {}, total = () => Object.values(bets).reduce((a, b) => a + b, 0);
+    const spots = {}, mode = K.el('btn mode', null, 'button'); stage.append(mode);
+    const total = () => Object.values(bets).reduce((a, b) => a + b, 0);
     function drawBets() {
       Object.entries(spots).forEach(([id, b]) => { b.querySelector('.chip').textContent = bets[id] ? K.num(bets[id]) : ''; b.classList.toggle('has', !!bets[id]); });
       const t = total();
-      c.bar(t ? { label: 'Spin', cost: t, run: () => c.round(spin) } : { label: 'Put down a chip', run: null }, t ? { label: 'Clear', run: () => { bets = {}; drawBets(); S.play('drop'); } } : null);
+      c.bar(t ? { label: seats ? 'Ready' : 'Spin', cost: t, run: () => c.round(spin) } : seats ? { label: 'Just watch', run: () => c.round(spin) } : { label: 'Put down a chip', run: null }, t ? { label: 'Clear', run: () => { bets = {}; drawBets(); S.play('drop'); } } : null);
     }
     const put = (id, d) => {
       if (c.busy) return; S.unlock(); const n = Math.max(0, (bets[id] || 0) + d * c.price);
@@ -36,7 +38,7 @@
       if (n) bets[id] = n; else delete bets[id]; S.play('drop'); drawBets();
     };
     function spotFor(id, inside, cls) {
-      const b = K.el('spot1 ' + cls, null, 'button'); b.append(inside, K.el('chip', '', 'span')); b.title = b.ariaLabel = NAME[id] || nameOf(id);
+      const b = K.el('spot1 ' + cls, null, 'button'); b.append(inside, K.el('chip', '', 'span'), K.el('chip f0', '', 'span'), K.el('chip f1', '', 'span')); b.title = b.ariaLabel = NAME[id] || nameOf(id);
       b.onclick = () => put(id, 1); b.oncontextmenu = (e) => { e.preventDefault(); put(id, -1); }; spots[id] = b; return b;
     }
     const kind = (t) => { const s = K.el('', '<b>' + NAME[t] + '</b><i>×3</i>', 'span'); s.style.backgroundImage = 'url(img/' + t + '.webp)'; return s; };
@@ -45,6 +47,13 @@
       board.append(spotFor(t, kind(t), 'kind ' + t));
       R.MOSJES[t].forEach((_, i) => board.append(spotFor(t + '-' + i, face(t + '-' + i), 'one')));
     });
+
+    const theirs = (i, put) => Object.entries(spots).forEach(([id, b]) => { const e = b.querySelector('.f' + i), t = put[id] ? K.num(put[id]) : ''; if (e.textContent !== t) e.textContent = t; });
+    function sit() {
+      if (seats) { seats.close(); seats = null; } if (together) { seats = G.MGSeats.create(stage, c, theirs); seats.open(500); }
+      stage.classList.toggle('together', together); mode.innerHTML = '<span>Play&nbsp;</span>' + (together ? 'alone' : 'together'); size(); drawBets();
+    }
+    mode.onclick = () => { if (c.busy) return; S.unlock(); together = !together; sit(); };
 
     /* Until the first spin the wheel drifts slowly. */
     let idle = !K.calm;
@@ -66,16 +75,18 @@
     async function spin() {
       const put = { ...bets }, cost = total();
       if (!c.pay(cost)) return;
+      if (seats) await seats.all();
       const at = R.spin(Math.random), id = R.WHEEL[at], got = R.pay(put, at);
       c.give(got); amount.classList.remove('on'); board.classList.remove('done'); board.querySelectorAll('.win').forEach((b) => b.classList.remove('win'));
       S.play('whoosh'); await c.guard(roll(at)); S.play('stop', 2);
       board.classList.add('done'); [spots[id], spots[R.type(id)]].forEach((b) => { if (b) b.classList.add('win'); });
+      if (seats) seats.settle(at, nameOf(id), cost, got);
       await c.wait(350);
-      if (got) await c.celebrate(got, amount); else await c.wait(300);
-      board.classList.remove('done'); drawBets();
+      if (got) await c.celebrate(got, amount); await c.wait(seats ? 1500 : got ? 700 : 300);
+      board.classList.remove('done'); board.querySelectorAll('.win').forEach((b) => b.classList.remove('win')); if (seats) seats.open(900); drawBets();
     }
-    drawBets();
+    sit();
   }
   G.MG.add({ id: 'roulette', table: true, name: 'Dikke Sp*n', line: '24 Mosjes on a big wheel. Pick one, or a whole type.', scene: 'wheel', back: 'boel', returns: 96, prizes, mount,
-    how: 'Every click puts down one chip. Right click takes it off. The wheel stops on one of 24 Mosjes, or on Te Hard Gaan, where only a chip on it wins.' });
+    how: 'Every click puts down one chip. Right click takes it off. The wheel stops on one of 24 Mosjes, or on Te Hard Gaan, where only a chip on it wins. Together, everybody puts down chips and presses Ready, and one spin counts for all. Coert and Michelle are played by the computer for now.' });
 })(window);

@@ -29,9 +29,9 @@
       return s;
     }
     const slice = (id) => (cut[id] || (pic(id).complete && pic(id).naturalWidth ? (cut[id] = make(id)) : null));
-    function fit(W, H) {                                      // the canvas runs on behind the buttons, 130 more
+    function fit(W, H, size) {                                      // the canvas runs on behind the buttons, 130 more
       w = W; h = H; d = Math.min(2, devicePixelRatio || 1); cv.width = w * d; cv.height = (h + 130) * d;
-      sh = Math.min(h * 0.37, w * 0.44); sw = sh * 0.84; rad = sw / STEP; cut = {}; draw(...last); return TOP + sh;
+      sh = Math.min(h * 0.37, w * 0.44) * (size || 1); sw = sh * 0.84; rad = sw / STEP; cut = {}; draw(...last); return TOP + sh;
     }
     /* win = { id, t }: that slice stands out, t from 0 to 1. */
     function draw(angle, win) {

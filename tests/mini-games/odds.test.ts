@@ -22,6 +22,11 @@ describe('rules', () => {
 });
 
 describe('card tables', () => {
+  it('Dikke Sp*n together: friends only use real spots and never put down more than they have', () => {
+    const { table: T, roulette } = R, rng = R.seeded(21), spots = [...roulette.WHEEL, ...roulette.TYPES];
+    for (const f of T.FRIENDS) for (let i = 0; i < 3000; i++) { const list = T.chips(f, 250, 100, rng); expect(list.length).toBeGreaterThan(0); expect(list.length).toBeLessThan(3); list.forEach((id) => expect(spots).toContain(id)); }
+    expect(T.bets(['digital', 'digital', 'zero'])).toEqual({ digital: 2, zero: 1 });
+  });
   it('Roulette: every chip gives back 96 of 100, and every Mosje is on the wheel once', () => {
     odds.roulette().forEach((b) => expect(b).toBeCloseTo(0.96, 5)); expect(new Set(R.roulette.WHEEL).size).toBe(25);
   });

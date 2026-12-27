@@ -128,18 +128,20 @@
     held = false; $('over').replaceChildren(); $('pops').replaceChildren();
     const g = MG.games.find((x) => '#' + x.id === location.hash), stage = $('stage');
     stage.replaceChildren(); stage.className = g ? 'in-' + g.id : 'in-lobby';
-    document.body.classList.toggle('playing', !!g);
+    document.body.classList.toggle('playing', !!g); document.body.classList.toggle('in-lobby-page', !g);
+    if (location.hash === '#home') G.MGDoor.open(() => { location.hash = 'games'; }); else if (location.hash !== '#games') G.MGDoor.close();
     $('back').style.backgroundImage = g ? 'url(img/back-' + g.back + '.webp)' : 'none';
     $('title').textContent = g ? g.name : 'ObbyCasino';
     showCoins();
     if (!g) return lobby(stage);
     live = context(g); g.mount(stage, live); live.redraw();
   }
-  $('home').onclick = () => { location.hash = 'games'; };
+  /* From a game to the lobby, from the lobby up to Home, where Daggoe is. */
+  $('home').onclick = () => { location.hash = live ? 'games' : 'home'; };
   $('info').onclick = howTo; $('cards').onclick = won;
   const drawSound = () => { $('sound').setAttribute('aria-pressed', W.sound); $('sound').setAttribute('aria-label', W.sound ? 'Sound on' : 'Sound off'); };
   $('sound').onclick = () => { W.sound = !W.sound; drawSound(); S.unlock(); S.play('coin'); };
   addEventListener('hashchange', route);
-  MG.start = () => { drawCards(); drawSound(); route(); };
+  MG.start = () => { if (!location.hash && !G.MGDoor.seen()) history.replaceState(null, '', '#home'); drawCards(); drawSound(); route(); };
   MG.live = () => live;
 })(window);
