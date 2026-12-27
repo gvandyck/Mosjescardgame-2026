@@ -75,3 +75,36 @@ test('The brake asks the admin "Pay as you go?": Yes saves the answer for today,
   await expect(box).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+/* 27 Dec 2026: Gandalf did not see the question on his phone. Going to another page, or another dialog, counted as "Not now". */
+test('The question comes back after a page change or another dialog, and stops when it is answered or no longer needed', async ({ page }) => {
+  const errors = await open(page);
+  const q = (level) => ({ at: NOW, alert: true, title: 'Writes passed the free amount for today', lines: [], ask: level ? { day: '2026-12-21', level, opens: NOW } : null });
+  const ask = (u) => page.evaluate((x) => { window.__saved = null; window.MosjesUsageWatch.ask(x, async (d) => { window.__saved = d; }); }, u);
+  const title = page.locator('.mk-confirm h3');
+  await ask(q(1));
+  await expect(title).toHaveText('Pay as you go?');
+  await page.evaluate(() => { location.hash = '#shop'; });   // a page change closes every dialog
+  await expect(title).toHaveCount(0);
+  await expect(title).toHaveText('Pay as you go?', { timeout: 5000 });
+
+  await page.evaluate(() => { window.MosjesConfirm.open({ title: 'Other' }); });   // another dialog: wait until it is gone
+  await page.waitForTimeout(2500);
+  await expect(title).toHaveText('Other');
+  await page.locator('.mk-confirm [data-c=no]').click();
+  await expect(title).toHaveText('Pay as you go?', { timeout: 5000 });
+  await page.locator('.mk-confirm [data-c=no]').click();   // Not now: a real answer, stays away
+  await page.waitForTimeout(2500);
+  await expect(title).toHaveCount(0);
+  expect(await page.evaluate(() => window.__saved)).toBeNull();
+
+  await ask(q(2));
+  await expect(title).toHaveText('Pay as you go?');
+  await ask(q(0));   // the game is open again: the question goes away
+  await expect(title).toHaveCount(0);
+  await page.waitForTimeout(2500);
+  await expect(title).toHaveCount(0);
+  await ask(q(2));   // closed once more later in the same visit: asked again
+  await expect(title).toHaveText('Pay as you go?');
+  expect(errors).toEqual([]);
+});

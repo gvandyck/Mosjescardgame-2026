@@ -12,7 +12,7 @@
   const doc = global.document, HOUR = 3600000, STALE = 2 * HOUR;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const clock = (t) => new Date(t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
-  let closed = false, asked = '';
+  let closed = false, asked = '', want = '';
 
   /* site/usage (or null: never ran) → what to say, or null when all is well (pure). */
   function message(u, now) {
@@ -33,20 +33,44 @@
     box.querySelector('[data-uw-close]').onclick = () => { closed = true; box.remove(); };
   }
 
-  /* The brake closed the game: ask once per visit. save(answer) writes site/brake (the test passes its own). */
+  const pause = (ms) => new Promise((done) => global.setTimeout(done, ms));
+
+  /* The brake closed the game: ask until there is an answer, once per visit. A page change or another dialog closes ours; that
+     is no answer (27 Dec 2026), so it comes back. save(answer) writes site/brake (the test passes its own). */
   async function ask(u, save) {
-    const q = u && u.ask, C = global.MosjesConfirm;
-    if (!q || !C || asked === q.day + '/' + q.level) return null;
-    asked = q.day + '/' + q.level;
-    const first = q.level === 1;
-    const yes = await C.open({ title: 'Pay as you go?', ok: 'Yes, open the game', cancel: 'Not now',
-      html: '<p>' + esc(u.title || 'Firebase use is past the limit') + ' until ' + clock(q.opens) + '.</p>' +
-        '<p>' + (first ? 'Open it for today and pay for what goes over the free amount: one Yes costs at most about 40 cents.'
-          : 'Allow one more step today: at most about 40 cents more.') + ' It opens again within about 5 minutes.</p>' });
-    if (!yes) return false;   // Not now: nothing written, asked again next visit
+    const q = u && u.ask, C = global.MosjesConfirm, id = q ? q.day + '/' + q.level : '';
+    if (!q && doc.querySelector('.mk-confirm[data-uw]')) C.close(false);   // open again: no question left
+    want = id;
+    if (!q) asked = '';   // open again: a new brake later in this visit asks again
+    if (!q || !C || asked === id) return null;
+    asked = id;
+    for (;;) {
+      while (C.isOpen()) await pause(500);
+      if (want !== id) return null;
+      const a = await question(u, q, C);
+      if (want !== id) return null;
+      if (a.yes) break;
+      if (a.answered) return false;   // Not now: nothing written, asked again next visit
+      await pause(1000);
+    }
     await save({ day: q.day, allow: true, level: q.level, at: Date.now() });
     show({ at: Date.now(), alert: true, title: 'You said Yes: the game opens again within about 5 minutes', lines: [] });
     return true;
+  }
+
+  /* → { yes, answered }: answered = a tap on the dialog or Esc, not closed by the game. */
+  async function question(u, q, C) {
+    let answered = false;
+    const esc1 = (ev) => { if (ev.key === 'Escape') answered = true; };
+    global.addEventListener('keydown', esc1, true);
+    const first = q.level === 1;
+    const yes = await C.open({ title: 'Pay as you go?', ok: 'Yes, open the game', cancel: 'Not now',
+      onOpen: (el) => { el.dataset.uw = ''; el.addEventListener('click', (ev) => { if (ev.target === el || ev.target.closest('[data-c]')) answered = true; }, true); },
+      html: '<p>' + esc(u.title || 'Firebase use is past the limit') + ' until ' + clock(q.opens) + '.</p>' +
+        '<p>' + (first ? 'Open it for today and pay for what goes over the free amount: one Yes costs at most about 40 cents.'
+          : 'Allow one more step today: at most about 40 cents more.') + ' It opens again within about 5 minutes.</p>' });
+    global.removeEventListener('keydown', esc1, true);
+    return { yes, answered };
   }
 
   function follow() {

@@ -51,6 +51,23 @@ describe('Monitoring', () => {
     expect(q.get('aggregation.alignmentPeriod')).toBe('43200s');
     expect(q.get('aggregation.crossSeriesReducer')).toBe('REDUCE_SUM');
   });
+  /* 27 Dec 2026, live: the period was rounded to whole seconds, so half the time it was a bit shorter than the window. Google
+     then added a second point for the time BEFORE it (last night), and the brake closed the game at 35% of the free writes. */
+  it('never counts the time before the window: one whole-second period, and only the newest point', async () => {
+    const day = Date.parse('2026-12-27T08:00:00.000Z');
+    for (const ms of [200, 499, 500, 900]) {
+      const to = Date.parse('2026-12-27T20:35:38.000Z') + ms;
+      const count = await Monitoring.open({ project_id: 'p' }, async (u: string) => {
+        const q = new URL(u).searchParams, start = Date.parse(q.get('interval.startTime')!), end = Date.parse(q.get('interval.endTime')!);
+        const period = parseInt(q.get('aggregation.alignmentPeriod')!, 10) * 1000;
+        expect(end - start).toBe(period);
+        expect(start).toBeGreaterThanOrEqual(day);
+        const point = (e: number, n: string) => ({ interval: { startTime: new Date(e - period).toISOString(), endTime: new Date(e).toISOString() }, value: { int64Value: n } });
+        return { ok: true, json: async () => ({ timeSeries: [{ points: [point(end, '7077'), point(end - period, '13795')] }] }) };
+      });
+      expect(await count('writes', day, to)).toBe(7077);
+    }
+  });
   it('a refused call fails the run (so GitHub emails), with only a code', async () => {
     const count = await Monitoring.open({ project_id: 'p' }, async () => ({ ok: false, status: 403 }));
     await expect(count('reads', 0, 1)).rejects.toMatchObject({ code: 'monitoring-403' });
