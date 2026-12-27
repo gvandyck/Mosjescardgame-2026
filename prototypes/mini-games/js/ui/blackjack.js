@@ -2,12 +2,12 @@
 (function (G) {
   'use strict';
   const K = G.MGKit, R = G.MGR.blackjack, S = G.MGSound, C = G.MGCard, rng = Math.random;
-  const SAY = { win: 'You win', blackjack: 'Blackjack', push: 'The same. You get your coins back', lose: 'Jeffrey wins', bust: 'Over 21' };
+  const SAY = { win: 'You win', blackjack: 'Zwarte Jaap!', push: 'The same. You get your coins back', lose: 'Jeffrey wins', bust: 'Over 21' };
   let run = null;                                              // { s, price }: a hand goes on when you come back to it
 
   function prizes(price) {
     const box = K.el('rules');
-    [['Win', 2], ['Blackjack: an ace and a 10 or picture', 2.5], ['The same as Jeffrey', 1]].forEach(([t, x]) => { const r = K.el('rule'); r.append(K.el('', t, 'span'), K.el('', K.num(x * price), 'b')); box.append(r); });
+    [['Win', 2], ['Zwarte Jaap: an ace and a 10 or picture', 2.5], ['The same as Jeffrey', 1]].forEach(([t, x]) => { const r = K.el('rule'); r.append(K.el('', t, 'span'), K.el('', K.num(x * price), 'b')); box.append(r); });
     return box;
   }
   function mount(stage, c) {
@@ -52,6 +52,6 @@
     else { [13, 1].forEach((r) => you.h.append(C.make(r))); [11, 1].forEach((r, i) => dealer.h.append(C.make(r, i === 1))); say(you, [13, 1]); say(dealer, [11]); }
     buttons();
   }
-  G.MG.add({ id: 'blackjack', table: true, name: 'Blackjack', line: 'Get closer to 21 than Jeffrey, but not over it.', scene: 'temminks', back: 'temminks', returns: 'Gives back about 99 of every 100 coins if you play well.', prizes, mount,
+  G.MG.add({ id: 'blackjack', table: true, name: 'Zwarte Jaap', line: 'Get closer to 21 than Jeffrey, but not over it.', scene: 'temminks', back: 'temminks', returns: 'Gives back about 99 of every 100 coins if you play well.', prizes, mount,
     how: 'Pictures count 10, an ace counts 1 or 11. Jeffrey (The Silent Gambler) takes cards until he has 17 or more. Double puts in the same again for exactly one more card.' });
 })(window);
