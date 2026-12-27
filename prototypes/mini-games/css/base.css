@@ -8,7 +8,7 @@
 html, body { height: 100%; overflow-x: clip; }
 body { margin: 0; display: grid; grid-template-rows: auto minmax(0,1fr) auto; height: 100dvh; overflow: hidden; background: var(--base); color: var(--text); font: 16px/1.45 "DM Sans", system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
 body::before { content: ""; position: fixed; inset: 0; z-index: -2; background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(255,70,90,.16), transparent 70%), radial-gradient(ellipse 90% 45% at 50% 100%, rgba(70,130,255,.18), transparent 70%), var(--base); }
-#back { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; } .playing #back::after { content: ""; position: absolute; inset: 0; background: rgba(8,6,14,.42); }
+#back { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; } .playing #back::after { content: ""; position: absolute; inset: 0; background: rgba(8,6,14,.22); }
 h1, h2, b, .btn { font-family: "Sora", system-ui, sans-serif; }
 h1 { margin: 0 auto 0 0; font-size: 22px; line-height: 1.1; font-weight: 700; }
 h2 { margin: 0; font-size: 24px; line-height: 1.15; }

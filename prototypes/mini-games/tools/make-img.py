@@ -33,10 +33,10 @@ for i, p in enumerate(WHEEL):
     ImageOps.fit(im, (400, 476), Image.LANCZOS, centering=(.5, .16)).save(OUT / ('w-%s-%d.webp' % (['physical', 'digital', 'creative'][i // 8], i % 8)), quality=80)
     sheet.paste(im.crop(((im.width - w) // 2, top, (im.width + w) // 2, top + h)).resize((200, 280), Image.LANCZOS), (i % 8 * 200, i // 8 * 280))
 sheet.save(OUT / 'mosjes.webp', quality=82)
-# The picture behind each game: a playmat, sharp.
-for k, p in {'boel': 'dooie-boel', 'temminks': 'red-skyline', 'blensen': 'star-valley', 'arcade': 'silverstone', 'booster': 'preorder', 'kluis': 'eendjes', 'box': 'gym',
-             'natuur': 'natuur', 'punto': 'punto-banco'}.items():
-    im = Image.open(find('mat-art/mat-' + p + '.webp')).convert('RGB'); w = round(im.height * 1.95)
-    im.crop(((im.width - w) // 2, 0, (im.width + w) // 2, im.height)).save(OUT / ('back-' + k + '.webp'), quality=72)
+# The picture behind each game: a clean, calm playmat (Gandalf, 27 Dec 2026: "easy clean ones like the space ones"), and which part of it (0 = left, 1 = right).
+for k, (p, at) in {'boel': ('milky-way', .35), 'temminks': ('galaxy', .5), 'blensen': ('star-valley', .5), 'arcade': ('nebula', 0), 'booster': ('nebula', .8), 'kluis': ('water', .5),
+                   'box': ('lightning', .5), 'natuur': ('snow-valley', .5), 'punto': ('milky-way', 1)}.items():
+    im = Image.open(find('mat-art/mat-' + p + '.webp')).convert('RGB'); w = round(im.height * 1.95); x = round((im.width - w) * at)
+    im.crop((x, 0, x + w, im.height)).resize((2106, 1080), Image.LANCZOS).save(OUT / ('back-' + k + '.webp'), quality=88)
 ImageOps.fit(Image.open(find('piecie-art/Te hard gaan.jpeg')).convert('RGB'), (400, 400), Image.LANCZOS, centering=(.5, .25)).save(OUT / 'zero.webp', quality=82)
 ImageOps.fit(Image.open(find('piecie-art/Te hard gaan.jpeg')).convert('RGB'), (400, 476), Image.LANCZOS, centering=(.5, .3)).save(OUT / 'w-zero.webp', quality=80)
