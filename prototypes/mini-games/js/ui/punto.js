@@ -16,7 +16,7 @@
       const b = K.el('zone ' + k, '<b>' + NAME[k] + '</b><span>×' + R.PAYS[k] + '</span>', 'button'); Z[k] = b; b.setAttribute('aria-pressed', k === on);
       b.onclick = () => { if (c.busy) return; on = k; Object.entries(Z).forEach(([x, z]) => z.setAttribute('aria-pressed', x === on)); S.unlock(); S.play('drop'); }; zones.append(b);
     });
-    const mid = K.el('mid'); mid.append(note, amount); wrap.append(road, hands, mid, zones); stage.append(C.table('water red'), C.shoe(), wrap);
+    const mid = K.el('mid'); mid.append(note, amount); wrap.append(road, hands, mid, zones); stage.append(C.shoe(), wrap);
     const drawRoad = () => road.replaceChildren(...seen.slice(-16).map((w) => { const d = K.el('dot1 ' + w, NAME[w][0]); d.title = NAME[w]; return d; })); drawRoad();
     const say = (k, cards) => { P[k].n.textContent = R.total(cards); };
 

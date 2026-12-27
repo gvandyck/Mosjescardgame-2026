@@ -11,9 +11,9 @@
     return box;
   }
   function mount(stage, c) {
-    const P = G.MGChips, bet = K.el('betspot'), wrap = K.el('ctable'), row = (name) => { const d = K.el('side1'), n = K.el('count'), h = K.el('hand'), who = K.el('who', name); who.append(n); d.append(who, h); return { d, n, h }; };
+    const P = G.MGChips, bet = K.el('betspot', null, 'span'), wrap = K.el('ctable'), row = (name) => { const d = K.el('side1'), n = K.el('count'), h = K.el('hand'), who = K.el('who', name); who.append(n); d.append(who, h); return { d, n, h }; };
     const dealer = row('Jeffrey'), you = row('You'), mid = K.el('mid'), note = K.el('note'), amount = K.el('amount');
-    mid.append(note, amount); const face = K.pic('gambler', 'dealer'); dealer.d.firstChild.prepend(face); wrap.append(dealer.d, mid, you.d); stage.append(C.table('water'), C.shoe(), wrap, bet);
+    mid.append(note, amount); const face = K.pic('gambler', 'dealer'); dealer.d.firstChild.prepend(face); you.d.firstChild.append(bet); wrap.append(dealer.d, mid, you.d); stage.append(C.shoe(), wrap);
     const stake = () => bet.replaceChildren(...(run ? [P.stack(run.price * (run.s.doubled ? 2 : 1))] : [])); if (run) stake();
     const say = (p, cards) => { const t = R.total(cards); p.n.textContent = t.n; p.n.classList.toggle('gold', t.n === 21); p.n.classList.toggle('bad', t.n > 21); };
 
