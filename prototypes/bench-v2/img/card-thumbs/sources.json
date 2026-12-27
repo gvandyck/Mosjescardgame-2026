@@ -383,9 +383,9 @@
   "art": "assets/piecie-art/The Protector.jpeg",
   "sha": "1decfdc0984d01e3f64af2fcd11cf3cd0b64bcf1"
  },
- "piecie-art-tikker-jpeg.webp": {
-  "art": "assets/piecie-art/Tikker.jpeg",
-  "sha": "c3fb81388bfb5e0f665ec1819a5e6bf25a05a80c"
+ "piecie-art-tikker-tafel-webp.webp": {
+  "art": "assets/piecie-art/Tikker Tafel.webp",
+  "sha": "d5754ff661e7baa1ba549c6cf251927b6347b694"
  },
  "piecie-art-toploader-jpeg.webp": {
   "art": "assets/piecie-art/Toploader.jpeg",
