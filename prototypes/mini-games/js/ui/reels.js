@@ -3,7 +3,9 @@
   'use strict';
   const K = G.MGKit, R = G.MGR.reels, S = G.MGSound, rng = Math.random;
   const anyCell = () => R.symbol(rng);
-  const cell = (id) => K.pic(id, 'sym');
+  const cell = (id) => { const d = K.pic(id, 'sym'); if (id === 'wild') d.append(K.el('wildtag', 'Wild', 'b')); return d; };
+  /* Why you won, in words: "3 × Physical Energy, Lucky Cóin is wild". */
+  const why = (grid, wins) => wins.map((w) => '3 × ' + K.NAMES[w.id]).join(' + ') + (wins.some((w) => w.id !== 'wild' && w.line.some((i) => grid[i] === 'wild')) ? '. Lucky Cóin counts as any card' : '');
 
   function prizes(price) {
     const box = K.el('pays');
@@ -16,10 +18,10 @@
   }
 
   function mount(stage, c) {
-    const wrap = K.el('machine'), win = K.el('reels'), reels = [0, 1, 2].map(() => K.el('reel')), amount = K.el('amount'), side = K.el('aside');
+    const wrap = K.el('machine'), win = K.el('reels'), reels = [0, 1, 2].map(() => K.el('reel')), amount = K.el('amount'), note = K.el('note'), side = K.el('aside');
     const lines = K.el('lines');
     reels.forEach((r, i) => { const s = K.el('strip'); ['gambler', 'wild', 'kasteluck', 'ming', 'booster', 'redbull', 'physical', 'doner', 'creative'].slice(i * 3, i * 3 + 3).forEach((x) => s.append(cell(x))); r.append(s); });
-    win.append(...reels, lines); wrap.append(win, amount); stage.append(wrap, side);
+    win.append(...reels, lines); wrap.append(win, amount, note); stage.append(wrap, side);
     const draw = () => side.replaceChildren(prizes(c.price)); draw(); c.repriced = draw;
     const at = (i) => reels[i % 3].firstChild.children[Math.floor(i / 3)];
 
@@ -73,20 +75,20 @@
       if (!c.pay(price)) return;
       const r = R.spin(rng);
       c.give(r.pay * price);
-      amount.classList.remove('on'); lines.innerHTML = ''; win.classList.remove('won');
+      note.textContent = ''; amount.classList.remove('on'); lines.innerHTML = ''; win.classList.remove('won');
       await turn(r.grid);
       if (r.wins.length) {
-        mark(r.wins); await c.celebrate(r.pay * price, amount); await c.wait(500);
+        mark(r.wins); note.textContent = why(r.grid, r.wins); await c.celebrate(r.pay * price, amount); await c.wait(500);
         for (const id of r.cards) await c.card(id);
       }
       if (r.pack) {
-        r.grid.forEach((s, i) => s === 'booster' && at(i).classList.add('hot')); S.play('win', 3); await c.wait(1000);
+        note.textContent = '3 boosters: open a pack'; r.grid.forEach((s, i) => s === 'booster' && at(i).classList.add('hot')); S.play('win', 3); await c.wait(1000);
         const got = await c.guard(openPack(r.pack, price));
         c.give(got); await c.celebrate(got, amount); await c.wait(300);
       }
     }
     c.bar({ label: 'Spin', get cost() { return c.price; }, run: () => c.round(spin) });
   }
-  G.MG.add({ id: 'reels', name: 'Obby Reels', line: 'Three in a row pays. Three boosters open a pack.', scene: 'punto', back: 'punto', returns: 94, prizes, mount,
-    how: 'Three the same on one of five lines pays. Lucky Cóin fits in every line. Three boosters anywhere open a pack: turn three of the five cards. Three the same Mosje also gives you that card.' });
+  G.MG.add({ id: 'reels', name: 'Obby Reels', line: 'Three in a row pays. Three boosters open a pack.', scene: 'booster', back: 'booster', returns: 94, prizes, mount,
+    how: 'Three the same on one of five lines pays. Lucky Cóin is wild: it counts as any card you need. Three boosters anywhere open a pack: turn three of the five cards. Three the same Mosje also gives you that card.' });
 })(window);

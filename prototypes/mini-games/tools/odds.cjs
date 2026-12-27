@@ -1,5 +1,5 @@
 /* Measures what each mini game gives back per coin you put in. Run: node prototypes/mini-games/tools/odds.cjs */
-['pick', 'seeded', 'reels', 'vault', 'bout', 'tumble', 'pusher'].forEach((f) => require('../js/rules/' + f + '.js'));
+['pick', 'seeded', 'reels', 'vault', 'bout', 'tumble', 'pusher', 'ranks', 'roulette', 'blackjack', 'hilo', 'punto'].forEach((f) => require('../js/rules/' + f + '.js'));
 const R = globalThis.MGR;
 
 function many(n, play) {
@@ -57,12 +57,38 @@ function pusher(drops, rng) {
   }
   return { back: won / n, lostSide: lost / n, onDeck: s.bodies.length };
 }
-module.exports = { reels, vault, tumble, bout, pusher };
+/* The tables. Roulette: every chip, exactly. */
+const roulette = () => { const W = R.roulette, n = W.WHEEL.length, back = (id) => W.WHEEL.reduce((s, _, i) => s + W.pay({ [id]: 1 }, i), 0) / n; return [...W.TYPES, ...W.WHEEL].map(back); };
+/* Blackjack: a simple good player. */
+const blackjack = (n, rng) => {
+  const B = R.blackjack; let put = 0, got = 0;
+  for (let i = 0; i < n; i++) {
+    let s = B.deal(rng); const up = Math.min(10, s.dealer[0]);
+    while (s.state === 'play') {
+      const t = B.total(s.you), weak = up >= 2 && up <= 6;
+      if (s.you.length === 2 && !t.soft && ((t.n === 11 && up > 1) || (t.n === 10 && up > 1 && up < 10) || (t.n === 9 && up > 2 && up < 7))) s = B.double(s, rng);
+      else if (t.soft ? t.n >= 19 || (t.n === 18 && up > 1 && up < 9) : t.n >= 17 || (t.n >= 13 && weak) || (t.n === 12 && up >= 4 && up <= 6)) s = B.stand(s, rng);
+      else s = B.hit(s, rng);
+    }
+    put += s.doubled ? 2 : 1; got += s.pay;
+  }
+  return { back: got / put, perBet: (got - put) / n };
+};
+/* Higher or lower: always the likely side (or always the brave one), taking the pot after so many right guesses. */
+const hilo = (n, rng, stop, brave) => many(n, () => {
+  let s = R.hilo.start(rng);
+  while (s.state === 'play' && s.right < stop) { let d = s.card <= 7 ? 1 : -1; if (brave && R.hilo.step(s.card, -d)) d = -d; s = R.hilo.guess(s, d, rng); }
+  return s.pot;
+});
+const punto = (n, rng) => { const sum = { punto: 0, tie: 0, banco: 0 }; for (let i = 0; i < n; i++) { const w = R.punto.round(rng).winner; for (const k in sum) sum[k] += R.punto.pay(k, w); } for (const k in sum) sum[k] /= n; return sum; };
+module.exports = { reels, vault, tumble, bout, pusher, roulette, blackjack, hilo, punto };
 if (require.main === module) {
   const rng = R.seeded(7);
   console.log('Obby Reels', reels(2e6, rng));
   console.log('De Kluis', vault(5e5, rng));
   console.log('Tumble', tumble(4e5, rng));
   for (const f of Object.keys(R.bout.FIGHTERS)) { const b = bout(f); console.log('Knock Out', f, b.back); console.table(b.table); }
+  console.log('Roulette', new Set(roulette())); console.log('Blackjack', blackjack(1e6, rng)); console.log('Punto Banco', punto(1e6, rng));
+  for (const stop of [1, 3, 6]) console.log('Higher or lower, take after', stop, hilo(3e5, rng, stop).back, 'brave', hilo(3e5, rng, stop, true).back);
   console.log('De Schuif', [1, 2, 3].map((k) => pusher(1500, R.seeded(k))));
 }

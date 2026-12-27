@@ -3,6 +3,7 @@
 .mini { width: 38px; height: 48px; border-radius: 7px; flex: none; }
 .sym { width: 100%; height: 100%; border-radius: 10px; }
 .machine { place-self: center; display: grid; justify-items: center; gap: 14px; }
+.wildtag { position: absolute; left: 50%; bottom: 10px; translate: -50% 0; padding: 4px 14px; border-radius: 99px; background: var(--coin); color: #2a1e05; font-size: 15px; font-weight: 800; } .in-reels .machine { gap: 8px; } .in-reels .note { min-height: 26px; padding: 0 12px; }
 .amount { height: 52px; display: flex; align-items: center; gap: 10px; font-size: 34px; opacity: 0; transform: translateY(8px); transition: .25s; font-variant-numeric: tabular-nums; } .amount.on { opacity: 1; transform: none; } .amount b { color: var(--coin); }
 .aside { position: absolute; right: max(24px, 5vw); top: 50%; transform: translateY(-50%); padding: 18px; border-radius: 24px; background: var(--ink); }
 .pays { display: grid; grid-template-columns: 1fr; gap: 9px; } .pay { display: flex; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; } .pay i { font-style: normal; color: var(--muted); } .pay b { margin-left: auto; padding-left: 20px; }
@@ -11,7 +12,8 @@
 .coinbox { display: grid; place-items: center; } .coinbox .coin { width: 28px; height: 28px; } .big1 .coin { width: 38px; height: 38px; filter: hue-rotate(-12deg) saturate(1.3); }
 
 /* Reels */
-.in-reels { --u: min(21dvh, 26vw, 230px); --h: calc(var(--u) * 1.08); }
+.in-reels .sym { position: relative; }
+.in-reels { --u: min(20dvh, 26vw, 230px); --h: calc(var(--u) * 1.08); }
 .reels { position: relative; display: flex; gap: 10px; padding: 14px; border-radius: 30px; background: rgba(8,6,14,.72); box-shadow: var(--lift); }
 .reel { width: var(--u); height: calc(var(--h) * 3); overflow: hidden; border-radius: 16px; background: #08060e; position: relative; }
 .reel::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(8,6,14,.5), transparent 16%, transparent 84%, rgba(8,6,14,.5)); }
@@ -63,7 +65,7 @@
 
 @media (max-width: 1100px) { .aside { display: none; } }
 @media (max-width: 800px) {
-  .amount { height: 42px; font-size: 28px; } .in-reels { --u: min(28.6vw, 18dvh); --h: calc(var(--u) * 1.25); } .reels { gap: 6px; padding: 8px; border-radius: 22px; } .lines { inset: 8px; }
+  .in-reels .note { min-height: 54px; text-wrap: balance; } .amount { height: 42px; font-size: 28px; } .in-reels { --u: min(28.6vw, 18dvh); --h: calc(var(--u) * 1.25); } .reels { gap: 6px; padding: 8px; border-radius: 22px; } .lines { inset: 8px; }
   .in-kluis { --u: 17.4vw; } .vault, .tumble { gap: 4px; padding: 8px; border-radius: 22px; } .spot { height: calc(var(--u) * 1.3); border-radius: 12px; } .disc { width: 92%; font-size: calc(var(--u) * .25); } .tag { font-size: calc(var(--u) * .25); padding-bottom: 5px; }
   .in-tumble { --u: 14.8vw; } .tumble { grid-auto-rows: calc(var(--u) * 1.35); } .tumble .sym { border-radius: 7px; }
   .ring { padding: 0 12px; gap: 14px; } .fighters { gap: 14px; } .fighter .card { width: 27vw; } .fighter b { font-size: 16px; } .fighter span { font-size: 13px; } .ladder { gap: 5px; } .rung { flex-direction: column; gap: 3px; padding: 6px 2px 8px; border-radius: 16px; font-size: 13px; flex: 1; } .rung b { gap: 3px; } .dot { width: 34px; height: 34px; }

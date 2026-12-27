@@ -20,7 +20,7 @@
   }
   function howTo() {
     const g = live.game, body = K.el('how');
-    body.append(K.el('', K.NAMES[g.name] || g.name, 'h2'), K.el('', g.how, 'p'), g.prizes(W.price), K.el('faint', 'Gives back about ' + g.returns + ' of every 100 coins.', 'p'));
+    body.append(K.el('', K.NAMES[g.name] || g.name, 'h2'), K.el('', g.how, 'p'), g.prizes(W.price), K.el('faint', typeof g.returns === 'string' ? g.returns : 'Gives back about ' + g.returns + ' of every 100 coins.', 'p'));
     pop(body);
   }
   function won() {
@@ -68,7 +68,8 @@
         const m = c.main || {}, cost = m.cost || 0, poor = !c.busy && W.coins < cost;
         $('go').innerHTML = poor ? 'Not enough coins' : m.label + (cost ? ' <span>' + K.coin + K.num(cost) + '</span>' : '');
         $('go').disabled = !c.busy && (poor || !m.run); $('go').hidden = !m.label;
-        $('side').hidden = !c.side; if (c.side) $('side').innerHTML = c.side.label;
+        const extra = [].concat(c.side || []); $('side').hidden = !extra.length;
+        $('side').replaceChildren(...extra.map((s) => { const b = K.el('btn l', s.label, 'button'); b.disabled = c.busy || !!s.off; b.onclick = () => { S.unlock(); if (!c.busy) s.run(); }; return b; }));
         $('price').hidden = c.fixed; $('price-n').textContent = K.num(W.price);
         const i = PRICES.indexOf(W.price); $('less').disabled = c.busy || i <= 0; $('more').disabled = c.busy || i >= PRICES.length - 1;
         $('refill').hidden = W.coins >= PRICES[0] || c.busy || c.fixed;
@@ -77,9 +78,9 @@
       /* Run one round: the button turns into "faster" while it plays. */
       async round(play) {
         c.busy = true; c.quick = false; const was = c.main;
-        c.main = { label: was.label, run: null }; c.redraw();
+        const playing = c.main = { label: was.label, run: null }; c.redraw();
         await play();
-        c.busy = false; c.quick = false; if (c.main.run === null) c.main = was; showCoins(); c.redraw();
+        c.busy = false; c.quick = false; if (c.main === playing) c.main = was; showCoins(); c.redraw();
         if (held) setTimeout(() => held && press(), 120);
       },
       close() { c.gone = true; leave.forEach((f) => f()); }
@@ -91,7 +92,6 @@
   let held = false;
   function press() { S.unlock(); if (!live) return; if (live.busy) { live.quick = true; if (live.hurry) live.hurry(); return; } if (!$('go').disabled && !$('go').hidden) live.main.run(); }
   $('go').onclick = press;
-  $('side').onclick = () => live && live.side && live.side.run();
   const move = (d) => { const i = PRICES.indexOf(W.price) + d; if (!PRICES[i] || live.busy) return; W.price = PRICES[i]; S.unlock(); S.play('drop'); live.redraw(); if (live.repriced) live.repriced(); };
   $('less').onclick = () => move(-1); $('more').onclick = () => move(1);
   addEventListener('keydown', (e) => {
@@ -103,10 +103,10 @@
   /* ---- Lobby and routes (the name after # in the address) ---- */
   const drawCards = () => { const n = Object.values(W.cards).reduce((a, b) => a + b, 0); $('cards').textContent = n ? 'Cards ' + n : 'Cards'; };
   function lobby(stage) {
-    const row = K.el('lobby');
+    const row = K.el('lobby'), rows = [K.el('shelf'), K.el('shelf')]; row.append(...rows);
     MG.games.forEach((g) => {
       const a = K.el('tile', '<span class="art" style="background-image:url(img/scene-' + g.scene + '.webp)"></span><span class="tx"><b>' + g.name + '</b><i>' + g.line + '</i></span>', 'a');
-      a.href = '#' + g.id; row.append(a);
+      a.href = '#' + g.id; rows[g.table ? 1 : 0].append(a);
     });
     stage.append(row);
   }

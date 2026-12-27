@@ -1,6 +1,6 @@
 # Mini games (prototype)
 
-Five slot-style games with Mosjes cards and practice coins. Not part of the live game, and never touches a save.
+Five slot-style games and four card tables (roulette, blackjack, higher or lower, Punto Banco) with Mosjes cards and practice coins. Not part of the live game, and never touches a save.
 
 - `js/rules/`: the rules and every chance, no screen code. Change odds here.
 - `js/ui/`: the page (`shell.js`) and one file per game.
