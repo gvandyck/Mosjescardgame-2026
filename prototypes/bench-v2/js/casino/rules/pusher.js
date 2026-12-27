@@ -7,9 +7,11 @@
   const W = 100, D = 118, COIN = 5.4, CARD = [8, 11.5];      // coin radius; half a card
   const BACK = 14, FRONT = 36, DROP_Y = 29, SPEED = 0.026;   // where the block moves, where a coin lands, how fast (per step)
   const WALL = 84;                                           // side walls stop here; past it things can fall off the side
-  const EXTRA_EVERY = 11;                                    // every so many coins something extra drops in
+  const EXTRA_EVERY = 16;                                    // every so many coins something extra drops in
   const EXTRAS = [['card', 55], ['big', 45]];
-  const VALUE = { coin: 1, big: 4, card: 5 };
+  /* Gandalf, 27 Dec 2026: cards and big coins pay 50% more (were 5 and 4). Something extra comes every 16 coins instead of 11, or the
+     machine would give back more than it takes. */
+  const VALUE = { coin: 1, big: 6, card: 7.5 };
   const CARDS = ['gambler', 'kasteluck', 'wizard', 'ming', 'binti', 'jeffrey', 'tuk', 'youri', 'cless', 'alyssa'];
   const radius = (b) => (b.kind === 'big' ? COIN * 1.35 : COIN);
 

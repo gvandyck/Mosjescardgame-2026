@@ -8,6 +8,7 @@ describe('casino games give back 90 to 100 of every 100 coins', () => {
   it('Obby Reels', () => { const r = odds.reels(1e6, R.seeded(1)); expect(r.back).toBeGreaterThan(0.9); expect(r.back).toBeLessThan(1); });
   it('Tumble', () => { const r = odds.tumble(2e5, R.seeded(3)); expect(r.back).toBeGreaterThan(0.9); expect(r.back).toBeLessThan(1); });
   it.each(['jeffrey', 'gandoe', 'tuk'])('Knock Out with %s, played as well as possible', (f) => { const { back } = odds.bout(f); expect(back).toBeGreaterThan(0.9); expect(back).toBeLessThan(1); });
+  it('De Schuif: a card pays 7.5 and a big coin 6 (Gandalf, 27 Dec 2026)', () => { expect(R.pusher.VALUE).toEqual({ coin: 1, big: 6, card: 7.5 }); });
   it('De Schuif', () => { const r = odds.pusher(1200, R.seeded(4)); expect(r.back).toBeGreaterThan(0.85); expect(r.back).toBeLessThan(1); }, 30000);
 });
 describe('rules', () => {
