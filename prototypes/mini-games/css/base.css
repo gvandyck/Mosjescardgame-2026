@@ -63,11 +63,16 @@ main { position: relative; display: grid; min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
-/* ObbyCasino front page: the favourites big on top; a tile leans towards the mouse and a light follows. */
+/* ObbyCasino front page: the favourites big on top; a tile leans towards the mouse and turns into a Wavey, the game's own foil. */
 .in-lobby { perspective: 1600px; } body:not(.playing) h1 { font-size: 34px; font-weight: 800; letter-spacing: -.02em; } .lobby { grid-template-rows: minmax(0,1.55fr) minmax(0,1fr); }
-.tile { transform: rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition: flex .45s cubic-bezier(.2,.8,.2,1), transform .18s ease-out; } .tile::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(420px circle at var(--mx,50%) var(--my,30%), rgba(255,255,255,.24), transparent 65%); }
+.tile { transform: rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition: flex .45s cubic-bezier(.2,.8,.2,1), transform .18s ease-out; }
+/* The same layers as .fin-wavey in bench-v2/css/finish.css: rainbow, still scales, and scales that light up at the mouse and across from it. */
+.tile .wv { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .35s; mix-blend-mode: screen; background: url(../img/wavey.png) 0 0/396px 132px; }
+.tile .wv.foil { mix-blend-mode: overlay; filter: saturate(1.6); background: linear-gradient(115deg, #ff5fc4, #ffd36e, #6dffc9, #62a0ff, #c58bff, #ff5fc4, #ffd36e, #6dffc9) var(--mx,30%) var(--my,40%)/230% 230%; }
+.tile .wv.lit { background-image: url(../img/wavey-lit.png); --at: var(--mx,50%) var(--my,30%); --far: calc(100% - var(--mx,50%)) calc(100% - var(--my,30%));
+  -webkit-mask: radial-gradient(circle 240px at var(--at), #000, rgba(0,0,0,.55) 42%, transparent), radial-gradient(circle 150px at var(--far), rgba(0,0,0,.8), rgba(0,0,0,.4) 45%, transparent); mask: radial-gradient(circle 240px at var(--at), #000, rgba(0,0,0,.55) 42%, transparent), radial-gradient(circle 150px at var(--far), rgba(0,0,0,.8), rgba(0,0,0,.4) 45%, transparent); }
 .shelf:first-child .tile b { font-size: clamp(26px,2.5vw,44px); font-weight: 800; } .shelf:last-child .tile .tx { padding: 18px 20px; }
-@media (hover: hover) and (min-width: 801px) { .tile:hover { flex: 1.14; } .tile:hover::before { opacity: 1; } }
+@media (hover: hover) and (min-width: 801px) { .tile:hover { flex: 1.14; } .tile:hover .wv { opacity: .22; } .tile:hover .wv.foil { opacity: .5; } .tile:hover .wv.lit { opacity: .8; } }
 @media (max-width: 800px) { body:not(.playing) h1 { font-size: 20px; } .shelf:first-child .tile { height: 232px; } .shelf:first-child .tile b { font-size: 23px; } .shelf:last-child .tile .tx { padding: 14px; } }
 main { overflow-x: clip; }
 
