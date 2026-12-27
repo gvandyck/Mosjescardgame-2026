@@ -16,9 +16,13 @@ describe('rules', () => {
     const rng = R.seeded(5);
     for (let i = 0; i < 20000; i++) { const r = R.vault.run(rng), last = r.steps.at(-1); expect(r.pay).toBeCloseTo(last.total + (r.full ? R.vault.JACKPOT : 0), 1); }
   });
+  it('Knock Out: a Mosje hits for what was shown, less what you block', () => {
+    const rng = R.seeded(12);
+    for (let i = 0; i < 3000; i++) { const s = R.bout.start('tuk', rng), r = R.bout.punch(s, rng); expect(R.bout.FOES[0].hits.map((h) => h[0])).toContain(s.next); if (r.next.state === 'fight') expect(r.taken).toBe(Math.max(0, s.next - r.e.block)); }
+  });
   it('Knock Out: knocked out means no pot', () => {
     const rng = R.seeded(6);
-    for (let i = 0; i < 2000; i++) { let s = R.bout.start('tuk'); while (s.state !== 'lost' && s.state !== 'champion') s = s.state === 'won' ? R.bout.onward(s) : R.bout.punch(s, rng).next; if (s.state === 'lost') expect(s.pot).toBe(0); }
+    for (let i = 0; i < 2000; i++) { let s = R.bout.start('tuk', rng); while (s.state !== 'lost' && s.state !== 'champion') s = s.state === 'won' ? R.bout.onward(s, rng) : R.bout.punch(s, rng).next; if (s.state === 'lost') expect(s.pot).toBe(0); }
   });
 });
 

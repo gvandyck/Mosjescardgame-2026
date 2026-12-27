@@ -27,10 +27,19 @@ for k, p in SCENES.items():
     im = ImageOps.exif_transpose(Image.open(find(p))).convert('RGB')
     ImageOps.fit(im, (600, 900), Image.LANCZOS).save(OUT / ('scene-' + k + '.webp'), quality=80)
     ImageOps.fit(im, (960, 540), Image.LANCZOS, centering=(.5, .45)).filter(ImageFilter.GaussianBlur(14)).save(OUT / ('back-' + k + '.webp'), quality=70)
-sheet = Image.new('RGB', (1440, 540))
+sheet = Image.new('RGB', (1600, 840))
 for i, p in enumerate(WHEEL):
-    im = ImageOps.exif_transpose(Image.open(find('mosje-art/' + p))).convert('RGB'); w = im.width; side = round(w * .82)
-    top = round((im.height - side) * .16)
-    sheet.paste(im.crop(((w - side) // 2, top, (w + side) // 2, top + side)).resize((180, 180), Image.LANCZOS), (i % 8 * 180, i // 8 * 180))
+    im = ImageOps.exif_transpose(Image.open(find('mosje-art/' + p))).convert('RGB'); w = round(im.width * .86); h = round(w * 1.4)
+    top = round(max(0, im.height - h) * .22)
+    sheet.paste(im.crop(((im.width - w) // 2, top, (im.width + w) // 2, top + h)).resize((200, 280), Image.LANCZOS), (i % 8 * 200, i // 8 * 280))
 sheet.save(OUT / 'mosjes.webp', quality=82)
-ImageOps.fit(Image.open(find('piecie-art/Te hard gaan.jpeg')).convert('RGB'), (180, 180), Image.LANCZOS, centering=(.5, .25)).save(OUT / 'zero.webp', quality=82)
+# Playmats, sharp, behind the card tables; and as the cloth itself.
+for k, p in {'boel': 'dooie-boel', 'temminks': 'red-skyline', 'blensen': 'star-valley', 'arcade': 'silverstone'}.items():
+    im = Image.open(find('mat-art/mat-' + p + '.webp')).convert('RGB'); w = round(im.height * 1.95)
+    im.crop(((im.width - w) // 2, 0, (im.width + w) // 2, im.height)).save(OUT / ('back-' + k + '.webp'), quality=72)
+for k in ['water', 'nebula']:
+    im = Image.open(find('mat-art/mat-' + k + '.webp')).convert('RGB').resize((1400, 408), Image.LANCZOS)
+    both = Image.new('RGB', (1400, 816)); both.paste(im, (0, 0)); both.paste(ImageOps.flip(im), (0, 408))      # mirrored, so it repeats without a seam
+    whole = Image.new('RGB', (2800, 816)); whole.paste(both, (0, 0)); whole.paste(ImageOps.mirror(both), (1400, 0))
+    whole.save(OUT / ('cloth-' + k + '.webp'), quality=66)
+ImageOps.fit(Image.open(find('piecie-art/Te hard gaan.jpeg')).convert('RGB'), (400, 400), Image.LANCZOS, centering=(.5, .25)).save(OUT / 'zero.webp', quality=82)

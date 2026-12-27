@@ -11,12 +11,13 @@
   }
   function mount(stage, c) {
     const wrap = K.el('hltable'), past = K.el('trail'), row = K.el('hlrow'), slot = K.el('hand solo'), note = K.el('note'), amount = K.el('amount on');
-    const button = (dir, name, path) => { const b = K.el('guess', '<svg viewBox="0 0 24 24"><path d="' + path + '"/></svg><b>' + name + '</b><span></span>', 'button'); b.onclick = () => { S.unlock(); if (run && !c.busy && !b.disabled) c.round(() => guess(dir)); }; return b; };
+    const button = (dir, name, path) => { const b = K.el('guess ' + (dir > 0 ? 'up' : 'dn'), '<i></i><svg viewBox="0 0 24 24"><path d="' + path + '"/></svg><b>' + name + '</b><span></span>', 'button'); b.onclick = () => { S.unlock(); if (run && !c.busy && !b.disabled) c.round(() => guess(dir)); }; return b; };
     const lower = button(-1, 'Lower', 'M12 5v14M6 13l6 6 6-6'), higher = button(1, 'Higher', 'M12 19V5M6 11l6-6 6 6');
-    row.append(lower, slot, higher); wrap.append(past, row, note, amount); stage.append(wrap);
-    const pot = () => { amount.classList.toggle('on', !!run); if (run) amount.innerHTML = K.coin + '<b>' + K.num(Math.floor(run.s.pot * run.price)) + '</b>'; };
+    row.append(lower, slot, higher); const potline = K.el('potline'), pile = K.el('pile'), flash = K.el('flash'); potline.append(pile, amount); wrap.append(past, row, note, potline); stage.append(C.table('nebula'), C.shoe(), wrap, flash);
+    const burst = (cls) => { flash.className = 'flash'; void flash.offsetWidth; flash.className = 'flash ' + cls; };
+    const pot = () => { amount.classList.toggle('on', !!run); pile.replaceChildren(...(run ? [G.MGChips.stack(run.s.pot * run.price)] : [])); if (run) amount.innerHTML = K.coin + '<b>' + K.num(Math.floor(run.s.pot * run.price)) + '</b>'; };
     function draw() {
-      [[lower, -1], [higher, 1]].forEach(([b, d]) => { const m = run ? R.step(run.s.card, d) : 0; b.disabled = !m; b.lastChild.textContent = m ? '×' + m.toFixed(2) : ''; });
+      [[lower, -1], [higher, 1]].forEach(([b, d]) => { const m = run ? R.step(run.s.card, d) : 0; b.disabled = !m; b.lastChild.textContent = m ? '×' + m.toFixed(2) : ''; b.style.setProperty('--p', run && m ? G.MGR.hilo.chance(run.s.card, d) : 0); });
       past.replaceChildren(...(run ? run.seen.slice(-9) : []).map((r) => C.make(r))); pot();
       if (!run) return c.bar({ label: 'Deal', get cost() { return c.price; }, run: () => c.round(deal) });
       c.bar({ label: run.s.right ? 'Take ' + K.coin + K.num(Math.floor(run.s.pot * run.price)) : 'Higher or lower?', run: run.s.right ? () => c.round(take) : null }, null, true);
@@ -27,12 +28,12 @@
     }
     async function guess(dir) {
       const was = run.s, n = R.guess(was, dir, rng); run.s = n; note.textContent = '';
-      const next = C.deal(slot, n.card, true); await c.wait(320); next.up(); await c.wait(420);
+      const next = C.deal(slot, n.card, true); await c.wait(run.s.right > 2 ? 620 : 380); next.up(); await c.wait(440);
       while (slot.children.length > 1) slot.firstChild.remove();
       run.seen.push(was.card);
       if (n.result === 'same') { note.textContent = 'The same card. Guess again'; return draw(); }
-      if (n.result === 'right') { S.play('pop', Math.min(12, n.right * 2)); K.count(amount.lastChild, was.pot * run.price, Math.floor(n.pot * run.price), 350); draw(); if (n.state === 'top') await take(); return; }
-      S.play('lose'); note.textContent = 'Wrong. The pot is gone'; slot.firstChild.classList.add('no'); run = null; await c.wait(500); draw();
+      if (n.result === 'right') { burst('good'); S.play('pop', Math.min(12, n.right * 2)); K.count(amount.lastChild, was.pot * run.price, Math.floor(n.pot * run.price), 350); draw(); if (n.state === 'top') await take(); return; }
+      burst('bad'); slot.animate([0, -16, 13, -9, 6, 0].map((x) => ({ transform: 'translateX(' + x + 'px)' })), 420); if (pile.firstChild) G.MGChips.slide(pile.firstChild, 'them'); S.play('lose'); note.textContent = 'Wrong. The pot is gone'; slot.firstChild.classList.add('no'); run = null; await c.wait(620); draw();
     }
     async function take() {
       const got = Math.floor(run.s.pot * run.price); run = null; c.give(got); note.textContent = ''; 

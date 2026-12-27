@@ -72,3 +72,5 @@
   .field { grid-template-columns: 1fr 1fr; gap: 14px 22px; --u: 27vw; --h: calc(var(--u) * 1.15); } .fists { grid-row: 2; grid-column: 1/3; gap: 8px; } .mos { width: min(100%, 23dvh); } .hp { margin-top: 12px; height: 28px; } .float { font-size: 42px; }
   .fan { gap: 12px; max-width: 360px; } .flip { width: 27vw; }
 }
+.threat { margin: 10px auto 0; width: max-content; max-width: 100%; padding: 7px 14px; border-radius: 99px; background: rgba(255,70,90,.26); font-size: 15px; transition: .25s; } .threat b { font-size: 17px; } .threat.now { background: var(--them); transform: scale(1.1); } .threat.off { visibility: hidden; }
+@media (max-width: 800px) { .threat { padding: 5px 10px; font-size: 13px; margin-top: 7px; } .threat b { font-size: 14px; } .field .you { padding-bottom: 37px; } .mos { width: min(100%, 21dvh); } }

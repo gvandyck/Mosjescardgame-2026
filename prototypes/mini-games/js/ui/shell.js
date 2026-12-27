@@ -102,11 +102,18 @@
 
   /* ---- Lobby and routes (the name after # in the address) ---- */
   const drawCards = () => { const n = Object.values(W.cards).reduce((a, b) => a + b, 0); $('cards').textContent = n ? 'Cards ' + n : 'Cards'; };
+  const FRONT = ['schuif', 'hoger', 'blackjack', 'roulette'];   // Gandalf's favourites, last one first
+  /* With a mouse a tile leans towards it and a light follows, as the cards in the game do. */
+  function tilt(a) {
+    if (K.calm || !G.matchMedia('(hover: hover)').matches) return;
+    a.onpointermove = (e) => { const r = a.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; a.style.setProperty('--rx', (0.5 - y) * 9 + 'deg'); a.style.setProperty('--ry', (x - 0.5) * 9 + 'deg'); a.style.setProperty('--mx', x * 100 + '%'); a.style.setProperty('--my', y * 100 + '%'); };
+    a.onpointerleave = () => ['--rx', '--ry'].forEach((v) => a.style.setProperty(v, '0deg'));
+  }
   function lobby(stage) {
     const row = K.el('lobby'), rows = [K.el('shelf'), K.el('shelf')]; row.append(...rows);
-    MG.games.forEach((g) => {
+    [...MG.games].sort((a, b) => FRONT.indexOf(b.id) - FRONT.indexOf(a.id)).forEach((g) => {
       const a = K.el('tile', '<span class="art" style="background-image:url(img/scene-' + g.scene + '.webp)"></span><span class="tx"><b>' + g.name + '</b><i>' + g.line + '</i></span>', 'a');
-      a.href = '#' + g.id; rows[g.table ? 1 : 0].append(a);
+      a.href = '#' + g.id; tilt(a); rows[FRONT.includes(g.id) ? 0 : 1].append(a);
     });
     stage.append(row);
   }
@@ -117,7 +124,7 @@
     stage.replaceChildren(); stage.className = g ? 'in-' + g.id : 'in-lobby';
     document.body.classList.toggle('playing', !!g);
     $('back').style.backgroundImage = g ? 'url(img/back-' + g.back + '.webp)' : 'none';
-    $('title').textContent = g ? g.name : 'Mini games';
+    $('title').textContent = g ? g.name : 'ObbyCasino';
     showCoins();
     if (!g) return lobby(stage);
     live = context(g); g.mount(stage, live); live.redraw();

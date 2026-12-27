@@ -5,7 +5,7 @@
   const anyCell = () => R.symbol(rng);
   const cell = (id) => { const d = K.pic(id, 'sym'); if (id === 'wild') d.append(K.el('wildtag', 'Wild', 'b')); return d; };
   /* Why you won, in words: "3 × Physical Energy, Lucky Cóin is wild". */
-  const why = (grid, wins) => wins.map((w) => '3 × ' + K.NAMES[w.id]).join(' + ') + (wins.some((w) => w.id !== 'wild' && w.line.some((i) => grid[i] === 'wild')) ? '. Lucky Cóin counts as any card' : '');
+  const why = (grid, wins, two) => wins.map((w) => '3 × ' + K.NAMES[w.id]).concat(two ? '2 boosters, your bet back' : []).join(' + ') + (wins.some((w) => w.id !== 'wild' && w.line.some((i) => grid[i] === 'wild')) ? '. Lucky Cóin counts as any card' : '');
 
   function prizes(price) {
     const box = K.el('pays');
@@ -13,6 +13,7 @@
       const row = K.el('pay'); row.title = K.NAMES[id];
       row.append(K.pic(id, 'mini'), K.el('', '×3', 'i'), K.el('', K.num(pay * price), 'b')); box.append(row);
     });
+    const two = K.el('pay'); two.append(K.pic('booster', 'mini'), K.el('', '×2', 'i'), K.el('', K.num(R.TWO * price), 'b')); box.append(two);
     const b = K.el('pay'); b.append(K.pic('booster', 'mini'), K.el('', '×3', 'i'), K.el('', 'Pack', 'b')); box.append(b);
     return box;
   }
@@ -77,8 +78,9 @@
       c.give(r.pay * price);
       note.textContent = ''; amount.classList.remove('on'); lines.innerHTML = ''; win.classList.remove('won');
       await turn(r.grid);
-      if (r.wins.length) {
-        mark(r.wins); note.textContent = why(r.grid, r.wins); await c.celebrate(r.pay * price, amount); await c.wait(500);
+      if (r.pay) {
+        mark(r.wins); if (r.two) { win.classList.add('won'); r.grid.forEach((s, i) => s === 'booster' && at(i).classList.add('hot')); }
+        note.textContent = why(r.grid, r.wins, r.two); await c.celebrate(r.pay * price, amount); await c.wait(500);
         for (const id of r.cards) await c.card(id);
       }
       if (r.pack) {
@@ -89,6 +91,6 @@
     }
     c.bar({ label: 'Spin', get cost() { return c.price; }, run: () => c.round(spin) });
   }
-  G.MG.add({ id: 'reels', name: 'Obby Reels', line: 'Three in a row pays. Three boosters open a pack.', scene: 'booster', back: 'booster', returns: 94, prizes, mount,
-    how: 'Three the same on one of five lines pays. Lucky Cóin is wild: it counts as any card you need. Three boosters anywhere open a pack: turn three of the five cards. Three the same Mosje also gives you that card.' });
+  G.MG.add({ id: 'reels', name: 'Obby Reels', line: 'Three in a row pays. Three boosters open a pack.', scene: 'booster', back: 'booster', returns: 95, prizes, mount,
+    how: 'Three the same on one of five lines pays. Lucky Cóin is wild: it counts as any card you need. Two boosters anywhere give your bet back, and three open a pack: turn three of the five cards. Three the same Mosje also gives you that card.' });
 })(window);

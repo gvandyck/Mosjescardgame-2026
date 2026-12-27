@@ -26,7 +26,9 @@
     const sum = (key) => k * faces.reduce((n, f) => n + (FACES[f][key] || 0), 0);
     return { damage: sum('damage'), heal: sum('heal'), block: sum('block'), triple: k === 2 && faces[0] !== 'miss' };
   }
-  const start = (fighter) => ({ fighter, foe: 0, hp: HP, foeHp: FOES[0].hp, pot: 0, state: 'fight' });
+  /* What a Mosje will hit for next. It is rolled before your punch, so you can see it coming. */
+  const threat = (i, rng) => R.pick(FOES[i].hits, rng);
+  const start = (fighter, rng) => ({ next: threat(0, rng),  fighter, foe: 0, hp: HP, foeHp: FOES[0].hp, pot: 0, state: 'fight' });
   /* You hit first; a Mosje that is knocked out doesn't hit back. */
   function punch(s, rng) {
     const faces = [0, 1, 2].map(() => R.pick(FIGHTERS[s.fighter].reel, rng));
@@ -37,10 +39,10 @@
       const last = s.foe === FOES.length - 1;
       return { faces, e, taken: 0, next: { ...s, hp, foeHp, pot: potOf(s.fighter, s.foe), state: last ? 'champion' : 'won' } };
     }
-    const taken = Math.max(0, R.pick(FOES[s.foe].hits, rng) - e.block);
+    const taken = Math.max(0, s.next - e.block);
     hp = Math.max(0, hp - taken);
-    return { faces, e, taken, next: { ...s, hp, foeHp, state: hp ? 'fight' : 'lost', pot: hp ? s.pot : 0 } };
+    return { faces, e, taken, next: { ...s, next: threat(s.foe, rng), hp, foeHp, state: hp ? 'fight' : 'lost', pot: hp ? s.pot : 0 } };
   }
-  const onward = (s) => ({ ...s, foe: s.foe + 1, foeHp: FOES[s.foe + 1].hp, state: 'fight' });
+  const onward = (s, rng) => ({ ...s, next: threat(s.foe + 1, rng), foe: s.foe + 1, foeHp: FOES[s.foe + 1].hp, state: 'fight' });
   R.bout = { HP, FACES, FIGHTERS, FOES, potOf, effect, start, punch, onward };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -1,4 +1,4 @@
-# Mini games (prototype)
+# ObbyCasino (mini games prototype)
 
 Five slot-style games and four card tables (roulette, blackjack, higher or lower, Punto Banco) with Mosjes cards and practice coins. Not part of the live game, and never touches a save.
 

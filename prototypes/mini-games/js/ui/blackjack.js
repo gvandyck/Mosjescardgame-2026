@@ -11,10 +11,11 @@
     return box;
   }
   function mount(stage, c) {
-    const wrap = K.el('ctable'), row = (name) => { const d = K.el('side1'), n = K.el('count'), h = K.el('hand'), who = K.el('who', name); who.append(n); d.append(who, h); return { d, n, h }; };
+    const P = G.MGChips, bet = K.el('betspot'), wrap = K.el('ctable'), row = (name) => { const d = K.el('side1'), n = K.el('count'), h = K.el('hand'), who = K.el('who', name); who.append(n); d.append(who, h); return { d, n, h }; };
     const dealer = row('Jeffrey'), you = row('You'), mid = K.el('mid'), note = K.el('note'), amount = K.el('amount');
-    mid.append(note, amount); wrap.append(dealer.d, mid, you.d); stage.append(wrap);
-    const say = (p, cards) => { const t = R.total(cards); p.n.textContent = t.n; };
+    mid.append(note, amount); const face = K.pic('gambler', 'dealer'); dealer.d.firstChild.prepend(face); wrap.append(dealer.d, mid, you.d); stage.append(C.table('water'), C.shoe(), wrap, bet);
+    const stake = () => bet.replaceChildren(...(run ? [P.stack(run.price * (run.s.doubled ? 2 : 1))] : [])); if (run) stake();
+    const say = (p, cards) => { const t = R.total(cards); p.n.textContent = t.n; p.n.classList.toggle('gold', t.n === 21); p.n.classList.toggle('bad', t.n > 21); };
 
     function buttons() {
       if (!run) return c.bar({ label: 'Deal', get cost() { return c.price; }, run: () => c.round(deal) });
@@ -26,13 +27,13 @@
       const price = c.price;
       if (!c.pay(price)) return;
       run = { s: R.deal(rng), price }; const { s } = run; if (s.state === 'done') c.give(s.pay * price);
-      note.textContent = ''; amount.classList.remove('on'); [dealer, you].forEach((p) => { p.h.replaceChildren(); p.n.textContent = ''; p.d.classList.remove('beaten'); });
+      stake(); note.textContent = ''; amount.classList.remove('on'); [dealer, you].forEach((p) => { p.h.classList.remove('shine21'); p.h.replaceChildren(); p.n.textContent = ''; p.d.classList.remove('beaten'); });
       C.deal(you.h, s.you[0]); await c.wait(230); C.deal(dealer.h, s.dealer[0]); say(dealer, s.dealer.slice(0, 1)); await c.wait(230);
       C.deal(you.h, s.you[1]); say(you, s.you); await c.wait(230); C.deal(dealer.h, s.dealer[1], true); await c.wait(350);
       if (s.state === 'done') await finish(); buttons();
     }
     async function act(what) {
-      const had = run.s.you.length; run.s = R[what](run.s, rng); const { s, price } = run;
+      const had = run.s.you.length; run.s = R[what](run.s, rng); if (what === 'double') { stake(); S.play('drop'); } const { s, price } = run;
       if (s.state === 'done') c.give(s.pay * price);
       for (const r of s.you.slice(had)) { C.deal(you.h, r); await c.wait(300); }
       say(you, s.you); if (s.state === 'done') await finish(); buttons();
@@ -43,8 +44,9 @@
         dealer.h.children[1].up(); await c.wait(420); say(dealer, s.dealer.slice(0, 2));
         for (let i = 2; i < s.dealer.length; i++) { await c.wait(350); C.deal(dealer.h, s.dealer[i]); await c.wait(330); say(dealer, s.dealer.slice(0, i + 1)); }
       }
-      note.textContent = SAY[s.result]; const lost = !s.pay; you.d.classList.toggle('beaten', lost); dealer.d.classList.toggle('beaten', s.pay > (s.doubled ? 2 : 1));
-      if (lost) { S.play('lose'); await c.wait(500); } else await c.celebrate(s.pay * price, amount);
+      note.textContent = SAY[s.result]; note.className = 'note ' + s.result; if (s.result === 'blackjack') you.h.classList.add('shine21'); if (s.pay > 1) { bet.append(P.stack(price * (s.pay - (s.doubled ? 2 : 1)))); } const lost = !s.pay; you.d.classList.toggle('beaten', lost); dealer.d.classList.toggle('beaten', s.pay > (s.doubled ? 2 : 1));
+      if (lost) { P.slide(bet, 'them'); S.play('lose'); await c.wait(550); } else { if (s.pay > 1) await c.wait(350); P.slide(bet, 'you'); await c.celebrate(s.pay * price, amount); }
+      bet.replaceChildren(); bet.getAnimations().forEach((a) => a.cancel());
     }
     if (run) { run.s.dealer.forEach((r, i) => dealer.h.append(C.make(r, i === 1))); run.s.you.forEach((r) => you.h.append(C.make(r))); say(you, run.s.you); say(dealer, run.s.dealer.slice(0, 1)); }
     else { [13, 1].forEach((r) => you.h.append(C.make(r))); [11, 1].forEach((r, i) => dealer.h.append(C.make(r, i === 1))); say(you, [13, 1]); say(dealer, [11]); }
