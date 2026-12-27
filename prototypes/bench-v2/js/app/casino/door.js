@@ -33,6 +33,14 @@
     box.querySelector('.obby-no').onclick = () => { stop(); remember(); rest(); };
     box.querySelector('.obby-yes').onclick = () => { stop(); remember(); chat(false); down(true); };
     dog.onclick = () => { if (!seen()) return; stop(); chat(false); down(false); };
+    /* Not open yet: he sits there with the clock, and makes his offer the moment it is time. */
+    const O = G.MosjesCasinoOpening;
+    function count() {
+      const ms = O.left();
+      if (!ms) { chat(false); talk.classList.remove('soon'); later(500, offer); return; }
+      line.innerHTML = 'Hey, pssst... something opens in <b>' + O.text(ms) + '</b>'; timers.push(G.setTimeout(count, ms % 1000 || 1000));
+    }
+    if (O.left()) { talk.classList.add('soon'); btns.hidden = true; const small = G.matchMedia('(max-width: 1099px)').matches; pose('ears'); later(900, () => { if (!small) pose('up'); count(); chat(true); }); return; }
     if (seen()) later(300, rest); else later(1800, offer);
   }
 

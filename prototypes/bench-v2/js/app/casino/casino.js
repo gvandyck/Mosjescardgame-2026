@@ -31,7 +31,7 @@
       doc.body.classList.remove('in-casino');
     }, 0);
   }
-  ['casino', ...GAMES.map((g) => 'casino/' + g)].forEach((name) => Shell.route(name, { render: enter, leave, needsPlayer: true }));
+  ['casino', ...GAMES.map((g) => 'casino/' + g)].forEach((name) => Shell.route(name, { render: enter, leave, needsPlayer: true, instead: () => (G.MosjesCasinoOpening.left() ? 'dashboard' : null) }));
   G.addEventListener('pagehide', () => { if (page()) page().cash(); G.MosjesCasinoWallet.flush(); });
 
   G.MosjesCasino = {

@@ -6,6 +6,8 @@ async function start(page) {
   await page.goto(URL); await page.evaluate(() => { MosjesSave.reset(); localStorage.clear(); MosjesSave.create('Speler'); MosjesCollection.giveStarter('sterke-jongens'); });
   await page.goto(URL + '#dashboard'); await page.reload();
 }
+/* The opening (27 Dec 2026, 21:15): these tests play after it, except the one about the countdown. */
+test.beforeEach(async ({ page }) => { await page.clock.install({ time: new Date('2026-12-27T21:20:00+01:00') }); });
 const inside = (page) => page.frameLocator('#casino');
 for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['phone', { width: 390, height: 844 }]]) {
   test.describe(name, () => {
@@ -33,6 +35,18 @@ for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['ph
       await start(page); await page.evaluate(() => Shell.go('casino/hoger')); const f = inside(page), was = await page.evaluate(() => MosjesSave.me().coins);
       await f.locator('#go').click(); await expect(f.locator('.guess:not(:disabled)').first()).toBeVisible(); await page.reload();
       await page.waitForFunction(() => window.MosjesSave && MosjesSave.me()); expect(await page.evaluate(() => MosjesSave.me().coins)).toBe(was);
+    });
+  });
+}
+for (const [name, viewport] of [['desktop', { width: 1920, height: 1080 }], ['phone', { width: 390, height: 844 }]]) {
+  test.describe(name, () => {
+    test.use({ viewport });
+    test('before it opens Daggoe counts down, and then he lets you in', async ({ page }) => {
+      await page.clock.setSystemTime(new Date('2026-12-27T21:14:40+01:00')); await start(page);
+      await expect(page.locator('.obby-talk p b')).toHaveText(/^0:[01]\d$/); if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-' + name + '.png' });
+      await page.evaluate(() => { location.hash = 'casino'; }); await expect(page).toHaveURL(/#dashboard$/); await expect(page.locator('#casino')).toHaveCount(0);
+      await page.clock.fastForward(20000); await expect(page.locator('.obby-talk p')).toHaveText('Wanna earn some quick cash?!', { timeout: 15000 });
+      await page.locator('.obby-yes').click(); await expect(page).toHaveURL(/#casino$/); expect(page.errors).toEqual([]);
     });
   });
 }
