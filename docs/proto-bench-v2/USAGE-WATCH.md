@@ -4,15 +4,15 @@
 I want our OWN."
 
 ## What it does
-Every 15 minutes (GitHub is often a bit later) a GitHub job asks Google Cloud Monitoring for the real Firestore counts: the
+Every 5 minutes (started by cron-job.org, step 5 below; GitHub's own schedule only runs every 3 to 7 hours and is the backup) a GitHub job asks Google Cloud Monitoring for the real Firestore counts: the
 numbers the bill is made from. **Google only gives them out when billing (Blaze) is on**; reading them costs nothing.
 
 ## The brake (Gandalf, 21 Dec: "max spending per day ... admin gets popup 'do you want to pay as you go?'")
 When today's reads, writes or deletes pass the **free amount**, the check closes the game for players with the
 "Take a break" switch (`site/status`: closed until the next free day, 09:00 Amsterdam, plus `brake: true`). You (admin) keep
 playing and get a pop-up **"Pay as you go?"**:
-- **Yes**: written to `site/brake`; the next run (within 15 minutes) opens the game again. It allows one more step today
-  (`EXTRA` in `limits.cjs`: 300.000 reads / 100.000 writes / 100.000 deletes, about 10 cents); past that it closes and asks again.
+- **Yes**: written to `site/brake`; the next run (within about 5 minutes) opens the game again. It allows one more step today
+  (`EXTRA` in `limits.cjs`: 300.000 reads / 100.000 writes / 100.000 deletes: at most about 40 cents when all three are used up, at the Europe multi-region price); past that it closes and asks again.
 - **Not now**: nothing changes; it stays closed until 09:00 and asks again on your next visit.
 A new free day opens the game by itself. A break you set yourself (shut, or closed with a time that is running) is never touched.
 
@@ -52,7 +52,11 @@ Each new event (near the limit, the brake, or the check failing: at most once pe
    ```powershell
    cd C:\Users\Gandoe\Documents\GitHub\Mosjescardgame-2026; git fetch origin; git push origin origin/ops/usage-watch-workflow:main
    ```
-5. GitHub → Actions → **Bench v2 usage check** → **Run workflow**. Green = it works; the log shows the counts.
+5. **The timer** (GitHub skips most runs of a free schedule): on [cron-job.org](https://console.cron-job.org/jobs) clone the
+   spliff check's job, change `bench-spliffs.yml` to `bench-usage-watch.yml` in its URL, keep every 5 minutes, save.
+6. **Blaze**, last: [Usage and billing](https://console.firebase.google.com/project/mosjes-bench/usage/details) → Upgrade.
+   Steps 1 to 4 were done by 27 Dec 2026. Blaze has no hard limit of its own: this check is the limit, so check step 7 the same day.
+7. GitHub → Actions → **Bench v2 usage check** → **Run workflow**. Green = it works; the log shows the counts.
 
 ## See that it works
 The run's log: `Firebase use is normal.` and three lines with the counts. In the game the admin warning "has not run yet"
