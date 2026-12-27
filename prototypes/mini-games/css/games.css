@@ -62,7 +62,14 @@
 /* De Schuif */
 /* The machine is a canvas. */ .schuif { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: none; } .in-schuif .amount { position: absolute; bottom: 4px; left: 50%; translate: -50% 0; pointer-events: none; text-shadow: 0 2px 12px #000; }
 
-@media (max-width: 1100px) { .aside { display: none; } }
+/* The prizes next to the game: big pictures on a darker sheet (Gandalf, 27 Dec 2026: "bigger, clearer cards for contrast"). */
+.aside { right: max(24px, 3.4vw); background: rgba(14,11,24,.74); } .aside .pays { --t: min(6.7vw, 12.8dvh); grid-template-columns: repeat(6, calc(var(--t) / 2 - 6px)); gap: 14px 12px; }
+.aside .pay { position: relative; grid-column: span 2; flex-direction: column; gap: 6px; } .aside .pay .mini { width: 100%; height: calc(var(--t) * 1.12); border-radius: 14px; } .aside .pay b { margin: 0; padding: 0; font-size: 20px; line-height: 1.2; }
+.aside .pay i { position: absolute; left: 7px; top: 7px; padding: 1px 9px; border-radius: 99px; background: rgba(8,6,14,.78); color: #fff; font: 700 14px/1.5 "Sora", sans-serif; }
+.aside .wide { grid-column: span 3; } .aside .wide .mini { background-color: var(--coin); background-size: auto 142%; background-position: 50% 24%; background-repeat: no-repeat; }
+.aside .ttable { gap: 10px 20px; font-size: 20px; } .aside .ttable .mini { width: min(7.4dvh, 70px); height: min(8.6dvh, 82px); border-radius: 12px; } .aside .ttable i { color: #fff; font-weight: 600; }
+.how .mini { width: 50px; height: 62px; border-radius: 10px; } .how .pay { gap: 10px; } .how .pay b { padding: 0; }
+@media (max-width: 1300px) { .aside { display: none; } }
 @media (max-width: 800px) {
   .in-reels .note { min-height: 54px; text-wrap: balance; } .amount { height: 42px; font-size: 28px; } .in-reels { --u: min(28.6vw, 18dvh); --h: calc(var(--u) * 1.25); } .reels { gap: 6px; padding: 8px; border-radius: 22px; } .lines { inset: 8px; }
   .in-kluis { --u: 17.4vw; } .vault, .tumble { gap: 4px; padding: 8px; border-radius: 22px; } .spot { height: calc(var(--u) * 1.3); border-radius: 12px; } .disc { width: 92%; font-size: calc(var(--u) * .25); } .tag { font-size: calc(var(--u) * .25); padding-bottom: 5px; }

@@ -5,7 +5,7 @@ A = pathlib.Path('assets'); OUT = pathlib.Path('prototypes/mini-games/img')
 CARDS = {
  'physical':'energy-art/physical.jpg','digital':'energy-art/digital.jpg','creative':'energy-art/creative.jpg','doner':'piecie-art/Broodje Doner.jpeg',
  'redbull':'piecie-art/Redbull.jpeg','ming':'mosje-art/Ming The Natural.png','kasteluck':'mosje-art/Coert Kasteluck.jpeg','gambler':'mosje-art/Jeffrey The Silent Gambler.png',
- 'wild':'snelle-art/Lucky Coin.jpeg','booster':'piecie-art/Boosterpackkie.jpeg','melk':'piecie-art/kannetje-melk.jpeg','weed':'piecie-art/pot-of-weed.jpeg',
+ 'wild':'snelle-art/Lucky Coin.jpeg','melk':'piecie-art/kannetje-melk.jpeg','weed':'piecie-art/pot-of-weed.jpeg',
  'cats':'piecie-art/Bowie and Stormey.webp','wizard':'mosje-art/Gandoe The Unpredictable Wizard.jpeg','binti':'mosje-art/binti-the-sharp-tongue.jpg',
  'jeffrey':'mosje-art/Jeffrey-The-Strongman.JPG','tuk':'mosje-art/Michelle The Healing Spirit.jpeg','youri':'mosje-art/Youri The Speedrunner.jpg',
  'alyssa':'mosje-art/Alyssa The Bulldozer.png','cless':'mosje-art/Cless The Grinder.png','saiyan':'piecie-art/Super Saiyan Mos.png',

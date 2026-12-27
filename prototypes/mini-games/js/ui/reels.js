@@ -13,8 +13,8 @@
       const row = K.el('pay'); row.title = K.NAMES[id];
       row.append(K.pic(id, 'mini'), K.el('', '×3', 'i'), K.el('', K.num(pay * price), 'b')); box.append(row);
     });
-    const two = K.el('pay'); two.append(K.pic('booster', 'mini'), K.el('', '×2', 'i'), K.el('', K.num(R.TWO * price), 'b')); box.append(two);
-    const b = K.el('pay'); b.append(K.pic('booster', 'mini'), K.el('', '×3', 'i'), K.el('', 'Pack', 'b')); box.append(b);
+    const two = K.el('pay wide'); two.append(K.pic('booster', 'mini'), K.el('', '×2', 'i'), K.el('', K.num(R.TWO * price), 'b')); box.append(two);
+    const b = K.el('pay wide'); b.append(K.pic('booster', 'mini'), K.el('', '×3', 'i'), K.el('', 'Pack', 'b')); box.append(b);
     return box;
   }
 
