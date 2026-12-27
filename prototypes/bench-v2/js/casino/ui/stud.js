@@ -73,10 +73,11 @@
     }
 
     /* ---- Together ---- */
+    const look = G.MGSeats.invite(c, mode, 'stud', () => !together);
     function sit() {
       if (seats) { seats.close(); seats = null; }
       if (together) seats = G.MGSeats.create(stage, c, { chips() {}, watch(t) { if (c.busy || hand) missed = t; else c.round(() => turn(t, 0)); }, fail(why) { together = false; oops(why); if (!c.busy && !hand) { sit(); } } }, { id: 'stud', when: 'deals in' });
-      stage.classList.toggle('together', together); mode.innerHTML = '<span>Play&nbsp;</span>' + (together ? 'alone' : 'together'); buttons();
+      stage.classList.toggle('together', together); G.MGSeats.label(mode, together); look(); buttons();
     }
     const oops = (why) => { say(''); amount.textContent = why; amount.classList.add('on', 'oops'); setTimeout(() => { if (amount.classList.contains('oops')) amount.classList.remove('on', 'oops'); }, 4000); };
     const refund = () => { c.give(stake); stake = 0; };                           // chips on the shared table that never got their cards

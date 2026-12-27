@@ -50,10 +50,11 @@
     });
 
     const theirs = (i, put) => Object.entries(spots).forEach(([id, b]) => { const e = b.querySelector('.f' + i), t = put[id] ? K.num(put[id]) : ''; if (e.textContent !== t) e.textContent = t; });
+    const look = G.MGSeats.invite(c, mode, 'spin', () => !together);
     function sit() {
       if (seats) { seats.close(); seats = null; }
       if (together) seats = G.MGSeats.create(stage, c, { chips: theirs, watch, fail(why) { together = false; oops(why); if (!c.busy) sit(); } }, { id: 'spin', when: 'spins in' });
-      stage.classList.toggle('together', together); mode.innerHTML = '<span>Play&nbsp;</span>' + (together ? 'alone' : 'together'); size(); drawBets();
+      stage.classList.toggle('together', together); G.MGSeats.label(mode, together); look(); size(); drawBets();
     }
     /* Why the shared table did not work, for a moment, in the place of the amount. */
     const oops = (why) => { amount.textContent = why; amount.classList.add('on', 'oops'); setTimeout(() => { if (amount.classList.contains('oops')) amount.classList.remove('on', 'oops'); }, 4000); };

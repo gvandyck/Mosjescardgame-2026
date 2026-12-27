@@ -51,6 +51,7 @@ main { position: relative; display: grid; min-height: 0; }
 #rain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 14; pointer-events: none; }
 @keyframes in { from { opacity: 0; } } @keyframes big { from { transform: scale(.4); opacity: 0; } }
 
+@media (min-width: 801px) and (max-height: 820px) { header { padding: 8px 24px; } .playing footer { padding: 6px 24px 12px; } .btn.l { min-height: 52px; } #price { padding: 4px; } }
 @media (max-width: 800px) {
   header { padding: 10px 12px; gap: 8px; } h1 { flex: 1; font-size: 14px; } #wallet { flex: none; padding: 0 10px; font-size: 15px; gap: 6px; } #go { flex-wrap: wrap; gap: 0 6px; line-height: 1.25; } .btn { padding: 0 14px; }
   .lobby { display: block; overflow-y: auto; padding: 4px 12px 20px; } .shelf { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .shelf + .shelf { margin-top: 10px; } .shelf .tile:last-child:nth-child(odd) { grid-column: 1/-1; } .tile { height: 176px; } .tile .tx { padding: 14px; gap: 3px; } .tile b { font-size: 20px; } .tile i { font-size: 14px; line-height: 1.3; } .tile .art { background-position: 50% 40%; }

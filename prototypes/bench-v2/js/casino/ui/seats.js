@@ -57,5 +57,16 @@
       close() { closed = true; clearTimeout(rest); const w = wait; wait = null; if (w) w(null); table.leave(); for (let i = 0; i < MOST; i++) on.chips(i, {}); box.remove(); }
     };
   }
-  G.MGSeats = { create, MOST };
+  /* The button to the shared table says who is there already: "Join Coert". alone() → you are not at the table yourself. */
+  function invite(c, button, game, alone) {
+    async function look() {
+      if (c.gone || !alone() || document.hidden) return;
+      const who = await G.MGHome.table.peek(game);
+      if (c.gone || !alone()) return;
+      if (who.length) button.textContent = 'Join ' + (who.length === 1 ? who[0].name : who.length + ' players'); else label(button, false);
+    }
+    const t = setInterval(look, 30000); c.onLeave(() => clearInterval(t)); return look;
+  }
+  const label = (button, together) => { button.innerHTML = '<span>Play&nbsp;</span>' + (together ? 'alone' : 'together'); };
+  G.MGSeats = { create, invite, label, MOST };
 })(window);

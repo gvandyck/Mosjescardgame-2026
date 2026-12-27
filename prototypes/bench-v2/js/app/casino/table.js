@@ -82,5 +82,10 @@
       leave
     };
   }
-  G.MosjesCasinoTable = { online, join };
+  /* Who sits at a table, without sitting down: [{ name }], or [] when nobody does or you can't look. One read. */
+  async function peek(game) {
+    if (!online()) return [];
+    try { const snap = await api().fs.getDoc(api().fs.doc(api().db, 'benchTables', game)); return snap.exists() ? R.here(read(snap), Date.now(), game).filter((s) => s.uid !== Save().cloud.uid()) : []; } catch (e) { return []; }
+  }
+  G.MosjesCasinoTable = { online, join, peek };
 })(window);

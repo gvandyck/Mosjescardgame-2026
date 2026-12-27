@@ -48,7 +48,9 @@ test('who leaves after Ready gets the chips back, and a strange name stays text'
 
 test('Caribbean Stud: the same cards on both phones, everybody chooses, and the cards open together', async ({ browser }) => {
   const [a, b] = [await join(browser, open, 'gan@test.nl', 'Gandalf'), await join(browser, open, 'san@test.nl', 'Sander')], both = [a, b];
-  for (const p of both) { await go(p, 'casino/stud'); await inside(p).locator('.btn.mode').click(); await expect(inside(p).locator('.chair.me')).toBeVisible(); }
+  await go(a, 'casino/stud'); await inside(a).locator('.btn.mode').click(); await expect(inside(a).locator('.chair.me')).toBeVisible();
+  /* The other one sees who sits there before joining. */
+  await go(b, 'casino/stud'); await expect(inside(b).locator('.btn.mode')).toHaveText('Join Gandalf'); await inside(b).locator('.btn.mode').click(); await expect(inside(b).locator('.chair.me')).toBeVisible();
   for (const p of both) await expect(inside(p).locator('.chair.f0')).toBeVisible();
   const before = [await coins(a), await coins(b)], cards = (l) => l.locator('.pcf b').evaluateAll((all) => all.map((x) => x.textContent + x.innerHTML.slice(-60)));
   for (const p of both) await inside(p).locator('#go').click();

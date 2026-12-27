@@ -75,4 +75,12 @@
 .in-knockout .fists { width: calc(var(--u) * 3 + 48px); }
 @media (max-width: 800px) { .in-knockout .fists { width: 100%; } .story { min-height: 112px; gap: 8px; } .story:not(:empty) { padding: 12px 14px; border-radius: 20px; } .line { gap: 10px; } .line b { font-size: 14px; } .face2 { width: 36px; height: 36px; border-radius: 10px; } .in-knockout .mos { width: min(100%, 17.5dvh); } }
 
+@media (max-width: 800px) and (max-height: 720px) { .ring { gap: 8px; } .in-knockout .mos { width: min(100%, 13.4dvh); } .in-knockout .field { gap: 8px 22px; --u: 21vw; } .in-knockout .field .you { padding-bottom: 30px; } .hp { margin-top: 6px; height: 22px; } .threat { margin-top: 4px; } .story { min-height: 64px; } .rung { padding: 3px 2px 5px; } .dot { width: 26px; height: 26px; } }
+/* A wide screen that is not tall: see tables.css. */
+@media (min-width: 801px) and (max-height: 820px) {
+  .aside { padding: 14px; } .aside .pays { --t: min(6.7vw, (100dvh - 340px) / 4.5); gap: 10px 12px; } .aside .pay { gap: 4px; } .aside .pay b { font-size: 17px; } .aside .ttable { gap: 6px 18px; font-size: 17px; } .aside .ttable .mini { height: calc((100dvh - 270px) / 7); width: calc((100dvh - 270px) / 8.2); }
+  .machine { gap: 6px; } .amount { height: 38px; font-size: 28px; } .in-reels { --u: min((100dvh - 262px) / 3.24, 230px); } .reels { padding: 10px; } .in-tumble { --u: min((100dvh - 312px) / 6, 118px); } .tumble { padding: 10px; } .steps b { padding: 3px 14px; font-size: 16px; }
+  .ring { gap: 12px; } .fighter .card { width: min(250px, 26vw, (100dvh - 290px) / 1.4); margin-bottom: 4px; } .dot { width: 34px; height: 34px; } .hp { margin-top: 10px; height: 28px; } .in-knockout .mos { width: min(100%, 270px, (100dvh - 290px) / 1.4); } .story { min-height: 100px; gap: 8px; } .story:not(:empty) { padding: 12px 18px; }
+}
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }

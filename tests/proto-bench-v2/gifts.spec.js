@@ -367,3 +367,13 @@ test('27 Dec: Wastum gets 100000 once, also with an account from after 6 Dec; no
   });
   expect(r).toEqual({ got: ['wastum-100000-27dec'], again: 0, coins: 100060, others: [false, false, false], late: false });
 });
+test('27 Dec: Chris gets 50000 once, also with an account from after 6 Dec; nobody else does, and no new Chris', async ({ page }) => {
+  await page.goto(URL);
+  const r = await page.evaluate(() => {
+    const G = window.MosjesGifts, id = 'chris-50000-27dec', has = (p) => G.apply(p).some((g) => g.id === id);
+    const me = { name: 'Chris', coins: 60, createdAt: Date.UTC(2026, 11, 20), stats: { gifts: { 'signature-26dec': 1 } } };
+    const got = G.apply(me).map((g) => g.id), again = G.apply(me).length;
+    return { got, again, coins: me.coins, others: ['Gandalf', 'Coert', 'Jeffrey'].map((name) => has({ name, coins: 0 })), late: has({ name: 'Chris', coins: 0, createdAt: Date.UTC(2026, 11, 28) }) };
+  });
+  expect(r).toEqual({ got: ['chris-50000-27dec'], again: 0, coins: 50060, others: [false, false, false], late: false });
+});
